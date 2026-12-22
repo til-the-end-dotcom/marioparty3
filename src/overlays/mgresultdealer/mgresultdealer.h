@@ -1,0 +1,125 @@
+#ifndef MGRESULTDEALER_H
+#define MGRESULTDEALER_H
+
+// The results scene after a Game Guy minigame. The winner is shown, the coins won and the
+// multiplier are counted up into the total, and coins rain down.
+
+#include "common.h"
+
+typedef struct MgResultDealerHost {
+    /* 0x00 */ omObjData *obj;
+    /* 0x04 */ void (*func)();
+} MgResultDealerHost;
+
+typedef struct MrdlCoinFall {
+    /* 0x00 */ u8 active;
+    /* 0x02 */ u16 spr;
+    /* 0x04 */ s32 timer;
+    /* 0x08 */ Vec pos;
+    /* 0x14 */ f32 bounce;
+} MrdlCoinFall; // sizeof 0x18
+
+typedef struct MrdlObjProc {
+    omObjData *obj;
+    void (*func)(omObjData *);
+} MrdlObjProc;
+
+// Data
+extern HuSprite *mgresultdealer_PictureSpr;
+extern MrdlCoinFall mgresultdealer_Coins2[40];
+extern MrdlCoinFall mgresultdealer_Coins[40];
+extern MrdlObjProc mgresultdealer_FadeProc;
+extern Vec mgresultdealer_DropPos;
+extern Vec mgresultdealer_DropRot;
+extern f32 mgresultdealer_DropSpeed;
+extern omObjData *mgresultdealer_CoinObj;
+extern omObjData *mgresultdealer_ScoreObj;
+extern s16 mgresultdealer_FadeAlpha;
+extern s16 mgresultdealer_FadeModel;
+extern s16 mgresultdealer_MotionNoA;
+extern s16 mgresultdealer_MotionNoB;
+extern s16 mgresultdealer_SparkModels[];
+extern s16 mgresultdealer_SparkTimer;
+extern s16 mgresultdealer_WinnerMotions[4];
+extern s32 mgresultdealer_CoinCount;
+extern s32 mgresultdealer_CoinInterval;
+extern s32 mgresultdealer_CoinSeF2;
+extern s32 mgresultdealer_CoinSeF;
+extern s32 mgresultdealer_CoinShownMax;
+extern s32 mgresultdealer_CoinTimer;
+extern s32 mgresultdealer_CoinTotal;
+extern s32 mgresultdealer_FadeTimer;
+extern s32 mgresultdealer_PictureSprId;
+extern s32 mgresultdealer_ScoreBlinkTimer;
+extern s32 mgresultdealer_ScoreCountStep;
+extern s32 mgresultdealer_ScoreCountedF;
+extern s32 mgresultdealer_ScoreEndTimer;
+extern s32 mgresultdealer_ScoreShown;
+extern s32 mgresultdealer_ScoreShownF;
+extern s32 mgresultdealer_SparkModelFiles[];
+extern s32 mgresultdealer_StepTimer;
+extern s8 mgresultdealer_CoinsDoneF;
+extern s8 mgresultdealer_CoinsOnF;
+extern s8 mgresultdealer_DropLandedF;
+extern s8 mgresultdealer_DropReq;
+extern s8 mgresultdealer_DropUnused;
+extern s8 mgresultdealer_ExitState;
+extern s8 mgresultdealer_FadeDoneF;
+extern s8 mgresultdealer_FadeReq;
+extern s8 mgresultdealer_ScoreDoneF;
+extern s8 mgresultdealer_ScoreOnF;
+extern s8 mgresultdealer_StartStep;
+extern u16 mgresultdealer_CoinModel2;
+extern u16 mgresultdealer_CoinModel;
+extern u16 mgresultdealer_ScoreSprs[];
+extern void *mgresultdealer_PictureData;
+
+// Functions
+void mgresultdealer_SparkStartExec(void);
+void mgresultdealer_SparkCreate(void);
+void mgresultdealer_DropWait();
+void mgresultdealer_ScoreDispOn(void);
+void mgresultdealer_ScorePulse(void);
+extern void (*mgresultdealer_ScoreFunc)(void);
+void mgresultdealer_CameraSetFromModel(s16);
+void mgresultdealer_SparkEmit(s16);
+void mgresultdealer_MainUpdate(omObjData *object);
+void mgresultdealer_ActorsCreate(void);
+void mgresultdealer_CoinsCreate(void);
+void mgresultdealer_FadeCreate(void);
+void mgresultdealer_ScoreCreate(void);
+void mgresultdealer_BackCreate(void);
+void mgresultdealer_ExitCheck(void);
+void mgresultdealer_BackSprCreate(void);
+void mgresultdealer_DropStart(void);
+s8 mgresultdealer_DropLandedCheck(void);
+void mgresultdealer_SparkStart(void);
+void mgresultdealer_WinnerMotionSetA(void);
+void mgresultdealer_WinnerMotionSetB(void);
+void mgresultdealer_CoinsStart(s32 coins);
+s8 mgresultdealer_CoinsDoneCheck(void);
+void mgresultdealer_FadeStart(void);
+s8 mgresultdealer_FadeDoneCheck(void);
+void mgresultdealer_ScoreStart(void);
+s32 mgresultdealer_ScoreShownCheck(void);
+s32 mgresultdealer_ScoreCountedCheck(void);
+s8 mgresultdealer_ScoreDoneCheck(void);
+void mgresultdealer_DropStub(void);
+void mgresultdealer_DropBounce();
+void mgresultdealer_DropSettle();
+void mgresultdealer_SparkHook(s16);
+void mgresultdealer_SparkRestart(void);
+extern void (*mgresultdealer_CoinFunc)(omObjData *);
+void mgresultdealer_CoinsUpdate(omObjData *obj);
+void mgresultdealer_CoinsStub(void);
+void mgresultdealer_FadeDraw(Gfx **, s32, s32);
+void mgresultdealer_FadeUpdate();
+void mgresultdealer_FadeStub(void);
+void mgresultdealer_FadeAlphaSet(u8);
+void mgresultdealer_ScoreBlink(void);
+void mgresultdealer_ScoreStub(void);
+void mgresultdealer_ScoreCountUp(void);
+void mgresultdealer_ScoreEndWait(void);
+void mgresultdealer_ScorePopIn(void);
+
+#endif

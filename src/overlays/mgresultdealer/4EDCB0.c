@@ -1,51 +1,19 @@
 #include "common.h"
+#include "mgresultdealer.h"
+extern s8 mgresultdealer_FadeDispF;
 
-extern s8 D_801098E2_mgresultdealer;
-extern s8 D_80109911_mgresultdealer;
-extern s8 D_80109931_mgresultdealer;
-extern s8 D_80109938_mgresultdealer;
-extern s32 D_8010A240_mgresultdealer;
-extern s32 D_8010A244_mgresultdealer;
-extern s8 D_80109941_mgresultdealer;
-extern s16 D_8010993A_mgresultdealer;
-void func_80106EC0_mgresultdealer(void);
-extern void (*D_8010A254_mgresultdealer)(void);
-extern s8 D_80109930_mgresultdealer;
-extern s32 D_80109934_mgresultdealer;
-extern s8 D_801098D0_mgresultdealer;
+extern s16 mgresultdealer_GameCoins;
+extern s16 mgresultdealer_Multiplier;
+extern s8 mgresultdealer_WinnerNo;
+extern omObjData *mgresultdealer_ActorProc;
 
-void func_80106EEC_mgresultdealer(void);
-void func_80106A50_mgresultdealer(void);
-
-extern s8 D_80109940_mgresultdealer;
-extern s32 D_80109944_mgresultdealer;
-void func_80109100_mgresultdealer(void);
-
-extern omObjData *D_8010A250_mgresultdealer;
-extern s8 D_8010A266_mgresultdealer;
-extern s16 D_80109A68_mgresultdealer;
+extern void (*mgresultdealer_ActorFunc)(void);
 
 void espAttrSet(u16, u16);
 
-extern s32 D_80109950_mgresultdealer;
-void func_80109710_mgresultdealer(void);
-extern void (*D_8010A260_mgresultdealer)(void);
-
 void HmfModelLightSet(s16, s32);
 void Hu3DCamAttach(s16, s32);
-void func_8010630C_mgresultdealer(s16);
 
-extern s16 D_8010990C_mgresultdealer;
-extern s16 D_801099F8_mgresultdealer[];
-void func_801070EC_mgresultdealer(s16);
-
-typedef struct MrdlCoinFall {
-    /* 0x00 */ u8 active;
-    /* 0x02 */ u16 spr;
-    /* 0x04 */ s32 timer;
-    /* 0x08 */ Vec pos;
-    /* 0x14 */ f32 bounce;
-} MrdlCoinFall; // sizeof 0x18
 
 typedef struct MrdlSprModelEntry {
     /* 0x00 */ u16 model;
@@ -68,79 +36,65 @@ typedef struct MrdlSprData {
 } MrdlSprData;
 
 extern MrdlSprModelEntry *D_800CBB60_main;
-extern u16 D_80109A70_mgresultdealer;
-extern u16 D_80109A72_mgresultdealer;
-extern MrdlCoinFall D_80109A78_mgresultdealer[40];
-extern MrdlCoinFall D_80109E38_mgresultdealer[40];
-extern s8 D_80109910_mgresultdealer;
-extern omObjData *D_8010A274_mgresultdealer;
-extern void (*D_8010A278_mgresultdealer)(omObjData *);
 s16 HmfSprModelLink(s16, s32);
 void Hu3DModelObjAllAttrChange(s16, s32, s32);
-void func_80107888_mgresultdealer(omObjData *obj);
-void func_80107E3C_mgresultdealer(void);
 
-void func_801074A0_mgresultdealer(void) {
+// Create the falling coins
+void mgresultdealer_CoinsCreate(void) {
     omObjData *obj;
     void *data;
     s8 i;
 
     obj = omAddObj(20, 81, 0, -1, NULL);
-    D_8010A274_mgresultdealer = obj;
+    mgresultdealer_CoinObj = obj;
     data = DataRead(0x210026);
-    D_80109A70_mgresultdealer = HmfSprModelCreate(data, 0x2BD, 8);
+    mgresultdealer_CoinModel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[D_80109A70_mgresultdealer].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgresultdealer_CoinModel].model, 0x70000000, 0x70000000);
     for (i = 0; i < 40; i++) {
-        D_80109A78_mgresultdealer[i].active = 0;
-        D_80109A78_mgresultdealer[i].spr = HmfSprModelLink(D_80109A70_mgresultdealer, 8);
-        D_80109A78_mgresultdealer[i].timer = 0;
-        obj->model[i + 1] = D_800CBB60_main[D_80109A78_mgresultdealer[i].spr].model;
+        mgresultdealer_Coins[i].active = 0;
+        mgresultdealer_Coins[i].spr = HmfSprModelLink(mgresultdealer_CoinModel, 8);
+        mgresultdealer_Coins[i].timer = 0;
+        obj->model[i + 1] = D_800CBB60_main[mgresultdealer_Coins[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 1], 1);
         Hu3DMotionSpeedSet(obj->model[i + 1], 2.0f);
         Hu3DModelScaleSet(D_800CBB60_main[i + 1].model, 1.5f, 1.5f, 1.5f);
     }
     data = DataRead(0xC);
-    D_80109A72_mgresultdealer = HmfSprModelCreate(data, 0x2BD, 8);
+    mgresultdealer_CoinModel2 = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[D_80109A72_mgresultdealer].model, 0x70000000, 0x70000000);
-    Hu3DModelScaleSet(D_800CBB60_main[D_80109A72_mgresultdealer].model, 1.0f, 1.0f, 1.0f);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgresultdealer_CoinModel2].model, 0x70000000, 0x70000000);
+    Hu3DModelScaleSet(D_800CBB60_main[mgresultdealer_CoinModel2].model, 1.0f, 1.0f, 1.0f);
     for (i = 0; i < 40; i++) {
-        D_80109E38_mgresultdealer[i].active = 0;
-        D_80109E38_mgresultdealer[i].spr = HmfSprModelLink(D_80109A72_mgresultdealer, 8);
-        D_80109E38_mgresultdealer[i].timer = 0;
-        obj->model[i + 41] = D_800CBB60_main[D_80109E38_mgresultdealer[i].spr].model;
+        mgresultdealer_Coins2[i].active = 0;
+        mgresultdealer_Coins2[i].spr = HmfSprModelLink(mgresultdealer_CoinModel2, 8);
+        mgresultdealer_Coins2[i].timer = 0;
+        obj->model[i + 41] = D_800CBB60_main[mgresultdealer_Coins2[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 41], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 41], 1);
         Hu3DMotionSpeedSet(obj->model[i + 41], 1.0f);
         Hu3DModelScaleSet(D_800CBB60_main[i + 41].model, 3.0f, 3.0f, 3.0f);
     }
     obj->model[0] = -1;
-    D_80109910_mgresultdealer = 0;
-    D_80109911_mgresultdealer = 0;
+    mgresultdealer_CoinsOnF = 0;
+    mgresultdealer_CoinsDoneF = 0;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    omPrcSetDestructor(0, func_80107E3C_mgresultdealer);
-    D_8010A278_mgresultdealer = func_80107888_mgresultdealer;
+    omPrcSetDestructor(0, mgresultdealer_CoinsStub);
+    mgresultdealer_CoinFunc = mgresultdealer_CoinsUpdate;
     while (TRUE) {
-        D_8010A278_mgresultdealer(obj);
+        mgresultdealer_CoinFunc(obj);
         HuPrcVSleep();
     }
 }
 
 extern MrdlSprData *HuAnimDataTbl;
-extern s32 D_80109914_mgresultdealer;
-extern s32 D_80109918_mgresultdealer;
-extern s32 D_8010991C_mgresultdealer;
-extern s32 D_80109920_mgresultdealer;
-extern s32 D_80109924_mgresultdealer;
-extern s32 D_80109928_mgresultdealer;
-extern s32 D_8010992C_mgresultdealer;
 void HmfSprFrameSet(s16, s32);
 
-void func_80107888_mgresultdealer(omObjData *obj) {
+// Drop new coins and move the ones in the air
+void mgresultdealer_CoinsUpdate(omObjData *obj) {
     MrdlSprModelEntry *spr;
     MrdlSprAnim *anim;
     MrdlSprData *sd;
@@ -154,39 +108,39 @@ void func_80107888_mgresultdealer(omObjData *obj) {
     s8 n;
     s8 i;
 
-    if (D_80109910_mgresultdealer == 0) {
+    if (mgresultdealer_CoinsOnF == 0) {
         return;
     }
-    t = D_8010991C_mgresultdealer < D_80109920_mgresultdealer;
+    t = mgresultdealer_CoinCount < mgresultdealer_CoinShownMax;
     more = t;
     if (t == 1) {
         n = 0;
         for (i = 0; i < 40; i++) {
-            if (D_80109A78_mgresultdealer[i].active != 0) {
+            if (mgresultdealer_Coins[i].active != 0) {
                 continue;
             }
-            if (D_80109914_mgresultdealer % D_80109924_mgresultdealer != 0) {
+            if (mgresultdealer_CoinTimer % mgresultdealer_CoinInterval != 0) {
                 continue;
             }
-            spr = &D_800CBB60_main[D_80109A78_mgresultdealer[i].spr];
+            spr = &D_800CBB60_main[mgresultdealer_Coins[i].spr];
             sd = &HuAnimDataTbl[spr->data];
             anim = &sd->anims[spr->anim];
             Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-            if (D_80109918_mgresultdealer >= 20) {
+            if (mgresultdealer_CoinTotal >= 20) {
                 max = (rand8() & 1) + 1;
             } else {
                 max = 1;
             }
             Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
-            D_80109A78_mgresultdealer[i].pos.x = (u8)(rand8() % 60) - 30;
-            D_80109A78_mgresultdealer[i].pos.y = 400.0f;
-            D_80109A78_mgresultdealer[i].pos.z = (u8)(rand8() % 60) - 30;
-            D_80109A78_mgresultdealer[i].active = 1;
-            D_80109A78_mgresultdealer[i].bounce = 0.98f;
+            mgresultdealer_Coins[i].pos.x = (u8)(rand8() % 60) - 30;
+            mgresultdealer_Coins[i].pos.y = 400.0f;
+            mgresultdealer_Coins[i].pos.z = (u8)(rand8() % 60) - 30;
+            mgresultdealer_Coins[i].active = 1;
+            mgresultdealer_Coins[i].bounce = 0.98f;
             spr->frame = (u8)rand8() % anim->frames;
             spr->unk8 = 0;
-            D_8010991C_mgresultdealer++;
-            if (D_8010991C_mgresultdealer >= D_80109920_mgresultdealer) {
+            mgresultdealer_CoinCount++;
+            if (mgresultdealer_CoinCount >= mgresultdealer_CoinShownMax) {
                 break;
             }
             if (++n >= max) {
@@ -196,105 +150,95 @@ void func_80107888_mgresultdealer(omObjData *obj) {
     }
     cnt = 0;
     for (i = 0; i < 40; i++) {
-        if (D_80109A78_mgresultdealer[i].active == 1) {
-            x = D_80109A78_mgresultdealer[i].pos.x;
-            y = D_80109A78_mgresultdealer[i].pos.y;
-            z = D_80109A78_mgresultdealer[i].pos.z;
+        if (mgresultdealer_Coins[i].active == 1) {
+            x = mgresultdealer_Coins[i].pos.x;
+            y = mgresultdealer_Coins[i].pos.y;
+            z = mgresultdealer_Coins[i].pos.z;
             Hu3DModelPosSet(obj->model[i + 1], x, y, z);
-            D_80109A78_mgresultdealer[i].pos.y -= D_80109A78_mgresultdealer[i].bounce;
-            D_80109A78_mgresultdealer[i].bounce += 0.98f;
-            D_80109A78_mgresultdealer[i].timer++;
+            mgresultdealer_Coins[i].pos.y -= mgresultdealer_Coins[i].bounce;
+            mgresultdealer_Coins[i].bounce += 0.98f;
+            mgresultdealer_Coins[i].timer++;
             if (y <= 152.5f) {
-                D_80109A78_mgresultdealer[i].active = 0;
+                mgresultdealer_Coins[i].active = 0;
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
                 Hu3DModelAttrChange(obj->model[i + 41], 4, 0);
                 Hu3DModelPosSet(obj->model[i + 41], x, y, z);
                 Hu3DMotionTimeSet(obj->model[i + 41], 0.0f);
-                HmfSprFrameSet(D_80109E38_mgresultdealer[i].spr, 0);
+                HmfSprFrameSet(mgresultdealer_Coins2[i].spr, 0);
                 HuAudFXPlay(9);
-                if (D_8010992C_mgresultdealer == 0) {
-                    if (!(GwPlayer[D_8010A266_mgresultdealer].stat & 1)) {
-                        omVibrate(D_8010A266_mgresultdealer, 5, 0, 5);
+                if (mgresultdealer_CoinSeF2 == 0) {
+                    if (!(GwPlayer[mgresultdealer_WinnerNo].stat & 1)) {
+                        omVibrate(mgresultdealer_WinnerNo, 5, 0, 5);
                     }
-                    D_8010992C_mgresultdealer = 1;
+                    mgresultdealer_CoinSeF2 = 1;
                 }
             }
             cnt++;
         }
     }
     if (cnt == 0 && more != 1) {
-        if (D_80109928_mgresultdealer == 0) {
+        if (mgresultdealer_CoinSeF == 0) {
             HuAudFXPlay(0x517);
-            D_80109928_mgresultdealer = 1;
+            mgresultdealer_CoinSeF = 1;
         }
-        D_80109911_mgresultdealer = 1;
+        mgresultdealer_CoinsDoneF = 1;
     }
-    D_80109914_mgresultdealer++;
+    mgresultdealer_CoinTimer++;
 }
 
-void func_80107E3C_mgresultdealer(void) {
+// Does nothing
+void mgresultdealer_CoinsStub(void) {
 }
 
-extern MrdlCoinFall D_80109A78_mgresultdealer[];
-
-void func_80107E44_mgresultdealer(s32 coins) {
+// Start a shower of the given number of coins (at most 50 are shown)
+void mgresultdealer_CoinsStart(s32 coins) {
     omObjData *obj;
     s32 n;
     s8 i;
 
-    obj = D_8010A274_mgresultdealer;
+    obj = mgresultdealer_CoinObj;
     if (coins > 0) {
         n = 999;
         if (coins < 1000) {
             n = coins;
         }
         coins = n;
-        D_80109918_mgresultdealer = coins;
-        D_8010991C_mgresultdealer = 0;
-        D_80109914_mgresultdealer = 0;
+        mgresultdealer_CoinTotal = coins;
+        mgresultdealer_CoinCount = 0;
+        mgresultdealer_CoinTimer = 0;
         if (coins <= 50) {
-            D_80109920_mgresultdealer = n;
+            mgresultdealer_CoinShownMax = n;
         } else {
-            D_80109920_mgresultdealer = 50;
+            mgresultdealer_CoinShownMax = 50;
         }
         if (coins > 40) {
-            D_80109924_mgresultdealer = 100 / (D_80109920_mgresultdealer + 1);
+            mgresultdealer_CoinInterval = 100 / (mgresultdealer_CoinShownMax + 1);
         } else if (coins > 20) {
-            D_80109924_mgresultdealer = 80 / (D_80109920_mgresultdealer + 1);
+            mgresultdealer_CoinInterval = 80 / (mgresultdealer_CoinShownMax + 1);
         } else {
-            D_80109924_mgresultdealer = 60 / (D_80109920_mgresultdealer + 1);
+            mgresultdealer_CoinInterval = 60 / (mgresultdealer_CoinShownMax + 1);
         }
         for (i = 0; i < 40; i++) {
-            D_80109A78_mgresultdealer[i].active = 0;
-            D_80109A78_mgresultdealer[i].timer = 0;
-            D_80109A78_mgresultdealer[i].pos.x = D_80109A78_mgresultdealer[i].pos.y = D_80109A78_mgresultdealer[i].pos.z = 0.0f;
-            D_80109A78_mgresultdealer[i].bounce = 0.98f;
+            mgresultdealer_Coins[i].active = 0;
+            mgresultdealer_Coins[i].timer = 0;
+            mgresultdealer_Coins[i].pos.x = mgresultdealer_Coins[i].pos.y = mgresultdealer_Coins[i].pos.z = 0.0f;
+            mgresultdealer_Coins[i].bounce = 0.98f;
             Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
         }
-        D_80109910_mgresultdealer = 1;
-        D_80109911_mgresultdealer = 0;
+        mgresultdealer_CoinsOnF = 1;
+        mgresultdealer_CoinsDoneF = 0;
     }
 }
 
-s8 func_80108034_mgresultdealer(void) {
-    return D_80109911_mgresultdealer;
+// Return whether the coin shower is over
+s8 mgresultdealer_CoinsDoneCheck(void) {
+    return mgresultdealer_CoinsDoneF;
 }
 
-typedef struct MrdlObjProc {
-    omObjData *obj;
-    void (*func)(omObjData *);
-} MrdlObjProc;
-extern MrdlObjProc D_8010A26C_mgresultdealer;
-extern s16 D_8010A200_mgresultdealer;
-extern s32 D_8010A204_mgresultdealer;
-extern HuSprite *D_8010A208_mgresultdealer;
-extern void *D_8010A20C_mgresultdealer;
-void func_801082A8_mgresultdealer(Gfx **, s32, s32);
-void func_80108194_mgresultdealer();
-void func_80108258_mgresultdealer(void);
 
-void func_80108040_mgresultdealer(void) {
+// Create the picture and the screen fade
+void mgresultdealer_FadeCreate(void) {
     omObjData *obj;
     s16 sprite;
     s16 group;
@@ -302,68 +246,71 @@ void func_80108040_mgresultdealer(void) {
     s16 model;
 
     obj = omAddObj(20, 1, 0, -1, NULL);
-    D_8010A26C_mgresultdealer.obj = obj;
+    mgresultdealer_FadeProc.obj = obj;
     sprite = espFileLoad(0x190001);
-    D_8010A204_mgresultdealer = sprite;
+    mgresultdealer_PictureSprId = sprite;
     group = HuSprGrpCreate(1, 0);
     HuSprAttrSet(group, 0, 0x8000);
     HuSprResSet(group, 0, sprite, 0);
     spr = HuSprGet(group, 0);
-    D_8010A208_mgresultdealer = spr;
-    D_8010A20C_mgresultdealer = spr->unk_84->unk00->unk00;
-    model = Hu3DHookFuncCreate(0, func_801082A8_mgresultdealer, 2);
-    D_8010A200_mgresultdealer = model;
+    mgresultdealer_PictureSpr = spr;
+    mgresultdealer_PictureData = spr->unk_84->unk00->unk00;
+    model = Hu3DHookFuncCreate(0, mgresultdealer_FadeDraw, 2);
+    mgresultdealer_FadeModel = model;
     Hu3DModelCameraSet(model, 1);
-    D_80109930_mgresultdealer = 0;
+    mgresultdealer_FadeReq = 0;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    omPrcSetDestructor(0, func_80108258_mgresultdealer);
-    D_8010A26C_mgresultdealer.func = func_80108194_mgresultdealer;
+    omPrcSetDestructor(0, mgresultdealer_FadeStub);
+    mgresultdealer_FadeProc.func = mgresultdealer_FadeUpdate;
     while (TRUE) {
-        D_8010A26C_mgresultdealer.func(obj);
+        mgresultdealer_FadeProc.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80108560_mgresultdealer(u8);
-
-void func_80108194_mgresultdealer(void) {
+// Raise the fade over 30 frames
+void mgresultdealer_FadeUpdate(void) {
     f32 f;
 
-    if (D_80109930_mgresultdealer != 0) {
+    if (mgresultdealer_FadeReq != 0) {
         f = 8.5f;
-        func_80108560_mgresultdealer(D_80109934_mgresultdealer * f);
-        if (++D_80109934_mgresultdealer >= 30) {
-            func_80108560_mgresultdealer(0xFF);
-            D_80109931_mgresultdealer = 1;
-            D_80109930_mgresultdealer = 0;
+        mgresultdealer_FadeAlphaSet(mgresultdealer_FadeTimer * f);
+        if (++mgresultdealer_FadeTimer >= 30) {
+            mgresultdealer_FadeAlphaSet(0xFF);
+            mgresultdealer_FadeDoneF = 1;
+            mgresultdealer_FadeReq = 0;
         }
     }
 }
 
-void func_80108258_mgresultdealer(void) {
+// Does nothing
+void mgresultdealer_FadeStub(void) {
 }
 
-void func_80108260_mgresultdealer(void) {
-    D_80109930_mgresultdealer = 1;
-    D_80109931_mgresultdealer = 0;
-    D_80109934_mgresultdealer = 0;
-    func_80108544_mgresultdealer();
-    func_80108560_mgresultdealer(0U);
+// Start the screen fade
+void mgresultdealer_FadeStart(void) {
+    mgresultdealer_FadeReq = 1;
+    mgresultdealer_FadeDoneF = 0;
+    mgresultdealer_FadeTimer = 0;
+    mgresultdealer_FadeDispOn();
+    mgresultdealer_FadeAlphaSet(0U);
 }
 
-s8 func_8010829C_mgresultdealer(void) {
-    return D_80109931_mgresultdealer;
+// Return whether the fade has finished
+s8 mgresultdealer_FadeDoneCheck(void) {
+    return mgresultdealer_FadeDoneF;
 }
 
-void func_801082A8_mgresultdealer(Gfx **gfx, s32 arg1, s32 arg2) {
+// Draw the darkening rectangle
+void mgresultdealer_FadeDraw(Gfx **gfx, s32 arg1, s32 arg2) {
     Gfx *g;
     s32 i;
     s32 alpha;
 
-    if (D_80109938_mgresultdealer != 0) {
-        alpha = D_8010993A_mgresultdealer;
+    if (mgresultdealer_FadeDispF != 0) {
+        alpha = mgresultdealer_FadeAlpha;
         g = *gfx;
         gDPPipeSync(g++);
         gDPSetCycleType(g++, G_CYC_1CYCLE);
@@ -375,7 +322,7 @@ void func_801082A8_mgresultdealer(Gfx **gfx, s32 arg1, s32 arg2) {
         gDPSetCombine(g++, 0x119623, 0xFF2FFFFF);
         gDPSetTextureLUT(g++, G_TT_NONE);
         for (i = 0; i < 240; i += 10) {
-            gDPLoadTextureTile_4b(g++, D_8010A20C_mgresultdealer, G_IM_FMT_I, 320, 240, 0, i, 319, i + 9, 0,
+            gDPLoadTextureTile_4b(g++, mgresultdealer_PictureData, G_IM_FMT_I, 320, 240, 0, i, 319, i + 9, 0,
                                   G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                                   G_TX_NOLOD, G_TX_NOLOD);
             gDPSetTileSize(g++, G_TX_RENDERTILE, 0, 0, 320 << 2, 10 << 2);
@@ -385,30 +332,28 @@ void func_801082A8_mgresultdealer(Gfx **gfx, s32 arg1, s32 arg2) {
     }
 }
 
-void func_80108544_mgresultdealer(void) {
-    D_80109938_mgresultdealer = 1;
+// Show the darkening rectangle
+void mgresultdealer_FadeDispOn(void) {
+    mgresultdealer_FadeDispF = 1;
 }
 
-void func_80108554_mgresultdealer(void) {
-    D_80109938_mgresultdealer = 0;
+// Hide the darkening rectangle
+void mgresultdealer_FadeDispOff(void) {
+    mgresultdealer_FadeDispF = 0;
 }
 
-void func_80108560_mgresultdealer(u8 arg0) {
-    D_8010993A_mgresultdealer = arg0;
+// Set how dark the rectangle is
+void mgresultdealer_FadeAlphaSet(u8 arg0) {
+    mgresultdealer_FadeAlpha = arg0;
 }
 
-extern u16 D_8010A210_mgresultdealer[];
-extern s16 D_8010A258_mgresultdealer;
-extern s16 D_8010A264_mgresultdealer;
-extern omObjData *D_8010A25C_mgresultdealer;
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
 void espTPLvlSet(u16, s32);
 void espSpeedSet(u16, f32);
-void func_80108AEC_mgresultdealer(void);
-void func_801090AC_mgresultdealer(void);
 
-void func_80108570_mgresultdealer(void) {
+// Create the digits of coins, multiplier and total
+void mgresultdealer_ScoreCreate(void) {
     omObjData *obj;
     s16 x;
     s16 digit;
@@ -416,330 +361,335 @@ void func_80108570_mgresultdealer(void) {
     s8 i;
 
     obj = omAddObj(20, 0, 0, -1, NULL);
-    D_8010A25C_mgresultdealer = obj;
-    D_8010A210_mgresultdealer[1] = D_8010A264_mgresultdealer / 100 % 10;
-    D_8010A210_mgresultdealer[2] = D_8010A264_mgresultdealer / 10 % 10;
-    D_8010A210_mgresultdealer[3] = D_8010A264_mgresultdealer % 10;
-    D_8010A210_mgresultdealer[8] = D_8010A258_mgresultdealer / 100 % 10;
-    D_8010A210_mgresultdealer[9] = D_8010A258_mgresultdealer / 10 % 10;
-    D_8010A210_mgresultdealer[10] = D_8010A258_mgresultdealer % 10;
-    D_8010A210_mgresultdealer[15] = 0;
-    D_8010A210_mgresultdealer[16] = 0;
-    D_8010A210_mgresultdealer[17] = 0;
+    mgresultdealer_ScoreObj = obj;
+    mgresultdealer_ScoreSprs[1] = mgresultdealer_GameCoins / 100 % 10;
+    mgresultdealer_ScoreSprs[2] = mgresultdealer_GameCoins / 10 % 10;
+    mgresultdealer_ScoreSprs[3] = mgresultdealer_GameCoins % 10;
+    mgresultdealer_ScoreSprs[8] = mgresultdealer_Multiplier / 100 % 10;
+    mgresultdealer_ScoreSprs[9] = mgresultdealer_Multiplier / 10 % 10;
+    mgresultdealer_ScoreSprs[10] = mgresultdealer_Multiplier % 10;
+    mgresultdealer_ScoreSprs[15] = 0;
+    mgresultdealer_ScoreSprs[16] = 0;
+    mgresultdealer_ScoreSprs[17] = 0;
     digit = espFileLoad(0x190005);
-    D_8010A210_mgresultdealer[22] = InitEspriteSlot(digit, 0, 1);
-    espTPLvlSet(D_8010A210_mgresultdealer[22], 0x7F);
-    espPosSet(D_8010A210_mgresultdealer[22], 0xA9, 0x60);
-    espDispOff(D_8010A210_mgresultdealer[22]);
+    mgresultdealer_ScoreSprs[22] = InitEspriteSlot(digit, 0, 1);
+    espTPLvlSet(mgresultdealer_ScoreSprs[22], 0x7F);
+    espPosSet(mgresultdealer_ScoreSprs[22], 0xA9, 0x60);
+    espDispOff(mgresultdealer_ScoreSprs[22]);
     x = 0x5C;
     digit = espFileLoad(0x190004);
-    D_8010A210_mgresultdealer[21] = InitEspriteSlot(digit, 0, 1);
-    espPosSet(D_8010A210_mgresultdealer[21], 0xA3, 0x5A);
-    espDispOff(D_8010A210_mgresultdealer[21]);
+    mgresultdealer_ScoreSprs[21] = InitEspriteSlot(digit, 0, 1);
+    espPosSet(mgresultdealer_ScoreSprs[21], 0xA3, 0x5A);
+    espDispOff(mgresultdealer_ScoreSprs[21]);
     digit = espFileLoad(0x190009);
-    D_8010A210_mgresultdealer[0] = InitEspriteSlot(digit, 0, 1);
-    espPosSet(D_8010A210_mgresultdealer[0], 0x4C, 0x5A);
-    espAnimFrameSet(D_8010A210_mgresultdealer[0], 0, 0);
-    espSpeedSet(D_8010A210_mgresultdealer[0], 2.0f);
-    espAnimTypeSet(D_8010A210_mgresultdealer[0], 0);
-    espDispOff(D_8010A210_mgresultdealer[0]);
+    mgresultdealer_ScoreSprs[0] = InitEspriteSlot(digit, 0, 1);
+    espPosSet(mgresultdealer_ScoreSprs[0], 0x4C, 0x5A);
+    espAnimFrameSet(mgresultdealer_ScoreSprs[0], 0, 0);
+    espSpeedSet(mgresultdealer_ScoreSprs[0], 2.0f);
+    espAnimTypeSet(mgresultdealer_ScoreSprs[0], 0);
+    espDispOff(mgresultdealer_ScoreSprs[0]);
     digit = espFileLoad(0xC0086);
     for (i = 0; i < 3; i++) {
-        D_8010A210_mgresultdealer[i + 4] = InitEspriteSlot(digit, 0, 0);
-        espPosSet(D_8010A210_mgresultdealer[i + 4], x, 0x5A);
-        espAnimFrameSet(D_8010A210_mgresultdealer[i + 4], D_8010A210_mgresultdealer[i + 1], 0);
-        espDispOff(D_8010A210_mgresultdealer[i + 4]);
+        mgresultdealer_ScoreSprs[i + 4] = InitEspriteSlot(digit, 0, 0);
+        espPosSet(mgresultdealer_ScoreSprs[i + 4], x, 0x5A);
+        espAnimFrameSet(mgresultdealer_ScoreSprs[i + 4], mgresultdealer_ScoreSprs[i + 1], 0);
+        espDispOff(mgresultdealer_ScoreSprs[i + 4]);
         x += 16;
     }
     sign = espFileLoad(0xC008C);
-    D_8010A210_mgresultdealer[7] = InitEspriteSlot(sign, 0, 0);
-    espPosSet(D_8010A210_mgresultdealer[7], x, 0x5A);
-    espAnimFrameSet(D_8010A210_mgresultdealer[7], 0, 0);
-    espDispOff(D_8010A210_mgresultdealer[7]);
+    mgresultdealer_ScoreSprs[7] = InitEspriteSlot(sign, 0, 0);
+    espPosSet(mgresultdealer_ScoreSprs[7], x, 0x5A);
+    espAnimFrameSet(mgresultdealer_ScoreSprs[7], 0, 0);
+    espDispOff(mgresultdealer_ScoreSprs[7]);
     x += 16;
     for (i = 0; i < 3; i++) {
-        D_8010A210_mgresultdealer[i + 11] = InitEspriteSlot(digit, 0, 0);
-        espPosSet(D_8010A210_mgresultdealer[i + 11], x, 0x5A);
-        espAnimFrameSet(D_8010A210_mgresultdealer[i + 11], D_8010A210_mgresultdealer[i + 8], 0);
-        espDispOff(D_8010A210_mgresultdealer[i + 11]);
+        mgresultdealer_ScoreSprs[i + 11] = InitEspriteSlot(digit, 0, 0);
+        espPosSet(mgresultdealer_ScoreSprs[i + 11], x, 0x5A);
+        espAnimFrameSet(mgresultdealer_ScoreSprs[i + 11], mgresultdealer_ScoreSprs[i + 8], 0);
+        espDispOff(mgresultdealer_ScoreSprs[i + 11]);
         x += 16;
     }
-    D_8010A210_mgresultdealer[14] = InitEspriteSlot(sign, 0, 0);
-    espPosSet(D_8010A210_mgresultdealer[14], x, 0x5A);
-    espAnimFrameSet(D_8010A210_mgresultdealer[14], 3, 0);
-    espDispOff(D_8010A210_mgresultdealer[14]);
+    mgresultdealer_ScoreSprs[14] = InitEspriteSlot(sign, 0, 0);
+    espPosSet(mgresultdealer_ScoreSprs[14], x, 0x5A);
+    espAnimFrameSet(mgresultdealer_ScoreSprs[14], 3, 0);
+    espDispOff(mgresultdealer_ScoreSprs[14]);
     x += 16;
     for (i = 0; i < 3; i++) {
-        D_8010A210_mgresultdealer[i + 18] = InitEspriteSlot(digit, 0, 0);
-        espPosSet(D_8010A210_mgresultdealer[i + 18], x, 0x5A);
-        espAnimFrameSet(D_8010A210_mgresultdealer[i + 18], D_8010A210_mgresultdealer[i + 15], 0);
-        espDispOff(D_8010A210_mgresultdealer[i + 18]);
+        mgresultdealer_ScoreSprs[i + 18] = InitEspriteSlot(digit, 0, 0);
+        espPosSet(mgresultdealer_ScoreSprs[i + 18], x, 0x5A);
+        espAnimFrameSet(mgresultdealer_ScoreSprs[i + 18], mgresultdealer_ScoreSprs[i + 15], 0);
+        espDispOff(mgresultdealer_ScoreSprs[i + 18]);
         x += 16;
     }
-    omPrcSetDestructor(0, func_801090AC_mgresultdealer);
-    D_8010A260_mgresultdealer = func_80108AEC_mgresultdealer;
+    omPrcSetDestructor(0, mgresultdealer_ScoreStub);
+    mgresultdealer_ScoreFunc = mgresultdealer_ScoreBlink;
     while (TRUE) {
-        ((void (*)(omObjData *))D_8010A260_mgresultdealer)(obj);
+        ((void (*)(omObjData *))mgresultdealer_ScoreFunc)(obj);
         HuPrcVSleep();
     }
 }
 
-extern s32 D_80109948_mgresultdealer;
-void func_80108BD4_mgresultdealer(void);
-
-void func_80108AEC_mgresultdealer(void) {
-    if (D_80109940_mgresultdealer != 0) {
-        if (++D_80109948_mgresultdealer >= 15) {
-            D_80109948_mgresultdealer = 0;
-            if (D_8010A264_mgresultdealer * D_8010A258_mgresultdealer == 0) {
-                D_80109940_mgresultdealer = 0;
-                D_80109941_mgresultdealer = 1;
-                D_80109948_mgresultdealer = 0;
-                D_8010A244_mgresultdealer = 0;
-                D_8010A260_mgresultdealer = func_80109710_mgresultdealer;
+// Wait, then start counting the total (or finish if it is zero)
+void mgresultdealer_ScoreBlink(void) {
+    if (mgresultdealer_ScoreOnF != 0) {
+        if (++mgresultdealer_ScoreBlinkTimer >= 15) {
+            mgresultdealer_ScoreBlinkTimer = 0;
+            if (mgresultdealer_GameCoins * mgresultdealer_Multiplier == 0) {
+                mgresultdealer_ScoreOnF = 0;
+                mgresultdealer_ScoreDoneF = 1;
+                mgresultdealer_ScoreBlinkTimer = 0;
+                mgresultdealer_ScoreCountedF = 0;
+                mgresultdealer_ScoreFunc = mgresultdealer_ScorePulse;
             } else {
-                espAnimFrameSet(D_8010A210_mgresultdealer[0], 0, 0);
-                espAnimTypeSet(D_8010A210_mgresultdealer[0], 1);
-                espDispOn(D_8010A210_mgresultdealer[0]);
-                D_8010A260_mgresultdealer = func_80108BD4_mgresultdealer;
+                espAnimFrameSet(mgresultdealer_ScoreSprs[0], 0, 0);
+                espAnimTypeSet(mgresultdealer_ScoreSprs[0], 1);
+                espDispOn(mgresultdealer_ScoreSprs[0]);
+                mgresultdealer_ScoreFunc = mgresultdealer_ScoreCountUp;
             }
         }
     }
 }
 
-extern s32 D_8010994C_mgresultdealer;
-void func_80109044_mgresultdealer(void);
-
-void func_80108BD4_mgresultdealer(void) {
+// Count the total up to coins times multiplier
+void mgresultdealer_ScoreCountUp(void) {
     s32 total;
     s32 t;
     s16 n;
     s8 i;
 
-    if (D_80109940_mgresultdealer != 0) {
-        total = D_8010A264_mgresultdealer * D_8010A258_mgresultdealer;
+    if (mgresultdealer_ScoreOnF != 0) {
+        total = mgresultdealer_GameCoins * mgresultdealer_Multiplier;
         if (total < 1000) {
             t = total;
         } else {
             t = 999;
         }
         total = t;
-        n = total / 28.0f * D_80109944_mgresultdealer;
-        D_8010A210_mgresultdealer[15] = n / 100 % 10;
-        D_8010A210_mgresultdealer[16] = n / 10 % 10;
-        D_8010A210_mgresultdealer[17] = n % 10;
+        n = total / 28.0f * mgresultdealer_ScoreCountStep;
+        mgresultdealer_ScoreSprs[15] = n / 100 % 10;
+        mgresultdealer_ScoreSprs[16] = n / 10 % 10;
+        mgresultdealer_ScoreSprs[17] = n % 10;
         for (i = 0; i < 3; i++) {
-            espAnimTypeSet(D_8010A210_mgresultdealer[i + 18], 1);
-            espAnimFrameSet(D_8010A210_mgresultdealer[i + 18], D_8010A210_mgresultdealer[i + 15], 0);
+            espAnimTypeSet(mgresultdealer_ScoreSprs[i + 18], 1);
+            espAnimFrameSet(mgresultdealer_ScoreSprs[i + 18], mgresultdealer_ScoreSprs[i + 15], 0);
         }
         if (n < 10) {
-            espDispOff(D_8010A210_mgresultdealer[18]);
-            espDispOff(D_8010A210_mgresultdealer[19]);
+            espDispOff(mgresultdealer_ScoreSprs[18]);
+            espDispOff(mgresultdealer_ScoreSprs[19]);
         } else if (n < 100) {
-            espDispOff(D_8010A210_mgresultdealer[18]);
-            espDispOn(D_8010A210_mgresultdealer[19]);
+            espDispOff(mgresultdealer_ScoreSprs[18]);
+            espDispOn(mgresultdealer_ScoreSprs[19]);
         } else {
-            espDispOn(D_8010A210_mgresultdealer[18]);
-            espDispOn(D_8010A210_mgresultdealer[19]);
+            espDispOn(mgresultdealer_ScoreSprs[18]);
+            espDispOn(mgresultdealer_ScoreSprs[19]);
         }
-        espDispOn(D_8010A210_mgresultdealer[20]);
-        if (D_8010994C_mgresultdealer < n) {
+        espDispOn(mgresultdealer_ScoreSprs[20]);
+        if (mgresultdealer_ScoreShown < n) {
             HuAudFXPlay(9);
-            D_8010994C_mgresultdealer = n;
+            mgresultdealer_ScoreShown = n;
         }
-        if (++D_80109944_mgresultdealer >= 28) {
+        if (++mgresultdealer_ScoreCountStep >= 28) {
             HuAudFXPlay(9);
             n = total;
-            D_8010A210_mgresultdealer[15] = n / 100 % 10;
-            D_8010A210_mgresultdealer[16] = n / 10 % 10;
-            D_8010A210_mgresultdealer[17] = n % 10;
+            mgresultdealer_ScoreSprs[15] = n / 100 % 10;
+            mgresultdealer_ScoreSprs[16] = n / 10 % 10;
+            mgresultdealer_ScoreSprs[17] = n % 10;
             for (i = 0; i < 3; i++) {
-                espAnimTypeSet(D_8010A210_mgresultdealer[i + 18], 1);
-                espAnimFrameSet(D_8010A210_mgresultdealer[i + 18], D_8010A210_mgresultdealer[i + 15], 0);
+                espAnimTypeSet(mgresultdealer_ScoreSprs[i + 18], 1);
+                espAnimFrameSet(mgresultdealer_ScoreSprs[i + 18], mgresultdealer_ScoreSprs[i + 15], 0);
             }
             if (n < 10) {
-                espDispOff(D_8010A210_mgresultdealer[18]);
-                espDispOff(D_8010A210_mgresultdealer[19]);
+                espDispOff(mgresultdealer_ScoreSprs[18]);
+                espDispOff(mgresultdealer_ScoreSprs[19]);
             } else if (n < 100) {
-                espDispOff(D_8010A210_mgresultdealer[18]);
-                espDispOn(D_8010A210_mgresultdealer[19]);
+                espDispOff(mgresultdealer_ScoreSprs[18]);
+                espDispOn(mgresultdealer_ScoreSprs[19]);
             } else {
-                espDispOn(D_8010A210_mgresultdealer[18]);
-                espDispOn(D_8010A210_mgresultdealer[19]);
+                espDispOn(mgresultdealer_ScoreSprs[18]);
+                espDispOn(mgresultdealer_ScoreSprs[19]);
             }
-            espDispOn(D_8010A210_mgresultdealer[20]);
-            espAnimTypeSet(D_8010A210_mgresultdealer[0], 0);
-            D_8010994C_mgresultdealer = 0;
-            D_8010A260_mgresultdealer = func_80109044_mgresultdealer;
+            espDispOn(mgresultdealer_ScoreSprs[20]);
+            espAnimTypeSet(mgresultdealer_ScoreSprs[0], 0);
+            mgresultdealer_ScoreShown = 0;
+            mgresultdealer_ScoreFunc = mgresultdealer_ScoreEndWait;
         }
     }
 }
 
-void func_80109044_mgresultdealer(void) {
-    if (D_80109940_mgresultdealer != 0) {
-        if (++D_80109950_mgresultdealer >= 15) {
-            D_80109940_mgresultdealer = 0;
-            D_80109941_mgresultdealer = 1;
-            D_80109950_mgresultdealer = 0;
-            D_8010A244_mgresultdealer = 0;
-            D_8010A260_mgresultdealer = func_80109710_mgresultdealer;
+// Short wait after the count is complete
+void mgresultdealer_ScoreEndWait(void) {
+    if (mgresultdealer_ScoreOnF != 0) {
+        if (++mgresultdealer_ScoreEndTimer >= 15) {
+            mgresultdealer_ScoreOnF = 0;
+            mgresultdealer_ScoreDoneF = 1;
+            mgresultdealer_ScoreEndTimer = 0;
+            mgresultdealer_ScoreCountedF = 0;
+            mgresultdealer_ScoreFunc = mgresultdealer_ScorePulse;
         }
     }
 }
 
-void func_801090AC_mgresultdealer(void) {
+// Does nothing
+void mgresultdealer_ScoreStub(void) {
 }
 
-void func_801090B4_mgresultdealer(void) {
-    D_80109940_mgresultdealer = 1;
-    D_80109941_mgresultdealer = 0;
-    D_80109944_mgresultdealer = 0;
-    func_80109100_mgresultdealer();
+// Start the score count
+void mgresultdealer_ScoreStart(void) {
+    mgresultdealer_ScoreOnF = 1;
+    mgresultdealer_ScoreDoneF = 0;
+    mgresultdealer_ScoreCountStep = 0;
+    mgresultdealer_ScoreDispOn();
 }
 
-s32 func_801090E8_mgresultdealer(void) {
-    return D_8010A240_mgresultdealer;
+// Return whether the digits have appeared
+s32 mgresultdealer_ScoreShownCheck(void) {
+    return mgresultdealer_ScoreShownF;
 }
 
-s32 func_801090F4_mgresultdealer(void) {
-    return D_8010A244_mgresultdealer;
+// Return whether the count has finished
+s32 mgresultdealer_ScoreCountedCheck(void) {
+    return mgresultdealer_ScoreCountedF;
 }
 
 void espScaleSet(u16, f32, f32);
-void func_80109484_mgresultdealer(void);
 
-void func_80109100_mgresultdealer(void) {
+// Show the score digits without leading zeros
+void mgresultdealer_ScoreDispOn(void) {
     s32 i;
 
-    D_8010A240_mgresultdealer = 0;
-    espDispOn(D_8010A210_mgresultdealer[21]);
-    espDispOn(D_8010A210_mgresultdealer[22]);
-    espDispOn(D_8010A210_mgresultdealer[0]);
-    espDispOn(D_8010A210_mgresultdealer[7]);
-    espDispOn(D_8010A210_mgresultdealer[14]);
-    if ((s16)D_8010A210_mgresultdealer[1] == 0) {
-        espDispOff(D_8010A210_mgresultdealer[4]);
-        if ((s16)D_8010A210_mgresultdealer[2] == 0) {
-            espDispOff(D_8010A210_mgresultdealer[5]);
+    mgresultdealer_ScoreShownF = 0;
+    espDispOn(mgresultdealer_ScoreSprs[21]);
+    espDispOn(mgresultdealer_ScoreSprs[22]);
+    espDispOn(mgresultdealer_ScoreSprs[0]);
+    espDispOn(mgresultdealer_ScoreSprs[7]);
+    espDispOn(mgresultdealer_ScoreSprs[14]);
+    if ((s16)mgresultdealer_ScoreSprs[1] == 0) {
+        espDispOff(mgresultdealer_ScoreSprs[4]);
+        if ((s16)mgresultdealer_ScoreSprs[2] == 0) {
+            espDispOff(mgresultdealer_ScoreSprs[5]);
         } else {
-            espDispOn(D_8010A210_mgresultdealer[5]);
+            espDispOn(mgresultdealer_ScoreSprs[5]);
         }
     } else {
-        espDispOn(D_8010A210_mgresultdealer[4]);
-        espDispOn(D_8010A210_mgresultdealer[5]);
+        espDispOn(mgresultdealer_ScoreSprs[4]);
+        espDispOn(mgresultdealer_ScoreSprs[5]);
     }
-    espDispOn(D_8010A210_mgresultdealer[6]);
-    if ((s16)D_8010A210_mgresultdealer[8] == 0) {
-        espDispOff(D_8010A210_mgresultdealer[11]);
-        if ((s16)D_8010A210_mgresultdealer[9] == 0) {
-            espDispOff(D_8010A210_mgresultdealer[12]);
+    espDispOn(mgresultdealer_ScoreSprs[6]);
+    if ((s16)mgresultdealer_ScoreSprs[8] == 0) {
+        espDispOff(mgresultdealer_ScoreSprs[11]);
+        if ((s16)mgresultdealer_ScoreSprs[9] == 0) {
+            espDispOff(mgresultdealer_ScoreSprs[12]);
         } else {
-            espDispOn(D_8010A210_mgresultdealer[12]);
+            espDispOn(mgresultdealer_ScoreSprs[12]);
         }
     } else {
-        espDispOn(D_8010A210_mgresultdealer[11]);
-        espDispOn(D_8010A210_mgresultdealer[12]);
+        espDispOn(mgresultdealer_ScoreSprs[11]);
+        espDispOn(mgresultdealer_ScoreSprs[12]);
     }
-    espDispOn(D_8010A210_mgresultdealer[13]);
-    if ((s16)D_8010A210_mgresultdealer[15] == 0) {
-        espDispOff(D_8010A210_mgresultdealer[18]);
-        if ((s16)D_8010A210_mgresultdealer[16] == 0) {
-            espDispOff(D_8010A210_mgresultdealer[19]);
+    espDispOn(mgresultdealer_ScoreSprs[13]);
+    if ((s16)mgresultdealer_ScoreSprs[15] == 0) {
+        espDispOff(mgresultdealer_ScoreSprs[18]);
+        if ((s16)mgresultdealer_ScoreSprs[16] == 0) {
+            espDispOff(mgresultdealer_ScoreSprs[19]);
         } else {
-            espDispOn(D_8010A210_mgresultdealer[19]);
+            espDispOn(mgresultdealer_ScoreSprs[19]);
         }
     } else {
-        espDispOn(D_8010A210_mgresultdealer[18]);
-        espDispOn(D_8010A210_mgresultdealer[19]);
+        espDispOn(mgresultdealer_ScoreSprs[18]);
+        espDispOn(mgresultdealer_ScoreSprs[19]);
     }
-    espDispOn(D_8010A210_mgresultdealer[20]);
-    espScaleSet(D_8010A210_mgresultdealer[21], 1.0f, 0.0f);
-    espScaleSet(D_8010A210_mgresultdealer[22], 1.0f, 0.0f);
-    espScaleSet(D_8010A210_mgresultdealer[0], 1.0f, 0.0f);
-    espScaleSet(D_8010A210_mgresultdealer[7], 1.0f, 0.0f);
-    espScaleSet(D_8010A210_mgresultdealer[14], 1.0f, 0.0f);
+    espDispOn(mgresultdealer_ScoreSprs[20]);
+    espScaleSet(mgresultdealer_ScoreSprs[21], 1.0f, 0.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[22], 1.0f, 0.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[0], 1.0f, 0.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[7], 1.0f, 0.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[14], 1.0f, 0.0f);
     for (i = 0; i < 3; i++) {
-        espScaleSet(D_8010A210_mgresultdealer[i + 4], 1.0f, 0.0f);
-        espScaleSet(D_8010A210_mgresultdealer[i + 11], 1.0f, 0.0f);
-        espScaleSet(D_8010A210_mgresultdealer[i + 18], 1.0f, 0.0f);
+        espScaleSet(mgresultdealer_ScoreSprs[i + 4], 1.0f, 0.0f);
+        espScaleSet(mgresultdealer_ScoreSprs[i + 11], 1.0f, 0.0f);
+        espScaleSet(mgresultdealer_ScoreSprs[i + 18], 1.0f, 0.0f);
     }
-    D_8010A260_mgresultdealer = func_80109484_mgresultdealer;
+    mgresultdealer_ScoreFunc = mgresultdealer_ScorePopIn;
 }
 
-void func_801093A0_mgresultdealer(void) {
+// Hide all the score digits
+void mgresultdealer_ScoreDispOff(void) {
     s8 i;
 
-    espDispOff(D_8010A210_mgresultdealer[21]);
-    espDispOff(D_8010A210_mgresultdealer[22]);
-    espDispOff(D_8010A210_mgresultdealer[0]);
-    espDispOff(D_8010A210_mgresultdealer[7]);
-    espDispOff(D_8010A210_mgresultdealer[14]);
+    espDispOff(mgresultdealer_ScoreSprs[21]);
+    espDispOff(mgresultdealer_ScoreSprs[22]);
+    espDispOff(mgresultdealer_ScoreSprs[0]);
+    espDispOff(mgresultdealer_ScoreSprs[7]);
+    espDispOff(mgresultdealer_ScoreSprs[14]);
     for (i = 0; i < 3; i++) {
-        espDispOff(D_8010A210_mgresultdealer[i + 4]);
-        espDispOff(D_8010A210_mgresultdealer[i + 11]);
-        espDispOff(D_8010A210_mgresultdealer[i + 18]);
+        espDispOff(mgresultdealer_ScoreSprs[i + 4]);
+        espDispOff(mgresultdealer_ScoreSprs[i + 11]);
+        espDispOff(mgresultdealer_ScoreSprs[i + 18]);
     }
 }
 
-s8 func_80109478_mgresultdealer(void) {
-    return D_80109941_mgresultdealer;
+// Return whether the score sequence is over
+s8 mgresultdealer_ScoreDoneCheck(void) {
+    return mgresultdealer_ScoreDoneF;
 }
 
-void func_80109484_mgresultdealer(void) {
+// Grow the score digits into view
+void mgresultdealer_ScorePopIn(void) {
     f32 s;
     s32 t;
     s32 i;
 
     s = 0.0f;
     for (t = 0; t < 10; t++) {
-        espScaleSet(D_8010A210_mgresultdealer[21], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[22], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[0], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[7], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[14], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[21], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[22], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[0], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[7], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[14], 1.0f, s);
         for (i = 0; i < 3; i++) {
-            espScaleSet(D_8010A210_mgresultdealer[i + 4], 1.0f, s);
-            espScaleSet(D_8010A210_mgresultdealer[i + 11], 1.0f, s);
-            espScaleSet(D_8010A210_mgresultdealer[i + 18], 1.0f, s);
+            espScaleSet(mgresultdealer_ScoreSprs[i + 4], 1.0f, s);
+            espScaleSet(mgresultdealer_ScoreSprs[i + 11], 1.0f, s);
+            espScaleSet(mgresultdealer_ScoreSprs[i + 18], 1.0f, s);
         }
         s = sindf(t * 9.0f) * 1.1f;
         HuPrcVSleep();
     }
-    espScaleSet(D_8010A210_mgresultdealer[21], 1.0f, 1.0f);
-    espScaleSet(D_8010A210_mgresultdealer[22], 1.0f, 1.0f);
-    espScaleSet(D_8010A210_mgresultdealer[0], 1.0f, 1.0f);
-    espScaleSet(D_8010A210_mgresultdealer[7], 1.0f, 1.0f);
-    espScaleSet(D_8010A210_mgresultdealer[14], 1.0f, 1.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[21], 1.0f, 1.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[22], 1.0f, 1.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[0], 1.0f, 1.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[7], 1.0f, 1.0f);
+    espScaleSet(mgresultdealer_ScoreSprs[14], 1.0f, 1.0f);
     for (i = 0; i < 3; i++) {
-        espScaleSet(D_8010A210_mgresultdealer[i + 4], 1.0f, 1.0f);
-        espScaleSet(D_8010A210_mgresultdealer[i + 11], 1.0f, 1.0f);
-        espScaleSet(D_8010A210_mgresultdealer[i + 18], 1.0f, 1.0f);
+        espScaleSet(mgresultdealer_ScoreSprs[i + 4], 1.0f, 1.0f);
+        espScaleSet(mgresultdealer_ScoreSprs[i + 11], 1.0f, 1.0f);
+        espScaleSet(mgresultdealer_ScoreSprs[i + 18], 1.0f, 1.0f);
     }
-    D_8010A240_mgresultdealer = 1;
-    D_8010A260_mgresultdealer = func_80108AEC_mgresultdealer;
+    mgresultdealer_ScoreShownF = 1;
+    mgresultdealer_ScoreFunc = mgresultdealer_ScoreBlink;
 }
 
-void func_80109710_mgresultdealer(void) {
+// Shrink the score digits back after a bounce
+void mgresultdealer_ScorePulse(void) {
     f32 s;
     s32 t;
     s32 i;
 
     s = 1.0f;
     for (t = 0; t < 5; t++) {
-        espScaleSet(D_8010A210_mgresultdealer[21], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[22], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[0], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[7], 1.0f, s);
-        espScaleSet(D_8010A210_mgresultdealer[14], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[21], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[22], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[0], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[7], 1.0f, s);
+        espScaleSet(mgresultdealer_ScoreSprs[14], 1.0f, s);
         for (i = 0; i < 3; i++) {
-            espScaleSet(D_8010A210_mgresultdealer[i + 4], 1.0f, s);
-            espScaleSet(D_8010A210_mgresultdealer[i + 11], 1.0f, s);
-            espScaleSet(D_8010A210_mgresultdealer[i + 18], 1.0f, s);
+            espScaleSet(mgresultdealer_ScoreSprs[i + 4], 1.0f, s);
+            espScaleSet(mgresultdealer_ScoreSprs[i + 11], 1.0f, s);
+            espScaleSet(mgresultdealer_ScoreSprs[i + 18], 1.0f, s);
         }
         s = cosdf(t * 18.0f);
         HuPrcVSleep();
     }
-    func_801093A0_mgresultdealer();
-    D_8010A244_mgresultdealer = 1;
-    D_8010A260_mgresultdealer = func_80108AEC_mgresultdealer;
+    mgresultdealer_ScoreDispOff();
+    mgresultdealer_ScoreCountedF = 1;
+    mgresultdealer_ScoreFunc = mgresultdealer_ScoreBlink;
 }

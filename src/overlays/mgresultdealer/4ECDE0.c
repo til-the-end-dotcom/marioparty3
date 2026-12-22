@@ -1,72 +1,29 @@
 #include "common.h"
+#include "mgresultdealer.h"
+extern u8 mgresultdealer_FadeDispF;
+
+extern u16 mgresultdealer_GameCoins;
+extern u16 mgresultdealer_Multiplier;
+extern s8 mgresultdealer_WinnerNo[];
+extern MgResultDealerHost mgresultdealer_ActorProc;
+extern s16 mgresultdealer_WinnerMotionIds[][2];
 u8 HuSprAnimDataLoad(s32);
 extern s32 D_800A178C_main[][6];
-extern s16 D_80109A64_mgresultdealer[4];
-extern s16 D_801099A8_mgresultdealer[][2];
-void func_80106D94_mgresultdealer(void);
 
-typedef struct MgResultDealerHost {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ void (*func)();
-} MgResultDealerHost;
-extern MgResultDealerHost D_8010A250_mgresultdealer;
-extern s8 D_8010A266_mgresultdealer[];
-extern s16 D_80109A6A_mgresultdealer;
-
-extern s8 D_801098E2_mgresultdealer;
-extern s8 D_80109911_mgresultdealer;
-extern s8 D_80109931_mgresultdealer;
-extern u8 D_80109938_mgresultdealer;
-extern s32 D_8010A240_mgresultdealer;
-extern s32 D_8010A244_mgresultdealer;
-extern s8 D_80109941_mgresultdealer;
-extern s16 D_8010993A_mgresultdealer;
-void func_80106EC0_mgresultdealer(void);
-extern s8 D_80109930_mgresultdealer;
-extern s32 D_80109934_mgresultdealer;
-extern s8 D_801098D0_mgresultdealer;
-
-void func_80106EEC_mgresultdealer(void);
-void func_80106A50_mgresultdealer();
-
-extern s8 D_80109940_mgresultdealer;
-extern s32 D_80109944_mgresultdealer;
-void func_80109100_mgresultdealer(void);
-
-extern s16 D_80109A68_mgresultdealer;
 
 void espAttrSet(u16, u16);
 
-extern s32 D_80109950_mgresultdealer;
-void func_80109710_mgresultdealer(void);
-extern void (*D_8010A260_mgresultdealer)(void);
-
 void HmfModelLightSet(s16, s32);
 void Hu3DCamAttach(s16, s32);
-void func_8010630C_mgresultdealer(s16);
 
-extern s16 D_8010990C_mgresultdealer;
-extern s16 D_801099F8_mgresultdealer[];
-void func_801070EC_mgresultdealer(s16);
-
-extern u16 D_8010A258_mgresultdealer;
-extern u16 D_8010A264_mgresultdealer;
-void func_80105C88_mgresultdealer(omObjData *object);
-void func_801065D0_mgresultdealer(void);
-void func_801074A0_mgresultdealer(void);
-void func_80108040_mgresultdealer(void);
-void func_80108570_mgresultdealer(void);
-void func_801061C8_mgresultdealer(void);
-void func_80106234_mgresultdealer(void);
-void func_801062B4_mgresultdealer(void);
-
-void func_801065D0_mgresultdealer(void) {
+// Create the winner and the other models of the scene
+void mgresultdealer_ActorsCreate(void) {
     omObjData *obj;
     s16 chr;
 
     obj = omAddObj(0x14, 8, 5, -1, NULL);
-    D_8010A250_mgresultdealer.obj = obj;
-    chr = GwPlayer[D_8010A266_mgresultdealer[0]].chr;
+    mgresultdealer_ActorProc.obj = obj;
+    chr = GwPlayer[mgresultdealer_WinnerNo[0]].chr;
     obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     Hu3DModelCameraSet(obj->model[0], 1);
@@ -93,15 +50,15 @@ void func_801065D0_mgresultdealer(void) {
     Hu3DModelAttrChange(obj->model[4], 4, 4);
     Hu3DModelAttrChange(obj->model[5], 4, 4);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
-    D_80109A64_mgresultdealer[0] = HuCharTexAnimLoad(obj->model[0], 2, chr, HuCharDataIdGet(chr, 0xA4));
-    D_80109A64_mgresultdealer[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
-    D_80109A64_mgresultdealer[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
-    D_80109A64_mgresultdealer[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA6));
+    mgresultdealer_WinnerMotions[0] = HuCharTexAnimLoad(obj->model[0], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    mgresultdealer_WinnerMotions[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
+    mgresultdealer_WinnerMotions[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
+    mgresultdealer_WinnerMotions[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA6));
     Hu3DModelDynamicFree(obj->model[0]);
-    HuCharTexAnimStart(obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A64_mgresultdealer[0]);
+    HuCharTexAnimStart(obj->model[0], 2, GwPlayer[mgresultdealer_WinnerNo[0]].chr, mgresultdealer_WinnerMotions[0]);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x2F));
-    MotionRead(obj, 2, HuCharDataIdGet(chr, D_801099A8_mgresultdealer[chr][1]));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, mgresultdealer_WinnerMotionIds[chr][1]));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 0x25));
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
@@ -109,144 +66,140 @@ void func_801065D0_mgresultdealer(void) {
     obj->trans.y = 0.0f;
     obj->trans.z = -35.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    omPrcSetDestructor(0, func_80106D94_mgresultdealer);
-    D_8010A250_mgresultdealer.func = func_80106A50_mgresultdealer;
+    omPrcSetDestructor(0, mgresultdealer_DropStub);
+    mgresultdealer_ActorProc.func = mgresultdealer_DropWait;
     while (TRUE) {
-        D_8010A250_mgresultdealer.func(obj);
+        mgresultdealer_ActorProc.func(obj);
         HuPrcVSleep();
     }
 }
 
-extern s8 D_801098E0_mgresultdealer;
-extern Vec D_801098E4_mgresultdealer;
-extern Vec D_801098F0_mgresultdealer;
-extern f32 D_80109A60_mgresultdealer;
-void func_80106B94_mgresultdealer();
-
-void func_80106A50_mgresultdealer(omObjData *obj) {
-    if (D_801098E0_mgresultdealer == 0) {
+// Start the drop if it has been asked for
+void mgresultdealer_DropWait(omObjData *obj) {
+    if (mgresultdealer_DropReq == 0) {
         return;
     }
-    D_801098E4_mgresultdealer.y -= D_80109A60_mgresultdealer;
-    D_80109A60_mgresultdealer += 0.98f;
-    D_801098F0_mgresultdealer.x += 30.0f;
-    if (D_801098E4_mgresultdealer.y <= 180.0f) {
+    mgresultdealer_DropPos.y -= mgresultdealer_DropSpeed;
+    mgresultdealer_DropSpeed += 0.98f;
+    mgresultdealer_DropRot.x += 30.0f;
+    if (mgresultdealer_DropPos.y <= 180.0f) {
         Hu3DModelAttrChange(obj->model[1], 4, 0);
-        D_801098E4_mgresultdealer.y = 180.0f;
-        D_80109A60_mgresultdealer = -10.0f;
-        D_801098E2_mgresultdealer = 1;
+        mgresultdealer_DropPos.y = 180.0f;
+        mgresultdealer_DropSpeed = -10.0f;
+        mgresultdealer_DropLandedF = 1;
         HuAudFXPlay(0x515);
         HuAudFXPlay(0x518);
-        D_8010A250_mgresultdealer.func = func_80106B94_mgresultdealer;
+        mgresultdealer_ActorProc.func = mgresultdealer_DropBounce;
     }
-    Hu3DModelPosSet(obj->model[2], D_801098E4_mgresultdealer.x, D_801098E4_mgresultdealer.y, D_801098E4_mgresultdealer.z);
-    Hu3DModelRotSet(obj->model[2], D_801098F0_mgresultdealer.x, D_801098F0_mgresultdealer.y, D_801098F0_mgresultdealer.z);
+    Hu3DModelPosSet(obj->model[2], mgresultdealer_DropPos.x, mgresultdealer_DropPos.y, mgresultdealer_DropPos.z);
+    Hu3DModelRotSet(obj->model[2], mgresultdealer_DropRot.x, mgresultdealer_DropRot.y, mgresultdealer_DropRot.z);
 }
 
-void func_80106CC8_mgresultdealer();
-
-void func_80106B94_mgresultdealer(omObjData *obj) {
-    D_801098E4_mgresultdealer.y -= D_80109A60_mgresultdealer;
-    D_80109A60_mgresultdealer += 0.98f;
-    D_801098E4_mgresultdealer.x += 5.0f;
-    D_801098E4_mgresultdealer.z -= 5.0f;
-    D_801098F0_mgresultdealer.x -= 5.0f;
-    D_801098F0_mgresultdealer.y -= 5.0f;
-    if (D_801098E4_mgresultdealer.y <= 20.0f) {
-        D_801098E4_mgresultdealer.y = 20.0f;
+// Move the dropped model after its first bounce
+void mgresultdealer_DropBounce(omObjData *obj) {
+    mgresultdealer_DropPos.y -= mgresultdealer_DropSpeed;
+    mgresultdealer_DropSpeed += 0.98f;
+    mgresultdealer_DropPos.x += 5.0f;
+    mgresultdealer_DropPos.z -= 5.0f;
+    mgresultdealer_DropRot.x -= 5.0f;
+    mgresultdealer_DropRot.y -= 5.0f;
+    if (mgresultdealer_DropPos.y <= 20.0f) {
+        mgresultdealer_DropPos.y = 20.0f;
         Hu3DModelAttrChange(obj->model[1], 4, 4);
-        D_80109A60_mgresultdealer = -2.0f;
-        D_8010A250_mgresultdealer.func = func_80106CC8_mgresultdealer;
+        mgresultdealer_DropSpeed = -2.0f;
+        mgresultdealer_ActorProc.func = mgresultdealer_DropSettle;
     }
-    Hu3DModelPosSet(obj->model[2], D_801098E4_mgresultdealer.x, D_801098E4_mgresultdealer.y, D_801098E4_mgresultdealer.z);
-    Hu3DModelRotSet(obj->model[2], D_801098F0_mgresultdealer.x, D_801098F0_mgresultdealer.y, D_801098F0_mgresultdealer.z);
+    Hu3DModelPosSet(obj->model[2], mgresultdealer_DropPos.x, mgresultdealer_DropPos.y, mgresultdealer_DropPos.z);
+    Hu3DModelRotSet(obj->model[2], mgresultdealer_DropRot.x, mgresultdealer_DropRot.y, mgresultdealer_DropRot.z);
 }
 
-
-void func_80106CC8_mgresultdealer(omObjData *obj) {
-    D_801098E4_mgresultdealer.y -= D_80109A60_mgresultdealer;
-    D_80109A60_mgresultdealer += 0.98f;
-    if (D_801098E4_mgresultdealer.y <= 0.0f) {
-        D_801098E4_mgresultdealer.y = 0.0f;
-        D_801098E0_mgresultdealer = 0;
-        D_8010A250_mgresultdealer.func = func_80106A50_mgresultdealer;
+// Let the dropped model come to rest
+void mgresultdealer_DropSettle(omObjData *obj) {
+    mgresultdealer_DropPos.y -= mgresultdealer_DropSpeed;
+    mgresultdealer_DropSpeed += 0.98f;
+    if (mgresultdealer_DropPos.y <= 0.0f) {
+        mgresultdealer_DropPos.y = 0.0f;
+        mgresultdealer_DropReq = 0;
+        mgresultdealer_ActorProc.func = mgresultdealer_DropWait;
     }
-    Hu3DModelPosSet(obj->model[2], D_801098E4_mgresultdealer.x, D_801098E4_mgresultdealer.y, D_801098E4_mgresultdealer.z);
-    Hu3DModelRotSet(obj->model[2], D_801098F0_mgresultdealer.x, D_801098F0_mgresultdealer.y, D_801098F0_mgresultdealer.z);
+    Hu3DModelPosSet(obj->model[2], mgresultdealer_DropPos.x, mgresultdealer_DropPos.y, mgresultdealer_DropPos.z);
+    Hu3DModelRotSet(obj->model[2], mgresultdealer_DropRot.x, mgresultdealer_DropRot.y, mgresultdealer_DropRot.z);
 }
 
-void func_80106D94_mgresultdealer(void) {
+// Does nothing
+void mgresultdealer_DropStub(void) {
 }
 
-extern s8 D_801098E1_mgresultdealer;
-
-void func_80106D9C_mgresultdealer(void) {
+// Put the model above the scene and start it falling
+void mgresultdealer_DropStart(void) {
     omObjData *obj;
 
-    obj = D_8010A250_mgresultdealer.obj;
-    D_801098E0_mgresultdealer = 1;
-    D_801098E1_mgresultdealer = 0;
-    D_801098E2_mgresultdealer = 0;
-    D_801098E4_mgresultdealer.x = 0.0f;
-    D_801098E4_mgresultdealer.y = 400.0f;
-    D_801098E4_mgresultdealer.z = -55.0f;
-    D_801098F0_mgresultdealer.x = 160.0f;
-    D_801098F0_mgresultdealer.y = 20.0f;
-    D_801098F0_mgresultdealer.z = 0.0f;
-    D_80109A60_mgresultdealer = 0.0f;
-    Hu3DModelPosSet(obj->model[2], D_801098E4_mgresultdealer.x, D_801098E4_mgresultdealer.y, D_801098E4_mgresultdealer.z);
-    Hu3DModelRotSet(obj->model[2], D_801098F0_mgresultdealer.x, D_801098F0_mgresultdealer.y, D_801098F0_mgresultdealer.z);
+    obj = mgresultdealer_ActorProc.obj;
+    mgresultdealer_DropReq = 1;
+    mgresultdealer_DropUnused = 0;
+    mgresultdealer_DropLandedF = 0;
+    mgresultdealer_DropPos.x = 0.0f;
+    mgresultdealer_DropPos.y = 400.0f;
+    mgresultdealer_DropPos.z = -55.0f;
+    mgresultdealer_DropRot.x = 160.0f;
+    mgresultdealer_DropRot.y = 20.0f;
+    mgresultdealer_DropRot.z = 0.0f;
+    mgresultdealer_DropSpeed = 0.0f;
+    Hu3DModelPosSet(obj->model[2], mgresultdealer_DropPos.x, mgresultdealer_DropPos.y, mgresultdealer_DropPos.z);
+    Hu3DModelRotSet(obj->model[2], mgresultdealer_DropRot.x, mgresultdealer_DropRot.y, mgresultdealer_DropRot.z);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
 }
 
-s8 func_80106EA0_mgresultdealer(void) {
-    return D_801098E2_mgresultdealer;
+// Return whether the model has landed
+s8 mgresultdealer_DropLandedCheck(void) {
+    return mgresultdealer_DropLandedF;
 }
 
-void func_80106EAC_mgresultdealer(void) {
-    D_8010A250_mgresultdealer.func = func_80106EC0_mgresultdealer;
+// Ask for the sparkles to start
+void mgresultdealer_SparkStart(void) {
+    mgresultdealer_ActorProc.func = mgresultdealer_SparkStartExec;
 }
 
-void func_80106EC0_mgresultdealer(void) {
-    func_80106EEC_mgresultdealer();
-    D_8010A250_mgresultdealer.func = func_80106A50_mgresultdealer;
+// Create the sparkles, then go back to waiting
+void mgresultdealer_SparkStartExec(void) {
+    mgresultdealer_SparkCreate();
+    mgresultdealer_ActorProc.func = mgresultdealer_DropWait;
 }
 
-extern s32 D_801098FC_mgresultdealer[];
 s16 HmfAnimRead(HmfData *, s32, char *);
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
-void func_801072A8_mgresultdealer(s16);
-void func_8010705C_mgresultdealer(void);
 
-void func_80106EEC_mgresultdealer(void) {
+// Create the four sparkle particle models
+void mgresultdealer_SparkCreate(void) {
     s16 i;
     s16 model;
 
     for (i = 0; i < 4; i++) {
-        model = ModelRead3(D_801098FC_mgresultdealer[i], 0x2A9);
-        D_801099F8_mgresultdealer[i] = model;
+        model = ModelRead3(mgresultdealer_SparkModelFiles[i], 0x2A9);
+        mgresultdealer_SparkModels[i] = model;
         HmfAnimFrameSet(HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8"), i * 2);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
         Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
         Hu3DModelRemakeStatic(model);
         Hu3DModelVtxBufferCopy(model);
         Hu3DModelDynamicFree(model);
-        HuParticleSetup(model, -1, 0, func_801072A8_mgresultdealer);
+        HuParticleSetup(model, -1, 0, mgresultdealer_SparkHook);
         Hu3DModelCameraSet(model, 2);
     }
-    omAddObj(10, 10, 10, -1, (void (*)(omObjData *))func_8010705C_mgresultdealer);
+    omAddObj(10, 10, 10, -1, (void (*)(omObjData *))mgresultdealer_SparkRestart);
 }
 
-void func_8010705C_mgresultdealer(void) {
+// Restart one group of sparkles every two frames
+void mgresultdealer_SparkRestart(void) {
     s16 i;
 
     for (i = 0; i < 4; i++) {
-        if (((D_8010990C_mgresultdealer + i) & 7) == 0) {
-            func_801070EC_mgresultdealer(D_801099F8_mgresultdealer[i]);
+        if (((mgresultdealer_SparkTimer + i) & 7) == 0) {
+            mgresultdealer_SparkEmit(mgresultdealer_SparkModels[i]);
         }
     }
-    D_8010990C_mgresultdealer++;
+    mgresultdealer_SparkTimer++;
 }
 
 typedef struct MgResultDealerSpark {
@@ -266,7 +219,8 @@ typedef struct MgResultDealerSparkState {
     /* 0x58 */ MgResultDealerSpark *sparks;
 } MgResultDealerSparkState;
 
-void func_801070EC_mgresultdealer(s16 model) {
+// Start the finished sparkles again from the top
+void mgresultdealer_SparkEmit(s16 model) {
     MgResultDealerSpark *p;
     HmfData *hmf;
     s16 n;
@@ -289,7 +243,8 @@ void func_801070EC_mgresultdealer(s16 model) {
     }
 }
 
-void func_801072A8_mgresultdealer(s16 modelId) {
+// Particle hook: move the falling sparkles
+void mgresultdealer_SparkHook(s16 modelId) {
     MgResultDealerSparkState *st;
     u16 n;
     HmfData *hmf;
@@ -320,10 +275,12 @@ void func_801072A8_mgresultdealer(s16 modelId) {
     }
 }
 
-void func_801073F4_mgresultdealer(void) {
-    HuCharTexAnimStart(D_8010A250_mgresultdealer.obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A68_mgresultdealer);
+// Change the winner's motion
+void mgresultdealer_WinnerMotionSetA(void) {
+    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_WinnerNo[0]].chr, mgresultdealer_MotionNoA);
 }
 
-void func_80107448_mgresultdealer(void) {
-    HuCharTexAnimStart(D_8010A250_mgresultdealer.obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A6A_mgresultdealer);
+// Change the winner's motion to the second one
+void mgresultdealer_WinnerMotionSetB(void) {
+    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_WinnerNo[0]].chr, mgresultdealer_MotionNoB);
 }

@@ -1,58 +1,21 @@
 #include "common.h"
+#include "mgresultdealer.h"
+extern u8 mgresultdealer_FadeDispF;
 
-extern omObjData *D_8010A250_mgresultdealer;
-extern s8 D_8010A266_mgresultdealer;
-extern s16 D_80109A6A_mgresultdealer;
+extern u16 mgresultdealer_GameCoins;
+extern u16 mgresultdealer_Multiplier;
+extern s8 mgresultdealer_WinnerNo;
+extern omObjData *mgresultdealer_ActorProc;
 
-extern s8 D_801098E2_mgresultdealer;
-extern s8 D_80109911_mgresultdealer;
-extern s8 D_80109931_mgresultdealer;
-extern u8 D_80109938_mgresultdealer;
-extern s32 D_8010A240_mgresultdealer;
-extern s32 D_8010A244_mgresultdealer;
-extern s8 D_80109941_mgresultdealer;
-extern s16 D_8010993A_mgresultdealer;
-void func_80106EC0_mgresultdealer(void);
-extern void (*D_8010A254_mgresultdealer)(void);
-extern s8 D_80109930_mgresultdealer;
-extern s32 D_80109934_mgresultdealer;
-extern s8 D_801098D0_mgresultdealer;
-
-void func_80106EEC_mgresultdealer(void);
-void func_80106A50_mgresultdealer();
-
-extern s8 D_80109940_mgresultdealer;
-extern s32 D_80109944_mgresultdealer;
-void func_80109100_mgresultdealer(void);
-
-extern s16 D_80109A68_mgresultdealer;
+extern void (*mgresultdealer_ActorFunc)(void);
 
 void espAttrSet(u16, u16);
 
-extern s32 D_80109950_mgresultdealer;
-void func_80109710_mgresultdealer(void);
-extern void (*D_8010A260_mgresultdealer)(void);
-
 void HmfModelLightSet(s16, s32);
 void Hu3DCamAttach(s16, s32);
-void func_8010630C_mgresultdealer(s16);
 
-extern s16 D_8010990C_mgresultdealer;
-extern s16 D_801099F8_mgresultdealer[];
-void func_801070EC_mgresultdealer(s16);
-
-extern u16 D_8010A258_mgresultdealer;
-extern u16 D_8010A264_mgresultdealer;
-void func_80105C88_mgresultdealer(omObjData *object);
-void func_801065D0_mgresultdealer(void);
-void func_801074A0_mgresultdealer(void);
-void func_80108040_mgresultdealer(void);
-void func_80108570_mgresultdealer(void);
-void func_801061C8_mgresultdealer(void);
-void func_80106234_mgresultdealer(void);
-void func_801062B4_mgresultdealer(void);
-
-void func_801059A0_mgresultdealer(void) {
+// Set up the results scene for the winner of a Game Guy minigame
+void mgresultdealer_OvlMain(void) {
     omObjData *obj;
     s16 count;
     s16 i;
@@ -65,7 +28,7 @@ void func_801059A0_mgresultdealer(void) {
             if (i != GwPlayer[j].group) {
                 continue;
             }
-            (&D_8010A266_mgresultdealer)[count] = j;
+            (&mgresultdealer_WinnerNo)[count] = j;
             count++;
 
             if (count >= 4) {
@@ -87,147 +50,132 @@ void func_801059A0_mgresultdealer(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     omSetStatBit(obj, 0xA0);
     obj->work[0] = 2;
-    D_8010A264_mgresultdealer = GwPlayer[D_8010A266_mgresultdealer].gameCoin;
-    D_8010A258_mgresultdealer = GwPlayer[D_8010A266_mgresultdealer].bonusCoin;
-    omAddPrcObj(func_801065D0_mgresultdealer, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_801074A0_mgresultdealer, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80108040_mgresultdealer, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80108570_mgresultdealer, 0x1001, 0x2000, 0);
-    omAddObj(0, 0, 0, -1, func_80105C88_mgresultdealer);
-    omAddObj(0, 0, 0, -1, (void (*)(omObjData *))func_80106234_mgresultdealer);
-    func_801062B4_mgresultdealer();
-    func_801061C8_mgresultdealer();
+    mgresultdealer_GameCoins = GwPlayer[mgresultdealer_WinnerNo].gameCoin;
+    mgresultdealer_Multiplier = GwPlayer[mgresultdealer_WinnerNo].bonusCoin;
+    omAddPrcObj(mgresultdealer_ActorsCreate, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgresultdealer_CoinsCreate, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgresultdealer_FadeCreate, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgresultdealer_ScoreCreate, 0x1001, 0x2000, 0);
+    omAddObj(0, 0, 0, -1, mgresultdealer_MainUpdate);
+    omAddObj(0, 0, 0, -1, (void (*)(omObjData *))mgresultdealer_ExitCheck);
+    mgresultdealer_BackSprCreate();
+    mgresultdealer_BackCreate();
     WipeCreateIn(0xFF, 0x10);
 }
 
-extern s8 D_801098C0_mgresultdealer;
-extern s32 D_801098CC_mgresultdealer;
-void func_80106D9C_mgresultdealer(void);
-s8 func_80106EA0_mgresultdealer(void);
-void func_80106EAC_mgresultdealer(void);
-void func_801073F4_mgresultdealer(void);
-void func_80107448_mgresultdealer(void);
-void func_80107E44_mgresultdealer(s32 coins);
-s8 func_80108034_mgresultdealer(void);
-void func_80108260_mgresultdealer(void);
-s8 func_8010829C_mgresultdealer(void);
-void func_801090B4_mgresultdealer(void);
-s32 func_801090E8_mgresultdealer(void);
-s32 func_801090F4_mgresultdealer(void);
-s8 func_80109478_mgresultdealer(void);
-
-void func_80105C88_mgresultdealer(omObjData *object) {
+// Run the steps of the results scene
+void mgresultdealer_MainUpdate(omObjData *object) {
     omObjData *obj;
 
     s32 step;
     f32 cur;
 
-    obj = D_8010A250_mgresultdealer;
-    step = D_801098C0_mgresultdealer;
+    obj = mgresultdealer_ActorProc;
+    step = mgresultdealer_StartStep;
     switch (step) {
         case 0:
-            if ((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer > 0) {
+            if ((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier > 0) {
                 HuAudSeqPlay(0x46);
             } else {
                 HuAudSeqPlay(0x47);
             }
-            D_801098CC_mgresultdealer = 0;
+            mgresultdealer_StepTimer = 0;
             step++;
             break;
         case 1:
-            step += ++D_801098CC_mgresultdealer >= 21;
+            step += ++mgresultdealer_StepTimer >= 21;
             break;
         case 2:
             step++;
-            func_801090B4_mgresultdealer();
+            mgresultdealer_ScoreStart();
             break;
         case 3:
-            step += func_801090E8_mgresultdealer() != 0;
+            step += mgresultdealer_ScoreShownCheck() != 0;
             break;
         case 4:
-            if (func_80109478_mgresultdealer() == 1) {
-                D_801098CC_mgresultdealer = 0;
+            if (mgresultdealer_ScoreDoneCheck() == 1) {
+                mgresultdealer_StepTimer = 0;
                 step++;
             }
             break;
         case 5:
-            step += func_801090F4_mgresultdealer() != 0;
+            step += mgresultdealer_ScoreCountedCheck() != 0;
             break;
         case 6:
-            if (++D_801098CC_mgresultdealer > 0) {
+            if (++mgresultdealer_StepTimer > 0) {
                 step++;
-                if ((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer <= 0) {
+                if ((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier <= 0) {
                     step = 11;
                 }
             }
             break;
         case 7:
             step++;
-            func_80107E44_mgresultdealer((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer);
+            mgresultdealer_CoinsStart((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier);
             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
             break;
         case 8:
-            step += func_80108034_mgresultdealer() == 1;
+            step += mgresultdealer_CoinsDoneCheck() == 1;
             break;
         case 9:
-            func_801073F4_mgresultdealer();
+            mgresultdealer_WinnerMotionSetA();
             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 30, 0);
-            CharFXPlayPlayer(0x274, D_8010A266_mgresultdealer);
+            CharFXPlayPlayer(0x274, mgresultdealer_WinnerNo);
             HuAudFXPlay(0x516);
-            if ((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer >= 100) {
+            if ((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier >= 100) {
                 Hu3DModelAttrChange(obj->model[4], 4, 0);
                 Hu3DModelAttrChange(obj->model[5], 4, 0);
                 Hu3DModelAttrChange(obj->model[6], 4, 0);
-            } else if ((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer >= 50) {
+            } else if ((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier >= 50) {
                 Hu3DModelAttrChange(obj->model[4], 4, 0);
                 Hu3DModelAttrChange(obj->model[6], 4, 0);
             } else {
                 Hu3DModelAttrChange(obj->model[5], 4, 0);
             }
             step++;
-            func_80106EAC_mgresultdealer();
+            mgresultdealer_SparkStart();
             break;
         case 10:
             cur = HmfModelData[obj->model[0]].unk40;
             if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= cur) {
-                D_801098CC_mgresultdealer = 0;
+                mgresultdealer_StepTimer = 0;
                 step = 15;
             }
             break;
         case 11:
             step++;
-            func_80108260_mgresultdealer();
+            mgresultdealer_FadeStart();
             break;
         case 12:
-            if (func_8010829C_mgresultdealer() == 1) {
+            if (mgresultdealer_FadeDoneCheck() == 1) {
                 step++;
-                func_80106D9C_mgresultdealer();
+                mgresultdealer_DropStart();
             }
             break;
         case 13:
-            if (func_80106EA0_mgresultdealer() == 1) {
-                if (!(GwPlayer[D_8010A266_mgresultdealer].stat & 1)) {
-                    omVibrate(D_8010A266_mgresultdealer, 20, 0, 20);
+            if (mgresultdealer_DropLandedCheck() == 1) {
+                if (!(GwPlayer[mgresultdealer_WinnerNo].stat & 1)) {
+                    omVibrate(mgresultdealer_WinnerNo, 20, 0, 20);
                 }
                 step++;
-                func_80107448_mgresultdealer();
+                mgresultdealer_WinnerMotionSetB();
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
-                CharFXPlayPlayer(0x26B, D_8010A266_mgresultdealer);
+                CharFXPlayPlayer(0x26B, mgresultdealer_WinnerNo);
             }
             break;
         case 14:
             cur = HmfModelData[obj->model[0]].unk40;
             if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= cur) {
-                D_801098CC_mgresultdealer = 0;
+                mgresultdealer_StepTimer = 0;
                 step++;
             }
             break;
         case 15:
-            step += ++D_801098CC_mgresultdealer >= 15;
+            step += ++mgresultdealer_StepTimer >= 15;
             break;
         case 16:
-            D_8010A264_mgresultdealer = 0;
-            D_8010A258_mgresultdealer = 0;
+            mgresultdealer_GameCoins = 0;
+            mgresultdealer_Multiplier = 0;
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
             HuAudFXFadeOutAll(30);
@@ -240,23 +188,25 @@ void func_80105C88_mgresultdealer(omObjData *object) {
             }
             break;
     }
-    D_801098C0_mgresultdealer = step;
+    mgresultdealer_StartStep = step;
 }
 
-void func_801061C8_mgresultdealer(void) {
+// Create the background model and take the camera from it
+void mgresultdealer_BackCreate(void) {
     s16 model = ModelRead3(0x190002, 0x2002B9);
 
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     HmfModelLightSet(model, 2);
     Hu3DCamAttach(model, 0);
-    func_8010630C_mgresultdealer(model);
+    mgresultdealer_CameraSetFromModel(model);
 }
 
-void func_80106234_mgresultdealer(void) {
+// Fade out and return when the scene is done
+void mgresultdealer_ExitCheck(void) {
     if (D_800D530C_main == 1) {
-        if (D_801098D0_mgresultdealer == 0) {
+        if (mgresultdealer_ExitState == 0) {
             WipeCreateOut(0, 0x14);
-            D_801098D0_mgresultdealer = 1;
+            mgresultdealer_ExitState = 1;
             return;
         }
         if (WipeStatGet() == 0) {
@@ -268,7 +218,8 @@ void func_80106234_mgresultdealer(void) {
     }
 }
 
-void func_801062B4_mgresultdealer(void) {
+// Show the background picture
+void mgresultdealer_BackSprCreate(void) {
     u16 sprite = InitEspriteSlot(espFileLoad(0x190000), 0, 0);
 
     espPosSet(sprite, 0xA0, 0x78);
@@ -283,7 +234,8 @@ typedef struct MrdlCam {
     /* 0x2C */ f32 fov;
 } MrdlCam;
 
-void func_8010630C_mgresultdealer(s16 model) {
+// Copy the camera stored in a model to the game camera
+void mgresultdealer_CameraSetFromModel(s16 model) {
     MrdlCam *cam;
     f32 m[4][4];
     f32 dx;
@@ -325,4 +277,4 @@ void func_8010630C_mgresultdealer(s16 model) {
     }
 }
 
-const u32 D_801099A8_mgresultdealer[] = { 54, 55, 58, 55, 54, 55, 54, 55 };
+const u32 mgresultdealer_WinnerMotionIds[] = { 54, 55, 58, 55, 54, 55, 54, 55 };

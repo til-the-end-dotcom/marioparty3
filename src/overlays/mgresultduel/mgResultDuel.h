@@ -7,7 +7,8 @@
 // the prize coins to the winner, and the winner's status display counts them up. A draw
 // skips the coins.
 //
-// The prize is taken from the winner's game and bonus coins. When GwSystem.bank_coins is 0
+// The prize is meant to be the winner's game and bonus coins (see the note in 4F01F0.c about
+// the game coins). When GwSystem.bank_coins is 0
 // it is multiplied by 2, 3 or 4 depending on the turn, and the bank's counter rolls to 5.
 //
 // mgResultDuel_WinSide: -1 left player won, 1 right player won, 2 draw.

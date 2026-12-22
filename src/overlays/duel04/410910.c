@@ -216,7 +216,7 @@ void func_8010DF78_duel04(Vec *);
 void func_8010E018_duel04(void);
 void func_8010E584_duel04(Vec *);
 void func_8010E624_duel04(void);
-void func_8010F1E8_duel04(void);
+void duel04_RouletteProc(void);
 
 extern s32 D_80105550_name_81;
 extern s32 D_80105558_name_81;
@@ -354,7 +354,7 @@ void duel04_PartnerAttackSet(void);
 
 extern s32 D_80119CC0_duel04[];
 extern Process *D_8011B504_duel04;
-void func_8010DB3C_duel04(void);
+void duel04_BankObjMain(void);
 
 extern u8 D_80119ED4_duel04[];
 extern u8 D_80119F04_duel04[];
@@ -2797,7 +2797,8 @@ void duel04_BoardResume(void) {
     func_800FF640_name_81(1);
 }
 
-void func_8010DB3C_duel04(void) {
+// Keeps the coin display object in the middle of the map up to date.
+void duel04_BankObjMain(void) {
     f32 angle = 0.0f;
     char *name = "neji";
     s16 model;
@@ -2816,7 +2817,8 @@ void func_8010DB3C_duel04(void) {
     }
 }
 
-void func_8010DC14_duel04(void) {
+// Updates the object's picture from the number of coins in the bank.
+void duel04_BankCoinUpdate(void) {
     Hu3DMotionTrackOff(D_8011B500_duel04->omObj1->model[0], HmfModelData[D_8011B500_duel04->omObj1->model[0]].unk02, D_8011AF88_duel04, 0x4C, 0x46);
     Hu3DModelObjGroupGet(D_8011B500_duel04->omObj1->model[0], D_8011AF88_duel04)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
@@ -2828,8 +2830,8 @@ void func_8010DCB8_duel04(void) {
     D_8011B500_duel04 = obj;
     obj->flags |= 2;
     HuVecCopy3F(&obj->coords, &MBDMasuGet(0x1F)->coords);
-    func_8010DC14_duel04();
-    D_8011B504_duel04 = omAddPrcObj(func_8010DB3C_duel04, 10, 0, 0);
+    duel04_BankCoinUpdate();
+    D_8011B504_duel04 = omAddPrcObj(duel04_BankObjMain, 10, 0, 0);
     omPrcSetStatBit(D_8011B504_duel04, 0xA0);
 }
 
@@ -2935,7 +2937,7 @@ void func_8010E1C4_duel04(void) {
     omDelPrcObj(NULL);
 }
 
-void func_8010E2DC_duel04(void) {
+void duel04_MapCharAAction(void) {
     omAddPrcObj(func_8010E1C4_duel04, 10, 0, 0);
 }
 
@@ -3044,7 +3046,7 @@ void func_8010E7D0_duel04(void) {
     omDelPrcObj(NULL);
 }
 
-void func_8010E8E8_duel04(void) {
+void duel04_MapCharBAction(void) {
     omAddPrcObj(func_8010E7D0_duel04, 10, 0, 0);
 }
 
@@ -3124,7 +3126,7 @@ s32 func_8010ECFC_duel04(void) {
     return (5 - GwPlayer[GwSystem.current_player_index].star) * 10;
 }
 
-s16 func_8010ED34_duel04(void) {
+s16 duel04_CpuFrontPartnerScoreGet(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s16 table[] = {
         40, 90, 30, 50, 90, 10,
@@ -3137,7 +3139,7 @@ s16 func_8010ED34_duel04(void) {
     return table[player->stats.partners.frontID];
 }
 
-s16 func_8010EDDC_duel04(s32 index) {
+s16 duel04_CpuPartnerScoreGet(s32 index) {
     s16 table[] = {
         70, 10, 50, 20, 30, 90,
         10, 10, 20, 80, 60, 30
@@ -3246,7 +3248,7 @@ void func_8010F078_duel04(void) {
     }
 }
 
-void func_8010F1E8_duel04(void) {
+void duel04_RouletteProc(void) {
     DuelSprPos3 pos = D_8011AFDC_duel04;
     DuelFile6 files = D_8011AFE8_duel04;
     u8 order[32];
@@ -3437,7 +3439,7 @@ s32 func_8010FA58_duel04(s32 arg0) {
     func_800EFABC_name_81(player->player_obj);
     func_800F3880_name_81(-1, -1, 2);
     D_80119E1C_duel04 = -1;
-    process = omAddPrcObj(func_8010F1E8_duel04, 10, 0, 0x40);
+    process = omAddPrcObj(duel04_RouletteProc, 10, 0, 0x40);
     process->user_data = HuMemMemoryAlloc(process->heap, 0x10);
     *(s32 *)process->user_data = arg0;
     space = MBDMasuGet(D_80119E06_duel04[arg0 * 6]);
@@ -3469,9 +3471,9 @@ s32 func_8010FA58_duel04(s32 arg0) {
     MBDModelDispOff(partner);
     HuAudFXPlay(0x1CA);
     if (arg0 == 0) {
-        func_8010E2DC_duel04();
+        duel04_MapCharAAction();
     } else {
-        func_8010E8E8_duel04();
+        duel04_MapCharBAction();
     }
     HuPrcSleep(20);
     offs = D_8011B030_duel04;
@@ -3570,7 +3572,7 @@ void func_80110124_duel04(s32 arg0) {
             sel.v[GwPlayer[arg0].pad] = -1;
             HuWinComKeyGet(sel.v[0], sel.v[1], sel.v[2], sel.v[3]);
         } else {
-            if (func_8010ECFC_duel04() >= func_800EFE20_name_81(100.0f) || ((s32(*)(s16))func_8010EDDC_duel04)(result) >= func_800EFE20_name_81(100.0f)) {
+            if (func_8010ECFC_duel04() >= func_800EFE20_name_81(100.0f) || ((s32(*)(s16))duel04_CpuPartnerScoreGet)(result) >= func_800EFE20_name_81(100.0f)) {
                 sel.v[GwPlayer[arg0].pad] = 0x400;
                 HuWinComKeyWait(sel.v[0], sel.v[1], sel.v[2], sel.v[3], func_800EED50_name_81());
             }
@@ -3601,7 +3603,7 @@ void func_80110124_duel04(s32 arg0) {
             sel.v[GwPlayer[arg0].pad] = -1;
             HuWinComKeyGet(sel.v[0], sel.v[1], sel.v[2], sel.v[3]);
         } else {
-            if (player->stats.partners.backID == -1 || ((s32(*)(void))func_8010ED34_duel04)() >= func_800EFE20_name_81(100.0f)) {
+            if (player->stats.partners.backID == -1 || ((s32(*)(void))duel04_CpuFrontPartnerScoreGet)() >= func_800EFE20_name_81(100.0f)) {
                 sel.v[GwPlayer[arg0].pad] = 0x400;
                 HuWinComKeyWait(sel.v[0], sel.v[1], sel.v[2], sel.v[3], func_800EED50_name_81());
             }
@@ -4068,7 +4070,7 @@ void func_80111EB8_duel04(void) {
     if (GwSystem.bank_coins != 0) {
         GwSystem.bank_coins--;
     }
-    func_8010DC14_duel04();
+    duel04_BankCoinUpdate();
     D_80119CBC_duel04 = 12.0f;
     if (GwSystem.bank_coins != 0) {
         HuAudFXPlay(0x207);
@@ -4082,7 +4084,7 @@ void func_80111EB8_duel04(void) {
         MBDMotionShiftSet(D_8011B500_duel04, 1, 0, 5, 2);
         Hu3DMotionTrackOff(D_8011B500_duel04->omObj1->model[0], D_8011B500_duel04->omObj1->motion[1], D_8011AF88_duel04, 0x4C, 0x46);
         Hu3DMotionSpeedSet(D_8011B500_duel04->omObj1->model[0], 1.0f);
-        func_8010DC14_duel04();
+        duel04_BankCoinUpdate();
         func_800F74E4_name_81(-1);
         func_800EEC40_name_81(&pos);
         if (sys->current_turn < 11) {
@@ -4111,7 +4113,8 @@ void func_80111EB8_duel04(void) {
     func_801198EC_duel04();
 }
 
-void func_801124B0_duel04(void) {
+// Sets the player's star count back to 5.
+void duel04_StarRestoreEventExec(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
 
@@ -4140,7 +4143,8 @@ void func_801125A0_duel04(void) {
     func_800ED214_name_81(1);
 }
 
-void func_801125DC_duel04(void) {
+// The player loses up to 10 coins.
+void duel04_CoinLossEventExec(void) {
     GW_SYSTEM *system = &GwSystem;
     s32 coins = GwPlayer[system->current_player_index].coin;
 
@@ -4153,7 +4157,8 @@ void func_801125DC_duel04(void) {
     HuPrcSleep(30);
 }
 
-void func_80112658_duel04(void) {
+// The player gets 10 coins.
+void duel04_CoinGain10EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 
     func_800E14D8_name_81(sys->current_player_index, 10);
@@ -4458,7 +4463,8 @@ void func_801136A0_duel04(void) {
     func_800EFABC_name_81(player->player_obj);
 }
 
-void func_80113998_duel04(void) {
+// The player gets 20 coins.
+void duel04_CoinGain20EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 
     func_800E14D8_name_81(sys->current_player_index, 20);

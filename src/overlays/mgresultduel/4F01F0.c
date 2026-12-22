@@ -89,6 +89,9 @@ done:
             mgResultDuel_WinSide = 2;
             mgResultDuel_PrizeCoins = 0;
         } else {
+            // winner is a player number, but it is used below as an index into the two-entry
+            // player table again. The game coins can then come from the wrong player. This
+            // looks like a mistake in the original game.
             winner = MRD_ORD[0];
             mgResultDuel_WinSide = -1;
             mgResultDuel_PrizeCoins = GwPlayer[MRD_ORD[winner]].gameCoin + GwPlayer[winner].bonusCoin;

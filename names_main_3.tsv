@@ -53,3 +53,46 @@ func_800139AC_main	HuParticleDraw	rebuilds the quad vertices facing the camera	l
 func_80013D44_main	HuParticleUpdateNone	empty update function, built-in mode 0	sure
 func_80013D4C_main	HuParticleUpdateBurst	built-in mode 1	likely
 func_80013FB4_main	HuParticleUpdateFountain	built-in mode 2	likely
+func_80031560_main	HuTexInit	allocates and clears the texture and palette tables	likely
+func_80031630_main	HuTexLoadBmp	loads all BMP1 chunks of a file	likely
+func_8003186C_main	HuTexRelease	frees a model's textures that no other model uses	likely
+func_80031A08_main	HuTexSearchByNum	finds a texture by its name number in a file	likely
+func_80031A44_main	HuTexSearchByName	thin wrapper of func_80031A60_main	likely
+func_80031A60_main	HuTexSearch	looks the name up in the texture table	likely
+func_80031B30_main	HuTexSetup	converts one BMP1 chunk into a texture entry	likely
+func_80031DF4_main	HuTexLoadPal	loads all PAL1 chunks of a file	likely
+func_80032038_main	HuPalSearch	looks a palette up by name number	likely
+func_80032104_main	HuPalFreeFile	frees every palette loaded from one file	likely
+func_80032194_main	HuPalFree	frees one palette entry	sure
+func_800321B8_main	HuPalSetup	converts one PAL1 chunk to RGBA16	likely
+func_800322AC_main	HuTexReplaceDefault	points models that use a texture at the default entry	likely
+func_8003235C_main	HuTexAnimInit	allocates the player table and marks all free	sure
+func_80032694_main	HmfAnimLink	like HmfAnimCreate but shares an existing player's data	likely
+func_80032950_main	HuAnimDataInit	allocates the animation data table	sure
+func_800329B4_main	HuAnimDataRead	parses an animation file into a free data set	likely
+func_80032FC0_main	HmfAnimFlagSet	clears then sets player flags	likely
+func_80032FF8_main	HmfAnimBankSet	changes bank and restarts	sure
+func_8003302C_main	HmfAnimFrameSet	sets the frame, wrapped to the bank length, and speed 1.0	likely
+func_800330D4_main	HmfAnimFrameCountGet	returns the bank's frame count	likely
+func_80033128_main	HmfAnimExec	advances all players by a number of ticks	likely
+func_800332D4_main	HmfAnimSpeedSet	writes the speed in sixteenths	sure
+func_80033354_main	HmfAnimKill	frees a player and releases its data	sure
+func_800333B0_main	HuAnimDataRelease	reference counted free of a data set	sure
+func_80033430_main	HmfAnimKill2	wrapper with no difference from func_80033354_main	guess
+func_80033450_main	HmfAnimKillAll	frees all data sets and players	sure
+func_80033510_main	HuTexKillAll	clears textures and palettes and frees their memory	sure
+func_800335BC_main	HuTexSizeGet	returns width and height by name	sure
+func_80033694_main	HmfAnimSetSegments	sets the segment registers for a model's textures	likely
+func_80033910_main	HmfAnimHide	turns off texture animation for a model	likely
+func_80033970_main	HmfAnimShow	undoes func_80033910_main	likely
+func_800339D0_main	HmfMotionTexSetup	creates players for the texture tracks of a motion	likely
+func_80033D0C_main	HuAnimDataFromTrack	builds a data set from a motion's texture list	likely
+func_80033F8C_main	HmfAnimAlloc	returns a free player number	sure
+func_80033FEC_main	HuAnimDataAlloc	returns a free data set number	sure
+func_80034048_main	HmfAnimTimeSet	restarts the bank and steps forward by count frames	likely
+D_800D1FCC_main	HuTexTbl	texture table	likely
+D_800CD2F8_main	HuPalTbl	palette table	likely
+D_800D408C_main	HuAnimDataTbl	animation data table	likely
+D_800D1714_main	HmfAnimTbl	animation player table	likely
+D_800A6D40_main	minigameInfoTbl	0x14 byte entry per minigame: overlay, type, name message, message ids	likely
+D_800A1190_main	HuTexDefault	entry put in place of a removed texture	guess

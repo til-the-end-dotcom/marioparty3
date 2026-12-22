@@ -51,11 +51,11 @@ s32 HuCharDataIdTableGet(s16, s32, s32);
 s32 Hu3DModelObjGroupGet(s16, char *);
 void Hu3DMtxCopy(void *, void *);
 void Hu3DMtxRotApply(void *, f32, f32, f32);
-void mgmode_SeriesHostIn(void);
+void mgmode_SeriesGameGuyIn(void);
 void mgmode_SeriesStart(void);
-void mgmode_SeriesHostOut(void);
+void mgmode_SeriesGameGuyOut(void);
 s32 mgmode_SeriesNextShow(void);
-void mgmode_HostWalkOut(void);
+void mgmode_PlayerWalkOut(void);
 void mgmode_NameInit(void);
 void mgmode_SpotlightInit(void);
 void mgmode_ModelsCreate(void *);
@@ -87,7 +87,11 @@ extern void *mgmode_SpotlightInitData1[3];
 
 void mgmode_SprSetDispOff(s32, s16);
 
-// Set up the single player coin series.
+// Game Guy's room: a single player series where coins are bet on each mini-game.
+// Models here: 0 to 3 the room, 4 Game Guy, 8 the player's character, 15 a book, 17 the
+// shadow under the player, 18 the coin stand. mgmode_BattleSetupData11 is mgmode_Models + 4
+// and mgmode_PayoutShowData2 is mgmode_Models + 8.
+// Set up the room.
 void mgmode_SeriesSetup(void) {
     s16 size[2];
     s32 mdl;
@@ -146,9 +150,9 @@ void mgmode_SeriesSetup(void) {
         mgmode_SceneSetupData5 = 1;
         if (mgmode_SeriesNextShow() != 0) {
             mgmode_SeriesStart();
-            mgmode_HostWalkOut();
+            mgmode_PlayerWalkOut();
         }
-        mgmode_SeriesHostOut();
+        mgmode_SeriesGameGuyOut();
         if (mgmode_SeriesSetupData1 != 0) {
             HuAudSeqPlay(0x4D);
         }
@@ -204,7 +208,7 @@ void mgmode_SeriesSetup(void) {
                         while (HuWinStatGet(mgmode_MesWin) != 0) {
                             HuPrcVSleep();
                         }
-                        mgmode_SeriesHostIn();
+                        mgmode_SeriesGameGuyIn();
                     }
                     mgmode_CursorDispSet(1);
                     HuWinMesSet(mgmode_MesWin, 0x5800, -1, -1);
@@ -294,10 +298,10 @@ void mgmode_SeriesSetup(void) {
 
 extern s16 mgmode_BattleSetupData11[];
 extern s16 mgmode_PlayersWalkOutData1;
-void mgmode_HostWalkIn(void);
+void mgmode_PlayerWalkIn(void);
 
-// Bring the host and the stand into view.
-void mgmode_SeriesHostIn(void) {
+// Hop Game Guy onto the coin stand, walk the player in, run the series, then undo both.
+void mgmode_SeriesGameGuyIn(void) {
     s16 i;
     f32 t;
     f32 r;
@@ -321,10 +325,10 @@ void mgmode_SeriesHostIn(void) {
     }
     Hu3DMotionShiftSet(mgmode_BattleSetupData11[0], mgmode_BattleSetupData9, 0, 8, 2);
     HuAudFXPlay(0x51A);
-    mgmode_HostWalkIn();
+    mgmode_PlayerWalkIn();
     mgmode_SeriesStart();
-    mgmode_HostWalkOut();
-    mgmode_SeriesHostOut();
+    mgmode_PlayerWalkOut();
+    mgmode_SeriesGameGuyOut();
 }
 
 extern s16 D_800D1F2C_main;
@@ -390,7 +394,7 @@ void mgmode_SeriesStart(void) {
     }
 }
 
-extern s16 mgmode_SeriesHostOutData1;
+extern s16 mgmode_SeriesPictureSpr;
 extern s16 mgmode_PlayersWalkInData1;
 void mgmode_NameKill(void);
 void mgmode_CoinsRowHide(void);
@@ -398,8 +402,8 @@ void mgmode_PictureKill(void);
 void mgmode_BoardHide(void);
 void mgmode_CoinBoxKill(void);
 
-// Take the host and the stand away.
-void mgmode_SeriesHostOut(void) {
+// Hop Game Guy down and take the coin stand away.
+void mgmode_SeriesGameGuyOut(void) {
     s16 i;
     f32 t;
     f32 r;
@@ -408,7 +412,7 @@ void mgmode_SeriesHostOut(void) {
     mgmode_NameKill();
     mgmode_CoinsRowHide();
     mgmode_PictureKill();
-    mgmode_SeriesHostOutData1 = -1;
+    mgmode_SeriesPictureSpr = -1;
     mgmode_BoardHide();
     mgmode_CoinBoxKill();
     HuAudFXPlay(0x519);
@@ -493,7 +497,7 @@ void mgmode_PayoutShow(void);
 void mgmode_MotionEndWait(s16);
 void mgmode_BoardDigitsHide(void);
 void mgmode_PictureFadeOut(void);
-void mgmode_HostDropIn(void);
+void mgmode_BookDropIn(void);
 void mgmode_SpotlightShow(void);
 void mgmode_NameShow(s32, s32, s32);
 u16 mgmode_PictureCreate(void);
@@ -515,10 +519,10 @@ s32 mgmode_SeriesNextShow(void) {
     D_800D1F2C_main %= 8;
     mgmode_ViewSet(6);
     mgmode_BoardPopUp(0);
-    mgmode_SeriesHostOutData1 = mgmode_PictureCreate();
-    espPriSet(mgmode_SeriesHostOutData1, 15);
-    espAttrSet(mgmode_SeriesHostOutData1, 0x5008);
-    espPosSet(mgmode_SeriesHostOutData1, 0xB8, 0x84);
+    mgmode_SeriesPictureSpr = mgmode_PictureCreate();
+    espPriSet(mgmode_SeriesPictureSpr, 15);
+    espAttrSet(mgmode_SeriesPictureSpr, 0x5008);
+    espPosSet(mgmode_SeriesPictureSpr, 0xB8, 0x84);
     mgmode_PictureLoad(D_800A6D46_main[MGQ_MG * 10] & 0x7FF);
     mgmode_NameShow(MGQ_MG + 0x4700, 0xB8, 0x3E);
     mgmode_CoinBoxCreate(MGQ_COIN);
@@ -583,7 +587,7 @@ s32 mgmode_SeriesNextShow(void) {
             while (HuWinStatGet(mgmode_MesWin) != 0) {
                 HuPrcVSleep();
             }
-            mgmode_HostDropIn();
+            mgmode_BookDropIn();
             HuWinMesSet(mgmode_MesWin, 0x580F, -1, -1);
             while (HuWinStatGet(mgmode_MesWin) != 0) {
                 HuPrcVSleep();
@@ -597,7 +601,7 @@ s32 mgmode_SeriesNextShow(void) {
             first = 1;
         }
         mgmode_BoardDigitsHide();
-        mgmode_HostWalkOut();
+        mgmode_PlayerWalkOut();
         HuAudSeqFadeOut(60);
         mgmode_SeriesSetupData1 = 1;
         if (first != 0) {
@@ -665,7 +669,7 @@ s32 mgmode_SeriesNextShow(void) {
         mgmode_BoardDigitsHide();
         Hu3DMotionShiftSet(mgmode_BattleSetupData11[4], mgmode_SeriesNextShowData2, 0, 8, 2);
     }
-    mgmode_HostWalkOut();
+    mgmode_PlayerWalkOut();
     return 0;
 }
 
@@ -872,13 +876,13 @@ s16 mgmode_GameRoll(void) {
     s16 prev;
     s16 mg;
 
-    if (mgmode_SeriesHostOutData1 == -1) {
-        mgmode_SeriesHostOutData1 = mgmode_PictureCreate();
-        espPriSet(mgmode_SeriesHostOutData1, 15);
-        espAttrSet(mgmode_SeriesHostOutData1, 0x5008);
-        espPosSet(mgmode_SeriesHostOutData1, 0xB8, 0x84);
+    if (mgmode_SeriesPictureSpr == -1) {
+        mgmode_SeriesPictureSpr = mgmode_PictureCreate();
+        espPriSet(mgmode_SeriesPictureSpr, 15);
+        espAttrSet(mgmode_SeriesPictureSpr, 0x5008);
+        espPosSet(mgmode_SeriesPictureSpr, 0xB8, 0x84);
         for (i = 0; i < 10; i++) {
-            espTPLvlSet(mgmode_SeriesHostOutData1, i / 10.0f * 255.0f);
+            espTPLvlSet(mgmode_SeriesPictureSpr, i / 10.0f * 255.0f);
             HuPrcVSleep();
         }
     }
@@ -970,20 +974,20 @@ void mgmode_PictureFadeOut(void) {
 
     for (i = 0; i < 10; i++) {
         a = (1.0f - i / 10.0f) * 255.0f;
-        espTPLvlSet(mgmode_SeriesHostOutData1, a);
+        espTPLvlSet(mgmode_SeriesPictureSpr, a);
         mgmode_NameTPLvlSet(a);
         HuPrcVSleep();
     }
     mgmode_NameKill();
     mgmode_PictureKill();
-    mgmode_SeriesHostOutData1 = -1;
+    mgmode_SeriesPictureSpr = -1;
 }
 
-extern s16 mgmode_HostDropInData1;
+extern s16 mgmode_BookDropPlayerMotion;
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 
-// Drop the host model in with an effect.
-void mgmode_HostDropIn(void) {
+// Drop a book down to the player with a sparkle, the first time a series is completed (flag 0x1F).
+void mgmode_BookDropIn(void) {
     s16 model;
     s16 eff;
     s16 i;
@@ -1008,7 +1012,7 @@ void mgmode_HostDropIn(void) {
         HmfModelData[model].pos.y = y;
         HuParticleEmitterPosSet(eff, 2.0f, y + 30.0f, -332.0f);
         if (i == 10) {
-            Hu3DMotionShiftSet(mgmode_PayoutShowData2[0], mgmode_HostDropInData1, 0, 8, 0);
+            Hu3DMotionShiftSet(mgmode_PayoutShowData2[0], mgmode_BookDropPlayerMotion, 0, 8, 0);
         }
         if (i == 40) {
             Hu3DMotionShiftSet(mgmode_PayoutShowData2[0], mgmode_PayoutShowData1, 0, 8, 0);
@@ -1068,11 +1072,11 @@ void mgmode_SpotlightShow(void) {
     omDelPrcObj(NULL);
 }
 
-extern s16 mgmode_HostWalkInData1;
+extern s16 mgmode_PlayerWalkMotion;
 void mgmode_ModelPosCopy(s16, s16);
 
-// Walk the host in.
-void mgmode_HostWalkIn(void) {
+// Walk the player's character in.
+void mgmode_PlayerWalkIn(void) {
     u16 shadow;
     s16 model;
     s16 i;
@@ -1088,7 +1092,7 @@ void mgmode_HostWalkIn(void) {
     dz = 210.0f;
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(shadow, 4, 0);
-    Hu3DMotionSet(model, mgmode_HostWalkInData1);
+    Hu3DMotionSet(model, mgmode_PlayerWalkMotion);
     Hu3DMotionAttrChange(model, 2, 2);
     rot = atan2df(dx, dz) + 180.0f;
     Hu3DModelPosSet(model, 200.0f, 0.0f, -122.0f);
@@ -1112,8 +1116,8 @@ void mgmode_HostWalkIn(void) {
 }
 
 
-// Walk the host out.
-void mgmode_HostWalkOut(void) {
+// Walk the player's character out.
+void mgmode_PlayerWalkOut(void) {
     u16 shadow;
     s16 model;
     s16 i;
@@ -1127,7 +1131,7 @@ void mgmode_HostWalkOut(void) {
     shadow = mgmode_PayoutShowData2[9];
     dx = -198.0f;
     dz = -210.0f;
-    Hu3DMotionShiftSet(mgmode_PayoutShowData2[0], mgmode_HostWalkInData1, 0, 8, 2);
+    Hu3DMotionShiftSet(mgmode_PayoutShowData2[0], mgmode_PlayerWalkMotion, 0, 8, 2);
     rot = atan2df(dx, dz) + 180.0f;
     for (i = 0; i < 9; i++) {
         t = i / 8.0f;

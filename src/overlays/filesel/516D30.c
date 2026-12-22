@@ -4716,8 +4716,8 @@ void filesel_FilesRead(void) {
     }
 }
 
-// Clear the story progress of a file
-void filesel_StoryDataClear(s32 arg0) {
+// Clear the story summary of a file, then fill it in if a story game is saved (flag 0x18).
+void filesel_StorySummaryRead(s32 arg0) {
     u8 a;
     u8 b;
     s8 n;
@@ -4809,7 +4809,7 @@ void filesel_FileInfoRead(u32 file) {
         filesel_Files[file].unk_01[1] = 0;
         filesel_Files[file].unk_01[0] = 0;
     }
-    filesel_StoryDataClear(file);
+    filesel_StorySummaryRead(file);
     filesel_BoardSummaryRead(file);
     filesel_DuelSummaryRead(file);
 }

@@ -3,7 +3,7 @@
 
 // The explanation screen shown before a minigame (overlay inst). It shows the minigame's name,
 // a preview picture, the players' icons and pages of rules read out by a host: Tumble for most
-// types, a Goomba for some, and another host for item minigames. A turns the page, Start plays
+// types, a Goomba for some, and Toad for item minigames. A turns the page, Start plays
 // the minigame and R offers practice.
 //
 // inst_minigameType is the minigame table's type. It decides who may control the screen (all

@@ -12,7 +12,7 @@ void inst_ShuffleTeams(void);         /* extern */
 void inst_ChoosePreviewFile(void);         /* extern */
 void inst_SceneProc(void);         /* extern */
 void inst_GuideProc(void);         /* extern */
-void inst_ItemHostProc(void);         /* extern */
+void inst_ToadProc(void);         /* extern */
 void inst_GoombaProc(void);         /* extern */
 void inst_IconsProc(void);         /* extern */
 void inst_WindowProc(void);         /* extern */
@@ -56,15 +56,15 @@ extern void (*inst_guideFunc)(omObjData *);
 extern s32 inst_backgroundFiles[];
 void espAttrSet(u16, u16);
 
-extern s32 inst_itemHostWait;
-extern void (*inst_itemHostFunc)(void);
-void inst_ItemHostJumpIn(omObjData *obj);
+extern s32 inst_toadWait;
+extern void (*inst_toadFunc)(void);
+void inst_ToadJumpIn(omObjData *obj);
 void inst_SetTitleStart(void);
 
 extern Vec inst_eyeView1;
 extern Vec inst_atView1;
 
-void inst_ItemHostDelay(omObjData *);
+void inst_ToadDelay(omObjData *);
 
 s8 inst_TurnStartCheck(void);
 void inst_SceneStartTurn(omObjData *);

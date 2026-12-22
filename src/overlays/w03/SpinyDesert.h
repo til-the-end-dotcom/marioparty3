@@ -289,7 +289,7 @@ void MB3Ev_StarMapView(void);
 void MB3_ObjectSetup(void);
 void MB3Ev_SandHole(void);
 void MB3Ev_StarGuideIn(void);
-void MB3Ev_StarGuideScaleWait(UnkMBGuideData *guide);
+void MB3Ev_StarGuideJumpWait(UnkMBGuideData *guide);
 void MB3_GateClose(s32 gateNo);
 s32 MB3_ComTeresaChoice(u8 *enabled, s32 menuType, s32 noCancel);
 void MBWinCloseKill(void);

@@ -241,7 +241,7 @@ void MB2_Create(void);
 void MB2_BoardReload(void);
 void MB2Ev_OpStarMapView(void);
 void MB2Ev_StarGuideIn(void);
-void MB2Ev_StarGuideScaleWait(omObjData **arg);
+void MB2Ev_StarGuideJumpWait(omObjData **arg);
 void MB2Ev_KeyGateCloseStart(s32);
 s32 MB2_ComTeresaChoice(u8 *, s32, s32);
 void MB2_ObjectSetup(void);

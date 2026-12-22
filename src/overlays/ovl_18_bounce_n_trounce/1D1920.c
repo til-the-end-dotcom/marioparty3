@@ -1,5 +1,7 @@
 #include "common.h"
+#include "bounceNTrounce.h"
 
-void func_8010AB90_bounce_n_trounce(void) {
+// Leaves the overlay.
+void bounceNTrounce_Exit(void) {
     omOvlReturnEx(1);
 }

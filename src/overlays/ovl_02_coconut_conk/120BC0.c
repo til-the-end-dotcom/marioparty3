@@ -1,214 +1,13 @@
 #include "common.h"
+#include "coconutConk.h"
 
-extern u8 D_8010B1C8_coconut_conk;
-
-void func_80110504_option(void);
-
-void func_80110520_option(void);
-
-void func_80111A10_option(s32);
-
-void func_80111C50_option(s32);
-
-void func_80111BF0_option(s32);
-
-void func_80111C20_option(s32);
-
-void func_8010AE04_coconut_conk(void);
-
-void func_801069BC_coconut_conk(omObjData *);
-
-void func_80106F18_coconut_conk(omObjData *);
-
-void func_801090C4_coconut_conk(omObjData *);
-
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
-
-void func_8010A55C_coconut_conk(omObjData *obj);
-
-typedef struct CoconutConkWork {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ Vec unk_44;
-    /* 0x50 */ Vec unk_50;
-    /* 0x5C */ Vec unk_5C;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ Vec unk_78;
-} CoconutConkWork; // sizeof 0x84
-extern CoconutConkWork D_8010B1F0_coconut_conk[50];
-typedef struct CoconutConkInitWork {
-    /* 0x00 */ u8 unk00[3];
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u16 unk06;
-    /* 0x08 */ u8 unk08[0xB4 - 8];
-} CoconutConkInitWork;
-void func_80105C60_coconut_conk(omObjData *obj);
-
-void func_801060C8_coconut_conk(omObjData *);
-
-void func_801061F4_coconut_conk(omObjData *);
-
-void func_8010659C_coconut_conk(omObjData *);
-
-void func_80106394_coconut_conk(omObjData *);
-
-extern void *D_8010B1D0_coconut_conk[3];
-extern s16 D_8010B1DC_coconut_conk;
-
-void HuTexSizeGet(void *, void *);
-extern s32 D_8010B0E4_coconut_conk[];
-extern s16 D_8010B1E2_coconut_conk[];
-extern f32 D_8010B418_coconut_conk;
-extern u8 D_800D6A90_main;
-extern char D_8010B0D0_coconut_conk[];
-void Hu3DModelObjTexScrollSet(s16, s32, f32, u16, u16, char *, s32);
-void func_801062D4_coconut_conk(omObjData *);
-
-typedef struct CoconutConkObjSlot {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 state;
-    /* 0x06 */ char unk06[6];
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ char unk10[6];
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ char unk1C[0x68];
-} CoconutConkObjSlot; // sizeof 0x84
-extern CoconutConkObjSlot D_8010B508_coconut_conk[];
-void func_801067E0_coconut_conk(omObjData *);
-
-extern CoconutConkObjSlot D_8010B820_coconut_conk[];
-void func_80106D5C_coconut_conk(omObjData *);
-
-void espAttrSet(u16, s32);
-extern s16 D_8010B3BC_coconut_conk;
-extern s16 D_8010B3BE_coconut_conk;
-extern f32 D_8010B3C0_coconut_conk;
-extern f32 D_8010B3C4_coconut_conk;
-
-extern s32 D_8010AF98_coconut_conk[];
-
-void func_80105D98_coconut_conk(Gfx **, s32, s32);
-extern HuSprite_Unk84_Struct *D_8010B1C4_coconut_conk;
-extern s16 D_8010B2B4_coconut_conk;
-extern s16 D_8010B2B6_coconut_conk;
-extern f32 D_8010B2B8_coconut_conk;
-extern f32 D_8010B2BC_coconut_conk;
-
-typedef struct CoconutAnim {
-    char pad0[4];
-    s16 state;
-} CoconutAnim;
-
-void func_80106468_coconut_conk(omObjData *);
-extern f32 D_8010B4A0_coconut_conk;
-extern f32 D_8010B4A4_coconut_conk;
-
-extern omObjData *D_8010BCC4_coconut_conk;
-void func_801089DC_coconut_conk(omObjData *);
-
-void func_8010A344_coconut_conk(void);
-void func_8010A668_coconut_conk(omObjData *);
-void MgFlowStateSet(s32);
-extern s16 D_8010B1C0_coconut_conk;
-extern s16 D_8010B1C2_coconut_conk;
-extern u8 D_8010B1C9_coconut_conk[];
-typedef struct CoconutConkState {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ char unkE[0xA];
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-} CoconutConkState;
-extern u8 D_8010B1CC_coconut_conk;
-extern s8 D_8010B1DE_coconut_conk;
-extern s16 D_8010B1E0_coconut_conk;
-extern s16 D_8010B1E6_coconut_conk;
-extern s16 D_8010CBB8_coconut_conk;
-extern u8 D_8010CBBA_coconut_conk;
-typedef struct CoconutSetupData {
-    /* 0x00 */ char unk00[0xEC];
-    /* 0xEC */ s32 unkEC;
-} CoconutSetupData;
-extern u8 D_8010CBBB_coconut_conk;
-extern s16 D_8010CBBC_coconut_conk;
-extern u8 D_8010CBBE_coconut_conk;
-extern s16 D_8010CBC0_coconut_conk;
-
-extern f32 D_8010AFB8_coconut_conk[];
-
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
-extern u16 D_800EBE28_minigame;
-extern const s16 D_8010B1B8_coconut_conk[];
-extern u8 D_8010AFF0_coconut_conk[];
-void MgFlowInit(void *);
-void func_8010AC90_coconut_conk(void);
-
-extern CoconutConkObjSlot D_8010BD48_coconut_conk[];
-void func_80109DEC_coconut_conk(omObjData *obj);
-extern omObjData *D_800EC598_minigame[];
-
-typedef struct MgCamDef {
-    /* 0x00 */ f32 scissor[4];
-    /* 0x10 */ f32 viewport[6];
-    /* 0x28 */ f32 fov;
-} MgCamDef; // sizeof 0x2C
-extern MgCamDef D_8010B018_coconut_conk[];
-
-extern s16 D_8010BCC8_coconut_conk;
-f32 func_801059BC_coconut_conk(f32, f32);
-
-extern s16 D_8010BCC8_coconut_conk;
-f32 func_801059BC_coconut_conk(f32, f32);
-
-extern s32 D_800A178C_main[][6];
-extern u16 D_8010AF68_coconut_conk[][3];
-
-extern s16 D_8010AF60_coconut_conk;
-
-void func_801059A0_coconut_conk(void) {
-    func_8010AE04_coconut_conk();
+// Overlay entry.
+void coconutConk_OverlayMain(void) {
+    coconutConk_Init();
 }
 
-f32 func_801059BC_coconut_conk(f32 angle, f32 delta) {
+// Adds to an angle and wraps it to 0-360.
+f32 coconutConk_WrapAngle(f32 angle, f32 delta) {
     angle += delta;
     while (angle >= 360.0f) {
         angle -= 360.0f;
@@ -219,106 +18,108 @@ f32 func_801059BC_coconut_conk(f32 angle, f32 delta) {
     return angle;
 }
 
-void func_80105A3C_coconut_conk(void) {
-    CoconutConkWork *work;
+// Clears the slot table.
+void coconutConk_ClearSlots(void) {
+    CoconutConkSlot *work;
     u32 i;
 
-    for (i = 0, work = D_8010B1F0_coconut_conk; i < 50; i++, work++) {
+    for (i = 0, work = coconutConk_Slots; i < 50; i++, work++) {
         work->obj = NULL;
-        work->unk_04 = 0;
-        work->unk_06 = 0;
-        work->unk_08 = 0;
-        work->unk_0A = 0;
-        work->unk_0C = 0;
-        work->unk_0E = 0;
-        work->unk_10 = 0;
-        work->unk_12 = 0;
-        work->unk_14 = 0;
-        work->unk_16 = 0;
-        work->unk_18 = 0;
-        work->unk_1C = 0;
-        work->unk_20 = 0;
-        work->unk_24 = 0;
-        work->unk_28 = 0;
-        work->unk_2C = 0;
-        work->unk_30 = 0;
-        work->unk_34 = 0;
-        work->unk_38 = 0;
-        work->unk_3C = 0;
-        work->unk_40 = -1;
-        work->unk_42 = -1;
-        work->unk_44.x = work->unk_44.y = work->unk_44.z = 0.0f;
-        work->unk_50.x = work->unk_50.y = work->unk_50.z = 0.0f;
-        work->unk_5C.x = work->unk_5C.y = work->unk_5C.z = 0.0f;
-        work->unk_68 = 0.0f;
-        work->unk_6C = 0.0f;
-        work->unk_70 = 0.0f;
-        work->unk_74 = 0.0f;
-        work->unk_78.x = work->unk_78.y = work->unk_78.z = 0.0f;
+        work->unused_04 = 0;
+        work->comWait = 0;
+        work->comStick = 0;
+        work->unused_0A = 0;
+        work->unused_0C = 0;
+        work->unused_0E = 0;
+        work->unused_10 = 0;
+        work->unused_12 = 0;
+        work->unused_14 = 0;
+        work->unused_16 = 0;
+        work->animFrame = 0;
+        work->unused_1C = 0;
+        work->unused_20 = 0;
+        work->unused_24 = 0;
+        work->unused_28 = 0;
+        work->unused_2C = 0;
+        work->unused_30 = 0;
+        work->unused_34 = 0;
+        work->unused_38 = 0;
+        work->unused_3C = 0;
+        work->unused_40 = -1;
+        work->unused_42 = -1;
+        work->unused_44.x = work->unused_44.y = work->unused_44.z = 0.0f;
+        work->unused_50.x = work->unused_50.y = work->unused_50.z = 0.0f;
+        work->unused_5C.x = work->unused_5C.y = work->unused_5C.z = 0.0f;
+        work->unused_68 = 0.0f;
+        work->unused_6C = 0.0f;
+        work->unused_70 = 0.0f;
+        work->unused_74 = 0.0f;
+        work->unused_78.x = work->unused_78.y = work->unused_78.z = 0.0f;
     }
 }
 
-void func_80105B04_coconut_conk(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+// Clears one player's controller input.
+void coconutConk_ClearInput(s32 playerNo) {
+    D_800CDA7C_main[GwPlayer[playerNo].pad] = 0;
+    D_800D5558_main[GwPlayer[playerNo].pad] = 0;
+    D_800CBB6E_main[GwPlayer[playerNo].pad] = 0;
+    D_800D20A1_main[GwPlayer[playerNo].pad] = 0;
 }
 
-void func_80105B7C_coconut_conk(u8 arg0) {
-    D_8010B1C8_coconut_conk = arg0;
+// Sets the game phase.
+void coconutConk_SetPhase(u8 phase) {
+    coconutConk_Phase = phase;
 }
 
-f32 func_80105B88_coconut_conk(f32 arg0, f32 *arg1, f32 arg2) {
-    f32 temp_f0;
+// Moves a height by the fall speed, then changes the speed.
+f32 coconutConk_ApplyGravity(f32 height, f32 *speed, f32 gravity) {
+    f32 oldSpeed;
 
-    temp_f0 = *arg1;
-    *arg1 = temp_f0 - arg2;
-    return arg0 + temp_f0;
+    oldSpeed = *speed;
+    *speed = oldSpeed - gravity;
+    return height + oldSpeed;
 }
 
-void func_80105BA4_coconut_conk(omObjData *obj, u8 anim) {
+// Plays one of the solo player's face texture animations.
+void coconutConk_SetSoloFace(omObjData *obj, u8 anim) {
     u8 chr = GwPlayer[obj->work[0]].chr;
 
-    HmfAnimKill(D_8010B1DC_coconut_conk);
-    D_8010B1DC_coconut_conk = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010B1D0_coconut_conk[anim], 0, D_8010AF98_coconut_conk[chr]);
+    HmfAnimKill(coconutConk_FaceAnim);
+    coconutConk_FaceAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, coconutConk_FaceData[anim], 0, coconutConk_FacePartNames[chr]);
 }
 
-void func_80105C58_coconut_conk(void) {
+// Does nothing.
+void coconutConk_UpdateBounds(void) {
 }
 
-extern omObjData *D_800EC1C0_minigame[];
-extern f32 D_800EB73C_minigame;
-void MgFloorTiltScaleSet(omObjData *, f32);
-void MgFloorSlowdownSet(omObjData *, f32);
-void MgFloorGripSet(omObjData *, f32);
-void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
-
-void func_80105C60_coconut_conk(omObjData *obj) {
-    CoconutConkInitWork *work;
+// Sets up the object that limits where the team can walk.
+void coconutConk_InitBounds(omObjData *obj) {
+    CoconutConkBoundsWork *work;
 
     D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
-    work = HuMemAllocTag(sizeof(CoconutConkInitWork), 0x7918);
+    work = HuMemAllocTag(sizeof(CoconutConkBoundsWork), 0x7918);
     obj->data = work;
-    memset(work, 0, sizeof(CoconutConkInitWork));
-    work->unk03 = 1;
-    work->unk04 = 0;
-    work->unk06 &= ~0x200;
+    memset(work, 0, sizeof(CoconutConkBoundsWork));
+    work->unused03 = 1;
+    work->unused04 = 0;
+    work->unused06 &= ~0x200;
     MgFloorTiltScaleSet(obj, 20.0f);
     MgFloorSlowdownSet(obj, 0.5f);
     MgFloorGripSet(obj, D_800EB73C_minigame);
     MgObjBoxSet(D_800EC1C0_minigame[0], 512.0f, -1000.0f, -285.0f, 1000.0f, -165.0f);
-    obj->func = (void (*)(omObjData *))func_80105C58_coconut_conk;
+    obj->func = (void (*)(omObjData *))coconutConk_UpdateBounds;
 }
 
-void func_80105D58_coconut_conk(void) {
-    omObjData *obj = omAddObj(1000, 1, 10, -1, func_80105C60_coconut_conk);
+// Adds the bounds object.
+void coconutConk_CreateBounds(void) {
+    omObjData *obj = omAddObj(1000, 1, 10, -1, coconutConk_InitBounds);
 
     obj->work[0] = 0;
-    D_8010B1F0_coconut_conk[0].obj = obj;
+    coconutConk_Slots[0].obj = obj;
 }
 
-void func_80105D98_coconut_conk(Gfx **gfxp, s32 arg1, s32 arg2) {
+// Draws the 320 by 112 picture in strips.
+void coconutConk_DrawPanel(Gfx **gfxp, s32 unused1, s32 unused2) {
     Gfx *gfx;
     s32 i;
     s32 x;
@@ -334,12 +135,12 @@ void func_80105D98_coconut_conk(Gfx **gfxp, s32 arg1, s32 arg2) {
     gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, 255);
     gDPSetRenderMode(gfx++, 0x553048, 0);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gfx++, D_8010B1C4_coconut_conk->unk0C);
+    gDPLoadTLUT_pal256(gfx++, coconutConk_PanelImage->unk0C);
     i = 0;
     y = 128;
     x = 0;
     for (; i < 0x70; i += 4) {
-        gDPLoadTextureTile(gfx++, D_8010B1C4_coconut_conk->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
+        gDPLoadTextureTile(gfx++, coconutConk_PanelImage->unk08, G_IM_FMT_CI, G_IM_SIZ_8b, 320, 0, 0, i, 320, i + 4, 0,
                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 320 << 2, 4 << 2);
         gSPTextureRectangle(gfx++, x << 2, (y + i) << 2, (x + 320) << 2, (y + i + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -347,91 +148,92 @@ void func_80105D98_coconut_conk(Gfx **gfxp, s32 arg1, s32 arg2) {
     *gfxp = gfx;
 }
 
-void func_801060C0_coconut_conk(void) {
+// Does nothing.
+void coconutConk_UpdatePanel(void) {
 }
 
-void func_801060C8_coconut_conk(omObjData *obj) {
-    D_8010B2B4_coconut_conk = espFileLoad(0x23000D);
-    D_8010B2B6_coconut_conk = InitEspriteSlot(D_8010B2B4_coconut_conk, 0, 0);
-    espAttrSet(D_8010B2B6_coconut_conk, 0x4000);
-    D_8010B2B8_coconut_conk = 160.0f;
-    D_8010B2BC_coconut_conk = 67.0f;
-    espPosSet(D_8010B2B6_coconut_conk, 160, 67);
-    D_8010B1C4_coconut_conk = HuSprResGet(espFileLoad(0x23000E));
-    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80105D98_coconut_conk, 2), 1);
-    obj->func = (void (*)(omObjData *))func_801060C0_coconut_conk;
+// Creates the panel sprite and its draw hook.
+void coconutConk_InitPanel(omObjData *obj) {
+    coconutConk_PanelSpriteData = espFileLoad(0x23000D);
+    coconutConk_PanelSprite = InitEspriteSlot(coconutConk_PanelSpriteData, 0, 0);
+    espAttrSet(coconutConk_PanelSprite, 0x4000);
+    coconutConk_PanelX = 160.0f;
+    coconutConk_PanelY = 67.0f;
+    espPosSet(coconutConk_PanelSprite, 160, 67);
+    coconutConk_PanelImage = HuSprResGet(espFileLoad(0x23000E));
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, coconutConk_DrawPanel, 2), 1);
+    obj->func = (void (*)(omObjData *))coconutConk_UpdatePanel;
 }
 
-void func_801061AC_coconut_conk(void) {
-    omObjData *obj = omAddObj(900, 1, 10, -1, func_801060C8_coconut_conk);
+// Adds the panel object.
+void coconutConk_CreatePanel(void) {
+    omObjData *obj = omAddObj(900, 1, 10, -1, coconutConk_InitPanel);
 
     obj->work[0] = 0;
-    D_8010B1F0_coconut_conk[1].obj = obj;
+    coconutConk_Slots[1].obj = obj;
 }
 
-void func_801061EC_coconut_conk(void) {
+// Does nothing.
+void coconutConk_UpdateFrame(void) {
 }
 
-void func_801061F4_coconut_conk(omObjData *obj) {
+// Creates a sprite near the bottom of the screen.
+void coconutConk_InitFrame(omObjData *obj) {
     s16 sprite = espFileLoad(0x23000F);
 
-    D_8010B3BC_coconut_conk = sprite;
-    D_8010B3BE_coconut_conk = InitEspriteSlot(sprite, 0, 0);
-    espAttrSet(D_8010B3BE_coconut_conk, 0);
-    D_8010B3C0_coconut_conk = 160.0f;
-    D_8010B3C4_coconut_conk = 219.0f;
-    espPosSet(D_8010B3BE_coconut_conk, 160, 219);
-    obj->func = (void (*)(omObjData *))func_801061EC_coconut_conk;
+    coconutConk_FrameSpriteData = sprite;
+    coconutConk_FrameSprite = InitEspriteSlot(sprite, 0, 0);
+    espAttrSet(coconutConk_FrameSprite, 0);
+    coconutConk_FrameX = 160.0f;
+    coconutConk_FrameY = 219.0f;
+    espPosSet(coconutConk_FrameSprite, 160, 219);
+    obj->func = (void (*)(omObjData *))coconutConk_UpdateFrame;
 }
 
-void func_80106294_coconut_conk(void) {
-    omObjData *obj = omAddObj(950, 1, 10, -1, func_801061F4_coconut_conk);
+// Adds the frame sprite object.
+void coconutConk_CreateFrame(void) {
+    omObjData *obj = omAddObj(950, 1, 10, -1, coconutConk_InitFrame);
 
     obj->work[0] = 0;
-    D_8010B1F0_coconut_conk[3].obj = obj;
+    coconutConk_Slots[3].obj = obj;
 }
 
-void func_801062D4_coconut_conk(omObjData *obj) {
-    CoconutConkWork *work = &D_8010B1F0_coconut_conk[4];
+// Animates the model in view 0.
+void coconutConk_UpdatePanelModel(omObjData *obj) {
+    CoconutConkSlot *work = &coconutConk_Slots[4];
 
     if (omPauseChk() + D_800D6A90_main == 0) {
-        D_8010B418_coconut_conk += 0.2f;
+        coconutConk_PanelTime += 0.2f;
     }
-    Hu3DModelObjTexScrollSet(obj->model[0], 0, work->unk_18, D_8010B1E2_coconut_conk[0], D_8010B1E2_coconut_conk[1], D_8010B0D0_coconut_conk, 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], 0, work->animFrame, coconutConk_PanelAnims[0], coconutConk_PanelAnims[1], coconutConk_PanelPartName, 0);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
-void func_80106394_coconut_conk(omObjData *obj) {
+// Creates the model in view 0.
+void coconutConk_InitPanelModel(omObjData *obj) {
     obj->model[0] = ModelRead3(0x230004, 0x289);
     Hu3DModelVtxBufferCopy(obj->model[0]);
-    HuTexSizeGet(D_8010B0E4_coconut_conk, D_8010B1E2_coconut_conk);
-    D_8010B418_coconut_conk = 0;
+    HuTexSizeGet(coconutConk_PanelAnimFiles, coconutConk_PanelAnims);
+    coconutConk_PanelTime = 0;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     Hu3DModelCameraSet(obj->model[0], 1);
-    obj->func = func_801062D4_coconut_conk;
+    obj->func = coconutConk_UpdatePanelModel;
 }
 
-void func_8010641C_coconut_conk(void) {
-    omObjData *obj = omAddObj(860, 1, 0, -1, func_80106394_coconut_conk);
+// Adds that model's object.
+void coconutConk_CreatePanelModel(void) {
+    omObjData *obj = omAddObj(860, 1, 0, -1, coconutConk_InitPanelModel);
 
     obj->work[0] = 0;
-    D_8010B1F0_coconut_conk[4].obj = obj;
+    coconutConk_Slots[4].obj = obj;
     omSetStatBit(obj, 0xA0);
 }
 
-typedef struct CoconutPulse {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 state;
-    /* 0x06 */ char unk06[0x16];
-    /* 0x1C */ f32 scaleA;
-    /* 0x20 */ f32 scaleB;
-} CoconutPulse;
-extern CoconutPulse D_8010B484_coconut_conk;
-
-void func_80106468_coconut_conk(omObjData *obj) {
-    CoconutPulse *p = &D_8010B484_coconut_conk;
+// Grows and shrinks two background models in opposite phase.
+void coconutConk_UpdatePulse(omObjData *obj) {
+    CoconutConkPulse *p = &coconutConk_Pulse;
 
     switch (p->state) {
         case 0:
@@ -454,7 +256,8 @@ void func_80106468_coconut_conk(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[1], p->scaleB, p->scaleB, p->scaleB);
 }
 
-void func_8010659C_coconut_conk(omObjData *obj) {
+// Creates the two pulsing models.
+void coconutConk_InitPulse(omObjData *obj) {
     obj->model[0] = ModelRead3(0x230005, 0x289);
     obj->model[1] = ModelRead3(0x230005, 0x289);
     obj->trans.x = -400.0f;
@@ -462,22 +265,24 @@ void func_8010659C_coconut_conk(omObjData *obj) {
     obj->trans.z = -1000.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], 450.0f, 750.0f, -1000.0f);
-    D_8010B4A0_coconut_conk = 1.0f;
-    D_8010B4A4_coconut_conk = 1.0f;
+    coconutConk_PulseScaleA = 1.0f;
+    coconutConk_PulseScaleB = 1.0f;
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelCameraSet(obj->model[1], 2);
-    obj->func = func_80106468_coconut_conk;
+    obj->func = coconutConk_UpdatePulse;
 }
 
-void func_801066A4_coconut_conk(void) {
-    omObjData *obj = omAddObj(870, 5, 10, -1, func_8010659C_coconut_conk);
+// Adds the pulsing model object.
+void coconutConk_CreatePulse(void) {
+    omObjData *obj = omAddObj(870, 5, 10, -1, coconutConk_InitPulse);
 
     obj->work[0] = 0;
-    D_8010B1F0_coconut_conk[5].obj = obj;
+    coconutConk_Slots[5].obj = obj;
 }
 
-void func_801066E4_coconut_conk(omObjData *obj) {
-    CoconutAnim *slot = (CoconutAnim *)&D_8010B508_coconut_conk[obj->work[0]];
+// Plays a tree's motion once when asked.
+void coconutConk_UpdateTree(omObjData *obj) {
+    CoconutConkTreeState *slot = (CoconutConkTreeState *)&coconutConk_Trees[obj->work[0]];
 
     switch (slot->state) {
         case 0:
@@ -493,7 +298,8 @@ void func_801066E4_coconut_conk(omObjData *obj) {
     }
 }
 
-void func_801067E0_coconut_conk(omObjData *obj) {
+// Creates one tree.
+void coconutConk_InitTree(omObjData *obj) {
     if (obj->work[0] % 3 == 0) {
         obj->model[0] = ModelRead3(0x230001, 0x299);
     }
@@ -503,38 +309,35 @@ void func_801067E0_coconut_conk(omObjData *obj) {
     if (obj->work[0] % 3 == 2) {
         obj->model[0] = ModelRead3(0x23000C, 0x299);
     }
-    obj->trans.x = D_8010AFB8_coconut_conk[obj->work[0]];
+    obj->trans.x = coconutConk_TreeX[obj->work[0]];
     obj->trans.y = 0.0f;
     obj->trans.z = -225.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelCameraSet(obj->model[0], 2);
-    obj->func = func_801066E4_coconut_conk;
+    obj->func = coconutConk_UpdateTree;
 }
 
-void func_80106924_coconut_conk(void) {
+// Adds the six trees.
+void coconutConk_CreateTrees(void) {
     u8 i;
-    CoconutConkObjSlot *slot;
+    CoconutConkObjState *slot;
     omObjData *obj;
 
     for (i = 0; i < 6; i++) {
-        slot = &D_8010B508_coconut_conk[i];
-        obj = omAddObj(850, 1, 10, -1, func_801067E0_coconut_conk);
+        slot = &coconutConk_Trees[i];
+        obj = omAddObj(850, 1, 10, -1, coconutConk_InitTree);
         obj->work[0] = i;
         slot->obj = obj;
     }
 }
 
-extern s16 D_8010AF62_coconut_conk;
-extern s16 D_8010AF64_coconut_conk;
-void HuAudFXPanSet(s16, s16);
-void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
-
-void func_801069BC_coconut_conk(omObjData *obj) {
-    CoconutConkState *slot = (CoconutConkState *)&D_8010B820_coconut_conk[obj->work[0]];
+// Appear, fall, then blink away after landing or hitting.
+void coconutConk_UpdateCoconut(omObjData *obj) {
+    CoconutConkCoconut *coconut = (CoconutConkCoconut *)&coconutConk_Coconuts[obj->work[0]];
     s16 snd;
     s16 pan;
 
-    switch (slot->unk4) {
+    switch (coconut->state) {
         case 0:
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
@@ -542,29 +345,29 @@ void func_801069BC_coconut_conk(omObjData *obj) {
             break;
         case 1:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            slot->unk6++;
-            obj->trans.y = 422.0f - (slot->unk6 & 1) * 10.0f;
-            if (slot->unk6 > 0) {
-                slot->unk4 = 2;
-                slot->unk6 = 0;
+            coconut->timer++;
+            obj->trans.y = 422.0f - (coconut->timer & 1) * 10.0f;
+            if (coconut->timer > 0) {
+                coconut->state = 2;
+                coconut->timer = 0;
                 obj->trans.y = 422.0f;
             }
             break;
         case 2:
-            obj->trans.y -= slot->unk18;
-            slot->unk18 += 1.5f;
+            obj->trans.y -= coconut->fallSpeed;
+            coconut->fallSpeed += 1.5f;
             obj->trans.z += 4.0f;
             if (obj->trans.y < 0.0f) {
                 obj->trans.y = 0.0f;
-                slot->unk4 = 3;
-                slot->unk18 = 0.0f;
+                coconut->state = 3;
+                coconut->fallSpeed = 0.0f;
                 MgPlayerEffectPlay(obj, 1, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
             }
             break;
         case 3:
-            if (slot->unk6 == 0) {
+            if (coconut->timer == 0) {
                 Hu3DMotionSpeedSet(obj->model[0], 2.0f);
-                snd = HuAudFXPlay(D_8010AF62_coconut_conk);
+                snd = HuAudFXPlay(coconutConk_LandSound);
                 pan = (obj->trans.x + 390.0f) * 0.165f;
                 if (pan < 0) {
                     pan = 0;
@@ -573,16 +376,16 @@ void func_801069BC_coconut_conk(omObjData *obj) {
                 }
                 HuAudFXPanSet(snd, pan);
             }
-            slot->unk6++;
-            if ((slot->unk6 & 3) < 3) {
+            coconut->timer++;
+            if ((coconut->timer & 3) < 3) {
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
             } else {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
-            if (slot->unk6 >= 16) {
-                D_8010B1DE_coconut_conk--;
-                slot->unk4 = 0;
-                slot->unk6 = 0;
+            if (coconut->timer >= 16) {
+                coconutConk_ActiveDrops--;
+                coconut->state = 0;
+                coconut->timer = 0;
                 obj->trans.z = -200.0f;
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -590,9 +393,9 @@ void func_801069BC_coconut_conk(omObjData *obj) {
             }
             break;
         case 4:
-            if (slot->unk6 == 0) {
+            if (coconut->timer == 0) {
                 Hu3DMotionSpeedSet(obj->model[0], 2.0f);
-                snd = HuAudFXPlay(D_8010AF64_coconut_conk);
+                snd = HuAudFXPlay(coconutConk_HitSound);
                 pan = (obj->trans.x + 390.0f) * 0.165f;
                 if (pan < 0) {
                     pan = 0;
@@ -600,16 +403,16 @@ void func_801069BC_coconut_conk(omObjData *obj) {
                     pan = 127;
                 }
             }
-            slot->unk6++;
-            if ((slot->unk6 & 3) < 3) {
+            coconut->timer++;
+            if ((coconut->timer & 3) < 3) {
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
             } else {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
-            if (slot->unk6 >= 16) {
-                D_8010B1DE_coconut_conk--;
-                slot->unk4 = 0;
-                slot->unk6 = 0;
+            if (coconut->timer >= 16) {
+                coconutConk_ActiveDrops--;
+                coconut->state = 0;
+                coconut->timer = 0;
                 obj->trans.z = -200.0f;
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
@@ -619,11 +422,13 @@ void func_801069BC_coconut_conk(omObjData *obj) {
     }
 }
 
-void func_80106D40_coconut_conk(omObjData *obj) {
-    func_801069BC_coconut_conk(obj);
+// Object update for a coconut.
+void coconutConk_RunCoconut(omObjData *obj) {
+    coconutConk_UpdateCoconut(obj);
 }
 
-void func_80106D5C_coconut_conk(omObjData *obj) {
+// Creates one coconut, of one of three looks.
+void coconutConk_InitCoconut(omObjData *obj) {
     if ((u32)obj->work[0] < 3) {
         obj->model[0] = ModelRead3(0x23000B, 0x289);
     }
@@ -640,26 +445,28 @@ void func_80106D5C_coconut_conk(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelCameraSet(obj->model[1], 2);
-    obj->func = (void (*)(omObjData *))func_80106D40_coconut_conk;
+    obj->func = (void (*)(omObjData *))coconutConk_RunCoconut;
 }
 
-void func_80106E80_coconut_conk(void) {
+// Adds the nine coconuts.
+void coconutConk_CreateCoconuts(void) {
     u8 i;
-    CoconutConkObjSlot *slot;
+    CoconutConkObjState *slot;
     omObjData *obj;
 
     for (i = 0; i < 9; i++) {
-        slot = &D_8010B820_coconut_conk[i];
-        obj = omAddObj(800, 5, 10, -1, func_80106D5C_coconut_conk);
+        slot = &coconutConk_Coconuts[i];
+        obj = omAddObj(800, 5, 10, -1, coconutConk_InitCoconut);
         obj->work[0] = i;
         slot->obj = obj;
     }
 }
 
-void func_80106F18_coconut_conk(omObjData *obj) {
+// Chooses a COM solo player's direction.
+void coconutConk_ComSolo(omObjData *obj) {
     f32 gap[4];
     f32 xs[3];
-    CoconutConkState *w = (CoconutConkState *)&D_8010BCC4_coconut_conk;
+    CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
     u16 player = obj->work[0];
     f32 goal = 0.0f;
     u8 dir = rand8();
@@ -668,8 +475,8 @@ void func_80106F18_coconut_conk(omObjData *obj) {
     u8 mid;
     u8 right;
     u8 widest;
-    CoconutConkObjSlot *slot;
-    CoconutConkObjSlot *nutSlot;
+    CoconutConkObjState *slot;
+    CoconutConkObjState *nutSlot;
     omObjData *other;
     omObjData *nut;
     s16 i;
@@ -679,7 +486,7 @@ void func_80106F18_coconut_conk(omObjData *obj) {
         (GwPlayer[player].cpu_difficulty == 2 && dir < 180) || (GwPlayer[player].cpu_difficulty == 3 && dir < 255)) {
         danger = 0;
         for (i = 0; i < 3; i++) {
-            slot = &D_8010BD48_coconut_conk[i];
+            slot = &coconutConk_Team[i];
             other = slot->obj;
             xs[i] = other->trans.x;
             if (other->trans.x + 39.0f > obj->trans.x - 40.0f && other->trans.x - 39.0f < obj->trans.x + 40.0f) {
@@ -687,7 +494,7 @@ void func_80106F18_coconut_conk(omObjData *obj) {
             }
         }
         for (i = 0; i < 3; i++) {
-            nutSlot = &D_8010B820_coconut_conk[i];
+            nutSlot = &coconutConk_Coconuts[i];
             nut = nutSlot->obj;
             if (nutSlot->state == 1 || nutSlot->state == 2) {
                 if (nut->trans.x + 29.0f > obj->trans.x - 40.0f && nut->trans.x - 29.0f < obj->trans.x + 40.0f) {
@@ -749,185 +556,190 @@ void func_80106F18_coconut_conk(omObjData *obj) {
             }
         }
         if (danger == 2) {
-            if (w->unk18 <= 0.0f) {
+            if (solo->velocity <= 0.0f) {
                 dir = 1;
             } else {
                 dir = 2;
             }
         }
         if (danger == 0) {
-            if (w->unk18 > 0.0f) {
+            if (solo->velocity > 0.0f) {
                 dir = 1;
-            } else if (w->unk18 < 0.0f) {
+            } else if (solo->velocity < 0.0f) {
                 dir = 2;
             }
         }
     }
-    w->unk6--;
-    if (w->unk6 <= 0) {
-        w->unk6 = 0;
+    solo->comWait--;
+    if (solo->comWait <= 0) {
+        solo->comWait = 0;
     }
     if (dir == 0) {
-        w->unk4 = 0;
+        solo->input = 0;
     }
-    if (dir % 5 == 1 && w->unk6 == 0) {
-        w->unk4 = 1;
+    if (dir % 5 == 1 && solo->comWait == 0) {
+        solo->input = 1;
         switch (GwPlayer[player].cpu_difficulty) {
             case 0:
-                w->unk6 = 30;
+                solo->comWait = 30;
                 break;
             case 1:
-                w->unk6 = 10;
+                solo->comWait = 10;
                 break;
             case 2:
-                w->unk6 = 7;
+                solo->comWait = 7;
                 break;
             case 3:
-                w->unk6 = 1;
+                solo->comWait = 1;
                 break;
         }
     }
-    if (dir % 5 == 2 && w->unk6 == 0) {
-        w->unk4 = 2;
+    if (dir % 5 == 2 && solo->comWait == 0) {
+        solo->input = 2;
         switch (GwPlayer[player].cpu_difficulty) {
             case 0:
-                w->unk6 = 30;
+                solo->comWait = 30;
                 break;
             case 1:
-                w->unk6 = 10;
+                solo->comWait = 10;
                 break;
             case 2:
-                w->unk6 = 7;
+                solo->comWait = 7;
                 break;
             case 3:
-                w->unk6 = 1;
+                solo->comWait = 1;
                 break;
         }
     }
 }
 
-void func_80107674_coconut_conk(omObjData *obj) {
-    func_80106F18_coconut_conk(obj);
+// COM control of the solo player.
+void coconutConk_UpdateSoloCom(omObjData *obj) {
+    coconutConk_ComSolo(obj);
 }
 
-void func_80107690_coconut_conk(omObjData *obj) {
-    CoconutConkState *st = (CoconutConkState *)&D_8010BCC4_coconut_conk;
+// Human control of the solo player.
+void coconutConk_ReadSoloStick(omObjData *obj) {
+    CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
 
-    st->unk4 = 0;
+    solo->input = 0;
     if (D_800CBB6E_main[obj->work[3]] < -29) {
-        st->unk4 = 1;
+        solo->input = 1;
     }
     if (D_800CBB6E_main[obj->work[3]] >= 30) {
-        st->unk4 = 2;
+        solo->input = 2;
     }
 }
 
-void func_801076EC_coconut_conk(omObjData *obj) {
-    CoconutConkState *st = (CoconutConkState *)&D_8010BCC4_coconut_conk;
+// Moves the solo player during the arrival.
+void coconutConk_MoveSoloIntro(omObjData *obj) {
+    CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
 
-    switch (D_8010BCC8_coconut_conk) {
+    switch (coconutConk_SoloInput) {
         case 0:
-            if (st->unk18 < 0.0f) {
-                st->unk18 += 0.05;
+            if (solo->velocity < 0.0f) {
+                solo->velocity += 0.05;
             }
-            if (st->unk18 > 0.0f) {
-                st->unk18 -= 0.05;
+            if (solo->velocity > 0.0f) {
+                solo->velocity -= 0.05;
             }
-            if ((s16)st->unk18 == 0) {
-                st->unk18 = 0.0f;
+            if ((s16)solo->velocity == 0) {
+                solo->velocity = 0.0f;
                 obj->trans.x = (s16)obj->trans.x;
             }
             break;
         case 1:
-            if (st->unk18 > -10.0f) {
-                st->unk18 -= 0.5f;
-                if (st->unk18 < -10.0f) {
-                    st->unk18 = -10.0f;
+            if (solo->velocity > -10.0f) {
+                solo->velocity -= 0.5f;
+                if (solo->velocity < -10.0f) {
+                    solo->velocity = -10.0f;
                 }
             }
             break;
         case 2:
-            if (st->unk18 < 10.0f) {
-                st->unk18 += 0.5f;
-                if (st->unk18 > 10.0f) {
-                    st->unk18 = 10.0f;
+            if (solo->velocity < 10.0f) {
+                solo->velocity += 0.5f;
+                if (solo->velocity > 10.0f) {
+                    solo->velocity = 10.0f;
                 }
             }
             break;
     }
-    obj->rot.z = func_801059BC_coconut_conk(obj->rot.z, -st->unk18);
-    obj->trans.x += st->unk18;
+    obj->rot.z = coconutConk_WrapAngle(obj->rot.z, -solo->velocity);
+    obj->trans.x += solo->velocity;
 }
 
-void func_801078BC_coconut_conk(omObjData *obj) {
-    CoconutConkState *st = (CoconutConkState *)&D_8010BCC4_coconut_conk;
+// Speeds up, slows down and bounces off the ends.
+void coconutConk_MoveSolo(omObjData *obj) {
+    CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
     f32 x;
 
-    switch (D_8010BCC8_coconut_conk) {
+    switch (coconutConk_SoloInput) {
         case 0:
-            if (st->unk18 < 0.0f) {
-                st->unk18 += 0.05;
+            if (solo->velocity < 0.0f) {
+                solo->velocity += 0.05;
             }
-            if (st->unk18 > 0.0f) {
-                st->unk18 -= 0.05;
+            if (solo->velocity > 0.0f) {
+                solo->velocity -= 0.05;
             }
-            if ((s16)st->unk18 == 0) {
-                st->unk18 = 0.0f;
+            if ((s16)solo->velocity == 0) {
+                solo->velocity = 0.0f;
                 obj->trans.x = (s16)obj->trans.x;
             }
             break;
         case 1:
-            if (st->unk18 > -7.0f) {
-                st->unk18 -= 0.45f;
-                if (st->unk18 < -7.0f) {
-                    st->unk18 = -7.0f;
+            if (solo->velocity > -7.0f) {
+                solo->velocity -= 0.45f;
+                if (solo->velocity < -7.0f) {
+                    solo->velocity = -7.0f;
                 }
             }
             break;
         case 2:
-            if (st->unk18 < 7.0f) {
-                st->unk18 += 0.45f;
-                if (st->unk18 > 7.0f) {
-                    st->unk18 = 7.0f;
+            if (solo->velocity < 7.0f) {
+                solo->velocity += 0.45f;
+                if (solo->velocity > 7.0f) {
+                    solo->velocity = 7.0f;
                 }
             }
             break;
     }
-    if (st->unk18 >= -3.0f && st->unk18 <= 3.0f) {
-        if (++D_8010B1C0_coconut_conk > 500) {
-            D_8010B1C0_coconut_conk = 500;
+    if (solo->velocity >= -3.0f && solo->velocity <= 3.0f) {
+        if (++coconutConk_SlowTimer > 500) {
+            coconutConk_SlowTimer = 500;
         }
     } else {
-        D_8010B1C0_coconut_conk = 0;
+        coconutConk_SlowTimer = 0;
     }
-    x = obj->trans.x + st->unk18;
+    x = obj->trans.x + solo->velocity;
     if (x >= 450.0f || x <= -450.0f) {
-        st->unk18 = -(st->unk18 * 0.5f);
+        solo->velocity = -(solo->velocity * 0.5f);
     }
-    obj->rot.z = func_801059BC_coconut_conk(obj->rot.z, -st->unk18);
-    obj->trans.x += st->unk18;
+    obj->rot.z = coconutConk_WrapAngle(obj->rot.z, -solo->velocity);
+    obj->trans.x += solo->velocity;
 }
 
-void func_80107B8C_coconut_conk(omObjData *obj) {
-    CoconutConkState *w = (CoconutConkState *)&D_8010BCC4_coconut_conk;
-    CoconutConkObjSlot *slot;
+// Checks the coconuts and runs the hit effects.
+void coconutConk_CheckSoloHit(omObjData *obj) {
+    CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
+    CoconutConkObjState *slot;
     omObjData *nut;
     s16 m;
     s16 se;
     s16 i;
 
     for (i = 0; i < 9; i++) {
-        slot = &D_8010B820_coconut_conk[i];
+        slot = &coconutConk_Coconuts[i];
         nut = slot->obj;
         if (slot->state == 2 && nut->trans.x + 29.0f >= obj->trans.x - 40.0f && nut->trans.x - 29.0f <= obj->trans.x + 40.0f &&
             nut->trans.y + 84.0f >= obj->trans.y - 50.0f && nut->trans.y <= obj->trans.y + 50.0f) {
-            if (D_8010B1C8_coconut_conk == 2 && D_8010B1E0_coconut_conk > 0) {
-                D_8010B1CC_coconut_conk = 1;
-                func_80105BA4_coconut_conk(obj, 2);
+            if (coconutConk_Phase == 2 && coconutConk_Timer > 0) {
+                coconutConk_SoloHitF = 1;
+                coconutConk_SetSoloFace(obj, 2);
                 Hu3DMotionSpeedSet(obj->model[6], 1.0f);
                 Hu3DModelAttrChange(obj->model[6], 4, 0);
                 Hu3DModelPosSet(obj->model[6], obj->trans.x, obj->trans.y + 50.0f, obj->trans.z);
-                w->unkA = 1;
+                solo->squashStep = 1;
                 if (!(GwPlayer[obj->work[0]].stat & 1)) {
                     omVibrate(obj->work[0], 20, 0, 20);
                 }
@@ -940,140 +752,132 @@ void func_80107B8C_coconut_conk(omObjData *obj) {
         Hu3DModelAttrChange(m, 4, 4);
         Hu3DModelAttrChange(obj->model[7], 4, 0);
         Hu3DModelPosSet(obj->model[7], obj->trans.x, obj->trans.y + 50.0f, obj->trans.z + 40.0f);
-        if (w->unkC == 0) {
-            se = CharFXPlayPlayer(D_8010AF60_coconut_conk, obj->work[0]);
-            w->unkC++;
+        if (solo->soundCount == 0) {
+            se = CharFXPlayPlayer(coconutConk_SoloHitSound, obj->work[0]);
+            solo->soundCount++;
             HuAudFXPitchSet(se, 0);
             HuAudFXVolSet(se, 0x7F);
         }
     }
-    switch (w->unkA) {
+    switch (solo->squashStep) {
         case 0:
-            w->unk24 = 1.0f;
-            w->unk28 = 1.0f;
+            solo->scaleZ = 1.0f;
+            solo->scaleX = 1.0f;
             break;
         case 1:
             Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
-            w->unk24 = 0.5f;
-            w->unk28 = 1.3f;
-            w->unkA = 2;
+            solo->scaleZ = 0.5f;
+            solo->scaleX = 1.3f;
+            solo->squashStep = 2;
             break;
         case 2:
-            w->unk24 += 0.1f;
-            w->unk28 -= 0.06f;
-            if (w->unk24 >= 1.5f) {
-                w->unkA = 3;
+            solo->scaleZ += 0.1f;
+            solo->scaleX -= 0.06f;
+            if (solo->scaleZ >= 1.5f) {
+                solo->squashStep = 3;
             }
             break;
         case 3:
-            w->unk24 -= 0.1f;
-            w->unk28 += 0.06f;
-            if (w->unk24 <= 0.5f) {
-                w->unkA = 4;
+            solo->scaleZ -= 0.1f;
+            solo->scaleX += 0.06f;
+            if (solo->scaleZ <= 0.5f) {
+                solo->squashStep = 4;
             }
             break;
         case 4:
-            w->unk24 += 0.1f;
-            w->unk28 -= 0.06f;
-            if (w->unk24 >= 1.5f) {
-                w->unkA = 5;
+            solo->scaleZ += 0.1f;
+            solo->scaleX -= 0.06f;
+            if (solo->scaleZ >= 1.5f) {
+                solo->squashStep = 5;
             }
             break;
         case 5:
-            w->unk24 -= 0.1f;
-            w->unk28 += 0.06f;
-            if (w->unk24 <= 0.5f) {
-                w->unkA = 6;
+            solo->scaleZ -= 0.1f;
+            solo->scaleX += 0.06f;
+            if (solo->scaleZ <= 0.5f) {
+                solo->squashStep = 6;
             }
             break;
         case 6:
-            w->unk24 += 0.1f;
-            w->unk28 -= 0.06f;
-            if (w->unk24 >= 1.0f) {
-                w->unkA = 7;
+            solo->scaleZ += 0.1f;
+            solo->scaleX -= 0.06f;
+            if (solo->scaleZ >= 1.0f) {
+                solo->squashStep = 7;
             }
             break;
     }
     Hu3DModelPosSet(obj->model[3], obj->trans.x, 40.0f, obj->trans.z);
     Hu3DModelRotSet(obj->model[3], 90.0f, 0.0f, 0.0f);
-    Hu3DModelScaleSet(obj->model[3], w->unk28, 1.0f, w->unk24);
+    Hu3DModelScaleSet(obj->model[3], solo->scaleX, 1.0f, solo->scaleZ);
 }
 
-extern s16 D_8010AF66_coconut_conk;
-extern s32 D_8010AFD0_coconut_conk[];
-extern s8 D_8010B1C3_coconut_conk;
-void func_80107690_coconut_conk(omObjData *);
-void func_801076EC_coconut_conk(omObjData *);
-void func_801078BC_coconut_conk(omObjData *);
-void func_80107B8C_coconut_conk(omObjData *);
-void HuAudFXPanSet(s16, s16);
-
-void func_8010815C_coconut_conk(omObjData *obj) {
-    CoconutConkState *w;
+// Runs the solo player by game phase, with their moving sound.
+void coconutConk_UpdateSolo(omObjData *obj) {
+    CoconutConkSoloWork *solo;
     s16 m;
     s16 rz;
     s16 prev;
     s16 v;
     u16 player;
 
-    w = (CoconutConkState *)&D_8010BCC4_coconut_conk;
+    solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
     player = obj->work[0];
-    switch (D_8010B1C8_coconut_conk) {
+    switch (coconutConk_Phase) {
         case 1:
         case 5:
             break;
         case 0:
-            switch (w->unk8) {
+            switch (solo->introStep) {
                 case 0:
-                    w->unk4 = 1;
+                    solo->input = 1;
                     if (obj->trans.x < 30.0f) {
-                        w->unk8 = 1;
+                        solo->introStep = 1;
                     }
                     break;
                 case 1:
-                    w->unk4 = 2;
-                    if (w->unk18 > 2.5f) {
-                        w->unk8 = 2;
+                    solo->input = 2;
+                    if (solo->velocity > 2.5f) {
+                        solo->introStep = 2;
                     }
                     break;
                 case 2:
-                    w->unk4 = 0;
+                    solo->input = 0;
                     rz = obj->rot.z;
                     if ((rz >= 350.0f || rz <= 5.0f) && obj->trans.x >= -5.0f && obj->trans.x <= 5.0f) {
                         obj->rot.z = 0.0f;
-                        w->unk4 = 0;
-                        w->unk18 = 0.0f;
-                        w->unk8 = 3;
+                        solo->input = 0;
+                        solo->velocity = 0.0f;
+                        solo->introStep = 3;
                     }
                     break;
                 case 3:
-                    D_8010CBBA_coconut_conk = 0;
-                    w->unk8 = 0;
+                    coconutConk_ReadyStep = 0;
+                    solo->introStep = 0;
                     break;
             }
-            func_801076EC_coconut_conk(obj);
+            coconutConk_MoveSoloIntro(obj);
             break;
         case 2:
-            if (D_8010B1E0_coconut_conk > 0 && D_8010B1CC_coconut_conk == 0) {
+            if (coconutConk_Timer > 0 && coconutConk_SoloHitF == 0) {
                 if (GwPlayer[player].stat & 1) {
-                    func_80107674_coconut_conk(obj);
+                    coconutConk_UpdateSoloCom(obj);
                 } else {
-                    func_80107690_coconut_conk(obj);
+                    coconutConk_ReadSoloStick(obj);
                 }
-                func_801078BC_coconut_conk(obj);
+                coconutConk_MoveSolo(obj);
             }
-            func_80107B8C_coconut_conk(obj);
+            coconutConk_CheckSoloHit(obj);
             break;
         case 3:
-            func_80107B8C_coconut_conk(obj);
-            w->unk18 = 0.0f;
+            coconutConk_CheckSoloHit(obj);
+            solo->velocity = 0.0f;
             break;
         case 4:
-            func_80107B8C_coconut_conk(obj);
-            if (D_8010B1CC_coconut_conk != 0) {
+            coconutConk_CheckSoloHit(obj);
+            if (coconutConk_SoloHitF != 0) {
                 break;
             }
-            switch (w->unk8) {
+            switch (solo->introStep) {
                 case 0:
                     Hu3DModelAttrChange(obj->model[3], 4, 4);
                     Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
@@ -1083,25 +887,25 @@ void func_8010815C_coconut_conk(omObjData *obj) {
                     Hu3DMotionSpeedSet(obj->model[5], 1.0f);
                     Hu3DModelAttrChange(obj->model[5], 4, 0);
                     Hu3DModelPosSet(obj->model[5], obj->trans.x, obj->trans.y + 20.0f, obj->trans.z);
-                    func_80105BA4_coconut_conk(obj, 1);
+                    coconutConk_SetSoloFace(obj, 1);
                     obj->rot.z = 0.0f;
                     Hu3DMotionCopy(obj->model[0], obj->motion[1]);
-                    w->unk1C = 30.0f;
-                    w->unk8 = 1;
+                    solo->jumpSpeed = 30.0f;
+                    solo->introStep = 1;
                     break;
                 case 1:
-                    obj->trans.y = func_80105B88_coconut_conk(obj->trans.y, &w->unk1C, 3.0f);
+                    obj->trans.y = coconutConk_ApplyGravity(obj->trans.y, &solo->jumpSpeed, 3.0f);
                     if (obj->trans.y <= 0.0f) {
                         obj->trans.y = 0.0f;
-                        w->unk8 = 2;
+                        solo->introStep = 2;
                         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 5, 0);
-                        CharVoicePlay((D_8010AFD0_coconut_conk[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        CharVoicePlay((coconutConk_VoiceBanks[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     }
-                    w->unk20 -= 9.0f;
-                    if (w->unk20 < 0.0f) {
-                        w->unk20 = 0.0f;
+                    solo->alpha -= 9.0f;
+                    if (solo->alpha < 0.0f) {
+                        solo->alpha = 0.0f;
                     }
-                    Hu3DModelTPLvlSet(obj->model[4], w->unk20);
+                    Hu3DModelTPLvlSet(obj->model[4], solo->alpha);
                     m = obj->model[4];
                     if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
                         Hu3DModelAttrChange(m, 4, 4);
@@ -1112,11 +916,11 @@ void func_8010815C_coconut_conk(omObjData *obj) {
                     }
                     break;
                 case 2:
-                    w->unk20 -= 9.0f;
-                    if (w->unk20 < 0.0f) {
-                        w->unk20 = 0.0f;
+                    solo->alpha -= 9.0f;
+                    if (solo->alpha < 0.0f) {
+                        solo->alpha = 0.0f;
                     }
-                    Hu3DModelTPLvlSet(obj->model[4], w->unk20);
+                    Hu3DModelTPLvlSet(obj->model[4], solo->alpha);
                     m = obj->model[4];
                     if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
                         Hu3DModelAttrChange(m, 4, 4);
@@ -1130,42 +934,42 @@ void func_8010815C_coconut_conk(omObjData *obj) {
             break;
     }
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    if (++D_8010CBB8_coconut_conk >= 100) {
-        D_8010CBB8_coconut_conk = 0;
+    if (++coconutConk_SoundTimer >= 100) {
+        coconutConk_SoundTimer = 0;
     }
-    prev = D_8010CBC0_coconut_conk;
+    prev = coconutConk_MoveSoundId;
     if (prev == -1) {
-        D_8010CBC0_coconut_conk = HuAudFXPlayPlayerChecked(D_8010AF66_coconut_conk, obj->work[0]);
-        if (D_8010CBC0_coconut_conk == prev) {
+        coconutConk_MoveSoundId = HuAudFXPlayPlayerChecked(coconutConk_MoveSound, obj->work[0]);
+        if (coconutConk_MoveSoundId == prev) {
             return;
         }
-        D_8010B1E6_coconut_conk = -400;
-        HuAudFXPitchSet(D_8010CBC0_coconut_conk, -400);
-        D_8010B1C2_coconut_conk = 0;
-        HuAudFXVolSet(D_8010CBC0_coconut_conk, D_8010B1C3_coconut_conk);
-        if (D_8010CBC0_coconut_conk == prev) {
+        coconutConk_MovePitch = -400;
+        HuAudFXPitchSet(coconutConk_MoveSoundId, -400);
+        coconutConk_MoveVolume = 0;
+        HuAudFXVolSet(coconutConk_MoveSoundId, coconutConk_MoveVolumeByte);
+        if (coconutConk_MoveSoundId == prev) {
             return;
         }
     }
-    if (D_8010B1C8_coconut_conk >= 3) {
+    if (coconutConk_Phase >= 3) {
         return;
     }
-    if (!(D_8010CBB8_coconut_conk & 1)) {
-        D_8010B1E6_coconut_conk = fabs(w->unk18 * 60.0f) + 0.0;
-        if (D_8010B1E6_coconut_conk > 400) {
-            D_8010B1E6_coconut_conk = 400;
-        } else if (D_8010B1E6_coconut_conk < 0) {
-            D_8010B1E6_coconut_conk = 0;
+    if (!(coconutConk_SoundTimer & 1)) {
+        coconutConk_MovePitch = fabs(solo->velocity * 60.0f) + 0.0;
+        if (coconutConk_MovePitch > 400) {
+            coconutConk_MovePitch = 400;
+        } else if (coconutConk_MovePitch < 0) {
+            coconutConk_MovePitch = 0;
         }
-        HuAudFXPitchSet(D_8010CBC0_coconut_conk, D_8010B1E6_coconut_conk);
+        HuAudFXPitchSet(coconutConk_MoveSoundId, coconutConk_MovePitch);
     } else {
-        D_8010B1C2_coconut_conk = fabs(w->unk18 * 20.0f) + 0.0;
-        if (D_8010B1C2_coconut_conk > 125) {
-            D_8010B1C2_coconut_conk = 125;
-        } else if (D_8010B1C2_coconut_conk < 0) {
-            D_8010B1C2_coconut_conk = 0;
+        coconutConk_MoveVolume = fabs(solo->velocity * 20.0f) + 0.0;
+        if (coconutConk_MoveVolume > 125) {
+            coconutConk_MoveVolume = 125;
+        } else if (coconutConk_MoveVolume < 0) {
+            coconutConk_MoveVolume = 0;
         }
-        HuAudFXVolSet(D_8010CBC0_coconut_conk, D_8010B1C3_coconut_conk);
+        HuAudFXVolSet(coconutConk_MoveSoundId, coconutConk_MoveVolumeByte);
     }
     v = (obj->trans.x + 450.0f) * 0.143f;
     if (v < 0) {
@@ -1173,20 +977,21 @@ void func_8010815C_coconut_conk(omObjData *obj) {
     } else if (v >= 128) {
         v = 127;
     }
-    HuAudFXPanSet(D_8010CBC0_coconut_conk, v);
+    HuAudFXPanSet(coconutConk_MoveSoundId, v);
 }
 
-void func_801089DC_coconut_conk(omObjData *obj) {
-    CoconutConkState *w = (CoconutConkState *)&D_8010BCC4_coconut_conk;
+// Creates the solo player's models, motions and faces.
+void coconutConk_InitSolo(omObjData *obj) {
+    CoconutConkSoloWork *solo = (CoconutConkSoloWork *)&coconutConk_SoloSlot;
     s8 chr = GwPlayer[obj->work[0]].chr;
-    s32 dir = D_800A178C_main[chr][0];
+    s32 dirFile = D_800A178C_main[chr][0];
     s16 i;
 
-    obj->model[0] = ModelRead3(dir | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[0] = ModelRead3(dirFile | D_800A178C_main[chr][2], 0x2A9);
     for (i = 0; i < 3; i++) {
-        D_8010B1D0_coconut_conk[i] = DataRead(dir | D_8010AF68_coconut_conk[chr][i]);
+        coconutConk_FaceData[i] = DataRead(dirFile | coconutConk_FaceFiles[chr][i]);
     }
-    D_8010B1DC_coconut_conk = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010B1D0_coconut_conk[0], 0, D_8010AF98_coconut_conk[chr]);
+    coconutConk_FaceAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, coconutConk_FaceData[0], 0, coconutConk_FacePartNames[chr]);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0x62));
@@ -1199,7 +1004,7 @@ void func_801089DC_coconut_conk(omObjData *obj) {
     obj->trans.y = 40.0f;
     obj->trans.z = -100.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    w->unk18 = -10.0f;
+    solo->velocity = -10.0f;
     obj->rot.x = 0.0f;
     obj->rot.y = 0.0f;
     obj->rot.z = 325.0f;
@@ -1221,7 +1026,7 @@ void func_801089DC_coconut_conk(omObjData *obj) {
     Hu3DMotionTimeSet(obj->model[4], 0.0f);
     Hu3DMotionSpeedSet(obj->model[4], 0.0f);
     Hu3DModelColorChangeInit(obj->model[4]);
-    w->unk20 = 255.0f;
+    solo->alpha = 255.0f;
     Hu3DModelTPLvlSet(obj->model[4], 255);
     obj->model[5] = ModelRead3(0x230007, 0x29D);
     Hu3DModelPosSet(obj->model[5], 0.0f, 0.0f, 0.0f);
@@ -1244,10 +1049,11 @@ void func_801089DC_coconut_conk(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[5], 2);
     Hu3DModelCameraSet(obj->model[6], 2);
     Hu3DModelCameraSet(obj->model[7], 2);
-    obj->func = func_8010815C_coconut_conk;
+    obj->func = coconutConk_UpdateSolo;
 }
 
-void func_80108FA0_coconut_conk(void) {
+// Adds the solo player.
+void coconutConk_CreateSolo(void) {
     omObjData *obj;
     u16 type = 0;
     s16 i;
@@ -1268,26 +1074,27 @@ void func_80108FA0_coconut_conk(void) {
                     type = 3;
                     break;
             }
-            obj = omAddObj(0x2BC, 9, 60, -1, func_801089DC_coconut_conk);
+            obj = omAddObj(0x2BC, 9, 60, -1, coconutConk_InitSolo);
             obj->work[0] = type;
             obj->work[3] = GwPlayer[type].pad;
-            D_8010BCC4_coconut_conk = obj;
+            coconutConk_SoloSlot = obj;
         }
     }
 }
 
-void func_801090C4_coconut_conk(omObjData *obj) {
-    CoconutConkWork *works[3];
+// Makes a COM team player's stick and buttons.
+void coconutConk_ComTeam(omObjData *obj) {
+    CoconutConkSlot *works[3];
     omObjData *objs[3];
-    CoconutConkWork *work = &D_8010B1F0_coconut_conk[obj->work[1] + 22];
+    CoconutConkSlot *work = &coconutConk_Slots[obj->work[1] + 22];
     u16 player = obj->work[0];
     u8 dir = rand8();
-    omObjData *rival = D_8010B1F0_coconut_conk[21].obj;
+    omObjData *rival = coconutConk_Slots[21].obj;
     f32 best;
     s16 near;
     s16 i;
 
-    if (D_8010B1C8_coconut_conk == 2) {
+    if (coconutConk_Phase == 2) {
         if ((GwPlayer[player].cpu_difficulty == 0 && dir < 50) || (GwPlayer[player].cpu_difficulty == 1 && dir < 80) ||
             (GwPlayer[player].cpu_difficulty == 2 && dir < 100) || (GwPlayer[player].cpu_difficulty == 3 && dir < 130)) {
             if (rival->trans.x < obj->trans.x) {
@@ -1297,11 +1104,11 @@ void func_801090C4_coconut_conk(omObjData *obj) {
             }
         }
     }
-    if (D_8010CBBB_coconut_conk == 3 && D_8010B1C0_coconut_conk >= D_8010CBBC_coconut_conk) {
+    if (coconutConk_ComTeamCount == 3 && coconutConk_SlowTimer >= coconutConk_ComPatience) {
         near = 0;
         best = 5000.0f;
         for (i = 0; i < 3; i++) {
-            works[i] = &D_8010B1F0_coconut_conk[i + 22];
+            works[i] = &coconutConk_Slots[i + 22];
             objs[i] = works[i]->obj;
         }
         for (i = 0; i < 3; i++) {
@@ -1325,25 +1132,25 @@ void func_801090C4_coconut_conk(omObjData *obj) {
             D_800D5558_main[obj->work[3]] |= 0x8000;
         }
     }
-    work->unk_06--;
-    if (work->unk_06 <= 0) {
-        work->unk_06 = 0;
+    work->comWait--;
+    if (work->comWait <= 0) {
+        work->comWait = 0;
     }
     if (obj->trans.y > 512.0f) {
         dir = 0;
     }
-    if (dir == 0 && work->unk_06 == 0) {
-        work->unk_08 = 0;
+    if (dir == 0 && work->comWait == 0) {
+        work->comStick = 0;
     }
-    if (dir % 5 == 1 && work->unk_06 == 0) {
-        work->unk_08 = -(rand8() % 32) - 30;
-        work->unk_06 = 15;
+    if (dir % 5 == 1 && work->comWait == 0) {
+        work->comStick = -(rand8() % 32) - 30;
+        work->comWait = 15;
     }
-    if (dir % 5 == 2 && work->unk_06 == 0) {
-        work->unk_08 = rand8() % 32 + 30;
-        work->unk_06 = 15;
+    if (dir % 5 == 2 && work->comWait == 0) {
+        work->comStick = rand8() % 32 + 30;
+        work->comWait = 15;
     }
-    D_800CBB6E_main[obj->work[3]] = work->unk_08;
+    D_800CBB6E_main[obj->work[3]] = work->comStick;
     if (rand8() % 70 == 0) {
         D_800D5558_main[obj->work[3]] |= 0x8000;
     }
@@ -1352,31 +1159,20 @@ void func_801090C4_coconut_conk(omObjData *obj) {
     }
 }
 
-void func_801095A4_coconut_conk(omObjData *obj) {
-    func_801090C4_coconut_conk(obj);
+// COM control of a team player.
+void coconutConk_UpdateTeamCom(omObjData *obj) {
+    coconutConk_ComTeam(obj);
 }
 
-void func_801095C0_coconut_conk(omObjData *obj) {
+// Does nothing. Human input is used as it is.
+void coconutConk_UpdateTeamHuman(omObjData *obj) {
 }
 
-typedef struct CoconutPlayerData {
-    /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ char unk40[0x10];
-    /* 0x50 */ u16 unk50;
-    /* 0x52 */ char unk52[2];
-    /* 0x54 */ s8 unk54;
-    /* 0x55 */ char unk55[7];
-    /* 0x5C */ s32 unk5C;
-} CoconutPlayerData;
-
-void MgPlayerMain(omObjData *);
-void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
-
-void func_801095C8_coconut_conk(omObjData *obj) {
-    CoconutConkObjSlot *slot = &D_8010BD48_coconut_conk[obj->work[1]];
-    CoconutPlayerData *data = obj->data;
-    CoconutConkObjSlot *coconut;
+// Moves a team player and drops a coconut after a ground pound.
+void coconutConk_CheckDrop(omObjData *obj) {
+    CoconutConkObjState *slot = &coconutConk_Team[obj->work[1]];
+    CoconutConkPlayerWork *playerData = obj->data;
+    CoconutConkObjState *coconut;
     omObjData *target;
     f32 best;
     s32 index;
@@ -1393,31 +1189,31 @@ void func_801095C8_coconut_conk(omObjData *obj) {
     if (HmfModelData[obj->model[7]].unk40 == 0.0f) {
         Hu3DModelAttrChange(obj->model[7], 4, 4);
     }
-    if (data->unk5C == 0x200) {
-        if (data->unk50 == 0x80 && slot->state == 0) {
+    if (playerData->action == 0x200) {
+        if (playerData->flags == 0x80 && slot->state == 0) {
             slot->state = 1;
-            if ((u8)D_8010B1DE_coconut_conk < 3) {
-                D_8010B1DE_coconut_conk++;
+            if ((u8)coconutConk_ActiveDrops < 3) {
+                coconutConk_ActiveDrops++;
                 MgPlayerEffectPlay(obj, 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
                 best = 3000.0f;
                 nearest = 0;
                 for (i = 0; i < 6; i++) {
                     index = i;
-                    if (best > fabs(obj->trans.x - D_8010AFB8_coconut_conk[index])) {
-                        best = fabs(obj->trans.x - D_8010AFB8_coconut_conk[i]);
+                    if (best > fabs(obj->trans.x - coconutConk_TreeX[index])) {
+                        best = fabs(obj->trans.x - coconutConk_TreeX[i]);
                         nearest = i;
                     }
                 }
-                coconut = &D_8010B508_coconut_conk[nearest];
+                coconut = &coconutConk_Trees[nearest];
                 if (coconut->state == 0) {
                     coconut->state = 1;
-                    slot->unk16 = 1;
+                    slot->treeTimer = 1;
                 }
                 switch (nearest) {
                     case 0:
                     case 3:
                         for (i = 0; i < 3; i++) {
-                            coconut = &D_8010B820_coconut_conk[i];
+                            coconut = &coconutConk_Coconuts[i];
                             target = coconut->obj;
                             if (coconut->state == 0) {
                                 coconut->state = 1;
@@ -1429,7 +1225,7 @@ void func_801095C8_coconut_conk(omObjData *obj) {
                     case 1:
                     case 4:
                         for (i = 3; i < 6; i++) {
-                            coconut = &D_8010B820_coconut_conk[i];
+                            coconut = &coconutConk_Coconuts[i];
                             target = coconut->obj;
                             if (coconut->state == 0) {
                                 coconut->state = 1;
@@ -1441,7 +1237,7 @@ void func_801095C8_coconut_conk(omObjData *obj) {
                     case 2:
                     case 5:
                         for (i = 6; i < 9; i++) {
-                            coconut = &D_8010B820_coconut_conk[i];
+                            coconut = &coconutConk_Coconuts[i];
                             target = coconut->obj;
                             if (coconut->state == 0) {
                                 coconut->state = 1;
@@ -1454,87 +1250,88 @@ void func_801095C8_coconut_conk(omObjData *obj) {
             }
         }
     }
-    if (data->unk5C != 0x200 && data->unk50 != 0x80 && obj->trans.y <= 512.0f) {
+    if (playerData->action != 0x200 && playerData->flags != 0x80 && obj->trans.y <= 512.0f) {
         slot->state = 0;
     }
 }
 
-void func_80109940_coconut_conk(omObjData *obj) {
-    CoconutPlayerData *datas[3];
-    CoconutConkObjSlot *slots[3];
+// Runs one team player by game phase.
+void coconutConk_UpdateTeamPlayer(omObjData *obj) {
+    CoconutConkPlayerWork *datas[3];
+    CoconutConkObjState *slots[3];
     omObjData *objs[3];
-    CoconutConkObjSlot *slot = &D_8010BD48_coconut_conk[obj->work[1]];
-    CoconutPlayerData *data = obj->data;
+    CoconutConkObjState *slot = &coconutConk_Team[obj->work[1]];
+    CoconutConkPlayerWork *playerData = obj->data;
     s16 i;
 
-    if (D_8010B1C8_coconut_conk != 2) {
-        func_80105B04_coconut_conk(obj->work[0]);
+    if (coconutConk_Phase != 2) {
+        coconutConk_ClearInput(obj->work[0]);
     }
-    slot->unk18 = obj->trans.x;
-    switch (D_8010B1C8_coconut_conk) {
+    slot->prevX = obj->trans.x;
+    switch (coconutConk_Phase) {
         case 0:
         case 1:
         case 5:
             break;
         case 2:
-            if (D_8010B1E0_coconut_conk > 0 && D_8010B1CC_coconut_conk == 0) {
+            if (coconutConk_Timer > 0 && coconutConk_SoloHitF == 0) {
                 if (!(GwPlayer[obj->work[0]].stat & 1)) {
-                    func_801095C0_coconut_conk(obj);
+                    coconutConk_UpdateTeamHuman(obj);
                 } else {
-                    func_801095A4_coconut_conk(obj);
+                    coconutConk_UpdateTeamCom(obj);
                 }
             }
-            func_801095C8_coconut_conk(obj);
+            coconutConk_CheckDrop(obj);
             break;
         case 3:
             if (obj->trans.y > 512.0f) {
-                slot->unkC++;
-                if (slot->unkC > 30000) {
-                    slot->unkC = 0;
+                slot->comTimer++;
+                if (slot->comTimer > 30000) {
+                    slot->comTimer = 0;
                 }
-                if (slot->unkC < 70) {
+                if (slot->comTimer < 70) {
                     D_800CBB6E_main[obj->work[3]] = -40;
-                } else if (slot->unkC < 140) {
+                } else if (slot->comTimer < 140) {
                     D_800CBB6E_main[obj->work[3]] = 40;
                 }
-                if (slot->unkC >= 140) {
-                    func_801095A4_coconut_conk(obj);
+                if (slot->comTimer >= 140) {
+                    coconutConk_UpdateTeamCom(obj);
                 }
-                func_801095C8_coconut_conk(obj);
+                coconutConk_CheckDrop(obj);
                 break;
             }
-            if (data->unk3C != 0.0f) {
+            if (playerData->dir != 0.0f) {
                 D_800CBB6E_main[obj->work[3]] = 0;
                 D_800D20A1_main[obj->work[3]] = -40;
             }
             for (i = 0; i < 3; i++) {
-                slots[i] = &D_8010BD48_coconut_conk[i];
+                slots[i] = &coconutConk_Team[i];
                 objs[i] = slots[i]->obj;
                 datas[i] = objs[i]->data;
             }
-            if (objs[0]->trans.y <= 512.0f && datas[0]->unk3C == 0.0f && (datas[0]->unk50 == 0 || datas[0]->unk50 == 0x80) &&
-                datas[0]->unk5C == 2 && objs[1]->trans.y <= 512.0f && datas[1]->unk3C == 0.0f &&
-                (datas[1]->unk50 == 0 || datas[1]->unk50 == 0x80) && datas[1]->unk5C == 2 && objs[2]->trans.y <= 512.0f &&
-                datas[2]->unk3C == 0.0f && (datas[2]->unk50 == 0 || datas[2]->unk50 == 0x80) && datas[2]->unk5C == 2) {
-                D_8010CBBA_coconut_conk = 3;
+            if (objs[0]->trans.y <= 512.0f && datas[0]->dir == 0.0f && (datas[0]->flags == 0 || datas[0]->flags == 0x80) &&
+                datas[0]->action == 2 && objs[1]->trans.y <= 512.0f && datas[1]->dir == 0.0f &&
+                (datas[1]->flags == 0 || datas[1]->flags == 0x80) && datas[1]->action == 2 && objs[2]->trans.y <= 512.0f &&
+                datas[2]->dir == 0.0f && (datas[2]->flags == 0 || datas[2]->flags == 0x80) && datas[2]->action == 2) {
+                coconutConk_ReadyStep = 3;
             }
             MgPlayerMain(obj);
             break;
         case 4:
-            if (slot->unkE != 0) {
+            if (slot->resultF != 0) {
                 break;
             }
-            if (D_8010B1CC_coconut_conk == 0) {
+            if (coconutConk_SoloHitF == 0) {
                 MgPlayerMotionSet(obj, 0xE);
-                slot->unkE = 1;
+                slot->resultF = 1;
             } else {
                 MgPlayerMotionSet(obj, 0xD);
-                slot->unkE = 1;
-                CharVoicePlay((D_8010AFD0_coconut_conk[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                slot->resultF = 1;
+                CharVoicePlay((coconutConk_VoiceBanks[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
             }
             break;
     }
-    if (D_8010B1C8_coconut_conk != 2 && D_8010B1C8_coconut_conk != 3) {
+    if (coconutConk_Phase != 2 && coconutConk_Phase != 3) {
         MgPlayerMain(obj);
     }
     if (obj->trans.x < -450.0f) {
@@ -1543,62 +1340,57 @@ void func_80109940_coconut_conk(omObjData *obj) {
     if (obj->trans.x > 450.0f) {
         obj->trans.x = 450.0f;
     }
-    if (data->unk54 != -1) {
-        obj->trans.x = slot->unk18;
+    if (playerData->contact != -1) {
+        obj->trans.x = slot->prevX;
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
-    if (slot->unk16 > 0) {
-        slot->unk16++;
+    if (slot->treeTimer > 0) {
+        slot->treeTimer++;
     }
-    if (slot->unk16 >= 4) {
+    if (slot->treeTimer >= 4) {
         HuAudFXPlayPlayerChecked(0x313, obj->work[0]);
-        slot->unk16 = 0;
+        slot->treeTimer = 0;
     }
 }
 
-extern s32 D_800A178C_main[][6];
-extern s32 D_800EBE24_minigame;
-void func_80109940_coconut_conk(omObjData *);
-void MgPlayerMotionRegister(omObjData *, s32, s32, s32, s32);
-void MgPlayerHitFlagSet(omObjData *, s32, s32);
-
-void func_80109DEC_coconut_conk(omObjData *obj) {
+// Creates one team player at a random free start.
+void coconutConk_InitTeamPlayer(omObjData *obj) {
     u16 chr;
-    u8 r;
-    s32 m0;
-    s32 m1;
+    u8 start;
+    s32 dirFile;
+    s32 modelFile;
 
     chr = GwPlayer[obj->work[0]].chr;
     if (GwPlayer[obj->work[0]].stat & 1) {
-        D_8010CBBB_coconut_conk++;
+        coconutConk_ComTeamCount++;
         switch (GwPlayer[obj->work[0]].cpu_difficulty) {
             case 0:
-                if (D_8010CBBC_coconut_conk > 0x3C) {
-                    D_8010CBBC_coconut_conk = 0x3C;
+                if (coconutConk_ComPatience > 0x3C) {
+                    coconutConk_ComPatience = 0x3C;
                 }
                 break;
             case 1:
-                if (D_8010CBBC_coconut_conk > 0x1E) {
-                    D_8010CBBC_coconut_conk = 0x1E;
+                if (coconutConk_ComPatience > 0x1E) {
+                    coconutConk_ComPatience = 0x1E;
                 }
                 break;
             case 2:
-                if (D_8010CBBC_coconut_conk > 0xF) {
-                    D_8010CBBC_coconut_conk = 0xF;
+                if (coconutConk_ComPatience > 0xF) {
+                    coconutConk_ComPatience = 0xF;
                 }
                 break;
             case 3:
-                if (D_8010CBBC_coconut_conk > 0xA) {
-                    D_8010CBBC_coconut_conk = 0xA;
+                if (coconutConk_ComPatience > 0xA) {
+                    coconutConk_ComPatience = 0xA;
                 }
                 break;
         }
     }
-    m0 = D_800A178C_main[chr][0];
-    m1 = D_800A178C_main[chr][1];
+    dirFile = D_800A178C_main[chr][0];
+    modelFile = D_800A178C_main[chr][1];
     MgPhysicsInit();
-    MgPlayerCreate(obj, m0, m1, (u16)obj->work[0], 0x2B9, 0x2A9);
-    ((CoconutSetupData *)obj->data)->unkEC = 0;
+    MgPlayerCreate(obj, dirFile, modelFile, (u16)obj->work[0], 0x2B9, 0x2A9);
+    ((CoconutConkSetupWork *)obj->data)->unkEC = 0;
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
     Hu3DModelAttrChange(obj->model[1], 0x60, 0x20);
     Hu3DModelAttrChange(obj->model[1], 0x180, 0x80);
@@ -1617,12 +1409,12 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x3E7);
     MgPlayerMotionSet(obj, 0);
     D_800EBE24_minigame = 1;
-    r = rand8() % 3;
+    start = rand8() % 3;
     while (TRUE) {
-        if (r != D_8010B1C9_coconut_conk[0] && r != D_8010B1C9_coconut_conk[1]) {
-            D_8010B1C9_coconut_conk[D_8010CBBE_coconut_conk] = r;
-            D_8010CBBE_coconut_conk++;
-            switch (r) {
+        if (start != coconutConk_UsedStarts[0] && start != coconutConk_UsedStarts[1]) {
+            coconutConk_UsedStarts[coconutConk_UsedStartCount] = start;
+            coconutConk_UsedStartCount++;
+            switch (start) {
                 case 0:
                     obj->trans.x = -300.0f;
                     break;
@@ -1635,9 +1427,9 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
             }
             break;
         }
-        r++;
-        if (r >= 3) {
-            r = 0;
+        start++;
+        if (start >= 3) {
+            start = 0;
         }
     }
     obj->trans.y = 512.0f;
@@ -1651,13 +1443,14 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[7], 2);
     Hu3DModelCameraSet(obj->model[6], 2);
     MgPlayerHitFlagSet(obj, 0, 2);
-    func_80105B04_coconut_conk(obj->work[0]);
-    obj->func = func_80109940_coconut_conk;
+    coconutConk_ClearInput(obj->work[0]);
+    obj->func = coconutConk_UpdateTeamPlayer;
 }
 
-void func_8010A344_coconut_conk(void) {
+// Adds the three team players.
+void coconutConk_CreateTeam(void) {
     omObjData *obj;
-    CoconutConkObjSlot *slot;
+    CoconutConkObjState *slot;
     u16 player = 0;
     s32 count = 0;
     s16 i;
@@ -1680,8 +1473,8 @@ void func_8010A344_coconut_conk(void) {
                 player = 3;
                 break;
         }
-        slot = &D_8010BD48_coconut_conk[count];
-        obj = omAddObj(0x28A, 9, 60, -1, func_80109DEC_coconut_conk);
+        slot = &coconutConk_Team[count];
+        obj = omAddObj(0x28A, 9, 60, -1, coconutConk_InitTeamPlayer);
         obj->work[0] = player;
         obj->work[3] = GwPlayer[player].pad;
         slot->obj = obj;
@@ -1692,7 +1485,8 @@ void func_8010A344_coconut_conk(void) {
     }
 }
 
-void func_8010A4AC_coconut_conk(void) {
+// Sets the two cameras.
+void coconutConk_InitCameraViews(void) {
     u32 i;
 
     for (i = 0; i < 2; i++) {
@@ -1706,106 +1500,110 @@ void func_8010A4AC_coconut_conk(void) {
     }
 }
 
-void func_8010A55C_coconut_conk(omObjData *obj) {
+// Frees the face data and leaves the overlay.
+void coconutConk_Exit(omObjData *obj) {
     u8 i;
 
     for (i = 0; i < 3; i++) {
-        DataClose(D_8010B1D0_coconut_conk[i]);
+        DataClose(coconutConk_FaceData[i]);
     }
-    HmfAnimKill(D_8010B1DC_coconut_conk);
+    HmfAnimKill(coconutConk_FaceAnim);
     osViBlack(0);
     HuAudFXStop(-1);
     omOvlReturnEx(1);
 }
 
-void func_8010A5D8_coconut_conk(omObjData *obj) {
+// Waits for the fade out.
+void coconutConk_WaitExitFade(omObjData *obj) {
     if (WipeStatGet() == 0) {
-        obj->func = func_8010A55C_coconut_conk;
+        obj->func = coconutConk_Exit;
     }
 }
 
-void func_8010A610_coconut_conk(omObjData *obj) {
+// Fades out when practice is quit.
+void coconutConk_CheckPracticeQuit(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
-        obj->func = func_8010A5D8_coconut_conk;
+        obj->func = coconutConk_WaitExitFade;
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
     }
 }
 
-void func_8010A668_coconut_conk(omObjData *obj) {
+// Phases, timer, finish and rewards.
+void coconutConk_UpdateGame(omObjData *obj) {
     u8 chr[8];
-    CoconutConkObjSlot *slots[4];
+    CoconutConkObjState *slots[4];
     omObjData *objs[4];
-    omObjData *solo = D_8010BCC4_coconut_conk;
+    omObjData *solo = coconutConk_SoloSlot;
     s16 i;
     s16 n;
 
     for (i = 0; i < 3; i++) {
-        slots[i] = &D_8010BD48_coconut_conk[i];
+        slots[i] = &coconutConk_Team[i];
         objs[i] = slots[i]->obj;
     }
-    switch (D_8010B1C8_coconut_conk) {
+    switch (coconutConk_Phase) {
         case 0:
-            if (D_8010B1E0_coconut_conk == 13) {
+            if (coconutConk_Timer == 13) {
                 HuAudFXPlay(0x314);
-                D_8010B1E0_coconut_conk = 14;
-            } else if (D_8010B1E0_coconut_conk < 13) {
-                D_8010B1E0_coconut_conk++;
+                coconutConk_Timer = 14;
+            } else if (coconutConk_Timer < 13) {
+                coconutConk_Timer++;
             }
-            if (D_8010CBBA_coconut_conk == 0) {
-                func_80105B7C_coconut_conk(1);
-                D_8010B1E0_coconut_conk = 1;
+            if (coconutConk_ReadyStep == 0) {
+                coconutConk_SetPhase(1);
+                coconutConk_Timer = 1;
                 HuAudSeqPlay(0x30);
             }
             break;
         case 1:
-            if (--D_8010B1E0_coconut_conk == 0) {
+            if (--coconutConk_Timer == 0) {
                 GMesCreate(4);
             }
             if (GMesStatGet() == 0) {
-                func_80105B7C_coconut_conk(2);
+                coconutConk_SetPhase(2);
                 GMesCreate(0x1A, 30, 160, 28);
-                D_8010B1E0_coconut_conk = 901;
+                coconutConk_Timer = 901;
             }
             break;
         case 2:
-            if (D_8010B1E0_coconut_conk > 0) {
-                D_8010B1E0_coconut_conk--;
-                GMesTimerValueSet((D_8010B1E0_coconut_conk + 29) / 30);
-            } else if (D_8010B1CC_coconut_conk == 0) {
+            if (coconutConk_Timer > 0) {
+                coconutConk_Timer--;
+                GMesTimerValueSet((coconutConk_Timer + 29) / 30);
+            } else if (coconutConk_SoloHitF == 0) {
                 GMesTimerEnd();
-                func_80105B7C_coconut_conk(3);
+                coconutConk_SetPhase(3);
                 GMesCreate(15);
-                D_8010B1CC_coconut_conk = 0;
-                D_8010B1E0_coconut_conk = -15;
+                coconutConk_SoloHitF = 0;
+                coconutConk_Timer = -15;
                 HuAudSeqFadeOut(120);
-                HuAudFXStop(D_8010CBC0_coconut_conk);
+                HuAudFXStop(coconutConk_MoveSoundId);
             }
-            if (D_8010B1CC_coconut_conk == 1) {
+            if (coconutConk_SoloHitF == 1) {
                 GMesTimerEnd();
-                func_80105B7C_coconut_conk(3);
+                coconutConk_SetPhase(3);
                 GMesCreate(15);
-                D_8010B1CC_coconut_conk = 1;
-                D_8010B1E0_coconut_conk = -15;
+                coconutConk_SoloHitF = 1;
+                coconutConk_Timer = -15;
                 HuAudSeqFadeOut(120);
             }
             break;
         case 3:
             if (GMesStatGet() == 0) {
-                if (D_8010B1E0_coconut_conk >= 0 && D_8010CBBA_coconut_conk == 3) {
-                    func_80105B7C_coconut_conk(4);
-                    D_8010B1E0_coconut_conk = -1;
-                } else if (D_8010B1E0_coconut_conk < 0) {
-                    D_8010B1E0_coconut_conk++;
+                if (coconutConk_Timer >= 0 && coconutConk_ReadyStep == 3) {
+                    coconutConk_SetPhase(4);
+                    coconutConk_Timer = -1;
+                } else if (coconutConk_Timer < 0) {
+                    coconutConk_Timer++;
                 }
             }
             break;
         case 4:
-            if (D_8010B1E0_coconut_conk == -1) {
-                D_8010B1E0_coconut_conk = 0;
+            if (coconutConk_Timer == -1) {
+                coconutConk_Timer = 0;
                 n = 0;
-                if (D_8010B1CC_coconut_conk == 0) {
+                if (coconutConk_SoloHitF == 0) {
                     for (i = 0; i < 4; i++) {
                         if (GwPlayer[i].group == 0) {
                             chr[0] = GwPlayer[i].chr;
@@ -1829,61 +1627,64 @@ void func_8010A668_coconut_conk(omObjData *obj) {
                 }
             }
             if (GMesStatGet() == 0) {
-                if (D_8010B1E0_coconut_conk >= 15) {
-                    func_80105B7C_coconut_conk(5);
-                    D_8010B1E0_coconut_conk = -1;
+                if (coconutConk_Timer >= 15) {
+                    coconutConk_SetPhase(5);
+                    coconutConk_Timer = -1;
                 }
-                D_8010B1E0_coconut_conk++;
+                coconutConk_Timer++;
             }
             break;
         case 5:
-            if (D_8010B1E0_coconut_conk == 0) {
+            if (coconutConk_Timer == 0) {
                 WipeCreateOut(0, 20);
-                obj->func = func_8010A5D8_coconut_conk;
-                D_8010B1E0_coconut_conk++;
+                obj->func = coconutConk_WaitExitFade;
+                coconutConk_Timer++;
             }
             break;
     }
 }
 
-void func_8010AB4C_coconut_conk(omObjData *obj) {
+// Resets the state and creates the game's objects.
+void coconutConk_InitGame(omObjData *obj) {
     s16 i;
 
     MgFlowStateSet(2);
     WipeCreateIn(0xFF, 0x10);
-    D_8010B1E0_coconut_conk = 0;
-    D_8010B1C8_coconut_conk = 0;
-    D_8010CBBA_coconut_conk = 100;
+    coconutConk_Timer = 0;
+    coconutConk_Phase = 0;
+    coconutConk_ReadyStep = 100;
     for (i = 0; i < 3; i++) {
-        D_8010B1C9_coconut_conk[i] = 5;
+        coconutConk_UsedStarts[i] = 5;
     }
-    D_8010CBBE_coconut_conk = 0;
-    D_8010B1C0_coconut_conk = 0;
-    D_8010CBBB_coconut_conk = 0;
-    D_8010CBBC_coconut_conk = 500;
-    D_8010B1CC_coconut_conk = 0;
-    D_8010B1DE_coconut_conk = 0;
-    D_8010CBC0_coconut_conk = -1;
-    D_8010B1E6_coconut_conk = -400;
-    D_8010B1C2_coconut_conk = 0;
-    D_8010CBB8_coconut_conk = 0;
-    func_80105D58_coconut_conk();
-    func_801061AC_coconut_conk();
-    func_80106294_coconut_conk();
-    func_8010641C_coconut_conk();
-    func_801066A4_coconut_conk();
-    func_80108FA0_coconut_conk();
-    func_8010A344_coconut_conk();
-    func_80106E80_coconut_conk();
-    func_80106924_coconut_conk();
-    func_8010A4AC_coconut_conk();
-    obj->func = func_8010A668_coconut_conk;
+    coconutConk_UsedStartCount = 0;
+    coconutConk_SlowTimer = 0;
+    coconutConk_ComTeamCount = 0;
+    coconutConk_ComPatience = 500;
+    coconutConk_SoloHitF = 0;
+    coconutConk_ActiveDrops = 0;
+    coconutConk_MoveSoundId = -1;
+    coconutConk_MovePitch = -400;
+    coconutConk_MoveVolume = 0;
+    coconutConk_SoundTimer = 0;
+    coconutConk_CreateBounds();
+    coconutConk_CreatePanel();
+    coconutConk_CreateFrame();
+    coconutConk_CreatePanelModel();
+    coconutConk_CreatePulse();
+    coconutConk_CreateSolo();
+    coconutConk_CreateTeam();
+    coconutConk_CreateCoconuts();
+    coconutConk_CreateTrees();
+    coconutConk_InitCameraViews();
+    obj->func = coconutConk_UpdateGame;
 }
 
-void func_8010AC88_coconut_conk(void) {
+// Does nothing.
+void coconutConk_EmptyStub(void) {
 }
 
-void func_8010AC90_coconut_conk(void) {
+// Sets up the two views.
+void coconutConk_InitViewports(void) {
     omObjData *obj;
     s32 i;
 
@@ -1893,18 +1694,19 @@ void func_8010AC90_coconut_conk(void) {
     omCameraInit(2);
     omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
-        ScissorSet(i, D_8010B018_coconut_conk[i].scissor[0], D_8010B018_coconut_conk[i].scissor[1], D_8010B018_coconut_conk[i].scissor[2], D_8010B018_coconut_conk[i].scissor[3]);
-        ViewportSet(i, D_8010B018_coconut_conk[i].viewport[0], D_8010B018_coconut_conk[i].viewport[1], D_8010B018_coconut_conk[i].viewport[2], D_8010B018_coconut_conk[i].viewport[3], D_8010B018_coconut_conk[i].viewport[4], D_8010B018_coconut_conk[i].viewport[5]);
-        Hu3DCamSetPerspective(i, D_8010B018_coconut_conk[i].fov, 80.0f, 8000.0f);
+        ScissorSet(i, coconutConk_Views[i].scissor[0], coconutConk_Views[i].scissor[1], coconutConk_Views[i].scissor[2], coconutConk_Views[i].scissor[3]);
+        ViewportSet(i, coconutConk_Views[i].viewport[0], coconutConk_Views[i].viewport[1], coconutConk_Views[i].viewport[2], coconutConk_Views[i].viewport[3], coconutConk_Views[i].viewport[4], coconutConk_Views[i].viewport[5]);
+        Hu3DCamSetPerspective(i, coconutConk_Views[i].fov, 80.0f, 8000.0f);
     }
 }
 
-void func_8010AE04_coconut_conk(void) {
+// Sets up the system, lights and first objects.
+void coconutConk_Init(void) {
     Hu3DAnimInit(0x32);
     HmfSprInit(0x32);
     omInitObjMan(0x32, 0);
     omSysObjInit();
-    func_8010AC90_coconut_conk();
+    coconutConk_InitViewports();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
@@ -1916,12 +1718,12 @@ void func_8010AE04_coconut_conk(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    GMesPreload(D_8010B1B8_coconut_conk, 0);
-    GMesPreload(D_8010B1B8_coconut_conk, 1);
-    omAddObj(0x5DC, 0, 0, -1, func_8010AB4C_coconut_conk);
-    omAddObj(0x5DC, 0, 0, -1, func_8010A610_coconut_conk);
-    func_80105A3C_coconut_conk();
-    MgFlowInit(D_8010AFF0_coconut_conk);
+    GMesPreload(coconutConk_PreloadChars, 0);
+    GMesPreload(coconutConk_PreloadChars, 1);
+    omAddObj(0x5DC, 0, 0, -1, coconutConk_InitGame);
+    omAddObj(0x5DC, 0, 0, -1, coconutConk_CheckPracticeQuit);
+    coconutConk_ClearSlots();
+    MgFlowInit(coconutConk_FlowData);
 }
 
-const s16 D_8010B1B8_coconut_conk[] = { -32160, -32159, -32158, 0 };
+const s16 coconutConk_PreloadChars[] = { -32160, -32159, -32158, 0 };

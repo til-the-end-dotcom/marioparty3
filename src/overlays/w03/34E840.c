@@ -169,7 +169,7 @@ void MB3Ev_StarGuideIn(void) {
 }
 
 // Makes the guide hop and waits until it has landed.
-void MB3Ev_StarGuideScaleWait(UnkMBGuideData *guide) {
+void MB3Ev_StarGuideJumpWait(UnkMBGuideData *guide) {
     Object *obj;
 
     obj = guide->obj;
@@ -206,7 +206,7 @@ void MB3Ev_StarMapView(void) {
 
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    MB3Ev_StarGuideScaleWait(guide);
+    MB3Ev_StarGuideJumpWait(guide);
 
     first = MBMasuGet(mb3ev_StarGuideMasu[system->star_spawn_indices[system->current_star_spawn]]);
     second = MBMasuGet(mb3ev_StarGuideMasu[GwSystem.boardData.halfWordBytes[0]]);
@@ -1765,7 +1765,7 @@ s32 MB3Ev_ChoiceGet(s32 comRule, s32 comChoice) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Shows message `mesNum` in a window for player `playerNo`.
+// Shows a message in a window, waits for the player, then closes the window.
 void MB3Ev_MesWinShow(s16 charId, s32 mesNum, s16 align, s32 playerNo) {
     s16 winSize[2];
     s16 winId;
@@ -2788,8 +2788,8 @@ s32 MB3Ev_TeresaStarSteal(s32 playerIndex) {
     return !blockedF;
 }
 
-// Process that waits for the message to be closed.
-void MB3_TeresaMesWait(void) {
+// Process: closes the message window and removes it.
+void MB3Ev_MesWinCloseProc(void) {
     MBWinCloseKill();
     omDelPrcObj(NULL);
 }
@@ -2867,7 +2867,7 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
         MBPlayerVibrate(playerIndex, 2);
         MBWinWaitForPlayer(playerIndex);
         if (MBItemFind(playerIndex, 0xC) != -1) {
-            omAddPrcObj(MB3_TeresaMesWait, 0x1000, 0, 0);
+            omAddPrcObj(MB3Ev_MesWinCloseProc, 0x1000, 0, 0);
             HuPrcSleep(0x14);
         }
 
@@ -2967,7 +2967,7 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
 
     MBPlayerVibrateObjKill(vib);
     if (!blockedF) {
-        omAddPrcObj(MB3_TeresaMesWait, 0x1000, 0, 0);
+        omAddPrcObj(MB3Ev_MesWinCloseProc, 0x1000, 0, 0);
     }
 
     if (presses == 0) {
@@ -3758,7 +3758,7 @@ void MB3Ev_ItemMove(void) {
     omDelPrcObj(NULL);
 }
 
-// Starts that slide. A duration of -1 means 25 frames.
+// Starts sliding an item picture from one point to another. A duration of -1 means 25 frames.
 Process *MB3Ev_ItemMoveCreate(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY, s16 duration) {
     Process *process;
     WarpBlockSwapWork *work;
@@ -7835,7 +7835,7 @@ s32 MB3_ComRKinokoTargetGet(void) {
     return best;
 }
 
-// Returns 1 if the player holds at least as many items as there are turns left.
+// Computer player: returns 1 if it holds at least as many items as there are turns left.
 s32 MB3_ComItemUseUrgent() {
     s32 turnsLeft;
     s32 freeSlot;

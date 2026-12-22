@@ -1,182 +1,9 @@
 #include "common.h"
 #include "overlays/minigame.h"
-typedef struct BounceRibbonPoint {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-} BounceRibbonPoint;
-typedef struct BounceRibbonBC {
-    /* 0x00 */ char unk00[0x1C];
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ char unk28[0x30];
-    /* 0x58 */ BounceRibbonPoint *unk58;
-} BounceRibbonBC;
+#include "bounceNTrounce.h"
 
-typedef struct BounceWork {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 unk02;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06;
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ u16 unk0A;
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ u16 unk0E[4];
-    /* 0x16 */ u16 unk16;
-    /* 0x18 */ u16 unk18;
-    /* 0x1C */ omObjData *unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ f32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
-    /* 0x4C */ Vec unk4C;
-    /* 0x58 */ char unk58[0xC];
-    /* 0x64 */ f32 unk64;
-    /* 0x68 */ f32 unk68;
-    /* 0x6C */ f32 unk6C;
-    /* 0x70 */ f32 unk70;
-    /* 0x74 */ f32 unk74;
-    /* 0x78 */ omObjData *unk78;
-    /* 0x7C */ u16 unk7C;
-    /* 0x7E */ u16 unk7E;
-    /* 0x80 */ char unk80[0x1C];
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ u16 unkA0;
-    /* 0xA2 */ u16 unkA2;
-    /* 0xA4 */ char unkA4[4];
-    /* 0xA8 */ u16 unkA8;
-} BounceWork;
-
-typedef struct BounceStateData {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 unk02;
-} BounceStateData;
-
-typedef struct BounceArrowData {
-    /* 0x00 */ s16 unk00;
-    /* 0x04 */ f32 unk04;
-    /* 0x08 */ f32 unk08;
-} BounceArrowData;
-
-f32 func_80106434_bounce_n_trounce(omObjData *);
-void func_80108454_bounce_n_trounce(omObjData *, f32);
-void func_8010846C_bounce_n_trounce(omObjData *);
-void func_801085EC_bounce_n_trounce(omObjData *);
-void func_80108350_bounce_n_trounce(omObjData *);
-void func_80108398_bounce_n_trounce(omObjData *, omObjData *);
-void func_80108EFC_bounce_n_trounce(omObjData *, f32, f32, f32);
-void func_80108F98_bounce_n_trounce(omObjData *);
-
-typedef struct {
-    /* 0x00 */ char unk00[0x2C];
-    /* 0x2C */ f32 unk2C;
-    /* 0x30 */ char unk30[0xC];
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ f32 unk40;
-} func_80108454_bounce_n_trounce_ObjData;
-
-typedef struct BounceSpeedData {
-    /* 0x00 */ char unk00[0x44];
-    /* 0x44 */ f32 power;
-} BounceSpeedData;
-
-typedef struct BounceKnockData {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 state;
-    /* 0x04 */ char unk04[0x60];
-    /* 0x64 */ f32 velX;
-    /* 0x68 */ f32 velZ;
-    /* 0x6C */ f32 friction;
-} BounceKnockData;
-
-extern u16 D_8010AEBC_bounce_n_trounce;
-extern omObjData *D_8010AEC0_bounce_n_trounce;
-extern omObjData *D_8010AEC4_bounce_n_trounce;
-extern s16 D_8010AECC_bounce_n_trounce;
-void func_80105CBC_bounce_n_trounce(omObjData *);
-
-typedef struct BounceNTrounceWork {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 state;
-    /* 0x04 */ u16 kind;
-    /* 0x06 */ char unk06[8];
-    /* 0x0E */ s16 unk0E[4];
-    /* 0x16 */ char unk16[0x42];
-    /* 0x58 */ Vec target;
-} BounceNTrounceWork;
-extern omObjData **D_8010AEDC_bounce_n_trounce;
-
-extern s8 D_8010ABD8_bounce_n_trounce[];
-extern s8 D_8010ABDC_bounce_n_trounce[];
-extern u16 D_8010ABE0_bounce_n_trounce[];
-void func_80107114_bounce_n_trounce(omObjData *, s8, s8, u16);
-
-typedef struct BounceTrounceWork48 {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 state;
-    /* 0x04 */ char unk04[0x40];
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ s32 unk48;
-} BounceTrounceWork48;
-
-void func_80108D28_bounce_n_trounce(omObjData *);
-f32 func_8010AAE0_bounce_n_trounce(f32 x1, f32 z1, f32 x2, f32 z2);
-
-void func_80108CA8_bounce_n_trounce(omObjData *);
-
-typedef struct BntHop {
-    s16 unk0;
-    s16 state;
-    f32 y;
-    u16 timer;
-} BntHop;
-void func_80106854_bounce_n_trounce(omObjData *);
-extern omObjData *D_8010AED0_bounce_n_trounce;
-
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
-extern u16 D_800D5558_main[];
-u8 MgFlowStateGet(void);
-void func_80109018_bounce_n_trounce(omObjData *, s8 *, s8 *, u16 *);
-void func_80107EDC_bounce_n_trounce(omObjData *);
-
-void HmfLightStatSet(s32, s32, s32);
-void omCameraViewAdd(s32);
-void CharVoiceInit(void);
-void omMakeGroup(s32, s32);
-omObjData **omGetGroupMemberList(s16);
-void func_80105C84_bounce_n_trounce(omObjData *obj);
-void func_80105E4C_bounce_n_trounce(omObjData *obj);
-void func_801069F0_bounce_n_trounce(omObjData *obj);
-void func_8010A664_bounce_n_trounce(omObjData *obj);
-extern omObjData *D_8010AED0_bounce_n_trounce;
-extern omObjData *D_8010AED4_bounce_n_trounce;
-extern omObjData **D_8010AEDC_bounce_n_trounce;
-extern s16 D_8010AEE4_bounce_n_trounce[4];
-extern u8 D_8010ABB0_bounce_n_trounce[];
-
-extern Vec D_8010AD4C_bounce_n_trounce[];
-extern u16 D_8010AD7C_bounce_n_trounce[];
-void func_80108C18_bounce_n_trounce(omObjData *obj);
-
-void func_801059A0_bounce_n_trounce(void) {
+// Overlay entry: camera, lights, objects and random start corners.
+void bounceNTrounce_OverlayMain(void) {
     omObjData *obj;
     s32 i;
     s32 n;
@@ -204,160 +31,128 @@ void func_801059A0_bounce_n_trounce(void) {
     HmfLightColorSet(3, 0, 0, 0);
     HmfLightDirSet(3, -115.0f, 6.0f, -33.0f);
     HmfLightStatSet(2, 1, 1);
-    omAddObj(0, 0, 0, -1, func_80105C84_bounce_n_trounce);
-    D_8010AED0_bounce_n_trounce = omAddObj(10, 0, 0, -1, func_80105E4C_bounce_n_trounce);
-    D_8010AED4_bounce_n_trounce = obj = omAddObj(50, 0, 0, -1, func_8010A664_bounce_n_trounce);
+    omAddObj(0, 0, 0, -1, bounceNTrounce_InitJudge);
+    bounceNTrounce_StageObj = omAddObj(10, 0, 0, -1, bounceNTrounce_InitStage);
+    bounceNTrounce_CameraObj = obj = omAddObj(50, 0, 0, -1, bounceNTrounce_UpdateCameraZoom);
     obj->work[0] = 0;
     omMakeGroup(0, 4);
-    D_8010AEDC_bounce_n_trounce = omGetGroupMemberList(0);
+    bounceNTrounce_Players = omGetGroupMemberList(0);
     for (i = 0; i < 4; i++) {
-        omAddObj(30, 7, 6, 0, func_801069F0_bounce_n_trounce)->work[0] = i;
+        omAddObj(30, 7, 6, 0, bounceNTrounce_InitPlayer)->work[0] = i;
     }
     for (i = 0; i < 4; i++) {
-        D_8010AEE4_bounce_n_trounce[i] = -1;
+        bounceNTrounce_StartOrder[i] = -1;
     }
     for (n = 0; n < 4;) {
         idx = rand8() & 3;
-        slot = &D_8010AEE4_bounce_n_trounce[idx];
+        slot = &bounceNTrounce_StartOrder[idx];
         if (*slot == -1) {
             *slot = n;
             n++;
         }
     }
-    MgFlowInit(D_8010ABB0_bounce_n_trounce);
+    MgFlowInit(bounceNTrounce_FlowData);
 }
 
-void func_80105C84_bounce_n_trounce(omObjData *obj) {
-    D_8010AEBC_bounce_n_trounce = 4;
-    D_8010AEC4_bounce_n_trounce = NULL;
-    D_8010AEC0_bounce_n_trounce = NULL;
-    D_8010AECC_bounce_n_trounce = 1;
-    obj->func = func_80105CBC_bounce_n_trounce;
+// Resets the count of players left.
+void bounceNTrounce_InitJudge(omObjData *obj) {
+    bounceNTrounce_PlayersLeft = 4;
+    bounceNTrounce_EndingObj = NULL;
+    bounceNTrounce_OpeningObj = NULL;
+    bounceNTrounce_PlayingF = 1;
+    obj->func = bounceNTrounce_UpdateJudge;
 }
 
-extern u16 D_8010ABE8_bounce_n_trounce;
-extern s16 D_8010AEC8_bounce_n_trounce;
-extern s16 D_8010AECA_bounce_n_trounce;
-extern omObjData *D_8010AED4_bounce_n_trounce;
-u8 MgFlowUpdate(void);
-void MgFlowStateSet(s32);
-void func_80108940_bounce_n_trounce(void);
-void func_80109AF0_bounce_n_trounce(omObjData *);
-void func_80109F68_bounce_n_trounce(omObjData *);
-void func_8010AB90_bounce_n_trounce(void);
-
-void func_80105CBC_bounce_n_trounce(omObjData *obj) {
-    if (D_8010ABE8_bounce_n_trounce == 0) {
+// Starts the opening, ends the game and starts the ending.
+void bounceNTrounce_UpdateJudge(omObjData *obj) {
+    if (bounceNTrounce_LeavingF == 0) {
         switch (MgFlowUpdate()) {
             case 0:
-                if (D_8010AEC0_bounce_n_trounce == NULL) {
-                    D_8010AEC8_bounce_n_trounce = 0;
-                    D_8010AEC0_bounce_n_trounce = omAddObj(4, 0, 0, -1, func_80109AF0_bounce_n_trounce);
-                    D_8010AED4_bounce_n_trounce->work[0] = 1;
+                if (bounceNTrounce_OpeningObj == NULL) {
+                    bounceNTrounce_OpeningStep = 0;
+                    bounceNTrounce_OpeningObj = omAddObj(4, 0, 0, -1, bounceNTrounce_UpdateOpening);
+                    bounceNTrounce_CameraObj->work[0] = 1;
                 }
                 break;
             case 2:
-                func_80108940_bounce_n_trounce();
-                if (D_8010AEBC_bounce_n_trounce == 0) {
-                    D_8010AECC_bounce_n_trounce = 0;
-                    D_8010AED0_bounce_n_trounce->work[0] = 0;
+                bounceNTrounce_ClearHits();
+                if (bounceNTrounce_PlayersLeft == 0) {
+                    bounceNTrounce_PlayingF = 0;
+                    bounceNTrounce_StageObj->work[0] = 0;
                     MgFlowStateSet(3);
-                } else if (D_8010AEBC_bounce_n_trounce == 1) {
-                    D_8010AECC_bounce_n_trounce = 0;
-                    D_8010AED0_bounce_n_trounce->work[0] = 0;
+                } else if (bounceNTrounce_PlayersLeft == 1) {
+                    bounceNTrounce_PlayingF = 0;
+                    bounceNTrounce_StageObj->work[0] = 0;
                     MgFlowStateSet(3);
                 }
                 break;
             case 3:
-                D_8010AED0_bounce_n_trounce->work[0] = 0;
-                func_80108940_bounce_n_trounce();
-                if (D_8010AEC4_bounce_n_trounce == NULL) {
-                    D_8010AECA_bounce_n_trounce = 0;
-                    D_8010AEC4_bounce_n_trounce = omAddObj(4, 0, 0, -1, func_80109F68_bounce_n_trounce);
+                bounceNTrounce_StageObj->work[0] = 0;
+                bounceNTrounce_ClearHits();
+                if (bounceNTrounce_EndingObj == NULL) {
+                    bounceNTrounce_EndingStep = 0;
+                    bounceNTrounce_EndingObj = omAddObj(4, 0, 0, -1, bounceNTrounce_UpdateEnding);
                 }
                 break;
             case 4:
-                func_80108940_bounce_n_trounce();
+                bounceNTrounce_ClearHits();
                 break;
             case 5:
                 WipeCreateOut(0, 20);
                 HuAudSeqFadeOut(30);
                 HuAudFXFadeOutAll(30);
-                D_8010ABE8_bounce_n_trounce = 1;
+                bounceNTrounce_LeavingF = 1;
                 break;
         }
     } else if (WipeStatGet() == 0) {
-        func_8010AB90_bounce_n_trounce();
+        bounceNTrounce_Exit();
     }
 }
 
-typedef struct BntSprSlot {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 group;
-    /* 0x06 */ char unk06[0x1E];
-} BntSprSlot; // sizeof 0x24
-extern BntSprSlot *D_800CD1DC_main;
-extern omObjData **D_8010AED8_bounce_n_trounce;
-extern omObjData **D_8010AEE0_bounce_n_trounce;
-extern Vec D_8010ABEC_bounce_n_trounce[];
-extern Vec D_8010ABF0_bounce_n_trounce[];
-extern Vec D_8010ABF4_bounce_n_trounce[];
-extern Vec D_8010AC58_bounce_n_trounce[];
-extern s32 D_8010ACAC_bounce_n_trounce[];
-extern s32 D_8010ACC8_bounce_n_trounce[];
-extern s16 D_8010ACEC_bounce_n_trounce;
-void omMakeGroup(s32, s32);
-omObjData **omGetGroupMemberList(s16);
-void HuScrollBgCreate(s16, s16, void *, f32, Vec *, Vec *);
-void HuScrollBgDraw(void);
-f32 HuSqrtf(f32);
-void func_8010675C_bounce_n_trounce(void);
-void func_801068F4_bounce_n_trounce(omObjData *obj);
-void func_80106268_bounce_n_trounce(omObjData *obj);
-
-void func_80105E4C_bounce_n_trounce(omObjData *obj) {
+// Creates the nine blocks, the scenery and the sky.
+void bounceNTrounce_InitStage(omObjData *obj) {
     Vec pos;
     Vec rot;
     omObjData *child;
     omObjData *star;
-    BntHop *hop;
+    BounceBlockWork *hop;
     s32 i;
     s16 spr;
     f32 dist;
 
     omMakeGroup(2, 9);
-    D_8010AED8_bounce_n_trounce = omGetGroupMemberList(2);
+    bounceNTrounce_Blocks = omGetGroupMemberList(2);
     omMakeGroup(3, 7);
-    D_8010AEE0_bounce_n_trounce = omGetGroupMemberList(3);
+    bounceNTrounce_Scenery = omGetGroupMemberList(3);
     for (i = 0; i < 9; i++) {
-        child = omAddObj(20, 1, 0, 2, (void *)func_8010675C_bounce_n_trounce);
-        hop = child->data = HuMemAllocTag(sizeof(BntHop), 0x7918);
-        hop->unk0 = i;
+        child = omAddObj(20, 1, 0, 2, (void *)bounceNTrounce_BlockIdle);
+        hop = child->data = HuMemAllocTag(sizeof(BounceBlockWork), 0x7918);
+        hop->index = i;
         if (i & 1) {
             if (i == 1) {
                 child->model[0] = ModelRead3(0x390001, 0x6B9);
             } else {
-                child->model[0] = Hu3DModelLink(D_8010AED8_bounce_n_trounce[1]->model[0]);
+                child->model[0] = Hu3DModelLink(bounceNTrounce_Blocks[1]->model[0]);
             }
         } else {
             if (i == 0) {
                 child->model[0] = ModelRead3(0x390000, 0x6B9);
             } else {
-                child->model[0] = Hu3DModelLink(D_8010AED8_bounce_n_trounce[0]->model[0]);
+                child->model[0] = Hu3DModelLink(bounceNTrounce_Blocks[0]->model[0]);
             }
         }
-        omSetTra(child, D_8010ABEC_bounce_n_trounce[i].x, D_8010ABF0_bounce_n_trounce[i].x, D_8010ABF4_bounce_n_trounce[i].x);
+        omSetTra(child, bounceNTrounce_BlockPos[i].x, bounceNTrounce_BlockPosY[i].x, bounceNTrounce_BlockPosZ[i].x);
         hop->state = 0;
     }
     for (i = 0; i < 7; i++) {
-        star = omAddObj(20, 1, 0, 3, func_801068F4_bounce_n_trounce);
-        star->model[0] = ModelRead3(D_8010ACAC_bounce_n_trounce[i], 0x6B9);
-        dist = HuSqrtf(D_8010AC58_bounce_n_trounce[i].x * D_8010AC58_bounce_n_trounce[i].x + D_8010AC58_bounce_n_trounce[i].z * D_8010AC58_bounce_n_trounce[i].z);
-        omSetTra(star, cosdf(-45.0f) * D_8010AC58_bounce_n_trounce[i].x - sindf(-45.0f) * D_8010AC58_bounce_n_trounce[i].z, D_8010AC58_bounce_n_trounce[i].y, sindf(-45.0f) * D_8010AC58_bounce_n_trounce[i].x + cosdf(-45.0f) * D_8010AC58_bounce_n_trounce[i].z);
+        star = omAddObj(20, 1, 0, 3, bounceNTrounce_PulseScenery);
+        star->model[0] = ModelRead3(bounceNTrounce_SceneryFiles[i], 0x6B9);
+        dist = HuSqrtf(bounceNTrounce_SceneryPos[i].x * bounceNTrounce_SceneryPos[i].x + bounceNTrounce_SceneryPos[i].z * bounceNTrounce_SceneryPos[i].z);
+        omSetTra(star, cosdf(-45.0f) * bounceNTrounce_SceneryPos[i].x - sindf(-45.0f) * bounceNTrounce_SceneryPos[i].z, bounceNTrounce_SceneryPos[i].y, sindf(-45.0f) * bounceNTrounce_SceneryPos[i].x + cosdf(-45.0f) * bounceNTrounce_SceneryPos[i].z);
         omSetRot(star, 0.0f, 45.0f, 0.0f);
         omSetSca(star, 1.5f, 1.5f, 1.5f);
         star->work[0] = 0;
-        star->work[1] = D_8010ACC8_bounce_n_trounce[i];
+        star->work[1] = bounceNTrounce_ScenerySpeeds[i];
     }
     spr = InitEspriteSlot(espFileLoad(0x390002), 0, 1);
     espDispOff(spr);
@@ -371,38 +166,33 @@ void func_80105E4C_bounce_n_trounce(omObjData *obj) {
     Hu3DCamSetPerspective(0, 45.0f, 500.0f, 4500.0f);
     CZoom = 2100.0f;
     obj->work[0] = 1;
-    D_8010ACEC_bounce_n_trounce = 1;
-    obj->func = func_80106268_bounce_n_trounce;
+    bounceNTrounce_UnusedACEC = 1;
+    obj->func = bounceNTrounce_UpdateStage;
 }
 
-extern s16 D_8010ACE4_bounce_n_trounce[];
-extern u16 D_8010ACF6_bounce_n_trounce;
-extern u16 D_8010ACF8_bounce_n_trounce;
-extern omObjData **D_8010AED8_bounce_n_trounce;
-void func_80106764_bounce_n_trounce(omObjData *obj);
-
-void func_80106268_bounce_n_trounce(omObjData *obj) {
+// Picks a solid block every 60 frames and starts it shaking.
+void bounceNTrounce_UpdateStage(omObjData *obj) {
     s16 free[9];
     s16 count;
     s32 i;
     s16 cell;
-    BntHop *hop;
+    BounceBlockWork *hop;
 
     if (MgFlowStateGet() != 2 || obj->work[0] == 0) {
         return;
     }
-    if (D_8010ACF6_bounce_n_trounce != 0) {
-        D_8010ACF6_bounce_n_trounce--;
+    if (bounceNTrounce_FirstDropDelay != 0) {
+        bounceNTrounce_FirstDropDelay--;
         return;
     }
-    if (D_8010ACF8_bounce_n_trounce != 0) {
-        D_8010ACF8_bounce_n_trounce--;
+    if (bounceNTrounce_DropTimer != 0) {
+        bounceNTrounce_DropTimer--;
         return;
     }
-    D_8010ACF8_bounce_n_trounce = 60;
+    bounceNTrounce_DropTimer = 60;
     count = 0;
     for (i = 0; i < 9; i++) {
-        if (D_8010ACE4_bounce_n_trounce[i] == 0) {
+        if (bounceNTrounce_BlockUsedF[i] == 0) {
             free[count++] = i;
         }
     }
@@ -414,17 +204,18 @@ void func_80106268_bounce_n_trounce(omObjData *obj) {
     } else {
         cell = free[(rand8() & 0xFF) % count];
     }
-    D_8010ACE4_bounce_n_trounce[cell] = 1;
-    hop = D_8010AED8_bounce_n_trounce[cell]->data;
+    bounceNTrounce_BlockUsedF[cell] = 1;
+    hop = bounceNTrounce_Blocks[cell]->data;
     hop->state = 1;
-    hop->y = -15.0f;
+    hop->offsetY = -15.0f;
     hop->timer = 40;
     HuAudFXPlay(0x3D1);
-    D_8010AED8_bounce_n_trounce[cell]->func = func_80106764_bounce_n_trounce;
+    bounceNTrounce_Blocks[cell]->func = bounceNTrounce_ShakeBlock;
 }
 
-f32 func_80106434_bounce_n_trounce(omObjData *obj) {
-    BounceWork *work;
+// Height of the highest block under or touching a player.
+f32 bounceNTrounce_GetGroundHeight(omObjData *obj) {
+    BouncePlayerWork *work;
     omObjData *block;
     f32 best = -100000.0f;
     f32 radius;
@@ -437,11 +228,11 @@ f32 func_80106434_bounce_n_trounce(omObjData *obj) {
     s32 j;
 
     work = obj->data;
-    radius = work->unk70;
-    work->unk1C = NULL;
+    radius = work->footRadius;
+    work->groundBlock = NULL;
     for (i = 0; i < 9; i++) {
-        block = D_8010AED8_bounce_n_trounce[i];
-        if (((BounceStateData *)block->data)->unk02 == 3) {
+        block = bounceNTrounce_Blocks[i];
+        if (((BounceBlockStateView *)block->data)->state == 3) {
             continue;
         }
         minX = block->trans.x - 150.0f;
@@ -450,7 +241,7 @@ f32 func_80106434_bounce_n_trounce(omObjData *obj) {
         maxZ = block->trans.z + 150.0f;
         if (minX <= obj->trans.x && minZ <= obj->trans.z && obj->trans.x <= maxX && obj->trans.z <= maxZ && best < block->trans.y) {
             best = block->trans.y;
-            work->unk1C = block;
+            work->groundBlock = block;
             continue;
         }
         for (j = 0; j < 2; j++) {
@@ -460,13 +251,13 @@ f32 func_80106434_bounce_n_trounce(omObjData *obj) {
             if (minX <= obj->trans.x && obj->trans.x <= maxX) {
                 dist = HuSqrtf((obj->trans.z - minZ) * (obj->trans.z - minZ));
             } else if (obj->trans.x < minX) {
-                dist = func_8010AAE0_bounce_n_trounce(obj->trans.x, obj->trans.z, minX, minZ);
+                dist = bounceNTrounce_GetDistance(obj->trans.x, obj->trans.z, minX, minZ);
             } else if (maxX < obj->trans.x) {
-                dist = func_8010AAE0_bounce_n_trounce(obj->trans.x, obj->trans.z, maxX, minZ);
+                dist = bounceNTrounce_GetDistance(obj->trans.x, obj->trans.z, maxX, minZ);
             }
             if (dist <= radius && best < block->trans.y) {
                 best = block->trans.y;
-                work->unk1C = block;
+                work->groundBlock = block;
             }
         }
         for (j = 0; j < 2; j++) {
@@ -476,49 +267,52 @@ f32 func_80106434_bounce_n_trounce(omObjData *obj) {
             if (minZ <= obj->trans.z && obj->trans.z <= maxZ) {
                 dist = HuSqrtf((obj->trans.x - minX) * (obj->trans.x - minX));
             } else if (obj->trans.z < minZ) {
-                dist = func_8010AAE0_bounce_n_trounce(obj->trans.x, obj->trans.z, minX, minZ);
+                dist = bounceNTrounce_GetDistance(obj->trans.x, obj->trans.z, minX, minZ);
             } else if (maxZ < obj->trans.z) {
-                dist = func_8010AAE0_bounce_n_trounce(obj->trans.x, obj->trans.z, maxX, minZ);
+                dist = bounceNTrounce_GetDistance(obj->trans.x, obj->trans.z, maxX, minZ);
             }
             if (dist <= radius && best < block->trans.y) {
                 best = block->trans.y;
-                work->unk1C = block;
+                work->groundBlock = block;
             }
         }
     }
     return best;
 }
 
-void func_8010675C_bounce_n_trounce(void) {
+// Does nothing.
+void bounceNTrounce_BlockIdle(void) {
 }
 
-void func_80106764_bounce_n_trounce(omObjData *obj) {
-    BntHop *work = obj->data;
+// Shakes a block before it drops.
+void bounceNTrounce_ShakeBlock(omObjData *obj) {
+    BounceBlockWork *work = obj->data;
 
-    if (D_8010AED0_bounce_n_trounce->work[0] == 0) {
+    if (bounceNTrounce_StageObj->work[0] == 0) {
         omSetTra(obj, obj->trans.x, 0.0f, obj->trans.z);
         obj->func = NULL;
         return;
     }
-    if (work->y == 0.0f) {
+    if (work->offsetY == 0.0f) {
         omSetTra(obj, obj->trans.x, 0.0f, obj->trans.z);
-        work->y = -15.0f;
+        work->offsetY = -15.0f;
     } else {
-        omSetTra(obj, obj->trans.x, work->y, obj->trans.z);
-        work->y = 0.0f;
+        omSetTra(obj, obj->trans.x, work->offsetY, obj->trans.z);
+        work->offsetY = 0.0f;
     }
     if (--work->timer == 0) {
-        work->y = -4.4f;
+        work->offsetY = -4.4f;
         work->state = 2;
-        obj->func = func_80106854_bounce_n_trounce;
+        obj->func = bounceNTrounce_DropBlock;
     }
 }
 
-void func_80106854_bounce_n_trounce(omObjData *obj) {
-    BntHop *work = obj->data;
+// Drops a block faster and faster, then hides it.
+void bounceNTrounce_DropBlock(omObjData *obj) {
+    BounceBlockWork *work = obj->data;
 
-    obj->trans.y += work->y;
-    work->y *= 1.22f;
+    obj->trans.y += work->offsetY;
+    work->offsetY *= 1.22f;
     if (obj->trans.y < -1500.0f) {
         obj->trans.y = -1500.0f;
         Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -527,7 +321,8 @@ void func_80106854_bounce_n_trounce(omObjData *obj) {
     }
 }
 
-void func_801068F4_bounce_n_trounce(omObjData *obj) {
+// Makes a background model grow and shrink.
+void bounceNTrounce_PulseScenery(omObjData *obj) {
     f32 angle = obj->work[0] / 10.0f;
 
     obj->work[0] += obj->work[1];
@@ -537,20 +332,11 @@ void func_801068F4_bounce_n_trounce(omObjData *obj) {
     omSetSca(obj, 1.5f - sindf(angle) * 0.5f, 1.5f - sindf(angle) * 0.5f, 1.5f - sindf(angle) * 0.5f);
 }
 
-extern s32 D_800A178C_main[][6];
-extern Vec D_8010ACFC_bounce_n_trounce[];
-extern s32 D_8010AD2C_bounce_n_trounce[];
-s16 ModelRead2(s32, s32);
-void HuParticleSetup(s16, s32, s32, void (*)(s16));
-void HuParticleFlagSet(s16, s32, s32);
-void func_8010A740_bounce_n_trounce(s16);
-void func_8010A8F0_bounce_n_trounce(omObjData *);
-void func_801070CC_bounce_n_trounce(omObjData *);
-
-void func_801069F0_bounce_n_trounce(omObjData *obj) {
-    BounceWork *w;
-    BounceRibbonBC *bc;
-    BounceRibbonPoint *pt;
+// Creates one player's models, motions, effects and trail.
+void bounceNTrounce_InitPlayer(omObjData *obj) {
+    BouncePlayerWork *w;
+    BounceParticleSysView *bc;
+    BounceParticleView *pt;
     HmfData *hmf;
     omObjData *sub;
     s32 mdl0;
@@ -561,46 +347,46 @@ void func_801069F0_bounce_n_trounce(omObjData *obj) {
     s32 i;
 
     w = obj->data = HuMemAllocTag(0xAC, 0x7918);
-    w->unk00 = obj->work[0];
-    player = w->unk00;
-    w->unk02 = 0;
-    w->unk04 = 2;
-    w->unk20 = 4.0f;
-    w->unk24 = 1.0f;
-    w->unk28 = 1.5f;
-    w->unk30 = w->unk34 = w->unk38 = 0.0f;
-    w->unk08 = 0;
-    w->unk0A = 0;
-    w->unk0C = 0;
-    w->unk18 = 0;
-    w->unk44 = 0.0f;
-    w->unk48 = 0.0f;
-    w->unk06 = 0;
-    w->unk16 = 0;
-    w->unk70 = 40.0f;
-    w->unk74 = 55.0f;
-    w->unk1C = NULL;
-    w->unk7C = 0;
-    w->unk7E = 0;
-    w->unkA0 = 0;
-    w->unk9C = 0;
-    w->unkA2 = 0;
-    w->unk64 = w->unk68 = w->unk6C = 0.0f;
+    w->playerNo = obj->work[0];
+    player = w->playerNo;
+    w->state = 0;
+    w->anim = 2;
+    w->animStep = 4.0f;
+    w->animSpeed = 1.0f;
+    w->shadowScale = 1.5f;
+    w->unused30 = w->velX = w->velZ = 0.0f;
+    w->airF = 0;
+    w->jumpChain = 0;
+    w->jumpPressedF = 0;
+    w->fellSoundF = 0;
+    w->spin = 0.0f;
+    w->unused48 = 0.0f;
+    w->spinEffectF = 0;
+    w->knockedF = 0;
+    w->footRadius = 40.0f;
+    w->bodyRadius = 55.0f;
+    w->groundBlock = NULL;
+    w->comUnused7C = 0;
+    w->comAvoidF = 0;
+    w->comAction = 0;
+    w->comTarget = 0;
+    w->comAttackedF = 0;
+    w->knockX = w->knockZ = w->knockDamp = 0.0f;
     for (i = 0; i < 4; i++) {
-        w->unk0E[i] = 0;
+        w->hits[i] = 0;
     }
     chr = GwPlayer[player].chr;
     mdl0 = D_800A178C_main[chr][0];
     mdl1 = D_800A178C_main[chr][1];
-    obj->model[0] = ModelRead3(D_8010AD2C_bounce_n_trounce[chr], 0x6D9);
-    omSetTra(obj, D_8010ACFC_bounce_n_trounce[D_8010AEE4_bounce_n_trounce[player]].x,
-             D_8010ACFC_bounce_n_trounce[D_8010AEE4_bounce_n_trounce[player]].y,
-             D_8010ACFC_bounce_n_trounce[D_8010AEE4_bounce_n_trounce[player]].z);
+    obj->model[0] = ModelRead3(bounceNTrounce_PlayerFiles[chr], 0x6D9);
+    omSetTra(obj, bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].x,
+             bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].y,
+             bounceNTrounce_StartPos[bounceNTrounce_StartOrder[player]].z);
     obj->model[1] = ModelRead3(mdl0 | mdl1, 0x206B9);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     obj->model[2] = ModelRead2(0, 0xA89);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y + 1.0f, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[2], w->unk28, 1.0f, w->unk28);
+    Hu3DModelScaleSet(obj->model[2], w->shadowScale, 1.0f, w->shadowScale);
     obj->model[3] = ModelRead3(0x39000B, 0x68D);
     obj->model[4] = ModelRead3(0x39000C, 0x68D);
     obj->model[6] = ModelRead3(0x82, 0xA8D);
@@ -623,32 +409,33 @@ void func_801069F0_bounce_n_trounce(omObjData *obj) {
     Hu3DModelRemakeStatic(obj->model[5]);
     Hu3DModelVtxBufferCopy(obj->model[5]);
     Hu3DModelDynamicFree(obj->model[5]);
-    HuParticleSetup(obj->model[5], -1, 0, func_8010A740_bounce_n_trounce);
+    HuParticleSetup(obj->model[5], -1, 0, bounceNTrounce_UpdateTrail);
     hmf = HmfModelData[obj->model[5]].hmf;
-    bc = (BounceRibbonBC *)HmfModelData[obj->model[5]].unkBC;
-    pt = bc->unk58;
-    bc->unk1C = 0;
-    bc->unk20 = 0;
-    bc->unk24 = 0;
+    bc = (BounceParticleSysView *)HmfModelData[obj->model[5]].unkBC;
+    pt = bc->particles;
+    bc->unused1C = 0;
+    bc->unused20 = 0;
+    bc->unused24 = 0;
     HuParticleFlagSet(obj->model[5], 1, 1);
     for (i = 0; i < hmf->unk1A; i++, pt++) {
-        pt->unk0C = pt->unk10 = pt->unk14 = 0.0f;
-        pt->unk18 = pt->unk1C = pt->unk20 = 0.0f;
-        pt->unk04 = pt->unk08 = 0.0f;
+        pt->posX = pt->posY = pt->posZ = 0.0f;
+        pt->velX = pt->velY = pt->velZ = 0.0f;
+        pt->fade = pt->alpha = 0.0f;
     }
-    sub = omAddObj(0x3C, 0, 0, -1, func_8010A8F0_bounce_n_trounce);
-    w->unk78 = sub;
+    sub = omAddObj(0x3C, 0, 0, -1, bounceNTrounce_EmitTrail);
+    w->emitterObj = sub;
     sub->data = HuMemAllocTag(0xC, 0x7918);
     sub->work[0] = 0;
     sub->work[1] = (u32)obj;
-    w->unkA8 = 0;
-    w->unk4C.x = obj->trans.x;
-    w->unk4C.y = obj->trans.y;
-    w->unk4C.z = obj->trans.z;
-    obj->func = func_801070CC_bounce_n_trounce;
+    w->rumbleTimer = 0;
+    w->prevPos.x = obj->trans.x;
+    w->prevPos.y = obj->trans.y;
+    w->prevPos.z = obj->trans.z;
+    obj->func = bounceNTrounce_UpdateOpeningPlayer;
 }
 
-void func_80106F78_bounce_n_trounce(omObjData *obj) {
+// Reads a player's input and runs them.
+void bounceNTrounce_UpdatePlayer(omObjData *obj) {
     u16 *work = obj->data;
     s8 stickX;
     s8 stickY;
@@ -660,7 +447,7 @@ void func_80106F78_bounce_n_trounce(omObjData *obj) {
         return;
     }
     if (GwPlayer[work[0]].stat & 1) {
-        func_80109018_bounce_n_trounce(obj, &stickX, &stickY, &buttons);
+        bounceNTrounce_ComInput(obj, &stickX, &stickY, &buttons);
     } else {
         stickX = D_800CBB6E_main[pad];
         stickY = D_800D20A1_main[pad];
@@ -675,23 +462,25 @@ void func_80106F78_bounce_n_trounce(omObjData *obj) {
         stickY = 0;
         stickX = 0;
         buttons = 0;
-        func_80107EDC_bounce_n_trounce(obj);
+        bounceNTrounce_UpdateFallingPlayer(obj);
         return;
     }
-    func_80107114_bounce_n_trounce(obj, stickX, stickY, buttons);
+    bounceNTrounce_MovePlayer(obj, stickX, stickY, buttons);
 }
 
-void func_801070CC_bounce_n_trounce(omObjData *obj) {
+// Runs a player from the opening's scripted input.
+void bounceNTrounce_UpdateOpeningPlayer(omObjData *obj) {
     u16 *work = obj->data;
     u16 index = work[0];
 
-    func_80107114_bounce_n_trounce(obj, D_8010ABD8_bounce_n_trounce[index], D_8010ABDC_bounce_n_trounce[index], D_8010ABE0_bounce_n_trounce[index]);
+    bounceNTrounce_MovePlayer(obj, bounceNTrounce_OpeningStickX[index], bounceNTrounce_OpeningStickY[index], bounceNTrounce_OpeningButtons[index]);
 }
 
-void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 btn) {
-    BounceWork *w;
-    BounceWork *ow;
-    BounceArrowData *arrow;
+// Jumping, spinning, contacts and falling out.
+void bounceNTrounce_MovePlayer(omObjData *obj, s8 stickX, s8 stickY, u16 btn) {
+    BouncePlayerWork *w;
+    BouncePlayerWork *ow;
+    BounceEmitterWork *arrow;
     omObjData *other;
     f32 angle;
     f32 speed;
@@ -707,257 +496,257 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
     angle = atan2df(stickX, -stickY) + CRot.y;
     speed = HuSqrtf(stickX * stickX + stickY * stickY) * 0.1f;
     rotY = obj->rot.y;
-    ground = func_80106434_bounce_n_trounce(obj);
-    if (w->unk1C != NULL) {
-        if (((BounceStateData *)w->unk1C->data)->unk02 == 1) {
-            if (w->unkA8 == 0) {
-                omVibrate(w->unk00, 2, 3, 10);
-                w->unkA8 = 10;
+    ground = bounceNTrounce_GetGroundHeight(obj);
+    if (w->groundBlock != NULL) {
+        if (((BounceBlockStateView *)w->groundBlock->data)->state == 1) {
+            if (w->rumbleTimer == 0) {
+                omVibrate(w->playerNo, 2, 3, 10);
+                w->rumbleTimer = 10;
             } else {
-                w->unkA8--;
+                w->rumbleTimer--;
             }
-        } else if (w->unkA8 >= 6) {
-            w->unkA8--;
+        } else if (w->rumbleTimer >= 6) {
+            w->rumbleTimer--;
         } else {
-            w->unkA8 = 0;
+            w->rumbleTimer = 0;
         }
-    } else if (w->unkA8 >= 6) {
-        w->unkA8--;
+    } else if (w->rumbleTimer >= 6) {
+        w->rumbleTimer--;
     } else {
-        w->unkA8 = 0;
+        w->rumbleTimer = 0;
     }
-    switch (w->unk04) {
+    switch (w->anim) {
         case 4:
-            if (w->unk0C == 1) {
-                snd = CharFXPlayPlayer(0x3BE, w->unk00);
+            if (w->jumpPressedF == 1) {
+                snd = CharFXPlayPlayer(0x3BE, w->playerNo);
                 if (MgFlowStateGet() != 2) {
                     HuAudFXVolSet(snd, 0x75);
                 }
-                w->unk0A++;
-                if (w->unk0A >= 4) {
-                    w->unk0A = 1;
+                w->jumpChain++;
+                if (w->jumpChain >= 4) {
+                    w->jumpChain = 1;
                 }
-                power = (w->unk0A - 1) * 50.0f * 0.24f + 70.0f;
-                w->unk0C = 0;
+                power = (w->jumpChain - 1) * 50.0f * 0.24f + 70.0f;
+                w->jumpPressedF = 0;
             } else {
-                w->unk0A = 0;
+                w->jumpChain = 0;
                 power = 37.5f;
-                snd = CharFXPlayPlayer(0x3B5, w->unk00);
+                snd = CharFXPlayPlayer(0x3B5, w->playerNo);
                 if (MgFlowStateGet() != 2) {
                     HuAudFXVolSet(snd, 0x75);
                 }
             }
-            func_80108454_bounce_n_trounce(obj, power);
-            w->unk08 = 1;
-            w->unk04 = 3;
+            bounceNTrounce_StartJump(obj, power);
+            w->airF = 1;
+            w->anim = 3;
         case 2:
-            w->unk34 = sindf(angle) * speed;
-            w->unk38 = cosdf(angle) * speed;
+            w->velX = sindf(angle) * speed;
+            w->velZ = cosdf(angle) * speed;
             if (stickX != 0 || stickY != 0) {
                 rotY = angle;
             }
             if (btn & 0x8000) {
-                w->unk0C = 1;
+                w->jumpPressedF = 1;
             }
             break;
     }
-    if (w->unk08 == 1) {
-        if (w->unk44 == 0.0f && (btn & 0x2000) && w->unk0A != 0 && w->unk02 == 0) {
-            snd = CharFXPlayPlayer(0x3C7, w->unk00);
+    if (w->airF == 1) {
+        if (w->spin == 0.0f && (btn & 0x2000) && w->jumpChain != 0 && w->state == 0) {
+            snd = CharFXPlayPlayer(0x3C7, w->playerNo);
             if (MgFlowStateGet() != 2) {
                 HuAudFXVolSet(snd, 0x75);
             }
-            w->unk02 = 1;
-            w->unk44 = obj->trans.y / 1500.0f * 140.0f + 20.0f;
-            if (w->unk44 > 160.0f) {
-                w->unk44 = 160.0f;
+            w->state = 1;
+            w->spin = obj->trans.y / 1500.0f * 140.0f + 20.0f;
+            if (w->spin > 160.0f) {
+                w->spin = 160.0f;
             }
-            w->unk2C = 0.0f;
-            w->unk3C = 0.0f;
-            w->unk40 = obj->trans.y;
-            w->unk74 = 85.0f;
+            w->jumpSpeed = 0.0f;
+            w->jumpTime = 0.0f;
+            w->jumpY = obj->trans.y;
+            w->bodyRadius = 85.0f;
             Hu3DModelAttrChange(obj->model[3], 4, 0);
             Hu3DMotionAttrChange(obj->model[3], 3, 2);
             Hu3DMotionTimeSet(obj->model[3], 0.0f);
-            w->unk06 = 1;
-            arrow = w->unk78->data;
-            arrow->unk00 = 3;
-            arrow->unk04 = obj->rot.y + 180.0f;
-            if (arrow->unk04 >= 360.0f) {
-                arrow->unk04 -= 360.0f;
+            w->spinEffectF = 1;
+            arrow = w->emitterObj->data;
+            arrow->interval = 3;
+            arrow->angle = obj->rot.y + 180.0f;
+            if (arrow->angle >= 360.0f) {
+                arrow->angle -= 360.0f;
             }
-            arrow->unk08 = w->unk44 / 0.6666667f;
-            if (arrow->unk08 < 15.0f) {
-                arrow->unk08 = 15.0f;
+            arrow->angleStep = w->spin / 0.6666667f;
+            if (arrow->angleStep < 15.0f) {
+                arrow->angleStep = 15.0f;
             }
-            if (arrow->unk08 > 100.0f) {
-                arrow->unk08 = 100.0f;
+            if (arrow->angleStep > 100.0f) {
+                arrow->angleStep = 100.0f;
             }
-            w->unk78->work[2] = 0;
-            w->unk78->work[0] = 1;
+            w->emitterObj->work[2] = 0;
+            w->emitterObj->work[0] = 1;
         }
-        if (w->unk44 != 0.0f) {
-            rotY += w->unk44;
+        if (w->spin != 0.0f) {
+            rotY += w->spin;
         }
-        w->unk3C += 1.0f;
-        obj->trans.y = w->unk2C * w->unk3C + w->unk40 - w->unk3C * 2.4f * w->unk3C;
-        if (w->unk16 == 0) {
-            w->unk34 = sindf(angle) * speed;
-            w->unk38 = cosdf(angle) * speed;
-            if ((stickX != 0 || stickY != 0) && w->unk44 == 0.0f) {
+        w->jumpTime += 1.0f;
+        obj->trans.y = w->jumpSpeed * w->jumpTime + w->jumpY - w->jumpTime * 2.4f * w->jumpTime;
+        if (w->knockedF == 0) {
+            w->velX = sindf(angle) * speed;
+            w->velZ = cosdf(angle) * speed;
+            if ((stickX != 0 || stickY != 0) && w->spin == 0.0f) {
                 rotY = angle;
             }
         } else {
-            obj->trans.x += w->unk64;
-            obj->trans.z += w->unk68;
+            obj->trans.x += w->knockX;
+            obj->trans.z += w->knockZ;
         }
-        obj->trans.x += w->unk34;
-        obj->trans.z += w->unk38;
-        func_801085EC_bounce_n_trounce(obj);
+        obj->trans.x += w->velX;
+        obj->trans.z += w->velZ;
+        bounceNTrounce_PushPlayers(obj);
         for (i = 0; i < 4; i++) {
-            if (i == w->unk00) {
+            if (i == w->playerNo) {
                 continue;
             }
-            other = D_8010AEDC_bounce_n_trounce[i];
+            other = bounceNTrounce_Players[i];
             ow = other->data;
-            if (w->unk02 != 1) {
-                if (w->unk0E[i] & 1) {
-                    if (ow->unk02 == 1) {
-                        w->unk16 = 1;
+            if (w->state != 1) {
+                if (w->hits[i] & 1) {
+                    if (ow->state == 1) {
+                        w->knockedF = 1;
                         atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
-                        func_80108398_bounce_n_trounce(other, obj);
-                        func_80108EFC_bounce_n_trounce(obj, obj->trans.x, obj->trans.y + 120.0f, obj->trans.z);
+                        bounceNTrounce_KnockBack(other, obj);
+                        bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 120.0f, obj->trans.z);
                     } else {
-                        w->unk2C = 0.0f;
-                        w->unk3C = 0.0f;
-                        w->unk40 = obj->trans.y;
+                        w->jumpSpeed = 0.0f;
+                        w->jumpTime = 0.0f;
+                        w->jumpY = obj->trans.y;
                     }
-                } else if (w->unk0E[i] & 2) {
-                    if (ow->unk02 == 1) {
-                        w->unk16 = 1;
+                } else if (w->hits[i] & 2) {
+                    if (ow->state == 1) {
+                        w->knockedF = 1;
                         atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
-                        func_80108398_bounce_n_trounce(other, obj);
-                        func_80108EFC_bounce_n_trounce(obj, obj->trans.x, obj->trans.y + 70.0f, obj->trans.z);
+                        bounceNTrounce_KnockBack(other, obj);
+                        bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 70.0f, obj->trans.z);
                     } else {
-                        w->unk38 = -w->unk38;
-                        w->unk34 = -w->unk34;
-                        w->unk16 = 1;
+                        w->velZ = -w->velZ;
+                        w->velX = -w->velX;
+                        w->knockedF = 1;
                     }
-                } else if (w->unk0E[i] & 4) {
-                    if (ow->unk02 == 1) {
-                        w->unk16 = 1;
+                } else if (w->hits[i] & 4) {
+                    if (ow->state == 1) {
+                        w->knockedF = 1;
                         atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
-                        func_80108398_bounce_n_trounce(other, obj);
-                        func_80108EFC_bounce_n_trounce(obj, obj->trans.x, obj->trans.y, obj->trans.z);
+                        bounceNTrounce_KnockBack(other, obj);
+                        bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y, obj->trans.z);
                     } else {
-                        w->unk2C = 50.0f;
-                        w->unk3C = 0.0f;
-                        w->unk40 = obj->trans.y;
+                        w->jumpSpeed = 50.0f;
+                        w->jumpTime = 0.0f;
+                        w->jumpY = obj->trans.y;
                     }
                 }
             } else {
-                w->unkA2 = 1;
-                if (w->unk0E[i] & 1) {
-                    func_80108EFC_bounce_n_trounce(obj, obj->trans.x, obj->trans.y + 120.0f, obj->trans.z);
-                    omVibrate(w->unk00, 2, 2, 20);
-                    if (ow->unk02 == 1) {
-                        if ((otherPow = ow->unk44) == (myPow = w->unk44)) {
-                            func_80108350_bounce_n_trounce(obj);
-                            func_80108350_bounce_n_trounce(other);
+                w->comAttackedF = 1;
+                if (w->hits[i] & 1) {
+                    bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 120.0f, obj->trans.z);
+                    omVibrate(w->playerNo, 2, 2, 20);
+                    if (ow->state == 1) {
+                        if ((otherPow = ow->spin) == (myPow = w->spin)) {
+                            bounceNTrounce_EndSpin(obj);
+                            bounceNTrounce_EndSpin(other);
                         } else if (myPow < otherPow) {
-                            w->unk16 = 1;
+                            w->knockedF = 1;
                             atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
-                            func_80108398_bounce_n_trounce(other, obj);
-                            func_80108350_bounce_n_trounce(obj);
+                            bounceNTrounce_KnockBack(other, obj);
+                            bounceNTrounce_EndSpin(obj);
                         } else {
-                            ow->unk16 = 1;
+                            ow->knockedF = 1;
                             atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
-                            func_80108398_bounce_n_trounce(obj, other);
-                            func_80108350_bounce_n_trounce(other);
+                            bounceNTrounce_KnockBack(obj, other);
+                            bounceNTrounce_EndSpin(other);
                         }
                     } else {
-                        ow->unk16 = 1;
+                        ow->knockedF = 1;
                         atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
-                        func_80108398_bounce_n_trounce(obj, other);
+                        bounceNTrounce_KnockBack(obj, other);
                     }
-                } else if (w->unk0E[i] & 2) {
-                    func_80108EFC_bounce_n_trounce(obj, obj->trans.x, obj->trans.y + 70.0f, obj->trans.z);
-                    omVibrate(w->unk00, 2, 2, 20);
-                    if (ow->unk02 == 1) {
-                        if ((otherPow = ow->unk44) == (myPow = w->unk44)) {
-                            func_80108350_bounce_n_trounce(obj);
-                            func_80108350_bounce_n_trounce(other);
+                } else if (w->hits[i] & 2) {
+                    bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y + 70.0f, obj->trans.z);
+                    omVibrate(w->playerNo, 2, 2, 20);
+                    if (ow->state == 1) {
+                        if ((otherPow = ow->spin) == (myPow = w->spin)) {
+                            bounceNTrounce_EndSpin(obj);
+                            bounceNTrounce_EndSpin(other);
                         } else if (myPow < otherPow) {
-                            w->unk16 = 1;
+                            w->knockedF = 1;
                             atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
-                            func_80108398_bounce_n_trounce(other, obj);
-                            func_80108350_bounce_n_trounce(obj);
+                            bounceNTrounce_KnockBack(other, obj);
+                            bounceNTrounce_EndSpin(obj);
                         } else {
-                            ow->unk16 = 1;
+                            ow->knockedF = 1;
                             atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
-                            func_80108398_bounce_n_trounce(obj, other);
-                            func_80108350_bounce_n_trounce(other);
+                            bounceNTrounce_KnockBack(obj, other);
+                            bounceNTrounce_EndSpin(other);
                         }
                     } else {
-                        ow->unk16 = 1;
+                        ow->knockedF = 1;
                         atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
-                        func_80108398_bounce_n_trounce(obj, other);
+                        bounceNTrounce_KnockBack(obj, other);
                     }
-                } else if (w->unk0E[i] & 4) {
-                    func_80108EFC_bounce_n_trounce(obj, obj->trans.x, obj->trans.y, obj->trans.z);
-                    omVibrate(w->unk00, 2, 2, 20);
-                    if (ow->unk02 == 1) {
-                        if ((otherPow = ow->unk44) == (myPow = w->unk44)) {
-                            func_80108350_bounce_n_trounce(obj);
-                            func_80108350_bounce_n_trounce(other);
+                } else if (w->hits[i] & 4) {
+                    bounceNTrounce_ShowHitEffect(obj, obj->trans.x, obj->trans.y, obj->trans.z);
+                    omVibrate(w->playerNo, 2, 2, 20);
+                    if (ow->state == 1) {
+                        if ((otherPow = ow->spin) == (myPow = w->spin)) {
+                            bounceNTrounce_EndSpin(obj);
+                            bounceNTrounce_EndSpin(other);
                         } else if (myPow < otherPow) {
-                            w->unk16 = 1;
+                            w->knockedF = 1;
                             atan2df(obj->trans.x - other->trans.x, -(obj->trans.z - other->trans.z));
-                            func_80108398_bounce_n_trounce(other, obj);
-                            func_80108350_bounce_n_trounce(obj);
+                            bounceNTrounce_KnockBack(other, obj);
+                            bounceNTrounce_EndSpin(obj);
                         } else {
-                            ow->unk16 = 1;
+                            ow->knockedF = 1;
                             atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
-                            func_80108398_bounce_n_trounce(obj, other);
-                            func_80108350_bounce_n_trounce(other);
+                            bounceNTrounce_KnockBack(obj, other);
+                            bounceNTrounce_EndSpin(other);
                         }
                     } else {
-                        ow->unk16 = 1;
+                        ow->knockedF = 1;
                         atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
-                        func_80108398_bounce_n_trounce(obj, other);
+                        bounceNTrounce_KnockBack(obj, other);
                     }
                 }
             }
         }
         if (obj->trans.y < ground) {
             obj->trans.y = ground;
-            w->unk20 = 4.0f;
-            w->unk24 = 1.0f;
-            w->unk04 = 2;
-            w->unk34 = w->unk38 = 0.0f;
-            w->unk0C = 0;
-            func_80108350_bounce_n_trounce(obj);
-            w->unk78->work[0] = 0;
-            w->unk06 = 0;
-            w->unk08 = 0;
-            w->unk64 = w->unk68 = 0.0f;
-            w->unk74 = 55.0f;
-            func_80108F98_bounce_n_trounce(obj);
+            w->animStep = 4.0f;
+            w->animSpeed = 1.0f;
+            w->anim = 2;
+            w->velX = w->velZ = 0.0f;
+            w->jumpPressedF = 0;
+            bounceNTrounce_EndSpin(obj);
+            w->emitterObj->work[0] = 0;
+            w->spinEffectF = 0;
+            w->airF = 0;
+            w->knockX = w->knockZ = 0.0f;
+            w->bodyRadius = 55.0f;
+            bounceNTrounce_ShowLandEffect(obj);
         }
     }
-    w->unk64 *= w->unk6C;
-    w->unk68 *= w->unk6C;
-    if (fabs(w->unk64) < 0.01f) {
-        w->unk64 = 0.0f;
+    w->knockX *= w->knockDamp;
+    w->knockZ *= w->knockDamp;
+    if (fabs(w->knockX) < 0.01f) {
+        w->knockX = 0.0f;
     }
-    if (fabs(w->unk68) < 0.01f) {
-        w->unk68 = 0.0f;
+    if (fabs(w->knockZ) < 0.01f) {
+        w->knockZ = 0.0f;
     }
-    if (w->unk64 == 0.0f && w->unk68 == 0.0f) {
-        w->unk16 = 0;
+    if (w->knockX == 0.0f && w->knockZ == 0.0f) {
+        w->knockedF = 0;
     } else {
-        obj->trans.x += w->unk64;
-        obj->trans.z += w->unk68;
+        obj->trans.x += w->knockX;
+        obj->trans.z += w->knockZ;
     }
     omSetRot(obj, obj->rot.x, rotY, obj->rot.z);
     if (obj->rot.y >= 360.0f) {
@@ -968,75 +757,44 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
     if (ground == -100000.0f) {
         Hu3DModelAttrChange(obj->model[2], 4, 4);
     } else {
-        w->unk28 = 1.5 - fabs(obj->trans.y - ground) / 900.0 * 1.2f;
-        if (w->unk28 < 0.3f) {
-            w->unk28 = 0.3f;
+        w->shadowScale = 1.5 - fabs(obj->trans.y - ground) / 900.0 * 1.2f;
+        if (w->shadowScale < 0.3f) {
+            w->shadowScale = 0.3f;
         }
         Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, ground + 1.0f, obj->trans.z);
-        Hu3DModelScaleSet(obj->model[2], w->unk28, 1.0f, w->unk28);
+        Hu3DModelScaleSet(obj->model[2], w->shadowScale, 1.0f, w->shadowScale);
     }
-    if (w->unk06 == 1) {
+    if (w->spinEffectF == 1) {
         Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y + 60.0f, obj->trans.z);
     }
-    func_8010846C_bounce_n_trounce(obj);
-    if (obj->trans.y < -45.0f && w->unk08 == 1 && w->unk02 != 2) {
-        HuAudFXPlayPlayerChecked(0x3D0, w->unk00);
-        w->unk02 = 2;
-        w->unk34 = w->unk38 = w->unk64 = w->unk68 = 0.0f;
-        D_8010AEBC_bounce_n_trounce--;
+    bounceNTrounce_UpdateSquash(obj);
+    if (obj->trans.y < -45.0f && w->airF == 1 && w->state != 2) {
+        HuAudFXPlayPlayerChecked(0x3D0, w->playerNo);
+        w->state = 2;
+        w->velX = w->velZ = w->knockX = w->knockZ = 0.0f;
+        bounceNTrounce_PlayersLeft--;
     }
-    w->unk4C.x = obj->trans.x;
-    w->unk4C.y = obj->trans.y;
-    w->unk4C.z = obj->trans.z;
+    w->prevPos.x = obj->trans.x;
+    w->prevPos.y = obj->trans.y;
+    w->prevPos.z = obj->trans.z;
 }
 
-typedef struct BntPlayerWork {
-    /* 0x00 */ s16 player;
-    /* 0x02 */ u16 state;
-    /* 0x04 */ u16 kind;
-    /* 0x06 */ u16 showMark;
-    /* 0x08 */ u16 jumping;
-    /* 0x0A */ u16 canHit;
-    /* 0x0C */ char unk0C[0xA];
-    /* 0x16 */ u16 knocked;
-    /* 0x18 */ s16 fellOut;
-    /* 0x1A */ char unk1A[0x6];
-    /* 0x20 */ f32 animDir;
-    /* 0x24 */ f32 animSpeed;
-    /* 0x28 */ f32 shadowScale;
-    /* 0x2C */ f32 jumpSpeed;
-    /* 0x30 */ char unk30[4];
-    /* 0x34 */ f32 velX;
-    /* 0x38 */ f32 velZ;
-    /* 0x3C */ f32 jumpTime;
-    /* 0x40 */ f32 jumpY;
-    /* 0x44 */ f32 spin;
-    /* 0x48 */ char unk48[4];
-    /* 0x4C */ Vec prevPos;
-    /* 0x58 */ char unk58[0xC];
-    /* 0x64 */ f32 knockX;
-    /* 0x68 */ f32 knockZ;
-    /* 0x6C */ f32 knockDamp;
-} BntPlayerWork;
-f32 func_80106434_bounce_n_trounce(omObjData *obj);
-void func_8010846C_bounce_n_trounce(omObjData *obj);
-void Hu3DCam3DToViewport(s32, Vec *, f32 *);
-
-void func_80107EDC_bounce_n_trounce(omObjData *obj) {
-    BntPlayerWork *work = obj->data;
+// Carries a player who is falling out, then removes them.
+void bounceNTrounce_UpdateFallingPlayer(omObjData *obj) {
+    BounceFallView *work = obj->data;
     Vec pos;
     f32 screen[2];
     f32 rotY = obj->rot.y;
-    f32 floor = func_80106434_bounce_n_trounce(obj);
+    f32 floor = bounceNTrounce_GetGroundHeight(obj);
 
-    if (work->jumping == 1) {
+    if (work->airF == 1) {
         if (work->spin != 0.0f) {
             rotY += work->spin;
         }
         work->jumpTime += 1.0f;
         obj->trans.y = work->jumpSpeed * work->jumpTime + work->jumpY - work->jumpTime * 2.4f * work->jumpTime;
-        if (work->knocked == 1) {
+        if (work->knockedF == 1) {
             obj->trans.x += work->knockX;
             obj->trans.z += work->knockZ;
         }
@@ -1052,7 +810,7 @@ void func_80107EDC_bounce_n_trounce(omObjData *obj) {
         work->knockZ = 0.0f;
     }
     if (work->knockX == 0.0f && work->knockZ == 0.0f) {
-        work->knocked = 0;
+        work->knockedF = 0;
     } else {
         obj->trans.x += work->knockX;
         obj->trans.z += work->knockZ;
@@ -1074,16 +832,16 @@ void func_80107EDC_bounce_n_trounce(omObjData *obj) {
         Hu3DModelPosSet(obj->model[2], obj->trans.x, floor + 1.0f, obj->trans.z);
         Hu3DModelScaleSet(obj->model[2], work->shadowScale, 1.0f, work->shadowScale);
     }
-    if (work->showMark == 1) {
+    if (work->spinEffectF == 1) {
         Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y + 60.0f, obj->trans.z);
     }
-    func_8010846C_bounce_n_trounce(obj);
+    bounceNTrounce_UpdateSquash(obj);
     if (obj->trans.y < -5000.0f) {
         work->state = 3;
         Hu3DModelAttrChange(obj->model[0], 4, 4);
         Hu3DModelAttrChange(obj->model[2], 4, 4);
         Hu3DModelAttrChange(obj->model[1], 4, 4);
-        work->showMark = 0;
+        work->spinEffectF = 0;
         Hu3DModelAttrChange(obj->model[3], 4, 4);
         obj->func = NULL;
     }
@@ -1091,8 +849,8 @@ void func_80107EDC_bounce_n_trounce(omObjData *obj) {
     pos.y = obj->trans.y;
     pos.z = obj->trans.z;
     Hu3DCam3DToViewport(0, &pos, screen);
-    if (screen[1] > 240.0f && work->fellOut == 0) {
-        work->fellOut = 1;
+    if (screen[1] > 240.0f && work->fellSoundF == 0) {
+        work->fellSoundF = 1;
         CharFXPlayPlayer(0x286, work->player);
     }
     work->prevPos.x = obj->trans.x;
@@ -1100,74 +858,68 @@ void func_80107EDC_bounce_n_trounce(omObjData *obj) {
     work->prevPos.z = obj->trans.z;
 }
 
-void func_80108350_bounce_n_trounce(omObjData *obj) {
-    BounceTrounceWork48 *work = obj->data;
+// Ends a player's spin.
+void bounceNTrounce_EndSpin(omObjData *obj) {
+    BounceStateView *work = obj->data;
 
     if (work->state != 2 && work->state != 3) {
         work->state = 0;
     }
-    work->unk44 = 0;
-    work->unk48 = 0;
+    work->spinWord = 0;
+    work->unused48Word = 0;
     Hu3DModelAttrChange(obj->model[3], 4, 4);
 }
 
-void func_80108398_bounce_n_trounce(omObjData *attacker, omObjData *target) {
+// Knocks one player away from another.
+void bounceNTrounce_KnockBack(omObjData *attacker, omObjData *target) {
     BounceSpeedData *attackerData = attacker->data;
     BounceKnockData *targetData = target->data;
-    f32 speed = attackerData->power / 160.0f * 22.0f + 20.0f;
+    f32 speed = attackerData->spin / 160.0f * 22.0f + 20.0f;
     f32 angle = atan2df(target->trans.x - attacker->trans.x, target->trans.z - attacker->trans.z);
 
     targetData->velX = sindf(angle) * speed;
     targetData->velZ = cosdf(angle) * speed;
-    targetData->friction = 0.8f;
+    targetData->damp = 0.8f;
 }
 
-void func_80108454_bounce_n_trounce(omObjData *arg0, f32 arg1) {
-    func_80108454_bounce_n_trounce_ObjData *temp_data = arg0->data;
+// Starts a jump at the given speed.
+void bounceNTrounce_StartJump(omObjData *obj, f32 speed) {
+    BounceJumpView *jump = obj->data;
 
-    temp_data->unk2C = arg1;
-    temp_data->unk3C = 0;
-    temp_data->unk40 = arg0->trans.y;
+    jump->jumpSpeed = speed;
+    jump->jumpTime = 0;
+    jump->jumpY = obj->trans.y;
 }
 
-extern f32 D_800D2120_main;
-
-void func_8010846C_bounce_n_trounce(omObjData *obj) {
-    BntPlayerWork *work = obj->data;
+// Plays the squash frames of the player's models.
+void bounceNTrounce_UpdateSquash(omObjData *obj) {
+    BounceFallView *work = obj->data;
     f32 speed = work->animSpeed;
     f32 rate = D_800D2120_main;
     f32 frame = HmfModelData[obj->model[0]].unk40;
 
-    if (work->kind == 2) {
-        frame += speed * work->animDir * rate;
+    if (work->anim == 2) {
+        frame += speed * work->animStep * rate;
         if (frame > D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
             work->animSpeed = -1.0f;
             frame = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
-            work->kind = 4;
+            work->anim = 4;
         }
-    } else if (work->kind == 3) {
-        frame += work->animSpeed * work->animDir * D_800D2120_main;
+    } else if (work->anim == 3) {
+        frame += work->animSpeed * work->animStep * D_800D2120_main;
         if (frame < 0.0f) {
             frame = 0.0f;
-            work->kind = 1;
+            work->anim = 1;
         }
     }
     Hu3DMotionTimeSet(obj->model[0], frame);
     Hu3DMotionTimeSet(obj->model[1], frame);
 }
 
-typedef struct BntPushWork {
-    /* 0x00 */ u16 player;
-    /* 0x02 */ char unk02[0xC];
-    /* 0x0E */ u16 hit[4];
-    /* 0x16 */ char unk16[0x5E];
-    /* 0x74 */ f32 radius;
-} BntPushWork;
-f32 HuSqrtf(f32);
-
-void func_801085EC_bounce_n_trounce(omObjData *obj) {
-    BntPushWork *work = obj->data;
-    BntPushWork *otherWork;
+// Separates players who overlap and records how they touch.
+void bounceNTrounce_PushPlayers(omObjData *obj) {
+    BouncePushView *work = obj->data;
+    BouncePushView *otherWork;
     omObjData *other;
     f32 dist;
     f32 minDist;
@@ -1176,13 +928,13 @@ void func_801085EC_bounce_n_trounce(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        other = D_8010AEDC_bounce_n_trounce[i];
+        other = bounceNTrounce_Players[i];
         if (obj == other) {
             continue;
         }
         otherWork = other->data;
-        dist = func_8010AAE0_bounce_n_trounce(other->trans.x, other->trans.z, obj->trans.x, obj->trans.z);
-        minDist = HuSqrtf((work->radius + otherWork->radius) * (work->radius + otherWork->radius));
+        dist = bounceNTrounce_GetDistance(other->trans.x, other->trans.z, obj->trans.x, obj->trans.z);
+        minDist = HuSqrtf((work->bodyRadius + otherWork->bodyRadius) * (work->bodyRadius + otherWork->bodyRadius));
         if (!(dist < minDist)) {
             continue;
         }
@@ -1195,22 +947,22 @@ void func_801085EC_bounce_n_trounce(omObjData *obj) {
         }
         angle = -atan2df(other->trans.x - obj->trans.x, -(other->trans.z - obj->trans.z));
         if (obj->trans.y < other->trans.y + 180.0f && other->trans.y + 180.0f - 40.0f < obj->trans.y) {
-            work->hit[otherWork->player] |= 4;
-            otherWork->hit[work->player] |= 1;
+            work->hits[otherWork->playerNo] |= 4;
+            otherWork->hits[work->playerNo] |= 1;
             push = minDist - dist;
             obj->trans.x += sindf(angle) * push;
             obj->trans.z += cosdf(angle) * push;
             obj->trans.y = other->trans.y + 180.0f + 1.0f;
         } else if (other->trans.y < obj->trans.y + 180.0f && obj->trans.y + 180.0f < other->trans.y + 40.0f) {
-            work->hit[otherWork->player] |= 1;
-            otherWork->hit[work->player] |= 4;
+            work->hits[otherWork->playerNo] |= 1;
+            otherWork->hits[work->playerNo] |= 4;
             push = minDist - dist;
             obj->trans.x += sindf(angle) * push;
             obj->trans.z += cosdf(angle) * push;
             obj->trans.y = other->trans.y - 180.0f - 1.0f;
         } else {
-            work->hit[otherWork->player] |= 2;
-            otherWork->hit[work->player] |= 2;
+            work->hits[otherWork->playerNo] |= 2;
+            otherWork->hits[work->playerNo] |= 2;
             push = minDist - dist;
             obj->trans.x += sindf(angle) * push;
             obj->trans.z += cosdf(angle) * push;
@@ -1218,23 +970,25 @@ void func_801085EC_bounce_n_trounce(omObjData *obj) {
     }
 }
 
-void func_80108940_bounce_n_trounce(void) {
+// Clears every player's contact bits.
+void bounceNTrounce_ClearHits(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 4; i++) {
-        BounceNTrounceWork *work = D_8010AEDC_bounce_n_trounce[i]->data;
+        BounceEndView *work = bounceNTrounce_Players[i]->data;
 
         for (j = 0; j < 4; j++) {
-            work->unk0E[j] = 0;
+            work->hits[j] = 0;
         }
     }
 }
 
-s32 func_80108994_bounce_n_trounce(void) {
+// Gives landed players an end spot. Returns 1 when all are settled.
+s32 bounceNTrounce_SendToEndSpots(void) {
     f32 dist[4];
     u16 order[4];
-    BounceNTrounceWork *work;
+    BounceEndView *work;
     s32 count = 0;
     s32 i;
     s32 j;
@@ -1243,15 +997,15 @@ s32 func_80108994_bounce_n_trounce(void) {
     u16 swap;
 
     for (i = 0; i < 4; i++) {
-        work = D_8010AEDC_bounce_n_trounce[i]->data;
+        work = bounceNTrounce_Players[i]->data;
         count += work->state == 3;
-        if ((work->kind == 2) | (work->kind == 4)) {
+        if ((work->anim == 2) | (work->anim == 4)) {
             if (work->state != 4) {
-                D_8010AEDC_bounce_n_trounce[i]->func = func_80108C18_bounce_n_trounce;
+                bounceNTrounce_Players[i]->func = bounceNTrounce_StartEndWalk;
                 for (j = 0; j < 4; j++) {
-                    dist[j] = func_8010AAE0_bounce_n_trounce(D_8010AD4C_bounce_n_trounce[j].x, D_8010AD4C_bounce_n_trounce[j].z,
-                                                             D_8010AEDC_bounce_n_trounce[i]->trans.x,
-                                                             D_8010AEDC_bounce_n_trounce[i]->trans.z);
+                    dist[j] = bounceNTrounce_GetDistance(bounceNTrounce_EndSpots[j].x, bounceNTrounce_EndSpots[j].z,
+                                                             bounceNTrounce_Players[i]->trans.x,
+                                                             bounceNTrounce_Players[i]->trans.z);
                     order[j] = j;
                 }
                 for (j = 0; j < 3; j++) {
@@ -1267,41 +1021,44 @@ s32 func_80108994_bounce_n_trounce(void) {
                     }
                 }
                 for (j = 0; j < 4; j++) {
-                    if (D_8010AD7C_bounce_n_trounce[order[j]] != 1) {
-                        work->target = D_8010AD4C_bounce_n_trounce[order[j]];
-                        D_8010AD7C_bounce_n_trounce[order[j]] = 1;
+                    if (bounceNTrounce_EndSpotUsedF[order[j]] != 1) {
+                        work->target = bounceNTrounce_EndSpots[order[j]];
+                        bounceNTrounce_EndSpotUsedF[order[j]] = 1;
                         break;
                     }
                 }
             } else {
-                count += D_8010AEDC_bounce_n_trounce[i]->work[0] == 0;
+                count += bounceNTrounce_Players[i]->work[0] == 0;
             }
         }
     }
     return count == 4;
 }
 
-void func_80108C18_bounce_n_trounce(omObjData *obj) {
-    BounceTrounceWork48 *work = obj->data;
+// Starts the walk to the end spot.
+void bounceNTrounce_StartEndWalk(omObjData *obj) {
+    BounceStateView *work = obj->data;
 
     work->state = 4;
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 6, 0);
     obj->work[0] = 8;
-    obj->func = func_80108CA8_bounce_n_trounce;
+    obj->func = bounceNTrounce_WaitEndWalk;
 }
 
-void func_80108CA8_bounce_n_trounce(omObjData *obj) {
+// Waits a moment before walking.
+void bounceNTrounce_WaitEndWalk(omObjData *obj) {
     if (obj->work[0] != 0) {
         obj->work[0]--;
     } else {
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
-        obj->func = func_80108D28_bounce_n_trounce;
+        obj->func = bounceNTrounce_UpdateEndWalk;
     }
 }
 
-void func_80108D28_bounce_n_trounce(omObjData *obj) {
-    BounceNTrounceWork *work = obj->data;
+// Moves toward the end spot while pushing away players in contact.
+void bounceNTrounce_UpdateEndWalk(omObjData *obj) {
+    BounceEndView *work = obj->data;
     BounceKnockData *knock;
     omObjData *player;
     f32 angle;
@@ -1310,14 +1067,14 @@ void func_80108D28_bounce_n_trounce(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        knock = D_8010AEDC_bounce_n_trounce[i]->data;
-        if (knock->state != 4 && (work->unk0E[i] & 1 || work->unk0E[i] & 2)) {
-            player = D_8010AEDC_bounce_n_trounce[i];
+        knock = bounceNTrounce_Players[i]->data;
+        if (knock->state != 4 && (work->hits[i] & 1 || work->hits[i] & 2)) {
+            player = bounceNTrounce_Players[i];
             angle = atan2df(-player->trans.x, -player->trans.z);
             knock->velX = sindf(angle) * 6.0f;
             knock->velZ = cosdf(angle) * 6.0f;
-            knock->friction = 0.9f;
-            dist = func_8010AAE0_bounce_n_trounce(work->target.x, work->target.z, obj->trans.x, obj->trans.z);
+            knock->damp = 0.9f;
+            dist = bounceNTrounce_GetDistance(work->target.x, work->target.z, obj->trans.x, obj->trans.z);
             step = (dist < 50.0f) ? dist : 50.0f;
             angle = atan2df(work->target.x - obj->trans.x, work->target.z - obj->trans.z);
             obj->trans.x += sindf(angle) * step;
@@ -1328,7 +1085,8 @@ void func_80108D28_bounce_n_trounce(omObjData *obj) {
     }
 }
 
-void func_80108EFC_bounce_n_trounce(omObjData *obj, f32 x, f32 y, f32 z) {
+// Shows the hit effect above a player.
+void bounceNTrounce_ShowHitEffect(omObjData *obj, f32 x, f32 y, f32 z) {
     Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DModelPosSet(obj->model[4], obj->trans.x, obj->trans.y + 200.0f, obj->trans.z);
     Hu3DModelRotSet(obj->model[4], 0.0f, CRot.y, 0.0f);
@@ -1336,47 +1094,18 @@ void func_80108EFC_bounce_n_trounce(omObjData *obj, f32 x, f32 y, f32 z) {
     Hu3DMotionTimeSet(obj->model[4], 0.0f);
 }
 
-void func_80108F98_bounce_n_trounce(omObjData *obj) {
+// Shows the landing effect.
+void bounceNTrounce_ShowLandEffect(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[6], 4, 0);
     Hu3DModelPosSet(obj->model[6], obj->trans.x, obj->trans.y + 5.0f, obj->trans.z);
     Hu3DMotionAttrChange(obj->model[6], 3, 0);
     Hu3DMotionTimeSet(obj->model[6], 0.0f);
 }
 
-typedef struct BntAiWork {
-    /* 0x00 */ u16 player;
-    /* 0x02 */ u16 state;
-    /* 0x04 */ u16 kind;
-    /* 0x06 */ char unk06[4];
-    /* 0x0A */ u16 canHit;
-    /* 0x0C */ char unk0C[0x10];
-    /* 0x1C */ omObjData *attacker;
-    /* 0x20 */ char unk20[0x5E];
-    /* 0x7E */ u16 escaping;
-    /* 0x80 */ f32 destX;
-    /* 0x84 */ f32 destY;
-    /* 0x88 */ f32 destZ;
-    /* 0x8C */ f32 targetX;
-    /* 0x90 */ f32 targetY;
-    /* 0x94 */ f32 targetZ;
-    /* 0x98 */ u16 cell;
-    /* 0x9A */ char unk9A[2];
-    /* 0x9C */ omObjData *target;
-    /* 0xA0 */ u16 action;
-    /* 0xA2 */ u16 mayGiveUp;
-    /* 0xA4 */ u16 nextAction;
-    /* 0xA6 */ u16 wait;
-} BntAiWork;
-extern Vec D_8010ABEC_bounce_n_trounce[];
-extern Vec D_8010ABF0_bounce_n_trounce[];
-extern Vec D_8010ABF4_bounce_n_trounce[];
-extern omObjData **D_8010AED8_bounce_n_trounce;
-s16 func_80109A00_bounce_n_trounce(omObjData *obj);
-void func_80109478_bounce_n_trounce(omObjData *obj);
-
-void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 *buttons) {
-    BntAiWork *work = obj->data;
-    BntAiWork *other;
+// Makes a COM player's stick and buttons.
+void bounceNTrounce_ComInput(omObjData *obj, s8 *stickX, s8 *stickY, u16 *buttons) {
+    BounceComView *work = obj->data;
+    BounceComView *other;
     u16 cell;
     u16 chance;
     f32 dist;
@@ -1385,25 +1114,25 @@ void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 
     *stickY = 0;
     *stickX = 0;
     *buttons = 0;
-    if (work->attacker != NULL && (((BntAiWork *)work->attacker->data)->state == 1 || ((BntAiWork *)work->attacker->data)->state == 2) && work->escaping == 0) {
-        cell = func_80109A00_bounce_n_trounce(obj);
-        work->escaping = 1;
+    if (work->groundBlock != NULL && (((BounceComView *)work->groundBlock->data)->state == 1 || ((BounceComView *)work->groundBlock->data)->state == 2) && work->avoidF == 0) {
+        cell = bounceNTrounce_ComFindBlock(obj);
+        work->avoidF = 1;
         work->action = 1;
-        work->destX = D_8010ABEC_bounce_n_trounce[cell].x;
-        work->destY = D_8010ABF0_bounce_n_trounce[cell].x;
-        work->destZ = D_8010ABF4_bounce_n_trounce[cell].x;
+        work->destX = bounceNTrounce_BlockPos[cell].x;
+        work->destY = bounceNTrounce_BlockPosY[cell].x;
+        work->destZ = bounceNTrounce_BlockPosZ[cell].x;
     }
     if (work->action == 0) {
-        func_80109478_bounce_n_trounce(obj);
+        bounceNTrounce_ComChooseAction(obj);
     }
     switch (work->action) {
         case 1:
-            if (func_8010AAE0_bounce_n_trounce(obj->trans.x, obj->trans.z, work->destX, work->destZ) < 60.0f) {
+            if (bounceNTrounce_GetDistance(obj->trans.x, obj->trans.z, work->destX, work->destZ) < 60.0f) {
                 work->action = 0;
-                work->escaping = 0;
+                work->avoidF = 0;
                 return;
             }
-            if (work->kind == 2) {
+            if (work->anim == 2) {
                 *buttons |= 0x8000;
             }
             angle = atan2df(work->destZ - obj->trans.z, work->destX - obj->trans.x) + CRot.y;
@@ -1419,8 +1148,8 @@ void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 
             return;
         case 3:
             other = work->target->data;
-            if (work->mayGiveUp == 1) {
-                switch (GwPlayer[work->player].cpu_difficulty) {
+            if (work->attackedF == 1) {
+                switch (GwPlayer[work->playerNo].cpu_difficulty) {
                     case 0:
                         chance = 100;
                         break;
@@ -1436,10 +1165,10 @@ void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 
                 }
                 if (rand8() < chance) {
                     work->action = 0;
-                    work->mayGiveUp = 0;
+                    work->attackedF = 0;
                 }
             }
-            if (other->attacker == NULL) {
+            if (other->groundBlock == NULL) {
                 work->action = 0;
                 return;
             }
@@ -1447,14 +1176,14 @@ void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 
                 work->action = 0;
                 return;
             }
-            dist = func_8010AAE0_bounce_n_trounce(work->target->trans.x, work->target->trans.z, obj->trans.x, obj->trans.z);
+            dist = bounceNTrounce_GetDistance(work->target->trans.x, work->target->trans.z, obj->trans.x, obj->trans.z);
             if (dist < 80.0f && work->state != 1) {
                 work->action = 0;
             }
-            if (dist < 150.0f && work->canHit != 0) {
+            if (dist < 150.0f && work->jumpChain != 0) {
                 *buttons |= 0x2000;
             }
-            if (dist < 400.0f && work->kind == 2) {
+            if (dist < 400.0f && work->anim == 2) {
                 *buttons |= 0x8000;
             }
             angle = atan2df(work->target->trans.z - obj->trans.z, work->target->trans.x - obj->trans.x) + CRot.y;
@@ -1462,7 +1191,7 @@ void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 
             *stickY = -sindf(angle) * 80.0f;
             break;
         case 5:
-            if (func_8010AAE0_bounce_n_trounce(obj->trans.x, obj->trans.z, work->destX, work->destZ) < 100.0f) {
+            if (bounceNTrounce_GetDistance(obj->trans.x, obj->trans.z, work->destX, work->destZ) < 100.0f) {
                 work->action = work->nextAction;
                 return;
             }
@@ -1471,11 +1200,11 @@ void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 
             *stickY = -sindf(angle) * 80.0f;
             break;
         case 4:
-            if (((BntAiWork *)D_8010AED8_bounce_n_trounce[work->cell]->data)->state != 0) {
+            if (((BounceComView *)bounceNTrounce_Blocks[work->cell]->data)->state != 0) {
                 work->action = 0;
                 return;
             }
-            if (func_8010AAE0_bounce_n_trounce(obj->trans.x, obj->trans.z, work->targetX, work->targetZ) < 100.0f) {
+            if (bounceNTrounce_GetDistance(obj->trans.x, obj->trans.z, work->targetX, work->targetZ) < 100.0f) {
                 work->action = 0;
                 return;
             }
@@ -1486,9 +1215,8 @@ void func_80109018_bounce_n_trounce(omObjData *obj, s8 *stickX, s8 *stickY, u16 
     }
 }
 
-s32 func_80109804_bounce_n_trounce(omObjData *, s32);
-
-void func_80109478_bounce_n_trounce(omObjData *obj) {
+// Picks what a COM player does next, weighted by difficulty.
+void bounceNTrounce_ComChooseAction(omObjData *obj) {
     omObjData *targets[4];
     s16 cells[9];
     u16 actions[4][8] = {
@@ -1497,7 +1225,7 @@ void func_80109478_bounce_n_trounce(omObjData *obj) {
         { 2, 3, 2, 3, 2, 3, 4, 3 },
         { 2, 3, 3, 3, 2, 3, 3, 3 },
     };
-    BntAiWork *work;
+    BounceComView *work;
     omObjData *other;
     s16 count;
     s32 n;
@@ -1505,7 +1233,7 @@ void func_80109478_bounce_n_trounce(omObjData *obj) {
     s32 i;
 
     work = obj->data;
-    work->action = actions[GwPlayer[work->player].cpu_difficulty][rand8() & 7];
+    work->action = actions[GwPlayer[work->playerNo].cpu_difficulty][rand8() & 7];
     while (TRUE) {
         switch (work->action) {
             case 2:
@@ -1514,9 +1242,9 @@ void func_80109478_bounce_n_trounce(omObjData *obj) {
             case 3:
                 n = 0;
                 for (i = 0; i < 4; i++) {
-                    if (i != work->player) {
-                        other = D_8010AEDC_bounce_n_trounce[i];
-                        if (((BntAiWork *)other->data)->state < 2) {
+                    if (i != work->playerNo) {
+                        other = bounceNTrounce_Players[i];
+                        if (((BounceComView *)other->data)->state < 2) {
                             targets[n++] = other;
                         }
                     }
@@ -1530,12 +1258,12 @@ void func_80109478_bounce_n_trounce(omObjData *obj) {
                 } else {
                     work->target = targets[rand8() % n];
                 }
-                func_80109804_bounce_n_trounce(obj, 3);
+                bounceNTrounce_ComRoute(obj, 3);
                 return;
             case 4:
                 count = 0;
                 for (i = 0; i < 9; i++) {
-                    if (((BntAiWork *)D_8010AED8_bounce_n_trounce[i]->data)->state == 0) {
+                    if (((BounceComView *)bounceNTrounce_Blocks[i]->data)->state == 0) {
                         cells[count++] = i;
                     }
                 }
@@ -1544,22 +1272,21 @@ void func_80109478_bounce_n_trounce(omObjData *obj) {
                 } else {
                     cell = cells[rand8() % count];
                 }
-                work->target = D_8010AED8_bounce_n_trounce[cell];
-                work->targetX = D_8010ABEC_bounce_n_trounce[cell].x;
-                work->targetY = D_8010ABF0_bounce_n_trounce[cell].x;
-                work->targetZ = D_8010ABF4_bounce_n_trounce[cell].x;
+                work->target = bounceNTrounce_Blocks[cell];
+                work->targetX = bounceNTrounce_BlockPos[cell].x;
+                work->targetY = bounceNTrounce_BlockPosY[cell].x;
+                work->targetZ = bounceNTrounce_BlockPosZ[cell].x;
                 work->cell = cell;
                 return;
         }
     }
 }
 
-s16 func_8010AB1C_bounce_n_trounce(f32 x, f32 z);
-
-s32 func_80109804_bounce_n_trounce(omObjData *obj, s32 nextAction) {
-    BntAiWork *work = obj->data;
-    s16 cell = func_8010AB1C_bounce_n_trounce(obj->trans.x, obj->trans.z);
-    s16 target = func_8010AB1C_bounce_n_trounce(work->target->trans.x, work->target->trans.z);
+// Sends a COM player through the block in between if it is not shaking.
+s32 bounceNTrounce_ComRoute(omObjData *obj, s32 nextAction) {
+    BounceComView *work = obj->data;
+    s16 cell = bounceNTrounce_GetBlockAt(obj->trans.x, obj->trans.z);
+    s16 target = bounceNTrounce_GetBlockAt(work->target->trans.x, work->target->trans.z);
     s16 mid;
 
     if (abs(cell - target) == 1 || abs(cell - target) == 3) {
@@ -1571,45 +1298,46 @@ s32 func_80109804_bounce_n_trounce(omObjData *obj, s32 nextAction) {
         }
         if (cell - target == -2) {
             mid = cell + 1;
-            if (((BounceTrounceWork48 *)D_8010AED8_bounce_n_trounce[mid]->data)->state != 1) {
+            if (((BounceStateView *)bounceNTrounce_Blocks[mid]->data)->state != 1) {
                 work->action = 5;
                 work->nextAction = nextAction;
-                work->destX = D_8010ABEC_bounce_n_trounce[mid].x;
-                work->destY = D_8010ABF0_bounce_n_trounce[mid].x;
-                work->destZ = D_8010ABF4_bounce_n_trounce[mid].x;
+                work->destX = bounceNTrounce_BlockPos[mid].x;
+                work->destY = bounceNTrounce_BlockPosY[mid].x;
+                work->destZ = bounceNTrounce_BlockPosZ[mid].x;
             }
         } else if (cell - target == -6) {
             mid = cell + 3;
-            if (((BounceTrounceWork48 *)D_8010AED8_bounce_n_trounce[mid]->data)->state != 1) {
+            if (((BounceStateView *)bounceNTrounce_Blocks[mid]->data)->state != 1) {
                 work->action = 5;
                 work->nextAction = nextAction;
-                work->destX = D_8010ABEC_bounce_n_trounce[mid].x;
-                work->destY = D_8010ABF0_bounce_n_trounce[mid].x;
-                work->destZ = D_8010ABF4_bounce_n_trounce[mid].x;
+                work->destX = bounceNTrounce_BlockPos[mid].x;
+                work->destY = bounceNTrounce_BlockPosY[mid].x;
+                work->destZ = bounceNTrounce_BlockPosZ[mid].x;
             }
         } else if (cell - target == 2) {
             mid = cell - 1;
-            if (((BounceTrounceWork48 *)D_8010AED8_bounce_n_trounce[mid]->data)->state != 1) {
+            if (((BounceStateView *)bounceNTrounce_Blocks[mid]->data)->state != 1) {
                 work->action = 5;
                 work->nextAction = nextAction;
-                work->destX = D_8010ABEC_bounce_n_trounce[mid].x;
-                work->destY = D_8010ABF0_bounce_n_trounce[mid].x;
-                work->destZ = D_8010ABF4_bounce_n_trounce[mid].x;
+                work->destX = bounceNTrounce_BlockPos[mid].x;
+                work->destY = bounceNTrounce_BlockPosY[mid].x;
+                work->destZ = bounceNTrounce_BlockPosZ[mid].x;
             }
         } else if (cell - target == 6) {
             mid = cell - 3;
-            if (((BounceTrounceWork48 *)D_8010AED8_bounce_n_trounce[mid]->data)->state != 1) {
+            if (((BounceStateView *)bounceNTrounce_Blocks[mid]->data)->state != 1) {
                 work->action = 5;
                 work->nextAction = nextAction;
-                work->destX = D_8010ABEC_bounce_n_trounce[mid].x;
-                work->destY = D_8010ABF0_bounce_n_trounce[mid].x;
-                work->destZ = D_8010ABF4_bounce_n_trounce[mid].x;
+                work->destX = bounceNTrounce_BlockPos[mid].x;
+                work->destY = bounceNTrounce_BlockPosY[mid].x;
+                work->destZ = bounceNTrounce_BlockPosZ[mid].x;
             }
         }
     }
 }
 
-s16 func_80109A00_bounce_n_trounce(omObjData *obj) {
+// Returns the last solid block in the list. The distance does not narrow it.
+s16 bounceNTrounce_ComFindBlock(omObjData *obj) {
     f32 dist[9]; /* unused, but the original stack frame has room for it */
     f32 maxDist = 1000000.0f;
     f32 dx;
@@ -1618,10 +1346,10 @@ s16 func_80109A00_bounce_n_trounce(omObjData *obj) {
     s32 found;
     found = 0;
     for (i = 0; i < 9; i++) {
-        if (((u16 *)D_8010AED8_bounce_n_trounce[i]->data)[1] == 0) {
-            dx = obj->trans.x - D_8010ABEC_bounce_n_trounce[i].x;
+        if (((u16 *)bounceNTrounce_Blocks[i]->data)[1] == 0) {
+            dx = obj->trans.x - bounceNTrounce_BlockPos[i].x;
             dx = dx * dx;
-            dz = obj->trans.z - D_8010ABEC_bounce_n_trounce[i].z;
+            dz = obj->trans.z - bounceNTrounce_BlockPos[i].z;
             dz = dz * dz;
             if (HuSqrtf(dx + dz) < maxDist) {
                 found = i;
@@ -1631,76 +1359,73 @@ s16 func_80109A00_bounce_n_trounce(omObjData *obj) {
     return found;
 }
 
-extern u16 D_8010AD84_bounce_n_trounce;
-extern u16 D_8010AD86_bounce_n_trounce;
-void func_80106F78_bounce_n_trounce(omObjData *obj);
-
-void func_80109AF0_bounce_n_trounce(omObjData *obj) {
+// Scripted opening: everyone jumps and spins, then play starts.
+void bounceNTrounce_UpdateOpening(omObjData *obj) {
     omObjData *player;
-    BntPlayerWork *work;
+    BounceFallView *work;
     f32 angle;
     s32 i;
 
-    switch ((u16)D_8010AEC8_bounce_n_trounce) {
+    switch ((u16)bounceNTrounce_OpeningStep) {
         case 0:
             WipeCreateIn(0xFF, 16);
-            D_8010AEC8_bounce_n_trounce = 1;
+            bounceNTrounce_OpeningStep = 1;
             break;
         case 1:
             if (WipeStatGet() == 0) {
-                D_8010AEC8_bounce_n_trounce = 2;
+                bounceNTrounce_OpeningStep = 2;
             }
             break;
         case 2:
-            player = D_8010AEDC_bounce_n_trounce[0];
+            player = bounceNTrounce_Players[0];
             work = player->data;
-            if (work->kind == 2) {
-                if (++D_8010AD86_bounce_n_trounce == 6) {
-                    D_8010AD84_bounce_n_trounce = 1;
+            if (work->anim == 2) {
+                if (++bounceNTrounce_OpeningTimer == 6) {
+                    bounceNTrounce_OpeningJumpF = 1;
                 }
             }
             for (i = 0; i < 4; i++) {
-                player = D_8010AEDC_bounce_n_trounce[i];
+                player = bounceNTrounce_Players[i];
                 work = player->data;
-                if (work->kind == 2 && D_8010AD84_bounce_n_trounce == 1) {
-                    D_8010ABE0_bounce_n_trounce[i] |= 0x8000;
+                if (work->anim == 2 && bounceNTrounce_OpeningJumpF == 1) {
+                    bounceNTrounce_OpeningButtons[i] |= 0x8000;
                 }
             }
-            if (D_8010AD84_bounce_n_trounce == 1) {
-                D_8010AEC8_bounce_n_trounce = 3;
+            if (bounceNTrounce_OpeningJumpF == 1) {
+                bounceNTrounce_OpeningStep = 3;
             }
             break;
         case 3:
-            if (D_8010AEDC_bounce_n_trounce[0]->trans.y > 500.0f) {
+            if (bounceNTrounce_Players[0]->trans.y > 500.0f) {
                 for (i = 0; i < 4; i++) {
-                    D_8010ABE0_bounce_n_trounce[i] |= 0x2000;
+                    bounceNTrounce_OpeningButtons[i] |= 0x2000;
                 }
-                D_8010AEC8_bounce_n_trounce = 4;
+                bounceNTrounce_OpeningStep = 4;
             }
             break;
         case 4:
-            player = D_8010AEDC_bounce_n_trounce[0];
+            player = bounceNTrounce_Players[0];
             work = player->data;
-            if (work->kind == 2) {
+            if (work->anim == 2) {
                 for (i = 0; i < 4; i++) {
-                    player = D_8010AEDC_bounce_n_trounce[i];
+                    player = bounceNTrounce_Players[i];
                     work = player->data;
                     player->rot.y = atan2df(-player->trans.x, -player->trans.z);
                     angle = player->rot.y - 180.0f;
                     work->knockX = sindf(angle) * 30.0f;
                     work->knockZ = cosdf(angle) * 30.0f;
                     work->knockDamp = 0.925f;
-                    work->knocked = 1;
-                    work->canHit = 0;
+                    work->knockedF = 1;
+                    work->jumpChain = 0;
                     player->func = NULL;
                     omVibrate(work->player, 2, 2, 20);
                 }
-                D_8010AEC8_bounce_n_trounce = 5;
+                bounceNTrounce_OpeningStep = 5;
             }
             break;
         case 5:
             for (i = 0; i < 4; i++) {
-                player = D_8010AEDC_bounce_n_trounce[i];
+                player = bounceNTrounce_Players[i];
                 work = player->data;
                 player->trans.x += work->knockX;
                 player->trans.z += work->knockZ;
@@ -1716,33 +1441,24 @@ void func_80109AF0_bounce_n_trounce(omObjData *obj) {
                     work->knockZ = 0.0f;
                 }
                 if (work->knockX == 0.0f && work->knockZ == 0.0f) {
-                    D_8010AEC8_bounce_n_trounce = 6;
+                    bounceNTrounce_OpeningStep = 6;
                     HuAudSeqPlay(0x37);
                 }
             }
             break;
         case 6:
             for (i = 0; i < 4; i++) {
-                D_8010AEDC_bounce_n_trounce[i]->func = func_80106F78_bounce_n_trounce;
+                bounceNTrounce_Players[i]->func = bounceNTrounce_UpdatePlayer;
             }
             omDelObj(obj);
-            D_8010AEC0_bounce_n_trounce = NULL;
+            bounceNTrounce_OpeningObj = NULL;
             MgFlowStateSet(1);
             break;
     }
 }
 
-extern s8 D_8010ABB6_bounce_n_trounce;
-extern u8 D_8010ABC8_bounce_n_trounce[];
-extern u16 D_8010AD88_bounce_n_trounce;
-extern u16 D_8010AD8A_bounce_n_trounce;
-extern u16 D_8010AEB0_bounce_n_trounce;
-extern u16 D_8010AEB2_bounce_n_trounce;
-extern f32 D_8010AEB4_bounce_n_trounce;
-extern f32 D_8010AEB8_bounce_n_trounce;
-extern u16 D_8010AEBE_bounce_n_trounce;
-
-void func_80109F68_bounce_n_trounce(omObjData *obj) {
+// Decides the winner, zooms in and plays the ending.
+void bounceNTrounce_UpdateEnding(omObjData *obj) {
     omObjData *player;
     omObjData *target;
     omObjData **list;
@@ -1750,82 +1466,82 @@ void func_80109F68_bounce_n_trounce(omObjData *obj) {
     f32 diff;
     s32 i;
 
-    switch ((u16)D_8010AECA_bounce_n_trounce) {
+    switch ((u16)bounceNTrounce_EndingStep) {
         case 0:
-            D_8010AED4_bounce_n_trounce->work[0] = 0;
-            D_8010AEB0_bounce_n_trounce = 45;
-            D_8010AECA_bounce_n_trounce = 1;
+            bounceNTrounce_CameraObj->work[0] = 0;
+            bounceNTrounce_EndingTimer = 45;
+            bounceNTrounce_EndingStep = 1;
             for (i = 0; i < 4; i++) {
-                ((BounceWork *)D_8010AEDC_bounce_n_trounce[i]->data)->unk74 = 50.0f;
+                ((BouncePlayerWork *)bounceNTrounce_Players[i]->data)->bodyRadius = 50.0f;
             }
             break;
         case 1:
-            if (D_8010AEB0_bounce_n_trounce == 0) {
-                if (D_8010AD88_bounce_n_trounce == 1) {
-                    D_8010AECA_bounce_n_trounce = D_8010AEB2_bounce_n_trounce;
+            if (bounceNTrounce_EndingTimer == 0) {
+                if (bounceNTrounce_ResultSetF == 1) {
+                    bounceNTrounce_EndingStep = bounceNTrounce_EndingNextStep;
                 }
             } else {
-                D_8010AEB0_bounce_n_trounce--;
+                bounceNTrounce_EndingTimer--;
             }
-            if (D_8010AD88_bounce_n_trounce == 0) {
-                if (D_8010AEBC_bounce_n_trounce != 0) {
-                    if ((u16)func_80108994_bounce_n_trounce() == 1) {
-                        if (D_8010AEBC_bounce_n_trounce == 1) {
+            if (bounceNTrounce_ResultSetF == 0) {
+                if (bounceNTrounce_PlayersLeft != 0) {
+                    if ((u16)bounceNTrounce_SendToEndSpots() == 1) {
+                        if (bounceNTrounce_PlayersLeft == 1) {
                             for (i = 0; i < 4; i++) {
-                                if (((BounceWork *)D_8010AEDC_bounce_n_trounce[i]->data)->unk02 == 4) {
-                                    D_8010AEBE_bounce_n_trounce = i;
-                                    D_8010ABC8_bounce_n_trounce[0] = D_8010AEBE_bounce_n_trounce;
-                                    D_8010AEB2_bounce_n_trounce = 3;
-                                    D_8010AD88_bounce_n_trounce = 1;
+                                if (((BouncePlayerWork *)bounceNTrounce_Players[i]->data)->state == 4) {
+                                    bounceNTrounce_WinnerNo = i;
+                                    bounceNTrounce_FlowWinner[0] = bounceNTrounce_WinnerNo;
+                                    bounceNTrounce_EndingNextStep = 3;
+                                    bounceNTrounce_ResultSetF = 1;
                                 }
                             }
                         } else {
-                            D_8010ABB6_bounce_n_trounce = 4;
-                            D_8010AEB2_bounce_n_trounce = 2;
-                            D_8010AD88_bounce_n_trounce = 1;
+                            bounceNTrounce_FlowResultType = 4;
+                            bounceNTrounce_EndingNextStep = 2;
+                            bounceNTrounce_ResultSetF = 1;
                         }
                     }
                 } else {
-                    D_8010ABB6_bounce_n_trounce = 4;
-                    D_8010AEB2_bounce_n_trounce = 2;
-                    D_8010AD88_bounce_n_trounce = 1;
+                    bounceNTrounce_FlowResultType = 4;
+                    bounceNTrounce_EndingNextStep = 2;
+                    bounceNTrounce_ResultSetF = 1;
                 }
             }
             break;
         case 2:
             MgFlowStateSet(4);
             for (i = 0; i < 4; i++) {
-                list = D_8010AEDC_bounce_n_trounce;
+                list = bounceNTrounce_Players;
                 // target holds the address of list[i] first, then the object itself
                 target = (omObjData *)(i * 4);
                 target = (omObjData *)((s32)target + (s32)list);
                 target = *(omObjData **)target;
-                if (((BounceWork *)target->data)->unk02 == 4) {
+                if (((BouncePlayerWork *)target->data)->state == 4) {
                     Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[5]].unk02, 0, 6, 0);
                 }
             }
-            D_8010AECA_bounce_n_trounce = 6;
+            bounceNTrounce_EndingStep = 6;
             break;
         case 3:
-            player = D_8010AEDC_bounce_n_trounce[D_8010AEBE_bounce_n_trounce];
-            D_8010AEB8_bounce_n_trounce = 1350.0f;
+            player = bounceNTrounce_Players[bounceNTrounce_WinnerNo];
+            bounceNTrounce_ZoomTarget = 1350.0f;
             dist = HuSqrtf(player->trans.x * player->trans.x + player->trans.z * player->trans.z);
             if (dist > 560.0f && (player->trans.z > 0.0f || player->trans.x > 0.0f)) {
-                D_8010AEB8_bounce_n_trounce += (dist - 560.0f) / 113.0f * 400.0f;
+                bounceNTrounce_ZoomTarget += (dist - 560.0f) / 113.0f * 400.0f;
             }
-            D_8010AEB4_bounce_n_trounce = (D_8010AEB8_bounce_n_trounce - CZoom) / 30.0f;
-            target = D_8010AEDC_bounce_n_trounce[D_8010AEBE_bounce_n_trounce];
+            bounceNTrounce_ZoomStep = (bounceNTrounce_ZoomTarget - CZoom) / 30.0f;
+            target = bounceNTrounce_Players[bounceNTrounce_WinnerNo];
             Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[2]].unk02, 0, 6, 0);
-            D_8010AECA_bounce_n_trounce = 4;
+            bounceNTrounce_EndingStep = 4;
             break;
         case 4:
-            CZoom += D_8010AEB4_bounce_n_trounce;
-            if (CZoom < D_8010AEB8_bounce_n_trounce) {
-                CZoom = D_8010AEB8_bounce_n_trounce;
-                D_8010AECA_bounce_n_trounce = 5;
+            CZoom += bounceNTrounce_ZoomStep;
+            if (CZoom < bounceNTrounce_ZoomTarget) {
+                CZoom = bounceNTrounce_ZoomTarget;
+                bounceNTrounce_EndingStep = 5;
             }
-            if (D_8010AD8A_bounce_n_trounce == 0) {
-                player = D_8010AEDC_bounce_n_trounce[D_8010AEBE_bounce_n_trounce];
+            if (bounceNTrounce_WinnerTurnedF == 0) {
+                player = bounceNTrounce_Players[bounceNTrounce_WinnerNo];
                 if (player->rot.y >= 360.0f) {
                     player->rot.y -= 360.0f;
                 }
@@ -1852,34 +1568,35 @@ void func_80109F68_bounce_n_trounce(omObjData *obj) {
                 Hu3DModelRotSet(player->model[1], player->rot.x, player->rot.y, player->rot.z);
                 if (fabs(player->rot.y - (CRot.y + 0.0f)) < 0.1f) {
                     Hu3DMotionShiftSet(player->model[1], HmfModelData[player->motion[1]].unk02, 0, 6, 0);
-                    D_8010AD8A_bounce_n_trounce = 1;
+                    bounceNTrounce_WinnerTurnedF = 1;
                 }
             }
             break;
         case 5:
-            target = D_8010AEDC_bounce_n_trounce[D_8010AEBE_bounce_n_trounce];
+            target = bounceNTrounce_Players[bounceNTrounce_WinnerNo];
             Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[4]].unk02, 0, 6, 0);
             MgFlowStateSet(4);
-            CharVoicePlay(D_800A178C_main[GwPlayer[D_8010AEBE_bounce_n_trounce].chr][0] | 0x2F);
-            GwPlayer[D_8010AEBE_bounce_n_trounce].bonusCoin = 10;
-            D_8010AECA_bounce_n_trounce = 6;
+            CharVoicePlay(D_800A178C_main[GwPlayer[bounceNTrounce_WinnerNo].chr][0] | 0x2F);
+            GwPlayer[bounceNTrounce_WinnerNo].bonusCoin = 10;
+            bounceNTrounce_EndingStep = 6;
             break;
         case 6:
             omDelObj(obj);
-            D_8010AEC4_bounce_n_trounce = NULL;
+            bounceNTrounce_EndingObj = NULL;
             break;
     }
 }
 
-void func_8010A664_bounce_n_trounce(omObjData *obj) {
+// Zooms out to follow the highest player.
+void bounceNTrounce_UpdateCameraZoom(omObjData *obj) {
     s32 i;
     f32 maxY;
 
     if (obj->work[0] != 0) {
         maxY = 0.0f;
         for (i = 0; i < 4; i++) {
-            if (maxY < D_8010AEDC_bounce_n_trounce[i]->trans.y) {
-                maxY = D_8010AEDC_bounce_n_trounce[i]->trans.y;
+            if (maxY < bounceNTrounce_Players[i]->trans.y) {
+                maxY = bounceNTrounce_Players[i]->trans.y;
             }
         }
         if (maxY > 300.0f) {
@@ -1894,27 +1611,11 @@ void func_8010A664_bounce_n_trounce(omObjData *obj) {
     }
 }
 
-typedef struct BntParticle {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ f32 fade;
-    /* 0x08 */ f32 alpha;
-    /* 0x0C */ Vec pos;
-    /* 0x18 */ Vec vel;
-    /* 0x24 */ Vec decel;
-} BntParticle; // sizeof 0x30
-typedef struct BntParticleSys {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 time;
-    /* 0x04 */ char unk04[0x54];
-    /* 0x58 */ BntParticle *particles;
-} BntParticleSys;
-extern omObjData **D_8010AED8_bounce_n_trounce;
-s16 func_8010AB1C_bounce_n_trounce(f32 x, f32 z);
-
-void func_8010A740_bounce_n_trounce(s16 model) {
+// Moves a trail's particles and drops those inside a block.
+void bounceNTrounce_UpdateTrail(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
-    BntParticleSys *sys = (BntParticleSys *)HmfModelData[model].unkBC;
-    BntParticle *particle = sys->particles;
+    BounceParticleSys *sys = (BounceParticleSys *)HmfModelData[model].unkBC;
+    BounceParticle *particle = sys->particles;
     s16 i;
     s32 cell;
 
@@ -1930,9 +1631,9 @@ void func_8010A740_bounce_n_trounce(s16 model) {
             if (particle->alpha < 0.0f) {
                 particle->alpha = 0.0f;
             }
-            cell = func_8010AB1C_bounce_n_trounce(particle->pos.x, particle->pos.z);
+            cell = bounceNTrounce_GetBlockAt(particle->pos.x, particle->pos.z);
             if (cell >= 0 && cell < 9) {
-                if (D_8010AED8_bounce_n_trounce[cell]->trans.y > particle->pos.y && D_8010AED8_bounce_n_trounce[cell]->trans.y - 300.0f < particle->pos.y) {
+                if (bounceNTrounce_Blocks[cell]->trans.y > particle->pos.y && bounceNTrounce_Blocks[cell]->trans.y - 300.0f < particle->pos.y) {
                     particle->alpha = 0.0f;
                 }
             }
@@ -1941,13 +1642,14 @@ void func_8010A740_bounce_n_trounce(s16 model) {
     sys->time++;
 }
 
-void func_8010A8F0_bounce_n_trounce(omObjData *obj) {
+// Adds trail particles around a spinning player.
+void bounceNTrounce_EmitTrail(omObjData *obj) {
     omObjData *player = (omObjData *)obj->work[1];
-    BounceWork *playerWork = player->data;
-    BounceArrowData *work;
+    BouncePlayerWork *playerWork = player->data;
+    BounceEmitterWork *work;
     HmfData *hmf;
-    BounceRibbonBC *bc;
-    BounceRibbonPoint *pt;
+    BounceParticleSysView *bc;
+    BounceParticleView *pt;
     f32 angle;
     f32 speed;
     s32 i;
@@ -1960,44 +1662,46 @@ void func_8010A8F0_bounce_n_trounce(omObjData *obj) {
         return;
     }
     work = obj->data;
-    bc = (BounceRibbonBC *)HmfModelData[player->model[5]].unkBC;
+    bc = (BounceParticleSysView *)HmfModelData[player->model[5]].unkBC;
     hmf = HmfModelData[player->model[5]].hmf;
-    pt = bc->unk58;
+    pt = bc->particles;
     for (i = 0; i < hmf->unk1A; i++, pt++) {
-        if (pt->unk08 <= 0.0f) {
+        if (pt->alpha <= 0.0f) {
             break;
         }
     }
     if (i != hmf->unk1A) {
-        obj->work[2] = (u16)work->unk00;
-        angle = work->unk04;
-        work->unk04 += work->unk08;
-        if (work->unk04 >= 360.0f) {
-            work->unk04 -= 360.0f;
+        obj->work[2] = (u16)work->interval;
+        angle = work->angle;
+        work->angle += work->angleStep;
+        if (work->angle >= 360.0f) {
+            work->angle -= 360.0f;
         }
-        pt->unk0C = player->trans.x;
-        pt->unk10 = player->trans.y + 120.0f;
-        pt->unk14 = player->trans.z;
-        speed = playerWork->unk44 / 7.0f;
+        pt->posX = player->trans.x;
+        pt->posY = player->trans.y + 120.0f;
+        pt->posZ = player->trans.z;
+        speed = playerWork->spin / 7.0f;
         if (speed < 10.0f) {
             speed = 10.0f;
         }
-        pt->unk18 = sindf(angle) * speed;
-        pt->unk20 = cosdf(angle) * speed;
-        pt->unk1C = -10.0f;
-        pt->unk24 = 0.95f;
-        pt->unk2C = 0.95f;
-        pt->unk28 = 1.05f;
-        pt->unk04 = -0.22f;
-        pt->unk08 = 10.0f;
+        pt->velX = sindf(angle) * speed;
+        pt->velZ = cosdf(angle) * speed;
+        pt->velY = -10.0f;
+        pt->decelX = 0.95f;
+        pt->decelZ = 0.95f;
+        pt->decelY = 1.05f;
+        pt->fade = -0.22f;
+        pt->alpha = 10.0f;
     }
 }
 
-f32 func_8010AAE0_bounce_n_trounce(f32 x1, f32 z1, f32 x2, f32 z2) {
+// Distance between two points on the floor.
+f32 bounceNTrounce_GetDistance(f32 x1, f32 z1, f32 x2, f32 z2) {
     return HuSqrtf((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2));
 }
 
-s16 func_8010AB1C_bounce_n_trounce(f32 x, f32 z) {
+// Block number under a position, or -1.
+s16 bounceNTrounce_GetBlockAt(f32 x, f32 z) {
     s16 index;
 
     x += 450.0f;

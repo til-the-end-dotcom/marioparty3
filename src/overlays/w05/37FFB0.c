@@ -389,8 +389,8 @@ void MB5Ev_StarGuideIn(void) {
     omDelPrcObj(NULL);
 }
 
-// Waits for the guide's scale animation to finish.
-void MB5Ev_StarGuideScaleWait(omObjData **arg) {
+// Makes the guide hop and waits until it has landed.
+void MB5Ev_StarGuideJumpWait(omObjData **arg) {
     omObjData *s0 = *arg;
 
     s0->scale.y = 4.0f;
@@ -420,7 +420,7 @@ void MB5Ev_StarMapView(void) {
     }
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    MB5Ev_StarGuideScaleWait((omObjData **)data);
+    MB5Ev_StarGuideJumpWait((omObjData **)data);
     HuWinMesSet(
         data->amount,
         (loc->current_star_spawn == 0 && GWBoardFlagCheck(4) == 0)
@@ -733,7 +733,7 @@ s32 MB5_ComShopEnterChoice(void) {
     HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Computer player: decides whether Boo should take coins, a star, or nothing.
+// Computer player: decides whether to ask Boo for a star (1), coins (0) or nothing (2).
 void MB5_ComTeresaTypeCalc(void) {
     s32 i;
     s32 cur = GwSystem.current_player_index;
@@ -1096,7 +1096,7 @@ void MB5_TeresaGuideCreateAll(void) {
     }
 }
 
-// Shows one coin model per 10 coins in the bank, up to 5 at each bank.
+// Shows one coin in each bank pile for every ten coins banked (five at most).
 void MB5_BankCoinUpdate(void) {
     s32 count;
     s32 i;
@@ -1729,7 +1729,7 @@ s32 MB5Ev_ChoiceGet(s32 comMode, s32 comChoice) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Shows a message in a window and closes it.
+// Shows a message in a window, waits for the player, then closes the window.
 void MB5Ev_MesWinShow(s16 winType, s32 mesId, s16 winArg, s32 playerIndex) {
     s16 size[2];
     s16 winId;
@@ -2609,6 +2609,7 @@ end:
     HuPrcSleep(10);
 }
 
+// Fades a model in.
 void MB5Ev_TeresaFadeIn(Object *model) {
     s32 i;
 
@@ -2622,6 +2623,7 @@ void MB5Ev_TeresaFadeIn(Object *model) {
     Hu3DModelTPLvlSet(model->omObj2->model[0], 0xFF);
 }
 
+// Fades a model out and hides it.
 void MB5Ev_TeresaFadeOut(Object *model) {
     s32 i;
 
@@ -2706,6 +2708,7 @@ s32 MB5Ev_TeresaStarSteal(s32 playerIndex) {
     return !hasRareItem;
 }
 
+// Process: closes the message window and removes it.
 void MB5Ev_MesWinCloseProc(void) {
     MBWinCloseKill();
     omDelPrcObj(NULL);
@@ -3474,6 +3477,7 @@ omObjData *MB5Ev_SparkleCreate(Vec *pos, f32 grow, f32 fade, s16 killWhenDone, V
     return obj;
 }
 
+// Move, grow and fade one light effect, then remove or stop it.
 void MB5Ev_SparkleMain(omObjData *object) {
     Object *obj;
     UnkChillyWaters *temp_s0;
@@ -6055,6 +6059,7 @@ void MB5Ev_StatusMarkMain(omObjData *obj) {
     }
 }
 
+// The model floating over a player who has a mushroom effect.
 void MB5Ev_StatusMarkModelCreate(s32 arg0, s32 arg1) {
     GW_PLAYER *player = MBPlayerGet(arg0);
     Object *obj;
@@ -8569,7 +8574,7 @@ s32 MB5_ComRKinokoTargetGet(void) {
     return best;
 }
 
-// Returns 1 if the player holds at least as many items as there are turns left.
+// Computer player: returns 1 if it holds at least as many items as there are turns left.
 s32 MB5_ComItemUseUrgent() {
     s32 turnsLeft;
     s32 itemCount;

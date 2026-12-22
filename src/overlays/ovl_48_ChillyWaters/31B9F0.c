@@ -412,7 +412,8 @@ void MB1Ev_StarGuideIn(void) {
     omDelPrcObj(NULL);
 }
 
-void MB1Ev_StarGuideScaleWait(UnkMBGuideData *arg0) {
+// Makes the guide hop and waits until it has landed.
+void MB1Ev_StarGuideJumpWait(UnkMBGuideData *arg0) {
     Object *obj;
 
     obj = arg0->obj;
@@ -446,7 +447,7 @@ void MB1Ev_StarMapView(void) {
 
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    MB1Ev_StarGuideScaleWait(guide);
+    MB1Ev_StarGuideJumpWait(guide);
 
     if ((system->current_star_spawn == 0) && (GWBoardFlagCheck(4) == 0)) {
         if (system->current_board_index == 2) {
@@ -777,6 +778,7 @@ s32 MB1_ComShopEnterChoice(void) {
 
 extern s32 mb1_ComTeresaType;
 
+// Computer player: decides whether to ask Boo for a star (1), coins (0) or nothing (2).
 void MB1_ComTeresaTypeCalc(void) {
     s32 current;
     s32 i;
@@ -814,6 +816,7 @@ void MB1_ComTeresaTypeCalc(void) {
     mb1_ComTeresaType = 2;
 }
 
+// Computer player: also picks who Boo should take from.
 void MB1_ComTeresaTargetCalc(void) {
     s32 sp10[MB_MAX_PLAYERS];
     s32 current;
@@ -1128,6 +1131,7 @@ void MB1_TeresaGuideCreateAll(void) {
     }
 }
 
+// Shows one coin in each bank pile for every ten coins banked (five at most).
 void MB1_BankCoinUpdate(void) {
     s32 count;
     s32 i;
@@ -1232,6 +1236,7 @@ void MB1Ev_KeyGateSoundProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Opens a gate with the given motion and sounds.
 void MB1Ev_KeyGateOpen(s32 arg0, s32 arg1) {
     MBMotionSet(mb1_KeyGateModel[arg0], (arg1 - 1), 0);
     Hu3DMotionAttrChange(mb1_KeyGateModel[arg0]->omObj1->model[0], 5, 0);
@@ -1245,6 +1250,7 @@ void MB1Ev_KeyGateOpen(s32 arg0, s32 arg1) {
     }
 }
 
+// Process: closes a gate after a delay that depends on the walking speed.
 void MB1Ev_KeyGateCloseProc(void) {
     GW_SYSTEM *system = &GwSystem;
     s32 temp_s0 = (s32)HuPrcCurrentGet()->user_data;
@@ -1275,6 +1281,7 @@ void MB1Ev_KeyGateCloseStart(s32 arg0) {
     omAddPrcObj(MB1Ev_KeyGateCloseProc, 0x1000, 0, 0)->user_data = (void *)arg0;
 }
 
+// Adds the map icons for the two banks.
 void MB1_BankMapIconCreate(void) {
     s32 i;
 
@@ -1284,6 +1291,7 @@ void MB1_BankMapIconCreate(void) {
     }
 }
 
+// Adds the map icons for the two shop spaces.
 void MB1_ShopMapIconCreate(void) {
     s32 i;
 
@@ -1919,6 +1927,7 @@ s32 MB1Ev_YesNoChoiceGet(DecisionTreeNonLeafNode *arg0, s32 arg1) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
+// Shows a message in a window, waits for the player, then closes the window.
 void MB1Ev_MesWinShow(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s16 sp10[2];
     s16 temp_v0;
@@ -1933,6 +1942,7 @@ void MB1Ev_MesWinShow(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
     HuWinKill(temp_v0);
 }
 
+// Process: keeps the selected item icon hidden.
 void MB1Ev_ItemHideLoop(void) {
     while (TRUE) {
         MBStatusItemAttrSet(GwSystem.current_player_index, MBItemSelNoGet(), 0x8000);
@@ -2264,6 +2274,7 @@ void MB1Ev_BankMasu(void) {
     MB1Ev_Branch13RevAt17();
 }
 
+// Returns the position of an item in the shop's current list, or -1.
 s32 MB1Ev_ShopItemIndexGet(s32 arg0) {
     s32 i;
 
@@ -2764,6 +2775,7 @@ end:
     HuPrcSleep(10);
 }
 
+// Fades a model in.
 void MB1Ev_TeresaFadeIn(Object *arg0) {
     s32 i;
 
@@ -2777,6 +2789,7 @@ void MB1Ev_TeresaFadeIn(Object *arg0) {
     Hu3DModelTPLvlSet(arg0->omObj2->model[0], 0xFF);
 }
 
+// Fades a model out and hides it.
 void MB1Ev_TeresaFadeOut(Object *arg0) {
     s32 i;
 
@@ -2861,6 +2874,7 @@ s32 MB1Ev_TeresaStarSteal(s32 arg0) {
     return hasCharm == 0;
 }
 
+// Process: closes the message window and removes it.
 void MB1Ev_MesWinCloseProc(void) {
     MBWinCloseKill();
     omDelPrcObj(NULL);
@@ -3647,6 +3661,7 @@ omObjData *MB1Ev_SparkleCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg
     return temp_s4;
 }
 
+// Move, grow and fade one light effect, then remove or stop it.
 void MB1Ev_SparkleMain(omObjData *arg0) {
     Object *obj;
     UnkChillyWaters *temp_s0;
@@ -3874,6 +3889,7 @@ void MB1Ev_ItemMove(void) {
     omDelPrcObj(NULL);
 }
 
+// Starts sliding an item picture from one point to another. A duration of -1 means 25 frames.
 Process *MB1Ev_ItemMoveCreate(s32 sprGrp, s16 startX, s16 startY, s16 endX, s16 endY, s16 frames) {
     Process *temp_v0;
     ItemMoveWork *temp_v0_2;
@@ -4738,6 +4754,7 @@ void MB1Ev_BooRepellentPuff(void) {
     omDelPrcObj(NULL);
 }
 
+// Process: uses up Boo Repellent and drives Boo away.
 void MB1Ev_BooRepellent(void) {
     Process *proc;
     void *file;
@@ -4901,6 +4918,7 @@ void MB1Ev_KoopaKardCoinCreate(Object *arg0) {
     omAddPrcObj(MB1Ev_KoopaKardCoin, 0x1000, 0, 0)->user_data = arg0;
 }
 
+// Process: spins the card, then shrinks it and uses the item up.
 void MB1Ev_KoopaKardSpin(void) {
     s32 *done = HuPrcCurrentGet()->user_data;
     f32 angle = 0.0f;
@@ -4941,6 +4959,7 @@ extern Object *mb1ev_KoopaKardCoinModel;
 extern Object *mb1ev_KoopaKardModel;
 void MB1Ev_KoopaKardCoinCreate(Object *);
 
+// Koopa Kard: moves all the bank's coins to the player.
 void MB1Ev_KoopaKard(void) {
     s32 pos[2];
     UnkVibrateProcess *vib;
@@ -5144,6 +5163,7 @@ void MB1Ev_ItemStatusFadeIn(void) {
     omDelPrcObj(NULL);
 }
 
+// Barter Box: swaps all items with another player.
 void MB1Ev_ItemExchangeBox(void) {
     char playerNames[4][16];
     u8 choices[16];
@@ -6122,6 +6142,7 @@ void MB1Ev_BranchMain(s16 (*masu)[3], BranchLink (*links)[2], DecisionTreeNonLea
     }
 }
 
+// Removes the model that follows a player with a mushroom effect.
 void MB1Ev_StatusMarkKill(s32 arg0) {
     if (mb1ev_StatusMarkObj[arg0] != NULL) {
         omDelObj(mb1ev_StatusMarkObj[arg0]);
@@ -6144,6 +6165,7 @@ void MB1Ev_StatusMarkObjKillAll(void) {
     }
 }
 
+// Keeps the model circling its player.
 void MB1Ev_StatusMarkMain(omObjData *obj) {
     GW_PLAYER *player;
     Object *model;
@@ -6186,6 +6208,7 @@ void MB1Ev_StatusMarkMain(omObjData *obj) {
     }
 }
 
+// Creates or re-shows a player's mushroom icon of the given type.
 void MB1Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
     GW_PLAYER *player;
     Object *obj;
@@ -6221,6 +6244,7 @@ void MB1Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
     }
 }
 
+// Starts the circling movement for a player's icon.
 void MB1Ev_StatusMarkObjCreate(u32 arg0) {
     omObjData *temp_v0 = omAddObj(0x3FFF, 0, 0, -1, MB1Ev_StatusMarkMain);
 
@@ -6232,6 +6256,7 @@ void MB1Ev_StatusMarkObjCreate(u32 arg0) {
     mb1ev_StatusMarkObj[arg0]->trans.x = 0.0f;
 }
 
+// Recreates the models from each player's status bits.
 void MB1Ev_StatusMarkCreateAll(void) {
     s32 var_s1;
     s32 i;
@@ -6339,6 +6364,7 @@ void MB1Ev_ItemKoopaNKinoko(void) {
     }
 }
 
+// Process: stops a rumble after 60 frames.
 void MB1Ev_VibrateStopProc() {
     void *data;
     s32 i;
@@ -8381,6 +8407,7 @@ void MB1Ev_OpStarMapView() {
     omAddPrcObj(MB1Ev_StarMapView, 0x1005, 0x1000, 0);
 }
 
+// Computer player: picks the best ranked rival to poison.
 s32 MB1_ComNKinokoTargetGet(void) {
     s32 best;
     s32 bestRank;
@@ -8399,6 +8426,7 @@ s32 MB1_ComNKinokoTargetGet(void) {
     return best;
 }
 
+// Computer player: picks a rival (or itself) for the Reverse Mushroom.
 s32 MB1_ComRKinokoTargetGet(void) {
     s32 best;
     s32 bestRank;
@@ -8420,6 +8448,7 @@ s32 MB1_ComRKinokoTargetGet(void) {
     return best;
 }
 
+// Computer player: returns 1 if it holds at least as many items as there are turns left.
 s32 MB1_ComItemUseUrgent() {
     s32 temp_s0;
     s32 phi_v1;
@@ -8436,6 +8465,7 @@ s32 MB1_ComItemUseUrgent() {
     return (phi_v1 < temp_s0) ? 0 : 1;
 }
 
+// Returns 0, by chance, if a rival holds a Plunder Chest or Barter Box, otherwise 1.
 s32 MB1_ComThiefItemCheck(s32 arg0, s32 arg1) {
     s32 ret;
     s32 i;
@@ -8464,6 +8494,7 @@ s32 MB1_ComThiefItemCheck(s32 arg0, s32 arg1) {
     return ret;
 }
 
+// Computer player: returns the item slot to use, or -1.
 s32 MB1_ComItemDecide(void) {
     s32 curPlayer = MBPlayerTurnGet();
     GW_SYSTEM *loc = &GwSystem;

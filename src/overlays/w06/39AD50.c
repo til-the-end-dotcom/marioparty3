@@ -2234,7 +2234,7 @@ void MB6Ev_StarGuideIn(void) {
 }
 
 // Makes the guide hop and waits until it has landed.
-void MB6Ev_StarGuideScaleWait(omObjData **arg) {
+void MB6Ev_StarGuideJumpWait(omObjData **arg) {
     omObjData *s0 = *arg;
 
     s0->scale.y = 4.0f;
@@ -2264,7 +2264,7 @@ void MB6Ev_StarMapView(void) {
     }
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    MB6Ev_StarGuideScaleWait((omObjData **)data);
+    MB6Ev_StarGuideJumpWait((omObjData **)data);
     HuWinMesSet(
         data->amount,
         (loc->current_star_spawn == 0 && GWBoardFlagCheck(4) == 0)
@@ -4248,7 +4248,7 @@ s32 MB6Ev_ChoiceGet(s32 comRule, s32 comChoice) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Shows message `mesNum` in a window for player `playerNo`.
+// Shows a message in a window, waits for the player, then closes the window.
 void MB6Ev_MesWinShow(s16 charId, s32 mesNum, s16 align, s32 playerNo) {
     s16 winSize[2];
     s16 winId;
@@ -5228,8 +5228,8 @@ s32 MB6Ev_TeresaStarSteal(s32 playerIndex) {
     return !blockedF;
 }
 
-// Process that waits for the message to be closed.
-void MB6_TeresaMesWait(void) {
+// Process: closes the message window and removes it.
+void MB6Ev_MesWinCloseProc(void) {
     MBWinCloseKill();
     omDelPrcObj(NULL);
 }
@@ -5307,7 +5307,7 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
         MBPlayerVibrate(playerIndex, 2);
         MBWinWaitForPlayer(playerIndex);
         if (MBItemFind(playerIndex, 0xC) != -1) {
-            omAddPrcObj(MB6_TeresaMesWait, 0x1000, 0, 0);
+            omAddPrcObj(MB6Ev_MesWinCloseProc, 0x1000, 0, 0);
             HuPrcSleep(0x14);
         }
 
@@ -5407,7 +5407,7 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
 
     MBPlayerVibrateObjKill(vib);
     if (!blockedF) {
-        omAddPrcObj(MB6_TeresaMesWait, 0x1000, 0, 0);
+        omAddPrcObj(MB6Ev_MesWinCloseProc, 0x1000, 0, 0);
     }
 
     if (presses == 0) {

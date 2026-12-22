@@ -7,10 +7,6 @@
 // item events, Game Guy, happening spaces and the computer player's decisions.
 
 
-// w04: the Woody Woods board (board index 3). Besides the board's own things (stars, gates,
-// bank, arrow signs, junctions, events) this file holds the board's copy of the code that
-// runs when an item is used, the item shop, Boo, and the computer players' choices.
-
 void MB4_HatenaEventA(void);
 void MB4_HatenaEventB(void);
 void MB4_ArrowHatenaExec(s32);
@@ -657,7 +653,7 @@ void MB4Ev_StarGuideIn(void) {
 }
 
 // Makes the guide hop and waits until it has landed.
-void MB4Ev_StarGuideScaleWait(UnkMBGuideData *arg0) {
+void MB4Ev_StarGuideJumpWait(UnkMBGuideData *arg0) {
     Object *obj;
 
     obj = arg0->obj;
@@ -689,7 +685,7 @@ void MB4Ev_StarMapView(void) {
     }
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    MB4Ev_StarGuideScaleWait((omObjData **)data);
+    MB4Ev_StarGuideJumpWait((omObjData **)data);
     HuWinMesSet(
         data->amount,
         (loc->current_star_spawn == 0 && GWBoardFlagCheck(4) == 0)
@@ -1002,7 +998,7 @@ s32 MB4_ComShopEnterChoice(void) {
     HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Computer player at Boo: 1 = steal a star, 0 = steal coins, 2 = neither.
+// Computer player: decides whether to ask Boo for a star (1), coins (0) or nothing (2).
 void MB4_ComTeresaTypeCalc(void) {
     s32 i;
     s32 cur = GwSystem.current_player_index;
@@ -1159,7 +1155,7 @@ s32 MB4_BooChoiceExecB(s32 arg0) {
     return MB4_ComTeresaChoice(arg0, 1, 0);
 }
 
-// Entry 0: records that this is board 1 (Deep Bloober Sea) and moves on to another overlay.
+// Entry 0: records that this is board 3 (Woody Woods, counted from 0) and moves on to another overlay.
 void MB4_GameStart(void) {
     GwSystem.current_board_index = 3;
     omInitObjMan(0xA, 0);
@@ -1391,7 +1387,7 @@ void MB4_BooModelInit(void) {
     }
 }
 
-// Show coin piles according to how many coins the bank holds.
+// Shows one coin in each bank pile for every ten coins banked (five at most).
 void MB4_BankCoinUpdate(void) {
     s32 count;
     s32 i;
@@ -1587,7 +1583,7 @@ void MB4_ArrowSignCreate(s32 idx) {
     }
 }
 
-// Creates all ten bank coins and shows the right number.
+// Creates the three arrow signs and turns them to match the board flags.
 void MB4_ArrowSignInit(void) {
     s32 i;
 
@@ -1598,19 +1594,19 @@ void MB4_ArrowSignInit(void) {
     MB4_ArrowSignUpdate();
 }
 
-// Path event: moves the player on to a fixed space.
+// Path event at the start space: sets the next space, and the space behind for walking in reverse.
 void MB4_StartLinkEvent(void) {
     MBMoveNextMasuSet(-1, 1, 0x15);
     MBMoveBackMasuSet(-1, 1, 0x15);
 }
 
-// Junction events 1 to 7: offer the two paths, or force one when moving reversed.
+// Fork 1: the player always chooses the path.
 void MB4_Branch1Event(void) {
     MB4Ev_BranchMain(mb4ev_Branch1Masu, mb4ev_Branch1Link, mb4ev_Branch1Tree);
     omDelPrcObj(NULL);
 }
 
-// Junction 2: the player chooses if allowed to, otherwise the arrow decides.
+// Fork 2: arrow sign 0 decides the path. Only a player walking in reverse chooses.
 void MB4_Branch2Event(void) {
     if (MBPlayerGet(-1)->rev & 0x80) {
         MB4Ev_BranchMain(mb4ev_Branch2Masu, mb4ev_Branch2Link, mb4ev_Branch2Tree);
@@ -1626,7 +1622,7 @@ extern s16 mb4ev_Branch3EventMasu[3][3];
 extern s32 mb4ev_Branch3EventLink[];
 extern void *mb4ev_Branch3EventTree[];
 
-// Junction with a fixed route when arriving from space 0x41.
+// Fork 3: a player coming from space 0x5C is sent on without a choice, unless walking in reverse.
 void MB4_Branch3Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1638,7 +1634,7 @@ void MB4_Branch3Event(void) {
     }
 }
 
-// Junction 4: the player chooses if allowed to, otherwise the arrow decides.
+// Fork 4: arrow sign 1 decides the path. Only a player walking in reverse chooses.
 void MB4_Branch4Event(void) {
     if (MBPlayerGet(-1)->rev & 0x80) {
         MB4Ev_BranchMain(mb4ev_Branch4Masu, mb4ev_Branch4Link, mb4ev_Branch4Tree);
@@ -1650,7 +1646,8 @@ void MB4_Branch4Event(void) {
     omDelPrcObj(NULL);
 }
 
-// Junction 5: the player chooses if allowed to, otherwise the arrow decides.
+// Fork 5: the path is forced after happening event B has turned the player round, otherwise the
+// player chooses.
 void MB4_Branch5Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1663,7 +1660,8 @@ void MB4_Branch5Event(void) {
     omDelPrcObj(NULL);
 }
 
-// Junction 6: the player chooses if allowed to, otherwise the arrow decides.
+// Fork 6: arrow sign 2 decides the path. A player walking in reverse chooses, and after happening
+// event B has turned the player round the path is forced.
 void MB4_Branch6Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1686,7 +1684,7 @@ extern s16 mb4ev_Branch7EventMasu[3][3];
 extern s32 mb4ev_Branch7EventLink[];
 extern void *mb4ev_Branch7EventTree[];
 
-// Junction with a fixed route when arriving from space 0x41.
+// Fork 7: a player coming from space 0x39 is sent on without a choice, unless walking in reverse.
 void MB4_Branch7Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1698,49 +1696,49 @@ void MB4_Branch7Event(void) {
     }
 }
 
-// Junctions that only exist while moving with the reverse mushroom.
+// RevBranch 1 to 7: forks that only exist for a player walking in reverse with steps left.
 void MB4_RevBranch1Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB4Ev_BranchMain(mb4ev_RevBranch1EventMasu, mb4ev_RevBranch1EventLink, mb4ev_RevBranch1EventTree);
     }
 }
 
-// Junction used only when walking in reverse.
+// Fork 2 for a player walking in reverse.
 void MB4_RevBranch2Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB4Ev_BranchMain(mb4ev_RevBranch2EventMasu, mb4ev_RevBranch2EventLink, mb4ev_RevBranch2EventTree);
     }
 }
 
-// Junction used only when walking in reverse.
+// Fork 3 for a player walking in reverse.
 void MB4_RevBranch3Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB4Ev_BranchMain(mb4ev_RevBranch3EventMasu, mb4ev_RevBranch3EventLink, mb4ev_RevBranch3EventTree);
     }
 }
 
-// Junction used only when walking in reverse.
+// Fork 4 for a player walking in reverse.
 void MB4_RevBranch4Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB4Ev_BranchMain(mb4ev_RevBranch4EventMasu, mb4ev_RevBranch4EventLink, mb4ev_RevBranch4EventTree);
     }
 }
 
-// Junction used only when walking in reverse.
+// Fork 5 for a player walking in reverse.
 void MB4_RevBranch5Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB4Ev_BranchMain(mb4ev_RevBranch5EventMasu, mb4ev_RevBranch5EventLink, mb4ev_RevBranch5EventTree);
     }
 }
 
-// Junction used only when walking in reverse.
+// Fork 6 for a player walking in reverse.
 void MB4_RevBranch6Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB4Ev_BranchMain(mb4ev_RevBranch6EventMasu, mb4ev_RevBranch6EventLink, mb4ev_RevBranch6EventTree);
     }
 }
 
-// Junction used only when walking in reverse.
+// Fork 7 for a player walking in reverse.
 void MB4_RevBranch7Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB4Ev_BranchMain(mb4ev_RevBranch7EventMasu, mb4ev_RevBranch7EventLink, mb4ev_RevBranch7EventTree);
@@ -2149,7 +2147,7 @@ s32 MB4Ev_ChoiceGet(s32 arg0, s32 arg1) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Open a message window with a list of choices.
+// Shows a message in a window, waits for the player, then closes the window.
 void MB4Ev_MesWinShow(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s16 sp10[2];
     s16 temp_v0;
@@ -3128,8 +3126,8 @@ s32 MB4Ev_TeresaStarSteal(s32 playerIndex) {
     return !hasRareItem;
 }
 
-// Process that waits for the message to be closed.
-void MB4Ev_TeresaMesWaitProc(void) {
+// Process: closes the message window and removes it.
+void MB4Ev_MesWinCloseProc(void) {
     MBWinCloseKill();
     omDelPrcObj(NULL);
 }
@@ -3207,7 +3205,7 @@ s32 MB4Ev_TeresaSteal(s32 playerIndex) {
         MBPlayerVibrate(playerIndex, 2);
         MBWinWaitForPlayer(playerIndex);
         if (MBItemFind(playerIndex, 0xC) != -1) {
-            omAddPrcObj(MB4Ev_TeresaMesWaitProc, 0x1000, 0, 0);
+            omAddPrcObj(MB4Ev_MesWinCloseProc, 0x1000, 0, 0);
             HuPrcSleep(0x14);
         }
 
@@ -3307,7 +3305,7 @@ s32 MB4Ev_TeresaSteal(s32 playerIndex) {
 
     MBPlayerVibrateObjKill(dialog);
     if (!hasRareItem) {
-        omAddPrcObj(MB4Ev_TeresaMesWaitProc, 0x1000, 0, 0);
+        omAddPrcObj(MB4Ev_MesWinCloseProc, 0x1000, 0, 0);
     }
 
     if (attempts == 0) {
@@ -3374,7 +3372,7 @@ s32 MB4Ev_TeresaSteal(s32 playerIndex) {
     return playerSpriteVisible;
 }
 
-// Process: one coin flying to Boo.
+// Process: one coin that moves and spins at Boo while coins are stolen.
 void MB4_SparkProc(void) {
     Object *src = HuPrcCurrentGet()->user_data;
     Object *obj = MBModelLinkCreate(mb4ev_TeresaCoinModel);
@@ -4112,7 +4110,7 @@ void MB4Ev_ItemMove(void) {
     omDelPrcObj(NULL);
 }
 
-// Slide an item picture (and its sprite group) across the screen.
+// Starts sliding an item picture from one point to another. A duration of -1 means 25 frames.
 Process *MB4Ev_ItemMoveCreate(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY, s16 duration) {
     Process *process;
     WarpBlockSwapWork *work;
@@ -5145,7 +5143,7 @@ void MB4Ev_ItemNullUse(void) {
     MBStatusItemTPLvlSet(GwSystem.current_player_index, MBItemSelNoGet(), 0);
 }
 
-// Process: one coin flying to Boo.
+// Process: one coin that moves and spins at the Koopa Kard while the coins are paid out.
 void MB4_KardSparkProc(void) {
     Object *src = HuPrcCurrentGet()->user_data;
     Object *obj = MBModelLinkCreate(mb4ev_KoopaKardCoinModel);
@@ -7819,7 +7817,7 @@ void MB4_ArrowPayEvent(void) {
     HuPrcSleep(10);
 }
 
-// main func for reroll event in woody woods
+// Happening space: starts the event that belongs to the space the player is on.
 void MB4_HatenaEvent(void) {
     GW_PLAYER *curPlayer;
     s16 curPlayerSpace;
@@ -7933,7 +7931,7 @@ s32 MB4_ComRKinokoTargetGet(void) {
     MBRand(4.0f);
 }
 
-// Computer player: check spaces before using an item.
+// Computer player: returns 1 if it holds at least as many items as there are turns left.
 s32 MB4_ComItemUseUrgent() {
     s32 temp_s0;
     s32 phi_v1;

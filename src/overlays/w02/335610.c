@@ -383,8 +383,8 @@ void MB2Ev_StarGuideIn(void) {
     omDelPrcObj(NULL);
 }
 
-// Waits for the guide's scale animation to finish.
-void MB2Ev_StarGuideScaleWait(omObjData **arg) {
+// Makes the guide hop and waits until it has landed.
+void MB2Ev_StarGuideJumpWait(omObjData **arg) {
     omObjData *s0 = *arg;
 
     s0->scale.y = 4.0f;
@@ -419,7 +419,7 @@ void MB2Ev_StarMapView(void) {
 
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    MB2Ev_StarGuideScaleWait(guide);
+    MB2Ev_StarGuideJumpWait(guide);
 
     if ((system->current_star_spawn == 0) && (GWBoardFlagCheck(4) == 0)) {
         if (system->current_board_index == 2) {
@@ -746,7 +746,7 @@ s32 MB2_ComShopEnterChoice(void) {
     HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Computer player: decides whether Boo should take coins, a star, or nothing.
+// Computer player: decides whether to ask Boo for a star (1), coins (0) or nothing (2).
 void MB2_ComTeresaTypeCalc(void) {
     s32 current;
     s32 i;
@@ -1102,7 +1102,7 @@ void MB2_TeresaGuideCreateAll(void) {
     }
 }
 
-// Shows one coin model per 10 coins in the bank, up to 5 at each bank.
+// Shows one coin in each bank pile for every ten coins banked (five at most).
 void MB2_BankCoinUpdate(void) {
     s32 count;
     s32 i;
@@ -1808,7 +1808,7 @@ s32 MB2Ev_ChoiceGet(s32 comMode, s32 comChoice) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-// Shows a message in a window and closes it.
+// Shows a message in a window, waits for the player, then closes the window.
 void MB2Ev_MesWinShow(s16 winType, s32 mesId, s16 winArg, s32 playerIndex) {
     s16 size[2];
     s16 win;
@@ -2688,6 +2688,7 @@ end:
     HuPrcSleep(10);
 }
 
+// Fades a model in.
 void MB2Ev_TeresaFadeIn(Object *model) {
     s32 i;
 
@@ -2701,6 +2702,7 @@ void MB2Ev_TeresaFadeIn(Object *model) {
     Hu3DModelTPLvlSet(model->omObj2->model[0], 0xFF);
 }
 
+// Fades a model out and hides it.
 void MB2Ev_TeresaFadeOut(Object *model) {
     s32 i;
 
@@ -2785,6 +2787,7 @@ s32 MB2Ev_TeresaStarSteal(s32 playerIndex) {
     return !hasRareItem;
 }
 
+// Process: closes the message window and removes it.
 void MB2Ev_MesWinCloseProc(void) {
     MBWinCloseKill();
     omDelPrcObj(NULL);
@@ -3766,6 +3769,7 @@ void MB2Ev_ItemMove(void) {
     omDelPrcObj(NULL);
 }
 
+// Starts sliding an item picture from one point to another. A duration of -1 means 25 frames.
 Process *MB2Ev_ItemMoveCreate(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY, s16 duration) {
     Process *process;
     WarpBlockSwapWork *work;
@@ -6133,6 +6137,7 @@ void MB2Ev_StatusMarkMain(omObjData *obj) {
     }
 }
 
+// Creates or re-shows a player's mushroom icon of the given type.
 void MB2Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
     GW_PLAYER *player;
     Object *obj;
@@ -6168,6 +6173,7 @@ void MB2Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
     }
 }
 
+// Starts the circling movement for a player's icon.
 void MB2Ev_StatusMarkObjCreate(u32 playerIndex) {
     omObjData *obj = omAddObj(0x3FFF, 0, 0, -1, MB2Ev_StatusMarkMain);
 
@@ -7891,7 +7897,7 @@ s32 MB2_ComRKinokoTargetGet(void) {
     MBRand(4.0f);
 }
 
-// Returns 1 if the player holds at least as many items as there are turns left.
+// Computer player: returns 1 if it holds at least as many items as there are turns left.
 s32 MB2_ComItemUseUrgent() {
     s32 turnsLeft;
     s32 itemCount;

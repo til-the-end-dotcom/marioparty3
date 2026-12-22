@@ -1,19 +1,6 @@
 #include "common.h"
 #include "overlays/minigame.h"
-u8 HuSprAnimDataLoad(s32);
-
-typedef struct {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ char unk06[0x1E];
-} PPSprSlot; // Size 0x24
-
-extern PPSprSlot *D_800CD1DC_main;
-extern Gfx *gMainGfxPos;
-extern Gfx D_8010E5E0_picking_panic[];
-extern u16 D_8010EF10_picking_panic[];
-extern s16 D_8010EFD0_picking_panic[];
-void func_8010B11C_picking_panic(s16, s32);
+#include "pickingPanic.h"
 
 #define gSPScisTextureRectangle_MP(pkt, xl, yl, xh, yh, tile, s, t, dsdx, dtdy)                                                                                                  \
     {                                                                                                                                                                            \
@@ -30,54 +17,15 @@ void func_8010B11C_picking_panic(s16, s32);
         gImmp1(pkt, G_RDPHALF_2, (_SHIFTL((dsdx), 16, 16) | _SHIFTL((dtdy), 0, 16)));                                                                                            \
     }
 
-#define PP_SX(p, v) ((s32)((v) * D_8010EEF4_picking_panic[p] + D_8010EF9C_picking_panic[p]))
-#define PP_SY(p, v) ((s32)((v) * D_8010EFC4_picking_panic[p] + D_8010EFAC_picking_panic[p]))
-#define PP_DX(p, v) ((s32)((v) * 4.0 * D_8010EEF4_picking_panic[p] + D_8010EF9C_picking_panic[p]))
-#define PP_DY(p, v) ((s32)((v) * 4.0 * D_8010EFC4_picking_panic[p] + D_8010EFAC_picking_panic[p]))
+#define PP_SX(p, v) ((s32)((v) * pickingPanic_ViewScaleX[p] + pickingPanic_ViewOffsetX[p]))
+#define PP_SY(p, v) ((s32)((v) * pickingPanic_ViewScaleY[p] + pickingPanic_ViewOffsetY[p]))
+#define PP_DX(p, v) ((s32)((v) * 4.0 * pickingPanic_ViewScaleX[p] + pickingPanic_ViewOffsetX[p]))
+#define PP_DY(p, v) ((s32)((v) * 4.0 * pickingPanic_ViewScaleY[p] + pickingPanic_ViewOffsetY[p]))
 
-extern s32 D_8010E5D8_picking_panic;
-extern u8 D_8010EEF0_picking_panic[];
-extern f32 D_8010EEF4_picking_panic[];
-extern omObjData *D_8010EEFC_picking_panic;
-extern s8 D_8010EF14_picking_panic;
-extern s16 *D_8010EF18_picking_panic[][4][3];
-extern f32 D_8010EF78_picking_panic;
-extern s16 D_8010EF80_picking_panic;
-extern f32 D_8010EF84_picking_panic[];
-extern f32 D_8010EF8C_picking_panic[];
-extern f32 D_8010EF94_picking_panic;
-extern s8 D_8010EF98_picking_panic[];
-extern f32 D_8010EF9C_picking_panic[];
-extern u8 D_8010EFA4_picking_panic;
-extern s32 D_8010EFA8_picking_panic;
-extern f32 D_8010EFAC_picking_panic[];
-extern f32 D_8010EFB4_picking_panic[];
-extern f32 D_8010EFC4_picking_panic[];
-extern f32 D_8010EFE4_picking_panic[];
-extern f32 D_8010EFEC_picking_panic[];
-void func_80107A48_picking_panic(void);
-
-void func_8010B908_picking_panic(s32, s32);
-
-void func_8010B220_picking_panic();
-
-void func_8010B8D0_picking_panic(s32);
-
-void func_8010B8EC_picking_panic(s32);
-
-void func_80105D3C_picking_panic(omObjData *);
-void func_8010664C_picking_panic(omObjData *);
-void func_8010B160_picking_panic(omObjData *);
-void func_8010B194_picking_panic(omObjData *);
-void func_8010B1C0_picking_panic(omObjData *);
-void func_8010B1F4_picking_panic(omObjData *);
-extern omObjData *D_8010EF00_picking_panic[4];
-extern const s16 D_8010E720_picking_panic[];
-extern MgFlowData D_8010E5B0_picking_panic;
-
-void func_801059A0_picking_panic(void) {
-    omObjData *temp_v0;
-    omObjData *temp_v0_2;
+// Overlay entry: cameras, lights, objects and setup data.
+void pickingPanic_OverlayMain(void) {
+    omObjData *stageObj;
+    omObjData *camObj;
 
     HmfSprInit(0x20);
     omInitObjMan(50, 0);
@@ -110,125 +58,87 @@ void func_801059A0_picking_panic(void) {
     CRotM[1].y = 0.0f;
     CRotM[1].z = 0.0f;
     CZoomM[1] = 4687.5f;
-    omAddObj(0, 0, 0, -1, func_80105D3C_picking_panic);
-    temp_v0 = omAddObj(8, 38, 38, -1, func_8010664C_picking_panic);
-    D_8010EEFC_picking_panic = temp_v0;
-    omSetStatBit(temp_v0, 0xA0);
-    D_8010EF00_picking_panic[0] = omAddObj(3, 8, 5, -1, func_8010B160_picking_panic);
-    D_8010EF00_picking_panic[1] = omAddObj(3, 8, 5, -1, func_8010B194_picking_panic);
-    D_8010EF00_picking_panic[2] = omAddObj(3, 8, 5, -1, func_8010B1C0_picking_panic);
-    D_8010EF00_picking_panic[3] = omAddObj(3, 8, 5, -1, func_8010B1F4_picking_panic);
-    temp_v0_2 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
-    temp_v0_2->work[0] = 2;
-    omSetStatBit(temp_v0_2, 0xA0);
-    GMesPreload(D_8010E720_picking_panic, 1);
+    omAddObj(0, 0, 0, -1, pickingPanic_InitGame);
+    stageObj = omAddObj(8, 38, 38, -1, pickingPanic_InitStage);
+    pickingPanic_StageObj = stageObj;
+    omSetStatBit(stageObj, 0xA0);
+    pickingPanic_PlayerObjs[0] = omAddObj(3, 8, 5, -1, pickingPanic_InitPlayer0);
+    pickingPanic_PlayerObjs[1] = omAddObj(3, 8, 5, -1, pickingPanic_InitPlayer1);
+    pickingPanic_PlayerObjs[2] = omAddObj(3, 8, 5, -1, pickingPanic_InitPlayer2);
+    pickingPanic_PlayerObjs[3] = omAddObj(3, 8, 5, -1, pickingPanic_InitPlayer3);
+    camObj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
+    camObj->work[0] = 2;
+    omSetStatBit(camObj, 0xA0);
+    GMesPreload(pickingPanic_PreloadChars, 1);
     WipeCreateIn(0xFF, 0x10);
-    D_8010E5B0_picking_panic.type = 1;
-    D_8010E5B0_picking_panic.openDelay = 60;
-    D_8010E5B0_picking_panic.timer = 900;
-    D_8010E5B0_picking_panic.timeDisplay = 2;
-    D_8010E5B0_picking_panic.timerMode = 1;
-    D_8010E5B0_picking_panic.finishDelay = 75;
-    D_8010E5B0_picking_panic.closeDelay = 165;
-    D_8010E5B0_picking_panic.unk04 = 0;
-    D_8010E5B0_picking_panic.unk05 = 0;
-    D_8010E5B0_picking_panic.timeLimit = -1;
-    MgFlowInit(&D_8010E5B0_picking_panic);
+    pickingPanic_SetupInfo.type = 1;
+    pickingPanic_SetupInfo.openDelay = 60;
+    pickingPanic_SetupInfo.timer = 900;
+    pickingPanic_SetupInfo.timeDisplay = 2;
+    pickingPanic_SetupInfo.timerMode = 1;
+    pickingPanic_SetupInfo.finishDelay = 75;
+    pickingPanic_SetupInfo.closeDelay = 165;
+    pickingPanic_SetupInfo.unk04 = 0;
+    pickingPanic_SetupInfo.unk05 = 0;
+    pickingPanic_SetupInfo.timeLimit = -1;
+    MgFlowInit(&pickingPanic_SetupInfo);
 }
 
-typedef struct PPPlayerWork {
-    /* 0x00 */ s8 unk00;
-    /* 0x01 */ s8 unk01;
-    /* 0x02 */ s8 unk02;
-    /* 0x03 */ s8 unk03;
-    /* 0x04 */ s8 unk04;
-    /* 0x05 */ char unk05[1];
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0C */ s32 unk0C;
-} PPPlayerWork; // Size 0x10
-
-extern PPPlayerWork D_8010EEA0_picking_panic[4];
-extern PPPlayerWork *D_8010EEE0_picking_panic[4];
-extern s32 D_8010EF7C_picking_panic;
-extern u8 D_8010EFBC_picking_panic[];
-extern u16 D_8010EFBE_picking_panic;
-extern u8 D_8010EFC0_picking_panic[];
-extern u8 D_8010EF15_picking_panic[];
-void func_80106020_picking_panic(omObjData *);
-void func_80109C00_picking_panic(void);
-
-void func_80105D3C_picking_panic(omObjData *obj) {
+// Clears the state and sorts the players into slots by group.
+void pickingPanic_InitGame(omObjData *obj) {
     u8 group[4];
     s32 i;
 
-    D_8010EFBE_picking_panic = 0;
-    D_8010EF80_picking_panic = 0;
-    D_8010EFA8_picking_panic = 0;
-    D_8010EF7C_picking_panic = 0;
-    D_8010EF14_picking_panic = 5;
-    D_8010EF10_picking_panic[0] = D_8010EF10_picking_panic[1] = 1;
-    D_8010EF98_picking_panic[0] = D_8010EF98_picking_panic[1] = -1;
-    D_8010EFBC_picking_panic[0] = D_8010EFBC_picking_panic[1] = 0;
-    D_8010EEF0_picking_panic[0] = D_8010EEF0_picking_panic[1] = 0;
-    D_8010EF15_picking_panic[0] = D_8010EF15_picking_panic[1] = 0;
-    D_8010EFA4_picking_panic = 0xFF;
-    D_8010EF84_picking_panic[0] = D_8010EF84_picking_panic[1] = 0.0f;
-    D_8010EF94_picking_panic = 0.0f;
+    pickingPanic_ExitF = 0;
+    pickingPanic_GameState = 0;
+    pickingPanic_StateTimer = 0;
+    pickingPanic_FrameNum = 0;
+    pickingPanic_WinnerTeam = 5;
+    pickingPanic_DispenserTimers[0] = pickingPanic_DispenserTimers[1] = 1;
+    pickingPanic_WaitingItem[0] = pickingPanic_WaitingItem[1] = -1;
+    pickingPanic_UnusedEFBC[0] = pickingPanic_UnusedEFBC[1] = 0;
+    pickingPanic_CurItem[0] = pickingPanic_CurItem[1] = 0;
+    pickingPanic_Scores[0] = pickingPanic_Scores[1] = 0;
+    pickingPanic_JumpTimer = 0xFF;
+    pickingPanic_ScoreShake[0] = pickingPanic_ScoreShake[1] = 0.0f;
+    pickingPanic_PulseTimer = 0.0f;
     for (i = 0; i < 4; i++) {
-        D_8010EEE0_picking_panic[i] = &D_8010EEA0_picking_panic[i];
-        bzero(D_8010EEE0_picking_panic[i], sizeof(PPPlayerWork));
+        pickingPanic_Players[i] = &pickingPanic_PlayerData[i];
+        bzero(pickingPanic_Players[i], sizeof(PPPlayerWork));
     }
     for (i = 0; i < 4; i++) {
         u8 g = GwPlayer[i].group;
         group[i] = g;
-        D_8010EFC0_picking_panic[group[i]] = i;
+        pickingPanic_SlotPlayers[group[i]] = i;
     }
     for (i = 0; i < 4; i++) {
-        D_8010EEE0_picking_panic[group[i]]->unk00 = i;
-        D_8010EEE0_picking_panic[i]->unk02 = GwPlayer[D_8010EFC0_picking_panic[i]].pad;
-        D_8010EEE0_picking_panic[i]->unk03 = GwPlayer[D_8010EFC0_picking_panic[i]].chr;
-        D_8010EEE0_picking_panic[i]->unk01 = i;
-        D_8010EEE0_picking_panic[i]->unk04 = (GwPlayer[D_8010EFC0_picking_panic[i]].stat & 1) ? GwPlayer[D_8010EFC0_picking_panic[i]].cpu_difficulty : -1;
+        pickingPanic_Players[group[i]]->playerNo = i;
+        pickingPanic_Players[i]->pad = GwPlayer[pickingPanic_SlotPlayers[i]].pad;
+        pickingPanic_Players[i]->chr = GwPlayer[pickingPanic_SlotPlayers[i]].chr;
+        pickingPanic_Players[i]->slot = i;
+        pickingPanic_Players[i]->comLevel = (GwPlayer[pickingPanic_SlotPlayers[i]].stat & 1) ? GwPlayer[pickingPanic_SlotPlayers[i]].cpu_difficulty : -1;
     }
     for (i = 0; i < 4; i++) {
-        if (D_8010EEE0_picking_panic[i]->unk04 != -1) {
-            if (D_8010EEE0_picking_panic[(i & 1) ? i - 1 : i + 1]->unk04 == -1) {
-                D_8010EEE0_picking_panic[i]->unk04 += 4;
+        if (pickingPanic_Players[i]->comLevel != -1) {
+            if (pickingPanic_Players[(i & 1) ? i - 1 : i + 1]->comLevel == -1) {
+                pickingPanic_Players[i]->comLevel += 4;
             }
         }
     }
-    Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))func_80109C00_picking_panic, 2);
-    obj->func = func_80106020_picking_panic;
+    Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))pickingPanic_DrawHud, 2);
+    obj->func = pickingPanic_UpdateGame;
 }
 
-const s16 D_8010E720_picking_panic[] = {
+const s16 pickingPanic_PreloadChars[] = {
     -32160, -32159, -32158, -32157, -32156, -32155, -32154, -32153, -32152, -32151, -32150, -32149,
     -32148, -32147, -32146, -32145, -32144, -32143, -32142, -32141, -32140, -32139, -32138, -32137,
     -32136, -32135, -32439, 0,
 };
 
-typedef struct PPChrTbl {
-    s32 v[8];
-} PPChrTbl;
+const PPChrTbl pickingPanic_ChrTbl = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
 
-typedef struct PPHud {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ char unk01[0x11];
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-    /* 0x14 */ char unk14[8];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-} PPHud;
-
-const PPChrTbl D_8010E758_picking_panic = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
-extern PPHud D_8010E5B6_picking_panic;
-extern u8 D_8010EFA5_picking_panic;
-void CharVoicePlay(s32);
-void HuCharTexAnimStart(s16, s16, s16, s16);
-
-void func_80106020_picking_panic(omObjData *obj) {
+// Main sequence: waits for each minigame phase, picks the winner and exits.
+void pickingPanic_UpdateGame(omObjData *obj) {
     s32 i;
     u8 j;
     PPPlayerWork *p;
@@ -239,116 +149,116 @@ void func_80106020_picking_panic(omObjData *obj) {
     CenterM[1].x = 0.0f;
     CenterM[1].y = 0.0f;
     CenterM[1].z = 0.0f;
-    D_8010EFA8_picking_panic++;
-    D_8010EF7C_picking_panic++;
+    pickingPanic_StateTimer++;
+    pickingPanic_FrameNum++;
     MgFlowUpdate();
-    switch (D_8010EF80_picking_panic) {
+    switch (pickingPanic_GameState) {
         case 0:
-            if (D_8010EFA8_picking_panic == 2) {
+            if (pickingPanic_StateTimer == 2) {
                 HuAudFXPlay(0x371);
             }
             if (MgFlowStateGet() == 1) {
-                D_8010EF80_picking_panic = 1;
-                D_8010EFA8_picking_panic = 0;
+                pickingPanic_GameState = 1;
+                pickingPanic_StateTimer = 0;
             }
             break;
         case 1:
-            if (D_8010EFA8_picking_panic == 0x21 && D_8010EFBE_picking_panic == 0 && D_800D530C_main == 0) {
+            if (pickingPanic_StateTimer == 0x21 && pickingPanic_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudSeqPlay(0x38);
             }
             if (MgFlowStateGet() == 2) {
-                D_8010EF80_picking_panic = 2;
-                D_8010EFA8_picking_panic = 0;
+                pickingPanic_GameState = 2;
+                pickingPanic_StateTimer = 0;
             }
             break;
         case 2:
-            if (D_8010EF14_picking_panic == 5 && MgFlowStateGet() == 3) {
-                if (D_8010EF15_picking_panic[0] == D_8010EF15_picking_panic[1]) {
-                    D_8010EF80_picking_panic = 4;
-                    D_8010EF14_picking_panic = 4;
+            if (pickingPanic_WinnerTeam == 5 && MgFlowStateGet() == 3) {
+                if (pickingPanic_Scores[0] == pickingPanic_Scores[1]) {
+                    pickingPanic_GameState = 4;
+                    pickingPanic_WinnerTeam = 4;
                 } else {
-                    D_8010EF80_picking_panic = 3;
-                    D_8010EF14_picking_panic = D_8010EF15_picking_panic[0] <= D_8010EF15_picking_panic[1];
+                    pickingPanic_GameState = 3;
+                    pickingPanic_WinnerTeam = pickingPanic_Scores[0] <= pickingPanic_Scores[1];
                 }
-                D_8010EFA8_picking_panic = 0;
+                pickingPanic_StateTimer = 0;
             }
-            if (D_8010EF80_picking_panic != 3) {
+            if (pickingPanic_GameState != 3) {
                 break;
             }
         case 3:
-            if (D_8010EFA8_picking_panic == 0) {
+            if (pickingPanic_StateTimer == 0) {
                 if (MgFlowStateGet() != 3) {
                     MgFlowStateNext();
                 }
-                D_8010E5B6_picking_panic.unk00 = 1;
-                D_8010E5B6_picking_panic.unk12 = D_8010EEE0_picking_panic[D_8010EF14_picking_panic * 2]->unk00;
-                D_8010E5B6_picking_panic.unk13 = D_8010EEE0_picking_panic[D_8010EF14_picking_panic * 2 + 1]->unk00;
-                GwPlayer[D_8010EEE0_picking_panic[D_8010EF14_picking_panic * 2]->unk00].bonusCoin = 10;
-                GwPlayer[D_8010EEE0_picking_panic[D_8010EF14_picking_panic * 2 + 1]->unk00].bonusCoin = 10;
+                pickingPanic_SetupResult.kind = 1;
+                pickingPanic_SetupResult.winner0 = pickingPanic_Players[pickingPanic_WinnerTeam * 2]->playerNo;
+                pickingPanic_SetupResult.winner1 = pickingPanic_Players[pickingPanic_WinnerTeam * 2 + 1]->playerNo;
+                GwPlayer[pickingPanic_Players[pickingPanic_WinnerTeam * 2]->playerNo].bonusCoin = 10;
+                GwPlayer[pickingPanic_Players[pickingPanic_WinnerTeam * 2 + 1]->playerNo].bonusCoin = 10;
             }
-            if (D_8010EFA8_picking_panic == 2) {
+            if (pickingPanic_StateTimer == 2) {
                 MgFlowResultDelaySet(0x1E);
             }
             if (MgFlowStateGet() == 4) {
-                D_8010EF80_picking_panic = 5;
-                D_8010EFA8_picking_panic = 0;
+                pickingPanic_GameState = 5;
+                pickingPanic_StateTimer = 0;
             }
             break;
         case 4:
-            if (D_8010EFA8_picking_panic == 1) {
-                D_8010E5B6_picking_panic.unk00 = 4;
-                D_8010E5B6_picking_panic.unk1C = 0x4B;
-                D_8010E5B6_picking_panic.unk1E = 0x90;
+            if (pickingPanic_StateTimer == 1) {
+                pickingPanic_SetupResult.kind = 4;
+                pickingPanic_SetupResult.unk1C = 0x4B;
+                pickingPanic_SetupResult.unk1E = 0x90;
             }
             if (MgFlowStateGet() == 4) {
-                D_8010EF80_picking_panic = 6;
-                D_8010EFA8_picking_panic = 0;
+                pickingPanic_GameState = 6;
+                pickingPanic_StateTimer = 0;
             }
             break;
         case 5:
-            if (D_8010EFA8_picking_panic == 0x1F) {
-                for (i = D_8010EF14_picking_panic * 2; i < D_8010EF14_picking_panic * 2 + 2; i++) {
-                    PPChrTbl tbl = D_8010E758_picking_panic;
+            if (pickingPanic_StateTimer == 0x1F) {
+                for (i = pickingPanic_WinnerTeam * 2; i < pickingPanic_WinnerTeam * 2 + 2; i++) {
+                    PPChrTbl tbl = pickingPanic_ChrTbl;
 
-                    HuCharTexAnimStart(D_8010EF00_picking_panic[i]->model[1], 1, tbl.v[D_8010EEE0_picking_panic[i]->unk03], D_8010EEE0_picking_panic[i]->unk08);
-                    Hu3DMotionCopy(D_8010EF00_picking_panic[i]->model[1], D_8010EF00_picking_panic[i]->motion[4]);
-                    CharVoicePlay(D_8010EEE0_picking_panic[i]->unk0C);
+                    HuCharTexAnimStart(pickingPanic_PlayerObjs[i]->model[1], 1, tbl.v[pickingPanic_Players[i]->chr], pickingPanic_Players[i]->faceMotion);
+                    Hu3DMotionCopy(pickingPanic_PlayerObjs[i]->model[1], pickingPanic_PlayerObjs[i]->motion[4]);
+                    CharVoicePlay(pickingPanic_Players[i]->voiceId);
                 }
             }
         case 6:
             if (MgFlowStateGet() == 5) {
-                D_8010EF80_picking_panic = 7;
-                D_8010EFA8_picking_panic = 0;
+                pickingPanic_GameState = 7;
+                pickingPanic_StateTimer = 0;
             }
             break;
         case 7:
-            if (D_8010EFA8_picking_panic == 1) {
+            if (pickingPanic_StateTimer == 1) {
                 WipeCreateOut(0, 0x14);
-            } else if (D_8010EFA8_picking_panic >= 0x20) {
-                D_8010EFBE_picking_panic = 1;
+            } else if (pickingPanic_StateTimer >= 0x20) {
+                pickingPanic_ExitF = 1;
             }
             break;
     }
-    if (_CheckFlag(0xF) != 0 && D_800D530C_main == 0 && D_8010EFA5_picking_panic == 0 && (u16)D_8010EF80_picking_panic == 2) {
+    if (_CheckFlag(0xF) != 0 && D_800D530C_main == 0 && pickingPanic_QuitTimer == 0 && (u16)pickingPanic_GameState == 2) {
         for (j = 0; j < 2; j++) {
-            p = D_8010EEE0_picking_panic[j];
-            if (p->unk04 == -1 && (D_800D5558_main[p->unk02] & 0x10)) {
-                D_8010EFA5_picking_panic = 1;
+            p = pickingPanic_Players[j];
+            if (p->comLevel == -1 && (D_800D5558_main[p->pad] & 0x10)) {
+                pickingPanic_QuitTimer = 1;
             }
         }
     }
-    if (D_8010EFBE_picking_panic != 0 || D_800D530C_main != 0 || D_8010EFA5_picking_panic != 0) {
-        if (D_800D530C_main != 0 && D_8010EFA5_picking_panic == 0) {
-            D_8010EFA5_picking_panic = 1;
+    if (pickingPanic_ExitF != 0 || D_800D530C_main != 0 || pickingPanic_QuitTimer != 0) {
+        if (D_800D530C_main != 0 && pickingPanic_QuitTimer == 0) {
+            pickingPanic_QuitTimer = 1;
         }
-        if (D_8010EFA5_picking_panic != 0) {
-            if (D_8010EFA5_picking_panic == 1) {
+        if (pickingPanic_QuitTimer != 0) {
+            if (pickingPanic_QuitTimer == 1) {
                 WipeCreateOut(0, 0x14);
                 HuAudSeqFadeOut(0x14);
                 HuAudFXFadeOutAll(0x14);
             }
-            D_8010EFA5_picking_panic++;
-            if (D_8010EFA5_picking_panic >= 0x19) {
+            pickingPanic_QuitTimer++;
+            if (pickingPanic_QuitTimer >= 0x19) {
                 HuAudSeqFadeOut(0x1E);
                 omOvlReturnEx(1);
             }
@@ -359,10 +269,8 @@ void func_80106020_picking_panic(omObjData *obj) {
     }
 }
 
-extern s16 D_8010EFF8_picking_panic[];
-void func_80106E84_picking_panic(void);
-
-void func_8010664C_picking_panic(omObjData *obj) {
+// Loads the sprites and creates the scene models.
+void pickingPanic_InitStage(omObjData *obj) {
     s32 files[10] = { 0x0030000A, 0x0030000B, 0x0030000C, 0x0030000D, 0x0030000E, 0x00000031, 0x002A0012, 0x0030000F, 0x00300011, 0x00300010 };
     s16 i;
     s16 j;
@@ -370,9 +278,9 @@ void func_8010664C_picking_panic(omObjData *obj) {
     s16 mdl;
 
     for (i = 0; i < 10; i++) {
-        D_8010EFF8_picking_panic[i] = espFileLoad(files[i]);
-        D_8010EFD0_picking_panic[i] = InitEspriteSlot(D_8010EFF8_picking_panic[i], 0, 0);
-        espDispOff(D_8010EFD0_picking_panic[i]);
+        pickingPanic_SprIds[i] = espFileLoad(files[i]);
+        pickingPanic_SprSlots[i] = InitEspriteSlot(pickingPanic_SprIds[i], 0, 0);
+        espDispOff(pickingPanic_SprSlots[i]);
     }
     obj->model[0] = ModelRead3(0x300000, 0x499);
     omSetTra(obj, 0.0f, -525.0f, -450.0f);
@@ -434,10 +342,11 @@ void func_8010664C_picking_panic(omObjData *obj) {
             }
         }
     }
-    obj->func = (void (*)(omObjData *))func_80106E84_picking_panic;
+    obj->func = (void (*)(omObjData *))pickingPanic_UpdateViews;
 }
 
-void func_80106E84_picking_panic(void) {
+// Zooms the two halves of the screen, and widens the winners' half at the end.
+void pickingPanic_UpdateViews(void) {
     f32 vx[2];
     f32 vy[2];
     f32 vz[2];
@@ -455,10 +364,10 @@ void func_80106E84_picking_panic(void) {
     f32 sb;
 
     i = 0;
-    if (D_8010EF14_picking_panic < 2 && D_8010EFA4_picking_panic < 0xFF) {
-        cur = D_8010EF14_picking_panic;
+    if (pickingPanic_WinnerTeam < 2 && pickingPanic_JumpTimer < 0xFF) {
+        cur = pickingPanic_WinnerTeam;
         other = 1 - cur;
-        a = 1.0 - D_8010EFA4_picking_panic / 46.0;
+        a = 1.0 - pickingPanic_JumpTimer / 46.0;
         b = a;
         a = (a < 0.0f) ? 0.0f : ((a > 1.0f) ? 1.0f : a);
         sa = a * (f32)(cur * 2 - 1);
@@ -469,69 +378,69 @@ void func_80106E84_picking_panic(void) {
         }
         b = (b + (1.0f - (1.0f - b) * (1.0f - b))) / 2.0f;
         sb = b * (f32)(cur * 2 - 1);
-        D_8010EF78_picking_panic = 0.5 - sa * 0.5;
-        D_8010EEF4_picking_panic[cur] = D_8010EFC4_picking_panic[cur] =
+        pickingPanic_SplitPos = 0.5 - sa * 0.5;
+        pickingPanic_ViewScaleX[cur] = pickingPanic_ViewScaleY[cur] =
             2.0f * a + 1.0f;
-        D_8010EFEC_picking_panic[cur] = 1.0f / D_8010EEF4_picking_panic[cur];
-        D_8010EF8C_picking_panic[cur] = 1.0f / D_8010EFC4_picking_panic[cur];
-        D_8010EFB4_picking_panic[cur] = 0.5f;
-        D_8010EFE4_picking_panic[cur] = cur * 0.5 + 0.25 - sa * 0.25;
-        D_8010EF9C_picking_panic[cur] =
-            (-D_8010EFB4_picking_panic[cur] * D_8010EEF4_picking_panic[cur] + 0.5) * 320.0 * 4.0;
-        D_8010EFAC_picking_panic[cur] = (cur != 0) ? a * -1.5 * 240.0 * 4.0 : 0.0f;
+        pickingPanic_ViewInvScaleX[cur] = 1.0f / pickingPanic_ViewScaleX[cur];
+        pickingPanic_ViewInvScaleY[cur] = 1.0f / pickingPanic_ViewScaleY[cur];
+        pickingPanic_ViewCenterX[cur] = 0.5f;
+        pickingPanic_ViewCenterY[cur] = cur * 0.5 + 0.25 - sa * 0.25;
+        pickingPanic_ViewOffsetX[cur] =
+            (-pickingPanic_ViewCenterX[cur] * pickingPanic_ViewScaleX[cur] + 0.5) * 320.0 * 4.0;
+        pickingPanic_ViewOffsetY[cur] = (cur != 0) ? a * -1.5 * 240.0 * 4.0 : 0.0f;
         a = (a >= 0.99) ? 0.99f : a;
         sa = a * (f32)(cur * 2 - 1);
-        D_8010EEF4_picking_panic[other] = 1.0f;
-        D_8010EFC4_picking_panic[other] = 1.0f - a;
-        D_8010EFEC_picking_panic[other] = 1.0f / D_8010EEF4_picking_panic[other];
-        D_8010EF8C_picking_panic[other] = 1.0f / D_8010EFC4_picking_panic[other];
-        D_8010EFB4_picking_panic[other] = 0.5f;
-        D_8010EFE4_picking_panic[other] = other * 0.5 + 0.25 - sa * 0.25;
-        D_8010EF9C_picking_panic[other] =
-            (-D_8010EFB4_picking_panic[other] * D_8010EEF4_picking_panic[other] + 0.5) * 320.0 * 4.0;
-        D_8010EFAC_picking_panic[other] = (other != 0) ? a * 240.0 * 4.0 : 0.0f;
+        pickingPanic_ViewScaleX[other] = 1.0f;
+        pickingPanic_ViewScaleY[other] = 1.0f - a;
+        pickingPanic_ViewInvScaleX[other] = 1.0f / pickingPanic_ViewScaleX[other];
+        pickingPanic_ViewInvScaleY[other] = 1.0f / pickingPanic_ViewScaleY[other];
+        pickingPanic_ViewCenterX[other] = 0.5f;
+        pickingPanic_ViewCenterY[other] = other * 0.5 + 0.25 - sa * 0.25;
+        pickingPanic_ViewOffsetX[other] =
+            (-pickingPanic_ViewCenterX[other] * pickingPanic_ViewScaleX[other] + 0.5) * 320.0 * 4.0;
+        pickingPanic_ViewOffsetY[other] = (other != 0) ? a * 240.0 * 4.0 : 0.0f;
         vx[cur] = vy[cur] = 2.0f * b + 1.0f;
         vz[cur] = cur * 0.5 + 0.25 - sb * 0.25;
         vx[other] = 1.0f;
         vy[other] = 1.0f - a;
         vz[other] = other * 0.5 + 0.25 - sa * 0.25;
-        idx = D_8010EF98_picking_panic[cur];
+        idx = pickingPanic_WaitingItem[cur];
         if (idx != -1) {
             Hu3DModelPosSet(
-                *D_8010EF18_picking_panic[cur][D_8010EEF0_picking_panic[cur]]
+                *pickingPanic_ItemModels[cur][pickingPanic_CurItem[cur]]
                                          [idx],
                 a * 200.0f + -855.0f, -25.0f - a * ((cur != 0) ? 460.0f : 215.0f), 0.0f);
         }
-        if (D_8010EFA4_picking_panic == 30) {
+        if (pickingPanic_JumpTimer == 30) {
             for (i = 0; i < 10; i++) {
-                Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[i + 12], 4, 4);
-                Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[i + 22], 4, 4);
+                Hu3DModelAttrChange(pickingPanic_StageObj->model[i + 12], 4, 4);
+                Hu3DModelAttrChange(pickingPanic_StageObj->model[i + 22], 4, 4);
             }
         }
     } else {
         for (i = 0; i < 2; i++) {
-            px = &D_8010EEF4_picking_panic[i];
-            py = &D_8010EFC4_picking_panic[i];
-            if (D_8010EF94_picking_panic > 0.0f && D_8010E5D8_picking_panic == 2) {
+            px = &pickingPanic_ViewScaleX[i];
+            py = &pickingPanic_ViewScaleY[i];
+            if (pickingPanic_PulseTimer > 0.0f && pickingPanic_PulseType == 2) {
                 sc =
-                    sindf(sindf(270.0 - D_8010EF94_picking_panic / 120.0 * 360.0) * 90.0f + 90.0f) * 0.125 + 1.0;
-            } else if (D_8010EF94_picking_panic > 0.0f && D_8010E5D8_picking_panic == 1) {
-                if (D_8010EF94_picking_panic < 52.5 && D_8010EF94_picking_panic >= 37.5) {
+                    sindf(sindf(270.0 - pickingPanic_PulseTimer / 120.0 * 360.0) * 90.0f + 90.0f) * 0.125 + 1.0;
+            } else if (pickingPanic_PulseTimer > 0.0f && pickingPanic_PulseType == 1) {
+                if (pickingPanic_PulseTimer < 52.5 && pickingPanic_PulseTimer >= 37.5) {
                     sc =
-                        1.125 - (D_8010EF94_picking_panic - 37.5) / 15.0 * 0.125;
-                } else if (!(D_8010EF94_picking_panic < 37.5) || !(D_8010EF94_picking_panic >= 22.5)) {
-                    if (D_8010EF94_picking_panic < 22.5 && D_8010EF94_picking_panic >= 7.5) {
-                        sc = (D_8010EF94_picking_panic - 7.5) / 15.0 * 0.125 + 1.0;
+                        1.125 - (pickingPanic_PulseTimer - 37.5) / 15.0 * 0.125;
+                } else if (!(pickingPanic_PulseTimer < 37.5) || !(pickingPanic_PulseTimer >= 22.5)) {
+                    if (pickingPanic_PulseTimer < 22.5 && pickingPanic_PulseTimer >= 7.5) {
+                        sc = (pickingPanic_PulseTimer - 7.5) / 15.0 * 0.125 + 1.0;
                     } else {
                         sc = 1.0f;
                     }
                 } else {
                     sc = 1.125f;
                 }
-            } else if (D_8010EF80_picking_panic == 0) {
-                if (D_8010EFA8_picking_panic >= 35) {
-                    if (D_8010EFA8_picking_panic < 66) {
-                        sc = 2.5 - (D_8010EFA8_picking_panic - 35) * 1.5 / 30.0;
+            } else if (pickingPanic_GameState == 0) {
+                if (pickingPanic_StateTimer >= 35) {
+                    if (pickingPanic_StateTimer < 66) {
+                        sc = 2.5 - (pickingPanic_StateTimer - 35) * 1.5 / 30.0;
                     } else {
                         sc = 1.0f;
                     }
@@ -542,31 +451,32 @@ void func_80106E84_picking_panic(void) {
                 sc = 1.0f;
             }
             *px = *py = sc;
-            D_8010EFEC_picking_panic[i] = 1.0f / D_8010EEF4_picking_panic[i];
-            D_8010EF8C_picking_panic[i] = 1.0f / D_8010EFC4_picking_panic[i];
-            D_8010EFB4_picking_panic[i] = 0.5f;
-            D_8010EFE4_picking_panic[i] = i * 0.5 + 0.25;
-            D_8010EF9C_picking_panic[i] = (-D_8010EFB4_picking_panic[i] * D_8010EEF4_picking_panic[i] + 0.5) * 320.0 * 4.0;
-            D_8010EFAC_picking_panic[i] =
-                (-D_8010EFE4_picking_panic[i] * D_8010EFC4_picking_panic[i] + 0.25 + i * 0.5) * 240.0 * 4.0;
-            D_8010EF78_picking_panic = 0.5f;
-            vx[i] = D_8010EEF4_picking_panic[i];
-            vy[i] = D_8010EFC4_picking_panic[i];
-            vz[i] = D_8010EFE4_picking_panic[i];
+            pickingPanic_ViewInvScaleX[i] = 1.0f / pickingPanic_ViewScaleX[i];
+            pickingPanic_ViewInvScaleY[i] = 1.0f / pickingPanic_ViewScaleY[i];
+            pickingPanic_ViewCenterX[i] = 0.5f;
+            pickingPanic_ViewCenterY[i] = i * 0.5 + 0.25;
+            pickingPanic_ViewOffsetX[i] = (-pickingPanic_ViewCenterX[i] * pickingPanic_ViewScaleX[i] + 0.5) * 320.0 * 4.0;
+            pickingPanic_ViewOffsetY[i] =
+                (-pickingPanic_ViewCenterY[i] * pickingPanic_ViewScaleY[i] + 0.25 + i * 0.5) * 240.0 * 4.0;
+            pickingPanic_SplitPos = 0.5f;
+            vx[i] = pickingPanic_ViewScaleX[i];
+            vy[i] = pickingPanic_ViewScaleY[i];
+            vz[i] = pickingPanic_ViewCenterY[i];
         }
     }
-    D_8010EF84_picking_panic[0] = D_8010EF84_picking_panic[1] = 0.0f;
-    func_80107A48_picking_panic();
+    pickingPanic_ScoreShake[0] = pickingPanic_ScoreShake[1] = 0.0f;
+    pickingPanic_DrawBackground();
     ScissorSet(0, 0.0f, 0.0f, 320.0f,
-               (D_8010EF78_picking_panic * 240.0f - 1.0f < 0.0f) ? 0.0f : D_8010EF78_picking_panic * 240.0f - 1.0f);
+               (pickingPanic_SplitPos * 240.0f - 1.0f < 0.0f) ? 0.0f : pickingPanic_SplitPos * 240.0f - 1.0f);
     ScissorSet(1, 0.0f,
-               (D_8010EF78_picking_panic * 240.0f + 1.0f > 240.0f) ? 240.0f : D_8010EF78_picking_panic * 240.0f + 1.0f,
+               (pickingPanic_SplitPos * 240.0f + 1.0f > 240.0f) ? 240.0f : pickingPanic_SplitPos * 240.0f + 1.0f,
                320.0f, 240.0f);
     ViewportSet(0, vx[0] * 640.0f, vy[0] * 480.0f, 511.0f, 640.0f, vz[0] * 4.0f * 240.0f, 511.0f);
     ViewportSet(1, vx[1] * 640.0f, vy[1] * 480.0f, 511.0f, 640.0f, vz[1] * 4.0f * 240.0f, 511.0f);
 }
 
-void func_80107A48_picking_panic(void) {
+// Draws the backdrop, dispensers and score plates with display lists.
+void pickingPanic_DrawBackground(void) {
     f32 a[2];
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
@@ -584,12 +494,12 @@ void func_80107A48_picking_panic(void) {
     s32 row;
     s32 p;
 
-    top = (D_8010EF78_picking_panic * 240.0f - 1.0f < 0.0f) ? 0.0f : D_8010EF78_picking_panic * 240.0f - 1.0f;
-    bot = (D_8010EF78_picking_panic * 240.0f + 1.0f > 240.0f) ? 240.0f : D_8010EF78_picking_panic * 240.0f + 1.0f;
-    gSPDisplayList(gMainGfxPos++, D_8010E5E0_picking_panic);
+    top = (pickingPanic_SplitPos * 240.0f - 1.0f < 0.0f) ? 0.0f : pickingPanic_SplitPos * 240.0f - 1.0f;
+    bot = (pickingPanic_SplitPos * 240.0f + 1.0f > 240.0f) ? 240.0f : pickingPanic_SplitPos * 240.0f + 1.0f;
+    gSPDisplayList(gMainGfxPos++, pickingPanic_HudDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     for (i = 0; i < 2; i++) {
-        spr = HuSprGet(D_800CD1DC_main[D_8010EFD0_picking_panic[i == 0 ? 0 : 1]].unk04, 0);
+        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[i == 0 ? 0 : 1]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
         for (col = 0; col < 4; col++) {
@@ -611,7 +521,7 @@ void func_80107A48_picking_panic(void) {
                                                PP_SX(p, (col * 40 + i * 160 + w) * 4),
                                                PP_SY(p, (row * 40 + p * 120 + h) * 4),
                                                G_TX_RENDERTILE, col * 40 * 32, row * 40 * 32,
-                                               (s32)(D_8010EFEC_picking_panic[p] * 1024.0f), (s32)(D_8010EF8C_picking_panic[p] * 1024.0f));
+                                               (s32)(pickingPanic_ViewInvScaleX[p] * 1024.0f), (s32)(pickingPanic_ViewInvScaleY[p] * 1024.0f));
                 }
             }
         }
@@ -623,40 +533,40 @@ void func_80107A48_picking_panic(void) {
     cy = 64.0f;
     sc = 0.2875f;
     for (p = 0; p < 2; p++) {
-        a[p] = (D_8010EF10_picking_panic[p] >= 26)
-                   ? ((D_8010EF10_picking_panic[p] < 30) ? (D_8010EF10_picking_panic[p] - 26) / 4.0
-                                                         : ((D_8010EF10_picking_panic[p] >= 37)
-                                                                ? ((D_8010EF10_picking_panic[p] < 45) ? (D_8010EF10_picking_panic[p] - 37) / 7.0 : 0.0f)
+        a[p] = (pickingPanic_DispenserTimers[p] >= 26)
+                   ? ((pickingPanic_DispenserTimers[p] < 30) ? (pickingPanic_DispenserTimers[p] - 26) / 4.0
+                                                         : ((pickingPanic_DispenserTimers[p] >= 37)
+                                                                ? ((pickingPanic_DispenserTimers[p] < 45) ? (pickingPanic_DispenserTimers[p] - 37) / 7.0 : 0.0f)
                                                                 : 1.0f))
                    : 0.0f;
-        if (D_8010EF10_picking_panic[p] >= 37 && D_8010EF10_picking_panic[p] < 45) {
+        if (pickingPanic_DispenserTimers[p] >= 37 && pickingPanic_DispenserTimers[p] < 45) {
             a[p] = (1.0f - a[p] * a[p]) * 0.75 + (1.0f - a[p]) * 0.25;
         }
-        if (D_8010EF10_picking_panic[p] == 26) {
-            Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[p + 10], 4, 0);
-            Hu3DMotionTimeSet(D_8010EEFC_picking_panic->model[p + 10], 0.0f);
-            Hu3DMotionAttrChange(D_8010EEFC_picking_panic->model[p + 10], 3, 0);
-            func_8010B11C_picking_panic(D_8010EEFC_picking_panic->model[p + 10], 0);
+        if (pickingPanic_DispenserTimers[p] == 26) {
+            Hu3DModelAttrChange(pickingPanic_StageObj->model[p + 10], 4, 0);
+            Hu3DMotionTimeSet(pickingPanic_StageObj->model[p + 10], 0.0f);
+            Hu3DMotionAttrChange(pickingPanic_StageObj->model[p + 10], 3, 0);
+            pickingPanic_SetModelValue(pickingPanic_StageObj->model[p + 10], 0);
         }
-        if (D_8010EF10_picking_panic[p] == 27) {
-            Hu3DModelAttrChange(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 4, 0);
-            Hu3DMotionTimeSet(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 0.0f);
-            Hu3DMotionAttrChange(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 1, 1);
+        if (pickingPanic_DispenserTimers[p] == 27) {
+            Hu3DModelAttrChange(*pickingPanic_ItemModels[p][pickingPanic_CurItem[p]][pickingPanic_WaitingItem[p]], 4, 0);
+            Hu3DMotionTimeSet(*pickingPanic_ItemModels[p][pickingPanic_CurItem[p]][pickingPanic_WaitingItem[p]], 0.0f);
+            Hu3DMotionAttrChange(*pickingPanic_ItemModels[p][pickingPanic_CurItem[p]][pickingPanic_WaitingItem[p]], 1, 1);
         }
-        if (D_8010EF10_picking_panic[p] >= 26 && D_8010EF10_picking_panic[p] < 31) {
-            Hu3DModelPosSet(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]],
+        if (pickingPanic_DispenserTimers[p] >= 26 && pickingPanic_DispenserTimers[p] < 31) {
+            Hu3DModelPosSet(*pickingPanic_ItemModels[p][pickingPanic_CurItem[p]][pickingPanic_WaitingItem[p]],
                             -855.0f, (1.0f - a[p]) * 175.0f + -25.0f, 0.0f);
         }
-        if (D_8010EF10_picking_panic[p] == 30) {
-            Hu3DMotionTimeSet(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 0.0f);
-            Hu3DMotionAttrChange(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 1, 0);
+        if (pickingPanic_DispenserTimers[p] == 30) {
+            Hu3DMotionTimeSet(*pickingPanic_ItemModels[p][pickingPanic_CurItem[p]][pickingPanic_WaitingItem[p]], 0.0f);
+            Hu3DMotionAttrChange(*pickingPanic_ItemModels[p][pickingPanic_CurItem[p]][pickingPanic_WaitingItem[p]], 1, 0);
         }
-        if (D_8010EF10_picking_panic[p] >= 10 && D_8010EF10_picking_panic[p] < 21) {
-            D_8010EF84_picking_panic[p] = sindf((D_8010EF10_picking_panic[p] - 10) / 15.0 * 1440.0) * 0.625;
+        if (pickingPanic_DispenserTimers[p] >= 10 && pickingPanic_DispenserTimers[p] < 21) {
+            pickingPanic_ScoreShake[p] = sindf((pickingPanic_DispenserTimers[p] - 10) / 15.0 * 1440.0) * 0.625;
         }
     }
     if (a[0] != 0.0f || a[1] != 0.0f) {
-        spr = HuSprGet(D_800CD1DC_main[D_8010EFD0_picking_panic[4]].unk04, 0);
+        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[4]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
         for (row = 0; row < 4; row++) {
@@ -676,13 +586,13 @@ void func_80107A48_picking_panic(void) {
                                                PP_DX(p, cx + sc * 32.0f),
                                                PP_DY(p, cy + a[p] * 21.0f - 48.0f + (row * 24 + 23 + (row < 3 ? 2 : 0)) * sc + p * 120),
                                                G_TX_RENDERTILE, 0, row * 24 * 32,
-                                               (s32)(1024.0f / sc * D_8010EFEC_picking_panic[p]), (s32)(1024.0f / sc * D_8010EF8C_picking_panic[p]));
+                                               (s32)(1024.0f / sc * pickingPanic_ViewInvScaleX[p]), (s32)(1024.0f / sc * pickingPanic_ViewInvScaleY[p]));
                 }
             }
         }
     }
     for (i = 0; i < 2; i++) {
-        spr = HuSprGet(D_800CD1DC_main[D_8010EFD0_picking_panic[i == 0 ? 2 : 3]].unk04, 0);
+        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[i == 0 ? 2 : 3]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
         if (i == 0) {
             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
@@ -701,7 +611,7 @@ void func_80107A48_picking_panic(void) {
             for (p = 0; p < 2; p++) {
                 ofs = 0;
                 if (i == 0) {
-                    ofs = D_8010EF84_picking_panic[p] * 4.0;
+                    ofs = pickingPanic_ScoreShake[p] * 4.0;
                 }
                 if (p == 0) {
                     gDPSetScissor(gMainGfxPos++, G_SC_NON_INTERLACE, 0, 0, 320, top);
@@ -714,26 +624,17 @@ void func_80107A48_picking_panic(void) {
                                            PP_SX(p, (col * 38 + i * 212 + w) * 4 + ofs),
                                            PP_SY(p, (p * 120 + 48) * 4),
                                            G_TX_RENDERTILE, col * 38 * 32, 0,
-                                           (s32)(D_8010EFEC_picking_panic[p] * 1024.0f), (s32)(D_8010EF8C_picking_panic[p] * 1024.0f));
+                                           (s32)(pickingPanic_ViewInvScaleX[p] * 1024.0f), (s32)(pickingPanic_ViewInvScaleY[p] * 1024.0f));
             }
         }
         gDPSetTextureLUT(gMainGfxPos++, G_TT_NONE);
     }
 }
 
-typedef struct PPRect {
-    s32 v[7];
-} PPRect; // 0x1C
-typedef struct PPRects {
-    PPRect r[2];
-} PPRects;
-const PPRects D_8010E990_picking_panic = { { { { 23, 39, 25, 36, 20, 42, 1024 } }, { { 129, 145, 131, 142, 126, 148, 1024 } } } };
-extern u8 D_8010E628_picking_panic;
-extern u8 D_8010EF15_picking_panic[];
-extern s16 D_8010EFE0_picking_panic;
-extern s16 D_8010EFE2_picking_panic;
+const PPRects pickingPanic_HudRects = { { { { 23, 39, 25, 36, 20, 42, 1024 } }, { { 129, 145, 131, 142, 126, 148, 1024 } } } };
 
-void func_80109C00_picking_panic(void) {
+// Draws the time box, the scores and the dividing line. Skips every other call.
+void pickingPanic_DrawHud(void) {
     PPRects rc;
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
@@ -749,18 +650,18 @@ void func_80109C00_picking_panic(void) {
     s32 n;
 
     alpha = 0xFF;
-    rc = D_8010E990_picking_panic;
-    top = (D_8010EF78_picking_panic * 240.0f - 1.0f < 0.0f) ? 0.0f : D_8010EF78_picking_panic * 240.0f - 1.0f;
-    bot = (D_8010EF78_picking_panic * 240.0f + 1.0f > 240.0f) ? 240.0f : D_8010EF78_picking_panic * 240.0f + 1.0f;
-    mid = D_8010EF78_picking_panic * 240.0f;
-    D_8010E628_picking_panic = (D_8010E628_picking_panic == 0);
-    if (D_8010E628_picking_panic != 0) {
+    rc = pickingPanic_HudRects;
+    top = (pickingPanic_SplitPos * 240.0f - 1.0f < 0.0f) ? 0.0f : pickingPanic_SplitPos * 240.0f - 1.0f;
+    bot = (pickingPanic_SplitPos * 240.0f + 1.0f > 240.0f) ? 240.0f : pickingPanic_SplitPos * 240.0f + 1.0f;
+    mid = pickingPanic_SplitPos * 240.0f;
+    pickingPanic_HudSkipF = (pickingPanic_HudSkipF == 0);
+    if (pickingPanic_HudSkipF != 0) {
         return;
     }
-    if (D_8010EF14_picking_panic < 2 && D_8010EFA4_picking_panic < 0xFF) {
-        p = D_8010EF14_picking_panic;
+    if (pickingPanic_WinnerTeam < 2 && pickingPanic_JumpTimer < 0xFF) {
+        p = pickingPanic_WinnerTeam;
         other = 1 - p;
-        t = 1.0 - D_8010EFA4_picking_panic / 46.0;
+        t = 1.0 - pickingPanic_JumpTimer / 46.0;
         t = (t < 0.0f) ? 0.0f : (t > 1.0f) ? 1.0f
                                            : t;
         for (k = 0; k < 6; k++) {
@@ -770,11 +671,11 @@ void func_80109C00_picking_panic(void) {
         rc.r[other].v[6] = (1.0f - t <= 0.0625) ? 0x3FFF : (s32)(1024.0f / (1.0f - t));
         alpha = (1.0f - t) * 255.0f;
     }
-    gSPDisplayList(gMainGfxPos++, D_8010E5E0_picking_panic);
+    gSPDisplayList(gMainGfxPos++, pickingPanic_HudDl);
     gDPSetRenderMode(gMainGfxPos++, 0x5041C8, 0);
     gDPSetPrimColor(gMainGfxPos++, 0, 0, 0, 0, 0xDA, alpha * 0xD4 / 255);
     gDPSetCombine(gMainGfxPos++, 0xFF97FF, 0xFF2DFEFF);
-    spr = HuSprGet(D_800CD1DC_main[D_8010EFE2_picking_panic].unk04, 0);
+    spr = HuSprGet(D_800CD1DC_main[pickingPanic_BoxSprSlot].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     for (k = 0; k < 2; k++) {
         if (k == 0) {
@@ -799,7 +700,7 @@ void func_80109C00_picking_panic(void) {
     gDPSetCombine(gMainGfxPos++, 0xFF97FF, 0xFF2CFE7F);
     gDPPipeSync(gMainGfxPos++);
     for (i = 0; i < 4; i++) {
-        spr = HuSprGet(D_800CD1DC_main[D_8010EFD0_picking_panic[(i == 0) ? 7 : (i == 1) ? 6
+        spr = HuSprGet(D_800CD1DC_main[pickingPanic_SprSlots[(i == 0) ? 7 : (i == 1) ? 6
                                                                                         : 5]]
                            .unk04,
                        0);
@@ -815,16 +716,16 @@ void func_80109C00_picking_panic(void) {
             } else {
                 gDPSetScissor(gMainGfxPos++, G_SC_NON_INTERLACE, 0, bot, 320, 240);
             }
-            if (i != 3 || D_8010EF15_picking_panic[k] >= 10) {
+            if (i != 3 || pickingPanic_Scores[k] >= 10) {
                 if (!(i < 2)) {
                     if (i == 2) {
-                        if (D_8010EF15_picking_panic[k] < 10) {
-                            n = D_8010EF15_picking_panic[k];
+                        if (pickingPanic_Scores[k] < 10) {
+                            n = pickingPanic_Scores[k];
                         } else {
-                            n = (u8)(D_8010EF15_picking_panic[k] / 10);
+                            n = (u8)(pickingPanic_Scores[k] / 10);
                         }
                     } else {
-                        n = (u8)(D_8010EF15_picking_panic[k] % 10);
+                        n = (u8)(pickingPanic_Scores[k] % 10);
                     }
                     tex = &spr->unk_84->unk00[n];
                 } else {
@@ -852,14 +753,14 @@ void func_80109C00_picking_panic(void) {
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xD0);
     gDPSetCombine(gMainGfxPos++, 0xFFFFFF, 0xFFFCF279);
-    spr = HuSprGet(D_800CD1DC_main[D_8010EFE0_picking_panic].unk04, 0);
+    spr = HuSprGet(D_800CD1DC_main[pickingPanic_LineSprSlot].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPSetScissor(gMainGfxPos++, G_SC_NON_INTERLACE, 0, 0, 320, 240);
     gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
     gDPPipeSync(gMainGfxPos++);
     gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 320, 0, 0, 0, 320, 6, 0, G_TX_CLAMP, G_TX_CLAMP,
                           G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-    if (D_8010EF78_picking_panic > 0.0f) {
+    if (pickingPanic_SplitPos > 0.0f) {
         gSPScisTextureRectangle_MP(gMainGfxPos++, 0, (s32)(mid - 3.0f) * 4, 320 * 4, (s32)(mid + 3.0f) * 4,
                                    G_TX_RENDERTILE, 0, 0, 1024, 1024);
     }
@@ -868,42 +769,44 @@ void func_80109C00_picking_panic(void) {
     gDPPipeSync(gMainGfxPos++);
 }
 
-void func_8010B11C_picking_panic(s16 model, s32 value) {
+// Writes a value into a model's data. Only called with 0.
+void pickingPanic_SetModelValue(s16 model, s32 value) {
     HmfModel *m = &HmfModelData[model];
 
     *(f32 *)&m->hmf->unk98->unk08 = (s16)value;
 }
 
-void func_8010B160_picking_panic(omObjData *obj) {
-    func_8010B220_picking_panic(obj, 0);
-    obj->func = (void *)func_8010B8D0_picking_panic;
+// Slot 0 also updates team 0 afterwards.
+void pickingPanic_InitPlayer0(omObjData *obj) {
+    pickingPanic_InitPlayer(obj, 0);
+    obj->func = (void *)pickingPanic_UpdateTeam0;
 }
 
-void func_8010B194_picking_panic(omObjData *arg0) {
-    func_8010B220_picking_panic(arg0, 1);
-    arg0->func = NULL;
+void pickingPanic_InitPlayer1(omObjData *obj) {
+    pickingPanic_InitPlayer(obj, 1);
+    obj->func = NULL;
 }
 
-void func_8010B1C0_picking_panic(omObjData *obj) {
-    func_8010B220_picking_panic(obj, 2);
-    obj->func = (void *)func_8010B8EC_picking_panic;
+// Slot 2 also updates team 1 afterwards.
+void pickingPanic_InitPlayer2(omObjData *obj) {
+    pickingPanic_InitPlayer(obj, 2);
+    obj->func = (void *)pickingPanic_UpdateTeam1;
 }
 
-void func_8010B1F4_picking_panic(omObjData *arg0) {
-    func_8010B220_picking_panic(arg0, 3);
-    arg0->func = NULL;
+void pickingPanic_InitPlayer3(omObjData *obj) {
+    pickingPanic_InitPlayer(obj, 3);
+    obj->func = NULL;
 }
 
-extern u16 D_8010EFBE_picking_panic;
-
-void func_8010B220_picking_panic(obj, player)
+// Creates a player's models and motions. Slots 1 and 3 also create the team's items.
+void pickingPanic_InitPlayer(obj, player)
     omObjData *obj;
 s8 player;
 {
     s32 dirs[8] = { 2, 3, 7, 4, 5, 6, 8, 9 };
     s32 bodies[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 3 };
     s32 shadows[8] = { 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 1 };
-    PPChrTbl tbl = D_8010E758_picking_panic;
+    PPChrTbl tbl = pickingPanic_ChrTbl;
     s32 mots[2][8] = {
         { 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0x1B },
         { 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0x1C },
@@ -913,7 +816,7 @@ s8 player;
     u16 m;
     s16 *mdl;
 
-    chr = D_8010EEE0_picking_panic[player]->unk03;
+    chr = pickingPanic_Players[player]->chr;
     obj->model[0] = ModelRead3((dirs[chr] << 16) | bodies[chr], 0x4B9);
     omSetSca(obj, 1.3f, 1.3f, 1.3f);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x600, 0x400);
@@ -922,16 +825,16 @@ s8 player;
     Hu3DModelScaleSet(obj->model[1], 1.3f, 1.3f, 1.3f);
     Hu3DModelObjAllAttrChange(obj->model[1], 0x600, 0x400);
     Hu3DModelCameraSet(obj->model[1], (player >= 2) ? 2 : 1);
-    D_8010EEE0_picking_panic[player]->unk06 = HuCharTexAnimLoad(obj->model[1], 1, tbl.v[chr], (dirs[chr] << 16) | mots[0][chr]);
-    D_8010EEE0_picking_panic[player]->unk08 = ((s16(*)(s32))HuSprAnimDataLoad)((dirs[chr] << 16) | mots[1][chr]);
+    pickingPanic_Players[player]->faceSpr = HuCharTexAnimLoad(obj->model[1], 1, tbl.v[chr], (dirs[chr] << 16) | mots[0][chr]);
+    pickingPanic_Players[player]->faceMotion = ((s16(*)(s32))HuSprAnimDataLoad)((dirs[chr] << 16) | mots[1][chr]);
     Hu3DModelDynamicFree(obj->model[1]);
-    D_8010EEE0_picking_panic[player]->unk0C = (rand8() & 1) ? 0x2F : 0x30;
+    pickingPanic_Players[player]->voiceId = (rand8() & 1) ? 0x2F : 0x30;
     MotionRead(obj, 0, HuCharDataIdGet((s16)chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet((s16)chr, 0x49));
     MotionRead(obj, 2, HuCharDataIdGet((s16)chr, 0x4A));
     MotionRead(obj, 3, HuCharDataIdGet((s16)chr, 0x1F));
-    MotionRead(obj, 4, HuCharDataIdGet((s16)chr, (s16)D_8010EEE0_picking_panic[player]->unk0C));
-    D_8010EEE0_picking_panic[player]->unk0C |= dirs[chr] << 16;
+    MotionRead(obj, 4, HuCharDataIdGet((s16)chr, (s16)pickingPanic_Players[player]->voiceId));
+    pickingPanic_Players[player]->voiceId |= dirs[chr] << 16;
     Hu3DMotionCopy(obj->model[0], obj->motion[1]);
     Hu3DMotionTimeSet(obj->model[0], 12.0f);
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
@@ -941,13 +844,13 @@ s8 player;
     if (player % 2 == 1) {
         for (k = 0; k < 3; k++) {
             for (m = 0; m < 4; m++) {
-                mdl = D_8010EF18_picking_panic[player / 2][m][k] = &D_8010EF00_picking_panic[(player & 2) + m % 2]->model[k + ((m >> 1 == 0) ? 2 : 5)];
+                mdl = pickingPanic_ItemModels[player / 2][m][k] = &pickingPanic_PlayerObjs[(player & 2) + m % 2]->model[k + ((m >> 1 == 0) ? 2 : 5)];
                 if (player / 2 == 0 && m == 0) {
                     s32 files[3] = { 2, 3, 4 };
 
                     *mdl = ModelRead3(files[k] | 0x300000, 0x8BD);
                 } else {
-                    *mdl = Hu3DModelLink(D_8010EF00_picking_panic[0]->model[k + 2]);
+                    *mdl = Hu3DModelLink(pickingPanic_PlayerObjs[0]->model[k + 2]);
                 }
                 Hu3DModelCameraSet(*mdl, (player >= 2) ? 2 : 1);
                 Hu3DModelObjAllAttrChange(*mdl, 0x20000000, 0x20000000);
@@ -956,62 +859,31 @@ s8 player;
             }
         }
     }
-    D_8010EFBE_picking_panic = 0;
+    pickingPanic_ExitF = 0;
 }
 
-void func_8010B8D0_picking_panic(s32 arg0) {
-    func_8010B908_picking_panic(arg0, 0);
+void pickingPanic_UpdateTeam0(s32 obj) {
+    pickingPanic_UpdateTeam(obj, 0);
 }
 
-void func_8010B8EC_picking_panic(s32 arg0) {
-    func_8010B908_picking_panic(arg0, 1);
+void pickingPanic_UpdateTeam1(s32 obj) {
+    pickingPanic_UpdateTeam(obj, 1);
 }
-
-extern s16 D_8010E5CE_picking_panic;
-extern f32 D_8010E62C_picking_panic[3][16];
-extern u32 D_8010E6EC_picking_panic;
-extern s8 D_8010E6F0_picking_panic[2][4];
-extern u8 D_8010E6F8_picking_panic[4];
-extern u8 D_8010E6FC_picking_panic[4];
-extern s8 D_8010E700_picking_panic[4];
-extern s16 D_8010E704_picking_panic[2][4];
-extern u8 D_8010E714_picking_panic[2];
-extern u8 D_8010E718_picking_panic[6];
-extern f32 D_8010EC20_picking_panic[3][16];
-extern f32 D_8010ECE0_picking_panic[3][16];
-extern u8 D_8010EDA0_picking_panic[2][4];
-extern u8 D_8010EDA8_picking_panic[2][4];
-extern f32 D_8010EDB0_picking_panic[2][4];
-extern f32 D_8010EDD0_picking_panic[2][4];
-extern f32 D_8010EDF0_picking_panic[2][4];
-extern f32 D_8010EE10_picking_panic[2][4];
-extern f32 D_8010EE30_picking_panic[2][4];
-extern f32 D_8010EE50_picking_panic[2][4];
-extern f32 D_8010EE70_picking_panic;
-extern f32 D_8010EE74_picking_panic;
-extern f32 D_8010EE78_picking_panic;
-extern f32 D_8010EE7C_picking_panic;
-extern f32 D_8010EE80_picking_panic;
-extern f32 D_8010EE84_picking_panic;
-extern f32 D_8010EE88_picking_panic;
-extern f32 D_8010EE8C_picking_panic;
-extern f32 D_8010EE90_picking_panic;
-extern f32 D_8010EE94_picking_panic;
-extern f32 D_8010EE98_picking_panic;
-void Hu3DModelHookSet(s16, s16, char *);
 
 #define PP_SOUND(kind) (((kind) == 0) ? 0x36F : ((kind) == 1) ? 0x36C \
                                                               : 0x370)
 
-void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
-    s8 team = arg1;
-    PPPlayerWork *pw0 = D_8010EEE0_picking_panic[team * 2];
-    PPPlayerWork *pw1 = D_8010EEE0_picking_panic[team * 2 + 1];
-    omObjData *o0 = D_8010EF00_picking_panic[team * 2];
-    omObjData *o1 = D_8010EF00_picking_panic[team * 2 + 1];
+// One team's grab, throw, catch, flight and scoring.
+// Team 0's call also moves both swings and runs the winners' jump.
+void pickingPanic_UpdateTeam(s32 obj, s32 teamNo) {
+    s8 team = teamNo;
+    PPPlayerWork *first = pickingPanic_Players[team * 2];
+    PPPlayerWork *second = pickingPanic_Players[team * 2 + 1];
+    omObjData *firstObj = pickingPanic_PlayerObjs[team * 2];
+    omObjData *secondObj = pickingPanic_PlayerObjs[team * 2 + 1];
     u8 p0 = team * 2;
     u8 p1 = team * 2 + 1;
-    u8 comTbl[4][8] = {
+    u8 comTable[4][8] = {
         { 0xA0, 0x60, 0x20, 0x08, 0x80, 0x60, 0x40, 0x0A },
         { 0x09, 0x05, 0x03, 0x02, 0x07, 0x05, 0x03, 0x02 },
         { 0x10, 0x40, 0x80, 0xC0, 0x40, 0x80, 0xC0, 0xE0 },
@@ -1041,52 +913,52 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
     f32 cy;
 
     if (team == 0) {
-        if (D_8010E6EC_picking_panic == 45) {
+        if (pickingPanic_SwingFrame == 45) {
             for (i = 1; i < 6; i++) {
-                D_8010E718_picking_panic[i] = rand8() / 110;
+                pickingPanic_ItemSequence[i] = rand8() / 110;
             }
         }
     }
     if (team == 0) {
-        D_8010EF94_picking_panic -= (D_8010EF94_picking_panic > 0.0f) ? 1.0f : 0.0f;
+        pickingPanic_PulseTimer -= (pickingPanic_PulseTimer > 0.0f) ? 1.0f : 0.0f;
     }
-    if (team == 0 && D_8010EF94_picking_panic == 0.0f && D_8010EF80_picking_panic == 2 && D_8010E6EC_picking_panic % 60 == 46) {
-        D_8010EF94_picking_panic = 60.0f;
+    if (team == 0 && pickingPanic_PulseTimer == 0.0f && pickingPanic_GameState == 2 && pickingPanic_SwingFrame % 60 == 46) {
+        pickingPanic_PulseTimer = 60.0f;
     }
     if (team == 0) {
-        j = D_8010E6EC_picking_panic % 30;
+        j = pickingPanic_SwingFrame % 30;
         j = (j < 16) ? j : 30 - j;
-        if (D_8010E62C_picking_panic[0][j] == 0.0f) {
+        if (pickingPanic_ChainAngles[0][j] == 0.0f) {
             cx = cy = 0.0f;
             amp = sindf(j * 90.0 / 15.0) * 80.0f;
             for (i = 0; i < 3; i++) {
-                D_8010E62C_picking_panic[i][j] = amp * (i * 0.125 / 3.0 + 0.875) + 270.0;
-                cx += cosdf(D_8010E62C_picking_panic[i][j]) * 110.0f;
-                cy += sindf(D_8010E62C_picking_panic[i][j]) * 110.0f;
-                D_8010EC20_picking_panic[i][j] = cx;
-                D_8010ECE0_picking_panic[i][j] = cy;
+                pickingPanic_ChainAngles[i][j] = amp * (i * 0.125 / 3.0 + 0.875) + 270.0;
+                cx += cosdf(pickingPanic_ChainAngles[i][j]) * 110.0f;
+                cy += sindf(pickingPanic_ChainAngles[i][j]) * 110.0f;
+                pickingPanic_ChainX[i][j] = cx;
+                pickingPanic_ChainY[i][j] = cy;
             }
         }
         for (i = 0; i < 2; i++) {
-            dir = (D_8010E6EC_picking_panic % 60 < 30) ? 1.0f : -1.0f;
+            dir = (pickingPanic_SwingFrame % 60 < 30) ? 1.0f : -1.0f;
             base = (i == 0) ? -500.0f : 500.0f;
-            m = D_8010E6EC_picking_panic % 30;
+            m = pickingPanic_SwingFrame % 30;
             m = (m < 16) ? m : 30 - m;
             if (i != 0) {
                 dir = -dir;
             }
             for (j = 0; j < 3; j++) {
-                Hu3DModelPosSet(D_8010EEFC_picking_panic->model[(i == 0) ? j + 0x20 : j + 0x23], base + dir * D_8010EC20_picking_panic[j][m], D_8010ECE0_picking_panic[j][m] + 250.0f, 0.0f);
-                Hu3DModelRotSet(D_8010EEFC_picking_panic->model[(i == 0) ? j + 0x20 : j + 0x23], 0.0f, 0.0f, (D_8010E62C_picking_panic[j][m] - 270.0f) * dir);
+                Hu3DModelPosSet(pickingPanic_StageObj->model[(i == 0) ? j + 0x20 : j + 0x23], base + dir * pickingPanic_ChainX[j][m], pickingPanic_ChainY[j][m] + 250.0f, 0.0f);
+                Hu3DModelRotSet(pickingPanic_StageObj->model[(i == 0) ? j + 0x20 : j + 0x23], 0.0f, 0.0f, (pickingPanic_ChainAngles[j][m] - 270.0f) * dir);
             }
-            px = base + dir * D_8010EC20_picking_panic[2][m];
-            py = D_8010ECE0_picking_panic[2][m] + 250.0f;
-            ang = (D_8010E62C_picking_panic[2][m] - 270.0f) * dir;
-            Hu3DModelPosSet(D_8010EEFC_picking_panic->model[(i == 0) ? 8 : 9], px, py, 0.0f);
-            Hu3DModelRotSet(D_8010EEFC_picking_panic->model[(i == 0) ? 8 : 9], 0.0f, 0.0f, ang);
+            px = base + dir * pickingPanic_ChainX[2][m];
+            py = pickingPanic_ChainY[2][m] + 250.0f;
+            ang = (pickingPanic_ChainAngles[2][m] - 270.0f) * dir;
+            Hu3DModelPosSet(pickingPanic_StageObj->model[(i == 0) ? 8 : 9], px, py, 0.0f);
+            Hu3DModelRotSet(pickingPanic_StageObj->model[(i == 0) ? 8 : 9], 0.0f, 0.0f, ang);
             ang += (i == 0) ? 35.0f : -35.0f;
-            if (D_8010EF80_picking_panic == 0 && D_8010EFA8_picking_panic < 45) {
-                f32 swing = (D_8010EFA8_picking_panic < 30) ? 180.0f : 180.0 - (D_8010EFA8_picking_panic + 30) * 180.0 / 15.0;
+            if (pickingPanic_GameState == 0 && pickingPanic_StateTimer < 45) {
+                f32 swing = (pickingPanic_StateTimer < 30) ? 180.0f : 180.0 - (pickingPanic_StateTimer + 30) * 180.0 / 15.0;
                 if (i == 0) {
                     ang -= swing;
                 } else {
@@ -1096,253 +968,253 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
             c = cosdf(ang + 270.0f + ((i == 0) ? -14.0f : 14.0f));
             sn = sindf(ang + 270.0f + ((i == 0) ? -14.0f : 14.0f));
             if (!(i & 1)) {
-                D_8010EE80_picking_panic = -D_8010EE70_picking_panic;
-                D_8010EE84_picking_panic = -D_8010EE74_picking_panic;
-                D_8010EE70_picking_panic = px + c * 86.0f;
-                D_8010EE74_picking_panic = py + sn * 86.0f;
-                D_8010EE80_picking_panic += D_8010EE70_picking_panic;
-                D_8010EE84_picking_panic += D_8010EE74_picking_panic;
+                pickingPanic_FirstHandVelX = -pickingPanic_FirstHandX;
+                pickingPanic_FirstHandVelY = -pickingPanic_FirstHandY;
+                pickingPanic_FirstHandX = px + c * 86.0f;
+                pickingPanic_FirstHandY = py + sn * 86.0f;
+                pickingPanic_FirstHandVelX += pickingPanic_FirstHandX;
+                pickingPanic_FirstHandVelY += pickingPanic_FirstHandY;
             } else {
-                D_8010EE78_picking_panic = px + c * 86.0f;
-                D_8010EE7C_picking_panic = py + sn * 86.0f;
+                pickingPanic_SecondHandX = px + c * 86.0f;
+                pickingPanic_SecondHandY = py + sn * 86.0f;
             }
             px -= c * 86.0f;
             py -= sn * 86.0f;
-            omSetTra(D_8010EF00_picking_panic[i], px, py, 0.0f);
-            omSetRot(D_8010EF00_picking_panic[i], 0.0f, (i == 0) ? -90.0f : 90.0f, ang + 180.0f);
-            omSetTra(D_8010EF00_picking_panic[i + 2], px, py, 0.0f);
-            omSetRot(D_8010EF00_picking_panic[i + 2], 0.0f, (i == 0) ? -90.0f : 90.0f, ang + 180.0f);
-            if (D_8010EF80_picking_panic < 3) {
+            omSetTra(pickingPanic_PlayerObjs[i], px, py, 0.0f);
+            omSetRot(pickingPanic_PlayerObjs[i], 0.0f, (i == 0) ? -90.0f : 90.0f, ang + 180.0f);
+            omSetTra(pickingPanic_PlayerObjs[i + 2], px, py, 0.0f);
+            omSetRot(pickingPanic_PlayerObjs[i + 2], 0.0f, (i == 0) ? -90.0f : 90.0f, ang + 180.0f);
+            if (pickingPanic_GameState < 3) {
                 continue;
             }
-            if (D_8010EF14_picking_panic < 2) {
+            if (pickingPanic_WinnerTeam < 2) {
                 s32 len = 16;
                 s16 frm = 7;
                 s32 vx = 13;
                 s16 vy = 36;
 
-                j = D_8010EF14_picking_panic * 2;
-                if (i == 0 && D_8010EFA4_picking_panic >= 31 && D_8010EFA4_picking_panic < 255) {
-                    D_8010EE88_picking_panic += D_8010EE94_picking_panic;
-                    D_8010EE8C_picking_panic += D_8010EE98_picking_panic;
-                    D_8010EE98_picking_panic -= 6.25;
+                j = pickingPanic_WinnerTeam * 2;
+                if (i == 0 && pickingPanic_JumpTimer >= 31 && pickingPanic_JumpTimer < 255) {
+                    pickingPanic_JumpX += pickingPanic_JumpVelX;
+                    pickingPanic_JumpY += pickingPanic_JumpVelY;
+                    pickingPanic_JumpVelY -= 6.25;
                 }
-                if (D_8010EFA4_picking_panic == 255 && D_8010E6EC_picking_panic % 60 == frm) {
-                    D_8010EFA4_picking_panic = len + 30;
-                    D_8010EE88_picking_panic = px;
-                    D_8010EE94_picking_panic = vx;
-                    D_8010EE8C_picking_panic = py;
-                    D_8010EE98_picking_panic = vy;
-                    D_8010EE90_picking_panic = ang;
+                if (pickingPanic_JumpTimer == 255 && pickingPanic_SwingFrame % 60 == frm) {
+                    pickingPanic_JumpTimer = len + 30;
+                    pickingPanic_JumpX = px;
+                    pickingPanic_JumpVelX = vx;
+                    pickingPanic_JumpY = py;
+                    pickingPanic_JumpVelY = vy;
+                    pickingPanic_JumpAngle = ang;
                     for (k = 0; k < 2; k++) {
-                        Hu3DModelAttrChange(D_8010EF00_picking_panic[j + k]->model[0], 4, 4);
-                        Hu3DModelAttrChange(D_8010EF00_picking_panic[j + k]->model[1], 4, 0);
-                        Hu3DMotionShiftSet(D_8010EF00_picking_panic[j + k]->model[1], HmfModelData[D_8010EF00_picking_panic[j + k]->motion[2]].unk02, 50, len, 0);
+                        Hu3DModelAttrChange(pickingPanic_PlayerObjs[j + k]->model[0], 4, 4);
+                        Hu3DModelAttrChange(pickingPanic_PlayerObjs[j + k]->model[1], 4, 0);
+                        Hu3DMotionShiftSet(pickingPanic_PlayerObjs[j + k]->model[1], HmfModelData[pickingPanic_PlayerObjs[j + k]->motion[2]].unk02, 50, len, 0);
                     }
                 }
-                if (D_8010EFA4_picking_panic >= 31 && D_8010EFA4_picking_panic < 255) {
-                    t = (f32)(D_8010EFA4_picking_panic - 30) / (f32)len;
+                if (pickingPanic_JumpTimer >= 31 && pickingPanic_JumpTimer < 255) {
+                    t = (f32)(pickingPanic_JumpTimer - 30) / (f32)len;
                     e = t * t * 0.5 + t * 0.5;
-                    Hu3DModelPosSet(D_8010EF00_picking_panic[j + i]->model[1], (i != 0) ? -D_8010EE88_picking_panic : D_8010EE88_picking_panic, D_8010EE8C_picking_panic, 50.0f);
-                    Hu3DModelRotSet(D_8010EF00_picking_panic[j + i]->model[1], 0.0f, (ry = t * 45.0f + 45.0f, (i == 0) ? -ry : ry),
-                                    (rz = e * D_8010EE90_picking_panic + (1.0f - e) * 180.0f, (i != 0) ? -rz + 180.0f : rz + 180.0f));
+                    Hu3DModelPosSet(pickingPanic_PlayerObjs[j + i]->model[1], (i != 0) ? -pickingPanic_JumpX : pickingPanic_JumpX, pickingPanic_JumpY, 50.0f);
+                    Hu3DModelRotSet(pickingPanic_PlayerObjs[j + i]->model[1], 0.0f, (ry = t * 45.0f + 45.0f, (i == 0) ? -ry : ry),
+                                    (rz = e * pickingPanic_JumpAngle + (1.0f - e) * 180.0f, (i != 0) ? -rz + 180.0f : rz + 180.0f));
                 }
-                if (D_8010EFA4_picking_panic < 31) {
-                    t = (D_8010EFA4_picking_panic - 1) / 10.0;
+                if (pickingPanic_JumpTimer < 31) {
+                    t = (pickingPanic_JumpTimer - 1) / 10.0;
                     t = (t > 1.0f) ? 45.0f : (t < 0.0f) ? 0.0f
                                                         : t * 45.0f;
-                    Hu3DModelPosSet(D_8010EF00_picking_panic[j + i]->model[1], (i != 0) ? -D_8010EE88_picking_panic : D_8010EE88_picking_panic, D_8010EE8C_picking_panic, 50.0f);
-                    Hu3DModelRotSet(D_8010EF00_picking_panic[j + i]->model[1], 0.0f, (i == 0) ? -t : t, (i == 0) ? 360.0f : 0.0f);
+                    Hu3DModelPosSet(pickingPanic_PlayerObjs[j + i]->model[1], (i != 0) ? -pickingPanic_JumpX : pickingPanic_JumpX, pickingPanic_JumpY, 50.0f);
+                    Hu3DModelRotSet(pickingPanic_PlayerObjs[j + i]->model[1], 0.0f, (i == 0) ? -t : t, (i == 0) ? 360.0f : 0.0f);
                 }
-                if (D_8010EFA4_picking_panic == 30) {
-                    HuAudFXPlayPlayerChecked(D_8010EEE0_picking_panic[j + i]->unk03 + 50, D_8010EEE0_picking_panic[j + i]->unk00);
-                    Hu3DMotionCopy(D_8010EF00_picking_panic[j + i]->model[1], D_8010EF00_picking_panic[j + i]->motion[3]);
-                    Hu3DMotionTimeSet(D_8010EF00_picking_panic[j + i]->model[1], 2.0f);
-                    Hu3DMotionAttrChange(D_8010EF00_picking_panic[j + i]->model[1], 3, 0);
+                if (pickingPanic_JumpTimer == 30) {
+                    HuAudFXPlayPlayerChecked(pickingPanic_Players[j + i]->chr + 50, pickingPanic_Players[j + i]->playerNo);
+                    Hu3DMotionCopy(pickingPanic_PlayerObjs[j + i]->model[1], pickingPanic_PlayerObjs[j + i]->motion[3]);
+                    Hu3DMotionTimeSet(pickingPanic_PlayerObjs[j + i]->model[1], 2.0f);
+                    Hu3DMotionAttrChange(pickingPanic_PlayerObjs[j + i]->model[1], 3, 0);
                 }
-                if (D_8010EFA4_picking_panic == 26) {
-                    Hu3DMotionShiftSet(D_8010EF00_picking_panic[j + i]->model[1], HmfModelData[D_8010EF00_picking_panic[j + i]->motion[0]].unk02, 0, 20, 2);
+                if (pickingPanic_JumpTimer == 26) {
+                    Hu3DMotionShiftSet(pickingPanic_PlayerObjs[j + i]->model[1], HmfModelData[pickingPanic_PlayerObjs[j + i]->motion[0]].unk02, 0, 20, 2);
                 }
-                if (i == 1 && D_8010EFA4_picking_panic < 255) {
-                    if (D_8010EFA4_picking_panic == 1) {
+                if (i == 1 && pickingPanic_JumpTimer < 255) {
+                    if (pickingPanic_JumpTimer == 1) {
                         for (k = 0; k < 3; k++) {
-                            Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[k + 32], 4, 4);
-                            Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[k + 35], 4, 4);
+                            Hu3DModelAttrChange(pickingPanic_StageObj->model[k + 32], 4, 4);
+                            Hu3DModelAttrChange(pickingPanic_StageObj->model[k + 35], 4, 4);
                         }
-                        Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[8], 4, 4);
-                        Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[9], 4, 4);
+                        Hu3DModelAttrChange(pickingPanic_StageObj->model[8], 4, 4);
+                        Hu3DModelAttrChange(pickingPanic_StageObj->model[9], 4, 4);
                     }
-                    D_8010EFA4_picking_panic -= (D_8010EFA4_picking_panic != 0) ? 1 : 0;
+                    pickingPanic_JumpTimer -= (pickingPanic_JumpTimer != 0) ? 1 : 0;
                 }
             }
         }
     }
-    if (HmfModelData[D_8010EEFC_picking_panic->model[team + 10]].unk40 >= 60.0f) {
-        HmfModelData[D_8010EEFC_picking_panic->model[team + 10]].unk40 = 0.0f;
-        Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[team + 10], 4, 4);
+    if (HmfModelData[pickingPanic_StageObj->model[team + 10]].unk40 >= 60.0f) {
+        HmfModelData[pickingPanic_StageObj->model[team + 10]].unk40 = 0.0f;
+        Hu3DModelAttrChange(pickingPanic_StageObj->model[team + 10], 4, 4);
     }
     {
-        D_8010EF10_picking_panic[team] = (D_8010EF10_picking_panic[team] < 46) ? D_8010EF10_picking_panic[team] + ((D_8010EF10_picking_panic[team] != 0) ? 1 : 0) : 0;
+        pickingPanic_DispenserTimers[team] = (pickingPanic_DispenserTimers[team] < 46) ? pickingPanic_DispenserTimers[team] + ((pickingPanic_DispenserTimers[team] != 0) ? 1 : 0) : 0;
     }
-    if (D_8010EF80_picking_panic == 0 || (D_8010EF80_picking_panic == 1 && D_8010EFA8_picking_panic < 45)) {
-        D_8010EF10_picking_panic[team] = 1;
+    if (pickingPanic_GameState == 0 || (pickingPanic_GameState == 1 && pickingPanic_StateTimer < 45)) {
+        pickingPanic_DispenserTimers[team] = 1;
     }
-    if (D_8010EF10_picking_panic[team] == 15) {
-        if (D_8010E6F0_picking_panic[team][(D_8010EEF0_picking_panic[team] + 1) % 4] == 0) {
-            D_8010EEF0_picking_panic[team] = (D_8010EEF0_picking_panic[team] + 1) % 4;
-            D_8010E6F0_picking_panic[team][D_8010EEF0_picking_panic[team]] = 1;
-            D_8010EF98_picking_panic[team] = (D_8010E714_picking_panic[team] < 6) ? D_8010E718_picking_panic[D_8010E714_picking_panic[team]] : (u32)(rand8() % ((D_8010EF15_picking_panic[team] >= 4 && D_8010EF15_picking_panic[team] - D_8010EF15_picking_panic[1 - team] >= 4) + 5)) >> 1;
-            if (D_8010EF98_picking_panic[team] == 2 && D_8010EF15_picking_panic[team] == 0 && D_8010E5CE_picking_panic < 451) {
-                D_8010EF98_picking_panic[team] = 0;
+    if (pickingPanic_DispenserTimers[team] == 15) {
+        if (pickingPanic_ItemStates[team][(pickingPanic_CurItem[team] + 1) % 4] == 0) {
+            pickingPanic_CurItem[team] = (pickingPanic_CurItem[team] + 1) % 4;
+            pickingPanic_ItemStates[team][pickingPanic_CurItem[team]] = 1;
+            pickingPanic_WaitingItem[team] = (pickingPanic_ItemsGiven[team] < 6) ? pickingPanic_ItemSequence[pickingPanic_ItemsGiven[team]] : (u32)(rand8() % ((pickingPanic_Scores[team] >= 4 && pickingPanic_Scores[team] - pickingPanic_Scores[1 - team] >= 4) + 5)) >> 1;
+            if (pickingPanic_WaitingItem[team] == 2 && pickingPanic_Scores[team] == 0 && pickingPanic_TimeLeft < 451) {
+                pickingPanic_WaitingItem[team] = 0;
             }
-            D_8010E714_picking_panic[team] += (D_8010E714_picking_panic[team] < 6) ? 1 : 0;
+            pickingPanic_ItemsGiven[team] += (pickingPanic_ItemsGiven[team] < 6) ? 1 : 0;
         } else {
-            D_8010EF10_picking_panic[team]--;
+            pickingPanic_DispenserTimers[team]--;
         }
     }
-    if (D_8010E6EC_picking_panic % 60 == 0) {
-        D_8010E704_picking_panic[team][0] -= (D_8010E704_picking_panic[team][0] > 0) ? 1 : 0;
+    if (pickingPanic_SwingFrame % 60 == 0) {
+        pickingPanic_ComTimers[team][0] -= (pickingPanic_ComTimers[team][0] > 0) ? 1 : 0;
     }
-    if (D_8010E6EC_picking_panic % 60 == 0) {
-        D_8010E704_picking_panic[team][3] -= (D_8010E704_picking_panic[team][3] > 0) ? 1 : 0;
+    if (pickingPanic_SwingFrame % 60 == 0) {
+        pickingPanic_ComTimers[team][3] -= (pickingPanic_ComTimers[team][3] > 0) ? 1 : 0;
     }
-    if (D_8010EF80_picking_panic == 2 && D_8010E700_picking_panic[p0] == -1) {
-        if (D_8010E6F0_picking_panic[team][D_8010EEF0_picking_panic[team]] == 1 && D_8010EF98_picking_panic[team] != -1 && (D_8010EF10_picking_panic[team] == 0 || D_8010EF10_picking_panic[team] >= 30)) {
-            if ((pw0->unk04 == -1) ? (D_800D5558_main[pw0->unk02] & 0x8000) : (D_8010E704_picking_panic[team][0] == 0)) {
+    if (pickingPanic_GameState == 2 && pickingPanic_HeldItem[p0] == -1) {
+        if (pickingPanic_ItemStates[team][pickingPanic_CurItem[team]] == 1 && pickingPanic_WaitingItem[team] != -1 && (pickingPanic_DispenserTimers[team] == 0 || pickingPanic_DispenserTimers[team] >= 30)) {
+            if ((first->comLevel == -1) ? (D_800D5558_main[first->pad] & 0x8000) : (pickingPanic_ComTimers[team][0] == 0)) {
                 f32 dx;
                 f32 dy;
 
-                dx = D_8010EE70_picking_panic - -855.0f;
-                dy = D_8010EE74_picking_panic - -25.0f;
+                dx = pickingPanic_FirstHandX - -855.0f;
+                dy = pickingPanic_FirstHandY - -25.0f;
                 if (dx * dx + dy * dy < 133.9 * 133.9) {
-                    j = D_8010EEF0_picking_panic[team];
-                    D_8010E700_picking_panic[p0] = j;
-                    D_8010E6F0_picking_panic[team][j] = 2;
-                    D_8010EDA0_picking_panic[team][j] = D_8010EF98_picking_panic[team];
-                    D_8010EF98_picking_panic[team] = -1;
-                    D_8010EF10_picking_panic[team] = 1;
-                    D_8010E6F8_picking_panic[p0] = 6;
-                    D_8010E6FC_picking_panic[p0] = 23;
-                    Hu3DModelHookSet(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], o0->model[0], "item_hook");
-                    Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0x4000);
-                    if (pw0->unk04 != -1) {
-                        D_8010E704_picking_panic[team][0] = (comTbl[0][pw0->unk04] > rand8()) ? 2 : 1;
-                        D_8010E704_picking_panic[team][1] = rand8() % (comTbl[1][pw0->unk04] * 2) - comTbl[1][pw0->unk04];
+                    j = pickingPanic_CurItem[team];
+                    pickingPanic_HeldItem[p0] = j;
+                    pickingPanic_ItemStates[team][j] = 2;
+                    pickingPanic_ItemTypes[team][j] = pickingPanic_WaitingItem[team];
+                    pickingPanic_WaitingItem[team] = -1;
+                    pickingPanic_DispenserTimers[team] = 1;
+                    pickingPanic_PoseFrame[p0] = 6;
+                    pickingPanic_PoseTarget[p0] = 23;
+                    Hu3DModelHookSet(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], firstObj->model[0], "item_hook");
+                    Hu3DModelAttrChange(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], 0x4000, 0x4000);
+                    if (first->comLevel != -1) {
+                        pickingPanic_ComTimers[team][0] = (comTable[0][first->comLevel] > rand8()) ? 2 : 1;
+                        pickingPanic_ComTimers[team][1] = rand8() % (comTable[1][first->comLevel] * 2) - comTable[1][first->comLevel];
                     }
-                    if (pw1->unk04 != -1) {
-                        D_8010E704_picking_panic[team][2] = comTbl[2][pw1->unk04];
+                    if (second->comLevel != -1) {
+                        pickingPanic_ComTimers[team][2] = comTable[2][second->comLevel];
                     }
-                    HuAudFXPlayPlayerChecked(PP_SOUND(D_8010EDA0_picking_panic[team][j]), team * 2);
-                    omVibrate(pw0->unk00, 2, 3, 10);
+                    HuAudFXPlayPlayerChecked(PP_SOUND(pickingPanic_ItemTypes[team][j]), team * 2);
+                    omVibrate(first->playerNo, 2, 3, 10);
                 }
             }
         }
     }
-    if (D_8010EF80_picking_panic == 2 && D_8010E700_picking_panic[p1] == -1) {
-        if ((pw1->unk04 == -1) ? (D_800D5558_main[pw1->unk02] & 0x8000) : (D_8010E704_picking_panic[team][2] > rand8())) {
+    if (pickingPanic_GameState == 2 && pickingPanic_HeldItem[p1] == -1) {
+        if ((second->comLevel == -1) ? (D_800D5558_main[second->pad] & 0x8000) : (pickingPanic_ComTimers[team][2] > rand8())) {
             for (j = 0; j < 4; j++) {
                 f32 dx;
                 f32 dy;
 
-                if (D_8010E6F0_picking_panic[team][j] != 3) {
+                if (pickingPanic_ItemStates[team][j] != 3) {
                     continue;
                 }
-                dx = D_8010EE78_picking_panic - D_8010EDB0_picking_panic[team][j];
-                dy = D_8010EE7C_picking_panic - D_8010EDD0_picking_panic[team][j];
+                dx = pickingPanic_SecondHandX - pickingPanic_ItemX[team][j];
+                dy = pickingPanic_SecondHandY - pickingPanic_ItemY[team][j];
                 if (dx * dx + dy * dy < 16900.0) {
-                    D_8010E700_picking_panic[p1] = j;
-                    D_8010E6F0_picking_panic[team][j] = 4;
-                    D_8010E6F8_picking_panic[p1] = 6;
-                    D_8010E6FC_picking_panic[p1] = 23;
-                    Hu3DModelPosSet(((j % 2 == 0) ? o0 : o1)->model[D_8010EDA0_picking_panic[team][j] + ((j / 2 == 0) ? 2 : 5)], 0.0f, 0.0f, 0.0f);
-                    Hu3DModelHookSet(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], o1->model[0], "item_hook");
-                    Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0x4000);
-                    if (pw1->unk04 != -1) {
-                        D_8010E704_picking_panic[team][3] = comTbl[3][pw1->unk04] > rand8();
+                    pickingPanic_HeldItem[p1] = j;
+                    pickingPanic_ItemStates[team][j] = 4;
+                    pickingPanic_PoseFrame[p1] = 6;
+                    pickingPanic_PoseTarget[p1] = 23;
+                    Hu3DModelPosSet(((j % 2 == 0) ? firstObj : secondObj)->model[pickingPanic_ItemTypes[team][j] + ((j / 2 == 0) ? 2 : 5)], 0.0f, 0.0f, 0.0f);
+                    Hu3DModelHookSet(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], secondObj->model[0], "item_hook");
+                    Hu3DModelAttrChange(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], 0x4000, 0x4000);
+                    if (second->comLevel != -1) {
+                        pickingPanic_ComTimers[team][3] = comTable[3][second->comLevel] > rand8();
                     }
-                    HuAudFXPlayPlayerChecked(PP_SOUND(D_8010EDA0_picking_panic[team][j]), team * 2 + 1);
-                    omVibrate(pw1->unk00, 2, 3, 10);
+                    HuAudFXPlayPlayerChecked(PP_SOUND(pickingPanic_ItemTypes[team][j]), team * 2 + 1);
+                    omVibrate(second->playerNo, 2, 3, 10);
                     break;
                 }
             }
         }
     }
-    if (D_8010EF80_picking_panic >= 2 && D_8010E700_picking_panic[p0] != -1 && D_8010E6F0_picking_panic[team][D_8010E700_picking_panic[p0]] == 2) {
-        if (D_8010EF80_picking_panic != 2 || ((pw0->unk04 == -1) ? !((u16)D_800CDA7C_main[pw0->unk02] & 0x8000) : (D_8010E6EC_picking_panic % 60 == (D_8010E704_picking_panic[team][1] + 68) % 60))) {
-            if (o0->rot.z > 210.0f) {
+    if (pickingPanic_GameState >= 2 && pickingPanic_HeldItem[p0] != -1 && pickingPanic_ItemStates[team][pickingPanic_HeldItem[p0]] == 2) {
+        if (pickingPanic_GameState != 2 || ((first->comLevel == -1) ? !((u16)D_800CDA7C_main[first->pad] & 0x8000) : (pickingPanic_SwingFrame % 60 == (pickingPanic_ComTimers[team][1] + 68) % 60))) {
+            if (firstObj->rot.z > 210.0f) {
                 grip = 0.0f;
-            } else if (o0->rot.z > 160.0f) {
+            } else if (firstObj->rot.z > 160.0f) {
                 grip = 1.0f;
             } else {
-                grip = (210.0f - o0->rot.z) / 50.0f;
+                grip = (210.0f - firstObj->rot.z) / 50.0f;
             }
-            j = D_8010E700_picking_panic[p0];
-            D_8010E700_picking_panic[p0] = -1;
-            D_8010E6F0_picking_panic[team][j] = 3;
-            D_8010EDB0_picking_panic[team][j] = D_8010EE70_picking_panic;
-            D_8010EDD0_picking_panic[team][j] = D_8010EE74_picking_panic;
-            D_8010EDF0_picking_panic[team][j] = 0;
-            D_8010EE50_picking_panic[team][j] = 0;
-            if (D_8010EF80_picking_panic == 2) {
-                D_8010EE10_picking_panic[team][j] = ((D_8010EE80_picking_panic * 0.875 - 5.0) * grip + (1.0f - grip) * 24.25) * (D_8010EDA0_picking_panic[team][j] * 0.15 + 0.85);
-                D_8010EE30_picking_panic[team][j] = ((D_8010EE84_picking_panic * 0.875 + 10.0) * grip + (1.0f - grip) * 57.5) * (D_8010EDA0_picking_panic[team][j] * 0.15 + 0.85);
+            j = pickingPanic_HeldItem[p0];
+            pickingPanic_HeldItem[p0] = -1;
+            pickingPanic_ItemStates[team][j] = 3;
+            pickingPanic_ItemX[team][j] = pickingPanic_FirstHandX;
+            pickingPanic_ItemY[team][j] = pickingPanic_FirstHandY;
+            pickingPanic_ItemAngle[team][j] = 0;
+            pickingPanic_ItemSpin[team][j] = 0;
+            if (pickingPanic_GameState == 2) {
+                pickingPanic_ItemVelX[team][j] = ((pickingPanic_FirstHandVelX * 0.875 - 5.0) * grip + (1.0f - grip) * 24.25) * (pickingPanic_ItemTypes[team][j] * 0.15 + 0.85);
+                pickingPanic_ItemVelY[team][j] = ((pickingPanic_FirstHandVelY * 0.875 + 10.0) * grip + (1.0f - grip) * 57.5) * (pickingPanic_ItemTypes[team][j] * 0.15 + 0.85);
             } else {
-                D_8010EE10_picking_panic[team][j] = D_8010EE30_picking_panic[team][j] = 0.0f;
+                pickingPanic_ItemVelX[team][j] = pickingPanic_ItemVelY[team][j] = 0.0f;
             }
-            Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0);
-            D_8010E6F8_picking_panic[p0] = 18;
-            D_8010E6FC_picking_panic[p0] = 0;
+            Hu3DModelAttrChange(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], 0x4000, 0);
+            pickingPanic_PoseFrame[p0] = 18;
+            pickingPanic_PoseTarget[p0] = 0;
             HuAudFXPlayPlayerChecked(0x36D, team * 2);
         }
     }
-    if (D_8010EF80_picking_panic >= 2 && D_8010E700_picking_panic[p1] != -1 && D_8010E6F0_picking_panic[team][D_8010E700_picking_panic[p1]] == 4) {
-        if (D_8010EF80_picking_panic != 2 || ((pw1->unk04 == -1) ? !((u16)D_800CDA7C_main[pw1->unk02] & 0x8000)
-                                                                 : (D_8010E704_picking_panic[team][3] == 0 && ((D_8010E6EC_picking_panic % 60 >= 43 && D_8010E6EC_picking_panic % 60 < 48 && rand8() % 3 == 0) || D_8010E6EC_picking_panic % 60 == 48)))) {
+    if (pickingPanic_GameState >= 2 && pickingPanic_HeldItem[p1] != -1 && pickingPanic_ItemStates[team][pickingPanic_HeldItem[p1]] == 4) {
+        if (pickingPanic_GameState != 2 || ((second->comLevel == -1) ? !((u16)D_800CDA7C_main[second->pad] & 0x8000)
+                                                                 : (pickingPanic_ComTimers[team][3] == 0 && ((pickingPanic_SwingFrame % 60 >= 43 && pickingPanic_SwingFrame % 60 < 48 && rand8() % 3 == 0) || pickingPanic_SwingFrame % 60 == 48)))) {
             f32 speeds[11] = { 30.0f, 30.0f, 26.0f, 25.0f, 24.0f, 26.0f, 23.0f, 23.0f, 25.5f, 26.0f, 30.0f };
 
-            i = D_8010E6EC_picking_panic % 30;
+            i = pickingPanic_SwingFrame % 30;
             i = (i < 16) ? i : 30 - i;
-            i = (D_8010E6EC_picking_panic + 15) % 60;
+            i = (pickingPanic_SwingFrame + 15) % 60;
             i = (i - 30 > 0) ? 60 - i : i;
-            j = D_8010E700_picking_panic[p1];
-            D_8010E700_picking_panic[p1] = -1;
-            D_8010E6F0_picking_panic[team][j] = 5;
-            D_8010EDB0_picking_panic[team][j] = D_8010EE78_picking_panic;
-            D_8010EDD0_picking_panic[team][j] = D_8010EE7C_picking_panic;
-            D_8010EDF0_picking_panic[team][j] = 0;
-            D_8010EDA8_picking_panic[team][j] = 0;
-            D_8010EE50_picking_panic[team][j] = 0;
-            D_8010EE10_picking_panic[team][j] = ((i >= 7 && i < 18) ? speeds[i - 7] : 23.0) * ((i < 5) ? 0.0 : (i < 14) ? (i - 5) / 9.0
+            j = pickingPanic_HeldItem[p1];
+            pickingPanic_HeldItem[p1] = -1;
+            pickingPanic_ItemStates[team][j] = 5;
+            pickingPanic_ItemX[team][j] = pickingPanic_SecondHandX;
+            pickingPanic_ItemY[team][j] = pickingPanic_SecondHandY;
+            pickingPanic_ItemAngle[team][j] = 0;
+            pickingPanic_ItemStopF[team][j] = 0;
+            pickingPanic_ItemSpin[team][j] = 0;
+            pickingPanic_ItemVelX[team][j] = ((i >= 7 && i < 18) ? speeds[i - 7] : 23.0) * ((i < 5) ? 0.0 : (i < 14) ? (i - 5) / 9.0
                                                                                                            : (i < 22)   ? 1.0 - (i - 14) / 8.0
                                                                                                                         : 0.0);
-            D_8010EE30_picking_panic[team][j] = (i < 5) ? 0.0f : (i < 14) ? (i - 5) / 9.0 * 60.0
+            pickingPanic_ItemVelY[team][j] = (i < 5) ? 0.0f : (i < 14) ? (i - 5) / 9.0 * 60.0
                                                              : (i < 22)   ? (1.0 - (i - 14) / 8.0) * 60.0
                                                                           : 0.0f;
-            Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0);
-            D_8010E6F8_picking_panic[p1] = 18;
-            D_8010E6FC_picking_panic[p1] = 0;
+            Hu3DModelAttrChange(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], 0x4000, 0);
+            pickingPanic_PoseFrame[p1] = 18;
+            pickingPanic_PoseTarget[p1] = 0;
             HuAudFXPlayPlayerChecked(0x36D, team * 2 + 1);
         }
     }
     for (i = 0; i < 2; i++) {
         j = team * 2 + i;
-        if (D_8010E6F8_picking_panic[j] < D_8010E6FC_picking_panic[j]) {
-            if (D_8010E6F8_picking_panic[j] + 2 <= D_8010E6FC_picking_panic[j]) {
-                D_8010E6F8_picking_panic[j] += 2;
+        if (pickingPanic_PoseFrame[j] < pickingPanic_PoseTarget[j]) {
+            if (pickingPanic_PoseFrame[j] + 2 <= pickingPanic_PoseTarget[j]) {
+                pickingPanic_PoseFrame[j] += 2;
             } else {
-                D_8010E6F8_picking_panic[j] = D_8010E6FC_picking_panic[j];
+                pickingPanic_PoseFrame[j] = pickingPanic_PoseTarget[j];
             }
-        } else if (D_8010E6FC_picking_panic[j] < D_8010E6F8_picking_panic[j]) {
-            if (D_8010E6F8_picking_panic[j] - 2 >= D_8010E6FC_picking_panic[j]) {
-                D_8010E6F8_picking_panic[j] -= 2;
+        } else if (pickingPanic_PoseTarget[j] < pickingPanic_PoseFrame[j]) {
+            if (pickingPanic_PoseFrame[j] - 2 >= pickingPanic_PoseTarget[j]) {
+                pickingPanic_PoseFrame[j] -= 2;
             } else {
-                D_8010E6F8_picking_panic[j] = D_8010E6FC_picking_panic[j];
+                pickingPanic_PoseFrame[j] = pickingPanic_PoseTarget[j];
             }
         }
-        Hu3DMotionTimeSet(D_8010EF00_picking_panic[j]->model[0], D_8010E6F8_picking_panic[j]);
+        Hu3DMotionTimeSet(pickingPanic_PlayerObjs[j]->model[0], pickingPanic_PoseFrame[j]);
     }
     for (j = 0; j < 4; j++) {
-        f32 oldy = D_8010EDD0_picking_panic[team][j];
+        f32 oldy = pickingPanic_ItemY[team][j];
         u16 hand;
         f32 wx;
         f32 h;
@@ -1352,42 +1224,42 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
         f32 spd;
         f32 ang2;
 
-        switch (D_8010E6F0_picking_panic[team][j]) {
+        switch (pickingPanic_ItemStates[team][j]) {
             case 3:
             case 5:
                 i = 2;
-                hand = ((j % 2 == 0) ? o0 : o1)->model[D_8010EDA0_picking_panic[team][j] + ((j / 2 == 0) ? 2 : 5)];
-                D_8010EE30_picking_panic[team][j] -= 6.25;
-                if (D_8010E6F0_picking_panic[team][j] == 5) {
-                    x = D_8010EDB0_picking_panic[team][j] + D_8010EE10_picking_panic[team][j];
-                    y = D_8010EDD0_picking_panic[team][j] + D_8010EE30_picking_panic[team][j];
+                hand = ((j % 2 == 0) ? firstObj : secondObj)->model[pickingPanic_ItemTypes[team][j] + ((j / 2 == 0) ? 2 : 5)];
+                pickingPanic_ItemVelY[team][j] -= 6.25;
+                if (pickingPanic_ItemStates[team][j] == 5) {
+                    x = pickingPanic_ItemX[team][j] + pickingPanic_ItemVelX[team][j];
+                    y = pickingPanic_ItemY[team][j] + pickingPanic_ItemVelY[team][j];
                     for (i = 0; i < 2; i++) {
                         wx = (i == 0) ? 827.0f : 953.0f;
                         if (y - 47.5 < -152.0 && -292.0 < y + 47.5 && x - 47.5 < wx && wx < x + 47.5) {
                             d = 2256.25 - (wx - x) * (wx - x);
                             h = (d <= 0.0f) ? 0.0f : HuSqrtf(d);
                             if (y - h < -152.0f && -292.0f < y + h) {
-                                d2 = 2256.25 - (wx - D_8010EDB0_picking_panic[team][j]) * (wx - D_8010EDB0_picking_panic[team][j]);
+                                d2 = 2256.25 - (wx - pickingPanic_ItemX[team][j]) * (wx - pickingPanic_ItemX[team][j]);
                                 h2 = (d2 <= 0.0f) ? 0.0f : HuSqrtf(d2);
-                                if (d2 > 0.0f && D_8010EDD0_picking_panic[team][j] - h2 < -152.0f && -292.0f < h2 + D_8010EDD0_picking_panic[team][j]) {
-                                    D_8010EDB0_picking_panic[team][j] = (i == 0) ? wx + 47.5 : wx - 47.5;
-                                    D_8010EE10_picking_panic[team][j] = 0;
-                                    D_8010EDD0_picking_panic[team][j] += D_8010EE30_picking_panic[team][j];
+                                if (d2 > 0.0f && pickingPanic_ItemY[team][j] - h2 < -152.0f && -292.0f < h2 + pickingPanic_ItemY[team][j]) {
+                                    pickingPanic_ItemX[team][j] = (i == 0) ? wx + 47.5 : wx - 47.5;
+                                    pickingPanic_ItemVelX[team][j] = 0;
+                                    pickingPanic_ItemY[team][j] += pickingPanic_ItemVelY[team][j];
                                 } else {
                                     ang = atan2df(h, x - wx);
-                                    spd = HuSqrtf(D_8010EE10_picking_panic[team][j] * D_8010EE10_picking_panic[team][j] + D_8010EE30_picking_panic[team][j] * D_8010EE30_picking_panic[team][j]) * 0.25;
+                                    spd = HuSqrtf(pickingPanic_ItemVelX[team][j] * pickingPanic_ItemVelX[team][j] + pickingPanic_ItemVelY[team][j] * pickingPanic_ItemVelY[team][j]) * 0.25;
                                     ang2 = ang + ((ang < 0.0f) ? 90.0f : 0.0f);
                                     ang = ang2 * 2.0f - 90.0f;
-                                    if ((D_8010EDA8_picking_panic[team][j] == 1) | (spd < 7.0f) || (ang > 180.0f && ((i == 0) ? x < wx : wx < x))) {
-                                        D_8010EDB0_picking_panic[team][j] = (i == 0) ? wx + 47.5 : wx - 47.5;
-                                        D_8010EE10_picking_panic[team][j] = 0;
-                                        D_8010EDD0_picking_panic[team][j] += D_8010EE30_picking_panic[team][j];
+                                    if ((pickingPanic_ItemStopF[team][j] == 1) | (spd < 7.0f) || (ang > 180.0f && ((i == 0) ? x < wx : wx < x))) {
+                                        pickingPanic_ItemX[team][j] = (i == 0) ? wx + 47.5 : wx - 47.5;
+                                        pickingPanic_ItemVelX[team][j] = 0;
+                                        pickingPanic_ItemY[team][j] += pickingPanic_ItemVelY[team][j];
                                     } else {
-                                        D_8010EDD0_picking_panic[team][j] = (D_8010EDD0_picking_panic[team][j] >= -222.0f) ? -104.5f : -339.5f;
-                                        D_8010EE10_picking_panic[team][j] = cosdf(ang) * spd;
-                                        D_8010EE30_picking_panic[team][j] = sindf(ang) * spd;
-                                        D_8010EDB0_picking_panic[team][j] += D_8010EE10_picking_panic[team][j];
-                                        D_8010EDD0_picking_panic[team][j] += D_8010EE30_picking_panic[team][j];
+                                        pickingPanic_ItemY[team][j] = (pickingPanic_ItemY[team][j] >= -222.0f) ? -104.5f : -339.5f;
+                                        pickingPanic_ItemVelX[team][j] = cosdf(ang) * spd;
+                                        pickingPanic_ItemVelY[team][j] = sindf(ang) * spd;
+                                        pickingPanic_ItemX[team][j] += pickingPanic_ItemVelX[team][j];
+                                        pickingPanic_ItemY[team][j] += pickingPanic_ItemVelY[team][j];
                                     }
                                 }
                                 break;
@@ -1396,38 +1268,38 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                     }
                 }
                 if (i == 2) {
-                    D_8010EDB0_picking_panic[team][j] += D_8010EE10_picking_panic[team][j];
-                    D_8010EDD0_picking_panic[team][j] += D_8010EE30_picking_panic[team][j];
-                    D_8010EDA8_picking_panic[team][j] = 0;
+                    pickingPanic_ItemX[team][j] += pickingPanic_ItemVelX[team][j];
+                    pickingPanic_ItemY[team][j] += pickingPanic_ItemVelY[team][j];
+                    pickingPanic_ItemStopF[team][j] = 0;
                 }
-                D_8010EDF0_picking_panic[team][j] += D_8010EE50_picking_panic[team][j];
-                if (D_8010E6F0_picking_panic[team][j] == 5 && 827.0 <= D_8010EDB0_picking_panic[team][j] - 47.5 && D_8010EDB0_picking_panic[team][j] + 47.5 <= 953.0 && D_8010EDD0_picking_panic[team][j] - 47.5 <= -257.0 && -257.0 < oldy - 47.5) {
-                    if (D_8010EF80_picking_panic < 3) {
-                        D_8010EF15_picking_panic[team] += 3 - D_8010EDA0_picking_panic[team][j];
-                        D_8010EF15_picking_panic[team] = (D_8010EF15_picking_panic[team] >= 100) ? 99 : D_8010EF15_picking_panic[team];
-                        omVibrate(pw0->unk00, 5, 0, 5);
-                        omVibrate(pw1->unk00, 5, 0, 5);
+                pickingPanic_ItemAngle[team][j] += pickingPanic_ItemSpin[team][j];
+                if (pickingPanic_ItemStates[team][j] == 5 && 827.0 <= pickingPanic_ItemX[team][j] - 47.5 && pickingPanic_ItemX[team][j] + 47.5 <= 953.0 && pickingPanic_ItemY[team][j] - 47.5 <= -257.0 && -257.0 < oldy - 47.5) {
+                    if (pickingPanic_GameState < 3) {
+                        pickingPanic_Scores[team] += 3 - pickingPanic_ItemTypes[team][j];
+                        pickingPanic_Scores[team] = (pickingPanic_Scores[team] >= 100) ? 99 : pickingPanic_Scores[team];
+                        omVibrate(first->playerNo, 5, 0, 5);
+                        omVibrate(second->playerNo, 5, 0, 5);
                         Hu3DModelAttrChange(hand, 4, 4);
                     } else {
                         Hu3DModelAttrChange(hand, 4, 4);
                     }
-                    Hu3DMotionTimeSet(D_8010EEFC_picking_panic->model[team + 2], 0.0f);
-                    Hu3DMotionAttrChange(D_8010EEFC_picking_panic->model[team + 2], 1, 0);
-                    Hu3DMotionTimeSet(D_8010EEFC_picking_panic->model[team], 0.0f);
-                    Hu3DMotionAttrChange(D_8010EEFC_picking_panic->model[team], 1, 0);
+                    Hu3DMotionTimeSet(pickingPanic_StageObj->model[team + 2], 0.0f);
+                    Hu3DMotionAttrChange(pickingPanic_StageObj->model[team + 2], 1, 0);
+                    Hu3DMotionTimeSet(pickingPanic_StageObj->model[team], 0.0f);
+                    Hu3DMotionAttrChange(pickingPanic_StageObj->model[team], 1, 0);
                     HuAudFXPlayPlayerChecked(0x36E, team);
-                    D_8010E6F0_picking_panic[team][j] = 0;
-                } else if (D_8010EDD0_picking_panic[team][j] < -500.0f) {
+                    pickingPanic_ItemStates[team][j] = 0;
+                } else if (pickingPanic_ItemY[team][j] < -500.0f) {
                     Hu3DModelAttrChange(hand, 4, 4);
-                    D_8010E6F0_picking_panic[team][j] = 0;
+                    pickingPanic_ItemStates[team][j] = 0;
                 } else {
-                    Hu3DModelPosSet(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], D_8010EDB0_picking_panic[team][j], D_8010EDD0_picking_panic[team][j], 0.0f);
-                    Hu3DModelRotSet(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0.0f, 0.0f, D_8010EDF0_picking_panic[team][j]);
+                    Hu3DModelPosSet(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], pickingPanic_ItemX[team][j], pickingPanic_ItemY[team][j], 0.0f);
+                    Hu3DModelRotSet(*pickingPanic_ItemModels[team][j][pickingPanic_ItemTypes[team][j]], 0.0f, 0.0f, pickingPanic_ItemAngle[team][j]);
                 }
                 break;
         }
     }
-    if (team == 1 && (D_8010EF80_picking_panic != 0 || D_8010EFA8_picking_panic >= 7)) {
-        D_8010E6EC_picking_panic++;
+    if (team == 1 && (pickingPanic_GameState != 0 || pickingPanic_StateTimer >= 7)) {
+        pickingPanic_SwingFrame++;
     }
 }

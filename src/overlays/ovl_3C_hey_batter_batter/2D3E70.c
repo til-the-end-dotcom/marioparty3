@@ -1,91 +1,26 @@
 #include "common.h"
-extern s16 D_80109C8E_hey_batter_batter;
-extern f32 D_80109C90_hey_batter_batter;
-extern s16 D_80109C94_hey_batter_batter;
-extern s16 D_80109C96_hey_batter_batter;
-extern f32 D_80109C98_hey_batter_batter;
-extern f32 D_80109C9C_hey_batter_batter;
-extern f32 D_80109CA0_hey_batter_batter;
-extern s16 D_80109CA4_hey_batter_batter;
-extern Vec D_80109CA8_hey_batter_batter[];
-extern s16 D_80109CFC_hey_batter_batter;
-extern f32 D_80109D00_hey_batter_batter;
-extern s16 D_80109EA0_hey_batter_batter;
-extern s16 D_80109EA2_hey_batter_batter;
-extern s16 D_80109EA4_hey_batter_batter;
-extern s16 D_80109EA6_hey_batter_batter;
-extern s16 D_80109EA8_hey_batter_batter;
-extern s16 D_80109EAA_hey_batter_batter;
-extern s16 D_80109EAC_hey_batter_batter;
-extern s16 D_80109EAE_hey_batter_batter;
-extern s16 D_80109ED0_hey_batter_batter;
-extern s16 D_80109ED2_hey_batter_batter;
-extern s16 D_80109ED4_hey_batter_batter;
-extern s16 D_80109ED6_hey_batter_batter;
-extern s16 D_80109ED8_hey_batter_batter;
-extern s16 D_80109EDA_hey_batter_batter;
-extern s16 D_80109EDE_hey_batter_batter;
-extern s16 D_80109EEE_hey_batter_batter;
-extern s16 D_80109EF0_hey_batter_batter;
+#include "heyBatterBatter.h"
 
-void func_801059BC_hey_batter_batter(void);
-
-extern u16 D_800D530C_main;
-
-void func_80106C24_hey_batter_batter(omObjData *obj);
-
-s32 MotionModelRead(s32);
-
-void HuSprResKillAll(void);
-
-void func_80106C6C_hey_batter_batter(void);
-
-void func_80105A4C_hey_batter_batter(void);
-void func_80105AB8_hey_batter_batter(void);
-void func_80105C44_hey_batter_batter(void);
-void func_80105CE8_hey_batter_batter(omObjData *obj);
-void func_80106CBC_hey_batter_batter(omObjData *arg0);
-
-void func_80105DE0_hey_batter_batter(void);
-void func_80106048_hey_batter_batter(omObjData *obj);
-void func_80106CE4_hey_batter_batter(omObjData *obj);
-void func_80107144_hey_batter_batter(omObjData *obj);
-void func_801079D0_hey_batter_batter(omObjData *obj);
-void func_80108B48_hey_batter_batter(omObjData *obj);
-void func_8010951C_hey_batter_batter(omObjData *obj);
-void func_801070D8_hey_batter_batter(omObjData *obj);
-extern omObjData *D_80109EF4_hey_batter_batter;
-
-extern s16 D_80109F00_hey_batter_batter[];
-extern s16 D_80109F0C_hey_batter_batter[];
-
-void func_80109630_hey_batter_batter(omObjData *obj);
-s16 func_80109B24_hey_batter_batter(s32 file);
-extern s16 D_80109EE6_hey_batter_batter[2];
-extern s16 D_80109EEA_hey_batter_batter[2];
-
-extern s32 D_800A178C_main[][6];
-extern s16 D_80109EF8_hey_batter_batter[4];
-s16 HuSprAnimDataLoad(s32);
-void func_80107464_hey_batter_batter(omObjData *);
-
-void func_801059A0_hey_batter_batter(void) {
-    func_801059BC_hey_batter_batter();
+// Overlay entry.
+void heyBatterBatter_OverlayMain(void) {
+    heyBatterBatter_Init();
 }
 
-void func_801059BC_hey_batter_batter(void) {
+// Sets up the minigame and creates its two controller objects.
+void heyBatterBatter_Init(void) {
     Hu3DAnimInit(32);
     HmfSprInit(32);
     omInitObjMan(32, 32);
     omSysObjInit();
-    func_80105A4C_hey_batter_batter();
-    func_80105AB8_hey_batter_batter();
-    func_80105C44_hey_batter_batter();
-    omAddObj(1000, 0, 0, -1, func_80105CE8_hey_batter_batter);
-    omAddObj(2000, 0, 0, -1, func_80106CBC_hey_batter_batter);
+    heyBatterBatter_InitLights();
+    heyBatterBatter_InitCamera();
+    heyBatterBatter_FindBatter();
+    omAddObj(1000, 0, 0, -1, heyBatterBatter_CreateObjects);
+    omAddObj(2000, 0, 0, -1, heyBatterBatter_CheckExit);
 }
 
-void func_80105A4C_hey_batter_batter(void) {
+// Sets up the lights.
+void heyBatterBatter_InitLights(void) {
     HmfLightMaxSet(3);
     HmfLightDirSet(1, -10.0f, -10.0f, 150.0f);
     HmfLightColorSet(1, 0xFFU, 0xFFU, 0xFFU);
@@ -93,14 +28,8 @@ void func_80105A4C_hey_batter_batter(void) {
     HmfLightColorSet(2, 0xFFU, 0xFFU, 0xFFU);
 }
 
-typedef struct HeyBatterCam {
-    /* 0x00 */ f32 zoom;
-    /* 0x04 */ Vec rot;
-    /* 0x10 */ Vec center;
-} HeyBatterCam;
-extern HeyBatterCam D_80109EB4_hey_batter_batter;
-
-void func_80105AB8_hey_batter_batter(void) {
+// Sets up the camera and remembers its start position.
+void heyBatterBatter_InitCamera(void) {
     s16 camIndex;
 
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
@@ -109,20 +38,21 @@ void func_80105AB8_hey_batter_batter(void) {
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(camIndex, 45.0f, 80.0f, 8000.0f);
-    D_80109EB4_hey_batter_batter.zoom = CZoom = 1065.0f;
+    heyBatterBatter_Camera.zoom = CZoom = 1065.0f;
     CRot.x = -15.0f;
     CRot.y = 0.0f;
     CRot.z = 0.0f;
-    D_80109EB4_hey_batter_batter.rot = CRot;
+    heyBatterBatter_Camera.rot = CRot;
     Center.x = 0.0f;
     Center.y = 175.0f;
     Center.z = -200.0f;
-    D_80109EB4_hey_batter_batter.center = Center;
+    heyBatterBatter_Camera.center = Center;
 }
 
-void func_80105C44_hey_batter_batter(void) {
+// The batter is the first player in group 0.
+void heyBatterBatter_FindBatter(void) {
     s16 i = 0;
-    u16 order[4] = { 0, 1, 2, 3 };
+    u16 playerNos[4] = { 0, 1, 2, 3 };
 
     for (; i < 4; i++) {
         if (GwPlayer[i].group == 0) {
@@ -130,37 +60,34 @@ void func_80105C44_hey_batter_batter(void) {
         }
     }
     if (i < 4) {
-        D_80109ED0_hey_batter_batter = order[i];
+        heyBatterBatter_BatterNo = playerNos[i];
     } else {
-        D_80109ED0_hey_batter_batter = order[0];
+        heyBatterBatter_BatterNo = playerNos[0];
     }
 }
 
-void func_80105CE8_hey_batter_batter(omObjData *obj) {
-    func_80105DE0_hey_batter_batter();
-    omAddObj(10, 10, 0, -1, func_80106CE4_hey_batter_batter);
-    omAddObj(20, 10, 0, -1, func_801070D8_hey_batter_batter);
-    D_80109EF4_hey_batter_batter = omAddObj(30, 10, 10, -1, func_80107144_hey_batter_batter);
-    omAddObj(40, 10, 10, -1, func_801079D0_hey_batter_batter);
-    omAddObj(50, 20, 5, -1, func_80108B48_hey_batter_batter);
-    omAddObj(60, 10, 10, -1, func_8010951C_hey_batter_batter);
-    obj->func = func_80106048_hey_batter_batter;
+// Creates the objects of the scene, then starts the scene states.
+void heyBatterBatter_CreateObjects(omObjData *obj) {
+    heyBatterBatter_PickComSwing();
+    omAddObj(10, 10, 0, -1, heyBatterBatter_InitDecor);
+    omAddObj(20, 10, 0, -1, heyBatterBatter_InitStage);
+    heyBatterBatter_BatterObj = omAddObj(30, 10, 10, -1, heyBatterBatter_InitBatter);
+    omAddObj(40, 10, 10, -1, heyBatterBatter_InitPitcher);
+    omAddObj(50, 20, 5, -1, heyBatterBatter_InitPanels);
+    omAddObj(60, 10, 10, -1, heyBatterBatter_InitBursts);
+    obj->func = heyBatterBatter_UpdateScene;
 }
 
-extern u16 D_800A11DC_main[5];
-extern s16 D_80109EE0_hey_batter_batter;
-extern s16 D_80109EE2_hey_batter_batter;
-extern s16 D_80109EE4_hey_batter_batter;
-
-void func_80105DE0_hey_batter_batter(void) {
+// Picks the frame on which a COM batter swings. Easier levels sometimes miss on purpose.
+void heyBatterBatter_PickComSwing(void) {
     s16 odds[5];
     s16 i;
     s16 roll;
 
-    D_80109EE0_hey_batter_batter = 1;
-    D_80109EE2_hey_batter_batter = 0;
-    D_80109EE4_hey_batter_batter = 0;
-    if (!(GwPlayer[(s16)D_80109ED0_hey_batter_batter].stat & 1)) {
+    heyBatterBatter_MissF = 1;
+    heyBatterBatter_UnusedEE2 = 0;
+    heyBatterBatter_UnusedEE4 = 0;
+    if (!(GwPlayer[(s16)heyBatterBatter_BatterNo].stat & 1)) {
         return;
     }
     odds[0] = D_800A11DC_main[0];
@@ -173,222 +100,201 @@ void func_80105DE0_hey_batter_batter(void) {
             break;
         }
     }
-    D_80109ED6_hey_batter_batter = i + 20;
-    if (GwPlayer[(s16)D_80109ED0_hey_batter_batter].cpu_difficulty == 0) {
+    heyBatterBatter_ComSwingFrame = i + 20;
+    if (GwPlayer[(s16)heyBatterBatter_BatterNo].cpu_difficulty == 0) {
         if ((rand8() & 3) == 0) {
             if ((rand8() & 1) == 0) {
-                D_80109ED6_hey_batter_batter = 19 - (u8)(rand8() % 3);
+                heyBatterBatter_ComSwingFrame = 19 - (u8)(rand8() % 3);
             } else {
-                D_80109ED6_hey_batter_batter = (u8)(rand8() % 3) + 25;
+                heyBatterBatter_ComSwingFrame = (u8)(rand8() % 3) + 25;
             }
         }
-    } else if (GwPlayer[(s16)D_80109ED0_hey_batter_batter].cpu_difficulty == 1) {
+    } else if (GwPlayer[(s16)heyBatterBatter_BatterNo].cpu_difficulty == 1) {
         if ((rand8() & 0xF) == 0) {
             if ((rand8() & 1) == 0) {
-                D_80109ED6_hey_batter_batter = 19 - (rand8() & 1);
+                heyBatterBatter_ComSwingFrame = 19 - (rand8() & 1);
             } else {
-                D_80109ED6_hey_batter_batter = (rand8() & 1) + 25;
+                heyBatterBatter_ComSwingFrame = (rand8() & 1) + 25;
             }
         }
     }
 }
 
-extern s16 D_80109B60_hey_batter_batter;
-extern s16 D_80109C30_hey_batter_batter;
-extern s16 D_80109C32_hey_batter_batter;
-extern s16 D_80109C34_hey_batter_batter;
-extern s16 D_80109EFA_hey_batter_batter;
-extern u16 D_800A11D0_main[];
-void GMesDurationSet(s16, s32);
-void func_801062E0_hey_batter_batter(omObjData *obj);
-void func_80106928_hey_batter_batter(omObjData *obj);
-void func_80106744_hey_batter_batter(omObjData *obj);
-
-void func_80106048_hey_batter_batter(omObjData *obj) {
-    switch (D_80109C30_hey_batter_batter) {
+// Runs the main sequence, handing over to the intro, play and outro states.
+void heyBatterBatter_UpdateScene(omObjData *obj) {
+    switch (heyBatterBatter_SceneState) {
         case 0:
             WipeCreateIn(0xFF, 16);
-            D_80109C30_hey_batter_batter++;
+            heyBatterBatter_SceneState++;
             break;
         case 1:
-            obj->func = func_801062E0_hey_batter_batter;
-            D_80109C30_hey_batter_batter++;
+            obj->func = heyBatterBatter_UpdateIntro;
+            heyBatterBatter_SceneState++;
             break;
         case 2:
-            if (++D_80109C34_hey_batter_batter == 1) {
+            if (++heyBatterBatter_SceneTimer == 1) {
                 GMesCreate(8);
             } else if (GMesStatGet() == 0) {
-                D_80109C34_hey_batter_batter = 0;
-                D_80109C30_hey_batter_batter++;
+                heyBatterBatter_SceneTimer = 0;
+                heyBatterBatter_SceneState++;
             }
             break;
         case 3:
-            obj->func = func_80106744_hey_batter_batter;
-            D_80109C30_hey_batter_batter++;
+            obj->func = heyBatterBatter_UpdatePlay;
+            heyBatterBatter_SceneState++;
             break;
         case 4:
-            if (++D_80109C34_hey_batter_batter == 1) {
-                HuCharTexAnimStart(D_80109EF4_hey_batter_batter->model[0], 1, GwPlayer[(s16)D_80109ED0_hey_batter_batter].chr, D_80109EFA_hey_batter_batter);
-                D_80109B60_hey_batter_batter = 1;
+            if (++heyBatterBatter_SceneTimer == 1) {
+                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotion1);
+                heyBatterBatter_BatterCommand = 1;
                 GMesCreate(0x13);
                 HuAudSeqFadeOut(120);
             } else if (GMesStatGet() == 0) {
-                D_80109C34_hey_batter_batter = 0;
-                D_80109C30_hey_batter_batter++;
+                heyBatterBatter_SceneTimer = 0;
+                heyBatterBatter_SceneState++;
             }
             break;
         case 5:
-            obj->func = func_80106928_hey_batter_batter;
-            D_80109C30_hey_batter_batter++;
+            obj->func = heyBatterBatter_UpdateOutro;
+            heyBatterBatter_SceneState++;
             break;
         case 6:
-            if (++D_80109C34_hey_batter_batter == 1) {
-                switch (D_80109EE0_hey_batter_batter) {
+            if (++heyBatterBatter_SceneTimer == 1) {
+                switch (heyBatterBatter_MissF) {
                     case 0:
                         HuAudSeqPlay(0x68);
-                        D_80109C32_hey_batter_batter = GMesCreate(0x24);
-                        GwPlayer[(s16)D_80109ED0_hey_batter_batter].bonusCoin = D_800A11D0_main[D_80109EF0_hey_batter_batter];
+                        heyBatterBatter_ResultMes = GMesCreate(0x24);
+                        GwPlayer[(s16)heyBatterBatter_BatterNo].bonusCoin = D_800A11D0_main[heyBatterBatter_HitPanel];
                         break;
                     case 1:
                         HuAudSeqPlay(0x6B);
-                        D_80109C32_hey_batter_batter = GMesCreate(0x1D);
-                        GwPlayer[(s16)D_80109ED0_hey_batter_batter].bonusCoin = -1;
+                        heyBatterBatter_ResultMes = GMesCreate(0x1D);
+                        GwPlayer[(s16)heyBatterBatter_BatterNo].bonusCoin = -1;
                         break;
                 }
-                GMesDurationSet(D_80109C32_hey_batter_batter, 120);
-            } else if (D_80109C34_hey_batter_batter >= 135) {
-                D_80109C34_hey_batter_batter = 0;
-                D_80109C30_hey_batter_batter++;
+                GMesDurationSet(heyBatterBatter_ResultMes, 120);
+            } else if (heyBatterBatter_SceneTimer >= 135) {
+                heyBatterBatter_SceneTimer = 0;
+                heyBatterBatter_SceneState++;
             }
             break;
         case 7:
-            obj->func = func_80106C24_hey_batter_batter;
+            obj->func = heyBatterBatter_StartExit;
             break;
         case 8:
             break;
     }
 }
 
-extern s16 D_80109C36_hey_batter_batter;
-extern s16 D_80109C38_hey_batter_batter;
-extern f32 D_80109C3C_hey_batter_batter;
-extern Vec D_80109B64_hey_batter_batter[];
-extern Vec D_80109B94_hey_batter_batter[];
-void func_801098DC_hey_batter_batter(f32 zoom0, Vec rot0, Vec center0, f32 zoom1, Vec rot1, Vec center1, f32 duration, f32 time);
-
-void func_801062E0_hey_batter_batter(omObjData *obj) {
-    switch (D_80109C36_hey_batter_batter) {
+// Camera tour, with a practice swing.
+void heyBatterBatter_UpdateIntro(omObjData *obj) {
+    switch (heyBatterBatter_IntroStep) {
         case 0:
             if (WipeStatGet() != 1) {
                 HuAudSeqPlay(0x44);
                 HuAudFXPlay(0x4D5);
-                D_80109C3C_hey_batter_batter = 0.0f;
-                D_80109C38_hey_batter_batter = 0;
-                D_80109C36_hey_batter_batter = 1;
+                heyBatterBatter_IntroCamTime = 0.0f;
+                heyBatterBatter_IntroTimer = 0;
+                heyBatterBatter_IntroStep = 1;
             }
             break;
         case 1:
-            if (D_80109C38_hey_batter_batter++ >= 5) {
-                D_80109C36_hey_batter_batter++;
-                D_80109C38_hey_batter_batter = 0;
+            if (heyBatterBatter_IntroTimer++ >= 5) {
+                heyBatterBatter_IntroStep++;
+                heyBatterBatter_IntroTimer = 0;
             }
             break;
         case 2:
-            func_801098DC_hey_batter_batter(D_80109EB4_hey_batter_batter.zoom, D_80109B64_hey_batter_batter[0], D_80109B94_hey_batter_batter[0], D_80109EB4_hey_batter_batter.zoom, D_80109B64_hey_batter_batter[1], D_80109B94_hey_batter_batter[1], 20.0f, D_80109C3C_hey_batter_batter);
-            if (sindf(D_80109C3C_hey_batter_batter * 4.5f) >= 1.0f) {
-                D_80109C36_hey_batter_batter++;
-                D_80109C3C_hey_batter_batter = 0.0f;
-                D_80109B60_hey_batter_batter = 2;
+            heyBatterBatter_MoveCamera(heyBatterBatter_Camera.zoom, heyBatterBatter_CamRots[0], heyBatterBatter_CamCenters[0], heyBatterBatter_Camera.zoom, heyBatterBatter_CamRots[1], heyBatterBatter_CamCenters[1], 20.0f, heyBatterBatter_IntroCamTime);
+            if (sindf(heyBatterBatter_IntroCamTime * 4.5f) >= 1.0f) {
+                heyBatterBatter_IntroStep++;
+                heyBatterBatter_IntroCamTime = 0.0f;
+                heyBatterBatter_BatterCommand = 2;
             } else {
-                D_80109C3C_hey_batter_batter += 1.0f;
+                heyBatterBatter_IntroCamTime += 1.0f;
             }
             break;
         case 3:
-            if (D_80109C38_hey_batter_batter++ >= 30) {
-                D_80109C36_hey_batter_batter++;
-                D_80109C38_hey_batter_batter = 0;
+            if (heyBatterBatter_IntroTimer++ >= 30) {
+                heyBatterBatter_IntroStep++;
+                heyBatterBatter_IntroTimer = 0;
             }
             break;
         case 4:
-            func_801098DC_hey_batter_batter(D_80109EB4_hey_batter_batter.zoom, D_80109B64_hey_batter_batter[1], D_80109B94_hey_batter_batter[1], D_80109EB4_hey_batter_batter.zoom, D_80109B64_hey_batter_batter[3], D_80109B94_hey_batter_batter[3], 20.0f, D_80109C3C_hey_batter_batter);
-            if (sindf(D_80109C3C_hey_batter_batter * 4.5f) >= 1.0f) {
-                D_80109C36_hey_batter_batter++;
-                D_80109C3C_hey_batter_batter = 0.0f;
+            heyBatterBatter_MoveCamera(heyBatterBatter_Camera.zoom, heyBatterBatter_CamRots[1], heyBatterBatter_CamCenters[1], heyBatterBatter_Camera.zoom, heyBatterBatter_CamRots[3], heyBatterBatter_CamCenters[3], 20.0f, heyBatterBatter_IntroCamTime);
+            if (sindf(heyBatterBatter_IntroCamTime * 4.5f) >= 1.0f) {
+                heyBatterBatter_IntroStep++;
+                heyBatterBatter_IntroCamTime = 0.0f;
             } else {
-                D_80109C3C_hey_batter_batter += 1.0f;
+                heyBatterBatter_IntroCamTime += 1.0f;
             }
             break;
         case 5:
-            if (D_80109C38_hey_batter_batter++ >= 20) {
-                D_80109C36_hey_batter_batter++;
-                D_80109C38_hey_batter_batter = 0;
-                D_80109ED2_hey_batter_batter = 6;
+            if (heyBatterBatter_IntroTimer++ >= 20) {
+                heyBatterBatter_IntroStep++;
+                heyBatterBatter_IntroTimer = 0;
+                heyBatterBatter_BatterMotion = 6;
             }
             break;
         case 6:
-            func_801098DC_hey_batter_batter(D_80109EB4_hey_batter_batter.zoom, D_80109B64_hey_batter_batter[3], D_80109B94_hey_batter_batter[3], D_80109EB4_hey_batter_batter.zoom, D_80109B64_hey_batter_batter[0], D_80109B94_hey_batter_batter[0], 30.0f, D_80109C3C_hey_batter_batter);
-            if (sindf(D_80109C3C_hey_batter_batter * 3.0f) == 1.0f) {
-                D_80109C36_hey_batter_batter++;
-                D_80109C3C_hey_batter_batter = 0.0f;
+            heyBatterBatter_MoveCamera(heyBatterBatter_Camera.zoom, heyBatterBatter_CamRots[3], heyBatterBatter_CamCenters[3], heyBatterBatter_Camera.zoom, heyBatterBatter_CamRots[0], heyBatterBatter_CamCenters[0], 30.0f, heyBatterBatter_IntroCamTime);
+            if (sindf(heyBatterBatter_IntroCamTime * 3.0f) == 1.0f) {
+                heyBatterBatter_IntroStep++;
+                heyBatterBatter_IntroCamTime = 0.0f;
             } else {
-                D_80109C3C_hey_batter_batter += 1.0f;
+                heyBatterBatter_IntroCamTime += 1.0f;
             }
             break;
         case 7:
-            D_80109C3C_hey_batter_batter = 0.0f;
-            D_80109C38_hey_batter_batter = 0;
-            D_80109C36_hey_batter_batter = 0;
-            obj->func = func_80106048_hey_batter_batter;
+            heyBatterBatter_IntroCamTime = 0.0f;
+            heyBatterBatter_IntroTimer = 0;
+            heyBatterBatter_IntroStep = 0;
+            obj->func = heyBatterBatter_UpdateScene;
             break;
         case 8:
             break;
     }
 }
 
-extern s16 D_80109C40_hey_batter_batter;
-extern s16 D_80109C42_hey_batter_batter;
-extern s16 D_80109C44_hey_batter_batter;
-extern s16 D_80109C46_hey_batter_batter;
-void GMesPosSet(s16, f32, f32);
-
-void func_80106744_hey_batter_batter(omObjData *obj) {
-    switch (D_80109C40_hey_batter_batter) {
+// Counts down, then makes the pitch and waits for its result.
+void heyBatterBatter_UpdatePlay(omObjData *obj) {
+    switch (heyBatterBatter_PlayStep) {
         case 0:
-            D_80109C42_hey_batter_batter = 0;
-            D_80109C40_hey_batter_batter = 0;
-            D_80109C44_hey_batter_batter = 0;
-            D_80109C46_hey_batter_batter = 91;
-            D_80109C40_hey_batter_batter = 1;
+            heyBatterBatter_PlayTimer = 0;
+            heyBatterBatter_PlayStep = 0;
+            heyBatterBatter_TimerMes = 0;
+            heyBatterBatter_TimeLeft = 91;
+            heyBatterBatter_PlayStep = 1;
             break;
         case 1:
-            if (D_80109C42_hey_batter_batter++ >= 30) {
-                D_80109EDA_hey_batter_batter = 3;
-                D_80109C40_hey_batter_batter++;
+            if (heyBatterBatter_PlayTimer++ >= 30) {
+                heyBatterBatter_PitcherMotion = 3;
+                heyBatterBatter_PlayStep++;
             }
             break;
         case 2:
             HuAudFXPlay(8);
-            D_80109C44_hey_batter_batter = GMesCreate(0x1A, 3, 150, 160);
-            GMesPosSet(D_80109C44_hey_batter_batter, 150.0f, 160.0f);
-            D_80109C40_hey_batter_batter++;
+            heyBatterBatter_TimerMes = GMesCreate(0x1A, 3, 150, 160);
+            GMesPosSet(heyBatterBatter_TimerMes, 150.0f, 160.0f);
+            heyBatterBatter_PlayStep++;
             break;
         case 3:
-            if (D_80109C46_hey_batter_batter-- >= 0) {
-                GMesTimerValueSet((D_80109C46_hey_batter_batter + 29) / 30);
+            if (heyBatterBatter_TimeLeft-- >= 0) {
+                GMesTimerValueSet((heyBatterBatter_TimeLeft + 29) / 30);
             } else {
                 GMesTimerEnd();
-                D_80109EDA_hey_batter_batter = 4;
-                D_80109C40_hey_batter_batter++;
+                heyBatterBatter_PitcherMotion = 4;
+                heyBatterBatter_PlayStep++;
             }
             break;
         case 4:
-            D_80109ED8_hey_batter_batter = 1;
-            D_80109C40_hey_batter_batter++;
+            heyBatterBatter_ThrowF = 1;
+            heyBatterBatter_PlayStep++;
             break;
         case 5:
-            if (D_80109EDE_hey_batter_batter == 2) {
-                if ((D_80109ED4_hey_batter_batter == 1 && D_80109C42_hey_batter_batter++ >= 30) || D_80109ED4_hey_batter_batter == 2) {
-                    obj->func = func_80106048_hey_batter_batter;
+            if (heyBatterBatter_BallState == 2) {
+                if ((heyBatterBatter_PitchResult == 1 && heyBatterBatter_PlayTimer++ >= 30) || heyBatterBatter_PitchResult == 2) {
+                    obj->func = heyBatterBatter_UpdateScene;
                 }
             }
             break;
@@ -397,67 +303,63 @@ void func_80106744_hey_batter_batter(omObjData *obj) {
     }
 }
 
-extern s16 D_80109C48_hey_batter_batter;
-extern s16 D_80109C4A_hey_batter_batter;
-extern Vec D_80109BC4_hey_batter_batter;
-extern Vec D_80109BDC_hey_batter_batter;
-extern s16 D_80109EFC_hey_batter_batter;
-extern s16 D_80109EFE_hey_batter_batter;
-
-void func_80106928_hey_batter_batter(omObjData *obj) {
-    switch (D_80109C48_hey_batter_batter) {
+// Moves to the result panel and plays the reactions.
+void heyBatterBatter_UpdateOutro(omObjData *obj) {
+    switch (heyBatterBatter_OutroStep) {
         case 0:
-            switch (D_80109ED4_hey_batter_batter) {
+            switch (heyBatterBatter_PitchResult) {
                 case 1:
-                    D_80109EE0_hey_batter_batter = 0;
+                    heyBatterBatter_MissF = 0;
                     break;
                 case 2:
-                    D_80109EE0_hey_batter_batter = 1;
+                    heyBatterBatter_MissF = 1;
                     break;
             }
-            D_80109C48_hey_batter_batter++;
+            heyBatterBatter_OutroStep++;
             break;
         case 1:
-            if (D_80109EE0_hey_batter_batter == 0) {
-                D_80109EEE_hey_batter_batter = 3;
-                func_801098DC_hey_batter_batter(D_80109EB4_hey_batter_batter.zoom, D_80109B64_hey_batter_batter[0], D_80109B94_hey_batter_batter[0], D_80109EB4_hey_batter_batter.zoom, D_80109BC4_hey_batter_batter, D_80109BDC_hey_batter_batter, 30.0f, D_80109C4A_hey_batter_batter);
-                if (sindf(D_80109C4A_hey_batter_batter * 3.0f) >= 1.0f) {
-                    D_80109C48_hey_batter_batter++;
-                    D_80109C4A_hey_batter_batter = 0;
+            if (heyBatterBatter_MissF == 0) {
+                heyBatterBatter_SignState = 3;
+                heyBatterBatter_MoveCamera(heyBatterBatter_Camera.zoom, heyBatterBatter_CamRots[0], heyBatterBatter_CamCenters[0], heyBatterBatter_Camera.zoom, heyBatterBatter_HitCamRot, heyBatterBatter_HitCamCenter, 30.0f, heyBatterBatter_OutroCamTime);
+                if (sindf(heyBatterBatter_OutroCamTime * 3.0f) >= 1.0f) {
+                    heyBatterBatter_OutroStep++;
+                    heyBatterBatter_OutroCamTime = 0;
                 } else {
-                    D_80109C4A_hey_batter_batter++;
+                    heyBatterBatter_OutroCamTime++;
                 }
-            } else if (D_80109EE0_hey_batter_batter == 1) {
-                D_80109C48_hey_batter_batter++;
+            } else if (heyBatterBatter_MissF == 1) {
+                heyBatterBatter_OutroStep++;
             }
             break;
         case 2:
-            if (D_80109EE0_hey_batter_batter == 1) {
-                HuCharTexAnimStart(D_80109EF4_hey_batter_batter->model[0], 1, GwPlayer[(s16)D_80109ED0_hey_batter_batter].chr, D_80109EFE_hey_batter_batter);
-                D_80109ED2_hey_batter_batter = 3;
-                D_80109EDA_hey_batter_batter = 1;
+            if (heyBatterBatter_MissF == 1) {
+                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotion3);
+                heyBatterBatter_BatterMotion = 3;
+                heyBatterBatter_PitcherMotion = 1;
                 HuAudFXPlay(0x4D8);
-            } else if (D_80109EE0_hey_batter_batter == 0) {
-                HuCharTexAnimStart(D_80109EF4_hey_batter_batter->model[0], 1, GwPlayer[(s16)D_80109ED0_hey_batter_batter].chr, D_80109EFC_hey_batter_batter);
-                D_80109ED2_hey_batter_batter = 2;
-                D_80109EDA_hey_batter_batter = 2;
+            } else if (heyBatterBatter_MissF == 0) {
+                HuCharTexAnimStart(heyBatterBatter_BatterObj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotion2);
+                heyBatterBatter_BatterMotion = 2;
+                heyBatterBatter_PitcherMotion = 2;
             }
-            D_80109C48_hey_batter_batter++;
+            heyBatterBatter_OutroStep++;
             break;
         case 3:
-            obj->func = func_80106048_hey_batter_batter;
+            obj->func = heyBatterBatter_UpdateScene;
             break;
     }
 }
 
-void func_80106C24_hey_batter_batter(omObjData *obj) {
+// Starts fading out.
+void heyBatterBatter_StartExit(omObjData *obj) {
     WipeCreateOut(0, 20);
     HuAudSeqFadeOut(30);
     HuAudFXFadeOutAll(30);
-    obj->func = (void *)func_80106C6C_hey_batter_batter;
+    obj->func = (void *)heyBatterBatter_ExitAfterFade;
 }
 
-void func_80106C6C_hey_batter_batter(void) {
+// Leaves the overlay once the fade has finished.
+void heyBatterBatter_ExitAfterFade(void) {
     if (WipeStatGet() != 1) {
         osViBlack(0);
         GMesClose();
@@ -467,50 +369,49 @@ void func_80106C6C_hey_batter_batter(void) {
     }
 }
 
-void func_80106CBC_hey_batter_batter(omObjData *arg0) {
+// Exits early when D_800D530C_main is 1.
+void heyBatterBatter_CheckExit(omObjData *obj) {
     if (D_800D530C_main == 1) {
-        arg0->func = func_80106C24_hey_batter_batter;
+        obj->func = heyBatterBatter_StartExit;
     }
 }
 
-extern Vec D_80109C4C_hey_batter_batter[];
-s16 func_80109A78_hey_batter_batter(s32 file, u16 attr, u16 prio, s16 x, s16 y);
-void func_80106FA8_hey_batter_batter(void);
-
-void func_80106CE4_hey_batter_batter(omObjData *obj) {
+// Creates the backdrop sprite and the five pulsing decorations.
+void heyBatterBatter_InitDecor(omObjData *obj) {
     s16 i;
     s16 model;
 
-    func_80109A78_hey_batter_batter(0x5D0000, 0x4000, 1000, 160, 120);
+    heyBatterBatter_CreateSprite(0x5D0000, 0x4000, 1000, 160, 120);
     for (i = 0; i < 2; i++) {
         model = ModelRead3(0x5D0003, 0x2A9);
-        D_80109F00_hey_batter_batter[i] = model;
-        Hu3DModelPosSet(model, D_80109C4C_hey_batter_batter[i].x, D_80109C4C_hey_batter_batter[i].y, D_80109C4C_hey_batter_batter[i].z);
+        heyBatterBatter_DecorModels[i] = model;
+        Hu3DModelPosSet(model, heyBatterBatter_DecorPos[i].x, heyBatterBatter_DecorPos[i].y, heyBatterBatter_DecorPos[i].z);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
         HmfModelData[model].rot.x = 20.0f;
-        D_80109F0C_hey_batter_batter[i] = (u8)(rand8() % 90);
+        heyBatterBatter_DecorPhases[i] = (u8)(rand8() % 90);
     }
     for (; i < 5; i++) {
         model = ModelRead3(0x5D0003, 0x2A9);
-        D_80109F00_hey_batter_batter[i] = model;
-        Hu3DModelPosSet(model, D_80109C4C_hey_batter_batter[i].x, D_80109C4C_hey_batter_batter[i].y, D_80109C4C_hey_batter_batter[i].z);
+        heyBatterBatter_DecorModels[i] = model;
+        Hu3DModelPosSet(model, heyBatterBatter_DecorPos[i].x, heyBatterBatter_DecorPos[i].y, heyBatterBatter_DecorPos[i].z);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
         HmfModelData[model].rot.x = 20.0f;
         HmfModelData[model].rot.y = 90.0f;
-        D_80109F0C_hey_batter_batter[i] = (u8)(rand8() % 90);
+        heyBatterBatter_DecorPhases[i] = (u8)(rand8() % 90);
     }
-    obj->func = (void *)func_80106FA8_hey_batter_batter;
+    obj->func = (void *)heyBatterBatter_UpdateDecor;
 }
 
-void func_80106FA8_hey_batter_batter(void) {
+// Pulses the size of the decorations.
+void heyBatterBatter_UpdateDecor(void) {
     s16 i;
     u16 index;
     s16 *timer;
     f32 scale;
 
     for (i = 0; i < 5; i++) {
-        index = D_80109F00_hey_batter_batter[i];
-        timer = &D_80109F0C_hey_batter_batter[i];
+        index = heyBatterBatter_DecorModels[i];
+        timer = &heyBatterBatter_DecorPhases[i];
         scale = sindf(2.0f * *timer);
         HmfModelData[(s16)index].scale.x = HmfModelData[(s16)index].scale.y = HmfModelData[(s16)index].scale.z = scale * 0.5f + 2.0f;
         if ((*timer)++ >= 180.0f) {
@@ -519,15 +420,17 @@ void func_80106FA8_hey_batter_batter(void) {
     }
 }
 
-void func_801070D8_hey_batter_batter(omObjData *obj) {
+// Creates the two stage models.
+void heyBatterBatter_InitStage(omObjData *obj) {
     obj->model[0] = ModelRead3(0x5D0001, 0x2A9);
     obj->model[1] = ModelRead3(0x5D0002, 0x2A9);
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, -1000.0f);
     obj->func = NULL;
 }
 
-void func_80107144_hey_batter_batter(omObjData *obj) {
-    s32 chr = GwPlayer[(s16)D_80109ED0_hey_batter_batter].chr;
+// Creates the batter and bat and loads the motions.
+void heyBatterBatter_InitBatter(omObjData *obj) {
+    s32 chr = GwPlayer[(s16)heyBatterBatter_BatterNo].chr;
 
     obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x6A8);
     obj->model[1] = ModelRead3(0x5D0005, 0x6A9);
@@ -546,40 +449,36 @@ void func_80107144_hey_batter_batter(omObjData *obj) {
     omSetTra(obj, -150.0f, 15.0f, 0.0f);
     omSetRot(obj, 0.0f, 180.0f, 0.0f);
     Hu3DModelPosSet(obj->model[2], -150.0f, 15.0f, 0.0f);
-    GwPlayer[(s16)D_80109ED0_hey_batter_batter].bonusCoin = -1;
+    GwPlayer[(s16)heyBatterBatter_BatterNo].bonusCoin = -1;
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 2, 2);
-    D_80109ED2_hey_batter_batter = 1;
-    D_80109EF8_hey_batter_batter[0] = HuCharTexAnimLoad(obj->model[0], 1, chr, HuCharDataIdGet(chr, 0xAA));
-    D_80109EF8_hey_batter_batter[1] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA4));
-    D_80109EF8_hey_batter_batter[2] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA5));
-    D_80109EF8_hey_batter_batter[3] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA6));
+    heyBatterBatter_BatterMotion = 1;
+    heyBatterBatter_BatterSubMotions[0] = HuCharTexAnimLoad(obj->model[0], 1, chr, HuCharDataIdGet(chr, 0xAA));
+    heyBatterBatter_BatterSubMotions[1] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA4));
+    heyBatterBatter_BatterSubMotions[2] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA5));
+    heyBatterBatter_BatterSubMotions[3] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA6));
     Hu3DModelDynamicFree(obj->model[0]);
-    HuCharTexAnimStart(obj->model[0], 1, GwPlayer[(s16)D_80109ED0_hey_batter_batter].chr, D_80109EF8_hey_batter_batter[0]);
-    obj->func = func_80107464_hey_batter_batter;
+    HuCharTexAnimStart(obj->model[0], 1, GwPlayer[(s16)heyBatterBatter_BatterNo].chr, heyBatterBatter_BatterSubMotions[0]);
+    obj->func = heyBatterBatter_UpdateBatter;
 }
 
-extern s16 D_80109C88_hey_batter_batter;
-extern s16 D_80109C8A_hey_batter_batter;
-extern s16 D_80109C8C_hey_batter_batter;
-extern s16 D_80109EEC_hey_batter_batter;
-
-void func_80107464_hey_batter_batter(omObjData *obj) {
-    if (D_80109C88_hey_batter_batter != D_80109ED2_hey_batter_batter) {
-        switch (D_80109ED2_hey_batter_batter) {
+// Changes motions on request, and runs the practice swing and the turn at the end.
+void heyBatterBatter_UpdateBatter(omObjData *obj) {
+    if (heyBatterBatter_PrevBatterMotion != heyBatterBatter_BatterMotion) {
+        switch (heyBatterBatter_BatterMotion) {
             case 0:
             case 1:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_80109ED2_hey_batter_batter]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_BatterMotion]].unk02, 0, 30, 2);
                 break;
             case 2:
                 Hu3DMotionCopy(obj->model[0], obj->motion[2]);
-                CharVoicePlay(D_800A178C_main[GwPlayer[D_80109ED0_hey_batter_batter].chr][0] | 0x35);
+                CharVoicePlay(D_800A178C_main[GwPlayer[heyBatterBatter_BatterNo].chr][0] | 0x35);
                 break;
             case 3:
                 Hu3DMotionCopy(obj->model[0], obj->motion[3]);
-                CharVoicePlay(D_800A178C_main[GwPlayer[D_80109ED0_hey_batter_batter].chr][0] | 0x38);
+                CharVoicePlay(D_800A178C_main[GwPlayer[heyBatterBatter_BatterNo].chr][0] | 0x38);
                 break;
             case 4:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_80109ED2_hey_batter_batter]].unk02, 0, 15, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_BatterMotion]].unk02, 0, 15, 0);
                 break;
             case 5:
                 Hu3DMotionCopy(obj->model[0], obj->motion[4]);
@@ -596,67 +495,64 @@ void func_80107464_hey_batter_batter(omObjData *obj) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[6]);
                 break;
         }
-        D_80109C88_hey_batter_batter = D_80109ED2_hey_batter_batter;
+        heyBatterBatter_PrevBatterMotion = heyBatterBatter_BatterMotion;
     }
-    if (D_80109B60_hey_batter_batter == 1) {
-        switch (D_80109C8A_hey_batter_batter) {
+    if (heyBatterBatter_BatterCommand == 1) {
+        switch (heyBatterBatter_BatterStep) {
             case 0:
-                D_80109EEC_hey_batter_batter = 1;
-                if (GwPlayer[D_80109ED0_hey_batter_batter].chr == 5 && D_80109ED2_hey_batter_batter == 4) {
-                    D_80109ED2_hey_batter_batter = 8;
+                heyBatterBatter_UnusedEEC = 1;
+                if (GwPlayer[heyBatterBatter_BatterNo].chr == 5 && heyBatterBatter_BatterMotion == 4) {
+                    heyBatterBatter_BatterMotion = 8;
                 } else {
-                    D_80109ED2_hey_batter_batter = 0;
+                    heyBatterBatter_BatterMotion = 0;
                 }
                 Hu3DModelCameraSet(obj->model[1], 0);
-                D_80109C8A_hey_batter_batter++;
+                heyBatterBatter_BatterStep++;
                 break;
             case 1:
-                if (D_80109C8C_hey_batter_batter++ >= 45) {
-                    D_80109C8A_hey_batter_batter++;
+                if (heyBatterBatter_BatterTimer++ >= 45) {
+                    heyBatterBatter_BatterStep++;
                 }
                 break;
             case 2:
                 if (obj->rot.y > 0.0f) {
-                    D_80109ED2_hey_batter_batter = 7;
+                    heyBatterBatter_BatterMotion = 7;
                     obj->rot.y -= 10.0f;
                 } else {
-                    D_80109ED2_hey_batter_batter = 0;
-                    D_80109C8A_hey_batter_batter++;
+                    heyBatterBatter_BatterMotion = 0;
+                    heyBatterBatter_BatterStep++;
                 }
                 break;
         }
     }
-    if (D_80109B60_hey_batter_batter == 2) {
-        switch (D_80109C8A_hey_batter_batter) {
+    if (heyBatterBatter_BatterCommand == 2) {
+        switch (heyBatterBatter_BatterStep) {
             case 0:
                 HuAudFXPlay(0x4D0);
-                D_80109ED2_hey_batter_batter = 4;
-                D_80109C8A_hey_batter_batter++;
+                heyBatterBatter_BatterMotion = 4;
+                heyBatterBatter_BatterStep++;
                 break;
             case 1:
                 if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
-                    D_80109ED2_hey_batter_batter = 5;
-                    D_80109C8A_hey_batter_batter++;
+                    heyBatterBatter_BatterMotion = 5;
+                    heyBatterBatter_BatterStep++;
                 }
                 break;
             case 2:
                 if (HmfModelData[obj->model[0]].unk40 <= 3.0f) {
-                    D_80109ED2_hey_batter_batter = 1;
+                    heyBatterBatter_BatterMotion = 1;
                     Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                     Hu3DMotionTimeSet(obj->model[0], 0.0f);
-                    D_80109C8A_hey_batter_batter = 0;
-                    D_80109B60_hey_batter_batter = 0;
+                    heyBatterBatter_BatterStep = 0;
+                    heyBatterBatter_BatterCommand = 0;
                 }
                 break;
         }
     }
 }
 
-void Hu3DModelHookSet(s16, s16, char *);
-void HmfAnimFlagSet(s16, s32, s32);
-void func_80107C48_hey_batter_batter(omObjData *obj);
-
-void func_801079D0_hey_batter_batter(omObjData *obj) {
+// Creates the pitcher, glove, ball and ball shadow.
+void heyBatterBatter_InitPitcher(omObjData *obj) {
     void *data;
     s16 anim;
 
@@ -683,181 +579,182 @@ void func_801079D0_hey_batter_batter(omObjData *obj) {
     omSetTra(obj, 0.0f, 5.5f, -1000.0f);
     Hu3DModelPosSet(obj->model[2], 0.0f, 4.0f, -1000.0f);
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 2, 2);
-    D_80109EDA_hey_batter_batter = 0;
+    heyBatterBatter_PitcherMotion = 0;
     Hu3DModelCameraSet(obj->model[3], 0);
     Hu3DModelCameraSet(obj->model[4], 0);
-    obj->func = func_80107C48_hey_batter_batter;
+    obj->func = heyBatterBatter_UpdatePitcher;
 }
 
-void func_80107C48_hey_batter_batter(omObjData *obj) {
+// Runs the pitch, the swing check and the flight of the ball.
+void heyBatterBatter_UpdatePitcher(omObjData *obj) {
     f32 scale;
 
-    if (D_80109C8E_hey_batter_batter != D_80109EDA_hey_batter_batter) {
-        switch (D_80109EDA_hey_batter_batter) {
+    if (heyBatterBatter_PrevPitcherMotion != heyBatterBatter_PitcherMotion) {
+        switch (heyBatterBatter_PitcherMotion) {
             case 2:
             case 4:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_80109EDA_hey_batter_batter]].unk02, 0, 30, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].unk02, 0, 30, 0);
                 break;
             case 0:
             case 1:
             case 3:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_80109EDA_hey_batter_batter]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].unk02, 0, 30, 2);
                 break;
             case 5:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_80109EDA_hey_batter_batter]].unk02, 0, 10, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[heyBatterBatter_PitcherMotion]].unk02, 0, 10, 0);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 break;
         }
-        D_80109C8E_hey_batter_batter = D_80109EDA_hey_batter_batter;
+        heyBatterBatter_PrevPitcherMotion = heyBatterBatter_PitcherMotion;
     }
-    if (D_80109ED8_hey_batter_batter == 1 && HmfModelData[obj->model[0]].unk40 >= 26.0f) {
+    if (heyBatterBatter_ThrowF == 1 && HmfModelData[obj->model[0]].unk40 >= 26.0f) {
         HuAudFXPlay(0x4D1);
         Hu3DModelCameraSet(obj->model[1], 0);
-        D_80109EDE_hey_batter_batter = 1;
-        D_80109ED8_hey_batter_batter = 0;
-        D_80109C98_hey_batter_batter = 30.0f;
-        D_80109CA0_hey_batter_batter = (u8)(rand8() % 50) + 100.0f;
+        heyBatterBatter_BallState = 1;
+        heyBatterBatter_ThrowF = 0;
+        heyBatterBatter_BallDuration = 30.0f;
+        heyBatterBatter_BallArcHeight = (u8)(rand8() % 50) + 100.0f;
     }
-    if (D_80109EDE_hey_batter_batter == 1) {
-        switch (D_80109C94_hey_batter_batter) {
+    if (heyBatterBatter_BallState == 1) {
+        switch (heyBatterBatter_BallStep) {
             case 0:
                 Hu3DModelPosSet(obj->model[3], -30.0f, 70.0f, -1015.0f);
                 Hu3DModelCameraSet(obj->model[3], 1);
                 Hu3DModelCameraSet(obj->model[4], 1);
-                D_80109C90_hey_batter_batter = 1.0f;
-                D_80109C96_hey_batter_batter = 0;
-                D_80109EAE_hey_batter_batter = 0;
-                D_80109C94_hey_batter_batter++;
+                heyBatterBatter_BallTime = 1.0f;
+                heyBatterBatter_HitDelay = 0;
+                heyBatterBatter_SwungF = 0;
+                heyBatterBatter_BallStep++;
                 break;
             case 1:
-                HmfModelData[obj->model[3]].pos.z += D_80109C9C_hey_batter_batter / D_80109C98_hey_batter_batter;
+                HmfModelData[obj->model[3]].pos.z += heyBatterBatter_PitchDist / heyBatterBatter_BallDuration;
                 if (HmfModelData[obj->model[3]].pos.y > 50.0f) {
-                    HmfModelData[obj->model[3]].pos.y = sindf(90.0f / (D_80109C98_hey_batter_batter / 2.0f) * D_80109C90_hey_batter_batter) * D_80109CA0_hey_batter_batter + 70.0f;
+                    HmfModelData[obj->model[3]].pos.y = sindf(90.0f / (heyBatterBatter_BallDuration / 2.0f) * heyBatterBatter_BallTime) * heyBatterBatter_BallArcHeight + 70.0f;
                 } else {
                     HmfModelData[obj->model[3]].pos.y = 50.0f;
                 }
                 HmfModelData[obj->model[3]].rot.x += 30.0f;
-                if (D_80109EAE_hey_batter_batter == 0) {
-                    if (GwPlayer[D_80109ED0_hey_batter_batter].stat & 1) {
-                        if (D_80109C90_hey_batter_batter == D_80109ED6_hey_batter_batter) {
-                            D_80109EAE_hey_batter_batter = 1;
+                if (heyBatterBatter_SwungF == 0) {
+                    if (GwPlayer[heyBatterBatter_BatterNo].stat & 1) {
+                        if (heyBatterBatter_BallTime == heyBatterBatter_ComSwingFrame) {
+                            heyBatterBatter_SwungF = 1;
                             HuAudFXPlay(0x4D0);
-                            D_80109ED2_hey_batter_batter = 4;
-                            if (D_80109C98_hey_batter_batter - 11.0f <= D_80109C90_hey_batter_batter &&
-                                D_80109C90_hey_batter_batter < D_80109C98_hey_batter_batter - 4.0f) {
-                                D_80109CFC_hey_batter_batter = D_80109C98_hey_batter_batter - D_80109C90_hey_batter_batter - 5.0f;
-                                D_80109CA4_hey_batter_batter = 1;
+                            heyBatterBatter_BatterMotion = 4;
+                            if (heyBatterBatter_BallDuration - 11.0f <= heyBatterBatter_BallTime &&
+                                heyBatterBatter_BallTime < heyBatterBatter_BallDuration - 4.0f) {
+                                heyBatterBatter_HitZone = heyBatterBatter_BallDuration - heyBatterBatter_BallTime - 5.0f;
+                                heyBatterBatter_HitF = 1;
                             } else {
-                                D_80109CA4_hey_batter_batter = 0;
+                                heyBatterBatter_HitF = 0;
                             }
                         }
-                    } else if (D_800D5558_main[GwPlayer[D_80109ED0_hey_batter_batter].pad] & 0x8000) {
-                        D_80109EAE_hey_batter_batter = 1;
+                    } else if (D_800D5558_main[GwPlayer[heyBatterBatter_BatterNo].pad] & 0x8000) {
+                        heyBatterBatter_SwungF = 1;
                         HuAudFXPlay(0x4D0);
-                        D_80109ED2_hey_batter_batter = 4;
-                        if (D_80109C98_hey_batter_batter - 11.0f <= D_80109C90_hey_batter_batter &&
-                            D_80109C90_hey_batter_batter < D_80109C98_hey_batter_batter - 4.0f) {
-                            omVibrate(D_80109ED0_hey_batter_batter, 2, 2, 20);
-                            D_80109CFC_hey_batter_batter = D_80109C98_hey_batter_batter - D_80109C90_hey_batter_batter - 5.0f;
-                            D_80109CA4_hey_batter_batter = 1;
+                        heyBatterBatter_BatterMotion = 4;
+                        if (heyBatterBatter_BallDuration - 11.0f <= heyBatterBatter_BallTime &&
+                            heyBatterBatter_BallTime < heyBatterBatter_BallDuration - 4.0f) {
+                            omVibrate(heyBatterBatter_BatterNo, 2, 2, 20);
+                            heyBatterBatter_HitZone = heyBatterBatter_BallDuration - heyBatterBatter_BallTime - 5.0f;
+                            heyBatterBatter_HitF = 1;
                         } else {
-                            D_80109CA4_hey_batter_batter = 0;
+                            heyBatterBatter_HitF = 0;
                         }
                     }
                 }
-                if (D_80109CA4_hey_batter_batter == 1 && ++D_80109C96_hey_batter_batter == 8) {
-                    D_80109C94_hey_batter_batter++;
+                if (heyBatterBatter_HitF == 1 && ++heyBatterBatter_HitDelay == 8) {
+                    heyBatterBatter_BallStep++;
                     break;
                 }
                 if (HmfModelData[obj->model[3]].pos.z >= 500.0f) {
                     Hu3DModelCameraSet(obj->model[3], 0);
-                    D_80109C94_hey_batter_batter++;
+                    heyBatterBatter_BallStep++;
                 }
-                D_80109C90_hey_batter_batter += 1.0f;
+                heyBatterBatter_BallTime += 1.0f;
                 break;
             case 2:
-                if (D_80109CA4_hey_batter_batter == 1) {
-                    HuAudFXPlay((D_80109CFC_hey_batter_batter == 0 || D_80109CFC_hey_batter_batter == 6) ? 0x4D9 : 0x4D2);
+                if (heyBatterBatter_HitF == 1) {
+                    HuAudFXPlay((heyBatterBatter_HitZone == 0 || heyBatterBatter_HitZone == 6) ? 0x4D9 : 0x4D2);
                     HuAudFXPlay(0x4D6);
-                    D_80109C94_hey_batter_batter++;
-                } else if (D_80109CA4_hey_batter_batter == 0) {
-                    D_80109EDE_hey_batter_batter = 2;
-                    D_80109ED4_hey_batter_batter = 2;
+                    heyBatterBatter_BallStep++;
+                } else if (heyBatterBatter_HitF == 0) {
+                    heyBatterBatter_BallState = 2;
+                    heyBatterBatter_PitchResult = 2;
                     break;
                 }
             case 3:
-                D_80109EA0_hey_batter_batter = HmfModelData[obj->model[3]].pos.x;
-                D_80109EA2_hey_batter_batter = HmfModelData[obj->model[3]].pos.y;
-                D_80109EA4_hey_batter_batter = HmfModelData[obj->model[3]].pos.z;
-                Hu3DModelPosSet(obj->model[3], D_80109EA0_hey_batter_batter, D_80109EA2_hey_batter_batter, D_80109EA4_hey_batter_batter);
-                D_80109EA6_hey_batter_batter = (D_80109CA8_hey_batter_batter[D_80109CFC_hey_batter_batter].x + (u8)(rand8() % 50) - D_80109EA0_hey_batter_batter) / 10.0f;
-                D_80109EA8_hey_batter_batter = (D_80109CA8_hey_batter_batter[D_80109CFC_hey_batter_batter].y + (u8)(rand8() % 50) - D_80109EA2_hey_batter_batter) / 10.0f;
-                D_80109EAA_hey_batter_batter = (D_80109CA8_hey_batter_batter[D_80109CFC_hey_batter_batter].z - D_80109EA4_hey_batter_batter) / 10.0f;
-                D_80109C98_hey_batter_batter = 10.0f;
-                D_80109C90_hey_batter_batter = 0.0f;
-                D_80109CA0_hey_batter_batter = (u8)(rand8() % 200);
-                D_80109C94_hey_batter_batter++;
-                D_80109D00_hey_batter_batter = -2.0f;
-                D_80109EAC_hey_batter_batter = 0;
+                heyBatterBatter_HitStartX = HmfModelData[obj->model[3]].pos.x;
+                heyBatterBatter_HitStartY = HmfModelData[obj->model[3]].pos.y;
+                heyBatterBatter_HitStartZ = HmfModelData[obj->model[3]].pos.z;
+                Hu3DModelPosSet(obj->model[3], heyBatterBatter_HitStartX, heyBatterBatter_HitStartY, heyBatterBatter_HitStartZ);
+                heyBatterBatter_HitStepX = (heyBatterBatter_HitTargets[heyBatterBatter_HitZone].x + (u8)(rand8() % 50) - heyBatterBatter_HitStartX) / 10.0f;
+                heyBatterBatter_HitStepY = (heyBatterBatter_HitTargets[heyBatterBatter_HitZone].y + (u8)(rand8() % 50) - heyBatterBatter_HitStartY) / 10.0f;
+                heyBatterBatter_HitStepZ = (heyBatterBatter_HitTargets[heyBatterBatter_HitZone].z - heyBatterBatter_HitStartZ) / 10.0f;
+                heyBatterBatter_BallDuration = 10.0f;
+                heyBatterBatter_BallTime = 0.0f;
+                heyBatterBatter_BallArcHeight = (u8)(rand8() % 200);
+                heyBatterBatter_BallStep++;
+                heyBatterBatter_FallSpeed = -2.0f;
+                heyBatterBatter_HitFrame = 0;
             case 4:
             case 6:
-                if (D_80109CFC_hey_batter_batter >= 1 && D_80109CFC_hey_batter_batter < 6) {
-                    HmfModelData[obj->model[3]].pos.x += D_80109EA6_hey_batter_batter;
-                    HmfModelData[obj->model[3]].pos.y += D_80109EA8_hey_batter_batter;
-                    HmfModelData[obj->model[3]].pos.z += D_80109EAA_hey_batter_batter;
+                if (heyBatterBatter_HitZone >= 1 && heyBatterBatter_HitZone < 6) {
+                    HmfModelData[obj->model[3]].pos.x += heyBatterBatter_HitStepX;
+                    HmfModelData[obj->model[3]].pos.y += heyBatterBatter_HitStepY;
+                    HmfModelData[obj->model[3]].pos.z += heyBatterBatter_HitStepZ;
                     HmfModelData[obj->model[3]].rot.x -= 50.0f;
-                    if (D_80109C98_hey_batter_batter == D_80109C90_hey_batter_batter) {
+                    if (heyBatterBatter_BallDuration == heyBatterBatter_BallTime) {
                         HuAudFXPlay(0x4D3);
-                        D_80109C94_hey_batter_batter++;
+                        heyBatterBatter_BallStep++;
                     } else {
-                        D_80109C90_hey_batter_batter += 1.0f;
+                        heyBatterBatter_BallTime += 1.0f;
                     }
                     break;
                 }
-                if (D_80109EAC_hey_batter_batter == 10) {
-                    D_80109EDA_hey_batter_batter = 5;
+                if (heyBatterBatter_HitFrame == 10) {
+                    heyBatterBatter_PitcherMotion = 5;
                 }
-                if (D_80109CFC_hey_batter_batter == 0) {
-                    HmfModelData[obj->model[3]].pos.z = D_80109EA4_hey_batter_batter + sindf(D_80109EAC_hey_batter_batter * 0.75f) * (D_80109EA4_hey_batter_batter + -1300.0f);
+                if (heyBatterBatter_HitZone == 0) {
+                    HmfModelData[obj->model[3]].pos.z = heyBatterBatter_HitStartZ + sindf(heyBatterBatter_HitFrame * 0.75f) * (heyBatterBatter_HitStartZ + -1300.0f);
                 } else {
-                    HmfModelData[obj->model[3]].pos.z = D_80109EA4_hey_batter_batter + sindf(D_80109EAC_hey_batter_batter * 0.75f) * (D_80109EA4_hey_batter_batter + -860.0f);
+                    HmfModelData[obj->model[3]].pos.z = heyBatterBatter_HitStartZ + sindf(heyBatterBatter_HitFrame * 0.75f) * (heyBatterBatter_HitStartZ + -860.0f);
                 }
                 if (HmfModelData[obj->model[3]].pos.y >= 0.0f) {
-                    HmfModelData[obj->model[3]].pos.y += D_80109D00_hey_batter_batter * D_80109D00_hey_batter_batter * ((D_80109D00_hey_batter_batter >= 0.0f) ? -35.0f : 35.0f);
-                    if (D_80109D00_hey_batter_batter >= 1.4f) {
-                        D_80109D00_hey_batter_batter = 1.4f;
+                    HmfModelData[obj->model[3]].pos.y += heyBatterBatter_FallSpeed * heyBatterBatter_FallSpeed * ((heyBatterBatter_FallSpeed >= 0.0f) ? -35.0f : 35.0f);
+                    if (heyBatterBatter_FallSpeed >= 1.4f) {
+                        heyBatterBatter_FallSpeed = 1.4f;
                     } else {
-                        D_80109D00_hey_batter_batter += 0.055f;
+                        heyBatterBatter_FallSpeed += 0.055f;
                     }
                 }
-                if (D_80109EAC_hey_batter_batter == 75) {
+                if (heyBatterBatter_HitFrame == 75) {
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 }
-                if (D_80109EAC_hey_batter_batter == 80) {
+                if (heyBatterBatter_HitFrame == 80) {
                     HuAudFXPlay(0x4D4);
                     Hu3DModelCameraSet(obj->model[1], 1);
                     Hu3DModelCameraSet(obj->model[4], 0);
                     Hu3DModelCameraSet(obj->model[3], 0);
                 }
-                if (D_80109EAC_hey_batter_batter++ >= 85) {
-                    D_80109C94_hey_batter_batter = 5;
+                if (heyBatterBatter_HitFrame++ >= 85) {
+                    heyBatterBatter_BallStep = 5;
                     Hu3DModelCameraSet(obj->model[1], 1);
                 }
                 break;
             case 5:
-                if (D_80109CFC_hey_batter_batter >= 1 && D_80109CFC_hey_batter_batter < 6) {
+                if (heyBatterBatter_HitZone >= 1 && heyBatterBatter_HitZone < 6) {
                     Hu3DModelCameraSet(obj->model[3], 0);
                     Hu3DModelCameraSet(obj->model[4], 0);
-                    D_80109ED4_hey_batter_batter = 1;
-                    D_80109EF0_hey_batter_batter = D_80109CFC_hey_batter_batter - 1;
-                    D_80109EEE_hey_batter_batter = 1;
+                    heyBatterBatter_PitchResult = 1;
+                    heyBatterBatter_HitPanel = heyBatterBatter_HitZone - 1;
+                    heyBatterBatter_SignState = 1;
                 } else {
-                    D_80109ED4_hey_batter_batter = 2;
+                    heyBatterBatter_PitchResult = 2;
                 }
-                D_80109EDE_hey_batter_batter = 2;
-                D_80109C94_hey_batter_batter = 0;
-                D_80109C90_hey_batter_batter = 0.0f;
+                heyBatterBatter_BallState = 2;
+                heyBatterBatter_BallStep = 0;
+                heyBatterBatter_BallTime = 0.0f;
                 break;
         }
     }
@@ -866,73 +763,50 @@ void func_80107C48_hey_batter_batter(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[4], scale, scale, scale);
 }
 
-typedef struct HbbSpr24 {
-    /* 0x00 */ u16 model;
-    /* 0x02 */ char unk02[0x22];
-} HbbSpr24;
-typedef struct HbbBaseModels {
-    /* 0x00 */ s16 base;
-    /* 0x02 */ u16 pad;
-} HbbBaseModels;
-extern HbbSpr24 *D_800CBB60_main;
-extern Vec D_80109D04_hey_batter_batter[];
-extern HbbBaseModels D_80109F18_hey_batter_batter[];
-extern s16 D_80109F2C_hey_batter_batter[];
-s16 SprModelRead(s32 arg0, s32 arg1, s32 arg2);
-void HmfSprAnimSet(s16, u16);
-void HuParticleFlagSet(s16, s32, s32);
-void func_80108D90_hey_batter_batter(omObjData *obj);
-
-void func_80108B48_hey_batter_batter(omObjData *obj) {
+// Creates the five coin panels.
+void heyBatterBatter_InitPanels(omObjData *obj) {
     s16 i;
     s16 spr;
     u16 model;
     HbbBaseModels *models;
 
     for (i = 0; i < 5; i++) {
-        (models = &D_80109F18_hey_batter_batter[i])->base = ModelRead3(0x5D0006, 0x6A9);
-        Hu3DModelPosSet(models->base, D_80109D04_hey_batter_batter[i].x, D_80109D04_hey_batter_batter[i].y + 1.0f, D_80109D04_hey_batter_batter[i].z);
+        (models = &heyBatterBatter_Panels[i])->base = ModelRead3(0x5D0006, 0x6A9);
+        Hu3DModelPosSet(models->base, heyBatterBatter_PanelPos[i].x, heyBatterBatter_PanelPos[i].y + 1.0f, heyBatterBatter_PanelPos[i].z);
         models->pad = ModelRead3(0x5D0007, 0x2A9);
-        Hu3DModelPosSet(models->pad, D_80109D04_hey_batter_batter[i].x, D_80109D04_hey_batter_batter[i].y, D_80109D04_hey_batter_batter[i].z);
+        Hu3DModelPosSet(models->pad, heyBatterBatter_PanelPos[i].x, heyBatterBatter_PanelPos[i].y, heyBatterBatter_PanelPos[i].z);
         spr = SprModelRead(0x21002C, 0xA0, 0x10);
-        D_80109F2C_hey_batter_batter[i] = model = D_800CBB60_main[spr].model;
+        heyBatterBatter_PanelNumModels[i] = model = D_800CBB60_main[spr].model;
         HmfSprAnimSet(spr, D_800A11D0_main[i]);
-        Hu3DModelPosSet(model, D_80109D04_hey_batter_batter[i].x, D_80109D04_hey_batter_batter[i].y + 250.0f, D_80109D04_hey_batter_batter[i].z + 2.0f);
+        Hu3DModelPosSet(model, heyBatterBatter_PanelPos[i].x, heyBatterBatter_PanelPos[i].y + 250.0f, heyBatterBatter_PanelPos[i].z + 2.0f);
         Hu3DModelScaleSet(model, 6.0f, 6.0f, 6.0f);
     }
     obj->model[2] = ModelRead3(9, 0x6A9);
     Hu3DModelCameraSet(obj->model[2], 0);
     obj->model[3] = HuParticleEmitterCreate(0xB0004, 0x6A9);
     HuParticleFlagSet(obj->model[3], 1, 0);
-    D_80109EEE_hey_batter_batter = 0;
-    obj->func = func_80108D90_hey_batter_batter;
+    heyBatterBatter_SignState = 0;
+    obj->func = heyBatterBatter_UpdatePrizeSign;
 }
 
-extern Vec D_80109BF4_hey_batter_batter[];
-extern s32 D_80109D40_hey_batter_batter[];
-extern s16 D_80109D90_hey_batter_batter;
-extern s16 D_80109D92_hey_batter_batter;
-extern s16 D_80109D94_hey_batter_batter;
-extern s16 D_80109D96_hey_batter_batter;
-extern s16 D_80109D98_hey_batter_batter;
-
-void func_80108D90_hey_batter_batter(omObjData *obj) {
+// Highlights the panel that was hit and shows its coin number.
+void heyBatterBatter_UpdatePrizeSign(omObjData *obj) {
     s16 i = 0;
     f32 scale;
 
-    if (D_80109EEE_hey_batter_batter == 1) {
-        D_80109D90_hey_batter_batter = D_80109EF0_hey_batter_batter;
-        D_80109D92_hey_batter_batter = D_80109F2C_hey_batter_batter[D_80109D90_hey_batter_batter];
-        D_80109EEA_hey_batter_batter[0] = 1;
+    if (heyBatterBatter_SignState == 1) {
+        heyBatterBatter_SignPanel = heyBatterBatter_HitPanel;
+        heyBatterBatter_SignFromModel = heyBatterBatter_PanelNumModels[heyBatterBatter_SignPanel];
+        heyBatterBatter_BurstRequestF[0] = 1;
         for (; i < 5; i++) {
-            if (i != D_80109D90_hey_batter_batter) {
-                Hu3DModelCameraSet(D_80109F18_hey_batter_batter[i].base, 0);
+            if (i != heyBatterBatter_SignPanel) {
+                Hu3DModelCameraSet(heyBatterBatter_Panels[i].base, 0);
             }
-            Hu3DModelCameraSet(D_80109F2C_hey_batter_batter[i], 0);
+            Hu3DModelCameraSet(heyBatterBatter_PanelNumModels[i], 0);
         }
-        D_80109D98_hey_batter_batter = SprModelRead(D_80109D40_hey_batter_batter[D_800A11D0_main[D_80109D90_hey_batter_batter]], 0xA0, 0x10);
-        obj->model[1] = D_800CBB60_main[D_80109D98_hey_batter_batter].model;
-        Hu3DModelPosSet(obj->model[1], HmfModelData[D_80109D92_hey_batter_batter].pos.x, HmfModelData[D_80109D92_hey_batter_batter].pos.y, HmfModelData[D_80109D92_hey_batter_batter].pos.z + 1.0f);
+        heyBatterBatter_SignSpr = SprModelRead(heyBatterBatter_PrizeSprFiles[D_800A11D0_main[heyBatterBatter_SignPanel]], 0xA0, 0x10);
+        obj->model[1] = D_800CBB60_main[heyBatterBatter_SignSpr].model;
+        Hu3DModelPosSet(obj->model[1], HmfModelData[heyBatterBatter_SignFromModel].pos.x, HmfModelData[heyBatterBatter_SignFromModel].pos.y, HmfModelData[heyBatterBatter_SignFromModel].pos.z + 1.0f);
         Hu3DModelScaleSet(obj->model[1], 6.0f, 6.0f, 6.0f);
         Hu3DModelCameraSet(obj->model[2], 1);
         Hu3DModelPosSet(obj->model[2], HmfModelData[obj->model[1]].pos.x, 10.0f, HmfModelData[obj->model[1]].pos.z);
@@ -940,44 +814,44 @@ void func_80108D90_hey_batter_batter(omObjData *obj) {
         HuParticleEmitterParamSet(obj->model[3], 5.0f, 20.0f, 10.0f);
         HuParticleEmitterWidthSet(obj->model[3], 100.0f);
         HuParticleEmitterPosSet(obj->model[3], HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, HmfModelData[obj->model[1]].pos.z);
-        omVibrate(D_80109ED0_hey_batter_batter, 2, 2, 20);
-        D_80109EEE_hey_batter_batter = 2;
+        omVibrate(heyBatterBatter_BatterNo, 2, 2, 20);
+        heyBatterBatter_SignState = 2;
     }
-    if (D_80109EEE_hey_batter_batter == 2) {
-        HmfModelData[obj->model[1]].pos.y = sindf(D_80109D94_hey_batter_batter * 12.0f) * 10.0f + 250.0f;
-        if (D_80109D94_hey_batter_batter++ >= 30) {
-            D_80109D94_hey_batter_batter = 0;
+    if (heyBatterBatter_SignState == 2) {
+        HmfModelData[obj->model[1]].pos.y = sindf(heyBatterBatter_SignTimer * 12.0f) * 10.0f + 250.0f;
+        if (heyBatterBatter_SignTimer++ >= 30) {
+            heyBatterBatter_SignTimer = 0;
         }
     }
-    if (D_80109EEE_hey_batter_batter == 3) {
-        switch (D_80109D96_hey_batter_batter) {
+    if (heyBatterBatter_SignState == 3) {
+        switch (heyBatterBatter_SignStep) {
             case 0:
-                HmfModelData[obj->model[1]].pos.y = sindf(D_80109D94_hey_batter_batter * 12.0f) * 10.0f + 250.0f;
+                HmfModelData[obj->model[1]].pos.y = sindf(heyBatterBatter_SignTimer * 12.0f) * 10.0f + 250.0f;
                 if (HmfModelData[obj->model[1]].pos.y == 250.0f) {
-                    D_80109D94_hey_batter_batter = 0;
-                    D_80109D96_hey_batter_batter++;
+                    heyBatterBatter_SignTimer = 0;
+                    heyBatterBatter_SignStep++;
                     HuAudFXPlay(0x4D7);
                 }
-                if (D_80109D94_hey_batter_batter++ >= 30) {
-                    D_80109D94_hey_batter_batter = 0;
+                if (heyBatterBatter_SignTimer++ >= 30) {
+                    heyBatterBatter_SignTimer = 0;
                 }
                 break;
             case 1:
-                HmfModelData[obj->model[1]].pos.x = D_80109BF4_hey_batter_batter[D_80109D90_hey_batter_batter].x - sindf(D_80109D94_hey_batter_batter * 3.0f) * (D_80109BF4_hey_batter_batter[D_80109D90_hey_batter_batter].x + 150.0f);
-                HmfModelData[obj->model[1]].pos.y = D_80109BF4_hey_batter_batter[D_80109D90_hey_batter_batter].y - sindf(D_80109D94_hey_batter_batter * 3.0f) * (D_80109BF4_hey_batter_batter[D_80109D90_hey_batter_batter].y - 275.0f);
-                HmfModelData[obj->model[1]].pos.z = D_80109BF4_hey_batter_batter[D_80109D90_hey_batter_batter].z - sindf(D_80109D94_hey_batter_batter * 3.0f) * (D_80109BF4_hey_batter_batter[D_80109D90_hey_batter_batter].z - 0.0f);
-                scale = 6.0f - sindf(D_80109D94_hey_batter_batter * 3.0f) * 4.0f;
+                HmfModelData[obj->model[1]].pos.x = heyBatterBatter_BurstPos[heyBatterBatter_SignPanel].x - sindf(heyBatterBatter_SignTimer * 3.0f) * (heyBatterBatter_BurstPos[heyBatterBatter_SignPanel].x + 150.0f);
+                HmfModelData[obj->model[1]].pos.y = heyBatterBatter_BurstPos[heyBatterBatter_SignPanel].y - sindf(heyBatterBatter_SignTimer * 3.0f) * (heyBatterBatter_BurstPos[heyBatterBatter_SignPanel].y - 275.0f);
+                HmfModelData[obj->model[1]].pos.z = heyBatterBatter_BurstPos[heyBatterBatter_SignPanel].z - sindf(heyBatterBatter_SignTimer * 3.0f) * (heyBatterBatter_BurstPos[heyBatterBatter_SignPanel].z - 0.0f);
+                scale = 6.0f - sindf(heyBatterBatter_SignTimer * 3.0f) * 4.0f;
                 Hu3DModelScaleSet(obj->model[1], scale, scale, scale);
-                if (sindf(D_80109D94_hey_batter_batter * 3.0f) == 1.0f) {
-                    D_80109D96_hey_batter_batter++;
+                if (sindf(heyBatterBatter_SignTimer * 3.0f) == 1.0f) {
+                    heyBatterBatter_SignStep++;
                 } else {
-                    D_80109D94_hey_batter_batter++;
+                    heyBatterBatter_SignTimer++;
                 }
                 break;
             case 2:
-                HmfModelData[obj->model[1]].pos.y = sindf(D_80109D94_hey_batter_batter * 12.0f) * 10.0f + 275.0f;
-                if (D_80109D94_hey_batter_batter++ >= 30) {
-                    D_80109D94_hey_batter_batter = 0;
+                HmfModelData[obj->model[1]].pos.y = sindf(heyBatterBatter_SignTimer * 12.0f) * 10.0f + 275.0f;
+                if (heyBatterBatter_SignTimer++ >= 30) {
+                    heyBatterBatter_SignTimer = 0;
                 }
                 break;
         }
@@ -986,7 +860,8 @@ void func_80108D90_hey_batter_batter(omObjData *obj) {
     }
 }
 
-void func_8010951C_hey_batter_batter(omObjData *obj) {
+// Creates the burst models shown on the panels.
+void heyBatterBatter_InitBursts(omObjData *obj) {
     s16 i;
 
     obj->model[0] = ModelRead3(0xB0006, 0x6A9);
@@ -997,52 +872,52 @@ void func_8010951C_hey_batter_batter(omObjData *obj) {
     }
     obj->model[6] = ModelRead3(0xB0006, 0x6A9);
     Hu3DModelCameraSet(obj->model[6], 0);
-    D_80109EE6_hey_batter_batter[0] = func_80109B24_hey_batter_batter(0xB0006);
-    D_80109EE6_hey_batter_batter[1] = func_80109B24_hey_batter_batter(0x5D0008);
-    D_80109EEA_hey_batter_batter[0] = 0;
-    D_80109EEA_hey_batter_batter[1] = 0;
-    obj->func = func_80109630_hey_batter_batter;
+    heyBatterBatter_BurstMotions[0] = heyBatterBatter_LoadMotion(0xB0006);
+    heyBatterBatter_BurstMotions[1] = heyBatterBatter_LoadMotion(0x5D0008);
+    heyBatterBatter_BurstRequestF[0] = 0;
+    heyBatterBatter_BurstRequestF[1] = 0;
+    obj->func = heyBatterBatter_UpdateBursts;
 }
 
-extern s16 D_80109EDC_hey_batter_batter;
-
-void func_80109630_hey_batter_batter(omObjData *obj) {
+// Plays bursts on request and hides them when done.
+void heyBatterBatter_UpdateBursts(omObjData *obj) {
     s16 i;
-    s16 index = D_80109EF0_hey_batter_batter;
+    s16 panel = heyBatterBatter_HitPanel;
     HmfModel *model;
 
-    if (D_80109EEA_hey_batter_batter[0] == 1) {
+    if (heyBatterBatter_BurstRequestF[0] == 1) {
         for (i = 0; i < 5; i++) {
-            if (i == index) {
-                omSetTra(obj, D_80109BF4_hey_batter_batter[i].x, D_80109BF4_hey_batter_batter[i].y, D_80109BF4_hey_batter_batter[i].z);
+            if (i == panel) {
+                omSetTra(obj, heyBatterBatter_BurstPos[i].x, heyBatterBatter_BurstPos[i].y, heyBatterBatter_BurstPos[i].z);
                 omSetSca(obj, 3.0f, 3.0f, 3.0f);
-                Hu3DMotionCopy(obj->model[0], D_80109EE6_hey_batter_batter[0]);
+                Hu3DMotionCopy(obj->model[0], heyBatterBatter_BurstMotions[0]);
                 Hu3DModelCameraSet(obj->model[0], 1);
             } else {
-                Hu3DModelPosSet(obj->model[i + 1], D_80109BF4_hey_batter_batter[i].x, D_80109BF4_hey_batter_batter[i].y, D_80109BF4_hey_batter_batter[i].z);
+                Hu3DModelPosSet(obj->model[i + 1], heyBatterBatter_BurstPos[i].x, heyBatterBatter_BurstPos[i].y, heyBatterBatter_BurstPos[i].z);
                 Hu3DModelScaleSet(obj->model[i + 1], 3.0f, 3.0f, 3.0f);
-                Hu3DMotionCopy(obj->model[i + 1], D_80109EE6_hey_batter_batter[1]);
+                Hu3DMotionCopy(obj->model[i + 1], heyBatterBatter_BurstMotions[1]);
                 Hu3DModelCameraSet(obj->model[i + 1], 1);
             }
         }
-        D_80109EDC_hey_batter_batter = 1;
-        D_80109EEA_hey_batter_batter[0] = 0;
+        heyBatterBatter_BurstShownF = 1;
+        heyBatterBatter_BurstRequestF[0] = 0;
     }
     for (i = 0; i < 7; i++) {
         if (D_800CCF58_main[HmfModelData[obj->model[i]].unk02].unk02 == HmfModelData[obj->model[i]].unk40) {
             Hu3DModelCameraSet(obj->model[i], 0);
         }
     }
-    if (D_80109EEA_hey_batter_batter[1] == 1) {
+    if (heyBatterBatter_BurstRequestF[1] == 1) {
         Hu3DModelPosSet(obj->model[6], -170.0f, 100.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[6], 1.0f, 1.0f, 1.0f);
-        Hu3DMotionCopy(obj->model[6], D_80109EE6_hey_batter_batter[0]);
+        Hu3DMotionCopy(obj->model[6], heyBatterBatter_BurstMotions[0]);
         Hu3DModelCameraSet(obj->model[6], 1);
-        D_80109EEA_hey_batter_batter[1] = 0;
+        heyBatterBatter_BurstRequestF[1] = 0;
     }
 }
 
-void func_801098DC_hey_batter_batter(f32 zoom0, Vec rot0, Vec center0, f32 zoom1, Vec rot1, Vec center1, f32 duration, f32 time) {
+// Eases the camera from one view to another. time runs from 0 to duration.
+void heyBatterBatter_MoveCamera(f32 zoom0, Vec rot0, Vec center0, f32 zoom1, Vec rot1, Vec center1, f32 duration, f32 time) {
     f32 angle = 90.0f / duration * time;
 
     CZoom = zoom0 - sindf(angle) * (zoom0 - zoom1);
@@ -1052,14 +927,13 @@ void func_801098DC_hey_batter_batter(f32 zoom0, Vec rot0, Vec center0, f32 zoom1
     Center.x = center0.x - sindf(angle) * (center0.x - center1.x);
     Center.y = center0.y - sindf(angle) * (center0.y - center1.y);
     Center.z = center0.z - sindf(angle) * (center0.z - center1.z);
-    D_80109EB4_hey_batter_batter.zoom = CZoom;
-    D_80109EB4_hey_batter_batter.rot = CRot;
-    D_80109EB4_hey_batter_batter.center = Center;
+    heyBatterBatter_Camera.zoom = CZoom;
+    heyBatterBatter_Camera.rot = CRot;
+    heyBatterBatter_Camera.center = Center;
 }
 
-void espAttrSet(u16, u16);
-
-s16 func_80109A78_hey_batter_batter(s32 file, u16 attr, u16 prio, s16 x, s16 y) {
+// Creates a sprite from a file at x, y.
+s16 heyBatterBatter_CreateSprite(s32 file, u16 attr, u16 prio, s16 x, s16 y) {
     s16 id = InitEspriteSlot(espFileLoad(file), 0, 0);
 
     espAttrSet(id, attr);
@@ -1068,7 +942,8 @@ s16 func_80109A78_hey_batter_batter(s32 file, u16 attr, u16 prio, s16 x, s16 y) 
     return id;
 }
 
-s16 func_80109B24_hey_batter_batter(s32 file) {
+// Loads a motion, or -1 on failure.
+s16 heyBatterBatter_LoadMotion(s32 file) {
     s32 ret = MotionModelRead(file);
 
     if ((s16)ret < 0) {

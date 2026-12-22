@@ -1,185 +1,8 @@
 #include "common.h"
+#include "swingingWithSharks.h"
 
-extern s16 D_8010B8E0_swinging_with_sharks[];
-extern f32 D_8010BAE8_swinging_with_sharks;
-extern s16 D_8010B938_swinging_with_sharks;
-extern s16 D_8010BB48_swinging_with_sharks;
-
-typedef struct SharksMotion {
-    /* 0x00 */ char unk00[8];
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ char unk18[0x1C];
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ char unk3C[0x10];
-    /* 0x4C */ f32 mtx[4][4];
-} SharksMotion;
-SharksMotion *Hu3DModelObjGroupGet(s16, char *);
-void func_80108F20_swinging_with_sharks(s16, Vec *, f32 (*)[4]);
-extern s16 D_8010B8E4_swinging_with_sharks[];
-extern const char D_8010B7C8_swinging_with_sharks[];
-
-extern const char D_8010B7C0_swinging_with_sharks[];
-
-extern u8 D_8010ACE1_swinging_with_sharks;
-extern u16 D_800D530C_main;
-void func_80109924_swinging_with_sharks(void);
-
-typedef struct SharksModelPose {
-    /* 0x00 */ char unk00[0xC];
-    /* 0x0C */ Vec pos;
-    /* 0x18 */ Vec rot;
-} SharksModelPose; // sizeof 0x24
-
-extern Vec D_8010BBA8_swinging_with_sharks;
-extern Vec D_8010BB90_swinging_with_sharks;
-extern f32 D_8010BB9C_swinging_with_sharks;
-extern Vec D_8010BB78_swinging_with_sharks;
-
-void func_80108C08_swinging_with_sharks(f32);
-extern f32 D_8010ACE4_swinging_with_sharks;
-extern f32 D_8010ACE8_swinging_with_sharks;
-extern f32 D_8010B9D0_swinging_with_sharks;
-extern s16 D_8010B9E0_swinging_with_sharks;
-void func_801076DC_swinging_with_sharks(omObjData *);
-
-extern s16 D_8010B480_swinging_with_sharks;
-extern s16 D_8010BB50_swinging_with_sharks;
-extern Vec D_8010BB54_swinging_with_sharks;
-extern Vec D_8010BB60_swinging_with_sharks;
-extern Vec D_8010BB6C_swinging_with_sharks;
-extern Vec D_8010BB84_swinging_with_sharks;
-extern f32 D_8010BBA0_swinging_with_sharks;
-extern f32 D_8010BBA4_swinging_with_sharks;
-
-void Hu3DModelObjTexScrollSet(s16, s32, f32, s32, s32, char *, s32);
-extern u8 D_800D6A90_main;
-
-extern s16 D_8010B93C_swinging_with_sharks;
-extern s16 D_8010BAF8_swinging_with_sharks[];
-extern u16 D_8010BB20_swinging_with_sharks[];
-
-typedef struct SharksPoseView {
-    s32 file;
-    s32 attr;
-    s16 unk8;
-    s16 motAttr;
-    Vec pos;
-    Vec rot;
-} SharksPoseView;
-extern s16 D_8010B948_swinging_with_sharks[];
-extern s16 D_8010B9DC_swinging_with_sharks;
-
-void HuMtxTransF(f32 (*)[4], f32, f32, f32);
-void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
-void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
-void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-
-void func_80105FE4_swinging_with_sharks(omObjData *);
-void func_80106334_swinging_with_sharks(void);
-void func_80106398_swinging_with_sharks(omObjData *);
-void func_80107384_swinging_with_sharks(void);
-void func_801073F0_swinging_with_sharks(omObjData *);
-void func_801077C4_swinging_with_sharks(void);
-void func_80107954_swinging_with_sharks(omObjData *);
-void func_801089A4_swinging_with_sharks(void);
-void func_80108B24_swinging_with_sharks(void);
-void func_80108B4C_swinging_with_sharks(void);
-void func_80108DB0_swinging_with_sharks(Vec *arg0);
-void func_8010979C_swinging_with_sharks(SharksModelPose *poses);
-void func_801098C0_swinging_with_sharks(omObjData *);
-void func_80109950_swinging_with_sharks(void);
-void func_8010A41C_swinging_with_sharks(void);
-void func_8010AA68_swinging_with_sharks(void);
-extern s32 D_8010ACEC_swinging_with_sharks[];
-extern u16 D_8010B418_swinging_with_sharks[];
-extern const char D_8010B770_swinging_with_sharks[];
-extern s16 D_8010B8E6_swinging_with_sharks[];
-extern s16 D_8010B91E_swinging_with_sharks;
-extern Vec D_8010B9B8_swinging_with_sharks;
-extern s16 D_8010B9D8_swinging_with_sharks;
-extern s16 D_8010B9DA_swinging_with_sharks;
-extern s16 D_8010B9DE_swinging_with_sharks;
-extern s16 D_8010B9E2_swinging_with_sharks;
-extern s16 D_8010B9E4_swinging_with_sharks;
-extern s16 D_8010B9E8_swinging_with_sharks;
-extern s16 D_8010B9EA_swinging_with_sharks;
-extern s16 D_8010B9EC_swinging_with_sharks;
-extern s16 D_8010B9EE_swinging_with_sharks;
-extern f32 D_8010BBB4_swinging_with_sharks;
-
-extern s16 D_8010B42A_swinging_with_sharks;
-extern s16 D_8010B42C_swinging_with_sharks;
-void func_80107628_swinging_with_sharks(omObjData *);
-
-extern u8 D_8010B420_swinging_with_sharks[];
-extern Vec D_8010B9C4_swinging_with_sharks;
-
-typedef struct SharksSprModel {
-    /* 0x00 */ s16 model;
-    /* 0x02 */ char unk02[0x22];
-} SharksSprModel; // sizeof 0x24
-extern SharksSprModel *D_800CBB60_main;
-extern u16 D_800A11D0_main[];
-extern s16 D_8010BAE4_swinging_with_sharks;
-extern s16 D_8010BAE6_swinging_with_sharks;
-void func_801088F0_swinging_with_sharks(f32, f32, f32, f32, f32, f32, f32, u16);
-
-extern s16 D_8010B428_swinging_with_sharks;
-extern f32 D_8010B9B0_swinging_with_sharks;
-extern Vec D_8010B9C4_swinging_with_sharks;
-
-extern s16 D_8010B76C_swinging_with_sharks;
-
-typedef struct SharksPathPoint {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec rot;
-    /* 0x18 */ f32 dist;
-} SharksPathPoint; // sizeof 0x1C
-
-typedef struct SharksSwimmer {
-    /* 0x00 */ s16 model;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ char unk06[2];
-    /* 0x08 */ Vec curPos;
-    /* 0x14 */ Vec pos;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ s16 unk24;
-    /* 0x26 */ char unk26[0xA];
-} SharksSwimmer; // sizeof 0x30
-extern SharksSwimmer D_8010B9F0_swinging_with_sharks[];
-void Hu3DModelPosGet(s16, Vec *);
-s16 HmfAnimRead(HmfData *, s32, char *);
-void HmfAnimBankSet(s32, u8);
-s16 HuParticleEmitterCreate(s32, s32);
-void HuParticleFlagSet(s16, s32, s32);
-
-extern f32 D_8010B860_swinging_with_sharks[4][4];
-void Hu3DMtxCopy(f32 (*dst)[4], f32 (*src)[4]);
-void Hu3DMtxTransApply(Mtx *, f32, f32, f32);
-void func_80108E50_swinging_with_sharks(f32 (*mtx)[4], f32 angle);
-
-void Hu3DMotionTrackOff(s16, u8, char *, s32, s32);
-void Hu3DMotionTrackOn(s16, u8, char *, s32, s32);
-
-extern SharksPathPoint *D_8010B760_swinging_with_sharks[];
-extern s16 D_8010B768_swinging_with_sharks;
-extern s16 D_8010BAEC_swinging_with_sharks;
-extern s16 D_8010BAEE_swinging_with_sharks;
-extern s16 D_8010BAF0_swinging_with_sharks[];
-s16 MotionModelRead(s32);
-f32 func_80109B04_swinging_with_sharks(SharksPathPoint *, f32);
-void func_80109C90_swinging_with_sharks(SharksPathPoint *, s16, f32);
-
-void Hu3DModelTPLvlSet(s16, u8);
-
-extern s16 D_8010B76A_swinging_with_sharks;
-
-void func_801059A0_swinging_with_sharks(void) {
+// Overlay entry: camera, lights, objects and the scene.
+void swingingWithSharks_OverlayMain(void) {
     s32 i;
     s16 *model;
     s32 r;
@@ -192,17 +15,17 @@ void func_801059A0_swinging_with_sharks(void) {
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     CRot.x = 334.0f;
-    CRot.y = D_8010BBA8_swinging_with_sharks.z = 0.0f;
+    CRot.y = swingingWithSharks_DefaultRot.z = 0.0f;
     CZoom = 2750.0f;
     Center.x = -698.0f;
     Center.y = 363.0f;
     Center.z = -112.9f;
-    D_8010BBB4_swinging_with_sharks = 20.0f;
-    D_8010BBA8_swinging_with_sharks = CRot;
-    D_8010BB90_swinging_with_sharks = D_8010BBA8_swinging_with_sharks;
-    D_8010BB9C_swinging_with_sharks = CZoom;
-    D_8010BB78_swinging_with_sharks = Center;
-    Hu3DCamSetPerspective(0, D_8010BBB4_swinging_with_sharks, 500.0f, 8000.0f);
+    swingingWithSharks_Fov = 20.0f;
+    swingingWithSharks_DefaultRot = CRot;
+    swingingWithSharks_DebugRot = swingingWithSharks_DefaultRot;
+    swingingWithSharks_DefaultZoom = CZoom;
+    swingingWithSharks_DefaultCenter = Center;
+    Hu3DCamSetPerspective(0, swingingWithSharks_Fov, 500.0f, 8000.0f);
     HmfLightMaxSet(3);
     HmfLightColorSet(0, 64, 64, 96);
     HmfLightDirSet(0, 92.0f, 79.0f, 22.0f);
@@ -210,197 +33,185 @@ void func_801059A0_swinging_with_sharks(void) {
     HmfLightColorSet(2, 100, 255, 255);
     HmfLightDirSet(2, -115.0f, 6.0f, -33.0f);
     HmfLightStatSet(2, 1, 1);
-    omAddObj(10000, 0, 0, -1, func_801098C0_swinging_with_sharks);
+    omAddObj(10000, 0, 0, -1, swingingWithSharks_CheckExit);
     omSetStatBit(omAddObj(32730, 0, 0, -1, omOutView), 0xA0);
-    D_8010B9E0_swinging_with_sharks = 0;
-    D_8010B9E2_swinging_with_sharks = 0;
-    omAddObj(1000, 0, 0, -1, func_80105FE4_swinging_with_sharks);
-    omAddObj(1000, 0, 0, -1, func_80106398_swinging_with_sharks);
-    omAddObj(900, 0, 0, -1, func_801073F0_swinging_with_sharks);
-    omAddObj(900, 0, 0, -1, func_80107954_swinging_with_sharks);
-    omSetStatBit(omAddObj(900, 0, 0, -1, func_80108B4C_swinging_with_sharks), 0xA0);
-    omAddObj(900, 0, 0, -1, func_801089A4_swinging_with_sharks);
+    swingingWithSharks_SceneState = 0;
+    swingingWithSharks_TimeLeft = 0;
+    omAddObj(1000, 0, 0, -1, swingingWithSharks_UpdateScene);
+    omAddObj(1000, 0, 0, -1, swingingWithSharks_UpdatePlayerSwing);
+    omAddObj(900, 0, 0, -1, swingingWithSharks_UpdateRopeStart);
+    omAddObj(900, 0, 0, -1, swingingWithSharks_UpdateFloats);
+    omSetStatBit(omAddObj(900, 0, 0, -1, swingingWithSharks_UpdateSea), 0xA0);
+    omAddObj(900, 0, 0, -1, swingingWithSharks_UpdateCameraMove);
     for (i = 0; i < 4; i++) {
         if (GwPlayer[i].group == 0) {
             break;
         }
     }
-    D_8010B9D8_swinging_with_sharks = i;
-    D_8010B9E8_swinging_with_sharks = GwPlayer[D_8010B9D8_swinging_with_sharks].stat & 1;
-    GwPlayer[D_8010B9D8_swinging_with_sharks].bonusCoin = -1;
-    D_8010B9DC_swinging_with_sharks = GwPlayer[i].chr;
-    D_8010B9DA_swinging_with_sharks = GwPlayer[i].pad;
-    func_8010979C_swinging_with_sharks(D_8010ACEC_swinging_with_sharks);
-    if (D_8010B9E8_swinging_with_sharks != 0) {
-        D_8010B9E8_swinging_with_sharks = GwPlayer[D_8010B9D8_swinging_with_sharks].cpu_difficulty + 1;
-        D_8010B9EA_swinging_with_sharks = (rand8() & 0xFF) > D_8010B418_swinging_with_sharks[GwPlayer[D_8010B9D8_swinging_with_sharks].cpu_difficulty];
-        D_8010B9EC_swinging_with_sharks = (rand8() & 0x1F) + 15;
-        if (D_8010B9EA_swinging_with_sharks != 0) {
+    swingingWithSharks_PlayerNo = i;
+    swingingWithSharks_ComLevel = GwPlayer[swingingWithSharks_PlayerNo].stat & 1;
+    GwPlayer[swingingWithSharks_PlayerNo].bonusCoin = -1;
+    swingingWithSharks_PlayerChr = GwPlayer[i].chr;
+    swingingWithSharks_PlayerPad = GwPlayer[i].pad;
+    swingingWithSharks_CreateModels(swingingWithSharks_ModelTbl);
+    if (swingingWithSharks_ComLevel != 0) {
+        swingingWithSharks_ComLevel = GwPlayer[swingingWithSharks_PlayerNo].cpu_difficulty + 1;
+        swingingWithSharks_ComAimF = (rand8() & 0xFF) > swingingWithSharks_ComAimThreshold[GwPlayer[swingingWithSharks_PlayerNo].cpu_difficulty];
+        swingingWithSharks_ComWait = (rand8() & 0x1F) + 15;
+        if (swingingWithSharks_ComAimF != 0) {
             r = (rand8() & 0xFF) * 5;
-            D_8010B9EE_swinging_with_sharks = ((HmfModelData[D_8010B8E6_swinging_with_sharks[r >> 8]].pos.x + 70.0f) / 1000.0f) * 70.0f + 10.0f;
+            swingingWithSharks_ComJumpAngle = ((HmfModelData[swingingWithSharks_FloatModels[r >> 8]].pos.x + 70.0f) / 1000.0f) * 70.0f + 10.0f;
         }
     }
-    func_80107384_swinging_with_sharks();
-    func_801077C4_swinging_with_sharks();
-    func_80108B24_swinging_with_sharks();
-    func_8010AA68_swinging_with_sharks();
-    func_80106334_swinging_with_sharks();
-    D_8010ACE4_swinging_with_sharks = 0;
-    D_8010B9D0_swinging_with_sharks = 80.0f;
-    D_8010B9DE_swinging_with_sharks = -1;
-    func_80108C08_swinging_with_sharks(0.0f);
-    func_80108DB0_swinging_with_sharks(&D_8010B9B8_swinging_with_sharks);
-    D_8010B9E4_swinging_with_sharks = 0;
-    model = &D_8010B91E_swinging_with_sharks;
+    swingingWithSharks_InitRope();
+    swingingWithSharks_InitFloats();
+    swingingWithSharks_InitSea();
+    swingingWithSharks_InitHostAngle();
+    swingingWithSharks_InitPlayer();
+    swingingWithSharks_RopeAngle = 0;
+    swingingWithSharks_SwingWidth = 80.0f;
+    swingingWithSharks_LandedFloat = -1;
+    swingingWithSharks_SetRopeAngle(0.0f);
+    swingingWithSharks_GetStepPos(&swingingWithSharks_PrevStepPos);
+    swingingWithSharks_SceneTimer = 0;
+    model = &swingingWithSharks_SinkRippleModel;
     Hu3DModelColorChangeInit(*model);
     Hu3DModelDynamicFree(*model);
-    GMesPreload(D_8010B770_swinging_with_sharks, 1);
-    func_8010A41C_swinging_with_sharks();
-    omAddPrcObj(func_80109950_swinging_with_sharks, 0x3F00, 0x2000, 0);
-    omAddPrcObj(func_80109950_swinging_with_sharks, 0x3F00, 0x2000, 0);
+    GMesPreload(swingingWithSharks_StartFinishStr, 1);
+    swingingWithSharks_InitWakes();
+    omAddPrcObj(swingingWithSharks_SharkProc, 0x3F00, 0x2000, 0);
+    omAddPrcObj(swingingWithSharks_SharkProc, 0x3F00, 0x2000, 0);
     HuAudSeqPlay(0x44);
     WipeCreateIn(0xFF, 16);
 }
 
-const char D_8010B770_swinging_with_sharks[] = {
+const char swingingWithSharks_StartFinishStr[] = {
     130, 114, 130, 115, 130, 96, 130, 113, 130, 115, 130, 101, 130, 104, 130, 109, 130, 104, 130, 114,
     130, 103, 0, 0,
 };
 
-extern s16 D_8010B9E6_swinging_with_sharks;
-extern s16 D_8010BAE0_swinging_with_sharks;
-extern s16 D_8010BAE2_swinging_with_sharks;
-void func_8010A0C0_swinging_with_sharks(void);
-void func_8010A260_swinging_with_sharks(void);
-void func_8010A4DC_swinging_with_sharks(void);
-void func_8010AAA0_swinging_with_sharks(void);
-
-void func_80105FE4_swinging_with_sharks(omObjData *obj) {
-    switch (D_8010B9E0_swinging_with_sharks) {
+// Runs the start, timer, finish and result messages.
+void swingingWithSharks_UpdateScene(omObjData *obj) {
+    switch (swingingWithSharks_SceneState) {
         case 0:
             if (WipeStatGet() == 0) {
-                if (D_8010B9E4_swinging_with_sharks == 0) {
-                    D_8010B9E6_swinging_with_sharks = HuAudFXPlay(0x4ED);
+                if (swingingWithSharks_SceneTimer == 0) {
+                    swingingWithSharks_SeaSound = HuAudFXPlay(0x4ED);
                 }
-                if (++D_8010B9E4_swinging_with_sharks == 120) {
-                    D_8010BAE0_swinging_with_sharks = GMesCreate(8);
-                    func_801088F0_swinging_with_sharks(334.0f, 0.0f, 0.0f, 54.0f, 435.0f, -148.0f, 4340.0f, 0x1E);
+                if (++swingingWithSharks_SceneTimer == 120) {
+                    swingingWithSharks_StartMes = GMesCreate(8);
+                    swingingWithSharks_StartCameraMove(334.0f, 0.0f, 0.0f, 54.0f, 435.0f, -148.0f, 4340.0f, 0x1E);
                 }
-                if (D_8010B9E4_swinging_with_sharks > 120 && GMesStatGet() == 0) {
+                if (swingingWithSharks_SceneTimer > 120 && GMesStatGet() == 0) {
                     GMesCreate(0x1A, 0xA, 0xA0, 0x78);
-                    D_8010B9E2_swinging_with_sharks = 329;
-                    D_8010B9E4_swinging_with_sharks = 0;
-                    D_8010B9E0_swinging_with_sharks = 1;
+                    swingingWithSharks_TimeLeft = 329;
+                    swingingWithSharks_SceneTimer = 0;
+                    swingingWithSharks_SceneState = 1;
                 }
             }
             break;
         case 1:
-            if (D_8010B9E2_swinging_with_sharks > 0) {
-                GMesTimerValueSet(--D_8010B9E2_swinging_with_sharks / 30);
-                if (D_8010B9E2_swinging_with_sharks == 0) {
+            if (swingingWithSharks_TimeLeft > 0) {
+                GMesTimerValueSet(--swingingWithSharks_TimeLeft / 30);
+                if (swingingWithSharks_TimeLeft == 0) {
                     GMesTimerEnd();
-                    D_8010B9E4_swinging_with_sharks = 0;
+                    swingingWithSharks_SceneTimer = 0;
                 }
             }
             break;
         case 2:
             break;
         case 3:
-            if (D_8010B9E4_swinging_with_sharks == 0) {
+            if (swingingWithSharks_SceneTimer == 0) {
                 GMesCreate(0x13);
                 HuAudSeqFadeOut(0x78);
-                D_8010B9E4_swinging_with_sharks++;
-                D_8010BAE2_swinging_with_sharks = 0;
+                swingingWithSharks_SceneTimer++;
+                swingingWithSharks_FinishTimer = 0;
             }
-            if (++D_8010BAE2_swinging_with_sharks == 30) {
-                HuAudFXFadeOut(D_8010B9E6_swinging_with_sharks, 0x1E);
+            if (++swingingWithSharks_FinishTimer == 30) {
+                HuAudFXFadeOut(swingingWithSharks_SeaSound, 0x1E);
             }
             if (GMesStatGet() == 0) {
-                D_8010B9E4_swinging_with_sharks++;
-                if (D_8010B9DE_swinging_with_sharks == -1) {
-                    if (D_8010B9E4_swinging_with_sharks > 15) {
+                swingingWithSharks_SceneTimer++;
+                if (swingingWithSharks_LandedFloat == -1) {
+                    if (swingingWithSharks_SceneTimer > 15) {
                         GMesCreate(0x1D);
-                        D_8010B9E4_swinging_with_sharks = 0;
-                        D_8010B9E0_swinging_with_sharks = 4;
+                        swingingWithSharks_SceneTimer = 0;
+                        swingingWithSharks_SceneState = 4;
                         HuAudSeqPlay(0x6B);
                     }
-                } else if (D_8010B9E4_swinging_with_sharks > 15) {
+                } else if (swingingWithSharks_SceneTimer > 15) {
                     GMesCreate(0x24);
-                    D_8010B9E4_swinging_with_sharks = 0;
-                    D_8010B9E0_swinging_with_sharks = 4;
+                    swingingWithSharks_SceneTimer = 0;
+                    swingingWithSharks_SceneState = 4;
                     HuAudSeqPlay(0x68);
                 }
             }
             break;
         case 4:
-            if (++D_8010B9E4_swinging_with_sharks > 135) {
-                D_8010B9E4_swinging_with_sharks = 0;
-                D_8010ACE1_swinging_with_sharks = 1;
-                D_8010B9E0_swinging_with_sharks = 5;
+            if (++swingingWithSharks_SceneTimer > 135) {
+                swingingWithSharks_SceneTimer = 0;
+                swingingWithSharks_DoneF = 1;
+                swingingWithSharks_SceneState = 5;
             }
             break;
         case 5:
             break;
     }
-    func_8010A0C0_swinging_with_sharks();
-    func_8010A260_swinging_with_sharks();
-    func_8010A4DC_swinging_with_sharks();
-    func_8010AAA0_swinging_with_sharks();
+    swingingWithSharks_UpdateHostHead();
+    swingingWithSharks_UpdatePlayerShadow();
+    swingingWithSharks_UpdateWakes();
+    swingingWithSharks_UpdateHost();
 }
 
-extern s16 D_8010B920_swinging_with_sharks[2];
-extern s16 D_8010B99A_swinging_with_sharks;
-
-void func_80106334_swinging_with_sharks(void) {
-    Hu3DMotionSet(D_8010B920_swinging_with_sharks[0], D_8010B99A_swinging_with_sharks);
-    Hu3DMotionAttrChange(D_8010B920_swinging_with_sharks[0], 1, 1);
-    Hu3DMotionTimeSet(D_8010B920_swinging_with_sharks[0], 0.0f);
-    Hu3DModelColorChangeInit(D_8010B920_swinging_with_sharks[1]);
-    Hu3DModelDynamicFree(D_8010B920_swinging_with_sharks[1]);
+// Sets the player's first motion and hides the model after it.
+void swingingWithSharks_InitPlayer(void) {
+    Hu3DMotionSet(swingingWithSharks_PlayerModels[0], swingingWithSharks_PlayerStartMotion);
+    Hu3DMotionAttrChange(swingingWithSharks_PlayerModels[0], 1, 1);
+    Hu3DMotionTimeSet(swingingWithSharks_PlayerModels[0], 0.0f);
+    Hu3DModelColorChangeInit(swingingWithSharks_PlayerModels[1]);
+    Hu3DModelDynamicFree(swingingWithSharks_PlayerModels[1]);
 }
 
-extern Vec D_8010B9AC_swinging_with_sharks;
-extern f32 D_8010B9D4_swinging_with_sharks;
-void func_80106870_swinging_with_sharks(omObjData *obj);
-
-void func_80106398_swinging_with_sharks(omObjData *obj) {
+// Holds the player on the rope until the jump.
+void swingingWithSharks_UpdatePlayerSwing(omObjData *obj) {
     Vec pos;
     s32 jump = 0;
     f32 speed;
     f32 y;
     s16 frames;
 
-    func_80108DB0_swinging_with_sharks(&pos);
-    Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[32], pos.x, pos.y, pos.z);
-    Hu3DModelRotSet(D_8010B8E0_swinging_with_sharks[32], 0.0f, 90.0f, D_8010ACE4_swinging_with_sharks);
-    if (D_8010ACE8_swinging_with_sharks < 180.0f) {
-        Hu3DMotionTimeSet(D_8010B8E0_swinging_with_sharks[32], D_8010ACE8_swinging_with_sharks / 12.0f);
+    swingingWithSharks_GetStepPos(&pos);
+    Hu3DModelPosSet(swingingWithSharks_Models[32], pos.x, pos.y, pos.z);
+    Hu3DModelRotSet(swingingWithSharks_Models[32], 0.0f, 90.0f, swingingWithSharks_RopeAngle);
+    if (swingingWithSharks_SwingPhase < 180.0f) {
+        Hu3DMotionTimeSet(swingingWithSharks_Models[32], swingingWithSharks_SwingPhase / 12.0f);
     } else {
-        Hu3DMotionTimeSet(D_8010B8E0_swinging_with_sharks[32], (360.0f - D_8010ACE8_swinging_with_sharks) / 12.0f);
+        Hu3DMotionTimeSet(swingingWithSharks_Models[32], (360.0f - swingingWithSharks_SwingPhase) / 12.0f);
     }
-    if (D_8010B9E0_swinging_with_sharks > 0) {
-        if (D_8010B9E8_swinging_with_sharks != 0) {
-            if (D_8010B9EC_swinging_with_sharks <= 0) {
-                if (D_8010B9EA_swinging_with_sharks != 0) {
-                    if (D_8010ACE4_swinging_with_sharks >= D_8010B9EE_swinging_with_sharks && D_8010ACE8_swinging_with_sharks < 90.0f) {
+    if (swingingWithSharks_SceneState > 0) {
+        if (swingingWithSharks_ComLevel != 0) {
+            if (swingingWithSharks_ComWait <= 0) {
+                if (swingingWithSharks_ComAimF != 0) {
+                    if (swingingWithSharks_RopeAngle >= swingingWithSharks_ComJumpAngle && swingingWithSharks_SwingPhase < 90.0f) {
                         jump = 1;
                     }
-                } else if ((D_8010ACE8_swinging_with_sharks > 150.0f && D_8010ACE8_swinging_with_sharks < 180.0f) || D_8010ACE8_swinging_with_sharks > 345.0f) {
+                } else if ((swingingWithSharks_SwingPhase > 150.0f && swingingWithSharks_SwingPhase < 180.0f) || swingingWithSharks_SwingPhase > 345.0f) {
                     jump = 1;
                 }
             } else {
-                D_8010B9EC_swinging_with_sharks--;
+                swingingWithSharks_ComWait--;
             }
         } else {
-            jump = D_800D5558_main[D_8010B9DA_swinging_with_sharks] & 0x8000;
+            jump = D_800D5558_main[swingingWithSharks_PlayerPad] & 0x8000;
         }
-        if ((D_8010B9E2_swinging_with_sharks != 0 && jump != 0) ||
-            (D_8010B9E2_swinging_with_sharks == 0 && ((D_8010ACE8_swinging_with_sharks > 150.0f && D_8010ACE8_swinging_with_sharks < 180.0f) || D_8010ACE8_swinging_with_sharks > 345.0f))) {
+        if ((swingingWithSharks_TimeLeft != 0 && jump != 0) ||
+            (swingingWithSharks_TimeLeft == 0 && ((swingingWithSharks_SwingPhase > 150.0f && swingingWithSharks_SwingPhase < 180.0f) || swingingWithSharks_SwingPhase > 345.0f))) {
             HuAudFXPlay(0x4E9);
-            if (D_8010B9E2_swinging_with_sharks != 0) {
+            if (swingingWithSharks_TimeLeft != 0) {
                 GMesTimerEnd();
             }
-            speed = pos.y - D_8010B9B8_swinging_with_sharks.y + 10.0f;
+            speed = pos.y - swingingWithSharks_PrevStepPos.y + 10.0f;
             y = pos.y;
             for (frames = 0;; frames++) {
                 y += speed;
@@ -409,522 +220,520 @@ void func_80106398_swinging_with_sharks(omObjData *obj) {
                     break;
                 }
             }
-            D_8010B9E0_swinging_with_sharks = 2;
-            D_8010B9C4_swinging_with_sharks = pos;
-            if (D_8010ACE4_swinging_with_sharks > 10.0f && D_8010ACE4_swinging_with_sharks <= 80.0f && D_8010ACE8_swinging_with_sharks <= 90.0f) {
-                D_8010B9AC_swinging_with_sharks.x = ((D_8010ACE4_swinging_with_sharks - 10.0f) * 14.285714f - 170.0f - pos.x) / frames;
+            swingingWithSharks_SceneState = 2;
+            swingingWithSharks_PlayerPos = pos;
+            if (swingingWithSharks_RopeAngle > 10.0f && swingingWithSharks_RopeAngle <= 80.0f && swingingWithSharks_SwingPhase <= 90.0f) {
+                swingingWithSharks_Velocity.x = ((swingingWithSharks_RopeAngle - 10.0f) * 14.285714f - 170.0f - pos.x) / frames;
             } else {
-                D_8010B9AC_swinging_with_sharks.x = pos.x - D_8010B9B8_swinging_with_sharks.x;
+                swingingWithSharks_Velocity.x = pos.x - swingingWithSharks_PrevStepPos.x;
             }
-            D_8010B9AC_swinging_with_sharks.y = pos.y - D_8010B9B8_swinging_with_sharks.y;
-            D_8010B9AC_swinging_with_sharks.z = 0.0f;
-            D_8010B9AC_swinging_with_sharks.y += 10.0f;
-            D_8010B9D0_swinging_with_sharks *= 1.1f;
-            D_8010B9D4_swinging_with_sharks = D_8010ACE4_swinging_with_sharks;
+            swingingWithSharks_Velocity.y = pos.y - swingingWithSharks_PrevStepPos.y;
+            swingingWithSharks_Velocity.z = 0.0f;
+            swingingWithSharks_Velocity.y += 10.0f;
+            swingingWithSharks_SwingWidth *= 1.1f;
+            swingingWithSharks_JumpAngle = swingingWithSharks_RopeAngle;
             obj->work[0] = 0;
-            Hu3DMotionShiftSet(D_8010B8E0_swinging_with_sharks[32], D_8010B948_swinging_with_sharks[34], 0, 4, 0);
-            obj->func = func_80106870_swinging_with_sharks;
+            Hu3DMotionShiftSet(swingingWithSharks_Models[32], swingingWithSharks_Motions[34], 0, 4, 0);
+            obj->func = swingingWithSharks_UpdatePlayerJump;
         }
     }
-    D_8010B9B8_swinging_with_sharks = pos;
+    swingingWithSharks_PrevStepPos = pos;
 }
 
-extern Vec D_8010B9AC_swinging_with_sharks;
-extern f32 D_8010B9D4_swinging_with_sharks;
-extern u8 D_8010B9DD_swinging_with_sharks;
-void func_80106D44_swinging_with_sharks(omObjData *obj);
-void func_80107044_swinging_with_sharks(omObjData *obj);
-
-void func_80106870_swinging_with_sharks(omObjData *obj) {
+// Flies through the air until hitting a float or the water.
+void swingingWithSharks_UpdatePlayerJump(omObjData *obj) {
     s16 i;
     f32 x;
 
-    D_8010B9C4_swinging_with_sharks.x += D_8010B9AC_swinging_with_sharks.x;
-    D_8010B9C4_swinging_with_sharks.y += D_8010B9AC_swinging_with_sharks.y;
-    D_8010B9C4_swinging_with_sharks.z += D_8010B9AC_swinging_with_sharks.z;
-    D_8010B9AC_swinging_with_sharks.y -= 4.0f;
+    swingingWithSharks_PlayerPos.x += swingingWithSharks_Velocity.x;
+    swingingWithSharks_PlayerPos.y += swingingWithSharks_Velocity.y;
+    swingingWithSharks_PlayerPos.z += swingingWithSharks_Velocity.z;
+    swingingWithSharks_Velocity.y -= 4.0f;
     if (obj->work[0] < 6) {
-        Hu3DModelRotSet(D_8010B8E0_swinging_with_sharks[32], 0.0f, 90.0f, cosdf(obj->work[0] * 18.0f) * D_8010B9D4_swinging_with_sharks);
+        Hu3DModelRotSet(swingingWithSharks_Models[32], 0.0f, 90.0f, cosdf(obj->work[0] * 18.0f) * swingingWithSharks_JumpAngle);
         obj->work[0]++;
     }
-    if (D_8010B9C4_swinging_with_sharks.y <= 0.0f) {
-        CharFXPlay(0x70, D_8010B9DD_swinging_with_sharks);
-        omVibrate(D_8010B9D8_swinging_with_sharks, 0xA, 0, 0xA);
-        D_8010B9E0_swinging_with_sharks = 3;
-        D_8010B9D4_swinging_with_sharks = 0.0f;
-        Hu3DMotionShiftSet(D_8010B8E0_swinging_with_sharks[32], D_8010B948_swinging_with_sharks[35], 0, 8, 2);
-        Hu3DMotionShiftSet(D_8010B8E0_swinging_with_sharks[47], D_8010B948_swinging_with_sharks[48], 0, 4, 2);
-        Hu3DModelRotSet(D_8010B8E0_swinging_with_sharks[32], 0.0f, 90.0f, 0.0f);
+    if (swingingWithSharks_PlayerPos.y <= 0.0f) {
+        CharFXPlay(0x70, swingingWithSharks_PlayerChrLow);
+        omVibrate(swingingWithSharks_PlayerNo, 0xA, 0, 0xA);
+        swingingWithSharks_SceneState = 3;
+        swingingWithSharks_JumpAngle = 0.0f;
+        Hu3DMotionShiftSet(swingingWithSharks_Models[32], swingingWithSharks_Motions[35], 0, 8, 2);
+        Hu3DMotionShiftSet(swingingWithSharks_Models[47], swingingWithSharks_Motions[48], 0, 4, 2);
+        Hu3DModelRotSet(swingingWithSharks_Models[32], 0.0f, 90.0f, 0.0f);
         obj->work[0] = 0;
-        Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[29], 4, 0);
-        Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[29], D_8010B9C4_swinging_with_sharks.x, 0.0f, D_8010B9C4_swinging_with_sharks.z);
-        Hu3DMotionSpeedSet(D_8010B8E0_swinging_with_sharks[29], 0.5f);
-        Hu3DModelScaleSet(D_8010B8E0_swinging_with_sharks[29], 3.0f, 3.0f, 3.0f);
-        Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[30], 4, 0);
-        Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[30], D_8010B9C4_swinging_with_sharks.x, -30.0f, D_8010B9C4_swinging_with_sharks.z + 50.0f);
-        Hu3DModelScaleSet(D_8010B8E0_swinging_with_sharks[30], 2.0f, 2.0f, 2.0f);
+        Hu3DModelAttrChange(swingingWithSharks_Models[29], 4, 0);
+        Hu3DModelPosSet(swingingWithSharks_Models[29], swingingWithSharks_PlayerPos.x, 0.0f, swingingWithSharks_PlayerPos.z);
+        Hu3DMotionSpeedSet(swingingWithSharks_Models[29], 0.5f);
+        Hu3DModelScaleSet(swingingWithSharks_Models[29], 3.0f, 3.0f, 3.0f);
+        Hu3DModelAttrChange(swingingWithSharks_Models[30], 4, 0);
+        Hu3DModelPosSet(swingingWithSharks_Models[30], swingingWithSharks_PlayerPos.x, -30.0f, swingingWithSharks_PlayerPos.z + 50.0f);
+        Hu3DModelScaleSet(swingingWithSharks_Models[30], 2.0f, 2.0f, 2.0f);
         HuAudFXPlay(0x4EF);
-        obj->func = func_80106D44_swinging_with_sharks;
-    } else if (D_8010B9C4_swinging_with_sharks.y < 90.0f) {
+        obj->func = swingingWithSharks_UpdatePlayerSplash;
+    } else if (swingingWithSharks_PlayerPos.y < 90.0f) {
         for (i = 0; i < 5; i++) {
-            x = HmfModelData[D_8010B8E0_swinging_with_sharks[i + 3]].pos.x;
-            if (x - 80.0f < D_8010B9C4_swinging_with_sharks.x && D_8010B9C4_swinging_with_sharks.x < x + 80.0f) {
+            x = HmfModelData[swingingWithSharks_Models[i + 3]].pos.x;
+            if (x - 80.0f < swingingWithSharks_PlayerPos.x && swingingWithSharks_PlayerPos.x < x + 80.0f) {
                 HuAudFXPlay(0x4EC);
-                omVibrate(D_8010B9D8_swinging_with_sharks, 0xA, 0, 0xA);
-                D_8010B9E0_swinging_with_sharks = 3;
-                D_8010B9D4_swinging_with_sharks = 0.0f;
-                if (D_8010B9C4_swinging_with_sharks.x < x - 40.0f) {
-                    Hu3DMotionShiftSet(D_8010B8E0_swinging_with_sharks[32], D_8010B948_swinging_with_sharks[36], 0, 8, 0);
-                } else if (D_8010B9C4_swinging_with_sharks.x > x + 40.0f || D_8010B9AC_swinging_with_sharks.x > 35.0f) {
-                    Hu3DMotionShiftSet(D_8010B8E0_swinging_with_sharks[32], D_8010B948_swinging_with_sharks[37], 0, 4, 0);
+                omVibrate(swingingWithSharks_PlayerNo, 0xA, 0, 0xA);
+                swingingWithSharks_SceneState = 3;
+                swingingWithSharks_JumpAngle = 0.0f;
+                if (swingingWithSharks_PlayerPos.x < x - 40.0f) {
+                    Hu3DMotionShiftSet(swingingWithSharks_Models[32], swingingWithSharks_Motions[36], 0, 8, 0);
+                } else if (swingingWithSharks_PlayerPos.x > x + 40.0f || swingingWithSharks_Velocity.x > 35.0f) {
+                    Hu3DMotionShiftSet(swingingWithSharks_Models[32], swingingWithSharks_Motions[37], 0, 4, 0);
                 } else {
-                    Hu3DMotionAttrChange(D_8010B8E0_swinging_with_sharks[32], 4, 4);
+                    Hu3DMotionAttrChange(swingingWithSharks_Models[32], 4, 4);
                 }
-                Hu3DModelRotSet(D_8010B8E0_swinging_with_sharks[32], 0.0f, 100.0f, 0.0f);
-                Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[32], D_8010B9C4_swinging_with_sharks.x, 50.0f, D_8010B9C4_swinging_with_sharks.z);
-                D_8010B9DE_swinging_with_sharks = i;
-                Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[42], 4, 0);
-                Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[42], D_8010B9C4_swinging_with_sharks.x, 50.0f, D_8010B9C4_swinging_with_sharks.z + 30.0f);
+                Hu3DModelRotSet(swingingWithSharks_Models[32], 0.0f, 100.0f, 0.0f);
+                Hu3DModelPosSet(swingingWithSharks_Models[32], swingingWithSharks_PlayerPos.x, 50.0f, swingingWithSharks_PlayerPos.z);
+                swingingWithSharks_LandedFloat = i;
+                Hu3DModelAttrChange(swingingWithSharks_Models[42], 4, 0);
+                Hu3DModelPosSet(swingingWithSharks_Models[42], swingingWithSharks_PlayerPos.x, 50.0f, swingingWithSharks_PlayerPos.z + 30.0f);
                 HuAudFXPlay(0x4EF);
-                obj->func = func_80107044_swinging_with_sharks;
+                obj->func = swingingWithSharks_UpdatePlayerLand;
                 break;
             }
         }
     }
-    Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[32], D_8010B9C4_swinging_with_sharks.x, D_8010B9C4_swinging_with_sharks.y, D_8010B9C4_swinging_with_sharks.z);
+    Hu3DModelPosSet(swingingWithSharks_Models[32], swingingWithSharks_PlayerPos.x, swingingWithSharks_PlayerPos.y, swingingWithSharks_PlayerPos.z);
 }
 
-void func_80106D44_swinging_with_sharks(omObjData *obj) {
+// The player is in the water.
+void swingingWithSharks_UpdatePlayerSplash(omObjData *obj) {
     s16 model;
     f32 scale;
 
     if (obj->work[0] == 8) {
-        HuAudFXPlay(D_8010B9DC_swinging_with_sharks + 0x287);
+        HuAudFXPlay(swingingWithSharks_PlayerChr + 0x287);
     }
     if (obj->work[0] >= 9) {
-        model = D_8010B8E0_swinging_with_sharks[31];
+        model = swingingWithSharks_Models[31];
         Hu3DModelAttrChange(model, 4, 0);
-        Hu3DModelPosSet(model, D_8010B9C4_swinging_with_sharks.x, 0.0f, D_8010B9C4_swinging_with_sharks.z);
-        if (D_8010B428_swinging_with_sharks >= 91) {
-            if (HmfModelData[D_8010B8E0_swinging_with_sharks[32]].unk40 != 0.0f) {
+        Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, 0.0f, swingingWithSharks_PlayerPos.z);
+        if (swingingWithSharks_SplashTimer >= 91) {
+            if (HmfModelData[swingingWithSharks_Models[32]].unk40 != 0.0f) {
                 return;
             }
-            D_8010B428_swinging_with_sharks = 0;
+            swingingWithSharks_SplashTimer = 0;
         }
-        scale = sindf((s16)(D_8010B428_swinging_with_sharks % 90)) + 0.5f;
+        scale = sindf((s16)(swingingWithSharks_SplashTimer % 90)) + 0.5f;
         Hu3DModelScaleSet(model, scale, scale, scale);
-        Hu3DModelTPLvlSet(model, (u8)(255.0f - D_8010B428_swinging_with_sharks * 2.8333333f));
-        D_8010B428_swinging_with_sharks += 3;
+        Hu3DModelTPLvlSet(model, (u8)(255.0f - swingingWithSharks_SplashTimer * 2.8333333f));
+        swingingWithSharks_SplashTimer += 3;
     } else {
-        D_8010B9C4_swinging_with_sharks.y = sindf(obj->work[0] * 18.0f) * D_8010B9B0_swinging_with_sharks;
+        swingingWithSharks_PlayerPos.y = sindf(obj->work[0] * 18.0f) * swingingWithSharks_VelocityY;
         obj->work[0]++;
-        Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[32], D_8010B9C4_swinging_with_sharks.x, D_8010B9C4_swinging_with_sharks.y, D_8010B9C4_swinging_with_sharks.z);
-        HmfModelData[D_8010B8E0_swinging_with_sharks[32]].rot.y = 90.0f - obj->work[0] * 11.25f;
+        Hu3DModelPosSet(swingingWithSharks_Models[32], swingingWithSharks_PlayerPos.x, swingingWithSharks_PlayerPos.y, swingingWithSharks_PlayerPos.z);
+        HmfModelData[swingingWithSharks_Models[32]].rot.y = 90.0f - obj->work[0] * 11.25f;
     }
 }
 
-void func_801071A8_swinging_with_sharks(omObjData *);
-
-void func_80107044_swinging_with_sharks(omObjData *obj) {
-    s16 model = D_8010B8E0_swinging_with_sharks[32];
+// The player has landed and rides the float down.
+void swingingWithSharks_UpdatePlayerLand(omObjData *obj) {
+    s16 model = swingingWithSharks_Models[32];
     HmfModel *target;
 
-    if (HmfModelData[model].unk02 == D_8010B948_swinging_with_sharks[37] && HmfModelData[model].unk40 >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
-        Hu3DMotionShiftSet(model, D_8010B948_swinging_with_sharks[32], 0, 16, 2);
+    if (HmfModelData[model].unk02 == swingingWithSharks_Motions[37] && HmfModelData[model].unk40 >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
+        Hu3DMotionShiftSet(model, swingingWithSharks_Motions[32], 0, 16, 2);
     }
-    target = &HmfModelData[D_8010B8E0_swinging_with_sharks[D_8010B9DE_swinging_with_sharks + 3]];
-    Hu3DModelPosSet(model, D_8010B9C4_swinging_with_sharks.x, target->pos.y + 80.0f, D_8010B9C4_swinging_with_sharks.z);
+    target = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
+    Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, target->pos.y + 80.0f, swingingWithSharks_PlayerPos.z);
     if (++obj->work[0] > 20) {
         obj->work[0] = 0;
-        Hu3DMotionShiftSet(D_8010B8E0_swinging_with_sharks[47], D_8010B948_swinging_with_sharks[49], 0, 4, 0);
-        obj->func = func_801071A8_swinging_with_sharks;
+        Hu3DMotionShiftSet(swingingWithSharks_Models[47], swingingWithSharks_Motions[49], 0, 4, 0);
+        obj->func = swingingWithSharks_UpdatePlayerCheer;
     }
 }
 
-void func_801071A8_swinging_with_sharks(omObjData *obj) {
-    s16 model = D_8010B8E0_swinging_with_sharks[32];
-    HmfModel *target = &HmfModelData[D_8010B8E0_swinging_with_sharks[D_8010B9DE_swinging_with_sharks + 3]];
+// Centers on the float and cheers.
+void swingingWithSharks_UpdatePlayerCheer(omObjData *obj) {
+    s16 model = swingingWithSharks_Models[32];
+    HmfModel *target = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
 
-    D_8010B9C4_swinging_with_sharks.x = (target->pos.x - D_8010B9C4_swinging_with_sharks.x) / 2.0f + D_8010B9C4_swinging_with_sharks.x;
-    Hu3DModelPosSet(model, D_8010B9C4_swinging_with_sharks.x, target->pos.y + 80.0f, D_8010B9C4_swinging_with_sharks.z);
+    swingingWithSharks_PlayerPos.x = (target->pos.x - swingingWithSharks_PlayerPos.x) / 2.0f + swingingWithSharks_PlayerPos.x;
+    Hu3DModelPosSet(model, swingingWithSharks_PlayerPos.x, target->pos.y + 80.0f, swingingWithSharks_PlayerPos.z);
     if (obj->work[0] == 0) {
-        Hu3DMotionShiftSet(model, D_8010B948_swinging_with_sharks[38], 0, 4, 2);
+        Hu3DMotionShiftSet(model, swingingWithSharks_Motions[38], 0, 4, 2);
     }
     if (++obj->work[0] == 75) {
-        Hu3DMotionShiftSet(model, D_8010B948_swinging_with_sharks[39], 0, 4, 0);
-        CharVoicePlay((D_8010B420_swinging_with_sharks[D_8010B9DC_swinging_with_sharks] << 16) | 0x35);
+        Hu3DMotionShiftSet(model, swingingWithSharks_Motions[39], 0, 4, 0);
+        CharVoicePlay((swingingWithSharks_ChrFxIds[swingingWithSharks_PlayerChr] << 16) | 0x35);
     }
     if (obj->work[0] < 9) {
         HmfModelData[model].rot.y = 90.0f - obj->work[0] * 11.25f;
         if (obj->work[0] == 8) {
-            Hu3DMotionShiftSet(model, D_8010B948_swinging_with_sharks[32], 0, 8, 2);
+            Hu3DMotionShiftSet(model, swingingWithSharks_Motions[32], 0, 8, 2);
         }
     }
 }
 
-extern const char D_8010B7C8_swinging_with_sharks[];
-extern f32 D_8010B860_swinging_with_sharks[4][4];
-extern f32 D_8010B8A0_swinging_with_sharks[4][4];
-void Hu3DMtxCopy(f32 (*dst)[4], f32 (*src)[4]);
-
-void func_80107384_swinging_with_sharks(void) {
-    Hu3DMtxCopy(D_8010B860_swinging_with_sharks, Hu3DModelObjGroupGet(D_8010B8E4_swinging_with_sharks[0], D_8010B7C0_swinging_with_sharks)->mtx);
-    Hu3DMtxCopy(D_8010B8A0_swinging_with_sharks, Hu3DModelObjGroupGet(D_8010B8E4_swinging_with_sharks[0], D_8010B7C8_swinging_with_sharks)->mtx);
-    D_8010ACE8_swinging_with_sharks = 0.0f;
+// Saves the resting matrices of the rope and its step.
+void swingingWithSharks_InitRope(void) {
+    Hu3DMtxCopy(swingingWithSharks_RopeBaseMtx, Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_RopePartName)->mtx);
+    Hu3DMtxCopy(swingingWithSharks_StepBaseMtx, Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_StepPartName)->mtx);
+    swingingWithSharks_SwingPhase = 0.0f;
 }
 
-void func_801073F0_swinging_with_sharks(omObjData *obj) {
-    switch (D_8010B42A_swinging_with_sharks) {
+// Starts the rope moving and builds up the swing.
+void swingingWithSharks_UpdateRopeStart(omObjData *obj) {
+    switch (swingingWithSharks_RopeStep) {
         case 0:
-            if (D_8010ACE8_swinging_with_sharks == 0.0f) {
-                D_8010B42C_swinging_with_sharks = HuAudFXPlay(0x4EA);
+            if (swingingWithSharks_SwingPhase == 0.0f) {
+                swingingWithSharks_RopeSound = HuAudFXPlay(0x4EA);
             }
-            D_8010ACE4_swinging_with_sharks = sindf(D_8010ACE8_swinging_with_sharks) * D_8010B9D0_swinging_with_sharks;
-            D_8010ACE8_swinging_with_sharks += 5.0f;
-            if (D_8010ACE8_swinging_with_sharks > 360.0f) {
-                D_8010ACE8_swinging_with_sharks -= 360.0f;
-                D_8010B42A_swinging_with_sharks++;
+            swingingWithSharks_RopeAngle = sindf(swingingWithSharks_SwingPhase) * swingingWithSharks_SwingWidth;
+            swingingWithSharks_SwingPhase += 5.0f;
+            if (swingingWithSharks_SwingPhase > 360.0f) {
+                swingingWithSharks_SwingPhase -= 360.0f;
+                swingingWithSharks_RopeStep++;
             }
             break;
         case 1:
-            D_8010ACE4_swinging_with_sharks = sindf(D_8010ACE8_swinging_with_sharks) * 180.0f;
-            D_8010ACE8_swinging_with_sharks += 5.0f;
-            if (D_8010ACE8_swinging_with_sharks > 90.0f) {
-                D_8010B42A_swinging_with_sharks++;
-                D_8010B9D0_swinging_with_sharks = 180.0f;
+            swingingWithSharks_RopeAngle = sindf(swingingWithSharks_SwingPhase) * 180.0f;
+            swingingWithSharks_SwingPhase += 5.0f;
+            if (swingingWithSharks_SwingPhase > 90.0f) {
+                swingingWithSharks_RopeStep++;
+                swingingWithSharks_SwingWidth = 180.0f;
             }
             break;
         case 2:
-            D_8010ACE4_swinging_with_sharks = -sindf(D_8010ACE8_swinging_with_sharks) * D_8010B9D0_swinging_with_sharks;
-            D_8010ACE8_swinging_with_sharks += 5.0f;
-            D_8010B9D0_swinging_with_sharks -= 6.0f;
-            if (D_8010ACE8_swinging_with_sharks > 180.0f) {
-                D_8010B9D0_swinging_with_sharks = 80.0f;
-                D_8010ACE8_swinging_with_sharks += 180.0f;
-                obj->func = func_80107628_swinging_with_sharks;
+            swingingWithSharks_RopeAngle = -sindf(swingingWithSharks_SwingPhase) * swingingWithSharks_SwingWidth;
+            swingingWithSharks_SwingPhase += 5.0f;
+            swingingWithSharks_SwingWidth -= 6.0f;
+            if (swingingWithSharks_SwingPhase > 180.0f) {
+                swingingWithSharks_SwingWidth = 80.0f;
+                swingingWithSharks_SwingPhase += 180.0f;
+                obj->func = swingingWithSharks_UpdateRopeSwing;
             }
             break;
     }
-    func_80108C08_swinging_with_sharks(D_8010ACE4_swinging_with_sharks);
+    swingingWithSharks_SetRopeAngle(swingingWithSharks_RopeAngle);
 }
 
-void func_80107628_swinging_with_sharks(omObjData *obj) {
-    D_8010ACE4_swinging_with_sharks = sindf(D_8010ACE8_swinging_with_sharks) * D_8010B9D0_swinging_with_sharks;
-    D_8010ACE8_swinging_with_sharks += 5.0f;
-    if (D_8010ACE8_swinging_with_sharks > 360.0f) {
-        D_8010ACE8_swinging_with_sharks -= 360.0f;
+// Swings the rope steadily until the player jumps.
+void swingingWithSharks_UpdateRopeSwing(omObjData *obj) {
+    swingingWithSharks_RopeAngle = sindf(swingingWithSharks_SwingPhase) * swingingWithSharks_SwingWidth;
+    swingingWithSharks_SwingPhase += 5.0f;
+    if (swingingWithSharks_SwingPhase > 360.0f) {
+        swingingWithSharks_SwingPhase -= 360.0f;
     }
-    func_80108C08_swinging_with_sharks(D_8010ACE4_swinging_with_sharks);
-    if (D_8010B9E0_swinging_with_sharks == 2) {
-        obj->func = func_801076DC_swinging_with_sharks;
+    swingingWithSharks_SetRopeAngle(swingingWithSharks_RopeAngle);
+    if (swingingWithSharks_SceneState == 2) {
+        obj->func = swingingWithSharks_UpdateRopeSlow;
     }
 }
 
-void func_801076DC_swinging_with_sharks(omObjData *obj) {
-    if (D_8010B9D0_swinging_with_sharks > 0.0f) {
-        D_8010ACE4_swinging_with_sharks = sindf(D_8010ACE8_swinging_with_sharks) * D_8010B9D0_swinging_with_sharks;
-        D_8010ACE8_swinging_with_sharks += 5.0f;
-        if (D_8010ACE8_swinging_with_sharks > 360.0f) {
-            D_8010ACE8_swinging_with_sharks -= 360.0f;
+// Lets the rope come to rest after the jump.
+void swingingWithSharks_UpdateRopeSlow(omObjData *obj) {
+    if (swingingWithSharks_SwingWidth > 0.0f) {
+        swingingWithSharks_RopeAngle = sindf(swingingWithSharks_SwingPhase) * swingingWithSharks_SwingWidth;
+        swingingWithSharks_SwingPhase += 5.0f;
+        if (swingingWithSharks_SwingPhase > 360.0f) {
+            swingingWithSharks_SwingPhase -= 360.0f;
         }
-        D_8010B9D0_swinging_with_sharks -= 0.5f;
-        if (D_8010B9D0_swinging_with_sharks <= 0.0f) {
-            D_8010B9D0_swinging_with_sharks = 0.0f;
+        swingingWithSharks_SwingWidth -= 0.5f;
+        if (swingingWithSharks_SwingWidth <= 0.0f) {
+            swingingWithSharks_SwingWidth = 0.0f;
         }
-        func_80108C08_swinging_with_sharks(D_8010ACE4_swinging_with_sharks);
+        swingingWithSharks_SetRopeAngle(swingingWithSharks_RopeAngle);
     }
 }
 
-const char D_8010B7C0_swinging_with_sharks[] = "rope";
+const char swingingWithSharks_RopePartName[] = "rope";
 
-const char D_8010B7C8_swinging_with_sharks[] = "step";
+const char swingingWithSharks_StepPartName[] = "step";
 
-void func_801077C4_swinging_with_sharks(void) {
+// Sets up the floats and their coin numbers.
+void swingingWithSharks_InitFloats(void) {
     s16 i;
     s16 *model;
     s16 *shadow;
-    SharksSwimmer *swimmer;
+    SharksFloat *floatObj;
 
     for (i = 0; i < 5; i++) {
-        swimmer = &D_8010B9F0_swinging_with_sharks[i];
-        swimmer->model = D_8010B8E0_swinging_with_sharks[i + 3];
-        Hu3DModelPosGet(swimmer->model, &swimmer->pos);
-        swimmer->unk20 = rand8() & 0xF8;
-        swimmer->unk02 = 0;
-        swimmer->unk04 = 30;
-        model = &D_8010B8E0_swinging_with_sharks[i + 8];
+        floatObj = &swingingWithSharks_Floats[i];
+        floatObj->model = swingingWithSharks_Models[i + 3];
+        Hu3DModelPosGet(floatObj->model, &floatObj->pos);
+        floatObj->phase = rand8() & 0xF8;
+        floatObj->sinkTime = 0;
+        floatObj->swayAmp = 30;
+        model = &swingingWithSharks_Models[i + 8];
         HmfAnimBankSet(HmfAnimRead(HmfModelData[*model].hmf, 0x21002C, "m259_30_000_DEF"), D_800A11D0_main[i]);
-        shadow = &D_8010B8E0_swinging_with_sharks[i + 18];
+        shadow = &swingingWithSharks_Models[i + 18];
         Hu3DModelRemakeStatic(*model);
         Hu3DModelDynamicFree(*model);
-        swimmer->unk24 = (u8)(rand8() & 0x3F);
+        floatObj->rippleTimer = (u8)(rand8() & 0x3F);
         Hu3DModelColorChangeInit(*shadow);
         Hu3DModelDynamicFree(*shadow);
     }
-    D_8010BAE6_swinging_with_sharks = HuParticleEmitterCreate(0xB0004, 0x2A9);
-    HuParticleFlagSet(D_8010BAE6_swinging_with_sharks, 1, 0);
+    swingingWithSharks_Sparkle = HuParticleEmitterCreate(0xB0004, 0x2A9);
+    HuParticleFlagSet(swingingWithSharks_Sparkle, 1, 0);
 }
 
-void func_80108474_swinging_with_sharks(omObjData *obj);
-
-void func_80107954_swinging_with_sharks(omObjData *obj) {
+// Bobs the floats, sinks the one landed on, then all the others.
+void swingingWithSharks_UpdateFloats(omObjData *obj) {
     s16 i;
-    SharksSwimmer *swimmer;
+    SharksFloat *floatObj;
     HmfModel *model;
     f32 scale;
     s16 id;
 
-    if (D_8010B9DE_swinging_with_sharks != -1) {
-        i = D_8010B9DE_swinging_with_sharks;
-        swimmer = &D_8010B9F0_swinging_with_sharks[i];
-        model = &HmfModelData[swimmer->model];
-        if (swimmer->unk02 < 50) {
-            swimmer->curPos.y = sindf(swimmer->unk02 * 30) * swimmer->unk04 + swimmer->pos.y - 50.0f;
-            Hu3DModelPosSet(swimmer->model, swimmer->curPos.x, swimmer->curPos.y, swimmer->curPos.z);
-            HmfModelData[swimmer->model].rot.z = 0.0f;
-            Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 8], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
-            HmfModelData[D_8010B8E0_swinging_with_sharks[i + 8]].rot.z = 0.0f;
-            Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 13], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
-            HmfModelData[D_8010B8E0_swinging_with_sharks[i + 13]].rot.z = 0.0f;
-            swimmer->unk04--;
-            swimmer->unk02++;
-            if (swimmer->unk02 == 50) {
-                swimmer->unk20 = 500.0f;
-                Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[43], 4, 0);
-                Hu3DModelRotSet(D_8010B8E0_swinging_with_sharks[43], CRot.x, CRot.y, CRot.z);
-                Hu3DModelScaleSet(D_8010B8E0_swinging_with_sharks[43], 4.0f, 4.0f, 4.0f);
-                Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[43], model->pos.x, model->pos.y + 300.0f, model->pos.z);
+    if (swingingWithSharks_LandedFloat != -1) {
+        i = swingingWithSharks_LandedFloat;
+        floatObj = &swingingWithSharks_Floats[i];
+        model = &HmfModelData[floatObj->model];
+        if (floatObj->sinkTime < 50) {
+            floatObj->curPos.y = sindf(floatObj->sinkTime * 30) * floatObj->swayAmp + floatObj->pos.y - 50.0f;
+            Hu3DModelPosSet(floatObj->model, floatObj->curPos.x, floatObj->curPos.y, floatObj->curPos.z);
+            HmfModelData[floatObj->model].rot.z = 0.0f;
+            Hu3DModelPosSet(swingingWithSharks_Models[i + 8], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
+            HmfModelData[swingingWithSharks_Models[i + 8]].rot.z = 0.0f;
+            Hu3DModelPosSet(swingingWithSharks_Models[i + 13], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
+            HmfModelData[swingingWithSharks_Models[i + 13]].rot.z = 0.0f;
+            floatObj->swayAmp--;
+            floatObj->sinkTime++;
+            if (floatObj->sinkTime == 50) {
+                floatObj->phase = 500.0f;
+                Hu3DModelAttrChange(swingingWithSharks_Models[43], 4, 0);
+                Hu3DModelRotSet(swingingWithSharks_Models[43], CRot.x, CRot.y, CRot.z);
+                Hu3DModelScaleSet(swingingWithSharks_Models[43], 4.0f, 4.0f, 4.0f);
+                Hu3DModelPosSet(swingingWithSharks_Models[43], model->pos.x, model->pos.y + 300.0f, model->pos.z);
             }
         } else {
-            swimmer->curPos.y = sindf(swimmer->unk20) * 5.0f + swimmer->pos.y - 50.0f;
-            swimmer->unk20 += 10.0f;
-            if (swimmer->unk20 > 1440.0f) {
-                swimmer->unk20 -= 1440.0f;
+            floatObj->curPos.y = sindf(floatObj->phase) * 5.0f + floatObj->pos.y - 50.0f;
+            floatObj->phase += 10.0f;
+            if (floatObj->phase > 1440.0f) {
+                floatObj->phase -= 1440.0f;
             }
-            Hu3DModelPosSet(swimmer->model, swimmer->curPos.x, swimmer->curPos.y, swimmer->curPos.z);
-            if (swimmer->unk02 > 60) {
-                Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[i + 8], 4, 4);
-                Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[i + 13], 4, 4);
+            Hu3DModelPosSet(floatObj->model, floatObj->curPos.x, floatObj->curPos.y, floatObj->curPos.z);
+            if (floatObj->sinkTime > 60) {
+                Hu3DModelAttrChange(swingingWithSharks_Models[i + 8], 4, 4);
+                Hu3DModelAttrChange(swingingWithSharks_Models[i + 13], 4, 4);
             } else {
-                swimmer->unk02++;
+                floatObj->sinkTime++;
             }
-            if (swimmer->unk02 == 60) {
-                omAddObj(900, 0, 0, -1, func_80108474_swinging_with_sharks);
+            if (floatObj->sinkTime == 60) {
+                omAddObj(900, 0, 0, -1, swingingWithSharks_StartPrize);
             }
-            Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 8], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
-            Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 13], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
+            Hu3DModelPosSet(swingingWithSharks_Models[i + 8], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
+            Hu3DModelPosSet(swingingWithSharks_Models[i + 13], model->pos.x, model->pos.y, model->pos.z - ((i & 1) * 10 + 80));
         }
     }
-    if (D_8010B9E0_swinging_with_sharks < 3) {
+    if (swingingWithSharks_SceneState < 3) {
         for (i = 0; i < 5; i++) {
-            if (i != D_8010B9DE_swinging_with_sharks) {
-                swimmer = &D_8010B9F0_swinging_with_sharks[i];
-                swimmer->curPos.x = sindf(swimmer->unk20 / 4.0f) * 50.0f + swimmer->pos.x;
-                swimmer->curPos.y = sindf(swimmer->unk20) * 10.0f + swimmer->pos.y;
-                swimmer->curPos.z = swimmer->pos.z;
-                swimmer->unk20 += 10.0f;
-                if (swimmer->unk20 > 1440.0f) {
-                    swimmer->unk20 -= 1440.0f;
+            if (i != swingingWithSharks_LandedFloat) {
+                floatObj = &swingingWithSharks_Floats[i];
+                floatObj->curPos.x = sindf(floatObj->phase / 4.0f) * 50.0f + floatObj->pos.x;
+                floatObj->curPos.y = sindf(floatObj->phase) * 10.0f + floatObj->pos.y;
+                floatObj->curPos.z = floatObj->pos.z;
+                floatObj->phase += 10.0f;
+                if (floatObj->phase > 1440.0f) {
+                    floatObj->phase -= 1440.0f;
                 }
-                Hu3DModelPosSet(swimmer->model, swimmer->curPos.x, swimmer->curPos.y, swimmer->curPos.z);
-                HmfModelData[swimmer->model].rot.z = sindf(swimmer->unk20 / 2.0f) * 5.0f;
-                Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 8], swimmer->curPos.x, swimmer->curPos.y, swimmer->curPos.z - ((i & 1) * 10 + 80));
-                HmfModelData[D_8010B8E0_swinging_with_sharks[i + 8]].rot.z = sindf(swimmer->unk20 / 2.0f) * 5.0f;
-                Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 13], swimmer->curPos.x, swimmer->curPos.y, swimmer->curPos.z - ((i & 1) * 10 + 80));
-                HmfModelData[D_8010B8E0_swinging_with_sharks[i + 13]].rot.z = sindf(swimmer->unk20 / 2.0f) * 5.0f;
+                Hu3DModelPosSet(floatObj->model, floatObj->curPos.x, floatObj->curPos.y, floatObj->curPos.z);
+                HmfModelData[floatObj->model].rot.z = sindf(floatObj->phase / 2.0f) * 5.0f;
+                Hu3DModelPosSet(swingingWithSharks_Models[i + 8], floatObj->curPos.x, floatObj->curPos.y, floatObj->curPos.z - ((i & 1) * 10 + 80));
+                HmfModelData[swingingWithSharks_Models[i + 8]].rot.z = sindf(floatObj->phase / 2.0f) * 5.0f;
+                Hu3DModelPosSet(swingingWithSharks_Models[i + 13], floatObj->curPos.x, floatObj->curPos.y, floatObj->curPos.z - ((i & 1) * 10 + 80));
+                HmfModelData[swingingWithSharks_Models[i + 13]].rot.z = sindf(floatObj->phase / 2.0f) * 5.0f;
             }
         }
     } else {
         for (i = 0; i < 5; i++) {
-            swimmer = &D_8010B9F0_swinging_with_sharks[i];
-            if (i == D_8010B9DE_swinging_with_sharks || swimmer->curPos.y < -1500.0f) {
+            floatObj = &swingingWithSharks_Floats[i];
+            if (i == swingingWithSharks_LandedFloat || floatObj->curPos.y < -1500.0f) {
                 continue;
             }
-            if (swimmer->curPos.y > -80.0f) {
-                swimmer->curPos.y -= 4.0f;
-                swimmer->unk20 = 0.0f;
-                swimmer->unk04 = (u8)(rand8() & 0xF) - 8;
-                HmfModelData[swimmer->model].rot.z = 0.0f;
-                scale = swimmer->curPos.y * 0.0125f + 1.0f;
-                Hu3DModelScaleSet(D_8010B8E0_swinging_with_sharks[i + 13], scale, scale, scale);
-                Hu3DModelScaleSet(D_8010B8E0_swinging_with_sharks[i + 8], scale, scale, scale);
-                Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 13], swimmer->curPos.x, 0.0f, swimmer->curPos.z - ((i & 1) * 10 + 80));
-                HmfModelData[D_8010B8E0_swinging_with_sharks[i + 13]].rot.z = 0.0f;
-                Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 8], swimmer->curPos.x, swimmer->curPos.y, swimmer->curPos.z - ((i & 1) * 10 + 80));
-                HmfModelData[D_8010B8E0_swinging_with_sharks[i + 8]].rot.z = 0.0f;
-                if (swimmer->curPos.y <= -80.0f) {
-                    Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[i + 23], 4, 0);
-                    Hu3DModelPosSet(D_8010B8E0_swinging_with_sharks[i + 23], swimmer->curPos.x, 0.0f, swimmer->curPos.z);
-                    Hu3DMotionSpeedSet(D_8010B8E0_swinging_with_sharks[i + 23], 1.0f);
-                    Hu3DModelScaleSet(D_8010B8E0_swinging_with_sharks[i + 23], 1.0f, 1.0f, 1.0f);
+            if (floatObj->curPos.y > -80.0f) {
+                floatObj->curPos.y -= 4.0f;
+                floatObj->phase = 0.0f;
+                floatObj->swayAmp = (u8)(rand8() & 0xF) - 8;
+                HmfModelData[floatObj->model].rot.z = 0.0f;
+                scale = floatObj->curPos.y * 0.0125f + 1.0f;
+                Hu3DModelScaleSet(swingingWithSharks_Models[i + 13], scale, scale, scale);
+                Hu3DModelScaleSet(swingingWithSharks_Models[i + 8], scale, scale, scale);
+                Hu3DModelPosSet(swingingWithSharks_Models[i + 13], floatObj->curPos.x, 0.0f, floatObj->curPos.z - ((i & 1) * 10 + 80));
+                HmfModelData[swingingWithSharks_Models[i + 13]].rot.z = 0.0f;
+                Hu3DModelPosSet(swingingWithSharks_Models[i + 8], floatObj->curPos.x, floatObj->curPos.y, floatObj->curPos.z - ((i & 1) * 10 + 80));
+                HmfModelData[swingingWithSharks_Models[i + 8]].rot.z = 0.0f;
+                if (floatObj->curPos.y <= -80.0f) {
+                    Hu3DModelAttrChange(swingingWithSharks_Models[i + 23], 4, 0);
+                    Hu3DModelPosSet(swingingWithSharks_Models[i + 23], floatObj->curPos.x, 0.0f, floatObj->curPos.z);
+                    Hu3DMotionSpeedSet(swingingWithSharks_Models[i + 23], 1.0f);
+                    Hu3DModelScaleSet(swingingWithSharks_Models[i + 23], 1.0f, 1.0f, 1.0f);
                 }
             } else {
-                Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[i + 8], 4, 4);
-                Hu3DModelAttrChange(D_8010B8E0_swinging_with_sharks[i + 13], 4, 4);
-                swimmer->curPos.y -= 8.0f;
-                swimmer->unk20 += swimmer->unk04 / 10.0f;
-                HmfModelData[swimmer->model].rot.z = swimmer->unk20;
+                Hu3DModelAttrChange(swingingWithSharks_Models[i + 8], 4, 4);
+                Hu3DModelAttrChange(swingingWithSharks_Models[i + 13], 4, 4);
+                floatObj->curPos.y -= 8.0f;
+                floatObj->phase += floatObj->swayAmp / 10.0f;
+                HmfModelData[floatObj->model].rot.z = floatObj->phase;
             }
-            Hu3DModelPosSet(swimmer->model, swimmer->curPos.x, swimmer->curPos.y, swimmer->curPos.z);
+            Hu3DModelPosSet(floatObj->model, floatObj->curPos.x, floatObj->curPos.y, floatObj->curPos.z);
         }
     }
     for (i = 0; i < 5; i++) {
-        swimmer = &D_8010B9F0_swinging_with_sharks[i];
-        id = D_8010B8E0_swinging_with_sharks[i + 18];
-        if (swimmer->unk24 <= 90) {
-            Hu3DModelPosSet(id, swimmer->curPos.x, 0.0f, swimmer->curPos.z);
-            scale = sindf((s16)(swimmer->unk24 % 90)) + 0.8f;
+        floatObj = &swingingWithSharks_Floats[i];
+        id = swingingWithSharks_Models[i + 18];
+        if (floatObj->rippleTimer <= 90) {
+            Hu3DModelPosSet(id, floatObj->curPos.x, 0.0f, floatObj->curPos.z);
+            scale = sindf((s16)(floatObj->rippleTimer % 90)) + 0.8f;
             Hu3DModelScaleSet(id, scale, scale, scale);
-            Hu3DModelTPLvlSet(id, 255.0f - swimmer->unk24 * 2.8333333f);
-            swimmer->unk24 += 2;
-            if (swimmer->unk24 > 90) {
-                if (swimmer->curPos.y < -50.0f && D_8010B9DE_swinging_with_sharks != i) {
-                    swimmer->unk24 = 90;
+            Hu3DModelTPLvlSet(id, 255.0f - floatObj->rippleTimer * 2.8333333f);
+            floatObj->rippleTimer += 2;
+            if (floatObj->rippleTimer > 90) {
+                if (floatObj->curPos.y < -50.0f && swingingWithSharks_LandedFloat != i) {
+                    floatObj->rippleTimer = 90;
                 } else {
-                    swimmer->unk24 = 0;
+                    floatObj->rippleTimer = 0;
                 }
             }
         }
     }
 }
 
-extern s32 D_8010B430_swinging_with_sharks[];
-s16 SprModelRead(s32, s32, s32);
-void HmfSprRestart(s16);
-void func_801085F4_swinging_with_sharks(omObjData *obj);
-
-void func_80108474_swinging_with_sharks(omObjData *obj) {
-    HmfModel *model = &HmfModelData[D_8010B8E6_swinging_with_sharks[D_8010B9DE_swinging_with_sharks]];
+// Creates the coin number and sparkle over the float landed on.
+void swingingWithSharks_StartPrize(omObjData *obj) {
+    HmfModel *model = &HmfModelData[swingingWithSharks_FloatModels[swingingWithSharks_LandedFloat]];
     s16 id;
 
-    D_8010BAE4_swinging_with_sharks = SprModelRead(D_8010B430_swinging_with_sharks[D_800A11D0_main[D_8010B9DE_swinging_with_sharks]], 0xA4, 0x10);
-    id = D_800CBB60_main[D_8010BAE4_swinging_with_sharks].model;
+    swingingWithSharks_PrizeSpr = SprModelRead(swingingWithSharks_PrizeSprFiles[D_800A11D0_main[swingingWithSharks_LandedFloat]], 0xA4, 0x10);
+    id = D_800CBB60_main[swingingWithSharks_PrizeSpr].model;
     Hu3DModelScaleSet(id, 5.0f, 5.0f, 5.0f);
     Hu3DModelPosSet(id, model->pos.x, 200.0f, model->pos.z - 80.0f);
-    HmfSprRestart(D_8010BAE4_swinging_with_sharks);
+    HmfSprRestart(swingingWithSharks_PrizeSpr);
     obj->work[0] = 0;
     obj->work[1] = 0;
-    HuParticleFlagSet(D_8010BAE6_swinging_with_sharks, 1, 1);
-    HuParticleEmitterParamSet(D_8010BAE6_swinging_with_sharks, 8.0f, 20.0f, 10.0f);
-    HuParticleEmitterWidthSet(D_8010BAE6_swinging_with_sharks, 150.0f);
-    HuParticleEmitterPosSet(D_8010BAE6_swinging_with_sharks, model->pos.x, 200.0f, model->pos.z - 80.0f);
+    HuParticleFlagSet(swingingWithSharks_Sparkle, 1, 1);
+    HuParticleEmitterParamSet(swingingWithSharks_Sparkle, 8.0f, 20.0f, 10.0f);
+    HuParticleEmitterWidthSet(swingingWithSharks_Sparkle, 150.0f);
+    HuParticleEmitterPosSet(swingingWithSharks_Sparkle, model->pos.x, 200.0f, model->pos.z - 80.0f);
     HuAudFXPlay(0x4EE);
-    obj->func = func_801085F4_swinging_with_sharks;
+    obj->func = swingingWithSharks_UpdatePrize;
 }
 
-void func_801085F4_swinging_with_sharks(omObjData *obj) {
-    HmfModel *target = &HmfModelData[D_8010B8E0_swinging_with_sharks[D_8010B9DE_swinging_with_sharks + 3]];
-    s16 model = D_800CBB60_main[D_8010BAE4_swinging_with_sharks].model;
+// Raises the coin number and awards the coins.
+void swingingWithSharks_UpdatePrize(omObjData *obj) {
+    HmfModel *target = &HmfModelData[swingingWithSharks_Models[swingingWithSharks_LandedFloat + 3]];
+    s16 model = D_800CBB60_main[swingingWithSharks_PrizeSpr].model;
     HmfModel *spr = &HmfModelData[model];
 
     switch (obj->work[0]) {
         case 0:
             Hu3DModelPosSet(model, target->pos.x, sindf(obj->work[1] * 9.0f) * 200.0f + 200.0f, target->pos.z - (80.0f - sindf(obj->work[1] * 9.0f) * 80.0f));
-            HuParticleEmitterPosSet(D_8010BAE6_swinging_with_sharks, spr->pos.x, spr->pos.y - 50.0f, spr->pos.z);
+            HuParticleEmitterPosSet(swingingWithSharks_Sparkle, spr->pos.x, spr->pos.y - 50.0f, spr->pos.z);
             if (++obj->work[1] > 10) {
-                GwPlayer[D_8010B9D8_swinging_with_sharks].bonusCoin = D_800A11D0_main[D_8010B9DE_swinging_with_sharks];
+                GwPlayer[swingingWithSharks_PlayerNo].bonusCoin = D_800A11D0_main[swingingWithSharks_LandedFloat];
                 obj->work[0] = 1;
                 obj->work[1] = 0;
-                func_801088F0_swinging_with_sharks(334.0f, 0.0f, 0.0f, target->pos.x, 300.0f, target->pos.z, 2500.0f, 20);
+                swingingWithSharks_StartCameraMove(334.0f, 0.0f, 0.0f, target->pos.x, 300.0f, target->pos.z, 2500.0f, 20);
             }
             break;
         case 1:
             HmfModelData[model].pos.y = sindf(obj->work[1]) * 20.0f + 400.0f;
-            HuParticleEmitterPosSet(D_8010BAE6_swinging_with_sharks, spr->pos.x, spr->pos.y - 50.0f, spr->pos.z);
+            HuParticleEmitterPosSet(swingingWithSharks_Sparkle, spr->pos.x, spr->pos.y - 50.0f, spr->pos.z);
             obj->work[1] += 10;
             break;
     }
 }
 
-void func_801088F0_swinging_with_sharks(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, u16 time) {
-    D_8010BB84_swinging_with_sharks = CRot;
-    D_8010BB6C_swinging_with_sharks = Center;
-    D_8010BBA0_swinging_with_sharks = CZoom;
-    D_8010BB54_swinging_with_sharks.x = x;
-    D_8010BB54_swinging_with_sharks.y = y;
-    D_8010BB54_swinging_with_sharks.z = z;
-    D_8010BB60_swinging_with_sharks.x = rx;
-    D_8010BB60_swinging_with_sharks.y = ry;
-    D_8010BB60_swinging_with_sharks.z = rz;
-    D_8010BBA4_swinging_with_sharks = zoom;
-    D_8010BB50_swinging_with_sharks = time;
-    D_8010B480_swinging_with_sharks = time;
+// Starts moving the camera to a rotation, center and zoom.
+void swingingWithSharks_StartCameraMove(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 zoom, u16 time) {
+    swingingWithSharks_CamStartRot = CRot;
+    swingingWithSharks_CamStartCenter = Center;
+    swingingWithSharks_CamStartZoom = CZoom;
+    swingingWithSharks_CamTargetRot.x = x;
+    swingingWithSharks_CamTargetRot.y = y;
+    swingingWithSharks_CamTargetRot.z = z;
+    swingingWithSharks_CamTargetCenter.x = rx;
+    swingingWithSharks_CamTargetCenter.y = ry;
+    swingingWithSharks_CamTargetCenter.z = rz;
+    swingingWithSharks_CamTargetZoom = zoom;
+    swingingWithSharks_CamMoveTime = time;
+    swingingWithSharks_CamMoveLeft = time;
 }
 
-void func_801089A4_swinging_with_sharks(void) {
+// Eases the camera toward its target.
+void swingingWithSharks_UpdateCameraMove(void) {
     f32 t;
 
-    if (D_8010B480_swinging_with_sharks != 0) {
-        D_8010B480_swinging_with_sharks--;
-        t = sindf((1.0f - (f32)D_8010B480_swinging_with_sharks / D_8010BB50_swinging_with_sharks) * 90.0f);
-        CRot.x = (-D_8010BB84_swinging_with_sharks.x + D_8010BB54_swinging_with_sharks.x) * t + D_8010BB84_swinging_with_sharks.x;
-        CRot.y = (-D_8010BB84_swinging_with_sharks.y + D_8010BB54_swinging_with_sharks.y) * t + D_8010BB84_swinging_with_sharks.y;
-        CRot.z = (-D_8010BB84_swinging_with_sharks.z + D_8010BB54_swinging_with_sharks.z) * t + D_8010BB84_swinging_with_sharks.z;
-        Center.x = (-D_8010BB6C_swinging_with_sharks.x + D_8010BB60_swinging_with_sharks.x) * t + D_8010BB6C_swinging_with_sharks.x;
-        Center.y = (-D_8010BB6C_swinging_with_sharks.y + D_8010BB60_swinging_with_sharks.y) * t + D_8010BB6C_swinging_with_sharks.y;
-        Center.z = (-D_8010BB6C_swinging_with_sharks.z + D_8010BB60_swinging_with_sharks.z) * t + D_8010BB6C_swinging_with_sharks.z;
-        CZoom = (-D_8010BBA0_swinging_with_sharks + D_8010BBA4_swinging_with_sharks) * t + D_8010BBA0_swinging_with_sharks;
+    if (swingingWithSharks_CamMoveLeft != 0) {
+        swingingWithSharks_CamMoveLeft--;
+        t = sindf((1.0f - (f32)swingingWithSharks_CamMoveLeft / swingingWithSharks_CamMoveTime) * 90.0f);
+        CRot.x = (-swingingWithSharks_CamStartRot.x + swingingWithSharks_CamTargetRot.x) * t + swingingWithSharks_CamStartRot.x;
+        CRot.y = (-swingingWithSharks_CamStartRot.y + swingingWithSharks_CamTargetRot.y) * t + swingingWithSharks_CamStartRot.y;
+        CRot.z = (-swingingWithSharks_CamStartRot.z + swingingWithSharks_CamTargetRot.z) * t + swingingWithSharks_CamStartRot.z;
+        Center.x = (-swingingWithSharks_CamStartCenter.x + swingingWithSharks_CamTargetCenter.x) * t + swingingWithSharks_CamStartCenter.x;
+        Center.y = (-swingingWithSharks_CamStartCenter.y + swingingWithSharks_CamTargetCenter.y) * t + swingingWithSharks_CamStartCenter.y;
+        Center.z = (-swingingWithSharks_CamStartCenter.z + swingingWithSharks_CamTargetCenter.z) * t + swingingWithSharks_CamStartCenter.z;
+        CZoom = (-swingingWithSharks_CamStartZoom + swingingWithSharks_CamTargetZoom) * t + swingingWithSharks_CamStartZoom;
     }
 }
 
-void func_80108B24_swinging_with_sharks(void) {
-    Hu3DModelVtxBufferCopy(D_8010B8E0_swinging_with_sharks[0]);
-    D_8010BAE8_swinging_with_sharks = 0;
+// Sets up the sea model.
+void swingingWithSharks_InitSea(void) {
+    Hu3DModelVtxBufferCopy(swingingWithSharks_Models[0]);
+    swingingWithSharks_SeaScroll = 0;
 }
 
-void func_80108B4C_swinging_with_sharks(void) {
-    Hu3DModelObjTexScrollSet(D_8010B8E0_swinging_with_sharks[0], 0, -D_8010BAE8_swinging_with_sharks, 0x20, 0x20, "sea", 0);
+// Scrolls the sea.
+void swingingWithSharks_UpdateSea(void) {
+    Hu3DModelObjTexScrollSet(swingingWithSharks_Models[0], 0, -swingingWithSharks_SeaScroll, 0x20, 0x20, "sea", 0);
     if ((u16)omPauseChk() + D_800D6A90_main == 0) {
-        D_8010BAE8_swinging_with_sharks += 0.3f;
-        if (D_8010BAE8_swinging_with_sharks > 32.0f) {
-            D_8010BAE8_swinging_with_sharks = 0;
+        swingingWithSharks_SeaScroll += 0.3f;
+        if (swingingWithSharks_SeaScroll > 32.0f) {
+            swingingWithSharks_SeaScroll = 0;
         }
     }
 }
 
-void func_80108C08_swinging_with_sharks(f32 angle) {
-    SharksMotion *motion;
+// Poses the rope and step, and sets the rope sound's pitch and volume.
+void swingingWithSharks_SetRopeAngle(f32 angle) {
+    SharksModelPart *motion;
     f32(*mtx)[4];
     f32(*mtx2)[4];
     s32 deg;
 
-    if (D_8010B42C_swinging_with_sharks != -1) {
+    if (swingingWithSharks_RopeSound != -1) {
         deg = (s32)(angle + 360.0f) % 360;
         if (deg > 180) {
             deg = 360 - deg;
         }
-        HuAudFXPitchSet(D_8010B42C_swinging_with_sharks, (s16)(deg * 6.6666665f));
-        HuAudFXVolSet(D_8010B42C_swinging_with_sharks, (s8)(127.0f - deg * 0.35f));
+        HuAudFXPitchSet(swingingWithSharks_RopeSound, (s16)(deg * 6.6666665f));
+        HuAudFXVolSet(swingingWithSharks_RopeSound, (s8)(127.0f - deg * 0.35f));
     }
-    mtx = Hu3DModelObjGroupGet(D_8010B8E4_swinging_with_sharks[0], D_8010B7C0_swinging_with_sharks)->mtx;
-    Hu3DMtxCopy(mtx, D_8010B860_swinging_with_sharks);
-    func_80108E50_swinging_with_sharks(mtx, angle);
-    motion = Hu3DModelObjGroupGet(D_8010B8E4_swinging_with_sharks[0], D_8010B7C8_swinging_with_sharks);
+    mtx = Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_RopePartName)->mtx;
+    Hu3DMtxCopy(mtx, swingingWithSharks_RopeBaseMtx);
+    swingingWithSharks_RotateMatrix(mtx, angle);
+    motion = Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_StepPartName);
     mtx2 = motion->mtx;
     Hu3DMtxCopy(mtx2, mtx);
     Hu3DMtxTransApply(mtx2, motion->unk08, motion->unk0C, motion->unk10);
 }
 
-void func_80108DB0_swinging_with_sharks(Vec *arg0) {
-    func_80108F20_swinging_with_sharks(D_8010B8E4_swinging_with_sharks[0], arg0,
-                                       &Hu3DModelObjGroupGet(D_8010B8E4_swinging_with_sharks[0], D_8010B7C8_swinging_with_sharks)->mtx);
+// World position of the rope's step.
+void swingingWithSharks_GetStepPos(Vec *out) {
+    swingingWithSharks_GetPartWorldPos(swingingWithSharks_RopeModel[0], out,
+                                       &Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_StepPartName)->mtx);
 }
 
-void func_80108E00_swinging_with_sharks(Vec *arg0) {
-    func_80108F20_swinging_with_sharks(D_8010B8E4_swinging_with_sharks[0], arg0,
-                                       &Hu3DModelObjGroupGet(D_8010B8E4_swinging_with_sharks[0], D_8010B7C0_swinging_with_sharks)->mtx);
+// World position of the rope part. Nothing in this overlay calls it.
+void swingingWithSharks_GetRopePos(Vec *out) {
+    swingingWithSharks_GetPartWorldPos(swingingWithSharks_RopeModel[0], out,
+                                       &Hu3DModelObjGroupGet(swingingWithSharks_RopeModel[0], swingingWithSharks_RopePartName)->mtx);
 }
 
-extern f32 D_8010B484_swinging_with_sharks;
-
-void func_80108E50_swinging_with_sharks(f32 (*mtx)[4], f32 angle) {
+// Rotates a matrix by an angle in degrees.
+void swingingWithSharks_RotateMatrix(f32 (*mtx)[4], f32 angle) {
     f32 row[3];
     f32 s;
     f32 c;
     s32 i;
 
     // row[0] doubles as the angle temporary (needed to match)
-    row[0] = angle * D_8010B484_swinging_with_sharks;
+    row[0] = angle * swingingWithSharks_DegToRad;
     s = sinf(row[0]);
     c = cosf(row[0]);
     for (i = 0; i < 3; i++) {
@@ -936,7 +745,8 @@ void func_80108E50_swinging_with_sharks(f32 (*mtx)[4], f32 angle) {
     }
 }
 
-void func_80108F20_swinging_with_sharks(s16 model, Vec *out, f32 (*mtx)[4]) {
+// Turns a model part's matrix into a world position.
+void swingingWithSharks_GetPartWorldPos(s16 model, Vec *out, f32 (*mtx)[4]) {
     f32 xform[4][4];
     f32 world[4][4];
     HmfModel *m;
@@ -951,9 +761,8 @@ void func_80108F20_swinging_with_sharks(s16 model, Vec *out, f32 (*mtx)[4]) {
     out->z = world[0][2] + world[1][2] + world[2][2] + world[3][2];
 }
 
-extern u8 D_8010ACE0_swinging_with_sharks;
-
-void func_80109020_swinging_with_sharks(void) {
+// Debug camera controls and readout. Nothing in this overlay calls it.
+void swingingWithSharks_DebugCamera(void) {
     char buf[0x100];
     f32 spd;
     f32 rx;
@@ -964,10 +773,10 @@ void func_80109020_swinging_with_sharks(void) {
     f32 s;
 
     if (D_800D5558_main[0] & 0x10) {
-        D_8010ACE0_swinging_with_sharks ^= 1;
+        swingingWithSharks_DebugTextF ^= 1;
     }
     if (D_800CDA7C_main[0] & 0x1000) {
-        func_801096AC_swinging_with_sharks();
+        swingingWithSharks_ResetCamera();
     }
     if (D_800CDA7C_main[0] & 8) {
         CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
@@ -976,14 +785,14 @@ void func_80109020_swinging_with_sharks(void) {
         CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
     if (D_800CDA7C_main[0] & 2) {
-        D_8010BBB4_swinging_with_sharks += 1.0f;
+        swingingWithSharks_Fov += 1.0f;
     }
     if (D_800CDA7C_main[0] & 1) {
-        D_8010BBB4_swinging_with_sharks -= 1.0f;
+        swingingWithSharks_Fov -= 1.0f;
     }
-    Hu3DCamSetPerspective(0, D_8010BBB4_swinging_with_sharks, 500.0f, 8000.0f);
-    rx = D_8010BB90_swinging_with_sharks.x;
-    ry = D_8010BB90_swinging_with_sharks.y;
+    Hu3DCamSetPerspective(0, swingingWithSharks_Fov, 500.0f, 8000.0f);
+    rx = swingingWithSharks_DebugRot.x;
+    ry = swingingWithSharks_DebugRot.y;
     spd = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
     ry += (-D_800CBB6E_main[0] / 30) * spd;
     if (ry >= 360.0f) {
@@ -991,16 +800,16 @@ void func_80109020_swinging_with_sharks(void) {
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
-    D_8010BB90_swinging_with_sharks.y = ry;
+    swingingWithSharks_DebugRot.y = ry;
     rx += (s8)(D_800D20A1_main[0] / 30) * spd;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
         rx += 360.0f;
     }
-    D_8010BB90_swinging_with_sharks.x = rx;
-    CRot.x = (s16)D_8010BB90_swinging_with_sharks.x;
-    CRot.y = (s16)D_8010BB90_swinging_with_sharks.y;
+    swingingWithSharks_DebugRot.x = rx;
+    CRot.x = (s16)swingingWithSharks_DebugRot.x;
+    CRot.y = (s16)swingingWithSharks_DebugRot.y;
     spd = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
     if (D_800CDA7C_main[0] & 0x800) {
         Center.x += sindf(ry) * sindf(rx) * -spd;
@@ -1025,92 +834,99 @@ void func_80109020_swinging_with_sharks(void) {
         Center.y += 0.0f;
         Center.z += s * len * spd;
     }
-    if (D_8010ACE0_swinging_with_sharks != 0) {
+    if (swingingWithSharks_DebugTextF != 0) {
         sprintf(buf, "CROT %4.1f,%4.1f,%4.1f", CRot.x, CRot.y, CRot.z);
         print8(0x20, 0xB4, buf);
         sprintf(buf, "INT %4.1f,%4.1f,%4.1f", Center.x, Center.y, Center.z);
         print8(0x20, 0xBE, buf);
-        sprintf(buf, "CZOOM %4.1f  FOVY %4.1f", CZoom, D_8010BBB4_swinging_with_sharks);
+        sprintf(buf, "CZOOM %4.1f  FOVY %4.1f", CZoom, swingingWithSharks_Fov);
         print8(0x20, 0xC8, buf);
     }
 }
 
-void func_801096AC_swinging_with_sharks(void) {
-    CRot = D_8010BBA8_swinging_with_sharks;
-    D_8010BB90_swinging_with_sharks = CRot;
-    CZoom = D_8010BB9C_swinging_with_sharks;
-    Center = D_8010BB78_swinging_with_sharks;
+// Puts the camera back to its first view.
+void swingingWithSharks_ResetCamera(void) {
+    CRot = swingingWithSharks_DefaultRot;
+    swingingWithSharks_DebugRot = CRot;
+    CZoom = swingingWithSharks_DefaultZoom;
+    Center = swingingWithSharks_DefaultCenter;
 }
 
-void func_80109730_swinging_with_sharks(SharksModelPose *poses, s16 index, s16 model) {
+// Moves a model to its place in the model table.
+void swingingWithSharks_PlaceModel(SharksModelPose *poses, s16 index, s16 model) {
     SharksModelPose *pose = &poses[index];
 
     Hu3DModelPosSet(model, pose->pos.x, pose->pos.y, pose->pos.z);
     Hu3DModelRotSet(model, pose->rot.x, pose->rot.y, pose->rot.z);
 }
 
-void func_8010979C_swinging_with_sharks(SharksModelPose *poses) {
-    SharksPoseView *pose = (SharksPoseView *)poses;
+// Creates every model in the model table.
+void swingingWithSharks_CreateModels(SharksModelPose *poses) {
+    SharksModelEntry *pose = (SharksModelEntry *)poses;
     s16 model;
     s16 i;
 
     for (i = 0; pose->file != -1; pose++, i++) {
         if ((pose->file & 0xFFFF0000) == 0xFFFF0000) {
-            pose->file = HuCharDataIdGet(D_8010B9DC_swinging_with_sharks, (s16)pose->file);
+            pose->file = HuCharDataIdGet(swingingWithSharks_PlayerChr, (s16)pose->file);
         }
         model = ModelRead3(pose->file, pose->attr | 0x288);
-        D_8010B8E0_swinging_with_sharks[i] = model;
-        func_80109730_swinging_with_sharks(poses, i, model);
-        D_8010B948_swinging_with_sharks[i] = HmfModelData[model].unk02;
-        if (D_8010B948_swinging_with_sharks[i] != -1) {
+        swingingWithSharks_Models[i] = model;
+        swingingWithSharks_PlaceModel(poses, i, model);
+        swingingWithSharks_Motions[i] = HmfModelData[model].unk02;
+        if (swingingWithSharks_Motions[i] != -1) {
             Hu3DMotionAttrChange(model, -1, pose->motAttr);
         }
     }
 }
 
-void func_801098C0_swinging_with_sharks(omObjData *obj) {
-    if (D_8010ACE1_swinging_with_sharks != 0 || D_800D530C_main != 0) {
+// Starts fading out when finished or when D_800D530C_main is set.
+void swingingWithSharks_CheckExit(omObjData *obj) {
+    if (swingingWithSharks_DoneF != 0 || D_800D530C_main != 0) {
         WipeCreateOut(0, 20);
-        obj->func = (void *)func_80109924_swinging_with_sharks;
+        obj->func = (void *)swingingWithSharks_ExitAfterFade;
         HuAudSeqFadeOut(60);
         HuAudFXFadeOutAll(30);
     }
 }
 
-void func_80109924_swinging_with_sharks(void) {
+// Leaves the overlay once the fade has finished.
+void swingingWithSharks_ExitAfterFade(void) {
     if (WipeStatGet() == 0) {
         omOvlReturnEx(1);
     }
 }
 
-void func_80109950_swinging_with_sharks(void) {
+// Process for one of the two sharks.
+void swingingWithSharks_SharkProc(void) {
     s16 model;
     s16 index;
     s16 side;
     f32 total;
 
-    if (D_8010B768_swinging_with_sharks == 0) {
-        model = D_8010BAEC_swinging_with_sharks = ModelRead3(0xA0154, 0x299);
-        D_8010BAEE_swinging_with_sharks = MotionModelRead(0xA0155);
+    if (swingingWithSharks_SharkNum == 0) {
+        model = swingingWithSharks_SharkModel = ModelRead3(0xA0154, 0x299);
+        swingingWithSharks_SharkMotion = MotionModelRead(0xA0155);
     } else {
-        model = Hu3DModelLink(D_8010BAEC_swinging_with_sharks);
+        model = Hu3DModelLink(swingingWithSharks_SharkModel);
     }
-    Hu3DMotionCopy(model, D_8010BAEE_swinging_with_sharks);
-    index = D_8010B768_swinging_with_sharks++;
-    D_8010BAF0_swinging_with_sharks[index] = model;
+    Hu3DMotionCopy(model, swingingWithSharks_SharkMotion);
+    index = swingingWithSharks_SharkNum++;
+    swingingWithSharks_SharkModels[index] = model;
     side = index % 2;
     Hu3DMotionAttrChange(model, 2, 2);
     Hu3DMotionTimeSet(model, index * 10);
     Hu3DModelPosSet(model, 0.0f, -100.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 90.0f, 0.0f);
-    total = func_80109B04_swinging_with_sharks(D_8010B760_swinging_with_sharks[side], 20.0f);
+    total = swingingWithSharks_SetPathTimes(swingingWithSharks_SharkPaths[side], 20.0f);
     while (TRUE) {
-        func_80109C90_swinging_with_sharks(D_8010B760_swinging_with_sharks[side], model, total);
+        swingingWithSharks_SwimPath(swingingWithSharks_SharkPaths[side], model, total);
         HuPrcVSleep();
     }
 }
 
-f32 func_80109B04_swinging_with_sharks(SharksPathPoint *path, f32 speed) {
+// Gives each path point a time from its distance, and returns the total.
+f32 swingingWithSharks_SetPathTimes(SharksPathPoint *path, f32 speed) {
     SharksPathPoint *prev = NULL;
     f32 total = 0.0f;
     SharksPathPoint *p;
@@ -1137,11 +953,11 @@ f32 func_80109B04_swinging_with_sharks(SharksPathPoint *path, f32 speed) {
     return total;
 }
 
-f32 HuCurveInterp(f32 *, f32 *, f32);
-
-void func_80109C90_swinging_with_sharks(SharksPathPoint *keys, s16 model, f32 end) {
-    f32 value[4];
-    f32 time[4];
+// Swims a shark around its path forever.
+// After the jump it rises if the player is in the water, or dives if not.
+void swingingWithSharks_SwimPath(SharksPathPoint *keys, s16 model, f32 end) {
+    f32 points[4];
+    f32 times[4];
     Vec prev;
     f32 x;
     f32 y;
@@ -1161,33 +977,33 @@ void func_80109C90_swinging_with_sharks(SharksPathPoint *keys, s16 model, f32 en
                 seg++;
             }
             Hu3DModelPosGet(model, &prev);
-            time[0] = keys[seg - 1].dist;
-            time[1] = keys[seg].dist;
-            time[2] = keys[seg + 1].dist;
-            time[3] = keys[seg + 2].dist;
-            value[0] = keys[seg - 1].pos.x;
-            value[1] = keys[seg].pos.x;
-            value[2] = keys[seg + 1].pos.x;
-            value[3] = keys[seg + 2].pos.x;
-            x = HuCurveInterp(value, time, frame);
-            value[0] = keys[seg - 1].pos.y;
-            value[1] = keys[seg].pos.y;
-            value[2] = keys[seg + 1].pos.y;
-            value[3] = keys[seg + 2].pos.y;
-            y = HuCurveInterp(value, time, frame);
-            value[0] = keys[seg - 1].pos.z;
-            value[1] = keys[seg].pos.z;
-            value[2] = keys[seg + 1].pos.z;
-            value[3] = keys[seg + 2].pos.z;
-            z = HuCurveInterp(value, time, frame);
+            times[0] = keys[seg - 1].dist;
+            times[1] = keys[seg].dist;
+            times[2] = keys[seg + 1].dist;
+            times[3] = keys[seg + 2].dist;
+            points[0] = keys[seg - 1].pos.x;
+            points[1] = keys[seg].pos.x;
+            points[2] = keys[seg + 1].pos.x;
+            points[3] = keys[seg + 2].pos.x;
+            x = HuCurveInterp(points, times, frame);
+            points[0] = keys[seg - 1].pos.y;
+            points[1] = keys[seg].pos.y;
+            points[2] = keys[seg + 1].pos.y;
+            points[3] = keys[seg + 2].pos.y;
+            y = HuCurveInterp(points, times, frame);
+            points[0] = keys[seg - 1].pos.z;
+            points[1] = keys[seg].pos.z;
+            points[2] = keys[seg + 1].pos.z;
+            points[3] = keys[seg + 2].pos.z;
+            z = HuCurveInterp(points, times, frame);
             Hu3DModelPosSet(model, x, y, z);
             x -= prev.x;
             z -= prev.z;
             if (z != 0.0f || x != 0.0f) {
                 HmfModelData[model].rot.y = atan2df(x, z);
             }
-            if (D_8010B9E0_swinging_with_sharks >= 3) {
-                if (D_8010B9DE_swinging_with_sharks == -1) {
+            if (swingingWithSharks_SceneState >= 3) {
+                if (swingingWithSharks_LandedFloat == -1) {
                     if (count < 20) {
                         count++;
                         y = HmfModelData[model].pos.y;
@@ -1210,22 +1026,23 @@ void func_80109C90_swinging_with_sharks(SharksPathPoint *keys, s16 model, f32 en
     }
 }
 
-void func_8010A0C0_swinging_with_sharks(void) {
-    s16 model = D_8010B8E0_swinging_with_sharks[47];
+// Turns the host's head toward the player.
+void swingingWithSharks_UpdateHostHead(void) {
+    s16 model = swingingWithSharks_Models[47];
     s16 cur = HmfModelData[model].unk02;
     HmfModel *target;
     HmfModel *m;
-    SharksMotion *motion;
+    SharksModelPart *motion;
     f32 angle;
     f32 dx;
     f32 dy;
     f32 dz;
 
-    if (cur != D_8010B948_swinging_with_sharks[47]) {
+    if (cur != swingingWithSharks_Motions[47]) {
         Hu3DMotionTrackOn(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x46);
         return;
     }
-    target = &HmfModelData[D_8010B8E0_swinging_with_sharks[32]];
+    target = &HmfModelData[swingingWithSharks_Models[32]];
     m = &HmfModelData[model];
     dx = target->pos.x - m->pos.x;
     dy = target->pos.y - m->pos.y;
@@ -1238,8 +1055,9 @@ void func_8010A0C0_swinging_with_sharks(void) {
     motion->unk10 = motion->unk34 = -atan2df(dy, dz);
 }
 
-void func_8010A260_swinging_with_sharks(void) {
-    s16 *id = &D_8010B8E0_swinging_with_sharks[33];
+// Projects the player's shadow onto the water.
+void swingingWithSharks_UpdatePlayerShadow(void) {
+    s16 *id = &swingingWithSharks_Models[33];
     s16 model = *id--;
     HmfModel *target = &HmfModelData[*id];
     s16 alpha;
@@ -1277,21 +1095,23 @@ void func_8010A260_swinging_with_sharks(void) {
     Hu3DModelPosSet(model, dx, 0.0f, dz);
 }
 
-void func_8010A41C_swinging_with_sharks(void) {
-    s16 *id = &D_8010B93C_swinging_with_sharks;
+// Creates the wake models.
+void swingingWithSharks_InitWakes(void) {
+    s16 *id = &swingingWithSharks_HostWakeModel;
     s16 i;
 
     Hu3DModelColorChangeInit(*id);
     Hu3DModelDynamicFree(*id);
     for (i = 0; i < 20; i++) {
-        D_8010BB20_swinging_with_sharks[i] = ModelRead3(0xB0031, 0xA8C);
-        D_8010BAF8_swinging_with_sharks[i] = 90;
-        Hu3DModelColorChangeInit(D_8010BB20_swinging_with_sharks[i]);
-        Hu3DModelDynamicFree(D_8010BB20_swinging_with_sharks[i]);
+        swingingWithSharks_WakeModels[i] = ModelRead3(0xB0031, 0xA8C);
+        swingingWithSharks_WakeAges[i] = 90;
+        Hu3DModelColorChangeInit(swingingWithSharks_WakeModels[i]);
+        Hu3DModelDynamicFree(swingingWithSharks_WakeModels[i]);
     }
 }
 
-void func_8010A4DC_swinging_with_sharks(void) {
+// Leaves wakes behind the sharks and the host.
+void swingingWithSharks_UpdateWakes(void) {
     HmfModel *m;
     s16 model;
     s16 i;
@@ -1299,84 +1119,86 @@ void func_8010A4DC_swinging_with_sharks(void) {
     f32 scale;
 
     for (i = 0; i < 2; i++) {
-        if (((D_8010B76A_swinging_with_sharks + i * 2) & 7) == 0) {
-            m = &HmfModelData[D_8010BAF0_swinging_with_sharks[i]];
+        if (((swingingWithSharks_WakeTimer + i * 2) & 7) == 0) {
+            m = &HmfModelData[swingingWithSharks_SharkModels[i]];
             if (!(m->pos.y < -100.0f)) {
                 for (j = 0; j < 20; j++) {
-                    if (D_8010BAF8_swinging_with_sharks[j] >= 90) {
-                        D_8010BAF8_swinging_with_sharks[j] = 0;
-                        Hu3DModelPosSet(D_8010BB20_swinging_with_sharks[j], m->pos.x, 0.0f, m->pos.z);
-                        Hu3DModelRotSet(D_8010BB20_swinging_with_sharks[j], 0.0f, m->rot.y, 0.0f);
-                        Hu3DModelAttrChange(D_8010BB20_swinging_with_sharks[j], 4, 0);
+                    if (swingingWithSharks_WakeAges[j] >= 90) {
+                        swingingWithSharks_WakeAges[j] = 0;
+                        Hu3DModelPosSet(swingingWithSharks_WakeModels[j], m->pos.x, 0.0f, m->pos.z);
+                        Hu3DModelRotSet(swingingWithSharks_WakeModels[j], 0.0f, m->rot.y, 0.0f);
+                        Hu3DModelAttrChange(swingingWithSharks_WakeModels[j], 4, 0);
                         break;
                     }
                 }
             }
         }
     }
-    model = D_8010B8E0_swinging_with_sharks[46];
-    scale = sindf((s16)(D_8010B76A_swinging_with_sharks % 90)) * 1.5f + 0.5f;
+    model = swingingWithSharks_Models[46];
+    scale = sindf((s16)(swingingWithSharks_WakeTimer % 90)) * 1.5f + 0.5f;
     Hu3DModelScaleSet(model, scale, scale, scale);
-    Hu3DModelTPLvlSet(model, 255.0f - D_8010B76A_swinging_with_sharks * 2.8333333f);
-    D_8010B76A_swinging_with_sharks += 2;
-    if (D_8010B9E0_swinging_with_sharks >= 3 && HmfModelData[D_8010B8E0_swinging_with_sharks[47]].unk02 == D_8010B948_swinging_with_sharks[49]) {
-        if (D_8010B76A_swinging_with_sharks > 90) {
+    Hu3DModelTPLvlSet(model, 255.0f - swingingWithSharks_WakeTimer * 2.8333333f);
+    swingingWithSharks_WakeTimer += 2;
+    if (swingingWithSharks_SceneState >= 3 && HmfModelData[swingingWithSharks_Models[47]].unk02 == swingingWithSharks_Motions[49]) {
+        if (swingingWithSharks_WakeTimer > 90) {
             Hu3DModelAttrChange(model, 4, 4);
         }
-        if ((D_8010B76A_swinging_with_sharks & 0xF) == 0) {
-            m = &HmfModelData[D_8010B8E0_swinging_with_sharks[44]];
+        if ((swingingWithSharks_WakeTimer & 0xF) == 0) {
+            m = &HmfModelData[swingingWithSharks_Models[44]];
             for (j = 0; j < 20; j++) {
-                if (D_8010BAF8_swinging_with_sharks[j] >= 90) {
-                    D_8010BAF8_swinging_with_sharks[j] = 0;
-                    Hu3DModelPosSet(D_8010BB20_swinging_with_sharks[j], m->pos.x, 0.0f, m->pos.z);
-                    Hu3DModelRotSet(D_8010BB20_swinging_with_sharks[j], 0.0f, m->rot.y, 0.0f);
-                    Hu3DModelAttrChange(D_8010BB20_swinging_with_sharks[j], 4, 0);
+                if (swingingWithSharks_WakeAges[j] >= 90) {
+                    swingingWithSharks_WakeAges[j] = 0;
+                    Hu3DModelPosSet(swingingWithSharks_WakeModels[j], m->pos.x, 0.0f, m->pos.z);
+                    Hu3DModelRotSet(swingingWithSharks_WakeModels[j], 0.0f, m->rot.y, 0.0f);
+                    Hu3DModelAttrChange(swingingWithSharks_WakeModels[j], 4, 0);
                     break;
                 }
             }
         }
     }
-    if (D_8010B76A_swinging_with_sharks > 90) {
-        D_8010B76A_swinging_with_sharks = 0;
+    if (swingingWithSharks_WakeTimer > 90) {
+        swingingWithSharks_WakeTimer = 0;
     }
     for (i = 0; i < 20; i++) {
-        if (D_8010BAF8_swinging_with_sharks[i] >= 90) {
-            Hu3DModelAttrChange(D_8010BB20_swinging_with_sharks[i], 4, 4);
+        if (swingingWithSharks_WakeAges[i] >= 90) {
+            Hu3DModelAttrChange(swingingWithSharks_WakeModels[i], 4, 4);
         } else {
-            scale = sindf((s16)(D_8010BAF8_swinging_with_sharks[i] % 90)) * 1.5f;
-            Hu3DModelScaleSet(D_8010BB20_swinging_with_sharks[i], scale, scale, scale);
-            Hu3DModelTPLvlSet(D_8010BB20_swinging_with_sharks[i], 128.0f - D_8010BAF8_swinging_with_sharks[i] * 1.4222223f);
-            D_8010BAF8_swinging_with_sharks[i] += 2;
+            scale = sindf((s16)(swingingWithSharks_WakeAges[i] % 90)) * 1.5f;
+            Hu3DModelScaleSet(swingingWithSharks_WakeModels[i], scale, scale, scale);
+            Hu3DModelTPLvlSet(swingingWithSharks_WakeModels[i], 128.0f - swingingWithSharks_WakeAges[i] * 1.4222223f);
+            swingingWithSharks_WakeAges[i] += 2;
         }
     }
 }
 
-void func_8010AA68_swinging_with_sharks(void) {
-    D_8010BB48_swinging_with_sharks = (s16)(s32)HmfModelData[D_8010B938_swinging_with_sharks].rot.y;
+// Remembers the host's starting direction.
+void swingingWithSharks_InitHostAngle(void) {
+    swingingWithSharks_HostAngle = (s16)(s32)HmfModelData[swingingWithSharks_HostRideModel].rot.y;
 }
 
-void func_8010AAA0_swinging_with_sharks(void) {
-    s16 model = D_8010B8E0_swinging_with_sharks[44];
+// At the end, the host turns and moves off.
+void swingingWithSharks_UpdateHost(void) {
+    s16 model = swingingWithSharks_Models[44];
     f32 x;
     f32 y;
     f32 z;
 
-    if (D_8010B9E0_swinging_with_sharks >= 3 && HmfModelData[D_8010B8E0_swinging_with_sharks[47]].unk02 == D_8010B948_swinging_with_sharks[49]) {
-        if (D_8010B76C_swinging_with_sharks == 0) {
-            Hu3DMotionShiftSet(D_8010B8E0_swinging_with_sharks[model], D_8010B948_swinging_with_sharks[45], 0, 4, 2);
+    if (swingingWithSharks_SceneState >= 3 && HmfModelData[swingingWithSharks_Models[47]].unk02 == swingingWithSharks_Motions[49]) {
+        if (swingingWithSharks_HostTimer == 0) {
+            Hu3DMotionShiftSet(swingingWithSharks_Models[model], swingingWithSharks_Motions[45], 0, 4, 2);
         }
-        if (++D_8010B76C_swinging_with_sharks >= 30) {
-            if (D_8010BB48_swinging_with_sharks < 90) {
-                D_8010BB48_swinging_with_sharks += 1.5f;
+        if (++swingingWithSharks_HostTimer >= 30) {
+            if (swingingWithSharks_HostAngle < 90) {
+                swingingWithSharks_HostAngle += 1.5f;
             }
-            x = HmfModelData[model].pos.x + sindf(D_8010BB48_swinging_with_sharks) * 10.0f;
+            x = HmfModelData[model].pos.x + sindf(swingingWithSharks_HostAngle) * 10.0f;
             y = HmfModelData[model].pos.y;
-            z = HmfModelData[model].pos.z + cosdf(D_8010BB48_swinging_with_sharks) * 10.0f;
+            z = HmfModelData[model].pos.z + cosdf(swingingWithSharks_HostAngle) * 10.0f;
             Hu3DModelPosSet(model, x, y, z);
-            HmfModelData[model].rot.y = D_8010BB48_swinging_with_sharks;
-            HmfModelData[D_8010B8E0_swinging_with_sharks[47]].pos.x = x;
-            HmfModelData[D_8010B8E0_swinging_with_sharks[47]].pos.z = z;
-            HmfModelData[D_8010B8E0_swinging_with_sharks[47]].rot.y = D_8010BB48_swinging_with_sharks;
+            HmfModelData[model].rot.y = swingingWithSharks_HostAngle;
+            HmfModelData[swingingWithSharks_Models[47]].pos.x = x;
+            HmfModelData[swingingWithSharks_Models[47]].pos.z = z;
+            HmfModelData[swingingWithSharks_Models[47]].rot.y = swingingWithSharks_HostAngle;
         }
     }
 }

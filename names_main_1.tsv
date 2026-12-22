@@ -206,3 +206,50 @@ func_8004A354_main	omPracticeMarkProc	Blinking sprite; flag 0xF is assumed to me
 func_8004A444_main	omVideoModeRequest	Sets mode and a 4 frame delay	likely
 func_8004A468_main	omBufferSizeRequest	Sets sizes later passed to func_8001A070_main	likely
 func_8004A49C_main	omSharedOvlLoad	Loads the shared code for the overlay kind	likely
+func_800142A0_main	HmfSprInit	Allocates the HmfSpr table (HmfSprModelCreate exists)	likely
+func_800143F0_main	HmfSprBufferSet	Per-frame buffer pointers	likely
+func_80014618_main	HmfSprModelLink	Shares an animation	likely
+func_800146DC_main	HmfSprAttrChange	Flag change	sure
+func_80014714_main	HmfSprFrameSet	Sets frame	sure
+func_8001473C_main	HmfSprAnimSet	Sets animation	likely
+func_8001476C_main	HmfSprFrameGet	Returns frame	sure
+func_80014794_main	HmfSprAlphaSet	Prim alpha	likely
+func_800147FC_main	HmfSprColorSet	Prim color	likely
+func_80014850_main	HmfSprRestart	Restart and show	likely
+func_800148A8_main	HmfSprColorFadeSet	Two-color fade	sure
+func_800149D0_main	HmfSprColorKeySet	Keyframed color	sure
+func_80014A3C_main	HmfSprExec	Per-frame draw and advance	likely
+func_80016638_main	HmfSprKill	Deletes one	sure
+func_800166D0_main	HmfSprClose	Deletes all	likely
+func_80016784_main	Hu3DMotionBake	Motion to matrix table	likely
+func_800168A8_main	Hu3DMotionObjBake	One object	likely
+func_800169E0_main	Hu3DMotionBakeMain	Core	likely
+func_80016B00_main	Hu3DMotionObjMtxGet	One frame matrix	likely
+func_80016C2C_main	Hu3DNodeMtxWalk	Tree walk	likely
+func_80016FB4_main	Hu3DMotionBakeSet	Applies baked frame	likely
+func_80017128_main	Hu3DMotionBakeMtxGet	World matrix from baked frame	likely
+func_80017320_main	Hu3DMotionBakeKill	Frees	likely
+func_80017358_main	Hu3DModelObjReplace	Swaps an object between models	guess
+func_8001766C_main	HuCharTexAnimInit	Resets tables	likely
+func_80017790_main	HuCharTexAnimLoad	Loads a character texture animation	likely
+func_80017954_main	HuCharTexAnimStart	Starts or stops it	guess
+func_80017A84_main	HuCharTexAnimTimeSet	Sets key and time	likely
+func_80017AD8_main	HuSprAnimDataLoad	Loads animation data	likely
+func_80017B20_main	HuCharTexAnimAttrChange	Flags	likely
+func_80017B6C_main	HuCharDataIdTableGet	Table lookup then data id	likely
+func_80017BB8_main	HuCharDataIdGet	Data id for character and file number	likely
+func_80017C10_main	MtxTransApply	Local translate	sure
+func_80017CD0_main	MtxScaleApply	Local scale	sure
+func_80017D24_main	MtxRotApply	Local rotate	sure
+func_80018044_main	MtxCat	Matrix multiply	sure
+func_800183A0_main	Mtx33Inverse	3x3 inverse	sure
+func_80018544_main	MtxRotCancel	Leaves translation only	likely
+func_800185A4_main	MtxRotYApply	Y rotation	sure
+func_8001866C_main	MtxRotApplyZXY	Another rotation order; order name unverified	guess
+func_80018978_main	MtxRotMake	Builds rotation	sure
+func_80018ACC_main	HuCurveInterp	Spline through 4 points	likely
+func_80018D68_main	Mtx33Determinant	3x3 determinant	sure
+func_80018DD8_main	Mtx44SubMatrix	Removes a row and column	sure
+func_80018E50_main	Mtx44Minor	Minor	sure
+func_80018E74_main	Mtx44Determinant	4x4 determinant	sure
+func_80018F18_main	Mtx44Inverse	4x4 inverse	sure

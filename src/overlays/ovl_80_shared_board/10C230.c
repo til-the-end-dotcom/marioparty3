@@ -557,7 +557,7 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
 }
 
 void MBExit(void) {
-    func_800DCB8C_shared_board();
+    MBDiceKillAll();
     func_800F4730_shared_board();
     MBTelopClose();
     MBCoinChangeKillAll();
@@ -3527,7 +3527,7 @@ void MBStart(u32 arg0) {
             omAddPrcObj(func_800F91A4_shared_board, 0x1005, 0, 0);
             MBCameraFocusModeSet(1);
             if (func_800037C4_main(D_800CDBC8_main) < 0x7F) {
-                func_800DECBC_shared_board();
+                MBMusicFadeUp();
                 return;
             }
             return;

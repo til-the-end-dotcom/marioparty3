@@ -247,7 +247,7 @@ static void sMBMapScrollProc(void) {
     
     if (func_800F8858_shared_board() == 0) {
         var_s7 = func_800DBEC0_shared_board(GwSystem.current_player_index);
-        func_800DC024_shared_board(GwSystem.current_player_index);
+        MBDiceBlockDispOff(GwSystem.current_player_index);
         if (D_800C9930_main != -1) {
             func_800036E8_main(D_800C9930_main, 0x60);
         } else {
@@ -328,7 +328,7 @@ static void sMBMapScrollProc(void) {
             func_800DB884_shared_board(GwSystem.current_player_index);
         }
         
-        func_800DC08C_shared_board(GwSystem.current_player_index);
+        MBDiceBlockDispOn(GwSystem.current_player_index);
         sMBMapScrollEnd();
         
         if (D_800C9930_main != -1) {

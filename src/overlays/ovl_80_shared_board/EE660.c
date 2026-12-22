@@ -12,6 +12,11 @@
 #include "ECA50.h"
 #include "F5E80.h"
 
+// // The dice block and its number, the hidden blocks (star, item, coins) that are hit the
+// // same way, and music volume fades.
+// // Dice types: 0 normal (1..10), 3 rolls 1..3, 5 rolls nothing. Mode 1 is the turn order
+// // roll, where no two players may get the same number.
+
 typedef struct UnkDice2 {
     s32 unk0;
     s32 unk4;
@@ -37,18 +42,18 @@ typedef struct UnkSharedBoard2 {
 
 extern s32 D_80100D90_shared_board;
 extern s16 D_80100D94_shared_board[3][2];
-extern u8 D_801057D9_shared_board;
+extern u8 mbHitBlockWaitF;
 extern f32 D_800A0A7C_main;
 extern u8 D_80105700_shared_board;
 extern s32 D_80100D60_shared_board[6];
 extern s32 D_80100D78_shared_board[6];
 extern s8 D_80105704_shared_board;
-extern u8 D_8010570E_shared_board;
-extern f32 D_80105708_shared_board;
-extern u8 D_8010570F_shared_board;
-extern u8 D_801057D8_shared_board;
+extern u8 mbDiceNum;
+extern f32 mbDiceHeight;
+extern u8 mbDiceMode;
+extern u8 mbDiceDispF;
 
-static void func_800DE9B8_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void sMBDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800DAA40_shared_board(s32 arg0) {
     UnkDiceRelated* temp_s0;
@@ -59,7 +64,8 @@ void func_800DAA40_shared_board(s32 arg0) {
     }
 }
 
-static void func_800DAAAC_shared_board(omObjData *arg0) {
+// // Block states in work[0]: 0 appear and spin, 1 bob while waiting, 2 break apart.
+static void sMBDiceBlockMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     f32 base;
     f32 scale;
@@ -67,7 +73,7 @@ static void func_800DAAAC_shared_board(omObjData *arg0) {
     s32 i;
 
     entry = &D_800CDBD0_main[arg0->work[3]];
-    if (D_8010570F_shared_board == 1) {
+    if (mbDiceMode == 1) {
         base = 1.0f;
     } else {
         base = 0.1f;
@@ -78,7 +84,7 @@ static void func_800DAAAC_shared_board(omObjData *arg0) {
             if (HmfPauseF != 0) {
                 return;
             }
-            arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_shared_board;
+            arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbDiceHeight;
 
             scale = (sindf(arg0->work[1] * 2) * entry->unk48 * base) + base;
             arg0->scale.x = arg0->scale.y = arg0->scale.z = scale;
@@ -98,7 +104,7 @@ static void func_800DAAAC_shared_board(omObjData *arg0) {
                 arg0->work[1] = 0;
                 arg0->work[0] = 1;
 
-                if (D_8010570F_shared_board == 1) {
+                if (mbDiceMode == 1) {
                     for (i = 0; i < 4; i++) {
                         if (D_800CDBD0_main[i].unk28 != -1) {
                             break;
@@ -115,8 +121,8 @@ static void func_800DAAAC_shared_board(omObjData *arg0) {
                     }
                     entry->unk28 = D_800CDBD0_main[i].unk28;
                 } else if ((entry->unk2A == 0) && (entry->unk_0A != 5) &&
-                           (D_8010570F_shared_board != 2) &&
-                           (D_801057D8_shared_board != 0)) {
+                           (mbDiceMode != 2) &&
+                           (mbDiceDispF != 0)) {
                     entry->unk28 = HuAudFXPlay(0x100);
                     return;
                 }
@@ -126,7 +132,7 @@ static void func_800DAAAC_shared_board(omObjData *arg0) {
         case 1:
             if (HmfPauseF == 0) {
                 arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y
-                              + D_80105708_shared_board
+                              + mbDiceHeight
                               + (sindf(arg0->work[1] * 2) * 10.0f * base);
                 arg0->work[1] = (arg0->work[1] + 5) % 180;
                 return;
@@ -149,7 +155,8 @@ static void func_800DAAAC_shared_board(omObjData *arg0) {
     }
 }
 
-static void func_800DAF1C_shared_board(omObjData *arg0) {
+// // Keep the rolled number above the player and move it towards its place on screen.
+static void sMBDiceNumberMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     Vec pos;
     f32 pos2d[2];
@@ -184,7 +191,7 @@ static void func_800DAF1C_shared_board(omObjData *arg0) {
     func_800550F4_main(entry->sprites[arg0->work[1]], 1, 1);
 
     pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_shared_board + arg0->trans.y;
+    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbDiceHeight + arg0->trans.y;
     pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
     MBCamera3Dto2D(&pos, pos2d);
 
@@ -192,12 +199,12 @@ static void func_800DAF1C_shared_board(omObjData *arg0) {
 
     if ((pos2d[0] >= 0.0f) && (pos2d[0] <= 320.0f) &&
         (pos2d[1] >= 0.0f) && (pos2d[1] <= 240.0f)) {
-        func_800DE9B8_shared_board(arg0->work[3], arg0->work[1], 160,
+        sMBDiceNumberPosSet(arg0->work[3], arg0->work[1], 160,
                                          120 - (s32)(MBCameraZoomGet() * 24.0f));
     }
 }
 
-static void func_800DB318_shared_board(omObjData *arg0) {
+static void sMBDiceNumberFollowMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     Vec pos;
     f32 pos2d[2];
@@ -228,7 +235,7 @@ static void func_800DB318_shared_board(omObjData *arg0) {
     func_800550F4_main(entry->sprites[entry->rollValueIdx], 0, 1);
 
     pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_shared_board + arg0->trans.y;
+    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbDiceHeight + arg0->trans.y;
     pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
     MBCamera3Dto2D(&pos, pos2d);
 
@@ -277,11 +284,11 @@ void func_800DB5DC_shared_board(void) {
         entry->unk_09 = -1;
     }
 
-    D_8010570F_shared_board = 0;
+    mbDiceMode = 0;
     D_80105704_shared_board = 1;
-    D_80105708_shared_board = 25.0f;
-    D_801057D8_shared_board = 1;
-    D_8010570E_shared_board = 1;
+    mbDiceHeight = 25.0f;
+    mbDiceDispF = 1;
+    mbDiceNum = 1;
 }
 
 void func_800DB6A8_shared_board(s32 arg0) {
@@ -294,7 +301,7 @@ void func_800DB6A8_shared_board(s32 arg0) {
     if ((arg0 != 0) && (D_800CDBD0_main[0].unk_14 != -1)) {
         entry->unk_14 = D_800CDBD0_main[0].unk_14;
         D_800CDBD0_main[0].unk_0C++;
-    } else if ((entry->rollValueIdx == 0) || (D_8010570E_shared_board == 1)) {
+    } else if ((entry->rollValueIdx == 0) || (mbDiceNum == 1)) {
         data = DataRead(0x13020D);
         entry->unk_14 = func_80055810_main(data);
         entry->unk_0C = 1;
@@ -316,6 +323,7 @@ void func_800DB6A8_shared_board(s32 arg0) {
     entry->unk_0B = 1;
 }
 
+// // Show the player's current rolled number.
 void func_800DB884_shared_board(s32 arg0) {
     UnkDiceRelated *entry;
     omObjData *obj;
@@ -328,7 +336,7 @@ void func_800DB884_shared_board(s32 arg0) {
     if (entry->rollValue[entry->rollValueIdx] != 0) {
         if ((entry->dice == NULL) || (entry->dice->work[0] == 2)) {
             pos.x = GwPlayer[arg0].player_obj->coords.x;
-            pos.y = GwPlayer[arg0].player_obj->coords.y + D_80105708_shared_board;
+            pos.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
             pos.z = GwPlayer[arg0].player_obj->coords.z;
             MBCamera3Dto2D(&pos, pos2d);
 
@@ -342,8 +350,8 @@ void func_800DB884_shared_board(s32 arg0) {
                 func_800550F4_main(entry->sprites[entry->rollValueIdx], 0, 1);
             }
 
-            if ((func_800F8858_shared_board() == 0) && (D_8010570F_shared_board == 0)) {
-                func_800DE9B8_shared_board(arg0, entry->rollValueIdx, pos2d[0], pos2d[1] - 8.0f);
+            if ((func_800F8858_shared_board() == 0) && (mbDiceMode == 0)) {
+                sMBDiceNumberPosSet(arg0, entry->rollValueIdx, pos2d[0], pos2d[1] - 8.0f);
             } else {
                 func_80054904_main(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
             }
@@ -357,13 +365,13 @@ void func_800DB884_shared_board(s32 arg0) {
             HuSprAttrReset(entry->sprites[entry->rollValueIdx], 0, 0x8000);
 
             if (entry->omObj == NULL) {
-                if ((func_800F8858_shared_board() == 0) && (D_8010570F_shared_board == 0)) {
-                    obj = omAddObj(-0x8000, 0, 0, -1, func_800DAF1C_shared_board);
+                if ((func_800F8858_shared_board() == 0) && (mbDiceMode == 0)) {
+                    obj = omAddObj(-0x8000, 0, 0, -1, sMBDiceNumberMain);
                     entry->omObj = obj;
                     obj->scale.z = 3.0f;
                     obj->work[1] = entry->rollValueIdx;
                 } else {
-                    obj = omAddObj(-0x8000, 0, 0, -1, func_800DB318_shared_board);
+                    obj = omAddObj(-0x8000, 0, 0, -1, sMBDiceNumberFollowMain);
                     entry->omObj = obj;
                     obj->scale.z = 1.0f;
                 }
@@ -377,7 +385,8 @@ void func_800DB884_shared_board(s32 arg0) {
     }
 }
 
-static void func_800DBC2C_shared_board(s32 arg0) {
+// // Choose the number: a forced value if one was set, otherwise random for the dice type.
+static void sMBDiceValDecide(s32 arg0) {
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
     s8 forcedRoll;
     s32 i;
@@ -390,7 +399,7 @@ static void func_800DBC2C_shared_board(s32 arg0) {
 
     entry->unk_0B = 0;
 
-    if (D_8010570F_shared_board == 1) {
+    if (mbDiceMode == 1) {
         do {
             if (entry->predecidedRollValue[entry->rollValueIdx] != 0) {
                 entry->rollValue[entry->rollValueIdx] = entry->predecidedRollValue[entry->rollValueIdx];
@@ -445,6 +454,7 @@ void func_800DBE6C_shared_board(s32 arg0) {
     }
 }
 
+// // Remove the number sprites. Returns how many things were removed.
 s32 func_800DBEC0_shared_board(s32 arg0) {
     s32 count = 0;
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
@@ -478,6 +488,7 @@ s32 func_800DBEC0_shared_board(s32 arg0) {
     return count;
 }
 
+// // Count the number down by one (one step of movement), removing it at zero.
 void func_800DBFBC_shared_board(s32 arg0) {
     UnkDiceRelated* dice = &D_800CDBD0_main[arg0];
 
@@ -487,34 +498,35 @@ void func_800DBFBC_shared_board(s32 arg0) {
     }
 }
 
-void func_800DC024_shared_board(s32 arg0) {
+void MBDiceBlockDispOff(s32 arg0) {
     if (D_800CDBD0_main[arg0].unk_16 != -1) {
         func_8001C258_main(D_800CDBD0_main[arg0].unk_16, 4, 4);
     }
 }
 
 void func_800DC06C_shared_board(s32 arg0) {
-    D_801057D8_shared_board = 0;
-    func_800DC024_shared_board(arg0);
+    mbDiceDispF = 0;
+    MBDiceBlockDispOff(arg0);
 }
 
-void func_800DC08C_shared_board(s32 arg0) {
-    if (D_801057D8_shared_board != 0) {
+void MBDiceBlockDispOn(s32 arg0) {
+    if (mbDiceDispF != 0) {
         if (D_800CDBD0_main[arg0].unk_16 != -1) {
             func_8001C258_main(D_800CDBD0_main[arg0].unk_16, 4, 0);
         }
     }
 }
 
-void func_800DC0E0_shared_board(s32 arg0) {
-    D_801057D8_shared_board = 1;
-    func_800DC08C_shared_board(arg0);
+void MBDiceBlockShow(s32 arg0) {
+    mbDiceDispF = 1;
+    MBDiceBlockDispOn(arg0);
 }
 
 void func_800DC104_shared_board(s32 arg0, s8 arg1) {
     D_800CDBD0_main[arg0].unk_09 = arg1;
 }
 
+// // Make the player's dice block with the texture for its type. Returns the sound handle.
 s16 func_800DC128_shared_board(s32 arg0) {
     UnkDiceRelated *entry;
     omObjData *dice;
@@ -548,9 +560,9 @@ s16 func_800DC128_shared_board(s32 arg0) {
             entry->unk_0A = 3;
             GWBoardFlagClear(0x10);
         }
-        if (D_8010570E_shared_board == 2) {
+        if (mbDiceNum == 2) {
             entry->unk_0A = 2;
-        } else if (D_8010570E_shared_board == 3) {
+        } else if (mbDiceNum == 3) {
             entry->unk_0A = 4;
             if (entry->rollValueIdx == 0) {
                 if (D_800CC0C0_main != 0) {
@@ -606,13 +618,13 @@ s16 func_800DC128_shared_board(s32 arg0) {
     func_8001C448_main(entry->unk_16);
     func_8001C954_main(entry->unk_16);
 
-    dice = omAddObj(-0x8000, 1, 1, -1, func_800DAAAC_shared_board);
+    dice = omAddObj(-0x8000, 1, 1, -1, sMBDiceBlockMain);
     entry->dice = dice;
     *dice->model = entry->unk_16;
     omSetStatBit(dice, 0xA0);
 
     dice->trans.x = GwPlayer[arg0].player_obj->coords.x;
-    dice->trans.y = GwPlayer[arg0].player_obj->coords.y + D_80105708_shared_board;
+    dice->trans.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
     dice->trans.z = GwPlayer[arg0].player_obj->coords.z;
 
     if (D_80105700_shared_board == 0) {
@@ -634,12 +646,12 @@ s16 func_800DC128_shared_board(s32 arg0) {
     entry->unk40 = 0.0f;
     entry->unk44 = 1.0f;
 
-    D_8010570F_shared_board = 0;
+    mbDiceMode = 0;
     ret = -1;
     if (D_80100D90_shared_board != 0) {
         switch (entry->unk_0A) {
             case 0:
-                if (D_8010570F_shared_board != 2) {
+                if (mbDiceMode != 2) {
                     ret = HuAudFXPlay(0x102);
                 } else {
                     HuAudFXPlay(0x10E);
@@ -670,17 +682,17 @@ s16 func_800DC128_shared_board(s32 arg0) {
     return ret;
 }
 
-static void func_800DC718_shared_board(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
+static void sMBDiceBlockFileCreate(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
     omObjData *dice;
     f32 height;
     s32 i;
 
     if (entry->unk_16 == -1) {
-        if (D_8010570F_shared_board == 1) {
-            D_80105708_shared_board = 250.0f;
+        if (mbDiceMode == 1) {
+            mbDiceHeight = 250.0f;
         } else {
-            D_80105708_shared_board = 25.0f;
+            mbDiceHeight = 25.0f;
         }
 
         func_800DBEC0_shared_board(arg0);
@@ -714,12 +726,12 @@ static void func_800DC718_shared_board(s32 arg0, s32 arg1, s32 arg2, char *arg3[
         func_8001C954_main(entry->unk_16);
         D_80105700_shared_board = 0;
 
-        dice = omAddObj(-0x8000, 1, 1, -1, func_800DAAAC_shared_board);
+        dice = omAddObj(-0x8000, 1, 1, -1, sMBDiceBlockMain);
         entry->dice = dice;
         dice->model[0] = entry->unk_16;
         omSetStatBit(dice, 0xA0);
         dice->trans.x = GwPlayer[arg0].player_obj->coords.x;
-        dice->trans.y = GwPlayer[arg0].player_obj->coords.y + D_80105708_shared_board;
+        dice->trans.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
         dice->trans.z = GwPlayer[arg0].player_obj->coords.z;
         dice->rot.y = -90.0f;
         dice->scale.z =
@@ -740,11 +752,11 @@ static void func_800DC718_shared_board(s32 arg0, s32 arg1, s32 arg2, char *arg3[
     }
 }
 
-static void func_800DC9F8_shared_board(s32 arg0) {
+static void sMBHitBlockCreate(s32 arg0) {
     char* anims[6] =  {NULL, NULL, NULL, NULL, NULL, NULL}; //TODO: is this right?
 
-    func_800DC718_shared_board(arg0, 0x1301FB, -1, anims);
-    D_8010570F_shared_board = 2;
+    sMBDiceBlockFileCreate(arg0, 0x1301FB, -1, anims);
+    mbDiceMode = 2;
 }
 
 s32 const pad2[2] = {0 , 0};
@@ -789,7 +801,7 @@ void func_800DCA64_shared_board(s32 arg0) {
     }
 }
 
-void func_800DCB8C_shared_board(void) {
+void MBDiceKillAll(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -798,6 +810,7 @@ void func_800DCB8C_shared_board(void) {
     }
 }
 
+// // The player hits the block: roll the number and break the block.
 void func_800DCBCC_shared_board(s32 arg0) {
     UnkDiceRelated *entry;
     s16 sound;
@@ -809,12 +822,12 @@ void func_800DCBCC_shared_board(s32 arg0) {
     if (entry->unk_16 != -1) {
         entry->dice->work[0] = 2;
 
-        if (D_8010570F_shared_board != 2) {
-            func_800DBC2C_shared_board(arg0);
+        if (mbDiceMode != 2) {
+            sMBDiceValDecide(arg0);
         }
 
         
-        if (D_8010570F_shared_board == 1) {
+        if (mbDiceMode == 1) {
             count = 0;
             for (i = 0; i < 4; i++) {
                 if (D_800CDBD0_main[i].unk28 != -1) {
@@ -831,7 +844,7 @@ void func_800DCBCC_shared_board(s32 arg0) {
         entry->unk28 = -1;
         entry->unk2A = 0;
 
-        if ((D_8010570F_shared_board == 2) || (entry->unk_0A == 5)) {
+        if ((mbDiceMode == 2) || (entry->unk_0A == 5)) {
             HuAudFXPlay(0x10D);
         } else {
             HuAudFXPlay(0x103);
@@ -841,11 +854,11 @@ void func_800DCBCC_shared_board(s32 arg0) {
 }
 
 void func_800DCCE0_shared_board(void) {
-    D_8010570F_shared_board = 1;
-    D_80105708_shared_board = 250.0f;
+    mbDiceMode = 1;
+    mbDiceHeight = 250.0f;
 }
 
-s32 func_800DCD00_shared_board(s32 arg0) {
+s32 MBDiceBlockCheck(s32 arg0) {
     if (~D_800CDBD0_main[arg0].unk_16) {
         return 1;
     } else {
@@ -857,6 +870,7 @@ void func_800DCD2C_shared_board(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
 }
 
+// // Decide what the next roll will be.
 void func_800DCD64_shared_board(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].predecidedRollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
 }
@@ -865,7 +879,9 @@ s32 func_800DCD9C_shared_board(s32 arg0) {
     return D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx];
 }
 
-static void func_800DCDD4_shared_board(void) {
+// // Run the rolls for a turn, including the doubles and triples coin bonuses when more
+// // than one block is used.
+static void sMBDiceRollProc(void) {
     f32 temp_f20;
     f32 temp_f20_2;
     f32 temp_f20_3;
@@ -919,28 +935,28 @@ static void func_800DCDD4_shared_board(void) {
             case 3:
                 HuPrcSleep(20);
                 var_s5++;
-                if (var_s5 != D_8010570E_shared_board) {
+                if (var_s5 != mbDiceNum) {
                     HuPrcSleep(10);
                     var_s1 = 0;
                     func_800DBE6C_shared_board(temp_s3->unk0);
                     {
                         s16 *temp0 = &D_80100D94_shared_board[var_s5-1][0];
                         s16 *temp1 = &D_80100D94_shared_board[var_s5-1][1];
-                        func_800DE9B8_shared_board(temp_s3->unk0, temp_s4->rollValueIdx, *temp0, *temp1);
+                        sMBDiceNumberPosSet(temp_s3->unk0, temp_s4->rollValueIdx, *temp0, *temp1);
                     }
                     temp_s4->rollValueIdx++;
                     temp_s3->unk4 = 0;
                 } else {
-                    if (D_8010570E_shared_board != 1) {
+                    if (mbDiceNum != 1) {
                         HuPrcSleep(10);
                         func_800DBE6C_shared_board(temp_s3->unk0);
                         {
                             s16 *temp0 = &D_80100D94_shared_board[var_s5-1][0];
                             s16 *temp1 = &D_80100D94_shared_board[var_s5-1][1];
-                            func_800DE9B8_shared_board(temp_s3->unk0, temp_s4->rollValueIdx, *temp0, *temp1);
+                            sMBDiceNumberPosSet(temp_s3->unk0, temp_s4->rollValueIdx, *temp0, *temp1);
                         }
                         HuPrcSleep(20);
-                        if (D_8010570E_shared_board == 2) {
+                        if (mbDiceNum == 2) {
                             if (temp_s4->rollValue[0] != temp_s4->rollValue[1]) {
                             } else {
                                 HuAudFXPlay(0x15D);
@@ -978,7 +994,7 @@ static void func_800DCDD4_shared_board(void) {
                                 MBPlayerMotionSet(temp_s3->unk0, -1, 2);
                             }
                         } else {
-                            if (D_8010570E_shared_board == 3) {
+                            if (mbDiceNum == 3) {
                                 if ((temp_s4->rollValue[0] == temp_s4->rollValue[1]) && (temp_s4->rollValue[0] == temp_s4->rollValue[2])) {
                                     if (temp_s4->rollValue[0] == 7) {
                                         mbItemBtnF = 0;
@@ -1032,18 +1048,18 @@ static void func_800DCDD4_shared_board(void) {
                             }
                         }
                         for (var_s1 = 0; var_s1 < 50; HuPrcVSleep(), var_s1 += 2) {
-                            func_800DE9B8_shared_board(temp_s3->unk0, 0, D_80100D94_shared_board[0][0] + var_s1, D_80100D94_shared_board[0][1] + (var_s1 / 2));
-                            func_800DE9B8_shared_board(temp_s3->unk0, 1, D_80100D94_shared_board[1][0] - var_s1, D_80100D94_shared_board[1][1] + (var_s1 / 2));
-                            if (D_8010570E_shared_board == 3) {
-                                func_800DE9B8_shared_board(temp_s3->unk0, 2, D_80100D94_shared_board[2][0], D_80100D94_shared_board[2][1] + (var_s1 / 2));
+                            sMBDiceNumberPosSet(temp_s3->unk0, 0, D_80100D94_shared_board[0][0] + var_s1, D_80100D94_shared_board[0][1] + (var_s1 / 2));
+                            sMBDiceNumberPosSet(temp_s3->unk0, 1, D_80100D94_shared_board[1][0] - var_s1, D_80100D94_shared_board[1][1] + (var_s1 / 2));
+                            if (mbDiceNum == 3) {
+                                sMBDiceNumberPosSet(temp_s3->unk0, 2, D_80100D94_shared_board[2][0], D_80100D94_shared_board[2][1] + (var_s1 / 2));
                             }
                         }
-                        if (D_8010570E_shared_board == 2) {
+                        if (mbDiceNum == 2) {
                             HuAudFXPlay(0x140);
-                        } else if (D_8010570E_shared_board == 3) {
+                        } else if (mbDiceNum == 3) {
                             HuAudFXPlay(0x146);
                         }
-                        D_8010570E_shared_board = 1;
+                        mbDiceNum = 1;
                         temp_s4->rollValueIdx = 0;
                         temp_s4->rollValue[0] += temp_s4->rollValue[1] + temp_s4->rollValue[2];
                         temp_s4->rollValue[2] = 0;
@@ -1061,7 +1077,7 @@ static void func_800DCDD4_shared_board(void) {
 }
 
 Process* func_800DD6C4_shared_board(s32 playerNo) {
-    Process* proc = omAddPrcObj(func_800DCDD4_shared_board, 0, 0, 0x40);
+    Process* proc = omAddPrcObj(sMBDiceRollProc, 0, 0, 0x40);
     UnkSharedBoard* temp_v0_2 = HuMemMemoryAlloc(proc->heap, sizeof(UnkSharedBoard));
 
     proc->user_data = temp_v0_2;
@@ -1070,7 +1086,8 @@ Process* func_800DD6C4_shared_board(s32 playerNo) {
     return proc;
 }
 
-static void func_800DD724_shared_board(void) {
+// // The star comes out of the hidden block and goes to the player.
+static void sMBKakusiStarGetProc(void) {
     Vec sp10;
     GW_PLAYER* temp_s4;
     Object* temp_v0;
@@ -1122,7 +1139,7 @@ static void func_800DD724_shared_board(void) {
 
     //? this seems overlay complex for how simple it is
     while (1) {
-        if (D_801057D9_shared_board != 0) {
+        if (mbHitBlockWaitF != 0) {
             HuPrcVSleep();
         } else {
             break;
@@ -1175,18 +1192,18 @@ static void func_800DD724_shared_board(void) {
     omDelPrcObj(NULL);
 }
 
-static void func_800DDBC8_shared_board(void* arg0) {
+static void sMBKakusiStarGet(void* arg0) {
     Process* temp_v0;
 
     mbItemBtnF = 0;
-    temp_v0 = omAddPrcObj(func_800DD724_shared_board, 0x4800U, 0, 0);
+    temp_v0 = omAddPrcObj(sMBKakusiStarGetProc, 0x4800U, 0, 0);
     temp_v0->user_data = arg0;
     HuPrcChildLink(HuPrcCurrentGet(), temp_v0);
     HuPrcChildWait();
     mbItemBtnF = 1;
 }
 
-static void func_800DDC3C_shared_board(void) {
+static void sMBKakusiStarProc(void) {
     UnkCoinProc *work;
     s32 timer;
 
@@ -1197,14 +1214,14 @@ static void func_800DDC3C_shared_board(void) {
         switch (work->state) {
             case 0:
                 D_80105704_shared_board = 0;
-                func_800DC9F8_shared_board(work->playerNo);
+                sMBHitBlockCreate(work->playerNo);
                 D_80105704_shared_board = 1;
                 work->state++;
                 HuPrcSleep(20);
                 break;
 
             case 1:
-                if (D_801057D9_shared_board == 0) {
+                if (mbHitBlockWaitF == 0) {
                     work->state++;
                     MBPlayerMotionSet(work->playerNo, 2, 0);
                     func_800EE688_shared_board(GwPlayer[work->playerNo].player_obj, 2.0f, -0.3f);
@@ -1223,7 +1240,7 @@ static void func_800DDC3C_shared_board(void) {
                 break;
 
             case 3:
-                func_800DDBC8_shared_board(GwPlayer[work->playerNo].player_obj);
+                sMBKakusiStarGet(GwPlayer[work->playerNo].player_obj);
                 omDelPrcObj(NULL);
                 break;
         }
@@ -1231,20 +1248,22 @@ static void func_800DDC3C_shared_board(void) {
     }
 }
 
+// // Hidden star block.
 Process* func_800DDDD4_shared_board(s32 arg0) {
     Process* temp_v0;
     UnkCoinProc* temp_v0_2;
 
-    temp_v0 = omAddPrcObj(func_800DDC3C_shared_board, 0, 0, 0x40);
+    temp_v0 = omAddPrcObj(sMBKakusiStarProc, 0, 0, 0x40);
     temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkCoinProc));
     temp_v0->user_data = temp_v0_2;
     temp_v0_2->playerNo = arg0;
     temp_v0_2->state = 0;
-    D_801057D9_shared_board = 0;
+    mbHitBlockWaitF = 0;
     return temp_v0;
 }
 
-static void func_800DDE3C_shared_board(void) {
+// // Hidden item block: show the item and give it if there is a free slot.
+static void sMBKakusiItemProc(void) {
     UnkCoinProc *work;
     f32 scale, amp, angle;
     s32 grp, anim, motion;
@@ -1259,14 +1278,14 @@ static void func_800DDE3C_shared_board(void) {
         switch (work->state) {
             case 0:
                 D_80105704_shared_board = 0;
-                func_800DC9F8_shared_board(work->playerNo);
+                sMBHitBlockCreate(work->playerNo);
                 D_80105704_shared_board = 1;
                 work->state++;
                 HuPrcSleep(20);
                 break;
 
             case 1:
-                if (D_801057D9_shared_board == 0) {
+                if (mbHitBlockWaitF == 0) {
                     work->state++;
                     MBPlayerMotionSet(work->playerNo, 2, 0);
                     func_800EE688_shared_board(GwPlayer[work->playerNo].player_obj, 2.0f, -0.3f);
@@ -1363,17 +1382,17 @@ Process* func_800DE414_shared_board(s32 arg0, s32 arg1) {
     Process* temp_v0;
     UnkCoinProc* temp_v0_2;
 
-    temp_v0 = omAddPrcObj(func_800DDE3C_shared_board, 0, 0, 0x40);
+    temp_v0 = omAddPrcObj(sMBKakusiItemProc, 0, 0, 0x40);
     temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkCoinProc));
     temp_v0->user_data = temp_v0_2;
     temp_v0_2->playerNo = arg0;
     temp_v0_2->state = 0;
     temp_v0_2->unk_08 = arg1;
-    D_801057D9_shared_board = 0;
+    mbHitBlockWaitF = 0;
     return temp_v0;
 }
 
-static void func_800DE48C_shared_board(void) {
+static void sMBCoinPopMain(void) {
     Object* temp_v0;
     Object* temp_s0;
     f32 var_f20;
@@ -1397,11 +1416,12 @@ static void func_800DE48C_shared_board(void) {
     omDelPrcObj(NULL);
 }
 
-static void func_800DE5B0_shared_board(void* arg0) {
-    omAddPrcObj(func_800DE48C_shared_board, 0x4800, 0, 0)->user_data = arg0;
+static void sMBCoinPopCreate(void* arg0) {
+    omAddPrcObj(sMBCoinPopMain, 0x4800, 0, 0)->user_data = arg0;
 }
 
-static void func_800DE5EC_shared_board(void) {
+// // Hidden coin block: 20 coins, one at a time.
+static void sMBKakusiCoinProc(void) {
     UnkCoinProc *work;
     s32 i;
 
@@ -1411,14 +1431,14 @@ static void func_800DE5EC_shared_board(void) {
         switch (work->state) {
             case 0:
                 D_80105704_shared_board = 0;
-                func_800DC9F8_shared_board(work->playerNo);
+                sMBHitBlockCreate(work->playerNo);
                 D_80105704_shared_board = 1;
                 work->state++;
                 HuPrcSleep(20);
                 break;
 
             case 1:
-                if (D_801057D9_shared_board == 0) {
+                if (mbHitBlockWaitF == 0) {
                     work->state++;
                     mbCameraBtnF = 0;
                     D_800CDD64_main = 0;
@@ -1431,7 +1451,7 @@ static void func_800DE5EC_shared_board(void) {
                     MBPlayerMotionSet(work->playerNo, 2, 0);
                     func_800EE688_shared_board(GwPlayer[work->playerNo].player_obj, 8.0f, -2.4f);
                     HuPrcSleep(2);
-                    func_800DE5B0_shared_board(GwPlayer[work->playerNo].player_obj);
+                    sMBCoinPopCreate(GwPlayer[work->playerNo].player_obj);
                     MBCoinTakeCreate(work->playerNo, 1);
                     if (i == 19) {
                         func_800DCBCC_shared_board(work->playerNo);
@@ -1457,25 +1477,25 @@ Process* func_800DE7E4_shared_board(s32 arg0) {
     Process* temp_v0;
     UnkCoinProc* temp_v0_2;
 
-    temp_v0 = omAddPrcObj(func_800DE5EC_shared_board, 0, 0, 0x40);
+    temp_v0 = omAddPrcObj(sMBKakusiCoinProc, 0, 0, 0x40);
     temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkCoinProc));
     temp_v0->user_data = temp_v0_2;
     temp_v0_2->playerNo = arg0;
     temp_v0_2->state = 0;
-    D_801057D9_shared_board = 0;
+    mbHitBlockWaitF = 0;
     return temp_v0;
 }
 
 u8 func_800DE84C_shared_board(void) {
-    return D_801057D9_shared_board;
+    return mbHitBlockWaitF;
 }
 
 void func_800DE858_shared_board(void) {
-    D_801057D9_shared_board = 1;
+    mbHitBlockWaitF = 1;
 }
 
 void func_800DE868_shared_board(void) {
-    D_801057D9_shared_board = 0;
+    mbHitBlockWaitF = 0;
 }
 
 
@@ -1494,27 +1514,29 @@ void func_800DE8D8_shared_board(s32 arg0) {
     
     temp_s0 = &D_800CDBD0_main[arg0];
     if ((temp_s0->unk2A == 1) && (temp_s0->unk_16 != -1)) {
-        if ((temp_s0->dice != NULL) && (temp_s0->dice->work[0] != 2) && (temp_s0->unk_0A != 5) && (D_8010570F_shared_board != 2)) {
+        if ((temp_s0->dice != NULL) && (temp_s0->dice->work[0] != 2) && (temp_s0->unk_0A != 5) && (mbDiceMode != 2)) {
             temp_s0->unk28 = HuAudFXPlay(0x100);
         }
     }
     temp_s0->unk2A = 0;
 }
 
-void func_800DE97C_shared_board(s8 arg0) {
-    D_8010570F_shared_board = arg0;
+void MBDiceModeSet(s8 arg0) {
+    mbDiceMode = arg0;
 }
 
 //unused
-void func_800DE988_shared_board(s32 arg0, s32 arg1) {
+void MBDiceValIdxSet(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].rollValueIdx = arg1;
 }
 
-void func_800DE9AC_shared_board(s32 arg0, s32 arg1) {
-    D_8010570E_shared_board = arg1;
+// // Set how many dice blocks the next roll uses.
+void MBDiceNumSet(s32 arg0, s32 arg1) {
+    mbDiceNum = arg1;
 }
 
-static void func_800DE9B8_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+// // Place a number, showing the second digit when it is 10 or more.
+static void sMBDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     UnkDiceRelated *entry;
 
     entry = &D_800CDBD0_main[arg0];
@@ -1529,12 +1551,12 @@ static void func_800DE9B8_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void func_800DEAA0_shared_board(s32 arg0) {
+void MBDiceBlockPosReset(s32 arg0) {
     UnkDiceRelated* temp_a1 = &D_800CDBD0_main[arg0];
     
     if (temp_a1->dice != NULL) {
         temp_a1->dice->trans.x = GwPlayer[arg0].player_obj->coords.x;
-        temp_a1->dice->trans.y = GwPlayer[arg0].player_obj->coords.y + D_80105708_shared_board;
+        temp_a1->dice->trans.y = GwPlayer[arg0].player_obj->coords.y + mbDiceHeight;
         temp_a1->dice->trans.z = GwPlayer[arg0].player_obj->coords.z;
     }
 }
@@ -1543,7 +1565,7 @@ s32 func_800DEB2C_shared_board(s32 arg0) {
     return D_800CDBD0_main[arg0].unk_0A;
 }
 
-static void func_800DEB50_shared_board(void) {
+static void sMBMusicFadeUpProc(void) {
     f32 var_f20 = 96.0f;
 
     func_8004A9DC_main(0x60);
@@ -1559,7 +1581,7 @@ static void func_800DEB50_shared_board(void) {
     omDelPrcObj(NULL);
 }
 
-static void func_800DEBF0_shared_board(void) {
+static void sMBMusicFadeDownProc(void) {
     f32 var_f20 = 127.0f;
     
     func_8004A9DC_main(0x7F);
@@ -1574,10 +1596,10 @@ static void func_800DEBF0_shared_board(void) {
     omDelPrcObj(NULL);
 }
 
-void func_800DEC90_shared_board(void) {
-    omAddPrcObj(func_800DEBF0_shared_board, 0xEFFF, 0, 0);
+void MBMusicFadeDown(void) {
+    omAddPrcObj(sMBMusicFadeDownProc, 0xEFFF, 0, 0);
 }
 
-void func_800DECBC_shared_board(void) {
-    omAddPrcObj(func_800DEB50_shared_board, 0xEFFF, 0, 0);
+void MBMusicFadeUp(void) {
+    omAddPrcObj(sMBMusicFadeUpProc, 0xEFFF, 0, 0);
 }

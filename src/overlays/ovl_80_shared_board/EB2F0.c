@@ -293,12 +293,12 @@ static void MBMapFullMain(void) {
     HuPrcSleep(8);
     func_800EA358_shared_board();
     MBStatusHideAll();
-    func_800DC024_shared_board(userData);
+    MBDiceBlockDispOff(userData);
     HuPrcVSleep();
     HmfPauseF = 1;
     D_80105706_shared_board &= ~1;
     func_800DBEC0_shared_board(GwSystem.current_player_index);
-    func_800DC024_shared_board(GwSystem.current_player_index);
+    MBDiceBlockDispOff(GwSystem.current_player_index);
     func_800EA6B0_shared_board(1);
     MBBackKill();
     MBBackLoad(mbMapFullBackNo);
@@ -407,7 +407,7 @@ static void MBMapFullMain(void) {
     HuPrcVSleep();
     D_80105706_shared_board |= 1;
     func_800DB884_shared_board(GwSystem.current_player_index);
-    func_800DC08C_shared_board(GwSystem.current_player_index);
+    MBDiceBlockDispOn(GwSystem.current_player_index);
     MBHelpWinKill(help0);
     MBHelpWinKill(help1);
     omDelPrcObj(lineFlash);
@@ -416,7 +416,7 @@ static void MBMapFullMain(void) {
     MBMapFullLineKill();
     MBMapFullStarGlowKill();
     func_800EA348_shared_board();
-    func_800DC08C_shared_board(userData);
+    MBDiceBlockDispOn(userData);
     MBStatusShowAll();
     func_800EA6B0_shared_board(0);
     func_8004A9DC_main(0x7F);

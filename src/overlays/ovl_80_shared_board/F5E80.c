@@ -50,7 +50,7 @@ typedef struct TelopData {
 // f32 sindf(f32);
 // void MBStatusItemScaleSet(s32, s32, f32, f32);
 // void func_800DC06C_shared_board(void);
-// void func_800DC0E0_shared_board(s32 playerNo);
+// void MBDiceBlockShow(s32 playerNo);
 // void func_800FC7C8_shared_board(void);
 // static void MBItemKSuitEnd(void);
 // s16 func_8003A308_main(char* arg0, char* arg1, s32 arg2, s16 arg3, u16 arg4);
@@ -329,7 +329,7 @@ s32 MBItemKinokoExec(void) {
     MBItemSubFunctions[IFUNC_MUSHROOM]();
     GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
-    func_800DE9AC_shared_board(GwSystem.current_player_index, 2);
+    MBDiceNumSet(GwSystem.current_player_index, 2);
     MBPlayerVibrate(CUR_PLAYER, 2);
     func_800DC128_shared_board(GwSystem.current_player_index);
     HuPrcSleep(15);
@@ -463,7 +463,7 @@ s32 MBItemSKinokoExec(void) {
     MBItemSubFunctions[IFUNC_MUSHROOM]();
     GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
-    func_800DE9AC_shared_board(GwSystem.current_player_index, 3);
+    MBDiceNumSet(GwSystem.current_player_index, 3);
     MBPlayerVibrate(-1, 3);
     func_800DC128_shared_board(GwSystem.current_player_index);
     HuPrcSleep(0xF);
@@ -807,7 +807,7 @@ void MBItemSelExec(s32 playerNo, s32 arg1) {
     HuPrcChildWait();
     func_8004A0E0_main();
     D_800CB99C_main = 0;
-    func_800DC0E0_shared_board(playerNo);
+    MBDiceBlockShow(playerNo);
     func_800FC7C8_shared_board();
 }
 

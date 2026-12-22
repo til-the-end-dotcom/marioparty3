@@ -44,7 +44,7 @@
 // Process *MBTelopCreate(s32);
 // void MBKSuitMasuPut(void);
 // s16 func_800F8858_shared_board(void);
-// void func_800DC024_shared_board(s32);
+// void MBDiceBlockDispOff(s32);
 // void func_800EB97C_shared_board(s16);
 // void MBCameraZoomSet(f32);
 // Process *MBCameraZoomMotStart(f32);
@@ -79,7 +79,7 @@
 // f32 MBCameraZoomGet(void);
 // void MBCameraZoomSet(f32);
 // void MBStatusShowAll(void);
-// void func_800DC08C_shared_board(s32);
+// void MBDiceBlockDispOn(s32);
 // void func_800EA348_shared_board(void);
 // void func_800EA358_shared_board(void);
 // void func_800EA6B0_shared_board(s16 arg0);
@@ -128,7 +128,7 @@
 // void MBModelKill(Object*);
 // void MBMapFullClose(void);
 // void MBModelClose(void); 
-// void func_800DCB8C_shared_board(void);
+// void MBDiceKillAll(void);
 // void MBMgCallClose(void); 
 // void MBCoinChangeKillAll(void);
 // void MBTelopClose(void); 
@@ -192,7 +192,7 @@
 // void func_800DCA64_shared_board(s32);
 // void MBStatusItemScaleSet(s32, s32, f32, f32);
 // s32 func_800DEB2C_shared_board(s32);
-// void func_800DE9AC_shared_board(s32, s32);
+// void MBDiceNumSet(s32, s32);
 // void sMBItemMasuItemGive(s32 arg0);
 // s16 MBMasuLinkMasuIdGet(u16 arg0, u16 arg1);
 // s16 MBMasuLinkNumGet(u16);
@@ -298,7 +298,7 @@
 // void MBModelAttrSetDispOn(Object*);
 // void MBMasuBlockTblExtSet(s16*);
 // s32 func_800037C4_main(s16);                        /* extern */
-// void func_800DECBC_shared_board(void);               /* extern */
+// void MBMusicFadeUp(void);               /* extern */
 // void func_800E6FBC_shared_board(void);               /* extern */
 // void func_800E9730_shared_board(f32);              /* extern */
 // void MBCameraSpeedSet(f32);              /* extern */

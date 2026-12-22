@@ -397,7 +397,7 @@ void m254_UpdateAnimModels(void) {
 }
 
 // Make a still billboard model, drawing the image as a stack of strips.
-// Similar to func_8010AD60_tick_tock_hop (ovl_39/M257)
+// Similar to m257_CreateStripBillModel (ovl_39/M257)
 s16 m254_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     HmfData *hmf;
     Gfx *dlStart;
@@ -469,7 +469,7 @@ s16 m254_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
 }
 
 // Make a billboard model drawn as one quad, whose image can be changed.
-// Similar to func_8010B4D0_tick_tock_hop (ovl_39/M257)
+// Similar to m257_CreateFrameBillModel (ovl_39/M257)
 s16 m254_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
     HmfData *hmf;
     Gfx *dlStart;
@@ -573,7 +573,7 @@ s16 m254_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
 }
 
 // Make a billboard model whose image and color can be changed.
-// Identical to func_8010C0E8_tick_tock_hop (ovl_39/M257)
+// Identical to m257_CreateTintBillModel (ovl_39/M257)
 s16 m254_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) {
     HmfData *hmf;
     Gfx *dlStart;
@@ -681,7 +681,7 @@ s16 m254_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) {
 }
 
 // Show a given frame on a billboard model.
-// Identical to func_8010CCD4_tick_tock_hop (ovl_39/M257)
+// Identical to m257_BillModelFrameSet (ovl_39/M257)
 void m254_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
@@ -696,7 +696,7 @@ void m254_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame
 }
 
 // Show a given frame on a billboard model in a given color.
-// Identical to m254_BillModelFrameColorSet (ovl_39/M257)
+// Identical to m257_BillModelFrameColorSet (ovl_39/M257)
 void m254_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
     HmfData *hmf = model->hmf;
@@ -715,7 +715,7 @@ void m254_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 
 }
 
 // Build the vertices for a billboard model. Returns the number of strips the image needs.
-// Similar to func_8010CED8_tick_tock_hop (ovl_39/M257)
+// Similar to m257_BillModelVtxSet (ovl_39/M257)
 s16 m254_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
     Vtx *vtxBase;
     Vtx *vtx;

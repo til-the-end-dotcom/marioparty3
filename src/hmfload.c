@@ -3,6 +3,12 @@
 #include "mallocblock.h"
 #include "gcc/string.h"
 
+// Loader for Hudson model files ("HMF"). After a short header starting "FO" comes a list of tagged chunks:
+// VTX1 vertices, FAC1 faces, OBJ1 object records, MAT1 materials, COL1 colours, ATR1 texture attributes,
+// BMP1/PAL1 images, MTN1 motions, SKL1 skeletons, DISP shape targets, STRG names, MAP1 grid map,
+// MODE settings. D_800B19B0_main to D_800B19D0_main point at these chunks while a file is loading.
+// OBJ1 record types: 0x3A object (mesh), 0x10 skeleton, 0x3D motion, 0x61 point, 0x5D camera, 0x3B light.
+
 typedef struct {
     u8 unk00;
     char unk01[0x32];
@@ -507,6 +513,7 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     func_800114C0_main(hmf);
 }
 
+// Free the arrays that loading a model allocated.
 void func_8000F978_main(HmfLoadData *hmf) {
     s16 i;
 
@@ -526,6 +533,7 @@ void func_8000F978_main(HmfLoadData *hmf) {
     HuMemFree(hmf->unk60);
 }
 
+// Load the skeleton with the number at arg1 from the SKL1 chunks.
 s16 func_8000FA34_main(HmfLoadData *hmf, void *arg1) {
     u8 *data;
     u8 *argData;
@@ -629,7 +637,8 @@ s16 func_8000FA34_main(HmfLoadData *hmf, void *arg1) {
     return count;
 }
 
-s16 func_8000FDAC_main(void *arg0, s16 arg1) {
+// Find the OBJ1 record with id arg1 and return its index among records of its own kind.
+s16 func_8000FDAC_main(void *arg0, s16 recordId) {
     u8 *base;
     u8 *data;
     s16 recordCount;
@@ -651,7 +660,7 @@ s16 func_8000FDAC_main(void *arg0, s16 arg1) {
             switch (data[2]) {
                 case 0x3A:
                     id = (data[3] << 8) + data[4];
-                    if (arg1 == id) {
+                    if (recordId == id) {
                         return modelCount;
                     }
                     modelCount++;
@@ -659,7 +668,7 @@ s16 func_8000FDAC_main(void *arg0, s16 arg1) {
 
                 case 0x3D:
                     id = (data[3] << 8) + data[4];
-                    if (arg1 == id) {
+                    if (recordId == id) {
                         return motionCount | 0x8000;
                     }
                     motionCount++;
@@ -667,7 +676,7 @@ s16 func_8000FDAC_main(void *arg0, s16 arg1) {
 
                 case 0x61:
                     id = (data[3] << 8) + data[4];
-                    if (arg1 == id) {
+                    if (recordId == id) {
                         return mapCount | 0x4000;
                     }
                     mapCount++;
@@ -680,6 +689,7 @@ s16 func_8000FDAC_main(void *arg0, s16 arg1) {
     return -1;
 }
 
+// Load vertex positions and normals from VTX1.
 void func_8000FEE4_main(HmfLoadData *hmf) {
     u8 *data;
     s16 count;
@@ -725,6 +735,7 @@ void func_8000FEE4_main(HmfLoadData *hmf) {
     }
 }
 
+// Load the materials from MAT1, taking their colours from COL1.
 s16 func_800100EC_main(HmfLoadData *hmf) {
     u8 *records;
     u8 *src;
@@ -765,6 +776,7 @@ s16 func_800100EC_main(HmfLoadData *hmf) {
     return count;
 }
 
+// Load the texture attributes from ATR1.
 s16 func_8001052C_main(HmfLoadData *hmf) {
     u8 *data;
     u8 *colorData;
@@ -834,7 +846,8 @@ s16 func_8001052C_main(HmfLoadData *hmf) {
     return count;
 }
 
-s16 func_8001073C_main(HmfLoadData *hmf, u16 motionIndex, void *arg2) {
+// Load one motion record: its list of targets and its key data.
+s16 func_8001073C_main(HmfLoadData *hmf, u16 motion, void *arg2) {
     u8 *data;
     HmfMotionData *entry;
     s16 count;
@@ -845,7 +858,7 @@ s16 func_8001073C_main(HmfLoadData *hmf, u16 motionIndex, void *arg2) {
     s16 i;
 
     data = arg2;
-    entry = &hmf->unk80[motionIndex];
+    entry = &hmf->unk80[motion];
     entry->unk00 = count2 = (data[0] << 8) + data[1];
     count = count2;
     entry->unk50 = HuMemAllocTag(count2 * sizeof(s16), D_800CDD6A_main);
@@ -926,6 +939,7 @@ s16 func_8001073C_main(HmfLoadData *hmf, u16 motionIndex, void *arg2) {
     return count;
 }
 
+// Find the next chunk with this tag between start and end, or NULL.
 u8 *func_80010A38_main(s32 tag, void *start, void *end) {
     u8 *cur;
     u8 *endPtr;
@@ -957,6 +971,7 @@ u8 *func_80010A38_main(s32 tag, void *start, void *end) {
     return NULL;
 }
 
+// Return the address after the chunk whose size field starts at arg0.
 void *func_80010AC8_main(void *arg0) {
     u8 *data;
     s32 value;
@@ -970,7 +985,8 @@ void *func_80010AC8_main(void *arg0) {
     return data + ((u32)data & 1);
 }
 
-void func_80010AF8_main(HmfLoadData *hmf, s16 objectIndex, s16 linkIndex, s16 faceCount) {
+// Unpack an object's faces from FAC1 and work out its bounding box.
+void func_80010AF8_main(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 faceCount) {
     u8 *record;
     u8 *next;
     HmfFaceData *faces;
@@ -995,7 +1011,7 @@ void func_80010AF8_main(HmfLoadData *hmf, s16 objectIndex, s16 linkIndex, s16 fa
     hmf->unk60[objectIndex].unk54 = (HmfObjectLinkData *)HuMemAllocTag(faceCount * sizeof(HmfFaceData), D_800D5204_main);
     faces = (HmfFaceData *)hmf->unk60[objectIndex].unk54;
     record = D_800B19B8_main + 0x10;
-    for (i = 0; i < linkIndex; i++) {
+    for (i = 0; i < firstFace; i++) {
         if (record[0] == 0x16) {
             next = record + 0x2A;
         } else if (record[0] != 0x35) {
@@ -1070,7 +1086,8 @@ void func_80010AF8_main(HmfLoadData *hmf, s16 objectIndex, s16 linkIndex, s16 fa
     bounds[2] = maxZ;
 }
 
-void func_80010EB0_main(HmfFaceData *arg0, u8 *arg1, HmfLoadData *arg2, u16 *arg3) {
+// Unpack one face record (line, triangle or quad): vertex numbers, texture coordinates and material.
+void func_80010EB0_main(HmfFaceData *face, u8 *record, HmfLoadData *hmf, u16 *flags) {
     s32 *values1;
     s32 *values2;
     u8 *colors;
@@ -1085,7 +1102,7 @@ void func_80010EB0_main(HmfFaceData *arg0, u8 *arg1, HmfLoadData *arg2, u16 *arg
     s32 temp;
     s32 value;
 
-    switch (arg1[0]) {
+    switch (record[0]) {
         case 0x35:
             count = 4;
             step = 0xC;
@@ -1099,60 +1116,61 @@ void func_80010EB0_main(HmfFaceData *arg0, u8 *arg1, HmfLoadData *arg2, u16 *arg
             step = 4;
             break;
     }
-    arg0->unk00 = count;
-    arg1++;
-    values1 = &arg0->unk0C[0];
-    values2 = &arg0->unk1C[0];
+    face->unk00 = count;
+    record++;
+    values1 = &face->unk0C[0];
+    values2 = &face->unk1C[0];
     i = 0;
     hasColor = 0;
     while (i < count) {
-        arg0->unk04[i] = (arg1[0] << 8) + arg1[1];
-        arg0->unk2C[i] = arg1[3];
-        value = arg1[4];
+        face->unk04[i] = (record[0] << 8) + record[1];
+        face->unk2C[i] = record[3];
+        value = record[4];
         value <<= 0x18;
-        value += arg1[5] << 0x10;
-        value += arg1[6] << 8;
-        *values1++ = value + arg1[7];
-        value = arg1[8];
+        value += record[5] << 0x10;
+        value += record[6] << 8;
+        *values1++ = value + record[7];
+        value = record[8];
         value <<= 0x18;
-        value += arg1[9] << 0x10;
-        value += arg1[0xA] << 8;
-        *values2++ = value + arg1[0xB];
-        arg0->unk04[i] = (arg1[0] << 8) + arg1[1];
-        if (arg1[3] != 0xFF) {
-            temp = arg0->unk04[i];
-            colors = arg2->unk54;
+        value += record[9] << 0x10;
+        value += record[0xA] << 8;
+        *values2++ = value + record[0xB];
+        face->unk04[i] = (record[0] << 8) + record[1];
+        if (record[3] != 0xFF) {
+            temp = face->unk04[i];
+            colors = hmf->unk54;
             colors[temp * 3 + 0] = colors[temp * 3 + 1] = colors[temp * 3 + 2] = 0;
             hasColor = -1;
         }
-        arg1 += step;
+        record += step;
         i++;
     }
-    arg0->unk30 = (arg1[0] << 8) + arg1[1];
+    face->unk30 = (record[0] << 8) + record[1];
     if (hasColor != 0) {
-        arg0->unk00 |= 0x80;
+        face->unk00 |= 0x80;
     }
-    coords1 = &((u16 *)arg2->unk50)[arg0->unk04[0] * 3];
-    coords2 = &((u16 *)arg2->unk50)[arg0->unk04[1] * 3];
-    coords3 = &((u16 *)arg2->unk50)[arg0->unk04[2] * 3];
-    func_8001116C_main(arg0->unk01, coords1, coords2, coords3);
+    coords1 = &((u16 *)hmf->unk50)[face->unk04[0] * 3];
+    coords2 = &((u16 *)hmf->unk50)[face->unk04[1] * 3];
+    coords3 = &((u16 *)hmf->unk50)[face->unk04[2] * 3];
+    func_8001116C_main(face->unk01, coords1, coords2, coords3);
     if (D_800B19C0_main != NULL) {
-        *arg3 |= arg2->unk88[arg0->unk30].unk09;
+        *flags |= hmf->unk88[face->unk30].unk09;
         if (count == 2) {
-            arg0->unk32 = -1;
+            face->unk32 = -1;
         } else {
-            arg0->unk32 = (arg1[2] << 8) + arg1[3];
-            if (arg0->unk32 != -1) {
-                attr = (u8 *)arg2->unk84[arg0->unk32].unkC;
+            face->unk32 = (record[2] << 8) + record[3];
+            if (face->unk32 != -1) {
+                attr = (u8 *)hmf->unk84[face->unk32].unkC;
                 if (((attr[0x1C] - 3) < 2U) || attr[0x1D] == 3) {
-                    *arg3 |= 1;
+                    *flags |= 1;
                 }
             }
         }
     }
 }
 
-void func_8001116C_main(s8 *arg0, u16 *arg1, u16 *arg2, u16 *arg3) {
+// Face normal of three points, scaled to signed bytes.
+void func_8001116C_main(s8 *normal, u16 *v0, u16 *v1, u16 *v2) {
     s32 diffX1;
     s32 diffX2;
     s32 diffY1;
@@ -1165,15 +1183,15 @@ void func_8001116C_main(s8 *arg0, u16 *arg1, u16 *arg2, u16 *arg3) {
     f32 scale;
     s32 a;
 
-    a = arg1[0];
-    diffX1 = a - arg2[0];
-    diffX2 = arg3[0] - a;
-    a = arg1[1];
-    diffY1 = a - arg2[1];
-    diffY2 = arg3[1] - a;
-    a = arg1[2];
-    diffZ1 = a - arg2[2];
-    diffZ2 = arg3[2] - a;
+    a = v0[0];
+    diffX1 = a - v1[0];
+    diffX2 = v2[0] - a;
+    a = v0[1];
+    diffY1 = a - v1[1];
+    diffY2 = v2[1] - a;
+    a = v0[2];
+    diffZ1 = a - v1[2];
+    diffZ2 = v2[2] - a;
 
     crossX = (s16)diffY1 * (s16)diffZ2 - (s16)diffZ1 * (s16)diffY2;
     crossY = (s16)diffZ1 * (s16)diffX2 - (s16)diffX1 * (s16)diffZ2;
@@ -1181,12 +1199,14 @@ void func_8001116C_main(s8 *arg0, u16 *arg1, u16 *arg2, u16 *arg3) {
 
     scale = 127.0f / HuSqrtf(crossX * crossX + crossY * crossY + crossZ * crossZ);
 
-    arg0[0] = (crossX != 0.0f) ? (crossX * scale) : 0;
-    arg0[1] = (crossY != 0.0f) ? (crossY * scale) : 0;
-    arg0[2] = (crossZ != 0.0f) ? (crossZ * scale) : 0.0f;
+    normal[0] = (crossX != 0.0f) ? (crossX * scale) : 0;
+    normal[1] = (crossY != 0.0f) ? (crossY * scale) : 0;
+    normal[2] = (crossZ != 0.0f) ? (crossZ * scale) : 0.0f;
 }
 
-s16 func_80011334_main(HmfLoadData *hmf, void *arg1, s16 index) {
+// Copy the name with this index from STRG into arg1, keeping only the part after the last '/' and at most
+// 27 characters. Returns the name's hash.
+s16 func_80011334_main(HmfLoadData *hmf, void *out, s16 index) {
     u8 *data;
     u8 *src;
     u8 *dst;
@@ -1199,7 +1219,7 @@ s16 func_80011334_main(HmfLoadData *hmf, void *arg1, s16 index) {
     sum = data[8];
     sum = (sum << 8) + data[9];
     if (sum == 0) {
-        ((u8 *)arg1)[0] = 0;
+        ((u8 *)out)[0] = 0;
         return 0;
     }
     data += 0xA;
@@ -1209,7 +1229,7 @@ s16 func_80011334_main(HmfLoadData *hmf, void *arg1, s16 index) {
         data++;
     }
     len = data[0];
-    dst = arg1;
+    dst = out;
     i = 0;
     sum = 0;
     j = 0;
@@ -1219,7 +1239,7 @@ s16 func_80011334_main(HmfLoadData *hmf, void *arg1, s16 index) {
             return sum;
         }
         if (src[0] == 0x2F) {
-            dst = arg1;
+            dst = out;
             sum = 0;
             j = 0;
             src++;
@@ -1235,20 +1255,22 @@ s16 func_80011334_main(HmfLoadData *hmf, void *arg1, s16 index) {
     return sum;
 }
 
-s16 func_80011460_main(u8 *arg0) {
+// Hash of a name: the sum of each character times its position.
+s16 func_80011460_main(u8 *name) {
     s32 sum = 0;
     s16 i = 1;
-    u8 c = arg0[0];
+    u8 c = name[0];
 
     while (c != 0 && i < 28) {
         sum += i * c;
-        arg0++;
+        name++;
         i++;
-        c = arg0[0];
+        c = name[0];
     }
     return sum;
 }
 
+// Load the shape targets from the DISP chunks: vertex numbers, offsets and normals.
 s32 func_800114C0_main(HmfLoadData *hmf) {
     u8 *data;
     u8 *src;
@@ -1338,6 +1360,7 @@ s32 func_800114C0_main(HmfLoadData *hmf) {
     return 1;
 }
 
+// Load the MTN1 tracks of type 0xA, turning their target names into shape numbers.
 s32 func_80011874_main(HmfLoadData *hmf) {
     char buf[0x20];
     u8 *data;
@@ -1420,12 +1443,13 @@ s32 func_80011874_main(HmfLoadData *hmf) {
     return 1;
 }
 
-void func_80011B94_main(HmfLoadData *hmf, void *arg1, s16 index) {
+// Read the position of a named point (record type 0x61).
+void func_80011B94_main(HmfLoadData *hmf, void *record, s16 index) {
     u8 *data;
     HmfMapData *entry;
     s32 value;
 
-    data = arg1;
+    data = record;
     entry = &hmf->unkC4[index];
     value = ((data[0] << 0x18) + (data[1] << 0x10)) + (data[2] << 8);
     entry->unk20 = value + data[3];
@@ -1436,16 +1460,17 @@ void func_80011B94_main(HmfLoadData *hmf, void *arg1, s16 index) {
     entry->unk28 = value + data[11];
 }
 
+// Read the model's camera: the named points used for its position, target and up vector, and one more value.
 s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
     char buf[0x20];
     u8 *data;
-    HmfData_UnkBC *env;
+    HmfData_UnkBC *cam;
     s16 id;
     s16 m;
     s32 temp1, temp2, temp3, temp4;
 
     data = arg1;
-    env = hmf->unkBC;
+    cam = hmf->unkBC;
     id = func_80011334_main(hmf, buf, (data[0] << 8) + data[1]);
     for (m = 0; m < hmf->unk26; m++) {
         if (id == hmf->unkC4[m].unk1C && strcmp(hmf->unkC4[m].unk00, buf) == 0) {
@@ -1455,10 +1480,10 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
     if (m == hmf->unk26) {
         return 0;
     }
-    env->unk08 = *(f32 *)&hmf->unkC4[m].unk20;
-    env->unk0C = *(f32 *)&hmf->unkC4[m].unk24;
-    env->unk10 = *(f32 *)&hmf->unkC4[m].unk28;
-    env->unk00 = m;
+    cam->unk08 = *(f32 *)&hmf->unkC4[m].unk20;
+    cam->unk0C = *(f32 *)&hmf->unkC4[m].unk24;
+    cam->unk10 = *(f32 *)&hmf->unkC4[m].unk28;
+    cam->unk00 = m;
     id = func_80011334_main(hmf, buf, (data[2] << 8) + data[3]);
     for (m = 0; m < hmf->unk26; m++) {
         if (id == hmf->unkC4[m].unk1C && strcmp(hmf->unkC4[m].unk00, buf) == 0) {
@@ -1468,10 +1493,10 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
     if (m == hmf->unk26) {
         return 0;
     }
-    env->unk14 = *(f32 *)&hmf->unkC4[m].unk20;
-    env->unk18 = *(f32 *)&hmf->unkC4[m].unk24;
-    env->unk1C = *(f32 *)&hmf->unkC4[m].unk28;
-    env->unk02 = m;
+    cam->unk14 = *(f32 *)&hmf->unkC4[m].unk20;
+    cam->unk18 = *(f32 *)&hmf->unkC4[m].unk24;
+    cam->unk1C = *(f32 *)&hmf->unkC4[m].unk28;
+    cam->unk02 = m;
     id = func_80011334_main(hmf, buf, (data[4] << 8) + data[5]);
     for (m = 0; m < hmf->unk26; m++) {
         if (id == hmf->unkC4[m].unk1C && strcmp(hmf->unkC4[m].unk00, buf) == 0) {
@@ -1481,10 +1506,10 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
     if (m == hmf->unk26) {
         return 0;
     }
-    env->unk20 = *(f32 *)&hmf->unkC4[m].unk20;
-    env->unk24 = *(f32 *)&hmf->unkC4[m].unk24;
-    env->unk28 = *(f32 *)&hmf->unkC4[m].unk28;
-    env->unk04 = m;
+    cam->unk20 = *(f32 *)&hmf->unkC4[m].unk20;
+    cam->unk24 = *(f32 *)&hmf->unkC4[m].unk24;
+    cam->unk28 = *(f32 *)&hmf->unkC4[m].unk28;
+    cam->unk04 = m;
     temp1 = data[6] << 0x18;
     temp1 += data[7] << 0x10;
     temp1 += data[8] << 0x8;
@@ -1493,11 +1518,12 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
     temp2 = temp1;
     temp1 = temp2;
 
-    *((s32 *)(&env->unk2C)) = temp1;
+    *((s32 *)(&cam->unk2C)) = temp1;
 
     return 1;
 }
 
+// Apply the MODE chunk's settings, such as the rotation order.
 void func_80011F9C_main(HmfLoadData *hmf) {
     u8 *data;
     s32 value;
@@ -1522,6 +1548,7 @@ void func_80011F9C_main(HmfLoadData *hmf) {
     }
 }
 
+// Read a light record: colour and direction.
 void func_8001203C_main(HmfLoadData *hmf, u8 *data, s32 index) {
     u8 *entry;
     u8 *colors;

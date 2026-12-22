@@ -228,3 +228,23 @@ func_800579E4_main	HuSprDisp	draws one sprite	likely
 func_800589F4_main	HuSprDispTiled	builds the cell from several texture loads	guess
 func_8005988C_main	HuSprTexLoad	loads one piece of the cell into texture memory	likely
 func_80059CDC_main	HuSprTexLoad2	same into the second tile	likely
+func_8000F978_main	HmfFree	frees what the loader allocated	likely
+func_8000FA34_main	HmfSkeletonLoad	reads an SKL1 chunk	likely
+func_8000FDAC_main	HmfRecordIndexFind	returns the position of a record among its type	likely
+func_8000FEE4_main	HmfVtxLoad	reads the VTX1 chunk	likely
+func_800100EC_main	HmfMaterialLoad	reads the MAT1 chunk	likely
+func_8001052C_main	HmfAttributeLoad	reads the ATR1 chunk	likely
+func_8001073C_main	HmfMotionLoad	reads one motion record	likely
+func_80010A38_main	HmfChunkFind	searches for a four character tag	sure
+func_80010AC8_main	HmfChunkNext	skips a chunk by its size, keeping 2 byte alignment	likely
+func_80010AF8_main	HmfFaceListLoad	builds an object's faces and bounding box	likely
+func_80010EB0_main	HmfFaceLoad	unpacks one face record	likely
+func_8001116C_main	HmfFaceNormalMake	normal of three points scaled to 127	sure
+func_80011334_main	HmfStringGet	copies a name from STRG and returns its hash	likely
+func_80011460_main	HmfStringHash	sum of character times position	sure
+func_800114C0_main	HmfShapeLoad	reads the DISP chunks	likely
+func_80011874_main	HmfShapeMotionLoad	reads the shape tracks of MTN1	likely
+func_80011B94_main	HmfPointLoad	reads one 0x61 record	likely
+func_80011C40_main	HmfCameraLoad	reads the camera record	likely
+func_80011F9C_main	HmfModeLoad	reads the MODE chunk	likely
+func_8001203C_main	HmfLightLoad	reads one 0x3B record	likely

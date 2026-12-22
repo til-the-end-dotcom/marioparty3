@@ -1,59 +1,59 @@
 #include "common.h"
 
-extern u8 D_8011C75D_mstory2;
+extern u8 mstory2_VoiceProcWarioData2;
 
-extern s16 D_8011C75A_mstory2;
-extern s16 D_8011C75C_mstory2;
-extern u16 D_8011C75E_mstory2;
-void func_801088A4_mstory2(void);
-void func_80108A3C_mstory2(void);
-void func_80109D04_mstory2(void);
-void func_8010AC1C_mstory2(void);
-void func_8010B7B8_mstory2(void);
-void func_8010C038_mstory2(void);
-void func_8010C1E4_mstory2(void);
-void func_8010C398_mstory2(void);
-void func_80105FBC_mstory2(void);
+extern s16 mstory2_SceneWarioData1;
+extern s16 mstory2_SceneWarioData2;
+extern u16 mstory2_SceneWarioData3;
+void mstory2_VoiceProcWario(void);
+void mstory2_ScriptProcWario(void);
+void mstory2_PlayerProcWario(void);
+void mstory2_RivalProcWario(void);
+void mstory2_TumbleProcWario(void);
+void mstory2_StarProcWario(void);
+void mstory2_StarFloatWario(void);
+void mstory2_SpotProcWario(void);
+void mstory2_MesWinCreate(void);
 
-extern s16 D_8011C83A_mstory2;
-extern s16 D_8011C83C_mstory2;
-extern u16 D_8011C83E_mstory2;
-void func_8010D224_mstory2(void);
-void func_8010D3BC_mstory2(void);
-void func_8010E9E0_mstory2(void);
-void func_8010F8F8_mstory2(void);
-void func_801103E4_mstory2(void);
-void func_80110C64_mstory2(void);
-void func_80110E10_mstory2(void);
-void func_80111024_mstory2(void);
+extern s16 mstory2_SceneYoshiData1;
+extern s16 mstory2_SceneYoshiData2;
+extern u16 mstory2_SceneYoshiData3;
+void mstory2_VoiceProcYoshi(void);
+void mstory2_ScriptProcYoshi(void);
+void mstory2_PlayerProcYoshi(void);
+void mstory2_RivalProcYoshi(void);
+void mstory2_TumbleProcYoshi(void);
+void mstory2_StarProcYoshi(void);
+void mstory2_StarFloatYoshi(void);
+void mstory2_SpotProcYoshi(void);
 
-extern s16 D_8011C91A_mstory2;
-extern s16 D_8011C91C_mstory2;
-extern u16 D_8011C91E_mstory2;
-void func_80111EB4_mstory2(void);
-void func_8011204C_mstory2(void);
-void func_80113670_mstory2(void);
-void func_80114588_mstory2(void);
-void func_8011509C_mstory2(void);
-void func_8011591C_mstory2(void);
-void func_80115AC8_mstory2(void);
-void func_80115CDC_mstory2(void);
+extern s16 mstory2_SceneDKData1;
+extern s16 mstory2_SceneDKData2;
+extern u16 mstory2_SceneDKData3;
+void mstory2_VoiceProcDK(void);
+void mstory2_ScriptProcDK(void);
+void mstory2_PlayerProcDK(void);
+void mstory2_RivalProcDK(void);
+void mstory2_TumbleProcDK(void);
+void mstory2_StarProcDK(void);
+void mstory2_StarFloatDK(void);
+void mstory2_SpotProcDK(void);
 
 typedef struct MStoryVec4 {
     Vec v[4];
 } MStoryVec4;
-extern MStoryVec4 D_8011BEB0_mstory2;
-void func_801060A4_mstory2(void);
-void func_801060D4_mstory2(void);
-void func_801060F8_mstory2(s32);
-void func_8010614C_mstory2(s32);
-void func_80108C40_mstory2(void);
+extern MStoryVec4 mstory2_ScriptOpenWarioData1;
+void mstory2_MesWinShow(void);
+void mstory2_MesWinHide(void);
+void mstory2_MesSay(s32);
+void mstory2_MesSayName(s32);
+void mstory2_ScriptMainWario(void);
 
-void func_80111EAC_mstory2();
+void mstory2_IdleStepDK();
 
-void func_8010D21C_mstory2();
+void mstory2_IdleStepYoshi();
 
-void func_8010889C_mstory2();
+void mstory2_IdleStepWario();
 
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
@@ -67,44 +67,44 @@ typedef struct SplinePath {
 } SplinePath;
 
 struct UnkBufferHeader;
-extern Vec D_8011BB90_mstory2[];
-extern Vec D_8011BBC0_mstory2[];
-extern Vec D_8011BC08_mstory2;
-extern Vec D_8011BC14_mstory2;
-extern Vec D_8011BC20_mstory2;
-extern Vec D_8011BC2C_mstory2;
-extern Vec D_8011BC5C_mstory2;
-extern Vec D_8011BC68_mstory2;
-extern Vec D_8011BC74_mstory2;
-extern s16 D_8011C900_mstory2[];
-extern s16 D_8011C904_mstory2;
-extern s16 D_8011C906_mstory2;
-extern u8 D_8011C91F_mstory2;
+extern Vec mstory2_ScriptMainDKData1[];
+extern Vec mstory2_ScriptMainDKData2[];
+extern Vec mstory2_ScriptMainDKData3;
+extern Vec mstory2_ScriptMainDKData4;
+extern Vec mstory2_ScriptMainDKData5;
+extern Vec mstory2_ScriptMainDKData6;
+extern Vec mstory2_ScriptMainDKData7;
+extern Vec mstory2_ScriptMainDKData8;
+extern Vec mstory2_ScriptMainDKData9;
+extern s16 mstory2_ScriptMainDKData10[];
+extern s16 mstory2_ScriptMainDKData11;
+extern s16 mstory2_ScriptMainDKData12;
+extern u8 mstory2_VoiceProcDKData3;
 void HuParticleFlagSet(s16, s32, s32);
-void func_80107824_mstory2(omObjData *, Vec *, s32, s32);
-struct UnkBufferHeader *func_801111A0_mstory2(Vec *, s16);
-void func_801114A4_mstory2(struct UnkBufferHeader *, f32, Vec *);
-void func_80111D4C_mstory2(struct UnkBufferHeader *);
-void func_80106D58_mstory2(s16, s16, s16);
-void func_80106E2C_mstory2(omObjData *, Vec *, s32);
-void func_801072AC_mstory2(s16);
-void func_8010622C_mstory2(void);
-void func_80105EA4_mstory2(void);
-void func_80113C04_mstory2();
-void func_80113D20_mstory2();
-void func_801153B0_mstory2();
-void func_80115C0C_mstory2();
-void func_80114AA4_mstory2();
-void func_801155E8_mstory2();
-void func_80115C2C_mstory2();
-void func_801158FC_mstory2();
-void func_801156A8_mstory2();
-void func_80115C7C_mstory2();
-void func_801140F0_mstory2();
-void func_80114B94_mstory2();
-void func_8011435C_mstory2();
-void func_80114E00_mstory2();
-void func_8011501C_mstory2();
+void mstory2_ObjMoveArc(omObjData *, Vec *, s32, s32);
+struct UnkBufferHeader *mstory2_PathCreateSceneYoshi(Vec *, s16);
+void mstory2_PathEvalSceneYoshi(struct UnkBufferHeader *, f32, Vec *);
+void mstory2_PathFreeSceneYoshi(struct UnkBufferHeader *);
+void mstory2_ModelFaceSet(s16, s16, s16);
+void mstory2_ObjMoveTo(omObjData *, Vec *, s32);
+void mstory2_MotionEndWait(s16);
+void mstory2_TransitionStart(void);
+void mstory2_ExitSetA(void);
+void mstory2_PlayerHoldItemDK();
+void mstory2_PlayerActADK();
+void mstory2_TumbleMoveToDK();
+void mstory2_StarFaceRivalDK();
+void mstory2_RivalStepUpDK();
+void mstory2_TumbleDescendDK();
+void mstory2_StarTurnADK();
+void mstory2_TumbleFacePlayerDK();
+void mstory2_TumbleMoveAwayDK();
+void mstory2_StarTurnBDK();
+void mstory2_PlayerMoveADK();
+void mstory2_RivalMoveADK();
+void mstory2_PlayerMoveBDK();
+void mstory2_RivalMoveBDK();
+void mstory2_RivalActDK();
 
 struct UnkBufferHeader;
 typedef struct MStory2Cast {
@@ -114,116 +114,116 @@ typedef struct MStory2Cast {
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
 } MStory2Cast; // sizeof 0x14
-extern Vec D_8011BA70_mstory2[];
-extern Vec D_8011BAA0_mstory2[];
-extern Vec D_8011BAE8_mstory2;
-extern Vec D_8011BAF4_mstory2;
-extern Vec D_8011BB00_mstory2;
-extern Vec D_8011BB0C_mstory2;
-extern Vec D_8011BB3C_mstory2;
-extern Vec D_8011BB48_mstory2;
-extern Vec D_8011BB54_mstory2;
-extern s16 D_8011C820_mstory2[];
-extern s16 D_8011C824_mstory2;
-extern s16 D_8011C826_mstory2;
-extern u8 D_8011C83F_mstory2;
-struct UnkBufferHeader *func_8010C510_mstory2(Vec *, s16);
-void func_8010C814_mstory2(struct UnkBufferHeader *, f32, Vec *);
-void func_8010D0BC_mstory2(struct UnkBufferHeader *);
-void func_8010EF74_mstory2();
-void func_8010F090_mstory2();
-void func_801106F8_mstory2();
-void func_80110F54_mstory2();
-void func_8010FDEC_mstory2();
-void func_80110930_mstory2();
-void func_80110F74_mstory2();
-void func_80110C44_mstory2();
-void func_801109F0_mstory2();
-void func_80110FC4_mstory2();
-void func_8010F460_mstory2();
-void func_8010FEDC_mstory2();
-void func_8010F6CC_mstory2();
-void func_80110148_mstory2();
-void func_80110364_mstory2();
+extern Vec mstory2_ScriptMainYoshiData1[];
+extern Vec mstory2_ScriptMainYoshiData2[];
+extern Vec mstory2_ScriptMainYoshiData3;
+extern Vec mstory2_ScriptMainYoshiData4;
+extern Vec mstory2_ScriptMainYoshiData5;
+extern Vec mstory2_ScriptMainYoshiData6;
+extern Vec mstory2_ScriptMainYoshiData7;
+extern Vec mstory2_ScriptMainYoshiData8;
+extern Vec mstory2_ScriptMainYoshiData9;
+extern s16 mstory2_ScriptMainYoshiData10[];
+extern s16 mstory2_ScriptMainYoshiData11;
+extern s16 mstory2_ScriptMainYoshiData12;
+extern u8 mstory2_VoiceProcYoshiData3;
+struct UnkBufferHeader *mstory2_PathCreateSceneWario(Vec *, s16);
+void mstory2_PathEvalSceneWario(struct UnkBufferHeader *, f32, Vec *);
+void mstory2_PathFreeSceneWario(struct UnkBufferHeader *);
+void mstory2_PlayerHoldItemYoshi();
+void mstory2_PlayerActAYoshi();
+void mstory2_TumbleMoveToYoshi();
+void mstory2_StarFaceRivalYoshi();
+void mstory2_RivalStepUpYoshi();
+void mstory2_TumbleDescendYoshi();
+void mstory2_StarTurnAYoshi();
+void mstory2_TumbleFacePlayerYoshi();
+void mstory2_TumbleMoveAwayYoshi();
+void mstory2_StarTurnBYoshi();
+void mstory2_PlayerMoveAYoshi();
+void mstory2_RivalMoveAYoshi();
+void mstory2_PlayerMoveBYoshi();
+void mstory2_RivalMoveBYoshi();
+void mstory2_RivalActYoshi();
 
-extern s32 D_8011B94C_mstory2;
-extern s16 D_8011B946_mstory2;
-extern u16 D_8011C646_mstory2;
-extern s16 D_8011C644_mstory2;
-extern s16 D_8011C648_mstory2;
-extern MStory2Cast D_8011C680_mstory2[];
-extern omObjData *D_8011C694_mstory2;
-extern s32 D_8011C774_mstory2;
-extern MStory2Cast D_8011C760_mstory2[];
-extern MStory2Cast D_8011C840_mstory2[];
-extern s32 D_8011C854_mstory2;
-extern s32 D_8011C920_mstory2;
-extern s32 D_8011C934_mstory2;
+extern s32 mstory2_MapShowStartData1;
+extern s16 mstory2_MainUpdateData1;
+extern u16 mstory2_BlackSpr;
+extern s16 mstory2_MesWin;
+extern s16 mstory2_TransitionModel;
+extern MStory2Cast mstory2_VoiceProcWarioData1[];
+extern omObjData *mstory2_PlayerFaceRivalWarioData1;
+extern s32 mstory2_PlayerFaceRivalYoshiData1;
+extern MStory2Cast mstory2_VoiceProcYoshiData1[];
+extern MStory2Cast mstory2_VoiceProcDKData1[];
+extern s32 mstory2_PlayerFaceRivalDKData1;
+extern s32 mstory2_VoiceProcPeachData1;
+extern s32 mstory2_PlayerFaceRivalPeachData1;
 
-void func_801076DC_mstory2(omObjData *arg0, omObjData *arg1);
+void mstory2_ObjFace(omObjData *arg0, omObjData *arg1);
 
-void func_80105C1C_mstory2(void);
+void mstory2_SceneSetup(void);
 
-void func_80106E48_mstory2(omObjData *, Vec *, s32, s32);
+void mstory2_ObjMoveToEx(omObjData *, Vec *, s32, s32);
 
 extern u16 D_800D530C_main;
 
-void func_80105F4C_mstory2(omObjData *);
+void mstory2_ExitStart(omObjData *);
 
-void func_801070D8_mstory2(omObjData *, Vec *, s32);
+void mstory2_ObjRotTo(omObjData *, Vec *, s32);
 
-extern s32 D_8011C674_mstory2;
-void func_801064AC_mstory2(void);
+extern s32 mstory2_MapShowStartData2;
+void mstory2_MapShowProc(void);
 
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
 } UnkBufferHeader;
 
-extern Vec D_8011C000_mstory2;
-extern void (*D_8011C6C0_mstory2)(void);
-void func_8010889C_mstory2(void);
+extern Vec mstory2_PlayerMoveBWarioData1;
+extern void (*mstory2_StarTurnAWarioData1)(void);
+void mstory2_IdleStepWario(void);
 
-extern Vec D_8011C1E0_mstory2;
-extern void (*D_8011C7A0_mstory2)(void);
-void func_8010D21C_mstory2(void);
+extern Vec mstory2_PlayerMoveBYoshiData1;
+extern void (*mstory2_StarTurnAYoshiData1)(void);
+void mstory2_IdleStepYoshi(void);
 
-extern Vec D_8011C3CC_mstory2;
-extern void (*D_8011C880_mstory2)(void);
-void func_80111EAC_mstory2(void);
+extern Vec mstory2_PlayerMoveBDKData1;
+extern void (*mstory2_StarTurnADKData1)(void);
+void mstory2_IdleStepDK(void);
 
-extern Vec D_8011C5B8_mstory2;
-extern void (*D_8011C960_mstory2)(void);
-void func_80116B6C_mstory2(void);
+extern Vec mstory2_PlayerMoveBPeachData1;
+extern void (*mstory2_StarTurnAPeachData1)(void);
+void mstory2_IdleStepPeach(void);
 
-extern void (*D_8011C6AC_mstory2)(void);
+extern void (*mstory2_TumbleDescendWarioData1)(void);
 
-extern void (*D_8011C78C_mstory2)(void);
+extern void (*mstory2_TumbleDescendYoshiData1)(void);
 
-extern void (*D_8011C86C_mstory2)(void);
+extern void (*mstory2_TumbleDescendDKData1)(void);
 
-extern void (*D_8011C94C_mstory2)(void);
+extern void (*mstory2_TumbleDescendPeachData1)(void);
 
-void func_80105EC4_mstory2();
+void mstory2_ExitUpdate();
 
-s32 func_801072F8_mstory2(s16 model);
+s32 mstory2_MotionEndCheck(s16 model);
 
 typedef struct StoryObjState {
     omObjData *obj;
     void (*func)(omObjData *);
     s32 unk_08;
 } StoryObjState;
-extern StoryObjState D_8011C6E4_mstory2;
-void func_80108AB0_mstory2(omObjData *);
+extern StoryObjState mstory2_ScriptProcWarioData1;
+void mstory2_ScriptOpenWario(omObjData *);
 
-extern StoryObjState D_8011C7C4_mstory2;
-void func_8010D430_mstory2(omObjData *);
+extern StoryObjState mstory2_ScriptProcYoshiData1;
+void mstory2_ScriptOpenYoshi(omObjData *);
 
-extern StoryObjState D_8011C8A4_mstory2;
-void func_801120C0_mstory2(omObjData *);
+extern StoryObjState mstory2_ScriptProcDKData1;
+void mstory2_ScriptOpenDK(omObjData *);
 
-extern StoryObjState D_8011C984_mstory2;
-void func_80116D80_mstory2(omObjData *);
+extern StoryObjState mstory2_ScriptProcPeachData1;
+void mstory2_ScriptOpenPeach(omObjData *);
 
 void espAttrSet(u16, u16);
 
@@ -232,34 +232,34 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} D_8011C6BC_mstory2;
-extern s16 D_8011C748_mstory2;
+} mstory2_StarProcWarioData2;
+extern s16 mstory2_ScriptMainWarioData12;
 
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} D_8011C79C_mstory2;
-extern s16 D_8011C828_mstory2;
+} mstory2_StarProcYoshiData2;
+extern s16 mstory2_ScriptMainYoshiData13;
 
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} D_8011C87C_mstory2;
-extern s16 D_8011C908_mstory2;
+} mstory2_StarProcDKData2;
+extern s16 mstory2_ScriptMainDKData13;
 
-extern omObjData *D_8011C95C_mstory2;
-extern s16 D_8011C9E8_mstory2;
+extern omObjData *mstory2_StarProcPeachData2;
+extern s16 mstory2_ScriptMainPeachData13;
 
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
-extern Vec D_8011B920_mstory2;
-extern Vec D_8011B92C_mstory2;
-extern Vec D_8011B938_mstory2;
+extern Vec mstory2_CameraApplyData1;
+extern Vec mstory2_CameraApplyData2;
+extern Vec mstory2_CameraApplyData3;
 
 extern HmfModel *HmfModelData;
 
@@ -279,74 +279,80 @@ typedef struct MStory2Actor {
     /* 0x04 */ char unk04[0x14];
     /* 0x18 */ void (*func)(void);
 } MStory2Actor;
-extern Vec D_8011C228_mstory2;
-extern MStory2Actor D_8011C788_mstory2;
+extern Vec mstory2_StarTurnBYoshiData1;
+extern MStory2Actor mstory2_StarTurnBYoshiData2;
 
-extern Vec D_8011C414_mstory2;
-extern MStory2Actor D_8011C868_mstory2;
+extern Vec mstory2_StarTurnBDKData1;
+extern MStory2Actor mstory2_StarTurnBDKData2;
 
-extern Vec D_8011C600_mstory2;
-extern MStory2Actor D_8011C948_mstory2;
+extern Vec mstory2_StarTurnBPeachData1;
+extern MStory2Actor mstory2_StarTurnBPeachData2;
 
-extern void (*D_8011C698_mstory2)(void);
+extern void (*mstory2_RivalActWarioData1)(void);
 
-extern void (*D_8011C778_mstory2)(void);
+extern void (*mstory2_RivalActYoshiData1)(void);
 
-extern void (*D_8011C858_mstory2)(void);
+extern void (*mstory2_RivalActDKData1)(void);
 
-extern void (*D_8011C938_mstory2)(void);
+extern void (*mstory2_RivalActPeachData1)(void);
 
 typedef struct MStory2ObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(omObjData *);
     /* 0x08 */ s32 unk08;
 } MStory2ObjCtl;
-extern MStory2ObjCtl D_8011CA38_mstory2;
-void func_8011AC10_mstory2(omObjData *);
-void func_8011AC08_mstory2(void);
+extern MStory2ObjCtl mstory2_EndScriptProcData1;
+void mstory2_EndAsk(omObjData *);
+void mstory2_EndScriptKill(void);
 
-extern s16 D_8011B948_mstory2;
-extern s16 D_8011C640_mstory2;
+extern s16 mstory2_MainUpdateData2;
+extern s16 mstory2_SceneSetupData4;
 void MgStoryNextGoto(void);
 void SLSaveCommon(s32);
 
-void func_801059A0_mstory2(void) {
-    func_80105C1C_mstory2();
+// Overlay entry point.
+void mstory2_OvlEntry(void) {
+    mstory2_SceneSetup();
 }
 
-void func_801059BC_mstory2(void) {
+// Set the light color.
+void mstory2_LightSet(void) {
     HmfLightColorSet(1, 0xFFU, 0xFFU, 0xFFU);
 }
 
-void func_801059E4_mstory2(void) {
-    D_800CE17C_main[0] = D_8011B920_mstory2.x;
-    D_800CE17C_main[1] = D_8011B920_mstory2.z;
+// Copy the view values to the camera.
+void mstory2_CameraApply(void) {
+    D_800CE17C_main[0] = mstory2_CameraApplyData1.x;
+    D_800CE17C_main[1] = mstory2_CameraApplyData1.z;
     D_800CE17C_main[-1] = 0.0f;
     D_800CE17C_main[2] = 35.0f;
     D_800CE17C_main[3] = D_800D5210_main;
     D_800CE17C_main[4] = D_800CB890_main;
-    Hu3DCamSetPositionOrientation(0, &D_8011B920_mstory2, &D_8011B92C_mstory2, &D_8011B938_mstory2);
+    Hu3DCamSetPositionOrientation(0, &mstory2_CameraApplyData1, &mstory2_CameraApplyData2, &mstory2_CameraApplyData3);
     Hu3DCamUpdateMtx(0);
 }
 
-void func_80105A64_mstory2(void) {
+// Set up the screen and camera.
+void mstory2_CameraInit(void) {
     omObjData *obj;
 
     omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 35.0f, 80.0f, 8000.0f);
-    obj = omAddObj(0x7FDA, 0, 0, -1, (void (*)(omObjData *))func_801059E4_mstory2);
+    obj = omAddObj(0x7FDA, 0, 0, -1, (void (*)(omObjData *))mstory2_CameraApply);
     omSetStatBit(obj, 0xA0);
-    ((void (*)(omObjData *))func_801059E4_mstory2)(obj);
+    ((void (*)(omObjData *))mstory2_CameraApply)(obj);
 }
 
-void func_80105B44_mstory2(void) {
+// Start the camera object.
+void mstory2_ObjectsInit(void) {
     HuWinInit();
 }
 
-extern s16 D_8011CA80_mstory2[];
-void func_80105B60_mstory2(void) {
+extern s16 mstory2_PlayerOrderMakeData1[];
+// List the players in group order.
+void mstory2_PlayerOrderMake(void) {
     s16 g;
     s16 p;
     s16 n;
@@ -355,7 +361,7 @@ void func_80105B60_mstory2(void) {
     for (g = 0; g < 4; g++) {
         for (p = 0; p < 4; p++) {
             if (g == GwPlayer[p].group) {
-                D_8011CA80_mstory2[n++] = p;
+                mstory2_PlayerOrderMakeData1[n++] = p;
             }
             if (n >= 4) {
                 break;
@@ -367,63 +373,65 @@ void func_80105B60_mstory2(void) {
     }
 }
 
-extern const s32 D_8011BDF4_mstory2[];
-extern void (*const D_8011BDE0_mstory2[])(void);
-extern s16 D_8011B944_mstory2;
-extern s16 D_8011C642_mstory2;
-void func_80105DB4_mstory2(omObjData *obj);
-void func_80105F94_mstory2();
-void func_80105C1C_mstory2(void) {
+extern const s32 mstory2_SceneSetupData3[];
+extern void (*const mstory2_SceneSetupData2[])(void);
+extern s16 mstory2_SceneSetupData1;
+extern s16 mstory2_SceneSetupData5;
+void mstory2_MainUpdate(omObjData *obj);
+void mstory2_ExitWatch();
+// Set up everything and start the scene for the current opponent.
+void mstory2_SceneSetup(void) {
     HmfSprInit(0x20);
     omInitObjMan(0x20, 0x20);
-    func_801059BC_mstory2();
-    func_80105A64_mstory2();
-    func_80105B44_mstory2();
-    func_80105B60_mstory2();
-    D_8011C640_mstory2 = GwPlayer[0].coin;
-    if (D_8011C640_mstory2 >= 5) {
-        D_8011C640_mstory2 = 4;
+    mstory2_LightSet();
+    mstory2_CameraInit();
+    mstory2_ObjectsInit();
+    mstory2_PlayerOrderMake();
+    mstory2_SceneSetupData4 = GwPlayer[0].coin;
+    if (mstory2_SceneSetupData4 >= 5) {
+        mstory2_SceneSetupData4 = 4;
     }
-    omAddObj(0, 0, 0, -1, func_80105DB4_mstory2);
-    omAddObj(0, 0, 0, -1, func_80105F94_mstory2);
-    func_801063B0_mstory2();
-    if (D_8011C640_mstory2 != 0) {
-        if (_CheckFlag(D_8011BDF4_mstory2[D_8011C640_mstory2]) != 0) {
-            D_8011B944_mstory2 = 1;
+    omAddObj(0, 0, 0, -1, mstory2_MainUpdate);
+    omAddObj(0, 0, 0, -1, mstory2_ExitWatch);
+    mstory2_TransitionCreate();
+    if (mstory2_SceneSetupData4 != 0) {
+        if (_CheckFlag(mstory2_SceneSetupData3[mstory2_SceneSetupData4]) != 0) {
+            mstory2_SceneSetupData1 = 1;
         } else {
-            _SetFlag(D_8011BDF4_mstory2[D_8011C640_mstory2]);
+            _SetFlag(mstory2_SceneSetupData3[mstory2_SceneSetupData4]);
         }
     }
-    for (D_8011C642_mstory2 = 0; D_8011C642_mstory2 < 4; D_8011C642_mstory2++) {
-        if (CheckControllerRead(D_8011C642_mstory2) != 0) {
+    for (mstory2_SceneSetupData5 = 0; mstory2_SceneSetupData5 < 4; mstory2_SceneSetupData5++) {
+        if (CheckControllerRead(mstory2_SceneSetupData5) != 0) {
             break;
         }
     }
-    if (D_8011C642_mstory2 >= 4) {
-        D_8011C642_mstory2 = 0;
+    if (mstory2_SceneSetupData5 >= 4) {
+        mstory2_SceneSetupData5 = 0;
     }
-    D_8011BDE0_mstory2[D_8011C640_mstory2]();
+    mstory2_SceneSetupData2[mstory2_SceneSetupData4]();
     WipeCreateIn(2, 0x10);
 }
 
-void func_8011AAE0_mstory2(void);
-void func_8010876C_mstory2(void);
-void func_8010D0EC_mstory2(void);
-void func_80111D7C_mstory2(void);
-void func_80116A3C_mstory2(void);
-void (*const D_8011BDE0_mstory2[])(void) = {
-    func_8011AAE0_mstory2, func_8010876C_mstory2, func_8010D0EC_mstory2, func_80111D7C_mstory2,
-    func_80116A3C_mstory2,
+void mstory2_SceneEnd(void);
+void mstory2_SceneWario(void);
+void mstory2_SceneYoshi(void);
+void mstory2_SceneDK(void);
+void mstory2_ScenePeach(void);
+void (*const mstory2_SceneSetupData2[])(void) = {
+    mstory2_SceneEnd, mstory2_SceneWario, mstory2_SceneYoshi, mstory2_SceneDK,
+    mstory2_ScenePeach,
 };
 
-const s32 D_8011BDF4_mstory2[] = { -1, 51, 53, 55, 57 };
+const s32 mstory2_SceneSetupData3[] = { -1, 51, 53, 55, 57 };
 
-void func_80105DB4_mstory2(omObjData *obj) {
-    s16 next = D_8011B946_mstory2;
+// Count the scene through its fade and start states.
+void mstory2_MainUpdate(omObjData *obj) {
+    s16 next = mstory2_MainUpdateData1;
 
-    switch (D_8011B946_mstory2) {
+    switch (mstory2_MainUpdateData1) {
         case 0:
-            HuAudSeqPlay(D_8011C640_mstory2 == 0 ? 0x2C : 0x26);
+            HuAudSeqPlay(mstory2_SceneSetupData4 == 0 ? 0x2C : 0x26);
             next++;
             break;
         case 1:
@@ -432,169 +440,188 @@ void func_80105DB4_mstory2(omObjData *obj) {
             }
             break;
         case 2:
-            if (D_8011C640_mstory2 != 0 && D_8011B944_mstory2 == 1 && (D_800D5558_main[D_8011C642_mstory2] & 0x1000)) {
+            if (mstory2_SceneSetupData4 != 0 && mstory2_SceneSetupData1 == 1 && (D_800D5558_main[mstory2_SceneSetupData5] & 0x1000)) {
                 next++;
             }
             break;
         case 4:
-            D_8011B948_mstory2 = 1;
+            mstory2_MainUpdateData2 = 1;
         case 3:
         default:
-            obj->func = func_80105F4C_mstory2;
+            obj->func = mstory2_ExitStart;
             break;
     }
-    D_8011B946_mstory2 = next;
+    mstory2_MainUpdateData1 = next;
 }
 
-void func_80105EA4_mstory2(void) {
-    D_8011B946_mstory2 = 3;
+// Request the first way of leaving.
+void mstory2_ExitSetA(void) {
+    mstory2_MainUpdateData1 = 3;
 }
 
-void func_80105EB4_mstory2(void) {
-    D_8011B946_mstory2 = 4;
+// Request the second way of leaving.
+void mstory2_ExitSetB(void) {
+    mstory2_MainUpdateData1 = 4;
 }
 
-void func_80105EC4_mstory2(void) {
+// Leave the overlay once the fade is done.
+void mstory2_ExitUpdate(void) {
     if (WipeStatGet() != 1) {
         osViBlack(0);
         HuWinAllKill();
-        if (D_8011B948_mstory2 == 0) {
-            if (D_8011C640_mstory2 != 0) {
+        if (mstory2_MainUpdateData2 == 0) {
+            if (mstory2_SceneSetupData4 != 0) {
                 SLSaveCommon(1);
             }
             omOvlReturnEx(1);
-        } else if (D_8011B948_mstory2 == 1) {
+        } else if (mstory2_MainUpdateData2 == 1) {
             MgStoryNextGoto();
         }
     }
 }
 
-void func_80105F4C_mstory2(omObjData *obj) {
+// Start fading out.
+void mstory2_ExitStart(omObjData *obj) {
     WipeCreateOut(2, 20);
     HuAudSeqFadeOut(30);
     HuAudFXFadeOutAll(30);
-    obj->func = func_80105EC4_mstory2;
+    obj->func = mstory2_ExitUpdate;
 }
 
-void func_80105F94_mstory2(omObjData *arg0) {
+// Start the exit when another part of the game asks for it.
+void mstory2_ExitWatch(omObjData *arg0) {
     if (D_800D530C_main == 1) {
-        arg0->func = func_80105F4C_mstory2;
+        arg0->func = mstory2_ExitStart;
     }
 }
 
 typedef struct {
     s16 v[4];
-} func_80105FBC_mstory2S4;
+} MesWinBytes4;
 typedef struct {
-    func_80105FBC_mstory2S4 a;
-    func_80105FBC_mstory2S4 b;
-} func_80105FBC_mstory2S8;
-extern const func_80105FBC_mstory2S4 D_8011BE1C_mstory2;
-extern const func_80105FBC_mstory2S4 D_8011BE24_mstory2;
-void func_80105FBC_mstory2(void) {
-    func_80105FBC_mstory2S8 t;
+    MesWinBytes4 a;
+    MesWinBytes4 b;
+} MesWinBytes8;
+extern const MesWinBytes4 mstory2_MesWinCreateData1;
+extern const MesWinBytes4 mstory2_MesWinCreateData2;
+// Create the message window.
+void mstory2_MesWinCreate(void) {
+    MesWinBytes8 t;
 
-    t.a = D_8011BE1C_mstory2;
-    t.b = D_8011BE24_mstory2;
-    D_8011C644_mstory2 = HuWinStyledCreate(0xA0, 0xC2, 0x14);
-    t.a.v[D_8011C642_mstory2] = -1;
-    HuWinAttrChange(D_8011C644_mstory2, 2, 0);
-    HuWinPadMaskSet(D_8011C644_mstory2, t.b.v[D_8011C642_mstory2]);
+    t.a = mstory2_MesWinCreateData1;
+    t.b = mstory2_MesWinCreateData2;
+    mstory2_MesWin = HuWinStyledCreate(0xA0, 0xC2, 0x14);
+    t.a.v[mstory2_SceneSetupData5] = -1;
+    HuWinAttrChange(mstory2_MesWin, 2, 0);
+    HuWinPadMaskSet(mstory2_MesWin, t.b.v[mstory2_SceneSetupData5]);
     HuWinComKeyGet(t.a.v[0], t.a.v[1], t.a.v[2], t.a.v[3]);
 }
 
-void func_801060A4_mstory2(void) {
-    HuWinMesClear(D_8011C644_mstory2);
-    HuWinStyledOpen(D_8011C644_mstory2, 1);
+// Open the message window.
+void mstory2_MesWinShow(void) {
+    HuWinMesClear(mstory2_MesWin);
+    HuWinStyledOpen(mstory2_MesWin, 1);
 }
 
-void func_801060D4_mstory2(void) {
-    HuWinStyledClose(D_8011C644_mstory2, 1);
+// Close the message window.
+void mstory2_MesWinHide(void) {
+    HuWinStyledClose(mstory2_MesWin, 1);
 }
 
-void func_801060F8_mstory2(s32 mesNo) {
-    HuWinMesSet(D_8011C644_mstory2, mesNo, -1, -1);
-    while (HuWinStatGet(D_8011C644_mstory2) != 0) {
+// Show a message and wait for it.
+void mstory2_MesSay(s32 mesNo) {
+    HuWinMesSet(mstory2_MesWin, mesNo, -1, -1);
+    while (HuWinStatGet(mstory2_MesWin) != 0) {
         HuPrcVSleep();
     }
 }
 
-void func_8010614C_mstory2(s32 mess) {
-    HuWinMesSet(D_8011C644_mstory2, mess, -1, -1);
-    HuWinInsertMesSet(D_8011C644_mstory2, GwStory.unk1 + 0x1C00, 0);
-    while (HuWinStatGet(D_8011C644_mstory2) != 0) {
+// Show a message with the character name filled in.
+void mstory2_MesSayName(s32 mess) {
+    HuWinMesSet(mstory2_MesWin, mess, -1, -1);
+    HuWinInsertMesSet(mstory2_MesWin, GwStory.unk1 + 0x1C00, 0);
+    while (HuWinStatGet(mstory2_MesWin) != 0) {
         HuPrcVSleep();
     }
 }
 
-s16 func_801061BC_mstory2(void) {
-    return HuWinChoiceWait(D_8011C644_mstory2, 0, 1);
+// Return the choice the player made.
+s16 mstory2_MesChoiceGet(void) {
+    return HuWinChoiceWait(mstory2_MesWin, 0, 1);
 }
 
-void func_801061EC_mstory2(void) {
-    espDispOn(D_8011C646_mstory2);
+// Show the dark sprite.
+void mstory2_BlackDispOn(void) {
+    espDispOn(mstory2_BlackSpr);
 }
 
-void func_8010620C_mstory2(void) {
-    espDispOff(D_8011C646_mstory2);
+// Hide the dark sprite.
+void mstory2_BlackDispOff(void) {
+    espDispOff(mstory2_BlackSpr);
 }
 
-void func_8010622C_mstory2(void) {
+// Play the transition model from its start.
+void mstory2_TransitionStart(void) {
     HuAudFXPlay(0x216);
-    Hu3DMotionAttrChange(D_8011C648_mstory2, 4, 0);
-    Hu3DMotionAttrChange(D_8011C648_mstory2, 1, 0);
-    Hu3DMotionTimeSet((s32)D_8011C648_mstory2, 0.0f);
-    Hu3DMotionSpeedSet(D_8011C648_mstory2, 2.0f);
+    Hu3DMotionAttrChange(mstory2_TransitionModel, 4, 0);
+    Hu3DMotionAttrChange(mstory2_TransitionModel, 1, 0);
+    Hu3DMotionTimeSet((s32)mstory2_TransitionModel, 0.0f);
+    Hu3DMotionSpeedSet(mstory2_TransitionModel, 2.0f);
 }
 
-void func_80106290_mstory2(void) {
-    Hu3DMotionAttrChange(D_8011C648_mstory2, 4, 4);
-    Hu3DMotionAttrChange(D_8011C648_mstory2, 1, 0);
-    Hu3DMotionTimeSet((s32)D_8011C648_mstory2, HmfModelData[D_8011C648_mstory2].unk40);
+// Hold the transition model at its end.
+void mstory2_TransitionEnd(void) {
+    Hu3DMotionAttrChange(mstory2_TransitionModel, 4, 4);
+    Hu3DMotionAttrChange(mstory2_TransitionModel, 1, 0);
+    Hu3DMotionTimeSet((s32)mstory2_TransitionModel, HmfModelData[mstory2_TransitionModel].unk40);
 }
 
-void func_801062F4_mstory2(void) {
+// Turn the transition model away.
+void mstory2_TransitionSpin(void) {
     s16 i;
 
     i = 0;
-    HmfModelData[D_8011C648_mstory2].rot.y += -10.6f;
+    HmfModelData[mstory2_TransitionModel].rot.y += -10.6f;
     for (; i < 5; i++) {
-        HmfModelData[D_8011C648_mstory2].rot.x += 17.84f;
+        HmfModelData[mstory2_TransitionModel].rot.x += 17.84f;
         HuPrcVSleep();
     }
 }
 
-void func_801063B0_mstory2(void) {
-    D_8011C646_mstory2 = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
-    espPosSet(D_8011C646_mstory2, 160, 120);
-    espAttrSet(D_8011C646_mstory2, 0x4000);
-    D_8011C648_mstory2 = ModelRead3(0x1D0014, 0x2B9);
-    Hu3DModelPosSet(D_8011C648_mstory2, 591.7f, -81.0f, -1305.7f);
-    Hu3DMotionAttrChange(D_8011C648_mstory2, 2, 0);
-    Hu3DMotionAttrChange(D_8011C648_mstory2, 1, 1);
+// Create the transition model and sprite.
+void mstory2_TransitionCreate(void) {
+    mstory2_BlackSpr = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
+    espPosSet(mstory2_BlackSpr, 160, 120);
+    espAttrSet(mstory2_BlackSpr, 0x4000);
+    mstory2_TransitionModel = ModelRead3(0x1D0014, 0x2B9);
+    Hu3DModelPosSet(mstory2_TransitionModel, 591.7f, -81.0f, -1305.7f);
+    Hu3DMotionAttrChange(mstory2_TransitionModel, 2, 0);
+    Hu3DMotionAttrChange(mstory2_TransitionModel, 1, 1);
 }
 
-void func_80106470_mstory2(s32 arg0) {
-    D_8011C674_mstory2 = arg0;
-    D_8011B94C_mstory2 = 0;
-    omAddPrcObj(func_801064AC_mstory2, 0x1000, 0x800, 0);
+// Start the picture that points out one of the places.
+void mstory2_MapShowStart(s32 arg0) {
+    mstory2_MapShowStartData2 = arg0;
+    mstory2_MapShowStartData1 = 0;
+    omAddPrcObj(mstory2_MapShowProc, 0x1000, 0x800, 0);
 }
 
-void func_8010620C_mstory2(void);
-void func_801061EC_mstory2(void);
-extern const s32 D_8011BE2C_mstory2[];
-extern const s16 D_8011BE48_mstory2[][2];
-extern s16 D_8011C650_mstory2[];
-extern s16 D_8011C660_mstory2[];
-extern s16 D_8011C670_mstory2;
-void func_80106D50_mstory2(void);
+void mstory2_BlackDispOff(void);
+void mstory2_BlackDispOn(void);
+extern const s32 mstory2_MapShowProcData1[];
+extern const s16 mstory2_MapShowProcData2[][2];
+extern s16 mstory2_MapShowProcData3[];
+extern s16 mstory2_MapShowProcData4[];
+extern s16 mstory2_MapShowProcData5;
+void mstory2_EmptyProc(void);
 void espTPLvlSet(u16, s16);
 void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
 
-void func_801064AC_mstory2(void) {
+// Show the places and highlight the chosen one.
+void mstory2_MapShowProc(void) {
     void *data;
     s32 j;
     s32 k;
@@ -603,126 +630,129 @@ void func_801064AC_mstory2(void) {
     f32 angle;
     f32 alpha;
 
-    D_8011C650_mstory2[0] = InitEspriteSlot(espFileLoad(0x1D0001), 0, 0);
-    espPosSet(D_8011C650_mstory2[0], 0xA0, 0x78);
-    espDispOff(D_8011C650_mstory2[0]);
+    mstory2_MapShowProcData3[0] = InitEspriteSlot(espFileLoad(0x1D0001), 0, 0);
+    espPosSet(mstory2_MapShowProcData3[0], 0xA0, 0x78);
+    espDispOff(mstory2_MapShowProcData3[0]);
     for (j = 0; j < 7; j++) {
-        D_8011C650_mstory2[j + 1] = InitEspriteSlot(espFileLoad(D_8011BE2C_mstory2[j]), 0, 0);
-        espPosSet(D_8011C650_mstory2[j + 1], D_8011BE48_mstory2[j][0] + 0x30, D_8011BE48_mstory2[j][1] + 0x30);
-        espAttrSet(D_8011C650_mstory2[j + 1], 8);
-        espDispOff(D_8011C650_mstory2[j + 1]);
+        mstory2_MapShowProcData3[j + 1] = InitEspriteSlot(espFileLoad(mstory2_MapShowProcData1[j]), 0, 0);
+        espPosSet(mstory2_MapShowProcData3[j + 1], mstory2_MapShowProcData2[j][0] + 0x30, mstory2_MapShowProcData2[j][1] + 0x30);
+        espAttrSet(mstory2_MapShowProcData3[j + 1], 8);
+        espDispOff(mstory2_MapShowProcData3[j + 1]);
     }
     data = DataRead(0x1D0002);
     for (j = 0; j < 8; j++) {
-        D_8011C660_mstory2[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
-        x = D_8011BE48_mstory2[D_8011C674_mstory2][0] + 0x30;
-        y = D_8011BE48_mstory2[D_8011C674_mstory2][1] + 0x30;
+        mstory2_MapShowProcData4[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
+        x = mstory2_MapShowProcData2[mstory2_MapShowStartData2][0] + 0x30;
+        y = mstory2_MapShowProcData2[mstory2_MapShowStartData2][1] + 0x30;
         angle = j * 45.0f;
         x = x + cosdf(angle) * 32.0f;
         y = y - sindf(angle) * 32.0f;
-        espPosSet(D_8011C660_mstory2[j], x, y);
-        espAttrSet(D_8011C660_mstory2[j], 0x1000);
-        espColorSet(D_8011C660_mstory2[j], 0xFF, 0xFF, 0xC0);
-        espAttrSet(D_8011C660_mstory2[j], 8);
-        espScaleSet(D_8011C660_mstory2[j], 1.5f, 1.5f);
-        espTPLvlSet(D_8011C660_mstory2[j], 0xFF);
-        espDispOff(D_8011C660_mstory2[j]);
+        espPosSet(mstory2_MapShowProcData4[j], x, y);
+        espAttrSet(mstory2_MapShowProcData4[j], 0x1000);
+        espColorSet(mstory2_MapShowProcData4[j], 0xFF, 0xFF, 0xC0);
+        espAttrSet(mstory2_MapShowProcData4[j], 8);
+        espScaleSet(mstory2_MapShowProcData4[j], 1.5f, 1.5f);
+        espTPLvlSet(mstory2_MapShowProcData4[j], 0xFF);
+        espDispOff(mstory2_MapShowProcData4[j]);
     }
     HuMemMemoryFreePerm(data);
-    D_8011C670_mstory2 = InitEspriteSlot(espFileLoad(0x1D0000), 0, 0);
-    espPosSet(D_8011C670_mstory2, 0xA0, 0x78);
-    espScaleSet(D_8011C670_mstory2, 40.0f, 30.0f);
-    espAttrSet(D_8011C670_mstory2, 0);
-    espDispOff(D_8011C670_mstory2);
-    omPrcSetDestructor(0, func_80106D50_mstory2);
-    espDispOn(D_8011C670_mstory2);
-    espTPLvlSet(D_8011C670_mstory2, 0);
+    mstory2_MapShowProcData5 = InitEspriteSlot(espFileLoad(0x1D0000), 0, 0);
+    espPosSet(mstory2_MapShowProcData5, 0xA0, 0x78);
+    espScaleSet(mstory2_MapShowProcData5, 40.0f, 30.0f);
+    espAttrSet(mstory2_MapShowProcData5, 0);
+    espDispOff(mstory2_MapShowProcData5);
+    omPrcSetDestructor(0, mstory2_EmptyProc);
+    espDispOn(mstory2_MapShowProcData5);
+    espTPLvlSet(mstory2_MapShowProcData5, 0);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(D_8011C670_mstory2, j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapShowProcData5, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espTPLvlSet(D_8011C670_mstory2, 0x100);
-    for (j = 0; j < D_8011C674_mstory2; j++) {
-        espDispOn(D_8011C650_mstory2[j + 1]);
+    espTPLvlSet(mstory2_MapShowProcData5, 0x100);
+    for (j = 0; j < mstory2_MapShowStartData2; j++) {
+        espDispOn(mstory2_MapShowProcData3[j + 1]);
     }
-    func_8010620C_mstory2();
-    espDispOn(D_8011C650_mstory2[0]);
+    mstory2_BlackDispOff();
+    espDispOn(mstory2_MapShowProcData3[0]);
     HuPrcSleep(30);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(D_8011C670_mstory2, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapShowProcData5, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espDispOff(D_8011C670_mstory2);
-    espTPLvlSet(D_8011C650_mstory2[D_8011C674_mstory2 + 1], 0);
-    espDispOn(D_8011C650_mstory2[D_8011C674_mstory2 + 1]);
+    espDispOff(mstory2_MapShowProcData5);
+    espTPLvlSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], 0);
+    espDispOn(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1]);
     for (k = 0, alpha = 0.0f; k < 20; k++) {
         alpha += 12.75f;
-        espTPLvlSet(D_8011C650_mstory2[D_8011C674_mstory2 + 1], alpha);
+        espTPLvlSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], alpha);
         HuPrcVSleep();
     }
-    espTPLvlSet(D_8011C650_mstory2[D_8011C674_mstory2 + 1], 0xFF);
-    espScaleSet(D_8011C650_mstory2[D_8011C674_mstory2 + 1], 1.0f, 1.0f);
+    espTPLvlSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], 0xFF);
+    espScaleSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], 1.0f, 1.0f);
     for (j = 0; j < 8; j++) {
-        espAnimFrameSet(D_8011C660_mstory2[j], 0, 0);
-        espAnimTypeSet(D_8011C660_mstory2[j], 1);
-        espDispOn(D_8011C660_mstory2[j]);
+        espAnimFrameSet(mstory2_MapShowProcData4[j], 0, 0);
+        espAnimTypeSet(mstory2_MapShowProcData4[j], 1);
+        espDispOn(mstory2_MapShowProcData4[j]);
     }
     HuPrcSleep(20);
     for (j = 0; j < 8; j++) {
-        espDispOff(D_8011C660_mstory2[j]);
+        espDispOff(mstory2_MapShowProcData4[j]);
     }
-    if (D_8011C674_mstory2 != 6) {
+    if (mstory2_MapShowStartData2 != 6) {
         HuPrcSleep(60);
     } else {
         HuPrcSleep(40);
-        espDispOn(D_8011C670_mstory2);
-        espTPLvlSet(D_8011C670_mstory2, 0);
+        espDispOn(mstory2_MapShowProcData5);
+        espTPLvlSet(mstory2_MapShowProcData5, 0);
         for (j = 0; j < 5; j++) {
-            espTPLvlSet(D_8011C670_mstory2, j * 0.125f * 255.0f);
+            espTPLvlSet(mstory2_MapShowProcData5, j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        espTPLvlSet(D_8011C670_mstory2, 0x100);
+        espTPLvlSet(mstory2_MapShowProcData5, 0x100);
         HuPrcSleep(3);
         for (j = 0; j < 5; j++) {
-            espTPLvlSet(D_8011C670_mstory2, 255.0f - j * 0.125f * 255.0f);
+            espTPLvlSet(mstory2_MapShowProcData5, 255.0f - j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        espDispOff(D_8011C670_mstory2);
+        espDispOff(mstory2_MapShowProcData5);
         HuPrcSleep(80);
     }
-    espDispOn(D_8011C670_mstory2);
-    espTPLvlSet(D_8011C670_mstory2, 0);
+    espDispOn(mstory2_MapShowProcData5);
+    espTPLvlSet(mstory2_MapShowProcData5, 0);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(D_8011C670_mstory2, j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapShowProcData5, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espTPLvlSet(D_8011C670_mstory2, 0x100);
-    espDispOff(D_8011C650_mstory2[D_8011C674_mstory2 + 1]);
-    espDispOff(D_8011C650_mstory2[0]);
-    func_801061EC_mstory2();
+    espTPLvlSet(mstory2_MapShowProcData5, 0x100);
+    espDispOff(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1]);
+    espDispOff(mstory2_MapShowProcData3[0]);
+    mstory2_BlackDispOn();
     HuPrcSleep(30);
-    for (j = 0; j < D_8011C674_mstory2; j++) {
-        espDispOff(D_8011C650_mstory2[j + 1]);
+    for (j = 0; j < mstory2_MapShowStartData2; j++) {
+        espDispOff(mstory2_MapShowProcData3[j + 1]);
     }
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(D_8011C670_mstory2, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapShowProcData5, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espDispOff(D_8011C670_mstory2);
-    D_8011B94C_mstory2 = 1;
+    espDispOff(mstory2_MapShowProcData5);
+    mstory2_MapShowStartData1 = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-s32 func_80106D44_mstory2(void) {
-    return D_8011B94C_mstory2;
+// Return 1 when the highlight is over.
+s32 mstory2_MapShowDoneGet(void) {
+    return mstory2_MapShowStartData1;
 }
 
-void func_80106D50_mstory2(void) {
+// Does nothing.
+void mstory2_EmptyProc(void) {
 }
 
-void func_80106D58_mstory2(s16 model, s16 index, s16 motion) {
+// Set or remove the face animation of a model.
+void mstory2_ModelFaceSet(s16 model, s16 index, s16 motion) {
     MotionLinkWork *work;
 
     if (index >= 0) {
@@ -740,11 +770,13 @@ void func_80106D58_mstory2(s16 model, s16 index, s16 motion) {
     }
 }
 
-void func_80106E2C_mstory2(omObjData *arg0, Vec *arg1, s32 arg2) {
-    func_80106E48_mstory2(arg0, arg1, arg2, 1);
+// Move a character to a point.
+void mstory2_ObjMoveTo(omObjData *arg0, Vec *arg1, s32 arg2) {
+    mstory2_ObjMoveToEx(arg0, arg1, arg2, 1);
 }
 
-void func_80106E48_mstory2(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
+// Move a character to a point, with a flag.
+void mstory2_ObjMoveToEx(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -783,25 +815,28 @@ void func_80106E48_mstory2(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     HuPrcVSleep();
 }
 
-void func_8010707C_mstory2(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+// Move a character to a point.
+void mstory2_ObjMoveToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    func_80106E2C_mstory2(arg0, &pos, arg4);
+    mstory2_ObjMoveTo(arg0, &pos, arg4);
 }
 
-void func_801070A8_mstory2(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5) {
+// Move a character to a point, with a flag.
+void mstory2_ObjMoveToXYZEx(omObjData *obj, f32 x, f32 y, f32 z, s32 arg4, s32 arg5) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    func_80106E48_mstory2(obj, &pos, arg4, arg5);
+    mstory2_ObjMoveToEx(obj, &pos, arg4, arg5);
 }
 
-void func_801070D8_mstory2(omObjData *obj, Vec *rot, s32 frames) {
+// Turn a character to a rotation.
+void mstory2_ObjRotTo(omObjData *obj, Vec *rot, s32 frames) {
     s16 model = obj->model[1];
     Vec start;
     Vec diff;
@@ -827,23 +862,26 @@ void func_801070D8_mstory2(omObjData *obj, Vec *rot, s32 frames) {
     HuPrcVSleep();
 }
 
-void func_80107280_mstory2(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+// Turn a character to a rotation.
+void mstory2_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    func_801070D8_mstory2(arg0, &pos, arg4);
+    mstory2_ObjRotTo(arg0, &pos, arg4);
 }
 
-void func_801072AC_mstory2(s16 model) {
+// Wait for a motion to finish.
+void mstory2_MotionEndWait(s16 model) {
     HuPrcSleep(10);
-    while (func_801072F8_mstory2(model) == 0) {
+    while (mstory2_MotionEndCheck(model) == 0) {
         HuPrcVSleep();
     }
 }
 
-s32 func_801072F8_mstory2(s16 model) {
+// Return nonzero when a motion has finished.
+s32 mstory2_MotionEndCheck(s16 model) {
     f32 frame = Hu3DMotionShiftTimeGet(model);
     s32 ret = 0;
 
@@ -855,7 +893,8 @@ s32 func_801072F8_mstory2(s16 model) {
     return ret;
 }
 
-void func_801073A4_mstory2(omObjData *obj, f32 height, s32 time) {
+// Make a character jump forward.
+void mstory2_ObjJump(omObjData *obj, f32 height, s32 time) {
     f32 dx;
     f32 dz;
     f32 t;
@@ -871,7 +910,8 @@ void func_801073A4_mstory2(omObjData *obj, f32 height, s32 time) {
     }
 }
 
-void func_80107540_mstory2(omObjData *obj, f32 speed, s16 frames) {
+// Move a character forward at a speed.
+void mstory2_ObjWalk(omObjData *obj, f32 speed, s16 frames) {
     f32 dx;
     f32 dz;
     f32 i;
@@ -885,7 +925,8 @@ void func_80107540_mstory2(omObjData *obj, f32 speed, s16 frames) {
     }
 }
 
-void func_801076DC_mstory2(omObjData *arg0, omObjData *arg1) {
+// Turn one character toward another.
+void mstory2_ObjFace(omObjData *arg0, omObjData *arg1) {
     s16 models[2];
     Vec pos[2];
     Vec rot;
@@ -909,7 +950,8 @@ void func_801076DC_mstory2(omObjData *arg0, omObjData *arg1) {
     Hu3DModelRotSet(models[0], rot.x, rot.y, rot.z);
 }
 
-void func_80107824_mstory2(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
+// Move a character along an arc to a point.
+void mstory2_ObjMoveArc(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -992,13 +1034,13 @@ typedef struct PathInfo {
     PathSeg *segs;
 } PathInfo;
 
-const func_80105FBC_mstory2S4 D_8011BE1C_mstory2 = { { 0, 0, 0, 0 } };
+const MesWinBytes4 mstory2_MesWinCreateData1 = { { 0, 0, 0, 0 } };
 
-const func_80105FBC_mstory2S4 D_8011BE24_mstory2 = { { 1, 2, 4, 8 } };
+const MesWinBytes4 mstory2_MesWinCreateData2 = { { 1, 2, 4, 8 } };
 
-const s32 D_8011BE2C_mstory2[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
+const s32 mstory2_MapShowProcData1[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
 
-const s16 D_8011BE48_mstory2[][2] = {
+const s16 mstory2_MapShowProcData2[][2] = {
     { 57, 20 },
     { 129, 36 },
     { 200, 22 },

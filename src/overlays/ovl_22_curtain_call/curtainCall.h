@@ -6,7 +6,7 @@
 
 // Curtain Call (overlay curtain_call).
 //
-// A memory game for four players. Characters of three kinds parade across the stage behind the
+// A memory game for four players. Toads, Koopas and Goombas parade across the stage behind the
 // curtain, then a question asks which kind was in a given place, counted from one end. Each
 // player scrolls through the three kinds with the stick, presses A to lock the choice in and B
 // to change it. A player who answers wrongly is out. There are up to three rounds with longer

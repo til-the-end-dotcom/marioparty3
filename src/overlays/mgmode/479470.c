@@ -296,7 +296,11 @@ void mgmode_SeriesSetup(void) {
     }
 }
 
+// The models of Game Guy's room, counted from Game Guy (entry 0). The same list seen from the player
+// is mgmode_PlayerModel.
 extern s16 mgmode_GameGuyModel[];
+#define ROOM_MODEL_PLAYER 4
+#define ROOM_MODEL_PLAYER_SHADOW 13
 extern s16 mgmode_GameGuyWalkMotion;
 void mgmode_PlayerWalkIn(void);
 
@@ -395,6 +399,8 @@ void mgmode_SeriesStart(void) {
 }
 
 extern s16 mgmode_SeriesPictureSpr;
+// In Game Guy's room this slot holds Game Guy's motion for leaving; the battle screen keeps the
+// players' motions here.
 extern s16 mgmode_PlayerMotionTbl;
 void mgmode_NameKill(void);
 void mgmode_CoinsRowHide(void);
@@ -486,8 +492,8 @@ extern s32 D_800D1FDC_main;
 #define MGQ_COIN D_800D1FE0_main
 extern u16 D_800A6D46_main[];
 extern s32 D_801194C8_mgmode;
-extern s16 mgmode_GameGuyTalkMotionA;
-extern s16 mgmode_GameGuyTalkMotionB;
+extern s16 mgmode_PlayerStandMotion;
+extern s16 mgmode_PlayerLoseMotion;
 void espAttrSet(u16, s32);
 void espPosSet(u16 spriteId, s16 x, s16 y);
 void espPriSet(u16, s32);
@@ -528,10 +534,10 @@ s32 mgmode_SeriesNextShow(void) {
     mgmode_CoinBoxCreate(MGQ_COIN);
     Hu3DModelPosSet(mgmode_GameGuyModel[0], -208.0f, 63.75f, -332.0f);
     HmfModelData[mgmode_GameGuyModel[0]].rot.y = 15.0f;
-    Hu3DModelAttrChange(mgmode_GameGuyModel[4], 4, 0);
-    Hu3DModelPosSet(mgmode_GameGuyModel[4], 2.0f, 0.0f, -332.0f);
-    Hu3DModelAttrChange(mgmode_GameGuyModel[13], 4, 0);
-    Hu3DModelPosSet(mgmode_GameGuyModel[13], 2.0f, 63.75f, -332.0f);
+    Hu3DModelAttrChange(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], 4, 0);
+    Hu3DModelPosSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], 2.0f, 0.0f, -332.0f);
+    Hu3DModelAttrChange(mgmode_GameGuyModel[ROOM_MODEL_PLAYER_SHADOW], 4, 0);
+    Hu3DModelPosSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER_SHADOW], 2.0f, 63.75f, -332.0f);
     WipeCreateIn(0xFF, 10);
     Hu3DModelAttrChange(mgmode_GameGuyModel[14], 4, 0);
     while (WipeStatGet() != 0) {
@@ -550,7 +556,7 @@ s32 mgmode_SeriesNextShow(void) {
         while (HuWinStatGet(mgmode_MesWin) != 0) {
             HuPrcVSleep();
         }
-        Hu3DMotionShiftSet(mgmode_GameGuyModel[4], mgmode_GameGuyTalkMotionB, 0, 4, 0);
+        Hu3DMotionShiftSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], mgmode_PlayerLoseMotion, 0, 4, 0);
         HuAudFXPlayPlayer(GwPlayer[0].chr + 0x26C, 0);
         HuWinMesSet(mgmode_MesWin, 0x5812, -1, -1);
         while (HuWinStatGet(mgmode_MesWin) != 0) {
@@ -559,7 +565,7 @@ s32 mgmode_SeriesNextShow(void) {
         ret = HuWinChoiceWait(mgmode_MesWin, 0, 0);
         mgmode_MotionEndWait(8);
         mgmode_BoardDigitsHide();
-        Hu3DMotionShiftSet(mgmode_GameGuyModel[4], mgmode_GameGuyTalkMotionA, 0, 8, 2);
+        Hu3DMotionShiftSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], mgmode_PlayerStandMotion, 0, 8, 2);
         if (ret == 0) {
             mgmode_CoinBoxKill();
             HuWinPortraitClose(mgmode_MesWin, 0);
@@ -611,7 +617,7 @@ s32 mgmode_SeriesNextShow(void) {
         return 0;
     } else {
         if (!(D_800D5558_main[mgmode_ControllerNo] & 0x4000) || (HuAudFXPlay(4), mgmode_SeriesContinueAsk() == 0)) {
-            Hu3DMotionShiftSet(mgmode_GameGuyModel[4], mgmode_GameGuyTalkMotionA, 0, 10, 2);
+            Hu3DMotionShiftSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], mgmode_PlayerStandMotion, 0, 10, 2);
             HuWinMesSet(mgmode_MesWin, 0x5809, -1, -1);
             while (HuWinStatGet(mgmode_MesWin) != 0) {
                 HuPrcVSleep();
@@ -667,7 +673,7 @@ s32 mgmode_SeriesNextShow(void) {
         }
     cancel:
         mgmode_BoardDigitsHide();
-        Hu3DMotionShiftSet(mgmode_GameGuyModel[4], mgmode_GameGuyTalkMotionA, 0, 8, 2);
+        Hu3DMotionShiftSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], mgmode_PlayerStandMotion, 0, 8, 2);
     }
     mgmode_PlayerWalkOut();
     return 0;
@@ -999,7 +1005,7 @@ void mgmode_BookDropIn(void) {
     Hu3DModelCameraSet(eff, 2);
     HuParticleEmitterWidthSet(eff, 50.0f);
     HuParticleEmitterParamSet(eff, 2.0f, 20.0f, 0.0f);
-    Hu3DMotionShiftSet(mgmode_PlayerModel[0], mgmode_GameGuyTalkMotionA, 0, 8, 0);
+    Hu3DMotionShiftSet(mgmode_PlayerModel[0], mgmode_PlayerStandMotion, 0, 8, 0);
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelPosSet(model, 2.0f, 500.0f, -382.0f);
     HuParticleEmitterPosSet(eff, 2.0f, 500.0f, -332.0f);
@@ -1051,7 +1057,7 @@ void mgmode_SpotlightShow(void) {
             mgmode_SparklesOn(mgmode_SeriesSparkle);
         }
         if (i == 25) {
-            Hu3DMotionShiftSet(mgmode_GameGuyModel[4], mgmode_SpotlightPlayerMotion, 0, 8, 0);
+            Hu3DMotionShiftSet(mgmode_GameGuyModel[ROOM_MODEL_PLAYER], mgmode_SpotlightPlayerMotion, 0, 8, 0);
             HuAudFXPlayPlayer(GwPlayer[0].chr + 0x263, 0);
         }
         HuSprAlphaSet(mgmode_SpotlightSpr, 0, i / 30.0f * 220.0f);
@@ -1107,7 +1113,7 @@ void mgmode_PlayerWalkIn(void) {
         }
         HuPrcVSleep();
     }
-    Hu3DMotionShiftSet(model, mgmode_GameGuyTalkMotionA, 0, 8, 2);
+    Hu3DMotionShiftSet(model, mgmode_PlayerStandMotion, 0, 8, 2);
     for (i = 0; i < 9; i++) {
         t = 1.0f - i / 8.0f;
         HmfModelData[model].rot.y = t * rot;

@@ -1,442 +1,255 @@
 #include "common.h"
+#include "pumpPumpAway.h"
 
-typedef struct PumpPumpAwayResult {
-    /* 0x00 */ s32 state;
-    /* 0x04 */ s32 side;
-    /* 0x08 */ f32 angle;
-    /* 0x0C */ omObjData *obj;
-} PumpPumpAwayResult; // sizeof 0x10
-
-extern PumpPumpAwayResult D_80113518_pump_pump_away;
-extern s32 D_801135D8_pump_pump_away;
-extern s16 D_801135DC_pump_pump_away;
-extern s32 D_801135E0_pump_pump_away;
-extern s32 D_801116F4_pump_pump_away;
-extern s32 D_801116F8_pump_pump_away;
+extern PumpPumpAwayResult pumpPumpAway_Parachute;
+extern s32 pumpPumpAway_RecordLine;
+extern s16 pumpPumpAway_RecordLineHeight;
+extern s32 pumpPumpAway_SceneryStopped;
+extern s32 pumpPumpAway_State;
+extern s32 pumpPumpAway_StateStep;
 extern s32 fontcolor;
 
-void func_80110D28_pump_pump_away(void);
+void pumpPumpAway_Setup(void);
 
 extern s16 D_800CDA7C_main[];
 extern u16 D_800D5558_main[];
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
 
-void func_801104BC_pump_pump_away(omObjData *obj);
-
-typedef struct CoconutConkWork {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ Vec unk_44;
-    /* 0x50 */ Vec unk_50;
-    /* 0x5C */ Vec unk_5C;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ Vec unk_78;
-} CoconutConkWork; // sizeof 0x84
-extern CoconutConkWork D_80111A30_pump_pump_away[50];
-
-extern s32 D_80113530_pump_pump_away;
-void func_8010FEB4_pump_pump_away(omObjData *obj);
-
-extern s32 D_801116FC_pump_pump_away;
-void func_80110034_pump_pump_away(omObjData *obj);
-
-void func_8010654C_pump_pump_away(omObjData *);
-
-void func_8010682C_pump_pump_away(omObjData *obj);
-
-void func_801069D0_pump_pump_away(omObjData *obj);
-
-void func_8010780C_pump_pump_away(omObjData *);
-
-void func_80108E74_pump_pump_away(omObjData *);
-
-void func_80109A50_pump_pump_away(omObjData *obj);
-
-void func_8010D1B8_pump_pump_away(omObjData *);
-
-void func_8010D620_pump_pump_away(omObjData *);
-
-void func_8010FC64_pump_pump_away(omObjData *obj);
-
-void func_801103D8_pump_pump_away(omObjData *obj);
-
-void func_8010FD94_pump_pump_away(omObjData *obj);
-
-typedef struct PumpPumpAwaySlot {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ omObjData *unk_0C;
-} PumpPumpAwaySlot; // sizeof 0x10
-
-typedef struct PumpPumpAwayCount {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-} PumpPumpAwayCount; // sizeof 0x10
-
-typedef struct PumpPumpAwaySign {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-} PumpPumpAwaySign; // sizeof 0x10
-
-typedef struct PumpPumpAwayTexture {
-    /* 0x00 */ char unk00[0x8];
-    /* 0x08 */ void *pixels;
-    /* 0x0C */ void *palette;
-} PumpPumpAwayTexture; // sizeof 0x10
-
-extern PumpPumpAwayCount D_801117C0_pump_pump_away[2];
-
-extern PumpPumpAwaySlot D_801117E0_pump_pump_away[20];
-
-extern PumpPumpAwaySign D_80113418_pump_pump_away[2];
-extern s16 D_801116EA_pump_pump_away;
-
-typedef struct PumpPumpAwayDrop {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-} PumpPumpAwayDrop; // sizeof 0x10
-
-extern PumpPumpAwayDrop D_801135E8_pump_pump_away[4];
-extern s16 D_801116EE_pump_pump_away;
-
-typedef struct PumpPumpAwaySlot38 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ omObjData *unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-} PumpPumpAwaySlot38; // sizeof 0x38
-
-extern PumpPumpAwaySlot38 D_80113438_pump_pump_away[4];
-
-typedef struct PumpPumpAwaySlot10 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 timer;
-    /* 0x08 */ s32 toggle;
-    /* 0x0C */ s32 player;
-} PumpPumpAwaySlot10; // sizeof 0x10
-
-extern PumpPumpAwaySlot10 D_80113570_pump_pump_away[2];
+void pumpPumpAway_ExitWait(omObjData *obj);
 
-typedef struct PumpPumpAwaySlot34 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ omObjData *unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-} PumpPumpAwaySlot34; // sizeof 0x34
+extern PumpPumpAwayEntry pumpPumpAway_Entry[50];
 
-extern PumpPumpAwaySlot34 D_80111978_pump_pump_away[2];
+extern s32 pumpPumpAway_Fade;
+void pumpPumpAway_MainLandWait(omObjData *obj);
 
-typedef struct PumpPumpAwaySlot8 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-} PumpPumpAwaySlot8; // sizeof 0x8
+extern s32 pumpPumpAway_WaitTime;
+void pumpPumpAway_MainLaunch(omObjData *obj);
 
-extern PumpPumpAwaySlot8 D_80113400_pump_pump_away[2];
+void pumpPumpAway_GroundCreate(omObjData *);
 
-typedef struct PumpPumpAwaySlot14 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-} PumpPumpAwaySlot14; // sizeof 0x14
-
-extern PumpPumpAwaySlot14 D_80111920_pump_pump_away[4];
-extern s16 D_801116EC_pump_pump_away;
+void pumpPumpAway_Scenery1Create(omObjData *obj);
 
-void func_801102E4_pump_pump_away(omObjData *obj);
+void pumpPumpAway_Scenery2Create(omObjData *obj);
 
-typedef struct PumpPumpAwayGauge {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ f32 unk_08;
-} PumpPumpAwayGauge; // sizeof 0xC
+void pumpPumpAway_FadeCreate(omObjData *);
 
-extern PumpPumpAwayGauge D_80111710_pump_pump_away[6];
-extern s16 D_801116F0_pump_pump_away;
+void pumpPumpAway_HeightDispCreate(omObjData *);
 
-extern PumpPumpAwayGauge D_801119E8_pump_pump_away[6];
-extern s16 D_801116F2_pump_pump_away;
+void pumpPumpAway_ParachuteCreate(omObjData *obj);
 
-void func_80107B40_pump_pump_away(omObjData *);
+void pumpPumpAway_RecordDispCreate(omObjData *);
 
-void func_80108358_pump_pump_away(omObjData *);
+void pumpPumpAway_RecordLineCreate(omObjData *);
 
-void func_80109280_pump_pump_away(omObjData *);
+void pumpPumpAway_MainResult(omObjData *obj);
 
-void func_80109D74_pump_pump_away(omObjData *obj);
+void pumpPumpAway_MainStartWait(omObjData *obj);
 
-void func_8010B370_pump_pump_away(omObjData *);
+void pumpPumpAway_MainRecordCheck(omObjData *obj);
 
-void func_8010DD24_pump_pump_away(omObjData *);
+extern PumpPumpAwayTank pumpPumpAway_Tank[2];
 
-void func_8010E45C_pump_pump_away(omObjData *);
+extern PumpPumpAwayPuff pumpPumpAway_Puff[20];
 
-void func_8010E98C_pump_pump_away(omObjData *);
+extern PumpPumpAwayMarker pumpPumpAway_Marker[2];
+extern s16 pumpPumpAway_MarkerModel;
 
-void func_8010F024_pump_pump_away(omObjData *);
+extern PumpPumpAwayFastFlyer pumpPumpAway_Flyer2[4];
+extern s16 pumpPumpAway_Flyer2Model;
 
-void func_8010F688_pump_pump_away(omObjData *);
+extern PumpPumpAwayPlayer pumpPumpAway_Player[4];
 
-void func_80107338_pump_pump_away(omObjData *obj);
+extern PumpPumpAwayPump pumpPumpAway_Pump[2];
 
-void func_801100F0_pump_pump_away(void);
+extern PumpPumpAwayRocket pumpPumpAway_Rocket[2];
 
-void func_80106724_pump_pump_away(omObjData *obj);
+extern PumpPumpAwaySmoke pumpPumpAway_Smoke[2];
 
-void func_801068C8_pump_pump_away(omObjData *obj);
+extern PumpPumpAwayFlyer pumpPumpAway_Flyer1[4];
+extern s16 pumpPumpAway_Flyer1Model;
 
-typedef struct PumpPumpAwayMeter {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ PumpPumpAwayTexture *unk0C;
-    /* 0x10 */ s32 unk10[8];
-    /* 0x30 */ s32 unk30;
-} PumpPumpAwayMeter; // sizeof 0x34
-extern PumpPumpAwayMeter D_80111758_pump_pump_away[2];
+void pumpPumpAway_MainPump(omObjData *obj);
 
-void func_80110A78_pump_pump_away(void);
-void func_8010F900_pump_pump_away(omObjData *obj);
-void func_80110574_pump_pump_away(omObjData *obj);
+extern PumpPumpAwayDecor pumpPumpAway_Sway[6];
+extern s16 pumpPumpAway_SwayModel;
 
-extern s32 D_80111118_pump_pump_away;
-void func_8011038C_pump_pump_away(omObjData *obj);
+extern PumpPumpAwayDecor pumpPumpAway_Pulse[6];
+extern s16 pumpPumpAway_PulseModel;
 
-void func_8010A390_pump_pump_away(omObjData *obj);
-void func_8010AD24_pump_pump_away(omObjData *obj);
-void func_8010ADA0_pump_pump_away(omObjData *obj);
+void pumpPumpAway_PumpCreate(omObjData *);
 
-void func_8010FB70_pump_pump_away(omObjData *);
+void pumpPumpAway_TankCreate(omObjData *);
 
-s32 func_8010FAA8_pump_pump_away(void);
+void pumpPumpAway_SmokeCreate(omObjData *);
 
-void func_80108FE0_pump_pump_away(omObjData *obj);
+void pumpPumpAway_PuffCreate(omObjData *obj);
 
-void func_80109B80_pump_pump_away(omObjData *obj);
+void pumpPumpAway_RocketCreate(omObjData *);
 
-typedef struct PumpFade {
-    s32 state;
-    s32 sprite;
-    s32 model;
-    PumpPumpAwayTexture *tex;
-    s32 alpha;
-    s32 wait;
-} PumpFade;
+void pumpPumpAway_MarkerCreate(omObjData *);
 
-void func_80107964_pump_pump_away(omObjData *obj);
+void pumpPumpAway_Flyer1Create(omObjData *);
 
-void func_8010D6F4_pump_pump_away(omObjData *);
-void func_8010D95C_pump_pump_away(omObjData *);
+void pumpPumpAway_Flyer2Create(omObjData *);
 
-typedef struct PumpPlayer38 {
-    s32 unk00;
-    omObjData *obj;
-    char pad08[0x18];
-    s32 unk20;
-    char pad24[0x14];
-} PumpPlayer38;
-void func_8010FF70_pump_pump_away(omObjData *);
-extern s32 D_801119E4_pump_pump_away;
+void pumpPumpAway_SwayCreate(omObjData *);
 
-extern s32 D_80111700_pump_pump_away;
-extern s32 D_80111704_pump_pump_away;
-extern s32 D_80111708_pump_pump_away;
+void pumpPumpAway_PulseCreate(omObjData *);
 
-void func_8010CBF0_pump_pump_away(void);
+void pumpPumpAway_SkyCreate(omObjData *obj);
 
-void func_80109C30_pump_pump_away(omObjData *);
+void pumpPumpAway_TeamFuelSet(void);
 
-extern s32 D_8011199C_pump_pump_away;
+void pumpPumpAway_Scenery1Update(omObjData *obj);
 
-void func_801099D4_pump_pump_away(omObjData *);
+void pumpPumpAway_Scenery2Update(omObjData *obj);
 
-typedef struct PumpSlotHead {
-    s32 id;
-    s32 unk4;
-    s32 unk8;
-} PumpSlotHead;
-void func_80109E98_pump_pump_away(omObjData *);
-void func_8010A150_pump_pump_away(omObjData *);
-void func_8010AF70_pump_pump_away(omObjData *);
+extern PumpPumpAwayHeightDisp pumpPumpAway_HeightDisp[2];
+
+void pumpPumpAway_ObjectsAdd(void);
+void pumpPumpAway_CameraInit(omObjData *obj);
+void pumpPumpAway_StateUpdate(omObjData *obj);
+
+extern s32 pumpPumpAway_StartTime;
+void pumpPumpAway_MainPumpStart(omObjData *obj);
+
+void pumpPumpAway_RocketIgnite(omObjData *obj);
+void pumpPumpAway_RocketLaunchCheck(omObjData *obj);
+void pumpPumpAway_RocketDoneUpdate(omObjData *obj);
+
+void pumpPumpAway_WinnerSet(omObjData *);
+
+s32 pumpPumpAway_RecordCheck(void);
+
+void pumpPumpAway_SmokeFadeUpdate(omObjData *obj);
+
+void pumpPumpAway_PuffAtRocket(omObjData *obj);
+
+void pumpPumpAway_PumpAnimUpdate(omObjData *obj);
+
+void pumpPumpAway_MarkerLowUpdate(omObjData *);
+void pumpPumpAway_MarkerHighUpdate(omObjData *);
+
+void pumpPumpAway_MainFlight(omObjData *);
+extern s32 pumpPumpAway_FuelBoth;
+
+extern s32 pumpPumpAway_Team0Count;
+extern s32 pumpPumpAway_Team1Count;
+extern s32 pumpPumpAway_TurnDelay;
+
+void pumpPumpAway_PlayersAdd(void);
+
+void pumpPumpAway_PuffUpdate(omObjData *);
+
+extern s32 pumpPumpAway_Rocket0Landed;
+
+void pumpPumpAway_ParachuteUpdate(omObjData *);
+
+void pumpPumpAway_RocketEngineUpdate(omObjData *);
+void pumpPumpAway_RocketSettleUpdate(omObjData *);
+void pumpPumpAway_RocketLandUpdate(omObjData *);
 
 void HuTexSizeGet(char *, void *);
 void HuAudFXPanSet(s16, s32);
-typedef struct PumpSkyScroll {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
-} PumpSkyScroll;
-extern PumpSkyScroll D_80113548_pump_pump_away;
-extern f32 D_801116E0_pump_pump_away;
-extern f32 D_801116E4_pump_pump_away;
-extern s32 D_801135E4_pump_pump_away;
-void func_80106A6C_pump_pump_away(omObjData *obj);
+extern PumpSkyScroll pumpPumpAway_SkyAnim;
+extern f32 pumpPumpAway_SkyScrollX;
+extern f32 pumpPumpAway_SkyScrollY;
+extern s32 pumpPumpAway_SkyColorNo;
+void pumpPumpAway_SkyUpdate(omObjData *obj);
 
 void HmfAnimTimeSet(s16, s16);
 
 extern s16 D_800EC1B8_minigame;
 extern u16 D_800EC280_minigame;
 extern s16 D_800EBE28_minigame;
-void func_80110BB8_pump_pump_away(void);
-extern const s16 D_801116D8_pump_pump_away[];
+void pumpPumpAway_ViewCreate(void);
+extern const s16 pumpPumpAway_PreloadCharFile[];
 
-extern u16 D_80111114_pump_pump_away;
-void func_80105EE4_pump_pump_away(Vec *from, Vec *to, Vec *out);
+extern u16 pumpPumpAway_CameraDone;
+void pumpPumpAway_VecToPolar(Vec *from, Vec *to, Vec *out);
 
-typedef struct MgCamDef {
-    /* 0x00 */ f32 scissor[4];
-    /* 0x10 */ f32 viewport[6];
-    /* 0x28 */ f32 fov;
-} MgCamDef; // sizeof 0x2C
-extern MgCamDef D_8011111C_pump_pump_away[];
+extern MgCamDef pumpPumpAway_ViewTbl[];
 
-void func_8010E6B8_pump_pump_away(omObjData *obj);
-void func_8010E0F4_pump_pump_away(omObjData *obj);
-void func_8010EBC4_pump_pump_away(omObjData *obj);
-void func_8010F268_pump_pump_away(omObjData *obj);
-void func_8010921C_pump_pump_away(omObjData *obj);
-extern Vec D_80111004_pump_pump_away[];
-extern f32 D_80110F9C_pump_pump_away[];
+void pumpPumpAway_Flyer2Update(omObjData *obj);
+void pumpPumpAway_Flyer1Update(omObjData *obj);
+void pumpPumpAway_SwayUpdate(omObjData *obj);
+void pumpPumpAway_PulseUpdate(omObjData *obj);
+void pumpPumpAway_SmokeUpdate(omObjData *obj);
+extern Vec pumpPumpAway_SmokePos[];
+extern f32 pumpPumpAway_MotionSpeed[];
 
-extern f32 D_80110E74_pump_pump_away;
+extern f32 pumpPumpAway_PlayerPosY;
 
-void func_8010B630_pump_pump_away(omObjData *obj);
-void func_8010B898_pump_pump_away(omObjData *obj);
-void func_8010BC14_pump_pump_away(omObjData *obj);
-void func_8010BD80_pump_pump_away(omObjData *obj);
-void func_8010BF14_pump_pump_away(omObjData *obj);
-void func_8010C060_pump_pump_away(omObjData *obj);
-void func_8010C1C8_pump_pump_away(omObjData *obj);
-void func_8010C3E0_pump_pump_away(omObjData *obj);
+void pumpPumpAway_ComPumpInput(omObjData *obj);
+void pumpPumpAway_PlayerPumpInput(omObjData *obj);
+void pumpPumpAway_PlayerPumpMotion(omObjData *obj);
+void pumpPumpAway_PlayerTurnUpdate(omObjData *obj);
+void pumpPumpAway_PlayerFlightUpdate(omObjData *obj);
+void pumpPumpAway_PlayerLandUpdate(omObjData *obj);
+void pumpPumpAway_PlayerResultTurn(omObjData *obj);
+void pumpPumpAway_PlayerWinUpdate(omObjData *obj);
 
-Gfx **func_80105B6C_pump_pump_away(Gfx **gfxp, u8 alpha);
-extern u16 D_80110FDC_pump_pump_away[][2];
-extern u16 D_80110FE4_pump_pump_away[][2];
+Gfx **pumpPumpAway_GfxAlphaSet(Gfx **gfxp, u8 alpha);
+extern u16 pumpPumpAway_HeightLabelPos[][2];
+extern u16 pumpPumpAway_HeightDigitPos[][2];
 
 void Hu3DMotionCopyAll(s16, s16);
 s16 ModelReadTemp(s32);
 void HmfAnimFlagSet(s16, s32, s32);
-extern Vec D_80110EA0_pump_pump_away[];
-void func_8010B274_pump_pump_away(omObjData *obj);
+extern Vec pumpPumpAway_RocketPos[];
+void pumpPumpAway_RocketUpdate(omObjData *obj);
 
-typedef struct PumpPumpAwayTimer {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s16 digitSprite;
-    /* 0x06 */ s16 iconSprite;
-    /* 0x08 */ s16 group;
-    /* 0x0A */ s16 icon;
-    /* 0x0C */ s32 digit[3];
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ u16 unk1C;
-    /* 0x1E */ char unk1E[2];
-    /* 0x20 */ s32 size;
-    /* 0x24 */ s32 shrink;
-} PumpPumpAwayTimer; // sizeof 0x28
-
-extern PumpPumpAwayTimer D_801135B0_pump_pump_away;
+extern PumpPumpAwayRecordDisp pumpPumpAway_RecordDisp;
 void espScaleSet(u16, f32, f32);
 void espAttrSet(u16, s32);
-s32 func_8010CCBC_pump_pump_away(void);
-void func_8010CDF4_pump_pump_away(omObjData *obj);
-extern s16 D_801135CC_pump_pump_away;
-void func_8010CEE8_pump_pump_away(omObjData *obj);
+s32 pumpPumpAway_RecordSave(void);
+void pumpPumpAway_RecordDigitsSet(omObjData *obj);
+extern s16 pumpPumpAway_Record;
+void pumpPumpAway_RecordDispUpdate(omObjData *obj);
 
-extern f32 D_8011102C_pump_pump_away[];
-extern s32 D_80113528_pump_pump_away;
-extern s32 D_8011352C_pump_pump_away;
-extern Vec D_80110F6C_pump_pump_away[];
-void func_80107A8C_pump_pump_away(omObjData *obj);
-extern Vec D_80110FC4_pump_pump_away[];
-void func_8010628C_pump_pump_away(omObjData *);
-void func_801082AC_pump_pump_away(omObjData *);
+extern f32 pumpPumpAway_Flyer2Height[];
+extern s32 pumpPumpAway_PumpAnim2;
+extern s32 pumpPumpAway_PumpAnim0;
+extern Vec pumpPumpAway_PumpPos[];
+void pumpPumpAway_PumpUpdate(omObjData *obj);
+extern Vec pumpPumpAway_TankPos[];
+void pumpPumpAway_GroundUpdate(omObjData *);
+void pumpPumpAway_TankUpdate(omObjData *);
 void HuMtxTransF(f32 *, f32, f32, f32);
-typedef struct PumpCloud {
-    /* 0x00 */ s32 state;
-    /* 0x04 */ u16 height;
-    /* 0x08 */ s32 hidden;
-} PumpCloud;
 
-Gfx **func_80105B6C_pump_pump_away(Gfx **gfxp, u8 alpha);
-extern u16 D_80110FDC_pump_pump_away[][2];
-extern u16 D_80110FE4_pump_pump_away[][2];
+Gfx **pumpPumpAway_GfxAlphaSet(Gfx **gfxp, u8 alpha);
+extern u16 pumpPumpAway_HeightLabelPos[][2];
+extern u16 pumpPumpAway_HeightDigitPos[][2];
 
 void Hu3DMotionCopyAll(s16, s16);
 s16 ModelReadTemp(s32);
 void HmfAnimFlagSet(s16, s32, s32);
-extern Vec D_80110EA0_pump_pump_away[];
-void func_8010B274_pump_pump_away(omObjData *obj);
+extern Vec pumpPumpAway_RocketPos[];
+void pumpPumpAway_RocketUpdate(omObjData *obj);
 
 void espScaleSet(u16, f32, f32);
 void espAttrSet(u16, s32);
-s32 func_8010CCBC_pump_pump_away(void);
-void func_8010CDF4_pump_pump_away(omObjData *obj);
-void func_8010CEE8_pump_pump_away(omObjData *obj);
+s32 pumpPumpAway_RecordSave(void);
+void pumpPumpAway_RecordDigitsSet(omObjData *obj);
+void pumpPumpAway_RecordDispUpdate(omObjData *obj);
 
-extern f32 D_8011102C_pump_pump_away[];
-extern s32 D_80113528_pump_pump_away;
-extern s32 D_8011352C_pump_pump_away;
-extern Vec D_80110F6C_pump_pump_away[];
-void func_80107A8C_pump_pump_away(omObjData *obj);
+extern f32 pumpPumpAway_Flyer2Height[];
+extern s32 pumpPumpAway_PumpAnim2;
+extern s32 pumpPumpAway_PumpAnim0;
+extern Vec pumpPumpAway_PumpPos[];
+void pumpPumpAway_PumpUpdate(omObjData *obj);
 
-extern Vec D_80110E70_pump_pump_away[];
+extern Vec pumpPumpAway_PlayerPos[];
 void HuMtxTransF(f32 *, f32, f32, f32);
 
-void func_801059A0_pump_pump_away(void) {
-    func_80110D28_pump_pump_away();
+// Set up the overlay.
+void pumpPumpAway_Init(void) {
+    pumpPumpAway_Setup();
 }
 
-Gfx **func_801059BC_pump_pump_away(Gfx **gfxp) {
+// Display list setup for drawing without transparency.
+Gfx **pumpPumpAway_GfxSetupOpaque(Gfx **gfxp) {
     Gfx *gfx;
     s32 mode = 0x200404;
 
@@ -454,7 +267,8 @@ Gfx **func_801059BC_pump_pump_away(Gfx **gfxp) {
     return gfxp;
 }
 
-Gfx **func_80105AA0_pump_pump_away(Gfx **gfxp) {
+// Display list setup for drawing with transparency.
+Gfx **pumpPumpAway_GfxSetupFade(Gfx **gfxp) {
     Gfx *gfx;
     s32 mode = 0x200404;
 
@@ -471,7 +285,8 @@ Gfx **func_80105AA0_pump_pump_away(Gfx **gfxp) {
     return gfxp;
 }
 
-Gfx **func_80105B6C_pump_pump_away(Gfx **gfx, u8 alpha) {
+// Set the alpha of the next drawing.
+Gfx **pumpPumpAway_GfxAlphaSet(Gfx **gfx, u8 alpha) {
     Gfx *g = *gfx;
 
     gDPSetPrimColor(g++, 0, 0, 255, 255, 255, alpha);
@@ -479,7 +294,8 @@ Gfx **func_80105B6C_pump_pump_away(Gfx **gfx, u8 alpha) {
     return gfx;
 }
 
-f32 func_80105B9C_pump_pump_away(f32 angle, f32 delta) {
+// Add to an angle and keep it in 0 to 360 degrees.
+f32 pumpPumpAway_AngleAdd(f32 angle, f32 delta) {
     angle += delta;
     while (angle >= 360.0f) {
         angle -= 360.0f;
@@ -490,15 +306,17 @@ f32 func_80105B9C_pump_pump_away(f32 angle, f32 delta) {
     return angle;
 }
 
-s32 func_80105C1C_pump_pump_away(s32 arg0) {
+// Random number from 0 to the limit minus 1.
+s32 pumpPumpAway_Random(s32 arg0) {
     return ((u32)((rand8() & 0xFF) * arg0) >> 8) & 0xFF;
 }
 
-void func_80105C54_pump_pump_away(void) {
-    CoconutConkWork *work;
+// Clear the object table.
+void pumpPumpAway_EntryInit(void) {
+    PumpPumpAwayEntry *work;
     u32 i;
 
-    for (i = 0, work = D_80111A30_pump_pump_away; i < 50; i++, work++) {
+    for (i = 0, work = pumpPumpAway_Entry; i < 50; i++, work++) {
         work->unk_00 = 0;
         work->unk_04 = 0;
         work->unk_06 = 0;
@@ -533,14 +351,16 @@ void func_80105C54_pump_pump_away(void) {
     }
 }
 
-void func_80105D1C_pump_pump_away(s32 arg0) {
+// Clear a player's pad input.
+void pumpPumpAway_PadClear(s32 arg0) {
     D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
     D_800D5558_main[GwPlayer[arg0].pad] = 0;
     D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
     D_800D20A1_main[GwPlayer[arg0].pad] = 0;
 }
 
-f32 func_80105D94_pump_pump_away(f32 x) {
+// Arc tangent in radians.
+f32 pumpPumpAway_Atan(f32 x) {
     s32 region;
     s32 n;
     f32 t;
@@ -573,7 +393,8 @@ f32 func_80105D94_pump_pump_away(f32 x) {
 #define PP_IS_ZERO(x) (((x) <= 0.002f) & ((x) >= -0.002f))
 #define PP_WRAP360(x) ((x) >= 360.0f ? (x) - 360.0f : ((x) < 0.0f ? (x) + 360.0f : (x)))
 
-void func_80105EE4_pump_pump_away(Vec *from, Vec *to, Vec *out) {
+// Distance, pitch and yaw from one point to another.
+void pumpPumpAway_VecToPolar(Vec *from, Vec *to, Vec *out) {
     Vec d;
     Vec a;
     Vec b;
@@ -601,7 +422,7 @@ void func_80105EE4_pump_pump_away(Vec *from, Vec *to, Vec *out) {
         }
     } else {
         if (d.x != 0.0f && d.z != 0.0f) {
-            yaw = func_80105D94_pump_pump_away(d.x / d.z) * 57.29577951308232;
+            yaw = pumpPumpAway_Atan(d.x / d.z) * 57.29577951308232;
         } else if (d.z == 0.0f) {
             yaw = (d.x >= 0.0f) ? 90.0f : 270.0f;
         } else {
@@ -611,7 +432,7 @@ void func_80105EE4_pump_pump_away(Vec *from, Vec *to, Vec *out) {
             yaw -= 180.0f;
         }
         if (len != 0.0f && d.y != 0.0f) {
-            pitch = func_80105D94_pump_pump_away(d.y / len) * 57.29577951308232;
+            pitch = pumpPumpAway_Atan(d.y / len) * 57.29577951308232;
         } else {
             pitch = 0.0f;
         }
@@ -626,33 +447,35 @@ void func_80105EE4_pump_pump_away(Vec *from, Vec *to, Vec *out) {
     out->x = len;
 }
 
-void func_80106260_pump_pump_away(s32 arg0, s32 arg1, s8 *arg2, s32 arg3) {
+// Print debug text in a color.
+void pumpPumpAway_DebugPrint(s32 arg0, s32 arg1, s8 *arg2, s32 arg3) {
     fontcolor = arg3 & 0xFFFF;
     print8(arg0 & 0xFFFF, arg1 & 0xFFFF, arg2);
 }
 
-void func_8010628C_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *first;
-    PumpPumpAwaySlot34 *second;
-    PumpPumpAwaySlot34 *slot;
+// Move the ground down and scale the rocket shadows.
+void pumpPumpAway_GroundUpdate(omObjData *obj) {
+    PumpPumpAwayRocket *first;
+    PumpPumpAwayRocket *second;
+    PumpPumpAwayRocket *slot;
     f32 dist;
     s32 i;
 
-    switch (D_801116F4_pump_pump_away) {
+    switch (pumpPumpAway_State) {
         case 4:
-            first = &D_80111978_pump_pump_away[0];
-            second = &D_80111978_pump_pump_away[1];
-            if (first->unk_18 - second->unk_18 > 0.0f) {
-                obj->trans.y -= first->unk_20;
+            first = &pumpPumpAway_Rocket[0];
+            second = &pumpPumpAway_Rocket[1];
+            if (first->height - second->height > 0.0f) {
+                obj->trans.y -= first->speed;
             } else {
-                obj->trans.y -= second->unk_20;
+                obj->trans.y -= second->speed;
             }
             if (obj->trans.y < -3000.0f) {
                 obj->trans.y = -3000.0f;
             }
             break;
         case 6:
-            if (D_80113530_pump_pump_away < 2) {
+            if (pumpPumpAway_Fade < 2) {
                 break;
             }
         case 7:
@@ -670,8 +493,8 @@ void func_8010628C_pump_pump_away(omObjData *obj) {
             break;
     }
     for (i = 1; i < 3; i++) {
-        slot = &D_80111978_pump_pump_away[i];
-        dist = slot[-1].unk_28->trans.y - obj->trans.y - 200.0f;
+        slot = &pumpPumpAway_Rocket[i];
+        dist = slot[-1].obj->trans.y - obj->trans.y - 200.0f;
         if ((dist > 1000.0f) | (dist < -100.0f)) {
             Hu3DModelAttrChange(obj->model[i], 4, 4);
         } else {
@@ -681,12 +504,13 @@ void func_8010628C_pump_pump_away(omObjData *obj) {
                 dist = 3.0f;
             }
         }
-        Hu3DModelPosSet(obj->model[i], D_80110EA0_pump_pump_away[i - 1].x, obj->trans.y + 1.0, D_80110EA0_pump_pump_away[i - 1].z + 0.0f);
+        Hu3DModelPosSet(obj->model[i], pumpPumpAway_RocketPos[i - 1].x, obj->trans.y + 1.0, pumpPumpAway_RocketPos[i - 1].z + 0.0f);
         Hu3DModelScaleSet(obj->model[i], dist, dist, dist);
     }
 }
 
-void func_8010654C_pump_pump_away(omObjData *obj) {
+// Create the ground and the rocket shadows.
+void pumpPumpAway_GroundCreate(omObjData *obj) {
     s32 i;
 
     obj->model[0] = ModelRead3(0x2E0000, 0x289);
@@ -698,35 +522,37 @@ void func_8010654C_pump_pump_away(omObjData *obj) {
         Hu3DModelDynamicFree(obj->model[i]);
         HuMtxTransF(HmfModelData[obj->model[i]].mtx, 0.0f, 1.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i], 3.0f, 3.0f, 3.0f);
-        Hu3DModelPosSet(obj->model[i], D_80110EA0_pump_pump_away[i - 1].x, obj->trans.y + 1.0, D_80110EA0_pump_pump_away[i - 1].z + 0.0f);
+        Hu3DModelPosSet(obj->model[i], pumpPumpAway_RocketPos[i - 1].x, obj->trans.y + 1.0, pumpPumpAway_RocketPos[i - 1].z + 0.0f);
     }
-    obj->func = func_8010628C_pump_pump_away;
+    obj->func = pumpPumpAway_GroundUpdate;
 }
 
-void func_801066F0_pump_pump_away(void) {
-    omAddObj(200, 3, 0, -1, func_8010654C_pump_pump_away);
+// Add the ground object.
+void pumpPumpAway_GroundAdd(void) {
+    omAddObj(200, 3, 0, -1, pumpPumpAway_GroundCreate);
 }
 
-void func_80106724_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *first;
-    PumpPumpAwaySlot34 *second;
+// Move the first scenery layer down as the rockets climb.
+void pumpPumpAway_Scenery1Update(omObjData *obj) {
+    PumpPumpAwayRocket *first;
+    PumpPumpAwayRocket *second;
     f32 d;
 
-    switch (D_801116F4_pump_pump_away) {
+    switch (pumpPumpAway_State) {
         case 4:
-            first = &D_80111978_pump_pump_away[0];
-            second = &D_80111978_pump_pump_away[1];
-            if (first->unk_18 - second->unk_18 > 0.0f) {
-                obj->trans.y -= first->unk_20 * 0.9;
+            first = &pumpPumpAway_Rocket[0];
+            second = &pumpPumpAway_Rocket[1];
+            if (first->height - second->height > 0.0f) {
+                obj->trans.y -= first->speed * 0.9;
             } else {
-                obj->trans.y -= second->unk_20 * 0.9;
+                obj->trans.y -= second->speed * 0.9;
             }
             if (obj->trans.y < -3000.0f) {
                 obj->trans.y = -3000.0f;
             }
             break;
         case 6:
-            if (D_80113530_pump_pump_away < 2) {
+            if (pumpPumpAway_Fade < 2) {
                 break;
             }
         case 7:
@@ -746,37 +572,40 @@ void func_80106724_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_8010682C_pump_pump_away(omObjData *obj) {
+// Create the first scenery layer.
+void pumpPumpAway_Scenery1Create(omObjData *obj) {
     obj->model[0] = ModelRead3(0x2E0003, 0x289);
     obj->trans.x = obj->trans.y = 0.0f;
     obj->trans.z = -1100.0f;
-    obj->func = func_80106724_pump_pump_away;
+    obj->func = pumpPumpAway_Scenery1Update;
 }
 
-void func_80106894_pump_pump_away(void) {
-    omAddObj(250, 1, 0, -1, func_8010682C_pump_pump_away);
+// Add the first scenery layer object.
+void pumpPumpAway_Scenery1Add(void) {
+    omAddObj(250, 1, 0, -1, pumpPumpAway_Scenery1Create);
 }
 
-void func_801068C8_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *first;
-    PumpPumpAwaySlot34 *second;
+// Move the second scenery layer down, a little more slowly.
+void pumpPumpAway_Scenery2Update(omObjData *obj) {
+    PumpPumpAwayRocket *first;
+    PumpPumpAwayRocket *second;
     f32 d;
 
-    switch (D_801116F4_pump_pump_away) {
+    switch (pumpPumpAway_State) {
         case 4:
-            first = &D_80111978_pump_pump_away[0];
-            second = &D_80111978_pump_pump_away[1];
-            if (first->unk_18 - second->unk_18 > 0.0f) {
-                obj->trans.y -= first->unk_20 * 0.8;
+            first = &pumpPumpAway_Rocket[0];
+            second = &pumpPumpAway_Rocket[1];
+            if (first->height - second->height > 0.0f) {
+                obj->trans.y -= first->speed * 0.8;
             } else {
-                obj->trans.y -= second->unk_20 * 0.8;
+                obj->trans.y -= second->speed * 0.8;
             }
             if (obj->trans.y < -3000.0f) {
                 obj->trans.y = -3000.0f;
             }
             break;
         case 6:
-            if (D_80113530_pump_pump_away < 2) {
+            if (pumpPumpAway_Fade < 2) {
                 break;
             }
         case 7:
@@ -796,15 +625,17 @@ void func_801068C8_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_801069D0_pump_pump_away(omObjData *obj) {
+// Create the second scenery layer.
+void pumpPumpAway_Scenery2Create(omObjData *obj) {
     obj->model[0] = ModelRead3(0x2E0004, 0x289);
     obj->trans.x = obj->trans.y = 0.0f;
     obj->trans.z = -1290.0f;
-    obj->func = func_801068C8_pump_pump_away;
+    obj->func = pumpPumpAway_Scenery2Update;
 }
 
-void func_80106A38_pump_pump_away(void) {
-    omAddObj(260, 1, 0, -1, func_801069D0_pump_pump_away);
+// Add the second scenery layer object.
+void pumpPumpAway_Scenery2Add(void) {
+    omAddObj(260, 1, 0, -1, pumpPumpAway_Scenery2Create);
 }
 
 typedef struct PumpSkyColor {
@@ -812,19 +643,20 @@ typedef struct PumpSkyColor {
     /* 0x04 */ s32 g;
     /* 0x08 */ s32 b;
 } PumpSkyColor;
-extern PumpSkyColor D_80110EB8_pump_pump_away[];
-extern f32 D_80111990_pump_pump_away;
+extern PumpSkyColor pumpPumpAway_SkyColor[];
+extern f32 pumpPumpAway_Rocket0Height;
 extern u8 D_800D2008_main;
 extern s32 D_800A178C_main[][6];
 omObjData *CharVoicePlayPan(u32, s16);
 extern u8 D_800D6A90_main;
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 
-void func_80106A6C_pump_pump_away(omObjData *obj) {
+// Color the sky from the height reached and scroll it.
+void pumpPumpAway_SkyUpdate(omObjData *obj) {
     Vtx *v;
     u32 i;
-    PumpPumpAwaySlot34 *first;
-    PumpPumpAwaySlot34 *second;
+    PumpPumpAwayRocket *first;
+    PumpPumpAwayRocket *second;
     f32 h;
     f32 d;
     f32 fr;
@@ -834,7 +666,7 @@ void func_80106A6C_pump_pump_away(omObjData *obj) {
 
     hmf = HmfModelData[obj->model[0]].hmf;
     v = hmf->unk44[D_800D2008_main];
-    switch (D_801116F4_pump_pump_away) {
+    switch (pumpPumpAway_State) {
         case 0:
         case 1:
         case 2:
@@ -843,13 +675,13 @@ void func_80106A6C_pump_pump_away(omObjData *obj) {
             if (hmf->unk18 != 0) {
             loop0:
                 if (i == 1 || i == 2) {
-                    v->v.cn[0] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].r;
-                    v->v.cn[1] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].g;
-                    v->v.cn[2] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].b;
+                    v->v.cn[0] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].r;
+                    v->v.cn[1] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].g;
+                    v->v.cn[2] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].b;
                 } else {
-                    v->v.cn[0] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away].r;
-                    v->v.cn[1] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away].g;
-                    v->v.cn[2] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away].b;
+                    v->v.cn[0] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo].r;
+                    v->v.cn[1] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo].g;
+                    v->v.cn[2] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo].b;
                 }
                 i++;
                 v++;
@@ -860,58 +692,58 @@ void func_80106A6C_pump_pump_away(omObjData *obj) {
         case 4:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
             Hu3DModelAttrChange(obj->model[1], 4, 4);
-            first = &D_80111978_pump_pump_away[0];
-            second = &D_80111978_pump_pump_away[1];
-            if (D_80111990_pump_pump_away > second->unk_18) {
-                h = D_80111990_pump_pump_away;
+            first = &pumpPumpAway_Rocket[0];
+            second = &pumpPumpAway_Rocket[1];
+            if (pumpPumpAway_Rocket0Height > second->height) {
+                h = pumpPumpAway_Rocket0Height;
             } else {
-                h = second->unk_18;
+                h = second->height;
             }
             lvl = h * 0.01;
-            D_801135E4_pump_pump_away = lvl * 0.01;
+            pumpPumpAway_SkyColorNo = lvl * 0.01;
             if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
-                if (first->unk_18 - second->unk_18 > 0.0f) {
-                    D_801116E0_pump_pump_away = first->unk_18 * 1.25e-05;
-                    D_801116E4_pump_pump_away -= first->unk_20 * 0.08;
+                if (first->height - second->height > 0.0f) {
+                    pumpPumpAway_SkyScrollX = first->height * 1.25e-05;
+                    pumpPumpAway_SkyScrollY -= first->speed * 0.08;
                 } else {
-                    D_801116E0_pump_pump_away = second->unk_18 * 1.25e-05;
-                    D_801116E4_pump_pump_away -= second->unk_20 * 0.08;
+                    pumpPumpAway_SkyScrollX = second->height * 1.25e-05;
+                    pumpPumpAway_SkyScrollY -= second->speed * 0.08;
                 }
             }
             for (i = 0; i < hmf->unk18; i++, v++) {
                 if (i == 1 || i == 2) {
-                    d = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].r - D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away].r;
-                    fr = (D_801135E4_pump_pump_away + 1) * 100 - lvl;
+                    d = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].r - pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo].r;
+                    fr = (pumpPumpAway_SkyColorNo + 1) * 100 - lvl;
                     d = d * (fr * 0.01);
-                    v->v.cn[0] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].r - d;
-                    d = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].g - D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away].g;
-                    fr = (D_801135E4_pump_pump_away + 1) * 100 - lvl;
+                    v->v.cn[0] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].r - d;
+                    d = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].g - pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo].g;
+                    fr = (pumpPumpAway_SkyColorNo + 1) * 100 - lvl;
                     d = d * (fr * 0.01);
-                    v->v.cn[1] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].g - d;
-                    d = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].b - D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away].b;
-                    fr = (D_801135E4_pump_pump_away + 1) * 100 - lvl;
+                    v->v.cn[1] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].g - d;
+                    d = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].b - pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo].b;
+                    fr = (pumpPumpAway_SkyColorNo + 1) * 100 - lvl;
                     d = d * (fr * 0.01);
-                    v->v.cn[2] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].b - d;
+                    v->v.cn[2] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].b - d;
                 } else {
-                    d = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 2].r - D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].r;
-                    fr = (D_801135E4_pump_pump_away + 2) * 100 - (h + 10000.0f) * 0.01;
+                    d = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 2].r - pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].r;
+                    fr = (pumpPumpAway_SkyColorNo + 2) * 100 - (h + 10000.0f) * 0.01;
                     d = d * (fr * 0.01);
-                    v->v.cn[0] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 2].r - d;
-                    d = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 2].g - D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].g;
-                    fr = (D_801135E4_pump_pump_away + 2) * 100 - (h + 10000.0f) * 0.01;
+                    v->v.cn[0] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 2].r - d;
+                    d = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 2].g - pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].g;
+                    fr = (pumpPumpAway_SkyColorNo + 2) * 100 - (h + 10000.0f) * 0.01;
                     d = d * (fr * 0.01);
-                    v->v.cn[1] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 2].g - d;
-                    d = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 2].b - D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 1].b;
-                    fr = (D_801135E4_pump_pump_away + 2) * 100 - (h + 10000.0f) * 0.01;
+                    v->v.cn[1] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 2].g - d;
+                    d = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 2].b - pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 1].b;
+                    fr = (pumpPumpAway_SkyColorNo + 2) * 100 - (h + 10000.0f) * 0.01;
                     d = d * (fr * 0.01);
-                    v->v.cn[2] = D_80110EB8_pump_pump_away[D_801135E4_pump_pump_away + 2].b - d;
+                    v->v.cn[2] = pumpPumpAway_SkyColor[pumpPumpAway_SkyColorNo + 2].b - d;
                 }
             }
         case 5:
-            Hu3DModelObjTexScrollSet(obj->model[0], D_801116E4_pump_pump_away, D_801116E4_pump_pump_away, D_80113548_pump_pump_away.unk0, D_80113548_pump_pump_away.unk2, "dammy_0-sky_b_2", 0);
+            Hu3DModelObjTexScrollSet(obj->model[0], pumpPumpAway_SkyScrollY, pumpPumpAway_SkyScrollY, pumpPumpAway_SkyAnim.unk0, pumpPumpAway_SkyAnim.unk2, "dammy_0-sky_b_2", 0);
             break;
         case 6:
-            if (D_80113530_pump_pump_away < 2) {
+            if (pumpPumpAway_Fade < 2) {
                 break;
             }
         case 7:
@@ -921,7 +753,8 @@ void func_80106A6C_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_80107338_pump_pump_away(omObjData *obj) {
+// Create the two sky models.
+void pumpPumpAway_SkyCreate(omObjData *obj) {
     obj->model[0] = ModelRead3(0x2E0001, 0x289);
     obj->model[1] = ModelRead3(0x2E0002, 0x289);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
@@ -929,32 +762,34 @@ void func_80107338_pump_pump_away(omObjData *obj) {
     Hu3DModelVtxBufferCopy(obj->model[0]);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
-    HuTexSizeGet("m213_back_DEF", (u8 *)&D_80113548_pump_pump_away);
+    HuTexSizeGet("m213_back_DEF", (u8 *)&pumpPumpAway_SkyAnim);
     obj->trans.x = obj->trans.y = 0.0f;
     obj->trans.z = -1300.0f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-    D_801116E0_pump_pump_away = 0.0f;
-    D_801116E4_pump_pump_away = 0.0f;
-    D_801135E4_pump_pump_away = 0;
-    obj->func = func_80106A6C_pump_pump_away;
+    pumpPumpAway_SkyScrollX = 0.0f;
+    pumpPumpAway_SkyScrollY = 0.0f;
+    pumpPumpAway_SkyColorNo = 0;
+    obj->func = pumpPumpAway_SkyUpdate;
 }
 
-void func_8010745C_pump_pump_away(void) {
-    omSetStatBit(omAddObj(100, 2, 0, -1, func_80107338_pump_pump_away), 0xA0);
+// Add the sky object.
+void pumpPumpAway_SkyAdd(void) {
+    omSetStatBit(omAddObj(100, 2, 0, -1, pumpPumpAway_SkyCreate), 0xA0);
 }
 
-void func_8010749C_pump_pump_away(Gfx **gfxp) {
-    PumpFade *fade = (PumpFade *)&D_80113530_pump_pump_away;
+// Draw the full screen picture used to fade between scenes.
+void pumpPumpAway_FadeDraw(Gfx **gfxp) {
+    PumpFade *fade = (PumpFade *)&pumpPumpAway_Fade;
     Gfx *gfx;
     s32 i;
     s32 j;
 
     if (fade->state != -1) {
         if (fade->alpha < 255) {
-            gfxp = func_80105AA0_pump_pump_away(gfxp);
-            gfxp = func_80105B6C_pump_pump_away(gfxp, fade->alpha);
+            gfxp = pumpPumpAway_GfxSetupFade(gfxp);
+            gfxp = pumpPumpAway_GfxAlphaSet(gfxp, fade->alpha);
         } else {
-            gfxp = func_801059BC_pump_pump_away(gfxp);
+            gfxp = pumpPumpAway_GfxSetupOpaque(gfxp);
         }
         gfx = *gfxp;
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
@@ -970,8 +805,9 @@ void func_8010749C_pump_pump_away(Gfx **gfxp) {
     }
 }
 
-void func_8010775C_pump_pump_away(void) {
-    PumpFade *f = (PumpFade *)&D_80113530_pump_pump_away;
+// Fade the picture in, hold it, then fade it out.
+void pumpPumpAway_FadeUpdate(void) {
+    PumpFade *f = (PumpFade *)&pumpPumpAway_Fade;
 
     if (f->state == -1) {
         return;
@@ -1008,46 +844,50 @@ void func_8010775C_pump_pump_away(void) {
     }
 }
 
-void func_8010780C_pump_pump_away(omObjData *obj) {
-    PumpFade *f = (PumpFade *)&D_80113530_pump_pump_away;
+// Load the picture used to fade between scenes.
+void pumpPumpAway_FadeCreate(omObjData *obj) {
+    PumpFade *f = (PumpFade *)&pumpPumpAway_Fade;
 
     f->sprite = espFileLoad(0x2E001E);
     f->tex = (PumpPumpAwayTexture *)HuSprResGet(f->sprite);
-    f->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, func_8010749C_pump_pump_away, 6);
+    f->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, pumpPumpAway_FadeDraw, 6);
     Hu3DModelCameraSet(f->model, 1);
     f->alpha = 0;
     f->state = -1;
     f->wait = 30;
-    obj->func = func_8010775C_pump_pump_away;
+    obj->func = pumpPumpAway_FadeUpdate;
 }
 
-void func_801078B4_pump_pump_away(void) {
-    omAddObj(950, 1, 0, -1, func_8010780C_pump_pump_away)->work[0] = 0;
+// Add the fade object.
+void pumpPumpAway_FadeAdd(void) {
+    omAddObj(950, 1, 0, -1, pumpPumpAway_FadeCreate)->work[0] = 0;
 }
 
-void func_801078EC_pump_pump_away(omObjData *src) {
-    PumpPumpAwaySlot *slot;
+// Start a puff above a pump.
+void pumpPumpAway_PuffAtPump(omObjData *src) {
+    PumpPumpAwayPuff *slot;
     s32 i;
 
     for (i = 0; i < 20; i++) {
-        slot = &D_801117E0_pump_pump_away[i];
-        if (slot->unk_00 == 0) {
-            slot->unk_00 = 1;
-            slot->unk_0C->trans.x = src->trans.x;
-            slot->unk_0C->trans.y = src->trans.y + 50.0f;
-            slot->unk_0C->trans.z = src->trans.z + 50.0f;
-            slot->unk_08 = 0;
+        slot = &pumpPumpAway_Puff[i];
+        if (slot->state == 0) {
+            slot->state = 1;
+            slot->obj->trans.x = src->trans.x;
+            slot->obj->trans.y = src->trans.y + 50.0f;
+            slot->obj->trans.z = src->trans.z + 50.0f;
+            slot->speed = 0;
             return;
         }
     }
 }
 
-void func_80107964_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot10 *slot = &D_80113570_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[slot->player];
+// Show a pump moving while its player pumps.
+void pumpPumpAway_PumpAnimUpdate(omObjData *obj) {
+    PumpPumpAwayPump *slot = &pumpPumpAway_Pump[obj->work[0]];
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[slot->player];
 
-    Hu3DMotionTimeSet(obj->model[0], HmfModelData[player->unk_04->model[0]].unk40);
-    if (player->unk_18 != 0 && HmfModelData[obj->model[0]].unk40 <= 6.0f) {
+    Hu3DMotionTimeSet(obj->model[0], HmfModelData[player->obj->model[0]].unk40);
+    if (player->pushNext != 0 && HmfModelData[obj->model[0]].unk40 <= 6.0f) {
         if (slot->timer != 0) {
             slot->timer--;
             return;
@@ -1061,22 +901,23 @@ void func_80107964_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_80107A8C_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot10 *slot = &D_80113570_pump_pump_away[obj->work[0]];
+// Per-frame pump update by state.
+void pumpPumpAway_PumpUpdate(omObjData *obj) {
+    PumpPumpAwayPump *slot = &pumpPumpAway_Pump[obj->work[0]];
 
-    if (slot->unk_00 != -1) {
-        switch (D_801116F4_pump_pump_away) {
+    if (slot->state != -1) {
+        switch (pumpPumpAway_State) {
             case 0:
             case 1:
             case 4:
                 break;
             case 2:
-                func_80107964_pump_pump_away(obj);
+                pumpPumpAway_PumpAnimUpdate(obj);
                 break;
             case 3:
-                if (slot->unk_00 == 0) {
-                    func_801078EC_pump_pump_away(obj);
-                    slot->unk_00 = 1;
+                if (slot->state == 0) {
+                    pumpPumpAway_PuffAtPump(obj);
+                    slot->state = 1;
                 }
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 break;
@@ -1084,9 +925,10 @@ void func_80107A8C_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_80107B40_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot10 *slot;
-    PumpPumpAwaySlot38 *player;
+// Create one pump and find its player.
+void pumpPumpAway_PumpCreate(omObjData *obj) {
+    PumpPumpAwayPump *slot;
+    PumpPumpAwayPlayer *player;
     void *data;
     s32 i;
 
@@ -1097,19 +939,19 @@ void func_80107B40_pump_pump_away(omObjData *obj) {
         case 1:
             if (obj->work[0] == 0) {
                 data = DataRead(0x2E0007);
-                obj->work[1] = D_8011352C_pump_pump_away = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_p1_DEF");
+                obj->work[1] = pumpPumpAway_PumpAnim0 = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_p1_DEF");
                 HuMemMemoryFreePerm(data);
             } else {
-                obj->work[1] = HmfAnimLink(HmfModelData[obj->model[0]].hmf, D_8011352C_pump_pump_away, 0, "m213_p1_DEF");
+                obj->work[1] = HmfAnimLink(HmfModelData[obj->model[0]].hmf, pumpPumpAway_PumpAnim0, 0, "m213_p1_DEF");
             }
         case 2:
         case 3:
             if (obj->work[0] == 2) {
                 data = DataRead(0x2E0008);
-                obj->work[1] = D_80113528_pump_pump_away = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_p1_DEF");
+                obj->work[1] = pumpPumpAway_PumpAnim2 = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_p1_DEF");
                 HuMemMemoryFreePerm(data);
             } else {
-                obj->work[1] = HmfAnimLink(HmfModelData[obj->model[0]].hmf, D_80113528_pump_pump_away, 0, "m213_p1_DEF");
+                obj->work[1] = HmfAnimLink(HmfModelData[obj->model[0]].hmf, pumpPumpAway_PumpAnim2, 0, "m213_p1_DEF");
             }
             break;
     }
@@ -1119,55 +961,57 @@ void func_80107B40_pump_pump_away(omObjData *obj) {
     Hu3DModelDynamicFree(obj->model[0]);
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
-    obj->trans.x = D_80110F6C_pump_pump_away[obj->work[0]].x;
-    obj->trans.y = D_80110F6C_pump_pump_away[obj->work[0]].y;
-    obj->trans.z = D_80110F6C_pump_pump_away[obj->work[0]].z;
-    obj->func = func_80107A8C_pump_pump_away;
-    slot = &D_80113570_pump_pump_away[obj->work[0]];
-    slot->unk_00 = 0;
+    obj->trans.x = pumpPumpAway_PumpPos[obj->work[0]].x;
+    obj->trans.y = pumpPumpAway_PumpPos[obj->work[0]].y;
+    obj->trans.z = pumpPumpAway_PumpPos[obj->work[0]].z;
+    obj->func = pumpPumpAway_PumpUpdate;
+    slot = &pumpPumpAway_Pump[obj->work[0]];
+    slot->state = 0;
     slot->timer = 0;
     slot->toggle = 0;
     for (i = 0; i < 4; i++) {
-        player = &D_80113438_pump_pump_away[i];
-        if (player->unk_04->work[3] == obj->work[0]) {
+        player = &pumpPumpAway_Player[i];
+        if (player->obj->work[3] == obj->work[0]) {
             break;
         }
     }
     slot->player = i;
 }
 
-void func_80107E5C_pump_pump_away(void) {
+// Add the four pumps.
+void pumpPumpAway_PumpsAdd(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        omAddObj(0x1f4, 1, 1, -1, func_80107B40_pump_pump_away)->work[0] = i;
+        omAddObj(0x1f4, 1, 1, -1, pumpPumpAway_PumpCreate)->work[0] = i;
     }
 }
 
-void func_80107EB8_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *team[2];
-    PumpPumpAwayCount *slot = &D_801117C0_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *rocket;
+// Animate a team's tank and engine as fuel is pumped in.
+void pumpPumpAway_TankFillUpdate(omObjData *obj) {
+    PumpPumpAwayPlayer *team[2];
+    PumpPumpAwayTank *slot = &pumpPumpAway_Tank[obj->work[0]];
+    PumpPumpAwayRocket *rocket;
     s32 i;
     s32 count;
     s32 level;
 
     for (i = 0, count = 0; (i < 4) & (count < 2); i++) {
-        team[count] = &D_80113438_pump_pump_away[i];
-        if (GwPlayer[team[count]->unk_04->work[0]].group == obj->work[0]) {
+        team[count] = &pumpPumpAway_Player[i];
+        if (GwPlayer[team[count]->obj->work[0]].group == obj->work[0]) {
             count++;
         }
     }
-    switch (slot->unk_04) {
+    switch (slot->step) {
         case 0:
-            if (slot->unk_0C < team[0]->unk_10 + team[1]->unk_10) {
+            if (slot->fuel < team[0]->fuel + team[1]->fuel) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-                level = (team[0]->unk_10 + team[1]->unk_10 - slot->unk_0C) / 3;
-                slot->unk_0C = team[0]->unk_10 + team[1]->unk_10;
-                slot->unk_08 = MIN(level, 9);
-                Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_08]);
+                level = (team[0]->fuel + team[1]->fuel - slot->fuel) / 3;
+                slot->fuel = team[0]->fuel + team[1]->fuel;
+                slot->level = MIN(level, 9);
+                Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->level]);
                 Hu3DMotionAttrChange(obj->model[0], 1, 0);
-                slot->unk_04 = 1;
+                slot->step = 1;
             } else {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
             }
@@ -1176,51 +1020,53 @@ void func_80107EB8_pump_pump_away(omObjData *obj) {
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
-                slot->unk_04 = 0;
-                rocket = &D_80111978_pump_pump_away[obj->work[0]];
-                rocket->unk_0C = 1;
-                rocket->unk_10 = slot->unk_08;
+                slot->step = 0;
+                rocket = &pumpPumpAway_Rocket[obj->work[0]];
+                rocket->engineStep = 1;
+                rocket->engineLevel = slot->level;
             }
             break;
     }
 }
 
-void func_8010811C_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayCount *count = &D_801117C0_pump_pump_away[obj->work[0]];
+// Let the tank's motion finish after pumping.
+void pumpPumpAway_TankStopUpdate(omObjData *obj) {
+    PumpPumpAwayTank *count = &pumpPumpAway_Tank[obj->work[0]];
 
-    if (count->unk_04 == 2) {
+    if (count->step == 2) {
         if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
-            count->unk_04 = 3;
+            count->step = 3;
         }
-    } else if (count->unk_04 != 3) {
+    } else if (count->step != 3) {
         if (HmfModelData[obj->model[0]].unk40 != 0.0f) {
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                 Hu3DMotionAttrChange(obj->model[0], 2, 0);
-                count->unk_04 = 2;
+                count->step = 2;
             }
         } else {
             Hu3DMotionCopy(obj->model[0], obj->motion[1]);
             Hu3DMotionAttrChange(obj->model[0], 2, 0);
-            count->unk_04 = 2;
+            count->step = 2;
         }
     }
 }
 
-void func_801082AC_pump_pump_away(omObjData *obj) {
-    if (D_801117C0_pump_pump_away[obj->work[0]].unk_00 != -1) {
-        switch (D_801116F4_pump_pump_away) {
+// Per-frame tank update by state.
+void pumpPumpAway_TankUpdate(omObjData *obj) {
+    if (pumpPumpAway_Tank[obj->work[0]].state != -1) {
+        switch (pumpPumpAway_State) {
             case 0:
             case 1:
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 break;
             case 2:
-                func_80107EB8_pump_pump_away(obj);
+                pumpPumpAway_TankFillUpdate(obj);
                 break;
             case 3:
-                func_8010811C_pump_pump_away(obj);
+                pumpPumpAway_TankStopUpdate(obj);
                 break;
             case 4:
                 break;
@@ -1228,8 +1074,9 @@ void func_801082AC_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_80108358_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayCount *count;
+// Create one team's tank.
+void pumpPumpAway_TankCreate(omObjData *obj) {
+    PumpPumpAwayTank *count;
     void *data;
 
     obj->model[0] = ModelRead3(0x2E0009, 0x289);
@@ -1245,27 +1092,29 @@ void func_80108358_pump_pump_away(omObjData *obj) {
     }
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    obj->trans.x = D_80110FC4_pump_pump_away[obj->work[0]].x;
-    obj->trans.y = D_80110FC4_pump_pump_away[obj->work[0]].y;
-    obj->trans.z = D_80110FC4_pump_pump_away[obj->work[0]].z;
-    obj->func = func_801082AC_pump_pump_away;
-    count = &D_801117C0_pump_pump_away[obj->work[0]];
-    count->unk_00 = 0;
-    count->unk_04 = 0;
-    count->unk_08 = 0;
-    count->unk_0C = 0;
+    obj->trans.x = pumpPumpAway_TankPos[obj->work[0]].x;
+    obj->trans.y = pumpPumpAway_TankPos[obj->work[0]].y;
+    obj->trans.z = pumpPumpAway_TankPos[obj->work[0]].z;
+    obj->func = pumpPumpAway_TankUpdate;
+    count = &pumpPumpAway_Tank[obj->work[0]];
+    count->state = 0;
+    count->step = 0;
+    count->level = 0;
+    count->fuel = 0;
 }
 
-void func_80108504_pump_pump_away(void) {
+// Add the two tanks.
+void pumpPumpAway_TanksAdd(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        omAddObj(0x258, 1, 2, -1, func_80108358_pump_pump_away)->work[0] = i;
+        omAddObj(0x258, 1, 2, -1, pumpPumpAway_TankCreate)->work[0] = i;
     }
 }
 
-void func_80108560_pump_pump_away(Gfx **gfxp) {
-    PumpPumpAwayMeter *meter = &D_80111758_pump_pump_away[0];
+// Draw the labels of the height display.
+void pumpPumpAway_HeightLabelDraw(Gfx **gfxp) {
+    PumpPumpAwayHeightDisp *meter = &pumpPumpAway_HeightDisp[0];
     Gfx *gfx;
     s32 i;
     s16 x;
@@ -1273,21 +1122,21 @@ void func_80108560_pump_pump_away(Gfx **gfxp) {
     s16 x2;
     s16 y2;
 
-    if (meter->unk00 != -1) {
-        if (meter->unk30 < 255) {
-            gfxp = func_80105AA0_pump_pump_away(gfxp);
-            gfxp = func_80105B6C_pump_pump_away(gfxp, meter->unk30);
+    if (meter->state != -1) {
+        if (meter->alpha < 255) {
+            gfxp = pumpPumpAway_GfxSetupFade(gfxp);
+            gfxp = pumpPumpAway_GfxAlphaSet(gfxp, meter->alpha);
         } else {
-            gfxp = func_801059BC_pump_pump_away(gfxp);
+            gfxp = pumpPumpAway_GfxSetupOpaque(gfxp);
         }
         gfx = *gfxp;
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        gDPLoadTLUT_pal16(gfx++, 0, meter->unk0C->palette);
+        gDPLoadTLUT_pal16(gfx++, 0, meter->texture->palette);
         for (i = 0; i < 2; i++) {
-            gDPLoadTextureTile_4b(gfx++, meter->unk0C->pixels, G_IM_FMT_CI, 64, 16, 0, 0, 64, 16, 0, 0, 0, 0, 0, 0, 0);
+            gDPLoadTextureTile_4b(gfx++, meter->texture->pixels, G_IM_FMT_CI, 64, 16, 0, 0, 64, 16, 0, 0, 0, 0, 0, 0, 0);
             gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 64 << 2, 16 << 2);
-            x = D_80110FDC_pump_pump_away[i][0];
-            y = D_80110FDC_pump_pump_away[i][1];
+            x = pumpPumpAway_HeightLabelPos[i][0];
+            y = pumpPumpAway_HeightLabelPos[i][1];
             x2 = x + 64;
             y2 = y + 16;
             gSPTextureRectangle(gfx++, x << 2, y << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -1296,8 +1145,9 @@ void func_80108560_pump_pump_away(Gfx **gfxp) {
     }
 }
 
-void func_80108810_pump_pump_away(Gfx **gfxp) {
-    PumpPumpAwayMeter *meter = &D_80111758_pump_pump_away[1];
+// Draw the rolling digits of the height display.
+void pumpPumpAway_HeightDigitDraw(Gfx **gfxp) {
+    PumpPumpAwayHeightDisp *meter = &pumpPumpAway_HeightDisp[1];
     Gfx *gfx;
     s32 i;
     s16 x;
@@ -1305,22 +1155,22 @@ void func_80108810_pump_pump_away(Gfx **gfxp) {
     s16 x2;
     s16 y2;
 
-    if (meter->unk00 != -1) {
-        if (meter->unk30 < 255) {
-            gfxp = func_80105AA0_pump_pump_away(gfxp);
-            gfxp = func_80105B6C_pump_pump_away(gfxp, meter->unk30);
+    if (meter->state != -1) {
+        if (meter->alpha < 255) {
+            gfxp = pumpPumpAway_GfxSetupFade(gfxp);
+            gfxp = pumpPumpAway_GfxAlphaSet(gfxp, meter->alpha);
         } else {
-            gfxp = func_801059BC_pump_pump_away(gfxp);
+            gfxp = pumpPumpAway_GfxSetupOpaque(gfxp);
         }
         gfx = *gfxp;
         gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-        gDPLoadTLUT_pal16(gfx++, 0, meter->unk0C->palette);
+        gDPLoadTLUT_pal16(gfx++, 0, meter->texture->palette);
         for (i = 0; i < 8; i++) {
             if ((i != 0) & (i != 4)) {
-                gDPLoadTextureTile_4b(gfx++, meter->unk0C->pixels, G_IM_FMT_CI, 8, 0, 0, meter->unk10[i], 8, meter->unk10[i] + 10, 0, 0, 0, 0, 0, 0, 0);
+                gDPLoadTextureTile_4b(gfx++, meter->texture->pixels, G_IM_FMT_CI, 8, 0, 0, meter->digitPos[i], 8, meter->digitPos[i] + 10, 0, 0, 0, 0, 0, 0, 0);
                 gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 8 << 2, 10 << 2);
-                x = D_80110FE4_pump_pump_away[i][0];
-                y = D_80110FE4_pump_pump_away[i][1];
+                x = pumpPumpAway_HeightDigitPos[i][0];
+                y = pumpPumpAway_HeightDigitPos[i][1];
                 x2 = x + 8;
                 y2 = y + 10;
                 gSPTextureRectangle(gfx++, x << 2, y << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
@@ -1330,18 +1180,19 @@ void func_80108810_pump_pump_away(Gfx **gfxp) {
     }
 }
 
-void func_80108B0C_pump_pump_away(omObjData *obj) {
+// Work out the digit positions from each rocket's height.
+void pumpPumpAway_HeightDigitCalc(omObjData *obj) {
     s32 digit[4];
-    PumpPumpAwayMeter *meter;
-    PumpPumpAwaySlot34 *slot;
+    PumpPumpAwayHeightDisp *meter;
+    PumpPumpAwayRocket *slot;
     s32 i;
     s32 j;
     s32 height;
 
     for (i = 0; i < 2; i++) {
-        meter = &D_80111758_pump_pump_away[1];
-        slot = &D_80111978_pump_pump_away[i];
-        height = slot->unk_18 / 10.0f;
+        meter = &pumpPumpAway_HeightDisp[1];
+        slot = &pumpPumpAway_Rocket[i];
+        height = slot->height / 10.0f;
         digit[0] = height / 10000;
         height %= 10000;
         digit[1] = height / 1000;
@@ -1351,36 +1202,37 @@ void func_80108B0C_pump_pump_away(omObjData *obj) {
         digit[3] = height / 10;
         height %= 10;
         for (j = 0; j < 4; j++) {
-            meter->unk10[i * 4 + j] = 100 - digit[j] * 10;
+            meter->digitPos[i * 4 + j] = 100 - digit[j] * 10;
             if (j == 3) {
-                meter->unk10[i * 4 + j] -= height;
+                meter->digitPos[i * 4 + j] -= height;
             }
         }
         for (j = 3; j > 0; j--) {
-            if (meter->unk10[i * 4 + j] <= 10) {
-                meter->unk10[i * 4 + j - 1] -= 10 - meter->unk10[i * 4 + j];
+            if (meter->digitPos[i * 4 + j] <= 10) {
+                meter->digitPos[i * 4 + j - 1] -= 10 - meter->digitPos[i * 4 + j];
             }
         }
     }
 }
 
-void func_80108CFC_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayMeter *meter;
+// Fade the height display in during the flight.
+void pumpPumpAway_HeightDispUpdate(omObjData *obj) {
+    PumpPumpAwayHeightDisp *meter;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        meter = &D_80111758_pump_pump_away[i];
-        if (meter->unk00 == -1) {
+        meter = &pumpPumpAway_HeightDisp[i];
+        if (meter->state == -1) {
             return;
         }
     }
-    func_80108B0C_pump_pump_away(obj);
+    pumpPumpAway_HeightDigitCalc(obj);
     switch (obj->work[0]) {
         case 0:
-            if (D_801116F4_pump_pump_away < 4) {
+            if (pumpPumpAway_State < 4) {
                 for (i = 0; i < 2; i++) {
-                    meter = &D_80111758_pump_pump_away[i];
-                    meter->unk30 = 0;
+                    meter = &pumpPumpAway_HeightDisp[i];
+                    meter->alpha = 0;
                 }
             } else {
                 obj->work[0] = 1;
@@ -1388,56 +1240,59 @@ void func_80108CFC_pump_pump_away(omObjData *obj) {
             break;
         case 1:
             for (i = 0; i < 2; i++) {
-                meter = &D_80111758_pump_pump_away[i];
-                meter->unk30 += 25;
-                if (meter->unk30 >= 255) {
-                    meter->unk30 = 255;
+                meter = &pumpPumpAway_HeightDisp[i];
+                meter->alpha += 25;
+                if (meter->alpha >= 255) {
+                    meter->alpha = 255;
                     obj->work[0] = 2;
                 }
             }
             break;
         case 2:
             for (i = 0; i < 2; i++) {
-                meter = &D_80111758_pump_pump_away[i];
-                meter->unk30 = 255;
+                meter = &pumpPumpAway_HeightDisp[i];
+                meter->alpha = 255;
             }
             break;
     }
 }
 
-void func_80108E74_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayMeter *meter = &D_80111758_pump_pump_away[0];
+// Load the height display.
+void pumpPumpAway_HeightDispCreate(omObjData *obj) {
+    PumpPumpAwayHeightDisp *meter = &pumpPumpAway_HeightDisp[0];
     s32 i;
 
-    meter->unk04 = espFileLoad(0x2E0015);
-    meter->unk0C = (PumpPumpAwayTexture *)HuSprResGet(meter->unk04);
-    meter->unk08 = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, func_80108560_pump_pump_away, 2);
-    Hu3DModelCameraSet(meter->unk08, 1);
-    meter->unk30 = 0;
-    meter->unk00 = 0;
+    meter->file = espFileLoad(0x2E0015);
+    meter->texture = (PumpPumpAwayTexture *)HuSprResGet(meter->file);
+    meter->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, pumpPumpAway_HeightLabelDraw, 2);
+    Hu3DModelCameraSet(meter->model, 1);
+    meter->alpha = 0;
+    meter->state = 0;
     meter++;
-    meter->unk04 = espFileLoad(0x2E0016);
-    meter->unk0C = (PumpPumpAwayTexture *)HuSprResGet(meter->unk04);
-    meter->unk08 = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, func_80108810_pump_pump_away, 2);
-    Hu3DModelCameraSet(meter->unk08, 1);
-    meter->unk30 = 0;
-    meter->unk00 = 0;
-    obj->func = func_80108CFC_pump_pump_away;
+    meter->file = espFileLoad(0x2E0016);
+    meter->texture = (PumpPumpAwayTexture *)HuSprResGet(meter->file);
+    meter->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, pumpPumpAway_HeightDigitDraw, 2);
+    Hu3DModelCameraSet(meter->model, 1);
+    meter->alpha = 0;
+    meter->state = 0;
+    obj->func = pumpPumpAway_HeightDispUpdate;
     for (i = 0; i < 8; i++) {
-        meter->unk10[i] = 100;
+        meter->digitPos[i] = 100;
     }
 }
 
-void func_80108FA8_pump_pump_away(void) {
-    omAddObj(900, 2, 0, -1, func_80108E74_pump_pump_away)->work[0] = 0;
+// Add the height display object.
+void pumpPumpAway_HeightDispAdd(void) {
+    omAddObj(900, 2, 0, -1, pumpPumpAway_HeightDispCreate)->work[0] = 0;
 }
 
-void func_80108FE0_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot8 *slot = &D_80113400_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first;
-    PumpPumpAwaySlot34 *second;
+// Move and fade the launch smoke.
+void pumpPumpAway_SmokeFadeUpdate(omObjData *obj) {
+    PumpPumpAwaySmoke *slot = &pumpPumpAway_Smoke[obj->work[0]];
+    PumpPumpAwayRocket *first;
+    PumpPumpAwayRocket *second;
 
-    switch (slot->unk_00) {
+    switch (slot->state) {
         case 0:
             break;
         case 1:
@@ -1445,7 +1300,7 @@ void func_80108FE0_pump_pump_away(omObjData *obj) {
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            slot->unk_00 = 3;
+            slot->state = 3;
             break;
         case 2:
             Hu3DMotionCopy(obj->model[1], obj->motion[1]);
@@ -1453,46 +1308,47 @@ void func_80108FE0_pump_pump_away(omObjData *obj) {
             Hu3DMotionSpeedSet(obj->model[1], 0.5f);
             Hu3DMotionAttrChange(obj->model[1], 1, 0);
             Hu3DModelAttrChange(obj->model[1], 4, 0);
-            slot->unk_00 = 4;
+            slot->state = 4;
             break;
         case 3:
-            first = &D_80111978_pump_pump_away[0];
-            second = &D_80111978_pump_pump_away[1];
-            if (first->unk_18 - second->unk_18 > 0.0f) {
-                obj->trans.y -= first->unk_20;
+            first = &pumpPumpAway_Rocket[0];
+            second = &pumpPumpAway_Rocket[1];
+            if (first->height - second->height > 0.0f) {
+                obj->trans.y -= first->speed;
             } else {
-                obj->trans.y -= second->unk_20;
+                obj->trans.y -= second->speed;
             }
             if (obj->trans.y < -3000.0f) {
                 obj->trans.y = -3000.0f;
             }
-            slot->unk_04 -= 8;
-            if (slot->unk_04 > 0) {
-                Hu3DModelTPLvlSet(obj->model[0], slot->unk_04);
+            slot->alpha -= 8;
+            if (slot->alpha > 0) {
+                Hu3DModelTPLvlSet(obj->model[0], slot->alpha);
             } else {
                 Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                slot->unk_04 = 0xFF;
-                slot->unk_00 = 0;
+                slot->alpha = 0xFF;
+                slot->state = 0;
             }
             break;
         case 4:
-            slot->unk_04 -= 5;
-            if (slot->unk_04 > 0) {
-                Hu3DModelTPLvlSet(obj->model[1], slot->unk_04);
+            slot->alpha -= 5;
+            if (slot->alpha > 0) {
+                Hu3DModelTPLvlSet(obj->model[1], slot->alpha);
             } else {
                 Hu3DMotionAttrChange(obj->model[1], 1, 1);
                 Hu3DModelAttrChange(obj->model[1], 4, 4);
-                slot->unk_04 = 0xFF;
-                slot->unk_00 = 0;
+                slot->alpha = 0xFF;
+                slot->state = 0;
             }
             break;
     }
 }
 
-void func_8010921C_pump_pump_away(omObjData *obj) {
-    if (D_80113400_pump_pump_away[obj->work[0]].unk_00 != -1) {
-        switch (D_801116F4_pump_pump_away) {
+// Per-frame smoke update by state.
+void pumpPumpAway_SmokeUpdate(omObjData *obj) {
+    if (pumpPumpAway_Smoke[obj->work[0]].state != -1) {
+        switch (pumpPumpAway_State) {
             case 0:
             case 1:
             case 2:
@@ -1502,14 +1358,15 @@ void func_8010921C_pump_pump_away(omObjData *obj) {
                 break;
             case 4:
             case 7:
-                func_80108FE0_pump_pump_away(obj);
+                pumpPumpAway_SmokeFadeUpdate(obj);
                 break;
         }
     }
 }
 
-void func_80109280_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot8 *slot;
+// Create one rocket's smoke.
+void pumpPumpAway_SmokeCreate(omObjData *obj) {
+    PumpPumpAwaySmoke *slot;
 
     obj->model[0] = ModelRead3(0x2E0017, 0x289);
     obj->model[1] = ModelRead3(0x2E0019, 0x289);
@@ -1527,30 +1384,32 @@ void func_80109280_pump_pump_away(omObjData *obj) {
     Hu3DMotionTimeSet(obj->model[1], 0.0f);
     Hu3DMotionAttrChange(obj->model[1], 1, 1);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
-    obj->trans.x = D_80111004_pump_pump_away[obj->work[0]].x;
-    obj->trans.y = D_80111004_pump_pump_away[obj->work[0]].y;
-    obj->trans.z = D_80111004_pump_pump_away[obj->work[0]].z;
+    obj->trans.x = pumpPumpAway_SmokePos[obj->work[0]].x;
+    obj->trans.y = pumpPumpAway_SmokePos[obj->work[0]].y;
+    obj->trans.z = pumpPumpAway_SmokePos[obj->work[0]].z;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-    obj->func = func_8010921C_pump_pump_away;
-    slot = &D_80113400_pump_pump_away[obj->work[0]];
-    slot->unk_00 = 0;
-    slot->unk_04 = 0xFF;
+    obj->func = pumpPumpAway_SmokeUpdate;
+    slot = &pumpPumpAway_Smoke[obj->work[0]];
+    slot->state = 0;
+    slot->alpha = 0xFF;
 }
 
-void func_80109470_pump_pump_away(void) {
+// Add the two smoke objects.
+void pumpPumpAway_SmokeAdd(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        omAddObj(0x2ee, 1, 2, -1, func_80109280_pump_pump_away)->work[0] = i;
+        omAddObj(0x2ee, 1, 2, -1, pumpPumpAway_SmokeCreate)->work[0] = i;
     }
 }
 
-extern s16 D_80111108_pump_pump_away;
-extern s16 D_8011110A_pump_pump_away;
+extern s16 pumpPumpAway_ParachuteSwingDir;
+extern s16 pumpPumpAway_ParachuteSoundPlayed;
 
-void func_801094CC_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayResult *result = &D_80113518_pump_pump_away;
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[result->side];
+// Open the parachute over a rocket and swing it down.
+void pumpPumpAway_ParachuteSwingUpdate(omObjData *obj) {
+    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[result->side];
     s16 snd;
 
     switch (result->state) {
@@ -1561,9 +1420,9 @@ void func_801094CC_pump_pump_away(omObjData *obj) {
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            obj->trans.x = slot->unk_28->trans.x;
-            obj->trans.y = slot->unk_28->trans.y + 200.0f;
-            obj->trans.z = slot->unk_28->trans.z;
+            obj->trans.x = slot->obj->trans.x;
+            obj->trans.y = slot->obj->trans.y + 200.0f;
+            obj->trans.z = slot->obj->trans.z;
             result->state = 3;
             break;
         case 2:
@@ -1571,73 +1430,75 @@ void func_801094CC_pump_pump_away(omObjData *obj) {
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            obj->trans.x = slot->unk_28->trans.x;
-            obj->trans.y = slot->unk_28->trans.y + 200.0f;
-            obj->trans.z = slot->unk_28->trans.z;
+            obj->trans.x = slot->obj->trans.x;
+            obj->trans.y = slot->obj->trans.y + 200.0f;
+            obj->trans.z = slot->obj->trans.z;
             result->state = 3;
             break;
         case 3:
-            if (HmfModelData[obj->model[0]].unk40 >= 16.0f && D_8011110A_pump_pump_away == 0) {
+            if (HmfModelData[obj->model[0]].unk40 >= 16.0f && pumpPumpAway_ParachuteSoundPlayed == 0) {
                 snd = HuAudFXPlay(0x363);
-                if (slot->unk_28->work[0] != 0) {
+                if (slot->obj->work[0] != 0) {
                     HuAudFXPanSet(snd, 0x60);
                 } else {
                     HuAudFXPanSet(snd, 0x20);
                 }
-                D_8011110A_pump_pump_away = 1;
+                pumpPumpAway_ParachuteSoundPlayed = 1;
             }
-            obj->trans.y = slot->unk_28->trans.y + 200.0f;
-            if (slot->unk_24 == 2) {
+            obj->trans.y = slot->obj->trans.y + 200.0f;
+            if (slot->landed == 2) {
                 result->state = 4;
                 break;
             }
-            if (D_80111108_pump_pump_away != 0) {
+            if (pumpPumpAway_ParachuteSwingDir != 0) {
                 if (result->angle <= 175.0f) {
                     result->angle = 175.0f;
-                    D_80111108_pump_pump_away ^= 1;
+                    pumpPumpAway_ParachuteSwingDir ^= 1;
                 } else {
                     result->angle = PP_WRAP360(result->angle - 0.5);
                 }
             } else {
                 if (result->angle >= 185.0f) {
                     result->angle = 185.0f;
-                    D_80111108_pump_pump_away ^= 1;
+                    pumpPumpAway_ParachuteSwingDir ^= 1;
                 } else {
                     result->angle = PP_WRAP360(result->angle + 0.5);
                 }
             }
             obj->rot.z = PP_WRAP360(result->angle + 180.0f);
-            slot->unk_28->trans.x = obj->trans.x - sindf(result->angle) * 200.0f;
-            slot->unk_28->trans.y = cosdf(result->angle) * 200.0f + obj->trans.y;
+            slot->obj->trans.x = obj->trans.x - sindf(result->angle) * 200.0f;
+            slot->obj->trans.y = cosdf(result->angle) * 200.0f + obj->trans.y;
             break;
     }
 }
 
-void func_801098E0_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayResult *result = &D_80113518_pump_pump_away;
-    PumpPumpAwaySlot34 *slot;
-    slot = &D_80111978_pump_pump_away[result->side];
+// Play the parachute's second motion after landing.
+void pumpPumpAway_ParachuteLandUpdate(omObjData *obj) {
+    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
+    PumpPumpAwayRocket *slot;
+    slot = &pumpPumpAway_Rocket[result->side];
 
     if (result->state == 4) {
         Hu3DMotionCopy(obj->model[0], obj->motion[1]);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
         Hu3DMotionAttrChange(obj->model[0], 1, 0);
         Hu3DModelAttrChange(obj->model[0], 4, 0);
-        obj->trans.x = slot->unk_28->trans.x;
-        obj->trans.y = slot->unk_28->trans.y + 200.0f;
-        obj->trans.z = slot->unk_28->trans.z;
+        obj->trans.x = slot->obj->trans.x;
+        obj->trans.y = slot->obj->trans.y + 200.0f;
+        obj->trans.z = slot->obj->trans.z;
         result->state = 5;
     }
 }
 
-void func_801094CC_pump_pump_away(omObjData *obj);
-void func_801098E0_pump_pump_away(omObjData *obj);
+void pumpPumpAway_ParachuteSwingUpdate(omObjData *obj);
+void pumpPumpAway_ParachuteLandUpdate(omObjData *obj);
 
-void func_801099D4_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayResult *result = &D_80113518_pump_pump_away;
+// Per-frame parachute update by state.
+void pumpPumpAway_ParachuteUpdate(omObjData *obj) {
+    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
 
     if (result->state != -1) {
-        switch (D_801116F4_pump_pump_away) {
+        switch (pumpPumpAway_State) {
             case 0:
             case 1:
             case 2:
@@ -1648,18 +1509,19 @@ void func_801099D4_pump_pump_away(omObjData *obj) {
             case 6:
             case 7:
                 if (result->state < 4) {
-                    func_801094CC_pump_pump_away(obj);
+                    pumpPumpAway_ParachuteSwingUpdate(obj);
                     break;
                 }
             case 8:
-                func_801098E0_pump_pump_away(obj);
+                pumpPumpAway_ParachuteLandUpdate(obj);
                 break;
         }
     }
 }
 
-void func_80109A50_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayResult *result = &D_80113518_pump_pump_away;
+// Create the parachute, hidden.
+void pumpPumpAway_ParachuteCreate(omObjData *obj) {
+    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
 
     obj->model[0] = ModelRead3(0x2E001B, 0x1689);
     MotionRead(obj, 0, 0x2E001C);
@@ -1669,70 +1531,74 @@ void func_80109A50_pump_pump_away(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
-    obj->func = func_801099D4_pump_pump_away;
+    obj->func = pumpPumpAway_ParachuteUpdate;
     result->state = 0;
     result->side = -1;
     result->angle = 180.0f;
     result->obj = obj;
 }
 
-void func_80109B48_pump_pump_away(void) {
-    omAddObj(740, 1, 2, -1, func_80109A50_pump_pump_away)->work[0] = 0;
+// Add the parachute object.
+void pumpPumpAway_ParachuteAdd(void) {
+    omAddObj(740, 1, 2, -1, pumpPumpAway_ParachuteCreate)->work[0] = 0;
 }
 
-void func_80109B80_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot *slot;
-    PumpPumpAwaySlot34 *s34;
+// Start a puff below a rocket.
+void pumpPumpAway_PuffAtRocket(omObjData *obj) {
+    PumpPumpAwayPuff *slot;
+    PumpPumpAwayRocket *s34;
     s32 i;
 
     for (i = 0; i < 20; i++) {
-        slot = &D_801117E0_pump_pump_away[i];
-        if (slot->unk_00 == 0) {
-            s34 = &D_80111978_pump_pump_away[obj->work[0]];
-            slot->unk_00 = 1;
-            slot->unk_0C->trans.x = obj->trans.x;
-            slot->unk_0C->trans.y = obj->trans.y - 200.0f;
-            slot->unk_0C->trans.z = obj->trans.z;
-            slot->unk_08 = s34->unk_20 * 0.6;
+        slot = &pumpPumpAway_Puff[i];
+        if (slot->state == 0) {
+            s34 = &pumpPumpAway_Rocket[obj->work[0]];
+            slot->state = 1;
+            slot->obj->trans.x = obj->trans.x;
+            slot->obj->trans.y = obj->trans.y - 200.0f;
+            slot->obj->trans.z = obj->trans.z;
+            slot->speed = s34->speed * 0.6;
             return;
         }
     }
 }
 
-void func_80109C30_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot *slot = &D_801117E0_pump_pump_away[obj->work[0]];
+// Sink, grow and fade one puff.
+void pumpPumpAway_PuffUpdate(omObjData *obj) {
+    PumpPumpAwayPuff *slot = &pumpPumpAway_Puff[obj->work[0]];
 
-    if (slot->unk_00 == -1) {
+    if (slot->state == -1) {
         return;
     }
-    switch (slot->unk_00) {
+    switch (slot->state) {
         case 0:
             break;
         case 1:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            slot->unk_00 = 2;
+            slot->state = 2;
             break;
         case 2:
-            slot->unk_04 -= 25;
-            if (slot->unk_04 > 0) {
-                Hu3DModelTPLvlSet(obj->model[0], slot->unk_04);
-                obj->trans.y -= slot->unk_08 * slot->unk_08;
+            slot->alpha -= 25;
+            if (slot->alpha > 0) {
+                Hu3DModelTPLvlSet(obj->model[0], slot->alpha);
+                obj->trans.y -= slot->speed * slot->speed;
                 obj->scale.x += 0.1;
                 obj->scale.y += 0.1;
                 obj->scale.z += 0.1;
             } else {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                slot->unk_04 = 0xFF;
-                slot->unk_08 = 0.0f;
-                slot->unk_00 = 0;
+                slot->alpha = 0xFF;
+                slot->speed = 0.0f;
+                slot->state = 0;
                 obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
             }
             break;
     }
 }
 
-void func_80109D74_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot *slot;
+// Create one puff, hidden.
+void pumpPumpAway_PuffCreate(omObjData *obj) {
+    PumpPumpAwayPuff *slot;
 
     obj->model[0] = ModelRead3(0x2E0013, 0x289);
     Hu3DModelColorChangeInit(obj->model[0]);
@@ -1740,36 +1606,38 @@ void func_80109D74_pump_pump_away(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-    obj->func = func_80109C30_pump_pump_away;
-    slot = &D_801117E0_pump_pump_away[obj->work[0]];
-    slot->unk_00 = 0;
-    slot->unk_04 = 0xFF;
-    slot->unk_08 = 0.0f;
-    slot->unk_0C = obj;
+    obj->func = pumpPumpAway_PuffUpdate;
+    slot = &pumpPumpAway_Puff[obj->work[0]];
+    slot->state = 0;
+    slot->alpha = 0xFF;
+    slot->speed = 0.0f;
+    slot->obj = obj;
 }
 
-void func_80109E3C_pump_pump_away(void) {
+// Add the fourteen puff objects.
+void pumpPumpAway_PuffsAdd(void) {
     s32 i;
 
     for (i = 0; i < 14; i++) {
-        omAddObj(0x2f8, 1, 0, -1, func_80109D74_pump_pump_away)->work[0] = i;
+        omAddObj(0x2f8, 1, 0, -1, pumpPumpAway_PuffCreate)->work[0] = i;
     }
 }
 
-void func_80109E98_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[obj->work[0]];
+// Play a rocket's engine motion while pumping.
+void pumpPumpAway_RocketEngineUpdate(omObjData *obj) {
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
     s16 snd;
 
-    switch (slot->unk_0C) {
+    switch (slot->engineStep) {
         case 0:
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             break;
         case 1:
             Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-            Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
+            Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->engineLevel]);
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
             Hu3DMotionAttrChange(obj->model[0], 4, 0);
-            slot->unk_0C = 2;
+            slot->engineStep = 2;
             snd = HuAudFXPlay(0x362);
             if (obj->work[0] != 0) {
                 HuAudFXPanSet(snd, 0x60);
@@ -1781,32 +1649,33 @@ void func_80109E98_pump_pump_away(omObjData *obj) {
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
-                Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
+                Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->engineLevel]);
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
-                slot->unk_0C = 3;
+                slot->engineStep = 3;
             }
             break;
         case 3:
             if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
-                slot->unk_0C = 0;
+                slot->engineStep = 0;
             }
             break;
     }
 }
 
-void func_8010A150_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[obj->work[0]];
+// Let the engine motion come to rest after pumping.
+void pumpPumpAway_RocketSettleUpdate(omObjData *obj) {
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
 
-    switch (slot->unk_0C) {
+    switch (slot->engineStep) {
         case 2:
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 Hu3DMotionTimeSet(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
-                Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
+                Hu3DMotionSpeedSet(obj->model[0], pumpPumpAway_MotionSpeed[slot->engineLevel]);
                 Hu3DMotionAttrChange(obj->model[0], 4, 4);
-                slot->unk_0C = 3;
+                slot->engineStep = 3;
             }
             break;
         case 3:
@@ -1815,272 +1684,281 @@ void func_8010A150_pump_pump_away(omObjData *obj) {
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionAttrChange(obj->model[0], 4, 0);
                 Hu3DMotionAttrChange(obj->model[0], 1, 1);
-                slot->unk_0C = 0;
+                slot->engineStep = 0;
             }
             break;
         default:
             Hu3DMotionCopy(obj->model[0], obj->motion[0]);
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
-            slot->unk_0C = 3;
+            slot->engineStep = 3;
             break;
     }
 }
 
-void func_8010A390_pump_pump_away(omObjData *obj) {
+// Start a rocket and its smoke.
+void pumpPumpAway_RocketIgnite(omObjData *obj) {
     s32 i = obj->work[0];
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[i];
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[i];
 
-    D_80113400_pump_pump_away[i].unk_00 = slot->unk_00 = 1;
+    pumpPumpAway_Smoke[i].state = slot->state = 1;
     if (obj->work[0] == 0) {
         HuAudFXPlay(0x35F);
     }
 }
 
-void func_8010A3F0_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[obj->work[0]];
+// Make a puff every 300 units of climb.
+void pumpPumpAway_RocketPuffCheck(omObjData *obj) {
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
 
-    if (slot->unk_18 - slot->unk_1C > 300.0f) {
-        func_80109B80_pump_pump_away(obj);
-        slot->unk_1C = slot->unk_18;
+    if (slot->height - slot->puffHeight > 300.0f) {
+        pumpPumpAway_PuffAtRocket(obj);
+        slot->puffHeight = slot->height;
     }
 }
 
-void func_8010A468_pump_pump_away(void) {
-    PumpPumpAwaySign *sign;
-    PumpPumpAwaySlot14 *slot14;
-    PumpPumpAwayDrop *drop;
-    PumpPumpAwayGauge *gauge;
+// Stop bringing new scenery into view.
+void pumpPumpAway_SceneryStop(void) {
+    PumpPumpAwayMarker *sign;
+    PumpPumpAwayFlyer *slot14;
+    PumpPumpAwayFastFlyer *drop;
+    PumpPumpAwayDecor *gauge;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        sign = &D_80113418_pump_pump_away[i];
-        sign->unk_0C = 1;
+        sign = &pumpPumpAway_Marker[i];
+        sign->stopped = 1;
     }
-    D_801135E0_pump_pump_away = 1;
+    pumpPumpAway_SceneryStopped = 1;
     for (i = 0; i < 4; i++) {
-        slot14 = &D_80111920_pump_pump_away[i];
-        slot14->unk_04 = 1;
+        slot14 = &pumpPumpAway_Flyer1[i];
+        slot14->stopped = 1;
     }
     for (i = 0; i < 4; i++) {
-        drop = &D_801135E8_pump_pump_away[i];
-        drop->unk_04 = 1;
+        drop = &pumpPumpAway_Flyer2[i];
+        drop->stopped = 1;
     }
     for (i = 0; i < 6; i++) {
-        gauge = &D_80111710_pump_pump_away[i];
-        gauge->unk_04 = 1;
+        gauge = &pumpPumpAway_Sway[i];
+        gauge->stopped = 1;
     }
     for (i = 0; i < 6; i++) {
-        gauge = &D_801119E8_pump_pump_away[i];
-        gauge->unk_04 = 1;
+        gauge = &pumpPumpAway_Pulse[i];
+        gauge->stopped = 1;
     }
 }
 
-extern s16 D_8011110C_pump_pump_away;
-extern s16 D_8011110E_pump_pump_away;
-extern s32 D_80111110_pump_pump_away;
-void func_8010A3F0_pump_pump_away(omObjData *obj);
-void func_8010A468_pump_pump_away(void);
+extern s16 pumpPumpAway_ParachuteWait;
+extern s16 pumpPumpAway_ParachuteGiven;
+extern s32 pumpPumpAway_FallSoundPlayed;
+void pumpPumpAway_RocketPuffCheck(omObjData *obj);
+void pumpPumpAway_SceneryStop(void);
 
 #define PUMP_WRAP(a) ((a) >= 360.0f ? (a) - 360.0f : (a) < 0.0f ? (a) + 360.0f \
                                                                 : (a))
 
-void func_8010A570_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[obj->work[0]];
+// Climb while fuel lasts, then slow down and fall or open the parachute.
+void pumpPumpAway_RocketFly(omObjData *obj) {
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
     f32 a;
     s16 snd;
     PumpPumpAwayResult *result;
 
-    switch (slot->unk_04) {
+    switch (slot->flyStep) {
         case 0:
-            if (slot->unk_18 < 2000.0f) {
-                slot->unk_20 += 0.2;
-                slot->unk_18 = slot->unk_20 * slot->unk_20 + slot->unk_18;
+            if (slot->height < 2000.0f) {
+                slot->speed += 0.2;
+                slot->height = slot->speed * slot->speed + slot->height;
             } else {
-                slot->unk_18 = slot->unk_20 * slot->unk_20 + slot->unk_18;
-                slot->unk_04 = 1;
-                slot->unk_2C = (u8)(rand8() % 7) * 15;
+                slot->height = slot->speed * slot->speed + slot->height;
+                slot->flyStep = 1;
+                slot->wobbleAngle = (u8)(rand8() % 7) * 15;
             }
-            func_8010A3F0_pump_pump_away(obj);
+            pumpPumpAway_RocketPuffCheck(obj);
             break;
         case 1:
-            slot->unk_20 = 10.6f;
-            slot->unk_18 = slot->unk_20 * slot->unk_20 + slot->unk_18;
-            if (--slot->unk_14 <= 0) {
-                slot->unk_14 = 0;
-                if (D_80111978_pump_pump_away[obj->work[0] ^ 1].unk_14 == 0) {
-                    slot->unk_04 = 3;
+            slot->speed = 10.6f;
+            slot->height = slot->speed * slot->speed + slot->height;
+            if (--slot->fuel <= 0) {
+                slot->fuel = 0;
+                if (pumpPumpAway_Rocket[obj->work[0] ^ 1].fuel == 0) {
+                    slot->flyStep = 3;
                 } else {
-                    slot->unk_04 = 2;
+                    slot->flyStep = 2;
                 }
-            } else if (slot->unk_14 < 20) {
-                obj->trans.y -= slot->unk_30;
+            } else if (slot->fuel < 20) {
+                obj->trans.y -= slot->centerStep;
             } else {
-                a = PUMP_WRAP(slot->unk_2C + (u8)(rand8() % 10));
-                slot->unk_2C = a;
+                a = PUMP_WRAP(slot->wobbleAngle + (u8)(rand8() % 10));
+                slot->wobbleAngle = a;
                 obj->trans.y += sindf(a) * 3.0;
-                slot->unk_30 = (obj->trans.y - 200.0f) * 0.05;
+                slot->centerStep = (obj->trans.y - 200.0f) * 0.05;
             }
-            func_8010A3F0_pump_pump_away(obj);
+            pumpPumpAway_RocketPuffCheck(obj);
             break;
         case 2:
-            if (slot->unk_20 > 0.0f) {
-                slot->unk_20 -= 0.4;
-                slot->unk_18 = slot->unk_20 * slot->unk_20 + slot->unk_18;
-                if (slot->unk_20 <= 0.0f) {
-                    slot->unk_18 = (f32)(101 - (s32)slot->unk_18 % 100) + slot->unk_18;
+            if (slot->speed > 0.0f) {
+                slot->speed -= 0.4;
+                slot->height = slot->speed * slot->speed + slot->height;
+                if (slot->speed <= 0.0f) {
+                    slot->height = (f32)(101 - (s32)slot->height % 100) + slot->height;
                 }
-                func_8010A3F0_pump_pump_away(obj);
+                pumpPumpAway_RocketPuffCheck(obj);
                 break;
             }
-            if (D_80111110_pump_pump_away == 0 && slot->unk_20 < -1.2) {
+            if (pumpPumpAway_FallSoundPlayed == 0 && slot->speed < -1.2) {
                 snd = HuAudFXPlay(0x360);
                 if (obj->work[0] != 0) {
                     HuAudFXPanSet(snd, 0x60);
                 } else {
                     HuAudFXPanSet(snd, 0x20);
                 }
-                D_80111110_pump_pump_away = 1;
+                pumpPumpAway_FallSoundPlayed = 1;
             }
             if (obj->trans.y < -200.0f) {
-                slot->unk_24 = 1;
+                slot->landed = 1;
             }
             if (obj->trans.y <= -3000.0f) {
                 obj->trans.y = -3000.0f;
             } else {
-                obj->trans.y -= slot->unk_20 * slot->unk_20;
-                slot->unk_20 -= 0.2;
+                obj->trans.y -= slot->speed * slot->speed;
+                slot->speed -= 0.2;
             }
             break;
         case 3:
-            if (slot->unk_20 > 0.0f) {
-                slot->unk_20 -= 0.3;
-                slot->unk_18 = slot->unk_20 * slot->unk_20 + slot->unk_18;
-                if (slot->unk_20 <= 0.0f) {
-                    slot->unk_18 = (f32)(101 - (s32)slot->unk_18 % 100) + slot->unk_18;
-                    func_8010A468_pump_pump_away();
+            if (slot->speed > 0.0f) {
+                slot->speed -= 0.3;
+                slot->height = slot->speed * slot->speed + slot->height;
+                if (slot->speed <= 0.0f) {
+                    slot->height = (f32)(101 - (s32)slot->height % 100) + slot->height;
+                    pumpPumpAway_SceneryStop();
                 }
-                func_8010A3F0_pump_pump_away(obj);
+                pumpPumpAway_RocketPuffCheck(obj);
                 break;
             }
-            slot->unk_04 = 10;
+            slot->flyStep = 10;
             break;
         case 10:
             if (obj->trans.y < 0.0f) {
-                slot->unk_24 = 1;
+                slot->landed = 1;
             }
-            if (D_8011110C_pump_pump_away <= 0) {
-                if (D_8011110E_pump_pump_away == 0) {
-                    result = &D_80113518_pump_pump_away;
+            if (pumpPumpAway_ParachuteWait <= 0) {
+                if (pumpPumpAway_ParachuteGiven == 0) {
+                    result = &pumpPumpAway_Parachute;
                     result->state = 1;
                     result->side = obj->work[0];
-                    obj->trans.y -= slot->unk_20 * slot->unk_20;
-                    slot->unk_20 = -2.0f;
-                    D_8011110E_pump_pump_away = 1;
+                    obj->trans.y -= slot->speed * slot->speed;
+                    slot->speed = -2.0f;
+                    pumpPumpAway_ParachuteGiven = 1;
                 } else {
-                    obj->trans.y -= slot->unk_20 * slot->unk_20;
-                    result = &D_80113518_pump_pump_away;
+                    obj->trans.y -= slot->speed * slot->speed;
+                    result = &pumpPumpAway_Parachute;
                     obj->rot.z = PUMP_WRAP(result->angle + 180.0f);
                 }
             } else {
-                D_8011110C_pump_pump_away--;
-                obj->trans.y -= slot->unk_20 * slot->unk_20;
-                slot->unk_20 -= 0.2;
+                pumpPumpAway_ParachuteWait--;
+                obj->trans.y -= slot->speed * slot->speed;
+                slot->speed -= 0.2;
             }
             break;
     }
-    if (D_80113530_pump_pump_away >= 2) {
+    if (pumpPumpAway_Fade >= 2) {
         obj->trans.y = 2000.0f;
     }
 }
 
-void func_8010AD24_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[obj->work[0]];
+// A rocket without fuel does not leave the ground.
+void pumpPumpAway_RocketLaunchCheck(omObjData *obj) {
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
 
-    if (slot->unk_14 == 0 && slot->unk_18 == 0.0f) {
-        slot->unk_00 = 99;
-        slot->unk_24 = 2;
+    if (slot->fuel == 0 && slot->height == 0.0f) {
+        slot->state = 99;
+        slot->landed = 2;
     } else {
-        func_8010A570_pump_pump_away(obj);
+        pumpPumpAway_RocketFly(obj);
     }
 }
 
-void func_8010ADA0_pump_pump_away(omObjData *obj) {
+// Move a rocket that is out of the contest off the screen.
+void pumpPumpAway_RocketDoneUpdate(omObjData *obj) {
     s32 i = obj->work[0];
-    PumpPumpAwaySlot34 *slots = D_80111978_pump_pump_away;
-    PumpPumpAwaySlot34 *slot = &slots[i ^ 1];
+    PumpPumpAwayRocket *slots = pumpPumpAway_Rocket;
+    PumpPumpAwayRocket *slot = &slots[i ^ 1];
 
-    if (D_801116F4_pump_pump_away < 6) {
-        obj->trans.y -= slot->unk_20;
+    if (pumpPumpAway_State < 6) {
+        obj->trans.y -= slot->speed;
         if (obj->trans.y < -2800.0f) {
             obj->trans.y = -2800.0f;
         }
-    } else if (D_80113530_pump_pump_away >= 2) {
+    } else if (pumpPumpAway_Fade >= 2) {
         obj->trans.y = 200.0f;
     }
 }
 
-void func_8010AE40_pump_pump_away(omObjData *obj) {
-    switch (D_80111978_pump_pump_away[obj->work[0]].unk_00) {
+// Per-frame rocket update during the flight.
+void pumpPumpAway_RocketFlightUpdate(omObjData *obj) {
+    switch (pumpPumpAway_Rocket[obj->work[0]].state) {
         case 0:
-            func_8010A390_pump_pump_away(obj);
+            pumpPumpAway_RocketIgnite(obj);
             break;
         case 1:
-            func_8010AD24_pump_pump_away(obj);
+            pumpPumpAway_RocketLaunchCheck(obj);
             break;
         case 99:
-            func_8010ADA0_pump_pump_away(obj);
+            pumpPumpAway_RocketDoneUpdate(obj);
             break;
     }
 }
 
-void func_8010AED4_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[obj->work[0]];
+// Place the rockets for the landing scene.
+void pumpPumpAway_RocketLandSetup(omObjData *obj) {
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
 
-    if (slot->unk_00 == 99) {
+    if (slot->state == 99) {
         obj->trans.y = 200.0f;
-    } else if (slot->unk_04 == 2) {
+    } else if (slot->flyStep == 2) {
         obj->trans.y = 950.0f;
-        slot->unk_08 = 20;
-    } else if (slot->unk_04 == 10) {
+        slot->landStep = 20;
+    } else if (slot->flyStep == 10) {
         obj->trans.y = 1000.0f;
         obj->rot.z = 0.0f;
-        slot->unk_08 = 10;
+        slot->landStep = 10;
     }
 }
 
-void func_8010AF70_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slot = &D_80111978_pump_pump_away[obj->work[0]];
+// Bring a rocket down, softly with the parachute or hard without.
+void pumpPumpAway_RocketLandUpdate(omObjData *obj) {
+    PumpPumpAwayRocket *slot = &pumpPumpAway_Rocket[obj->work[0]];
     PumpPumpAwayResult *result;
-    PumpPlayer38 *p;
+    PumpPumpAwayPlayerView *p;
     s16 sfx;
     s32 i;
 
-    switch (slot->unk_08) {
+    switch (slot->landStep) {
         case 10:
             obj->trans.y = 1010.0f;
-            slot->unk_08 = 11;
+            slot->landStep = 11;
             break;
         case 11:
-            result = &D_80113518_pump_pump_away;
+            result = &pumpPumpAway_Parachute;
             obj->rot.z = PUMP_WRAP(result->angle + 180.0f);
             obj->trans.y -= 10.0f;
             if (obj->trans.y <= 200.0f) {
                 obj->trans.y = 200.0f;
-                slot->unk_24 = 2;
-                slot->unk_08 = 12;
+                slot->landed = 2;
+                slot->landStep = 12;
             }
             break;
         case 20:
             obj->trans.y = 1000.0f;
             obj->rot.z = 180.0f;
-            slot->unk_08 = 21;
+            slot->landStep = 21;
             break;
         case 21:
             obj->trans.y -= 50.0f;
             if (obj->trans.y <= 250.0f) {
-                D_80113400_pump_pump_away[obj->work[0]].unk_00 = 2;
-                slot->unk_08 = 22;
+                pumpPumpAway_Smoke[obj->work[0]].state = 2;
+                slot->landStep = 22;
                 sfx = HuAudFXPlay(0x361);
                 if (obj->work[0] != 0) {
                     HuAudFXPanSet(sfx, 0x60);
@@ -2088,13 +1966,13 @@ void func_8010AF70_pump_pump_away(omObjData *obj) {
                     HuAudFXPanSet(sfx, 0x20);
                 }
                 for (i = 0; i < 4; i++) {
-                    p = &((PumpPlayer38 *)D_80113438_pump_pump_away)[i];
-                    if (p->unk00 != -1) {
+                    p = &((PumpPumpAwayPlayerView *)pumpPumpAway_Player)[i];
+                    if (p->id != -1) {
                         if (p->obj->work[1] == obj->work[0]) {
-                            if (p->unk20 == 0) {
+                            if (p->isCom == 0) {
                                 omVibrate((s16)p->obj->work[0], 2, 2, 20);
                             }
-                        } else if (p->unk20 == 0) {
+                        } else if (p->isCom == 0) {
                             omVibrate((s16)p->obj->work[0], 10, 0, 10);
                         }
                     }
@@ -2105,48 +1983,50 @@ void func_8010AF70_pump_pump_away(omObjData *obj) {
             obj->trans.y -= 50.0f;
             if (obj->trans.y <= 100.0f) {
                 obj->trans.y = 100.0f;
-                slot->unk_24 = 2;
-                slot->unk_08 = 23;
+                slot->landed = 2;
+                slot->landStep = 23;
             }
             break;
     }
 }
 
-void func_8010B274_pump_pump_away(omObjData *obj) {
-    PumpSlotHead *slot = (PumpSlotHead *)&D_80111978_pump_pump_away[obj->work[0]];
+// Per-frame rocket update by state.
+void pumpPumpAway_RocketUpdate(omObjData *obj) {
+    PumpPumpAwayRocketHead *slot = (PumpPumpAwayRocketHead *)&pumpPumpAway_Rocket[obj->work[0]];
 
     if (slot->id != -1) {
-        switch (D_801116F4_pump_pump_away) {
+        switch (pumpPumpAway_State) {
             case 0:
             case 1:
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 break;
             case 2:
-                func_80109E98_pump_pump_away(obj);
+                pumpPumpAway_RocketEngineUpdate(obj);
                 break;
             case 3:
-                func_8010A150_pump_pump_away(obj);
+                pumpPumpAway_RocketSettleUpdate(obj);
                 break;
             case 4:
             case 5:
             case 6:
-                func_8010AE40_pump_pump_away(obj);
+                pumpPumpAway_RocketFlightUpdate(obj);
                 break;
             case 7:
-                if (slot->unk8 == 0) {
-                    func_8010AED4_pump_pump_away(obj);
+                if (slot->landStep == 0) {
+                    pumpPumpAway_RocketLandSetup(obj);
                 } else {
-                    func_8010AF70_pump_pump_away(obj);
+                    pumpPumpAway_RocketLandUpdate(obj);
                 }
                 break;
         }
     }
 }
 
-void func_8010B370_pump_pump_away(omObjData *obj) {
+// Create one team's rocket and clear its values.
+void pumpPumpAway_RocketCreate(omObjData *obj) {
     void *data;
-    PumpPumpAwaySlot34 *slot;
+    PumpPumpAwayRocket *slot;
 
     obj->model[0] = ModelRead3(0x2E000D, 0x4022A9);
     obj->motion[0] = ModelReadTemp(0x2E000E);
@@ -2167,77 +2047,80 @@ void func_8010B370_pump_pump_away(omObjData *obj) {
     }
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 0);
-    obj->trans.x = D_80110EA0_pump_pump_away[obj->work[0]].x;
-    obj->trans.y = D_80110EA0_pump_pump_away[obj->work[0]].y;
-    obj->trans.z = D_80110EA0_pump_pump_away[obj->work[0]].z;
-    obj->func = func_8010B274_pump_pump_away;
-    slot = &D_80111978_pump_pump_away[obj->work[0]];
-    slot->unk_00 = 0;
-    slot->unk_04 = 0;
-    slot->unk_08 = 0;
-    slot->unk_0C = 0;
-    slot->unk_10 = 0;
-    slot->unk_14 = 0;
-    slot->unk_18 = 0.0f;
-    slot->unk_1C = 0.0f;
-    slot->unk_20 = 0.0f;
-    slot->unk_24 = 0;
-    slot->unk_2C = 0.0f;
-    slot->unk_28 = obj;
+    obj->trans.x = pumpPumpAway_RocketPos[obj->work[0]].x;
+    obj->trans.y = pumpPumpAway_RocketPos[obj->work[0]].y;
+    obj->trans.z = pumpPumpAway_RocketPos[obj->work[0]].z;
+    obj->func = pumpPumpAway_RocketUpdate;
+    slot = &pumpPumpAway_Rocket[obj->work[0]];
+    slot->state = 0;
+    slot->flyStep = 0;
+    slot->landStep = 0;
+    slot->engineStep = 0;
+    slot->engineLevel = 0;
+    slot->fuel = 0;
+    slot->height = 0.0f;
+    slot->puffHeight = 0.0f;
+    slot->speed = 0.0f;
+    slot->landed = 0;
+    slot->wobbleAngle = 0.0f;
+    slot->obj = obj;
 }
 
-void func_8010B5D4_pump_pump_away(void) {
+// Add the two rockets.
+void pumpPumpAway_RocketsAdd(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        omAddObj(0x2bc, 1, 1, -1, func_8010B370_pump_pump_away)->work[0] = i;
+        omAddObj(0x2bc, 1, 1, -1, pumpPumpAway_RocketCreate)->work[0] = i;
     }
 }
 
-void func_8010B630_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[obj->work[0]];
+// Computer player: press A or B at intervals set by the difficulty.
+void pumpPumpAway_ComPumpInput(omObjData *obj) {
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
     s32 press;
     s32 half;
 
     press = 0;
-    if (player->unk_34 > 0) {
-        player->unk_34--;
+    if (player->comWait > 0) {
+        player->comWait--;
     } else {
         press = 1;
-        player->unk_34 = rand8() % player->unk_30 + 5;
+        player->comWait = rand8() % player->comInterval + 5;
     }
     if (press != 0) {
-        if (player->unk_18 != 0) {
+        if (player->pushNext != 0) {
             D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x8000;
         } else {
             D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x4000;
         }
     } else {
-        half = player->unk_30 * 0.5;
-        if (rand8() % half == 0 && player->unk_14 == 0.0f) {
-            if (player->unk_18 != 0) {
+        half = player->comInterval * 0.5;
+        if (rand8() % half == 0 && player->strokeFuel == 0.0f) {
+            if (player->pushNext != 0) {
                 D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x8000;
             } else {
                 D_800D5558_main[GwPlayer[obj->work[0]].pad] |= 0x4000;
             }
-            player->unk_34 = rand8() % player->unk_30 + 5;
+            player->comWait = rand8() % player->comInterval + 5;
         }
     }
 }
 
-void func_8010B898_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[obj->work[0]];
+// Read a player's pump strokes and add to their fuel.
+void pumpPumpAway_PlayerPumpInput(omObjData *obj) {
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
     f32 frame = HmfModelData[obj->model[0]].unk40;
     s16 snd;
 
-    if (player->unk_18 != 0) {
+    if (player->pushNext != 0) {
         if (frame <= 2.0f) {
-            if (player->unk_10 >= 6) {
-                player->unk_10 *= 0.97;
+            if (player->fuel >= 6) {
+                player->fuel *= 0.97;
             }
-            player->unk_14 = 0.0f;
+            player->strokeFuel = 0.0f;
         }
-        player->unk_10 += (s32)player->unk_14;
+        player->fuel += (s32)player->strokeFuel;
         if (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000) {
             snd = HuAudFXPlayPlayerChecked(0x35D, obj->work[0]);
             if (obj->work[1] != 0) {
@@ -2246,22 +2129,22 @@ void func_8010B898_pump_pump_away(omObjData *obj) {
                 HuAudFXPanSet(snd, 0x20);
             }
             if (frame < 2.0f) {
-                player->unk_14 = (player->unk_2C - frame) * 0.17;
+                player->strokeFuel = (player->strokeFrame - frame) * 0.17;
             } else {
-                player->unk_14 = (player->unk_2C - frame) * 0.01;
+                player->strokeFuel = (player->strokeFrame - frame) * 0.01;
             }
-            player->unk_18 = 0;
-            player->unk_28 = 1;
-            player->unk_2C = frame;
+            player->pushNext = 0;
+            player->stroked = 1;
+            player->strokeFrame = frame;
         }
     } else {
         if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
-            if (player->unk_10 >= 6) {
-                player->unk_10 *= 0.97;
+            if (player->fuel >= 6) {
+                player->fuel *= 0.97;
             }
-            player->unk_14 = 0.0f;
+            player->strokeFuel = 0.0f;
         }
-        player->unk_10 += (s32)player->unk_14;
+        player->fuel += (s32)player->strokeFuel;
         if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000) || (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x2000)) {
             snd = HuAudFXPlayPlayerChecked(0x35E, obj->work[0]);
             if (obj->work[1] != 0) {
@@ -2270,29 +2153,30 @@ void func_8010B898_pump_pump_away(omObjData *obj) {
                 HuAudFXPanSet(snd, 0x20);
             }
             if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
-                player->unk_14 = (frame - player->unk_2C) * 0.17;
+                player->strokeFuel = (frame - player->strokeFrame) * 0.17;
             } else {
-                player->unk_14 = (frame - player->unk_2C) * 0.01;
+                player->strokeFuel = (frame - player->strokeFrame) * 0.01;
             }
-            player->unk_18 = 1;
-            player->unk_28 = 1;
-            player->unk_2C = frame;
+            player->pushNext = 1;
+            player->stroked = 1;
+            player->strokeFrame = frame;
         }
     }
 }
 
-void func_8010BC14_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[obj->work[0]];
+// Run the pumping motion up or down.
+void pumpPumpAway_PlayerPumpMotion(omObjData *obj) {
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
 
-    if (player->unk_28 != 0) {
-        if (player->unk_18 != 0) {
+    if (player->stroked != 0) {
+        if (player->pushNext != 0) {
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
             Hu3DMotionAttrChange(obj->model[0], 4, 4);
         } else {
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
             Hu3DMotionAttrChange(obj->model[0], 4, 0);
         }
-    } else if (player->unk_18 != 0) {
+    } else if (player->pushNext != 0) {
         if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
         }
@@ -2305,24 +2189,25 @@ void func_8010BC14_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_8010BD80_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *slot = &D_80113438_pump_pump_away[obj->work[0]];
+// Turn a player around after pumping.
+void pumpPumpAway_PlayerTurnUpdate(omObjData *obj) {
+    PumpPumpAwayPlayer *slot = &pumpPumpAway_Player[obj->work[0]];
 
-    switch (slot->unk_08) {
+    switch (slot->motionStep) {
         case 0:
             if (obj->rot.y >= 180.0f) {
                 break;
             }
-            if (obj->work[0] == 0 && D_80111708_pump_pump_away != 0) {
-                D_80111708_pump_pump_away--;
+            if (obj->work[0] == 0 && pumpPumpAway_TurnDelay != 0) {
+                pumpPumpAway_TurnDelay--;
             }
-            if (D_80111708_pump_pump_away != 0) {
+            if (pumpPumpAway_TurnDelay != 0) {
                 break;
             }
             Hu3DMotionCopy(obj->model[0], obj->motion[3]);
             Hu3DMotionTimeSet(obj->model[0], 0.0f);
             Hu3DMotionAttrChange(obj->model[0], 2, 2);
-            slot->unk_08 = 3;
+            slot->motionStep = 3;
             break;
         case 3:
             obj->rot.y += 10.0f;
@@ -2332,49 +2217,51 @@ void func_8010BD80_pump_pump_away(omObjData *obj) {
             obj->rot.y = 180.0f;
         case 1:
             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
-            slot->unk_08 = 0;
-            slot->unk_0C = 0;
+            slot->motionStep = 0;
+            slot->motionSet = 0;
             break;
     }
 }
 
-void func_8010BF14_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first;
-    PumpPumpAwaySlot34 *second;
+// Move a player down out of view during the flight.
+void pumpPumpAway_PlayerFlightUpdate(omObjData *obj) {
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
+    PumpPumpAwayRocket *first;
+    PumpPumpAwayRocket *second;
 
-    if (D_80111978_pump_pump_away[obj->work[1]].unk_00 == 99 && player->unk_0C == 0) {
+    if (pumpPumpAway_Rocket[obj->work[1]].state == 99 && player->motionSet == 0) {
         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
-        player->unk_08 = 4;
-        player->unk_0C = 1;
+        player->motionStep = 4;
+        player->motionSet = 1;
     }
-    first = &D_80111978_pump_pump_away[0];
-    second = &D_80111978_pump_pump_away[1];
-    if (first->unk_18 - second->unk_18 > 0.0f) {
-        obj->trans.y -= first->unk_20;
+    first = &pumpPumpAway_Rocket[0];
+    second = &pumpPumpAway_Rocket[1];
+    if (first->height - second->height > 0.0f) {
+        obj->trans.y -= first->speed;
     } else {
-        obj->trans.y -= second->unk_20;
+        obj->trans.y -= second->speed;
     }
     if (obj->trans.y < -3000.0f) {
         obj->trans.y = -3000.0f;
     }
 }
 
-extern Vec D_80110E70_pump_pump_away[];
+extern Vec pumpPumpAway_PlayerPos[];
 
-void func_8010C060_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[obj->work[0]];
+// Place a player for the landing and react to the rocket arriving.
+void pumpPumpAway_PlayerLandUpdate(omObjData *obj) {
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
     s16 snd;
 
-    switch (player->unk_08) {
+    switch (player->motionStep) {
         case 0:
-            obj->trans.y = D_80110E70_pump_pump_away[0].y;
-            if (D_80111978_pump_pump_away[obj->work[1]].unk_24 == 2) {
+            obj->trans.y = pumpPumpAway_PlayerPos[0].y;
+            if (pumpPumpAway_Rocket[obj->work[1]].landed == 2) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[6]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionAttrChange(obj->model[0], 2, 0);
                 Hu3DMotionAttrChange(obj->model[0], 1, 0);
-                player->unk_08 = 6;
+                player->motionStep = 6;
                 snd = CharFXPlayPlayer(0x286, obj->work[0]);
                 if (obj->work[1] != 0) {
                     HuAudFXPanSet(snd, 0x60);
@@ -2385,26 +2272,27 @@ void func_8010C060_pump_pump_away(omObjData *obj) {
             break;
         case 4:
             if (obj->work[1] == 0) {
-                obj->trans.y = D_80110E70_pump_pump_away[0].y;
+                obj->trans.y = pumpPumpAway_PlayerPos[0].y;
             } else {
-                obj->trans.y = D_80110E70_pump_pump_away[obj->work[1]].y;
+                obj->trans.y = pumpPumpAway_PlayerPos[obj->work[1]].y;
             }
             break;
     }
 }
 
-void func_8010C1C8_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[obj->work[0]];
+// Turn a player to the front for the result.
+void pumpPumpAway_PlayerResultTurn(omObjData *obj) {
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
     f32 angle;
 
-    obj->trans.y = D_80110E74_pump_pump_away;
-    switch (player->unk_08) {
+    obj->trans.y = pumpPumpAway_PlayerPosY;
+    switch (player->motionStep) {
         case 0:
-            if (player->unk_0C != 9) {
+            if (player->motionSet != 9) {
                 Hu3DMotionCopy(obj->model[0], obj->motion[3]);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 Hu3DMotionAttrChange(obj->model[0], 2, 2);
-                player->unk_08 = 3;
+                player->motionStep = 3;
             }
             break;
         case 3:
@@ -2413,23 +2301,24 @@ void func_8010C1C8_pump_pump_away(omObjData *obj) {
             if (angle >= 180.0f) {
                 obj->rot.y = 0.0f;
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
-                player->unk_08 = 0;
-                player->unk_0C = 9;
+                player->motionStep = 0;
+                player->motionSet = 9;
             }
             break;
     }
 }
 
-void func_8010C3E0_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *slot = &D_80113438_pump_pump_away[obj->work[0]];
+// Play the winning motion and voice.
+void pumpPumpAway_PlayerWinUpdate(omObjData *obj) {
+    PumpPumpAwayPlayer *slot = &pumpPumpAway_Player[obj->work[0]];
     s32 dir = D_800A178C_main[GwPlayer[obj->work[0]].chr][0];
 
-    if (slot->unk_08 == 0) {
+    if (slot->motionStep == 0) {
         Hu3DMotionCopy(obj->model[0], obj->motion[5]);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
         Hu3DMotionAttrChange(obj->model[0], 1, 0);
         Hu3DMotionAttrChange(obj->model[0], 2, 0);
-        slot->unk_08 = 5;
+        slot->motionStep = 5;
         if (obj->work[0] != 0) {
             CharVoicePlayPan(dir | 0x2F, 0x60);
         } else {
@@ -2438,55 +2327,56 @@ void func_8010C3E0_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_8010C4D0_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[obj->work[0]];
+// Per-frame player update by state.
+void pumpPumpAway_PlayerUpdate(omObjData *obj) {
+    PumpPumpAwayPlayer *player = &pumpPumpAway_Player[obj->work[0]];
 
-    if (player->unk_00 != -1) {
-        switch (D_801116F4_pump_pump_away) {
+    if (player->id != -1) {
+        switch (pumpPumpAway_State) {
             case 0:
             case 1:
-                func_80105D1C_pump_pump_away(obj->work[0]);
-                if (player->unk_0C == 0) {
+                pumpPumpAway_PadClear(obj->work[0]);
+                if (player->motionSet == 0) {
                     Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                     Hu3DMotionTimeSet(obj->model[0], 0.0f);
                     Hu3DMotionAttrChange(obj->model[0], 1, 1);
-                    player->unk_08 = 1;
-                    player->unk_0C = 0;
+                    player->motionStep = 1;
+                    player->motionSet = 0;
                 }
                 break;
             case 2:
-                if (player->unk_20 != 0) {
-                    func_80105D1C_pump_pump_away(obj->work[0]);
-                    func_8010B630_pump_pump_away(obj);
+                if (player->isCom != 0) {
+                    pumpPumpAway_PadClear(obj->work[0]);
+                    pumpPumpAway_ComPumpInput(obj);
                 }
-                func_8010B898_pump_pump_away(obj);
-                func_8010BC14_pump_pump_away(obj);
+                pumpPumpAway_PlayerPumpInput(obj);
+                pumpPumpAway_PlayerPumpMotion(obj);
                 break;
             case 3:
-                func_80105D1C_pump_pump_away(obj->work[0]);
-                func_8010BD80_pump_pump_away(obj);
+                pumpPumpAway_PadClear(obj->work[0]);
+                pumpPumpAway_PlayerTurnUpdate(obj);
                 if (GwPlayer[obj->work[0]].chr == 4) {
                     obj->rot.x = 0.0f;
                 }
                 break;
             case 4:
             case 5:
-                func_80105D1C_pump_pump_away(obj->work[0]);
-                func_8010BF14_pump_pump_away(obj);
+                pumpPumpAway_PadClear(obj->work[0]);
+                pumpPumpAway_PlayerFlightUpdate(obj);
                 break;
             case 6:
-                if (D_80113530_pump_pump_away < 2) {
+                if (pumpPumpAway_Fade < 2) {
                     break;
                 }
             case 7:
-                func_8010C060_pump_pump_away(obj);
+                pumpPumpAway_PlayerLandUpdate(obj);
                 break;
             case 8:
             case 9:
-                func_8010C1C8_pump_pump_away(obj);
+                pumpPumpAway_PlayerResultTurn(obj);
                 break;
             case 10:
-                func_8010C3E0_pump_pump_away(obj);
+                pumpPumpAway_PlayerWinUpdate(obj);
                 break;
         }
         if (obj->work[2] != 0) {
@@ -2497,8 +2387,9 @@ void func_8010C4D0_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_8010C6E4_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *slot;
+// Load one player's character and set up their values.
+void pumpPumpAway_PlayerCreate(omObjData *obj) {
+    PumpPumpAwayPlayer *slot;
     u16 chr = GwPlayer[obj->work[0]].chr;
 
     obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
@@ -2516,17 +2407,17 @@ void func_8010C6E4_pump_pump_away(omObjData *obj) {
     Hu3DModelDynamicFree(obj->model[1]);
     HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 5.0f, 0.0f);
     if (obj->work[1] == 0) {
-        obj->trans.x = D_80110E70_pump_pump_away[obj->work[1] + D_80111700_pump_pump_away].x;
-        obj->trans.y = D_80110E70_pump_pump_away[obj->work[1] + D_80111700_pump_pump_away].y;
-        obj->trans.z = D_80110E70_pump_pump_away[obj->work[1] + D_80111700_pump_pump_away].z;
-        obj->work[3] = obj->work[1] + D_80111700_pump_pump_away;
-        D_80111700_pump_pump_away++;
+        obj->trans.x = pumpPumpAway_PlayerPos[obj->work[1] + pumpPumpAway_Team0Count].x;
+        obj->trans.y = pumpPumpAway_PlayerPos[obj->work[1] + pumpPumpAway_Team0Count].y;
+        obj->trans.z = pumpPumpAway_PlayerPos[obj->work[1] + pumpPumpAway_Team0Count].z;
+        obj->work[3] = obj->work[1] + pumpPumpAway_Team0Count;
+        pumpPumpAway_Team0Count++;
     } else {
-        obj->trans.x = D_80110E70_pump_pump_away[obj->work[1] + D_80111704_pump_pump_away + 1].x;
-        obj->trans.y = D_80110E70_pump_pump_away[obj->work[1] + D_80111704_pump_pump_away + 1].y;
-        obj->trans.z = D_80110E70_pump_pump_away[obj->work[1] + D_80111704_pump_pump_away + 1].z;
-        obj->work[3] = obj->work[1] + D_80111704_pump_pump_away + 1;
-        D_80111704_pump_pump_away++;
+        obj->trans.x = pumpPumpAway_PlayerPos[obj->work[1] + pumpPumpAway_Team1Count + 1].x;
+        obj->trans.y = pumpPumpAway_PlayerPos[obj->work[1] + pumpPumpAway_Team1Count + 1].y;
+        obj->trans.z = pumpPumpAway_PlayerPos[obj->work[1] + pumpPumpAway_Team1Count + 1].z;
+        obj->work[3] = obj->work[1] + pumpPumpAway_Team1Count + 1;
+        pumpPumpAway_Team1Count++;
     }
     obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y + 2.0, obj->trans.z + 30.0f);
@@ -2551,46 +2442,47 @@ void func_8010C6E4_pump_pump_away(omObjData *obj) {
         case 6:
             break;
     }
-    obj->func = func_8010C4D0_pump_pump_away;
-    slot = &D_80113438_pump_pump_away[obj->work[0]];
-    slot->unk_00 = 0;
-    slot->unk_04 = obj;
-    slot->unk_08 = 1;
-    slot->unk_0C = 0;
-    slot->unk_18 = 1;
-    slot->unk_10 = 0;
-    slot->unk_14 = 0.0f;
-    slot->unk_1C = 0;
-    slot->unk_20 = GwPlayer[obj->work[0]].stat & 1;
-    slot->unk_24 = GwPlayer[obj->work[0]].cpu_difficulty;
-    slot->unk_28 = 0;
-    slot->unk_2C = 0.0f;
-    slot->unk_34 = (u8)rand8() % 5;
-    switch (slot->unk_24) {
+    obj->func = pumpPumpAway_PlayerUpdate;
+    slot = &pumpPumpAway_Player[obj->work[0]];
+    slot->id = 0;
+    slot->obj = obj;
+    slot->motionStep = 1;
+    slot->motionSet = 0;
+    slot->pushNext = 1;
+    slot->fuel = 0;
+    slot->strokeFuel = 0.0f;
+    slot->unused1C = 0;
+    slot->isCom = GwPlayer[obj->work[0]].stat & 1;
+    slot->difficulty = GwPlayer[obj->work[0]].cpu_difficulty;
+    slot->stroked = 0;
+    slot->strokeFrame = 0.0f;
+    slot->comWait = (u8)rand8() % 5;
+    switch (slot->difficulty) {
         case 0:
-            slot->unk_30 = 20;
+            slot->comInterval = 20;
             break;
         case 1:
-            slot->unk_30 = 15;
+            slot->comInterval = 15;
             break;
         case 2:
-            slot->unk_30 = 10;
+            slot->comInterval = 10;
             break;
         default:
-            slot->unk_30 = 5;
+            slot->comInterval = 5;
             break;
     }
 }
 
-void func_8010C6E4_pump_pump_away(omObjData *);
+void pumpPumpAway_PlayerCreate(omObjData *);
 
-void func_8010CBF0_pump_pump_away(void) {
+// Add the four players.
+void pumpPumpAway_PlayersAdd(void) {
     omObjData *obj;
     s32 i;
     u32 v;
 
     for (i = 0; i < 4; i++) {
-        obj = omAddObj(0x12C, 9, 0x3C, -1, func_8010C6E4_pump_pump_away);
+        obj = omAddObj(0x12C, 9, 0x3C, -1, pumpPumpAway_PlayerCreate);
         switch (i) {
             case 0:
                 v = 0;
@@ -2613,22 +2505,23 @@ void func_8010CBF0_pump_pump_away(void) {
     }
 }
 
-s32 func_8010CCBC_pump_pump_away(void) {
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
-    PumpPumpAwayTimer *timer = &D_801135B0_pump_pump_away;
+// Save the height as the record if it beats it.
+s32 pumpPumpAway_RecordSave(void) {
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
+    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
     u16 v;
 
-    if (first->unk_18 > second->unk_18) {
-        v = (first->unk_18 * 0.01);
-        if (v > timer->unk1C) {
+    if (first->height > second->height) {
+        v = (first->height * 0.01);
+        if (v > timer->record) {
             GWMgRecordSet(0, v);
             return 1;
         }
         return 0;
     } else {
-        v = (second->unk_18 * 0.01);
-        if (v > timer->unk1C) {
+        v = (second->height * 0.01);
+        if (v > timer->record) {
             GWMgRecordSet(0, v);
             return 1;
         }
@@ -2638,13 +2531,14 @@ s32 func_8010CCBC_pump_pump_away(void) {
 
 u16 GWMgRecordGet(s16);
 
-void func_8010CDF4_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayTimer *timer = &D_801135B0_pump_pump_away;
+// Split the record into digits.
+void pumpPumpAway_RecordDigitsSet(omObjData *obj) {
+    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
     s32 time;
 
-    if (D_801116F4_pump_pump_away < 9) {
+    if (pumpPumpAway_State < 9) {
         time = GWMgRecordGet(0);
-        D_801135CC_pump_pump_away = time;
+        pumpPumpAway_Record = time;
     } else {
         time = GWMgRecordGet(0);
     }
@@ -2659,15 +2553,16 @@ void func_8010CDF4_pump_pump_away(omObjData *obj) {
         timer->digit[1] = -1;
     }
     timer->digit[2] = time;
-    timer->unk18 = 12;
+    timer->shownSize = 12;
 }
 
-void func_8010CEE8_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayTimer *timer = &D_801135B0_pump_pump_away;
+// Grow and show the new record.
+void pumpPumpAway_RecordDispUpdate(omObjData *obj) {
+    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
     s32 i;
 
-    if (D_801116F4_pump_pump_away == 9 && func_8010CCBC_pump_pump_away() != 0) {
-        func_8010CDF4_pump_pump_away(obj);
+    if (pumpPumpAway_State == 9 && pumpPumpAway_RecordSave() != 0) {
+        pumpPumpAway_RecordDigitsSet(obj);
         if (timer->shrink == 0) {
             if (timer->size > 12) {
                 timer->shrink = 1;
@@ -2698,12 +2593,13 @@ void func_8010CEE8_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_8010D1B8_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayTimer *timer;
+// Create the record display.
+void pumpPumpAway_RecordDispCreate(omObjData *obj) {
+    PumpPumpAwayRecordDisp *timer;
     s32 i;
 
-    func_8010CDF4_pump_pump_away(obj);
-    timer = &D_801135B0_pump_pump_away;
+    pumpPumpAway_RecordDigitsSet(obj);
+    timer = &pumpPumpAway_RecordDisp;
     timer->digitSprite = espFileLoad(0x32);
     timer->group = HuSprGrpCreate(4, 5);
     HuSprPosSet(timer->group, 0, 0x20, 0x16);
@@ -2738,28 +2634,30 @@ void func_8010D1B8_pump_pump_away(omObjData *obj) {
     espDispOn(timer->icon);
     timer->size = 0;
     timer->shrink = 0;
-    obj->func = func_8010CEE8_pump_pump_away;
+    obj->func = pumpPumpAway_RecordDispUpdate;
 }
 
-void func_8010D458_pump_pump_away(void) {
-    omAddObj(765, 1, 0, -1, func_8010D1B8_pump_pump_away);
+// Add the record display object.
+void pumpPumpAway_RecordDispAdd(void) {
+    omAddObj(765, 1, 0, -1, pumpPumpAway_RecordDispCreate);
 }
 
-void func_8010D48C_pump_pump_away(omObjData *obj) {
-    PumpCloud *cloud = (PumpCloud *)&D_801135D8_pump_pump_away;
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = first + 1;
+// Show a marker in the sky at the old record's height.
+void pumpPumpAway_RecordLineUpdate(omObjData *obj) {
+    PumpPumpAwayRecordLine *cloud = (PumpPumpAwayRecordLine *)&pumpPumpAway_RecordLine;
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = first + 1;
     f32 height;
     f64 offset;
 
     if (cloud->state == -1) {
         return;
     }
-    if (D_801135E0_pump_pump_away == 0) {
-        if (D_80111990_pump_pump_away > second->unk_18) {
-            height = D_80111990_pump_pump_away;
+    if (pumpPumpAway_SceneryStopped == 0) {
+        if (pumpPumpAway_Rocket0Height > second->height) {
+            height = pumpPumpAway_Rocket0Height;
         } else {
-            height = second->unk_18;
+            height = second->height;
         }
         offset = height;
         if (cloud->height * 10 - offset * 0.1 + 400.0 < 2000.0) {
@@ -2771,146 +2669,152 @@ void func_8010D48C_pump_pump_away(omObjData *obj) {
             }
         }
     }
-    if (D_80113530_pump_pump_away >= 2 && cloud->state < 10) {
+    if (pumpPumpAway_Fade >= 2 && cloud->state < 10) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
         cloud->state = 10;
     }
 }
 
-void func_8010D48C_pump_pump_away(omObjData *obj);
+void pumpPumpAway_RecordLineUpdate(omObjData *obj);
 
-void func_8010D620_pump_pump_away(omObjData *obj) {
+// Create the record marker.
+void pumpPumpAway_RecordLineCreate(omObjData *obj) {
     obj->model[0] = ModelRead3(0x2E001F, 0x1689);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = 0.0f;
     obj->trans.y = 1000.0f;
     obj->trans.z = 550.0f;
-    obj->func = func_8010D48C_pump_pump_away;
-    D_801135D8_pump_pump_away = 0;
-    D_801135DC_pump_pump_away = D_801135CC_pump_pump_away;
-    D_801135E0_pump_pump_away = 0;
+    obj->func = pumpPumpAway_RecordLineUpdate;
+    pumpPumpAway_RecordLine = 0;
+    pumpPumpAway_RecordLineHeight = pumpPumpAway_Record;
+    pumpPumpAway_SceneryStopped = 0;
 }
 
-void func_8010D6C0_pump_pump_away(void) {
-    omAddObj(770, 1, 0, -1, func_8010D620_pump_pump_away);
+// Add the record marker object.
+void pumpPumpAway_RecordLineAdd(void) {
+    omAddObj(770, 1, 0, -1, pumpPumpAway_RecordLineCreate);
 }
 
-void func_8010D6F4_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySign *sign = &D_80113418_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Place the first height marker at the next step above.
+void pumpPumpAway_MarkerLowUpdate(omObjData *obj) {
+    PumpPumpAwayMarker *sign = &pumpPumpAway_Marker[obj->work[0]];
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     s32 level;
 
-    if (sign->unk_0C == 0) {
-        if (first->unk_18 > second->unk_18) {
-            height = first->unk_18;
+    if (sign->stopped == 0) {
+        if (first->height > second->height) {
+            height = first->height;
         } else {
-            height = second->unk_18;
+            height = second->height;
         }
         level = height * 0.01;
-        switch (sign->unk_00) {
+        switch (sign->state) {
             case 0:
-                sign->unk_04 = level * 0.01 + 1.0;
-                obj->trans.y = sign->unk_04 * 1000 - height * 0.1 + 480.0;
-                sign->unk_00 = 1;
+                sign->step = level * 0.01 + 1.0;
+                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
+                sign->state = 1;
                 break;
             case 1:
-                obj->trans.y = sign->unk_04 * 1000 - height * 0.1 + 480.0;
+                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
                 if (obj->trans.y < -1000.0f) {
-                    sign->unk_00 = 0;
+                    sign->state = 0;
                 }
                 break;
         }
     }
-    HmfAnimTimeSet(obj->work[1], sign->unk_04);
+    HmfAnimTimeSet(obj->work[1], sign->step);
     HmfAnimTimeSet(obj->work[2], 0);
     HmfAnimTimeSet(obj->work[3], 0);
-    sign->unk_08 = PP_WRAP360(sign->unk_08 + 6.0f);
-    obj->trans.y += sindf(sign->unk_08) * 1.0;
+    sign->bobAngle = PP_WRAP360(sign->bobAngle + 6.0f);
+    obj->trans.y += sindf(sign->bobAngle) * 1.0;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
-void func_8010D95C_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySign *sign = &D_80113418_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Place the second height marker at the step after that.
+void pumpPumpAway_MarkerHighUpdate(omObjData *obj) {
+    PumpPumpAwayMarker *sign = &pumpPumpAway_Marker[obj->work[0]];
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     s32 level;
 
-    if (sign->unk_0C == 0) {
-        if (first->unk_18 > second->unk_18) {
-            height = first->unk_18;
+    if (sign->stopped == 0) {
+        if (first->height > second->height) {
+            height = first->height;
         } else {
-            height = second->unk_18;
+            height = second->height;
         }
         level = height * 0.01;
-        switch (sign->unk_00) {
+        switch (sign->state) {
             case 0:
-                sign->unk_04 = level * 0.01 + 2.0;
-                obj->trans.y = sign->unk_04 * 1000 - height * 0.1 + 480.0;
-                sign->unk_00 = 2;
+                sign->step = level * 0.01 + 2.0;
+                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
+                sign->state = 2;
                 break;
             case 1:
-                sign->unk_04 = level * 0.01 + 1.0;
-                obj->trans.y = sign->unk_04 * 1000 - height * 0.1 + 480.0;
-                sign->unk_00 = 2;
+                sign->step = level * 0.01 + 1.0;
+                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
+                sign->state = 2;
                 break;
             case 2:
-                obj->trans.y = sign->unk_04 * 1000 - height * 0.1 + 480.0;
+                obj->trans.y = sign->step * 1000 - height * 0.1 + 480.0;
                 if (obj->trans.y < -1000.0f) {
-                    sign->unk_00 = 1;
+                    sign->state = 1;
                 }
                 break;
         }
     }
-    HmfAnimTimeSet(obj->work[1], sign->unk_04);
+    HmfAnimTimeSet(obj->work[1], sign->step);
     HmfAnimTimeSet(obj->work[2], 0);
     HmfAnimTimeSet(obj->work[3], 0);
-    sign->unk_08 = PP_WRAP360(sign->unk_08 + 6.0f);
-    obj->trans.y += sindf(sign->unk_08) * 1.0;
+    sign->bobAngle = PP_WRAP360(sign->bobAngle + 6.0f);
+    obj->trans.y += sindf(sign->bobAngle) * 1.0;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
-void func_8010DC68_pump_pump_away(omObjData *obj) {
+// Per-frame update of a height marker.
+void pumpPumpAway_MarkerUpdate(omObjData *obj) {
     s32 index = obj->work[0];
-    PumpPumpAwaySign *slot = &D_80113418_pump_pump_away[index];
+    PumpPumpAwayMarker *slot = &pumpPumpAway_Marker[index];
 
-    if (slot->unk_00 != -1) {
+    if (slot->state != -1) {
         if (index == 0) {
-            func_8010D6F4_pump_pump_away(obj);
+            pumpPumpAway_MarkerLowUpdate(obj);
         } else {
-            func_8010D95C_pump_pump_away(obj);
+            pumpPumpAway_MarkerHighUpdate(obj);
         }
-        if (D_80113530_pump_pump_away >= 2 && slot->unk_00 < 10) {
+        if (pumpPumpAway_Fade >= 2 && slot->state < 10) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[1], 4, 4);
-            slot->unk_00 = 10;
+            slot->state = 10;
         }
     }
 }
 
-extern u8 D_801116E8_pump_pump_away;
+extern u8 pumpPumpAway_MarkerAnim;
 
-void func_8010DD24_pump_pump_away(omObjData *obj) {
+// Create one height marker.
+void pumpPumpAway_MarkerCreate(omObjData *obj) {
     void *data;
     s32 i;
-    PumpPumpAwaySign *sign;
+    PumpPumpAwayMarker *sign;
 
     if (obj->work[0] == 0) {
-        D_801116EA_pump_pump_away = obj->model[0] = ModelRead3(0xA0089, 0x289);
+        pumpPumpAway_MarkerModel = obj->model[0] = ModelRead3(0xA0089, 0x289);
         obj->model[1] = ModelRead3(0x2E0020, 0x289);
         data = DataRead(0x2E0021);
-        obj->work[1] = D_801116E8_pump_pump_away = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "m213_plart2_DEF");
-        obj->work[2] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart1_DEF");
-        obj->work[3] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart0_DEF");
+        obj->work[1] = pumpPumpAway_MarkerAnim = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "m213_plart2_DEF");
+        obj->work[2] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, pumpPumpAway_MarkerAnim, 0, "m213_plart1_DEF");
+        obj->work[3] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, pumpPumpAway_MarkerAnim, 0, "m213_plart0_DEF");
         HuMemMemoryFreePerm(data);
     } else {
-        obj->model[0] = Hu3DModelLink(D_801116EA_pump_pump_away);
+        obj->model[0] = Hu3DModelLink(pumpPumpAway_MarkerModel);
         obj->model[1] = ModelRead3(0x2E0020, 0x289);
-        obj->work[1] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart2_DEF");
-        obj->work[2] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart1_DEF");
-        obj->work[3] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart0_DEF");
+        obj->work[1] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, pumpPumpAway_MarkerAnim, 0, "m213_plart2_DEF");
+        obj->work[2] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, pumpPumpAway_MarkerAnim, 0, "m213_plart1_DEF");
+        obj->work[3] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, pumpPumpAway_MarkerAnim, 0, "m213_plart0_DEF");
     }
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
@@ -2925,199 +2829,207 @@ void func_8010DD24_pump_pump_away(omObjData *obj) {
     obj->rot.y = 345.0f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, obj->rot.y, 0.0f);
-    obj->func = func_8010DC68_pump_pump_away;
-    sign = &D_80113418_pump_pump_away[obj->work[0]];
-    sign->unk_00 = 0;
-    sign->unk_04 = 0;
-    sign->unk_08 = 0.0f;
-    sign->unk_0C = 0;
+    obj->func = pumpPumpAway_MarkerUpdate;
+    sign = &pumpPumpAway_Marker[obj->work[0]];
+    sign->state = 0;
+    sign->step = 0;
+    sign->bobAngle = 0.0f;
+    sign->stopped = 0;
 }
 
-void func_8010E098_pump_pump_away(void) {
+// Add the two height markers.
+void pumpPumpAway_MarkersAdd(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        omAddObj(0x30c, 2, 1, -1, func_8010DD24_pump_pump_away)->work[0] = i;
+        omAddObj(0x30c, 2, 1, -1, pumpPumpAway_MarkerCreate)->work[0] = i;
     }
 }
 
-extern f32 D_8011101C_pump_pump_away[];
+extern f32 pumpPumpAway_Flyer1Height[];
 
-void func_8010E0F4_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot14 *slot = &D_80111920_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Fly the first kind of scenery object from side to side.
+void pumpPumpAway_Flyer1Update(omObjData *obj) {
+    PumpPumpAwayFlyer *slot = &pumpPumpAway_Flyer1[obj->work[0]];
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f64 height;
 
-    if (slot->unk_04 == 0) {
-        height = first->unk_18 > second->unk_18 ? first->unk_18 : second->unk_18;
-        if (D_8011101C_pump_pump_away[obj->work[0]] - height * 0.1 + 400.0 < 1000.0) {
+    if (slot->stopped == 0) {
+        height = first->height > second->height ? first->height : second->height;
+        if (pumpPumpAway_Flyer1Height[obj->work[0]] - height * 0.1 + 400.0 < 1000.0) {
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            obj->trans.y = D_8011101C_pump_pump_away[obj->work[0]] - height * 0.1 + 400.0;
+            obj->trans.y = pumpPumpAway_Flyer1Height[obj->work[0]] - height * 0.1 + 400.0;
             if (obj->trans.y < -1000.0f) {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
-                slot->unk_04 = 1;
+                slot->stopped = 1;
             }
         }
     }
-    obj->rot.y = slot->unk_08 * 180 + 90;
-    if (slot->unk_08 == 0) {
-        obj->trans.x += slot->unk_0C;
+    obj->rot.y = slot->dir * 180 + 90;
+    if (slot->dir == 0) {
+        obj->trans.x += slot->speed;
     } else {
-        obj->trans.x -= slot->unk_0C;
+        obj->trans.x -= slot->speed;
     }
     if ((obj->trans.x < 0.0f ? -obj->trans.x : obj->trans.x) >= 700.0f) {
-        if (slot->unk_08 == 0) {
+        if (slot->dir == 0) {
             obj->trans.x = 700.0f;
         } else {
             obj->trans.x = -700.0f;
         }
-        slot->unk_08 ^= 1;
-        slot->unk_0C = (u8)(rand8() % 6) + 4;
+        slot->dir ^= 1;
+        slot->speed = (u8)(rand8() % 6) + 4;
     }
-    slot->unk_10 = PP_WRAP360(slot->unk_10 + 6.0f);
-    obj->trans.y += sindf(slot->unk_10) * 2.0;
-    if (D_80113530_pump_pump_away >= 2 && slot->unk_00 < 10) {
+    slot->bobAngle = PP_WRAP360(slot->bobAngle + 6.0f);
+    obj->trans.y += sindf(slot->bobAngle) * 2.0;
+    if (pumpPumpAway_Fade >= 2 && slot->state < 10) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        slot->unk_00 = 10;
+        slot->state = 10;
     }
 }
 
-void func_8010E45C_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot14 *slot;
+// Create one object of the first flying kind.
+void pumpPumpAway_Flyer1Create(omObjData *obj) {
+    PumpPumpAwayFlyer *slot;
 
-    if (D_801116EC_pump_pump_away == 0) {
-        D_801116EC_pump_pump_away = obj->model[0] = ModelRead3(0x2E0011, 0x299);
+    if (pumpPumpAway_Flyer1Model == 0) {
+        pumpPumpAway_Flyer1Model = obj->model[0] = ModelRead3(0x2E0011, 0x299);
     } else {
-        obj->model[0] = Hu3DModelLink(D_801116EC_pump_pump_away);
+        obj->model[0] = Hu3DModelLink(pumpPumpAway_Flyer1Model);
     }
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = (rand8() & 1) ? (u8)(rand8() % 10) * 50 : -((u8)(rand8() % 10) * 50);
     obj->trans.y = 1000.0f;
     obj->trans.z = -150.0f;
-    obj->func = func_8010E0F4_pump_pump_away;
-    slot = &D_80111920_pump_pump_away[obj->work[0]];
-    slot->unk_00 = 0;
-    slot->unk_04 = 0;
-    slot->unk_08 = rand8() & 1;
-    slot->unk_0C = (u8)(rand8() % 6) + 4;
-    slot->unk_10 = rand8();
+    obj->func = pumpPumpAway_Flyer1Update;
+    slot = &pumpPumpAway_Flyer1[obj->work[0]];
+    slot->state = 0;
+    slot->stopped = 0;
+    slot->dir = rand8() & 1;
+    slot->speed = (u8)(rand8() % 6) + 4;
+    slot->bobAngle = rand8();
 }
 
-void func_8010E65C_pump_pump_away(void) {
+// Add the four objects.
+void pumpPumpAway_Flyer1Add(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        omAddObj(0x2f9, 1, 1, -1, func_8010E45C_pump_pump_away)->work[0] = i;
+        omAddObj(0x2f9, 1, 1, -1, pumpPumpAway_Flyer1Create)->work[0] = i;
     }
 }
 
-void func_8010E6B8_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayDrop *drop = &D_801135E8_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Fly the second kind of scenery object from side to side, faster.
+void pumpPumpAway_Flyer2Update(omObjData *obj) {
+    PumpPumpAwayFastFlyer *drop = &pumpPumpAway_Flyer2[obj->work[0]];
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     f64 offset;
 
-    if (drop->unk_00 != -1) {
-        if (drop->unk_04 == 0) {
-            if (first->unk_18 > second->unk_18) {
-                height = first->unk_18;
+    if (drop->state != -1) {
+        if (drop->stopped == 0) {
+            if (first->height > second->height) {
+                height = first->height;
             } else {
-                height = second->unk_18;
+                height = second->height;
             }
             offset = height;
-            if (D_8011102C_pump_pump_away[obj->work[0]] - offset * 0.1 + 400.0 < 1000.0) {
+            if (pumpPumpAway_Flyer2Height[obj->work[0]] - offset * 0.1 + 400.0 < 1000.0) {
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
-                obj->trans.y = D_8011102C_pump_pump_away[obj->work[0]] - offset * 0.1 + 400.0;
+                obj->trans.y = pumpPumpAway_Flyer2Height[obj->work[0]] - offset * 0.1 + 400.0;
                 if (obj->trans.y < -1000.0f) {
                     Hu3DModelAttrChange(obj->model[0], 4, 4);
-                    drop->unk_04 = 1;
+                    drop->stopped = 1;
                 }
             }
         }
-        obj->rot.y = drop->unk_08 * 180 + 90;
-        if (drop->unk_08 == 0) {
-            obj->trans.x += drop->unk_0C;
+        obj->rot.y = drop->dir * 180 + 90;
+        if (drop->dir == 0) {
+            obj->trans.x += drop->speed;
         } else {
-            obj->trans.x -= drop->unk_0C;
+            obj->trans.x -= drop->speed;
         }
         if ((obj->trans.x < 0.0f ? -obj->trans.x : obj->trans.x) >= 700.0f) {
-            if (drop->unk_08 == 0) {
+            if (drop->dir == 0) {
                 obj->trans.x = 700.0f;
             } else {
                 obj->trans.x = -700.0f;
             }
-            drop->unk_0C = (u8)(rand8() % 10) + 10;
-            drop->unk_08 ^= 1;
+            drop->speed = (u8)(rand8() % 10) + 10;
+            drop->dir ^= 1;
         }
-        if (D_80113530_pump_pump_away >= 2 && drop->unk_00 < 10) {
+        if (pumpPumpAway_Fade >= 2 && drop->state < 10) {
             Hu3DModelAttrChange(obj->model[0], 4, 4);
-            drop->unk_00 = 10;
+            drop->state = 10;
         }
     }
 }
 
-void func_8010E98C_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayDrop *slot;
+// Create one object of the second flying kind.
+void pumpPumpAway_Flyer2Create(omObjData *obj) {
+    PumpPumpAwayFastFlyer *slot;
 
-    if (D_801116EE_pump_pump_away == 0) {
-        D_801116EE_pump_pump_away = obj->model[0] = ModelRead3(0xA0062, 0x299);
+    if (pumpPumpAway_Flyer2Model == 0) {
+        pumpPumpAway_Flyer2Model = obj->model[0] = ModelRead3(0xA0062, 0x299);
     } else {
-        obj->model[0] = Hu3DModelLink(D_801116EE_pump_pump_away);
+        obj->model[0] = Hu3DModelLink(pumpPumpAway_Flyer2Model);
     }
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = (rand8() & 1) ? (u8)(rand8() % 10) * 50 : -((u8)(rand8() % 10) * 50);
     obj->trans.y = 1000.0f;
     obj->trans.z = -150.0f;
-    obj->func = func_8010E6B8_pump_pump_away;
-    slot = &D_801135E8_pump_pump_away[obj->work[0]];
-    slot->unk_00 = 0;
-    slot->unk_04 = 0;
-    slot->unk_08 = rand8() & 1;
-    slot->unk_0C = (u8)(rand8() % 5) + 10;
+    obj->func = pumpPumpAway_Flyer2Update;
+    slot = &pumpPumpAway_Flyer2[obj->work[0]];
+    slot->state = 0;
+    slot->stopped = 0;
+    slot->dir = rand8() & 1;
+    slot->speed = (u8)(rand8() % 5) + 10;
 }
 
-void func_8010EB68_pump_pump_away(void) {
+// Add the four objects.
+void pumpPumpAway_Flyer2Add(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        omAddObj(0x2fa, 1, 0, -1, func_8010E98C_pump_pump_away)->work[0] = i;
+        omAddObj(0x2fa, 1, 0, -1, pumpPumpAway_Flyer2Create)->work[0] = i;
     }
 }
 
-extern f32 D_8011103C_pump_pump_away[];
-extern s32 D_80111970_pump_pump_away;
+extern f32 pumpPumpAway_SwayHeight[];
+extern s32 pumpPumpAway_SwayNext;
 
-void func_8010EBC4_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayGauge *gauge = &D_80111710_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Bring a swaying scenery object into view and move it down.
+void pumpPumpAway_SwayUpdate(omObjData *obj) {
+    PumpPumpAwayDecor *gauge = &pumpPumpAway_Sway[obj->work[0]];
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
 
-    if (gauge->unk_00 == -1) {
+    if (gauge->state == -1) {
         return;
     }
-    if (gauge->unk_04 == 0) {
-        if (first->unk_18 > second->unk_18) {
-            height = first->unk_18;
+    if (gauge->stopped == 0) {
+        if (first->height > second->height) {
+            height = first->height;
         } else {
-            height = second->unk_18;
+            height = second->height;
         }
-        switch (gauge->unk_00) {
+        switch (gauge->state) {
             case 0:
-                if (D_8011103C_pump_pump_away[D_80111970_pump_pump_away] - height * 0.1 + 400.0 < 1000.0) {
+                if (pumpPumpAway_SwayHeight[pumpPumpAway_SwayNext] - height * 0.1 + 400.0 < 1000.0) {
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
-                    obj->trans.y = D_8011103C_pump_pump_away[obj->work[0]] + height * 0.1 + 400.0;
-                    gauge->unk_00 = 1;
-                    obj->work[1] = D_80111970_pump_pump_away;
-                    D_80111970_pump_pump_away++;
+                    obj->trans.y = pumpPumpAway_SwayHeight[obj->work[0]] + height * 0.1 + 400.0;
+                    gauge->state = 1;
+                    obj->work[1] = pumpPumpAway_SwayNext;
+                    pumpPumpAway_SwayNext++;
                 }
                 break;
             case 1:
-                obj->trans.y = D_8011103C_pump_pump_away[obj->work[1]] - height * 0.1 + 400.0;
+                obj->trans.y = pumpPumpAway_SwayHeight[obj->work[1]] - height * 0.1 + 400.0;
                 if (obj->trans.y < -500.0f) {
                     Hu3DModelAttrChange(obj->model[0], 4, 4);
                     if (obj->work[0] & 1) {
@@ -3125,26 +3037,27 @@ void func_8010EBC4_pump_pump_away(omObjData *obj) {
                     } else {
                         obj->trans.x = -(((rand8() << 8) | rand8()) % 501) - 100;
                     }
-                    gauge->unk_00 = 0;
+                    gauge->state = 0;
                 }
                 break;
         }
     }
-    gauge->unk_08 = PP_WRAP360(gauge->unk_08 + 3.0f);
-    obj->rot.z = PP_WRAP360(sindf(gauge->unk_08) * 15.0f + 0.0f);
-    if (D_80113530_pump_pump_away >= 2 && gauge->unk_00 < 10) {
+    gauge->angle = PP_WRAP360(gauge->angle + 3.0f);
+    obj->rot.z = PP_WRAP360(sindf(gauge->angle) * 15.0f + 0.0f);
+    if (pumpPumpAway_Fade >= 2 && gauge->state < 10) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        gauge->unk_00 = 10;
+        gauge->state = 10;
     }
 }
 
-void func_8010F024_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayGauge *gauge;
+// Create one swaying object.
+void pumpPumpAway_SwayCreate(omObjData *obj) {
+    PumpPumpAwayDecor *gauge;
 
-    if (D_801116F0_pump_pump_away == 0) {
-        D_801116F0_pump_pump_away = obj->model[0] = ModelRead3(0x2E0022, 0x289);
+    if (pumpPumpAway_SwayModel == 0) {
+        pumpPumpAway_SwayModel = obj->model[0] = ModelRead3(0x2E0022, 0x289);
     } else {
-        obj->model[0] = Hu3DModelLink(D_801116F0_pump_pump_away);
+        obj->model[0] = Hu3DModelLink(pumpPumpAway_SwayModel);
     }
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -3155,49 +3068,51 @@ void func_8010F024_pump_pump_away(omObjData *obj) {
     }
     obj->trans.y = 1000.0f;
     obj->trans.z = -150.0f;
-    obj->func = func_8010EBC4_pump_pump_away;
-    gauge = &D_80111710_pump_pump_away[obj->work[0]];
-    gauge->unk_00 = 0;
-    gauge->unk_04 = 0;
-    gauge->unk_08 = rand8();
+    obj->func = pumpPumpAway_SwayUpdate;
+    gauge = &pumpPumpAway_Sway[obj->work[0]];
+    gauge->state = 0;
+    gauge->stopped = 0;
+    gauge->angle = rand8();
 }
 
-void func_8010F20C_pump_pump_away(void) {
+// Add the six swaying objects.
+void pumpPumpAway_SwayAdd(void) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        omAddObj(0x2fa, 1, 0, -1, func_8010F024_pump_pump_away)->work[0] = i;
+        omAddObj(0x2fa, 1, 0, -1, pumpPumpAway_SwayCreate)->work[0] = i;
     }
 }
 
-extern f32 D_8011109C_pump_pump_away[];
-extern s32 D_801133F8_pump_pump_away;
+extern f32 pumpPumpAway_PulseHeight[];
+extern s32 pumpPumpAway_PulseNext;
 
-void func_8010F268_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayGauge *gauge = &D_801119E8_pump_pump_away[obj->work[0]];
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Bring a pulsing scenery object into view and move it down.
+void pumpPumpAway_PulseUpdate(omObjData *obj) {
+    PumpPumpAwayDecor *gauge = &pumpPumpAway_Pulse[obj->work[0]];
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
     f32 height;
     s32 level;
 
-    if (gauge->unk_00 == -1) {
+    if (gauge->state == -1) {
         return;
     }
-    height = first->unk_18 > second->unk_18 ? first->unk_18 : second->unk_18;
+    height = first->height > second->height ? first->height : second->height;
     level = height * 0.01;
-    if (gauge->unk_04 == 0) {
-        switch (gauge->unk_00) {
+    if (gauge->stopped == 0) {
+        switch (gauge->state) {
             case 0:
-                if (D_8011109C_pump_pump_away[D_801133F8_pump_pump_away] - height * 0.1 + 400.0 < 1000.0) {
+                if (pumpPumpAway_PulseHeight[pumpPumpAway_PulseNext] - height * 0.1 + 400.0 < 1000.0) {
                     Hu3DModelAttrChange(obj->model[0], 4, 0);
-                    obj->trans.y = D_8011109C_pump_pump_away[obj->work[0]] + height * 0.1 + 400.0;
-                    gauge->unk_00 = 1;
-                    obj->work[1] = D_801133F8_pump_pump_away;
-                    D_801133F8_pump_pump_away++;
+                    obj->trans.y = pumpPumpAway_PulseHeight[obj->work[0]] + height * 0.1 + 400.0;
+                    gauge->state = 1;
+                    obj->work[1] = pumpPumpAway_PulseNext;
+                    pumpPumpAway_PulseNext++;
                 }
                 break;
             case 1:
-                obj->trans.y = D_8011109C_pump_pump_away[obj->work[1]] - height * 0.1 + 400.0;
+                obj->trans.y = pumpPumpAway_PulseHeight[obj->work[1]] - height * 0.1 + 400.0;
                 if (obj->trans.y < -1000.0f) {
                     Hu3DModelAttrChange(obj->model[0], 4, 4);
                     if (obj->work[0] & 1) {
@@ -3206,27 +3121,28 @@ void func_8010F268_pump_pump_away(omObjData *obj) {
                         obj->trans.x = -(((rand8() << 8) | rand8()) % 301) - 100;
                     }
                     obj->trans.z = (rand8() & 1) ? -500.0f : 500.0f;
-                    gauge->unk_00 = 0;
+                    gauge->state = 0;
                 }
                 break;
         }
     }
-    gauge->unk_08 = PP_WRAP360(gauge->unk_08 + 6.0f);
-    obj->scale.y = obj->scale.z = obj->scale.x = sindf(gauge->unk_08) * 0.03 + 0.5;
-    if ((D_80113530_pump_pump_away >= 2 && gauge->unk_00 < 10) || (level > 350 && gauge->unk_00 == 0)) {
+    gauge->angle = PP_WRAP360(gauge->angle + 6.0f);
+    obj->scale.y = obj->scale.z = obj->scale.x = sindf(gauge->angle) * 0.03 + 0.5;
+    if ((pumpPumpAway_Fade >= 2 && gauge->state < 10) || (level > 350 && gauge->state == 0)) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        gauge->unk_00 = 10;
-        gauge->unk_04 = 1;
+        gauge->state = 10;
+        gauge->stopped = 1;
     }
 }
 
-void func_8010F688_pump_pump_away(omObjData *obj) {
-    PumpPumpAwayGauge *gauge;
+// Create one pulsing object.
+void pumpPumpAway_PulseCreate(omObjData *obj) {
+    PumpPumpAwayDecor *gauge;
 
-    if (D_801116F2_pump_pump_away == 0) {
-        D_801116F2_pump_pump_away = obj->model[0] = ModelRead3(0x230005, 0x299);
+    if (pumpPumpAway_PulseModel == 0) {
+        pumpPumpAway_PulseModel = obj->model[0] = ModelRead3(0x230005, 0x299);
     } else {
-        obj->model[0] = Hu3DModelLink(D_801116F2_pump_pump_away);
+        obj->model[0] = Hu3DModelLink(pumpPumpAway_PulseModel);
     }
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
@@ -3238,36 +3154,38 @@ void func_8010F688_pump_pump_away(omObjData *obj) {
     obj->trans.y = 1000.0f;
     obj->trans.z = (rand8() & 1) ? -500.0f : 500.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
-    obj->func = func_8010F268_pump_pump_away;
-    gauge = &D_801119E8_pump_pump_away[obj->work[0]];
-    gauge->unk_00 = 0;
-    gauge->unk_04 = 0;
-    gauge->unk_08 = rand8();
+    obj->func = pumpPumpAway_PulseUpdate;
+    gauge = &pumpPumpAway_Pulse[obj->work[0]];
+    gauge->state = 0;
+    gauge->stopped = 0;
+    gauge->angle = rand8();
 }
 
-void func_8010F8A4_pump_pump_away(void) {
+// Add the six pulsing objects.
+void pumpPumpAway_PulseAdd(void) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        omAddObj(0x2fb, 1, 0, -1, func_8010F688_pump_pump_away)->work[0] = i;
+        omAddObj(0x2fb, 1, 0, -1, pumpPumpAway_PulseCreate)->work[0] = i;
     }
 }
 
-void func_8010F900_pump_pump_away(omObjData *obj) {
+// Set up the camera once.
+void pumpPumpAway_CameraInit(omObjData *obj) {
     Vec target;
     Vec eye;
     Vec cam;
     u32 i;
 
-    if (D_80111114_pump_pump_away == 0) {
-        D_80111114_pump_pump_away = 1;
+    if (pumpPumpAway_CameraDone == 0) {
+        pumpPumpAway_CameraDone = 1;
         eye.x = 650.0f;
         eye.y = 0.0f;
         eye.z = 2600.0f;
         target.x = 65.0f;
         target.y = 0.0f;
         target.z = -500.0f;
-        func_80105EE4_pump_pump_away(&target, &eye, &cam);
+        pumpPumpAway_VecToPolar(&target, &eye, &cam);
         for (i = 0; i < 1; i++) {
             CZoomM[i] = cam.x;
             CRotM[i].x = 360.0f - cam.z;
@@ -3280,309 +3198,337 @@ void func_8010F900_pump_pump_away(omObjData *obj) {
     }
 }
 
-void func_8010FA20_pump_pump_away(void) {
+// Do nothing until the state changes.
+void pumpPumpAway_MainWaitStep(void) {
 }
 
-void func_8010FA28_pump_pump_away(omObjData *obj) {
-    if (D_801116FC_pump_pump_away > 0) {
-        D_801116FC_pump_pump_away--;
+// Count down, then move on to leaving.
+void pumpPumpAway_MainLeaveWait(omObjData *obj) {
+    if (pumpPumpAway_WaitTime > 0) {
+        pumpPumpAway_WaitTime--;
     } else {
-        D_801116F8_pump_pump_away = 1;
-        obj->func = (void *)func_8010FA20_pump_pump_away;
+        pumpPumpAway_StateStep = 1;
+        obj->func = (void *)pumpPumpAway_MainWaitStep;
     }
 }
 
-void func_8010FA64_pump_pump_away(omObjData *obj) {
+// Wait for the result message.
+void pumpPumpAway_MainResultWait(omObjData *obj) {
     if (GMesStatGet() & 2) {
-        D_801116FC_pump_pump_away = 20;
-        obj->func = func_8010FA28_pump_pump_away;
+        pumpPumpAway_WaitTime = 20;
+        obj->func = pumpPumpAway_MainLeaveWait;
     }
 }
 
-s32 func_8010FAA8_pump_pump_away(void) {
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
-    PumpPumpAwayTimer *timer = &D_801135B0_pump_pump_away;
+// TRUE when the higher rocket beat the record.
+s32 pumpPumpAway_RecordCheck(void) {
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
+    PumpPumpAwayRecordDisp *timer = &pumpPumpAway_RecordDisp;
     u32 v;
 
-    if (first->unk_18 > second->unk_18) {
-        v = (u16)(first->unk_18 * 0.01);
+    if (first->height > second->height) {
+        v = (u16)(first->height * 0.01);
     } else {
-        v = (u16)(second->unk_18 * 0.01);
+        v = (u16)(second->height * 0.01);
     }
-    return timer->unk1C < v;
+    return timer->record < v;
 }
 
-void func_8010FB70_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot38 *player;
+// Give the winning team's players 10 coins and show their names.
+void pumpPumpAway_WinnerSet(omObjData *obj) {
+    PumpPumpAwayPlayer *player;
     u8 chr[2];
     s32 side;
     s32 i;
     s32 n;
 
     side = 1;
-    if (D_80111990_pump_pump_away > D_80111978_pump_pump_away[1].unk_18) {
+    if (pumpPumpAway_Rocket0Height > pumpPumpAway_Rocket[1].height) {
         side = 0;
     }
     for (i = 0, n = 0; i < 4; i++) {
-        player = &D_80113438_pump_pump_away[i];
-        if (player->unk_04->work[1] == side) {
-            chr[n++] = GwPlayer[player->unk_04->work[0]].chr;
-            GwPlayer[player->unk_04->work[0]].bonusCoin = 10;
+        player = &pumpPumpAway_Player[i];
+        if (player->obj->work[1] == side) {
+            chr[n++] = GwPlayer[player->obj->work[0]].chr;
+            GwPlayer[player->obj->work[0]].bonusCoin = 10;
         }
     }
     GMesCreate(0x1E, chr[0], chr[1]);
-    HuAudSeqPlay(func_8010FAA8_pump_pump_away() == 0 ? 0x66 : 0x6A);
+    HuAudSeqPlay(pumpPumpAway_RecordCheck() == 0 ? 0x66 : 0x6A);
 }
 
-void func_8010FC64_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Show a draw or the winners.
+void pumpPumpAway_MainResult(omObjData *obj) {
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
 
-    if (D_801116FC_pump_pump_away > 0) {
-        D_801116FC_pump_pump_away--;
+    if (pumpPumpAway_WaitTime > 0) {
+        pumpPumpAway_WaitTime--;
     } else {
-        if (first->unk_18 == second->unk_18) {
+        if (first->height == second->height) {
             GMesCreate(0x20);
             HuAudSeqPlay(0x6C);
-            D_801116FC_pump_pump_away = 0x90;
+            pumpPumpAway_WaitTime = 0x90;
         } else {
-            func_8010FB70_pump_pump_away(obj);
+            pumpPumpAway_WinnerSet(obj);
         }
-        obj->func = func_8010FA64_pump_pump_away;
+        obj->func = pumpPumpAway_MainResultWait;
     }
 }
 
-void func_8010FCF8_pump_pump_away(omObjData *obj) {
-    if (D_801116FC_pump_pump_away > 0) {
-        D_801116FC_pump_pump_away--;
+// Count down, then show the result.
+void pumpPumpAway_MainResultDelay(omObjData *obj) {
+    if (pumpPumpAway_WaitTime > 0) {
+        pumpPumpAway_WaitTime--;
     } else {
-        D_801116F8_pump_pump_away = 1;
-        obj->func = func_8010FC64_pump_pump_away;
+        pumpPumpAway_StateStep = 1;
+        obj->func = pumpPumpAway_MainResult;
     }
 }
 
-void func_8010FD34_pump_pump_away(omObjData *obj) {
+// Wait for the record message.
+void pumpPumpAway_MainRecordWait(omObjData *obj) {
     if (GMesStatGet() == 0) {
-        if (D_801116FC_pump_pump_away > 0) {
-            D_801116FC_pump_pump_away--;
+        if (pumpPumpAway_WaitTime > 0) {
+            pumpPumpAway_WaitTime--;
         } else {
-            D_801116F8_pump_pump_away = 1;
-            obj->func = func_8010FC64_pump_pump_away;
+            pumpPumpAway_StateStep = 1;
+            obj->func = pumpPumpAway_MainResult;
         }
     }
 }
 
-void func_8010FD94_pump_pump_away(omObjData *obj) {
-    if (D_801116FC_pump_pump_away > 0) {
-        D_801116FC_pump_pump_away--;
-    } else if (func_8010FAA8_pump_pump_away() != 0) {
+// Show the record message when the record was beaten.
+void pumpPumpAway_MainRecordCheck(omObjData *obj) {
+    if (pumpPumpAway_WaitTime > 0) {
+        pumpPumpAway_WaitTime--;
+    } else if (pumpPumpAway_RecordCheck() != 0) {
         GMesCreate(0x1B);
-        D_801116F8_pump_pump_away = 1;
-        D_801116FC_pump_pump_away = 15;
-        obj->func = func_8010FD34_pump_pump_away;
+        pumpPumpAway_StateStep = 1;
+        pumpPumpAway_WaitTime = 15;
+        obj->func = pumpPumpAway_MainRecordWait;
     } else {
-        D_801116FC_pump_pump_away = 0;
-        D_801116F8_pump_pump_away = 2;
-        obj->func = func_8010FC64_pump_pump_away;
+        pumpPumpAway_WaitTime = 0;
+        pumpPumpAway_StateStep = 2;
+        obj->func = pumpPumpAway_MainResult;
     }
 }
 
-void func_8010FE2C_pump_pump_away(omObjData *obj) {
+// Wait for the "finish" message.
+void pumpPumpAway_MainFinishWait(omObjData *obj) {
     if (GMesStatGet() == 0) {
-        D_801116FC_pump_pump_away = 15;
-        obj->func = func_8010FD94_pump_pump_away;
+        pumpPumpAway_WaitTime = 15;
+        obj->func = pumpPumpAway_MainRecordCheck;
     }
 }
 
-void func_8010FE6C_pump_pump_away(omObjData *obj) {
+// Show the "finish" message.
+void pumpPumpAway_MainFinish(omObjData *obj) {
     GMesCreate(0x10);
-    D_801116FC_pump_pump_away = 75;
+    pumpPumpAway_WaitTime = 75;
     HuAudSeqFadeOut(120);
-    obj->func = func_8010FE2C_pump_pump_away;
+    obj->func = pumpPumpAway_MainFinishWait;
 }
 
-void func_8010FEB4_pump_pump_away(omObjData *obj) {
+// Wait until the rockets have landed.
+void pumpPumpAway_MainLandWait(omObjData *obj) {
     int new_var;
-    PumpPumpAwaySlot34 *slots = D_80111978_pump_pump_away;
+    PumpPumpAwayRocket *slots = pumpPumpAway_Rocket;
     int new_var2;
-    new_var2 = D_8011199C_pump_pump_away == 2;
-    new_var = new_var2 && (slots[1].unk_24 == D_8011199C_pump_pump_away);
-    if ((D_8011199C_pump_pump_away == 2) && (slots[1].unk_24 == D_8011199C_pump_pump_away)) {
-        D_801116F8_pump_pump_away = 1;
-        obj->func = func_8010FE6C_pump_pump_away;
+    new_var2 = pumpPumpAway_Rocket0Landed == 2;
+    new_var = new_var2 && (slots[1].landed == pumpPumpAway_Rocket0Landed);
+    if ((pumpPumpAway_Rocket0Landed == 2) && (slots[1].landed == pumpPumpAway_Rocket0Landed)) {
+        pumpPumpAway_StateStep = 1;
+        obj->func = pumpPumpAway_MainFinish;
     }
 }
 
-void func_8010FEF8_pump_pump_away(omObjData *obj) {
-    if (D_80113530_pump_pump_away == -1) {
-        D_801116F8_pump_pump_away = 1;
-        obj->func = func_8010FEB4_pump_pump_away;
+// Wait for the fade to the landing to end.
+void pumpPumpAway_MainFadeWait(omObjData *obj) {
+    if (pumpPumpAway_Fade == -1) {
+        pumpPumpAway_StateStep = 1;
+        obj->func = pumpPumpAway_MainLandWait;
     }
 }
 
-void func_8010FF28_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *slots = D_80111978_pump_pump_away;
-    PumpPumpAwaySlot34 *new_var;
+// Start the fade when both rockets are ready.
+void pumpPumpAway_MainFadeStart(omObjData *obj) {
+    PumpPumpAwayRocket *slots = pumpPumpAway_Rocket;
+    PumpPumpAwayRocket *new_var;
     new_var = &slots[1];
-    if ((D_8011199C_pump_pump_away != 0) && ((*new_var).unk_24 != 0)) {
-        D_80113530_pump_pump_away = 1;
-        D_801116F8_pump_pump_away = 1;
-        obj->func = func_8010FEF8_pump_pump_away;
+    if ((pumpPumpAway_Rocket0Landed != 0) && ((*new_var).landed != 0)) {
+        pumpPumpAway_Fade = 1;
+        pumpPumpAway_StateStep = 1;
+        obj->func = pumpPumpAway_MainFadeWait;
     }
 }
 
-void func_8010FF70_pump_pump_away(omObjData *obj) {
-    PumpPumpAwaySlot34 *first = &D_80111978_pump_pump_away[0];
-    PumpPumpAwaySlot34 *second = &D_80111978_pump_pump_away[1];
+// Watch the rockets until the flight is over.
+void pumpPumpAway_MainFlight(omObjData *obj) {
+    PumpPumpAwayRocket *first = &pumpPumpAway_Rocket[0];
+    PumpPumpAwayRocket *second = &pumpPumpAway_Rocket[1];
 
-    if (D_801116FC_pump_pump_away != 0) {
-        D_801116FC_pump_pump_away--;
-    } else if (first->unk_14 == 0 && second->unk_14 == 0) {
-        if (first->unk_18 == 0.0f && second->unk_18 == 0.0f) {
-            D_801116F8_pump_pump_away = 4;
-            obj->func = func_8010FE6C_pump_pump_away;
-        } else if (first->unk_04 == 10 || second->unk_04 == 10) {
-            D_801116F8_pump_pump_away = 1;
-            obj->func = func_8010FF28_pump_pump_away;
+    if (pumpPumpAway_WaitTime != 0) {
+        pumpPumpAway_WaitTime--;
+    } else if (first->fuel == 0 && second->fuel == 0) {
+        if (first->height == 0.0f && second->height == 0.0f) {
+            pumpPumpAway_StateStep = 4;
+            obj->func = pumpPumpAway_MainFinish;
+        } else if (first->flyStep == 10 || second->flyStep == 10) {
+            pumpPumpAway_StateStep = 1;
+            obj->func = pumpPumpAway_MainFadeStart;
         }
     }
 }
 
-void func_80110034_pump_pump_away(omObjData *obj) {
-    PumpPlayer38 *p;
+// Start the flight.
+void pumpPumpAway_MainLaunch(omObjData *obj) {
+    PumpPumpAwayPlayerView *p;
     s32 i;
 
-    D_801116FC_pump_pump_away = 0x2D;
-    D_801116F8_pump_pump_away = 1;
-    obj->func = func_8010FF70_pump_pump_away;
-    if (D_801119E4_pump_pump_away != 0) {
+    pumpPumpAway_WaitTime = 0x2D;
+    pumpPumpAway_StateStep = 1;
+    obj->func = pumpPumpAway_MainFlight;
+    if (pumpPumpAway_FuelBoth != 0) {
         for (i = 0; i < 4; i++) {
-            p = &((PumpPlayer38 *)D_80113438_pump_pump_away)[i];
-            if (p->unk00 != -1 && p->unk20 == 0) {
+            p = &((PumpPumpAwayPlayerView *)pumpPumpAway_Player)[i];
+            if (p->id != -1 && p->isCom == 0) {
                 omVibrate((s16)p->obj->work[0], 2, 2, 20);
             }
         }
     }
 }
 
-void func_801100F0_pump_pump_away(void) {
-    PumpPumpAwaySlot34 *first;
-    PumpPumpAwaySlot34 *second;
-    PumpPumpAwaySlot34 *slot;
-    PumpPumpAwaySlot38 *player;
+// Add up each team's fuel and even out ties and large gaps.
+void pumpPumpAway_TeamFuelSet(void) {
+    PumpPumpAwayRocket *first;
+    PumpPumpAwayRocket *second;
+    PumpPumpAwayRocket *slot;
+    PumpPumpAwayPlayer *player;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        player = &D_80113438_pump_pump_away[i];
-        slot = &D_80111978_pump_pump_away[player->unk_04->work[1]];
-        slot->unk_14 += player->unk_10;
+        player = &pumpPumpAway_Player[i];
+        slot = &pumpPumpAway_Rocket[player->obj->work[1]];
+        slot->fuel += player->fuel;
     }
-    first = &D_80111978_pump_pump_away[0];
-    second = &D_80111978_pump_pump_away[1];
-    if (first->unk_14 == second->unk_14) {
-        if (first->unk_14 != 0) {
+    first = &pumpPumpAway_Rocket[0];
+    second = &pumpPumpAway_Rocket[1];
+    if (first->fuel == second->fuel) {
+        if (first->fuel != 0) {
             if (rand8() & 1) {
-                first->unk_14 += 40;
+                first->fuel += 40;
             } else {
-                second->unk_14 += 40;
+                second->fuel += 40;
             }
         } else {
-            second->unk_14 = 0;
-            first->unk_14 = 0;
+            second->fuel = 0;
+            first->fuel = 0;
         }
-    } else if ((first->unk_14 - second->unk_14 >= 0 ? first->unk_14 - second->unk_14 : second->unk_14 - first->unk_14) < 40) {
-        if (first->unk_14 > second->unk_14) {
-            first->unk_14 = second->unk_14 + 40;
+    } else if ((first->fuel - second->fuel >= 0 ? first->fuel - second->fuel : second->fuel - first->fuel) < 40) {
+        if (first->fuel > second->fuel) {
+            first->fuel = second->fuel + 40;
         } else {
-            second->unk_14 = first->unk_14 + 40;
+            second->fuel = first->fuel + 40;
         }
     }
-    if (first->unk_14 != 0 && second->unk_14 != 0) {
-        D_801119E4_pump_pump_away = 1;
+    if (first->fuel != 0 && second->fuel != 0) {
+        pumpPumpAway_FuelBoth = 1;
     }
 }
 
-void func_80110260_pump_pump_away(omObjData *obj) {
-    if (D_801116FC_pump_pump_away != 0) {
-        D_801116FC_pump_pump_away--;
+// Short wait before the launch.
+void pumpPumpAway_MainLaunchWait(omObjData *obj) {
+    if (pumpPumpAway_WaitTime != 0) {
+        pumpPumpAway_WaitTime--;
     } else {
-        obj->func = func_80110034_pump_pump_away;
+        obj->func = pumpPumpAway_MainLaunch;
     }
 }
 
-void func_80110290_pump_pump_away(omObjData *obj) {
-    if (D_801116FC_pump_pump_away != 0) {
-        D_801116FC_pump_pump_away--;
+// Count the fuel after a wait.
+void pumpPumpAway_MainCountFuel(omObjData *obj) {
+    if (pumpPumpAway_WaitTime != 0) {
+        pumpPumpAway_WaitTime--;
     } else {
-        D_801116FC_pump_pump_away = 0;
-        func_801100F0_pump_pump_away();
-        obj->func = func_80110260_pump_pump_away;
+        pumpPumpAway_WaitTime = 0;
+        pumpPumpAway_TeamFuelSet();
+        obj->func = pumpPumpAway_MainLaunchWait;
     }
 }
 
-void func_801102E4_pump_pump_away(omObjData *obj) {
-    if (D_801116FC_pump_pump_away != 0) {
-        GMesTimerValueSet((D_801116FC_pump_pump_away-- + 28) / 30);
+// Run the 10 second timer.
+void pumpPumpAway_MainPump(omObjData *obj) {
+    if (pumpPumpAway_WaitTime != 0) {
+        GMesTimerValueSet((pumpPumpAway_WaitTime-- + 28) / 30);
     } else {
         GMesTimerEnd();
-        D_801116FC_pump_pump_away = 90;
-        obj->func = func_80110290_pump_pump_away;
-        D_801116F8_pump_pump_away = 1;
+        pumpPumpAway_WaitTime = 90;
+        obj->func = pumpPumpAway_MainCountFuel;
+        pumpPumpAway_StateStep = 1;
         D_800D6A58_main = 1;
     }
 }
 
-void func_8011038C_pump_pump_away(omObjData *obj) {
+// Show the timer and start pumping.
+void pumpPumpAway_MainPumpStart(omObjData *obj) {
     GMesCreate(0x1A, 0xA, 0xA0, 0x1C);
-    D_801116FC_pump_pump_away = 0x12D;
-    obj->func = func_801102E4_pump_pump_away;
+    pumpPumpAway_WaitTime = 0x12D;
+    obj->func = pumpPumpAway_MainPump;
 }
 
-void func_801103D8_pump_pump_away(omObjData *obj) {
-    if (++D_80111118_pump_pump_away == 33) {
+// Start the music and wait for the "start" message.
+void pumpPumpAway_MainStartWait(omObjData *obj) {
+    if (++pumpPumpAway_StartTime == 33) {
         HuAudSeqPlay(0x2E);
     }
     if (GMesStatGet() == 0 || (GMesStatGet() & 2)) {
-        obj->func = func_8011038C_pump_pump_away;
-        D_801116F8_pump_pump_away = 1;
+        obj->func = pumpPumpAway_MainPumpStart;
+        pumpPumpAway_StateStep = 1;
     }
 }
 
-void func_80110458_pump_pump_away(omObjData *obj) {
+// Show the "start" message.
+void pumpPumpAway_MainStart(omObjData *obj) {
     GMesCreate(5);
-    obj->func = func_801103D8_pump_pump_away;
-    D_801116F8_pump_pump_away = 1;
+    obj->func = pumpPumpAway_MainStartWait;
+    pumpPumpAway_StateStep = 1;
 }
 
-void func_80110498_pump_pump_away(void) {
+// Blank the screen and leave.
+void pumpPumpAway_Exit(void) {
     osViBlack(0U);
     omOvlReturnEx(1);
 }
 
-void func_801104BC_pump_pump_away(omObjData *obj) {
+// Leave once the screen has faded out.
+void pumpPumpAway_ExitWait(omObjData *obj) {
     if (WipeStatGet() == 0) {
-        obj->func = func_80110498_pump_pump_away;
+        obj->func = pumpPumpAway_Exit;
     }
 }
 
-void func_801104F4_pump_pump_away(omObjData *obj) {
+// Fade out and leave early when asked to.
+void pumpPumpAway_QuitCheck(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
-        obj->func = func_801104BC_pump_pump_away;
+        obj->func = pumpPumpAway_ExitWait;
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
     }
 }
 
-void func_8011054C_pump_pump_away(void) {
-    D_801116F4_pump_pump_away += D_801116F8_pump_pump_away;
-    D_801116F8_pump_pump_away = 0;
+// Add the pending step to the state.
+void pumpPumpAway_StateAdvance(void) {
+    pumpPumpAway_State += pumpPumpAway_StateStep;
+    pumpPumpAway_StateStep = 0;
 }
 
-void func_80110574_pump_pump_away(omObjData *obj) {
-    func_8011054C_pump_pump_away();
-    switch (D_801116F4_pump_pump_away) {
+// Advance the state and leave after the last one.
+void pumpPumpAway_StateUpdate(omObjData *obj) {
+    pumpPumpAway_StateAdvance();
+    switch (pumpPumpAway_State) {
         case 0:
             break;
         case 1:
@@ -3607,258 +3553,277 @@ void func_80110574_pump_pump_away(omObjData *obj) {
             break;
         case 11:
             WipeCreateOut(0, 0x14);
-            obj->func = func_801104BC_pump_pump_away;
+            obj->func = pumpPumpAway_ExitWait;
             break;
     }
 }
 
-void func_801105D8_pump_pump_away(void) {
-    PumpPumpAwaySlot38 *slot;
+// Clear the player values.
+void pumpPumpAway_PlayerInit(void) {
+    PumpPumpAwayPlayer *slot;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        slot = &D_80113438_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
-        slot->unk_08 = 0;
-        slot->unk_0C = 0;
-        slot->unk_10 = 0;
-        slot->unk_14 = 0;
-        slot->unk_1C = 0;
-        slot->unk_20 = 0;
-        slot->unk_24 = 0;
-        slot->unk_30 = 0;
+        slot = &pumpPumpAway_Player[i];
+        slot->id = -1;
+        slot->obj = 0;
+        slot->motionStep = 0;
+        slot->motionSet = 0;
+        slot->fuel = 0;
+        slot->strokeFuel = 0;
+        slot->unused1C = 0;
+        slot->isCom = 0;
+        slot->difficulty = 0;
+        slot->comInterval = 0;
     }
 }
 
-void func_80110638_pump_pump_away(void) {
-    PumpPumpAwaySlot10 *slot;
+// Clear the pump values.
+void pumpPumpAway_PumpInit(void) {
+    PumpPumpAwayPump *slot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        slot = &D_80113570_pump_pump_away[i];
-        slot->unk_00 = -1;
+        slot = &pumpPumpAway_Pump[i];
+        slot->state = -1;
     }
 }
 
-void func_8011066C_pump_pump_away(void) {
-    PumpPumpAwayCount *slot;
+// Clear the tank values.
+void pumpPumpAway_TankInit(void) {
+    PumpPumpAwayTank *slot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        slot = &D_801117C0_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
-        slot->unk_08 = 0;
-        slot->unk_0C = 0;
+        slot = &pumpPumpAway_Tank[i];
+        slot->state = -1;
+        slot->step = 0;
+        slot->level = 0;
+        slot->fuel = 0;
     }
 }
 
-void func_801106AC_pump_pump_away(void) {
-    PumpPumpAwaySlot34 *slot;
+// Clear the rocket values.
+void pumpPumpAway_RocketInit(void) {
+    PumpPumpAwayRocket *slot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        slot = &D_80111978_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
-        slot->unk_08 = 0;
-        slot->unk_0C = 0;
-        slot->unk_10 = 0;
-        slot->unk_14 = 0;
-        slot->unk_18 = 0;
-        slot->unk_1C = 0;
-        slot->unk_20 = 0;
-        slot->unk_24 = 0;
-        slot->unk_2C = 0;
+        slot = &pumpPumpAway_Rocket[i];
+        slot->state = -1;
+        slot->flyStep = 0;
+        slot->landStep = 0;
+        slot->engineStep = 0;
+        slot->engineLevel = 0;
+        slot->fuel = 0;
+        slot->height = 0;
+        slot->puffHeight = 0;
+        slot->speed = 0;
+        slot->landed = 0;
+        slot->wobbleAngle = 0;
     }
 }
 
-void func_80110718_pump_pump_away(void) {
-    PumpPumpAwayMeter *gauge;
+// Clear the height display values.
+void pumpPumpAway_HeightDispInit(void) {
+    PumpPumpAwayHeightDisp *gauge;
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
-        gauge = &D_80111758_pump_pump_away[i];
-        gauge->unk00 = -1;
-        gauge->unk04 = 0;
-        gauge->unk0C = 0;
-        gauge->unk08 = 0;
-        gauge->unk30 = 0;
+        gauge = &pumpPumpAway_HeightDisp[i];
+        gauge->state = -1;
+        gauge->file = 0;
+        gauge->texture = 0;
+        gauge->model = 0;
+        gauge->alpha = 0;
         for (j = 0; j < 8; j++) {
-            gauge->unk10[j] = 0;
+            gauge->digitPos[j] = 0;
         }
     }
 }
 
-void func_8011078C_pump_pump_away(void) {
-    PumpPumpAwaySlot8 *slot;
+// Clear the smoke values.
+void pumpPumpAway_SmokeInit(void) {
+    PumpPumpAwaySmoke *slot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        slot = &D_80113400_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
+        slot = &pumpPumpAway_Smoke[i];
+        slot->state = -1;
+        slot->alpha = 0;
     }
 }
 
-void func_801107C4_pump_pump_away(void) {
-    PumpPumpAwayResult *result = &D_80113518_pump_pump_away;
+// Clear the parachute values.
+void pumpPumpAway_ParachuteInit(void) {
+    PumpPumpAwayResult *result = &pumpPumpAway_Parachute;
 
     result->state = -1;
     result->side = -1;
     result->angle = 0;
 }
 
-void func_801107E4_pump_pump_away(void) {
-    PumpPumpAwaySlot *slot;
+// Clear the puff values.
+void pumpPumpAway_PuffInit(void) {
+    PumpPumpAwayPuff *slot;
     s32 i;
 
     for (i = 0; i < 20; i++) {
-        slot = &D_801117E0_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
-        slot->unk_08 = 0;
-        slot->unk_0C = 0;
+        slot = &pumpPumpAway_Puff[i];
+        slot->state = -1;
+        slot->alpha = 0;
+        slot->speed = 0;
+        slot->obj = 0;
     }
 }
 
-void func_80110824_pump_pump_away(void) {
-    PumpPumpAwaySign *slot;
+// Clear the height marker values.
+void pumpPumpAway_MarkerInit(void) {
+    PumpPumpAwayMarker *slot;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        slot = &D_80113418_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
-        slot->unk_08 = 0;
-        slot->unk_0C = 0;
+        slot = &pumpPumpAway_Marker[i];
+        slot->state = -1;
+        slot->step = 0;
+        slot->bobAngle = 0;
+        slot->stopped = 0;
     }
-    D_801116EA_pump_pump_away = 0;
+    pumpPumpAway_MarkerModel = 0;
 }
 
-void func_80110868_pump_pump_away(void) {
-    D_801135D8_pump_pump_away = -1;
-    D_801135DC_pump_pump_away = 0;
-    D_801135E0_pump_pump_away = 0;
+// Clear the record marker values.
+void pumpPumpAway_RecordLineInit(void) {
+    pumpPumpAway_RecordLine = -1;
+    pumpPumpAway_RecordLineHeight = 0;
+    pumpPumpAway_SceneryStopped = 0;
 }
 
-void func_80110888_pump_pump_away(void) {
-    PumpPumpAwaySlot14 *slot;
+// Clear the values of the first flying kind.
+void pumpPumpAway_Flyer1Init(void) {
+    PumpPumpAwayFlyer *slot;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        slot = &D_80111920_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
-        slot->unk_08 = 0;
-        slot->unk_0C = 0;
-        slot->unk_10 = 0;
+        slot = &pumpPumpAway_Flyer1[i];
+        slot->state = -1;
+        slot->stopped = 0;
+        slot->dir = 0;
+        slot->speed = 0;
+        slot->bobAngle = 0;
     }
-    D_801116EC_pump_pump_away = 0;
+    pumpPumpAway_Flyer1Model = 0;
 }
 
-void func_801108D8_pump_pump_away(void) {
-    PumpPumpAwayDrop *slot;
+// Clear the values of the second flying kind.
+void pumpPumpAway_Flyer2Init(void) {
+    PumpPumpAwayFastFlyer *slot;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        slot = &D_801135E8_pump_pump_away[i];
-        slot->unk_00 = -1;
-        slot->unk_04 = 0;
-        slot->unk_08 = 0;
-        slot->unk_0C = 0;
+        slot = &pumpPumpAway_Flyer2[i];
+        slot->state = -1;
+        slot->stopped = 0;
+        slot->dir = 0;
+        slot->speed = 0;
     }
-    D_801116EE_pump_pump_away = 0;
+    pumpPumpAway_Flyer2Model = 0;
 }
 
-void func_8011091C_pump_pump_away(void) {
-    PumpPumpAwayGauge *gauge;
+// Clear the swaying object values.
+void pumpPumpAway_SwayInit(void) {
+    PumpPumpAwayDecor *gauge;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        gauge = &D_80111710_pump_pump_away[i];
-        gauge->unk_00 = -1;
-        gauge->unk_04 = 0;
-        gauge->unk_08 = 1.0f;
+        gauge = &pumpPumpAway_Sway[i];
+        gauge->state = -1;
+        gauge->stopped = 0;
+        gauge->angle = 1.0f;
     }
-    D_801116F0_pump_pump_away = 0;
+    pumpPumpAway_SwayModel = 0;
 }
 
-void func_8011096C_pump_pump_away(void) {
-    PumpPumpAwayGauge *gauge;
+// Clear the pulsing object values.
+void pumpPumpAway_PulseInit(void) {
+    PumpPumpAwayDecor *gauge;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        gauge = &D_801119E8_pump_pump_away[i];
-        gauge->unk_00 = -1;
-        gauge->unk_04 = 0;
-        gauge->unk_08 = 1.0f;
+        gauge = &pumpPumpAway_Pulse[i];
+        gauge->state = -1;
+        gauge->stopped = 0;
+        gauge->angle = 1.0f;
     }
-    D_801116F2_pump_pump_away = 0;
+    pumpPumpAway_PulseModel = 0;
 }
 
-void func_801109BC_pump_pump_away(void) {
-    D_801116F4_pump_pump_away = 0;
-    D_801116F8_pump_pump_away = 0;
-    D_801116FC_pump_pump_away = 0;
-    D_80111700_pump_pump_away = 0;
-    D_80111704_pump_pump_away = 0;
-    D_80111708_pump_pump_away = 30;
-    D_801119E4_pump_pump_away = 0;
-    func_801105D8_pump_pump_away();
-    func_80110638_pump_pump_away();
-    func_8011066C_pump_pump_away();
-    func_801106AC_pump_pump_away();
-    func_80110718_pump_pump_away();
-    func_8011078C_pump_pump_away();
-    func_801107C4_pump_pump_away();
-    func_801107E4_pump_pump_away();
-    func_80110824_pump_pump_away();
-    func_80110868_pump_pump_away();
-    func_80110888_pump_pump_away();
-    func_801108D8_pump_pump_away();
-    func_8011091C_pump_pump_away();
-    func_8011096C_pump_pump_away();
+// Clear all values.
+void pumpPumpAway_ValuesInit(void) {
+    pumpPumpAway_State = 0;
+    pumpPumpAway_StateStep = 0;
+    pumpPumpAway_WaitTime = 0;
+    pumpPumpAway_Team0Count = 0;
+    pumpPumpAway_Team1Count = 0;
+    pumpPumpAway_TurnDelay = 30;
+    pumpPumpAway_FuelBoth = 0;
+    pumpPumpAway_PlayerInit();
+    pumpPumpAway_PumpInit();
+    pumpPumpAway_TankInit();
+    pumpPumpAway_RocketInit();
+    pumpPumpAway_HeightDispInit();
+    pumpPumpAway_SmokeInit();
+    pumpPumpAway_ParachuteInit();
+    pumpPumpAway_PuffInit();
+    pumpPumpAway_MarkerInit();
+    pumpPumpAway_RecordLineInit();
+    pumpPumpAway_Flyer1Init();
+    pumpPumpAway_Flyer2Init();
+    pumpPumpAway_SwayInit();
+    pumpPumpAway_PulseInit();
 }
 
-void func_80110A78_pump_pump_away(void) {
-    func_801109BC_pump_pump_away();
-    func_8010745C_pump_pump_away();
-    func_801066F0_pump_pump_away();
-    func_80106894_pump_pump_away();
-    func_80106A38_pump_pump_away();
-    func_8010CBF0_pump_pump_away();
-    func_80107E5C_pump_pump_away();
-    func_80108504_pump_pump_away();
-    func_8010B5D4_pump_pump_away();
-    func_80109B48_pump_pump_away();
-    func_80109470_pump_pump_away();
-    func_80109E3C_pump_pump_away();
-    func_80108FA8_pump_pump_away();
-    func_8010D458_pump_pump_away();
-    func_8010D6C0_pump_pump_away();
-    func_8010E098_pump_pump_away();
-    func_8010E65C_pump_pump_away();
-    func_8010EB68_pump_pump_away();
-    func_8010F20C_pump_pump_away();
-    func_8010F8A4_pump_pump_away();
-    func_801078B4_pump_pump_away();
+// Add all objects.
+void pumpPumpAway_ObjectsAdd(void) {
+    pumpPumpAway_ValuesInit();
+    pumpPumpAway_SkyAdd();
+    pumpPumpAway_GroundAdd();
+    pumpPumpAway_Scenery1Add();
+    pumpPumpAway_Scenery2Add();
+    pumpPumpAway_PlayersAdd();
+    pumpPumpAway_PumpsAdd();
+    pumpPumpAway_TanksAdd();
+    pumpPumpAway_RocketsAdd();
+    pumpPumpAway_ParachuteAdd();
+    pumpPumpAway_SmokeAdd();
+    pumpPumpAway_PuffsAdd();
+    pumpPumpAway_HeightDispAdd();
+    pumpPumpAway_RecordDispAdd();
+    pumpPumpAway_RecordLineAdd();
+    pumpPumpAway_MarkersAdd();
+    pumpPumpAway_Flyer1Add();
+    pumpPumpAway_Flyer2Add();
+    pumpPumpAway_SwayAdd();
+    pumpPumpAway_PulseAdd();
+    pumpPumpAway_FadeAdd();
 }
 
-void func_80110B34_pump_pump_away(omObjData *obj) {
-    func_80110A78_pump_pump_away();
+// Create everything, fade in and start the flow.
+void pumpPumpAway_Start(omObjData *obj) {
+    pumpPumpAway_ObjectsAdd();
     WipeCreateIn(0xFF, 16);
-    obj->func = func_80110574_pump_pump_away;
-    omAddObj(0x32, 0, 0, -1, func_8010F900_pump_pump_away);
-    omAddObj(800, 0, 0, -1, func_80110458_pump_pump_away);
+    obj->func = pumpPumpAway_StateUpdate;
+    omAddObj(0x32, 0, 0, -1, pumpPumpAway_CameraInit);
+    omAddObj(800, 0, 0, -1, pumpPumpAway_MainStart);
 }
 
-void func_80110BB0_pump_pump_away(void) {
+// Do nothing.
+void pumpPumpAway_ViewUnused(void) {
 }
 
-void func_80110BB8_pump_pump_away(void) {
+// Set up the view object, scissor and viewport.
+void pumpPumpAway_ViewCreate(void) {
     omObjData *obj;
     s32 i;
 
@@ -3868,18 +3833,19 @@ void func_80110BB8_pump_pump_away(void) {
     omCameraInit(1);
     omCameraViewAddMulti(1);
     for (i = 0; i < 1; i++) {
-        ScissorSet(i, D_8011111C_pump_pump_away[i].scissor[0], D_8011111C_pump_pump_away[i].scissor[1], D_8011111C_pump_pump_away[i].scissor[2], D_8011111C_pump_pump_away[i].scissor[3]);
-        ViewportSet(i, D_8011111C_pump_pump_away[i].viewport[0], D_8011111C_pump_pump_away[i].viewport[1], D_8011111C_pump_pump_away[i].viewport[2], D_8011111C_pump_pump_away[i].viewport[3], D_8011111C_pump_pump_away[i].viewport[4], D_8011111C_pump_pump_away[i].viewport[5]);
-        Hu3DCamSetPerspective(i, D_8011111C_pump_pump_away[i].fov, 80.0f, 8000.0f);
+        ScissorSet(i, pumpPumpAway_ViewTbl[i].scissor[0], pumpPumpAway_ViewTbl[i].scissor[1], pumpPumpAway_ViewTbl[i].scissor[2], pumpPumpAway_ViewTbl[i].scissor[3]);
+        ViewportSet(i, pumpPumpAway_ViewTbl[i].viewport[0], pumpPumpAway_ViewTbl[i].viewport[1], pumpPumpAway_ViewTbl[i].viewport[2], pumpPumpAway_ViewTbl[i].viewport[3], pumpPumpAway_ViewTbl[i].viewport[4], pumpPumpAway_ViewTbl[i].viewport[5]);
+        Hu3DCamSetPerspective(i, pumpPumpAway_ViewTbl[i].fov, 80.0f, 8000.0f);
     }
 }
 
-void func_80110D28_pump_pump_away(void) {
+// Set up objects, lights and the two main objects.
+void pumpPumpAway_Setup(void) {
     Hu3DAnimInit(50);
     HmfSprInit(100);
     omInitObjMan(100, 0);
     omSysObjInit();
-    func_80110BB8_pump_pump_away();
+    pumpPumpAway_ViewCreate();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
     HmfLightColorSet(0, 0x90, 0x90, 0x90);
@@ -3891,11 +3857,11 @@ void func_80110D28_pump_pump_away(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    GMesPreload(D_801116D8_pump_pump_away, 0);
-    GMesPreload(D_801116D8_pump_pump_away, 1);
-    omAddObj(1000, 0, 0, -1, func_80110B34_pump_pump_away);
-    omAddObj(1000, 0, 0, -1, func_801104F4_pump_pump_away);
-    func_80105C54_pump_pump_away();
+    GMesPreload(pumpPumpAway_PreloadCharFile, 0);
+    GMesPreload(pumpPumpAway_PreloadCharFile, 1);
+    omAddObj(1000, 0, 0, -1, pumpPumpAway_Start);
+    omAddObj(1000, 0, 0, -1, pumpPumpAway_QuitCheck);
+    pumpPumpAway_EntryInit();
 }
 
-const s16 D_801116D8_pump_pump_away[] = { -32160, -32159, -32158, 0 };
+const s16 pumpPumpAway_PreloadCharFile[] = { -32160, -32159, -32158, 0 };

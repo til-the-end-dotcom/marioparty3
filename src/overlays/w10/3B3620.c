@@ -38,7 +38,7 @@ void MBCameraSpeedSet(f32);
 extern s32 w10_Masu2FModel[2];
 void w10_Masu2FModelCreate(s16);
 
-extern s16 D_8010BA54_w10;
+extern s16 w10_CameraMasu;
 
 typedef struct W10WindowArgs {
     /* 0x00 */ char unk00[8];
@@ -251,7 +251,7 @@ void w10_ScissorWipeInExec(void) {
     HuPrcChildWait();
 }
 
-extern s32 D_8010B8C0_w10[];
+extern s32 w10_PictureFileTbl[];
 
 // Show a framed picture from w10_PictureFileTbl.
 W10SprWork *w10_PictureCreate(s16 index, s16 x, s16 y) {
@@ -275,7 +275,7 @@ W10SprWork *w10_PictureCreate(s16 index, s16 x, s16 y) {
     func_80055458_main(work->grpId, 1, 0xFF);
     func_80055420_main(work->grpId, 1, 0x1F, 0xB0, 0x3F);
     DataClose(data);
-    data = DataRead(D_8010B8C0_w10[index]);
+    data = DataRead(w10_PictureFileTbl[index]);
     work->sprId[2] = func_80055810_main(data);
     func_80055024_main(work->grpId, 2, work->sprId[2], 0);
     HuSprPriSet(work->grpId, 2, 10);
@@ -351,13 +351,13 @@ void w10_PanelClose(void) {
     HuSprGrpKill(w10_PanelGrpId);
 }
 
-extern Vec D_8010BA58_w10;
+extern Vec w10_CameraPos;
 void MBCameraPos3DSet(Vec *pos);
 void func_800E6FCC_shared_board(void);
 
 // Follow the current player, or w10_CameraMasu (-2 means w10_CameraPos).
 void w10_CameraProc(void) {
-    D_8010BA54_w10 = -1;
+    w10_CameraMasu = -1;
     MBPlayerPosFixSet(0, 1);
     MBPlayerPosFixSet(1, 1);
     MBPlayerPosFixSet(2, 1);
@@ -369,21 +369,21 @@ void w10_CameraProc(void) {
     }
     func_800E6FCC_shared_board();
     while (TRUE) {
-        if (D_8010BA54_w10 < 0) {
-            if (D_8010BA54_w10 == -2) {
-                MBCameraPos3DSet(&D_8010BA58_w10);
+        if (w10_CameraMasu < 0) {
+            if (w10_CameraMasu == -2) {
+                MBCameraPos3DSet(&w10_CameraPos);
             } else {
                 MBCameraPos3DSet(&MBPlayerGet(-1)->player_obj->coords);
             }
         } else {
-            MBCameraPos3DSet(&MBMasuGet(D_8010BA54_w10)->coords);
+            MBCameraPos3DSet(&MBMasuGet(w10_CameraMasu)->coords);
         }
         HuPrcVSleep();
     }
 }
 
 void w10_CameraMasuSet(s16 masuId) {
-    D_8010BA54_w10 = masuId;
+    w10_CameraMasu = masuId;
     MBCameraSpeedSet(4.0f);
 }
 
@@ -1476,7 +1476,7 @@ void w10_KakusiExplainExec(W10Window *win);
 void MBGuidePosSet(UnkMBGuideData *arg0, s16 arg1, s16 arg2);
 
 // The tutorial script.
-void func_80109444_w10(void) {
+void w10_TutorialProc(void) {
     s32 flag;
     Vec *pp;
     Vec *dp;
@@ -1914,9 +1914,9 @@ void func_80109444_w10(void) {
         v = &w10_SpinModel->coords;
         HuPrcChildLink(HuPrcCurrentGet(), func_800ED5E0_shared_board(v, pp, v, 2.0f));
         w10_CameraMasuSet(-2);
-        HuVecCopy3F(&D_8010BA58_w10, &MBMasuGet(0x22)->coords);
-        MBCameraFocusVecSet(&D_8010BA58_w10);
-        HuPrcChildLink(HuPrcCurrentGet(), func_800ED5E0_shared_board(&D_8010BA58_w10, src, &D_8010BA58_w10, 2.0f));
+        HuVecCopy3F(&w10_CameraPos, &MBMasuGet(0x22)->coords);
+        MBCameraFocusVecSet(&w10_CameraPos);
+        HuPrcChildLink(HuPrcCurrentGet(), func_800ED5E0_shared_board(&w10_CameraPos, src, &w10_CameraPos, 2.0f));
         HuPrcChildWait();
         func_8004AEF0_main(se, 0x1E);
         w10_DemoPanelState[0] = -1;
@@ -2120,7 +2120,7 @@ void func_800EBDAC_shared_board(void);
 void func_800E6FBC_shared_board(void);
 void func_800E9730_shared_board(f32 arg0);
 void MBCameraSpeedSet(f32 arg0);
-void func_80109444_w10(void);
+void w10_TutorialProc(void);
 void w10_PauseProc(void);
 extern s32 D_8010B8B0_w10[];
 
@@ -2160,7 +2160,7 @@ void w10_BoardStart(void) {
     func_800E9730_shared_board(1.0f);
     MBCameraSpeedSet(-1.0f);
     MBCameraPos3DSet(&MBPlayerGet(-1)->player_obj->coords);
-    omAddPrcObj(func_80109444_w10, 0xEFFF, 0, 0);
+    omAddPrcObj(w10_TutorialProc, 0xEFFF, 0, 0);
     omAddPrcObj(w10_CameraProc, 0x1005, 0, 0);
     omPrcSetStatBit(omAddPrcObj(w10_PauseProc, 0x1005, 0, 0), 0x80);
     omAddPrcObj(w10_SpinModelProc, 0x4800, 0, 0);

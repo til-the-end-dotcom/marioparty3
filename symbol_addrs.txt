@@ -3302,3 +3302,7 @@ w10_KakusiExplainExec = 0x8010AF68; //type:func segment:w10
 w10_QuitConfirmExec = 0x8010B12C; //type:func segment:w10
 w10_PauseProc = 0x8010B434; //type:func segment:w10
 w10_BoardStart = 0x8010B5A4; //type:func segment:w10
+w10_CameraMasu = 0x8010BA54; //segment:w10
+w10_CameraPos = 0x8010BA58; //segment:w10
+w10_PictureFileTbl = 0x8010B8C0; //segment:w10
+w10_TutorialProc = 0x80109444; //type:func segment:w10

@@ -23,12 +23,12 @@
 #include "../ovl_80_shared_board/FFB10.h"
 
 /* Star-space order and board model resources. */
-s16 mb6ev_StarOrder[] = { 2, 3, 4, 5, 6, 7, 0, 1 };
-s16 mb6ev_StarMinOrder[] = { 0, 0, 0, 0, 0, 0, 1, 1 };
+s16 mb6ev_StarShuffleOrder[] = { 2, 3, 4, 5, 6, 7, 0, 1 };
+s16 mb6ev_StarSwapMinIndex[] = { 0, 0, 0, 0, 0, 0, 1, 1 };
 s16 mb6ev_StarFlag[] = { 6, 7, 8, 9, 10, 11, 12, 13 };
 s16 mb6ev_StarMasu[] = { 22, 9, 19, 39, 47, 78, 69, 85 };
 s16 mb6ev_StarGuideMasu[] = { 99, 100, 101, 102, 103, 104, 105, 106 };
-s32 mb6_GuideFaceTbl[] = {
+s32 mb6ev_StarGuideFaceTbl[] = {
     0x000A007E,
     0x000A007F,
     0x000A0080,
@@ -37,7 +37,7 @@ s32 mb6_GuideFaceTbl[] = {
     0x000A0083,
     0x000A0084,
 };
-s32 mb6_GuideMesTbl[] = {
+s32 mb6ev_StarGuideMesTbl[] = {
     0x00005E02,
     0x00005E03,
     0x00005E04,
@@ -56,7 +56,7 @@ s16 mb6_MasuBlockTbl[] = {
     50, 32, 35, 37, 38, 40, 51, -1
 };
 
-s16 mb6_StarGuideMapPos[][2] = {
+s16 mb6_StarGuideMapIconOfs[][2] = {
     { 1, -4 },
     { 1, -4 },
     { 0, -4 },
@@ -67,17 +67,17 @@ s16 mb6_StarGuideMapPos[][2] = {
     { 0, -2 }
 };
 
-s16 mb6_TeresaGuideMapPos[][2] = {
+s16 mb6_TeresaMapIconOfs[][2] = {
     { 2, -2 },
     { 0, 0 }
 };
 
-s16 mb6_BankMapPos[][2] = {
+s16 mb6_BankMapIconOfs[][2] = {
     { 0, 0 },
     { 0, 0 }
 };
 
-s16 mb6_ShopMapPos[][2] = {
+s16 mb6_ShopMapIconOfs[][2] = {
     { 2, -2 },
     { 0, 0 }
 };
@@ -92,11 +92,11 @@ s16 mb6_GateDirMasu[][2] = {
     { 150, 130 }
 };
 
-s16 mb6_StarGuideObjMasu[] = { 99, 100, 101, 102, 103, 104, 105, 106 };
+s16 mb6_StarGuideModelMasu[] = { 99, 100, 101, 102, 103, 104, 105, 106 };
 
 s16 mb6_StarGuideFlag[] = { 6, 7, 8, 9, 10, 11, 12, 13 };
 
-s16 mb6_TeresaGuideMasu[] = { 128, 0 };
+s16 mb6_TeresaMasu[] = { 128, 0 };
 
 s16 mb6_BankCoinMasu[] = { 147, 146 };
 
@@ -134,17 +134,17 @@ u32 mb6_GateMot6[] = { 1, 0x130184 };
 
 u32 *mb6_GateMotTbl[] = { mb6_GateMot1, mb6_GateMot2, mb6_GateMot3, mb6_GateMot4, mb6_GateMot5, mb6_GateMot6 };
 
-s32 mb6_GateOpenSfx[] = {
+s32 mb6_KeyGateOpenSfx[] = {
     328, 328, 328, 328, 328, 328, -1, -1,
     -1
 };
 
-s32 mb6_GateLateSfx[] = {
+s32 mb6_KeyGateOpenSfx2[] = {
     -1, -1, -1, -1, -1, -1, -1, -1,
     -1
 };
 
-s32 mb6_GateLateSfxDelay[] = {
+s32 mb6_KeyGateOpenSfx2Delay[] = {
     -1, -1, -1, -1, -1, -1, -1, -1,
     -1
 };
@@ -154,9 +154,9 @@ s32 mb6_GateCloseSfx[] = {
     -1
 };
 
-s16 mb6_BankMapMasu[] = { 143, 142 };
+s16 mb6_BankIconMasu[] = { 143, 142 };
 
-s16 mb6_ShopMapMasu[] = { 144, 140 };
+s16 mb6_ShopMapIconMasu[] = { 144, 140 };
 
 Object *mb6_WarpExitMdl = NULL;
 
@@ -980,7 +980,7 @@ u8 mb6_ShopListNoTbl[2][3][4] = {
     { { 0, 0, 0, 0 }, { 1, 0, 0, 0 }, { 2, 3, 4, 4 } }
 };
 
-s8 mb6_ShopItemTbl[][5][7] = {
+s8 mb6ev_ShopItemList[][5][7] = {
     { { 0, 1, 4, 5, 10, 14, 19 }, { 0, 1, 4, 5, 10, 12, 19 }, { 0, 1, 4, 5, 10, 19, -1 }, { 0, 1, 4, 8, 10, 12, 19 }, { 0, 1, 8, 10, 12, 14, 19 } },
     { { 1, 2, 3, 6, 13, 11, 19 }, { 1, 2, 3, 6, 9, 13, 19 }, { 1, 2, 3, 7, 13, 19, -1 }, { 1, 3, 6, 7, 9, 13, 19 }, { 1, 3, 6, 7, 9, 11, 19 } }
 };
@@ -1022,28 +1022,28 @@ u32 mb6_ShopMotTbl1[] = { 1, 0xA0017 };
 
 u32 mb6_ShopMotTbl2[] = { 1, 0xA00F0 };
 
-s32 mb6_ShopNo = 0;
+s32 mb6ev_ShopSide = 0;
 
 event_list_entry mb6ev_ShopMasuEvent[] = {
     { 1, 1, MB6Ev_ShopMasu },
     { 0, 0, NULL }
 };
 
-Vec2f mb6_TeresaSprPos[] = {
+Vec2f mb6ev_TeresaSprPos[] = {
     { 76.0f, 52.0f },
     { 244.0f, 52.0f },
     { 76.0f, 192.0f },
     { 244.0f, 192.0f }
 };
 
-Vec2f mb6_TeresaSprDir[] = {
+Vec2f mb6ev_TeresaSprDir[] = {
     { -1.0f, -1.0f },
     { 1.0f, -1.0f },
     { -1.0f, 1.0f },
     { 1.0f, 1.0f }
 };
 
-u8 mb6_TeresaCoinTurnTbl[][3] = {
+u8 mb6ev_TeresaCoinByTurn[][3] = {
     { 1, 5, 15 },
     { 6, 15, 25 },
     { 16, 25, 27 },
@@ -1052,7 +1052,7 @@ u8 mb6_TeresaCoinTurnTbl[][3] = {
     { 46, 50, 35 }
 };
 
-u8 mb6_TeresaCoinSaveTbl[][3] = {
+u8 mb6ev_TeresaCoinCutByPress[][3] = {
     { 0, 0, 0 },
     { 1, 10, 1 },
     { 11, 11, 4 },
@@ -1113,28 +1113,28 @@ event_table_entry mb6_TeresaEventTbl[] = {
     { -1, NULL }
 };
 
-Vec2f mb6_ItemMoveDestPos[] = {
+Vec2f mb6ev_ItemUsePos[] = {
     { 164.0f, 76.0f },
     { 140.0f, 76.0f },
     { 164.0f, 76.0f },
     { 140.0f, 76.0f }
 };
 
-Vec2f mb6_ItemUsePos[] = {
+Vec2f mb6ev_ItemStartPos[] = {
     { 132.0f, 62.0f },
     { 220.0f, 62.0f },
     { 132.0f, 180.0f },
     { 220.0f, 180.0f }
 };
 
-Vec2f mb6_RobItemDestPos[] = {
+Vec2f mb6ev_RobItemEndPos[] = {
     { 164.0f, 66.0f },
     { 164.0f, 66.0f },
     { 164.0f, 66.0f },
     { 164.0f, 66.0f }
 };
 
-Vec2f mb6_RobItemSrcPos[] = {
+Vec2f mb6ev_RobItemStartPos[] = {
     { 164.0f, 76.0f },
     { 164.0f, 76.0f },
     { 164.0f, 76.0f },
@@ -1155,11 +1155,11 @@ DecisionTreeNonLeafNode mb6_ShopPhoneComTree[] = {
 
 s32 mb6_PhoneEffectAngle[] = { 20, 60, 30, 50, 70 };
 
-DecisionTreeNonLeafNode mb6_KeyUseComTree[] = {
+DecisionTreeNonLeafNode mb6ev_KeyDropComTree[] = {
     { 0, { .data = 0x00000000 }, { .data = 0x0C993264 } }
 };
 
-Vec2f mb6_BooPuffOfs[] = {
+Vec2f mb6ev_BooRepellentPuffOfs[] = {
     { -10.0f, 0.0f },
     { 10.0f, -5.0f },
     { 10.0f, 5.0f },
@@ -1168,7 +1168,7 @@ Vec2f mb6_BooPuffOfs[] = {
     { -5.0f, 5.0f }
 };
 
-s32 mb6_GambleTarget = -1;
+s32 mb6ev_GameGuyTarget = -1;
 
 u8 mb6_GambleMgTbl[] = { 67, 68, 69, 0 };
 
@@ -1184,7 +1184,7 @@ GameGuyReward mb6_GambleRewardTbl[] = {
     { 64, 100 }
 };
 
-RGB mb6_After5ColorTbl[] = {
+RGB mb6ev_After5Color[] = {
     { 240, 222, 53 },
     { 247, 26, 66 }
 };
@@ -1509,7 +1509,7 @@ DecisionTreeNonLeafNode mb6_ComMajinLampTreeSub8[] = {
     { 0, { .data = 0x00000000 }, { .data = 0x0C992D50 } }
 };
 
-DecisionTreeNonLeafNode mb6_ComMajinLampTree[] = {
+DecisionTreeNonLeafNode mb6_ComMagicLampTree[] = {
     { 2, { .data = 0x00000001 }, { .node_data = mb6_ComMajinLampTreeSub1 } },
     { 2, { .data = 0x00000002 }, { .node_data = mb6_ComMajinLampTreeSub2 } },
     { 2, { .data = 0x00000004 }, { .node_data = mb6_ComMajinLampTreeSub3 } },
@@ -1635,7 +1635,7 @@ DecisionTreeNonLeafNode mb6_ComNKinokoTargetTree8[] = {
     { 0, { .data = 0x00000000 }, { .data = 0x00000000 } }
 };
 
-DecisionTreeNonLeafNode *mb6_ComNKinokoTargetTbl[] = { mb6_ComNKinokoTargetTree1, mb6_ComNKinokoTargetTree2, mb6_ComNKinokoTargetTree3, mb6_ComNKinokoTargetTree4, mb6_ComNKinokoTargetTree5, mb6_ComNKinokoTargetTree6, mb6_ComNKinokoTargetTree7, mb6_ComNKinokoTargetTree8 };
+DecisionTreeNonLeafNode *mb6_ComNKinokoTargetTrees[] = { mb6_ComNKinokoTargetTree1, mb6_ComNKinokoTargetTree2, mb6_ComNKinokoTargetTree3, mb6_ComNKinokoTargetTree4, mb6_ComNKinokoTargetTree5, mb6_ComNKinokoTargetTree6, mb6_ComNKinokoTargetTree7, mb6_ComNKinokoTargetTree8 };
 
 DecisionTreeNonLeafNode mb6_ComRKinokoTreeSub1[] = {
     { 10, { .data = 0x00010D0F }, { .data = 0x0B54233C } },
@@ -1839,9 +1839,9 @@ DecisionTreeNonLeafNode mb6_ComRKinokoTargetTree8[] = {
     { 0, { .data = 0x00000000 }, { .data = 0x00000000 } }
 };
 
-DecisionTreeNonLeafNode *mb6_ComRKinokoSelfTbl[] = { mb6_ComRKinokoSelfTree1, mb6_ComRKinokoSelfTree2, mb6_ComRKinokoSelfTree3, mb6_ComRKinokoSelfTree4, mb6_ComRKinokoSelfTree5, mb6_ComRKinokoSelfTree6, mb6_ComRKinokoSelfTree7, mb6_ComRKinokoSelfTree8 };
+DecisionTreeNonLeafNode *mb6_ComRKinokoSelfTrees[] = { mb6_ComRKinokoSelfTree1, mb6_ComRKinokoSelfTree2, mb6_ComRKinokoSelfTree3, mb6_ComRKinokoSelfTree4, mb6_ComRKinokoSelfTree5, mb6_ComRKinokoSelfTree6, mb6_ComRKinokoSelfTree7, mb6_ComRKinokoSelfTree8 };
 
-DecisionTreeNonLeafNode *mb6_ComRKinokoTargetTbl[] = { mb6_ComRKinokoTargetTree1, mb6_ComRKinokoTargetTree2, mb6_ComRKinokoTargetTree3, mb6_ComRKinokoTargetTree4, mb6_ComRKinokoTargetTree5, mb6_ComRKinokoTargetTree6, mb6_ComRKinokoTargetTree7, mb6_ComRKinokoTargetTree8 };
+DecisionTreeNonLeafNode *mb6_ComRKinokoTargetTrees[] = { mb6_ComRKinokoTargetTree1, mb6_ComRKinokoTargetTree2, mb6_ComRKinokoTargetTree3, mb6_ComRKinokoTargetTree4, mb6_ComRKinokoTargetTree5, mb6_ComRKinokoTargetTree6, mb6_ComRKinokoTargetTree7, mb6_ComRKinokoTargetTree8 };
 
 DecisionTreeNonLeafNode mb6_ComLuckyLampTree[] = {
     { 0, { .data = 0x00000000 }, { .node_data = mb6_ComWarpBlockTree } }
@@ -1960,7 +1960,7 @@ u8 mb6_ComShopItemList8[] = {
     7, 0, 1, 6, 13, 8, 2, 5
 };
 
-u8 *mb6_ComShopItemTbl[] = { mb6_ComShopItemList1, mb6_ComShopItemList2, mb6_ComShopItemList3, mb6_ComShopItemList4, mb6_ComShopItemList5, mb6_ComShopItemList6, mb6_ComShopItemList7, mb6_ComShopItemList8 };
+u8 *mb6_ComShopItemPrio[] = { mb6_ComShopItemList1, mb6_ComShopItemList2, mb6_ComShopItemList3, mb6_ComShopItemList4, mb6_ComShopItemList5, mb6_ComShopItemList6, mb6_ComShopItemList7, mb6_ComShopItemList8 };
 
 s8 mb6_ComShopItemPctList1[] = {
     90, 70, 60, 30, 20, 20, 20, 20,
@@ -2002,62 +2002,62 @@ s8 mb6_ComShopItemPctList8[] = {
     10, 30, 20, 10, 10, 10, 10, 10
 };
 
-s8 *mb6_ComShopItemPct[] = { mb6_ComShopItemPctList1, mb6_ComShopItemPctList2, mb6_ComShopItemPctList3, mb6_ComShopItemPctList4, mb6_ComShopItemPctList5, mb6_ComShopItemPctList6, mb6_ComShopItemPctList7, mb6_ComShopItemPctList8 };
+s8 *mb6_ComShopItemOdds[] = { mb6_ComShopItemPctList1, mb6_ComShopItemPctList2, mb6_ComShopItemPctList3, mb6_ComShopItemPctList4, mb6_ComShopItemPctList5, mb6_ComShopItemPctList6, mb6_ComShopItemPctList7, mb6_ComShopItemPctList8 };
 
 DecisionTreeNonLeafNode *mb6_ComShopKeyTree[] = { mb6_ComShopKeyTree1, mb6_ComShopKeyTree2 };
 
-DecisionTreeNonLeafNode *mb6_ComShopSkipTree[] = { mb6_ComShopSkipTree1, mb6_ComShopSkipTree2 };
+DecisionTreeNonLeafNode *mb6_ComShopExtraTree[] = { mb6_ComShopSkipTree1, mb6_ComShopSkipTree2 };
 
 DecisionTreeNonLeafNode *mb6_ComShopEnterTree[] = { mb6_ComShopEnterTree1, mb6_ComShopEnterTree2, NULL };
 
 /* Runtime board state. */
-static Object *mb6_StarGuideBaseMdl;
+static Object *mb6_StarGuideModelBase;
 static s32 mb6_UnusedWord1; /* Unused word between model state and the following array. */
-static Object *mb6_StarGuideMdl[8];
-static Process *mb6_StarGuideFloatProc[8];
+static Object *mb6_StarGuideModel[8];
+static Process *mb6_StarGuideEffProc[8];
 static s32 mb6ev_StarGuideInProc;
-static Object *mb6ev_StarGuideInMdl;
+static Object *mb6ev_StarGuideInModel;
 static Unk3 *mb6_BranchStickHelp;
 static Unk3 *mb6_BranchBtnHelp;
 static Unk3 *mb6_BranchMapScrollHelp;
 static Unk3 *mb6_BranchMapOverheadHelp;
 static Unk3 *mb6_BranchItemHelp;
 static s32 mb6_ComTeresaType;
-static s32 mb6_ComTeresaPlayer;
-static Object *mb6_TeresaGuideBaseMdl;
-static Object *mb6_TeresaGuideMdl[1];
+static s32 mb6_ComTeresaTarget;
+static Object *mb6_TeresaModelBase;
+static Object *mb6_TeresaModel[1];
 static Object *mb6_BankCoinBaseMdl;
 static Object *mb6_BankCoinMdl[10];
-static Object *mb6_GateBaseMdl;
-static Object *mb6_GateMdl[2];
+static Object *mb6_KeyGateModelBase;
+static Object *mb6_KeyGateModel[2];
 static Object *mb6_WarpHoleMdl[3];
 static Object *mb6_BombMdl;
 static Object *mb6_PathSwitchMdl[2];
 static s32 mb6ev_RouletteStopIdx;
 static s32 mb6ev_RouletteIdx;
-static s32 mb6_ShopMenuHost;
-static s32 mb6_ShopMenuList;
-static u8 *mb6_ShopMenuEnable;
-static Object *mb6_TeresaCoinBaseMdl;
-static s32 mb6_PhoneSpr;
-static s32 mb6_BooPuffPlayer;
-static s32 mb6_BooPuffSpr;
-static Object *mb6_BankCoinFlyBaseMdl;
-static Object *mb6_KoopaKardMdl;
+static s32 mb6ev_ShopCurShop;
+static s32 mb6ev_ShopCurList;
+static u8 *mb6ev_ShopItemEnabled;
+static Object *mb6ev_TeresaCoinModel;
+static s32 mb6ev_PhoneSprId;
+static s32 mb6ev_BooRepellentPlayer;
+static s32 mb6ev_BooRepellentPuffSpr;
+static Object *mb6ev_KoopaKardCoinModel;
+static Object *mb6ev_KoopaKardModel;
 static s32 mb6_ComBarterTarget;
-static s32 mb6_ComRobTarget;
-static Object *mb6_GambleGuyMdl;
+static s32 mb6_ComPlunderTarget;
+static Object *mb6ev_GameGuyModel;
 static s32 mb6_UnusedWord2; /* Unused word between model state and the following array. */
-static s32 mb6_After5GrpId[4];
-static Object *mb6_After5EffectMdl;
+static s32 mb6ev_After5GrpId[4];
+static Object *mb6ev_After5Model;
 static s32 mb6_UnusedWord3; /* Unused word between model state and the following array. */
-static Object *mb6_KinokoIconMdl[4];
-static omObjData *mb6_KinokoIconObj[4];
+static Object *mb6ev_StatusMarkModel[4];
+static omObjData *mb6ev_StatusMarkObj[4];
 static s32 mb6_ComRKinokoTarget;
 static s32 mb6_ComNKinokoTarget;
 
 /* Definitions stay beside their users to preserve the order of .rodata literals. */
-extern const u8 mb6_PadBitTbl[];
+extern const u8 mb6ev_ChoicePadBit[];
 extern const ChanceTable mb6ev_RouletteComPctHit;
 extern const ChanceTable mb6ev_RouletteComPct;
 extern const ChanceTable mb6ev_RouletteLinkTbl;
@@ -2089,25 +2089,25 @@ void MB6Ev_StarShuffle(void) {
         idx2 = rand8() & 7;
 
         if (idx1 != idx2) {
-            if (idx1 < mb6ev_StarMinOrder[idx2]) {
+            if (idx1 < mb6ev_StarSwapMinIndex[idx2]) {
                 continue;
             }
-            if (idx2 < mb6ev_StarMinOrder[idx1]) {
+            if (idx2 < mb6ev_StarSwapMinIndex[idx1]) {
                 continue;
             }
             {
-                s32 temp = mb6ev_StarOrder[idx1];
-                mb6ev_StarOrder[idx1] = mb6ev_StarOrder[idx2];
-                mb6ev_StarOrder[idx2] = temp;
-                temp = mb6ev_StarMinOrder[idx1];
-                mb6ev_StarMinOrder[idx1] = mb6ev_StarMinOrder[idx2];
-                mb6ev_StarMinOrder[idx2] = temp;
+                s32 temp = mb6ev_StarShuffleOrder[idx1];
+                mb6ev_StarShuffleOrder[idx1] = mb6ev_StarShuffleOrder[idx2];
+                mb6ev_StarShuffleOrder[idx2] = temp;
+                temp = mb6ev_StarSwapMinIndex[idx1];
+                mb6ev_StarSwapMinIndex[idx1] = mb6ev_StarSwapMinIndex[idx2];
+                mb6ev_StarSwapMinIndex[idx2] = temp;
             }
         }
     }
 
     for (i = 0; i < 8; i++) {
-        loc->star_spawn_indices[i] = mb6ev_StarOrder[i];
+        loc->star_spawn_indices[i] = mb6ev_StarShuffleOrder[i];
     }
 }
 
@@ -2171,8 +2171,8 @@ void MB6Ev_StarGuideIn(void) {
     s32 i;
 
     HuAudFXPlay(0x11B);
-    mb6ev_StarGuideInMdl = MBModelCreate(0x3A, NULL);
-    model = mb6ev_StarGuideInMdl;
+    mb6ev_StarGuideInModel = MBModelCreate(0x3A, NULL);
+    model = mb6ev_StarGuideInModel;
     HuAuraCreateDefault(model->omObj1->model[0]);
     model->flags |= 4;
     MBModelCameraFace(model);
@@ -2255,9 +2255,9 @@ void MB6Ev_StarMapView(void) {
     D_800A12D4_main = 0;
     data = MBGuideCreate(0, 0);
     HuAudSeqPlay(0x12);
-    MBGuideFaceCreate(data->obj, 2, 0xF, mb6_GuideFaceTbl[0]);
+    MBGuideFaceCreate(data->obj, 2, 0xF, mb6ev_StarGuideFaceTbl[0]);
     MBPlayerMapModelSet();
-    MBModelDispOff(mb6_StarGuideMdl[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    MBModelDispOff(mb6_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
     WipeCreateIn(2, 0x10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
@@ -2288,7 +2288,7 @@ void MB6Ev_StarMapView(void) {
     }
     HuPrcSleep(5);
     idx = MBRand(7.0f);
-    MBGuideFaceSet(data->obj, mb6_GuideFaceTbl[idx]);
+    MBGuideFaceSet(data->obj, mb6ev_StarGuideFaceTbl[idx]);
     MBMotionSet(data->obj, -1, 2);
     if (loc->current_board_index != 2) {
         Process *prc = omAddPrcObj(MB6Ev_StarGuideIn, 0x4800, 0, 0);
@@ -2298,7 +2298,7 @@ void MB6Ev_StarMapView(void) {
     } else {
         mb6ev_StarGuideInProc = 0;
     }
-    HuWinMesSet(data->amount, mb6_GuideMesTbl[idx], -1, -1);
+    HuWinMesSet(data->amount, mb6ev_StarGuideMesTbl[idx], -1, -1);
     HuWinStyledOpen(data->amount, 1);
     MBWinAnyInputTextWait(data->amount);
     MBMotionShiftSet(data->obj, -1, 0, 6, 2);
@@ -2309,9 +2309,9 @@ void MB6Ev_StarMapView(void) {
     HuPrcSleep(0x11);
     D_800A12D4_main = 1;
     MBPlayerMapModelReset();
-    HuAuraKill(mb6ev_StarGuideInMdl->omObj1->model[0]);
-    MBModelKill(mb6ev_StarGuideInMdl);
-    MBModelDispOn(mb6_StarGuideMdl[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    HuAuraKill(mb6ev_StarGuideInModel->omObj1->model[0]);
+    MBModelKill(mb6ev_StarGuideInModel);
+    MBModelDispOn(mb6_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
     MBGuideKill(data);
     MBExit();
     omOvlReturnEx(1);
@@ -2483,7 +2483,7 @@ s32 MB6_ComShopItemChoice(u8 *enabled) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -2539,7 +2539,7 @@ s32 MB6_ComShopEnterChoice(void) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -2631,14 +2631,14 @@ void MB6_ComTeresaTargetCalc(void) {
     if (mb6_ComTeresaType == 1) {
         for (i = 0; i < 4; i++) {
             if (byRank[i] != cur && GwPlayer[byRank[i]].star != 0) {
-                mb6_ComTeresaPlayer = byRank[i];
+                mb6_ComTeresaTarget = byRank[i];
                 break;
             }
         }
     } else if (mb6_ComTeresaType == 0) {
         for (i = 0; i < 4; i++) {
             if (byRank[i] != cur && GwPlayer[byRank[i]].coin >= 5) {
-                mb6_ComTeresaPlayer = byRank[i];
+                mb6_ComTeresaTarget = byRank[i];
                 break;
             }
         }
@@ -2656,7 +2656,7 @@ s32 MB6_ComTeresaChoice(u8 *enabled, s32 menuType, s32 noCancel) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -2665,7 +2665,7 @@ s32 MB6_ComTeresaChoice(u8 *enabled, s32 menuType, s32 noCancel) {
                     MB6_ComTeresaTargetCalc();
                     presses = mb6_ComTeresaType + 1;
                 } else {
-                    presses = mb6_ComTeresaPlayer + 1;
+                    presses = mb6_ComTeresaTarget + 1;
                 }
                 inputs[GwPlayer[GwSystem.current_player_index].pad] = 0x400;
             } else {
@@ -2843,21 +2843,21 @@ void MB6_BoardReload(void) {
 void MB6_StarGuideCreate(s16 place) {
     Object *obj;
 
-    if (mb6_StarGuideMdl[place] != NULL) {
+    if (mb6_StarGuideModel[place] != NULL) {
         return;
     }
     obj = MBModelCreate(0x3A, NULL);
     HuAuraCreateDefault(obj->omObj1->model[0]);
-    if (mb6_StarGuideBaseMdl == NULL) {
-        mb6_StarGuideBaseMdl = obj;
+    if (mb6_StarGuideModelBase == NULL) {
+        mb6_StarGuideModelBase = obj;
     }
-    mb6_StarGuideMdl[place] = obj;
+    mb6_StarGuideModel[place] = obj;
     obj->flags |= 2;
     HuVecCopyXYZ(&obj->scale, 0.6f, 0.6f, 0.6f);
     obj->velocity.x = 10.0f;
-    mb6_StarGuideFloatProc[place] = MBModelFloatCreate(obj, 6.0f, 2.0f);
-    HuVecCopy3F(&obj->coords, &MBMasuGet(mb6_StarGuideObjMasu[place])->coords);
-    MBMapFullIconObjAdd(0xB, obj, mb6_StarGuideMapPos[place][0], mb6_StarGuideMapPos[place][1]);
+    mb6_StarGuideEffProc[place] = MBModelFloatCreate(obj, 6.0f, 2.0f);
+    HuVecCopy3F(&obj->coords, &MBMasuGet(mb6_StarGuideModelMasu[place])->coords);
+    MBMapFullIconObjAdd(0xB, obj, mb6_StarGuideMapIconOfs[place][0], mb6_StarGuideMapIconOfs[place][1]);
 }
 
 // Stops the floating processes of the star guides and frees the bomb animation.
@@ -2865,11 +2865,11 @@ void MB6_StarGuideKill(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        Process *prc = mb6_StarGuideFloatProc[i];
+        Process *prc = mb6_StarGuideEffProc[i];
 
         if (prc != NULL) {
             omDelPrcObj(prc);
-            mb6_StarGuideFloatProc[i] = NULL;
+            mb6_StarGuideEffProc[i] = NULL;
         }
     }
     MB6_BombKill();
@@ -2879,10 +2879,10 @@ void MB6_StarGuideKill(void) {
 void MB6_StarGuideCreateAll(void) {
     s32 i;
 
-    mb6_StarGuideBaseMdl = 0;
+    mb6_StarGuideModelBase = 0;
     for (i = 0; i < 8; i++) {
-        mb6_StarGuideMdl[i] = 0;
-        mb6_StarGuideFloatProc[i] = NULL;
+        mb6_StarGuideModel[i] = 0;
+        mb6_StarGuideEffProc[i] = NULL;
         MBKinokoEffKillHookSet(MB6_StarGuideKill);
         if (!GWBoardFlagCheck(mb6_StarGuideFlag[i])) {
             MB6_StarGuideCreate(i);
@@ -2894,32 +2894,32 @@ void MB6_StarGuideCreateAll(void) {
 void MB6_TeresaGuideCreate(s16 teresaNo) {
     Object *obj;
 
-    if (mb6_TeresaGuideMdl[teresaNo] != NULL) {
+    if (mb6_TeresaModel[teresaNo] != NULL) {
         return;
     }
-    if (mb6_TeresaGuideBaseMdl == NULL) {
+    if (mb6_TeresaModelBase == NULL) {
         obj = MBModelCreate(0xA, NULL);
         Hu3DModelColorChangeInit(obj->omObj1->model[0]);
         Hu3DModelColorChangeInit(obj->omObj2->model[0]);
-        mb6_TeresaGuideBaseMdl = obj;
+        mb6_TeresaModelBase = obj;
     } else {
-        obj = MBModelLinkCreate(mb6_TeresaGuideBaseMdl);
+        obj = MBModelLinkCreate(mb6_TeresaModelBase);
     }
     MBModelDispOff(obj);
-    mb6_TeresaGuideMdl[teresaNo] = obj;
+    mb6_TeresaModel[teresaNo] = obj;
     obj->flags |= 2;
     obj->velocity.x = 15.0f;
-    HuVecCopy3F(&obj->coords, &MBMasuGet(mb6_TeresaGuideMasu[teresaNo])->coords);
-    MBMapFullIconObjAdd(0xA, obj, mb6_TeresaGuideMapPos[teresaNo][0], mb6_TeresaGuideMapPos[teresaNo][1]);
+    HuVecCopy3F(&obj->coords, &MBMasuGet(mb6_TeresaMasu[teresaNo])->coords);
+    MBMapFullIconObjAdd(0xA, obj, mb6_TeresaMapIconOfs[teresaNo][0], mb6_TeresaMapIconOfs[teresaNo][1]);
 }
 
 // Creates the board's Boo.
 void MB6_TeresaGuideCreateAll(void) {
     s32 i;
 
-    mb6_TeresaGuideBaseMdl = 0;
+    mb6_TeresaModelBase = 0;
     for (i = 0; i <= 0; i++) {
-        mb6_TeresaGuideMdl[i] = NULL;
+        mb6_TeresaModel[i] = NULL;
         MB6_TeresaGuideCreate(i);
     }
 }
@@ -2984,19 +2984,19 @@ void MB6_GateCreate(s16 gateNo) {
     Object *obj;
     s32 unk[2]; // unreferenced; preserves an 8-byte stack slot
 
-    if (mb6_GateMdl[gateNo] != NULL) {
+    if (mb6_KeyGateModel[gateNo] != NULL) {
         return;
     }
-    if (mb6_GateBaseMdl == NULL) {
+    if (mb6_KeyGateModelBase == NULL) {
         s32 board = GwSystem.current_board_index;
 
         obj = MBModelCreate(mb6_GateMdlTbl[board], mb6_GateMotTbl[board]);
         MBModelTempAllocFree(obj);
-        mb6_GateBaseMdl = obj;
+        mb6_KeyGateModelBase = obj;
     } else {
-        obj = MBModelLinkCreate(mb6_GateBaseMdl);
+        obj = MBModelLinkCreate(mb6_KeyGateModelBase);
     }
-    mb6_GateMdl[gateNo] = obj;
+    mb6_KeyGateModel[gateNo] = obj;
     obj->flags |= 2;
     Hu3DMotionAttrChange(obj->omObj1->model[0], 2, 1);
     HuVecCopy3F(&obj->coords, &MBMasuGet(mb6_GateMasu[gateNo])->coords);
@@ -3013,29 +3013,29 @@ void MB6_GateCreate(s16 gateNo) {
 void MB6_GateCreateAll(void) {
     s32 i;
 
-    mb6_GateBaseMdl = 0;
+    mb6_KeyGateModelBase = 0;
     for (i = 0; i < 2; i++) {
-        mb6_GateMdl[i] = NULL;
+        mb6_KeyGateModel[i] = NULL;
         MB6_GateCreate(i);
     }
 }
 
 // Process that plays the second gate opening sound after a delay.
 void MB6Ev_KeyGateSoundProc(void) {
-    HuPrcSleep(mb6_GateLateSfxDelay[GwSystem.current_board_index]);
-    HuAudFXPlay((s16)mb6_GateLateSfx[GwSystem.current_board_index]);
+    HuPrcSleep(mb6_KeyGateOpenSfx2Delay[GwSystem.current_board_index]);
+    HuAudFXPlay((s16)mb6_KeyGateOpenSfx2[GwSystem.current_board_index]);
     omDelPrcObj(NULL);
 }
 
 // Opens gate `gateNo`. `side` picks the side it is opened from.
 void MB6Ev_KeyGateOpen(s32 gateNo, s32 side) {
-    MBMotionSet(mb6_GateMdl[gateNo], side - 1, 0);
-    Hu3DMotionAttrChange(mb6_GateMdl[gateNo]->omObj1->model[0], 5, 0);
-    if (mb6_GateOpenSfx[GwSystem.current_board_index] != -1) {
-        HuAudFXPlay(mb6_GateOpenSfx[GwSystem.current_board_index]);
+    MBMotionSet(mb6_KeyGateModel[gateNo], side - 1, 0);
+    Hu3DMotionAttrChange(mb6_KeyGateModel[gateNo]->omObj1->model[0], 5, 0);
+    if (mb6_KeyGateOpenSfx[GwSystem.current_board_index] != -1) {
+        HuAudFXPlay(mb6_KeyGateOpenSfx[GwSystem.current_board_index]);
     }
 
-    if (mb6_GateLateSfx[GwSystem.current_board_index] != -1) {
+    if (mb6_KeyGateOpenSfx2[GwSystem.current_board_index] != -1) {
         omAddPrcObj(MB6Ev_KeyGateSoundProc, 0x1000, 0, 0);
     }
 }
@@ -3060,7 +3060,7 @@ void MB6_GateCloseProc(void) {
     }
 
     HuPrcSleep(sleepTime);
-    Hu3DMotionAttrChange(mb6_GateMdl[gateNo]->omObj1->model[0], 1, 4);
+    Hu3DMotionAttrChange(mb6_KeyGateModel[gateNo]->omObj1->model[0], 1, 4);
 
     if (mb6_GateCloseSfx[GwSystem.current_board_index] != -1) {
         HuAudFXPlay(mb6_GateCloseSfx[GwSystem.current_board_index]);
@@ -3080,10 +3080,10 @@ void MB6_GateClose(s32 arg) {
 void MB6_BankMapIconCreate(void) {
     s32 i;
 
-    mb6_GateBaseMdl = 0;
+    mb6_KeyGateModelBase = 0;
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(8, &MBMasuGet(mb6_BankMapMasu[i])->coords,
-                                         mb6_BankMapPos[i][0], mb6_BankMapPos[i][1]);
+        MBMapFullIconPosAdd(8, &MBMasuGet(mb6_BankIconMasu[i])->coords,
+                                         mb6_BankMapIconOfs[i][0], mb6_BankMapIconOfs[i][1]);
     }
 }
 
@@ -3092,8 +3092,8 @@ void MB6_ShopMapIconCreate(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(9, &MBMasuGet(mb6_ShopMapMasu[i])->coords,
-                                         mb6_ShopMapPos[i][0], mb6_ShopMapPos[i][1]);
+        MBMapFullIconPosAdd(9, &MBMasuGet(mb6_ShopMapIconMasu[i])->coords,
+                                         mb6_ShopMapIconOfs[i][0], mb6_ShopMapIconOfs[i][1]);
     }
 }
 
@@ -3146,7 +3146,7 @@ void MB6_BombAnimKill(void) {
 }
 
 // Keep rodata definitions interleaved with functions to preserve the original constant order.
-const u8 mb6_PadBitTbl[4] = { 1, 2, 4, 8 };
+const u8 mb6ev_ChoicePadBit[4] = { 1, 2, 4, 8 };
 
 // Creates the bomb model and its countdown animation.
 void MB6_BombCreate(void) {
@@ -4034,7 +4034,7 @@ s32 MB6Ev_YesNoChoiceGet(s32 comChoice) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -4200,7 +4200,7 @@ s32 MB6Ev_ChoiceGet(s32 comRule, s32 comChoice) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb6ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -4318,7 +4318,7 @@ void MB6Ev_StarMasu(void) {
                         } else {
                             HuAudSeqFadeOut(0x5A);
                         }
-                        MB6Ev_StarGetStart(mb6_StarGuideBaseMdl);
+                        MB6Ev_StarGetStart(mb6_StarGuideModelBase);
                         HuPrcSleep(30);
                         func_800EDA58_shared_board();
                         func_800FF7F0_shared_board(2);
@@ -4633,8 +4633,8 @@ s32 MB6Ev_ShopItemIndexGet(s32 itemId) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        if (mb6_ShopMenuEnable[i] != 0) {
-            if (mb6_ShopItemTbl[mb6_ShopMenuHost][mb6_ShopMenuList][i] == itemId) {
+        if (mb6ev_ShopItemEnabled[i] != 0) {
+            if (mb6ev_ShopItemList[mb6ev_ShopCurShop][mb6ev_ShopCurList][i] == itemId) {
                 return i;
             }
         }
@@ -4647,7 +4647,7 @@ s32 MB6_ShopItemNumGet(void) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        if (mb6_ShopItemTbl[mb6_ShopMenuHost][mb6_ShopMenuList][i] == -1) {
+        if (mb6ev_ShopItemList[mb6ev_ShopCurShop][mb6ev_ShopCurList][i] == -1) {
             break;
         }
     }
@@ -4741,13 +4741,13 @@ void MB6Ev_ShopMasu(void) {
             camMasu = 0x90;
             spaceA = MBMasuGet(0x90);
             spaceB = MBMasuGet(0x6C);
-            mb6_ShopNo = 0;
+            mb6ev_ShopSide = 0;
             break;
         case 0x79:
             camMasu = 0x8C;
             spaceA = MBMasuGet(0x8C);
             spaceB = MBMasuGet(0x79);
-            mb6_ShopNo = 1;
+            mb6ev_ShopSide = 1;
             break;
         default:
             camMasu = -1;
@@ -4883,10 +4883,10 @@ itemSelect:
             row = mb6_ShopListNoTbl[shopIdx][i][BoardPlayerRankCalc(system->current_player_index)];
             count = 0;
             for (j = 0; j < 7; j++) {
-                if (mb6_ShopItemTbl[shopIdx][row][j] == -1) {
+                if (mb6ev_ShopItemList[shopIdx][row][j] == -1) {
                     continue;
                 }
-                if (mb6_ShopItemTbl[shopIdx][row][j] >= 6) {
+                if (mb6ev_ShopItemList[shopIdx][row][j] >= 6) {
                     break;
                 }
                 enabled[j] = 1;
@@ -4896,10 +4896,10 @@ itemSelect:
             for (; j < 7; j++, i++) {
                 enabled[j] = 1;
                 itemFlags[i][0] = 0;
-                if (mb6_ShopItemTbl[shopIdx][row][j] == -1) {
+                if (mb6ev_ShopItemList[shopIdx][row][j] == -1) {
                     continue;
                 }
-                if (D_80100F94_shared_board[mb6_ShopItemTbl[shopIdx][row][j]] >
+                if (D_80100F94_shared_board[mb6ev_ShopItemList[shopIdx][row][j]] >
                     GwPlayer[system->current_player_index].coin) {
                     enabled[j] = 0;
                     itemFlags[i][0] = 1;
@@ -4914,9 +4914,9 @@ itemSelect:
             MBDlgWinInsertCreate(dlgWin, mb6_ShopListMes[row][slot = shopIdx], (s32)itemFlags[0],
                                  (s32)itemFlags[1], (s32)itemFlags[2], (s32)itemFlags[3], (s32)itemFlags[4]);
             func_800ECAA8_shared_board(0);
-            mb6_ShopMenuHost = slot;
-            mb6_ShopMenuList = row;
-            mb6_ShopMenuEnable = enabled;
+            mb6ev_ShopCurShop = slot;
+            mb6ev_ShopCurList = row;
+            mb6ev_ShopItemEnabled = enabled;
             sel = MB6_ComShopItemChoice(enabled);
             MBDlgWinClose();
             MBDlgWinKill();
@@ -4934,7 +4934,7 @@ itemSelect:
 
             playerObj = player->player_obj;
             i = shopIdx;
-            shopTable = mb6_ShopItemTbl;
+            shopTable = mb6ev_ShopItemList;
             shopItems = shopTable[i];
             itemPtr = (s8 *)(row * 7);
             itemPtr += (s32)shopItems;
@@ -4947,8 +4947,8 @@ itemSelect:
                 item = i + 0x13;
             } else {
                 GwPlayer[system->current_player_index].itemNo[MBItemFindEmpty(system->current_player_index)] =
-                    mb6_ShopItemTbl[shopIdx][row][sel];
-                item = mb6_ShopItemTbl[shopIdx][row][sel];
+                    mb6ev_ShopItemList[shopIdx][row][sel];
+                item = mb6ev_ShopItemList[shopIdx][row][sel];
             }
 
             grp = HuSprGrpCreate(1, 5);
@@ -4971,7 +4971,7 @@ itemSelect:
             }
             HuSprAlphaSet(grp, 0, 0x100);
 
-            if (mb6_ShopItemTbl[shopIdx][row][sel] == 0x13) {
+            if (mb6ev_ShopItemList[shopIdx][row][sel] == 0x13) {
                 while (MBItemFindEmpty(system->current_player_index) != -1) {
                     row2 = mb6_ShopRandomListNoTbl[shopIdx][BoardGetTurnTier(-1)]
                                                 [BoardPlayerRankCalc(system->current_player_index)];
@@ -5175,17 +5175,17 @@ s32 MB6Ev_TeresaStarSteal(s32 playerIndex) {
     HuSprPriSet(grp, 0, 0xA);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprAttrSet(grp, 0, 0x1000);
-    HuSprPosSet(grp, 0, mb6_TeresaSprPos[playerIndex].x,
-                        mb6_TeresaSprPos[playerIndex].y);
+    HuSprPosSet(grp, 0, mb6ev_TeresaSprPos[playerIndex].x,
+                        mb6ev_TeresaSprPos[playerIndex].y);
     HuSprAlphaSet(grp, 0, 0);
     HuAudFXPlay(0x134);
 
     for (i = 0; i < 0x11; i++) {
         HuSprPosSet(grp, 0,
-                            (i * mb6_TeresaSprDir[playerIndex].x) +
-                                mb6_TeresaSprPos[playerIndex].x,
-                            (i * mb6_TeresaSprDir[playerIndex].y) +
-                                mb6_TeresaSprPos[playerIndex].y);
+                            (i * mb6ev_TeresaSprDir[playerIndex].x) +
+                                mb6ev_TeresaSprPos[playerIndex].x,
+                            (i * mb6ev_TeresaSprDir[playerIndex].y) +
+                                mb6ev_TeresaSprPos[playerIndex].y);
         HuSprAlphaSet(grp, 0, i << 4);
         HuPrcVSleep();
     }
@@ -5206,20 +5206,20 @@ s32 MB6Ev_TeresaStarSteal(s32 playerIndex) {
     duration = blockedF ? 0x78 : 0x1E;
     for (i = 0; i < duration; i++) {
         HuSprPosSet(grp, 0,
-                            (mb6_TeresaSprDir[playerIndex].x * 16.0f) +
-                                mb6_TeresaSprPos[playerIndex].x,
-                            (mb6_TeresaSprDir[playerIndex].y * 16.0f) +
-                                mb6_TeresaSprPos[playerIndex].y +
+                            (mb6ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                                mb6ev_TeresaSprPos[playerIndex].x,
+                            (mb6ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                                mb6ev_TeresaSprPos[playerIndex].y +
                                 (sindf(i * 90) * 4.0f));
         HuPrcVSleep();
     }
 
     for (i = 0x10; i >= 0; i--) {
         HuSprPosSet(grp, 0,
-                            (i * mb6_TeresaSprDir[playerIndex].x) +
-                                mb6_TeresaSprPos[playerIndex].x,
-                            (i * mb6_TeresaSprDir[playerIndex].y) +
-                                mb6_TeresaSprPos[playerIndex].y);
+                            (i * mb6ev_TeresaSprDir[playerIndex].x) +
+                                mb6ev_TeresaSprPos[playerIndex].x,
+                            (i * mb6ev_TeresaSprDir[playerIndex].y) +
+                                mb6ev_TeresaSprPos[playerIndex].y);
         HuSprAlphaSet(grp, 0, i << 4);
         HuPrcVSleep();
     }
@@ -5260,8 +5260,8 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
     HuSprPriSet(grp, 0, 0xA);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprAttrSet(grp, 0, 0x1000);
-    HuSprPosSet(grp, 0, mb6_TeresaSprPos[playerIndex].x,
-                        mb6_TeresaSprPos[playerIndex].y);
+    HuSprPosSet(grp, 0, mb6ev_TeresaSprPos[playerIndex].x,
+                        mb6ev_TeresaSprPos[playerIndex].y);
     HuSprAlphaSet(grp, 0, 0);
 
     {
@@ -5282,19 +5282,19 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
             HuSprAttrSet(playerGrp, 0, 0x8000);
         }
         HuSprPosSet(playerGrp, 0,
-                            mb6_TeresaSprPos[playerIndex].x -
-                                (mb6_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
-                            mb6_TeresaSprPos[playerIndex].y +
-                                (mb6_TeresaSprDir[playerIndex].y * 16.0f));
+                            mb6ev_TeresaSprPos[playerIndex].x -
+                                (mb6ev_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
+                            mb6ev_TeresaSprPos[playerIndex].y +
+                                (mb6ev_TeresaSprDir[playerIndex].y * 16.0f));
         HuSprAlphaSet(playerGrp, 0, 0);
         HuAudFXPlay(0x133);
 
         for (i = 0; i < 0x11; i++) {
             HuSprPosSet(grp, 0,
-                                (i * mb6_TeresaSprDir[playerIndex].x) +
-                                    mb6_TeresaSprPos[playerIndex].x,
-                                (i * mb6_TeresaSprDir[playerIndex].y) +
-                                    mb6_TeresaSprPos[playerIndex].y);
+                                (i * mb6ev_TeresaSprDir[playerIndex].x) +
+                                    mb6ev_TeresaSprPos[playerIndex].x,
+                                (i * mb6ev_TeresaSprDir[playerIndex].y) +
+                                    mb6ev_TeresaSprPos[playerIndex].y);
             HuSprAlphaSet(grp, 0, i << 4);
             HuSprAlphaSet(playerGrp, 0, i << 4);
             HuPrcVSleep();
@@ -5334,23 +5334,23 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
             if (state == 0) {
                 HuSprPosSet(
                     grp, 0,
-                    (mb6_TeresaSprDir[playerIndex].x * 16.0f) +
-                        mb6_TeresaSprPos[playerIndex].x,
-                    (mb6_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb6_TeresaSprPos[playerIndex].y + (sindf(i * 90) * 2.0f));
+                    (mb6ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                        mb6ev_TeresaSprPos[playerIndex].x,
+                    (mb6ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb6ev_TeresaSprPos[playerIndex].y + (sindf(i * 90) * 2.0f));
             } else if (state == 9) {
                 HuSprPosSet(
                     grp, 0,
-                    (mb6_TeresaSprDir[playerIndex].x * 16.0f) +
-                        mb6_TeresaSprPos[playerIndex].x + (sindf(angle * 90) * 2.0f),
-                    (mb6_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb6_TeresaSprPos[playerIndex].y);
+                    (mb6ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                        mb6ev_TeresaSprPos[playerIndex].x + (sindf(angle * 90) * 2.0f),
+                    (mb6ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb6ev_TeresaSprPos[playerIndex].y);
                 HuSprPosSet(
                     playerGrp, 0,
-                    mb6_TeresaSprPos[playerIndex].x - 8.0f +
+                    mb6ev_TeresaSprPos[playerIndex].x - 8.0f +
                         (sindf(angle * 90) * 2.0f),
-                    (mb6_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb6_TeresaSprPos[playerIndex].y);
+                    (mb6ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb6ev_TeresaSprPos[playerIndex].y);
                 angle++;
             }
 
@@ -5384,9 +5384,9 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
                         HuSprAnmModeSet(playerGrp, 0, 1);
                         ret = 1;
                         HuSprPosSet(
-                            playerGrp, 0, mb6_TeresaSprPos[playerIndex].x - 8.0f,
-                            (mb6_TeresaSprDir[playerIndex].y * 16.0f) +
-                                mb6_TeresaSprPos[playerIndex].y);
+                            playerGrp, 0, mb6ev_TeresaSprPos[playerIndex].x - 8.0f,
+                            (mb6ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                                mb6ev_TeresaSprPos[playerIndex].y);
                     }
                 }
             }
@@ -5396,10 +5396,10 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
                 ret = 0;
                 HuSprPosSet(
                     playerGrp, 0,
-                    mb6_TeresaSprPos[playerIndex].x -
-                        (mb6_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
-                    (mb6_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb6_TeresaSprPos[playerIndex].y);
+                    mb6ev_TeresaSprPos[playerIndex].x -
+                        (mb6ev_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
+                    (mb6ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb6ev_TeresaSprPos[playerIndex].y);
             }
             HuPrcVSleep();
         }
@@ -5413,10 +5413,10 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
     if (presses == 0) {
         for (i = 0x10; i >= 0; i -= 2) {
             HuSprPosSet(grp, 0,
-                                (i * mb6_TeresaSprDir[playerIndex].x) +
-                                    mb6_TeresaSprPos[playerIndex].x,
-                                (i * mb6_TeresaSprDir[playerIndex].y) +
-                                    mb6_TeresaSprPos[playerIndex].y);
+                                (i * mb6ev_TeresaSprDir[playerIndex].x) +
+                                    mb6ev_TeresaSprPos[playerIndex].x,
+                                (i * mb6ev_TeresaSprDir[playerIndex].y) +
+                                    mb6ev_TeresaSprPos[playerIndex].y);
             HuSprAlphaSet(grp, 0, i << 4);
             HuSprAlphaSet(playerGrp, 0, i << 4);
             HuPrcVSleep();
@@ -5424,15 +5424,15 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
     } else {
         for (i = 0x10; i >= -0x10; i -= 2) {
             HuSprPosSet(grp, 0,
-                                (i * mb6_TeresaSprDir[playerIndex].x) +
-                                    mb6_TeresaSprPos[playerIndex].x,
-                                (i * mb6_TeresaSprDir[playerIndex].y) +
-                                    mb6_TeresaSprPos[playerIndex].y);
+                                (i * mb6ev_TeresaSprDir[playerIndex].x) +
+                                    mb6ev_TeresaSprPos[playerIndex].x,
+                                (i * mb6ev_TeresaSprDir[playerIndex].y) +
+                                    mb6ev_TeresaSprPos[playerIndex].y);
             HuSprPosSet(playerGrp, 0,
-                                ((i - 0x10) * mb6_TeresaSprDir[playerIndex].x) +
-                                    mb6_TeresaSprPos[playerIndex].x - 8.0f,
-                                (i * mb6_TeresaSprDir[playerIndex].y) +
-                                    mb6_TeresaSprPos[playerIndex].y);
+                                ((i - 0x10) * mb6ev_TeresaSprDir[playerIndex].x) +
+                                    mb6ev_TeresaSprPos[playerIndex].x - 8.0f,
+                                (i * mb6ev_TeresaSprDir[playerIndex].y) +
+                                    mb6ev_TeresaSprPos[playerIndex].y);
             if (blockedF) {
                 i -= 2;
             }
@@ -5453,20 +5453,20 @@ s32 MB6Ev_TeresaSteal(s32 playerIndex) {
 
     ret = -2;
     if (!blockedF) {
-        for (i = 0; i < ARRAY_COUNTU(mb6_TeresaCoinTurnTbl); i++) {
-            if ((GwSystem.current_turn >= mb6_TeresaCoinTurnTbl[i][0]) &&
-                (GwSystem.current_turn <= mb6_TeresaCoinTurnTbl[i][1])) {
+        for (i = 0; i < ARRAY_COUNTU(mb6ev_TeresaCoinByTurn); i++) {
+            if ((GwSystem.current_turn >= mb6ev_TeresaCoinByTurn[i][0]) &&
+                (GwSystem.current_turn <= mb6ev_TeresaCoinByTurn[i][1])) {
                 break;
             }
         }
-        ret = mb6_TeresaCoinTurnTbl[i][2];
-        for (i = 0; i < ARRAY_COUNTU(mb6_TeresaCoinSaveTbl); i++) {
-            if ((presses >= mb6_TeresaCoinSaveTbl[i][0]) &&
-                (presses <= mb6_TeresaCoinSaveTbl[i][1])) {
+        ret = mb6ev_TeresaCoinByTurn[i][2];
+        for (i = 0; i < ARRAY_COUNTU(mb6ev_TeresaCoinCutByPress); i++) {
+            if ((presses >= mb6ev_TeresaCoinCutByPress[i][0]) &&
+                (presses <= mb6ev_TeresaCoinCutByPress[i][1])) {
                 break;
             }
         }
-        ret -= mb6_TeresaCoinSaveTbl[i][2];
+        ret -= mb6ev_TeresaCoinCutByPress[i][2];
         if (ret >= GwPlayer[playerIndex].coin) {
             ret = -1;
         }
@@ -5487,7 +5487,7 @@ const char mb6_BombAnimName[] = "%d";
 // Process for one spinning coin rising into the object in its user data.
 void MB6Ev_TeresaCoin(void) {
     Object *src = HuPrcCurrentGet()->user_data;
-    Object *obj = MBModelLinkCreate(mb6_TeresaCoinBaseMdl);
+    Object *obj = MBModelLinkCreate(mb6ev_TeresaCoinModel);
     f32 angle;
 
     HuVecCopy3F(&obj->coords, &src->coords);
@@ -5562,7 +5562,7 @@ void MB6Ev_Teresa(void) {
     if (spaceId != 0x7F) {
         linkedF = -1;
         camMasu = -1;
-        teresaMdl = MBModelLinkCreate(mb6_TeresaGuideBaseMdl);
+        teresaMdl = MBModelLinkCreate(mb6_TeresaModelBase);
         MBModelDispOff(teresaMdl);
         teresaHeight = 30.0f;
         teresaMdl->velocity.x = teresaHeight;
@@ -5572,7 +5572,7 @@ void MB6Ev_Teresa(void) {
         linkedF = 0;
         camMasu = 0x80;
         space = MBMasuGet(0x80);
-        teresaMdl = mb6_TeresaGuideMdl[0];
+        teresaMdl = mb6_TeresaModel[0];
         HuAudFXPlay(0x125);
         model = MBModelCreate(0x33, NULL);
         if (mb6_TeresaMirrorF[sys->current_board_index] != 0) {
@@ -5813,12 +5813,12 @@ playerSelected:
         }
     } else {
         for (i = 0; (u32)i < 6; i++) {
-            if (GwSystem.current_turn >= mb6_TeresaCoinTurnTbl[i][0] &&
-                GwSystem.current_turn <= mb6_TeresaCoinTurnTbl[i][1]) {
+            if (GwSystem.current_turn >= mb6ev_TeresaCoinByTurn[i][0] &&
+                GwSystem.current_turn <= mb6ev_TeresaCoinByTurn[i][1]) {
                 break;
             }
         }
-        estimatedAmount = mb6_TeresaCoinTurnTbl[i][2];
+        estimatedAmount = mb6ev_TeresaCoinByTurn[i][2];
         if (selectedByCpu == 0) {
             MBDlgWinExec(7, MBRand(6.0f) + 0x6207);
         } else {
@@ -5851,9 +5851,9 @@ playerSelected:
             mbItemBtnF = 0;
             rate = (f32)resultAmount / 90.0f;
             angle = 0.0f;
-            mb6_TeresaCoinBaseMdl = MBModelCreate(0x19, NULL);
-            MBModelTempAllocFree(mb6_TeresaCoinBaseMdl);
-            MBModelDispOff(mb6_TeresaCoinBaseMdl);
+            mb6ev_TeresaCoinModel = MBModelCreate(0x19, NULL);
+            MBModelTempAllocFree(mb6ev_TeresaCoinModel);
+            MBModelDispOff(mb6ev_TeresaCoinModel);
             coinEffect = MBPlayerVibrateObjCreate(target, 3, 5);
             while (resultAmount != 0) {
                 angle += rate;
@@ -5868,7 +5868,7 @@ playerSelected:
             }
             MBPlayerVibrateObjKill(coinEffect);
             HuPrcSleep(20);
-            MBModelKill(mb6_TeresaCoinBaseMdl);
+            MBModelKill(mb6ev_TeresaCoinModel);
             MBVecForwardSet(&MBPlayerGet(-1)->player_obj->rot);
             MBPlayerMotionSet(-1, 5, 0);
             HuPrcSleep(5);
@@ -6268,8 +6268,8 @@ void MB6Ev_ItemKinoko(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process, MB6Ev_ItemMoveCreate(
                                 mbItemCursorGrpId, position[0], position[1],
-                                mb6_ItemMoveDestPos[system->current_player_index].x,
-                                mb6_ItemMoveDestPos[system->current_player_index].y, -1));
+                                mb6ev_ItemUsePos[system->current_player_index].x,
+                                mb6ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -6305,8 +6305,8 @@ void MB6Ev_ItemUseStart(void) {
     MBStatusSprPosGet(mbItemCursorGrpId, 0, &position[0], &position[1]);
     MB6Ev_ItemMoveCreate(
         mbItemCursorGrpId, position[0], position[1],
-        mb6_ItemUsePos[system->current_player_index].x,
-        mb6_ItemUsePos[system->current_player_index].y, -1);
+        mb6ev_ItemStartPos[system->current_player_index].x,
+        mb6ev_ItemStartPos[system->current_player_index].y, -1);
     HuPrcSleep(20);
 
     for (i = 1; i < 10; i++) {
@@ -6369,8 +6369,8 @@ void MB6Ev_ItemShake(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB6Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
-                                            mb6_ItemMoveDestPos[system->current_player_index].x,
-                                            mb6_ItemMoveDestPos[system->current_player_index].y, -1));
+                                            mb6ev_ItemUsePos[system->current_player_index].x,
+                                            mb6ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -6422,8 +6422,8 @@ void MB6Ev_ItemPhoneMove(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB6Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
-                                            mb6_ItemMoveDestPos[system->current_player_index].x,
-                                            mb6_ItemMoveDestPos[system->current_player_index].y, -1));
+                                            mb6ev_ItemUsePos[system->current_player_index].x,
+                                            mb6ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -6584,7 +6584,7 @@ void MB6_PhoneEffect(void) {
     index = (s32)HuPrcCurrentGet()->user_data;
     dialog = MBPlayerVibrateObjCreate(-1, 1, 5);
     group = HuSprGrpCreate(1, 0);
-    HuSprResSet(group, 0, mb6_PhoneSpr, 0);
+    HuSprResSet(group, 0, mb6ev_PhoneSprId, 0);
     HuSprPriSet(group, 0, 0x4780);
     HuSprAttrSet(group, 0, 0x1000);
     MBStatusItemSprPosGet(GwSystem.current_player_index, MBItemSelNoGet(), &x, &y);
@@ -6619,7 +6619,7 @@ void MB6Ev_ItemShopPhone(void) {
 
     loc = &GwSystem;
     data = DataRead(0x001301B8);
-    mb6_PhoneSpr = HuSprResRead(data);
+    mb6ev_PhoneSprId = HuSprResRead(data);
     DataClose(data);
     MB6Ev_ItemPhoneMove();
 
@@ -6684,7 +6684,7 @@ void MB6Ev_ItemShopPhone(void) {
     MBItemRemoveEmpty(loc->current_player_index);
     MBStatusItemTPLvlSet(loc->current_player_index,
                          MBItemSelNoGet(), 0);
-    HuSprKill(mb6_PhoneSpr);
+    HuSprKill(mb6ev_PhoneSprId);
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
@@ -6711,7 +6711,7 @@ void MB6Ev_ItemKoopaPhone(void) {
 
     loc = &GwSystem;
     data = DataRead(0x001301B8);
-    mb6_PhoneSpr = HuSprResRead(data);
+    mb6ev_PhoneSprId = HuSprResRead(data);
     DataClose(data);
     MB6Ev_ItemPhoneMove();
 
@@ -6783,7 +6783,7 @@ retry:
     MBItemRemoveEmpty(loc->current_player_index);
     MBStatusItemTPLvlSet(loc->current_player_index,
                          MBItemSelNoGet(), 0);
-    HuSprKill(mb6_PhoneSpr);
+    HuSprKill(mb6ev_PhoneSprId);
 
     if (MBDiceTypeGet(loc->current_player_index) == 3) {
         GWBoardFlagSet(0x17);
@@ -7004,13 +7004,13 @@ void MB6Ev_ItemStarYoke(void) {
 
     wipeStarted = 1;
     for (j = 0; j < 8; j++) {
-        if (mb6_StarGuideFloatProc[j] != NULL) {
-            omDelPrcObj(mb6_StarGuideFloatProc[j]);
-            mb6_StarGuideFloatProc[j] = NULL;
+        if (mb6_StarGuideEffProc[j] != NULL) {
+            omDelPrcObj(mb6_StarGuideEffProc[j]);
+            mb6_StarGuideEffProc[j] = NULL;
         }
     }
 
-    targetStar = mb6_StarGuideMdl[system->star_spawn_indices[system->current_star_spawn]];
+    targetStar = mb6_StarGuideModel[system->star_spawn_indices[system->current_star_spawn]];
     HuAudSeqFadeOut(0x5A);
     rotation = 0.0f;
     while (targetStar->velocity.x < 400.0f) {
@@ -7071,8 +7071,8 @@ void MB6Ev_ItemKeyManUse(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB6Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
-                                            mb6_ItemMoveDestPos[system->current_player_index].x,
-                                            mb6_ItemMoveDestPos[system->current_player_index].y, -1));
+                                            mb6ev_ItemUsePos[system->current_player_index].x,
+                                            mb6ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -7094,7 +7094,7 @@ void MB6Ev_ItemKeyManUse(void) {
     MBStatusGrow(-1);
 retry:
     MBDlgWinInsertCreate(0x38, 0x4100, 0, 0, 0, 0, 0);
-    result = MB6Ev_ChoiceGet((s32)&mb6_KeyUseComTree, 0);
+    result = MB6Ev_ChoiceGet((s32)&mb6ev_KeyDropComTree, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     switch (result) {
@@ -7144,18 +7144,18 @@ void MB6Ev_BooRepellentPuff(void) {
     playerIndex = (s32)HuPrcCurrentGet()->user_data;
     group = HuSprGrpCreate(1, 0);
     setupGroup = group;
-    HuSprResSet(setupGroup, 0, mb6_BooPuffSpr, 0);
+    HuSprResSet(setupGroup, 0, mb6ev_BooRepellentPuffSpr, 0);
     HuSprPriSet(setupGroup, 0, 9);
     HuSprAttrSet(setupGroup, 0, 0x1000);
-    MBStatusItemPosGet(mb6_BooPuffPlayer, 0, &xPos, &yPos);
+    MBStatusItemPosGet(mb6ev_BooRepellentPlayer, 0, &xPos, &yPos);
 
-    xPos = (s32)((mb6_TeresaSprDir[mb6_BooPuffPlayer].x * 16.0f) +
-                 mb6_TeresaSprPos[mb6_BooPuffPlayer].x);
-    yPos = (s32)((mb6_TeresaSprDir[mb6_BooPuffPlayer].y * 16.0f) +
-                 mb6_TeresaSprPos[mb6_BooPuffPlayer].y);
+    xPos = (s32)((mb6ev_TeresaSprDir[mb6ev_BooRepellentPlayer].x * 16.0f) +
+                 mb6ev_TeresaSprPos[mb6ev_BooRepellentPlayer].x);
+    yPos = (s32)((mb6ev_TeresaSprDir[mb6ev_BooRepellentPlayer].y * 16.0f) +
+                 mb6ev_TeresaSprPos[mb6ev_BooRepellentPlayer].y);
     HuSprPosSet(
-        setupGroup, 0, (f32)xPos + mb6_BooPuffOfs[playerIndex].x,
-        (f32)yPos + mb6_BooPuffOfs[playerIndex].y);
+        setupGroup, 0, (f32)xPos + mb6ev_BooRepellentPuffOfs[playerIndex].x,
+        (f32)yPos + mb6ev_BooRepellentPuffOfs[playerIndex].y);
     HuSprColorSet(group, 0, 0xFF, 0xFF, 0xFF);
     HuSprAlphaSet(group, 0, 0xFF);
 
@@ -7198,7 +7198,7 @@ void MB6_BooRepellentUse(void) {
     charmSpr = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x1301B9);
-    mb6_BooPuffSpr = HuSprResRead(file);
+    mb6ev_BooRepellentPuffSpr = HuSprResRead(file);
     DataClose(file);
 
     group = HuSprGrpCreate(2, 2);
@@ -7251,7 +7251,7 @@ void MB6_BooRepellentUse(void) {
     HuPrcSleep(0xA);
     HuSprAttrReset(group, 1, 0x8000);
     fxId = HuAudFXPlay(0x14C);
-    mb6_BooPuffPlayer = playerIndex;
+    mb6ev_BooRepellentPlayer = playerIndex;
 
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 6; i++) {
@@ -7274,7 +7274,7 @@ void MB6_BooRepellentUse(void) {
 
     HuSprAlphaSet(group, 0, 0);
     HuSprGrpKill(group);
-    HuSprKill(mb6_BooPuffSpr);
+    HuSprKill(mb6ev_BooRepellentPuffSpr);
     HuSprKill(charmSpr);
     HuSprKill(itemSpriteId);
     omDelPrcObj(NULL);
@@ -7295,7 +7295,7 @@ void MB6Ev_ItemNullUse(void) {
 // Process for one coin rising into the Koopa Kard.
 void MB6_BankCoinFly(void) {
     Object *src = HuPrcCurrentGet()->user_data;
-    Object *obj = MBModelLinkCreate(mb6_BankCoinFlyBaseMdl);
+    Object *obj = MBModelLinkCreate(mb6ev_KoopaKardCoinModel);
     f32 angle;
 
     HuVecCopy3F(&obj->coords, &src->coords);
@@ -7331,16 +7331,16 @@ void MB6_KoopaKardSpin(void) {
     GW_SYSTEM *loc = &GwSystem;
 
     while (1) {
-        mb6_KoopaKardMdl->rot.x = -sindf(angle);
-        mb6_KoopaKardMdl->rot.z = cosdf(angle);
+        mb6ev_KoopaKardModel->rot.x = -sindf(angle);
+        mb6ev_KoopaKardModel->rot.z = cosdf(angle);
         angle += 30.0f;
         if (angle > 360.0f) {
             angle -= 360.0f;
         }
         if (*flag != 0) {
-            mb6_KoopaKardMdl->scale.z = scale;
-            mb6_KoopaKardMdl->scale.y = scale;
-            mb6_KoopaKardMdl->scale.x = scale;
+            mb6ev_KoopaKardModel->scale.z = scale;
+            mb6ev_KoopaKardModel->scale.y = scale;
+            mb6ev_KoopaKardModel->scale.x = scale;
             scale -= 0.1f;
             if (scale <= 0.0f) {
                 break;
@@ -7348,11 +7348,11 @@ void MB6_KoopaKardSpin(void) {
         }
         HuPrcVSleep();
     }
-    mb6_KoopaKardMdl->scale.x = mb6_KoopaKardMdl->scale.y = mb6_KoopaKardMdl->scale.z = 0.0f;
+    mb6ev_KoopaKardModel->scale.x = mb6ev_KoopaKardModel->scale.y = mb6ev_KoopaKardModel->scale.z = 0.0f;
     GwPlayer[loc->current_player_index].itemNo[MBItemFind(-1, 0xF)] = -1;
     MBItemRemoveEmpty(loc->current_player_index);
     MBStatusItemIconSprReinit(loc->current_player_index);
-    MBModelKill(mb6_KoopaKardMdl);
+    MBModelKill(mb6ev_KoopaKardModel);
     omDelPrcObj(0);
 }
 
@@ -7386,11 +7386,11 @@ void MB6Ev_KoopaKard(void) {
     MBItemSelNoSet(MBItemFind(-1, 0xF));
     MB6Ev_ItemUseStart();
 
-    mb6_KoopaKardMdl = MBModelCreate(0x44, NULL);
-    HuVecCopy3F(&mb6_KoopaKardMdl->coords, &MBPlayerGet(-1)->player_obj->coords);
-    mb6_KoopaKardMdl->velocity.x = 100.0f;
-    while (30.0f < mb6_KoopaKardMdl->velocity.x) {
-        mb6_KoopaKardMdl->velocity.x -= 1.0f;
+    mb6ev_KoopaKardModel = MBModelCreate(0x44, NULL);
+    HuVecCopy3F(&mb6ev_KoopaKardModel->coords, &MBPlayerGet(-1)->player_obj->coords);
+    mb6ev_KoopaKardModel->velocity.x = 100.0f;
+    while (30.0f < mb6ev_KoopaKardModel->velocity.x) {
+        mb6ev_KoopaKardModel->velocity.x -= 1.0f;
         HuPrcVSleep();
     }
     MBStatusShrink(-1);
@@ -7402,9 +7402,9 @@ void MB6Ev_KoopaKard(void) {
     bankCoins = GwSystem.bank_coins;
     coinStep = (f32)bankCoins / 30.0f;
     coinProgress = 0.0f;
-    mb6_BankCoinFlyBaseMdl = MBModelCreate(0x19, NULL);
-    MBModelTempAllocFree(mb6_BankCoinFlyBaseMdl);
-    MBModelDispOff(mb6_BankCoinFlyBaseMdl);
+    mb6ev_KoopaKardCoinModel = MBModelCreate(0x19, NULL);
+    MBModelTempAllocFree(mb6ev_KoopaKardCoinModel);
+    MBModelDispOff(mb6ev_KoopaKardCoinModel);
     if (bankCoins != 0) {
         while (bankCoins != 0) {
             coinProgress += coinStep;
@@ -7414,7 +7414,7 @@ void MB6Ev_KoopaKard(void) {
                 coinCount++;
             }
             if (coinCount != 0) {
-                MB6_BankCoinFlyCreate(mb6_KoopaKardMdl);
+                MB6_BankCoinFlyCreate(mb6ev_KoopaKardModel);
                 if (bankCoins - coinCount < 0) {
                     coinCount = bankCoins;
                 }
@@ -7431,7 +7431,7 @@ void MB6Ev_KoopaKard(void) {
     MBPlayerVibrateObjKill(process);
     flag = 1;
     HuPrcSleep(20);
-    MBModelKill(mb6_BankCoinFlyBaseMdl);
+    MBModelKill(mb6ev_KoopaKardCoinModel);
     MBVecForwardSet(&MBPlayerGet(-1)->player_obj->rot);
     MBPlayerMotionSet(-1, 5, 0);
     HuPrcSleep(5);
@@ -7448,7 +7448,7 @@ s32 MB6Ev_ItemTargetChoiceGet(u8 *enabled, s32 barterF) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)buttons = *(Unk4Bytes *)mb6_PadBitTbl;
+    *(Unk4Bytes *)buttons = *(Unk4Bytes *)mb6ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -7457,7 +7457,7 @@ s32 MB6Ev_ItemTargetChoiceGet(u8 *enabled, s32 barterF) {
                 if (barterF != 0) {
                     delay = mb6_ComBarterTarget + 1;
                 } else {
-                    delay = mb6_ComRobTarget + 1;
+                    delay = mb6_ComPlunderTarget + 1;
                 }
                 inputs[GwPlayer[i].pad] = 0x400;
             } else {
@@ -7855,7 +7855,7 @@ void MB6_GambleGuyEffect(void) {
 // Process that flies the Game Guy model up, to the chosen player and back down.
 void MB6_GambleGuyFly(void) {
     s32 *processFlag = HuPrcCurrentGet()->user_data;
-    Object *gameGuyModel = mb6_GambleGuyMdl;
+    Object *gameGuyModel = mb6ev_GameGuyModel;
     Object *model;
     Process *process;
     EffectWork *work;
@@ -7908,9 +7908,9 @@ void MB6_GambleGuyFly(void) {
 
     *processFlag = 0;
     while (*processFlag == 0) {
-        if (mb6_GambleTarget != -1) {
+        if (mb6ev_GameGuyTarget != -1) {
             HuVecCopy3F(&gameGuyModel->coords,
-                        &MBPlayerGet(mb6_GambleTarget)->player_obj->coords);
+                        &MBPlayerGet(mb6ev_GameGuyTarget)->player_obj->coords);
             HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
                                gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
         }
@@ -8014,7 +8014,7 @@ void MB6Ev_ItemGambleCoin(void) {
     MBModelDispOff(coinModel);
 
     gameGuyModel = MBModelCreate(0x43, 0);
-    mb6_GambleGuyMdl = gameGuyModel;
+    mb6ev_GameGuyModel = gameGuyModel;
     Hu3DModelObjAllAttrChange(gameGuyModel->omObj1->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(gameGuyModel->omObj1->model[0]);
     Hu3DModelVtxBufferCopy(gameGuyModel->omObj1->model[0]);
@@ -8059,7 +8059,7 @@ validChoice:
     if (choice != system->current_player_index) {
         WipeCreateOut(0, 0x10);
         HuPrcSleep(0x10);
-        mb6_GambleTarget = choice;
+        mb6ev_GameGuyTarget = choice;
         MBCameraFocusModeSet(2);
         MBCameraFocusStaticPosSet(&MBPlayerGet(choice)->player_obj->coords);
         MBCameraPos3DSet(&MBPlayerGet(choice)->player_obj->coords);
@@ -8069,7 +8069,7 @@ validChoice:
         HuPrcSleep(0x10);
     } else {
         HuPrcSleep(30);
-        mb6_GambleTarget = choice;
+        mb6ev_GameGuyTarget = choice;
     }
 
     locals.processFlag = 1;
@@ -8223,24 +8223,24 @@ void MB6Ev_After5LineShow(void) {
 
     switch (idx) {
         case 0:
-            HuSprPosSet(mb6_After5GrpId[idx], 0, 0xB1, 0x2C);
+            HuSprPosSet(mb6ev_After5GrpId[idx], 0, 0xB1, 0x2C);
             break;
         case 1:
-            HuSprPosSet(mb6_After5GrpId[idx], 0, 0x7A, 0x39);
+            HuSprPosSet(mb6ev_After5GrpId[idx], 0, 0x7A, 0x39);
             break;
         default:
-            HuSprPosSet(mb6_After5GrpId[idx], 0, 0xA0, 0x98);
+            HuSprPosSet(mb6ev_After5GrpId[idx], 0, 0xA0, 0x98);
             divisor = 30;
             break;
     }
 
-    HuSprAttrReset(mb6_After5GrpId[idx], 0, 0x8000U);
+    HuSprAttrReset(mb6ev_After5GrpId[idx], 0, 0x8000U);
     for (i = 0; i < 255; i += 255 / divisor) {
-        HuSprAlphaSet(mb6_After5GrpId[idx], 0, i & 0xFFFF);
+        HuSprAlphaSet(mb6ev_After5GrpId[idx], 0, i & 0xFFFF);
         HuPrcVSleep();
     }
 
-    HuSprAlphaSet(mb6_After5GrpId[idx], 0, 0xFF);
+    HuSprAlphaSet(mb6ev_After5GrpId[idx], 0, 0xFF);
     omDelPrcObj(0);
 }
 
@@ -8252,22 +8252,22 @@ void MB6Ev_After5NumFade(omObjData *obj) {
     s32 j;
 
     for (i = 0; i <= 0; i++) {
-        color.r = mb6_After5ColorTbl[i].r;
-        color.g = mb6_After5ColorTbl[i].g;
-        color.b = mb6_After5ColorTbl[i].b;
+        color.r = mb6ev_After5Color[i].r;
+        color.g = mb6ev_After5Color[i].g;
+        color.b = mb6ev_After5Color[i].b;
 
-        step.r = (mb6_After5ColorTbl[i + 1].r - color.r) / 30;
-        step.g = (mb6_After5ColorTbl[i + 1].g - color.g) / 30;
-        step.b = (mb6_After5ColorTbl[i + 1].b - color.b) / 30;
+        step.r = (mb6ev_After5Color[i + 1].r - color.r) / 30;
+        step.g = (mb6ev_After5Color[i + 1].g - color.g) / 30;
+        step.b = (mb6ev_After5Color[i + 1].b - color.b) / 30;
 
         for (j = 0; j < 30; j++) {
-            HuSprColorSet(mb6_After5GrpId[3], 0, color.r, color.g, color.b);
+            HuSprColorSet(mb6ev_After5GrpId[3], 0, color.r, color.g, color.b);
             color.r += step.r;
             color.g += step.g;
             color.b += step.b;
             HuPrcVSleep();
         }
-        HuSprColorSet(mb6_After5GrpId[3], 0, mb6_After5ColorTbl[i + 1].r, mb6_After5ColorTbl[i + 1].g, mb6_After5ColorTbl[i + 1].b);
+        HuSprColorSet(mb6ev_After5GrpId[3], 0, mb6ev_After5Color[i + 1].r, mb6ev_After5Color[i + 1].g, mb6ev_After5Color[i + 1].b);
         HuPrcSleep(0xA);
     }
 
@@ -8283,7 +8283,7 @@ void MB6Ev_After5Effect(void) {
     f32 wait_angle_step;
 
     HuAudFXPlay(0x143);
-    model = mb6_After5EffectMdl;
+    model = mb6ev_After5Model;
     MBModelDispFlagOn(model);
 
     angle = 0.0f;
@@ -8356,18 +8356,18 @@ void MB6Ev_ItemAfter5(void) {
     HuSprPriSet(watchGrp, 0, 0x4776U);
     HuSprAttrSet(watchGrp, 0, 0x1000U);
     for (i = 0; i < 4; i++) {
-        mb6_After5GrpId[i] = HuSprGrpCreate(1, 0);
+        mb6ev_After5GrpId[i] = HuSprGrpCreate(1, 0);
         file = DataRead((i + 0x1BB) | 0x130000);
         numSpr[i] = HuSprResRead(file);
         DataClose(file);
-        HuSprResSet(mb6_After5GrpId[i], 0, numSpr[i], 0);
-        HuSprPriSet(mb6_After5GrpId[i], 0, 0x4780U);
-        HuSprAttrSet(mb6_After5GrpId[i], 0, 0x980CU);
-        HuSprAlphaSet(mb6_After5GrpId[i], 0, 0U);
-        HuSprColorSet(mb6_After5GrpId[i], 0, 0xFF, 0xFF, 0);
+        HuSprResSet(mb6ev_After5GrpId[i], 0, numSpr[i], 0);
+        HuSprPriSet(mb6ev_After5GrpId[i], 0, 0x4780U);
+        HuSprAttrSet(mb6ev_After5GrpId[i], 0, 0x980CU);
+        HuSprAlphaSet(mb6ev_After5GrpId[i], 0, 0U);
+        HuSprColorSet(mb6ev_After5GrpId[i], 0, 0xFF, 0xFF, 0);
     }
     effectMdl = MBModelCreate(0x46, NULL);
-    mb6_After5EffectMdl = effectMdl;
+    mb6ev_After5Model = effectMdl;
     Hu3DModelAttrChange(effectMdl->omObj1->model[0], 0x180, 0);
     Hu3DModelTaskModeSet(effectMdl->omObj1->model[0], 0x1800);
     Hu3DModelRemakeStatic(effectMdl->omObj1->model[0]);
@@ -8439,12 +8439,12 @@ void MB6Ev_ItemAfter5(void) {
     HuPrcChildWait();
 
     for (i = 0; i < 3; i++) {
-        HuSprAttrSet(mb6_After5GrpId[i], 0, 0x8000);
+        HuSprAttrSet(mb6ev_After5GrpId[i], 0, 0x8000);
     }
 
-    HuSprAttrReset(mb6_After5GrpId[3], 0, 0x8000U);
-    HuSprAlphaSet(mb6_After5GrpId[3], 0, 0xFFU);
-    HuSprPosSet(mb6_After5GrpId[3], 0, 0xA0, 0x78);
+    HuSprAttrReset(mb6ev_After5GrpId[3], 0, 0x8000U);
+    HuSprAlphaSet(mb6ev_After5GrpId[3], 0, 0xFFU);
+    HuSprPosSet(mb6ev_After5GrpId[3], 0, 0xA0, 0x78);
     HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(MB6Ev_After5NumFade, 0x4002U, 0, 0));
     effectState = 0;
     omAddPrcObj(MB6Ev_After5Effect, 0x4002U, 0, 0)->user_data = &effectState;
@@ -8454,7 +8454,7 @@ void MB6Ev_ItemAfter5(void) {
 
     for (i = 0; i <= 2880; i += 50) {
         scale = (sindf(i) / 2.0f) + 1.0f;
-        HuSprScaleSet(mb6_After5GrpId[3], 0, scale, (sindf(i) / 3.0f) + 1.0f);
+        HuSprScaleSet(mb6ev_After5GrpId[3], 0, scale, (sindf(i) / 3.0f) + 1.0f);
         if (i >= (2880 / 2 + 1)) {
             effectState = 1;
         }
@@ -8467,7 +8467,7 @@ void MB6Ev_ItemAfter5(void) {
     MBPlayerVibrateObjKill(vib);
 
     for (angle = 0.0f; WipeStatGet() != 0; angle += 0.1f) {
-        HuSprScaleSet(mb6_After5GrpId[3], 0, angle, angle);
+        HuSprScaleSet(mb6ev_After5GrpId[3], 0, angle, angle);
         HuPrcVSleep();
     }
 
@@ -8477,7 +8477,7 @@ void MB6Ev_ItemAfter5(void) {
 
     effectState = 2;
     for (i = 0; i < 4; i++) {
-        HuSprGrpKill(mb6_After5GrpId[i]);
+        HuSprGrpKill(mb6ev_After5GrpId[i]);
         HuSprKill(numSpr[i]);
     }
 
@@ -8557,13 +8557,13 @@ void MB6Ev_BranchMain(SpaceTriple *masu, BranchPair *links, DecisionTreeNonLeafN
 
 // Removes one player's circling mushroom icon.
 void MB6Ev_StatusMarkKill(s32 playerNo) {
-    if (mb6_KinokoIconObj[playerNo] != NULL) {
-        omDelObj(mb6_KinokoIconObj[playerNo]);
-        mb6_KinokoIconObj[playerNo] = NULL;
+    if (mb6ev_StatusMarkObj[playerNo] != NULL) {
+        omDelObj(mb6ev_StatusMarkObj[playerNo]);
+        mb6ev_StatusMarkObj[playerNo] = NULL;
     }
-    if (mb6_KinokoIconMdl[playerNo] != NULL) {
-        MBModelKill(mb6_KinokoIconMdl[playerNo]);
-        mb6_KinokoIconMdl[playerNo] = NULL;
+    if (mb6ev_StatusMarkModel[playerNo] != NULL) {
+        MBModelKill(mb6ev_StatusMarkModel[playerNo]);
+        mb6ev_StatusMarkModel[playerNo] = NULL;
     }
 }
 
@@ -8572,11 +8572,11 @@ void MB6_KinokoIconObjKillAll(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        omObjData *obj = mb6_KinokoIconObj[i];
+        omObjData *obj = mb6ev_StatusMarkObj[i];
 
         if (obj != NULL) {
             omDelObj(obj);
-            mb6_KinokoIconObj[i] = NULL;
+            mb6ev_StatusMarkObj[i] = NULL;
         }
     }
 }
@@ -8602,7 +8602,7 @@ void MB6_KinokoIconUpdate(omObjData *obj) {
 
     {
         GW_PLAYER *player = MBPlayerGet(playerNo);
-        Object *model = mb6_KinokoIconMdl[playerNo];
+        Object *model = mb6ev_StatusMarkModel[playerNo];
 
         HuVecCopy3F(&model->coords, &player->player_obj->coords);
         model->velocity.x = player->player_obj->velocity.x + 20.0f;
@@ -8630,7 +8630,7 @@ void MB6Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
     Object *obj;
     u8 modelId;
 
-    if (mb6_KinokoIconMdl[playerNo] == NULL) {
+    if (mb6ev_StatusMarkModel[playerNo] == NULL) {
         switch (type) {
             case 0:
                 modelId = 0x3F;
@@ -8648,24 +8648,24 @@ void MB6Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
 
         obj = MBModelCreate(modelId, NULL);
         MBModelTempAllocFree(obj);
-        mb6_KinokoIconMdl[playerNo] = obj;
+        mb6ev_StatusMarkModel[playerNo] = obj;
         obj->flags |= 2;
         HuVecCopy3F(&obj->coords, &player->player_obj->coords);
         obj->velocity.x = 20.0f;
         MBVecForwardSet(&obj->rot);
     } else {
-        MBModelDispFlagOn(mb6_KinokoIconMdl[playerNo]);
+        MBModelDispFlagOn(mb6ev_StatusMarkModel[playerNo]);
     }
 }
 
 // Starts the circling movement for a player's icon.
 void MB6_KinokoIconOrbitStart(s32 arg) {
-    mb6_KinokoIconObj[arg] = omAddObj(0x3FFF, 0, 0, -1, MB6_KinokoIconUpdate);
-    mb6_KinokoIconObj[arg]->work[0] = arg;
-    mb6_KinokoIconObj[arg]->work[1] = 0;
-    mb6_KinokoIconObj[arg]->work[2] = 0;
-    mb6_KinokoIconObj[arg]->rot.x = (f32)MBRand(360.0f);
-    mb6_KinokoIconObj[arg]->trans.x = 0;
+    mb6ev_StatusMarkObj[arg] = omAddObj(0x3FFF, 0, 0, -1, MB6_KinokoIconUpdate);
+    mb6ev_StatusMarkObj[arg]->work[0] = arg;
+    mb6ev_StatusMarkObj[arg]->work[1] = 0;
+    mb6ev_StatusMarkObj[arg]->work[2] = 0;
+    mb6ev_StatusMarkObj[arg]->rot.x = (f32)MBRand(360.0f);
+    mb6ev_StatusMarkObj[arg]->trans.x = 0;
 }
 
 // Recreates the icons from each player's status flags.
@@ -8674,8 +8674,8 @@ void MB6_KinokoIconInitAll(void) {
     s32 type;
 
     for (i = 0; i < 4; i++) {
-        mb6_KinokoIconObj[i] = NULL;
-        mb6_KinokoIconMdl[i] = NULL;
+        mb6ev_StatusMarkObj[i] = NULL;
+        mb6ev_StatusMarkModel[i] = NULL;
         type = -!(MBPlayerGet(i)->rev & 0x2);
         if (MBPlayerGet(i)->rev & 0x4) {
             type = 1;
@@ -8711,18 +8711,18 @@ void MB6Ev_NKinokoTurnStart(void) {
         }
 
         if (player->rev & 2) {
-            if (mb6_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb6ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb6_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb6ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
             MB6Ev_StatusMarkKill(loc->current_player_index);
         }
         if (player->rev & 8) {
-            if (mb6_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb6ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb6_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb6ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
@@ -8744,9 +8744,9 @@ void MB6Ev_ItemKoopaNKinoko(void) {
         GWBoardFlagSet(0x10);
         *slowDiceFlags &= ~(1 << loc->current_player_index);
         MBDlgWinExec(-1, 0x4219);
-        if (mb6_KinokoIconMdl[loc->current_player_index] != NULL) {
+        if (mb6ev_StatusMarkModel[loc->current_player_index] != NULL) {
             for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                HuVecCopyXYZ(&mb6_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                HuVecCopyXYZ(&mb6ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                 HuPrcVSleep();
             }
         }
@@ -8831,10 +8831,10 @@ void MB6Ev_ItemNKinoko(void) {
     player->rev = (player->rev & 0x99) | 2;
     MB6Ev_StatusMarkModelCreate(targetPlayer, 0);
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
-        HuVecCopyXYZ(&mb6_KinokoIconMdl[targetPlayer]->scale, scale, scale, scale);
+        HuVecCopyXYZ(&mb6ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
         HuPrcVSleep();
     }
-    HuVecCopyXYZ(&mb6_KinokoIconMdl[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
+    HuVecCopyXYZ(&mb6ev_StatusMarkModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
 
     if (targetPlayer == loc->current_player_index) {
         MBPlayerMotionSet(targetPlayer, 4, 2);
@@ -8875,10 +8875,10 @@ void MB6Ev_ItemNKinoko(void) {
         GWBoardFlagSet(0x10);
         MBDlgWinExec(-1, 0x3A07);
         for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-            HuVecCopyXYZ(&mb6_KinokoIconMdl[targetPlayer]->scale, scale, scale, scale);
+            HuVecCopyXYZ(&mb6ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
             HuPrcVSleep();
         }
-        HuVecCopyXYZ(&mb6_KinokoIconMdl[targetPlayer]->scale, 0.0f, 0.0f, 0.0f);
+        HuVecCopyXYZ(&mb6ev_StatusMarkModel[targetPlayer]->scale, 0.0f, 0.0f, 0.0f);
         MB6Ev_StatusMarkKill(loc->current_player_index);
         MBDiceBlockKill(GwSystem.current_player_index);
         MBPlayerVibrate(-1, 2);
@@ -8902,18 +8902,18 @@ void MB6Ev_RKinokoTurnStart(void) {
             MBDlgWinExec(-1, 0x3A03);
         }
         if (player->rev & 4) {
-            if (mb6_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb6ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb6_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb6ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
             MB6Ev_StatusMarkKill(loc->current_player_index);
         }
         if (player->rev & 0x10) {
-            if (mb6_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb6ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb6_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb6ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
@@ -8932,9 +8932,9 @@ void MB6Ev_ItemKoopaRKinoko(void) {
     if (player->rev & 0x10) {
         MBDiceBlockKill(loc->current_player_index);
         MBDlgWinExec(-1, 0x421C);
-        if (mb6_KinokoIconMdl[loc->current_player_index] != NULL) {
+        if (mb6ev_StatusMarkModel[loc->current_player_index] != NULL) {
             for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                HuVecCopyXYZ(&mb6_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                HuVecCopyXYZ(&mb6ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                 HuPrcVSleep();
             }
         }
@@ -8999,10 +8999,10 @@ void MB6Ev_ItemRKinoko(void) {
     MBPlayerVibrate(targetPlayer, 3);
     MB6Ev_StatusMarkModelCreate(targetPlayer, 1);
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
-        HuVecCopyXYZ(&mb6_KinokoIconMdl[targetPlayer]->scale, scale, scale, scale);
+        HuVecCopyXYZ(&mb6ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
         HuPrcVSleep();
     }
-    HuVecCopyXYZ(&mb6_KinokoIconMdl[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
+    HuVecCopyXYZ(&mb6ev_StatusMarkModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
 
     if (targetPlayer == loc->current_player_index) {
         MBPlayerMotionSet(targetPlayer, 4, 2);
@@ -9134,18 +9134,18 @@ void MB6Ev_ItemRobBox(void) {
     }
     MBStatusItemSprKill(-1);
     MBStatusItemPosSet(system->current_player_index, MBItemSelNoGet(),
-                       mb6_RobItemSrcPos[system->current_player_index].x,
-                       mb6_RobItemSrcPos[system->current_player_index].y);
+                       mb6ev_RobItemStartPos[system->current_player_index].x,
+                       mb6ev_RobItemStartPos[system->current_player_index].y);
     MBStatusItemTPLvlSet(system->current_player_index, MBItemSelNoGet(), 0x100);
     MBStatusItemTPLvlSet(targetPlayer, itemSlot, 0);
     MBStatusItemPriSet(system->current_player_index, MBItemSelNoGet(), 0x4786);
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB6Ev_ItemMoveCreate(-1,
-                                            mb6_RobItemSrcPos[system->current_player_index].x,
-                                            mb6_RobItemSrcPos[system->current_player_index].y,
-                                            mb6_RobItemDestPos[system->current_player_index].x,
-                                            mb6_RobItemDestPos[system->current_player_index].y, 5));
+                                            mb6ev_RobItemStartPos[system->current_player_index].x,
+                                            mb6ev_RobItemStartPos[system->current_player_index].y,
+                                            mb6ev_RobItemEndPos[system->current_player_index].x,
+                                            mb6ev_RobItemEndPos[system->current_player_index].y, 5));
     HuPrcChildWait();
     CharFXPlayPlayer(0x274, system->current_player_index);
     MBPlayerMotionLoad(system->current_player_index, 5, 0x31);
@@ -9577,7 +9577,7 @@ s32 MB6_ComNKinokoTargetGet(void) {
     DecisionTreeNonLeafNode *data;
     GW_SYSTEM *loc = &GwSystem;
 
-    data = mb6_ComNKinokoTargetTbl[loc->star_spawn_indices[loc->current_star_spawn]];
+    data = mb6_ComNKinokoTargetTrees[loc->star_spawn_indices[loc->current_star_spawn]];
     MBComTargetPlayerSet(loc->current_player_index);
     if (MBComTreeExec(mb6_ComNKinokoSelfTree) == 0) {
         return loc->current_player_index;
@@ -9600,8 +9600,8 @@ s32 MB6_ComRKinokoTargetGet(void) {
     DecisionTreeNonLeafNode *data2;
     GW_SYSTEM *loc = &GwSystem;
 
-    data1 = mb6_ComRKinokoSelfTbl[loc->star_spawn_indices[loc->current_star_spawn]];
-    data2 = mb6_ComRKinokoTargetTbl[loc->star_spawn_indices[loc->current_star_spawn]];
+    data1 = mb6_ComRKinokoSelfTrees[loc->star_spawn_indices[loc->current_star_spawn]];
+    data2 = mb6_ComRKinokoTargetTrees[loc->star_spawn_indices[loc->current_star_spawn]];
     MBComTargetPlayerSet(loc->current_player_index);
     if (MBComTreeExec(data1) == 0) {
         return loc->current_player_index;
@@ -9781,7 +9781,7 @@ s32 MB6_ComItemDecide(void) {
                 }
                 continue;
             case ITEM_PLUNDER_CHEST:
-                for (i = 0, best = 0, mb6_ComRobTarget = -1; i < 4; i++) {
+                for (i = 0, best = 0, mb6_ComPlunderTarget = -1; i < 4; i++) {
                     if (i != curPlayer) {
                         for (j = 0; j < 3; j++) {
                             s8 it = GwPlayer[i].itemNo[j];
@@ -9789,13 +9789,13 @@ s32 MB6_ComItemDecide(void) {
                             if (it != -1) {
                                 if (best < D_80100FA8_shared_board[it]) {
                                     best = D_80100FA8_shared_board[it];
-                                    mb6_ComRobTarget = i;
+                                    mb6_ComPlunderTarget = i;
                                 }
                             }
                         }
                     }
                 }
-                if (mb6_ComRobTarget == -1) {
+                if (mb6_ComPlunderTarget == -1) {
                     continue;
                 }
                 if (best >= 4) {
@@ -9858,7 +9858,7 @@ s32 MB6_ComItemDecide(void) {
                 if (GwPlayer[curPlayer].coin < 20) {
                     continue;
                 }
-                if (MBComTreeExec(mb6_ComMajinLampTree) != 0) {
+                if (MBComTreeExec(mb6_ComMagicLampTree) != 0) {
                     continue;
                 }
                 break;
@@ -9907,7 +9907,7 @@ s32 MB6_ComShopItemCalc(void) {
     u32 flag = 1;
 
     for (i = 0; i < 16; i++) {
-        u8 val = mb6_ComShopItemTbl[player->chr][i];
+        u8 val = mb6_ComShopItemPrio[player->chr][i];
 
         found = MB6Ev_ShopItemIndexGet(val);
         if (found == -1) {
@@ -9916,7 +9916,7 @@ s32 MB6_ComShopItemCalc(void) {
         if (D_80100F94_shared_board[val] + 20 > GwPlayer[loc->current_player_index].coin) {
             continue;
         }
-        if (MBRandCheck100(mb6_ComShopItemPct[player->chr][i]) != 0) {
+        if (MBRandCheck100(mb6_ComShopItemOdds[player->chr][i]) != 0) {
             break;
         }
     }
@@ -9937,7 +9937,7 @@ s32 MB6_ComShopItemCalc(void) {
         }
     }
 
-    if (MBComTreeExec(mb6_ComShopKeyTree[mb6_ShopNo]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
+    if (MBComTreeExec(mb6_ComShopKeyTree[mb6ev_ShopSide]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
         s32 route = MB6Ev_ShopItemIndexGet(1);
 
         if (route != -1) {
@@ -9948,10 +9948,10 @@ s32 MB6_ComShopItemCalc(void) {
         return found + 1;
     }
 
-    i = MBComTreeExec(mb6_ComShopSkipTree[mb6_ShopNo]);
+    i = MBComTreeExec(mb6_ComShopExtraTree[mb6ev_ShopSide]);
     if (i == 0) {
         for (; i < 16; i++) {
-            u8 val = mb6_ComShopItemTbl[player->chr][i];
+            u8 val = mb6_ComShopItemPrio[player->chr][i];
 
             if (val == 4 && flag == 0) {
                 continue;
@@ -9963,7 +9963,7 @@ s32 MB6_ComShopItemCalc(void) {
             if (D_80100F94_shared_board[val] > GwPlayer[loc->current_player_index].coin) {
                 continue;
             }
-            if (MBRandCheck100(mb6_ComShopItemPct[player->chr][i]) != 0) {
+            if (MBRandCheck100(mb6_ComShopItemOdds[player->chr][i]) != 0) {
                 return found + 1;
             }
         }
@@ -9983,5 +9983,5 @@ s32 MB6_ComShopEnterCalc(void) {
         mb6_ComShopLeaveF = 0;
         return 2;
     }
-    return MBComTreeExec(mb6_ComShopEnterTree[mb6_ShopNo]) + 1;
+    return MBComTreeExec(mb6_ComShopEnterTree[mb6ev_ShopSide]) + 1;
 }

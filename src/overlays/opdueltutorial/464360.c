@@ -1,122 +1,24 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "opDuelTutorial.h"
 
-extern Vec D_80108938_opdueltutorial;
-extern Vec D_80108968_opdueltutorial;
-extern Vec D_801089A4_opdueltutorial[2];
-extern Vec D_801089BC_opdueltutorial[2];
-extern Vec D_801089EC_opdueltutorial[2];
-extern Vec D_80108A04_opdueltutorial[2];
-extern Vec D_80108A1C_opdueltutorial[2];
-extern Vec D_80108A34_opdueltutorial[];
-extern s32 *D_80108B74_opdueltutorial[];
-extern s32 D_80108B94_opdueltutorial;
-extern GW_PLAYER *D_80108C14_opdueltutorial[2];
-extern Object *D_80108C20_opdueltutorial[2];
-extern Object *D_80108C28_opdueltutorial;
-extern s16 D_80108C2C_opdueltutorial;
-extern s16 D_80108C30_opdueltutorial[7];
-extern u8 D_80101960[];
-s32 func_80105CD4_opdueltutorial(s16 model, f32 x, f32 y, f32 z);
-void func_80106808_opdueltutorial(omObjData *obj);
-void func_8010686C_opdueltutorial(void);
-void HuParticleFlagSet(s16, s32, s32);
-void MBDVecDirGet(Vec *, Vec *, Vec *);
-void func_800EB7BC_name_81(Vec *out);
-Process *func_800EBC60_name_81(Vec *, Vec *, Vec *, s32);
-Process *func_800EBF2C_name_81(Vec *, Vec *, Vec *, s32);
-void func_800EF754_name_81(s16);
-s32 func_800EFE8C_name_81(Object *, Vec *, f32);
-void func_800F6550_name_81(s32, s16, s16);
-void func_800F7228_name_81(s32, s32, s32);
-void func_800F7458_name_81(s32, f32, f32);
-void func_800F76F8_name_81(s32, s32, s16, s32);
-void func_800F79DC_name_81(s32);
-void func_800F79E8_name_81(s32);
-void func_800F8418_name_81(s32, s32, s32);
-
-extern Process *D_80108934_opdueltutorial;
-extern s32 D_80108930_opdueltutorial;
-
-s32 HuAnimDataRead(void *);
-
-typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ char unk_0B;
-} MotionLinkWork; // sizeof 0xC
-extern s16 D_80108C46_opdueltutorial;
-void HmfAnimHide(HmfData *);
-void HmfAnimShow(HmfData *);
-extern MotionLinkWork *HmfAnimTbl;
-
-extern s16 D_80108C44_opdueltutorial;
-void HmfAnimFlagSet(s16, s32, s32);
-
-typedef struct OpSwirlParticle {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ f32 riseAngle;
-    /* 0x08 */ f32 height;
-    /* 0x0C */ Vec pos;
-    /* 0x18 */ f32 angle;
-    /* 0x1C */ f32 radiusSpeed;
-    /* 0x20 */ f32 radius;
-    /* 0x24 */ f32 angleSpeed;
-    /* 0x28 */ f32 yScale;
-    /* 0x2C */ f32 xzScale;
-} OpSwirlParticle; // size 0x30
-
-typedef struct OpSwirlWork {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 frame;
-    /* 0x04 */ char unk04[4];
-    /* 0x08 */ f32 duration;
-    /* 0x0C */ f32 totalAngle;
-    /* 0x10 */ f32 maxRadius;
-    /* 0x14 */ f32 riseSpeed;
-    /* 0x18 */ char unk18[4];
-    /* 0x1C */ Vec center;
-    /* 0x28 */ char unk28[0x30];
-    /* 0x58 */ OpSwirlParticle *particles;
-} OpSwirlWork;
-
-void HuParticleSetup(s16, s32, s32, void (*)(s16));
-void func_80105E38_opdueltutorial(s16);
-
-void func_801062E0_opdueltutorial(void);
-void func_80106BF0_opdueltutorial(void);
-extern u16 D_800D530C_main;
-
-extern Object *D_80108C1C_opdueltutorial;
-
-extern u32 D_80108A64_opdueltutorial[];
-extern s32 *D_80108B24_opdueltutorial[];
-extern s8 D_80108C10_opdueltutorial;
-void func_80108774_opdueltutorial(void);
-void func_80108810_opdueltutorial(omObjData *obj);
-void func_80108854_opdueltutorial(void);
-void func_801088C4_opdueltutorial(void);
-
-void func_801059A0_opdueltutorial(void) {
+// Overlay entry: sets up the duel board data, two players and their motions.
+void opDuelTutorial_OverlayMain(void) {
     GW_PLAYER *player;
     s32 i;
     s32 j;
 
-    D_80108C10_opdueltutorial = GwSystem.current_board_index = 6;
+    opDuelTutorial_BoardNo = GwSystem.current_board_index = 6;
     omInitObjMan(0x32, 0x14);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(2, 0xC8, 0xC8, 0xC8);
-    func_801088C4_opdueltutorial();
-    func_80108854_opdueltutorial();
+    opDuelTutorial_InitView();
+    opDuelTutorial_InitBoard();
     func_800D87DC_name_81(700.0f);
     func_800D85A8_name_81(1.6f);
     HuWinInit();
-    omAddPrcObj(func_80108774_opdueltutorial, 0x300, 0x2000, 0);
-    omAddObj(0x1000, 0, 0, -1, func_80108810_opdueltutorial);
+    omAddPrcObj(opDuelTutorial_MainProc, 0x300, 0x2000, 0);
+    omAddObj(0x1000, 0, 0, -1, opDuelTutorial_CheckExit);
 
     for (j = 0; j < 2; j++) {
         player = MBDGetPlayerStruct(j);
@@ -125,8 +27,8 @@ void func_801059A0_opdueltutorial(void) {
     }
 
     for (i = 1; i < 8; i++) {
-        for (j = 0; j < D_80108A64_opdueltutorial[0]; j++) {
-            D_80108B24_opdueltutorial[i][j + 1] = HuCharDataIdGet(i, D_80108A64_opdueltutorial[j + 1]);
+        for (j = 0; j < opDuelTutorial_MotionFiles[0]; j++) {
+            opDuelTutorial_CharMotions[i][j + 1] = HuCharDataIdGet(i, opDuelTutorial_MotionFiles[j + 1]);
         }
     }
     GwPlayer[0].stat = 1;
@@ -136,8 +38,9 @@ void func_801059A0_opdueltutorial(void) {
     omSysObjInit();
 }
 
-s16 func_80105B54_opdueltutorial(s32 arg0, s32 arg1) {
-    s16 model = ModelRead3(arg0, arg1);
+// Creates a swirling particle model.
+s16 opDuelTutorial_CreateSwirl(s32 dir, s32 file) {
+    s16 model = ModelRead3(dir, file);
     HmfData *hmf;
     OpSwirlWork *work;
     OpSwirlParticle *particle;
@@ -151,7 +54,7 @@ s16 func_80105B54_opdueltutorial(s32 arg0, s32 arg1) {
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_80105E38_opdueltutorial);
+    HuParticleSetup(model, -1, 0, opDuelTutorial_UpdateSwirl);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -173,7 +76,8 @@ s16 func_80105B54_opdueltutorial(s32 arg0, s32 arg1) {
     return model;
 }
 
-s32 func_80105CD4_opdueltutorial(s16 model, f32 x, f32 y, f32 z) {
+// Restarts one finished particle around a point. Returns 0 if all are in use.
+s32 opDuelTutorial_SpawnSwirlParticle(s16 model, f32 x, f32 y, f32 z) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
@@ -202,7 +106,8 @@ s32 func_80105CD4_opdueltutorial(s16 model, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-void func_80105E38_opdueltutorial(s16 model) {
+// Moves the live particles outward along their circles.
+void opDuelTutorial_UpdateSwirl(s16 model) {
     HmfData *hmf = HmfModelData[model].hmf;
     OpSwirlWork *work = (OpSwirlWork *)HmfModelData[model].unkBC;
     OpSwirlParticle *particle = work->particles;
@@ -233,30 +138,32 @@ void func_80105E38_opdueltutorial(s16 model) {
     work->frame++;
 }
 
-s16 func_80106000_opdueltutorial(s16 model, s32 dataNum, char *name) {
+// Attaches an animation from a data file to a model and returns its first motion.
+s16 opDuelTutorial_InitModelAnim(s16 model, s32 dataNum, char *name) {
     void *data = DataRead(dataNum);
     s32 anim;
     s16 motion;
 
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, name);
-    D_80108C44_opdueltutorial = anim;
+    opDuelTutorial_HostAnim = anim;
     HmfAnimFlagSet(anim, 1, 1);
     DataClose(data);
     motion = HmfAnimTbl[(s16)anim].unk_00;
-    D_80108C46_opdueltutorial = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
+    opDuelTutorial_HostAnimSlot = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
 }
 
-void func_8010610C_opdueltutorial(s16 model, s16 motion) {
+// Switches that model to another motion. -1 turns the animation off.
+void opDuelTutorial_SetModelMotion(s16 model, s16 motion) {
     MotionLinkWork *work;
 
-    if (D_80108C46_opdueltutorial != 0xFF) {
+    if (opDuelTutorial_HostAnimSlot != 0xFF) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[D_80108C46_opdueltutorial];
+            work = &HmfAnimTbl[opDuelTutorial_HostAnimSlot];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -266,7 +173,8 @@ void func_8010610C_opdueltutorial(s16 model, s16 motion) {
     }
 }
 
-s16 func_801061DC_opdueltutorial(s32 dirAndFile) {
+// Loads a motion from a data file.
+s16 opDuelTutorial_LoadMotion(s32 dirAndFile) {
     void *data = DataRead(dirAndFile);
     s16 result = HuAnimDataRead(data);
 
@@ -274,84 +182,81 @@ s16 func_801061DC_opdueltutorial(s32 dirAndFile) {
     return result;
 }
 
-void func_80106224_opdueltutorial(omObjData *obj) {
+// Bobs the platform and the two players on it.
+void opDuelTutorial_UpdatePlatformBob(omObjData *bob) {
     s32 i;
 
-    D_80108C1C_opdueltutorial->coords.y = sindf(obj->rot.x) * 5.0f + obj->rot.z;
+    opDuelTutorial_SceneModel->coords.y = sindf(bob->rot.x) * 5.0f + bob->rot.z;
     for (i = 0; i < 2; i++) {
-        D_80108C14_opdueltutorial[i]->player_obj->coords.y = D_80108C1C_opdueltutorial->coords.y;
+        opDuelTutorial_Players[i]->player_obj->coords.y = opDuelTutorial_SceneModel->coords.y;
     }
-    obj->rot.x += obj->rot.y;
-    if (obj->rot.x >= 360.0f) {
-        obj->rot.x -= 360.0f;
+    bob->rot.x += bob->rot.y;
+    if (bob->rot.x >= 360.0f) {
+        bob->rot.x -= 360.0f;
     }
 }
 
-extern Vec D_80108974_opdueltutorial[2];
-extern Vec D_80108944_opdueltutorial;
-void func_800F3C98_name_81(s16 playerNo, u32 *arg1, s32 arg2);
-void func_80106224_opdueltutorial(omObjData *obj);
-
-void func_801062E0_opdueltutorial(void) {
+// The platform comes down and the two players vanish into it.
+void opDuelTutorial_ExecIntro(void) {
     Object *ring;
-    omObjData *obj;
-    s16 cam;
+    omObjData *bob;
+    s16 sparkle;
     s32 i;
     f32 scale;
-    f32 s;
+    f32 shadowScale;
 
     for (i = 0; i < 2; i++) {
-        D_80108C14_opdueltutorial[i] = MBDGetPlayerStruct(i);
-        func_800F3C98_name_81(i, D_80108B24_opdueltutorial[GwPlayer[i].chr], 2);
-        HuVecCopy3F(&D_80108C14_opdueltutorial[i]->player_obj->coords, &D_80108974_opdueltutorial[i]);
-        MBDModelTempAllocFree(D_80108C14_opdueltutorial[i]->player_obj);
-        D_80108C14_opdueltutorial[i]->stat |= 4;
+        opDuelTutorial_Players[i] = MBDGetPlayerStruct(i);
+        func_800F3C98_name_81(i, opDuelTutorial_CharMotions[GwPlayer[i].chr], 2);
+        HuVecCopy3F(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_PlayerRidePos[i]);
+        MBDModelTempAllocFree(opDuelTutorial_Players[i]->player_obj);
+        opDuelTutorial_Players[i]->stat |= 4;
     }
-    D_80108C1C_opdueltutorial = MBDModelFileCreate(0x1301FF, -1, 1.0f, 0.0f, NULL);
-    HuVecCopyXYZ(&D_80108C1C_opdueltutorial->scale, 0.625f, 0.625f, 0.625f);
+    opDuelTutorial_SceneModel = MBDModelFileCreate(0x1301FF, -1, 1.0f, 0.0f, NULL);
+    HuVecCopyXYZ(&opDuelTutorial_SceneModel->scale, 0.625f, 0.625f, 0.625f);
     ring = MBDModelFileCreate(0x1301FD, -1, 1.0f, 0.0f, NULL);
-    HuVecCopy3F(&D_80108C1C_opdueltutorial->coords, &D_80108944_opdueltutorial);
-    HuVecCopy3F(&ring->coords, &D_80108944_opdueltutorial);
+    HuVecCopy3F(&opDuelTutorial_SceneModel->coords, &opDuelTutorial_PlatformPos);
+    HuVecCopy3F(&ring->coords, &opDuelTutorial_PlatformPos);
     ring->coords.y = 0.0f;
     HuVecCopyXYZ(&ring->scale, ring->coords.y, ring->coords.y, ring->coords.y);
-    cam = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    HuParticleEmitterParamSet(cam, 2.0f, 20.0f, 1.0f);
-    HuParticleEmitterWidthSet(cam, 40.0f);
-    HuParticleFlagSet(cam, 1, 0);
+    sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(sparkle, 2.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(sparkle, 40.0f);
+    HuParticleFlagSet(sparkle, 1, 0);
     WipeCreateIn(2, 0x10);
     HuPrcSleep(17);
     HuAudFXPlay(0x2ED);
-    while (D_80108C1C_opdueltutorial->coords.y >= 10.0f) {
-        D_80108C1C_opdueltutorial->coords.y -= 3.0f;
+    while (opDuelTutorial_SceneModel->coords.y >= 10.0f) {
+        opDuelTutorial_SceneModel->coords.y -= 3.0f;
         for (i = 0; i < 2; i++) {
-            D_80108C14_opdueltutorial[i]->player_obj->coords.y -= 3.0f;
+            opDuelTutorial_Players[i]->player_obj->coords.y -= 3.0f;
         }
-        s = 0.625f - D_80108C1C_opdueltutorial->coords.y * 0.625f / 250.0f;
-        HuVecCopyXYZ(&ring->scale, s, s, s);
+        shadowScale = 0.625f - opDuelTutorial_SceneModel->coords.y * 0.625f / 250.0f;
+        HuVecCopyXYZ(&ring->scale, shadowScale, shadowScale, shadowScale);
         HuPrcVSleep();
     }
-    obj = omAddObj(0x1000, 0, 0, -1, func_80106224_opdueltutorial);
-    obj->rot.x = 180.0f;
-    obj->rot.y = 5.0f;
-    obj->rot.z = D_80108C1C_opdueltutorial->coords.y;
+    bob = omAddObj(0x1000, 0, 0, -1, opDuelTutorial_UpdatePlatformBob);
+    bob->rot.x = 180.0f;
+    bob->rot.y = 5.0f;
+    bob->rot.z = opDuelTutorial_SceneModel->coords.y;
     HuPrcSleep(30);
-    HuParticleEmitterPosSet(cam, D_80108C1C_opdueltutorial->coords.x, D_80108C1C_opdueltutorial->coords.y + 40.0f, D_80108C1C_opdueltutorial->coords.z);
-    HuParticleFlagSet(cam, 0, 1);
+    HuParticleEmitterPosSet(sparkle, opDuelTutorial_SceneModel->coords.x, opDuelTutorial_SceneModel->coords.y + 40.0f, opDuelTutorial_SceneModel->coords.z);
+    HuParticleFlagSet(sparkle, 0, 1);
     HuAudFXPlay(0x2E4);
     HuPrcSleep(30);
     for (scale = 1.0f; scale >= 0.0f; scale -= 0.1f) {
         for (i = 0; i < 2; i++) {
-            HuVecCopyXYZ(&D_80108C14_opdueltutorial[i]->player_obj->scale, scale, 1.0f, scale);
+            HuVecCopyXYZ(&opDuelTutorial_Players[i]->player_obj->scale, scale, 1.0f, scale);
         }
         HuPrcVSleep();
     }
     for (i = 0; i < 2; i++) {
-        MBDModelDispOff(D_80108C14_opdueltutorial[i]->player_obj);
+        MBDModelDispOff(opDuelTutorial_Players[i]->player_obj);
     }
-    HuParticleFlagSet(cam, 1, 0);
+    HuParticleFlagSet(sparkle, 1, 0);
     HuPrcSleep(20);
     for (i = 0, scale = 1.0f; scale < 10.0f; i++) {
-        HuVecCopyXYZ(&D_80108C1C_opdueltutorial->scale, scale, scale, scale);
+        HuVecCopyXYZ(&opDuelTutorial_SceneModel->scale, scale, scale, scale);
         HuPrcVSleep();
         if (i == 5) {
             WipeColorSet(0xFF, 0xFF, 0xFF);
@@ -362,18 +267,20 @@ void func_801062E0_opdueltutorial(void) {
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    HuParticleEmitterKill(cam);
-    MBDModelKill(D_80108C1C_opdueltutorial);
+    HuParticleEmitterKill(sparkle);
+    MBDModelKill(opDuelTutorial_SceneModel);
     MBDModelKill(ring);
-    omDelObj(obj);
+    omDelObj(bob);
 }
 
-void func_80106808_opdueltutorial(omObjData *obj) {
-    D_80108C1C_opdueltutorial->velocity.x = obj->trans.y - sindf(obj->rot.y) * 10.0f;
-    obj->rot.y += 5.0f;
+// Makes the scene model float up and down.
+void opDuelTutorial_UpdateHeadHeight(omObjData *bob) {
+    opDuelTutorial_SceneModel->velocity.x = bob->trans.y - sindf(bob->rot.y) * 10.0f;
+    bob->rot.y += 5.0f;
 }
 
-void func_8010686C_opdueltutorial(void) {
+// Shows the "sitagocoro" model, steps through its animation and fades it out.
+void opDuelTutorial_SitagocoroProc(void) {
     Object *obj;
     void *data[2];
     s32 anim;
@@ -425,50 +332,51 @@ void func_8010686C_opdueltutorial(void) {
     omDelPrcObj(0);
 }
 
-void func_80106BF0_opdueltutorial(void) {
+// The host's explanation of the duel rules and of the partners.
+void opDuelTutorial_ExecExplanation(void) {
     Vec rot[2];
     s16 swirl[2];
     s32 i;
-    s32 j;
-    s32 first;
-    f32 ang;
-    f32 spd;
-    s16 cam;
-    omObjData *obj;
-    s32 w0;
-    s32 w1;
+    s32 frame;
+    s32 flag;
+    f32 angle;
+    f32 speed;
+    s16 sparkle;
+    omObjData *bob;
+    s32 win0;
+    s32 win1;
 
     MBDBackKill();
     MBDBackLoad(0x17);
     func_800E8180_name_81(1000.0f, 10000.0f);
-    D_80108C28_opdueltutorial = func_800D8010_name_81(0x3E, NULL);
-    HuVecCopy3F(&D_80108C28_opdueltutorial->coords, &D_80108938_opdueltutorial);
-    HuVecCopyXYZ(&D_80108C28_opdueltutorial->scale, 0.6f, 0.6f, 0.6f);
-    D_80108C28_opdueltutorial->rot.x = sindf(10.0f);
-    D_80108C28_opdueltutorial->rot.z = cosdf(10.0f);
-    D_80108C28_opdueltutorial->flags |= 1;
-    D_80108C2C_opdueltutorial = HuWinStyledCreate(0x4B, 0xC5, 0x10);
-    HuWinMesPalSet(D_80108C2C_opdueltutorial, 4, 0, 0xE0, 0xE0);
-    HuWinMesSpeedSet(D_80108C2C_opdueltutorial, 0);
-    D_80108C30_opdueltutorial[0] = func_80106000_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], 0xA007E, "c204n_0_DEF");
-    D_80108C30_opdueltutorial[1] = func_801061DC_opdueltutorial(0xA007F);
-    D_80108C30_opdueltutorial[2] = func_801061DC_opdueltutorial(0xA0080);
-    D_80108C30_opdueltutorial[3] = func_801061DC_opdueltutorial(0xA0081);
-    D_80108C30_opdueltutorial[4] = func_801061DC_opdueltutorial(0xA0082);
-    D_80108C30_opdueltutorial[5] = func_801061DC_opdueltutorial(0xA0083);
-    D_80108C30_opdueltutorial[6] = func_801061DC_opdueltutorial(0xA0084);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[0]);
-    D_80108C1C_opdueltutorial = func_800D8010_name_81(0x3B, &D_80108B94_opdueltutorial);
-    HuAuraCreateDefault(D_80108C1C_opdueltutorial->omObj1->model[0]);
-    HuVecCopy3F(&D_80108C1C_opdueltutorial->coords, &D_80108968_opdueltutorial);
-    D_80108C1C_opdueltutorial->velocity.x = 900.0f;
-    cam = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    HuParticleEmitterParamSet(cam, 15.0f, 20.0f, 8.0f);
-    HuParticleEmitterWidthSet(cam, 200.0f);
-    HuParticleFlagSet(cam, 1, 0);
+    opDuelTutorial_Host = func_800D8010_name_81(0x3E, NULL);
+    HuVecCopy3F(&opDuelTutorial_Host->coords, &opDuelTutorial_HostPos);
+    HuVecCopyXYZ(&opDuelTutorial_Host->scale, 0.6f, 0.6f, 0.6f);
+    opDuelTutorial_Host->rot.x = sindf(10.0f);
+    opDuelTutorial_Host->rot.z = cosdf(10.0f);
+    opDuelTutorial_Host->flags |= 1;
+    opDuelTutorial_HostWin = HuWinStyledCreate(0x4B, 0xC5, 0x10);
+    HuWinMesPalSet(opDuelTutorial_HostWin, 4, 0, 0xE0, 0xE0);
+    HuWinMesSpeedSet(opDuelTutorial_HostWin, 0);
+    opDuelTutorial_HostMotions[0] = opDuelTutorial_InitModelAnim(opDuelTutorial_Host->omObj1->model[0], 0xA007E, "c204n_0_DEF");
+    opDuelTutorial_HostMotions[1] = opDuelTutorial_LoadMotion(0xA007F);
+    opDuelTutorial_HostMotions[2] = opDuelTutorial_LoadMotion(0xA0080);
+    opDuelTutorial_HostMotions[3] = opDuelTutorial_LoadMotion(0xA0081);
+    opDuelTutorial_HostMotions[4] = opDuelTutorial_LoadMotion(0xA0082);
+    opDuelTutorial_HostMotions[5] = opDuelTutorial_LoadMotion(0xA0083);
+    opDuelTutorial_HostMotions[6] = opDuelTutorial_LoadMotion(0xA0084);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[0]);
+    opDuelTutorial_SceneModel = func_800D8010_name_81(0x3B, &opDuelTutorial_HeadMotions);
+    HuAuraCreateDefault(opDuelTutorial_SceneModel->omObj1->model[0]);
+    HuVecCopy3F(&opDuelTutorial_SceneModel->coords, &opDuelTutorial_HeadPos);
+    opDuelTutorial_SceneModel->velocity.x = 900.0f;
+    sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(sparkle, 15.0f, 20.0f, 8.0f);
+    HuParticleEmitterWidthSet(sparkle, 200.0f);
+    HuParticleFlagSet(sparkle, 1, 0);
     for (i = 0; i < 2; i++) {
-        HuVecCopy3F(&D_80108C14_opdueltutorial[i]->player_obj->coords, &D_801089EC_opdueltutorial[i]);
-        swirl[i] = func_80105B54_opdueltutorial(0xB0004, 0x689);
+        HuVecCopy3F(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_PlayerStartPos[i]);
+        swirl[i] = opDuelTutorial_CreateSwirl(0xB0004, 0x689);
     }
     WipeColorSet(0xFF, 0xFF, 0xFF);
     WipeCreateIn(0xB, 0x10);
@@ -476,194 +384,194 @@ void func_80106BF0_opdueltutorial(void) {
         HuPrcVSleep();
     }
     HuAudFXPlay(0x2DB);
-    for (j = 0; j < 20; j++) {
+    for (frame = 0; frame < 20; frame++) {
         for (i = 0; i < 2; i++) {
-            func_80105CD4_opdueltutorial(swirl[i], D_80108C14_opdueltutorial[i]->player_obj->coords.x, D_80108C14_opdueltutorial[i]->player_obj->coords.y + 50.0f, D_80108C14_opdueltutorial[i]->player_obj->coords.z);
+            opDuelTutorial_SpawnSwirlParticle(swirl[i], opDuelTutorial_Players[i]->player_obj->coords.x, opDuelTutorial_Players[i]->player_obj->coords.y + 50.0f, opDuelTutorial_Players[i]->player_obj->coords.z);
         }
         HuPrcVSleep();
     }
-    for (ang = 0.0f; ang <= 1.0f; ang += 0.1f) {
+    for (angle = 0.0f; angle <= 1.0f; angle += 0.1f) {
         for (i = 0; i < 2; i++) {
-            MBDModelDispOn(D_80108C14_opdueltutorial[i]->player_obj);
-            HuVecCopyXYZ(&D_80108C14_opdueltutorial[i]->player_obj->scale, ang, 1.0f, ang);
+            MBDModelDispOn(opDuelTutorial_Players[i]->player_obj);
+            HuVecCopyXYZ(&opDuelTutorial_Players[i]->player_obj->scale, angle, 1.0f, angle);
         }
         HuPrcVSleep();
     }
     for (i = 0; i < 2; i++) {
-        HuVecCopyXYZ(&D_80108C14_opdueltutorial[i]->player_obj->scale, 1.0f, 1.0f, 1.0f);
+        HuVecCopyXYZ(&opDuelTutorial_Players[i]->player_obj->scale, 1.0f, 1.0f, 1.0f);
     }
     HuPrcSleep(20);
     HuAudSeqPlay(0xB);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2500, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    j = 0;
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(func_8010686C_opdueltutorial, 0x300, 0, 0));
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2501, -1, -1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2500, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    frame = 0;
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(opDuelTutorial_SitagocoroProc, 0x300, 0, 0));
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2501, -1, -1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
     HuPrcChildWait();
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2502, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[1]);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2502, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[1]);
     HuAudFXPlay(0x2DD);
-    HuParticleFlagSet(cam, 0, 1);
-    ang = 0.0f;
-    spd = 500.0f;
-    while (D_80108C1C_opdueltutorial->velocity.x >= 300.0f) {
-        D_80108C1C_opdueltutorial->coords.x = sindf(ang) * spd;
-        D_80108C1C_opdueltutorial->coords.z = cosdf(ang) * spd + D_80108968_opdueltutorial.z;
-        D_80108C1C_opdueltutorial->velocity.x -= 5.0f;
-        ang += 6.0;
-        spd -= 4.1666665f;
-        if (spd < 0.0f) {
-            spd = 0.0f;
+    HuParticleFlagSet(sparkle, 0, 1);
+    angle = 0.0f;
+    speed = 500.0f;
+    while (opDuelTutorial_SceneModel->velocity.x >= 300.0f) {
+        opDuelTutorial_SceneModel->coords.x = sindf(angle) * speed;
+        opDuelTutorial_SceneModel->coords.z = cosdf(angle) * speed + opDuelTutorial_HeadPos.z;
+        opDuelTutorial_SceneModel->velocity.x -= 5.0f;
+        angle += 6.0;
+        speed -= 4.1666665f;
+        if (speed < 0.0f) {
+            speed = 0.0f;
         }
-        HuParticleEmitterPosSet(cam, D_80108C1C_opdueltutorial->coords.x, D_80108C1C_opdueltutorial->velocity.x - 50.0f, D_80108C1C_opdueltutorial->coords.z);
-        j++;
-        if (j == 40) {
+        HuParticleEmitterPosSet(sparkle, opDuelTutorial_SceneModel->coords.x, opDuelTutorial_SceneModel->velocity.x - 50.0f, opDuelTutorial_SceneModel->coords.z);
+        frame++;
+        if (frame == 40) {
             for (i = 0; i < 2; i++) {
-                MBDVecDirGet(&D_80108C14_opdueltutorial[i]->player_obj->coords, &D_801089A4_opdueltutorial[i], &D_80108C14_opdueltutorial[i]->player_obj->rot);
-                func_800EBF2C_name_81(&D_80108C14_opdueltutorial[i]->player_obj->coords, &D_801089A4_opdueltutorial[i], &D_80108C14_opdueltutorial[i]->player_obj->coords, 20);
-                MBDMotionSet(D_80108C14_opdueltutorial[i]->player_obj, 2, 2);
+                MBDVecDirGet(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_PlayerSidePos[i], &opDuelTutorial_Players[i]->player_obj->rot);
+                func_800EBF2C_name_81(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_PlayerSidePos[i], &opDuelTutorial_Players[i]->player_obj->coords, 20);
+                MBDMotionSet(opDuelTutorial_Players[i]->player_obj, 2, 2);
             }
         }
-        if (j == 60) {
+        if (frame == 60) {
             for (i = 0; i < 2; i++) {
-                MBDVecDirGet(&D_80108C14_opdueltutorial[i]->player_obj->coords, &D_80108968_opdueltutorial, &rot[i]);
-                func_800EBC60_name_81(&D_80108C14_opdueltutorial[i]->player_obj->rot, &rot[i], &D_80108C14_opdueltutorial[i]->player_obj->rot, 10);
-                MBDMotionShiftSet(D_80108C14_opdueltutorial[i]->player_obj, -1, 0, 5, 2);
+                MBDVecDirGet(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_HeadPos, &rot[i]);
+                func_800EBC60_name_81(&opDuelTutorial_Players[i]->player_obj->rot, &rot[i], &opDuelTutorial_Players[i]->player_obj->rot, 10);
+                MBDMotionShiftSet(opDuelTutorial_Players[i]->player_obj, -1, 0, 5, 2);
             }
         }
         HuPrcVSleep();
     }
-    obj = omAddObj(0x1000, 0, 0, -1, func_80106808_opdueltutorial);
-    obj->trans.y = D_80108C1C_opdueltutorial->velocity.x;
-    HuParticleFlagSet(cam, 1, 0);
+    bob = omAddObj(0x1000, 0, 0, -1, opDuelTutorial_UpdateHeadHeight);
+    bob->trans.y = opDuelTutorial_SceneModel->velocity.x;
+    HuParticleFlagSet(sparkle, 1, 0);
     for (i = 0; i < 2; i++) {
-        HuPrcChildLink(HuPrcCurrentGet(), func_800EBF2C_name_81(&D_80108C14_opdueltutorial[i]->player_obj->coords, &D_801089BC_opdueltutorial[i], &D_80108C14_opdueltutorial[i]->player_obj->coords, 20));
-        MBDMotionSet(D_80108C14_opdueltutorial[i]->player_obj, 2, 2);
+        HuPrcChildLink(HuPrcCurrentGet(), func_800EBF2C_name_81(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_PlayerFrontPos[i], &opDuelTutorial_Players[i]->player_obj->coords, 20));
+        MBDMotionSet(opDuelTutorial_Players[i]->player_obj, 2, 2);
     }
     HuPrcChildWait();
     for (i = 0; i < 2; i++) {
-        MBDMotionShiftSet(D_80108C14_opdueltutorial[i]->player_obj, -1, 0, 5, 2);
+        MBDMotionShiftSet(opDuelTutorial_Players[i]->player_obj, -1, 0, 5, 2);
     }
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[0]);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2503, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    HuParticleFlagSet(cam, 0, 1);
-    for (ang = 0.0f; ang <= 360.0f; ang += 20.0f) {
-        D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-        D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[0]);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2503, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    HuParticleFlagSet(sparkle, 0, 1);
+    for (angle = 0.0f; angle <= 360.0f; angle += 20.0f) {
+        opDuelTutorial_SceneModel->rot.x = sindf(angle);
+        opDuelTutorial_SceneModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    HuParticleFlagSet(cam, 1, 0);
+    HuParticleFlagSet(sparkle, 1, 0);
     func_800EB7BC_name_81(&rot[0]);
-    func_800EBC60_name_81(&D_80108C14_opdueltutorial[0]->player_obj->rot, &rot[0], &D_80108C14_opdueltutorial[0]->player_obj->rot, 10);
+    func_800EBC60_name_81(&opDuelTutorial_Players[0]->player_obj->rot, &rot[0], &opDuelTutorial_Players[0]->player_obj->rot, 10);
     HuPrcSleep(10);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2504, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    MBDVecDirGet(&D_80108C14_opdueltutorial[0]->player_obj->coords, &D_80108C1C_opdueltutorial->coords, &rot[0]);
-    func_800EBC60_name_81(&D_80108C14_opdueltutorial[0]->player_obj->rot, &rot[0], &D_80108C14_opdueltutorial[0]->player_obj->rot, 10);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2504, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    MBDVecDirGet(&opDuelTutorial_Players[0]->player_obj->coords, &opDuelTutorial_SceneModel->coords, &rot[0]);
+    func_800EBC60_name_81(&opDuelTutorial_Players[0]->player_obj->rot, &rot[0], &opDuelTutorial_Players[0]->player_obj->rot, 10);
     HuPrcSleep(10);
-    HuParticleFlagSet(cam, 0, 1);
-    for (ang = 0.0f; ang <= 180.0f; ang += 20.0f) {
-        D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-        D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
+    HuParticleFlagSet(sparkle, 0, 1);
+    for (angle = 0.0f; angle <= 180.0f; angle += 20.0f) {
+        opDuelTutorial_SceneModel->rot.x = sindf(angle);
+        opDuelTutorial_SceneModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    HuParticleFlagSet(cam, 1, 0);
+    HuParticleFlagSet(sparkle, 1, 0);
     func_800EB7BC_name_81(&rot[1]);
-    func_800EBC60_name_81(&D_80108C14_opdueltutorial[1]->player_obj->rot, &rot[1], &D_80108C14_opdueltutorial[1]->player_obj->rot, 10);
+    func_800EBC60_name_81(&opDuelTutorial_Players[1]->player_obj->rot, &rot[1], &opDuelTutorial_Players[1]->player_obj->rot, 10);
     HuPrcSleep(10);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2505, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    MBDVecDirGet(&D_80108C14_opdueltutorial[1]->player_obj->coords, &D_80108C1C_opdueltutorial->coords, &rot[1]);
-    func_800EBC60_name_81(&D_80108C14_opdueltutorial[1]->player_obj->rot, &rot[1], &D_80108C14_opdueltutorial[1]->player_obj->rot, 10);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2505, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    MBDVecDirGet(&opDuelTutorial_Players[1]->player_obj->coords, &opDuelTutorial_SceneModel->coords, &rot[1]);
+    func_800EBC60_name_81(&opDuelTutorial_Players[1]->player_obj->rot, &rot[1], &opDuelTutorial_Players[1]->player_obj->rot, 10);
     HuPrcSleep(10);
-    HuParticleFlagSet(cam, 0, 1);
-    for (; ang <= 360.0f; ang += 30.0f) {
-        D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-        D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
+    HuParticleFlagSet(sparkle, 0, 1);
+    for (; angle <= 360.0f; angle += 30.0f) {
+        opDuelTutorial_SceneModel->rot.x = sindf(angle);
+        opDuelTutorial_SceneModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    D_80108C1C_opdueltutorial->rot.x = sindf(0.0f);
-    D_80108C1C_opdueltutorial->rot.z = cosdf(0.0f);
-    HuParticleFlagSet(cam, 1, 0);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2506, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[5]);
-    first = 0;
+    opDuelTutorial_SceneModel->rot.x = sindf(0.0f);
+    opDuelTutorial_SceneModel->rot.z = cosdf(0.0f);
+    HuParticleFlagSet(sparkle, 1, 0);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2506, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[5]);
+    flag = 0;
     HuAudFXPlay(0x2DE);
-    HuParticleFlagSet(cam, 0, 1);
-    for (spd = 0.0f; spd <= 30.0f; spd += 1.0f) {
-        ang += spd;
-        if (ang > 360.0f) {
-            ang -= 360.0f;
+    HuParticleFlagSet(sparkle, 0, 1);
+    for (speed = 0.0f; speed <= 30.0f; speed += 1.0f) {
+        angle += speed;
+        if (angle > 360.0f) {
+            angle -= 360.0f;
         }
-        D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-        D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
+        opDuelTutorial_SceneModel->rot.x = sindf(angle);
+        opDuelTutorial_SceneModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    for (spd = 30.0f, i = 0; i < 30; i++) {
-        ang += spd;
-        if (ang > 360.0f) {
-            ang -= 360.0f;
+    for (speed = 30.0f, i = 0; i < 30; i++) {
+        angle += speed;
+        if (angle > 360.0f) {
+            angle -= 360.0f;
         }
-        D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-        D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
+        opDuelTutorial_SceneModel->rot.x = sindf(angle);
+        opDuelTutorial_SceneModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
     while (TRUE) {
-        ang += spd;
-        if (ang > 360.0f) {
-            ang -= 360.0f;
+        angle += speed;
+        if (angle > 360.0f) {
+            angle -= 360.0f;
         }
-        D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-        D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
+        opDuelTutorial_SceneModel->rot.x = sindf(angle);
+        opDuelTutorial_SceneModel->rot.z = cosdf(angle);
         HuPrcVSleep();
-        if (first == 0) {
-            if (ang >= 250.0f && ang <= 290.0f) {
+        if (flag == 0) {
+            if (angle >= 250.0f && angle <= 290.0f) {
                 break;
             }
         } else {
-            if (ang >= 70.0f && ang <= 110.0f) {
+            if (angle >= 70.0f && angle <= 110.0f) {
                 break;
             }
         }
     }
-    for (spd = 30.0f; spd > 3.0f; spd -= 1.04f) {
-        ang += spd;
-        if (ang > 360.0f) {
-            ang -= 360.0f;
+    for (speed = 30.0f; speed > 3.0f; speed -= 1.04f) {
+        angle += speed;
+        if (angle > 360.0f) {
+            angle -= 360.0f;
         }
-        D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-        D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
+        opDuelTutorial_SceneModel->rot.x = sindf(angle);
+        opDuelTutorial_SceneModel->rot.z = cosdf(angle);
         HuPrcVSleep();
     }
-    ang = 0.0f;
-    D_80108C1C_opdueltutorial->rot.x = sindf(ang);
-    D_80108C1C_opdueltutorial->rot.z = cosdf(ang);
-    HuParticleFlagSet(cam, 1, 0);
+    angle = 0.0f;
+    opDuelTutorial_SceneModel->rot.x = sindf(angle);
+    opDuelTutorial_SceneModel->rot.z = cosdf(angle);
+    HuParticleFlagSet(sparkle, 1, 0);
     HuPrcSleep(20);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2507, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[6]);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[0]);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    func_800EB7BC_name_81(&D_80108C14_opdueltutorial[0]->player_obj->rot);
-    MBDMotionSet(D_80108C14_opdueltutorial[0]->player_obj, 3, 0);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2507, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[6]);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[0]);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    func_800EB7BC_name_81(&opDuelTutorial_Players[0]->player_obj->rot);
+    MBDMotionSet(opDuelTutorial_Players[0]->player_obj, 3, 0);
     CharFXPlayPlayer(0x274, 0);
     func_800F6390_name_81();
     {
@@ -674,101 +582,101 @@ void func_80106BF0_opdueltutorial(void) {
     }
     func_800F7458_name_81(0, 0.0f, 0.0f);
     func_800F7458_name_81(1, 0.0f, 0.0f);
-    D_80108930_opdueltutorial = 1;
+    opDuelTutorial_HudCreatedF = 1;
     func_800F79E8_name_81(0);
-    func_800EFABC_name_81(D_80108C14_opdueltutorial[0]->player_obj);
+    func_800EFABC_name_81(opDuelTutorial_Players[0]->player_obj);
     HuPrcSleep(10);
-    MBDMotionSet(D_80108C14_opdueltutorial[0]->player_obj, 0, 2);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2508, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[3]);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[0]);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    func_800EB7BC_name_81(&D_80108C14_opdueltutorial[1]->player_obj->rot);
-    MBDMotionSet(D_80108C14_opdueltutorial[1]->player_obj, 3, 0);
+    MBDMotionSet(opDuelTutorial_Players[0]->player_obj, 0, 2);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2508, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[3]);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[0]);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    func_800EB7BC_name_81(&opDuelTutorial_Players[1]->player_obj->rot);
+    MBDMotionSet(opDuelTutorial_Players[1]->player_obj, 3, 0);
     CharFXPlayPlayer(0x274, 1);
     func_800F79E8_name_81(1);
-    func_800EFABC_name_81(D_80108C14_opdueltutorial[1]->player_obj);
+    func_800EFABC_name_81(opDuelTutorial_Players[1]->player_obj);
     HuPrcSleep(10);
-    MBDMotionSet(D_80108C14_opdueltutorial[1]->player_obj, 0, 2);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[6]);
+    MBDMotionSet(opDuelTutorial_Players[1]->player_obj, 0, 2);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[6]);
     HuAudFXPlay(0x2E3);
-    omDelObj(obj);
-    HuParticleFlagSet(cam, 0, 1);
-    while (D_80108C1C_opdueltutorial->velocity.x < 800.0f) {
-        D_80108C1C_opdueltutorial->velocity.x += 10.0f;
-        HuParticleEmitterPosSet(cam, D_80108C1C_opdueltutorial->coords.x, D_80108C1C_opdueltutorial->velocity.x - 50.0f, D_80108C1C_opdueltutorial->coords.z);
+    omDelObj(bob);
+    HuParticleFlagSet(sparkle, 0, 1);
+    while (opDuelTutorial_SceneModel->velocity.x < 800.0f) {
+        opDuelTutorial_SceneModel->velocity.x += 10.0f;
+        HuParticleEmitterPosSet(sparkle, opDuelTutorial_SceneModel->coords.x, opDuelTutorial_SceneModel->velocity.x - 50.0f, opDuelTutorial_SceneModel->coords.z);
         HuPrcVSleep();
     }
-    HuParticleFlagSet(cam, 1, 0);
-    func_8010610C_opdueltutorial(D_80108C28_opdueltutorial->omObj1->model[0], D_80108C30_opdueltutorial[0]);
+    HuParticleFlagSet(sparkle, 1, 0);
+    opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[0]);
     HuPrcSleep(10);
     {
         s32 ids[] = { 0x25, 0x0C, 0x09, 0x0A, 0x26, 0x0B, 0x2C, 0x24 };
         s32 fx[] = { 0x25A, 0x25B, 0x298, 0x257, 0x256, 0x25D, 0x2A4, 0x2A3 };
 
         for (i = 0; i < 2; i++) {
-            D_80108C20_opdueltutorial[i] = func_800D8010_name_81(ids[GwPlayer[i].chr], D_80108B74_opdueltutorial[GwPlayer[i].chr]);
-            HuVecCopy3F(&D_80108C20_opdueltutorial[i]->coords, &D_80108A04_opdueltutorial[i]);
+            opDuelTutorial_Partners[i] = func_800D8010_name_81(ids[GwPlayer[i].chr], opDuelTutorial_PartnerMotions[GwPlayer[i].chr]);
+            HuVecCopy3F(&opDuelTutorial_Partners[i]->coords, &opDuelTutorial_PartnerStartPos[i]);
             HuAudFXPlay(fx[GwPlayer[i].chr]);
         }
     }
-    MBDMotionSet(D_80108C20_opdueltutorial[0], 0, 2);
-    MBDMotionSet(D_80108C20_opdueltutorial[1], 0, 2);
+    MBDMotionSet(opDuelTutorial_Partners[0], 0, 2);
+    MBDMotionSet(opDuelTutorial_Partners[1], 0, 2);
     while (TRUE) {
-        first = func_800EFE8C_name_81(D_80108C20_opdueltutorial[0], &D_80108A1C_opdueltutorial[0], 20.0f);
-        if (func_800EFE8C_name_81(D_80108C20_opdueltutorial[1], &D_80108A1C_opdueltutorial[1], 20.0f) != 0 && first != 0) {
+        flag = func_800EFE8C_name_81(opDuelTutorial_Partners[0], &opDuelTutorial_PartnerStopPos[0], 20.0f);
+        if (func_800EFE8C_name_81(opDuelTutorial_Partners[1], &opDuelTutorial_PartnerStopPos[1], 20.0f) != 0 && flag != 0) {
             break;
         }
         HuPrcVSleep();
     }
     func_800EB7BC_name_81(&rot[0]);
     func_800EB7BC_name_81(&rot[1]);
-    func_800EBC60_name_81(&D_80108C20_opdueltutorial[0]->rot, &rot[0], &D_80108C20_opdueltutorial[0]->rot, 10);
-    func_800EBC60_name_81(&D_80108C20_opdueltutorial[1]->rot, &rot[1], &D_80108C20_opdueltutorial[1]->rot, 10);
+    func_800EBC60_name_81(&opDuelTutorial_Partners[0]->rot, &rot[0], &opDuelTutorial_Partners[0]->rot, 10);
+    func_800EBC60_name_81(&opDuelTutorial_Partners[1]->rot, &rot[1], &opDuelTutorial_Partners[1]->rot, 10);
     HuPrcSleep(10);
-    MBDMotionSet(D_80108C20_opdueltutorial[0], -1, 2);
-    MBDMotionSet(D_80108C20_opdueltutorial[1], -1, 2);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x2509, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    MBDVecDirGet(&D_80108C14_opdueltutorial[0]->player_obj->coords, &D_80108C14_opdueltutorial[1]->player_obj->coords, &rot[0]);
-    MBDVecDirGet(&D_80108C14_opdueltutorial[1]->player_obj->coords, &D_80108C14_opdueltutorial[0]->player_obj->coords, &rot[1]);
-    func_800EBC60_name_81(&D_80108C14_opdueltutorial[0]->player_obj->rot, &rot[0], &D_80108C14_opdueltutorial[0]->player_obj->rot, 5);
-    func_800EBC60_name_81(&D_80108C14_opdueltutorial[1]->player_obj->rot, &rot[1], &D_80108C14_opdueltutorial[1]->player_obj->rot, 5);
+    MBDMotionSet(opDuelTutorial_Partners[0], -1, 2);
+    MBDMotionSet(opDuelTutorial_Partners[1], -1, 2);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x2509, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    MBDVecDirGet(&opDuelTutorial_Players[0]->player_obj->coords, &opDuelTutorial_Players[1]->player_obj->coords, &rot[0]);
+    MBDVecDirGet(&opDuelTutorial_Players[1]->player_obj->coords, &opDuelTutorial_Players[0]->player_obj->coords, &rot[1]);
+    func_800EBC60_name_81(&opDuelTutorial_Players[0]->player_obj->rot, &rot[0], &opDuelTutorial_Players[0]->player_obj->rot, 5);
+    func_800EBC60_name_81(&opDuelTutorial_Players[1]->player_obj->rot, &rot[1], &opDuelTutorial_Players[1]->player_obj->rot, 5);
     HuPrcSleep(5);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x250A, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x250A, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
     {
         s32 choice[2];
 
         choice[0] = 0;
         choice[1] = 0;
-        w0 = func_800E1824_name_81(0x14, 0xAE, 1);
-        w1 = func_800E1824_name_81(0x15, 0xBC, 1);
+        win0 = func_800E1824_name_81(0x14, 0xAE, 1);
+        win1 = func_800E1824_name_81(0x15, 0xBC, 1);
         HuPrcSleep(20);
         choice[0] = 1;
         choice[1] = 2;
-        func_800E1854_minigame(w0);
-        func_800E1854_minigame(w1);
-        MBDMotionSet(D_80108C20_opdueltutorial[0], 0, 2);
-        MBDMotionSet(D_80108C20_opdueltutorial[1], 0, 2);
-        MBDVecDirGet(&D_80108C20_opdueltutorial[0]->coords, &D_80108A34_opdueltutorial[(choice[0] - 1) * 2], &D_80108C20_opdueltutorial[0]->rot);
-        MBDVecDirGet(&D_80108C20_opdueltutorial[1]->coords, &D_80108A34_opdueltutorial[(choice[1] - 1) * 2 + 1], &D_80108C20_opdueltutorial[1]->rot);
-        func_800EBF2C_name_81(&D_80108C20_opdueltutorial[0]->coords, &D_80108A34_opdueltutorial[(choice[0] - 1) * 2], &D_80108C20_opdueltutorial[0]->coords, 20);
-        func_800EBF2C_name_81(&D_80108C20_opdueltutorial[1]->coords, &D_80108A34_opdueltutorial[(choice[1] - 1) * 2 + 1], &D_80108C20_opdueltutorial[1]->coords, 20);
+        func_800E1854_minigame(win0);
+        func_800E1854_minigame(win1);
+        MBDMotionSet(opDuelTutorial_Partners[0], 0, 2);
+        MBDMotionSet(opDuelTutorial_Partners[1], 0, 2);
+        MBDVecDirGet(&opDuelTutorial_Partners[0]->coords, &opDuelTutorial_PartnerSlotPos[(choice[0] - 1) * 2], &opDuelTutorial_Partners[0]->rot);
+        MBDVecDirGet(&opDuelTutorial_Partners[1]->coords, &opDuelTutorial_PartnerSlotPos[(choice[1] - 1) * 2 + 1], &opDuelTutorial_Partners[1]->rot);
+        func_800EBF2C_name_81(&opDuelTutorial_Partners[0]->coords, &opDuelTutorial_PartnerSlotPos[(choice[0] - 1) * 2], &opDuelTutorial_Partners[0]->coords, 20);
+        func_800EBF2C_name_81(&opDuelTutorial_Partners[1]->coords, &opDuelTutorial_PartnerSlotPos[(choice[1] - 1) * 2 + 1], &opDuelTutorial_Partners[1]->coords, 20);
         HuPrcSleep(20);
-        MBDVecDirGet(&D_80108C20_opdueltutorial[0]->coords, &D_80108C14_opdueltutorial[1]->player_obj->coords, &rot[0]);
-        MBDVecDirGet(&D_80108C20_opdueltutorial[1]->coords, &D_80108C14_opdueltutorial[0]->player_obj->coords, &rot[1]);
-        func_800EBC60_name_81(&D_80108C20_opdueltutorial[0]->rot, &rot[0], &D_80108C20_opdueltutorial[0]->rot, 10);
-        func_800EBC60_name_81(&D_80108C20_opdueltutorial[1]->rot, &rot[1], &D_80108C20_opdueltutorial[1]->rot, 10);
+        MBDVecDirGet(&opDuelTutorial_Partners[0]->coords, &opDuelTutorial_Players[1]->player_obj->coords, &rot[0]);
+        MBDVecDirGet(&opDuelTutorial_Partners[1]->coords, &opDuelTutorial_Players[0]->player_obj->coords, &rot[1]);
+        func_800EBC60_name_81(&opDuelTutorial_Partners[0]->rot, &rot[0], &opDuelTutorial_Partners[0]->rot, 10);
+        func_800EBC60_name_81(&opDuelTutorial_Partners[1]->rot, &rot[1], &opDuelTutorial_Partners[1]->rot, 10);
         HuPrcSleep(10);
-        MBDMotionSet(D_80108C20_opdueltutorial[0], -1, 2);
-        MBDMotionSet(D_80108C20_opdueltutorial[1], -1, 2);
+        MBDMotionSet(opDuelTutorial_Partners[0], -1, 2);
+        MBDMotionSet(opDuelTutorial_Partners[1], -1, 2);
         func_800F8418_name_81(0, D_80101960[GwPlayer[0].chr], choice[0] - 1);
         func_800F79DC_name_81(0);
         if (choice[0] == 1) {
@@ -801,77 +709,84 @@ void func_80106BF0_opdueltutorial(void) {
         }
     }
     func_800F79DC_name_81(1);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x250B, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x250B, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
     func_800F7228_name_81(0, 10, 1);
     func_800F7228_name_81(1, 10, 0);
-    func_800EB7BC_name_81(&D_80108C14_opdueltutorial[0]->player_obj->rot);
-    func_800EB7BC_name_81(&D_80108C14_opdueltutorial[1]->player_obj->rot);
-    MBDMotionSet(D_80108C14_opdueltutorial[0]->player_obj, 4, 0);
-    MBDMotionSet(D_80108C14_opdueltutorial[1]->player_obj, 4, 0);
+    func_800EB7BC_name_81(&opDuelTutorial_Players[0]->player_obj->rot);
+    func_800EB7BC_name_81(&opDuelTutorial_Players[1]->player_obj->rot);
+    MBDMotionSet(opDuelTutorial_Players[0]->player_obj, 4, 0);
+    MBDMotionSet(opDuelTutorial_Players[1]->player_obj, 4, 0);
     HuPrcSleep(60);
-    MBDMotionShiftSet(D_80108C14_opdueltutorial[0]->player_obj, 0, 0, 5, 2);
-    MBDMotionShiftSet(D_80108C14_opdueltutorial[1]->player_obj, 0, 0, 5, 2);
-    HuWinMesSet(D_80108C2C_opdueltutorial, 0x250C, -1, -1);
-    HuWinStyledOpen(D_80108C2C_opdueltutorial, 1);
-    func_800EF754_name_81(D_80108C2C_opdueltutorial);
-    HuWinStyledClose(D_80108C2C_opdueltutorial, 1);
-    HuWinStyledKill(D_80108C2C_opdueltutorial);
+    MBDMotionShiftSet(opDuelTutorial_Players[0]->player_obj, 0, 0, 5, 2);
+    MBDMotionShiftSet(opDuelTutorial_Players[1]->player_obj, 0, 0, 5, 2);
+    HuWinMesSet(opDuelTutorial_HostWin, 0x250C, -1, -1);
+    HuWinStyledOpen(opDuelTutorial_HostWin, 1);
+    func_800EF754_name_81(opDuelTutorial_HostWin);
+    HuWinStyledClose(opDuelTutorial_HostWin, 1);
+    HuWinStyledKill(opDuelTutorial_HostWin);
 }
 
-void func_80108774_opdueltutorial(void) {
-    func_801062E0_opdueltutorial();
-    func_80106BF0_opdueltutorial();
+// Plays the intro and the explanation, then asks to leave.
+void opDuelTutorial_MainProc(void) {
+    opDuelTutorial_ExecIntro();
+    opDuelTutorial_ExecExplanation();
     D_800D530C_main = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_801087B4_opdueltutorial(void) {
+// Frees everything and leaves once the fade has finished.
+void opDuelTutorial_ExitAfterFade(void) {
     if (WipeStatGet() == 0) {
-        func_80108908_opdueltutorial();
-        func_80108880_opdueltutorial();
+        opDuelTutorial_CloseBack();
+        opDuelTutorial_CloseBoard();
         HuWinAllKill();
-        if (D_80108930_opdueltutorial != 0) {
+        if (opDuelTutorial_HudCreatedF != 0) {
             func_800F64FC_name_81();
         }
         omOvlReturnEx(1);
     }
 }
 
-void func_80108810_opdueltutorial(omObjData *obj) {
+// Waits for D_800D530C_main, then starts the fade.
+void opDuelTutorial_CheckExit(omObjData *exitObj) {
     if (D_800D530C_main != 0) {
         WipeCreateOut(2, 20);
-        obj->func = (void *)func_801087B4_opdueltutorial;
+        exitObj->func = (void *)opDuelTutorial_ExitAfterFade;
     }
 }
 
-void func_80108854_opdueltutorial(void) {
+// Sets up the shared board systems.
+void opDuelTutorial_InitBoard(void) {
     func_800D7EB8_name_81();
     func_800F3F4C_name_81();
     func_800F4300_name_81();
 }
 
-void func_80108880_opdueltutorial(void) {
+// Frees the shared board systems.
+void opDuelTutorial_CloseBoard(void) {
     func_800F4030_name_81();
     func_800D7F0C_name_81();
     func_800F4314_name_81();
-    if (D_80108934_opdueltutorial != NULL) {
-        omDelPrcObj(D_80108934_opdueltutorial);
+    if (opDuelTutorial_ExtraProc != NULL) {
+        omDelPrcObj(opDuelTutorial_ExtraProc);
     }
 }
 
-void func_801088C4_opdueltutorial(void) {
+// Sets up the camera, light and background.
+void opDuelTutorial_InitView(void) {
     Hu3DCamInit(1);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     func_800E4F50_name_81(hvq_data_ROM_START);
     MBDBackLoad(30);
 }
 
-void func_80108908_opdueltutorial() {
+// Frees the background.
+void opDuelTutorial_CloseBack() {
     MBDBackKill();
     MBDBackClose();
 }

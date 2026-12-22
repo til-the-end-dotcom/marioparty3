@@ -1,4 +1,5 @@
 #include "common.h"
+#include "storyDebug.h"
 
 #define DEFAULT_X_POS 24
 #define DEFAULT_Y_POS 16
@@ -12,15 +13,8 @@ RectF ScissorDimensions = { 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT };
 s16 StringBufferIndex = 0; // only used once and never written to?
 u16 TextYPos = DEFAULT_Y_POS;
 
-extern s32 fontcolor;
-extern u8 D_801068C0_storydebug[512];
-
-void func_80106108_storydebug(omObjData *);
-void func_80106134_storydebug(void);
-void func_80105C6C_storydebug(s16 arg0);
-void func_801062A0_storydebug(void);
-
-void func_801059D0_storydebug(void) {
+// Sets up the camera and lights and starts the story data screen.
+void storyDebug_Init(void) {
     omInitObjMan(10, 10);
     omSysObjInit();
     Hu3DCamInit(1);
@@ -29,51 +23,54 @@ void func_801059D0_storydebug(void) {
     HmfLightColorSet(0, 120, 120, 120);
     HmfLightColorSet(1, 64, 64, 96);
     HmfLightDirSet(1, -100.0f, 100.0f, 100.0f);
-    omAddPrcObj(func_80106134_storydebug, 0xE000, 0, 0);
-    omAddObj(0x500, 0, 0, -1, func_80106108_storydebug);
+    omAddPrcObj(storyDebug_StoryViewProc, 0xE000, 0, 0);
+    omAddObj(0x500, 0, 0, -1, storyDebug_CheckExit);
     WipeCreateIn(0, 0);
 }
 
-void func_80105A98_storydebug(void) {
-    s32 var_s2;
+// Prints 16 lines of eight bytes of storyDebug_MemDumpBuf in hex.
+void storyDebug_DrawMemDump(void) {
+    s32 offset;
     s32 i, j;
 
-    var_s2 = StringBufferIndex;
+    offset = StringBufferIndex;
     fontcolor = 15;
 
-    for (i = 0; i < 16 && (i * 8) < ARRAY_COUNT(D_801068C0_storydebug); i++) {
-        sprintf(D_800D5218_main, "%3X:", var_s2);
+    for (i = 0; i < 16 && (i * 8) < ARRAY_COUNT(storyDebug_MemDumpBuf); i++) {
+        sprintf(D_800D5218_main, "%3X:", offset);
         print8(40, (i * 10 + 48), D_800D5218_main);
         for (j = 0; j < 8; j++) {
-            sprintf(D_800D5218_main, "%02X", D_801068C0_storydebug[var_s2 + j]);
+            sprintf(D_800D5218_main, "%02X", storyDebug_MemDumpBuf[offset + j]);
             print8((j * 24 + 80), (i * 10 + 48), D_800D5218_main);
         }
-        var_s2 += 8;
+        offset += 8;
     }
 }
 
-void func_80105BB4_storydebug(void) {
-    s16 var_s1;
+// Shows the data of two players at a time. A switches to the other two.
+void storyDebug_PlayerViewProc(void) {
+    s16 firstPlayer;
     s16 i;
 
-    var_s1 = 0;
+    firstPlayer = 0;
     SLCurBoxNoSet(0);
     SLLoadDuel();
     while (1) {
         HuPrcVSleep();
         if (D_800D5558_main[0] & 0x8000) {
-            var_s1 = (var_s1 == 0) ? 2 : 0;
+            firstPlayer = (firstPlayer == 0) ? 2 : 0;
         }
 
         TextYPos = DEFAULT_Y_POS;
 
-        for (i = var_s1; i < var_s1 + 2; i++) {
-            func_80105C6C_storydebug(i);
+        for (i = firstPlayer; i < firstPlayer + 2; i++) {
+            storyDebug_DrawPlayer(i);
         }
     }
 }
 
-void func_80105C6C_storydebug(s16 playerIndex) {
+// Prints the GwPlayer fields of one player.
+void storyDebug_DrawPlayer(s16 playerIndex) {
     char buffer[256];
 
     fontcolor = 10;
@@ -124,20 +121,22 @@ void func_80105C6C_storydebug(s16 playerIndex) {
     INCREMENT_TEXT_Y_POSITION();
 }
 
-void func_80106108_storydebug(omObjData *arg0) {
+// Leaves the overlay when D_800D530C_main is set.
+void storyDebug_CheckExit(omObjData *obj) {
     if (D_800D530C_main != 0) {
         omOvlReturnEx(1);
     }
 }
 
-void func_80106134_storydebug(void) {
+// Redraws the story data every frame. A clears the arrays and saves.
+void storyDebug_StoryViewProc(void) {
     s16 i, j;
 
     SLCurBoxNoSet(0);
     SLLoadStory();
     while (1) {
         HuPrcVSleep();
-        func_801062A0_storydebug();
+        storyDebug_DrawStory();
         if (D_800D5558_main[0] & 0x8000) {
             for (j = 0; j < ARRAY_COUNT(GwStory.unk3); j++) {
                 GwStory.unk3[j] = 0;
@@ -159,28 +158,29 @@ void func_80106134_storydebug(void) {
     }
 }
 
-void func_801062A0_storydebug(void) {
-    char sp18[0x120];
+// Prints the GwStory fields.
+void storyDebug_DrawStory(void) {
+    char buffer[0x120];
     s16 i, j;
 
     fontcolor = 15;
-    sprintf(sp18, "INDEX:%2X,CHR:%2X,DIF:%2X,LAST:%2X", GwStory.unk0, GwStory.unk1, GwStory.unk2, GwStory.unkF);
-    print8(DEFAULT_X_POS, TextYPos, sp18);
+    sprintf(buffer, "INDEX:%2X,CHR:%2X,DIF:%2X,LAST:%2X", GwStory.unk0, GwStory.unk1, GwStory.unk2, GwStory.unkF);
+    print8(DEFAULT_X_POS, TextYPos, buffer);
     INCREMENT_TEXT_Y_POSITION();
 
     print8(DEFAULT_X_POS, TextYPos, "SC:");
     // iterate over first half of the array
     for (j = 0; j < ARRAY_COUNT(GwStory.unk3) / 2; j++) {
-        sprintf(sp18, "%2X", GwStory.unk3[j]);
-        print8(GET_TEXT_X_POSITION(j), TextYPos, sp18);
+        sprintf(buffer, "%2X", GwStory.unk3[j]);
+        print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 
     INCREMENT_TEXT_Y_POSITION();
 
     // iterate over last half of the array
     for (j = 0; j < ARRAY_COUNT(GwStory.unk3) / 2; j++) {
-        sprintf(sp18, "%2X", GwStory.unk3[j + 6]);
-        print8(GET_TEXT_X_POSITION(j), TextYPos, sp18);
+        sprintf(buffer, "%2X", GwStory.unk3[j + 6]);
+        print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 
     INCREMENT_TEXT_Y_POSITION();
@@ -190,16 +190,16 @@ void func_801062A0_storydebug(void) {
     for (i = 0; i < ARRAY_COUNT_2D_ROWS(GwStory.unk10); i++) {
         // iterate over first half of array
         for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.unk10) / 2; j++) {
-            sprintf(sp18, "%2X", GwStory.unk10[i][j]);
-            print8(GET_TEXT_X_POSITION(j), TextYPos, sp18);
+            sprintf(buffer, "%2X", GwStory.unk10[i][j]);
+            print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
         }
 
         INCREMENT_TEXT_Y_POSITION();
 
         // iterate over last half of array
         for (j = 0; j < ARRAY_COUNT_2D_COLS(GwStory.unk10) / 2; j++) {
-            sprintf(sp18, "%2X", GwStory.unk10[i][j + 6]);
-            print8(GET_TEXT_X_POSITION(j), TextYPos, sp18);
+            sprintf(buffer, "%2X", GwStory.unk10[i][j + 6]);
+            print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
         }
 
         INCREMENT_TEXT_Y_POSITION();
@@ -208,8 +208,8 @@ void func_801062A0_storydebug(void) {
     print8(DEFAULT_X_POS, TextYPos, "HL:");
 
     for (j = 0; j < ARRAY_COUNT(GwStory.unk58); j++) {
-        sprintf(sp18, "%2X", GwStory.unk58[j]);
-        print8(GET_TEXT_X_POSITION(j), TextYPos, sp18);
+        sprintf(buffer, "%2X", GwStory.unk58[j]);
+        print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 
     INCREMENT_TEXT_Y_POSITION();
@@ -217,8 +217,8 @@ void func_801062A0_storydebug(void) {
     print8(DEFAULT_X_POS, TextYPos, "HD:");
 
     for (j = 0; j < ARRAY_COUNT(GwStory.unk5E); j++) {
-        sprintf(sp18, "%2X", GwStory.unk5E[j]);
-        print8(GET_TEXT_X_POSITION(j), TextYPos, sp18);
+        sprintf(buffer, "%2X", GwStory.unk5E[j]);
+        print8(GET_TEXT_X_POSITION(j), TextYPos, buffer);
     }
 
     INCREMENT_TEXT_Y_POSITION();

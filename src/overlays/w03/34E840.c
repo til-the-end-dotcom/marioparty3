@@ -106,8 +106,8 @@ void MB3Ev_StarGuideIn(void) {
     s32 i;
 
     HuAudFXPlay(0x11B);
-    mb3ev_StarGuideInMdl = MBModelCreate(0x3A, NULL);
-    model = mb3ev_StarGuideInMdl;
+    mb3ev_StarGuideInModel = MBModelCreate(0x3A, NULL);
+    model = mb3ev_StarGuideInModel;
     HuAuraCreateDefault(model->omObj1->model[0]);
     model->flags |= 4;
     MBModelCameraFace(model);
@@ -197,8 +197,8 @@ void MB3Ev_StarMapView(void) {
     HuAudSeqPlay(0x12);
     MBGuideFaceCreate(guide->obj, 2, 0xF, 0xA007E);
     MBPlayerMapModelSet();
-    MBModelDispOff(mb3_StarGuideMdl[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
-    MBModelDispOff(mb3_StarGuideMdl[GwSystem.boardData.halfWordBytes[0]]);
+    MBModelDispOff(mb3_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    MBModelDispOff(mb3_StarGuideModel[GwSystem.boardData.halfWordBytes[0]]);
     WipeCreateIn(2, 0x10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
@@ -280,10 +280,10 @@ void MB3Ev_StarMapView(void) {
     HuPrcSleep(0x11);
     D_800A12D4_main = 1;
     MBPlayerMapModelReset();
-    HuAuraKill(mb3ev_StarGuideInMdl->omObj1->model[0]);
-    MBModelKill(mb3ev_StarGuideInMdl);
-    MBModelDispOn(mb3_StarGuideMdl[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
-    MBModelDispOn(mb3_StarGuideMdl[GwSystem.boardData.halfWordBytes[0]]);
+    HuAuraKill(mb3ev_StarGuideInModel->omObj1->model[0]);
+    MBModelKill(mb3ev_StarGuideInModel);
+    MBModelDispOn(mb3_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    MBModelDispOn(mb3_StarGuideModel[GwSystem.boardData.halfWordBytes[0]]);
     MBGuideKill(guide);
     MBExit();
     omOvlReturnEx(1);
@@ -455,7 +455,7 @@ s32 MB3_ComShopItemChoice(u8 *enabled) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -511,7 +511,7 @@ s32 MB3_ComShopEnterChoice(void) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -616,7 +616,7 @@ void MB3_ComTeresaTargetCalc(void) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             target = byRank[i];
             if ((target != current) && (GwPlayer[target].star != 0)) {
-                mb3_ComTeresaPlayer = target;
+                mb3_ComTeresaTarget = target;
                 break;
             }
         }
@@ -624,7 +624,7 @@ void MB3_ComTeresaTargetCalc(void) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             target = byRank[i];
             if ((target != current) && (GwPlayer[target].coin >= 5)) {
-                mb3_ComTeresaPlayer = target;
+                mb3_ComTeresaTarget = target;
                 break;
             }
         }
@@ -643,7 +643,7 @@ s32 MB3_ComTeresaChoice(u8 *enabled, s32 menuType, s32 noCancel) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -652,7 +652,7 @@ s32 MB3_ComTeresaChoice(u8 *enabled, s32 menuType, s32 noCancel) {
                     MB3_ComTeresaTargetCalc();
                     presses = mb3_ComTeresaType + 1;
                 } else {
-                    presses = mb3_ComTeresaPlayer + 1;
+                    presses = mb3_ComTeresaTarget + 1;
                 }
                 inputs[GwPlayer[GwSystem.current_player_index].pad] = 0x400;
             } else {
@@ -856,7 +856,7 @@ extern s16 mb3_StarGuideMapPos[][2];
 void MB3_StarGuideCreate(s16 place) {
     Object *obj;
 
-    if (mb3_StarGuideMdl[place] != NULL) {
+    if (mb3_StarGuideModel[place] != NULL) {
         return;
     }
     obj = MBModelCreate(0x3A, NULL);
@@ -868,11 +868,11 @@ void MB3_StarGuideCreate(s16 place) {
     if (mb3_StarGuideBaseMdl == NULL) {
         mb3_StarGuideBaseMdl = obj;
     }
-    mb3_StarGuideMdl[place] = obj;
+    mb3_StarGuideModel[place] = obj;
     obj->flags |= 2;
     HuVecCopyXYZ(&obj->scale, 0.6f, 0.6f, 0.6f);
     obj->velocity.x = 10.0f;
-    mb3_StarGuideFloatProc[place] = MBModelFloatCreate(obj, 6.0f, 2.0f);
+    mb3_StarGuideEffProc[place] = MBModelFloatCreate(obj, 6.0f, 2.0f);
     HuVecCopy3F(&obj->coords, &MBMasuGet(mb3_StarGuideObjMasu[place])->coords);
     GwSystem.boardData.halfWordBytes[1] = MBMapFullIconObjAdd(0xB, obj, mb3_StarGuideMapPos[place][0], mb3_StarGuideMapPos[place][1]);
 }
@@ -882,9 +882,9 @@ void MB3_StarGuideKill(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (mb3_StarGuideFloatProc[i] != NULL) {
-            omDelPrcObj(mb3_StarGuideFloatProc[i]);
-            mb3_StarGuideFloatProc[i] = NULL;
+        if (mb3_StarGuideEffProc[i] != NULL) {
+            omDelPrcObj(mb3_StarGuideEffProc[i]);
+            mb3_StarGuideEffProc[i] = NULL;
         }
     }
 }
@@ -895,8 +895,8 @@ void MB3_StarGuideCreateAll(void) {
 
     mb3_StarGuideBaseMdl = 0;
     for (i = 0; i < 8; i++) {
-        mb3_StarGuideMdl[i] = 0;
-        mb3_StarGuideFloatProc[i] = 0;
+        mb3_StarGuideModel[i] = 0;
+        mb3_StarGuideEffProc[i] = 0;
         MBKinokoEffKillHookSet(MB3_StarGuideKill);
         if (GWBoardFlagCheck(mb3_StarGuideFlag[i]) == 0) {
             MB3_StarGuideCreate(i);
@@ -911,32 +911,32 @@ void MB3_StarGuideCreateAll(void) {
 void MB3_TeresaGuideCreate(s16 teresaNo) {
     Object *obj;
 
-    if (mb3_TeresaGuideMdl[teresaNo] != NULL) {
+    if (mb3_TeresaModel[teresaNo] != NULL) {
         return;
     }
-    if (mb3_TeresaGuideBaseMdl == NULL) {
+    if (mb3_TeresaModelBase == NULL) {
         obj = MBModelCreate(0xA, NULL);
         Hu3DModelColorChangeInit(obj->omObj1->model[0]);
         Hu3DModelColorChangeInit(obj->omObj2->model[0]);
-        mb3_TeresaGuideBaseMdl = obj;
+        mb3_TeresaModelBase = obj;
     } else {
-        obj = MBModelLinkCreate(mb3_TeresaGuideBaseMdl);
+        obj = MBModelLinkCreate(mb3_TeresaModelBase);
     }
     MBModelDispOff(obj);
-    mb3_TeresaGuideMdl[teresaNo] = obj;
+    mb3_TeresaModel[teresaNo] = obj;
     obj->flags |= 2;
     obj->velocity.x = 15.0f;
-    HuVecCopy3F(&obj->coords, &MBMasuGet(mb3_TeresaGuideMasu[teresaNo])->coords);
-    MBMapFullIconObjAdd(0xA, obj, mb3_TeresaGuideMapPos[teresaNo][0], mb3_TeresaGuideMapPos[teresaNo][1]);
+    HuVecCopy3F(&obj->coords, &MBMasuGet(mb3_TeresaMasu[teresaNo])->coords);
+    MBMapFullIconObjAdd(0xA, obj, mb3_TeresaMapIconOfs[teresaNo][0], mb3_TeresaMapIconOfs[teresaNo][1]);
 }
 
 // Creates the board's Boo.
 void MB3_TeresaGuideCreateAll(void) {
     s32 i;
 
-    mb3_TeresaGuideBaseMdl = 0;
+    mb3_TeresaModelBase = 0;
     for (i = 0; i < 1; i++) {
-        mb3_TeresaGuideMdl[i] = 0;
+        mb3_TeresaModel[i] = 0;
         MB3_TeresaGuideCreate(i);
     }
 }
@@ -1002,26 +1002,26 @@ void MB3_KeyGateCreate(s16 gateNo) {
     SpaceData *space;
     char pad[4];
 
-    if (mb3_GateMdl[gateNo] == NULL) {
-        if (mb3_GateBaseMdl == NULL) {
-            obj = MBModelCreate(mb3_GateMdlTbl[GwSystem.current_board_index][0],
-                                mb3_GateMotTbl[GwSystem.current_board_index]);
+    if (mb3_KeyGateModel[gateNo] == NULL) {
+        if (mb3_KeyGateModelBase == NULL) {
+            obj = MBModelCreate(mb3_KeyGateModelByBoard[GwSystem.current_board_index][0],
+                                mb3_KeyGateMotionByBoard[GwSystem.current_board_index]);
             MBModelTempAllocFree(obj);
-            mb3_GateBaseMdl = obj;
+            mb3_KeyGateModelBase = obj;
         } else {
-            obj = MBModelLinkCreate(mb3_GateBaseMdl);
+            obj = MBModelLinkCreate(mb3_KeyGateModelBase);
         }
-        mb3_GateMdl[gateNo] = obj;
+        mb3_KeyGateModel[gateNo] = obj;
         obj->flags |= 2;
         Hu3DMotionAttrChange(obj->omObj1->model[0], 2, 1);
-        HuVecCopy3F(&obj->coords, &MBMasuGet(mb3_GateMasu[gateNo])->coords);
+        HuVecCopy3F(&obj->coords, &MBMasuGet(mb3_KeyGateMasu[gateNo])->coords);
 
-        space = MBMasuGet(mb3_GateDirMasu[gateNo][0]);
-        MBVecDirGet(&MBMasuGet(mb3_GateDirMasu[gateNo][1])->coords,
+        space = MBMasuGet(mb3_KeyGateDirMasu[gateNo][0]);
+        MBVecDirGet(&MBMasuGet(mb3_KeyGateDirMasu[gateNo][1])->coords,
                     &space->coords, &obj->rot);
         MBMapFullIconObjAdd(0xC, obj,
-                                   mb3_GateMapPos[gateNo][0],
-                                   mb3_GateMapPos[gateNo][1]);
+                                   mb3_KeyGateModelIconOfs[gateNo][0],
+                                   mb3_KeyGateModelIconOfs[gateNo][1]);
     }
 }
 
@@ -1029,30 +1029,30 @@ void MB3_KeyGateCreate(s16 gateNo) {
 void MB3_GateCreateAll(void) {
     s32 i;
 
-    mb3_GateBaseMdl = NULL;
+    mb3_KeyGateModelBase = NULL;
     for (i = 0; i < 2; i++) {
-        mb3_GateMdl[i] = 0;
+        mb3_KeyGateModel[i] = 0;
         MB3_KeyGateCreate(i);
     }
 }
 
 // Process that plays the second gate opening sound after a delay.
 void MB3Ev_KeyGateSoundProc(void) {
-    HuPrcSleep(mb3_GateLateSfxDelay[GwSystem.current_board_index]);
-    HuAudFXPlay((s16)mb3_GateLateSfx[GwSystem.current_board_index]);
+    HuPrcSleep(mb3_KeyGateOpenSfx2Delay[GwSystem.current_board_index]);
+    HuAudFXPlay((s16)mb3_KeyGateOpenSfx2[GwSystem.current_board_index]);
     omDelPrcObj(NULL);
 }
 
 // Opens gate `gateNo`. `side` picks the side it is opened from.
 void MB3Ev_KeyGateOpen(s32 gateNo, s32 side) {
-    MBMotionSet(mb3_GateMdl[gateNo], (side - 1), 0);
-    Hu3DMotionAttrChange(mb3_GateMdl[gateNo]->omObj1->model[0], 5, 0);
+    MBMotionSet(mb3_KeyGateModel[gateNo], (side - 1), 0);
+    Hu3DMotionAttrChange(mb3_KeyGateModel[gateNo]->omObj1->model[0], 5, 0);
 
-    if (mb3_GateOpenSfx[GwSystem.current_board_index] != -1) {
-        HuAudFXPlay(mb3_GateOpenSfx[GwSystem.current_board_index]);
+    if (mb3_KeyGateOpenSfx[GwSystem.current_board_index] != -1) {
+        HuAudFXPlay(mb3_KeyGateOpenSfx[GwSystem.current_board_index]);
     }
 
-    if (mb3_GateLateSfx[GwSystem.current_board_index] != -1) {
+    if (mb3_KeyGateOpenSfx2[GwSystem.current_board_index] != -1) {
         omAddPrcObj(MB3Ev_KeyGateSoundProc, 0x1000U, 0, 0);
     }
 }
@@ -1075,10 +1075,10 @@ void MB3Ev_KeyGateCloseProc(void) {
             break;
     }
 
-    Hu3DMotionAttrChange(mb3_GateMdl[gateNo]->omObj1->model[0], 1, 4);
+    Hu3DMotionAttrChange(mb3_KeyGateModel[gateNo]->omObj1->model[0], 1, 4);
 
-    if (mb3_GateCloseSfx[GwSystem.current_board_index] != -1) {
-        HuAudFXPlay(mb3_GateCloseSfx[GwSystem.current_board_index]);
+    if (mb3_KeyGateCloseSfx[GwSystem.current_board_index] != -1) {
+        HuAudFXPlay(mb3_KeyGateCloseSfx[GwSystem.current_board_index]);
     }
 
     omDelPrcObj(NULL);
@@ -1095,9 +1095,9 @@ void MB3_GateClose(s32 gateNo) {
 void MB3_BankMapIconCreate(void) {
     s32 i;
 
-    mb3_GateBaseMdl = NULL;
+    mb3_KeyGateModelBase = NULL;
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(8, &MBMasuGet(mb3_BankMapMasu[i])->coords, mb3_BankMapPos[i][0], mb3_BankMapPos[i][1]);
+        MBMapFullIconPosAdd(8, &MBMasuGet(mb3_BankMapIconMasu[i])->coords, mb3_BankMapIconOfs[i][0], mb3_BankMapIconOfs[i][1]);
     }
 }
 
@@ -1106,7 +1106,7 @@ void MB3_ShopMapIconCreate(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(9, &MBMasuGet(mb3_ShopMapMasu[i])->coords, mb3_ShopMapPos[i][0], mb3_ShopMapPos[i][1]);
+        MBMapFullIconPosAdd(9, &MBMasuGet(mb3_ShopMapIconMasu[i])->coords, mb3_ShopMapIconOfs[i][0], mb3_ShopMapIconOfs[i][1]);
     }
 }
 
@@ -1127,7 +1127,7 @@ s32 MB3_StarAheadCheck(s16 *list) {
     return found;
 }
 
-const u8 mb3_PadBitTbl[] = { 1, 2, 4, 8, 0, 0, 0, 0 };
+const u8 mb3ev_ChoicePadBit[] = { 1, 2, 4, 8, 0, 0, 0, 0 };
 
 extern s16 mb3ev_StarAheadList1[];
 extern s16 mb3ev_StarAheadList2[];
@@ -1545,7 +1545,7 @@ s32 MB3Ev_YesNoChoiceGet(s32 comChoice) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -1717,7 +1717,7 @@ s32 MB3Ev_ChoiceGet(s32 comRule, s32 comChoice) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3_PadBitTbl;
+    *(Unk4Bytes *)padBits = *(Unk4Bytes *)mb3ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -1895,7 +1895,7 @@ void MB3Ev_StarMasu(void) {
         HuPrcChildWait();
         HuPrcSleep(20);
         HuAudFXPlay(0x19C);
-        star = mb3_StarGuideMdl[GwSystem.boardData.halfWordBytes[0]];
+        star = mb3_StarGuideModel[GwSystem.boardData.halfWordBytes[0]];
         for (i = 0xFF; i > 0; i -= 10) {
             Hu3DModelTPLvlSet(star->omObj1->model[0], i);
             Hu3DModelTPLvlSet(star->omObj2->model[0], i);
@@ -2194,9 +2194,9 @@ s32 MB3Ev_ShopItemIndexGet(s32 itemId) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        if (mb3_ShopMenuEnable[i] != 0) {
-            if (mb3_ShopItemTbl[mb3_ShopMenuHost]
-                              [mb3_ShopMenuList][i] == itemId) {
+        if (mb3ev_ShopItemEnabled[i] != 0) {
+            if (mb3ev_ShopItemList[mb3ev_ShopCurShop]
+                              [mb3ev_ShopCurList][i] == itemId) {
                 return i;
             }
         }
@@ -2209,8 +2209,8 @@ s32 MB3_ShopItemNumGet(void) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        if (mb3_ShopItemTbl[mb3_ShopMenuHost]
-                          [mb3_ShopMenuList][i] == -1) {
+        if (mb3ev_ShopItemList[mb3ev_ShopCurShop]
+                          [mb3ev_ShopCurList][i] == -1) {
             break;
         }
     }
@@ -2301,13 +2301,13 @@ void MB3Ev_ShopMasu(void) {
             camMasu = 0x76;
             spaceA = MBMasuGet(0x76);
             spaceB = MBMasuGet(0x6E);
-            mb3_ShopNo = 0;
+            mb3ev_ShopSide = 0;
             break;
         case 0x71:
             camMasu = 0x77;
             spaceA = MBMasuGet(0x77);
             spaceB = MBMasuGet(0x71);
-            mb3_ShopNo = 1;
+            mb3ev_ShopSide = 1;
             break;
         default:
             camMasu = -1;
@@ -2443,10 +2443,10 @@ itemSelect:
             row = mb3_ShopListNoTbl[shopIdx][i][BoardPlayerRankCalc(system->current_player_index)];
             count = 0;
             for (j = 0; j < 7; j++) {
-                if (mb3_ShopItemTbl[shopIdx][row][j] == -1) {
+                if (mb3ev_ShopItemList[shopIdx][row][j] == -1) {
                     continue;
                 }
-                if (mb3_ShopItemTbl[shopIdx][row][j] >= 6) {
+                if (mb3ev_ShopItemList[shopIdx][row][j] >= 6) {
                     break;
                 }
                 enabled[j] = 1;
@@ -2456,10 +2456,10 @@ itemSelect:
             for (; j < 7; j++, i++) {
                 enabled[j] = 1;
                 itemFlags[i][0] = 0;
-                if (mb3_ShopItemTbl[shopIdx][row][j] == -1) {
+                if (mb3ev_ShopItemList[shopIdx][row][j] == -1) {
                     continue;
                 }
-                if (D_80100F94_shared_board[mb3_ShopItemTbl[shopIdx][row][j]] >
+                if (D_80100F94_shared_board[mb3ev_ShopItemList[shopIdx][row][j]] >
                     GwPlayer[system->current_player_index].coin) {
                     enabled[j] = 0;
                     itemFlags[i][0] = 1;
@@ -2474,9 +2474,9 @@ itemSelect:
             MBDlgWinInsertCreate(dlgWin, mb3_ShopListMes[row][slot = shopIdx], (s32)itemFlags[0],
                                  (s32)itemFlags[1], (s32)itemFlags[2], (s32)itemFlags[3], (s32)itemFlags[4]);
             func_800ECAA8_shared_board(0);
-            mb3_ShopMenuHost = slot;
-            mb3_ShopMenuList = row;
-            mb3_ShopMenuEnable = enabled;
+            mb3ev_ShopCurShop = slot;
+            mb3ev_ShopCurList = row;
+            mb3ev_ShopItemEnabled = enabled;
             sel = MB3_ComShopItemChoice(enabled);
             MBDlgWinClose();
             MBDlgWinKill();
@@ -2494,7 +2494,7 @@ itemSelect:
 
             playerObj = player->player_obj;
             i = shopIdx;
-            shopTable = mb3_ShopItemTbl;
+            shopTable = mb3ev_ShopItemList;
             shopItems = shopTable[i];
             itemPtr = (s8 *)(row * 7);
             itemPtr += (s32)shopItems;
@@ -2507,8 +2507,8 @@ itemSelect:
                 item = i + 0x13;
             } else {
                 GwPlayer[system->current_player_index].itemNo[MBItemFindEmpty(system->current_player_index)] =
-                    mb3_ShopItemTbl[shopIdx][row][sel];
-                item = mb3_ShopItemTbl[shopIdx][row][sel];
+                    mb3ev_ShopItemList[shopIdx][row][sel];
+                item = mb3ev_ShopItemList[shopIdx][row][sel];
             }
 
             grp = HuSprGrpCreate(1, 5);
@@ -2531,7 +2531,7 @@ itemSelect:
             }
             HuSprAlphaSet(grp, 0, 0x100);
 
-            if (mb3_ShopItemTbl[shopIdx][row][sel] == 0x13) {
+            if (mb3ev_ShopItemList[shopIdx][row][sel] == 0x13) {
                 while (MBItemFindEmpty(system->current_player_index) != -1) {
                     row2 = mb3_ShopRandomListNoTbl[shopIdx][BoardGetTurnTier(-1)]
                                          [BoardPlayerRankCalc(system->current_player_index)];
@@ -2735,17 +2735,17 @@ s32 MB3Ev_TeresaStarSteal(s32 playerIndex) {
     HuSprPriSet(grp, 0, 0xA);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprAttrSet(grp, 0, 0x1000);
-    HuSprPosSet(grp, 0, mb3_TeresaSprPos[playerIndex].x,
-                       mb3_TeresaSprPos[playerIndex].y);
+    HuSprPosSet(grp, 0, mb3ev_TeresaSprPos[playerIndex].x,
+                       mb3ev_TeresaSprPos[playerIndex].y);
     HuSprAlphaSet(grp, 0, 0);
     HuAudFXPlay(0x134);
 
     for (i = 0; i < 0x11; i++) {
         HuSprPosSet(grp, 0,
-                           (i * mb3_TeresaSprDir[playerIndex].x) +
-                               mb3_TeresaSprPos[playerIndex].x,
-                           (i * mb3_TeresaSprDir[playerIndex].y) +
-                               mb3_TeresaSprPos[playerIndex].y);
+                           (i * mb3ev_TeresaSprDir[playerIndex].x) +
+                               mb3ev_TeresaSprPos[playerIndex].x,
+                           (i * mb3ev_TeresaSprDir[playerIndex].y) +
+                               mb3ev_TeresaSprPos[playerIndex].y);
         HuSprAlphaSet(grp, 0, i << 4);
         HuPrcVSleep();
     }
@@ -2766,20 +2766,20 @@ s32 MB3Ev_TeresaStarSteal(s32 playerIndex) {
     duration = blockedF ? 0x78 : 0x1E;
     for (i = 0; i < duration; i++) {
         HuSprPosSet(grp, 0,
-                           (mb3_TeresaSprDir[playerIndex].x * 16.0f) +
-                               mb3_TeresaSprPos[playerIndex].x,
-                           (mb3_TeresaSprDir[playerIndex].y * 16.0f) +
-                               mb3_TeresaSprPos[playerIndex].y +
+                           (mb3ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                               mb3ev_TeresaSprPos[playerIndex].x,
+                           (mb3ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                               mb3ev_TeresaSprPos[playerIndex].y +
                                (sindf(i * 90) * 4.0f));
         HuPrcVSleep();
     }
 
     for (i = 0x10; i >= 0; i--) {
         HuSprPosSet(grp, 0,
-                           (i * mb3_TeresaSprDir[playerIndex].x) +
-                               mb3_TeresaSprPos[playerIndex].x,
-                           (i * mb3_TeresaSprDir[playerIndex].y) +
-                               mb3_TeresaSprPos[playerIndex].y);
+                           (i * mb3ev_TeresaSprDir[playerIndex].x) +
+                               mb3ev_TeresaSprPos[playerIndex].x,
+                           (i * mb3ev_TeresaSprDir[playerIndex].y) +
+                               mb3ev_TeresaSprPos[playerIndex].y);
         HuSprAlphaSet(grp, 0, i << 4);
         HuPrcVSleep();
     }
@@ -2820,8 +2820,8 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
     HuSprPriSet(grp, 0, 0xA);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprAttrSet(grp, 0, 0x1000);
-    HuSprPosSet(grp, 0, mb3_TeresaSprPos[playerIndex].x,
-                       mb3_TeresaSprPos[playerIndex].y);
+    HuSprPosSet(grp, 0, mb3ev_TeresaSprPos[playerIndex].x,
+                       mb3ev_TeresaSprPos[playerIndex].y);
     HuSprAlphaSet(grp, 0, 0);
 
     {
@@ -2842,19 +2842,19 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
             HuSprAttrSet(playerGrp, 0, 0x8000);
         }
         HuSprPosSet(playerGrp, 0,
-                           mb3_TeresaSprPos[playerIndex].x -
-                               (mb3_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
-                           mb3_TeresaSprPos[playerIndex].y +
-                               (mb3_TeresaSprDir[playerIndex].y * 16.0f));
+                           mb3ev_TeresaSprPos[playerIndex].x -
+                               (mb3ev_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
+                           mb3ev_TeresaSprPos[playerIndex].y +
+                               (mb3ev_TeresaSprDir[playerIndex].y * 16.0f));
         HuSprAlphaSet(playerGrp, 0, 0);
         HuAudFXPlay(0x133);
 
         for (i = 0; i < 0x11; i++) {
             HuSprPosSet(grp, 0,
-                               (i * mb3_TeresaSprDir[playerIndex].x) +
-                                   mb3_TeresaSprPos[playerIndex].x,
-                               (i * mb3_TeresaSprDir[playerIndex].y) +
-                                   mb3_TeresaSprPos[playerIndex].y);
+                               (i * mb3ev_TeresaSprDir[playerIndex].x) +
+                                   mb3ev_TeresaSprPos[playerIndex].x,
+                               (i * mb3ev_TeresaSprDir[playerIndex].y) +
+                                   mb3ev_TeresaSprPos[playerIndex].y);
             HuSprAlphaSet(grp, 0, i << 4);
             HuSprAlphaSet(playerGrp, 0, i << 4);
             HuPrcVSleep();
@@ -2894,23 +2894,23 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
             if (state == 0) {
                 HuSprPosSet(
                     grp, 0,
-                    (mb3_TeresaSprDir[playerIndex].x * 16.0f) +
-                        mb3_TeresaSprPos[playerIndex].x,
-                    (mb3_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb3_TeresaSprPos[playerIndex].y + (sindf(i * 90) * 2.0f));
+                    (mb3ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                        mb3ev_TeresaSprPos[playerIndex].x,
+                    (mb3ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb3ev_TeresaSprPos[playerIndex].y + (sindf(i * 90) * 2.0f));
             } else if (state == 9) {
                 HuSprPosSet(
                     grp, 0,
-                    (mb3_TeresaSprDir[playerIndex].x * 16.0f) +
-                        mb3_TeresaSprPos[playerIndex].x + (sindf(angle * 90) * 2.0f),
-                    (mb3_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb3_TeresaSprPos[playerIndex].y);
+                    (mb3ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                        mb3ev_TeresaSprPos[playerIndex].x + (sindf(angle * 90) * 2.0f),
+                    (mb3ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb3ev_TeresaSprPos[playerIndex].y);
                 HuSprPosSet(
                     playerGrp, 0,
-                    mb3_TeresaSprPos[playerIndex].x - 8.0f +
+                    mb3ev_TeresaSprPos[playerIndex].x - 8.0f +
                         (sindf(angle * 90) * 2.0f),
-                    (mb3_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb3_TeresaSprPos[playerIndex].y);
+                    (mb3ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb3ev_TeresaSprPos[playerIndex].y);
                 angle++;
             }
 
@@ -2944,9 +2944,9 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
                         HuSprAnmModeSet(playerGrp, 0, 1);
                         ret = 1;
                         HuSprPosSet(
-                            playerGrp, 0, mb3_TeresaSprPos[playerIndex].x - 8.0f,
-                            (mb3_TeresaSprDir[playerIndex].y * 16.0f) +
-                                mb3_TeresaSprPos[playerIndex].y);
+                            playerGrp, 0, mb3ev_TeresaSprPos[playerIndex].x - 8.0f,
+                            (mb3ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                                mb3ev_TeresaSprPos[playerIndex].y);
                     }
                 }
             }
@@ -2956,10 +2956,10 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
                 ret = 0;
                 HuSprPosSet(
                     playerGrp, 0,
-                    mb3_TeresaSprPos[playerIndex].x -
-                        (mb3_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
-                    (mb3_TeresaSprDir[playerIndex].y * 16.0f) +
-                        mb3_TeresaSprPos[playerIndex].y);
+                    mb3ev_TeresaSprPos[playerIndex].x -
+                        (mb3ev_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
+                    (mb3ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb3ev_TeresaSprPos[playerIndex].y);
             }
             HuPrcVSleep();
         }
@@ -2973,10 +2973,10 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
     if (presses == 0) {
         for (i = 0x10; i >= 0; i -= 2) {
             HuSprPosSet(grp, 0,
-                               (i * mb3_TeresaSprDir[playerIndex].x) +
-                                   mb3_TeresaSprPos[playerIndex].x,
-                               (i * mb3_TeresaSprDir[playerIndex].y) +
-                                   mb3_TeresaSprPos[playerIndex].y);
+                               (i * mb3ev_TeresaSprDir[playerIndex].x) +
+                                   mb3ev_TeresaSprPos[playerIndex].x,
+                               (i * mb3ev_TeresaSprDir[playerIndex].y) +
+                                   mb3ev_TeresaSprPos[playerIndex].y);
             HuSprAlphaSet(grp, 0, i << 4);
             HuSprAlphaSet(playerGrp, 0, i << 4);
             HuPrcVSleep();
@@ -2984,15 +2984,15 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
     } else {
         for (i = 0x10; i >= -0x10; i -= 2) {
             HuSprPosSet(grp, 0,
-                               (i * mb3_TeresaSprDir[playerIndex].x) +
-                                   mb3_TeresaSprPos[playerIndex].x,
-                               (i * mb3_TeresaSprDir[playerIndex].y) +
-                                   mb3_TeresaSprPos[playerIndex].y);
+                               (i * mb3ev_TeresaSprDir[playerIndex].x) +
+                                   mb3ev_TeresaSprPos[playerIndex].x,
+                               (i * mb3ev_TeresaSprDir[playerIndex].y) +
+                                   mb3ev_TeresaSprPos[playerIndex].y);
             HuSprPosSet(playerGrp, 0,
-                               ((i - 0x10) * mb3_TeresaSprDir[playerIndex].x) +
-                                   mb3_TeresaSprPos[playerIndex].x - 8.0f,
-                               (i * mb3_TeresaSprDir[playerIndex].y) +
-                                   mb3_TeresaSprPos[playerIndex].y);
+                               ((i - 0x10) * mb3ev_TeresaSprDir[playerIndex].x) +
+                                   mb3ev_TeresaSprPos[playerIndex].x - 8.0f,
+                               (i * mb3ev_TeresaSprDir[playerIndex].y) +
+                                   mb3ev_TeresaSprPos[playerIndex].y);
             if (blockedF) {
                 i -= 2;
             }
@@ -3013,20 +3013,20 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
 
     ret = -2;
     if (!blockedF) {
-        for (i = 0; i < ARRAY_COUNTU(mb3_TeresaCoinTurnTbl); i++) {
-            if ((GwSystem.current_turn >= mb3_TeresaCoinTurnTbl[i][0]) &&
-                (GwSystem.current_turn <= mb3_TeresaCoinTurnTbl[i][1])) {
+        for (i = 0; i < ARRAY_COUNTU(mb3ev_TeresaCoinByTurn); i++) {
+            if ((GwSystem.current_turn >= mb3ev_TeresaCoinByTurn[i][0]) &&
+                (GwSystem.current_turn <= mb3ev_TeresaCoinByTurn[i][1])) {
                 break;
             }
         }
-        ret = mb3_TeresaCoinTurnTbl[i][2];
-        for (i = 0; i < ARRAY_COUNTU(mb3_TeresaCoinSaveTbl); i++) {
-            if ((presses >= mb3_TeresaCoinSaveTbl[i][0]) &&
-                (presses <= mb3_TeresaCoinSaveTbl[i][1])) {
+        ret = mb3ev_TeresaCoinByTurn[i][2];
+        for (i = 0; i < ARRAY_COUNTU(mb3ev_TeresaCoinCutByPress); i++) {
+            if ((presses >= mb3ev_TeresaCoinCutByPress[i][0]) &&
+                (presses <= mb3ev_TeresaCoinCutByPress[i][1])) {
                 break;
             }
         }
-        ret -= mb3_TeresaCoinSaveTbl[i][2];
+        ret -= mb3ev_TeresaCoinCutByPress[i][2];
         if (ret >= GwPlayer[playerIndex].coin) {
             ret = -1;
         }
@@ -3037,7 +3037,7 @@ s32 MB3Ev_TeresaSteal(s32 playerIndex) {
 // Process for one spinning coin rising into the object in its user data.
 void MB3Ev_TeresaCoin(void) {
     Object *src = HuPrcCurrentGet()->user_data;
-    Object *obj = MBModelLinkCreate(mb3_TeresaCoinBaseMdl);
+    Object *obj = MBModelLinkCreate(mb3ev_TeresaCoinModel);
     f32 angle;
 
     HuVecCopy3F(&obj->coords, &src->coords);
@@ -3112,7 +3112,7 @@ void MB3Ev_Teresa(void) {
     if (spaceId != 0x8E) {
         linkedF = -1;
         camMasu = -1;
-        teresaMdl = MBModelLinkCreate(mb3_TeresaGuideBaseMdl);
+        teresaMdl = MBModelLinkCreate(mb3_TeresaModelBase);
         MBModelDispOff(teresaMdl);
         teresaHeight = 30.0f;
         teresaMdl->velocity.x = teresaHeight;
@@ -3122,7 +3122,7 @@ void MB3Ev_Teresa(void) {
         linkedF = 0;
         camMasu = 0x6C;
         space = MBMasuGet(0x6C);
-        teresaMdl = mb3_TeresaGuideMdl[0];
+        teresaMdl = mb3_TeresaModel[0];
         HuAudFXPlay(0x125);
         model = MBModelCreate(0x33, NULL);
         if (mb3_TeresaMirrorF[sys->current_board_index] != 0) {
@@ -3363,12 +3363,12 @@ playerSelected:
         }
     } else {
         for (i = 0; (u32)i < 6; i++) {
-            if (GwSystem.current_turn >= mb3_TeresaCoinTurnTbl[i][0] &&
-                GwSystem.current_turn <= mb3_TeresaCoinTurnTbl[i][1]) {
+            if (GwSystem.current_turn >= mb3ev_TeresaCoinByTurn[i][0] &&
+                GwSystem.current_turn <= mb3ev_TeresaCoinByTurn[i][1]) {
                 break;
             }
         }
-        estimatedAmount = mb3_TeresaCoinTurnTbl[i][2];
+        estimatedAmount = mb3ev_TeresaCoinByTurn[i][2];
         if (selectedByCpu == 0) {
             MBDlgWinExec(7, MBRand(6.0f) + 0x6207);
         } else {
@@ -3401,9 +3401,9 @@ playerSelected:
             mbItemBtnF = 0;
             rate = (f32)resultAmount / 90.0f;
             angle = 0.0f;
-            mb3_TeresaCoinBaseMdl = MBModelCreate(0x19, NULL);
-            MBModelTempAllocFree(mb3_TeresaCoinBaseMdl);
-            MBModelDispOff(mb3_TeresaCoinBaseMdl);
+            mb3ev_TeresaCoinModel = MBModelCreate(0x19, NULL);
+            MBModelTempAllocFree(mb3ev_TeresaCoinModel);
+            MBModelDispOff(mb3ev_TeresaCoinModel);
             coinEffect = MBPlayerVibrateObjCreate(target, 3, 5);
             while (resultAmount != 0) {
                 angle += rate;
@@ -3418,7 +3418,7 @@ playerSelected:
             }
             MBPlayerVibrateObjKill(coinEffect);
             HuPrcSleep(20);
-            MBModelKill(mb3_TeresaCoinBaseMdl);
+            MBModelKill(mb3ev_TeresaCoinModel);
             MBVecForwardSet(&MBPlayerGet(-1)->player_obj->rot);
             MBPlayerMotionSet(-1, 5, 0);
             HuPrcSleep(5);
@@ -3614,7 +3614,7 @@ void MB3Ev_ItemMajinLamp(void) {
     angle = 0xB4;
     i = 0;
     while (angle < 0x438) {
-        VecTbl8 particleDir = mb3_SparkleDirTbl;
+        VecTbl8 particleDir = mb3ev_SparkleDir;
 
         lamp->coords.y = (2.0f * sindf(angle)) + 30.0f;
         if (i & 1) {
@@ -3644,7 +3644,7 @@ void MB3Ev_ItemMajinLamp(void) {
     omAllResume();
 
     while (1) {
-        VecTbl8 particleDir2 = mb3_SparkleDirTbl;
+        VecTbl8 particleDir2 = mb3ev_SparkleDir;
 
         lamp->coords.y = (2.0f * sindf(angle)) + 30.0f;
         if (i & 1) {
@@ -3793,8 +3793,8 @@ void MB3Ev_ItemKinoko(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process, MB3Ev_ItemMoveCreate(
                                 mbItemCursorGrpId, position[0], position[1],
-                                mb3_ItemMoveDestPos[system->current_player_index].x,
-                                mb3_ItemMoveDestPos[system->current_player_index].y, -1));
+                                mb3ev_ItemUsePos[system->current_player_index].x,
+                                mb3ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -3830,8 +3830,8 @@ void MB3Ev_ItemUseStart(void) {
     MBStatusSprPosGet(mbItemCursorGrpId, 0, &position[0], &position[1]);
     MB3Ev_ItemMoveCreate(
         mbItemCursorGrpId, position[0], position[1],
-        mb3_ItemUsePos[system->current_player_index].x,
-        mb3_ItemUsePos[system->current_player_index].y, -1);
+        mb3ev_ItemStartPos[system->current_player_index].x,
+        mb3ev_ItemStartPos[system->current_player_index].y, -1);
     HuPrcSleep(20);
 
     for (i = 1; i < 10; i++) {
@@ -3894,8 +3894,8 @@ void MB3Ev_ItemShake(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB3Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
-                                     mb3_ItemMoveDestPos[system->current_player_index].x,
-                                     mb3_ItemMoveDestPos[system->current_player_index].y, -1));
+                                     mb3ev_ItemUsePos[system->current_player_index].x,
+                                     mb3ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -3947,8 +3947,8 @@ void MB3Ev_ItemPhoneMove(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB3Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
-                                     mb3_ItemMoveDestPos[system->current_player_index].x,
-                                     mb3_ItemMoveDestPos[system->current_player_index].y, -1));
+                                     mb3ev_ItemUsePos[system->current_player_index].x,
+                                     mb3ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -3988,7 +3988,7 @@ void MB3Ev_ItemSlotMove(s32 playerNo, s32 slot, s32 duration, f32 *target, s32 m
             MBStatusItemTPLvlSet(playerNo, slot, i * 25);
             scale = i * 0.07f;
             MBStatusItemScaleSet(playerNo, slot, scale + 0.3f,
-                                 (f32)((f64)scale + mb3_ItemSprScaleOfs));
+                                 (f32)((f64)scale + mb3ev_ItemScaleOfs));
         }
         HuPrcVSleep();
     }
@@ -4005,7 +4005,7 @@ void MB3Ev_ItemSlotMove(s32 playerNo, s32 slot, s32 duration, f32 *target, s32 m
     }
 }
 
-const VecTbl8 mb3_SparkleDirTbl = {
+const VecTbl8 mb3ev_SparkleDir = {
     {
         { 1.0f, 1.0f, 1.0f },
         { 1.0f, 2.0f, 1.0f },
@@ -4018,7 +4018,7 @@ const VecTbl8 mb3_SparkleDirTbl = {
     },
 };
 
-const f64 mb3_ItemSprScaleOfs = 0.3;
+const f64 mb3ev_ItemScaleOfs = 0.3;
 
 // Turns the player into Bowser with the Bowser Suit.
 void MB3Ev_KSuitStart(void) {
@@ -4121,7 +4121,7 @@ void MB3Ev_ItemPhoneWave(void) {
     f32 x;
     f32 y;
 
-    HuSprResSet(group, 0, mb3_PhoneSprLo, 0);
+    HuSprResSet(group, 0, mb3ev_PhoneWaveSprId, 0);
     HuSprPriSet(group, 0, 0x4780);
     HuSprAttrSet(group, 0, 0x1000);
     MBStatusItemSprPosGet(GwSystem.current_player_index, MBItemSelNoGet(), &x, &y);
@@ -4130,7 +4130,7 @@ void MB3Ev_ItemPhoneWave(void) {
     HuSprPosSet(group, 0, x, y);
     HuSprColorSet(group, 0, 0xFF, 0xFF, 0);
     alpha = 255;
-    angle = mb3_PhoneEffectAngle[item];
+    angle = mb3ev_PhoneWaveAngle[item];
     do {
         x += cosdf(angle) * 5.0f;
         y -= sindf(angle) * 5.0f;
@@ -4155,12 +4155,12 @@ void MB3Ev_ItemShopPhone(void) {
     s32 sfx;
 
     data = DataRead(0x1301B8);
-    mb3_PhoneSpr = HuSprResRead(data);
+    mb3ev_PhoneSprId = HuSprResRead(data);
     DataClose(data);
     MB3Ev_ItemPhoneMove();
 retry:
     MBDlgWinInsertCreate(-1, 0x3A01, 0, 0, 0, 0, 0);
-    choice = MB3Ev_ChoiceGet((s32)mb3_ShopPhoneComTree, 0);
+    choice = MB3Ev_ChoiceGet((s32)mb3ev_ShopPhoneComTree, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     if (choice < 2) {
@@ -4201,7 +4201,7 @@ chosen:
     GwPlayer[system->current_player_index].itemNo[MBItemSelNoGet()] = -1;
     MBItemRemoveEmpty(system->current_player_index);
     MBStatusItemTPLvlSet(system->current_player_index, MBItemSelNoGet(), 0);
-    HuSprKill(mb3_PhoneSprLo);
+    HuSprKill(mb3ev_PhoneWaveSprId);
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
@@ -4234,7 +4234,7 @@ void MB3Ev_ItemKoopaPhone(void) {
 
     loc = &GwSystem;
     data = DataRead(0x001301B8);
-    mb3_PhoneSpr = HuSprResRead(data);
+    mb3ev_PhoneSprId = HuSprResRead(data);
     DataClose(data);
     MB3Ev_ItemPhoneMove();
 
@@ -4306,7 +4306,7 @@ retry:
     MBItemRemoveEmpty(loc->current_player_index);
     MBStatusItemTPLvlSet(loc->current_player_index,
                          MBItemSelNoGet(), 0);
-    HuSprKill(mb3_PhoneSpr);
+    HuSprKill(mb3ev_PhoneSprId);
 
     if (MBDiceTypeGet(loc->current_player_index) == 3) {
         GWBoardFlagSet(0x17);
@@ -4380,7 +4380,7 @@ void MB3Ev_ItemStarYoke(void) {
     dialog = MBPlayerVibrateObjCreate(-1, 3, 5);
 
     for (angle = 180, i = 0; angle < 1080; angle += 20, i++) {
-        VecTbl8 velocities = mb3_SparkleDirTbl;
+        VecTbl8 velocities = mb3ev_SparkleDir;
 
         starModel->coords.y = sindf((f32)angle) * 2.0f + 30.0f;
         if (i & 1) {
@@ -4396,7 +4396,7 @@ void MB3Ev_ItemStarYoke(void) {
     alpha = 0xFF;
     speed = 0.0f;
     while (1) {
-        VecTbl8 velocities2 = mb3_SparkleDirTbl;
+        VecTbl8 velocities2 = mb3ev_SparkleDir;
 
         starModel->coords.y = sindf((f32)angle) * 2.0f + 30.0f;
         if (i & 1) {
@@ -4501,13 +4501,13 @@ void MB3Ev_ItemStarYoke(void) {
 
     wipeStarted = 1;
     for (j = 0; j < 8; j++) {
-        if (mb3_StarGuideFloatProc[j] != NULL) {
-            omDelPrcObj(mb3_StarGuideFloatProc[j]);
-            mb3_StarGuideFloatProc[j] = NULL;
+        if (mb3_StarGuideEffProc[j] != NULL) {
+            omDelPrcObj(mb3_StarGuideEffProc[j]);
+            mb3_StarGuideEffProc[j] = NULL;
         }
     }
 
-    targetStar = mb3_StarGuideMdl[system->star_spawn_indices[system->current_star_spawn]];
+    targetStar = mb3_StarGuideModel[system->star_spawn_indices[system->current_star_spawn]];
     HuAudSeqFadeOut(0x5A);
     rotation = 0.0f;
     while (targetStar->velocity.x < 400.0f) {
@@ -4568,8 +4568,8 @@ void MB3Ev_ItemKeyManUse(void) {
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB3Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
-                                     mb3_ItemMoveDestPos[system->current_player_index].x,
-                                     mb3_ItemMoveDestPos[system->current_player_index].y, -1));
+                                     mb3ev_ItemUsePos[system->current_player_index].x,
+                                     mb3ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -4591,7 +4591,7 @@ void MB3Ev_ItemKeyManUse(void) {
     MBStatusGrow(-1);
 retry:
     MBDlgWinInsertCreate(0x38, 0x4100, 0, 0, 0, 0, 0);
-    result = MB3Ev_ChoiceGet((s32)&mb3_KeyUseComTree, 0);
+    result = MB3Ev_ChoiceGet((s32)&mb3ev_KeyDropComTree, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     switch (result) {
@@ -4641,18 +4641,18 @@ void MB3Ev_BooRepellentPuff(void) {
     playerIndex = (s32)HuPrcCurrentGet()->user_data;
     group = HuSprGrpCreate(1, 0);
     setupGroup = group;
-    HuSprResSet(setupGroup, 0, mb3_BooPuffSpr, 0);
+    HuSprResSet(setupGroup, 0, mb3ev_BooRepellentPuffSpr, 0);
     HuSprPriSet(setupGroup, 0, 9);
     HuSprAttrSet(setupGroup, 0, 0x1000);
-    MBStatusItemPosGet(mb3_BooPuffPlayer, 0, &xPos, &yPos);
+    MBStatusItemPosGet(mb3ev_BooRepellentPlayer, 0, &xPos, &yPos);
 
-    xPos = (s32)((mb3_TeresaSprDir[mb3_BooPuffPlayer].x * 16.0f) +
-                 mb3_TeresaSprPos[mb3_BooPuffPlayer].x);
-    yPos = (s32)((mb3_TeresaSprDir[mb3_BooPuffPlayer].y * 16.0f) +
-                 mb3_TeresaSprPos[mb3_BooPuffPlayer].y);
+    xPos = (s32)((mb3ev_TeresaSprDir[mb3ev_BooRepellentPlayer].x * 16.0f) +
+                 mb3ev_TeresaSprPos[mb3ev_BooRepellentPlayer].x);
+    yPos = (s32)((mb3ev_TeresaSprDir[mb3ev_BooRepellentPlayer].y * 16.0f) +
+                 mb3ev_TeresaSprPos[mb3ev_BooRepellentPlayer].y);
     HuSprPosSet(
-        setupGroup, 0, (f32)xPos + mb3_BooPuffOfs[playerIndex].x,
-        (f32)yPos + mb3_BooPuffOfs[playerIndex].y);
+        setupGroup, 0, (f32)xPos + mb3ev_BooRepellentPuffOfs[playerIndex].x,
+        (f32)yPos + mb3ev_BooRepellentPuffOfs[playerIndex].y);
     HuSprColorSet(group, 0, 0xFF, 0xFF, 0xFF);
     HuSprAlphaSet(group, 0, 0xFF);
 
@@ -4696,7 +4696,7 @@ void MB3Ev_BooRepellent(void) {
     charmSpr = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x1301B9);
-    mb3_BooPuffSpr = HuSprResRead(file);
+    mb3ev_BooRepellentPuffSpr = HuSprResRead(file);
     DataClose(file);
 
     grpId = HuSprGrpCreate(2, 2);
@@ -4763,7 +4763,7 @@ void MB3Ev_BooRepellent(void) {
     HuPrcSleep(0xA);
     HuSprAttrReset(grpId, 1, 0x8000);
     sfx = HuAudFXPlay(0x14C);
-    mb3_BooPuffPlayer = playerNo;
+    mb3ev_BooRepellentPlayer = playerNo;
 
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 6; i++) {
@@ -4786,7 +4786,7 @@ void MB3Ev_BooRepellent(void) {
 
     HuSprAlphaSet(grpId, 0, 0);
     HuSprGrpKill(grpId);
-    HuSprKill(mb3_BooPuffSpr);
+    HuSprKill(mb3ev_BooRepellentPuffSpr);
     HuSprKill(charmSpr);
     HuSprKill(booSpr);
     omDelPrcObj(NULL);
@@ -4807,7 +4807,7 @@ void MB3Ev_ItemNullUse(void) {
 // Process for one coin rising into the Koopa Kard.
 void MB3Ev_KoopaKardCoin(void) {
     Object *src = HuPrcCurrentGet()->user_data;
-    Object *obj = MBModelLinkCreate(mb3_BankCoinFlyBaseMdl);
+    Object *obj = MBModelLinkCreate(mb3ev_KoopaKardCoinModel);
     f32 angle;
 
     HuVecCopy3F(&obj->coords, &src->coords);
@@ -4843,17 +4843,17 @@ void MB3Ev_KoopaKardSpin(void) {
     GW_SYSTEM *system = &GwSystem;
 
     while (1) {
-        mb3_KoopaKardMdl->rot.x = -sindf(angle);
-        mb3_KoopaKardMdl->rot.z = cosdf(angle);
+        mb3ev_KoopaKardModel->rot.x = -sindf(angle);
+        mb3ev_KoopaKardModel->rot.z = cosdf(angle);
         angle += 30.0f;
         if (angle > 360.0f) {
             angle -= 360.0f;
         }
 
         if (*done != 0) {
-            mb3_KoopaKardMdl->scale.x =
-                mb3_KoopaKardMdl->scale.y =
-                    mb3_KoopaKardMdl->scale.z = scale;
+            mb3ev_KoopaKardModel->scale.x =
+                mb3ev_KoopaKardModel->scale.y =
+                    mb3ev_KoopaKardModel->scale.z = scale;
             scale -= 0.1f;
             if (scale <= 0.0f) {
                 break;
@@ -4862,13 +4862,13 @@ void MB3Ev_KoopaKardSpin(void) {
         HuPrcVSleep();
     }
 
-    mb3_KoopaKardMdl->scale.x =
-        mb3_KoopaKardMdl->scale.y =
-            mb3_KoopaKardMdl->scale.z = 0.0f;
+    mb3ev_KoopaKardModel->scale.x =
+        mb3ev_KoopaKardModel->scale.y =
+            mb3ev_KoopaKardModel->scale.z = 0.0f;
     GwPlayer[system->current_player_index].itemNo[MBItemFind(CUR_PLAYER, ITEM_KOOPA_KARD)] = ITEM_NONE;
     MBItemRemoveEmpty(system->current_player_index);
     MBStatusItemIconSprReinit(system->current_player_index);
-    MBModelKill(mb3_KoopaKardMdl);
+    MBModelKill(mb3ev_KoopaKardModel);
     omDelPrcObj(NULL);
 }
 
@@ -4903,12 +4903,12 @@ void MB3Ev_KoopaKard(void) {
     MBItemSelNoSet(MBItemFind(CUR_PLAYER, 0xF));
     MB3Ev_ItemUseStart();
 
-    mb3_KoopaKardMdl = MBModelCreate(0x44, NULL);
-    HuVecCopy3F(&mb3_KoopaKardMdl->coords,
+    mb3ev_KoopaKardModel = MBModelCreate(0x44, NULL);
+    HuVecCopy3F(&mb3ev_KoopaKardModel->coords,
                 &MBPlayerGet(CUR_PLAYER)->player_obj->coords);
-    mb3_KoopaKardMdl->velocity.x = 100.0f;
-    while (mb3_KoopaKardMdl->velocity.x > 30.0f) {
-        mb3_KoopaKardMdl->velocity.x -= 1.0f;
+    mb3ev_KoopaKardModel->velocity.x = 100.0f;
+    while (mb3ev_KoopaKardModel->velocity.x > 30.0f) {
+        mb3ev_KoopaKardModel->velocity.x -= 1.0f;
         HuPrcVSleep();
     }
 
@@ -4922,9 +4922,9 @@ void MB3Ev_KoopaKard(void) {
     step = (f32)amount / 30.0f;
     frac = 0.0f;
     coin = MBModelCreate(0x19, NULL);
-    mb3_BankCoinFlyBaseMdl = coin;
+    mb3ev_KoopaKardCoinModel = coin;
     MBModelTempAllocFree(coin);
-    MBModelDispOff(mb3_BankCoinFlyBaseMdl);
+    MBModelDispOff(mb3ev_KoopaKardCoinModel);
 
     while (amount != 0) {
         frac += step;
@@ -4934,7 +4934,7 @@ void MB3Ev_KoopaKard(void) {
             n++;
         }
         if (n != 0) {
-            MB3_BankCoinFlyCreate(mb3_KoopaKardMdl);
+            MB3_BankCoinFlyCreate(mb3ev_KoopaKardModel);
             if ((amount - n) < 0) {
                 n = amount;
             }
@@ -4950,7 +4950,7 @@ void MB3Ev_KoopaKard(void) {
     MBPlayerVibrateObjKill(vib);
     done = 1;
     HuPrcSleep(0x14);
-    MBModelKill(mb3_BankCoinFlyBaseMdl);
+    MBModelKill(mb3ev_KoopaKardCoinModel);
     MBVecForwardSet(&MBPlayerGet(CUR_PLAYER)->player_obj->rot);
     MBPlayerMotionSet(-1, 5, 0);
     HuPrcSleep(5);
@@ -4967,7 +4967,7 @@ s32 MB3Ev_ItemTargetChoiceGet(u8 *enabled, s32 barterF) {
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)buttons = *(Unk4Bytes *)mb3_PadBitTbl;
+    *(Unk4Bytes *)buttons = *(Unk4Bytes *)mb3ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -4976,7 +4976,7 @@ s32 MB3Ev_ItemTargetChoiceGet(u8 *enabled, s32 barterF) {
                 if (barterF != 0) {
                     delay = mb3_ComBarterTarget + 1;
                 } else {
-                    delay = mb3_ComRobTarget + 1;
+                    delay = mb3_ComPlunderTarget + 1;
                 }
                 inputs[GwPlayer[i].pad] = 0x400;
             } else {
@@ -5374,7 +5374,7 @@ void MB3_GambleGuyEffect(void) {
 // Process that flies the Game Guy model up, to the chosen player and back down.
 void MB3_GambleGuyFly(void) {
     s32 *processFlag = HuPrcCurrentGet()->user_data;
-    Object *gameGuyModel = mb3_GambleGuyMdl;
+    Object *gameGuyModel = mb3ev_GameGuyModel;
     Object *model;
     Process *process;
     EffectWork *work;
@@ -5427,9 +5427,9 @@ void MB3_GambleGuyFly(void) {
 
     *processFlag = 0;
     while (*processFlag == 0) {
-        if (mb3_GambleTarget != -1) {
+        if (mb3ev_GameGuyTarget != -1) {
             HuVecCopy3F(&gameGuyModel->coords,
-                        &MBPlayerGet(mb3_GambleTarget)->player_obj->coords);
+                        &MBPlayerGet(mb3ev_GameGuyTarget)->player_obj->coords);
             HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
                                gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
         }
@@ -5533,7 +5533,7 @@ void MB3Ev_ItemGambleCoin(void) {
     MBModelDispOff(coinModel);
 
     gameGuyModel = MBModelCreate(0x43, 0);
-    mb3_GambleGuyMdl = gameGuyModel;
+    mb3ev_GameGuyModel = gameGuyModel;
     Hu3DModelObjAllAttrChange(gameGuyModel->omObj1->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(gameGuyModel->omObj1->model[0]);
     Hu3DModelVtxBufferCopy(gameGuyModel->omObj1->model[0]);
@@ -5578,7 +5578,7 @@ validChoice:
     if (choice != system->current_player_index) {
         WipeCreateOut(0, 0x10);
         HuPrcSleep(0x10);
-        mb3_GambleTarget = choice;
+        mb3ev_GameGuyTarget = choice;
         MBCameraFocusModeSet(2);
         MBCameraFocusStaticPosSet(&MBPlayerGet(choice)->player_obj->coords);
         MBCameraPos3DSet(&MBPlayerGet(choice)->player_obj->coords);
@@ -5588,7 +5588,7 @@ validChoice:
         HuPrcSleep(0x10);
     } else {
         HuPrcSleep(30);
-        mb3_GambleTarget = choice;
+        mb3ev_GameGuyTarget = choice;
     }
 
     locals.processFlag = 1;
@@ -5655,12 +5655,12 @@ validChoice:
         HuPrcSleep(0x11);
         randomValue = MBRand(100.0f) + 1;
         for (rewardIndex = 0; rewardIndex < 7; rewardIndex++) {
-            if (randomValue <= mb3_GambleRewardTbl[rewardIndex].threshold) {
+            if (randomValue <= mb3ev_GameGuyReward[rewardIndex].threshold) {
                 break;
             }
         }
-        if (mb3_GambleRewardTbl[rewardIndex].multiplier != 0) {
-            rewardAmount = GwPlayer[choice].gameCoin * mb3_GambleRewardTbl[rewardIndex].multiplier;
+        if (mb3ev_GameGuyReward[rewardIndex].multiplier != 0) {
+            rewardAmount = GwPlayer[choice].gameCoin * mb3ev_GameGuyReward[rewardIndex].multiplier;
             if (rewardAmount >= 1000) {
                 rewardAmount = 999;
             }
@@ -5696,14 +5696,14 @@ validChoice:
     MBPlayerGet(choice)->group = 0;
     randomValue = MBRand(100.0f);
     for (rewardIndex = 0; (u32)rewardIndex < 3; rewardIndex++) {
-        if (randomValue < mb3_GambleMgPct[rewardIndex]) {
+        if (randomValue < mb3ev_GameGuyGameOdds[rewardIndex]) {
             break;
         }
     }
     if (rewardIndex == 3) {
         rewardIndex = 2;
     }
-    system->minigame_index = mb3_GambleMgTbl[rewardIndex];
+    system->minigame_index = mb3ev_GameGuyGameTbl[rewardIndex];
     GwSystem.playerIndexVisitingBowser = choice;
     func_800FC998_shared_board();
     omAllResume();
@@ -5742,24 +5742,24 @@ void MB3Ev_After5LineShow(void) {
 
     switch (idx) {
         case 0:
-            HuSprPosSet(mb3_After5GrpId[idx], 0, 0xB1, 0x2C);
+            HuSprPosSet(mb3ev_After5GrpId[idx], 0, 0xB1, 0x2C);
             break;
         case 1:
-            HuSprPosSet(mb3_After5GrpId[idx], 0, 0x7A, 0x39);
+            HuSprPosSet(mb3ev_After5GrpId[idx], 0, 0x7A, 0x39);
             break;
         default:
-            HuSprPosSet(mb3_After5GrpId[idx], 0, 0xA0, 0x98);
+            HuSprPosSet(mb3ev_After5GrpId[idx], 0, 0xA0, 0x98);
             divisor = 30;
             break;
     }
 
-    HuSprAttrReset(mb3_After5GrpId[idx], 0, 0x8000U);
+    HuSprAttrReset(mb3ev_After5GrpId[idx], 0, 0x8000U);
     for (i = 0; i < 255; i += 255 / divisor) {
-        HuSprAlphaSet(mb3_After5GrpId[idx], 0, i & 0xFFFF);
+        HuSprAlphaSet(mb3ev_After5GrpId[idx], 0, i & 0xFFFF);
         HuPrcVSleep();
     }
 
-    HuSprAlphaSet(mb3_After5GrpId[idx], 0, 0xFF);
+    HuSprAlphaSet(mb3ev_After5GrpId[idx], 0, 0xFF);
     omDelPrcObj(0);
 }
 
@@ -5771,22 +5771,22 @@ void MB3Ev_After5NumFade(omObjData *obj) {
     s32 j;
 
     for (i = 0; i <= 0; i++) {
-        color.r = mb3_After5ColorTbl[i].r;
-        color.g = mb3_After5ColorTbl[i].g;
-        color.b = mb3_After5ColorTbl[i].b;
+        color.r = mb3ev_After5Color[i].r;
+        color.g = mb3ev_After5Color[i].g;
+        color.b = mb3ev_After5Color[i].b;
 
-        step.r = (mb3_After5ColorTbl[i + 1].r - color.r) / 30;
-        step.g = (mb3_After5ColorTbl[i + 1].g - color.g) / 30;
-        step.b = (mb3_After5ColorTbl[i + 1].b - color.b) / 30;
+        step.r = (mb3ev_After5Color[i + 1].r - color.r) / 30;
+        step.g = (mb3ev_After5Color[i + 1].g - color.g) / 30;
+        step.b = (mb3ev_After5Color[i + 1].b - color.b) / 30;
 
         for (j = 0; j < 30; j++) {
-            HuSprColorSet(mb3_After5GrpId[3], 0, color.r, color.g, color.b);
+            HuSprColorSet(mb3ev_After5GrpId[3], 0, color.r, color.g, color.b);
             color.r += step.r;
             color.g += step.g;
             color.b += step.b;
             HuPrcVSleep();
         }
-        HuSprColorSet(mb3_After5GrpId[3], 0, mb3_After5ColorTbl[i + 1].r, mb3_After5ColorTbl[i + 1].g, mb3_After5ColorTbl[i + 1].b);
+        HuSprColorSet(mb3ev_After5GrpId[3], 0, mb3ev_After5Color[i + 1].r, mb3ev_After5Color[i + 1].g, mb3ev_After5Color[i + 1].b);
         HuPrcSleep(0xA);
     }
 
@@ -5802,7 +5802,7 @@ void MB3Ev_After5Effect(void) {
     f32 wait_angle_step;
 
     HuAudFXPlay(0x143);
-    model = mb3_After5EffectMdl;
+    model = mb3ev_After5Model;
     MBModelDispFlagOn(model);
 
     angle = 0.0f;
@@ -5875,18 +5875,18 @@ void MB3Ev_ItemAfter5(void) {
     HuSprPriSet(watchGrp, 0, 0x4776U);
     HuSprAttrSet(watchGrp, 0, 0x1000U);
     for (i = 0; i < 4; i++) {
-        mb3_After5GrpId[i] = HuSprGrpCreate(1, 0);
+        mb3ev_After5GrpId[i] = HuSprGrpCreate(1, 0);
         file = DataRead((i + 0x1BB) | 0x130000);
         numSpr[i] = HuSprResRead(file);
         DataClose(file);
-        HuSprResSet(mb3_After5GrpId[i], 0, numSpr[i], 0);
-        HuSprPriSet(mb3_After5GrpId[i], 0, 0x4780U);
-        HuSprAttrSet(mb3_After5GrpId[i], 0, 0x980CU);
-        HuSprAlphaSet(mb3_After5GrpId[i], 0, 0U);
-        HuSprColorSet(mb3_After5GrpId[i], 0, 0xFF, 0xFF, 0);
+        HuSprResSet(mb3ev_After5GrpId[i], 0, numSpr[i], 0);
+        HuSprPriSet(mb3ev_After5GrpId[i], 0, 0x4780U);
+        HuSprAttrSet(mb3ev_After5GrpId[i], 0, 0x980CU);
+        HuSprAlphaSet(mb3ev_After5GrpId[i], 0, 0U);
+        HuSprColorSet(mb3ev_After5GrpId[i], 0, 0xFF, 0xFF, 0);
     }
     effectMdl = MBModelCreate(0x46, NULL);
-    mb3_After5EffectMdl = effectMdl;
+    mb3ev_After5Model = effectMdl;
     Hu3DModelAttrChange(effectMdl->omObj1->model[0], 0x180, 0);
     Hu3DModelTaskModeSet(effectMdl->omObj1->model[0], 0x1800);
     Hu3DModelRemakeStatic(effectMdl->omObj1->model[0]);
@@ -5958,12 +5958,12 @@ void MB3Ev_ItemAfter5(void) {
     HuPrcChildWait();
 
     for (i = 0; i < 3; i++) {
-        HuSprAttrSet(mb3_After5GrpId[i], 0, 0x8000);
+        HuSprAttrSet(mb3ev_After5GrpId[i], 0, 0x8000);
     }
 
-    HuSprAttrReset(mb3_After5GrpId[3], 0, 0x8000U);
-    HuSprAlphaSet(mb3_After5GrpId[3], 0, 0xFFU);
-    HuSprPosSet(mb3_After5GrpId[3], 0, 0xA0, 0x78);
+    HuSprAttrReset(mb3ev_After5GrpId[3], 0, 0x8000U);
+    HuSprAlphaSet(mb3ev_After5GrpId[3], 0, 0xFFU);
+    HuSprPosSet(mb3ev_After5GrpId[3], 0, 0xA0, 0x78);
     HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(MB3Ev_After5NumFade, 0x4002U, 0, 0));
     effectState = 0;
     omAddPrcObj(MB3Ev_After5Effect, 0x4002U, 0, 0)->user_data = &effectState;
@@ -5973,7 +5973,7 @@ void MB3Ev_ItemAfter5(void) {
 
     for (i = 0; i <= 2880; i += 50) {
         scale = (sindf(i) / 2.0f) + 1.0f;
-        HuSprScaleSet(mb3_After5GrpId[3], 0, scale, (sindf(i) / 3.0f) + 1.0f);
+        HuSprScaleSet(mb3ev_After5GrpId[3], 0, scale, (sindf(i) / 3.0f) + 1.0f);
         if (i >= (2880 / 2 + 1)) {
             effectState = 1;
         }
@@ -5986,7 +5986,7 @@ void MB3Ev_ItemAfter5(void) {
     MBPlayerVibrateObjKill(vib);
 
     for (angle = 0.0f; WipeStatGet() != 0; angle += 0.1f) {
-        HuSprScaleSet(mb3_After5GrpId[3], 0, angle, angle);
+        HuSprScaleSet(mb3ev_After5GrpId[3], 0, angle, angle);
         HuPrcVSleep();
     }
 
@@ -5996,7 +5996,7 @@ void MB3Ev_ItemAfter5(void) {
 
     effectState = 2;
     for (i = 0; i < 4; i++) {
-        HuSprGrpKill(mb3_After5GrpId[i]);
+        HuSprGrpKill(mb3ev_After5GrpId[i]);
         HuSprKill(numSpr[i]);
     }
 
@@ -6078,13 +6078,13 @@ void MB3Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **comTrees) {
 
 // Removes one player's circling mushroom icon.
 void MB3Ev_StatusMarkKill(s32 playerNo) {
-    if (mb3_KinokoIconObj[playerNo] != NULL) {
-        omDelObj(mb3_KinokoIconObj[playerNo]);
-        mb3_KinokoIconObj[playerNo] = NULL;
+    if (mb3ev_StatusMarkObj[playerNo] != NULL) {
+        omDelObj(mb3ev_StatusMarkObj[playerNo]);
+        mb3ev_StatusMarkObj[playerNo] = NULL;
     }
-    if (mb3_KinokoIconMdl[playerNo] != NULL) {
-        MBModelKill(mb3_KinokoIconMdl[playerNo]);
-        mb3_KinokoIconMdl[playerNo] = NULL;
+    if (mb3ev_StatusMarkModel[playerNo] != NULL) {
+        MBModelKill(mb3ev_StatusMarkModel[playerNo]);
+        mb3ev_StatusMarkModel[playerNo] = NULL;
     }
 }
 
@@ -6093,9 +6093,9 @@ void MB3_KinokoIconObjKillAll(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (mb3_KinokoIconObj[i] != NULL) {
-            omDelObj(mb3_KinokoIconObj[i]);
-            mb3_KinokoIconObj[i] = NULL;
+        if (mb3ev_StatusMarkObj[i] != NULL) {
+            omDelObj(mb3ev_StatusMarkObj[i]);
+            mb3ev_StatusMarkObj[i] = NULL;
         }
     }
 }
@@ -6121,7 +6121,7 @@ void MB3Ev_StatusMarkMain(omObjData *obj) {
     }
 
     player = MBPlayerGet(playerNo);
-    model = mb3_KinokoIconMdl[playerNo];
+    model = mb3ev_StatusMarkModel[playerNo];
     HuVecCopy3F(&model->coords, &player->player_obj->coords);
     model->velocity.x = player->player_obj->velocity.x + 20.0f;
     HuVecCopy3F(&model->rot, &player->player_obj->rot);
@@ -6151,7 +6151,7 @@ void MB3Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
 
     player = MBPlayerGet(playerNo);
 
-    if (mb3_KinokoIconMdl[playerNo] == NULL) {
+    if (mb3ev_StatusMarkModel[playerNo] == NULL) {
         switch (type) {
             case 0:
                 modelId = 0x3F;
@@ -6169,13 +6169,13 @@ void MB3Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
 
         obj = MBModelCreate(modelId, NULL);
         MBModelTempAllocFree(obj);
-        mb3_KinokoIconMdl[playerNo] = obj;
+        mb3ev_StatusMarkModel[playerNo] = obj;
         obj->flags |= 2;
         HuVecCopy3F(&obj->coords, &player->player_obj->coords);
         obj->velocity.x = 20.0f;
         MBVecForwardSet(&obj->rot);
     } else {
-        MBModelDispFlagOn(mb3_KinokoIconMdl[playerNo]);
+        MBModelDispFlagOn(mb3ev_StatusMarkModel[playerNo]);
     }
 }
 
@@ -6183,12 +6183,12 @@ void MB3Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
 void MB3Ev_StatusMarkObjCreate(u32 playerNo) {
     omObjData *icon = omAddObj(0x3FFF, 0, 0, -1, MB3Ev_StatusMarkMain);
 
-    mb3_KinokoIconObj[playerNo] = icon;
+    mb3ev_StatusMarkObj[playerNo] = icon;
     icon->work[0] = playerNo;
-    mb3_KinokoIconObj[playerNo]->work[1] = 0;
-    mb3_KinokoIconObj[playerNo]->work[2] = 0;
-    mb3_KinokoIconObj[playerNo]->rot.x = MBRand(360.0f);
-    mb3_KinokoIconObj[playerNo]->trans.x = 0.0f;
+    mb3ev_StatusMarkObj[playerNo]->work[1] = 0;
+    mb3ev_StatusMarkObj[playerNo]->work[2] = 0;
+    mb3ev_StatusMarkObj[playerNo]->rot.x = MBRand(360.0f);
+    mb3ev_StatusMarkObj[playerNo]->trans.x = 0.0f;
 }
 
 // Recreates the icons from each player's status flags.
@@ -6197,8 +6197,8 @@ void MB3Ev_StatusMarkCreateAll(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        mb3_KinokoIconObj[i] = 0;
-        mb3_KinokoIconMdl[i] = 0;
+        mb3ev_StatusMarkObj[i] = 0;
+        mb3ev_StatusMarkModel[i] = 0;
 
         if (MBPlayerGet(i)->rev & 2) {
             type = 0;
@@ -6241,18 +6241,18 @@ void MB3Ev_NKinokoTurnStart(void) {
         }
 
         if (player->rev & 2) {
-            if (mb3_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb3ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb3_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb3ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
             MB3Ev_StatusMarkKill(loc->current_player_index);
         }
         if (player->rev & 8) {
-            if (mb3_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb3ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb3_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb3ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
@@ -6274,9 +6274,9 @@ void MB3Ev_ItemKoopaNKinoko(void) {
         GWBoardFlagSet(0x10);
         *slowDiceFlags &= ~(1 << loc->current_player_index);
         MBDlgWinExec(-1, 0x4219);
-        if (mb3_KinokoIconMdl[loc->current_player_index] != NULL) {
+        if (mb3ev_StatusMarkModel[loc->current_player_index] != NULL) {
             for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                HuVecCopyXYZ(&mb3_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                HuVecCopyXYZ(&mb3ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                 HuPrcVSleep();
             }
         }
@@ -6361,10 +6361,10 @@ void MB3Ev_ItemNKinoko(void) {
     player->rev = (player->rev & 0x99) | 2;
     MB3Ev_StatusMarkModelCreate(targetPlayer, 0);
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
-        HuVecCopyXYZ(&mb3_KinokoIconMdl[targetPlayer]->scale, scale, scale, scale);
+        HuVecCopyXYZ(&mb3ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
         HuPrcVSleep();
     }
-    HuVecCopyXYZ(&mb3_KinokoIconMdl[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
+    HuVecCopyXYZ(&mb3ev_StatusMarkModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
 
     if (targetPlayer == loc->current_player_index) {
         MBPlayerMotionSet(targetPlayer, 4, 2);
@@ -6405,10 +6405,10 @@ void MB3Ev_ItemNKinoko(void) {
         GWBoardFlagSet(0x10);
         MBDlgWinExec(-1, 0x3A07);
         for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-            HuVecCopyXYZ(&mb3_KinokoIconMdl[targetPlayer]->scale, scale, scale, scale);
+            HuVecCopyXYZ(&mb3ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
             HuPrcVSleep();
         }
-        HuVecCopyXYZ(&mb3_KinokoIconMdl[targetPlayer]->scale, 0.0f, 0.0f, 0.0f);
+        HuVecCopyXYZ(&mb3ev_StatusMarkModel[targetPlayer]->scale, 0.0f, 0.0f, 0.0f);
         MB3Ev_StatusMarkKill(loc->current_player_index);
         MBDiceBlockKill(GwSystem.current_player_index);
         MBPlayerVibrate(-1, 2);
@@ -6432,18 +6432,18 @@ void MB3Ev_RKinokoTurnStart(void) {
             MBDlgWinExec(-1, 0x3A03);
         }
         if (player->rev & 4) {
-            if (mb3_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb3ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb3_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb3ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
             MB3Ev_StatusMarkKill(loc->current_player_index);
         }
         if (player->rev & 0x10) {
-            if (mb3_KinokoIconMdl[loc->current_player_index] != NULL) {
+            if (mb3ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&mb3_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb3ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
@@ -6462,9 +6462,9 @@ void MB3Ev_ItemKoopaRKinoko(void) {
     if (player->rev & 0x10) {
         MBDiceBlockKill(loc->current_player_index);
         MBDlgWinExec(-1, 0x421C);
-        if (mb3_KinokoIconMdl[loc->current_player_index] != NULL) {
+        if (mb3ev_StatusMarkModel[loc->current_player_index] != NULL) {
             for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                HuVecCopyXYZ(&mb3_KinokoIconMdl[loc->current_player_index]->scale, scale, scale, scale);
+                HuVecCopyXYZ(&mb3ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                 HuPrcVSleep();
             }
         }
@@ -6529,10 +6529,10 @@ void MB3Ev_ItemRKinoko(void) {
     MBPlayerVibrate(targetPlayer, 3);
     MB3Ev_StatusMarkModelCreate(targetPlayer, 1);
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
-        HuVecCopyXYZ(&mb3_KinokoIconMdl[targetPlayer]->scale, scale, scale, scale);
+        HuVecCopyXYZ(&mb3ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
         HuPrcVSleep();
     }
-    HuVecCopyXYZ(&mb3_KinokoIconMdl[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
+    HuVecCopyXYZ(&mb3ev_StatusMarkModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
 
     if (targetPlayer == loc->current_player_index) {
         MBPlayerMotionSet(targetPlayer, 4, 2);
@@ -6664,18 +6664,18 @@ void MB3Ev_ItemRobBox(void) {
     }
     MBStatusItemSprKill(-1);
     MBStatusItemPosSet(system->current_player_index, MBItemSelNoGet(),
-                       mb3_RobItemSrcPos[system->current_player_index].x,
-                       mb3_RobItemSrcPos[system->current_player_index].y);
+                       mb3ev_RobItemStartPos[system->current_player_index].x,
+                       mb3ev_RobItemStartPos[system->current_player_index].y);
     MBStatusItemTPLvlSet(system->current_player_index, MBItemSelNoGet(), 0x100);
     MBStatusItemTPLvlSet(targetPlayer, itemSlot, 0);
     MBStatusItemPriSet(system->current_player_index, MBItemSelNoGet(), 0x4786);
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
                    MB3Ev_ItemMoveCreate(-1,
-                                     mb3_RobItemSrcPos[system->current_player_index].x,
-                                     mb3_RobItemSrcPos[system->current_player_index].y,
-                                     mb3_RobItemDestPos[system->current_player_index].x,
-                                     mb3_RobItemDestPos[system->current_player_index].y, 5));
+                                     mb3ev_RobItemStartPos[system->current_player_index].x,
+                                     mb3ev_RobItemStartPos[system->current_player_index].y,
+                                     mb3ev_RobItemEndPos[system->current_player_index].x,
+                                     mb3ev_RobItemEndPos[system->current_player_index].y, 5));
     HuPrcChildWait();
     CharFXPlayPlayer(0x274, system->current_player_index);
     MBPlayerMotionLoad(system->current_player_index, 5, 0x31);
@@ -7788,7 +7788,7 @@ void MB3Ev_JumpBranch(void) {
 // Entry point 4: loads the board for the opening star tour.
 void MB3Ev_OpStarMapView() {
     Hu3DCamInit(2);
-    CameraScissorSet(1, &mb3_OpScissorRect);
+    CameraScissorSet(1, &mb3_OpCameraScissor);
     MB3_ObjectSetup();
     MBStart(2);
     omAddPrcObj(MB3Ev_StarMapView, 0x1005, 0x1000, 0);
@@ -7803,7 +7803,7 @@ s32 MB3_ComNKinokoTargetGet(void) {
     for (i = 0, bestRank = 99, best = MBPlayerTurnGet(); i < 4; i++) {
         if (i != MBPlayerTurnGet()) {
             MBComTargetPlayerSet(i);
-            if ((MBComTreeExec(&mb3_ComNKinokoTargetTree) == 0) &&
+            if ((MBComTreeExec(&mb3_ComNKinokoSelfTree) == 0) &&
                 (BoardPlayerRankCalc(i) < bestRank)) {
                 bestRank = BoardPlayerRankCalc(i);
                 best = i;
@@ -7820,7 +7820,7 @@ s32 MB3_ComRKinokoTargetGet(void) {
     s32 i;
 
     best = MBPlayerTurnGet();
-    if (MBComTreeExec(&mb3_ComRKinokoPickTree) != 0) {
+    if (MBComTreeExec(&mb3_ComRKinokoSelfTree) != 0) {
         for (i = 0, bestRank = 99; i < 4; i++) {
             if (i != MBPlayerTurnGet()) {
                 MBComTargetPlayerSet(i);
@@ -7886,7 +7886,7 @@ extern DecisionTreeNonLeafNode mb3_ComKSuitTree[];
 extern DecisionTreeNonLeafNode mb3_ComWarpBlockTree[];
 extern DecisionTreeNonLeafNode mb3_ComNKinokoTree[];
 extern DecisionTreeNonLeafNode mb3_ComRKinokoTree[];
-extern DecisionTreeNonLeafNode mb3_ComMajinLampTree[];
+extern DecisionTreeNonLeafNode mb3_ComMagicLampTree[];
 extern DecisionTreeNonLeafNode mb3_ComLuckyLampTree[];
 
 // Computer player: chooses which item slot to use, or -1.
@@ -8004,7 +8004,7 @@ s32 MB3_ComItemDecide(void) {
                 }
                 continue;
             case ITEM_PLUNDER_CHEST:
-                for (i = 0, best = 0, mb3_ComRobTarget = -1; i < 4; i++) {
+                for (i = 0, best = 0, mb3_ComPlunderTarget = -1; i < 4; i++) {
                     if (i != curPlayer) {
                         for (j = 0; j < 3; j++) {
                             s8 it = GwPlayer[i].itemNo[j];
@@ -8012,13 +8012,13 @@ s32 MB3_ComItemDecide(void) {
                             if (it != -1) {
                                 if (best < D_80100FA8_shared_board[it]) {
                                     best = D_80100FA8_shared_board[it];
-                                    mb3_ComRobTarget = i;
+                                    mb3_ComPlunderTarget = i;
                                 }
                             }
                         }
                     }
                 }
-                if (mb3_ComRobTarget == -1) {
+                if (mb3_ComPlunderTarget == -1) {
                     continue;
                 }
                 if (best >= 4) {
@@ -8081,7 +8081,7 @@ s32 MB3_ComItemDecide(void) {
                 if (GwPlayer[curPlayer].coin < 20) {
                     continue;
                 }
-                if (MBComTreeExec(mb3_ComMajinLampTree) != 0) {
+                if (MBComTreeExec(mb3_ComMagicLampTree) != 0) {
                     continue;
                 }
                 break;
@@ -8130,7 +8130,7 @@ s32 MB3_ComShopItemCalc(void) {
     u32 flag = 1;
 
     for (i = 0; i < 16; i++) {
-        u8 val = mb3_ComShopItemTbl[player->chr][i];
+        u8 val = mb3_ComShopItemPrio[player->chr][i];
 
         found = MB3Ev_ShopItemIndexGet(val);
         if (found == -1) {
@@ -8139,7 +8139,7 @@ s32 MB3_ComShopItemCalc(void) {
         if (D_80100F94_shared_board[val] + 20 > GwPlayer[loc->current_player_index].coin) {
             continue;
         }
-        if (MBRandCheck100(mb3_ComShopItemPct[player->chr][i]) != 0) {
+        if (MBRandCheck100(mb3_ComShopItemOdds[player->chr][i]) != 0) {
             break;
         }
     }
@@ -8160,7 +8160,7 @@ s32 MB3_ComShopItemCalc(void) {
         }
     }
 
-    if (MBComTreeExec(mb3_ComShopKeyTree[mb3_ShopNo]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
+    if (MBComTreeExec(mb3_ComShopKeyTree[mb3ev_ShopSide]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
         s32 route = MB3Ev_ShopItemIndexGet(1);
 
         if (route != -1) {
@@ -8171,10 +8171,10 @@ s32 MB3_ComShopItemCalc(void) {
         return found + 1;
     }
 
-    i = MBComTreeExec(mb3_ComShopSkipTree[mb3_ShopNo]);
+    i = MBComTreeExec(mb3_ComShopExtraTree[mb3ev_ShopSide]);
     if (i == 0) {
         for (; i < 16; i++) {
-            u8 val = mb3_ComShopItemTbl[player->chr][i];
+            u8 val = mb3_ComShopItemPrio[player->chr][i];
 
             if (val == 4 && flag == 0) {
                 continue;
@@ -8186,7 +8186,7 @@ s32 MB3_ComShopItemCalc(void) {
             if (D_80100F94_shared_board[val] > GwPlayer[loc->current_player_index].coin) {
                 continue;
             }
-            if (MBRandCheck100(mb3_ComShopItemPct[player->chr][i]) != 0) {
+            if (MBRandCheck100(mb3_ComShopItemOdds[player->chr][i]) != 0) {
                 return found + 1;
             }
         }
@@ -8206,5 +8206,5 @@ s32 MB3_ComShopEnterCalc(void) {
         mb3_ComShopLeaveF = 0;
         return 2;
     }
-    return MBComTreeExec(mb3_ComShopEnterTree[mb3_ShopNo]) + 1;
+    return MBComTreeExec(mb3_ComShopEnterTree[mb3ev_ShopSide]) + 1;
 }

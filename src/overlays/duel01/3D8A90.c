@@ -1,19 +1,20 @@
 #include "common.h"
 #include "duel01.h"
 
-void func_80105B64_duel01(void);
-void func_80105B9C_duel01(void);
-void func_8010DA84_duel01(void);
-void func_8010DB00_duel01(void);
+void duel01_GameStart(void);
+void duel01_GameInit(void);
+void duel01_BoardStart(void);
+void duel01_BoardResume(void);
 
 OvlEntrypoint D_801186E0_duel01[] = {
-    { 0, func_80105B64_duel01 },
-    { 1, func_80105B9C_duel01 },
-    { 2, func_8010DA84_duel01 },
-    { 3, func_8010DB00_duel01 },
+    { 0, duel01_GameStart },
+    { 1, duel01_GameInit },
+    { 2, duel01_BoardStart },
+    { 3, duel01_BoardResume },
     { -1, NULL }
 };
 
-void func_801059A0_duel01(void) {
+// Entry point: run the handler for the event this overlay was called with.
+void duel01_OvlMain(void) {
     ovlEventCall(D_801186E0_duel01, omovlevtno);
 }

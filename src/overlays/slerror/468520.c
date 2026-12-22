@@ -1,24 +1,21 @@
 #include "common.h"
-
-void func_801059D0_slerror(void);
-
-extern u8 D_800D20EC_main;
-extern s16 D_80105F40_slerror[];
-extern s16 D_80105F48_slerror[];
+#include "slError.h"
 
 #define SLE_ADD(file, idx)                                       \
-    D_80105F40_slerror[idx] = spr = espFileLoad(file);    \
-    D_80105F48_slerror[idx] = slot = InitEspriteSlot(spr, 0, 1); \
+    slError_SprId[idx] = spr = espFileLoad(file);    \
+    slError_SprSlot[idx] = slot = InitEspriteSlot(spr, 0, 1); \
     espPosSet(slot, 0xA0, 0x78);                        \
     espAttrReset(slot, 0xFFFF);                            \
     espAttrSet(slot, 0x1000);                            \
     espColorSet(slot, 0xFF, 0xFF, 0xFF);                  \
     espDispOff(slot)
 
-void func_801059D0_slerror(void) {
+// Shows the pictures for the flagged problems one at a time, then leaves.
+// Flag 0x10 skips the screen. When all of the low four bits are set, one picture covers them.
+void slError_Main(void) {
     u16 slot;
     s16 spr;
-    u16 n;
+    u16 num;
     u16 i;
 
     if (D_800D20EC_main & 0x10) {
@@ -28,34 +25,34 @@ void func_801059D0_slerror(void) {
     }
     HuWinInit();
     if (D_800D20EC_main == 0xF) {
-        n = 1;
-        D_80105F48_slerror[0] = slot = InitEspriteSlot(D_80105F40_slerror[0] = espFileLoad(0x200000), 0, 1);
+        num = 1;
+        slError_SprSlot[0] = slot = InitEspriteSlot(slError_SprId[0] = espFileLoad(0x200000), 0, 1);
         espPosSet(slot, 0xA0, 0x78);
         espAttrReset(slot, 0xFFFF);
         espAttrSet(slot, 0x1000);
         espColorSet(slot, 0xFF, 0xFF, 0xFF);
         espDispOff(slot);
     } else {
-        n = 0;
+        num = 0;
         if (D_800D20EC_main & 8) {
             SLE_ADD(0x200004, 0);
-            n = 1;
+            num = 1;
         }
         if (D_800D20EC_main & 1) {
-            SLE_ADD(0x200001, n);
-            n++;
+            SLE_ADD(0x200001, num);
+            num++;
         }
         if (D_800D20EC_main & 2) {
-            SLE_ADD(0x200002, n);
-            n++;
+            SLE_ADD(0x200002, num);
+            num++;
         }
         if (D_800D20EC_main & 4) {
-            SLE_ADD(0x200003, n);
-            n++;
+            SLE_ADD(0x200003, num);
+            num++;
         }
     }
-    for (i = 0; i < n; i++) {
-        espDispOn(D_80105F48_slerror[i]);
+    for (i = 0; i < num; i++) {
+        espDispOn(slError_SprSlot[i]);
         WipeCreateIn(0xB, 8);
         while (WipeStatGet() != 0) {
             HuPrcVSleep();
@@ -67,11 +64,11 @@ void func_801059D0_slerror(void) {
         while (WipeStatGet() != 0) {
             HuPrcVSleep();
         }
-        espDispOff(D_80105F48_slerror[i]);
+        espDispOff(slError_SprSlot[i]);
     }
-    for (i = 0; i < n; i++) {
-        espKill(D_80105F48_slerror[i]);
-        HuSprKill(D_80105F40_slerror[i]);
+    for (i = 0; i < num; i++) {
+        espKill(slError_SprSlot[i]);
+        HuSprKill(slError_SprId[i]);
     }
     HuWinAllKill();
     omOvlGotoEx(0x58, 0, 0x81);
@@ -79,14 +76,16 @@ void func_801059D0_slerror(void) {
     HuPrcVSleep();
 }
 
-void func_80105E9C_slerror(void) {
+// Entry point: starts the screen.
+void slError_Entry0(void) {
     omInitObjMan(0xA, 0xA);
     omSysObjInit();
-    omAddPrcObj(func_801059D0_slerror, 0x1005, 0, 0);
+    omAddPrcObj(slError_Main, 0x1005, 0, 0);
 }
 
-void func_80105EDC_slerror(void) {
+// Second entry point, the same as slError_Entry0.
+void slError_Entry1(void) {
     omInitObjMan(10, 10);
     omSysObjInit();
-    omAddPrcObj(func_801059D0_slerror, 0x1005, 0, 0);
+    omAddPrcObj(slError_Main, 0x1005, 0, 0);
 }

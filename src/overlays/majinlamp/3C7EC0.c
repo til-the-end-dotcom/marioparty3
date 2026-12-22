@@ -1,307 +1,234 @@
 #include "common.h"
+#include "majinLamp.h"
 
-extern u16 D_800D530C_main;
-
-void MBModelInit(void);
-void MBPlayerModelInit(void);
-void func_80107DD8_majinlamp(omObjData *);
-
-void func_80107E64_majinlamp(void);
-
-extern omObjData *D_80108350_majinlamp[32];
-
-extern s16 D_80108338_majinlamp;
-extern s16 D_8010833A_majinlamp;
-
-void func_80106E74_majinlamp(void);
-void func_8010771C_majinlamp(void);
-
-extern s32 D_8010833C_majinlamp;
-void func_80107F54_majinlamp(void);
-void func_80107E40_majinlamp(void);
-void func_80107D98_majinlamp(void);
-void func_80107E1C_majinlamp(omObjData *);
-
-extern f32 D_801080D0_majinlamp;
-extern f32 D_801080D4_majinlamp;
-extern f32 D_801080D8_majinlamp;
-extern f32 D_801080DC_majinlamp;
-extern f32 D_801080E0_majinlamp;
-extern f32 D_801080E4_majinlamp;
-extern Vec D_801082E4_majinlamp;
-extern Vec D_801082F0_majinlamp;
-extern Vec D_801082FC_majinlamp;
-extern Vec D_80108308_majinlamp;
-extern Vec D_80108314_majinlamp;
-extern Vec D_80108320_majinlamp;
-
-extern s16 D_801080E8_majinlamp;
-extern s16 D_801080EA_majinlamp;
-extern s16 D_801080EC_majinlamp;
-extern f32 D_801080F0_majinlamp;
-extern Object *D_8010832C_majinlamp;
-extern GW_PLAYER *D_80108334_majinlamp;
-extern Object *D_80108330_majinlamp;
-extern s32 D_80108124_majinlamp;
-
-void func_80107EA0_majinlamp(void);
-extern Process *D_801082E0_majinlamp;
-
-extern Vec D_801080F4_majinlamp[4];
-extern s16 D_8010833E_majinlamp;
-extern s16 D_80108340_majinlamp[2];
-Object *MBModelFileCreate(s32, s32, f32, f32, u32 *);
-void MBModelDispOn(Object *);
-void MBMotionSet(Object *, s16, u16);
-void MBPlayerMotionSet(s32, s16, u16);
-Process *MBPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
-void MBVecForwardSet(Vec *);
-void HuSndSeStop(s16);
-void HuMtxRotXF(f32 *, f32);
-Process *MBVecTurnCreate(Vec *, Vec *, Vec *, s32);
-
-typedef struct MajinLampMotTbl {
-    /* 0x00 */ s32 file[8];
-} MajinLampMotTbl;
-extern s16 D_800C9930_main;
-extern u32 *D_80101734_shared_board[];
-Object *MBModelCreate(u8, u32 *);
-void MBModelDispOff(Object *);
-GW_PLAYER *MBPlayerGet(s32);
-void MBPlayerModelCreate(s16, u32 *, s32);
-void MBPlayerMotionShiftSet(s32, s16, s16, s16, u16);
-void MBDlgResultWinExec(s32);
-void MBDlgWinExecY(s16, s32, s32);
-s16 HuSprAnimDataLoad(s32);
-
-void func_801059A0_majinlamp(void) {
-    D_8010833C_majinlamp = GwSystem.current_player_index;
+// Overlay entry: sets up the cameras and the board data and starts the ride.
+void majinLamp_OverlayMain(void) {
+    majinLamp_PlayerNo = GwSystem.current_player_index;
     omInitObjMan(0x50, 0x50);
-    func_80107F54_majinlamp();
-    func_80107E40_majinlamp();
+    majinLamp_InitCameras();
+    majinLamp_InitBoard();
     HuWinInit();
-    omAddPrcObj(func_80107D98_majinlamp, 0x300, 0x4000, 0);
-    omAddObj(0x1000, 0, 0, -1, func_80107E1C_majinlamp);
+    omAddPrcObj(majinLamp_MainProc, 0x300, 0x4000, 0);
+    omAddObj(0x1000, 0, 0, -1, majinLamp_CheckExit);
 }
 
-void func_80105A20_majinlamp(void) {
+// Empties the list of tween objects.
+void majinLamp_ClearTweens(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        D_80108350_majinlamp[i] = NULL;
+        majinLamp_Tweens[i] = NULL;
     }
 }
 
-void func_80105B14_majinlamp(omObjData *);
-void func_80105E2C_majinlamp(omObjData *);
-void func_801067EC_majinlamp(omObjData *);
-
-void func_80105A50_majinlamp(void) {
+// Deletes the tween objects that have status bit 4 set.
+void majinLamp_KillStoppedTweens(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        omObjData *obj = D_80108350_majinlamp[i];
+        omObjData *obj = majinLamp_Tweens[i];
 
         if (obj == NULL) {
             continue;
         }
-        if (obj->func == func_80105B14_majinlamp || obj->func == func_80105E2C_majinlamp || obj->func == func_801067EC_majinlamp) {
-            if (D_80108350_majinlamp[i]->stat & 4) {
-                D_80108350_majinlamp[i]->data = NULL;
-                omDelObj(D_80108350_majinlamp[i]);
+        if (obj->func == majinLamp_UpdateMoveTween || obj->func == majinLamp_UpdateArcTween || obj->func == majinLamp_UpdateTurnTween) {
+            if (majinLamp_Tweens[i]->stat & 4) {
+                majinLamp_Tweens[i]->data = NULL;
+                omDelObj(majinLamp_Tweens[i]);
             }
         }
     }
 }
 
-void func_80105B14_majinlamp(omObjData *obj) {
-    Object *target = obj->data;
+// Moves a model, or a player when there is no model, one step toward the target.
+void majinLamp_UpdateMoveTween(omObjData *tween) {
+    Object *model = tween->data;
 
-    obj->work[1]--;
-    if (target == NULL) {
-        if (obj->work[1] == 0) {
-            GwPlayer[obj->work[0]].player_obj->coords.x = obj->trans.x;
-            GwPlayer[obj->work[0]].player_obj->coords.y = obj->trans.y;
-            GwPlayer[obj->work[0]].player_obj->coords.z = obj->trans.z;
-            omDelObj(obj);
+    tween->work[1]--;
+    if (model == NULL) {
+        if (tween->work[1] == 0) {
+            GwPlayer[tween->work[0]].player_obj->coords.x = tween->trans.x;
+            GwPlayer[tween->work[0]].player_obj->coords.y = tween->trans.y;
+            GwPlayer[tween->work[0]].player_obj->coords.z = tween->trans.z;
+            omDelObj(tween);
             return;
         }
-        GwPlayer[obj->work[0]].player_obj->coords.x += obj->scale.x;
-        GwPlayer[obj->work[0]].player_obj->coords.y += obj->scale.y;
-        GwPlayer[obj->work[0]].player_obj->coords.z += obj->scale.z;
+        GwPlayer[tween->work[0]].player_obj->coords.x += tween->scale.x;
+        GwPlayer[tween->work[0]].player_obj->coords.y += tween->scale.y;
+        GwPlayer[tween->work[0]].player_obj->coords.z += tween->scale.z;
         return;
     }
-    if (obj->work[1] == 0) {
-        target->coords.x = obj->trans.x;
-        target->coords.y = obj->trans.y;
-        target->coords.z = obj->trans.z;
-        obj->data = NULL;
-        omDelObj(obj);
+    if (tween->work[1] == 0) {
+        model->coords.x = tween->trans.x;
+        model->coords.y = tween->trans.y;
+        model->coords.z = tween->trans.z;
+        tween->data = NULL;
+        omDelObj(tween);
         return;
     }
-    target->coords.x += obj->scale.x;
-    target->coords.y += obj->scale.y;
-    target->coords.z += obj->scale.z;
+    model->coords.x += tween->scale.x;
+    model->coords.y += tween->scale.y;
+    model->coords.z += tween->scale.z;
 }
 
-omObjData *func_80105CA8_majinlamp(s32 player, Vec *pos, s32 time, Object *target) {
-    omObjData *obj = omAddObj(0x1000, 0, 0, -1, func_80105B14_majinlamp);
+// Starts a straight move to pos over time frames.
+omObjData *majinLamp_CreateMoveTween(s32 player, Vec *dest, s32 frames, Object *model) {
+    omObjData *tween = omAddObj(0x1000, 0, 0, -1, majinLamp_UpdateMoveTween);
     s32 i;
 
-    obj->work[0] = player;
-    obj->work[1] = time;
-    obj->trans.x = pos->x;
-    obj->trans.y = pos->y;
-    obj->trans.z = pos->z;
-    if (target == NULL) {
-        obj->scale.x = (pos->x - GwPlayer[player].player_obj->coords.x) / time;
-        obj->scale.y = (pos->y - GwPlayer[player].player_obj->coords.y) / time;
-        obj->scale.z = (pos->z - GwPlayer[player].player_obj->coords.z) / time;
+    tween->work[0] = player;
+    tween->work[1] = frames;
+    tween->trans.x = dest->x;
+    tween->trans.y = dest->y;
+    tween->trans.z = dest->z;
+    if (model == NULL) {
+        tween->scale.x = (dest->x - GwPlayer[player].player_obj->coords.x) / frames;
+        tween->scale.y = (dest->y - GwPlayer[player].player_obj->coords.y) / frames;
+        tween->scale.z = (dest->z - GwPlayer[player].player_obj->coords.z) / frames;
     } else {
-        obj->scale.x = (pos->x - target->coords.x) / time;
-        obj->scale.y = (pos->y - target->coords.y) / time;
-        obj->scale.z = (pos->z - target->coords.z) / time;
+        tween->scale.x = (dest->x - model->coords.x) / frames;
+        tween->scale.y = (dest->y - model->coords.y) / frames;
+        tween->scale.z = (dest->z - model->coords.z) / frames;
     }
-    obj->data = target;
+    tween->data = model;
     for (i = 0; i < 32; i++) {
-        if (D_80108350_majinlamp[i] == NULL) {
-            D_80108350_majinlamp[i] = obj;
+        if (majinLamp_Tweens[i] == NULL) {
+            majinLamp_Tweens[i] = tween;
             break;
         }
     }
-    return obj;
+    return tween;
 }
 
 #define MJL_ARC(o, f) (sinf((f32)(o)->work[1] * 180.0f / (f32)(o)->work[2] * M_DTOR) * (o)->rot.f - sinf((f32)((o)->work[1] + 1) * 180.0f / (f32)(o)->work[2] * M_DTOR) * (o)->rot.f)
 
-void func_80105E2C_majinlamp(omObjData *arg0) {
-    Object *obj = arg0->data;
+// Like the move tween, with a half sine wave added to the path.
+void majinLamp_UpdateArcTween(omObjData *tween) {
+    Object *model = tween->data;
 
-    arg0->work[1]--;
-    if (obj == NULL) {
-        if (arg0->work[1] == 0) {
-            GwPlayer[arg0->work[0]].player_obj->coords.x = arg0->trans.x;
-            GwPlayer[arg0->work[0]].player_obj->coords.y = arg0->trans.y;
-            GwPlayer[arg0->work[0]].player_obj->coords.z = arg0->trans.z;
-            omDelObj(arg0);
+    tween->work[1]--;
+    if (model == NULL) {
+        if (tween->work[1] == 0) {
+            GwPlayer[tween->work[0]].player_obj->coords.x = tween->trans.x;
+            GwPlayer[tween->work[0]].player_obj->coords.y = tween->trans.y;
+            GwPlayer[tween->work[0]].player_obj->coords.z = tween->trans.z;
+            omDelObj(tween);
             return;
         }
-        GwPlayer[arg0->work[0]].player_obj->coords.x += arg0->scale.x;
-        GwPlayer[arg0->work[0]].player_obj->coords.y += arg0->scale.y;
-        GwPlayer[arg0->work[0]].player_obj->coords.z += arg0->scale.z;
-        GwPlayer[arg0->work[0]].player_obj->coords.x += MJL_ARC(arg0, x);
-        GwPlayer[arg0->work[0]].player_obj->coords.y += MJL_ARC(arg0, y);
-        GwPlayer[arg0->work[0]].player_obj->coords.z += MJL_ARC(arg0, z);
+        GwPlayer[tween->work[0]].player_obj->coords.x += tween->scale.x;
+        GwPlayer[tween->work[0]].player_obj->coords.y += tween->scale.y;
+        GwPlayer[tween->work[0]].player_obj->coords.z += tween->scale.z;
+        GwPlayer[tween->work[0]].player_obj->coords.x += MJL_ARC(tween, x);
+        GwPlayer[tween->work[0]].player_obj->coords.y += MJL_ARC(tween, y);
+        GwPlayer[tween->work[0]].player_obj->coords.z += MJL_ARC(tween, z);
     } else {
-        if (arg0->work[1] == 0) {
-            obj->coords.x = arg0->trans.x;
-            obj->coords.y = arg0->trans.y;
-            obj->coords.z = arg0->trans.z;
-            arg0->data = NULL;
-            omDelObj(arg0);
+        if (tween->work[1] == 0) {
+            model->coords.x = tween->trans.x;
+            model->coords.y = tween->trans.y;
+            model->coords.z = tween->trans.z;
+            tween->data = NULL;
+            omDelObj(tween);
             return;
         }
-        obj->coords.x += arg0->scale.x;
-        obj->coords.y += arg0->scale.y;
-        obj->coords.z += arg0->scale.z;
-        obj->coords.x += MJL_ARC(arg0, x);
-        obj->coords.y += MJL_ARC(arg0, y);
-        obj->coords.z += MJL_ARC(arg0, z);
+        model->coords.x += tween->scale.x;
+        model->coords.y += tween->scale.y;
+        model->coords.z += tween->scale.z;
+        model->coords.x += MJL_ARC(tween, x);
+        model->coords.y += MJL_ARC(tween, y);
+        model->coords.z += MJL_ARC(tween, z);
     }
 }
 
-void func_80105E2C_majinlamp(omObjData *);
-
-omObjData *func_80106634_majinlamp(s32 target, Vec *pos, s32 time, Vec *rot) {
+// Starts a curved move. The first argument is a player number, or else a model pointer.
+omObjData *majinLamp_CreateArcTween(s32 playerOrModel, Vec *dest, s32 frames, Vec *rot) {
     s32 player = -1;
-    omObjData *obj = omAddObj(0x1000, 0, 0, -1, func_80105E2C_majinlamp);
+    omObjData *tween = omAddObj(0x1000, 0, 0, -1, majinLamp_UpdateArcTween);
     s32 i;
 
-    if (target >= 0) {
-        player = target;
-        target = 0;
-        obj->work[0] = player;
+    if (playerOrModel >= 0) {
+        player = playerOrModel;
+        playerOrModel = 0;
+        tween->work[0] = player;
     }
-    obj->work[1] = time;
-    obj->work[2] = time;
-    obj->trans.x = pos->x;
-    obj->trans.y = pos->y;
-    obj->trans.z = pos->z;
-    if (target == 0) {
-        obj->scale.x = (pos->x - GwPlayer[player].player_obj->coords.x) / time;
-        obj->scale.y = (pos->y - GwPlayer[player].player_obj->coords.y) / time;
-        obj->scale.z = (pos->z - GwPlayer[player].player_obj->coords.z) / time;
+    tween->work[1] = frames;
+    tween->work[2] = frames;
+    tween->trans.x = dest->x;
+    tween->trans.y = dest->y;
+    tween->trans.z = dest->z;
+    if (playerOrModel == 0) {
+        tween->scale.x = (dest->x - GwPlayer[player].player_obj->coords.x) / frames;
+        tween->scale.y = (dest->y - GwPlayer[player].player_obj->coords.y) / frames;
+        tween->scale.z = (dest->z - GwPlayer[player].player_obj->coords.z) / frames;
     } else {
-        obj->scale.x = (pos->x - ((Object *)target)->coords.x) / time;
-        obj->scale.y = (pos->y - ((Object *)target)->coords.y) / time;
-        obj->scale.z = (pos->z - ((Object *)target)->coords.z) / time;
+        tween->scale.x = (dest->x - ((Object *)playerOrModel)->coords.x) / frames;
+        tween->scale.y = (dest->y - ((Object *)playerOrModel)->coords.y) / frames;
+        tween->scale.z = (dest->z - ((Object *)playerOrModel)->coords.z) / frames;
     }
-    obj->rot.x = rot->x;
-    obj->rot.y = rot->y;
-    obj->rot.z = rot->z;
-    obj->data = (void *)target;
+    tween->rot.x = rot->x;
+    tween->rot.y = rot->y;
+    tween->rot.z = rot->z;
+    tween->data = (void *)playerOrModel;
     for (i = 0; i < 32; i++) {
-        if (D_80108350_majinlamp[i] == NULL) {
-            D_80108350_majinlamp[i] = obj;
+        if (majinLamp_Tweens[i] == NULL) {
+            majinLamp_Tweens[i] = tween;
             break;
         }
     }
-    return obj;
+    return tween;
 }
 
-void func_801067EC_majinlamp(omObjData *obj) {
-    Object *target = obj->data;
+// Turns a model or a player one step toward the final direction.
+void majinLamp_UpdateTurnTween(omObjData *tween) {
+    Object *model = tween->data;
 
-    obj->work[1]--;
-    if (target == NULL) {
-        if (obj->work[1] == 0) {
-            GwPlayer[obj->work[0]].player_obj->rot.x = obj->rot.x;
-            GwPlayer[obj->work[0]].player_obj->rot.y = obj->rot.y;
-            GwPlayer[obj->work[0]].player_obj->rot.z = obj->rot.z;
-            omDelObj(obj);
+    tween->work[1]--;
+    if (model == NULL) {
+        if (tween->work[1] == 0) {
+            GwPlayer[tween->work[0]].player_obj->rot.x = tween->rot.x;
+            GwPlayer[tween->work[0]].player_obj->rot.y = tween->rot.y;
+            GwPlayer[tween->work[0]].player_obj->rot.z = tween->rot.z;
+            omDelObj(tween);
             return;
         }
-        obj->scale.y += obj->scale.x;
-        GwPlayer[obj->work[0]].player_obj->rot.x = sinf(obj->scale.y * (M_PI / 180.0));
-        GwPlayer[obj->work[0]].player_obj->rot.y = 0.0f;
-        GwPlayer[obj->work[0]].player_obj->rot.z = cosf(obj->scale.y * (M_PI / 180.0));
+        tween->scale.y += tween->scale.x;
+        GwPlayer[tween->work[0]].player_obj->rot.x = sinf(tween->scale.y * (M_PI / 180.0));
+        GwPlayer[tween->work[0]].player_obj->rot.y = 0.0f;
+        GwPlayer[tween->work[0]].player_obj->rot.z = cosf(tween->scale.y * (M_PI / 180.0));
     } else {
-        if (obj->work[1] == 0) {
-            target->rot.x = obj->rot.x;
-            target->rot.y = obj->rot.y;
-            target->rot.z = obj->rot.z;
-            obj->data = NULL;
-            omDelObj(obj);
+        if (tween->work[1] == 0) {
+            model->rot.x = tween->rot.x;
+            model->rot.y = tween->rot.y;
+            model->rot.z = tween->rot.z;
+            tween->data = NULL;
+            omDelObj(tween);
             return;
         }
-        obj->scale.y += obj->scale.x;
-        target->rot.x = sinf(obj->scale.y * (M_PI / 180.0));
-        target->rot.y = 0.0f;
-        target->rot.z = cosf(obj->scale.y * (M_PI / 180.0));
+        tween->scale.y += tween->scale.x;
+        model->rot.x = sinf(tween->scale.y * (M_PI / 180.0));
+        model->rot.y = 0.0f;
+        model->rot.z = cosf(tween->scale.y * (M_PI / 180.0));
     }
 }
 
-void MBVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
-f32 MBVecAngleGet(Vec *arg0);
-
-omObjData *func_801069B8_majinlamp(s32 player, Vec *target, s32 time, Object *model) {
+// Starts turning toward a point, going the shorter way round.
+omObjData *majinLamp_CreateTurnTween(s32 player, Vec *point, s32 frames, Object *model) {
     Vec dir;
-    omObjData *obj;
+    omObjData *tween;
     f32 start;
     f32 end;
     s32 i;
 
     if (model == NULL) {
-        MBVecDirGet(&GwPlayer[player].player_obj->coords, target, &dir);
+        MBVecDirGet(&GwPlayer[player].player_obj->coords, point, &dir);
     } else {
-        MBVecDirGet(&model->coords, target, &dir);
+        MBVecDirGet(&model->coords, point, &dir);
     }
-    obj = omAddObj(0x1000, 0, 0, -1, func_801067EC_majinlamp);
-    obj->work[0] = player;
-    obj->work[1] = time;
-    obj->rot.x = dir.x;
-    obj->rot.y = dir.y;
-    obj->rot.z = dir.z;
+    tween = omAddObj(0x1000, 0, 0, -1, majinLamp_UpdateTurnTween);
+    tween->work[0] = player;
+    tween->work[1] = frames;
+    tween->rot.x = dir.x;
+    tween->rot.y = dir.y;
+    tween->rot.z = dir.z;
     if (model == NULL) {
         start = MBVecAngleGet(&GwPlayer[player].player_obj->rot);
         end = MBVecAngleGet(&dir);
@@ -323,104 +250,100 @@ omObjData *func_801069B8_majinlamp(s32 player, Vec *target, s32 time, Object *mo
             start += 360.0f;
         }
     }
-    obj->scale.y = start;
-    obj->scale.x = (end - start) / time;
-    obj->data = model;
+    tween->scale.y = start;
+    tween->scale.x = (end - start) / frames;
+    tween->data = model;
     for (i = 0; i < 32; i++) {
-        if (D_80108350_majinlamp[i] == NULL) {
-            D_80108350_majinlamp[i] = obj;
+        if (majinLamp_Tweens[i] == NULL) {
+            majinLamp_Tweens[i] = tween;
             break;
         }
     }
-    return obj;
+    return tween;
 }
 
-void Hu3DModelObjTexScrollSet(s16, s32, f32, s32, s32, char *, s32);
-
-void func_80106BB0_majinlamp(omObjData *obj) {
-    Hu3DModelObjTexScrollSet(D_80108330_majinlamp->omObj1->model[0], 0, obj->trans.x, 64, 64, "bg_in", 0);
-    obj->trans.x += 1.0f;
-    if (D_80108124_majinlamp != 0) {
-        Hu3DModelObjTexScrollSet(D_80108330_majinlamp->omObj1->model[0], 0, obj->trans.y, 64, 64, "bg_out", 0);
-        obj->trans.y += 1.0f;
+// Scrolls the background texture, and the second one once BgOutF is set.
+void majinLamp_ScrollBackground(omObjData *scroll) {
+    Hu3DModelObjTexScrollSet(majinLamp_BgModel->omObj1->model[0], 0, scroll->trans.x, 64, 64, "bg_in", 0);
+    scroll->trans.x += 1.0f;
+    if (majinLamp_BgOutF != 0) {
+        Hu3DModelObjTexScrollSet(majinLamp_BgModel->omObj1->model[0], 0, scroll->trans.y, 64, 64, "bg_out", 0);
+        scroll->trans.y += 1.0f;
     }
-    if (obj->trans.x >= 64.0f) {
-        obj->trans.x -= 64.0f;
+    if (scroll->trans.x >= 64.0f) {
+        scroll->trans.x -= 64.0f;
     }
-    if (obj->trans.y >= 64.0f) {
-        obj->trans.y -= 64.0f;
+    if (scroll->trans.y >= 64.0f) {
+        scroll->trans.y -= 64.0f;
     }
-    if (obj->trans.x <= -64.0f) {
-        obj->trans.x += 64.0f;
+    if (scroll->trans.x <= -64.0f) {
+        scroll->trans.x += 64.0f;
     }
-    if (obj->trans.y <= -64.0f) {
-        obj->trans.y += 64.0f;
+    if (scroll->trans.y <= -64.0f) {
+        scroll->trans.y += 64.0f;
     }
 }
 
-typedef struct MajinLampBob {
-    /* 0x00 */ char pad0[0x28];
-    /* 0x28 */ f32 angle;
-} MajinLampBob;
-
-void func_80106D3C_majinlamp(MajinLampBob *bob) {
-    if (D_801080EC_majinlamp != 0) {
-        D_8010832C_majinlamp->velocity.x = sindf(bob->angle) * 30.0f;
-        bob->angle += 2.0f;
-        if (bob->angle >= 360.0f) {
-            bob->angle -= 360.0f;
+// Sways the genie and keeps the player on top of it.
+void majinLamp_UpdateRide(MajinLampBob *ride) {
+    if (majinLamp_SwayF != 0) {
+        majinLamp_Genie->velocity.x = sindf(ride->angle) * 30.0f;
+        ride->angle += 2.0f;
+        if (ride->angle >= 360.0f) {
+            ride->angle -= 360.0f;
         }
     }
-    if (D_801080E8_majinlamp != 0) {
-        D_80108334_majinlamp->player_obj->velocity.x = D_801080F0_majinlamp * D_8010832C_majinlamp->scale.x + D_8010832C_majinlamp->velocity.x;
-        HuVecCopy3F(&D_80108334_majinlamp->player_obj->coords, &D_8010832C_majinlamp->coords);
-        HuVecCopy3F(&D_80108334_majinlamp->player_obj->scale, &D_8010832C_majinlamp->scale);
+    if (majinLamp_FollowPosF != 0) {
+        majinLamp_Player->player_obj->velocity.x = majinLamp_RideHeight * majinLamp_Genie->scale.x + majinLamp_Genie->velocity.x;
+        HuVecCopy3F(&majinLamp_Player->player_obj->coords, &majinLamp_Genie->coords);
+        HuVecCopy3F(&majinLamp_Player->player_obj->scale, &majinLamp_Genie->scale);
     }
-    if (D_801080EA_majinlamp != 0) {
-        D_80108334_majinlamp->player_obj->rot.x = D_8010832C_majinlamp->rot.x;
-        D_80108334_majinlamp->player_obj->rot.z = D_8010832C_majinlamp->rot.z;
+    if (majinLamp_FollowRotF != 0) {
+        majinLamp_Player->player_obj->rot.x = majinLamp_Genie->rot.x;
+        majinLamp_Player->player_obj->rot.z = majinLamp_Genie->rot.z;
     }
 }
 
-const MajinLampMotTbl D_80108270_majinlamp = { { 0x000200A4, 0x000300A4, 0x000700A4, 0x000400A4, 0x000500A4, 0x000600A4, 0x000800A4, 0x0009001B } };
-const MajinLampMotTbl D_80108290_majinlamp = { { 0x000200AB, 0x000300AB, 0x000700AB, 0x000400AB, 0x000500AB, 0x000600AB, 0x000800AB, 0x00090027 } };
+const MajinLampMotTbl majinLamp_GenieMotFiles = { { 0x000200A4, 0x000300A4, 0x000700A4, 0x000400A4, 0x000500A4, 0x000600A4, 0x000800A4, 0x0009001B } };
+const MajinLampMotTbl majinLamp_PlayerMotFiles = { { 0x000200AB, 0x000300AB, 0x000700AB, 0x000400AB, 0x000500AB, 0x000600AB, 0x000800AB, 0x00090027 } };
 
-void func_80106E74_majinlamp(void) {
-    void *data;
-    omObjData *obj;
+// First scene: the genie appears and the player jumps on.
+void majinLamp_ExecArrival(void) {
+    void *sprFile;
+    omObjData *rideObj;
     f32 speed;
     f32 angle;
     s32 i;
 
-    D_80108338_majinlamp = HuSprGrpCreate(1, 5);
-    data = DataRead(0x1301BF);
-    D_8010833A_majinlamp = HuSprResRead(data);
-    DataClose(data);
-    HuSprResSet(D_80108338_majinlamp, 0, D_8010833A_majinlamp, 0);
-    HuSprPriSet(D_80108338_majinlamp, 0, 10);
-    HuSprAnmModeSet(D_80108338_majinlamp, 0, 1);
-    HuSprAttrSet(D_80108338_majinlamp, 0, 0x5000);
-    HuSprPosSet(D_80108338_majinlamp, 0, 160, 120);
-    HuSprScaleSet(D_80108338_majinlamp, 0, 50.0f, 50.0f);
-    D_80108334_majinlamp = MBPlayerGet(D_8010833C_majinlamp);
-    MBPlayerModelCreate(D_8010833E_majinlamp, D_80101734_shared_board[GwPlayer[D_8010833C_majinlamp].chr], 2);
+    majinLamp_SprGrpId = HuSprGrpCreate(1, 5);
+    sprFile = DataRead(0x1301BF);
+    majinLamp_SprId = HuSprResRead(sprFile);
+    DataClose(sprFile);
+    HuSprResSet(majinLamp_SprGrpId, 0, majinLamp_SprId, 0);
+    HuSprPriSet(majinLamp_SprGrpId, 0, 10);
+    HuSprAnmModeSet(majinLamp_SprGrpId, 0, 1);
+    HuSprAttrSet(majinLamp_SprGrpId, 0, 0x5000);
+    HuSprPosSet(majinLamp_SprGrpId, 0, 160, 120);
+    HuSprScaleSet(majinLamp_SprGrpId, 0, 50.0f, 50.0f);
+    majinLamp_Player = MBPlayerGet(majinLamp_PlayerNo);
+    MBPlayerModelCreate(majinLamp_PlayerNoLow, D_80101734_shared_board[GwPlayer[majinLamp_PlayerNo].chr], 2);
     ({
         MajinLampMotTbl mot[2];
 
-        mot[0] = D_80108270_majinlamp;
-        mot[1] = D_80108290_majinlamp;
-        D_80108340_majinlamp[0] = HuCharTexAnimLoad(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, mot[0].file[GwPlayer[D_8010833C_majinlamp].chr]);
-        D_80108340_majinlamp[1] = HuSprAnimDataLoad(mot[1].file[GwPlayer[D_8010833C_majinlamp].chr]);
-        HuCharTexAnimStart(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, D_80108340_majinlamp[0]);
+        mot[0] = majinLamp_GenieMotFiles;
+        mot[1] = majinLamp_PlayerMotFiles;
+        majinLamp_MotionId[0] = HuCharTexAnimLoad(majinLamp_Player->player_obj->omObj1->model[0], 2, GwPlayer[majinLamp_PlayerNo].chr, mot[0].file[GwPlayer[majinLamp_PlayerNo].chr]);
+        majinLamp_MotionId[1] = HuSprAnimDataLoad(mot[1].file[GwPlayer[majinLamp_PlayerNo].chr]);
+        HuCharTexAnimStart(majinLamp_Player->player_obj->omObj1->model[0], 2, GwPlayer[majinLamp_PlayerNo].chr, majinLamp_MotionId[0]);
     });
-    MBPlayerMotionSet(D_8010833C_majinlamp, 4, 2);
-    HuVecCopyXYZ(&D_80108334_majinlamp->player_obj->coords, 150.0f, -100.0f, 3000.0f);
-    D_80108334_majinlamp->player_obj->flags |= 1;
-    D_8010832C_majinlamp = MBModelCreate(0x25, NULL);
-    HuVecCopyXYZ(&D_8010832C_majinlamp->coords, -150.0f, -50.0f, 3000.0f);
-    obj = omAddObj(0x1000, 0, 0, -1, (void (*)(omObjData *))func_80106D3C_majinlamp);
-    obj->rot.y = 0.0f;
-    obj->scale.x = 0.0f;
+    MBPlayerMotionSet(majinLamp_PlayerNo, 4, 2);
+    HuVecCopyXYZ(&majinLamp_Player->player_obj->coords, 150.0f, -100.0f, 3000.0f);
+    majinLamp_Player->player_obj->flags |= 1;
+    majinLamp_Genie = MBModelCreate(0x25, NULL);
+    HuVecCopyXYZ(&majinLamp_Genie->coords, -150.0f, -50.0f, 3000.0f);
+    rideObj = omAddObj(0x1000, 0, 0, -1, (void (*)(omObjData *))majinLamp_UpdateRide);
+    rideObj->rot.y = 0.0f;
+    rideObj->scale.x = 0.0f;
     D_800C9930_main = HuAudSubSeqPlay(60);
     HuAudFXPlay(0x129);
     WipeColorSet(255, 255, 255);
@@ -429,48 +352,48 @@ void func_80106E74_majinlamp(void) {
         HuPrcVSleep();
     }
     HuPrcSleep(30);
-    MBPlayerMotionShiftSet(D_8010833C_majinlamp, -1, 0, 10, 2);
+    MBPlayerMotionShiftSet(majinLamp_PlayerNo, -1, 0, 10, 2);
     HuPrcSleep(15);
     MBDlgResultWinExec(0x3A17);
-    D_801080EC_majinlamp = 0;
+    majinLamp_SwayF = 0;
     speed = 20.0f;
-    while (D_8010832C_majinlamp->velocity.x < 1000.0f) {
-        D_8010832C_majinlamp->velocity.x += speed;
+    while (majinLamp_Genie->velocity.x < 1000.0f) {
+        majinLamp_Genie->velocity.x += speed;
         speed += 5.0f;
         HuPrcVSleep();
     }
-    HuVecCopyXYZ(&D_8010832C_majinlamp->coords, -1600.0f, -100.0f, 1600.0f);
-    D_801080EC_majinlamp = 1;
-    HuMtxRotXF(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, 60.0f);
-    D_8010832C_majinlamp->rot.x = sindf(45.0f);
-    D_8010832C_majinlamp->rot.z = cosdf(45.0f);
+    HuVecCopyXYZ(&majinLamp_Genie->coords, -1600.0f, -100.0f, 1600.0f);
+    majinLamp_SwayF = 1;
+    HuMtxRotXF(HmfModelData[majinLamp_Genie->omObj1->model[0]].mtx, 60.0f);
+    majinLamp_Genie->rot.x = sindf(45.0f);
+    majinLamp_Genie->rot.z = cosdf(45.0f);
     speed = 50.0f;
-    while (D_8010832C_majinlamp->coords.x < 0.0f) {
-        D_8010832C_majinlamp->coords.x += speed * 2.0f;
-        D_8010832C_majinlamp->coords.z += speed * 2.0f;
+    while (majinLamp_Genie->coords.x < 0.0f) {
+        majinLamp_Genie->coords.x += speed * 2.0f;
+        majinLamp_Genie->coords.z += speed * 2.0f;
         speed -= 1.6f;
         if (speed <= 5.0f) {
             speed = 5.0f;
         }
         HuPrcVSleep();
     }
-    MBPlayerMotionSet(D_8010833C_majinlamp, 2, 0);
+    MBPlayerMotionSet(majinLamp_PlayerNo, 2, 0);
     {
         Vec land = { 0.0f, -90.0f, 3200.0f };
 
-        MBPlayerPosMoveCreate(&D_80108334_majinlamp->player_obj->coords, &land, &D_80108334_majinlamp->player_obj->coords, 20);
-        D_80108334_majinlamp->player_obj->velocity.y = 30.0f;
-        D_80108334_majinlamp->player_obj->velocity.z = -2.5f;
+        MBPlayerPosMoveCreate(&majinLamp_Player->player_obj->coords, &land, &majinLamp_Player->player_obj->coords, 20);
+        majinLamp_Player->player_obj->velocity.y = 30.0f;
+        majinLamp_Player->player_obj->velocity.z = -2.5f;
         HuPrcSleep(20);
-        D_80108334_majinlamp->player_obj->velocity.y = D_80108334_majinlamp->player_obj->velocity.z = 0.0f;
-        D_801080F0_majinlamp = D_80108334_majinlamp->player_obj->coords.y - D_8010832C_majinlamp->coords.y - 15.0f;
-        D_801080E8_majinlamp = 1;
-        D_801080EA_majinlamp = 1;
-        MBPlayerMotionSet(D_8010833C_majinlamp, -1, 2);
+        majinLamp_Player->player_obj->velocity.y = majinLamp_Player->player_obj->velocity.z = 0.0f;
+        majinLamp_RideHeight = majinLamp_Player->player_obj->coords.y - majinLamp_Genie->coords.y - 15.0f;
+        majinLamp_FollowPosF = 1;
+        majinLamp_FollowRotF = 1;
+        MBPlayerMotionSet(majinLamp_PlayerNo, -1, 2);
         {
             Vec look = { 500.0f, 0.0f, 4000.0f };
 
-            func_801069B8_majinlamp(D_8010833C_majinlamp, &look, 5, NULL);
+            majinLamp_CreateTurnTween(majinLamp_PlayerNo, &look, 5, NULL);
             HuPrcSleep(5);
             MBDlgWinExecY(-1, 0x3A18, 40);
             HuAudFXPlay(0x12B);
@@ -478,15 +401,15 @@ void func_80106E74_majinlamp(void) {
                 Vec away = { 200.0f, 200.0f, 5000.0f };
                 Vec arc = { 0.0f, 0.0f, -200.0f };
 
-                func_801069B8_majinlamp(0, &away, 30, D_8010832C_majinlamp);
-                func_80106634_majinlamp((s32)D_8010832C_majinlamp, &away, 30, &arc);
+                majinLamp_CreateTurnTween(0, &away, 30, majinLamp_Genie);
+                majinLamp_CreateArcTween((s32)majinLamp_Genie, &away, 30, &arc);
             }
         }
     }
     angle = 60.0f;
     for (i = 0; i < 30; i++) {
-        HuMtxRotXF(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, angle);
-        HuMtxRotXF(HmfModelData[D_80108334_majinlamp->player_obj->omObj1->model[0]].mtx, angle - 60.0f);
+        HuMtxRotXF(HmfModelData[majinLamp_Genie->omObj1->model[0]].mtx, angle);
+        HuMtxRotXF(HmfModelData[majinLamp_Player->player_obj->omObj1->model[0]].mtx, angle - 60.0f);
         angle -= 2.0f;
         HuPrcVSleep();
     }
@@ -496,152 +419,161 @@ void func_80106E74_majinlamp(void) {
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
-    MBModelDispOff(D_80108334_majinlamp->player_obj);
-    MBModelDispOff(D_8010832C_majinlamp);
-    HuSprAlphaSet(D_80108338_majinlamp, 0, 0);
+    MBModelDispOff(majinLamp_Player->player_obj);
+    MBModelDispOff(majinLamp_Genie);
+    HuSprAlphaSet(majinLamp_SprGrpId, 0, 0);
 }
 
-void func_8010771C_majinlamp(void) {
+// Second scene: the flight over the scrolling background.
+void majinLamp_ExecFlight(void) {
     Vec prev[2];
     Vec move[2];
-    s16 sound;
+    s16 soundNo;
     s32 i;
 
-    D_80108330_majinlamp = MBModelFileCreate(0x1301F6, -1, 1.0f, 0.0f, NULL);
-    HuVecCopyXYZ(&D_80108330_majinlamp->scale, 2.0f, 2.0f, 2.0f);
-    Hu3DModelVtxBufferCopy(D_80108330_majinlamp->omObj1->model[0]);
-    Hu3DMotionSpeedSet(D_80108330_majinlamp->omObj1->model[0], 0.25f);
-    HuVecCopyXYZ(&D_80108330_majinlamp->scale, 4.0f, 4.0f, 4.0f);
-    Hu3DModelCameraSet(D_80108330_majinlamp->omObj1->model[0], 2);
-    omAddObj(0x1000, 0, 0, -1, func_80106BB0_majinlamp);
-    D_801080D0_majinlamp = 45.0f;
-    D_801080DC_majinlamp = 100.0f;
-    D_801080E0_majinlamp = 10.0f;
-    D_801080E4_majinlamp = 20000.0f;
-    HuMtxRotXF(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, 60.0f);
-    HuMtxRotXF(HmfModelData[D_80108334_majinlamp->player_obj->omObj1->model[0]].mtx, 0.0f);
-    HuVecCopy3F(&D_80108334_majinlamp->player_obj->coords, &D_801080F4_majinlamp[0]);
-    HuVecCopy3F(&D_8010832C_majinlamp->coords, &D_801080F4_majinlamp[0]);
-    MBMotionSet(D_80108334_majinlamp->player_obj, -1, 2);
-    MBVecForwardSet(&D_80108334_majinlamp->player_obj->rot);
-    MBVecForwardSet(&D_8010832C_majinlamp->rot);
-    D_801080F0_majinlamp = 0.0f;
-    D_801080E8_majinlamp = 1;
-    D_801080EA_majinlamp = 1;
+    majinLamp_BgModel = MBModelFileCreate(0x1301F6, -1, 1.0f, 0.0f, NULL);
+    HuVecCopyXYZ(&majinLamp_BgModel->scale, 2.0f, 2.0f, 2.0f);
+    Hu3DModelVtxBufferCopy(majinLamp_BgModel->omObj1->model[0]);
+    Hu3DMotionSpeedSet(majinLamp_BgModel->omObj1->model[0], 0.25f);
+    HuVecCopyXYZ(&majinLamp_BgModel->scale, 4.0f, 4.0f, 4.0f);
+    Hu3DModelCameraSet(majinLamp_BgModel->omObj1->model[0], 2);
+    omAddObj(0x1000, 0, 0, -1, majinLamp_ScrollBackground);
+    majinLamp_Cam0Fov = 45.0f;
+    majinLamp_Cam1Fov = 100.0f;
+    majinLamp_Cam1Near = 10.0f;
+    majinLamp_Cam1Far = 20000.0f;
+    HuMtxRotXF(HmfModelData[majinLamp_Genie->omObj1->model[0]].mtx, 60.0f);
+    HuMtxRotXF(HmfModelData[majinLamp_Player->player_obj->omObj1->model[0]].mtx, 0.0f);
+    HuVecCopy3F(&majinLamp_Player->player_obj->coords, &majinLamp_PathPos[0]);
+    HuVecCopy3F(&majinLamp_Genie->coords, &majinLamp_PathPos[0]);
+    MBMotionSet(majinLamp_Player->player_obj, -1, 2);
+    MBVecForwardSet(&majinLamp_Player->player_obj->rot);
+    MBVecForwardSet(&majinLamp_Genie->rot);
+    majinLamp_RideHeight = 0.0f;
+    majinLamp_FollowPosF = 1;
+    majinLamp_FollowRotF = 1;
     WipeColorSet(255, 255, 255);
     WipeCreateIn(11, 16);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
-    sound = HuAudFXPlay(0x12A);
-    MBModelDispOn(D_80108334_majinlamp->player_obj);
-    MBModelDispOn(D_8010832C_majinlamp);
+    soundNo = HuAudFXPlay(0x12A);
+    MBModelDispOn(majinLamp_Player->player_obj);
+    MBModelDispOn(majinLamp_Genie);
     for (i = 0; i <= 180; i += 2) {
-        HuVecCopy3F(&prev[0], &D_80108334_majinlamp->player_obj->coords);
-        HuVecCopy3F(&D_80108334_majinlamp->player_obj->coords, &D_801080F4_majinlamp[0]);
-        HuVecSubtract(&move[0], &D_801080F4_majinlamp[2], &D_801080F4_majinlamp[0]);
+        HuVecCopy3F(&prev[0], &majinLamp_Player->player_obj->coords);
+        HuVecCopy3F(&majinLamp_Player->player_obj->coords, &majinLamp_PathPos[0]);
+        HuVecSubtract(&move[0], &majinLamp_PathPos[2], &majinLamp_PathPos[0]);
         HuVecMulScalar(&move[0], sindf(i / 2), &move[0]);
-        HuVecAdd(&D_80108334_majinlamp->player_obj->coords, &move[0], &D_80108334_majinlamp->player_obj->coords);
+        HuVecAdd(&majinLamp_Player->player_obj->coords, &move[0], &majinLamp_Player->player_obj->coords);
         move[1].x = -sindf(i * 2) * (500 - i);
         move[1].y = -sindf(i * 2) * (300 - i);
         move[1].z = 0.0f;
-        HuVecAdd(&D_80108334_majinlamp->player_obj->coords, &move[1], &D_80108334_majinlamp->player_obj->coords);
-        MBVecDirGet(&prev[0], &D_80108334_majinlamp->player_obj->coords, &D_80108334_majinlamp->player_obj->rot);
-        HuVecCopy3F(&D_8010832C_majinlamp->coords, &D_80108334_majinlamp->player_obj->coords);
-        HuVecCopy3F(&D_8010832C_majinlamp->rot, &D_80108334_majinlamp->player_obj->rot);
+        HuVecAdd(&majinLamp_Player->player_obj->coords, &move[1], &majinLamp_Player->player_obj->coords);
+        MBVecDirGet(&prev[0], &majinLamp_Player->player_obj->coords, &majinLamp_Player->player_obj->rot);
+        HuVecCopy3F(&majinLamp_Genie->coords, &majinLamp_Player->player_obj->coords);
+        HuVecCopy3F(&majinLamp_Genie->rot, &majinLamp_Player->player_obj->rot);
         HuPrcVSleep();
     }
-    D_80108124_majinlamp = 1;
-    D_801080EA_majinlamp = 0;
+    majinLamp_BgOutF = 1;
+    majinLamp_FollowRotF = 0;
     MBVecForwardSet(&move[1]);
-    HuVecCopy3F(&move[0], &D_80108334_majinlamp->player_obj->rot);
-    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&D_80108334_majinlamp->player_obj->rot, &move[1], &D_80108334_majinlamp->player_obj->rot, 10));
+    HuVecCopy3F(&move[0], &majinLamp_Player->player_obj->rot);
+    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&majinLamp_Player->player_obj->rot, &move[1], &majinLamp_Player->player_obj->rot, 10));
     HuPrcChildWait();
-    HuSndSeStop(sound);
-    CharFXPlayPlayer(0x2BD, D_8010833E_majinlamp);
-    HuCharTexAnimStart(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, D_80108340_majinlamp[1]);
-    MBPlayerMotionSet(D_8010833C_majinlamp, 5, 2);
+    HuSndSeStop(soundNo);
+    CharFXPlayPlayer(0x2BD, majinLamp_PlayerNoLow);
+    HuCharTexAnimStart(majinLamp_Player->player_obj->omObj1->model[0], 2, GwPlayer[majinLamp_PlayerNo].chr, majinLamp_MotionId[1]);
+    MBPlayerMotionSet(majinLamp_PlayerNo, 5, 2);
     HuPrcSleep(50);
-    MBVecDirGet(&D_80108334_majinlamp->player_obj->coords, &D_801080F4_majinlamp[3], &move[0]);
-    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&D_80108334_majinlamp->player_obj->rot, &move[0], &D_80108334_majinlamp->player_obj->rot, 10));
-    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&D_8010832C_majinlamp->rot, &move[0], &D_8010832C_majinlamp->rot, 10));
+    MBVecDirGet(&majinLamp_Player->player_obj->coords, &majinLamp_PathPos[3], &move[0]);
+    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&majinLamp_Player->player_obj->rot, &move[0], &majinLamp_Player->player_obj->rot, 10));
+    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&majinLamp_Genie->rot, &move[0], &majinLamp_Genie->rot, 10));
     HuPrcChildWait();
-    D_801080EA_majinlamp = 1;
+    majinLamp_FollowRotF = 1;
     HuPrcSleep(10);
     HuAudFXPlay(0x12B);
-    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&D_80108334_majinlamp->player_obj->coords, &D_801080F4_majinlamp[3], &D_80108334_majinlamp->player_obj->coords, 20));
-    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&D_8010832C_majinlamp->coords, &D_801080F4_majinlamp[3], &D_8010832C_majinlamp->coords, 20));
+    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&majinLamp_Player->player_obj->coords, &majinLamp_PathPos[3], &majinLamp_Player->player_obj->coords, 20));
+    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&majinLamp_Genie->coords, &majinLamp_PathPos[3], &majinLamp_Genie->coords, 20));
     HuPrcSleep(10);
     WipeColorSet(255, 255, 255);
     WipeCreateOut(11, 20);
     HuPrcChildWait();
 }
 
-void func_80107D98_majinlamp(void) {
-    func_80106E74_majinlamp();
-    func_8010771C_majinlamp();
+// Plays both scenes, then asks to leave.
+void majinLamp_MainProc(void) {
+    majinLamp_ExecArrival();
+    majinLamp_ExecFlight();
     D_800D530C_main = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_80107DD8_majinlamp(omObjData *arg0) {
+// Frees everything and returns to the board once the fade has finished.
+void majinLamp_ExitAfterFade(omObjData *obj) {
     if (WipeStatGet() == 0) {
-        func_801080C4_majinlamp();
-        func_80107E64_majinlamp();
+        majinLamp_ExitStub();
+        majinLamp_Close();
         HuWinAllKill();
         omOvlReturnEx(1);
     }
 }
 
-void func_80107E1C_majinlamp(omObjData *arg0) {
+// Waits for D_800D530C_main, then switches to the exit.
+void majinLamp_CheckExit(omObjData *obj) {
     if (D_800D530C_main != 0) {
-        arg0->func = func_80107DD8_majinlamp;
+        obj->func = majinLamp_ExitAfterFade;
     }
 }
 
-void func_80107E40_majinlamp(void) {
+// Sets up the board models and dialogs.
+void majinLamp_InitBoard(void) {
     MBModelInit();
     MBPlayerModelInit();
 }
 
-void func_80107E64_majinlamp(void) {
-    HuSprKill(D_8010833A_majinlamp);
-    HuSprGrpKill(D_80108338_majinlamp);
+// Frees the flash sprite and the board data.
+void majinLamp_Close(void) {
+    HuSprKill(majinLamp_SprId);
+    HuSprGrpKill(majinLamp_SprGrpId);
     func_800F27C4_shared_board();
     MBModelClose();
 }
 
-void func_80107EA0_majinlamp(void) {
+// Applies both camera settings every frame.
+void majinLamp_UpdateCameras(void) {
     while (TRUE) {
-        Hu3DCamSetPerspective(0, D_801080D0_majinlamp, D_801080D4_majinlamp, D_801080D8_majinlamp);
-        Hu3DCamSetPositionOrientation(0, &D_801082E4_majinlamp, &D_801082F0_majinlamp, &D_801082FC_majinlamp);
+        Hu3DCamSetPerspective(0, majinLamp_Cam0Fov, majinLamp_Cam0Near, majinLamp_Cam0Far);
+        Hu3DCamSetPositionOrientation(0, &majinLamp_Cam0Pos, &majinLamp_Cam0Target, &majinLamp_Cam0Up);
         Hu3DCamUpdateMtx(0);
-        Hu3DCamSetPerspective(1, D_801080DC_majinlamp, D_801080E0_majinlamp, D_801080E4_majinlamp);
-        Hu3DCamSetPositionOrientation(1, &D_80108308_majinlamp, &D_80108314_majinlamp, &D_80108320_majinlamp);
+        Hu3DCamSetPerspective(1, majinLamp_Cam1Fov, majinLamp_Cam1Near, majinLamp_Cam1Far);
+        Hu3DCamSetPositionOrientation(1, &majinLamp_Cam1Pos, &majinLamp_Cam1Target, &majinLamp_Cam1Up);
         Hu3DCamUpdateMtx(1);
         HuPrcVSleep();
     }
 }
 
-void func_80107F54_majinlamp(void) {
+// Sets up the two cameras.
+void majinLamp_InitCameras(void) {
     Hu3DCamInit(2);
-    D_801082E0_majinlamp = omAddPrcObj(func_80107EA0_majinlamp, 0x1001, 0, 0);
-    omPrcSetStatBit(D_801082E0_majinlamp, 0x80);
-    HuVecCopyXYZ(&D_801082E4_majinlamp, 0.0f, 0.0f, 5000.0f);
-    HuVecCopyXYZ(&D_801082F0_majinlamp, 0.0f, 0.0f, 0.0f);
-    HuVecCopyXYZ(&D_801082FC_majinlamp, 0.0f, 1.0f, 0.0f);
-    Hu3DCamSetPerspective(0, D_801080D0_majinlamp, D_801080D4_majinlamp, D_801080D8_majinlamp);
-    Hu3DCamSetPositionOrientation(0, &D_801082E4_majinlamp, &D_801082F0_majinlamp, &D_801082FC_majinlamp);
+    majinLamp_CameraProc = omAddPrcObj(majinLamp_UpdateCameras, 0x1001, 0, 0);
+    omPrcSetStatBit(majinLamp_CameraProc, 0x80);
+    HuVecCopyXYZ(&majinLamp_Cam0Pos, 0.0f, 0.0f, 5000.0f);
+    HuVecCopyXYZ(&majinLamp_Cam0Target, 0.0f, 0.0f, 0.0f);
+    HuVecCopyXYZ(&majinLamp_Cam0Up, 0.0f, 1.0f, 0.0f);
+    Hu3DCamSetPerspective(0, majinLamp_Cam0Fov, majinLamp_Cam0Near, majinLamp_Cam0Far);
+    Hu3DCamSetPositionOrientation(0, &majinLamp_Cam0Pos, &majinLamp_Cam0Target, &majinLamp_Cam0Up);
     Hu3DCamUpdateMtx(0);
-    HuVecCopyXYZ(&D_80108308_majinlamp, 0.0f, 0.0f, 5000.0f);
-    HuVecCopyXYZ(&D_80108314_majinlamp, 0.0f, 0.0f, 0.0f);
-    HuVecCopyXYZ(&D_80108320_majinlamp, 0.0f, 1.0f, 0.0f);
-    Hu3DCamSetPerspective(1, D_801080DC_majinlamp, D_801080E0_majinlamp, D_801080E4_majinlamp);
-    Hu3DCamSetPositionOrientation(1, &D_80108308_majinlamp, &D_80108314_majinlamp, &D_80108320_majinlamp);
+    HuVecCopyXYZ(&majinLamp_Cam1Pos, 0.0f, 0.0f, 5000.0f);
+    HuVecCopyXYZ(&majinLamp_Cam1Target, 0.0f, 0.0f, 0.0f);
+    HuVecCopyXYZ(&majinLamp_Cam1Up, 0.0f, 1.0f, 0.0f);
+    Hu3DCamSetPerspective(1, majinLamp_Cam1Fov, majinLamp_Cam1Near, majinLamp_Cam1Far);
+    Hu3DCamSetPositionOrientation(1, &majinLamp_Cam1Pos, &majinLamp_Cam1Target, &majinLamp_Cam1Up);
     Hu3DCamUpdateMtx(1);
 }
 
-void func_801080C4_majinlamp(void) {
+// Empty. Called before leaving.
+void majinLamp_ExitStub(void) {
 }

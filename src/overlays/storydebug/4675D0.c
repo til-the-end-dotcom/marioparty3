@@ -1,12 +1,12 @@
 #include "common.h"
+#include "storyDebug.h"
 
-void func_801059D0_storydebug(void);
-
-OvlEntrypoint D_801066E0_storydebug[] = {
-    { 0, func_801059D0_storydebug },
+OvlEntrypoint storyDebug_OverlayEntryTbl[] = {
+    { 0, storyDebug_Init },
     { -1, NULL }
 };
 
-void func_801059A0_storydebug(void) {
-    ovlEventCall(D_801066E0_storydebug, omovlevtno);
+// Overlay entry: runs the entry point selected by omovlevtno.
+void storyDebug_OverlayMain(void) {
+    ovlEventCall(storyDebug_OverlayEntryTbl, omovlevtno);
 }

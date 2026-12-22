@@ -63,12 +63,12 @@ void func_800EA760_name_81(void);
 void func_800ECD0C_name_81(s32, s8, s8);
 void MBDVecDirGet(s32, s32, unkStruct01*);
 unkStruct03* func_80047EA0_main(void*, s32, s32, s32);
-void func_80105CC0_duel01(void); //probably takes object as arg
+void duel01_CoinSprProc(void); //probably takes object as arg
 void func_800FC8C4_name_81(void*);
 extern Vec D_80105540_name_81;
 Process *func_800EC1E4_name_81(void*, s32, void*, f32);
 void func_800EBF2C_name_81(void*, s32, void*);
-void func_80106308_duel01(void);
+void duel01_CameraMoveProc(void);
 void Hu3DModelAttrChange(s16, s32, s32);
 void Hu3DModelRemakeStatic(s16);
 void Hu3DModelTaskModeSet(s16, u32);

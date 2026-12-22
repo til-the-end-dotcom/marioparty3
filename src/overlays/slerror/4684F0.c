@@ -1,7 +1,7 @@
 #include "common.h"
+#include "slError.h"
 
-extern OvlEntrypoint D_80105F20_slerror;
-
-void func_801059A0_slerror(void) {
-    ovlEventCall(&D_80105F20_slerror, omovlevtno);
+// Overlay entry: runs the entry point selected by omovlevtno.
+void slError_OverlayMain(void) {
+    ovlEventCall(&slError_OverlayEntryTbl, omovlevtno);
 }

@@ -1,28 +1,33 @@
 #include "common.h"
 #include "overlays/minigame.h"
 
-void func_80106D4C_ridiculous_relay(void);
+// Ridiculous Relay: a 1 vs 3 relay race on a split screen (one camera and half screen per side).
+// RelayTeamEntry holds each runner's player, controller, character and computer level,
+// indexed by the player's group number; ridiculousRelay_Main runs the race state by state.
 
-void func_8010AF04_ridiculous_relay(omObjData *, s8);
+void ridiculousRelay_BackDraw(void);
 
-void func_8010B4A8_ridiculous_relay(omObjData *);
+void ridiculousRelay_RunnerCreate(omObjData *, s8);
+
+void ridiculousRelay_RaceMain(omObjData *);
 
 void Hu3DCam3DToViewport(s32, Vec *, f32 *);
 
 extern u16 D_800A1902_main;
 
-void func_80105D40_ridiculous_relay(omObjData *);
-void func_801066A0_ridiculous_relay(omObjData *);
-void func_8010AE4C_ridiculous_relay(omObjData *);
-void func_8010AE80_ridiculous_relay(omObjData *);
-void func_8010AEAC_ridiculous_relay(omObjData *);
-void func_8010AED8_ridiculous_relay(omObjData *);
+void ridiculousRelay_Setup(omObjData *);
+void ridiculousRelay_ModelCreate(omObjData *);
+void ridiculousRelay_Runner0Init(omObjData *);
+void ridiculousRelay_Runner1Init(omObjData *);
+void ridiculousRelay_Runner2Init(omObjData *);
+void ridiculousRelay_Runner3Init(omObjData *);
 extern omObjData *D_801119BC_ridiculous_relay;
-extern omObjData *D_80111A20_ridiculous_relay[4];
+extern omObjData *ridiculousRelay_RunnerObj[4];
 extern const s16 D_80110E60_ridiculous_relay[];
-extern D_80111B50_vine_with_me_Struct D_80110CB0_ridiculous_relay;
+extern D_80111B50_vine_with_me_Struct ridiculousRelay_IntroData;
 
-void func_801059A0_ridiculous_relay(void) {
+// Set up the two half-screen views, lights, objects and the minigame intro.
+void ridiculousRelay_Init(void) {
     omObjData *temp_v0;
     omObjData *temp_v0_2;
     s16 n;
@@ -58,31 +63,31 @@ void func_801059A0_ridiculous_relay(void) {
     CRotM[1].y = 0.0f;
     CRotM[1].z = 0.0f;
     CZoomM[1] = 468.75f;
-    omAddObj(0, 0, 0, -1, func_80105D40_ridiculous_relay);
-    temp_v0 = omAddObj(8, 35, 35, -1, func_801066A0_ridiculous_relay);
+    omAddObj(0, 0, 0, -1, ridiculousRelay_Setup);
+    temp_v0 = omAddObj(8, 35, 35, -1, ridiculousRelay_ModelCreate);
     D_801119BC_ridiculous_relay = temp_v0;
     omSetStatBit(temp_v0, 0xA0);
-    D_80111A20_ridiculous_relay[0] = omAddObj(3, 3, 12, -1, func_8010AE4C_ridiculous_relay);
-    D_80111A20_ridiculous_relay[1] = omAddObj(3, 3, 12, -1, func_8010AE80_ridiculous_relay);
-    D_80111A20_ridiculous_relay[2] = omAddObj(3, 3, 12, -1, func_8010AEAC_ridiculous_relay);
-    D_80111A20_ridiculous_relay[3] = omAddObj(3, 3, 12, -1, func_8010AED8_ridiculous_relay);
+    ridiculousRelay_RunnerObj[0] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner0Init);
+    ridiculousRelay_RunnerObj[1] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner1Init);
+    ridiculousRelay_RunnerObj[2] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner2Init);
+    ridiculousRelay_RunnerObj[3] = omAddObj(3, 3, 12, -1, ridiculousRelay_Runner3Init);
     temp_v0_2 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     temp_v0_2->work[0] = 2;
     omSetStatBit(temp_v0_2, 0xA0);
     GMesPreload(D_80110E60_ridiculous_relay, 1);
     WipeCreateIn(0xFF, 0x10);
-    D_80110CB0_ridiculous_relay.unk01 = 2;
+    ridiculousRelay_IntroData.unk01 = 2;
     n = -1;
-    D_80110CB0_ridiculous_relay.unk1C = 45;
-    D_80110CB0_ridiculous_relay.unk1E = 9000;
-    D_80110CB0_ridiculous_relay.unk03 = 0;
-    D_80110CB0_ridiculous_relay.unk02 = 1;
-    D_80110CB0_ridiculous_relay.unk22 = 45;
-    D_80110CB0_ridiculous_relay.unk24 = 165;
-    D_80110CB0_ridiculous_relay.unk04 = 0;
-    D_80110CB0_ridiculous_relay.unk05 = 0;
-    D_80110CB0_ridiculous_relay.unk20 = n;
-    func_800E5EA0_minigame(&D_80110CB0_ridiculous_relay);
+    ridiculousRelay_IntroData.unk1C = 45;
+    ridiculousRelay_IntroData.unk1E = 9000;
+    ridiculousRelay_IntroData.unk03 = 0;
+    ridiculousRelay_IntroData.unk02 = 1;
+    ridiculousRelay_IntroData.unk22 = 45;
+    ridiculousRelay_IntroData.unk24 = 165;
+    ridiculousRelay_IntroData.unk04 = 0;
+    ridiculousRelay_IntroData.unk05 = 0;
+    ridiculousRelay_IntroData.unk20 = n;
+    func_800E5EA0_minigame(&ridiculousRelay_IntroData);
 }
 
 typedef struct RelayTeamEntry {
@@ -94,14 +99,14 @@ typedef struct RelayTeamEntry {
     /* 0x05 */ char unk05[3];
     /* 0x08 */ s32 unk08;
 } RelayTeamEntry;
-extern RelayTeamEntry *D_80111970_ridiculous_relay[4];
-extern s8 D_801119C0_ridiculous_relay;
+extern RelayTeamEntry *ridiculousRelay_Runner[4];
+extern s8 ridiculousRelay_WinTeam;
 extern s32 D_801119C8_ridiculous_relay;
-extern u16 D_801119CC_ridiculous_relay;
-extern s32 D_801119D4_ridiculous_relay;
-extern s16 D_801119D8_ridiculous_relay;
+extern u16 ridiculousRelay_ExitF;
+extern s32 ridiculousRelay_StateTime;
+extern s16 ridiculousRelay_State;
 extern u8 D_801119DA_ridiculous_relay;
-extern s32 D_80111A30_ridiculous_relay[3];
+extern s32 ridiculousRelay_SeId[3];
 extern RelayTeamEntry D_80111940_ridiculous_relay[4];
 extern u8 D_801119B8_ridiculous_relay[];
 extern f32 D_8011199C_ridiculous_relay[2];
@@ -111,18 +116,19 @@ extern f32 D_801119C4_ridiculous_relay;
 extern f32 D_801119D0_ridiculous_relay;
 extern f32 D_801119DC_ridiculous_relay;
 extern f32 D_80111A50_ridiculous_relay;
-void func_80108DE8_ridiculous_relay(Gfx **, s32, s32);
-void func_80105F48_ridiculous_relay(void);
+void ridiculousRelay_BackGfxDraw(Gfx **, s32, s32);
+void ridiculousRelay_Main(void);
 
-void func_80105D40_ridiculous_relay(omObjData *obj) {
+// Reset the race and read each player's group into a runner slot.
+void ridiculousRelay_Setup(omObjData *obj) {
     s32 i;
     u8 group;
 
-    D_801119CC_ridiculous_relay = 0;
-    D_801119D8_ridiculous_relay = 0;
-    D_801119D4_ridiculous_relay = 0;
+    ridiculousRelay_ExitF = 0;
+    ridiculousRelay_State = 0;
+    ridiculousRelay_StateTime = 0;
     D_801119C8_ridiculous_relay = 0;
-    D_801119C0_ridiculous_relay = 5;
+    ridiculousRelay_WinTeam = 5;
     D_801119DA_ridiculous_relay = 0;
     D_801119D0_ridiculous_relay = D_801119DC_ridiculous_relay = D_80111A50_ridiculous_relay = D_801119C4_ridiculous_relay =
         D_8011199C_ridiculous_relay[0] = D_8011199C_ridiculous_relay[1] = 0.0f;
@@ -131,21 +137,21 @@ void func_80105D40_ridiculous_relay(omObjData *obj) {
     D_80111980_ridiculous_relay[0] = D_80111980_ridiculous_relay[1] = D_80111980_ridiculous_relay[2] =
         D_80111980_ridiculous_relay[3] = D_80111980_ridiculous_relay[4] = D_80111980_ridiculous_relay[5] =
             D_80111980_ridiculous_relay[6] = 0.0f;
-    D_80111A30_ridiculous_relay[0] = D_80111A30_ridiculous_relay[1] = D_80111A30_ridiculous_relay[2] = -1;
+    ridiculousRelay_SeId[0] = ridiculousRelay_SeId[1] = ridiculousRelay_SeId[2] = -1;
     for (i = 0; i < 4; i++) {
-        D_80111970_ridiculous_relay[i] = &D_80111940_ridiculous_relay[i];
-        bzero(D_80111970_ridiculous_relay[i], sizeof(RelayTeamEntry));
+        ridiculousRelay_Runner[i] = &D_80111940_ridiculous_relay[i];
+        bzero(ridiculousRelay_Runner[i], sizeof(RelayTeamEntry));
     }
     for (i = 0; i < 4; i++) {
         D_801119B8_ridiculous_relay[i] = group = GwPlayer[i].group;
-        D_80111970_ridiculous_relay[group]->player = i;
-        D_80111970_ridiculous_relay[group]->pad = GwPlayer[i].pad;
-        D_80111970_ridiculous_relay[group]->unk03 = GwPlayer[i].chr;
-        D_80111970_ridiculous_relay[group]->unk01 = group;
-        D_80111970_ridiculous_relay[group]->unk04 = (GwPlayer[i].stat & 1) ? GwPlayer[i].cpu_difficulty : -1;
+        ridiculousRelay_Runner[group]->player = i;
+        ridiculousRelay_Runner[group]->pad = GwPlayer[i].pad;
+        ridiculousRelay_Runner[group]->unk03 = GwPlayer[i].chr;
+        ridiculousRelay_Runner[group]->unk01 = group;
+        ridiculousRelay_Runner[group]->unk04 = (GwPlayer[i].stat & 1) ? GwPlayer[i].cpu_difficulty : -1;
     }
-    Hu3DHookFuncCreate(0, func_80108DE8_ridiculous_relay, 2);
-    obj->func = (void (*)(omObjData *))func_80105F48_ridiculous_relay;
+    Hu3DHookFuncCreate(0, ridiculousRelay_BackGfxDraw, 2);
+    obj->func = (void (*)(omObjData *))ridiculousRelay_Main;
 }
 
 const s16 D_80110E60_ridiculous_relay[] = {
@@ -154,7 +160,7 @@ const s16 D_80110E60_ridiculous_relay[] = {
     -32136, -32135, 0, 0,
 };
 
-/* RelayTeamEntry is defined above func_80105D40_ridiculous_relay */
+/* RelayTeamEntry is defined above ridiculousRelay_Setup */
 
 typedef struct RelayHud {
     /* 0x00 */ u8 unk00;
@@ -167,148 +173,149 @@ typedef struct RelayHud {
     /* 0x1E */ s16 unk1E;
 } RelayHud;
 
-extern RelayTeamEntry *D_80111970_ridiculous_relay[4];
-extern s8 D_801119C0_ridiculous_relay;
+extern RelayTeamEntry *ridiculousRelay_Runner[4];
+extern s8 ridiculousRelay_WinTeam;
 extern s32 D_801119C8_ridiculous_relay;
-extern u16 D_801119CC_ridiculous_relay;
-extern s32 D_801119D4_ridiculous_relay;
-extern s16 D_801119D8_ridiculous_relay;
+extern u16 ridiculousRelay_ExitF;
+extern s32 ridiculousRelay_StateTime;
+extern s16 ridiculousRelay_State;
 extern u8 D_801119DA_ridiculous_relay;
-extern s32 D_80111A30_ridiculous_relay[3];
+extern s32 ridiculousRelay_SeId[3];
 extern RelayHud D_80110CB6_ridiculous_relay;
 void CharVoicePlay(s32);
 
-void func_80105F48_ridiculous_relay(void) {
+// Per-frame state machine: intro, race, finish, results. Also handles pause and quitting.
+void ridiculousRelay_Main(void) {
     s32 i;
     u8 j;
     RelayTeamEntry *p;
 
-    D_801119D4_ridiculous_relay++;
+    ridiculousRelay_StateTime++;
     D_801119C8_ridiculous_relay++;
-    if (D_801119D8_ridiculous_relay == 1 && D_801119D4_ridiculous_relay == 0x1F && D_801119CC_ridiculous_relay == 0 && D_800D530C_main == 0) {
+    if (ridiculousRelay_State == 1 && ridiculousRelay_StateTime == 0x1F && ridiculousRelay_ExitF == 0 && D_800D530C_main == 0) {
         HuAudSeqPlay(0x32);
     }
     func_800E6F40_minigame();
-    switch (D_801119D8_ridiculous_relay) {
+    switch (ridiculousRelay_State) {
         case 0:
-            if (D_801119D4_ridiculous_relay == 1 && D_801119CC_ridiculous_relay == 0 && D_800D530C_main == 0) {
-                D_80111A30_ridiculous_relay[0] = HuAudFXPlay(0x32D);
-                D_80111A30_ridiculous_relay[1] = HuAudFXPlay(0x32E);
+            if (ridiculousRelay_StateTime == 1 && ridiculousRelay_ExitF == 0 && D_800D530C_main == 0) {
+                ridiculousRelay_SeId[0] = HuAudFXPlay(0x32D);
+                ridiculousRelay_SeId[1] = HuAudFXPlay(0x32E);
             }
             if (func_800E6E8C_minigame() == 1) {
-                D_801119D8_ridiculous_relay = 1;
-                D_801119D4_ridiculous_relay = 0;
+                ridiculousRelay_State = 1;
+                ridiculousRelay_StateTime = 0;
             }
             break;
         case 1:
             if (func_800E6E8C_minigame() == 2) {
-                D_801119D8_ridiculous_relay = 2;
-                D_801119D4_ridiculous_relay = 0;
+                ridiculousRelay_State = 2;
+                ridiculousRelay_StateTime = 0;
             }
             break;
         case 2:
-            if (D_801119C0_ridiculous_relay == 5) {
+            if (ridiculousRelay_WinTeam == 5) {
                 if (func_800E6E8C_minigame() == 3) {
-                    if (D_801119C0_ridiculous_relay == 5) {
-                        D_801119D8_ridiculous_relay = 5;
-                        D_801119C0_ridiculous_relay = 4;
+                    if (ridiculousRelay_WinTeam == 5) {
+                        ridiculousRelay_State = 5;
+                        ridiculousRelay_WinTeam = 4;
                     } else {
-                        D_801119D8_ridiculous_relay = 3;
+                        ridiculousRelay_State = 3;
                     }
-                    D_801119D4_ridiculous_relay = 0;
+                    ridiculousRelay_StateTime = 0;
                 }
             } else {
-                D_801119D8_ridiculous_relay = 3;
-                D_801119D4_ridiculous_relay = 0;
+                ridiculousRelay_State = 3;
+                ridiculousRelay_StateTime = 0;
             }
-            if (D_801119D8_ridiculous_relay != 3) {
+            if (ridiculousRelay_State != 3) {
                 break;
             }
         case 3:
-            if (D_801119D4_ridiculous_relay == 0) {
+            if (ridiculousRelay_StateTime == 0) {
                 if (func_800E6E8C_minigame() != 3) {
                     func_800E6F1C_minigame();
                 }
-                if (D_80111A30_ridiculous_relay[2] != -1) {
-                    HuAudFXStop((s16)D_80111A30_ridiculous_relay[2]);
-                    D_80111A30_ridiculous_relay[2] = -1;
+                if (ridiculousRelay_SeId[2] != -1) {
+                    HuAudFXStop((s16)ridiculousRelay_SeId[2]);
+                    ridiculousRelay_SeId[2] = -1;
                 }
-                if (D_801119C0_ridiculous_relay == 0) {
+                if (ridiculousRelay_WinTeam == 0) {
                     D_80110CB6_ridiculous_relay.unk00 = 0;
-                    D_80110CB6_ridiculous_relay.unk12 = D_80111970_ridiculous_relay[0]->player;
-                    GwPlayer[D_80111970_ridiculous_relay[0]->player].bonusCoin = 10;
+                    D_80110CB6_ridiculous_relay.unk12 = ridiculousRelay_Runner[0]->player;
+                    GwPlayer[ridiculousRelay_Runner[0]->player].bonusCoin = 10;
                 } else {
                     D_80110CB6_ridiculous_relay.unk00 = 2;
-                    D_80110CB6_ridiculous_relay.unk12 = D_80111970_ridiculous_relay[3]->player;
-                    D_80110CB6_ridiculous_relay.unk13 = D_80111970_ridiculous_relay[1]->player;
-                    D_80110CB6_ridiculous_relay.unk14 = D_80111970_ridiculous_relay[2]->player;
-                    GwPlayer[D_80111970_ridiculous_relay[1]->player].bonusCoin = 10;
-                    GwPlayer[D_80111970_ridiculous_relay[2]->player].bonusCoin = 10;
-                    GwPlayer[D_80111970_ridiculous_relay[3]->player].bonusCoin = 10;
+                    D_80110CB6_ridiculous_relay.unk12 = ridiculousRelay_Runner[3]->player;
+                    D_80110CB6_ridiculous_relay.unk13 = ridiculousRelay_Runner[1]->player;
+                    D_80110CB6_ridiculous_relay.unk14 = ridiculousRelay_Runner[2]->player;
+                    GwPlayer[ridiculousRelay_Runner[1]->player].bonusCoin = 10;
+                    GwPlayer[ridiculousRelay_Runner[2]->player].bonusCoin = 10;
+                    GwPlayer[ridiculousRelay_Runner[3]->player].bonusCoin = 10;
                 }
             }
-            if (D_801119D4_ridiculous_relay == 2) {
+            if (ridiculousRelay_StateTime == 2) {
                 func_800E6F34_minigame(0x1E);
             }
-            if (D_801119D4_ridiculous_relay == 0xF) {
+            if (ridiculousRelay_StateTime == 0xF) {
                 for (i = 0; i < 3; i++) {
-                    if (D_80111A30_ridiculous_relay[i] != -1) {
-                        HuAudFXFadeOut(D_80111A30_ridiculous_relay[i], 0xF);
-                        D_80111A30_ridiculous_relay[i] = -1;
+                    if (ridiculousRelay_SeId[i] != -1) {
+                        HuAudFXFadeOut(ridiculousRelay_SeId[i], 0xF);
+                        ridiculousRelay_SeId[i] = -1;
                     }
                 }
             }
             if (func_800E6E8C_minigame() == 4) {
-                D_801119D8_ridiculous_relay = 4;
-                D_801119D4_ridiculous_relay = 0;
+                ridiculousRelay_State = 4;
+                ridiculousRelay_StateTime = 0;
             }
             break;
         case 5:
-            if (D_801119D4_ridiculous_relay == 1) {
+            if (ridiculousRelay_StateTime == 1) {
                 D_80110CB6_ridiculous_relay.unk00 = 4;
                 D_80110CB6_ridiculous_relay.unk1C = 0x4B;
                 D_80110CB6_ridiculous_relay.unk1E = 0x90;
             }
             if (func_800E6E8C_minigame() == 4) {
-                D_801119D8_ridiculous_relay = 6;
-                D_801119D4_ridiculous_relay = 0;
+                ridiculousRelay_State = 6;
+                ridiculousRelay_StateTime = 0;
             }
             break;
         case 4:
-            if (D_801119D4_ridiculous_relay == 0x1E) {
-                if (D_801119C0_ridiculous_relay == 0) {
-                    Hu3DMotionCopy(D_80111A20_ridiculous_relay[0]->model[0], D_80111A20_ridiculous_relay[0]->motion[3]);
-                    Hu3DMotionAttrChange(D_80111A20_ridiculous_relay[0]->model[0], 3, 0);
-                    CharVoicePlay(D_80111970_ridiculous_relay[0]->unk08);
-                } else if (D_801119C0_ridiculous_relay == 1) {
-                    Hu3DMotionCopy(D_80111A20_ridiculous_relay[3]->model[0], D_80111A20_ridiculous_relay[3]->motion[3]);
-                    Hu3DMotionAttrChange(D_80111A20_ridiculous_relay[3]->model[0], 3, 0);
-                    CharVoicePlay(D_80111970_ridiculous_relay[3]->unk08);
+            if (ridiculousRelay_StateTime == 0x1E) {
+                if (ridiculousRelay_WinTeam == 0) {
+                    Hu3DMotionCopy(ridiculousRelay_RunnerObj[0]->model[0], ridiculousRelay_RunnerObj[0]->motion[3]);
+                    Hu3DMotionAttrChange(ridiculousRelay_RunnerObj[0]->model[0], 3, 0);
+                    CharVoicePlay(ridiculousRelay_Runner[0]->unk08);
+                } else if (ridiculousRelay_WinTeam == 1) {
+                    Hu3DMotionCopy(ridiculousRelay_RunnerObj[3]->model[0], ridiculousRelay_RunnerObj[3]->motion[3]);
+                    Hu3DMotionAttrChange(ridiculousRelay_RunnerObj[3]->model[0], 3, 0);
+                    CharVoicePlay(ridiculousRelay_Runner[3]->unk08);
                 }
             }
         case 6:
             if (func_800E6E8C_minigame() == 5) {
-                D_801119D8_ridiculous_relay = 7;
-                D_801119D4_ridiculous_relay = 0;
+                ridiculousRelay_State = 7;
+                ridiculousRelay_StateTime = 0;
             }
             break;
         case 7:
-            if (D_801119D4_ridiculous_relay == 1) {
+            if (ridiculousRelay_StateTime == 1) {
                 WipeCreateOut(0, 0x14);
-            } else if (D_801119D4_ridiculous_relay >= 0x20) {
-                D_801119CC_ridiculous_relay = 1;
+            } else if (ridiculousRelay_StateTime >= 0x20) {
+                ridiculousRelay_ExitF = 1;
             }
             break;
     }
-    if (_CheckFlag(0xF) != 0 && D_800D530C_main == 0 && D_801119DA_ridiculous_relay == 0 && (u16)D_801119D8_ridiculous_relay == 2) {
+    if (_CheckFlag(0xF) != 0 && D_800D530C_main == 0 && D_801119DA_ridiculous_relay == 0 && (u16)ridiculousRelay_State == 2) {
         for (j = 0; j < 2; j++) {
-            p = D_80111970_ridiculous_relay[j];
+            p = ridiculousRelay_Runner[j];
             if (p->unk04 == -1 && (D_800D5558_main[p->pad] & 0x10)) {
                 D_801119DA_ridiculous_relay = 1;
             }
         }
     }
-    if (D_801119CC_ridiculous_relay != 0 || D_800D530C_main != 0 || D_801119DA_ridiculous_relay != 0) {
+    if (ridiculousRelay_ExitF != 0 || D_800D530C_main != 0 || D_801119DA_ridiculous_relay != 0) {
         if (D_800D530C_main != 0 && D_801119DA_ridiculous_relay == 0) {
             D_801119DA_ridiculous_relay = 1;
         }
@@ -338,7 +345,7 @@ typedef struct RrSprModelEntry {
 extern RrSprModelEntry *D_800CBB60_main;
 s16 HuAnimDataRead(void *);
 
-s16 func_80106610_ridiculous_relay(s32 file, s16 *out, s32 attr) {
+s16 ridiculousRelay_SprModelCreate(s32 file, s16 *out, s32 attr) {
     void *data = DataRead(file);
     s16 n = HuAnimDataRead(data);
     s16 spr;
@@ -353,9 +360,9 @@ s16 func_80106610_ridiculous_relay(s32 file, s16 *out, s32 attr) {
 extern s16 D_801119E0_ridiculous_relay[];
 extern s16 D_80111A40_ridiculous_relay[];
 extern s16 D_80111A58_ridiculous_relay[];
-void func_80106D28_ridiculous_relay(void);
+void ridiculousRelay_DrawMain(void);
 
-void func_801066A0_ridiculous_relay(omObjData *obj) {
+void ridiculousRelay_ModelCreate(omObjData *obj) {
     s32 files[31] = {
         0x0028001B,
         0x0028001C,
@@ -411,16 +418,16 @@ void func_801066A0_ridiculous_relay(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[1], 0.125f, 0.125f, 0.125f);
     Hu3DModelCameraSet(obj->model[1], 2);
     for (i = 0; i < 5; i++) {
-        obj->model[i + 12] = func_80106610_ridiculous_relay(0x280011, &D_80111A40_ridiculous_relay[i], 0x639);
+        obj->model[i + 12] = ridiculousRelay_SprModelCreate(0x280011, &D_80111A40_ridiculous_relay[i], 0x639);
         Hu3DModelCameraSet(obj->model[i + 12], 1);
         Hu3DModelScaleSet(obj->model[i + 12], 0.7565625f, 0.7565625f, 0.7565625f);
     }
     for (i = 0; i < 2; i++) {
-        obj->model[i + 10] = func_80106610_ridiculous_relay(0x280012, &D_80111A40_ridiculous_relay[5], 0x639);
+        obj->model[i + 10] = ridiculousRelay_SprModelCreate(0x280012, &D_80111A40_ridiculous_relay[5], 0x639);
         Hu3DModelCameraSet(obj->model[i + 10], 1);
         Hu3DModelScaleSet(obj->model[i + 10], 0.7565625f, 0.7565625f, 0.7565625f);
     }
-    obj->model[4] = func_80106610_ridiculous_relay(0xB, &D_80111A40_ridiculous_relay[7], 0x639);
+    obj->model[4] = ridiculousRelay_SprModelCreate(0xB, &D_80111A40_ridiculous_relay[7], 0x639);
     Hu3DModelAttrChange(obj->model[4], 4, 4);
     Hu3DModelScaleSet(obj->model[4], 1.6549804f, 0.9457031f, 0.9457031f);
     Hu3DModelCameraSet(obj->model[4], 1);
@@ -458,11 +465,11 @@ void func_801066A0_ridiculous_relay(omObjData *obj) {
     Hu3DModelColorChangeInit(obj->model[5]);
     Hu3DModelCameraSet(obj->model[5], 1);
     Hu3DModelScaleSet(obj->model[5], 0.125f, 0.125f, 0.125f);
-    obj->func = (void (*)(omObjData *))func_80106D28_ridiculous_relay;
+    obj->func = (void (*)(omObjData *))ridiculousRelay_DrawMain;
 }
 
-void func_80106D28_ridiculous_relay(void) {
-    func_80106D4C_ridiculous_relay();
+void ridiculousRelay_DrawMain(void) {
+    ridiculousRelay_BackDraw();
     omPauseChk();
 }
 
@@ -484,7 +491,7 @@ extern u8 D_80110D68_ridiculous_relay;
         _g->words.w1 = (b);     \
     }
 
-void func_80106D4C_ridiculous_relay(void) {
+void ridiculousRelay_BackDraw(void) {
     f32 scales[3] = { 0.25f, 0.5f, 0.8f };
     s32 tbl[15] = { 3, 2, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 2, 3 };
     u8 flags[6] = { 1, 1, 1, 1, 1, 1 };
@@ -695,7 +702,7 @@ void func_80106D4C_ridiculous_relay(void) {
     }
 }
 
-void func_80108DE8_ridiculous_relay(Gfx **arg0, s32 arg1, s32 arg2) {
+void ridiculousRelay_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
     f32 x1;
@@ -841,14 +848,14 @@ void func_80108DE8_ridiculous_relay(Gfx **arg0, s32 arg1, s32 arg2) {
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     for (i = 0; i < 4; i++) {
-        spr = HuSprGet(D_800CD1DC_main[D_80111A58_ridiculous_relay[9 + D_80111970_ridiculous_relay[i]->unk03]].unk04, 0);
+        spr = HuSprGet(D_800CD1DC_main[D_80111A58_ridiculous_relay[9 + ridiculousRelay_Runner[i]->unk03]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
-        if (D_80111970_ridiculous_relay[i]->unk03 == 7) {
+        if (ridiculousRelay_Runner[i]->unk03 == 7) {
             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
         } else {
             gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
         }
-        if (D_80111970_ridiculous_relay[i]->unk03 == 7) {
+        if (ridiculousRelay_Runner[i]->unk03 == 7) {
             gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 18, 0, 0, 18, 18, 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         } else {
@@ -877,42 +884,43 @@ void func_80108DE8_ridiculous_relay(Gfx **arg0, s32 arg1, s32 arg2) {
     gDPPipeSync(gMainGfxPos++);
 }
 
-void func_8010AE4C_ridiculous_relay(omObjData *obj) {
-    func_8010AF04_ridiculous_relay(obj, 0);
-    obj->func = func_8010B4A8_ridiculous_relay;
+void ridiculousRelay_Runner0Init(omObjData *obj) {
+    ridiculousRelay_RunnerCreate(obj, 0);
+    obj->func = ridiculousRelay_RaceMain;
 }
 
-void func_8010AE80_ridiculous_relay(omObjData *arg0) {
-    func_8010AF04_ridiculous_relay(arg0, 1);
+void ridiculousRelay_Runner1Init(omObjData *arg0) {
+    ridiculousRelay_RunnerCreate(arg0, 1);
     arg0->func = NULL;
 }
 
-void func_8010AEAC_ridiculous_relay(omObjData *arg0) {
-    func_8010AF04_ridiculous_relay(arg0, 2);
+void ridiculousRelay_Runner2Init(omObjData *arg0) {
+    ridiculousRelay_RunnerCreate(arg0, 2);
     arg0->func = NULL;
 }
 
-void func_8010AED8_ridiculous_relay(omObjData *arg0) {
-    func_8010AF04_ridiculous_relay(arg0, 3);
+void ridiculousRelay_Runner3Init(omObjData *arg0) {
+    ridiculousRelay_RunnerCreate(arg0, 3);
     arg0->func = NULL;
 }
 
 void Hu3DModelHookSet(s16, s16, char *);
 
-void func_8010AF04_ridiculous_relay(omObjData *obj, s8 type) {
+// Load a runner's character model and motions.
+void ridiculousRelay_RunnerCreate(omObjData *obj, s8 type) {
     s32 hi[8] = { 2, 3, 7, 4, 5, 6, 8, 9 };
     s32 lo[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 3 };
     s32 item[4] = { 0, 1, 3, 5 };
-    u16 chr = (s8)D_80111970_ridiculous_relay[type]->unk03;
+    u16 chr = (s8)ridiculousRelay_Runner[type]->unk03;
 
-    D_80111970_ridiculous_relay[type]->unk08 = (rand8() & 1) ? 0x2F : 0x30;
+    ridiculousRelay_Runner[type]->unk08 = (rand8() & 1) ? 0x2F : 0x30;
     obj->model[0] = ModelRead3((hi[chr] << 16) | lo[chr], 0x4B9);
     switch (type) {
         case 0:
         case 3:
             MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
             MotionRead(obj, 1, HuCharDataIdGet(chr, (type != 0) ? 0x7D : 0x7C));
-            MotionRead(obj, 3, HuCharDataIdGet(chr, D_80111970_ridiculous_relay[type]->unk08));
+            MotionRead(obj, 3, HuCharDataIdGet(chr, ridiculousRelay_Runner[type]->unk08));
             MotionRead(obj, 4, HuCharDataIdGet(chr, 0x3A));
             MotionRead(obj, 5, HuCharDataIdGet(chr, 4));
             MotionRead(obj, 6, HuCharDataIdGet(chr, 0x1F));
@@ -939,7 +947,7 @@ void func_8010AF04_ridiculous_relay(omObjData *obj, s8 type) {
             Hu3DModelCameraSet(obj->model[2], (type == 0) ? 1 : 2);
             break;
     }
-    D_80111970_ridiculous_relay[type]->unk08 |= hi[chr] << 16;
+    ridiculousRelay_Runner[type]->unk08 |= hi[chr] << 16;
     omSetSca(obj, 0.15625f, 0.15625f, 0.15625f);
     Hu3DMotionCopy(obj->model[0], obj->motion[1]);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x600, 0x400);
@@ -956,7 +964,7 @@ void func_8010AF04_ridiculous_relay(omObjData *obj, s8 type) {
     }
 }
 
-f32 func_8010B474_ridiculous_relay(f32 x) {
+f32 ridiculousRelay_ScreenXGet(f32 x) {
     Vec in;
     f32 out[2];
 
@@ -1018,11 +1026,12 @@ extern f32 D_80111938_ridiculous_relay;
 extern f32 D_8011193C_ridiculous_relay;
 extern s32 D_80111A38_ridiculous_relay;
 void HuAudFXPanSet(s16, s16);
-s16 func_80110BF4_ridiculous_relay(s16 seNo);
-s16 func_80110C3C_ridiculous_relay(s16 seNo, s16 player);
+s16 ridiculousRelay_SePlay(s16 seNo);
+s16 ridiculousRelay_CharSePlay(s16 seNo, s16 player);
 #define RR_DAMP(r) ((r) < -10.0f ? (r) + 9.0f - (r) * 0.1 : ((r) > 10.0f ? (r) - 9.0f - (r) * 0.1 : 0.0f))
 #define RR_SC 0.0289351851851851853
-void func_8010B4A8_ridiculous_relay(omObjData *obj) {
+// The race itself; attached to the first runner's object.
+void ridiculousRelay_RaceMain(omObjData *obj) {
     f32 hx[18] = { 0.0f, 32.0f, 64.0f, 96.0f, 128.0f, 128.0f, 160.0f, 192.0f, 224.0f, 256.0f, 288.0f, 320.0f, 352.0f, 384.0f, 384.0f, 416.0f, 448.0f, 480.0f };
     f32 hy[18] = { 0.0f, 1.0f, -1.0f, 0.0f, 1.0f, -1.0f, 1.0f, 0.0f, -1.0f, 1.0f, -1.0f, 1.0f, 0.0f, 1.0f, -1.0f, -1.0f, 0.0f, 1.0f };
     f32 hpx[5];
@@ -1053,7 +1062,7 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
     f32 sx;
     f32 sy;
 
-    mode = ((D_801119D8_ridiculous_relay == 1 && D_801119D4_ridiculous_relay >= 63) || D_801119D8_ridiculous_relay == 2) ? 1 : ((D_801119D8_ridiculous_relay == 1 && D_801119D4_ridiculous_relay < 63) || D_801119D8_ridiculous_relay == 0) ? 2
+    mode = ((ridiculousRelay_State == 1 && ridiculousRelay_StateTime >= 63) || ridiculousRelay_State == 2) ? 1 : ((ridiculousRelay_State == 1 && ridiculousRelay_StateTime < 63) || ridiculousRelay_State == 0) ? 2
                                                                                                                                                                                                                                             : 0;
     for (i = 0; i < 7; i++) {
         D_80111980_ridiculous_relay[i] = 0.0f;
@@ -1089,27 +1098,27 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
         if (D_80110E20_ridiculous_relay[j] <= -1000.0f) {
             y = D_80110E38_ridiculous_relay[j];
 
-            if (y != 0 && D_801119D8_ridiculous_relay == 2 && D_80110DAC_ridiculous_relay[0] >= 50.0 && D_80110DAC_ridiculous_relay[0] < 1775.0) {
+            if (y != 0 && ridiculousRelay_State == 2 && D_80110DAC_ridiculous_relay[0] >= 50.0 && D_80110DAC_ridiculous_relay[0] < 1775.0) {
                 D_80110E38_ridiculous_relay[j] = y - 1;
             }
         }
-        if (D_80110E20_ridiculous_relay[j] <= -1000.0f && D_80110E38_ridiculous_relay[j] == 0 && D_801119D8_ridiculous_relay == 2 && D_80110DAC_ridiculous_relay[0] >= 50.0 && D_80110DAC_ridiculous_relay[0] < 1775.0) {
+        if (D_80110E20_ridiculous_relay[j] <= -1000.0f && D_80110E38_ridiculous_relay[j] == 0 && ridiculousRelay_State == 2 && D_80110DAC_ridiculous_relay[0] >= 50.0 && D_80110DAC_ridiculous_relay[0] < 1775.0) {
 
             D_80110E20_ridiculous_relay[j] = CenterM[0].x + 125.0;
             HuAudFXPlay(0x332);
             i = (u8)(rand8() % 9);
-            if (D_801119D8_ridiculous_relay == 2 && D_80110DAC_ridiculous_relay[0] > D_80110DAC_ridiculous_relay[D_80110D78_ridiculous_relay + 1]) {
+            if (ridiculousRelay_State == 2 && D_80110DAC_ridiculous_relay[0] > D_80110DAC_ridiculous_relay[D_80110D78_ridiculous_relay + 1]) {
                 f32 near[3] = { 16382.0f, 16382.0f, 16382.0f };
                 float best = 0.0f;
                 int start = (u8)(rand8() % 3);
-                y = (*D_80111A20_ridiculous_relay)->trans.y / 0.125 + 125.0;
+                y = (*ridiculousRelay_RunnerObj)->trans.y / 0.125 + 125.0;
 
                 y = (y >= 100) ? 2 : (y > -100);
                 for (i = 0; i < n; i++) {
                     k = (s32)hy[hidx[i]] + 1;
 
-                    if (D_80110D7C_ridiculous_relay[hidx[i]] == 0 && D_80111A20_ridiculous_relay[0]->trans.x < hpx[i] + 12.5) {
-                        near[k] = (near[k] > hpx[i] + 100.0f - D_80111A20_ridiculous_relay[0]->trans.x) ? hpx[i] + 100.0f - D_80111A20_ridiculous_relay[0]->trans.x : near[k];
+                    if (D_80110D7C_ridiculous_relay[hidx[i]] == 0 && ridiculousRelay_RunnerObj[0]->trans.x < hpx[i] + 12.5) {
+                        near[k] = (near[k] > hpx[i] + 100.0f - ridiculousRelay_RunnerObj[0]->trans.x) ? hpx[i] + 100.0f - ridiculousRelay_RunnerObj[0]->trans.x : near[k];
                     }
                 }
                 for (i = 0, k = 0; i < 3; i++) {
@@ -1140,8 +1149,8 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
         }
     }
 
-    o = D_80111A20_ridiculous_relay[0];
-    e = D_80111970_ridiculous_relay[0];
+    o = ridiculousRelay_RunnerObj[0];
+    e = ridiculousRelay_Runner[0];
     D_80110D70_ridiculous_relay[0] += (D_80110D70_ridiculous_relay[0] != 0 && D_80110D70_ridiculous_relay[0] != 99 && D_80110D70_ridiculous_relay[0] != 199 && D_80110D70_ridiculous_relay[0] != 299);
     if (D_80110D70_ridiculous_relay[0] != 0 && D_80110D70_ridiculous_relay[0] < 100 && D_80110DAC_ridiculous_relay[0] > 1900.0) {
         D_80110D70_ridiculous_relay[0] = 100;
@@ -1173,10 +1182,10 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
                 D_80110D70_ridiculous_relay[0] = 200;
                 Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[6]].unk02, 10, 4, 0);
             }
-        } else if (D_80110D70_ridiculous_relay[0] >= 215 && D_801119C0_ridiculous_relay == 0) {
+        } else if (D_80110D70_ridiculous_relay[0] >= 215 && ridiculousRelay_WinTeam == 0) {
             D_80111928_ridiculous_relay = RR_DAMP(D_80111928_ridiculous_relay);
         } else if (D_80110D70_ridiculous_relay[0] >= 215) {
-            if (D_801119D8_ridiculous_relay == 4 && ((D_801119D4_ridiculous_relay > 30 && D_801119D4_ridiculous_relay < 120 && D_80110D70_ridiculous_relay[0] == 215) || (D_801119D4_ridiculous_relay == 30 && D_801119D4_ridiculous_relay < 120 && D_80110D70_ridiculous_relay[0] >= 215))) {
+            if (ridiculousRelay_State == 4 && ((ridiculousRelay_StateTime > 30 && ridiculousRelay_StateTime < 120 && D_80110D70_ridiculous_relay[0] == 215) || (ridiculousRelay_StateTime == 30 && ridiculousRelay_StateTime < 120 && D_80110D70_ridiculous_relay[0] >= 215))) {
                 D_80110D70_ridiculous_relay[0] = 300;
                 Hu3DMotionCopy(o->model[0], o->motion[4]);
                 Hu3DMotionAttrChange(o->model[0], 3, 0);
@@ -1281,8 +1290,8 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
         D_80110DAC_ridiculous_relay[0] += D_80110DCC_ridiculous_relay[0] * RR_SC;
         if (D_80110DAC_ridiculous_relay[0] > 1871.875 && D_80110D70_ridiculous_relay[0] == 0) {
             D_80110D70_ridiculous_relay[0] = 1;
-            if (D_801119C0_ridiculous_relay == 5) {
-                D_801119C0_ridiculous_relay = 0;
+            if (ridiculousRelay_WinTeam == 5) {
+                ridiculousRelay_WinTeam = 0;
             }
             D_80110E40_ridiculous_relay[0] = D_80110D6C_ridiculous_relay;
         }
@@ -1335,9 +1344,9 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
                         Hu3DModelAttrChange(D_801119BC_ridiculous_relay->model[5], 4, 0);
                         Hu3DModelTPLvlSet(D_801119BC_ridiculous_relay->model[5], 0xFF);
                         o->trans.y += -0.75;
-                        omVibrate(D_80111970_ridiculous_relay[0]->player, 20, 0, 20);
-                        func_80110C3C_ridiculous_relay(0x286, D_80111970_ridiculous_relay[0]->player);
-                        ((s16(*)(s16, s8))func_80110BF4_ridiculous_relay)((s8)D_80111970_ridiculous_relay[0]->unk03 + 0x95, D_80111970_ridiculous_relay[0]->player);
+                        omVibrate(ridiculousRelay_Runner[0]->player, 20, 0, 20);
+                        ridiculousRelay_CharSePlay(0x286, ridiculousRelay_Runner[0]->player);
+                        ((s16(*)(s16, s8))ridiculousRelay_SePlay)((s8)ridiculousRelay_Runner[0]->unk03 + 0x95, ridiculousRelay_Runner[0]->player);
                         if (D_80110E50_ridiculous_relay == 0) {
                             s16 se = HuAudFXPlay(0x333);
 
@@ -1389,14 +1398,14 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
             }
         }
         for (i = 0; i < 18; i++) {
-            D_80110D7C_ridiculous_relay[i] += (D_80110D7C_ridiculous_relay[i] != 0 || D_801119D8_ridiculous_relay >= 3) && D_80110D7C_ridiculous_relay[i] < 0xFFFF;
+            D_80110D7C_ridiculous_relay[i] += (D_80110D7C_ridiculous_relay[i] != 0 || ridiculousRelay_State >= 3) && D_80110D7C_ridiculous_relay[i] < 0xFFFF;
         }
     }
     D_801119A8_ridiculous_relay[0] = (D_80110DAC_ridiculous_relay[0] < 0.0f) ? 0.0f : D_80110DAC_ridiculous_relay[0] / 1868.75f;
     D_801119A8_ridiculous_relay[0] = (D_801119A8_ridiculous_relay[0] >= 1.0f) ? 1.0f : D_801119A8_ridiculous_relay[0];
 
-    o = D_80111A20_ridiculous_relay[1];
-    e = D_80111970_ridiculous_relay[1];
+    o = ridiculousRelay_RunnerObj[1];
+    e = ridiculousRelay_Runner[1];
     if (D_80110D78_ridiculous_relay == 0 || (D_80110D78_ridiculous_relay == 1 && D_80110DAC_ridiculous_relay[2] < 875.0)) {
         D_80110E0C_ridiculous_relay[0] -= (D_80110D78_ridiculous_relay == 0 && D_80110E0C_ridiculous_relay[0] != 0);
         if (D_80110D78_ridiculous_relay == 0 && mode == 1) {
@@ -1428,7 +1437,7 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
                 D_80110DA8_ridiculous_relay = 1;
                 D_801117F0_ridiculous_relay = (D_801117F0_ridiculous_relay < 0.5) ? 0.5f : D_801117F0_ridiculous_relay;
                 D_80110E40_ridiculous_relay[1] = D_80110D6C_ridiculous_relay;
-                omVibrate(D_80111970_ridiculous_relay[2]->player, 2, 3, 10);
+                omVibrate(ridiculousRelay_Runner[2]->player, 2, 3, 10);
             }
         }
         if (D_80110D78_ridiculous_relay == 0) {
@@ -1468,8 +1477,8 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
                                                                                                                          : D_80110DAC_ridiculous_relay[1] / 626.5625f;
     D_801119A8_ridiculous_relay[1] = (D_801119A8_ridiculous_relay[1] >= 1.0f) ? 1.0f : D_801119A8_ridiculous_relay[1];
 
-    o = D_80111A20_ridiculous_relay[2];
-    e = D_80111970_ridiculous_relay[2];
+    o = ridiculousRelay_RunnerObj[2];
+    e = ridiculousRelay_Runner[2];
     if (D_80110D78_ridiculous_relay == 1 || (D_80110D78_ridiculous_relay == 0 && D_80110DAC_ridiculous_relay[1] > 375.0) || (D_80110D78_ridiculous_relay == 2 && D_80110DAC_ridiculous_relay[3] < 1500.0)) {
         f32 v;
 
@@ -1512,7 +1521,7 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
                 D_80110E11_ridiculous_relay = 0;
                 D_80110E12_ridiculous_relay = 3;
                 Hu3DMotionShiftSet(o->model[1], HmfModelData[o->motion[11]].unk02, 0, 6, 0);
-                omVibrate(D_80111970_ridiculous_relay[2]->player, 10, 0, 10);
+                omVibrate(ridiculousRelay_Runner[2]->player, 10, 0, 10);
             }
         }
         v = D_80110DCC_ridiculous_relay[2] / 60.0 * 2.08333333333333304;
@@ -1527,12 +1536,12 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
                 D_80110DFC_ridiculous_relay[1] = 1;
                 D_80110DA8_ridiculous_relay = 1;
                 D_801117F0_ridiculous_relay = (D_801117F0_ridiculous_relay < 0.5) ? 0.5f : D_801117F0_ridiculous_relay;
-                if (D_801119D8_ridiculous_relay == 2) {
+                if (ridiculousRelay_State == 2) {
                     D_80111A38_ridiculous_relay = HuAudFXPlay(0x331);
                     HuAudFXVolSet(D_80111A38_ridiculous_relay, 0x7F);
                 }
                 D_80110E40_ridiculous_relay[2] = D_80110D6C_ridiculous_relay;
-                omVibrate(D_80111970_ridiculous_relay[3]->player, 2, 3, 10);
+                omVibrate(ridiculousRelay_Runner[3]->player, 2, 3, 10);
             }
         }
         if (D_80110D78_ridiculous_relay == 1) {
@@ -1637,8 +1646,8 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
         }
     }
 
-    o = D_80111A20_ridiculous_relay[3];
-    e = D_80111970_ridiculous_relay[3];
+    o = ridiculousRelay_RunnerObj[3];
+    e = ridiculousRelay_Runner[3];
     if ((D_80110D78_ridiculous_relay >= 2 && D_80110D78_ridiculous_relay < 4) || (D_80110D78_ridiculous_relay == 1 && D_80110DAC_ridiculous_relay[2] > 1000.0)) {
         f32 v;
 
@@ -1660,8 +1669,8 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
             HuAudFXPitchSet((s16)D_80111A38_ridiculous_relay, (s16)(D_80110DCC_ridiculous_relay[3] / 50.0 * 400.0 - 400.0));
         }
         if (D_80110DAC_ridiculous_relay[3] > 1865.625 && D_80110D70_ridiculous_relay[1] == 0) {
-            if (D_801119C0_ridiculous_relay == 5 || (D_801119C0_ridiculous_relay == 0 && D_80110D70_ridiculous_relay[0] == 1 && D_80110DAC_ridiculous_relay[0] < D_80110DAC_ridiculous_relay[3])) {
-                D_801119C0_ridiculous_relay = 1;
+            if (ridiculousRelay_WinTeam == 5 || (ridiculousRelay_WinTeam == 0 && D_80110D70_ridiculous_relay[0] == 1 && D_80110DAC_ridiculous_relay[0] < D_80110DAC_ridiculous_relay[3])) {
+                ridiculousRelay_WinTeam = 1;
                 D_80110D70_ridiculous_relay[1] = 1;
             }
             if (D_80110E40_ridiculous_relay[3] == 0) {
@@ -1731,7 +1740,7 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
             if (D_80110D70_ridiculous_relay[1] == 102) {
                 Hu3DMotionShiftSet(o->model[0], HmfModelData[o->motion[0]].unk02, 0, 30, 2);
             }
-            if (D_80110D70_ridiculous_relay[1] >= 115 && D_801119C0_ridiculous_relay == 1) {
+            if (D_80110D70_ridiculous_relay[1] >= 115 && ridiculousRelay_WinTeam == 1) {
                 D_8011193C_ridiculous_relay = RR_DAMP(D_8011193C_ridiculous_relay);
             }
             if (D_80110D70_ridiculous_relay[1] >= 16) {
@@ -1797,7 +1806,7 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
     D_8011199C_ridiculous_relay[1] = CenterM[1].x / 0.125 / 100.0 * 16.0;
     for (i = 0; i < 7; i++) {
         if (D_80111980_ridiculous_relay[i] != 0.0f) {
-            D_80111980_ridiculous_relay[i] = func_8010B474_ridiculous_relay(D_80111980_ridiculous_relay[i]);
+            D_80111980_ridiculous_relay[i] = ridiculousRelay_ScreenXGet(D_80111980_ridiculous_relay[i]);
         }
     }
     D_80110D6C_ridiculous_relay++;
@@ -1805,7 +1814,7 @@ void func_8010B4A8_ridiculous_relay(omObjData *obj) {
     D_80110DA0_ridiculous_relay[1] = cam[1];
 }
 
-s16 func_80110BF4_ridiculous_relay(s16 seNo) {
+s16 ridiculousRelay_SePlay(s16 seNo) {
     if (D_800A1902_main == 0) {
         return 0;
     }
@@ -1815,7 +1824,8 @@ s16 func_80110BF4_ridiculous_relay(s16 seNo) {
     return HuAudFXPlayPlayer(seNo, 0);
 }
 
-s16 func_80110C3C_ridiculous_relay(s16 seNo, s16 player) {
+// Play a sound in the voice of a player's character.
+s16 ridiculousRelay_CharSePlay(s16 seNo, s16 player) {
     if (D_800A1902_main == 0) {
         return 0;
     }

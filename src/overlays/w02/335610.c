@@ -623,11 +623,11 @@ void MB2_BranchHelpStart(void) {
         HuPrcVSleep();
     }
     HuPrcVSleep();
-    mb2_BranchHelpWinA = MBHelpWinCreate(0, 0x92, 1);
-    mb2_BranchHelpWinB = MBHelpWinCreate(1, 0xA0, 1);
-    mb2_BranchHelpWinC = MBHelpWinCreate(0xD, 0xAE, 1);
-    mb2_BranchHelpWinD = MBHelpWinCreate(3, 0xBC, 1);
-    mb2_BranchHelpWinE = MBHelpWinCreate(0xB, 0xCA, 1);
+    mb2_BranchStickHelp = MBHelpWinCreate(0, 0x92, 1);
+    mb2_BranchBtnHelp = MBHelpWinCreate(1, 0xA0, 1);
+    mb2_BranchItemHelp = MBHelpWinCreate(0xD, 0xAE, 1);
+    mb2_BranchMapScrollHelp = MBHelpWinCreate(3, 0xBC, 1);
+    mb2_BranchMapOverheadHelp = MBHelpWinCreate(0xB, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
     D_800D51F8_main = 1;
@@ -637,11 +637,11 @@ void MB2_BranchHelpStart(void) {
 void MB2_BranchHelpEnd(void) {
     mbCameraBtnF = 0;
     D_800D51F8_main = 0;
-    MBHelpWinKill(mb2_BranchHelpWinA);
-    MBHelpWinKill(mb2_BranchHelpWinB);
-    MBHelpWinKill(mb2_BranchHelpWinC);
-    MBHelpWinKill(mb2_BranchHelpWinD);
-    MBHelpWinKill(mb2_BranchHelpWinE);
+    MBHelpWinKill(mb2_BranchStickHelp);
+    MBHelpWinKill(mb2_BranchBtnHelp);
+    MBHelpWinKill(mb2_BranchItemHelp);
+    MBHelpWinKill(mb2_BranchMapScrollHelp);
+    MBHelpWinKill(mb2_BranchMapOverheadHelp);
 }
 
 const u8 mb2ev_ChoicePadBit[] = { 1, 2, 4, 8 };
@@ -1114,10 +1114,10 @@ void MB2_BankCoinUpdate(void) {
             count = 5;
         }
         for (i = 0; i < count; i++) {
-            MBModelDispOn(mb2_BankCoinModel[(bank * 5) + i]);
+            MBModelDispOn(mb2_BankCoinMdl[(bank * 5) + i]);
         }
         for (; i < 5; i++) {
-            MBModelDispOff(mb2_BankCoinModel[(bank * 5) + i]);
+            MBModelDispOff(mb2_BankCoinMdl[(bank * 5) + i]);
         }
     }
 }
@@ -1126,17 +1126,17 @@ void MB2_BankCoinUpdate(void) {
 void MB2_BankCoinCreate(s16 index) {
     Object *obj;
 
-    if (mb2_BankCoinModel[index] != NULL) {
+    if (mb2_BankCoinMdl[index] != NULL) {
         return;
     }
-    if (mb2_BankCoinModelBase == NULL) {
+    if (mb2_BankCoinBaseMdl == NULL) {
         obj = MBModelCreate(0x1E, NULL);
         MBModelTempAllocFree(obj);
-        mb2_BankCoinModelBase = obj;
+        mb2_BankCoinBaseMdl = obj;
     } else {
-        obj = MBModelLinkCreate(mb2_BankCoinModelBase);
+        obj = MBModelLinkCreate(mb2_BankCoinBaseMdl);
     }
-    mb2_BankCoinModel[index] = obj;
+    mb2_BankCoinMdl[index] = obj;
     obj->flags |= 2;
     HuVecCopy3F(&obj->coords, &MBMasuGet(mb2_BankCoinMasu[index / 5])->coords);
     HuVecAdd(&obj->coords, &mb2_BankCoinOfs[index % 5], &obj->coords);
@@ -1148,9 +1148,9 @@ void MB2_BankCoinCreate(s16 index) {
 void MB2_BankCoinCreateAll(void) {
     s32 i;
 
-    mb2_BankCoinModelBase = NULL;
+    mb2_BankCoinBaseMdl = NULL;
     for (i = 0; i < 10; i++) {
-        mb2_BankCoinModel[i] = NULL;
+        mb2_BankCoinMdl[i] = NULL;
         MB2_BankCoinCreate(i);
     }
     MB2_BankCoinUpdate();
@@ -1255,7 +1255,7 @@ void MB2_BankMapIconCreate(void) {
 
     mb2_KeyGateModelBase = NULL;
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(8, &MBMasuGet(mb2_BankIconMasu[i])->coords, mb2_BankMapIconOfs[i][0], mb2_BankMapIconOfs[i][1]);
+        MBMapFullIconPosAdd(8, &MBMasuGet(mb2_BankMapIconMasu[i])->coords, mb2_BankMapIconOfs[i][0], mb2_BankMapIconOfs[i][1]);
     }
 }
 
@@ -1264,7 +1264,7 @@ void MB2_ShopMapIconCreate(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(9, &MBMasuGet(mb2_ShopIconMasu[i])->coords, mb2_ShopMapIconOfs[i][0], mb2_ShopMapIconOfs[i][1]);
+        MBMapFullIconPosAdd(9, &MBMasuGet(mb2_ShopMapIconMasu[i])->coords, mb2_ShopMapIconOfs[i][0], mb2_ShopMapIconOfs[i][1]);
     }
 }
 
@@ -4633,7 +4633,7 @@ void MB2Ev_BooRepellentPuff(void) {
     playerIndex = (s32)HuPrcCurrentGet()->user_data;
     group = HuSprGrpCreate(1, 0);
     setupGroup = group;
-    HuSprResSet(setupGroup, 0, mb2ev_BooRepellentSprId, 0);
+    HuSprResSet(setupGroup, 0, mb2ev_BooRepellentPuffSpr, 0);
     HuSprPriSet(setupGroup, 0, 9);
     HuSprAttrSet(setupGroup, 0, 0x1000);
     MBStatusItemPosGet(mb2ev_BooRepellentPlayer, 0, &xPos, &yPos);
@@ -4688,7 +4688,7 @@ void MB2Ev_BooRepellent(void) {
     charmSpr = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x1301B9);
-    mb2ev_BooRepellentSprId = HuSprResRead(file);
+    mb2ev_BooRepellentPuffSpr = HuSprResRead(file);
     DataClose(file);
 
     grpId = HuSprGrpCreate(2, 2);
@@ -4778,7 +4778,7 @@ void MB2Ev_BooRepellent(void) {
 
     HuSprAlphaSet(grpId, 0, 0);
     HuSprGrpKill(grpId);
-    HuSprKill(mb2ev_BooRepellentSprId);
+    HuSprKill(mb2ev_BooRepellentPuffSpr);
     HuSprKill(charmSpr);
     HuSprKill(booSpr);
     omDelPrcObj(NULL);
@@ -5730,24 +5730,24 @@ void MB2Ev_After5LineShow(void) {
 
     switch (idx) {
         case 0:
-            HuSprPosSet(mb2ev_After5SprGrp[idx], 0, 0xB1, 0x2C);
+            HuSprPosSet(mb2ev_After5GrpId[idx], 0, 0xB1, 0x2C);
             break;
         case 1:
-            HuSprPosSet(mb2ev_After5SprGrp[idx], 0, 0x7A, 0x39);
+            HuSprPosSet(mb2ev_After5GrpId[idx], 0, 0x7A, 0x39);
             break;
         default:
-            HuSprPosSet(mb2ev_After5SprGrp[idx], 0, 0xA0, 0x98);
+            HuSprPosSet(mb2ev_After5GrpId[idx], 0, 0xA0, 0x98);
             divisor = 30;
             break;
     }
 
-    HuSprAttrReset(mb2ev_After5SprGrp[idx], 0, 0x8000U);
+    HuSprAttrReset(mb2ev_After5GrpId[idx], 0, 0x8000U);
     for (i = 0; i < 255; i += 255 / divisor) {
-        HuSprAlphaSet(mb2ev_After5SprGrp[idx], 0, i & 0xFFFF);
+        HuSprAlphaSet(mb2ev_After5GrpId[idx], 0, i & 0xFFFF);
         HuPrcVSleep();
     }
 
-    HuSprAlphaSet(mb2ev_After5SprGrp[idx], 0, 0xFF);
+    HuSprAlphaSet(mb2ev_After5GrpId[idx], 0, 0xFF);
     omDelPrcObj(0);
 }
 
@@ -5768,13 +5768,13 @@ void MB2Ev_After5NumFade(omObjData *obj) {
         step.b = (mb2ev_After5Color[i + 1].b - color.b) / 30;
 
         for (j = 0; j < 30; j++) {
-            HuSprColorSet(mb2ev_After5SprGrp[3], 0, color.r, color.g, color.b);
+            HuSprColorSet(mb2ev_After5GrpId[3], 0, color.r, color.g, color.b);
             color.r += step.r;
             color.g += step.g;
             color.b += step.b;
             HuPrcVSleep();
         }
-        HuSprColorSet(mb2ev_After5SprGrp[3], 0, mb2ev_After5Color[i + 1].r, mb2ev_After5Color[i + 1].g, mb2ev_After5Color[i + 1].b);
+        HuSprColorSet(mb2ev_After5GrpId[3], 0, mb2ev_After5Color[i + 1].r, mb2ev_After5Color[i + 1].g, mb2ev_After5Color[i + 1].b);
         HuPrcSleep(0xA);
     }
 
@@ -5865,15 +5865,15 @@ void MB2Ev_ItemAfter5(void) {
     HuSprPriSet(itemGrp, 0, 0x4776U);
     HuSprAttrSet(itemGrp, 0, 0x1000U);
     for (i = 0; i < 4; i++) {
-        mb2ev_After5SprGrp[i] = HuSprGrpCreate(1, 0);
+        mb2ev_After5GrpId[i] = HuSprGrpCreate(1, 0);
         data = DataRead((i + 0x1BB) | 0x130000);
         sprIds[i] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(mb2ev_After5SprGrp[i], 0, sprIds[i], 0);
-        HuSprPriSet(mb2ev_After5SprGrp[i], 0, 0x4780U);
-        HuSprAttrSet(mb2ev_After5SprGrp[i], 0, 0x980CU);
-        HuSprAlphaSet(mb2ev_After5SprGrp[i], 0, 0U);
-        HuSprColorSet(mb2ev_After5SprGrp[i], 0, 0xFF, 0xFF, 0);
+        HuSprResSet(mb2ev_After5GrpId[i], 0, sprIds[i], 0);
+        HuSprPriSet(mb2ev_After5GrpId[i], 0, 0x4780U);
+        HuSprAttrSet(mb2ev_After5GrpId[i], 0, 0x980CU);
+        HuSprAlphaSet(mb2ev_After5GrpId[i], 0, 0U);
+        HuSprColorSet(mb2ev_After5GrpId[i], 0, 0xFF, 0xFF, 0);
     }
     model = MBModelCreate(0x46, NULL);
     mb2ev_After5Model = model;
@@ -5949,12 +5949,12 @@ void MB2Ev_ItemAfter5(void) {
     HuPrcChildWait();
 
     for (i = 0; i < 3; i++) {
-        HuSprAttrSet(mb2ev_After5SprGrp[i], 0, 0x8000);
+        HuSprAttrSet(mb2ev_After5GrpId[i], 0, 0x8000);
     }
 
-    HuSprAttrReset(mb2ev_After5SprGrp[3], 0, 0x8000U);
-    HuSprAlphaSet(mb2ev_After5SprGrp[3], 0, 0xFFU);
-    HuSprPosSet(mb2ev_After5SprGrp[3], 0, 0xA0, 0x78);
+    HuSprAttrReset(mb2ev_After5GrpId[3], 0, 0x8000U);
+    HuSprAlphaSet(mb2ev_After5GrpId[3], 0, 0xFFU);
+    HuSprPosSet(mb2ev_After5GrpId[3], 0, 0xA0, 0x78);
     HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(MB2Ev_After5NumFade, 0x4002U, 0, 0));
     effectState = 0;
     omAddPrcObj(MB2Ev_After5Effect, 0x4002U, 0, 0)->user_data = &effectState;
@@ -5964,7 +5964,7 @@ void MB2Ev_ItemAfter5(void) {
 
     for (i = 0; i <= 2880; i += 50) {
         scaleX = (sindf(i) / 2.0f) + 1.0f;
-        HuSprScaleSet(mb2ev_After5SprGrp[3], 0, scaleX, (sindf(i) / 3.0f) + 1.0f);
+        HuSprScaleSet(mb2ev_After5GrpId[3], 0, scaleX, (sindf(i) / 3.0f) + 1.0f);
         if (i >= (2880 / 2 + 1)) {
             effectState = 1;
         }
@@ -5977,7 +5977,7 @@ void MB2Ev_ItemAfter5(void) {
     MBPlayerVibrateObjKill(vibrate);
 
     for (angle = 0.0f; WipeStatGet() != 0; angle += 0.1f) {
-        HuSprScaleSet(mb2ev_After5SprGrp[3], 0, angle, angle);
+        HuSprScaleSet(mb2ev_After5GrpId[3], 0, angle, angle);
         HuPrcVSleep();
     }
 
@@ -5987,7 +5987,7 @@ void MB2Ev_ItemAfter5(void) {
 
     effectState = 2;
     for (i = 0; i < 4; i++) {
-        HuSprGrpKill(mb2ev_After5SprGrp[i]);
+        HuSprGrpKill(mb2ev_After5GrpId[i]);
         HuSprKill(sprIds[i]);
     }
 
@@ -8207,7 +8207,7 @@ s32 MB2_ComShopItemCalc(void) {
         }
     }
 
-    if (MBComTreeExec(mb2_ComShopMushroomTree[mb2ev_ShopSide]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
+    if (MBComTreeExec(mb2_ComShopKeyTree[mb2ev_ShopSide]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
         s32 route = MB2Ev_ShopItemIndexGet(1);
 
         if (route != -1) {

@@ -47,15 +47,16 @@ typedef struct ESprite {
     ESprite2 *unk_10[4]; // unknown size
 } ESprite;               // unknown size
 
-void func_80105A64_ChillyWaters(void);
+void MB1Ev_CrackSprProc(void);
 void func_8010BCA4_boardresult(void);
 void HuSprScissorSet(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16 arg5);
 
-void func_801059D0_ChillyWaters(s16 arg0, s16 arg1) {
+// Starts a picture that spreads out from a point on screen (used when the ice breaks).
+void MB1Ev_CrackSprCreate(s16 arg0, s16 arg1) {
     Process *process;
     unkfunc_801059D0 *temp_v0;
 
-    process = omAddPrcObj(func_80105A64_ChillyWaters, 0x3F00, 0x1000, 0);
+    process = omAddPrcObj(MB1Ev_CrackSprProc, 0x3F00, 0x1000, 0);
     temp_v0 = HuMemAllocTag(sizeof(unkfunc_801059D0), 0x7918);
     process->user_data = temp_v0;
     temp_v0->unk14 = process;
@@ -63,7 +64,8 @@ void func_801059D0_ChillyWaters(s16 arg0, s16 arg1) {
     temp_v0->unk4 = arg1;
 }
 
-void func_80105A64_ChillyWaters(void) {
+// Process: copies the sprite in circle by circle, growing outward from its center.
+void MB1Ev_CrackSprProc(void) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *img;
     u8 *src;
@@ -135,7 +137,7 @@ void func_80105A64_ChillyWaters(void) {
 
 const s32 pad4[] = {0,0};
 
-void func_80105DB8_ChillyWaters(IceWork* arg0) {
+void MB1Ev_CrackSprKill(IceWork* arg0) {
     HuSprGet(arg0->unkA, 0)->unk_84->unk00->unk00 = arg0->unk10;
     HuSprGrpKill(arg0->unkA);
     HuSprKill(arg0->unk8);
@@ -144,7 +146,7 @@ void func_80105DB8_ChillyWaters(IceWork* arg0) {
     omDelPrcObj(arg0->unk14);
 }
 
-void func_80105E20_ChillyWaters(IceWork* arg0, f32 x, f32 y) {
+void MB1Ev_CrackSprPosSet(IceWork* arg0, f32 x, f32 y) {
     arg0->unk0 = x;
     arg0->unk4 = y;
     HuSprPosSet(arg0->unkA, 0, arg0->unk0, arg0->unk4);

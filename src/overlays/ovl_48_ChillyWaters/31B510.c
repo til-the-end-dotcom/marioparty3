@@ -6,7 +6,7 @@ void MB1_Create(void);
 void MB1_BoardReload(void);
 void MB1Ev_OpStarMapView(void);
 
-OvlEntrypoint D_8011D250_ChillyWaters[] = {
+OvlEntrypoint mb1_OvlEntryTable[] = {
     { 0, MB1_BoardInit },
     { 1, MB1_SaveInit },
     { 2, MB1_Create },
@@ -15,6 +15,7 @@ OvlEntrypoint D_8011D250_ChillyWaters[] = {
     { -1, NULL },
 };
 
-void func_801059A0_ChillyWaters(void) {
-    ovlEventCall(D_8011D250_ChillyWaters, omovlevtno);
+// Runs the overlay entry picked by omovlevtno.
+void MB1_OverlayMain(void) {
+    ovlEventCall(mb1_OvlEntryTable, omovlevtno);
 }

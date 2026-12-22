@@ -245,7 +245,7 @@ static void sMBMapScrollProc(void) {
     
     temp_f22 = MBCameraSpeedGet();
     
-    if (func_800F8858_shared_board() == 0) {
+    if (MBOvlReturnCheck() == 0) {
         var_s7 = func_800DBEC0_shared_board(GwSystem.current_player_index);
         MBDiceBlockDispOff(GwSystem.current_player_index);
         if (D_800C9930_main != -1) {
@@ -312,7 +312,7 @@ static void sMBMapScrollProc(void) {
     sMBMapScrollArrowKill(temp_s3);
     WipeCreateOut(0, 4);
     HuPrcSleep(4);
-    if ((func_800F8858_shared_board()) == 0) {
+    if ((MBOvlReturnCheck()) == 0) {
         MBBackDecodeStop();
         MBBackDecodeStart();
         MBCameraSpeedSet(-1.0f);

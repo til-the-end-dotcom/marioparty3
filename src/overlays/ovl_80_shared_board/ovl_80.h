@@ -43,7 +43,7 @@
 // void MBItemMajinLampStarExec(void);
 // Process *MBTelopCreate(s32);
 // void MBKSuitMasuPut(void);
-// s16 func_800F8858_shared_board(void);
+// s16 MBOvlReturnCheck(void);
 // void MBDiceBlockDispOff(s32);
 // void func_800EB97C_shared_board(s16);
 // void MBCameraZoomSet(f32);
@@ -69,7 +69,7 @@
 // void MBItemMasuKoopaExec(void);
 // void MBNextPlayerTurn(void);
 // s32 MBLast5Check(void);
-// void func_800F965C_shared_board(s16);
+// void sMBMasuStopSoundPlay(s16);
 // void MBPlayerPosFixSet(s32, s32);
 // void MBKettouResultExec(void);
 // void MBBattleKuriboStart(GW_PLAYER *, s32);
@@ -83,17 +83,17 @@
 // void MBMasuSprDispOn(void);
 // void MBMasuSprDispOff(void);
 // void MBMasuBmpChange(s16 arg0);
-// s32 func_800FB624_shared_board(GW_PLAYER *);
-// void func_800FC3D0_shared_board(void);
-// void func_800FC4E0_shared_board(void);
-// void func_800FC7C8_shared_board(void);
+// s32 sMBBattleExec(GW_PLAYER *);
+// void sMBBattlePrizeExec(void);
+// void sMBCoinPrizeExec(void);
+// void MBHelpBoardCreate(void);
 // void func_800FF794_shared_board(s32, s32, s32, s32);
 // void func_800FF840_shared_board(Vec *);
 // void func_8004A670_main(s32);
 // Process *MBMgCallDuelCreate(s32, s32);
 // void func_800E2260_shared_board(s32, char *);
 // Unk3 *func_800E210C_shared_board(s16 arg0, s16 arg1, u8 arg2);
-// void func_800FF7C4_shared_board(s32 arg0, s16 arg1, s16 arg2);
+// void MBExitOvlSet(s32 arg0, s16 arg1, s16 arg2);
 // void MBExit(void);
 // void func_800E6FBC_shared_board(void);
 // void MBBackDecodeStart(void);
@@ -255,7 +255,7 @@
 // void func_800F26E8_shared_board(void);
 // void MBScissorFullSet(void);
 // void func_800F2A20_shared_board(void);
-// void func_800F8908_shared_board(void);
+// void sMBPlayerVoiceProc(void);
 // void MBStatusItemTPLvlSet(s32 arg0, s32 arg1, s16 arg2);
 // void MBStatusShrink(s32 arg0);
 // void MBStatusItemDispSetAll(s32 arg0);
@@ -305,10 +305,10 @@
 // void MBPlayerPosMasuSet(s16, s16);      /* extern */
 // void MBScissorClosedSet(void);              /* extern */
 // void MBStatusHideAll(void);              /* extern */
-// void func_800F91A4_shared_board(void);           /* extern */
-// void func_800F93A4_shared_board(void);           /* extern */
+// void sMBCameraFocusProc(void);           /* extern */
+// void sMBExitProc(void);           /* extern */
 // void func_800FF0F8_shared_board(void);           /* extern */
-// void func_800FF158_shared_board(void);           /* extern */
+// void sMBPadProc(void);           /* extern */
 // void MBGuidePosSet(UnkMBGuideData*, s16, s16);
 // Unk3 *func_800E210C_shared_board(s16 arg0, s16 arg1, u8 arg2);
 // void func_800ECC54_shared_board(Object* arg0);

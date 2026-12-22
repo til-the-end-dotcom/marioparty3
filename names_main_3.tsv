@@ -448,3 +448,8 @@ func_800EB09C_shared_board	MBMasuKill	src/overlays/ovl_80_shared_board/FA250.c, 
 func_800EB24C_shared_board	MBMasuLinkFind	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
 func_800EB97C_shared_board	MBMasuPopStart	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	guess
 func_800EBDAC_shared_board	MBMasuTypeListCreate	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800F9A68_shared_board	MBPlayerJumpCheck	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	guess
+func_800FA104_shared_board	sMBKettouChoiceExec	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	likely
+func_800FC8A4_shared_board	MBHelpBoardKill	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	likely
+func_800FF794_shared_board	MBExitOvlDataSet	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	guess
+func_800FF840_shared_board	MBCameraViewSnap	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	likely

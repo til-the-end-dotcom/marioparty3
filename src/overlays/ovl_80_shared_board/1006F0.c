@@ -438,13 +438,13 @@ s32 func_800EDA58_shared_board(void) {
 
     GWBoardFlagSet(GwSystem.unk_0E);
     GWBoardFlagSet(0xE);
-    if (func_800F8858_shared_board() == 1) {
+    if (MBOvlReturnCheck() == 1) {
         if (GWBoardFlagCheck(3) != 0) {
             MBOvlCall(-2, 4, 0x192);
             ret = 1;
         }
     } else if (GWBoardFlagCheck(3) != 0) {
-        func_800FF7C4_shared_board(-2, 4, 2);
+        MBExitOvlSet(-2, 4, 2);
         ret = 1;
     }
     return ret;

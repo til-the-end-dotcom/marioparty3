@@ -350,7 +350,7 @@ void func_800DB884_shared_board(s32 arg0) {
                 func_800550F4_main(entry->sprites[entry->rollValueIdx], 0, 1);
             }
 
-            if ((func_800F8858_shared_board() == 0) && (mbDiceMode == 0)) {
+            if ((MBOvlReturnCheck() == 0) && (mbDiceMode == 0)) {
                 sMBDiceNumberPosSet(arg0, entry->rollValueIdx, pos2d[0], pos2d[1] - 8.0f);
             } else {
                 func_80054904_main(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
@@ -365,7 +365,7 @@ void func_800DB884_shared_board(s32 arg0) {
             HuSprAttrReset(entry->sprites[entry->rollValueIdx], 0, 0x8000);
 
             if (entry->omObj == NULL) {
-                if ((func_800F8858_shared_board() == 0) && (mbDiceMode == 0)) {
+                if ((MBOvlReturnCheck() == 0) && (mbDiceMode == 0)) {
                     obj = omAddObj(-0x8000, 0, 0, -1, sMBDiceNumberMain);
                     entry->omObj = obj;
                     obj->scale.z = 3.0f;

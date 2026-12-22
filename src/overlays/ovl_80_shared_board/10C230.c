@@ -24,6 +24,9 @@
 #include "10AD50.h"
 #include "EDDB0.h"
 
+// // The main board loop: turn order, movement, what each space does, duels, battle games,
+// // and leaving the board for another overlay (minigames, events) and coming back.
+
 enum DIFFICULTIES {
     EASY = 0,
     NORMAL = 1,
@@ -372,6 +375,7 @@ u8 D_80101E80_shared_board[] = {
     5, 10, 10, 20, 20, 30
 };
 
+// // Remember an overlay to go to; MBOvlCallExec takes it off the stack and goes there.
 void MBOvlCall(s32 id, s16 event, u16 stat) {
     omOvlHisData *overlay = &mbovlhis[mbovlhisidx++];
 
@@ -442,11 +446,11 @@ void func_800F884C_shared_board(void) {
     D_800CD2A0_main.unk_02 = 0;
 }
 
-s16 func_800F8858_shared_board(void) {
+s16 MBOvlReturnCheck(void) {
     return D_800D4190_main.stat;
 }
 
-static void func_800F8864_shared_board(s16 arg0) {
+static void sMBOvlEventCall(s16 arg0) {
     s16 temp_v0 = mbovlhisidx;
 
     mbovlhis[mbovlhisidx].event = arg0;
@@ -458,17 +462,19 @@ static void func_800F8864_shared_board(s16 arg0) {
     omOvlReturnEx(1);
 }
 
+// // If board flag 0x17 is set, set flag 0x10 (the next dice block rolls 1 to 3).
 void func_800F88D0_shared_board(void) {
     if (GWBoardFlagCheck(0x17)) {
         GWBoardFlagSet(0x10);
     }
 }
 
-s32 func_800F88FC_shared_board(void) {
+s32 MBGameModeGet(void) {
     return mbGameMode;
 }
 
-void func_800F8908_shared_board(void) {
+// // Let a human player who is not busy play their character's voice with the R button.
+void sMBPlayerVoiceProc(void) {
     s32 *temp_s0 = HuPrcCurrentGet()->user_data;
 
     while (1) {
@@ -548,7 +554,7 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
     func_8004CF30_main();
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_v0_2 = omAddPrcObj(func_800F8908_shared_board, 0, 0, 0x40);
+        temp_v0_2 = omAddPrcObj(sMBPlayerVoiceProc, 0, 0, 0x40);
         temp_v0_3 = HuMemMemoryAlloc(temp_v0_2->heap, sizeof(UnkOvl81_1));
         temp_v0_2->user_data = temp_v0_3;
         temp_v0_3->unk_00 = i;
@@ -556,6 +562,7 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
     }
 }
 
+// // Shut down everything the board created.
 void MBExit(void) {
     MBDiceKillAll();
     func_800F4730_shared_board();
@@ -603,6 +610,7 @@ s16 func_800F8D78_shared_board(void) {
     return D_800CC0B8_main;
 }
 
+// // Reset the saved board state for a new game.
 static void MBSaveInit(void) {
     GW_PLAYER *player;
     s32 i, j;
@@ -746,6 +754,7 @@ static void MBSaveInit(void) {
     }
 }
 
+// // 1 follow the current player, 2 a fixed position, 4 a given vector, 3 stay put.
 void MBCameraFocusModeSet(s16 arg0) {
     D_8010566E_shared_board = arg0;
 }
@@ -762,7 +771,7 @@ void MBCameraFocusVecSet(Vec *arg0) {
     D_8010567C_shared_board = arg0;
 }
 
-static void func_800F91A4_shared_board(void) {
+static void sMBCameraFocusProc(void) {
     Vec2f sp10;
 
     while (1) {
@@ -825,7 +834,8 @@ static s32 MBLast5Check(void) {
     return 0;
 }
 
-static void func_800F93A4_shared_board(void) {
+// // Wait for a request to leave the board, fade out and go.
+static void sMBExitProc(void) {
     s32 i;
 
     do {
@@ -897,7 +907,7 @@ static void func_800F93A4_shared_board(void) {
     }
 }
 
-static void func_800F95FC_shared_board(s16 arg0) {
+static void sMBMasuPassSoundPlay(s16 arg0) {
     switch (--arg0) {
         case 13:
             if (GwSystem.current_player_index != MB_MAX_PLAYERS) {
@@ -918,7 +928,7 @@ static void func_800F95FC_shared_board(s16 arg0) {
     }
 }
 
-static void func_800F965C_shared_board(s16 arg0) {
+static void sMBMasuStopSoundPlay(s16 arg0) {
     switch (--arg0) {
         case 3:
         case 5:
@@ -949,6 +959,7 @@ static void func_800F965C_shared_board(s16 arg0) {
     }
 }
 
+// // Put players sharing a space side by side.
 void MBPlayerPosFixSet(s32 playerNo, s32 arg1) {
     GW_PLAYER *player;
     GW_PLAYER *playerCur;
@@ -1077,7 +1088,8 @@ static void MBBattleKuriboObjMain(omObjData *arg0) {
 }
 
 // related to how CPUs decide who to duel?
-static s32 func_800F9D1C_shared_board(void) {
+// // Computer player: pick whom to duel.
+static s32 sMBKettouComRivalGet(void) {
     s32 i;
     s32 var_s1;
     s32 var_s2;
@@ -1128,7 +1140,8 @@ static s32 func_800F9D1C_shared_board(void) {
     return i;
 }
 
-static s32 func_800F9F84_shared_board(s32 playerNo) {
+// // Computer player: pick how many coins to wager, by rank and star difference.
+static s32 sMBKettouComCoinGet(s32 playerNo) {
     s32 randRange;
     s32 minCoinAmount;
     s32 starDifference;
@@ -1181,7 +1194,7 @@ static s32 func_800FA104_shared_board(u8 *arg0) {
         if (i == system->current_player_index) {
             if (GwPlayer[i].stat & 1) {
                 var_s2 = 1; // why does this change codegen
-                var_s2 = func_800F9D1C_shared_board() + 1;
+                var_s2 = sMBKettouComRivalGet() + 1;
                 sp18[GwPlayer[i].pad] = 0x400;
             } else {
                 func_8005FE54_main(mbDlgWinId, sp20[GwPlayer[i].pad]);
@@ -1386,6 +1399,7 @@ void MBKettouComResultSet(void) {
     HuPrcSleep(17);
 }
 
+// // Set up a duel: choose the rival and the wager. Returns 0 if no duel happens.
 s32 MBKettouExec(GW_PLAYER *arg0, s32 arg1) {
     char sp20[MB_MAX_PLAYERS][16];
     u8 sp60[MB_MAX_PLAYERS + 2]; //+2?
@@ -1553,7 +1567,7 @@ s32 MBKettouExec(GW_PLAYER *arg0, s32 arg1) {
     func_80061388_main(sp84);
 
     if (MBPlayerComCheck(-1) != 0) {
-        var_s3 = func_800F9F84_shared_board(var_s4);
+        var_s3 = sMBKettouComCoinGet(var_s4);
         do { // reg alloc hack
             if (var_s2 < var_s3) {
                 var_s3 = var_s2;
@@ -1692,6 +1706,7 @@ s32 MBKettouExec(GW_PLAYER *arg0, s32 arg1) {
  *         - 1: Mid game
  *         - 2: Late game
  */
+// // Early, middle or late game.
 s32 BoardGetTurnTier(s32 turn) {
     u32 turnTierIndex;
     s32 i;
@@ -1720,7 +1735,9 @@ s32 BoardGetTurnTier(s32 turn) {
     return i;
 }
 
-static s32 func_800FB624_shared_board(GW_PLAYER* arg0) {
+// // The battle space: decide the fee and collect it from everyone. Returns 0 if no
+// // battle game is played.
+static s32 sMBBattleExec(GW_PLAYER* arg0) {
     char sp20[16];
     omObjData* sp34;
     omObjData* kuriboObj;
@@ -2044,7 +2061,7 @@ static s32 func_800FB624_shared_board(GW_PLAYER* arg0) {
     }
 }
 
-static void func_800FC3D0_shared_board(void) {
+static void sMBBattlePrizeExec(void) {
     s32 var_a0;
     s32 var_s1;
     s32 i, j;
@@ -2075,7 +2092,8 @@ static void func_800FC3D0_shared_board(void) {
     MBBattleKuriboEnd();
 }
 
-static void func_800FC4E0_shared_board(void) {
+// // Pay the recorded player gameCoin x bonusCoin coins.
+static void sMBCoinPrizeExec(void) {
     if (GwPlayer[GwSystem.playerIndexVisitingBowser].gameCoin != 0) {
         if (GwPlayer[GwSystem.playerIndexVisitingBowser].bonusCoin != 0) {
             MBCoinChangeStatusCreate(GwSystem.playerIndexVisitingBowser, GwPlayer[GwSystem.playerIndexVisitingBowser].gameCoin * GwPlayer[GwSystem.playerIndexVisitingBowser].bonusCoin);
@@ -2085,6 +2103,7 @@ static void func_800FC4E0_shared_board(void) {
     HuPrcSleep(30);
 }
 
+// // Give the hidden blocks new spaces.
 static void MBBlockMasuUpdate(void) {
     s32 i;
 
@@ -2129,7 +2148,7 @@ static void MBBlockMasuUpdate(void) {
     }
 }
 
-void func_800FC7C8_shared_board(void) {
+void MBHelpBoardCreate(void) {
     s32 var_s0 = 0xA0;
 
     if (D_80101E60_shared_board == NULL) {
@@ -2168,13 +2187,13 @@ void func_800FC8A4_shared_board(void) {
     }
 }
 
-void func_800FC938_shared_board(void) {
+void MBGameModeWarpSet(void) {
     mbGameMode = 0xA;
     D_800D1380_main = 8;
     func_800FC8A4_shared_board();
 }
 
-void func_800FC968_shared_board(void) {
+void MBGameModeKettouSet(void) {
     mbGameMode = 0xC;
     D_800D1380_main = 8;
     func_800FC8A4_shared_board();
@@ -2191,7 +2210,7 @@ void func_800FC998_shared_board(void) {
 void func_800FC9E0_shared_board(void) {
     mbGameMode = 0xB;
     func_800FC8A4_shared_board();
-    func_800FF7C4_shared_board(0x52, 0, 0xB);
+    MBExitOvlSet(0x52, 0, 0xB);
 }
 
 void func_800FCA14_shared_board(void) {
@@ -2207,6 +2226,7 @@ void func_800FCA4C_shared_board(void) {
     func_800FC8A4_shared_board();
 }
 
+// // The turn loop.
 static void MBMain(void) {
     Process *telopProc;
     s32 i;
@@ -2386,7 +2406,7 @@ static void MBMain(void) {
                 goto label654;
 
             case 13: // Bank space
-                func_800FC4E0_shared_board();
+                sMBCoinPrizeExec();
 
             case 15: // Some event
                 func_800F88D0_shared_board();
@@ -2455,7 +2475,7 @@ static void MBMain(void) {
             case 10:
             label654:
                 // STATE 10: Dice roll and movement
-                func_800FC7C8_shared_board();
+                MBHelpBoardCreate();
                 D_800C9938_main = 1.3f;
                 HuPrcChildLink(telopProc, MBCameraZoomMotStart(1.3f));
                 temp_s1 = func_800DD6C4_shared_board(system->current_player_index);
@@ -2593,9 +2613,9 @@ static void MBMain(void) {
 
                     // Play appropriate sound effect
                     if (mbWalkNum != 0) {
-                        func_800F95FC_shared_board(space->space_type);
+                        sMBMasuPassSoundPlay(space->space_type);
                     } else {
-                        func_800F965C_shared_board(space->space_type);
+                        sMBMasuStopSoundPlay(space->space_type);
                     }
 
                     MBItemKSuitWalkExec();
@@ -3118,7 +3138,7 @@ static void MBMain(void) {
                         HuPrcSleep(0x1E);
                         goto label2444;
                     case SPACE_BATTLE:
-                        if (!(func_800FB624_shared_board(temp_v0_4))) {
+                        if (!(sMBBattleExec(temp_v0_4))) {
                             goto label2444;
                         } else {
                             mbItemBtnF = 0;
@@ -3141,7 +3161,7 @@ static void MBMain(void) {
 
                         if (i >= 4) {
                             // All players done with battle
-                            func_800FC3D0_shared_board();
+                            sMBBattlePrizeExec();
                         }
 
                         goto label2444;
@@ -3308,7 +3328,7 @@ static void MBMain(void) {
                 goto test;
             case 19:
             label2438:
-                func_800FC4E0_shared_board();
+                sMBCoinPrizeExec();
             label2444:
                 mbGameMode = 7;
                 D_80105660_shared_board = MBMasuEventCall(var_s5, 5);
@@ -3397,7 +3417,8 @@ static void func_800FF0F8_shared_board(void) {
     HuPrcVSleep();
 }
 
-static void func_800FF158_shared_board(void) {
+// // Watch the buttons for the pause menu and the other controls usable during a turn.
+static void sMBPadProc(void) {
     Vec2f sp10;
     s32 curPlayerNo;
     s32 i;
@@ -3473,6 +3494,7 @@ static void func_800FF158_shared_board(void) {
     }
 }
 
+// // Entry point: set the board up and start the loop.
 void MBStart(u32 arg0) {
     GW_PLAYER *player;
     s32 i;
@@ -3518,13 +3540,13 @@ void MBStart(u32 arg0) {
             }
             MBCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);
             omAddPrcObj(MBMain, 0xEFFF, 0x3000, 0);
-            omAddPrcObj(func_800F93A4_shared_board, 0x1005, 0, 0);
-            omPrcSetStatBit(omAddPrcObj(func_800FF158_shared_board, 0x1001, 0, 0), 0x80);
+            omAddPrcObj(sMBExitProc, 0x1005, 0, 0);
+            omPrcSetStatBit(omAddPrcObj(sMBPadProc, 0x1001, 0, 0), 0x80);
             mbCameraBtnF = 0;
             mbItemBtnF = 0;
             D_800CDD64_main = 0;
             D_800D51F8_main = 0;
-            omAddPrcObj(func_800F91A4_shared_board, 0x1005, 0, 0);
+            omAddPrcObj(sMBCameraFocusProc, 0x1005, 0, 0);
             MBCameraFocusModeSet(1);
             if (func_800037C4_main(D_800CDBC8_main) < 0x7F) {
                 MBMusicFadeUp();
@@ -3536,7 +3558,7 @@ void MBStart(u32 arg0) {
             for (i = 0; i < MB_MAX_PLAYERS; i++) {
                 MBStatusColorSet(i, MBPlayerGet(i)->color);
             }
-            omAddPrcObj(func_800F93A4_shared_board, 0x1005, 0, 0);
+            omAddPrcObj(sMBExitProc, 0x1005, 0, 0);
             omPrcSetStatBit(omAddPrcObj(func_800FF0F8_shared_board, 0x1005, 0, 0), 0x80);
             mbCameraBtnF = 1;
             return;
@@ -3558,6 +3580,7 @@ void func_800FF788_shared_board(s32 arg0) {
     D_800A12C8_main = arg0;
 }
 
+// // Ask to leave the board for another overlay.
 void func_800FF794_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_80105668_shared_board = arg0;
     D_8010566C_shared_board = arg1;
@@ -3566,7 +3589,7 @@ void func_800FF794_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_80105666_shared_board = arg3;
 }
 
-void func_800FF7C4_shared_board(s32 arg0, s16 arg1, s16 arg2) {
+void MBExitOvlSet(s32 arg0, s16 arg1, s16 arg2) {
     func_800FF794_shared_board(arg0, arg1, arg2, 0);
 }
 

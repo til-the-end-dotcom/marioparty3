@@ -38,7 +38,7 @@ typedef struct TelopData {
 // void MBKettouResultExec(void);
 // void MBKettouComResultSet(void);
 // s32 MBKettouExec(GW_PLAYER *);
-// void func_800FC968_shared_board(void);
+// void MBGameModeKettouSet(void);
 // void MBMasuCurSet(s16);
 // void MBStatusItemIconSprReinit(s32);
 // void func_8003B128_main(char*);
@@ -46,12 +46,12 @@ typedef struct TelopData {
 // s32 func_80060880_main(s32 arg0, s32 arg1, s32 arg2);
 // extern void sincosdf(f32, f32*, f32*);
 // void func_800610E0_main(s16);
-// void func_800FC938_shared_board(void);
+// void MBGameModeWarpSet(void);
 // f32 sindf(f32);
 // void MBStatusItemScaleSet(s32, s32, f32, f32);
 // void func_800DC06C_shared_board(void);
 // void MBDiceBlockShow(s32 playerNo);
-// void func_800FC7C8_shared_board(void);
+// void MBHelpBoardCreate(void);
 // static void MBItemKSuitEnd(void);
 // s16 func_8003A308_main(char* arg0, char* arg1, s32 arg2, s16 arg3, u16 arg4);
 // s32 MBStatusMgTypeGet(void);
@@ -402,7 +402,7 @@ s32 MBItemKettouExec(void) {
 
     if (temp_v0 != 0) {
         if (temp_v0 == 1) {
-            func_800FC968_shared_board();
+            MBGameModeKettouSet();
             func_800FC8A4_shared_board();
             func_8004A0E0_main();
             HuPrcSleep(-1);
@@ -435,7 +435,7 @@ s32 MBItemWarpBlockExec(void) {
         }
     }
 
-    func_800FC938_shared_board();
+    MBGameModeWarpSet();
     MBItemSubFunctions[IFUNC_WARP_BLOCK]();
     return 1;
 }
@@ -808,7 +808,7 @@ void MBItemSelExec(s32 playerNo, s32 arg1) {
     func_8004A0E0_main();
     D_800CB99C_main = 0;
     MBDiceBlockShow(playerNo);
-    func_800FC7C8_shared_board();
+    MBHelpBoardCreate();
 }
 
 static void MBItemView(void) {

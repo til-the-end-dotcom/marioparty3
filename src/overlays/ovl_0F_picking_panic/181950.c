@@ -22,7 +22,7 @@
 #define PP_DX(p, v) ((s32)((v) * 4.0 * pickingPanic_ViewScaleX[p] + pickingPanic_ViewOffsetX[p]))
 #define PP_DY(p, v) ((s32)((v) * 4.0 * pickingPanic_ViewScaleY[p] + pickingPanic_ViewOffsetY[p]))
 
-// Overlay entry: cameras, lights, objects and setup data.
+// Overlay entry: cameras, lights, objects and the MgFlowInit data.
 void pickingPanic_OverlayMain(void) {
     omObjData *stageObj;
     omObjData *camObj;
@@ -71,17 +71,20 @@ void pickingPanic_OverlayMain(void) {
     omSetStatBit(camObj, 0xA0);
     GMesPreload(pickingPanic_PreloadChars, 1);
     WipeCreateIn(0xFF, 0x10);
-    pickingPanic_SetupInfo.type = 1;
-    pickingPanic_SetupInfo.openDelay = 60;
-    pickingPanic_SetupInfo.timer = 900;
-    pickingPanic_SetupInfo.timeDisplay = 2;
-    pickingPanic_SetupInfo.timerMode = 1;
-    pickingPanic_SetupInfo.finishDelay = 75;
-    pickingPanic_SetupInfo.closeDelay = 165;
-    pickingPanic_SetupInfo.unk04 = 0;
-    pickingPanic_SetupInfo.unk05 = 0;
-    pickingPanic_SetupInfo.timeLimit = -1;
-    MgFlowInit(&pickingPanic_SetupInfo);
+    // MgFlowData: 0x01 type, 0x02 timerMode (1 counts down), 0x03 timeDisplay (2 seconds),
+    // 0x1C openDelay, 0x1E timer (900 frames), 0x20 timeLimit (off), 0x22 finishDelay,
+    // 0x24 closeDelay.
+    pickingPanic_FlowData.type = 1;
+    pickingPanic_FlowData.openDelay = 60;
+    pickingPanic_FlowData.timer = 900;
+    pickingPanic_FlowData.timeDisplay = 2;
+    pickingPanic_FlowData.timerMode = 1;
+    pickingPanic_FlowData.finishDelay = 75;
+    pickingPanic_FlowData.closeDelay = 165;
+    pickingPanic_FlowData.unk04 = 0;
+    pickingPanic_FlowData.unk05 = 0;
+    pickingPanic_FlowData.timeLimit = -1;
+    MgFlowInit(&pickingPanic_FlowData);
 }
 
 // Clears the state and sorts the players into slots by group.
@@ -190,9 +193,9 @@ void pickingPanic_UpdateGame(omObjData *obj) {
                 if (MgFlowStateGet() != 3) {
                     MgFlowStateNext();
                 }
-                pickingPanic_SetupResult.kind = 1;
-                pickingPanic_SetupResult.winner0 = pickingPanic_Players[pickingPanic_WinnerTeam * 2]->playerNo;
-                pickingPanic_SetupResult.winner1 = pickingPanic_Players[pickingPanic_WinnerTeam * 2 + 1]->playerNo;
+                pickingPanic_FlowResult.resultType = 1;
+                pickingPanic_FlowResult.winner = pickingPanic_Players[pickingPanic_WinnerTeam * 2]->playerNo;
+                pickingPanic_FlowResult.otherWinner = pickingPanic_Players[pickingPanic_WinnerTeam * 2 + 1]->playerNo;
                 GwPlayer[pickingPanic_Players[pickingPanic_WinnerTeam * 2]->playerNo].bonusCoin = 10;
                 GwPlayer[pickingPanic_Players[pickingPanic_WinnerTeam * 2 + 1]->playerNo].bonusCoin = 10;
             }
@@ -206,9 +209,9 @@ void pickingPanic_UpdateGame(omObjData *obj) {
             break;
         case 4:
             if (pickingPanic_StateTimer == 1) {
-                pickingPanic_SetupResult.kind = 4;
-                pickingPanic_SetupResult.unk1C = 0x4B;
-                pickingPanic_SetupResult.unk1E = 0x90;
+                pickingPanic_FlowResult.resultType = 4;
+                pickingPanic_FlowResult.finishDelay = 0x4B;
+                pickingPanic_FlowResult.closeDelay = 0x90;
             }
             if (MgFlowStateGet() == 4) {
                 pickingPanic_GameState = 6;

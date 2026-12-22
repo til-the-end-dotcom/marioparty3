@@ -36,21 +36,21 @@ typedef struct PictureImperfectWork {
 } PictureImperfectWork; // Size 0x1C
 
 typedef struct MinigameSetupInfo {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
+    /* 0x00 */ u8 state;
+    /* 0x01 */ u8 type;
+    /* 0x02 */ u8 timerMode;
+    /* 0x03 */ u8 timeDisplay;
     /* 0x04 */ u8 unk_04;
     /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;
+    /* 0x06 */ u8 resultType;
     /* 0x07 */ char unk_07;
-    /* 0x08 */ s32 unk_08[4];
-    /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ s16 unk_1E;
-    /* 0x20 */ s16 unk_20;
-    /* 0x22 */ s16 unk_22;
-    /* 0x24 */ s16 unk_24;
+    /* 0x08 */ s32 gauge[4];
+    /* 0x18 */ u8 winners[4];
+    /* 0x1C */ s16 openDelay;
+    /* 0x1E */ s16 timer;
+    /* 0x20 */ s16 timeLimit;
+    /* 0x22 */ s16 finishDelay;
+    /* 0x24 */ s16 closeDelay;
 } MinigameSetupInfo;
 
 typedef struct PimSprPos {
@@ -97,13 +97,13 @@ extern u8 pictureImperfect_ResultState;
 extern s8 pictureImperfect_Winners[4];
 extern s32 pictureImperfect_BlockHits;
 extern s8 pictureImperfect_WinnerNum;
-extern s8 pictureImperfect_SetupInfoByte6;
-extern u8 pictureImperfect_SetupWinners[4];
+extern s8 pictureImperfect_FlowResultType;
+extern u8 pictureImperfect_FlowWinners[4];
 extern u8 pictureImperfect_Level;
 extern s16 D_800EB932_minigame;
 extern u8 D_800CE20A_main;
 extern u8 D_800EBEB0_minigame[];
-extern MinigameSetupInfo pictureImperfect_SetupInfo;
+extern MinigameSetupInfo pictureImperfect_FlowData;
 extern s8 pictureImperfect_FaceSet;
 extern s16 D_800EC1B8_minigame;
 extern s16 D_800EBE28_minigame;
@@ -156,7 +156,7 @@ void Hu3DGridHitListInit(void *, s32);
 void MgStageObjSet(u16);
 void func_800E1804_minigame(void);
 void pictureImperfect_LoadSprites(void);
-void pictureImperfect_InitSetupInfo(MinigameSetupInfo *info);
+void pictureImperfect_InitFlowData(MinigameSetupInfo *info);
 void pictureImperfect_InitCameras(void);
 void pictureImperfect_UpdateSystem(void);
 void pictureImperfect_InitPlayer(omObjData *obj);

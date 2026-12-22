@@ -1,250 +1,191 @@
 #include "common.h"
+#include "gameGuysRoulette.h"
 
-typedef struct GameGuysRouletteObj {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0E;
-    /* 0x0C */ f32 unk10;
-    /* 0x10 */ f32 unk14;
-    /* 0x14 */ s16 unk0A;
-    /* 0x16 */ s16 unk0C;
-} GameGuysRouletteObj;
-typedef struct GameGuysRouletteSprite2 {
-    /* 0x00 */ s16 sprite;
-    /* 0x02 */ s16 unk_02;
-} GameGuysRouletteSprite2;
-extern s16 D_8010A6B0_game_guys_roulette;
-extern s16 D_8010A6B2_game_guys_roulette;
-extern GameGuysRouletteObj D_8010AB60_game_guys_roulette[3];
-extern s16 D_8010ABA8_game_guys_roulette;
-extern s16 D_8010ABAA_game_guys_roulette;
-extern s16 D_8010ABAC_game_guys_roulette;
-extern s16 D_8010ABB0_game_guys_roulette;
-typedef struct GameGuysRouletteHist {
-    /* 0x00 */ s16 unk00[4];
-    /* 0x08 */ s16 unk08[4];
-    /* 0x10 */ s16 unk10[4];
-    /* 0x18 */ s16 unk18[4];
-} GameGuysRouletteHist;
-extern GameGuysRouletteHist D_8010ABB8_game_guys_roulette[3];
-void func_80109D14_game_guys_roulette(void);
-void func_8010A060_game_guys_roulette(s16, s16, s16, s16);
-
-void func_8010A1FC_game_guys_roulette(s16, s16, s16, s16, s16);
-
-typedef struct GameGuysRouletteSprite {
-    /* 0x00 */ u8 *values[3];
-    /* 0x0C */ s16 sprite;
-    /* 0x0E */ s16 unk_0E;
-} GameGuysRouletteSprite;
-typedef struct GameGuysRouletteWindow {
-    /* 0x00 */ char unk_00[0x84];
-    /* 0x84 */ u8 ***unk_84;
-} GameGuysRouletteWindow;
-typedef struct GameGuysRouletteCanvas {
-    /* 0x00 */ GameGuysRouletteWindow *win;
-    /* 0x04 */ u8 *values[3];
-    /* 0x10 */ s16 sprite;
-    /* 0x12 */ s16 unk_12;
-} GameGuysRouletteCanvas; // sizeof 0x14
-extern GameGuysRouletteCanvas D_8010AC38_game_guys_roulette;
-extern GameGuysRouletteCanvas D_8010AC20_game_guys_roulette;
-extern s16 D_8010AC34_game_guys_roulette;
-void func_80109FD0_game_guys_roulette(void);
-
-typedef struct GameGuysSpeeds {
-    /* 0x00 */ s16 v[3][2];
-} GameGuysSpeeds;
-extern const GameGuysSpeeds D_8010A800_game_guys_roulette;
-extern s16 D_8010ABAE_game_guys_roulette;
-void func_80109E6C_game_guys_roulette(void);
-void func_80108D20_game_guys_roulette(s16 arg0, s16 arg1) {
-    GameGuysSpeeds speeds = D_8010A800_game_guys_roulette;
+// Sets up the three spots of the opening effect, ending at x, y.
+void gameGuysRoulette_InitSpots(s16 endX, s16 endY) {
+    GameGuysSpeeds freqs = gameGuysRoulette_SpotFreqs;
     s16 i;
     s32 sel;
 
-    D_8010ABA8_game_guys_roulette = 160;
-    D_8010ABAA_game_guys_roulette = 120;
-    D_8010ABAC_game_guys_roulette = 95;
-    D_8010ABAE_game_guys_roulette = arg0;
-    D_8010ABB0_game_guys_roulette = arg1;
+    gameGuysRoulette_SpotCenterX = 160;
+    gameGuysRoulette_SpotCenterY = 120;
+    gameGuysRoulette_SpotRadius = 95;
+    gameGuysRoulette_SpotEndX = endX;
+    gameGuysRoulette_SpotEndY = endY;
     i = 0;
     sel = (u8)(rand8() % 3);
     for (; i < 3; i++) {
-        D_8010AB60_game_guys_roulette[i].unk00 = 0;
-        D_8010AB60_game_guys_roulette[i].unk0A = speeds.v[sel][0];
-        D_8010AB60_game_guys_roulette[i].unk0C = speeds.v[sel][1];
-        D_8010AB60_game_guys_roulette[i].unk14 = 1.5f;
+        gameGuysRoulette_Spots[i].active = 0;
+        gameGuysRoulette_Spots[i].freqX = freqs.v[sel][0];
+        gameGuysRoulette_Spots[i].freqY = freqs.v[sel][1];
+        gameGuysRoulette_Spots[i].angleStep = 1.5f;
         if (sel == 0) {
-            D_8010AB60_game_guys_roulette[i].unk14 = 1.75f;
+            gameGuysRoulette_Spots[i].angleStep = 1.75f;
         }
-        D_8010AB60_game_guys_roulette[i].unk10 = i * 120;
-        D_8010AB60_game_guys_roulette[i].unk04 = D_8010ABA8_game_guys_roulette + cosdf(D_8010AB60_game_guys_roulette[i].unk0A * D_8010AB60_game_guys_roulette[i].unk10) * D_8010ABAC_game_guys_roulette;
-        D_8010AB60_game_guys_roulette[i].unk06 = D_8010ABAA_game_guys_roulette + sindf(D_8010AB60_game_guys_roulette[i].unk0C * D_8010AB60_game_guys_roulette[i].unk10) * D_8010ABAC_game_guys_roulette;
-        D_8010AB60_game_guys_roulette[i].unk08 = 0;
+        gameGuysRoulette_Spots[i].angle = i * 120;
+        gameGuysRoulette_Spots[i].x = gameGuysRoulette_SpotCenterX + cosdf(gameGuysRoulette_Spots[i].freqX * gameGuysRoulette_Spots[i].angle) * gameGuysRoulette_SpotRadius;
+        gameGuysRoulette_Spots[i].y = gameGuysRoulette_SpotCenterY + sindf(gameGuysRoulette_Spots[i].freqY * gameGuysRoulette_Spots[i].angle) * gameGuysRoulette_SpotRadius;
+        gameGuysRoulette_Spots[i].radius = 0;
     }
-    D_8010AB60_game_guys_roulette[0].unk02 = 1;
-    D_8010AB60_game_guys_roulette[1].unk02 = 2;
-    D_8010AB60_game_guys_roulette[2].unk02 = 4;
-    D_8010AC38_game_guys_roulette.unk_12 = 0x80;
-    D_8010AC20_game_guys_roulette.unk_12 = 0x100;
-    func_80109E6C_game_guys_roulette();
-    func_80109FD0_game_guys_roulette();
-    D_8010AC34_game_guys_roulette = 0;
+    gameGuysRoulette_Spots[0].color = 1;
+    gameGuysRoulette_Spots[1].color = 2;
+    gameGuysRoulette_Spots[2].color = 4;
+    gameGuysRoulette_ColorMask.alpha = 0x80;
+    gameGuysRoulette_CoverMask.alpha = 0x100;
+    gameGuysRoulette_InitMasks();
+    gameGuysRoulette_ClearMasks();
+    gameGuysRoulette_MaskBufNo = 0;
 }
 
-void func_80108FEC_game_guys_roulette(void) {
-    func_80109FD0_game_guys_roulette();
-    D_8010AC34_game_guys_roulette = 0;
-    D_8010AC38_game_guys_roulette.unk_12 = 0;
-    HuSprAlphaSet(D_8010AC38_game_guys_roulette.sprite, 0, 0);
-    HuSprAttrReset(D_8010AC38_game_guys_roulette.sprite, 0, 0xFFFF);
-    HuSprAttrSet(D_8010AC38_game_guys_roulette.sprite, 0, 0x1000);
-    *D_8010AC38_game_guys_roulette.win->unk_84[0] = D_8010AC38_game_guys_roulette.values[D_8010AC34_game_guys_roulette];
+// Clears the masks. Nothing in this overlay calls it.
+void gameGuysRoulette_ResetSpots(void) {
+    gameGuysRoulette_ClearMasks();
+    gameGuysRoulette_MaskBufNo = 0;
+    gameGuysRoulette_ColorMask.alpha = 0;
+    HuSprAlphaSet(gameGuysRoulette_ColorMask.sprite, 0, 0);
+    HuSprAttrReset(gameGuysRoulette_ColorMask.sprite, 0, 0xFFFF);
+    HuSprAttrSet(gameGuysRoulette_ColorMask.sprite, 0, 0x1000);
+    *gameGuysRoulette_ColorMask.win->unk_84[0] = gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo];
 }
 
-void func_8010A1BC_game_guys_roulette(s16, s16, s16, s16);
-s32 func_80109078_game_guys_roulette(void) {
+// One frame of the opening effect. Returns 1 when done.
+s32 gameGuysRoulette_UpdateSpots(void) {
     s16 i;
     s16 idx;
 
     if (WipeStatGet() == 1) {
         return 0;
     }
-    if (D_8010A6B0_game_guys_roulette >= 5) {
-        if (D_8010A6B0_game_guys_roulette < 15) {
+    if (gameGuysRoulette_SpotFrame >= 5) {
+        if (gameGuysRoulette_SpotFrame < 15) {
             for (i = 0; i < 3; i++) {
-                D_8010AB60_game_guys_roulette[i].unk00 = 1;
-                D_8010AB60_game_guys_roulette[i].unk08 = sindf((D_8010A6B0_game_guys_roulette - 5) * 9.0f) * 45.0f;
+                gameGuysRoulette_Spots[i].active = 1;
+                gameGuysRoulette_Spots[i].radius = sindf((gameGuysRoulette_SpotFrame - 5) * 9.0f) * 45.0f;
             }
-        } else if (D_8010A6B0_game_guys_roulette < 20) {
+        } else if (gameGuysRoulette_SpotFrame < 20) {
             for (i = 0; i < 3; i++) {
-                D_8010AB60_game_guys_roulette[i].unk08 = 45;
+                gameGuysRoulette_Spots[i].radius = 45;
             }
-        } else if (D_8010A6B0_game_guys_roulette < 47) {
+        } else if (gameGuysRoulette_SpotFrame < 47) {
             for (i = 0; i < 3; i++) {
-                D_8010AB60_game_guys_roulette[i].unk10 += D_8010AB60_game_guys_roulette[i].unk14;
-                if (D_8010AB60_game_guys_roulette[i].unk10 >= 360.0f) {
-                    D_8010AB60_game_guys_roulette[i].unk10 -= 360.0f;
+                gameGuysRoulette_Spots[i].angle += gameGuysRoulette_Spots[i].angleStep;
+                if (gameGuysRoulette_Spots[i].angle >= 360.0f) {
+                    gameGuysRoulette_Spots[i].angle -= 360.0f;
                 }
-                if (D_8010AB60_game_guys_roulette[i].unk10 < 0.0f) {
-                    D_8010AB60_game_guys_roulette[i].unk10 += 360.0f;
+                if (gameGuysRoulette_Spots[i].angle < 0.0f) {
+                    gameGuysRoulette_Spots[i].angle += 360.0f;
                 }
-                D_8010AB60_game_guys_roulette[i].unk04 = D_8010ABA8_game_guys_roulette + cosdf(D_8010AB60_game_guys_roulette[i].unk0A * D_8010AB60_game_guys_roulette[i].unk10) * D_8010ABAC_game_guys_roulette;
-                D_8010AB60_game_guys_roulette[i].unk06 = D_8010ABAA_game_guys_roulette + sindf(D_8010AB60_game_guys_roulette[i].unk0C * D_8010AB60_game_guys_roulette[i].unk10) * D_8010ABAC_game_guys_roulette;
+                gameGuysRoulette_Spots[i].x = gameGuysRoulette_SpotCenterX + cosdf(gameGuysRoulette_Spots[i].freqX * gameGuysRoulette_Spots[i].angle) * gameGuysRoulette_SpotRadius;
+                gameGuysRoulette_Spots[i].y = gameGuysRoulette_SpotCenterY + sindf(gameGuysRoulette_Spots[i].freqY * gameGuysRoulette_Spots[i].angle) * gameGuysRoulette_SpotRadius;
             }
-        } else if (D_8010A6B0_game_guys_roulette < 80) {
-            if (D_8010ABAC_game_guys_roulette > 0) {
-                D_8010ABAC_game_guys_roulette -= 3;
-                if (D_8010ABAC_game_guys_roulette <= 0) {
-                    D_8010ABAC_game_guys_roulette = 0;
+        } else if (gameGuysRoulette_SpotFrame < 80) {
+            if (gameGuysRoulette_SpotRadius > 0) {
+                gameGuysRoulette_SpotRadius -= 3;
+                if (gameGuysRoulette_SpotRadius <= 0) {
+                    gameGuysRoulette_SpotRadius = 0;
                 }
             }
-            D_8010ABAA_game_guys_roulette = D_8010A6B2_game_guys_roulette - sindf((D_8010A6B0_game_guys_roulette - 47) * 2.7272727f) * (D_8010A6B2_game_guys_roulette - D_8010ABB0_game_guys_roulette);
-            if (D_8010A6B0_game_guys_roulette == 79) {
-                D_8010ABAA_game_guys_roulette = D_8010ABB0_game_guys_roulette;
+            gameGuysRoulette_SpotCenterY = gameGuysRoulette_SpotStartY - sindf((gameGuysRoulette_SpotFrame - 47) * 2.7272727f) * (gameGuysRoulette_SpotStartY - gameGuysRoulette_SpotEndY);
+            if (gameGuysRoulette_SpotFrame == 79) {
+                gameGuysRoulette_SpotCenterY = gameGuysRoulette_SpotEndY;
             }
             for (i = 0; i < 3; i++) {
-                D_8010AB60_game_guys_roulette[i].unk10 += D_8010AB60_game_guys_roulette[i].unk14;
-                if (D_8010AB60_game_guys_roulette[i].unk10 >= 360.0f) {
-                    D_8010AB60_game_guys_roulette[i].unk10 -= 360.0f;
+                gameGuysRoulette_Spots[i].angle += gameGuysRoulette_Spots[i].angleStep;
+                if (gameGuysRoulette_Spots[i].angle >= 360.0f) {
+                    gameGuysRoulette_Spots[i].angle -= 360.0f;
                 }
-                if (D_8010AB60_game_guys_roulette[i].unk10 < 0.0f) {
-                    D_8010AB60_game_guys_roulette[i].unk10 += 360.0f;
+                if (gameGuysRoulette_Spots[i].angle < 0.0f) {
+                    gameGuysRoulette_Spots[i].angle += 360.0f;
                 }
-                D_8010AB60_game_guys_roulette[i].unk04 = D_8010ABA8_game_guys_roulette + cosdf(D_8010AB60_game_guys_roulette[i].unk0A * D_8010AB60_game_guys_roulette[i].unk10) * D_8010ABAC_game_guys_roulette;
-                D_8010AB60_game_guys_roulette[i].unk06 = D_8010ABAA_game_guys_roulette + sindf(D_8010AB60_game_guys_roulette[i].unk0C * D_8010AB60_game_guys_roulette[i].unk10) * D_8010ABAC_game_guys_roulette;
+                gameGuysRoulette_Spots[i].x = gameGuysRoulette_SpotCenterX + cosdf(gameGuysRoulette_Spots[i].freqX * gameGuysRoulette_Spots[i].angle) * gameGuysRoulette_SpotRadius;
+                gameGuysRoulette_Spots[i].y = gameGuysRoulette_SpotCenterY + sindf(gameGuysRoulette_Spots[i].freqY * gameGuysRoulette_Spots[i].angle) * gameGuysRoulette_SpotRadius;
             }
-        } else if (D_8010A6B0_game_guys_roulette < 90) {
+        } else if (gameGuysRoulette_SpotFrame < 90) {
             for (i = 1; i < 3; i++) {
-                D_8010AB60_game_guys_roulette[i].unk00 = 0;
+                gameGuysRoulette_Spots[i].active = 0;
             }
-            D_8010AB60_game_guys_roulette[0].unk02 = 7;
-        } else if (D_8010A6B0_game_guys_roulette >= 120) {
-            func_80109D14_game_guys_roulette();
+            gameGuysRoulette_Spots[0].color = 7;
+        } else if (gameGuysRoulette_SpotFrame >= 120) {
+            gameGuysRoulette_HideMasks();
             return 1;
         } else {
-            D_8010AB60_game_guys_roulette[0].unk08 = sindf((D_8010A6B0_game_guys_roulette - 90) * 3.0f) * 50.0f + 45.0f;
-            D_8010AC38_game_guys_roulette.unk_12 = 128.0f - sindf((D_8010A6B0_game_guys_roulette - 90) * 3.0f) * 128.0f;
-            D_8010AC20_game_guys_roulette.unk_12 = 256.0f - sindf((D_8010A6B0_game_guys_roulette - 90) * 3.0f) * 256.0f;
+            gameGuysRoulette_Spots[0].radius = sindf((gameGuysRoulette_SpotFrame - 90) * 3.0f) * 50.0f + 45.0f;
+            gameGuysRoulette_ColorMask.alpha = 128.0f - sindf((gameGuysRoulette_SpotFrame - 90) * 3.0f) * 128.0f;
+            gameGuysRoulette_CoverMask.alpha = 256.0f - sindf((gameGuysRoulette_SpotFrame - 90) * 3.0f) * 256.0f;
         }
     }
-    if (D_8010A6B0_game_guys_roulette == 15) {
+    if (gameGuysRoulette_SpotFrame == 15) {
         HuAudFXPlay(0x514);
     }
-    if (D_8010A6B0_game_guys_roulette == 90) {
+    if (gameGuysRoulette_SpotFrame == 90) {
         HuAudFXFadeOutAll(30);
         HuAudSeqPlay(0x43);
     }
-    if (D_8010A6B0_game_guys_roulette == 115) {
+    if (gameGuysRoulette_SpotFrame == 115) {
         HuAudFXPlay(0x2A1);
     }
-    if (D_8010AC38_game_guys_roulette.unk_12 <= 0) {
-        D_8010AC38_game_guys_roulette.unk_12 = 0;
+    if (gameGuysRoulette_ColorMask.alpha <= 0) {
+        gameGuysRoulette_ColorMask.alpha = 0;
     }
-    HuSprAlphaSet(D_8010AC38_game_guys_roulette.sprite, 0, D_8010AC38_game_guys_roulette.unk_12);
-    if (D_8010AC20_game_guys_roulette.unk_12 <= 0) {
-        D_8010AC20_game_guys_roulette.unk_12 = 0;
+    HuSprAlphaSet(gameGuysRoulette_ColorMask.sprite, 0, gameGuysRoulette_ColorMask.alpha);
+    if (gameGuysRoulette_CoverMask.alpha <= 0) {
+        gameGuysRoulette_CoverMask.alpha = 0;
     }
-    HuSprAlphaSet(D_8010AC20_game_guys_roulette.sprite, 0, D_8010AC20_game_guys_roulette.unk_12);
-    if (D_8010A6B0_game_guys_roulette < 90) {
+    HuSprAlphaSet(gameGuysRoulette_CoverMask.sprite, 0, gameGuysRoulette_CoverMask.alpha);
+    if (gameGuysRoulette_SpotFrame < 90) {
         for (i = 0; i < 3; i++) {
-            func_8010A060_game_guys_roulette(D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk00[i],
-                                             D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk08[i],
-                                             D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk10[i],
-                                             D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk18[i]);
-            D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk00[i] = D_8010AB60_game_guys_roulette[i].unk00;
-            D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk08[i] = D_8010AB60_game_guys_roulette[i].unk04;
-            D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk10[i] = D_8010AB60_game_guys_roulette[i].unk06;
-            D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk18[i] = D_8010AB60_game_guys_roulette[i].unk08;
+            gameGuysRoulette_EraseSquare(gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].active[i],
+                                             gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].x[i],
+                                             gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].y[i],
+                                             gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].radius[i]);
+            gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].active[i] = gameGuysRoulette_Spots[i].active;
+            gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].x[i] = gameGuysRoulette_Spots[i].x;
+            gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].y[i] = gameGuysRoulette_Spots[i].y;
+            gameGuysRoulette_SpotHistory[gameGuysRoulette_MaskBufNo].radius[i] = gameGuysRoulette_Spots[i].radius;
         }
     }
-    if (D_8010A6B0_game_guys_roulette < 20) {
+    if (gameGuysRoulette_SpotFrame < 20) {
         for (i = 0; i < 3; i++) {
-            func_8010A1FC_game_guys_roulette(D_8010AB60_game_guys_roulette[i].unk00, D_8010AB60_game_guys_roulette[i].unk04,
-                                             D_8010AB60_game_guys_roulette[i].unk06, D_8010AB60_game_guys_roulette[i].unk08,
-                                             D_8010AB60_game_guys_roulette[i].unk02);
+            gameGuysRoulette_DrawSpot(gameGuysRoulette_Spots[i].active, gameGuysRoulette_Spots[i].x,
+                                             gameGuysRoulette_Spots[i].y, gameGuysRoulette_Spots[i].radius,
+                                             gameGuysRoulette_Spots[i].color);
         }
-    } else if (D_8010A6B0_game_guys_roulette < 81) {
+    } else if (gameGuysRoulette_SpotFrame < 81) {
         for (i = 0; i < 3; i++) {
-            func_8010A1BC_game_guys_roulette(D_8010AB60_game_guys_roulette[i].unk00, D_8010AB60_game_guys_roulette[i].unk04,
-                                             D_8010AB60_game_guys_roulette[i].unk06, D_8010AB60_game_guys_roulette[i].unk02);
+            gameGuysRoulette_DrawSpotFixed(gameGuysRoulette_Spots[i].active, gameGuysRoulette_Spots[i].x,
+                                             gameGuysRoulette_Spots[i].y, gameGuysRoulette_Spots[i].color);
         }
     } else {
-        func_8010A1FC_game_guys_roulette(D_8010AB60_game_guys_roulette[0].unk00, D_8010AB60_game_guys_roulette[0].unk04,
-                                         D_8010AB60_game_guys_roulette[0].unk06, D_8010AB60_game_guys_roulette[0].unk08,
-                                         D_8010AB60_game_guys_roulette[0].unk02);
+        gameGuysRoulette_DrawSpot(gameGuysRoulette_Spots[0].active, gameGuysRoulette_Spots[0].x,
+                                         gameGuysRoulette_Spots[0].y, gameGuysRoulette_Spots[0].radius,
+                                         gameGuysRoulette_Spots[0].color);
     }
-    idx = D_8010AC34_game_guys_roulette;
-    *D_8010AC38_game_guys_roulette.win->unk_84[0] = D_8010AC38_game_guys_roulette.values[idx];
-    *D_8010AC20_game_guys_roulette.win->unk_84[0] = D_8010AC20_game_guys_roulette.values[idx];
+    idx = gameGuysRoulette_MaskBufNo;
+    *gameGuysRoulette_ColorMask.win->unk_84[0] = gameGuysRoulette_ColorMask.buffers[idx];
+    *gameGuysRoulette_CoverMask.win->unk_84[0] = gameGuysRoulette_CoverMask.buffers[idx];
     idx++;
-    D_8010AC34_game_guys_roulette = idx % 3;
-    D_8010A6B0_game_guys_roulette++;
+    gameGuysRoulette_MaskBufNo = idx % 3;
+    gameGuysRoulette_SpotFrame++;
     return 0;
 }
 
-extern s16 D_8010A6B4_game_guys_roulette;
-void func_8010A3F4_game_guys_roulette(s16 x0, s16 y0, s16 x1, s16 y1);
-s32 func_80109B60_game_guys_roulette(s16 x) {
+// Line wipe effect around column x. Nothing in this overlay calls it.
+s32 gameGuysRoulette_UpdateLineWipe(s16 x) {
     s16 i;
 
-    *D_8010AC38_game_guys_roulette.win->unk_84[0] = D_8010AC38_game_guys_roulette.values[0];
-    if (D_8010A6B4_game_guys_roulette++ < 10) {
-        D_8010AC38_game_guys_roulette.unk_12 = 0;
-    } else if (D_8010A6B4_game_guys_roulette < 30) {
-        D_8010AC38_game_guys_roulette.unk_12 = sindf((D_8010A6B4_game_guys_roulette - 10) * 4.5f) * 128.0f;
-        HuSprAlphaSet(D_8010AC38_game_guys_roulette.sprite, 0, D_8010AC38_game_guys_roulette.unk_12);
-    } else if (D_8010A6B4_game_guys_roulette >= 40) {
-        if (D_8010A6B4_game_guys_roulette < 90) {
+    *gameGuysRoulette_ColorMask.win->unk_84[0] = gameGuysRoulette_ColorMask.buffers[0];
+    if (gameGuysRoulette_LineWipeFrame++ < 10) {
+        gameGuysRoulette_ColorMask.alpha = 0;
+    } else if (gameGuysRoulette_LineWipeFrame < 30) {
+        gameGuysRoulette_ColorMask.alpha = sindf((gameGuysRoulette_LineWipeFrame - 10) * 4.5f) * 128.0f;
+        HuSprAlphaSet(gameGuysRoulette_ColorMask.sprite, 0, gameGuysRoulette_ColorMask.alpha);
+    } else if (gameGuysRoulette_LineWipeFrame >= 40) {
+        if (gameGuysRoulette_LineWipeFrame < 90) {
             for (i = 0; i < 5; i++) {
-                func_8010A3F4_game_guys_roulette(x, -100, x + (-40 + D_8010A6B4_game_guys_roulette) + i, 240);
-                func_8010A3F4_game_guys_roulette(x, -100, x + (40 - D_8010A6B4_game_guys_roulette) - i, 240);
+                gameGuysRoulette_DrawLine(x, -100, x + (-40 + gameGuysRoulette_LineWipeFrame) + i, 240);
+                gameGuysRoulette_DrawLine(x, -100, x + (40 - gameGuysRoulette_LineWipeFrame) - i, 240);
             }
-            D_8010A6B4_game_guys_roulette += 4;
+            gameGuysRoulette_LineWipeFrame += 4;
         } else {
             return 1;
         }
@@ -252,37 +193,40 @@ s32 func_80109B60_game_guys_roulette(s16 x) {
     return 0;
 }
 
-void func_80109D14_game_guys_roulette(void) {
-    HuSprAttrSet(D_8010AC38_game_guys_roulette.sprite, 0, 0x8000);
-    HuSprAttrSet(D_8010AC20_game_guys_roulette.sprite, 0, 0x8000);
-    *D_8010AC38_game_guys_roulette.win->unk_84[0] = D_8010AC38_game_guys_roulette.values[0];
-    *D_8010AC20_game_guys_roulette.win->unk_84[0] = D_8010AC20_game_guys_roulette.values[0];
+// Hides the two mask sprites.
+void gameGuysRoulette_HideMasks(void) {
+    HuSprAttrSet(gameGuysRoulette_ColorMask.sprite, 0, 0x8000);
+    HuSprAttrSet(gameGuysRoulette_CoverMask.sprite, 0, 0x8000);
+    *gameGuysRoulette_ColorMask.win->unk_84[0] = gameGuysRoulette_ColorMask.buffers[0];
+    *gameGuysRoulette_CoverMask.win->unk_84[0] = gameGuysRoulette_CoverMask.buffers[0];
 }
 
-s16 func_80109D98_game_guys_roulette(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s16 temp_s1;
-    s16 temp_v0;
+// Creates a sprite in the middle of the screen.
+s16 gameGuysRoulette_CreateScreenSprite(s32 fileId, s32 attr, s32 priority, s32 alpha) {
+    s16 sprId;
+    s16 group;
 
-    temp_s1 = espFileLoad(arg0);
-    temp_v0 = HuSprGrpCreate(1U, 0U);
-    HuSprResSet(temp_v0, 0, temp_s1, 0U);
-    HuSprAttrReset(temp_v0, 0, 0xFFFF);
-    HuSprAttrSet(temp_v0, 0, arg1 | 0x1000);
-    HuSprPriSet(temp_v0, 0, arg2 & 0xFFFF);
-    HuSprPosSet(temp_v0, 0, 0xA0, 0x78);
-    HuSprAlphaSet(temp_v0, 0, arg3 & 0xFFFF);
-    return temp_v0;
+    sprId = espFileLoad(fileId);
+    group = HuSprGrpCreate(1U, 0U);
+    HuSprResSet(group, 0, sprId, 0U);
+    HuSprAttrReset(group, 0, 0xFFFF);
+    HuSprAttrSet(group, 0, attr | 0x1000);
+    HuSprPriSet(group, 0, priority & 0xFFFF);
+    HuSprPosSet(group, 0, 0xA0, 0x78);
+    HuSprAlphaSet(group, 0, alpha & 0xFFFF);
+    return group;
 }
 
-void func_80109E6C_game_guys_roulette(void) {
+// Creates the two mask sprites with three buffers each.
+void gameGuysRoulette_InitMasks(void) {
     s16 *pal;
 
-    D_8010AC38_game_guys_roulette.sprite = func_80109D98_game_guys_roulette(0x63000A, 0, 10, 0x80);
-    D_8010AC38_game_guys_roulette.win = (GameGuysRouletteWindow *)HuSprGet(D_8010AC38_game_guys_roulette.sprite, 0);
-    D_8010AC38_game_guys_roulette.values[0] = *D_8010AC38_game_guys_roulette.win->unk_84[0];
-    pal = (s16 *)D_8010AC38_game_guys_roulette.win->unk_84[3];
-    D_8010AC38_game_guys_roulette.values[1] = HuMemAllocTag(0x9600, 0x7918);
-    D_8010AC38_game_guys_roulette.values[2] = HuMemAllocTag(0x9600, 0x7918);
+    gameGuysRoulette_ColorMask.sprite = gameGuysRoulette_CreateScreenSprite(0x63000A, 0, 10, 0x80);
+    gameGuysRoulette_ColorMask.win = (GameGuysRouletteWindow *)HuSprGet(gameGuysRoulette_ColorMask.sprite, 0);
+    gameGuysRoulette_ColorMask.buffers[0] = *gameGuysRoulette_ColorMask.win->unk_84[0];
+    pal = (s16 *)gameGuysRoulette_ColorMask.win->unk_84[3];
+    gameGuysRoulette_ColorMask.buffers[1] = HuMemAllocTag(0x9600, 0x7918);
+    gameGuysRoulette_ColorMask.buffers[2] = HuMemAllocTag(0x9600, 0x7918);
     pal[0] = 1;
     pal[1] = 0x3F;
     pal[2] = 0x7C1;
@@ -291,36 +235,38 @@ void func_80109E6C_game_guys_roulette(void) {
     pal[5] = -0x7C1;
     pal[6] = -0x3F;
     pal[7] = -2;
-    D_8010AC20_game_guys_roulette.sprite = func_80109D98_game_guys_roulette(0x63000A, 0, 10, 0x100);
-    D_8010AC20_game_guys_roulette.win = (GameGuysRouletteWindow *)HuSprGet(D_8010AC20_game_guys_roulette.sprite, 0);
-    D_8010AC20_game_guys_roulette.values[0] = *D_8010AC20_game_guys_roulette.win->unk_84[0];
-    pal = (s16 *)D_8010AC20_game_guys_roulette.win->unk_84[3];
-    D_8010AC20_game_guys_roulette.values[1] = HuMemAllocTag(0x9600, 0x7918);
-    D_8010AC20_game_guys_roulette.values[2] = HuMemAllocTag(0x9600, 0x7918);
+    gameGuysRoulette_CoverMask.sprite = gameGuysRoulette_CreateScreenSprite(0x63000A, 0, 10, 0x100);
+    gameGuysRoulette_CoverMask.win = (GameGuysRouletteWindow *)HuSprGet(gameGuysRoulette_CoverMask.sprite, 0);
+    gameGuysRoulette_CoverMask.buffers[0] = *gameGuysRoulette_CoverMask.win->unk_84[0];
+    pal = (s16 *)gameGuysRoulette_CoverMask.win->unk_84[3];
+    gameGuysRoulette_CoverMask.buffers[1] = HuMemAllocTag(0x9600, 0x7918);
+    gameGuysRoulette_CoverMask.buffers[2] = HuMemAllocTag(0x9600, 0x7918);
     pal[0] = 1;
     pal[1] = 0;
 }
 
-void func_80109FD0_game_guys_roulette(void) {
+// Zeroes all the mask buffers.
+void gameGuysRoulette_ClearMasks(void) {
     s32 i;
     s32 j;
     u8 *buf;
 
     for (i = 0; i < 3; i++) {
-        buf = D_8010AC38_game_guys_roulette.values[i];
+        buf = gameGuysRoulette_ColorMask.buffers[i];
         for (j = 0; j < 0x9600; j++) {
             *buf++ = 0;
         }
     }
     for (i = 0; i < 3; i++) {
-        buf = D_8010AC20_game_guys_roulette.values[i];
+        buf = gameGuysRoulette_CoverMask.buffers[i];
         for (j = 0; j < 0x9600; j++) {
             *buf++ = 0;
         }
     }
 }
 
-void func_8010A060_game_guys_roulette(s16 active, s16 cx, s16 cy, s16 r) {
+// Clears the area around a spot.
+void gameGuysRoulette_EraseSquare(s16 active, s16 cx, s16 cy, s16 r) {
     s32 y;
     s32 x;
     u8 *p;
@@ -329,8 +275,8 @@ void func_8010A060_game_guys_roulette(s16 active, s16 cx, s16 cy, s16 r) {
     if ((active == 0) | (r < 1)) {
         return;
     }
-    p = &D_8010AC38_game_guys_roulette.values[D_8010AC34_game_guys_roulette][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
-    q = &D_8010AC20_game_guys_roulette.values[D_8010AC34_game_guys_roulette][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
+    p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
+    q = &gameGuysRoulette_CoverMask.buffers[gameGuysRoulette_MaskBufNo][(cx + r) / 2] + (-1 - r + cy) * 160 + 1;
     for (y = cy - r; y < cy + r; y++) {
         p += 159 - r;
         q += 159 - r;
@@ -345,11 +291,13 @@ void func_8010A060_game_guys_roulette(s16 active, s16 cx, s16 cy, s16 r) {
     }
 }
 
-void func_8010A1BC_game_guys_roulette(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    func_8010A1FC_game_guys_roulette(arg0, arg1, arg2, 0x2D, (s32)arg3);
+// Draws a spot of radius 45.
+void gameGuysRoulette_DrawSpotFixed(s16 active, s16 cx, s16 cy, s16 color) {
+    gameGuysRoulette_DrawSpot(active, cx, cy, 0x2D, (s32)color);
 }
 
-void func_8010A1FC_game_guys_roulette(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
+// Draws a filled circle into the masks.
+void gameGuysRoulette_DrawSpot(s16 active, s16 cx, s16 cy, s16 r, s16 color) {
     s32 r2;
     s32 y;
     s32 x;
@@ -365,8 +313,8 @@ void func_8010A1FC_game_guys_roulette(s16 active, s16 cx, s16 cy, s16 r, s16 col
         return;
     }
     for (y = cy - r; y < cy + r; y++) {
-        p = &D_8010AC38_game_guys_roulette.values[D_8010AC34_game_guys_roulette][(cx - r) / 2] + y * 160;
-        q = &D_8010AC20_game_guys_roulette.values[D_8010AC34_game_guys_roulette][(cx - r) / 2] + y * 160;
+        p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][(cx - r) / 2] + y * 160;
+        q = &gameGuysRoulette_CoverMask.buffers[gameGuysRoulette_MaskBufNo][(cx - r) / 2] + y * 160;
         dy = (y - cy) * (y - cy);
         for (x = cx - r; x < cx + r; x++) {
             dx = (x - cx) * (x - cx);
@@ -387,7 +335,8 @@ void func_8010A1FC_game_guys_roulette(s16 active, s16 cx, s16 cy, s16 r, s16 col
     }
 }
 
-void func_8010A3F4_game_guys_roulette(s16 x0, s16 y0, s16 x1, s16 y1) {
+// Draws a line into the first mask.
+void gameGuysRoulette_DrawLine(s16 x0, s16 y0, s16 x1, s16 y1) {
     s16 dx;
     s16 dy;
     s16 err;
@@ -412,7 +361,7 @@ void func_8010A3F4_game_guys_roulette(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0++;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &D_8010AC38_game_guys_roulette.values[D_8010AC34_game_guys_roulette][x0 / 2] + y0 * 160;
+                p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
                     *p |= 7;
                 } else {
@@ -428,7 +377,7 @@ void func_8010A3F4_game_guys_roulette(s16 x0, s16 y0, s16 x1, s16 y1) {
                 x0--;
             }
             if (((u16)x0 < 320) & (y0 >= 0) && y0 < 240) {
-                p = &D_8010AC38_game_guys_roulette.values[D_8010AC34_game_guys_roulette][x0 / 2] + y0 * 160;
+                p = &gameGuysRoulette_ColorMask.buffers[gameGuysRoulette_MaskBufNo][x0 / 2] + y0 * 160;
                 if (x0 & 1) {
                     *p |= 7;
                 } else {
@@ -439,4 +388,4 @@ void func_8010A3F4_game_guys_roulette(s16 x0, s16 y0, s16 x1, s16 y1) {
     }
 }
 
-const GameGuysSpeeds D_8010A800_game_guys_roulette = { { { 10, 7 }, { 10, 8 }, { 10, 10 } } };
+const GameGuysSpeeds gameGuysRoulette_SpotFreqs = { { { 10, 7 }, { 10, 8 }, { 10, 10 } } };

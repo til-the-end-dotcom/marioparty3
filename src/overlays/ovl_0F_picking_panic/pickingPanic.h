@@ -46,15 +46,15 @@ typedef struct PPChrTbl {
     s32 v[8];
 } PPChrTbl;
 
-typedef struct PPSetupResult {
-    /* 0x00 */ u8 kind;
+typedef struct PPFlowResult {
+    /* 0x00 */ u8 resultType;
     /* 0x01 */ char unk01[0x11];
-    /* 0x12 */ u8 winner0;
-    /* 0x13 */ u8 winner1;
+    /* 0x12 */ u8 winner;
+    /* 0x13 */ u8 otherWinner;
     /* 0x14 */ char unk14[8];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-} PPSetupResult;
+    /* 0x1C */ s16 finishDelay;
+    /* 0x1E */ s16 closeDelay;
+} PPFlowResult;
 
 typedef struct PPRect {
     s32 v[7];
@@ -91,7 +91,7 @@ extern f32 pickingPanic_ViewCenterY[];
 extern f32 pickingPanic_ViewInvScaleX[];
 extern omObjData *pickingPanic_PlayerObjs[4];
 extern const s16 pickingPanic_PreloadChars[];
-extern MgFlowData pickingPanic_SetupInfo;
+extern MgFlowData pickingPanic_FlowData;
 extern PPPlayerWork pickingPanic_PlayerData[4];
 extern PPPlayerWork *pickingPanic_Players[4];
 extern s32 pickingPanic_FrameNum;
@@ -99,7 +99,7 @@ extern u8 pickingPanic_UnusedEFBC[];
 extern u16 pickingPanic_ExitF;
 extern u8 pickingPanic_SlotPlayers[];
 extern u8 pickingPanic_Scores[];
-extern PPSetupResult pickingPanic_SetupResult;
+extern PPFlowResult pickingPanic_FlowResult;
 extern u8 pickingPanic_QuitTimer;
 extern s16 pickingPanic_SprIds[];
 extern u8 pickingPanic_HudSkipF;

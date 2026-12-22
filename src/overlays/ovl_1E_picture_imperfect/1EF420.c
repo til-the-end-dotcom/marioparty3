@@ -59,8 +59,8 @@ void pictureImperfect_OverlayMain(void) {
     pictureImperfect_InitCameras();
     pictureImperfect_Level = 2 - D_800CE20A_main;
     pictureImperfect_LoadSprites();
-    pictureImperfect_InitSetupInfo(&pictureImperfect_SetupInfo);
-    MgFlowInit((MgFlowData *)&pictureImperfect_SetupInfo);
+    pictureImperfect_InitFlowData(&pictureImperfect_FlowData);
+    MgFlowInit((MgFlowData *)&pictureImperfect_FlowData);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     pictureImperfect_FaceSet = (rand8() & 0xFF) >> 6;
@@ -118,26 +118,26 @@ void pictureImperfect_LoadSprites(void) {
     pictureImperfect_TotalLabelSprId = espFileLoad(0x3E0019);
 }
 
-// Fills in the minigame setup data.
-void pictureImperfect_InitSetupInfo(MinigameSetupInfo *info) {
+// Fills in the data for MgFlowInit (MgFlowInit).
+void pictureImperfect_InitFlowData(MinigameSetupInfo *info) {
     s32 i;
 
     D_800EB932_minigame = 10;
-    info->unk_00 = 0;
-    info->unk_01 = 0;
-    info->unk_02 = 1;
-    info->unk_03 = 2;
+    info->state = 0;
+    info->type = 0;
+    info->timerMode = 1;
+    info->timeDisplay = 2;
     info->unk_04 = 0;
     info->unk_05 = 0;
-    info->unk_06 = 9;
-    info->unk_1C = -1;
-    info->unk_1E = 1800;
-    info->unk_20 = -1;
-    info->unk_22 = 360;
-    info->unk_24 = 162;
+    info->resultType = 9;
+    info->openDelay = -1;
+    info->timer = 1800;
+    info->timeLimit = -1;
+    info->finishDelay = 360;
+    info->closeDelay = 162;
     for (i = 0; i < 4; i++) {
-        info->unk_08[i] = 0;
-        info->unk_18[i] = 0xFF;
+        info->gauge[i] = 0;
+        info->winners[i] = 0xFF;
     }
 }
 
@@ -432,19 +432,19 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                     case 8:
                         if (p->unk59 == 3) {
                             if (pictureImperfect_WinnerNum == 1) {
-                                pictureImperfect_SetupWinners[0] = pictureImperfect_Winners[0];
+                                pictureImperfect_FlowWinners[0] = pictureImperfect_Winners[0];
                             } else if (pictureImperfect_WinnerNum == 2) {
-                                pictureImperfect_SetupWinners[0] = pictureImperfect_Winners[0];
-                                pictureImperfect_SetupWinners[1] = pictureImperfect_Winners[1];
+                                pictureImperfect_FlowWinners[0] = pictureImperfect_Winners[0];
+                                pictureImperfect_FlowWinners[1] = pictureImperfect_Winners[1];
                             } else if (pictureImperfect_WinnerNum == 3) {
-                                pictureImperfect_SetupWinners[0] = pictureImperfect_Winners[0];
-                                pictureImperfect_SetupWinners[1] = pictureImperfect_Winners[1];
-                                pictureImperfect_SetupWinners[2] = pictureImperfect_Winners[2];
+                                pictureImperfect_FlowWinners[0] = pictureImperfect_Winners[0];
+                                pictureImperfect_FlowWinners[1] = pictureImperfect_Winners[1];
+                                pictureImperfect_FlowWinners[2] = pictureImperfect_Winners[2];
                             } else if (w->total != 0) {
-                                pictureImperfect_SetupWinners[0] = pictureImperfect_Winners[0];
-                                pictureImperfect_SetupWinners[1] = pictureImperfect_Winners[1];
-                                pictureImperfect_SetupWinners[2] = pictureImperfect_Winners[2];
-                                pictureImperfect_SetupWinners[3] = pictureImperfect_Winners[3];
+                                pictureImperfect_FlowWinners[0] = pictureImperfect_Winners[0];
+                                pictureImperfect_FlowWinners[1] = pictureImperfect_Winners[1];
+                                pictureImperfect_FlowWinners[2] = pictureImperfect_Winners[2];
+                                pictureImperfect_FlowWinners[3] = pictureImperfect_Winners[3];
                             } else {
                                 pictureImperfect_Winners[0] = pictureImperfect_Winners[1] =
                                     pictureImperfect_Winners[2] = pictureImperfect_Winners[3] = -1;
@@ -500,31 +500,31 @@ void pictureImperfect_UpdatePlayer(omObjData *obj) {
                 }
                 if (p->unk59 == 3) {
                     if (pictureImperfect_WinnerNum == 1) {
-                        GMesCreate(0x16, GwPlayer[pictureImperfect_SetupWinners[0]].chr);
+                        GMesCreate(0x16, GwPlayer[pictureImperfect_FlowWinners[0]].chr);
                         HuAudSeqPlay(0x65);
                     } else if (pictureImperfect_WinnerNum == 2) {
-                        GMesCreate(0x1E, GwPlayer[pictureImperfect_SetupWinners[0]].chr,
-                                   GwPlayer[pictureImperfect_SetupWinners[1]].chr);
+                        GMesCreate(0x1E, GwPlayer[pictureImperfect_FlowWinners[0]].chr,
+                                   GwPlayer[pictureImperfect_FlowWinners[1]].chr);
                         HuAudSeqPlay(0x66);
                     } else if (pictureImperfect_WinnerNum == 3) {
-                        GMesCreate(0x22, GwPlayer[pictureImperfect_SetupWinners[0]].chr,
-                                   GwPlayer[pictureImperfect_SetupWinners[1]].chr,
-                                   GwPlayer[pictureImperfect_SetupWinners[2]].chr);
+                        GMesCreate(0x22, GwPlayer[pictureImperfect_FlowWinners[0]].chr,
+                                   GwPlayer[pictureImperfect_FlowWinners[1]].chr,
+                                   GwPlayer[pictureImperfect_FlowWinners[2]].chr);
                         HuAudSeqPlay(0x66);
                     } else if (w->total != 0) {
-                        GMesCreate(0x23, GwPlayer[pictureImperfect_SetupWinners[0]].chr,
-                                   GwPlayer[pictureImperfect_SetupWinners[1]].chr,
-                                   GwPlayer[pictureImperfect_SetupWinners[2]].chr,
-                                   GwPlayer[pictureImperfect_SetupWinners[3]].chr);
+                        GMesCreate(0x23, GwPlayer[pictureImperfect_FlowWinners[0]].chr,
+                                   GwPlayer[pictureImperfect_FlowWinners[1]].chr,
+                                   GwPlayer[pictureImperfect_FlowWinners[2]].chr,
+                                   GwPlayer[pictureImperfect_FlowWinners[3]].chr);
                         HuAudSeqPlay(0x66);
                     } else {
                         GMesCreate(0x20);
                         HuAudSeqPlay(0x6C);
                     }
-                    pictureImperfect_SetupInfoByte6 = 9;
+                    pictureImperfect_FlowResultType = 9;
                 }
             } else {
-                pictureImperfect_SetupInfoByte6 = 9;
+                pictureImperfect_FlowResultType = 9;
             }
             break;
     }

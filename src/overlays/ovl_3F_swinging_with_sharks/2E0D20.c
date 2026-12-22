@@ -77,7 +77,7 @@ void swingingWithSharks_OverlayMain(void) {
     model = &swingingWithSharks_SinkRippleModel;
     Hu3DModelColorChangeInit(*model);
     Hu3DModelDynamicFree(*model);
-    GMesPreload(swingingWithSharks_StartFinishStr, 1);
+    GMesPreload(swingingWithSharks_PreloadChars, 1);
     swingingWithSharks_InitWakes();
     omAddPrcObj(swingingWithSharks_SharkProc, 0x3F00, 0x2000, 0);
     omAddPrcObj(swingingWithSharks_SharkProc, 0x3F00, 0x2000, 0);
@@ -85,7 +85,7 @@ void swingingWithSharks_OverlayMain(void) {
     WipeCreateIn(0xFF, 16);
 }
 
-const char swingingWithSharks_StartFinishStr[] = {
+const char swingingWithSharks_PreloadChars[] = {
     130, 114, 130, 115, 130, 96, 130, 113, 130, 115, 130, 101, 130, 104, 130, 109, 130, 104, 130, 114,
     130, 103, 0, 0,
 };

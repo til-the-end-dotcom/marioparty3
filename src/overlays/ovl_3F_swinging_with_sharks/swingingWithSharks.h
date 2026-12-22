@@ -108,7 +108,7 @@ extern s16 swingingWithSharks_Motions[];
 extern s16 swingingWithSharks_PlayerChr;
 extern s32 swingingWithSharks_ModelTbl[];
 extern u16 swingingWithSharks_ComAimThreshold[];
-extern const char swingingWithSharks_StartFinishStr[];
+extern const char swingingWithSharks_PreloadChars[];
 extern s16 swingingWithSharks_FloatModels[];
 extern s16 swingingWithSharks_SinkRippleModel;
 extern Vec swingingWithSharks_PrevStepPos;

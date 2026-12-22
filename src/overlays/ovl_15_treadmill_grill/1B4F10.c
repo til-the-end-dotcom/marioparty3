@@ -1,210 +1,9 @@
 #include "common.h"
 #include "overlays/minigame.h"
-void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3, f32 x, f32 y, f32 z);
-extern s32 D_800A178C_main[][6];
-extern s32 D_800A1790_main[][6];
-extern Vec D_8010AFB0_treadmill_grill[];
-typedef struct TreadmillExtra {
-    /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ f32 rotY;
-} TreadmillExtra;
+#include "treadmillGrill.h"
 
-extern f32 D_8010B17C_treadmill_grill[];
-extern f32 D_8010B1B4_treadmill_grill[];
-extern f32 D_8010B1C4_treadmill_grill[];
-extern s32 D_8010B19C_treadmill_grill;
-extern s32 D_8010B1D4_treadmill_grill;
-extern s32 D_8010B1D8_treadmill_grill;
-extern s32 D_8010B1DC_treadmill_grill;
-extern s32 D_8010B258_treadmill_grill;
-
-extern omObjData *D_800EC1C0_minigame[];
-u8 MgFlowStateGet(void);
-extern f32 D_8010AFAC_treadmill_grill;
-extern Vec D_8010B378_treadmill_grill[];
-
-typedef struct TreadmillVert {
-    /* 0x00 */ s16 x;
-    /* 0x02 */ char unk02[6];
-    /* 0x08 */ s16 y;
-    /* 0x0A */ char unk0A[6];
-} TreadmillVert; // sizeof 0x10
-typedef struct TreadmillVertGroup {
-    /* 0x00 */ u8 count;
-    /* 0x01 */ char unk01;
-    /* 0x02 */ s8 kind;
-    /* 0x03 */ char unk03;
-    /* 0x04 */ s16 vert[10];
-} TreadmillVertGroup; // sizeof 0x18
-typedef struct TreadmillHmfView {
-    /* 0x00 */ char unk00[0x1A];
-    /* 0x1A */ s16 groupCount;
-    /* 0x1C */ char unk1C[0x24];
-    /* 0x40 */ TreadmillVert *verts;
-    /* 0x44 */ TreadmillVert *drawVerts[3];
-    /* 0x50 */ char unk50[0x60];
-    /* 0xB0 */ TreadmillVertGroup *groups;
-} TreadmillHmfView;
-extern f32 D_8010AF8C_treadmill_grill[];
-extern f32 D_8010AF9C_treadmill_grill[];
-
-extern s32 D_8010B224_treadmill_grill[];
-extern f32 D_8010B234_treadmill_grill[];
-extern s16 D_8010B24C_treadmill_grill[];
-
-extern f32 D_800EB73C_minigame;
-extern s32 D_800EB77C_minigame;
-extern s16 D_800EB930_minigame;
-extern s16 D_800EB932_minigame;
-extern s16 D_800EBE28_minigame;
-extern omObjData *D_800EBE70_minigame[];
-extern u8 D_800D2008_main;
-extern f32 D_8010B064_treadmill_grill[];
-extern s32 D_8010B098_treadmill_grill[];
-void func_80109108_treadmill_grill(omObjData *obj);
-extern u8 D_800EBEB0_minigame[];
-extern s16 D_800EC1B8_minigame;
-extern omObjData *D_800EC598_minigame[];
-extern MgFlowData D_8010B03C_treadmill_grill;
-s32 omCameraViewAdd(void);
-void Hu3DGridHitListInit(void *, s32);
-void MgStageObjSet(u16);
-void MgPhysicsInit(void);
-void func_801065DC_treadmill_grill(omObjData *);
-void func_801067A8_treadmill_grill(omObjData *);
-void func_801084B4_treadmill_grill(omObjData *);
-void func_801085D8_treadmill_grill(omObjData *);
-void func_80108730_treadmill_grill(omObjData *);
-void func_80108888_treadmill_grill(omObjData *);
-void func_801089E0_treadmill_grill(void);
-void func_80108DE0_treadmill_grill(omObjData *);
-
-typedef struct TGPlayerWork {
-    /* 0x00 */ char pad00[0x38];
-    /* 0x38 */ f32 unk38;
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ f32 unk40;
-    /* 0x44 */ char pad44[4];
-    /* 0x48 */ f32 unk48;
-    /* 0x4C */ char pad4C[4];
-    /* 0x50 */ u16 unk50;
-    /* 0x52 */ char pad52[1];
-    /* 0x53 */ s8 unk53;
-    /* 0x54 */ char pad54[3];
-    /* 0x57 */ s8 unk57;
-    /* 0x58 */ char pad58[1];
-    /* 0x59 */ s8 unk59;
-    /* 0x5A */ char pad5A[6];
-    /* 0x60 */ f32 unk60;
-} TGPlayerWork;
-
-typedef struct TGStageWork {
-    /* 0x00 */ char pad00[0x14];
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ char pad18[0x88];
-    /* 0xA0 */ f32 unkA0;
-    /* 0xA4 */ f32 unkA4;
-    /* 0xA8 */ f32 unkA8;
-    /* 0xAC */ f32 unkAC;
-} TGStageWork;
-extern u8 D_8010AF84_treadmill_grill[];
-extern Vec D_8010B000_treadmill_grill[];
-extern s32 D_8010B030_treadmill_grill[];
-extern f32 D_8010B0E8_treadmill_grill[];
-extern s32 D_8010B0F8_treadmill_grill[];
-extern s32 D_8010B108_treadmill_grill[];
-extern s32 D_8010B118_treadmill_grill[];
-extern s32 D_8010B2E0_treadmill_grill[][2];
-extern s32 D_8010B300_treadmill_grill;
-extern s32 D_8010B304_treadmill_grill;
-extern s32 D_8010B308_treadmill_grill;
-extern s32 D_8010B30C_treadmill_grill;
-s32 func_8010AA2C_treadmill_grill(f32, f32);
-f32 MgDirDot(f32 ax, f32 az, f32 bx, f32 bz);
-void HuVecNormalizeCheck(Vec *);
-
-typedef struct TreadmillPoseWork {
-    /* 0x00 */ char pad00[0x34];
-    /* 0x34 */ f32 unk34;
-    /* 0x38 */ char pad38[4];
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
-    /* 0x4C */ char pad4C[4];
-    /* 0x50 */ u16 unk50;
-    /* 0x52 */ s8 unk52;
-    /* 0x53 */ char pad53[1];
-    /* 0x54 */ s8 unk54;
-    /* 0x55 */ char pad55[1];
-    /* 0x56 */ u16 index;
-    /* 0x58 */ char pad58[0x1C];
-    /* 0x74 */ f32 unk74;
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
-    /* 0x80 */ char pad80[4];
-    /* 0x84 */ s32 unk84[9];
-    /* 0xA8 */ char padA8[4];
-} TreadmillPoseWork; // sizeof 0xAC
-
-typedef struct TreadmillCameraWork {
-    /* 0x00 */ char pad00[3];
-    /* 0x03 */ s8 unk03;
-    /* 0x04 */ s8 unk04;
-    /* 0x05 */ char pad05[0xAF];
-} TreadmillCameraWork; // sizeof 0xB4
-
-extern f32 D_800D51FC_main;
-extern f32 D_800D5410_main;
-extern u8 D_800D6A90_main;
-extern s16 D_800EB934_minigame;
-extern f32 D_800EB744_minigame;
-extern s32 D_8010AF80_treadmill_grill;
-extern s32 D_8010B178_treadmill_grill;
-extern f32 D_8010B25C_treadmill_grill;
-extern f32 D_8010B260_treadmill_grill;
-extern s16 D_8010B310_treadmill_grill[];
-extern Vec D_8010B330_treadmill_grill[];
-s16 HmfAnimRead(HmfData *, s32, char *);
-void CharVoicePlay(s32);
-void MgFloorSlowdownSet(omObjData *, f32);
-void MgFloorGripSet(omObjData *, f32);
-void MgFloorTiltScaleSet(omObjData *, f32);
-void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
-void MgObjBoxWallSet(omObjData *, f32, f32, f32, f32, f32, f32);
-void func_800E147C_minigame(omObjData *);
-void MgPlayerHitFlagSet(omObjData *, s32, s32);
-s32 MgPlayerMotionForce(omObjData *, u16);
-u16 MgFlowTimeGet(void);
-void MgFlowStateSet(s32);
-void func_801062DC_treadmill_grill(omObjData *);
-void func_80108FCC_treadmill_grill(omObjData *);
-void func_8010AE6C_treadmill_grill(omObjData *);
-
-void *HuMemAllocTag(s32 size, s16 tag);
-
-extern f32 D_8010AF88_treadmill_grill;
-extern f32 D_8010B1A4_treadmill_grill[];
-void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
-void func_8010A548_treadmill_grill(void);
-void func_8010A6A4_treadmill_grill(void);
-void func_8010A754_treadmill_grill(omObjData *);
-void func_8010A9AC_treadmill_grill(omObjData *);
-void func_8010ACBC_treadmill_grill(omObjData *);
-void func_8010980C_treadmill_grill(omObjData *);
-
-s32 func_8010AB9C_treadmill_grill(f32);
-typedef struct TreadmillMotion {
-    /* 0x00 */ char unk00[0x14];
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ char unk18[0x20];
-    /* 0x38 */ f32 unk38;
-} TreadmillMotion;
-extern f32 D_8010B220_treadmill_grill;
-TreadmillMotion *Hu3DModelObjGroupGet(s16, char *);
-void HuMtxRotXYZF(f32 *, f32, f32, f32);
-
-void func_801059A0_treadmill_grill(void) {
+// Overlay entry: creates the camera, stage, players and rim creatures.
+void treadmillGrill_OverlayMain(void) {
     u8 cam;
 
     Hu3DAnimInit(50);
@@ -225,55 +24,57 @@ void func_801059A0_treadmill_grill(void) {
     D_800EB77C_minigame = 0;
     MgShadowTypeSet(0);
     MgStageObjSet(D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 1, 0, -1, func_801065DC_treadmill_grill);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 16, 0, -1, func_801067A8_treadmill_grill);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, func_801084B4_treadmill_grill);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, func_801085D8_treadmill_grill);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, func_80108730_treadmill_grill);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, func_80108888_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
-    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, func_80108DE0_treadmill_grill);
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 1, 0, -1, treadmillGrill_InitCamera);
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 16, 0, -1, treadmillGrill_InitStage);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer1);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer2);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer3);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, treadmillGrill_InitPlayer4);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
+    D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = omAddObj(2, 2, 0, -1, treadmillGrill_InitRimObj);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     D_800EB73C_minigame = 10.0f;
     WipeCreateIn(0xFF, 16);
-    MgFlowInit(&D_8010B03C_treadmill_grill);
+    MgFlowInit(&treadmillGrill_FlowData);
     D_800EB930_minigame = 53;
     D_800EB932_minigame = 20;
     HmfLightDirSet(1, 86.0f, 45.0f, 74.0f);
-    func_801089E0_treadmill_grill();
+    treadmillGrill_LoadCreatureModels();
 }
 
-void func_80106008_treadmill_grill(void) {
+// Leaves the overlay once the fade has finished.
+void treadmillGrill_ExitAfterFade(void) {
     if (WipeStatGet() == 0) {
         omOvlReturnEx(1);
     }
 }
 
-void func_80106034_treadmill_grill(omObjData *obj) {
+// The creatures around the edge pop up one after another.
+void treadmillGrill_UpdateIntro(omObjData *obj) {
     omObjData *part;
     f32 scale;
     s32 i;
 
     if (WipeStatGet() == 0) {
-        func_80109108_treadmill_grill(obj);
+        treadmillGrill_SetRimPositions(obj);
         for (i = 0; i < (u16)D_800EC1B8_minigame; i++) {
             part = D_800EBE70_minigame[i];
-            part->trans.x = D_8010B378_treadmill_grill[i].x;
-            part->trans.y = D_8010B378_treadmill_grill[i].y;
-            part->trans.z = D_8010B378_treadmill_grill[i].z;
+            part->trans.x = treadmillGrill_RimPositions[i].x;
+            part->trans.y = treadmillGrill_RimPositions[i].y;
+            part->trans.z = treadmillGrill_RimPositions[i].z;
             part->rot.y = atan2df(-part->trans.x, -part->trans.z);
-            scale = D_8010B064_treadmill_grill[i] += 0.125f;
+            scale = treadmillGrill_RimScales[i] += 0.125f;
             if (scale > 2.3f) {
                 scale = 2.3f;
             }
@@ -281,15 +82,16 @@ void func_80106034_treadmill_grill(omObjData *obj) {
                 scale = 0.0f;
             }
             part->scale.x = part->scale.y = part->scale.z = scale;
-            if (scale > 1.0f && D_8010B098_treadmill_grill[i] == 0) {
+            if (scale > 1.0f && treadmillGrill_RimSoundF[i] == 0) {
                 HuAudFXPlay(0x39F);
-                D_8010B098_treadmill_grill[i]++;
+                treadmillGrill_RimSoundF[i]++;
             }
         }
     }
 }
 
-void func_801061E8_treadmill_grill(omObjData *obj) {
+// Shrinks the belt creatures away after the game.
+void treadmillGrill_ShrinkCreatures(omObjData *obj) {
     s32 i;
     f32 scale;
 
@@ -304,7 +106,8 @@ void func_801061E8_treadmill_grill(omObjData *obj) {
     }
 }
 
-void func_801062DC_treadmill_grill(omObjData *obj) {
+// Ends the game when one player is left, and pays the winner.
+void treadmillGrill_UpdateJudge(omObjData *obj) {
     s32 winner = 0;
     s32 alive;
     s32 i;
@@ -316,7 +119,7 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
     }
     alive = 0;
     for (i = 0; i < D_800EC280_minigame; i++) {
-        if (D_8010AF84_treadmill_grill[i] == 0) {
+        if (treadmillGrill_OutF[i] == 0) {
             alive++;
             winner = i;
         }
@@ -334,18 +137,18 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
             break;
         case 3:
             if (alive != 1) {
-                D_8010B03C_treadmill_grill.resultType = 4;
+                treadmillGrill_FlowData.resultType = 4;
             } else {
-                D_8010B03C_treadmill_grill.winner = winner;
-                D_8010B03C_treadmill_grill.resultType = 0;
+                treadmillGrill_FlowData.winner = winner;
+                treadmillGrill_FlowData.resultType = 0;
             }
             break;
         case 4:
             if (D_800EB934_minigame == 1) {
-                if ((u8)D_8010B03C_treadmill_grill.resultType == 4) {
+                if ((u8)treadmillGrill_FlowData.resultType == 4) {
                     for (i = 0; i < 4; i++) {
                         player = D_800EC598_minigame[i];
-                        if (D_8010AF84_treadmill_grill[i] == 0) {
+                        if (treadmillGrill_OutF[i] == 0) {
                             MgPlayerMotionForce(player, 0xE);
                         }
                     }
@@ -353,14 +156,14 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
                     player = D_800EC598_minigame[winner];
                     MgPlayerMotionForce(player, 0xD);
                     work = player->data;
-                    GwPlayer[work->unk59].bonusCoin += 10;
-                    CharVoicePlay(D_800A178C_main[GwPlayer[work->unk59].chr][0] | 0x2F);
+                    GwPlayer[work->player].bonusCoin += 10;
+                    CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
                 }
             }
             break;
         case 5:
             WipeCreateOut(0, 0x14);
-            obj->func = func_80106008_treadmill_grill;
+            obj->func = treadmillGrill_ExitAfterFade;
             break;
     }
     for (i = 0; i < D_800EC280_minigame; i++) {
@@ -370,13 +173,14 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
         WipeCreateOut(0, 0x14);
         HuAudSeqFadeOut(0x1E);
         HuAudFXFadeOutAll(0x1E);
-        obj->func = func_80106008_treadmill_grill;
+        obj->func = treadmillGrill_ExitAfterFade;
     }
     Center.y = 150.0f;
     Center.z = -350.0f;
 }
 
-void func_801065DC_treadmill_grill(omObjData *obj) {
+// Sets up the camera and its object.
+void treadmillGrill_InitCamera(omObjData *obj) {
     TreadmillCameraWork *work;
 
     obj->model[0] = ModelRead(0x360005, 0xA9);
@@ -388,7 +192,7 @@ void func_801065DC_treadmill_grill(omObjData *obj) {
     work = HuMemAllocTag(sizeof(TreadmillCameraWork), 0x7918);
     obj->data = work;
     memset(work, 0, sizeof(TreadmillCameraWork));
-    obj->func = func_801062DC_treadmill_grill;
+    obj->func = treadmillGrill_UpdateJudge;
     work->unk03 = 1;
     CZoom = 3736.0f;
     CRot.x = 319.0f;
@@ -408,26 +212,8 @@ void func_801065DC_treadmill_grill(omObjData *obj) {
     omSetStatBit(obj, 0xA0);
 }
 
-extern s32 D_8010AF80_treadmill_grill;
-extern s16 D_8010B310_treadmill_grill[];
-extern const char D_8010B288_treadmill_grill[];
-void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
-void MgFloorSlowdownSet(omObjData *, f32);
-void MgFloorTiltScaleSet(omObjData *, f32);
-void MgObjBoxWallSet(omObjData *, f32, f32, f32, f32, f32, f32);
-void func_800E147C_minigame(omObjData *);
-void MgObjScaleSet(omObjData *, f32, f32, f32);
-void func_80109FA8_treadmill_grill(omObjData *);
-void func_8010AE6C_treadmill_grill(omObjData *);
-
-typedef struct TreadmillStageWork {
-    /* 0x00 */ char unk00[3];
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ char unk05[0xAF];
-} TreadmillStageWork; // sizeof 0xB4
-
-void func_801067A8_treadmill_grill(omObjData *obj) {
+// Creates the belts, rollers and belt creatures.
+void treadmillGrill_InitStage(omObjData *obj) {
     TreadmillStageWork *work;
 
     D_800D51FC_main = 1.0f;
@@ -444,15 +230,15 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
     obj->model[9] = ModelRead(0x360006, 0x299);
-    obj->model[10] = D_8010B310_treadmill_grill[D_8010AF80_treadmill_grill++];
-    obj->model[11] = D_8010B310_treadmill_grill[D_8010AF80_treadmill_grill++];
-    obj->model[12] = D_8010B310_treadmill_grill[D_8010AF80_treadmill_grill++];
+    obj->model[10] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
+    obj->model[11] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
+    obj->model[12] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
     Hu3DModelObjAllAttrChange(obj->model[10], 0x70000000, 0);
     Hu3DModelObjAllAttrChange(obj->model[11], 0x70000000, 0);
     Hu3DModelObjAllAttrChange(obj->model[12], 0x70000000, 0);
-    Hu3DMotionTrackOff(obj->model[10], HmfModelData[obj->model[10]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
-    Hu3DMotionTrackOff(obj->model[11], HmfModelData[obj->model[11]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
-    Hu3DMotionTrackOff(obj->model[12], HmfModelData[obj->model[12]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
+    Hu3DMotionTrackOff(obj->model[10], HmfModelData[obj->model[10]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(obj->model[11], HmfModelData[obj->model[11]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
+    Hu3DMotionTrackOff(obj->model[12], HmfModelData[obj->model[12]].unk02, treadmillGrill_EyesPartName, 0x4C, 0x46);
     obj->model[13] = ModelRead(0x360007, 0xAC9);
     obj->model[14] = Hu3DModelLink(obj->model[13]);
     obj->model[15] = Hu3DModelLink(obj->model[13]);
@@ -469,7 +255,7 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     work = obj->data = HuMemAllocTag(sizeof(TreadmillStageWork), 0x7918);
     memset(work, 0, sizeof(TreadmillStageWork));
-    obj->func = func_80109FA8_treadmill_grill;
+    obj->func = treadmillGrill_UpdateStage;
     work->unk03 = 1;
     MgObjBoxWallSet(obj, 250.0f, 250.0f, -550.0f, -1050.0f, 550.0f, 150.0f);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
@@ -500,19 +286,11 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
     Hu3DModelPosSet(obj->model[9], 0.0f, 0.0f, -450.0f);
     Hu3DModelScaleSet(obj->model[9], 1.1f, 1.0f, 0.8f);
     omSetStatBit(obj, 0xA0);
-    func_8010AE6C_treadmill_grill(obj);
+    treadmillGrill_ScaleBeltTexture(obj);
 }
 
-extern f32 D_800D51FC_main;
-extern f32 D_800D5410_main;
-extern s16 D_8010B0D4_treadmill_grill;
-void MgPlayerHitFlagSet(omObjData *, s32, s32);
-void MgPlayerMotionParamSet(void *, s32, void *);
-void func_80107238_treadmill_grill(omObjData *obj);
-void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z);
-void func_80107798_treadmill_grill(omObjData *obj);
-
-void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3, f32 x, f32 y, f32 z) {
+// Creates one player's models, motions and collision callbacks.
+void treadmillGrill_InitPlayer(omObjData *obj, s32 dirFile, s32 modelFile, s32 playerNo, f32 x, f32 y, f32 z) {
     TGPlayerWork *work;
     s32 chr;
     s32 i;
@@ -521,9 +299,9 @@ void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3,
     k = 0xA99;
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
-    MgPlayerCreate(obj, arg1, arg2, arg3, k, k);
+    MgPlayerCreate(obj, dirFile, modelFile, playerNo, k, k);
     work = obj->data;
-    chr = GwPlayer[work->unk59].chr;
+    chr = GwPlayer[work->player].chr;
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
     obj->model[3] = ModelRead3(3, 0x89D);
@@ -550,10 +328,10 @@ void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3,
     MgPlayerMotionRegister(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
     MgPlayerMotionRegister(obj, 0x26, HuCharDataIdGet(chr, 0x1A), 1, 0);
     for (i = 10; i < 14; i++) {
-        if (D_8010B0D4_treadmill_grill < 0) {
-            obj->model[i] = D_8010B0D4_treadmill_grill = ModelRead3(0x10014, 0x89D);
+        if (treadmillGrill_DustModel < 0) {
+            obj->model[i] = treadmillGrill_DustModel = ModelRead3(0x10014, 0x89D);
         } else {
-            obj->model[i] = Hu3DModelLink(D_8010B0D4_treadmill_grill);
+            obj->model[i] = Hu3DModelLink(treadmillGrill_DustModel);
         }
     }
     obj->trans.x = x;
@@ -563,18 +341,21 @@ void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3,
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     MgPlayerHitFlagSet(obj, 0, 2);
     MgPlayerHitFlagSet(obj, 1, 2);
-    MgPlayerMotionParamSet(work, 0, func_80107798_treadmill_grill);
-    MgPlayerMotionParamSet(work, 1, func_80107238_treadmill_grill);
-    MgPlayerMotionParamSet(work, 0x14, func_80107454_treadmill_grill);
+    MgPlayerMotionParamSet(work, 0, treadmillGrill_UpdateComInput);
+    MgPlayerMotionParamSet(work, 1, treadmillGrill_CheckPlayerOut);
+    MgPlayerMotionParamSet(work, 0x14, treadmillGrill_UpdatePlayerFall);
 }
 
-s32 func_80107230_treadmill_grill(void) {
+// Returns 1. Nothing in this overlay calls it.
+s32 treadmillGrill_ReturnTrue(void) {
     return 1;
 }
 
-void func_80107238_treadmill_grill(omObjData *obj) {
+// Puts a player out when they touch a creature.
+// Also feeds a COM player's input back.
+void treadmillGrill_CheckPlayerOut(omObjData *obj) {
     TGPlayerWork *work = obj->data;
-    s32 player = work->unk59;
+    s32 player = work->player;
     s32 hit = 0;
     s32 lost;
     s32 i;
@@ -582,12 +363,12 @@ void func_80107238_treadmill_grill(omObjData *obj) {
     f32 dy;
     f32 dz;
 
-    if (D_8010AF84_treadmill_grill[player] == 0) {
+    if (treadmillGrill_OutF[player] == 0) {
         for (i = 0; i < 3; i++) {
-            dx = obj->trans.x - D_8010B000_treadmill_grill[i].x;
-            dy = obj->trans.y - D_8010B000_treadmill_grill[i].y;
-            dz = obj->trans.z - D_8010B000_treadmill_grill[i].z;
-            if (HuSqrtf(dx * dx + dy * dy + dz * dz) < work->unk48 + 40.0f) {
+            dx = obj->trans.x - treadmillGrill_CreaturePos[i].x;
+            dy = obj->trans.y - treadmillGrill_CreaturePos[i].y;
+            dz = obj->trans.z - treadmillGrill_CreaturePos[i].z;
+            if (HuSqrtf(dx * dx + dy * dy + dz * dz) < work->radius + 40.0f) {
                 hit = 1;
                 break;
             }
@@ -595,36 +376,31 @@ void func_80107238_treadmill_grill(omObjData *obj) {
         lost = work->unk53 == 0;
         lost |= hit;
         if (lost) {
-            D_8010AF84_treadmill_grill[player] = 1;
+            treadmillGrill_OutF[player] = 1;
             MgPlayerMotionForce(obj, 0x26);
-            work->unk50 |= 0x400;
-            work->unk38 = -D_800EB744_minigame;
+            work->flags |= 0x400;
+            work->fallPhase = -D_800EB744_minigame;
             Hu3DModelAttrChange(obj->model[1], 4, 4);
-            HuAudFXPlayPlayerChecked(0x39D, work->unk59);
-            CharFXPlayPlayer(0x286, work->unk59);
-            omVibrate(work->unk59, 2, 2, 0x14);
+            HuAudFXPlayPlayerChecked(0x39D, work->player);
+            CharFXPlayPlayer(0x286, work->player);
+            omVibrate(work->player, 2, 2, 0x14);
         }
     }
-    if (GwPlayer[work->unk59].stat & 1) {
-        D_800D5558_main[work->unk57] = D_8010B304_treadmill_grill;
-        D_800CDA7C_main[work->unk57] = D_8010B300_treadmill_grill;
-        D_800CBB6E_main[work->unk57] = D_8010B308_treadmill_grill;
-        D_800D20A1_main[work->unk57] = D_8010B30C_treadmill_grill;
+    if (GwPlayer[work->player].stat & 1) {
+        D_800D5558_main[work->pad] = treadmillGrill_ComSavePressed;
+        D_800CDA7C_main[work->pad] = treadmillGrill_ComSaveHeld;
+        D_800CBB6E_main[work->pad] = treadmillGrill_ComSaveStickX;
+        D_800D20A1_main[work->pad] = treadmillGrill_ComSaveStickY;
     }
 }
 
-const char D_8010B288_treadmill_grill[] = "c201_000-eyes";
+const char treadmillGrill_EyesPartName[] = "c201_000-eyes";
 
-extern f32 D_800EB744_minigame;
-extern f32 D_800EB748_minigame;
-extern f32 D_800EB774_minigame;
-extern s32 D_8010B0D8_treadmill_grill[];
-void func_80108C64_treadmill_grill(omObjData *obj, f32 x, f32 y, f32 z);
-
-void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z) {
+// Jumping and falling, landing on the belt or the ground with its sound.
+void treadmillGrill_UpdatePlayerFall(omObjData *obj, f32 *x, f32 *y, f32 *z) {
     TGPlayerWork *work = obj->data;
     omObjData *stage = D_800EC1C0_minigame[1];
-    TGStageWork *sw;
+    TGStageBounds *sw;
     f32 speed;
     s32 se;
     f32 sq;
@@ -638,19 +414,20 @@ void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z) {
         return;
     }
     sw = stage->data;
-    work->unk3C = atan2df(*x - stage->trans.x, *z - stage->trans.z);
-    work->unk40 = 25.0f;
-    speed = work->unk38;
+    work->dir = atan2df(*x - stage->trans.x, *z - stage->trans.z);
+    work->speed = 25.0f;
+    speed = work->fallPhase;
     if (speed > D_800EB774_minigame) {
         speed = D_800EB774_minigame;
     }
     sq = speed * speed;
-    *y += work->unk38 >= 0.0f ? sq * -35.0f : sq * 35.0f;
-    if (*x > sw->unkA0 && *x < sw->unkA8 && *z > sw->unkA4 && *z < sw->unkA8) {
-        if (*y <= sw->unk14) {
-            work->unk38 = -D_800EB744_minigame;
-            *y = sw->unk14;
-            switch (D_8010B0D8_treadmill_grill[work->unk59]) {
+    *y += work->fallPhase >= 0.0f ? sq * -35.0f : sq * 35.0f;
+    // z is checked against maxX as well. maxZ is not used here.
+    if (*x > sw->minX && *x < sw->maxX && *z > sw->minZ && *z < sw->maxX) {
+        if (*y <= sw->floorY) {
+            work->fallPhase = -D_800EB744_minigame;
+            *y = sw->floorY;
+            switch (treadmillGrill_LandCount[work->player]) {
                 case 0:
                     se = 0x39E;
                     break;
@@ -668,13 +445,13 @@ void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z) {
                     se = 0x3A3;
                     break;
             }
-            HuAudFXPlayPlayerChecked(se, work->unk59);
-            D_8010B0D8_treadmill_grill[work->unk59]++;
+            HuAudFXPlayPlayerChecked(se, work->player);
+            treadmillGrill_LandCount[work->player]++;
         }
     } else if (*y <= 0.0f) {
-        work->unk38 = -D_800EB744_minigame;
+        work->fallPhase = -D_800EB744_minigame;
         *y = 0.0f;
-        switch (D_8010B0D8_treadmill_grill[work->unk59]) {
+        switch (treadmillGrill_LandCount[work->player]) {
             case 0:
                 se = 0x39E;
                 break;
@@ -692,19 +469,20 @@ void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z) {
                 se = 0x3A3;
                 break;
         }
-        HuAudFXPlayPlayerChecked(se, work->unk59);
-        D_8010B0D8_treadmill_grill[work->unk59]++;
+        HuAudFXPlayPlayerChecked(se, work->player);
+        treadmillGrill_LandCount[work->player]++;
     }
-    work->unk38 += D_800EB748_minigame * 0.6f;
-    func_80108C64_treadmill_grill(obj, *x, *y, *z);
+    work->fallPhase += D_800EB748_minigame * 0.6f;
+    treadmillGrill_UpdateDust(obj, *x, *y, *z);
 }
 
-void func_80107798_treadmill_grill(omObjData *obj) {
+// Chooses a COM player's stick and buttons.
+void treadmillGrill_UpdateComInput(omObjData *obj) {
     Vec v;
     s32 diff;
     TGPlayerWork *work;
     omObjData *stage;
-    TGStageWork *sw;
+    TGStageBounds *sw;
     omObjData *other;
     s32 player;
     s32 pad;
@@ -729,101 +507,101 @@ void func_80107798_treadmill_grill(omObjData *obj) {
     f32 dist2;
 
     work = obj->data;
-    player = work->unk59;
-    pad = work->unk57;
+    player = work->player;
+    pad = work->pad;
     if (MgFlowStateGet() == 3) {
-        work->unk3C = work->unk3C * 0.8f;
+        work->dir = work->dir * 0.8f;
     }
-    if (GwPlayer[work->unk59].stat & 1) {
-        D_8010B304_treadmill_grill = D_800D5558_main[pad];
-        D_8010B300_treadmill_grill = D_800CDA7C_main[pad] & 0xFFFF;
-        D_8010B308_treadmill_grill = D_800CBB6E_main[pad];
-        D_8010B30C_treadmill_grill = D_800D20A1_main[pad];
+    if (GwPlayer[work->player].stat & 1) {
+        treadmillGrill_ComSavePressed = D_800D5558_main[pad];
+        treadmillGrill_ComSaveHeld = D_800CDA7C_main[pad] & 0xFFFF;
+        treadmillGrill_ComSaveStickX = D_800CBB6E_main[pad];
+        treadmillGrill_ComSaveStickY = D_800D20A1_main[pad];
         D_800D20A1_main[pad] = 0;
         D_800CBB6E_main[pad] = 0;
         D_800D5558_main[pad] = 0;
         D_800CDA7C_main[pad] = 0;
-        if (D_8010AF84_treadmill_grill[player] != 1) {
+        if (treadmillGrill_OutF[player] != 1) {
             stage = D_800EC1C0_minigame[1];
             sw = stage->data;
-            diff = GwPlayer[work->unk59].cpu_difficulty;
-            func_8010AA2C_treadmill_grill(obj->trans.x, obj->trans.z);
+            diff = GwPlayer[work->player].cpu_difficulty;
+            treadmillGrill_GetLaneAt(obj->trans.x, obj->trans.z);
             D_800D20A1_main[pad] = 0;
             D_800CBB6E_main[pad] = 0;
             D_800D5558_main[pad] = 0;
-            margin = D_8010AF8C_treadmill_grill[0] / 3.0f;
-            if (D_8010B0F8_treadmill_grill[player] == 0x20 && work->unk38 != 1000.0f) {
-                D_800CBB6E_main[pad] = D_8010B2E0_treadmill_grill[player][0];
-                D_800D20A1_main[pad] = D_8010B2E0_treadmill_grill[player][1];
+            margin = treadmillGrill_Widths[0] / 3.0f;
+            if (treadmillGrill_ComAction[player] == 0x20 && work->fallPhase != 1000.0f) {
+                D_800CBB6E_main[pad] = treadmillGrill_ComStick[player][0];
+                D_800D20A1_main[pad] = treadmillGrill_ComStick[player][1];
                 D_800CDA7C_main[pad] |= 0x8000;
                 for (i = 0; i < 4; i++) {
-                    if (D_8010AF84_treadmill_grill[i] != 1)
+                    if (treadmillGrill_OutF[i] != 1)
                         if (i != player) {
                             other = D_800EC598_minigame[i];
                             x = other->trans.x - obj->trans.x;
                             z = other->trans.z - obj->trans.z;
-                            if (HuSqrtf(x * x + z * z) < 2.0f * work->unk48) {
+                            if (HuSqrtf(x * x + z * z) < 2.0f * work->radius) {
                                 D_800D5558_main[pad] |= 0x2000;
                             }
                         }
                 }
             } else {
-                D_8010B118_treadmill_grill[player]++;
+                treadmillGrill_ComTimer[player]++;
                 x = obj->trans.x;
                 z = obj->trans.z;
-                if (D_8010B0F8_treadmill_grill[player] == 4) {
-                    f = stage->trans.x + sw->unkA0 + margin;
-                    maxX = stage->trans.x + sw->unkA8 - margin;
-                    minZ = stage->trans.z + sw->unkA4 + 200.0f;
-                    maxZ = stage->trans.z + sw->unkAC - 200.0f;
-                } else if (D_8010B0F8_treadmill_grill[player] == 8) {
-                    f = stage->trans.x + sw->unkA0 + margin;
-                    maxX = stage->trans.x + sw->unkA8 - margin;
-                    minZ = stage->trans.z + sw->unkA4 + 300.0f;
-                    maxZ = stage->trans.z + sw->unkAC - 300.0;
+                if (treadmillGrill_ComAction[player] == 4) {
+                    f = stage->trans.x + sw->minX + margin;
+                    maxX = stage->trans.x + sw->maxX - margin;
+                    minZ = stage->trans.z + sw->minZ + 200.0f;
+                    maxZ = stage->trans.z + sw->maxZ - 200.0f;
+                } else if (treadmillGrill_ComAction[player] == 8) {
+                    f = stage->trans.x + sw->minX + margin;
+                    maxX = stage->trans.x + sw->maxX - margin;
+                    minZ = stage->trans.z + sw->minZ + 300.0f;
+                    maxZ = stage->trans.z + sw->maxZ - 300.0;
                 } else {
-                    f = stage->trans.x + sw->unkA0 + 200.0f;
-                    maxX = stage->trans.x + sw->unkA8 - 200.0f;
-                    minZ = stage->trans.z + sw->unkA4 + 200.0f;
-                    maxZ = stage->trans.z + sw->unkAC - 200.0f;
+                    f = stage->trans.x + sw->minX + 200.0f;
+                    maxX = stage->trans.x + sw->maxX - 200.0f;
+                    minZ = stage->trans.z + sw->minZ + 200.0f;
+                    maxZ = stage->trans.z + sw->maxZ - 200.0f;
                 }
                 dir = 0;
                 if (x < f) {
-                    D_800CBB6E_main[pad] = D_8010B0E8_treadmill_grill[diff] * 60.0f;
+                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[diff] * 60.0f;
                     dir = 4;
-                    D_8010B2E0_treadmill_grill[player][0] = D_800CBB6E_main[pad];
+                    treadmillGrill_ComStick[player][0] = D_800CBB6E_main[pad];
                 } else if (maxX < x) {
-                    D_800CBB6E_main[pad] = D_8010B0E8_treadmill_grill[diff] * -60.0f;
+                    D_800CBB6E_main[pad] = treadmillGrill_ComStickScale[diff] * -60.0f;
                     dir = 4;
-                    D_8010B2E0_treadmill_grill[player][0] = D_800CBB6E_main[pad];
+                    treadmillGrill_ComStick[player][0] = D_800CBB6E_main[pad];
                 }
                 if (z < minZ) {
-                    D_800D20A1_main[pad] = D_8010B0E8_treadmill_grill[diff] * -60.0f;
+                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[diff] * -60.0f;
                     dir = 8;
-                    D_8010B2E0_treadmill_grill[player][1] = D_800D20A1_main[pad];
+                    treadmillGrill_ComStick[player][1] = D_800D20A1_main[pad];
                 } else if (maxZ < z) {
-                    D_800D20A1_main[pad] = D_8010B0E8_treadmill_grill[diff] * 60.0f;
+                    D_800D20A1_main[pad] = treadmillGrill_ComStickScale[diff] * 60.0f;
                     dir = 8;
-                    D_8010B2E0_treadmill_grill[player][1] = D_800D20A1_main[pad];
+                    treadmillGrill_ComStick[player][1] = D_800D20A1_main[pad];
                 }
                 if (dir != 0) {
-                    D_8010B0F8_treadmill_grill[player] = dir;
-                    if (D_8010B118_treadmill_grill[player] > 60) {
-                        f = D_8010B108_treadmill_grill[diff] / 4.0f;
+                    treadmillGrill_ComAction[player] = dir;
+                    if (treadmillGrill_ComTimer[player] > 60) {
+                        f = treadmillGrill_ComChance[diff] / 4.0f;
                         if ((f32)(rand8() & 0xFF) <= f) {
                             D_800D5558_main[pad] |= 0x8000;
-                            D_8010B0F8_treadmill_grill[player] = 0x20;
-                            D_8010B118_treadmill_grill[player] = 0;
+                            treadmillGrill_ComAction[player] = 0x20;
+                            treadmillGrill_ComTimer[player] = 0;
                         }
                     }
                 } else {
                     best = 2000.0f;
                     bestIdx = -1;
                     for (i = 0; i < 3; i++) {
-                        if (D_8010B030_treadmill_grill[i] == 0) {
-                            x = obj->trans.x - D_8010B000_treadmill_grill[i].x;
-                            dy = obj->trans.y - D_8010B000_treadmill_grill[i].y;
-                            z = obj->trans.z - D_8010B000_treadmill_grill[i].z;
+                        if (treadmillGrill_CreatureOffF[i] == 0) {
+                            x = obj->trans.x - treadmillGrill_CreaturePos[i].x;
+                            dy = obj->trans.y - treadmillGrill_CreaturePos[i].y;
+                            z = obj->trans.z - treadmillGrill_CreaturePos[i].z;
                             dy = HuSqrtf(x * x + dy * dy + z * z);
                             if (dy < best) {
                                 best = dy;
@@ -831,20 +609,20 @@ void func_80107798_treadmill_grill(omObjData *obj) {
                             }
                         }
                     }
-                    if (best < work->unk48 + 40.0f + 200.0f) {
+                    if (best < work->radius + 40.0f + 200.0f) {
                         bestAng = -1.0f;
                         ang2 = -1.0f;
                         best = 10.0f;
                         dist2 = 10.0f;
                         for (f = 0.0f; f < 360.0f; f += 60.0f) {
-                            x = sindf(f) * (work->unk48 + 40.0f + 200.0f) + obj->trans.x;
-                            z = cosdf(f) * (work->unk48 + 40.0f + 200.0f) + obj->trans.z;
-                            if (func_8010AA2C_treadmill_grill(x, z) != -1) {
+                            x = sindf(f) * (work->radius + 40.0f + 200.0f) + obj->trans.x;
+                            z = cosdf(f) * (work->radius + 40.0f + 200.0f) + obj->trans.z;
+                            if (treadmillGrill_GetLaneAt(x, z) != -1) {
                                 for (j = 0; j < 3; j++) {
-                                    dx = x - D_8010B000_treadmill_grill[j].x;
-                                    dz = z - D_8010B000_treadmill_grill[j].z;
+                                    dx = x - treadmillGrill_CreaturePos[j].x;
+                                    dz = z - treadmillGrill_CreaturePos[j].z;
                                     dy = HuSqrtf(dx * dx + dz * dz);
-                                    if (dy < work->unk48 + 40.0f + 200.0f) {
+                                    if (dy < work->radius + 40.0f + 200.0f) {
                                         ang2 = -1.0f;
                                         dist2 = 10.0f;
                                         break;
@@ -864,20 +642,20 @@ void func_80107798_treadmill_grill(omObjData *obj) {
                             v.x = sindf(bestAng);
                             v.z = cosdf(bestAng);
                         } else {
-                            v.x = obj->trans.x - D_8010B000_treadmill_grill[bestIdx].x;
-                            v.y = obj->trans.y - D_8010B000_treadmill_grill[bestIdx].y;
-                            v.z = obj->trans.z - D_8010B000_treadmill_grill[bestIdx].z;
+                            v.x = obj->trans.x - treadmillGrill_CreaturePos[bestIdx].x;
+                            v.y = obj->trans.y - treadmillGrill_CreaturePos[bestIdx].y;
+                            v.z = obj->trans.z - treadmillGrill_CreaturePos[bestIdx].z;
                             HuVecNormalizeCheck(&v);
                         }
-                        D_800CBB6E_main[pad] = v.x * 60.0f * D_8010B0E8_treadmill_grill[diff];
-                        D_800D20A1_main[pad] = -v.z * 60.0f * D_8010B0E8_treadmill_grill[diff];
-                        D_8010B0F8_treadmill_grill[player] = 2;
+                        D_800CBB6E_main[pad] = v.x * 60.0f * treadmillGrill_ComStickScale[diff];
+                        D_800D20A1_main[pad] = -v.z * 60.0f * treadmillGrill_ComStickScale[diff];
+                        treadmillGrill_ComAction[player] = 2;
                     } else {
                         bestIdx = -1;
                         best = 2000.0f;
-                        if (D_8010B108_treadmill_grill[diff] >= (rand8() & 0xFF)) {
+                        if (treadmillGrill_ComChance[diff] >= (rand8() & 0xFF)) {
                             for (i = 0; i < 4; i++) {
-                                if (D_8010AF84_treadmill_grill[i] != 1)
+                                if (treadmillGrill_OutF[i] != 1)
                                     if (i != player) {
                                         other = D_800EC598_minigame[i];
                                         x = obj->trans.x - other->trans.x;
@@ -888,11 +666,11 @@ void func_80107798_treadmill_grill(omObjData *obj) {
                                             best = dy;
                                             bestIdx = i;
                                         }
-                                        if (dy < 2.0f * work->unk48 + 80.0f) {
-                                            rot = work->unk3C;
+                                        if (dy < 2.0f * work->radius + 80.0f) {
+                                            rot = work->dir;
                                             if (MgDirDot(x, z, sindf(rot), cosdf(rot)) < -0.8f) {
                                                 D_800D5558_main[pad] = 0x4000;
-                                                D_8010B0F8_treadmill_grill[player] = 0x10;
+                                                treadmillGrill_ComAction[player] = 0x10;
                                                 break;
                                             }
                                         }
@@ -904,28 +682,28 @@ void func_80107798_treadmill_grill(omObjData *obj) {
                                 v.y = 0.0f;
                                 v.z = obj->trans.z - other->trans.z;
                                 HuVecNormalizeCheck(&v);
-                                D_800CBB6E_main[pad] = -v.x * 60.0f * D_8010B0E8_treadmill_grill[diff];
-                                D_800D20A1_main[pad] = v.z * 60.0f * D_8010B0E8_treadmill_grill[diff];
-                                D_8010B0F8_treadmill_grill[player] = 0x10;
+                                D_800CBB6E_main[pad] = -v.x * 60.0f * treadmillGrill_ComStickScale[diff];
+                                D_800D20A1_main[pad] = v.z * 60.0f * treadmillGrill_ComStickScale[diff];
+                                treadmillGrill_ComAction[player] = 0x10;
                             }
                         }
-                        switch (D_8010B0F8_treadmill_grill[player]) {
+                        switch (treadmillGrill_ComAction[player]) {
                             case 4:
                             case 8:
-                                if (D_8010B118_treadmill_grill[player] > 60) {
-                                    f = D_8010B108_treadmill_grill[diff] / 4.0f;
+                                if (treadmillGrill_ComTimer[player] > 60) {
+                                    f = treadmillGrill_ComChance[diff] / 4.0f;
                                     if ((f32)(rand8() & 0xFF) <= f) {
                                         D_800D5558_main[pad] |= 0x8000;
-                                        D_8010B0F8_treadmill_grill[player] = 0x20;
-                                        D_8010B118_treadmill_grill[player] = 0;
+                                        treadmillGrill_ComAction[player] = 0x20;
+                                        treadmillGrill_ComTimer[player] = 0;
                                     }
                                 }
-                                D_8010B118_treadmill_grill[player]++;
+                                treadmillGrill_ComTimer[player]++;
                                 break;
                             default:
-                                D_8010B2E0_treadmill_grill[player][0] = 0;
-                                D_8010B2E0_treadmill_grill[player][1] = 0;
-                                D_8010B118_treadmill_grill[player]++;
+                                treadmillGrill_ComStick[player][0] = 0;
+                                treadmillGrill_ComStick[player][1] = 0;
+                                treadmillGrill_ComTimer[player]++;
                                 break;
                         }
                     }
@@ -935,81 +713,86 @@ void func_80107798_treadmill_grill(omObjData *obj) {
     }
 }
 
-void func_801084B4_treadmill_grill(omObjData *obj) {
+// Places player 1 at a random start.
+void treadmillGrill_InitPlayer1(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[0].chr;
-    s32 b = D_800A1790_main[chr][0];
-    s32 a = D_800A178C_main[chr][0];
+    s32 modelFile = D_800A1790_main[chr][0];
+    s32 dirFile = D_800A178C_main[chr][0];
 
-    func_80106DA0_treadmill_grill(obj, a, b, 0, 0, 250.0f, -500.0f);
+    treadmillGrill_InitPlayer(obj, dirFile, modelFile, 0, 0, 250.0f, -500.0f);
     ext = obj->data;
     i = rand8() & 3;
-    obj->trans.x = D_8010AFB0_treadmill_grill[i].x;
-    obj->trans.y = D_8010AFB0_treadmill_grill[i].y;
-    obj->trans.z = D_8010AFB0_treadmill_grill[i].z;
-    D_8010AFB0_treadmill_grill[i].x = D_8010AFB0_treadmill_grill[i].y = D_8010AFB0_treadmill_grill[i].z = 0.0f;
+    obj->trans.x = treadmillGrill_StartPositions[i].x;
+    obj->trans.y = treadmillGrill_StartPositions[i].y;
+    obj->trans.z = treadmillGrill_StartPositions[i].z;
+    treadmillGrill_StartPositions[i].x = treadmillGrill_StartPositions[i].y = treadmillGrill_StartPositions[i].z = 0.0f;
     ext->rotY = i * 90.0f + 135.0f;
 }
 
-void func_801085D8_treadmill_grill(omObjData *obj) {
+// Places player 2 at a free start.
+void treadmillGrill_InitPlayer2(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[1].chr;
-    s32 b = D_800A1790_main[chr][0];
-    s32 a = D_800A178C_main[chr][0];
+    s32 modelFile = D_800A1790_main[chr][0];
+    s32 dirFile = D_800A178C_main[chr][0];
 
-    func_80106DA0_treadmill_grill(obj, a, b, 1, 0, 250.0f, -300.0f);
+    treadmillGrill_InitPlayer(obj, dirFile, modelFile, 1, 0, 250.0f, -300.0f);
     ext = obj->data;
     do {
         i = rand8() & 3;
-    } while (D_8010AFB0_treadmill_grill[i].x == 0.0f);
-    obj->trans.x = D_8010AFB0_treadmill_grill[i].x;
-    obj->trans.y = D_8010AFB0_treadmill_grill[i].y;
-    obj->trans.z = D_8010AFB0_treadmill_grill[i].z;
-    D_8010AFB0_treadmill_grill[i].x = D_8010AFB0_treadmill_grill[i].y = D_8010AFB0_treadmill_grill[i].z = 0.0f;
+    } while (treadmillGrill_StartPositions[i].x == 0.0f);
+    obj->trans.x = treadmillGrill_StartPositions[i].x;
+    obj->trans.y = treadmillGrill_StartPositions[i].y;
+    obj->trans.z = treadmillGrill_StartPositions[i].z;
+    treadmillGrill_StartPositions[i].x = treadmillGrill_StartPositions[i].y = treadmillGrill_StartPositions[i].z = 0.0f;
     ext->rotY = i * 90.0f + 135.0f;
 }
 
-void func_80108730_treadmill_grill(omObjData *obj) {
+// Places player 3 at a free start.
+void treadmillGrill_InitPlayer3(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[2].chr;
-    s32 b = D_800A1790_main[chr][0];
-    s32 a = D_800A178C_main[chr][0];
+    s32 modelFile = D_800A1790_main[chr][0];
+    s32 dirFile = D_800A178C_main[chr][0];
 
-    func_80106DA0_treadmill_grill(obj, a, b, 2, 0, 250.0f, -300.0f);
+    treadmillGrill_InitPlayer(obj, dirFile, modelFile, 2, 0, 250.0f, -300.0f);
     ext = obj->data;
     do {
         i = rand8() & 3;
-    } while (D_8010AFB0_treadmill_grill[i].x == 0.0f);
-    obj->trans.x = D_8010AFB0_treadmill_grill[i].x;
-    obj->trans.y = D_8010AFB0_treadmill_grill[i].y;
-    obj->trans.z = D_8010AFB0_treadmill_grill[i].z;
-    D_8010AFB0_treadmill_grill[i].x = D_8010AFB0_treadmill_grill[i].y = D_8010AFB0_treadmill_grill[i].z = 0.0f;
+    } while (treadmillGrill_StartPositions[i].x == 0.0f);
+    obj->trans.x = treadmillGrill_StartPositions[i].x;
+    obj->trans.y = treadmillGrill_StartPositions[i].y;
+    obj->trans.z = treadmillGrill_StartPositions[i].z;
+    treadmillGrill_StartPositions[i].x = treadmillGrill_StartPositions[i].y = treadmillGrill_StartPositions[i].z = 0.0f;
     ext->rotY = i * 90.0f + 135.0f;
 }
 
-void func_80108888_treadmill_grill(omObjData *obj) {
+// Places player 4 at a free start.
+void treadmillGrill_InitPlayer4(omObjData *obj) {
     TreadmillExtra *ext;
     s32 i;
     s32 chr = GwPlayer[3].chr;
-    s32 b = D_800A1790_main[chr][0];
-    s32 a = D_800A178C_main[chr][0];
+    s32 modelFile = D_800A1790_main[chr][0];
+    s32 dirFile = D_800A178C_main[chr][0];
 
-    func_80106DA0_treadmill_grill(obj, a, b, 3, 0, 250.0f, -300.0f);
+    treadmillGrill_InitPlayer(obj, dirFile, modelFile, 3, 0, 250.0f, -300.0f);
     ext = obj->data;
     do {
         i = rand8() & 3;
-    } while (D_8010AFB0_treadmill_grill[i].x == 0.0f);
-    obj->trans.x = D_8010AFB0_treadmill_grill[i].x;
-    obj->trans.y = D_8010AFB0_treadmill_grill[i].y;
-    obj->trans.z = D_8010AFB0_treadmill_grill[i].z;
-    D_8010AFB0_treadmill_grill[i].x = D_8010AFB0_treadmill_grill[i].y = D_8010AFB0_treadmill_grill[i].z = 0.0f;
+    } while (treadmillGrill_StartPositions[i].x == 0.0f);
+    obj->trans.x = treadmillGrill_StartPositions[i].x;
+    obj->trans.y = treadmillGrill_StartPositions[i].y;
+    obj->trans.z = treadmillGrill_StartPositions[i].z;
+    treadmillGrill_StartPositions[i].x = treadmillGrill_StartPositions[i].y = treadmillGrill_StartPositions[i].z = 0.0f;
     ext->rotY = i * 90.0f + 135.0f;
 }
 
-void func_801089E0_treadmill_grill(void) {
+// Creates three belt creatures and thirteen edge creatures.
+void treadmillGrill_LoadCreatureModels(void) {
     u8 *data;
     u16 anim;
     s32 i;
@@ -1018,10 +801,10 @@ void func_801089E0_treadmill_grill(void) {
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
     data = DataRead(0xA008A);
-    D_8010B310_treadmill_grill[0] = Hu3DModelCreate(data, 0xAC1);
-    anim = HmfAnimRead(HmfModelData[D_8010B310_treadmill_grill[0]].hmf, 0xA008C, "c201n_00_DEF");
-    Hu3DModelRemakeStatic(D_8010B310_treadmill_grill[0]);
-    Hu3DModelDynamicFree(D_8010B310_treadmill_grill[0]);
+    treadmillGrill_CreatureModels[0] = Hu3DModelCreate(data, 0xAC1);
+    anim = HmfAnimRead(HmfModelData[treadmillGrill_CreatureModels[0]].hmf, 0xA008C, "c201n_00_DEF");
+    Hu3DModelRemakeStatic(treadmillGrill_CreatureModels[0]);
+    Hu3DModelDynamicFree(treadmillGrill_CreatureModels[0]);
     for (i = 1; i < 3; i++) {
         s32 id = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0xAC1);
 
@@ -1029,14 +812,14 @@ void func_801089E0_treadmill_grill(void) {
         HmfAnimLink(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
         Hu3DModelRemakeStatic(id);
         Hu3DModelDynamicFree(id);
-        D_8010B310_treadmill_grill[i] = model;
+        treadmillGrill_CreatureModels[i] = model;
     }
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA008A);
-    D_8010B310_treadmill_grill[i] = Hu3DModelCreate(data, 0xAC1);
-    anim = HmfAnimRead(HmfModelData[D_8010B310_treadmill_grill[i]].hmf, 0xA008D, "c201n_00_DEF");
-    Hu3DModelRemakeStatic(D_8010B310_treadmill_grill[i]);
-    Hu3DModelDynamicFree(D_8010B310_treadmill_grill[i]);
+    treadmillGrill_CreatureModels[i] = Hu3DModelCreate(data, 0xAC1);
+    anim = HmfAnimRead(HmfModelData[treadmillGrill_CreatureModels[i]].hmf, 0xA008D, "c201n_00_DEF");
+    Hu3DModelRemakeStatic(treadmillGrill_CreatureModels[i]);
+    Hu3DModelDynamicFree(treadmillGrill_CreatureModels[i]);
     for (i++; i < 16; i++) {
         s32 id = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0xAC1);
 
@@ -1044,50 +827,49 @@ void func_801089E0_treadmill_grill(void) {
         HmfAnimLink(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
         Hu3DModelRemakeStatic(id);
         Hu3DModelDynamicFree(id);
-        D_8010B310_treadmill_grill[i] = model;
+        treadmillGrill_CreatureModels[i] = model;
     }
     HuMemMemoryFreePerm(data);
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
 }
 
-extern s32 D_8010B128_treadmill_grill[][4];
-extern f32 D_8010B168_treadmill_grill[];
-
-void func_80108C64_treadmill_grill(omObjData *obj, f32 x, f32 y, f32 z) {
+// Grows and ends the dust puffs started behind a player.
+void treadmillGrill_UpdateDust(omObjData *obj, f32 x, f32 y, f32 z) {
     s32 row;
     s32 i;
     f32 scale;
 
-    row = ((TGPlayerWork *)obj->data)->unk59;
+    row = ((TGPlayerWork *)obj->data)->player;
     for (i = 0; i < 4; i++) {
-        if (D_8010B128_treadmill_grill[row][i] >= 0) {
-            if (D_8010B128_treadmill_grill[row][i] == 0) {
+        if (treadmillGrill_DustFrames[row][i] >= 0) {
+            if (treadmillGrill_DustFrames[row][i] == 0) {
                 Hu3DModelPosSet(obj->model[i + 10], x, y + 30.0f, z);
                 Hu3DModelAttrChange(obj->model[i + 10], 4, 0);
             }
-            if (D_8010B128_treadmill_grill[row][i] < 8) {
-                scale = D_8010B168_treadmill_grill[D_8010B128_treadmill_grill[row][i] / 2];
+            if (treadmillGrill_DustFrames[row][i] < 8) {
+                scale = treadmillGrill_DustScales[treadmillGrill_DustFrames[row][i] / 2];
                 Hu3DModelScaleSet(obj->model[i + 10], scale, scale, 1.0f);
             }
-            if (D_8010B128_treadmill_grill[row][i] >= 8) {
-                D_8010B128_treadmill_grill[row][i] = -1;
+            if (treadmillGrill_DustFrames[row][i] >= 8) {
+                treadmillGrill_DustFrames[row][i] = -1;
             }
         }
-        D_8010B128_treadmill_grill[row][i]++;
+        treadmillGrill_DustFrames[row][i]++;
     }
 }
 
-void func_80108DE0_treadmill_grill(omObjData *obj) {
-    TreadmillPoseWork *work;
+// Sets up one creature on the edge.
+void treadmillGrill_InitRimObj(omObjData *obj) {
+    TreadmillRimWork *work;
     s32 i;
 
-    obj->data = HuMemAllocTag(sizeof(TreadmillPoseWork), 0x7918);
-    memset(obj->data, 0, sizeof(TreadmillPoseWork));
+    obj->data = HuMemAllocTag(sizeof(TreadmillRimWork), 0x7918);
+    memset(obj->data, 0, sizeof(TreadmillRimWork));
     work = obj->data;
     obj->model[1] = 0;
-    obj->model[0] = D_8010B310_treadmill_grill[D_8010AF80_treadmill_grill++];
-    obj->func = func_80108FCC_treadmill_grill;
+    obj->model[0] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
+    obj->func = treadmillGrill_UpdateRimObj;
     work->unk44 = 0.3f;
     work->unk48 = 60.0f;
     work->unk34 = 150.0f;
@@ -1102,32 +884,34 @@ void func_80108DE0_treadmill_grill(omObjData *obj) {
     for (i = 0; i < 9; i++) {
         work->unk84[i] = 0;
     }
-    work->index = D_8010B178_treadmill_grill;
+    work->index = treadmillGrill_RimNum;
     MgPlayerHitFlagSet(obj, 0, 2);
     MgPlayerHitFlagSet(obj, 1, 2);
-    obj->trans.x = sindf(D_8010B178_treadmill_grill * 36.0f) * 450.0f;
+    obj->trans.x = sindf(treadmillGrill_RimNum * 36.0f) * 450.0f;
     obj->trans.y = 500.0f;
-    obj->trans.z = cosdf(D_8010B178_treadmill_grill * 36.0f) * 450.0f + -512.0f;
+    obj->trans.z = cosdf(treadmillGrill_RimNum * 36.0f) * 450.0f + -512.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.0f;
-    D_8010B178_treadmill_grill++;
+    treadmillGrill_RimNum++;
 }
 
-void func_80108FCC_treadmill_grill(omObjData *obj) {
+// Moves an edge creature along the edge and makes it pulse.
+void treadmillGrill_UpdateRimObj(omObjData *obj) {
     omObjData *player = D_800EC1C0_minigame[1];
-    TreadmillPoseWork *work = obj->data;
+    TreadmillRimWork *work = obj->data;
     f32 scale;
 
     if (MgFlowStateGet() == 2) {
-        obj->trans.x = D_8010B378_treadmill_grill[work->index].x;
-        obj->trans.y = D_8010B378_treadmill_grill[work->index].y;
-        obj->trans.z = D_8010B378_treadmill_grill[work->index].z;
+        obj->trans.x = treadmillGrill_RimPositions[work->index].x;
+        obj->trans.y = treadmillGrill_RimPositions[work->index].y;
+        obj->trans.z = treadmillGrill_RimPositions[work->index].z;
         obj->rot.y = atan2df(player->trans.x - obj->trans.x, player->trans.z - obj->trans.z);
-        scale = sindf(D_8010AFAC_treadmill_grill * 5.0f + work->index * 30) * 0.3f + 2.2f;
+        scale = sindf(treadmillGrill_RimPhase * 5.0f + work->index * 30) * 0.3f + 2.2f;
         obj->scale.x = obj->scale.y = obj->scale.z = scale;
     }
 }
 
-void func_80109108_treadmill_grill(omObjData *obj) {
+// Spreads the edge creatures around the stage for the current width.
+void treadmillGrill_SetRimPositions(omObjData *obj) {
     Vec dir;
     s32 i;
     s32 n = 0;
@@ -1136,37 +920,37 @@ void func_80109108_treadmill_grill(omObjData *obj) {
     f32 dist;
     f32 width;
 
-    width = 2.0f * (D_8010AF8C_treadmill_grill[0] + 600.0f) + 2000.0f;
+    width = 2.0f * (treadmillGrill_Widths[0] + 600.0f) + 2000.0f;
     step = width / ((u16)D_800EC1B8_minigame - 1);
-    D_8010B330_treadmill_grill[0].x = sindf(D_8010AFAC_treadmill_grill) * (step / 2.0f) + obj->trans.x + 0.0f;
-    D_8010B330_treadmill_grill[0].y = 50.0f;
-    D_8010B330_treadmill_grill[0].z = 350.0f;
-    D_8010B330_treadmill_grill[1].x = D_8010AF8C_treadmill_grill[0] / 2.0f + obj->trans.x + 180.0f;
-    D_8010B330_treadmill_grill[1].y = 50.0f;
-    D_8010B330_treadmill_grill[1].z = 350.0f;
-    D_8010B330_treadmill_grill[2].x = D_8010AF8C_treadmill_grill[0] / 2.0f + obj->trans.x + 180.0f;
-    D_8010B330_treadmill_grill[2].y = 50.0f;
-    D_8010B330_treadmill_grill[2].z = -1150.0f;
-    D_8010B330_treadmill_grill[3].x = obj->trans.x - D_8010AF8C_treadmill_grill[0] / 2.0f - 180.0f;
-    D_8010B330_treadmill_grill[3].y = 50.0f;
-    D_8010B330_treadmill_grill[3].z = -1150.0f;
-    D_8010B330_treadmill_grill[4].x = obj->trans.x - D_8010AF8C_treadmill_grill[0] / 2.0f - 180.0f;
-    D_8010B330_treadmill_grill[4].y = 50.0f;
-    D_8010B330_treadmill_grill[4].z = 350.0f;
-    D_8010B330_treadmill_grill[5].x = D_8010B330_treadmill_grill[0].x;
-    D_8010B330_treadmill_grill[5].y = 50.0f;
-    D_8010B330_treadmill_grill[5].z = 350.0f;
+    treadmillGrill_RimPath[0].x = sindf(treadmillGrill_RimPhase) * (step / 2.0f) + obj->trans.x + 0.0f;
+    treadmillGrill_RimPath[0].y = 50.0f;
+    treadmillGrill_RimPath[0].z = 350.0f;
+    treadmillGrill_RimPath[1].x = treadmillGrill_Widths[0] / 2.0f + obj->trans.x + 180.0f;
+    treadmillGrill_RimPath[1].y = 50.0f;
+    treadmillGrill_RimPath[1].z = 350.0f;
+    treadmillGrill_RimPath[2].x = treadmillGrill_Widths[0] / 2.0f + obj->trans.x + 180.0f;
+    treadmillGrill_RimPath[2].y = 50.0f;
+    treadmillGrill_RimPath[2].z = -1150.0f;
+    treadmillGrill_RimPath[3].x = obj->trans.x - treadmillGrill_Widths[0] / 2.0f - 180.0f;
+    treadmillGrill_RimPath[3].y = 50.0f;
+    treadmillGrill_RimPath[3].z = -1150.0f;
+    treadmillGrill_RimPath[4].x = obj->trans.x - treadmillGrill_Widths[0] / 2.0f - 180.0f;
+    treadmillGrill_RimPath[4].y = 50.0f;
+    treadmillGrill_RimPath[4].z = 350.0f;
+    treadmillGrill_RimPath[5].x = treadmillGrill_RimPath[0].x;
+    treadmillGrill_RimPath[5].y = 50.0f;
+    treadmillGrill_RimPath[5].z = 350.0f;
     t = 0.0f;
     for (i = 0; i < 5; i++) {
-        dir.x = D_8010B330_treadmill_grill[i + 1].x - D_8010B330_treadmill_grill[i].x;
-        dir.y = D_8010B330_treadmill_grill[i + 1].y - D_8010B330_treadmill_grill[i].y;
-        dir.z = D_8010B330_treadmill_grill[i + 1].z - D_8010B330_treadmill_grill[i].z;
+        dir.x = treadmillGrill_RimPath[i + 1].x - treadmillGrill_RimPath[i].x;
+        dir.y = treadmillGrill_RimPath[i + 1].y - treadmillGrill_RimPath[i].y;
+        dir.z = treadmillGrill_RimPath[i + 1].z - treadmillGrill_RimPath[i].z;
         dist = HuSqrtf(dir.x * dir.x + dir.z * dir.z);
         HuVecNormalizeCheck(&dir);
         do {
-            D_8010B378_treadmill_grill[n].x = t * dir.x + D_8010B330_treadmill_grill[i].x;
-            D_8010B378_treadmill_grill[n].y = t * dir.y + D_8010B330_treadmill_grill[i].y;
-            D_8010B378_treadmill_grill[n].z = t * dir.z + D_8010B330_treadmill_grill[i].z;
+            treadmillGrill_RimPositions[n].x = t * dir.x + treadmillGrill_RimPath[i].x;
+            treadmillGrill_RimPositions[n].y = t * dir.y + treadmillGrill_RimPath[i].y;
+            treadmillGrill_RimPositions[n].z = t * dir.z + treadmillGrill_RimPath[i].z;
             t += step;
             n++;
         } while (t < dist);
@@ -1174,81 +958,73 @@ void func_80109108_treadmill_grill(omObjData *obj) {
     }
 }
 
-void func_801093E0_treadmill_grill(omObjData *obj, s32 lane) {
+// Does nothing.
+void treadmillGrill_EmptyLaneHook(omObjData *obj, s32 lane) {
 }
 
-typedef struct TreadmillPos {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 z;
-} TreadmillPos; // sizeof 8
-extern TreadmillPos D_8010AFE0_treadmill_grill[];
-extern f32 D_8010B1E0_treadmill_grill[];
-extern f32 D_8010B1F0_treadmill_grill[];
-extern f32 D_8010B200_treadmill_grill[];
-extern s32 D_8010B210_treadmill_grill[];
-f32 HuAngleWrap(f32);
-
-f32 func_801093E8_treadmill_grill(s32 i, omObjData *obj) {
+// Steers one belt creature and returns its heading.
+f32 treadmillGrill_UpdateWander(s32 i, omObjData *obj) {
     f32 angle;
     f32 speed;
 
-    if (D_8010AFE0_treadmill_grill[i].z < 0.0f && D_8010AFE0_treadmill_grill[i].z > -900.0f) {
-        if (D_8010B210_treadmill_grill[i] == 0) {
-            D_8010B1F0_treadmill_grill[i] = rand8() / 100.0f;
-            D_8010B200_treadmill_grill[i] = rand8() / 100.0f + 1.0f;
-            D_8010B210_treadmill_grill[i] = (rand8() >> 3) + 90;
+    if (treadmillGrill_CreatureLoopPos[i].z < 0.0f && treadmillGrill_CreatureLoopPos[i].z > -900.0f) {
+        if (treadmillGrill_CreatureTimer[i] == 0) {
+            treadmillGrill_CreatureTurn[i] = rand8() / 100.0f;
+            treadmillGrill_CreatureSpeed[i] = rand8() / 100.0f + 1.0f;
+            treadmillGrill_CreatureTimer[i] = (rand8() >> 3) + 90;
         }
-        if (D_8010B1F0_treadmill_grill[i] > 0.0f) {
-            D_8010B1F0_treadmill_grill[i] -= 0.05f;
+        if (treadmillGrill_CreatureTurn[i] > 0.0f) {
+            treadmillGrill_CreatureTurn[i] -= 0.05f;
         }
-        D_8010B210_treadmill_grill[i]--;
+        treadmillGrill_CreatureTimer[i]--;
     } else {
-        if (D_8010AFE0_treadmill_grill[i].z >= 0.0f) {
-            if (D_8010B1E0_treadmill_grill[i] > 210.0f) {
-                D_8010B1F0_treadmill_grill[i] = -2.0f;
-                D_8010B200_treadmill_grill[i] -= 0.2f;
-                if (D_8010B200_treadmill_grill[i] < 0.0f) {
-                    D_8010B200_treadmill_grill[i] = 0.0f;
+        if (treadmillGrill_CreatureLoopPos[i].z >= 0.0f) {
+            if (treadmillGrill_CreatureHeading[i] > 210.0f) {
+                treadmillGrill_CreatureTurn[i] = -2.0f;
+                treadmillGrill_CreatureSpeed[i] -= 0.2f;
+                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
+                    treadmillGrill_CreatureSpeed[i] = 0.0f;
                 }
-            } else if (D_8010B1E0_treadmill_grill[i] < 150.0f) {
-                D_8010B1F0_treadmill_grill[i] = 2.0f;
-                D_8010B200_treadmill_grill[i] -= 0.2f;
-                if (D_8010B200_treadmill_grill[i] < 0.0f) {
-                    D_8010B200_treadmill_grill[i] = 0.0f;
+            } else if (treadmillGrill_CreatureHeading[i] < 150.0f) {
+                treadmillGrill_CreatureTurn[i] = 2.0f;
+                treadmillGrill_CreatureSpeed[i] -= 0.2f;
+                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
+                    treadmillGrill_CreatureSpeed[i] = 0.0f;
                 }
             } else {
-                D_8010B1F0_treadmill_grill[i] = 0.0f;
-                D_8010B200_treadmill_grill[i] = 2.0f;
+                treadmillGrill_CreatureTurn[i] = 0.0f;
+                treadmillGrill_CreatureSpeed[i] = 2.0f;
             }
-        } else if (D_8010AFE0_treadmill_grill[i].z <= -900.0f) {
-            if (D_8010B1E0_treadmill_grill[i] < 330.0f && D_8010B1E0_treadmill_grill[i] > 180.0f) {
-                D_8010B1F0_treadmill_grill[i] = 2.0f;
-                D_8010B200_treadmill_grill[i] -= 0.2f;
-                if (D_8010B200_treadmill_grill[i] < 0.0f) {
-                    D_8010B200_treadmill_grill[i] = 0.0f;
+        } else if (treadmillGrill_CreatureLoopPos[i].z <= -900.0f) {
+            if (treadmillGrill_CreatureHeading[i] < 330.0f && treadmillGrill_CreatureHeading[i] > 180.0f) {
+                treadmillGrill_CreatureTurn[i] = 2.0f;
+                treadmillGrill_CreatureSpeed[i] -= 0.2f;
+                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
+                    treadmillGrill_CreatureSpeed[i] = 0.0f;
                 }
-            } else if (D_8010B1E0_treadmill_grill[i] > 30.0f && D_8010B1E0_treadmill_grill[i] < 180.0f) {
-                D_8010B1F0_treadmill_grill[i] = -2.0f;
-                D_8010B200_treadmill_grill[i] -= 0.2f;
-                if (D_8010B200_treadmill_grill[i] < 0.0f) {
-                    D_8010B200_treadmill_grill[i] = 0.0f;
+            } else if (treadmillGrill_CreatureHeading[i] > 30.0f && treadmillGrill_CreatureHeading[i] < 180.0f) {
+                treadmillGrill_CreatureTurn[i] = -2.0f;
+                treadmillGrill_CreatureSpeed[i] -= 0.2f;
+                if (treadmillGrill_CreatureSpeed[i] < 0.0f) {
+                    treadmillGrill_CreatureSpeed[i] = 0.0f;
                 }
             } else {
-                D_8010B1F0_treadmill_grill[i] = 0.0f;
-                D_8010B200_treadmill_grill[i] = 2.0f;
+                treadmillGrill_CreatureTurn[i] = 0.0f;
+                treadmillGrill_CreatureSpeed[i] = 2.0f;
             }
         }
     }
-    D_8010B1E0_treadmill_grill[i] += D_8010B1F0_treadmill_grill[i];
-    D_8010B1E0_treadmill_grill[i] = HuAngleWrap(D_8010B1E0_treadmill_grill[i]);
-    angle = D_8010B1E0_treadmill_grill[i];
-    speed = D_8010B200_treadmill_grill[i];
-    D_8010AFE0_treadmill_grill[i].x += sindf(angle) * speed;
-    D_8010AFE0_treadmill_grill[i].z += cosdf(angle) * speed;
+    treadmillGrill_CreatureHeading[i] += treadmillGrill_CreatureTurn[i];
+    treadmillGrill_CreatureHeading[i] = HuAngleWrap(treadmillGrill_CreatureHeading[i]);
+    angle = treadmillGrill_CreatureHeading[i];
+    speed = treadmillGrill_CreatureSpeed[i];
+    treadmillGrill_CreatureLoopPos[i].x += sindf(angle) * speed;
+    treadmillGrill_CreatureLoopPos[i].z += cosdf(angle) * speed;
     return angle;
 }
 
-void func_8010980C_treadmill_grill(omObjData *obj) {
+// Carries the belt creatures along and around the ends of the belts.
+void treadmillGrill_UpdateCreatures(omObjData *obj) {
     TreadmillMotion *motion;
     f32 angle;
     f32 length;
@@ -1263,142 +1039,143 @@ void func_8010980C_treadmill_grill(omObjData *obj) {
         return;
     }
     for (i = 0; i < 3; i++) {
-        angle = func_801093E8_treadmill_grill(i, obj);
-        length = D_8010AF8C_treadmill_grill[i] + 100.0f + 200.0f + 200.0f;
-        D_8010AFE0_treadmill_grill[i].x -=
-            D_8010B1B4_treadmill_grill[func_8010AB9C_treadmill_grill(D_8010AFE0_treadmill_grill[i].z)] * 3.125f;
-        if (D_8010AFE0_treadmill_grill[i].x > length) {
-            D_8010AFE0_treadmill_grill[i].x -= length;
+        angle = treadmillGrill_UpdateWander(i, obj);
+        length = treadmillGrill_Widths[i] + 100.0f + 200.0f + 200.0f;
+        treadmillGrill_CreatureLoopPos[i].x -=
+            treadmillGrill_BeltSpeed[treadmillGrill_GetLaneByZ(treadmillGrill_CreatureLoopPos[i].z)] * 3.125f;
+        if (treadmillGrill_CreatureLoopPos[i].x > length) {
+            treadmillGrill_CreatureLoopPos[i].x -= length;
         }
-        if (D_8010AFE0_treadmill_grill[i].x < 0.0f) {
-            D_8010AFE0_treadmill_grill[i].x = length + D_8010AFE0_treadmill_grill[i].x;
+        if (treadmillGrill_CreatureLoopPos[i].x < 0.0f) {
+            treadmillGrill_CreatureLoopPos[i].x = length + treadmillGrill_CreatureLoopPos[i].x;
         }
-        if (D_8010AFE0_treadmill_grill[i].x < 100.0f) {
+        if (treadmillGrill_CreatureLoopPos[i].x < 100.0f) {
             y = 0.0f;
             x = 0.0f;
             rot = 0.0f;
             scale = 1.0f;
-            D_8010B030_treadmill_grill[i] = 1;
-        } else if (D_8010AFE0_treadmill_grill[i].x <= 200.0f) {
-            y = D_8010AFE0_treadmill_grill[i].x;
-            x = -(D_8010AF8C_treadmill_grill[i] + 100.0f) / 2.0f;
+            treadmillGrill_CreatureOffF[i] = 1;
+        } else if (treadmillGrill_CreatureLoopPos[i].x <= 200.0f) {
+            y = treadmillGrill_CreatureLoopPos[i].x;
+            x = -(treadmillGrill_Widths[i] + 100.0f) / 2.0f;
             rot = 90.0f;
             scale = (y - 100.0f) / 100.0f;
-            D_8010B030_treadmill_grill[i] = 1;
-        } else if (D_8010AFE0_treadmill_grill[i].x <= 250.0f) {
-            rot = 90.0f - (D_8010AFE0_treadmill_grill[i].x - 200.0f) / 50.0f * 90.0f;
+            treadmillGrill_CreatureOffF[i] = 1;
+        } else if (treadmillGrill_CreatureLoopPos[i].x <= 250.0f) {
+            rot = 90.0f - (treadmillGrill_CreatureLoopPos[i].x - 200.0f) / 50.0f * 90.0f;
             y = 250.0f - sindf(rot) * 50.0f;
-            x = -(D_8010AF8C_treadmill_grill[i] / 2.0f) + sindf(-rot) * 50.0f;
-            scale = (D_8010AFE0_treadmill_grill[i].x - 200.0f) / 100.0f + 1.0f;
-            D_8010B030_treadmill_grill[i] = 0;
-        } else if (D_8010AFE0_treadmill_grill[i].x < D_8010AF8C_treadmill_grill[i] + 250.0f) {
-            x = -(D_8010AF8C_treadmill_grill[i] + 100.0f) / 2.0f + D_8010AFE0_treadmill_grill[i].x - 250.0f;
+            x = -(treadmillGrill_Widths[i] / 2.0f) + sindf(-rot) * 50.0f;
+            scale = (treadmillGrill_CreatureLoopPos[i].x - 200.0f) / 100.0f + 1.0f;
+            treadmillGrill_CreatureOffF[i] = 0;
+        } else if (treadmillGrill_CreatureLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f) {
+            x = -(treadmillGrill_Widths[i] + 100.0f) / 2.0f + treadmillGrill_CreatureLoopPos[i].x - 250.0f;
             y = 250.0f;
             rot = 0.0f;
             scale = 1.5f;
-            D_8010B030_treadmill_grill[i] = 0;
-        } else if (D_8010AFE0_treadmill_grill[i].x < D_8010AF8C_treadmill_grill[i] + 250.0f + 50.0f) {
-            rot = -((D_8010AFE0_treadmill_grill[i].x - (D_8010AF8C_treadmill_grill[i] + 250.0f)) / 50.0f) * 90.0f;
+            treadmillGrill_CreatureOffF[i] = 0;
+        } else if (treadmillGrill_CreatureLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f + 50.0f) {
+            rot = -((treadmillGrill_CreatureLoopPos[i].x - (treadmillGrill_Widths[i] + 250.0f)) / 50.0f) * 90.0f;
             y = sindf(rot) * 50.0f + 250.0f;
-            x = D_8010AF8C_treadmill_grill[i] / 2.0f + sindf(-rot) * 50.0f;
-            scale = (D_8010AF8C_treadmill_grill[i] + 250.0f + 50.0f - D_8010AFE0_treadmill_grill[i].x) / 100.0f + 1.0f;
-            D_8010B030_treadmill_grill[i] = 0;
-        } else if (D_8010AFE0_treadmill_grill[i].x < D_8010AF8C_treadmill_grill[i] + 250.0f + 50.0f + 100.0f) {
-            y = D_8010AF8C_treadmill_grill[i] + 250.0f + 50.0f + 100.0f - D_8010AFE0_treadmill_grill[i].x + 100.0f;
-            x = (D_8010AF8C_treadmill_grill[i] + 100.0f) / 2.0f;
+            x = treadmillGrill_Widths[i] / 2.0f + sindf(-rot) * 50.0f;
+            scale = (treadmillGrill_Widths[i] + 250.0f + 50.0f - treadmillGrill_CreatureLoopPos[i].x) / 100.0f + 1.0f;
+            treadmillGrill_CreatureOffF[i] = 0;
+        } else if (treadmillGrill_CreatureLoopPos[i].x < treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f) {
+            y = treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f - treadmillGrill_CreatureLoopPos[i].x + 100.0f;
+            x = (treadmillGrill_Widths[i] + 100.0f) / 2.0f;
             rot = -90.0f;
-            scale = (D_8010AF8C_treadmill_grill[i] + 250.0f + 50.0f + 100.0f - D_8010AFE0_treadmill_grill[i].x) / 100.0f;
-            D_8010B030_treadmill_grill[i] = 1;
+            scale = (treadmillGrill_Widths[i] + 250.0f + 50.0f + 100.0f - treadmillGrill_CreatureLoopPos[i].x) / 100.0f;
+            treadmillGrill_CreatureOffF[i] = 1;
         } else {
             y = 0.0f;
             x = 0.0f;
             rot = 0.0f;
             scale = 1.0f;
-            D_8010B030_treadmill_grill[i] = 1;
+            treadmillGrill_CreatureOffF[i] = 1;
         }
         if (y != 0.0f) {
             model = obj->model[i + 10];
             Hu3DModelAttrChange(model, 4, 0);
-            Hu3DModelPosSet(model, x + obj->trans.x, y, D_8010AFE0_treadmill_grill[i].z);
+            Hu3DModelPosSet(model, x + obj->trans.x, y, treadmillGrill_CreatureLoopPos[i].z);
             Hu3DModelRotSet(model, CRot.x, 0.0f, 0.0f);
             Hu3DModelScaleSet(model, scale, scale, scale);
             HuMtxRotXYZF(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
-            motion = Hu3DModelObjGroupGet(model, D_8010B288_treadmill_grill);
+            motion = Hu3DModelObjGroupGet(model, treadmillGrill_EyesPartName);
             motion->unk14 = motion->unk38 = angle;
-            D_8010B220_treadmill_grill += 5.0f;
-            D_8010B220_treadmill_grill = HuAngleWrap(D_8010B220_treadmill_grill);
-            scale = scale * 0.5f + sindf(D_8010B220_treadmill_grill) * 0.3f;
+            treadmillGrill_PulseAngle += 5.0f;
+            treadmillGrill_PulseAngle = HuAngleWrap(treadmillGrill_PulseAngle);
+            scale = scale * 0.5f + sindf(treadmillGrill_PulseAngle) * 0.3f;
             model = obj->model[i + 13];
             Hu3DModelAttrChange(model, 4, 0);
-            Hu3DModelPosSet(model, x + obj->trans.x, y - 3.0f, D_8010AFE0_treadmill_grill[i].z);
+            Hu3DModelPosSet(model, x + obj->trans.x, y - 3.0f, treadmillGrill_CreatureLoopPos[i].z);
             Hu3DModelScaleSet(model, scale, scale, scale);
             HuMtxRotXYZF(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
         } else {
             Hu3DModelAttrChange(obj->model[i + 10], 4, 4);
             Hu3DModelAttrChange(obj->model[i + 13], 4, 4);
         }
-        D_8010B000_treadmill_grill[i].x = x + obj->trans.x;
-        D_8010B000_treadmill_grill[i].y = y;
-        D_8010B000_treadmill_grill[i].z = D_8010AFE0_treadmill_grill[i].z;
+        treadmillGrill_CreaturePos[i].x = x + obj->trans.x;
+        treadmillGrill_CreaturePos[i].y = y;
+        treadmillGrill_CreaturePos[i].z = treadmillGrill_CreatureLoopPos[i].z;
     }
 }
 
-void func_80109FA8_treadmill_grill(omObjData *obj) {
+// Scrolls the belts and runs speed changes, shrinking and carrying.
+void treadmillGrill_UpdateStage(omObjData *obj) {
     omObjData *player;
     TGPlayerWork *work;
     s32 lane;
     s32 i;
 
-    Hu3DModelTexScrollSet(obj->model[0], D_8010B1A4_treadmill_grill[0], 0.0f, 0x20, 0x40);
-    Hu3DModelTexScrollSet(obj->model[1], D_8010B1A4_treadmill_grill[1], 0.0f, 0x20, 0x40);
-    Hu3DModelTexScrollSet(obj->model[2], D_8010B1A4_treadmill_grill[2], 0.0f, 0x20, 0x40);
-    Hu3DModelTexScrollSet(obj->model[3], D_8010B1A4_treadmill_grill[3], 0.0f, 0x20, 0x40);
-    func_8010ACBC_treadmill_grill(obj);
+    Hu3DModelTexScrollSet(obj->model[0], treadmillGrill_BeltScroll[0], 0.0f, 0x20, 0x40);
+    Hu3DModelTexScrollSet(obj->model[1], treadmillGrill_BeltScroll[1], 0.0f, 0x20, 0x40);
+    Hu3DModelTexScrollSet(obj->model[2], treadmillGrill_BeltScroll[2], 0.0f, 0x20, 0x40);
+    Hu3DModelTexScrollSet(obj->model[3], treadmillGrill_BeltScroll[3], 0.0f, 0x20, 0x40);
+    treadmillGrill_SetBeltWidth(obj);
     if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     if (MgFlowStateGet() == 0) {
-        func_80106034_treadmill_grill(obj);
+        treadmillGrill_UpdateIntro(obj);
     } else if (MgFlowStateGet() == 2) {
-        Hu3DModelRotSet(obj->model[5], 0.0f, 0.0f, D_8010B1A4_treadmill_grill[0] * 1.2f);
-        Hu3DModelRotSet(obj->model[6], 0.0f, 0.0f, D_8010B1A4_treadmill_grill[0] * 1.2f);
-        D_8010B1A4_treadmill_grill[0] += D_8010B1B4_treadmill_grill[0];
-        D_8010B1A4_treadmill_grill[1] += D_8010B1B4_treadmill_grill[1];
-        D_8010B1A4_treadmill_grill[2] += D_8010B1B4_treadmill_grill[2];
-        D_8010B1A4_treadmill_grill[3] += D_8010B1B4_treadmill_grill[3];
-        func_8010980C_treadmill_grill(obj);
-        if (D_8010B19C_treadmill_grill == -1) {
-            func_8010A548_treadmill_grill();
-            D_8010B19C_treadmill_grill = 0;
-            D_8010B224_treadmill_grill[0] = HuAudFXPlay(0x397);
-            D_8010B224_treadmill_grill[1] = HuAudFXPlay(0x398);
-            D_8010B224_treadmill_grill[2] = HuAudFXPlay(0x399);
-            D_8010B224_treadmill_grill[3] = HuAudFXPlay(0x39A);
+        Hu3DModelRotSet(obj->model[5], 0.0f, 0.0f, treadmillGrill_BeltScroll[0] * 1.2f);
+        Hu3DModelRotSet(obj->model[6], 0.0f, 0.0f, treadmillGrill_BeltScroll[0] * 1.2f);
+        treadmillGrill_BeltScroll[0] += treadmillGrill_BeltSpeed[0];
+        treadmillGrill_BeltScroll[1] += treadmillGrill_BeltSpeed[1];
+        treadmillGrill_BeltScroll[2] += treadmillGrill_BeltSpeed[2];
+        treadmillGrill_BeltScroll[3] += treadmillGrill_BeltSpeed[3];
+        treadmillGrill_UpdateCreatures(obj);
+        if (treadmillGrill_ShrinkTimer == -1) {
+            treadmillGrill_PickBeltSpeeds();
+            treadmillGrill_ShrinkTimer = 0;
+            treadmillGrill_BeltSounds[0] = HuAudFXPlay(0x397);
+            treadmillGrill_BeltSounds[1] = HuAudFXPlay(0x398);
+            treadmillGrill_BeltSounds[2] = HuAudFXPlay(0x399);
+            treadmillGrill_BeltSounds[3] = HuAudFXPlay(0x39A);
         }
-        if (D_8010B19C_treadmill_grill == 0) {
-            if (D_8010B1D8_treadmill_grill != 0) {
-                func_8010A9AC_treadmill_grill(obj);
-                D_8010B1D8_treadmill_grill--;
+        if (treadmillGrill_ShrinkTimer == 0) {
+            if (treadmillGrill_AccelFrames != 0) {
+                treadmillGrill_AccelerateBelts(obj);
+                treadmillGrill_AccelFrames--;
             }
         } else {
-            D_8010B19C_treadmill_grill--;
-            if (D_8010B1D8_treadmill_grill != 0) {
-                func_8010A9AC_treadmill_grill(obj);
-                D_8010B1D8_treadmill_grill--;
+            treadmillGrill_ShrinkTimer--;
+            if (treadmillGrill_AccelFrames != 0) {
+                treadmillGrill_AccelerateBelts(obj);
+                treadmillGrill_AccelFrames--;
             } else {
-                func_8010A754_treadmill_grill(obj);
+                treadmillGrill_ShrinkStage(obj);
             }
         }
-        if (D_8010B19C_treadmill_grill == 0) {
-            if (++D_8010B1D4_treadmill_grill == 90) {
-                func_8010A548_treadmill_grill();
+        if (treadmillGrill_ShrinkTimer == 0) {
+            if (++treadmillGrill_SpeedTimer == 90) {
+                treadmillGrill_PickBeltSpeeds();
             }
-            if (++D_8010B1DC_treadmill_grill == 300) {
-                func_8010A6A4_treadmill_grill();
+            if (++treadmillGrill_ShrinkWait == 300) {
+                treadmillGrill_StartShrink();
                 for (i = 0; i < 4; i++) {
                     work = D_800EC598_minigame[i]->data;
-                    if (D_8010AF84_treadmill_grill[i] == 0) {
-                        omVibrate(work->unk59, 20, 0, 20);
+                    if (treadmillGrill_OutF[i] == 0) {
+                        omVibrate(work->player, 20, 0, 20);
                     }
                 }
             }
@@ -1406,8 +1183,8 @@ void func_80109FA8_treadmill_grill(omObjData *obj) {
         for (i = 0; i < D_800EC280_minigame; i++) {
             player = D_800EC598_minigame[i];
             work = player->data;
-            if (D_8010AF84_treadmill_grill[i] == 0 && work->unk53 == 1) {
-                lane = func_8010AA2C_treadmill_grill(player->trans.x, player->trans.z);
+            if (treadmillGrill_OutF[i] == 0 && work->unk53 == 1) {
+                lane = treadmillGrill_GetLaneAt(player->trans.x, player->trans.z);
                 switch (lane) {
                     case -1:
                         break;
@@ -1415,39 +1192,40 @@ void func_80109FA8_treadmill_grill(omObjData *obj) {
                     case 1:
                     case 2:
                     case 3:
-                        player->trans.x -= D_8010B1B4_treadmill_grill[lane] * 3.125f;
+                        player->trans.x -= treadmillGrill_BeltSpeed[lane] * 3.125f;
                         break;
                 }
             }
         }
-        D_8010AFAC_treadmill_grill = HuAngleWrap(D_8010AFAC_treadmill_grill + 3.0f);
-        func_80109108_treadmill_grill(obj);
+        treadmillGrill_RimPhase = HuAngleWrap(treadmillGrill_RimPhase + 3.0f);
+        treadmillGrill_SetRimPositions(obj);
     } else if (MgFlowStateGet() == 3) {
-        if (D_8010B224_treadmill_grill[0] != -1) {
-            HuAudFXStop((s16)D_8010B224_treadmill_grill[0]);
-            D_8010B224_treadmill_grill[0] = -1;
+        if (treadmillGrill_BeltSounds[0] != -1) {
+            HuAudFXStop((s16)treadmillGrill_BeltSounds[0]);
+            treadmillGrill_BeltSounds[0] = -1;
         }
-        if (D_8010B224_treadmill_grill[1] != -1) {
-            HuAudFXStop((s16)D_8010B224_treadmill_grill[1]);
-            D_8010B224_treadmill_grill[1] = -1;
+        if (treadmillGrill_BeltSounds[1] != -1) {
+            HuAudFXStop((s16)treadmillGrill_BeltSounds[1]);
+            treadmillGrill_BeltSounds[1] = -1;
         }
-        if (D_8010B224_treadmill_grill[2] != -1) {
-            HuAudFXStop((s16)D_8010B224_treadmill_grill[2]);
-            D_8010B224_treadmill_grill[2] = -1;
+        if (treadmillGrill_BeltSounds[2] != -1) {
+            HuAudFXStop((s16)treadmillGrill_BeltSounds[2]);
+            treadmillGrill_BeltSounds[2] = -1;
         }
-        if (D_8010B224_treadmill_grill[3] != -1) {
-            HuAudFXStop((s16)D_8010B224_treadmill_grill[3]);
-            D_8010B224_treadmill_grill[3] = -1;
+        if (treadmillGrill_BeltSounds[3] != -1) {
+            HuAudFXStop((s16)treadmillGrill_BeltSounds[3]);
+            treadmillGrill_BeltSounds[3] = -1;
         }
-        func_801061E8_treadmill_grill(obj);
+        treadmillGrill_ShrinkCreatures(obj);
     }
-    D_8010AF88_treadmill_grill = D_8010AF8C_treadmill_grill[0] / 1100.0f;
-    Hu3DModelScaleSet(obj->model[4], D_8010AF88_treadmill_grill, 1.0f, 1.0f);
+    treadmillGrill_WidthScale = treadmillGrill_Widths[0] / 1100.0f;
+    Hu3DModelScaleSet(obj->model[4], treadmillGrill_WidthScale, 1.0f, 1.0f);
     Hu3DModelPosSet(obj->model[9], 0.0f, 0.0f, -450.0f);
-    Hu3DModelScaleSet(obj->model[9], D_8010AF88_treadmill_grill + 0.1f, 1.0f, 0.8f);
+    Hu3DModelScaleSet(obj->model[9], treadmillGrill_WidthScale + 0.1f, 1.0f, 0.8f);
 }
 
-void func_8010A548_treadmill_grill(void) {
+// Picks a new target speed for each belt.
+void treadmillGrill_PickBeltSpeeds(void) {
     s32 i;
     s32 speed;
     f32 target;
@@ -1455,76 +1233,80 @@ void func_8010A548_treadmill_grill(void) {
 
     HuAudFXPlay(0x39C);
     for (i = 0; i < 4; i++) {
-        speeds = D_8010B1B4_treadmill_grill;
+        speeds = treadmillGrill_BeltSpeed;
         do {
             speed = (u8)(rand8() % 6);
-            target = D_8010B234_treadmill_grill[speed];
+            target = treadmillGrill_SpeedTbl[speed];
         } while (speeds[i] == target * 0.5f);
-        D_8010B17C_treadmill_grill[i] = (target - speeds[i]) / 20.0f;
-        D_8010B1C4_treadmill_grill[i] = (target - speeds[i]) / 20.0f;
-        if (D_8010B224_treadmill_grill[i] >= 0) {
-            HuAudFXPitchSet((s16)D_8010B224_treadmill_grill[i], D_8010B24C_treadmill_grill[speed]);
+        treadmillGrill_UnusedAccel[i] = (target - speeds[i]) / 20.0f;
+        treadmillGrill_BeltAccel[i] = (target - speeds[i]) / 20.0f;
+        if (treadmillGrill_BeltSounds[i] >= 0) {
+            HuAudFXPitchSet((s16)treadmillGrill_BeltSounds[i], treadmillGrill_PitchTbl[speed]);
         }
     }
-    D_8010B1D8_treadmill_grill = 20;
-    D_8010B1D4_treadmill_grill = 0;
+    treadmillGrill_AccelFrames = 20;
+    treadmillGrill_SpeedTimer = 0;
 }
 
-void func_8010A6A4_treadmill_grill(void) {
+// Stops the belts and starts narrowing the stage, at most twice.
+void treadmillGrill_StartShrink(void) {
     s32 i;
 
-    if (D_8010B258_treadmill_grill++ < 2) {
-        D_8010B19C_treadmill_grill = 50;
-        D_8010B1DC_treadmill_grill = 0;
+    if (treadmillGrill_ShrinkNum++ < 2) {
+        treadmillGrill_ShrinkTimer = 50;
+        treadmillGrill_ShrinkWait = 0;
         for (i = 0; i < 4; i++) {
-            D_8010B17C_treadmill_grill[i] = -D_8010B1B4_treadmill_grill[i] / 20.0f;
-            D_8010B1C4_treadmill_grill[i] = -D_8010B1B4_treadmill_grill[i] / 20.0f;
+            treadmillGrill_UnusedAccel[i] = -treadmillGrill_BeltSpeed[i] / 20.0f;
+            treadmillGrill_BeltAccel[i] = -treadmillGrill_BeltSpeed[i] / 20.0f;
         }
-        D_8010B1D8_treadmill_grill = 20;
-        D_8010B1D4_treadmill_grill = 0;
+        treadmillGrill_AccelFrames = 20;
+        treadmillGrill_SpeedTimer = 0;
     }
 }
 
-void func_8010A754_treadmill_grill(omObjData *obj) {
+// Narrows the stage a little and moves the parts to match.
+void treadmillGrill_ShrinkStage(omObjData *obj) {
     s32 i;
     f32 left;
     f32 right;
 
     for (i = 0; i < 4; i++) {
-        D_8010AF9C_treadmill_grill[i] = D_8010AF8C_treadmill_grill[i];
-        D_8010AF8C_treadmill_grill[i] -= 10.0f;
+        treadmillGrill_PrevWidths[i] = treadmillGrill_Widths[i];
+        treadmillGrill_Widths[i] -= 10.0f;
     }
-    func_8010AE6C_treadmill_grill(obj);
-    if (D_8010B19C_treadmill_grill == 0) {
-        func_8010A548_treadmill_grill();
+    treadmillGrill_ScaleBeltTexture(obj);
+    if (treadmillGrill_ShrinkTimer == 0) {
+        treadmillGrill_PickBeltSpeeds();
     }
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, -300.0f);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, -600.0f);
     Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, -900.0f);
-    D_8010B25C_treadmill_grill += 5.5f;
-    D_8010B260_treadmill_grill -= 5.5f;
+    treadmillGrill_RollerX1 += 5.5f;
+    treadmillGrill_RollerX2 -= 5.5f;
     Hu3DModelPosSet(obj->model[4], obj->trans.x, 0.0f, 0.0f);
-    Hu3DModelPosSet(obj->model[5], obj->trans.x + D_8010B25C_treadmill_grill, 150.0f, 165.0f);
-    Hu3DModelPosSet(obj->model[6], obj->trans.x + D_8010B260_treadmill_grill, 150.0f, 165.0f);
-    Hu3DModelPosSet(obj->model[7], obj->trans.x + D_8010B25C_treadmill_grill + 50.0f, 220.0f, 155.0f);
-    Hu3DModelPosSet(obj->model[8], obj->trans.x + D_8010B260_treadmill_grill - 50.0f, 220.0f, 155.0f);
-    left = -D_8010AF8C_treadmill_grill[0] / 2.0f - 50.0f;
-    right = D_8010AF8C_treadmill_grill[0] / 2.0f + 50.0f;
+    Hu3DModelPosSet(obj->model[5], obj->trans.x + treadmillGrill_RollerX1, 150.0f, 165.0f);
+    Hu3DModelPosSet(obj->model[6], obj->trans.x + treadmillGrill_RollerX2, 150.0f, 165.0f);
+    Hu3DModelPosSet(obj->model[7], obj->trans.x + treadmillGrill_RollerX1 + 50.0f, 220.0f, 155.0f);
+    Hu3DModelPosSet(obj->model[8], obj->trans.x + treadmillGrill_RollerX2 - 50.0f, 220.0f, 155.0f);
+    left = -treadmillGrill_Widths[0] / 2.0f - 50.0f;
+    right = treadmillGrill_Widths[0] / 2.0f + 50.0f;
     MgObjBoxWallSet(obj, 250.0f, 250.0f, left, -1050.0f,
                            right, 150.0f);
 }
 
-void func_8010A9AC_treadmill_grill(omObjData *obj) {
+// Moves the belt speeds toward their targets.
+void treadmillGrill_AccelerateBelts(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        func_801093E0_treadmill_grill(obj, i);
-        D_8010B1B4_treadmill_grill[i] += D_8010B1C4_treadmill_grill[i];
+        treadmillGrill_EmptyLaneHook(obj, i);
+        treadmillGrill_BeltSpeed[i] += treadmillGrill_BeltAccel[i];
     }
 }
 
-s32 func_8010AA2C_treadmill_grill(f32 x, f32 z) {
+// Lane under a position, or -1 off the sides.
+s32 treadmillGrill_GetLaneAt(f32 x, f32 z) {
     s32 lane = -1;
 
     if ((x <= 550.0f) & (x >= -550.0f)) {
@@ -1541,7 +1323,8 @@ s32 func_8010AA2C_treadmill_grill(f32 x, f32 z) {
     return lane;
 }
 
-s32 func_8010AB9C_treadmill_grill(f32 z) {
+// Lane for a z position.
+s32 treadmillGrill_GetLaneByZ(f32 z) {
     if (z <= 150.0f & z > -150.0f) {
         return 0;
     }
@@ -1554,7 +1337,8 @@ s32 func_8010AB9C_treadmill_grill(f32 z) {
     return 3;
 }
 
-void func_8010ACBC_treadmill_grill(omObjData *obj) {
+// Rewrites the belt vertices for the current width.
+void treadmillGrill_SetBeltWidth(omObjData *obj) {
     TreadmillHmfView *hmf;
     TreadmillVertGroup *group;
     TreadmillVert *dst;
@@ -1566,7 +1350,7 @@ void func_8010ACBC_treadmill_grill(omObjData *obj) {
 
     for (i = 0; i < 4; i++) {
         hmf = (TreadmillHmfView *)HmfModelData[obj->model[i]].hmf;
-        scale = D_8010AF8C_treadmill_grill[i] / 1000.0f;
+        scale = treadmillGrill_Widths[i] / 1000.0f;
         for (j = 0; j < hmf->groupCount; j++) {
             group = &hmf->groups[j];
             if (group->kind == 0x7F) {
@@ -1574,9 +1358,9 @@ void func_8010ACBC_treadmill_grill(omObjData *obj) {
                     dst = &hmf->drawVerts[D_800D2008_main][group->vert[k]];
                     src = &hmf->verts[group->vert[k]];
                     if (src->x > 0) {
-                        dst->x = D_8010AF8C_treadmill_grill[i] * 0.5f;
+                        dst->x = treadmillGrill_Widths[i] * 0.5f;
                     } else {
-                        dst->x = -D_8010AF8C_treadmill_grill[i] * 0.5f;
+                        dst->x = -treadmillGrill_Widths[i] * 0.5f;
                     }
                 }
             } else {
@@ -1590,7 +1374,8 @@ void func_8010ACBC_treadmill_grill(omObjData *obj) {
     }
 }
 
-void func_8010AE6C_treadmill_grill(omObjData *obj) {
+// Scales the texture coordinate so the belts do not stretch.
+void treadmillGrill_ScaleBeltTexture(omObjData *obj) {
     TreadmillHmfView *hmf;
     TreadmillVertGroup *group;
     TreadmillVert *vert;
@@ -1601,12 +1386,12 @@ void func_8010AE6C_treadmill_grill(omObjData *obj) {
 
     for (i = 0; i < 4; i++) {
         hmf = (TreadmillHmfView *)HmfModelData[obj->model[i]].hmf;
-        scale = D_8010AF8C_treadmill_grill[i] / D_8010AF9C_treadmill_grill[i];
+        scale = treadmillGrill_Widths[i] / treadmillGrill_PrevWidths[i];
         for (j = 0; j < hmf->groupCount; j++) {
             group = &hmf->groups[j];
             for (k = 0; k < group->count; k++) {
                 vert = &hmf->verts[group->vert[k]];
-                vert->y = vert->y * scale;
+                vert->texS = vert->texS * scale;
             }
         }
     }

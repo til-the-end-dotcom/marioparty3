@@ -18,12 +18,12 @@ void MBDSprSetKillAll(void);
 
 s32 HuAnimDataRead(void *);
 
-extern s16 duelResult2_GuideFaceLink;
+extern s16 duelResult2_TumbleFaceLink;
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
 extern MotionLinkWork *HmfAnimTbl;
 
-extern s16 duelResult2_GuideFaceAnim;
+extern s16 duelResult2_TumbleFaceAnim;
 void HmfAnimFlagSet(s16, s32, s32);
 
 #include "game/board.h"
@@ -36,7 +36,7 @@ void duelResult2_BoardSystemsInit(void);
 void duelResult2_WatchEnd(omObjData *);
 s32 MBDRand(f32);
 void duelResult2_Main(void);
-extern s32 duelResult2_GuideReaction[16];
+extern s32 duelResult2_TumbleReaction[16];
 
 // Overlay entry point.
 void duelResult2_OverlayMain(void) {
@@ -50,37 +50,37 @@ void duelResult2_OverlayMain(void) {
     omAddObj(0x1000, 0, 0, -1, duelResult2_WatchEnd);
     for (i = 0; i < 16; i++) {
         do {
-            duelResult2_GuideReaction[i] = MBDRand(7.0f);
-        } while (i != 0 && duelResult2_GuideReaction[i - 1] == duelResult2_GuideReaction[i]);
+            duelResult2_TumbleReaction[i] = MBDRand(7.0f);
+        } while (i != 0 && duelResult2_TumbleReaction[i - 1] == duelResult2_TumbleReaction[i]);
     }
 }
 
-// Creates the guide's face animation and returns its motion.
-s16 duelResult2_CreateGuideFaceAnim(s16 model, s32 dataNum, char *name) {
+// Creates Tumble's face animation and returns its motion.
+s16 duelResult2_CreateTumbleFaceAnim(s16 model, s32 dataNum, char *name) {
     void *data = DataRead(dataNum);
     s32 anim;
     s16 motion;
 
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, name);
-    duelResult2_GuideFaceAnim = anim;
+    duelResult2_TumbleFaceAnim = anim;
     HmfAnimFlagSet(anim, 1, 1);
     DataClose(data);
     motion = HmfAnimTbl[(s16)anim].unk_00;
-    duelResult2_GuideFaceLink = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
+    duelResult2_TumbleFaceLink = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
 }
 
-// Changes the guide's face motion, or stops it with -1.
-void duelResult2_SetGuideFace(s16 model, s16 motion) {
+// Changes Tumble's face motion, or stops it with -1.
+void duelResult2_SetTumbleFace(s16 model, s16 motion) {
     MotionLinkWork *work;
 
-    if (duelResult2_GuideFaceLink != 0xFF) {
+    if (duelResult2_TumbleFaceLink != 0xFF) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[duelResult2_GuideFaceLink];
+            work = &HmfAnimTbl[duelResult2_TumbleFaceLink];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -260,7 +260,8 @@ void duelResult2_PlaceSpritesKill(void) {
     }
 }
 
-extern BoardResultSprites *D_80108DBC_duelresult2;
+// The third entry of duelResult2_PlaceRow, used by its own address here.
+extern BoardResultSprites *duelResult2_PlaceRowThird;
 
 // Hide the places screen.
 void duelResult2_PlaceHide(void) {
@@ -272,7 +273,7 @@ void duelResult2_PlaceHide(void) {
             HuSprAttrSet(duelResult2_PlaceRow[i]->group, j, 0x8000);
         }
     }
-    HuSprAttrSet(D_80108DBC_duelresult2->group, 0, 0x8000);
+    HuSprAttrSet(duelResult2_PlaceRowThird->group, 0, 0x8000);
     if (duelResult2_HeadingSprite != NULL) {
         HuSprAttrSet(duelResult2_HeadingSprite->group, 0, 0x8000);
     }
@@ -288,7 +289,7 @@ void duelResult2_PlaceShow(void) {
             HuSprAttrReset(duelResult2_PlaceRow[i]->group, j, 0x8000);
         }
     }
-    HuSprAttrReset(D_80108DBC_duelresult2->group, 0, 0x8000);
+    HuSprAttrReset(duelResult2_PlaceRowThird->group, 0, 0x8000);
     if (duelResult2_HeadingSprite != NULL) {
         HuSprAttrReset(duelResult2_HeadingSprite->group, 0, 0x8000);
     }
@@ -561,17 +562,17 @@ typedef struct DuelResult2Arr11 {
 typedef struct DuelResult2Ani {
     s16 v[7];
 } DuelResult2Ani;
-extern UnkMBGuideData *duelResult2_Guide;
+extern UnkMBGuideData *duelResult2_Tumble;
 extern BoardResultSprites *duelResult2_BoardNameSprite;
 extern BoardResultSprites *duelResult2_LengthSprite;
 extern BoardResultSprites *duelResult2_HeaderSprite;
 extern BoardResultSprites *duelResult2_StatsRow[2];
 extern BoardResultSprites *duelResult2_ArrowSprite;
-extern DuelResult2Ani duelResult2_GuideMotion;
+extern DuelResult2Ani duelResult2_TumbleMotion;
 UnkMBGuideData *MBDGuideCreate(u32 *, s32);
 void MBDGuidePosSet(UnkMBGuideData *, s16, s16);
 
-// Create the sprites and the host of the statistics pages.
+// Create the sprites and Tumble of the statistics pages.
 void duelResult2_StatsSpritesCreate(void) {
     s32 names[2] = { 0x13004A, 0x130047 };
     DuelResult2Arr8 chars = { { 0x210008, 0x210009, 0x21000A, 0x21000B, 0x21000C, 0x21000D, 0x21000E, 0x21000F } };
@@ -695,23 +696,23 @@ void duelResult2_StatsSpritesCreate(void) {
     HuSprResSet(duelResult2_CursorSprite->group, 0, duelResult2_CursorSprite->sprites[0], 0);
     HuSprPriSet(duelResult2_CursorSprite->group, 0, 0x3C);
     HuSprAttrSet(duelResult2_CursorSprite->group, 0, 0x4000);
-    duelResult2_Guide = MBDGuideCreate(0, 8);
-    MBDGuidePosSet(duelResult2_Guide, 0x69, 8);
-    HuVecCopyXYZ(&duelResult2_Guide->obj->scale, 0.1f, 0.1f, 0.1f);
-    HuWinScaleSet(duelResult2_Guide->amount, 1.0f, 1.0f);
-    HuWinAttrChange(duelResult2_Guide->amount, 0x4000, 0x4000);
-    HuWinMesPalSet(duelResult2_Guide->amount, 2, 0xFF, 0x60, 0x60);
-    HuWinMesPalSet(duelResult2_Guide->amount, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(duelResult2_Guide->amount, 6, 0x40, 0xFF, 0xFF);
-    MBDGuidePosSet(duelResult2_Guide, 0x71, 8);
-    duelResult2_GuideMotion.v[0] = duelResult2_CreateGuideFaceAnim(*duelResult2_Guide->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
-    duelResult2_GuideMotion.v[1] = duelResult2_LoadFaceMotion(0xA007F);
-    duelResult2_GuideMotion.v[2] = duelResult2_LoadFaceMotion(0xA0080);
-    duelResult2_GuideMotion.v[3] = duelResult2_LoadFaceMotion(0xA0081);
-    duelResult2_GuideMotion.v[4] = duelResult2_LoadFaceMotion(0xA0082);
-    duelResult2_GuideMotion.v[5] = duelResult2_LoadFaceMotion(0xA0083);
-    duelResult2_GuideMotion.v[6] = duelResult2_LoadFaceMotion(0xA0084);
-    duelResult2_SetGuideFace(*duelResult2_Guide->obj->omObj1->model, duelResult2_GuideMotion.v[0]);
+    duelResult2_Tumble = MBDGuideCreate(0, 8);
+    MBDGuidePosSet(duelResult2_Tumble, 0x69, 8);
+    HuVecCopyXYZ(&duelResult2_Tumble->obj->scale, 0.1f, 0.1f, 0.1f);
+    HuWinScaleSet(duelResult2_Tumble->amount, 1.0f, 1.0f);
+    HuWinAttrChange(duelResult2_Tumble->amount, 0x4000, 0x4000);
+    HuWinMesPalSet(duelResult2_Tumble->amount, 2, 0xFF, 0x60, 0x60);
+    HuWinMesPalSet(duelResult2_Tumble->amount, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(duelResult2_Tumble->amount, 6, 0x40, 0xFF, 0xFF);
+    MBDGuidePosSet(duelResult2_Tumble, 0x71, 8);
+    duelResult2_TumbleMotion.v[0] = duelResult2_CreateTumbleFaceAnim(*duelResult2_Tumble->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
+    duelResult2_TumbleMotion.v[1] = duelResult2_LoadFaceMotion(0xA007F);
+    duelResult2_TumbleMotion.v[2] = duelResult2_LoadFaceMotion(0xA0080);
+    duelResult2_TumbleMotion.v[3] = duelResult2_LoadFaceMotion(0xA0081);
+    duelResult2_TumbleMotion.v[4] = duelResult2_LoadFaceMotion(0xA0082);
+    duelResult2_TumbleMotion.v[5] = duelResult2_LoadFaceMotion(0xA0083);
+    duelResult2_TumbleMotion.v[6] = duelResult2_LoadFaceMotion(0xA0084);
+    duelResult2_SetTumbleFace(*duelResult2_Tumble->obj->omObj1->model, duelResult2_TumbleMotion.v[0]);
 }
 
 // Free the statistics pages.
@@ -728,7 +729,7 @@ void duelResult2_StatsSpritesKill(void) {
     MBDSprSetKill(duelResult2_StatLabelSprite);
     MBDSprSetKill(duelResult2_DigitSprite);
     MBDSprSetKill(duelResult2_CursorSprite);
-    MBDGuideKill(duelResult2_Guide);
+    MBDGuideKill(duelResult2_Tumble);
 }
 
 // Hide the statistics pages.
@@ -755,8 +756,8 @@ void duelResult2_StatsHide(void) {
         HuSprAttrSet(duelResult2_DigitSprite->group, i, 0x8000);
     }
     HuSprAttrSet(duelResult2_CursorSprite->group, 0, 0x8000);
-    MBDModelDispOff(duelResult2_Guide->obj);
-    HuWinDispOff(duelResult2_Guide->amount);
+    MBDModelDispOff(duelResult2_Tumble->obj);
+    HuWinDispOff(duelResult2_Tumble->amount);
 }
 
 void duelResult2_StatsPageDraw(void);
@@ -779,8 +780,8 @@ void duelResult2_StatsShow(void) {
     }
     duelResult2_StatsPageDraw();
     HuSprAttrReset(duelResult2_CursorSprite->group, 0, 0x8000);
-    MBDModelDispOn(duelResult2_Guide->obj);
-    HuWinDispOn(duelResult2_Guide->amount);
+    MBDModelDispOn(duelResult2_Tumble->obj);
+    HuWinDispOn(duelResult2_Tumble->amount);
     if (duelResult2_StatsTop == 0 && duelResult2_StatsCursor == 0) {
         HuSprAttrSet(duelResult2_ArrowSprite->group, 0, 0x8000);
     }
@@ -793,15 +794,15 @@ typedef struct DuelResult2MsgTbl {
     s32 v[10];
 } DuelResult2MsgTbl;
 extern const DuelResult2MsgTbl duelResult2_StatMessages;
-// Let the host comment on the statistic under the cursor.
+// Let Tumble comment on the statistic under the cursor.
 void duelResult2_StatsMessageShow(void) {
     DuelResult2MsgTbl msg;
 
     msg = duelResult2_StatMessages;
-    HuWinMesClear(duelResult2_Guide->amount);
-    HuWinMesSet(duelResult2_Guide->amount, msg.v[duelResult2_StatsTop + duelResult2_StatsCursor], -1, -1);
-    duelResult2_SetGuideFace(*duelResult2_Guide->obj->omObj1->model,
-                               duelResult2_GuideMotion.v[duelResult2_GuideReaction[duelResult2_StatsTop + duelResult2_StatsCursor]]);
+    HuWinMesClear(duelResult2_Tumble->amount);
+    HuWinMesSet(duelResult2_Tumble->amount, msg.v[duelResult2_StatsTop + duelResult2_StatsCursor], -1, -1);
+    duelResult2_SetTumbleFace(*duelResult2_Tumble->obj->omObj1->model,
+                               duelResult2_TumbleMotion.v[duelResult2_TumbleReaction[duelResult2_StatsTop + duelResult2_StatsCursor]]);
 }
 
 extern BoardResultSprites *duelResult2_BackSprite;

@@ -21,12 +21,12 @@ void MBDSprSetKillAll(void);
 
 s32 HuAnimDataRead(void *);
 
-extern s16 boardResult2_GuideFaceLink;
+extern s16 boardResult2_TumbleFaceLink;
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
 extern MotionLinkWork *HmfAnimTbl;
 
-extern s16 boardResult2_GuideFaceAnim;
+extern s16 boardResult2_TumbleFaceAnim;
 void HmfAnimFlagSet(s16, s32, s32);
 
 extern BoardResultSprites *boardResult2_TitleSprite;
@@ -42,7 +42,7 @@ void boardResult2_BoardSystemsInit(void);
 void boardResult2_WatchEnd(omObjData *);
 s32 MBDRand(f32);
 void boardResult2_Main(void);
-extern s32 boardResult2_GuideReaction[16];
+extern s32 boardResult2_TumbleReaction[16];
 
 // Overlay entry point.
 void boardResult2_OverlayMain(void) {
@@ -56,37 +56,37 @@ void boardResult2_OverlayMain(void) {
     omAddObj(0x1000, 0, 0, -1, boardResult2_WatchEnd);
     for (i = 0; i < 16; i++) {
         do {
-            boardResult2_GuideReaction[i] = MBDRand(7.0f);
-        } while (i != 0 && boardResult2_GuideReaction[i - 1] == boardResult2_GuideReaction[i]);
+            boardResult2_TumbleReaction[i] = MBDRand(7.0f);
+        } while (i != 0 && boardResult2_TumbleReaction[i - 1] == boardResult2_TumbleReaction[i]);
     }
 }
 
-// Creates the guide's face animation and returns its motion.
-s16 boardResult2_CreateGuideFaceAnim(s16 model, s32 dataNum, char *name) {
+// Creates Tumble's face animation and returns its motion.
+s16 boardResult2_CreateTumbleFaceAnim(s16 model, s32 dataNum, char *name) {
     void *data = DataRead(dataNum);
     s32 anim;
     s16 motion;
 
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, name);
-    boardResult2_GuideFaceAnim = anim;
+    boardResult2_TumbleFaceAnim = anim;
     HmfAnimFlagSet(anim, 1, 1);
     DataClose(data);
     motion = HmfAnimTbl[(s16)anim].unk_00;
-    boardResult2_GuideFaceLink = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
+    boardResult2_TumbleFaceLink = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
 }
 
-// Changes the guide's face motion, or stops it with -1.
-void boardResult2_SetGuideFace(s16 model, s16 motion) {
+// Changes Tumble's face motion, or stops it with -1.
+void boardResult2_SetTumbleFace(s16 model, s16 motion) {
     MotionLinkWork *work;
 
-    if (boardResult2_GuideFaceLink != 0xFF) {
+    if (boardResult2_TumbleFaceLink != 0xFF) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[boardResult2_GuideFaceLink];
+            work = &HmfAnimTbl[boardResult2_TumbleFaceLink];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -461,18 +461,18 @@ typedef struct BoardResult2Arr13 {
 typedef struct BoardResult2Ani {
     s16 v[7];
 } BoardResult2Ani;
-extern UnkMBGuideData *boardResult2_Guide;
+extern UnkMBGuideData *boardResult2_Tumble;
 extern BoardResultSprites *boardResult2_BoardNameSprite;
 extern BoardResultSprites *boardResult2_LengthSprite;
 extern BoardResultSprites *boardResult2_HeaderSprite;
 extern BoardResultSprites *boardResult2_StatsRow[4];
 extern BoardResultSprites *boardResult2_ArrowSprite;
-extern BoardResult2Ani boardResult2_GuideMotion;
+extern BoardResult2Ani boardResult2_TumbleMotion;
 UnkMBGuideData *MBDGuideCreate(u32 *, s32);
 void MBDGuidePosSet(UnkMBGuideData *, s16, s16);
 s16 boardResult2_LoadFaceMotion(s32);
 
-// Create the sprites and the host of the statistics pages.
+// Create the sprites and Tumble of the statistics pages.
 void boardResult2_StatsSpritesCreate(void) {
     BoardResult2Arr4 names = { { 0x130047, 0x130048, 0x130049, 0x13004A } };
     BoardResult2Arr6 boards = { { 0x130069, 0x13006A, 0x13006B, 0x13006C, 0x13006D, 0x13006E } };
@@ -589,23 +589,23 @@ void boardResult2_StatsSpritesCreate(void) {
     HuSprResSet(boardResult2_CursorSprite->group, 0, boardResult2_CursorSprite->sprites[0], 0);
     HuSprPriSet(boardResult2_CursorSprite->group, 0, 0x3C);
     HuSprAttrSet(boardResult2_CursorSprite->group, 0, 0x4000);
-    boardResult2_Guide = MBDGuideCreate(0, 8);
-    MBDGuidePosSet(boardResult2_Guide, 0x69, 8);
-    HuVecCopyXYZ(&boardResult2_Guide->obj->scale, 0.1f, 0.1f, 0.1f);
-    HuWinScaleSet(boardResult2_Guide->amount, 1.0f, 1.0f);
-    HuWinAttrChange(boardResult2_Guide->amount, 0x4000, 0x4000);
-    HuWinMesPalSet(boardResult2_Guide->amount, 2, 0xFF, 0x60, 0x60);
-    HuWinMesPalSet(boardResult2_Guide->amount, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(boardResult2_Guide->amount, 6, 0x40, 0xFF, 0xFF);
-    MBDGuidePosSet(boardResult2_Guide, 0x71, 8);
-    boardResult2_GuideMotion.v[0] = boardResult2_CreateGuideFaceAnim(*boardResult2_Guide->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
-    boardResult2_GuideMotion.v[1] = boardResult2_LoadFaceMotion(0xA007F);
-    boardResult2_GuideMotion.v[2] = boardResult2_LoadFaceMotion(0xA0080);
-    boardResult2_GuideMotion.v[3] = boardResult2_LoadFaceMotion(0xA0081);
-    boardResult2_GuideMotion.v[4] = boardResult2_LoadFaceMotion(0xA0082);
-    boardResult2_GuideMotion.v[5] = boardResult2_LoadFaceMotion(0xA0083);
-    boardResult2_GuideMotion.v[6] = boardResult2_LoadFaceMotion(0xA0084);
-    boardResult2_SetGuideFace(*boardResult2_Guide->obj->omObj1->model, boardResult2_GuideMotion.v[0]);
+    boardResult2_Tumble = MBDGuideCreate(0, 8);
+    MBDGuidePosSet(boardResult2_Tumble, 0x69, 8);
+    HuVecCopyXYZ(&boardResult2_Tumble->obj->scale, 0.1f, 0.1f, 0.1f);
+    HuWinScaleSet(boardResult2_Tumble->amount, 1.0f, 1.0f);
+    HuWinAttrChange(boardResult2_Tumble->amount, 0x4000, 0x4000);
+    HuWinMesPalSet(boardResult2_Tumble->amount, 2, 0xFF, 0x60, 0x60);
+    HuWinMesPalSet(boardResult2_Tumble->amount, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(boardResult2_Tumble->amount, 6, 0x40, 0xFF, 0xFF);
+    MBDGuidePosSet(boardResult2_Tumble, 0x71, 8);
+    boardResult2_TumbleMotion.v[0] = boardResult2_CreateTumbleFaceAnim(*boardResult2_Tumble->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
+    boardResult2_TumbleMotion.v[1] = boardResult2_LoadFaceMotion(0xA007F);
+    boardResult2_TumbleMotion.v[2] = boardResult2_LoadFaceMotion(0xA0080);
+    boardResult2_TumbleMotion.v[3] = boardResult2_LoadFaceMotion(0xA0081);
+    boardResult2_TumbleMotion.v[4] = boardResult2_LoadFaceMotion(0xA0082);
+    boardResult2_TumbleMotion.v[5] = boardResult2_LoadFaceMotion(0xA0083);
+    boardResult2_TumbleMotion.v[6] = boardResult2_LoadFaceMotion(0xA0084);
+    boardResult2_SetTumbleFace(*boardResult2_Tumble->obj->omObj1->model, boardResult2_TumbleMotion.v[0]);
 }
 
 // Free the statistics pages.
@@ -622,7 +622,7 @@ void boardResult2_StatsSpritesKill(void) {
     MBDSprSetKill(boardResult2_StatLabelSprite);
     MBDSprSetKill(boardResult2_DigitSprite);
     MBDSprSetKill(boardResult2_CursorSprite);
-    MBDGuideKill(boardResult2_Guide);
+    MBDGuideKill(boardResult2_Tumble);
 }
 
 void MBDModelDispOff(Object *);
@@ -651,8 +651,8 @@ void boardResult2_StatsHide(void) {
         HuSprAttrSet(boardResult2_DigitSprite->group, i, 0x8000);
     }
     HuSprAttrSet(boardResult2_CursorSprite->group, 0, 0x8000);
-    MBDModelDispOff(boardResult2_Guide->obj);
-    HuWinDispOff(boardResult2_Guide->amount);
+    MBDModelDispOff(boardResult2_Tumble->obj);
+    HuWinDispOff(boardResult2_Tumble->amount);
 }
 
 void MBDModelDispOn(Object *);
@@ -676,8 +676,8 @@ void boardResult2_StatsShow(void) {
     }
     boardResult2_StatsPageDraw();
     HuSprAttrReset(boardResult2_CursorSprite->group, 0, 0x8000);
-    MBDModelDispOn(boardResult2_Guide->obj);
-    HuWinDispOn(boardResult2_Guide->amount);
+    MBDModelDispOn(boardResult2_Tumble->obj);
+    HuWinDispOn(boardResult2_Tumble->amount);
     if (boardResult2_StatsTop == 0 && boardResult2_StatsCursor == 0) {
         HuSprAttrSet(boardResult2_ArrowSprite->group, 0, 0x8000);
     }
@@ -690,14 +690,14 @@ typedef struct BoardResult2MsgTbl {
     s32 v[13];
 } BoardResult2MsgTbl;
 
-// Let the host comment on the statistic under the cursor.
+// Let Tumble comment on the statistic under the cursor.
 void boardResult2_StatsMessageShow(void) {
     BoardResult2MsgTbl msg = { { 6400, 6401, 6402, 6403, 6404, 6405, 6406, 6407, 6408, 6409, 6410, 6411, 6412 } };
 
-    HuWinMesClear(boardResult2_Guide->amount);
-    HuWinMesSet(boardResult2_Guide->amount, msg.v[boardResult2_StatsTop + boardResult2_StatsCursor], -1, -1);
-    boardResult2_SetGuideFace(*boardResult2_Guide->obj->omObj1->model,
-                               boardResult2_GuideMotion.v[boardResult2_GuideReaction[boardResult2_StatsTop + boardResult2_StatsCursor]]);
+    HuWinMesClear(boardResult2_Tumble->amount);
+    HuWinMesSet(boardResult2_Tumble->amount, msg.v[boardResult2_StatsTop + boardResult2_StatsCursor], -1, -1);
+    boardResult2_SetTumbleFace(*boardResult2_Tumble->obj->omObj1->model,
+                               boardResult2_TumbleMotion.v[boardResult2_TumbleReaction[boardResult2_StatsTop + boardResult2_StatsCursor]]);
 }
 
 // Process: slide one player's row in.

@@ -9,7 +9,7 @@
 // Shows the final places with each player's stars and coins: the rows slide in from last place
 // to first, then the title drops. Any player can press Start to switch to the statistics pages
 // and back, and A leaves. The statistics pages show 13 per player values, four at a time, with
-// the best in another colour, and the host comments on the one under the cursor.
+// the best in another colour, and Tumble comments on the one under the cursor.
 //
 // kakusiMasuItemHis (a main segment array) holds the order here: index is the place, value is
 // the player. The duelresult2 overlay is the two player version.

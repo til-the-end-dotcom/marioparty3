@@ -171,7 +171,7 @@ typedef struct BroadsideTurnCtx {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ s8 started;
     /* 0x05 */ char unk05[7];
-    /* 0x0C */ s8 unk0C;
+    /* 0x0C */ s8 unk0C; // in m212_ExecWinner: the winning team
     /* 0x0D */ s8 loser;
     /* 0x0E */ char unk0E[2];
     /* 0x10 */ s8 unk10;

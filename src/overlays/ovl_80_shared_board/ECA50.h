@@ -4,7 +4,7 @@
 #include "common.h"
 #include "game/board.h"
 
-s16 func_800D8E88_shared_board(s32 arg0);
+s16 MBMotionFileCreate(s32 arg0);
 void MBMotionKill(s16 arg0);
 void MBModelInit(void);
 void MBModelClose(void);
@@ -19,7 +19,7 @@ void MBModelDispOn(Object* arg0);
 void MBModelAttrSetDispOff(Object* arg0);
 void MBModelDispOff(Object* arg0);
 void MBModelKill(Object* arg0);
-s32 func_800D9CB0_shared_board(Object* arg0);
+s32 MBModelCheck(Object* arg0);
 void MBMotionSet(Object *arg0, s16 arg1, u16 arg2);
 void MBMotionShiftSet(Object* arg0, s16 arg1, s32 arg2, s32 arg3, u16 arg4);
 u16 MBMotionCheck(Object* arg0);

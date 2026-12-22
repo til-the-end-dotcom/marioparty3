@@ -19,7 +19,7 @@ extern Object *D_80105710_shared_board;
 // void func_80017358_main(s16, s32, s16, const char*);
 // void func_800EB24C_shared_board(s16 arg0, s8 *chainOut, s8 *linkOut);
 // void MBMotionKill(s16 arg0);
-// s16 func_800D8E88_shared_board(s32);
+// s16 MBMotionFileCreate(s32);
 
 const char D_801021F0_shared_board[] = " 1 VS 1 GAME";
 const char D_80102200_shared_board[] = " BATTLE GAME";
@@ -171,5 +171,5 @@ void MBKSuitMotionLoad(s32 arg0, s32 arg1) {
         MBMotionKill(motion);
     }
 
-    objData->motion[arg0] = func_800D8E88_shared_board(dataNum);
+    objData->motion[arg0] = MBMotionFileCreate(dataNum);
 }

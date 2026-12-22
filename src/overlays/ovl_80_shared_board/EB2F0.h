@@ -4,8 +4,8 @@
 #include "common.h"
 #include "game/board.h"
 
-void func_800D76D0_shared_board(s32 arg0);
-void func_800D7714_shared_board(void);
+void MBMapFullInit(s32 arg0);
+void MBMapFullClose(void);
 s32 func_800D771C_shared_board(s8 arg0, Object* arg1, s16 arg2, s16 arg3);
 void func_800D7790_shared_board(s8 arg0, Vec* arg1, s16 arg2, s16 arg3);
 Process* MBMapFullStarGlowCreate(s16 xPos, s16 yPos);

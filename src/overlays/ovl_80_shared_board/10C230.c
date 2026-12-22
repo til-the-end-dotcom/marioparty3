@@ -503,7 +503,7 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
         MBMasuCreate(0x13, (s32)arg1);
     }
 
-    func_800D76D0_shared_board(arg2);
+    MBMapFullInit(arg2);
     MBModelInit();
     func_800F26E8_shared_board();
     MBKSuitInit();
@@ -567,7 +567,7 @@ void MBExit(void) {
     MBKSuitClose();
     func_800F27C4_shared_board();
     MBModelClose();
-    func_800D7714_shared_board();
+    MBMapFullClose();
     func_800EB09C_shared_board();
     func_800EA694_shared_board();
     MBBackKill();
@@ -3012,10 +3012,10 @@ static void MBMain(void) {
 
                         switch (temp_v0_20) {
                             case 0:
-                                func_800F85C0_shared_board(); // Shop outcome 1
+                                MBItemMasuToadExec(); // Shop outcome 1
                                 goto label2444;
                             case 1:
-                                func_800F85E4_shared_board(); // Shop outcome 2
+                                MBItemMasuKoopaExec(); // Shop outcome 2
                                 goto label2444;
                             default:
                                 // Item minigame option

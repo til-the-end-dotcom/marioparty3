@@ -8,6 +8,8 @@
 #include "ECA50.h"
 #include "EE660.h"
 
+// // Scrolling around the board with the camera ("view map").
+
 extern omObjData* D_801056C0_shared_board;
 extern UnkBoard8* D_801056C4_shared_board;
 extern Object* D_801056D8_shared_board[];
@@ -68,7 +70,8 @@ s32 D_80101F10_shared_board[] = {
 extern s16 D_801056C8_shared_board[][2];
 extern Vec2f D_801056EC_shared_board;
 
-static void func_800FFB30_shared_board(omObjData* arg0) {
+// // Slide the four arrows out to their places near the screen edges.
+static void sMBMapScrollArrowMain(omObjData* arg0) {
     s32 i;
     for (i = 0; i < 4; i++) {
         D_801056C8_shared_board[i][0] += D_80101ED0_shared_board[i][0];
@@ -101,7 +104,7 @@ static void func_800FFB30_shared_board(omObjData* arg0) {
     }
 }
 
-static UnkBoard8* func_800FFD0C_shared_board(void) {
+static UnkBoard8* sMBMapScrollArrowCreate(void) {
     UnkBoard8* temp_v0;
     s32 i;
     void* temp_s4;
@@ -122,17 +125,18 @@ static UnkBoard8* func_800FFD0C_shared_board(void) {
     }
 
     DataClose(temp_s4);
-    D_801056C0_shared_board = omAddObj(0x1000, 0U, 0U, -1, func_800FFB30_shared_board);
+    D_801056C0_shared_board = omAddObj(0x1000, 0U, 0U, -1, sMBMapScrollArrowMain);
     omSetStatBit(D_801056C0_shared_board, 0x20);
     return temp_v0;
 }
 
-static void func_800FFE90_shared_board(UnkBoard8* arg0) {
+static void sMBMapScrollArrowKill(UnkBoard8* arg0) {
     omDelObj(D_801056C0_shared_board);
     func_800F2CA4_shared_board(arg0);
 }
 
-static void func_800FFEC4_shared_board(UnkBoard8* arg0, u16 arg1) {
+// // Hide the arrows whose bit is set (directions the camera cannot move).
+static void sMBMapScrollArrowDispSet(UnkBoard8* arg0, u16 arg1) {
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -144,6 +148,7 @@ static void func_800FFEC4_shared_board(UnkBoard8* arg0, u16 arg1) {
     }
 }
 
+// // Swap each player's model for the one used while viewing the map.
 void func_800FFF44_shared_board(void) {
     GW_PLAYER* temp_a1;
     s32 i;
@@ -184,6 +189,7 @@ void func_800FFF44_shared_board(void) {
     }
 }
 
+// // Swap the normal player models back.
 void func_80100130_shared_board(void) {
     GW_PLAYER* player;
     Object* temp_a0;
@@ -209,16 +215,17 @@ void func_80100130_shared_board(void) {
     }
 }
 
-static void func_8010020C_shared_board(void) {
+static void sMBMapScrollStart(void) {
     func_800FFF44_shared_board();
 }
 
-static void func_80100228_shared_board(void) {
+static void sMBMapScrollEnd(void) {
     func_80100130_shared_board();
     MBStatusShowAll();
 }
 
-static void func_8010024C_shared_board(void) {
+// // Move the view with the D-pad/stick until the player leaves, then restore the camera.
+static void sMBMapScrollProc(void) {
     Vec2f sp10;
     Unk3* temp_s6;
     Unk3* var_s4;
@@ -248,8 +255,8 @@ static void func_8010024C_shared_board(void) {
         }
     }
     
-    func_8010020C_shared_board();
-    temp_s3 = func_800FFD0C_shared_board();
+    sMBMapScrollStart();
+    temp_s3 = sMBMapScrollArrowCreate();
     temp_s6 = func_800E210C_shared_board(4, 0xA0, 0);
     
     if (mbWalkNum != 0) {
@@ -261,7 +268,7 @@ static void func_8010024C_shared_board(void) {
         HuPrcVSleep();
         MBCameraPos2DGet(&sp10);
         temp = MBCameraPos2DSet(&sp10);
-        func_800FFEC4_shared_board(temp_s3, temp);
+        sMBMapScrollArrowDispSet(temp_s3, temp);
         if (D_800D5546_main[temp_s2] & 0x200) {
             sp10.x -= 16.0f;
             var_s1 = 0xF;
@@ -302,7 +309,7 @@ static void func_8010024C_shared_board(void) {
     if (var_s4 != NULL) {
         MBHelpWinKill(var_s4);
     }
-    func_800FFE90_shared_board(temp_s3);
+    sMBMapScrollArrowKill(temp_s3);
     WipeCreateOut(0, 4);
     HuPrcSleep(4);
     if ((func_800F8858_shared_board()) == 0) {
@@ -322,7 +329,7 @@ static void func_8010024C_shared_board(void) {
         }
         
         func_800DC08C_shared_board(GwSystem.current_player_index);
-        func_80100228_shared_board();
+        sMBMapScrollEnd();
         
         if (D_800C9930_main != -1) {
             func_800036E8_main(D_800C9930_main, 0x7F);
@@ -333,14 +340,15 @@ static void func_8010024C_shared_board(void) {
         WipeCreateIn(0, 4);
         HuPrcSleep(4);
     } else {
-        func_80100228_shared_board();
+        sMBMapScrollEnd();
     }
     MBCameraSpeedSet(temp_f22);
     omDelPrcObj(NULL);
 }
 
 
-static void func_80100630_shared_board(void) {
+// // Keep the camera on the current player while zooming out.
+static void sMBMapScrollFollowProc(void) {
     while (1) {
         MBCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);
         HuPrcVSleep();        
@@ -356,13 +364,13 @@ void MBMapScrollExec(s32 arg0) {
     D_800CB99C_main = 1;
     func_80049FB8_main();
     func_800E6FCC_shared_board();
-    temp_v0 = omAddPrcObj(func_80100630_shared_board, 0x1005, 0, 0);
+    temp_v0 = omAddPrcObj(sMBMapScrollFollowProc, 0x1005, 0, 0);
     omPrcSetStatBit(temp_v0, 0x20);
     HuPrcChildLink(HuPrcCurrentGet(), MBCameraZoomMotStart(1.0f));
     HuPrcChildWait();
     omDelPrcObj(temp_v0);
     temp_s0 = HuPrcCurrentGet();
-    temp_v0 = omAddPrcObj(func_8010024C_shared_board, 0x1005, 0, 0);
+    temp_v0 = omAddPrcObj(sMBMapScrollProc, 0x1005, 0, 0);
     temp_v0->user_data = (void*)arg0;
     omPrcSetStatBit(temp_v0, 0x80);
     HuPrcChildLink(temp_s0, temp_v0);

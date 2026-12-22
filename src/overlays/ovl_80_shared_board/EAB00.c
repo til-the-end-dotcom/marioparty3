@@ -16,7 +16,7 @@
 // s32 func_800D7250_shared_board(UnkEA790Struct*, s32);
 // UnkBoard2* MBArrowSelArrowGet(UnkEA790Struct*, s16);
 // f32 MBVecAngleBetweenGet(Vec*, Vec*);
-// s16 func_800ECF18_shared_board(s16, f32);
+// s16 MBPadStickTiltCheck(s16, f32);
 
 // // Apply selector messages and make the selected arrow pulse. After a confirm,
 // // the other arrows shrink away over 30 frames and the process ends.
@@ -166,7 +166,7 @@ static void sMBArrowSelPadProc(void) {
         stick.z = -stick.z;
         stick.y = 0.0f;
 
-        if (func_800ECF18_shared_board(work->unkE, 40.0f) != 0) {
+        if (MBPadStickTiltCheck(work->unkE, 40.0f) != 0) {
             for (i = 0; i < work->unk_02; i++) {
                 HuVecSubtract(&diff,
                               &MBArrowSelArrowGet(work, i)->obj->coords,

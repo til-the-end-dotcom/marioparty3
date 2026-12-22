@@ -8,6 +8,9 @@
 #include "EE660.h"
 #include "F5B90.h"
 
+// // The full board map screen: the background picture, an icon for each thing registered
+// // by the board, a line from each player's box to their position, and the character icons.
+
 typedef struct UnkBoard6 {
     /* 0x00 */ s8 unk_00;
     /* 0x04 */ Object* unk4;
@@ -25,65 +28,69 @@ typedef struct StarGlowData {
 
 extern s16 D_801007F4_shared_board[];
 extern s16 D_801007FC_shared_board[];
-extern s32 D_80102700_shared_board;
-extern s16 D_80102704_shared_board;
-extern UnkBoard6 D_80102708_shared_board[32];
+extern s32 mbMapFullBackNo;
+extern s16 mbMapFullIconNum;
+extern UnkBoard6 mbMapFullIconTbl[32];
 extern s16 D_80102A88_shared_board[];
 extern s16 D_80102A90_shared_board[];
-extern UnkBoard8* D_80102A98_shared_board[];
-extern s16 D_80102AA8_shared_board;
+extern UnkBoard8* mbMapFullLineTbl[];
+extern s16 mbMapFullSelPlayer;
 extern s32 D_801007A0_shared_board[];
 extern s16 D_801007D4_shared_board[][4];
 extern s32 D_80100804_shared_board[];
 extern s32 D_80100824_shared_board[];
 extern s32 D_80105990_shared_board;
 
-void func_800D76D0_shared_board(s32 arg0) {
+// // Set the board's map picture and empty the icon list.
+void MBMapFullInit(s32 arg0) {
     s32 i;
 
-    D_80102700_shared_board = arg0;
-    for (i = 0; i < ARRAY_COUNT(D_80102708_shared_board); i++) {
-        D_80102708_shared_board[i].unk_00 = -1;
+    mbMapFullBackNo = arg0;
+    for (i = 0; i < ARRAY_COUNT(mbMapFullIconTbl); i++) {
+        mbMapFullIconTbl[i].unk_00 = -1;
     }
 
-    D_80102704_shared_board = 0;
+    mbMapFullIconNum = 0;
 }
 
-void func_800D7714_shared_board(void) {
+// // Empty.
+void MBMapFullClose(void) {
 }
 
-s32 func_800D771C_shared_board(s8 arg0, Object* arg1, s16 arg2, s16 arg3) {
+// // Register a map icon that follows an object, with a screen offset. Returns its index.
+s32 func_800D771C_shared_board(s8 type, Object* obj, s16 ofsX, s16 ofsY) {
     UnkBoard6* temp_v0;
 
-    temp_v0 = &D_80102708_shared_board[D_80102704_shared_board++];
-    temp_v0->unk_00 = arg0;
-    temp_v0->unk4 = arg1;
-    temp_v0->unkC = arg2;
-    temp_v0->unkE = arg3;
-    return D_80102704_shared_board - 1;
+    temp_v0 = &mbMapFullIconTbl[mbMapFullIconNum++];
+    temp_v0->unk_00 = type;
+    temp_v0->unk4 = obj;
+    temp_v0->unkC = ofsX;
+    temp_v0->unkE = ofsY;
+    return mbMapFullIconNum - 1;
 }
 
 void func_800D7770_shared_board(s32 arg0) {
-    D_80102708_shared_board[arg0].unk_00 = -1;
+    mbMapFullIconTbl[arg0].unk_00 = -1;
 }
 
-void func_800D7790_shared_board(s8 arg0, Vec* arg1, s16 arg2, s16 arg3) {
+// // Register a map icon at a fixed board position.
+void func_800D7790_shared_board(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
     UnkBoard6* temp_v1;
 
-    temp_v1 = &D_80102708_shared_board[D_80102704_shared_board++];
-    temp_v1->unk_00 = arg0;
+    temp_v1 = &mbMapFullIconTbl[mbMapFullIconNum++];
+    temp_v1->unk_00 = type;
     temp_v1->unk4 = 0;
-    temp_v1->unkC = arg2;
-    temp_v1->unkE = arg3;
-    HuVecCopy3F(&temp_v1->unk10, arg1);
+    temp_v1->unkC = ofsX;
+    temp_v1->unkE = ofsY;
+    HuVecCopy3F(&temp_v1->unk10, pos);
 }
 
 static void MBMapFullStarGlowKill(void) {
     UnkBoard6 *entry;
     s32 i;
     
-    for (i = 0; i < ARRAY_COUNT(D_80102708_shared_board); i++) {
-        entry = &D_80102708_shared_board[i];
+    for (i = 0; i < ARRAY_COUNT(mbMapFullIconTbl); i++) {
+        entry = &mbMapFullIconTbl[i];
         if (entry->unk_00 >= 0) {
             if (entry->process != NULL) {
                 omDelPrcObj(entry->process);
@@ -93,6 +100,7 @@ static void MBMapFullStarGlowKill(void) {
     }
 }
 
+// // Flash and pulse the star icon's glow.
 static void MBMapFullStarGrow(void) {
     f32 temp_f0;
     f32 var_f20;
@@ -141,6 +149,7 @@ static Process* MBMapFullStarGlowCreate(s16 xPos, s16 yPos) {
     return starGlowProc;
 }
 
+// // Stretch and turn a line so it runs from the player's box to their position.
 static void MBMapFullLinePosFix(UnkBoard8* arg0, s16 arg1) {
     Vec sp10;
     f32 vecAngle;
@@ -178,18 +187,19 @@ void MBMapFullLineCreate(void) {
         func_80055484_main(temp_s0->spriteGroup, 1, 0, 0, 0xFF, 0x80);
         DataClose(temp_v0_2);
         MBMapFullLinePosFix(temp_s0, i);
-        D_80102A98_shared_board[i] = temp_s0;
+        mbMapFullLineTbl[i] = temp_s0;
     }
 }
 
-void func_800D7D00_shared_board(void) {
+void MBMapFullLineKill(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        func_800F2CA4_shared_board(D_80102A98_shared_board[i]);
+        func_800F2CA4_shared_board(mbMapFullLineTbl[i]);
     }
 }
 
+// // Flash the selected player's line and draw the others behind it.
 static void MBMapFullLineFlash(void) {
     UnkBoard8 *entry;
     s16 sel;
@@ -208,10 +218,10 @@ static void MBMapFullLineFlash(void) {
             HuPrcVSleep();
         }
         
-        if (sel != D_80102AA8_shared_board) {
-            sel = D_80102AA8_shared_board;
+        if (sel != mbMapFullSelPlayer) {
+            sel = mbMapFullSelPlayer;
             for (i = 0; i < 4; i++) {
-                entry = D_80102A98_shared_board[i];
+                entry = mbMapFullLineTbl[i];
                 if (i == sel) {
                     HuSprPriSet(entry->spriteGroup, 0, 2);
                     HuSprPriSet(entry->spriteGroup, 1, 2);
@@ -227,7 +237,7 @@ static void MBMapFullLineFlash(void) {
             }
         }
 
-        entry = D_80102A98_shared_board[sel];
+        entry = mbMapFullLineTbl[sel];
         alpha = (sindf(angle) * 255.0f);
         alpha = (alpha < 0) ? -alpha : alpha;
         
@@ -241,6 +251,8 @@ static void MBMapFullLineFlash(void) {
     }
 }
 
+// // Show the map until a button is pressed, letting the stick pick a player, then
+// // restore the board view.
 static void MBMapFullMain(void) {
     Vec2f sp10;
     f32 sp18[2];            /* MBCamera3Dto2D target (sp18/sp1C) */
@@ -274,7 +286,7 @@ static void MBMapFullMain(void) {
         }
     }
 
-    D_80102AA8_shared_board = sel;
+    mbMapFullSelPlayer = sel;
     savedZoom = MBCameraZoomGet();
     MBCameraPos2DGet(&sp10);
     WipeCreateOut(0, 8);
@@ -289,7 +301,7 @@ static void MBMapFullMain(void) {
     func_800DC024_shared_board(GwSystem.current_player_index);
     func_800EA6B0_shared_board(1);
     MBBackKill();
-    MBBackLoad(D_80102700_shared_board);
+    MBBackLoad(mbMapFullBackNo);
     iconGrp = func_800F2C48_shared_board(0x20, 0);
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -300,8 +312,8 @@ static void MBMapFullMain(void) {
     }
 
     
-    for (i = 0, j = 0; j < ARRAY_COUNT(D_80102708_shared_board); i++, j++) {
-        entry = &D_80102708_shared_board[j];
+    for (i = 0, j = 0; j < ARRAY_COUNT(mbMapFullIconTbl); i++, j++) {
+        entry = &mbMapFullIconTbl[j];
         if (entry->unk_00 >= 0) {
             data = DataRead(D_801007A0_shared_board[entry->unk_00]);
             iconGrp->model[i] = func_80055810_main(data);
@@ -382,7 +394,7 @@ static void MBMapFullMain(void) {
         if (dir != -1) {
             sel += D_801007D4_shared_board[sel][dir];
         }
-        D_80102AA8_shared_board = sel;
+        mbMapFullSelPlayer = sel;
     } while (!(D_800D5558_main[userData] & 0xE010));
 
     WipeCreateOut(0, 8);
@@ -401,7 +413,7 @@ static void MBMapFullMain(void) {
     omDelPrcObj(lineFlash);
     func_800F2CA4_shared_board(charGrp);
     func_800F2CA4_shared_board(iconGrp);
-    func_800D7D00_shared_board();
+    MBMapFullLineKill();
     MBMapFullStarGlowKill();
     func_800EA348_shared_board();
     func_800DC08C_shared_board(userData);
@@ -413,6 +425,7 @@ static void MBMapFullMain(void) {
     omDelPrcObj(NULL);
 }
 
+// // Open the map for the given controller and wait until it is closed.
 void MBMapFullExec(s32 playerPadNo) {
     Process* temp_s1;
     Process* temp_v0;

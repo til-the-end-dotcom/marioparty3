@@ -65,8 +65,8 @@
 // s32 func_800F482C_shared_board(s32);
 // void func_800F70F8_shared_board(void);
 // void func_800F7108_shared_board(void);
-// void func_800F85C0_shared_board(void);
-// void func_800F85E4_shared_board(void);
+// void MBItemMasuToadExec(void);
+// void MBItemMasuKoopaExec(void);
 // void MBNextPlayerTurn(void);
 // s32 MBLast5Check(void);
 // void func_800F965C_shared_board(s16);
@@ -126,7 +126,7 @@
 // s32 MBItemFindEmpty(s32 arg0);
 // Object* func_800D912C_shared_board(s32, s32, f32, s32, s32);
 // void MBModelKill(Object*);
-// void func_800D7714_shared_board(void);
+// void MBMapFullClose(void);
 // void MBModelClose(void); 
 // void func_800DCB8C_shared_board(void);
 // void MBMgCallClose(void); 
@@ -193,17 +193,17 @@
 // void MBStatusItemScaleSet(s32, s32, f32, f32);
 // s32 func_800DEB2C_shared_board(s32);
 // void func_800DE9AC_shared_board(s32, s32);
-// void func_800F76A4_shared_board(s32 arg0);
+// void sMBItemMasuItemGive(s32 arg0);
 // s16 MBMasuLinkMasuIdGet(u16 arg0, u16 arg1);
 // s16 MBMasuLinkNumGet(u16);
 // void MBPlayerVibrate(s16, s16);
 // s16 MBPlayerTurnGet(void);
 // void omVibrate(s16 player, s16 duration, s16 off, s16 on);
-// void func_800F7610_shared_board(void);
+// void sMBItemMasuKoopaPick(void);
 
-// void func_800F74E4_shared_board(void);
-// void func_800F76A4_shared_board(s32);
-// void func_800F7578_shared_board(void);
+// void sMBItemMasuItemPick(void);
+// void sMBItemMasuItemGive(s32);
+// void sMBItemMasuRarePick(void);
 // void MBCoinChangeCreate(s32 player, s32 coins);
 // void func_800DB884_shared_board(s32);
 // s32 func_800DBEC0_shared_board(s32);
@@ -239,7 +239,7 @@
 // void MBBackLoad(s32);
 // void func_800E9344_shared_board(f32, f32);
 // void func_800E6630_shared_board(u32);
-// void func_800D76D0_shared_board(s32);
+// void MBMapFullInit(s32);
 // void MBModelInit(void);
 // void MBModelDispOn(Object*);
 // void MBModelDispOff(Object*);
@@ -378,15 +378,15 @@
 // extern s32 D_800D41B0_main[];
 // extern s32 mbCharNameMesTbl[];
 // extern void (*MBItemSubFunctions[22])(void); //size based on MB1_ObjectSetup (calls to MBItemHookSet)
-// extern s32 D_80105654_shared_board;
-// extern s32 D_80105630_shared_board[3];
+// extern s32 mbItemMasuToadF;
+// extern s32 mbItemMasuGiveTbl[3];
 // extern s32 D_80105634_shared_board;
 // extern s32 D_80105638_shared_board;
 // extern LinkData* D_80105218_shared_board;
 // extern SpaceData* D_80105214_shared_board;
 // extern u8 D_80105268_shared_board[];
 // extern s32 D_801055F8_shared_board;
-// extern s32 D_80101A50_shared_board[]; //randomly generated items
+// extern s32 mbItemMasuKoopaTbl[]; //randomly generated items
 // extern s32 D_80100F90_shared_board;
 // extern s32 D_8010197C_shared_board[]; //item mainFS ID array
 

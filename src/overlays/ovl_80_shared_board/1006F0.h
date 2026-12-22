@@ -6,8 +6,8 @@
 
 void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx);
 void MBVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
-void func_800ECB90_shared_board(s16 playerIdx, Vec* arg1);
-void func_800ECBD0_shared_board(Object* arg0, s16 arg1);
+void MBPlayerDirPosSet(s16 playerIdx, Vec* arg1);
+void MBModelDirMasuSet(Object* arg0, s16 arg1);
 void MBVecForwardSet(Vec* out);
 void MBPlayerForwardSet(s16 playerNo);
 void func_800ECC54_shared_board(Object* obj);
@@ -16,7 +16,7 @@ void MBPlayerMasuColorSet(s16 playerNo, s16 spaceType);
 s16 MBTotalStarGet(void);
 s16 MBRandCheck100(s8 arg0);
 s16 MBTurnRemain(void);
-s16 func_800ECF18_shared_board(s16 arg0, f32 arg1);
+s16 MBPadStickTiltCheck(s16 arg0, f32 arg1);
 void func_800ECF9C_shared_board(s16 arg0);
 Process* func_800ED128_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3);
 Process* func_800ED1E4_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3);

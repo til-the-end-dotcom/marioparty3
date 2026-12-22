@@ -72,7 +72,7 @@ typedef struct TGPlayerWork {
     /* 0x58 */ char pad58[1];
     /* 0x59 */ s8 player;
     /* 0x5A */ char pad5A[6];
-    /* 0x60 */ f32 unk60;
+    /* 0x60 */ f32 camDir;
 } TGPlayerWork;
 
 typedef struct TGStageBounds {
@@ -87,32 +87,32 @@ typedef struct TGStageBounds {
 
 typedef struct TreadmillRimWork {
     /* 0x00 */ char pad00[0x34];
-    /* 0x34 */ f32 unk34;
+    /* 0x34 */ f32 unused34;
     /* 0x38 */ char pad38[4];
-    /* 0x3C */ f32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
+    /* 0x3C */ f32 unused3C;
+    /* 0x40 */ s32 unused40;
+    /* 0x44 */ f32 unused44;
+    /* 0x48 */ f32 unused48;
     /* 0x4C */ char pad4C[4];
-    /* 0x50 */ u16 unk50;
-    /* 0x52 */ s8 unk52;
+    /* 0x50 */ u16 unused50;
+    /* 0x52 */ s8 unused52;
     /* 0x53 */ char pad53[1];
-    /* 0x54 */ s8 unk54;
+    /* 0x54 */ s8 unused54;
     /* 0x55 */ char pad55[1];
     /* 0x56 */ u16 index;
     /* 0x58 */ char pad58[0x1C];
-    /* 0x74 */ f32 unk74;
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
+    /* 0x74 */ f32 unused74;
+    /* 0x78 */ s32 unused78;
+    /* 0x7C */ s32 unused7C;
     /* 0x80 */ char pad80[4];
-    /* 0x84 */ s32 unk84[9];
+    /* 0x84 */ s32 unused84[9];
     /* 0xA8 */ char padA8[4];
 } TreadmillRimWork; // sizeof 0xAC
 
 typedef struct TreadmillCameraWork {
     /* 0x00 */ char pad00[3];
-    /* 0x03 */ s8 unk03;
-    /* 0x04 */ s8 unk04;
+    /* 0x03 */ s8 unused03;
+    /* 0x04 */ s8 unused04;
     /* 0x05 */ char pad05[0xAF];
 } TreadmillCameraWork; // sizeof 0xB4
 
@@ -125,8 +125,8 @@ typedef struct TreadmillMotion {
 
 typedef struct TreadmillStageWork {
     /* 0x00 */ char unk00[3];
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
+    /* 0x03 */ u8 unused03;
+    /* 0x04 */ u8 unused04;
     /* 0x05 */ char unk05[0xAF];
 } TreadmillStageWork; // sizeof 0xB4
 

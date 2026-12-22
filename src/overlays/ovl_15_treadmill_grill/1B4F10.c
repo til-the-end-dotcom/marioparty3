@@ -167,7 +167,7 @@ void treadmillGrill_UpdateJudge(omObjData *obj) {
             break;
     }
     for (i = 0; i < D_800EC280_minigame; i++) {
-        ((TGPlayerWork *)D_800EC598_minigame[i]->data)->unk60 = CRot.y;
+        ((TGPlayerWork *)D_800EC598_minigame[i]->data)->camDir = CRot.y;
     }
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 0x14);
@@ -193,7 +193,7 @@ void treadmillGrill_InitCamera(omObjData *obj) {
     obj->data = work;
     memset(work, 0, sizeof(TreadmillCameraWork));
     obj->func = treadmillGrill_UpdateJudge;
-    work->unk03 = 1;
+    work->unused03 = 1;
     CZoom = 3736.0f;
     CRot.x = 319.0f;
     CRot.y = 0.0f;
@@ -205,7 +205,7 @@ void treadmillGrill_InitCamera(omObjData *obj) {
     MgFloorSlowdownSet(obj, 0.2f);
     MgFloorGripSet(obj, D_800EB73C_minigame);
     MgFloorTiltScaleSet(obj, 25.0f);
-    work->unk04 = 0;
+    work->unused04 = 0;
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelVtxBufferCopy(obj->model[0]);
@@ -256,7 +256,7 @@ void treadmillGrill_InitStage(omObjData *obj) {
     work = obj->data = HuMemAllocTag(sizeof(TreadmillStageWork), 0x7918);
     memset(work, 0, sizeof(TreadmillStageWork));
     obj->func = treadmillGrill_UpdateStage;
-    work->unk03 = 1;
+    work->unused03 = 1;
     MgObjBoxWallSet(obj, 250.0f, 250.0f, -550.0f, -1050.0f, 550.0f, 150.0f);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(obj->model[0]);
@@ -277,7 +277,7 @@ void treadmillGrill_InitStage(omObjData *obj) {
     MgFloorSlowdownSet(obj, 0.3f);
     MgFloorTiltScaleSet(obj, 15.0f);
     MgObjScaleSet(obj, 1.0f, 1.0f, 1.0f);
-    work->unk04 = 1;
+    work->unused04 = 1;
     Hu3DModelPosSet(obj->model[4], 0.0f, 0.0f, 0.0f);
     Hu3DModelPosSet(obj->model[5], 480.0f, 150.0f, 165.0f);
     Hu3DModelPosSet(obj->model[6], -480.0f, 150.0f, 165.0f);
@@ -870,19 +870,19 @@ void treadmillGrill_InitRimObj(omObjData *obj) {
     obj->model[1] = 0;
     obj->model[0] = treadmillGrill_CreatureModels[treadmillGrill_NextModel++];
     obj->func = treadmillGrill_UpdateRimObj;
-    work->unk44 = 0.3f;
-    work->unk48 = 60.0f;
-    work->unk34 = 150.0f;
-    work->unk3C = 0.0f;
-    work->unk78 = 0;
-    work->unk52 = 3;
-    work->unk7C = 0;
-    work->unk50 = 0x20;
-    work->unk40 = 0;
-    work->unk74 = 0.8f;
-    work->unk54 = 1;
+    work->unused44 = 0.3f;
+    work->unused48 = 60.0f;
+    work->unused34 = 150.0f;
+    work->unused3C = 0.0f;
+    work->unused78 = 0;
+    work->unused52 = 3;
+    work->unused7C = 0;
+    work->unused50 = 0x20;
+    work->unused40 = 0;
+    work->unused74 = 0.8f;
+    work->unused54 = 1;
     for (i = 0; i < 9; i++) {
-        work->unk84[i] = 0;
+        work->unused84[i] = 0;
     }
     work->index = treadmillGrill_RimNum;
     MgPlayerHitFlagSet(obj, 0, 2);

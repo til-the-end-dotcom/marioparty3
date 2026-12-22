@@ -34,7 +34,7 @@ typedef struct ChipShotActorWork {
     /* 0x59 */ s8 player;
     /* 0x5A */ char unk5A[2];
     /* 0x5C */ f32 slideX;
-    /* 0x60 */ f32 unk60;
+    /* 0x60 */ f32 camDir;
     /* 0x64 */ f32 slideZ;
 } ChipShotActorWork;
 
@@ -84,30 +84,30 @@ typedef struct Vec4f {
 
 typedef struct ChipShotBallSize {
     /* 0x00 */ char unk00[0x48];
-    /* 0x48 */ f32 unk48;
+    /* 0x48 */ f32 radius;
 } ChipShotBallSize;
 
 typedef struct ChipShotBallWork {
     /* 0x00 */ char unk00[0x34];
     /* 0x34 */ f32 snapDist;
     /* 0x38 */ f32 fallPhase;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
+    /* 0x3C */ s32 unused3C;
+    /* 0x40 */ s32 unused40;
+    /* 0x44 */ f32 unused44;
+    /* 0x48 */ f32 unused48;
     /* 0x4C */ char unk4C[4];
-    /* 0x50 */ s16 unk50;
-    /* 0x52 */ u8 unk52;
-    /* 0x53 */ s8 unk53;
-    /* 0x54 */ u8 unk54;
+    /* 0x50 */ s16 unused50;
+    /* 0x52 */ u8 unused52;
+    /* 0x53 */ s8 unused53;
+    /* 0x54 */ u8 unused54;
     /* 0x55 */ char unk55[7];
     /* 0x5C */ Vec slide;
     /* 0x68 */ char unk68[0xC];
-    /* 0x74 */ f32 unk74;
-    /* 0x78 */ s32 unk78;
-    /* 0x7C */ s32 unk7C;
+    /* 0x74 */ f32 unused74;
+    /* 0x78 */ s32 unused78;
+    /* 0x7C */ s32 unused7C;
     /* 0x80 */ char unk80[4];
-    /* 0x84 */ s32 unk84[9];
+    /* 0x84 */ s32 unused84[9];
     /* 0xA8 */ char unkA8[4];
 } ChipShotBallWork; // sizeof 0xAC
 
@@ -117,8 +117,8 @@ typedef struct ChipShotFileTable {
 
 typedef struct ChipShotCourseWork {
     /* 0x00 */ char unk00[3];
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
+    /* 0x03 */ u8 unused03;
+    /* 0x04 */ u8 unused04;
     /* 0x05 */ char unk05[0xAF];
 } ChipShotCourseWork; // sizeof 0xB4
 

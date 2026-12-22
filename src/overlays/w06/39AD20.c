@@ -1,20 +1,21 @@
 #include "common.h"
 
-void func_80107744_w06(void);
-void func_80107780_w06(void);
-void func_80107B54_w06(void);
-void func_80107BD8_w06(void);
-void func_8011A848_w06(void);
+void MB6_BoardInit(void);
+void MB6_SaveInit(void);
+void MB6_Create(void);
+void MB6_BoardReload(void);
+void MB6Ev_OpStarMapView(void);
 
-OvlEntrypoint D_8011B550_w06[] = {
-    { 0, func_80107744_w06 },
-    { 1, func_80107780_w06 },
-    { 2, func_80107B54_w06 },
-    { 3, func_80107BD8_w06 },
-    { 4, func_8011A848_w06 },
+OvlEntrypoint mb6_OvlEntryTbl[] = {
+    { 0, MB6_BoardInit },
+    { 1, MB6_SaveInit },
+    { 2, MB6_Create },
+    { 3, MB6_BoardReload },
+    { 4, MB6Ev_OpStarMapView },
     { -1, NULL },
 };
 
-void func_801059A0_w06(void) {
-    ovlEventCall(D_8011B550_w06, omovlevtno);
+// Overlay entry: runs the entry point selected by omovlevtno.
+void MB6_OvlMain(void) {
+    ovlEventCall(mb6_OvlEntryTbl, omovlevtno);
 }

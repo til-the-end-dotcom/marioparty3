@@ -11,10 +11,10 @@ void MB1_StarGuideCreateAll(void);
 void MB1_TeresaGuideCreateAll(void);
 void MB1_BankCoinCreateAll(void);
 void func_801088B4_ChillyWaters(void);
-void func_80108B24_ChillyWaters(void);
-void func_80108BA4_ChillyWaters(void);
+void MB1_BankMapIconCreate(void);
+void MB1_ShopMapIconCreate(void);
 void MB1Ev_BranchMerge(s32 masuAbsIndex, s16 arg1, s16 arg2);
-void func_80116AA0_ChillyWaters(void);
+void MB1Ev_StatusMarkCreateAll(void);
 void MB1Ev_TuruturuMain(void);
 void MB1Ev_SnowmanObjMain(void);
 s32 MB1Ev_SnowmanPathGet(s32);
@@ -43,7 +43,7 @@ void MB1Ev_ItemRobBox(void);
 s32 MB1_ComItemDecide(void);
 void MB1_ObjectSetup(void);
 void MB1Ev_SnowmanStart(void);
-void MB1_BankCoinHide(void);
+void MB1_BankCoinUpdate(void);
 void MB1_BankCoinCreate(s16);
 
 typedef struct BranchLink {

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "w02.h"
 
-OvlEntrypoint mb2_ovlEntryTable[] = {
+OvlEntrypoint mb2_OvlEntryTable[] = {
     { 0, MB2_BoardInit },
     { 1, MB2_SaveInit },
     { 2, MB2_Create },
@@ -12,5 +12,5 @@ OvlEntrypoint mb2_ovlEntryTable[] = {
 
 // Runs the entry of MB2_ovlEntryTable picked by omovlevtno.
 void MB2_OverlayMain(void) {
-    ovlEventCall(mb2_ovlEntryTable, omovlevtno);
+    ovlEventCall(mb2_OvlEntryTable, omovlevtno);
 }

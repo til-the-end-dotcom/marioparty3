@@ -249,9 +249,9 @@ void func_80105DB8_ChillyWaters(s32);
 void func_8011BBA4_ChillyWaters(void);
 void func_8011BD8C_ChillyWaters(void);
 void func_8011BF3C_ChillyWaters(void);
-void func_80112FA8_ChillyWaters(void);
-void func_801127D8_ChillyWaters(void);
-void func_8010F1E4_ChillyWaters(omObjData *);
+void MB1Ev_KoopaKard(void);
+void MB1Ev_BooRepellent(void);
+void MB1Ev_SparkleMain(omObjData *);
 void func_8010FE54_ChillyWaters(void);
 void MB1Ev_ShopMasu(void);
 void func_80114650_ChillyWaters(void);
@@ -412,7 +412,7 @@ void MB1Ev_StarGuideIn(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80106544_ChillyWaters(UnkMBGuideData *arg0) {
+void MB1Ev_StarGuideScaleWait(UnkMBGuideData *arg0) {
     Object *obj;
 
     obj = arg0->obj;
@@ -446,7 +446,7 @@ void MB1Ev_StarMapView(void) {
 
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    func_80106544_ChillyWaters(guide);
+    MB1Ev_StarGuideScaleWait(guide);
 
     if ((system->current_star_spawn == 0) && (GWBoardFlagCheck(4) == 0)) {
         if (system->current_board_index == 2) {
@@ -776,7 +776,7 @@ s32 MB1_ComShopEnterChoice(void) {
 
 extern s32 D_8011FAD4_ChillyWaters;
 
-void func_80107620_ChillyWaters(void) {
+void MB1_ComTeresaTypeCalc(void) {
     s32 current;
     s32 i;
     s32 j;
@@ -813,7 +813,7 @@ void func_80107620_ChillyWaters(void) {
     D_8011FAD4_ChillyWaters = 2;
 }
 
-void func_80107750_ChillyWaters(void) {
+void MB1_ComTeresaTargetCalc(void) {
     s32 sp10[MB_MAX_PLAYERS];
     s32 current;
     s32 target;
@@ -837,7 +837,7 @@ void func_80107750_ChillyWaters(void) {
         sp10[rank] = i;
     }
 
-    func_80107620_ChillyWaters();
+    MB1_ComTeresaTypeCalc();
 
     if (D_8011FAD4_ChillyWaters == 1) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -876,7 +876,7 @@ s32 MB1_ComTeresaChoice(u8 *arg0, s32 arg1, s32 arg2) {
         if (i == GwSystem.current_player_index) {
             if (GwPlayer[i].stat & 1) {
                 if (arg1 == 0) {
-                    func_80107750_ChillyWaters();
+                    MB1_ComTeresaTargetCalc();
                     count = D_8011FAD4_ChillyWaters + 1;
                 } else {
                     count = D_8011FAD8_ChillyWaters + 1;
@@ -1017,9 +1017,9 @@ void MB1_ObjectSetup(void) {
     MB1_TeresaGuideCreateAll();
     MB1_BankCoinCreateAll();
     func_801088B4_ChillyWaters();
-    func_80108B24_ChillyWaters();
-    func_80108BA4_ChillyWaters();
-    func_80116AA0_ChillyWaters();
+    MB1_BankMapIconCreate();
+    MB1_ShopMapIconCreate();
+    MB1Ev_StatusMarkCreateAll();
     MBMasuTypeListCreate();
     omAddPrcObj(MB1Ev_SnowmanObjMain, 0x4800, 0, 0);
 }
@@ -1127,7 +1127,7 @@ void MB1_TeresaGuideCreateAll(void) {
     }
 }
 
-void MB1_BankCoinHide(void) {
+void MB1_BankCoinUpdate(void) {
     s32 count;
     s32 i;
     s32 bank;
@@ -1183,7 +1183,7 @@ void MB1_BankCoinCreateAll(void) {
         mb1_BankCoinMdl[i] = 0;
         MB1_BankCoinCreate(i);
     }
-    MB1_BankCoinHide();
+    MB1_BankCoinUpdate();
 }
 
 void func_80108748_ChillyWaters(s16 arg0) {
@@ -1230,7 +1230,7 @@ void func_80108914_ChillyWaters(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80108970_ChillyWaters(s32 arg0, s32 arg1) {
+void MB1Ev_KeyGateOpen(s32 arg0, s32 arg1) {
     MBMotionSet(D_8011FB44_ChillyWaters[arg0], (arg1 - 1), 0);
     Hu3DMotionAttrChange(D_8011FB44_ChillyWaters[arg0]->omObj1->model[0], 5, 0);
 
@@ -1243,7 +1243,7 @@ void func_80108970_ChillyWaters(s32 arg0, s32 arg1) {
     }
 }
 
-void func_80108A38_ChillyWaters(void) {
+void MB1Ev_KeyGateCloseProc(void) {
     GW_SYSTEM *system = &GwSystem;
     s32 temp_s0 = (s32)HuPrcCurrentGet()->user_data;
     s32 sleepTime;
@@ -1270,10 +1270,10 @@ void func_80108A38_ChillyWaters(void) {
 }
 
 void func_80108AE8_ChillyWaters(s32 arg0) {
-    omAddPrcObj(func_80108A38_ChillyWaters, 0x1000, 0, 0)->user_data = (void *)arg0;
+    omAddPrcObj(MB1Ev_KeyGateCloseProc, 0x1000, 0, 0)->user_data = (void *)arg0;
 }
 
-void func_80108B24_ChillyWaters(void) {
+void MB1_BankMapIconCreate(void) {
     s32 i;
 
     D_8011FB40_ChillyWaters = NULL;
@@ -1282,7 +1282,7 @@ void func_80108B24_ChillyWaters(void) {
     }
 }
 
-void func_80108BA4_ChillyWaters(void) {
+void MB1_ShopMapIconCreate(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -1741,16 +1741,16 @@ void MB1Ev_KeyManMasu(void) {
 
                         switch (masu) {
                             case 0x7B:
-                                func_80108970_ChillyWaters(0, 0);
+                                MB1Ev_KeyGateOpen(0, 0);
                                 break;
                             case 0x79:
-                                func_80108970_ChillyWaters(1, 0);
+                                MB1Ev_KeyGateOpen(1, 0);
                                 break;
                             case 0x4C:
-                                func_80108970_ChillyWaters(0, 1);
+                                MB1Ev_KeyGateOpen(0, 1);
                                 break;
                             default:
-                                func_80108970_ChillyWaters(1, 1);
+                                MB1Ev_KeyGateOpen(1, 1);
                                 break;
                         }
                         blocked = 0;
@@ -1912,7 +1912,7 @@ s32 MB1Ev_YesNoChoiceGet(DecisionTreeNonLeafNode *arg0, s32 arg1) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-void func_8010A3B8_ChillyWaters(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
+void MB1Ev_MesWinShow(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s16 sp10[2];
     s16 temp_v0;
 
@@ -1926,7 +1926,7 @@ void func_8010A3B8_ChillyWaters(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
     HuWinKill(temp_v0);
 }
 
-void func_8010A474_ChillyWaters(void) {
+void MB1Ev_ItemHideLoop(void) {
     while (TRUE) {
         MBStatusItemAttrSet(GwSystem.current_player_index, MBItemSelNoGet(), 0x8000);
         HuPrcVSleep();
@@ -2153,7 +2153,7 @@ void MB1Ev_BankMasu(void) {
 
         if (GwSystem.bank_coins != 0) {
             mbItemBtnF = 0;
-            func_80112FA8_ChillyWaters();
+            MB1Ev_KoopaKard();
             mbItemBtnF = 1;
         } else {
             MBDlgWinInsertCreate(2, 0x3A21, 0, 0, 0, 0, 0);
@@ -2177,7 +2177,7 @@ void MB1Ev_BankMasu(void) {
             MBDlgWinInsertCreate(2, 0x1201, (s32)sp20, (s32)sp30, 0, 0, 0);
             MBDlgWinClose();
             GwSystem.bank_coins += GwPlayer[system->current_player_index].coin;
-            MB1_BankCoinHide();
+            MB1_BankCoinUpdate();
             MBCoinChangeCreate(system->current_player_index,
                                -GwPlayer[system->current_player_index].coin);
             MBCoinTakeCreate(system->current_player_index,
@@ -2192,7 +2192,7 @@ void MB1Ev_BankMasu(void) {
             MBDlgWinInsertCreate(2, 0x1200, (s32)sp20, 0, 0, 0, 0);
             MBDlgWinClose();
             GwSystem.bank_coins += 5;
-            MB1_BankCoinHide();
+            MB1_BankCoinUpdate();
             MBCoinChangeCreate(system->current_player_index, -5);
             MBCoinTakeCreate(system->current_player_index, -5);
             HuPrcSleep(30);
@@ -2211,7 +2211,7 @@ void MB1Ev_BankMasu(void) {
         MBCoinChangeCreate(system->current_player_index, GwSystem.bank_coins);
         MBCoinTakeCreate(system->current_player_index, GwSystem.bank_coins);
         GwSystem.bank_coins = 0;
-        MB1_BankCoinHide();
+        MB1_BankCoinUpdate();
         MBVecForwardSet(&MBPlayerGet(CUR_PLAYER)->player_obj->rot);
         MBPlayerMotionSet(-1, 5, 0);
         CharFXPlayPlayer(0x274, system->current_player_index);
@@ -2257,7 +2257,7 @@ void MB1Ev_BankMasu(void) {
     func_80109EF8_ChillyWaters();
 }
 
-s32 func_8010B394_ChillyWaters(s32 arg0) {
+s32 MB1Ev_ShopItemIndexGet(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
@@ -2815,7 +2815,7 @@ s32 func_8010CA54_ChillyWaters(s32 arg0) {
 
     if (MBItemFind(arg0, ITEM_BOO_REPELLENT) != -1) {
         hasCharm = 1;
-        omAddPrcObj(func_801127D8_ChillyWaters, 0x4002, 0, 0)->user_data = (void *)arg0;
+        omAddPrcObj(MB1Ev_BooRepellent, 0x4002, 0, 0)->user_data = (void *)arg0;
     }
 
     if (hasCharm == 0) {
@@ -2950,7 +2950,7 @@ s32 MB1Ev_TeresaSteal(s32 arg0) {
     if (MBItemFind(arg0, ITEM_BOO_REPELLENT) != -1) {
         count = 1;
         hasCharm = 1;
-        omAddPrcObj(func_801127D8_ChillyWaters, 0x4002, 0, 0)->user_data = (void *)arg0;
+        omAddPrcObj(MB1Ev_BooRepellent, 0x4002, 0, 0)->user_data = (void *)arg0;
     }
 
     HuAudFXPlay(0x133);
@@ -3612,7 +3612,7 @@ omObjData *func_8010F088_ChillyWaters(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, V
     omObjData *temp_s4;
     s32 var_a0;
 
-    temp_s4 = omAddObj(0x1F4, 0, 0, -1, func_8010F1E4_ChillyWaters);
+    temp_s4 = omAddObj(0x1F4, 0, 0, -1, MB1Ev_SparkleMain);
     temp_v0 = temp_s4->data = HuMemAllocTag(sizeof(UnkChillyWaters), 0x7918);
     temp_v0->unk_0C = 255.0f;
     temp_v0->unk_10 = arg1;
@@ -3636,7 +3636,7 @@ omObjData *func_8010F088_ChillyWaters(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, V
     return temp_s4;
 }
 
-void func_8010F1E4_ChillyWaters(omObjData *arg0) {
+void MB1Ev_SparkleMain(omObjData *arg0) {
     Object *obj;
     UnkChillyWaters *temp_s0;
     f32 temp_f0;
@@ -4207,7 +4207,7 @@ label:
             GwSystem.forceShopHost = sel + 1;
             break;
         default:
-            proc = omAddPrcObj(func_8010A474_ChillyWaters, 0, 0, 0);
+            proc = omAddPrcObj(MB1Ev_ItemHideLoop, 0, 0, 0);
             omPrcSetStatBit(proc, 0x80);
             MB1_MapScrollCancel();
             D_800CB99C_main = 1;
@@ -4318,7 +4318,7 @@ choiceLoop:
             MBDlgWinInsertCreate(4, 0x3A0C, 0, 0, 0, 0, 0);
             break;
         case 5:
-            proc = omAddPrcObj(func_8010A474_ChillyWaters, 0, 0, 0);
+            proc = omAddPrcObj(MB1Ev_ItemHideLoop, 0, 0, 0);
             omPrcSetStatBit(proc, 0x80);
             MB1_MapScrollCancel();
             D_800CB99C_main = 1;
@@ -4722,7 +4722,7 @@ void func_801125BC_ChillyWaters(void) {
     omDelPrcObj(NULL);
 }
 
-void func_801127D8_ChillyWaters(void) {
+void MB1Ev_BooRepellent(void) {
     Process *proc;
     void *file;
     s32 grpId;
@@ -4884,7 +4884,7 @@ void func_80112DDC_ChillyWaters(Object *arg0) {
     omAddPrcObj(func_80112C88_ChillyWaters, 0x1000, 0, 0)->user_data = arg0;
 }
 
-void func_80112E18_ChillyWaters(void) {
+void MB1Ev_KoopaKardSpin(void) {
     s32 *done = HuPrcCurrentGet()->user_data;
     f32 angle = 0.0f;
     f32 scale = 1.0f;
@@ -4924,7 +4924,7 @@ extern Object *D_8011FB68_ChillyWaters;
 extern Object *D_8011FB6C_ChillyWaters;
 void func_80112DDC_ChillyWaters(Object *);
 
-void func_80112FA8_ChillyWaters(void) {
+void MB1Ev_KoopaKard(void) {
     s32 pos[2];
     UnkVibrateProcess *vib;
     Object *coin;
@@ -4966,7 +4966,7 @@ void func_80112FA8_ChillyWaters(void) {
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
-    omAddPrcObj(func_80112E18_ChillyWaters, 0x4002, 0, 0)->user_data = &done;
+    omAddPrcObj(MB1Ev_KoopaKardSpin, 0x4002, 0, 0)->user_data = &done;
     vib = MBPlayerVibrateObjCreate(-1, 4, 5);
 
     amount = GwSystem.bank_coins;
@@ -4993,7 +4993,7 @@ void func_80112FA8_ChillyWaters(void) {
             MBPlayerCoinAdd(system->current_player_index, n);
             HuAudFXPlay(0x106);
             GwSystem.bank_coins -= n;
-            MB1_BankCoinHide();
+            MB1_BankCoinUpdate();
             HuPrcSleep(5);
         }
     }
@@ -5636,12 +5636,12 @@ loop:
     MBPlayerVibrate(sel, 4);
     HuAudFXPlay(0x2A1);
     if (GwPlayer[sel].coin != 0) {
-        func_8010A3B8_ChillyWaters(0xA, 0x2F00, -1, sel);
+        MB1Ev_MesWinShow(0xA, 0x2F00, -1, sel);
         GwPlayer[sel].gameCoin = GwPlayer[sel].coin;
         MBCoinChangeCreate(sel, -GwPlayer[sel].coin);
         MBCoinTakeCreate(sel, -GwPlayer[sel].coin);
         HuPrcSleep(0x1E);
-        func_8010A3B8_ChillyWaters(0xA, 0x2F02, -1, sel);
+        MB1Ev_MesWinShow(0xA, 0x2F02, -1, sel);
         omDelPrcObj(temp_s4);
         while (10.0f <= temp_v0->velocity.x) {
             temp_v0->velocity.x -= 2.0f;
@@ -5654,7 +5654,7 @@ loop:
             HuPrcVSleep();
         }
     } else {
-        func_8010A3B8_ChillyWaters(0xA, 0x2F01, -1, sel);
+        MB1Ev_MesWinShow(0xA, 0x2F01, -1, sel);
         omDelPrcObj(temp_s4);
         while (temp_v0->velocity.x <= 100.0f) {
             temp_v0->velocity.x += 4.0f;
@@ -6104,7 +6104,7 @@ void MB1Ev_BranchMain(s16 (*masu)[3], BranchLink (*links)[2], DecisionTreeNonLea
     }
 }
 
-void func_8011667C_ChillyWaters(s32 arg0) {
+void MB1Ev_StatusMarkKill(s32 arg0) {
     if (D_8011FBA8_ChillyWaters[arg0] != NULL) {
         omDelObj(D_8011FBA8_ChillyWaters[arg0]);
         D_8011FBA8_ChillyWaters[arg0] = NULL;
@@ -6126,7 +6126,7 @@ void func_801166F4_ChillyWaters(void) {
     }
 }
 
-void func_80116758_ChillyWaters(omObjData *obj) {
+void MB1Ev_StatusMarkMain(omObjData *obj) {
     GW_PLAYER *player;
     Object *model;
     s32 playerNo;
@@ -6168,7 +6168,7 @@ void func_80116758_ChillyWaters(omObjData *obj) {
     }
 }
 
-void func_80116904_ChillyWaters(s32 playerNo, s32 type) {
+void MB1Ev_StatusMarkModelCreate(s32 playerNo, s32 type) {
     GW_PLAYER *player;
     Object *obj;
     s32 modelId;
@@ -6203,8 +6203,8 @@ void func_80116904_ChillyWaters(s32 playerNo, s32 type) {
     }
 }
 
-void func_80116A04_ChillyWaters(u32 arg0) {
-    omObjData *temp_v0 = omAddObj(0x3FFF, 0, 0, -1, func_80116758_ChillyWaters);
+void MB1Ev_StatusMarkObjCreate(u32 arg0) {
+    omObjData *temp_v0 = omAddObj(0x3FFF, 0, 0, -1, MB1Ev_StatusMarkMain);
 
     D_8011FBA8_ChillyWaters[arg0] = temp_v0;
     temp_v0->work[0] = arg0;
@@ -6214,7 +6214,7 @@ void func_80116A04_ChillyWaters(u32 arg0) {
     D_8011FBA8_ChillyWaters[arg0]->trans.x = 0.0f;
 }
 
-void func_80116AA0_ChillyWaters(void) {
+void MB1Ev_StatusMarkCreateAll(void) {
     s32 var_s1;
     s32 i;
 
@@ -6238,8 +6238,8 @@ void func_80116AA0_ChillyWaters(void) {
             var_s1 = 3;
         }
         if (var_s1 != -1) {
-            func_80116904_ChillyWaters(i, var_s1);
-            func_80116A04_ChillyWaters(i);
+            MB1Ev_StatusMarkModelCreate(i, var_s1);
+            MB1Ev_StatusMarkObjCreate(i);
         }
     }
 
@@ -6272,7 +6272,7 @@ void MB1Ev_NKinokoTurnStart(void) {
                     HuPrcVSleep();
                 }
             }
-            func_8011667C_ChillyWaters(system->current_player_index);
+            MB1Ev_StatusMarkKill(system->current_player_index);
         }
 
         if (player->rev & 8) {
@@ -6284,7 +6284,7 @@ void MB1Ev_NKinokoTurnStart(void) {
                     HuPrcVSleep();
                 }
             }
-            func_8011667C_ChillyWaters(system->current_player_index);
+            MB1Ev_StatusMarkKill(system->current_player_index);
         }
 
         player->rev &= ~(0x20 | 0x8 | 0x2);
@@ -6312,7 +6312,7 @@ void MB1Ev_ItemKoopaNKinoko(void) {
                 HuPrcVSleep();
             }
         }
-        func_8011667C_ChillyWaters(system->current_player_index);
+        MB1Ev_StatusMarkKill(system->current_player_index);
 
         player->rev &= ~(0x20 | 0x08);
         MBPlayerVibrate(-1, 2);
@@ -6321,7 +6321,7 @@ void MB1Ev_ItemKoopaNKinoko(void) {
     }
 }
 
-void func_80116F0C_ChillyWaters() {
+void MB1Ev_VibrateStopProc() {
     void *data;
     s32 i;
 
@@ -6391,9 +6391,9 @@ void MB1Ev_ItemNKinoko(void) {
         HuPrcSleep(0x10);
     }
 
-    func_8011667C_ChillyWaters(target);
+    MB1Ev_StatusMarkKill(target);
     player->rev = (player->rev & 0x99) | 2;
-    func_80116904_ChillyWaters(target, 0);
+    MB1Ev_StatusMarkModelCreate(target, 0);
 
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
         HuVecCopyXYZ(&D_8011FB98_ChillyWaters[target]->scale, scale, scale, scale);
@@ -6408,9 +6408,9 @@ void MB1Ev_ItemNKinoko(void) {
     }
 
     CharFXPlay(0x286, GwPlayer[target].chr);
-    func_80116A04_ChillyWaters(target);
+    MB1Ev_StatusMarkObjCreate(target);
     vib = MBPlayerVibrateObjCreate(target, 1, 5);
-    omAddPrcObj(func_80116F0C_ChillyWaters, 0x4002, 0, 0)->user_data = vib;
+    omAddPrcObj(MB1Ev_VibrateStopProc, 0x4002, 0, 0)->user_data = vib;
     HuPrcSleep(0x14);
 
     saved = system->current_player_index;
@@ -6446,7 +6446,7 @@ void MB1Ev_ItemNKinoko(void) {
             HuPrcVSleep();
         }
         HuVecCopyXYZ(&D_8011FB98_ChillyWaters[target]->scale, 0.0f, 0.0f, 0.0f);
-        func_8011667C_ChillyWaters(system->current_player_index);
+        MB1Ev_StatusMarkKill(system->current_player_index);
         MBDiceBlockKill(GwSystem.current_player_index);
         MBPlayerVibrate(-1, 2);
         MBDiceBlockCreate(GwSystem.current_player_index);
@@ -6480,7 +6480,7 @@ void MB1Ev_RKinokoTurnStart(void) {
                     HuPrcVSleep();
                 }
             }
-            func_8011667C_ChillyWaters(system->current_player_index);
+            MB1Ev_StatusMarkKill(system->current_player_index);
         }
 
         if (player->rev & 0x10) {
@@ -6492,7 +6492,7 @@ void MB1Ev_RKinokoTurnStart(void) {
                     HuPrcVSleep();
                 }
             }
-            func_8011667C_ChillyWaters(system->current_player_index);
+            MB1Ev_StatusMarkKill(system->current_player_index);
         }
 
         player->rev &= ~0x54;
@@ -6518,7 +6518,7 @@ void MB1Ev_ItemKoopaRKinoko(void) {
                 HuPrcVSleep();
             }
         }
-        func_8011667C_ChillyWaters(system->current_player_index);
+        MB1Ev_StatusMarkKill(system->current_player_index);
 
         player->rev &= ~0x50;
         MBPlayerVibrate(-1, 2);
@@ -6576,10 +6576,10 @@ void MB1Ev_ItemRKinoko(void) {
         HuPrcSleep(0x10);
     }
 
-    func_8011667C_ChillyWaters(target);
+    MB1Ev_StatusMarkKill(target);
     player->rev = (player->rev & 0x99) | 4;
     MBPlayerVibrate(target, 3);
-    func_80116904_ChillyWaters(target, 1);
+    MB1Ev_StatusMarkModelCreate(target, 1);
 
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
         HuVecCopyXYZ(&D_8011FB98_ChillyWaters[target]->scale, scale, scale, scale);
@@ -6595,8 +6595,8 @@ void MB1Ev_ItemRKinoko(void) {
 
     CharFXPlay(0x286, GwPlayer[target].chr);
     vib = MBPlayerVibrateObjCreate(target, 1, 5);
-    func_80116A04_ChillyWaters(target);
-    omAddPrcObj(func_80116F0C_ChillyWaters, 0x4002, 0, 0)->user_data = vib;
+    MB1Ev_StatusMarkObjCreate(target);
+    omAddPrcObj(MB1Ev_VibrateStopProc, 0x4002, 0, 0)->user_data = vib;
     HuPrcSleep(0x14);
 
     saved = system->current_player_index;
@@ -8347,7 +8347,7 @@ void MB1Ev_OpStarMapView() {
     omAddPrcObj(MB1Ev_StarMapView, 0x1005, 0x1000, 0);
 }
 
-s32 func_8011C5E0_ChillyWaters(void) {
+s32 MB1_ComNKinokoTargetGet(void) {
     s32 best;
     s32 bestRank;
     s32 i;
@@ -8365,7 +8365,7 @@ s32 func_8011C5E0_ChillyWaters(void) {
     return best;
 }
 
-s32 func_8011C68C_ChillyWaters(void) {
+s32 MB1_ComRKinokoTargetGet(void) {
     s32 best;
     s32 bestRank;
     s32 i;
@@ -8386,7 +8386,7 @@ s32 func_8011C68C_ChillyWaters(void) {
     return best;
 }
 
-s32 func_8011C750_ChillyWaters() {
+s32 MB1_ComItemUseUrgent() {
     s32 temp_s0;
     s32 phi_v1;
     GW_SYSTEM *loc;
@@ -8402,7 +8402,7 @@ s32 func_8011C750_ChillyWaters() {
     return (phi_v1 < temp_s0) ? 0 : 1;
 }
 
-s32 func_8011C7A4_ChillyWaters(s32 arg0, s32 arg1) {
+s32 MB1_ComThiefItemCheck(s32 arg0, s32 arg1) {
     s32 ret;
     s32 i;
     s32 j;
@@ -8477,7 +8477,7 @@ s32 MB1_ComItemDecide(void) {
                 continue;
             case ITEM_MUSHROOM:
             case ITEM_LUCKY_CHARM:
-                if (func_8011C750_ChillyWaters() != 0) {
+                if (MB1_ComItemUseUrgent() != 0) {
                     break;
                 }
                 if (MBRandCheck100(80) == 0) {
@@ -8496,12 +8496,12 @@ s32 MB1_ComItemDecide(void) {
                 if (i >= 4) {
                     break;
                 }
-                if (MBRandCheck100(70) != 0 && func_8011C750_ChillyWaters() == 0) {
+                if (MBRandCheck100(70) != 0 && MB1_ComItemUseUrgent() == 0) {
                     continue;
                 }
                 break;
             case ITEM_GOLDEN_MUSHROOM:
-                if (func_8011C750_ChillyWaters() != 0) {
+                if (MB1_ComItemUseUrgent() != 0) {
                     break;
                 }
                 if (MBComTreeExec(D_8011EB98_ChillyWaters) != 0) {
@@ -8509,7 +8509,7 @@ s32 MB1_ComItemDecide(void) {
                 }
                 break;
             case ITEM_BOWSER_SUIT:
-                if (func_8011C750_ChillyWaters() != 0) {
+                if (MB1_ComItemUseUrgent() != 0) {
                     break;
                 }
                 if (MBComTreeExec(D_8011EBEC_ChillyWaters) != 0) {
@@ -8523,7 +8523,7 @@ s32 MB1_ComItemDecide(void) {
                 break;
             case ITEM_POISON_MUSHROOM:
                 if (MBComTreeExec(D_8011F18C_ChillyWaters) == 0) {
-                    s32 target = func_8011C5E0_ChillyWaters();
+                    s32 target = MB1_ComNKinokoTargetGet();
 
                     D_8011FBBC_ChillyWaters = target;
                     if ((GwSystem.slow_dice_flags >> target) & 1) {
@@ -8534,7 +8534,7 @@ s32 MB1_ComItemDecide(void) {
                 continue;
             case ITEM_REVERSE_MUSHROOM:
                 if (MBComTreeExec(D_8011F4EC_ChillyWaters) == 0) {
-                    s32 target = func_8011C68C_ChillyWaters();
+                    s32 target = MB1_ComRKinokoTargetGet();
 
                     D_8011FBB8_ChillyWaters = target;
                     if (GwPlayer[target].rev & 0x80) {
@@ -8599,7 +8599,7 @@ s32 MB1_ComItemDecide(void) {
                 }
                 break;
             case ITEM_BOO_BELL:
-                if (func_8011C7A4_ChillyWaters(0x32, 0xA) == 0) {
+                if (MB1_ComThiefItemCheck(0x32, 0xA) == 0) {
                     break;
                 }
                 if (GwPlayer[curPlayer].coin < 5) {
@@ -8615,7 +8615,7 @@ s32 MB1_ComItemDecide(void) {
                 }
                 break;
             case ITEM_MAGIC_LAMP:
-                if (func_8011C7A4_ChillyWaters(0x3C, 0xA) == 0) {
+                if (MB1_ComThiefItemCheck(0x3C, 0xA) == 0) {
                     break;
                 }
                 if (GwPlayer[curPlayer].coin < 20) {
@@ -8626,7 +8626,7 @@ s32 MB1_ComItemDecide(void) {
                 }
                 break;
             case ITEM_DUEL_GLOVE:
-                if (GwPlayer[curPlayer].coin < 10 && func_8011C750_ChillyWaters() == 0) {
+                if (GwPlayer[curPlayer].coin < 10 && MB1_ComItemUseUrgent() == 0) {
                     continue;
                 }
                 break;
@@ -8678,7 +8678,7 @@ s32 func_8011CE94_ChillyWaters(void) {
 
     for (i = 0; i < 16; i++) {
         temp_s0 = D_8011F7E0_ChillyWaters[temp_s3->chr][i];
-        var_s2 = func_8010B394_ChillyWaters(temp_s0);
+        var_s2 = MB1Ev_ShopItemIndexGet(temp_s0);
         if (var_s2 != -1 && D_80100F94_shared_board[temp_s0] + 20 <= GwPlayer[system->current_player_index].coin &&
             MBRandCheck100(D_8011F880_ChillyWaters[temp_s3->chr][i])) {
             break;
@@ -8689,10 +8689,10 @@ s32 func_8011CE94_ChillyWaters(void) {
     }
 
     if (var_s2 != -1) {
-        if ((func_8010B394_ChillyWaters(0xE) != var_s2) &&
-            ((func_8010B394_ChillyWaters(0xB) != var_s2) ||
+        if ((MB1Ev_ShopItemIndexGet(0xE) != var_s2) &&
+            ((MB1Ev_ShopItemIndexGet(0xB) != var_s2) ||
              ((D_80100F94_shared_board[0xB] + 50) > (GwPlayer[system->current_player_index].coin)) != 0)) {
-            if ((func_8010B394_ChillyWaters(4) == var_s2) &&
+            if ((MB1Ev_ShopItemIndexGet(4) == var_s2) &&
                 (MBItemFind(system->current_player_index, 4) != -1)) {
                 var_s2 = -1;
                 sp14 = 0;
@@ -8702,7 +8702,7 @@ s32 func_8011CE94_ChillyWaters(void) {
         }
     }
     if ((MBComTreeExec(D_8011F8A0_ChillyWaters[D_8011E1D8_ChillyWaters]) == 0) && GwPlayer[system->current_player_index].coin >= D_80100F94_shared_board[1]) {
-        temp_v0 = func_8010B394_ChillyWaters(1);
+        temp_v0 = MB1Ev_ShopItemIndexGet(1);
         if (temp_v0 != -1) {
             return temp_v0 + 1;
         }
@@ -8714,7 +8714,7 @@ s32 func_8011CE94_ChillyWaters(void) {
                 temp_s0_2 = D_8011F7E0_ChillyWaters[temp_s3->chr][i];
                 // this line below has to be written very specific
                 if ((temp_s0_2 == 4 && sp14 == 0) == 0) {
-                    var_s2_2 = func_8010B394_ChillyWaters(temp_s0_2);
+                    var_s2_2 = MB1Ev_ShopItemIndexGet(temp_s0_2);
                     if ((var_s2_2 != -1) && !(D_80100F94_shared_board[temp_s0_2] > (GwPlayer[system->current_player_index].coin))) {
                         if ((MBRandCheck100(D_8011F880_ChillyWaters[temp_s3->chr][i]))) {
                             return var_s2_2 + 1;
@@ -8724,7 +8724,7 @@ s32 func_8011CE94_ChillyWaters(void) {
             } while (++i < 16);
         }
 
-        var_s2_2 = func_8010B394_ChillyWaters(0);
+        var_s2_2 = MB1Ev_ShopItemIndexGet(0);
         if (var_s2_2 == -1) {
             D_8011F75C_ChillyWaters = 1;
             return func_8010B41C_ChillyWaters() + 2;

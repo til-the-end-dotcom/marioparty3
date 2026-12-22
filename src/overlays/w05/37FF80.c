@@ -1,7 +1,7 @@
 #include "common.h"
 #include "w05.h"
 
-OvlEntrypoint mb5_ovlEntryTable[] = {
+OvlEntrypoint mb5_OvlEntryTable[] = {
     { 0, MB5_BoardInit },
     { 1, MB5_SaveInit },
     { 2, MB5_Create },
@@ -10,7 +10,7 @@ OvlEntrypoint mb5_ovlEntryTable[] = {
     { -1, NULL },
 };
 
-// Runs the entry of mb5_ovlEntryTable picked by omovlevtno.
+// Runs the entry of mb5_OvlEntryTable picked by omovlevtno.
 void MB5_OverlayMain(void) {
-    ovlEventCall(mb5_ovlEntryTable, omovlevtno);
+    ovlEventCall(mb5_OvlEntryTable, omovlevtno);
 }

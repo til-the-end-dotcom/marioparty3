@@ -1,0 +1,324 @@
+#ifndef W05_H
+#define W05_H
+
+// Creepy Cavern (board_index 4, set by MB5_BoardInit).
+//
+// Most of 37FFB0.c is the same code as Deep Bloober Sea (w02): the star, Boo, the bank, the item
+// shop, the key gates, every item's effect and the computer players. Those functions keep the same
+// names with MB5 in place of MB2.
+//
+// The board's own events:
+// - Toll (MB5Ev_Toll): asks for one particular item. Paying flips which way a path goes.
+// - Cart ride (MB5Ev_CartRide): for 5 coins a platform carries the player onto the track, and the
+//   player presses A to jump onto the cart as it arrives. Players in the way are moved aside.
+// - Cart pass (MB5Ev_CartPass): the cart rolls through with no rider.
+// "Toll", "cart" and "platform" describe what the code does. The original names are not known.
+//
+// GwSystem.boardData.halfWordBytes: [0] the toll's path setting, [1] the item the toll asks for,
+// [2] the item last asked for, [3] and [4] the side each of the two platforms is on.
+
+#include "common.h"
+#include "game/board.h"
+
+typedef struct {
+    /* 0x00 */ u16 multiplier;
+    /* 0x02 */ u16 threshold;
+} GameGuyReward;
+
+typedef struct VecTbl8 {
+    Vec v[8];
+} VecTbl8;
+
+// Data
+extern DecisionTreeNonLeafNode *mb5_comShopExtraTree[2];
+extern DecisionTreeNonLeafNode *mb5_comShopMushroomTree[2];
+extern DecisionTreeNonLeafNode mb5_comGoldKinokoTree[];
+extern DecisionTreeNonLeafNode mb5_comKSuitTree[];
+extern DecisionTreeNonLeafNode mb5_comLuckyLampTree[];
+extern DecisionTreeNonLeafNode mb5_comMagicLampTree[];
+extern DecisionTreeNonLeafNode mb5_comNKinokoSelfTree;
+extern DecisionTreeNonLeafNode mb5_comNKinokoTree[];
+extern DecisionTreeNonLeafNode mb5_comRKinokoSelfTree;
+extern DecisionTreeNonLeafNode mb5_comRKinokoTargetTree;
+extern DecisionTreeNonLeafNode mb5_comRKinokoTree[];
+extern DecisionTreeNonLeafNode mb5_comWarpBlockTree[];
+extern DecisionTreeNonLeafNode mb5ev_bankComTree[2];
+extern DecisionTreeNonLeafNode mb5ev_keyDropComTree[1];
+extern GameGuyReward mb5ev_gameGuyReward[7];
+extern Object *mb5_bankCoinModelBase;
+extern Object *mb5_bankCoinModel[10];
+extern Object *mb5_keyGateModelBase;
+extern Object *mb5_keyGateModel[];
+extern Object *mb5_starGuideModelBase;
+extern Object *mb5_starGuideModel[8];
+extern Object *mb5ev_after5Model;
+extern Object *mb5ev_cartModel;
+extern Object *mb5ev_cartPlatform1;
+extern Object *mb5ev_cartPlatform2;
+extern Object *mb5ev_gameGuyModel;
+extern Object *mb5ev_koopaKardCoinModel;
+extern Object *mb5ev_koopaKardModel;
+extern Object *mb5ev_starGuideInModel;
+extern Object *mb5ev_statusMarkModel[];
+extern Object *mb5ev_teresaCoinModel;
+extern Process *mb5_starGuideEffProc[8];
+extern Process *mb5ev_cartPanelProc;
+extern Process *mb5ev_starGuideInProc;
+extern RGB mb5ev_after5Color[];
+extern RectF mb5_opCameraScissor;
+extern Unk3 *mb5_branchHelpWinA;
+extern Unk3 *mb5_branchHelpWinB;
+extern Unk3 *mb5_branchHelpWinC;
+extern Unk3 *mb5_branchHelpWinD;
+extern Unk3 *mb5_branchHelpWinE;
+extern Vec mb5_bankCoinOfs[];
+extern Vec mb5_bankCoinRot[];
+extern Vec mb5ev_cartCameraPos;
+extern Vec2f mb5ev_booRepellentPuffOfs[];
+extern Vec2f mb5ev_cartDodgeOfsA;
+extern Vec2f mb5ev_cartDodgeOfsB;
+extern Vec2f mb5ev_cartStandOfs[];
+extern Vec2f mb5ev_itemStartPos[4];
+extern Vec2f mb5ev_itemUsePos[4];
+extern Vec2f mb5ev_robItemEndPos[];
+extern Vec2f mb5ev_robItemStartPos[];
+extern Vec2f mb5ev_teresaSprDir[];
+extern Vec2f mb5ev_teresaSprPos[];
+extern const VecTbl8 mb5ev_sparkleDir;
+extern const f64 mb5ev_itemScaleOfs;
+extern const u8 mb5ev_choicePadBit[];
+extern event_table_entry mb5ev_eventTbl1[];
+extern event_table_entry mb5ev_eventTbl2[];
+extern event_table_entry mb5ev_eventTbl3[];
+extern event_table_entry mb5ev_eventTbl4[];
+extern omObjData *mb5ev_statusMarkObj[];
+extern s16 *mb5ev_cartHitMasu[];
+extern s16 mb5_bankCoinMasu[];
+extern s16 mb5_keyGateDirMasu[][2];
+extern s16 mb5_keyGateIconMasu[];
+extern s16 mb5_keyGateMapIconOfs[][2];
+extern s16 mb5_keyGateMasu[];
+extern s16 mb5_keyGateModelIconOfs[][2];
+extern s16 mb5_masuBlockTblExt[];
+extern s16 mb5_masuBlockTbl[];
+extern s16 mb5_shopIconMasu[];
+extern s16 mb5_shopMapIconOfs[][2];
+extern s16 mb5_starGuideHideFlag[];
+extern s16 mb5_starGuideMapIconOfs[][2];
+extern s16 mb5_starGuideModelMasu[];
+extern s16 mb5_teresaMapIconOfs[][2];
+extern s16 mb5_teresaMasu[];
+extern s16 mb5ev_branch1Masu[3][3];
+extern s16 mb5ev_branch2Masu[][3];
+extern s16 mb5ev_branch3Masu[3][3];
+extern s16 mb5ev_branch4Masu[3][3];
+extern s16 mb5ev_branch5Masu[3][3];
+extern s16 mb5ev_branch6Masu[][3];
+extern s16 mb5ev_branch7Masu[][3];
+extern s16 mb5ev_branchRev1Masu[3][3];
+extern s16 mb5ev_branchRev2Masu[3][3];
+extern s16 mb5ev_branchRev3Masu[3][3];
+extern s16 mb5ev_branchRev4Masu[3][3];
+extern s16 mb5ev_branchRev5Masu[3][3];
+extern s16 mb5ev_branchRev6Masu[3][3];
+extern s16 mb5ev_branchRev7Masu[3][3];
+extern s16 mb5ev_branchRev8Masu[][3];
+extern s16 mb5ev_cartBranchMasu1[];
+extern s16 mb5ev_cartBranchMasu2[];
+extern s16 mb5ev_cartBranchMasu3[];
+extern s16 mb5ev_cartBranchMasu4[];
+extern s16 mb5ev_junction61Masu[][3];
+extern s16 mb5ev_phoneWaveSprId;
+extern s16 mb5ev_starFlag[];
+extern s16 mb5ev_starGuideMasu[];
+extern s16 mb5ev_starMasu[];
+extern s16 mb5ev_starShuffleOrder[];
+extern s16 mb5ev_starSwapMinIndex[];
+extern s32 mb5_comBarterTarget;
+extern s32 mb5_comNKinokoTarget;
+extern s32 mb5_comPlunderTarget;
+extern s32 mb5_comRKinokoTarget;
+extern s32 mb5_comShopLeaveF;
+extern s32 mb5_comTeresaTarget;
+extern s32 mb5_comTeresaType;
+extern s32 mb5_keyGateCloseSfx[];
+extern s32 mb5_keyGateOpenSfx2Delay[];
+extern s32 mb5_keyGateOpenSfx2[];
+extern s32 mb5_keyGateOpenSfx[];
+extern s32 mb5_teresaModelBase;
+extern s32 mb5_teresaModel[1];
+extern s32 mb5ev_after5SprGrp[4];
+extern s32 mb5ev_booRepellentPlayer;
+extern s32 mb5ev_booRepellentSprId;
+extern s32 mb5ev_branch1Link[];
+extern s32 mb5ev_branch2Link[];
+extern s32 mb5ev_branch3Link[];
+extern s32 mb5ev_branch4Link[];
+extern s32 mb5ev_branch5Link[];
+extern s32 mb5ev_branch6Link[];
+extern s32 mb5ev_branch7Link[];
+extern s32 mb5ev_branchRev1Link[];
+extern s32 mb5ev_branchRev2Link[];
+extern s32 mb5ev_branchRev3Link[];
+extern s32 mb5ev_branchRev4Link[];
+extern s32 mb5ev_branchRev5Link[];
+extern s32 mb5ev_branchRev6Link[];
+extern s32 mb5ev_branchRev7Link[];
+extern s32 mb5ev_branchRev8Link;
+extern s32 mb5ev_cartBranchComTree1[];
+extern s32 mb5ev_cartBranchComTree2[];
+extern s32 mb5ev_cartBranchComTree3[];
+extern s32 mb5ev_cartBranchComTree4[];
+extern s32 mb5ev_cartComTree1[];
+extern s32 mb5ev_cartComTree2[];
+extern s32 mb5ev_cartComTree3[];
+extern s32 mb5ev_cartComTree4[];
+extern s32 mb5ev_cartDodgeMasu[];
+extern s32 mb5ev_cartJumpComTree[];
+extern s32 mb5ev_cartPlayerState[4];
+extern s32 mb5ev_cartRiding;
+extern s32 mb5ev_gameGuyTarget;
+extern s32 mb5ev_junction61Link[];
+extern s32 mb5ev_phoneSprId;
+extern s32 mb5ev_phoneWaveAngle[];
+extern s32 mb5ev_shopCurList;
+extern s32 mb5ev_shopCurShop;
+extern s32 mb5ev_shopFullMes[2];
+extern s32 mb5ev_shopLastTurnMes[2];
+extern s32 mb5ev_shopLeaveMes[2];
+extern s32 mb5ev_shopListMesTbl[5][2];
+extern s32 mb5ev_shopNoCoinMes[2];
+extern s32 mb5ev_shopPhoneComTree[];
+extern s32 mb5ev_shopSide;
+extern s32 mb5ev_shopWelcomeMes[2];
+extern s32 mb5ev_starGetInBooEventF;
+extern s32 mb5ev_starGuideFaceTbl[7];
+extern s32 mb5ev_starGuideMesTbl[7];
+extern s32 mb5ev_teresaComRankOdds[3];
+extern s32 mb5ev_teresaMirrorByBoard[7];
+extern s32 mb5ev_tollAnimRequest;
+extern s32 mb5ev_tollComTree1[];
+extern s32 mb5ev_tollComTree2[];
+extern s32 mb5ev_tollComTree3[];
+extern s32 mb5ev_tollComTree4[];
+extern s8 *mb5_comShopItemOdds[8];
+extern s8 mb5ev_shopGiftOdds[2][5][10];
+extern s8 mb5ev_shopItemList[2][5][7];
+extern u32 *mb5_keyGateMotionByBoard[];
+extern u32 mb5ev_bankMotionTbl[2];
+extern u32 mb5ev_shopMotionTblA[2];
+extern u32 mb5ev_shopMotionTblB[2];
+extern u32 mb5ev_tollMotionTbl[];
+extern u8 *mb5_comShopItemPrio[8];
+extern u8 *mb5ev_shopItemEnabled;
+extern u8 mb5_keyGateModelByBoard[][2];
+extern u8 mb5ev_cartPlayerLinkTbl[];
+extern u8 mb5ev_gameGuyGameOdds[4];
+extern u8 mb5ev_gameGuyGameTbl[4];
+extern u8 mb5ev_shopGiftItem[2][10];
+extern u8 mb5ev_shopGiftRowByTurnRank[2][3][4];
+extern u8 mb5ev_shopListByTurnRank[2][3][4];
+extern u8 mb5ev_teresaCoinByTurn[6][3];
+extern u8 mb5ev_teresaCoinCutByPress[14][3];
+extern u8 mb5ev_teresaResultMesLimit[8];
+extern void *mb5_comShopEnterTree[];
+extern void *mb5ev_branch1Tree[];
+extern void *mb5ev_branch2Tree[];
+extern void *mb5ev_branch3Tree[];
+extern void *mb5ev_branch4Tree[];
+extern void *mb5ev_branch5Tree[];
+extern void *mb5ev_branch6Tree[];
+extern void *mb5ev_branch7Tree[];
+extern void *mb5ev_branchRev1Tree[];
+extern void *mb5ev_branchRev2Tree[];
+extern void *mb5ev_branchRev3Tree[];
+extern void *mb5ev_branchRev4Tree[];
+extern void *mb5ev_branchRev5Tree[];
+extern void *mb5ev_branchRev6Tree[];
+extern void *mb5ev_branchRev7Tree[];
+extern void *mb5ev_branchRev8Tree[];
+extern void *mb5ev_junction61Tree[];
+
+// Functions
+void MB5_BoardInit(void);
+void MB5_SaveInit(void);
+void MB5_Create(void);
+void MB5_BoardReload(void);
+void MB5_OpStarMapView(void);
+void MB5Ev_KeyGateCloseStart(s32);
+s32 MB5_TeresaChoiceGet(u8 *, s32, s32);
+void MB5Ev_Redirect(s32, s32, s32);
+void MB5Ev_CartRideCheck(void);
+void MB5Ev_TeresaCoin(void);
+void MB5Ev_KoopaKardCoin(void);
+void MB5Ev_KeyGateCloseProc(void);
+void MB5Ev_StarShuffle(void);
+void MB5_ComTeresaTypeDecide(void);
+void MB5_ObjectSetup(void);
+void MB5_KeyGateCreate(s16 arg0);
+void MB5Ev_BooRepellentPuff(void);
+void MB5Ev_StarMapView(void);
+void MB5Ev_BranchMain(s16 (*)[3], s32 *, void **);
+void MB5Ev_ItemMove(void);
+void MB5Ev_BranchRevOnly(s16 (*)[3], s32 *, void **);
+void MB5Ev_CartPass(s32, SpaceData *);
+void MB5_TeresaGuideCreate(s16);
+void MB5Ev_Toll(void);
+void MB5Ev_ItemUseStart(void);
+s32 MB5Ev_ItemTargetChoiceGet(u8 *arg0, s32 arg1);
+void MB5Ev_ItemToStatus(void);
+void MB5Ev_StarGet(void);
+void MB5Ev_KeyGateSoundProc(void);
+void MB5Ev_Hatena(void);
+void MB5Ev_ItemPhoneMove(void);
+void MB5Ev_ShopMasu(void);
+void MB5Ev_BooRepellent(void);
+void MB5Ev_GameGuyMove(void);
+s32 MB5_ComShopEnterChoice(void);
+s32 MB5_ComShopItemChoice(void);
+omObjData *MB5Ev_SparkleCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5);
+void MB5Ev_SparkleMain(omObjData *);
+void MB5Ev_TollDemo();
+void MB5Ev_TollItemRoll(void);
+void MB5_StarGuideCreateAll(void);
+void MB5_TeresaGuideCreateAll(void);
+void MB5_BankCoinCreateAll(void);
+void MB5_KeyGateCreateAll(void);
+void MB5_KeyGateMapIconSet(void);
+void MB5_ShopMapIconSet(void);
+void MB5Ev_Teresa(void);
+void MB5Ev_ItemMajinLamp(void);
+void MB5Ev_ItemMajinLampStar(void);
+void MB5Ev_ItemWarpBlock(void);
+void MB5Ev_ItemKinoko(void);
+void MB5Ev_ItemShake(void);
+void MB5Ev_KSuitStart(void);
+void MB5Ev_KSuitEnd(void);
+void MB5Ev_ItemShopPhone(void);
+void MB5Ev_ItemKoopaPhone(void);
+void MB5Ev_ItemStarYoke(void);
+void MB5Ev_ItemKeyManUse(void);
+void MB5Ev_ItemNullUse(void);
+void MB5Ev_ItemExchangeBox(void);
+void MB5Ev_ItemGambleCoin(void);
+void MB5Ev_ItemAfter5(void);
+void MB5Ev_StatusMarkCreateAll(void);
+void MB5Ev_ItemKoopaNKinoko(void);
+void MB5Ev_ItemNKinoko(void);
+void MB5Ev_ItemKoopaRKinoko(void);
+void MB5Ev_ItemRKinoko(void);
+void MB5Ev_ItemRobBox(void);
+void MB5Ev_TollObjProc(void);
+void MB5_CartPlatformProc(void);
+s32 MB5_ComItemDecide(void);
+void MB5_StarGuideEffKill(void);
+void MB5_StarGuideCreate(s16 arg0);
+s32 MB5Ev_ChoiceGet(s32, s32);
+void MB5Ev_StatusMarkKill(s32);
+void MB5Ev_TollDebris(void);
+void MB5Ev_CartHitPlayer(void);
+void MB5Ev_CartDodgePlayer(void);
+void MB5Ev_CartJump(void);
+void MB5Ev_CartRide(void);
+
+#endif

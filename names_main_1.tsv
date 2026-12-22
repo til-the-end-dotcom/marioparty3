@@ -327,3 +327,19 @@ func_8000F040_main	HuGfxFrameBufferCountSet	Count	sure
 func_8000F04C_main	HuGfxStackSet	Stacks	likely
 func_8000F088_main	HuGfxUcodeTableSet	Microcode table	likely
 func_8000F094_main	HuGfxFrameRetraceSet	Minimum retraces per frame	sure
+func_8000D960_main	MtxAffineInverse	Inverts an affine matrix	sure
+func_8000DC24_main	ColTriangleNearest	Nearest point of a triangle within radius	sure
+func_8000DD38_main	ColTriangleNearestLocal	Helper in triangle space	likely
+func_8000E19C_main	ColQuadNearest	Nearest point of a quad within radius	sure
+func_8000E344_main	HuVecProject	Projects a vector onto an axis	sure
+func_80008320_main	HuAudMgrInit	libaudio audio manager setup	sure
+func_80008678_main	HuAudMgrStart	Starts thread	likely
+func_8000870C_main	HuAudMgrStop	Destroys thread	likely
+func_80008750_main	HuAudThreadProc	Thread body	sure
+func_8000889C_main	HuAudFrameBuild	One frame	sure
+func_800089D8_main	HuAudFrameDone	Empty handler	likely
+func_800089E0_main	HuAudDmaCallback	ALDMAproc	sure
+func_80008B94_main	HuAudDmaNew	ALDMANew	sure
+func_80008BAC_main	HuAudDmaClean	Frees old buffers	sure
+func_80008CC0_main	HuAudSchedClientSet	Add or remove client	likely
+func_80008D28_main	HuAudTaskBuild	Fills OSTask	sure

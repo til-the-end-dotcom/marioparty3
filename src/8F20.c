@@ -1,8 +1,12 @@
 #include "common.h"
 #include "graphics.h"
 
-/* MP3_8F20_TYPED_STRUCTS */
-/* Audio DMA nodes and scheduler task layout recovered from MIPS field offsets. */
+// The audio manager: the audio thread, its RSP tasks and the ROM sample cache.
+// Each retrace it builds one command list, sends it to the scheduler and plays
+// the buffer finished the time before.
+// Sample data is read from ROM into a list of buffers, which are reused once
+// they have not been used for bufferLifetime frames.
+
 typedef struct MP3DmaNode {
     ALLink link;
     u32 romAddress;
@@ -34,13 +38,13 @@ typedef struct MP3AudioInitConfig {
     s32 bufferLifetime;
     s32 frequencyFactor;
     s32 frequencyDivisor;
-    u32 flags;
+    u32 extraSamples;
     u8 padding4C[0x1C];
     void *piHandle;
 } MP3AudioInitConfig;
 
 typedef struct MP3AudioCommandEntry {
-    void *commandList;
+    void *outBuffer;
     s16 samples;
     u8 padding06[2];
     MP3AudioTask task;
@@ -92,6 +96,8 @@ void func_8006B720_main(ALGlobals *globals, ALSynConfig *config);
 void *func_80008B94_main(void **arg0);
 void RemoveSchedulerClient(unkSchedStruct *client);
 
+// Set up the synthesizer, the sample buffers and the audio frames.
+// Returns 0 on success, or the number of the allocation step that failed.
 s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
     ALSynConfig synthConfig;
     MP3DmaNode *dmaNodes;
@@ -100,7 +106,7 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
     s32 i;
 
     synthConfig.outputRate = osAiSetFrequency(config->outputFrequency);
-    D_800ABA98_main = config->flags;
+    D_800ABA98_main = config->extraSamples;
 
     sampleCount = (f32)config->frequencyFactor * (f32)synthConfig.outputRate /
                   (f32)config->frequencyDivisor;
@@ -188,10 +194,10 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
         D_800AB7E0_main[i]->pendingCount = 0;
         D_800AB7E0_main[i]->self = D_800AB7E0_main[i];
 
-        D_800AB7E0_main[i]->commandList =
+        D_800AB7E0_main[i]->outBuffer =
             func_800010B8_main(D_800ABA90_main * 4);
 
-        if (D_800AB7E0_main[i]->commandList == NULL) {
+        if (D_800AB7E0_main[i]->outBuffer == NULL) {
             return 4;
         }
     }
@@ -201,18 +207,20 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
 
 void func_80008750_main(void *arg);
 
-void func_80008678_main(str800D5298 *arg0) {
+// Create the queues and start the audio thread.
+void func_80008678_main(str800D5298 *config) {
     osCreateMesgQueue((OSMesgQueue *)D_800AB9D8_main, (OSMesg *)(D_800AB9D8_main + 0x18), 8);
     osCreateMesgQueue(&D_800ABDA0_main, D_800ABDB8_main, 0x20);
-    func_80008CC0_main((void *)arg0->unk64, 0);
-    osCreateThread(&D_800AB7F0_main, arg0->unk60, func_80008750_main, NULL, &D_800AB7D0_main, arg0->unk5C);
+    func_80008CC0_main((void *)config->unk64, 0);
+    osCreateThread(&D_800AB7F0_main, config->unk60, func_80008750_main, NULL, &D_800AB7D0_main, config->unk5C);
     osStartThread(&D_800AB7F0_main);
 }
 
-void func_8000870C_main(str800D5298 *arg0) {
+// Stop the audio thread and unregister it.
+void func_8000870C_main(str800D5298 *config) {
     osDestroyThread(&D_800AB7F0_main);
     func_8006B764_main(&D_800ABA10_main);
-    func_80008CC0_main((void *)arg0->unk64, 1);
+    func_80008CC0_main((void *)config->unk64, 1);
 }
 
 s32 func_8000889C_main(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev);
@@ -226,6 +234,7 @@ typedef struct MP3AudioFrameMsg {
     MP3AudioCommandEntry *frame;
 } MP3AudioFrameMsg;
 
+// Audio thread. Message 1 is a retrace, 2 the reset button, 10 quit.
 void func_80008750_main(void *arg) {
     OSMesg msg;
     MP3AudioFrameMsg *frameMsg;
@@ -263,6 +272,8 @@ void func_80008BAC_main(void);
 void func_80008D28_main(MP3AudioTask *audioTask, OSMesg message, u32 commandEnd);
 Acmd *func_8006BA3C_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen);
 
+// Build and send one audio frame and queue the previous one for playback.
+// A slightly shorter frame is made when the audio output is running ahead.
 s32 func_8000889C_main(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev) {
     s32 cmdLen;
     s32 remaining;
@@ -271,9 +282,9 @@ s32 func_8000889C_main(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev) 
 
     remaining = osAiGetLength() >> 2;
     func_80008BAC_main();
-    outBuf = (s16 *)osVirtualToPhysical(entry->commandList);
+    outBuf = (s16 *)osVirtualToPhysical(entry->outBuffer);
     if (prev != NULL) {
-        osAiSetNextBuffer(prev->commandList, prev->samples << 2);
+        osAiSetNextBuffer(prev->outBuffer, prev->samples << 2);
     }
     if ((s32)D_800ABA98_main + 0xB8 < remaining && D_800ABE3C_main != 0) {
         entry->samples = D_800ABA8E_main;
@@ -292,9 +303,11 @@ s32 func_8000889C_main(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev) 
     return 1;
 }
 
+// Called when a frame is done. Does nothing.
 void func_800089D8_main(MP3AudioCommandEntry *frame) {
 }
 
+// Sample read callback: the address of the data in RAM, loading it from ROM if needed.
 s32 func_800089E0_main(s32 addr, s32 len, void *state) {
     void *foundBuffer;
     s32 delta, addrEnd, buffEnd;
@@ -357,14 +370,13 @@ s32 func_800089E0_main(s32 addr, s32 len, void *state) {
     return osVirtualToPhysical(foundBuffer) + delta;
 }
 
-/* MP3_8B94_TARGET_TEST: candidate based on six original MIPS instructions */
-/* Audio DMA callback defined above. */
-
-void *func_80008B94_main(void **arg0) {
-    *arg0 = &D_800ABA70_main;
+// Gives the synthesizer the sample read callback and its state.
+void *func_80008B94_main(void **state) {
+    *state = &D_800ABA70_main;
     return (void *)func_800089E0_main;
 }
 
+// Clear finished ROM reads and free sample buffers that have gone unused.
 void func_80008BAC_main(void) {
     s32 i;
     OSMesg message;
@@ -408,6 +420,7 @@ void func_80008BAC_main(void) {
     D_800ABA78_main++;
 }
 
+// Register the audio thread with the scheduler (retrace and reset), or remove it.
 void func_80008CC0_main(void *unused, s32 removeClient) {
     if (removeClient != 0) {
         RemoveSchedulerClient(&D_800A97C0_main);
@@ -418,6 +431,7 @@ void func_80008CC0_main(void *unused, s32 removeClient) {
     }
 }
 
+// Fill in the RSP task for a finished command list.
 void func_80008D28_main(
     MP3AudioTask *audioTask,
     OSMesg message,

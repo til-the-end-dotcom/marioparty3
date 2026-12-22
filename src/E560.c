@@ -65,6 +65,7 @@ s32 func_8000DC24_main(Vec *tri, Vec *pos, f32 radius, Vec *out) {
 }
 
 // Finds the point nearest to offset on the triangle spanned by edge1 and edge2.
+// offset and out are relative to the first corner. Always returns TRUE.
 s32 func_8000DD38_main(Vec *origin, Vec *edge1, Vec *edge2, Vec *normal, Vec *offset, Vec *out) {
     Vec a;
     Vec b;

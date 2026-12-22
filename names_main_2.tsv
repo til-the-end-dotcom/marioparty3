@@ -168,3 +168,101 @@ func_8006619C_main	ScreenCaptureDrawOnce	Capture callback. Counts the frames it 
 func_800661D4_main	ScreenCaptureDraw	Draw callback for the saved picture.	likely
 func_800661F8_main	ScreenCaptureFromWipe	Takes over the cross fade's saved picture, and stops the wipe from freeing it.	likely
 func_80066228_main	ScreenCaptureFromWipeKill	Frees a picture taken over by func_800661F8_main.	likely
+func_80000540_main	HuSndHeaderConfigApply	Takes settings from a sound bank header, except those the game has already set itself (flag bits).	likely
+func_80000650_main	HuSndFxParamLoad	Sets up the reverb settings, from a custom block or a numbered preset in the FXD0 data.	guess
+func_800007FC_main	HuSndSysInit	Creates the DMA queue, clears the configuration and initializes the sound system.	likely
+func_8000086C_main	HuSndConfigSet	Merges the caller's configuration (only the fields its flags name), reads the MBF0 (music) and SBF0 (sound effect) headers and initializes the drivers. Returns 0 or an error code.	likely
+func_80000DF0_main	HuSndClose	Shuts the sound system down. Returns 1 if music or effects are still playing.	likely
+func_80000E9C_main	HuSndConfigGet	Returns the sound configuration.	likely
+func_80000EA8_main	HuSndConfigCopy	Copies the sound configuration out.	likely
+func_80000EDC_main	HuSndFxPresetNumGet	Returns the number of reverb presets read from the FXD0 data.	guess
+func_80000EFC_main	HuSndVersionGet	Returns the constant 0x660104.	guess
+func_80000F30_main	HuSndMonoSet	Sets mono (1) or stereo (0) and marks every effect channel to redo its pan.	likely
+func_80000FE4_main	HuSndRomRead	Reads from cartridge into RAM, in chunks of `chunk` bytes (0 = all at once), and waits for each.	sure
+func_800010B8_main	HuSndAlloc	Allocates from the sound heap.	sure
+func_80001134_main	HuSndError	Error report hook. Does nothing and returns 0.	guess
+func_8000113C_main	HuSndVolConvert	Converts a 0-127 volume to the sequence player's 16-bit scale.	likely
+func_80001160_main	HuSndMusBankLoad	Gives a music slot an instrument bank, copying it from another slot if one already has it.	likely
+func_8000124C_main	HuSndMusSeqLoad	Loads the requested song into a slot, if it is not already there, and gives it to the player.	likely
+func_800012C4_main	HuSndMusVolCalc	Combines the song, slot, fade and master volumes.	likely
+func_80001348_main	HuSndMusSlotResume	Resumes a paused slot, fading in over arg1 frames. Ignored while attribute 0x40 is set.	likely
+func_80001408_main	HuSndMusCmdExec	Runs the music commands queued since the last frame.	likely
+func_80001ADC_main	HuSndMusStateUpdate	Updates a slot's state from its sequence player.	likely
+func_80001B44_main	HuSndMusPlayUpdate	Applies a slot's pause and resume flags.	likely
+func_80001BEC_main	HuSndMusStartUpdate	Starts a requested song. A slot that is still playing is stopped first.	likely
+func_80001D20_main	HuSndMusFadeUpdate	Steps a slot's fade. The player is stopped when a fade out reaches the end.	likely
+func_80001E10_main	HuSndMusInit	Loads the song and bank tables from the MBF0 file and creates one sequence player per slot.	likely
+func_80002300_main	HuSndMusCmdPush	Queues a music command for the sound update.	sure
+func_800023B4_main	HuSndMusUpdate	Per-frame music update: commands, then state, start, pause and fade for each slot.	likely
+func_80002528_main	HuSndMusPlayersKill	Stops and deletes every sequence player.	likely
+func_800025B4_main	HuSndMusWorkGet	Returns the music driver's work area.	sure
+func_800025C0_main	HuSndMusWorkClear	Forgets the music driver's work area.	sure
+func_800025CC_main	HuSndOscInit	Starts a vibrato or tremolo oscillator for the sequence player.	likely
+func_80002A28_main	HuSndOscUpdate	Advances an oscillator and returns the time until its next update.	likely
+func_800032B4_main	HuSndOscStop	Returns an oscillator to the free list.	likely
+func_800032CC_main	HuSndOscDepthCents	Converts an oscillator depth value to an amount in cents.	likely
+func_80003310_main	HuSndMusStart	Starts a song in its default slot.	sure
+func_8000332C_main	HuSndMusStartEx	Starts a song with optional slot, volume and fade-in. Returns the slot, or -1.	likely
+func_800034D8_main	HuSndMusStateGet	Returns a slot's state (0 idle, 1 stopping, 2 paused, 3 starting, 4 playing).	likely
+func_80003524_main	HuSndMusNumGet	Returns the number of songs.	likely
+func_8000354C_main	HuSndMusSlotSongGet	Returns the song field of a slot.	guess
+func_80003598_main	HuSndMusSlotNumGet	Returns the number of music slots.	likely
+func_800035C0_main	HuSndMusBusyNumGet	Returns how many slots are busy.	likely
+func_800035E8_main	HuSndMusStop	Stops a slot, or all of them if slot is negative.	sure
+func_800036E8_main	HuSndMusVolSet	Sets a slot's volume (all slots if negative).	sure
+func_800037C4_main	HuSndMusVolGet	Returns a slot's volume.	sure
+func_80003810_main	HuSndMusMasterVolSet	Sets the volume applied to all slots and cancels their fades.	likely
+func_80003848_main	HuSndMusTempoSet	Sets a slot's tempo in beats per minute.	sure
+func_800038EC_main	HuSndMusTempoGet	Returns a playing slot's tempo in beats per minute, else 0.	likely
+func_800039A4_main	HuSndMusFadeOut	Fades a slot (or all) out over arg1 frames and stops it.	sure
+func_80003A24_main	HuSndMusFadeTimeGet	Returns a slot's remaining fade frames.	likely
+func_80003A70_main	HuSndMusPause	Pauses a slot, or all of them if slot is negative.	likely
+func_80003B70_main	HuSndMusResume	Resumes a paused slot (or all), fading in over arg1 frames.	likely
+func_80003BF4_main	HuSndMusChanInfoGet	Reads a MIDI channel's program, volume, pan and reverb amount while a song plays.	likely
+func_80003CB8_main	HuSndSeSampleTblLoad	Loads the sound effect sample table and turns its offsets into pointers.	likely
+func_80003DF4_main	HuSndSeTblLoad	Loads the table that describes each sound effect.	likely
+func_80003EE4_main	HuSndSeEnvTblLoad	Loads the pitch envelope table, if the file has one.	likely
+func_80003FB4_main	HuSndSeCmdExec	Runs the sound effect commands queued since the last frame.	likely
+func_800048D0_main	HuSndSeChanStop	Stops a channel and its hardware voice.	likely
+func_80004928_main	HuSndSeVoiceRelease	Frees a stopped channel's hardware voice once it has gone silent.	likely
+func_8000499C_main	HuSndSeChanCount	Counts the channel if it is busy.	likely
+func_800049E8_main	HuSndSeStartUpdate	Starts a requested sound once the channels linked to it have finished.	likely
+func_80004D4C_main	HuSndSeScriptExec	Runs a sound effect's script: notes, waits, loops, calls, volume, pan and pitch changes.	likely
+func_80005804_main	HuSndSeScriptReadVar	Reads a variable length number from a sound script.	likely
+func_80005850_main	HuSndSeLfoUpdate	Returns the next value of a channel's low frequency oscillator.	likely
+func_80005BAC_main	HuSndSePitchUpdate	Adds up the pitch changes: sweep, slide, envelope, random and modifiers. arg1 scales the sweep.	likely
+func_80005FE4_main	HuSndSePanModUpdate	Applies random pan and pan modifiers.	likely
+func_80006148_main	HuSndSeVolModUpdate	Applies random volume and volume modifiers.	likely
+func_800062A8_main	HuSndSeVoiceUpdate	Gets a hardware voice for a starting sound and updates it, or releases it when the script ends.	likely
+func_8000658C_main	HuSndSeVoiceParamSet	Sends changed volume, pan, pitch and reverb amount to the hardware voice.	likely
+func_80006830_main	HuSndSePauseRampStep	Lowers the volume in steps while effects are being paused.	likely
+func_800068B8_main	HuSndSeFadeUpdate	Steps the fade of all sound effects. They are stopped when a fade out ends.	likely
+func_80006A8C_main	HuSndSeInit	Loads the SBF0 tables and creates the channels and the hardware sound player.	likely
+func_80006CD4_main	HuSndSeCmdPush	Queues a sound effect command.	sure
+func_80006D80_main	HuSndSeCmdPushF	Queues a sound effect command with a float argument.	sure
+func_80006E30_main	HuSndSeUpdate	Per-frame sound effect update.	likely
+func_80006FC4_main	HuSndSeVoicesStop	Stops every hardware voice and removes the sound player.	likely
+func_8000704C_main	HuSndSeWorkGet	Returns the sound effect driver's work area.	sure
+func_80007058_main	HuSndSeWorkClear	Forgets the sound effect driver's work area.	sure
+func_80007064_main	HuSndSePlay	Plays a sound effect with default settings. Returns its channel.	sure
+func_80007080_main	HuSndSePlayEx	Plays a sound effect with optional settings. A sound with several parts takes several linked channels.	likely
+func_800072A4_main	HuSndSeChanAlloc	Chooses a channel: a free one, else one it has the priority to take over. Returns -1 if none. mode selects a player's group of channels.	likely
+func_800076B8_main	HuSndSeChanSetup	Prepares a channel for a sound and applies the optional settings.	likely
+func_800078A4_main	HuSndSeNumGet	Returns the number of sound effects.	likely
+func_800078CC_main	HuSndSeBusyNumGet	Returns how many channels are busy.	likely
+func_800078F8_main	HuSndSeStateGet	Returns a channel's state (below 2 means it is not playing).	likely
+func_8000793C_main	HuSndSeChanFind	Returns the channel playing sound arg0, or -1.	likely
+func_80007A10_main	HuSndSeDefaultGet	Returns the default volume, pitch, pan and reverb amount.	likely
+func_80007A60_main	HuSndSeDefaultSet	Sets the defaults named by the flags.	likely
+func_80007AF0_main	HuSndSeMasterVolSet	Sets the volume applied to all sound effects.	likely
+func_80007B28_main	HuSndSeVolSet	Sets a channel's volume (all channels if negative).	sure
+func_80007BD4_main	HuSndSePitchSet	Sets a channel's pitch offset (all channels if negative).	sure
+func_80007C80_main	HuSndSePanSet	Sets a channel's pan (all channels if negative).	sure
+func_80007D2C_main	HuSndSeFxMixSet	Sets a channel's reverb amount (all channels if negative).	likely
+func_80007DD8_main	HuSndSeStop	Stops a channel, or all of them if negative.	sure
+func_80007EC0_main	HuSndSeFadeOutAll	Fades all sound effects out over arg0 frames, then stops them.	likely
+func_80007EF8_main	HuSndSeFadeTimeGet	Returns the frames left in the fade of all sound effects.	likely
+func_80007F24_main	HuSndSePauseAll	Pauses all sound effects.	likely
+func_80007FD4_main	HuSndSeResumeAll	Resumes paused sound effects, fading in over arg0 frames.	likely
+func_8000801C_main	HuSndSe3DConfigSet	Sets the listener angle and distance limits used for positioned sounds.	likely
+func_8000810C_main	HuSndSe3DApply	Turns a sound's distance into volume and its angle into pan.	likely

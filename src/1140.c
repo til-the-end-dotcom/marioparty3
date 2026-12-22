@@ -161,6 +161,7 @@ typedef struct {
 s32 func_80007080_main(s32, UnkAudioPlayParams *);
 void func_800076B8_main(s32 arg0, s32 slot, u8 arg2, UnkAudioPlayParams *params);
 
+// Takes settings from a sound bank header, except those the game has already set itself (flag bits).
 void func_80000540_main(UnkAudioConfig *cfg, s32 base) {
     str800D5298 *p = &D_800A9740_main;
 
@@ -204,6 +205,7 @@ extern s16 D_800A97B4_main;
 void *func_800010B8_main(s32 arg0);
 void func_80000FE4_main(s32 arg0, s32 arg1, s32 arg2, s32 chunk);
 
+// Sets up the reverb settings, from a custom block or a numbered preset in the FXD0 data.
 s32 func_80000650_main(void) {
     str800D5298 *p = &D_800A9740_main;
     s32 *buf = (s32 *)D_800A9740_main.unk6C;
@@ -254,6 +256,7 @@ load:
 }
 
 
+// Creates the DMA queue, clears the configuration and initializes the sound system.
 void func_800007FC_main(str800D5298 *arg0) {
     osCreateMesgQueue(&D_800A9718_main, D_800A9650_main, 0x32);
     bzero(&D_800A9740_main, 0x6C);
@@ -311,6 +314,8 @@ s32 func_80008320_main(void *config, ALHeap *heap);
 void func_80008678_main(str800D5298 *arg0);
 void func_80077250_main(void *heap, void *base, s32 len);
 
+// Merges the caller's configuration (only the fields its flags name), reads the MBF0 (music) and
+// SBF0 (sound effect) headers and initializes the drivers. Returns 0 or an error code.
 s32 func_8000086C_main(str800D5298 *arg0) {
     UnkAudioSetup *cfg = (UnkAudioSetup *)arg0;
     s32 mbfCount = 0;
@@ -551,6 +556,7 @@ extern UnkAudio *D_800A97BC_main;
 UnkAudio *func_8000704C_main(void);
 UnkSeq *func_800025B4_main(void);
 
+// Shuts the sound system down. Returns 1 if music or effects are still playing.
 s32 func_80000DF0_main(void) {
     UnkSeq *seq = func_800025B4_main();
     UnkAudio *audio;
@@ -578,30 +584,37 @@ s32 func_80000DF0_main(void) {
     return 0;
 }
 
+// Returns the sound configuration.
 str800D5298 *func_80000E9C_main(void) {
     return &D_800A9740_main;
 }
 
+// Copies the sound configuration out.
 void func_80000EA8_main(str800D5298 *arg0) {
     bcopy(func_80000E9C_main(), arg0, 0x6C);
 }
 
+// Returns the number of reverb presets read from the FXD0 data.
 s16 func_80000EDC_main(void) {
     return func_80000E9C_main()->unk70;
 }
 
+// Returns the constant 0x660104.
 s32 func_80000EFC_main(void) {
     return 0x660104;
 }
 
+// Always returns 0.
 s32 func_80000F08_main(s32 arg0) {
     return 0;
 }
 
+// Returns a configuration value set by func_8000110C_main.
 s16 func_80000F10_main(void) {
     return func_80000E9C_main()->unk72;
 }
 
+// Sets mono (1) or stereo (0) and marks every effect channel to redo its pan.
 void func_80000F30_main(u32 arg0) {
     UnkAudio *audio;
     s32 i;
@@ -619,10 +632,12 @@ void func_80000F30_main(u32 arg0) {
     }
 }
 
+// Returns a configuration value that is only ever seen cleared here.
 s16 func_80000FC4_main(void) {
     return func_80000E9C_main()->unk74;
 }
 
+// Reads from cartridge into RAM, in chunks of `chunk` bytes (0 = all at once), and waits for each.
 void func_80000FE4_main(s32 arg0, s32 arg1, s32 arg2, s32 chunk) {
     OSIoMesg mb;
     s32 n;
@@ -653,6 +668,7 @@ void func_80000FE4_main(s32 arg0, s32 arg1, s32 arg2, s32 chunk) {
     }
 }
 
+// Allocates from the sound heap.
 void *func_800010B8_main(s32 arg0) {
     void *p = func_80077290_main(0, 0, &D_800A9730_main, 1, arg0);
 
@@ -662,14 +678,17 @@ void *func_800010B8_main(s32 arg0) {
     return p;
 }
 
+// Stores a configuration value returned by func_80000F10_main.
 void func_8000110C_main(s16 arg0) {
     func_80000E9C_main()->unk72 = arg0;
 }
 
+// Error report hook. Does nothing and returns 0.
 s32 func_80001134_main(s32 arg0, s32 arg1) {
     return 0;
 }
 
+// Converts a 0-127 volume to the sequence player's 16-bit scale.
 s16 func_8000113C_main(s32 arg0) {
     if (arg0 <= 0) {
         return 0;
@@ -677,6 +696,7 @@ s16 func_8000113C_main(s32 arg0) {
     return (arg0 << 8) | 0xFF;
 }
 
+// Gives a music slot an instrument bank, copying it from another slot if one already has it.
 void func_80001160_main(UnkSeqEntry *arg0, s8 bank, s32 arg2) {
     UnkSeqBankInfo *info;
     UnkSeqEntry *entry;
@@ -711,6 +731,7 @@ typedef struct UnkStruct_8000124C {
 void func_80000FE4_main(s32, s32, s32, s32);
 void func_8006E030_main(ALSeq *, s32);
 
+// Loads the requested song into a slot, if it is not already there, and gives it to the player.
 void func_8000124C_main(UnkStruct_8000124C *arg0) {
     UnkSeqBank *bank;
 
@@ -731,6 +752,7 @@ typedef struct {
     /* 0x2F */ s8 unk2F;
 } UnkStruct_800012C4;
 
+// Combines the song, slot, fade and master volumes.
 s32 func_800012C4_main(UnkStruct_800012C4 *arg0) {
     return D_800A97B8_main->unk1B * arg0->unk2F * arg0->unk2E * arg0->unk2C / 2048383 * D_800A97B8_main->unk1A / 127;
 }
@@ -746,6 +768,7 @@ typedef struct UnkStruct_80001348 {
     /* 0x2C */ s8 unk2C;
 } UnkStruct_80001348;
 
+// Resumes a paused slot, fading in over arg1 frames. Ignored while attribute 0x40 is set.
 void func_80001348_main(UnkStruct_80001348 *arg0, s32 arg1) {
     s32 flags = arg0->unk14;
 
@@ -800,6 +823,7 @@ typedef struct UnkSeqCmd1408 {
     } arg;
 } UnkSeqCmd1408; // size: 0x8
 
+// Runs the music commands queued since the last frame.
 void func_80001408_main(void) {
     UnkSeqCmd1408 *msg;
     UnkSeqTrack1408 *e;
@@ -949,6 +973,7 @@ typedef struct UnkStruct_80001ADC {
     /* 0x20 */ s32 unk20;
 } UnkStruct_80001ADC;
 
+// Updates a slot's state from its sequence player.
 void func_80001ADC_main(UnkStruct_80001ADC *arg0) {
     s32 state = alCSPGetState(arg0->seqp);
 
@@ -977,6 +1002,7 @@ typedef struct {
     /* 0x20 */ s32 unk20;
 } UnkStruct_80001B44;
 
+// Applies a slot's pause and resume flags.
 void func_80001B44_main(UnkStruct_80001B44 *arg0) {
     if (arg0->unk1C < 3) {
         if (arg0->unk1C > 0) {
@@ -1017,6 +1043,7 @@ typedef struct UnkStruct_80001BEC {
     /* 0x2F */ s8 unk2F;
 } UnkStruct_80001BEC;
 
+// Starts a requested song. A slot that is still playing is stopped first.
 void func_80001BEC_main(UnkStruct_80001BEC *arg0) {
     UnkSeqBank *bank;
     s32 vol;
@@ -1053,6 +1080,7 @@ void func_80001BEC_main(UnkStruct_80001BEC *arg0) {
     }
 }
 
+// Steps a slot's fade. The player is stopped when a fade out reaches the end.
 void func_80001D20_main(UnkStruct_80001348 *arg0) {
     s32 vol;
 
@@ -1096,6 +1124,7 @@ ALMicroTime func_800025CC_main(void **oscState, f32 *initVal, u8 type, u8 rate, 
 ALMicroTime func_80002A28_main(void *oscState, f32 *updateVal);
 void func_800032B4_main(UnkSeqNode *node);
 
+// Loads the song and bank tables from the MBF0 file and creates one sequence player per slot.
 s32 func_80001E10_main(void *arg0, ALHeap *heap, s32 count, s32 arg3) {
     UnkSeqInitCfg *cfg = arg0;
     s32 rom;
@@ -1244,6 +1273,7 @@ s32 func_80001E10_main(void *arg0, ALHeap *heap, s32 count, s32 arg3) {
     return 0;
 }
 
+// Queues a music command for the sound update.
 void func_80002300_main(s32 arg0, s32 arg1, s32 arg2) {
     s32 mask = osSetIntMask(1);
     UnkSeqMsg *msg = &D_800A97B8_main->unk20[D_800A97B8_main->unk1E];
@@ -1260,6 +1290,7 @@ void func_80002300_main(s32 arg0, s32 arg1, s32 arg2) {
 
 void func_80001408_main(void);
 
+// Per-frame music update: commands, then state, start, pause and fade for each slot.
 void func_800023B4_main(void) {
     UnkSeqEntry *e;
     s32 i;
@@ -1288,6 +1319,7 @@ void func_800023B4_main(void) {
     }
 }
 
+// Stops and deletes every sequence player.
 void func_80002528_main(void) {
     UnkSeqEntry *entry;
     s32 i;
@@ -1301,10 +1333,12 @@ void func_80002528_main(void) {
     }
 }
 
+// Returns the music driver's work area.
 UnkSeq *func_800025B4_main(void) {
     return D_800A97B8_main;
 }
 
+// Forgets the music driver's work area.
 void func_800025C0_main(void) {
     D_800A97B8_main = NULL;
 }
@@ -1333,6 +1367,7 @@ typedef struct UnkOsc2A28 {
 
 f32 func_800032CC_main(u8 arg0);
 
+// Starts a vibrato or tremolo oscillator for the sequence player.
 ALMicroTime func_800025CC_main(void **oscState, f32 *initVal, u8 type, u8 rate, u8 depth, u8 delay) {
     UnkSeqNode *node;
     UnkOsc2A28 *osc;
@@ -1485,6 +1520,7 @@ ALMicroTime func_800025CC_main(void **oscState, f32 *initVal, u8 type, u8 rate, 
 
 f32 sinf(f32);
 
+// Advances an oscillator and returns the time until its next update.
 ALMicroTime func_80002A28_main(void *oscState, f32 *out) {
     UnkOsc2A28 *osc = oscState;
     f32 t;
@@ -1686,11 +1722,13 @@ ALMicroTime func_80002A28_main(void *oscState, f32 *out) {
 }
 
 
+// Returns an oscillator to the free list.
 void func_800032B4_main(UnkSeqNode *node) {
     node->next = D_800A97B8_main->unk10;
     D_800A97B8_main->unk10 = node;
 }
 
+// Converts an oscillator depth value to an amount in cents.
 f32 func_800032CC_main(u8 arg0) {
     f32 base = 1.0309929847717285f;
     f32 result = 1.0f;
@@ -1705,10 +1743,12 @@ f32 func_800032CC_main(u8 arg0) {
     return result;
 }
 
+// Starts a song in its default slot.
 s32 func_80003310_main(s32 arg0) {
     return func_8000332C_main(arg0, 0);
 }
 
+// Starts a song with optional slot, volume and fade-in. Returns the slot, or -1.
 s32 func_8000332C_main(s32 id, UnkSeqPlayParams *params) {
     UnkSeq *seq = func_800025B4_main();
     UnkSeqEntry *entry;
@@ -1754,6 +1794,7 @@ s32 func_8000332C_main(s32 id, UnkSeqPlayParams *params) {
     return slot;
 }
 
+// Returns a slot's state (0 idle, 1 stopping, 2 paused, 3 starting, 4 playing).
 s32 func_800034D8_main(s32 arg0) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1763,6 +1804,7 @@ s32 func_800034D8_main(s32 arg0) {
     return seq->unk00[arg0].unk20;
 }
 
+// Returns the number of songs.
 s16 func_80003524_main(void) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1772,6 +1814,7 @@ s16 func_80003524_main(void) {
     return seq->unk1C;
 }
 
+// Returns the song field of a slot.
 s16 func_8000354C_main(s32 arg0) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1781,6 +1824,7 @@ s16 func_8000354C_main(s32 arg0) {
     return seq->unk00[arg0].unk18;
 }
 
+// Returns the number of music slots.
 s8 func_80003598_main(void) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1790,6 +1834,7 @@ s8 func_80003598_main(void) {
     return seq->unk18;
 }
 
+// Returns how many slots are busy.
 s8 func_800035C0_main(void) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1799,6 +1844,7 @@ s8 func_800035C0_main(void) {
     return seq->unk19;
 }
 
+// Stops a slot, or all of them if slot is negative.
 void func_800035E8_main(s32 slot) {
     UnkSeq *seq;
     UnkSeqEntry *e;
@@ -1828,6 +1874,7 @@ void func_800035E8_main(s32 slot) {
     }
 }
 
+// Sets a slot's volume (all slots if negative).
 void func_800036E8_main(s32 arg0, s32 vol) {
     UnkSeq *seq = func_800025B4_main();
     UnkSeqEntry *entry;
@@ -1849,6 +1896,7 @@ void func_800036E8_main(s32 arg0, s32 vol) {
     }
 }
 
+// Returns a slot's volume.
 s32 func_800037C4_main(s32 arg0) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1858,12 +1906,14 @@ s32 func_800037C4_main(s32 arg0) {
     return seq->unk00[arg0].unk2F;
 }
 
+// Sets the volume applied to all slots and cancels their fades.
 void func_80003810_main(s32 arg0) {
     if (func_800025B4_main() != 0) {
         func_80002300_main(0, 4, arg0);
     }
 }
 
+// Sets a slot's tempo in beats per minute.
 void func_80003848_main(s32 arg0, s32 arg1) {
     UnkSeq *seq = func_800025B4_main();
     f32 tempo;
@@ -1877,6 +1927,7 @@ void func_80003848_main(s32 arg0, s32 arg1) {
     }
 }
 
+// Returns a playing slot's tempo in beats per minute, else 0.
 s32 func_800038EC_main(s32 arg0) {
     UnkSeq *seq = func_800025B4_main();
     UnkSeqEntry *entry;
@@ -1896,6 +1947,7 @@ s32 func_800038EC_main(s32 arg0) {
     return tempo;
 }
 
+// Fades a slot (or all) out over arg1 frames and stops it.
 void func_800039A4_main(s32 arg0, s32 arg1) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1908,6 +1960,7 @@ void func_800039A4_main(s32 arg0, s32 arg1) {
     }
 }
 
+// Returns a slot's remaining fade frames.
 s32 func_80003A24_main(s32 arg0) {
     UnkSeq *seq = func_800025B4_main();
 
@@ -1917,6 +1970,7 @@ s32 func_80003A24_main(s32 arg0) {
     return seq->unk00[arg0].unk28;
 }
 
+// Pauses a slot, or all of them if slot is negative.
 void func_80003A70_main(s32 slot) {
     UnkSeq *seq;
     UnkSeqEntry *e;
@@ -1947,6 +2001,7 @@ void func_80003A70_main(s32 slot) {
     seq->unk14.half.unk14 = 0;
 }
 
+// Resumes a paused slot (or all), fading in over arg1 frames.
 void func_80003B70_main(s32 arg0, s32 arg1) {
     UnkSeq *seq = func_800025B4_main();
     UnkSeqEntry *e;
@@ -1971,6 +2026,7 @@ typedef struct UnkChlInfo {
     /* 0x10 */ s32 fxMix;
 } UnkChlInfo;
 
+// Reads a MIDI channel's program, volume, pan and reverb amount while a song plays.
 void func_80003BF4_main(s32 arg0, s32 chan, UnkChlInfo *info) {
     UnkSeq *seq = func_800025B4_main();
     UnkSeqEntry *entry;
@@ -2004,6 +2060,7 @@ typedef struct UnkAudioSnd {
     /* 0x0F */ char unk0F[1];
 } UnkAudioSnd; // size: 0x10
 
+// Loads the sound effect sample table and turns its offsets into pointers.
 s32 func_80003CB8_main(s32 base, UnkAudioTblHeader *hdr) {
     UnkAudioSnd *snd;
     UnkAudioWave *wave;
@@ -2034,6 +2091,7 @@ s32 func_80003CB8_main(s32 base, UnkAudioTblHeader *hdr) {
     return 0;
 }
 
+// Loads the table that describes each sound effect.
 s32 func_80003DF4_main(u8 *base, UnkAudioTblHeader *hdr) {
     UnkAudioGroup *grp;
     s32 i;
@@ -2056,6 +2114,7 @@ s32 func_80003DF4_main(u8 *base, UnkAudioTblHeader *hdr) {
     return 0;
 }
 
+// Loads the pitch envelope table, if the file has one.
 s32 func_80003EE4_main(u8 *base, UnkAudioTblHeader *hdr) {
     s32 i;
     u8 *src;
@@ -2128,6 +2187,7 @@ void func_800048D0_main(struct UnkStruct_800048D0 *arg0);
 
 #define SFX(i) ((UnkSfx3FB4 *)&D_800A97BC_main->unk08[i])
 
+// Runs the sound effect commands queued since the last frame.
 void func_80003FB4_main(void) {
     UnkSfxCmd3FB4 *msg;
     UnkSfx3FB4 *e;
@@ -2361,6 +2421,7 @@ typedef struct UnkStruct_800048D0 {
 void func_8006DD40_main(s16 id);
 void func_8006DCE0_main(void);
 
+// Stops a channel and its hardware voice.
 void func_800048D0_main(UnkStruct_800048D0 *arg0) {
     arg0->unk0 = 0;
     arg0->unk4 = 0;
@@ -2372,6 +2433,7 @@ void func_800048D0_main(UnkStruct_800048D0 *arg0) {
     }
 }
 
+// Frees a stopped channel's hardware voice once it has gone silent.
 void func_80004928_main(UnkStruct_800048D0 *arg0) {
     if (arg0->unkC >= 0) {
         func_8006DD40_main(arg0->unkC);
@@ -2384,6 +2446,7 @@ void func_80004928_main(UnkStruct_800048D0 *arg0) {
     }
 }
 
+// Counts the channel if it is busy.
 void func_8000499C_main(UnkStruct_800048D0 *arg0) {
     switch (arg0->unk4) {
         case 2:
@@ -2462,6 +2525,7 @@ typedef struct UnkSeqHdr {
     /* 0x0C */ UnkAudioLink tracks[1];
 } UnkSeqHdr;
 
+// Starts a requested sound once the channels linked to it have finished.
 void func_800049E8_main(UnkSeqVoice *v) {
     UnkSeqHdr *hdr;
     UnkAudioLink *links;
@@ -2644,6 +2708,7 @@ typedef struct UnkSfx4D4C {
 struct UnkVarLenReader;
 s32 func_80005804_main(struct UnkVarLenReader *reader);
 
+// Runs a sound effect's script: notes, waits, loops, calls, volume, pan and pitch changes.
 void func_80004D4C_main(UnkSfx4D4C *e) {
     u8 *p;
     u8 *op;
@@ -2969,6 +3034,7 @@ typedef struct UnkVarLenReader {
     /* 0x00 */ u8 *cur;
 } UnkVarLenReader;
 
+// Reads a variable length number from a sound script.
 s32 func_80005804_main(UnkVarLenReader *reader) {
     s32 value = 0;
     s32 c;
@@ -2996,6 +3062,7 @@ typedef struct UnkSndLfo {
 
 s32 func_8007B1E0_main(void);
 
+// Returns the next value of a channel's low frequency oscillator.
 f32 func_80005850_main(UnkSndLfo *lfo) {
     f32 v;
     f32 half;
@@ -3163,6 +3230,7 @@ typedef struct UnkSndVoice {
     /* 0xEC */ UnkSndEnv unkEC;
 } UnkSndVoice;
 
+// Adds up the pitch changes: sweep, slide, envelope, random and modifiers. arg1 scales the sweep.
 void func_80005BAC_main(UnkSndVoice *v, f32 scale) {
     f32 pitch = 0.0f;
     s32 i;
@@ -3260,6 +3328,7 @@ void func_80005BAC_main(UnkSndVoice *v, f32 scale) {
 }
 
 
+// Applies random pan and pan modifiers.
 void func_80005FE4_main(UnkSndVoice *v) {
     s32 sum = 0;
     s32 found = 0;
@@ -3293,6 +3362,7 @@ void func_80005FE4_main(UnkSndVoice *v) {
     }
 }
 
+// Applies random volume and volume modifiers.
 void func_80006148_main(UnkSndVoice *v) {
     s32 sum = 0;
     s32 found = 0;
@@ -3329,6 +3399,7 @@ void func_80006148_main(UnkSndVoice *v) {
 void func_8006DC40_main(s16 id, u8 priority);
 void func_8000658C_main(UnkSndVoice *v, s32 force);
 
+// Gets a hardware voice for a starting sound and updates it, or releases it when the script ends.
 void func_800062A8_main(UnkSndVoice *v) {
     s32 start;
     s32 rate;
@@ -3407,6 +3478,7 @@ void func_8006DBE0_main(f32);
 void func_8006DB20_main(u8);
 void func_8006DAB0_main(void);
 
+// Sends changed volume, pan, pitch and reverb amount to the hardware voice.
 void func_8000658C_main(UnkSndVoice *v, s32 force) {
     s32 val;
     s32 tmp;
@@ -3471,6 +3543,7 @@ void func_8000658C_main(UnkSndVoice *v, s32 force) {
     }
 }
 
+// Lowers the volume in steps while effects are being paused.
 void func_80006830_main(void) {
     switch (D_800A97BC_main->unk32) {
         case 0x7e:
@@ -3488,6 +3561,7 @@ void func_80006830_main(void) {
     }
 }
 
+// Steps the fade of all sound effects. They are stopped when a fade out ends.
 void func_800068B8_main(void) {
     s32 i;
     UnkAudioEntry *entry;
@@ -3547,6 +3621,7 @@ typedef struct {
 
 void func_8006D3D0_main(void *sndp, UnkAudioSndpConfig *c);
 
+// Loads the SBF0 tables and creates the channels and the hardware sound player.
 s32 func_80006A8C_main(void *arg0, void *heap, s32 count, s8 arg3) {
     UnkAudioInit *init = arg0;
     UnkAudioTblHeader *hdr = init->unk6C;
@@ -3599,6 +3674,7 @@ s32 func_80006A8C_main(void *arg0, void *heap, s32 count, s8 arg3) {
     return 0;
 }
 
+// Queues a sound effect command.
 void func_80006CD4_main(s32 voiceSlot, s32 cmdType, s32 cmdArg) {
     u32 temp_s3;
     AudioCmd *cmd;
@@ -3616,6 +3692,7 @@ void func_80006CD4_main(s32 voiceSlot, s32 cmdType, s32 cmdArg) {
     osSetIntMask(temp_s3);
 }
 
+// Queues a sound effect command with a float argument.
 void func_80006D80_main(s32 voiceSlot, s32 cmdType, f32 cmdArg) {
     u32 mask;
     AudioCmd *cmd;
@@ -3632,6 +3709,7 @@ void func_80006D80_main(s32 voiceSlot, s32 cmdType, f32 cmdArg) {
     osSetIntMask(mask);
 }
 
+// Per-frame sound effect update.
 void func_80006E30_main(void) {
     s32 i;
     UnkAudioEntry *entry;
@@ -3673,6 +3751,7 @@ void func_80006E30_main(void) {
 }
 
 
+// Stops every hardware voice and removes the sound player.
 void func_80006FC4_main(void) {
     UnkAudioEntry *entry;
     s32 i;
@@ -3689,14 +3768,17 @@ void func_80006FC4_main(void) {
     }
 }
 
+// Returns the sound effect driver's work area.
 UnkAudio *func_8000704C_main(void) {
     return D_800A97BC_main;
 }
 
+// Forgets the sound effect driver's work area.
 void func_80007058_main(void) {
     D_800A97BC_main = NULL;
 }
 
+// Plays a sound effect with default settings. Returns its channel.
 s32 func_80007064_main(s32 arg0) {
     return func_80007080_main(arg0, 0);
 }
@@ -3708,6 +3790,7 @@ typedef struct {
 
 s32 func_800072A4_main(s32, s32, s32, s32);
 
+// Plays a sound effect with optional settings. A sound with several parts takes several linked channels.
 s32 func_80007080_main(s32 arg0, UnkAudioPlayParams *params) {
     s32 ids[4];
     UnkAudio *audio;
@@ -3784,6 +3867,8 @@ typedef struct {
     /* 0x04 */ s8 ids[20];
 } UnkVoiceList; // size: 0x18
 
+// Chooses a channel: a free one, else one it has the priority to take over. Returns -1 if none.
+// mode selects a player's group of channels.
 s32 func_800072A4_main(s32 arg0, s32 arg1, s32 id, s32 mode) {
     UnkAudio *audio = func_8000704C_main();
     UnkAudioVoiceInfo *info = (UnkAudioVoiceInfo *)audio->unk0C[arg0];
@@ -3894,6 +3979,7 @@ typedef struct {
 
 void func_8000810C_main(s32, UnkAudioFxParams *);
 
+// Prepares a channel for a sound and applies the optional settings.
 void func_800076B8_main(s32 arg0, s32 slot, u8 arg2, UnkAudioPlayParams *params) {
     UnkAudioFxParams fx;
     UnkAudio *audio;
@@ -3948,6 +4034,7 @@ void func_800076B8_main(s32 arg0, s32 slot, u8 arg2, UnkAudioPlayParams *params)
     }
 }
 
+// Returns the number of sound effects.
 s16 func_800078A4_main(void) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -3957,6 +4044,7 @@ s16 func_800078A4_main(void) {
     return audio->unk28;
 }
 
+// Returns how many channels are busy.
 s32 func_800078CC_main(void) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -3966,6 +4054,7 @@ s32 func_800078CC_main(void) {
     return audio->unk18;
 }
 
+// Returns a channel's state (below 2 means it is not playing).
 s32 func_800078F8_main(s32 arg0) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -3975,6 +4064,7 @@ s32 func_800078F8_main(s32 arg0) {
     return audio->unk08[arg0].unk04;
 }
 
+// Returns the channel playing sound arg0, or -1.
 s32 func_8000793C_main(s32 arg0) {
     UnkAudio *audio = func_8000704C_main();
     UnkAudioEntry *entry;
@@ -3992,6 +4082,7 @@ s32 func_8000793C_main(s32 arg0) {
     return -1;
 }
 
+// Returns byte 3 of a sound effect's table entry.
 u8 func_800079CC_main(s32 arg0) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4001,6 +4092,7 @@ u8 func_800079CC_main(s32 arg0) {
     return audio->unk0C[arg0][3];
 }
 
+// Returns the default volume, pitch, pan and reverb amount.
 void func_80007A10_main(s32 *arg0) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4020,6 +4112,7 @@ typedef struct {
     /* 0x10 */ s32 unk10;
 } UnkStruct_80007A60;
 
+// Sets the defaults named by the flags.
 void func_80007A60_main(UnkStruct_80007A60 *arg0) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4039,12 +4132,14 @@ void func_80007A60_main(UnkStruct_80007A60 *arg0) {
     }
 }
 
+// Sets the volume applied to all sound effects.
 void func_80007AF0_main(s32 arg0) {
     if (func_8000704C_main() != NULL) {
         func_80006CD4_main(0, 3, arg0);
     }
 }
 
+// Sets a channel's volume (all channels if negative).
 void func_80007B28_main(s32 arg0, s32 arg1) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4061,6 +4156,7 @@ void func_80007B28_main(s32 arg0, s32 arg1) {
     }
 }
 
+// Sets a channel's pitch offset (all channels if negative).
 void func_80007BD4_main(s32 arg0, s32 arg1) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4077,6 +4173,7 @@ void func_80007BD4_main(s32 arg0, s32 arg1) {
     }
 }
 
+// Sets a channel's pan (all channels if negative).
 void func_80007C80_main(s32 arg0, s32 arg1) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4093,6 +4190,7 @@ void func_80007C80_main(s32 arg0, s32 arg1) {
     }
 }
 
+// Sets a channel's reverb amount (all channels if negative).
 void func_80007D2C_main(s32 arg0, s32 arg1) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4109,6 +4207,7 @@ void func_80007D2C_main(s32 arg0, s32 arg1) {
     }
 }
 
+// Stops a channel, or all of them if negative.
 void func_80007DD8_main(s32 arg0) {
     UnkAudio *audio = func_8000704C_main();
     UnkAudioEntry *entry;
@@ -4135,12 +4234,14 @@ void func_80007DD8_main(s32 arg0) {
     }
 }
 
+// Fades all sound effects out over arg0 frames, then stops them.
 void func_80007EC0_main(s32 arg0) {
     if (func_8000704C_main() != NULL) {
         func_80006CD4_main(0, 0xD, arg0);
     }
 }
 
+// Returns the frames left in the fade of all sound effects.
 s32 func_80007EF8_main(void) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4150,6 +4251,7 @@ s32 func_80007EF8_main(void) {
     return audio->unk24;
 }
 
+// Pauses all sound effects.
 void func_80007F24_main(void) {
     UnkAudio *audio = func_8000704C_main();
     UnkAudioEntry *entry;
@@ -4168,6 +4270,7 @@ void func_80007F24_main(void) {
     }
 }
 
+// Resumes paused sound effects, fading in over arg0 frames.
 void func_80007FD4_main(s32 arg0) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4190,6 +4293,7 @@ typedef struct UnkAudioParams {
     /* 0x22 */ s16 unk22;
 } UnkAudioParams;
 
+// Sets the listener angle and distance limits used for positioned sounds.
 void func_8000801C_main(UnkAudioParams *params) {
     UnkAudio *audio = func_8000704C_main();
 
@@ -4221,6 +4325,7 @@ void func_8000801C_main(UnkAudioParams *params) {
     }
 }
 
+// Turns a sound's distance into volume and its angle into pan.
 void func_8000810C_main(s32 slot, UnkAudioFxParams *params) {
     UnkAudio *audio = func_8000704C_main();
     f32 dist;

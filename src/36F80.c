@@ -3,6 +3,9 @@
 #include "rom.h"
 #include "decode.h"
 
+// Game text: the string data is a table of directories in ROM, each a compressed list of strings.
+// A message id is (directory << 8) | string number.
+
 // string table parsing code.
 
 extern u32 D_800B1A40_main;  // strings ROM pointer
@@ -10,23 +13,25 @@ extern s32 D_800B1A44_main;  // string directory count
 extern u32 *D_800B1A48_main; // string directory table
 extern s32 D_800B1A4C_main;  // string directory table size
 
-void func_80036380_main(u32 stringsRomPtr) {
+// Read the directory table of the string data at this ROM address.
+void func_80036380_main(u32 romAddr) {
     s32 stringDirTableSize;
     u32 *stringDirTable;
     u32 *stringsHeader;
 
-    D_800B1A40_main = stringsRomPtr;
+    D_800B1A40_main = romAddr;
     stringsHeader = HuMemMemoryAllocPerm(16);
-    dmaRead(stringsRomPtr, (u8 *)stringsHeader, 16);
+    dmaRead(romAddr, (u8 *)stringsHeader, 16);
     D_800B1A44_main = *stringsHeader;
     HuMemMemoryFreePerm(stringsHeader);
     stringDirTableSize = D_800B1A44_main * 4;
     D_800B1A4C_main = stringDirTableSize;
     stringDirTable = HuMemMemoryAllocPerm(stringDirTableSize);
     D_800B1A48_main = stringDirTable;
-    dmaRead(stringsRomPtr + 4, (u8 *)stringDirTable, D_800B1A4C_main);
+    dmaRead(romAddr + 4, (u8 *)stringDirTable, D_800B1A4C_main);
 }
 
+// Switch to another string data (for example another language) and reread the table.
 void func_80036414_main(u32 ptr) {
     D_800B1A40_main = ptr;
     dmaRead(ptr + 4, (u8 *)D_800B1A48_main, D_800B1A4C_main);
@@ -43,21 +48,23 @@ struct string_dir_header {
     s32 compressionType;
 };
 
-void func_80036448_main(s32 arg0, struct str80036448 *arg1) {
+// Get the ROM address, size and compression type of one string directory.
+void func_80036448_main(s32 dir, struct str80036448 *info) {
     u32 temp_a0;
     struct string_dir_header *dirHeader;
 
     dirHeader = HuMemMemoryAllocPerm(16);
-    temp_a0 = D_800B1A40_main + D_800B1A48_main[arg0];
-    arg1->unk0 = temp_a0;
+    temp_a0 = D_800B1A40_main + D_800B1A48_main[dir];
+    info->unk0 = temp_a0;
     dmaRead(temp_a0, (u8 *)dirHeader, 16);
-    arg1->unk0 = arg1->unk0 + 8;
-    arg1->unk4 = dirHeader->decompressedSize;
-    arg1->unk8 = dirHeader->compressionType;
+    info->unk0 = info->unk0 + 8;
+    info->unk4 = dirHeader->decompressedSize;
+    info->unk8 = dirHeader->compressionType;
     HuMemMemoryFreePerm(dirHeader);
 }
 
-void *func_800364DC_main(s32 arg0) {
+// Return a newly allocated copy of the string with this id, or NULL. Free it with func_800365E8_main.
+void *func_800364DC_main(s32 messageId) {
     struct str80036448 info;
     u8 *data;
     u8 *p;
@@ -65,13 +72,13 @@ void *func_800364DC_main(s32 arg0) {
     s16 len;
     s32 i;
 
-    func_80036448_main(arg0 >> 8, &info);
+    func_80036448_main(messageId >> 8, &info);
     out = NULL;
     data = HuMemMemoryAllocPerm((info.unk4 + 1) & ~1);
     if (data != NULL) {
         DecodeData(info.unk0, data, info.unk4, info.unk8);
         p = data + 4;
-        for (i = 0; i < (arg0 & 0xFF); i++) {
+        for (i = 0; i < (messageId & 0xFF); i++) {
             p += 4;
         }
         p = data + *(s32 *)p;
@@ -87,6 +94,7 @@ void *func_800364DC_main(s32 arg0) {
     return out;
 }
 
+// Free a string returned by func_800364DC_main.
 void func_800365E8_main(void *ptr) {
     if (ptr != NULL) {
         HuMemMemoryFreePerm(ptr);

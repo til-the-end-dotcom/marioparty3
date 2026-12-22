@@ -1,5 +1,7 @@
 #include "common.h"
 
+// The sound effect player (a copy of libaudio's sound player with its own event queue).
+
 typedef struct {
     /* 0x00 */ s16 type;
     /* 0x02 */ char unk02[2];
@@ -76,6 +78,7 @@ s32 func_80051D20_main(UnkSndPlayer *sndp);
 void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 void func_800757B0_main(ALEventQueue *evtq, UnkSndpEventListItem *items, s32 itemCount);
 
+// // Allocate the sound states and event queue, and add the player to the synthesizer.
 void func_80051BE0_main(UnkSndPlayer *sndp, UnkSndpConfig *c) {
     u8 *ptr;
     UnkSndpEvent evt;
@@ -104,6 +107,7 @@ void func_80051BE0_main(UnkSndPlayer *sndp, UnkSndpConfig *c) {
     sndp->nextDelta = func_8007582C_main(&sndp->evtq, &sndp->nextEvent);
 }
 
+// // Player callback: handle all events that are due and return the time until the next one.
 s32 func_80051D20_main(UnkSndPlayer *sndp) {
     UnkSndpEvent evt;
 
@@ -124,6 +128,7 @@ s32 func_80051D20_main(UnkSndPlayer *sndp) {
     return sndp->nextDelta;
 }
 
+// // Carry out one sound event (play, stop, pan, volume, pitch, effect mix, decay, end).
 void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
     ALVoiceConfig vc;
     UnkSndpEvent evt;
@@ -234,6 +239,7 @@ void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
     }
 }
 
+// // Drop every queued event that belongs to a sound state.
 void func_8005222C_main(ALEventQueue *evtq, void *state) {
     ALLink *thisNode;
     ALLink *nextNode;
@@ -259,6 +265,7 @@ void func_8005222C_main(ALEventQueue *evtq, void *state) {
     osSetIntMask(mask);
 }
 
+// // a / b, limited to the largest s32.
 s32 func_800522D4_main(s32 a, f32 b) {
     f64 d = (f32)a / b;
     s32 r;

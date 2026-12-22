@@ -19,6 +19,7 @@ void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCoun
 void func_8006F914_main(ALPlayer *client);
 ALMicroTime func_8006BF60_main(void *node);
 
+// // Set up a sequence player and add it to the synthesizer.
 void func_8006BDF0_main(ALSeqPlayer *seqp, ALSeqpConfig *c) {
     s32 i;
     ALEventListItem *items;
@@ -82,6 +83,7 @@ void func_80070FF0_main(N_ALCSPlayer *seqp, N_ALVoice *voice, ALMicroTime t);
 void func_80071438_main(N_ALCSPlayer *seqp, ALBank *bank);
 ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, N_ALEvent *evt);
 
+// // Player callback: handle the events that are due and return the time until the next one.
 ALMicroTime func_8006BF60_main(void *node) {
     N_ALCSPlayer *seqp = (N_ALCSPlayer *)node;
     N_ALEvent evt;
@@ -240,6 +242,7 @@ ALMicroTime func_8006BF60_main(void *node) {
 
 void func_8006E13C_main(void *seq, void *evt);
 
+// // Read and act on the next event of the sequence.
 void func_8006C408_main(N_ALCSPlayer *seqp) {
     N_ALEvent evt;
 
@@ -279,6 +282,7 @@ void func_8006FD40_main(N_ALVoice *voice, u8 fxmix);
 void func_80066400_main(N_ALVoice *voice, u8 pan);
 void func_8006F9D0_main(N_ALVoice *voice, ALVoiceConfig *vc);
 
+// // Act on one MIDI message (notes, controllers, program and pitch bend changes).
 void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
     N_ALVoice *voice;
     N_ALVoiceState *vs;
@@ -513,6 +517,7 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
 
 void func_8006CE90_main(ALEventQueue *evtq, ALEventListItem *item);
 
+// // Act on a tempo change, rescaling the note-off times that are already queued.
 void func_8006CD00_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
     ALTempoEvent *tevt = &event->msg.tempo;
     N_ALEvent evt;
@@ -564,6 +569,7 @@ void func_8006CD00_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
     }
 }
 
+// // Insert an event item into the queue at its delta time.
 void func_8006CE90_main(ALEventQueue *evtq, ALEventListItem *item) {
     OSIntMask mask;
     ALLink *node;
@@ -589,6 +595,9 @@ void func_8006CE90_main(ALEventQueue *evtq, ALEventListItem *item) {
 
 #include "PR/n_libaudio.h"
 
+// The compressed MIDI sequence player (libaudio's CSP player, N_AUDIO version).
+
+// // Microseconds per tick from a tempo.
 void func_8006CF20_main(N_ALCSPlayer *seqp, f32 tempo) {
     if (seqp->target) {
         seqp->uspt = (s32)((f32)tempo * seqp->target->qnpt);
@@ -599,6 +608,7 @@ void func_8006CF20_main(N_ALCSPlayer *seqp, f32 tempo) {
 
 char func_80077520_main(void *seq, s32 *deltaTicks);
 
+// // Queue the event that reads the next sequence entry.
 void func_8006CF54_main(N_ALCSPlayer *seqp) {
     N_ALEvent evt;
     s32 deltaTicks;

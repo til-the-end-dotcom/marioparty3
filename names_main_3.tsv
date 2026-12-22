@@ -119,3 +119,61 @@ func_80021F98_main	HuTriBoundCircle	centre and radius of a triangle's circle	sur
 func_80022198_main	Hu3DGridHitListNext	returns entries in order	sure
 func_800221CC_main	Hu3DGridHitListSeek	like fseek: from start, current or end	likely
 func_80022288_main	Hu3DGridHitListKill	frees the list's array	sure
+func_8006B720_main	n_alInit	the libaudio n_alInit	sure
+func_8006B764_main	n_alClose	the libaudio n_alClose	sure
+func_8006D3A0_main	alSndpGetState	the libaudio sound player call	sure
+func_8006DB20_main	alSndpSetFXMix	posts the FX mix event (type 8) for the current sound	sure
+func_8006DC40_main	alSndpSetPriority	the libaudio sound player call	sure
+func_8006DD40_main	alSndpSetSound	the libaudio sound player call	sure
+func_8006FBB0_main	n_alSynFreeVoice	the libaudio n_alSynFreeVoice	sure
+func_8006FE70_main	n_alSynSetVol	the libaudio n_alSynSetVol	sure
+func_80051BE0_main	alSndpNew	same steps as libaudio alSndpNew	sure
+func_80051D20_main	sndpVoiceHandler	the libaudio _sndpVoiceHandler	sure
+func_80051DB4_main	sndpHandleEvent	the libaudio _handleEvent	sure
+func_8005222C_main	sndpRemoveEvents	the libaudio _removeEvents	sure
+func_800522D4_main	sndpDivTime	the libaudio _DivS32ByF32	sure
+func_8006A450_main	alEnvmixerPull	the libaudio envelope mixer pull	sure
+func_8006A9C8_main	alEnvmixerParam	the libaudio envelope mixer parameter handler	sure
+func_8006AA6C_main	pullSubFrame	the libaudio _pullSubFrame	likely
+func_8006AC8C_main	getRate	the libaudio _getRate	sure
+func_8006ADCC_main	getVol	the libaudio _getVol	sure
+func_8006EE30_main	alFxPull	the libaudio effects pull	sure
+func_8006F140_main	alFxParamHdl	the libaudio effects parameter handler	sure
+func_8006F330_main	loadOutputBuffer	the libaudio _loadOutputBuffer	sure
+func_8006F540_main	loadBuffer	the libaudio _loadBuffer	sure
+func_8006F668_main	saveBuffer	the libaudio _saveBuffer	sure
+func_8006F780_main	filterBuffer	the libaudio _filterBuffer	sure
+func_8006BDF0_main	n_alCSPNew	the libaudio compressed sequence player constructor	sure
+func_8006BF60_main	CSPVoiceHandler	the libaudio player callback	sure
+func_8006C408_main	CSPHandleNextSeqEvent	the libaudio __CSPHandleNextSeqEvent	sure
+func_8006C4C8_main	CSPHandleMIDIMsg	the libaudio __CSPHandleMIDIMsg	sure
+func_8006CD00_main	CSPHandleMetaMsg	the libaudio __CSPHandleMetaMsg	sure
+func_8006CE90_main	CSPRepostEvent	inserts an event into the queue by time	likely
+func_8006CF20_main	setUsptFromTempo	the libaudio __setUsptFromTempo	sure
+func_8006CF54_main	CSPPostNextSeqEvent	the libaudio __CSPPostNextSeqEvent	sure
+func_80070030_main	n_alSeqpNew	the libaudio sequence player constructor	sure
+func_800701AC_main	n_seqpVoiceHandler	the libaudio player callback	sure
+func_80070660_main	n_handleNextSeqEvent	the libaudio __handleNextSeqEvent	sure
+func_8007071C_main	n_handleMIDIMsg	the libaudio __handleMIDIMsg	sure
+func_80070F20_main	n_handleMetaMsg	the libaudio __handleMetaMsg	sure
+func_80070F8C_main	n_unmapVoice	the libaudio __unmapVoice	sure
+func_80070FF0_main	n_seqpReleaseVoice	the libaudio __seqpReleaseVoice	sure
+func_8007110C_main	n_voiceNeedsNoteKill	the libaudio __voiceNeedsNoteKill	sure
+func_800711BC_main	n_setUsptFromTempo	the libaudio __setUsptFromTempo	sure
+func_800711F0_main	n_mapVoice	the libaudio __mapVoice	sure
+func_80071240_main	n_lookupVoice	the libaudio __lookupVoice	sure
+func_80071294_main	n_lookupSoundQuick	the libaudio __lookupSoundQuick	sure
+func_80071368_main	n_vsVol	the libaudio __vsVol	sure
+func_800713D8_main	n_vsDelta	the libaudio __vsDelta	sure
+func_800713F4_main	n_vsPan	the libaudio __vsPan	sure
+func_80071438_main	n_initFromBank	the libaudio __initFromBank	sure
+func_800714E4_main	n_initChanState	the libaudio __initChanState	sure
+func_80071548_main	n_resetPerfChanState	the libaudio __resetPerfChanState	sure
+func_800715C8_main	n_setInstChanState	the libaudio __setInstChanState	sure
+func_8007161C_main	n_seqpStopOsc	the libaudio __seqpStopOsc	sure
+func_8007170C_main	n_postNextSeqEvent	the libaudio __postNextSeqEvent	sure
+func_80036380_main	HuStrInit	reads the directory table from ROM	likely
+func_80036414_main	HuStrReload	switches to another string data of the same size	likely
+func_80036448_main	HuStrDirInfoGet	reads one directory's header	likely
+func_800364DC_main	HuStrRead	returns a copy of one string	likely
+func_800365E8_main	HuStrFree	frees the copy from func_800364DC_main	sure

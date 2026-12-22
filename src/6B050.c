@@ -1,6 +1,8 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
+// The audio library's envelope mixer: volume, pan and effect send of one voice.
+
 typedef struct UnkEnvMixer {
     /* 0x00 */ ALFilter filter;
     /* 0x14 */ char unk14[0x34];
@@ -54,6 +56,7 @@ s32 func_8006A9C8_main(UnkEnvMixer *e, s32 paramID, void *param);
 void func_8006BC60_main(void *pvoice);
 void func_8006BBE8_main(ALLink *p);
 
+// // Build this frame's commands, applying queued parameter changes at their sample times.
 Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     UnkEnvMixer *e = filter;
@@ -195,6 +198,7 @@ Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
     return ptr;
 }
 
+// // Queue an update, reset the mixer, start it, or pass the parameter on to its source.
 s32 func_8006A9C8_main(UnkEnvMixer *e, s32 paramID, void *param) {
     switch (paramID) {
         case 3:
@@ -225,6 +229,7 @@ s32 func_8006A9C8_main(UnkEnvMixer *e, s32 paramID, void *param) {
     return 0;
 }
 
+// // Mix one stretch of samples with the current volume ramp.
 Acmd *func_8006AA6C_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     UnkEnvMixer *e = filter;
     Acmd *ptr = p;
@@ -251,6 +256,7 @@ Acmd *func_8006AA6C_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
+// // Volume ramp rate (whole and fraction parts) to go from vol to tgt over count samples.
 s16 func_8006AC8C_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
     s16 s;
     s16 s2;
@@ -285,6 +291,7 @@ s16 func_8006AC8C_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
     return s;
 }
 
+// // Volume reached after a number of samples of a ramp.
 s16 func_8006ADCC_main(s16 ivol, s32 samples, s16 ratem, u16 ratel) {
     samples >>= 3;
     if (samples == 0) {

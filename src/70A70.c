@@ -13,6 +13,7 @@ ALParam *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
 s32 func_8006BCE8_main(ALMicroTime t);
 
+// // Queue a volume change that ramps over t microseconds.
 void func_8006FE70_main(N_ALVoice *v, s16 volume, ALMicroTime t) {
     ALParam *update;
 

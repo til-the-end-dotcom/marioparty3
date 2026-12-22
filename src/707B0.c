@@ -13,6 +13,7 @@ ALParam *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
 void func_8006BC60_main(struct N_PVoice_s *pvoice);
 
+// // Give a voice's physical voice back, at once or through a queued free update.
 void func_8006FBB0_main(N_ALVoice *voice) {
     ALFreeParam *update;
 

@@ -1,6 +1,10 @@
 #include "common.h"
 #include "siman.h"
 
+// Save data on the 16 kbit EEPROM: an 8 byte "HUDSON" signature, a 0x18 byte common block, then 3 save files
+// of 0x2A0 bytes from offset 0x20. D_800D0E50_main is the buffer of one save file, D_800AC7F1_main the file
+// it holds. All EEPROM work runs on the controller (SI) thread.
+
 #define SAVE_FILE_HEADER_SIZE 0x20
 #define SAVE_FILE_SIZE 0x2A0
 
@@ -167,6 +171,8 @@ void WriteEepromBox(s8 saveFileIndex) {
     }
 }
 
+// Copy data into the buffer of save file box, loading that file first if needed. Nothing is written to the
+// EEPROM until WriteEepromBox.
 void func_8000C6C0_main(s8 box, u16 offset, u8 *src, u16 size) {
     s16 i;
 
@@ -243,11 +249,12 @@ s32 ReadEepromCommonBuf(void *dst) {
     return 0;
 }
 
-s32 func_8000C9C8_main(s8 arg0) {
-    u8 sp10[8];
+// Invalidate a save file by zeroing its first 8 bytes.
+s32 func_8000C9C8_main(s8 box) {
+    u8 zeros[8];
 
-    memset(sp10, 0, 8);
-    return (WriteEeprom(&D_800CE1A0_main, (arg0 * SAVE_FILE_SIZE + SAVE_FILE_HEADER_SIZE) >> 3, sp10, 8) != 0) * 2;
+    memset(zeros, 0, 8);
+    return (WriteEeprom(&D_800CE1A0_main, (box * SAVE_FILE_SIZE + SAVE_FILE_HEADER_SIZE) >> 3, zeros, 8) != 0) * 2;
 }
 
 void ClearBoxBuf(void) {

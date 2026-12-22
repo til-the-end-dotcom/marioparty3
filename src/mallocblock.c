@@ -97,6 +97,7 @@ void HuMemFreeAllWithTag(s16 tag) {
     }
 }
 
+// Free a block once the frames being drawn no longer use it.
 void func_80019C00_main(void *data) {
     HuMallocHeader *block;
 
@@ -114,12 +115,13 @@ void func_80019C00_main(void *data) {
     ++D_800C993C_main;
 }
 
-void func_80019C68_main(s16 arg0) {
+// Delayed free of every block with this tag.
+void func_80019C68_main(s16 tag) {
     HuMallocHeader *block;
 
     block = gFirstMallocBlock->next;
     while (block != gLastMallocBlock) {
-        if (block->tag == arg0) {
+        if (block->tag == tag) {
             block->tag = TAG_DELAYED_FREE;
             block->framesLeft = D_800D1FF0_main + 1;
             ++D_800C993C_main;

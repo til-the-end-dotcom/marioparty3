@@ -86,14 +86,15 @@ void pfClsScr(void) {
     }
 }
 
-void func_8004DCFC_main(s16 arg0) {
-    strline_data *temp_v1;
+// Remove one string that print8 returned the number of.
+void func_8004DCFC_main(s16 strNum) {
+    strline_data *line;
 
-    if ((strline[arg0].str[0] != '\0') && (strlinecnt != 0)) {
+    if ((strline[strNum].str[0] != '\0') && (strlinecnt != 0)) {
         strlinecnt -= 1;
-        strline[arg0].str[0] = '\0';
-        strline[arg0].empstrline_next = empstrline;
-        empstrline = arg0;
+        strline[strNum].str[0] = '\0';
+        strline[strNum].empstrline_next = empstrline;
+        empstrline = strNum;
     }
 }
 
@@ -123,8 +124,9 @@ s32 print8(u16 x, u16 y, char *src) {
 }
 
 // printWin?
-s16 func_8004DE24_main(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    Unk_D_800CC440 *temp;
+// Open one of the 4 debug boxes (filled rectangle with an RGBA32 colour). Returns its number, or -1.
+s16 func_8004DE24_main(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
+    Unk_D_800CC440 *win;
     s32 i;
 
     if (D_800D6A46_main >= 4) {
@@ -135,24 +137,26 @@ s16 func_8004DE24_main(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             break;
         }
     }
-    temp = &D_800CC440_main[i];
-    temp->unk_00 = 1;
-    temp->unk_04 = arg0;
-    temp->unk_08 = arg1;
-    temp->unk_0C = arg2;
-    temp->unk_10 = arg3;
-    temp->unk_14 = arg4;
+    win = &D_800CC440_main[i];
+    win->unk_00 = 1;
+    win->unk_04 = left;
+    win->unk_08 = top;
+    win->unk_0C = right;
+    win->unk_10 = bottom;
+    win->unk_14 = color;
     D_800D6A46_main++;
     return i;
 }
 
-void func_8004DEC8_main(s16 arg0) {
+// Close one debug box.
+void func_8004DEC8_main(s16 winNum) {
     if (D_800D6A46_main != 0) {
-        D_800CC440_main[arg0].unk_00 = 0;
+        D_800CC440_main[winNum].unk_00 = 0;
         D_800D6A46_main -= 1;
     }
 }
 
+// Close all debug boxes.
 void func_8004DF10_main(void) {
     s32 i;
 
@@ -162,39 +166,44 @@ void func_8004DF10_main(void) {
     }
 }
 
-void func_8004DF4C_main(s8 arg0, s8 arg1, s8 arg2) {
-    D_800CE1DC_main.unk_00 = arg0;
-    D_800CE1DC_main.unk_01 = arg1;
-    D_800CE1DC_main.unk_02 = arg2;
+// Show a border around the screen in a steady colour.
+void func_8004DF4C_main(s8 r, s8 g, s8 b) {
+    D_800CE1DC_main.unk_00 = r;
+    D_800CE1DC_main.unk_01 = g;
+    D_800CE1DC_main.unk_02 = b;
     D_800CE1DC_main.unk_03 = D_800CE1DC_main.unk_04 = D_800CE1DC_main.unk_05 = 0;
     D_800CDD4C_main = 1;
 }
 
-void func_8004DF7C_main(s8 arg0, s8 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8) {
-    D_800CE1DC_main.unk_03 = arg0;
-    D_800CE1DC_main.unk_04 = arg1;
-    D_800CE1DC_main.unk_05 = arg2;
-    D_800CE1DC_main.unk_06 = arg3;
-    D_800CE1DC_main.unk_07 = arg4;
-    D_800CE1DC_main.unk_08 = arg5;
-    D_800CE1DC_main.unk_09 = arg6;
-    D_800CE1DC_main.unk_0A = arg7;
-    D_800CE1DC_main.unk_0B = arg8;
+// Make the border colour pulse: speed, upper and lower limit for each of red, green and blue.
+void func_8004DF7C_main(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bMax, u8 rMin, u8 gMin, u8 bMin) {
+    D_800CE1DC_main.unk_03 = rSpeed;
+    D_800CE1DC_main.unk_04 = gSpeed;
+    D_800CE1DC_main.unk_05 = bSpeed;
+    D_800CE1DC_main.unk_06 = rMax;
+    D_800CE1DC_main.unk_07 = gMax;
+    D_800CE1DC_main.unk_08 = bMax;
+    D_800CE1DC_main.unk_09 = rMin;
+    D_800CE1DC_main.unk_0A = gMin;
+    D_800CE1DC_main.unk_0B = bMin;
 }
 
+// Stop the border colour pulsing.
 void func_8004DFC0_main(void) {
     D_800CE1DC_main.unk_03 = D_800CE1DC_main.unk_04 = D_800CE1DC_main.unk_05 = 0;
 }
 
+// Hide the border.
 void func_8004DFD8_main(void) {
     D_800CDD4C_main = 0;
 }
 
-void func_8004DFE4_main(s16 arg0, u8 *src) {
+// Replace the text of an already printed string.
+void func_8004DFE4_main(s16 strNum, u8 *src) {
     u8 *dst;
 
-    if ((u32)strline[arg0].str != 0) {
-        dst = strline[arg0].str;
+    if ((u32)strline[strNum].str != 0) {
+        dst = strline[strNum].str;
         while (*src != '\0') {
             *dst++ = *src++;
         }

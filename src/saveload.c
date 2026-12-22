@@ -2,6 +2,11 @@
 #include "game/gamework_data.h"
 #include "game/gamework_data.h"
 
+// Saving and loading. The game's structures are packed into bit-compact form (func_8004F504_main and
+// related) and copied into the save file buffer, which carries a checksum at the end.
+// The offsets (D_800D04B0_main and so on) lay the file out as: common settings, then separate areas for
+// the kinds of suspended game, each with its own system data and player data.
+
 extern u8 D_800A1E81_main;
 extern u8 D_800D09A8_main[];
 extern u8 D_800D0E50_main[];
@@ -27,6 +32,7 @@ s32 func_8004F504_main(u8 *sourceData);
 s32 SavePlayerStruct(u8 *sourceData);
 void ClearBoxBuf(s8 saveFileIndex);
 
+// Set the game data to its defaults and, if the EEPROM works, write a fresh save file.
 void func_8004FCF0_main(void) {
     GWInit();
     func_8000E978_main();
@@ -61,8 +67,10 @@ extern u8 D_800D20EC_main;
 extern u16 D_800D09BE_main;
 extern u8 D_800D0450_main[];
 
+// Boot check: find the EEPROM, repair a bad common block and clear corrupt save files. Returns bits that
+// say what was reset (bits 0-2 the files, bit 3 the common block, 0x1F or 0xFF for larger problems).
 s32 func_8004FDC0_main(void) {
-    u8 type;
+    u8 eepType;
     s32 i;
     s32 ret;
 
@@ -76,14 +84,14 @@ s32 func_8004FDC0_main(void) {
     }
     if (D_800A1E82_main == 0) {
         D_800A1E82_main = 1;
-        if (InitEeprom(&type) != 0) {
+        if (InitEeprom(&eepType) != 0) {
             D_800BBAB0_main = 0;
         } else {
             D_800BBAB0_main = 1;
         }
     }
     if (D_800BBAB0_main != 0) {
-        if (type == 1) {
+        if (eepType == 1) {
             D_800D20EC_main = 0x1F;
         } else {
             D_800D20EC_main = 0;
@@ -130,24 +138,29 @@ s32 func_8004FDC0_main(void) {
     return D_800D20EC_main;
 }
 
+// Empty.
 void func_80050044_main(void) {
 }
 
+// Empty.
 void func_8005004C_main(void) {
 }
 
+// Empty.
 void func_80050054_main(void) {
 }
 
+// Empty.
 void func_8005005C_main(void) {
 }
 
-s32 func_80050064_main(s32 arg0) {
+// Pack the common settings into the file buffer; write the file if arg0 is not 0.
+s32 func_80050064_main(s32 flush) {
     if (D_800BBAB0_main == 0) {
         return 0;
     }
     func_8000C6C0_main(D_800A1E81_main, 0, gEncodedSaveBuffer, func_8004F564_main((u8 *)&GwCommon));
-    if (arg0 != 0) {
+    if (flush != 0) {
         func_80050D38_main();
         WriteEepromBox(D_800A1E81_main);
     } else {
@@ -155,7 +168,8 @@ s32 func_80050064_main(s32 arg0) {
     }
 }
 
-s32 func_800500E0_main(s32 arg0) {
+// Save the game in progress to its first area (system data and 4 players).
+s32 func_800500E0_main(s32 flush) {
     s16 i;
     u16 offset;
 
@@ -167,7 +181,7 @@ s32 func_800500E0_main(s32 arg0) {
             func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
             offset += D_800CCF54_main;
         }
-        if (arg0 != 0) {
+        if (flush != 0) {
             func_80050D38_main();
             WriteEepromBox(D_800A1E81_main);
         } else {
@@ -181,7 +195,8 @@ s32 func_800500E0_main(s32 arg0) {
 extern u16 D_800C9944_main;
 s32 func_8004F524_main(u8 *sourceData);
 
-s32 func_80050200_main(s32 arg0) {
+// Save the game in progress to the two player area.
+s32 func_80050200_main(s32 flush) {
     s16 i;
     u16 offset;
 
@@ -193,7 +208,7 @@ s32 func_80050200_main(s32 arg0) {
             func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
             offset += D_800CCF54_main;
         }
-        if (arg0 != 0) {
+        if (flush != 0) {
             func_80050D38_main();
             WriteEepromBox(D_800A1E81_main);
         } else {
@@ -207,7 +222,8 @@ s32 func_80050200_main(s32 arg0) {
 extern u16 D_800CD6A4_main;
 s32 func_8004F584_main(GW_STORY *);
 
-s32 func_8005035C_main(s32 arg0) {
+// Save a story game: story data, system data and 4 players.
+s32 func_8005035C_main(s32 flush) {
     s16 i;
     u16 offset;
 
@@ -228,7 +244,7 @@ s32 func_8005035C_main(s32 arg0) {
             func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
             offset += D_800CCF54_main;
         }
-        if (arg0 != 0) {
+        if (flush != 0) {
             func_80050D38_main();
             return WriteEepromBox(D_800A1E81_main);
         }
@@ -238,7 +254,8 @@ s32 func_8005035C_main(s32 arg0) {
 }
 
 
-s32 func_80050614_main(s32 arg0) {
+// Like func_8005035C_main, but does not refresh the copy of the story fields first.
+s32 func_80050614_main(s32 flush) {
     s16 i;
     u16 offset;
 
@@ -251,7 +268,7 @@ s32 func_80050614_main(s32 arg0) {
             func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
             offset += D_800CCF54_main;
         }
-        if (arg0 != 0) {
+        if (flush != 0) {
             func_80050D38_main();
             return WriteEepromBox(D_800A1E81_main);
         }
@@ -260,6 +277,7 @@ s32 func_80050614_main(s32 arg0) {
     return 0;
 }
 
+// Load the current file and unpack the common settings. Returns 1 on a read error.
 s32 func_80050800_main(void) {
     if (D_800BBAB0_main == 0) {
         return 0;
@@ -271,6 +289,7 @@ s32 func_80050800_main(void) {
     return 0;
 }
 
+// Load what func_800500E0_main saved.
 s32 func_8005086C_main(void) {
     s16 offset;
     s16 i;
@@ -292,6 +311,7 @@ s32 func_8005086C_main(void) {
 void func_8004F90C_main(u8 *encoded, u8 *decoded);
 void func_80050E84_main(void);
 
+// Load the two player area, then give players 3 and 4 the unused controllers.
 s32 func_80050974_main(void) {
     s16 offset;
     s16 i;
@@ -313,6 +333,7 @@ s32 func_80050974_main(void) {
 
 void func_8004F9FC_main(u8 *encoded, u8 *decoded);
 
+// Load a story game.
 s32 func_80050ABC_main(void) {
     s16 i;
     s16 offset;
@@ -339,21 +360,25 @@ s32 func_80050ABC_main(void) {
     return 0;
 }
 
+// Read the 0x18 byte common block.
 s32 func_80050CDC_main(void) {
     return ReadEepromCommonBuf(D_800D09A8_main);
 }
 
+// Checksum and write the common block.
 void func_80050CFC_main(void) {
     *(u16 *)&D_800D09A8_main[0x16] = CalcChecksumEeprom(D_800D09A8_main, 0, 0x16);
     WriteEepromCommonBuf(D_800D09A8_main);
 }
 
+// Put the checksum of the file buffer at its end.
 void func_80050D38_main(void) {
     u16 sp10 = CalcChecksumEeprom(D_800D0E50_main, 0, D_800CE2C0_main);
 
     func_8000C6C0_main(D_800A1E81_main, D_800CE2C0_main, &sp10, 2);
 }
 
+// True if the current file's checksum is right.
 s32 func_80050D84_main(void) {
     u16 sp10;
 
@@ -361,6 +386,7 @@ s32 func_80050D84_main(void) {
     return sp10 == CalcChecksumEeprom(D_800D0E50_main, 0, D_800CE2C0_main);
 }
 
+// Copy save file src to dst. Returns 1 on an error.
 s32 func_80050DDC_main(s16 src, s16 dst) {
     s32 prev = D_800A1E81_main;
 
@@ -377,10 +403,12 @@ s32 func_80050DDC_main(s16 src, s16 dst) {
     SLCurBoxNoSet(prev);
 }
 
-void SLCurBoxNoSet(u32 arg0) {
-    D_800A1E81_main = arg0;
+// Select the current save file.
+void SLCurBoxNoSet(u32 box) {
+    D_800A1E81_main = box;
 }
 
+// Give players 3 and 4 the controller numbers that players 1 and 2 do not use.
 void func_80050E84_main(void) {
     s8 used[4];
     s16 i;

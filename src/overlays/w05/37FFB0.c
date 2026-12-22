@@ -1317,8 +1317,8 @@ void MB5Ev_BranchMerge(void) {
     MBMoveNextMasuSet(-1, 1, 2);
 }
 
-// Set the player's next space, depending on where they came from.
-void MB5Ev_RedirectFrom12(void) {
+// If the player came from space 0x6C, set the space behind the player to path 1, step 2.
+void MB5Ev_BackSetFrom6C(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x6c) {
@@ -1437,17 +1437,17 @@ void MB5Ev_BranchRev7(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev7Masu, mb5ev_BranchRev7Link, mb5ev_BranchRev7Tree);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x1C, set the next space to path 4, step 9.
 void MB5Ev_Redirect1(void) {
     MB5Ev_Redirect(0x1C, 4, 9);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x96, set the next space to path 4, step 9.
 void MB5Ev_Redirect2(void) {
     MB5Ev_Redirect(0x96, 4, 9);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x1F, set the next space to path 3, step 0.
 void MB5Ev_Redirect3(void) {
     MB5Ev_Redirect(0x1F, 3, 0);
 }
@@ -1461,37 +1461,37 @@ void MB5Ev_BranchRev8(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x23, set the next space to path 3, step 4.
 void MB5Ev_Redirect4(void) {
     MB5Ev_Redirect(0x23, 3, 4);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x8C, set the next space to path 3, step 4.
 void MB5Ev_Redirect5(void) {
     MB5Ev_Redirect(0x8C, 3, 4);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x70, set the next space to path 14, step 16.
 void MB5Ev_Redirect6(void) {
     MB5Ev_Redirect(0x70, 0xE, 0x10);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x28, set the next space to path 14, step 4.
 void MB5Ev_Redirect7(void) {
     MB5Ev_Redirect(0x28, 0xE, 4);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x12, set the next space to path 14, step 16.
 void MB5Ev_Redirect8(void) {
     MB5Ev_Redirect(0x12, 0xE, 0x10);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x13, set the next space to path 4, step 3.
 void MB5Ev_Redirect9(void) {
     MB5Ev_Redirect(0x13, 4, 3);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x73, set the next space to path 1, step 9.
 void MB5Ev_Redirect10(void) {
     MB5Ev_Redirect(0x73, 1, 9);
 }
@@ -1511,12 +1511,12 @@ void MB5Ev_RedirectCart1(void) {
     MB5Ev_CartRideCheck();
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x56, set the next space to path 16, step 4.
 void MB5Ev_Redirect11(void) {
     MB5Ev_Redirect(0x56, 0x10, 4);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x38, set the next space to path 16, step 17.
 void MB5Ev_Redirect12(void) {
     MB5Ev_Redirect(0x38, 0x10, 0x11);
 }
@@ -1527,37 +1527,37 @@ void MB5Ev_RedirectCart2(void) {
     MB5Ev_CartRideCheck();
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x5F, set the next space to path 15, step 2.
 void MB5Ev_Redirect13(void) {
     MB5Ev_Redirect(0x5F, 0xF, 2);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x44, set the next space to path 9, step 12.
 void MB5Ev_Redirect14(void) {
     MB5Ev_Redirect(0x44, 9, 0xC);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x4A, set the next space to path 11, step 6.
 void MB5Ev_Redirect15(void) {
     MB5Ev_Redirect(0x4A, 0xB, 6);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x8A, set the next space to path 16, step 0.
 void MB5Ev_Redirect16(void) {
     MB5Ev_Redirect(0x8A, 0x10, 0);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x5A, set the next space to path 15, step 4.
 void MB5Ev_Redirect17(void) {
     MB5Ev_Redirect(0x5A, 0xF, 4);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x5C, set the next space to path 9, step 4.
 void MB5Ev_Redirect18(void) {
     MB5Ev_Redirect(0x5C, 9, 4);
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x87, set the next space to path 11, step 6.
 void MB5Ev_Redirect19(void) {
     MB5Ev_Redirect(0x87, 0xB, 6);
 }

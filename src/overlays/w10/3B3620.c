@@ -980,7 +980,7 @@ void w10_KuriboDescendProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Lower model 0x3E to the current player.
+// Lower the guide (board object 0x3E) to the current player.
 void w10_Model3EDescendProc(void) {
     s32 *state = HuPrcCurrentGet()->user_data;
     s32 waiting;

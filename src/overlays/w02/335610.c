@@ -1468,7 +1468,7 @@ void MB2Ev_RedirectFrom12(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x23, set the next space to path 0, step 20.
 void MB2Ev_RedirectFrom23(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1477,7 +1477,7 @@ void MB2Ev_RedirectFrom23(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x24, set the next space to path 0, step 5.
 void MB2Ev_RedirectFrom24(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1486,7 +1486,7 @@ void MB2Ev_RedirectFrom24(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x42, set the next space to path 0, step 20.
 void MB2Ev_Redirect4(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1495,7 +1495,7 @@ void MB2Ev_Redirect4(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x9, set the next space to path 5, step 0.
 void MB2Ev_Redirect5(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1504,7 +1504,7 @@ void MB2Ev_Redirect5(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x85, set the next space to path 4, step 5.
 void MB2Ev_Redirect6(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1513,7 +1513,7 @@ void MB2Ev_Redirect6(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x28, set the next space to path 2, step 7.
 void MB2Ev_Redirect7(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1522,7 +1522,7 @@ void MB2Ev_Redirect7(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0xD, set the next space to path 5, step 0.
 void MB2Ev_Redirect8(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1531,7 +1531,7 @@ void MB2Ev_Redirect8(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x2B, set the next space to path 5, step 0.
 void MB2Ev_Redirect9(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1540,7 +1540,7 @@ void MB2Ev_Redirect9(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x38, set the next space to path 6, step 11.
 void MB2Ev_Redirect10(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1549,7 +1549,7 @@ void MB2Ev_Redirect10(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x69, set the next space to path 6, step 11.
 void MB2Ev_Redirect11(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1558,7 +1558,7 @@ void MB2Ev_Redirect11(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x5C, set the next space to path 7, step 18.
 void MB2Ev_Redirect12(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1567,7 +1567,7 @@ void MB2Ev_Redirect12(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x87, set the next space to path 7, step 22.
 void MB2Ev_Redirect13(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1576,7 +1576,7 @@ void MB2Ev_Redirect13(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x88, set the next space to path 6, step 5.
 void MB2Ev_Redirect14(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1585,7 +1585,7 @@ void MB2Ev_Redirect14(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x50, set the next space to path 7, step 22.
 void MB2Ev_Redirect15(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1594,7 +1594,7 @@ void MB2Ev_Redirect15(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x56, set the next space to path 5, step 0.
 void MB2Ev_Redirect16(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1603,7 +1603,7 @@ void MB2Ev_Redirect16(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0x2A, set the next space to path 5, step 0.
 void MB2Ev_Redirect17(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1612,7 +1612,7 @@ void MB2Ev_Redirect17(void) {
     }
 }
 
-// Set the player's next space, depending on where they came from.
+// If the player came from space 0xC, set the next space to path 5, step 0.
 void MB2Ev_Redirect18(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 

@@ -1641,17 +1641,17 @@ void MB1Ev_RedirectFrom12(void) {
     }
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x2E, set the next space to path 15, step 10.
 void MB1Ev_Merge1(void) {
     MB1Ev_BranchMerge(0x2E, 0xF, 0xA);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x34, set the next space to path 3, step 6.
 void MB1Ev_Merge2(void) {
     MB1Ev_BranchMerge(0x34, 3, 6);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x33, set the next space to path 15, step 2.
 void MB1Ev_Merge3(void) {
     MB1Ev_BranchMerge(0x33, 15, 2);
 }
@@ -1665,22 +1665,22 @@ void MB1Ev_RedirectUnlessFrom8D(void) {
     }
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x4C, set the next space to path 7, step 6.
 void MB1Ev_Merge4(void) {
     MB1Ev_BranchMerge(0x4C, 7, 6);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x59, set the next space to path 2, step 7.
 void MB1Ev_Merge5() {
     MB1Ev_BranchMerge(0x59, 2, 7);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x47, set the next space to path 2, step 7.
 void MB1Ev_Merge6() {
     MB1Ev_BranchMerge(0x47, 2, 7);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x7C, set the next space to path 10, step 2.
 void MB1Ev_Merge7() {
     MB1Ev_BranchMerge(0x7C, 10, 2);
 }
@@ -1694,42 +1694,42 @@ void MB1Ev_RedirectUnlessFrom7D(void) {
     }
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x3F, set the next space to path 14, step 3.
 void MB1Ev_Merge8(void) {
     MB1Ev_BranchMerge(0x3F, 0xE, 3);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x15, set the next space to path 5, step 11.
 void MB1Ev_Merge9() {
     MB1Ev_BranchMerge(0x15, 5, 11);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x50, set the next space to path 10, step 11.
 void MB1Ev_Merge10(void) {
     MB1Ev_BranchMerge(0x50, 0xA, 0xB);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x55, set the next space to path 2, step 7.
 void MB1Ev_Merge11(void) {
     MB1Ev_BranchMerge(0x55, 2, 7);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x60, set the next space to path 12, step 4.
 void MB1Ev_Merge12(void) {
     MB1Ev_BranchMerge(0x60, 0xC, 4);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x60, set the next space to path 11, step 4.
 void MB1Ev_Merge13(void) {
     MB1Ev_BranchMerge(0x60, 0xB, 4);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x24, set the next space to path 12, step 4.
 void MB1Ev_Merge14(void) {
     MB1Ev_BranchMerge(0x24, 0xC, 4);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x44, set the next space to path 1, step 8.
 void MB1Ev_Merge15(void) {
     MB1Ev_BranchMerge(0x44, 1, 8);
 }
@@ -1751,17 +1751,17 @@ void MB1Ev_RedirectForward(void) {
     player->rev &= ~1;
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x9, set the next space to path 15, step 10.
 void MB1Ev_Merge16(void) {
     MB1Ev_BranchMerge(9, 0xF, 0xA);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x27, set the next space to path 14, step 3.
 void MB1Ev_Merge17(void) {
     MB1Ev_BranchMerge(0x27, 0xE, 3);
 }
 
-// Where paths join: choose the way on for a player coming from the side path.
+// If the player came from space 0x20, set the next space to path 10, step 11.
 void MB1Ev_Merge18(void) {
     MB1Ev_BranchMerge(0x20, 0xA, 0xB);
 }
@@ -6392,7 +6392,7 @@ void MB1Ev_StatusMarkCreateAll(void) {
     func_800F8D54_shared_board(&MB1Ev_StatusMarkObjKillAll);
 }
 
-// At the start of a turn, apply a pending Poison Mushroom.
+// At the start of a turn, announce a Poison Mushroom and clear its status.
 void MB1Ev_NKinokoTurnStart(void) {
     GW_PLAYER *player;
     f32 scale;
@@ -6438,7 +6438,7 @@ void MB1Ev_NKinokoTurnStart(void) {
     }
 }
 
-// Poison Mushroom when Bowser uses it on the current player.
+// If the player has status flag 8 (another slow dice effect), end it with its message.
 void MB1Ev_ItemKoopaNKinoko(void) {
     GW_PLAYER *player;
     f32 scale;
@@ -6606,7 +6606,7 @@ void MB1Ev_ItemNKinoko(void) {
     }
 }
 
-// At the start of a turn, apply a pending Reverse Mushroom.
+// At the start of a turn, announce a Reverse Mushroom and clear its status.
 void MB1Ev_RKinokoTurnStart(void) {
     GW_PLAYER *player;
     f32 scale;
@@ -6650,7 +6650,7 @@ void MB1Ev_RKinokoTurnStart(void) {
     }
 }
 
-// Reverse Mushroom when Bowser uses it on the current player.
+// If the player has status flag 0x10 (another reverse effect), end it with its message.
 void MB1Ev_ItemKoopaRKinoko(void) {
     GW_PLAYER *player;
     f32 scale;

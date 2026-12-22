@@ -1,19 +1,14 @@
 #include "common.h"
 #include "overlays/minigame.h"
+#include "tidalToss.h"
 
-extern u32 D_8010AAFC_tidal_toss;
+extern u32 tidalToss_RandSeed;
 
-extern f32 D_8010B0D8_tidal_toss;
-extern f32 D_8010B058_tidal_toss[4][4];
-extern f32 D_8010B098_tidal_toss[4][4];
-void func_80105C80_tidal_toss(HuMtx4F src, HuMtx4F out);
+extern f32 tidalToss_FovTan;
+extern f32 tidalToss_ViewMtx[4][4];
+extern f32 tidalToss_ViewInvMtx[4][4];
+void tidalToss_MtxInverse(HuMtx4F src, HuMtx4F out);
 
-typedef struct TidalTossWork {
-    /* 0x00 */ char unk00[3];
-    /* 0x03 */ u8 unk03;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ char unk05[0xAF];
-} TidalTossWork; // sizeof 0xB4
 void MgFloorTiltScaleSet(omObjData *, f32);
 void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
@@ -22,28 +17,29 @@ void MgObjCircleInSet(omObjData *, f32, f32);
 void MgPhysicsInit(void);
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
-void func_80108638_tidal_toss(omObjData *obj);
+void tidalToss_PlayerInit(omObjData *obj);
 
 void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
 
 void func_8007DFE0_main(f32 mf[4][4], f32 x, f32 y, f32 z);
 void func_8007DE20_main(f32 a[4][4], f32 b[4][4], f32 r[4][4]);
 
-extern f32 D_8010B090_tidal_toss;
+extern f32 tidalToss_ViewDist;
 
 void MgStageObjSet(s32);
-void func_80106104_tidal_toss(omObjData *obj);
-void func_80106480_tidal_toss(omObjData *obj);
-void func_80106514_tidal_toss(omObjData *obj);
-extern s16 D_8010AF40_tidal_toss;
+void tidalToss_MainCreate(omObjData *obj);
+void tidalToss_Collision1Create(omObjData *obj);
+void tidalToss_Collision2Create(omObjData *obj);
+extern s16 tidalToss_State;
 
 void Hu3DGridHitListInit(void *, s32);
 extern u8 D_800EBEB0_minigame[];
 s32 omCameraViewAdd(void);
 void func_800E1804_minigame(void);
-extern MgFlowData D_8010AEB0_tidal_toss;
+extern MgFlowData tidalToss_FlowData;
 
-void func_801059A0_tidal_toss(void) {
+// Set up the screen, camera, stage and players.
+void tidalToss_Init(void) {
     omObjData *obj;
     u8 cam;
 
@@ -59,15 +55,16 @@ void func_801059A0_tidal_toss(void) {
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
     func_800E1804_minigame();
-    func_80105B04_tidal_toss(obj);
-    func_8010600C_tidal_toss();
-    memset(&D_8010AEB0_tidal_toss, 0, 0x28);
-    D_8010AEB0_tidal_toss.type = 4;
-    MgFlowInit(&D_8010AEB0_tidal_toss);
-    func_801085A4_tidal_toss();
+    tidalToss_CameraInit(obj);
+    tidalToss_StageCreate();
+    memset(&tidalToss_FlowData, 0, 0x28);
+    tidalToss_FlowData.type = 4;
+    MgFlowInit(&tidalToss_FlowData);
+    tidalToss_PlayerCreateAll();
 }
 
-void func_80105B04_tidal_toss(omObjData *obj) {
+// Set up the camera and save its matrices.
+void tidalToss_CameraInit(omObjData *obj) {
     HuCamera *camera;
 
     CZoom = 1600.0f;
@@ -79,13 +76,14 @@ void func_80105B04_tidal_toss(omObjData *obj) {
     Center.z = 0.0f;
     omOutView(obj);
     camera = gCameraList;
-    D_8010B0D8_tidal_toss = sindf(camera->fov[0] / 2.0) / cosdf(camera->fov[0] / 2.0);
-    guMtxL2F(D_8010B058_tidal_toss, &camera->mtxs[0].lookAtMtx);
-    guMtxL2F(D_8010B098_tidal_toss, &camera->mtxs[0].lookAtMtx);
-    func_80105C80_tidal_toss(D_8010B098_tidal_toss, D_8010B098_tidal_toss);
+    tidalToss_FovTan = sindf(camera->fov[0] / 2.0) / cosdf(camera->fov[0] / 2.0);
+    guMtxL2F(tidalToss_ViewMtx, &camera->mtxs[0].lookAtMtx);
+    guMtxL2F(tidalToss_ViewInvMtx, &camera->mtxs[0].lookAtMtx);
+    tidalToss_MtxInverse(tidalToss_ViewInvMtx, tidalToss_ViewInvMtx);
 }
 
-void func_80105C00_tidal_toss(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
+// Multiply a vector by the rotation part of a matrix.
+void tidalToss_VecRotate(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
     out->x = x * mtx[0][0] + y * mtx[1][0] + z * mtx[2][0];
     out->y = x * mtx[0][1] + y * mtx[1][1] + z * mtx[2][1];
     out->z = x * mtx[0][2] + y * mtx[1][2] + z * mtx[2][2];
@@ -93,7 +91,8 @@ void func_80105C00_tidal_toss(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
 
 void Hu3DMtxCopy(HuMtx4F dst, HuMtx4F src);
 
-void func_80105C80_tidal_toss(HuMtx4F src, HuMtx4F out) {
+// Invert a matrix.
+void tidalToss_MtxInverse(HuMtx4F src, HuMtx4F out) {
     HuMtx4F m;
     f32 c00;
     f32 c10;
@@ -118,50 +117,53 @@ void func_80105C80_tidal_toss(HuMtx4F src, HuMtx4F out) {
         out[2][2] = (m[0][0] * m[1][1] - m[0][1] * m[1][0]) * det;
         out[0][3] = out[1][3] = out[2][3] = 0.0f;
         out[3][3] = 1.0f;
-        func_80105C00_tidal_toss(out, -m[3][0], -m[3][1], -m[3][2], (Vec *)out[3]);
+        tidalToss_VecRotate(out, -m[3][0], -m[3][1], -m[3][2], (Vec *)out[3]);
     }
 }
 
-void func_80105E70_tidal_toss(Vec *pos, Vec2f *out) {
+// Screen position of a world position.
+void tidalToss_ScreenPosGet(Vec *pos, Vec2f *out) {
     f32 mf[4][4];
     f32 z;
 
     func_8007DFE0_main(mf, pos->x, pos->y, pos->z);
-    func_8007DE20_main(mf, D_8010B058_tidal_toss, mf);
-    z = fabs(mf[3][2] * D_8010B0D8_tidal_toss);
+    func_8007DE20_main(mf, tidalToss_ViewMtx, mf);
+    z = fabs(mf[3][2] * tidalToss_FovTan);
     if (z != 0.0) {
         out->x = mf[3][0] * 160.0f / z / 1.3333334f;
         out->y = -mf[3][1] * 120.0f / z;
     }
 }
 
-void func_80105F40_tidal_toss(f32 x, f32 y, f32 dist, Vec *out) {
+// World position of a screen position at a depth.
+void tidalToss_WorldPosGet(f32 x, f32 y, f32 dist, Vec *out) {
     f32 mf[4][4];
-    f32 z = dist + D_8010B090_tidal_toss;
-    f32 t = fabs(z * D_8010B0D8_tidal_toss);
+    f32 z = dist + tidalToss_ViewDist;
+    f32 t = fabs(z * tidalToss_FovTan);
     f32 px = 2.0f * x * t * 1.3333334f;
     f32 sx = px / 320.0f;
     f32 py = -((2.0f * y * t) / 240.0f);
 
     func_8007DFE0_main(mf, sx, py, z);
-    func_8007DE20_main(mf, D_8010B098_tidal_toss, mf);
+    func_8007DE20_main(mf, tidalToss_ViewInvMtx, mf);
     out->x = mf[3][0];
     out->y = mf[3][1];
     out->z = mf[3][2];
 }
 
-void func_8010600C_tidal_toss(void) {
+// Create the stage, main and helper objects.
+void tidalToss_StageCreate(void) {
     omObjData *obj;
 
     D_800EBE28_minigame = 0;
     MgStageObjSet(0);
-    obj = omAddObj(5, 1, 0, -1, func_80106104_tidal_toss);
+    obj = omAddObj(5, 1, 0, -1, tidalToss_MainCreate);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
-    obj = omAddObj(5, 1, 0, -1, func_80106480_tidal_toss);
+    obj = omAddObj(5, 1, 0, -1, tidalToss_Collision1Create);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
-    obj = omAddObj(5, 1, 0, -1, func_80106514_tidal_toss);
+    obj = omAddObj(5, 1, 0, -1, tidalToss_Collision2Create);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
-    D_8010AF40_tidal_toss = 0;
+    tidalToss_State = 0;
 }
 
 typedef struct TidalTossSub {
@@ -242,28 +244,29 @@ typedef struct TidalTossWave {
     /* 0x0C */ f32 unkC;
     /* 0x10 */ u8 type;
 } TidalTossWave; // sizeof 0x14
-extern TidalTossWave D_8010AF48_tidal_toss[8];
+extern TidalTossWave tidalToss_Waves[8];
 typedef struct TidalTossPos2 {
     s16 x;
     s16 y;
 } TidalTossPos2;
-extern TidalTossPos2 D_8010AA74_tidal_toss[];
-extern TidalTossPos2 D_8010AA76_tidal_toss[];
-extern f32 D_8010AA80_tidal_toss[];
-extern TidalTossCloud D_8010AFE8_tidal_toss[];
-extern s16 D_8010AED8_tidal_toss;
-extern s16 D_8010AEDA_tidal_toss;
-extern s16 D_8010AEE8_tidal_toss[];
-extern s16 D_8010AEEC_tidal_toss[];
-extern s16 D_8010AF38_tidal_toss;
-extern s16 D_8010AF3A_tidal_toss;
-s16 func_8010A90C_tidal_toss(s32 arg0);
-s16 func_8010A954_tidal_toss(s16 sprite, s16 count);
-u32 func_8010A7F8_tidal_toss(void);
-void func_801065AC_tidal_toss(void);
-void func_80106D24_tidal_toss(Gfx **, s32, s32);
+extern TidalTossPos2 tidalToss_CloudStartX[];
+extern TidalTossPos2 tidalToss_CloudStartY[];
+extern f32 tidalToss_CloudScale[];
+extern TidalTossCloud tidalToss_Clouds[];
+extern s16 tidalToss_SkySprFile;
+extern s16 tidalToss_CloudSprFile;
+extern s16 tidalToss_SkySprGrp[];
+extern s16 tidalToss_CloudSprGrp[];
+extern s16 tidalToss_WaterModel;
+extern s16 tidalToss_WaterSprFile;
+s16 tidalToss_SprLoad(s32 arg0);
+s16 tidalToss_SprGrpCreate(s16 sprite, s16 count);
+u32 tidalToss_Rand(void);
+void tidalToss_Main(void);
+void tidalToss_WaterDraw(Gfx **, s32, s32);
 
-void func_80106104_tidal_toss(omObjData *obj) {
+// Load the water, background and cloud sprites.
+void tidalToss_MainCreate(omObjData *obj) {
     TidalTossWork *work = HuMemAllocTag(sizeof(TidalTossWork), 0x7918);
     TidalTossWave *wave;
     TidalTossCloud *cloud;
@@ -277,36 +280,37 @@ void func_80106104_tidal_toss(omObjData *obj) {
     MgFloorSlowdownSet(obj, 0.5f);
     MgFloorGripSet(obj, 10.0f);
     MgObjCircleInSet(obj, 0.0f, 730.0f);
-    D_8010AED8_tidal_toss = func_8010A90C_tidal_toss(0x2B0000);
-    D_8010AEE8_tidal_toss[0] = func_8010A954_tidal_toss(D_8010AED8_tidal_toss, 1);
-    HuSprPosSet(D_8010AEE8_tidal_toss[0], 0, 160, 120);
-    HuSprAttrSet(D_8010AEE8_tidal_toss[0], 0, 0x4000);
-    D_8010AF38_tidal_toss = obj->model[0] = ModelRead3(0x2B0003, 0x4002CD);
+    tidalToss_SkySprFile = tidalToss_SprLoad(0x2B0000);
+    tidalToss_SkySprGrp[0] = tidalToss_SprGrpCreate(tidalToss_SkySprFile, 1);
+    HuSprPosSet(tidalToss_SkySprGrp[0], 0, 160, 120);
+    HuSprAttrSet(tidalToss_SkySprGrp[0], 0, 0x4000);
+    tidalToss_WaterModel = obj->model[0] = ModelRead3(0x2B0003, 0x4002CD);
     Hu3DModelVtxBufferCopy(obj->model[0]);
     obj->model[1] = ModelRead3(0x2B0004, 0x2D9);
-    obj->model[2] = Hu3DHookFuncCreate(0x80, func_80106D24_tidal_toss, 2);
-    D_8010AF3A_tidal_toss = func_8010A90C_tidal_toss(0x2B0001);
-    for (i = 0, wave = D_8010AF48_tidal_toss; i < 8; i++, wave++) {
+    obj->model[2] = Hu3DHookFuncCreate(0x80, tidalToss_WaterDraw, 2);
+    tidalToss_WaterSprFile = tidalToss_SprLoad(0x2B0001);
+    for (i = 0, wave = tidalToss_Waves; i < 8; i++, wave++) {
         wave->type = 0;
         wave->timer = wave->unk4 = wave->unk8 = wave->unkC = 0.0f;
     }
-    D_8010AEDA_tidal_toss = func_8010A90C_tidal_toss(0x2B0002);
-    D_8010AEEC_tidal_toss[0] = func_8010A954_tidal_toss(D_8010AEDA_tidal_toss, 3);
-    for (cloud = D_8010AFE8_tidal_toss, i = 0; i < 3; i++, cloud++) {
-        cloud->x = cloud->posX = D_8010AA74_tidal_toss[i].x;
-        cloud->y = cloud->posY = D_8010AA76_tidal_toss[i].x;
-        cloud->unkC = cloud->unk10 = D_8010AA80_tidal_toss[i];
-        cloud->unk14 = (f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 360.0;
-        cloud->unk18 = (f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 360.0;
-        cloud->unk1C = 2.0 * ((f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0)) + 2.0;
-        cloud->unk20 = (f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 1.5 + 1.0;
-        HuSprAttrSet(D_8010AEEC_tidal_toss[0], i, 0x20005808);
-        HuSprPosSet(D_8010AEEC_tidal_toss[0], i, cloud->x, cloud->y);
+    tidalToss_CloudSprFile = tidalToss_SprLoad(0x2B0002);
+    tidalToss_CloudSprGrp[0] = tidalToss_SprGrpCreate(tidalToss_CloudSprFile, 3);
+    for (cloud = tidalToss_Clouds, i = 0; i < 3; i++, cloud++) {
+        cloud->x = cloud->posX = tidalToss_CloudStartX[i].x;
+        cloud->y = cloud->posY = tidalToss_CloudStartY[i].x;
+        cloud->unkC = cloud->unk10 = tidalToss_CloudScale[i];
+        cloud->unk14 = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 360.0;
+        cloud->unk18 = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 360.0;
+        cloud->unk1C = 2.0 * ((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0)) + 2.0;
+        cloud->unk20 = (f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 1.5 + 1.0;
+        HuSprAttrSet(tidalToss_CloudSprGrp[0], i, 0x20005808);
+        HuSprPosSet(tidalToss_CloudSprGrp[0], i, cloud->x, cloud->y);
     }
-    obj->func = func_801065AC_tidal_toss;
+    obj->func = tidalToss_Main;
 }
 
-void func_80106480_tidal_toss(omObjData *obj) {
+// Create a collision object.
+void tidalToss_Collision1Create(omObjData *obj) {
     TidalTossWork *work = HuMemAllocTag(sizeof(TidalTossWork), 0x7918);
 
     obj->data = work;
@@ -320,7 +324,8 @@ void func_80106480_tidal_toss(omObjData *obj) {
     obj->func = NULL;
 }
 
-void func_80106514_tidal_toss(omObjData *obj) {
+// Create the outer collision object.
+void tidalToss_Collision2Create(omObjData *obj) {
     TidalTossWork *work = HuMemAllocTag(sizeof(TidalTossWork), 0x7918);
 
     obj->data = work;
@@ -334,16 +339,17 @@ void func_80106514_tidal_toss(omObjData *obj) {
     obj->func = NULL;
 }
 
-extern u8 D_8010AA70_tidal_toss;
-extern s32 D_8010AA8C_tidal_toss;
-extern s16 D_8010AA8E_tidal_toss;
-extern u16 D_8010AA90_tidal_toss;
-extern s32 D_8010AA94_tidal_toss;
-extern s16 D_8010ADE0_tidal_toss;
-extern void *D_8010AF3C_tidal_toss;
+extern u8 tidalToss_SoloPlayerNo;
+extern s32 tidalToss_WaitTimer;
+extern s16 tidalToss_FadeTime;
+extern u16 tidalToss_PlayTime;
+extern s32 tidalToss_WinnerNo;
+extern s16 tidalToss_BgmWait;
+extern void *tidalToss_WaterDl;
 void MgFlowStateSet(s32);
 
-void func_801065AC_tidal_toss(void) {
+// Run the states, the waves and the clouds.
+void tidalToss_Main(void) {
     s8 names[4];
     TidalTossWave *wave;
     TidalTossCloud *cloud;
@@ -354,53 +360,53 @@ void func_801065AC_tidal_toss(void) {
     s32 total;
     s16 *sprGrp;
 
-    switch (D_8010AF40_tidal_toss) {
+    switch (tidalToss_State) {
         case 0:
             Hu3DBGColorSet(0, 0, 0);
             WipeCreateIn(0xFF, 0x10);
             GMesCreate(4);
             HuAudFXPlay(0x42E);
-            D_8010AA8C_tidal_toss = 45;
-            D_8010AA90_tidal_toss = 900;
-            D_8010AF40_tidal_toss++;
-            D_8010ADE0_tidal_toss = 60;
+            tidalToss_WaitTimer = 45;
+            tidalToss_PlayTime = 900;
+            tidalToss_State++;
+            tidalToss_BgmWait = 60;
         case 1:
-            if (--D_8010ADE0_tidal_toss == -1) {
+            if (--tidalToss_BgmWait == -1) {
                 HuAudSeqPlay(0x2F);
             }
-            if (--D_8010AA8C_tidal_toss == -1) {
+            if (--tidalToss_WaitTimer == -1) {
                 HuAudFXFadeOutAll(45);
             }
             if (GMesStatGet() == 0) {
                 MgFlowStateSet(2);
-                D_8010AF40_tidal_toss++;
-                GMesCreate(0x1A, (D_8010AA90_tidal_toss + 29) / 30, 0xA0, 0x20);
+                tidalToss_State++;
+                GMesCreate(0x1A, (tidalToss_PlayTime + 29) / 30, 0xA0, 0x20);
                 HuAudFXPlay(0xE);
             }
             break;
         case 2:
             total = 0;
             for (i = 0; i < 4; i++) {
-                if (i != D_8010AA70_tidal_toss) {
+                if (i != tidalToss_SoloPlayerNo) {
                     total += ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->unk2F;
                 }
             }
             if (total == 0) {
-                D_8010AA94_tidal_toss = D_8010AA70_tidal_toss;
-                D_8010AF40_tidal_toss = 3;
+                tidalToss_WinnerNo = tidalToss_SoloPlayerNo;
+                tidalToss_State = 3;
             }
-            D_8010AA90_tidal_toss--;
-            GMesTimerValueSet((D_8010AA90_tidal_toss + 29) / 30);
-            if (D_8010AA90_tidal_toss == 0) {
-                D_8010AF40_tidal_toss = 3;
+            tidalToss_PlayTime--;
+            GMesTimerValueSet((tidalToss_PlayTime + 29) / 30);
+            if (tidalToss_PlayTime == 0) {
+                tidalToss_State = 3;
             }
             break;
         case 3:
-            if (D_8010AA94_tidal_toss == D_8010AA70_tidal_toss) {
-                ((TidalTossPlayerWork *)D_800EC598_minigame[D_8010AA94_tidal_toss]->data)->unk158->unk2F = 1;
+            if (tidalToss_WinnerNo == tidalToss_SoloPlayerNo) {
+                ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->unk2F = 1;
             } else {
                 for (i = 0; i < 4; i++) {
-                    if (i != D_8010AA70_tidal_toss) {
+                    if (i != tidalToss_SoloPlayerNo) {
                         ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->unk2F = 1;
                     }
                 }
@@ -408,18 +414,18 @@ void func_801065AC_tidal_toss(void) {
             GMesTimerEnd();
             GMesCreate(0xF);
             HuAudSeqFadeOut(120);
-            D_8010AF40_tidal_toss++;
-            D_8010AA8C_tidal_toss = 15;
+            tidalToss_State++;
+            tidalToss_WaitTimer = 15;
             break;
         case 4:
             if (GMesStatGet() == 0) {
-                if (--D_8010AA8C_tidal_toss == 0) {
-                    if (D_8010AA94_tidal_toss == D_8010AA70_tidal_toss) {
-                        GMesCreate(0x16, ((TidalTossPlayerWork *)D_800EC598_minigame[D_8010AA94_tidal_toss]->data)->unk158->unk2C);
+                if (--tidalToss_WaitTimer == 0) {
+                    if (tidalToss_WinnerNo == tidalToss_SoloPlayerNo) {
+                        GMesCreate(0x16, ((TidalTossPlayerWork *)D_800EC598_minigame[tidalToss_WinnerNo]->data)->unk158->unk2C);
                         HuAudSeqPlay(0x65);
                     } else {
                         for (i = 0, n = 0; i < 4; i++) {
-                            if (i != D_8010AA70_tidal_toss) {
+                            if (i != tidalToss_SoloPlayerNo) {
                                 names[n] = ((TidalTossPlayerWork *)D_800EC598_minigame[i]->data)->unk158->unk2C;
                                 n++;
                             }
@@ -427,42 +433,42 @@ void func_801065AC_tidal_toss(void) {
                         GMesCreate(0x22, names[0], names[1], names[2]);
                         HuAudSeqPlay(0x66);
                     }
-                    D_8010AA8C_tidal_toss = 15;
-                    D_8010AF40_tidal_toss++;
+                    tidalToss_WaitTimer = 15;
+                    tidalToss_State++;
                     MgFlowStateSet(4);
                 }
             }
             break;
         case 5:
             if (GMesStatGet() == 0) {
-                if (--D_8010AA8C_tidal_toss == 0) {
-                    D_8010AF40_tidal_toss++;
+                if (--tidalToss_WaitTimer == 0) {
+                    tidalToss_State++;
                 }
             }
             break;
         case 6:
-            if (D_8010AA8C_tidal_toss != 0) {
-                if (--D_8010AA8C_tidal_toss == 0) {
-                    D_8010AF40_tidal_toss++;
+            if (tidalToss_WaitTimer != 0) {
+                if (--tidalToss_WaitTimer == 0) {
+                    tidalToss_State++;
                 }
             } else {
                 s16 *fade;
                 MgFlowStateSet(5);
-                D_8010AA8C_tidal_toss = 16;
-                fade = &D_8010AA8E_tidal_toss;
+                tidalToss_WaitTimer = 16;
+                fade = &tidalToss_FadeTime;
                 WipeCreateOut(0, *fade);
                 HuAudSeqFadeOut(*fade);
                 HuAudFXFadeOutAll(*fade);
             }
             break;
         case 7:
-            HuMemFree(D_8010AF3C_tidal_toss);
+            HuMemFree(tidalToss_WaterDl);
             HuAudSeqStop();
             omOvlReturnEx(1);
             break;
     }
 
-    for (wave = D_8010AF48_tidal_toss, i = 0; i < 8; i++, wave++) {
+    for (wave = tidalToss_Waves, i = 0; i < 8; i++, wave++) {
         if (wave->type != 0) {
             wave->timer += wave->unk8;
             if (wave->timer >= 900.0) {
@@ -475,7 +481,7 @@ void func_801065AC_tidal_toss(void) {
         }
     }
 
-    for (cloud = D_8010AFE8_tidal_toss, i = 0; i < 3; i++, cloud++) {
+    for (cloud = tidalToss_Clouds, i = 0; i < 3; i++, cloud++) {
         cloud->posX = cloud->x + sindf(cloud->unk14) * 8.0;
         cloud->posY = cloud->y + sindf(cloud->unk18) * 6.0;
         cloud->unk14 += cloud->unkC;
@@ -486,7 +492,7 @@ void func_801065AC_tidal_toss(void) {
         if (cloud->unk18 >= 360.0) {
             cloud->unk18 -= 360.0;
         }
-        sprGrp = &D_8010AEEC_tidal_toss;
+        sprGrp = &tidalToss_CloudSprGrp;
         spr = HuSprGet(*sprGrp, i);
         spr->unk_48 = cloud->posX;
         spr->unk_4C = cloud->posY;
@@ -495,8 +501,8 @@ void func_801065AC_tidal_toss(void) {
     }
 
     if (D_800D530C_main == 1 && WipeStatGet() == 0) {
-        D_8010AF40_tidal_toss = 6;
-        D_8010AA8C_tidal_toss = 0;
+        tidalToss_State = 6;
+        tidalToss_WaitTimer = 0;
     }
 }
 
@@ -580,20 +586,21 @@ typedef struct TidalTri {
 } TidalTri; // sizeof 0x14
 
 extern u8 D_800D2008_main;
-extern u8 D_8010AA9C_tidal_toss[];
-extern s32 D_8010AAA4_tidal_toss;
-extern s32 D_8010AAA8_tidal_toss;
-extern f32 D_8010AAAC_tidal_toss;
-extern Mtx D_8010ADE8_tidal_toss[];
-extern TidalNode *D_8010AEA8_tidal_toss;
-extern TidalVtx *D_8010AEAC_tidal_toss;
+extern u8 tidalToss_VtxBatchSize[];
+extern s32 tidalToss_MeshReadyF;
+extern s32 tidalToss_MeshStep;
+extern f32 tidalToss_WaterScroll;
+extern Mtx tidalToss_WaterMtx[];
+extern TidalNode *tidalToss_FaceList;
+extern TidalVtx *tidalToss_VtxWork;
 extern s8 HmfPauseF;
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void Hu3DMtxCat(f32 *, f32 (*)[4], f32 (*)[4]);
-HuSprite_Unk84_Unk00_Struct *func_8010AA1C_tidal_toss(s16 sprite, s16 index);
+HuSprite_Unk84_Unk00_Struct *tidalToss_SprImageGet(s16 sprite, s16 index);
 
-void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
+// Build the water mesh once, then draw it with the waves.
+void tidalToss_WaterDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
     f32 mf2[4][4];
     f32 mf[4][4];
     Vtx_t save;
@@ -645,22 +652,22 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
     s16 lim;
     s16 lim2;
 
-    model = &HmfModelData[D_8010AF38_tidal_toss];
+    model = &HmfModelData[tidalToss_WaterModel];
     hmf = (TidalHmf *)model->hmf;
     grp = hmf->grp;
-    if (D_8010AAA4_tidal_toss == 0) {
-        switch (D_8010AAA8_tidal_toss) {
+    if (tidalToss_MeshReadyF == 0) {
+        switch (tidalToss_MeshStep) {
             case 0:
                 node = HuMemAlloc((grp->nface + 2) * 16);
-                D_8010AEA8_tidal_toss = node;
-                D_8010AEAC_tidal_toss = HuMemAlloc(hmf->nvtx * 32);
-                memset(D_8010AEAC_tidal_toss, 0, hmf->nvtx * 32);
-                D_8010AEA8_tidal_toss->key = -19980.0f;
-                D_8010AEA8_tidal_toss->prev = NULL;
-                D_8010AEA8_tidal_toss->next = &D_8010AEA8_tidal_toss[grp->nface + 1];
-                D_8010AEA8_tidal_toss[grp->nface + 1].key = 19980.0f;
-                D_8010AEA8_tidal_toss[grp->nface + 1].prev = D_8010AEA8_tidal_toss;
-                D_8010AEA8_tidal_toss[grp->nface + 1].next = NULL;
+                tidalToss_FaceList = node;
+                tidalToss_VtxWork = HuMemAlloc(hmf->nvtx * 32);
+                memset(tidalToss_VtxWork, 0, hmf->nvtx * 32);
+                tidalToss_FaceList->key = -19980.0f;
+                tidalToss_FaceList->prev = NULL;
+                tidalToss_FaceList->next = &tidalToss_FaceList[grp->nface + 1];
+                tidalToss_FaceList[grp->nface + 1].key = 19980.0f;
+                tidalToss_FaceList[grp->nface + 1].prev = tidalToss_FaceList;
+                tidalToss_FaceList[grp->nface + 1].next = NULL;
                 node++;
                 for (i = 0; i < grp->nface; i++, node++) {
                     face = &grp->faces[i];
@@ -675,7 +682,7 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
                         }
                     }
                     node->key = min;
-                    p = D_8010AEA8_tidal_toss;
+                    p = tidalToss_FaceList;
                     p = p->next;
                     while (p->key < node->key) {
                         p = p->next;
@@ -687,8 +694,8 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
                 }
                 start = 0;
                 cnt = 0;
-                lim = D_8010AA9C_tidal_toss[((u32)model->unk18 & 0x1C00) >> 10];
-                node = D_8010AEA8_tidal_toss;
+                lim = tidalToss_VtxBatchSize[((u32)model->unk18 & 0x1C00) >> 10];
+                node = tidalToss_FaceList;
                 for (i = 0; i < grp->nface; i++) {
                     node = node->next;
                     if (node->face == NULL) {
@@ -724,14 +731,14 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
                         }
                         su = face->u[j] * tw;
                         sv = th * face->v[j];
-                        vtx = &D_8010AEAC_tidal_toss[cnt - 1];
+                        vtx = &tidalToss_VtxWork[cnt - 1];
                         for (k = cnt - 1; k >= start; k--, vtx--) {
                             if (vtx->ob[0] == pos->x && vtx->ob[1] == pos->y && vtx->ob[2] == pos->z && vtx->cn[0] == col[0] && vtx->cn[1] == col[1] && vtx->cn[2] == col[2] && vtx->tc[0] == su && vtx->tc[1] == sv) {
                                 break;
                             }
                         }
                         if (start >= k) {
-                            vtx = &D_8010AEAC_tidal_toss[cnt];
+                            vtx = &tidalToss_VtxWork[cnt];
                             vtx->ob[0] = pos->x;
                             vtx->ob[1] = pos->y;
                             vtx->ob[2] = pos->z;
@@ -756,21 +763,21 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
                     HuMemFree(hmf->vtxbuf[i]);
                 }
                 hmf->vtx = HuMemAllocTag(hmf->nvtx * 16, hmf->tag);
-                bcopy(D_8010AEAC_tidal_toss, hmf->vtx, hmf->nvtx * 16);
+                bcopy(tidalToss_VtxWork, hmf->vtx, hmf->nvtx * 16);
                 for (i = 0; i < 3; i++) {
                     hmf->vtxbuf[i] = HuMemAllocTag(hmf->nvtx * 16, hmf->tag);
-                    bcopy(D_8010AEAC_tidal_toss, hmf->vtxbuf[i], hmf->nvtx * 16);
+                    bcopy(tidalToss_VtxWork, hmf->vtxbuf[i], hmf->nvtx * 16);
                 }
-                HuMemFree(D_8010AEAC_tidal_toss);
+                HuMemFree(tidalToss_VtxWork);
                 break;
             case 2:
                 buf = gfx = HuMemAlloc(0x1400);
                 start = 0;
                 nf = 0;
-                lim2 = D_8010AA9C_tidal_toss[((u32)model->unk18 & 0x1C00) >> 10];
+                lim2 = tidalToss_VtxBatchSize[((u32)model->unk18 & 0x1C00) >> 10];
                 maxv = 0;
                 flush = 0;
-                node = D_8010AEA8_tidal_toss;
+                node = tidalToss_FaceList;
                 for (i = 0; i < grp->nface; i++) {
                     node = node->next;
                     if (node->face == NULL) {
@@ -819,14 +826,14 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
                 }
                 gSPEndDisplayList(gfx++);
                 len = gfx - buf;
-                D_8010AF3C_tidal_toss = HuMemAlloc(len * 8);
-                bcopy(buf, D_8010AF3C_tidal_toss, len * 8);
+                tidalToss_WaterDl = HuMemAlloc(len * 8);
+                bcopy(buf, tidalToss_WaterDl, len * 8);
                 HuMemFree(buf);
-                HuMemFree(D_8010AEA8_tidal_toss);
-                D_8010AAA4_tidal_toss++;
+                HuMemFree(tidalToss_FaceList);
+                tidalToss_MeshReadyF++;
                 break;
         }
-        D_8010AAA8_tidal_toss++;
+        tidalToss_MeshStep++;
         return;
     }
     gfx = *gfxp;
@@ -845,19 +852,19 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
     Hu3DMtxRotApply(mf, model->rot.x, model->rot.y, model->rot.z);
     Hu3DMtxScaleApply(mf, model->scale.x, model->scale.y, model->scale.z);
     Hu3DMtxCat(model->mtx, mf, mf2);
-    guMtxF2L(mf2, &D_8010ADE8_tidal_toss[D_800D2008_main]);
-    gSPMatrix(gfx++, osVirtualToPhysical(&D_8010ADE8_tidal_toss[D_800D2008_main]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
-    tex = func_8010AA1C_tidal_toss(D_8010AF3A_tidal_toss, 0);
-    tlut = HuSprResGet(D_8010AF3A_tidal_toss);
+    guMtxF2L(mf2, &tidalToss_WaterMtx[D_800D2008_main]);
+    gSPMatrix(gfx++, osVirtualToPhysical(&tidalToss_WaterMtx[D_800D2008_main]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    tex = tidalToss_SprImageGet(tidalToss_WaterSprFile, 0);
+    tlut = HuSprResGet(tidalToss_WaterSprFile);
     gDPLoadTLUT_pal16(gfx++, 0, tlut->unk0C);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
     gDPLoadMultiBlock_4b(gfx++, tex->unk00, 0, G_TX_RENDERTILE, G_IM_FMT_CI, tex->unk04, tex->unk06, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     gDPLoadMultiBlock_4b(gfx++, tex->unk00, 0, 1, G_IM_FMT_CI, tex->unk04, tex->unk06, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
     if (HmfPauseF == 0) {
-        D_8010AAAC_tidal_toss += 1.0;
+        tidalToss_WaterScroll += 1.0;
     }
-    gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, (s32)(D_8010AAAC_tidal_toss * 1.5 + 7.25) & 0x1FF, (tex->unk04 - 1) << G_TEXTURE_IMAGE_FRAC, (tex->unk06 - 1) << G_TEXTURE_IMAGE_FRAC);
-    gDPSetTileSize(gfx++, 1, 16, (s32)D_8010AAAC_tidal_toss & 0x1FF, (tex->unk04 - 1) << G_TEXTURE_IMAGE_FRAC, (tex->unk06 - 1) << G_TEXTURE_IMAGE_FRAC);
+    gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, (s32)(tidalToss_WaterScroll * 1.5 + 7.25) & 0x1FF, (tex->unk04 - 1) << G_TEXTURE_IMAGE_FRAC, (tex->unk06 - 1) << G_TEXTURE_IMAGE_FRAC);
+    gDPSetTileSize(gfx++, 1, 16, (s32)tidalToss_WaterScroll & 0x1FF, (tex->unk04 - 1) << G_TEXTURE_IMAGE_FRAC, (tex->unk06 - 1) << G_TEXTURE_IMAGE_FRAC);
     gDPSetRenderMode(gfx++, 0x0C1849D8, 0);
     gDPSetCombine(gfx++, 0x11FE04, 0x2FFD79F8);
     gDPSetPrimColor(gfx++, 0, 0, 0x80, 0x80, 0x80, 0xB0);
@@ -877,7 +884,7 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
         if (dist > 710.0) {
             continue;
         }
-        for (wave = D_8010AF48_tidal_toss, j = 0; j < 8; j++, wave++) {
+        for (wave = tidalToss_Waves, j = 0; j < 8; j++, wave++) {
             if (wave->type != 0) {
                 save = *dst;
                 d = wave->timer - dist;
@@ -912,14 +919,15 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
     }
     gDPPipeSync(gfx++);
     gSPSegment(gfx++, 1, osVirtualToPhysical(hmf->vtxbuf[D_800D2008_main]));
-    gSPDisplayList(gfx++, D_8010AF3C_tidal_toss);
+    gSPDisplayList(gfx++, tidalToss_WaterDl);
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_1CYCLE);
     *gfxp = gfx;
 }
 
-void func_80108460_tidal_toss(f32 power) {
-    TidalTossWave *wave = D_8010AF48_tidal_toss;
+// Start a wave; its size depends on the jump height.
+void tidalToss_WaveStart(f32 power) {
+    TidalTossWave *wave = tidalToss_Waves;
     s32 i;
 
     for (i = 0; i < 8; i++, wave++) {
@@ -949,13 +957,14 @@ void func_80108460_tidal_toss(f32 power) {
     }
 }
 
-void func_801085A4_tidal_toss(void) {
+// Create the four player objects.
+void tidalToss_PlayerCreateAll(void) {
     s32 i;
 
     MgPhysicsInit();
     D_800EC280_minigame = 0;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 15, 50, -1, func_80108638_tidal_toss);
+        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 15, 50, -1, tidalToss_PlayerInit);
     }
 }
 
@@ -991,18 +1000,19 @@ typedef struct TidalTossSetupWork {
     /* 0x0F0 */ char unk0F0[0x68];
     /* 0x158 */ TidalTossSetupSub *unk158;
 } TidalTossSetupWork;
-extern u8 D_8010AAB1_tidal_toss[][2];
-extern u8 D_8010AAB8_tidal_toss;
-extern u8 D_8010AAB9_tidal_toss;
-extern Vec D_8010AABC_tidal_toss[];
-extern f32 D_8010AAEC_tidal_toss[];
+extern u8 tidalToss_PlayerOrder[][2];
+extern u8 tidalToss_InitNo;
+extern u8 tidalToss_RingNo;
+extern Vec tidalToss_StartPos[];
+extern f32 tidalToss_StartRot[];
 extern s32 D_800A178C_main[][6];
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void MgPlayerMotionRegister(omObjData *, s32, s32, s32, s32);
-void func_8010961C_tidal_toss(omObjData *obj);
-void func_80109180_tidal_toss(omObjData *obj);
+void tidalToss_RingPlayerMain(omObjData *obj);
+void tidalToss_SoloPlayerMain(omObjData *obj);
 
-void func_80108638_tidal_toss(omObjData *obj) {
+// Load one player's model and motions and place it.
+void tidalToss_PlayerInit(omObjData *obj) {
     TidalTossSetupWork *work;
     TidalTossSetupSub *sub;
     u8 player;
@@ -1013,7 +1023,7 @@ void func_80108638_tidal_toss(omObjData *obj) {
     s32 m2;
     u8 n;
 
-    player = D_8010AAB1_tidal_toss[D_8010AAB8_tidal_toss][0];
+    player = tidalToss_PlayerOrder[tidalToss_InitNo][0];
     chr = GwPlayer[player].chr;
     mdl = D_800A178C_main[chr][0];
     m2 = D_800A178C_main[chr][1];
@@ -1022,11 +1032,11 @@ void func_80108638_tidal_toss(omObjData *obj) {
     work = obj->data;
     work->unk50 &= ~1;
     work->unkEC = 0;
-    n = D_8010AAB8_tidal_toss;
-    obj->trans.x = D_8010AABC_tidal_toss[n].x;
-    obj->trans.y = D_8010AABC_tidal_toss[n].y;
-    obj->trans.z = D_8010AABC_tidal_toss[n].z;
-    work->unk3C = D_8010AAEC_tidal_toss[n];
+    n = tidalToss_InitNo;
+    obj->trans.x = tidalToss_StartPos[n].x;
+    obj->trans.y = tidalToss_StartPos[n].y;
+    obj->trans.z = tidalToss_StartPos[n].z;
+    work->unk3C = tidalToss_StartRot[n];
     obj->scale.x = obj->scale.y = obj->scale.z = work->unkAC;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
@@ -1035,7 +1045,7 @@ void func_80108638_tidal_toss(omObjData *obj) {
     memset(work->unk158, 0, sizeof(TidalTossSetupSub));
     sub = work->unk158;
     sub->unk2B = player;
-    sub->unk2D = GwPlayer[D_8010AAB8_tidal_toss].group;
+    sub->unk2D = GwPlayer[tidalToss_InitNo].group;
     sub->unk2C = chr;
     sub->unk30 = GwPlayer[player].stat & 1;
     sub->unk2E = GwPlayer[player].cpu_difficulty;
@@ -1045,29 +1055,29 @@ void func_80108638_tidal_toss(omObjData *obj) {
     sub->unk4 = obj->trans.y;
     sub->unk8 = obj->trans.z;
     if (sub->unk2D != 0) {
-        n = D_8010AAB9_tidal_toss;
-        obj->trans.x = D_8010AABC_tidal_toss[n + 1].x;
-        obj->trans.y = D_8010AABC_tidal_toss[n + 1].y;
-        obj->trans.z = D_8010AABC_tidal_toss[n + 1].z;
-        work->unk3C = D_8010AAEC_tidal_toss[n + 1];
+        n = tidalToss_RingNo;
+        obj->trans.x = tidalToss_StartPos[n + 1].x;
+        obj->trans.y = tidalToss_StartPos[n + 1].y;
+        obj->trans.z = tidalToss_StartPos[n + 1].z;
+        work->unk3C = tidalToss_StartRot[n + 1];
         MgPlayerHitFlagSet(obj, 0, 2);
         MgPlayerHitFlagSet(obj, 1, 1);
         MgPlayerHitFlagSet(obj, 2, 1);
         work->unk50 |= 0x8000;
-        obj->func = func_8010961C_tidal_toss;
-        D_8010AAB9_tidal_toss++;
+        obj->func = tidalToss_RingPlayerMain;
+        tidalToss_RingNo++;
     } else {
-        obj->trans.x = D_8010AABC_tidal_toss[0].x;
-        obj->trans.y = D_8010AABC_tidal_toss[0].y;
-        obj->trans.z = D_8010AABC_tidal_toss[0].z;
-        work->unk3C = D_8010AAEC_tidal_toss[0];
+        obj->trans.x = tidalToss_StartPos[0].x;
+        obj->trans.y = tidalToss_StartPos[0].y;
+        obj->trans.z = tidalToss_StartPos[0].z;
+        work->unk3C = tidalToss_StartRot[0];
         MgPlayerHitFlagSet(obj, 0, 1);
         MgPlayerHitFlagSet(obj, 1, 2);
         MgPlayerHitFlagSet(obj, 2, 1);
         obj->model[9] = ModelRead3(0x2B0005, (u16)attr);
         Hu3DModelPosSet(obj->model[9], obj->trans.x, obj->trans.y, obj->trans.z + 20.0);
-        D_8010AA70_tidal_toss = work->unk59;
-        obj->func = func_80109180_tidal_toss;
+        tidalToss_SoloPlayerNo = work->unk59;
+        obj->func = tidalToss_SoloPlayerMain;
     }
     attr = 0x2DD;
     if (sub->unk2D != 0) {
@@ -1134,7 +1144,7 @@ void func_80108638_tidal_toss(omObjData *obj) {
         }
     }
     MgPlayerMotionSet(obj, 0);
-    D_8010AAB8_tidal_toss++;
+    tidalToss_InitNo++;
 }
 
 void MgPlayerFallSpeedSet(omObjData *arg0, f32 arg1);
@@ -1142,7 +1152,8 @@ void MgPlayerRadiusSet(omObjData *arg0, f32 arg1);
 void MgPlayerHeightSet(omObjData *arg0, f32 arg1);
 void MgPlayerPunchReachSet(omObjData *arg0, f32 arg1);
 
-void func_80108F08_tidal_toss(omObjData *obj, u32 file, s32 index, u16 player, u16 attr) {
+// Allocate and set up one player's work data.
+void tidalToss_PlayerWorkInit(omObjData *obj, u32 file, s32 index, u16 player, u16 attr) {
     TidalTossPlayerWork *work;
     s32 i;
 
@@ -1211,19 +1222,20 @@ typedef struct TidalTossAi {
 s32 MgPlayerStateGet(omObjData *);
 void MgPlayerMain(omObjData *);
 void CharVoicePlay(s32);
-u16 func_8010A11C_tidal_toss(omObjData *obj);
+u16 tidalToss_ComSoloInput(omObjData *obj);
 
-void func_80109180_tidal_toss(omObjData *obj) {
+// Per-frame update of the middle player.
+void tidalToss_SoloPlayerMain(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
     TidalTossAi *ai = (TidalTossAi *)work->unk158;
     u8 pad = work->unk57;
     u16 input;
     f32 y;
 
-    switch (D_8010AF40_tidal_toss) {
+    switch (tidalToss_State) {
         case 0:
             ai->bob = 0.0f;
-            ai->count = (s32)((f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 12.0);
+            ai->count = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 12.0);
             ai->unk38 = 0;
             break;
         case 2:
@@ -1232,7 +1244,7 @@ void func_80109180_tidal_toss(omObjData *obj) {
                 D_800CBB6E_main[pad] = 0;
                 D_800D5558_main[pad] = 0;
                 D_800CDA7C_main[pad] = 0;
-                func_8010A11C_tidal_toss(obj);
+                tidalToss_ComSoloInput(obj);
             }
             break;
         case 3:
@@ -1275,7 +1287,7 @@ void func_80109180_tidal_toss(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     if (input & 0x200) {
         if ((work->unk50 & 0x80) && ai->thrown == 0) {
-            func_80108460_tidal_toss(ai->power);
+            tidalToss_WaveStart(ai->power);
             ai->thrown++;
         }
         if (!(ai->prevInput & 0x200)) {
@@ -1283,7 +1295,7 @@ void func_80109180_tidal_toss(omObjData *obj) {
             ai->thrown = 0;
         }
     } else if ((ai->prevInput & 0x20) && !(input & 0x20)) {
-        func_80108460_tidal_toss(100.0f);
+        tidalToss_WaveStart(100.0f);
         ai->power = 100.0f;
     }
     ai->bob += 4.0;
@@ -1304,7 +1316,8 @@ void func_80109180_tidal_toss(omObjData *obj) {
     ai->prevInput = input;
 }
 
-void func_80109584_tidal_toss(omObjData *obj, f32 x, f32 y, f32 z) {
+// Start the first free effect model of a player.
+void tidalToss_EffectStart(omObjData *obj, f32 x, f32 y, f32 z) {
     s32 i;
 
     for (i = 9; i < 12; i++) {
@@ -1317,12 +1330,13 @@ void func_80109584_tidal_toss(omObjData *obj, f32 x, f32 y, f32 z) {
 
 void MgPlayerSePlay(TidalTossPlayerWork *, s32);
 void MgPlayerMotionForce(omObjData *, s32);
-u16 func_8010A490_tidal_toss(omObjData *, f32);
+u16 tidalToss_ComRingInput(omObjData *, f32);
 s32 fmod();
-f32 func_8010A850_tidal_toss(Vec *a, Vec *b);
-f32 func_8010A8A4_tidal_toss(f32 x, f32 z);
+f32 tidalToss_DistGet(Vec *a, Vec *b);
+f32 tidalToss_AngleGet(f32 x, f32 z);
 
-void func_8010961C_tidal_toss(omObjData *obj) {
+// Per-frame update of a player on the ring.
+void tidalToss_RingPlayerMain(omObjData *obj) {
     TidalTossPlayerWork *work;
     TidalTossSub *sub;
     TidalTossWave *wave;
@@ -1345,12 +1359,12 @@ void func_8010961C_tidal_toss(omObjData *obj) {
     sub->unk10 = obj->trans.y;
     sub->unk14 = obj->trans.z;
     dist = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
-    switch (D_8010AF40_tidal_toss) {
+    switch (tidalToss_State) {
         case 0:
             sub->unk2F = 1;
             sub->unk2A = 0;
             sub->unk44 = 0;
-            sub->unk4C = (s32)((f32)(s32)func_8010A7F8_tidal_toss() * 1.52587890625e-05 * 10.0);
+            sub->unk4C = (s32)((f32)(s32)tidalToss_Rand() * 1.52587890625e-05 * 10.0);
             break;
         case 1:
             break;
@@ -1360,10 +1374,10 @@ void func_8010961C_tidal_toss(omObjData *obj) {
                 D_800CBB6E_main[player] = 0;
                 D_800D5558_main[player] = 0;
                 D_800CDA7C_main[player] = 0;
-                func_8010A490_tidal_toss(obj, dist);
+                tidalToss_ComRingInput(obj, dist);
             }
             if (work->unk0BE == 0) {
-                for (wave = D_8010AF48_tidal_toss, i = 0; i < 8; i++, wave++) {
+                for (wave = tidalToss_Waves, i = 0; i < 8; i++, wave++) {
                     if (wave->type == 0) {
                         continue;
                     }
@@ -1373,7 +1387,7 @@ void func_8010961C_tidal_toss(omObjData *obj) {
                     if (!(obj->trans.y < wave->unk4)) {
                         continue;
                     }
-                    angle = func_8010A8A4_tidal_toss(obj->trans.x, obj->trans.z);
+                    angle = tidalToss_AngleGet(obj->trans.x, obj->trans.z);
                     if (angle > 180.0) {
                         angle -= 360.0f;
                     }
@@ -1461,7 +1475,7 @@ void func_8010961C_tidal_toss(omObjData *obj) {
         obj->trans.z = obj->trans.z / dist * 190.0;
     }
     if ((btn & 0xC00) && sub->unk2A == 0) {
-        if (690.0 - work->unk048 <= dist && D_8010AF40_tidal_toss == 2) {
+        if (690.0 - work->unk048 <= dist && tidalToss_State == 2) {
             if (btn & 0x400) {
                 work->unk040 = -24.0f;
             } else {
@@ -1486,7 +1500,7 @@ void func_8010961C_tidal_toss(omObjData *obj) {
             work->unk040 = sub->unk18;
         } else if (sub->unk28 & 0x20) {
             if (dist <= 590.0) {
-                func_80109584_tidal_toss(obj, obj->trans.x, 60.0f, obj->trans.z + 50.0);
+                tidalToss_EffectStart(obj, obj->trans.x, 60.0f, obj->trans.z + 50.0);
             }
         }
     }
@@ -1512,17 +1526,17 @@ void func_8010961C_tidal_toss(omObjData *obj) {
         if (fabs(obj->trans.y - other->trans.y) > 30.0) {
             continue;
         }
-        dist = func_8010A850_tidal_toss(&obj->trans, &other->trans);
+        dist = tidalToss_DistGet(&obj->trans, &other->trans);
         r = work->unk048 + otherWork->unk048;
         if (r < dist) {
             continue;
         }
         if (work->unk040 <= otherWork->unk040) {
-            angle = func_8010A8A4_tidal_toss(other->trans.x - obj->trans.x, other->trans.z - obj->trans.z);
+            angle = tidalToss_AngleGet(other->trans.x - obj->trans.x, other->trans.z - obj->trans.z);
             other->trans.x = obj->trans.x + r * sindf(angle);
             other->trans.z = obj->trans.z + r * cosdf(angle);
         } else {
-            angle = func_8010A8A4_tidal_toss(obj->trans.x - other->trans.x, obj->trans.z - other->trans.z);
+            angle = tidalToss_AngleGet(obj->trans.x - other->trans.x, obj->trans.z - other->trans.z);
             obj->trans.x = other->trans.x + r * sindf(angle);
             obj->trans.z = other->trans.z + r * cosdf(angle);
         }
@@ -1536,16 +1550,17 @@ void func_8010961C_tidal_toss(omObjData *obj) {
     }
 }
 
-void func_8010A7E4_tidal_toss(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, TidalTossAi **arg2);
+void tidalToss_PlayerPtrsGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, TidalTossAi **arg2);
 
-u16 func_8010A11C_tidal_toss(omObjData *obj) {
+// Computer input for the middle player.
+u16 tidalToss_ComSoloInput(omObjData *obj) {
     func_800E1BA8_minigame_ObjData *work;
     TidalTossAi *ai;
     s16 pad;
     s32 input;
     u16 btn;
 
-    func_8010A7E4_tidal_toss(obj, &work, &ai);
+    tidalToss_PlayerPtrsGet(obj, &work, &ai);
     pad = work->unk57;
     input = MgPlayerStateGet(obj);
     switch (ai->state) {
@@ -1586,12 +1601,12 @@ u16 func_8010A11C_tidal_toss(omObjData *obj) {
             }
             break;
     }
-    if (ai->state == 0 && (s32)func_8010A7F8_tidal_toss() % (6 - ai->level) == 0) {
+    if (ai->state == 0 && (s32)tidalToss_Rand() % (6 - ai->level) == 0) {
         ai->unk38 = 5;
-        if ((s32)func_8010A7F8_tidal_toss() % (ai->level + 3) == 0 || ai->count == 0) {
+        if ((s32)tidalToss_Rand() % (ai->level + 3) == 0 || ai->count == 0) {
             ai->state = 3;
-            ai->timer = (s32)((f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 10.0) * 10 + 170;
-            ai->count = (s32)((f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 8.0) + 8;
+            ai->timer = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 10.0) * 10 + 170;
+            ai->count = (s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 8.0) + 8;
         } else {
             ai->state = 1;
             ai->timer = 400;
@@ -1601,7 +1616,8 @@ u16 func_8010A11C_tidal_toss(omObjData *obj) {
     return btn;
 }
 
-u16 func_8010A490_tidal_toss(omObjData *obj, f32 dist) {
+// Computer input for a ring player.
+u16 tidalToss_ComRingInput(omObjData *obj, f32 dist) {
     func_800E1BA8_minigame_ObjData *data;
     TidalTossAi *ai;
     TidalTossWave *wave;
@@ -1611,10 +1627,10 @@ u16 func_8010A490_tidal_toss(omObjData *obj, f32 dist) {
     s16 pad;
     f64 diff;
 
-    func_8010A7E4_tidal_toss(obj, &data, &ai);
+    tidalToss_PlayerPtrsGet(obj, &data, &ai);
     pad = (s8)(u8)data->unk57;
     input = MgPlayerStateGet(obj);
-    for (wave = D_8010AF48_tidal_toss, i = 0; i < 8; i++, wave++) {
+    for (wave = tidalToss_Waves, i = 0; i < 8; i++, wave++) {
         if (wave->type == 0) {
             continue;
         }
@@ -1625,7 +1641,7 @@ u16 func_8010A490_tidal_toss(omObjData *obj, f32 dist) {
         if (!(diff <= 0.0)) {
             continue;
         }
-        if ((s32)((f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 100.0) >= ai->level * 10 + 45) {
+        if ((s32)((f32)(s32)tidalToss_Rand() * (1.0 / 65536.0) * 100.0) >= ai->level * 10 + 45) {
             continue;
         }
         D_800D5558_main[pad] |= 0x8000;
@@ -1664,27 +1680,31 @@ u16 func_8010A490_tidal_toss(omObjData *obj, f32 dist) {
     return btn;
 }
 
-void func_8010A7E4_tidal_toss(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, TidalTossAi **arg2) {
+// Return the work pointers of a player.
+void tidalToss_PlayerPtrsGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, TidalTossAi **arg2) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     *arg1 = temp_data;
     *arg2 = (TidalTossAi *)temp_data->unk158;
 }
 
-u32 func_8010A7F8_tidal_toss(void) {
+// Random number.
+u32 tidalToss_Rand(void) {
     u32 temp_v0;
 
-    D_8010AAFC_tidal_toss = (D_8010AAFC_tidal_toss * 0x41C64E6D) + 0x3039;
-    temp_v0 = (rand8() & 0xFF) + D_8010AAFC_tidal_toss;
-    D_8010AAFC_tidal_toss = temp_v0;
+    tidalToss_RandSeed = (tidalToss_RandSeed * 0x41C64E6D) + 0x3039;
+    temp_v0 = (rand8() & 0xFF) + tidalToss_RandSeed;
+    tidalToss_RandSeed = temp_v0;
     return temp_v0 >> 0x10;
 }
 
-f32 func_8010A850_tidal_toss(Vec *a, Vec *b) {
+// Distance between two points.
+f32 tidalToss_DistGet(Vec *a, Vec *b) {
     return sqrtf((a->x - b->x) * (a->x - b->x) + (a->z - b->z) * (a->z - b->z));
 }
 
-f32 func_8010A8A4_tidal_toss(f32 x, f32 z) {
+// Angle of a direction, 0 to 360.
+f32 tidalToss_AngleGet(f32 x, f32 z) {
     f32 full = 360.0f;
     f32 angle = atan2df(x, z);
 
@@ -1696,7 +1716,8 @@ f32 func_8010A8A4_tidal_toss(f32 x, f32 z) {
     return angle;
 }
 
-s16 func_8010A90C_tidal_toss(s32 arg0) {
+// Load a sprite file.
+s16 tidalToss_SprLoad(s32 arg0) {
     s16 temp_s0;
     void *temp_v0;
 
@@ -1706,7 +1727,8 @@ s16 func_8010A90C_tidal_toss(s32 arg0) {
     return temp_s0;
 }
 
-s16 func_8010A954_tidal_toss(s16 sprite, s16 count) {
+// Create a sprite group.
+s16 tidalToss_SprGrpCreate(s16 sprite, s16 count) {
     s16 group;
     s32 i;
 
@@ -1723,6 +1745,7 @@ s16 func_8010A954_tidal_toss(s16 sprite, s16 count) {
     return group;
 }
 
-HuSprite_Unk84_Unk00_Struct *func_8010AA1C_tidal_toss(s16 sprite, s16 index) {
+// Get an image of a sprite.
+HuSprite_Unk84_Unk00_Struct *tidalToss_SprImageGet(s16 sprite, s16 index) {
     return &HuSprResGet(sprite)->unk00[index];
 }

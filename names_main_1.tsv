@@ -187,3 +187,22 @@ func_80061388_main	HuWinPortraitOpen	Open animation	likely
 func_800615B8_main	HuWinPortraitWipe	Circle wipe of the portrait	likely
 func_80061934_main	HuWinPortraitChange	Swaps the portrait	likely
 func_80061A5C_main	HuWinPortraitClose	Close animation	likely
+func_80047C0C_main	omMakeGroup	Creates an object group (MP4 omMakeGroupEx)	likely
+func_80047D4C_main	omDelMember	Removes from group (MP4 name)	sure
+func_80047DBC_main	omGetGroupMemberList	Returns group objs (MP4 name)	sure
+func_80047DD4_main	omGetGroupMember	One member	sure
+func_80047DFC_main	omSetGroupFlagBit	Sets unk10 bits on a group	likely
+func_80047E5C_main	omSetMemberFlagBit	Sets unk10 bits on a member	likely
+func_80047E90_main	omSetObjFlagBit	Sets unk10 bits	likely
+func_80047F50_main	omAddChildPrcObj	omAddPrcObj with a parent	sure
+func_80048E88_main	omSysPauseCreate	Creates the pause object	likely
+func_80048EE8_main	omDebugPauseProc	Debug menu	likely
+func_800499B0_main	omSysPauseProc	Minigame pause	likely
+func_80049F98_main	omPauseChk	Returns pause bit	sure
+func_80049FB8_main	omAllPause	Freezes everything with 0x40	sure
+func_8004A0E0_main	omAllResume	Clears 0x40	sure
+func_8004A208_main	omSysObjInit	Standard objects for an overlay	likely
+func_8004A354_main	omPracticeMarkProc	Blinking sprite; flag 0xF is assumed to mean practice	guess
+func_8004A444_main	omVideoModeRequest	Sets mode and a 4 frame delay	likely
+func_8004A468_main	omBufferSizeRequest	Sets sizes later passed to func_8001A070_main	likely
+func_8004A49C_main	omSharedOvlLoad	Loads the shared code for the overlay kind	likely

@@ -4,6 +4,14 @@
 #include "malloc.h"
 #include "mallocblock.h"
 
+// Object manager: the per-overlay list of game objects and processes, and overlay switching.
+// Objects run their func once a frame from omMain, and their first model follows
+// trans, rot and scale.
+//
+// Object stat bits seen here: 1 or 2 skip entirely, 4 set on creation, 0x08/0x10/0x40 do not
+// run func (0x10 debug and minigame pause, 0x40 "all pause"), 0x100 do not move the model,
+// 0x20, 0x80 stay running through the pauses.
+
 typedef struct unkProcessStruct {
     u16 stat;
     s16 unk2;
@@ -104,6 +112,7 @@ typedef struct OverlayInfo {
     u8 *bss_end;
 } OverlayInfo; // sizeof 0x24
 
+// Set up the object, group and process tables for a new overlay.
 void omInitObjMan(s16 numOfObjs, s32 numOfPrcs) {
     s16 prcCount;
     s32 i;
@@ -184,6 +193,7 @@ void omInitObjMan(s16 numOfObjs, s32 numOfPrcs) {
     D_800CD050_main = 0x5A;
 }
 
+// Free every object, group and process.
 void omDestroyObjMan(void) {
     omObjData *obj;
     omObjGroup *group;
@@ -242,6 +252,7 @@ void omDestroyObjMan(void) {
     D_800D6A40_main = 0;
 }
 
+// Make an object with room for models and motions, in a group if group >= 0.
 omObjData *omAddObj(s16 prio, u16 mdlcnt, u16 mtncnt, s16 group, omObjFunc func) {
     omObjData *object;
     s32 i;
@@ -292,6 +303,7 @@ omObjData *omAddObj(s16 prio, u16 mdlcnt, u16 mtncnt, s16 group, omObjFunc func)
     return object;
 }
 
+// Change an object's priority and re-sort it.
 void omSetObjPrio(omObjData *obj, s16 prio) {
     obj->prio = prio;
 
@@ -314,7 +326,7 @@ void omSetObjPrio(omObjData *obj, s16 prio) {
     }
 }
 
-// register object into linked list, sort based on priority
+// Put an object into the run list, kept sorted by priority.
 void omInsertObj(omObjData *obj) {
     s16 next_idx_alloc;
     s16 prio;
@@ -356,6 +368,7 @@ void omInsertObj(omObjData *obj) {
     }
 }
 
+// Delete an object and return its slot to the free list.
 void omDelObj(omObjData *obj) {
     u16 idx = obj->next_idx_alloc;
 
@@ -400,49 +413,59 @@ void omDelObj(omObjData *obj) {
     }
 }
 
+// Replace an object's stat.
 void omSetStat(omObjData *obj, u16 stat) {
     obj->stat = stat;
 }
 
+// Set stat bits of an object.
 void omSetStatBit(omObjData *obj, u16 stat) {
     obj->stat |= stat;
 }
 
+// Clear stat bits of an object.
 void omResetStatBit(omObjData *obj, u16 stat) {
     obj->stat &= ~stat;
 }
 
+// Replace the stat of a managed process.
 void omPrcSetStat(Process *prc, s32 stat) {
     D_800A177C_main[prc->dtor_idx].stat = stat;
 }
 
+// Set stat bits of a managed process.
 void omPrcSetStatBit(Process *prc, s32 stat) {
     D_800A177C_main[prc->dtor_idx].stat |= stat;
 }
 
+// Clear stat bits of a managed process.
 void omPrcResetStatBit(Process *prc, s32 stat) {
     D_800A177C_main[prc->dtor_idx].stat &= ~stat;
 }
 
+// Set object position.
 void omSetTra(omObjData *obj, f32 x, f32 y, f32 z) {
     obj->trans.x = x;
     obj->trans.y = y;
     obj->trans.z = z;
 }
 
+// Set object rotation.
 void omSetRot(omObjData *obj, f32 x, f32 y, f32 z) {
     obj->rot.x = x;
     obj->rot.y = y;
     obj->rot.z = z;
 }
 
+// Set object scale.
 void omSetSca(omObjData *obj, f32 x, f32 y, f32 z) {
     obj->scale.x = x;
     obj->scale.y = y;
     obj->scale.z = z;
 }
 
-void func_80047C0C_main(u16 group, u16 max_objs) {
+// Create (or recreate) an object group with room for max_objs members.
+void func_80047C0C_main(u16 group, u16 maxObjs) {
     omObjGroup *grp = &omgroup[group];
     s32 i;
 
@@ -454,17 +477,18 @@ void func_80047C0C_main(u16 group, u16 max_objs) {
     }
 
     grp->next_idx = 0;
-    grp->max_objs = max_objs;
+    grp->max_objs = maxObjs;
     grp->num_objs = 0;
-    grp->objs = HuMemMemoryAllocTemp(max_objs * sizeof(omObjData *));
-    grp->next = HuMemMemoryAllocTemp(max_objs * sizeof(u16));
+    grp->objs = HuMemMemoryAllocTemp(maxObjs * sizeof(omObjData *));
+    grp->next = HuMemMemoryAllocTemp(maxObjs * sizeof(u16));
 
-    for (i = 0; i < max_objs; i++) {
+    for (i = 0; i < maxObjs; i++) {
         grp->objs[i] = NULL;
         grp->next[i] = i + 1;
     }
 }
 
+// Add an object to a group, if there is room.
 void omAddMember(u16 group, omObjData *obj) {
     omObjGroup *group_ptr = &omgroup[group];
 
@@ -477,6 +501,7 @@ void omAddMember(u16 group, omObjData *obj) {
     }
 }
 
+// Remove an object from its group.
 void func_80047D4C_main(omObjData *obj) {
     omObjGroup *grp;
 
@@ -490,59 +515,66 @@ void func_80047D4C_main(omObjData *obj) {
     }
 }
 
-omObjData **func_80047DBC_main(s16 arg0) {
-    return omgroup[arg0].objs;
+// Member array of a group.
+omObjData **func_80047DBC_main(s16 group) {
+    return omgroup[group].objs;
 }
 
-omObjData *func_80047DD4_main(s16 arg0, u16 arg1) {
-    return omgroup[arg0].objs[arg1];
+// One member of a group.
+omObjData *func_80047DD4_main(s16 group, u16 idx) {
+    return omgroup[group].objs[idx];
 }
 
-void func_80047DFC_main(s16 group, u32 stat) {
+// Set bits in unk10 of every member of a group.
+void func_80047DFC_main(s16 group, u32 bits) {
     omObjGroup *grp = &omgroup[group];
     s32 i;
 
     for (i = 0; i < grp->max_objs; i++) {
         if (grp->objs[i] != NULL) {
-            grp->objs[i]->unk10 |= stat;
+            grp->objs[i]->unk10 |= bits;
         }
     }
 }
 
-void func_80047E5C_main(s16 group, u16 idx, s32 flags) {
-    omgroup[group].objs[idx]->unk10 |= flags;
+// Set bits in unk10 of one group member.
+void func_80047E5C_main(s16 group, u16 idx, s32 bits) {
+    omgroup[group].objs[idx]->unk10 |= bits;
 }
 
-void func_80047E90_main(omObjData *obj, s32 arg1) {
-    obj->unk10 |= arg1;
+// Set bits in an object's unk10.
+void func_80047E90_main(omObjData *obj, s32 bits) {
+    obj->unk10 |= bits;
 }
 
+// Start a process that the object manager tracks, so it ends with the overlay.
 Process *omAddPrcObj(process_func func, u16 priority, s32 stackSize, s32 extDataSize) {
     s16 prevIdx;
     Process *newPrc;
-    unkProcessStruct *temp_s0;
+    unkProcessStruct *info;
 
     if (D_800A1776_main == D_800A1774_main) {
         return NULL;
     }
 
     prevIdx = D_800A1778_main;
-    temp_s0 = &D_800A177C_main[D_800A1778_main];
-    temp_s0->stat = 4;
-    D_800A1778_main = temp_s0->unk2;
+    info = &D_800A177C_main[D_800A1778_main];
+    info->stat = 4;
+    D_800A1778_main = info->unk2;
 
     newPrc = HuPrcCreate(func, priority, stackSize, extDataSize);
 
-    temp_s0->processInstance = newPrc;
+    info->processInstance = newPrc;
     newPrc->dtor_idx = prevIdx;
-    HuPrcDtor(temp_s0->processInstance, omDestroyPrcObj);
+    HuPrcDtor(info->processInstance, omDestroyPrcObj);
 
-    temp_s0->destructor = NULL;
+    info->destructor = NULL;
     ++D_800A1776_main;
 
-    return temp_s0->processInstance;
+    return info->processInstance;
 }
 
+// As omAddPrcObj, but the new process is a child of parent.
 Process *func_80047F50_main(process_func func, s32 priority, s32 stack_size, s32 extra_data_size, Process *parent) {
     unkProcessStruct *prcInfo;
     Process *process;
@@ -565,35 +597,39 @@ Process *func_80047F50_main(process_func func, s32 priority, s32 stack_size, s32
     return prcInfo->processInstance;
 }
 
-s32 omDelPrcObj(Process *arg0) {
-    if (arg0 != NULL) {
-        return HuPrcKill(arg0);
+// Kill a process, or the current one if prc is NULL.
+s32 omDelPrcObj(Process *prc) {
+    if (prc != NULL) {
+        return HuPrcKill(prc);
     } else if (HuPrcKill(HuPrcCurrentGet()) == 0) {
         HuPrcVSleep();
     }
     return -1;
 }
 
+// Destructor of managed processes: run the user's destructor and free the entry.
 void omDestroyPrcObj(void) {
-    Process *currPrc;
-    unkProcessStruct *temp_s0;
+    Process *prc;
+    unkProcessStruct *info;
 
-    currPrc = HuPrcCurrentGet();
-    temp_s0 = &D_800A177C_main[currPrc->dtor_idx];
-    if (temp_s0->destructor != NULL) {
-        temp_s0->destructor();
+    prc = HuPrcCurrentGet();
+    info = &D_800A177C_main[prc->dtor_idx];
+    if (info->destructor != NULL) {
+        info->destructor();
     }
-    temp_s0->stat = 1;
-    temp_s0->unk2 = D_800A1778_main;
-    D_800A1778_main = currPrc->dtor_idx;
+    info->stat = 1;
+    info->unk2 = D_800A1778_main;
+    D_800A1778_main = prc->dtor_idx;
     --D_800A1776_main;
 }
 
-void omPrcSetDestructor(s32 arg0, void *arg1) {
-    unkProcessStruct *unk = &D_800A177C_main[HuPrcCurrentGet()->dtor_idx];
-    unk->destructor = arg1;
+// Set the destructor of the current process.
+void omPrcSetDestructor(s32 arg0, void *destructorFunc) {
+    unkProcessStruct *info = &D_800A177C_main[HuPrcCurrentGet()->dtor_idx];
+    info->destructor = destructorFunc;
 }
 
+// Go to another overlay, remembering it so that omOvlReturnEx can come back.
 s32 omOvlCallEx(s32 ovlID, s16 event, u16 stat) {
     omOvlHisData *history;
 
@@ -610,6 +646,7 @@ s32 omOvlCallEx(s32 ovlID, s16 event, u16 stat) {
     return TRUE;
 }
 
+// Go back level entries in the overlay history.
 s32 omOvlReturnEx(s16 level) {
     omovlhisidx -= level;
 
@@ -622,9 +659,11 @@ s32 omOvlReturnEx(s16 level) {
     return 1;
 }
 
+// Request a switch to another overlay. omMain carries it out.
+// stat bits pick the video buffers and the entry in the audio tables.
 void omOvlGotoEx(s32 ovlID, s16 event, u16 stat) {
-    u8 var_a0_2;
-    u8 var_v1;
+    u8 soundType;
+    u8 soundId;
 
     if (omovl != selmenu && omovl != selmenu2) {
         omprevovl = omovl;
@@ -649,39 +688,40 @@ void omOvlGotoEx(s32 ovlID, s16 event, u16 stat) {
 
     if (!(stat & 0x2000)) {
         if (stat & 2) {
-            var_a0_2 = D_800A1740_main[GwSystem.current_board_index][0];
-            var_v1 = D_800A1740_main[GwSystem.current_board_index][1];
+            soundType = D_800A1740_main[GwSystem.current_board_index][0];
+            soundId = D_800A1740_main[GwSystem.current_board_index][1];
         } else if (stat & 4) {
-            var_a0_2 = D_800A16B0_main[GwSystem.minigame_index - 1][0];
-            var_v1 = D_800A16B0_main[GwSystem.minigame_index - 1][1];
+            soundType = D_800A16B0_main[GwSystem.minigame_index - 1][0];
+            soundId = D_800A16B0_main[GwSystem.minigame_index - 1][1];
         } else {
-            var_a0_2 = 1;
-            var_v1 = 20;
+            soundType = 1;
+            soundId = 20;
         }
 
         if (stat & 0x100) {
-            var_a0_2 = 1;
-            var_v1 = 20;
+            soundType = 1;
+            soundId = 20;
         } else if (stat & 0x200) {
-            var_a0_2 = 2;
-            var_v1 = 20;
+            soundType = 2;
+            soundId = 20;
         } else if (stat & 0x400) {
-            var_a0_2 = 3;
-            var_v1 = 20;
+            soundType = 3;
+            soundId = 20;
         } else if (stat & 0x800) {
-            var_a0_2 = 4;
-            var_v1 = 20;
+            soundType = 4;
+            soundId = 20;
         } else if (stat & 0x1000) {
-            var_a0_2 = 5;
-            var_v1 = 20;
+            soundType = 5;
+            soundId = 20;
         }
 
-        D_800A1784_main = var_v1;
-        D_800A1908_main = var_a0_2;
+        D_800A1784_main = soundId;
+        D_800A1908_main = soundType;
     }
     D_800A190C_main = 0;
 }
 
+// Edit an entry of the overlay history.
 void omOvlHisChg(s16 level, s32 overlay, s16 event, s16 stat) {
     s32 ovlhisIndex = omovlhisidx - level;
     omOvlHisData *history;
@@ -694,6 +734,7 @@ void omOvlHisChg(s16 level, s32 overlay, s16 event, s16 stat) {
     }
 }
 
+// Tear down the current overlay: models, sprites, objects and processes.
 void omOvlKill(void) {
     D_800A1762_main = 4;
     D_800B23C0_main = D_800CD050_main;
@@ -755,17 +796,19 @@ void func_8004AA04_main(s32);
 void func_801059A0(void);
 void func_8004D6E8_main(s16);
 
+// Main loop step. Finish a pending overlay change in stages (video mode, sound, heaps,
+// lights, then the overlay's entry function), otherwise run every object.
 void omMain(void) {
     omObjData *obj;
     void (*func)(omObjData *);
-    s16 temp_s3;
+    s16 perfId;
     s16 var_v1;
     s16 *model;
     s16 model_id;
     s32 i;
     s32 var_s0;
     s32 var_a0;
-    s16 var_s1;
+    s16 objIdx;
     u32 permSize;
     u32 permUsed;
     u32 tempSize;
@@ -927,15 +970,15 @@ void omMain(void) {
             return;
         }
     }
-    temp_s3 = func_8004D6AC_main(0, 0, 0xFF);
+    perfId = func_8004D6AC_main(0, 0, 0xFF);
     D_800CC370_main = 0;
     D_800D054C_main = NULL;
-    for (var_s1 = omobjlast; var_s1 != -1;) {
-        obj = &omobjall[var_s1];
+    for (objIdx = omobjlast; objIdx != -1;) {
+        obj = &omobjall[objIdx];
         D_800CE190_main = 0;
         D_800CC370_main++;
         D_800D054C_main = obj;
-        var_s1 = obj->prev;
+        objIdx = obj->prev;
         if (!(obj->stat & 3)) {
             D_800CC3B8_main = obj->func;
             func = obj->func;
@@ -945,8 +988,8 @@ void omMain(void) {
             D_800CE190_main = 1;
             if (omobjlast != -1 && D_800A176C_main == 0) {
                 if (!(obj->stat & 3)) {
-                    if (omobjall[var_s1].stat & 3) {
-                        var_s1 = obj->prev;
+                    if (omobjall[objIdx].stat & 3) {
+                        objIdx = obj->prev;
                     }
                     model = obj->model;
                     if (model != NULL) {
@@ -965,7 +1008,7 @@ void omMain(void) {
         }
     }
     D_800CE190_main = 4;
-    func_8004D6E8_main(temp_s3);
+    func_8004D6E8_main(perfId);
     D_800CE190_main = 5;
     if (D_800A176C_main != 0) {
         D_800CE190_main = 6;
@@ -985,15 +1028,16 @@ char const D_800A7B0C_main[] = " CANCEL";
 
 void func_800499B0_main(omObjData *);
 
+// Create the object that runs the minigame pause.
 void func_80048E88_main(void) {
-    omObjData *temp_v0;
+    omObjData *obj;
 
-    temp_v0 = omAddObj(0x7FD9, 0, 0, -1, func_800499B0_main);
-    D_800D2118_main = temp_v0;
-    omSetStatBit(temp_v0, 0xA0);
-    temp_v0->work[0] = 0;
-    temp_v0->work[1] = 0;
-    temp_v0->work[2] = 0;
+    obj = omAddObj(0x7FD9, 0, 0, -1, func_800499B0_main);
+    D_800D2118_main = obj;
+    omSetStatBit(obj, 0xA0);
+    obj->work[0] = 0;
+    obj->work[1] = 0;
+    obj->work[2] = 0;
 }
 
 typedef struct PauseMenuItem {
@@ -1031,6 +1075,8 @@ void func_8004AFBC_main(s16 arg0);
 void func_8004B0D4_main(void);
 void func_8005F524_main(void);
 
+// Debug pause menu ("- PAUSE -"): freeze everything and offer test options.
+// No caller was found in the C source.
 void func_80048EE8_main(omObjData *obj) {
     u16 pad;
     s32 i;
@@ -1242,6 +1288,7 @@ extern u8 D_800A2150_main;
 void func_80045A90_main(void);
 void func_800453BC_main(void);
 
+// Minigame pause: Start freezes objects and processes and shows the pause windows.
 void func_800499B0_main(omObjData *obj) {
     s32 i;
     s32 j;
@@ -1361,6 +1408,7 @@ void func_800499B0_main(omObjData *obj) {
 }
 
 
+// True while the game is paused.
 u16 func_80049F98_main(void) {
     if (D_800D2118_main == NULL) {
         return 0;
@@ -1368,6 +1416,7 @@ u16 func_80049F98_main(void) {
     return D_800D2118_main->work[0] & 1;
 }
 
+// Freeze all objects and processes, except those marked 0x80 or 1.
 s32 func_80049FB8_main(void) {
     s32 i;
 
@@ -1389,6 +1438,7 @@ s32 func_80049FB8_main(void) {
     return 1;
 }
 
+// Undo func_80049FB8_main.
 void func_8004A0E0_main(void) {
     s32 i;
 
@@ -1411,6 +1461,8 @@ void func_8004A0E0_main(void) {
     }
 }
 
+// Set up the standard objects an overlay asks for in its stat bits, and the
+// blinking marker when flag 0xF is set.
 void func_8004A208_main(void) {
     func_80045350_main();
     if (omovlstat & 0x10) {
@@ -1435,7 +1487,8 @@ void func_8004A208_main(void) {
     }
 }
 
-void func_8004A354_main(omObjData *arg0) {
+// Fade the marker sprite in and out, visible only while D_800D1100_main is 1.
+void func_8004A354_main(omObjData *obj) {
     D_800B23C6_main += 10;
     if (D_800B23C6_main > 180) {
         D_800B23C6_main -= 180;
@@ -1449,12 +1502,14 @@ void func_8004A354_main(omObjData *arg0) {
     }
 }
 
-void func_8004A444_main(s32 arg0) {
+// Request a change of video mode before the next overlay starts.
+void func_8004A444_main(s32 videoMode) {
     D_800A1780_main = 1;
     D_800D0A3A_main = 4;
-    D_800D1710_main = arg0;
+    D_800D1710_main = videoMode;
 }
 
+// Request new graphics buffer sizes before the next overlay starts.
 void func_8004A468_main(u16 arg0, u16 arg1, u16 arg2) {
     D_800D4082_main = arg0;
     D_800CD2F4_main = arg1;
@@ -1466,6 +1521,8 @@ void func_8004A468_main(u16 arg0, u16 arg1, u16 arg2) {
 extern s16 D_800A1754_main;
 void func_8000B1A0_main(s32, s32);
 
+// Load the code shared by this kind of overlay (board, minigame or menu).
+// The whole section is reloaded only when the kind changes.
 void func_8004A49C_main(void) {
     s16 mode;
 

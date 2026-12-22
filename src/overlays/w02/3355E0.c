@@ -1,20 +1,16 @@
 #include "common.h"
+#include "w02.h"
 
-void func_80107744_w02(void);
-void func_80107780_w02(void);
-void func_80107B4C_w02(void);
-void func_80107BD0_w02(void);
-void func_8011B934_w02(void);
-
-OvlEntrypoint D_8011C630_w02[] = {
-    { 0, func_80107744_w02 },
-    { 1, func_80107780_w02 },
-    { 2, func_80107B4C_w02 },
-    { 3, func_80107BD0_w02 },
-    { 4, func_8011B934_w02 },
+OvlEntrypoint mb2_ovlEntryTable[] = {
+    { 0, MB2_BoardInit },
+    { 1, MB2_SaveInit },
+    { 2, MB2_Create },
+    { 3, MB2_BoardReload },
+    { 4, MB2_OpStarMapView },
     { -1, NULL },
 };
 
-void func_801059A0_w02(void) {
-    ovlEventCall(D_8011C630_w02, omovlevtno);
+// Runs the entry of MB2_ovlEntryTable picked by omovlevtno.
+void MB2_OverlayMain(void) {
+    ovlEventCall(mb2_ovlEntryTable, omovlevtno);
 }

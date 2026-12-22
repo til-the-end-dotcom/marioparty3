@@ -7,6 +7,12 @@
 #include "stdarg.h"
 #include "include_asm.h"
 
+// Game messages: the large animated words on screen (START, FINISH, WINNER, DRAW, the timer and so on).
+// There are 8 message slots (gMesData). GMesCreate fills a slot, GMesExec runs one handler per frame for
+// each, chosen by mesNo (GMES_MES_* in game/gamemes.h). A handler returns 0 when its message is over.
+// In a handler, unk04 counts frames, unk08 is usually the step, unk06 the duration and unk60/unk64 the
+// position. stat 4 or gMesCloseF makes it finish at once. Letters are sprites loaded once and reused.
+
 f32 sindf(f32);
 void *HuMemMemoryAllocPerm(u32 size);
 void HuMemMemoryFreePerm(void *ptr);
@@ -99,10 +105,12 @@ u16 func_800450B8_main(u16);
 s16 func_8003A37C_main(GAMEMES *gMes, const char *arg1, u8 arg2, s16 arg3, s16 arg4);
 s32 func_8003B4D8_main(GAMEMES *gMes, s32, s32);
 
+// Return the current minigame number.
 s32 func_80036610_main(void) {
     return GwSystem.minigame_index;
 }
 
+// Clear the message slots and mark every cached letter sprite as not loaded.
 void func_8003661C_main(void) {
     s16 i;
 
@@ -127,6 +135,7 @@ void func_8003661C_main(void) {
     D_800B1A52_main = 0;
 }
 
+// Run every active message for one frame. When the last one ends, the letter sprites are freed.
 void GMesExec(Gfx **arg0) {
     s16 result = FALSE;
     s16 i, j;
@@ -275,6 +284,7 @@ void GMesExec(Gfx **arg0) {
     }
 }
 
+// Start a message of type mesNo; the extra arguments depend on the type. Returns the slot, or GMES_ID_NONE.
 s16 GMesCreate(s16 mesNo, ...) {
     GAMEMES *gMes;
     va_list args;
@@ -383,6 +393,7 @@ s16 GMesCreate(s16 mesNo, ...) {
     return mesId;
 }
 
+// OR of the states of all messages except the timer.
 s32 GMesStatGet(void) {
     s16 stat;
     s16 i;
@@ -395,28 +406,33 @@ s32 GMesStatGet(void) {
     return stat;
 }
 
-u8 func_800370A4_main(s16 arg0) {
-    return gMesData[arg0].stat;
+// State of one message.
+u8 func_800370A4_main(s16 mesId) {
+    return gMesData[mesId].stat;
 }
 
-void func_800370D0_main(s16 arg0, s16 arg1) {
-    if (arg1 == -1) {
-        arg1 = 0x7FFF;
+// Set how long a message stays; -1 means as long as possible.
+void func_800370D0_main(s16 mesId, s16 frames) {
+    if (frames == -1) {
+        frames = 0x7FFF;
     }
-    gMesData[arg0].unk06 = arg1;
+    gMesData[mesId].unk06 = frames;
 }
 
-void func_80037114_main(s16 arg0, f32 arg1, f32 arg2) {
-    gMesData[arg0].unk60 = arg1;
-    gMesData[arg0].unk64 = arg2;
+// Set a message's position.
+void func_80037114_main(s16 mesId, f32 x, f32 y) {
+    gMesData[mesId].unk60 = x;
+    gMesData[mesId].unk64 = y;
 }
 
-void func_8003714C_main(s16 arg0) {
-    if (gMesData[arg0].stat != 0) {
-        gMesData[arg0].stat = 4;
+// Ask a message to end.
+void func_8003714C_main(s16 mesId) {
+    if (gMesData[mesId].stat != 0) {
+        gMesData[mesId].stat = 4;
     }
 }
 
+// End every message now.
 void GMesClose(void) {
     gMesTimerId = -1;
     gMesCloseF = TRUE;
@@ -426,6 +442,8 @@ void GMesClose(void) {
     D_800B1A52_main = 0;
 }
 
+// Returns 1 while the game should still wait: paused, a flag is set, a message is running, or the short
+// delay after it has not passed.
 s32 func_800371DC_main(void) {
     s32 stat;
 
@@ -444,10 +462,12 @@ s32 func_800371DC_main(void) {
     return 1;
 }
 
-void func_8003724C_main(s16 arg0) {
-    D_800B1A54_main = arg0;
+// Set the delay, in frames, used by func_800371DC_main.
+void func_8003724C_main(s16 frames) {
+    D_800B1A54_main = frames;
 }
 
+// Free the cached letter sprites, keeping the digits while a timer is shown.
 void func_80037258_main(void) {
     s16 i;
 
@@ -492,6 +512,7 @@ void func_80037258_main(void) {
     }
 }
 
+// Free the sprite groups of one message.
 void GMesSprKill(GAMEMES *gMes) {
     s16 i;
 
@@ -532,6 +553,7 @@ const char D_800A7450_main[] = "START";
 extern const char D_800A7450_main[];
 void func_800452BC_main(s32 arg0);
 
+// Type 0, "START": the letters open vertically, hold, then close.
 s32 func_80037574_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -598,6 +620,7 @@ s32 func_80037574_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 1, another "START" animation.
 s32 func_80037878_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -670,6 +693,7 @@ s32 func_80037878_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 2, another "START" animation.
 s32 func_80037C44_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -767,6 +791,8 @@ s32 func_80037C44_main(GAMEMES *gMes, Gfx **arg1) {
 extern const char D_800A7450_main[];
 void func_800452BC_main(s32 arg0);
 
+// Shared part of the START types 3 to 10: build the word, reset the per-letter effect data, play the sound
+// and clean up at the end.
 s32 func_80038208_main(GAMEMES *gMes) {
     UnkGMesFx *fx;
     s32 i;
@@ -826,6 +852,7 @@ s32 func_80038208_main(GAMEMES *gMes) {
     return ret;
 }
 
+// Type 3, a "START" animation.
 s32 func_8003843C_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -919,6 +946,7 @@ s32 func_8003843C_main(GAMEMES *gMes, Gfx **arg1) {
 
 extern f32 D_800A1380_main[][2];
 
+// Type 4, a "START" animation.
 s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -999,6 +1027,7 @@ s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 5, a "START" animation.
 s32 func_80038D78_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -1097,6 +1126,7 @@ s32 func_80038D78_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 6 (GMES_MES_MG_START), the minigame "START".
 s32 func_800392AC_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -1169,6 +1199,7 @@ s32 func_800392AC_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 7, a "START" animation.
 s32 func_8003966C_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -1246,6 +1277,7 @@ s32 func_8003966C_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 8, a "START" animation.
 s32 func_80039A6C_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -1323,6 +1355,7 @@ s32 func_80039A6C_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 9, a "START" animation.
 s32 func_80039E80_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -1450,28 +1483,33 @@ s32 func_80039E80_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 10: same as type 9.
 s32 func_8003A2EC_main(GAMEMES *gMes, Gfx **arg1) {
     return func_80039E80_main(gMes, arg1);
 }
 
-s16 func_8003A308_main(GAMEMES *gMes, const char *arg1, u8 arg2, s16 arg3, s16 arg4) {
+// Mark all 16 strings of a message empty, then add the first one.
+s16 func_8003A308_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
     s16 i;
 
     for (i = 0; i < 16; i++) {
         gMes->strGId[i] = -1;
         gMes->strSprId[i] = -1;
     }
-    return func_8003A37C_main(gMes, arg1, arg2, arg3, arg4);
+    return func_8003A37C_main(gMes, str, flags, x, y);
 }
 
 s16 func_8003A3C4_main(GAMEMES *gMes, const char *, u8, s16, s16, f32, f32);
-s16 func_8003A37C_main(GAMEMES *gMes, const char *arg1, u8 arg2, s16 arg3, s16 arg4) {
-    return func_8003A3C4_main(gMes, arg1, arg2, arg3, arg4, 1.0f, 1.0f);
+// Add a string of letter sprites to a message at normal scale. x or y of -1 centres it.
+s16 func_8003A37C_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
+    return func_8003A3C4_main(gMes, str, flags, x, y, 1.0f, 1.0f);
 }
 
 u32 func_8003A81C_main(u8 *, u8);
 s16 func_8005B5EC_main(u8 *str);
 
+// Add a string as a sprite group, one sprite per letter, spaced by letter kind. Returns the string's number.
+// Flag 1 selects the large font.
 s16 func_8003A3C4_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y, f32 sx, f32 sy) {
     s16 group;
     s16 i;
@@ -1564,6 +1602,7 @@ extern s16 D_800B1A64_main;
 extern s16 D_800B1A66_main;
 extern s16 D_800B1A74_main;
 
+// Sprite (upper 16 bits) and animation frame (lower 16 bits) for the character at str.
 u32 func_8003A81C_main(u8 *str, u8 flags) {
     s32 extra;
     s32 kind;
@@ -1634,6 +1673,7 @@ u32 func_8003A81C_main(u8 *str, u8 flags) {
 extern u8 D_800A136C_main[];
 extern u8 D_800A1334_main[];
 
+// Classify a character (capital, small, digit, symbol, hiragana, katakana) and give its index in that kind.
 s32 func_8003A9C8_main(u8 *str, s32 flag, s32 *out) {
     u16 c;
     u8 next;
@@ -1748,6 +1788,7 @@ s32 func_8003A9C8_main(u8 *str, s32 flag, s32 *out) {
     return 3;
 }
 
+// Width of one character, written to width.
 s32 func_8003AC9C_main(u8 *str, s32 arg1, u16 flags, s32 *width) {
     u16 c = str[0];
     u8 c1 = str[1];
@@ -1827,8 +1868,9 @@ s32 func_8003AC9C_main(u8 *str, s32 arg1, u16 flags, s32 *width) {
     return 3;
 }
 
-s16 func_8003AE44_main(s16 arg0) {
-    void *data = DataReadTemp(arg0 | 0xC0000);
+// Load a letter sprite from the message data.
+s16 func_8003AE44_main(s16 fileNum) {
+    void *data = DataReadTemp(fileNum | 0xC0000);
     s16 ret = func_80055810_main(data);
 
     DataCloseTemp(data);
@@ -1840,6 +1882,7 @@ extern s16 D_800B1AC0_main[];
 extern s16 D_800B1AF8_main[];
 extern volatile u8 D_800A13B0_main[];
 
+// Return the sprite of a letter or symbol, loading it the first time.
 s16 func_8003AE9C_main(u8 c, s32 flag) {
     s16 *p;
     s32 file;
@@ -1920,15 +1963,18 @@ s16 func_8003AE9C_main(u8 c, s32 flag) {
     return ret;
 }
 
+// Free one message's sprites and the cached letters.
 void func_8003B128_main(GAMEMES *gMes) {
     GMesSprKill(gMes);
     func_80037258_main();
 }
 
+// Type 11, a "FINISH" picture (data 0xC0090).
 s32 func_8003B14C_main(GAMEMES *gMes, Gfx **arg1) {
     return func_8003B4D8_main(gMes, 0xC0090, 0x253);
 }
 
+// Show a given string with a sound, then enlarge the fade out as it leaves.
 s32 func_8003B170_main(GAMEMES *gMes, char *str, s32 seNo) {
     f32 len;
     f32 i;
@@ -1966,6 +2012,7 @@ s32 func_8003B170_main(GAMEMES *gMes, char *str, s32 seNo) {
     return 1;
 }
 
+// Animate a two layer word picture from dataNum, with the given sound.
 s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
     s32 i;
     s32 ret;
@@ -2031,6 +2078,7 @@ s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
     return ret;
 }
 
+// Type 12, another "FINISH" picture animation.
 s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -2095,6 +2143,7 @@ s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 13, "TIME UP".
 s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -2184,6 +2233,7 @@ s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Shared part of the FINISH types 14 to 21: build the word, play the sound and clean up at the end.
 s32 func_8003C058_main(GAMEMES *gMes) {
     UnkGMesFx *fx;
     s32 i;
@@ -2239,6 +2289,7 @@ s32 func_8003C058_main(GAMEMES *gMes) {
     return ret;
 }
 
+// Type 14, a "FINISH" animation.
 s32 func_8003C248_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -2317,6 +2368,7 @@ s32 func_8003C248_main(GAMEMES *gMes, Gfx **arg1) {
 
 extern f32 D_800A13D8_main[][2];
 
+// Type 15, a "FINISH" animation.
 s32 func_8003C644_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -2387,6 +2439,7 @@ s32 func_8003C644_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 16, a "FINISH" animation.
 s32 func_8003CA24_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -2463,6 +2516,7 @@ s32 func_8003CA24_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 17 (GMES_MES_MG_FINISH), the minigame "FINISH".
 s32 func_8003CE20_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -2534,6 +2588,7 @@ s32 func_8003CE20_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 18, a "FINISH" animation.
 s32 func_8003D134_main(GAMEMES *gMes, Gfx **arg1) {
     UnkGMesFx *fx;
     s32 i;
@@ -2610,6 +2665,7 @@ s32 func_8003D134_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 19, a "FINISH" animation.
 s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **arg1) {
     UnkGMesFx *fx;
     s32 i;
@@ -2685,6 +2741,7 @@ s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 20, a "FINISH" animation.
 s32 func_8003D890_main(GAMEMES *gMes, Gfx **arg1) {
     UnkGMesFx *fx;
     s32 i;
@@ -2766,10 +2823,12 @@ s32 func_8003D890_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 21: same as type 20.
 s32 func_8003DC88_main(GAMEMES *gMes, Gfx **arg1) {
     return func_8003D890_main(gMes, arg1);
 }
 
+// Make a sprite group from two pictures (dataNum and the one after it), the second drawn as a shine.
 void func_8003DCA4_main(GAMEMES *gMes, s32 dataNum) {
     void *data;
     s16 spr0;
@@ -2823,6 +2882,7 @@ typedef struct {
 } GMesStr6;
 const GMesStr6 D_800A7744_main = { { 87, 79, 78, 196, 32, 0 } };
 
+// One winner: the character's name and "WON!".
 s32 func_8003DE60_main(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     f32 len1;
@@ -2898,6 +2958,7 @@ s32 func_8003DE60_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// The character's name and "LOST".
 s32 func_8003E4A4_main(GAMEMES *gMes, Gfx **arg1) {
     char buf[] = "LOST";
     f32 len1;
@@ -2964,6 +3025,7 @@ s32 func_8003E4A4_main(GAMEMES *gMes, Gfx **arg1) {
 
 s32 func_80045208_main(u8 *dst, u8 *src);
 
+// Type 24: custom text that stretches in and shrinks out.
 s32 func_8003EBC8_main(GAMEMES *gMes, Gfx **arg1) {
     u8 *buf;
     f32 i;
@@ -3001,6 +3063,7 @@ s32 func_8003EBC8_main(GAMEMES *gMes, Gfx **arg1) {
 
 s32 func_80045208_main(u8 *dst, u8 *src);
 
+// Type 25: custom text, shown still.
 s32 func_8003EE98_main(GAMEMES *gMes, Gfx **arg1) {
     u8 *buf;
     f32 i;
@@ -3106,14 +3169,16 @@ s32 GMesTimerExec(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // GMesUpdate? GMesTimerUpdate? GMesTimerSet?
-void func_8003F578_main(s16 arg0) {
-    if (gMesTimerId < 0 || arg0 < 0) {
+// Set the value of the timer message.
+void func_8003F578_main(s16 value) {
+    if (gMesTimerId < 0 || value < 0) {
         return;
     }
-    gMesData[gMesTimerId].unk08 = arg0;
+    gMesData[gMesTimerId].unk08 = value;
 }
 
 // GMesKill? GMesTimerKill?
+// Put the timer into its closing step.
 void func_8003F5C0_main(void) {
     if (gMesTimerId < 0) {
         return;
@@ -3122,6 +3187,7 @@ void func_8003F5C0_main(void) {
     gMesData[gMesTimerId].unk0C = 0;
 }
 
+// "NEW RECORD".
 s32 func_8003F604_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -3229,6 +3295,7 @@ s32 func_8003F604_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 31, a picture message (data 0xC0092).
 s32 func_8003FD34_main(GAMEMES *gMes, Gfx **arg1) {
     s32 ret;
     s32 i;
@@ -3285,6 +3352,7 @@ s32 func_8003FD34_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 33, "GOAL" (data 0xC0094).
 s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **arg1) {
     s32 ret;
     s32 i;
@@ -3350,6 +3418,7 @@ s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **arg1) {
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #endif
 
+// Type 29, "GAME OVER" (data 0xC0098).
 s32 func_80040290_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -3432,6 +3501,7 @@ s32 func_80040290_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Type 28: "READY", then "GO!".
 s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -3536,6 +3606,7 @@ s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Two winners' names and "WON!".
 s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     f32 len1;
@@ -3665,6 +3736,7 @@ s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// The draw message (data 0xC0096).
 s32 func_80041700_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     f32 scale;
@@ -3738,6 +3810,7 @@ s32 func_80041700_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
+// Three winners' names and "WON!".
 s32 func_80041B68_main(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     s32 from[8] = { 95, 80, 210, 80, 155, 140, 170, 145 };
@@ -3900,6 +3973,7 @@ extern s32 D_800A145C_main[4][2];
 extern s32 D_800A147C_main[2];
 extern s32 D_800A1484_main[4][2];
 
+// Four winners' names and "WON!".
 s32 func_80042AC8_main(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     f32 len1;
@@ -4111,6 +4185,7 @@ const char D_800A78C8_main[] = "GOT";
 
 extern const char D_800A78C8_main[];
 
+// Type 36: "GOT ITEM!".
 s32 func_800440D4_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -4225,6 +4300,7 @@ s32 func_800440D4_main(GAMEMES *gMes, Gfx **arg1) {
 
 extern const char D_800A78C8_main[];
 
+// Type 37, a second "GOT ITEM" message with a different mark.
 s32 func_800448C0_main(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
@@ -4351,6 +4427,7 @@ s32 func_800448C0_main(GAMEMES *gMes, Gfx **arg1) {
 u32 func_8003A81C_main(u8 *, u8);
 s32 func_80045208_main(u8 *dst, u8 *src);
 
+// Load the letter sprites a string needs before it is shown, and keep them loaded.
 void func_80045010_main(const s16 *str, s32 arg1) {
     u8 *buf = HuMemMemoryAllocPerm(0x200);
     u8 *p = buf;
@@ -4373,28 +4450,30 @@ extern u8 D_800A1500_main[];
 extern u8 D_800A1554_main[];
 extern u8 D_800A156C_main[];
 
-u16 func_800450B8_main(u16 arg0) {
+// Convert one two byte character to a font code; the low byte 0x80 or 0x81 marks a voiced mark.
+u16 func_800450B8_main(u16 sjis) {
     u16 c;
     s32 i;
 
     for (i = 0; D_800A14AC_main[i] != 0; i += 2) {
         c = (D_800A14AC_main[i] << 8) | D_800A14AC_main[i + 1];
-        if (c == arg0) {
+        if (c == sjis) {
             c = (D_800A1500_main[i] << 8) | D_800A1500_main[i + 1];
             return (func_8005FA90_main((u8 *)&c) << 8) | 0x80;
         }
     }
     for (i = 0; D_800A1554_main[i] != 0; i += 2) {
         c = (D_800A1554_main[i] << 8) | D_800A1554_main[i + 1];
-        if (c == arg0) {
+        if (c == sjis) {
             c = (D_800A156C_main[i] << 8) | D_800A156C_main[i + 1];
             return (func_8005FA90_main((u8 *)&c) << 8) | 0x81;
         }
     }
-    return func_8005FA90_main((u8 *)&arg0) << 8;
+    return func_8005FA90_main((u8 *)&sjis) << 8;
 }
 
 s32 func_80045208_main(u8 *dst, u8 *src);
+// Convert a two byte string to font codes. Returns the length including the terminator.
 s32 func_80045208_main(u8 *dst, u8 *src) {
     u16 c;
     s32 len = 0;
@@ -4419,13 +4498,16 @@ s32 func_80045208_main(u8 *dst, u8 *src) {
     return len + 1;
 }
 
+// Same as func_80045208_main.
 s32 func_800452A0_main(void *arg0, void *arg1) {
     return func_80045208_main(arg0, arg1);
 }
 
+// Empty.
 void func_800452BC_main(s32 arg0) {
 }
 
+// Height of the winner message, which depends on the overlay.
 s32 func_800452C4_main(void) {
     switch (omovl) {
         case 0x1:
@@ -4453,6 +4535,7 @@ s32 func_800452C4_main(void) {
     }
 }
 
+// Height setting for the three winner message, which depends on the overlay.
 s32 func_80045314_main(void) {
     switch (omovl) {
         case 2:

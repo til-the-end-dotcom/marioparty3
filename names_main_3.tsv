@@ -248,3 +248,72 @@ func_80011B94_main	HmfPointLoad	reads one 0x61 record	likely
 func_80011C40_main	HmfCameraLoad	reads the camera record	likely
 func_80011F9C_main	HmfModeLoad	reads the MODE chunk	likely
 func_8001203C_main	HmfLightLoad	reads one 0x3B record	likely
+func_80036610_main	GMesMgIndexGet	returns GwSystem.minigame_index	guess
+func_8003661C_main	GMesInit	clears slots and glyph sprite tables	sure
+func_800370A4_main	GMesStatGetId	state of one slot	sure
+func_800370D0_main	GMesDurationSet	writes unk06, -1 meaning until closed	likely
+func_80037114_main	GMesPosSet	writes the position	sure
+func_8003714C_main	GMesKill	asks the handler to finish	likely
+func_800371DC_main	GMesBusyCheck	returns 0 only once messages are done and a delay has passed	likely
+func_8003724C_main	GMesDelaySet	sets that delay	likely
+func_80037258_main	GMesGlyphKill	frees the cached letter sprites	sure
+func_80037574_main	GMesStartAExec	message type 0, START	likely
+func_80037878_main	GMesStartBExec	message type 1, another START	likely
+func_80037C44_main	GMesStartCExec	message type 2, another START	likely
+func_80038208_main	GMesStartCommon	shared setup and end of types 3 to 10	sure
+func_8003843C_main	GMesStart3Exec	message type 3	likely
+func_80038934_main	GMesStart4Exec	message type 4	likely
+func_80038D78_main	GMesStart5Exec	message type 5	likely
+func_800392AC_main	GMesMgStartExec	type GMES_MES_MG_START	sure
+func_8003966C_main	GMesStart7Exec	message type 7	likely
+func_80039A6C_main	GMesStart8Exec	message type 8	likely
+func_80039E80_main	GMesStart9Exec	message types 9 and 10	likely
+func_8003A2EC_main	GMesStart10Exec	calls the type 9 handler	sure
+func_8003A308_main	GMesStrCreateFirst	clears all string slots, then creates	likely
+func_8003A37C_main	GMesStrCreate	add a string at scale 1	sure
+func_8003A3C4_main	GMesStrCreateScale	add a string with a scale	sure
+func_8003A81C_main	GMesCharSprGet	returns the sprite and frame for one character	likely
+func_8003A9C8_main	GMesCharKindGet	classifies a character	likely
+func_8003AC9C_main	GMesCharWidthGet	sets the width from the character	guess
+func_8003AE44_main	GMesSprLoad	loads a sprite from data 0xC0000 + n	sure
+func_8003AE9C_main	GMesGlyphSprGet	loads or reuses the sprite of one letter	likely
+func_8003B128_main	GMesKillAllSpr	frees a message's strings and the letter cache	likely
+func_8003B14C_main	GMesFinishAExec	type 11, FINISH	likely
+func_8003B170_main	GMesStrExec	shows a string that zooms away	likely
+func_8003B4D8_main	GMesPictureExec	two layer picture animation	likely
+func_8003B7E8_main	GMesFinishBExec	type 12, FINISH	likely
+func_8003BB84_main	GMesTimeUpExec	type 13, TIME UP per the header	likely
+func_8003C058_main	GMesFinishCommon	shared setup and end of types 14 to 21	sure
+func_8003C248_main	GMesFinish14Exec	message type 14	likely
+func_8003C644_main	GMesFinish15Exec	message type 15	likely
+func_8003CA24_main	GMesFinish16Exec	message type 16	likely
+func_8003CE20_main	GMesMgFinishExec	type GMES_MES_MG_FINISH	sure
+func_8003D134_main	GMesFinish18Exec	message type 18	likely
+func_8003D4DC_main	GMesFinish19Exec	message type 19	likely
+func_8003D890_main	GMesFinish20Exec	message types 20 and 21	likely
+func_8003DC88_main	GMesFinish21Exec	calls the type 20 handler	sure
+func_8003DCA4_main	GMesPictureCreate	loads two sprites into one group	sure
+func_8003DE60_main	GMesWinnerExec	type GMES_MES_MG_WINNER	sure
+func_8003E4A4_main	GMesLoserExec	type GMES_MES_MG_LOSER	sure
+func_8003EBC8_main	GMesTextZoomExec	type 24, custom text that stretches in	likely
+func_8003EE98_main	GMesTextExec	type 25, custom text	likely
+func_8003F578_main	GMesTimerValueSet	writes the timer slot's unk08	likely
+func_8003F5C0_main	GMesTimerEnd	sets the timer's end step	guess
+func_8003F604_main	GMesRecordExec	type GMES_MES_MG_RECORD	sure
+func_8003FD34_main	GMesType31Exec	picture 0xC0092, TIME UP per the header	likely
+func_8003FFD0_main	GMesGoalExec	type 33, GOAL per the header	likely
+func_80040290_main	GMesGameOverExec	type 29, GAME OVER per the header	likely
+func_800407B8_main	GMesReadyGoExec	shows READY and GO	sure
+func_80040CF4_main	GMesWinners2Exec	type GMES_MES_MG_WINNERS_2	sure
+func_80041700_main	GMesDrawExec	type GMES_MES_MG_DRAW	sure
+func_80041B68_main	GMesWinners3Exec	type GMES_MES_MG_WINNERS_3	sure
+func_80042AC8_main	GMesWinners4Exec	type GMES_MES_MG_WINNERS_4	sure
+func_800440D4_main	GMesGotItemExec	type 36, GOT ITEM!	sure
+func_800448C0_main	GMesGotItemBExec	type 37, a variant	likely
+func_80045010_main	GMesPreload	creates the letter sprites of a string ahead of time	likely
+func_800450B8_main	GMesCharConvert	two byte character to font code	likely
+func_80045208_main	GMesStrConvert	converts a whole string	sure
+func_800452A0_main	GMesStrConvertCall	wrapper	sure
+func_800452BC_main	GMesStartHook	empty function called with the minigame number	guess
+func_800452C4_main	GMesWinnerYGet	y position of the winner message per overlay	likely
+func_80045314_main	GMesWinners3YOfsGet	value used as the y of 3 winners	guess

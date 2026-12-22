@@ -171,7 +171,7 @@ extern s32 D_8010DF54_slot_synch;
 extern s32 D_8010DF58_slot_synch;
 extern s16 D_8010DF64_slot_synch;
 extern s16 *D_8010DF8C_slot_synch;
-extern D_80111B50_vine_with_me_Struct D_8010DFF8_slot_synch;
+extern MgFlowData D_8010DFF8_slot_synch;
 void func_80105B98_slot_synch(omObjData *obj);
 
 extern Vec D_8010D820_slot_synch[];
@@ -266,7 +266,7 @@ void func_801059A0_slot_synch(void) {
     D_8010DF8C_slot_synch = HuMemAllocTag(0x40, 31000);
     D_8010DF40_slot_synch = omAddObj(0x20, 0, 0, -1, func_80105B98_slot_synch);
     memset(&D_8010DFF8_slot_synch, 0, 0x28);
-    D_8010DFF8_slot_synch.unk01 = 4;
+    D_8010DFF8_slot_synch.type = 4;
     MgFlowInit(&D_8010DFF8_slot_synch);
 }
 

@@ -24,7 +24,7 @@ void ridiculousRelay_Runner3Init(omObjData *);
 extern omObjData *ridiculousRelay_StageObj;
 extern omObjData *ridiculousRelay_RunnerObj[4];
 extern const s16 ridiculousRelay_SoundList[];
-extern D_80111B50_vine_with_me_Struct ridiculousRelay_IntroData;
+extern MgFlowData ridiculousRelay_IntroData;
 
 // Set up the two half-screen views, lights, objects and the minigame intro.
 void ridiculousRelay_Init(void) {
@@ -76,17 +76,17 @@ void ridiculousRelay_Init(void) {
     omSetStatBit(temp_v0_2, 0xA0);
     GMesPreload(ridiculousRelay_SoundList, 1);
     WipeCreateIn(0xFF, 0x10);
-    ridiculousRelay_IntroData.unk01 = 2;
+    ridiculousRelay_IntroData.type = 2;
     n = -1;
-    ridiculousRelay_IntroData.unk1C = 45;
-    ridiculousRelay_IntroData.unk1E = 9000;
-    ridiculousRelay_IntroData.unk03 = 0;
-    ridiculousRelay_IntroData.unk02 = 1;
-    ridiculousRelay_IntroData.unk22 = 45;
-    ridiculousRelay_IntroData.unk24 = 165;
+    ridiculousRelay_IntroData.openDelay = 45;
+    ridiculousRelay_IntroData.timer = 9000;
+    ridiculousRelay_IntroData.timeDisplay = 0;
+    ridiculousRelay_IntroData.timerMode = 1;
+    ridiculousRelay_IntroData.finishDelay = 45;
+    ridiculousRelay_IntroData.closeDelay = 165;
     ridiculousRelay_IntroData.unk04 = 0;
     ridiculousRelay_IntroData.unk05 = 0;
-    ridiculousRelay_IntroData.unk20 = n;
+    ridiculousRelay_IntroData.timeLimit = n;
     MgFlowInit(&ridiculousRelay_IntroData);
 }
 
@@ -267,7 +267,7 @@ void ridiculousRelay_Main(void) {
                 }
             }
             if (ridiculousRelay_StateTime == 2) {
-                MgFlowFinishDelaySet(0x1E);
+                MgFlowResultDelaySet(0x1E);
             }
             if (ridiculousRelay_StateTime == 0xF) {
                 for (i = 0; i < 3; i++) {

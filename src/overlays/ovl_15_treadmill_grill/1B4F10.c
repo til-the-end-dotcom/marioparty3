@@ -65,7 +65,7 @@ void func_80109108_treadmill_grill(omObjData *obj);
 extern u8 D_800EBEB0_minigame[];
 extern s16 D_800EC1B8_minigame;
 extern omObjData *D_800EC598_minigame[];
-extern D_80111B50_vine_with_me_Struct D_8010B03C_treadmill_grill;
+extern MgFlowData D_8010B03C_treadmill_grill;
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
 void MgStageObjSet(u16);
@@ -334,15 +334,15 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
             break;
         case 3:
             if (alive != 1) {
-                D_8010B03C_treadmill_grill.unk06 = 4;
+                D_8010B03C_treadmill_grill.resultType = 4;
             } else {
-                D_8010B03C_treadmill_grill.unk18 = winner;
-                D_8010B03C_treadmill_grill.unk06 = 0;
+                D_8010B03C_treadmill_grill.winner = winner;
+                D_8010B03C_treadmill_grill.resultType = 0;
             }
             break;
         case 4:
             if (D_800EB934_minigame == 1) {
-                if ((u8)D_8010B03C_treadmill_grill.unk06 == 4) {
+                if ((u8)D_8010B03C_treadmill_grill.resultType == 4) {
                     for (i = 0; i < 4; i++) {
                         player = D_800EC598_minigame[i];
                         if (D_8010AF84_treadmill_grill[i] == 0) {

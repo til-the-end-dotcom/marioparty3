@@ -24,7 +24,7 @@ extern s32 D_800EB924_minigame;
 extern s16 D_800EB91A_minigame;
 extern s32 D_800EB91C_minigame;
 extern s32 D_800EB920_minigame;
-extern D_80111B50_vine_with_me_Struct *D_800EBDE0_minigame;
+extern MgFlowData *D_800EBDE0_minigame;
 extern s16 D_800EBDE4_minigame;
 
 
@@ -44,10 +44,10 @@ extern u16 D_800EB926_minigame;
 
 
 // Sets up the minigame flow, timer sprites and record.
-void MgFlowInit(D_80111B50_vine_with_me_Struct *arg0) {
-    arg0->unk00 = 0;
+void MgFlowInit(MgFlowData *arg0) {
+    arg0->state = 0;
     D_800EBDE0_minigame = arg0;
-    if ((u8)arg0->unk03 == 1) {
+    if ((u8)arg0->timeDisplay == 1) {
         MgRecordAnimLoad();
         MgTimerAnimLoad();
         MgRecordSprCreate(D_800EB91C_minigame, D_800EB920_minigame);
@@ -298,34 +298,34 @@ void MgTimerDigitsPulse(s16 index, s16 time) {
 
 // Frames to wait before the start.
 void MgFlowOpenDelaySet(s16 arg0) {
-    D_800EBDE0_minigame->unk1C = arg0;
+    D_800EBDE0_minigame->openDelay = arg0;
 }
 
 // Sets the time left, in frames.
 void MgFlowTimerSet(s16 arg0) {
-    D_800EBDE0_minigame->unk1E = arg0;
+    D_800EBDE0_minigame->timer = arg0;
 }
 
 // Sets the frames to wait before the minigame closes.
 void MgFlowCloseDelaySet(s16 arg0) {
-    D_800EBDE0_minigame->unk24 = arg0;
+    D_800EBDE0_minigame->closeDelay = arg0;
 }
 
 // Sets the type that chooses the start and finish messages.
 void MgFlowTypeSet(s8 arg0) {
-    D_800EBDE0_minigame->unk01 = arg0;
+    D_800EBDE0_minigame->type = arg0;
 }
 
 // Current flow state.
 u8 MgFlowStateGet(void) {
-    return D_800EBDE0_minigame->unk00;
+    return D_800EBDE0_minigame->state;
 }
 
 // Frames spent in the current state.
 u16 MgFlowTimeGet(void) {
     u16 value;
 
-    switch (D_800EBDE0_minigame->unk00) {
+    switch (D_800EBDE0_minigame->state) {
         case 0:
             value = D_800EB910_minigame;
             break;
@@ -348,16 +348,16 @@ u16 MgFlowTimeGet(void) {
 
 // Sets the flow state.
 void MgFlowStateSet(s8 arg0) {
-    D_800EBDE0_minigame->unk00 = arg0;
+    D_800EBDE0_minigame->state = arg0;
 }
 
 // Advances to the next state.
 void MgFlowStateNext(void) {
-    D_800EBDE0_minigame->unk00 += 1;
+    D_800EBDE0_minigame->state += 1;
 }
 
-// Sets the frames to wait after the finish.
-void MgFlowFinishDelaySet(s32 arg0) {
+// Sets the frames between the finish and the result message.
+void MgFlowResultDelaySet(s32 arg0) {
     D_800EB91A_minigame = arg0;
 }
 
@@ -370,20 +370,20 @@ u8 MgFlowUpdate(void) {
         MgFlowStateSet(5);
     }
     MgGaugeUpdate();
-    switch (D_800EBDE0_minigame->unk00) {
+    switch (D_800EBDE0_minigame->state) {
         case 0:
             if (WipeStatGet() == 0) {
-                if (D_800EBDE0_minigame->unk1C == 0) {
+                if (D_800EBDE0_minigame->openDelay == 0) {
                     MgFlowStateSet(1);
-                } else if (D_800EBDE0_minigame->unk1C != -1) {
-                    D_800EBDE0_minigame->unk1C--;
+                } else if (D_800EBDE0_minigame->openDelay != -1) {
+                    D_800EBDE0_minigame->openDelay--;
                 }
                 D_800EB910_minigame++;
             }
             break;
         case 1:
             if (D_800EB912_minigame == 0) {
-                switch ((u8)D_800EBDE0_minigame->unk01) {
+                switch ((u8)D_800EBDE0_minigame->type) {
                     case 0:
                         mes = 3;
                         break;
@@ -417,47 +417,47 @@ u8 MgFlowUpdate(void) {
             D_800EB912_minigame++;
             break;
         case 2:
-            if (D_800EB914_minigame == 0 && (u8)D_800EBDE0_minigame->unk03 == 2) {
+            if (D_800EB914_minigame == 0 && (u8)D_800EBDE0_minigame->timeDisplay == 2) {
                 GMesCreate(0x1A, 30, 160, 24);
             }
-            switch ((u8)D_800EBDE0_minigame->unk03) {
+            switch ((u8)D_800EBDE0_minigame->timeDisplay) {
                 case 0:
                     break;
                 case 1:
                     MgTimerDigitsSet(0, D_800EB914_minigame * 2);
-                    if (D_800EBDE0_minigame->unk20 == D_800EB914_minigame) {
+                    if (D_800EBDE0_minigame->timeLimit == D_800EB914_minigame) {
                         MgFlowStateSet(3);
                     }
                     break;
                 case 2:
-                    GMesTimerValueSet(D_800EBDE0_minigame->unk1E / 30 + 1);
+                    GMesTimerValueSet(D_800EBDE0_minigame->timer / 30 + 1);
                     break;
             }
-            if (D_800EBDE0_minigame->unk20 != -1) {
-                if (D_800EBDE0_minigame->unk20 - 900 == D_800EB914_minigame) {
+            if (D_800EBDE0_minigame->timeLimit != -1) {
+                if (D_800EBDE0_minigame->timeLimit - 900 == D_800EB914_minigame) {
                     GMesCreate(0x1A, 30, 160, 24);
                     D_800EB93C_minigame = 1;
-                } else if (D_800EBDE0_minigame->unk20 - 900 < D_800EB914_minigame) {
-                    GMesTimerValueSet((D_800EBDE0_minigame->unk20 - D_800EB914_minigame) / 30 + 1);
+                } else if (D_800EBDE0_minigame->timeLimit - 900 < D_800EB914_minigame) {
+                    GMesTimerValueSet((D_800EBDE0_minigame->timeLimit - D_800EB914_minigame) / 30 + 1);
                 }
             }
-            if (D_800EBDE0_minigame->unk1E != -1) {
-                switch ((u8)D_800EBDE0_minigame->unk02) {
+            if (D_800EBDE0_minigame->timer != -1) {
+                switch ((u8)D_800EBDE0_minigame->timerMode) {
                     case 2:
                         break;
                     case 0:
-                        if (D_800EBDE0_minigame->unk1E >= D_800EBDE0_minigame->unk20) {
+                        if (D_800EBDE0_minigame->timer >= D_800EBDE0_minigame->timeLimit) {
                             MgFlowStateSet(3);
                         } else {
-                            D_800EBDE0_minigame->unk1E++;
+                            D_800EBDE0_minigame->timer++;
                         }
                         break;
                     case 1:
-                        if (D_800EBDE0_minigame->unk1E == 0) {
+                        if (D_800EBDE0_minigame->timer == 0) {
                             MgFlowStateSet(3);
                             GMesTimerValueSet(0);
                         } else {
-                            D_800EBDE0_minigame->unk1E--;
+                            D_800EBDE0_minigame->timer--;
                         }
                         break;
                 }
@@ -470,13 +470,13 @@ u8 MgFlowUpdate(void) {
                 if (D_800EB914_minigame * 2 < D_800EB92A_minigame) {
                     D_800EBDE0_minigame->unk04 = 1;
                     ((void (*)(s16, u16))GWMgRecordSet)(D_800EB92E_minigame, D_800EB914_minigame * 2);
-                    D_800EBDE0_minigame->unk24 += 75.0;
+                    D_800EBDE0_minigame->closeDelay += 75.0;
                     D_800EB940_minigame = 1;
                 }
-                if ((u8)D_800EBDE0_minigame->unk03 == 2 || D_800EB93C_minigame != 0) {
+                if ((u8)D_800EBDE0_minigame->timeDisplay == 2 || D_800EB93C_minigame != 0) {
                     GMesTimerEnd();
                 }
-                switch ((u8)D_800EBDE0_minigame->unk01) {
+                switch ((u8)D_800EBDE0_minigame->type) {
                     case 0:
                         mes = 0xE;
                         break;
@@ -503,10 +503,10 @@ u8 MgFlowUpdate(void) {
                 GMesCreate(mes);
                 HuAudSeqFadeOut(120);
             }
-            if (D_800EBDE0_minigame->unk22 == 0) {
+            if (D_800EBDE0_minigame->finishDelay == 0) {
                 MgFlowStateSet(4);
-            } else if (D_800EBDE0_minigame->unk22 != -1) {
-                D_800EBDE0_minigame->unk22--;
+            } else if (D_800EBDE0_minigame->finishDelay != -1) {
+                D_800EBDE0_minigame->finishDelay--;
             }
             D_800EB916_minigame++;
             break;
@@ -517,20 +517,20 @@ u8 MgFlowUpdate(void) {
                 GMesCreate(0x1B);
             }
             if (D_800EB918_minigame == (u16)D_800EB91A_minigame) {
-                switch ((u8)D_800EBDE0_minigame->unk06) {
+                switch ((u8)D_800EBDE0_minigame->resultType) {
                     case 0:
-                        GMesCreate(0x16, GwPlayer[(u8)D_800EBDE0_minigame->unk18].chr);
+                        GMesCreate(0x16, GwPlayer[(u8)D_800EBDE0_minigame->winner].chr);
                         if ((u8)D_800EBDE0_minigame->unk04 == 1) {
                             HuAudSeqPlay(0x6A);
-                        } else if ((u8)D_800EBDE0_minigame->unk01 == 4) {
+                        } else if ((u8)D_800EBDE0_minigame->type == 4) {
                             HuAudSeqPlay(0x67);
                         } else {
                             HuAudSeqPlay(0x65);
                         }
                         break;
                     case 1:
-                        GMesCreate(0x1E, GwPlayer[(u8)D_800EBDE0_minigame->unk18].chr,
-                                   GwPlayer[(u8)D_800EBDE0_minigame->unk19[0]].chr);
+                        GMesCreate(0x1E, GwPlayer[(u8)D_800EBDE0_minigame->winner].chr,
+                                   GwPlayer[(u8)D_800EBDE0_minigame->otherWinners[0]].chr);
                         if ((u8)D_800EBDE0_minigame->unk04 == 1) {
                             HuAudSeqPlay(0x6A);
                         } else {
@@ -538,16 +538,16 @@ u8 MgFlowUpdate(void) {
                         }
                         break;
                     case 2:
-                        GMesCreate(0x22, GwPlayer[(u8)D_800EBDE0_minigame->unk18].chr,
-                                   GwPlayer[(u8)D_800EBDE0_minigame->unk19[0]].chr,
-                                   GwPlayer[(u8)D_800EBDE0_minigame->unk19[1]].chr);
+                        GMesCreate(0x22, GwPlayer[(u8)D_800EBDE0_minigame->winner].chr,
+                                   GwPlayer[(u8)D_800EBDE0_minigame->otherWinners[0]].chr,
+                                   GwPlayer[(u8)D_800EBDE0_minigame->otherWinners[1]].chr);
                         HuAudSeqPlay(0x66);
                         break;
                     case 3:
-                        GMesCreate(0x23, GwPlayer[(u8)D_800EBDE0_minigame->unk18].chr,
-                                   GwPlayer[(u8)D_800EBDE0_minigame->unk19[0]].chr,
-                                   GwPlayer[(u8)D_800EBDE0_minigame->unk19[1]].chr,
-                                   GwPlayer[(u8)D_800EBDE0_minigame->unk19[2]].chr);
+                        GMesCreate(0x23, GwPlayer[(u8)D_800EBDE0_minigame->winner].chr,
+                                   GwPlayer[(u8)D_800EBDE0_minigame->otherWinners[0]].chr,
+                                   GwPlayer[(u8)D_800EBDE0_minigame->otherWinners[1]].chr,
+                                   GwPlayer[(u8)D_800EBDE0_minigame->otherWinners[2]].chr);
                         HuAudSeqPlay(0x66);
                         break;
                     case 4:
@@ -574,10 +574,10 @@ u8 MgFlowUpdate(void) {
                 }
                 D_800EB934_minigame = 1;
             }
-            if (D_800EBDE0_minigame->unk24 == 0) {
+            if (D_800EBDE0_minigame->closeDelay == 0) {
                 MgFlowStateSet(5);
-            } else if (D_800EBDE0_minigame->unk24 != -1) {
-                D_800EBDE0_minigame->unk24--;
+            } else if (D_800EBDE0_minigame->closeDelay != -1) {
+                D_800EBDE0_minigame->closeDelay--;
             }
             if (D_800EB940_minigame != 0) {
                 MgTimerDigitsPulse(1, D_800EB914_minigame * 2);
@@ -589,13 +589,13 @@ u8 MgFlowUpdate(void) {
     }
     switch ((u8)D_800EBDE0_minigame->unk05 & 0xF0) {
         case 0x80:
-            MgGaugeValueSet(2, D_800EBDE0_minigame->unk10);
-            MgGaugeValueSet(3, D_800EBDE0_minigame->unk14);
+            MgGaugeValueSet(2, D_800EBDE0_minigame->gaugeValue2);
+            MgGaugeValueSet(3, D_800EBDE0_minigame->gaugeValue3);
         case 0x20:
         case 0x40:
-            MgGaugeValueSet(0, D_800EBDE0_minigame->unk08);
-            MgGaugeValueSet(1, D_800EBDE0_minigame->unk0C);
+            MgGaugeValueSet(0, D_800EBDE0_minigame->gaugeValue0);
+            MgGaugeValueSet(1, D_800EBDE0_minigame->gaugeValue1);
             break;
     }
-    return D_800EBDE0_minigame->unk00;
+    return D_800EBDE0_minigame->state;
 }

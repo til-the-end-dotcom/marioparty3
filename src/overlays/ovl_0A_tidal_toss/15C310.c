@@ -41,7 +41,7 @@ void Hu3DGridHitListInit(void *, s32);
 extern u8 D_800EBEB0_minigame[];
 s32 omCameraViewAdd(void);
 void func_800E1804_minigame(void);
-extern D_80111B50_vine_with_me_Struct D_8010AEB0_tidal_toss;
+extern MgFlowData D_8010AEB0_tidal_toss;
 
 void func_801059A0_tidal_toss(void) {
     omObjData *obj;
@@ -62,7 +62,7 @@ void func_801059A0_tidal_toss(void) {
     func_80105B04_tidal_toss(obj);
     func_8010600C_tidal_toss();
     memset(&D_8010AEB0_tidal_toss, 0, 0x28);
-    D_8010AEB0_tidal_toss.unk01 = 4;
+    D_8010AEB0_tidal_toss.type = 4;
     MgFlowInit(&D_8010AEB0_tidal_toss);
     func_801085A4_tidal_toss();
 }

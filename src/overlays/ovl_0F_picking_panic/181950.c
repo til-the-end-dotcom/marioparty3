@@ -73,7 +73,7 @@ void func_8010B1C0_picking_panic(omObjData *);
 void func_8010B1F4_picking_panic(omObjData *);
 extern omObjData *D_8010EF00_picking_panic[4];
 extern const s16 D_8010E720_picking_panic[];
-extern D_80111B50_vine_with_me_Struct D_8010E5B0_picking_panic;
+extern MgFlowData D_8010E5B0_picking_panic;
 
 void func_801059A0_picking_panic(void) {
     omObjData *temp_v0;
@@ -123,16 +123,16 @@ void func_801059A0_picking_panic(void) {
     omSetStatBit(temp_v0_2, 0xA0);
     GMesPreload(D_8010E720_picking_panic, 1);
     WipeCreateIn(0xFF, 0x10);
-    D_8010E5B0_picking_panic.unk01 = 1;
-    D_8010E5B0_picking_panic.unk1C = 60;
-    D_8010E5B0_picking_panic.unk1E = 900;
-    D_8010E5B0_picking_panic.unk03 = 2;
-    D_8010E5B0_picking_panic.unk02 = 1;
-    D_8010E5B0_picking_panic.unk22 = 75;
-    D_8010E5B0_picking_panic.unk24 = 165;
+    D_8010E5B0_picking_panic.type = 1;
+    D_8010E5B0_picking_panic.openDelay = 60;
+    D_8010E5B0_picking_panic.timer = 900;
+    D_8010E5B0_picking_panic.timeDisplay = 2;
+    D_8010E5B0_picking_panic.timerMode = 1;
+    D_8010E5B0_picking_panic.finishDelay = 75;
+    D_8010E5B0_picking_panic.closeDelay = 165;
     D_8010E5B0_picking_panic.unk04 = 0;
     D_8010E5B0_picking_panic.unk05 = 0;
-    D_8010E5B0_picking_panic.unk20 = -1;
+    D_8010E5B0_picking_panic.timeLimit = -1;
     MgFlowInit(&D_8010E5B0_picking_panic);
 }
 
@@ -287,7 +287,7 @@ void func_80106020_picking_panic(omObjData *obj) {
                 GwPlayer[D_8010EEE0_picking_panic[D_8010EF14_picking_panic * 2 + 1]->unk00].bonusCoin = 10;
             }
             if (D_8010EFA8_picking_panic == 2) {
-                MgFlowFinishDelaySet(0x1E);
+                MgFlowResultDelaySet(0x1E);
             }
             if (MgFlowStateGet() == 4) {
                 D_8010EF80_picking_panic = 5;

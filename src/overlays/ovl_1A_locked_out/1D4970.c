@@ -105,7 +105,7 @@ extern omObjData *D_800EC598_minigame[];
 void func_801071D8_locked_out(omObjData *);
 
 extern u8 D_800EBEB0_minigame[];
-extern D_80111B50_vine_with_me_Struct D_8010A588_locked_out;
+extern MgFlowData D_8010A588_locked_out;
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
@@ -132,7 +132,7 @@ void func_801059A0_locked_out(void) {
     func_80105B38_locked_out(obj);
     func_80106040_locked_out();
     memset(&D_8010A588_locked_out, 0, 0x28);
-    D_8010A588_locked_out.unk01 = 4;
+    D_8010A588_locked_out.type = 4;
     MgFlowInit(&D_8010A588_locked_out);
     func_8010713C_locked_out();
     D_8010A676_locked_out = 9;

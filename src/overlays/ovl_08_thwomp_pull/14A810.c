@@ -146,7 +146,7 @@ void func_80109780_thwomp_pull(omObjData *);
 extern omObjData *D_8010F52C_thwomp_pull;
 extern omObjData *D_8010F568_thwomp_pull[2];
 extern const s16 D_8010EFD0_thwomp_pull[];
-extern D_80111B50_vine_with_me_Struct D_8010ED60_thwomp_pull;
+extern MgFlowData D_8010ED60_thwomp_pull;
 void Hu3DBGColorSet(s32, s32, s32);
 
 extern u8 D_8010EE20_thwomp_pull;
@@ -200,17 +200,17 @@ void func_801059A0_thwomp_pull(void) {
     omSetStatBit(temp_v0_2, 0xA0);
     GMesPreload(D_8010EFD0_thwomp_pull, 1);
     WipeCreateIn(0xFF, 0x10);
-    D_8010ED60_thwomp_pull.unk01 = 2;
+    D_8010ED60_thwomp_pull.type = 2;
     n = -1;
-    D_8010ED60_thwomp_pull.unk1C = 75;
-    D_8010ED60_thwomp_pull.unk1E = 1800;
-    D_8010ED60_thwomp_pull.unk03 = 2;
-    D_8010ED60_thwomp_pull.unk02 = 1;
-    D_8010ED60_thwomp_pull.unk22 = 45;
-    D_8010ED60_thwomp_pull.unk24 = 165;
+    D_8010ED60_thwomp_pull.openDelay = 75;
+    D_8010ED60_thwomp_pull.timer = 1800;
+    D_8010ED60_thwomp_pull.timeDisplay = 2;
+    D_8010ED60_thwomp_pull.timerMode = 1;
+    D_8010ED60_thwomp_pull.finishDelay = 45;
+    D_8010ED60_thwomp_pull.closeDelay = 165;
     D_8010ED60_thwomp_pull.unk04 = 0;
     D_8010ED60_thwomp_pull.unk05 = 0;
-    D_8010ED60_thwomp_pull.unk20 = n;
+    D_8010ED60_thwomp_pull.timeLimit = n;
     MgFlowInit(&D_8010ED60_thwomp_pull);
 }
 
@@ -330,7 +330,7 @@ void func_80105F14_thwomp_pull(void) {
                 }
             }
             if (D_8010F5A4_thwomp_pull == 2) {
-                MgFlowFinishDelaySet(30);
+                MgFlowResultDelaySet(30);
             }
             if (D_8010F5A4_thwomp_pull >= 31 && D_8010F5A4_thwomp_pull < 62) {
                 D_8010F588_thwomp_pull = (D_8010F5A4_thwomp_pull - 31) / 30.0;

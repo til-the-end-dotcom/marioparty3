@@ -74,27 +74,29 @@ typedef struct {
     /* 0x158 */ s32 unk158;
 } func_800E1BA8_minigame_ObjData; // Size 0x15C
 
+// Settings and results of a minigame, passed to MgFlowInit. Times are in frames, and -1 turns one off.
+// timerMode: 0 counts up to timeLimit, 1 counts down to 0, 2 stands still. timeDisplay: 0 nothing, 1 clock, 2 seconds.
 typedef struct {
-    /* 0x00 */ u8 unk00;
-    /* 0x01 */ s8 unk01;
-    /* 0x02 */ s8 unk02;
-    /* 0x03 */ s8 unk03;
+    /* 0x00 */ u8 state;
+    /* 0x01 */ s8 type;
+    /* 0x02 */ s8 timerMode;
+    /* 0x03 */ s8 timeDisplay;
     /* 0x04 */ s8 unk04;
     /* 0x05 */ s8 unk05;
-    /* 0x06 */ s8 unk06;
+    /* 0x06 */ s8 resultType;
     /* 0x07 */ char unk07[1];
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s8 unk18;
-    /* 0x19 */ char unk19[3];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ s16 unk24;
-} D_80111B50_vine_with_me_Struct; // Size unknown (>= 0x26 and <= 0x28)
+    /* 0x08 */ s32 gaugeValue0;
+    /* 0x0C */ s32 gaugeValue1;
+    /* 0x10 */ s32 gaugeValue2;
+    /* 0x14 */ s32 gaugeValue3;
+    /* 0x18 */ s8 winner;
+    /* 0x19 */ char otherWinners[3];
+    /* 0x1C */ s16 openDelay;
+    /* 0x1E */ s16 timer;
+    /* 0x20 */ s16 timeLimit;
+    /* 0x22 */ s16 finishDelay;
+    /* 0x24 */ s16 closeDelay;
+} MgFlowData; // Size unknown (>= 0x26 and <= 0x28)
 
 void MgPhysicsInit(void);
 void MgShadowTypeSet(s8);
@@ -102,10 +104,10 @@ void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
 void MgPlayerMotionUpdate(omObjData *);
 s32 MgPlayerMotionSet(omObjData *, u16);
 void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
-void MgFlowInit(D_80111B50_vine_with_me_Struct *);
+void MgFlowInit(MgFlowData *);
 u8 MgFlowStateGet(void);
 void MgFlowStateNext(void);
-void MgFlowFinishDelaySet(s32);
+void MgFlowResultDelaySet(s32);
 u8 MgFlowUpdate(void);
 
 extern s16 D_800EBE28_minigame;

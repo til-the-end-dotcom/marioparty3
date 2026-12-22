@@ -20,7 +20,7 @@ void awfulTower_Player2Init(omObjData *);
 void awfulTower_Player3Init(omObjData *);
 extern omObjData *D_800EBE70_minigame[];
 extern u8 D_800EBEB0_minigame[];
-extern D_80111B50_vine_with_me_Struct D_8010CB70_awful_tower;
+extern MgFlowData D_8010CB70_awful_tower;
 extern const s16 D_8010CCE0_awful_tower[];
 extern s16 D_8010D2CC_awful_tower[];
 extern omObjData *D_8010D344_awful_tower;
@@ -176,16 +176,16 @@ void awfulTower_Init(void) {
     omSetStatBit(obj, 0xA0);
     WipeCreateIn(0xFF, 30);
     GMesPreload(D_8010CCE0_awful_tower, 1);
-    D_8010CB70_awful_tower.unk01 = 0;
-    D_8010CB70_awful_tower.unk1C = 60;
-    D_8010CB70_awful_tower.unk1E = 1800;
-    D_8010CB70_awful_tower.unk03 = 2;
-    D_8010CB70_awful_tower.unk02 = 1;
-    D_8010CB70_awful_tower.unk22 = 75;
-    D_8010CB70_awful_tower.unk24 = 165;
+    D_8010CB70_awful_tower.type = 0;
+    D_8010CB70_awful_tower.openDelay = 60;
+    D_8010CB70_awful_tower.timer = 1800;
+    D_8010CB70_awful_tower.timeDisplay = 2;
+    D_8010CB70_awful_tower.timerMode = 1;
+    D_8010CB70_awful_tower.finishDelay = 75;
+    D_8010CB70_awful_tower.closeDelay = 165;
     D_8010CB70_awful_tower.unk04 = 0;
     D_8010CB70_awful_tower.unk05 = 0;
-    D_8010CB70_awful_tower.unk20 = -1;
+    D_8010CB70_awful_tower.timeLimit = -1;
     MgFlowInit(&D_8010CB70_awful_tower);
     for (i = 0; i < 4; i++) {
         D_8010D2CC_awful_tower[i] = HuParticleBurstCreate(0x6A9, 4);
@@ -347,7 +347,7 @@ void awfulTower_Main(void) {
                 GwPlayer[D_8010D308_awful_tower[D_8010D3FC_awful_tower]->player].bonusCoin = 10;
             }
             if (D_8010D3DC_awful_tower == 2) {
-                MgFlowFinishDelaySet(0x1E);
+                MgFlowResultDelaySet(0x1E);
             }
             if (MgFlowStateGet() == 4) {
                 D_8010D3E4_awful_tower = 4;
@@ -1270,8 +1270,8 @@ void awfulTower_PlayerMain(omObjData *obj) {
             D_800D056A_main[entry->unk02[1]] = D_800CBB6E_main[entry->unk02[1]] * 2;
         }
         if (D_8010D3E4_awful_tower == 3 && D_8010D3FC_awful_tower == side) {
-            saved = D_8010CB70_awful_tower.unk00;
-            D_8010CB70_awful_tower.unk00 = 2;
+            saved = D_8010CB70_awful_tower.state;
+            D_8010CB70_awful_tower.state = 2;
             work->unk4C = 0.5f;
             work->unkB4 = 1.5f;
         }
@@ -1328,7 +1328,7 @@ void awfulTower_PlayerMain(omObjData *obj) {
         D_8010CC44_awful_tower = (D_8010CC44_awful_tower != 18) ? D_8010CC44_awful_tower + 1 : 0;
     }
     if (saved != 0xFF) {
-        D_8010CB70_awful_tower.unk00 = saved;
+        D_8010CB70_awful_tower.state = saved;
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     for (i = 0; i < 3; i++) {

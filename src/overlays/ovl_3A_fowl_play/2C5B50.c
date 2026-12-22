@@ -159,7 +159,7 @@ extern omObjData *D_800EC598_minigame[];
 void func_80107A4C_fowl_play(omObjData *);
 
 extern u8 D_800EBEB0_minigame[];
-extern D_80111B50_vine_with_me_Struct D_8010F208_fowl_play;
+extern MgFlowData D_8010F208_fowl_play;
 void omCameraViewAddMulti(s32);
 extern s16 D_8010F2A0_fowl_play;
 void Hu3DGridHitListInit(void *, s32);
@@ -203,7 +203,7 @@ void func_801059A0_fowl_play(void) {
     func_8010B41C_fowl_play(0x80);
     func_801068F0_fowl_play();
     memset(&D_8010F208_fowl_play, 0, 0x28);
-    D_8010F208_fowl_play.unk01 = 4;
+    D_8010F208_fowl_play.type = 4;
     MgFlowInit(&D_8010F208_fowl_play);
     func_801079B0_fowl_play();
     D_8010F2A0_fowl_play = 0;

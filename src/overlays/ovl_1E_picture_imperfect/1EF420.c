@@ -162,7 +162,7 @@ void func_801059A0_picture_imperfect(void) {
     D_8010A150_picture_imperfect = 2 - D_800CE20A_main;
     func_80105BA8_picture_imperfect();
     func_80105E68_picture_imperfect(&D_8010A128_picture_imperfect);
-    MgFlowInit((D_80111B50_vine_with_me_Struct *)&D_8010A128_picture_imperfect);
+    MgFlowInit((MgFlowData *)&D_8010A128_picture_imperfect);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     D_8010A151_picture_imperfect = (rand8() & 0xFF) >> 6;

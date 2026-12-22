@@ -222,7 +222,7 @@ void func_801059A0_chip_shot_challenge(void) {
     espPosSet(spr, 160, 120);
     espAttrSet(spr, 0x4000);
     WipeCreateIn(0xFF, 16);
-    MgFlowInit((D_80111B50_vine_with_me_Struct *)D_8010A900_chip_shot_challenge);
+    MgFlowInit((MgFlowData *)D_8010A900_chip_shot_challenge);
     D_800EB930_minigame = 45;
     D_800EB932_minigame = 60;
     Center.x = 0.0f;

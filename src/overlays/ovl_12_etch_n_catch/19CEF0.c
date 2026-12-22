@@ -123,7 +123,7 @@ void func_801059A0_etch_n_catch(void) {
     D_800EBE28_minigame = 0;
     func_800E1804_minigame();
     func_80105CD0_etch_n_catch(&D_801113B0_etch_n_catch);
-    MgFlowInit((D_80111B50_vine_with_me_Struct *)&D_801113B0_etch_n_catch);
+    MgFlowInit((MgFlowData *)&D_801113B0_etch_n_catch);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     omSetStatBit(omAddObj(0, 0, 0, -1, func_80105ED4_etch_n_catch), 0xA0);

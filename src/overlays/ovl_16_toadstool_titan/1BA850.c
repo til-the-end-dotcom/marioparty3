@@ -26,7 +26,7 @@ extern f32 D_800EB76C_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern const s16 D_8010EE80_toadstool_titan[];
 extern u8 D_8010F591_toadstool_titan[];
-extern D_80111B50_vine_with_me_Struct D_8010F590_toadstool_titan;
+extern MgFlowData D_8010F590_toadstool_titan;
 extern omObjData *D_8010F5D0_toadstool_titan[];
 extern omObjData *D_8010F5F8_toadstool_titan;
 extern omObjData *D_8010F640_toadstool_titan[];
@@ -93,16 +93,16 @@ void toadstoolTitan_Init(void) {
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, toadstoolTitan_CameraMain), 0xA0);
     WipeCreateIn(0xFF, 30);
     GMesPreload(D_8010EE80_toadstool_titan, 1);
-    D_8010F590_toadstool_titan.unk01 = 0;
-    D_8010F590_toadstool_titan.unk1C = 45;
-    D_8010F590_toadstool_titan.unk1E = 1800;
-    D_8010F590_toadstool_titan.unk03 = 2;
-    D_8010F590_toadstool_titan.unk02 = 1;
-    D_8010F590_toadstool_titan.unk22 = 60;
-    D_8010F590_toadstool_titan.unk24 = 165;
+    D_8010F590_toadstool_titan.type = 0;
+    D_8010F590_toadstool_titan.openDelay = 45;
+    D_8010F590_toadstool_titan.timer = 1800;
+    D_8010F590_toadstool_titan.timeDisplay = 2;
+    D_8010F590_toadstool_titan.timerMode = 1;
+    D_8010F590_toadstool_titan.finishDelay = 60;
+    D_8010F590_toadstool_titan.closeDelay = 165;
     D_8010F590_toadstool_titan.unk04 = 0;
     D_8010F590_toadstool_titan.unk05 = 0;
-    D_8010F590_toadstool_titan.unk20 = -1;
+    D_8010F590_toadstool_titan.timeLimit = -1;
     MgFlowInit(&D_8010F590_toadstool_titan);
 }
 
@@ -285,7 +285,7 @@ void toadstoolTitan_Main(void) {
                 }
             }
             if (D_8010F580_toadstool_titan == 2) {
-                MgFlowFinishDelaySet(0x1E);
+                MgFlowResultDelaySet(0x1E);
                 D_8010F5B2_toadstool_titan = 0x3C;
             }
             if (MgFlowStateGet() == 4) {

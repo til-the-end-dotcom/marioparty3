@@ -2141,7 +2141,7 @@ void func_8010B6E0_crazy_cogs(void) {
     omAddObj(0x7D0, 0, 0, -1, func_8010B46C_crazy_cogs);
     omAddObj(0x7D0, 0, 0, -1, func_8010B09C_crazy_cogs);
     func_80105A3C_crazy_cogs();
-    MgFlowInit((D_80111B50_vine_with_me_Struct *)D_8010B830_crazy_cogs);
+    MgFlowInit((MgFlowData *)D_8010B830_crazy_cogs);
 }
 
 const s16 D_8010B97C_crazy_cogs[] = { -32160, -32159, -32158, 0, 0, 0, 0, 0, 0, 0 };

@@ -150,7 +150,7 @@ static s32 D_8011566C_vine_with_me;
 static u8 D_80115670_vine_with_me[8];
 static u32 D_80115678_vine_with_me[8];
 
-D_80111B50_vine_with_me_Struct D_80111B50_vine_with_me = { 0 };
+MgFlowData D_80111B50_vine_with_me = { 0 };
 
 u32 D_80111B78_vine_with_me[] = { 102, 60, -1, -1, -1, -1, 300 };
 
@@ -274,16 +274,16 @@ void vineWithMe_Init(void) {
     omSetStatBit(temp_v0_2, 0xA0);
     GMesPreload(D_80111CB0_vine_with_me, 1);
     WipeCreateIn(0xFF, 0x10);
-    D_80111B50_vine_with_me.unk01 = 4;
-    D_80111B50_vine_with_me.unk1C = -1;
-    D_80111B50_vine_with_me.unk1E = 5400;
-    D_80111B50_vine_with_me.unk03 = 0;
-    D_80111B50_vine_with_me.unk02 = 1;
-    D_80111B50_vine_with_me.unk22 = 60;
-    D_80111B50_vine_with_me.unk24 = 165;
+    D_80111B50_vine_with_me.type = 4;
+    D_80111B50_vine_with_me.openDelay = -1;
+    D_80111B50_vine_with_me.timer = 5400;
+    D_80111B50_vine_with_me.timeDisplay = 0;
+    D_80111B50_vine_with_me.timerMode = 1;
+    D_80111B50_vine_with_me.finishDelay = 60;
+    D_80111B50_vine_with_me.closeDelay = 165;
     D_80111B50_vine_with_me.unk04 = 0;
     D_80111B50_vine_with_me.unk05 = 0;
-    D_80111B50_vine_with_me.unk20 = -1;
+    D_80111B50_vine_with_me.timeLimit = -1;
     MgFlowInit(&D_80111B50_vine_with_me);
 }
 
@@ -370,9 +370,9 @@ void vineWithMe_Main(omObjData *arg0) {
             }
             break;
         case 2:
-            if (D_80111B50_vine_with_me.unk1E == 900) {
+            if (D_80111B50_vine_with_me.timer == 900) {
                 GMesCreate(GMES_MES_TIMER, 0x1F, 0xA0, 0x18);
-                D_80111B50_vine_with_me.unk03 = 2;
+                D_80111B50_vine_with_me.timeDisplay = 2;
             }
             if (D_8011558C_vine_with_me == 0) {
                 break;
@@ -384,11 +384,11 @@ void vineWithMe_Main(omObjData *arg0) {
             if (D_801155D0_vine_with_me < D_8011566C_vine_with_me) {
                 MgFlowStateNext();
                 D_8011558C_vine_with_me--;
-                D_80111B50_vine_with_me.unk06 = 0;
-                D_80111B50_vine_with_me.unk18 = D_80115670_vine_with_me[D_8011558C_vine_with_me];
+                D_80111B50_vine_with_me.resultType = 0;
+                D_80111B50_vine_with_me.winner = D_80115670_vine_with_me[D_8011558C_vine_with_me];
             }
             if (D_801155D0_vine_with_me == 2 && D_801155D0_vine_with_me != D_8011558C_vine_with_me) {
-                MgFlowFinishDelaySet(0x1E);
+                MgFlowResultDelaySet(0x1E);
             }
             if (D_801155D0_vine_with_me == 15 && D_80115554_vine_with_me != -1) {
                 HuAudFXFadeOut(D_80115554_vine_with_me, 0xF);
@@ -429,9 +429,9 @@ void vineWithMe_Main(omObjData *arg0) {
             D_8011563C_vine_with_me = 3;
             D_801155D0_vine_with_me = 0;
             D_8011558C_vine_with_me = 2;
-            D_80111B50_vine_with_me.unk06 = 4;
-            D_80111B50_vine_with_me.unk22 = 90;
-            D_80111B50_vine_with_me.unk24 = 144;
+            D_80111B50_vine_with_me.resultType = 4;
+            D_80111B50_vine_with_me.finishDelay = 90;
+            D_80111B50_vine_with_me.closeDelay = 144;
             /* fallthrough */
         case 3:
             if (MgFlowStateGet() == 4) {

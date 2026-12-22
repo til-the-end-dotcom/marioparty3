@@ -5,8 +5,12 @@
 #include "mallocblock.h"
 #include "decode.h"
 
+// The file system in ROM: a table of directories, each with a table of files.
+// A file number is (directory << 16) | file. One directory table is cached.
+
 // -----------------------------------------------------------------
 
+// Read the directory table at the start of the file system.
 void DataInit(u32 fsRomPtr) {
     s32 dirTblSize;
     HuArchive *archiveHeader;
@@ -29,6 +33,7 @@ void DataInit(u32 fsRomPtr) {
 
 // -----------------------------------------------------------------
 
+// Read a file's header: ROM address of the data, decoded size and compression type.
 void DataInfoRead(EArchiveType type, s32 index, HuFileInfo *info) {
     HuArchive *archiveHeader;
     archiveHeader = &gArchive;
@@ -75,6 +80,7 @@ void *DataRead(s32 dirAndFile) {
 
 // -----------------------------------------------------------------
 
+// As DataRead, but in the temporary heap.
 void *DataReadTemp(s32 dirAndFile) {
     u32 dir;
     u32 file;
@@ -95,6 +101,7 @@ void *DataReadTemp(s32 dirAndFile) {
 
 // -----------------------------------------------------------------
 
+// As DataRead, but allocated with a memory tag.
 void *DataReadNum(s32 dirAndFile, s32 tag) {
     u32 dir;
     u32 file;
@@ -149,6 +156,7 @@ void *DataDecodeTemp(EArchiveType type, s32 index) {
 
 // -----------------------------------------------------------------
 
+// Read file, allocate space with a memory tag, decode it.
 void *DataDecodeNum(EArchiveType type, s32 index, s32 tag) {
     HuFileInfo info;
     void *block;
@@ -163,6 +171,7 @@ void *DataDecodeNum(EArchiveType type, s32 index, s32 tag) {
 
 // -----------------------------------------------------------------
 
+// Free a file read with DataRead.
 void DataClose(void *data) {
     if (data != NULL) {
         HuMemMemoryFreePerm(data);
@@ -190,6 +199,7 @@ typedef struct
     s32 unk000C; // not used
 } HuDataInfo;
 
+// Cache the file table of a directory, unless it is cached already.
 void DataDirInit(EArchiveType type, s32 dir) {
     s32 dirCount;
     HuArchive *fsHeader;
@@ -221,6 +231,7 @@ void DataDirInit(EArchiveType type, s32 dir) {
 
 // -----------------------------------------------------------------
 
+// Open a file for reading its stored bytes through a 1 KB window.
 HuFileInfoD *FileCreate(EArchiveType type, s32 index) {
     HuFileInfo info;
     HuFileInfoD *dataInfo; // ! - deprecated
@@ -251,6 +262,7 @@ void FileClose(HuFileInfoD *info) {
 
 // -----------------------------------------------------------------
 
+// Next byte of the file, or -1 at the end.
 s32 FileRead(HuFileInfoD *info) {
     if (((info->bytesCopy - info->bytes) + info->unkE) >= info->size) {
         return -1;
@@ -272,58 +284,60 @@ s32 FileRead(HuFileInfoD *info) {
 
 // -----------------------------------------------------------------
 
-s32 FileReadBuf(s8 *arg0, s32 arg1, s32 arg2, HuFileInfoD *arg3) {
-    s32 temp_v0;
-    s8 *var_s1;
+// Read count items of size bytes. Returns the number of bytes read.
+s32 FileReadBuf(s8 *dst, s32 size, s32 count, HuFileInfoD *info) {
+    s32 byte;
+    s8 *p;
 
-    s32 i = 0;
-    s32 b = arg1 * arg2;
-    var_s1 = arg0;
+    s32 read = 0;
+    s32 total = size * count;
+    p = dst;
 
     while (TRUE) {
-        temp_v0 = FileRead(arg3);
+        byte = FileRead(info);
 
-        if (temp_v0 == -1) {
+        if (byte == -1) {
             break;
         }
 
-        *var_s1 = temp_v0;
-        ++i;
+        *p = byte;
+        ++read;
 
-        if (i >= b) {
+        if (read >= total) {
             break;
         }
 
-        var_s1++;
+        p++;
     }
-    return i;
+    return read;
 }
 
 // -----------------------------------------------------------------
 
-void FileSeek(HuFileInfoD *info, s32 arg1, s32 arg2) {
-    switch (arg2) {
+// Move the read position: whence 0 from the start, 1 from here, 2 from the end.
+void FileSeek(HuFileInfoD *info, s32 offset, s32 whence) {
+    switch (whence) {
         case 0:
-            arg2 = info->bytes + arg1;
+            whence = info->bytes + offset;
             break;
         case 1:
-            arg2 = info->bytesCopy + info->unkE + arg1;
+            whence = info->bytesCopy + info->unkE + offset;
             break;
         case 2:
-            arg2 = info->bytes + info->size + arg1;
+            whence = info->bytes + info->size + offset;
             break;
         default:
             return;
     }
-    arg2 = (arg2 < info->bytes) ? info->bytes : arg2;
-    arg2 = (arg2 >= (info->bytes + info->size)) ? (info->bytes + info->size - 1) : arg2;
+    whence = (whence < info->bytes) ? info->bytes : whence;
+    whence = (whence >= (info->bytes + info->size)) ? (info->bytes + info->size - 1) : whence;
 
-    if ((arg2 < info->bytesCopy) || (arg2 >= (info->bytesCopy + 0x400))) {
+    if ((whence < info->bytesCopy) || (whence >= (info->bytesCopy + 0x400))) {
         info->unkC = 1;
-        info->unkE = arg2 & 1;
-        info->bytesCopy = arg2 - info->unkE;
+        info->unkE = whence & 1;
+        info->bytesCopy = whence - info->unkE;
     } else {
-        info->unkE = arg2 - info->bytesCopy;
+        info->unkE = whence - info->bytesCopy;
     }
 }
 

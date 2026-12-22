@@ -35,16 +35,16 @@ typedef struct {
 } D_800CD1DC_main_Struct; // Size 0x24
 
 extern D_800CD1DC_main_Struct *D_800CD1DC_main;
-extern s16 mgmode_PictureCreateData2;
-extern s16 mgmode_PictureCreateData3;
-extern u16 *mgmode_PictureCreateData4[3];
-extern void *mgmode_PictureCreateData5;
-extern s16 mgmode_PictureCreateData1;
-extern s16 mgmode_CursorProcData3;
-extern s16 mgmode_CursorProcData4;
-extern s16 mgmode_CursorProcData6;
-extern s16 mgmode_SparklesOnData1[];
-extern u8 mgmode_CursorPlacesSetData1[];
+extern s16 mgmode_PictureSpr;
+extern s16 mgmode_PictureBufferNo;
+extern u16 *mgmode_PictureBuffers[3];
+extern void *mgmode_PictureImageBackup;
+extern s16 mgmode_PictureData;
+extern s16 mgmode_CursorSpeed;
+extern s16 mgmode_CursorPlaceNo;
+extern s16 mgmode_CursorDispF;
+extern s16 mgmode_SparklesOnF[];
+extern u8 mgmode_CursorPlaceBlockedF[];
 
 void SLSaveCommon(s32);
 
@@ -52,23 +52,23 @@ typedef struct MgmodePair {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
 } MgmodePair;
-extern MgmodePair *mgmode_CursorProcData7;
-extern u16 mgmode_CursorProcData1;
-extern u16 mgmode_CursorProcData2;
+extern MgmodePair *mgmode_CursorPlaces;
+extern u16 mgmode_CursorX;
+extern u16 mgmode_CursorY;
 
 // Create the sprite that shows a mini-game picture.
 s16 mgmode_PictureCreate(void) {
     s16 sprGrp;
     s16 i;
 
-    mgmode_PictureCreateData1 = espFileLoad(0x12000E);
-    sprGrp = InitEspriteSlot(mgmode_PictureCreateData1, 0, 1);
-    mgmode_PictureCreateData2 = sprGrp;
-    for (i = 0; i < ARRAY_COUNT(mgmode_PictureCreateData4); i++) {
-        mgmode_PictureCreateData4[i] = HuMemAllocTag(0x6000, 0x7918);
+    mgmode_PictureData = espFileLoad(0x12000E);
+    sprGrp = InitEspriteSlot(mgmode_PictureData, 0, 1);
+    mgmode_PictureSpr = sprGrp;
+    for (i = 0; i < ARRAY_COUNT(mgmode_PictureBuffers); i++) {
+        mgmode_PictureBuffers[i] = HuMemAllocTag(0x6000, 0x7918);
     }
-    mgmode_PictureCreateData5 = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
-    mgmode_PictureCreateData3 = 0;
+    mgmode_PictureImageBackup = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
+    mgmode_PictureBufferNo = 0;
     espDispOff(sprGrp);
     return sprGrp;
 }
@@ -84,32 +84,32 @@ void mgmode_PictureLoad(s16 arg0) {
     hvqMpsInit1(0xFF);
     hvqMpsDecodeStart1(decodeData);
     workBuffer = HuMemMemoryAllocPerm(0xC00);
-    hvqMpsDecode1(imageData, mgmode_PictureCreateData4[mgmode_PictureCreateData3], 0x80, workBuffer);
+    hvqMpsDecode1(imageData, mgmode_PictureBuffers[mgmode_PictureBufferNo], 0x80, workBuffer);
     HuMemMemoryFreePerm(workBuffer);
     DataClose(imageData);
     DataClose(decodeData);
-    HuSprGet(D_800CD1DC_main[mgmode_PictureCreateData2].unk04, 0)->unk_84->unk00->unk00 =
-        mgmode_PictureCreateData4[mgmode_PictureCreateData3];
-    mgmode_PictureCreateData3++;
-    if (mgmode_PictureCreateData3 >= ARRAY_COUNT(mgmode_PictureCreateData4)) {
-        mgmode_PictureCreateData3 = 0;
+    HuSprGet(D_800CD1DC_main[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
+        mgmode_PictureBuffers[mgmode_PictureBufferNo];
+    mgmode_PictureBufferNo++;
+    if (mgmode_PictureBufferNo >= ARRAY_COUNT(mgmode_PictureBuffers)) {
+        mgmode_PictureBufferNo = 0;
     }
-    espDispOn(mgmode_PictureCreateData2);
+    espDispOn(mgmode_PictureSpr);
 }
 
 // Delete the picture sprite.
 void mgmode_PictureKill(void) {
     s16 i;
 
-    if (mgmode_PictureCreateData1 != -1) {
-        HuSprGet(D_800CD1DC_main[mgmode_PictureCreateData2].unk04, 0)->unk_84->unk00->unk00 =
-            mgmode_PictureCreateData5;
-        espKill(mgmode_PictureCreateData2);
-        HuSprKill(mgmode_PictureCreateData1);
-        for (i = 0; i < ARRAY_COUNT(mgmode_PictureCreateData4); i++) {
-            HuMemFree(mgmode_PictureCreateData4[i]);
+    if (mgmode_PictureData != -1) {
+        HuSprGet(D_800CD1DC_main[mgmode_PictureSpr].unk04, 0)->unk_84->unk00->unk00 =
+            mgmode_PictureImageBackup;
+        espKill(mgmode_PictureSpr);
+        HuSprKill(mgmode_PictureData);
+        for (i = 0; i < ARRAY_COUNT(mgmode_PictureBuffers); i++) {
+            HuMemFree(mgmode_PictureBuffers[i]);
         }
-        mgmode_PictureCreateData1 = -1;
+        mgmode_PictureData = -1;
     }
 }
 
@@ -120,7 +120,7 @@ typedef struct CamData {
     f32 unk_1C;
 } CamData;
 
-extern f32 mgmode_SceneSetupData1;
+extern f32 mgmode_CameraFov;
 extern Vec mgmode_PrevRot;
 extern CamData *mgmode_Views;
 extern s8 mgmode_ViewNo;
@@ -133,7 +133,7 @@ void mgmode_ViewSet(s16 arg0) {
     Center = mgmode_Views[arg0].center;
     CZoom = mgmode_Views[arg0].zoom;
 
-    mgmode_SceneSetupData1 = mgmode_Views[arg0].unk_1C;
+    mgmode_CameraFov = mgmode_Views[arg0].unk_1C;
     mgmode_ViewNo = arg0;
 }
 
@@ -181,9 +181,9 @@ void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)
     centerDelta.y = center.y - Center.y;
     centerDelta.z = center.z - Center.z;
     zoomDelta = zoom - CZoom;
-    unkDelta = mgmode_Views[presetIdx].unk_1C - mgmode_SceneSetupData1;
+    unkDelta = mgmode_Views[presetIdx].unk_1C - mgmode_CameraFov;
     cbArg[1] = duration;
-    unkStart = mgmode_SceneSetupData1;
+    unkStart = mgmode_CameraFov;
     centerStart = Center;
     rotStart = CRot;
     zoomStart = CZoom;
@@ -204,7 +204,7 @@ void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)
             Center.y = d * centerDelta.y + centerStart.y;
             Center.z = d * centerDelta.z + centerStart.z;
             CZoom = d * zoomDelta + zoomStart;
-            mgmode_SceneSetupData1 = d * unkDelta + unkStart;
+            mgmode_CameraFov = d * unkDelta + unkStart;
             if (callback != (void (*)(s16 *))-1) {
                 cbArg[0] = i;
                 cb(cbArg);
@@ -318,7 +318,7 @@ void mgmode_CameraToPoints(Vec *center, Vec *rot, f32 zoom, Vec *pos, Vec *at, V
     up->z = MM_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
 }
 
-extern s16 mgmode_CursorProcData5;
+extern s16 mgmode_CursorSpr;
 void mgmode_CursorFadeProc(void);
 
 // Move the hand cursor between the places.
@@ -332,38 +332,38 @@ void mgmode_CursorProc(void) {
     f32 s;
 
     prev = -1;
-    mgmode_CursorProcData6 = 0;
-    mgmode_CursorProcData5 = InitEspriteSlot(espFileLoad(0x11000E), 0, 1);
-    espPriSet(mgmode_CursorProcData5, 1);
-    espPosSet(mgmode_CursorProcData5, 0xA0, 0x78);
-    espDispOff(mgmode_CursorProcData5);
-    mgmode_CursorProcData1 = 0xA0;
-    mgmode_CursorProcData2 = 0x78;
-    mgmode_CursorProcData3 = 10;
+    mgmode_CursorDispF = 0;
+    mgmode_CursorSpr = InitEspriteSlot(espFileLoad(0x11000E), 0, 1);
+    espPriSet(mgmode_CursorSpr, 1);
+    espPosSet(mgmode_CursorSpr, 0xA0, 0x78);
+    espDispOff(mgmode_CursorSpr);
+    mgmode_CursorX = 0xA0;
+    mgmode_CursorY = 0x78;
+    mgmode_CursorSpeed = 10;
     omAddPrcObj(mgmode_CursorFadeProc, 0x3F00, 0x800, 0);
     while (TRUE) {
         HuPrcVSleep();
-        if (mgmode_CursorProcData6 != 0) {
-            if (prev != mgmode_CursorProcData4 && mgmode_CursorProcData4 != -1) {
-                if ((s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk00 != (s16)mgmode_CursorProcData1 || (s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk02 != (s16)mgmode_CursorProcData2) {
-                    x0 = mgmode_CursorProcData1;
-                    y0 = mgmode_CursorProcData2;
-                    dx = mgmode_CursorProcData7[mgmode_CursorProcData4].unk00 - mgmode_CursorProcData1;
-                    dy = mgmode_CursorProcData7[mgmode_CursorProcData4].unk02 - mgmode_CursorProcData2;
-                    for (i = 1; i <= mgmode_CursorProcData3; i++) {
-                        s = sindf(90.0f / mgmode_CursorProcData3 * i);
-                        mgmode_CursorProcData1 = (s16)(x0 + dx * s);
-                        mgmode_CursorProcData2 = (s16)(y0 + dy * s);
-                        espPosSet(mgmode_CursorProcData5, mgmode_CursorProcData1, mgmode_CursorProcData2);
+        if (mgmode_CursorDispF != 0) {
+            if (prev != mgmode_CursorPlaceNo && mgmode_CursorPlaceNo != -1) {
+                if ((s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk00 != (s16)mgmode_CursorX || (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk02 != (s16)mgmode_CursorY) {
+                    x0 = mgmode_CursorX;
+                    y0 = mgmode_CursorY;
+                    dx = mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk00 - mgmode_CursorX;
+                    dy = mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk02 - mgmode_CursorY;
+                    for (i = 1; i <= mgmode_CursorSpeed; i++) {
+                        s = sindf(90.0f / mgmode_CursorSpeed * i);
+                        mgmode_CursorX = (s16)(x0 + dx * s);
+                        mgmode_CursorY = (s16)(y0 + dy * s);
+                        espPosSet(mgmode_CursorSpr, mgmode_CursorX, mgmode_CursorY);
                         HuPrcVSleep();
                     }
                 }
-                prev = mgmode_CursorProcData4;
+                prev = mgmode_CursorPlaceNo;
             }
         } else {
-            prev = mgmode_CursorProcData4;
+            prev = mgmode_CursorPlaceNo;
         }
-        espPosSet(mgmode_CursorProcData5, mgmode_CursorProcData1, mgmode_CursorProcData2);
+        espPosSet(mgmode_CursorSpr, mgmode_CursorX, mgmode_CursorY);
     }
 }
 
@@ -377,61 +377,61 @@ void mgmode_CursorFadeProc(void) {
     prev = 0;
     while (TRUE) {
         HuPrcVSleep();
-        if (prev == mgmode_CursorProcData6) {
+        if (prev == mgmode_CursorDispF) {
             continue;
         }
-        if (mgmode_CursorProcData6 != 0) {
-            espDispOn(mgmode_CursorProcData5);
+        if (mgmode_CursorDispF != 0) {
+            espDispOn(mgmode_CursorSpr);
             for (i = 0; i < 5; i++) {
-                espTPLvlSet(mgmode_CursorProcData5, i * 63.75f);
+                espTPLvlSet(mgmode_CursorSpr, i * 63.75f);
                 HuPrcVSleep();
             }
         } else {
             for (i = 0; i < 5; i++) {
-                espTPLvlSet(mgmode_CursorProcData5, 255.0f - i * 63.75f);
+                espTPLvlSet(mgmode_CursorSpr, 255.0f - i * 63.75f);
                 HuPrcVSleep();
             }
-            espDispOff(mgmode_CursorProcData5);
+            espDispOff(mgmode_CursorSpr);
         }
-        prev = mgmode_CursorProcData6;
+        prev = mgmode_CursorDispF;
     }
 }
 
 // Put the cursor on a place.
 void mgmode_CursorJump(s16 index) {
-    mgmode_CursorProcData1 = mgmode_CursorProcData7[index].unk00;
-    mgmode_CursorProcData2 = mgmode_CursorProcData7[index].unk02;
-    mgmode_CursorProcData4 = index;
+    mgmode_CursorX = mgmode_CursorPlaces[index].unk00;
+    mgmode_CursorY = mgmode_CursorPlaces[index].unk02;
+    mgmode_CursorPlaceNo = index;
 }
 
 // Set the list of places for the cursor.
 void mgmode_CursorPlacesSet(MgmodePair *pairs) {
     s16 i;
 
-    mgmode_CursorProcData7 = pairs;
+    mgmode_CursorPlaces = pairs;
     for (i = 0; (s16)pairs[i].unk00 != -1 || (s16)pairs[i].unk02 != -1; i++) {
-        mgmode_CursorPlacesSetData1[i] = 0;
+        mgmode_CursorPlaceBlockedF[i] = 0;
     }
 }
 
 // Set the cursor speed.
 void mgmode_CursorSpeedSet(s16 arg0) {
-    mgmode_CursorProcData3 = arg0;
+    mgmode_CursorSpeed = arg0;
 }
 
 // Choose the place the cursor goes to.
 void mgmode_CursorPlaceSet(s16 arg0) {
-    mgmode_CursorProcData4 = arg0;
+    mgmode_CursorPlaceNo = arg0;
 }
 
 // Show or hide the cursor.
 void mgmode_CursorDispSet(s16 arg0) {
-    mgmode_CursorProcData6 = arg0;
+    mgmode_CursorDispF = arg0;
 }
 
 // Stop the cursor from using a place.
 void mgmode_CursorPlaceBlock(s16 arg0) {
-    mgmode_CursorPlacesSetData1[arg0] = 1;
+    mgmode_CursorPlaceBlockedF[arg0] = 1;
 }
 
 // Find the nearest place in the pushed direction.
@@ -447,12 +447,12 @@ s16 mgmode_CursorNeighborFind(s16 dx, s16 dy) {
     f32 ny;
     f32 min;
 
-    for (i = 0; (s16)mgmode_CursorProcData7[i].unk00 != -1 || (s16)mgmode_CursorProcData7[i].unk02 != -1; i++) {
-        if (i == mgmode_CursorProcData4 || mgmode_CursorPlacesSetData1[i] != 0) {
+    for (i = 0; (s16)mgmode_CursorPlaces[i].unk00 != -1 || (s16)mgmode_CursorPlaces[i].unk02 != -1; i++) {
+        if (i == mgmode_CursorPlaceNo || mgmode_CursorPlaceBlockedF[i] != 0) {
             dist[i] = -1.0f;
         } else {
-            x = (s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk00 - (s16)mgmode_CursorProcData7[i].unk00;
-            y = (s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk02 - (s16)mgmode_CursorProcData7[i].unk02;
+            x = (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk00 - (s16)mgmode_CursorPlaces[i].unk00;
+            y = (s16)mgmode_CursorPlaces[mgmode_CursorPlaceNo].unk02 - (s16)mgmode_CursorPlaces[i].unk02;
             dist[i] = HuSqrtf(x * x + y * y);
             d = dist[i];
             dir[i][0] = x / d;
@@ -462,7 +462,7 @@ s16 mgmode_CursorNeighborFind(s16 dx, s16 dy) {
     d = HuSqrtf(dx * dx + dy * dy);
     nx = dx / d;
     ny = dy / d;
-    for (i = 0; (s16)mgmode_CursorProcData7[i].unk00 != -1 || (s16)mgmode_CursorProcData7[i].unk02 != -1; i++) {
+    for (i = 0; (s16)mgmode_CursorPlaces[i].unk00 != -1 || (s16)mgmode_CursorPlaces[i].unk02 != -1; i++) {
         if (!(dist[i] < 0.0f)) {
             x = nx - dir[i][0];
             y = ny - dir[i][1];
@@ -473,7 +473,7 @@ s16 mgmode_CursorNeighborFind(s16 dx, s16 dy) {
     }
     min = 100000.0f;
     best = -1;
-    for (i = 0; (s16)mgmode_CursorProcData7[i].unk00 != -1 || (s16)mgmode_CursorProcData7[i].unk02 != -1; i++) {
+    for (i = 0; (s16)mgmode_CursorPlaces[i].unk00 != -1 || (s16)mgmode_CursorPlaces[i].unk02 != -1; i++) {
         if (!(dist[i] < 0.0f) && dist[i] < min) {
             min = dist[i];
             best = i;
@@ -497,9 +497,9 @@ typedef struct MgModeFxWork {
     /* 0x20 */ f32 unk20;
     /* 0x24 */ f32 unk24;
 } MgModeFxWork;
-extern s32 mgmode_SparklesCreateData1[];
-extern s16 mgmode_SparklesCreateData2;
-extern s16 mgmode_SparklesCreateData3[][4];
+extern s32 mgmode_SparkleModelFiles[];
+extern s16 mgmode_SparkleSetCount;
+extern s16 mgmode_SparkleModels[][4];
 s16 HmfAnimRead(HmfData *, s32, char *);
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void mgmode_SparklesUpdate(omObjData *);
@@ -514,8 +514,8 @@ s16 mgmode_SparklesCreate(f32 x, f32 y, f32 z, f32 w) {
     omObjData *obj;
 
     for (i = 0; i < 4; i++) {
-        model = ModelRead3(mgmode_SparklesCreateData1[i], 0x2A9);
-        mgmode_SparklesCreateData3[mgmode_SparklesCreateData2][i] = model;
+        model = ModelRead3(mgmode_SparkleModelFiles[i], 0x2A9);
+        mgmode_SparkleModels[mgmode_SparkleSetCount][i] = model;
         anim = HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8");
         Hu3DModelCameraSet(model, 2);
         HmfAnimFrameSet(anim, i * 2);
@@ -533,22 +533,22 @@ s16 mgmode_SparklesCreate(f32 x, f32 y, f32 z, f32 w) {
         Hu3DModelAttrChange(model, 4, 4);
     }
     obj = omAddObj(10, 10, 10, -1, mgmode_SparklesUpdate);
-    obj->work[0] = mgmode_SparklesCreateData2;
-    mgmode_SparklesCreateData2++;
+    obj->work[0] = mgmode_SparkleSetCount;
+    mgmode_SparkleSetCount++;
     return obj->work[0];
 }
 
 // Turn on one player's sparkles.
 void mgmode_SparklesOn(s16 arg0) {
-    mgmode_SparklesOnData1[arg0] = 1;
+    mgmode_SparklesOnF[arg0] = 1;
 }
 
 // Turn off one player's sparkles.
 void mgmode_SparklesOff(s16 arg0) {
-    mgmode_SparklesOnData1[arg0] = 0;
+    mgmode_SparklesOnF[arg0] = 0;
 }
 
-extern s16 mgmode_SparklesUpdateData1[];
+extern s16 mgmode_SparkleTimers[];
 void mgmode_SparklesSpawn(s16);
 
 // Keep a player's sparkles going.
@@ -557,14 +557,14 @@ void mgmode_SparklesUpdate(omObjData *obj) {
     s16 i;
 
     id = obj->work[0];
-    if (mgmode_SparklesOnData1[id] != 0) {
+    if (mgmode_SparklesOnF[id] != 0) {
         for (i = 0; i < 4; i++) {
-            Hu3DModelAttrChange(mgmode_SparklesCreateData3[id][i], 4, 0);
-            if (((mgmode_SparklesUpdateData1[id] + i) & 3) == 0) {
-                mgmode_SparklesSpawn(mgmode_SparklesCreateData3[id][i]);
+            Hu3DModelAttrChange(mgmode_SparkleModels[id][i], 4, 0);
+            if (((mgmode_SparkleTimers[id] + i) & 3) == 0) {
+                mgmode_SparklesSpawn(mgmode_SparkleModels[id][i]);
             }
         }
-        mgmode_SparklesUpdateData1[id]++;
+        mgmode_SparkleTimers[id]++;
     }
 }
 

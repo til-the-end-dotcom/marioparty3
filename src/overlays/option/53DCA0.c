@@ -1,27 +1,27 @@
 #include "common.h"
 extern u8 D_800D09A8_main;
-extern Vec option_MainProc1Data1;
-extern Vec option_MainProc1Data2;
-extern Vec option_MainProc1Data3;
-extern Vec option_MainProc1Data4;
-extern Vec option_MainProc1Data5;
-extern Vec option_MainProc1Data6;
-extern Vec option_MainProc1Data7;
-extern Vec option_MainProc1Data8;
-extern Vec option_MainProc1Data9;
-extern Vec option_MainProc1Data10;
-extern Vec option_MainProc1Data11;
-extern Vec option_MainProc1Data12;
-extern Vec option_MainProc1Data13;
-extern Vec option_MainProc1Data14;
-extern Vec option_MainProc1Data15;
-extern Vec option_MainProc1Data16;
-extern Vec option_MainProc1Data17;
-extern Vec option_MainProc1Data18;
-extern Vec option_MainProc1Data19;
-extern Vec option_MainProc1Data20;
-extern Vec option_MainProc1Data21;
-extern Vec option_MainProc1Data22;
+extern Vec option_Screen1ViewPos1;
+extern Vec option_Screen1ViewTarget1;
+extern Vec option_Screen1ViewPos2;
+extern Vec option_Screen1ViewTarget2;
+extern Vec option_Screen1ViewPos3;
+extern Vec option_Screen1ViewTarget3;
+extern Vec option_Screen1ViewPos4;
+extern Vec option_Screen1ViewTarget4;
+extern Vec option_Screen1StartPos;
+extern Vec option_Screen1StartTarget;
+extern Vec option_Screen1Up;
+extern Vec option_Screen1Point1;
+extern Vec option_Screen1Point2;
+extern Vec option_Screen1Point3;
+extern Vec option_Screen1Point4;
+extern Vec option_Screen1Point5;
+extern Vec option_Screen1Point6;
+extern Vec option_Screen1Point7;
+extern Vec option_Screen1Point8;
+extern Vec option_Screen1Point9;
+extern Vec option_Screen1Point10;
+extern Vec option_Screen1Point11;
 void option_CameraRotate(Vec *, Vec *, Vec *);
 omObjData *option_CameraEaseStart(Vec *, Vec *, s32);
 u32 option_SoundMenuShow(void);
@@ -37,9 +37,9 @@ typedef struct OptRecGames {
 typedef struct OptRecMsgs {
     s32 v[10];
 } OptRecMsgs;
-extern OptRecKinds option_RecordPageShowData1;
-extern OptRecGames option_RecordPageShowData2;
-extern OptRecMsgs option_RecordPageShowData3;
+extern OptRecKinds option_RecordKinds;
+extern OptRecGames option_RecordGames;
+extern OptRecMsgs option_RecordMesIds;
 u16 GWMgRecordGet(s16);
 void espScaleSet(u16, f32, f32);
 extern Vec option_CameraPoint;
@@ -208,9 +208,9 @@ extern OptionCameraState option_CameraState;
 s32 GMesStrConvertCall(void *, void *);
 s32 HuSndSeStateGet(s32);
 void option_VoiceWait(omObjData *);
-extern Vec option_SceneSetupData1;
-extern Vec option_SceneSetupData2;
-extern Vec option_SceneSetupData3;
+extern Vec option_StartCameraPos;
+extern Vec option_StartCameraTarget;
+extern Vec option_StartCameraUp;
 extern s8 D_800D2132_main;
 void Hu3DFrameStepSet(f32);
 void option_CameraModelProc(void);
@@ -235,34 +235,34 @@ s32 option_ViewSelect(s32, s32);
 s32 option_ViewMoveInput(s32, s32);
 omObjData *option_CameraArcStartA(Vec *, Vec *, s32);
 void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
-extern Vec option_SoundMenuShowData1[];
+extern Vec option_SoundMenuMesIds[];
 void option_ProjectPoint(Vec *, Vec *, Vec *, f32, Vec *, f32 *, f32 *);
 void option_SprPosSetB(s32, s32, s32);
 void option_SprPosSetB(s32, s32, s32);
-extern Vec option_ViewMoveInputData1[];
-extern Vec option_ViewMoveInputData2;
-extern Vec option_ViewMoveInputData3;
-extern Vec option_ViewMoveInputData4;
-extern Vec option_ViewMoveInputData5[];
-extern Vec option_ViewMoveInputData6[];
-extern Vec option_ViewMoveInputData7[];
-extern Vec option_ViewMoveInputData8[];
+extern Vec option_ViewItemPos1[];
+extern Vec option_ViewItemPos2;
+extern Vec option_ViewItemPos3;
+extern Vec option_ViewItemPos4;
+extern Vec option_ViewCamera1[];
+extern Vec option_ViewCamera2[];
+extern Vec option_ViewCamera3[];
+extern Vec option_ViewCamera4[];
 void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
 void option_ScreenPosGetFrom(Vec *, Vec *, Vec *, f32, f32, f32, s32 *, s32 *);
 s32 option_StickButtonsGet(s32);
 s32 option_RoomItemExec(s32, s32);
 s32 option_RoomMoveInput(s32, s32);
 void option_MenuCursorSet(s32, s32);
-extern Vec option_MenuLoop2Data1[];
-extern Vec option_MenuLoop2Data2[];
+extern Vec option_Menu2ViewA[];
+extern Vec option_Menu2ViewB[];
 s32 option_MenuLoop2(void);
 void option_Scene2Kill(void);
 void option_RumbleStart(void);
-extern Vec option_MainProc2Data1;
-extern Vec option_MainProc2Data2;
-extern Vec option_MainProc2Data3;
-extern Vec option_MainProc2Data4;
-extern Vec option_RoomMoveInputData1[];
+extern Vec option_Screen2ViewPos1;
+extern Vec option_Screen2ViewTarget1;
+extern Vec option_Screen2ViewPos2;
+extern Vec option_Screen2ViewTarget2;
+extern Vec option_RoomViews[];
 void option_SprMove(s32, s32, s32, s32, s32, s32);
 void option_CursorPosGet(s32 arg0, s32 *arg1, s32 *arg2);
 void option_HelpWinMesSet(s32 arg0, u32 arg1);
@@ -272,24 +272,24 @@ void option_CursorDispOff(s32 arg0);
 void option_HelpWinDispOff(s32 arg0);
 void option_CursorDispOn(s32 arg0);
 void option_HelpWinDispOn(s32 arg0);
-extern Vec option_RoomStateInputData1[];
-extern Vec option_RoomStateInputData2[];
-extern Vec option_RoomStateInputData3;
-extern Vec option_RoomStateInputData4;
-extern Vec option_RoomStateInputData5;
-extern Vec option_RoomStateInputData6;
+extern Vec option_StateCamera1[];
+extern Vec option_StateCamera2[];
+extern Vec option_StateTarget;
+extern Vec option_StateItemPos1;
+extern Vec option_StateItemPos2;
+extern Vec option_StateItemPos3;
 void option_RecordPagesA(s32, s16, s16);
 void option_RecordPagesB(s32, s16, s16);
 s16 option_SceneModelIdGet(s32);
 s32 option_StickButtonsGet(s32);
-extern Vec option_MenuLoop3Data1[];
+extern Vec option_Menu3View[];
 s32 option_MenuLoop3(void);
 void option_Scene3Create(void);
 void option_Scene3Kill(void);
 void option_RumbleStart(void);
 omObjData *option_CameraPanStart(Vec *, Vec *, s32);
-extern Vec option_MainProc3Data1;
-extern Vec option_MainProc3Data2;
+extern Vec option_Screen3ViewPos1;
+extern Vec option_Screen3ViewTarget1;
 typedef struct SoundTestEntry {
     /* 0x00 */ s32 msg;
     /* 0x04 */ s16 fx;
@@ -301,7 +301,7 @@ typedef struct SoundTestPage {
 typedef struct MusicTestTable {
     SoundTestPage page[12];
 } MusicTestTable;
-extern const MusicTestTable option_ListMenuBData1;
+extern const MusicTestTable option_MusicTestList;
 extern u16 D_800D1244_main;
 void option_CursorSlide(s32, s32, s32, s32, s32);
 s32 option_MinigameCount(void);
@@ -310,7 +310,7 @@ s16 option_SceneModelIdGet(s32 arg0);
 typedef struct SoundTestTable {
     SoundTestPage page[15];
 } SoundTestTable;
-extern const SoundTestTable option_ListMenuAData1;
+extern const SoundTestTable option_SoundTestList;
 void option_VoiceStop(void);
 s32 option_VoiceCheck(void);
 omObjData *option_VoicePlay(s32 arg);
@@ -1004,8 +1004,8 @@ void option_ModelLoadA(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
 void option_MotionLoad(s32 arg0, s32 arg1, s32 arg2);
 void option_ModelLoadC(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
 void option_CursorCreate(void);
-extern const Vec option_Scene1CreateData1;
-extern const Vec option_Scene1CreateData2;
+extern const Vec option_Scene1CameraPos;
+extern const Vec option_Scene1CameraTarget;
 
 // Create the models of the first screen.
 void option_Scene1Create(void) {
@@ -1043,8 +1043,8 @@ void option_Scene1Create(void) {
     option_CameraModelStart(option_SceneModelIdGet(0), 68.0f);
     option_CameraPointSet(68.0f, 45.0f, 3200.0f);
     option_CameraFovSet(68.0f);
-    pos = option_Scene1CreateData1;
-    at = option_Scene1CreateData2;
+    pos = option_Scene1CameraPos;
+    at = option_Scene1CameraTarget;
     option_CameraGet(&v0, &v1, &up);
     option_CameraRotate(&pos, &at, &up);
     option_CursorCreate();
@@ -1059,9 +1059,9 @@ void option_Scene1Kill(void) {
     option_WinKillAll();
 }
 
-const Vec option_Scene1CreateData1 = { 0.0f, 271.19f, 841.11f };
+const Vec option_Scene1CameraPos = { 0.0f, 271.19f, 841.11f };
 
-const Vec option_Scene1CreateData2 = { 0.0f, 228.72f, -550.0f };
+const Vec option_Scene1CameraTarget = { 0.0f, 228.72f, -550.0f };
 
 void option_CameraModelStart(s16, f32);
 void option_CameraFovSet(f32);
@@ -1075,8 +1075,8 @@ void option_SceneModelAttrSet(s32 arg0, s32 arg1);
 void option_SceneModelMotionSet(s32 arg0, s32 arg1);
 void option_SceneModelFrameSet(s32 arg0, s32 arg1);
 void option_SceneModelMotionChange(s32 arg0, s32 arg1, s32 arg2);
-extern const Vec option_Scene2CreateData1;
-extern const Vec option_Scene2CreateData2;
+extern const Vec option_Scene2CameraPos;
+extern const Vec option_Scene2CameraTarget;
 
 // Create the models of the second screen.
 void option_Scene2Create(void) {
@@ -1160,8 +1160,8 @@ void option_Scene2Create(void) {
     option_SprDispOffExec(2);
     option_CameraModelStart(option_SceneModelIdGet(0), 41.539f);
     option_CameraFovSet(41.539f);
-    pos = option_Scene2CreateData1;
-    at = option_Scene2CreateData2;
+    pos = option_Scene2CameraPos;
+    at = option_Scene2CameraTarget;
     option_CameraGet(&v0, &v1, &up);
     option_CameraRotate(&pos, &at, &up);
     option_CursorCreate();
@@ -1194,8 +1194,8 @@ void option_Scene2Kill(void) {
 }
 
 void HuCharTexAnimTimeSet(s16, s32, s32, s32, f32);
-extern const Vec option_Scene3CreateData1;
-extern const Vec option_Scene3CreateData2;
+extern const Vec option_Scene3CameraPos;
+extern const Vec option_Scene3CameraTarget;
 
 // Create the models of the third screen.
 void option_Scene3Create(void) {
@@ -1232,8 +1232,8 @@ void option_Scene3Create(void) {
     option_CameraModelStart(option_SceneModelIdGet(6), 55.0f);
     option_CameraPointSet(50.0f, 12.0f, 4800.0f);
     option_CameraFovSet(50.0f);
-    pos = option_Scene3CreateData1;
-    at = option_Scene3CreateData2;
+    pos = option_Scene3CameraPos;
+    at = option_Scene3CameraTarget;
     option_CameraGet(&v0, &v1, &up);
     option_CameraRotate(&pos, &at, &up);
     option_CursorCreate();
@@ -1447,10 +1447,10 @@ void option_HelpWinMesWait(s32 arg0) {
     option_WinMesWait(arg0);
 }
 
-const Vec option_Scene2CreateData1 = { 0.0f, 264.9f, 364.27f };
+const Vec option_Scene2CameraPos = { 0.0f, 264.9f, 364.27f };
 
-const Vec option_Scene2CreateData2 = { 0.0f, 184.59999f, 61.300003f };
+const Vec option_Scene2CameraTarget = { 0.0f, 184.59999f, 61.300003f };
 
-const Vec option_Scene3CreateData1 = { 0.0f, 225.0f, 0.0f };
+const Vec option_Scene3CameraPos = { 0.0f, 225.0f, 0.0f };
 
-const Vec option_Scene3CreateData2 = { 0.0f, 225.0f, -220.0f };
+const Vec option_Scene3CameraTarget = { 0.0f, 225.0f, -220.0f };

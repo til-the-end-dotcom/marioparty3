@@ -1,27 +1,27 @@
 #include "common.h"
 
-extern Vec option_MainProc1Data1;
-extern Vec option_MainProc1Data2;
-extern Vec option_MainProc1Data3;
-extern Vec option_MainProc1Data4;
-extern Vec option_MainProc1Data5;
-extern Vec option_MainProc1Data6;
-extern Vec option_MainProc1Data7;
-extern Vec option_MainProc1Data8;
-extern Vec option_MainProc1Data9;
-extern Vec option_MainProc1Data10;
-extern Vec option_MainProc1Data11;
-extern Vec option_MainProc1Data12;
-extern Vec option_MainProc1Data13;
-extern Vec option_MainProc1Data14;
-extern Vec option_MainProc1Data15;
-extern Vec option_MainProc1Data16;
-extern Vec option_MainProc1Data17;
-extern Vec option_MainProc1Data18;
-extern Vec option_MainProc1Data19;
-extern Vec option_MainProc1Data20;
-extern Vec option_MainProc1Data21;
-extern Vec option_MainProc1Data22;
+extern Vec option_Screen1ViewPos1;
+extern Vec option_Screen1ViewTarget1;
+extern Vec option_Screen1ViewPos2;
+extern Vec option_Screen1ViewTarget2;
+extern Vec option_Screen1ViewPos3;
+extern Vec option_Screen1ViewTarget3;
+extern Vec option_Screen1ViewPos4;
+extern Vec option_Screen1ViewTarget4;
+extern Vec option_Screen1StartPos;
+extern Vec option_Screen1StartTarget;
+extern Vec option_Screen1Up;
+extern Vec option_Screen1Point1;
+extern Vec option_Screen1Point2;
+extern Vec option_Screen1Point3;
+extern Vec option_Screen1Point4;
+extern Vec option_Screen1Point5;
+extern Vec option_Screen1Point6;
+extern Vec option_Screen1Point7;
+extern Vec option_Screen1Point8;
+extern Vec option_Screen1Point9;
+extern Vec option_Screen1Point10;
+extern Vec option_Screen1Point11;
 void option_CameraRotate(Vec *, Vec *, Vec *);
 void option_CameraEaseStart(Vec *, Vec *, s32);
 u32 option_SoundMenuShow(void);
@@ -38,9 +38,9 @@ typedef struct OptRecGames {
 typedef struct OptRecMsgs {
     s32 v[10];
 } OptRecMsgs;
-extern OptRecKinds option_RecordPageShowData1;
-extern OptRecGames option_RecordPageShowData2;
-extern OptRecMsgs option_RecordPageShowData3;
+extern OptRecKinds option_RecordKinds;
+extern OptRecGames option_RecordGames;
+extern OptRecMsgs option_RecordMesIds;
 u16 GWMgRecordGet(s16);
 void espScaleSet(u16, f32, f32);
 

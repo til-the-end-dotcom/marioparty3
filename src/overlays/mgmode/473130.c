@@ -1,18 +1,18 @@
 #include "common.h"
 
 void mgmode_ModelPosCopy(s16, s16);
-extern s16 mgmode_PlayersWalkOutData1;
-extern s16 mgmode_PlayersWalkInData2[];
-extern s16 mgmode_TeamsOrderData1[];
+extern s16 mgmode_GameGuyWalkMotion;
+extern s16 mgmode_PlayerIdleMotions[];
+extern s16 mgmode_TeamModels[];
 
 extern s16 mgmode_TypeTotals[];
-extern u8 mgmode_ModelsAttachData7[][25];
+extern u8 mgmode_MonitorFaceTbl[][25];
 extern s16 mgmode_TypeCounts[];
 extern u16 empstrline;
 
 #define MGS_ABS(x) ((x) < 0 ? -(x) : (x))
-extern s16 mgmode_RuleRowsOpenData1[][2];
-extern s16 mgmode_RuleRowsOpenData2[];
+extern s16 mgmode_RuleCursorPlaces[][2];
+extern s16 mgmode_RuleRowY[];
 extern s16 omobjlast;
 void mgmode_SprSetPos(s32, s16, s32, s32);
 void mgmode_SprSetDispOn(s32, s16);
@@ -28,12 +28,12 @@ extern s16 D_800CE29C_main;
 extern s16 D_800CB890_main[];
 extern s16 omobjlast;
 extern s16 mgmode_TypeCounts[];
-extern struct MgModeSpr mgmode_RuleSignShowData2;
-extern s16 mgmode_RuleSignShowData1;
+extern struct MgModeSpr mgmode_RuleSignSprDefs;
+extern s16 mgmode_RuleSignRandomSpr;
 extern s16 D_800D03FC[];
 extern u8 D_800D1720_main[];
-extern s16 mgmode_SceneStartData12;
-extern s16 mgmode_SceneStartData13;
+extern s16 D_8011B950_mgmode;
+extern s16 D_8011B95A_mgmode;
 extern u8 mgmode_ExitRequestF;
 extern u16 mgmode_ExitType;
 s32 mgmode_SprSetCreate(struct MgModeSpr *);
@@ -60,8 +60,8 @@ typedef struct MgModeXY {
     s16 x;
     s16 y;
 } MgModeXY;
-extern MgModeXY mgmode_TypeRowsShowData1[];
-extern MgModeXY mgmode_TypeRowsShowData2[];
+extern MgModeXY mgmode_TypeRowPlacesSrc[];
+extern MgModeXY mgmode_TypeRowPlaces[];
 extern omOvlHisData D_800D4190_main;
 void mgmode_SprSetPos(s32, s16, s32, s32);
 void mgmode_SprSetDispOn(s32, s16);
@@ -78,9 +78,9 @@ typedef struct MgModeSpr {
 } MgModeSpr; // sizeof 0xC
 
 void mgmode_SprSetDispOff(s32, s16);
-extern s32 mgmode_RuleSignShowData3;
-extern s16 mgmode_RuleSignShowData4;
-extern s16 mgmode_RuleSignShowData5[];
+extern s32 mgmode_RuleSignSprs;
+extern s16 mgmode_UsableTypeCount;
+extern s16 mgmode_UsableTypes[];
 
 typedef struct MgModeObj24 {
     /* 0x00 */ s32 unk0;
@@ -90,23 +90,23 @@ typedef struct MgModeObj24 {
     /* 0x14 */ s32 unk14;
     /* 0x18 */ char unk18[0xC];
 } MgModeObj24; // sizeof 0x24
-extern u8 mgmode_BattleSetupData1[];
-extern u8 mgmode_BattleSetupData2[];
-extern u8 mgmode_BattleSetupData3[];
-extern MgModeObj24 mgmode_BattleSetupData4[];
-extern u8 mgmode_BattleSetupData5[];
-extern s16 mgmode_BattleSetupData6[];
-extern s16 mgmode_BattleSetupData7[];
-extern s16 mgmode_BattleSetupData8[];
+extern u8 mgmode_BattleViews[];
+extern u8 mgmode_BattleCursorPlaces[];
+extern u8 mgmode_ChrMotionTbl[];
+extern MgModeObj24 mgmode_ModelPoses[];
+extern u8 mgmode_DoorTexR[];
+extern s16 mgmode_PlayerEyeAnims[];
+extern s16 mgmode_PlayerChrs[];
+extern s16 mgmode_PlayerSparkles[];
 extern s16 mgmode_MesWin;
-extern s16 mgmode_BattleSetupData9;
-extern s16 mgmode_BattleSetupData10;
+extern s16 mgmode_GameGuyMotionA;
+extern s16 mgmode_GameGuyMotionB;
 extern s16 mgmode_ControllerNo;
-extern s16 mgmode_SceneSetupData5;
-extern f32 mgmode_SceneSetupData6;
+extern s16 D_8011B884_mgmode;
+extern f32 mgmode_CameraFar;
 extern u16 mgmode_Models[];
-extern u16 mgmode_BattleSetupData11;
-extern s16 mgmode_GameSelectData4[];
+extern u16 mgmode_GameGuyModel;
+extern s16 mgmode_TypeModels[];
 extern void *mgmode_Views;
 extern u8 mgmode_ViewNo;
 extern u8 mgmode_ExitRequestF;
@@ -141,36 +141,36 @@ void mgmode_BattleSetup(void) {
     HmfModel *m;
     MgModeObj24 *p;
 
-    mgmode_Views = mgmode_BattleSetupData1;
-    mgmode_SceneSetupData6 = 2500.0f;
+    mgmode_Views = mgmode_BattleViews;
+    mgmode_CameraFar = 2500.0f;
     HuWinMesRangeSizeGet(size, 0x5600, 0x560E);
     mgmode_MesWin = HuWinPortraitCreate(-1, (320 - size[0]) / 2, 224 - size[1], size[0], size[1], 0);
     HuWinPadMaskSet(mgmode_MesWin, 1 << mgmode_ControllerNo);
     HuWinPriSet(mgmode_MesWin, 5);
     for (i = 0; i < 4; i++) {
-        chr = mgmode_BattleSetupData7[i] = GwPlayer[i].chr;
-        mgmode_BattleSetupData4[i + 7].unk0 = HuCharDataIdGet(chr, 0xA1);
-        mgmode_BattleSetupData4[i + 11].unk0 = HuCharDataIdGet(chr, 2);
-        mgmode_BattleSetupData4[i + 15].unk0 = HuCharDataIdGet(chr, 0x33);
-        mgmode_BattleSetupData4[i + 19].unk0 = HuCharDataIdGet(chr, 0x3A);
-        mgmode_BattleSetupData4[i + 23].unk0 = HuCharDataIdGet(chr, 0x2F);
-        mgmode_BattleSetupData4[i + 27].unk0 = HuCharDataIdGet(chr, mgmode_BattleSetupData3[chr]);
-        p = &mgmode_BattleSetupData4[i + 7];
-        mgmode_BattleSetupData8[i] = mgmode_SparklesCreate(p->unkC, 400.0f, p->unk14, 30.0f);
+        chr = mgmode_PlayerChrs[i] = GwPlayer[i].chr;
+        mgmode_ModelPoses[i + 7].unk0 = HuCharDataIdGet(chr, 0xA1);
+        mgmode_ModelPoses[i + 11].unk0 = HuCharDataIdGet(chr, 2);
+        mgmode_ModelPoses[i + 15].unk0 = HuCharDataIdGet(chr, 0x33);
+        mgmode_ModelPoses[i + 19].unk0 = HuCharDataIdGet(chr, 0x3A);
+        mgmode_ModelPoses[i + 23].unk0 = HuCharDataIdGet(chr, 0x2F);
+        mgmode_ModelPoses[i + 27].unk0 = HuCharDataIdGet(chr, mgmode_ChrMotionTbl[chr]);
+        p = &mgmode_ModelPoses[i + 7];
+        mgmode_PlayerSparkles[i] = mgmode_SparklesCreate(p->unkC, 400.0f, p->unk14, 30.0f);
     }
-    mgmode_ModelsCreate(mgmode_BattleSetupData4);
+    mgmode_ModelsCreate(mgmode_ModelPoses);
     door = Hu3DModelObjGroupGet(mgmode_Models[0], "door");
-    Hu3DMtxCopy((s32)mgmode_BattleSetupData5, (void *)(door + 0x58));
+    Hu3DMtxCopy((s32)mgmode_DoorTexR, (void *)(door + 0x58));
     Hu3DModelCameraSet(mgmode_Models[4], 2);
     Hu3DModelScaleSet(mgmode_Models[4], 0.7f, 0.7f, 0.7f);
     Hu3DModelScaleSet(mgmode_Models[31], 0.7f, 0.7f, 0.7f);
     for (i = 0; i < 4; i++) {
-        mdl = mgmode_GameSelectData4[i];
+        mdl = mgmode_TypeModels[i];
         Hu3DModelCameraSet(mdl, 2);
         Hu3DModelAttrChange(mdl, 4, 4);
         Hu3DModelScaleSet(mdl, 0.7f, 0.7f, 0.7f);
         Hu3DModelScaleSet(mdl, 0.7f, 0.7f, 0.7f);
-        mgmode_BattleSetupData6[i] = HuCharTexAnimLoad(mdl, 1, mgmode_BattleSetupData7[i], HuCharDataIdTableGet(mgmode_BattleSetupData7[i], 1, 0));
+        mgmode_PlayerEyeAnims[i] = HuCharTexAnimLoad(mdl, 1, mgmode_PlayerChrs[i], HuCharDataIdTableGet(mgmode_PlayerChrs[i], 1, 0));
         Hu3DModelDynamicFree(mdl);
     }
     mdl2 = mgmode_Models[4];
@@ -180,7 +180,7 @@ void mgmode_BattleSetup(void) {
     Hu3DModelRemakeStatic(mdl2);
     Hu3DModelDynamicFree(mdl2);
     if (omovlevtno != 4) {
-        Hu3DMotionSet(mgmode_Models[4], mgmode_BattleSetupData10);
+        Hu3DMotionSet(mgmode_Models[4], mgmode_GameGuyMotionB);
         Hu3DMotionAttrChange(mgmode_Models[4], 2, 2);
         mgmode_ViewSet(0);
         WipeCreateIn(0xFF, 0);
@@ -188,24 +188,24 @@ void mgmode_BattleSetup(void) {
         HuAudFXPlay(0x2EB);
         for (i = 0; i < 19; i++) {
             HuPrcVSleep();
-            Hu3DMtxCopy(door + 0x58, mgmode_BattleSetupData5);
+            Hu3DMtxCopy(door + 0x58, mgmode_DoorTexR);
             Hu3DMtxRotApply(door + 0x58, 0.0f, -i * 5, 0.0f);
         }
         mgmode_ViewMove(1, 10, 1, -1);
         HuPrcSleep(5);
-        Hu3DMtxCopy(door + 0x58, mgmode_BattleSetupData5);
+        Hu3DMtxCopy(door + 0x58, mgmode_DoorTexR);
         mgmode_ViewMove(5, 20, 1, -1);
-        mgmode_CursorPlacesSet(mgmode_BattleSetupData2);
+        mgmode_CursorPlacesSet(mgmode_BattleCursorPlaces);
         mgmode_CursorJump(0);
         mgmode_CursorDispSet(1);
         HuWinMesSet(mgmode_MesWin, 0x5600, -1, -1);
         HuWinPortraitOpen(mgmode_MesWin);
     } else {
-        mgmode_SceneSetupData5 = 1;
+        D_8011B884_mgmode = 1;
         if (mgmode_RouletteNext() == 0) {
             mgmode_ViewMove(5, 10, 1, -1);
             HuAudSeqPlay(0x4C);
-            mgmode_CursorPlacesSet(mgmode_BattleSetupData2);
+            mgmode_CursorPlacesSet(mgmode_BattleCursorPlaces);
             mgmode_CursorJump(0);
             mgmode_CursorDispSet(1);
             HuWinMesSet(mgmode_MesWin, 0x5600, -1, -1);
@@ -223,7 +223,7 @@ void mgmode_BattleSetup(void) {
             case 5:
                 if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
                     HuAudFXPlay(2);
-                    Hu3DMotionShiftSet(mgmode_BattleSetupData11, mgmode_BattleSetupData9, 0, 8, 2);
+                    Hu3DMotionShiftSet(mgmode_GameGuyModel, mgmode_GameGuyMotionA, 0, 8, 2);
                     mgmode_CursorDispSet(0);
                     HuAudFXPlay(0x299);
                     HuWinMesSet(mgmode_MesWin, 0x5603, -1, -1);
@@ -309,7 +309,7 @@ void mgmode_BattleSetup(void) {
                         HuAudFXPlay(0x2EB);
                         for (i = 0; i < 19; i++) {
                             HuPrcVSleep();
-                            Hu3DMtxCopy(door + 0x58, mgmode_BattleSetupData5);
+                            Hu3DMtxCopy(door + 0x58, mgmode_DoorTexR);
                             Hu3DMtxRotApply(door + 0x58, 0.0f, -i * 5, 0.0f);
                         }
                         mgmode_ViewMove(4, 20, 1, -1);
@@ -346,8 +346,8 @@ void mgmode_BattleSetup(void) {
                 }
                 break;
         }
-        if (HmfModelData[(s16)mgmode_BattleSetupData11].unk02 != mgmode_BattleSetupData10 && HmfModelData[(s16)mgmode_BattleSetupData11].unk04 != mgmode_BattleSetupData10) {
-            Hu3DMotionShiftSet(mgmode_BattleSetupData11, mgmode_BattleSetupData10, 0, 8, 2);
+        if (HmfModelData[(s16)mgmode_GameGuyModel].unk02 != mgmode_GameGuyMotionB && HmfModelData[(s16)mgmode_GameGuyModel].unk04 != mgmode_GameGuyMotionB) {
+            Hu3DMotionShiftSet(mgmode_GameGuyModel, mgmode_GameGuyMotionB, 0, 8, 2);
         }
     }
 }
@@ -361,7 +361,7 @@ void mgmode_RuleSelectOpen(void) {
     mgmode_ViewMove(2, 10, 1, -1);
     mgmode_RuleSignShow();
     mgmode_ViewMove(5, 10, 1, -1);
-    mgmode_CursorPlacesSet(mgmode_BattleSetupData2);
+    mgmode_CursorPlacesSet(mgmode_BattleCursorPlaces);
     mgmode_CursorJump(0);
     mgmode_CursorDispSet(1);
     HuWinMesSet(mgmode_MesWin, 0x5600, -1, -1);
@@ -381,15 +381,15 @@ void mgmode_RuleSignShow(void) {
     f32 c;
 
     HuPrcSleep(3);
-    mgmode_RuleSignShowData3 = mgmode_SprSetCreate(&mgmode_RuleSignShowData2);
-    mgmode_SprSetPos(mgmode_RuleSignShowData3, 0, 180, 110);
+    mgmode_RuleSignSprs = mgmode_SprSetCreate(&mgmode_RuleSignSprDefs);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, 0, 180, 110);
     for (i = 0; i < 9; i++) {
-        mgmode_SprSetDispOff(mgmode_RuleSignShowData3, i);
-        mgmode_SprSetAttrSet(mgmode_RuleSignShowData3, i, 0x4000);
+        mgmode_SprSetDispOff(mgmode_RuleSignSprs, i);
+        mgmode_SprSetAttrSet(mgmode_RuleSignSprs, i, 0x4000);
     }
     HuAudFXPlay(0x243);
     HuPrcSleep(5);
-    mgmode_SprSetDispOn(mgmode_RuleSignShowData3, 0);
+    mgmode_SprSetDispOn(mgmode_RuleSignSprs, 0);
     for (i = 0; i < 11; i++) {
         t = i / 10.0f;
         s = sindf(t * 90.0f);
@@ -397,13 +397,13 @@ void mgmode_RuleSignShow(void) {
         if (c < 0.0f) {
             c = -c;
         }
-        mgmode_SprSetScale(mgmode_RuleSignShowData3, 0, s, c);
+        mgmode_SprSetScale(mgmode_RuleSignSprs, 0, s, c);
         HuPrcVSleep();
     }
-    for (i = 0, mgmode_RuleSignShowData4 = 0; i < 5; i++) {
+    for (i = 0, mgmode_UsableTypeCount = 0; i < 5; i++) {
         if (mgmode_TypeCounts[i] >= 3) {
-            mgmode_RuleSignShowData5[mgmode_RuleSignShowData4] = i;
-            mgmode_RuleSignShowData4++;
+            mgmode_UsableTypes[mgmode_UsableTypeCount] = i;
+            mgmode_UsableTypeCount++;
         }
     }
     D_800D1F2C_main = 0;
@@ -428,7 +428,7 @@ void mgmode_RuleSignShow(void) {
                     mgmode_TypeRowsHide();
                     state--;
                 } else {
-                    D_800D4194_main = mgmode_RuleSignShowData5[r];
+                    D_800D4194_main = mgmode_UsableTypes[r];
                     if (D_800D4194_main != 1 && D_800D4194_main != 2) {
                         for (i = 0; i < 4; i++) {
                             GwPlayer[i].group = i;
@@ -477,7 +477,7 @@ void mgmode_RuleSignShow(void) {
                 if (r == -1) {
                     mgmode_PlayersWalkOut(D_800D4194_main);
                     mgmode_PictureKill();
-                    mgmode_RuleSignShowData1 = -1;
+                    mgmode_RuleSignRandomSpr = -1;
                     state -= 2;
                     if (D_800D4194_main == 1 || D_800D4194_main == 2) {
                         state++;
@@ -497,8 +497,8 @@ void mgmode_RuleSignShow(void) {
                 D_800CB890_main[2] = 100;
                 omOvlHisChg(0, 0x69, 4, 0x84);
                 mgmode_ExitRequestF = 1;
-                mgmode_SceneStartData13 = 0x70;
-                mgmode_SceneStartData12 = 0;
+                D_8011B95A_mgmode = 0x70;
+                D_8011B950_mgmode = 0;
                 mgmode_ExitType = 2;
                 if (D_800D4194_main == 0 || D_800D4194_main == 3) {
                     for (i = 0; i < 4; i++) {
@@ -513,9 +513,9 @@ void mgmode_RuleSignShow(void) {
     }
     mgmode_RuleSignHide();
     mgmode_PictureKill();
-    mgmode_RuleSignShowData1 = -1;
+    mgmode_RuleSignRandomSpr = -1;
     mgmode_CursorDispSet(0);
-    mgmode_SprSetKill(mgmode_RuleSignShowData3);
+    mgmode_SprSetKill(mgmode_RuleSignSprs);
 }
 
 void mgmode_SprSetScale(s32, s32, f32, f32);
@@ -528,7 +528,7 @@ void mgmode_RuleSignHide(void) {
     HuAudFXPlay(0x244);
     for (i = 0; i < 11; i++) {
         s = cosdf(i / 10.0f * 90.0f);
-        mgmode_SprSetScale(mgmode_RuleSignShowData3, 0, s, s);
+        mgmode_SprSetScale(mgmode_RuleSignSprs, 0, s, s);
         HuPrcVSleep();
     }
 }
@@ -544,32 +544,32 @@ s16 mgmode_RuleRowsOpen(s32 arg0) {
 
     if (arg0 != 0) {
         for (t = 1; t < 6; t++) {
-            mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)((&omobjlast)[4] + 1), 1.0f, cosdf(t / 5.0f * 90.0f));
+            mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)((&omobjlast)[4] + 1), 1.0f, cosdf(t / 5.0f * 90.0f));
             HuPrcVSleep();
         }
-        mgmode_SprSetDispOff(mgmode_RuleSignShowData3, (&omobjlast)[4] + 1);
+        mgmode_SprSetDispOff(mgmode_RuleSignSprs, (&omobjlast)[4] + 1);
     }
     HuWinMesSet(mgmode_MesWin, 0x5608, -1, -1);
     while (HuWinStatGet(mgmode_MesWin) != 0) {
         HuPrcVSleep();
     }
-    mgmode_SprSetPos(mgmode_RuleSignShowData3, 1, 180, 91);
-    mgmode_SprSetPos(mgmode_RuleSignShowData3, 2, 180, 121);
-    mgmode_SprSetPos(mgmode_RuleSignShowData3, 3, 180, 151);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, 1, 180, 91);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, 2, 180, 121);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, 3, 180, 151);
     for (t = 1; t < 15; t++) {
         for (i = 0; i < 3; i++) {
             k = t - i * 3;
             if (k < 0) {
-                mgmode_SprSetDispOff(mgmode_RuleSignShowData3, i + 1);
+                mgmode_SprSetDispOff(mgmode_RuleSignSprs, i + 1);
             } else if (k < 9) {
-                mgmode_SprSetDispOn(mgmode_RuleSignShowData3, i + 1);
-                mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(i + 1), 1.0f, sindf(k / 8.0f * 90.0f));
+                mgmode_SprSetDispOn(mgmode_RuleSignSprs, i + 1);
+                mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(i + 1), 1.0f, sindf(k / 8.0f * 90.0f));
             }
         }
         HuPrcVSleep();
     }
     sel = 0;
-    mgmode_CursorPlacesSet(mgmode_RuleRowsOpenData1);
+    mgmode_CursorPlacesSet(mgmode_RuleCursorPlaces);
     mgmode_CursorJump(0);
     mgmode_CursorSpeedSet(5);
     mgmode_CursorDispSet(1);
@@ -586,21 +586,21 @@ s16 mgmode_RuleRowsOpen(s32 arg0) {
             }
         } else if (D_800D5558_main[mgmode_ControllerNo] & 0x8000) {
             HuAudFXPlay(2);
-            dy = 47 - mgmode_RuleRowsOpenData2[sel];
+            dy = 47 - mgmode_RuleRowY[sel];
             for (t = 1; t < 6; t++) {
                 for (i = 0; i < 3; i++) {
                     if (i == sel) {
-                        mgmode_SprSetPos(mgmode_RuleSignShowData3, sel + 1, 180, (s16)(s32)(mgmode_RuleRowsOpenData2[i] + dy * sindf(t / 5.0f * 90.0f)));
+                        mgmode_SprSetPos(mgmode_RuleSignSprs, sel + 1, 180, (s16)(s32)(mgmode_RuleRowY[i] + dy * sindf(t / 5.0f * 90.0f)));
                     } else {
-                        mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(i + 1), 1.0f, cosdf(t / 5.0f * 90.0f));
+                        mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(i + 1), 1.0f, cosdf(t / 5.0f * 90.0f));
                     }
                 }
                 HuPrcVSleep();
             }
-            mgmode_SprSetDispOff(mgmode_RuleSignShowData3, 1);
-            mgmode_SprSetDispOff(mgmode_RuleSignShowData3, 2);
-            mgmode_SprSetDispOff(mgmode_RuleSignShowData3, 3);
-            mgmode_SprSetDispOn(mgmode_RuleSignShowData3, sel + 1);
+            mgmode_SprSetDispOff(mgmode_RuleSignSprs, 1);
+            mgmode_SprSetDispOff(mgmode_RuleSignSprs, 2);
+            mgmode_SprSetDispOff(mgmode_RuleSignSprs, 3);
+            mgmode_SprSetDispOn(mgmode_RuleSignSprs, sel + 1);
             break;
         } else if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
             HuAudFXPlay(4);
@@ -624,9 +624,9 @@ void mgmode_RuleRowsClose(void) {
             k = t - (2 - i) * 3;
             if (k >= 0) {
                 if (k >= 9) {
-                    mgmode_SprSetDispOff(mgmode_RuleSignShowData3, i + 1);
+                    mgmode_SprSetDispOff(mgmode_RuleSignSprs, i + 1);
                 } else {
-                    mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(i + 1), 1.0f, cosdf(k / 8.0f * 90.0f));
+                    mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(i + 1), 1.0f, cosdf(k / 8.0f * 90.0f));
                 }
             }
         }
@@ -646,35 +646,35 @@ s16 mgmode_TypeRowsShow(s32 arg0) {
 
     if (arg0 != 0) {
         for (t = 1; t < 6; t++) {
-            mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(D_800D4190_main.event + 4), 1.0f, cosdf(t / 5.0f * 90.0f));
+            mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(D_800D4190_main.event + 4), 1.0f, cosdf(t / 5.0f * 90.0f));
             HuPrcVSleep();
         }
-        mgmode_SprSetDispOff(mgmode_RuleSignShowData3, D_800D4190_main.event + 4);
+        mgmode_SprSetDispOff(mgmode_RuleSignSprs, D_800D4190_main.event + 4);
     }
     HuWinMesSet(mgmode_MesWin, 0x5609, -1, -1);
     while (HuWinStatGet(mgmode_MesWin) != 0) {
         HuPrcVSleep();
     }
-    for (t = 1; t <= mgmode_RuleSignShowData4 * 3 + 8; t++) {
-        for (i = 0; i < mgmode_RuleSignShowData4; i++) {
-            mgmode_SprSetPos(mgmode_RuleSignShowData3, mgmode_RuleSignShowData5[i] + 4, 180, (s16)(i * 22 + 79));
+    for (t = 1; t <= mgmode_UsableTypeCount * 3 + 8; t++) {
+        for (i = 0; i < mgmode_UsableTypeCount; i++) {
+            mgmode_SprSetPos(mgmode_RuleSignSprs, mgmode_UsableTypes[i] + 4, 180, (s16)(i * 22 + 79));
             k = t - i * 3;
             if (k < 0) {
-                mgmode_SprSetDispOff(mgmode_RuleSignShowData3, mgmode_RuleSignShowData5[i] + 4);
+                mgmode_SprSetDispOff(mgmode_RuleSignSprs, mgmode_UsableTypes[i] + 4);
             } else if (k < 9) {
-                mgmode_SprSetDispOn(mgmode_RuleSignShowData3, mgmode_RuleSignShowData5[i] + 4);
-                mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(mgmode_RuleSignShowData5[i] + 4), 1.0f, sindf(k / 8.0f * 90.0f));
+                mgmode_SprSetDispOn(mgmode_RuleSignSprs, mgmode_UsableTypes[i] + 4);
+                mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(mgmode_UsableTypes[i] + 4), 1.0f, sindf(k / 8.0f * 90.0f));
             }
         }
         HuPrcVSleep();
     }
-    for (i = 0; i < mgmode_RuleSignShowData4; i++) {
-        mgmode_TypeRowsShowData2[i] = mgmode_TypeRowsShowData1[i];
+    for (i = 0; i < mgmode_UsableTypeCount; i++) {
+        mgmode_TypeRowPlaces[i] = mgmode_TypeRowPlacesSrc[i];
     }
-    mgmode_TypeRowsShowData2[i].y = -1;
-    mgmode_TypeRowsShowData2[i].x = -1;
+    mgmode_TypeRowPlaces[i].y = -1;
+    mgmode_TypeRowPlaces[i].x = -1;
     sel = 0;
-    mgmode_CursorPlacesSet(mgmode_TypeRowsShowData2);
+    mgmode_CursorPlacesSet(mgmode_TypeRowPlaces);
     mgmode_CursorJump(0);
     mgmode_CursorSpeedSet(5);
     mgmode_CursorDispSet(1);
@@ -693,19 +693,19 @@ s16 mgmode_TypeRowsShow(s32 arg0) {
             HuAudFXPlay(2);
             dy = -9 - sel * 22;
             for (t = 1; t < 6; t++) {
-                for (i = 0; i < mgmode_RuleSignShowData4; i++) {
+                for (i = 0; i < mgmode_UsableTypeCount; i++) {
                     if (i == sel) {
-                        mgmode_SprSetPos(mgmode_RuleSignShowData3, mgmode_RuleSignShowData5[i] + 4, 180, (s16)(s32)((i * 22 + 79) + dy * sindf(t / 5.0f * 90.0f)));
+                        mgmode_SprSetPos(mgmode_RuleSignSprs, mgmode_UsableTypes[i] + 4, 180, (s16)(s32)((i * 22 + 79) + dy * sindf(t / 5.0f * 90.0f)));
                     } else {
-                        mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(mgmode_RuleSignShowData5[i] + 4), 1.0f, cosdf(t / 5.0f * 90.0f));
+                        mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(mgmode_UsableTypes[i] + 4), 1.0f, cosdf(t / 5.0f * 90.0f));
                     }
                 }
                 HuPrcVSleep();
             }
             for (i = 0; i < 5; i++) {
-                mgmode_SprSetDispOff(mgmode_RuleSignShowData3, mgmode_RuleSignShowData5[i] + 4);
+                mgmode_SprSetDispOff(mgmode_RuleSignSprs, mgmode_UsableTypes[i] + 4);
             }
-            mgmode_SprSetDispOn(mgmode_RuleSignShowData3, mgmode_RuleSignShowData5[sel] + 4);
+            mgmode_SprSetDispOn(mgmode_RuleSignSprs, mgmode_UsableTypes[sel] + 4);
             break;
         } else if (D_800D5558_main[mgmode_ControllerNo] & 0x4000) {
             HuAudFXPlay(4);
@@ -731,8 +731,8 @@ void mgmode_GameOrderShuffle(void) {
     mode = D_800D4190_main.event;
     n = 0;
     for (i = 0; i < mgmode_TypeTotals[mode]; i++) {
-        if (mgmode_ModelsAttachData7[mode][i] != 0xFF) {
-            list[n++] = mgmode_ModelsAttachData7[mode][i];
+        if (mgmode_MonitorFaceTbl[mode][i] != 0xFF) {
+            list[n++] = mgmode_MonitorFaceTbl[mode][i];
         }
     }
     for (i = 0; i < n * 2; i++) {
@@ -751,8 +751,8 @@ void mgmode_GameOrderShuffle(void) {
 void mgmode_TypeRowsHide(void) {
     s16 i;
 
-    for (i = 0; i < mgmode_RuleSignShowData4; i++) {
-        mgmode_SprSetDispOff(mgmode_RuleSignShowData3, mgmode_RuleSignShowData5[i] + 4);
+    for (i = 0; i < mgmode_UsableTypeCount; i++) {
+        mgmode_SprSetDispOff(mgmode_RuleSignSprs, mgmode_UsableTypes[i] + 4);
     }
 }
 
@@ -782,15 +782,15 @@ void mgmode_TeamsOrder(s16 mode) {
         }
     }
     for (i = 0; i < n; i++) {
-        Hu3DModelAttrChange(mgmode_GameSelectData4[i], 4, 0);
-        Hu3DModelPosSet(mgmode_GameSelectData4[i], pos[i].x, pos[i].y, pos[i].z);
-        Hu3DModelAttrChange(mgmode_TeamsOrderData1[i], 4, 0);
-        Hu3DModelPosSet(mgmode_TeamsOrderData1[i], pos[i].x, pos[i].y, pos[i].z);
+        Hu3DModelAttrChange(mgmode_TypeModels[i], 4, 0);
+        Hu3DModelPosSet(mgmode_TypeModels[i], pos[i].x, pos[i].y, pos[i].z);
+        Hu3DModelAttrChange(mgmode_TeamModels[i], 4, 0);
+        Hu3DModelPosSet(mgmode_TeamModels[i], pos[i].x, pos[i].y, pos[i].z);
     }
 }
 
 void Hu3DMotionTrackOff(s16, u8, char *, s32, s32);
-extern s16 mgmode_PlayersWalkInData1[][4];
+extern s16 mgmode_PlayerMotionTbl[][4];
 typedef struct MgModeBone {
     /* 0x00 */ char unk00[0x14];
     /* 0x14 */ f32 unk14;
@@ -837,37 +837,37 @@ void mgmode_PlayersWalkIn(s16 arg0) {
     for (i = 0; i < n; i++) {
         d[i].x = 400.0f - pos[i].x;
         d[i].z = 900.0f - pos[i].z;
-        mdl = mgmode_GameSelectData4;
-        fx = mgmode_TeamsOrderData1;
+        mdl = mgmode_TypeModels;
+        fx = mgmode_TeamModels;
         Hu3DModelAttrChange(mdl[i], 4, 0);
-        Hu3DMotionSet(mdl[i], mgmode_PlayersWalkInData2[i]);
+        Hu3DMotionSet(mdl[i], mgmode_PlayerIdleMotions[i]);
         Hu3DMotionAttrChange(mdl[i], 2, 2);
         Hu3DModelAttrChange(fx[i], 4, 0);
         rot[i] = atan2df(d[i].x, d[i].z) + 180.0f;
         Hu3DModelRotSet(mdl[i], 0.0f, rot[i], 0.0f);
     }
-    model = mgmode_BattleSetupData11;
+    model = mgmode_GameGuyModel;
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c100_1-atama", 0x4C, 0x46);
     bone = (MgModeBone *)Hu3DModelObjGroupGet(model, "c100_1-atama");
-    eff = mgmode_TeamsOrderData1;
+    eff = mgmode_TeamModels;
     for (t = 0; t < 31; t++) {
         f = 1.0f - sindf(t * 3.0f);
         for (i = 0; i < n; i++) {
-            Hu3DModelPosSet(mgmode_GameSelectData4[i], pos[i].x + f * d[i].x, pos[i].y, pos[i].z + f * d[i].x);
-            mgmode_ModelPosCopy(eff[i], mgmode_GameSelectData4[i]);
+            Hu3DModelPosSet(mgmode_TypeModels[i], pos[i].x + f * d[i].x, pos[i].y, pos[i].z + f * d[i].x);
+            mgmode_ModelPosCopy(eff[i], mgmode_TypeModels[i]);
             if (t < 25 && (s16)(t % 5) == 0) {
                 HuAudFXPlayPlayer(GwPlayer[i].chr + 0x29, i);
             }
         }
         if (t < 10) {
-            ang = (atan2df(HmfModelData[mgmode_GameSelectData4[0]].pos.x - HmfModelData[mgmode_GameSelectData4[-3]].pos.x,
-                           HmfModelData[mgmode_GameSelectData4[0]].pos.z - HmfModelData[mgmode_GameSelectData4[-3]].pos.z) -
-                   HmfModelData[mgmode_GameSelectData4[-3]].rot.y) *
+            ang = (atan2df(HmfModelData[mgmode_TypeModels[0]].pos.x - HmfModelData[mgmode_TypeModels[-3]].pos.x,
+                           HmfModelData[mgmode_TypeModels[0]].pos.z - HmfModelData[mgmode_TypeModels[-3]].pos.z) -
+                   HmfModelData[mgmode_TypeModels[-3]].rot.y) *
                   (t / 10.0f);
         } else if (t < 20) {
-            ang = atan2df(HmfModelData[mgmode_GameSelectData4[0]].pos.x - HmfModelData[mgmode_GameSelectData4[-3]].pos.x,
-                          HmfModelData[mgmode_GameSelectData4[0]].pos.z - HmfModelData[mgmode_GameSelectData4[-3]].pos.z) -
-                  HmfModelData[mgmode_GameSelectData4[-3]].rot.y;
+            ang = atan2df(HmfModelData[mgmode_TypeModels[0]].pos.x - HmfModelData[mgmode_TypeModels[-3]].pos.x,
+                          HmfModelData[mgmode_TypeModels[0]].pos.z - HmfModelData[mgmode_TypeModels[-3]].pos.z) -
+                  HmfModelData[mgmode_TypeModels[-3]].rot.y;
         } else {
             ang -= 5.0f;
         }
@@ -876,12 +876,12 @@ void mgmode_PlayersWalkIn(s16 arg0) {
         HuPrcVSleep();
     }
     for (i = 0; i < n; i++) {
-        Hu3DMotionShiftSet(mgmode_GameSelectData4[i], mgmode_PlayersWalkInData1[0][i], 0, 8, 2);
+        Hu3DMotionShiftSet(mgmode_TypeModels[i], mgmode_PlayerMotionTbl[0][i], 0, 8, 2);
     }
     for (t = 0; t < 9; t++) {
         f = 1.0f - t / 8.0f;
         for (i = 0; i < n; i++) {
-            Hu3DModelRotSet(mgmode_GameSelectData4[i], 0.0f, f * rot[i], 0.0f);
+            Hu3DModelRotSet(mgmode_TypeModels[i], 0.0f, f * rot[i], 0.0f);
         }
         ang -= 5.0f;
         if (ang < 0.0f) {
@@ -909,31 +909,31 @@ void mgmode_PlayersWalkOut(s16 arg0) {
         n = 4;
     }
     for (i = 0; i < n; i++) {
-        pos[i].x = HmfModelData[mgmode_GameSelectData4[i]].pos.x;
-        pos[i].y = HmfModelData[mgmode_GameSelectData4[i]].pos.y;
-        pos[i].z = HmfModelData[mgmode_GameSelectData4[i]].pos.z;
+        pos[i].x = HmfModelData[mgmode_TypeModels[i]].pos.x;
+        pos[i].y = HmfModelData[mgmode_TypeModels[i]].pos.y;
+        pos[i].z = HmfModelData[mgmode_TypeModels[i]].pos.z;
         d[i].x = 400.0f - pos[i].x;
         d[i].z = 900.0f - pos[i].z;
-        Hu3DModelAttrChange(mgmode_GameSelectData4[i], 4, 0);
-        Hu3DMotionShiftSet(mgmode_GameSelectData4[i], mgmode_PlayersWalkInData2[i], 0, 8, 2);
+        Hu3DModelAttrChange(mgmode_TypeModels[i], 4, 0);
+        Hu3DMotionShiftSet(mgmode_TypeModels[i], mgmode_PlayerIdleMotions[i], 0, 8, 2);
         rot[i] = atan2df(d[i].x, d[i].z);
     }
     for (t = 0; t < 9; t++) {
         f = t / 8.0f;
         for (i = 0; i < n; i++) {
-            Hu3DModelRotSet(mgmode_GameSelectData4[i], 0.0f, f * rot[i], 0.0f);
+            Hu3DModelRotSet(mgmode_TypeModels[i], 0.0f, f * rot[i], 0.0f);
         }
         HuPrcVSleep();
     }
-    eff = mgmode_TeamsOrderData1;
+    eff = mgmode_TeamModels;
     for (t = 0; t < 31; t++) {
         if (t == 10) {
-            Hu3DMotionShiftSet(mgmode_BattleSetupData11, mgmode_PlayersWalkOutData1, 0, 8, 2);
+            Hu3DMotionShiftSet(mgmode_GameGuyModel, mgmode_GameGuyWalkMotion, 0, 8, 2);
         }
         f = 1.0f - sindf(t / 30.0f * 90.0f + 90.0f);
         for (i = 0; i < n; i++) {
-            Hu3DModelPosSet(mgmode_GameSelectData4[i], pos[i].x + f * d[i].x, pos[i].y, pos[i].z + f * d[i].z);
-            mgmode_ModelPosCopy(eff[i], mgmode_GameSelectData4[i]);
+            Hu3DModelPosSet(mgmode_TypeModels[i], pos[i].x + f * d[i].x, pos[i].y, pos[i].z + f * d[i].z);
+            mgmode_ModelPosCopy(eff[i], mgmode_TypeModels[i]);
             if (t < 25 && (s16)(t % 5) == 0) {
                 HuAudFXPlayPlayer(GwPlayer[i].chr + 0x29, i);
             }
@@ -941,15 +941,15 @@ void mgmode_PlayersWalkOut(s16 arg0) {
         HuPrcVSleep();
     }
     for (i = 0; i < n; i++) {
-        Hu3DModelAttrChange(mgmode_GameSelectData4[i], 4, 4);
-        Hu3DModelAttrChange(mgmode_TeamsOrderData1[i], 4, 4);
+        Hu3DModelAttrChange(mgmode_TypeModels[i], 4, 4);
+        Hu3DModelAttrChange(mgmode_TeamModels[i], 4, 4);
     }
-    Hu3DMotionShiftSet(mgmode_BattleSetupData11, mgmode_BattleSetupData9, 0, 8, 2);
+    Hu3DMotionShiftSet(mgmode_GameGuyModel, mgmode_GameGuyMotionA, 0, 8, 2);
 }
 
 extern s16 D_800D1F2C_main;
 extern u16 D_800A6D46_main[];
-extern s16 mgmode_RuleSignShowData1;
+extern s16 mgmode_RuleSignRandomSpr;
 u16 mgmode_PictureCreate(void);
 void mgmode_PictureLoad(s32);
 void espAttrSet(u16, s32);
@@ -964,19 +964,19 @@ s16 mgmode_RouletteShow(s16 mode) {
     s16 prev;
     s16 sel;
 
-    if (mgmode_RuleSignShowData1 == -1) {
-        mgmode_RuleSignShowData1 = mgmode_PictureCreate();
-        espAttrSet(mgmode_RuleSignShowData1, 0x4008);
-        espPosSet(mgmode_RuleSignShowData1, 180, 134);
+    if (mgmode_RuleSignRandomSpr == -1) {
+        mgmode_RuleSignRandomSpr = mgmode_PictureCreate();
+        espAttrSet(mgmode_RuleSignRandomSpr, 0x4008);
+        espPosSet(mgmode_RuleSignRandomSpr, 180, 134);
         for (i = 0; i < 10; i++) {
-            espTPLvlSet(mgmode_RuleSignShowData1, i / 10.0f * 255.0f);
+            espTPLvlSet(mgmode_RuleSignRandomSpr, i / 10.0f * 255.0f);
             HuPrcVSleep();
         }
     }
     cnt = 0;
     for (i = 0; i < mgmode_TypeTotals[mode]; i++) {
-        if (mgmode_ModelsAttachData7[mode][i] != 0xFF) {
-            list[cnt++] = mgmode_ModelsAttachData7[mode][i];
+        if (mgmode_MonitorFaceTbl[mode][i] != 0xFF) {
+            list[cnt++] = mgmode_MonitorFaceTbl[mode][i];
         }
     }
     prev = -1;
@@ -1009,22 +1009,22 @@ extern s16 D_800D4194_main;
 extern u16 D_800CC438_main;
 extern s16 D_800CE29C_main;
 extern s16 mgmode_TypeCounts[];
-extern MgModeSpr mgmode_RuleSignShowData2;
-extern s16 mgmode_RuleSignShowData1;
+extern MgModeSpr mgmode_RuleSignSprDefs;
+extern s16 mgmode_RuleSignRandomSpr;
 extern s16 D_800CE298_main[];
 extern u16 D_800A6D46_main[];
 extern s16 omobjlast;
-extern u8 mgmode_RouletteNextData2[];
-extern u8 mgmode_RouletteNextData3;
-extern s16 mgmode_GameSelectData4[];
-extern s16 mgmode_PlayersWalkInData1[][4];
-extern u8 mgmode_RouletteNextData1[];
+extern u8 mgmode_TeamOrder[];
+extern u8 mgmode_TeamCount;
+extern s16 mgmode_TypeModels[];
+extern s16 mgmode_PlayerMotionTbl[][4];
+extern u8 mgmode_PlayerVoiceChrs[];
 extern s16 D_800D03FC[];
 extern u8 D_800D1720_main[];
 extern omOvlHisData D_800D4190_main;
 extern s16 mgmode_MesWin;
-extern s16 mgmode_SceneStartData12;
-extern s16 mgmode_SceneStartData13;
+extern s16 D_8011B950_mgmode;
+extern s16 D_8011B95A_mgmode;
 extern u8 mgmode_ExitRequestF;
 extern u16 mgmode_ExitType;
 void mgmode_ViewSet(s32);
@@ -1065,25 +1065,25 @@ s32 mgmode_RouletteNext(void) {
     }
     mgmode_ViewSet(2);
     mgmode_TeamsOrder(D_800D4194_main);
-    mgmode_RuleSignShowData3 = mgmode_SprSetCreate(&mgmode_RuleSignShowData2);
-    mgmode_SprSetPos(mgmode_RuleSignShowData3, 0, 180, 110);
+    mgmode_RuleSignSprs = mgmode_SprSetCreate(&mgmode_RuleSignSprDefs);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, 0, 180, 110);
     for (i = 0; i < 9; i++) {
         if (i != 0) {
-            mgmode_SprSetDispOff(mgmode_RuleSignShowData3, i);
+            mgmode_SprSetDispOff(mgmode_RuleSignSprs, i);
         }
-        mgmode_SprSetAttrSet(mgmode_RuleSignShowData3, i, 0x4000);
+        mgmode_SprSetAttrSet(mgmode_RuleSignSprs, i, 0x4000);
     }
-    mgmode_SprSetDispOn(mgmode_RuleSignShowData3, D_800CC438_main + 1);
-    mgmode_SprSetPos(mgmode_RuleSignShowData3, D_800CC438_main + 1, 180, 42);
-    mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(D_800CC438_main + 1), 0.7f, 0.7f);
-    mgmode_SprSetAttrSet(mgmode_RuleSignShowData3, D_800CC438_main + 1, 8);
-    mgmode_SprSetDispOn(mgmode_RuleSignShowData3, D_800D4194_main + 4);
-    mgmode_SprSetPos(mgmode_RuleSignShowData3, D_800D4194_main + 4, 180, 59);
-    mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(D_800D4194_main + 4), 0.7f, 0.7f);
-    mgmode_SprSetAttrSet(mgmode_RuleSignShowData3, D_800D4194_main + 4, 8);
-    mgmode_RuleSignShowData1 = mgmode_PictureCreate();
-    espAttrSet(mgmode_RuleSignShowData1, 0x4008);
-    espPosSet(mgmode_RuleSignShowData1, 180, 134);
+    mgmode_SprSetDispOn(mgmode_RuleSignSprs, D_800CC438_main + 1);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, D_800CC438_main + 1, 180, 42);
+    mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(D_800CC438_main + 1), 0.7f, 0.7f);
+    mgmode_SprSetAttrSet(mgmode_RuleSignSprs, D_800CC438_main + 1, 8);
+    mgmode_SprSetDispOn(mgmode_RuleSignSprs, D_800D4194_main + 4);
+    mgmode_SprSetPos(mgmode_RuleSignSprs, D_800D4194_main + 4, 180, 59);
+    mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(D_800D4194_main + 4), 0.7f, 0.7f);
+    mgmode_SprSetAttrSet(mgmode_RuleSignSprs, D_800D4194_main + 4, 8);
+    mgmode_RuleSignRandomSpr = mgmode_PictureCreate();
+    espAttrSet(mgmode_RuleSignRandomSpr, 0x4008);
+    espPosSet(mgmode_RuleSignRandomSpr, 180, 134);
     mgmode_PictureLoad(D_800A6D46_main[D_800CE29C_main * 10] & 0x7FF);
     WipeCreateIn(11, 10);
     while (WipeStatGet() != 0) {
@@ -1092,13 +1092,13 @@ s32 mgmode_RouletteNext(void) {
     mgmode_MarksCreate();
     n = mgmode_EntrantsGet(D_800CE29C_main);
     for (i = 0; i < n; i++) {
-        HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_RouletteNextData2[i]].chr + 0x1C00, i);
-        Hu3DMotionShiftSet(mgmode_GameSelectData4[mgmode_RouletteNextData2[i]], mgmode_PlayersWalkInData1[2][mgmode_RouletteNextData2[i]], 0, 8, 0);
-        CharVoicePlay((mgmode_RouletteNextData1[GwPlayer[mgmode_RouletteNextData2[i]].chr] << 16) | 0x33);
+        HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_TeamOrder[i]].chr + 0x1C00, i);
+        Hu3DMotionShiftSet(mgmode_TypeModels[mgmode_TeamOrder[i]], mgmode_PlayerMotionTbl[2][mgmode_TeamOrder[i]], 0, 8, 0);
+        CharVoicePlay((mgmode_PlayerVoiceChrs[GwPlayer[mgmode_TeamOrder[i]].chr] << 16) | 0x33);
     }
     for (i = 0; i < 4; i++) {
-        if (HmfModelData[mgmode_GameSelectData4[i]].unk04 == 0xFF) {
-            Hu3DMotionShiftSet(mgmode_GameSelectData4[i], mgmode_PlayersWalkInData1[3][i], 0, 8, 0);
+        if (HmfModelData[mgmode_TypeModels[i]].unk04 == 0xFF) {
+            Hu3DMotionShiftSet(mgmode_TypeModels[i], mgmode_PlayerMotionTbl[3][i], 0, 8, 0);
         }
     }
     switch (n) {
@@ -1120,10 +1120,10 @@ s32 mgmode_RouletteNext(void) {
     }
     HuWinPortraitOpen(mgmode_MesWin);
     if (mgmode_MarksAward() != 0) {
-        for (i = 0; i < mgmode_RouletteNextData3; i++) {
-            HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_RouletteNextData2[i]].chr + 0x1C00, i);
+        for (i = 0; i < mgmode_TeamCount; i++) {
+            HuWinInsertMesSet(mgmode_MesWin, GwPlayer[mgmode_TeamOrder[i]].chr + 0x1C00, i);
         }
-        switch (mgmode_RouletteNextData3) {
+        switch (mgmode_TeamCount) {
             case 1:
                 HuWinMesSet(mgmode_MesWin, 0x5614, -1, -1);
                 break;
@@ -1141,31 +1141,31 @@ s32 mgmode_RouletteNext(void) {
             HuPrcVSleep();
         }
         HuWinPortraitClose(mgmode_MesWin, 0);
-        if (mgmode_RouletteNextData3 != 4) {
-            for (i = 0; i < mgmode_RouletteNextData3; i++) {
-                Hu3DMotionShiftSet(mgmode_GameSelectData4[mgmode_RouletteNextData2[i]], mgmode_PlayersWalkInData1[4][mgmode_RouletteNextData2[i]], 0, 8, 0);
-                HuAudFXPlayPlayer(GwPlayer[mgmode_RouletteNextData2[i]].chr + 0x27E, i);
+        if (mgmode_TeamCount != 4) {
+            for (i = 0; i < mgmode_TeamCount; i++) {
+                Hu3DMotionShiftSet(mgmode_TypeModels[mgmode_TeamOrder[i]], mgmode_PlayerMotionTbl[4][mgmode_TeamOrder[i]], 0, 8, 0);
+                HuAudFXPlayPlayer(GwPlayer[mgmode_TeamOrder[i]].chr + 0x27E, i);
             }
             HuAudFXPlay(0x248);
             mgmode_WinnerSparklesSet(1);
         }
         for (i = 0; i < 4; i++) {
-            if (HmfModelData[mgmode_GameSelectData4[i]].unk04 == 0xFF) {
-                Hu3DMotionShiftSet(mgmode_GameSelectData4[i], mgmode_PlayersWalkInData1[5][i], 0, 8, 0);
+            if (HmfModelData[mgmode_TypeModels[i]].unk04 == 0xFF) {
+                Hu3DMotionShiftSet(mgmode_TypeModels[i], mgmode_PlayerMotionTbl[5][i], 0, 8, 0);
             }
         }
         sel = -1;
-        switch (mgmode_RouletteNextData3) {
+        switch (mgmode_TeamCount) {
             case 1:
-                sel = GMesCreate(0x16, GwPlayer[mgmode_RouletteNextData2[0]].chr);
+                sel = GMesCreate(0x16, GwPlayer[mgmode_TeamOrder[0]].chr);
                 GMesPosSet(sel, 160.0f, 120.0f);
                 break;
             case 2:
-                sel = GMesCreate(0x1E, GwPlayer[mgmode_RouletteNextData2[0]].chr, GwPlayer[mgmode_RouletteNextData2[1]].chr);
+                sel = GMesCreate(0x1E, GwPlayer[mgmode_TeamOrder[0]].chr, GwPlayer[mgmode_TeamOrder[1]].chr);
                 break;
             case 3:
-                sel = GMesCreate(0x22, GwPlayer[mgmode_RouletteNextData2[0]].chr, GwPlayer[mgmode_RouletteNextData2[1]].chr,
-                                 GwPlayer[mgmode_RouletteNextData2[2]].chr);
+                sel = GMesCreate(0x22, GwPlayer[mgmode_TeamOrder[0]].chr, GwPlayer[mgmode_TeamOrder[1]].chr,
+                                 GwPlayer[mgmode_TeamOrder[2]].chr);
                 break;
             case 4:
                 GMesCreate(0x20);
@@ -1200,9 +1200,9 @@ s32 mgmode_RouletteNext(void) {
         mgmode_RowDimA();
         mgmode_RowDimB();
         mgmode_PictureKill();
-        mgmode_RuleSignShowData1 = -1;
+        mgmode_RuleSignRandomSpr = -1;
         mgmode_RuleSignHide();
-        mgmode_SprSetKill(mgmode_RuleSignShowData3);
+        mgmode_SprSetKill(mgmode_RuleSignSprs);
         return mes;
     }
     for (i = 0; i < 90; i++) {
@@ -1212,7 +1212,7 @@ s32 mgmode_RouletteNext(void) {
         HuPrcVSleep();
     }
     for (i = 0; i < 4; i++) {
-        Hu3DMotionShiftSet(mgmode_GameSelectData4[i], mgmode_PlayersWalkInData1[0][i], 0, 8, 2);
+        Hu3DMotionShiftSet(mgmode_TypeModels[i], mgmode_PlayerMotionTbl[0][i], 0, 8, 2);
     }
     HuWinMesSet(mgmode_MesWin, 0x560C, -1, -1);
     HuPrcSleep(10);
@@ -1243,9 +1243,9 @@ s32 mgmode_RouletteNext(void) {
             mgmode_RowDimA();
             mgmode_RowDimB();
             mgmode_PictureKill();
-            mgmode_RuleSignShowData1 = -1;
+            mgmode_RuleSignRandomSpr = -1;
             mgmode_RuleSignHide();
-            mgmode_SprSetKill(mgmode_RuleSignShowData3);
+            mgmode_SprSetKill(mgmode_RuleSignSprs);
             return 0;
         }
     }
@@ -1261,8 +1261,8 @@ s32 mgmode_RouletteNext(void) {
     GwSystem.minigame_index = ((s8 *)&D_800CE29C_main)[1] + 1;
     omOvlHisChg(0, 0x69, 4, 0x84);
     mgmode_ExitRequestF = 1;
-    mgmode_SceneStartData13 = 0x70;
-    mgmode_SceneStartData12 = 0;
+    D_8011B95A_mgmode = 0x70;
+    D_8011B950_mgmode = 0;
     mgmode_ExitType = 2;
     if (D_800D4194_main == 0 || D_800D4194_main == 3) {
         for (i = 0; i < 4; i++) {
@@ -1279,34 +1279,34 @@ s32 mgmode_RouletteNext(void) {
 s16 mgmode_EntrantsGet(s16 mg) {
     s16 i;
 
-    mgmode_RouletteNextData3 = 0;
+    mgmode_TeamCount = 0;
     if (D_800A6D44_main[mg].minigameType != 3) {
         for (i = 0; i < 4; i++) {
             if (GwPlayer[i].bonusCoin + GwPlayer[i].gameCoin >= 10) {
-                mgmode_RouletteNextData2[mgmode_RouletteNextData3] = i;
-                mgmode_RouletteNextData3++;
+                mgmode_TeamOrder[mgmode_TeamCount] = i;
+                mgmode_TeamCount++;
             }
         }
     } else {
         for (i = 0; i < 4; i++) {
             if (GwPlayer[i].bonusCoin == 0) {
-                mgmode_RouletteNextData2[mgmode_RouletteNextData3] = i;
-                mgmode_RouletteNextData3++;
+                mgmode_TeamOrder[mgmode_TeamCount] = i;
+                mgmode_TeamCount++;
             }
         }
     }
-    return mgmode_RouletteNextData3;
+    return mgmode_TeamCount;
 }
 
-extern s16 mgmode_MarksCreateData12;
-extern s16 mgmode_MarksCreateData13[];
-extern s16 mgmode_MarksCreateData14;
-extern s32 mgmode_MarksCreateData11;
-extern MgModeSpr mgmode_MarksCreateData5[];
-extern s32 mgmode_MarksCreateData1[];
-extern s32 mgmode_MarksCreateData2[];
-extern s32 mgmode_MarksCreateData3[];
-extern s16 mgmode_MarksCreateData4[];
+extern s16 mgmode_MarkPicData;
+extern s16 mgmode_MarkSprs[];
+extern s16 mgmode_MarkCount;
+extern s32 mgmode_MarkBackSprs;
+extern MgModeSpr mgmode_MarkSprDefs[];
+extern s32 mgmode_MarkPicTblSingle[];
+extern s32 mgmode_MarkPicTblTeam[];
+extern s32 mgmode_MarkPicTblOther[];
+extern s16 mgmode_MarkXTbl[];
 extern s16 omobjlast;
 extern s16 D_800D03FC[];
 extern u8 D_800D1720_main[];
@@ -1316,11 +1316,11 @@ void espScaleSet(u16, f32, f32);
 s32 mgmode_SprSetCreate(MgModeSpr *);
 void mgmode_SprSetScale(s32, s32, f32, f32);
 void mgmode_SprSetTPLvl(s32, s16, s16);
-extern const f64 mgmode_MarksCreateData6;
-extern const f64 mgmode_MarksCreateData7;
-extern const f64 mgmode_MarksCreateData8;
-extern const f64 mgmode_MarksCreateData9;
-extern const f64 mgmode_MarksCreateData10;
+extern const f64 mgmode_FadeStepsA;
+extern const f64 mgmode_FadeAlphaA;
+extern const f64 mgmode_FadeAlphaBack;
+extern const f64 mgmode_FadeStepsB;
+extern const f64 mgmode_FadeAlphaB;
 
 #define MGMODE_MODE ((&omobjlast)[4])
 
@@ -1340,23 +1340,23 @@ void mgmode_MarksCreate(void) {
     f32 sx;
     f32 sy;
 
-    mgmode_MarksCreateData12 = espFileLoad(0x12002C);
+    mgmode_MarkPicData = espFileLoad(0x12002C);
     for (i = 0; i < 0x1C; i++) {
-        id = mgmode_MarksCreateData13[i] = InitEspriteSlot(mgmode_MarksCreateData12, 0, 1);
+        id = mgmode_MarkSprs[i] = InitEspriteSlot(mgmode_MarkPicData, 0, 1);
         espDispOff(id);
         espAttrSet(id, 0x4008);
         espPriSet(id, 8);
     }
-    mgmode_MarksCreateData14 = 0;
-    p = &mgmode_MarksCreateData5[1];
-    mgmode_MarksCreateData5[0].x = 0xB4;
-    mgmode_MarksCreateData5[0].y = 0x74;
+    mgmode_MarkCount = 0;
+    p = &mgmode_MarkSprDefs[1];
+    mgmode_MarkSprDefs[0].x = 0xB4;
+    mgmode_MarkSprDefs[0].y = 0x74;
     switch (D_800D4190_main.event) {
         case 0:
         case 3:
             mode = MGMODE_MODE;
             for (i = 0; i < 4; i++, p++) {
-                p->id = mgmode_MarksCreateData1[mode];
+                p->id = mgmode_MarkPicTblSingle[mode];
                 p->x = 0xB4;
                 p->y = i * 24 + 0x50;
                 p->attr &= 0x7FFF;
@@ -1366,16 +1366,16 @@ void mgmode_MarksCreate(void) {
             }
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < D_800D03FC[i + 1]; j++) {
-                    espDispOn(mgmode_MarksCreateData13[mgmode_MarksCreateData14]);
-                    espPosSet(mgmode_MarksCreateData13[mgmode_MarksCreateData14], mgmode_MarksCreateData4[MGMODE_MODE * 7 + j] + 0xB4, i * 24 + 0x50);
-                    mgmode_MarksCreateData14++;
+                    espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, i * 24 + 0x50);
+                    mgmode_MarkCount++;
                 }
             }
             break;
         case 1:
             mode = MGMODE_MODE;
             for (i = 0; i < 2; i++, p++) {
-                p->id = mgmode_MarksCreateData2[mode];
+                p->id = mgmode_MarkPicTblTeam[mode];
                 p->x = 0xB4;
                 p->y = i * 48 + 0x5D;
                 p->attr &= 0x7FFF;
@@ -1395,20 +1395,20 @@ void mgmode_MarksCreate(void) {
             }
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < counts[i]; j++) {
-                    espDispOn(mgmode_MarksCreateData13[mgmode_MarksCreateData14]);
-                    espPosSet(mgmode_MarksCreateData13[mgmode_MarksCreateData14], mgmode_MarksCreateData4[MGMODE_MODE * 7 + j] + 0xB4, i * 48 + 0x5D);
-                    mgmode_MarksCreateData14++;
+                    espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, i * 48 + 0x5D);
+                    mgmode_MarkCount++;
                 }
             }
             break;
         case 2:
             mode = MGMODE_MODE;
-            p->id = mgmode_MarksCreateData1[mode];
+            p->id = mgmode_MarkPicTblSingle[mode];
             p->x = 0xB4;
             p->y = 0x50;
             p->attr &= 0x7FFF;
             p++;
-            p->id = mgmode_MarksCreateData3[mode];
+            p->id = mgmode_MarkPicTblOther[mode];
             p->x = 0xB4;
             p->y = 0x80;
             p->attr &= 0x7FFF;
@@ -1431,16 +1431,16 @@ void mgmode_MarksCreate(void) {
                     y = 0x50;
                 }
                 for (j = 0; j < counts[i]; j++) {
-                    espDispOn(mgmode_MarksCreateData13[mgmode_MarksCreateData14]);
-                    espPosSet(mgmode_MarksCreateData13[mgmode_MarksCreateData14], mgmode_MarksCreateData4[MGMODE_MODE * 7 + j] + 0xB4, y);
-                    mgmode_MarksCreateData14++;
+                    espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, y);
+                    mgmode_MarkCount++;
                 }
             }
             break;
         case 4:
             mode = MGMODE_MODE;
             for (i = 0; i < 2; i++, p++) {
-                p->id = mgmode_MarksCreateData1[mode];
+                p->id = mgmode_MarkPicTblSingle[mode];
                 p->x = 0xB4;
                 p->y = i * 24 + 0x68;
                 p->attr &= 0x7FFF;
@@ -1453,14 +1453,14 @@ void mgmode_MarksCreate(void) {
             }
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < D_800D03FC[i + 1]; j++) {
-                    espDispOn(mgmode_MarksCreateData13[mgmode_MarksCreateData14]);
-                    espPosSet(mgmode_MarksCreateData13[mgmode_MarksCreateData14], mgmode_MarksCreateData4[MGMODE_MODE * 7 + j] + 0xB4, i * 24 + 0x68);
-                    mgmode_MarksCreateData14++;
+                    espDispOn(mgmode_MarkSprs[mgmode_MarkCount]);
+                    espPosSet(mgmode_MarkSprs[mgmode_MarkCount], mgmode_MarkXTbl[MGMODE_MODE * 7 + j] + 0xB4, i * 24 + 0x68);
+                    mgmode_MarkCount++;
                 }
             }
             break;
     }
-    p = &mgmode_MarksCreateData5[5];
+    p = &mgmode_MarkSprDefs[5];
     mode = MGMODE_MODE;
     event = D_800D4190_main.event;
     for (i = 0; i < 4; i++, p++) {
@@ -1482,8 +1482,8 @@ void mgmode_MarksCreate(void) {
             p->attr |= 0x8000;
         }
     }
-    mgmode_MarksCreateData11 = mgmode_SprSetCreate(mgmode_MarksCreateData5);
-    mgmode_SprSetTPLvl(mgmode_MarksCreateData11, 0, 0);
+    mgmode_MarkBackSprs = mgmode_SprSetCreate(mgmode_MarkSprDefs);
+    mgmode_SprSetTPLvl(mgmode_MarkBackSprs, 0, 0);
     if (MGMODE_MODE == 0) {
         sx = 8.6f;
     } else if (MGMODE_MODE == 1) {
@@ -1492,41 +1492,41 @@ void mgmode_MarksCreate(void) {
         sx = 17.0f;
     }
     if (D_800D4190_main.event == 4) {
-        mgmode_SprSetScale(mgmode_MarksCreateData11, 0, sx, 4.9f);
+        mgmode_SprSetScale(mgmode_MarkBackSprs, 0, sx, 4.9f);
     } else {
-        mgmode_SprSetScale(mgmode_MarksCreateData11, 0, sx, 9.8f);
+        mgmode_SprSetScale(mgmode_MarkBackSprs, 0, sx, 9.8f);
     }
     for (i = 0; i < 0x1C; i++) {
-        espScaleSet(mgmode_MarksCreateData13[i], 0.0f, 0.0f);
+        espScaleSet(mgmode_MarkSprs[i], 0.0f, 0.0f);
     }
     for (i = 0; i < 4; i++) {
-        mgmode_SprSetTPLvl(mgmode_MarksCreateData11, i + 5, 0);
+        mgmode_SprSetTPLvl(mgmode_MarkBackSprs, i + 5, 0);
     }
     for (j = 0; j < 6; j++) {
         for (i = 0; i < 4; i++) {
-            mgmode_SprSetTPLvl(mgmode_MarksCreateData11, i + 1, (j / mgmode_MarksCreateData6) * mgmode_MarksCreateData7);
+            mgmode_SprSetTPLvl(mgmode_MarkBackSprs, i + 1, (j / mgmode_FadeStepsA) * mgmode_FadeAlphaA);
         }
-        mgmode_SprSetTPLvl(mgmode_MarksCreateData11, 0, (j / mgmode_MarksCreateData6) * mgmode_MarksCreateData8);
+        mgmode_SprSetTPLvl(mgmode_MarkBackSprs, 0, (j / mgmode_FadeStepsA) * mgmode_FadeAlphaBack);
         HuPrcVSleep();
     }
     for (j = 0; j < 6; j++) {
         for (i = 0; i < 4; i++) {
-            mgmode_SprSetTPLvl(mgmode_MarksCreateData11, i + 5, (j / mgmode_MarksCreateData9) * mgmode_MarksCreateData10);
+            mgmode_SprSetTPLvl(mgmode_MarkBackSprs, i + 5, (j / mgmode_FadeStepsB) * mgmode_FadeAlphaB);
         }
-        for (i = 0, scale = j / mgmode_MarksCreateData9; i < 0x1C; i++) {
-            espScaleSet(mgmode_MarksCreateData13[i], scale, scale);
+        for (i = 0, scale = j / mgmode_FadeStepsB; i < 0x1C; i++) {
+            espScaleSet(mgmode_MarkSprs[i], scale, scale);
         }
         HuPrcVSleep();
     }
 }
 
-const f64 mgmode_MarksCreateData6 = 5.0;
-const f64 mgmode_MarksCreateData7 = 255.0;
-const f64 mgmode_MarksCreateData8 = 192.0;
-const f64 mgmode_MarksCreateData9 = 5.0;
-const f64 mgmode_MarksCreateData10 = 255.0;
+const f64 mgmode_FadeStepsA = 5.0;
+const f64 mgmode_FadeAlphaA = 255.0;
+const f64 mgmode_FadeAlphaBack = 192.0;
+const f64 mgmode_FadeStepsB = 5.0;
+const f64 mgmode_FadeAlphaB = 255.0;
 
-extern u8 mgmode_MarksAwardData1[];
+extern u8 mgmode_WinGoalTbl[];
 
 // Add the marks for the players who won.
 s32 mgmode_MarksAward(void) {
@@ -1541,62 +1541,62 @@ s32 mgmode_MarksAward(void) {
     f32 scale;
 
     count = 0;
-    if (mgmode_RouletteNextData3 == 0) {
+    if (mgmode_TeamCount == 0) {
         return 0;
     }
     switch (D_800D4190_main.event) {
         case 0:
         case 3:
-            for (i = 0; i < mgmode_RouletteNextData3; i++) {
-                player = mgmode_RouletteNextData2[i];
-                sprites[i] = mgmode_MarksCreateData13[mgmode_MarksCreateData14];
+            for (i = 0; i < mgmode_TeamCount; i++) {
+                player = mgmode_TeamOrder[i];
+                sprites[i] = mgmode_MarkSprs[mgmode_MarkCount];
                 count++;
                 espDispOn(sprites[i]);
                 espPosSet(sprites[i],
-                                   mgmode_MarksCreateData4[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                   mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
                                    player * 24 + 0x50);
-                mgmode_MarksCreateData14 += 1;
+                mgmode_MarkCount += 1;
             }
             break;
         case 1:
             done = 0;
-            for (i = 0; i < mgmode_RouletteNextData3; i++) {
-                player = mgmode_RouletteNextData2[i];
+            for (i = 0; i < mgmode_TeamCount; i++) {
+                player = mgmode_TeamOrder[i];
                 if (!((done >> D_800D1720_main[0x800 + player]) & 1)) {
                     done |= 1 << D_800D1720_main[0x800 + player];
-                    sprites[count] = mgmode_MarksCreateData13[mgmode_MarksCreateData14];
+                    sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
                     espDispOn(sprites[count]);
                     espPosSet(sprites[count],
-                                       mgmode_MarksCreateData4[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                       mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
                                        D_800D1720_main[0x800 + player] * 48 + 0x5D);
                     count++;
-                    mgmode_MarksCreateData14++;
+                    mgmode_MarkCount++;
                 }
             }
             break;
         case 2:
             done = 0;
-            for (i = 0; i < mgmode_RouletteNextData3; i++) {
-                player = mgmode_RouletteNextData2[i];
+            for (i = 0; i < mgmode_TeamCount; i++) {
+                player = mgmode_TeamOrder[i];
                 if (!((done >> D_800D1720_main[0x800 + player]) & 1)) {
                     done |= 1 << D_800D1720_main[0x800 + player];
-                    sprites[count] = mgmode_MarksCreateData13[mgmode_MarksCreateData14];
+                    sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
                     y = 0x80;
                     if (D_800D1720_main[0x800 + player] == 0) {
                         y = 0x50;
                     }
                     espDispOn(sprites[count]);
                     espPosSet(sprites[count],
-                                       mgmode_MarksCreateData4[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4, y);
+                                       mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4, y);
                     count++;
-                    mgmode_MarksCreateData14++;
+                    mgmode_MarkCount++;
                 }
             }
             break;
         case 4:
-            for (i = 0; i < mgmode_RouletteNextData3; i++) {
-                player = mgmode_RouletteNextData2[i];
-                sprites[count] = mgmode_MarksCreateData13[mgmode_MarksCreateData14];
+            for (i = 0; i < mgmode_TeamCount; i++) {
+                player = mgmode_TeamOrder[i];
+                sprites[count] = mgmode_MarkSprs[mgmode_MarkCount];
                 /* No effect, but needed to match: y is not used in this case. */
                 y = 0x80;
                 if (i == 0) {
@@ -1604,26 +1604,26 @@ s32 mgmode_MarksAward(void) {
                 }
                 espDispOn(sprites[count]);
                 espPosSet(sprites[count],
-                                   mgmode_MarksCreateData4[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
+                                   mgmode_MarkXTbl[MGMODE_MODE * 7 + D_800D03FC[player + 1]] + 0xB4,
                                    player * 24 + 0x68);
                 count++;
-                mgmode_MarksCreateData14++;
+                mgmode_MarkCount++;
             }
             break;
     }
-    for (i = 0; i < mgmode_RouletteNextData3; i++) {
-        D_800D03FC[mgmode_RouletteNextData2[i] + 1]++;
+    for (i = 0; i < mgmode_TeamCount; i++) {
+        D_800D03FC[mgmode_TeamOrder[i] + 1]++;
     }
-    for (i = 0, mgmode_RouletteNextData3 = 0; i < 4; i++) {
-        if (D_800D03FC[i + 1] >= mgmode_MarksAwardData1[MGMODE_MODE]) {
-            mgmode_RouletteNextData2[mgmode_RouletteNextData3] = i;
-            mgmode_RouletteNextData3++;
+    for (i = 0, mgmode_TeamCount = 0; i < 4; i++) {
+        if (D_800D03FC[i + 1] >= mgmode_WinGoalTbl[MGMODE_MODE]) {
+            mgmode_TeamOrder[mgmode_TeamCount] = i;
+            mgmode_TeamCount++;
             if (!(GwPlayer[i].stat & 1)) {
                 RepeatVibrator(GwPlayer[i].pad, 10, 0, 10);
             }
         }
     }
-    if (mgmode_RouletteNextData3 != 0) {
+    if (mgmode_TeamCount != 0) {
         HuAudFXPlay(0x24B);
     } else {
         HuAudFXPlay(0x24A);
@@ -1637,18 +1637,18 @@ s32 mgmode_MarksAward(void) {
         }
         HuPrcVSleep();
     }
-    return mgmode_RouletteNextData3 != 0;
+    return mgmode_TeamCount != 0;
 }
 
-extern u8 mgmode_MarksAwardData1[];
+extern u8 mgmode_WinGoalTbl[];
 
 // Return 1 if one more win finishes the match.
 s32 mgmode_GoalCheck(void) {
     s16 i;
 
     mgmode_EntrantsGet(D_800CE298_main[2]);
-    for (i = 0; i < mgmode_RouletteNextData3; i++) {
-        if (D_800D03FC[mgmode_RouletteNextData2[i] + 1] + 1 >= mgmode_MarksAwardData1[(&omobjlast)[4]]) {
+    for (i = 0; i < mgmode_TeamCount; i++) {
+        if (D_800D03FC[mgmode_TeamOrder[i] + 1] + 1 >= mgmode_WinGoalTbl[(&omobjlast)[4]]) {
             return 1;
         }
     }
@@ -1661,32 +1661,32 @@ void mgmode_MarksFlash(void) {
     s16 j;
 
     for (i = 0; i < 28; i++) {
-        espScaleSet(mgmode_MarksCreateData13[i], 0.0f, 0.0f);
+        espScaleSet(mgmode_MarkSprs[i], 0.0f, 0.0f);
     }
     for (i = 0; i < 4; i++) {
-        mgmode_SprSetTPLvl(mgmode_MarksCreateData11, i + 5, 0);
+        mgmode_SprSetTPLvl(mgmode_MarkBackSprs, i + 5, 0);
     }
     for (j = 0; j < 6; j++) {
         for (i = 0; i < 4; i++) {
-            mgmode_SprSetTPLvl(mgmode_MarksCreateData11, i + 5, (1.0 - j / 5.0) * 255.0);
+            mgmode_SprSetTPLvl(mgmode_MarkBackSprs, i + 5, (1.0 - j / 5.0) * 255.0);
         }
         for (i = 0; i < 28; i++) {
-            espScaleSet(mgmode_MarksCreateData13[i], 1.0 - j / 5.0, 1.0 - j / 5.0);
+            espScaleSet(mgmode_MarkSprs[i], 1.0 - j / 5.0, 1.0 - j / 5.0);
         }
         HuPrcVSleep();
     }
     for (j = 0; j < 6; j++) {
         for (i = 0; i < 4; i++) {
-            mgmode_SprSetTPLvl(mgmode_MarksCreateData11, i + 1, (1.0 - j / 5.0) * 255.0);
+            mgmode_SprSetTPLvl(mgmode_MarkBackSprs, i + 1, (1.0 - j / 5.0) * 255.0);
         }
-        mgmode_SprSetTPLvl(mgmode_MarksCreateData11, 0, (1.0 - j / 5.0) * 192.0);
+        mgmode_SprSetTPLvl(mgmode_MarkBackSprs, 0, (1.0 - j / 5.0) * 192.0);
         HuPrcVSleep();
     }
-    mgmode_SprSetKill(mgmode_MarksCreateData11);
+    mgmode_SprSetKill(mgmode_MarkBackSprs);
     for (i = 0; i < 28; i++) {
-        espKill(mgmode_MarksCreateData13[i]);
+        espKill(mgmode_MarkSprs[i]);
     }
-    HuSprKill(mgmode_MarksCreateData12);
+    HuSprKill(mgmode_MarkPicData);
 }
 
 // Shrink the chosen mini-game type's row.
@@ -1694,7 +1694,7 @@ void mgmode_RowDimA(void) {
     s16 i;
 
     for (i = 0; i < 6; i++) {
-        mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(D_800D4190_main.event + 4), 0.7f, (1.0f - i / 5.0f) * 0.7f);
+        mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(D_800D4190_main.event + 4), 0.7f, (1.0f - i / 5.0f) * 0.7f);
         HuPrcVSleep();
     }
 }
@@ -1704,7 +1704,7 @@ void mgmode_RowDimB(void) {
     s16 i;
 
     for (i = 0; i < 6; i++) {
-        mgmode_SprSetScale(mgmode_RuleSignShowData3, (s16)(((u16 *)&omobjlast)[4] + 1), 0.7f, (1.0f - i / 5.0f) * 0.7f);
+        mgmode_SprSetScale(mgmode_RuleSignSprs, (s16)(((u16 *)&omobjlast)[4] + 1), 0.7f, (1.0f - i / 5.0f) * 0.7f);
         HuPrcVSleep();
     }
 }
@@ -1727,12 +1727,12 @@ void mgmode_WinnerSparklesSet(s32 on) {
     for (g = 0; g < 4; g++) {
         for (i = 0; i < 4; i++) {
             if (g == grp[i]) {
-                for (j = 0; j < mgmode_RouletteNextData3; j++) {
-                    if (mgmode_RouletteNextData2[j] == i) {
+                for (j = 0; j < mgmode_TeamCount; j++) {
+                    if (mgmode_TeamOrder[j] == i) {
                         break;
                     }
                 }
-                if (j != mgmode_RouletteNextData3) {
+                if (j != mgmode_TeamCount) {
                     if (on) {
                         mgmode_SparklesOn(k);
                     } else {

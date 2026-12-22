@@ -1,4 +1,5 @@
 #include "common.h"
+#include "option.h"
 
 typedef struct OptWinRect {
     /* 0x00 */ f32 x;
@@ -9,39 +10,39 @@ typedef struct OptWinRect {
 typedef struct OptRecPageMsgs {
     s32 v[6];
 } OptRecPageMsgs;
-extern s32 D_8011394C_option[8];
-extern OptWinRect D_80113970_option[6];
-extern const OptRecPageMsgs D_80113D90_option;
-s32 func_801130E8_option(s32 arg0);
+extern s32 option_RecordPagesBData1[8];
+extern OptWinRect option_RecordPagesBData2[6];
+extern const OptRecPageMsgs option_RecordPagesBData3;
+s32 option_StickButtonsGet(s32 arg0);
 extern u8 D_800D09A8_main;
-extern Vec D_801136F4_option;
-extern Vec D_80113700_option;
-extern Vec D_8011370C_option;
-extern Vec D_80113718_option;
-extern Vec D_80113724_option;
-extern Vec D_80113730_option;
-extern Vec D_8011373C_option;
-extern Vec D_80113748_option;
-extern const Vec D_80113A80_option;
-extern const Vec D_80113A8C_option;
-extern const Vec D_80113A98_option;
-extern const Vec D_80113AA4_option;
-extern const Vec D_80113AB0_option;
-extern const Vec D_80113ABC_option;
-extern const Vec D_80113AC8_option;
-extern const Vec D_80113AD4_option;
-extern const Vec D_80113AE0_option;
-extern const Vec D_80113AEC_option;
-extern const Vec D_80113AF8_option;
-extern const Vec D_80113B04_option;
-extern const Vec D_80113B10_option;
-extern const Vec D_80113B1C_option;
-void func_80106508_option(Vec *, Vec *, Vec *);
-omObjData *func_8010737C_option(Vec *, Vec *, s32);
-u32 func_80109504_option(void);
-void func_8010FB40_option(s32, s32);
-void func_80112084_option(void);
-void func_80113338_option(s32, s32, s32, s32, u16);
+extern Vec option_MainProc1Data1;
+extern Vec option_MainProc1Data2;
+extern Vec option_MainProc1Data3;
+extern Vec option_MainProc1Data4;
+extern Vec option_MainProc1Data5;
+extern Vec option_MainProc1Data6;
+extern Vec option_MainProc1Data7;
+extern Vec option_MainProc1Data8;
+extern const Vec option_MainProc1Data9;
+extern const Vec option_MainProc1Data10;
+extern const Vec option_MainProc1Data11;
+extern const Vec option_MainProc1Data12;
+extern const Vec option_MainProc1Data13;
+extern const Vec option_MainProc1Data14;
+extern const Vec option_MainProc1Data15;
+extern const Vec option_MainProc1Data16;
+extern const Vec option_MainProc1Data17;
+extern const Vec option_MainProc1Data18;
+extern const Vec option_MainProc1Data19;
+extern const Vec option_MainProc1Data20;
+extern const Vec option_MainProc1Data21;
+extern const Vec option_MainProc1Data22;
+void option_CameraRotate(Vec *, Vec *, Vec *);
+omObjData *option_CameraEaseStart(Vec *, Vec *, s32);
+u32 option_SoundMenuShow(void);
+void option_FollowStart(s32, s32);
+void option_Scene1Create(void);
+void option_SceneModelMotionShift(s32, s32, s32, s32, u16);
 typedef struct OptRecKinds {
     u8 v[10];
 } OptRecKinds;
@@ -51,20 +52,20 @@ typedef struct OptRecGames {
 typedef struct OptRecMsgs {
     s32 v[10];
 } OptRecMsgs;
-extern OptRecKinds D_80113A08_option;
-extern OptRecGames D_80113A14_option;
-extern const OptRecMsgs D_80113A20_option;
+extern OptRecKinds option_RecordPageShowData1;
+extern OptRecGames option_RecordPageShowData2;
+extern const OptRecMsgs option_RecordPageShowData3;
 u16 GWMgRecordGet(s16);
 void espScaleSet(u16, f32, f32);
 typedef struct OptionObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s32 arg;
 } OptionObjCtl;
-extern OptionObjCtl D_801147E0_option;
-void func_80108A68_option(void);
-void func_80108AAC_option(void);
-void func_80108AF0_option(void);
-void func_8010F94C_option(void);
+extern OptionObjCtl option_Voice;
+void option_Start1(void);
+void option_Start2(void);
+void option_Start3(void);
+void option_FollowInit(void);
 void espDispOn(u16);
 void espDispOff(u16);
 void HuWinDispOn(s16);
@@ -73,62 +74,63 @@ void espPriSet(u16, s32);
 void espPosSet(u16, s16, s16);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
-omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time);
-extern s32 D_801147E8_option;
-void func_8010FF88_option(omObjData *);
-extern Process *D_80114770_option;
-void func_80108B58_option(void);
-void func_8010A66C_option(void);
-void func_8010C224_option(void);
+omObjData *option_CameraPanStart(Vec *pos, Vec *target, s32 time);
+extern s32 option_RumbleTimer;
+void option_RumbleUpdate(omObjData *);
+extern Process *option_MainProcess;
+void option_MainProc1(void);
+void option_MainProc2(void);
+void option_MainProc3(void);
 typedef struct OptionObjSlot {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ char unk_04[0x28];
 } OptionObjSlot; // sizeof 0x2C
-extern OptionObjSlot D_801147B0_option[2];
+extern OptionObjSlot option_FollowObjs[2];
 typedef struct OptionModelTurn {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
     /* 0x18 */ Vec unk18;
     /* 0x24 */ s32 model;
-    /* 0x28 */ omObjData *obj; // same as D_801147B0_option[].obj
+    /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
 } OptionModelTurn;             // sizeof 0x2C
-extern OptionModelTurn D_80114788_option[2];
+extern OptionModelTurn option_Follow[2];
 typedef struct OptionPair {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ s32 unk04;
     /* 0x08 */ s32 unk08;
     /* 0x0C */ s32 counter;
 } OptionPair;
-extern OptionPair D_80114778_option;
-void func_8010A8DC_option(s32, s32 *, s32 *);
-void func_801096E4_option(s32);
+extern OptionPair option_CursorBobState;
+void option_MenuCursorPosGetB(s32, s32 *, s32 *);
+void option_CursorBob(s32);
 s32 HuSndSeStateGet(s32);
-void func_8010FE84_option(omObjData *);
-s32 func_8011345C_option(s32 arg0);
-s32 func_80105FF8_option(Vec *, Vec *, Vec *);
-void func_80105F08_option(f32 fov);
-s32 func_80105FF8_option(Vec *pos, Vec *at, Vec *up);
-void func_80106508_option(Vec *pos, Vec *at, Vec *up);
-void func_80106B78_option(void);
-omObjData *func_8010737C_option(Vec *pos, Vec *target, s32 time);
-omObjData *func_80107758_option(Vec *pos, Vec *target, s32 time);
-omObjData *func_80107AD4_option(Vec *pos, Vec *target, s32 time);
+void option_VoiceWait(omObjData *);
+s32 option_HelpWinChoiceWait(s32 arg0);
+s32 option_CameraGet(Vec *, Vec *, Vec *);
+void option_CameraFovSet(f32 fov);
+s32 option_CameraGet(Vec *pos, Vec *at, Vec *up);
+void option_CameraRotate(Vec *pos, Vec *at, Vec *up);
+void option_CameraMoveStop(void);
+omObjData *option_CameraEaseStart(Vec *pos, Vec *target, s32 time);
+omObjData *option_CameraArcStartA(Vec *pos, Vec *target, s32 time);
+omObjData *option_CameraSwingStartA(Vec *pos, Vec *target, s32 time);
 
-const OptRecMsgs D_80113A20_option = { { 17665, 17666, 17667, 17668, 17669, 17670, 17671, 17672, 17673, 17674 } };
+const OptRecMsgs option_RecordPageShowData3 = { { 17665, 17666, 17667, 17668, 17669, 17670, 17671, 17672, 17673, 17674 } };
 
-const char D_80113A48_option[] = "%3d";
-const char D_80113A4C_option[] = "%d";
-const char D_80113A50_option[] = "%2d";
-const char D_80113A54_option[] = "%4d";
+const char option_RecordPageShowData4[] = "%3d";
+const char option_RecordPageShowData5[] = "%d";
+const char option_RecordPageShowData6[] = "%2d";
+const char option_RecordPageShowData7[] = "%4d";
 
-void func_80107F50_option(s32 arg0, s16 arg1, s16 arg2) {
+// Show a page of records and wait for the player.
+void option_RecordPageShow(s32 arg0, s16 arg1, s16 arg2) {
     s16 win[10];
     u8 buf0[32];
     u8 buf1[32];
     u8 buf2[32];
-    OptRecKinds kinds = D_80113A08_option;
-    OptRecGames games = D_80113A14_option;
-    OptRecMsgs msgs = D_80113A20_option;
+    OptRecKinds kinds = option_RecordPageShowData1;
+    OptRecGames games = option_RecordPageShowData2;
+    OptRecMsgs msgs = option_RecordPageShowData3;
     s16 spr;
     s16 esp;
     s16 cur;
@@ -168,7 +170,7 @@ void func_80107F50_option(s32 arg0, s16 arg1, s16 arg2) {
         }
         switch (kinds.v[i]) {
             case 0:
-                sprintf((char *)buf0, D_80113A48_option, rec);
+                sprintf((char *)buf0, option_RecordPageShowData4, rec);
                 HuWinInsertMesSet(win[i], (u32)buf0, 0);
                 break;
             case 1:
@@ -176,25 +178,25 @@ void func_80107F50_option(s32 arg0, s16 arg1, s16 arg2) {
             case 5:
             case 6:
             case 7:
-                sprintf((char *)buf0, D_80113A4C_option, (s16)(rec / 3600));
+                sprintf((char *)buf0, option_RecordPageShowData5, (s16)(rec / 3600));
                 HuWinInsertMesSet(win[i], (u32)buf0, 0);
                 rec = rec % 3600;
-                sprintf((char *)buf1, D_80113A50_option, (s16)(rec / 60));
+                sprintf((char *)buf1, option_RecordPageShowData6, (s16)(rec / 60));
                 if (buf1[0] == ' ') {
                     buf1[0] = '0';
                 }
                 HuWinInsertMesSet(win[i], (u32)buf1, 1);
-                sprintf((char *)buf2, D_80113A50_option, (s16)((s16)(rec % 60) / 60.0f * 100.0f));
+                sprintf((char *)buf2, option_RecordPageShowData6, (s16)((s16)(rec % 60) / 60.0f * 100.0f));
                 if (buf2[0] == ' ') {
                     buf2[0] = '0';
                 }
                 HuWinInsertMesSet(win[i], (u32)buf2, 2);
                 break;
             case 4:
-                sprintf((char *)buf0, D_80113A48_option, (s16)(rec / 100));
+                sprintf((char *)buf0, option_RecordPageShowData4, (s16)(rec / 100));
                 g = rec % 100;
                 HuWinInsertMesSet(win[i], (u32)buf0, 0);
-                sprintf((char *)buf1, D_80113A50_option, g);
+                sprintf((char *)buf1, option_RecordPageShowData6, g);
                 if (buf1[0] == ' ') {
                     buf1[0] = '0';
                 }
@@ -202,22 +204,22 @@ void func_80107F50_option(s32 arg0, s16 arg1, s16 arg2) {
                 break;
             case 3:
             case 9:
-                sprintf((char *)buf0, D_80113A4C_option, (s16)(rec / 1800));
+                sprintf((char *)buf0, option_RecordPageShowData5, (s16)(rec / 1800));
                 HuWinInsertMesSet(win[i], (u32)buf0, 0);
                 rec = rec % 1800;
-                sprintf((char *)buf1, D_80113A50_option, (s16)(rec / 30));
+                sprintf((char *)buf1, option_RecordPageShowData6, (s16)(rec / 30));
                 if (buf1[0] == ' ') {
                     buf1[0] = '0';
                 }
                 HuWinInsertMesSet(win[i], (u32)buf1, 1);
-                sprintf((char *)buf2, D_80113A50_option, (s16)((s16)(rec % 30) * 0.033333335f * 99.0f));
+                sprintf((char *)buf2, option_RecordPageShowData6, (s16)((s16)(rec % 30) * 0.033333335f * 99.0f));
                 if (buf2[0] == ' ') {
                     buf2[0] = '0';
                 }
                 HuWinInsertMesSet(win[i], (u32)buf2, 2);
                 break;
             case 8:
-                sprintf((char *)buf0, D_80113A54_option, rec);
+                sprintf((char *)buf0, option_RecordPageShowData7, rec);
                 HuWinInsertMesSet(win[i], (u32)buf0, 0);
                 break;
         }
@@ -262,58 +264,63 @@ void func_80107F50_option(s32 arg0, s16 arg1, s16 arg2) {
     HuSprKill(spr);
 }
 
-void func_80108A68_option(void) {
-    func_80108B34_option();
-    func_80112060_option();
-    D_80114770_option = omAddPrcObj(func_80108B58_option, 0x5000, 0x2000, 0);
+// Start the main process of the first screen.
+void option_Start1(void) {
+    option_TablesInit();
+    option_SceneStateInit();
+    option_MainProcess = omAddPrcObj(option_MainProc1, 0x5000, 0x2000, 0);
 }
 
-void func_80108AAC_option(void) {
-    func_80108B34_option();
-    func_80112060_option();
-    D_80114770_option = omAddPrcObj(func_8010A66C_option, 0x5000, 0x2000, 0);
+// Start the main process of the second screen.
+void option_Start2(void) {
+    option_TablesInit();
+    option_SceneStateInit();
+    option_MainProcess = omAddPrcObj(option_MainProc2, 0x5000, 0x2000, 0);
 }
 
-void func_80108AF0_option(void) {
-    func_80108B34_option();
-    func_80112060_option();
-    D_80114770_option = omAddPrcObj(func_8010C224_option, 0x5000, 0x2000, 0);
+// Start the main process of the third screen.
+void option_Start3(void) {
+    option_TablesInit();
+    option_SceneStateInit();
+    option_MainProcess = omAddPrcObj(option_MainProc3, 0x5000, 0x2000, 0);
 }
 
-void func_80108B34_option(void) {
-    func_8010F94C_option();
-    func_8010FDF4_option();
+// Clear the menu tables and the sound state.
+void option_TablesInit(void) {
+    option_FollowInit();
+    option_VoiceClear();
 }
 
-const Vec D_80113A80_option = { 0.0f, 271.19f, 1191.11f };
+const Vec option_MainProc1Data9 = { 0.0f, 271.19f, 1191.11f };
 
-const Vec D_80113A8C_option = { 0.0f, 228.72f, -550.0f };
+const Vec option_MainProc1Data10 = { 0.0f, 228.72f, -550.0f };
 
-const Vec D_80113A98_option = { 0.0f, 1.0f, 0.0f };
+const Vec option_MainProc1Data11 = { 0.0f, 1.0f, 0.0f };
 
-const Vec D_80113AA4_option = { 0.0f, 271.19f, 350.0f };
+const Vec option_MainProc1Data12 = { 0.0f, 271.19f, 350.0f };
 
-const Vec D_80113AB0_option = { -535.0f, 228.72f, -550.0f };
+const Vec option_MainProc1Data13 = { -535.0f, 228.72f, -550.0f };
 
-const Vec D_80113ABC_option = { 0.0f, 228.72f, 350.0f };
+const Vec option_MainProc1Data14 = { 0.0f, 228.72f, 350.0f };
 
-const Vec D_80113AC8_option = { -160.0f, 228.72f, 50.0f };
+const Vec option_MainProc1Data15 = { -160.0f, 228.72f, 50.0f };
 
-const Vec D_80113AD4_option = { 450.0f, 228.72f, 1191.11f };
+const Vec option_MainProc1Data16 = { 450.0f, 228.72f, 1191.11f };
 
-const Vec D_80113AE0_option = { 535.0f, 228.72f, -550.0f };
+const Vec option_MainProc1Data17 = { 535.0f, 228.72f, -550.0f };
 
-const Vec D_80113AEC_option = { 160.0f, 228.72f, 50.0f };
+const Vec option_MainProc1Data18 = { 160.0f, 228.72f, 50.0f };
 
-const Vec D_80113AF8_option = { -450.0f, 228.72f, 1191.11f };
+const Vec option_MainProc1Data19 = { -450.0f, 228.72f, 1191.11f };
 
-const Vec D_80113B04_option = { 0.0f, 410.0f, -550.0f };
+const Vec option_MainProc1Data20 = { 0.0f, 410.0f, -550.0f };
 
-const Vec D_80113B10_option = { 0.0f, 228.72f, 50.0f };
+const Vec option_MainProc1Data21 = { 0.0f, 228.72f, 50.0f };
 
-const Vec D_80113B1C_option = { 0.0f, 228.72f, 1191.11f };
+const Vec option_MainProc1Data22 = { 0.0f, 228.72f, 1191.11f };
 
-void func_80108B58_option(void) {
+// Run the first screen.
+void option_MainProc1(void) {
     Vec pos;
     Vec target;
     Vec v38, v48, v58;
@@ -326,148 +333,148 @@ void func_80108B58_option(void) {
 
     ret = 1;
     Hu3DBGColorSet(0, 0x40, 0x40);
-    func_80112084_option();
-    func_8010FB40_option(0, 9);
-    func_8010FB40_option(1, 10);
+    option_Scene1Create();
+    option_FollowStart(0, 9);
+    option_FollowStart(1, 10);
     switch (omovlevtno) {
         case 0:
             HuAudSubSeqPlay(7);
             WipeCreateIn(11, 16);
-            pos = D_80113A80_option;
-            target = D_80113A8C_option;
-            v38 = D_80113A98_option;
-            func_80106508_option(&pos, &target, &v38);
-            v48 = D_80113AA4_option;
-            v58 = D_80113A8C_option;
-            func_8010737C_option(&v48, &v58, 45);
+            pos = option_MainProc1Data9;
+            target = option_MainProc1Data10;
+            v38 = option_MainProc1Data11;
+            option_CameraRotate(&pos, &target, &v38);
+            v48 = option_MainProc1Data12;
+            v58 = option_MainProc1Data10;
+            option_CameraEaseStart(&v48, &v58, 45);
             HuPrcSleep(45);
             break;
         case 1:
             HuAudSubSeqPlay(7);
             WipeColorSet(0xFF, 0xFF, 0xFF);
             WipeCreateIn(11, 16);
-            v68 = D_80113AB0_option;
-            v78 = D_80113ABC_option;
-            v88 = D_80113A98_option;
-            func_80106508_option(&v68, &v78, &v88);
-            v98 = D_80113AC8_option;
-            vA8 = D_80113AD4_option;
-            func_80107AD4_option(&v98, &vA8, 46);
+            v68 = option_MainProc1Data13;
+            v78 = option_MainProc1Data14;
+            v88 = option_MainProc1Data11;
+            option_CameraRotate(&v68, &v78, &v88);
+            v98 = option_MainProc1Data15;
+            vA8 = option_MainProc1Data16;
+            option_CameraSwingStartA(&v98, &vA8, 46);
             HuPrcSleep(46);
-            vB8 = D_80113AA4_option;
-            vC8 = D_80113A8C_option;
-            func_80107758_option(&vB8, &vC8, 45);
+            vB8 = option_MainProc1Data12;
+            vC8 = option_MainProc1Data10;
+            option_CameraArcStartA(&vB8, &vC8, 45);
             HuPrcSleep(45);
             break;
         case 2:
             HuAudSubSeqPlay(7);
             WipeColorSet(0xFF, 0xFF, 0xFF);
             WipeCreateIn(11, 16);
-            vD8 = D_80113AE0_option;
-            vE8 = D_80113ABC_option;
-            vF8 = D_80113A98_option;
-            func_80106508_option(&vD8, &vE8, &vF8);
-            v108 = D_80113AEC_option;
-            v118 = D_80113AF8_option;
-            func_80107AD4_option(&v108, &v118, 46);
+            vD8 = option_MainProc1Data17;
+            vE8 = option_MainProc1Data14;
+            vF8 = option_MainProc1Data11;
+            option_CameraRotate(&vD8, &vE8, &vF8);
+            v108 = option_MainProc1Data18;
+            v118 = option_MainProc1Data19;
+            option_CameraSwingStartA(&v108, &v118, 46);
             HuPrcSleep(46);
-            v128 = D_80113AA4_option;
-            v138 = D_80113A8C_option;
-            func_80107758_option(&v128, &v138, 45);
+            v128 = option_MainProc1Data12;
+            v138 = option_MainProc1Data10;
+            option_CameraArcStartA(&v128, &v138, 45);
             HuPrcSleep(45);
             break;
         case 3:
             WipeColorSet(0xFF, 0xFF, 0xFF);
             WipeCreateIn(11, 16);
-            v148 = D_80113B04_option;
-            v158 = D_80113ABC_option;
-            v168 = D_80113A98_option;
-            func_80106508_option(&v148, &v158, &v168);
-            v178 = D_80113B10_option;
-            v188 = D_80113ABC_option;
-            func_80106F88_option(&v178, &v188, 50);
+            v148 = option_MainProc1Data20;
+            v158 = option_MainProc1Data14;
+            v168 = option_MainProc1Data11;
+            option_CameraRotate(&v148, &v158, &v168);
+            v178 = option_MainProc1Data21;
+            v188 = option_MainProc1Data14;
+            option_CameraPanStart(&v178, &v188, 50);
             HuPrcSleep(50);
-            v198 = D_80113ABC_option;
-            v1A8 = D_80113B1C_option;
-            func_8010737C_option(&v198, &v1A8, 25);
+            v198 = option_MainProc1Data14;
+            v1A8 = option_MainProc1Data22;
+            option_CameraEaseStart(&v198, &v1A8, 25);
             HuPrcSleep(25);
-            v1B8 = D_80113ABC_option;
-            v1C8 = D_80113A8C_option;
-            func_80107758_option(&v1B8, &v1C8, 35);
+            v1B8 = option_MainProc1Data14;
+            v1C8 = option_MainProc1Data10;
+            option_CameraArcStartA(&v1B8, &v1C8, 35);
             HuPrcSleep(35);
             break;
         default:
             HuAudSubSeqPlay(7);
             WipeCreateIn(11, 16);
-            v1D8 = D_80113A80_option;
-            v1E8 = D_80113A8C_option;
-            func_80107758_option(&v1D8, &v1E8, 45);
+            v1D8 = option_MainProc1Data9;
+            v1E8 = option_MainProc1Data10;
+            option_CameraArcStartA(&v1D8, &v1E8, 45);
             HuPrcSleep(16);
             break;
     }
-    sel = func_80109504_option();
-    func_801133A0_option(0);
+    sel = option_SoundMenuShow();
+    option_CursorDispOff(0);
     switch (sel) {
         case 0:
-            HuVecCopy3F(&pos, &D_801136F4_option);
+            HuVecCopy3F(&pos, &option_MainProc1Data1);
             pos.y += 20.0f;
-            HuVecCopy3F(&target, &D_80113700_option);
+            HuVecCopy3F(&target, &option_MainProc1Data2);
             target.y += 20.0f;
             HuAudFXPlay(0x2EB);
-            func_801132AC_option(0, 0);
-            func_801132E4_option(0, 0);
-            func_80113300_option(0);
-            func_80106F88_option(&pos, &target, 20);
-            func_8010FFDC_option();
+            option_SceneModelAttrSet(0, 0);
+            option_SceneModelFrameSet(0, 0);
+            option_SceneModelMotionWait(0);
+            option_CameraPanStart(&pos, &target, 20);
+            option_RumbleStart();
             WipeCreateOut(11, 20);
             HuPrcSleep(20);
             break;
         case 1:
-            HuVecCopy3F(&pos, &D_8011370C_option);
+            HuVecCopy3F(&pos, &option_MainProc1Data3);
             pos.z += 200.0f;
-            HuVecCopy3F(&target, &D_80113718_option);
-            func_80113338_option(9, 12, 0, 8, 0);
+            HuVecCopy3F(&target, &option_MainProc1Data4);
+            option_SceneModelMotionShift(9, 12, 0, 8, 0);
             HuAudFXPlay(0x2EB);
-            func_8011331C_option(0, 6, 0);
-            func_80113300_option(0);
+            option_SceneModelMotionChange(0, 6, 0);
+            option_SceneModelMotionWait(0);
             pos.z -= 200.0f;
             target.z -= 200.0f;
-            func_80106F88_option(&pos, &target, 20);
-            func_8010FFDC_option();
+            option_CameraPanStart(&pos, &target, 20);
+            option_RumbleStart();
             WipeCreateOut(11, 20);
             HuAudSeqFadeOut(20);
             HuPrcSleep(20);
             break;
         case 2:
-            HuVecCopy3F(&pos, &D_80113724_option);
+            HuVecCopy3F(&pos, &option_MainProc1Data5);
             pos.z += 200.0f;
-            HuVecCopy3F(&target, &D_80113730_option);
-            func_80113338_option(10, 11, 0, 8, 0);
+            HuVecCopy3F(&target, &option_MainProc1Data6);
+            option_SceneModelMotionShift(10, 11, 0, 8, 0);
             HuAudFXPlay(0x2EB);
-            func_8011331C_option(0, 7, 0);
-            func_801132E4_option(0, 0);
-            func_80113300_option(0);
+            option_SceneModelMotionChange(0, 7, 0);
+            option_SceneModelFrameSet(0, 0);
+            option_SceneModelMotionWait(0);
             pos.z -= 200.0f;
             target.z -= 200.0f;
-            func_80106F88_option(&pos, &target, 20);
-            func_8010FFDC_option();
+            option_CameraPanStart(&pos, &target, 20);
+            option_RumbleStart();
             WipeCreateOut(11, 20);
             HuAudSeqFadeOut(20);
             HuPrcSleep(20);
             break;
         case 3:
         case 4:
-            HuVecCopy3F(&pos, &D_8011373C_option);
-            HuVecCopy3F(&target, &D_80113748_option);
-            func_80106F88_option(&pos, &target, 30);
+            HuVecCopy3F(&pos, &option_MainProc1Data7);
+            HuVecCopy3F(&target, &option_MainProc1Data8);
+            option_CameraPanStart(&pos, &target, 30);
             HuPrcSleep(20);
-            func_80106B78_option();
+            option_CameraMoveStop();
             HuAudFXPlay(0x2E1);
-            func_801132AC_option(1, 0);
-            func_801132E4_option(1, 0);
-            func_80113300_option(1);
-            func_80106F88_option(&pos, &target, 20);
-            func_8010FFDC_option();
+            option_SceneModelAttrSet(1, 0);
+            option_SceneModelFrameSet(1, 0);
+            option_SceneModelMotionWait(1);
+            option_CameraPanStart(&pos, &target, 20);
+            option_RumbleStart();
             WipeColorSet(0xFF, 0xFF, 0xFF);
             WipeCreateOut(11, 20);
             HuAudSeqFadeOut(20);
@@ -479,8 +486,8 @@ void func_80108B58_option(void) {
             break;
     }
     ret = sel;
-    func_8010FA28_option();
-    func_8011239C_option();
+    option_FollowKill();
+    option_Scene1Kill();
     HuWinAllKill();
     omOvlKill();
     switch (ret) {
@@ -503,7 +510,7 @@ void func_80108B58_option(void) {
             omOvlReturnEx(1);
             break;
     }
-    omDelPrcObj(D_80114770_option);
+    omDelPrcObj(option_MainProcess);
     while (1) {
         HuPrcVSleep();
     }
@@ -511,15 +518,16 @@ void func_80108B58_option(void) {
 
 s32 func_800465E8_main(void);
 void func_800465F4_main(s32);
-void func_8010A3E8_option(s32, s32);
-s32 func_801130E8_option(s32);
-s32 func_80109D04_option(s32, s32);
-s32 func_80109EF4_option(s32, s32);
-omObjData *func_80107758_option(Vec *, Vec *, s32);
-void func_80109908_option(f32, f32, f32, s32 *, s32 *);
-extern Vec D_80113514_option[];
+void option_ItemScreenPosGet(s32, s32);
+s32 option_StickButtonsGet(s32);
+s32 option_ViewSelect(s32, s32);
+s32 option_ViewMoveInput(s32, s32);
+omObjData *option_CameraArcStartA(Vec *, Vec *, s32);
+void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
+extern Vec option_SoundMenuShowData1[];
 
-u32 func_80109504_option(void) {
+// Show the help text for the sound or message menu.
+u32 option_SoundMenuShow(void) {
     Vec pos;
     s32 x;
     s32 y;
@@ -531,29 +539,29 @@ u32 func_80109504_option(void) {
     sel = 0;
     if (func_800465E8_main() != 0) {
         func_800465F4_main(1);
-        func_801133BC_option(0, 0x4E00);
-        func_80113490_option(0);
-        func_80113408_option(0, 0x4E02);
+        option_HelpWinCreate(0, 0x4E00);
+        option_HelpWinMesWait(0);
+        option_HelpWinMesSet(0, 0x4E02);
     } else {
-        func_801133BC_option(0, 0x4E02);
+        option_HelpWinCreate(0, 0x4E02);
     }
-    func_80113384_option(0);
-    func_8010A3E8_option(sel, 0);
-    p = D_80113514_option;
+    option_CursorDispOn(0);
+    option_ItemScreenPosGet(sel, 0);
+    p = option_SoundMenuShowData1;
     while (TRUE) {
         btn = D_800D5558_main[0];
-        btn |= func_801130E8_option(0);
+        btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
-            ret = func_80109D04_option(sel, btn);
+            ret = option_ViewSelect(sel, btn);
             if (ret != -1) {
                 sel = ret;
                 break;
             }
         } else if (btn & 0xF00) {
-            sel = func_80109EF4_option(sel, btn);
+            sel = option_ViewMoveInput(sel, btn);
         } else if (btn & 0x4000) {
-            func_801133A0_option(0);
-            func_80113440_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinDispOff(0);
             if (sel == 2) {
                 goto copy;
             }
@@ -561,38 +569,41 @@ u32 func_80109504_option(void) {
                 if (sel >= 0) {
                 copy:
                     HuVecCopy3F(&pos, p);
-                    func_80107758_option(p - 1, &pos, 30);
+                    option_CameraArcStartA(p - 1, &pos, 30);
                     HuPrcSleep(30);
                 }
             }
             sel = 3;
-            func_80109908_option(0.0f, 100.0f, 1275.0f, &x, &y);
-            func_80112028_option(0, x, y);
-            func_80113424_option(0);
-            func_80113408_option(0, 0x4E03);
-            func_80113384_option(0);
+            option_ScreenPosGet(0.0f, 100.0f, 1275.0f, &x, &y);
+            option_SprPosSetB(0, x, y);
+            option_HelpWinDispOn(0);
+            option_HelpWinMesSet(0, 0x4E03);
+            option_CursorDispOn(0);
         }
         HuPrcVSleep();
     }
-    func_801133EC_option(0);
+    option_HelpWinKill(0);
     return sel;
 }
 
-void func_801096B8_option(s32 arg0, s32 arg1, s32 arg2) {
-    D_80114778_option.unk00 = arg1;
-    D_80114778_option.unk04 = arg2;
-    func_80112028_option(arg0, 0xA0, arg2);
+// Put a cursor somewhere and remember the place.
+void option_CursorHomeSet(s32 arg0, s32 arg1, s32 arg2) {
+    option_CursorBobState.unk00 = arg1;
+    option_CursorBobState.unk04 = arg2;
+    option_SprPosSetB(arg0, 0xA0, arg2);
 }
 
-void func_801096E4_option(s32 arg0) {
-    if (++D_80114778_option.counter >= 21) {
-        D_80114778_option.counter = 0;
+// Make a cursor move a little around its place.
+void option_CursorBob(s32 arg0) {
+    if (++option_CursorBobState.counter >= 21) {
+        option_CursorBobState.counter = 0;
     }
-    D_80114778_option.unk08 = 0;
-    func_80112028_option(arg0, D_80114778_option.unk00, D_80114778_option.unk04);
+    option_CursorBobState.unk08 = 0;
+    option_SprPosSetB(arg0, option_CursorBobState.unk00, option_CursorBobState.unk04);
 }
 
-void func_80109730_option(Vec *eye, Vec *at, Vec *up, f32 fov, Vec *p, f32 *sx, f32 *sy) {
+// Get the screen position of a point for a given camera.
+void option_ProjectPoint(Vec *eye, Vec *at, Vec *up, f32 fov, Vec *p, f32 *sx, f32 *sy) {
     f32 m[4][4];
     f32 a;
     f32 b;
@@ -621,9 +632,10 @@ void func_80109730_option(Vec *eye, Vec *at, Vec *up, f32 fov, Vec *p, f32 *sx, 
     *sy = cy * (120.0f / b) + 120.0f;
 }
 
-void func_80109730_option(Vec *, Vec *, Vec *, f32, Vec *, f32 *, f32 *);
+void option_ProjectPoint(Vec *, Vec *, Vec *, f32, Vec *, f32 *, f32 *);
 
-void func_80109908_option(f32 x, f32 y, f32 z, s32 *outX, s32 *outY) {
+// Get the screen position of a point for the game camera.
+void option_ScreenPosGet(f32 x, f32 y, f32 z, s32 *outX, s32 *outY) {
     Vec pos;
     f32 sx;
     f32 sy;
@@ -633,12 +645,13 @@ void func_80109908_option(f32 x, f32 y, f32 z, s32 *outX, s32 *outY) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    func_80109730_option(&cam->pos, &cam->at, &cam->up, cam->fov[0], &pos, &sx, &sy);
+    option_ProjectPoint(&cam->pos, &cam->at, &cam->up, cam->fov[0], &pos, &sx, &sy);
     *outX = sx;
     *outY = sy;
 }
 
-void func_8010998C_option(Vec *eye, Vec *at, Vec *up, f32 x, f32 y, f32 z, s32 *outX, s32 *outY) {
+// Get the screen position of a point for a camera given by its vectors.
+void option_ScreenPosGetFrom(Vec *eye, Vec *at, Vec *up, f32 x, f32 y, f32 z, s32 *outX, s32 *outY) {
     Vec pos;
     f32 sx;
     f32 sy;
@@ -646,13 +659,14 @@ void func_8010998C_option(Vec *eye, Vec *at, Vec *up, f32 x, f32 y, f32 z, s32 *
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    func_80109730_option(eye, at, up, gCameraList->fov[0], &pos, &sx, &sy);
+    option_ProjectPoint(eye, at, up, gCameraList->fov[0], &pos, &sx, &sy);
     *outX = sx;
     *outY = sy;
 }
 
-void func_80112028_option(s32, s32, s32);
-void func_80109A0C_option(s32 spr, Vec *from, Vec *to, s32 n) {
+void option_SprPosSetB(s32, s32, s32);
+// Move a sprite along a line in the scene.
+void option_SprPathMove3D(s32 spr, Vec *from, Vec *to, s32 n) {
     s32 sx;
     s32 sy;
     f32 f[2];
@@ -661,33 +675,35 @@ void func_80109A0C_option(s32 spr, Vec *from, Vec *to, s32 n) {
     s32 i;
 
     for (i = 0; i <= n; i++) {
-        func_80109908_option(from->x, from->y, from->z, &sx, &sy);
+        option_ScreenPosGet(from->x, from->y, from->z, &sx, &sy);
         f[0] = sx;
         f[1] = sy;
-        func_80109908_option(to->x, to->y, to->z, &sx, &sy);
+        option_ScreenPosGet(to->x, to->y, to->z, &sx, &sy);
         g[0] = sx;
         g[1] = sy;
         t = (1.0f / n) * i;
-        func_80112028_option(spr, t * (g[0] - f[0]) + f[0], t * (g[1] - f[1]) + f[1]);
+        option_SprPosSetB(spr, t * (g[0] - f[0]) + f[0], t * (g[1] - f[1]) + f[1]);
         HuPrcVSleep();
     }
-    func_80112028_option(spr, g[0], g[1]);
+    option_SprPosSetB(spr, g[0], g[1]);
 }
 
-void func_80112028_option(s32, s32, s32);
-void func_80109B7C_option(s32 spr, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
+void option_SprPosSetB(s32, s32, s32);
+// Slide a sprite between two screen points.
+void option_SprMove(s32 spr, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
     s32 i;
     f32 t;
 
     for (i = 0; i <= n; i++) {
         t = (1.0f / n) * i;
-        func_80112028_option(spr, x0 + t * (x1 - x0), y0 + t * (y1 - y0));
+        option_SprPosSetB(spr, x0 + t * (x1 - x0), y0 + t * (y1 - y0));
         HuPrcVSleep();
     }
-    func_80112028_option(spr, x1, y1);
+    option_SprPosSetB(spr, x1, y1);
 }
 
-void func_80109CB0_option(s32 mode, s32 *x, s32 *y) {
+// Get the cursor position of a menu entry.
+void option_MenuCursorPosGetA(s32 mode, s32 *x, s32 *y) {
     s32 posX = 160;
     s32 posY = 120;
 
@@ -713,49 +729,50 @@ void func_80109CB0_option(s32 mode, s32 *x, s32 *y) {
     *y = posY;
 }
 
-s32 func_80109D04_option(s32 sel, s32 btn) {
+// Point the camera at the chosen item.
+s32 option_ViewSelect(s32 sel, s32 btn) {
     switch (sel) {
         case 0:
-            func_801133A0_option(0);
-            func_80113440_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinDispOff(0);
             {
                 Vec pos = { 0.0f, 430.0f, -150.0f };
                 Vec at = { 0.0f, 430.0f, -550.0f };
 
-                func_8010737C_option(&pos, &at, 30);
-                func_80113338_option(9, 11, 0, 8, 0);
-                func_80113338_option(10, 12, 0, 8, 0);
+                option_CameraEaseStart(&pos, &at, 30);
+                option_SceneModelMotionShift(9, 11, 0, 8, 0);
+                option_SceneModelMotionShift(10, 12, 0, 8, 0);
                 HuPrcSleep(30);
             }
             break;
         case 1:
-            func_801133A0_option(0);
-            func_80113440_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinDispOff(0);
             {
                 Vec pos = { -535.0f, 128.72f, -150.0f };
                 Vec at = { -535.0f, 78.72f, -550.0f };
 
-                func_8010737C_option(&pos, &at, 20);
+                option_CameraEaseStart(&pos, &at, 20);
                 HuPrcSleep(20);
             }
             break;
         case 2:
-            func_801133A0_option(0);
-            func_80113440_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinDispOff(0);
             {
                 Vec pos = { 535.0f, 128.72f, -150.0f };
                 Vec at = { 535.0f, 78.72f, -550.0f };
 
-                func_8010737C_option(&pos, &at, 20);
+                option_CameraEaseStart(&pos, &at, 20);
                 HuPrcSleep(20);
             }
             break;
         case 3:
-            func_801133A0_option(0);
-            func_80113408_option(0, 0x4E04);
-            if (func_8011345C_option(0)) {
-                func_80113408_option(0, 0x4E03);
-                func_80113384_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinMesSet(0, 0x4E04);
+            if (option_HelpWinChoiceWait(0)) {
+                option_HelpWinMesSet(0, 0x4E03);
+                option_CursorDispOn(0);
                 return -1;
             }
             sel = 3;
@@ -771,112 +788,113 @@ s32 func_80109D04_option(s32 sel, s32 btn) {
     return sel;
 }
 
-extern Vec D_8011376C_option[];
-extern Vec D_80113778_option;
-extern Vec D_80113784_option;
-extern Vec D_80113790_option;
-extern Vec D_8011379C_option[];
-extern Vec D_801137B4_option[];
-extern Vec D_801137CC_option[];
-extern Vec D_801137E4_option[];
-void func_80109908_option(f32, f32, f32, s32 *, s32 *);
-void func_8010998C_option(Vec *, Vec *, Vec *, f32, f32, f32, s32 *, s32 *);
+extern Vec option_ViewMoveInputData1[];
+extern Vec option_ViewMoveInputData2;
+extern Vec option_ViewMoveInputData3;
+extern Vec option_ViewMoveInputData4;
+extern Vec option_ViewMoveInputData5[];
+extern Vec option_ViewMoveInputData6[];
+extern Vec option_ViewMoveInputData7[];
+extern Vec option_ViewMoveInputData8[];
+void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
+void option_ScreenPosGetFrom(Vec *, Vec *, Vec *, f32, f32, f32, s32 *, s32 *);
 
-s32 func_80109EF4_option(s32 state, s32 btn) {
+// Handle left and right presses between the views.
+s32 option_ViewMoveInput(s32 state, s32 btn) {
     Vec base;
     s32 x;
     s32 y;
     s32 w;
     s32 h;
 
-    base = D_80113A98_option;
+    base = option_MainProc1Data11;
     switch (state) {
         case 0:
             if (btn & 0x200) {
                 state = 1;
-                func_80107758_option(&D_801137CC_option[0], &D_801137CC_option[1], 7);
-                func_80113368_option(0, &x, &y);
-                func_8010998C_option(&D_801137CC_option[0], &D_801137CC_option[1], &base, D_80113778_option.x, D_80113778_option.y, D_80113778_option.z, &w, &h);
-                func_80109B7C_option(0, x, y, w, h, 7);
-                func_80113408_option(0, 0x4E01);
+                option_CameraArcStartA(&option_ViewMoveInputData7[0], &option_ViewMoveInputData7[1], 7);
+                option_CursorPosGet(0, &x, &y);
+                option_ScreenPosGetFrom(&option_ViewMoveInputData7[0], &option_ViewMoveInputData7[1], &base, option_ViewMoveInputData2.x, option_ViewMoveInputData2.y, option_ViewMoveInputData2.z, &w, &h);
+                option_SprMove(0, x, y, w, h, 7);
+                option_HelpWinMesSet(0, 0x4E01);
             } else if (btn & 0x100) {
                 state = 2;
-                func_80107758_option(&D_801137E4_option[0], &D_801137E4_option[1], 7);
-                func_80113368_option(0, &x, &y);
-                func_8010998C_option(&D_801137E4_option[0], &D_801137E4_option[1], &base, D_80113784_option.x, D_80113784_option.y, D_80113784_option.z, &w, &h);
-                func_80109B7C_option(0, x, y, w, h, 7);
-                func_80113408_option(0, 0x4E01);
+                option_CameraArcStartA(&option_ViewMoveInputData8[0], &option_ViewMoveInputData8[1], 7);
+                option_CursorPosGet(0, &x, &y);
+                option_ScreenPosGetFrom(&option_ViewMoveInputData8[0], &option_ViewMoveInputData8[1], &base, option_ViewMoveInputData3.x, option_ViewMoveInputData3.y, option_ViewMoveInputData3.z, &w, &h);
+                option_SprMove(0, x, y, w, h, 7);
+                option_HelpWinMesSet(0, 0x4E01);
             }
             break;
         case 1:
             if (btn & 0x200) {
                 state = 3;
-                func_80107758_option(&D_801137B4_option[0], &D_801137B4_option[1], 0x14);
-                func_801133A0_option(0);
-                func_80113440_option(0);
+                option_CameraArcStartA(&option_ViewMoveInputData6[0], &option_ViewMoveInputData6[1], 0x14);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                func_80109908_option(D_80113790_option.x, D_80113790_option.y, D_80113790_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113258_option(0);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E03);
+                option_ScreenPosGet(option_ViewMoveInputData4.x, option_ViewMoveInputData4.y, option_ViewMoveInputData4.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_SceneModelDispOn(0);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E03);
             } else if (btn & 0x100) {
                 state = 0;
-                func_80107758_option(&D_8011379C_option[0], &D_8011379C_option[1], 7);
-                func_80113368_option(0, &x, &y);
-                func_8010998C_option(&D_8011379C_option[0], &D_8011379C_option[1], &base, D_8011376C_option[0].x, D_8011376C_option[0].y, D_8011376C_option[0].z, &w, &h);
-                func_80109B7C_option(0, x, y, w, h, 7);
-                func_80113408_option(0, 0x4E02);
+                option_CameraArcStartA(&option_ViewMoveInputData5[0], &option_ViewMoveInputData5[1], 7);
+                option_CursorPosGet(0, &x, &y);
+                option_ScreenPosGetFrom(&option_ViewMoveInputData5[0], &option_ViewMoveInputData5[1], &base, option_ViewMoveInputData1[0].x, option_ViewMoveInputData1[0].y, option_ViewMoveInputData1[0].z, &w, &h);
+                option_SprMove(0, x, y, w, h, 7);
+                option_HelpWinMesSet(0, 0x4E02);
             }
             break;
         case 2:
             if (btn & 0x200) {
                 state = 0;
-                func_80107758_option(&D_8011379C_option[0], &D_8011379C_option[1], 7);
-                func_80113368_option(0, &x, &y);
-                func_8010998C_option(&D_8011379C_option[0], &D_8011379C_option[1], &base, D_8011376C_option[0].x, D_8011376C_option[0].y, D_8011376C_option[0].z, &w, &h);
-                func_80109B7C_option(0, x, y, w, h, 7);
-                func_80113408_option(0, 0x4E02);
+                option_CameraArcStartA(&option_ViewMoveInputData5[0], &option_ViewMoveInputData5[1], 7);
+                option_CursorPosGet(0, &x, &y);
+                option_ScreenPosGetFrom(&option_ViewMoveInputData5[0], &option_ViewMoveInputData5[1], &base, option_ViewMoveInputData1[0].x, option_ViewMoveInputData1[0].y, option_ViewMoveInputData1[0].z, &w, &h);
+                option_SprMove(0, x, y, w, h, 7);
+                option_HelpWinMesSet(0, 0x4E02);
             } else if (btn & 0x100) {
                 state = 3;
-                func_80107758_option(&D_801137B4_option[0], &D_801137B4_option[1], 0x14);
-                func_801133A0_option(0);
-                func_80113440_option(0);
+                option_CameraArcStartA(&option_ViewMoveInputData6[0], &option_ViewMoveInputData6[1], 0x14);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                func_80109908_option(D_80113790_option.x, D_80113790_option.y, D_80113790_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113258_option(0);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E03);
+                option_ScreenPosGet(option_ViewMoveInputData4.x, option_ViewMoveInputData4.y, option_ViewMoveInputData4.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_SceneModelDispOn(0);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E03);
             }
             break;
         case 3:
             if (btn & 0x200) {
                 state = 2;
-                func_80107758_option(&D_801137E4_option[0], &D_801137E4_option[1], 0x14);
-                func_801133A0_option(0);
-                func_80113440_option(0);
-                func_8011323C_option(0);
+                option_CameraArcStartA(&option_ViewMoveInputData8[0], &option_ViewMoveInputData8[1], 0x14);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
+                option_SceneModelDispOff(0);
                 HuPrcSleep(0x14);
-                func_80109908_option(D_80113784_option.x, D_80113784_option.y, D_80113784_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E01);
+                option_ScreenPosGet(option_ViewMoveInputData3.x, option_ViewMoveInputData3.y, option_ViewMoveInputData3.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E01);
             } else if (btn & 0x100) {
                 state = 1;
-                func_80107758_option(&D_801137CC_option[0], &D_801137CC_option[1], 0x14);
-                func_801133A0_option(0);
-                func_80113440_option(0);
-                func_8011323C_option(0);
+                option_CameraArcStartA(&option_ViewMoveInputData7[0], &option_ViewMoveInputData7[1], 0x14);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
+                option_SceneModelDispOff(0);
                 HuPrcSleep(0x14);
-                func_80109908_option(D_80113778_option.x, D_80113778_option.y, D_80113778_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E01);
+                option_ScreenPosGet(option_ViewMoveInputData2.x, option_ViewMoveInputData2.y, option_ViewMoveInputData2.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E01);
             }
             break;
         case 4:
@@ -885,7 +903,8 @@ s32 func_80109EF4_option(s32 state, s32 btn) {
     return state;
 }
 
-void func_8010A3E8_option(s32 sel, s32 unused) {
+// Get the screen position of an item.
+void option_ItemScreenPosGet(s32 sel, s32 unused) {
     s32 x;
     s32 y;
     s32 i;
@@ -905,18 +924,19 @@ void func_8010A3E8_option(s32 sel, s32 unused) {
             i = 3;
             break;
     }
-    func_80109908_option(D_8011376C_option[i].x, D_8011376C_option[i].y, D_8011376C_option[i].z, &x, &y);
-    func_80112028_option(0, x, y);
+    option_ScreenPosGet(option_ViewMoveInputData1[i].x, option_ViewMoveInputData1[i].y, option_ViewMoveInputData1[i].z, &x, &y);
+    option_SprPosSetB(0, x, y);
 }
 
-s32 func_801130E8_option(s32);
-s32 func_8010AF54_option(s32, s32);
-s32 func_8010A940_option(s32, s32);
-void func_8010B654_option(s32, s32);
-extern Vec D_801135E0_option[];
-extern Vec D_801135F8_option[];
+s32 option_StickButtonsGet(s32);
+s32 option_RoomItemExec(s32, s32);
+s32 option_RoomMoveInput(s32, s32);
+void option_MenuCursorSet(s32, s32);
+extern Vec option_MenuLoop2Data1[];
+extern Vec option_MenuLoop2Data2[];
 
-s32 func_8010A498_option(void) {
+// Run the menu of the second screen and return the choice.
+s32 option_MenuLoop2(void) {
     Vec pos;
     Vec at;
     s32 btn;
@@ -924,118 +944,119 @@ s32 func_8010A498_option(void) {
     s32 ret;
 
     sel = 0;
-    func_80105F08_option(41.539f);
-    func_801133BC_option(0, 0x4E05);
-    func_80113490_option(0);
-    func_80113408_option(0, 0x4E06);
-    func_80113384_option(0);
-    func_8010B654_option(0, 0);
+    option_CameraFovSet(41.539f);
+    option_HelpWinCreate(0, 0x4E05);
+    option_HelpWinMesWait(0);
+    option_HelpWinMesSet(0, 0x4E06);
+    option_CursorDispOn(0);
+    option_MenuCursorSet(0, 0);
     while (TRUE) {
         btn = D_800D5558_main[0];
-        btn |= func_801130E8_option(0);
+        btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
-            ret = func_8010AF54_option(sel, btn);
+            ret = option_RoomItemExec(sel, btn);
             if (ret != -1) {
                 sel = ret;
                 break;
             }
         } else if (btn & 0xF00) {
-            sel = func_8010A940_option(sel, btn);
+            sel = option_RoomMoveInput(sel, btn);
         } else if (btn & 0x4000) {
-            func_801133A0_option(0);
-            func_80113440_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinDispOff(0);
             switch (sel) {
                 case 0:
                 case 1:
                 case 2:
                     sel = 4;
-                    HuVecCopy3F(&pos, &D_801135E0_option[0]);
-                    HuVecCopy3F(&at, &D_801135E0_option[1]);
-                    func_80107758_option(&pos, &at, 20);
+                    HuVecCopy3F(&pos, &option_MenuLoop2Data1[0]);
+                    HuVecCopy3F(&at, &option_MenuLoop2Data1[1]);
+                    option_CameraArcStartA(&pos, &at, 20);
                     HuPrcSleep(20);
                     break;
                 case 3:
                     sel = 5;
-                    HuVecCopy3F(&pos, &D_801135F8_option[0]);
-                    HuVecCopy3F(&at, &D_801135F8_option[1]);
-                    func_80107758_option(&pos, &at, 20);
+                    HuVecCopy3F(&pos, &option_MenuLoop2Data2[0]);
+                    HuVecCopy3F(&at, &option_MenuLoop2Data2[1]);
+                    option_CameraArcStartA(&pos, &at, 20);
                     HuPrcSleep(20);
                     break;
                 case 4:
                 case 5:
                     break;
             }
-            func_80113424_option(0);
-            func_80113408_option(0, 0x4E0B);
-            func_80113384_option(0);
+            option_HelpWinDispOn(0);
+            option_HelpWinMesSet(0, 0x4E0B);
+            option_CursorDispOn(0);
         }
-        func_8010B654_option(sel, btn);
+        option_MenuCursorSet(sel, btn);
         HuPrcVSleep();
     }
-    func_801133EC_option(0);
+    option_HelpWinKill(0);
     return sel;
 }
 
-s32 func_8010A498_option(void);
-void func_80112A44_option(void);
-void func_8010FFDC_option(void);
-extern Vec D_801137FC_option;
-extern Vec D_80113808_option;
-extern Vec D_80113814_option;
-extern Vec D_80113820_option;
+s32 option_MenuLoop2(void);
+void option_Scene2Kill(void);
+void option_RumbleStart(void);
+extern Vec option_MainProc2Data1;
+extern Vec option_MainProc2Data2;
+extern Vec option_MainProc2Data3;
+extern Vec option_MainProc2Data4;
 
-void func_8010A66C_option(void) {
+// Run the second screen.
+void option_MainProc2(void) {
     Vec pos;
     Vec at;
     s32 sel;
     s32 ret;
 
     Hu3DBGColorSet(0, 0x40, 0x40);
-    func_801123D8_option();
+    option_Scene2Create();
     HuAudSeqPlay(0x4A);
     WipeCreateIn(11, 16);
     HuPrcSleep(16);
-    sel = func_8010A498_option();
-    func_801133A0_option(0);
+    sel = option_MenuLoop2();
+    option_CursorDispOff(0);
     switch (sel) {
         case 4:
-            HuVecCopy3F(&pos, &D_801137FC_option);
-            HuVecCopy3F(&at, &D_80113808_option);
+            HuVecCopy3F(&pos, &option_MainProc2Data1);
+            HuVecCopy3F(&at, &option_MainProc2Data2);
             pos.z -= 200.0f;
-            func_80106F88_option(&pos, &at, 20);
+            option_CameraPanStart(&pos, &at, 20);
             HuPrcSleep(20);
             HuAudFXPlay(0x2EB);
-            func_801132AC_option(1, 0);
-            func_801132E4_option(1, 0);
-            func_80113300_option(1);
+            option_SceneModelAttrSet(1, 0);
+            option_SceneModelFrameSet(1, 0);
+            option_SceneModelMotionWait(1);
             pos.z += 200.0f;
-            func_80106F88_option(&pos, &at, 20);
+            option_CameraPanStart(&pos, &at, 20);
         case 0:
         case 1:
         case 2:
         case 3:
             ret = sel;
-            func_8010FFDC_option();
+            option_RumbleStart();
             WipeColorSet(255, 255, 255);
             WipeCreateOut(11, 20);
             HuAudSeqFadeOut(20);
             HuPrcSleep(20);
             break;
         case 5:
-            HuVecCopy3F(&pos, &D_80113814_option);
-            HuVecCopy3F(&at, &D_80113820_option);
+            HuVecCopy3F(&pos, &option_MainProc2Data3);
+            HuVecCopy3F(&at, &option_MainProc2Data4);
             pos.z -= 200.0f;
-            func_80106F88_option(&pos, &at, 20);
+            option_CameraPanStart(&pos, &at, 20);
             HuPrcSleep(20);
             HuAudFXPlay(0x2EB);
-            func_801132AC_option(1, 0);
-            func_8011331C_option(1, 12, 0);
-            func_801132E4_option(1, 0);
-            func_80113300_option(1);
+            option_SceneModelAttrSet(1, 0);
+            option_SceneModelMotionChange(1, 12, 0);
+            option_SceneModelFrameSet(1, 0);
+            option_SceneModelMotionWait(1);
             pos.z += 200.0f;
-            func_80106F88_option(&pos, &at, 20);
+            option_CameraPanStart(&pos, &at, 20);
             ret = sel;
-            func_8010FFDC_option();
+            option_RumbleStart();
             WipeColorSet(255, 255, 255);
             WipeCreateOut(11, 20);
             HuAudSeqFadeOut(20);
@@ -1050,7 +1071,7 @@ void func_8010A66C_option(void) {
             break;
     }
     ret = sel;
-    func_80112A44_option();
+    option_Scene2Kill();
     HuWinAllKill();
     omOvlKill();
     switch (ret) {
@@ -1072,13 +1093,14 @@ void func_8010A66C_option(void) {
             omOvlReturnEx(1);
             break;
     }
-    omDelPrcObj(D_80114770_option);
+    omDelPrcObj(option_MainProcess);
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_8010A8DC_option(s32 mode, s32 *x, s32 *y) {
+// Get the cursor position of an entry.
+void option_MenuCursorPosGetB(s32 mode, s32 *x, s32 *y) {
     s32 posX = 160;
     s32 posY = 120;
 
@@ -1113,18 +1135,19 @@ void func_8010A8DC_option(s32 mode, s32 *x, s32 *y) {
     *y = posY;
 }
 
-extern Vec D_80113580_option[];
-void func_80109B7C_option(s32, s32, s32, s32, s32, s32);
-void func_80113368_option(s32 arg0, s32 *arg1, s32 *arg2);
-void func_80113408_option(s32 arg0, u32 arg1);
-void func_8011323C_option(s32 arg0);
-void func_80113258_option(s32 arg0);
-void func_801133A0_option(s32 arg0);
-void func_80113440_option(s32 arg0);
-void func_80113384_option(s32 arg0);
-void func_80113424_option(s32 arg0);
+extern Vec option_RoomMoveInputData1[];
+void option_SprMove(s32, s32, s32, s32, s32, s32);
+void option_CursorPosGet(s32 arg0, s32 *arg1, s32 *arg2);
+void option_HelpWinMesSet(s32 arg0, u32 arg1);
+void option_SceneModelDispOff(s32 arg0);
+void option_SceneModelDispOn(s32 arg0);
+void option_CursorDispOff(s32 arg0);
+void option_HelpWinDispOff(s32 arg0);
+void option_CursorDispOn(s32 arg0);
+void option_HelpWinDispOn(s32 arg0);
 
-s32 func_8010A940_option(s32 mode, s32 btn) {
+// Handle moving between the places in the room.
+s32 option_RoomMoveInput(s32 mode, s32 btn) {
     Vec pos;
     Vec at;
     s32 x;
@@ -1137,144 +1160,144 @@ s32 func_8010A940_option(s32 mode, s32 btn) {
         case 0:
             if (btn & 0x200) {
                 mode = 2;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[4]);
                 HuVecCopy3F(&at, &p[5]);
-                func_80107758_option(&pos, &at, 8);
-                func_80113258_option(6);
-                func_80113258_option(7);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(2, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 8);
-                func_80113408_option(0, 0x4E0A);
+                option_CameraArcStartA(&pos, &at, 8);
+                option_SceneModelDispOn(6);
+                option_SceneModelDispOn(7);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(2, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 8);
+                option_HelpWinMesSet(0, 0x4E0A);
             } else if (btn & 0x100) {
                 mode = 3;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[6]);
                 HuVecCopy3F(&at, &p[7]);
-                func_80107758_option(&pos, &at, 8);
-                func_80113258_option(6);
-                func_80113258_option(7);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(3, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 8);
-                func_80113408_option(0, 0x4E09);
+                option_CameraArcStartA(&pos, &at, 8);
+                option_SceneModelDispOn(6);
+                option_SceneModelDispOn(7);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(3, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 8);
+                option_HelpWinMesSet(0, 0x4E09);
             }
             break;
         case 2:
             if (btn & 0x200) {
                 mode = 4;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[8]);
                 HuVecCopy3F(&at, &p[9]);
-                func_80107758_option(&pos, &at, 20);
-                func_801133A0_option(0);
-                func_80113440_option(0);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(4, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 20);
+                option_CameraArcStartA(&pos, &at, 20);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(4, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E0B);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E0B);
             } else if (btn & 0x100) {
                 mode = 0;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[0]);
                 HuVecCopy3F(&at, &p[1]);
-                func_80107758_option(&pos, &at, 8);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(0, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 8);
-                func_80113408_option(0, 0x4E06);
-                func_8011323C_option(6);
-                func_8011323C_option(7);
+                option_CameraArcStartA(&pos, &at, 8);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(0, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 8);
+                option_HelpWinMesSet(0, 0x4E06);
+                option_SceneModelDispOff(6);
+                option_SceneModelDispOff(7);
             }
             break;
         case 3:
             if (btn & 0x200) {
                 mode = 0;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[0]);
                 HuVecCopy3F(&at, &p[1]);
-                func_80107758_option(&pos, &at, 8);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(0, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 8);
-                func_80113408_option(0, 0x4E06);
-                func_8011323C_option(6);
-                func_8011323C_option(7);
+                option_CameraArcStartA(&pos, &at, 8);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(0, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 8);
+                option_HelpWinMesSet(0, 0x4E06);
+                option_SceneModelDispOff(6);
+                option_SceneModelDispOff(7);
             } else if (btn & 0x100) {
                 mode = 5;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[10]);
                 HuVecCopy3F(&at, &p[11]);
-                func_80107758_option(&pos, &at, 20);
-                func_801133A0_option(0);
-                func_80113440_option(0);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(5, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 20);
+                option_CameraArcStartA(&pos, &at, 20);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(5, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E0B);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E0B);
             }
             break;
         case 4:
             if (btn & 0x200) {
                 mode = 5;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[10]);
                 HuVecCopy3F(&at, &p[11]);
-                func_80107758_option(&pos, &at, 8);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(5, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 8);
-                func_80113408_option(0, 0x4E0B);
+                option_CameraArcStartA(&pos, &at, 8);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(5, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 8);
+                option_HelpWinMesSet(0, 0x4E0B);
             } else if (btn & 0x100) {
                 mode = 2;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[4]);
                 HuVecCopy3F(&at, &p[5]);
-                func_80107758_option(&pos, &at, 20);
-                func_801133A0_option(0);
-                func_80113440_option(0);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(2, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 20);
+                option_CameraArcStartA(&pos, &at, 20);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(2, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E0A);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E0A);
             }
             break;
         case 5:
             if (btn & 0x200) {
                 mode = 3;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[6]);
                 HuVecCopy3F(&at, &p[7]);
-                func_80107758_option(&pos, &at, 20);
-                func_801133A0_option(0);
-                func_80113440_option(0);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(3, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 20);
+                option_CameraArcStartA(&pos, &at, 20);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(3, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 20);
                 HuPrcSleep(12);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E09);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E09);
             } else if (btn & 0x100) {
                 mode = 4;
-                p = D_80113580_option;
+                p = option_RoomMoveInputData1;
                 HuVecCopy3F(&pos, &p[8]);
                 HuVecCopy3F(&at, &p[9]);
-                func_80107758_option(&pos, &at, 8);
-                func_80113368_option(0, &x, &y);
-                func_8010A8DC_option(4, &tx, &ty);
-                func_80109B7C_option(0, x, y, tx, ty, 8);
-                func_80113408_option(0, 0x4E0B);
+                option_CameraArcStartA(&pos, &at, 8);
+                option_CursorPosGet(0, &x, &y);
+                option_MenuCursorPosGetB(4, &tx, &ty);
+                option_SprMove(0, x, y, tx, ty, 8);
+                option_HelpWinMesSet(0, 0x4E0B);
             }
             break;
     }
@@ -1283,15 +1306,16 @@ s32 func_8010A940_option(s32 mode, s32 btn) {
 
 void RepeatVibrator(s32, s32, s32, s32);
 void SLWriteCommonBlock(void);
-s16 func_80113218_option(s32);
-void func_8010E8E0_option(void);
-void func_8010F138_option(void);
-extern Vec D_8011382C_option[2];
-extern Vec D_80113844_option[2];
-extern Vec D_8011385C_option[2];
-extern Vec D_80113874_option[2];
+s16 option_SceneModelIdGet(s32);
+void option_ListMenuA(void);
+void option_ListMenuB(void);
+extern Vec option_RoomItemExecData1[2];
+extern Vec option_RoomItemExecData2[2];
+extern Vec option_RoomItemExecData3[2];
+extern Vec option_RoomItemExecData4[2];
 
-s32 func_8010AF54_option(s32 arg0, s32 arg1) {
+// Carry out the chosen item.
+s32 option_RoomItemExec(s32 arg0, s32 arg1) {
     s32 ret = -1;
     s32 sel;
     s16 model;
@@ -1300,146 +1324,146 @@ s32 func_8010AF54_option(s32 arg0, s32 arg1) {
     switch ((u32)arg0) {
         case 0: {
             Vec cam[2] = { { 0.0f, 264.899994f, 164.269989f }, { 0.0f, 184.599991f, -138.699997f } };
-            func_80113258_option(6);
-            func_80113258_option(7);
-            func_801133A0_option(0);
-            func_80113440_option(0);
-            func_80106F88_option(&cam[0], &cam[1], 8);
+            option_SceneModelDispOn(6);
+            option_SceneModelDispOn(7);
+            option_CursorDispOff(0);
+            option_HelpWinDispOff(0);
+            option_CameraPanStart(&cam[0], &cam[1], 8);
             HuPrcSleep(8);
-            func_801133EC_option(0);
+            option_HelpWinKill(0);
             do {
                 flag = &D_800D09A8_main;
                 if (!(*flag & 1)) {
-                    func_801133BC_option(0, 0x4E07);
-                    func_80113408_option(0, 0x4E07);
-                    sel = func_8011345C_option(0);
+                    option_HelpWinCreate(0, 0x4E07);
+                    option_HelpWinMesSet(0, 0x4E07);
+                    sel = option_HelpWinChoiceWait(0);
                     if (sel == 0) {
-                        func_801133A0_option(0);
+                        option_CursorDispOff(0);
                         HuPrcVSleep();
                         *flag |= 1;
                         HuSndMonoSet(1);
                         RepeatVibrator(0, 5, 0, 5);
                         SLWriteCommonBlock();
-                        func_80113440_option(0);
-                        func_801133EC_option(0);
-                        func_80113338_option(8, 0xB, 0, 8, 0);
-                        func_801132C8_option(0x15, 1);
-                        func_801132E4_option(0x15, 0);
-                        func_80113300_option(8);
-                        func_80113338_option(8, 0xA, 0, 8, 2);
-                        func_801132C8_option(4, 7);
-                        func_80113300_option(4);
-                        func_8011331C_option(4, 0x11, 0);
-                        func_801132E4_option(4, 0x28);
-                        func_801132AC_option(4, 4);
+                        option_HelpWinDispOff(0);
+                        option_HelpWinKill(0);
+                        option_SceneModelMotionShift(8, 0xB, 0, 8, 0);
+                        option_SceneModelMotionSet(0x15, 1);
+                        option_SceneModelFrameSet(0x15, 0);
+                        option_SceneModelMotionWait(8);
+                        option_SceneModelMotionShift(8, 0xA, 0, 8, 2);
+                        option_SceneModelMotionSet(4, 7);
+                        option_SceneModelMotionWait(4);
+                        option_SceneModelMotionChange(4, 0x11, 0);
+                        option_SceneModelFrameSet(4, 0x28);
+                        option_SceneModelAttrSet(4, 4);
                         HuAudFXPlay(0x2F5);
-                        func_8011331C_option(5, 0x13, 0);
-                        func_801132C8_option(5, 7);
-                        func_801132E4_option(5, 0);
-                        func_80113300_option(5);
-                        func_8011331C_option(5, 0x14, 2);
-                        func_801132AC_option(5, 2);
+                        option_SceneModelMotionChange(5, 0x13, 0);
+                        option_SceneModelMotionSet(5, 7);
+                        option_SceneModelFrameSet(5, 0);
+                        option_SceneModelMotionWait(5);
+                        option_SceneModelMotionChange(5, 0x14, 2);
+                        option_SceneModelAttrSet(5, 2);
                     }
                 } else {
-                    func_801133BC_option(0, 0x4E08);
-                    func_80113408_option(0, 0x4E08);
-                    sel = func_8011345C_option(0);
+                    option_HelpWinCreate(0, 0x4E08);
+                    option_HelpWinMesSet(0, 0x4E08);
+                    sel = option_HelpWinChoiceWait(0);
                     if (sel == 0) {
-                        func_801133A0_option(0);
+                        option_CursorDispOff(0);
                         HuPrcVSleep();
                         *flag &= 0xFE;
                         HuSndMonoSet(0);
                         RepeatVibrator(0, 5, 0, 5);
                         SLWriteCommonBlock();
-                        func_801133EC_option(0);
-                        func_80113338_option(8, 0xB, 0, 2, 0);
-                        func_801132C8_option(0x15, 1);
-                        func_801132E4_option(0x15, 0);
-                        func_80113300_option(8);
-                        func_80113338_option(8, 0xA, 0, 8, 2);
-                        func_801132C8_option(5, 7);
-                        func_80113300_option(5);
-                        func_8011331C_option(5, 0x13, 0);
-                        func_801132E4_option(5, 0x28);
-                        func_801132AC_option(5, 4);
+                        option_HelpWinKill(0);
+                        option_SceneModelMotionShift(8, 0xB, 0, 2, 0);
+                        option_SceneModelMotionSet(0x15, 1);
+                        option_SceneModelFrameSet(0x15, 0);
+                        option_SceneModelMotionWait(8);
+                        option_SceneModelMotionShift(8, 0xA, 0, 8, 2);
+                        option_SceneModelMotionSet(5, 7);
+                        option_SceneModelMotionWait(5);
+                        option_SceneModelMotionChange(5, 0x13, 0);
+                        option_SceneModelFrameSet(5, 0x28);
+                        option_SceneModelAttrSet(5, 4);
                         HuAudFXPlay(0x2F5);
-                        func_8011331C_option(4, 0x11, 0);
-                        func_801132C8_option(4, 7);
-                        func_801132E4_option(4, 0);
-                        func_80113300_option(4);
-                        func_8011331C_option(4, 0x12, 2);
-                        func_801132AC_option(4, 2);
+                        option_SceneModelMotionChange(4, 0x11, 0);
+                        option_SceneModelMotionSet(4, 7);
+                        option_SceneModelFrameSet(4, 0);
+                        option_SceneModelMotionWait(4);
+                        option_SceneModelMotionChange(4, 0x12, 2);
+                        option_SceneModelAttrSet(4, 2);
                     }
                 }
-                func_8010B654_option(arg0, 0);
+                option_MenuCursorSet(arg0, 0);
             } while (sel == 0);
-            func_80113408_option(0, 0x4E06);
+            option_HelpWinMesSet(0, 0x4E06);
             {
                 Vec cam2[2] = { { 0.0f, 264.899994f, 364.269989f }, { 0.0f, 184.599991f, 61.3000031f } };
-                func_80113440_option(0);
-                func_80106F88_option(&cam2[0], &cam2[1], 8);
+                option_HelpWinDispOff(0);
+                option_CameraPanStart(&cam2[0], &cam2[1], 8);
             }
             HuPrcSleep(8);
-            func_80113384_option(0);
-            func_80113424_option(0);
-            func_8011323C_option(6);
-            func_8011323C_option(7);
+            option_CursorDispOn(0);
+            option_HelpWinDispOn(0);
+            option_SceneModelDispOff(6);
+            option_SceneModelDispOff(7);
         } break;
         case 2:
-            func_801133A0_option(0);
-            func_80106F88_option(&D_8011382C_option[0], &D_8011382C_option[1], 8);
+            option_CursorDispOff(0);
+            option_CameraPanStart(&option_RoomItemExecData1[0], &option_RoomItemExecData1[1], 8);
             HuAudFXPlay(0x2EA);
-            func_801132E4_option(2, 0);
-            func_801132C8_option(2, 7);
-            func_801132AC_option(2, 0);
-            func_80113300_option(2);
-            func_80113440_option(0);
+            option_SceneModelFrameSet(2, 0);
+            option_SceneModelMotionSet(2, 7);
+            option_SceneModelAttrSet(2, 0);
+            option_SceneModelMotionWait(2);
+            option_HelpWinDispOff(0);
             HuAudSeqVolSet(0x60);
-            func_8010E8E0_option();
+            option_ListMenuA();
             HuAudSeqVolSet(0x7F);
-            func_80106F88_option(&D_80113844_option[0], &D_80113844_option[1], 8);
-            func_801132E4_option(2, 0x28);
-            func_801132C8_option(2, 7);
-            func_801132AC_option(2, 4);
-            model = func_80113218_option(2);
+            option_CameraPanStart(&option_RoomItemExecData2[0], &option_RoomItemExecData2[1], 8);
+            option_SceneModelFrameSet(2, 0x28);
+            option_SceneModelMotionSet(2, 7);
+            option_SceneModelAttrSet(2, 4);
+            model = option_SceneModelIdGet(2);
             while (HmfModelData[model].unk40 != 0.0f) {
                 HuPrcVSleep();
             }
-            func_80113424_option(0);
-            func_80113384_option(0);
+            option_HelpWinDispOn(0);
+            option_CursorDispOn(0);
             break;
         case 3:
-            func_80113440_option(0);
-            func_801133A0_option(0);
-            func_80106F88_option(&D_8011385C_option[0], &D_8011385C_option[1], 8);
+            option_HelpWinDispOff(0);
+            option_CursorDispOff(0);
+            option_CameraPanStart(&option_RoomItemExecData3[0], &option_RoomItemExecData3[1], 8);
             HuAudFXPlay(0x2EA);
-            func_801132E4_option(3, 0);
-            func_801132C8_option(3, 7);
-            func_801132AC_option(3, 0);
-            func_80113300_option(3);
-            func_8010F138_option();
+            option_SceneModelFrameSet(3, 0);
+            option_SceneModelMotionSet(3, 7);
+            option_SceneModelAttrSet(3, 0);
+            option_SceneModelMotionWait(3);
+            option_ListMenuB();
             HuAudSeqPlay(0x4A);
-            func_80106F88_option(&D_80113874_option[0], &D_80113874_option[1], 8);
-            func_801132E4_option(3, 0x28);
-            func_801132C8_option(3, 7);
-            func_801132AC_option(3, 4);
+            option_CameraPanStart(&option_RoomItemExecData4[0], &option_RoomItemExecData4[1], 8);
+            option_SceneModelFrameSet(3, 0x28);
+            option_SceneModelMotionSet(3, 7);
+            option_SceneModelAttrSet(3, 4);
             // The next two lines are needed to match (register allocation).
             ret++;
             ret--;
-            model = func_80113218_option(3);
+            model = option_SceneModelIdGet(3);
             while (HmfModelData[model].unk40 != 0.0f) {
                 HuPrcVSleep();
             }
-            func_80113424_option(0);
-            func_80113384_option(0);
+            option_HelpWinDispOn(0);
+            option_CursorDispOn(0);
             break;
         case 4:
         case 5:
-            func_801133A0_option(0);
-            func_80113408_option(0, 0x4E0C);
-            if (func_8011345C_option(0) != 0) {
-                func_80113408_option(0, 0x4E0B);
-                func_80113384_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinMesSet(0, 0x4E0C);
+            if (option_HelpWinChoiceWait(0) != 0) {
+                option_HelpWinMesSet(0, 0x4E0B);
+                option_CursorDispOn(0);
                 return -1;
             }
         case 9:
@@ -1451,23 +1475,25 @@ s32 func_8010AF54_option(s32 arg0, s32 arg1) {
     return ret;
 }
 
-void func_8010B654_option(s32 arg0, s32 btn) {
+// Put the cursor on an entry.
+void option_MenuCursorSet(s32 arg0, s32 btn) {
     s32 x;
     s32 y;
 
-    func_8010A8DC_option(arg0, &x, &y);
-    func_801096B8_option(0, x, y);
-    func_801096E4_option(0);
+    option_MenuCursorPosGetB(arg0, &x, &y);
+    option_CursorHomeSet(0, x, y);
+    option_CursorBob(0);
 }
 
-extern Vec D_8011367C_option[];
-extern Vec D_80113694_option[];
-extern Vec D_801136B8_option;
-extern Vec D_8011388C_option;
-extern Vec D_80113898_option;
-extern Vec D_801138A4_option;
+extern Vec option_RoomStateInputData1[];
+extern Vec option_RoomStateInputData2[];
+extern Vec option_RoomStateInputData3;
+extern Vec option_RoomStateInputData4;
+extern Vec option_RoomStateInputData5;
+extern Vec option_RoomStateInputData6;
 
-s32 func_8010B68C_option(s32 state, s32 btn) {
+// Handle left and right presses between three states.
+s32 option_RoomStateInput(s32 state, s32 btn) {
     Vec from;
     Vec to;
     Vec base;
@@ -1476,7 +1502,7 @@ s32 func_8010B68C_option(s32 state, s32 btn) {
     s32 w;
     s32 h;
 
-    base = D_80113A98_option;
+    base = option_MainProc1Data11;
     switch (state) {
         case 0:
             if (btn & 0x200) {
@@ -1488,72 +1514,72 @@ s32 func_8010B68C_option(s32 state, s32 btn) {
         case 1:
             if (btn & 0x200) {
                 state = 3;
-                HuVecCopy3F(&from, &D_80113694_option[0]);
-                HuVecCopy3F(&to, &D_801136B8_option);
-                func_80107758_option(&from, &to, 0x1E);
-                func_801133A0_option(0);
-                func_80113440_option(0);
+                HuVecCopy3F(&from, &option_RoomStateInputData2[0]);
+                HuVecCopy3F(&to, &option_RoomStateInputData3);
+                option_CameraArcStartA(&from, &to, 0x1E);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x1E);
-                func_80109908_option(D_801138A4_option.x, D_801138A4_option.y, D_801138A4_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E12);
+                option_ScreenPosGet(option_RoomStateInputData6.x, option_RoomStateInputData6.y, option_RoomStateInputData6.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E12);
             } else if (btn & 0x100) {
                 state = 2;
-                func_80107758_option(&D_80113694_option[0], &D_80113694_option[1], 7);
-                func_80113368_option(0, &x, &y);
-                func_8010998C_option(&D_80113694_option[0], &D_80113694_option[1], &base, D_80113898_option.x, D_80113898_option.y, D_80113898_option.z, &w, &h);
-                func_80109B7C_option(0, x, y, w, h, 7);
-                func_80113408_option(0, 0x4E0E);
+                option_CameraArcStartA(&option_RoomStateInputData2[0], &option_RoomStateInputData2[1], 7);
+                option_CursorPosGet(0, &x, &y);
+                option_ScreenPosGetFrom(&option_RoomStateInputData2[0], &option_RoomStateInputData2[1], &base, option_RoomStateInputData5.x, option_RoomStateInputData5.y, option_RoomStateInputData5.z, &w, &h);
+                option_SprMove(0, x, y, w, h, 7);
+                option_HelpWinMesSet(0, 0x4E0E);
             }
             break;
         case 2:
             if (btn & 0x200) {
                 state = 1;
-                func_80107758_option(&D_8011367C_option[0], &D_8011367C_option[1], 7);
-                func_80113368_option(0, &x, &y);
-                func_8010998C_option(&D_8011367C_option[0], &D_8011367C_option[1], &base, D_8011388C_option.x, D_8011388C_option.y, D_8011388C_option.z, &w, &h);
-                func_80109B7C_option(0, x, y, w, h, 7);
-                func_80113408_option(0, 0x4E10);
+                option_CameraArcStartA(&option_RoomStateInputData1[0], &option_RoomStateInputData1[1], 7);
+                option_CursorPosGet(0, &x, &y);
+                option_ScreenPosGetFrom(&option_RoomStateInputData1[0], &option_RoomStateInputData1[1], &base, option_RoomStateInputData4.x, option_RoomStateInputData4.y, option_RoomStateInputData4.z, &w, &h);
+                option_SprMove(0, x, y, w, h, 7);
+                option_HelpWinMesSet(0, 0x4E10);
             } else if (btn & 0x100) {
                 state = 3;
-                HuVecCopy3F(&from, &D_80113694_option[0]);
-                HuVecCopy3F(&to, &D_801136B8_option);
-                func_80107758_option(&from, &to, 0x1E);
-                func_801133A0_option(0);
-                func_80113440_option(0);
+                HuVecCopy3F(&from, &option_RoomStateInputData2[0]);
+                HuVecCopy3F(&to, &option_RoomStateInputData3);
+                option_CameraArcStartA(&from, &to, 0x1E);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x1E);
-                func_80109908_option(D_801138A4_option.x, D_801138A4_option.y, D_801138A4_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E12);
+                option_ScreenPosGet(option_RoomStateInputData6.x, option_RoomStateInputData6.y, option_RoomStateInputData6.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E12);
             }
             break;
         case 3:
             if (btn & 0x200) {
                 state = 2;
-                func_80107758_option(&D_80113694_option[0], &D_80113694_option[1], 0x1E);
-                func_801133A0_option(0);
-                func_80113440_option(0);
+                option_CameraArcStartA(&option_RoomStateInputData2[0], &option_RoomStateInputData2[1], 0x1E);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x1E);
-                func_80109908_option(D_80113898_option.x, D_80113898_option.y, D_80113898_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E0E);
+                option_ScreenPosGet(option_RoomStateInputData5.x, option_RoomStateInputData5.y, option_RoomStateInputData5.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E0E);
             } else if (btn & 0x100) {
                 state = 1;
-                func_80107758_option(&D_8011367C_option[0], &D_8011367C_option[1], 0x1E);
-                func_801133A0_option(0);
-                func_80113440_option(0);
+                option_CameraArcStartA(&option_RoomStateInputData1[0], &option_RoomStateInputData1[1], 0x1E);
+                option_CursorDispOff(0);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x1E);
-                func_80109908_option(D_8011388C_option.x, D_8011388C_option.y, D_8011388C_option.z, &x, &y);
-                func_80112028_option(0, x, y);
-                func_80113384_option(0);
-                func_80113424_option(0);
-                func_80113408_option(0, 0x4E10);
+                option_ScreenPosGet(option_RoomStateInputData4.x, option_RoomStateInputData4.y, option_RoomStateInputData4.z, &x, &y);
+                option_SprPosSetB(0, x, y);
+                option_CursorDispOn(0);
+                option_HelpWinDispOn(0);
+                option_HelpWinMesSet(0, 0x4E10);
             }
             break;
         case 4:
@@ -1562,11 +1588,12 @@ s32 func_8010B68C_option(s32 state, s32 btn) {
     return state;
 }
 
-void func_8010C3E4_option(s32, s16, s16);
-void func_8010D5B0_option(s32, s16, s16);
-s16 func_80113218_option(s32);
+void option_RecordPagesA(s32, s16, s16);
+void option_RecordPagesB(s32, s16, s16);
+s16 option_SceneModelIdGet(s32);
 
-s32 func_8010BACC_option(s32 sel, s32 btn) {
+// Play the animation of the chosen action.
+s32 option_RoomActionExec(s32 sel, s32 btn) {
     Vec pos;
     Vec target;
     s16 model;
@@ -1578,91 +1605,91 @@ s32 func_8010BACC_option(s32 sel, s32 btn) {
         case 0:
             break;
         case 1:
-            func_801133A0_option(0);
+            option_CursorDispOff(0);
             HuAudFXPlay(0x2E6);
-            func_80113338_option(8, 0xC, 0, 8, 2);
-            func_801132E4_option(4, 0);
-            func_801132C8_option(4, 7);
-            func_80113300_option(4);
-            func_80113408_option(0, 0x4E11);
-            res = func_8011345C_option(0);
+            option_SceneModelMotionShift(8, 0xC, 0, 8, 2);
+            option_SceneModelFrameSet(4, 0);
+            option_SceneModelMotionSet(4, 7);
+            option_SceneModelMotionWait(4);
+            option_HelpWinMesSet(0, 0x4E11);
+            res = option_HelpWinChoiceWait(0);
             if (res == 0) {
                 HuVecCopyXYZ(&pos, -195.0f, 160.0f, -595.0f);
                 HuVecCopyXYZ(&target, -195.0f, 160.0f, -680.0f);
-                func_80106F88_option(&pos, &target, 0x14);
-                func_80113440_option(0);
+                option_CameraPanStart(&pos, &target, 0x14);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                func_8010C3E4_option(0xE002E, 0xA0, 0x78);
+                option_RecordPagesA(0xE002E, 0xA0, 0x78);
             } else if (res == 1) {
                 HuVecCopyXYZ(&pos, -195.0f, 160.0f, -595.0f);
                 HuVecCopyXYZ(&target, -195.0f, 160.0f, -680.0f);
-                func_80106F88_option(&pos, &target, 0x14);
-                func_80113440_option(0);
+                option_CameraPanStart(&pos, &target, 0x14);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                func_8010D5B0_option(0xE002E, 0xA0, 0x78);
+                option_RecordPagesB(0xE002E, 0xA0, 0x78);
             }
-            func_80113408_option(0, 0x4E10);
-            func_80106F88_option(&D_8011367C_option[0], &D_8011367C_option[1], 0x1E);
-            func_80113338_option(8, 0xA, 0, 8, 2);
-            func_801132C8_option(4, 7);
-            func_801132AC_option(4, 4);
+            option_HelpWinMesSet(0, 0x4E10);
+            option_CameraPanStart(&option_RoomStateInputData1[0], &option_RoomStateInputData1[1], 0x1E);
+            option_SceneModelMotionShift(8, 0xA, 0, 8, 2);
+            option_SceneModelMotionSet(4, 7);
+            option_SceneModelAttrSet(4, 4);
             HuPrcSleep(0x1E);
-            model = func_80113218_option(4);
+            model = option_SceneModelIdGet(4);
             while (HmfModelData[model].unk40 != 0.0f) {
                 HuPrcVSleep();
             }
-            func_80113424_option(0);
-            func_80113384_option(0);
+            option_HelpWinDispOn(0);
+            option_CursorDispOn(0);
             break;
         case 2:
-            func_801133A0_option(0);
+            option_CursorDispOff(0);
             HuAudFXPlay(0x2E6);
-            func_80113338_option(9, 0xC, 0, 8, 2);
-            func_801132E4_option(5, 0);
-            func_801132C8_option(5, 7);
-            func_80113300_option(5);
-            func_80113408_option(0, 0x4E0F);
-            if (func_8011345C_option(0) == 0) {
+            option_SceneModelMotionShift(9, 0xC, 0, 8, 2);
+            option_SceneModelFrameSet(5, 0);
+            option_SceneModelMotionSet(5, 7);
+            option_SceneModelMotionWait(5);
+            option_HelpWinMesSet(0, 0x4E0F);
+            if (option_HelpWinChoiceWait(0) == 0) {
                 HuVecCopyXYZ(&pos, 195.0f, 160.0f, -595.0f);
                 HuVecCopyXYZ(&target, 195.0f, 160.0f, -665.0f);
-                func_80106F88_option(&pos, &target, 0x14);
-                func_80113440_option(0);
+                option_CameraPanStart(&pos, &target, 0x14);
+                option_HelpWinDispOff(0);
                 HuPrcSleep(0x14);
-                func_80107F50_option(0xE002D, 0xA0, 0x78);
+                option_RecordPageShow(0xE002D, 0xA0, 0x78);
             }
-            func_80113408_option(0, 0x4E0E);
-            func_80106F88_option(&D_80113694_option[0], &D_80113694_option[1], 0x1E);
-            func_80113338_option(9, 0xB, 0, 8, 2);
-            func_801132C8_option(5, 7);
-            func_801132AC_option(5, 4);
+            option_HelpWinMesSet(0, 0x4E0E);
+            option_CameraPanStart(&option_RoomStateInputData2[0], &option_RoomStateInputData2[1], 0x1E);
+            option_SceneModelMotionShift(9, 0xB, 0, 8, 2);
+            option_SceneModelMotionSet(5, 7);
+            option_SceneModelAttrSet(5, 4);
             HuPrcSleep(0x1E);
-            model = func_80113218_option(5);
+            model = option_SceneModelIdGet(5);
             while (HmfModelData[model].unk40 != 0.0f) {
                 HuPrcVSleep();
             }
-            func_80113424_option(0);
-            func_80113384_option(0);
+            option_HelpWinDispOn(0);
+            option_CursorDispOn(0);
             break;
         case 3:
-            func_801133A0_option(0);
-            func_80113408_option(0, 0x4E13);
-            if (func_8011345C_option(0) == 0) {
+            option_CursorDispOff(0);
+            option_HelpWinMesSet(0, 0x4E13);
+            if (option_HelpWinChoiceWait(0) == 0) {
                 ret = 3;
             } else {
                 switch (sel) {
                     case 0:
                         break;
                     case 1:
-                        func_80113408_option(0, 0x4E10);
+                        option_HelpWinMesSet(0, 0x4E10);
                         break;
                     case 2:
-                        func_80113408_option(0, 0x4E0E);
+                        option_HelpWinMesSet(0, 0x4E0E);
                         break;
                     case 3:
-                        func_80113408_option(0, 0x4E12);
+                        option_HelpWinMesSet(0, 0x4E12);
                         break;
                 }
-                func_80113384_option(0);
+                option_CursorDispOn(0);
                 ret = -1;
             }
             break;
@@ -1674,7 +1701,8 @@ s32 func_8010BACC_option(s32 sel, s32 btn) {
     return ret;
 }
 
-void func_8010BFA4_option(s32 mode, s32 btn) {
+// Get the cursor position for a view.
+void option_ViewCursorPosGet(s32 mode, s32 btn) {
     s32 x;
     s32 y;
     Vec *p;
@@ -1683,67 +1711,68 @@ void func_8010BFA4_option(s32 mode, s32 btn) {
     y = 0x78;
     switch (mode) {
         case 1:
-            p = &D_8011388C_option;
+            p = &option_RoomStateInputData4;
             break;
         case 2:
-            p = &D_80113898_option;
+            p = &option_RoomStateInputData5;
             break;
         case 3:
-            p = &D_801138A4_option;
+            p = &option_RoomStateInputData6;
             break;
         case 0:
         default:
             goto end;
     }
-    func_80109908_option(p->x, p->y, p->z, &x, &y);
+    option_ScreenPosGet(p->x, p->y, p->z, &x, &y);
 end:
-    func_801096B8_option(0, x, y);
-    func_801096E4_option(0);
+    option_CursorHomeSet(0, x, y);
+    option_CursorBob(0);
 }
 
-s32 func_801130E8_option(s32);
-extern Vec D_801136AC_option[];
+s32 option_StickButtonsGet(s32);
+extern Vec option_MenuLoop3Data1[];
 
-s32 func_8010C04C_option(void) {
+// Run the menu of the third screen and return the choice.
+s32 option_MenuLoop3(void) {
     s32 x;
     s32 y;
     s32 btn;
     s32 sel;
     s32 ret;
 
-    func_801133BC_option(0, 0x4E0D);
-    func_80113490_option(0);
-    func_80113408_option(0, 0x4E10);
+    option_HelpWinCreate(0, 0x4E0D);
+    option_HelpWinMesWait(0);
+    option_HelpWinMesSet(0, 0x4E10);
     sel = 1;
-    func_80107758_option(&D_8011367C_option[0], &D_8011367C_option[1], 20);
+    option_CameraArcStartA(&option_RoomStateInputData1[0], &option_RoomStateInputData1[1], 20);
     HuPrcSleep(20);
-    func_80109908_option(D_8011388C_option.x, D_8011388C_option.y, D_8011388C_option.z, &x, &y);
-    func_80112028_option(0, x, y);
-    func_80113384_option(0);
-    func_8010BFA4_option(1, 0);
+    option_ScreenPosGet(option_RoomStateInputData4.x, option_RoomStateInputData4.y, option_RoomStateInputData4.z, &x, &y);
+    option_SprPosSetB(0, x, y);
+    option_CursorDispOn(0);
+    option_ViewCursorPosGet(1, 0);
     while (TRUE) {
         btn = D_800D5558_main[0];
-        btn |= func_801130E8_option(0);
+        btn |= option_StickButtonsGet(0);
         if (btn & 0x8000) {
-            ret = func_8010BACC_option(sel, btn);
+            ret = option_RoomActionExec(sel, btn);
             if (ret != -1) {
                 sel = ret;
                 break;
             }
         } else if (btn & 0xF00) {
-            sel = func_8010B68C_option(sel, btn);
+            sel = option_RoomStateInput(sel, btn);
         } else if (btn & 0x4000) {
-            func_801133A0_option(0);
-            func_80113440_option(0);
+            option_CursorDispOff(0);
+            option_HelpWinDispOff(0);
             if (sel >= 0) {
                 if (sel < 3) {
                     Vec pos;
                     Vec at;
 
                     sel = 3;
-                    HuVecCopy3F(&pos, &D_801136AC_option[0]);
-                    HuVecCopy3F(&at, &D_801136AC_option[1]);
-                    func_80107758_option(&pos, &at, 20);
+                    HuVecCopy3F(&pos, &option_MenuLoop3Data1[0]);
+                    HuVecCopy3F(&at, &option_MenuLoop3Data1[1]);
+                    option_CameraArcStartA(&pos, &at, 20);
                     HuPrcSleep(20);
                 } else {
                     sel = 3;
@@ -1751,52 +1780,53 @@ s32 func_8010C04C_option(void) {
             } else {
                 sel = 3;
             }
-            func_80113424_option(0);
-            func_80113408_option(0, 0x4E12);
-            func_80113384_option(0);
+            option_HelpWinDispOn(0);
+            option_HelpWinMesSet(0, 0x4E12);
+            option_CursorDispOn(0);
         }
-        func_8010BFA4_option(sel, btn);
+        option_ViewCursorPosGet(sel, btn);
         HuPrcVSleep();
     }
-    func_801133EC_option(0);
+    option_HelpWinKill(0);
     return sel;
 }
 
-s32 func_8010C04C_option(void);
-void func_80112B08_option(void);
-void func_80112E14_option(void);
-void func_8010FFDC_option(void);
-omObjData *func_80106F88_option(Vec *, Vec *, s32);
-extern Vec D_801138B0_option;
-extern Vec D_801138BC_option;
+s32 option_MenuLoop3(void);
+void option_Scene3Create(void);
+void option_Scene3Kill(void);
+void option_RumbleStart(void);
+omObjData *option_CameraPanStart(Vec *, Vec *, s32);
+extern Vec option_MainProc3Data1;
+extern Vec option_MainProc3Data2;
 
-void func_8010C224_option(void) {
+// Run the third screen.
+void option_MainProc3(void) {
     Vec pos;
     Vec at;
     s32 sel;
     s32 ret;
 
     Hu3DBGColorSet(0, 0x40, 0x40);
-    func_80112B08_option();
+    option_Scene3Create();
     HuAudSeqVolSet(0x60);
     WipeCreateIn(11, 16);
     HuPrcSleep(16);
-    sel = func_8010C04C_option();
-    func_801133A0_option(0);
+    sel = option_MenuLoop3();
+    option_CursorDispOff(0);
     switch (sel) {
         case 3:
-            HuVecCopy3F(&pos, &D_801138B0_option);
+            HuVecCopy3F(&pos, &option_MainProc3Data1);
             pos.z -= 200.0f;
             pos.y -= 40.0f;
-            HuVecCopy3F(&at, &D_801138BC_option);
+            HuVecCopy3F(&at, &option_MainProc3Data2);
             at.y -= 40.0f;
             HuAudFXPlay(0x2EB);
-            func_801132E4_option(1, 0);
-            func_801132C8_option(1, 7);
-            func_80113300_option(1);
+            option_SceneModelFrameSet(1, 0);
+            option_SceneModelMotionSet(1, 7);
+            option_SceneModelMotionWait(1);
             pos.z += 200.0f;
-            func_80106F88_option(&pos, &at, 20);
-            func_8010FFDC_option();
+            option_CameraPanStart(&pos, &at, 20);
+            option_RumbleStart();
             WipeColorSet(255, 255, 255);
             WipeCreateOut(11, 20);
             HuAudSeqVolSet(0x7F);
@@ -1817,7 +1847,7 @@ void func_8010C224_option(void) {
             ret = sel;
             break;
     }
-    func_80112E14_option();
+    option_Scene3Kill();
     HuWinAllKill();
     omOvlKill();
     switch (ret) {
@@ -1828,16 +1858,17 @@ void func_8010C224_option(void) {
             omOvlReturnEx(1);
             break;
     }
-    omDelPrcObj(D_80114770_option);
+    omDelPrcObj(option_MainProcess);
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-extern s32 D_801138C8_option[8];
-extern OptWinRect D_801138EC_option[6];
-const OptRecPageMsgs D_80113D78_option = { { 20482, 20483, 20484, 20485, 20486, 20487 } };
-void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
+extern s32 option_RecordPagesAData1[8];
+extern OptWinRect option_RecordPagesAData2[6];
+const OptRecPageMsgs option_RecordPagesAData3 = { { 20482, 20483, 20484, 20485, 20486, 20487 } };
+// Page through the first set of records.
+void option_RecordPagesA(s32 arg0, s16 arg1, s16 arg2) {
     s16 win[12];
     s16 icon[8];
     s16 digit[16];
@@ -1847,7 +1878,7 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
     s16 iconSpr;
     s16 digitSpr;
     s32 sel = 0;
-    OptRecPageMsgs msgs = D_80113D78_option;
+    OptRecPageMsgs msgs = option_RecordPagesAData3;
     char buf[8];
     s32 page;
     s16 i;
@@ -1876,7 +1907,7 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
         espPriSet(icon[i], 0x8000);
         espScaleSet(icon[i], 1.0f, 1.0f);
         espAnimTypeSet(icon[i], 1);
-        espAnimFrameSet(icon[i], (u16)D_801138C8_option[i], 0);
+        espAnimFrameSet(icon[i], (u16)option_RecordPagesAData1[i], 0);
         espDispOff(icon[i]);
     }
     digitSpr = espFileLoad(0x1F0007);
@@ -1892,11 +1923,11 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
         espScaleSet(digit[i * 2 + 1], 1.0f, 1.0f);
         espAnimTypeSet(digit[i * 2], 1);
         espAnimTypeSet(digit[i * 2 + 1], 1);
-        tens = (u8)(GwCommon.unk1F[page].count[D_801138C8_option[i]] / 10);
+        tens = (u8)(GwCommon.unk1F[page].count[option_RecordPagesAData1[i]] / 10);
         if (tens >= 10) {
             tens = 9;
         }
-        ones = (u8)(GwCommon.unk1F[page].count[D_801138C8_option[i]] % 10);
+        ones = (u8)(GwCommon.unk1F[page].count[option_RecordPagesAData1[i]] % 10);
         espAnimFrameSet(digit[i * 2], (u16)tens, 0);
         espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
         espDispOff(digit[i * 2]);
@@ -1915,39 +1946,39 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
     y0 = arg2 - 71;
     while (TRUE) {
         n = 0;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_801138EC_option[n].x, y0 + D_801138EC_option[n].y, D_801138EC_option[n].w, D_801138EC_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesAData2[n].x, y0 + option_RecordPagesAData2[n].y, option_RecordPagesAData2[n].w, option_RecordPagesAData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5000, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_801138EC_option[n].x, y0 + D_801138EC_option[n].y, D_801138EC_option[n].w, D_801138EC_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesAData2[n].x, y0 + option_RecordPagesAData2[n].y, option_RecordPagesAData2[n].w, option_RecordPagesAData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], msgs.v[page], -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_801138EC_option[n].x, y0 + D_801138EC_option[n].y, D_801138EC_option[n].w, D_801138EC_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesAData2[n].x, y0 + option_RecordPagesAData2[n].y, option_RecordPagesAData2[n].w, option_RecordPagesAData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         tens = GwCommon.unk1F[page].total;
         if (tens >= 100) {
             tens = 99;
         }
-        sprintf(buf, D_80113A50_option, tens);
+        sprintf(buf, option_RecordPageShowData6, tens);
         HuWinInsertMesSet(win[n], (u32)buf, 0);
         HuWinMesSet(win[n], 0x500E, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_801138EC_option[n].x, y0 + D_801138EC_option[n].y, D_801138EC_option[n].w, D_801138EC_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesAData2[n].x, y0 + option_RecordPagesAData2[n].y, option_RecordPagesAData2[n].w, option_RecordPagesAData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x500F, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_801138EC_option[n].x, y0 + D_801138EC_option[n].y, D_801138EC_option[n].w, D_801138EC_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesAData2[n].x, y0 + option_RecordPagesAData2[n].y, option_RecordPagesAData2[n].w, option_RecordPagesAData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5010, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_801138EC_option[n].x, y0 + D_801138EC_option[n].y, D_801138EC_option[n].w, D_801138EC_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesAData2[n].x, y0 + option_RecordPagesAData2[n].y, option_RecordPagesAData2[n].w, option_RecordPagesAData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5011, -1, -1);
         n++;
         for (i = 0; i < 4; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + D_801138EC_option[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordPagesAData2[i].y + 9.0f);
             HuWinDispOn(cur);
             HuAudFXPlay(0x2E8);
             for (j = 1; j < 4; j++) {
@@ -1966,11 +1997,11 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
             HuPrcVSleep();
         }
         for (i = 0; i < 8; i++) {
-            tens = (u8)(GwCommon.unk1F[page].count[D_801138C8_option[i]] / 10);
+            tens = (u8)(GwCommon.unk1F[page].count[option_RecordPagesAData1[i]] / 10);
             if (tens >= 10) {
                 tens = 9;
             }
-            ones = (u8)(GwCommon.unk1F[page].count[D_801138C8_option[i]] % 10);
+            ones = (u8)(GwCommon.unk1F[page].count[option_RecordPagesAData1[i]] % 10);
             espAnimFrameSet(digit[i * 2], (u16)tens, 0);
             espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
             espAnimTypeSet(digit[i * 2], 1);
@@ -1992,7 +2023,7 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
         HuWinDispOff(cur);
         for (i = 4; i < n; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + D_801138EC_option[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordPagesAData2[i].y + 9.0f);
             HuWinDispOn(cur);
             HuAudFXPlay(0x2E8);
             for (j = 1; j < 4; j++) {
@@ -2003,7 +2034,7 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
         do {
             HuPrcVSleep();
             btn = D_800D5558_main[0];
-            btn |= func_801130E8_option(0);
+            btn |= option_StickButtonsGet(0);
         } while (!(btn & 0x4300));
         if (btn & 0x4000) {
             break;
@@ -2064,7 +2095,8 @@ void func_8010C3E4_option(s32 arg0, s16 arg1, s16 arg2) {
     HuSprKill(spr);
 }
 
-void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
+// Page through the second set of records.
+void option_RecordPagesB(s32 arg0, s16 arg1, s16 arg2) {
     s16 win[12];
     s16 icon[8];
     s16 digit[16];
@@ -2074,7 +2106,7 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
     s16 iconSpr;
     s16 digitSpr;
     s32 sel = 0;
-    OptRecPageMsgs msgs = D_80113D90_option;
+    OptRecPageMsgs msgs = option_RecordPagesBData3;
     char buf[8];
     s32 page = 0;
     s16 i;
@@ -2102,7 +2134,7 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
         espPriSet(icon[i], 0x8000);
         espScaleSet(icon[i], 1.0f, 1.0f);
         espAnimTypeSet(icon[i], 1);
-        espAnimFrameSet(icon[i], (u16)D_8011394C_option[i], 0);
+        espAnimFrameSet(icon[i], (u16)option_RecordPagesBData1[i], 0);
         espDispOff(icon[i]);
     }
     digitSpr = espFileLoad(0x1F0007);
@@ -2118,11 +2150,11 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
         espScaleSet(digit[i * 2 + 1], 1.0f, 1.0f);
         espAnimTypeSet(digit[i * 2], 1);
         espAnimTypeSet(digit[i * 2 + 1], 1);
-        tens = (u8)(GwCommon.unk55[page].count[D_8011394C_option[i]] / 10);
+        tens = (u8)(GwCommon.unk55[page].count[option_RecordPagesBData1[i]] / 10);
         if (tens >= 10) {
             tens = 9;
         }
-        ones = (u8)(GwCommon.unk55[page].count[D_8011394C_option[i]] % 10);
+        ones = (u8)(GwCommon.unk55[page].count[option_RecordPagesBData1[i]] % 10);
         espAnimFrameSet(digit[i * 2], (u16)tens, 0);
         espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
         espDispOff(digit[i * 2]);
@@ -2141,39 +2173,39 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
     y0 = arg2 - 71;
     while (TRUE) {
         n = 0;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_80113970_option[n].x, y0 + D_80113970_option[n].y, D_80113970_option[n].w, D_80113970_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesBData2[n].x, y0 + option_RecordPagesBData2[n].y, option_RecordPagesBData2[n].w, option_RecordPagesBData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5001, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_80113970_option[n].x, y0 + D_80113970_option[n].y, D_80113970_option[n].w, D_80113970_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesBData2[n].x, y0 + option_RecordPagesBData2[n].y, option_RecordPagesBData2[n].w, option_RecordPagesBData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], msgs.v[page], -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_80113970_option[n].x, y0 + D_80113970_option[n].y, D_80113970_option[n].w, D_80113970_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesBData2[n].x, y0 + option_RecordPagesBData2[n].y, option_RecordPagesBData2[n].w, option_RecordPagesBData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         tens = GwCommon.unk55[page].total;
         if (tens >= 100) {
             tens = 99;
         }
-        sprintf(buf, D_80113A50_option, tens);
+        sprintf(buf, option_RecordPageShowData6, tens);
         HuWinInsertMesSet(win[n], (u32)buf, 0);
         HuWinMesSet(win[n], 0x500E, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_80113970_option[n].x, y0 + D_80113970_option[n].y, D_80113970_option[n].w, D_80113970_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesBData2[n].x, y0 + option_RecordPagesBData2[n].y, option_RecordPagesBData2[n].w, option_RecordPagesBData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x500F, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_80113970_option[n].x, y0 + D_80113970_option[n].y, D_80113970_option[n].w, D_80113970_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesBData2[n].x, y0 + option_RecordPagesBData2[n].y, option_RecordPagesBData2[n].w, option_RecordPagesBData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5010, -1, -1);
         n++;
-        win[n] = HuWinPortraitCreate(-1, x0 + D_80113970_option[n].x, y0 + D_80113970_option[n].y, D_80113970_option[n].w, D_80113970_option[n].h, 0);
+        win[n] = HuWinPortraitCreate(-1, x0 + option_RecordPagesBData2[n].x, y0 + option_RecordPagesBData2[n].y, option_RecordPagesBData2[n].w, option_RecordPagesBData2[n].h, 0);
         HuWinBGTPLvlSet(win[n], 0);
         HuWinMesSet(win[n], 0x5011, -1, -1);
         n++;
         for (i = 0; i < 4; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + D_80113970_option[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordPagesBData2[i].y + 9.0f);
             HuAudFXPlay(0x2E8);
             HuWinDispOn(cur);
             for (j = 1; j < 4; j++) {
@@ -2192,11 +2224,11 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
             HuPrcVSleep();
         }
         for (i = 0; i < 8; i++) {
-            tens = (u8)(GwCommon.unk55[page].count[D_8011394C_option[i]] / 10);
+            tens = (u8)(GwCommon.unk55[page].count[option_RecordPagesBData1[i]] / 10);
             if (tens >= 10) {
                 tens = 9;
             }
-            ones = (u8)(GwCommon.unk55[page].count[D_8011394C_option[i]] % 10);
+            ones = (u8)(GwCommon.unk55[page].count[option_RecordPagesBData1[i]] % 10);
             espAnimFrameSet(digit[i * 2], (u16)tens, 0);
             espAnimFrameSet(digit[i * 2 + 1], (u16)ones, 0);
             espAnimTypeSet(digit[i * 2], 1);
@@ -2218,7 +2250,7 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
         HuWinDispOff(cur);
         for (i = 4; i < n; i++) {
             HuWinDispOn(win[i]);
-            HuWinPosSet(cur, x0 + 104.0f, y0 + D_80113970_option[i].y + 9.0f);
+            HuWinPosSet(cur, x0 + 104.0f, y0 + option_RecordPagesBData2[i].y + 9.0f);
             HuWinDispOn(cur);
             HuAudFXPlay(0x2E8);
             for (j = 1; j < 4; j++) {
@@ -2229,7 +2261,7 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
         do {
             HuPrcVSleep();
             btn = D_800D5558_main[0];
-            btn |= func_801130E8_option(0);
+            btn |= option_StickButtonsGet(0);
         } while (!(btn & 0x4300));
         if (btn & 0x4000) {
             break;
@@ -2290,11 +2322,13 @@ void func_8010D5B0_option(s32 arg0, s16 arg1, s16 arg2) {
     HuSprKill(spr);
 }
 
-void func_8010E77C_option(s32 x, s32 arg1, s32 angle) {
-    func_80112028_option(1, (s32)(x + sindf(angle * 18) * 4.0f) - 2, arg1);
+// Wave the cursor from side to side.
+void option_CursorWave(s32 x, s32 arg1, s32 angle) {
+    option_SprPosSetB(1, (s32)(x + sindf(angle * 18) * 4.0f) - 2, arg1);
 }
 
-void func_8010E7FC_option(s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
+// Slide the cursor between two points.
+void option_CursorSlide(s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
     s32 i;
     s32 dx;
     s32 dy;
@@ -2306,7 +2340,7 @@ void func_8010E7FC_option(s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
     do {
         HuPrcVSleep();
         t = (f32)i / (f32)n;
-        func_80112028_option(1, (s32)(dx * t + x0), (s32)(dy * t + y0));
+        option_SprPosSetB(1, (s32)(dx * t + x0), (s32)(dy * t + y0));
         if (i == n) {
             break;
         }
@@ -2325,22 +2359,23 @@ typedef struct SoundTestPage {
 typedef struct MusicTestTable {
     SoundTestPage page[12];
 } MusicTestTable;
-extern const MusicTestTable D_8011421C_option;
+extern const MusicTestTable option_ListMenuBData1;
 extern u16 D_800D1244_main;
-void func_8010E7FC_option(s32, s32, s32, s32, s32);
-s32 func_80110018_option(void);
-s32 func_80113204_option(s32 arg0);
-s16 func_80113218_option(s32 arg0);
+void option_CursorSlide(s32, s32, s32, s32, s32);
+s32 option_MinigameCount(void);
+s32 option_ButtonsGet(s32 arg0);
+s16 option_SceneModelIdGet(s32 arg0);
 typedef struct SoundTestTable {
     SoundTestPage page[15];
 } SoundTestTable;
-extern const SoundTestTable D_80113DA8_option;
-void func_8010FE10_option(void);
-s32 func_8010FE00_option(void);
-omObjData *func_8010FF0C_option(s32 arg);
+extern const SoundTestTable option_ListMenuAData1;
+void option_VoiceStop(void);
+s32 option_VoiceCheck(void);
+omObjData *option_VoicePlay(s32 arg);
 s32 MgStoryRankTotalGet(s32);
 
-void func_8010E8E0_option(void) {
+// Run the first scrolling list.
+void option_ListMenuA(void) {
     s16 win[13];
     SoundTestTable tbl;
     s16 titleWin;
@@ -2353,16 +2388,16 @@ void func_8010E8E0_option(void) {
     s32 i;
     s32 fx;
 
-    tbl = D_80113DA8_option;
-    func_801132E4_option(2, 0);
-    func_8011331C_option(2, 13, 0);
-    func_801132C8_option(2, 7);
+    tbl = option_ListMenuAData1;
+    option_SceneModelFrameSet(2, 0);
+    option_SceneModelMotionChange(2, 13, 0);
+    option_SceneModelMotionSet(2, 7);
     row = 0;
     page = 0;
-    func_80112028_option(2, 90, 116);
-    func_80113384_option(2);
-    func_80112028_option(1, 30, 40);
-    func_80113384_option(1);
+    option_SprPosSetB(2, 90, 116);
+    option_CursorDispOn(2);
+    option_SprPosSetB(1, 30, 40);
+    option_CursorDispOn(1);
     titleWin = HuWinPortraitCreate(-1, 24, 28, 120, 20, 0);
     HuWinBGTPLvlSet(titleWin, 0);
     HuWinMesPalFirstSet(titleWin, 192, 192, 192);
@@ -2432,22 +2467,22 @@ void func_8010E8E0_option(void) {
     while (TRUE) {
         HuPrcVSleep();
         btn = D_800D1244_main;
-        btn |= func_80113204_option(0);
+        btn |= option_ButtonsGet(0);
         btn = (btn & ~0xC000) | (D_800D5558_main[0] & 0xC000);
         if (btn & 0x4000) {
-            HmfAnimHide(HmfModelData[func_80113218_option(2)].hmf);
+            HmfAnimHide(HmfModelData[option_SceneModelIdGet(2)].hmf);
             break;
         }
         if (btn & 0x8000) {
             if (tbl.page[page].entry[row].fx != -1) {
-                if (func_8010FE00_option() != 0) {
-                    func_8010FE10_option();
+                if (option_VoiceCheck() != 0) {
+                    option_VoiceStop();
                 }
                 fx = (s16)HuAudFXPlay(tbl.page[page].entry[row].fx);
-                HmfAnimShow(HmfModelData[func_80113218_option(2)].hmf);
-                func_8010FF0C_option(fx);
+                HmfAnimShow(HmfModelData[option_SceneModelIdGet(2)].hmf);
+                option_VoicePlay(fx);
             } else {
-                func_80113218_option(2);
+                option_SceneModelIdGet(2);
             }
         } else if (btn & 0x300) {
             if (btn & 0x200) {
@@ -2501,10 +2536,10 @@ void func_8010E8E0_option(void) {
                     row = 8;
                 }
             } while (tbl.page[page].entry[row].fx == -1);
-            func_8010E7FC_option(30, (prev + 1) * 14 + 40, 30, (row + 1) * 14 + 40, 4);
+            option_CursorSlide(30, (prev + 1) * 14 + 40, 30, (row + 1) * 14 + 40, 4);
         }
         timer = (timer < 11) ? timer + 1 : 0;
-        func_8010E77C_option(30, (row + 1) * 14 + 40, timer);
+        option_CursorWave(30, (row + 1) * 14 + 40, timer);
     }
     HuWinDispOff(titleWin);
     HuWinKill(titleWin);
@@ -2517,14 +2552,15 @@ void func_8010E8E0_option(void) {
     HuWinDispOff(win[10]);
     HuWinKill(win[10]);
     HuAudFXPlay(0x2F9);
-    func_8011331C_option(2, 15, 1);
-    func_801132E4_option(2, 40);
+    option_SceneModelMotionChange(2, 15, 1);
+    option_SceneModelFrameSet(2, 40);
     HuPrcSleep(3);
-    func_801133A0_option(1);
-    func_801133A0_option(2);
+    option_CursorDispOff(1);
+    option_CursorDispOff(2);
 }
 
-void func_8010F138_option(void) {
+// Run the second scrolling list.
+void option_ListMenuB(void) {
     s16 win[13];
     MusicTestTable tbl;
     s16 titleWin;
@@ -2535,16 +2571,16 @@ void func_8010F138_option(void) {
     s32 btn;
     s32 i;
 
-    tbl = D_8011421C_option;
-    func_801132E4_option(3, 0);
-    func_8011331C_option(3, 14, 0);
-    func_801132C8_option(3, 7);
+    tbl = option_ListMenuBData1;
+    option_SceneModelFrameSet(3, 0);
+    option_SceneModelMotionChange(3, 14, 0);
+    option_SceneModelMotionSet(3, 7);
     row = 0;
     page = 0;
-    func_80112028_option(2, 230, 116);
-    func_80113384_option(2);
-    func_80112028_option(1, 170, 40);
-    func_80113384_option(1);
+    option_SprPosSetB(2, 230, 116);
+    option_CursorDispOn(2);
+    option_SprPosSetB(1, 170, 40);
+    option_CursorDispOn(1);
     titleWin = HuWinPortraitCreate(-1, 164, 28, 120, 20, 0);
     HuWinBGTPLvlSet(titleWin, 0);
     HuWinMesPalFirstSet(titleWin, 192, 192, 192);
@@ -2553,7 +2589,7 @@ void func_8010F138_option(void) {
     HuWinMesColSet(titleWin, 0);
     HuWinMesSet(titleWin, 0x5D01, -1, -1);
     HuWinDispOn(titleWin);
-    if (func_80110018_option() != 0) {
+    if (option_MinigameCount() != 0) {
         tbl.page[2].entry[1].msg = 0x5D15;
         tbl.page[2].entry[1].fx = 0x4C;
     }
@@ -2607,10 +2643,10 @@ void func_8010F138_option(void) {
     while (TRUE) {
         HuPrcVSleep();
         btn = D_800D1244_main;
-        btn |= func_80113204_option(0);
+        btn |= option_ButtonsGet(0);
         btn = (btn & ~0xC000) | (D_800D5558_main[0] & 0xC000);
         if (btn & 0x4000) {
-            HmfAnimHide(HmfModelData[func_80113218_option(3)].hmf);
+            HmfAnimHide(HmfModelData[option_SceneModelIdGet(3)].hmf);
             break;
         }
         if (btn & 0x8000) {
@@ -2618,7 +2654,7 @@ void func_8010F138_option(void) {
             if (tbl.page[page].entry[row].fx != -1) {
                 HuAudSeqPlay(tbl.page[page].entry[row].fx);
             }
-            HmfAnimShow(HmfModelData[func_80113218_option(3)].hmf);
+            HmfAnimShow(HmfModelData[option_SceneModelIdGet(3)].hmf);
         } else if (btn & 0x300) {
             if (btn & 0x200) {
                 page--;
@@ -2671,10 +2707,10 @@ void func_8010F138_option(void) {
                     row = 8;
                 }
             } while (tbl.page[page].entry[row].fx == -1);
-            func_8010E7FC_option(170, (prev + 1) * 14 + 40, 170, (row + 1) * 14 + 40, 4);
+            option_CursorSlide(170, (prev + 1) * 14 + 40, 170, (row + 1) * 14 + 40, 4);
         }
         timer = (timer < 11) ? timer + 1 : 0;
-        func_8010E77C_option(170, (row + 1) * 14 + 40, timer);
+        option_CursorWave(170, (row + 1) * 14 + 40, timer);
     }
     HuWinDispOff(titleWin);
     HuWinKill(titleWin);
@@ -2687,44 +2723,48 @@ void func_8010F138_option(void) {
     HuWinDispOff(win[10]);
     HuWinKill(win[10]);
     HuAudFXPlay(0x2F9);
-    func_8011331C_option(3, 16, 1);
-    func_801132E4_option(3, 40);
+    option_SceneModelMotionChange(3, 16, 1);
+    option_SceneModelFrameSet(3, 40);
     HuPrcSleep(3);
-    func_801133A0_option(1);
-    func_801133A0_option(2);
+    option_CursorDispOff(1);
+    option_CursorDispOff(2);
 }
 
-f32 func_8010F914_option(f32 arg0, f32 arg1) {
+// Get the angle of a flat direction.
+f32 option_AngleOfVec(f32 arg0, f32 arg1) {
     return -(atan2df(arg1, arg0) - 90.0f);
 }
 
-void func_8010F94C_option(void) {
+// Clear the model follow entries.
+void option_FollowInit(void) {
     s32 i;
 
     i = 0;
     do {
-        HuVecCopyXYZ(&D_80114788_option[i].unk00, 0.0f, 0.0f, 0.0f);
-        HuVecCopyXYZ(&D_80114788_option[i].unk0C, 0.0f, 0.0f, 0.0f);
-        HuVecCopyXYZ(&D_80114788_option[i].unk18, 0.0f, 0.0f, 0.0f);
-        D_80114788_option[i].obj = NULL;
+        HuVecCopyXYZ(&option_Follow[i].unk00, 0.0f, 0.0f, 0.0f);
+        HuVecCopyXYZ(&option_Follow[i].unk0C, 0.0f, 0.0f, 0.0f);
+        HuVecCopyXYZ(&option_Follow[i].unk18, 0.0f, 0.0f, 0.0f);
+        option_Follow[i].obj = NULL;
         i++;
     } while (i < 2);
 }
 
-void func_8010FA28_option(void) {
+// Delete the two follow objects.
+void option_FollowKill(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        omDelObj(D_801147B0_option[i].obj);
+        omDelObj(option_FollowObjs[i].obj);
     }
 }
 
-s32 func_80105FF8_option(Vec *, Vec *, Vec *);
-void func_80113274_option(s32, f32 *, f32 *, f32 *);
-void func_80113290_option(s32, f32, f32, f32);
-f32 func_8010F914_option(f32, f32);
+s32 option_CameraGet(Vec *, Vec *, Vec *);
+void option_SceneModelPosGet(s32, f32 *, f32 *, f32 *);
+void option_SceneModelRotSet(s32, f32, f32, f32);
+f32 option_AngleOfVec(f32, f32);
 
-void func_8010FA7C_option(omObjData *obj) {
+// Turn a model toward the camera.
+void option_FollowUpdate(omObjData *obj) {
     Vec pos;
     Vec at;
     Vec up;
@@ -2732,36 +2772,37 @@ void func_8010FA7C_option(omObjData *obj) {
     Vec d;
     s32 model;
 
-    model = D_80114788_option[obj->work[0]].model;
-    func_80105FF8_option(&pos, &at, &up);
-    func_80113274_option(model, &mdl.x, &mdl.y, &mdl.z);
+    model = option_Follow[obj->work[0]].model;
+    option_CameraGet(&pos, &at, &up);
+    option_SceneModelPosGet(model, &mdl.x, &mdl.y, &mdl.z);
     HuVecCopyXYZ(&d, pos.x - mdl.x, pos.y - mdl.y, pos.z - mdl.z);
-    func_80113290_option(model, 0.0f, func_8010F914_option(d.x, d.z), 0.0f);
+    option_SceneModelRotSet(model, 0.0f, option_AngleOfVec(d.x, d.z), 0.0f);
 }
 
-void func_8010FA7C_option(omObjData *);
+void option_FollowUpdate(omObjData *);
 
-void func_8010FB40_option(s32 i, s32 model) {
+// Start turning a model toward the camera.
+void option_FollowStart(s32 i, s32 model) {
     f32 x;
     f32 y;
     f32 z;
     omObjData *obj;
 
-    if (D_80114788_option[i].obj != NULL) {
-        omDelObj(D_80114788_option[i].obj);
+    if (option_Follow[i].obj != NULL) {
+        omDelObj(option_Follow[i].obj);
     }
-    func_80113274_option(model, &x, &y, &z);
-    HuVecCopyXYZ(&D_80114788_option[i].unk0C, 0.0f, 0.0f, 0.0f);
-    HuVecCopyXYZ(&D_80114788_option[i].unk18, x, y, z);
-    D_80114788_option[i].model = model;
-    obj = omAddObj(6, 0, 0, -1, func_8010FA7C_option);
-    D_80114788_option[i].obj = obj;
+    option_SceneModelPosGet(model, &x, &y, &z);
+    HuVecCopyXYZ(&option_Follow[i].unk0C, 0.0f, 0.0f, 0.0f);
+    HuVecCopyXYZ(&option_Follow[i].unk18, x, y, z);
+    option_Follow[i].model = model;
+    obj = omAddObj(6, 0, 0, -1, option_FollowUpdate);
+    option_Follow[i].obj = obj;
     obj->work[0] = i;
 }
 
-const OptRecPageMsgs D_80113D90_option = { { 20488, 20489, 20490, 20491, 20492, 20493 } };
+const OptRecPageMsgs option_RecordPagesBData3 = { { 20488, 20489, 20490, 20491, 20492, 20493 } };
 
-const SoundTestTable D_80113DA8_option = {
+const SoundTestTable option_ListMenuAData1 = {
     {
         {
             19457,
@@ -2976,7 +3017,7 @@ const SoundTestTable D_80113DA8_option = {
     },
 };
 
-const MusicTestTable D_8011421C_option = {
+const MusicTestTable option_ListMenuBData1 = {
     {
         {
             23809,
@@ -3156,7 +3197,8 @@ typedef struct OptionDebugCam {
     /* 0x20 */ Vec up;
 } OptionDebugCam;
 
-u16 func_8010FC40_option(s32 arg0) {
+// Debug: move a value or the camera with the controller and print it.
+u16 option_DebugAdjustB(s32 arg0) {
     static const char fmtEnd[] = "\n%d\n";
     static const char fmtPos[] = "POS:%4.2f,%4.2f,%4.2f";
     static const char fmtAt[] = "A T:%4.2f,%4.2f,%4.2f";
@@ -3179,7 +3221,7 @@ u16 func_8010FC40_option(s32 arg0) {
             sprintf(buf, fmtUp, cam->up.x, cam->up.y, cam->up.z);
             print8(16, 200, buf);
         } else {
-            sprintf(buf, D_80113A4C_option, arg0);
+            sprintf(buf, option_RecordPageShowData5, arg0);
             print8(16, 220, buf);
         }
         HuPrcVSleep();
@@ -3187,50 +3229,56 @@ u16 func_8010FC40_option(s32 arg0) {
     return D_800D5558_main[0];
 }
 
-void func_8010FDF4_option(void) {
-    D_801147E0_option.obj = NULL;
+// Forget the sound test object.
+void option_VoiceClear(void) {
+    option_Voice.obj = NULL;
 }
 
-s32 func_8010FE00_option(void) {
-    return D_801147E0_option.obj != NULL;
+// Return whether a sound is being played.
+s32 option_VoiceCheck(void) {
+    return option_Voice.obj != NULL;
 }
 
-void func_8010FE10_option(void) {
-    if (D_801147E0_option.obj != NULL) {
-        HmfAnimHide(HmfModelData[func_80113218_option(2)].hmf);
-        HuAudFXStop((s16)D_801147E0_option.arg);
-        omDelObj(D_801147E0_option.obj);
-        D_801147E0_option.obj = NULL;
+// Stop the sound being played.
+void option_VoiceStop(void) {
+    if (option_Voice.obj != NULL) {
+        HmfAnimHide(HmfModelData[option_SceneModelIdGet(2)].hmf);
+        HuAudFXStop((s16)option_Voice.arg);
+        omDelObj(option_Voice.obj);
+        option_Voice.obj = NULL;
     }
 }
 
-void func_8010FE84_option(omObjData *obj) {
-    if (HuSndSeStateGet(D_801147E0_option.arg) == 0) {
-        HmfAnimHide(HmfModelData[func_80113218_option(2)].hmf);
-        HuAudFXStop((s16)D_801147E0_option.arg);
+// Clean up when the sound ends.
+void option_VoiceWait(omObjData *obj) {
+    if (HuSndSeStateGet(option_Voice.arg) == 0) {
+        HmfAnimHide(HmfModelData[option_SceneModelIdGet(2)].hmf);
+        HuAudFXStop((s16)option_Voice.arg);
         omDelObj(obj);
-        D_801147E0_option.obj = NULL;
+        option_Voice.obj = NULL;
     }
 }
 
-omObjData *func_8010FF0C_option(s32 arg) {
-    if (D_801147E0_option.obj != NULL) {
-        omDelObj(D_801147E0_option.obj);
+// Play a sound and animate the speaker.
+omObjData *option_VoicePlay(s32 arg) {
+    if (option_Voice.obj != NULL) {
+        omDelObj(option_Voice.obj);
     }
-    D_801147E0_option.obj = omAddObj(6, 0, 0, -1, func_8010FE84_option);
-    D_801147E0_option.arg = arg;
+    option_Voice.obj = omAddObj(6, 0, 0, -1, option_VoiceWait);
+    option_Voice.arg = arg;
     HuSndSeStateGet(arg);
-    return D_801147E0_option.obj;
+    return option_Voice.obj;
 }
 
-void func_8010FF88_option(omObjData *obj) {
+// Rumble the first controller in short bursts.
+void option_RumbleUpdate(omObjData *obj) {
     s32 *counter;
     s32 next;
 
-    if (D_801147E8_option == 0) {
+    if (option_RumbleTimer == 0) {
         RepeatVibrator(0, 5, 0, 5);
     }
-    counter = &D_801147E8_option;
+    counter = &option_RumbleTimer;
     if (*counter < 11) {
         next = *counter + 1;
     } else {
@@ -3239,9 +3287,10 @@ void func_8010FF88_option(omObjData *obj) {
     *counter = next;
 }
 
-void func_8010FFDC_option(void) {
-    D_801147E8_option = 0;
-    omAddObj(6, 0, 0, -1, func_8010FF88_option);
+// Start the rumbling.
+void option_RumbleStart(void) {
+    option_RumbleTimer = 0;
+    omAddObj(6, 0, 0, -1, option_RumbleUpdate);
 }
 
 typedef struct OptMgEntry {
@@ -3251,7 +3300,8 @@ typedef struct OptMgEntry {
 } OptMgEntry;
 extern OptMgEntry minigameInfoTbl[];
 
-s32 func_80110018_option(void) {
+// Count the unlocked minigames of each type.
+s32 option_MinigameCount(void) {
     s16 cnt[9];
     s16 i;
     s32 id;

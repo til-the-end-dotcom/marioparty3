@@ -1,33 +1,33 @@
 #include "common.h"
 extern u8 D_800D09A8_main;
-extern Vec D_801136F4_option;
-extern Vec D_80113700_option;
-extern Vec D_8011370C_option;
-extern Vec D_80113718_option;
-extern Vec D_80113724_option;
-extern Vec D_80113730_option;
-extern Vec D_8011373C_option;
-extern Vec D_80113748_option;
-extern Vec D_80113A80_option;
-extern Vec D_80113A8C_option;
-extern Vec D_80113A98_option;
-extern Vec D_80113AA4_option;
-extern Vec D_80113AB0_option;
-extern Vec D_80113ABC_option;
-extern Vec D_80113AC8_option;
-extern Vec D_80113AD4_option;
-extern Vec D_80113AE0_option;
-extern Vec D_80113AEC_option;
-extern Vec D_80113AF8_option;
-extern Vec D_80113B04_option;
-extern Vec D_80113B10_option;
-extern Vec D_80113B1C_option;
-void func_80106508_option(Vec *, Vec *, Vec *);
-omObjData *func_8010737C_option(Vec *, Vec *, s32);
-u32 func_80109504_option(void);
-void func_8010FB40_option(s32, s32);
-void func_80112084_option(void);
-void func_80113338_option(s32, s32, s32, s32, u16);
+extern Vec option_MainProc1Data1;
+extern Vec option_MainProc1Data2;
+extern Vec option_MainProc1Data3;
+extern Vec option_MainProc1Data4;
+extern Vec option_MainProc1Data5;
+extern Vec option_MainProc1Data6;
+extern Vec option_MainProc1Data7;
+extern Vec option_MainProc1Data8;
+extern Vec option_MainProc1Data9;
+extern Vec option_MainProc1Data10;
+extern Vec option_MainProc1Data11;
+extern Vec option_MainProc1Data12;
+extern Vec option_MainProc1Data13;
+extern Vec option_MainProc1Data14;
+extern Vec option_MainProc1Data15;
+extern Vec option_MainProc1Data16;
+extern Vec option_MainProc1Data17;
+extern Vec option_MainProc1Data18;
+extern Vec option_MainProc1Data19;
+extern Vec option_MainProc1Data20;
+extern Vec option_MainProc1Data21;
+extern Vec option_MainProc1Data22;
+void option_CameraRotate(Vec *, Vec *, Vec *);
+omObjData *option_CameraEaseStart(Vec *, Vec *, s32);
+u32 option_SoundMenuShow(void);
+void option_FollowStart(s32, s32);
+void option_Scene1Create(void);
+void option_SceneModelMotionShift(s32, s32, s32, s32, u16);
 typedef struct OptRecKinds {
     u8 v[10];
 } OptRecKinds;
@@ -37,17 +37,17 @@ typedef struct OptRecGames {
 typedef struct OptRecMsgs {
     s32 v[10];
 } OptRecMsgs;
-extern OptRecKinds D_80113A08_option;
-extern OptRecGames D_80113A14_option;
-extern OptRecMsgs D_80113A20_option;
+extern OptRecKinds option_RecordPageShowData1;
+extern OptRecGames option_RecordPageShowData2;
+extern OptRecMsgs option_RecordPageShowData3;
 u16 GWMgRecordGet(s16);
 void espScaleSet(u16, f32, f32);
-extern Vec D_80114718_option;
+extern Vec option_CameraPoint;
 typedef struct OptionObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s32 arg;
 } OptionObjCtl;
-extern OptionObjCtl D_801147E0_option;
+extern OptionObjCtl option_Voice;
 typedef struct OptionSprite {
     /* 0x00 */ s16 id;
 } OptionSprite; // sizeof 0x02
@@ -64,7 +64,7 @@ typedef struct OptionCamMove {
     /* 0x34 */ s32 time;
     /* 0x38 */ s32 duration;
 } OptionCamMove;
-extern OptionCamMove D_80114728_option;
+extern OptionCamMove option_CameraMove;
 typedef struct UnkOption0C {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ char unk_02[2];
@@ -93,12 +93,12 @@ typedef struct UnkOption2C {
     /* 0x28 */ char unk_28[4];
 } UnkOption2C; // sizeof 0x2C
 extern UnkOption2C option_ModelTbl[];
-s16 func_801109AC_option(s32);
-s16 func_801109D0_option(s32);
+s16 option_ModelIdGet(s32);
+s16 option_MotionIdGet(s32);
 void option_SprDispOnExec(s32);
 void option_SprDispOffExec(s32);
 void option_SprPosSet(s32, s32, s32);
-void func_80110614_option(s32, u16);
+void option_SprTPLvlSetB(s32, u16);
 void option_MotionCreate(s32, s32, s32);
 void option_SprFree(s32);
 void option_ModelDispOff(s32);
@@ -107,32 +107,32 @@ void option_ModelPosGet(s32, f32 *, f32 *, f32 *);
 void option_ModelRotSet(s32, f32, f32, f32);
 void option_ModelAttrSet(s32, s32);
 void option_ModelMotionSet(s32, s32);
-void func_80110DCC_option(s32, s32);
+void option_ModelMotionTimeSet(s32, s32);
 void option_ModelMotionWait(s32);
 void option_ModelMotionChange(s32, s32, u16);
 void option_SprPosGet(s32, s32 *, s32 *);
 void option_WinKill(s32);
-void func_80111C50_option(s32, u32);
+void option_WinMesSet(s32, u32);
 void option_WinDispOn(s32);
 void option_WinDispOff(s32);
 void option_WinMesWait(s32);
-void func_801059D0_option(void);
-void func_80108A68_option(void);
-void func_801059D0_option(void);
-void func_80108AAC_option(void);
-void func_801059D0_option(void);
-void func_80108AF0_option(void);
-void func_8010F94C_option(void);
-void func_80105D10_option(void);
+void option_SceneSetup(void);
+void option_Start1(void);
+void option_SceneSetup(void);
+void option_Start2(void);
+void option_SceneSetup(void);
+void option_Start3(void);
+void option_FollowInit(void);
+void option_CameraStateInit(void);
 void option_LibInit(void);
 void option_SprTblInit(void);
 void option_ModelTblInit(void);
 void option_WinTblInit(void);
 void option_SprCreate(s32, s32);
-void func_80111D58_option(s32, s32, s32);
-void func_80105E40_option(void);
+void option_WinChoiceGet(s32, s32, s32);
+void option_CameraModelStop(void);
 void option_SprFreeAll(void);
-void func_80110974_option(void);
+void option_ModelKillAll(void);
 void option_WinKillAll(void);
 void option_SprPriSet(s32, u16);
 void option_SprKill(s32);
@@ -157,33 +157,33 @@ void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 void option_ModelKill(s32);
-omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time);
-void func_8010744C_option(omObjData *);
-extern s32 D_80114764_option;
-void func_801077BC_option(omObjData *);
-void func_801110C0_option(s32, u32, s16, s16, s16, s16, s16);
-extern s32 D_801147E8_option;
-void func_8010FF88_option(omObjData *);
-extern Process *D_80114770_option;
-void func_80108B58_option(void);
-extern Process *D_80114770_option;
-void func_8010A66C_option(void);
-extern Process *D_80114770_option;
-void func_8010C224_option(void);
-extern Vec D_801146F4_option[3];
+omObjData *option_CameraPanStart(Vec *pos, Vec *target, s32 time);
+void option_CameraArcUpdate(omObjData *);
+extern s32 option_CameraArcDir;
+void option_CameraSwingUpdate(omObjData *);
+void option_WinCreate(s32, u32, s16, s16, s16, s16, s16);
+extern s32 option_RumbleTimer;
+void option_RumbleUpdate(omObjData *);
+extern Process *option_MainProcess;
+void option_MainProc1(void);
+extern Process *option_MainProcess;
+void option_MainProc2(void);
+extern Process *option_MainProcess;
+void option_MainProc3(void);
+extern Vec option_CameraVecs[3];
 typedef struct OptionObjSlot {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ char unk_04[0x28];
 } OptionObjSlot; // sizeof 0x2C
-extern OptionObjSlot D_801147B0_option[2];
+extern OptionObjSlot option_FollowObjs[2];
 typedef struct OptionModelTurn {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
     /* 0x18 */ Vec unk18;
     /* 0x24 */ s32 model;
-    /* 0x28 */ omObjData *obj; // same as D_801147B0_option[].obj
+    /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
 } OptionModelTurn;             // sizeof 0x2C
-extern OptionModelTurn D_80114788_option[2];
+extern OptionModelTurn option_Follow[2];
 void Hu3DCamMotionApply(s32);
 typedef struct OptionPair {
     /* 0x00 */ s32 unk00;
@@ -191,9 +191,9 @@ typedef struct OptionPair {
     /* 0x08 */ s32 unk08;
     /* 0x0C */ s32 counter;
 } OptionPair;
-extern OptionPair D_80114778_option;
-void func_8010A8DC_option(s32, s32 *, s32 *);
-void func_801096E4_option(s32);
+extern OptionPair option_CursorBobState;
+void option_MenuCursorPosGetB(s32, s32 *, s32 *);
+void option_CursorBob(s32);
 typedef struct OptionCameraState {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ char unk04[0x24];
@@ -204,92 +204,92 @@ typedef struct OptionCameraState {
     /* 0x36 */ char unk36[2];
     /* 0x38 */ s32 unk38;
 } OptionCameraState;
-extern OptionCameraState D_801146F0_option;
+extern OptionCameraState option_CameraState;
 s32 GMesStrConvertCall(void *, void *);
 s32 HuSndSeStateGet(s32);
-void func_8010FE84_option(omObjData *);
-extern Vec D_801139E0_option;
-extern Vec D_801139EC_option;
-extern Vec D_801139F8_option;
+void option_VoiceWait(omObjData *);
+extern Vec option_SceneSetupData1;
+extern Vec option_SceneSetupData2;
+extern Vec option_SceneSetupData3;
 extern s8 D_800D2132_main;
 void Hu3DFrameStepSet(f32);
-void func_80105D74_option(void);
-s32 func_80105FF8_option(Vec *, Vec *, Vec *);
+void option_CameraModelProc(void);
+s32 option_CameraGet(Vec *, Vec *, Vec *);
 typedef struct OptionUpCam {
     char unk00[8];
     Vec pos;
     Vec at;
 } OptionUpCam;
-extern s16 D_80114724_option;
-void func_80106998_option(omObjData *);
-#define OPT_MOVE (&D_80114728_option)
-void func_80106C7C_option(omObjData *);
-void func_80107058_option(omObjData *);
-void func_80107B80_option(Vec *, Vec *, f32, Vec *);
-void func_80107D64_option(Vec *, Vec *, f32, Vec *);
+extern s16 option_CameraStored;
+void option_CameraMoveUpdate(omObjData *);
+#define OPT_MOVE (&option_CameraMove)
+void option_CameraPanUpdate(omObjData *);
+void option_CameraEaseUpdate(omObjData *);
+void option_AngleBlendA(Vec *, Vec *, f32, Vec *);
+void option_AngleBlendB(Vec *, Vec *, f32, Vec *);
 s32 func_800465E8_main(void);
 void func_800465F4_main(s32);
-void func_8010A3E8_option(s32, s32);
-s32 func_801130E8_option(s32);
-s32 func_80109D04_option(s32, s32);
-s32 func_80109EF4_option(s32, s32);
-omObjData *func_80107758_option(Vec *, Vec *, s32);
-void func_80109908_option(f32, f32, f32, s32 *, s32 *);
-extern Vec D_80113514_option[];
-void func_80109730_option(Vec *, Vec *, Vec *, f32, Vec *, f32 *, f32 *);
-void func_80112028_option(s32, s32, s32);
-void func_80112028_option(s32, s32, s32);
-extern Vec D_8011376C_option[];
-extern Vec D_80113778_option;
-extern Vec D_80113784_option;
-extern Vec D_80113790_option;
-extern Vec D_8011379C_option[];
-extern Vec D_801137B4_option[];
-extern Vec D_801137CC_option[];
-extern Vec D_801137E4_option[];
-void func_80109908_option(f32, f32, f32, s32 *, s32 *);
-void func_8010998C_option(Vec *, Vec *, Vec *, f32, f32, f32, s32 *, s32 *);
-s32 func_801130E8_option(s32);
-s32 func_8010AF54_option(s32, s32);
-s32 func_8010A940_option(s32, s32);
-void func_8010B654_option(s32, s32);
-extern Vec D_801135E0_option[];
-extern Vec D_801135F8_option[];
-s32 func_8010A498_option(void);
-void func_80112A44_option(void);
-void func_8010FFDC_option(void);
-extern Vec D_801137FC_option;
-extern Vec D_80113808_option;
-extern Vec D_80113814_option;
-extern Vec D_80113820_option;
-extern Vec D_80113580_option[];
-void func_80109B7C_option(s32, s32, s32, s32, s32, s32);
-void func_80113368_option(s32 arg0, s32 *arg1, s32 *arg2);
-void func_80113408_option(s32 arg0, u32 arg1);
-void func_8011323C_option(s32 arg0);
-void func_80113258_option(s32 arg0);
-void func_801133A0_option(s32 arg0);
-void func_80113440_option(s32 arg0);
-void func_80113384_option(s32 arg0);
-void func_80113424_option(s32 arg0);
-extern Vec D_8011367C_option[];
-extern Vec D_80113694_option[];
-extern Vec D_801136B8_option;
-extern Vec D_8011388C_option;
-extern Vec D_80113898_option;
-extern Vec D_801138A4_option;
-void func_8010C3E4_option(s32, s16, s16);
-void func_8010D5B0_option(s32, s16, s16);
-s16 func_80113218_option(s32);
-s32 func_801130E8_option(s32);
-extern Vec D_801136AC_option[];
-s32 func_8010C04C_option(void);
-void func_80112B08_option(void);
-void func_80112E14_option(void);
-void func_8010FFDC_option(void);
-omObjData *func_80106F88_option(Vec *, Vec *, s32);
-extern Vec D_801138B0_option;
-extern Vec D_801138BC_option;
+void option_ItemScreenPosGet(s32, s32);
+s32 option_StickButtonsGet(s32);
+s32 option_ViewSelect(s32, s32);
+s32 option_ViewMoveInput(s32, s32);
+omObjData *option_CameraArcStartA(Vec *, Vec *, s32);
+void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
+extern Vec option_SoundMenuShowData1[];
+void option_ProjectPoint(Vec *, Vec *, Vec *, f32, Vec *, f32 *, f32 *);
+void option_SprPosSetB(s32, s32, s32);
+void option_SprPosSetB(s32, s32, s32);
+extern Vec option_ViewMoveInputData1[];
+extern Vec option_ViewMoveInputData2;
+extern Vec option_ViewMoveInputData3;
+extern Vec option_ViewMoveInputData4;
+extern Vec option_ViewMoveInputData5[];
+extern Vec option_ViewMoveInputData6[];
+extern Vec option_ViewMoveInputData7[];
+extern Vec option_ViewMoveInputData8[];
+void option_ScreenPosGet(f32, f32, f32, s32 *, s32 *);
+void option_ScreenPosGetFrom(Vec *, Vec *, Vec *, f32, f32, f32, s32 *, s32 *);
+s32 option_StickButtonsGet(s32);
+s32 option_RoomItemExec(s32, s32);
+s32 option_RoomMoveInput(s32, s32);
+void option_MenuCursorSet(s32, s32);
+extern Vec option_MenuLoop2Data1[];
+extern Vec option_MenuLoop2Data2[];
+s32 option_MenuLoop2(void);
+void option_Scene2Kill(void);
+void option_RumbleStart(void);
+extern Vec option_MainProc2Data1;
+extern Vec option_MainProc2Data2;
+extern Vec option_MainProc2Data3;
+extern Vec option_MainProc2Data4;
+extern Vec option_RoomMoveInputData1[];
+void option_SprMove(s32, s32, s32, s32, s32, s32);
+void option_CursorPosGet(s32 arg0, s32 *arg1, s32 *arg2);
+void option_HelpWinMesSet(s32 arg0, u32 arg1);
+void option_SceneModelDispOff(s32 arg0);
+void option_SceneModelDispOn(s32 arg0);
+void option_CursorDispOff(s32 arg0);
+void option_HelpWinDispOff(s32 arg0);
+void option_CursorDispOn(s32 arg0);
+void option_HelpWinDispOn(s32 arg0);
+extern Vec option_RoomStateInputData1[];
+extern Vec option_RoomStateInputData2[];
+extern Vec option_RoomStateInputData3;
+extern Vec option_RoomStateInputData4;
+extern Vec option_RoomStateInputData5;
+extern Vec option_RoomStateInputData6;
+void option_RecordPagesA(s32, s16, s16);
+void option_RecordPagesB(s32, s16, s16);
+s16 option_SceneModelIdGet(s32);
+s32 option_StickButtonsGet(s32);
+extern Vec option_MenuLoop3Data1[];
+s32 option_MenuLoop3(void);
+void option_Scene3Create(void);
+void option_Scene3Kill(void);
+void option_RumbleStart(void);
+omObjData *option_CameraPanStart(Vec *, Vec *, s32);
+extern Vec option_MainProc3Data1;
+extern Vec option_MainProc3Data2;
 typedef struct SoundTestEntry {
     /* 0x00 */ s32 msg;
     /* 0x04 */ s16 fx;
@@ -301,25 +301,25 @@ typedef struct SoundTestPage {
 typedef struct MusicTestTable {
     SoundTestPage page[12];
 } MusicTestTable;
-extern const MusicTestTable D_8011421C_option;
+extern const MusicTestTable option_ListMenuBData1;
 extern u16 D_800D1244_main;
-void func_8010E7FC_option(s32, s32, s32, s32, s32);
-s32 func_80110018_option(void);
-s32 func_80113204_option(s32 arg0);
-s16 func_80113218_option(s32 arg0);
+void option_CursorSlide(s32, s32, s32, s32, s32);
+s32 option_MinigameCount(void);
+s32 option_ButtonsGet(s32 arg0);
+s16 option_SceneModelIdGet(s32 arg0);
 typedef struct SoundTestTable {
     SoundTestPage page[15];
 } SoundTestTable;
-extern const SoundTestTable D_80113DA8_option;
-void func_8010FE10_option(void);
-s32 func_8010FE00_option(void);
-omObjData *func_8010FF0C_option(s32 arg);
+extern const SoundTestTable option_ListMenuAData1;
+void option_VoiceStop(void);
+s32 option_VoiceCheck(void);
+omObjData *option_VoicePlay(s32 arg);
 s32 MgStoryRankTotalGet(s32);
-s32 func_80105FF8_option(Vec *, Vec *, Vec *);
-void func_80113274_option(s32, f32 *, f32 *, f32 *);
-void func_80113290_option(s32, f32, f32, f32);
-f32 func_8010F914_option(f32, f32);
-void func_8010FA7C_option(omObjData *);
+s32 option_CameraGet(Vec *, Vec *, Vec *);
+void option_SceneModelPosGet(s32, f32 *, f32 *, f32 *);
+void option_SceneModelRotSet(s32, f32, f32, f32);
+f32 option_AngleOfVec(f32, f32);
+void option_FollowUpdate(omObjData *);
 typedef struct OptionDebugCam {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ Vec pos;
@@ -427,7 +427,8 @@ void option_SprDispOn(s32 arg0) {
     option_SprDispOnExec(arg0);
 }
 
-void func_80110520_option(s32 arg0) {
+// Hide the sprite of a slot.
+void option_SprDispOffExecB(s32 arg0) {
     option_SprDispOffExec(arg0);
 }
 
@@ -451,7 +452,8 @@ void option_SprScaleSet(s32 arg0, f32 x, f32 y) {
     espScaleSet(option_SprTbl[arg0].unk_00, x, y);
 }
 
-void func_80110614_option(s32 arg0, u16 arg1) {
+// Set how solid a sprite is.
+void option_SprTPLvlSetB(s32 arg0, u16 arg1) {
     espTPLvlSet(option_SprTbl[arg0].unk_00, (s16)arg1);
 }
 
@@ -520,7 +522,8 @@ void option_ModelKill(s32 i) {
     }
 }
 
-void func_80110974_option(void) {
+// Free every model and motion.
+void option_ModelKillAll(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
@@ -528,11 +531,13 @@ void func_80110974_option(void) {
     }
 }
 
-s16 func_801109AC_option(s32 arg0) {
+// Get the model of a slot.
+s16 option_ModelIdGet(s32 arg0) {
     return option_ModelTbl[arg0].unk_00;
 }
 
-s16 func_801109D0_option(s32 arg0) {
+// Get the motion of a slot.
+s16 option_MotionIdGet(s32 arg0) {
     return option_ModelTbl[arg0].unk_02;
 }
 
@@ -611,7 +616,8 @@ void option_ModelMotionSpeedSet(s32 arg0, f32 speed) {
     Hu3DMotionSpeedSet(option_ModelTbl[arg0].unk_00, speed);
 }
 
-void func_80110DCC_option(s32 index, s32 frame) {
+// Jump to a frame of a model's motion.
+void option_ModelMotionTimeSet(s32 index, s32 frame) {
     Hu3DMotionTimeSet(option_ModelTbl[index].unk_00, (u32)frame);
 }
 
@@ -634,8 +640,8 @@ s32 option_ModelMotionEndCheck(s32 index) {
 
 // Change the motion of a model.
 void option_ModelMotionChange(s32 index, s32 motion, u16 attr) {
-    s16 model = func_801109AC_option(index);
-    s16 motionId = func_801109D0_option(motion);
+    s16 model = option_ModelIdGet(index);
+    s16 motionId = option_MotionIdGet(motion);
 
     Hu3DMotionSet(model, motionId);
     Hu3DMotionAttrChange(model, -1, attr);
@@ -678,7 +684,8 @@ s16 option_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
 s16 option_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
 typedef s16 (*OptionDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*OptionDraw4)(u32, s16, s16, s16);
-void func_801110C0_option(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
+// Create a window of one of several types with its text.
+void option_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
     u32 ptr;
     s16 id;
 
@@ -886,7 +893,8 @@ void option_WinDispOff(s32 arg0) {
     HuWinDispOff(option_WinTbl[arg0].unk_00);
 }
 
-void func_80111C50_option(s32 arg0, u32 arg1) {
+// Replace the text of a window.
+void option_WinMesSet(s32 arg0, u32 arg1) {
     u32 temp_v0;
 
     HuWinMesClear(option_WinTbl[arg0].unk_00);
@@ -908,11 +916,13 @@ void option_WinMesInsert(s32 arg0, s8 arg1, s32 arg2) {
     HuWinInsertMesSetStrip(option_WinTbl[arg0].unk_00, arg2, arg1);
 }
 
-void func_80111D58_option(s32 index, s32 arg1, s32 arg2) {
+// Wait for the choice made in a window.
+void option_WinChoiceGet(s32 index, s32 arg1, s32 arg2) {
     HuWinChoiceWait(option_WinTbl[index].unk_00, arg1, arg2);
 }
 
-s16 func_80111D90_option(s32 arg0) {
+// Get the window of a slot.
+s16 option_WinIdGet(s32 arg0) {
     return option_WinTbl[arg0].unk_00;
 }
 
@@ -970,31 +980,35 @@ u16 option_DebugAdjust(s32 arg0) {
     return D_800D5558_main[0];
 }
 
-void func_80112028_option(s32 arg0, s32 arg1, s32 arg2) {
+// Move a sprite.
+void option_SprPosSetB(s32 arg0, s32 arg1, s32 arg2) {
     option_SprPosSet(arg0, arg1, arg2);
 }
 
-void func_80112044_option(s32 arg0, s32 arg1) {
-    func_80110614_option(arg0, arg1);
+// Set how solid a sprite is.
+void option_SprTPLvlSetC(s32 arg0, s32 arg1) {
+    option_SprTPLvlSetB(arg0, arg1);
 }
 
-void func_80112060_option(void) {
+// Clear the menu tables and the camera state.
+void option_SceneStateInit(void) {
     option_LibInit();
-    func_80105D10_option();
+    option_CameraStateInit();
 }
 
 void HuCharTexAnimTimeSet(s16, s32, s32, s32, f32);
-void func_80105DA0_option(s16, f32);
-void func_80105D5C_option(f32, f32, f32);
-void func_80105F08_option(f32);
-void func_80112EB8_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void func_80112FD8_option(s32 arg0, s32 arg1, s32 arg2);
-void func_80112FF4_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void func_80113088_option(void);
-extern const Vec D_80114674_option;
-extern const Vec D_80114680_option;
+void option_CameraModelStart(s16, f32);
+void option_CameraPointSet(f32, f32, f32);
+void option_CameraFovSet(f32);
+void option_ModelLoadA(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
+void option_MotionLoad(s32 arg0, s32 arg1, s32 arg2);
+void option_ModelLoadC(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
+void option_CursorCreate(void);
+extern const Vec option_Scene1CreateData1;
+extern const Vec option_Scene1CreateData2;
 
-void func_80112084_option(void) {
+// Create the models of the first screen.
+void option_Scene1Create(void) {
     Vec pos;
     Vec at;
     Vec v0;
@@ -1002,68 +1016,70 @@ void func_80112084_option(void) {
     Vec up;
     s16 model;
 
-    func_80112FF4_option(0, 0xE0004, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(1, 0xE0007, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(3, 0xE0009, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(4, 0xE000A, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadC(0, 0xE0004, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(1, 0xE0007, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(3, 0xE0009, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(4, 0xE000A, 0.0f, 0.0f, 0.0f);
     option_ModelAttrSet(4, 2);
-    func_80112FD8_option(6, 0xE0005, 1);
-    func_80112FD8_option(7, 0xE0006, 1);
-    func_80112EB8_option(9, 0xA0000, -385.0f, -6.25f, -500.0f);
+    option_MotionLoad(6, 0xE0005, 1);
+    option_MotionLoad(7, 0xE0006, 1);
+    option_ModelLoadA(9, 0xA0000, -385.0f, -6.25f, -500.0f);
     option_ModelScaleSet(9, 0.75f, 0.75f, 0.75f);
     option_ModelAttrSet(9, 2);
-    func_80112EB8_option(10, 0xA0000, 385.0f, -6.25f, -500.0f);
+    option_ModelLoadA(10, 0xA0000, 385.0f, -6.25f, -500.0f);
     option_ModelScaleSet(10, 0.75f, 0.75f, 0.75f);
     option_ModelAttrSet(10, 2);
-    HuCharTexAnimLoad(func_80113218_option(9), 0, 10, 0xA002A);
-    model = func_80113218_option(10);
+    HuCharTexAnimLoad(option_SceneModelIdGet(9), 0, 10, 0xA002A);
+    model = option_SceneModelIdGet(10);
     HuCharTexAnimLoad(model, 0, 10, 0xA002A);
     HuCharTexAnimTimeSet(model, 0, 10, 1, 0.0f);
-    func_80112FD8_option(0xB, 0xA001D, 1);
-    func_80112FD8_option(0xC, 0xA001E, 1);
-    func_80112FD8_option(0xD, 0xA001D, 1);
-    func_80112FD8_option(0xE, 0xA001E, 1);
-    func_80112FD8_option(0xF, 0xA0001, 1);
-    func_80112EB8_option(0x14, 9, -385.0f, 0.049999997f, -500.0f);
-    func_80112EB8_option(0x15, 9, 385.0f, 0.049999997f, -500.0f);
-    func_80105DA0_option(func_80113218_option(0), 68.0f);
-    func_80105D5C_option(68.0f, 45.0f, 3200.0f);
-    func_80105F08_option(68.0f);
-    pos = D_80114674_option;
-    at = D_80114680_option;
-    func_80105FF8_option(&v0, &v1, &up);
-    func_80106508_option(&pos, &at, &up);
-    func_80113088_option();
+    option_MotionLoad(0xB, 0xA001D, 1);
+    option_MotionLoad(0xC, 0xA001E, 1);
+    option_MotionLoad(0xD, 0xA001D, 1);
+    option_MotionLoad(0xE, 0xA001E, 1);
+    option_MotionLoad(0xF, 0xA0001, 1);
+    option_ModelLoadA(0x14, 9, -385.0f, 0.049999997f, -500.0f);
+    option_ModelLoadA(0x15, 9, 385.0f, 0.049999997f, -500.0f);
+    option_CameraModelStart(option_SceneModelIdGet(0), 68.0f);
+    option_CameraPointSet(68.0f, 45.0f, 3200.0f);
+    option_CameraFovSet(68.0f);
+    pos = option_Scene1CreateData1;
+    at = option_Scene1CreateData2;
+    option_CameraGet(&v0, &v1, &up);
+    option_CameraRotate(&pos, &at, &up);
+    option_CursorCreate();
 }
 
-void func_8011239C_option(void) {
-    func_801130CC_option();
-    func_80105E40_option();
-    func_80110974_option();
+// Delete the first screen's models, sprites and windows.
+void option_Scene1Kill(void) {
+    option_CursorKill();
+    option_CameraModelStop();
+    option_ModelKillAll();
     option_SprFreeAll();
     option_WinKillAll();
 }
 
-const Vec D_80114674_option = { 0.0f, 271.19f, 841.11f };
+const Vec option_Scene1CreateData1 = { 0.0f, 271.19f, 841.11f };
 
-const Vec D_80114680_option = { 0.0f, 228.72f, -550.0f };
+const Vec option_Scene1CreateData2 = { 0.0f, 228.72f, -550.0f };
 
-void func_80105DA0_option(s16, f32);
-void func_80105F08_option(f32);
+void option_CameraModelStart(s16, f32);
+void option_CameraFovSet(f32);
 void HmfAnimFlagSet(s16, s32, s32);
-void func_80112EB8_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void func_80112F48_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void func_80112FD8_option(s32 arg0, s32 arg1, s32 arg2);
-void func_80112FF4_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
-void func_80113088_option(void);
-void func_801132AC_option(s32 arg0, s32 arg1);
-void func_801132C8_option(s32 arg0, s32 arg1);
-void func_801132E4_option(s32 arg0, s32 arg1);
-void func_8011331C_option(s32 arg0, s32 arg1, s32 arg2);
-extern const Vec D_801146BC_option;
-extern const Vec D_801146C8_option;
+void option_ModelLoadA(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
+void option_ModelLoadB(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
+void option_MotionLoad(s32 arg0, s32 arg1, s32 arg2);
+void option_ModelLoadC(s32 index, s32 dataNum, f32 x, f32 y, f32 z);
+void option_CursorCreate(void);
+void option_SceneModelAttrSet(s32 arg0, s32 arg1);
+void option_SceneModelMotionSet(s32 arg0, s32 arg1);
+void option_SceneModelFrameSet(s32 arg0, s32 arg1);
+void option_SceneModelMotionChange(s32 arg0, s32 arg1, s32 arg2);
+extern const Vec option_Scene2CreateData1;
+extern const Vec option_Scene2CreateData2;
 
-void func_801123D8_option(void) {
+// Create the models of the second screen.
+void option_Scene2Create(void) {
     Vec pos;
     Vec at;
     Vec v0;
@@ -1072,19 +1088,19 @@ void func_801123D8_option(void) {
     s16 model;
     void *data;
 
-    func_80112FF4_option(0, 0xE000D, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(1, 0xE000E, 0.0f, 0.0f, 0.0f);
-    func_80112F48_option(2, 0xE0010, -250.0f, 0.0f, -401.15002f);
+    option_ModelLoadC(0, 0xE000D, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(1, 0xE000E, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadB(2, 0xE0010, -250.0f, 0.0f, -401.15002f);
     option_ModelRotSet(2, 0.0f, 10.0f, 0.0f);
-    model = func_80113218_option(2);
+    model = option_SceneModelIdGet(2);
     data = DataRead(0xE0020);
     HmfAnimFlagSet(HmfAnimCreate(HmfModelData[model].hmf, data, 0, "oumu0_1_DEF"), 1, 0);
     DataClose(data);
     Hu3DModelRemakeStatic(model);
     HmfAnimHide(HmfModelData[model].hmf);
-    func_80112F48_option(3, 0xE0013, 250.0f, 0.0f, -401.15002f);
+    option_ModelLoadB(3, 0xE0013, 250.0f, 0.0f, -401.15002f);
     option_ModelRotSet(3, 0.0f, -11.0f, 0.0f);
-    model = func_80113218_option(3);
+    model = option_SceneModelIdGet(3);
     data = DataRead(0xE0021);
     HmfAnimFlagSet(HmfAnimCreate(HmfModelData[model].hmf, data, 0, "tranpet_DEF"), 1, 0);
     DataClose(data);
@@ -1096,44 +1112,44 @@ void func_801123D8_option(void) {
     DataClose(data);
     Hu3DModelRemakeStatic(model);
     HmfAnimHide(HmfModelData[model].hmf);
-    func_80112F48_option(4, 0xE0016, 0.0f, 0.0f, 0.0f);
-    func_80112F48_option(5, 0xE0019, 0.0f, 0.0f, 0.0f);
-    func_80112FD8_option(0x11, 0xE0017, 0);
-    func_80112FD8_option(0x12, 0xE0018, 0);
-    func_80112FD8_option(0x13, 0xE001A, 0);
-    func_80112FD8_option(0x14, 0xE001B, 0);
+    option_ModelLoadB(4, 0xE0016, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadB(5, 0xE0019, 0.0f, 0.0f, 0.0f);
+    option_MotionLoad(0x11, 0xE0017, 0);
+    option_MotionLoad(0x12, 0xE0018, 0);
+    option_MotionLoad(0x13, 0xE001A, 0);
+    option_MotionLoad(0x14, 0xE001B, 0);
     if (!(D_800D09A8_main & 1)) {
-        func_8011331C_option(4, 0x12, 0);
-        func_801132C8_option(4, 7);
-        func_801132AC_option(4, 2);
-        func_801132E4_option(5, 1);
-        func_801132C8_option(5, 7);
-        func_801132AC_option(5, 4);
+        option_SceneModelMotionChange(4, 0x12, 0);
+        option_SceneModelMotionSet(4, 7);
+        option_SceneModelAttrSet(4, 2);
+        option_SceneModelFrameSet(5, 1);
+        option_SceneModelMotionSet(5, 7);
+        option_SceneModelAttrSet(5, 4);
     } else {
-        func_8011331C_option(5, 0x14, 0);
-        func_801132C8_option(5, 7);
-        func_801132AC_option(5, 2);
-        func_801132E4_option(4, 1);
-        func_801132C8_option(4, 7);
-        func_801132AC_option(4, 4);
+        option_SceneModelMotionChange(5, 0x14, 0);
+        option_SceneModelMotionSet(5, 7);
+        option_SceneModelAttrSet(5, 2);
+        option_SceneModelFrameSet(4, 1);
+        option_SceneModelMotionSet(4, 7);
+        option_SceneModelAttrSet(4, 4);
     }
-    func_80112F48_option(6, 0xE001C, 90.0f, 108.2f, -300.0f);
-    func_80112F48_option(7, 0xE001C, -90.0f, 108.2f, -300.0f);
-    func_80112EB8_option(8, 0xA00B0, 0.0f, 20.0f, -401.15002f);
+    option_ModelLoadB(6, 0xE001C, 90.0f, 108.2f, -300.0f);
+    option_ModelLoadB(7, 0xE001C, -90.0f, 108.2f, -300.0f);
+    option_ModelLoadA(8, 0xA00B0, 0.0f, 20.0f, -401.15002f);
     option_ModelAttrSet(8, 2);
-    HuCharTexAnimLoad(func_80113218_option(8), 0, 0xD, 0xA00B7);
-    func_80112EB8_option(9, 0xE001E, 0.0f, 0.0f, 0.0f);
+    HuCharTexAnimLoad(option_SceneModelIdGet(8), 0, 0xD, 0xA00B7);
+    option_ModelLoadA(9, 0xE001E, 0.0f, 0.0f, 0.0f);
     option_ModelAttrSet(9, 2);
-    func_80112EB8_option(0x15, 0xE001F, 0.0f, 22.25f, -310.7f);
+    option_ModelLoadA(0x15, 0xE001F, 0.0f, 22.25f, -310.7f);
     option_ModelAttrSet(0x15, 1);
-    func_80112FD8_option(0xA, 0xA00B1, 0);
+    option_MotionLoad(0xA, 0xA00B1, 0);
     option_ModelMotionChange(8, 0xA, 2);
-    func_80112FD8_option(0xB, 0xA00B2, 2);
-    func_80112FD8_option(0xC, 0xE000F, 0);
-    func_80112FD8_option(0xD, 0xE0011, 0);
-    func_80112FD8_option(0xE, 0xE0014, 0);
-    func_80112FD8_option(0xF, 0xE0012, 0);
-    func_80112FD8_option(0x10, 0xE0015, 0);
+    option_MotionLoad(0xB, 0xA00B2, 2);
+    option_MotionLoad(0xC, 0xE000F, 0);
+    option_MotionLoad(0xD, 0xE0011, 0);
+    option_MotionLoad(0xE, 0xE0014, 0);
+    option_MotionLoad(0xF, 0xE0012, 0);
+    option_MotionLoad(0x10, 0xE0015, 0);
     option_SprLoadCreate(1, 0x30);
     option_SprPriSet(1, 5);
     option_SprPosSet(1, 0xA0, 0x71);
@@ -1142,18 +1158,19 @@ void func_801123D8_option(void) {
     option_SprPriSet(2, 0x2718);
     option_SprPosSet(2, 0xA0, 0x71);
     option_SprDispOffExec(2);
-    func_80105DA0_option(func_80113218_option(0), 41.539f);
-    func_80105F08_option(41.539f);
-    pos = D_801146BC_option;
-    at = D_801146C8_option;
-    func_80105FF8_option(&v0, &v1, &up);
-    func_80106508_option(&pos, &at, &up);
-    func_80113088_option();
+    option_CameraModelStart(option_SceneModelIdGet(0), 41.539f);
+    option_CameraFovSet(41.539f);
+    pos = option_Scene2CreateData1;
+    at = option_Scene2CreateData2;
+    option_CameraGet(&v0, &v1, &up);
+    option_CameraRotate(&pos, &at, &up);
+    option_CursorCreate();
 }
 
-void func_80112A44_option(void) {
-    func_801130CC_option();
-    func_80105E40_option();
+// Delete the second screen's models.
+void option_Scene2Kill(void) {
+    option_CursorKill();
+    option_CameraModelStop();
     option_ModelKill(0);
     option_ModelKill(1);
     option_ModelKill(2);
@@ -1171,16 +1188,17 @@ void func_80112A44_option(void) {
     option_ModelKill(14);
     option_ModelKill(15);
     option_ModelKill(16);
-    func_80110974_option();
+    option_ModelKillAll();
     option_SprFreeAll();
     option_WinKillAll();
 }
 
 void HuCharTexAnimTimeSet(s16, s32, s32, s32, f32);
-extern const Vec D_801146D4_option;
-extern const Vec D_801146E0_option;
+extern const Vec option_Scene3CreateData1;
+extern const Vec option_Scene3CreateData2;
 
-void func_80112B08_option(void) {
+// Create the models of the third screen.
+void option_Scene3Create(void) {
     Vec pos;
     Vec at;
     Vec v0;
@@ -1188,44 +1206,45 @@ void func_80112B08_option(void) {
     Vec up;
     s16 model;
 
-    func_80112EB8_option(0, 0xE0025, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(1, 0xE0026, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(2, 0xE0027, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(3, 0xE0028, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(4, 0xE0029, 0.0f, 0.0f, 0.0f);
-    func_80112EB8_option(5, 0xE002A, 0.0f, 0.0f, 0.0f);
-    func_80112FF4_option(6, 0xE002B, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(0, 0xE0025, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(1, 0xE0026, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(2, 0xE0027, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(3, 0xE0028, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(4, 0xE0029, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadA(5, 0xE002A, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadC(6, 0xE002B, 0.0f, 0.0f, 0.0f);
     option_ModelDispOn(6);
-    func_80112FF4_option(7, 0xE002C, 0.0f, 0.0f, 0.0f);
+    option_ModelLoadC(7, 0xE002C, 0.0f, 0.0f, 0.0f);
     option_ModelDispOn(7);
-    func_80112EB8_option(8, 0xA008E, -74.9735f, 56.406998f, -735.0f);
+    option_ModelLoadA(8, 0xA008E, -74.9735f, 56.406998f, -735.0f);
     option_ModelAttrSet(8, 2);
-    HuCharTexAnimLoad(func_80113218_option(8), 0, 9, 0xA00A3);
-    func_80112EB8_option(9, 0xA00A2, 64.9735f, 60.8265f, -720.0f);
+    HuCharTexAnimLoad(option_SceneModelIdGet(8), 0, 9, 0xA00A3);
+    option_ModelLoadA(9, 0xA00A2, 64.9735f, 60.8265f, -720.0f);
     option_ModelAttrSet(9, 2);
-    model = func_80113218_option(9);
+    model = option_SceneModelIdGet(9);
     HuCharTexAnimLoad(model, 0, 8, 0xA00A3);
     HuCharTexAnimTimeSet(model, 0, 8, 1, 0.0f);
-    func_80112FD8_option(0xA, 0xA009E, 1);
+    option_MotionLoad(0xA, 0xA009E, 1);
     option_ModelMotionChange(8, 0xA, 2);
-    func_80112FD8_option(0xB, 0xA009F, 1);
+    option_MotionLoad(0xB, 0xA009F, 1);
     option_ModelMotionChange(9, 0xB, 2);
-    func_80112FD8_option(0xC, 0xA008F, 1);
-    func_80105DA0_option(func_80113218_option(6), 55.0f);
-    func_80105D5C_option(50.0f, 12.0f, 4800.0f);
-    func_80105F08_option(50.0f);
-    pos = D_801146D4_option;
-    at = D_801146E0_option;
-    func_80105FF8_option(&v0, &v1, &up);
-    func_80106508_option(&pos, &at, &up);
-    func_80113088_option();
+    option_MotionLoad(0xC, 0xA008F, 1);
+    option_CameraModelStart(option_SceneModelIdGet(6), 55.0f);
+    option_CameraPointSet(50.0f, 12.0f, 4800.0f);
+    option_CameraFovSet(50.0f);
+    pos = option_Scene3CreateData1;
+    at = option_Scene3CreateData2;
+    option_CameraGet(&v0, &v1, &up);
+    option_CameraRotate(&pos, &at, &up);
+    option_CursorCreate();
 }
 
-void func_801130CC_option(void);
+void option_CursorKill(void);
 
-void func_80112E14_option(void) {
-    func_801130CC_option();
-    func_80105E40_option();
+// Delete the third screen's models.
+void option_Scene3Kill(void) {
+    option_CursorKill();
+    option_CameraModelStop();
     option_ModelKill(0);
     option_ModelKill(1);
     option_ModelKill(2);
@@ -1239,170 +1258,199 @@ void func_80112E14_option(void) {
     option_ModelKill(10);
     option_ModelKill(11);
     option_ModelKill(12);
-    func_80110974_option();
+    option_ModelKillAll();
     option_SprFreeAll();
     option_WinKillAll();
 }
 
-void func_80112EB8_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
+// Load a model and set its place.
+void option_ModelLoadA(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
     option_ModelCreate(index, dataNum, 0x2A9);
     option_ModelPosSet(index, x, y, z);
     option_ModelScaleSet(index, 1.0f, 1.0f, 1.0f);
-    func_80110DCC_option(index, 0);
+    option_ModelMotionTimeSet(index, 0);
     option_ModelAttrSet(index, 1);
 }
 
-void func_80112F48_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
+// Load a model of the second kind and set its place.
+void option_ModelLoadB(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
     option_ModelCreate(index, dataNum, 0x6A9);
     option_ModelPosSet(index, x, y, z);
     option_ModelScaleSet(index, 1.0f, 1.0f, 1.0f);
-    func_80110DCC_option(index, 0);
+    option_ModelMotionTimeSet(index, 0);
     option_ModelAttrSet(index, 1);
 }
 
-void func_80112FD8_option(s32 arg0, s32 arg1, s32 arg2) {
+// Load a motion.
+void option_MotionLoad(s32 arg0, s32 arg1, s32 arg2) {
     option_MotionCreate(arg0, arg1, arg2);
 }
 
-void func_80112FF4_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
+// Load a model of the third kind and set its place.
+void option_ModelLoadC(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
     option_ModelCreate(index, dataNum, 0x2002A9);
     option_ModelPosSet(index, x, y, z);
     option_ModelScaleSet(index, 1.0f, 1.0f, 1.0f);
-    func_80110DCC_option(index, 0);
+    option_ModelMotionTimeSet(index, 0);
     option_ModelAttrSet(index, 1);
 }
 
-void func_80113088_option(void) {
+// Create the cursor sprite.
+void option_CursorCreate(void) {
     option_SprLoadCreate(0, 0x88);
     option_SprPriSet(0, 5);
     option_SprPosSet(0, 0xA0, 0x71);
     option_SprDispOffExec(0);
 }
 
-void func_801130CC_option(void) {
+// Delete the cursor sprite.
+void option_CursorKill(void) {
     option_SprFree(0);
 }
 
-extern s32 D_801139D0_option;
+extern s32 option_StickHeld;
 
-s32 func_801130E8_option(s32 pad) {
+// Turn a tilt of the stick into a button press, once per tilt.
+s32 option_StickButtonsGet(s32 pad) {
     int sx = D_800CBB6E_main[pad];
     int sy = D_800D20A1_main[pad];
     s32 ax;
     s32 ay;
     s32 dir;
 
-    if (D_801139D0_option != 0) {
+    if (option_StickHeld != 0) {
         if ((sx == 0) & (sy == 0)) {
-            D_801139D0_option = 0;
+            option_StickHeld = 0;
         }
         return 0;
     }
     if ((sx != 0) | (sy != 0)) {
         ax = (sx < 0) ? -sx : sx;
         ay = (sy < 0) ? -sy : sy;
-        D_801139D0_option = (ay < ax)
+        option_StickHeld = (ay < ax)
                                 ? ((ay * 2 < ax) ? ((sx < 0) ? 0x200 : 0x100)
                                                  : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)))
                                 : ((ax * 2 < ay) ? ((sy < 0) ? 0x400 : 0x800)
                                                  : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)));
     }
-    return D_801139D0_option;
+    return option_StickHeld;
 }
 
-s32 func_80113204_option(s32 arg0) {
+// Get the buttons pressed on a controller.
+s32 option_ButtonsGet(s32 arg0) {
     return (u16)D_800D0590_main[arg0];
 }
 
-s16 func_80113218_option(s32 arg0) {
-    return func_801109AC_option(arg0);
+// Get the model of a slot.
+s16 option_SceneModelIdGet(s32 arg0) {
+    return option_ModelIdGet(arg0);
 }
 
-void func_8011323C_option(s32 arg0) {
+// Hide a model.
+void option_SceneModelDispOff(s32 arg0) {
     option_ModelDispOff(arg0);
 }
 
-void func_80113258_option(s32 arg0) {
+// Show a model.
+void option_SceneModelDispOn(s32 arg0) {
     option_ModelDispOn(arg0);
 }
 
-void func_80113274_option(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+// Get the position of a model.
+void option_SceneModelPosGet(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     option_ModelPosGet(arg0, arg1, arg2, arg3);
 }
 
-void func_80113290_option(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+// Turn a model.
+void option_SceneModelRotSet(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     option_ModelRotSet(arg0, arg1, arg2, arg3);
 }
 
-void func_801132AC_option(s32 arg0, s32 arg1) {
+// Set the playback attribute of a model.
+void option_SceneModelAttrSet(s32 arg0, s32 arg1) {
     option_ModelAttrSet(arg0, arg1);
 }
 
-void func_801132C8_option(s32 arg0, s32 arg1) {
+// Start a motion on a model.
+void option_SceneModelMotionSet(s32 arg0, s32 arg1) {
     option_ModelMotionSet(arg0, arg1);
 }
 
-void func_801132E4_option(s32 arg0, s32 arg1) {
-    func_80110DCC_option(arg0, arg1);
+// Jump to a frame of a model's motion.
+void option_SceneModelFrameSet(s32 arg0, s32 arg1) {
+    option_ModelMotionTimeSet(arg0, arg1);
 }
 
-void func_80113300_option(s32 arg0) {
+// Wait for a model's motion to end.
+void option_SceneModelMotionWait(s32 arg0) {
     option_ModelMotionWait(arg0);
 }
 
-void func_8011331C_option(s32 arg0, s32 arg1, s32 arg2) {
+// Change the motion of a model.
+void option_SceneModelMotionChange(s32 arg0, s32 arg1, s32 arg2) {
     option_ModelMotionChange(arg0, arg1, arg2);
 }
 
-void func_80113338_option(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4) {
+// Blend a model into another motion.
+void option_SceneModelMotionShift(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4) {
     ((void (*)(s32, s32, s16, s16, s32))option_ModelMotionShift)(arg0, arg1, arg2, arg3, arg4);
 }
 
-void func_80113368_option(s32 arg0, s32 *arg1, s32 *arg2) {
+// Get the position of a cursor.
+void option_CursorPosGet(s32 arg0, s32 *arg1, s32 *arg2) {
     option_SprPosGet(arg0, arg1, arg2);
 }
 
-void func_80113384_option(s32 arg0) {
+// Show a cursor.
+void option_CursorDispOn(s32 arg0) {
     option_SprDispOn(arg0);
 }
 
-void func_801133A0_option(s32 arg0) {
-    func_80110520_option(arg0);
+// Hide a cursor.
+void option_CursorDispOff(s32 arg0) {
+    option_SprDispOffExecB(arg0);
 }
 
-void func_801133BC_option(s32 arg0, s32 arg1) {
-    func_801110C0_option(arg0, arg1, 0xA0, 0xC2, 0, 0, 4);
+// Create the help window.
+void option_HelpWinCreate(s32 arg0, s32 arg1) {
+    option_WinCreate(arg0, arg1, 0xA0, 0xC2, 0, 0, 4);
 }
 
-void func_801133EC_option(s32 arg0) {
+// Delete the help window.
+void option_HelpWinKill(s32 arg0) {
     option_WinKill(arg0);
 }
 
-void func_80113408_option(s32 arg0, u32 arg1) {
-    func_80111C50_option(arg0, arg1);
+// Change the help window text.
+void option_HelpWinMesSet(s32 arg0, u32 arg1) {
+    option_WinMesSet(arg0, arg1);
 }
 
-void func_80113424_option(s32 arg0) {
+// Show the help window.
+void option_HelpWinDispOn(s32 arg0) {
     option_WinDispOn(arg0);
 }
 
-void func_80113440_option(s32 arg0) {
+// Hide the help window.
+void option_HelpWinDispOff(s32 arg0) {
     option_WinDispOff(arg0);
 }
 
-void func_8011345C_option(s32 arg0) {
+// Wait for the text, then for a choice.
+void option_HelpWinChoiceWait(s32 arg0) {
     option_WinMesWait(arg0);
-    func_80111D58_option(arg0, 0, 0);
+    option_WinChoiceGet(arg0, 0, 0);
 }
 
-void func_80113490_option(s32 arg0) {
+// Wait until the help window has printed its text.
+void option_HelpWinMesWait(s32 arg0) {
     option_WinMesWait(arg0);
 }
 
-const Vec D_801146BC_option = { 0.0f, 264.9f, 364.27f };
+const Vec option_Scene2CreateData1 = { 0.0f, 264.9f, 364.27f };
 
-const Vec D_801146C8_option = { 0.0f, 184.59999f, 61.300003f };
+const Vec option_Scene2CreateData2 = { 0.0f, 184.59999f, 61.300003f };
 
-const Vec D_801146D4_option = { 0.0f, 225.0f, 0.0f };
+const Vec option_Scene3CreateData1 = { 0.0f, 225.0f, 0.0f };
 
-const Vec D_801146E0_option = { 0.0f, 225.0f, -220.0f };
+const Vec option_Scene3CreateData2 = { 0.0f, 225.0f, -220.0f };

@@ -12,41 +12,41 @@ typedef struct OptWinRect {
 typedef struct OptRecPageMsgs {
     s32 v[6];
 } OptRecPageMsgs;
-extern s32 D_8011394C_option[8];
-extern OptWinRect D_80113970_option[6];
-extern const OptRecPageMsgs D_80113D90_option;
-s32 func_801130E8_option(s32 arg0);
+extern s32 option_RecordPagesBData1[8];
+extern OptWinRect option_RecordPagesBData2[6];
+extern const OptRecPageMsgs option_RecordPagesBData3;
+s32 option_StickButtonsGet(s32 arg0);
 
 extern u8 D_800D09A8_main;
 
-extern Vec D_801136F4_option;
-extern Vec D_80113700_option;
-extern Vec D_8011370C_option;
-extern Vec D_80113718_option;
-extern Vec D_80113724_option;
-extern Vec D_80113730_option;
-extern Vec D_8011373C_option;
-extern Vec D_80113748_option;
-extern Vec D_80113A80_option;
-extern Vec D_80113A8C_option;
-extern Vec D_80113A98_option;
-extern Vec D_80113AA4_option;
-extern Vec D_80113AB0_option;
-extern Vec D_80113ABC_option;
-extern Vec D_80113AC8_option;
-extern Vec D_80113AD4_option;
-extern Vec D_80113AE0_option;
-extern Vec D_80113AEC_option;
-extern Vec D_80113AF8_option;
-extern Vec D_80113B04_option;
-extern Vec D_80113B10_option;
-extern Vec D_80113B1C_option;
-void func_80106508_option(Vec *, Vec *, Vec *);
-omObjData *func_8010737C_option(Vec *, Vec *, s32);
-u32 func_80109504_option(void);
-void func_8010FB40_option(s32, s32);
-void func_80112084_option(void);
-void func_80113338_option(s32, s32, s32, s32, u16);
+extern Vec option_MainProc1Data1;
+extern Vec option_MainProc1Data2;
+extern Vec option_MainProc1Data3;
+extern Vec option_MainProc1Data4;
+extern Vec option_MainProc1Data5;
+extern Vec option_MainProc1Data6;
+extern Vec option_MainProc1Data7;
+extern Vec option_MainProc1Data8;
+extern Vec option_MainProc1Data9;
+extern Vec option_MainProc1Data10;
+extern Vec option_MainProc1Data11;
+extern Vec option_MainProc1Data12;
+extern Vec option_MainProc1Data13;
+extern Vec option_MainProc1Data14;
+extern Vec option_MainProc1Data15;
+extern Vec option_MainProc1Data16;
+extern Vec option_MainProc1Data17;
+extern Vec option_MainProc1Data18;
+extern Vec option_MainProc1Data19;
+extern Vec option_MainProc1Data20;
+extern Vec option_MainProc1Data21;
+extern Vec option_MainProc1Data22;
+void option_CameraRotate(Vec *, Vec *, Vec *);
+omObjData *option_CameraEaseStart(Vec *, Vec *, s32);
+u32 option_SoundMenuShow(void);
+void option_FollowStart(s32, s32);
+void option_Scene1Create(void);
+void option_SceneModelMotionShift(s32, s32, s32, s32, u16);
 
 typedef struct OptRecKinds {
     u8 v[10];
@@ -57,20 +57,20 @@ typedef struct OptRecGames {
 typedef struct OptRecMsgs {
     s32 v[10];
 } OptRecMsgs;
-extern OptRecKinds D_80113A08_option;
-extern OptRecGames D_80113A14_option;
-extern OptRecMsgs D_80113A20_option;
+extern OptRecKinds option_RecordPageShowData1;
+extern OptRecGames option_RecordPageShowData2;
+extern OptRecMsgs option_RecordPageShowData3;
 u16 GWMgRecordGet(s16);
 void espScaleSet(u16, f32, f32);
 
-extern Vec D_80114718_option;
+extern Vec option_CameraPoint;
 
 typedef struct OptionObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s32 arg;
 } OptionObjCtl;
 
-extern OptionObjCtl D_801147E0_option;
+extern OptionObjCtl option_Voice;
 extern s16 option_SprResTbl[];
 extern s16 option_BackSprRes;
 extern u16 option_BackSpr;
@@ -84,7 +84,7 @@ typedef struct OptionCamMove {
     /* 0x38 */ s32 duration;
 } OptionCamMove;
 
-extern OptionCamMove D_80114728_option;
+extern OptionCamMove option_CameraMove;
 
 typedef struct UnkOption0C {
     /* 0x00 */ s16 unk_00;
@@ -117,8 +117,8 @@ typedef struct UnkOption2C {
 
 extern UnkOption2C option_ModelTbl[];
 
-s16 func_801109AC_option(s32);
-s16 func_801109D0_option(s32);
+s16 option_ModelIdGet(s32);
+s16 option_MotionIdGet(s32);
 
 void option_SprDispOnExec(s32);
 
@@ -126,7 +126,7 @@ void option_SprDispOffExec(s32);
 
 void option_SprPosSet(s32, s32, s32);
 
-void func_80110614_option(s32, u16);
+void option_SprTPLvlSetB(s32, u16);
 
 void option_MotionCreate(s32, s32, s32);
 
@@ -144,7 +144,7 @@ void option_ModelAttrSet(s32, s32);
 
 void option_ModelMotionSet(s32, s32);
 
-void func_80110DCC_option(s32, s32);
+void option_ModelMotionTimeSet(s32, s32);
 
 void option_ModelMotionWait(s32);
 
@@ -154,7 +154,7 @@ void option_SprPosGet(s32, s32 *, s32 *);
 
 void option_WinKill(s32);
 
-void func_80111C50_option(s32, u32);
+void option_WinMesSet(s32, u32);
 
 void option_WinDispOn(s32);
 
@@ -162,18 +162,18 @@ void option_WinDispOff(s32);
 
 void option_WinMesWait(s32);
 
-void func_801059D0_option(void);
-void func_80108A68_option(void);
+void option_SceneSetup(void);
+void option_Start1(void);
 
-void func_801059D0_option(void);
-void func_80108AAC_option(void);
+void option_SceneSetup(void);
+void option_Start2(void);
 
-void func_801059D0_option(void);
-void func_80108AF0_option(void);
+void option_SceneSetup(void);
+void option_Start3(void);
 
-void func_8010F94C_option(void);
+void option_FollowInit(void);
 
-void func_80105D10_option(void);
+void option_CameraStateInit(void);
 void option_LibInit(void);
 
 void option_SprTblInit(void);
@@ -182,11 +182,11 @@ void option_WinTblInit(void);
 
 void option_SprCreate(s32, s32);
 
-void func_80111D58_option(s32, s32, s32);
+void option_WinChoiceGet(s32, s32, s32);
 
-void func_80105E40_option(void);
+void option_CameraModelStop(void);
 void option_SprFreeAll(void);
-void func_80110974_option(void);
+void option_ModelKillAll(void);
 void option_WinKillAll(void);
 
 void option_SprPriSet(s32, u16);
@@ -230,43 +230,43 @@ void espAnimFrameSet(u16, s32, s32);
 
 void option_ModelKill(s32);
 
-omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time);
-void func_8010744C_option(omObjData *);
-extern s32 D_80114764_option;
+omObjData *option_CameraPanStart(Vec *pos, Vec *target, s32 time);
+void option_CameraArcUpdate(omObjData *);
+extern s32 option_CameraArcDir;
 
-void func_801077BC_option(omObjData *);
+void option_CameraSwingUpdate(omObjData *);
 
-void func_801110C0_option(s32, u32, s16, s16, s16, s16, s16);
+void option_WinCreate(s32, u32, s16, s16, s16, s16, s16);
 
-extern s32 D_801147E8_option;
-void func_8010FF88_option(omObjData *);
+extern s32 option_RumbleTimer;
+void option_RumbleUpdate(omObjData *);
 
-extern Process *D_80114770_option;
-void func_80108B58_option(void);
+extern Process *option_MainProcess;
+void option_MainProc1(void);
 
-extern Process *D_80114770_option;
-void func_8010A66C_option(void);
+extern Process *option_MainProcess;
+void option_MainProc2(void);
 
-extern Process *D_80114770_option;
-void func_8010C224_option(void);
+extern Process *option_MainProcess;
+void option_MainProc3(void);
 
-extern Vec D_801146F4_option[3];
+extern Vec option_CameraVecs[3];
 
 typedef struct OptionObjSlot {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ char unk_04[0x28];
 } OptionObjSlot; // sizeof 0x2C
 
-extern OptionObjSlot D_801147B0_option[2];
+extern OptionObjSlot option_FollowObjs[2];
 
 typedef struct OptionModelTurn {
     /* 0x00 */ Vec unk00;
     /* 0x0C */ Vec unk0C;
     /* 0x18 */ Vec unk18;
     /* 0x24 */ s32 model;
-    /* 0x28 */ omObjData *obj; // same as D_801147B0_option[].obj
+    /* 0x28 */ omObjData *obj; // same as option_FollowObjs[].obj
 } OptionModelTurn;             // sizeof 0x2C
-extern OptionModelTurn D_80114788_option[2];
+extern OptionModelTurn option_Follow[2];
 
 void Hu3DCamMotionApply(s32);
 
@@ -276,10 +276,10 @@ typedef struct OptionPair {
     /* 0x08 */ s32 unk08;
     /* 0x0C */ s32 counter;
 } OptionPair;
-extern OptionPair D_80114778_option;
+extern OptionPair option_CursorBobState;
 
-void func_8010A8DC_option(s32, s32 *, s32 *);
-void func_801096E4_option(s32);
+void option_MenuCursorPosGetB(s32, s32 *, s32 *);
+void option_CursorBob(s32);
 
 typedef struct OptionCameraState {
     /* 0x00 */ s32 unk00;
@@ -291,22 +291,23 @@ typedef struct OptionCameraState {
     /* 0x36 */ char unk36[2];
     /* 0x38 */ s32 unk38;
 } OptionCameraState;
-extern OptionCameraState D_801146F0_option;
+extern OptionCameraState option_CameraState;
 
 s32 GMesStrConvertCall(void *, void *);
 
 s32 HuSndSeStateGet(s32);
-void func_8010FE84_option(omObjData *);
+void option_VoiceWait(omObjData *);
 
-extern Vec D_801139E0_option;
-extern Vec D_801139EC_option;
-extern Vec D_801139F8_option;
+extern Vec option_SceneSetupData1;
+extern Vec option_SceneSetupData2;
+extern Vec option_SceneSetupData3;
 extern s8 D_800D2132_main;
 void Hu3DFrameStepSet(f32);
 
-s32 func_8011345C_option(s32 arg0);
+s32 option_HelpWinChoiceWait(s32 arg0);
 
-void func_801059D0_option(void) {
+// Set up the camera, lights and object manager.
+void option_SceneSetup(void) {
     Vec pos;
     Vec target;
     Vec up;
@@ -317,9 +318,9 @@ void func_801059D0_option(void) {
     omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    pos = D_801139E0_option;
-    target = D_801139EC_option;
-    up = D_801139F8_option;
+    pos = option_SceneSetupData1;
+    target = option_SceneSetupData2;
+    up = option_SceneSetupData3;
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 41.0f, 80.0f, 8000.0f);
@@ -336,120 +337,134 @@ void func_801059D0_option(void) {
     D_800D2132_main = 0;
 }
 
-void func_80105C14_option(void) {
-    func_801059D0_option();
-    func_80108A68_option();
+// Start the first screen (entry point).
+void option_OvlEntry0(void) {
+    option_SceneSetup();
+    option_Start1();
 }
 
-void func_80105C38_option(void) {
-    func_801059D0_option();
-    func_80108A68_option();
+// Start the first screen (another entry point).
+void option_OvlEntry1(void) {
+    option_SceneSetup();
+    option_Start1();
 }
 
-void func_80105C5C_option(void) {
-    func_801059D0_option();
-    func_80108A68_option();
+// Start the first screen (another entry point).
+void option_OvlEntry2(void) {
+    option_SceneSetup();
+    option_Start1();
 }
 
-void func_80105C80_option(void) {
-    func_801059D0_option();
-    func_80108A68_option();
+// Start the first screen (another entry point).
+void option_OvlEntry3(void) {
+    option_SceneSetup();
+    option_Start1();
 }
 
-void func_80105CA4_option(void) {
-    func_801059D0_option();
-    func_80108AAC_option();
+// Start the second screen (entry point).
+void option_OvlEntry4(void) {
+    option_SceneSetup();
+    option_Start2();
 }
 
-void func_80105CC8_option(void) {
-    func_801059D0_option();
-    func_80108AAC_option();
+// Start the second screen (another entry point).
+void option_OvlEntry5(void) {
+    option_SceneSetup();
+    option_Start2();
 }
 
-void func_80105CEC_option(void) {
-    func_801059D0_option();
-    func_80108AF0_option();
+// Start the third screen (entry point).
+void option_OvlEntry6(void) {
+    option_SceneSetup();
+    option_Start3();
 }
 
-void func_80105D10_option(void) {
-    D_801146F0_option.unk00 = 0;
-    D_801146F0_option.unk38 = 0;
-    D_801146F0_option.unk34 = -1;
-    D_801146F0_option.unk28 = 50.0f;
-    D_801146F0_option.unk2C = 80.0f;
-    D_801146F0_option.unk30 = 4000.0f;
+// Clear the camera state.
+void option_CameraStateInit(void) {
+    option_CameraState.unk00 = 0;
+    option_CameraState.unk38 = 0;
+    option_CameraState.unk34 = -1;
+    option_CameraState.unk28 = 50.0f;
+    option_CameraState.unk2C = 80.0f;
+    option_CameraState.unk30 = 4000.0f;
 }
 
-void func_80105D5C_option(f32 x, f32 y, f32 z) {
-    D_80114718_option.x = x;
-    D_80114718_option.y = y;
-    D_80114718_option.z = z;
+// Store a camera point.
+void option_CameraPointSet(f32 x, f32 y, f32 z) {
+    option_CameraPoint.x = x;
+    option_CameraPoint.y = y;
+    option_CameraPoint.z = z;
 }
 
-void func_80105D74_option(void) {
+// Keep updating the camera model.
+void option_CameraModelProc(void) {
     while (TRUE) {
         Hu3DCamMotionApply(0);
         HuPrcVSleep();
     }
 }
 
-void func_80105D74_option(void);
+void option_CameraModelProc(void);
 
-void func_80105DA0_option(s16 model, f32 fov) {
-    if (D_801146F0_option.unk00 != 0) {
-        func_80105E40_option();
+// Start following the camera animation of a model.
+void option_CameraModelStart(s16 model, f32 fov) {
+    if (option_CameraState.unk00 != 0) {
+        option_CameraModelStop();
     }
     Hu3DCamAttach(model, 0);
-    D_801146F0_option.unk34 = model;
-    D_801146F0_option.unk28 = fov;
-    Hu3DCamSetPerspective(0, fov, D_801146F0_option.unk2C, D_801146F0_option.unk30);
+    option_CameraState.unk34 = model;
+    option_CameraState.unk28 = fov;
+    Hu3DCamSetPerspective(0, fov, option_CameraState.unk2C, option_CameraState.unk30);
     Hu3DCamMotionApply(0);
-    D_801146F0_option.unk00 = (s32)omAddPrcObj(func_80105D74_option, 0x5000, 0x2000, 0);
+    option_CameraState.unk00 = (s32)omAddPrcObj(option_CameraModelProc, 0x5000, 0x2000, 0);
 }
 
-void func_80105E40_option(void) {
-    if (D_801146F0_option.unk00 != 0) {
-        omDelPrcObj((Process *)D_801146F0_option.unk00);
+// Stop following the camera animation.
+void option_CameraModelStop(void) {
+    if (option_CameraState.unk00 != 0) {
+        omDelPrcObj((Process *)option_CameraState.unk00);
     } else {
         while (TRUE) {
             HuPrcVSleep();
         }
     }
-    if (D_801146F0_option.unk34 != -1) {
+    if (option_CameraState.unk34 != -1) {
         Hu3DCamDetach(0);
-        D_801146F0_option.unk34 = -1;
+        option_CameraState.unk34 = -1;
     }
-    D_801146F0_option.unk00 = 0;
+    option_CameraState.unk00 = 0;
 }
 
-void func_80105EB8_option(void) {
+// Keep the camera at the stored position.
+void option_CameraHoldProc(void) {
     while (TRUE) {
-        Hu3DCamSetPositionOrientation(0, &D_801146F4_option[0], &D_801146F4_option[1], &D_801146F4_option[2]);
+        Hu3DCamSetPositionOrientation(0, &option_CameraVecs[0], &option_CameraVecs[1], &option_CameraVecs[2]);
         Hu3DCamUpdateMtx(0);
         HuPrcVSleep();
     }
 }
 
-s32 func_80105FF8_option(Vec *, Vec *, Vec *);
-void func_80105F08_option(f32 fov) {
+s32 option_CameraGet(Vec *, Vec *, Vec *);
+// Change the field of view and store the camera.
+void option_CameraFovSet(f32 fov) {
     Vec pos;
     Vec at;
     Vec up;
 
-    D_801146F0_option.unk28 = fov;
-    if (D_801146F0_option.unk34 != -1) {
-        func_80105FF8_option(&pos, &at, &up);
-        HuVecCopy3F(&((Vec *)D_801146F0_option.unk04)[0], &pos);
-        HuVecCopy3F(&((Vec *)D_801146F0_option.unk04)[1], &at);
-        HuVecCopy3F(&((Vec *)D_801146F0_option.unk04)[2], &up);
+    option_CameraState.unk28 = fov;
+    if (option_CameraState.unk34 != -1) {
+        option_CameraGet(&pos, &at, &up);
+        HuVecCopy3F(&((Vec *)option_CameraState.unk04)[0], &pos);
+        HuVecCopy3F(&((Vec *)option_CameraState.unk04)[1], &at);
+        HuVecCopy3F(&((Vec *)option_CameraState.unk04)[2], &up);
     }
-    if (D_801146F0_option.unk00 != 0) {
-        func_80105E40_option();
+    if (option_CameraState.unk00 != 0) {
+        option_CameraModelStop();
     }
-    Hu3DCamSetPositionOrientation(0, &((Vec *)D_801146F0_option.unk04)[0], &((Vec *)D_801146F0_option.unk04)[1], &((Vec *)D_801146F0_option.unk04)[2]);
+    Hu3DCamSetPositionOrientation(0, &((Vec *)option_CameraState.unk04)[0], &((Vec *)option_CameraState.unk04)[1], &((Vec *)option_CameraState.unk04)[2]);
     Hu3DCamUpdateMtx(0);
-    Hu3DCamSetPerspective(0, D_801146F0_option.unk28, D_801146F0_option.unk2C, D_801146F0_option.unk30);
-    D_801146F0_option.unk00 = (s32)omAddPrcObj(func_80105EB8_option, 0x5000, 0x2000, 0);
+    Hu3DCamSetPerspective(0, option_CameraState.unk28, option_CameraState.unk2C, option_CameraState.unk30);
+    option_CameraState.unk00 = (s32)omAddPrcObj(option_CameraHoldProc, 0x5000, 0x2000, 0);
 }
 
 typedef struct OptionUpCam {
@@ -458,7 +473,7 @@ typedef struct OptionUpCam {
     Vec at;
 } OptionUpCam;
 
-extern s16 D_80114724_option;
+extern s16 option_CameraStored;
 #define OQ_ROT_X(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (x) + (1.0f - (x) * (x)) * cosdf(a)) + (vy) * ((x) * (y) * (1.0f - cosdf(a)) - (z) * sindf(a)) + (vz) * ((x) * (z) * (1.0f - cosdf(a)) + (y) * sindf(a)))
 #define OQ_ROT_Y(x, y, z, a, vx, vy, vz) \
@@ -466,7 +481,8 @@ extern s16 D_80114724_option;
 #define OQ_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-s32 func_80105FF8_option(Vec *pos, Vec *at, Vec *up) {
+// Get the camera position, target and up direction.
+s32 option_CameraGet(Vec *pos, Vec *at, Vec *up) {
     HmfData *hmf;
     OptionUpCam *cam;
     s16 *flag;
@@ -479,7 +495,7 @@ s32 func_80105FF8_option(Vec *pos, Vec *at, Vec *up) {
     f32 cz;
     f32 a;
 
-    flag = &D_80114724_option;
+    flag = &option_CameraStored;
     if (*flag == -1) {
         HuVecCopy3F(pos, (Vec *)((u8 *)flag - 0x30));
         HuVecCopy3F(at, (Vec *)((u8 *)flag - 0x24));
@@ -524,7 +540,8 @@ s32 func_80105FF8_option(Vec *pos, Vec *at, Vec *up) {
 #define OP_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-void func_80106508_option(Vec *pos, Vec *at, Vec *up) {
+// Work out a camera view rotated around its direction.
+void option_CameraRotate(Vec *pos, Vec *at, Vec *up) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -549,12 +566,13 @@ void func_80106508_option(Vec *pos, Vec *at, Vec *up) {
     up->x = OP_ROT_X(dx, dy, dz, a, cx, cy, cz);
     up->y = OP_ROT_Y(dx, dy, dz, a, cx, cy, cz);
     up->z = OP_ROT_Z(dx, dy, dz, a, cx, cy, cz);
-    HuVecCopy3F(&D_801146F4_option[0], pos);
-    HuVecCopy3F(&D_801146F4_option[1], at);
-    HuVecCopy3F(&D_801146F4_option[2], up);
+    HuVecCopy3F(&option_CameraVecs[0], pos);
+    HuVecCopy3F(&option_CameraVecs[1], at);
+    HuVecCopy3F(&option_CameraVecs[2], up);
 }
 
-void func_80106998_option(omObjData *obj) {
+// Move the camera toward a new point.
+void option_CameraMoveUpdate(omObjData *obj) {
     Vec eye;
     Vec at;
     Vec up;
@@ -563,7 +581,7 @@ void func_80106998_option(omObjData *obj) {
     f32 t;
     f32 len;
 
-    len = (f32)D_80114728_option.time / (f32)D_80114728_option.duration;
+    len = (f32)option_CameraMove.time / (f32)option_CameraMove.duration;
     if (len < 0.0f) {
         len = 0.0f;
     }
@@ -572,44 +590,46 @@ void func_80106998_option(omObjData *obj) {
     } else {
         t = len;
     }
-    HuVecCopy3F(&p0, &D_80114728_option.pos);
-    HuVecCopy3F(&p1, &D_80114728_option.pos2);
+    HuVecCopy3F(&p0, &option_CameraMove.pos);
+    HuVecCopy3F(&p1, &option_CameraMove.pos2);
     HuVecCopyXYZ(&eye, (p1.x - p0.x) * t + p0.x, (p1.y - p0.y) * t + p0.y, (p1.z - p0.z) * t + p0.z);
-    HuVecCopy3F(&p0, &D_80114728_option.target);
-    HuVecCopy3F(&p1, &D_80114728_option.target2);
+    HuVecCopy3F(&p0, &option_CameraMove.target);
+    HuVecCopy3F(&p1, &option_CameraMove.target2);
     HuVecCopyXYZ(&at, (p1.x - p0.x) * t + p0.x, (p1.y - p0.y) * t + p0.y, (p1.z - p0.z) * t + p0.z);
-    if (D_80114728_option.time > D_80114728_option.duration) {
+    if (option_CameraMove.time > option_CameraMove.duration) {
         omDelObj(obj);
-        func_80106508_option(&D_80114728_option.pos2, &D_80114728_option.target2, &up);
-        D_80114728_option.obj = NULL;
+        option_CameraRotate(&option_CameraMove.pos2, &option_CameraMove.target2, &up);
+        option_CameraMove.obj = NULL;
     } else {
-        D_80114728_option.time++;
-        func_80106508_option(&eye, &at, &up);
+        option_CameraMove.time++;
+        option_CameraRotate(&eye, &at, &up);
     }
 }
 
-void func_80106B78_option(void) {
-    if (D_80114728_option.obj != NULL) {
-        omDelObj(D_80114728_option.obj);
+// Stop the camera movement.
+void option_CameraMoveStop(void) {
+    if (option_CameraMove.obj != NULL) {
+        omDelObj(option_CameraMove.obj);
     }
-    D_80114728_option.obj = NULL;
+    option_CameraMove.obj = NULL;
 }
 
-void func_80106998_option(omObjData *);
+void option_CameraMoveUpdate(omObjData *);
 
-#define OPT_MOVE (&D_80114728_option)
+#define OPT_MOVE (&option_CameraMove)
 
-omObjData *func_80106BAC_option(Vec *pos, Vec *target, s32 time) {
+// Start moving the camera to a point.
+omObjData *option_CameraMoveStart(Vec *pos, Vec *target, s32 time) {
     omObjData *obj;
     OptionCamMove *m;
 
-    func_80106B78_option();
-    obj = omAddObj(6, 0, 0, -1, func_80106998_option);
+    option_CameraMoveStop();
+    obj = omAddObj(6, 0, 0, -1, option_CameraMoveUpdate);
     obj->work[0] = 0;
     obj->work[1] = 0;
-    D_80114728_option.obj = obj;
-    D_80114728_option.time = 0;
-    D_80114728_option.duration = time;
+    option_CameraMove.obj = obj;
+    option_CameraMove.time = 0;
+    option_CameraMove.duration = time;
     m = OPT_MOVE;
     HuVecCopy3F(&m->target, (Vec *)((u8 *)m - 0x28));
     HuVecCopy3F(&m->pos, (Vec *)((u8 *)m - 0x34));
@@ -618,7 +638,8 @@ omObjData *func_80106BAC_option(Vec *pos, Vec *target, s32 time) {
     return obj;
 }
 
-void func_80106C7C_option(omObjData *obj) {
+// Move the camera position and target together.
+void option_CameraPanUpdate(omObjData *obj) {
     Vec eye;
     Vec at;
     Vec up;
@@ -633,7 +654,7 @@ void func_80106C7C_option(omObjData *obj) {
     f32 l0;
     f32 len;
 
-    len = (f32)D_80114728_option.time / (f32)D_80114728_option.duration;
+    len = (f32)option_CameraMove.time / (f32)option_CameraMove.duration;
     if (len < 0.0f) {
         len = 0.0f;
     }
@@ -641,11 +662,11 @@ void func_80106C7C_option(omObjData *obj) {
     if (len > 1.0f) {
         t = 1.0f;
     }
-    HuVecCopy3F(&p0, &D_80114728_option.pos);
-    HuVecCopy3F(&p1, &D_80114728_option.pos2);
+    HuVecCopy3F(&p0, &option_CameraMove.pos);
+    HuVecCopy3F(&p1, &option_CameraMove.pos2);
     HuVecCopyXYZ(&eye, (p1.x - p0.x) * t + p0.x, (p1.y - p0.y) * t + p0.y, (p1.z - p0.z) * t + p0.z);
-    HuVecCopy3F(&t0, &D_80114728_option.target);
-    HuVecCopy3F(&t1, &D_80114728_option.target2);
+    HuVecCopy3F(&t0, &option_CameraMove.target);
+    HuVecCopy3F(&t1, &option_CameraMove.target2);
     HuVecCopyXYZ(&at, (t1.x - t0.x) * t + t0.x, (t1.y - t0.y) * t + t0.y, (t1.z - t0.z) * t + t0.z);
     HuVecCopyXYZ(&d0, t0.x - p0.x, 0.0f, t0.z - p0.z);
     HuVecCopyXYZ(&d1, t1.x - p1.x, 0.0f, t1.z - p1.z);
@@ -654,30 +675,31 @@ void func_80106C7C_option(omObjData *obj) {
     HuVecCopyXYZ(&dir, at.x - eye.x, 0.0f, at.z - eye.z);
     len = ((len - l0) * t + l0) / HuVecGetLength3F(&dir);
     HuVecCopyXYZ(&at, len * dir.x + eye.x, (t1.y - t0.y) * t + t0.y, len * dir.z + eye.z);
-    if (D_80114728_option.time > D_80114728_option.duration) {
+    if (option_CameraMove.time > option_CameraMove.duration) {
         omDelObj(obj);
-        func_80106508_option(&D_80114728_option.pos2, &D_80114728_option.target2, &up);
-        D_80114728_option.obj = NULL;
+        option_CameraRotate(&option_CameraMove.pos2, &option_CameraMove.target2, &up);
+        option_CameraMove.obj = NULL;
     } else {
-        D_80114728_option.time++;
-        func_80106508_option(&eye, &at, &up);
+        option_CameraMove.time++;
+        option_CameraRotate(&eye, &at, &up);
     }
 }
 
-void func_80106C7C_option(omObjData *);
+void option_CameraPanUpdate(omObjData *);
 
-omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time) {
+// Start moving the camera position and target.
+omObjData *option_CameraPanStart(Vec *pos, Vec *target, s32 time) {
     omObjData *obj;
     OptionCamMove *m;
 
-    func_80106B78_option();
-    obj = omAddObj(6, 0, 0, -1, func_80106C7C_option);
+    option_CameraMoveStop();
+    obj = omAddObj(6, 0, 0, -1, option_CameraPanUpdate);
     obj->work[0] = 0;
     obj->work[1] = 0;
-    D_80114728_option.obj = obj;
-    D_80114728_option.time = 0;
-    D_80114728_option.duration = time;
-    m = (&D_80114728_option);
+    option_CameraMove.obj = obj;
+    option_CameraMove.time = 0;
+    option_CameraMove.duration = time;
+    m = (&option_CameraMove);
     HuVecCopy3F(&m->target, (Vec *)((u8 *)m - 0x28));
     HuVecCopy3F(&m->pos, (Vec *)((u8 *)m - 0x34));
     HuVecCopyXYZ(&m->target2, target->x, target->y, target->z);
@@ -685,7 +707,8 @@ omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time) {
     return obj;
 }
 
-void func_80107058_option(omObjData *obj) {
+// Move the camera and slow down at the end.
+void option_CameraEaseUpdate(omObjData *obj) {
     Vec eye;
     Vec at;
     Vec up;
@@ -700,7 +723,7 @@ void func_80107058_option(omObjData *obj) {
     f32 l0;
     f32 len;
 
-    len = (f32)D_80114728_option.time / (f32)D_80114728_option.duration;
+    len = (f32)option_CameraMove.time / (f32)option_CameraMove.duration;
     if (len < 0.0f) {
         len = 0.0f;
     }
@@ -709,11 +732,11 @@ void func_80107058_option(omObjData *obj) {
         t = 1.0f;
     }
     t = sindf(t * 90.0f);
-    HuVecCopy3F(&p0, &D_80114728_option.pos);
-    HuVecCopy3F(&p1, &D_80114728_option.pos2);
+    HuVecCopy3F(&p0, &option_CameraMove.pos);
+    HuVecCopy3F(&p1, &option_CameraMove.pos2);
     HuVecCopyXYZ(&eye, (p1.x - p0.x) * t + p0.x, (p1.y - p0.y) * t + p0.y, (p1.z - p0.z) * t + p0.z);
-    HuVecCopy3F(&t0, &D_80114728_option.target);
-    HuVecCopy3F(&t1, &D_80114728_option.target2);
+    HuVecCopy3F(&t0, &option_CameraMove.target);
+    HuVecCopy3F(&t1, &option_CameraMove.target2);
     HuVecCopyXYZ(&at, (t1.x - t0.x) * t + t0.x, (t1.y - t0.y) * t + t0.y, (t1.z - t0.z) * t + t0.z);
     HuVecCopyXYZ(&d0, t0.x - p0.x, 0.0f, t0.z - p0.z);
     HuVecCopyXYZ(&d1, t1.x - p1.x, 0.0f, t1.z - p1.z);
@@ -722,30 +745,31 @@ void func_80107058_option(omObjData *obj) {
     HuVecCopyXYZ(&dir, at.x - eye.x, 0.0f, at.z - eye.z);
     len = ((len - l0) * t + l0) / HuVecGetLength3F(&dir);
     HuVecCopyXYZ(&at, len * dir.x + eye.x, (t1.y - t0.y) * t + t0.y, len * dir.z + eye.z);
-    if (D_80114728_option.time > D_80114728_option.duration) {
+    if (option_CameraMove.time > option_CameraMove.duration) {
         omDelObj(obj);
-        func_80106508_option(&D_80114728_option.pos2, &D_80114728_option.target2, &up);
-        D_80114728_option.obj = NULL;
+        option_CameraRotate(&option_CameraMove.pos2, &option_CameraMove.target2, &up);
+        option_CameraMove.obj = NULL;
     } else {
-        D_80114728_option.time++;
-        func_80106508_option(&eye, &at, &up);
+        option_CameraMove.time++;
+        option_CameraRotate(&eye, &at, &up);
     }
 }
 
-void func_80107058_option(omObjData *);
+void option_CameraEaseUpdate(omObjData *);
 
-omObjData *func_8010737C_option(Vec *pos, Vec *target, s32 time) {
+// Start the slowing camera movement.
+omObjData *option_CameraEaseStart(Vec *pos, Vec *target, s32 time) {
     omObjData *obj;
     OptionCamMove *m;
 
-    func_80106B78_option();
-    obj = omAddObj(6, 0, 0, -1, func_80107058_option);
+    option_CameraMoveStop();
+    obj = omAddObj(6, 0, 0, -1, option_CameraEaseUpdate);
     obj->work[0] = 0;
     obj->work[1] = 0;
-    D_80114728_option.obj = obj;
-    D_80114728_option.time = 0;
-    D_80114728_option.duration = time;
-    m = (&D_80114728_option);
+    option_CameraMove.obj = obj;
+    option_CameraMove.time = 0;
+    option_CameraMove.duration = time;
+    m = (&option_CameraMove);
     HuVecCopy3F(&m->target, (Vec *)((u8 *)m - 0x28));
     HuVecCopy3F(&m->pos, (Vec *)((u8 *)m - 0x34));
     HuVecCopyXYZ(&m->target2, target->x, target->y, target->z);
@@ -753,10 +777,11 @@ omObjData *func_8010737C_option(Vec *pos, Vec *target, s32 time) {
     return obj;
 }
 
-void func_80107B80_option(Vec *, Vec *, f32, Vec *);
-void func_80107D64_option(Vec *, Vec *, f32, Vec *);
+void option_AngleBlendA(Vec *, Vec *, f32, Vec *);
+void option_AngleBlendB(Vec *, Vec *, f32, Vec *);
 
-void func_8010744C_option(omObjData *obj) {
+// Move the camera in an arc to a new view.
+void option_CameraArcUpdate(omObjData *obj) {
     Vec eye;
     Vec at;
     Vec up;
@@ -772,7 +797,7 @@ void func_8010744C_option(omObjData *obj) {
     f32 l0;
     f32 len;
 
-    len = (f32)D_80114728_option.time / (f32)D_80114728_option.duration;
+    len = (f32)option_CameraMove.time / (f32)option_CameraMove.duration;
     if (len < 0.0f) {
         len = 0.0f;
     }
@@ -780,47 +805,50 @@ void func_8010744C_option(omObjData *obj) {
     if (len > 1.0f) {
         t = 1.0f;
     }
-    HuVecCopy3F(&p0, &D_80114728_option.pos);
-    HuVecCopy3F(&p1, &D_80114728_option.pos2);
+    HuVecCopy3F(&p0, &option_CameraMove.pos);
+    HuVecCopy3F(&p1, &option_CameraMove.pos2);
     HuVecCopyXYZ(&eye, (p1.x - p0.x) * t + p0.x, (p1.y - p0.y) * t + p0.y, (p1.z - p0.z) * t + p0.z);
-    HuVecCopy3F(&t0, &D_80114728_option.target);
-    HuVecCopy3F(&t1, &D_80114728_option.target2);
+    HuVecCopy3F(&t0, &option_CameraMove.target);
+    HuVecCopy3F(&t1, &option_CameraMove.target2);
     HuVecCopyXYZ(&at, (t1.x - t0.x) * t + t0.x, (t1.y - t0.y) * t + t0.y, (t1.z - t0.z) * t + t0.z);
     HuVecCopyXYZ(&d0, t0.x - p0.x, 0.0f, t0.z - p0.z);
     HuVecCopyXYZ(&d1, t1.x - p1.x, 0.0f, t1.z - p1.z);
     s = sindf(t * 90.0f);
-    if (D_80114764_option != 0) {
-        func_80107B80_option(&d0, &d1, s, &dir);
+    if (option_CameraArcDir != 0) {
+        option_AngleBlendA(&d0, &d1, s, &dir);
     } else {
-        func_80107D64_option(&d0, &d1, s, &dir);
+        option_AngleBlendB(&d0, &d1, s, &dir);
     }
     l0 = HuVecGetLength3F(&d0);
     len = (HuVecGetLength3F(&d1) - l0) * t + l0;
     HuVecCopyXYZ(&at, len * dir.x + eye.x, (t1.y - t0.y) * t + t0.y, len * dir.z + eye.z);
-    if (D_80114728_option.time > D_80114728_option.duration) {
+    if (option_CameraMove.time > option_CameraMove.duration) {
         omDelObj(obj);
-        func_80106508_option(&D_80114728_option.pos2, &D_80114728_option.target2, &up);
-        D_80114728_option.obj = NULL;
+        option_CameraRotate(&option_CameraMove.pos2, &option_CameraMove.target2, &up);
+        option_CameraMove.obj = NULL;
     } else {
-        D_80114728_option.time++;
-        func_80106508_option(&eye, &at, &up);
+        option_CameraMove.time++;
+        option_CameraRotate(&eye, &at, &up);
     }
 }
 
-omObjData *func_80107758_option(Vec *pos, Vec *target, s32 time) {
-    omObjData *obj = func_80106F88_option(pos, target, time);
+// Start an arcing camera move.
+omObjData *option_CameraArcStartA(Vec *pos, Vec *target, s32 time) {
+    omObjData *obj = option_CameraPanStart(pos, target, time);
 
-    obj->func = func_8010744C_option;
-    D_80114764_option = 1;
+    obj->func = option_CameraArcUpdate;
+    option_CameraArcDir = 1;
     return obj;
 }
 
-void func_8010778C_option(Vec *pos, Vec *target, s32 time) {
-    func_80106F88_option(pos, target, time)->func = func_8010744C_option;
-    D_80114764_option = 0;
+// Start an arcing camera move the other way.
+void option_CameraArcStartB(Vec *pos, Vec *target, s32 time) {
+    option_CameraPanStart(pos, target, time)->func = option_CameraArcUpdate;
+    option_CameraArcDir = 0;
 }
 
-void func_801077BC_option(omObjData *obj) {
+// Swing the camera to a new view.
+void option_CameraSwingUpdate(omObjData *obj) {
     Vec eye;
     Vec at;
     Vec up;
@@ -836,7 +864,7 @@ void func_801077BC_option(omObjData *obj) {
     f32 l0;
     f32 len;
 
-    len = (f32)D_80114728_option.time / (f32)D_80114728_option.duration;
+    len = (f32)option_CameraMove.time / (f32)option_CameraMove.duration;
     if (len < 0.0f) {
         len = 0.0f;
     }
@@ -844,61 +872,65 @@ void func_801077BC_option(omObjData *obj) {
     if (len > 1.0f) {
         t = 1.0f;
     }
-    HuVecCopy3F(&p0, &D_80114728_option.pos);
-    HuVecCopy3F(&p1, &D_80114728_option.pos2);
+    HuVecCopy3F(&p0, &option_CameraMove.pos);
+    HuVecCopy3F(&p1, &option_CameraMove.pos2);
     HuVecCopyXYZ(&eye, (p1.x - p0.x) * t + p0.x, (p1.y - p0.y) * t + p0.y, (p1.z - p0.z) * t + p0.z);
-    HuVecCopy3F(&t0, &D_80114728_option.target);
-    HuVecCopy3F(&t1, &D_80114728_option.target2);
+    HuVecCopy3F(&t0, &option_CameraMove.target);
+    HuVecCopy3F(&t1, &option_CameraMove.target2);
     HuVecCopyXYZ(&at, (t1.x - t0.x) * t + t0.x, (t1.y - t0.y) * t + t0.y, (t1.z - t0.z) * t + t0.z);
     HuVecCopyXYZ(&d0, t0.x - p0.x, 0.0f, t0.z - p0.z);
     HuVecCopyXYZ(&d1, t1.x - p1.x, 0.0f, t1.z - p1.z);
     s = sindf(t * 90.0f);
-    if (D_80114764_option != 0) {
-        func_80107B80_option(&d0, &d1, s, &dir);
+    if (option_CameraArcDir != 0) {
+        option_AngleBlendA(&d0, &d1, s, &dir);
     } else {
-        func_80107D64_option(&d0, &d1, s, &dir);
+        option_AngleBlendB(&d0, &d1, s, &dir);
     }
     l0 = HuVecGetLength3F(&d0);
     len = (HuVecGetLength3F(&d1) - l0) * s + l0;
     HuVecCopyXYZ(&at, len * dir.x + eye.x, (t1.y - t0.y) * t + t0.y, len * dir.z + eye.z);
-    if (D_80114728_option.time > D_80114728_option.duration) {
+    if (option_CameraMove.time > option_CameraMove.duration) {
         omDelObj(obj);
-        func_80106508_option(&D_80114728_option.pos2, &D_80114728_option.target2, &up);
-        D_80114728_option.obj = NULL;
+        option_CameraRotate(&option_CameraMove.pos2, &option_CameraMove.target2, &up);
+        option_CameraMove.obj = NULL;
     } else {
-        D_80114728_option.time++;
-        func_80106508_option(&eye, &at, &up);
+        option_CameraMove.time++;
+        option_CameraRotate(&eye, &at, &up);
     }
 }
 
-omObjData *func_80107AD4_option(Vec *pos, Vec *target, s32 time) {
-    omObjData *obj = func_80106F88_option(pos, target, time);
+// Start a swinging camera move.
+omObjData *option_CameraSwingStartA(Vec *pos, Vec *target, s32 time) {
+    omObjData *obj = option_CameraPanStart(pos, target, time);
 
-    obj->func = func_801077BC_option;
-    D_80114764_option = 1;
+    obj->func = option_CameraSwingUpdate;
+    option_CameraArcDir = 1;
     return obj;
 }
 
-void func_80107B08_option(Vec *pos, Vec *target, s32 time) {
-    func_80106F88_option(pos, target, time)->func = func_801077BC_option;
-    D_80114764_option = 0;
+// Start a swinging camera move the other way.
+void option_CameraSwingStartB(Vec *pos, Vec *target, s32 time) {
+    option_CameraPanStart(pos, target, time)->func = option_CameraSwingUpdate;
+    option_CameraArcDir = 0;
 }
 
-f32 func_80107B38_option(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+// Get the angle of the line between two points.
+f32 option_AngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     return -(atan2df(arg3 - arg1, arg2 - arg0) - 90.0f);
 }
 
-void func_80107B80_option(Vec *from, Vec *to, f32 t, Vec *out) {
+// Blend between the angles of two directions.
+void option_AngleBlendA(Vec *from, Vec *to, f32 t, Vec *out) {
     f32 a0;
     f32 a1;
     f32 b;
     f32 a;
 
-    a0 = func_80107B38_option(0.0f, 0.0f, from->x, from->z);
+    a0 = option_AngleGet(0.0f, 0.0f, from->x, from->z);
     if (a0 < 0.0f) {
         a0 += 360.0f;
     }
-    a1 = func_80107B38_option(0.0f, 0.0f, to->x, to->z);
+    a1 = option_AngleGet(0.0f, 0.0f, to->x, to->z);
     if (a1 < 0.0f) {
         a1 += 360.0f;
     }
@@ -932,17 +964,18 @@ void func_80107B80_option(Vec *from, Vec *to, f32 t, Vec *out) {
     out->z = cosdf(a);
 }
 
-void func_80107D64_option(Vec *from, Vec *to, f32 t, Vec *out) {
+// Blend between the angles of two directions the other way round.
+void option_AngleBlendB(Vec *from, Vec *to, f32 t, Vec *out) {
     f32 a0;
     f32 a1;
     f32 b;
     f32 a;
 
-    a0 = func_80107B38_option(0.0f, 0.0f, from->x, from->z);
+    a0 = option_AngleGet(0.0f, 0.0f, from->x, from->z);
     if (a0 < 0.0f) {
         a0 += 360.0f;
     }
-    a1 = func_80107B38_option(0.0f, 0.0f, to->x, to->z);
+    a1 = option_AngleGet(0.0f, 0.0f, to->x, to->z);
     if (a1 < 0.0f) {
         a1 += 360.0f;
     }

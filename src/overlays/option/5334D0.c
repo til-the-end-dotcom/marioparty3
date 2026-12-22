@@ -1,33 +1,33 @@
 #include "common.h"
 
-extern Vec D_801136F4_option;
-extern Vec D_80113700_option;
-extern Vec D_8011370C_option;
-extern Vec D_80113718_option;
-extern Vec D_80113724_option;
-extern Vec D_80113730_option;
-extern Vec D_8011373C_option;
-extern Vec D_80113748_option;
-extern Vec D_80113A80_option;
-extern Vec D_80113A8C_option;
-extern Vec D_80113A98_option;
-extern Vec D_80113AA4_option;
-extern Vec D_80113AB0_option;
-extern Vec D_80113ABC_option;
-extern Vec D_80113AC8_option;
-extern Vec D_80113AD4_option;
-extern Vec D_80113AE0_option;
-extern Vec D_80113AEC_option;
-extern Vec D_80113AF8_option;
-extern Vec D_80113B04_option;
-extern Vec D_80113B10_option;
-extern Vec D_80113B1C_option;
-void func_80106508_option(Vec *, Vec *, Vec *);
-void func_8010737C_option(Vec *, Vec *, s32);
-u32 func_80109504_option(void);
-void func_8010FB40_option(s32, s32);
-void func_80112084_option(void);
-void func_80113338_option(s32, s32, s32, s32, s32);
+extern Vec option_MainProc1Data1;
+extern Vec option_MainProc1Data2;
+extern Vec option_MainProc1Data3;
+extern Vec option_MainProc1Data4;
+extern Vec option_MainProc1Data5;
+extern Vec option_MainProc1Data6;
+extern Vec option_MainProc1Data7;
+extern Vec option_MainProc1Data8;
+extern Vec option_MainProc1Data9;
+extern Vec option_MainProc1Data10;
+extern Vec option_MainProc1Data11;
+extern Vec option_MainProc1Data12;
+extern Vec option_MainProc1Data13;
+extern Vec option_MainProc1Data14;
+extern Vec option_MainProc1Data15;
+extern Vec option_MainProc1Data16;
+extern Vec option_MainProc1Data17;
+extern Vec option_MainProc1Data18;
+extern Vec option_MainProc1Data19;
+extern Vec option_MainProc1Data20;
+extern Vec option_MainProc1Data21;
+extern Vec option_MainProc1Data22;
+void option_CameraRotate(Vec *, Vec *, Vec *);
+void option_CameraEaseStart(Vec *, Vec *, s32);
+u32 option_SoundMenuShow(void);
+void option_FollowStart(s32, s32);
+void option_Scene1Create(void);
+void option_SceneModelMotionShift(s32, s32, s32, s32, s32);
 
 typedef struct OptRecKinds {
     u8 v[10];
@@ -38,24 +38,24 @@ typedef struct OptRecGames {
 typedef struct OptRecMsgs {
     s32 v[10];
 } OptRecMsgs;
-extern OptRecKinds D_80113A08_option;
-extern OptRecGames D_80113A14_option;
-extern OptRecMsgs D_80113A20_option;
+extern OptRecKinds option_RecordPageShowData1;
+extern OptRecGames option_RecordPageShowData2;
+extern OptRecMsgs option_RecordPageShowData3;
 u16 GWMgRecordGet(s16);
 void espScaleSet(u16, f32, f32);
 
-extern Vec D_80114718_option;
+extern Vec option_CameraPoint;
 
 typedef struct OptionObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ s32 arg;
 } OptionObjCtl;
 
-extern OptionObjCtl D_801147E0_option;
+extern OptionObjCtl option_Voice;
 extern s16 option_SprResTbl[];
 extern s16 option_BackSprRes;
 extern u16 option_BackSpr;
-extern omObjData *D_80114728_option;
+extern omObjData *option_CameraMove;
 
 typedef struct UnkOption0C {
     /* 0x00 */ s16 unk_00;
@@ -88,8 +88,8 @@ typedef struct UnkOption2C {
 
 extern UnkOption2C option_ModelTbl[];
 
-s16 func_801109AC_option(s32);
-s16 func_801109D0_option(s32);
+s16 option_ModelIdGet(s32);
+s16 option_MotionIdGet(s32);
 
 void option_SprDispOnExec(s32);
 
@@ -97,7 +97,7 @@ void option_SprDispOffExec(s32);
 
 void option_SprPosSet(s32, s32, s32);
 
-void func_80110614_option(s32, u16);
+void option_SprTPLvlSetB(s32, u16);
 
 void option_MotionCreate(s32, s32, s32);
 
@@ -115,7 +115,7 @@ void option_ModelAttrSet(s32, s32);
 
 void option_ModelMotionSet(s32, s32);
 
-void func_80110DCC_option(s32, s32);
+void option_ModelMotionTimeSet(s32, s32);
 
 void option_ModelMotionWait(s32);
 
@@ -125,7 +125,7 @@ void option_SprPosGet(s32, s32 *, s32 *);
 
 void option_WinKill(s32);
 
-void func_80111C50_option(s32, u32);
+void option_WinMesSet(s32, u32);
 
 void option_WinDispOn(s32);
 
@@ -133,16 +133,16 @@ void option_WinDispOff(s32);
 
 void option_WinMesWait(s32);
 
-void func_801059D0_option(void);
-void func_80108A68_option(void);
+void option_SceneSetup(void);
+void option_Start1(void);
 
-void func_80108AAC_option(void);
+void option_Start2(void);
 
-void func_80108AF0_option(void);
+void option_Start3(void);
 
-void func_8010F94C_option(void);
+void option_FollowInit(void);
 
-void func_80105D10_option(void);
+void option_CameraStateInit(void);
 void option_LibInit(void);
 
 void option_SprTblInit(void);
@@ -151,11 +151,11 @@ void option_WinTblInit(void);
 
 void option_SprCreate(s32, s32);
 
-void func_80111D58_option(s32, s32, s32);
+void option_WinChoiceGet(s32, s32, s32);
 
-void func_80105E40_option(void);
+void option_CameraModelStop(void);
 void option_SprFreeAll(void);
-void func_80110974_option(void);
+void option_ModelKillAll(void);
 void option_WinKillAll(void);
 
 void option_SprPriSet(s32, u16);
@@ -198,32 +198,32 @@ void espAnimFrameSet(u16, s32, s32);
 
 void option_ModelKill(s32);
 
-omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time);
-void func_8010744C_option(omObjData *);
-extern s32 D_80114764_option;
+omObjData *option_CameraPanStart(Vec *pos, Vec *target, s32 time);
+void option_CameraArcUpdate(omObjData *);
+extern s32 option_CameraArcDir;
 
-void func_801077BC_option(omObjData *);
+void option_CameraSwingUpdate(omObjData *);
 
-void func_801110C0_option(s32, s32, s32, s32, s32, s32, s32);
+void option_WinCreate(s32, s32, s32, s32, s32, s32, s32);
 
-extern s32 D_801147E8_option;
-void func_8010FF88_option(omObjData *);
+extern s32 option_RumbleTimer;
+void option_RumbleUpdate(omObjData *);
 
-extern Process *D_80114770_option;
-void func_80108B58_option(void);
+extern Process *option_MainProcess;
+void option_MainProc1(void);
 
-void func_8010A66C_option(void);
+void option_MainProc2(void);
 
-void func_8010C224_option(void);
+void option_MainProc3(void);
 
-extern Vec D_801146F4_option[3];
+extern Vec option_CameraVecs[3];
 
 typedef struct OptionObjSlot {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ char unk_04[0x28];
 } OptionObjSlot; // sizeof 0x2C
 
-extern OptionObjSlot D_801147B0_option[2];
+extern OptionObjSlot option_FollowObjs[2];
 
 void Hu3DCamMotionApply(s32);
 
@@ -233,10 +233,10 @@ typedef struct OptionPair {
     /* 0x08 */ s32 unk08;
     /* 0x0C */ s32 counter;
 } OptionPair;
-extern OptionPair D_80114778_option;
+extern OptionPair option_CursorBobState;
 
-void func_8010A8DC_option(s32, s32 *, s32 *);
-void func_801096E4_option(s32);
+void option_MenuCursorPosGetB(s32, s32 *, s32 *);
+void option_CursorBob(s32);
 
 typedef struct OptionCameraState {
     /* 0x00 */ s32 unk00;
@@ -248,15 +248,16 @@ typedef struct OptionCameraState {
     /* 0x36 */ char unk36[2];
     /* 0x38 */ s32 unk38;
 } OptionCameraState;
-extern OptionCameraState D_801146F0_option;
+extern OptionCameraState option_CameraState;
 
 s32 GMesStrConvertCall(void *, void *);
 
 void HuSndSeStateGet(s32);
-void func_8010FE84_option(omObjData *);
+void option_VoiceWait(omObjData *);
 
-extern OvlEntrypoint D_801134B0_option[];
+extern OvlEntrypoint option_OvlEvtTbl[];
 
-void func_801059A0_option(void) {
-    ovlEventCall(D_801134B0_option, omovlevtno);
+// Options and data screens entry point.
+void option_OvlEntry(void) {
+    ovlEventCall(option_OvlEvtTbl, omovlevtno);
 }

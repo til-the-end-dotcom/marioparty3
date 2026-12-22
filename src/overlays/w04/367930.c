@@ -1,21 +1,21 @@
 #include "common.h"
 
-void w04_GameStart(void);
-void w04_GameInit(void);
-void w04_BoardStart(void);
-void w04_BoardResume(void);
-void w04_IntroStart(void);
+void MB4_GameStart(void);
+void MB4_GameInit(void);
+void MB4_BoardStart(void);
+void MB4_BoardResume(void);
+void MB4Ev_OpStarMapView(void);
 
-OvlEntrypoint D_8011B710_w04[] = {
-    { 0, w04_GameStart },
-    { 1, w04_GameInit },
-    { 2, w04_BoardStart },
-    { 3, w04_BoardResume },
-    { 4, w04_IntroStart },
+OvlEntrypoint mb4_OvlEntryTbl[] = {
+    { 0, MB4_GameStart },
+    { 1, MB4_GameInit },
+    { 2, MB4_BoardStart },
+    { 3, MB4_BoardResume },
+    { 4, MB4Ev_OpStarMapView },
     { -1, NULL },
 };
 
 // Entry point: run the handler for the event this overlay was called with.
-void w04_OvlMain(void) {
-    ovlEventCall(D_8011B710_w04, omovlevtno);
+void MB4_OvlMain(void) {
+    ovlEventCall(mb4_OvlEntryTbl, omovlevtno);
 }

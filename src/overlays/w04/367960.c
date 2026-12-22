@@ -2,128 +2,133 @@
 #include "../ovl_80_shared_board/105D50.h"
 #include "../ovl_80_shared_board/FA250.h"
 
+// Woody Woods, the fourth board. Its forks have arrow signs that decide the way a player goes, and
+// events that switch them. The rest is the board code every board has: star and Boo, shops, bank,
+// item events, Game Guy, happening spaces and the computer player's decisions.
+
+
 // w04: the Woody Woods board (board index 3). Besides the board's own things (stars, gates,
 // bank, arrow signs, junctions, events) this file holds the board's copy of the code that
 // runs when an item is used, the item shop, Boo, and the computer players' choices.
 
-void w04_HatenaEventA(void);
-void w04_HatenaEventB(void);
-void w04_ArrowHatenaExec(s32);
+void MB4_HatenaEventA(void);
+void MB4_HatenaEventB(void);
+void MB4_ArrowHatenaExec(s32);
 
-void w04_GateCloseStart(s32);
+void MB4_GateCloseStart(s32);
 
-s32 w04_BooChoiceExec(u8 *, s32, s32);
+s32 MB4_ComTeresaChoice(u8 *, s32, s32);
 
 void MBWinCloseKill(void);
 
-extern s16 w04_StarMasuTbl[];
+extern s16 mb4ev_StarGuideMasu[];
 
-void w04_HatenaBannerProc(void);
+void MB4Ev_ActionTimeSpr(void);
 
-void w04_SparkProc(void);
+void MB4_SparkProc(void);
 
-void w04_KardSparkProc(void);
+void MB4_KardSparkProc(void);
 
-void w04_GateCloseProc(void);
+void MB4Ev_KeyGateCloseProc(void);
 
-void w04_StarGetProc(void);
+void MB4_StarGetProc(void);
 
-void w04_StarOrderShuffle(void);
+void MB4Ev_StarShuffle(void);
 
-void w04_ComStealTypeSet(void);
-extern s32 w04_ComStealType;
-extern s32 w04_ComStealTarget;
+void MB4_ComTeresaTypeCalc(void);
+extern s32 mb4_ComTeresaType;
+extern s32 mb4_ComTeresaTarget;
 
-void w04_ObjectSetup(void);
+void MB4_ObjectSetup(void);
 
-extern Object *w04_GateModelBase;
-extern Object *w04_GateModel[];
-void w04_GateModelCreate(s16 arg0);
+extern Object *mb4_KeyGateModelBase;
+extern Object *mb4_KeyGateModel[];
+void MB4_KeyGateCreate(s16 arg0);
 
-extern Object *w04_GateModel[];
-extern s32 D_8011B990_w04[];
+extern Object *mb4_KeyGateModel[];
+extern s32 mb4_KeyGateCloseSfx[];
 
-extern Object *w04_GateModelBase;
-extern s16 D_8011B9B4_w04[];
-extern s16 D_8011B80C_w04[][2];
+extern Object *mb4_KeyGateModelBase;
+extern s16 mb4_BankMapIconMasu[];
+extern s16 mb4_BankMapIconOfs[][2];
 
-extern s16 D_8011B9B8_w04[];
-extern s16 D_8011B814_w04[][2];
+extern s16 mb4_ShopMapIconMasu[];
+extern s16 mb4_ShopMapIconOfs[][2];
 
-extern u8 *D_8011E0B0_w04;
-extern s8 D_8011C550_w04[2][5][7];
-extern s32 D_8011E0A8_w04;
-extern s32 D_8011E0AC_w04;
+extern u8 *mb4ev_ShopItemEnabled;
+extern s8 mb4ev_ShopItemList[2][5][7];
+extern s32 mb4ev_ShopCurShop;
+extern s32 mb4ev_ShopCurList;
 
-Process *w04_ItemMoveStart(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY,
+Process *MB4Ev_ItemMoveCreate(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY,
                            s16 duration);
 
-extern Object *w04_KardModel;
+extern Object *mb4ev_KoopaKardModel;
 
-extern omObjData *w04_StatusModelObj[];
-extern Object *w04_StatusModel[];
+extern omObjData *mb4ev_StatusMarkObj[];
+extern Object *mb4ev_StatusMarkModel[];
 
-extern omObjData *w04_StatusModelObj[];
-extern Object *w04_StatusModel[];
-void w04_StatusModelCreate(s32 playerNo, s32 type);
-void w04_StatusModelStart(u32 arg0);
-void w04_StatusModelObjKillAll(void);
+extern omObjData *mb4ev_StatusMarkObj[];
+extern Object *mb4ev_StatusMarkModel[];
+void MB4Ev_StatusMarkModelCreate(s32 playerNo, s32 type);
+void MB4_StatusModelStart(u32 arg0);
+void MB4_StatusModelObjKillAll(void);
 
-extern s32 D_8011E0C0_w04;
-extern s32 D_8011E0BC_w04;
-void w04_RepellentRingProc(void);
+extern s32 mb4ev_BooRepellentPuffSpr;
+extern s32 mb4ev_BooRepellentPlayer;
+void MB4Ev_BooRepellentPuff(void);
 
-extern Object *w04_BankCoinModel[10];
+extern Object *mb4_BankCoinMdl[10];
 
 extern s32 D_80101040_shared_board[];
-void w04_ItemIconSendExec(void);
-extern Object *D_8011E0C4_w04;
-void w04_BankCoinModelUpdate(void);
+void MB4Ev_ItemUseStart(void);
+extern Object *mb4ev_KoopaKardCoinModel;
+void MB4_BankCoinUpdate(void);
 
-extern RectF D_8011CB18_w04;
-void w04_IntroProc(void);
+extern RectF mb4_OpCameraScissor;
+void MB4Ev_StarMapView(void);
 
-void w04_BranchExec(s16 (*)[3], s32 *, void **);
-extern s16 D_8011C1B0_w04[3][3];
-extern s32 D_8011C1C4_w04[];
-extern void *D_8011BCF0_w04[];
+void MB4Ev_BranchMain(s16 (*)[3], s32 *, void **);
+extern s16 mb4ev_RevBranch1EventMasu[3][3];
+extern s32 mb4ev_RevBranch1EventLink[];
+extern void *mb4ev_RevBranch1EventTree[];
 
-void w04_BranchExec(s16 (*)[3], s32 *, void **);
-extern s16 D_8011C1F8_w04[3][3];
-extern s32 D_8011C20C_w04[];
-extern void *D_8011BD38_w04[];
+void MB4Ev_BranchMain(s16 (*)[3], s32 *, void **);
+extern s16 mb4ev_RevBranch2EventMasu[3][3];
+extern s32 mb4ev_RevBranch2EventLink[];
+extern void *mb4ev_RevBranch2EventTree[];
 
-void w04_BranchExec(s16 (*)[3], s32 *, void **);
-extern s16 D_8011C240_w04[3][3];
-extern s32 D_8011C254_w04[];
-extern void *D_8011BD68_w04[];
+void MB4Ev_BranchMain(s16 (*)[3], s32 *, void **);
+extern s16 mb4ev_RevBranch3EventMasu[3][3];
+extern s32 mb4ev_RevBranch3EventLink[];
+extern void *mb4ev_RevBranch3EventTree[];
 
-void w04_BranchExec(s16 (*)[3], s32 *, void **);
-extern s16 D_8011C288_w04[3][3];
-extern s32 D_8011C29C_w04[];
-extern void *D_8011BDE0_w04[];
+void MB4Ev_BranchMain(s16 (*)[3], s32 *, void **);
+extern s16 mb4ev_RevBranch4EventMasu[3][3];
+extern s32 mb4ev_RevBranch4EventLink[];
+extern void *mb4ev_RevBranch4EventTree[];
 
-void w04_BranchExec(s16 (*)[3], s32 *, void **);
-extern s16 D_8011C2D0_w04[3][3];
-extern s32 D_8011C2E4_w04[];
-extern void *D_8011BE28_w04[];
+void MB4Ev_BranchMain(s16 (*)[3], s32 *, void **);
+extern s16 mb4ev_RevBranch5EventMasu[3][3];
+extern s32 mb4ev_RevBranch5EventLink[];
+extern void *mb4ev_RevBranch5EventTree[];
 
-void w04_BranchExec(s16 (*)[3], s32 *, void **);
-extern s16 D_8011C318_w04[3][3];
-extern s32 D_8011C32C_w04[];
-extern void *D_8011BE88_w04[];
+void MB4Ev_BranchMain(s16 (*)[3], s32 *, void **);
+extern s16 mb4ev_RevBranch6EventMasu[3][3];
+extern s32 mb4ev_RevBranch6EventLink[];
+extern void *mb4ev_RevBranch6EventTree[];
 
-void w04_BranchExec(s16 (*)[3], s32 *, void **);
-extern s16 D_8011C360_w04[3][3];
-extern s32 D_8011C374_w04[];
-extern void *D_8011BF0C_w04[];
+void MB4Ev_BranchMain(s16 (*)[3], s32 *, void **);
+extern s16 mb4ev_RevBranch7EventMasu[3][3];
+extern s32 mb4ev_RevBranch7EventLink[];
+extern void *mb4ev_RevBranch7EventTree[];
 
-extern Object *w04_NewStarModel;
-extern Process *w04_NewStarProc;
+extern Object *mb4ev_StarGuideInModel;
+extern Process *mb4ev_StarGuideInProc;
 
-extern s16 D_8011BFB8_w04[3][3];
-extern s32 D_8011BFCC_w04[];
-extern void *D_8011BA08_w04[];
+extern s16 mb4ev_Branch1Masu[3][3];
+extern s32 mb4ev_Branch1Link[];
+extern void *mb4ev_Branch1Tree[];
 
 typedef struct {
     /* 0x00 */ Object *obj1;
@@ -144,8 +149,8 @@ typedef struct {
 typedef struct {
     u8 unk[4];
 } Unk4Bytes;
-extern const u8 D_8011DDD0_w04[];
-s32 w04_ComShopChoice(void);
+extern const u8 mb4ev_ChoicePadBit[];
+s32 MB4_ComShopItemCalc(void);
 
 typedef struct UnkStar {
     /* 0x00 */ char unk_00[8];
@@ -167,14 +172,14 @@ typedef struct UnkChillyWaters {
     char unk_1E[2];
 } UnkChillyWaters; // sizeof 0x20
 
-extern s32 w04_BooModelBase;
-extern s32 w04_BooModel[1];
-void w04_BooModelCreate(s16);
+extern s32 mb4_TeresaModelBase;
+extern s32 mb4_TeresaModel[1];
+void MB4_TeresaGuideCreate(s16);
 
 s16 MBComTreeExec(void *);
-extern s32 D_8011DC68_w04;
-extern s32 D_8011C688_w04;
-extern void *D_8011DDBC_w04[];
+extern s32 mb4_ComShopLeaveF;
+extern s32 mb4ev_ShopSide;
+extern void *mb4_ComShopEnterTree[];
 
 GW_PLAYER *MBPlayerGet(s32 playerIndex);
 
@@ -184,12 +189,12 @@ void MBMoveNextMasuSet(s16 playerNo, s16 arg1, s16 arg2);
 
 void MBMoveBackMasuSet(s16 playerNo, s16 arg1, s16 arg2);
 
-extern s16 D_8011E0BA_w04;
-extern s32 D_8011C8F0_w04[];
+extern s16 mb4ev_PhoneWaveSprId;
+extern s32 mb4ev_PhoneWaveAngle[];
 
-s32 w04_ItemPickExec(u8 *, s32);
-extern Vec2f D_8011C864_w04[];
-extern Vec2f D_8011C844_w04[];
+s32 MB4Ev_ItemTargetChoiceGet(u8 *, s32);
+extern Vec2f mb4ev_RobItemStartPos[];
+extern Vec2f mb4ev_RobItemEndPos[];
 extern u32 *D_80101734_shared_board[];
 void MBDlgWinClose(void);
 void MBDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
@@ -211,72 +216,72 @@ void func_800E2260_shared_board(s32 arg0, char *arg1);
 void MBWinWaitForPlayer(s32 arg0);
 s32 func_800EF0D8_shared_board(s32 arg0);
 
-extern s16 D_8011B750_w04[];
-extern s16 D_8011B740_w04[];
+extern s16 mb4ev_StarSwapMinIndex[];
+extern s16 mb4ev_StarShuffleOrder[];
 
-extern s16 w04_StarFlagTbl[];
-extern s16 w04_StarEventMasuTbl[];
+extern s16 mb4ev_StarFlag[];
+extern s16 mb4ev_StarMasu[];
 void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType);
 
-extern Unk3 *D_8011E040_w04;
-extern Unk3 *D_8011E044_w04;
-extern Unk3 *D_8011E050_w04;
-extern Unk3 *D_8011E048_w04;
-extern Unk3 *D_8011E04C_w04;
+extern Unk3 *mb4_BranchStickHelp;
+extern Unk3 *mb4_BranchBtnHelp;
+extern Unk3 *mb4_BranchItemHelp;
+extern Unk3 *mb4_BranchMapScrollHelp;
+extern Unk3 *mb4_BranchMapOverheadHelp;
 s32 MBCameraStopCheck(void);
 Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
 
-extern Unk3 *D_8011E040_w04;
-extern Unk3 *D_8011E044_w04;
-extern Unk3 *D_8011E050_w04;
-extern Unk3 *D_8011E048_w04;
-extern Unk3 *D_8011E04C_w04;
+extern Unk3 *mb4_BranchStickHelp;
+extern Unk3 *mb4_BranchBtnHelp;
+extern Unk3 *mb4_BranchItemHelp;
+extern Unk3 *mb4_BranchMapScrollHelp;
+extern Unk3 *mb4_BranchMapOverheadHelp;
 void MBHelpWinKill(Unk3 *arg0);
 
-extern Object *w04_StarModel[8];
-extern Object *w04_StarModelBase;
-extern Process *w04_StarModelProcTbl[8];
-extern s16 D_8011B82C_w04[];
-extern s16 D_8011B7E4_w04[][2];
+extern Object *mb4_StarGuideModel[8];
+extern Object *mb4_StarGuideModelBase;
+extern Process *mb4_StarGuideEffProc[8];
+extern s16 mb4_StarGuideModelMasu[];
+extern s16 mb4_StarGuideMapIconOfs[][2];
 SpaceData *MBMasuGet(s16 arg0);
 s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
 Process *MBModelFloatCreate(Object *arg0, f32 arg1, f32 arg2);
 
-extern s16 D_8011B84C_w04[];
-extern s16 D_8011B804_w04[][2];
+extern s16 mb4_TeresaMasu[];
+extern s16 mb4_TeresaMapIconOfs[][2];
 SpaceData *MBMasuGet(s16 arg0);
 void MBModelDispOff(Object *arg0);
 Object *MBModelLinkCreate(Object *src);
 s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
 
-extern Object *w04_BankCoinModelBase;
-extern s16 D_8011B850_w04[];
-extern Vec D_8011B854_w04[];
-extern Vec D_8011B890_w04[];
+extern Object *mb4_BankCoinBaseMdl;
+extern s16 mb4_BankCoinMasu[];
+extern Vec mb4_BankCoinOfs[];
+extern Vec mb4_BankCoinRot[];
 SpaceData *MBMasuGet(s16 arg0);
 void MBModelDispOff(Object *arg0);
 Object *MBModelLinkCreate(Object *src);
 void MBModelTempAllocFree(Object *arg0);
 
-extern s32 D_8011B96C_w04[];
-extern s32 D_8011B948_w04[];
+extern s32 mb4_KeyGateOpenSfx2Delay[];
+extern s32 mb4_KeyGateOpenSfx2[];
 
-extern s32 D_8011B924_w04[];
-extern s32 D_8011B948_w04[];
-void w04_GateSeProc(void);
+extern s32 mb4_KeyGateOpenSfx[];
+extern s32 mb4_KeyGateOpenSfx2[];
+void MB4Ev_KeyGateSoundProc(void);
 void MBMotionSet(Object *arg0, s16 arg1, u16 arg2);
 
-extern s16 w04_StarEventMasuTbl[];
+extern s16 mb4ev_StarMasu[];
 s32 MBMasuEventCall(s16 arg0, s16 arg1);
 s16 func_800FF834_shared_board(void);
 
-extern Vec2f w04_BooSprMoveTbl[];
-extern Vec2f w04_BooSprPosTbl[];
-extern Vec2f D_8011C910_w04[];
+extern Vec2f mb4ev_TeresaSprDir[];
+extern Vec2f mb4ev_TeresaSprPos[];
+extern Vec2f mb4ev_BooRepellentPuffOfs[];
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 
-extern s32 D_8011E0CC_w04;
-extern s32 D_8011E0D0_w04;
+extern s32 mb4_ComBarterTarget;
+extern s32 mb4_ComPlunderTarget;
 s32 MBWinComWaitGet(void);
 
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
@@ -286,10 +291,10 @@ u16 MBMotionCheck(Object *arg0);
 void MBMotionSet(Object *arg0, s16 arg1, u16 arg2);
 void MBModelDispFlagOn(Object *arg0);
 
-extern s32 D_8011E0D8_w04[4];
+extern s32 mb4ev_After5GrpId[4];
 
-extern RGB D_8011C968_w04[];
-extern s32 D_8011E0D8_w04[4];
+extern RGB mb4ev_After5Color[];
+extern s32 mb4ev_After5GrpId[4];
 
 extern DecisionTreeNonLeafNode *mb4_ComNKinokoTargetTrees[];
 extern DecisionTreeNonLeafNode mb4_ComNKinokoSelfTree[];
@@ -330,52 +335,52 @@ typedef struct WarpBlockSwapWork {
 } WarpBlockSwapWork;
 void MBStatusItemSprPosGet(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3);
 
-extern omObjData *w04_ArrowSignModel[];
-void w04_ArrowSignCreate(s32);
-void w04_ArrowSignUpdate(void);
+extern omObjData *mb4_ArrowSignModel[];
+void MB4_ArrowSignCreate(s32);
+void MB4_ArrowSignUpdate(void);
 
-extern s16 D_8011C0D8_w04[][3];
-extern s32 D_8011C0EC_w04[];
-extern void *D_8011BBAC_w04[];
+extern s16 mb4ev_Branch5Masu[][3];
+extern s32 mb4ev_Branch5Link[];
+extern void *mb4ev_Branch5Tree[];
 
-extern s16 D_8011C000_w04[][3];
-extern s32 D_8011C014_w04[];
-extern void *D_8011BA68_w04[];
+extern s16 mb4ev_Branch2Masu[][3];
+extern s32 mb4ev_Branch2Link[];
+extern void *mb4ev_Branch2Tree[];
 
-extern s16 D_8011C090_w04[][3];
-extern s32 D_8011C0A4_w04[];
-extern void *D_8011BB40_w04[];
+extern s16 mb4ev_Branch4Masu[][3];
+extern s32 mb4ev_Branch4Link[];
+extern void *mb4ev_Branch4Tree[];
 
-extern event_table_entry D_8011C77C_w04[];
-extern event_table_entry D_8011C9C0_w04[];
-extern event_table_entry D_8011C7F4_w04[];
-extern event_table_entry D_8011C988_w04[];
-void w04_HatenaEvent(void);
+extern event_table_entry mb4ev_EventTbl1[];
+extern event_table_entry mb4ev_EventTbl2[];
+extern event_table_entry mb4ev_EventTbl3[];
+extern event_table_entry mb4ev_EventTbl4[];
+void MB4_HatenaEvent(void);
 
-extern s16 D_8011B9C4_w04[];
+extern s16 mb4ev_ArrowSignFlag[];
 
-extern s32 D_8011E0B8_w04;
-extern s32 D_8011C884_w04[];
-void w04_ItemIconHideExec(void);
-void w04_ShopExec(void);
+extern s32 mb4ev_PhoneSprId;
+extern s32 mb4ev_ShopPhoneComTree[];
+void MB4Ev_ItemPhoneMove(void);
+void MB4_ShopExec(void);
 
-void w04_BooRepellentProc(void);
+void MB4Ev_BooRepellent(void);
 
-extern s32 D_8011B790_w04[7];
-extern s32 D_8011B7AC_w04[7];
+extern s32 mb4ev_StarGuideFaceTbl[7];
+extern s32 mb4ev_StarGuideMesTbl[7];
 
-extern s32 D_8011E114_w04;
+extern s32 mb4_ComNKinokoTarget;
 
-extern s32 D_8011E110_w04;
+extern s32 mb4_ComRKinokoTarget;
 
-extern Object *D_8011E0E8_w04;
+extern Object *mb4ev_After5Model;
 
-extern Vec2f w04_ItemSendPosTbl[4];
+extern Vec2f mb4ev_ItemStartPos[4];
 
-extern Vec2f w04_ItemIconPosTbl[4];
+extern Vec2f mb4ev_ItemUsePos[4];
 
-extern Vec2f w04_ItemIconPosTbl[4];
-extern DecisionTreeNonLeafNode D_8011C904_w04[1];
+extern Vec2f mb4ev_ItemUsePos[4];
+extern DecisionTreeNonLeafNode mb4ev_KeyDropComTree[1];
 extern u8 D_800CB99C_main;
 extern s32 D_8010197C_shared_board[];
 
@@ -385,23 +390,23 @@ void MBModelJumpSet(Object *arg0, f32 arg1, f32 arg2);
 
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
 void *MBPlayerVibrateObjCreate(s16 playerNo, s16 vibrateStrength, s32 sleepTime);
-extern u8 D_8011C6DC_w04[6][3];
-extern u8 D_8011C6F0_w04[14][3];
+extern u8 mb4ev_TeresaCoinByTurn[6][3];
+extern u8 mb4ev_TeresaCoinCutByPress[14][3];
 extern u16 D_800C9520_main[];
 
 u16 MBMotionStartCheck(Object *arg0);
-extern u32 D_8011C680_w04[2];
-extern u32 D_8011C678_w04[2];
-extern s32 D_8011C668_w04[2];
-extern s32 D_8011C660_w04[2];
-extern s32 D_8011C658_w04[2];
-extern s32 D_8011C650_w04[2];
-extern u8 D_8011C538_w04[2][3][4];
-extern s32 D_8011C628_w04[5][2];
-extern u8 D_8011C598_w04[2][3][4];
-extern s8 D_8011C5B0_w04[2][5][10];
-extern u8 D_8011C614_w04[2][10];
-extern s32 D_8011C670_w04[2];
+extern u32 mb4ev_ShopMotionTblB[2];
+extern u32 mb4ev_ShopMotionTblA[2];
+extern s32 mb4ev_ShopLastTurnMes[2];
+extern s32 mb4ev_ShopFullMes[2];
+extern s32 mb4ev_ShopNoCoinMes[2];
+extern s32 mb4ev_ShopWelcomeMes[2];
+extern u8 mb4ev_ShopListByTurnRank[2][3][4];
+extern s32 mb4ev_ShopListMesTbl[5][2];
+extern u8 mb4ev_ShopGiftRowByTurnRank[2][3][4];
+extern s8 mb4ev_ShopGiftOdds[2][5][10];
+extern u8 mb4ev_ShopGiftItem[2][10];
+extern s32 mb4ev_ShopLeaveMes[2];
 extern D_800CCF58_main_Struct *D_800CCF58_main;
 extern u8 D_80100F94_shared_board[];
 extern HmfModel *HmfModelData;
@@ -412,12 +417,12 @@ typedef struct {
     /* 0x00 */ u16 multiplier;
     /* 0x02 */ u16 threshold;
 } GameGuyReward;
-void w04_GameGuyAppearProc(void);
-extern Object *D_8011E0D4_w04;
-extern s32 D_8011C940_w04;
-extern GameGuyReward D_8011C94C_w04[7];
-extern u8 D_8011C948_w04[4];
-extern u8 D_8011C944_w04[4];
+void MB4Ev_GameGuyMove(void);
+extern Object *mb4ev_GameGuyModel;
+extern s32 mb4ev_GameGuyTarget;
+extern GameGuyReward mb4ev_GameGuyReward[7];
+extern u8 mb4ev_GameGuyGameOdds[4];
+extern u8 mb4ev_GameGuyGameTbl[4];
 
 typedef struct BranchLink {
     /* 0x00 */ s16 link;
@@ -427,74 +432,76 @@ typedef struct BranchLink {
 typedef BranchLink BranchPair[2];
 typedef s16 SpaceTriple[3];
 
-s32 w04_ComShopConfirm(void);
+s32 MB4_ComShopConfirm(void);
 
-extern s32 D_8011C730_w04[7];
-extern s32 D_8011C724_w04[3];
-extern u8 D_8011C71C_w04[8];
-extern Object *D_8011E0B4_w04;
-extern s32 D_8011B7C8_w04;
+extern s32 mb4ev_TeresaMirrorByBoard[7];
+extern s32 mb4ev_RankSteps[3];
+extern u8 mb4ev_CoinDiffSteps[8];
+extern Object *mb4ev_TeresaCoinModel;
+extern s32 mb4ev_StarGetInBooEventF;
 void Hu3DModelFaceReverse(s16 arg0);
 void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
 
-extern s8 *D_8011DD8C_w04[8];
-extern u8 *D_8011DCEC_w04[8];
-extern DecisionTreeNonLeafNode *D_8011DDAC_w04[2];
-extern DecisionTreeNonLeafNode *D_8011DDB4_w04[2];
+extern s8 *mb4_ComShopItemOdds[8];
+extern u8 *mb4_ComShopItemPrio[8];
+extern DecisionTreeNonLeafNode *mb4_ComShopKeyTree[2];
+extern DecisionTreeNonLeafNode *mb4_ComShopExtraTree[2];
 
-omObjData *w04_ItemLightCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5);
+omObjData *MB4Ev_SparkleCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5);
 typedef struct VecTbl8 {
     Vec v[8];
 } VecTbl8;
-extern const VecTbl8 D_8011DDE0_w04;
+extern const VecTbl8 mb4ev_SparkleDir;
 
-omObjData *w04_ItemLightCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5);
-extern const VecTbl8 D_8011DDE0_w04;
+omObjData *MB4Ev_SparkleCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5);
+extern const VecTbl8 mb4ev_SparkleDir;
 extern s16 D_800CDBC8_main;
 
-extern u32 D_8011C520_w04[2];
-extern DecisionTreeNonLeafNode D_8011C508_w04[2];
+extern u32 mb4ev_BankMotionTbl[2];
+extern DecisionTreeNonLeafNode mb4ev_BankComTree[2];
 
 extern const f64 mb4ev_ItemScaleOfs;
 
 void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
 
-extern u8 D_8011B8D1_w04[][2];
-extern u32 *D_8011B90C_w04[];
-extern s16 D_8011B8CC_w04[];
-extern s16 D_8011B824_w04[][2];
-extern s16 D_8011B81C_w04[][2];
+extern u8 mb4_KeyGateModelByBoard[][2];
+extern u32 *mb4_KeyGateMotionByBoard[];
+extern s16 mb4_KeyGateMasu[];
+extern s16 mb4_KeyGateDirMasu[][2];
+extern s16 mb4_KeyGateModelIconOfs[][2];
 
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4);
-void w04_ItemLightMain(omObjData *);
+void MB4Ev_SparkleMain(omObjData *);
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
 void MBModelDispOn(Object *);
 
-extern void *D_8011BC24_w04;
-extern s16 D_8011C120_w04[3];
-extern s32 D_8011C134_w04;
+extern void *mb4ev_Branch6Tree;
+extern s16 mb4ev_Branch6Masu[3];
+extern s32 mb4ev_Branch6Link;
 
-extern s16 D_8011B9BC_w04[];
+extern s16 mb4ev_ArrowSignMasu[];
 
 s32 MBRand(f32);
 SpaceData *MBMasuGet(s16 arg0);
-extern Object *D_8011E118_w04[];
-extern s16 D_8011C998_w04[];
-extern s16 D_8011C99C_w04[];
+extern Object *mb4ev_HatenaModel[];
+extern s16 mb4ev_HatenaMasuA[];
+extern s16 mb4ev_HatenaMasuB[];
 
-extern s32 D_8011BF6C_w04[];
-extern s32 D_8011BF9C_w04[];
-void w04_ArrowChangeExec(s32, s32);
+extern s32 mb4ev_ArrowTreeA[];
+extern s32 mb4ev_ArrowTreeB[];
+void MB4_ArrowChangeExec(s32, s32);
 
-extern omObjData *w04_ArrowSignModel[];
+extern omObjData *mb4_ArrowSignModel[];
 
-s16 w04_StarMasuGet(void) {
-    return w04_StarMasuTbl[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]];
+// Returns the space where the guide shows the current star.
+s16 MB4_StarMasuGet(void) {
+    return mb4ev_StarGuideMasu[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]];
 }
 
-void w04_StarOrderShuffle(void) {
+// Shuffles the order of the 8 star places, keeping the swap limits in mb4ev_StarSwapMinIndex.
+void MB4Ev_StarShuffle(void) {
     s32 i;
     s32 idx1;
     s32 idx2;
@@ -505,29 +512,30 @@ void w04_StarOrderShuffle(void) {
         idx2 = rand8() & 7;
 
         if (idx1 != idx2) {
-            if (idx1 < D_8011B750_w04[idx2]) {
+            if (idx1 < mb4ev_StarSwapMinIndex[idx2]) {
                 continue;
             }
-            if (idx2 < D_8011B750_w04[idx1]) {
+            if (idx2 < mb4ev_StarSwapMinIndex[idx1]) {
                 continue;
             }
             {
-                s32 temp = D_8011B740_w04[idx1];
-                D_8011B740_w04[idx1] = D_8011B740_w04[idx2];
-                D_8011B740_w04[idx2] = temp;
-                temp = D_8011B750_w04[idx1];
-                D_8011B750_w04[idx1] = D_8011B750_w04[idx2];
-                D_8011B750_w04[idx2] = temp;
+                s32 temp = mb4ev_StarShuffleOrder[idx1];
+                mb4ev_StarShuffleOrder[idx1] = mb4ev_StarShuffleOrder[idx2];
+                mb4ev_StarShuffleOrder[idx2] = temp;
+                temp = mb4ev_StarSwapMinIndex[idx1];
+                mb4ev_StarSwapMinIndex[idx1] = mb4ev_StarSwapMinIndex[idx2];
+                mb4ev_StarSwapMinIndex[idx2] = temp;
             }
         }
     }
 
     for (i = 0; i < 8; i++) {
-        loc->star_spawn_indices[i] = D_8011B740_w04[i];
+        loc->star_spawn_indices[i] = mb4ev_StarShuffleOrder[i];
     }
 }
 
-void w04_StarOrderInit(void) {
+// Moves on to the next star place. After the last one it reshuffles and avoids repeating a place.
+void MB4Ev_StarNextPos(void) {
     GW_SYSTEM *loc;
     s32 sp7;
     s32 sp0;
@@ -538,7 +546,7 @@ void w04_StarOrderInit(void) {
         sp7 = loc->star_spawn_indices[7];
         loc->current_star_spawn = 0;
         GWBoardFlagSet(4);
-        w04_StarOrderShuffle();
+        MB4Ev_StarShuffle();
         sp0 = loc->star_spawn_indices[0];
         if ((sp7 ^ sp0) == 0) {
             loc->star_spawn_indices[0] = loc->star_spawn_indices[7];
@@ -547,26 +555,27 @@ void w04_StarOrderInit(void) {
     }
 }
 
-void w04_StarMasuSet(void) {
+// Turns the current star place into a star space.
+void MB4Ev_StarMasuInit(void) {
     s32 i;
     GW_SYSTEM *loc = &GwSystem;
 
     for (i = 0; i < 8; i++) {
-        GWBoardFlagSet(w04_StarFlagTbl[i]);
+        GWBoardFlagSet(mb4ev_StarFlag[i]);
     }
-    MBMasuTypeSet(w04_StarEventMasuTbl[loc->star_spawn_indices[loc->current_star_spawn]], 0xE);
-    GWBoardFlagClear(w04_StarFlagTbl[loc->star_spawn_indices[loc->current_star_spawn]]);
+    MBMasuTypeSet(mb4ev_StarMasu[loc->star_spawn_indices[loc->current_star_spawn]], 0xE);
+    GWBoardFlagClear(mb4ev_StarFlag[loc->star_spawn_indices[loc->current_star_spawn]]);
 }
 
 // Returns 1 if the space is where the star is now.
-s32 w04_StarMasuCheck(s16 space) {
+s32 MB4Ev_StarCheck(s16 space) {
     GW_SYSTEM *sys = &GwSystem;
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (space == w04_StarEventMasuTbl[i]) {
+        if (space == mb4ev_StarMasu[i]) {
             if (i == sys->star_spawn_indices[sys->current_star_spawn]) {
-                sys->unk_0E = w04_StarFlagTbl[i];
+                sys->unk_0E = mb4ev_StarFlag[i];
                 return 1;
             }
             break;
@@ -576,7 +585,7 @@ s32 w04_StarMasuCheck(s16 space) {
 }
 
 // A star grows out of a space and settles.
-void w04_NewStarAppearProc(void) {
+void MB4Ev_StarGuideIn(void) {
     SpaceData *space = HuPrcCurrentGet()->user_data;
     Object *model;
     s32 obj;
@@ -585,8 +594,8 @@ void w04_NewStarAppearProc(void) {
     s32 i;
 
     HuAudFXPlay(0x11B);
-    w04_NewStarModel = MBModelCreate(0x3A, NULL);
-    model = w04_NewStarModel;
+    mb4ev_StarGuideInModel = MBModelCreate(0x3A, NULL);
+    model = mb4ev_StarGuideInModel;
     HuAuraCreateDefault(model->omObj1->model[0]);
     model->flags |= 4;
     MBModelCameraFace(model);
@@ -643,11 +652,12 @@ void w04_NewStarAppearProc(void) {
 
     HuMtxRotYF(HmfModelData[model->omObj1->model[0]].mtx, 0.0f);
     HuParticleEmitterKill(obj);
-    w04_NewStarProc = 0;
+    mb4ev_StarGuideInProc = 0;
     omDelPrcObj(NULL);
 }
 
-void w04_GuideJump(UnkMBGuideData *arg0) {
+// Makes the guide hop and waits until it has landed.
+void MB4Ev_StarGuideScaleWait(UnkMBGuideData *arg0) {
     Object *obj;
 
     obj = arg0->obj;
@@ -661,7 +671,7 @@ void w04_GuideJump(UnkMBGuideData *arg0) {
 }
 
 // Board introduction before the first turn.
-void w04_IntroProc(void) {
+void MB4Ev_StarMapView(void) {
     struct UnkMBGuideData *data;
     GW_SYSTEM *loc = &GwSystem;
     SpaceData *space;
@@ -670,16 +680,16 @@ void w04_IntroProc(void) {
     D_800A12D4_main = 0;
     data = MBGuideCreate(0, 0);
     HuAudSeqPlay(0x12);
-    MBGuideFaceCreate(data->obj, 2, 0xF, D_8011B790_w04[0]);
+    MBGuideFaceCreate(data->obj, 2, 0xF, mb4ev_StarGuideFaceTbl[0]);
     MBPlayerMapModelSet();
-    MBModelDispOff(w04_StarModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    MBModelDispOff(mb4_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
     WipeCreateIn(2, 0x10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
     MBBackDecodeSlow();
     MBCameraScrollDivSet(3.0f);
-    w04_GuideJump((omObjData **)data);
+    MB4Ev_StarGuideScaleWait((omObjData **)data);
     HuWinMesSet(
         data->amount,
         (loc->current_star_spawn == 0 && GWBoardFlagCheck(4) == 0)
@@ -693,7 +703,7 @@ void w04_IntroProc(void) {
     HuWinStyledClose(data->amount, 1);
     Hu3DMotionClear(data->obj->omObj1->model[0]);
     if (loc->current_board_index != 2 || (rand8() & 1)) {
-        space = MBMasuGet(w04_StarMasuTbl[loc->star_spawn_indices[loc->current_star_spawn]]);
+        space = MBMasuGet(mb4ev_StarGuideMasu[loc->star_spawn_indices[loc->current_star_spawn]]);
     }
     MBCameraPos3DSet(&space->coords);
     MBCameraSpeedSet(5.0f);
@@ -703,17 +713,17 @@ void w04_IntroProc(void) {
     }
     HuPrcSleep(5);
     idx = MBRand(7.0f);
-    MBGuideFaceSet(data->obj, D_8011B790_w04[idx]);
+    MBGuideFaceSet(data->obj, mb4ev_StarGuideFaceTbl[idx]);
     MBMotionSet(data->obj, -1, 2);
     if (loc->current_board_index != 2) {
-        Process *prc = omAddPrcObj(w04_NewStarAppearProc, 0x4800, 0, 0);
-        w04_NewStarProc = (s32)prc;
+        Process *prc = omAddPrcObj(MB4Ev_StarGuideIn, 0x4800, 0, 0);
+        mb4ev_StarGuideInProc = (s32)prc;
         prc->user_data = space;
         HuPrcSleep(30);
     } else {
-        w04_NewStarProc = 0;
+        mb4ev_StarGuideInProc = 0;
     }
-    HuWinMesSet(data->amount, D_8011B7AC_w04[idx], -1, -1);
+    HuWinMesSet(data->amount, mb4ev_StarGuideMesTbl[idx], -1, -1);
     HuWinStyledOpen(data->amount, 1);
     MBWinAnyInputTextWait(data->amount);
     MBMotionShiftSet(data->obj, -1, 0, 6, 2);
@@ -724,9 +734,9 @@ void w04_IntroProc(void) {
     HuPrcSleep(0x11);
     D_800A12D4_main = 1;
     MBPlayerMapModelReset();
-    HuAuraKill(w04_NewStarModel->omObj1->model[0]);
-    MBModelKill(w04_NewStarModel);
-    MBModelDispOn(w04_StarModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    HuAuraKill(mb4ev_StarGuideInModel->omObj1->model[0]);
+    MBModelKill(mb4ev_StarGuideInModel);
+    MBModelDispOn(mb4_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
     MBGuideKill(data);
     MBExit();
     omOvlReturnEx(1);
@@ -735,7 +745,7 @@ void w04_IntroProc(void) {
 }
 
 // The bought star flies to the player, who gains a star.
-void w04_StarGetProc(void) {
+void MB4_StarGetProc(void) {
     Object *playerModel = HuPrcCurrentGet()->user_data;
     GW_PLAYER *player = MBPlayerGet(-1);
     Object *model;
@@ -805,7 +815,7 @@ void w04_StarGetProc(void) {
     HuParticleEmitterKill(obj);
     MBVecForwardSet(&player->player_obj->rot);
     MBPlayerVibrate(-1, 5);
-    if (D_8011B7C8_w04 != 0) {
+    if (mb4ev_StarGetInBooEventF != 0) {
         HuAudSeqVolFadeOut(0xE);
     } else {
         HuAudSeqPlay(0x6F);
@@ -818,7 +828,7 @@ void w04_StarGetProc(void) {
 
     MBPlayerMotionSet(-1, 6, 0);
     CharFXPlayPlayer(0x262, GwSystem.current_player_index);
-    if (D_8011B7C8_w04 != 0) {
+    if (mb4ev_StarGetInBooEventF != 0) {
         HuPrcSleep(16);
         HuSndMusPause(D_800CDBC8_main);
         HuAudSubSeqPlaySilent(0x6F);
@@ -832,18 +842,20 @@ void w04_StarGetProc(void) {
     omDelPrcObj(NULL);
 }
 
-void w04_StarGetExec(void *arg0) {
+// Runs MB4Ev_StarGet and waits for it.
+void MB4Ev_StarGetStart(void *arg0) {
     Process *temp_v0;
 
     mbItemBtnF = 0;
-    temp_v0 = omAddPrcObj(w04_StarGetProc, 0x4800U, 0, 0);
+    temp_v0 = omAddPrcObj(MB4_StarGetProc, 0x4800U, 0, 0);
     temp_v0->user_data = arg0;
     HuPrcChildLink(HuPrcCurrentGet(), temp_v0);
     HuPrcChildWait();
     mbItemBtnF = 1;
 }
 
-void w04_MapViewExec(void) {
+// Lets the current player look around the board, then restores the buttons.
+void MB4_MapScroll(void) {
     mbCameraBtnF = 1;
     mbItemBtnF = 0;
     omPrcSetStatBit(HuPrcCurrentGet(), 0x80);
@@ -853,53 +865,57 @@ void w04_MapViewExec(void) {
     mbItemBtnF = 1;
 }
 
-void w04_ItemMapViewExec(void) {
+// Same, without touching the camera button or clearing the process status bit.
+void MB4_MapScrollCancel(void) {
     mbItemBtnF = 0;
     omPrcSetStatBit(HuPrcCurrentGet(), 0x80);
     MBMapScrollExec(GwPlayer[GwSystem.current_player_index].pad);
     mbItemBtnF = 1;
 }
 
-void w04_BranchHelpCreate(void) {
+// Opens the button help windows shown while choosing a direction.
+void MB4_BranchHelpStart(void) {
     while (MBCameraStopCheck() != 0) {
         HuPrcVSleep();
     }
     HuPrcVSleep();
-    D_8011E040_w04 = MBHelpWinCreate(0, 0x92, 1);
-    D_8011E044_w04 = MBHelpWinCreate(1, 0xA0, 1);
-    D_8011E050_w04 = MBHelpWinCreate(0xD, 0xAE, 1);
-    D_8011E048_w04 = MBHelpWinCreate(3, 0xBC, 1);
-    D_8011E04C_w04 = MBHelpWinCreate(0xB, 0xCA, 1);
+    mb4_BranchStickHelp = MBHelpWinCreate(0, 0x92, 1);
+    mb4_BranchBtnHelp = MBHelpWinCreate(1, 0xA0, 1);
+    mb4_BranchItemHelp = MBHelpWinCreate(0xD, 0xAE, 1);
+    mb4_BranchMapScrollHelp = MBHelpWinCreate(3, 0xBC, 1);
+    mb4_BranchMapOverheadHelp = MBHelpWinCreate(0xB, 0xCA, 1);
     HuPrcSleep(3);
     mbCameraBtnF = 1;
     D_800D51F8_main = 1;
 }
 
-void w04_BranchHelpKill(void) {
+// Closes those help windows.
+void MB4_BranchHelpEnd(void) {
     mbCameraBtnF = 0;
     D_800D51F8_main = 0;
-    MBHelpWinKill(D_8011E040_w04);
-    MBHelpWinKill(D_8011E044_w04);
-    MBHelpWinKill(D_8011E050_w04);
-    MBHelpWinKill(D_8011E048_w04);
-    MBHelpWinKill(D_8011E04C_w04);
+    MBHelpWinKill(mb4_BranchStickHelp);
+    MBHelpWinKill(mb4_BranchBtnHelp);
+    MBHelpWinKill(mb4_BranchItemHelp);
+    MBHelpWinKill(mb4_BranchMapScrollHelp);
+    MBHelpWinKill(mb4_BranchMapOverheadHelp);
 }
 
-const u8 D_8011DDD0_w04[] = { 1, 2, 4, 8 };
+const u8 mb4ev_ChoicePadBit[] = { 1, 2, 4, 8 };
 
-s32 w04_ShopChoiceExec(u8 *arg0) {
+// Shop item menu, answered by the player or by the computer.
+s32 MB4_ComShopItemChoice(u8 *arg0) {
     s32 var_s2 = 0;
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS];
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)D_8011DDD0_w04;
+    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)mb4ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
             if (GwPlayer[i].stat & 1) {
-                var_s2 = w04_ComShopChoice();
+                var_s2 = MB4_ComShopItemCalc();
                 sp18[GwPlayer[GwSystem.current_player_index].pad] = 0x400;
             } else {
                 HuWinPadMaskSet(mbDlgWinId, sp20[GwPlayer[i].pad]);
@@ -942,20 +958,21 @@ s32 w04_ShopChoiceExec(u8 *arg0) {
     return i;
 }
 
-s32 w04_ShopConfirmExec(void) {
+// Shop question menu, answered by the player or by the computer.
+s32 MB4_ComShopEnterChoice(void) {
     s32 var_s2 = 0;
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS];
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)D_8011DDD0_w04;
+    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)mb4ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
             if (GwPlayer[i].stat & 1) {
                 var_s2 = 1; // dead store; matches sMBKettouChoiceExec
-                var_s2 = w04_ComShopConfirm();
+                var_s2 = MB4_ComShopConfirm();
                 sp18[GwPlayer[i].pad] = 0x400;
             } else {
                 HuWinPadMaskSet(mbDlgWinId, sp20[GwPlayer[i].pad]);
@@ -986,7 +1003,7 @@ s32 w04_ShopConfirmExec(void) {
 }
 
 // Computer player at Boo: 1 = steal a star, 0 = steal coins, 2 = neither.
-void w04_ComStealTypeSet(void) {
+void MB4_ComTeresaTypeCalc(void) {
     s32 i;
     s32 cur = GwSystem.current_player_index;
 
@@ -998,7 +1015,7 @@ void w04_ComStealTypeSet(void) {
     if (i != 4) {
         if (GwPlayer[cur].coin >= 50) {
             if (MBRand(100.0f) < GwPlayer[cur].coin + 10) {
-                w04_ComStealType = 1;
+                mb4_ComTeresaType = 1;
                 if (GwPlayer[cur].star < 99) {
                     return;
                 }
@@ -1011,13 +1028,14 @@ void w04_ComStealTypeSet(void) {
         }
     }
     if (i != 4) {
-        w04_ComStealType = 0;
+        mb4_ComTeresaType = 0;
     } else {
-        w04_ComStealType = 2;
+        mb4_ComTeresaType = 2;
     }
 }
 
-void w04_ComStealTargetSet(void) {
+// Computer player: also picks who Boo should take from.
+void MB4_ComTeresaTargetCalc(void) {
     s32 sp10[MB_MAX_PLAYERS];
     s32 current;
     s32 target;
@@ -1041,48 +1059,49 @@ void w04_ComStealTargetSet(void) {
         sp10[rank] = i;
     }
 
-    w04_ComStealTypeSet();
+    MB4_ComTeresaTypeCalc();
 
-    if (w04_ComStealType == 1) {
+    if (mb4_ComTeresaType == 1) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             target = sp10[i];
             if ((target != current) && (GwPlayer[target].star != 0)) {
-                w04_ComStealTarget = target;
+                mb4_ComTeresaTarget = target;
                 break;
             }
         }
-    } else if (w04_ComStealType == 0) {
+    } else if (mb4_ComTeresaType == 0) {
         for (i = 0; i < MB_MAX_PLAYERS; i++) {
             target = sp10[i];
             if ((target != current) && (GwPlayer[target].coin >= 5)) {
-                w04_ComStealTarget = target;
+                mb4_ComTeresaTarget = target;
                 break;
             }
         }
     }
 
     if (i == MB_MAX_PLAYERS) {
-        w04_ComStealType = 2;
+        mb4_ComTeresaType = 2;
     }
 }
 
-s32 w04_BooChoiceExec(u8 *arg0, s32 arg1, s32 arg2) {
+// Boo menu, answered by the player or by the computer.
+s32 MB4_ComTeresaChoice(u8 *arg0, s32 arg1, s32 arg2) {
     s32 var_s2 = 0;
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS];
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)D_8011DDD0_w04;
+    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)mb4ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
             if (GwPlayer[i].stat & 1) {
                 if (arg1 == 0) {
-                    w04_ComStealTargetSet();
-                    var_s2 = w04_ComStealType + 1;
+                    MB4_ComTeresaTargetCalc();
+                    var_s2 = mb4_ComTeresaType + 1;
                 } else {
-                    var_s2 = w04_ComStealTarget + 1;
+                    var_s2 = mb4_ComTeresaTarget + 1;
                 }
                 sp18[GwPlayer[GwSystem.current_player_index].pad] = 0x400;
             } else {
@@ -1130,28 +1149,32 @@ s32 w04_BooChoiceExec(u8 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 func_80107704_w04(s32 arg0) {
-    return w04_BooChoiceExec(arg0, 0, 1);
+// Boo event with the choice flags (0, 1).
+s32 MB4_BooChoiceExecA(s32 arg0) {
+    return MB4_ComTeresaChoice(arg0, 0, 1);
 }
 
-s32 func_80107724_w04(s32 arg0) {
-    return w04_BooChoiceExec(arg0, 1, 0);
+// Boo event with the choice flags (1, 0).
+s32 MB4_BooChoiceExecB(s32 arg0) {
+    return MB4_ComTeresaChoice(arg0, 1, 0);
 }
 
-void w04_GameStart(void) {
+// Entry 0: records that this is board 1 (Deep Bloober Sea) and moves on to another overlay.
+void MB4_GameStart(void) {
     GwSystem.current_board_index = 3;
     omInitObjMan(0xA, 0);
     omOvlGotoEx(0x47, 0, 0x192U);
 }
 
-void w04_GameInit(void) {
+// Entry 1: sets up the board's saved state for a new game.
+void MB4_GameInit(void) {
     omInitObjMan(10, 0);
     MBMoveMasuSet(0, 0, 0);
     MBMoveMasuSet(1, 0, 0);
     MBMoveMasuSet(2, 0, 0);
     MBMoveMasuSet(3, 0, 0);
     GWBoardFlagSet(3);
-    w04_StarOrderShuffle();
+    MB4Ev_StarShuffle();
     GwSystem.bank_coins = 0;
     GwSystem.slow_dice_flags = 0;
     GwSystem.forceShopHost = 0;
@@ -1166,40 +1189,40 @@ void w04_GameInit(void) {
 
 void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused);
 f32 MBVecAngleGet(Vec *arg0);
-void w04_BooExec(void);
-void w04_MagicLampExec(void);
-void w04_MagicLampStarExec(void);
-void w04_WarpBlockExec(void);
-void w04_PlunderChestExec(void);
-void w04_KSuitBeginExec(void);
-void w04_KSuitEndExec(void);
-void w04_ItemEatExec(void);
-void w04_ItemShakeExec(void);
-void w04_PoisonKinokoExec(void);
-void w04_ReverseKinokoExec(void);
-void w04_ShopPhoneExec(void);
-void w04_KoopaPhoneExec(void);
-void w04_LuckyLampExec(void);
-void w04_KeymanExec(void);
-void w04_ItemIconFadeExec(void);
-void w04_BarterBoxExec(void);
-void w04_GameGuyExec(void);
-void w04_WackyWatchExec(void);
-void w04_KoopaPoisonKinokoExec(void);
-void w04_KoopaReverseKinokoExec(void);
-s32 w04_ComItemDecide(void);
-void w04_StarModelInit(void);
-void w04_BooModelInit(void);
-void w04_BankCoinModelInit(void);
-void w04_GateModelInit(void);
-void w04_MapIcon8Init(void);
-void w04_MapIcon9Init(void);
-void w04_ArrowSignInit(void);
-void w04_StatusModelInit(void);
-extern s16 D_8011B7CC_w04[2];
-extern s16 D_8011B7D0_w04[24];
+void MB4_BooExec(void);
+void MB4Ev_ItemMajinLamp(void);
+void MB4Ev_ItemMajinLampStar(void);
+void MB4Ev_ItemWarpBlock(void);
+void MB4Ev_ItemRobBox(void);
+void MB4Ev_KSuitStart(void);
+void MB4Ev_KSuitEnd(void);
+void MB4Ev_ItemKinoko(void);
+void MB4Ev_ItemShake(void);
+void MB4Ev_ItemNKinoko(void);
+void MB4Ev_ItemRKinoko(void);
+void MB4Ev_ItemShopPhone(void);
+void MB4Ev_ItemKoopaPhone(void);
+void MB4Ev_ItemStarYoke(void);
+void MB4Ev_ItemKeyManUse(void);
+void MB4Ev_ItemNullUse(void);
+void MB4Ev_ItemExchangeBox(void);
+void MB4Ev_ItemGambleCoin(void);
+void MB4_WackyWatchExec(void);
+void MB4Ev_ItemKoopaNKinoko(void);
+void MB4Ev_ItemKoopaRKinoko(void);
+s32 MB4_ComItemDecide(void);
+void MB4_StarGuideCreateAll(void);
+void MB4_BooModelInit(void);
+void MB4_BankCoinModelInit(void);
+void MB4_GateModelInit(void);
+void MB4_BankMapIconCreate(void);
+void MB4_ShopMapIconCreate(void);
+void MB4_ArrowSignInit(void);
+void MB4Ev_StatusMarkCreateAll(void);
+extern s16 mb4_MasuBlockTblExt[2];
+extern s16 mb4_MasuBlockTbl[24];
 // Load the board, register the item functions and create the board's models.
-void w04_ObjectSetup(void) {
+void MB4_ObjectSetup(void) {
     Vec sp10;
     SpaceData *space;
     s32 i;
@@ -1208,161 +1231,168 @@ void w04_ObjectSetup(void) {
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(2, 0xC8, 0xC8, 0xC8);
     MBObjectSetup(0xC, 0x23D, 0xE, 0);
-    MBMasuBlockTblExtSet(D_8011B7CC_w04);
-    MBMasuBlockTblSet(D_8011B7D0_w04);
+    MBMasuBlockTblExtSet(mb4_MasuBlockTblExt);
+    MBMasuBlockTblSet(mb4_MasuBlockTbl);
     space = MBMasuGet(0x71);
     MBVecDirGet(&space->coords, &MBMasuGet(0x75)->coords, &sp10);
     MBMasuArrowAngleAdd(MBVecAngleGet(&sp10) + 180.0f);
     space = MBMasuGet(0x8C);
     MBVecDirGet(&space->coords, &MBMasuGet(0x76)->coords, &sp10);
     MBMasuArrowAngleAdd(MBVecAngleGet(&sp10) + 180.0f);
-    MBItemHookSet(0, &w04_BooExec); // boo event
-    MBItemHookSet(1, &w04_MagicLampExec); // magic lamp
-    MBItemHookSet(9, &w04_MagicLampStarExec);
-    MBItemHookSet(2, &w04_WarpBlockExec); // warp block
-    MBItemHookSet(3, &w04_PlunderChestExec); // plunder chest
-    MBItemHookSet(4, &w04_KSuitBeginExec); // activate bowser suit
-    MBItemHookSet(5, &w04_KSuitEndExec); // when landing on a space as bowser suit
-    MBItemHookSet(6, &w04_ItemEatExec); // mushroom/golden mushroom/bowser suit
-    MBItemHookSet(7, &w04_ItemShakeExec); // dueling glove/boo bell (?)
-    MBItemHookSet(8, &w04_ItemIconHideExec);
-    MBItemHookSet(0xA, &w04_PoisonKinokoExec); // poison mushroom
-    MBItemHookSet(0xB, &w04_ReverseKinokoExec); // reverse mushroom
-    MBItemHookSet(0xE, &w04_ShopPhoneExec);
-    MBItemHookSet(0xF, &w04_KoopaPhoneExec);  // bowser phone
-    MBItemHookSet(0x10, &w04_LuckyLampExec); // lucky lamp
-    MBItemHookSet(0x11, &w04_KeymanExec); // skeleton key throw away event
-    MBItemHookSet(0x12, &w04_ItemIconFadeExec); // boo repellant/koopa kard thrown away
-    MBItemHookSet(0x13, &w04_BarterBoxExec); // barter box
-    MBItemHookSet(0x14, &w04_GameGuyExec); // game guy coin
-    MBItemHookSet(0x15, &w04_WackyWatchExec); // wacky watch
-    MBItemHookSet(0xC, &w04_KoopaPoisonKinokoExec);
-    MBItemHookSet(0xD, &w04_KoopaReverseKinokoExec);
-    MBComItemDecideHookSet(w04_ComItemDecide);
+    MBItemHookSet(0, &MB4_BooExec); // boo event
+    MBItemHookSet(1, &MB4Ev_ItemMajinLamp); // magic lamp
+    MBItemHookSet(9, &MB4Ev_ItemMajinLampStar);
+    MBItemHookSet(2, &MB4Ev_ItemWarpBlock); // warp block
+    MBItemHookSet(3, &MB4Ev_ItemRobBox); // plunder chest
+    MBItemHookSet(4, &MB4Ev_KSuitStart); // activate bowser suit
+    MBItemHookSet(5, &MB4Ev_KSuitEnd); // when landing on a space as bowser suit
+    MBItemHookSet(6, &MB4Ev_ItemKinoko); // mushroom/golden mushroom/bowser suit
+    MBItemHookSet(7, &MB4Ev_ItemShake); // dueling glove/boo bell (?)
+    MBItemHookSet(8, &MB4Ev_ItemPhoneMove);
+    MBItemHookSet(0xA, &MB4Ev_ItemNKinoko); // poison mushroom
+    MBItemHookSet(0xB, &MB4Ev_ItemRKinoko); // reverse mushroom
+    MBItemHookSet(0xE, &MB4Ev_ItemShopPhone);
+    MBItemHookSet(0xF, &MB4Ev_ItemKoopaPhone);  // bowser phone
+    MBItemHookSet(0x10, &MB4Ev_ItemStarYoke); // lucky lamp
+    MBItemHookSet(0x11, &MB4Ev_ItemKeyManUse); // skeleton key throw away event
+    MBItemHookSet(0x12, &MB4Ev_ItemNullUse); // boo repellant/koopa kard thrown away
+    MBItemHookSet(0x13, &MB4Ev_ItemExchangeBox); // barter box
+    MBItemHookSet(0x14, &MB4Ev_ItemGambleCoin); // game guy coin
+    MBItemHookSet(0x15, &MB4_WackyWatchExec); // wacky watch
+    MBItemHookSet(0xC, &MB4Ev_ItemKoopaNKinoko);
+    MBItemHookSet(0xD, &MB4Ev_ItemKoopaRKinoko);
+    MBComItemDecideHookSet(MB4_ComItemDecide);
 
     for (i = 0; i < 8; i++) {
-        MBMasuStarSet(i, w04_StarMasuTbl[i]);
+        MBMasuStarSet(i, mb4ev_StarGuideMasu[i]);
     }
 
     if (GWBoardFlagCheck(0xE) != 0) {
         GWBoardFlagClear(0xE);
-        w04_StarOrderInit();
+        MB4Ev_StarNextPos();
     }
 
-    w04_StarMasuSet();
-    w04_StarModelInit();
-    w04_BooModelInit();
-    w04_BankCoinModelInit();
-    w04_GateModelInit();
-    w04_MapIcon8Init();
-    w04_MapIcon9Init();
-    w04_ArrowSignInit();
-    w04_StatusModelInit();
+    MB4Ev_StarMasuInit();
+    MB4_StarGuideCreateAll();
+    MB4_BooModelInit();
+    MB4_BankCoinModelInit();
+    MB4_GateModelInit();
+    MB4_BankMapIconCreate();
+    MB4_ShopMapIconCreate();
+    MB4_ArrowSignInit();
+    MB4Ev_StatusMarkCreateAll();
     MBMasuTypeListCreate();
 }
 
-void w04_BoardStart(void) {
+// Entry 2: starts the board normally, with its music and space events.
+void MB4_BoardStart(void) {
     HuAudSeqPlay(0x1b);
     D_800CE198_main = 0x1b;
     func_800F8D6C_shared_board(0x1b);
     Hu3DCamInit(2);
-    w04_ObjectSetup();
-    MBMasuEventTblAdd(D_8011C77C_w04);
-    MBMasuEventTblAdd(D_8011C9C0_w04);
-    MBHatenaFuncSet(w04_HatenaEvent);
-    MBMasuEventTblAdd(D_8011C7F4_w04);
-    MBMasuEventTblAdd(D_8011C988_w04);
+    MB4_ObjectSetup();
+    MBMasuEventTblAdd(mb4ev_EventTbl1);
+    MBMasuEventTblAdd(mb4ev_EventTbl2);
+    MBHatenaFuncSet(MB4_HatenaEvent);
+    MBMasuEventTblAdd(mb4ev_EventTbl3);
+    MBMasuEventTblAdd(mb4ev_EventTbl4);
     MBStart(0);
 }
 
-void w04_BoardResume(void) {
+// Entry 3: rebuilds the board when play comes back to it.
+void MB4_BoardResume(void) {
     Hu3DCamInit(1U);
-    w04_ObjectSetup();
+    MB4_ObjectSetup();
     MBStart(1U);
 }
 
-void w04_StarModelCreate(s16 arg0) {
+// Creates the guide that stands at star place i.
+void MB4_StarGuideCreate(s16 arg0) {
     Object *obj;
 
-    if (w04_StarModel[arg0] != NULL) {
+    if (mb4_StarGuideModel[arg0] != NULL) {
         return;
     }
     obj = MBModelCreate(0x3A, NULL);
     HuAuraCreateDefault(obj->omObj1->model[0]);
-    if (w04_StarModelBase == NULL) {
-        w04_StarModelBase = obj;
+    if (mb4_StarGuideModelBase == NULL) {
+        mb4_StarGuideModelBase = obj;
     }
-    w04_StarModel[arg0] = obj;
+    mb4_StarGuideModel[arg0] = obj;
     obj->flags |= 2;
     HuVecCopyXYZ(&obj->scale, 0.6f, 0.6f, 0.6f);
     obj->velocity.x = 10.0f;
-    w04_StarModelProcTbl[arg0] = MBModelFloatCreate(obj, 6.0f, 2.0f);
-    HuVecCopy3F(&obj->coords, &MBMasuGet(D_8011B82C_w04[arg0])->coords);
-    MBMapFullIconObjAdd(0xB, obj, D_8011B7E4_w04[arg0][0], D_8011B7E4_w04[arg0][1]);
+    mb4_StarGuideEffProc[arg0] = MBModelFloatCreate(obj, 6.0f, 2.0f);
+    HuVecCopy3F(&obj->coords, &MBMasuGet(mb4_StarGuideModelMasu[arg0])->coords);
+    MBMapFullIconObjAdd(0xB, obj, mb4_StarGuideMapIconOfs[arg0][0], mb4_StarGuideMapIconOfs[arg0][1]);
 }
 
-void w04_StarModelProcKill(void) {
+// Kills the guides' effect processes.
+void MB4_StarModelProcKill(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (w04_StarModelProcTbl[i] != NULL) {
-            omDelPrcObj(w04_StarModelProcTbl[i]);
-            w04_StarModelProcTbl[i] = NULL;
+        if (mb4_StarGuideEffProc[i] != NULL) {
+            omDelPrcObj(mb4_StarGuideEffProc[i]);
+            mb4_StarGuideEffProc[i] = NULL;
         }
     }
 }
 
-extern s16 D_8011B83C_w04[];
-void w04_StarModelProcKill(void);
+extern s16 mb4_StarGuideHideFlag[];
+void MB4_StarModelProcKill(void);
 
-void w04_StarModelInit(void) {
+// Creates a guide at every star place whose flag is clear.
+void MB4_StarGuideCreateAll(void) {
     s32 i;
 
-    w04_StarModelBase = NULL;
+    mb4_StarGuideModelBase = NULL;
     for (i = 0; i < 8; i++) {
-        w04_StarModel[i] = NULL;
-        w04_StarModelProcTbl[i] = NULL;
-        MBKinokoEffKillHookSet(w04_StarModelProcKill);
-        if (GWBoardFlagCheck(D_8011B83C_w04[i]) == 0) {
-            w04_StarModelCreate(i);
+        mb4_StarGuideModel[i] = NULL;
+        mb4_StarGuideEffProc[i] = NULL;
+        MBKinokoEffKillHookSet(MB4_StarModelProcKill);
+        if (GWBoardFlagCheck(mb4_StarGuideHideFlag[i]) == 0) {
+            MB4_StarGuideCreate(i);
         }
     }
 }
 
-void w04_BooModelCreate(s16 arg0) {
+// Creates Boo at his space.
+void MB4_TeresaGuideCreate(s16 arg0) {
     Object *obj;
 
-    if (w04_BooModel[arg0] != NULL) {
+    if (mb4_TeresaModel[arg0] != NULL) {
         return;
     }
-    if (w04_BooModelBase == NULL) {
+    if (mb4_TeresaModelBase == NULL) {
         obj = MBModelCreate(0xA, NULL);
         Hu3DModelColorChangeInit(obj->omObj1->model[0]);
         Hu3DModelColorChangeInit(obj->omObj2->model[0]);
-        w04_BooModelBase = obj;
+        mb4_TeresaModelBase = obj;
     } else {
-        obj = MBModelLinkCreate(w04_BooModelBase);
+        obj = MBModelLinkCreate(mb4_TeresaModelBase);
     }
     MBModelDispOff(obj);
-    w04_BooModel[arg0] = obj;
+    mb4_TeresaModel[arg0] = obj;
     obj->flags |= 2;
     obj->velocity.x = 15.0f;
-    HuVecCopy3F(&obj->coords, &MBMasuGet(D_8011B84C_w04[arg0])->coords);
-    MBMapFullIconObjAdd(0xA, obj, D_8011B804_w04[arg0][0], D_8011B804_w04[arg0][1]);
+    HuVecCopy3F(&obj->coords, &MBMasuGet(mb4_TeresaMasu[arg0])->coords);
+    MBMapFullIconObjAdd(0xA, obj, mb4_TeresaMapIconOfs[arg0][0], mb4_TeresaMapIconOfs[arg0][1]);
 }
 
-void w04_BooModelInit(void) {
+// Creates the board's Boo.
+void MB4_BooModelInit(void) {
     s32 i;
 
-    w04_BooModelBase = 0;
+    mb4_TeresaModelBase = 0;
     for (i = 0; i < 1; i++) {
-        w04_BooModel[i] = 0;
-        w04_BooModelCreate(i);
+        mb4_TeresaModel[i] = 0;
+        MB4_TeresaGuideCreate(i);
     }
 }
 
 // Show coin piles according to how many coins the bank holds.
-void w04_BankCoinModelUpdate(void) {
+void MB4_BankCoinUpdate(void) {
     s32 count;
     s32 i;
     s32 bank;
@@ -1373,104 +1403,111 @@ void w04_BankCoinModelUpdate(void) {
             count = 5;
         }
         for (i = 0; i < count; i++) {
-            MBModelDispOn(w04_BankCoinModel[(bank * 5) + i]);
+            MBModelDispOn(mb4_BankCoinMdl[(bank * 5) + i]);
         }
         for (; i < 5; i++) {
-            MBModelDispOff(w04_BankCoinModel[(bank * 5) + i]);
+            MBModelDispOff(mb4_BankCoinMdl[(bank * 5) + i]);
         }
     }
 }
 
-void w04_BankCoinModelCreate(s16 arg0) {
+// Creates one of the 10 bank coin models.
+void MB4_BankCoinCreate(s16 arg0) {
     Object *obj;
 
-    if (w04_BankCoinModel[arg0] != NULL) {
+    if (mb4_BankCoinMdl[arg0] != NULL) {
         return;
     }
-    if (w04_BankCoinModelBase == NULL) {
+    if (mb4_BankCoinBaseMdl == NULL) {
         obj = MBModelCreate(0x1E, NULL);
         MBModelTempAllocFree(obj);
-        w04_BankCoinModelBase = obj;
+        mb4_BankCoinBaseMdl = obj;
     } else {
-        obj = MBModelLinkCreate(w04_BankCoinModelBase);
+        obj = MBModelLinkCreate(mb4_BankCoinBaseMdl);
     }
-    w04_BankCoinModel[arg0] = obj;
+    mb4_BankCoinMdl[arg0] = obj;
     obj->flags |= 2;
-    HuVecCopy3F(&obj->coords, &MBMasuGet(D_8011B850_w04[arg0 / 5])->coords);
-    HuVecAdd(&obj->coords, &D_8011B854_w04[arg0 % 5], &obj->coords);
-    obj->omObj1->rot.x = D_8011B890_w04[arg0 % 5].x;
-    obj->omObj1->rot.z = D_8011B890_w04[arg0 % 5].z;
+    HuVecCopy3F(&obj->coords, &MBMasuGet(mb4_BankCoinMasu[arg0 / 5])->coords);
+    HuVecAdd(&obj->coords, &mb4_BankCoinOfs[arg0 % 5], &obj->coords);
+    obj->omObj1->rot.x = mb4_BankCoinRot[arg0 % 5].x;
+    obj->omObj1->rot.z = mb4_BankCoinRot[arg0 % 5].z;
     MBModelDispOff(obj);
 }
 
-void w04_BankCoinModelInit(void) {
+// Creates all ten bank coins and shows the right number.
+void MB4_BankCoinModelInit(void) {
     s32 i;
 
-    w04_BankCoinModelBase = NULL;
+    mb4_BankCoinBaseMdl = NULL;
     for (i = 0; i < 10; i++) {
-        w04_BankCoinModel[i] = NULL;
-        w04_BankCoinModelCreate(i);
+        mb4_BankCoinMdl[i] = NULL;
+        MB4_BankCoinCreate(i);
     }
-    w04_BankCoinModelUpdate();
+    MB4_BankCoinUpdate();
 }
 
-void w04_GateModelCreate(s16 arg0) {
+// Creates one of the two skeleton key gates.
+void MB4_KeyGateCreate(s16 arg0) {
     Object *obj;
     SpaceData *space;
     char pad[4];
 
-    if (w04_GateModel[arg0] == NULL) {
-        if (w04_GateModelBase == NULL) {
-            obj = MBModelCreate(D_8011B8D1_w04[GwSystem.current_board_index][0],
-                                D_8011B90C_w04[GwSystem.current_board_index]);
+    if (mb4_KeyGateModel[arg0] == NULL) {
+        if (mb4_KeyGateModelBase == NULL) {
+            obj = MBModelCreate(mb4_KeyGateModelByBoard[GwSystem.current_board_index][0],
+                                mb4_KeyGateMotionByBoard[GwSystem.current_board_index]);
             MBModelTempAllocFree(obj);
-            w04_GateModelBase = obj;
+            mb4_KeyGateModelBase = obj;
         } else {
-            obj = MBModelLinkCreate(w04_GateModelBase);
+            obj = MBModelLinkCreate(mb4_KeyGateModelBase);
         }
-        w04_GateModel[arg0] = obj;
+        mb4_KeyGateModel[arg0] = obj;
         obj->flags |= 2;
         Hu3DMotionAttrChange(obj->omObj1->model[0], 2, 1);
-        HuVecCopy3F(&obj->coords, &MBMasuGet(D_8011B8CC_w04[arg0])->coords);
+        HuVecCopy3F(&obj->coords, &MBMasuGet(mb4_KeyGateMasu[arg0])->coords);
 
-        space = MBMasuGet(D_8011B824_w04[arg0][0]);
-        MBVecDirGet(&MBMasuGet(D_8011B824_w04[arg0][1])->coords,
+        space = MBMasuGet(mb4_KeyGateDirMasu[arg0][0]);
+        MBVecDirGet(&MBMasuGet(mb4_KeyGateDirMasu[arg0][1])->coords,
                     &space->coords, &obj->rot);
         MBMapFullIconObjAdd(0xC, obj,
-                                   D_8011B81C_w04[arg0][0],
-                                   D_8011B81C_w04[arg0][1]);
+                                   mb4_KeyGateModelIconOfs[arg0][0],
+                                   mb4_KeyGateModelIconOfs[arg0][1]);
     }
 }
 
-void w04_GateModelInit(void) {
+// Creates both locked gates.
+void MB4_GateModelInit(void) {
     s32 i;
 
-    w04_GateModelBase = NULL;
+    mb4_KeyGateModelBase = NULL;
     for (i = 0; i < 2; i++) {
-        w04_GateModel[i] = 0;
-        w04_GateModelCreate(i);
+        mb4_KeyGateModel[i] = 0;
+        MB4_KeyGateCreate(i);
     }
 }
 
-void w04_GateSeProc(void) {
-    HuPrcSleep(D_8011B96C_w04[GwSystem.current_board_index]);
-    HuAudFXPlay((s16)D_8011B948_w04[GwSystem.current_board_index]);
+// Process: plays the gate's second sound after a delay.
+void MB4Ev_KeyGateSoundProc(void) {
+    HuPrcSleep(mb4_KeyGateOpenSfx2Delay[GwSystem.current_board_index]);
+    HuAudFXPlay((s16)mb4_KeyGateOpenSfx2[GwSystem.current_board_index]);
     omDelPrcObj(NULL);
 }
 
-void w04_GateOpen(s32 arg0, s32 arg1) {
-    MBMotionSet(w04_GateModel[arg0], arg1 - 1, 0);
-    Hu3DMotionAttrChange(w04_GateModel[arg0]->omObj1->model[0], 5, 0);
-    if (D_8011B924_w04[GwSystem.current_board_index] != -1) {
-        HuAudFXPlay(D_8011B924_w04[GwSystem.current_board_index]);
+// Opens a gate with the given motion and sounds.
+void MB4Ev_KeyGateOpen(s32 arg0, s32 arg1) {
+    MBMotionSet(mb4_KeyGateModel[arg0], arg1 - 1, 0);
+    Hu3DMotionAttrChange(mb4_KeyGateModel[arg0]->omObj1->model[0], 5, 0);
+    if (mb4_KeyGateOpenSfx[GwSystem.current_board_index] != -1) {
+        HuAudFXPlay(mb4_KeyGateOpenSfx[GwSystem.current_board_index]);
     }
 
-    if (D_8011B948_w04[GwSystem.current_board_index] != -1) {
-        omAddPrcObj(w04_GateSeProc, 0x1000, 0, 0);
+    if (mb4_KeyGateOpenSfx2[GwSystem.current_board_index] != -1) {
+        omAddPrcObj(MB4Ev_KeyGateSoundProc, 0x1000, 0, 0);
     }
 }
 
-void w04_GateCloseProc(void) {
+// Waits according to the walk speed, then closes the gate.
+void MB4Ev_KeyGateCloseProc(void) {
     GW_SYSTEM *system = &GwSystem;
     s32 temp_s0 = (s32)HuPrcCurrentGet()->user_data;
     s32 sleepTime;
@@ -1487,88 +1524,96 @@ void w04_GateCloseProc(void) {
             break;
     }
 
-    Hu3DMotionAttrChange(w04_GateModel[temp_s0]->omObj1->model[0], 1, 4);
+    Hu3DMotionAttrChange(mb4_KeyGateModel[temp_s0]->omObj1->model[0], 1, 4);
 
-    if (D_8011B990_w04[GwSystem.current_board_index] != -1) {
-        HuAudFXPlay(D_8011B990_w04[GwSystem.current_board_index]);
+    if (mb4_KeyGateCloseSfx[GwSystem.current_board_index] != -1) {
+        HuAudFXPlay(mb4_KeyGateCloseSfx[GwSystem.current_board_index]);
     }
 
     omDelPrcObj(NULL);
 }
 
-void w04_GateCloseStart(s32 arg0) {
-    Process *process = omAddPrcObj(w04_GateCloseProc, 0x1000, 0, 0);
+// Starts closing gate `gateNo`.
+void MB4_GateCloseStart(s32 arg0) {
+    Process *process = omAddPrcObj(MB4Ev_KeyGateCloseProc, 0x1000, 0, 0);
 
     process->user_data = (void *)arg0;
 }
 
-void w04_MapIcon8Init(void) {
+// Adds the map icons for the two banks.
+void MB4_BankMapIconCreate(void) {
     s32 i;
 
-    w04_GateModelBase = NULL;
+    mb4_KeyGateModelBase = NULL;
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(8, &MBMasuGet(D_8011B9B4_w04[i])->coords, D_8011B80C_w04[i][0], D_8011B80C_w04[i][1]);
+        MBMapFullIconPosAdd(8, &MBMasuGet(mb4_BankMapIconMasu[i])->coords, mb4_BankMapIconOfs[i][0], mb4_BankMapIconOfs[i][1]);
     }
 }
 
-void w04_MapIcon9Init(void) {
+// Adds the map icons for the two shop spaces.
+void MB4_ShopMapIconCreate(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        MBMapFullIconPosAdd(9, &MBMasuGet(D_8011B9B8_w04[i])->coords, D_8011B814_w04[i][0], D_8011B814_w04[i][1]);
+        MBMapFullIconPosAdd(9, &MBMasuGet(mb4_ShopMapIconMasu[i])->coords, mb4_ShopMapIconOfs[i][0], mb4_ShopMapIconOfs[i][1]);
     }
 }
 
-void w04_ArrowSignUpdate(void) {
+// Turn each arrow sign to match its board flag.
+void MB4_ArrowSignUpdate(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (GwSystem.boardData.halfWordBytes[D_8011B9C4_w04[i]] == 0) {
-            w04_ArrowSignModel[i]->trans.x = 0.0f;
-            w04_ArrowSignModel[i]->trans.z = -1.0f;
+        if (GwSystem.boardData.halfWordBytes[mb4ev_ArrowSignFlag[i]] == 0) {
+            mb4_ArrowSignModel[i]->trans.x = 0.0f;
+            mb4_ArrowSignModel[i]->trans.z = -1.0f;
         } else {
-            w04_ArrowSignModel[i]->trans.x = 0.0f;
-            w04_ArrowSignModel[i]->trans.z = 1.0f;
+            mb4_ArrowSignModel[i]->trans.x = 0.0f;
+            mb4_ArrowSignModel[i]->trans.z = 1.0f;
         }
     }
 }
 
-void w04_ArrowSignCreate(s32 idx) {
+// Create one arrow sign at its space, if it is not there yet.
+void MB4_ArrowSignCreate(s32 idx) {
     omObjData **slot;
     Object *obj;
-    if ((*(idx + w04_ArrowSignModel)) == 0) {
+    if ((*(idx + mb4_ArrowSignModel)) == 0) {
         obj = MBModelFileCreate(0x130177, 0, 3.0f, 0.0f, 0);
         MBModelTempAllocFree(obj);
-        *(idx + w04_ArrowSignModel) = (omObjData *)obj;
+        *(idx + mb4_ArrowSignModel) = (omObjData *)obj;
         obj->flags |= 2;
-        HuVecCopy3F(&obj->coords, &MBMasuGet(D_8011B9BC_w04[idx])->coords);
+        HuVecCopy3F(&obj->coords, &MBMasuGet(mb4ev_ArrowSignMasu[idx])->coords);
     }
 }
 
-void w04_ArrowSignInit(void) {
+// Creates all ten bank coins and shows the right number.
+void MB4_ArrowSignInit(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        w04_ArrowSignModel[i] = 0;
-        w04_ArrowSignCreate(i);
+        mb4_ArrowSignModel[i] = 0;
+        MB4_ArrowSignCreate(i);
     }
-    w04_ArrowSignUpdate();
+    MB4_ArrowSignUpdate();
 }
 
-void w04_StartLinkEvent(void) {
+// Path event: moves the player on to a fixed space.
+void MB4_StartLinkEvent(void) {
     MBMoveNextMasuSet(-1, 1, 0x15);
     MBMoveBackMasuSet(-1, 1, 0x15);
 }
 
 // Junction events 1 to 7: offer the two paths, or force one when moving reversed.
-void w04_Branch1Event(void) {
-    w04_BranchExec(D_8011BFB8_w04, D_8011BFCC_w04, D_8011BA08_w04);
+void MB4_Branch1Event(void) {
+    MB4Ev_BranchMain(mb4ev_Branch1Masu, mb4ev_Branch1Link, mb4ev_Branch1Tree);
     omDelPrcObj(NULL);
 }
 
-void w04_Branch2Event(void) {
+// Junction 2: the player chooses if allowed to, otherwise the arrow decides.
+void MB4_Branch2Event(void) {
     if (MBPlayerGet(-1)->rev & 0x80) {
-        w04_BranchExec(D_8011C000_w04, D_8011C014_w04, D_8011BA68_w04);
+        MB4Ev_BranchMain(mb4ev_Branch2Masu, mb4ev_Branch2Link, mb4ev_Branch2Tree);
     } else if (GwSystem.boardData.halfWordBytes[0] == 0) {
         MBMoveNextMasuSet(-1, 4, 0);
     } else {
@@ -1577,24 +1622,26 @@ void w04_Branch2Event(void) {
     omDelPrcObj(NULL);
 }
 
-extern s16 D_8011C048_w04[3][3];
-extern s32 D_8011C05C_w04[];
-extern void *D_8011BAEC_w04[];
+extern s16 mb4ev_Branch3EventMasu[3][3];
+extern s32 mb4ev_Branch3EventLink[];
+extern void *mb4ev_Branch3EventTree[];
 
-void w04_Branch3Event(void) {
+// Junction with a fixed route when arriving from space 0x41.
+void MB4_Branch3Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x5C && !(player->rev & 0x80)) {
         MBMoveNextMasuSet(-1, 6, 0);
         player->rev &= ~1;
     } else {
-        w04_BranchExec(D_8011C048_w04, D_8011C05C_w04, D_8011BAEC_w04);
+        MB4Ev_BranchMain(mb4ev_Branch3EventMasu, mb4ev_Branch3EventLink, mb4ev_Branch3EventTree);
     }
 }
 
-void w04_Branch4Event(void) {
+// Junction 4: the player chooses if allowed to, otherwise the arrow decides.
+void MB4_Branch4Event(void) {
     if (MBPlayerGet(-1)->rev & 0x80) {
-        w04_BranchExec(D_8011C090_w04, D_8011C0A4_w04, D_8011BB40_w04);
+        MB4Ev_BranchMain(mb4ev_Branch4Masu, mb4ev_Branch4Link, mb4ev_Branch4Tree);
     } else if (GwSystem.boardData.halfWordBytes[1] == 0) {
         MBMoveNextMasuSet(-1, 7, 0);
     } else {
@@ -1603,26 +1650,28 @@ void w04_Branch4Event(void) {
     omDelPrcObj(NULL);
 }
 
-void w04_Branch5Event(void) {
+// Junction 5: the player chooses if allowed to, otherwise the arrow decides.
+void MB4_Branch5Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (GwSystem.boardData.halfWordBytes[4] != 0) {
         MBMoveNextMasuSet(-1, 9, 5);
         player->rev |= 1;
     } else {
-        w04_BranchExec(D_8011C0D8_w04, D_8011C0EC_w04, D_8011BBAC_w04);
+        MB4Ev_BranchMain(mb4ev_Branch5Masu, mb4ev_Branch5Link, mb4ev_Branch5Tree);
     }
     omDelPrcObj(NULL);
 }
 
-void w04_Branch6Event(void) {
+// Junction 6: the player chooses if allowed to, otherwise the arrow decides.
+void MB4_Branch6Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (GwSystem.boardData.halfWordBytes[4] != 0) {
         MBMoveNextMasuSet(-1, 11, 3);
         player->rev |= 1;
     } else if (player->rev & 0x80) {
-        w04_BranchExec((s16(*)[3])D_8011C120_w04, &D_8011C134_w04, &D_8011BC24_w04);
+        MB4Ev_BranchMain((s16(*)[3])mb4ev_Branch6Masu, &mb4ev_Branch6Link, &mb4ev_Branch6Tree);
     } else {
         if (GwSystem.boardData.halfWordBytes[2] == 0) {
             MBMoveNextMasuSet(-1, 12, 0);
@@ -1633,66 +1682,73 @@ void w04_Branch6Event(void) {
     omDelPrcObj(NULL);
 }
 
-extern s16 D_8011C168_w04[3][3];
-extern s32 D_8011C17C_w04[];
-extern void *D_8011BC84_w04[];
+extern s16 mb4ev_Branch7EventMasu[3][3];
+extern s32 mb4ev_Branch7EventLink[];
+extern void *mb4ev_Branch7EventTree[];
 
-void w04_Branch7Event(void) {
+// Junction with a fixed route when arriving from space 0x41.
+void MB4_Branch7Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x39 && !(player->rev & 0x80)) {
         MBMoveNextMasuSet(-1, 1, 0);
         player->rev &= ~1;
     } else {
-        w04_BranchExec(D_8011C168_w04, D_8011C17C_w04, D_8011BC84_w04);
+        MB4Ev_BranchMain(mb4ev_Branch7EventMasu, mb4ev_Branch7EventLink, mb4ev_Branch7EventTree);
     }
 }
 
 // Junctions that only exist while moving with the reverse mushroom.
-void w04_RevBranch1Event(void) {
+void MB4_RevBranch1Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
-        w04_BranchExec(D_8011C1B0_w04, D_8011C1C4_w04, D_8011BCF0_w04);
+        MB4Ev_BranchMain(mb4ev_RevBranch1EventMasu, mb4ev_RevBranch1EventLink, mb4ev_RevBranch1EventTree);
     }
 }
 
-void w04_RevBranch2Event(void) {
+// Junction used only when walking in reverse.
+void MB4_RevBranch2Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
-        w04_BranchExec(D_8011C1F8_w04, D_8011C20C_w04, D_8011BD38_w04);
+        MB4Ev_BranchMain(mb4ev_RevBranch2EventMasu, mb4ev_RevBranch2EventLink, mb4ev_RevBranch2EventTree);
     }
 }
 
-void w04_RevBranch3Event(void) {
+// Junction used only when walking in reverse.
+void MB4_RevBranch3Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
-        w04_BranchExec(D_8011C240_w04, D_8011C254_w04, D_8011BD68_w04);
+        MB4Ev_BranchMain(mb4ev_RevBranch3EventMasu, mb4ev_RevBranch3EventLink, mb4ev_RevBranch3EventTree);
     }
 }
 
-void w04_RevBranch4Event(void) {
+// Junction used only when walking in reverse.
+void MB4_RevBranch4Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
-        w04_BranchExec(D_8011C288_w04, D_8011C29C_w04, D_8011BDE0_w04);
+        MB4Ev_BranchMain(mb4ev_RevBranch4EventMasu, mb4ev_RevBranch4EventLink, mb4ev_RevBranch4EventTree);
     }
 }
 
-void w04_RevBranch5Event(void) {
+// Junction used only when walking in reverse.
+void MB4_RevBranch5Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
-        w04_BranchExec(D_8011C2D0_w04, D_8011C2E4_w04, D_8011BE28_w04);
+        MB4Ev_BranchMain(mb4ev_RevBranch5EventMasu, mb4ev_RevBranch5EventLink, mb4ev_RevBranch5EventTree);
     }
 }
 
-void w04_RevBranch6Event(void) {
+// Junction used only when walking in reverse.
+void MB4_RevBranch6Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
-        w04_BranchExec(D_8011C318_w04, D_8011C32C_w04, D_8011BE88_w04);
+        MB4Ev_BranchMain(mb4ev_RevBranch6EventMasu, mb4ev_RevBranch6EventLink, mb4ev_RevBranch6EventTree);
     }
 }
 
-void w04_RevBranch7Event(void) {
+// Junction used only when walking in reverse.
+void MB4_RevBranch7Event(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
-        w04_BranchExec(D_8011C360_w04, D_8011C374_w04, D_8011BF0C_w04);
+        MB4Ev_BranchMain(mb4ev_RevBranch7EventMasu, mb4ev_RevBranch7EventLink, mb4ev_RevBranch7EventTree);
     }
 }
 
 // From here to the gate code: join the end of one chain of spaces to the next one.
-void w04_LinkMasu28Event(void) {
+void MB4_LinkMasu28Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x28) {
@@ -1700,7 +1756,8 @@ void w04_LinkMasu28Event(void) {
     }
 }
 
-void w04_LinkMasu5BEvent(void) {
+// Path event for arrival from space 0x43.
+void MB4_LinkMasu5BEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x5b) {
@@ -1708,7 +1765,8 @@ void w04_LinkMasu5BEvent(void) {
     }
 }
 
-void w04_LinkMasu41Event(void) {
+// Path event for arrival from space 0x43.
+void MB4_LinkMasu41Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x41) {
@@ -1716,7 +1774,8 @@ void w04_LinkMasu41Event(void) {
     }
 }
 
-void w04_LinkMasu57Event(void) {
+// Path event for arrival from space 0x43.
+void MB4_LinkMasu57Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x57) {
@@ -1724,7 +1783,8 @@ void w04_LinkMasu57Event(void) {
     }
 }
 
-void w04_LinkMasu51Event(void) {
+// Path event for arrival from space 0x0D.
+void MB4_LinkMasu51Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x51) {
@@ -1732,7 +1792,8 @@ void w04_LinkMasu51Event(void) {
     }
 }
 
-void w04_LinkMasu70Event(void) {
+// The redirect functions below set the next space when the player came from a given space.
+void MB4_LinkMasu70Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x70) {
@@ -1740,7 +1801,8 @@ void w04_LinkMasu70Event(void) {
     }
 }
 
-void w04_LinkMasu0CEvent(void) {
+// The redirect functions below set the next space when the player came from a given space.
+void MB4_LinkMasu0CEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0xc) {
@@ -1748,7 +1810,8 @@ void w04_LinkMasu0CEvent(void) {
     }
 }
 
-void w04_LinkMasu09AEvent(void) {
+// Path event for arrival from space 0x09.
+void MB4_LinkMasu09AEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 9) {
@@ -1756,7 +1819,8 @@ void w04_LinkMasu09AEvent(void) {
     }
 }
 
-void w04_LinkMasu09BEvent(void) {
+// Path event for arrival from space 0x43.
+void MB4_LinkMasu09BEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 9) {
@@ -1764,7 +1828,8 @@ void w04_LinkMasu09BEvent(void) {
     }
 }
 
-void w04_LinkMasu0EEvent(void) {
+// Path event for arrival from space 0x0F.
+void MB4_LinkMasu0EEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0xe) {
@@ -1772,7 +1837,8 @@ void w04_LinkMasu0EEvent(void) {
     }
 }
 
-void w04_LinkMasu10Event(void) {
+// Path event: arriving from space 0x3B, sends the player the fixed way.
+void MB4_LinkMasu10Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x10) {
@@ -1780,7 +1846,8 @@ void w04_LinkMasu10Event(void) {
     }
 }
 
-void w04_LinkMasu4DEvent(void) {
+// Path event for arrival from space 0x0D.
+void MB4_LinkMasu4DEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x4d) {
@@ -1788,7 +1855,8 @@ void w04_LinkMasu4DEvent(void) {
     }
 }
 
-void w04_LinkMasu42Event(void) {
+// Path event for arrival from space 0x44.
+void MB4_LinkMasu42Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x42) {
@@ -1796,7 +1864,8 @@ void w04_LinkMasu42Event(void) {
     }
 }
 
-void w04_LinkMasu58Event(void) {
+// Path event for arrival from space 0x0D.
+void MB4_LinkMasu58Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x58) {
@@ -1804,7 +1873,8 @@ void w04_LinkMasu58Event(void) {
     }
 }
 
-void w04_LinkMasu3DEvent(void) {
+// Path event for arrival from space 0x44.
+void MB4_LinkMasu3DEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x3d) {
@@ -1812,7 +1882,8 @@ void w04_LinkMasu3DEvent(void) {
     }
 }
 
-void w04_LinkMasu19Event(void) {
+// Path event: arriving from space 0x3B, sends the player the fixed way.
+void MB4_LinkMasu19Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x19) {
@@ -1820,7 +1891,8 @@ void w04_LinkMasu19Event(void) {
     }
 }
 
-void w04_LinkMasu37Event(void) {
+// The redirect functions below set the next space when the player came from a given space.
+void MB4_LinkMasu37Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x37) {
@@ -1828,7 +1900,8 @@ void w04_LinkMasu37Event(void) {
     }
 }
 
-void w04_LinkMasu1CEvent(void) {
+// Path event: arriving from space 0x3B, sends the player the fixed way.
+void MB4_LinkMasu1CEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x1c) {
@@ -1836,7 +1909,8 @@ void w04_LinkMasu1CEvent(void) {
     }
 }
 
-void w04_LinkMasu3AEvent(void) {
+// Path event: arriving from space 0x3B, sends the player the fixed way.
+void MB4_LinkMasu3AEvent(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x3a) {
@@ -1844,7 +1918,8 @@ void w04_LinkMasu3AEvent(void) {
     }
 }
 
-void w04_LinkBackMasu66Event(void) {
+// Path event for arrival from space 0x43.
+void MB4_LinkBackMasu66Event(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
     if (MBMasuLinkMasuIdGet(player->blink, player->bidx) == 0x66) {
@@ -1852,14 +1927,15 @@ void w04_LinkBackMasu66Event(void) {
     }
 }
 
-s32 w04_GateChoiceExec(s32 arg0) {
+// Skeleton key gate menu. A computer player takes the first answer.
+s32 MB4Ev_YesNoChoiceGet(s32 arg0) {
     s32 var_s2 = 0;
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS];
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)D_8011DDD0_w04;
+    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)mb4ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -1895,7 +1971,7 @@ s32 w04_GateChoiceExec(s32 arg0) {
 }
 
 // A gate in the path: use a Skeleton Key to open it or take the other way.
-void w04_SkeletonGateEvent(void) {
+void MB4_SkeletonGateEvent(void) {
     GW_SYSTEM *loc;
     GW_PLAYER *player;
     s32 flag;
@@ -1929,7 +2005,7 @@ void w04_SkeletonGateEvent(void) {
 
                 while (1) {
                     MBDlgWinCreate(0x38, 0x4103);
-                    choice = w04_GateChoiceExec(0);
+                    choice = MB4Ev_YesNoChoiceGet(0);
                     MBDlgWinClose();
                     MBDlgWinKill();
 
@@ -1942,16 +2018,16 @@ void w04_SkeletonGateEvent(void) {
                             sp18 = MBMasuLinkMasuIdGet(player->clink, player->cidx);
                             switch (sp18) {
                                 case 0x70:
-                                    w04_GateOpen(0, 0);
+                                    MB4Ev_KeyGateOpen(0, 0);
                                     break;
                                 case 0x88:
-                                    w04_GateOpen(0, 1);
+                                    MB4Ev_KeyGateOpen(0, 1);
                                     break;
                                 case 0x69:
-                                    w04_GateOpen(1, 0);
+                                    MB4Ev_KeyGateOpen(1, 0);
                                     break;
                                 default:
-                                    w04_GateOpen(1, 1);
+                                    MB4Ev_KeyGateOpen(1, 1);
                                     break;
                             }
                             flag = 0;
@@ -1963,7 +2039,7 @@ void w04_SkeletonGateEvent(void) {
                             MBDlgWinExec(0x38, 0x4105);
                             break;
                         case 2:
-                            w04_MapViewExec();
+                            MB4_MapScroll();
                             continue;
                         default:
                             break;
@@ -2005,24 +2081,27 @@ void w04_SkeletonGateEvent(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80109CBC_w04(void) {
+// Empty function.
+void MB4_Empty1(void) {
 }
 
-void func_80109CC4_w04(void) {
+// Empty function.
+void MB4_Empty2(void) {
 }
 
-void func_80109CCC_w04(void) {
+// Empty function.
+void MB4_Empty3(void) {
 }
 
 // Run a choice window for a human or a computer player.
-s32 w04_ChoiceExec(s32 arg0, s32 arg1) {
+s32 MB4Ev_ChoiceGet(s32 arg0, s32 arg1) {
     s32 var_s2 = 0;
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS];
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)D_8011DDD0_w04;
+    *(Unk4Bytes *)sp20 = *(Unk4Bytes *)mb4ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
@@ -2070,7 +2149,8 @@ s32 w04_ChoiceExec(s32 arg0, s32 arg1) {
     return HuWinChoiceWait(mbDlgWinId, 0, 1);
 }
 
-void w04_ChoiceWinCreate(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
+// Open a message window with a list of choices.
+void MB4Ev_MesWinShow(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s16 sp10[2];
     s16 temp_v0;
 
@@ -2084,7 +2164,8 @@ void w04_ChoiceWinCreate(s16 arg0, s32 arg1, s16 arg2, s32 arg3) {
     HuWinKill(temp_v0);
 }
 
-void w04_ItemIconBlinkProc(void) {
+// Process: keeps the selected item icon hidden.
+void MB4Ev_ItemHideLoop(void) {
     while (TRUE) {
         MBStatusItemAttrSet(GwSystem.current_player_index, MBItemSelNoGet(), 0x8000);
         HuPrcVSleep();
@@ -2092,18 +2173,18 @@ void w04_ItemIconBlinkProc(void) {
 }
 
 // The star space: buy a star for 20 coins.
-void w04_StarBuyEvent(void) {
+void MB4Ev_StarMasu(void) {
     GW_SYSTEM *loc;
     s16 spaceIdx;
     s16 choice;
 
     spaceIdx = MBMasuCurGet();
     loc = &GwSystem;
-    spaceIdx = w04_StarMasuCheck(spaceIdx);
+    spaceIdx = MB4Ev_StarCheck(spaceIdx);
     if (spaceIdx == 1) {
         MBDiceNumberKill(loc->current_player_index);
         MBPlayerMotionSet(-1, -1, 2);
-        MBPlayerTurnMasu(-1, 8, w04_StarMasuGet());
+        MBPlayerTurnMasu(-1, 8, MB4_StarMasuGet());
         HuPrcChildLink(HuPrcCurrentGet(), MBCameraZoomMotStart(1.6f));
         HuPrcChildWait();
         HuAudFXPlay(0x159);
@@ -2121,7 +2202,7 @@ void w04_StarBuyEvent(void) {
             if (GwPlayer[loc->current_player_index].coin >= 20) {
             purchaseMenu:
                 MBDlgWinInsertCreate(0x16, 0x4800, GwPlayer[loc->current_player_index].chr + 0x1C00, 0, 0, 0, 0);
-                choice = w04_ChoiceExec(2, 0);
+                choice = MB4Ev_ChoiceGet(2, 0);
                 MBDlgWinClose();
                 MBDlgWinKill();
 
@@ -2138,11 +2219,11 @@ void w04_StarBuyEvent(void) {
                         } else {
                             HuAudSeqFadeOut(0x5A);
                         }
-                        w04_StarGetExec(w04_StarModelBase);
+                        MB4Ev_StarGetStart(mb4_StarGuideModelBase);
                         HuPrcSleep(30);
                         func_800EDA58_shared_board();
                         func_800FF7F0_shared_board(2);
-                        func_80109CC4_w04();
+                        MB4_Empty2();
                         return;
                     case 1:
                         if (D_800A12D0_main != 0) {
@@ -2156,13 +2237,13 @@ void w04_StarBuyEvent(void) {
                         MBDiceNumberDisp(loc->current_player_index);
                         HuPrcChildLink(HuPrcCurrentGet(), MBCameraZoomMotStart(1.3f));
                         HuPrcChildWait();
-                        func_80109CC4_w04();
+                        MB4_Empty2();
                         return;
                     case 2:
-                        w04_MapViewExec();
+                        MB4_MapScroll();
                         goto purchaseMenu;
                     default:
-                        func_80109CC4_w04();
+                        MB4_Empty2();
                         return;
                 }
             } else {
@@ -2183,11 +2264,11 @@ void w04_StarBuyEvent(void) {
         HuPrcChildWait();
     }
 
-    func_80109CC4_w04();
+    MB4_Empty2();
 }
 
 // Koopa Bank: pay 5 coins in, or take everything with a Koopa Kard.
-void w04_BankEvent(void) {
+void MB4_BankEvent(void) {
     Object *model;
     Object *effectModel;
     SpaceData *spaceA;
@@ -2248,7 +2329,7 @@ void w04_BankEvent(void) {
     MBMotionSet(model, -1, 1);
     MBModelDispFlagOn(model);
 
-    effectModel = MBModelCreate(0x35, D_8011C520_w04);
+    effectModel = MBModelCreate(0x35, mb4ev_BankMotionTbl);
     MBModelTempAllocFree(effectModel);
     HuVecCopy3F(&effectModel->rot, vec);
     HuVecCopy3F(&effectModel->coords, &spaceA->coords);
@@ -2291,7 +2372,7 @@ void w04_BankEvent(void) {
     if (MBItemFind(-1, 0xF) != -1) {
     dialogLoop:
         MBDlgWinInsertCreate(-1, 0x3A1D, 0, 0, 0, 0, 0);
-        choice = w04_ChoiceExec((s32)D_8011C508_w04, 0);
+        choice = MB4Ev_ChoiceGet((s32)mb4ev_BankComTree, 0);
         MBDlgWinClose();
         MBDlgWinKill();
         switch (choice) {
@@ -2299,7 +2380,7 @@ void w04_BankEvent(void) {
                 flag = 1;
                 break;
             case 2:
-                w04_MapViewExec();
+                MB4_MapScroll();
                 goto dialogLoop;
         }
     }
@@ -2329,7 +2410,7 @@ void w04_BankEvent(void) {
 
         if (GwSystem.bank_coins != 0) {
             mbItemBtnF = 0;
-            w04_BankKardExec();
+            MB4Ev_KoopaKard();
             mbItemBtnF = 1;
         } else {
             MBDlgWinInsertCreate(2, 0x3A21, 0, 0, 0, 0, 0);
@@ -2352,7 +2433,7 @@ void w04_BankEvent(void) {
                 MBDlgWinInsertCreate(2, 0x1201, (s32)sp20, (s32)sp30, 0, 0, 0);
                 MBDlgWinClose();
                 GwSystem.bank_coins += GwPlayer[sys->current_player_index].coin;
-                w04_BankCoinModelUpdate();
+                MB4_BankCoinUpdate();
                 MBCoinChangeCreate(sys->current_player_index, -GwPlayer[sys->current_player_index].coin);
                 MBCoinTakeCreate(sys->current_player_index, -GwPlayer[sys->current_player_index].coin);
                 HuPrcSleep(30);
@@ -2365,7 +2446,7 @@ void w04_BankEvent(void) {
                 MBDlgWinInsertCreate(2, 0x1200, (s32)sp20, 0, 0, 0, 0);
                 MBDlgWinClose();
                 GwSystem.bank_coins += 5;
-                w04_BankCoinModelUpdate();
+                MB4_BankCoinUpdate();
                 MBCoinChangeCreate(sys->current_player_index, -5);
                 MBCoinTakeCreate(sys->current_player_index, -5);
                 HuPrcSleep(30);
@@ -2385,7 +2466,7 @@ void w04_BankEvent(void) {
                 MBCoinChangeCreate(sys->current_player_index, GwSystem.bank_coins);
                 MBCoinTakeCreate(sys->current_player_index, GwSystem.bank_coins);
                 GwSystem.bank_coins = 0;
-                w04_BankCoinModelUpdate();
+                MB4_BankCoinUpdate();
                 MBVecForwardSet(&MBPlayerGet(-1)->player_obj->rot);
                 MBPlayerMotionSet(-1, 5, 0);
                 CharFXPlayPlayer(0x274, sys->current_player_index);
@@ -2445,16 +2526,17 @@ void w04_BankEvent(void) {
     model->scale.z = 0;
     MBModelKill(model);
     MBModelKill(effectModel);
-    func_80109CBC_w04();
+    MB4_Empty1();
 }
 
-s32 w04_ShopItemIdxGet(s32 arg0) {
+// Returns the position of an item in the shop's current list, or -1.
+s32 MB4Ev_ShopItemIndexGet(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        if (D_8011E0B0_w04[i] != 0) {
-            if (D_8011C550_w04[D_8011E0A8_w04]
-                              [D_8011E0AC_w04][i] == arg0) {
+        if (mb4ev_ShopItemEnabled[i] != 0) {
+            if (mb4ev_ShopItemList[mb4ev_ShopCurShop]
+                              [mb4ev_ShopCurList][i] == arg0) {
                 return i;
             }
         }
@@ -2462,19 +2544,21 @@ s32 w04_ShopItemIdxGet(s32 arg0) {
     return -1;
 }
 
-s32 w04_ShopItemNumGet(void) {
+// Returns the number of items in the current shop list.
+s32 MB4_ShopItemNumGet(void) {
     s32 i;
 
     for (i = 0; i < 7; i++) {
-        if (D_8011C550_w04[D_8011E0A8_w04]
-                          [D_8011E0AC_w04][i] == -1) {
+        if (mb4ev_ShopItemList[mb4ev_ShopCurShop]
+                          [mb4ev_ShopCurList][i] == -1) {
             break;
         }
     }
     return i;
 }
 
-void w04_ShopSprSquashProc(void) {
+// Process: squashes and stretches an item sprite.
+void MB4Ev_ShopItemSprBounce(void) {
     s32 sprite = (s32)HuPrcCurrentGet()->user_data;
     f32 angle;
     f32 scaleX;
@@ -2497,7 +2581,7 @@ void w04_ShopSprSquashProc(void) {
 }
 
 // The item shop.
-void w04_ShopExec(void) {
+void MB4_ShopExec(void) {
     GW_SYSTEM *system = &GwSystem;
     SpaceData *spaceA;
     SpaceData *spaceB;
@@ -2557,13 +2641,13 @@ void w04_ShopExec(void) {
             camMasu = 0x75;
             spaceA = MBMasuGet(0x75);
             spaceB = MBMasuGet(0x71);
-            D_8011C688_w04 = 0;
+            mb4ev_ShopSide = 0;
             break;
         case 0x8C:
             camMasu = 0x76;
             spaceA = MBMasuGet(0x76);
             spaceB = MBMasuGet(0x8C);
-            D_8011C688_w04 = 1;
+            mb4ev_ShopSide = 1;
             break;
         default:
             camMasu = -1;
@@ -2608,9 +2692,9 @@ void w04_ShopExec(void) {
         HuVecCopy3F(&model->coords, &spaceA->coords);
 
         if (flag2 != 0) {
-            effectModel = MBModelCreate(0x39, D_8011C680_w04);
+            effectModel = MBModelCreate(0x39, mb4ev_ShopMotionTblB);
         } else {
-            effectModel = MBModelCreate(0x1B, D_8011C678_w04);
+            effectModel = MBModelCreate(0x1B, mb4ev_ShopMotionTblA);
         }
         MBModelTempAllocFree(effectModel);
         HuVecCopy3F(&effectModel->rot, &sp48);
@@ -2673,21 +2757,21 @@ void w04_ShopExec(void) {
     }
 
     if (system->current_turn == system->total_turns) {
-        MBDlgWinExec(dlgWin, D_8011C668_w04[shopIdx]);
+        MBDlgWinExec(dlgWin, mb4ev_ShopLastTurnMes[shopIdx]);
         goto end;
     }
     if (MBItemFindEmpty(system->current_player_index) == -1) {
-        MBDlgWinExec(dlgWin, D_8011C660_w04[shopIdx]);
+        MBDlgWinExec(dlgWin, mb4ev_ShopFullMes[shopIdx]);
         goto end;
     }
     if (GwPlayer[system->current_player_index].coin < 5) {
-        MBDlgWinExec(dlgWin, D_8011C658_w04[shopIdx]);
+        MBDlgWinExec(dlgWin, mb4ev_ShopNoCoinMes[shopIdx]);
         goto end;
     }
 
 itemSelect:
-    MBDlgWinCreate(dlgWin, D_8011C650_w04[shopIdx]);
-    choice = w04_ShopConfirmExec();
+    MBDlgWinCreate(dlgWin, mb4ev_ShopWelcomeMes[shopIdx]);
+    choice = MB4_ComShopEnterChoice();
     MBDlgWinClose();
     MBDlgWinKill();
 
@@ -2696,13 +2780,13 @@ itemSelect:
 
         restart:
             i = BoardGetTurnTier(-1);
-            row = D_8011C538_w04[shopIdx][i][BoardPlayerRankCalc(system->current_player_index)];
+            row = mb4ev_ShopListByTurnRank[shopIdx][i][BoardPlayerRankCalc(system->current_player_index)];
             count = 0;
             for (j = 0; j < 7; j++) {
-                if (D_8011C550_w04[shopIdx][row][j] == -1) {
+                if (mb4ev_ShopItemList[shopIdx][row][j] == -1) {
                     continue;
                 }
-                if (D_8011C550_w04[shopIdx][row][j] >= 6) {
+                if (mb4ev_ShopItemList[shopIdx][row][j] >= 6) {
                     break;
                 }
                 enabled[j] = 1;
@@ -2712,10 +2796,10 @@ itemSelect:
             for (; j < 7; j++, i++) {
                 enabled[j] = 1;
                 itemFlags[i][0] = 0;
-                if (D_8011C550_w04[shopIdx][row][j] == -1) {
+                if (mb4ev_ShopItemList[shopIdx][row][j] == -1) {
                     continue;
                 }
-                if (D_80100F94_shared_board[D_8011C550_w04[shopIdx][row][j]] >
+                if (D_80100F94_shared_board[mb4ev_ShopItemList[shopIdx][row][j]] >
                     GwPlayer[system->current_player_index].coin) {
                     enabled[j] = 0;
                     itemFlags[i][0] = 1;
@@ -2727,13 +2811,13 @@ itemSelect:
                 enabled[j] = 1;
             }
 
-            MBDlgWinInsertCreate(dlgWin, D_8011C628_w04[row][slot = shopIdx], (s32)itemFlags[0],
+            MBDlgWinInsertCreate(dlgWin, mb4ev_ShopListMesTbl[row][slot = shopIdx], (s32)itemFlags[0],
                                  (s32)itemFlags[1], (s32)itemFlags[2], (s32)itemFlags[3], (s32)itemFlags[4]);
             func_800ECAA8_shared_board(0);
-            D_8011E0A8_w04 = slot;
-            D_8011E0AC_w04 = row;
-            D_8011E0B0_w04 = enabled;
-            sel = w04_ShopChoiceExec(enabled);
+            mb4ev_ShopCurShop = slot;
+            mb4ev_ShopCurList = row;
+            mb4ev_ShopItemEnabled = enabled;
+            sel = MB4_ComShopItemChoice(enabled);
             MBDlgWinClose();
             MBDlgWinKill();
 
@@ -2750,7 +2834,7 @@ itemSelect:
 
             playerObj = player->player_obj;
             i = shopIdx;
-            shopTable = D_8011C550_w04;
+            shopTable = mb4ev_ShopItemList;
             shopItems = shopTable[i];
             itemPtr = (s8 *)(row * 7);
             itemPtr += (s32)shopItems;
@@ -2763,8 +2847,8 @@ itemSelect:
                 item = i + 0x13;
             } else {
                 GwPlayer[system->current_player_index].itemNo[MBItemFindEmpty(system->current_player_index)] =
-                    D_8011C550_w04[shopIdx][row][sel];
-                item = D_8011C550_w04[shopIdx][row][sel];
+                    mb4ev_ShopItemList[shopIdx][row][sel];
+                item = mb4ev_ShopItemList[shopIdx][row][sel];
             }
 
             grp = HuSprGrpCreate(1, 5);
@@ -2787,17 +2871,17 @@ itemSelect:
             }
             HuSprAlphaSet(grp, 0, 0x100);
 
-            if (D_8011C550_w04[shopIdx][row][sel] == 0x13) {
+            if (mb4ev_ShopItemList[shopIdx][row][sel] == 0x13) {
                 while (MBItemFindEmpty(system->current_player_index) != -1) {
-                    row2 = D_8011C598_w04[shopIdx][BoardGetTurnTier(-1)]
+                    row2 = mb4ev_ShopGiftRowByTurnRank[shopIdx][BoardGetTurnTier(-1)]
                                          [BoardPlayerRankCalc(system->current_player_index)];
                     randVal = MBRand(100.0f);
                     for (i = 0; i < 10; i++) {
-                        if (randVal < D_8011C5B0_w04[shopIdx][row2][i]) {
+                        if (randVal < mb4ev_ShopGiftOdds[shopIdx][row2][i]) {
                             break;
                         }
                     }
-                    item = D_8011C614_w04[shopIdx][i];
+                    item = mb4ev_ShopGiftItem[shopIdx][i];
 
                     if (camMasu != -1) {
                         helpWin = MBHelpWinCreate(0x15, 0xA0, 1);
@@ -2827,7 +2911,7 @@ itemSelect:
                     MBPlayerMotionSet(system->current_player_index, 2, 0);
                     MBModelJumpSet(playerObj, 2.0f, -0.3f);
                     HuPrcSleep(5);
-                    prc = omAddPrcObj(w04_ShopSprSquashProc, 0x4002, 0, 0);
+                    prc = omAddPrcObj(MB4Ev_ShopItemSprBounce, 0x4002, 0, 0);
                     prc->user_data = (void *)grp;
                     MBModelJumpWait(playerObj);
                     MBPlayerMotionSet(-1, -1, 2);
@@ -2881,15 +2965,15 @@ itemSelect:
             HuSprKill(spriteId);
             break;
         case 1:
-            MBDlgWinExec(dlgWin, D_8011C670_w04[shopIdx]);
+            MBDlgWinExec(dlgWin, mb4ev_ShopLeaveMes[shopIdx]);
             break;
         case 2:
             if (camMasu == -1) {
-                w04_ItemMapViewExec();
+                MB4_MapScrollCancel();
                 D_800CB99C_main = 1;
                 omAllPause();
             } else {
-                w04_MapViewExec();
+                MB4_MapScroll();
             }
             goto itemSelect;
     }
@@ -2945,7 +3029,8 @@ end:
     HuPrcSleep(10);
 }
 
-void w04_ModelFadeIn(Object *arg0) {
+// Fades a model in.
+void MB4Ev_TeresaFadeIn(Object *arg0) {
     s32 i;
 
     MBModelDispOn(arg0);
@@ -2958,7 +3043,8 @@ void w04_ModelFadeIn(Object *arg0) {
     Hu3DModelTPLvlSet(arg0->omObj2->model[0], 0xFF);
 }
 
-void w04_ModelFadeOut(Object *arg0) {
+// Fades a model out and hides it.
+void MB4Ev_TeresaFadeOut(Object *arg0) {
     s32 i;
 
     for (i = 255; i >= 0; i -= 12, HuPrcVSleep()) {
@@ -2972,7 +3058,7 @@ void w04_ModelFadeOut(Object *arg0) {
 }
 
 // Show a star leaving a player. Returns 0 if a Boo Repellent stopped it.
-s32 w04_BooStarSteal(s32 playerIndex) {
+s32 MB4Ev_TeresaStarSteal(s32 playerIndex) {
     s32 hasRareItem = 0;
     s16 grp;
     void *data;
@@ -2989,17 +3075,17 @@ s32 w04_BooStarSteal(s32 playerIndex) {
     HuSprPriSet(grp, 0, 0xA);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprAttrSet(grp, 0, 0x1000);
-    HuSprPosSet(grp, 0, w04_BooSprPosTbl[playerIndex].x,
-                       w04_BooSprPosTbl[playerIndex].y);
+    HuSprPosSet(grp, 0, mb4ev_TeresaSprPos[playerIndex].x,
+                       mb4ev_TeresaSprPos[playerIndex].y);
     HuSprAlphaSet(grp, 0, 0);
     HuAudFXPlay(0x134);
 
     for (i = 0; i < 0x11; i++) {
         HuSprPosSet(grp, 0,
-                           (i * w04_BooSprMoveTbl[playerIndex].x) +
-                               w04_BooSprPosTbl[playerIndex].x,
-                           (i * w04_BooSprMoveTbl[playerIndex].y) +
-                               w04_BooSprPosTbl[playerIndex].y);
+                           (i * mb4ev_TeresaSprDir[playerIndex].x) +
+                               mb4ev_TeresaSprPos[playerIndex].x,
+                           (i * mb4ev_TeresaSprDir[playerIndex].y) +
+                               mb4ev_TeresaSprPos[playerIndex].y);
         HuSprAlphaSet(grp, 0, i << 4);
         HuPrcVSleep();
     }
@@ -3007,7 +3093,7 @@ s32 w04_BooStarSteal(s32 playerIndex) {
 
     if (MBItemFind(playerIndex, 0xC) != -1) {
         hasRareItem = 1;
-        process = omAddPrcObj(w04_BooRepellentProc, 0x4002, 0, 0);
+        process = omAddPrcObj(MB4Ev_BooRepellent, 0x4002, 0, 0);
         process->user_data = (void *)playerIndex;
     }
 
@@ -3020,20 +3106,20 @@ s32 w04_BooStarSteal(s32 playerIndex) {
     duration = hasRareItem ? 0x78 : 0x1E;
     for (i = 0; i < duration; i++) {
         HuSprPosSet(grp, 0,
-                           (w04_BooSprMoveTbl[playerIndex].x * 16.0f) +
-                               w04_BooSprPosTbl[playerIndex].x,
-                           (w04_BooSprMoveTbl[playerIndex].y * 16.0f) +
-                               w04_BooSprPosTbl[playerIndex].y +
+                           (mb4ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                               mb4ev_TeresaSprPos[playerIndex].x,
+                           (mb4ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                               mb4ev_TeresaSprPos[playerIndex].y +
                                (sindf(i * 90) * 4.0f));
         HuPrcVSleep();
     }
 
     for (i = 0x10; i >= 0; i--) {
         HuSprPosSet(grp, 0,
-                           (i * w04_BooSprMoveTbl[playerIndex].x) +
-                               w04_BooSprPosTbl[playerIndex].x,
-                           (i * w04_BooSprMoveTbl[playerIndex].y) +
-                               w04_BooSprPosTbl[playerIndex].y);
+                           (i * mb4ev_TeresaSprDir[playerIndex].x) +
+                               mb4ev_TeresaSprPos[playerIndex].x,
+                           (i * mb4ev_TeresaSprDir[playerIndex].y) +
+                               mb4ev_TeresaSprPos[playerIndex].y);
         HuSprAlphaSet(grp, 0, i << 4);
         HuPrcVSleep();
     }
@@ -3042,12 +3128,14 @@ s32 w04_BooStarSteal(s32 playerIndex) {
     return !hasRareItem;
 }
 
-void func_8010CA3C_w04(void) {
+// Process that waits for the message to be closed.
+void MB4Ev_TeresaMesWaitProc(void) {
     MBWinCloseKill();
     omDelPrcObj(NULL);
 }
 
-s32 w04_BooCoinSteal(s32 playerIndex) {
+// Takes coins from a player, who presses A to lower the loss. Returns the coins taken.
+s32 MB4Ev_TeresaSteal(s32 playerIndex) {
     s32 hasRareItem;
     s16 grp;
     void *data;
@@ -3072,8 +3160,8 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
     HuSprPriSet(grp, 0, 0xA);
     HuSprAnmModeSet(grp, 0, 0);
     HuSprAttrSet(grp, 0, 0x1000);
-    HuSprPosSet(grp, 0, w04_BooSprPosTbl[playerIndex].x,
-                       w04_BooSprPosTbl[playerIndex].y);
+    HuSprPosSet(grp, 0, mb4ev_TeresaSprPos[playerIndex].x,
+                       mb4ev_TeresaSprPos[playerIndex].y);
     HuSprAlphaSet(grp, 0, 0);
 
     {
@@ -3094,19 +3182,19 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
             HuSprAttrSet(playerGrp, 0, 0x8000);
         }
         HuSprPosSet(playerGrp, 0,
-                           w04_BooSprPosTbl[playerIndex].x -
-                               (w04_BooSprMoveTbl[playerIndex].x * 16.0f) - 8.0f,
-                           w04_BooSprPosTbl[playerIndex].y +
-                               (w04_BooSprMoveTbl[playerIndex].y * 16.0f));
+                           mb4ev_TeresaSprPos[playerIndex].x -
+                               (mb4ev_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
+                           mb4ev_TeresaSprPos[playerIndex].y +
+                               (mb4ev_TeresaSprDir[playerIndex].y * 16.0f));
         HuSprAlphaSet(playerGrp, 0, 0);
         HuAudFXPlay(0x133);
 
         for (i = 0; i < 0x11; i++) {
             HuSprPosSet(grp, 0,
-                               (i * w04_BooSprMoveTbl[playerIndex].x) +
-                                   w04_BooSprPosTbl[playerIndex].x,
-                               (i * w04_BooSprMoveTbl[playerIndex].y) +
-                                   w04_BooSprPosTbl[playerIndex].y);
+                               (i * mb4ev_TeresaSprDir[playerIndex].x) +
+                                   mb4ev_TeresaSprPos[playerIndex].x,
+                               (i * mb4ev_TeresaSprDir[playerIndex].y) +
+                                   mb4ev_TeresaSprPos[playerIndex].y);
             HuSprAlphaSet(grp, 0, i << 4);
             HuSprAlphaSet(playerGrp, 0, i << 4);
             HuPrcVSleep();
@@ -3119,7 +3207,7 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
         MBPlayerVibrate(playerIndex, 2);
         MBWinWaitForPlayer(playerIndex);
         if (MBItemFind(playerIndex, 0xC) != -1) {
-            omAddPrcObj(func_8010CA3C_w04, 0x1000, 0, 0);
+            omAddPrcObj(MB4Ev_TeresaMesWaitProc, 0x1000, 0, 0);
             HuPrcSleep(0x14);
         }
 
@@ -3128,7 +3216,7 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
         if (MBItemFind(playerIndex, 0xC) != -1) {
             attempts = 1;
             hasRareItem = 1;
-            process = omAddPrcObj(w04_BooRepellentProc, 0x4002, 0, 0);
+            process = omAddPrcObj(MB4Ev_BooRepellent, 0x4002, 0, 0);
             process->user_data = (void *)playerIndex;
         }
         HuAudFXPlay(0x133);
@@ -3146,23 +3234,23 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
             if (state == 0) {
                 HuSprPosSet(
                     grp, 0,
-                    (w04_BooSprMoveTbl[playerIndex].x * 16.0f) +
-                        w04_BooSprPosTbl[playerIndex].x,
-                    (w04_BooSprMoveTbl[playerIndex].y * 16.0f) +
-                        w04_BooSprPosTbl[playerIndex].y + (sindf(i * 90) * 2.0f));
+                    (mb4ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                        mb4ev_TeresaSprPos[playerIndex].x,
+                    (mb4ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb4ev_TeresaSprPos[playerIndex].y + (sindf(i * 90) * 2.0f));
             } else if (state == 9) {
                 HuSprPosSet(
                     grp, 0,
-                    (w04_BooSprMoveTbl[playerIndex].x * 16.0f) +
-                        w04_BooSprPosTbl[playerIndex].x + (sindf(angle * 90) * 2.0f),
-                    (w04_BooSprMoveTbl[playerIndex].y * 16.0f) +
-                        w04_BooSprPosTbl[playerIndex].y);
+                    (mb4ev_TeresaSprDir[playerIndex].x * 16.0f) +
+                        mb4ev_TeresaSprPos[playerIndex].x + (sindf(angle * 90) * 2.0f),
+                    (mb4ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb4ev_TeresaSprPos[playerIndex].y);
                 HuSprPosSet(
                     playerGrp, 0,
-                    w04_BooSprPosTbl[playerIndex].x - 8.0f +
+                    mb4ev_TeresaSprPos[playerIndex].x - 8.0f +
                         (sindf(angle * 90) * 2.0f),
-                    (w04_BooSprMoveTbl[playerIndex].y * 16.0f) +
-                        w04_BooSprPosTbl[playerIndex].y);
+                    (mb4ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb4ev_TeresaSprPos[playerIndex].y);
                 angle++;
             }
 
@@ -3196,9 +3284,9 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
                         HuSprAnmModeSet(playerGrp, 0, 1);
                         playerSpriteVisible = 1;
                         HuSprPosSet(
-                            playerGrp, 0, w04_BooSprPosTbl[playerIndex].x - 8.0f,
-                            (w04_BooSprMoveTbl[playerIndex].y * 16.0f) +
-                                w04_BooSprPosTbl[playerIndex].y);
+                            playerGrp, 0, mb4ev_TeresaSprPos[playerIndex].x - 8.0f,
+                            (mb4ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                                mb4ev_TeresaSprPos[playerIndex].y);
                     }
                 }
             }
@@ -3208,10 +3296,10 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
                 playerSpriteVisible = 0;
                 HuSprPosSet(
                     playerGrp, 0,
-                    w04_BooSprPosTbl[playerIndex].x -
-                        (w04_BooSprMoveTbl[playerIndex].x * 16.0f) - 8.0f,
-                    (w04_BooSprMoveTbl[playerIndex].y * 16.0f) +
-                        w04_BooSprPosTbl[playerIndex].y);
+                    mb4ev_TeresaSprPos[playerIndex].x -
+                        (mb4ev_TeresaSprDir[playerIndex].x * 16.0f) - 8.0f,
+                    (mb4ev_TeresaSprDir[playerIndex].y * 16.0f) +
+                        mb4ev_TeresaSprPos[playerIndex].y);
             }
             HuPrcVSleep();
         }
@@ -3219,16 +3307,16 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
 
     MBPlayerVibrateObjKill(dialog);
     if (!hasRareItem) {
-        omAddPrcObj(func_8010CA3C_w04, 0x1000, 0, 0);
+        omAddPrcObj(MB4Ev_TeresaMesWaitProc, 0x1000, 0, 0);
     }
 
     if (attempts == 0) {
         for (i = 0x10; i >= 0; i -= 2) {
             HuSprPosSet(grp, 0,
-                               (i * w04_BooSprMoveTbl[playerIndex].x) +
-                                   w04_BooSprPosTbl[playerIndex].x,
-                               (i * w04_BooSprMoveTbl[playerIndex].y) +
-                                   w04_BooSprPosTbl[playerIndex].y);
+                               (i * mb4ev_TeresaSprDir[playerIndex].x) +
+                                   mb4ev_TeresaSprPos[playerIndex].x,
+                               (i * mb4ev_TeresaSprDir[playerIndex].y) +
+                                   mb4ev_TeresaSprPos[playerIndex].y);
             HuSprAlphaSet(grp, 0, i << 4);
             HuSprAlphaSet(playerGrp, 0, i << 4);
             HuPrcVSleep();
@@ -3236,15 +3324,15 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
     } else {
         for (i = 0x10; i >= -0x10; i -= 2) {
             HuSprPosSet(grp, 0,
-                               (i * w04_BooSprMoveTbl[playerIndex].x) +
-                                   w04_BooSprPosTbl[playerIndex].x,
-                               (i * w04_BooSprMoveTbl[playerIndex].y) +
-                                   w04_BooSprPosTbl[playerIndex].y);
+                               (i * mb4ev_TeresaSprDir[playerIndex].x) +
+                                   mb4ev_TeresaSprPos[playerIndex].x,
+                               (i * mb4ev_TeresaSprDir[playerIndex].y) +
+                                   mb4ev_TeresaSprPos[playerIndex].y);
             HuSprPosSet(playerGrp, 0,
-                               ((i - 0x10) * w04_BooSprMoveTbl[playerIndex].x) +
-                                   w04_BooSprPosTbl[playerIndex].x - 8.0f,
-                               (i * w04_BooSprMoveTbl[playerIndex].y) +
-                                   w04_BooSprPosTbl[playerIndex].y);
+                               ((i - 0x10) * mb4ev_TeresaSprDir[playerIndex].x) +
+                                   mb4ev_TeresaSprPos[playerIndex].x - 8.0f,
+                               (i * mb4ev_TeresaSprDir[playerIndex].y) +
+                                   mb4ev_TeresaSprPos[playerIndex].y);
             if (hasRareItem) {
                 i -= 2;
             }
@@ -3265,20 +3353,20 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
 
     playerSpriteVisible = -2;
     if (!hasRareItem) {
-        for (i = 0; i < ARRAY_COUNTU(D_8011C6DC_w04); i++) {
-            if ((GwSystem.current_turn >= D_8011C6DC_w04[i][0]) &&
-                (GwSystem.current_turn <= D_8011C6DC_w04[i][1])) {
+        for (i = 0; i < ARRAY_COUNTU(mb4ev_TeresaCoinByTurn); i++) {
+            if ((GwSystem.current_turn >= mb4ev_TeresaCoinByTurn[i][0]) &&
+                (GwSystem.current_turn <= mb4ev_TeresaCoinByTurn[i][1])) {
                 break;
             }
         }
-        playerSpriteVisible = D_8011C6DC_w04[i][2];
-        for (i = 0; i < ARRAY_COUNTU(D_8011C6F0_w04); i++) {
-            if ((attempts >= D_8011C6F0_w04[i][0]) &&
-                (attempts <= D_8011C6F0_w04[i][1])) {
+        playerSpriteVisible = mb4ev_TeresaCoinByTurn[i][2];
+        for (i = 0; i < ARRAY_COUNTU(mb4ev_TeresaCoinCutByPress); i++) {
+            if ((attempts >= mb4ev_TeresaCoinCutByPress[i][0]) &&
+                (attempts <= mb4ev_TeresaCoinCutByPress[i][1])) {
                 break;
             }
         }
-        playerSpriteVisible -= D_8011C6F0_w04[i][2];
+        playerSpriteVisible -= mb4ev_TeresaCoinCutByPress[i][2];
         if (playerSpriteVisible >= GwPlayer[playerIndex].coin) {
             playerSpriteVisible = -1;
         }
@@ -3286,9 +3374,10 @@ s32 w04_BooCoinSteal(s32 playerIndex) {
     return playerSpriteVisible;
 }
 
-void w04_SparkProc(void) {
+// Process: one coin flying to Boo.
+void MB4_SparkProc(void) {
     Object *src = HuPrcCurrentGet()->user_data;
-    Object *obj = MBModelLinkCreate(D_8011E0B4_w04);
+    Object *obj = MBModelLinkCreate(mb4ev_TeresaCoinModel);
     f32 angle;
 
     HuVecCopy3F(&obj->coords, &src->coords);
@@ -3309,14 +3398,15 @@ void w04_SparkProc(void) {
     omDelPrcObj(NULL);
 }
 
-void w04_SparkCreate(void *arg0) {
-    Process *process = omAddPrcObj(w04_SparkProc, 0x1000, 0, 0);
+// Starts one coin effect.
+void MB4_SparkCreate(void *arg0) {
+    Process *process = omAddPrcObj(MB4_SparkProc, 0x1000, 0, 0);
 
     process->user_data = arg0;
 }
 
 // Visit Boo (by the space or the Boo Bell) and steal from another player.
-void w04_BooExec(void) {
+void MB4_BooExec(void) {
     char inserts[4][16];
     u8 choices[8];
     Vec direction;
@@ -3362,7 +3452,7 @@ void w04_BooExec(void) {
     if (spaceId != 0x8D) {
         modelIsLinked = -1;
         camMasu = -1;
-        boo = MBModelLinkCreate(w04_BooModelBase);
+        boo = MBModelLinkCreate(mb4_TeresaModelBase);
         MBModelDispOff(boo);
         booVelocity = 30.0f;
         boo->velocity.x = booVelocity;
@@ -3372,10 +3462,10 @@ void w04_BooExec(void) {
         modelIsLinked = 0;
         camMasu = 0x7D;
         space = MBMasuGet(0x7D);
-        boo = w04_BooModel[0];
+        boo = mb4_TeresaModel[0];
         HuAudFXPlay(0x125);
         model = MBModelCreate(0x33, NULL);
-        if (D_8011C730_w04[sys->current_board_index] != 0) {
+        if (mb4ev_TeresaMirrorByBoard[sys->current_board_index] != 0) {
             Hu3DModelFaceReverse(model->omObj1->model[0]);
         }
         Hu3DModelRemakeStatic(model->omObj1->model[0]);
@@ -3393,7 +3483,7 @@ void w04_BooExec(void) {
             model->scale.y = sindf(angle) * scale;
             model->scale.x = sindf(angle) * scale * 0.99f + 0.01f;
             model->scale.z = sindf(angle) * scale * 0.99f + 0.01f;
-            if (D_8011C730_w04[sys->current_board_index] != 0) {
+            if (mb4ev_TeresaMirrorByBoard[sys->current_board_index] != 0) {
                 model->scale.x = -model->scale.x;
             }
             HuPrcVSleep();
@@ -3402,7 +3492,7 @@ void w04_BooExec(void) {
             model->scale.y = sindf(angle) * scale;
             model->scale.x = sindf(angle) * scale * 0.99f + 0.01f;
             model->scale.z = sindf(angle) * scale * 0.99f + 0.01f;
-            if (D_8011C730_w04[sys->current_board_index] != 0) {
+            if (mb4ev_TeresaMirrorByBoard[sys->current_board_index] != 0) {
                 model->scale.x = -model->scale.x;
             }
             HuPrcVSleep();
@@ -3410,7 +3500,7 @@ void w04_BooExec(void) {
         model->scale.y = 1.0f;
         model->scale.x = 1.0f;
         model->scale.z = 1.0f;
-        if (D_8011C730_w04[sys->current_board_index] != 0) {
+        if (mb4ev_TeresaMirrorByBoard[sys->current_board_index] != 0) {
             model->scale.x = -1.0f;
         }
         MBMotionSet(model, -1, 0);
@@ -3420,7 +3510,7 @@ void w04_BooExec(void) {
         }
     }
     HuAudFXPlay(0x257);
-    w04_ModelFadeIn(boo);
+    MB4Ev_TeresaFadeIn(boo);
     space = MBMasuGet(spaceId);
     spaceId = camMasu;
     if (spaceId != -1) {
@@ -3492,7 +3582,7 @@ starChoiceDone:
     choices[3] = 1;
     choices[2] = 1;
     MBDlgWinInsertCreate(7, 0x6200, (s32)inserts[0], (s32)inserts[1], 0, 0, 0);
-    menuResult = func_80107704_w04(choices);
+    menuResult = MB4_BooChoiceExecA(choices);
     menu = menuResult;
     MBDlgWinClose();
     MBDlgWinKill();
@@ -3539,7 +3629,7 @@ selectPlayer:
     choices[4] = 1;
     choices[5] = 1;
     MBDlgWinInsertCreate(7, 0x5C02, (s32)inserts[0], (s32)inserts[1], (s32)inserts[2], (s32)inserts[3], 0);
-    playerChoice = func_80107724_w04(choices);
+    playerChoice = MB4_BooChoiceExecB(choices);
     target = playerChoice;
     MBDlgWinClose();
     selectedByCpu = 0;
@@ -3551,11 +3641,11 @@ selectPlayer:
             goto selectCpuPlayer;
         case 5:
             if (modelIsLinked == -1) {
-                w04_ItemMapViewExec();
+                MB4_MapScrollCancel();
                 D_800CB99C_main = 1;
                 omAllPause();
             } else {
-                w04_MapViewExec();
+                MB4_MapScroll();
             }
             goto selectPlayer;
         default:
@@ -3575,7 +3665,7 @@ selectCpuPlayer: {
     }
     rank = MBRand(100.0f);
     for (i = 0; i < 3; i++) {
-        if (rank < D_8011C724_w04[i]) {
+        if (rank < mb4ev_RankSteps[i]) {
             break;
         }
     }
@@ -3613,22 +3703,22 @@ playerSelected:
         }
     } else {
         for (i = 0; (u32)i < 6; i++) {
-            if (GwSystem.current_turn >= D_8011C6DC_w04[i][0] &&
-                GwSystem.current_turn <= D_8011C6DC_w04[i][1]) {
+            if (GwSystem.current_turn >= mb4ev_TeresaCoinByTurn[i][0] &&
+                GwSystem.current_turn <= mb4ev_TeresaCoinByTurn[i][1]) {
                 break;
             }
         }
-        estimatedAmount = D_8011C6DC_w04[i][2];
+        estimatedAmount = mb4ev_TeresaCoinByTurn[i][2];
         if (selectedByCpu == 0) {
             MBDlgWinExec(7, MBRand(6.0f) + 0x6207);
         } else {
             MBDlgWinExec(7, 0x620D);
         }
     }
-    w04_ModelFadeOut(boo);
+    MB4Ev_TeresaFadeOut(boo);
     if (menu == 0) {
-        resultAmount = w04_BooCoinSteal(target);
-        w04_ModelFadeIn(boo);
+        resultAmount = MB4Ev_TeresaSteal(target);
+        MB4Ev_TeresaFadeIn(boo);
         if (resultAmount != -2) {
             if (resultAmount == -1) {
                 resultAmount = GwPlayer[target].coin;
@@ -3638,7 +3728,7 @@ playerSelected:
                 sprintf(inserts[0], "%d", resultAmount);
                 amountDifference = estimatedAmount - resultAmount;
                 for (i = 0; i < 4; i++) {
-                    if (amountDifference >= D_8011C71C_w04[i]) {
+                    if (amountDifference >= mb4ev_CoinDiffSteps[i]) {
                         break;
                     }
                 }
@@ -3651,15 +3741,15 @@ playerSelected:
             mbItemBtnF = 0;
             rate = (f32)resultAmount / 90.0f;
             angle = 0.0f;
-            D_8011E0B4_w04 = MBModelCreate(0x19, NULL);
-            MBModelTempAllocFree(D_8011E0B4_w04);
-            MBModelDispOff(D_8011E0B4_w04);
+            mb4ev_TeresaCoinModel = MBModelCreate(0x19, NULL);
+            MBModelTempAllocFree(mb4ev_TeresaCoinModel);
+            MBModelDispOff(mb4ev_TeresaCoinModel);
             coinEffect = MBPlayerVibrateObjCreate(target, 3, 5);
             while (resultAmount != 0) {
                 angle += rate;
                 if (angle >= 1.0f) {
                     angle -= 1.0f;
-                    w04_SparkCreate((s32)boo);
+                    MB4_SparkCreate((s32)boo);
                     MBCoinTakeCreate(sys->current_player_index, 1);
                     MBCoinTakeCreateSound(target, -1, 0);
                     resultAmount--;
@@ -3668,7 +3758,7 @@ playerSelected:
             }
             MBPlayerVibrateObjKill(coinEffect);
             HuPrcSleep(20);
-            MBModelKill(D_8011E0B4_w04);
+            MBModelKill(mb4ev_TeresaCoinModel);
             MBVecForwardSet(&MBPlayerGet(-1)->player_obj->rot);
             MBPlayerMotionSet(-1, 5, 0);
             HuPrcSleep(5);
@@ -3678,13 +3768,13 @@ playerSelected:
             goto outcomeDone;
         }
     } else {
-        i = w04_BooStarSteal(target);
-        w04_ModelFadeIn(boo);
+        i = MB4Ev_TeresaStarSteal(target);
+        MB4Ev_TeresaFadeIn(boo);
         if (i != 0) {
             MBDlgWinExec(7, 0x6205);
-            D_8011B7C8_w04 = 1;
-            w04_StarGetExec(boo);
-            D_8011B7C8_w04 = 0;
+            mb4ev_StarGetInBooEventF = 1;
+            MB4Ev_StarGetStart(boo);
+            mb4ev_StarGetInBooEventF = 0;
             goto outcomeDone;
         } else {
             resultAmount = -2;
@@ -3703,23 +3793,23 @@ outcomeDone:
     goto finishMenu;
 
 menuResultTwo:
-    w04_ModelFadeOut(boo);
+    MB4Ev_TeresaFadeOut(boo);
     MBDlgWinExec(7, 0x6203);
     goto finishMenu;
 
 menuResultThree:
     if (modelIsLinked == -1) {
-        w04_ItemMapViewExec();
+        MB4_MapScrollCancel();
         D_800CB99C_main = 1;
         omAllPause();
     } else {
-        w04_MapViewExec();
+        MB4_MapScroll();
     }
     goto restartMenu;
 
 finishMenu:
     if (menu != 2) {
-        w04_ModelFadeOut(boo);
+        MB4Ev_TeresaFadeOut(boo);
     }
     MBVecForwardSet(&boo->rot);
     if (modelIsLinked == -1) {
@@ -3739,7 +3829,7 @@ finishMenu:
             model->scale.y = sindf(angle) * scale;
             model->scale.x = sindf(angle) * scale * 0.2f + 0.8f;
             model->scale.z = sindf(angle) * scale * 0.2f + 0.8f;
-            if (D_8011C730_w04[sys->current_board_index] != 0) {
+            if (mb4ev_TeresaMirrorByBoard[sys->current_board_index] != 0) {
                 model->scale.x = -model->scale.x;
             }
             HuPrcVSleep();
@@ -3748,7 +3838,7 @@ finishMenu:
             model->scale.y = sindf(angle) * scale;
             model->scale.x = sindf(angle) * scale * 0.2f + 0.8f;
             model->scale.z = sindf(angle) * scale * 0.2f + 0.8f;
-            if (D_8011C730_w04[sys->current_board_index] != 0) {
+            if (mb4ev_TeresaMirrorByBoard[sys->current_board_index] != 0) {
                 model->scale.x = -model->scale.x;
             }
             HuPrcVSleep();
@@ -3766,24 +3856,27 @@ finishMenu:
         HuPrcChildLink(process, MBCameraZoomMotStart(1.3f));
         HuPrcChildWait();
     }
-    func_80109CCC_w04();
+    MB4_Empty3();
 }
 
-void w04_Gate0CloseEvent(void) {
-    w04_GateCloseStart(0);
+// Close gate 0.
+void MB4_Gate0CloseEvent(void) {
+    MB4_GateCloseStart(0);
 }
 
-void w04_Gate1CloseEvent(void) {
-    w04_GateCloseStart(1);
+// Close gate 1.
+void MB4_Gate1CloseEvent(void) {
+    MB4_GateCloseStart(1);
 }
 
-omObjData *w04_ItemLightCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5) {
+// Create a light effect that moves, grows and fades.
+omObjData *MB4Ev_SparkleCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg4, s32 arg5) {
     Object *temp_v0_2;
     UnkChillyWaters *temp_v0;
     omObjData *temp_s4;
     s32 var_a0;
 
-    temp_s4 = omAddObj(0x1F4, 0, 0, -1, w04_ItemLightMain);
+    temp_s4 = omAddObj(0x1F4, 0, 0, -1, MB4Ev_SparkleMain);
     temp_v0 = temp_s4->data = HuMemAllocTag(sizeof(UnkChillyWaters), 0x7918);
     temp_v0->unk_0C = 255.0f;
     temp_v0->unk_10 = arg1;
@@ -3807,7 +3900,8 @@ omObjData *w04_ItemLightCreate(Vec *arg0, f32 arg1, f32 arg2, s16 arg3, Vec *arg
     return temp_s4;
 }
 
-void w04_ItemLightMain(omObjData *arg0) {
+// Move, grow and fade one light effect, then remove or stop it.
+void MB4Ev_SparkleMain(omObjData *arg0) {
     Object *obj;
     UnkChillyWaters *temp_s0;
     f32 temp_f0;
@@ -3832,7 +3926,7 @@ void w04_ItemLightMain(omObjData *arg0) {
     Hu3DModelTPLvlSet(obj->omObj1->model[0], temp_s0->unk_0C);
 }
 
-const VecTbl8 D_8011DDE0_w04 = {
+const VecTbl8 mb4ev_SparkleDir = {
     {
         { 1.0f, 1.0f, 1.0f },
         { 1.0f, 2.0f, 1.0f },
@@ -3845,7 +3939,8 @@ const VecTbl8 D_8011DDE0_w04 = {
     },
 };
 
-void w04_MagicLampExec(void) {
+// Magic Lamp: takes the player to the star.
+void MB4Ev_ItemMajinLamp(void) {
     Vec pos;
     s8 link;
     s8 index;
@@ -3857,7 +3952,7 @@ void w04_MagicLampExec(void) {
     GW_SYSTEM *system = &GwSystem;
 
     player = MBPlayerGet(CUR_PLAYER);
-    w04_ItemIconSendExec();
+    MB4Ev_ItemUseStart();
     lamp = MBModelCreate(0x24, NULL);
     Hu3DModelScaleSet(lamp->omObj1->model[0], 0.0f, 0.0f, 0.0f);
     HuVecCopy3F(&lamp->coords, &player->player_obj->coords);
@@ -3873,14 +3968,14 @@ void w04_MagicLampExec(void) {
     angle = 0xB4;
     i = 0;
     while (angle < 0x438) {
-        VecTbl8 particleDir = D_8011DDE0_w04;
+        VecTbl8 particleDir = mb4ev_SparkleDir;
 
         lamp->coords.y = (2.0f * sindf(angle)) + 30.0f;
         if (i & 1) {
             HuVecCopyXYZ(&pos, lamp->coords.x, lamp->coords.y, lamp->coords.z);
             pos.x -= 15.0f;
             pos.y += 15.0f;
-            w04_ItemLightCreate(&pos, 0.1f, 2.0f, 1, &particleDir.v[(i / 2) & 7], 0);
+            MB4Ev_SparkleCreate(&pos, 0.1f, 2.0f, 1, &particleDir.v[(i / 2) & 7], 0);
         }
         angle += 0x14;
         HuPrcVSleep();
@@ -3890,7 +3985,7 @@ void w04_MagicLampExec(void) {
     MBPlayerVibrateObjKill(vib);
     WipeColorSet(0xFF, 0xFF, 0xFF);
     MBMasuLinkFind(
-        w04_StarEventMasuTbl[system->star_spawn_indices[system->current_star_spawn]], &link, &index);
+        mb4ev_StarMasu[system->star_spawn_indices[system->current_star_spawn]], &link, &index);
     player->clink = link;
     player->cidx = index;
     player->nlink = link;
@@ -3903,14 +3998,14 @@ void w04_MagicLampExec(void) {
     omAllResume();
 
     while (1) {
-        VecTbl8 particleDir2 = D_8011DDE0_w04;
+        VecTbl8 particleDir2 = mb4ev_SparkleDir;
 
         lamp->coords.y = (2.0f * sindf(angle)) + 30.0f;
         if (i & 1) {
             HuVecCopyXYZ(&pos, lamp->coords.x, lamp->coords.y, lamp->coords.z);
             pos.x -= 15.0f;
             pos.y += 15.0f;
-            w04_ItemLightCreate(&pos, 0.1f, 2.0f, 1, &particleDir2.v[(i / 2) & 7], 0);
+            MB4Ev_SparkleCreate(&pos, 0.1f, 2.0f, 1, &particleDir2.v[(i / 2) & 7], 0);
         }
         i++;
         HuPrcVSleep();
@@ -3921,11 +4016,12 @@ void w04_MagicLampExec(void) {
     }
 }
 
-void w04_MagicLampStarExec(void) {
+// Runs the star space the Magic Lamp landed on.
+void MB4Ev_ItemMajinLampStar(void) {
     s16 ret;
 
     D_800A12D0_main = 1;
-    MBMasuEventCall(w04_StarEventMasuTbl[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]], 1);
+    MBMasuEventCall(mb4ev_StarMasu[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]], 1);
     D_800A12D0_main = 0;
     ret = func_800FF834_shared_board();
     if (ret >= 0) {
@@ -3933,7 +4029,8 @@ void w04_MagicLampStarExec(void) {
     }
 }
 
-void w04_WarpBlockExec(void) {
+// Warp Block: swaps the player with another one.
+void MB4Ev_ItemWarpBlock(void) {
     s32 currentPlayerIndex;
     GW_PLAYER *player;
     s16 playerIndex;
@@ -3943,7 +4040,7 @@ void w04_WarpBlockExec(void) {
 
     currentPlayerIndex = GwSystem.current_player_index;
     player = MBPlayerGet(CUR_PLAYER);
-    w04_ItemIconSendExec();
+    MB4Ev_ItemUseStart();
     MBDiceBlockKill(currentPlayerIndex);
     MBPlayerVibrate(CUR_PLAYER, 3);
     GWBoardFlagSet(0x11);
@@ -3980,7 +4077,8 @@ void w04_WarpBlockExec(void) {
     MBDiceSoundStart(currentPlayerIndex);
 }
 
-void w04_ItemMoveProc(void) {
+// Process: slides an item sprite and icon from one point to another.
+void MB4Ev_ItemMove(void) {
     Process *process = HuPrcCurrentGet();
     WarpBlockSwapWork *work = process->user_data;
     f32 deltaX;
@@ -4015,11 +4113,11 @@ void w04_ItemMoveProc(void) {
 }
 
 // Slide an item picture (and its sprite group) across the screen.
-Process *w04_ItemMoveStart(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY, s16 duration) {
+Process *MB4Ev_ItemMoveCreate(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY, s16 duration) {
     Process *process;
     WarpBlockSwapWork *work;
 
-    process = omAddPrcObj(w04_ItemMoveProc, 0x4002, 0, 0x40);
+    process = omAddPrcObj(MB4Ev_ItemMove, 0x4002, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = work;
     work->startX = startX;
@@ -4034,7 +4132,8 @@ Process *w04_ItemMoveStart(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s1
     return process;
 }
 
-void w04_ItemEatExec(void) {
+// Mushroom items: the item moves to the player and is used.
+void MB4Ev_ItemKinoko(void) {
     GW_SYSTEM *system = &GwSystem;
     Process *process;
     f32 position[2];
@@ -4046,10 +4145,10 @@ void w04_ItemEatExec(void) {
     HuAudFXPlay(0x145);
     MBStatusSprPosGet(mbItemCursorGrpId, 0, &position[0], &position[1]);
     process = HuPrcCurrentGet();
-    HuPrcChildLink(process, w04_ItemMoveStart(
+    HuPrcChildLink(process, MB4Ev_ItemMoveCreate(
                                 mbItemCursorGrpId, position[0], position[1],
-                                w04_ItemIconPosTbl[system->current_player_index].x,
-                                w04_ItemIconPosTbl[system->current_player_index].y, -1));
+                                mb4ev_ItemUsePos[system->current_player_index].x,
+                                mb4ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -4072,7 +4171,8 @@ void w04_ItemEatExec(void) {
     HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
 }
 
-void w04_ItemIconSendExec(void) {
+// Moves the chosen item off the list and fades it out.
+void MB4Ev_ItemUseStart(void) {
     GW_SYSTEM *system = &GwSystem;
     f32 position[2];
     s32 i;
@@ -4082,10 +4182,10 @@ void w04_ItemIconSendExec(void) {
     HuPrcSleep(20);
     HuAudFXPlay(0x145);
     MBStatusSprPosGet(mbItemCursorGrpId, 0, &position[0], &position[1]);
-    w04_ItemMoveStart(
+    MB4Ev_ItemMoveCreate(
         mbItemCursorGrpId, position[0], position[1],
-        w04_ItemSendPosTbl[system->current_player_index].x,
-        w04_ItemSendPosTbl[system->current_player_index].y, -1);
+        mb4ev_ItemStartPos[system->current_player_index].x,
+        mb4ev_ItemStartPos[system->current_player_index].y, -1);
     HuPrcSleep(20);
 
     for (i = 1; i < 10; i++) {
@@ -4102,7 +4202,8 @@ void w04_ItemIconSendExec(void) {
     HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
 }
 
-void func_8010FBC4_w04(void) {
+// Moves the item sprite to its slot in the status panel.
+void MB4Ev_ItemToStatus(void) {
     f32 position[2];
     s32 targetX;
     s32 targetY;
@@ -4118,7 +4219,7 @@ void func_8010FBC4_w04(void) {
     MBStatusItemPosGet(-1, MBItemSelNoGet(), &targetX, &targetY);
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
-                   w04_ItemMoveStart(mbItemCursorGrpId, position[0], position[1],
+                   MB4Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
                                      targetX, targetY, -1));
     HuPrcChildWait();
 
@@ -4131,7 +4232,8 @@ void func_8010FBC4_w04(void) {
     HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
 }
 
-void w04_ItemShakeExec(void) {
+// The item moves to the middle, rocks and fades.
+void MB4Ev_ItemShake(void) {
     GW_SYSTEM *system = &GwSystem;
     f32 position[2];
     Process *process;
@@ -4145,9 +4247,9 @@ void w04_ItemShakeExec(void) {
     MBStatusSprPosGet(mbItemCursorGrpId, 0, &position[0], &position[1]);
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
-                   w04_ItemMoveStart(mbItemCursorGrpId, position[0], position[1],
-                                     w04_ItemIconPosTbl[system->current_player_index].x,
-                                     w04_ItemIconPosTbl[system->current_player_index].y, -1));
+                   MB4Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
+                                     mb4ev_ItemUsePos[system->current_player_index].x,
+                                     mb4ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -4184,7 +4286,8 @@ void w04_ItemShakeExec(void) {
     HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
 }
 
-void w04_ItemIconHideExec(void) {
+// Moves a phone item to the middle.
+void MB4Ev_ItemPhoneMove(void) {
     GW_SYSTEM *system = &GwSystem;
     f32 position[2];
     Process *process;
@@ -4197,9 +4300,9 @@ void w04_ItemIconHideExec(void) {
     MBStatusSprPosGet(mbItemCursorGrpId, 0, &position[0], &position[1]);
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
-                   w04_ItemMoveStart(mbItemCursorGrpId, position[0], position[1],
-                                     w04_ItemIconPosTbl[system->current_player_index].x,
-                                     w04_ItemIconPosTbl[system->current_player_index].y, -1));
+                   MB4Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
+                                     mb4ev_ItemUsePos[system->current_player_index].x,
+                                     mb4ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -4214,6 +4317,7 @@ void w04_ItemIconHideExec(void) {
     HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
 }
 
+// Moves one item icon to a point, optionally fading it in or out.
 void MB4Ev_ItemSlotMove(s32 arg0, s32 arg1, s32 duration, f32 *target, s32 mode) {
     f32 position[2];
     f32 stepX;
@@ -4257,7 +4361,8 @@ void MB4Ev_ItemSlotMove(s32 arg0, s32 arg1, s32 duration, f32 *target, s32 mode)
 
 const f64 mb4ev_ItemScaleOfs = 0.3;
 
-void w04_KSuitBeginExec(void) {
+// Puts the Bowser Suit on.
+void MB4Ev_KSuitStart(void) {
     GW_PLAYER *player;
     Object *model;
     f32 scale;
@@ -4305,7 +4410,8 @@ void w04_KSuitBeginExec(void) {
     MBDlgResultWinExec(0x3A14);
 }
 
-void w04_KSuitEndExec(void) {
+// Takes the Bowser Suit off.
+void MB4Ev_KSuitEnd(void) {
     Vec direction;
     GW_PLAYER *player;
     Object *model;
@@ -4346,7 +4452,8 @@ void w04_KSuitEndExec(void) {
     MBModelKill(model);
 }
 
-void w04_PhoneRingProc(void) {
+// Process: one signal mark flying out of the phone.
+void MB4Ev_ItemPhoneWave(void) {
     s32 item = (s32)HuPrcCurrentGet()->user_data;
     void *vibrate = MBPlayerVibrateObjCreate(-1, 1, 5);
     s32 group = (s16)HuSprGrpCreate(1, 0);
@@ -4355,7 +4462,7 @@ void w04_PhoneRingProc(void) {
     f32 x;
     f32 y;
 
-    HuSprResSet(group, 0, D_8011E0BA_w04, 0);
+    HuSprResSet(group, 0, mb4ev_PhoneWaveSprId, 0);
     HuSprPriSet(group, 0, 0x4780);
     HuSprAttrSet(group, 0, 0x1000);
     MBStatusItemSprPosGet(GwSystem.current_player_index, MBItemSelNoGet(), &x, &y);
@@ -4364,7 +4471,7 @@ void w04_PhoneRingProc(void) {
     HuSprPosSet(group, 0, x, y);
     HuSprColorSet(group, 0, 0xFF, 0xFF, 0);
     alpha = 255;
-    angle = D_8011C8F0_w04[item];
+    angle = mb4ev_PhoneWaveAngle[item];
     do {
         x += cosdf(angle) * 5.0f;
         y -= sindf(angle) * 5.0f;
@@ -4379,7 +4486,8 @@ void w04_PhoneRingProc(void) {
     omDelPrcObj(NULL);
 }
 
-void w04_ShopPhoneExec(void) {
+// Shop phone: choose a shop and buy from here.
+void MB4Ev_ItemShopPhone(void) {
     GW_SYSTEM *system = &GwSystem;
     void *data;
     s32 choice;
@@ -4388,12 +4496,12 @@ void w04_ShopPhoneExec(void) {
     s32 sfx;
 
     data = DataRead(0x1301B8);
-    D_8011E0B8_w04 = HuSprResRead(data);
+    mb4ev_PhoneSprId = HuSprResRead(data);
     DataClose(data);
-    w04_ItemIconHideExec();
+    MB4Ev_ItemPhoneMove();
 retry:
     MBDlgWinInsertCreate(-1, 0x3A01, 0, 0, 0, 0, 0);
-    choice = w04_ChoiceExec((s32)D_8011C884_w04, 0);
+    choice = MB4Ev_ChoiceGet((s32)mb4ev_ShopPhoneComTree, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     if (choice < 2) {
@@ -4403,9 +4511,9 @@ retry:
         }
     }
     {
-        proc = omAddPrcObj(w04_ItemIconBlinkProc, 0, 0, 0);
+        proc = omAddPrcObj(MB4Ev_ItemHideLoop, 0, 0, 0);
         omPrcSetStatBit(proc, 0x80);
-        w04_ItemMapViewExec();
+        MB4_MapScrollCancel();
         D_800CB99C_main = 1;
         omAllPause();
         omDelPrcObj(proc);
@@ -4416,7 +4524,7 @@ chosen:
     HuPrcSleep(30);
     HuAudFXPlay(0x147);
     for (i = 0; i < 5; i++) {
-        proc = omAddPrcObj(w04_PhoneRingProc, 0x4002, 0, 0);
+        proc = omAddPrcObj(MB4Ev_ItemPhoneWave, 0x4002, 0, 0);
         proc->user_data = (void *)i;
         HuPrcChildLink(HuPrcCurrentGet(), proc);
         HuPrcSleep(3);
@@ -4424,7 +4532,7 @@ chosen:
     HuPrcChildWait();
     HuPrcSleep(20);
     for (i = 0; i < 5; i++) {
-        proc = omAddPrcObj(w04_PhoneRingProc, 0x4002, 0, 0);
+        proc = omAddPrcObj(MB4Ev_ItemPhoneWave, 0x4002, 0, 0);
         proc->user_data = (void *)i;
         HuPrcChildLink(HuPrcCurrentGet(), proc);
         HuPrcSleep(3);
@@ -4434,7 +4542,7 @@ chosen:
     GwPlayer[system->current_player_index].itemNo[MBItemSelNoGet()] = -1;
     MBItemRemoveEmpty(system->current_player_index);
     MBStatusItemTPLvlSet(system->current_player_index, MBItemSelNoGet(), 0);
-    HuSprKill(D_8011E0BA_w04);
+    HuSprKill(mb4ev_PhoneWaveSprId);
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
@@ -4453,11 +4561,12 @@ chosen:
 last_turn:
     HuAudFXPlay(0x29A);
 done:
-    w04_ShopExec();
+    MB4_ShopExec();
     GwSystem.forceShopHost = 0;
 }
 
-void w04_KoopaPhoneExec(void) {
+// Bowser Phone: send Bowser to a chosen player.
+void MB4Ev_ItemKoopaPhone(void) {
     GW_SYSTEM *loc;
     void *data;
     s32 choice;
@@ -4466,9 +4575,9 @@ void w04_KoopaPhoneExec(void) {
 
     loc = &GwSystem;
     data = DataRead(0x001301B8);
-    D_8011E0B8_w04 = HuSprResRead(data);
+    mb4ev_PhoneSprId = HuSprResRead(data);
     DataClose(data);
-    w04_ItemIconHideExec();
+    MB4Ev_ItemPhoneMove();
 
     {
         s32 i;
@@ -4476,7 +4585,7 @@ void w04_KoopaPhoneExec(void) {
         HuPrcSleep(30);
         HuAudFXPlay(0x147);
         for (i = 0; i < 5; i++) {
-            process = omAddPrcObj(w04_PhoneRingProc, 0x4002, 0, 0);
+            process = omAddPrcObj(MB4Ev_ItemPhoneWave, 0x4002, 0, 0);
             process->user_data = (void *)i;
             HuPrcChildLink(HuPrcCurrentGet(), process);
             HuPrcSleep(3);
@@ -4485,7 +4594,7 @@ void w04_KoopaPhoneExec(void) {
         HuPrcSleep(20);
 
         for (i = 0; i < 5; i++) {
-            process = omAddPrcObj(w04_PhoneRingProc, 0x4002, 0, 0);
+            process = omAddPrcObj(MB4Ev_ItemPhoneWave, 0x4002, 0, 0);
             process->user_data = (void *)i;
             HuPrcChildLink(HuPrcCurrentGet(), process);
             HuPrcSleep(3);
@@ -4502,9 +4611,9 @@ retry:
                          mbCharNameMesTbl[GwPlayer[2].chr],
                          mbCharNameMesTbl[GwPlayer[3].chr], 0);
     if (GwPlayer[loc->current_player_index].coin != 0) {
-        choice = w04_ChoiceExec(1, 0);
+        choice = MB4Ev_ChoiceGet(1, 0);
     } else {
-        choice = w04_ChoiceExec(2, loc->current_player_index);
+        choice = MB4Ev_ChoiceGet(2, loc->current_player_index);
     }
     MBDlgWinClose();
     MBDlgWinKill();
@@ -4515,9 +4624,9 @@ retry:
             MBDlgWinInsertCreate(4, 0x3A0C, 0, 0, 0, 0, 0);
             break;
         case 5:
-            process = omAddPrcObj(w04_ItemIconBlinkProc, 0, 0, 0);
+            process = omAddPrcObj(MB4Ev_ItemHideLoop, 0, 0, 0);
             omPrcSetStatBit(process, 0x80);
-            w04_ItemMapViewExec();
+            MB4_MapScrollCancel();
             one = 1;
             D_800CB99C_main = one;
             omAllPause();
@@ -4538,7 +4647,7 @@ retry:
     MBItemRemoveEmpty(loc->current_player_index);
     MBStatusItemTPLvlSet(loc->current_player_index,
                          MBItemSelNoGet(), 0);
-    HuSprKill(D_8011E0B8_w04);
+    HuSprKill(mb4ev_PhoneSprId);
 
     if (MBDiceTypeGet(loc->current_player_index) == 3) {
         GWBoardFlagSet(0x17);
@@ -4555,7 +4664,7 @@ retry:
 }
 
 // Lucky Lamp: move the star to another space.
-void w04_LuckyLampExec(void) {
+void MB4Ev_ItemStarYoke(void) {
     s32 i;
     s32 j;
     s32 wipeStarted;
@@ -4586,7 +4695,7 @@ void w04_LuckyLampExec(void) {
         lamp->flags |= 1;
         HuVecCopyXYZ(&lamp->scale, 0.0f, 0.0f, 0.0f);
         MBModelDispOff(lamp);
-        w04_ItemIconSendExec();
+        MB4Ev_ItemUseStart();
 
         {
             s32 itemSlot = MBItemFind(-1, 9);
@@ -4612,14 +4721,14 @@ void w04_LuckyLampExec(void) {
     dialog = MBPlayerVibrateObjCreate(-1, 3, 5);
 
     for (angle = 180, i = 0; angle < 1080; angle += 20, i++) {
-        VecTbl8 velocities = D_8011DDE0_w04;
+        VecTbl8 velocities = mb4ev_SparkleDir;
 
         starModel->coords.y = sindf((f32)angle) * 2.0f + 30.0f;
         if (i & 1) {
             HuVecCopyXYZ(&pos, starModel->coords.x, starModel->coords.y, starModel->coords.z);
             pos.x -= 15.0f;
             pos.y += 15.0f;
-            w04_ItemLightCreate(&pos, 0.1f, 2.0f, 1,
+            MB4Ev_SparkleCreate(&pos, 0.1f, 2.0f, 1,
                               &velocities.v[(i / 2) & 7], 1);
         }
         HuPrcVSleep();
@@ -4628,14 +4737,14 @@ void w04_LuckyLampExec(void) {
     alpha = 0xFF;
     speed = 0.0f;
     while (1) {
-        VecTbl8 velocities2 = D_8011DDE0_w04;
+        VecTbl8 velocities2 = mb4ev_SparkleDir;
 
         starModel->coords.y = sindf((f32)angle) * 2.0f + 30.0f;
         if (i & 1) {
             HuVecCopyXYZ(&pos, starModel->coords.x, starModel->coords.y, starModel->coords.z);
             pos.x -= 15.0f;
             pos.y += 15.0f;
-            w04_ItemLightCreate(&pos, 0.1f, 2.0f, 1,
+            MB4Ev_SparkleCreate(&pos, 0.1f, 2.0f, 1,
                               &velocities2.v[(i / 2) & 7], 1);
         }
 
@@ -4692,8 +4801,8 @@ void w04_LuckyLampExec(void) {
         SpaceData *space;
         SpaceData *nextSpace;
 
-        space = MBMasuGet(w04_StarEventMasuTbl[system->star_spawn_indices[system->current_star_spawn]]);
-        nextSpace = MBMasuGet(w04_StarMasuTbl[system->star_spawn_indices[system->current_star_spawn]]);
+        space = MBMasuGet(mb4ev_StarMasu[system->star_spawn_indices[system->current_star_spawn]]);
+        nextSpace = MBMasuGet(mb4ev_StarGuideMasu[system->star_spawn_indices[system->current_star_spawn]]);
         HuVecCopy3F(&destination, &space->coords);
         MBCameraPos3DSet(&destination);
         MBCameraFocusModeSet(4);
@@ -4733,13 +4842,13 @@ void w04_LuckyLampExec(void) {
 
     wipeStarted = 1;
     for (j = 0; j < 8; j++) {
-        if (w04_StarModelProcTbl[j] != NULL) {
-            omDelPrcObj(w04_StarModelProcTbl[j]);
-            w04_StarModelProcTbl[j] = NULL;
+        if (mb4_StarGuideEffProc[j] != NULL) {
+            omDelPrcObj(mb4_StarGuideEffProc[j]);
+            mb4_StarGuideEffProc[j] = NULL;
         }
     }
 
-    targetStar = w04_StarModel[system->star_spawn_indices[system->current_star_spawn]];
+    targetStar = mb4_StarGuideModel[system->star_spawn_indices[system->current_star_spawn]];
     HuAudSeqFadeOut(0x5A);
     rotation = 0.0f;
     while (targetStar->velocity.x < 400.0f) {
@@ -4772,7 +4881,8 @@ void w04_LuckyLampExec(void) {
     HuPrcSleep(-1);
 }
 
-void w04_KeymanExec(void) {
+// Skeleton Key thrown away from the item menu: may be kept or dropped.
+void MB4Ev_ItemKeyManUse(void) {
     GW_SYSTEM *system = &GwSystem;
     s32 player;
     Process *process;
@@ -4798,9 +4908,9 @@ void w04_KeymanExec(void) {
     MBStatusSprPosGet(mbItemCursorGrpId, 0, &position[0], &position[1]);
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
-                   w04_ItemMoveStart(mbItemCursorGrpId, position[0], position[1],
-                                     w04_ItemIconPosTbl[system->current_player_index].x,
-                                     w04_ItemIconPosTbl[system->current_player_index].y, -1));
+                   MB4Ev_ItemMoveCreate(mbItemCursorGrpId, position[0], position[1],
+                                     mb4ev_ItemUsePos[system->current_player_index].x,
+                                     mb4ev_ItemUsePos[system->current_player_index].y, -1));
     HuPrcChildWait();
     HuPrcSleep(10);
     HuSprAnmSet(mbItemCursorGrpId, 0, 0, 0);
@@ -4822,7 +4932,7 @@ void w04_KeymanExec(void) {
     MBStatusGrow(-1);
 retry:
     MBDlgWinInsertCreate(0x38, 0x4100, 0, 0, 0, 0, 0);
-    result = w04_ChoiceExec((s32)&D_8011C904_w04, 0);
+    result = MB4Ev_ChoiceGet((s32)&mb4ev_KeyDropComTree, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     switch (result) {
@@ -4838,7 +4948,7 @@ retry:
             break;
         default:
             HuSprAttrSet(group, 0, 0x8000);
-            w04_ItemMapViewExec();
+            MB4_MapScrollCancel();
             D_800CB99C_main = 1;
             omAllPause();
             HuSprAttrReset(group, 0, 0x8000);
@@ -4858,7 +4968,8 @@ retry:
     HuSprKill(spriteCount);
 }
 
-void w04_RepellentRingProc(void) {
+// Process: one puff of spray.
+void MB4Ev_BooRepellentPuff(void) {
     s32 playerIndex;
     s32 group;
     s16 setupGroup;
@@ -4871,18 +4982,18 @@ void w04_RepellentRingProc(void) {
     playerIndex = (s32)HuPrcCurrentGet()->user_data;
     group = HuSprGrpCreate(1, 0);
     setupGroup = group;
-    HuSprResSet(setupGroup, 0, D_8011E0C0_w04, 0);
+    HuSprResSet(setupGroup, 0, mb4ev_BooRepellentPuffSpr, 0);
     HuSprPriSet(setupGroup, 0, 9);
     HuSprAttrSet(setupGroup, 0, 0x1000);
-    MBStatusItemPosGet(D_8011E0BC_w04, 0, &xPos, &yPos);
+    MBStatusItemPosGet(mb4ev_BooRepellentPlayer, 0, &xPos, &yPos);
 
-    xPos = (s32)((w04_BooSprMoveTbl[D_8011E0BC_w04].x * 16.0f) +
-                 w04_BooSprPosTbl[D_8011E0BC_w04].x);
-    yPos = (s32)((w04_BooSprMoveTbl[D_8011E0BC_w04].y * 16.0f) +
-                 w04_BooSprPosTbl[D_8011E0BC_w04].y);
+    xPos = (s32)((mb4ev_TeresaSprDir[mb4ev_BooRepellentPlayer].x * 16.0f) +
+                 mb4ev_TeresaSprPos[mb4ev_BooRepellentPlayer].x);
+    yPos = (s32)((mb4ev_TeresaSprDir[mb4ev_BooRepellentPlayer].y * 16.0f) +
+                 mb4ev_TeresaSprPos[mb4ev_BooRepellentPlayer].y);
     HuSprPosSet(
-        setupGroup, 0, (f32)xPos + D_8011C910_w04[playerIndex].x,
-        (f32)yPos + D_8011C910_w04[playerIndex].y);
+        setupGroup, 0, (f32)xPos + mb4ev_BooRepellentPuffOfs[playerIndex].x,
+        (f32)yPos + mb4ev_BooRepellentPuffOfs[playerIndex].y);
     HuSprColorSet(group, 0, 0xFF, 0xFF, 0xFF);
     HuSprAlphaSet(group, 0, 0xFF);
 
@@ -4902,7 +5013,7 @@ void w04_RepellentRingProc(void) {
 }
 
 // Use up the player's Boo Repellent and show Boo being driven off.
-void w04_BooRepellentProc(void) {
+void MB4Ev_BooRepellent(void) {
     Process *proc;
     void *file;
     s32 grpId;
@@ -4926,7 +5037,7 @@ void w04_BooRepellentProc(void) {
     charmSpr = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x1301B9);
-    D_8011E0C0_w04 = HuSprResRead(file);
+    mb4ev_BooRepellentPuffSpr = HuSprResRead(file);
     DataClose(file);
 
     grpId = HuSprGrpCreate(2, 2);
@@ -4993,11 +5104,11 @@ void w04_BooRepellentProc(void) {
     HuPrcSleep(0xA);
     HuSprAttrReset(grpId, 1, 0x8000);
     sfx = HuAudFXPlay(0x14C);
-    D_8011E0BC_w04 = playerNo;
+    mb4ev_BooRepellentPlayer = playerNo;
 
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 6; i++) {
-            proc = omAddPrcObj(w04_RepellentRingProc, 0x4002, 0, 0);
+            proc = omAddPrcObj(MB4Ev_BooRepellentPuff, 0x4002, 0, 0);
             proc->user_data = (void *)i;
             HuPrcSleep(2);
         }
@@ -5016,13 +5127,14 @@ void w04_BooRepellentProc(void) {
 
     HuSprAlphaSet(grpId, 0, 0);
     HuSprGrpKill(grpId);
-    HuSprKill(D_8011E0C0_w04);
+    HuSprKill(mb4ev_BooRepellentPuffSpr);
     HuSprKill(charmSpr);
     HuSprKill(booSpr);
     omDelPrcObj(NULL);
 }
 
-void w04_ItemIconFadeExec(void) {
+// Fades out an item that has no use from the menu.
+void MB4Ev_ItemNullUse(void) {
     s32 i;
 
     HuPrcSleep(10);
@@ -5033,9 +5145,10 @@ void w04_ItemIconFadeExec(void) {
     MBStatusItemTPLvlSet(GwSystem.current_player_index, MBItemSelNoGet(), 0);
 }
 
-void w04_KardSparkProc(void) {
+// Process: one coin flying to Boo.
+void MB4_KardSparkProc(void) {
     Object *src = HuPrcCurrentGet()->user_data;
-    Object *obj = MBModelLinkCreate(D_8011E0C4_w04);
+    Object *obj = MBModelLinkCreate(mb4ev_KoopaKardCoinModel);
     f32 angle;
 
     HuVecCopy3F(&obj->coords, &src->coords);
@@ -5056,30 +5169,32 @@ void w04_KardSparkProc(void) {
     omDelPrcObj(NULL);
 }
 
-void w04_KardSparkCreate(void *arg0) {
-    Process *process = omAddPrcObj(w04_KardSparkProc, 0x1000, 0, 0);
+// Starts one coin effect.
+void MB4_KardSparkCreate(void *arg0) {
+    Process *process = omAddPrcObj(MB4_KardSparkProc, 0x1000, 0, 0);
 
     process->user_data = arg0;
 }
 
-void w04_KardSpinProc(void) {
+// Process: spins the card, then shrinks it and uses the item up.
+void MB4Ev_KoopaKardSpin(void) {
     s32 *done = HuPrcCurrentGet()->user_data;
     f32 angle = 0.0f;
     f32 scale = 1.0f;
     GW_SYSTEM *system = &GwSystem;
 
     while (1) {
-        w04_KardModel->rot.x = -sindf(angle);
-        w04_KardModel->rot.z = cosdf(angle);
+        mb4ev_KoopaKardModel->rot.x = -sindf(angle);
+        mb4ev_KoopaKardModel->rot.z = cosdf(angle);
         angle += 30.0f;
         if (angle > 360.0f) {
             angle -= 360.0f;
         }
 
         if (*done != 0) {
-            w04_KardModel->scale.x =
-                w04_KardModel->scale.y =
-                    w04_KardModel->scale.z = scale;
+            mb4ev_KoopaKardModel->scale.x =
+                mb4ev_KoopaKardModel->scale.y =
+                    mb4ev_KoopaKardModel->scale.z = scale;
             scale -= 0.1f;
             if (scale <= 0.0f) {
                 break;
@@ -5088,17 +5203,18 @@ void w04_KardSpinProc(void) {
         HuPrcVSleep();
     }
 
-    w04_KardModel->scale.x =
-        w04_KardModel->scale.y =
-            w04_KardModel->scale.z = 0.0f;
+    mb4ev_KoopaKardModel->scale.x =
+        mb4ev_KoopaKardModel->scale.y =
+            mb4ev_KoopaKardModel->scale.z = 0.0f;
     GwPlayer[system->current_player_index].itemNo[MBItemFind(CUR_PLAYER, ITEM_KOOPA_KARD)] = ITEM_NONE;
     MBItemRemoveEmpty(system->current_player_index);
     MBStatusItemIconSprReinit(system->current_player_index);
-    MBModelKill(w04_KardModel);
+    MBModelKill(mb4ev_KoopaKardModel);
     omDelPrcObj(NULL);
 }
 
-void w04_BankKardExec(void) {
+// Koopa Kard: moves all the bank's coins to the player.
+void MB4Ev_KoopaKard(void) {
     s32 pos[2];
     UnkVibrateProcess *vib;
     Object *coin;
@@ -5126,30 +5242,30 @@ void w04_BankKardExec(void) {
     MBStatusItemDispSetAll(1);
     MBStatusGrow(-1);
     MBItemSelNoSet(MBItemFind(CUR_PLAYER, 0xF));
-    w04_ItemIconSendExec();
+    MB4Ev_ItemUseStart();
 
-    w04_KardModel = MBModelCreate(0x44, NULL);
-    HuVecCopy3F(&w04_KardModel->coords,
+    mb4ev_KoopaKardModel = MBModelCreate(0x44, NULL);
+    HuVecCopy3F(&mb4ev_KoopaKardModel->coords,
                 &MBPlayerGet(CUR_PLAYER)->player_obj->coords);
-    w04_KardModel->velocity.x = 100.0f;
-    while (w04_KardModel->velocity.x > 30.0f) {
-        w04_KardModel->velocity.x -= 1.0f;
+    mb4ev_KoopaKardModel->velocity.x = 100.0f;
+    while (mb4ev_KoopaKardModel->velocity.x > 30.0f) {
+        mb4ev_KoopaKardModel->velocity.x -= 1.0f;
         HuPrcVSleep();
     }
 
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
-    omAddPrcObj(w04_KardSpinProc, 0x4002, 0, 0)->user_data = &done;
+    omAddPrcObj(MB4Ev_KoopaKardSpin, 0x4002, 0, 0)->user_data = &done;
     vib = MBPlayerVibrateObjCreate(-1, 4, 5);
 
     amount = GwSystem.bank_coins;
     step = (f32)amount / 30.0f;
     frac = 0.0f;
     coin = MBModelCreate(0x19, NULL);
-    D_8011E0C4_w04 = coin;
+    mb4ev_KoopaKardCoinModel = coin;
     MBModelTempAllocFree(coin);
-    MBModelDispOff(D_8011E0C4_w04);
+    MBModelDispOff(mb4ev_KoopaKardCoinModel);
 
     while (amount != 0) {
         frac += step;
@@ -5159,7 +5275,7 @@ void w04_BankKardExec(void) {
             n++;
         }
         if (n != 0) {
-            w04_KardSparkCreate(w04_KardModel);
+            MB4_KardSparkCreate(mb4ev_KoopaKardModel);
             if ((amount - n) < 0) {
                 n = amount;
             }
@@ -5167,7 +5283,7 @@ void w04_BankKardExec(void) {
             MBPlayerCoinAdd(system->current_player_index, n);
             HuAudFXPlay(0x106);
             GwSystem.bank_coins -= n;
-            w04_BankCoinModelUpdate();
+            MB4_BankCoinUpdate();
             HuPrcSleep(5);
         }
     }
@@ -5175,7 +5291,7 @@ void w04_BankKardExec(void) {
     MBPlayerVibrateObjKill(vib);
     done = 1;
     HuPrcSleep(0x14);
-    MBModelKill(D_8011E0C4_w04);
+    MBModelKill(mb4ev_KoopaKardCoinModel);
     MBVecForwardSet(&MBPlayerGet(CUR_PLAYER)->player_obj->rot);
     MBPlayerMotionSet(-1, 5, 0);
     HuPrcSleep(5);
@@ -5184,23 +5300,24 @@ void w04_BankKardExec(void) {
     MBPlayerMotionSet(-1, -1, 2);
 }
 
-s32 w04_ItemPickExec(u8 *arg0, s32 arg1) {
+// Menu choosing another player for an item.
+s32 MB4Ev_ItemTargetChoiceGet(u8 *arg0, s32 arg1) {
     s32 delay = 0;
     s16 inputs[MB_MAX_PLAYERS];
     u8 buttons[MB_MAX_PLAYERS];
     s32 i;
     s32 j;
 
-    *(Unk4Bytes *)buttons = *(Unk4Bytes *)D_8011DDD0_w04;
+    *(Unk4Bytes *)buttons = *(Unk4Bytes *)mb4ev_ChoicePadBit;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         if (i == GwSystem.current_player_index) {
             if (GwPlayer[i].stat & 1) {
                 delay = 1; // Required for matching register allocation.
                 if (arg1 != 0) {
-                    delay = D_8011E0CC_w04 + 1;
+                    delay = mb4_ComBarterTarget + 1;
                 } else {
-                    delay = D_8011E0D0_w04 + 1;
+                    delay = mb4_ComPlunderTarget + 1;
                 }
                 inputs[GwPlayer[i].pad] = 0x400;
             } else {
@@ -5242,7 +5359,8 @@ s32 w04_ItemPickExec(u8 *arg0, s32 arg1) {
     return i;
 }
 
-void w04_ItemIconShakeProc(void) {
+// Process: fades out a player's item icons.
+void MB4Ev_ItemStatusFadeOut(void) {
     Process *prc = HuPrcCurrentGet();
     s32 playerIdx = (s32)prc->user_data;
     s32 j;
@@ -5268,7 +5386,8 @@ void w04_ItemIconShakeProc(void) {
     omDelPrcObj(NULL);
 }
 
-void w04_ItemIconSwapProc(void) {
+// Process: puts your icons over another player's slots and fades them in.
+void MB4Ev_ItemStatusFadeIn(void) {
     Process *process = HuPrcCurrentGet();
     s32 playerIndex = (s32)process->user_data;
     GW_SYSTEM *system = &GwSystem;
@@ -5310,7 +5429,7 @@ void w04_ItemIconSwapProc(void) {
 }
 
 // Barter Box: swap items with another player.
-void w04_BarterBoxExec(void) {
+void MB4Ev_ItemExchangeBox(void) {
     char playerNames[4][16];
     u8 choices[16];
     Vec2f position;
@@ -5339,7 +5458,7 @@ void w04_BarterBoxExec(void) {
     f32 scaleZ;
     f32 finalScale;
 
-    w04_ItemIconSendExec();
+    MB4Ev_ItemUseStart();
     box = MBModelCreate(0x20, NULL);
     Hu3DModelObjAllAttrChange(box->omObj1->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(box->omObj1->model[0]);
@@ -5369,7 +5488,7 @@ void w04_BarterBoxExec(void) {
     choices[5] = 1;
     MBDlgWinInsertCreate(-1, 0x5C01, (s32)playerNames[0], (s32)playerNames[1], (s32)playerNames[2],
                          (s32)playerNames[3], 0);
-    targetPlayer = w04_ItemPickExec(choices, 1);
+    targetPlayer = MB4Ev_ItemTargetChoiceGet(choices, 1);
     MBDlgWinClose();
     MBDlgWinKill();
     if (targetPlayer == 4) {
@@ -5409,7 +5528,7 @@ void w04_BarterBoxExec(void) {
         }
         HuAudFXPlay(0x150);
         HuPrcSleep(20);
-        process = omAddPrcObj(w04_ItemIconShakeProc, 0x4800, 0, 0);
+        process = omAddPrcObj(MB4Ev_ItemStatusFadeOut, 0x4800, 0, 0);
         process->user_data = (void *)targetPlayer;
         HuAudFXPlay(0x151);
 
@@ -5465,7 +5584,7 @@ void w04_BarterBoxExec(void) {
         HuAudFXPlay(0x149);
         Hu3DMotionAttrChange(box->omObj1->model[0], 4, 0);
         HuPrcSleep(20);
-        process = omAddPrcObj(w04_ItemIconSwapProc, 0x4800, 0, 0);
+        process = omAddPrcObj(MB4Ev_ItemStatusFadeIn, 0x4800, 0, 0);
         process->user_data = (void *)targetPlayer;
         itemCount = MBItemFindEmpty(targetPlayer);
         target.y = 70.0f;
@@ -5576,7 +5695,8 @@ void w04_BarterBoxExec(void) {
     MBDlgWinKill();
 }
 
-void w04_GameGuyModelKillProc(void) {
+// Process: plays a short model animation above the Game Guy model.
+void MB4Ev_GameGuyPoof(void) {
     ModelAnimWork *data = HuPrcCurrentGet()->user_data;
     Object *obj1 = data->obj1;
     Object *obj2 = data->obj2;
@@ -5592,9 +5712,10 @@ void w04_GameGuyModelKillProc(void) {
     omDelPrcObj(0);
 }
 
-void w04_GameGuyAppearProc(void) {
+// Process: flies the Game Guy model to the chosen player.
+void MB4Ev_GameGuyMove(void) {
     s32 *processFlag = HuPrcCurrentGet()->user_data;
-    Object *gameGuyModel = D_8011E0D4_w04;
+    Object *gameGuyModel = mb4ev_GameGuyModel;
     Object *model;
     Process *process;
     ModelAnimWork *work;
@@ -5647,9 +5768,9 @@ void w04_GameGuyAppearProc(void) {
 
     *processFlag = 0;
     while (*processFlag == 0) {
-        if (D_8011C940_w04 != -1) {
+        if (mb4ev_GameGuyTarget != -1) {
             HuVecCopy3F(&gameGuyModel->coords,
-                        &MBPlayerGet(D_8011C940_w04)->player_obj->coords);
+                        &MBPlayerGet(mb4ev_GameGuyTarget)->player_obj->coords);
             HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
                                gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
         }
@@ -5695,7 +5816,7 @@ void w04_GameGuyAppearProc(void) {
     }
 
     HuParticleEmitterKill(effect);
-    process = omAddPrcObj(w04_GameGuyModelKillProc, 0x4800, 0, 0x40);
+    process = omAddPrcObj(MB4Ev_GameGuyPoof, 0x4800, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x20);
     process->user_data = work;
     work->obj1 = model;
@@ -5718,7 +5839,7 @@ void w04_GameGuyAppearProc(void) {
 }
 
 // The Game Guy: gamble all coins.
-void w04_GameGuyExec(void) {
+void MB4Ev_ItemGambleCoin(void) {
     Object *coinModel;
     Object *gameGuyModel;
     Object *playerObj;
@@ -5737,7 +5858,7 @@ void w04_GameGuyExec(void) {
     } locals;
 
     system = &GwSystem;
-    w04_ItemIconSendExec();
+    MB4Ev_ItemUseStart();
     itemSlot = MBItemFind(-1, 0x11);
     GwPlayer[system->current_player_index].itemNo[itemSlot] = -1;
     MBItemRemoveEmpty(system->current_player_index);
@@ -5753,7 +5874,7 @@ void w04_GameGuyExec(void) {
     MBModelDispOff(coinModel);
 
     gameGuyModel = MBModelCreate(0x43, 0);
-    D_8011E0D4_w04 = gameGuyModel;
+    mb4ev_GameGuyModel = gameGuyModel;
     Hu3DModelObjAllAttrChange(gameGuyModel->omObj1->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(gameGuyModel->omObj1->model[0]);
     Hu3DModelVtxBufferCopy(gameGuyModel->omObj1->model[0]);
@@ -5770,7 +5891,7 @@ void w04_GameGuyExec(void) {
 selectPlayer:
     MBDlgWinInsertCreate(-1, 0x5C00, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
-    choice = w04_ChoiceExec(0, 0);
+    choice = MB4Ev_ChoiceGet(0, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     if (choice >= 0) {
@@ -5782,14 +5903,14 @@ selectPlayer:
             goto validChoice;
         }
     }
-    w04_ItemMapViewExec();
+    MB4_MapScrollCancel();
     D_800CB99C_main = 1;
     omAllPause();
     goto selectPlayer;
 
 validChoice:
     locals.processFlag = 1;
-    process = omAddPrcObj(w04_GameGuyAppearProc, 0x4002, 0, 0);
+    process = omAddPrcObj(MB4Ev_GameGuyMove, 0x4002, 0, 0);
     process->user_data = &locals.processFlag;
     while (locals.processFlag != 0) {
         HuPrcVSleep();
@@ -5798,7 +5919,7 @@ validChoice:
     if (choice != system->current_player_index) {
         WipeCreateOut(0, 0x10);
         HuPrcSleep(0x10);
-        D_8011C940_w04 = choice;
+        mb4ev_GameGuyTarget = choice;
         MBCameraFocusModeSet(2);
         MBCameraFocusStaticPosSet(&MBPlayerGet(choice)->player_obj->coords);
         MBCameraPos3DSet(&MBPlayerGet(choice)->player_obj->coords);
@@ -5808,7 +5929,7 @@ validChoice:
         HuPrcSleep(0x10);
     } else {
         HuPrcSleep(30);
-        D_8011C940_w04 = choice;
+        mb4ev_GameGuyTarget = choice;
     }
 
     locals.processFlag = 1;
@@ -5829,12 +5950,12 @@ validChoice:
     MBPlayerVibrate(choice, 4);
     HuAudFXPlay(0x2A1);
     if (GwPlayer[choice].coin != 0) {
-        w04_ChoiceWinCreate(10, 0x2F00, -1, choice);
+        MB4Ev_MesWinShow(10, 0x2F00, -1, choice);
         GwPlayer[choice].gameCoin = GwPlayer[choice].coin;
         MBCoinChangeCreate(choice, -GwPlayer[choice].coin);
         MBCoinTakeCreate(choice, -GwPlayer[choice].coin);
         HuPrcSleep(30);
-        w04_ChoiceWinCreate(10, 0x2F02, -1, choice);
+        MB4Ev_MesWinShow(10, 0x2F02, -1, choice);
         omDelPrcObj(process);
         while (coinModel->velocity.x >= 10.0f) {
             coinModel->velocity.x -= 2.0f;
@@ -5847,7 +5968,7 @@ validChoice:
             HuPrcVSleep();
         }
     } else {
-        w04_ChoiceWinCreate(10, 0x2F01, -1, choice);
+        MB4Ev_MesWinShow(10, 0x2F01, -1, choice);
         omDelPrcObj(process);
         while (coinModel->velocity.x <= 100.0f) {
             coinModel->velocity.x += 4.0f;
@@ -5875,12 +5996,12 @@ validChoice:
         HuPrcSleep(0x11);
         randomValue = MBRand(100.0f) + 1;
         for (rewardIndex = 0; rewardIndex < 7; rewardIndex++) {
-            if (randomValue <= D_8011C94C_w04[rewardIndex].threshold) {
+            if (randomValue <= mb4ev_GameGuyReward[rewardIndex].threshold) {
                 break;
             }
         }
-        if (D_8011C94C_w04[rewardIndex].multiplier != 0) {
-            rewardAmount = GwPlayer[choice].gameCoin * D_8011C94C_w04[rewardIndex].multiplier;
+        if (mb4ev_GameGuyReward[rewardIndex].multiplier != 0) {
+            rewardAmount = GwPlayer[choice].gameCoin * mb4ev_GameGuyReward[rewardIndex].multiplier;
             if (rewardAmount >= 1000) {
                 rewardAmount = 999;
             }
@@ -5916,14 +6037,14 @@ validChoice:
     MBPlayerGet(choice)->group = 0;
     randomValue = MBRand(100.0f);
     for (rewardIndex = 0; (u32)rewardIndex < 3; rewardIndex++) {
-        if (randomValue < D_8011C948_w04[rewardIndex]) {
+        if (randomValue < mb4ev_GameGuyGameOdds[rewardIndex]) {
             break;
         }
     }
     if (rewardIndex == 3) {
         rewardIndex = 2;
     }
-    system->minigame_index = D_8011C944_w04[rewardIndex];
+    system->minigame_index = mb4ev_GameGuyGameTbl[rewardIndex];
     GwSystem.playerIndexVisitingBowser = choice;
     func_800FC998_shared_board();
     omAllResume();
@@ -5931,7 +6052,8 @@ validChoice:
     HuPrcSleep(-1);
 }
 
-void w04_WatchSprFollow(s32 arg0, s32 arg1, f32 *arg2) {
+// Moves a sprite to a point over some frames.
+void MB4Ev_After5ItemMove(s32 arg0, s32 arg1, f32 *arg2) {
     f32 curX;
     f32 curY;
     f32 stepX;
@@ -5950,7 +6072,8 @@ void w04_WatchSprFollow(s32 arg0, s32 arg1, f32 *arg2) {
     HuSprPosSet(arg0, 0, arg2[0], arg2[1]);
 }
 
-void w04_WatchSprProc(void) {
+// Process: fades in one of the number sprites.
+void MB4Ev_After5LineShow(void) {
     s32 idx;
     s32 divisor;
     s32 i;
@@ -5960,57 +6083,59 @@ void w04_WatchSprProc(void) {
 
     switch (idx) {
         case 0:
-            HuSprPosSet(D_8011E0D8_w04[idx], 0, 0xB1, 0x2C);
+            HuSprPosSet(mb4ev_After5GrpId[idx], 0, 0xB1, 0x2C);
             break;
         case 1:
-            HuSprPosSet(D_8011E0D8_w04[idx], 0, 0x7A, 0x39);
+            HuSprPosSet(mb4ev_After5GrpId[idx], 0, 0x7A, 0x39);
             break;
         default:
-            HuSprPosSet(D_8011E0D8_w04[idx], 0, 0xA0, 0x98);
+            HuSprPosSet(mb4ev_After5GrpId[idx], 0, 0xA0, 0x98);
             divisor = 30;
             break;
     }
 
-    HuSprAttrReset(D_8011E0D8_w04[idx], 0, 0x8000U);
+    HuSprAttrReset(mb4ev_After5GrpId[idx], 0, 0x8000U);
     for (i = 0; i < 255; i += 255 / divisor) {
-        HuSprAlphaSet(D_8011E0D8_w04[idx], 0, i & 0xFFFF);
+        HuSprAlphaSet(mb4ev_After5GrpId[idx], 0, i & 0xFFFF);
         HuPrcVSleep();
     }
 
-    HuSprAlphaSet(D_8011E0D8_w04[idx], 0, 0xFF);
+    HuSprAlphaSet(mb4ev_After5GrpId[idx], 0, 0xFF);
     omDelPrcObj(0);
 }
 
-void w04_WatchSprColorProc(omObjData *obj) {
+// Changes the color of the last number.
+void MB4Ev_After5NumFade(omObjData *obj) {
     RGB2 sp18;
     RGB2 sp28;
     s32 i;
     s32 j;
 
     for (i = 0; i <= 0; i++) {
-        sp18.r = D_8011C968_w04[i].r;
-        sp18.g = D_8011C968_w04[i].g;
-        sp18.b = D_8011C968_w04[i].b;
+        sp18.r = mb4ev_After5Color[i].r;
+        sp18.g = mb4ev_After5Color[i].g;
+        sp18.b = mb4ev_After5Color[i].b;
 
-        sp28.r = (D_8011C968_w04[i + 1].r - sp18.r) / 30;
-        sp28.g = (D_8011C968_w04[i + 1].g - sp18.g) / 30;
-        sp28.b = (D_8011C968_w04[i + 1].b - sp18.b) / 30;
+        sp28.r = (mb4ev_After5Color[i + 1].r - sp18.r) / 30;
+        sp28.g = (mb4ev_After5Color[i + 1].g - sp18.g) / 30;
+        sp28.b = (mb4ev_After5Color[i + 1].b - sp18.b) / 30;
 
         for (j = 0; j < 30; j++) {
-            HuSprColorSet(D_8011E0D8_w04[3], 0, sp18.r, sp18.g, sp18.b);
+            HuSprColorSet(mb4ev_After5GrpId[3], 0, sp18.r, sp18.g, sp18.b);
             sp18.r += sp28.r;
             sp18.g += sp28.g;
             sp18.b += sp28.b;
             HuPrcVSleep();
         }
-        HuSprColorSet(D_8011E0D8_w04[3], 0, D_8011C968_w04[i + 1].r, D_8011C968_w04[i + 1].g, D_8011C968_w04[i + 1].b);
+        HuSprColorSet(mb4ev_After5GrpId[3], 0, mb4ev_After5Color[i + 1].r, mb4ev_After5Color[i + 1].g, mb4ev_After5Color[i + 1].b);
         HuPrcSleep(0xA);
     }
 
     omDelPrcObj(0);
 }
 
-void w04_WatchModelProc(void) {
+// Process: the growing, spinning effect.
+void MB4Ev_After5Effect(void) {
     s32 *state = HuPrcCurrentGet()->user_data;
     Object *model;
     f32 scale;
@@ -6018,7 +6143,7 @@ void w04_WatchModelProc(void) {
     f32 wait_angle_step;
 
     HuAudFXPlay(0x143);
-    model = D_8011E0E8_w04;
+    model = mb4ev_After5Model;
     MBModelDispFlagOn(model);
 
     angle = 0.0f;
@@ -6059,7 +6184,7 @@ void w04_WatchModelProc(void) {
 }
 
 // Wacky Watch: jump to the last turns.
-void w04_WackyWatchExec(void) {
+void MB4_WackyWatchExec(void) {
     s32 sp18[4];
     f32 sp28[2];
     s32 sp30;
@@ -6093,18 +6218,18 @@ void w04_WackyWatchExec(void) {
     HuSprPriSet(temp_s4, 0, 0x4776U);
     HuSprAttrSet(temp_s4, 0, 0x1000U);
     for (i = 0; i < 4; i++) {
-        D_8011E0D8_w04[i] = HuSprGrpCreate(1, 0);
+        mb4ev_After5GrpId[i] = HuSprGrpCreate(1, 0);
         temp_v0 = DataRead((i + 0x1BB) | 0x130000);
         sp18[i] = HuSprResRead(temp_v0);
         DataClose(temp_v0);
-        HuSprResSet(D_8011E0D8_w04[i], 0, sp18[i], 0);
-        HuSprPriSet(D_8011E0D8_w04[i], 0, 0x4780U);
-        HuSprAttrSet(D_8011E0D8_w04[i], 0, 0x980CU);
-        HuSprAlphaSet(D_8011E0D8_w04[i], 0, 0U);
-        HuSprColorSet(D_8011E0D8_w04[i], 0, 0xFF, 0xFF, 0);
+        HuSprResSet(mb4ev_After5GrpId[i], 0, sp18[i], 0);
+        HuSprPriSet(mb4ev_After5GrpId[i], 0, 0x4780U);
+        HuSprAttrSet(mb4ev_After5GrpId[i], 0, 0x980CU);
+        HuSprAlphaSet(mb4ev_After5GrpId[i], 0, 0U);
+        HuSprColorSet(mb4ev_After5GrpId[i], 0, 0xFF, 0xFF, 0);
     }
     temp_v0_3 = MBModelCreate(0x46, NULL);
-    D_8011E0E8_w04 = temp_v0_3;
+    mb4ev_After5Model = temp_v0_3;
     Hu3DModelAttrChange(temp_v0_3->omObj1->model[0], 0x180, 0);
     Hu3DModelTaskModeSet(temp_v0_3->omObj1->model[0], 0x1800);
     Hu3DModelRemakeStatic(temp_v0_3->omObj1->model[0]);
@@ -6120,7 +6245,7 @@ void w04_WackyWatchExec(void) {
     sp28[0] = 160.0f;
     sp28[1] = 76.0f;
     HuAudFXPlay(0x145);
-    w04_WatchSprFollow(temp_s4, 0x1E, sp28);
+    MB4Ev_After5ItemMove(temp_s4, 0x1E, sp28);
     GwPlayer[system->current_player_index].itemNo[MBItemSelNoGet()] = -1;
     MBItemRemoveEmpty(system->current_player_index);
     MBStatusShrink(CUR_PLAYER);
@@ -6129,21 +6254,21 @@ void w04_WackyWatchExec(void) {
     HuPrcSleep(0x1E);
     sp28[0] = 203.0f;
     sp28[1] = 44.0f;
-    w04_WatchSprFollow(temp_s4, 0xA, sp28);
-    temp_v0_4 = omAddPrcObj(w04_WatchSprProc, 0x4002U, 0, 0);
+    MB4Ev_After5ItemMove(temp_s4, 0xA, sp28);
+    temp_v0_4 = omAddPrcObj(MB4Ev_After5LineShow, 0x4002U, 0, 0);
     temp_v0_4->user_data = NULL;
     HuPrcChildLink(HuPrcCurrentGet(), temp_v0_4);
     sp28[0] -= 76.0f;
     HuAudFXPlay(0x14D);
-    w04_WatchSprFollow(temp_s4, 0xA, sp28);
+    MB4Ev_After5ItemMove(temp_s4, 0xA, sp28);
     HuPrcChildWait();
     HuPrcSleep(0xA);
-    temp_v0_4 = omAddPrcObj(w04_WatchSprProc, 0x4002U, 0, 0);
+    temp_v0_4 = omAddPrcObj(MB4Ev_After5LineShow, 0x4002U, 0, 0);
     temp_v0_4->user_data = (void *)1;
     HuPrcChildLink(HuPrcCurrentGet(), temp_v0_4);
     sp28[1] += 64.0f;
     HuAudFXPlay(0x14D);
-    w04_WatchSprFollow(temp_s4, 0xA, sp28);
+    MB4Ev_After5ItemMove(temp_s4, 0xA, sp28);
     HuPrcChildWait();
     HuPrcSleep(0xA);
     HuAudFXPlay(0x14E);
@@ -6158,7 +6283,7 @@ void w04_WackyWatchExec(void) {
         temp = var_v1 != 0;
         if (temp && var_s1 == 0) {
             var_s1 = 1;
-            temp_v0_4 = omAddPrcObj(w04_WatchSprProc, 0x4002U, 0, 0);
+            temp_v0_4 = omAddPrcObj(MB4Ev_After5LineShow, 0x4002U, 0, 0);
             temp_v0_4->user_data = (void *)2;
             HuPrcChildLink(HuPrcCurrentGet(), temp_v0_4);
         }
@@ -6177,22 +6302,22 @@ void w04_WackyWatchExec(void) {
     HuPrcChildWait();
 
     for (i = 0; i < 3; i++) {
-        HuSprAttrSet(D_8011E0D8_w04[i], 0, 0x8000);
+        HuSprAttrSet(mb4ev_After5GrpId[i], 0, 0x8000);
     }
 
-    HuSprAttrReset(D_8011E0D8_w04[3], 0, 0x8000U);
-    HuSprAlphaSet(D_8011E0D8_w04[3], 0, 0xFFU);
-    HuSprPosSet(D_8011E0D8_w04[3], 0, 0xA0, 0x78);
-    HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(w04_WatchSprColorProc, 0x4002U, 0, 0));
+    HuSprAttrReset(mb4ev_After5GrpId[3], 0, 0x8000U);
+    HuSprAlphaSet(mb4ev_After5GrpId[3], 0, 0xFFU);
+    HuSprPosSet(mb4ev_After5GrpId[3], 0, 0xA0, 0x78);
+    HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(MB4Ev_After5NumFade, 0x4002U, 0, 0));
     sp40 = 0;
-    omAddPrcObj(w04_WatchModelProc, 0x4002U, 0, 0)->user_data = &sp40;
+    omAddPrcObj(MB4Ev_After5Effect, 0x4002U, 0, 0)->user_data = &sp40;
     HuPrcChildWait();
     HuAudFXPlay(0x14F);
     temp_s1_2 = MBPlayerVibrateObjCreate(-1, 4, 5);
 
     for (i = 0; i <= 2880; i += 50) {
         temp_f20 = (sindf(i) / 2.0f) + 1.0f;
-        HuSprScaleSet(D_8011E0D8_w04[3], 0, temp_f20, (sindf(i) / 3.0f) + 1.0f);
+        HuSprScaleSet(mb4ev_After5GrpId[3], 0, temp_f20, (sindf(i) / 3.0f) + 1.0f);
         if (i >= (2880 / 2 + 1)) {
             sp40 = 1;
         }
@@ -6205,7 +6330,7 @@ void w04_WackyWatchExec(void) {
     MBPlayerVibrateObjKill(temp_s1_2);
 
     for (var_f20 = 0.0f; WipeStatGet() != 0; var_f20 += 0.1f) {
-        HuSprScaleSet(D_8011E0D8_w04[3], 0, var_f20, var_f20);
+        HuSprScaleSet(mb4ev_After5GrpId[3], 0, var_f20, var_f20);
         HuPrcVSleep();
     }
 
@@ -6215,7 +6340,7 @@ void w04_WackyWatchExec(void) {
 
     sp40 = 2;
     for (i = 0; i < 4; i++) {
-        HuSprGrpKill(D_8011E0D8_w04[i]);
+        HuSprGrpKill(mb4ev_After5GrpId[i]);
         HuSprKill(sp18[i]);
     }
 
@@ -6229,7 +6354,7 @@ void w04_WackyWatchExec(void) {
 }
 
 // Let the player (or computer) pick a path at a junction.
-void w04_BranchExec(SpaceTriple *masu, s32 *arg1, void **arg2) {
+void MB4Ev_BranchMain(SpaceTriple *masu, s32 *arg1, void **arg2) {
     BranchPair *links = (BranchPair *)arg1;
     DecisionTreeNonLeafNode **trees = (DecisionTreeNonLeafNode **)arg2;
     GW_PLAYER *player;
@@ -6248,7 +6373,7 @@ void w04_BranchExec(SpaceTriple *masu, s32 *arg1, void **arg2) {
     tree = trees;
     MBPlayerMotionSet(-1, -1, 2);
     HuPrcVSleep();
-    w04_BranchHelpCreate();
+    MB4_BranchHelpStart();
     player = MBPlayerGet(GwSystem.current_player_index);
     back = MBMasuLinkMasuIdGet(player->blink, player->bidx);
 
@@ -6278,7 +6403,7 @@ void w04_BranchExec(SpaceTriple *masu, s32 *arg1, void **arg2) {
 
     sel = MBArrowSelWait(win);
     MBArrowSelKill(win);
-    w04_BranchHelpKill();
+    MB4_BranchHelpEnd();
 
     if (sel) {
         link++;
@@ -6295,29 +6420,32 @@ void w04_BranchExec(SpaceTriple *masu, s32 *arg1, void **arg2) {
     }
 }
 
-void w04_StatusModelKill(s32 arg0) {
-    if (w04_StatusModelObj[arg0] != NULL) {
-        omDelObj(w04_StatusModelObj[arg0]);
-        w04_StatusModelObj[arg0] = NULL;
+// Remove a player's status model.
+void MB4Ev_StatusMarkKill(s32 arg0) {
+    if (mb4ev_StatusMarkObj[arg0] != NULL) {
+        omDelObj(mb4ev_StatusMarkObj[arg0]);
+        mb4ev_StatusMarkObj[arg0] = NULL;
     }
-    if (w04_StatusModel[arg0] != NULL) {
-        MBModelKill(w04_StatusModel[arg0]);
-        w04_StatusModel[arg0] = NULL;
+    if (mb4ev_StatusMarkModel[arg0] != NULL) {
+        MBModelKill(mb4ev_StatusMarkModel[arg0]);
+        mb4ev_StatusMarkModel[arg0] = NULL;
     }
 }
 
-void w04_StatusModelObjKillAll(void) {
+// Deletes the objects that move the mushroom icons.
+void MB4_StatusModelObjKillAll(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (w04_StatusModelObj[i] != NULL) {
-            omDelObj(w04_StatusModelObj[i]);
-            w04_StatusModelObj[i] = NULL;
+        if (mb4ev_StatusMarkObj[i] != NULL) {
+            omDelObj(mb4ev_StatusMarkObj[i]);
+            mb4ev_StatusMarkObj[i] = NULL;
         }
     }
 }
 
-void w04_StatusModelMain(omObjData *obj) {
+// Keeps the model circling its player.
+void MB4Ev_StatusMarkMain(omObjData *obj) {
     GW_PLAYER *player;
     Object *model;
     s32 playerNo;
@@ -6337,7 +6465,7 @@ void w04_StatusModelMain(omObjData *obj) {
     }
 
     player = MBPlayerGet(playerNo);
-    model = w04_StatusModel[playerNo];
+    model = mb4ev_StatusMarkModel[playerNo];
     HuVecCopy3F(&model->coords, &player->player_obj->coords);
     model->velocity.x = player->player_obj->velocity.x + 20.0f;
     HuVecCopy3F(&model->rot, &player->player_obj->rot);
@@ -6360,12 +6488,12 @@ void w04_StatusModelMain(omObjData *obj) {
 }
 
 // The model floating over a player who has a mushroom effect.
-void w04_StatusModelCreate(s32 arg0, s32 arg1) {
+void MB4Ev_StatusMarkModelCreate(s32 arg0, s32 arg1) {
     GW_PLAYER *player = MBPlayerGet(arg0);
     Object *obj;
     u8 modelId;
 
-    if (w04_StatusModel[arg0] == NULL) {
+    if (mb4ev_StatusMarkModel[arg0] == NULL) {
         switch (arg1) {
             case 0:
                 modelId = 0x3F;
@@ -6383,32 +6511,34 @@ void w04_StatusModelCreate(s32 arg0, s32 arg1) {
 
         obj = MBModelCreate(modelId, NULL);
         MBModelTempAllocFree(obj);
-        w04_StatusModel[arg0] = obj;
+        mb4ev_StatusMarkModel[arg0] = obj;
         obj->flags |= 2;
         HuVecCopy3F(&obj->coords, &player->player_obj->coords);
         obj->velocity.x = 20.0f;
         MBVecForwardSet(&obj->rot);
     } else {
-        MBModelDispFlagOn(w04_StatusModel[arg0]);
+        MBModelDispFlagOn(mb4ev_StatusMarkModel[arg0]);
     }
 }
 
-void w04_StatusModelStart(u32 index) {
-    w04_StatusModelObj[index] = omAddObj(0x3FFF, 0, 0, -1, w04_StatusModelMain);
-    w04_StatusModelObj[index]->work[0] = index;
-    w04_StatusModelObj[index]->work[1] = 0;
-    w04_StatusModelObj[index]->work[2] = 0;
-    w04_StatusModelObj[index]->rot.x = MBRand(360.0f);
-    w04_StatusModelObj[index]->trans.x = 0.0f;
+// Start a player's status model object.
+void MB4_StatusModelStart(u32 index) {
+    mb4ev_StatusMarkObj[index] = omAddObj(0x3FFF, 0, 0, -1, MB4Ev_StatusMarkMain);
+    mb4ev_StatusMarkObj[index]->work[0] = index;
+    mb4ev_StatusMarkObj[index]->work[1] = 0;
+    mb4ev_StatusMarkObj[index]->work[2] = 0;
+    mb4ev_StatusMarkObj[index]->rot.x = MBRand(360.0f);
+    mb4ev_StatusMarkObj[index]->trans.x = 0.0f;
 }
 
-void w04_StatusModelInit(void) {
+// Recreates the models from each player's status bits.
+void MB4Ev_StatusMarkCreateAll(void) {
     s32 var_s1;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        w04_StatusModelObj[i] = 0;
-        w04_StatusModel[i] = 0;
+        mb4ev_StatusMarkObj[i] = 0;
+        mb4ev_StatusMarkModel[i] = 0;
 
         if (MBPlayerGet(i)->rev & 2) {
             var_s1 = 0;
@@ -6426,15 +6556,16 @@ void w04_StatusModelInit(void) {
             var_s1 = 3;
         }
         if (var_s1 != -1) {
-            w04_StatusModelCreate(i, var_s1);
-            w04_StatusModelStart(i);
+            MB4Ev_StatusMarkModelCreate(i, var_s1);
+            MB4_StatusModelStart(i);
         }
     }
 
-    func_800F8D54_shared_board(&w04_StatusModelObjKillAll);
+    func_800F8D54_shared_board(&MB4_StatusModelObjKillAll);
 }
 
-void w04_SlowDiceExec(void) {
+// Start of turn: announces and clears a Poison Mushroom.
+void MB4Ev_NKinokoTurnStart(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 *slowDiceFlags = &loc->slow_dice_flags;
@@ -6450,22 +6581,22 @@ void w04_SlowDiceExec(void) {
         }
 
         if (player->rev & 2) {
-            if (w04_StatusModel[loc->current_player_index] != NULL) {
+            if (mb4ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&w04_StatusModel[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb4ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
-            w04_StatusModelKill(loc->current_player_index);
+            MB4Ev_StatusMarkKill(loc->current_player_index);
         }
         if (player->rev & 8) {
-            if (w04_StatusModel[loc->current_player_index] != NULL) {
+            if (mb4ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&w04_StatusModel[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb4ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
-            w04_StatusModelKill(loc->current_player_index);
+            MB4Ev_StatusMarkKill(loc->current_player_index);
         }
         player->rev &= 0xD5;
     }
@@ -6473,9 +6604,10 @@ void w04_SlowDiceExec(void) {
 
 void MBDiceBlockKill(s32);
 void MBDiceBlockCreate(s32);
-void w04_StatusModelKill(s32);
+void MB4Ev_StatusMarkKill(s32);
 
-void w04_KoopaPoisonKinokoExec(void) {
+// Item hook 0xC: removes the status with bit 8.
+void MB4Ev_ItemKoopaNKinoko(void) {
     GW_SYSTEM *sys = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
     f32 scale;
@@ -6485,13 +6617,13 @@ void w04_KoopaPoisonKinokoExec(void) {
         GWBoardFlagSet(0x10);
         GwSystem.slow_dice_flags &= ~(1 << sys->current_player_index);
         MBDlgWinExec(-1, 0x4219);
-        if (w04_StatusModel[sys->current_player_index] != NULL) {
+        if (mb4ev_StatusMarkModel[sys->current_player_index] != NULL) {
             for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                HuVecCopyXYZ(&w04_StatusModel[sys->current_player_index]->scale, scale, scale, scale);
+                HuVecCopyXYZ(&mb4ev_StatusMarkModel[sys->current_player_index]->scale, scale, scale, scale);
                 HuPrcVSleep();
             }
         }
-        w04_StatusModelKill(sys->current_player_index);
+        MB4Ev_StatusMarkKill(sys->current_player_index);
         player->rev &= ~0x28;
         MBPlayerVibrate(-1, 2);
         MBDiceBlockCreate(sys->current_player_index);
@@ -6499,7 +6631,8 @@ void w04_KoopaPoisonKinokoExec(void) {
     }
 }
 
-void w04_VibrateKillProc() {
+// Stops a controller rumble after one second.
+void MB4Ev_VibrateStopProc() {
     void *data;
     s32 i;
 
@@ -6515,7 +6648,8 @@ void w04_VibrateKillProc() {
     omDelPrcObj(NULL);
 }
 
-void w04_PoisonKinokoExec(void) {
+// Poison Mushroom used on a chosen player.
+void MB4Ev_ItemNKinoko(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player;
     s32 choice;
@@ -6527,7 +6661,7 @@ void w04_PoisonKinokoExec(void) {
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
-    choice = w04_ChoiceExec(2, D_8011E114_w04);
+    choice = MB4Ev_ChoiceGet(2, mb4_ComNKinokoTarget);
     MBDlgWinClose();
     MBDlgWinKill();
 
@@ -6566,14 +6700,14 @@ void w04_PoisonKinokoExec(void) {
         HuPrcSleep(0x10);
     }
 
-    w04_StatusModelKill(targetPlayer);
+    MB4Ev_StatusMarkKill(targetPlayer);
     player->rev = (player->rev & 0x99) | 2;
-    w04_StatusModelCreate(targetPlayer, 0);
+    MB4Ev_StatusMarkModelCreate(targetPlayer, 0);
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
-        HuVecCopyXYZ(&w04_StatusModel[targetPlayer]->scale, scale, scale, scale);
+        HuVecCopyXYZ(&mb4ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
         HuPrcVSleep();
     }
-    HuVecCopyXYZ(&w04_StatusModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
+    HuVecCopyXYZ(&mb4ev_StatusMarkModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
 
     if (targetPlayer == loc->current_player_index) {
         MBPlayerMotionSet(targetPlayer, 4, 2);
@@ -6581,9 +6715,9 @@ void w04_PoisonKinokoExec(void) {
         MBMotionSet(MBPlayerGet(targetPlayer)->player_obj, 4, 2);
     }
     CharFXPlay(0x286, GwPlayer[targetPlayer].chr);
-    w04_StatusModelStart(targetPlayer);
+    MB4_StatusModelStart(targetPlayer);
     vib = MBPlayerVibrateObjCreate(targetPlayer, 1, 5);
-    omAddPrcObj(w04_VibrateKillProc, 0x4002, 0, 0)->user_data = vib;
+    omAddPrcObj(MB4Ev_VibrateStopProc, 0x4002, 0, 0)->user_data = vib;
     HuPrcSleep(0x14);
 
     previousPlayer = loc->current_player_index;
@@ -6614,11 +6748,11 @@ void w04_PoisonKinokoExec(void) {
         GWBoardFlagSet(0x10);
         MBDlgWinExec(-1, 0x3A07);
         for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-            HuVecCopyXYZ(&w04_StatusModel[targetPlayer]->scale, scale, scale, scale);
+            HuVecCopyXYZ(&mb4ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
             HuPrcVSleep();
         }
-        HuVecCopyXYZ(&w04_StatusModel[targetPlayer]->scale, 0.0f, 0.0f, 0.0f);
-        w04_StatusModelKill(loc->current_player_index);
+        HuVecCopyXYZ(&mb4ev_StatusMarkModel[targetPlayer]->scale, 0.0f, 0.0f, 0.0f);
+        MB4Ev_StatusMarkKill(loc->current_player_index);
         MBDiceBlockKill(GwSystem.current_player_index);
         MBPlayerVibrate(-1, 2);
         MBDiceBlockCreate(GwSystem.current_player_index);
@@ -6628,7 +6762,8 @@ void w04_PoisonKinokoExec(void) {
     }
 }
 
-void w04_ReverseDiceExec(void) {
+// Start of turn: announces and clears a Reverse Mushroom.
+void MB4Ev_RKinokoTurnStart(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
     f32 scale;
@@ -6640,28 +6775,29 @@ void w04_ReverseDiceExec(void) {
             MBDlgWinExec(-1, 0x3A03);
         }
         if (player->rev & 4) {
-            if (w04_StatusModel[loc->current_player_index] != NULL) {
+            if (mb4ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&w04_StatusModel[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb4ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
-            w04_StatusModelKill(loc->current_player_index);
+            MB4Ev_StatusMarkKill(loc->current_player_index);
         }
         if (player->rev & 0x10) {
-            if (w04_StatusModel[loc->current_player_index] != NULL) {
+            if (mb4ev_StatusMarkModel[loc->current_player_index] != NULL) {
                 for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                    HuVecCopyXYZ(&w04_StatusModel[loc->current_player_index]->scale, scale, scale, scale);
+                    HuVecCopyXYZ(&mb4ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                     HuPrcVSleep();
                 }
             }
-            w04_StatusModelKill(loc->current_player_index);
+            MB4Ev_StatusMarkKill(loc->current_player_index);
         }
         player->rev &= 0xAB;
     }
 }
 
-void w04_KoopaReverseKinokoExec(void) {
+// Item hook 0xD: removes the status with bit 0x10.
+void MB4Ev_ItemKoopaRKinoko(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
     f32 scale;
@@ -6669,13 +6805,13 @@ void w04_KoopaReverseKinokoExec(void) {
     if (player->rev & 0x10) {
         MBDiceBlockKill(loc->current_player_index);
         MBDlgWinExec(-1, 0x421C);
-        if (w04_StatusModel[loc->current_player_index] != NULL) {
+        if (mb4ev_StatusMarkModel[loc->current_player_index] != NULL) {
             for (scale = 1.0f; scale >= 0.0f; scale -= 0.08f) {
-                HuVecCopyXYZ(&w04_StatusModel[loc->current_player_index]->scale, scale, scale, scale);
+                HuVecCopyXYZ(&mb4ev_StatusMarkModel[loc->current_player_index]->scale, scale, scale, scale);
                 HuPrcVSleep();
             }
         }
-        w04_StatusModelKill(loc->current_player_index);
+        MB4Ev_StatusMarkKill(loc->current_player_index);
         player->rev &= 0xAF;
         MBPlayerVibrate(-1, 2);
         MBDiceBlockCreate(loc->current_player_index);
@@ -6683,7 +6819,8 @@ void w04_KoopaReverseKinokoExec(void) {
     }
 }
 
-void w04_ReverseKinokoExec(void) {
+// Reverse Mushroom used on a chosen player.
+void MB4Ev_ItemRKinoko(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player;
     s32 choice;
@@ -6695,7 +6832,7 @@ void w04_ReverseKinokoExec(void) {
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
-    choice = w04_ChoiceExec(2, D_8011E110_w04);
+    choice = MB4Ev_ChoiceGet(2, mb4_ComRKinokoTarget);
     MBDlgWinClose();
     MBDlgWinKill();
 
@@ -6730,15 +6867,15 @@ void w04_ReverseKinokoExec(void) {
         HuPrcSleep(0x10);
     }
 
-    w04_StatusModelKill(targetPlayer);
+    MB4Ev_StatusMarkKill(targetPlayer);
     player->rev = (player->rev & 0x99) | 4;
     MBPlayerVibrate(targetPlayer, 3);
-    w04_StatusModelCreate(targetPlayer, 1);
+    MB4Ev_StatusMarkModelCreate(targetPlayer, 1);
     for (scale = 0.0f; scale <= 1.0f; scale += 0.08f) {
-        HuVecCopyXYZ(&w04_StatusModel[targetPlayer]->scale, scale, scale, scale);
+        HuVecCopyXYZ(&mb4ev_StatusMarkModel[targetPlayer]->scale, scale, scale, scale);
         HuPrcVSleep();
     }
-    HuVecCopyXYZ(&w04_StatusModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
+    HuVecCopyXYZ(&mb4ev_StatusMarkModel[targetPlayer]->scale, 1.0f, 1.0f, 1.0f);
 
     if (targetPlayer == loc->current_player_index) {
         MBPlayerMotionSet(targetPlayer, 4, 2);
@@ -6747,8 +6884,8 @@ void w04_ReverseKinokoExec(void) {
     }
     CharFXPlay(0x286, GwPlayer[targetPlayer].chr);
     vib = MBPlayerVibrateObjCreate(targetPlayer, 1, 5);
-    w04_StatusModelStart(targetPlayer);
-    omAddPrcObj(w04_VibrateKillProc, 0x4002, 0, 0)->user_data = vib;
+    MB4_StatusModelStart(targetPlayer);
+    omAddPrcObj(MB4Ev_VibrateStopProc, 0x4002, 0, 0)->user_data = vib;
     HuPrcSleep(0x14);
 
     previousPlayer = loc->current_player_index;
@@ -6777,11 +6914,12 @@ void w04_ReverseKinokoExec(void) {
     }
 
     if (targetPlayer == loc->current_player_index) {
-        w04_ReverseDiceExec();
+        MB4Ev_RKinokoTurnStart();
     }
 }
 
-void w04_PlunderChestExec(void) {
+// Plunder Chest: takes a random item from another player.
+void MB4Ev_ItemRobBox(void) {
     char playerNames[4][16];
     u8 choices[16];
     Object *chest;
@@ -6793,7 +6931,7 @@ void w04_PlunderChestExec(void) {
     f32 angle;
     u32 *motion;
 
-    w04_ItemIconSendExec();
+    MB4Ev_ItemUseStart();
     chest = MBModelCreate(0x21, NULL);
     Hu3DModelScaleSet(chest->omObj1->model[0], 0.0f, 0.0f, 0.0f);
     HuVecCopy3F(&chest->coords, &MBPlayerGet(-1)->player_obj->coords);
@@ -6832,7 +6970,7 @@ void w04_PlunderChestExec(void) {
     choices[5] = 1;
     MBDlgWinInsertCreate(-1, 0x5C01, (s32)playerNames[0], (s32)playerNames[1], (s32)playerNames[2],
                          (s32)playerNames[3], 0);
-    targetPlayer = w04_ItemPickExec(choices, 0);
+    targetPlayer = MB4Ev_ItemTargetChoiceGet(choices, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     if (targetPlayer == 4) {
@@ -6869,18 +7007,18 @@ void w04_PlunderChestExec(void) {
     }
     MBStatusItemSprKill(-1);
     MBStatusItemPosSet(system->current_player_index, MBItemSelNoGet(),
-                       D_8011C864_w04[system->current_player_index].x,
-                       D_8011C864_w04[system->current_player_index].y);
+                       mb4ev_RobItemStartPos[system->current_player_index].x,
+                       mb4ev_RobItemStartPos[system->current_player_index].y);
     MBStatusItemTPLvlSet(system->current_player_index, MBItemSelNoGet(), 0x100);
     MBStatusItemTPLvlSet(targetPlayer, itemSlot, 0);
     MBStatusItemPriSet(system->current_player_index, MBItemSelNoGet(), 0x4786);
     process = HuPrcCurrentGet();
     HuPrcChildLink(process,
-                   w04_ItemMoveStart(-1,
-                                     D_8011C864_w04[system->current_player_index].x,
-                                     D_8011C864_w04[system->current_player_index].y,
-                                     D_8011C844_w04[system->current_player_index].x,
-                                     D_8011C844_w04[system->current_player_index].y, 5));
+                   MB4Ev_ItemMoveCreate(-1,
+                                     mb4ev_RobItemStartPos[system->current_player_index].x,
+                                     mb4ev_RobItemStartPos[system->current_player_index].y,
+                                     mb4ev_RobItemEndPos[system->current_player_index].x,
+                                     mb4ev_RobItemEndPos[system->current_player_index].y, 5));
     HuPrcChildWait();
     CharFXPlayPlayer(0x274, system->current_player_index);
     MBPlayerMotionLoad(system->current_player_index, 5, 0x31);
@@ -6898,10 +7036,11 @@ void w04_PlunderChestExec(void) {
                          GwPlayer[system->current_player_index].chr + 0x1C00, 0, 0, 0);
     MBDlgWinClose();
     MBDlgWinKill();
-    func_8010FBC4_w04();
+    MB4Ev_ItemToStatus();
 }
 
-void w04_HatenaBannerProc(void) {
+// Process: flips in the sprite that tells players to start pressing.
+void MB4Ev_ActionTimeSpr(void) {
     void *data;
     s32 spriteId;
     s32 grp;
@@ -6995,27 +7134,30 @@ void w04_HatenaBannerProc(void) {
     omDelPrcObj(NULL);
 }
 
-void w04_HatenaBannerCreate(void) {
-    omAddPrcObj(w04_HatenaBannerProc, 4096, 0, 0);
+// Start the happening banner process.
+void MB4_HatenaBannerCreate(void) {
+    omAddPrcObj(MB4Ev_ActionTimeSpr, 4096, 0, 0);
 }
 
-void w04_HatenaModelShakeMain(omObjData *obj) {
+// Shake the two happening models by moving them a little each frame.
+void MB4_HatenaModelShakeMain(omObjData *obj) {
     s32 i;
 
     if (obj->work[0] == 0) {
         for (i = 0; i < 2; i++) {
-            HuVecCopy3F(&D_8011E118_w04[i]->coords, &MBMasuGet(D_8011C998_w04[i])->coords);
-            D_8011E118_w04[i]->coords.x += MBRand(30.0f) / 10.0f - 1.5f;
+            HuVecCopy3F(&mb4ev_HatenaModel[i]->coords, &MBMasuGet(mb4ev_HatenaMasuA[i])->coords);
+            mb4ev_HatenaModel[i]->coords.x += MBRand(30.0f) / 10.0f - 1.5f;
         }
     } else {
         for (i = 0; i < 2; i++) {
-            HuVecCopy3F(&D_8011E118_w04[i]->coords, &MBMasuGet(D_8011C99C_w04[i])->coords);
-            D_8011E118_w04[i]->coords.x += MBRand(30.0f) / 10.0f - 1.5f;
+            HuVecCopy3F(&mb4ev_HatenaModel[i]->coords, &MBMasuGet(mb4ev_HatenaMasuB[i])->coords);
+            mb4ev_HatenaModel[i]->coords.x += MBRand(30.0f) / 10.0f - 1.5f;
         }
     }
 }
 
-void w04_HatenaEventA(void) {
+// Happening event: the player picks one of two objects with the L or R button.
+void MB4_HatenaEventA(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     SpaceData *space = MBMasuGet(0x89);
     SpaceData *curSpace = MBMasuGet(MBMasuCurGet());
@@ -7067,24 +7209,24 @@ void w04_HatenaEventA(void) {
     MBStatusHideAll();
 
     for (i = 0; i < 2; i++) {
-        D_8011E118_w04[i] = MBModelFileCreate(rockFiles[0], -1, 1.0f, 0.0f, NULL);
-        Hu3DModelAttrChange(D_8011E118_w04[i]->omObj1->model[0], 0x180, 0);
-        Hu3DModelTaskModeSet(D_8011E118_w04[i]->omObj1->model[0], 0x1800);
-        Hu3DModelRemakeStatic(D_8011E118_w04[i]->omObj1->model[0]);
-        MBModelTempAllocFree(D_8011E118_w04[i]);
-        HuVecCopy3F(&D_8011E118_w04[i]->coords, &MBMasuGet(D_8011C998_w04[i])->coords);
+        mb4ev_HatenaModel[i] = MBModelFileCreate(rockFiles[0], -1, 1.0f, 0.0f, NULL);
+        Hu3DModelAttrChange(mb4ev_HatenaModel[i]->omObj1->model[0], 0x180, 0);
+        Hu3DModelTaskModeSet(mb4ev_HatenaModel[i]->omObj1->model[0], 0x1800);
+        Hu3DModelRemakeStatic(mb4ev_HatenaModel[i]->omObj1->model[0]);
+        MBModelTempAllocFree(mb4ev_HatenaModel[i]);
+        HuVecCopy3F(&mb4ev_HatenaModel[i]->coords, &MBMasuGet(mb4ev_HatenaMasuA[i])->coords);
     }
-    shakeObj = omAddObj(0x1000, 0, 0, -1, w04_HatenaModelShakeMain);
+    shakeObj = omAddObj(0x1000, 0, 0, -1, MB4_HatenaModelShakeMain);
     shakeObj->work[0] = 0;
     MBArrayShuffle(order, 1);
     for (i = 0; i < 2; i++) {
         models[i] = MBModelFileCreate(itemFiles[order[i]], -1, 1.0f, 0.0f, NULL);
         MBModelTempAllocFree(models[i]);
-        HuVecCopy3F(&models[i]->coords, &MBMasuGet(D_8011C998_w04[i])->coords);
+        HuVecCopy3F(&models[i]->coords, &MBMasuGet(mb4ev_HatenaMasuA[i])->coords);
     }
     HuAudFXPlay(0x1A5);
     vib = MBPlayerVibrateObjCreate(-1, 1, 5);
-    HuPrcChildLink(HuPrcCurrentGet(), ((Process * (*)(void)) w04_HatenaBannerCreate)());
+    HuPrcChildLink(HuPrcCurrentGet(), ((Process * (*)(void)) MB4_HatenaBannerCreate)());
     HuPrcSleep(30);
     win = HuWinCreate(0x5A, 0xB4, 0x8C, 0x2A, 0, 0);
     HuWinBGTPLvlSet(win, 0x100);
@@ -7104,7 +7246,7 @@ void w04_HatenaEventA(void) {
                 }
             }
             if (sel != -1) {
-                HuVecCopy3F(&dir, &MBMasuGet(D_8011C998_w04[sel])->coords);
+                HuVecCopy3F(&dir, &MBMasuGet(mb4ev_HatenaMasuA[sel])->coords);
                 dir.y = 0;
                 MBVecDirGet(&player->player_obj->coords, &dir, &player->player_obj->rot);
                 HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&player->player_obj->coords, &dir, &player->player_obj->coords, 10));
@@ -7135,7 +7277,7 @@ void w04_HatenaEventA(void) {
                 sel = 1;
             }
             if (sel != -1) {
-                HuVecCopy3F(&dir, &MBMasuGet(D_8011C998_w04[sel])->coords);
+                HuVecCopy3F(&dir, &MBMasuGet(mb4ev_HatenaMasuA[sel])->coords);
                 dir.y = 0;
                 MBVecDirGet(&player->player_obj->coords, &dir, &player->player_obj->rot);
                 HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&player->player_obj->coords, &dir, &player->player_obj->coords, 10));
@@ -7193,7 +7335,7 @@ void w04_HatenaEventA(void) {
     }
     omDelObj(shakeObj);
     for (i = 0; i < 2; i++) {
-        MBModelKill(D_8011E118_w04[i]);
+        MBModelKill(mb4ev_HatenaModel[i]);
         MBModelKill(models[i]);
         if (effects[i] != NULL) {
             MBModelKill(effects[i]);
@@ -7258,7 +7400,8 @@ void w04_HatenaEventA(void) {
     }
 }
 
-void w04_HatenaEventB(void) {
+// Second happening event, with the same kind of choice.
+void MB4_HatenaEventB(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     SpaceData *space = MBMasuGet(0x8A);
     SpaceData *curSpace = MBMasuGet(MBMasuCurGet());
@@ -7310,24 +7453,24 @@ void w04_HatenaEventB(void) {
     MBStatusHideAll();
 
     for (i = 0; i < 2; i++) {
-        D_8011E118_w04[i] = MBModelFileCreate(rockFiles[1], -1, 1.0f, 0.0f, NULL);
-        Hu3DModelAttrChange(D_8011E118_w04[i]->omObj1->model[0], 0x180, 0);
-        Hu3DModelTaskModeSet(D_8011E118_w04[i]->omObj1->model[0], 0x1800);
-        Hu3DModelRemakeStatic(D_8011E118_w04[i]->omObj1->model[0]);
-        MBModelTempAllocFree(D_8011E118_w04[i]);
-        HuVecCopy3F(&D_8011E118_w04[i]->coords, &MBMasuGet(D_8011C99C_w04[i])->coords);
+        mb4ev_HatenaModel[i] = MBModelFileCreate(rockFiles[1], -1, 1.0f, 0.0f, NULL);
+        Hu3DModelAttrChange(mb4ev_HatenaModel[i]->omObj1->model[0], 0x180, 0);
+        Hu3DModelTaskModeSet(mb4ev_HatenaModel[i]->omObj1->model[0], 0x1800);
+        Hu3DModelRemakeStatic(mb4ev_HatenaModel[i]->omObj1->model[0]);
+        MBModelTempAllocFree(mb4ev_HatenaModel[i]);
+        HuVecCopy3F(&mb4ev_HatenaModel[i]->coords, &MBMasuGet(mb4ev_HatenaMasuB[i])->coords);
     }
-    shakeObj = omAddObj(0x1000, 0, 0, -1, w04_HatenaModelShakeMain);
+    shakeObj = omAddObj(0x1000, 0, 0, -1, MB4_HatenaModelShakeMain);
     shakeObj->work[0] = 1;
     MBArrayShuffle(order, 1);
     for (i = 0; i < 2; i++) {
         models[i] = MBModelFileCreate(itemFiles[order[i]], -1, 1.0f, 0.0f, NULL);
         MBModelTempAllocFree(models[i]);
-        HuVecCopy3F(&models[i]->coords, &MBMasuGet(D_8011C99C_w04[i])->coords);
+        HuVecCopy3F(&models[i]->coords, &MBMasuGet(mb4ev_HatenaMasuB[i])->coords);
     }
     HuAudFXPlay(0x1A5);
     vib = MBPlayerVibrateObjCreate(-1, 1, 5);
-    HuPrcChildLink(HuPrcCurrentGet(), ((Process * (*)(void)) w04_HatenaBannerCreate)());
+    HuPrcChildLink(HuPrcCurrentGet(), ((Process * (*)(void)) MB4_HatenaBannerCreate)());
     HuPrcSleep(30);
     win = HuWinCreate(0x5A, 0xB4, 0x8C, 0x2A, 0, 0);
     HuWinBGTPLvlSet(win, 0x100);
@@ -7347,7 +7490,7 @@ void w04_HatenaEventB(void) {
                 }
             }
             if (sel != -1) {
-                HuVecCopy3F(&dir, &MBMasuGet(D_8011C99C_w04[sel])->coords);
+                HuVecCopy3F(&dir, &MBMasuGet(mb4ev_HatenaMasuB[sel])->coords);
                 dir.y = 0;
                 MBVecDirGet(&player->player_obj->coords, &dir, &player->player_obj->rot);
                 HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&player->player_obj->coords, &dir, &player->player_obj->coords, 10));
@@ -7378,7 +7521,7 @@ void w04_HatenaEventB(void) {
                 sel = 1;
             }
             if (sel != -1) {
-                HuVecCopy3F(&dir, &MBMasuGet(D_8011C99C_w04[sel])->coords);
+                HuVecCopy3F(&dir, &MBMasuGet(mb4ev_HatenaMasuB[sel])->coords);
                 dir.y = 0;
                 MBVecDirGet(&player->player_obj->coords, &dir, &player->player_obj->rot);
                 HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&player->player_obj->coords, &dir, &player->player_obj->coords, 10));
@@ -7436,7 +7579,7 @@ void w04_HatenaEventB(void) {
     }
     omDelObj(shakeObj);
     for (i = 0; i < 2; i++) {
-        MBModelKill(D_8011E118_w04[i]);
+        MBModelKill(mb4ev_HatenaModel[i]);
         MBModelKill(models[i]);
         if (effects[i] != NULL) {
             MBModelKill(effects[i]);
@@ -7505,7 +7648,7 @@ void w04_HatenaEventB(void) {
 }
 
 // Turn the junction arrow signs.
-void w04_ArrowChangeExec(s32 index, s32 mode) {
+void MB4_ArrowChangeExec(s32 index, s32 mode) {
     s16 spaces[3] = { 0x81, 0x83, 0x82 };
     Object *effect;
     Object *switchObj;
@@ -7523,10 +7666,10 @@ void w04_ArrowChangeExec(s32 index, s32 mode) {
     MBModelTempAllocFree(effect);
     if (index == -1) {
         space = MBMasuGet(spaces[0]);
-        arrow = w04_ArrowSignModel[0];
+        arrow = mb4_ArrowSignModel[0];
     } else {
         space = MBMasuGet(spaces[index]);
-        arrow = w04_ArrowSignModel[index];
+        arrow = mb4_ArrowSignModel[index];
     }
     HuVecCopy3F(&effect->coords, &space->coords);
     switchObj = MBModelFileCreate(0xA0156, -1, 0.9f, 0.0f, NULL);
@@ -7574,26 +7717,27 @@ void w04_ArrowChangeExec(s32 index, s32 mode) {
     HuPrcSleep(5);
     if (index == -1) {
         for (i = 0; i < 3; i++) {
-            GwSystem.boardData.halfWordBytes[D_8011B9C4_w04[i]] ^= 1;
+            GwSystem.boardData.halfWordBytes[mb4ev_ArrowSignFlag[i]] ^= 1;
         }
-        w04_ArrowSignUpdate();
+        MB4_ArrowSignUpdate();
         if (mode == 0) {
             MBDlgResultWinExec(0xB03);
         } else {
             MBDlgWinExecAny(-1, 0xB05);
         }
     } else {
-        GwSystem.boardData.halfWordBytes[D_8011B9C4_w04[index]] ^= 1;
-        w04_ArrowSignUpdate();
+        GwSystem.boardData.halfWordBytes[mb4ev_ArrowSignFlag[index]] ^= 1;
+        MB4_ArrowSignUpdate();
         MBDlgResultWinExec(0xA00);
     }
 }
 
-void w04_ArrowChangeExec(s32, s32);
+void MB4_ArrowChangeExec(s32, s32);
 
-void w04_ArrowHatenaExec(s32 index) {
+// Happening space that changes the arrows.
+void MB4_ArrowHatenaExec(s32 index) {
     Vec pos;
-    SpaceData *space = MBMasuGet(D_8011B9BC_w04[index]);
+    SpaceData *space = MBMasuGet(mb4ev_ArrowSignMasu[index]);
     GW_PLAYER *player = MBPlayerGet(-1);
 
     HuVecCopy3F(&pos, &player->player_obj->coords);
@@ -7601,25 +7745,25 @@ void w04_ArrowHatenaExec(s32 index) {
     MBCameraFocusVecSet(&pos);
     HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&pos, &space->coords, &pos, 15));
     HuPrcChildWait();
-    w04_ArrowChangeExec(index, 0);
+    MB4_ArrowChangeExec(index, 0);
     HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&pos, &player->player_obj->coords, &pos, 10));
     HuPrcChildWait();
     MBCameraFocusModeSet(1);
 }
 
 // Pay 5 coins to turn an arrow sign.
-void w04_ArrowPayEvent(void) {
-    SpaceData *masu = MBMasuGet(D_8011B9BC_w04[0]);
+void MB4_ArrowPayEvent(void) {
+    SpaceData *masu = MBMasuGet(mb4ev_ArrowSignMasu[0]);
     s32 cur = MBMasuCurGet();
     GW_SYSTEM *system = &GwSystem;
     s32 *tree;
     s32 sel;
 
     if (cur == 0x73) {
-        tree = D_8011BF6C_w04;
+        tree = mb4ev_ArrowTreeA;
         cur = 0x7F;
     } else {
-        tree = D_8011BF9C_w04;
+        tree = mb4ev_ArrowTreeB;
         cur = 0x80;
     }
     MBDiceNumberKill(system->current_player_index);
@@ -7631,7 +7775,7 @@ void w04_ArrowPayEvent(void) {
     } else {
     choiceLoop:
         MBDlgWinInsertCreate(0x3D, 0xB00, 0, 0, 0, 0, 0);
-        sel = w04_ChoiceExec((s32)tree, 0);
+        sel = MB4Ev_ChoiceGet((s32)tree, 0);
         MBDlgWinClose();
         MBDlgWinKill();
         switch (sel) {
@@ -7651,7 +7795,7 @@ void w04_ArrowPayEvent(void) {
                 while (WipeStatGet() != 0) {
                     HuPrcVSleep();
                 }
-                w04_ArrowChangeExec(-1, 0);
+                MB4_ArrowChangeExec(-1, 0);
                 WipeCreateOut(11, 16);
                 while (WipeStatGet() != 0) {
                     HuPrcVSleep();
@@ -7667,7 +7811,7 @@ void w04_ArrowPayEvent(void) {
                 MBDlgWinExec(0x3D, 0xB04);
                 break;
             default:
-                w04_MapViewExec();
+                MB4_MapScroll();
                 goto choiceLoop;
         }
     }
@@ -7676,7 +7820,7 @@ void w04_ArrowPayEvent(void) {
 }
 
 // main func for reroll event in woody woods
-void w04_HatenaEvent(void) {
+void MB4_HatenaEvent(void) {
     GW_PLAYER *curPlayer;
     s16 curPlayerSpace;
 
@@ -7688,31 +7832,32 @@ void w04_HatenaEvent(void) {
         case 0x3F:
         case 0x49:
         case 0x4A:
-            w04_HatenaEventA();
+            MB4_HatenaEventA();
             break;
         case 0x1F:
         case 0x21:
         case 0x22:
-            w04_HatenaEventB();
+            MB4_HatenaEventB();
             break;
         case 0x4F:
-            w04_ArrowHatenaExec(0);
+            MB4_ArrowHatenaExec(0);
             break;
         case 0xC:
-            w04_ArrowHatenaExec(1);
+            MB4_ArrowHatenaExec(1);
             break;
         case 0x3B:
-            w04_ArrowHatenaExec(2);
+            MB4_ArrowHatenaExec(2);
             break;
     }
     omDelPrcObj(NULL);
 }
 
-void w04_ArrowChangeExec(s32, s32);
+void MB4_ArrowChangeExec(s32, s32);
 
-void w04_ArrowChangeEvent(void) {
+// Switch the direction of an arrow.
+void MB4_ArrowChangeEvent(void) {
     Vec pos;
-    SpaceData *space = MBMasuGet(D_8011B9BC_w04[0]);
+    SpaceData *space = MBMasuGet(mb4ev_ArrowSignMasu[0]);
 
     if (GwSystem.current_turn >= 2) {
         HuVecCopy3F(&pos, &space->coords);
@@ -7725,7 +7870,7 @@ void w04_ArrowChangeEvent(void) {
         MBPlayerPosFixSet(3, 1);
         HuPrcChildLink(HuPrcCurrentGet(), MBScissorWipeIn());
         HuPrcChildWait();
-        w04_ArrowChangeExec(-1, 1);
+        MB4_ArrowChangeExec(-1, 1);
         HuPrcChildLink(HuPrcCurrentGet(), MBScissorWipeOut());
         HuPrcChildWait();
         MBCameraFocusModeSet(1);
@@ -7733,14 +7878,16 @@ void w04_ArrowChangeEvent(void) {
     }
 }
 
-void w04_IntroStart() {
+// Entry 4: sets up the board and shows the star.
+void MB4Ev_OpStarMapView() {
     Hu3DCamInit(2);
-    CameraScissorSet(1, &D_8011CB18_w04);
-    w04_ObjectSetup();
+    CameraScissorSet(1, &mb4_OpCameraScissor);
+    MB4_ObjectSetup();
     MBStart(2);
-    omAddPrcObj(w04_IntroProc, 0x1005, 0x1000, 0);
+    omAddPrcObj(MB4Ev_StarMapView, 0x1005, 0x1000, 0);
 }
 
+// Computer player: picks who gets the Poison Mushroom.
 s32 MB4_ComNKinokoTargetGet(void) {
     s32 i;
     DecisionTreeNonLeafNode *data;
@@ -7762,6 +7909,7 @@ s32 MB4_ComNKinokoTargetGet(void) {
     MBRand(4.0f);
 }
 
+// Computer player: picks who gets the Reverse Mushroom.
 s32 MB4_ComRKinokoTargetGet(void) {
     s32 i;
     DecisionTreeNonLeafNode *data1;
@@ -7785,7 +7933,8 @@ s32 MB4_ComRKinokoTargetGet(void) {
     MBRand(4.0f);
 }
 
-s32 w04_ComItemSpaceCheck() {
+// Computer player: check spaces before using an item.
+s32 MB4_ComItemUseUrgent() {
     s32 temp_s0;
     s32 phi_v1;
     GW_SYSTEM *loc;
@@ -7801,7 +7950,8 @@ s32 w04_ComItemSpaceCheck() {
     return (phi_v1 < temp_s0) ? 0 : 1;
 }
 
-s32 w04_ComStealRiskCheck(s32 arg0, s32 arg1) {
+// Random check used when another player holds a Plunder Chest or Barter Box.
+s32 MB4_ComThiefItemCheck(s32 arg0, s32 arg1) {
     s32 result = 1;
     s32 i;
 
@@ -7826,17 +7976,18 @@ s32 w04_ComStealRiskCheck(s32 arg0, s32 arg1) {
     return result;
 }
 
-extern DecisionTreeNonLeafNode D_8011CF48_w04[];
-extern DecisionTreeNonLeafNode D_8011CFB4_w04[];
-extern DecisionTreeNonLeafNode D_8011D1D0_w04[];
-extern DecisionTreeNonLeafNode D_8011D494_w04[];
-extern DecisionTreeNonLeafNode D_8011D838_w04[];
+extern DecisionTreeNonLeafNode mb4_ComGoldKinokoTree[];
+extern DecisionTreeNonLeafNode mb4_ComKSuitTree[];
+extern DecisionTreeNonLeafNode mb4_ComWarpBlockTree[];
+extern DecisionTreeNonLeafNode mb4_ComNKinokoTree[];
+extern DecisionTreeNonLeafNode mb4_ComRKinokoTree[];
 extern s32 D_80100FA8_shared_board[];
-extern DecisionTreeNonLeafNode D_8011D314_w04[];
-extern DecisionTreeNonLeafNode D_8011DB00_w04[];
+extern DecisionTreeNonLeafNode mb4_ComMagicLampTree[];
+extern DecisionTreeNonLeafNode mb4_ComLuckyLampTree[];
 extern s32 D_80100FF4_shared_board[];
 
-s32 w04_ComItemDecide(void) {
+// Computer player: returns the item slot to use, or -1.
+s32 MB4_ComItemDecide(void) {
     s32 curPlayer = MBPlayerTurnGet();
     GW_SYSTEM *loc = &GwSystem;
     s32 results[3];
@@ -7883,7 +8034,7 @@ s32 w04_ComItemDecide(void) {
                 continue;
             case ITEM_MUSHROOM:
             case ITEM_LUCKY_CHARM:
-                if (w04_ComItemSpaceCheck() != 0) {
+                if (MB4_ComItemUseUrgent() != 0) {
                     break;
                 }
                 if (MBRandCheck100(80) == 0) {
@@ -7902,36 +8053,36 @@ s32 w04_ComItemDecide(void) {
                 if (i >= 4) {
                     break;
                 }
-                if (MBRandCheck100(70) != 0 && w04_ComItemSpaceCheck() == 0) {
+                if (MBRandCheck100(70) != 0 && MB4_ComItemUseUrgent() == 0) {
                     continue;
                 }
                 break;
             case ITEM_GOLDEN_MUSHROOM:
-                if (w04_ComItemSpaceCheck() != 0) {
+                if (MB4_ComItemUseUrgent() != 0) {
                     break;
                 }
-                if (MBComTreeExec(D_8011CF48_w04) != 0) {
+                if (MBComTreeExec(mb4_ComGoldKinokoTree) != 0) {
                     continue;
                 }
                 break;
             case ITEM_BOWSER_SUIT:
-                if (w04_ComItemSpaceCheck() != 0) {
+                if (MB4_ComItemUseUrgent() != 0) {
                     break;
                 }
-                if (MBComTreeExec(D_8011CFB4_w04) != 0) {
+                if (MBComTreeExec(mb4_ComKSuitTree) != 0) {
                     continue;
                 }
                 break;
             case ITEM_WARP_BLOCK:
-                if (MBComTreeExec(D_8011D1D0_w04) != 0) {
+                if (MBComTreeExec(mb4_ComWarpBlockTree) != 0) {
                     continue;
                 }
                 break;
             case ITEM_POISON_MUSHROOM:
-                if (MBComTreeExec(D_8011D494_w04) == 0) {
+                if (MBComTreeExec(mb4_ComNKinokoTree) == 0) {
                     s32 target = MB4_ComNKinokoTargetGet();
 
-                    D_8011E114_w04 = target;
+                    mb4_ComNKinokoTarget = target;
                     if ((GwSystem.slow_dice_flags >> target) & 1) {
                         continue;
                     }
@@ -7939,10 +8090,10 @@ s32 w04_ComItemDecide(void) {
                 }
                 continue;
             case ITEM_REVERSE_MUSHROOM:
-                if (MBComTreeExec(D_8011D838_w04) == 0) {
+                if (MBComTreeExec(mb4_ComRKinokoTree) == 0) {
                     s32 target = MB4_ComRKinokoTargetGet();
 
-                    D_8011E110_w04 = target;
+                    mb4_ComRKinokoTarget = target;
                     if (GwPlayer[target].rev & 0x80) {
                         continue;
                     }
@@ -7950,7 +8101,7 @@ s32 w04_ComItemDecide(void) {
                 }
                 continue;
             case ITEM_PLUNDER_CHEST:
-                for (i = 0, best = 0, D_8011E0D0_w04 = -1; i < 4; i++) {
+                for (i = 0, best = 0, mb4_ComPlunderTarget = -1; i < 4; i++) {
                     if (i != curPlayer) {
                         for (j = 0; j < 3; j++) {
                             s8 it = GwPlayer[i].itemNo[j];
@@ -7958,13 +8109,13 @@ s32 w04_ComItemDecide(void) {
                             if (it != -1) {
                                 if (best < D_80100FA8_shared_board[it]) {
                                     best = D_80100FA8_shared_board[it];
-                                    D_8011E0D0_w04 = i;
+                                    mb4_ComPlunderTarget = i;
                                 }
                             }
                         }
                     }
                 }
-                if (D_8011E0D0_w04 == -1) {
+                if (mb4_ComPlunderTarget == -1) {
                     continue;
                 }
                 if (best >= 4) {
@@ -7984,7 +8135,7 @@ s32 w04_ComItemDecide(void) {
                         }
                     }
                 }
-                for (i = 0, D_8011E0CC_w04 = -1; i < 4; i++) {
+                for (i = 0, mb4_ComBarterTarget = -1; i < 4; i++) {
                     if (i != curPlayer) {
                         count = 0;
                         for (j = 0; j < 3; j++) {
@@ -7995,17 +8146,17 @@ s32 w04_ComItemDecide(void) {
                             }
                         }
                         if (best < count) {
-                            D_8011E0CC_w04 = i;
+                            mb4_ComBarterTarget = i;
                             best = count;
                         }
                     }
                 }
-                if (D_8011E0CC_w04 == -1) {
+                if (mb4_ComBarterTarget == -1) {
                     continue;
                 }
                 break;
             case ITEM_BOO_BELL:
-                if (w04_ComStealRiskCheck(0x32, 0xA) == 0) {
+                if (MB4_ComThiefItemCheck(0x32, 0xA) == 0) {
                     break;
                 }
                 if (GwPlayer[curPlayer].coin < 5) {
@@ -8021,23 +8172,23 @@ s32 w04_ComItemDecide(void) {
                 }
                 break;
             case ITEM_MAGIC_LAMP:
-                if (w04_ComStealRiskCheck(0x3C, 0xA) == 0) {
+                if (MB4_ComThiefItemCheck(0x3C, 0xA) == 0) {
                     break;
                 }
                 if (GwPlayer[curPlayer].coin < 20) {
                     continue;
                 }
-                if (MBComTreeExec(D_8011D314_w04) != 0) {
+                if (MBComTreeExec(mb4_ComMagicLampTree) != 0) {
                     continue;
                 }
                 break;
             case ITEM_DUEL_GLOVE:
-                if (GwPlayer[curPlayer].coin < 10 && w04_ComItemSpaceCheck() == 0) {
+                if (GwPlayer[curPlayer].coin < 10 && MB4_ComItemUseUrgent() == 0) {
                     continue;
                 }
                 break;
             case ITEM_LUCKY_LAMP:
-                if (MBComTreeExec(D_8011DB00_w04) != 0) {
+                if (MBComTreeExec(mb4_ComLuckyLampTree) != 0) {
                     continue;
                 }
                 break;
@@ -8067,7 +8218,8 @@ s32 w04_ComItemDecide(void) {
     return i;
 }
 
-s32 w04_ComShopChoice(void) {
+// Computer player: picks what to buy.
+s32 MB4_ComShopItemCalc(void) {
     GW_SYSTEM *loc = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
     s32 found;
@@ -8075,16 +8227,16 @@ s32 w04_ComShopChoice(void) {
     u32 flag = 1;
 
     for (i = 0; i < 16; i++) {
-        u8 val = D_8011DCEC_w04[player->chr][i];
+        u8 val = mb4_ComShopItemPrio[player->chr][i];
 
-        found = w04_ShopItemIdxGet(val);
+        found = MB4Ev_ShopItemIndexGet(val);
         if (found == -1) {
             continue;
         }
         if (D_80100F94_shared_board[val] + 20 > GwPlayer[loc->current_player_index].coin) {
             continue;
         }
-        if (MBRandCheck100(D_8011DD8C_w04[player->chr][i]) != 0) {
+        if (MBRandCheck100(mb4_ComShopItemOdds[player->chr][i]) != 0) {
             break;
         }
     }
@@ -8093,20 +8245,20 @@ s32 w04_ComShopChoice(void) {
     }
 
     if (found != -1) {
-        if (w04_ShopItemIdxGet(0xE) == found) {
+        if (MB4Ev_ShopItemIndexGet(0xE) == found) {
             return found + 1;
         }
-        if (w04_ShopItemIdxGet(0xB) == found && D_80100F94_shared_board[0xB] + 50 <= GwPlayer[loc->current_player_index].coin) {
+        if (MB4Ev_ShopItemIndexGet(0xB) == found && D_80100F94_shared_board[0xB] + 50 <= GwPlayer[loc->current_player_index].coin) {
             return found + 1;
         }
-        if (w04_ShopItemIdxGet(0x4) == found && MBItemFind(loc->current_player_index, 0x4) != -1) {
+        if (MB4Ev_ShopItemIndexGet(0x4) == found && MBItemFind(loc->current_player_index, 0x4) != -1) {
             found = -1;
             flag = 0;
         }
     }
 
-    if (MBComTreeExec(D_8011DDAC_w04[D_8011C688_w04]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
-        s32 route = w04_ShopItemIdxGet(1);
+    if (MBComTreeExec(mb4_ComShopKeyTree[mb4ev_ShopSide]) == 0 && GwPlayer[loc->current_player_index].coin >= D_80100F94_shared_board[1]) {
+        s32 route = MB4Ev_ShopItemIndexGet(1);
 
         if (route != -1) {
             return route + 1;
@@ -8116,39 +8268,40 @@ s32 w04_ComShopChoice(void) {
         return found + 1;
     }
 
-    i = MBComTreeExec(D_8011DDB4_w04[D_8011C688_w04]);
+    i = MBComTreeExec(mb4_ComShopExtraTree[mb4ev_ShopSide]);
     if (i == 0) {
         for (; i < 16; i++) {
-            u8 val = D_8011DCEC_w04[player->chr][i];
+            u8 val = mb4_ComShopItemPrio[player->chr][i];
 
             if (val == 4 && flag == 0) {
                 continue;
             }
-            found = w04_ShopItemIdxGet(val);
+            found = MB4Ev_ShopItemIndexGet(val);
             if (found == -1) {
                 continue;
             }
             if (D_80100F94_shared_board[val] > GwPlayer[loc->current_player_index].coin) {
                 continue;
             }
-            if (MBRandCheck100(D_8011DD8C_w04[player->chr][i]) != 0) {
+            if (MBRandCheck100(mb4_ComShopItemOdds[player->chr][i]) != 0) {
                 return found + 1;
             }
         }
     }
 
-    found = w04_ShopItemIdxGet(0);
+    found = MB4Ev_ShopItemIndexGet(0);
     if (found != -1) {
         return found + 1;
     }
-    D_8011DC68_w04 = 1;
-    return w04_ShopItemNumGet() + 2;
+    mb4_ComShopLeaveF = 1;
+    return MB4_ShopItemNumGet() + 2;
 }
 
-s32 w04_ComShopConfirm(void) {
-    if (D_8011DC68_w04 != 0) {
-        D_8011DC68_w04 = 0;
+// Computer player: answers the shop question.
+s32 MB4_ComShopConfirm(void) {
+    if (mb4_ComShopLeaveF != 0) {
+        mb4_ComShopLeaveF = 0;
         return 2;
     }
-    return MBComTreeExec(D_8011DDBC_w04[D_8011C688_w04]) + 1;
+    return MBComTreeExec(mb4_ComShopEnterTree[mb4ev_ShopSide]) + 1;
 }

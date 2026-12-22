@@ -1,275 +1,13 @@
 #include "common.h"
+#include "hide_and_sneak.h"
 
-extern s16 D_8010CE58_hide_and_sneak;
-
-void func_8010C220_hide_and_sneak(void);
-
-extern s16 D_800CDA7C_main[];
-extern u16 D_800D5558_main[];
-extern s8 D_800CBB6E_main[];
-extern s8 D_800D20A1_main[];
-
-void func_8010BCB0_hide_and_sneak(omObjData *obj);
-
-typedef struct CoconutConkWork {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ Vec unk_44;
-    /* 0x50 */ Vec unk_50;
-    /* 0x5C */ Vec unk_5C;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ Vec unk_78;
-} CoconutConkWork; // sizeof 0x84
-extern CoconutConkWork D_8010C7A0_hide_and_sneak[50];
-
-void func_80106738_hide_and_sneak(omObjData *);
-
-void func_8010AFA0_hide_and_sneak(omObjData *obj);
-extern omObjData *D_8010CE54_hide_and_sneak;
-
-typedef struct HideAndSneakSlot {
-    /* 0x00 */ s8 active;
-    /* 0x01 */ s8 members[3];
-} HideAndSneakSlot;
-extern HideAndSneakSlot D_8010E188_hide_and_sneak[];
-
-typedef struct HideSneakEntry84 {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 motion;
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ s16 unk0C;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 sfx;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ char unk18[0x6C];
-} HideSneakEntry84; // sizeof 0x84
-extern HideSneakEntry84 D_8010C8A8_hide_and_sneak[];
-extern HideSneakEntry84 D_8010CA34_hide_and_sneak[];
-extern s8 D_8010E182_hide_and_sneak[];
-
-typedef struct HideSneakPlayerState {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-    /* 0x04 */ s8 unk4;
-    /* 0x05 */ u8 unk5;
-} HideSneakPlayerState;
-extern HideSneakPlayerState D_8010C788_hide_and_sneak[];
-extern s32 D_800A178C_main[][6];
-void HuMtxTransF(f32 *mtx, f32 x, f32 y, f32 z);
-void func_80109D88_hide_and_sneak(omObjData *obj);
-
-void func_8010B410_hide_and_sneak(omObjData *);
-typedef struct HideAndSneakObjSlot84 {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0a */ s16 unk_0A;
-    /* 0x0c */ s16 unk_0C;
-    /* 0x0e */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1c */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2c */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3c */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ Vec unk_44;
-    /* 0x50 */ Vec unk_50;
-    /* 0x5c */ Vec unk_5C;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6c */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ Vec unk_78;
-} HideAndSneakObjSlot84; // sizeof 0x84
-extern HideAndSneakObjSlot84 D_8010CC44_hide_and_sneak[];
-
-extern s16 D_800EBE28_minigame;
-extern s16 D_800EC1B8_minigame;
-extern s16 D_800EC280_minigame;
-extern const s16 D_8010C754_hide_and_sneak[];
-void func_8010BFE8_hide_and_sneak(omObjData *obj);
-void func_8010BCE8_hide_and_sneak(omObjData *obj);
-void func_8010C0AC_hide_and_sneak(void);
-void func_80105A74_hide_and_sneak(void);
-
-f32 func_801059BC_hide_and_sneak(f32 angle, f32 delta);
-
-void func_8010AAC8_hide_and_sneak(omObjData *obj);
-
-extern s8 D_8010C782_hide_and_sneak;
-extern s8 D_8010E170_hide_and_sneak;
-extern s8 D_8010E174_hide_and_sneak;
-extern s8 D_8010E180_hide_and_sneak;
-extern s8 D_8010E1AC_hide_and_sneak;
-extern s8 D_8010E1AD_hide_and_sneak;
-extern s8 D_8010E1B2_hide_and_sneak;
-extern s8 D_8010E1B3_hide_and_sneak;
-extern s16 D_8010E17A_hide_and_sneak;
-void func_801078E4_hide_and_sneak(void);
-void func_8010A48C_hide_and_sneak(void);
-void func_8010BBBC_hide_and_sneak(void);
-void func_8010BD40_hide_and_sneak(omObjData *);
-
-extern s32 D_8010C4BC_hide_and_sneak;
-
-extern s8 D_8010C780_hide_and_sneak;
-
-void Hu3DModelObjTexScrollSet(s16, s32, f32, s32, s32, s32, s32);
-extern s32 D_8010C47C_hide_and_sneak[];
-extern s32 D_8010C48C_hide_and_sneak[];
-
-void func_80107638_hide_and_sneak(omObjData *);
-extern omObjData *D_8010C824_hide_and_sneak;
-extern s8 D_8010E1A8_hide_and_sneak;
-extern u8 D_8010E186_hide_and_sneak;
-
-typedef struct HsCtl {
-    omObjData *obj;
-    s16 unk4;
-    s16 motion;
-} HsCtl;
-void CharVoicePlay(s32);
-extern s32 D_8010C398_hide_and_sneak[];
-extern s16 D_8010C82A_hide_and_sneak;
-
-extern s16 D_8010C49C_hide_and_sneak[];
-extern s16 D_8010C4A4_hide_and_sneak[][2];
-extern HuSprite_Unk84_Struct *D_8010E198_hide_and_sneak[];
-void func_8010ACC4_hide_and_sneak(Gfx **, s32, s32);
-
-extern s16 D_8010C474_hide_and_sneak[];
-void func_8010A88C_hide_and_sneak(omObjData *);
-
-extern f32 D_8010C3E4_hide_and_sneak[];
-extern f32 D_8010C3F4_hide_and_sneak[];
-
-typedef struct MgCamDef {
-    /* 0x00 */ f32 scissor[4];
-    /* 0x10 */ f32 viewport[6];
-    /* 0x28 */ f32 fov;
-} MgCamDef; // sizeof 0x2C
-extern MgCamDef D_8010C4C0_hide_and_sneak[];
-
-typedef struct HideSneakHud {
-    /* 0x00 */ s16 sprite;
-    /* 0x02 */ s16 x;
-    /* 0x04 */ s16 y;
-    /* 0x06 */ s16 flag;
-} HideSneakHud;
-extern HideSneakHud D_8010C760_hide_and_sneak[];
-
-extern s16 D_8010C370_hide_and_sneak[][4];
-extern s8 D_8010E169_hide_and_sneak;
-extern u8 D_8010E175_hide_and_sneak[];
-extern s8 D_8010E17C_hide_and_sneak;
-
-extern s8 D_8010E17D_hide_and_sneak[];
-extern s8 D_8010E1AE_hide_and_sneak[];
-extern u8 D_800D6A90_main;
-extern s16 D_8010C7E0_hide_and_sneak;
-extern s16 D_8010C7E2_hide_and_sneak;
-extern f32 D_8010C7E4_hide_and_sneak;
-extern f32 D_8010C7E8_hide_and_sneak;
-void espAttrSet(u16, s32);
-void func_80106D10_hide_and_sneak(omObjData *obj);
-void func_8010B600_hide_and_sneak(void);
-
-typedef struct HideSneakCpu {
-    /* 0x00 */ s8 active;
-    /* 0x01 */ s8 state;
-    /* 0x02 */ s8 stick;
-    /* 0x03 */ s8 timer;
-    /* 0x04 */ s8 duration;
-    /* 0x05 */ s8 turns;
-    /* 0x06 */ s8 maxTurns;
-    /* 0x07 */ s8 target;
-} HideSneakCpu; // sizeof 0x8
-extern HideSneakCpu D_8010E168_hide_and_sneak;
-
-extern s8 D_8010E17D_hide_and_sneak[];
-extern s8 D_8010E1AE_hide_and_sneak[];
-extern u8 D_800D6A90_main;
-extern s16 D_8010E172_hide_and_sneak;
-extern s16 D_8010C7E0_hide_and_sneak;
-extern s16 D_8010C7E2_hide_and_sneak;
-extern f32 D_8010C7E4_hide_and_sneak;
-extern f32 D_8010C7E8_hide_and_sneak;
-void espAttrSet(u16, s32);
-void func_80106D10_hide_and_sneak(omObjData *obj);
-void func_8010B600_hide_and_sneak(void);
-
-extern s8 D_8010E17D_hide_and_sneak[];
-extern s8 D_8010E1AE_hide_and_sneak[];
-extern u8 D_800D6A90_main;
-extern s16 D_8010E172_hide_and_sneak;
-extern s16 D_8010C7E0_hide_and_sneak;
-extern s16 D_8010C7E2_hide_and_sneak;
-extern f32 D_8010C7E4_hide_and_sneak;
-extern f32 D_8010C7E8_hide_and_sneak;
-void espAttrSet(u16, s32);
-void func_80106D10_hide_and_sneak(omObjData *obj);
-void func_8010B600_hide_and_sneak(void);
-
-extern s8 D_8010E1A9_hide_and_sneak[];
-
-extern f32 D_8010C410_hide_and_sneak[][3];
-extern s8 D_8010E181_hide_and_sneak;
-extern s8 D_8010E1B1_hide_and_sneak;
-
-extern s8 D_8010E181_hide_and_sneak;
-extern s8 D_8010E1B1_hide_and_sneak;
-extern s8 D_8010C3B8_hide_and_sneak[][3];
-extern f32 D_8010C3CC_hide_and_sneak[];
-extern f32 D_8010C3D8_hide_and_sneak[];
-extern s8 D_8010C404_hide_and_sneak[][3];
-extern s8 D_8010C781_hide_and_sneak;
-
-void func_801059A0_hide_and_sneak(void) {
-    func_8010C220_hide_and_sneak();
+// Entry point of the overlay.
+void hideAndSneak_OverlayMain(void) {
+    hideAndSneak_ObjectSetup();
 }
 
-f32 func_801059BC_hide_and_sneak(f32 angle, f32 delta) {
+// Add to an angle and wrap it into 0 to 360.
+f32 hideAndSneak_AngleAdd(f32 angle, f32 delta) {
     angle += delta;
     while (angle >= 360.0f) {
         angle -= 360.0f;
@@ -280,15 +18,17 @@ f32 func_801059BC_hide_and_sneak(f32 angle, f32 delta) {
     return angle;
 }
 
-s32 func_80105A3C_hide_and_sneak(s32 arg0) {
-    return ((u32)((rand8() & 0xFF) * arg0) >> 8) & 0xFF;
+// Random number below a limit. Nothing in this overlay calls it.
+s32 hideAndSneak_RandScale(s32 limit) {
+    return ((u32)((rand8() & 0xFF) * limit) >> 8) & 0xFF;
 }
 
-void func_80105A74_hide_and_sneak(void) {
+// Clear the work array.
+void hideAndSneak_StageWorkClear(void) {
     CoconutConkWork *work;
     u32 i;
 
-    for (i = 0, work = D_8010C7A0_hide_and_sneak; i < 50; i++, work++) {
+    for (i = 0, work = hideAndSneak_StageWork; i < 50; i++, work++) {
         work->obj = NULL;
         work->unk_04 = 0;
         work->unk_06 = 0;
@@ -323,14 +63,16 @@ void func_80105A74_hide_and_sneak(void) {
     }
 }
 
-void func_80105B3C_hide_and_sneak(s32 arg0) {
-    D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
-    D_800D5558_main[GwPlayer[arg0].pad] = 0;
-    D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
-    D_800D20A1_main[GwPlayer[arg0].pad] = 0;
+// Clear a player's controller readings.
+void hideAndSneak_PadClear(s32 player) {
+    D_800CDA7C_main[GwPlayer[player].pad] = 0;
+    D_800D5558_main[GwPlayer[player].pad] = 0;
+    D_800CBB6E_main[GwPlayer[player].pad] = 0;
+    D_800D20A1_main[GwPlayer[player].pad] = 0;
 }
 
-Gfx **func_80105BB4_hide_and_sneak(Gfx **gfxp) {
+// Set the drawing mode for solid icons.
+Gfx **hideAndSneak_DrawModeOpaqueSet(Gfx **gfxp) {
     Gfx *gfx;
     s32 mode = 0x200404;
 
@@ -348,7 +90,8 @@ Gfx **func_80105BB4_hide_and_sneak(Gfx **gfxp) {
     return gfxp;
 }
 
-Gfx **func_80105C98_hide_and_sneak(Gfx **gfxp) {
+// Set the drawing mode for see-through icons.
+Gfx **hideAndSneak_DrawModeXluSet(Gfx **gfxp) {
     Gfx *gfx;
     s32 mode = 0x200404;
 
@@ -365,7 +108,8 @@ Gfx **func_80105C98_hide_and_sneak(Gfx **gfxp) {
     return gfxp;
 }
 
-Gfx **func_80105D64_hide_and_sneak(Gfx **gfx, u8 alpha) {
+// Set the alpha used to draw the icons.
+Gfx **hideAndSneak_DrawAlphaSet(Gfx **gfx, u8 alpha) {
     Gfx *g = *gfx;
 
     gDPSetPrimColor(g++, 0, 0, 255, 255, 255, alpha);
@@ -373,7 +117,8 @@ Gfx **func_80105D64_hide_and_sneak(Gfx **gfx, u8 alpha) {
     return gfx;
 }
 
-void func_80105D94_hide_and_sneak(f32 x0, f32 z0, f32 x1, f32 z1) {
+// Debug: print the zoom and rotation between two points. Nothing in this overlay calls it.
+void hideAndSneak_DebugZoomRotPrint(f32 x0, f32 z0, f32 x1, f32 z1) {
     f32 zoom;
     f32 rot;
     f32 dx;
@@ -389,37 +134,38 @@ void func_80105D94_hide_and_sneak(f32 x0, f32 z0, f32 x1, f32 z1) {
         dz = 0.0f - dz;
     }
     zoom = sqrtf(dx * dx + dz * dz);
-    rot = func_801059BC_hide_and_sneak(atan2df(dx, dz), 0.0f);
+    rot = hideAndSneak_AngleAdd(atan2df(dx, dz), 0.0f);
     osSyncPrintf("Zoom = %f\n", zoom);
     osSyncPrintf("Rot  = %f\n", 360.0f - rot);
 }
 
-void func_80105EC4_hide_and_sneak(s32 arg0) {
-    s16 conNo = arg0;
+// Debug: move the cameras with a controller. Nothing in this overlay calls it.
+void hideAndSneak_DebugCameraMove(s32 contNo) {
+    s16 conNo = contNo;
     s16 i;
 
-    if ((u16)arg0 >= 4) {
+    if ((u16)contNo >= 4) {
         osSyncPrintf("\n ConNo False! \n");
         return;
     }
     if (D_800CDA7C_main[conNo] & 0x400) {
         for (i = 0; i < 2; i++) {
-            CRotM[i].x = func_801059BC_hide_and_sneak(CRotM[i].x, 1.0f);
+            CRotM[i].x = hideAndSneak_AngleAdd(CRotM[i].x, 1.0f);
         }
     }
     if (D_800CDA7C_main[GwPlayer[0].pad] & 0x800) {
         for (i = 0; i < 2; i++) {
-            CRotM[i].x = func_801059BC_hide_and_sneak(CRotM[i].x, -1.0f);
+            CRotM[i].x = hideAndSneak_AngleAdd(CRotM[i].x, -1.0f);
         }
     }
     if (D_800CDA7C_main[conNo] & 0x200) {
         for (i = 0; i < 2; i++) {
-            CRotM[i].y = func_801059BC_hide_and_sneak(CRotM[i].y, 1.0f);
+            CRotM[i].y = hideAndSneak_AngleAdd(CRotM[i].y, 1.0f);
         }
     }
     if (D_800CDA7C_main[conNo] & 0x100) {
         for (i = 0; i < 2; i++) {
-            CRotM[i].y = func_801059BC_hide_and_sneak(CRotM[i].y, -1.0f);
+            CRotM[i].y = hideAndSneak_AngleAdd(CRotM[i].y, -1.0f);
         }
     }
     if ((u16)D_800CDA7C_main[conNo] & 0x8000) {
@@ -462,20 +208,24 @@ void func_80105EC4_hide_and_sneak(s32 arg0) {
     }
 }
 
-s32 func_801064F4_hide_and_sneak(s32 arg0) {
-    return (s32)(rand8() & 0xFF) % arg0;
+// Random number from 0 up to but not including the limit.
+s32 hideAndSneak_Rand(s32 limit) {
+    return (s32)(rand8() & 0xFF) % limit;
 }
 
-void func_80106548_hide_and_sneak(omObjData *obj, u16 motion, s16 attr) {
+// Set a character's motion.
+void hideAndSneak_MotionSet(omObjData *obj, u16 motion, s16 attr) {
     Hu3DMotionCopy(obj->model[0], obj->motion[motion]);
     Hu3DMotionAttrChange(obj->model[0], attr, attr);
 }
 
-void func_801065B0_hide_and_sneak(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
+// Blend a character into another motion.
+void hideAndSneak_MotionShift(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
 }
 
-s8 func_8010661C_hide_and_sneak(omObjData *obj, f32 target) {
+// Turn 10 degrees toward an angle. Returns 0 once there.
+s8 hideAndSneak_TurnToward(omObjData *obj, f32 target) {
     f32 cur = obj->rot.y;
     f32 diff = target - cur;
 
@@ -488,39 +238,41 @@ s8 func_8010661C_hide_and_sneak(omObjData *obj, f32 target) {
     }
     if (cur < target) {
         if (diff > 180.0f) {
-            obj->rot.y = func_801059BC_hide_and_sneak(obj->rot.y, -10.0f);
+            obj->rot.y = hideAndSneak_AngleAdd(obj->rot.y, -10.0f);
         } else {
-            obj->rot.y = func_801059BC_hide_and_sneak(obj->rot.y, 10.0f);
+            obj->rot.y = hideAndSneak_AngleAdd(obj->rot.y, 10.0f);
         }
         return 1;
     }
     if (target < cur) {
         if (diff > 180.0f) {
-            obj->rot.y = func_801059BC_hide_and_sneak(obj->rot.y, 10.0f);
+            obj->rot.y = hideAndSneak_AngleAdd(obj->rot.y, 10.0f);
         } else {
-            obj->rot.y = func_801059BC_hide_and_sneak(obj->rot.y, -10.0f);
+            obj->rot.y = hideAndSneak_AngleAdd(obj->rot.y, -10.0f);
         }
         return 1;
     }
     return 0;
 }
 
-void func_80106730_hide_and_sneak(void) {
+// Does nothing.
+void hideAndSneak_StageWait(void) {
 }
 
-void func_80106738_hide_and_sneak(omObjData *obj) {
-    D_8010C7E4_hide_and_sneak = 160.0f;
-    D_8010C7E8_hide_and_sneak = 120.0f;
-    D_8010C7E0_hide_and_sneak = espFileLoad(0x270000);
-    D_8010C7E2_hide_and_sneak = InitEspriteSlot(D_8010C7E0_hide_and_sneak, 0, 0);
-    espAttrSet(D_8010C7E2_hide_and_sneak, 0x5000);
-    espPosSet(D_8010C7E2_hide_and_sneak, D_8010C7E4_hide_and_sneak, D_8010C7E8_hide_and_sneak);
-    D_8010C7E4_hide_and_sneak = 160.0f;
-    D_8010C7E8_hide_and_sneak = 231.0f;
-    D_8010C7E0_hide_and_sneak = espFileLoad(0x270001);
-    D_8010C7E2_hide_and_sneak = InitEspriteSlot(D_8010C7E0_hide_and_sneak, 0, 0);
-    espAttrSet(D_8010C7E2_hide_and_sneak, 0x1000);
-    espPosSet(D_8010C7E2_hide_and_sneak, D_8010C7E4_hide_and_sneak, D_8010C7E8_hide_and_sneak);
+// Create the two screen backgrounds and the curtain model.
+void hideAndSneak_StageInit(omObjData *obj) {
+    hideAndSneak_BgPosX = 160.0f;
+    hideAndSneak_BgPosY = 120.0f;
+    hideAndSneak_BgSprite = espFileLoad(0x270000);
+    hideAndSneak_BgEsprite = InitEspriteSlot(hideAndSneak_BgSprite, 0, 0);
+    espAttrSet(hideAndSneak_BgEsprite, 0x5000);
+    espPosSet(hideAndSneak_BgEsprite, hideAndSneak_BgPosX, hideAndSneak_BgPosY);
+    hideAndSneak_BgPosX = 160.0f;
+    hideAndSneak_BgPosY = 231.0f;
+    hideAndSneak_BgSprite = espFileLoad(0x270001);
+    hideAndSneak_BgEsprite = InitEspriteSlot(hideAndSneak_BgSprite, 0, 0);
+    espAttrSet(hideAndSneak_BgEsprite, 0x1000);
+    espPosSet(hideAndSneak_BgEsprite, hideAndSneak_BgPosX, hideAndSneak_BgPosY);
     obj->model[0] = ModelRead3(0x270003, 0x299);
     obj->model[1] = ModelRead3(0x270002, 0x299);
     obj->model[2] = ModelRead3(0x27000C, 0x299);
@@ -530,18 +282,20 @@ void func_80106738_hide_and_sneak(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelCameraSet(obj->model[1], 2);
     Hu3DModelCameraSet(obj->model[2], 1);
-    obj->func = (void (*)(omObjData *))func_80106730_hide_and_sneak;
+    obj->func = (void (*)(omObjData *))hideAndSneak_StageWait;
 }
 
-void func_80106960_hide_and_sneak(void) {
-    D_8010C7A0_hide_and_sneak[0].obj = omAddObj(500, 4, 2, -1, func_80106738_hide_and_sneak);
+// Create the stage object.
+void hideAndSneak_StageCreate(void) {
+    hideAndSneak_StageWork[0].obj = omAddObj(500, 4, 2, -1, hideAndSneak_StageInit);
 }
 
-void func_8010699C_hide_and_sneak(omObjData *obj, s8 motion) {
-    HsCtl *ctl = (HsCtl *)&D_8010C824_hide_and_sneak;
+// Change the seeker's motion if it differs, with a sound for one of them.
+void hideAndSneak_SeekerMotionSet(omObjData *obj, s8 motion) {
+    HsCtl *ctl = (HsCtl *)&hideAndSneak_SeekerObj;
     s16 attr = 0;
 
-    if (D_8010C82A_hide_and_sneak != motion) {
+    if (hideAndSneak_SeekerMotion != motion) {
         switch (motion) {
             case 0:
             case 1:
@@ -557,27 +311,28 @@ void func_8010699C_hide_and_sneak(omObjData *obj, s8 motion) {
                 break;
         }
         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-        func_801065B0_hide_and_sneak(obj, motion, 0, 10, attr);
+        hideAndSneak_MotionShift(obj, motion, 0, 10, attr);
         if (motion == 6) {
-            CharVoicePlay((D_8010C398_hide_and_sneak[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
+            CharVoicePlay((hideAndSneak_CharVoiceIds[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
         }
         ctl->motion = motion;
     }
 }
 
-s8 func_80106ABC_hide_and_sneak(omObjData *obj) {
-    HideSneakCpu *cpu = &D_8010E168_hide_and_sneak;
+// Computer seeker: walk back and forth, then to a chosen switch. Returns 1 on arriving.
+s8 hideAndSneak_CpuSeekerStick(omObjData *obj) {
+    HideSneakCpu *cpu = &hideAndSneak_CpuSeeker;
 
-    if (D_8010E168_hide_and_sneak.active != 0) {
-        func_80105B3C_hide_and_sneak(obj->work[0]);
-        switch (D_8010E168_hide_and_sneak.state) {
+    if (hideAndSneak_CpuSeeker.active != 0) {
+        hideAndSneak_PadClear(obj->work[0]);
+        switch (hideAndSneak_CpuSeeker.state) {
             case 0:
                 cpu->turns = 0;
-                cpu->maxTurns = func_801064F4_hide_and_sneak(9 - D_8010C782_hide_and_sneak);
-                cpu->stick = func_801064F4_hide_and_sneak(2) * 40 - 20;
+                cpu->maxTurns = hideAndSneak_Rand(9 - hideAndSneak_SpotsLeft);
+                cpu->stick = hideAndSneak_Rand(2) * 40 - 20;
                 cpu->timer = 0;
-                cpu->duration = (D_8010C782_hide_and_sneak - 1) * 9;
-                cpu->target = func_801064F4_hide_and_sneak(D_8010C782_hide_and_sneak);
+                cpu->duration = (hideAndSneak_SpotsLeft - 1) * 9;
+                cpu->target = hideAndSneak_Rand(hideAndSneak_SpotsLeft);
                 cpu->state++;
                 break;
             case 1:
@@ -588,16 +343,16 @@ s8 func_80106ABC_hide_and_sneak(omObjData *obj) {
                     } else {
                         cpu->stick = -cpu->stick;
                         cpu->timer = 0;
-                        cpu->duration = (D_8010C782_hide_and_sneak - 1) * 18;
+                        cpu->duration = (hideAndSneak_SpotsLeft - 1) * 18;
                     }
                 }
                 break;
             case 2:
-                if (obj->trans.x > D_8010C370_hide_and_sneak[D_8010C782_hide_and_sneak][cpu->target]) {
+                if (obj->trans.x > hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][cpu->target]) {
                     D_800CBB6E_main[obj->work[3]] = -20;
-                } else if (obj->trans.x < D_8010C370_hide_and_sneak[D_8010C782_hide_and_sneak][cpu->target]) {
+                } else if (obj->trans.x < hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][cpu->target]) {
                     D_800CBB6E_main[obj->work[3]] = 20;
-                } else if (obj->trans.x == D_8010C370_hide_and_sneak[D_8010C782_hide_and_sneak][cpu->target]) {
+                } else if (obj->trans.x == hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][cpu->target]) {
                     cpu->state = 0;
                     return 1;
                 }
@@ -607,177 +362,168 @@ s8 func_80106ABC_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-typedef struct HnsPlayerState {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ s16 unkC;
-} HnsPlayerState;
 #define ABS(x) ((x) > 0 ? (x) : -(x))
-s8 func_80106ABC_hide_and_sneak(omObjData *);
 
-void func_80106D10_hide_and_sneak(omObjData *obj) {
-    HnsPlayerState *st = &D_8010C824_hide_and_sneak;
+// Walk the seeker between the switches, press one and react to the result.
+void hideAndSneak_SeekerUpdate(omObjData *obj) {
+    HnsPlayerState *st = &hideAndSneak_SeekerObj;
     u16 pad = obj->work[3];
     s16 pos;
     s16 i;
 
-    if (D_8010E180_hide_and_sneak != 2) {
-        if (D_8010E180_hide_and_sneak >= 3) {
-            if (D_8010E180_hide_and_sneak >= 5) {
-                if (D_8010E1AD_hide_and_sneak == 3) {
-                    func_8010699C_hide_and_sneak(obj, 6);
+    if (hideAndSneak_GamePhase != 2) {
+        if (hideAndSneak_GamePhase >= 3) {
+            if (hideAndSneak_GamePhase >= 5) {
+                if (hideAndSneak_CaughtCount == 3) {
+                    hideAndSneak_SeekerMotionSet(obj, 6);
                 } else {
-                    func_8010699C_hide_and_sneak(obj, 7);
+                    hideAndSneak_SeekerMotionSet(obj, 7);
                 }
             } else {
-                func_8010699C_hide_and_sneak(obj, 0);
+                hideAndSneak_SeekerMotionSet(obj, 0);
             }
         }
     } else {
-        switch (D_8010C780_hide_and_sneak) {
+        switch (hideAndSneak_RoundState) {
             case 0:
-                st->unkA = 0;
-                D_8010E169_hide_and_sneak = 0;
-                D_8010E17C_hide_and_sneak = -1;
-                func_8010699C_hide_and_sneak(obj, 3);
+                st->timer = 0;
+                hideAndSneak_CpuSeekerState = 0;
+                hideAndSneak_ChosenSpot = -1;
+                hideAndSneak_SeekerMotionSet(obj, 3);
                 break;
             case 2:
-                if (func_8010661C_hide_and_sneak(obj, 0.0f)) {
-                    func_8010699C_hide_and_sneak(obj, 1);
+                if (hideAndSneak_TurnToward(obj, 0.0f)) {
+                    hideAndSneak_SeekerMotionSet(obj, 1);
                 } else {
-                    func_8010699C_hide_and_sneak(obj, 0);
+                    hideAndSneak_SeekerMotionSet(obj, 0);
                 }
                 break;
             case 3:
-                if (D_8010E1AD_hide_and_sneak == 3) {
-                    D_8010C780_hide_and_sneak = 6;
-                    D_8010E174_hide_and_sneak = 2;
-                    D_8010E17A_hide_and_sneak = 0;
+                if (hideAndSneak_CaughtCount == 3) {
+                    hideAndSneak_RoundState = 6;
+                    hideAndSneak_RoundNo = 2;
+                    hideAndSneak_PhaseTimer = 0;
                     break;
                 }
-                st->unkC = func_80106ABC_hide_and_sneak(obj);
-                if (st->unk8 <= 0 && D_800CBB6E_main[(s16)pad] < -10 && -((D_8010C782_hide_and_sneak - 1) * 65) < obj->trans.x) {
-                    st->unk8 = 1;
+                st->cpuPress = hideAndSneak_CpuSeekerStick(obj);
+                if (st->walkDir <= 0 && D_800CBB6E_main[(s16)pad] < -10 && -((hideAndSneak_SpotsLeft - 1) * 65) < obj->trans.x) {
+                    st->walkDir = 1;
                     obj->rot.y = 270.0f;
-                    func_8010699C_hide_and_sneak(obj, 1);
+                    hideAndSneak_SeekerMotionSet(obj, 1);
                 }
-                if (st->unk8 >= 0 && D_800CBB6E_main[(s16)pad] > 10 && obj->trans.x < (D_8010C782_hide_and_sneak - 1) * 65) {
-                    st->unk8 = -1;
+                if (st->walkDir >= 0 && D_800CBB6E_main[(s16)pad] > 10 && obj->trans.x < (hideAndSneak_SpotsLeft - 1) * 65) {
+                    st->walkDir = -1;
                     obj->rot.y = 90.0f;
-                    func_8010699C_hide_and_sneak(obj, 1);
+                    hideAndSneak_SeekerMotionSet(obj, 1);
                 }
                 pos = obj->trans.x;
-                if (st->unk8 == 0) {
-                    if ((D_8010C782_hide_and_sneak == 4 && ABS(pos) == 195) ||
-                        (D_8010C782_hide_and_sneak == 3 && ABS(pos) == 130) ||
-                        (D_8010C782_hide_and_sneak == 2 && ABS(pos) == 65) ||
+                if (st->walkDir == 0) {
+                    if ((hideAndSneak_SpotsLeft == 4 && ABS(pos) == 195) ||
+                        (hideAndSneak_SpotsLeft == 3 && ABS(pos) == 130) ||
+                        (hideAndSneak_SpotsLeft == 2 && ABS(pos) == 65) ||
                         ABS(D_800CBB6E_main[(s16)pad]) < 11) {
-                        if (func_8010661C_hide_and_sneak(obj, 0.0f)) {
-                            func_8010699C_hide_and_sneak(obj, 1);
+                        if (hideAndSneak_TurnToward(obj, 0.0f)) {
+                            hideAndSneak_SeekerMotionSet(obj, 1);
                         } else {
-                            func_8010699C_hide_and_sneak(obj, 0);
+                            hideAndSneak_SeekerMotionSet(obj, 0);
                         }
                     }
                 }
                 for (i = 0; i < 4; i++) {
-                    if (pos == D_8010C370_hide_and_sneak[D_8010C782_hide_and_sneak][i]) {
-                        if ((D_800D5558_main[(s16)pad] & 0x8000) || st->unkC != 0) {
-                            D_8010E17C_hide_and_sneak = D_8010E175_hide_and_sneak[i];
-                            D_8010E170_hide_and_sneak = 1;
-                            st->unk8 = 0;
+                    if (pos == hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][i]) {
+                        if ((D_800D5558_main[(s16)pad] & 0x8000) || st->cpuPress != 0) {
+                            hideAndSneak_ChosenSpot = hideAndSneak_SwitchOrder[i];
+                            hideAndSneak_DoneFlags = 1;
+                            st->walkDir = 0;
                             break;
                         }
                     }
                 }
                 break;
             case 4:
-                if (D_8010E1B2_hide_and_sneak != 0) {
-                    D_8010C780_hide_and_sneak = 5;
+                if (hideAndSneak_LastRoundEnd != 0) {
+                    hideAndSneak_RoundState = 5;
                     break;
                 }
-                st->unk8 = 0;
-                if (D_8010E17C_hide_and_sneak != -1) {
-                    if (st->unkA < 15) {
+                st->walkDir = 0;
+                if (hideAndSneak_ChosenSpot != -1) {
+                    if (st->timer < 15) {
                         if (obj->rot.y == 0.0f) {
-                            st->unkA = 15;
+                            st->timer = 15;
                             break;
                         }
-                        func_8010661C_hide_and_sneak(obj, 0.0f);
-                        func_8010699C_hide_and_sneak(obj, 1);
-                    } else if (st->unkA == 15) {
-                        func_80106548_hide_and_sneak(obj, 2, 0);
+                        hideAndSneak_TurnToward(obj, 0.0f);
+                        hideAndSneak_SeekerMotionSet(obj, 1);
+                    } else if (st->timer == 15) {
+                        hideAndSneak_MotionSet(obj, 2, 0);
                         st->unk6 = 2;
                         Hu3DMotionSpeedSet(obj->model[0], 0.5f);
-                        Hu3DMotionSpeedSet(D_8010CC44_hide_and_sneak[D_8010E17C_hide_and_sneak].obj->model[0], 1.0f);
-                    } else if (st->unkA == 20) {
+                        Hu3DMotionSpeedSet(hideAndSneak_Switches[hideAndSneak_ChosenSpot].obj->model[0], 1.0f);
+                    } else if (st->timer == 20) {
                         HuAudFXPlay(0x329);
-                    } else if (st->unkA == 24) {
+                    } else if (st->timer == 24) {
                         Hu3DMotionSpeedSet(obj->model[0], -0.5f);
-                    } else if (st->unkA >= 32) {
-                        if (st->unkA < 50) {
-                            if (func_8010661C_hide_and_sneak(obj, 180.0f)) {
-                                func_8010699C_hide_and_sneak(obj, 1);
+                    } else if (st->timer >= 32) {
+                        if (st->timer < 50) {
+                            if (hideAndSneak_TurnToward(obj, 180.0f)) {
+                                hideAndSneak_SeekerMotionSet(obj, 1);
                             }
-                        } else if (st->unkA == 50) {
-                            D_8010E1B3_hide_and_sneak = 1;
-                        } else if (st->unkA == 65) {
-                            if (*(s8 *)&D_8010E188_hide_and_sneak[D_8010E17C_hide_and_sneak].active) {
-                                func_8010699C_hide_and_sneak(obj, 4);
+                        } else if (st->timer == 50) {
+                            hideAndSneak_SpotCoverMode = 1;
+                        } else if (st->timer == 65) {
+                            if (*(s8 *)&hideAndSneak_SpotMembers[hideAndSneak_ChosenSpot].active) {
+                                hideAndSneak_SeekerMotionSet(obj, 4);
                             } else {
-                                func_8010699C_hide_and_sneak(obj, 5);
+                                hideAndSneak_SeekerMotionSet(obj, 5);
                             }
                         }
                     }
-                    if (st->unkA == 95) {
-                        D_8010E170_hide_and_sneak = 1;
+                    if (st->timer == 95) {
+                        hideAndSneak_DoneFlags = 1;
                     }
-                    st->unkA++;
+                    st->timer++;
                 } else {
-                    if (func_8010661C_hide_and_sneak(obj, 180.0f)) {
-                        D_8010E1B3_hide_and_sneak = 2;
-                        func_8010699C_hide_and_sneak(obj, 1);
+                    if (hideAndSneak_TurnToward(obj, 180.0f)) {
+                        hideAndSneak_SpotCoverMode = 2;
+                        hideAndSneak_SeekerMotionSet(obj, 1);
                     } else {
-                        func_8010699C_hide_and_sneak(obj, 5);
+                        hideAndSneak_SeekerMotionSet(obj, 5);
                     }
-                    if (st->unkA == 70) {
-                        D_8010E170_hide_and_sneak = 1;
+                    if (st->timer == 70) {
+                        hideAndSneak_DoneFlags = 1;
                     }
-                    st->unkA++;
+                    st->timer++;
                 }
                 break;
             case 5:
                 if (obj->trans.x > 0.0f) {
-                    if (func_8010661C_hide_and_sneak(obj, 270.0f)) {
-                        func_8010699C_hide_and_sneak(obj, 1);
+                    if (hideAndSneak_TurnToward(obj, 270.0f)) {
+                        hideAndSneak_SeekerMotionSet(obj, 1);
                     } else {
                         obj->trans.x -= 6.5;
                     }
                 }
                 if (obj->trans.x < 0.0f) {
-                    if (func_8010661C_hide_and_sneak(obj, 90.0f)) {
-                        func_8010699C_hide_and_sneak(obj, 1);
+                    if (hideAndSneak_TurnToward(obj, 90.0f)) {
+                        hideAndSneak_SeekerMotionSet(obj, 1);
                     } else {
                         obj->trans.x += 6.5;
                     }
                 }
                 if (obj->trans.x == 0.0f) {
-                    if (D_8010E1AD_hide_and_sneak == 3 || D_8010E1B2_hide_and_sneak != 0 || D_8010E174_hide_and_sneak == 2) {
-                        if (func_8010661C_hide_and_sneak(obj, 0.0f)) {
-                            func_8010699C_hide_and_sneak(obj, 1);
+                    if (hideAndSneak_CaughtCount == 3 || hideAndSneak_LastRoundEnd != 0 || hideAndSneak_RoundNo == 2) {
+                        if (hideAndSneak_TurnToward(obj, 0.0f)) {
+                            hideAndSneak_SeekerMotionSet(obj, 1);
                         } else {
-                            func_8010699C_hide_and_sneak(obj, 0);
-                            D_8010E170_hide_and_sneak |= 1;
+                            hideAndSneak_SeekerMotionSet(obj, 0);
+                            hideAndSneak_DoneFlags |= 1;
                         }
                     } else {
-                        if (func_8010661C_hide_and_sneak(obj, 180.0f)) {
-                            func_8010699C_hide_and_sneak(obj, 1);
+                        if (hideAndSneak_TurnToward(obj, 180.0f)) {
+                            hideAndSneak_SeekerMotionSet(obj, 1);
                         } else {
-                            func_8010699C_hide_and_sneak(obj, 0);
-                            D_8010E170_hide_and_sneak |= 1;
+                            hideAndSneak_SeekerMotionSet(obj, 0);
+                            hideAndSneak_DoneFlags |= 1;
                         }
                     }
                 }
@@ -785,22 +531,22 @@ void func_80106D10_hide_and_sneak(omObjData *obj) {
             case 7:
                 break;
         }
-        if (st->unk8 > 0) {
+        if (st->walkDir > 0) {
             obj->trans.x -= 6.5;
             pos = obj->trans.x;
-            for (i = 0; i < D_8010C782_hide_and_sneak; i++) {
-                if (pos == D_8010C370_hide_and_sneak[D_8010C782_hide_and_sneak][i]) {
-                    st->unk8 = 0;
+            for (i = 0; i < hideAndSneak_SpotsLeft; i++) {
+                if (pos == hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][i]) {
+                    st->walkDir = 0;
                     break;
                 }
             }
         }
-        if (st->unk8 < 0) {
+        if (st->walkDir < 0) {
             obj->trans.x += 6.5;
             pos = obj->trans.x;
-            for (i = 0; i < D_8010C782_hide_and_sneak; i++) {
-                if (pos == D_8010C370_hide_and_sneak[D_8010C782_hide_and_sneak][i]) {
-                    st->unk8 = 0;
+            for (i = 0; i < hideAndSneak_SpotsLeft; i++) {
+                if (pos == hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][i]) {
+                    st->walkDir = 0;
                     break;
                 }
             }
@@ -809,7 +555,8 @@ void func_80106D10_hide_and_sneak(omObjData *obj) {
     }
 }
 
-void func_80107638_hide_and_sneak(omObjData *obj) {
+// Load the seeker's model and motions.
+void hideAndSneak_SeekerInit(omObjData *obj) {
     u16 chr = GwPlayer[obj->work[0]].chr;
     HideSneakCpu *cpu;
 
@@ -833,17 +580,18 @@ void func_80107638_hide_and_sneak(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     obj->rot.y = 180.0f;
-    func_80106548_hide_and_sneak(obj, 0, 2);
+    hideAndSneak_MotionSet(obj, 0, 2);
     Hu3DModelCameraSet(obj->model[0], 2);
     Hu3DModelCameraSet(obj->model[1], 2);
-    cpu = &D_8010E168_hide_and_sneak;
+    cpu = &hideAndSneak_CpuSeeker;
     cpu->active = GwPlayer[obj->work[0]].stat & 1;
     cpu->state = 0;
     obj->work[3] = GwPlayer[obj->work[0]].pad;
-    obj->func = func_80106D10_hide_and_sneak;
+    obj->func = hideAndSneak_SeekerUpdate;
 }
 
-void func_801078E4_hide_and_sneak(void) {
+// Create the seeker: the player in group 0.
+void hideAndSneak_SeekerCreate(void) {
     omObjData *obj;
     u16 type;
     s16 i;
@@ -868,19 +616,20 @@ void func_801078E4_hide_and_sneak(void) {
             type = 0;
             break;
     }
-    obj = omAddObj(0x2BC, 3, 10, -1, func_80107638_hide_and_sneak);
+    obj = omAddObj(0x2BC, 3, 10, -1, hideAndSneak_SeekerInit);
     obj->work[0] = type;
-    D_8010C824_hide_and_sneak = obj;
-    D_8010E1A8_hide_and_sneak = ((u8 *)obj->work)[3];
-    D_8010E186_hide_and_sneak = GwPlayer[obj->work[0]].chr;
+    hideAndSneak_SeekerObj = obj;
+    hideAndSneak_SeekerPlayer = ((u8 *)obj->work)[3];
+    hideAndSneak_SeekerChar = GwPlayer[obj->work[0]].chr;
 }
 
-void func_801079E8_hide_and_sneak(omObjData *obj) {
+// Hide a wandering hider's model while it is behind a spot.
+void hideAndSneak_HiderCoverCheck(omObjData *obj) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        if (D_8010E182_hide_and_sneak[i] != 0) {
-            if (D_8010C3E4_hide_and_sneak[i] - 150.0f < obj->trans.x && obj->trans.x < D_8010C3E4_hide_and_sneak[i] + 150.0f && D_8010C3F4_hide_and_sneak[i] - 20.0f < obj->trans.z && obj->trans.z < D_8010C3F4_hide_and_sneak[i] + 100.0f) {
+        if (hideAndSneak_SpotInPlay[i] != 0) {
+            if (hideAndSneak_SpotPosX[i] - 150.0f < obj->trans.x && obj->trans.x < hideAndSneak_SpotPosX[i] + 150.0f && hideAndSneak_SpotPosZ[i] - 20.0f < obj->trans.z && obj->trans.z < hideAndSneak_SpotPosZ[i] + 100.0f) {
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 return;
             }
@@ -889,8 +638,9 @@ void func_801079E8_hide_and_sneak(omObjData *obj) {
     }
 }
 
-void func_80107B30_hide_and_sneak(omObjData *obj) {
-    HideSneakEntry84 *entry = &D_8010C8A8_hide_and_sneak[obj->work[1]];
+// Play a footstep sound every 11 frames.
+void hideAndSneak_StepSe(omObjData *obj) {
+    HideSneakEntry84 *entry = &hideAndSneak_Hiders[obj->work[1]];
 
     if (obj->work[2] == 0) {
         if (entry->sfx != 0) {
@@ -901,8 +651,9 @@ void func_80107B30_hide_and_sneak(omObjData *obj) {
     obj->work[2] = (obj->work[2] + 1) % 11;
 }
 
-void func_80107BD8_hide_and_sneak(omObjData *obj, s8 motion) {
-    HideSneakEntry84 *entry = &D_8010C8A8_hide_and_sneak[obj->work[0]];
+// Change a hider's motion if it differs, with a sound for one of them.
+void hideAndSneak_HiderMotionSet(omObjData *obj, s8 motion) {
+    HideSneakEntry84 *entry = &hideAndSneak_Hiders[obj->work[0]];
     s8 attr = 0;
 
     if (entry->motion != motion) {
@@ -923,41 +674,43 @@ void func_80107BD8_hide_and_sneak(omObjData *obj, s8 motion) {
                 attr = 0;
                 break;
         }
-        func_801065B0_hide_and_sneak(obj, motion, 0, 15, attr);
+        hideAndSneak_MotionShift(obj, motion, 0, 15, attr);
         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
         entry->motion = motion;
         if (motion == 4) {
-            CharVoicePlay((D_8010C398_hide_and_sneak[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
+            CharVoicePlay((hideAndSneak_CharVoiceIds[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
         }
     }
 }
 
-s8 func_80107CF4_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Pick a random spot in play other than the current one.
+s8 hideAndSneak_SpotRandomGet(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
     s8 list[4];
     s8 n;
     s8 i;
 
     for (i = 0, n = 0; i < 4; i++) {
-        if (D_8010E182_hide_and_sneak[i] != 0 && state->unk4 != i) {
+        if (hideAndSneak_SpotInPlay[i] != 0 && state->spot != i) {
             list[n] = i;
             n++;
         }
     }
-    return list[func_801064F4_hide_and_sneak(n)];
+    return list[hideAndSneak_Rand(n)];
 }
 
-s32 func_80107D98_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 0 to spot 1. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun0To1(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x > -700.0f) {
                 obj->trans.x -= 24.0f;
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = -700.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -966,7 +719,7 @@ s32 func_80107D98_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 180.0f;
             } else {
                 obj->trans.z = -1600.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 2:
@@ -982,17 +735,18 @@ s32 func_80107D98_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80107EF0_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 1 to spot 0. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun1To0(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x > -600.0f) {
                 obj->trans.x -= 24.0f;
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = -600.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1001,7 +755,7 @@ s32 func_80107EF0_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 0.0f;
             } else {
                 obj->trans.z = -850.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 2:
@@ -1017,17 +771,18 @@ s32 func_80107EF0_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108040_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 0 to spot 2. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun0To2(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x < 0.0f) {
                 obj->trans.x += 24.0f;
                 obj->rot.y = 90.0f;
             } else {
                 obj->trans.x = 150.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1043,17 +798,18 @@ s32 func_80108040_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108130_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 2 to spot 0. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun2To0(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x > -50.0f) {
                 obj->trans.x -= 24.0f;
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = -50.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1062,7 +818,7 @@ s32 func_80108130_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 180.0f;
             } else {
                 obj->trans.z = -850.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 2:
@@ -1078,17 +834,18 @@ s32 func_80108130_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108278_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 0 to spot 3. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun0To3(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.z > -1100.0f) {
                 obj->trans.z -= 24.0f;
                 obj->rot.y = 180.0f;
             } else {
                 obj->trans.z = -1100.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1097,7 +854,7 @@ s32 func_80108278_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 90.0f;
             } else {
                 obj->trans.x = 60.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 2:
@@ -1106,7 +863,7 @@ s32 func_80108278_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 180.0f;
             } else {
                 obj->trans.z = -1350.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 3:
@@ -1122,17 +879,18 @@ s32 func_80108278_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_8010841C_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 3 to spot 0. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun3To0(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x > 150.0f) {
                 obj->trans.x -= 24.0f;
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = 150.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1141,7 +899,7 @@ s32 func_8010841C_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 0.0f;
             } else {
                 obj->trans.z = -1200.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 2:
@@ -1150,7 +908,7 @@ s32 func_8010841C_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = -400.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 3:
@@ -1166,17 +924,18 @@ s32 func_8010841C_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108588_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 1 to spot 2. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun1To2(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x < 150.0f) {
                 obj->trans.x += 24.0f;
                 obj->rot.y = 90.0f;
             } else {
                 obj->trans.x = 150.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1192,17 +951,18 @@ s32 func_80108588_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108670_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 2 to spot 1. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun2To1(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x > 60.0f) {
                 obj->trans.x -= 24.0f;
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = 60.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1211,7 +971,7 @@ s32 func_80108670_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 180.0f;
             } else {
                 obj->trans.z = -1600.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 2:
@@ -1227,17 +987,18 @@ s32 func_80108670_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_801087B4_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 1 to spot 3. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun1To3(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x < 475.0f) {
                 obj->trans.x += 24.0f;
                 obj->rot.y = 90.0f;
             } else {
                 obj->trans.x = 475.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1253,17 +1014,18 @@ s32 func_801087B4_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_801088A0_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 3 to spot 1. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun3To1(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.z > -1600.0f) {
                 obj->trans.z -= 24.0f;
                 obj->rot.y = 180.0f;
             } else {
                 obj->trans.z = -1600.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1279,17 +1041,18 @@ s32 func_801088A0_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108990_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 2 to spot 3. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun2To3(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x > 60.0f) {
                 obj->trans.x -= 24.0f;
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = 60.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1298,7 +1061,7 @@ s32 func_80108990_hide_and_sneak(omObjData *obj) {
                 obj->rot.y = 180.0f;
             } else {
                 obj->trans.z = -1350.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 2:
@@ -1314,17 +1077,18 @@ s32 func_80108990_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108AF0_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Run from spot 3 to spot 2. Returns 1 on arriving.
+s32 hideAndSneak_HiderRun3To2(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
 
-    switch ((s8)state->unk1) {
+    switch ((s8)state->runStep) {
         case 0:
             if (obj->trans.x > 150.0f) {
                 obj->trans.x -= 24.0f;
                 obj->rot.y = 270.0f;
             } else {
                 obj->trans.x = 150.0f;
-                state->unk1++;
+                state->runStep++;
             }
             break;
         case 1:
@@ -1340,58 +1104,40 @@ s32 func_80108AF0_hide_and_sneak(omObjData *obj) {
     return 0;
 }
 
-s32 func_80108BD8_hide_and_sneak(void) {
+// Table entry for a spot to itself: does nothing.
+s32 hideAndSneak_HiderRunStay(void) {
     return 0;
 }
 
-typedef struct HnsAiState {
-    /* 0x00 */ s8 state;
-    /* 0x01 */ s8 unk1;
-    /* 0x02 */ s8 unk2;
-    /* 0x03 */ s8 unk3;
-    /* 0x04 */ s8 unk4;
-    /* 0x05 */ s8 unk5;
-} HnsAiState;
-typedef struct HnsAiWork {
-    /* 0x00 */ char unk00[0x12];
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ char unk14[0x70];
-} HnsAiWork; // sizeof 0x84
-extern s8 (*D_8010C434_hide_and_sneak[])(omObjData *);
-extern s8 (*D_8010C444_hide_and_sneak[])(omObjData *);
-extern s8 (*D_8010C454_hide_and_sneak[])(omObjData *);
-extern s8 (*D_8010C464_hide_and_sneak[])(omObjData *);
-void func_80107B30_hide_and_sneak(omObjData *);
-s8 func_80107CF4_hide_and_sneak(omObjData *);
-
-void func_80108BE0_hide_and_sneak(omObjData *obj) {
+// Run the hider around between the spots so its choice does not show.
+void hideAndSneak_HiderWander(omObjData *obj) {
     s8 p;
     HnsAiWork *w;
     HnsAiState *ai;
 
     p = obj->work[1];
-    w = &D_8010C8A8_hide_and_sneak[p];
-    ai = &D_8010C788_hide_and_sneak[p];
-    func_80107B30_hide_and_sneak(obj);
+    w = &hideAndSneak_Hiders[p];
+    ai = &hideAndSneak_HiderAi[p];
+    hideAndSneak_StepSe(obj);
     switch (ai->state) {
         case 0:
-            if (D_8010E174_hide_and_sneak == 0) {
-                switch (func_80107CF4_hide_and_sneak(obj)) {
+            if (hideAndSneak_RoundNo == 0) {
+                switch (hideAndSneak_SpotRandomGet(obj)) {
                     case 0:
                         ai->state = 1;
-                        ai->unk4 = 0;
+                        ai->spot = 0;
                         break;
                     case 1:
                         ai->state = 2;
-                        ai->unk4 = 1;
+                        ai->spot = 1;
                         break;
                     case 2:
                         ai->state = 3;
-                        ai->unk4 = 2;
+                        ai->spot = 2;
                         break;
                     case 3:
                         ai->state = 4;
-                        ai->unk4 = 3;
+                        ai->spot = 3;
                         break;
                 }
             } else {
@@ -1425,7 +1171,7 @@ void func_80108BE0_hide_and_sneak(omObjData *obj) {
                     obj->rot.y = 270.0f;
                 } else {
                     obj->trans.x = -400.0f;
-                    ai->state = (func_801064F4_hide_and_sneak(2) == 0) ? 7 : 5;
+                    ai->state = (hideAndSneak_Rand(2) == 0) ? 7 : 5;
                 }
             }
             break;
@@ -1466,7 +1212,7 @@ void func_80108BE0_hide_and_sneak(omObjData *obj) {
                     obj->rot.y = 270.0f;
                 } else {
                     obj->trans.x = -250.0f;
-                    ai->state = (func_801064F4_hide_and_sneak(2) == 0) ? 7 : 5;
+                    ai->state = (hideAndSneak_Rand(2) == 0) ? 7 : 5;
                 }
             }
             break;
@@ -1487,7 +1233,7 @@ void func_80108BE0_hide_and_sneak(omObjData *obj) {
                     obj->rot.y = 90.0f;
                 } else {
                     obj->trans.x = 150.0f;
-                    ai->state = (func_801064F4_hide_and_sneak(2) == 0) ? 7 : 5;
+                    ai->state = (hideAndSneak_Rand(2) == 0) ? 7 : 5;
                 }
             }
             break;
@@ -1528,63 +1274,63 @@ void func_80108BE0_hide_and_sneak(omObjData *obj) {
                     obj->rot.y = 90.0f;
                 } else {
                     obj->trans.x = 475.0f;
-                    ai->state = (func_801064F4_hide_and_sneak(2) == 0) ? 7 : 5;
+                    ai->state = (hideAndSneak_Rand(2) == 0) ? 7 : 5;
                 }
             }
             break;
         case 5:
-            ai->unk5 = func_80107CF4_hide_and_sneak(obj);
-            ai->unk2 = func_801064F4_hide_and_sneak(2);
-            ai->unk3 = 0;
+            ai->targetSpot = hideAndSneak_SpotRandomGet(obj);
+            ai->paceDir = hideAndSneak_Rand(2);
+            ai->paceStep = 0;
             ai->state = 6;
-            ai->unk1 = 0;
-            w->unk12 = 0;
+            ai->runStep = 0;
+            w->paceCount = 0;
             break;
         case 6:
-            switch (ai->unk4) {
+            switch (ai->spot) {
                 case 0:
-                    if (D_8010C434_hide_and_sneak[ai->unk5](obj)) {
-                        ai->unk4 = ai->unk5;
+                    if (hideAndSneak_RunFrom0Funcs[ai->targetSpot](obj)) {
+                        ai->spot = ai->targetSpot;
                         ai->state = 7;
                     }
                     break;
                 case 1:
-                    if (D_8010C444_hide_and_sneak[ai->unk5](obj)) {
-                        ai->unk4 = ai->unk5;
+                    if (hideAndSneak_RunFrom1Funcs[ai->targetSpot](obj)) {
+                        ai->spot = ai->targetSpot;
                         ai->state = 7;
                     }
                     break;
                 case 2:
-                    if (D_8010C454_hide_and_sneak[ai->unk5](obj)) {
-                        ai->unk4 = ai->unk5;
+                    if (hideAndSneak_RunFrom2Funcs[ai->targetSpot](obj)) {
+                        ai->spot = ai->targetSpot;
                         ai->state = 7;
                     }
                     break;
                 case 3:
-                    if (D_8010C464_hide_and_sneak[ai->unk5](obj)) {
-                        ai->unk4 = ai->unk5;
+                    if (hideAndSneak_RunFrom3Funcs[ai->targetSpot](obj)) {
+                        ai->spot = ai->targetSpot;
                         ai->state = 7;
                     }
                     break;
             }
             break;
         case 7:
-            if (ai->unk2 != 0) {
-                switch (ai->unk3) {
+            if (ai->paceDir != 0) {
+                switch (ai->paceStep) {
                     case 0:
                         obj->trans.x += 24.0f;
                         obj->rot.y = 90.0f;
-                        if (++w->unk12 >= 17) {
-                            ai->unk3 = 1;
+                        if (++w->paceCount >= 17) {
+                            ai->paceStep = 1;
                         }
                         break;
                     case 1:
                         obj->trans.x -= 24.0f;
                         obj->rot.y = 270.0f;
-                        if (--w->unk12 <= 0) {
-                            if (func_801064F4_hide_and_sneak(4) <= 0) {
-                                ai->unk3 = 0;
-                                ai->unk2 = 0;
+                        if (--w->paceCount <= 0) {
+                            if (hideAndSneak_Rand(4) <= 0) {
+                                ai->paceStep = 0;
+                                ai->paceDir = 0;
                             } else {
                                 ai->state = 5;
                             }
@@ -1592,21 +1338,21 @@ void func_80108BE0_hide_and_sneak(omObjData *obj) {
                         break;
                 }
             } else {
-                switch (ai->unk3) {
+                switch (ai->paceStep) {
                     case 0:
                         obj->trans.x -= 24.0f;
                         obj->rot.y = 270.0f;
-                        if (++w->unk12 >= 17) {
-                            ai->unk3 = 1;
+                        if (++w->paceCount >= 17) {
+                            ai->paceStep = 1;
                         }
                         break;
                     case 1:
                         obj->trans.x += 24.0f;
                         obj->rot.y = 90.0f;
-                        if (--w->unk12 <= 0) {
-                            if (func_801064F4_hide_and_sneak(4) <= 0) {
-                                ai->unk3 = 0;
-                                ai->unk2 = 1;
+                        if (--w->paceCount <= 0) {
+                            if (hideAndSneak_Rand(4) <= 0) {
+                                ai->paceStep = 0;
+                                ai->paceDir = 1;
                             } else {
                                 ai->state = 5;
                             }
@@ -1616,40 +1362,43 @@ void func_80108BE0_hide_and_sneak(omObjData *obj) {
             }
             break;
     }
-    func_801079E8_hide_and_sneak(obj);
+    hideAndSneak_HiderCoverCheck(obj);
 }
 
-void func_80109578_hide_and_sneak(void) {
+// Empty the list of who is in each spot.
+void hideAndSneak_SpotMembersClear(void) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        D_8010E188_hide_and_sneak[i].members[0] = -1;
-        D_8010E188_hide_and_sneak[i].members[1] = -1;
-        D_8010E188_hide_and_sneak[i].members[2] = -1;
-        D_8010E188_hide_and_sneak[i].active = 0;
+        hideAndSneak_SpotMembers[i].members[0] = -1;
+        hideAndSneak_SpotMembers[i].members[1] = -1;
+        hideAndSneak_SpotMembers[i].members[2] = -1;
+        hideAndSneak_SpotMembers[i].active = 0;
     }
 }
 
-void func_801095DC_hide_and_sneak(void) {
+// List the free hiders in the spot each one chose.
+void hideAndSneak_SpotMembersSet(void) {
     HideSneakEntry84 *entry;
     s8 *members;
     s8 slot;
     s8 i;
 
     for (i = 0; i < 3; i++) {
-        entry = &D_8010C8A8_hide_and_sneak[i];
+        entry = &hideAndSneak_Hiders[i];
         if (entry->unk04 == 0 && entry->unk08 != -1) {
             slot = entry->unk08;
-            members = D_8010E188_hide_and_sneak[slot].members;
-            members[i] = D_8010E188_hide_and_sneak[slot].active;
-            D_8010E188_hide_and_sneak[slot].active++;
+            members = hideAndSneak_SpotMembers[slot].members;
+            members[i] = hideAndSneak_SpotMembers[slot].active;
+            hideAndSneak_SpotMembers[slot].active++;
         }
     }
 }
 
-void func_80109688_hide_and_sneak(omObjData *obj) {
+// Choose a spot with the stick, or at random for the computer.
+void hideAndSneak_HiderSpotChoose(omObjData *obj) {
     s8 list[4];
-    HideSneakEntry84 *entry = &D_8010C8A8_hide_and_sneak[obj->work[1]];
+    HideSneakEntry84 *entry = &hideAndSneak_Hiders[obj->work[1]];
     s8 pad = obj->work[3];
     s16 x;
     s16 y;
@@ -1659,29 +1408,29 @@ void func_80109688_hide_and_sneak(omObjData *obj) {
     if (GwPlayer[obj->work[0]].stat & 1) {
         if (entry->unk08 == -1) {
             for (i = 0, count = 0; i < 4; i++) {
-                if (D_8010E182_hide_and_sneak[i] != 0) {
+                if (hideAndSneak_SpotInPlay[i] != 0) {
                     list[count] = i;
                     count++;
                 }
             }
-            entry->unk08 = list[func_801064F4_hide_and_sneak(count)];
+            entry->unk08 = list[hideAndSneak_Rand(count)];
         }
     } else {
         x = D_800CBB6E_main[pad];
         y = D_800D20A1_main[pad];
         if (abs(x) > 10 || abs(y) > 10) {
             if (abs(x) > abs(y)) {
-                if (x < 0 && D_8010E182_hide_and_sneak[0] != 0) {
+                if (x < 0 && hideAndSneak_SpotInPlay[0] != 0) {
                     entry->unk08 = 0;
                 }
-                if (x > 0 && D_8010E182_hide_and_sneak[3] != 0) {
+                if (x > 0 && hideAndSneak_SpotInPlay[3] != 0) {
                     entry->unk08 = 3;
                 }
             } else {
-                if (y > 0 && D_8010E182_hide_and_sneak[1] != 0) {
+                if (y > 0 && hideAndSneak_SpotInPlay[1] != 0) {
                     entry->unk08 = 1;
                 }
-                if (y < 0 && D_8010E182_hide_and_sneak[2] != 0) {
+                if (y < 0 && hideAndSneak_SpotInPlay[2] != 0) {
                     entry->unk08 = 2;
                 }
             }
@@ -1689,13 +1438,14 @@ void func_80109688_hide_and_sneak(omObjData *obj) {
     }
 }
 
-void func_80109870_hide_and_sneak(omObjData *obj) {
-    HideSneakEntry84 *entry = &D_8010C8A8_hide_and_sneak[obj->work[1]];
+// Walk a hider back to the front of the stage.
+void hideAndSneak_HiderReturn(omObjData *obj) {
+    HideSneakEntry84 *entry = &hideAndSneak_Hiders[obj->work[1]];
 
     if (entry->unk08 == -1) {
         return;
     }
-    func_80107B30_hide_and_sneak(obj);
+    hideAndSneak_StepSe(obj);
     if (obj->trans.z < -1350.0f) {
         if (obj->trans.x < 90.0f) {
             obj->trans.x += 24.0f;
@@ -1742,28 +1492,29 @@ void func_80109870_hide_and_sneak(omObjData *obj) {
             obj->rot.y = 0.0f;
         }
     } else {
-        if (entry->unk0E < 0 && obj->trans.z >= -300.0f) {
-            entry->unk0E = D_8010E1B1_hide_and_sneak;
-            D_8010E1B1_hide_and_sneak++;
+        if (entry->returnOrder < 0 && obj->trans.z >= -300.0f) {
+            entry->returnOrder = hideAndSneak_ReturnOrderCount;
+            hideAndSneak_ReturnOrderCount++;
             obj->trans.z = -300.0f;
         }
         if (obj->trans.z == -300.0f) {
-            if (obj->trans.x < D_8010C410_hide_and_sneak[2 - D_8010E1AD_hide_and_sneak][entry->unk0E]) {
+            if (obj->trans.x < hideAndSneak_ReturnPosX[2 - hideAndSneak_CaughtCount][entry->returnOrder]) {
                 obj->trans.x += 24.0f;
                 obj->rot.y = 90.0f;
             } else {
-                obj->trans.x = D_8010C410_hide_and_sneak[2 - D_8010E1AD_hide_and_sneak][entry->unk0E];
+                obj->trans.x = hideAndSneak_ReturnPosX[2 - hideAndSneak_CaughtCount][entry->returnOrder];
                 obj->rot.y = 0.0f;
-                func_80107BD8_hide_and_sneak(obj, 0);
+                hideAndSneak_HiderMotionSet(obj, 0);
                 entry->unk08 = -1;
-                D_8010E181_hide_and_sneak++;
+                hideAndSneak_ReturnedCount++;
             }
         }
     }
 }
 
-s8 func_80109BF4_hide_and_sneak(omObjData *obj) {
-    HideSneakEntry84 *entry = &D_8010C8A8_hide_and_sneak[obj->work[1]];
+// For a caught hider, run off the screen. Returns 0 if the hider is still free.
+s8 hideAndSneak_HiderCaughtRun(omObjData *obj) {
+    HideSneakEntry84 *entry = &hideAndSneak_Hiders[obj->work[1]];
 
     if (entry->unk04 == 0) {
         return 0;
@@ -1771,19 +1522,19 @@ s8 func_80109BF4_hide_and_sneak(omObjData *obj) {
     if (entry->unk04 == 2) {
         return 1;
     }
-    func_80107B30_hide_and_sneak(obj);
-    if (entry->unk0C != 0) {
-        entry->unk0C--;
+    hideAndSneak_StepSe(obj);
+    if (entry->timer != 0) {
+        entry->timer--;
     } else {
-        if (entry->unk16 == 0) {
-            entry->unk16++;
+        if (entry->sePlayed == 0) {
+            entry->sePlayed++;
             CharFXPlayPlayer(0x286, (s16)obj->work[0]);
         }
         if (abs((s32)obj->trans.x) > 1000) {
             entry->unk04 = 2;
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[1], 4, 4);
-            D_8010E1A9_hide_and_sneak[obj->work[1]] = 0;
+            hideAndSneak_CaughtOnScreen[obj->work[1]] = 0;
             return 1;
         }
         if (obj->trans.x < 0.0f) {
@@ -1798,64 +1549,65 @@ s8 func_80109BF4_hide_and_sneak(omObjData *obj) {
     return 1;
 }
 
-void func_80109D88_hide_and_sneak(omObjData *obj) {
+// Run a hider through the round: wander, hide, be found or stay hidden.
+void hideAndSneak_HiderUpdate(omObjData *obj) {
     s8 idx = obj->work[1];
-    HideSneakEntry84 *entry = &D_8010C8A8_hide_and_sneak[idx];
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[idx];
+    HideSneakEntry84 *entry = &hideAndSneak_Hiders[idx];
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[idx];
     s8 slot;
 
-    if (func_80109BF4_hide_and_sneak(obj) != 0) {
+    if (hideAndSneak_HiderCaughtRun(obj) != 0) {
         return;
     }
-    if (D_8010E180_hide_and_sneak != 2) {
-        if (D_8010E180_hide_and_sneak >= 5 && D_8010E1AD_hide_and_sneak != 3) {
-            func_80107BD8_hide_and_sneak(obj, 4);
+    if (hideAndSneak_GamePhase != 2) {
+        if (hideAndSneak_GamePhase >= 5 && hideAndSneak_CaughtCount != 3) {
+            hideAndSneak_HiderMotionSet(obj, 4);
         }
         return;
     }
-    switch (D_8010C780_hide_and_sneak) {
+    switch (hideAndSneak_RoundState) {
         case 0:
             entry->unk08 = -1;
             entry->unk0A = 0;
-            entry->unk0C = 0;
-            entry->unk0E = -1;
-            entry->unk10 = 0;
+            entry->timer = 0;
+            entry->returnOrder = -1;
+            entry->returning = 0;
             entry->unk12 = 0;
-            D_8010C781_hide_and_sneak = func_801064F4_hide_and_sneak(6);
-            D_8010E1B1_hide_and_sneak = 0;
-            D_8010E181_hide_and_sneak = 0;
+            hideAndSneak_CaughtOrderNo = hideAndSneak_Rand(6);
+            hideAndSneak_ReturnOrderCount = 0;
+            hideAndSneak_ReturnedCount = 0;
             state->unk0 = 0;
-            state->unk2 = func_801064F4_hide_and_sneak(2);
-            state->unk3 = 0;
-            D_8010E1A9_hide_and_sneak[idx] = 0;
+            state->paceDir = hideAndSneak_Rand(2);
+            state->paceStep = 0;
+            hideAndSneak_CaughtOnScreen[idx] = 0;
             break;
         case 1:
-            func_80107BD8_hide_and_sneak(obj, 1);
-            func_80108BE0_hide_and_sneak(obj);
-            func_80109688_hide_and_sneak(obj);
+            hideAndSneak_HiderMotionSet(obj, 1);
+            hideAndSneak_HiderWander(obj);
+            hideAndSneak_HiderSpotChoose(obj);
             break;
         case 2:
-            func_80108BE0_hide_and_sneak(obj);
+            hideAndSneak_HiderWander(obj);
             break;
         case 3:
             if (entry->unk08 == -1) {
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
-                func_80107BD8_hide_and_sneak(obj, 2);
-                obj->trans.x = D_8010C3CC_hide_and_sneak[D_8010C3B8_hide_and_sneak[D_8010C781_hide_and_sneak][idx]];
-                obj->trans.z = D_8010C3D8_hide_and_sneak[D_8010C3B8_hide_and_sneak[D_8010C781_hide_and_sneak][idx]];
+                hideAndSneak_HiderMotionSet(obj, 2);
+                obj->trans.x = hideAndSneak_CaughtPosX[hideAndSneak_CaughtOrderTbl[hideAndSneak_CaughtOrderNo][idx]];
+                obj->trans.z = hideAndSneak_CaughtPosZ[hideAndSneak_CaughtOrderTbl[hideAndSneak_CaughtOrderNo][idx]];
                 obj->rot.y = 0.0f;
-                entry->unk0C = 45;
+                entry->timer = 45;
                 entry->unk04 = 1;
-                D_8010E1A9_hide_and_sneak[idx] = 1;
-                D_8010E1AD_hide_and_sneak++;
+                hideAndSneak_CaughtOnScreen[idx] = 1;
+                hideAndSneak_CaughtCount++;
             } else {
                 slot = entry->unk08;
-                state->unk4 = slot;
-                obj->trans.x = D_8010C404_hide_and_sneak[D_8010E188_hide_and_sneak[slot].active - 1]
-                                                        [D_8010E188_hide_and_sneak[slot].members[idx]] +
-                               D_8010C3E4_hide_and_sneak[slot];
-                obj->trans.z = D_8010C3F4_hide_and_sneak[slot];
-                func_80107BD8_hide_and_sneak(obj, 3);
+                state->spot = slot;
+                obj->trans.x = hideAndSneak_SpotMemberOffsets[hideAndSneak_SpotMembers[slot].active - 1]
+                                                        [hideAndSneak_SpotMembers[slot].members[idx]] +
+                               hideAndSneak_SpotPosX[slot];
+                obj->trans.z = hideAndSneak_SpotPosZ[slot];
+                hideAndSneak_HiderMotionSet(obj, 3);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
                 obj->rot.y = 0.0f;
@@ -1863,45 +1615,46 @@ void func_80109D88_hide_and_sneak(omObjData *obj) {
             break;
         case 4:
             Hu3DModelAttrChange(obj->model[0], 4, 0);
-            if (entry->unk08 == D_8010E17C_hide_and_sneak) {
-                if (entry->unk0C == 40) {
+            if (entry->unk08 == hideAndSneak_ChosenSpot) {
+                if (entry->timer == 40) {
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 }
-                if (entry->unk0C == 60) {
+                if (entry->timer == 60) {
                     CharFXPlayPlayer(0x286, obj->work[0]);
-                    entry->unk16++;
+                    entry->sePlayed++;
                     if (!(GwPlayer[obj->work[0]].stat & 1)) {
                         omVibrate(obj->work[0], 10, 0, 10);
                     }
                 }
-                if (entry->unk0C == 80) {
-                    func_80107BD8_hide_and_sneak(obj, 2);
-                    entry->unk0C = 0;
+                if (entry->timer == 80) {
+                    hideAndSneak_HiderMotionSet(obj, 2);
+                    entry->timer = 0;
                     entry->unk04 = 1;
-                    D_8010E1A9_hide_and_sneak[idx] = 1;
-                    D_8010E1AD_hide_and_sneak++;
+                    hideAndSneak_CaughtOnScreen[idx] = 1;
+                    hideAndSneak_CaughtCount++;
                 } else {
-                    entry->unk0C++;
+                    entry->timer++;
                 }
             } else {
-                func_80107BD8_hide_and_sneak(obj, 0);
+                hideAndSneak_HiderMotionSet(obj, 0);
             }
             break;
         case 5:
-            D_8010E170_hide_and_sneak |= 2;
+            hideAndSneak_DoneFlags |= 2;
             break;
         case 6:
         case 7:
             break;
     }
-    if (entry->unk10 != 0) {
-        func_80109870_hide_and_sneak(obj);
+    if (entry->returning != 0) {
+        hideAndSneak_HiderReturn(obj);
     }
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
-void func_8010A1CC_hide_and_sneak(omObjData *obj) {
-    HideSneakPlayerState *state = &D_8010C788_hide_and_sneak[obj->work[1]];
+// Load a hider's model and motions and put it in its starting place.
+void hideAndSneak_HiderInit(omObjData *obj) {
+    HideSneakPlayerState *state = &hideAndSneak_HiderAi[obj->work[1]];
     u16 chr = GwPlayer[obj->work[0]].chr;
 
     obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
@@ -1930,20 +1683,21 @@ void func_8010A1CC_hide_and_sneak(omObjData *obj) {
     obj->trans.z = -300.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_80106548_hide_and_sneak(obj, 0, 2);
+    hideAndSneak_MotionSet(obj, 0, 2);
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
     state->unk0 = 0;
-    state->unk1 = 0;
-    state->unk2 = func_801064F4_hide_and_sneak(2);
-    state->unk3 = 0;
-    state->unk4 = 0;
-    state->unk5 = 0;
+    state->runStep = 0;
+    state->paceDir = hideAndSneak_Rand(2);
+    state->paceStep = 0;
+    state->spot = 0;
+    state->targetSpot = 0;
     obj->work[3] = GwPlayer[obj->work[0]].pad;
-    obj->func = func_80109D88_hide_and_sneak;
+    obj->func = hideAndSneak_HiderUpdate;
 }
 
-void func_8010A48C_hide_and_sneak(void) {
+// Create the three hiders in shuffled starting places.
+void hideAndSneak_HidersCreate(void) {
     s8 list[3];
     HideSneakEntry84 *entry;
     omObjData *obj;
@@ -1972,13 +1726,13 @@ void func_8010A48C_hide_and_sneak(void) {
                     player = 3;
                     break;
             }
-            entry = &D_8010C8A8_hide_and_sneak[count];
-            obj = omAddObj(0x258, 3, 6, -1, func_8010A1CC_hide_and_sneak);
+            entry = &hideAndSneak_Hiders[count];
+            obj = omAddObj(0x258, 3, 6, -1, hideAndSneak_HiderInit);
             obj->work[0] = player;
             entry->obj = obj;
-            D_8010E17D_hide_and_sneak[count] = obj->work[0];
-            D_8010E1AE_hide_and_sneak[count] = GwPlayer[obj->work[0]].chr;
-            index = func_801064F4_hide_and_sneak(3 - count);
+            hideAndSneak_HiderPlayers[count] = obj->work[0];
+            hideAndSneak_HiderChars[count] = GwPlayer[obj->work[0]].chr;
+            index = hideAndSneak_Rand(3 - count);
             obj->work[1] = list[index];
             list[index] = -1;
             for (j = 1; j < 3 - count; j++) {
@@ -1992,36 +1746,39 @@ void func_8010A48C_hide_and_sneak(void) {
     }
 }
 
-void func_8010A6BC_hide_and_sneak(omObjData *obj) {
-    HideSneakEntry84 *entry = &D_8010CA34_hide_and_sneak[obj->work[0]];
+// Show a spot's cover at its current texture scroll.
+void hideAndSneak_SpotScrollApply(omObjData *obj) {
+    HideSneakEntry84 *entry = &hideAndSneak_Spots[obj->work[0]];
 
-    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->unk04, 0x60, 0x40, D_8010C47C_hide_and_sneak[obj->work[0]], 0);
-    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->unk04, 0x60, 0x40, D_8010C48C_hide_and_sneak[obj->work[0]], 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->unk04, 0x60, 0x40, hideAndSneak_SpotScrollArg0[obj->work[0]], 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], 0, entry->unk04, 0x60, 0x40, hideAndSneak_SpotScrollArg1[obj->work[0]], 0);
 }
 
-s8 func_8010A7A4_hide_and_sneak(void) {
+// Returns 1 when every spot still in play is covered.
+s8 hideAndSneak_SpotsCoveredCheck(void) {
     s8 i = 0;
     s8 empty = 0;
     s8 found = 0;
-    HideSneakEntry84 *entries = D_8010CA34_hide_and_sneak;
+    HideSneakEntry84 *entries = hideAndSneak_Spots;
 
     for (; i < 4; i++) {
         if (entries[i].unk04 == 0) {
             empty++;
         }
-        if (D_8010E182_hide_and_sneak[i] != 0) {
+        if (hideAndSneak_SpotInPlay[i] != 0) {
             found++;
         }
     }
     return empty == found;
 }
 
-s8 func_8010A824_hide_and_sneak(void) {
+// Returns 1 when all four spots are open.
+s8 hideAndSneak_SpotsOpenCheck(void) {
     s8 i;
     s8 count;
     HideSneakEntry84 *entries;
 
-    for (i = 0, count = 0, entries = D_8010CA34_hide_and_sneak; i < 4; i++) {
+    for (i = 0, count = 0, entries = hideAndSneak_Spots; i < 4; i++) {
         if (entries[i].unk04 == -0x40) {
             count++;
         }
@@ -2029,23 +1786,24 @@ s8 func_8010A824_hide_and_sneak(void) {
     return count == 4;
 }
 
-void func_8010A88C_hide_and_sneak(omObjData *obj) {
+// Open the chosen spot, open all of them, or cover the remaining ones again.
+void hideAndSneak_SpotUpdate(omObjData *obj) {
     s8 i = obj->work[0];
-    HideSneakEntry84 *entry = &D_8010CA34_hide_and_sneak[i];
+    HideSneakEntry84 *entry = &hideAndSneak_Spots[i];
 
-    switch (D_8010E1B3_hide_and_sneak) {
+    switch (hideAndSneak_SpotCoverMode) {
         case 1:
-            if (i == D_8010E17C_hide_and_sneak) {
-                if (entry->unk16 == 0) {
+            if (i == hideAndSneak_ChosenSpot) {
+                if (entry->sePlayed == 0) {
                     HuAudFXPlay(0x32C);
-                    entry->unk16++;
+                    entry->sePlayed++;
                 }
                 if (entry->unk04 <= -0x40) {
                     entry->unk04 = -0x40;
-                    D_8010E182_hide_and_sneak[i] = 0;
-                    D_8010C760_hide_and_sneak[i].flag = 1;
+                    hideAndSneak_SpotInPlay[i] = 0;
+                    hideAndSneak_Icons[i].hidden = 1;
                     if (++entry->unk08 > 20) {
-                        D_8010E1B3_hide_and_sneak = 2;
+                        hideAndSneak_SpotCoverMode = 2;
                     }
                 } else if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
                     entry->unk04 -= 4;
@@ -2053,9 +1811,9 @@ void func_8010A88C_hide_and_sneak(omObjData *obj) {
             }
             break;
         case 2:
-            if (D_8010E1AC_hide_and_sneak == 0) {
+            if (hideAndSneak_CoverSeState == 0) {
                 HuAudFXPlay(0x327);
-                D_8010E1AC_hide_and_sneak = 1;
+                hideAndSneak_CoverSeState = 1;
             }
             if (entry->unk04 > -0x40) {
                 if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
@@ -2066,11 +1824,11 @@ void func_8010A88C_hide_and_sneak(omObjData *obj) {
             }
             break;
         case 3:
-            if (D_8010E1AC_hide_and_sneak != 0) {
+            if (hideAndSneak_CoverSeState != 0) {
                 HuAudFXPlay(0x327);
-                D_8010E1AC_hide_and_sneak = 0;
+                hideAndSneak_CoverSeState = 0;
             }
-            if (D_8010E182_hide_and_sneak[i] != 0) {
+            if (hideAndSneak_SpotInPlay[i] != 0) {
                 if (entry->unk04 < 0) {
                     if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
                         entry->unk04 += 4;
@@ -2081,23 +1839,24 @@ void func_8010A88C_hide_and_sneak(omObjData *obj) {
             }
             break;
     }
-    switch (D_8010C780_hide_and_sneak) {
+    switch (hideAndSneak_RoundState) {
         case 0:
         case 1:
         case 4:
         case 5:
         case 6:
         case 7:
-            func_8010A6BC_hide_and_sneak(obj);
+            hideAndSneak_SpotScrollApply(obj);
             break;
     }
 }
 
-void func_8010AAC8_hide_and_sneak(omObjData *obj) {
+// Load a hiding spot's model, starting open.
+void hideAndSneak_SpotInit(omObjData *obj) {
     s8 i = obj->work[0];
-    HideSneakEntry84 *entry = &D_8010CA34_hide_and_sneak[i];
+    HideSneakEntry84 *entry = &hideAndSneak_Spots[i];
 
-    obj->model[0] = ModelRead3(D_8010C474_hide_and_sneak[i] | 0x270000, 0x1689);
+    obj->model[0] = ModelRead3(hideAndSneak_SpotModelFiles[i] | 0x270000, 0x1689);
     obj->trans.z = -10.0f;
     if (i == 1) {
         obj->trans.x = -10.0f;
@@ -2105,33 +1864,30 @@ void func_8010AAC8_hide_and_sneak(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelVtxBufferCopy(obj->model[0]);
     entry->unk04 = -0x40;
-    func_8010A6BC_hide_and_sneak(obj);
-    D_8010E182_hide_and_sneak[i] = 1;
+    hideAndSneak_SpotScrollApply(obj);
+    hideAndSneak_SpotInPlay[i] = 1;
     Hu3DModelCameraSet(obj->model[0], 1);
-    obj->func = func_8010A88C_hide_and_sneak;
+    obj->func = hideAndSneak_SpotUpdate;
 }
 
-void func_8010ABC8_hide_and_sneak(void) {
+// Create the four hiding spots.
+void hideAndSneak_SpotsCreate(void) {
     omObjData *obj;
     HideSneakEntry84 *entry;
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        entry = &D_8010CA34_hide_and_sneak[i];
-        obj = omAddObj(0x320, 2, 1, -1, func_8010AAC8_hide_and_sneak);
+        entry = &hideAndSneak_Spots[i];
+        obj = omAddObj(0x320, 2, 1, -1, hideAndSneak_SpotInit);
         obj->work[0] = i;
         entry->obj = obj;
         omSetStatBit(obj, 0xA0);
     }
 }
 
-typedef struct HideSneakFade {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 alpha;
-} HideSneakFade; // sizeof 0x08
-
-void func_8010AC78_hide_and_sneak(void) {
-    HideSneakFade *fade = (HideSneakFade *)&D_8010CE54_hide_and_sneak;
+// Raise the icons' alpha.
+void hideAndSneak_IconFadeIn(void) {
+    HideSneakFade *fade = (HideSneakFade *)&hideAndSneak_IconObj;
 
     if (fade->alpha < 255) {
         fade->alpha += 26;
@@ -2140,59 +1896,65 @@ void func_8010AC78_hide_and_sneak(void) {
     }
 }
 
-void func_8010ACB8_hide_and_sneak(void) {
-    D_8010CE58_hide_and_sneak = 0;
+// Make the icons invisible.
+void hideAndSneak_IconFadeReset(void) {
+    hideAndSneak_IconAlpha = 0;
 }
 
-void func_8010ACC4_hide_and_sneak(Gfx **gfxp, s32 arg1, s32 arg2) {
+// Draw an icon for each spot still in play.
+void hideAndSneak_IconDraw(Gfx **gfxp, s32 arg1, s32 arg2) {
     Gfx *gfx;
     s8 i;
 
-    if (D_8010CE58_hide_and_sneak < 255) {
-        gfxp = func_80105C98_hide_and_sneak(gfxp);
-        gfxp = func_80105D64_hide_and_sneak(gfxp, D_8010CE58_hide_and_sneak);
-        if (D_8010CE58_hide_and_sneak == 0) {
+    if (hideAndSneak_IconAlpha < 255) {
+        gfxp = hideAndSneak_DrawModeXluSet(gfxp);
+        gfxp = hideAndSneak_DrawAlphaSet(gfxp, hideAndSneak_IconAlpha);
+        if (hideAndSneak_IconAlpha == 0) {
             return;
         }
     } else {
-        gfxp = func_80105BB4_hide_and_sneak(gfxp);
+        gfxp = hideAndSneak_DrawModeOpaqueSet(gfxp);
     }
     gfx = *gfxp;
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
     for (i = 0; i < 4; i++) {
-        if (D_8010C760_hide_and_sneak[i].flag == 0) {
-            gDPLoadTLUT_pal16(gfx++, 0, D_8010E198_hide_and_sneak[i]->unk0C);
-            gDPLoadTextureTile_4b(gfx++, D_8010E198_hide_and_sneak[i]->unk08, G_IM_FMT_CI, 32, 32, 0, 0, 32, 32, 0, 0, 0, 0, 0, 0, 0);
+        if (hideAndSneak_Icons[i].hidden == 0) {
+            gDPLoadTLUT_pal16(gfx++, 0, hideAndSneak_IconSprites[i]->unk0C);
+            gDPLoadTextureTile_4b(gfx++, hideAndSneak_IconSprites[i]->unk08, G_IM_FMT_CI, 32, 32, 0, 0, 32, 32, 0, 0, 0, 0, 0, 0, 0);
             gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, 32 << 2, 32 << 2);
-            gSPTextureRectangle(gfx++, D_8010C760_hide_and_sneak[i].x << 2, D_8010C760_hide_and_sneak[i].y << 2, (D_8010C760_hide_and_sneak[i].x + 32) << 2, (D_8010C760_hide_and_sneak[i].y + 32) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
+            gSPTextureRectangle(gfx++, hideAndSneak_Icons[i].x << 2, hideAndSneak_Icons[i].y << 2, (hideAndSneak_Icons[i].x + 32) << 2, (hideAndSneak_Icons[i].y + 32) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
         }
     }
     *gfxp = gfx;
 }
 
-void func_8010AF98_hide_and_sneak(void) {
+// Does nothing.
+void hideAndSneak_IconWait(void) {
 }
 
-void func_8010AFA0_hide_and_sneak(omObjData *obj) {
+// Load the four spot icons and set up their drawing.
+void hideAndSneak_IconInit(omObjData *obj) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        D_8010C760_hide_and_sneak[i].sprite = espFileLoad(D_8010C49C_hide_and_sneak[i] | 0x270000);
-        D_8010C760_hide_and_sneak[i].x = D_8010C4A4_hide_and_sneak[i][0];
-        D_8010C760_hide_and_sneak[i].y = D_8010C4A4_hide_and_sneak[i][1];
-        D_8010C760_hide_and_sneak[i].flag = 0;
-        D_8010E198_hide_and_sneak[i] = HuSprResGet(D_8010C760_hide_and_sneak[i].sprite);
+        hideAndSneak_Icons[i].sprite = espFileLoad(hideAndSneak_IconFiles[i] | 0x270000);
+        hideAndSneak_Icons[i].x = hideAndSneak_IconPos[i][0];
+        hideAndSneak_Icons[i].y = hideAndSneak_IconPos[i][1];
+        hideAndSneak_Icons[i].hidden = 0;
+        hideAndSneak_IconSprites[i] = HuSprResGet(hideAndSneak_Icons[i].sprite);
     }
-    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_8010ACC4_hide_and_sneak, 2), 1);
-    obj->func = (void (*)(omObjData *))func_8010AF98_hide_and_sneak;
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, hideAndSneak_IconDraw, 2), 1);
+    obj->func = (void (*)(omObjData *))hideAndSneak_IconWait;
 }
 
-void func_8010B0D0_hide_and_sneak(void) {
-    D_8010CE54_hide_and_sneak = omAddObj(1000, 2, 1, -1, func_8010AFA0_hide_and_sneak);
-    omSetStatBit(D_8010CE54_hide_and_sneak, 0xA0);
+// Create the icon object.
+void hideAndSneak_IconsCreate(void) {
+    hideAndSneak_IconObj = omAddObj(1000, 2, 1, -1, hideAndSneak_IconInit);
+    omSetStatBit(hideAndSneak_IconObj, 0xA0);
 }
 
-void func_8010B118_hide_and_sneak(void) {
+// Shuffle which switch stands where, with the switches of spots still in play first.
+void hideAndSneak_SwitchesShuffle(void) {
     s8 list[4];
     HideAndSneakObjSlot84 *slot;
     s8 index;
@@ -2202,17 +1964,17 @@ void func_8010B118_hide_and_sneak(void) {
     s8 empty;
 
     for (i = 0, count = 0, empty = 0; i < 4; i++) {
-        if (D_8010E182_hide_and_sneak[i] != 0) {
+        if (hideAndSneak_SpotInPlay[i] != 0) {
             list[count] = i;
             count++;
         } else {
-            D_8010E175_hide_and_sneak[3 - empty] = i;
+            hideAndSneak_SwitchOrder[3 - empty] = i;
             empty++;
         }
     }
     for (i = 0; i < count; i++) {
-        index = func_801064F4_hide_and_sneak(count - i);
-        D_8010E175_hide_and_sneak[i] = list[index];
+        index = hideAndSneak_Rand(count - i);
+        hideAndSneak_SwitchOrder[i] = list[index];
         list[index] = -1;
         for (j = 1; j < count - i; j++) {
             if (list[j - 1] == -1) {
@@ -2222,18 +1984,19 @@ void func_8010B118_hide_and_sneak(void) {
         }
     }
     for (i = 0; i < 4; i++) {
-        slot = &D_8010CC44_hide_and_sneak[(s8)D_8010E175_hide_and_sneak[i]];
-        slot->obj->trans.x = D_8010C370_hide_and_sneak[D_8010C782_hide_and_sneak][i];
+        slot = &hideAndSneak_Switches[(s8)hideAndSneak_SwitchOrder[i]];
+        slot->obj->trans.x = hideAndSneak_SwitchPosX[hideAndSneak_SpotsLeft][i];
     }
 }
 
-void func_8010B33C_hide_and_sneak(omObjData *obj) {
-    if (D_8010E180_hide_and_sneak >= 3) {
+// Lower the switch out of sight, or raise it for the seeker.
+void hideAndSneak_SwitchUpdate(omObjData *obj) {
+    if (hideAndSneak_GamePhase >= 3) {
         if (obj->trans.y > -160.0f) {
             obj->trans.y -= 4.0f;
         }
     } else {
-        switch (D_8010C780_hide_and_sneak) {
+        switch (hideAndSneak_RoundState) {
             case 1:
                 if (obj->trans.y > -160.0f) {
                     obj->trans.y -= 4.0f;
@@ -2248,30 +2011,29 @@ void func_8010B33C_hide_and_sneak(omObjData *obj) {
     }
 }
 
-const char D_8010C670_hide_and_sneak[] = "m206_09-kusa";
+const char hideAndSneak_NodeNameGrass0[] = "m206_09-kusa";
 
-const char D_8010C680_hide_and_sneak[] = "m206_09-kinokoie";
+const char hideAndSneak_NodeNameHouse0[] = "m206_09-kinokoie";
 
-const char D_8010C694_hide_and_sneak[] = "m206_09-ishi";
+const char hideAndSneak_NodeNameRock0[] = "m206_09-ishi";
 
-const char D_8010C6A4_hide_and_sneak[] = "m206_09-kirikabu";
+const char hideAndSneak_NodeNameStump0[] = "m206_09-kirikabu";
 
-const char D_8010C6B8_hide_and_sneak[] = "m206_09-kusa1";
+const char hideAndSneak_NodeNameGrass1[] = "m206_09-kusa1";
 
-const char D_8010C6C8_hide_and_sneak[] = "m206_09-kinokoie1";
+const char hideAndSneak_NodeNameHouse1[] = "m206_09-kinokoie1";
 
-const char D_8010C6DC_hide_and_sneak[] = "m206_09-ishi1";
+const char hideAndSneak_NodeNameRock1[] = "m206_09-ishi1";
 
-const char D_8010C6EC_hide_and_sneak[] = "m206_09-kirikabu1";
+const char hideAndSneak_NodeNameStump1[] = "m206_09-kirikabu1";
 
-extern s16 D_8010C4B4_hide_and_sneak[];
-
-void func_8010B410_hide_and_sneak(omObjData *obj) {
+// Load a switch with its spot's picture.
+void hideAndSneak_SwitchInit(omObjData *obj) {
     s32 index = (s8)obj->work[0];
     void *data;
 
     obj->model[0] = ModelRead3(0x27000D, 0x2A9);
-    data = DataRead(D_8010C4B4_hide_and_sneak[index] | 0x270000);
+    data = DataRead(hideAndSneak_SwitchPictureFiles[index] | 0x270000);
     HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "s206_004_DEF");
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
@@ -2282,52 +2044,54 @@ void func_8010B410_hide_and_sneak(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DMotionSpeedSet(obj->model[0], 0.0f);
     Hu3DModelCameraSet(obj->model[0], 2);
-    obj->func = func_8010B33C_hide_and_sneak;
+    obj->func = hideAndSneak_SwitchUpdate;
 }
 
-void func_8010B55C_hide_and_sneak(void) {
+// Create the four switches.
+void hideAndSneak_SwitchesCreate(void) {
     s8 i;
     HideAndSneakObjSlot84 *slot;
     omObjData *obj;
 
     for (i = 0; i < 4; i++) {
-        slot = &D_8010CC44_hide_and_sneak[i];
-        obj = omAddObj(0x384, 1, 1, -1, func_8010B410_hide_and_sneak);
+        slot = &hideAndSneak_Switches[i];
+        obj = omAddObj(0x384, 1, 1, -1, hideAndSneak_SwitchInit);
         obj->work[0] = i;
         slot->obj = obj;
     }
 }
 
-void func_8010B600_hide_and_sneak(void) {
-    omObjData *obj = D_8010C7A0_hide_and_sneak[0].obj;
+// Run one step of the round: timers, curtain and state changes.
+void hideAndSneak_RoundUpdate(void) {
+    omObjData *obj = hideAndSneak_StageWork[0].obj;
 
-    switch (D_8010C780_hide_and_sneak) {
+    switch (hideAndSneak_RoundState) {
         case 0:
-            if (func_8010A7A4_hide_and_sneak() != 0) {
+            if (hideAndSneak_SpotsCoveredCheck() != 0) {
                 GMesCreate(0x1A, 10, 160, 28);
-                D_8010E17A_hide_and_sneak = 151;
-                if (D_8010E174_hide_and_sneak != 0) {
+                hideAndSneak_PhaseTimer = 151;
+                if (hideAndSneak_RoundNo != 0) {
                     HuAudFXPlay(0x328);
                 }
-                D_8010E1AC_hide_and_sneak = 0;
-                D_8010C780_hide_and_sneak = 1;
+                hideAndSneak_CoverSeState = 0;
+                hideAndSneak_RoundState = 1;
             }
             break;
         case 1:
-            if (D_8010E17A_hide_and_sneak > 0) {
-                D_8010E17A_hide_and_sneak--;
-                GMesTimerValueSet((D_8010E17A_hide_and_sneak + 29) / 30);
-                func_8010AC78_hide_and_sneak();
+            if (hideAndSneak_PhaseTimer > 0) {
+                hideAndSneak_PhaseTimer--;
+                GMesTimerValueSet((hideAndSneak_PhaseTimer + 29) / 30);
+                hideAndSneak_IconFadeIn();
             } else {
                 GMesTimerEnd();
-                D_8010E17A_hide_and_sneak = 30;
+                hideAndSneak_PhaseTimer = 30;
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                func_80109578_hide_and_sneak();
-                func_801095DC_hide_and_sneak();
-                func_8010B118_hide_and_sneak();
-                D_8010E1B3_hide_and_sneak = 0;
-                D_8010C780_hide_and_sneak = 2;
+                hideAndSneak_SpotMembersClear();
+                hideAndSneak_SpotMembersSet();
+                hideAndSneak_SwitchesShuffle();
+                hideAndSneak_SpotCoverMode = 0;
+                hideAndSneak_RoundState = 2;
                 HuAudFXPlay(0x328);
             }
             break;
@@ -2335,14 +2099,14 @@ void func_8010B600_hide_and_sneak(void) {
             if ((s32)HmfModelData[obj->model[0]].unk40 >= 60) {
                 Hu3DMotionTimeSet(obj->model[0], 60.0f);
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
-                if (D_8010E17A_hide_and_sneak > 0) {
-                    D_8010E17A_hide_and_sneak--;
+                if (hideAndSneak_PhaseTimer > 0) {
+                    hideAndSneak_PhaseTimer--;
                 } else {
                     GMesCreate(0x1A, 10, 160, 28);
-                    D_8010E17A_hide_and_sneak = 301;
-                    func_8010ACB8_hide_and_sneak();
+                    hideAndSneak_PhaseTimer = 301;
+                    hideAndSneak_IconFadeReset();
                     Hu3DMotionSpeedSet(obj->model[0], -1.0f);
-                    D_8010C780_hide_and_sneak = 3;
+                    hideAndSneak_RoundState = 3;
                 }
             }
             break;
@@ -2352,22 +2116,22 @@ void func_8010B600_hide_and_sneak(void) {
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
-            if (D_8010E17A_hide_and_sneak > 0) {
-                D_8010E17A_hide_and_sneak--;
-                GMesTimerValueSet((D_8010E17A_hide_and_sneak + 29) / 30);
+            if (hideAndSneak_PhaseTimer > 0) {
+                hideAndSneak_PhaseTimer--;
+                GMesTimerValueSet((hideAndSneak_PhaseTimer + 29) / 30);
             } else {
                 GMesTimerEnd();
-                if (D_8010E174_hide_and_sneak == 2) {
+                if (hideAndSneak_RoundNo == 2) {
                     GMesCreate(0xF);
                     HuAudSeqFadeOut(100);
-                    D_8010E1B2_hide_and_sneak = 1;
+                    hideAndSneak_LastRoundEnd = 1;
                 }
-                D_8010C780_hide_and_sneak = 4;
+                hideAndSneak_RoundState = 4;
             }
-            if (D_8010E170_hide_and_sneak != 0) {
-                D_8010E170_hide_and_sneak = 0;
+            if (hideAndSneak_DoneFlags != 0) {
+                hideAndSneak_DoneFlags = 0;
                 GMesTimerEnd();
-                D_8010C780_hide_and_sneak = 4;
+                hideAndSneak_RoundState = 4;
             }
             break;
         case 4:
@@ -2376,28 +2140,28 @@ void func_8010B600_hide_and_sneak(void) {
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
-            if (D_8010E170_hide_and_sneak != 0 && func_8010A824_hide_and_sneak() != 0 && D_8010E1B3_hide_and_sneak == 2) {
-                D_8010E1B3_hide_and_sneak = 0;
-                D_8010E170_hide_and_sneak = 0;
-                D_8010C780_hide_and_sneak = 5;
+            if (hideAndSneak_DoneFlags != 0 && hideAndSneak_SpotsOpenCheck() != 0 && hideAndSneak_SpotCoverMode == 2) {
+                hideAndSneak_SpotCoverMode = 0;
+                hideAndSneak_DoneFlags = 0;
+                hideAndSneak_RoundState = 5;
             }
             break;
         case 5:
-            if (D_8010E1AD_hide_and_sneak == 3) {
-                D_8010E174_hide_and_sneak = 2;
-                D_8010E170_hide_and_sneak |= 2;
+            if (hideAndSneak_CaughtCount == 3) {
+                hideAndSneak_RoundNo = 2;
+                hideAndSneak_DoneFlags |= 2;
             }
-            if (D_8010E170_hide_and_sneak == 3) {
-                D_8010E170_hide_and_sneak = 0;
-                if (D_8010E174_hide_and_sneak < 2) {
-                    D_8010E17A_hide_and_sneak = 20;
+            if (hideAndSneak_DoneFlags == 3) {
+                hideAndSneak_DoneFlags = 0;
+                if (hideAndSneak_RoundNo < 2) {
+                    hideAndSneak_PhaseTimer = 20;
                 } else {
-                    D_8010E17A_hide_and_sneak = 0;
+                    hideAndSneak_PhaseTimer = 0;
                 }
-                if (D_8010E17C_hide_and_sneak != -1) {
-                    D_8010C782_hide_and_sneak--;
+                if (hideAndSneak_ChosenSpot != -1) {
+                    hideAndSneak_SpotsLeft--;
                 }
-                D_8010C780_hide_and_sneak = 6;
+                hideAndSneak_RoundState = 6;
             }
             break;
         case 6:
@@ -2406,19 +2170,19 @@ void func_8010B600_hide_and_sneak(void) {
                 Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
-            if (D_8010E17A_hide_and_sneak > 0) {
-                D_8010E17A_hide_and_sneak--;
+            if (hideAndSneak_PhaseTimer > 0) {
+                hideAndSneak_PhaseTimer--;
             } else {
                 GMesTimerEnd();
-                if (D_8010E1A9_hide_and_sneak[0] == 0 && D_8010E1A9_hide_and_sneak[1] == 0 &&
-                    D_8010E1A9_hide_and_sneak[2] == 0) {
-                    D_8010E174_hide_and_sneak++;
-                    if (D_8010E174_hide_and_sneak == 3) {
-                        D_8010C780_hide_and_sneak = 7;
-                        D_8010E1B3_hide_and_sneak = 2;
+                if (hideAndSneak_CaughtOnScreen[0] == 0 && hideAndSneak_CaughtOnScreen[1] == 0 &&
+                    hideAndSneak_CaughtOnScreen[2] == 0) {
+                    hideAndSneak_RoundNo++;
+                    if (hideAndSneak_RoundNo == 3) {
+                        hideAndSneak_RoundState = 7;
+                        hideAndSneak_SpotCoverMode = 2;
                     } else {
-                        D_8010C780_hide_and_sneak = 0;
-                        D_8010E1B3_hide_and_sneak = 3;
+                        hideAndSneak_RoundState = 0;
+                        hideAndSneak_SpotCoverMode = 3;
                     }
                 }
             }
@@ -2428,11 +2192,12 @@ void func_8010B600_hide_and_sneak(void) {
     }
 }
 
-void func_8010BBBC_hide_and_sneak(void) {
+// Set both cameras, once.
+void hideAndSneak_CameraInit(void) {
     u32 i;
 
-    if (D_8010C4BC_hide_and_sneak == 0) {
-        D_8010C4BC_hide_and_sneak = 1;
+    if (hideAndSneak_CameraSet == 0) {
+        hideAndSneak_CameraSet = 1;
         for (i = 0; i < 2; i++) {
             CZoomM[i] = 2695.0789f;
             CRotM[i].x = 340.1531f;
@@ -2445,117 +2210,124 @@ void func_8010BBBC_hide_and_sneak(void) {
     }
 }
 
-void func_8010BC8C_hide_and_sneak(void) {
+// Leave the minigame.
+void hideAndSneak_Exit(void) {
     osViBlack(0U);
     omOvlReturnEx(1);
 }
 
-void func_8010BCB0_hide_and_sneak(omObjData *obj) {
+// Wait for the wipe, then leave.
+void hideAndSneak_ExitWait(omObjData *obj) {
     if (WipeStatGet() == 0) {
-        obj->func = func_8010BC8C_hide_and_sneak;
+        obj->func = hideAndSneak_Exit;
     }
 }
 
-void func_8010BCE8_hide_and_sneak(omObjData *obj) {
+// When practice is quit, fade out and leave.
+void hideAndSneak_QuitCheck(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
-        obj->func = func_8010BCB0_hide_and_sneak;
+        obj->func = hideAndSneak_ExitWait;
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
     }
 }
 
-void func_8010BD40_hide_and_sneak(omObjData *obj) {
+// Start message, rounds, finish message, winner and coins.
+void hideAndSneak_GameMain(omObjData *obj) {
     s32 no;
 
-    switch (D_8010E180_hide_and_sneak) {
+    switch (hideAndSneak_GamePhase) {
         case 0:
             GMesCreate(4);
-            D_8010E180_hide_and_sneak = 1;
-            D_8010E172_hide_and_sneak = 0;
+            hideAndSneak_GamePhase = 1;
+            hideAndSneak_StartTimer = 0;
             HuAudFXPlay(0x327);
             break;
         case 1:
             if (GMesStatGet() == 0) {
-                D_8010E180_hide_and_sneak = 2;
-                D_8010C780_hide_and_sneak = 0;
+                hideAndSneak_GamePhase = 2;
+                hideAndSneak_RoundState = 0;
             }
-            if (++D_8010E172_hide_and_sneak == 0x40) {
+            if (++hideAndSneak_StartTimer == 0x40) {
                 HuAudSeqPlay(0x31);
             }
             break;
         case 2:
-            func_8010B600_hide_and_sneak();
-            if (D_8010C780_hide_and_sneak == 7) {
-                if (D_8010E1B2_hide_and_sneak == 0) {
+            hideAndSneak_RoundUpdate();
+            if (hideAndSneak_RoundState == 7) {
+                if (hideAndSneak_LastRoundEnd == 0) {
                     GMesCreate(0xF);
                     HuAudSeqFadeOut(120);
                 }
-                D_8010E180_hide_and_sneak = 3;
+                hideAndSneak_GamePhase = 3;
             }
             break;
         case 3:
             if (GMesStatGet() == 0) {
-                D_8010E180_hide_and_sneak = 4;
-                D_8010E17A_hide_and_sneak = 0;
+                hideAndSneak_GamePhase = 4;
+                hideAndSneak_PhaseTimer = 0;
             }
             break;
         case 4:
-            if (++D_8010E17A_hide_and_sneak >= 16) {
-                D_8010E180_hide_and_sneak = 5;
+            if (++hideAndSneak_PhaseTimer >= 16) {
+                hideAndSneak_GamePhase = 5;
             }
             break;
         case 5:
-            if (D_8010E1AD_hide_and_sneak == 3) {
-                GMesCreate(0x16, (s8)D_8010E186_hide_and_sneak);
-                no = D_8010E1A8_hide_and_sneak;
+            if (hideAndSneak_CaughtCount == 3) {
+                GMesCreate(0x16, (s8)hideAndSneak_SeekerChar);
+                no = hideAndSneak_SeekerPlayer;
                 GwPlayer[no].bonusCoin = 10;
                 HuAudSeqPlay(0x65);
             } else {
-                GMesCreate(0x22, D_8010E1AE_hide_and_sneak[0], D_8010E1AE_hide_and_sneak[1], D_8010E1AE_hide_and_sneak[2]);
-                no = D_8010E17D_hide_and_sneak[0];
+                GMesCreate(0x22, hideAndSneak_HiderChars[0], hideAndSneak_HiderChars[1], hideAndSneak_HiderChars[2]);
+                no = hideAndSneak_HiderPlayers[0];
                 GwPlayer[no].bonusCoin = 10;
-                GwPlayer[D_8010E17D_hide_and_sneak[1]].bonusCoin = 10;
-                GwPlayer[D_8010E17D_hide_and_sneak[2]].bonusCoin = 10;
+                GwPlayer[hideAndSneak_HiderPlayers[1]].bonusCoin = 10;
+                GwPlayer[hideAndSneak_HiderPlayers[2]].bonusCoin = 10;
                 HuAudSeqPlay(0x66);
             }
-            D_8010E17A_hide_and_sneak = 15;
-            D_8010E180_hide_and_sneak = 6;
+            hideAndSneak_PhaseTimer = 15;
+            hideAndSneak_GamePhase = 6;
             break;
         case 6:
-            if (GMesStatGet() == 0 && --D_8010E17A_hide_and_sneak <= 0) {
+            if (GMesStatGet() == 0 && --hideAndSneak_PhaseTimer <= 0) {
                 WipeCreateOut(0, 20);
-                obj->func = func_8010BCB0_hide_and_sneak;
+                obj->func = hideAndSneak_ExitWait;
             }
             break;
     }
 }
 
-void func_8010BFE8_hide_and_sneak(omObjData *obj) {
-    D_8010E180_hide_and_sneak = 0;
-    D_8010E170_hide_and_sneak = 0;
-    D_8010E17A_hide_and_sneak = 0;
-    D_8010E174_hide_and_sneak = 0;
-    D_8010E1B3_hide_and_sneak = 3;
-    D_8010E1AD_hide_and_sneak = 0;
-    D_8010E1B2_hide_and_sneak = 0;
-    D_8010C782_hide_and_sneak = 4;
-    D_8010E1AC_hide_and_sneak = 0;
-    func_8010BBBC_hide_and_sneak();
-    func_80106960_hide_and_sneak();
-    func_801078E4_hide_and_sneak();
-    func_8010A48C_hide_and_sneak();
-    func_8010ABC8_hide_and_sneak();
-    func_8010B55C_hide_and_sneak();
-    func_8010B0D0_hide_and_sneak();
+// Reset the game values, create everything and fade in.
+void hideAndSneak_GameInit(omObjData *obj) {
+    hideAndSneak_GamePhase = 0;
+    hideAndSneak_DoneFlags = 0;
+    hideAndSneak_PhaseTimer = 0;
+    hideAndSneak_RoundNo = 0;
+    hideAndSneak_SpotCoverMode = 3;
+    hideAndSneak_CaughtCount = 0;
+    hideAndSneak_LastRoundEnd = 0;
+    hideAndSneak_SpotsLeft = 4;
+    hideAndSneak_CoverSeState = 0;
+    hideAndSneak_CameraInit();
+    hideAndSneak_StageCreate();
+    hideAndSneak_SeekerCreate();
+    hideAndSneak_HidersCreate();
+    hideAndSneak_SpotsCreate();
+    hideAndSneak_SwitchesCreate();
+    hideAndSneak_IconsCreate();
     WipeCreateIn(0xFF, 16);
-    obj->func = func_8010BD40_hide_and_sneak;
+    obj->func = hideAndSneak_GameMain;
 }
 
-void func_8010C0A4_hide_and_sneak(void) {
+// Does nothing. Nothing in this overlay calls it.
+void hideAndSneak_Stub(void) {
 }
 
-void func_8010C0AC_hide_and_sneak(void) {
+// Set up the two screen views.
+void hideAndSneak_ViewInit(void) {
     omObjData *obj;
     s32 i;
 
@@ -2565,18 +2337,19 @@ void func_8010C0AC_hide_and_sneak(void) {
     omCameraInit(2);
     omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
-        ScissorSet(i, D_8010C4C0_hide_and_sneak[i].scissor[0], D_8010C4C0_hide_and_sneak[i].scissor[1], D_8010C4C0_hide_and_sneak[i].scissor[2], D_8010C4C0_hide_and_sneak[i].scissor[3]);
-        ViewportSet(i, D_8010C4C0_hide_and_sneak[i].viewport[0], D_8010C4C0_hide_and_sneak[i].viewport[1], D_8010C4C0_hide_and_sneak[i].viewport[2], D_8010C4C0_hide_and_sneak[i].viewport[3], D_8010C4C0_hide_and_sneak[i].viewport[4], D_8010C4C0_hide_and_sneak[i].viewport[5]);
-        Hu3DCamSetPerspective(i, D_8010C4C0_hide_and_sneak[i].fov, 80.0f, 8000.0f);
+        ScissorSet(i, hideAndSneak_ViewDefs[i].scissor[0], hideAndSneak_ViewDefs[i].scissor[1], hideAndSneak_ViewDefs[i].scissor[2], hideAndSneak_ViewDefs[i].scissor[3]);
+        ViewportSet(i, hideAndSneak_ViewDefs[i].viewport[0], hideAndSneak_ViewDefs[i].viewport[1], hideAndSneak_ViewDefs[i].viewport[2], hideAndSneak_ViewDefs[i].viewport[3], hideAndSneak_ViewDefs[i].viewport[4], hideAndSneak_ViewDefs[i].viewport[5]);
+        Hu3DCamSetPerspective(i, hideAndSneak_ViewDefs[i].fov, 80.0f, 8000.0f);
     }
 }
 
-void func_8010C220_hide_and_sneak(void) {
+// Set up the views, lights, sound data and main objects.
+void hideAndSneak_ObjectSetup(void) {
     Hu3DAnimInit(0x32);
     HmfSprInit(0x32);
     omInitObjMan(0x32, 0);
     omSysObjInit();
-    func_8010C0AC_hide_and_sneak();
+    hideAndSneak_ViewInit();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
     HmfLightColorSet(0, 0x90, 0x90, 0x90);
@@ -2588,11 +2361,11 @@ void func_8010C220_hide_and_sneak(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    GMesPreload(D_8010C754_hide_and_sneak, 0);
-    GMesPreload(D_8010C754_hide_and_sneak, 1);
-    omAddObj(0x5DC, 0, 0, -1, func_8010BFE8_hide_and_sneak);
-    omAddObj(0x5DC, 0, 0, -1, func_8010BCE8_hide_and_sneak);
-    func_80105A74_hide_and_sneak();
+    GMesPreload(hideAndSneak_SoundFiles, 0);
+    GMesPreload(hideAndSneak_SoundFiles, 1);
+    omAddObj(0x5DC, 0, 0, -1, hideAndSneak_GameInit);
+    omAddObj(0x5DC, 0, 0, -1, hideAndSneak_QuitCheck);
+    hideAndSneak_StageWorkClear();
 }
 
-const s16 D_8010C754_hide_and_sneak[] = { -32160, -32159, -32158, 0, 0, 0 };
+const s16 hideAndSneak_SoundFiles[] = { -32160, -32159, -32158, 0, 0, 0 };

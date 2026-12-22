@@ -1,90 +1,7 @@
 #include "common.h"
+#include "fridged_bridges.h"
 
-extern u16 D_8010DA30_fridged_bridges[][12];
-extern u16 D_8010DA48_fridged_bridges[][12];
-extern s16 D_8010CF48_fridged_bridges[];
-extern void (*D_8010D244_fridged_bridges[])(omObjData *);
-extern s32 D_8010D248_fridged_bridges[];
-
-typedef struct FridgedCamState {
-    /* 0x00 */ f32 rotY;
-    /* 0x04 */ f32 x;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ f32 fov;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ char unk18[0xC00];
-} FridgedCamState; // sizeof 0xC18
-extern FridgedCamState D_8010DA90_fridged_bridges[];
-extern f32 D_800CCF98_main[];
-extern f32 D_800D4198_main[];
-
-typedef struct FridgedDrawModel {
-    /* 0x00 */ char unk00[0x10];
-    /* 0x10 */ s16 active;
-    /* 0x12 */ char unk12[0x2A];
-    /* 0x3C */ void **dlist;
-    /* 0x40 */ char unk40[0x9C];
-} FridgedDrawModel; // sizeof 0xDC
-
-typedef struct FridgedGfxCmd {
-    /* 0x00 */ u32 w0;
-    /* 0x04 */ void *w1;
-} FridgedGfxCmd;
-
-typedef struct FridgedDrawCone {
-    /* 0x00 */ f32 rot;
-    /* 0x04 */ f32 x;
-    /* 0x08 */ f32 z;
-    /* 0x0C */ f32 fov;
-    /* 0x10 */ f32 len;
-    /* 0x14 */ f32 dist;
-} FridgedDrawCone; // sizeof 0x18
-
-typedef struct FridgedDrawSet {
-    /* 0x000 */ FridgedDrawCone cone;
-    /* 0x018 */ u16 count[3];
-    /* 0x020 */ FridgedDrawModel model[3];
-    /* 0x2B4 */ char unk2B4[4];
-    /* 0x2B8 */ FridgedGfxCmd gfx[3][100];
-} FridgedDrawSet;
-
-typedef struct FridgedCenterWork {
-    /* 0x00 */ u16 index;
-    /* 0x04 */ omObjData *target;
-} FridgedCenterWork;
-
-typedef struct FridgedOwnerWork {
-    /* 0x00 */ char unk00[2];
-    /* 0x02 */ u16 index;
-    /* 0x04 */ char unk04[0x28];
-    /* 0x2C */ omObjData *center;
-} FridgedOwnerWork;
-void func_8010BE88_fridged_bridges(omObjData *);
-
-typedef struct FridgedVec3s {
-    /* 0x00 */ s16 x;
-    /* 0x02 */ s16 y;
-    /* 0x04 */ s16 z;
-} FridgedVec3s;
-
-typedef struct FridgedGrid {
-    /* 0x00 */ s32 numX;
-    /* 0x04 */ s32 numZ;
-    /* 0x08 */ f32 sizeX;
-    /* 0x0C */ f32 sizeZ;
-    /* 0x10 */ void *unk10;
-    /* 0x14 */ s16 *unk14;
-    /* 0x18 */ s16 *unk18;
-    /* 0x1C */ s16 *unk1C;
-    /* 0x20 */ void *unk20;
-} FridgedGrid; // sizeof 0x24
-
-extern FridgedGrid *Hu3DGridTbl;
-void HmfLightLocalExec(s32);
-s32 HuPointInTriXZ(f32, f32, FridgedVec3s *);
-void Hu3DObjQueue(FridgedDrawModel *, s16, Mtx *, f32 (*)[4]);
-void func_8010CDE4_fridged_bridges(u16 index, FridgedDrawSet *set, FridgedDrawModel *src, u16 part);
+extern FridgedCamState fridgedBridges_CameraState[];
 
 #define CLAMP_S16(dst, expr)       \
     {                              \
@@ -98,13 +15,15 @@ void func_8010CDE4_fridged_bridges(u16 index, FridgedDrawSet *set, FridgedDrawMo
         dst = _v;                  \
     }
 
-void func_8010BDF0_fridged_bridges(void) {
+// Leave the minigame.
+void fridgedBridges_Exit(void) {
     omOvlReturnEx(1);
 }
 
-void func_8010BE0C_fridged_bridges(omObjData *obj) {
+// Create the object that keeps a player's camera on them.
+void fridgedBridges_CameraFollowCreate(omObjData *obj) {
     FridgedOwnerWork *owner = obj->data;
-    omObjData *center = omAddObj(0x32, 0, 0, -1, func_8010BE88_fridged_bridges);
+    omObjData *center = omAddObj(0x32, 0, 0, -1, fridgedBridges_CameraFollow);
     FridgedCenterWork *work;
 
     owner->center = center;
@@ -115,7 +34,8 @@ void func_8010BE0C_fridged_bridges(omObjData *obj) {
     center->work[0] = 0;
 }
 
-void func_8010BE88_fridged_bridges(omObjData *obj) {
+// Center the camera on the player while following is on.
+void fridgedBridges_CameraFollow(omObjData *obj) {
     FridgedCenterWork *work = obj->data;
 
     if (obj->work[0] != 0) {
@@ -124,58 +44,59 @@ void func_8010BE88_fridged_bridges(omObjData *obj) {
     }
 }
 
-extern omObjData *D_8010DA88_fridged_bridges;
-extern s32 D_8010D240_fridged_bridges[];
-
-void func_8010BEE8_fridged_bridges(void) {
+// Load twelve splash models.
+void fridgedBridges_SplashPoolCreate(void) {
     s32 i;
     s32 j;
 
-    D_8010DA88_fridged_bridges = omAddObj(0x3C, 0, 0, -1, NULL);
+    fridgedBridges_SplashRootObj = omAddObj(0x3C, 0, 0, -1, NULL);
     for (i = 0; i < 1; i++) {
         for (j = 0; j < 12; j++) {
-            D_8010DA30_fridged_bridges[i][j] = ModelRead3(D_8010D240_fridged_bridges[i], 0x68D);
-            D_8010DA48_fridged_bridges[i][j] = 0;
+            fridgedBridges_SplashModels[i][j] = ModelRead3(fridgedBridges_SplashModelFiles[i], 0x68D);
+            fridgedBridges_SplashUsed[i][j] = 0;
         }
     }
 }
 
-omObjData *func_8010BFD0_fridged_bridges(u16 kind, u16 fog, f32 x, f32 y, f32 z) {
+// Start a splash from a free model. Returns NULL if all are in use.
+omObjData *fridgedBridges_SplashCreate(u16 kind, u16 fog, f32 x, f32 y, f32 z) {
     omObjData *obj;
     u16 model;
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        if (D_8010DA48_fridged_bridges[kind][i] == 0) {
+        if (fridgedBridges_SplashUsed[kind][i] == 0) {
             break;
         }
     }
     if (i == 12) {
         return NULL;
     }
-    model = D_8010DA30_fridged_bridges[kind][i];
-    D_8010DA48_fridged_bridges[kind][i] = 1;
-    obj = omAddObj(60, 1, 0, -1, D_8010D244_fridged_bridges[kind]);
+    model = fridgedBridges_SplashModels[kind][i];
+    fridgedBridges_SplashUsed[kind][i] = 1;
+    obj = omAddObj(60, 1, 0, -1, fridgedBridges_SplashFuncs[kind]);
     obj->model[0] = model;
     Hu3DModelAttrChange(obj->model[0], 4, 0);
-    Hu3DModelCameraSet(obj->model[0], D_8010CF48_fridged_bridges[fog]);
+    Hu3DModelCameraSet(obj->model[0], fridgedBridges_CameraMasks[fog]);
     Hu3DMotionTimeSet(obj->model[0], 0.0f);
     omSetTra(obj, x, y, z);
     omSetSca(obj, 2.0f, 1.0f, 2.0f);
-    obj->work[0] = D_8010D248_fridged_bridges[kind];
+    obj->work[0] = fridgedBridges_SplashTimes[kind];
     obj->work[1] = i;
     return obj;
 }
 
-void func_8010C178_fridged_bridges(omObjData *obj) {
+// Count down, then hide the splash and free its model.
+void fridgedBridges_SplashUpdate(omObjData *obj) {
     if (--obj->work[0] == 0) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
-        D_8010DA48_fridged_bridges[0][obj->work[1]] = 0;
+        fridgedBridges_SplashUsed[0][obj->work[1]] = 0;
         omDelObj(obj);
     }
 }
 
-void func_8010C1D8_fridged_bridges(omObjData *obj) {
+// Place the four cameras from their angles, zooms and centers.
+void fridgedBridges_CameraUpdate(omObjData *obj) {
     Vec pos;
     Vec at;
     Vec up;
@@ -195,34 +116,19 @@ void func_8010C1D8_fridged_bridges(omObjData *obj) {
         up.x = sindf(ry) * sindf(rx);
         up.y = cosdf(rx);
         up.z = cosdf(ry) * sindf(rx);
-        D_8010DA90_fridged_bridges[i].x = pos.x;
-        D_8010DA90_fridged_bridges[i].z = pos.z;
-        D_8010DA90_fridged_bridges[i].rotY = CRotM[i].y;
-        D_8010DA90_fridged_bridges[i].fov = gCameraList[i].fov[0];
-        D_8010DA90_fridged_bridges[i].unk10 = D_800CCF98_main[i];
-        D_8010DA90_fridged_bridges[i].unk14 = D_800D4198_main[i];
+        fridgedBridges_CameraState[i].x = pos.x;
+        fridgedBridges_CameraState[i].z = pos.z;
+        fridgedBridges_CameraState[i].rotY = CRotM[i].y;
+        fridgedBridges_CameraState[i].fov = gCameraList[i].fov[0];
+        fridgedBridges_CameraState[i].farValue = D_800CCF98_main[i];
+        fridgedBridges_CameraState[i].nearValue = D_800D4198_main[i];
         Hu3DCamSetPositionOrientation(i, &pos, &at, &up);
         Hu3DCamUpdateMtx(i);
     }
 }
 
-typedef struct UnkHmfXform20A20 {
-    /* 0x00 */ char unk00[8];
-    /* 0x08 */ Vec pos;
-    /* 0x14 */ Vec rot;
-    /* 0x20 */ Vec scale;
-} UnkHmfXform20A20;
-extern s32 D_800C9940_main;
-extern HuCamera *D_800D10F4_main;
-extern s16 D_800D418E_main;
-extern Mtx *MTXBuf;
-extern s16 MTXBufNum;
-void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
-void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
-void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-void func_8007DE20_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-
-void func_8010C46C_fridged_bridges(HmfModel *model, f32 (*mf)[4]) {
+// Build a model's matrix for drawing.
+void fridgedBridges_ModelMtxSet(HmfModel *model, f32 (*mf)[4]) {
     f32 tmp[4][4];
     UnkHmfXform20A20 *xf;
 
@@ -253,7 +159,8 @@ void func_8010C46C_fridged_bridges(HmfModel *model, f32 (*mf)[4]) {
     guMtxF2L(mf, &MTXBuf[MTXBufNum]);
 }
 
-void func_8010C738_fridged_bridges(FridgedDrawSet *set, HmfModel *model) {
+// Draw the model's grid cells that fall inside the camera's view triangle. Nothing in this overlay calls it.
+void fridgedBridges_GridDraw(FridgedDrawSet *set, HmfModel *model) {
     FridgedVec3s tri[3];
     f32 mf[4][4];
     f32 ident[4][4];
@@ -278,7 +185,7 @@ void func_8010C738_fridged_bridges(FridgedDrawSet *set, HmfModel *model) {
         HmfLightLocalExec(model->unkB4);
     }
     id = model->unk10;
-    func_8010C46C_fridged_bridges(model, mf);
+    fridgedBridges_ModelMtxSet(model, mf);
     guMtxIdentF(ident);
     x0 = Hu3DGridTbl[id].numX * Hu3DGridTbl[id].sizeX / 2.0f + set->cone.x + sindf(set->cone.rot) * cone[2];
     z0 = Hu3DGridTbl[id].numZ * Hu3DGridTbl[id].sizeZ / 2.0f + set->cone.z + cosdf(set->cone.rot) * cone[2];
@@ -303,37 +210,37 @@ void func_8010C738_fridged_bridges(FridgedDrawSet *set, HmfModel *model) {
             n = anim->unk14[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(0, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x1, z0, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(0, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x0, z1, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(0, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x1, z1, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(0, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
             n = anim->unk18[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(1, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x1, z0, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(1, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x0, z1, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(1, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x1, z1, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(1, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
             n = anim->unk1C[idx];
             if (n != -1) {
                 if (HuPointInTriXZ(x0, z0, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(2, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x1, z0, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(2, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x0, z1, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(2, set, (FridgedDrawModel *)model->hmf, n);
                 } else if (HuPointInTriXZ(x1, z1, tri) == 1) {
-                    func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
+                    fridgedBridges_GridPartAdd(2, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
         }
@@ -349,7 +256,8 @@ void func_8010C738_fridged_bridges(FridgedDrawSet *set, HmfModel *model) {
     MTXBufNum++;
 }
 
-void func_8010CDE4_fridged_bridges(u16 index, FridgedDrawSet *set, FridgedDrawModel *src, u16 part) {
+// Add one part's display list to the drawing set.
+void fridgedBridges_GridPartAdd(u16 index, FridgedDrawSet *set, FridgedDrawModel *src, u16 part) {
     FridgedGfxCmd *gfx;
     u16 i;
 

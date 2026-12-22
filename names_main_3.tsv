@@ -177,3 +177,14 @@ func_80036414_main	HuStrReload	switches to another string data of the same size	
 func_80036448_main	HuStrDirInfoGet	reads one directory's header	likely
 func_800364DC_main	HuStrRead	returns a copy of one string	likely
 func_800365E8_main	HuStrFree	frees the copy from func_800364DC_main	sure
+func_800123F4_main	Hu3DCamBufSync	copies the current frame buffer index	likely
+func_80012640_main	Hu3DCamDisplayListSet	writes viewport and matrices to the display list	likely
+func_800127C4_main	Hu3DCamScissorApply	writes the scissor command	sure
+func_80012888_main	Hu3DCamModelHookSet	stores a callback and its argument	likely
+func_800128BC_main	Hu3DCamHookA8Set	stores the callback in unkA8	guess
+func_800128EC_main	Hu3DCamHookACSet	stores the callback in unkAC	guess
+func_80012B14_main	Hu3DCam3DToViewport	same using the camera's own viewport	likely
+func_80012D0C_main	Hu3DCamScreenTo3D	inverse of the projection at a given depth	likely
+func_80012E54_main	Hu3DCamMotionApply	copies the model's animated camera to this camera	likely
+func_80013320_main	Hu3DCamAttach	sets the model the camera follows	sure
+func_80013350_main	Hu3DCamDetach	clears the followed model	sure

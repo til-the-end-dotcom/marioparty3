@@ -1,5 +1,6 @@
 #include "common.h"
 
-s32 func_80089820_main(f32 arg0, f32 arg1) {
-    return (-arg1 <= arg0) & (arg0 <= arg1);
+// True if arg0 lies in [-arg1, arg1].
+s32 func_80089820_main(f32 value, f32 limit) {
+    return (-limit <= value) & (value <= limit);
 }

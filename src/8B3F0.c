@@ -1,5 +1,6 @@
 #include "common.h"
 
+// // Float rotation matrix from Euler angles, applied in the order X, Y, Z (row vectors).
 void func_8008A7F0_main(f32 m[4][4], const Vec *rot) {
     f32 sx, cx;
     f32 sy, cy;

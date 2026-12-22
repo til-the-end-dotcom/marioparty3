@@ -4,6 +4,7 @@ extern f32 D_800A12A4_main;
 
 void func_8008D450_main(s32, s32, s32 *);
 
+// True if every component of a and b differs by at most eps.
 s32 func_80089E90_main(Vec *a, Vec *b, f32 eps) {
     f32 d;
 
@@ -27,6 +28,7 @@ s32 func_80089E90_main(Vec *a, Vec *b, f32 eps) {
 }
 
 
+// Same as func_80089E90_main with the global tolerance D_800A12A4_main.
 s32 func_80089F30_main(Vec *a, Vec *b) {
     f32 d;
 
@@ -43,8 +45,9 @@ s32 func_80089F30_main(Vec *a, Vec *b) {
     return 0;
 }
 
-void func_80089FD0_main(s32 arg0, s32 arg1) {
-    s32 sp10[10];
+// Build a look-at matrix (func_8008D450_main) when the caller does not need the camera axes back.
+void func_80089FD0_main(s32 mtx, s32 cam) {
+    s32 axes[10];
 
-    func_8008D450_main(arg0, arg1, sp10);
+    func_8008D450_main(mtx, cam, axes);
 }

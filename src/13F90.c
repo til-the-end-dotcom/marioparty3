@@ -115,18 +115,22 @@ void func_80013390_main(s16 model, s16 mode, const char *name, void (*func)(s16)
     HuMemFree(order);
 }
 
-void func_800138EC_main(s16 arg0, s32 arg1, s32 arg2) {
-    HmfModelData[arg0].unkBC->unk04 = arg2 | (HmfModelData[arg0].unkBC->unk04 & ~arg1);
+// Clear the effect flag bits in arg1, then set those in arg2.
+void func_800138EC_main(s16 model, s32 clearBits, s32 setBits) {
+    HmfModelData[model].unkBC->unk04 = setBits | (HmfModelData[model].unkBC->unk04 & ~clearBits);
 }
 
+// Read the effect flags.
 s16 func_80013928_main(s16 model) {
     return HmfModelData[model].unkBC->unk04;
 }
 
-void func_80013954_main(s16 model, s16 arg1) {
-    HmfModelData[model].unkBC->unk02 = arg1;
+// Set the effect's frame counter (0 restarts it).
+void func_80013954_main(s16 model, s16 frame) {
+    HmfModelData[model].unkBC->unk02 = frame;
 }
 
+// Read the effect's frame counter.
 s16 func_80013980_main(s16 model) {
     return HmfModelData[model].unkBC->unk02;
 }
@@ -143,13 +147,16 @@ extern u8 D_800CD6A6_main;
 extern u8 D_800D2008_main;
 s32 func_80018F18_main(f32 (*src)[4], f32 (*dst)[4]);
 
+// Rebuild the particle quads so that they face the current camera: each corner offset is rotated by
+// func_80018F18_main of the view matrix, scaled by the particle size and added to its position.
+// With effect flag 8 the particle colour is written to the vertices too.
 void func_800139AC_main(s16 model, s16 obj) {
     f32 look[4][4];
     f32 rot[4][4];
     Vec out[4];
     HmfData *hmf;
     HmfModel *m;
-    UnkEnvBC *bc;
+    UnkEnvBC *fx;
     HuCamera *cam;
     UnkEnvGroup *grp;
     HmfModelData_UnkBC_Unk58_Struct *light;
@@ -170,7 +177,7 @@ void func_800139AC_main(s16 model, s16 obj) {
 
     m = &HmfModelData[model];
     hmf = m->hmf;
-    bc = (UnkEnvBC *)m->unkBC;
+    fx = (UnkEnvBC *)m->unkBC;
     cam = &gCameraList[D_800CD6A6_main];
     guLookAtF(look, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
     func_80018F18_main(look, rot);
@@ -184,17 +191,17 @@ void func_800139AC_main(s16 model, s16 obj) {
     grp = &((UnkEnvGroup *)hmf->unkB0)[start];
     o = out;
     for (i = 0; i < grp->count; i++) {
-        x = bc->dirs[i].x;
-        y = bc->dirs[i].y;
-        z = bc->dirs[i].z;
+        x = fx->dirs[i].x;
+        y = fx->dirs[i].y;
+        z = fx->dirs[i].z;
         o->x = x * rot[0][0] + y * rot[1][0] + z * rot[2][0];
         o->y = x * rot[0][1] + y * rot[1][1] + z * rot[2][1];
         o->z = x * rot[0][2] + y * rot[1][2] + z * rot[2][2];
         o++;
     }
-    light = bc->lights;
+    light = fx->lights;
     vtx = hmf->unk44[D_800D2008_main];
-    if (bc->flags & 8) {
+    if (fx->flags & 8) {
         for (j = 0; j < count; j++) {
             n = grp->count & 0x7F;
             idx = grp->idx;
@@ -233,21 +240,24 @@ void func_800139AC_main(s16 model, s16 obj) {
     }
 }
 
-void func_80013D44_main(s16 arg0) {
+// Built-in mode 0: no movement.
+void func_80013D44_main(s16 model) {
 }
 
-void func_80013D4C_main(s16 arg0) {
+// Built-in mode 1: particles fly out from the centre along fixed directions, slowing down and shrinking
+// over 50 frames. Repeats while effect flag 1 is set.
+void func_80013D4C_main(s16 model) {
     HmfData *hmf;
     HmfModelData_UnkBC_Struct *fx;
     HmfModelData_UnkBC_Unk58_Struct *e;
     u16 count;
     s16 i;
     f32 scale;
-    f32 t;
-    f32 r;
+    f32 dist;
+    f32 speed;
 
-    hmf = HmfModelData[arg0].hmf;
-    fx = HmfModelData[arg0].unkBC;
+    hmf = HmfModelData[model].hmf;
+    fx = HmfModelData[model].unkBC;
     if (fx->unk00 == -1) {
         count = hmf->unk1A;
     } else {
@@ -270,12 +280,12 @@ void func_80013D4C_main(s16 arg0) {
         }
         scale = 0.0f;
     }
-    t = fx->unk08;
+    dist = fx->unk08;
     for (i = 0; i < (s16)count; i++, e++) {
-        r = e->unk04;
-        e->unk0C = t * e->unk18 * r;
-        e->unk10 = t * e->unk1C * r;
-        e->unk14 = t * e->unk20 * r;
+        speed = e->unk04;
+        e->unk0C = dist * e->unk18 * speed;
+        e->unk10 = dist * e->unk1C * speed;
+        e->unk14 = dist * e->unk20 * speed;
         e->unk08 = scale;
     }
     fx->unk08 += fx->unk0C;
@@ -285,17 +295,19 @@ void func_80013D4C_main(s16 arg0) {
     }
 }
 
-void func_80013FB4_main(s16 arg0) {
+// Built-in mode 2: particles are thrown outwards, fall under gravity and bounce on the ground (y = 0),
+// shrinking over 100 frames. Repeats while effect flag 1 is set.
+void func_80013FB4_main(s16 model) {
     HmfData *hmf;
     HmfModelData_UnkBC_Struct *fx;
     HmfModelData_UnkBC_Unk58_Struct *e;
     u16 count;
     s16 i;
     f32 scale;
-    f32 y;
+    f32 modelY;
 
-    hmf = HmfModelData[arg0].hmf;
-    fx = HmfModelData[arg0].unkBC;
+    hmf = HmfModelData[model].hmf;
+    fx = HmfModelData[model].unkBC;
     if (fx->unk00 == -1) {
         count = hmf->unk1A;
     } else {
@@ -320,14 +332,14 @@ void func_80013FB4_main(s16 arg0) {
         }
     }
     e = fx->unk58;
-    y = HmfModelData[arg0].pos.y;
+    modelY = HmfModelData[model].pos.y;
     for (i = 0; i < (s16)count; i++, e++) {
         e->unk0C = e->unk24 * e->unk04 + e->unk0C;
         e->unk10 = e->unk28 * e->unk04 + e->unk10;
         e->unk14 = e->unk2C * e->unk04 + e->unk14;
         e->unk28 -= 0.1f;
-        if (y + e->unk10 < 0.0f) {
-            e->unk10 = -y;
+        if (modelY + e->unk10 < 0.0f) {
+            e->unk10 = -modelY;
             e->unk24 *= 0.9f;
             e->unk28 = -(e->unk28 * 0.3f);
             e->unk2C *= 0.9f;

@@ -1,9 +1,11 @@
 #include "common.h"
 
+// Fixed-point rotation matrix that points along the direction (x, y, z) (its third row is the reverse of
+// the direction) with a roll of angle around it. Leaves m unchanged if the direction is zero.
 void func_800893B0_main(Mtx *m, f32 angle, f32 x, f32 y, f32 z) {
     s32 e[3][3];
     f32 s, c;
-    f32 len, h, invh;
+    f32 len, horizLen, invHorizLen;
 
     len = HuSqrtf(x * x + y * y + z * z);
     if (len == 0.0f) {
@@ -13,16 +15,16 @@ void func_800893B0_main(Mtx *m, f32 angle, f32 x, f32 y, f32 z) {
     x *= len;
     z *= len;
     y *= len;
-    h = HuSqrtf(x * x + z * z);
+    horizLen = HuSqrtf(x * x + z * z);
     sincosdf(angle, &s, &c);
-    if (h != 0.0f) {
-        invh = 1.0f / h;
-        e[0][0] = (-z * c - s * y * x) * invh * 65536.0f;
-        e[0][1] = s * h * 65536.0f;
-        e[0][2] = (c * x - s * y * z) * invh * 65536.0f;
-        e[1][0] = (z * s - c * y * x) * invh * 65536.0f;
-        e[1][1] = c * h * 65536.0f;
-        e[1][2] = (-s * x - c * y * z) * invh * 65536.0f;
+    if (horizLen != 0.0f) {
+        invHorizLen = 1.0f / horizLen;
+        e[0][0] = (-z * c - s * y * x) * invHorizLen * 65536.0f;
+        e[0][1] = s * horizLen * 65536.0f;
+        e[0][2] = (c * x - s * y * z) * invHorizLen * 65536.0f;
+        e[1][0] = (z * s - c * y * x) * invHorizLen * 65536.0f;
+        e[1][1] = c * horizLen * 65536.0f;
+        e[1][2] = (-s * x - c * y * z) * invHorizLen * 65536.0f;
         e[2][0] = -x * 65536.0f;
         e[2][1] = -y * 65536.0f;
         e[2][2] = -z * 65536.0f;

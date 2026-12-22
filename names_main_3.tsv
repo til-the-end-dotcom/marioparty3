@@ -1,0 +1,55 @@
+old	proposed	reason	how sure
+func_8000CBA0_main	HuParticleModelCreate	creates the particle model used by the emitter	likely
+func_8000CC98_main	HuParticleModelLoad	loads a model and prepares its vertex data for particle use	likely
+func_8000CD00_main	HuParticleEmitterParamSet	writes start size, lifetime and fall speed	likely
+func_8000CD74_main	HuParticleEmit	starts one free particle at a position	likely
+func_8000CED8_main	HuParticleEmitterCreate	creates the model and the object that emits each frame	likely
+func_8000CFA4_main	HuParticleEmitterPosSet	writes the position that new particles start around	sure
+func_8000CFD8_main	HuParticleEmitterTimerSet	writes the frames left before emitting stops	sure
+func_8000D018_main	HuParticleEmitterWidthSet	writes the width of the random emit area	sure
+func_8000D044_main	HuParticleEmitterKill	sets the finishing flag; the emitter then removes itself	likely
+func_8000D06C_main	HuParticleEmitterUpdate	object function of the emitter	likely
+func_8000D268_main	HuParticleFallUpdate	per-frame particle function of the emitter	likely
+func_8000D3AC_main	HuParticleBurstInit	empties the 8 burst pool slots	sure
+func_8000D3E0_main	HuParticleBurstPoolCreate	allocates a set of burst models into a free slot	likely
+func_8000D550_main	HuParticleBurstStart	restarts an idle model of the pool at a position	likely
+func_8000D658_main	HuParticleBurstCreate	wrapper that uses data 0x85 and the ring burst update	likely
+func_8000D694_main	HuParticleBurstUpdate	per-frame function of a burst	likely
+D_800D6A00_main	HuParticleBurstPool	the 8 pool slots	likely
+D_80097720_main	HuParticleFlickerTbl	4 step table used to vary particle size	likely
+func_80088570_main	mtxfRotateAxisRad	float rotation about an arbitrary axis (angle unit follows sincosdf)	guess
+func_80088700_main	mtxfScale	builds a scale matrix	sure
+func_80088750_main	mtxScale	builds a fixed-point scale matrix	sure
+func_80088800_main	mtxfTranslate	builds a translation matrix	sure
+func_80088850_main	mtxTranslate	builds a fixed-point translation matrix	sure
+func_800893B0_main	mtxOrientDir	fixed-point matrix whose third axis is opposite (x,y,z), rolled by angle	likely
+func_80089820_main	HuMathWithin	true if the value is within plus or minus a limit	sure
+func_800898D0_main	HuMathFloatEqual	tests whether a difference is within the global tolerance	likely
+func_80089E90_main	HuVecEqualEps	per-axis comparison with a tolerance	sure
+func_80089F30_main	HuVecEqual	per-axis comparison with the global tolerance	sure
+func_80089FD0_main	HuMtxfLookAtNoAxes	calls the look-at builder and throws away the axes	likely
+func_8008A070_main	mtxfIdentity	writes the identity matrix	sure
+func_8008A430_main	mtxfRotZ	rotation about the Z axis	sure
+func_8008A7F0_main	mtxfRotXYZ	Euler rotation X then Y then Z	sure
+func_8008B300_main	mtxOrientDirVec	same as func_800893B0_main with the direction as a Vec	likely
+func_8008BF20_main	mtxRotateY	comment in the source: out = RotY(angle) * m	sure
+func_8008C450_main	mtxfRotateZ	comment in the source: dst = RotZ(angle) * src	sure
+func_8008CB90_main	mtxScaleVec	converts to float, applies func_8008CB30_main with a scale Vec, converts back	likely
+func_8008CCC0_main	mtxfCat	full 4x4 multiply	sure
+func_8008CD90_main	mtxCat	fixed-point wrapper of the 4x4 multiply	sure
+func_8008CE00_main	mtxfCatKeepW	multiplies only the first three columns	likely
+func_8008CEE0_main	mtxCatKeepW	fixed-point form of func_8008CE00_main	likely
+func_8008CFA0_main	mtxfCat3x3	rows are multiplied by the upper 3x3 of b only	likely
+func_8008D070_main	mtxCat3x3	fixed-point form of func_8008CFA0_main	likely
+func_8008D130_main	mtxfCatTrans	applies only the translation row of b	likely
+func_8008D1F0_main	mtxCatTrans	fixed-point form of func_8008D130_main	likely
+func_8008D5D0_main	mtxfPerspective	same job as guPerspectiveF with a parameter struct	likely
+func_80013390_main	HuParticleSetup	turns a model's quads into particles	likely
+func_800138EC_main	HuParticleFlagSet	clears then sets bits of the effect flags	sure
+func_80013928_main	HuParticleFlagGet	reads the effect flags	sure
+func_80013954_main	HuParticleCountSet	writes the frame counter	sure
+func_80013980_main	HuParticleCountGet	reads the frame counter	sure
+func_800139AC_main	HuParticleDraw	rebuilds the quad vertices facing the camera	likely
+func_80013D44_main	HuParticleUpdateNone	empty update function, built-in mode 0	sure
+func_80013D4C_main	HuParticleUpdateBurst	built-in mode 1	likely
+func_80013FB4_main	HuParticleUpdateFountain	built-in mode 2	likely

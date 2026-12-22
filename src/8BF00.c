@@ -1,11 +1,12 @@
 #include "common.h"
 
+// Same as func_800893B0_main, with the direction given as a Vec.
 void func_8008B300_main(Mtx *m, f32 angle, const Vec *dir) {
     s32 e[3][3];
     f32 s, c;
     f32 x, y, z;
     f32 nx, ny, nz;
-    f32 len, h, invh;
+    f32 len, horizLen, invHorizLen;
 
     x = dir->x;
     y = dir->y;
@@ -18,16 +19,16 @@ void func_8008B300_main(Mtx *m, f32 angle, const Vec *dir) {
     nx = x * len;
     nz = z * len;
     ny = y * len;
-    h = HuSqrtf(nx * nx + nz * nz);
+    horizLen = HuSqrtf(nx * nx + nz * nz);
     sincosdf(angle, &s, &c);
-    if (h != 0.0f) {
-        invh = 1.0f / h;
-        e[0][0] = (-nz * c - s * ny * nx) * invh * 65536.0f;
-        e[0][1] = s * h * 65536.0f;
-        e[0][2] = (c * nx - s * ny * nz) * invh * 65536.0f;
-        e[1][0] = (nz * s - c * ny * nx) * invh * 65536.0f;
-        e[1][1] = c * h * 65536.0f;
-        e[1][2] = (-s * nx - c * ny * nz) * invh * 65536.0f;
+    if (horizLen != 0.0f) {
+        invHorizLen = 1.0f / horizLen;
+        e[0][0] = (-nz * c - s * ny * nx) * invHorizLen * 65536.0f;
+        e[0][1] = s * horizLen * 65536.0f;
+        e[0][2] = (c * nx - s * ny * nz) * invHorizLen * 65536.0f;
+        e[1][0] = (nz * s - c * ny * nx) * invHorizLen * 65536.0f;
+        e[1][1] = c * horizLen * 65536.0f;
+        e[1][2] = (-s * nx - c * ny * nz) * invHorizLen * 65536.0f;
         e[2][0] = -nx * 65536.0f;
         e[2][1] = -ny * 65536.0f;
         e[2][2] = -nz * 65536.0f;

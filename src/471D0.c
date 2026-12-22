@@ -1,4 +1,9 @@
 #include "common.h"
+
+// A debug menu that edits the scene lights, plus two unrelated bytes used by the
+// mode select screen.
+// D_800A1664 is the light being edited, D_800A1666 the cursor (2 rows of 3),
+// D_800A1669 is 1 while the stick is turning the light direction.
 typedef struct {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -46,22 +51,27 @@ void func_8004DEC8_main(s16);
 void func_80046728_main(omObjData *);
 s16 func_8004DE24_main(s32, s32, s32, s32, s32);
 
+// Read the first mode select byte.
 s32 func_800465D0_main(void) {
     return D_800B23B0_main;
 }
 
+// Set the first mode select byte.
 void func_800465DC_main(u8 arg0) {
     D_800B23B0_main = arg0;
 }
 
+// Read the second mode select byte.
 s8 func_800465E8_main(void) {
     return D_800B23B1_main;
 }
 
+// Set the second mode select byte.
 void func_800465F4_main(u8 arg0) {
     D_800B23B1_main = arg0;
 }
 
+// Open the light menu.
 void func_80046600_main(void) {
     s16 *work;
 
@@ -74,6 +84,7 @@ void func_80046600_main(void) {
     D_800A1669_main = 0;
 }
 
+// Close the light menu.
 void func_800466D8_main(void) {
     omObjData *obj = D_800A1660_main;
 
@@ -87,6 +98,9 @@ void func_800466D8_main(void) {
     }
 }
 
+// Light menu update. Cells: light number, direction, on/off, red, green, blue.
+// C up and down change a value by 1, C left and right by 5.
+// Turning the direction uses the new x to compute y and z.
 void func_80046728_main(omObjData *obj) {
     s16 *work0;
     s16 *work1;

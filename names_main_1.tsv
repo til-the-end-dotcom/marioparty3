@@ -349,3 +349,11 @@ func_80035E88_main	GWBoardRecordNop2	No effect	guess
 func_800354A0_main	HuMainThread	Main loop	likely
 func_800357AC_main	HuFrameBufferClear	Clears the buffers passed to the graphics thread	sure
 func_8000E3B0_main	HuStubbedNop	Empty function	sure
+func_800465D0_main	GwModeByte1Get	Read by mode select; meaning unknown	guess
+func_800465DC_main	GwModeByte1Set	Meaning unknown	guess
+func_800465E8_main	GwModeByte2Get	Meaning unknown	guess
+func_800465F4_main	GwModeByte2Set	Meaning unknown	guess
+func_80046600_main	LightDebugOpen	Debug light editor	likely
+func_800466D8_main	LightDebugClose	Debug light editor	likely
+func_80046728_main	LightDebugUpdate	Debug light editor	likely
+func_800341C0_main	MgOverlayNumGet	Always returns 0x70; used as overlay number by selmenu	guess

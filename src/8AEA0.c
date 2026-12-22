@@ -1,5 +1,6 @@
 #include "common.h"
 
+// Float matrix for a rotation about Y, in degrees.
 void func_8008A2A0_main(f32 *arg0, f32 angle) {
     f32(*m)[4] = (f32(*)[4])arg0;
 

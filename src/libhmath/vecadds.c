@@ -1,6 +1,7 @@
 #include "common.h"
 #include "math.h"
 
+// out = a + scalar * b.
 void HuVecAddScaled(Vec *out, Vec *a, f32 scalar, Vec *b) {
     float x = a->x + (scalar * b->x);
     float y = a->y + (scalar * b->y);

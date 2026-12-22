@@ -5,6 +5,7 @@ u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event);
 
 u8 func_80077CB4_main(ALCSeq *seq, u32 track);
 
+// libultra alCSeqNew: set up a compressed sequence.
 void func_80077320_main(ALCSeq *seq, u8 *ptr) {
     u32 i;
     u32 tmpOff;
@@ -32,6 +33,7 @@ void func_80077320_main(ALCSeq *seq, u8 *ptr) {
     seq->qnpt = 1.0 / (f32)seq->base->division;
 }
 
+// libultra alCSeqNextEvent: the earliest event of all tracks.
 void func_8007742C_main(ALCSeq *seq, ALEvent *evt) {
     u32 i;
     u32 firstTime = 0xFFFFFFFF;
@@ -59,6 +61,7 @@ void func_8007742C_main(ALCSeq *seq, ALEvent *evt) {
     seq->deltaFlag = 1;
 }
 
+// libultra __alCSeqNextDelta: ticks until the next event, or 0 if no track is left.
 char func_80077520_main(ALCSeq *seq, s32 *pDeltaTicks) {
     u32 i;
     u32 firstTime = 0xFFFFFFFF;
@@ -82,6 +85,7 @@ char func_80077520_main(ALCSeq *seq, s32 *pDeltaTicks) {
     return 1;
 }
 
+// libultra alCSeqGetTrackEvent: read one event of a track, handling loops.
 u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event) {
     u32 offset;
     u8 status, loopCt, curLpCt, *tmpPtr;
@@ -159,10 +163,12 @@ u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event) {
     return TRUE;
 }
 
+// libultra alCSeqTicksToSec: ticks to seconds.
 f32 func_80077810_main(ALCSeq *seq, s32 ticks, u32 tempo) {
     return (f32)(((f32)ticks * (f32)tempo) / ((f32)seq->base->division * 1000000.0));
 }
 
+// libultra alCSeqSecToTicks: seconds to ticks.
 u32 func_8007788C_main(ALCSeq *seq, f32 sec, u32 tempo) {
     return (u32)(((sec * 1000000.0) * seq->base->division) / tempo);
 }
@@ -171,6 +177,7 @@ s32 alCSeqGetTicks(ALCSeq *seq) {
     return seq->lastTicks;
 }
 
+// libultra alCSeqNewMarker: make a marker at a time in the sequence.
 void func_80077934_main(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
     ALEvent evt;
     ALCSeq tempSeq;
@@ -195,6 +202,7 @@ void func_80077934_main(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
     } while (tempSeq.lastTicks < ticks);
 }
 
+// libultra alCSeqSetLoc: go back to a marker.
 void func_80077BCC_main(ALCSeq *seq, ALCSeqMarker *m) {
     s32 i;
 
@@ -210,6 +218,7 @@ void func_80077BCC_main(ALCSeq *seq, ALCSeqMarker *m) {
     }
 }
 
+// libultra alCSeqGetLoc: save the position in a marker.
 void func_80077C40_main(ALCSeq *seq, ALCSeqMarker *m) {
     s32 i;
 
@@ -225,6 +234,7 @@ void func_80077C40_main(ALCSeq *seq, ALCSeqMarker *m) {
     }
 }
 
+// libultra __getTrackByte: next byte of a track, expanding back references.
 u8 func_80077CB4_main(ALCSeq *seq, u32 track) {
     u8 theByte;
 
@@ -264,6 +274,7 @@ u8 func_80077CB4_main(ALCSeq *seq, u32 track) {
     return theByte;
 }
 
+// libultra __readVarLen: read a variable length number.
 u32 func_80077D6C_main(ALCSeq *seq, u32 track) {
     u32 value;
     u32 c;

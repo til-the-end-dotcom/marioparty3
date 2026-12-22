@@ -42,6 +42,7 @@ void func_8006F8BC_main(ALPlayer *client);
 void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 ALMicroTime func_8006D4E8_main(ALSndPlayer *sndp);
 
+// libultra alSndpNew: set up the sound player.
 void func_8006D3D0_main(ALSndPlayer *sndp, ALSndpConfig *c) {
     u8 *ptr;
     ALEvent evt;
@@ -67,6 +68,7 @@ void func_8006D3D0_main(ALSndPlayer *sndp, ALSndpConfig *c) {
     sndp->nextDelta = func_8006DDDC_main(&sndp->evtq, &sndp->nextEvent);
 }
 
+// libultra _sndpVoiceHandler: handle due events and return the time to the next.
 ALMicroTime func_8006D4E8_main(ALSndPlayer *sndp) {
     UnkSndpEvent6DFD0 evt;
 
@@ -87,6 +89,7 @@ ALMicroTime func_8006D4E8_main(ALSndPlayer *sndp) {
     return sndp->nextDelta;
 }
 
+// libultra _handleEvent: act on one sound player event.
 void func_8006D578_main(ALEvent *arg0) {
     UnkSndpEvent6DFD0 *event = (UnkSndpEvent6DFD0 *)arg0;
     ALSndPlayer *sndp = D_800A2884_main->sndp;
@@ -198,6 +201,7 @@ void func_8006D578_main(ALEvent *arg0) {
     }
 }
 
+// libultra _removeEvents: drop the queued events of one sound.
 void func_8006D9B0_main(ALEventQueue *evtq, void *state) {
     ALLink *thisNode;
     ALLink *nextNode;
@@ -225,6 +229,7 @@ void func_8006D9B0_main(ALEventQueue *evtq, void *state) {
     osSetIntMask(mask);
 }
 
+// libultra _DivS32ByF32: divide a time by a pitch, capped at the largest int.
 s32 func_8006DA58_main(s32 i, f32 f) {
     f64 rd;
     int ri;

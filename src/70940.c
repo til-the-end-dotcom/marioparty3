@@ -12,6 +12,7 @@ extern N_ALSynth *D_800A2884_main;
 ALParam *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
 
+// libultra alSynSetFXMix: set the effect mix of a voice.
 void func_8006FD40_main(N_ALVoice *v, u8 fxmix) {
     ALParam *update;
 

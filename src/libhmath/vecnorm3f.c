@@ -1,6 +1,7 @@
 #include "common.h"
 #include "math.h"
 
+// Scale a vector to length 1.
 void HuVecNormalize3F(Vec *vec) {
     f32 x;
     f32 y;

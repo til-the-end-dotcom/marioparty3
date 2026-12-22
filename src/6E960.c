@@ -1,5 +1,6 @@
 #include "common.h"
 
+// libultra alEvtqNew: set up an event queue.
 void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount) {
     s32 i;
 
@@ -13,6 +14,7 @@ void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCoun
     }
 }
 
+// libultra alEvtqNextEvent: take the next event and return its delay.
 ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, ALEvent *evt) {
     ALEventListItem *item;
     ALMicroTime delta;
@@ -33,6 +35,7 @@ ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, ALEvent *evt) {
     return delta;
 }
 
+// Add an event, kept in time order. Each delta is relative to the one before.
 void alEvtqPostEvent(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
     ALEventListItem *item;
     ALEventListItem *nextItem;
@@ -74,6 +77,7 @@ void alEvtqPostEvent(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
     osSetIntMask(mask);
 }
 
+// libultra alEvtqFlushType: drop all queued events of one type.
 void func_8006DF80_main(ALEventQueue *evtq, s16 type) {
     ALLink *thisNode;
     ALLink *nextNode;

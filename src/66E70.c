@@ -14,6 +14,8 @@ ALParam *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
 s32 func_8006BCE8_main(ALMicroTime t);
 
+// libultra alSynStartVoiceParams: start a voice with its pitch, volume, pan and effect mix.
+// Pan is forced to the center when bit 0 of D_800CB8AC is set.
 void func_80066270_main(N_ALVoice *v, ALWaveTable *w, f32 pitch, s16 vol, ALPan pan, u8 fxmix, ALMicroTime t) {
     ALStartParamAlt *update;
 

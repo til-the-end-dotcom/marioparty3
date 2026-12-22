@@ -2,6 +2,7 @@
 
 void func_8008D450_main(Mtx *, void *, f32 *);
 
+// Make a float matrix with func_8008D450 (arg1) and convert it to fixed point.
 void func_80089FF0_main(Mtx *arg0, void *arg1) {
     Mtx sp10;
     f32 sp50[10];

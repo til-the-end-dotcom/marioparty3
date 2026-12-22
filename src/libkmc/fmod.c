@@ -1,5 +1,6 @@
 #include "common.h"
 
+// Drop the fraction of a double.
 double __fint(double x) {
     union {
         double d;
@@ -22,6 +23,7 @@ double __fint(double x) {
 
 double __fint(double x);
 
+// Remainder of x / y, or 0 if y is 0.
 double fmod(double x, double y) {
     if (y == 0.0) {
         return 0.0;
@@ -30,6 +32,7 @@ double fmod(double x, double y) {
 }
 
 
+// Round up.
 double ceil(double x) {
     double i = __fint(x);
 
@@ -40,6 +43,7 @@ double ceil(double x) {
 }
 
 
+// Round down.
 double floor(double x) {
     double i = __fint(x);
 

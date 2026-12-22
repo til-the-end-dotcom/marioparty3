@@ -1,6 +1,7 @@
 #include "common.h"
 #include "math.h"
 
+// out = scalar * a.
 void HuVecMulScalar(Vec *out, f32 scalar, Vec *a) {
     float x = scalar * a->x;
     float y = scalar * a->y;

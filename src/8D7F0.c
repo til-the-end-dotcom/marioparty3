@@ -1,5 +1,6 @@
 #include "common.h"
 
+// dst = src followed by a translation of v.
 void func_8008CBF0_main(const f32 src[4][4], const Vec *v, f32 dst[4][4]) {
     s32 i;
 

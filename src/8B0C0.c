@@ -1,5 +1,6 @@
 #include "common.h"
 
+// Fixed point matrix for a rotation about Z, in degrees.
 void func_8008A4C0_main(Mtx *m, f32 angle) {
     s32 *p = (s32 *)m;
     f32 s;

@@ -1,5 +1,6 @@
 #include "common.h"
 
+// guMtxF2L: convert the float matrix arg0 to the fixed point matrix m.
 void func_800898F0_main(Mtx *arg0, Mtx *m) {
     f32(*mf)[4] = (f32(*)[4])arg0;
     s32 i, j;

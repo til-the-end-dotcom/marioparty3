@@ -1,5 +1,6 @@
 #include "PR/ultratypes.h"
 
+// Compare two strings, a word at a time when both have the same alignment.
 int strcmp(const u8 *a, const u8 *b) {
     int diff;
     int c;

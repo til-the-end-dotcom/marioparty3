@@ -1,5 +1,6 @@
 #include "common.h"
 
+// Float rotation matrix from angles in degrees, applied X then Y then Z.
 void func_80088910_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
     f32 sx, cx, sy, cy, sz, cz;
 
@@ -19,6 +20,7 @@ void func_80088910_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
     mf[3][3] = 1.0f;
 }
 
+// The same as func_80088910_main, in fixed point.
 void func_80088A70_main(Mtx *mtx, f32 x, f32 y, f32 z) {
     f32 sx, cx, sy, cy, sz, cz;
     s16 *m = (s16 *)mtx;

@@ -1,5 +1,6 @@
 #include "common.h"
 
+// Fixed point rotation matrix from a vector of angles in degrees.
 void func_8008A960_main(Mtx *mtx, const Vec *rot) {
     f32 sx, cx, sy, cy, sz, cz;
     s16 *m = (s16 *)mtx;
@@ -52,6 +53,8 @@ void func_8008A960_main(Mtx *mtx, const Vec *rot) {
     m[31] = 0;
 }
 
+// Float matrix from rotation (degrees), scale and position.
+// The scale is applied after the rotation.
 void func_8008ABA0_main(f32 mf[4][4], const Vec *rot, const Vec *scale, const Vec *pos) {
     f32 sx, cx, sy, cy, sz, cz;
 

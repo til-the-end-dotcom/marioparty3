@@ -3,6 +3,7 @@
 u8 func_80071A5C_main(ALSeq *seq);
 u32 func_80071A70_main(ALSeq *seq);
 
+// libultra alSeqNextEvent: read the next MIDI or meta event.
 void func_800717E0_main(ALSeq *seq, ALEvent *event) {
     u8 status;
     s32 deltaTicks;
@@ -49,6 +50,7 @@ void func_800717E0_main(ALSeq *seq, ALEvent *event) {
     }
 }
 
+// libultra alSeqNewMarker: make a marker at a time in the sequence.
 void func_80071948_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
     ALEvent evt;
     u8 *savePtr;
@@ -92,10 +94,12 @@ void func_80071948_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
     seq->lastTicks = saveTicks;
 }
 
+// libultra __getByte: next byte of the sequence.
 u8 func_80071A5C_main(ALSeq *seq) {
     return *seq->curPtr++;
 }
 
+// libultra __readVarLen: read a variable length number.
 u32 func_80071A70_main(ALSeq *seq) {
     u32 value;
     u32 c;
@@ -123,6 +127,7 @@ typedef struct UnkSynth723E0 {
 
 extern UnkSynth723E0 *D_800A2884_main;
 
+// libultra alMainBusPull: mix the effect buses into the output.
 Acmd *func_80071AC0_main(s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
 

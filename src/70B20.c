@@ -12,6 +12,7 @@ extern N_ALSynth *D_800A2884_main;
 ALParam *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
 
+// libultra alSynStartVoice: start a voice on a wave table.
 void func_8006FF20_main(N_ALVoice *voice, ALWaveTable *w) {
     ALStartParam *update;
 

@@ -8,6 +8,7 @@ typedef struct UnkSynth70420 {
 extern UnkSynth70420 *D_800A2884_main;
 Acmd *func_80071AC0_main(s32 sampleOffset, Acmd *p);
 
+// libultra alSavePull: interleave the mix and save it to RDRAM.
 Acmd *func_8006F820_main(s32 sampleOffset, Acmd *p) {
     Acmd *ptr = func_80071AC0_main(sampleOffset, p);
 

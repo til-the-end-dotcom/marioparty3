@@ -2,6 +2,7 @@
 
 static f32 threshold = 0.0625f;
 
+// e to the x: halve x until small, sum the series, then square back up.
 f32 expf(f32 x) {
     f32 tolerance = 1.0e-7f;
     f32 term;

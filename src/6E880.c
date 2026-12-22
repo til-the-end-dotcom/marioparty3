@@ -27,6 +27,7 @@ typedef struct {
 
 extern UnkSyn6E *D_800A2884_main;
 
+// libultra alSndpSetVol: set the volume of the selected sound.
 void func_8006DC80_main(s16 val) {
     UnkSndEvt6E evt;
     UnkSndp6E *sndp = D_800A2884_main->sndp;

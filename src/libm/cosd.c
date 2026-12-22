@@ -1,5 +1,6 @@
 #include "libm.h"
 
+// cos in degrees: a table entry for the whole degree plus a series for the rest.
 f64 cosd(f64 angle) {
     f64 term = 1;
     f64 wholeAngle;

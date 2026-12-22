@@ -2,6 +2,7 @@
 
 f64 D_800C94F0_main;
 
+// sin in degrees, as cosd. Also leaves the sign of the cosine in D_800C94F0.
 f64 sind(f64 angle) {
     f64 term = 1;
     f64 wholeAngle;

@@ -1,5 +1,6 @@
 #include "common.h"
 
+// guPerspectiveF: perspective matrix, fovy in degrees. Also gives the normalize value.
 void func_8008D2C0_main(f32 mf[4][4], u16 *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale) {
     f32 s;
     f32 c;

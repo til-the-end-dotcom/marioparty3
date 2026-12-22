@@ -194,7 +194,7 @@ void m255_SortFuncGroup(FuncGroup *group) {
 // Load a sprite into a free slot.
 s16 m255_SetSprite(s32 dir, s32 file, u16 arg2, s32 attr) {
     SpriteData *sprite;
-    HuSprite *temp_v0_2;
+    HuSprite *hudSprite;
     s16 i;
 
     sprite = m255_sprites;
@@ -211,11 +211,11 @@ s16 m255_SetSprite(s32 dir, s32 file, u16 arg2, s32 attr) {
             HuSprAnmSpeedSet(sprite->groupId, 0, 1.0f);
             HuSprScaleSet(sprite->groupId, 0, 1.0f, 1.0f);
             HuSprPosSet(sprite->groupId, 0, 100, 100);
-            temp_v0_2 = HuSprGet(sprite->groupId, 0);
+            hudSprite = HuSprGet(sprite->groupId, 0);
             if (arg2 == 0) {
                 sprite->unk04 = 99;
             } else {
-                sprite->unk04 = temp_v0_2->unk_84->unk10;
+                sprite->unk04 = hudSprite->unk_84->unk10;
             }
             sprite->state = SPRITE_STATE_INVISIBLE;
             break;

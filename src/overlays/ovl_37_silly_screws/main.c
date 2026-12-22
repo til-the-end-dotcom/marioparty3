@@ -181,17 +181,17 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx);
 void m255_LerpPlayerRotation(FuncContext *ctx);
 void m255_ExecPlayerJump(FuncContext *ctx);
 void m255_UpdateComInput(FuncContext *ctx);
-f32 sillyScrews_ComSlideDistanceGet(PlayerData *player);
+f32 m255_CalcComSlideDistance(PlayerData *player);
 
-const s16 sillyScrews_StartText[] = {
+const s16 m255_startText[] = {
     0x8272, 0x8273, 0x8260, 0x8271, 0x8273, 0x0000
 };
 
-const s16 sillyScrews_FinishText[] = {
+const s16 m255_finishText[] = {
     0x8265, 0x8268, 0x826D, 0x8268, 0x8272, 0x8267, 0x0000, 0x0000
 };
 
-const s16 sillyScrews_DrawText[] = {
+const s16 m255_drawText[] = {
     0x8263, 0x8271, 0x8260, 0x8276, 0x0000, 0x0000
 };
 
@@ -199,18 +199,18 @@ static MinigameData *m255_minigame;
 static PlayerData *m255_players;
 static s16 m255_playerId[PLAYERS_TOTAL];
 
-s16 sillyScrews_FinishStep = -1;
-s16 sillyScrews_TimeUp = 0;
-s16 sillyScrews_GoalReached = 0;
-s16 sillyScrews_StartReady = 0;
-s16 sillyScrews_MusicWait = 0;
+s16 m255_finishStep = -1;
+s16 m255_timeUp = 0;
+s16 m255_goalReached = 0;
+s16 m255_startReady = 0;
+s16 m255_musicWait = 0;
 
-s32 sillyScrews_WinMotion[] = {
+s32 m255_winMotion[] = {
     0x000200A5, 0x000300A5, 0x000700A5, 0x000400A5, 0x000500A5, 0x000600A5, 0x000800A5, 0x0009001C
 };
 
-s16 sillyScrews_WinMessageDone = 0;
-s16 sillyScrews_WinVoicePlayed = 0;
+s16 m255_winMessageDone = 0;
+s16 m255_winVoicePlayed = 0;
 
 // Overlay entry point.
 void m255_OverlayMain(void) {
@@ -219,15 +219,15 @@ void m255_OverlayMain(void) {
 
 // Set up objects, the two views, sounds and message text.
 void m255_InitEnvironment(void) {
-    omObjData *temp_v0;
+    omObjData *camObj;
 
     Hu3DAnimInit(50);
     HmfSprInit(0x20);
     omInitObjMan(50, 0);
     omSysObjInit();
-    temp_v0 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
-    temp_v0->work[0] = 2;
-    omSetStatBit(temp_v0, 0xA0);
+    camObj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
+    camObj->work[0] = 2;
+    omSetStatBit(camObj, 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
@@ -247,9 +247,9 @@ void m255_InitEnvironment(void) {
     m255_SetFunc(FGRP_CAMERA, 0, -1, 0, m255_InitCamera, FALSE, FALSE);
     omAddObj(100, 0, 0, -1, m255_InitMinigame);
     omAddObj(1000, 0, 0, -1, m255_CheckExitRequest);
-    GMesPreload(sillyScrews_StartText, 1);
-    GMesPreload(sillyScrews_FinishText, 1);
-    GMesPreload(sillyScrews_DrawText, 1);
+    GMesPreload(m255_startText, 1);
+    GMesPreload(m255_finishText, 1);
+    GMesPreload(m255_drawText, 1);
 }
 
 // Allocate the minigame, player, stage and nut data.
@@ -352,7 +352,7 @@ void m255_UpdateSystem(omObjData *object) {
 
 // Create one half's wall and background pieces.
 void m255_CreateWall(omObjData *object) {
-    s16 var_a1;
+    s16 view;
     s16 i;
 
     object->work[0] = m255_minigame->work.s8[0];
@@ -377,9 +377,9 @@ void m255_CreateWall(omObjData *object) {
     }
     Hu3DModelPosSet(object->model[4], 0.0f, 0.0f, -2050.0f);
     m255_SyncWithModel(object);
-    var_a1 = (object->work[0] == 0) ? 1 : 2;
+    view = (object->work[0] == 0) ? 1 : 2;
     for (i = 0; i < 8; i++) {
-        Hu3DModelCameraSet(object->model[i], var_a1);
+        Hu3DModelCameraSet(object->model[i], view);
     }
     m255_minigame->work.s8[0]++;
     object->func = m255_UpdateWall;
@@ -421,7 +421,7 @@ void m255_UpdateWall(omObjData *object) {
 
 // Create one half's signs.
 void m255_CreateSigns(omObjData *object) {
-    s16 var_a1;
+    s16 view;
     s16 i;
 
     object->work[0] = m255_minigame->work.s8[3];
@@ -433,9 +433,9 @@ void m255_CreateSigns(omObjData *object) {
         Hu3DModelPosSet(object->model[i], 0.0f, 1300.0f, -(675.0f + i * 900.0f));
     }
     m255_SyncWithModel(object);
-    var_a1 = (object->work[0] == 0) ? 1 : 2;
+    view = (object->work[0] == 0) ? 1 : 2;
     for (i = 0; i < SIGNS_TOTAL; i++) {
-        Hu3DModelCameraSet(object->model[i], var_a1);
+        Hu3DModelCameraSet(object->model[i], view);
     }
     m255_minigame->work.s8[3]++;
     object->func = m255_UpdateSigns;
@@ -463,7 +463,7 @@ void m255_UpdateSigns(omObjData *object) {
 
 // Create one half's screws and the goal screw.
 void m255_CreateScrews(omObjData *object) {
-    s16 var_a1;
+    s16 view;
     s16 i;
 
     object->work[0] = m255_minigame->work.s8[2];
@@ -480,9 +480,9 @@ void m255_CreateScrews(omObjData *object) {
     }
     Hu3DModelPosSet(object->model[6], 0.0f, 1800.0f, -2650.0f);
     m255_SyncWithModel(object);
-    var_a1 = (object->work[0] == 0) ? 1 : 2;
+    view = (object->work[0] == 0) ? 1 : 2;
     for (i = 0; i < SCREWS_TOTAL + 1; i++) {
-        Hu3DModelCameraSet(object->model[i], var_a1);
+        Hu3DModelCameraSet(object->model[i], view);
     }
     m255_minigame->work.s8[2]++;
     object->func = m255_UpdateScrews;
@@ -512,15 +512,15 @@ void m255_UpdateScrews(omObjData *object) {
 void m255_CreateNuts(omObjData *object) {
     PlayerWorld *world = &m255_minigame->worlds[m255_minigame->work.s8[1]];
     s32 file[] = { 3, 4, 5, 6, 7, 8 };
-    s16 var_s4;
+    s16 view;
     s16 i;
 
     object->work[0] = m255_minigame->work.s8[1];
-    var_s4 = (object->work[0] == 0) ? 1 : 2;
+    view = (object->work[0] == 0) ? 1 : 2;
     for (i = 0; i < NUTS_TOTAL; i++) {
         object->model[i] = world->nuts[i].modelId = ModelRead3(0x580000 | file[i], 0x9D);
         Hu3DModelPosSet(object->model[i], m255_minigame->worlds[object->work[0]].nuts[i].startPosX, 1800.0f, 0.0f - i * 450.0f);
-        Hu3DModelCameraSet(object->model[i], var_s4);
+        Hu3DModelCameraSet(object->model[i], view);
     }
     m255_SyncWithModel(object);
     m255_minigame->work.s8[1]++;
@@ -544,18 +544,18 @@ void m255_UpdateNuts(omObjData *object) {
 // Set up one player, its jump cues and its funcs.
 void m255_InitPlayer(omObjData *object) {
     s8 *unkData;
-    s32 temp_v0_2;
-    s32 temp_a1;
-    s16 var_a1;
+    s32 motionNum;
+    s32 modelNum;
+    s16 view;
     s16 chr;
     s16 i;
 
     object->work[0] = D_800EC280_minigame;
     object->work[1] = m255_playerId[object->work[0]];
     chr = GwPlayer[object->work[1]].chr;
-    temp_a1 = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
-    temp_v0_2 = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
-    MgPlayerCreate(object, temp_a1, temp_v0_2, object->work[1], 0x2A9, 0x2B9);
+    modelNum = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
+    motionNum = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
+    MgPlayerCreate(object, modelNum, motionNum, object->work[1], 0x2A9, 0x2B9);
     object->model[MDL_ARROW] = ModelRead3(0x58000B, 0x2B9);
     object->model[MDL_BALLOON_B] = ModelRead3(0x58000D, 0x2B9);
     object->model[MDL_BALLOON_A] = ModelRead3(0x58000E, 0x2B9);
@@ -588,9 +588,9 @@ void m255_InitPlayer(omObjData *object) {
     m255_players[object->work[0]].inputEnabled = TRUE;
     m255_players[object->work[0]].cuesEnabled = TRUE;
     m255_players[object->work[0]].nutSeActive = FALSE;
-    var_a1 = (object->work[0] == 0) ? 1 : 2;
+    view = (object->work[0] == 0) ? 1 : 2;
     for (i = 0; i < 12; i++) {
-        Hu3DModelCameraSet(object->model[i], var_a1);
+        Hu3DModelCameraSet(object->model[i], view);
     }
     m255_SetFunc(FGRP_PLAYER_1 + object->work[0], 9, -1, &m255_players[object->work[0]], m255_UpdatePlayerAnimation, FALSE, FALSE);
     object->func = m255_UpdatePlayer;
@@ -629,7 +629,7 @@ void m255_InitCamera(FuncContext *ctx) {
 // Sweep a camera from the goal to the player.
 void m255_ExecCameraIntro(FuncContext *ctx) {
     s16 camId = ctx->param;
-    f32 temp_f22;
+    f32 t;
 
     switch (ctx->state) {
         case 0:
@@ -637,18 +637,18 @@ void m255_ExecCameraIntro(FuncContext *ctx) {
             ctx->state = 1;
             break;
         case 1:
-            temp_f22 = ctx->work.s8[0] * 0.008333334f;
-            temp_f22 = sindf(temp_f22 * 90.0f) * sindf(temp_f22 * 90.0f);
-            CZoomM[camId] = temp_f22 * 0.0f + 1240.0f;
-            CenterM[camId].x = temp_f22 * 0.0f + 372.0f;
-            CenterM[camId].y = temp_f22 * 0.0f + 2019.0f;
+            t = ctx->work.s8[0] * 0.008333334f;
+            t = sindf(t * 90.0f) * sindf(t * 90.0f);
+            CZoomM[camId] = t * 0.0f + 1240.0f;
+            CenterM[camId].x = t * 0.0f + 372.0f;
+            CenterM[camId].y = t * 0.0f + 2019.0f;
             if (camId == 0) {
-                CenterM[camId].z = temp_f22 * 2693.0f + -2890.0f;
+                CenterM[camId].z = t * 2693.0f + -2890.0f;
             } else {
-                CenterM[camId].z = temp_f22 * 2693.0f + -2970.0f;
+                CenterM[camId].z = t * 2693.0f + -2970.0f;
             }
-            CRotM[camId].x = temp_f22 * 0.0f + 323.0f;
-            CRotM[camId].y = temp_f22 * 0.0f + 77.0f;
+            CRotM[camId].x = t * 0.0f + 323.0f;
+            CRotM[camId].y = t * 0.0f + 77.0f;
             ctx->work.s8[0]++;
             if (ctx->work.s8[0] > 120.0f) {
                 CZoomM[camId] = 1240.0f;
@@ -673,7 +673,7 @@ void m255_ExecCameraIntro(FuncContext *ctx) {
 void m255_CenterCameraOnWinner(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     s16 camId = player->object->work[0];
-    f32 temp_f0;
+    f32 t;
 
     switch (ctx->state) {
         case 0:
@@ -684,19 +684,19 @@ void m255_CenterCameraOnWinner(FuncContext *ctx) {
             ctx->state = 1;
             break;
         case 1:
-            temp_f0 = ctx->work.s8[0] * 0.02f;
-            temp_f0 = sindf(temp_f0 * 90.0f);
-            CZoomM[camId] = temp_f0 * -1010.0f + 1240.0f;
-            CenterM[camId].x = temp_f0 * -113.0f + 372.0f;
-            CenterM[camId].y = temp_f0 * 5.0f + 2019.0f;
+            t = ctx->work.s8[0] * 0.02f;
+            t = sindf(t * 90.0f);
+            CZoomM[camId] = t * -1010.0f + 1240.0f;
+            CenterM[camId].x = t * -113.0f + 372.0f;
+            CenterM[camId].y = t * 5.0f + 2019.0f;
             if (camId == 0) {
-                CenterM[camId].z = (ctx->work.f32[1] - ctx->work.f32[0]) * temp_f0 + ctx->work.f32[0];
+                CenterM[camId].z = (ctx->work.f32[1] - ctx->work.f32[0]) * t + ctx->work.f32[0];
             } else {
-                CenterM[camId].z = (ctx->work.f32[1] - ctx->work.f32[0]) * temp_f0 + ctx->work.f32[0];
+                CenterM[camId].z = (ctx->work.f32[1] - ctx->work.f32[0]) * t + ctx->work.f32[0];
             }
-            CRotM[camId].x = temp_f0 * 26.0f + 323.0f;
-            CRotM[camId].y = temp_f0 * 50.0f + 77.0f;
-            player->object->rot.y = temp_f0 * -53.0f + 180.0f;
+            CRotM[camId].x = t * 26.0f + 323.0f;
+            CRotM[camId].y = t * 50.0f + 77.0f;
+            player->object->rot.y = t * -53.0f + 180.0f;
             ctx->work.s8[0]++;
             if (ctx->work.s8[0] > 50.0f) {
                 CZoomM[camId] = 230.0f;
@@ -742,7 +742,7 @@ void m255_FollowPlayerWithCamera(FuncContext *ctx) {
 // Debug: move a camera with the controller and print its values.
 void m255_UpdateDebugCamera(FuncContext *ctx) {
     s16 camId = ctx->work.s8[3];
-    u16 temp_a0;
+    u16 held;
 
     switch (ctx->state) {
         case 0:
@@ -767,7 +767,7 @@ void m255_UpdateDebugCamera(FuncContext *ctx) {
                 sprintf(D_800D5218_main, "CROTATE_X %.2f Y %.2f Z %.2f", CRotM[camId].x, CRotM[camId].y, CRotM[camId].z);
                 print8(16, 80, D_800D5218_main);
             }
-            temp_a0 = D_800CDA7C_main[0];
+            held = D_800CDA7C_main[0];
             if (D_800D5558_main[0] & Z_TRIG) {
                 ctx->work.s8[1]++;
             }
@@ -781,30 +781,30 @@ void m255_UpdateDebugCamera(FuncContext *ctx) {
                 ctx->work.s8[3] = 0;
             }
             if (ctx->work.s8[1] == 1) {
-                if (temp_a0 & D_JPAD) {
+                if (held & D_JPAD) {
                     CenterM[camId].z += ctx->work.s8[0];
                 }
-                if (temp_a0 & L_JPAD) {
+                if (held & L_JPAD) {
                     CenterM[camId].x += ctx->work.s8[0];
                 }
-                if (temp_a0 & U_JPAD) {
+                if (held & U_JPAD) {
                     CenterM[camId].z -= ctx->work.s8[0];
                 }
-                if (temp_a0 & R_JPAD) {
+                if (held & R_JPAD) {
                     CenterM[camId].x -= ctx->work.s8[0];
                 }
-                if (temp_a0 & U_CBUTTONS) {
+                if (held & U_CBUTTONS) {
                     CenterM[camId].y += ctx->work.s8[0];
                 }
-                if (temp_a0 & D_CBUTTONS) {
+                if (held & D_CBUTTONS) {
                     CenterM[camId].y -= ctx->work.s8[0];
                 }
                 if (ctx->work.s8[2] == 15) {
                     ctx->work.s8[2] = 0;
-                    if (temp_a0 & A_BUTTON) {
+                    if (held & A_BUTTON) {
                         ctx->work.s8[0]++;
                     }
-                    if (temp_a0 & B_BUTTON) {
+                    if (held & B_BUTTON) {
                         ctx->work.s8[0]--;
                     }
                     if (ctx->work.s8[0] >= 125) {
@@ -814,22 +814,22 @@ void m255_UpdateDebugCamera(FuncContext *ctx) {
                     ctx->work.s8[2]++;
                 }
             } else if (ctx->work.s8[1] == 2) {
-                if (temp_a0 & D_JPAD) {
+                if (held & D_JPAD) {
                     CRotM[camId].x += 1.0f;
                 }
-                if (temp_a0 & U_JPAD) {
+                if (held & U_JPAD) {
                     CRotM[camId].x -= 1.0f;
                 }
-                if (temp_a0 & L_JPAD) {
+                if (held & L_JPAD) {
                     CRotM[camId].y -= 1.0f;
                 }
-                if (temp_a0 & R_JPAD) {
+                if (held & R_JPAD) {
                     CRotM[camId].y += 1.0f;
                 }
-                if (temp_a0 & U_CBUTTONS) {
+                if (held & U_CBUTTONS) {
                     CZoomM[camId] += 10.0f;
                 }
-                if (temp_a0 & D_CBUTTONS) {
+                if (held & D_CBUTTONS) {
                     CZoomM[camId] -= 10.0f;
                 }
             }
@@ -841,7 +841,7 @@ void m255_UpdateDebugCamera(FuncContext *ctx) {
 void m255_UpdateTimer(FuncContext *ctx) {
     s16 i;
 
-    if (sillyScrews_GoalReached != 0) {
+    if (m255_goalReached != 0) {
         return;
     }
     switch (ctx->state) {
@@ -864,7 +864,7 @@ void m255_UpdateTimer(FuncContext *ctx) {
             m255_minigame->timer -= 1.0f;
             GMesTimerValueSet((m255_minigame->timer + (FPS - 1.0f)) / FPS);
             if (m255_minigame->timer < 0.0f) {
-                sillyScrews_TimeUp = 1;
+                m255_timeUp = 1;
                 GMesTimerEnd();
                 m255_ResetFunc(FGRP_MINIGAME, ctx);
                 m255_SetFunc(FGRP_MINIGAME, 0, -1, NULL, m255_ExecPlayersDraw, FALSE, FALSE);
@@ -895,13 +895,13 @@ void m255_ExecMinigameIntro(FuncContext *ctx) {
                 case 125:
                     GMesCreate(GMES_MES_MG_START);
                     HuAudFXPlay(0xE);
-                    sillyScrews_MusicWait = 1;
+                    m255_musicWait = 1;
                     break;
                 case 140:
-                    sillyScrews_StartReady = 1;
+                    m255_startReady = 1;
                     break;
                 default:
-                    if (sillyScrews_StartReady != 0 && GMesStatGet() == 2) {
+                    if (m255_startReady != 0 && GMesStatGet() == 2) {
                         for (i = 0; i < PLAYERS_TOTAL; i++, player++) {
                             if (GwPlayer[m255_playerId[i]].stat & PLAYER_IS_CPU) {
                                 m255_SetFunc(FGRP_PLAYER_1 + player->object->work[0], 1, -1, player, m255_UpdateComInput, FALSE, FALSE);
@@ -918,26 +918,26 @@ void m255_ExecMinigameIntro(FuncContext *ctx) {
                     break;
             }
     }
-    if (sillyScrews_MusicWait != 0 && GMesStatGet() != GMES_STAT_NONE) {
-        sillyScrews_MusicWait++;
-        if (sillyScrews_MusicWait >= 45) {
+    if (m255_musicWait != 0 && GMesStatGet() != GMES_STAT_NONE) {
+        m255_musicWait++;
+        if (m255_musicWait >= 45) {
             HuAudSeqPlay(0x38);
-            sillyScrews_MusicWait = 0;
+            m255_musicWait = 0;
         }
     }
 }
 
 // Show the finish message, wait for the winner and leave.
 void m255_ExecMinigameFinish(FuncContext *ctx) {
-    s16 temp_v1;
+    s16 count;
 
     switch (ctx->state) {
         case 0:
             ctx->state = 1;
             break;
         case 1:
-            temp_v1 = ctx->work.s16[0]++;
-            if (temp_v1 == 3) {
+            count = ctx->work.s16[0]++;
+            if (count == 3) {
                 HuAudSeqFadeOut(120);
                 GMesCreate(GMES_MES_MG_FINISH);
                 ctx->work.s16[0] = 0;
@@ -950,12 +950,12 @@ void m255_ExecMinigameFinish(FuncContext *ctx) {
             }
             break;
         case 10:
-            if (sillyScrews_FinishStep == 0) {
+            if (m255_finishStep == 0) {
                 if (GMesStatGet() == GMES_STAT_NONE) {
                     ctx->work.s16[0] = 0;
-                    sillyScrews_FinishStep = 1;
+                    m255_finishStep = 1;
                 }
-            } else if (sillyScrews_FinishStep == 1) {
+            } else if (m255_finishStep == 1) {
                 ctx->work.s16[0]++;
                 if (ctx->work.s16[0] >= 15) {
                     WipeCreateOut(0, 20);
@@ -1020,7 +1020,7 @@ void m255_CheckMinigameEnd(FuncContext *ctx) {
     u8 unused_stack[8];
     s16 i;
 
-    if (sillyScrews_TimeUp != 0) {
+    if (m255_timeUp != 0) {
         return;
     }
     switch (ctx->state) {
@@ -1037,7 +1037,7 @@ void m255_CheckMinigameEnd(FuncContext *ctx) {
             if (winnerCount == 0) {
                 break;
             }
-            sillyScrews_GoalReached = 1;
+            m255_goalReached = 1;
             i = (winnerCount == PLAYERS_TOTAL) ? (rand16() & 1) : winners[0];
             if (i == 0) {
                 m255_players[1].lost = TRUE;
@@ -1273,27 +1273,27 @@ void m255_ExecPlayerWins(FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
     if (GMesStatGet() == GMES_STAT_NONE) {
-        sillyScrews_WinMessageDone = 1;
+        m255_winMessageDone = 1;
     }
-    if (sillyScrews_WinMessageDone != 0) {
-        s16 temp_15;
+    if (m255_winMessageDone != 0) {
+        s16 delay;
 
         switch (ctx->state) {
             case 0:
                 ctx->state = 1;
                 break;
             case 1:
-                temp_15 = 15;
-                if (ctx->work.s16[0]++ == temp_15) {
+                delay = 15;
+                if (ctx->work.s16[0]++ == delay) {
                     s16 chr = GwPlayer[m255_playerId[player->object->work[0]]].chr;
-                    s32 temp_a2 = sillyScrews_WinMotion[GwPlayer[m255_playerId[player->object->work[0]]].chr];
+                    s32 motion = m255_winMotion[GwPlayer[m255_playerId[player->object->work[0]]].chr];
 
-                    HuCharTexAnimLoad(player->object->model[0], 2, chr, temp_a2);
+                    HuCharTexAnimLoad(player->object->model[0], 2, chr, motion);
                     player->state = PLAYER_STATE_WON;
                     HuAudSeqPlay(0x67);
                     GMesCreate(GMES_MES_MG_WINNER, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                     GwPlayer[m255_playerId[player->object->work[0]]].bonusCoin += 10;
-                    sillyScrews_FinishStep = 0;
+                    m255_finishStep = 0;
                 }
                 break;
         }
@@ -1471,10 +1471,10 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                     }
                     break;
                 case PLAYER_STATE_WON:
-                    if (sillyScrews_WinVoicePlayed == 0) {
+                    if (m255_winVoicePlayed == 0) {
                         MgPlayerMotionSet(player->object, PLAYER_ANIM_WON);
                         CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m255_playerId[player->object->work[0]]].chr][0] | 0x2F, -1, m255_playerId[player->object->work[0]]);
-                        sillyScrews_WinVoicePlayed = 1;
+                        m255_winVoicePlayed = 1;
                     }
                     break;
                 default:
@@ -1654,11 +1654,11 @@ void m255_UpdateComInput(FuncContext *ctx) {
                 break;
             }
             if (player->currNutId != NUTS_TOTAL) {
-                f32 temp_f6 = sillyScrews_ComSlideDistanceGet(player);
+                f32 slide = m255_CalcComSlideDistance(player);
                 NutData *nut = &m255_minigame->worlds[player->object->work[0]].nuts[player->currNutId];
                 HmfModel *nutModel = &HmfModelData[nut->modelId];
                 f32 nextNutPosX;
-                s8 temp_v1_3;
+                s8 error;
 
                 if (player->currNutId == NUTS_TOTAL - 1) {
                     nextNutPosX = GOAL_POS_X;
@@ -1668,13 +1668,13 @@ void m255_UpdateComInput(FuncContext *ctx) {
                 if (player->state == PLAYER_STATE_JUMP) {
                     ctx->work.s8[4] = 0;
                 }
-                if (ABS((s32)(nutModel->pos.x + temp_f6 - (nextNutPosX + ctx->work.f32[0]))) < JUMP_RANGE_X) {
+                if (ABS((s32)(nutModel->pos.x + slide - (nextNutPosX + ctx->work.f32[0]))) < JUMP_RANGE_X) {
                     ctx->work.s8[4] = ctx->work.s8[4] - 1 - (rand16() & 1);
-                    temp_v1_3 = rand16() % (ctx->work.s8[3] + 1) + ctx->work.s8[4];
-                    ctx->work.f32[0] = (temp_v1_3 >= 0 ? temp_v1_3 : 0) * 0.1f * 20.0f * 5.0f;
+                    error = rand16() % (ctx->work.s8[3] + 1) + ctx->work.s8[4];
+                    ctx->work.f32[0] = (error >= 0 ? error : 0) * 0.1f * 20.0f * 5.0f;
                     ctx->work.f32[0] = (rand16() & 1) ? -ctx->work.f32[0] : ctx->work.f32[0];
                     D_800CDA7C_main[player->padId] = 0;
-                } else if (nutModel->pos.x + temp_f6 - (nextNutPosX + ctx->work.f32[0]) < 0.0f) {
+                } else if (nutModel->pos.x + slide - (nextNutPosX + ctx->work.f32[0]) < 0.0f) {
                     ctx->work.s8[0]--;
                     if (ctx->work.s8[0] < 0) {
                         ctx->work.s8[0] = rand16() % ctx->work.s8[2] + 1;
@@ -1682,7 +1682,7 @@ void m255_UpdateComInput(FuncContext *ctx) {
                     } else {
                         D_800CDA7C_main[player->padId] = 0;
                     }
-                } else if (nutModel->pos.x + temp_f6 - (nextNutPosX + ctx->work.f32[0]) > 0.0f) {
+                } else if (nutModel->pos.x + slide - (nextNutPosX + ctx->work.f32[0]) > 0.0f) {
                     ctx->work.s8[1]--;
                     if (ctx->work.s8[1] < 0) {
                         ctx->work.s8[1] = rand16() % ctx->work.s8[2] + 1;
@@ -1698,17 +1698,17 @@ void m255_UpdateComInput(FuncContext *ctx) {
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
 // How far a nut will still slide from the current speed.
-f32 sillyScrews_ComSlideDistanceGet(PlayerData *player) {
-    f32 var_f4 = 0.0f;
+f32 m255_CalcComSlideDistance(PlayerData *player) {
+    f32 dist = 0.0f;
     f32 absSpeed;
-    f32 var_f2;
+    f32 speed;
 
     absSpeed = ABS((s32)player->speed);
-    for (var_f2 = 0.0f; var_f2 <= absSpeed; var_f2 += 0.5f) {
-        var_f4 += var_f2 * 0.22222222f;
+    for (speed = 0.0f; speed <= absSpeed; speed += 0.5f) {
+        dist += speed * 0.22222222f;
     }
-    for (var_f2 = 0.0f; var_f2 < 6.0f; var_f2 += 1.0f) {
-        var_f4 += absSpeed * 0.22222222f;
+    for (speed = 0.0f; speed < 6.0f; speed += 1.0f) {
+        dist += absSpeed * 0.22222222f;
     }
-    return (player->speed < 0.0f) ? var_f4 : -var_f4;
+    return (player->speed < 0.0f) ? dist : -dist;
 }

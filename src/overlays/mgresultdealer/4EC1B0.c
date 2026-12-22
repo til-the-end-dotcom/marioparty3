@@ -4,7 +4,7 @@ extern u8 mgresultdealer_FadeDispF;
 
 extern u16 mgresultdealer_GameCoins;
 extern u16 mgresultdealer_Multiplier;
-extern s8 mgresultdealer_WinnerNo;
+extern s8 mgresultdealer_PlayerNo;
 extern omObjData *mgresultdealer_ActorProc;
 
 extern void (*mgresultdealer_ActorFunc)(void);
@@ -14,7 +14,7 @@ void espAttrSet(u16, u16);
 void HmfModelLightSet(s16, s32);
 void Hu3DCamAttach(s16, s32);
 
-// Set up the results scene for the winner of a Game Guy minigame
+// Set up the results scene for the player of a Game Guy minigame
 void mgresultdealer_OvlMain(void) {
     omObjData *obj;
     s16 count;
@@ -28,7 +28,7 @@ void mgresultdealer_OvlMain(void) {
             if (i != GwPlayer[j].group) {
                 continue;
             }
-            (&mgresultdealer_WinnerNo)[count] = j;
+            (&mgresultdealer_PlayerNo)[count] = j;
             count++;
 
             if (count >= 4) {
@@ -50,8 +50,8 @@ void mgresultdealer_OvlMain(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     omSetStatBit(obj, 0xA0);
     obj->work[0] = 2;
-    mgresultdealer_GameCoins = GwPlayer[mgresultdealer_WinnerNo].gameCoin;
-    mgresultdealer_Multiplier = GwPlayer[mgresultdealer_WinnerNo].bonusCoin;
+    mgresultdealer_GameCoins = GwPlayer[mgresultdealer_PlayerNo].gameCoin;
+    mgresultdealer_Multiplier = GwPlayer[mgresultdealer_PlayerNo].bonusCoin;
     omAddPrcObj(mgresultdealer_ActorsCreate, 0x1001, 0x2000, 0);
     omAddPrcObj(mgresultdealer_CoinsCreate, 0x1001, 0x2000, 0);
     omAddPrcObj(mgresultdealer_FadeCreate, 0x1001, 0x2000, 0);
@@ -118,9 +118,9 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             step += mgresultdealer_CoinsDoneCheck() == 1;
             break;
         case 9:
-            mgresultdealer_WinnerMotionSetA();
+            mgresultdealer_WinMotionSet();
             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 30, 0);
-            CharFXPlayPlayer(0x274, mgresultdealer_WinnerNo);
+            CharFXPlayPlayer(0x274, mgresultdealer_PlayerNo);
             HuAudFXPlay(0x516);
             if ((s16)mgresultdealer_GameCoins * (s16)mgresultdealer_Multiplier >= 100) {
                 Hu3DModelAttrChange(obj->model[4], 4, 0);
@@ -154,13 +154,13 @@ void mgresultdealer_MainUpdate(omObjData *object) {
             break;
         case 13:
             if (mgresultdealer_DropLandedCheck() == 1) {
-                if (!(GwPlayer[mgresultdealer_WinnerNo].stat & 1)) {
-                    omVibrate(mgresultdealer_WinnerNo, 20, 0, 20);
+                if (!(GwPlayer[mgresultdealer_PlayerNo].stat & 1)) {
+                    omVibrate(mgresultdealer_PlayerNo, 20, 0, 20);
                 }
                 step++;
-                mgresultdealer_WinnerMotionSetB();
+                mgresultdealer_LoseMotionSet();
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
-                CharFXPlayPlayer(0x26B, mgresultdealer_WinnerNo);
+                CharFXPlayPlayer(0x26B, mgresultdealer_PlayerNo);
             }
             break;
         case 14:
@@ -277,4 +277,4 @@ void mgresultdealer_CameraSetFromModel(s16 model) {
     }
 }
 
-const u32 mgresultdealer_WinnerMotionIds[] = { 54, 55, 58, 55, 54, 55, 54, 55 };
+const u32 mgresultdealer_PlayerMotionIds[] = { 54, 55, 58, 55, 54, 55, 54, 55 };

@@ -1,8 +1,11 @@
 #ifndef MGRESULTDEALER_H
 #define MGRESULTDEALER_H
 
-// The results scene after a Game Guy minigame. The winner is shown, the coins won and the
-// multiplier are counted up into the total, and coins rain down.
+// The results scene after a Game Guy minigame. It shows the player who played: the first one in
+// the lowest numbered group. The coins times the multiplier are counted up into the total.
+// If the total is above 0, that many coins rain down (at most 50 are shown) and the player
+// celebrates. If it is 0, the screen darkens, a model falls on the player and bounces off, and the
+// player does the losing motion.
 
 #include "common.h"
 
@@ -36,11 +39,11 @@ extern omObjData *mgresultdealer_CoinObj;
 extern omObjData *mgresultdealer_ScoreObj;
 extern s16 mgresultdealer_FadeAlpha;
 extern s16 mgresultdealer_FadeModel;
-extern s16 mgresultdealer_MotionNoA;
-extern s16 mgresultdealer_MotionNoB;
+extern s16 mgresultdealer_WinMotionNo;
+extern s16 mgresultdealer_LoseMotionNo;
 extern s16 mgresultdealer_SparkModels[];
 extern s16 mgresultdealer_SparkTimer;
-extern s16 mgresultdealer_WinnerMotions[4];
+extern s16 mgresultdealer_PlayerMotions[4];
 extern s32 mgresultdealer_CoinCount;
 extern s32 mgresultdealer_CoinInterval;
 extern s32 mgresultdealer_CoinSeF2;
@@ -94,8 +97,8 @@ void mgresultdealer_BackSprCreate(void);
 void mgresultdealer_DropStart(void);
 s8 mgresultdealer_DropLandedCheck(void);
 void mgresultdealer_SparkStart(void);
-void mgresultdealer_WinnerMotionSetA(void);
-void mgresultdealer_WinnerMotionSetB(void);
+void mgresultdealer_WinMotionSet(void);
+void mgresultdealer_LoseMotionSet(void);
 void mgresultdealer_CoinsStart(s32 coins);
 s8 mgresultdealer_CoinsDoneCheck(void);
 void mgresultdealer_FadeStart(void);

@@ -4,9 +4,9 @@ extern u8 mgresultdealer_FadeDispF;
 
 extern u16 mgresultdealer_GameCoins;
 extern u16 mgresultdealer_Multiplier;
-extern s8 mgresultdealer_WinnerNo[];
+extern s8 mgresultdealer_PlayerNo[];
 extern MgResultDealerHost mgresultdealer_ActorProc;
-extern s16 mgresultdealer_WinnerMotionIds[][2];
+extern s16 mgresultdealer_PlayerMotionIds[][2];
 u8 HuSprAnimDataLoad(s32);
 extern s32 D_800A178C_main[][6];
 
@@ -16,14 +16,14 @@ void espAttrSet(u16, u16);
 void HmfModelLightSet(s16, s32);
 void Hu3DCamAttach(s16, s32);
 
-// Create the winner and the other models of the scene
+// Create the player and the other models of the scene
 void mgresultdealer_ActorsCreate(void) {
     omObjData *obj;
     s16 chr;
 
     obj = omAddObj(0x14, 8, 5, -1, NULL);
     mgresultdealer_ActorProc.obj = obj;
-    chr = GwPlayer[mgresultdealer_WinnerNo[0]].chr;
+    chr = GwPlayer[mgresultdealer_PlayerNo[0]].chr;
     obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     Hu3DModelCameraSet(obj->model[0], 1);
@@ -50,15 +50,15 @@ void mgresultdealer_ActorsCreate(void) {
     Hu3DModelAttrChange(obj->model[4], 4, 4);
     Hu3DModelAttrChange(obj->model[5], 4, 4);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
-    mgresultdealer_WinnerMotions[0] = HuCharTexAnimLoad(obj->model[0], 2, chr, HuCharDataIdGet(chr, 0xA4));
-    mgresultdealer_WinnerMotions[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
-    mgresultdealer_WinnerMotions[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
-    mgresultdealer_WinnerMotions[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA6));
+    mgresultdealer_PlayerMotions[0] = HuCharTexAnimLoad(obj->model[0], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    mgresultdealer_PlayerMotions[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
+    mgresultdealer_PlayerMotions[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
+    mgresultdealer_PlayerMotions[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA6));
     Hu3DModelDynamicFree(obj->model[0]);
-    HuCharTexAnimStart(obj->model[0], 2, GwPlayer[mgresultdealer_WinnerNo[0]].chr, mgresultdealer_WinnerMotions[0]);
+    HuCharTexAnimStart(obj->model[0], 2, GwPlayer[mgresultdealer_PlayerNo[0]].chr, mgresultdealer_PlayerMotions[0]);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x2F));
-    MotionRead(obj, 2, HuCharDataIdGet(chr, mgresultdealer_WinnerMotionIds[chr][1]));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, mgresultdealer_PlayerMotionIds[chr][1]));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 0x25));
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
@@ -275,12 +275,12 @@ void mgresultdealer_SparkHook(s16 modelId) {
     }
 }
 
-// Change the winner's motion
-void mgresultdealer_WinnerMotionSetA(void) {
-    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_WinnerNo[0]].chr, mgresultdealer_MotionNoA);
+// Give the player the winning motion
+void mgresultdealer_WinMotionSet(void) {
+    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_PlayerNo[0]].chr, mgresultdealer_WinMotionNo);
 }
 
-// Change the winner's motion to the second one
-void mgresultdealer_WinnerMotionSetB(void) {
-    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_WinnerNo[0]].chr, mgresultdealer_MotionNoB);
+// Give the player the losing motion
+void mgresultdealer_LoseMotionSet(void) {
+    HuCharTexAnimStart(mgresultdealer_ActorProc.obj->model[0], 2, GwPlayer[mgresultdealer_PlayerNo[0]].chr, mgresultdealer_LoseMotionNo);
 }

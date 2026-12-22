@@ -4,7 +4,7 @@ extern s8 mgresultdealer_FadeDispF;
 
 extern s16 mgresultdealer_GameCoins;
 extern s16 mgresultdealer_Multiplier;
-extern s8 mgresultdealer_WinnerNo;
+extern s8 mgresultdealer_PlayerNo;
 extern omObjData *mgresultdealer_ActorProc;
 
 extern void (*mgresultdealer_ActorFunc)(void);
@@ -167,8 +167,8 @@ void mgresultdealer_CoinsUpdate(omObjData *obj) {
                 HmfSprFrameSet(mgresultdealer_Coins2[i].spr, 0);
                 HuAudFXPlay(9);
                 if (mgresultdealer_CoinSeF2 == 0) {
-                    if (!(GwPlayer[mgresultdealer_WinnerNo].stat & 1)) {
-                        omVibrate(mgresultdealer_WinnerNo, 5, 0, 5);
+                    if (!(GwPlayer[mgresultdealer_PlayerNo].stat & 1)) {
+                        omVibrate(mgresultdealer_PlayerNo, 5, 0, 5);
                     }
                     mgresultdealer_CoinSeF2 = 1;
                 }

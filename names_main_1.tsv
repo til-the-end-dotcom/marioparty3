@@ -317,3 +317,13 @@ func_8002FD8C_main	Hu3DMotionTrackOff	Disables curve	likely
 func_8002FDCC_main	Hu3DMotionTrackOn	Enables curve	likely
 func_8002FE08_main	Hu3DMotionTrackSet	Core	likely
 func_80030030_main	Hu3DFrameStepSet	Global step	likely
+func_8000EA10_main	HuGfxInit	Graphics thread setup	likely
+func_8000EB60_main	HuGfxFreeFrameBufferGet	Free buffer	sure
+func_8000EBEC_main	HuGfxThreadProc	Thread body	likely
+func_8000EF10_main	HuGfxMesgNext	Ring slot	sure
+func_8000EF64_main	HuGfxTaskQueue	Queues a list	likely
+func_8000F024_main	HuGfxFrameBufferSet	Buffers	likely
+func_8000F040_main	HuGfxFrameBufferCountSet	Count	sure
+func_8000F04C_main	HuGfxStackSet	Stacks	likely
+func_8000F088_main	HuGfxUcodeTableSet	Microcode table	likely
+func_8000F094_main	HuGfxFrameRetraceSet	Minimum retraces per frame	sure

@@ -1,6 +1,10 @@
 #include "common.h"
 #include "graphics.h"
 
+// The graphics thread. Game code queues display lists with func_8000EF64_main.
+// This thread sends them to the scheduler in order and swaps the frame buffer
+// after the list whose flags have bit 0 set (the last one of a frame).
+
 extern swapChainTaskQueue swapChainTask;
 extern OSThread swapChainThread;
 extern u8 swapChainStack[];
@@ -38,10 +42,11 @@ extern OSMesgQueue D_800CC3C0_main; // Another system's message queue
 
 /* Initialize Graphics SwapChain */
 
-void func_8000EA10_main(void **arg1, s32 arg2, s32 arg3, u64 **arg4, s32 *arg5) {
-    func_8000F024_main(arg1, arg2, arg3);
-    func_8000F04C_main(arg4);
-    func_8000F088_main(arg5);
+// Set up the graphics task and queues and start the graphics thread.
+void func_8000EA10_main(void **frameBuffers, s32 bufferCount, s32 segment, u64 **stacks, s32 *ucodeTable) {
+    func_8000F024_main(frameBuffers, bufferCount, segment);
+    func_8000F04C_main(stacks);
+    func_8000F088_main(ucodeTable);
     func_8000F094_main(0);
 
     swapChainTask.mesgQueue.mtqueue = (OSThread *)&gMesgQueue;
@@ -67,7 +72,7 @@ void func_8000EA10_main(void **arg1, s32 arg2, s32 arg3, u64 **arg4, s32 *arg5) 
     osStartThread(&swapChainThread);
 }
 
-/* Retrieve available frame buffer (triple buffering?) */
+// A frame buffer that is neither on screen nor about to be, or NULL.
 void *func_8000EB60_main(void) {
     void *current;
     void *next;
@@ -88,7 +93,8 @@ void *func_8000EB60_main(void) {
     return NULL;
 }
 
-/* Swap Chain Loop */
+// Graphics thread: wait for enough retraces, run the queued tasks, swap buffers.
+// A message on the second queue is the reset button: the thread then stops for good.
 void func_8000EBEC_main(void *arg0) {
     unkSchedStruct sp10;
     OSMesgQueue mesgQueue;
@@ -188,7 +194,7 @@ void func_8000EBEC_main(void *arg0) {
     }
 }
 
-/* Retrieve graphics OSMesg from ring buffer */
+// Next slot of the message ring.
 graphicsMessage *func_8000EF10_main(void) {
     if (ringBufferIndex >= 0x40) {
         ringBufferIndex = 0;
@@ -196,8 +202,8 @@ graphicsMessage *func_8000EF10_main(void) {
     return &gMesgRingBuffer[ringBufferIndex++];
 }
 
-/* Send graphics OSMesg */
-u8 func_8000EF64_main(s32 arg0, u16 arg1, s32 arg2, OSMesgQueue *arg3, s32 arg4) {
+// Queue a display list. Returns FALSE if 64 are already waiting.
+u8 func_8000EF64_main(s32 dispList, u16 ucode, s32 flags, OSMesgQueue *doneQueue, s32 doneMsg) {
     graphicsMessage *mesg;
     u32 intMask;
 
@@ -211,29 +217,29 @@ u8 func_8000EF64_main(s32 arg0, u16 arg1, s32 arg2, OSMesgQueue *arg3, s32 arg4)
     mesg = func_8000EF10_main();
 
     /* Initialize message. */
-    mesg->unk00 = arg0;
-    mesg->unk04 = arg1;
-    mesg->unk08 = arg2;
-    mesg->unk0C = arg3;
-    mesg->unk10 = arg4;
+    mesg->unk00 = dispList;
+    mesg->unk04 = ucode;
+    mesg->unk08 = flags;
+    mesg->unk0C = doneQueue;
+    mesg->unk10 = doneMsg;
 
     osSendMesg(&gSwapChainMesgQueue, mesg, 1);
     return TRUE;
 }
 
-/* Init graphics frame buffer pool */
+// Set the frame buffer list.
 void func_8000F024_main(void **pool, u16 size, u16 segment) {
     frameBufferPool = pool;
     frameBufferCount = size;
     frameBufferSegmentID = segment;
 }
 
-/* Reset frame buffer pool size. (Switch between double and triple buffering) */
+// Change how many frame buffers are used.
 void func_8000F040_main(u16 size) {
     frameBufferCount = size;
 }
 
-/* Initialize gThreadStacks */
+// Set the stack and output buffers used by graphics tasks.
 void func_8000F04C_main(u64 **threadStacks) {
     gThread3Stack = *threadStacks++;
     gThreadOutStack = *threadStacks++;
@@ -241,12 +247,12 @@ void func_8000F04C_main(u64 **threadStacks) {
     gThreadYieldStack = *threadStacks;
 }
 
-/* Set pointer to swapchain task's ucode addresses */
-void func_8000F088_main(s32 *uCodeAdresses) {
-    gUCodeAddresses = uCodeAdresses;
+// Set the table of microcode code and data address pairs.
+void func_8000F088_main(s32 *ucodeTable) {
+    gUCodeAddresses = ucodeTable;
 }
 
-/* Swap chain state set? */
-void func_8000F094_main(u32 arg0) {
-    D_800B19A0_main = arg0;
+// Set how many retraces each frame lasts at least.
+void func_8000F094_main(u32 retraces) {
+    D_800B19A0_main = retraces;
 }

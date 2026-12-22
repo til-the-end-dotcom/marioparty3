@@ -1,0 +1,24 @@
+old	proposed	reason	confidence
+func_8000B7A0_main	espInit	Creates the slot array and starts the sprite system	likely
+func_8000B838_main	espFileLoad	Reads a data file, registers it as a sprite file, frees the raw data	likely
+func_8000B880_main	espFilePaletteScale	Multiplies each RGBA5551 palette entry by r,g,b	sure
+func_8000BA00_main	espClose	Shuts the sprite system down and frees the slots	likely
+func_8000BA30_main	espUpdate	Pushes slot positions to the sprites and steps fades	likely
+func_8000BB54_main	espDispOn	Clears attribute 0x8000, which stops drawing (MP4 espDispOn)	sure
+func_8000BB94_main	espDispOff	Sets attribute 0x8000 (MP4 espDispOff)	sure
+func_8000BBD4_main	espPosSet	Sets the center position (MP4 espPosSet)	sure
+func_8000BBFC_main	espTPLvlSet	Sets opacity 0-0x100 (MP4 espTPLvlSet)	likely
+func_8000BC48_main	espAttrSet	Sets attribute bits (MP4 espAttrSet)	sure
+func_8000BC88_main	espAttrReset	Clears attribute bits (MP4 espAttrReset)	sure
+func_8000BCC8_main	espPriSet	Calls HuSprPriSet (MP4 espPriSet)	sure
+func_8000BD08_main	espSpeedSet	Sets the animation speed (MP4 espSpeedSet)	likely
+func_8000BD50_main	espImageSet	Sets the image index drawn (MP4 espDrawNoSet)	likely
+func_8000BD94_main	espAnimFrameSet	Sets animation number and frame and restarts (MP4 espBankSet)	likely
+func_8000BDDC_main	espAnimTypeSet	Sets the animation type: 0 still, 1 cels, 2-3 image sequence	likely
+func_8000BE1C_main	espAttrGet	Returns the animation attribute byte	likely
+func_8000BE5C_main	espScaleSet	Calls HuSprScaleSet (MP4 espScaleSet)	sure
+func_8000BEAC_main	espColorSet	Sets r,g,b (MP4 espColorSet)	sure
+func_8000BF00_main	espZRotSet	Sets rotation in degrees (MP4 espZRotSet)	sure
+func_8000BF48_main	espTPLvlFadeSet	Starts an opacity fade	likely
+func_8000BF8C_main	espTPLvlFadeStop	Clears the fade flag and optionally sets opacity	likely
+func_8000C184_main	espKill	Kills the sprite group and frees the slot (MP4 espKill)	sure

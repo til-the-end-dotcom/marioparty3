@@ -4,59 +4,69 @@
 #include "mallocblock.h"
 #include "include_asm.h"
 
+// Esprites: numbered screen sprites that the rest of the game uses.
+// Each slot owns a one-member sprite group (see sprman.c). Callers pass the slot number.
+// Free slots are chained through nextFree.
+
 // malloc
 void HuMemMemoryFreePerm(void *ptr);
 
+// flags
+#define ESPRITE_IN_USE 0x01
+#define ESPRITE_FADING 0x02
+
 typedef struct {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 unk04; // gid?
-    /* 0x06 */ s16 unk06;
+    /* 0x00 */ s16 flags;
+    /* 0x02 */ s16 nextFree;
+    /* 0x04 */ s16 groupId; // sprite group holding this sprite
+    /* 0x06 */ s16 fileId;  // loaded sprite file, from func_8000B838_main
     /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA; // x center
-    /* 0x0C */ s16 unkC; // y center
+    /* 0x0A */ s16 x; // center
+    /* 0x0C */ s16 y;
     /* 0x0E */ s16 unkE;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x10 */ f32 scaleX; // set to 1.0 on creation, not read in this file
+    /* 0x14 */ f32 scaleY;
     /* 0x18 */ char unk18[4];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
+    /* 0x1C */ s16 alphaTarget; // fade: opacity to stop at (0x100 is solid)
+    /* 0x1E */ s16 alpha;
+    /* 0x20 */ s16 alphaStep; // fade: added to alpha each update
     /* 0x22 */ char unk22[2];
 } D_800CD1DC_main_Struct; // Size 0x24
 
-extern u16 D_800C951C_main;
-extern u16 D_800CB8BC_main;
-extern D_800CD1DC_main_Struct *D_800CD1DC_main; // esprite?
-extern s16 D_800D5438_main;
+extern u16 D_800C951C_main; // number of slots
+extern u16 D_800CB8BC_main; // slots in use
+extern D_800CD1DC_main_Struct *D_800CD1DC_main; // slot array
+extern s16 D_800D5438_main; // first free slot
 
+// Set up the sprite system and 256 free slots.
 void func_8000B7A0_main(void) {
-    u16 var_a0;
+    u16 i;
 
     func_80052330_main();
     D_800CD1DC_main = HuMemAlloc(0x100 * sizeof(D_800CD1DC_main_Struct));
     D_800C951C_main = 0x100;
     D_800CB8BC_main = 0;
-    for (var_a0 = 0; var_a0 < 0x100; var_a0++) {
-        D_800CD1DC_main_Struct *temp_v0 = &D_800CD1DC_main[var_a0];
+    for (i = 0; i < 0x100; i++) {
+        D_800CD1DC_main_Struct *slot = &D_800CD1DC_main[i];
 
-        temp_v0->unk00 = 0;
-        temp_v0->unk02 = var_a0 + 1;
-        temp_v0->unk1C = 0xFF;
-        temp_v0->unk1E = 0xFF;
-        temp_v0->unk20 = 0;
+        slot->flags = 0;
+        slot->nextFree = i + 1;
+        slot->alphaTarget = 0xFF;
+        slot->alpha = 0xFF;
+        slot->alphaStep = 0;
     }
     D_800D5438_main = 0;
 }
 
-s16 func_8000B838_main(s32 arg0) {
-    void *temp_v0;
-    s16 temp_s0;
+// Load a sprite file from the data archive and register it. Returns its file id.
+s16 func_8000B838_main(s32 dataId) {
+    void *data;
+    s16 fileId;
 
-    temp_v0 = DataRead(arg0);
-    temp_s0 = func_80055810_main(temp_v0);
-    HuMemMemoryFreePerm(temp_v0);
-    return temp_s0;
+    data = DataRead(dataId);
+    fileId = func_80055810_main(data);
+    HuMemMemoryFreePerm(data);
+    return fileId;
 }
 
 typedef struct UnkSprPal {
@@ -67,6 +77,7 @@ typedef struct UnkSprPal {
 } UnkSprPal;
 extern UnkSprPal *D_800C9530_main[];
 
+// Multiply every color in a sprite file's palette by r, g, b.
 void func_8000B880_main(s16 id, f32 r, f32 g, f32 b) {
     UnkSprPal *spr = D_800C9530_main[id];
     u16 *pal = spr->pal;
@@ -89,127 +100,136 @@ void func_8000B880_main(s16 id, f32 r, f32 g, f32 b) {
     }
 }
 
+// Shut down the sprite system and free the slots.
 void func_8000BA00_main() {
     func_80056BAC_main();
     HuMemFree(D_800CD1DC_main);
     D_800CD1DC_main = NULL;
 }
 
+// Send each used slot's position to its sprite and advance any fade.
 void func_8000BA30_main(void) {
     D_800CD1DC_main_Struct *sprite;
-    s16 gid;
+    s16 group;
     s32 i;
 
     if (D_800CD1DC_main == NULL) {
         return;
     }
     for (i = 0; i < D_800C951C_main; i++) {
-        if (D_800CD1DC_main[i].unk00 & 1) {
+        if (D_800CD1DC_main[i].flags & ESPRITE_IN_USE) {
             sprite = &D_800CD1DC_main[i];
-            gid = sprite->unk04;
-            func_80054904_main(gid, 0, sprite->unkA, sprite->unkC);
-            if (sprite->unk00 & 2) {
-                func_80055458_main(gid, 0, sprite->unk1E);
-                sprite->unk1E += sprite->unk20;
-                if (sprite->unk20 > 0) {
-                    if (sprite->unk1E > sprite->unk1C) {
-                        sprite->unk1E = sprite->unk1C;
+            group = sprite->groupId;
+            func_80054904_main(group, 0, sprite->x, sprite->y);
+            if (sprite->flags & ESPRITE_FADING) {
+                func_80055458_main(group, 0, sprite->alpha);
+                sprite->alpha += sprite->alphaStep;
+                if (sprite->alphaStep > 0) {
+                    if (sprite->alpha > sprite->alphaTarget) {
+                        sprite->alpha = sprite->alphaTarget;
                     }
                 } else {
-                    if (sprite->unk1E < sprite->unk1C) {
-                        sprite->unk1E = sprite->unk1C;
+                    if (sprite->alpha < sprite->alphaTarget) {
+                        sprite->alpha = sprite->alphaTarget;
                     }
                 }
-                if (sprite->unk1E == sprite->unk1C) {
-                    sprite->unk00 &= ~2;
+                if (sprite->alpha == sprite->alphaTarget) {
+                    sprite->flags &= ~ESPRITE_FADING;
                 }
             }
         }
     }
 }
 
-// espDispOn?
-void func_8000BB54_main(u16 arg0) {
-    HuSprAttrReset(D_800CD1DC_main[arg0].unk04, 0, 0x8000);
+// Show a sprite (clears the hidden attribute).
+void func_8000BB54_main(u16 spriteId) {
+    HuSprAttrReset(D_800CD1DC_main[spriteId].groupId, 0, 0x8000);
 }
 
-// espDispOff?
-void func_8000BB94_main(u16 arg0) {
-    HuSprAttrSet(D_800CD1DC_main[arg0].unk04, 0, 0x8000);
+// Hide a sprite.
+void func_8000BB94_main(u16 spriteId) {
+    HuSprAttrSet(D_800CD1DC_main[spriteId].groupId, 0, 0x8000);
 }
 
-// Set sprite center.
+// Set sprite center. Takes effect at the next update.
 void func_8000BBD4_main(u16 spriteId, s16 x, s16 y) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    sprite->unkA = x;
-    sprite->unkC = y;
+    sprite->x = x;
+    sprite->y = y;
 }
 
-void func_8000BBFC_main(u16 spriteId, s16 arg1) {
+// Set opacity at once (0x100 is solid). Does not stop a running fade.
+void func_8000BBFC_main(u16 spriteId, s16 alpha) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    sprite->unk1E = arg1;
-    sprite->unk1C = arg1;
-    func_80055458_main(sprite->unk04, 0, arg1);
+    sprite->alpha = alpha;
+    sprite->alphaTarget = alpha;
+    func_80055458_main(sprite->groupId, 0, alpha);
 }
 
-// espAttrSet?
-void func_8000BC48_main(u16 arg0, u16 arg1) {
-    D_800CD1DC_main_Struct *temp = &D_800CD1DC_main[arg0];
+// Turn on sprite attribute bits.
+void func_8000BC48_main(u16 spriteId, u16 attr) {
+    D_800CD1DC_main_Struct *sprite = &D_800CD1DC_main[spriteId];
 
-    HuSprAttrSet(temp->unk04, 0, arg1);
+    HuSprAttrSet(sprite->groupId, 0, attr);
 }
 
-// espAttrReset
-void func_8000BC88_main(u16 arg0, u16 arg1) {
-    D_800CD1DC_main_Struct *temp = &D_800CD1DC_main[arg0];
+// Turn off sprite attribute bits.
+void func_8000BC88_main(u16 spriteId, u16 attr) {
+    D_800CD1DC_main_Struct *sprite = &D_800CD1DC_main[spriteId];
 
-    HuSprAttrReset(temp->unk04, 0, arg1);
+    HuSprAttrReset(sprite->groupId, 0, attr);
 }
 
-void func_8000BCC8_main(u16 spriteId, s32 arg1) {
+// Set draw priority.
+void func_8000BCC8_main(u16 spriteId, s32 priority) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    HuSprPriSet(sprite->unk04, 0, arg1);
+    HuSprPriSet(sprite->groupId, 0, priority);
 }
 
-void func_8000BD08_main(u16 spriteId, f32 arg1) {
+// Set animation playback speed (1.0 is normal).
+void func_8000BD08_main(u16 spriteId, f32 speed) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    func_800550B4_main(sprite->unk04, 0, arg1);
+    func_800550B4_main(sprite->groupId, 0, speed);
 }
 
-void func_8000BD50_main(u16 spriteId, s16 arg1) {
+// Choose which image of the sprite file to draw.
+void func_8000BD50_main(u16 spriteId, s16 image) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    func_80054FF8_main(sprite->unk04, 0, arg1);
+    func_80054FF8_main(sprite->groupId, 0, image);
 }
 
-void func_8000BD94_main(u16 spriteId, s32 arg1, s32 arg2) {
+// Jump to a frame of one of the animations.
+void func_8000BD94_main(u16 spriteId, s32 anim, s32 frame) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    func_80055140_main(sprite->unk04, 0, arg1, (u16)arg2);
+    func_80055140_main(sprite->groupId, 0, anim, (u16)frame);
 }
 
-void func_8000BDDC_main(u16 spriteId, s32 arg1) {
+// Set how the sprite animates (0 = still).
+void func_8000BDDC_main(u16 spriteId, s32 animType) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    func_800550F4_main(sprite->unk04, 0, (u16)arg1);
+    func_800550F4_main(sprite->groupId, 0, (u16)animType);
 }
 
+// Read the sprite's animation state flags.
 u8 func_8000BE1C_main(u16 spriteId) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    return func_800551AC_main(sprite->unk04, 0);
+    return func_800551AC_main(sprite->groupId, 0);
 }
 
 // Scale sprite.
@@ -217,89 +237,91 @@ void func_8000BE5C_main(u16 spriteId, f32 x, f32 y) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    HuSprScaleSet(sprite->unk04, 0, x, y);
+    HuSprScaleSet(sprite->groupId, 0, x, y);
 }
 
-void func_8000BEAC_main(u16 spriteId, s32 arg1, s32 arg2, s32 arg3) {
+// Set the sprite color.
+void func_8000BEAC_main(u16 spriteId, s32 r, s32 g, s32 b) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    func_80055420_main(sprite->unk04, 0, arg1, arg2, arg3);
+    func_80055420_main(sprite->groupId, 0, r, g, b);
 }
 
-void func_8000BF00_main(u16 spriteId, f32 arg1) {
+// Rotate the sprite, in degrees.
+void func_8000BF00_main(u16 spriteId, f32 degrees) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    func_800552DC_main(sprite->unk04, 0, arg1);
+    func_800552DC_main(sprite->groupId, 0, degrees);
 }
 
-void func_8000BF48_main(u16 spriteId, s16 arg1, s16 arg2, s16 arg3) {
-    u16 temp_v0;
+// Start a fade toward target. A start of 0 or less keeps the current opacity.
+void func_8000BF48_main(u16 spriteId, s16 target, s16 start, s16 step) {
     D_800CD1DC_main_Struct *sprite;
 
     sprite = D_800CD1DC_main + spriteId;
-    sprite->unk00 |= 2;
-    sprite->unk1C = arg1;
-    if (arg2 > 0) {
-        sprite->unk1E = arg2;
+    sprite->flags |= ESPRITE_FADING;
+    sprite->alphaTarget = target;
+    if (start > 0) {
+        sprite->alpha = start;
     }
-    sprite->unk20 = arg3;
+    sprite->alphaStep = step;
 }
 
-void func_8000BF8C_main(u16 spriteId, s16 arg1) {
-    u16 temp_v0;
+// Stop a fade. An alpha above 0 is applied at once.
+void func_8000BF8C_main(u16 spriteId, s16 alpha) {
     D_800CD1DC_main_Struct *sprite;
-    u16 phi_return;
 
     sprite = D_800CD1DC_main + spriteId;
-    sprite->unk00 &= 0xFFFD;
-    if (arg1 > 0) {
-        sprite->unk1E = arg1;
-        sprite->unk1C = arg1;
-        func_80055458_main(sprite->unk04, 0, arg1 & 0xFFFF);
+    sprite->flags &= 0xFFFF & ~ESPRITE_FADING;
+    if (alpha > 0) {
+        sprite->alpha = alpha;
+        sprite->alphaTarget = alpha;
+        func_80055458_main(sprite->groupId, 0, alpha & 0xFFFF);
     }
 }
 
-s16 InitEspriteSlot(s16 arg0, s16 arg1, u16 arg2) {
-    D_800CD1DC_main_Struct *temp_s0;
-    s16 temp_s3;
-    s16 temp_v0;
+// Take a free slot and make its sprite from a loaded file. Returns -1 if full.
+s16 InitEspriteSlot(s16 fileId, s16 anim, u16 animType) {
+    D_800CD1DC_main_Struct *sprite;
+    s16 slot;
+    s16 group;
 
     if (D_800CB8BC_main == D_800C951C_main) {
         return -1;
     }
     D_800CB8BC_main++;
-    temp_s3 = D_800D5438_main;
-    temp_s0 = &D_800CD1DC_main[temp_s3];
-    D_800D5438_main = temp_s0->unk02;
-    temp_s0->unk04 = temp_v0 = HuSprGrpCreate(1, 0);
-    temp_s0->unk00 |= 1;
-    temp_s0->unk06 = arg0;
-    temp_s0->unk10 = temp_s0->unk14 = 1.0f;
-    func_80055458_main(temp_v0, 0, 0x100);
-    HuSprAttrReset(temp_v0, 0, 0xFFFF);
-    HuSprAttrSet(temp_v0, 0, 0x1000);
-    HuSprScaleSet(temp_v0, 0, 1.0f, 1.0f);
-    func_800550F4_main(temp_v0, 0, arg2);
-    func_80055024_main(temp_v0, 0, arg0, arg1);
-    HuSprPriSet(temp_v0, 0, 10);
-    if (arg2 == 0) {
-        func_80054FF8_main(temp_v0, 0, 0);
+    slot = D_800D5438_main;
+    sprite = &D_800CD1DC_main[slot];
+    D_800D5438_main = sprite->nextFree;
+    sprite->groupId = group = HuSprGrpCreate(1, 0);
+    sprite->flags |= ESPRITE_IN_USE;
+    sprite->fileId = fileId;
+    sprite->scaleX = sprite->scaleY = 1.0f;
+    func_80055458_main(group, 0, 0x100);
+    HuSprAttrReset(group, 0, 0xFFFF);
+    HuSprAttrSet(group, 0, 0x1000);
+    HuSprScaleSet(group, 0, 1.0f, 1.0f);
+    func_800550F4_main(group, 0, animType);
+    func_80055024_main(group, 0, fileId, anim);
+    HuSprPriSet(group, 0, 10);
+    if (animType == 0) {
+        func_80054FF8_main(group, 0, 0);
     }
-    return temp_s3;
+    return slot;
 }
 
-// CloseEsprite
-void func_8000C184_main(u16 arg0) {
+// Destroy a sprite and put its slot back on the free list.
+void func_8000C184_main(u16 spriteId) {
     D_800CD1DC_main_Struct *sprite;
 
-    sprite = D_800CD1DC_main + arg0;
-    if ((sprite->unk00 & 1) != 0) {
-        HuSprGrpKill(sprite->unk04);
-        sprite->unk00 = 0;
-        sprite->unk02 = D_800D5438_main;
-        D_800D5438_main = arg0;
+    sprite = D_800CD1DC_main + spriteId;
+    if ((sprite->flags & ESPRITE_IN_USE) != 0) {
+        HuSprGrpKill(sprite->groupId);
+        sprite->flags = 0;
+        sprite->nextFree = D_800D5438_main;
+        D_800D5438_main = spriteId;
         D_800CB8BC_main--;
     }
 }

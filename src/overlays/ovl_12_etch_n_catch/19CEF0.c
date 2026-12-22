@@ -1,116 +1,9 @@
 #include "common.h"
 #include "overlays/minigame.h"
+#include "etchNCatch.h"
 
-extern s16 D_8010C846_etch_n_catch;
-extern s32 D_8010C84C_etch_n_catch;
-
-// Heap-allocated (0x20 bytes) work block; unk_0C is the head of a linked list
-// of nodes (func_80108B64 inserts, func_80108BCC removes, func_80108C08 walks).
-typedef struct EtchNCatchWork {
-    /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ struct EtchNCatchNode *unk_0C;
-    /* 0x10 */ char unk_10[0x10];
-} EtchNCatchWork; // sizeof 0x20
-
-typedef struct EtchNode {
-    /* 0x00 */ u8 active;
-    /* 0x01 */ char unk01[3];
-    /* 0x04 */ struct EtchNode *prev;
-    /* 0x08 */ struct EtchNode *next;
-    /* 0x0c */ struct EtchNode *link;
-    /* 0x10 */ struct EtchNode *parent;
-    /* 0x14 */ u8 mask;
-    /* 0x15 */ u8 color;
-    /* 0x16 */ s16 timer;
-    /* 0x18 */ s16 x;
-    /* 0x1a */ s16 y;
-    /* 0x1c */ s8 player;
-    /* 0x1d */ char unk1D[0x1];
-    /* 0x1e */ s16 model;
-    /* 0x20 */ Vec pos;
-    /* 0x2c */ s8 unk2C;
-    /* 0x2d */ char unk2D[0x3];
-    /* 0x30 */ f32 scale;
-    /* 0x34 */ u8 slot;
-    /* 0x35 */ char unk35[0x3];
-} EtchNode;
-extern EtchNode *D_801113D8_etch_n_catch[];
-
-typedef struct EtchList {
-    /* 0x00 */ EtchNode *head;
-} EtchList;
-
-f32 func_8010C4F8_etch_n_catch(f32 angle);
-
-typedef struct MinigameSetupInfo {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04;
-    /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;
-    /* 0x07 */ char unk_07;
-    /* 0x08 */ s32 unk_08[4];
-    /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ s16 unk_1E;
-    /* 0x20 */ s16 unk_20;
-    /* 0x22 */ s16 unk_22;
-    /* 0x24 */ s16 unk_24;
-} MinigameSetupInfo;
-extern s16 D_800EB932_minigame;
-
-extern void *D_8010C878_etch_n_catch;
-extern void *D_8010C87C_etch_n_catch[];
-
-typedef struct EtchWorkB4 {
-    u8 unk00[3];
-    u8 unk03;
-    u8 unk04;
-    u8 unk05[3];
-    f32 unk08;
-    u8 unk0C[0xA8];
-} EtchWorkB4;
-void MgObjBoxSet(omObjData *, s32, f32, f32, f32, f32);
-void func_800E1468_minigame(omObjData *);
-
-typedef struct EtchPenWork {
-    /* 0x00 */ u8 side;
-    /* 0x01 */ u8 unk01;
-    /* 0x02 */ u8 unk02;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-} EtchPenWork; // sizeof 0xC
-extern Vec D_8010C6B0_etch_n_catch[];
-extern u8 D_8010C840_etch_n_catch;
-void func_8010B3B4_etch_n_catch(omObjData *obj);
-
-extern omObjData *D_8010C858_etch_n_catch[];
-extern omObjData *D_8010C860_etch_n_catch[];
-extern f32 D_800EB740_minigame;
-extern u8 D_800EBEB0_minigame[];
-extern MinigameSetupInfo D_801113B0_etch_n_catch;
-void Hu3DGridHitListInit(void *, s32);
-void MgStageObjSet(u16);
-void func_800E1804_minigame(void);
-void func_80105D5C_etch_n_catch(void);
-void func_80105ED4_etch_n_catch(omObjData *);
-void func_80106334_etch_n_catch(omObjData *obj);
-void func_80109A54_etch_n_catch(omObjData *);
-void func_8010B24C_etch_n_catch(omObjData *obj);
-void func_8010BBE4_etch_n_catch(omObjData *);
-void func_8010BD98_etch_n_catch(void);
-extern s16 D_8010C6A4_etch_n_catch[2][2];
-extern u16 D_801113A8_etch_n_catch[2];
-void func_8010BE84_etch_n_catch(omObjData *);
-void func_8010C390_etch_n_catch(omObjData *obj);
-void func_8010C444_etch_n_catch(omObjData *obj);
-
-extern u8 D_8010C6E8_etch_n_catch[][3];
-extern u8 D_8010C6F4_etch_n_catch[];
-
-void func_801059A0_etch_n_catch(void) {
+// Overlay entry: creates all objects and the line point pools.
+void etchNCatch_OverlayMain(void) {
     s32 i;
 
     Hu3DAnimInit(32);
@@ -122,33 +15,34 @@ void func_801059A0_etch_n_catch(void) {
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
     func_800E1804_minigame();
-    func_80105CD0_etch_n_catch(&D_801113B0_etch_n_catch);
-    MgFlowInit((MgFlowData *)&D_801113B0_etch_n_catch);
+    etchNCatch_InitFlowData(&etchNCatch_FlowData);
+    MgFlowInit((MgFlowData *)&etchNCatch_FlowData);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
-    omSetStatBit(omAddObj(0, 0, 0, -1, func_80105ED4_etch_n_catch), 0xA0);
-    func_80105D5C_etch_n_catch();
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(2, 1, 0, -1, func_8010C390_etch_n_catch);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(2, 1, 0, -1, func_8010C444_etch_n_catch);
+    omSetStatBit(omAddObj(0, 0, 0, -1, etchNCatch_UpdateRules), 0xA0);
+    etchNCatch_CreateCamera();
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(2, 1, 0, -1, etchNCatch_InitLeftBounds);
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(2, 1, 0, -1, etchNCatch_InitRightBounds);
     MgStageObjSet(D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 0, 0, -1, func_8010BE84_etch_n_catch);
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 0, 0, -1, etchNCatch_InitCanvas);
     MgPhysicsInit();
     D_800EB740_minigame = 0.5f;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 5, 60, -1, func_80106334_etch_n_catch);
+        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 5, 60, -1, etchNCatch_InitPlayer);
         omSetStatBit(D_800EC598_minigame[i], 0xA0);
-        D_801113D8_etch_n_catch[i] = HuMemAllocTag(0x3800, 0x7918);
-        memset(D_801113D8_etch_n_catch[i], 0, 0x3800);
+        etchNCatch_PointPools[i] = HuMemAllocTag(0x3800, 0x7918);
+        memset(etchNCatch_PointPools[i], 0, 0x3800);
     }
     for (i = 0; i < 2; i++) {
-        D_8010C860_etch_n_catch[i] = omAddObj(2, 3, 0, -1, func_8010B24C_etch_n_catch);
-        D_8010C858_etch_n_catch[i] = omAddObj(2, 7, 2, -1, func_80109A54_etch_n_catch);
+        etchNCatch_Droppers[i] = omAddObj(2, 3, 0, -1, etchNCatch_InitDropper);
+        etchNCatch_Critters[i] = omAddObj(2, 7, 2, -1, etchNCatch_InitCritter);
     }
-    omAddObj(3, 0, 0, -1, func_8010BBE4_etch_n_catch);
+    omAddObj(3, 0, 0, -1, etchNCatch_InitScoreDisplay);
     WipeCreateIn(0xFF, 16);
 }
 
-void func_80105CD0_etch_n_catch(MinigameSetupInfo *info) {
+// Fills in the data for the shared minigame flow.
+void etchNCatch_InitFlowData(EtchNCatchFlowData *info) {
     s32 i;
 
     D_800EB932_minigame = 60;
@@ -170,7 +64,8 @@ void func_80105CD0_etch_n_catch(MinigameSetupInfo *info) {
     }
 }
 
-void func_80105D5C_etch_n_catch(void) {
+// Sets up the single camera above the field.
+void etchNCatch_CreateCamera(void) {
     s32 cam;
     HuCamera *camera;
 
@@ -191,28 +86,15 @@ void func_80105D5C_etch_n_catch(void) {
     camera->up.z = -0.8660254f;
 }
 
-extern u8 D_800D6A90_main;
-extern u16 D_800A1906_main;
-extern s16 D_800EB930_minigame;
-extern s16 D_800EB934_minigame;
-extern s8 D_8010C6AC_etch_n_catch;
-extern u8 D_8010C6AD_etch_n_catch;
-extern s32 D_8010C6D4_etch_n_catch;
-extern s8 D_8010C6D8_etch_n_catch;
-void HuAudFXStopAll(void);
-void func_800E1840_minigame(void);
-u16 MgFlowTimeGet(void);
-void MgFlowStateSet(s32);
-void func_8010C2F4_etch_n_catch(void);
-
-void func_80105ED4_etch_n_catch(omObjData *obj) {
+// Ends the game at 5 catches, picks the winners and leaves.
+void etchNCatch_UpdateRules(omObjData *obj) {
     s8 i;
     s32 voice;
 
     if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
-    if (D_8010C6D8_etch_n_catch == 0 && D_800D530C_main == 1) {
+    if (etchNCatch_PracticeQuitF == 0 && D_800D530C_main == 1) {
         HuAudFXStopAll();
         if (!(D_800A1906_main & 4)) {
             HuAudSeqFadeOut(30);
@@ -220,7 +102,7 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
             HuAudSeqStop();
         }
         MgFlowStateSet(5);
-        D_8010C6D8_etch_n_catch = 1;
+        etchNCatch_PracticeQuitF = 1;
     }
     func_800E1840_minigame();
     switch (MgFlowUpdate()) {
@@ -230,29 +112,29 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
         case 1:
             break;
         case 2:
-            if (D_8010C6AC_etch_n_catch >= 5 || (s8)D_8010C6AD_etch_n_catch >= 5) {
+            if (etchNCatch_LeftScore >= 5 || (s8)etchNCatch_RightScore >= 5) {
                 MgFlowStateSet(3);
             }
             break;
         case 3:
             if (MgFlowTimeGet() == 74.0) {
-                if (D_8010C6AC_etch_n_catch == (s8)D_8010C6AD_etch_n_catch) {
-                    D_801113B0_etch_n_catch.unk_06 = 4;
+                if (etchNCatch_LeftScore == (s8)etchNCatch_RightScore) {
+                    etchNCatch_FlowData.unk_06 = 4;
                 } else {
-                    D_801113B0_etch_n_catch.unk_06 = 1;
+                    etchNCatch_FlowData.unk_06 = 1;
                     for (i = 0; i < 4; i++) {
-                        if (D_8010C6AC_etch_n_catch > (s8)D_8010C6AD_etch_n_catch && GwPlayer[i].group == 0) {
-                            if (D_801113B0_etch_n_catch.unk_18[0] == 0xFF) {
-                                D_801113B0_etch_n_catch.unk_18[0] = i;
+                        if (etchNCatch_LeftScore > (s8)etchNCatch_RightScore && GwPlayer[i].group == 0) {
+                            if (etchNCatch_FlowData.unk_18[0] == 0xFF) {
+                                etchNCatch_FlowData.unk_18[0] = i;
                             } else {
-                                D_801113B0_etch_n_catch.unk_18[1] = i;
+                                etchNCatch_FlowData.unk_18[1] = i;
                             }
                             GwPlayer[i].gameCoin += 10;
-                        } else if (D_8010C6AC_etch_n_catch < (s8)D_8010C6AD_etch_n_catch && GwPlayer[i].group == 1) {
-                            if (D_801113B0_etch_n_catch.unk_18[0] == 0xFF) {
-                                D_801113B0_etch_n_catch.unk_18[0] = i;
+                        } else if (etchNCatch_LeftScore < (s8)etchNCatch_RightScore && GwPlayer[i].group == 1) {
+                            if (etchNCatch_FlowData.unk_18[0] == 0xFF) {
+                                etchNCatch_FlowData.unk_18[0] = i;
                             } else {
-                                D_801113B0_etch_n_catch.unk_18[1] = i;
+                                etchNCatch_FlowData.unk_18[1] = i;
                             }
                             GwPlayer[i].gameCoin += 10;
                         }
@@ -263,8 +145,8 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
         case 4:
             if (D_800EB934_minigame != 0) {
                 for (i = 0; i < 4; i++) {
-                    if (D_801113B0_etch_n_catch.unk_06 == 1) {
-                        if (i == D_801113B0_etch_n_catch.unk_18[0] || i == D_801113B0_etch_n_catch.unk_18[1]) {
+                    if (etchNCatch_FlowData.unk_06 == 1) {
+                        if (i == etchNCatch_FlowData.unk_18[0] || i == etchNCatch_FlowData.unk_18[1]) {
                             MgPlayerMotionSet(D_800EC598_minigame[i], 13);
                             switch (GwPlayer[i].chr) {
                                 case 0:
@@ -305,181 +187,113 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
             }
             break;
         case 5:
-            if (D_8010C6D4_etch_n_catch == 0) {
+            if (etchNCatch_ExitTimer == 0) {
                 WipeCreateOut(0, 20);
-                func_8010C2F4_etch_n_catch();
+                etchNCatch_FreeBuffers();
             } else if (WipeStatGet() == 0 && !(D_800A1906_main & 4)) {
                 omOvlReturnEx(1);
             }
-            D_8010C6D4_etch_n_catch++;
+            etchNCatch_ExitTimer++;
             break;
     }
     Hu3DCamSetPositionOrientation(0, &gCameraList->pos, &gCameraList->at, &gCameraList->up);
     Hu3DCamUpdateMtx(0);
 }
 
-typedef struct EtchPad {
-    /* 0x00 */ u8 mask;
-    /* 0x01 */ u8 kind;
-    /* 0x02 */ u8 color;
-    /* 0x03 */ char unk03;
-    /* 0x04 */ s16 x;
-    /* 0x06 */ s16 y;
-    /* 0x08 */ s16 px;
-    /* 0x0A */ s16 py;
-    /* 0x0C */ struct EtchNode *head;
-    /* 0x10 */ s16 sfx;
-    /* 0x12 */ u8 sfxOn;
-} EtchPad;
-extern EtchPad *D_8010C868_etch_n_catch[];
-typedef struct EtchMgWork {
-    /* 0x00 */ char unk00[0x3C];
-    /* 0x3C */ f32 rot;
-    /* 0x40 */ f32 speed;
-    /* 0x44 */ char unk44[0x13];
-    /* 0x57 */ s8 pad;
-    /* 0x58 */ char unk58;
-    /* 0x59 */ s8 player;
-    /* 0x5A */ char unk5A[2];
-    /* 0x5C */ s32 flags;
-} EtchMgWork;
-void MgPlayerRadiusSet(omObjData *, f32);
-typedef struct EtchStartTbl {
-    Vec v[2];
-} EtchStartTbl;
-typedef struct EtchSetupPad {
-    /* 0x00 */ u8 mask;
-    /* 0x01 */ u8 kind;
-    /* 0x02 */ u8 color;
-    /* 0x03 */ char unk03;
-    /* 0x04 */ s16 x;
-    /* 0x06 */ s16 y;
-    /* 0x08 */ s16 px;
-    /* 0x0A */ s16 py;
-    /* 0x0C */ void *head;
-    /* 0x10 */ s16 sfx;
-    /* 0x12 */ u8 sfxOn;
-    /* 0x13 */ char unk13;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ char unk16;
-    /* 0x17 */ u8 unk17;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s16 unk1C;
-} EtchSetupPad;
-typedef struct EtchCursorSlot {
-    /* 0x00 */ s16 a;
-    /* 0x02 */ s16 b;
-    /* 0x04 */ char unk04[0x18];
-} EtchCursorSlot;
-extern s32 D_800A178C_main[][6];
-extern EtchCursorSlot D_800EB784_minigame[];
-extern s8 D_8010C6D9_etch_n_catch;
-extern s8 D_8010C6DA_etch_n_catch;
-extern s8 D_8010C6DB_etch_n_catch;
-extern const EtchStartTbl D_8010C740_etch_n_catch;
-extern const EtchStartTbl D_8010C758_etch_n_catch;
-extern const EtchStartTbl D_8010C770_etch_n_catch;
-extern const EtchStartTbl D_8010C788_etch_n_catch;
-extern u8 D_8010C830_etch_n_catch;
-extern s16 D_80111390_etch_n_catch[][3];
-void func_80106A64_etch_n_catch(omObjData *obj);
-void func_80108B20_etch_n_catch(EtchNCatchWork *arg0);
-s16 ModelRead2(s32, s32);
-void MgPlayerHitFlagSet(omObjData *, s32, s32);
-
-void func_80106334_etch_n_catch(omObjData *obj) {
-    EtchStartTbl t0 = D_8010C740_etch_n_catch;
-    EtchStartTbl t1 = D_8010C758_etch_n_catch;
-    EtchStartTbl t2 = D_8010C770_etch_n_catch;
-    EtchStartTbl t3 = D_8010C788_etch_n_catch;
-    EtchMgWork *data;
-    EtchSetupPad *pad;
+// Loads a player, their drawing tool and ink puffs.
+void etchNCatch_InitPlayer(omObjData *obj) {
+    EtchNCatchSpots leftSpots = etchNCatch_LeftSpots;
+    EtchNCatchSpots leftSwapped = etchNCatch_LeftSpotsSwapped;
+    EtchNCatchSpots rightSpots = etchNCatch_RightSpots;
+    EtchNCatchSpots rightSwapped = etchNCatch_RightSpotsSwapped;
+    EtchNCatchPlayerData *data;
+    EtchNCatchPenSetup *pad;
     s8 chr;
-    s32 m0;
-    s32 m1;
+    s32 modelFile;
+    s32 motionFile;
     s32 i;
-    f32 s;
-    f32 c;
+    f32 backX;
+    f32 backZ;
     u8 mask;
 
-    chr = GwPlayer[D_8010C6D9_etch_n_catch].chr;
-    m0 = D_800A178C_main[chr][0];
-    m1 = D_800A178C_main[chr][1];
+    chr = GwPlayer[etchNCatch_PlayerCount].chr;
+    modelFile = D_800A178C_main[chr][0];
+    motionFile = D_800A178C_main[chr][1];
     MgShadowTypeSet(1);
-    MgPlayerCreate(obj, m0, m1, (u16)D_8010C6D9_etch_n_catch, 0xAA9, 0xAB9);
+    MgPlayerCreate(obj, modelFile, motionFile, (u16)etchNCatch_PlayerCount, 0xAA9, 0xAB9);
     data = obj->data;
     D_800EB784_minigame[data->player].a = -1;
     D_800EB784_minigame[data->player].b = -1;
     data->rot = 0.0f;
-    D_8010C868_etch_n_catch[D_8010C6D9_etch_n_catch] = (pad = HuMemAllocTag(0x20, 0x7918));
+    etchNCatch_Pens[etchNCatch_PlayerCount] = (pad = HuMemAllocTag(0x20, 0x7918));
     memset(pad, 0, 0x20);
-    func_80108B20_etch_n_catch((EtchNCatchWork *)pad);
+    etchNCatch_ClearPointList((EtchNCatchPenListView *)pad);
     obj->rot.y = 0.0f;
     obj->rot.x = obj->rot.z = obj->rot.y;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.75f;
-    if (D_8010C6D9_etch_n_catch == 0) {
-        D_8010C830_etch_n_catch = (rand8() & 0xFF) * 5U >> 7;
+    if (etchNCatch_PlayerCount == 0) {
+        etchNCatch_SpotSwapRand = (rand8() & 0xFF) * 5U >> 7;
     }
     switch (GwPlayer[data->player].group) {
         case 0:
-            if (!(D_8010C830_etch_n_catch & 1)) {
-                obj->trans.x = t0.v[D_8010C6DA_etch_n_catch].x;
-                obj->trans.y = t0.v[D_8010C6DA_etch_n_catch].y;
-                obj->trans.z = t0.v[D_8010C6DA_etch_n_catch].z;
+            if (!(etchNCatch_SpotSwapRand & 1)) {
+                obj->trans.x = leftSpots.v[etchNCatch_LeftPlayerCount].x;
+                obj->trans.y = leftSpots.v[etchNCatch_LeftPlayerCount].y;
+                obj->trans.z = leftSpots.v[etchNCatch_LeftPlayerCount].z;
             } else {
-                obj->trans.x = t1.v[D_8010C6DA_etch_n_catch].x;
-                obj->trans.y = t1.v[D_8010C6DA_etch_n_catch].y;
-                obj->trans.z = t1.v[D_8010C6DA_etch_n_catch].z;
+                obj->trans.x = leftSwapped.v[etchNCatch_LeftPlayerCount].x;
+                obj->trans.y = leftSwapped.v[etchNCatch_LeftPlayerCount].y;
+                obj->trans.z = leftSwapped.v[etchNCatch_LeftPlayerCount].z;
             }
             pad->color = 8;
-            pad->kind = 3;
-            if (D_8010C6DA_etch_n_catch == 0) {
-                pad->mask = 1;
+            pad->teamBits = 3;
+            if (etchNCatch_LeftPlayerCount == 0) {
+                pad->playerBit = 1;
             } else {
-                pad->mask = 2;
+                pad->playerBit = 2;
             }
             MgPlayerHitFlagSet(obj, 0, 2);
             MgPlayerHitFlagSet(obj, 1, 1);
-            D_8010C6DA_etch_n_catch++;
-            pad->py = 0;
+            etchNCatch_LeftPlayerCount++;
+            pad->prevY = 0;
             break;
         case 1:
-            if (!(D_8010C830_etch_n_catch & 1)) {
-                obj->trans.x = t2.v[D_8010C6DB_etch_n_catch].x;
-                obj->trans.y = t2.v[D_8010C6DB_etch_n_catch].y;
-                obj->trans.z = t2.v[D_8010C6DB_etch_n_catch].z;
+            if (!(etchNCatch_SpotSwapRand & 1)) {
+                obj->trans.x = rightSpots.v[etchNCatch_RightPlayerCount].x;
+                obj->trans.y = rightSpots.v[etchNCatch_RightPlayerCount].y;
+                obj->trans.z = rightSpots.v[etchNCatch_RightPlayerCount].z;
             } else {
-                obj->trans.x = t3.v[D_8010C6DB_etch_n_catch].x;
-                obj->trans.y = t3.v[D_8010C6DB_etch_n_catch].y;
-                obj->trans.z = t3.v[D_8010C6DB_etch_n_catch].z;
+                obj->trans.x = rightSwapped.v[etchNCatch_RightPlayerCount].x;
+                obj->trans.y = rightSwapped.v[etchNCatch_RightPlayerCount].y;
+                obj->trans.z = rightSwapped.v[etchNCatch_RightPlayerCount].z;
             }
             pad->color = 1;
-            pad->kind = 0xC;
-            if (D_8010C6DB_etch_n_catch == 0) {
-                pad->mask = 4;
+            pad->teamBits = 0xC;
+            if (etchNCatch_RightPlayerCount == 0) {
+                pad->playerBit = 4;
             } else {
-                pad->mask = 8;
+                pad->playerBit = 8;
             }
             MgPlayerHitFlagSet(obj, 0, 1);
             MgPlayerHitFlagSet(obj, 1, 2);
-            D_8010C6DB_etch_n_catch++;
-            pad->py = 0;
+            etchNCatch_RightPlayerCount++;
+            pad->prevY = 0;
             break;
         default:
-            pad->py = 0;
+            pad->prevY = 0;
             break;
     }
-    pad->px = 0;
-    pad->unk14 = 0;
-    pad->unk18 = 0;
-    pad->unk17 = 0;
-    pad->unk1C = 0;
-    pad->sfxOn = 0;
-    pad->sfx = 0;
-    obj->func = func_80106A64_etch_n_catch;
-    s = sindf(data->rot) * 65.0f * 0.75f;
-    c = cosdf(data->rot) * 65.0f * 0.75f;
-    Hu3DModelPosSet(obj->model[1], obj->trans.x - s, 0.0f, obj->trans.z - c);
+    pad->prevX = 0;
+    pad->unused14 = 0;
+    pad->unused18 = 0;
+    pad->unused17 = 0;
+    pad->unused1C = 0;
+    pad->drawSeOnF = 0;
+    pad->drawSe = 0;
+    obj->func = etchNCatch_UpdatePlayer;
+    backX = sindf(data->rot) * 65.0f * 0.75f;
+    backZ = cosdf(data->rot) * 65.0f * 0.75f;
+    Hu3DModelPosSet(obj->model[1], obj->trans.x - backX, 0.0f, obj->trans.z - backZ);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
     if (pad->color == 8) {
         obj->model[2] = ModelRead3(0x330000, 0xAB9);
@@ -492,12 +306,12 @@ void func_80106334_etch_n_catch(omObjData *obj) {
     obj->model[4] = ModelRead3(4, 0x89D);
     for (i = 0; i < 3; i++) {
         if (i == 0 && data->player == 0) {
-            D_80111390_etch_n_catch[0][0] = ModelRead2(0x330006, 0x28D);
+            etchNCatch_PuffModels[0][0] = ModelRead2(0x330006, 0x28D);
         } else {
-            D_80111390_etch_n_catch[data->player][i] = Hu3DModelLink(D_80111390_etch_n_catch[0][0]);
+            etchNCatch_PuffModels[data->player][i] = Hu3DModelLink(etchNCatch_PuffModels[0][0]);
         }
-        Hu3DMotionAttrChange(D_80111390_etch_n_catch[data->player][i], 2, 2);
-        Hu3DModelColorChangeInit(D_80111390_etch_n_catch[data->player][i]);
+        Hu3DMotionAttrChange(etchNCatch_PuffModels[data->player][i], 2, 2);
+        Hu3DModelColorChangeInit(etchNCatch_PuffModels[data->player][i]);
     }
     MgPlayerRadiusSet(obj, 46.875f);
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0x47), 1, 0);
@@ -506,46 +320,14 @@ void func_80106334_etch_n_catch(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
     MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0), 1, 0);
     MgPlayerMotionSet(obj, 0);
-    D_8010C6D9_etch_n_catch++;
+    etchNCatch_PlayerCount++;
 }
 
-typedef struct EtchScreenPos {
-    /* 0x00 */ s16 x;
-    /* 0x02 */ s16 y;
-} EtchScreenPos;
-EtchNode *func_80108B28_etch_n_catch(s8 pool);
-extern EtchScreenPos D_8010C850_etch_n_catch[];
-extern u8 D_800D6A90_main;
-extern f32 D_800EB770_minigame;
-extern f32 D_8010C6DC_etch_n_catch;
-extern u8 D_8010C6E0_etch_n_catch;
-extern u8 D_8010C6E1_etch_n_catch;
-extern u8 D_8010C6E2_etch_n_catch;
-extern f32 D_8010C834_etch_n_catch;
-extern EtchPad *D_8010C838_etch_n_catch;
-extern u8 D_8010C890_etch_n_catch[][0xA0];
-void MgPlayerMain(omObjData *);
-s32 MgPlayerStateGet(omObjData *);
-u16 MgFlowTimeGet(void);
-void func_80108B64_etch_n_catch(EtchList *list, EtchNode *node);
-void func_80108BCC_etch_n_catch(EtchNode **head, EtchNode *node);
-void func_80107EA4_etch_n_catch(omObjData *obj);
-void func_8010880C_etch_n_catch(EtchMgWork *);
-s32 func_80108C08_etch_n_catch(EtchPad *);
-s32 func_80108DD0_etch_n_catch(s16, s16);
-u8 func_80109114_etch_n_catch(s16 arg0, s16 arg1);
-void func_8010914C_etch_n_catch(s16, s16, u8);
-void func_80109370_etch_n_catch(struct EtchNode *, u8);
-void func_801097B4_etch_n_catch(struct EtchNode *);
-s32 func_8010B154_etch_n_catch(s16, s16);
-Vec2f *func_8010C574_etch_n_catch(Vec2f *out, s32 x0, s32 y0, s32 x1, s32 y1);
-void func_8010C628_etch_n_catch(omObjData *obj, f32 scale);
 #define ETCH_ABS_LT2(a, b) (((a) - (b) >= 0 ? (a) - (b) : (b) - (a)) < 2)
-void Hu3DCam3DToViewport(s32, Vec *, f32 *);
-void HuAudFXPanSet(s16, s16);
 
-void func_80106A64_etch_n_catch(omObjData *obj) {
-    EtchNode *nodes[32];
+// Moves a player, draws their line and checks for catches.
+void etchNCatch_UpdatePlayer(omObjData *obj) {
+    EtchNCatchPoint *nodes[32];
     Vec pos;
     f32 screen[2];
     f32 delta[2];
@@ -553,11 +335,11 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     f32 dz[4];
     f32 ox[4];
     f32 oz[4];
-    s32 btn;
-    EtchMgWork *w;
-    EtchMgWork *w2;
-    EtchNode *node;
-    EtchNode *nn;
+    s32 buttons;
+    EtchNCatchPlayerData *w;
+    EtchNCatchPlayerData *other;
+    EtchNCatchPoint *node;
+    EtchNCatchPoint *newPoint;
     s32 side;
     s32 i;
     s32 j;
@@ -565,8 +347,8 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     s32 found;
     s16 sx;
     s16 sy;
-    f32 fs;
-    f32 fc;
+    f32 backX;
+    f32 backZ;
 
     if (omPauseChk() + D_800D6A90_main != 0) {
         return;
@@ -575,52 +357,52 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
         return;
     }
     w = obj->data;
-    D_8010C838_etch_n_catch = D_8010C868_etch_n_catch[w->player];
+    etchNCatch_CurPen = etchNCatch_Pens[w->player];
     if (MgFlowStateGet() == 0) {
-        if (D_8010C860_etch_n_catch[0]->work[0] != 3) {
+        if (etchNCatch_Droppers[0]->work[0] != 3) {
             Hu3DModelScaleSet(obj->model[1], 0.0f, 0.0f, 0.0f);
         } else {
-            obj->trans.y -= D_8010C834_etch_n_catch + 5.0f;
+            obj->trans.y -= etchNCatch_FallSpeed + 5.0f;
             if (obj->trans.y < 0.0f) {
                 obj->trans.y = 0.0f;
             } else if (w->player == 0) {
-                D_8010C834_etch_n_catch += 5.0f;
-                D_8010C6DC_etch_n_catch += 0.05f;
-                if (D_8010C6DC_etch_n_catch > 0.75f) {
-                    D_8010C6DC_etch_n_catch = 0.75f;
+                etchNCatch_FallSpeed += 5.0f;
+                etchNCatch_ShadowScale += 0.05f;
+                if (etchNCatch_ShadowScale > 0.75f) {
+                    etchNCatch_ShadowScale = 0.75f;
                 }
             }
             MgPlayerMain(obj);
             Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
-            func_8010C628_etch_n_catch(obj, 0.75f);
-            fs = sindf(w->rot) * 65.0f * 0.75f;
-            fc = cosdf(w->rot) * 65.0f * 0.75f;
-            Hu3DModelPosSet(obj->model[1], obj->trans.x - fs, 0.0f, obj->trans.z - fc);
-            Hu3DModelScaleSet(obj->model[1], D_8010C6DC_etch_n_catch, obj->scale.y, D_8010C6DC_etch_n_catch);
+            etchNCatch_SetPlayerScale(obj, 0.75f);
+            backX = sindf(w->rot) * 65.0f * 0.75f;
+            backZ = cosdf(w->rot) * 65.0f * 0.75f;
+            Hu3DModelPosSet(obj->model[1], obj->trans.x - backX, 0.0f, obj->trans.z - backZ);
+            Hu3DModelScaleSet(obj->model[1], etchNCatch_ShadowScale, obj->scale.y, etchNCatch_ShadowScale);
         }
         return;
     }
-    btn = D_800D5558_main[w->pad];
+    buttons = D_800D5558_main[w->pad];
     D_800D5558_main[w->pad] = 0;
     side = 1;
     if (obj->trans.x < 0.0f) {
         side = 0;
     }
-    if (D_8010C858_etch_n_catch[side]->work[0] >= 6 || D_8010C860_etch_n_catch[side]->work[0] != 3) {
+    if (etchNCatch_Critters[side]->work[0] >= 6 || etchNCatch_Droppers[side]->work[0] != 3) {
         D_800CBB6E_main[w->pad] = 0;
         D_800D20A1_main[w->pad] = 0;
     }
     if (GwPlayer[w->player].stat & 1) {
-        func_80107EA4_etch_n_catch(obj);
+        etchNCatch_UpdateCom(obj);
     }
     w->speed *= 0.9f;
-    func_8010880C_etch_n_catch(w);
+    etchNCatch_LimitTurn(w);
     for (i = 0; i < 4; i++) {
         ox[i] = D_800EC598_minigame[i]->trans.x;
         oz[i] = D_800EC598_minigame[i]->trans.z;
-        w2 = D_800EC598_minigame[i]->data;
-        dx[i] = sindf(w2->rot) * 46.875f;
-        dz[i] = cosdf(w2->rot) * 46.875f;
+        other = D_800EC598_minigame[i]->data;
+        dx[i] = sindf(other->rot) * 46.875f;
+        dz[i] = cosdf(other->rot) * 46.875f;
         D_800EC598_minigame[i]->trans.x -= dx[i];
         D_800EC598_minigame[i]->trans.z -= dz[i];
     }
@@ -629,19 +411,19 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
         D_800EC598_minigame[i]->trans.x += dx[i];
         D_800EC598_minigame[i]->trans.z += dz[i];
     }
-    fs = sindf(w->rot) * 65.0f * 0.75f;
-    fc = cosdf(w->rot) * 65.0f * 0.75f;
+    backX = sindf(w->rot) * 65.0f * 0.75f;
+    backZ = cosdf(w->rot) * 65.0f * 0.75f;
     switch (MgFlowStateGet()) {
         case 3:
             if (MgFlowTimeGet() == 0) {
                 MgPlayerRadiusSet(obj, 60.0f);
-                obj->trans.x -= fs;
-                obj->trans.z -= fc;
+                obj->trans.x -= backX;
+                obj->trans.z -= backZ;
             }
             if (w->rot == 0.0f) {
                 Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
             } else {
-                Hu3DModelPosSet(obj->model[1], obj->trans.x - fs, 0.0f, obj->trans.z - fc);
+                Hu3DModelPosSet(obj->model[1], obj->trans.x - backX, 0.0f, obj->trans.z - backZ);
             }
             break;
         case 4:
@@ -649,7 +431,7 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
             Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
             break;
         default:
-            Hu3DModelPosSet(obj->model[1], obj->trans.x - fs, 0.0f, obj->trans.z - fc);
+            Hu3DModelPosSet(obj->model[1], obj->trans.x - backX, 0.0f, obj->trans.z - backZ);
             break;
     }
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -663,14 +445,14 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
         case 0:
         case 1:
         case 5:
-            func_8010C628_etch_n_catch(obj, 0.75f);
+            etchNCatch_SetPlayerScale(obj, 0.75f);
             return;
         case 3:
             if (MgFlowTimeGet() == 0) {
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
                 MgPlayerMotionSet(obj, 0x26);
             }
-            w->rot = func_8010C4F8_etch_n_catch(w->rot);
+            w->rot = etchNCatch_WrapAngle(w->rot);
             if (w->rot < 0.0f) {
                 w->rot += 360.0f;
             } else if (w->rot > 360.0f) {
@@ -683,198 +465,199 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
             } else {
                 w->rot = 0.0f;
             }
-            func_8010C628_etch_n_catch(obj, 0.75f);
+            etchNCatch_SetPlayerScale(obj, 0.75f);
             break;
     }
     pos.x = obj->trans.x;
     pos.y = obj->trans.y;
     pos.z = obj->trans.z;
     Hu3DCam3DToViewport(0, &pos, screen);
-    if (D_8010C838_etch_n_catch->px != D_8010C838_etch_n_catch->x || D_8010C838_etch_n_catch->py != D_8010C838_etch_n_catch->y) {
-        D_8010C838_etch_n_catch->px = D_8010C838_etch_n_catch->x;
-        D_8010C838_etch_n_catch->py = D_8010C838_etch_n_catch->y;
+    if (etchNCatch_CurPen->prevX != etchNCatch_CurPen->x || etchNCatch_CurPen->prevY != etchNCatch_CurPen->y) {
+        etchNCatch_CurPen->prevX = etchNCatch_CurPen->x;
+        etchNCatch_CurPen->prevY = etchNCatch_CurPen->y;
     }
-    D_8010C838_etch_n_catch->x = screen[0];
-    D_8010C838_etch_n_catch->y = screen[1];
+    etchNCatch_CurPen->x = screen[0];
+    etchNCatch_CurPen->y = screen[1];
     if (MgFlowStateGet() == 2) {
-        if (D_8010C838_etch_n_catch->sfxOn == 0 && (w->flags & 4) && HmfModelData[obj->model[0]].unk40 == 0.0f) {
-            D_8010C838_etch_n_catch->sfx = CharFXPlayPlayer(0x37F, w->player);
-            if (D_8010C838_etch_n_catch->color == 8) {
-                HuAudFXPanSet(D_8010C838_etch_n_catch->sfx, 0x20);
+        if (etchNCatch_CurPen->drawSeOnF == 0 && (w->flags & 4) && HmfModelData[obj->model[0]].unk40 == 0.0f) {
+            etchNCatch_CurPen->drawSe = CharFXPlayPlayer(0x37F, w->player);
+            if (etchNCatch_CurPen->color == 8) {
+                HuAudFXPanSet(etchNCatch_CurPen->drawSe, 0x20);
             } else {
-                HuAudFXPanSet(D_8010C838_etch_n_catch->sfx, 0x5F);
+                HuAudFXPanSet(etchNCatch_CurPen->drawSe, 0x5F);
             }
-            D_8010C838_etch_n_catch->sfxOn = 1;
-        } else if (D_8010C838_etch_n_catch->sfxOn == 1 && w->speed == D_800EB770_minigame) {
-            HuAudFXStop(D_8010C838_etch_n_catch->sfx);
-            D_8010C838_etch_n_catch->sfxOn = 0;
+            etchNCatch_CurPen->drawSeOnF = 1;
+        } else if (etchNCatch_CurPen->drawSeOnF == 1 && w->speed == D_800EB770_minigame) {
+            HuAudFXStop(etchNCatch_CurPen->drawSe);
+            etchNCatch_CurPen->drawSeOnF = 0;
         }
     } else if (MgFlowStateGet() == 3) {
-        HuAudFXStop(D_8010C838_etch_n_catch->sfx);
-        D_8010C838_etch_n_catch->sfxOn = 0;
+        HuAudFXStop(etchNCatch_CurPen->drawSe);
+        etchNCatch_CurPen->drawSeOnF = 0;
     }
-    if (MgFlowStateGet() == 2 && D_8010C838_etch_n_catch->px != 0 && D_8010C838_etch_n_catch->py != 0 && (D_8010C838_etch_n_catch->px != D_8010C838_etch_n_catch->x || D_8010C838_etch_n_catch->py != D_8010C838_etch_n_catch->y)) {
+    if (MgFlowStateGet() == 2 && etchNCatch_CurPen->prevX != 0 && etchNCatch_CurPen->prevY != 0 && (etchNCatch_CurPen->prevX != etchNCatch_CurPen->x || etchNCatch_CurPen->prevY != etchNCatch_CurPen->y)) {
         do {
-            nn = func_80108B28_etch_n_catch(w->player);
-            memset(nn, 0, sizeof(EtchNode));
-            nn->active = 1;
-            nn->timer = 0x6A;
-            nn->x = D_8010C838_etch_n_catch->px;
-            nn->y = D_8010C838_etch_n_catch->py;
-            nn->player = w->player;
-            nn->parent = NULL;
-            nn->link = NULL;
-            nn->next = NULL;
-            nn->prev = NULL;
-            func_80108B64_etch_n_catch((EtchList *)&D_8010C838_etch_n_catch->head, nn);
-            nn->unk2C = 0;
-            nn->scale = 1.0f;
+            newPoint = etchNCatch_FindFreePoint(w->player);
+            memset(newPoint, 0, sizeof(EtchNCatchPoint));
+            newPoint->active = 1;
+            newPoint->life = 0x6A;
+            newPoint->x = etchNCatch_CurPen->prevX;
+            newPoint->y = etchNCatch_CurPen->prevY;
+            newPoint->player = w->player;
+            newPoint->pixelPrev = NULL;
+            newPoint->pixelNext = NULL;
+            newPoint->next = NULL;
+            newPoint->prev = NULL;
+            etchNCatch_AddPoint((EtchNCatchPointList *)&etchNCatch_CurPen->points, newPoint);
+            newPoint->puffAge = 0;
+            newPoint->puffScale = 1.0f;
             switch (rand8() >> 6) {
                 case 0:
-                    nn->pos.x = obj->trans.x + 10.0f;
-                    nn->pos.z = obj->trans.z + 10.0f;
+                    newPoint->puffPos.x = obj->trans.x + 10.0f;
+                    newPoint->puffPos.z = obj->trans.z + 10.0f;
                     break;
                 case 1:
-                    nn->pos.x = obj->trans.x - 10.0f;
-                    nn->pos.z = obj->trans.z - 10.0f;
+                    newPoint->puffPos.x = obj->trans.x - 10.0f;
+                    newPoint->puffPos.z = obj->trans.z - 10.0f;
                     break;
                 case 2:
-                    nn->pos.x = obj->trans.x + 10.0f;
-                    nn->pos.z = obj->trans.z - 10.0f;
+                    newPoint->puffPos.x = obj->trans.x + 10.0f;
+                    newPoint->puffPos.z = obj->trans.z - 10.0f;
                     break;
                 default:
-                    nn->pos.x = obj->trans.x - 10.0f;
-                    nn->pos.z = obj->trans.z + 10.0f;
+                    newPoint->puffPos.x = obj->trans.x - 10.0f;
+                    newPoint->puffPos.z = obj->trans.z + 10.0f;
                     break;
             }
-            nn->pos.y = obj->trans.y;
-            if (func_80109114_etch_n_catch(D_8010C838_etch_n_catch->px, D_8010C838_etch_n_catch->py) == D_8010C838_etch_n_catch->color) {
+            newPoint->puffPos.y = obj->trans.y;
+            if (etchNCatch_ReadPixel(etchNCatch_CurPen->prevX, etchNCatch_CurPen->prevY) == etchNCatch_CurPen->color) {
                 found = 0;
                 for (i = 0; i < 4; i++) {
                     if (found == 1) {
                         break;
                     }
-                    for (node = D_8010C868_etch_n_catch[i]->head; node != NULL; node = node->next) {
-                        if (nn != node && node->x == nn->x && node->y == nn->y) {
-                            while (node->link != NULL) {
-                                node = node->link;
+                    for (node = etchNCatch_Pens[i]->points; node != NULL; node = node->next) {
+                        if (newPoint != node && node->x == newPoint->x && node->y == newPoint->y) {
+                            while (node->pixelNext != NULL) {
+                                node = node->pixelNext;
                             }
                             found = 1;
-                            node->link = nn;
-                            nn->parent = node;
+                            node->pixelNext = newPoint;
+                            newPoint->pixelPrev = node;
                             break;
                         }
                     }
                 }
             }
-            nn->mask |= D_8010C838_etch_n_catch->mask;
-            func_8010914C_etch_n_catch(D_8010C838_etch_n_catch->px, D_8010C838_etch_n_catch->py,
-                                       D_8010C838_etch_n_catch->color);
-            nn->color = D_8010C838_etch_n_catch->color;
-            D_8010C890_etch_n_catch[D_8010C838_etch_n_catch->y / 2][D_8010C838_etch_n_catch->x / 2] |= D_8010C838_etch_n_catch->mask;
-            if ((D_800CBB6E_main[w->pad] != 0 || D_800D20A1_main[w->pad] != 0) && func_80108C08_etch_n_catch(D_8010C838_etch_n_catch) != 0) {
+            newPoint->mask |= etchNCatch_CurPen->playerBit;
+            etchNCatch_PaintPixel(etchNCatch_CurPen->prevX, etchNCatch_CurPen->prevY,
+                                       etchNCatch_CurPen->color);
+            newPoint->color = etchNCatch_CurPen->color;
+            etchNCatch_LineMasks[etchNCatch_CurPen->y / 2][etchNCatch_CurPen->x / 2] |= etchNCatch_CurPen->playerBit;
+            if ((D_800CBB6E_main[w->pad] != 0 || D_800D20A1_main[w->pad] != 0) && etchNCatch_TouchesLine(etchNCatch_CurPen) != 0) {
                 if (obj->trans.x < 0.0f) {
-                    D_8010C6E0_etch_n_catch = 1;
+                    etchNCatch_LeftCheckF = 1;
                 } else {
-                    D_8010C6E1_etch_n_catch = 1;
+                    etchNCatch_RightCheckF = 1;
                 }
             }
-            func_8010C574_etch_n_catch(delta, D_8010C838_etch_n_catch->px, D_8010C838_etch_n_catch->py,
-                                       D_8010C838_etch_n_catch->x, D_8010C838_etch_n_catch->y);
+            etchNCatch_GetDirection(delta, etchNCatch_CurPen->prevX, etchNCatch_CurPen->prevY,
+                                       etchNCatch_CurPen->x, etchNCatch_CurPen->y);
             if (delta[0] <= -0.5f) {
-                D_8010C838_etch_n_catch->px--;
+                etchNCatch_CurPen->prevX--;
             } else if (delta[0] >= 0.5f) {
-                D_8010C838_etch_n_catch->px++;
+                etchNCatch_CurPen->prevX++;
             }
             if (delta[1] <= -0.5f) {
-                D_8010C838_etch_n_catch->py--;
+                etchNCatch_CurPen->prevY--;
             } else if (delta[1] >= 0.5f) {
-                D_8010C838_etch_n_catch->py++;
+                etchNCatch_CurPen->prevY++;
             }
-        } while (D_8010C838_etch_n_catch->px != D_8010C838_etch_n_catch->x || D_8010C838_etch_n_catch->py != D_8010C838_etch_n_catch->y);
+        } while (etchNCatch_CurPen->prevX != etchNCatch_CurPen->x || etchNCatch_CurPen->prevY != etchNCatch_CurPen->y);
     }
     if (w->player == 3) {
-        if (D_8010C6E2_etch_n_catch == 0 && D_8010C6E0_etch_n_catch != 0 && D_8010C860_etch_n_catch[0]->work[0] == 3 && D_8010C858_etch_n_catch[0]->work[0] < 5) {
-            D_8010C858_etch_n_catch[0]->work[1] = func_80108DD0_etch_n_catch(D_8010C850_etch_n_catch[0].x, D_8010C850_etch_n_catch[0].y);
-            if (D_8010C858_etch_n_catch[0]->work[1] != 0) {
-                D_8010C858_etch_n_catch[0]->work[0] = 5;
+        if (etchNCatch_CheckSide == 0 && etchNCatch_LeftCheckF != 0 && etchNCatch_Droppers[0]->work[0] == 3 && etchNCatch_Critters[0]->work[0] < 5) {
+            etchNCatch_Critters[0]->work[1] = etchNCatch_IsCritterCaught(etchNCatch_CritterPixels[0].x, etchNCatch_CritterPixels[0].y);
+            if (etchNCatch_Critters[0]->work[1] != 0) {
+                etchNCatch_Critters[0]->work[0] = 5;
                 for (i = 0; i < 4; i++) {
-                    if (D_8010C868_etch_n_catch[i]->kind == 3) {
-                        w2 = D_800EC598_minigame[i]->data;
-                        omVibrate(w2->player, 2, 3, 10);
+                    if (etchNCatch_Pens[i]->teamBits == 3) {
+                        other = D_800EC598_minigame[i]->data;
+                        omVibrate(other->player, 2, 3, 10);
                     }
                 }
             }
-            D_8010C6E0_etch_n_catch = 0;
-        } else if (D_8010C6E2_etch_n_catch != 0 && D_8010C6E1_etch_n_catch != 0 && D_8010C860_etch_n_catch[1]->work[0] == 3 && D_8010C858_etch_n_catch[1]->work[0] < 5) {
-            D_8010C858_etch_n_catch[1]->work[1] = func_80108DD0_etch_n_catch(D_8010C850_etch_n_catch[1].x, D_8010C850_etch_n_catch[1].y);
-            if (D_8010C858_etch_n_catch[1]->work[1] != 0) {
-                D_8010C858_etch_n_catch[1]->work[0] = 5;
+            etchNCatch_LeftCheckF = 0;
+        } else if (etchNCatch_CheckSide != 0 && etchNCatch_RightCheckF != 0 && etchNCatch_Droppers[1]->work[0] == 3 && etchNCatch_Critters[1]->work[0] < 5) {
+            etchNCatch_Critters[1]->work[1] = etchNCatch_IsCritterCaught(etchNCatch_CritterPixels[1].x, etchNCatch_CritterPixels[1].y);
+            if (etchNCatch_Critters[1]->work[1] != 0) {
+                etchNCatch_Critters[1]->work[0] = 5;
                 for (i = 0; i < 4; i++) {
-                    if (D_8010C868_etch_n_catch[i]->kind == 12) {
-                        w2 = D_800EC598_minigame[i]->data;
-                        omVibrate(w2->player, 2, 3, 10);
+                    if (etchNCatch_Pens[i]->teamBits == 12) {
+                        other = D_800EC598_minigame[i]->data;
+                        omVibrate(other->player, 2, 3, 10);
                     }
                 }
             }
-            D_8010C6E1_etch_n_catch = 0;
+            etchNCatch_RightCheckF = 0;
         }
-        D_8010C6E2_etch_n_catch ^= 1;
+        etchNCatch_CheckSide ^= 1;
     }
-    func_8010C628_etch_n_catch(obj, 0.75f);
-    sx = D_8010C850_etch_n_catch[side].x * 2;
-    sy = D_8010C850_etch_n_catch[side].y * 2;
-    if (func_8010B154_etch_n_catch(sx, sy) != 0) {
+    etchNCatch_SetPlayerScale(obj, 0.75f);
+    sx = etchNCatch_CritterPixels[side].x * 2;
+    sy = etchNCatch_CritterPixels[side].y * 2;
+    if (etchNCatch_IsLineAt(sx, sy) != 0) {
         for (i = 0; i < 32; i++) {
             nodes[i] = NULL;
         }
         count = 0;
-        for (node = D_8010C838_etch_n_catch->head; node != NULL; node = node->next) {
+        for (node = etchNCatch_CurPen->points; node != NULL; node = node->next) {
             if (ETCH_ABS_LT2(sx, node->x) && ETCH_ABS_LT2(sy, node->y)) {
                 nodes[count++] = node;
             }
         }
         for (i = 0; i < count; i++) {
             for (node = nodes[i]; node != NULL; node = node->prev) {
-                node->timer = 0x11;
+                node->life = 0x11;
             }
         }
     }
     if (w->player == 3) {
         for (j = 0; j < 4; j++) {
-            D_8010C838_etch_n_catch = D_8010C868_etch_n_catch[j];
-            if (D_8010C838_etch_n_catch == NULL) {
+            etchNCatch_CurPen = etchNCatch_Pens[j];
+            if (etchNCatch_CurPen == NULL) {
                 continue;
             }
-            for (node = D_8010C838_etch_n_catch->head; node != NULL; node = node->next) {
-                if (--node->timer < 0x11) {
-                    if (node->timer == 0x10) {
+            for (node = etchNCatch_CurPen->points; node != NULL; node = node->next) {
+                if (--node->life < 0x11) {
+                    if (node->life == 0x10) {
                         for (i = 0; i < 4; i++) {
-                            if (node->link != NULL) {
-                                if (node->link->color != D_8010C868_etch_n_catch[i]->color) {
-                                    D_8010C890_etch_n_catch[node->y / 2][node->x / 2] &= ~D_8010C868_etch_n_catch[i]->mask;
+                            if (node->pixelNext != NULL) {
+                                if (node->pixelNext->color != etchNCatch_Pens[i]->color) {
+                                    etchNCatch_LineMasks[node->y / 2][node->x / 2] &= ~etchNCatch_Pens[i]->playerBit;
                                 }
                             } else {
-                                D_8010C890_etch_n_catch[node->y / 2][node->x / 2] &= ~D_8010C868_etch_n_catch[i]->mask;
+                                etchNCatch_LineMasks[node->y / 2][node->x / 2] &= ~etchNCatch_Pens[i]->playerBit;
                             }
                         }
-                        func_80109370_etch_n_catch(node, D_8010C838_etch_n_catch->color);
-                    } else if (node->timer > 0) {
-                        if (node->model != -1) {
-                            func_801097B4_etch_n_catch(node);
+                        etchNCatch_ErasePoint(node, etchNCatch_CurPen->color);
+                    } else if (node->life > 0) {
+                        if (node->puffModel != -1) {
+                            etchNCatch_UpdateInkPuff(node);
                         }
                     } else {
-                        Hu3DModelAttrChange(node->model, 4, 4);
-                        func_80108BCC_etch_n_catch(&D_8010C838_etch_n_catch->head, node);
+                        Hu3DModelAttrChange(node->puffModel, 4, 4);
+                        etchNCatch_RemovePoint(&etchNCatch_CurPen->points, node);
                     }
                 }
             }
         }
-        D_800D5558_main[w->pad] = btn;
+        D_800D5558_main[w->pad] = buttons;
     }
 }
 
-s32 func_80107D38_etch_n_catch(f32 x, f32 z, u8 *work) {
+// 1 if a point is outside the team's half of the field.
+s32 etchNCatch_IsOutsideArea(f32 x, f32 z, u8 *work) {
     if (work[1] == 3) {
         if (((x < -80.0f) & (x > -450.0f)) && ((z < 300.0f) & (z > -400.0f))) {
             return 0;
@@ -886,14 +669,12 @@ s32 func_80107D38_etch_n_catch(f32 x, f32 z, u8 *work) {
     }
     return 1;
 }
-Vec2f *func_8010C574_etch_n_catch(Vec2f *out, s32 x0, s32 y0, s32 x1, s32 y1);
-extern u8 D_8010C6E4_etch_n_catch[];
-extern omObjData *D_8010C85C_etch_n_catch;
 #define ENC_FABS(x) ((x) > 0.0f ? (x) : 0.0f - (x))
 
-void func_80107EA4_etch_n_catch(omObjData *obj) {
-    EtchMgWork *w = obj->data;
-    EtchPad *pad = D_8010C868_etch_n_catch[w->player];
+// Steers a computer player next to the critter and around it.
+void etchNCatch_UpdateCom(omObjData *obj) {
+    EtchNCatchPlayerData *w = obj->data;
+    EtchNCatchPen *pad = etchNCatch_Pens[w->player];
     omObjData *target;
     f32 range;
     s32 speed;
@@ -928,56 +709,56 @@ void func_80107EA4_etch_n_catch(omObjData *obj) {
             break;
     }
     side = obj->trans.x < 0.0f ? 0 : 1;
-    if (D_8010C858_etch_n_catch[side]->work[0] >= 6 || D_8010C860_etch_n_catch[side]->work[0] != 3) {
+    if (etchNCatch_Critters[side]->work[0] >= 6 || etchNCatch_Droppers[side]->work[0] != 3) {
         D_800CBB6E_main[w->pad] = 0;
         D_800D20A1_main[w->pad] = 0;
         return;
     }
     if (obj->trans.x < 0.0f) {
-        target = D_8010C858_etch_n_catch[0];
+        target = etchNCatch_Critters[0];
     } else {
-        target = D_8010C85C_etch_n_catch;
+        target = etchNCatch_RightCritter;
     }
     dx = ENC_FABS(target->trans.x - obj->trans.x);
     dz = ENC_FABS(target->trans.z - obj->trans.z);
     if (HuSqrtf(dx * dx + dz * dz) > 375.0f) {
-        D_8010C6E4_etch_n_catch[w->player] = 0;
+        etchNCatch_ComStep[w->player] = 0;
     }
-    switch (D_8010C6E4_etch_n_catch[w->player]) {
+    switch (etchNCatch_ComStep[w->player]) {
         case 0:
-            if (pad->mask == 1 || pad->mask == 4) {
-                func_8010C574_etch_n_catch(vec, obj->trans.x, obj->trans.z, target->trans.x, target->trans.z - 75.0f);
+            if (pad->playerBit == 1 || pad->playerBit == 4) {
+                etchNCatch_GetDirection(vec, obj->trans.x, obj->trans.z, target->trans.x, target->trans.z - 75.0f);
             } else {
-                func_8010C574_etch_n_catch(vec, obj->trans.x, obj->trans.z, target->trans.x, target->trans.z + 75.0f);
+                etchNCatch_GetDirection(vec, obj->trans.x, obj->trans.z, target->trans.x, target->trans.z + 75.0f);
             }
             D_800CBB6E_main[w->pad] = speed * vec[0];
             D_800D20A1_main[w->pad] = -(speed * vec[1]);
             dx = ENC_FABS(target->trans.x - obj->trans.x);
-            if (pad->mask == 1 || pad->mask == 4) {
+            if (pad->playerBit == 1 || pad->playerBit == 4) {
                 dz = ENC_FABS(target->trans.z - 75.0f - obj->trans.z);
             } else {
                 dz = ENC_FABS(target->trans.z + 75.0f - obj->trans.z);
             }
             if (HuSqrtf(dx * dx + dz * dz) < 50.0f) {
-                D_8010C6E4_etch_n_catch[w->player] = 1;
+                etchNCatch_ComStep[w->player] = 1;
             }
             break;
         case 1:
-            if (pad->mask == 1 || pad->mask == 4) {
-                w->rot = func_8010C4F8_etch_n_catch(w->rot);
+            if (pad->playerBit == 1 || pad->playerBit == 4) {
+                w->rot = etchNCatch_WrapAngle(w->rot);
                 if (ENC_FABS(w->rot - 90.0f) < 5.0f) {
                     w->rot = 90.0f;
-                    D_8010C6E4_etch_n_catch[w->player] = 2;
+                    etchNCatch_ComStep[w->player] = 2;
                 } else {
                     D_800CBB6E_main[w->pad] = speed / 2;
                     D_800D20A1_main[w->pad] = 0;
                 }
             }
-            if (pad->mask == 2 || pad->mask == 8) {
-                w->rot = func_8010C4F8_etch_n_catch(w->rot);
+            if (pad->playerBit == 2 || pad->playerBit == 8) {
+                w->rot = etchNCatch_WrapAngle(w->rot);
                 if (ENC_FABS(w->rot - 270.0f) < 5.0f) {
                     w->rot = 270.0f;
-                    D_8010C6E4_etch_n_catch[w->player] = 2;
+                    etchNCatch_ComStep[w->player] = 2;
                 } else {
                     D_800CBB6E_main[w->pad] = -speed / 2;
                     D_800D20A1_main[w->pad] = 0;
@@ -991,27 +772,28 @@ void func_80107EA4_etch_n_catch(omObjData *obj) {
             }
             tx = sindf(w->rot) * (range + 75.0f) + target->trans.x;
             tz = cosdf(w->rot) * (range + 75.0f) + target->trans.z;
-            func_8010C574_etch_n_catch(vec, obj->trans.x, obj->trans.z, tx, tz);
+            etchNCatch_GetDirection(vec, obj->trans.x, obj->trans.z, tx, tz);
             D_800CBB6E_main[w->pad] = speed * vec[0];
             D_800D20A1_main[w->pad] = -(speed * vec[1]);
             break;
     }
     tx = sindf(w->rot) * 65.0f * 0.75f + obj->trans.x;
     tz = cosdf(w->rot) * 65.0f * 0.75f + obj->trans.z;
-    if (func_80107D38_etch_n_catch(tx, tz, pad) != 0) {
+    if (etchNCatch_IsOutsideArea(tx, tz, pad) != 0) {
         w->rot += 20.0f;
         if (w->rot > 360.0f) {
             w->rot -= 360.0f;
         }
         tx = sindf(w->rot) * 10.0f + obj->trans.x;
         tz = cosdf(w->rot) * 10.0f + obj->trans.z;
-        func_8010C574_etch_n_catch(vec, obj->trans.x, obj->trans.z, tx, tz);
+        etchNCatch_GetDirection(vec, obj->trans.x, obj->trans.z, tx, tz);
         D_800CBB6E_main[w->pad] = speed * vec[0];
         D_800D20A1_main[w->pad] = -(speed * vec[1]);
     }
 }
 
-void func_8010880C_etch_n_catch(EtchMgWork *w) {
+// Lets the stick direction turn at most 30 degrees a frame.
+void etchNCatch_LimitTurn(EtchNCatchPlayerData *w) {
     f32 x;
     f32 y;
     f32 angle;
@@ -1025,8 +807,8 @@ void func_8010880C_etch_n_catch(EtchMgWork *w) {
     } else {
         angle = atan2df(x, y);
     }
-    angle = func_8010C4F8_etch_n_catch(angle);
-    w->rot = func_8010C4F8_etch_n_catch(w->rot);
+    angle = etchNCatch_WrapAngle(angle);
+    w->rot = etchNCatch_WrapAngle(w->rot);
     diff = angle - w->rot;
     if (ENC_FABS(diff) > 30.0f) {
         if (((diff > 0.0f) & (diff < 180.0f)) || ((diff < -180.0f) & (diff > -360.0f))) {
@@ -1037,19 +819,21 @@ void func_8010880C_etch_n_catch(EtchMgWork *w) {
     } else {
         angle = diff + w->rot;
     }
-    angle = func_8010C4F8_etch_n_catch(angle);
+    angle = etchNCatch_WrapAngle(angle);
     speed = HuSqrtf(x * x + y * y);
     D_800CBB6E_main[w->pad] = sindf(angle) * speed;
     D_800D20A1_main[w->pad] = -cosdf(angle) * speed;
 }
 
-void func_80108B20_etch_n_catch(EtchNCatchWork *arg0) {
-    arg0->unk_0C = NULL;
+// Empties a player's line.
+void etchNCatch_ClearPointList(EtchNCatchPenListView *pen) {
+    pen->head = NULL;
 }
 
-EtchNode *func_80108B28_etch_n_catch(s8 pool) {
+// Returns a free line point from a player's pool.
+EtchNCatchPoint *etchNCatch_FindFreePoint(s8 pool) {
     s32 i;
-    EtchNode *node = D_801113D8_etch_n_catch[pool];
+    EtchNCatchPoint *node = etchNCatch_PointPools[pool];
 
     for (i = 0; i < 256; i++, node++) {
         if (node->active == 0) {
@@ -1059,8 +843,9 @@ EtchNode *func_80108B28_etch_n_catch(s8 pool) {
     return node;
 }
 
-void func_80108B64_etch_n_catch(EtchList *list, EtchNode *node) {
-    EtchNode *tail = list->head;
+// Appends a point to a player's line.
+void etchNCatch_AddPoint(EtchNCatchPointList *list, EtchNCatchPoint *node) {
+    EtchNCatchPoint *tail = list->head;
 
     if (tail != NULL) {
         while (tail->next != NULL) {
@@ -1082,7 +867,8 @@ void func_80108B64_etch_n_catch(EtchList *list, EtchNode *node) {
     }
 }
 
-void func_80108BCC_etch_n_catch(EtchNode **head, EtchNode *node) {
+// Removes a point from its line and frees it.
+void etchNCatch_RemovePoint(EtchNCatchPoint **head, EtchNCatchPoint *node) {
     if (node->next != NULL) {
         node->next->prev = node->prev;
     }
@@ -1094,17 +880,18 @@ void func_80108BCC_etch_n_catch(EtchNode **head, EtchNode *node) {
     node->active = 0;
 }
 
-s32 func_80108C08_etch_n_catch(EtchPad *pad) {
-    EtchNode *node;
+// 1 if at least 3 line points are next to the pen.
+s32 etchNCatch_TouchesLine(EtchNCatchPen *pad) {
+    EtchNCatchPoint *node;
     s32 count;
     s32 i;
 
     count = 0;
-    if (D_8010C868_etch_n_catch[0]->head == NULL && D_8010C868_etch_n_catch[1]->head == NULL && D_8010C868_etch_n_catch[2]->head == NULL && D_8010C868_etch_n_catch[3]->head == NULL) {
+    if (etchNCatch_Pens[0]->points == NULL && etchNCatch_Pens[1]->points == NULL && etchNCatch_Pens[2]->points == NULL && etchNCatch_Pens[3]->points == NULL) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        for (node = D_8010C868_etch_n_catch[i]->head; node != NULL; node = node->next) {
+        for (node = etchNCatch_Pens[i]->points; node != NULL; node = node->next) {
             if (node->x == pad->x - 1) {
                 count += node->y == pad->y - 1;
                 count += node->y == pad->y;
@@ -1127,8 +914,9 @@ s32 func_80108C08_etch_n_catch(EtchPad *pad) {
     return 0;
 }
 
-void func_80108D84_etch_n_catch(u8 **end, u8 *cell, u8 **cur, s32 count) {
-    u8 **list = D_8010C878_etch_n_catch;
+// Sets the pixels marked by the fill back to 0.
+void etchNCatch_ClearFillMarks(u8 **end, u8 *cell, u8 **cur, s32 count) {
+    u8 **list = etchNCatch_FillList;
     s32 n = end - list;
     s32 i;
     u8 *s;
@@ -1141,7 +929,8 @@ void func_80108D84_etch_n_catch(u8 **end, u8 *cell, u8 **cur, s32 count) {
     }
 }
 
-s32 func_80108DD0_etch_n_catch(s16 x, s16 y) {
+// Fills from the critter. 1 if closed in by both partners.
+s32 etchNCatch_IsCritterCaught(s16 x, s16 y) {
     u8 *cell;
     u8 **end;
     u8 **src;
@@ -1156,23 +945,23 @@ s32 func_80108DD0_etch_n_catch(s16 x, s16 y) {
     s32 sides = 0;
     s32 c;
 
-    cell = (u8 *)(x * 2 + D_8010C84C_etch_n_catch + y * (D_8010C846_etch_n_catch << 1));
-    end = D_8010C878_etch_n_catch;
+    cell = (u8 *)(x * 2 + etchNCatch_Canvas + y * (etchNCatch_CanvasWidth << 1));
+    end = etchNCatch_FillList;
     *cell = 0x21;
-    src = D_8010C87C_etch_n_catch[0];
+    src = etchNCatch_FillFronts[0];
     *end = cell;
     *src = cell;
     end++;
     count = 1;
-    next = D_8010C87C_etch_n_catch[1];
+    next = etchNCatch_FillFronts[1];
     dst = next;
-    cur = D_8010C87C_etch_n_catch[0];
+    cur = etchNCatch_FillFronts[0];
     src = cur;
     do {
         for (i = 0; i < count; i++) {
             cell = *src++;
             *cell = 0x21;
-            off = (s32)cell - D_8010C84C_etch_n_catch;
+            off = (s32)cell - etchNCatch_Canvas;
             row = off / 320;
             col = (off % 320) >> 1;
             row >>= 1;
@@ -1185,13 +974,13 @@ s32 func_80108DD0_etch_n_catch(s16 x, s16 y) {
                 end++;
                 dst++;
             } else if (c == 0x22) {
-                func_80108D84_etch_n_catch(end, cell, cur, count);
+                etchNCatch_ClearFillMarks(end, cell, cur, count);
                 return 0;
             } else if (!(*cell & 9)) {
                 *end = cell;
                 end++;
             } else {
-                sides |= D_8010C890_etch_n_catch[row][col + 1];
+                sides |= etchNCatch_LineMasks[row][col + 1];
             }
             cell -= 2;
             c = *cell;
@@ -1202,15 +991,15 @@ s32 func_80108DD0_etch_n_catch(s16 x, s16 y) {
                 end++;
                 dst++;
             } else if (c == 0x22) {
-                func_80108D84_etch_n_catch(end, cell, cur, count);
+                etchNCatch_ClearFillMarks(end, cell, cur, count);
                 return 0;
             } else if (!(*cell & 9)) {
                 *end = cell;
                 end++;
             } else {
-                sides |= D_8010C890_etch_n_catch[row][col - 1];
+                sides |= etchNCatch_LineMasks[row][col - 1];
             }
-            cell += D_8010C846_etch_n_catch + 1;
+            cell += etchNCatch_CanvasWidth + 1;
             c = *cell;
             if (c == 0) {
                 *cell = 0x21;
@@ -1219,15 +1008,15 @@ s32 func_80108DD0_etch_n_catch(s16 x, s16 y) {
                 end++;
                 dst++;
             } else if (c == 0x22) {
-                func_80108D84_etch_n_catch(end, cell, cur, count);
+                etchNCatch_ClearFillMarks(end, cell, cur, count);
                 return 0;
             } else if (!(*cell & 9)) {
                 *end = cell;
                 end++;
             } else {
-                sides |= D_8010C890_etch_n_catch[row + 1][col];
+                sides |= etchNCatch_LineMasks[row + 1][col];
             }
-            cell -= D_8010C846_etch_n_catch * 2;
+            cell -= etchNCatch_CanvasWidth * 2;
             c = *cell;
             if (c == 0) {
                 *cell = 0x21;
@@ -1236,13 +1025,13 @@ s32 func_80108DD0_etch_n_catch(s16 x, s16 y) {
                 end++;
                 dst++;
             } else if (c == 0x22) {
-                func_80108D84_etch_n_catch(end, cell, cur, count);
+                etchNCatch_ClearFillMarks(end, cell, cur, count);
                 return 0;
             } else if (!(*cell & 9)) {
                 *end = cell;
                 end++;
             } else {
-                sides |= D_8010C890_etch_n_catch[row - 1][col];
+                sides |= etchNCatch_LineMasks[row - 1][col];
             }
         }
         count = dst - next;
@@ -1251,84 +1040,88 @@ s32 func_80108DD0_etch_n_catch(s16 x, s16 y) {
         next = dst;
         src = cur;
     } while (count != 0);
-    func_80108D84_etch_n_catch(end, cell, cur, count);
+    etchNCatch_ClearFillMarks(end, cell, cur, count);
     return (sides == 3) | (sides == 0xC);
 }
 
-u8 *func_801090E0_etch_n_catch(s16 arg0, s16 arg1) {
-    return (D_8010C846_etch_n_catch * arg1) + D_8010C84C_etch_n_catch + arg0;
+// Address of a canvas pixel.
+u8 *etchNCatch_GetPixel(s16 x, s16 y) {
+    return (etchNCatch_CanvasWidth * y) + etchNCatch_Canvas + x;
 }
 
-u8 func_80109114_etch_n_catch(s16 arg0, s16 arg1) {
-    u8 *new_var;
-    new_var = (u8 *)((D_8010C846_etch_n_catch * arg1) + D_8010C84C_etch_n_catch);
-    return new_var[arg0];
+// Value of a canvas pixel.
+u8 etchNCatch_ReadPixel(s16 x, s16 y) {
+    u8 *row;
+    row = (u8 *)((etchNCatch_CanvasWidth * y) + etchNCatch_Canvas);
+    return row[x];
 }
 
-void func_8010914C_etch_n_catch(s16 x, s16 y, u8 val) {
+// Draws a line pixel with softer pixels around it.
+void etchNCatch_PaintPixel(s16 x, s16 y, u8 color) {
     u8 *cell;
 
-    *func_801090E0_etch_n_catch(x, y) = val;
-    cell = func_801090E0_etch_n_catch(x - 1, y);
-    if (*cell != val) {
-        *cell = val << 1;
+    *etchNCatch_GetPixel(x, y) = color;
+    cell = etchNCatch_GetPixel(x - 1, y);
+    if (*cell != color) {
+        *cell = color << 1;
     }
-    cell = func_801090E0_etch_n_catch(x + 1, y);
-    if (*cell != val) {
-        *cell = val << 1;
+    cell = etchNCatch_GetPixel(x + 1, y);
+    if (*cell != color) {
+        *cell = color << 1;
     }
-    cell = func_801090E0_etch_n_catch(x, y - 1);
-    if (*cell != val) {
-        *cell = val << 1;
+    cell = etchNCatch_GetPixel(x, y - 1);
+    if (*cell != color) {
+        *cell = color << 1;
     }
-    cell = func_801090E0_etch_n_catch(x, y + 1);
-    if (*cell != val) {
-        *cell = val << 1;
+    cell = etchNCatch_GetPixel(x, y + 1);
+    if (*cell != color) {
+        *cell = color << 1;
     }
-    cell = func_801090E0_etch_n_catch(x - 1, y - 1);
-    if (*cell != val && *cell != val * 2) {
-        *cell = val << 2;
+    cell = etchNCatch_GetPixel(x - 1, y - 1);
+    if (*cell != color && *cell != color * 2) {
+        *cell = color << 2;
     }
-    cell = func_801090E0_etch_n_catch(x - 1, y + 1);
-    if (*cell != val && *cell != val * 2) {
-        *cell = val << 2;
+    cell = etchNCatch_GetPixel(x - 1, y + 1);
+    if (*cell != color && *cell != color * 2) {
+        *cell = color << 2;
     }
-    cell = func_801090E0_etch_n_catch(x + 1, y + 1);
-    if (*cell != val && *cell != val * 2) {
-        *cell = val << 2;
+    cell = etchNCatch_GetPixel(x + 1, y + 1);
+    if (*cell != color && *cell != color * 2) {
+        *cell = color << 2;
     }
-    cell = func_801090E0_etch_n_catch(x + 1, y - 1);
-    if (*cell != val && *cell != val * 2) {
-        *cell = val << 2;
+    cell = etchNCatch_GetPixel(x + 1, y - 1);
+    if (*cell != color && *cell != color * 2) {
+        *cell = color << 2;
     }
 }
 
-const EtchStartTbl D_8010C740_etch_n_catch = { { { -350.0f, 1000.0f, -200.0f }, { -150.0f, 1000.0f, 250.0f } } };
+const EtchNCatchSpots etchNCatch_LeftSpots = { { { -350.0f, 1000.0f, -200.0f }, { -150.0f, 1000.0f, 250.0f } } };
 
-const EtchStartTbl D_8010C758_etch_n_catch = { { { -150.0f, 1000.0f, 250.0f }, { -350.0f, 1000.0f, -200.0f } } };
+const EtchNCatchSpots etchNCatch_LeftSpotsSwapped = { { { -150.0f, 1000.0f, 250.0f }, { -350.0f, 1000.0f, -200.0f } } };
 
-const EtchStartTbl D_8010C770_etch_n_catch = { { { 150.0f, 1000.0f, -200.0f }, { 350.0f, 1000.0f, 250.0f } } };
+const EtchNCatchSpots etchNCatch_RightSpots = { { { 150.0f, 1000.0f, -200.0f }, { 350.0f, 1000.0f, 250.0f } } };
 
-const EtchStartTbl D_8010C788_etch_n_catch = { { { 350.0f, 1000.0f, 250.0f }, { 150.0f, 1000.0f, -200.0f } } };
+const EtchNCatchSpots etchNCatch_RightSpotsSwapped = { { { 350.0f, 1000.0f, 250.0f }, { 150.0f, 1000.0f, -200.0f } } };
 
-void func_80109370_etch_n_catch(struct EtchNode *node, u8 color) {
+// Erases a point's pixel and fixes the soft pixels around.
+void etchNCatch_ErasePoint(struct EtchNCatchPoint *node, u8 color) {
     u8 *near[8];
     u8 *cell;
     s32 i;
     s32 x;
     s32 y;
 
-    cell = func_801090E0_etch_n_catch(node->x, node->y);
-    if (node->link == NULL && node->parent == NULL) {
+    cell = etchNCatch_GetPixel(node->x, node->y);
+    if (node->pixelNext == NULL && node->pixelPrev == NULL) {
         *cell = 0;
     }
-    if (node->parent != NULL && node->link != NULL) {
-        node->parent->link = node->link;
-        node->link->parent = node->parent;
-    } else if (node->parent != NULL && node->link == NULL) {
-        node->parent->link = NULL;
-    } else if (node->parent == NULL && node->link != NULL) {
-        node->link->parent = NULL;
+    if (node->pixelPrev != NULL && node->pixelNext != NULL) {
+        node->pixelPrev->pixelNext = node->pixelNext;
+        node->pixelNext->pixelPrev = node->pixelPrev;
+    } else if (node->pixelPrev != NULL && node->pixelNext == NULL) {
+        node->pixelPrev->pixelNext = NULL;
+    } else if (node->pixelPrev == NULL && node->pixelNext != NULL) {
+        node->pixelNext->pixelPrev = NULL;
     }
     for (i = 0; i < 8; i++) {
         switch (i) {
@@ -1365,8 +1158,8 @@ void func_80109370_etch_n_catch(struct EtchNode *node, u8 color) {
                 y = node->y - 1;
                 break;
         }
-        cell = func_801090E0_etch_n_catch(x, y);
-        if (node->parent != NULL || node->link != NULL) {
+        cell = etchNCatch_GetPixel(x, y);
+        if (node->pixelPrev != NULL || node->pixelNext != NULL) {
             switch (i) {
                 case 0:
                 case 1:
@@ -1386,14 +1179,14 @@ void func_80109370_etch_n_catch(struct EtchNode *node, u8 color) {
                     break;
             }
         }
-        near[0] = func_801090E0_etch_n_catch(x, y + 1);
-        near[1] = func_801090E0_etch_n_catch(x, y - 1);
-        near[2] = func_801090E0_etch_n_catch(x - 1, y);
-        near[3] = func_801090E0_etch_n_catch(x + 1, y);
-        near[4] = func_801090E0_etch_n_catch(x - 1, y - 1);
-        near[5] = func_801090E0_etch_n_catch(x + 1, y + 1);
-        near[6] = func_801090E0_etch_n_catch(x - 1, y + 1);
-        near[7] = func_801090E0_etch_n_catch(x + 1, y - 1);
+        near[0] = etchNCatch_GetPixel(x, y + 1);
+        near[1] = etchNCatch_GetPixel(x, y - 1);
+        near[2] = etchNCatch_GetPixel(x - 1, y);
+        near[3] = etchNCatch_GetPixel(x + 1, y);
+        near[4] = etchNCatch_GetPixel(x - 1, y - 1);
+        near[5] = etchNCatch_GetPixel(x + 1, y + 1);
+        near[6] = etchNCatch_GetPixel(x - 1, y + 1);
+        near[7] = etchNCatch_GetPixel(x + 1, y - 1);
         if (*near[0] != color && *near[1] != color && *near[2] != color && *near[3] != color && *near[4] != color && *near[5] != color && *near[6] != color && *near[7] != color) {
             *cell = 0;
         } else if (*near[0] == color || *near[1] == color || *near[2] == color || *near[3] == color) {
@@ -1408,113 +1201,87 @@ void func_80109370_etch_n_catch(struct EtchNode *node, u8 color) {
     }
 }
 
-void func_801097B4_etch_n_catch(EtchNode *node) {
-    if (node->unk2C == 0) {
-        if (D_8010C6F4_etch_n_catch[(u8)node->player] == 0) {
-            if (D_8010C6E8_etch_n_catch[(u8)node->player][0] == 0) {
-                node->model = D_80111390_etch_n_catch[(u8)node->player][0];
-                node->slot = 0;
-                D_8010C6E8_etch_n_catch[(u8)node->player][0] = 1;
-            } else if (D_8010C6E8_etch_n_catch[(u8)node->player][1] == 0) {
-                node->model = D_80111390_etch_n_catch[(u8)node->player][1];
-                node->slot = 1;
-                D_8010C6E8_etch_n_catch[(u8)node->player][1] = 1;
-            } else if (D_8010C6E8_etch_n_catch[(u8)node->player][2] == 0) {
-                node->model = D_80111390_etch_n_catch[(u8)node->player][2];
-                node->slot = 2;
-                D_8010C6E8_etch_n_catch[(u8)node->player][2] = 1;
+// Puff rising from a line that is about to fade.
+void etchNCatch_UpdateInkPuff(EtchNCatchPoint *node) {
+    if (node->puffAge == 0) {
+        if (etchNCatch_PuffCounter[(u8)node->player] == 0) {
+            if (etchNCatch_PuffUsedF[(u8)node->player][0] == 0) {
+                node->puffModel = etchNCatch_PuffModels[(u8)node->player][0];
+                node->puffSlot = 0;
+                etchNCatch_PuffUsedF[(u8)node->player][0] = 1;
+            } else if (etchNCatch_PuffUsedF[(u8)node->player][1] == 0) {
+                node->puffModel = etchNCatch_PuffModels[(u8)node->player][1];
+                node->puffSlot = 1;
+                etchNCatch_PuffUsedF[(u8)node->player][1] = 1;
+            } else if (etchNCatch_PuffUsedF[(u8)node->player][2] == 0) {
+                node->puffModel = etchNCatch_PuffModels[(u8)node->player][2];
+                node->puffSlot = 2;
+                etchNCatch_PuffUsedF[(u8)node->player][2] = 1;
             } else {
-                node->model = -1;
-                node->slot = -1;
+                node->puffModel = -1;
+                node->puffSlot = -1;
             }
         } else {
-            node->model = -1;
-            node->slot = -1;
+            node->puffModel = -1;
+            node->puffSlot = -1;
         }
-        D_8010C6F4_etch_n_catch[(u8)node->player]++;
-        if (D_8010C6F4_etch_n_catch[(u8)node->player] >= 9) {
-            D_8010C6F4_etch_n_catch[(u8)node->player] = 0;
+        etchNCatch_PuffCounter[(u8)node->player]++;
+        if (etchNCatch_PuffCounter[(u8)node->player] >= 9) {
+            etchNCatch_PuffCounter[(u8)node->player] = 0;
         }
     }
-    if (node->model != -1) {
-        node->unk2C++;
-        node->scale += 0.05f;
-        if (node->scale > 1.5f) {
-            node->scale = 1.5f;
+    if (node->puffModel != -1) {
+        node->puffAge++;
+        node->puffScale += 0.05f;
+        if (node->puffScale > 1.5f) {
+            node->puffScale = 1.5f;
         }
-        Hu3DModelScaleSet(node->model, node->scale, node->scale, node->scale);
-        Hu3DModelPosSet(node->model, node->pos.x, node->pos.y, node->pos.z);
-        node->pos.y += 5.0f;
-        if (node->unk2C >= 15) {
-            Hu3DModelAttrChange(node->model, 4, 4);
-            D_8010C6E8_etch_n_catch[(u8)node->player][node->slot] = 0;
+        Hu3DModelScaleSet(node->puffModel, node->puffScale, node->puffScale, node->puffScale);
+        Hu3DModelPosSet(node->puffModel, node->puffPos.x, node->puffPos.y, node->puffPos.z);
+        node->puffPos.y += 5.0f;
+        if (node->puffAge >= 15) {
+            Hu3DModelAttrChange(node->puffModel, 4, 4);
+            etchNCatch_PuffUsedF[(u8)node->player][node->puffSlot] = 0;
         } else {
-            Hu3DModelTPLvlSet(node->model, ~(node->unk2C * 16));
-            Hu3DModelAttrChange(node->model, 4, 0);
+            Hu3DModelTPLvlSet(node->puffModel, ~(node->puffAge * 16));
+            Hu3DModelAttrChange(node->puffModel, 4, 0);
         }
     }
 }
 
-typedef struct EtchFishWork {
-    /* 0x00 */ char unk000[0x5A];
-    /* 0x5a */ u8 unk5A;
-    /* 0x5b */ u8 unk5B;
-    /* 0x5c */ char unk5C[0x8C];
-    /* 0xe8 */ void *unkE8;
-    /* 0xec */ char unkEC[0x70];
-    /* 0x15c */ s32 timer;
-    /* 0x160 */ u8 sprite;
-    /* 0x161 */ u8 swingDir;
-    /* 0x162 */ char unk162[2];
-    /* 0x164 */ f32 scale;
-    /* 0x168 */ f32 unk168;
-    /* 0x16c */ f32 targetAngle;
-    /* 0x170 */ f32 angle;
-    /* 0x174 */ f32 baseAngle;
-    /* 0x178 */ Vec splash[5];
-    /* 0x1b4 */ f32 splashDist;
-} EtchFishWork;
-void func_80109EB8_etch_n_catch(omObjData *);
-void espTPLvlSet(u16, s32);
-void espAttrSet(u16, s32);
-void espScaleSet(u16, f32, f32);
-extern s8 D_8010C6A0_etch_n_catch;
-extern s16 D_8010C83C_etch_n_catch;
-extern s16 D_8010C83E_etch_n_catch;
-extern u16 D_801113E8_etch_n_catch[];
-
-void func_80109A54_etch_n_catch(omObjData *obj) {
-    EtchFishWork *work;
+// Loads a critter, its ground marker and burst models.
+void etchNCatch_InitCritter(omObjData *obj) {
+    EtchNCatchCritterData *work;
     s32 file = 0xA0000;
     s32 i;
 
-    if (D_8010C6A0_etch_n_catch == 0) {
-        D_8010C83C_etch_n_catch = obj->model[0] = ModelRead3(file, 0x8BD);
+    if (etchNCatch_CritterCount == 0) {
+        etchNCatch_CritterModel = obj->model[0] = ModelRead3(file, 0x8BD);
     } else {
-        obj->model[0] = Hu3DModelLink(D_8010C83C_etch_n_catch);
+        obj->model[0] = Hu3DModelLink(etchNCatch_CritterModel);
     }
     Hu3DModelAttrChange(obj->model[0], 4, 0);
-    obj->data = HuMemAllocTag(sizeof(EtchFishWork), 0x7918);
-    memset(obj->data, 0, sizeof(EtchFishWork));
+    obj->data = HuMemAllocTag(sizeof(EtchNCatchCritterData), 0x7918);
+    memset(obj->data, 0, sizeof(EtchNCatchCritterData));
     work = obj->data;
     work->unkE8 = HuMemAllocTag(obj->mtncnt * 12, 0x7918);
     work->unk5A = obj->model[0];
     work->unk5B = 0;
-    work->sprite = D_8010C6A0_etch_n_catch % 2;
-    work->unk168 = 0.0f;
+    work->side = etchNCatch_CritterCount % 2;
+    work->riseSpeed = 0.0f;
     MotionRead(obj, 2, file | 8);
     MotionRead(obj, 3, file);
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
-    switch (work->sprite) {
+    switch (work->side) {
         case 0:
-            obj->trans.x = D_8010C6B0_etch_n_catch[0].x;
+            obj->trans.x = etchNCatch_DropSpots[0].x;
             break;
         case 1:
-            obj->trans.x = -D_8010C6B0_etch_n_catch[0].x;
+            obj->trans.x = -etchNCatch_DropSpots[0].x;
             break;
     }
-    obj->trans.y = D_8010C6B0_etch_n_catch[0].y;
-    obj->trans.z = D_8010C6B0_etch_n_catch[0].z;
+    obj->trans.y = etchNCatch_DropSpots[0].y;
+    obj->trans.z = etchNCatch_DropSpots[0].z;
     obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     obj->work[0] = 10;
@@ -1523,10 +1290,10 @@ void func_80109A54_etch_n_catch(omObjData *obj) {
     work->scale = 0.5f;
     work->angle = work->baseAngle = 0.0f;
     work->swingDir = 0;
-    if (D_8010C6A0_etch_n_catch == 0) {
-        D_8010C83E_etch_n_catch = obj->model[6] = ModelRead3(9, 0x8BD);
+    if (etchNCatch_CritterCount == 0) {
+        etchNCatch_ShadowModel = obj->model[6] = ModelRead3(9, 0x8BD);
     } else {
-        obj->model[6] = Hu3DModelLink(D_8010C83E_etch_n_catch);
+        obj->model[6] = Hu3DModelLink(etchNCatch_ShadowModel);
     }
     Hu3DModelPosSet(obj->model[6], obj->trans.x, 0.0f, obj->trans.z);
     for (i = 0; i < 5; i++) {
@@ -1537,181 +1304,155 @@ void func_80109A54_etch_n_catch(omObjData *obj) {
         }
         Hu3DMotionAttrChange(obj->model[i + 1], 2, 2);
         Hu3DModelColorChangeInit(obj->model[i + 1]);
-        work->splashDist = 0.0f;
-        work->splash[i].y = 1.0f;
+        work->burstDist = 0.0f;
+        work->burstDirs[i].y = 1.0f;
     }
-    work->splash[0].x = 0.8660254f;
-    work->splash[0].z = -0.5f;
-    work->splash[1].x = 0.8660254f;
-    work->splash[1].z = 0.5f;
-    work->splash[2].x = 0.0f;
-    work->splash[2].z = 1.0f;
-    work->splash[3].x = -0.8660254f;
-    work->splash[3].z = 0.5f;
-    work->splash[4].x = -0.8660254f;
-    work->splash[4].z = -0.5f;
-    D_801113E8_etch_n_catch[work->sprite] = InitEspriteSlot(espFileLoad(0x330005), 0, 1);
-    espAttrSet(D_801113E8_etch_n_catch[work->sprite], 0x5000);
-    espPosSet(D_801113E8_etch_n_catch[work->sprite], 0, 0);
-    espScaleSet(D_801113E8_etch_n_catch[work->sprite], 0.5f, 0.5f);
-    espTPLvlSet(D_801113E8_etch_n_catch[work->sprite], 0xCC);
-    espDispOff(D_801113E8_etch_n_catch[work->sprite]);
-    obj->func = func_80109EB8_etch_n_catch;
-    D_8010C6A0_etch_n_catch++;
+    work->burstDirs[0].x = 0.8660254f;
+    work->burstDirs[0].z = -0.5f;
+    work->burstDirs[1].x = 0.8660254f;
+    work->burstDirs[1].z = 0.5f;
+    work->burstDirs[2].x = 0.0f;
+    work->burstDirs[2].z = 1.0f;
+    work->burstDirs[3].x = -0.8660254f;
+    work->burstDirs[3].z = 0.5f;
+    work->burstDirs[4].x = -0.8660254f;
+    work->burstDirs[4].z = -0.5f;
+    etchNCatch_MarkerSprites[work->side] = InitEspriteSlot(espFileLoad(0x330005), 0, 1);
+    espAttrSet(etchNCatch_MarkerSprites[work->side], 0x5000);
+    espPosSet(etchNCatch_MarkerSprites[work->side], 0, 0);
+    espScaleSet(etchNCatch_MarkerSprites[work->side], 0.5f, 0.5f);
+    espTPLvlSet(etchNCatch_MarkerSprites[work->side], 0xCC);
+    espDispOff(etchNCatch_MarkerSprites[work->side]);
+    obj->func = etchNCatch_UpdateCritter;
+    etchNCatch_CritterCount++;
 }
 
-typedef struct EtchPlayerWork {
-    /* 0x000 */ char unk000[0x15C];
-    /* 0x15C */ s32 unk15C;
-    /* 0x160 */ u8 unk160;
-    /* 0x161 */ char unk161[3];
-    /* 0x164 */ f32 unk164;
-    /* 0x168 */ f32 unk168;
-    /* 0x16C */ f32 unk16C;
-    /* 0x170 */ f32 unk170;
-    /* 0x174 */ f32 unk174;
-    /* 0x178 */ char unk178[0x3C];
-    /* 0x1B4 */ s32 unk1B4;
-} EtchPlayerWork;
-extern u16 D_801113E8_etch_n_catch[];
-extern s8 D_8010C6AC_etch_n_catch;
-extern u8 D_8010C6AD_etch_n_catch;
-extern u8 D_8010C6F8_etch_n_catch[];
-extern D_800CCF58_main_Struct *D_800CCF58_main;
-void Hu3DCam3DToViewport(s32, Vec *, f32 *);
-void HuAudFXPanSet(s16, s16);
-void espScaleSet(u16, f32, f32);
-void espZRotSet(u16, f32);
-void func_8010AB7C_etch_n_catch(omObjData *obj);
-void func_8010AD6C_etch_n_catch(EtchFishWork *work);
-void func_8010AEE4_etch_n_catch(EtchFishWork *work);
-void func_8010AFB8_etch_n_catch(EtchFishWork *work);
-
-void func_80109EB8_etch_n_catch(omObjData *obj) {
+// The critter: looks around, walks, and flies off when caught.
+void etchNCatch_UpdateCritter(omObjData *obj) {
     f32 screen[2];
     Vec pos;
     f32 angles[8] = { 1.0f, 46.0f, 91.0f, 136.0f, 181.0f, 226.0f, 271.0f, 316.0f };
-    EtchFishWork *w;
+    EtchNCatchCritterData *critter;
     f32 x;
     f32 z;
     s32 i;
 
-    w = obj->data;
+    critter = obj->data;
     pos.x = obj->trans.x;
     pos.y = 0.0f;
     pos.z = obj->trans.z;
     Hu3DCam3DToViewport(0, &pos, screen);
-    D_8010C850_etch_n_catch[w->sprite].x = screen[0] / 2.0f;
-    D_8010C850_etch_n_catch[w->sprite].y = screen[1] / 2.0f;
+    etchNCatch_CritterPixels[critter->side].x = screen[0] / 2.0f;
+    etchNCatch_CritterPixels[critter->side].y = screen[1] / 2.0f;
     switch (obj->work[0]) {
         case 0:
-            obj->trans.x = D_8010C860_etch_n_catch[w->sprite]->trans.x;
+            obj->trans.x = etchNCatch_Droppers[critter->side]->trans.x;
             obj->trans.y = 0.0f;
-            obj->trans.z = D_8010C860_etch_n_catch[w->sprite]->trans.z;
+            obj->trans.z = etchNCatch_Droppers[critter->side]->trans.z;
             pos.x = obj->trans.x;
             pos.y = 0.0f;
             pos.z = obj->trans.z;
             Hu3DCam3DToViewport(0, &pos, screen);
-            espPosSet(D_801113E8_etch_n_catch[w->sprite], screen[0], screen[1]);
-            w->scale = 0.5f;
-            espScaleSet(D_801113E8_etch_n_catch[w->sprite], 0.5f, 0.5f);
-            w->angle = w->baseAngle = 0.0f;
-            espZRotSet(D_801113E8_etch_n_catch[w->sprite], 0.0f);
-            espDispOn(D_801113E8_etch_n_catch[w->sprite]);
+            espPosSet(etchNCatch_MarkerSprites[critter->side], screen[0], screen[1]);
+            critter->scale = 0.5f;
+            espScaleSet(etchNCatch_MarkerSprites[critter->side], 0.5f, 0.5f);
+            critter->angle = critter->baseAngle = 0.0f;
+            espZRotSet(etchNCatch_MarkerSprites[critter->side], 0.0f);
+            espDispOn(etchNCatch_MarkerSprites[critter->side]);
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[6], 4, 4);
             for (i = 0; i < 5; i++) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
-            w->timer = 0;
+            critter->timer = 0;
             obj->work[0] = 1;
             break;
         case 5:
-            w->unk168 += 2.0f;
-            obj->trans.y += w->unk168 + 5.0f;
+            critter->riseSpeed += 2.0f;
+            obj->trans.y += critter->riseSpeed + 5.0f;
             Hu3DModelPosSet(obj->model[0], obj->trans.x, 0.0f, obj->trans.z);
             Hu3DModelPosSet(obj->model[6], obj->trans.x, 0.0f, obj->trans.z);
-            if (D_8010C6F8_etch_n_catch[w->sprite] == 0) {
-                if (w->sprite == 0) {
+            if (etchNCatch_CaughtStep[critter->side] == 0) {
+                if (critter->side == 0) {
                     HuAudFXPanSet(HuAudFXPlay(0x37D), 0x20);
                 } else {
                     HuAudFXPanSet(HuAudFXPlay(0x37E), 0x5F);
                 }
-                w->scale = 1.0f;
+                critter->scale = 1.0f;
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
                 Hu3DMotionTimeSet(obj->model[0], 0.0f);
-                w->timer = 0;
-                w->splashDist = 0;
-                D_8010C6F8_etch_n_catch[w->sprite] = 1;
+                critter->timer = 0;
+                critter->burstDist = 0;
+                etchNCatch_CaughtStep[critter->side] = 1;
             } else {
-                espDispOff(D_801113E8_etch_n_catch[w->sprite]);
+                espDispOff(etchNCatch_MarkerSprites[critter->side]);
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
                 Hu3DModelAttrChange(obj->model[6], 4, 0);
                 for (i = 0; i < 5; i++) {
                     Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
                 }
-                func_8010AB7C_etch_n_catch(obj);
-                if (w->sprite == 0) {
-                    D_8010C6AC_etch_n_catch++;
+                etchNCatch_UpdateBurst(obj);
+                if (critter->side == 0) {
+                    etchNCatch_LeftScore++;
                 } else {
-                    D_8010C6AD_etch_n_catch++;
+                    etchNCatch_RightScore++;
                 }
-                D_8010C6F8_etch_n_catch[w->sprite] = 0;
-                w->timer = 0;
+                etchNCatch_CaughtStep[critter->side] = 0;
+                critter->timer = 0;
                 obj->work[0] = 6;
             }
             break;
         case 6:
-            if (w->timer < 10) {
-                func_8010AB7C_etch_n_catch(obj);
+            if (critter->timer < 10) {
+                etchNCatch_UpdateBurst(obj);
             } else {
                 for (i = 0; i < 5; i++) {
                     Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
                 }
             }
-            if (w->timer >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f - 2.0f) {
+            if (critter->timer >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f - 2.0f) {
                 Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 obj->work[0] = 8;
-                w->timer = 0;
+                critter->timer = 0;
             } else {
-                w->unk168 += 2.0f;
-                obj->trans.y += w->unk168 + 5.0f;
-                w->timer++;
+                critter->riseSpeed += 2.0f;
+                obj->trans.y += critter->riseSpeed + 5.0f;
+                critter->timer++;
             }
             break;
         case 8:
-            w->unk168 += 2.0f;
-            obj->trans.y += w->unk168 + 5.0f;
+            critter->riseSpeed += 2.0f;
+            obj->trans.y += critter->riseSpeed + 5.0f;
             for (i = 0; i < 5; i++) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
             obj->work[0] = 9;
-            D_8010C860_etch_n_catch[w->sprite]->work[0] = 0;
+            etchNCatch_Droppers[critter->side]->work[0] = 0;
             break;
         case 9:
             for (i = 0; i < 5; i++) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
-            w->timer++;
-            obj->trans.y += w->unk168 + 5.0f;
-            if (obj->trans.y > 800.0f && w->scale == 0.0f) {
-                w->unk168 = 0.0f;
-                w->timer = 0;
+            critter->timer++;
+            obj->trans.y += critter->riseSpeed + 5.0f;
+            if (obj->trans.y > 800.0f && critter->scale == 0.0f) {
+                critter->riseSpeed = 0.0f;
+                critter->timer = 0;
                 obj->work[0] = 10;
             } else {
-                w->unk168 += 2.0f;
-                w->scale -= 0.05f;
-                if (w->scale < 0.0f) {
-                    w->scale = 0.0f;
+                critter->riseSpeed += 2.0f;
+                critter->scale -= 0.05f;
+                if (critter->scale < 0.0f) {
+                    critter->scale = 0.0f;
                 }
             }
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-            Hu3DModelScaleSet(obj->model[6], w->scale, w->scale, w->scale);
+            Hu3DModelScaleSet(obj->model[6], critter->scale, critter->scale, critter->scale);
             break;
         case 10:
             Hu3DModelAttrChange(obj->model[0], 4, 4);
             Hu3DModelAttrChange(obj->model[6], 4, 4);
-            w->scale = 1.0f;
+            critter->scale = 1.0f;
             Hu3DModelScaleSet(obj->model[6], 1.0f, 1.0f, 1.0f);
             break;
         default:
@@ -1720,36 +1461,36 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
             }
             switch (obj->work[0]) {
                 case 1:
-                    if (w->timer > 120) {
-                        w->timer = 0;
+                    if (critter->timer > 120) {
+                        critter->timer = 0;
                         obj->work[0] = 2;
                         break;
                     }
-                    if (w->timer == 0) {
-                        w->baseAngle = w->angle;
+                    if (critter->timer == 0) {
+                        critter->baseAngle = critter->angle;
                     }
-                    func_8010AD6C_etch_n_catch(w);
-                    w->timer++;
+                    etchNCatch_SwingMarker(critter);
+                    critter->timer++;
                     break;
                 case 2:
-                    if (w->timer > 16) {
-                        w->timer = 0;
-                        w->scale = 0.5f;
-                        espScaleSet(D_801113E8_etch_n_catch[w->sprite], 0.5f, 0.5f);
+                    if (critter->timer > 16) {
+                        critter->timer = 0;
+                        critter->scale = 0.5f;
+                        espScaleSet(etchNCatch_MarkerSprites[critter->side], 0.5f, 0.5f);
                         obj->work[0] = 3;
                     } else {
-                        w->timer++;
-                        func_8010AEE4_etch_n_catch(w);
+                        critter->timer++;
+                        etchNCatch_PulseMarker(critter);
                     }
                     break;
                 case 3:
-                    if (w->timer == 0) {
+                    if (critter->timer == 0) {
                         while (1) {
-                            w->targetAngle = angles[(rand8() >> 5) & 7];
-                            x = obj->trans.x - sindf(w->targetAngle) * 100.0f;
-                            z = obj->trans.z - cosdf(w->targetAngle) * 100.0f;
+                            critter->targetAngle = angles[(rand8() >> 5) & 7];
+                            x = obj->trans.x - sindf(critter->targetAngle) * 100.0f;
+                            z = obj->trans.z - cosdf(critter->targetAngle) * 100.0f;
                             if ((z > -300.0f) & (z < 200.0f)) {
-                                if (w->sprite == 0) {
+                                if (critter->side == 0) {
                                     if ((x < -180.0f) & (x > -350.0f)) {
                                         break;
                                     }
@@ -1761,75 +1502,73 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
                             }
                         }
                     }
-                    w->timer++;
-                    if (w->targetAngle == w->angle) {
-                        w->timer = 0;
+                    critter->timer++;
+                    if (critter->targetAngle == critter->angle) {
+                        critter->timer = 0;
                         obj->work[0] = 4;
                     } else {
-                        func_8010AFB8_etch_n_catch(w);
+                        etchNCatch_TurnMarker(critter);
                     }
                     break;
                 case 4:
-                    obj->trans.x -= sindf(w->angle) * 3.0f;
-                    obj->trans.z -= cosdf(w->angle) * 3.0f;
+                    obj->trans.x -= sindf(critter->angle) * 3.0f;
+                    obj->trans.z -= cosdf(critter->angle) * 3.0f;
                     pos.x = obj->trans.x;
                     pos.y = 0.0f;
                     pos.z = obj->trans.z;
                     Hu3DCam3DToViewport(0, &pos, screen);
-                    espPosSet(D_801113E8_etch_n_catch[w->sprite], screen[0], screen[1]);
-                    D_8010C850_etch_n_catch[w->sprite].x = screen[0] / 2.0f;
-                    D_8010C850_etch_n_catch[w->sprite].y = screen[1] / 2.0f;
-                    if (w->timer % 10 == 0) {
-                        sindf(w->angle);
-                        cosdf(w->angle);
+                    espPosSet(etchNCatch_MarkerSprites[critter->side], screen[0], screen[1]);
+                    etchNCatch_CritterPixels[critter->side].x = screen[0] / 2.0f;
+                    etchNCatch_CritterPixels[critter->side].y = screen[1] / 2.0f;
+                    if (critter->timer % 10 == 0) {
+                        sindf(critter->angle);
+                        cosdf(critter->angle);
                     }
                     if (obj->trans.z < -300.0f || obj->trans.z > 200.0f) {
-                        w->timer = 0;
+                        critter->timer = 0;
                         obj->work[0] = 1;
-                    } else if (w->sprite == 0) {
+                    } else if (critter->side == 0) {
                         if (obj->trans.x > -180.0f || obj->trans.x < -350.0f) {
-                            w->timer = 0;
+                            critter->timer = 0;
                             obj->work[0] = 1;
                         }
                     } else if (obj->trans.x < 180.0f || obj->trans.x > 350.0f) {
-                        w->timer = 0;
+                        critter->timer = 0;
                         obj->work[0] = 1;
                     }
-                    if (w->timer > 60) {
-                        w->timer = 0;
+                    if (critter->timer > 60) {
+                        critter->timer = 0;
                         obj->work[0] = 1;
                         break;
                     }
-                    if (w->timer == 0) {
-                        w->baseAngle = w->angle;
+                    if (critter->timer == 0) {
+                        critter->baseAngle = critter->angle;
                     }
-                    func_8010AD6C_etch_n_catch(w);
-                    w->timer++;
+                    etchNCatch_SwingMarker(critter);
+                    critter->timer++;
                     break;
             }
             break;
     }
 }
 
-void espZRotSet(u16, f32);
-
-void Hu3DModelTPLvlSet(s16, u8);
-
-void func_8010AB7C_etch_n_catch(omObjData *obj) {
-    EtchFishWork *work = obj->data;
+// Spreads out the five burst models.
+void etchNCatch_UpdateBurst(omObjData *obj) {
+    EtchNCatchCritterData *work = obj->data;
     s32 i;
 
-    work->splashDist += 7.0f;
+    work->burstDist += 7.0f;
     for (i = 0; i < 5; i++) {
-        Hu3DModelPosSet(obj->model[i + 1], work->splash[i].x * work->splashDist * 1.5f + obj->trans.x, work->splash[i].y * work->splashDist + obj->trans.y, work->splash[i].z * work->splashDist * 1.5f + obj->trans.z);
-        Hu3DModelTPLvlSet(obj->model[i + 1], 255.0f - work->splashDist * 8.0f);
+        Hu3DModelPosSet(obj->model[i + 1], work->burstDirs[i].x * work->burstDist * 1.5f + obj->trans.x, work->burstDirs[i].y * work->burstDist + obj->trans.y, work->burstDirs[i].z * work->burstDist * 1.5f + obj->trans.z);
+        Hu3DModelTPLvlSet(obj->model[i + 1], 255.0f - work->burstDist * 8.0f);
         Hu3DModelScaleSet(obj->model[i + 1], 3.0f, 3.0f, 3.0f);
         Hu3DModelRotSet(obj->model[i + 1], 0.0f, 90.0f, 0.0f);
         Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
     }
 }
 
-void func_8010AD6C_etch_n_catch(EtchFishWork *work) {
+// Swings the marker 30 degrees to each side.
+void etchNCatch_SwingMarker(EtchNCatchCritterData *work) {
     f32 diff;
 
     if (work->swingDir == 0) {
@@ -1845,12 +1584,11 @@ void func_8010AD6C_etch_n_catch(EtchFishWork *work) {
             work->swingDir = 0;
         }
     }
-    espZRotSet(D_801113E8_etch_n_catch[work->sprite], work->angle);
+    espZRotSet(etchNCatch_MarkerSprites[work->side], work->angle);
 }
 
-void espScaleSet(u16, f32, f32);
-
-void func_8010AEE4_etch_n_catch(EtchFishWork *work) {
+// Changes the marker's size before a turn.
+void etchNCatch_PulseMarker(EtchNCatchCritterData *work) {
     if (work->timer < 16) {
         work->scale -= 0.01f;
     } else if (work->timer < 8) {
@@ -1860,13 +1598,14 @@ void func_8010AEE4_etch_n_catch(EtchFishWork *work) {
     } else {
         work->scale += 0.01;
     }
-    espScaleSet(D_801113E8_etch_n_catch[work->sprite], work->scale, work->scale);
+    espScaleSet(etchNCatch_MarkerSprites[work->side], work->scale, work->scale);
 }
 
-void func_8010AFB8_etch_n_catch(EtchFishWork *work) {
+// Turns the marker 5 degrees a frame to the new direction.
+void etchNCatch_TurnMarker(EtchNCatchCritterData *work) {
     f32 diff;
 
-    work->angle = func_8010C4F8_etch_n_catch(work->angle);
+    work->angle = etchNCatch_WrapAngle(work->angle);
     diff = work->targetAngle - work->angle;
     if ((diff > 0.0f ? diff : 0.0f - diff) > 5.0f) {
         if ((diff > 0.0f && diff < 180.0f) || (diff < -180.0f && diff > -360.0f)) {
@@ -1877,26 +1616,27 @@ void func_8010AFB8_etch_n_catch(EtchFishWork *work) {
     } else {
         work->angle += diff;
     }
-    work->angle = func_8010C4F8_etch_n_catch(work->angle);
-    espZRotSet(D_801113E8_etch_n_catch[work->sprite], work->angle);
+    work->angle = etchNCatch_WrapAngle(work->angle);
+    espZRotSet(etchNCatch_MarkerSprites[work->side], work->angle);
 }
 
-s32 func_8010B154_etch_n_catch(s16 x, s16 y) {
+// 1 if a line is on a pixel or on 3 of its neighbors.
+s32 etchNCatch_IsLineAt(s16 x, s16 y) {
     s32 count = 0;
 
-    if (func_80109114_etch_n_catch(x, y)) {
+    if (etchNCatch_ReadPixel(x, y)) {
         return 1;
     }
-    if (func_80109114_etch_n_catch(x - 1, y)) {
+    if (etchNCatch_ReadPixel(x - 1, y)) {
         count++;
     }
-    if (func_80109114_etch_n_catch(x + 1, y)) {
+    if (etchNCatch_ReadPixel(x + 1, y)) {
         count++;
     }
-    if (func_80109114_etch_n_catch(x, y - 1)) {
+    if (etchNCatch_ReadPixel(x, y - 1)) {
         count++;
     }
-    if (func_80109114_etch_n_catch(x, y + 1)) {
+    if (etchNCatch_ReadPixel(x, y + 1)) {
         count++;
     }
     if (count >= 3) {
@@ -1905,92 +1645,84 @@ s32 func_8010B154_etch_n_catch(s16 x, s16 y) {
     return 0;
 }
 
-void func_8010B24C_etch_n_catch(omObjData *obj) {
-    EtchPenWork *work;
+// Loads a dropper above the field.
+void etchNCatch_InitDropper(omObjData *obj) {
+    EtchNCatchDropperInit *work;
 
-    obj->data = HuMemAllocTag(sizeof(EtchPenWork), 0x7918);
-    memset(obj->data, 0, sizeof(EtchPenWork));
+    obj->data = HuMemAllocTag(sizeof(EtchNCatchDropperInit), 0x7918);
+    memset(obj->data, 0, sizeof(EtchNCatchDropperInit));
     work = obj->data;
-    work->unk01 = 0;
-    work->side = D_8010C840_etch_n_catch;
-    work->unk04 = 0;
-    work->unk08 = 0;
-    work->unk02 = 0;
+    work->startedF = 0;
+    work->side = etchNCatch_DropperCount;
+    work->scale = 0;
+    work->speed = 0;
+    work->shakeCount = 0;
     obj->work[0] = 0;
     switch (work->side) {
         case 0:
-            obj->trans.x = D_8010C6B0_etch_n_catch[0].x;
+            obj->trans.x = etchNCatch_DropSpots[0].x;
             break;
         case 1:
-            obj->trans.x = -D_8010C6B0_etch_n_catch[0].x;
+            obj->trans.x = -etchNCatch_DropSpots[0].x;
             break;
     }
     obj->trans.y = 800.0f;
-    obj->trans.z = D_8010C6B0_etch_n_catch[0].z;
+    obj->trans.z = etchNCatch_DropSpots[0].z;
     obj->model[0] = ModelRead3(0x330002, 0x8B9);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     obj->model[1] = ModelRead3(0x330008, 0x89D);
     obj->model[2] = ModelRead3(9, 0x8B9);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[2], 0.0f, 0.0f, 0.0f);
-    obj->func = func_8010B3B4_etch_n_catch;
-    D_8010C840_etch_n_catch++;
+    obj->func = etchNCatch_UpdateDropper;
+    etchNCatch_DropperCount++;
 }
 
-typedef struct EtchBallWork {
-    /* 0x00 */ u8 side;
-    /* 0x01 */ u8 started;
-    /* 0x02 */ u8 count;
-    /* 0x03 */ char unk03;
-    /* 0x04 */ f32 scale;
-    /* 0x08 */ f32 speed;
-} EtchBallWork;
-void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
-
-void func_8010B3B4_etch_n_catch(omObjData *obj) {
-    omObjData *a = NULL;
-    omObjData *b = NULL;
-    EtchBallWork *data = obj->data;
+// Drops onto a free spot, releases the critter and rises.
+void etchNCatch_UpdateDropper(omObjData *obj) {
+    omObjData *partner0 = NULL;
+    omObjData *partner1 = NULL;
+    EtchNCatchDropperData *data = obj->data;
     s32 i;
-    u8 r;
-    s16 id;
+    u8 spotNo;
+    s16 handle;
 
     switch (obj->work[0]) {
         case 0:
-            if (data->started != 0 && data->speed == 0.0f) {
+            if (data->startedF != 0 && data->speed == 0.0f) {
                 for (i = 0; i < 4; i++) {
-                    if (data->side == 0 && D_8010C868_etch_n_catch[i]->kind == 3) {
-                        if (a == NULL) {
-                            a = D_800EC598_minigame[i];
+                    if (data->side == 0 && etchNCatch_Pens[i]->teamBits == 3) {
+                        if (partner0 == NULL) {
+                            partner0 = D_800EC598_minigame[i];
                         } else {
-                            b = D_800EC598_minigame[i];
+                            partner1 = D_800EC598_minigame[i];
                         }
-                    } else if (data->side == 1 && D_8010C868_etch_n_catch[i]->kind == 12) {
-                        if (a == NULL) {
-                            a = D_800EC598_minigame[i];
+                    } else if (data->side == 1 && etchNCatch_Pens[i]->teamBits == 12) {
+                        if (partner0 == NULL) {
+                            partner0 = D_800EC598_minigame[i];
                         } else {
-                            b = D_800EC598_minigame[i];
+                            partner1 = D_800EC598_minigame[i];
                         }
                     }
                 }
-                r = (rand8() * 3) >> 8;
+                spotNo = (rand8() * 3) >> 8;
                 switch (data->side) {
                     case 0:
-                        obj->trans.x = D_8010C6B0_etch_n_catch[r].x;
+                        obj->trans.x = etchNCatch_DropSpots[spotNo].x;
                         break;
                     case 1:
-                        obj->trans.x = -D_8010C6B0_etch_n_catch[r].x;
+                        obj->trans.x = -etchNCatch_DropSpots[spotNo].x;
                         break;
                 }
-                obj->trans.z = D_8010C6B0_etch_n_catch[r].z;
-                if (ENC_FABS(a->trans.x - obj->trans.x) < 75.0f && ENC_FABS(a->trans.z - obj->trans.z) < 75.0f) {
+                obj->trans.z = etchNCatch_DropSpots[spotNo].z;
+                if (ENC_FABS(partner0->trans.x - obj->trans.x) < 75.0f && ENC_FABS(partner0->trans.z - obj->trans.z) < 75.0f) {
                     return;
                 }
-                if (ENC_FABS(b->trans.x - obj->trans.x) < 75.0f && ENC_FABS(b->trans.z - obj->trans.z) < 75.0f) {
+                if (ENC_FABS(partner1->trans.x - obj->trans.x) < 75.0f && ENC_FABS(partner1->trans.z - obj->trans.z) < 75.0f) {
                     return;
                 }
-            } else if (data->started == 0) {
-                data->started = 1;
+            } else if (data->startedF == 0) {
+                data->startedF = 1;
             }
             obj->trans.y -= data->speed + 5.0f;
             if (obj->trans.y < 0.0f) {
@@ -2008,12 +1740,12 @@ void func_8010B3B4_etch_n_catch(omObjData *obj) {
                     MgPlayerEffectPlay(obj, 1, obj->trans.x, 0.0f, obj->trans.z, 0.0f, 0.0f);
                 } else if (data->speed == 50.0f) {
                     if (data->side == 0) {
-                        id = HuAudFXPlay(0x37B);
-                        HuAudFXPanSet(id, 0x20);
-                        if (D_8010C6AC_etch_n_catch == 0) {
-                            HuAudFXVolSet(id, 0x66);
+                        handle = HuAudFXPlay(0x37B);
+                        HuAudFXPanSet(handle, 0x20);
+                        if (etchNCatch_LeftScore == 0) {
+                            HuAudFXVolSet(handle, 0x66);
                         } else {
-                            HuAudFXVolSet(id, 0x7F);
+                            HuAudFXVolSet(handle, 0x7F);
                         }
                     } else {
                         HuAudFXPanSet(HuAudFXPlay(0x37C), 0x5F);
@@ -2026,30 +1758,30 @@ void func_8010B3B4_etch_n_catch(omObjData *obj) {
             Hu3DModelAttrChange(obj->model[2], 4, 0);
             break;
         case 1:
-            if (D_8010C858_etch_n_catch[data->side]->work[0] == 10) {
-                if (data->count >= 5) {
-                    data->count = 0;
-                    D_8010C858_etch_n_catch[data->side]->work[0] = 0;
+            if (etchNCatch_Critters[data->side]->work[0] == 10) {
+                if (data->shakeCount >= 5) {
+                    data->shakeCount = 0;
+                    etchNCatch_Critters[data->side]->work[0] = 0;
                     obj->work[0] = 2;
                 } else {
-                    if (data->count == 0) {
+                    if (data->shakeCount == 0) {
                         if (data->side == 0) {
                             for (i = 0; i < 4; i++) {
-                                if (D_8010C868_etch_n_catch[i]->kind == 3) {
-                                    id = ((EtchMgWork *)D_800EC598_minigame[i]->data)->player;
-                                    omVibrate(id, 10, 0, 10);
+                                if (etchNCatch_Pens[i]->teamBits == 3) {
+                                    handle = ((EtchNCatchPlayerData *)D_800EC598_minigame[i]->data)->player;
+                                    omVibrate(handle, 10, 0, 10);
                                 }
                             }
                         } else {
                             for (i = 0; i < 4; i++) {
-                                if (D_8010C868_etch_n_catch[i]->kind == 12) {
-                                    id = ((EtchMgWork *)D_800EC598_minigame[i]->data)->player;
-                                    omVibrate(id, 10, 0, 10);
+                                if (etchNCatch_Pens[i]->teamBits == 12) {
+                                    handle = ((EtchNCatchPlayerData *)D_800EC598_minigame[i]->data)->player;
+                                    omVibrate(handle, 10, 0, 10);
                                 }
                             }
                         }
                     }
-                    data->count++;
+                    data->shakeCount++;
                 }
             }
             break;
@@ -2076,7 +1808,8 @@ void func_8010B3B4_etch_n_catch(omObjData *obj) {
     }
 }
 
-void func_8010BBE4_etch_n_catch(omObjData *obj) {
+// Creates both teams' score sprites.
+void etchNCatch_InitScoreDisplay(omObjData *obj) {
     s16 pos[2][2] = { { 0x23, 0x26 }, { 0xFC, 0x26 } };
     s16 file;
     s16 i;
@@ -2091,30 +1824,24 @@ void func_8010BBE4_etch_n_catch(omObjData *obj) {
     }
     file = espFileLoad(0x31);
     for (i = 0; i < 2; i++) {
-        D_801113A8_etch_n_catch[i] = InitEspriteSlot(file, 0, 1);
-        espPosSet(D_801113A8_etch_n_catch[i], D_8010C6A4_etch_n_catch[i][0], D_8010C6A4_etch_n_catch[i][1]);
+        etchNCatch_ScoreSprites[i] = InitEspriteSlot(file, 0, 1);
+        espPosSet(etchNCatch_ScoreSprites[i], etchNCatch_ScorePos[i][0], etchNCatch_ScorePos[i][1]);
     }
-    obj->func = (void *)func_8010BD98_etch_n_catch;
+    obj->func = (void *)etchNCatch_UpdateScoreDisplay;
 }
 
-extern u16 D_801113A8_etch_n_catch[2];
-void espImageSet(u16, s8);
-
-void func_8010BD98_etch_n_catch(void) {
-    espImageSet(D_801113A8_etch_n_catch[0], (s8)D_8010C6AC_etch_n_catch % 10);
-    espPosSet(D_801113A8_etch_n_catch[0], D_8010C6A4_etch_n_catch[0][0], D_8010C6A4_etch_n_catch[0][1]);
-    espImageSet(D_801113A8_etch_n_catch[1], (s8)D_8010C6AD_etch_n_catch % 10);
-    espPosSet(D_801113A8_etch_n_catch[1], D_8010C6A4_etch_n_catch[1][0], D_8010C6A4_etch_n_catch[1][1]);
+// Shows both teams' number of catches.
+void etchNCatch_UpdateScoreDisplay(void) {
+    espImageSet(etchNCatch_ScoreSprites[0], (s8)etchNCatch_LeftScore % 10);
+    espPosSet(etchNCatch_ScoreSprites[0], etchNCatch_ScorePos[0][0], etchNCatch_ScorePos[0][1]);
+    espImageSet(etchNCatch_ScoreSprites[1], (s8)etchNCatch_RightScore % 10);
+    espPosSet(etchNCatch_ScoreSprites[1], etchNCatch_ScorePos[1][0], etchNCatch_ScorePos[1][1]);
 }
 
-void MgObjFlagSet(omObjData *, s32, f32);
-extern s16 D_8010C842_etch_n_catch;
-extern s16 D_8010C844_etch_n_catch;
-extern s16 D_8010C848_etch_n_catch;
-
-void func_8010BE84_etch_n_catch(omObjData *obj) {
+// Creates the drawing image, its palette and the border.
+void etchNCatch_InitCanvas(omObjData *obj) {
     HuSprite *sprite;
-    EtchWorkB4 *work;
+    EtchNCatchBoundsData *work;
     u16 *palette;
     u8 *pixel;
     s16 anim;
@@ -2122,26 +1849,26 @@ void func_8010BE84_etch_n_catch(omObjData *obj) {
     s32 i;
 
     anim = espFileLoad(0x330003);
-    D_8010C842_etch_n_catch = HuSprGrpCreate(1, 0);
-    HuSprResSet(D_8010C842_etch_n_catch, 0, anim, 0);
-    HuSprAttrReset(D_8010C842_etch_n_catch, 0, 0xFFFF);
-    HuSprAttrSet(D_8010C842_etch_n_catch, 0, 0x5000);
-    HuSprPosSet(D_8010C842_etch_n_catch, 0, 160, 120);
+    etchNCatch_BackGroup = HuSprGrpCreate(1, 0);
+    HuSprResSet(etchNCatch_BackGroup, 0, anim, 0);
+    HuSprAttrReset(etchNCatch_BackGroup, 0, 0xFFFF);
+    HuSprAttrSet(etchNCatch_BackGroup, 0, 0x5000);
+    HuSprPosSet(etchNCatch_BackGroup, 0, 160, 120);
     anim2 = espFileLoad(0x330004);
-    D_8010C844_etch_n_catch = HuSprGrpCreate(1, 0);
-    HuSprResSet(D_8010C844_etch_n_catch, 0, anim2, 0);
-    HuSprAttrReset(D_8010C844_etch_n_catch, 0, 0xFFFF);
-    HuSprAttrSet(D_8010C844_etch_n_catch, 0, 0x5000);
-    HuSprPosSet(D_8010C844_etch_n_catch, 0, 160, 120);
-    D_8010C878_etch_n_catch = HuMemAlloc(0xE100);
-    D_8010C87C_etch_n_catch[0] = HuMemAlloc(4000);
-    D_8010C87C_etch_n_catch[1] = HuMemAlloc(4000);
-    sprite = HuSprGet(D_8010C844_etch_n_catch, 0);
+    etchNCatch_CanvasGroup = HuSprGrpCreate(1, 0);
+    HuSprResSet(etchNCatch_CanvasGroup, 0, anim2, 0);
+    HuSprAttrReset(etchNCatch_CanvasGroup, 0, 0xFFFF);
+    HuSprAttrSet(etchNCatch_CanvasGroup, 0, 0x5000);
+    HuSprPosSet(etchNCatch_CanvasGroup, 0, 160, 120);
+    etchNCatch_FillList = HuMemAlloc(0xE100);
+    etchNCatch_FillFronts[0] = HuMemAlloc(4000);
+    etchNCatch_FillFronts[1] = HuMemAlloc(4000);
+    sprite = HuSprGet(etchNCatch_CanvasGroup, 0);
     pixel = *(u8 **)sprite->unk_84->unk00;
-    D_8010C84C_etch_n_catch = (s32)pixel;
+    etchNCatch_Canvas = (s32)pixel;
     palette = (u16 *)sprite->unk_84->unk0C;
-    D_8010C846_etch_n_catch = sprite->unk_84->unk14;
-    D_8010C848_etch_n_catch = sprite->unk_84->unk16;
+    etchNCatch_CanvasWidth = sprite->unk_84->unk14;
+    etchNCatch_CanvasHeight = sprite->unk_84->unk16;
     palette[0] = 0;
     palette[1] = 0xF801;
     palette[2] = 0xFC21;
@@ -2151,77 +1878,81 @@ void func_8010BE84_etch_n_catch(omObjData *obj) {
     palette[32] = 0xC63F;
     palette[33] = 0x400;
     palette[34] = 0xFFFE;
-    for (i = 0; i < D_8010C846_etch_n_catch * D_8010C848_etch_n_catch; i++) {
-        if (i > D_8010C846_etch_n_catch * 50 && i < D_8010C846_etch_n_catch * 51) {
+    for (i = 0; i < etchNCatch_CanvasWidth * etchNCatch_CanvasHeight; i++) {
+        if (i > etchNCatch_CanvasWidth * 50 && i < etchNCatch_CanvasWidth * 51) {
             *pixel++ = 0x22;
-        } else if (i > D_8010C846_etch_n_catch * 200 && i < D_8010C846_etch_n_catch * 201) {
+        } else if (i > etchNCatch_CanvasWidth * 200 && i < etchNCatch_CanvasWidth * 201) {
             *pixel++ = 0x22;
         } else {
             *pixel++ = 0;
         }
     }
-    pixel = (u8 *)D_8010C84C_etch_n_catch;
-    for (i = 30; i < D_8010C846_etch_n_catch * D_8010C848_etch_n_catch; i += D_8010C846_etch_n_catch) {
+    pixel = (u8 *)etchNCatch_Canvas;
+    for (i = 30; i < etchNCatch_CanvasWidth * etchNCatch_CanvasHeight; i += etchNCatch_CanvasWidth) {
         pixel[i] = 0x22;
     }
-    for (i = 160; i < D_8010C846_etch_n_catch * D_8010C848_etch_n_catch; i += D_8010C846_etch_n_catch) {
+    for (i = 160; i < etchNCatch_CanvasWidth * etchNCatch_CanvasHeight; i += etchNCatch_CanvasWidth) {
         pixel[i] = 0x22;
     }
-    for (i = 290; i < D_8010C846_etch_n_catch * D_8010C848_etch_n_catch; i += D_8010C846_etch_n_catch) {
+    for (i = 290; i < etchNCatch_CanvasWidth * etchNCatch_CanvasHeight; i += etchNCatch_CanvasWidth) {
         pixel[i] = 0x22;
     }
     obj->func = NULL;
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
-    work = obj->data = HuMemAllocTag(sizeof(EtchWorkB4), 0x7918);
-    memset(work, 0, sizeof(EtchWorkB4));
+    work = obj->data = HuMemAllocTag(sizeof(EtchNCatchBoundsData), 0x7918);
+    memset(work, 0, sizeof(EtchNCatchBoundsData));
     work->unk03 = 1;
     work->unk08 = 0.5f;
     MgObjFlagSet(obj, 2, 0.0f);
 }
 
-void func_8010C2F4_etch_n_catch(void) {
+// Frees the fill buffers, line points and pens.
+void etchNCatch_FreeBuffers(void) {
     s32 i;
     void *buf;
 
-    HuMemFree(D_8010C878_etch_n_catch);
-    HuMemFree(D_8010C87C_etch_n_catch[0]);
-    HuMemFree(D_8010C87C_etch_n_catch[1]);
+    HuMemFree(etchNCatch_FillList);
+    HuMemFree(etchNCatch_FillFronts[0]);
+    HuMemFree(etchNCatch_FillFronts[1]);
     for (i = 0; i < 4; i++) {
-        buf = D_8010C868_etch_n_catch[i];
-        HuMemFree(D_801113D8_etch_n_catch[i]);
+        buf = etchNCatch_Pens[i];
+        HuMemFree(etchNCatch_PointPools[i]);
         HuMemFree(buf);
     }
 }
 
-void func_8010C390_etch_n_catch(omObjData *obj) {
-    EtchWorkB4 *work;
+// Sets the walking area of the left half.
+void etchNCatch_InitLeftBounds(omObjData *obj) {
+    EtchNCatchBoundsData *work;
 
     obj->model[0] = -1;
     obj->func = NULL;
     obj->data = work = HuMemAllocTag(0xB4, 0x7918);
     memset(work, 0, 0xB4);
     work->unk03 = 1;
-    work->unk04 = 0;
+    work->areaNo = 0;
     work->unk08 = 0.5f;
     MgObjBoxSet(obj, 0, -450.0f, -400.0f, -80.0f, 300.0f);
     func_800E1468_minigame(obj);
 }
 
-void func_8010C444_etch_n_catch(omObjData *obj) {
-    EtchWorkB4 *work;
+// Sets the walking area of the right half.
+void etchNCatch_InitRightBounds(omObjData *obj) {
+    EtchNCatchBoundsData *work;
 
     obj->model[0] = -1;
     obj->func = NULL;
     obj->data = work = HuMemAllocTag(0xB4, 0x7918);
     memset(work, 0, 0xB4);
     work->unk03 = 1;
-    work->unk04 = 1;
+    work->areaNo = 1;
     work->unk08 = 0.5f;
     MgObjBoxSet(obj, 0, 80.0f, -400.0f, 450.0f, 300.0f);
     func_800E1468_minigame(obj);
 }
 
-f32 func_8010C4F8_etch_n_catch(f32 angle) {
+// Wraps an angle to 0-360.
+f32 etchNCatch_WrapAngle(f32 angle) {
     while (angle >= 360.0f) {
         angle -= 360.0f;
     }
@@ -2231,7 +1962,8 @@ f32 func_8010C4F8_etch_n_catch(f32 angle) {
     return angle;
 }
 
-Vec2f *func_8010C574_etch_n_catch(Vec2f *out, s32 x0, s32 y0, s32 x1, s32 y1) {
+// Unit vector from one point to another.
+Vec2f *etchNCatch_GetDirection(Vec2f *out, s32 x0, s32 y0, s32 x1, s32 y1) {
     Vec2f dir;
     f32 len;
 
@@ -2248,7 +1980,8 @@ Vec2f *func_8010C574_etch_n_catch(Vec2f *out, s32 x0, s32 y0, s32 x1, s32 y1) {
     return out;
 }
 
-void func_8010C628_etch_n_catch(omObjData *obj, f32 scale) {
+// Scales a player and the two models that go with them.
+void etchNCatch_SetPlayerScale(omObjData *obj, f32 scale) {
     obj->scale.x = obj->scale.y = obj->scale.z = scale;
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);

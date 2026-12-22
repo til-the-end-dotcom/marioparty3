@@ -1,241 +1,52 @@
 #include "common.h"
+#include "gameGuysSweetSurprise.h"
 
-void func_80105A28_game_guys_sweet_surprise(void);
+// Declared here because this file passes wider integers than the definition takes.
+void sweetSurprise_InitSpotlights(s32, s32);
 
-void func_80107B8C_game_guys_sweet_surprise(void);
-void func_80107CAC_game_guys_sweet_surprise(void);
-void func_80107F74_game_guys_sweet_surprise(void);
-void func_80108218_game_guys_sweet_surprise(void);
-void func_80108538_game_guys_sweet_surprise(void);
-
-extern u16 D_800D530C_main;
-
-void func_801072B4_game_guys_sweet_surprise(omObjData *);
-
-void HuSprResKillAll(void);
-void func_8010C244_game_guys_sweet_surprise(void);
-
-s16 func_8010AD94_game_guys_sweet_surprise(s32, s32, u16, s16, s16);
-extern s16 D_8010CF82_game_guys_sweet_surprise;
-
-extern s16 D_8010CFFC_game_guys_sweet_surprise;
-
-void func_8010AB3C_game_guys_sweet_surprise(omObjData *);
-void func_8010ABD8_game_guys_sweet_surprise(omObjData *);
-
-void func_80107478_game_guys_sweet_surprise(void);
-void func_80107514_game_guys_sweet_surprise(void);
-void func_80107550_game_guys_sweet_surprise(void);
-void func_80107750_game_guys_sweet_surprise(void);
-void func_801077D4_game_guys_sweet_surprise(void);
-void func_80107894_game_guys_sweet_surprise(void);
-void func_80107A8C_game_guys_sweet_surprise(void);
-void func_80107B50_game_guys_sweet_surprise(void);
-
-void func_80105AB8_game_guys_sweet_surprise(void);
-void func_80105C18_game_guys_sweet_surprise(void);
-void func_80105C34_game_guys_sweet_surprise(void);
-void func_80105DCC_game_guys_sweet_surprise(omObjData *);
-void func_801073F0_game_guys_sweet_surprise(omObjData *);
-
-extern s16 D_8010CFEA_game_guys_sweet_surprise;
-
-extern s16 D_8010CFE8_game_guys_sweet_surprise;
-
-extern u16 D_8010CF78_game_guys_sweet_surprise[];
-void espDispOff(u16);
-
-void func_8010AA94_game_guys_sweet_surprise(omObjData *);
-
-void func_8010AC74_game_guys_sweet_surprise(omObjData *);
-
-void func_8010AD04_game_guys_sweet_surprise(omObjData *);
-
-extern s16 D_8010CBB2_game_guys_sweet_surprise;
-extern s16 D_8010CF66_game_guys_sweet_surprise;
-extern s16 D_8010CF68_game_guys_sweet_surprise;
-extern s16 D_8010CF6C_game_guys_sweet_surprise;
-extern s16 D_8010CFF2_game_guys_sweet_surprise;
-extern s16 D_8010CFF4_game_guys_sweet_surprise;
-extern s16 D_8010CFF6_game_guys_sweet_surprise;
-extern s16 D_8010CFF8_game_guys_sweet_surprise;
-void func_8010612C_game_guys_sweet_surprise(omObjData *);
-
-extern s16 D_8010CB70_game_guys_sweet_surprise[];
-extern s16 D_8010D002_game_guys_sweet_surprise;
-
-void func_80106594_game_guys_sweet_surprise(void);
-void func_8010672C_game_guys_sweet_surprise(void);
-void func_80106918_game_guys_sweet_surprise(omObjData *);
-void func_80106C0C_game_guys_sweet_surprise(void);
-void func_80106CB4_game_guys_sweet_surprise(omObjData *);
-s32 func_8010B5A8_game_guys_sweet_surprise(void);
-extern s16 D_8010CB9C_game_guys_sweet_surprise;
-extern Process *D_8010CF50_game_guys_sweet_surprise;
-extern Process *D_8010CF54_game_guys_sweet_surprise;
-extern s16 D_8010CFDC_game_guys_sweet_surprise;
-
-extern s16 D_8010CF72_game_guys_sweet_surprise[];
-extern s16 D_8010CFDE_game_guys_sweet_surprise;
-extern s16 D_8010CFE0_game_guys_sweet_surprise;
-
-void Hu3DModelObjReplace(s16, char *, s16, char *);
-void func_80108CB8_game_guys_sweet_surprise(omObjData *);
-extern s16 D_8010CFEE_game_guys_sweet_surprise;
-extern s16 D_8010CFF0_game_guys_sweet_surprise;
-
-typedef struct SweetGame {
-    /* 0x00 */ s16 player;
-    /* 0x02 */ s16 pad;
-    /* 0x04 */ s16 chr;
-    /* 0x06 */ s16 com;
-    /* 0x08 */ s16 level;
-    /* 0x0A */ s16 startCoins;
-    /* 0x0C */ s16 coins;
-} SweetGame;
-extern SweetGame D_8010CF58_game_guys_sweet_surprise;
-
-typedef struct SweetS16x4 {
-    s16 v[4];
-} SweetS16x4;
-
-typedef struct SweetS16x6 {
-    s16 v[6];
-} SweetS16x6;
-extern const SweetS16x6 D_8010CC78_game_guys_sweet_surprise;
-extern const SweetS16x6 D_8010CC84_game_guys_sweet_surprise;
-extern s16 D_8010CF6A_game_guys_sweet_surprise;
-extern s16 D_8010CFFE_game_guys_sweet_surprise;
-extern s16 D_8010D000_game_guys_sweet_surprise;
-extern s16 D_8010CF6E_game_guys_sweet_surprise[];
-extern s16 D_8010CF72_game_guys_sweet_surprise[];
-
-extern s16 D_8010CF6E_game_guys_sweet_surprise[];
-
-Vec2f func_8010B1F4_game_guys_sweet_surprise(f32 x, f32 y, f32 z);
-extern s16 D_8010CFE4_game_guys_sweet_surprise[];
-
-extern s16 D_8010CC58_game_guys_sweet_surprise;
-extern u16 D_8010CC5A_game_guys_sweet_surprise;
-extern f32 D_8010CC5C_game_guys_sweet_surprise;
-extern s16 D_8010CFFA_game_guys_sweet_surprise;
-
-void espImageSet(u16, s16);
-
-extern s16 D_8010CBCE_game_guys_sweet_surprise[][4];
-extern s16 D_8010CBD2_game_guys_sweet_surprise[][4];
-extern f32 D_8010CBC4_game_guys_sweet_surprise;
-extern s16 D_8010CBC8_game_guys_sweet_surprise;
-void espScaleSet(u16, f32, f32);
-
-extern f32 D_8010CBB8_game_guys_sweet_surprise;
-extern s16 D_8010CBBC_game_guys_sweet_surprise;
-extern s16 D_8010CBBE_game_guys_sweet_surprise;
-extern s16 D_8010CBC0_game_guys_sweet_surprise;
-
-void GMesDurationSet(s16, s16);
-void func_80106D48_game_guys_sweet_surprise(omObjData *);
-void func_801063F0_game_guys_sweet_surprise(omObjData *);
-void func_801071F8_game_guys_sweet_surprise(omObjData *);
-extern s16 D_8010CB76_game_guys_sweet_surprise;
-extern s16 D_8010CB78_game_guys_sweet_surprise;
-extern s16 D_8010CB7A_game_guys_sweet_surprise;
-extern char *D_8010CB7C_game_guys_sweet_surprise[];
-extern const char D_8010CCF0_game_guys_sweet_surprise[];
-extern char D_8010CE50_game_guys_sweet_surprise[];
-extern u16 D_8010CF5C_game_guys_sweet_surprise;
-
-extern s16 D_8010CBE8_game_guys_sweet_surprise;
-extern f32 D_8010CBEC_game_guys_sweet_surprise;
-extern Vec D_8010CBF0_game_guys_sweet_surprise[];
-extern s16 D_8010CFEC_game_guys_sweet_surprise;
-
-void HmfAnimFlagSet(s16, s32, s32);
-void func_801092F0_game_guys_sweet_surprise(omObjData *);
-extern s16 D_8010CFF2_game_guys_sweet_surprise;
-extern s16 D_8010D004_game_guys_sweet_surprise;
-typedef struct SweetMotions4 {
-    s32 v[4];
-} SweetMotions4;
-extern const SweetMotions4 D_8010CDF8_game_guys_sweet_surprise;
-extern const SweetMotions4 D_8010CE14_game_guys_sweet_surprise;
-extern const char D_8010CE08_game_guys_sweet_surprise[];
-
-extern s16 D_8010CC08_game_guys_sweet_surprise;
-extern s16 D_8010CC0A_game_guys_sweet_surprise;
-extern s16 D_8010CC0C_game_guys_sweet_surprise;
-extern f32 D_8010CC10_game_guys_sweet_surprise;
-extern f32 D_8010CC14_game_guys_sweet_surprise;
-
-extern s16 D_8010CBAE_game_guys_sweet_surprise;
-extern s16 D_8010CBB0_game_guys_sweet_surprise;
-
-extern s16 D_8010CB9E_game_guys_sweet_surprise;
-extern s16 D_8010CBA0_game_guys_sweet_surprise;
-extern s16 D_8010CBA2_game_guys_sweet_surprise;
-extern s16 D_8010CBA4_game_guys_sweet_surprise;
-extern s16 D_8010CBA6_game_guys_sweet_surprise;
-
-extern s16 D_8010CBDC_game_guys_sweet_surprise;
-extern f32 D_8010CBE0_game_guys_sweet_surprise;
-extern f32 D_8010CBE4_game_guys_sweet_surprise;
-extern s16 D_8010CFE2_game_guys_sweet_surprise;
-
-extern const SweetS16x4 D_8010CE24_game_guys_sweet_surprise;
-extern const SweetS16x4 D_8010CE2C_game_guys_sweet_surprise;
-
-extern const SweetS16x4 D_8010CC70_game_guys_sweet_surprise;
-
-s16 func_8010AE44_game_guys_sweet_surprise(s16, s16, s16);
-void func_8010AEB8_game_guys_sweet_surprise(s16, s16, s16);
-s16 func_8010B004_game_guys_sweet_surprise(s16, s16, s16, s16);
-void func_8010B1B4_game_guys_sweet_surprise(s16);
-
-extern s16 D_8010CBA8_game_guys_sweet_surprise;
-extern s16 D_8010CBAA_game_guys_sweet_surprise;
-extern s16 D_8010CBAC_game_guys_sweet_surprise;
-extern omObjData *D_8010CFC8_game_guys_sweet_surprise;
-void func_80106EE4_game_guys_sweet_surprise(omObjData *);
-
-void func_801059A0_game_guys_sweet_surprise(void) {
-    func_80105A28_game_guys_sweet_surprise();
+// Overlay entry.
+void sweetSurprise_OverlayMain(void) {
+    sweetSurprise_Start();
 }
 
-s32 func_801059BC_game_guys_sweet_surprise(f32 arg0) { // 800EEF80 in party mode
+// Random number from 0 to range - 1.
+s32 sweetSurprise_Random(f32 range) { // 800EEF80 in party mode
     // rand8 returns an unsigned byte
     u8 randomByte1 = rand8();
     u8 randomByte2 = rand8();
     s32 shiftedByte1 = (randomByte1 << 8);
 
-    // Normalize the 16-bit number to the range [0, 1), then multiply by arg0
-    s32 scaledRandom = ((randomByte2 | shiftedByte1) / 65536.0f) * arg0;
+    // Normalize the 16-bit number to the range [0, 1), then multiply by range
+    s32 scaledRandom = ((randomByte2 | shiftedByte1) / 65536.0f) * range;
 
     return scaledRandom;
 }
 
-void func_80105A28_game_guys_sweet_surprise(void) {
+// Sets up the object manager, camera, player and game objects.
+void sweetSurprise_Start(void) {
     Hu3DAnimInit(32);
     HmfSprInit(32);
     omInitObjMan(32, 32);
     omSysObjInit();
-    func_80105AB8_game_guys_sweet_surprise();
-    func_80105C18_game_guys_sweet_surprise();
-    func_80105C34_game_guys_sweet_surprise();
-    omAddObj(1000, 0, 0, -1, func_80105DCC_game_guys_sweet_surprise);
-    omAddObj(2000, 0, 0, -1, func_801073F0_game_guys_sweet_surprise);
+    sweetSurprise_CreateCamera();
+    sweetSurprise_InitWindows();
+    sweetSurprise_InitPlayerData();
+    omAddObj(1000, 0, 0, -1, sweetSurprise_InitGame);
+    omAddObj(2000, 0, 0, -1, sweetSurprise_WatchPracticeEnd);
 }
 
-void func_80105AB8_game_guys_sweet_surprise(void) {
-    s16 temp_v0;
-    u8 temp_s1;
+// Sets up the camera.
+void sweetSurprise_CreateCamera(void) {
+    s16 cam;
+    u8 camNo;
 
     omSetStatBit(omAddObj(0x7FDA, 0U, 0U, -1, omOutView), 0xA0U);
     omCameraInit(1U);
-    temp_v0 = omCameraViewAdd();
-    temp_s1 = temp_v0 & 0xFF;
-    ScissorSet(temp_s1, 0.0f, 0.0f, 320.0f, 240.0f);
-    ViewportSet(temp_s1, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    Hu3DCamSetPerspective(temp_v0, 12.37f, 2000.0f, 8000.0f);
+    cam = omCameraViewAdd();
+    camNo = cam & 0xFF;
+    ScissorSet(camNo, 0.0f, 0.0f, 320.0f, 240.0f);
+    ViewportSet(camNo, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(cam, 12.37f, 2000.0f, 8000.0f);
     CZoom = 3275.61f;
     CRot.x = -8.7f;
     CRot.y = 0.0f;
@@ -245,13 +56,15 @@ void func_80105AB8_game_guys_sweet_surprise(void) {
     Center.z = -16.89f;
 }
 
-void func_80105C18_game_guys_sweet_surprise(void) {
+// Initializes the message windows.
+void sweetSurprise_InitWindows(void) {
     HuWinInit();
 }
 
-void func_80105C34_game_guys_sweet_surprise(void) {
+// Picks the player and copies their settings and coins.
+void sweetSurprise_InitPlayerData(void) {
     s16 i = 0;
-    SweetS16x4 order = D_8010CC70_game_guys_sweet_surprise;
+    SweetSurpriseShorts4 order = sweetSurprise_PlayerOrder;
 
     for (; i < 4; i++) {
         if (GwPlayer[i].group == 0) {
@@ -259,257 +72,245 @@ void func_80105C34_game_guys_sweet_surprise(void) {
         }
     }
     if (i < 4) {
-        D_8010CF58_game_guys_sweet_surprise.player = order.v[i];
+        sweetSurprise_Game.player = order.v[i];
     } else {
-        D_8010CF58_game_guys_sweet_surprise.player = order.v[0];
+        sweetSurprise_Game.player = order.v[0];
     }
-    D_8010CF58_game_guys_sweet_surprise.pad = GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].pad;
-    D_8010CF58_game_guys_sweet_surprise.chr = GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].chr;
-    if (GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].stat & 1) {
-        D_8010CF58_game_guys_sweet_surprise.com = 1;
-        D_8010CF58_game_guys_sweet_surprise.level = GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].cpu_difficulty;
-        D_8010D002_game_guys_sweet_surprise = (s8)GwCommon.unkA0;
-        if (D_8010D002_game_guys_sweet_surprise <= 0) {
-            D_8010D002_game_guys_sweet_surprise = 0;
-        } else if (D_8010D002_game_guys_sweet_surprise >= 2) {
-            D_8010D002_game_guys_sweet_surprise = 2;
+    sweetSurprise_Game.port = GwPlayer[sweetSurprise_Game.player].pad;
+    sweetSurprise_Game.chr = GwPlayer[sweetSurprise_Game.player].chr;
+    if (GwPlayer[sweetSurprise_Game.player].stat & 1) {
+        sweetSurprise_Game.comF = 1;
+        sweetSurprise_Game.level = GwPlayer[sweetSurprise_Game.player].cpu_difficulty;
+        sweetSurprise_ComSpeed = (s8)GwCommon.unkA0;
+        if (sweetSurprise_ComSpeed <= 0) {
+            sweetSurprise_ComSpeed = 0;
+        } else if (sweetSurprise_ComSpeed >= 2) {
+            sweetSurprise_ComSpeed = 2;
         }
     } else {
-        D_8010CF58_game_guys_sweet_surprise.com = 0;
-        D_8010CF58_game_guys_sweet_surprise.level = 0;
+        sweetSurprise_Game.comF = 0;
+        sweetSurprise_Game.level = 0;
     }
-    D_8010CF58_game_guys_sweet_surprise.startCoins = D_8010CF58_game_guys_sweet_surprise.coins = GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].gameCoin;
+    sweetSurprise_Game.startCoins = sweetSurprise_Game.coins = GwPlayer[sweetSurprise_Game.player].gameCoin;
 }
 
-extern omObjData *D_8010CFC0_game_guys_sweet_surprise;
-extern omObjData *D_8010CFC4_game_guys_sweet_surprise;
-extern omObjData *D_8010CFC8_game_guys_sweet_surprise;
-extern omObjData *D_8010CFCC_game_guys_sweet_surprise;
-extern omObjData *D_8010CFD0_game_guys_sweet_surprise;
-extern omObjData *D_8010CFD4_game_guys_sweet_surprise;
-extern omObjData *D_8010CFD8_game_guys_sweet_surprise;
-void func_8010B250_game_guys_sweet_surprise(s32, s32);
-void func_80105F24_game_guys_sweet_surprise(void);
-void func_80107418_game_guys_sweet_surprise(omObjData *);
-void func_8010878C_game_guys_sweet_surprise(omObjData *);
-void func_80108AC4_game_guys_sweet_surprise(omObjData *);
-void func_80108FE0_game_guys_sweet_surprise(omObjData *);
-void func_80109AA8_game_guys_sweet_surprise(omObjData *);
-void func_8010A604_game_guys_sweet_surprise(omObjData *);
-void func_8010AAD8_game_guys_sweet_surprise(omObjData *);
-
-void func_80105DCC_game_guys_sweet_surprise(omObjData *obj) {
-    func_8010B250_game_guys_sweet_surprise(160, 180);
-    func_80105F24_game_guys_sweet_surprise();
-    D_8010CFC0_game_guys_sweet_surprise = omAddObj(10, 10, 10, -1, func_80107418_game_guys_sweet_surprise);
-    D_8010CFC4_game_guys_sweet_surprise = omAddObj(20, 10, 10, -1, func_8010878C_game_guys_sweet_surprise);
-    D_8010CFC8_game_guys_sweet_surprise = omAddObj(30, 10, 20, -1, func_80108AC4_game_guys_sweet_surprise);
-    D_8010CFCC_game_guys_sweet_surprise = omAddObj(40, 10, 20, -1, func_80108FE0_game_guys_sweet_surprise);
-    D_8010CFD0_game_guys_sweet_surprise = omAddObj(50, 10, 20, -1, func_80109AA8_game_guys_sweet_surprise);
-    D_8010CFD4_game_guys_sweet_surprise = omAddObj(60, 10, 10, -1, func_8010A604_game_guys_sweet_surprise);
-    D_8010CFD8_game_guys_sweet_surprise = omAddObj(70, 10, 10, -1, func_8010AAD8_game_guys_sweet_surprise);
-    obj->func = func_8010612C_game_guys_sweet_surprise;
+// Sets up the bet and creates all the game objects.
+void sweetSurprise_InitGame(omObjData *obj) {
+    sweetSurprise_InitSpotlights(160, 180);
+    sweetSurprise_InitBet();
+    sweetSurprise_SpriteObj = omAddObj(10, 10, 10, -1, sweetSurprise_InitSprites);
+    sweetSurprise_FaceMarkerObj = omAddObj(20, 10, 10, -1, sweetSurprise_InitFaceMarker);
+    sweetSurprise_GameGuyObj = omAddObj(30, 10, 20, -1, sweetSurprise_InitGameGuy);
+    sweetSurprise_LeftChompObj = omAddObj(40, 10, 20, -1, sweetSurprise_InitLeftChomp);
+    sweetSurprise_RightChompObj = omAddObj(50, 10, 20, -1, sweetSurprise_InitRightChomp);
+    sweetSurprise_PopupObj = omAddObj(60, 10, 10, -1, sweetSurprise_InitPopup);
+    sweetSurprise_BiteEffectObj = omAddObj(70, 10, 10, -1, sweetSurprise_CreateBiteEffects);
+    obj->func = sweetSurprise_UpdateFlow;
 }
 
-void func_80105F24_game_guys_sweet_surprise(void) {
-    SweetS16x6 kinds = D_8010CC78_game_guys_sweet_surprise;
-    SweetS16x6 counts = D_8010CC84_game_guys_sweet_surprise;
-    s16 sel;
+// Picks the payout, the matching odds and the names.
+void sweetSurprise_InitBet(void) {
+    SweetSurpriseShorts6 kinds = sweetSurprise_Payouts;
+    SweetSurpriseShorts6 counts = sweetSurprise_LeftChances;
+    s16 row;
 
-    D_8010CF66_game_guys_sweet_surprise = 0;
-    D_8010CF68_game_guys_sweet_surprise = 0;
-    if (D_8010CF58_game_guys_sweet_surprise.com == 1) {
-        D_8010CF6A_game_guys_sweet_surprise = 0;
-        if (D_8010CF58_game_guys_sweet_surprise.level == 0) {
-            D_8010CF6A_game_guys_sweet_surprise = func_801059BC_game_guys_sweet_surprise(2.0f);
-        } else if (D_8010CF58_game_guys_sweet_surprise.level == 1) {
-            if (func_801059BC_game_guys_sweet_surprise(4.0f) == 0) {
-                D_8010CF6A_game_guys_sweet_surprise = 1;
+    sweetSurprise_WonF = 0;
+    sweetSurprise_Choice = 0;
+    if (sweetSurprise_Game.comF == 1) {
+        sweetSurprise_ComChoice = 0;
+        if (sweetSurprise_Game.level == 0) {
+            sweetSurprise_ComChoice = sweetSurprise_Random(2.0f);
+        } else if (sweetSurprise_Game.level == 1) {
+            if (sweetSurprise_Random(4.0f) == 0) {
+                sweetSurprise_ComChoice = 1;
             }
-        } else if (D_8010CF58_game_guys_sweet_surprise.level == 2) {
-            if (func_801059BC_game_guys_sweet_surprise(8.0f) == 0) {
-                D_8010CF6A_game_guys_sweet_surprise = 1;
+        } else if (sweetSurprise_Game.level == 2) {
+            if (sweetSurprise_Random(8.0f) == 0) {
+                sweetSurprise_ComChoice = 1;
             }
-        } else if (D_8010CF58_game_guys_sweet_surprise.level == 3) {
-            if (func_801059BC_game_guys_sweet_surprise(16.0f) == 0) {
-                D_8010CF6A_game_guys_sweet_surprise = 1;
+        } else if (sweetSurprise_Game.level == 3) {
+            if (sweetSurprise_Random(16.0f) == 0) {
+                sweetSurprise_ComChoice = 1;
             }
         }
     }
-    sel = func_801059BC_game_guys_sweet_surprise(5.0f) + 1;
-    D_8010CF6E_game_guys_sweet_surprise[0] = 2;
-    D_8010CF6E_game_guys_sweet_surprise[1] = kinds.v[sel];
-    if (D_8010CF72_game_guys_sweet_surprise[0] == D_8010CF72_game_guys_sweet_surprise[1]) {
+    row = sweetSurprise_Random(5.0f) + 1;
+    sweetSurprise_Odds[0] = 2;
+    sweetSurprise_Odds[1] = kinds.v[row];
+    if (sweetSurprise_ChompNames[0] == sweetSurprise_ChompNames[1]) {
         do {
-            D_8010CF72_game_guys_sweet_surprise[0] = func_801059BC_game_guys_sweet_surprise(10.0f);
-            D_8010CF72_game_guys_sweet_surprise[1] = func_801059BC_game_guys_sweet_surprise(10.0f);
-        } while (D_8010CF72_game_guys_sweet_surprise[0] == D_8010CF72_game_guys_sweet_surprise[1]);
+            sweetSurprise_ChompNames[0] = sweetSurprise_Random(10.0f);
+            sweetSurprise_ChompNames[1] = sweetSurprise_Random(10.0f);
+        } while (sweetSurprise_ChompNames[0] == sweetSurprise_ChompNames[1]);
     }
-    D_8010CFFE_game_guys_sweet_surprise = 10;
-    D_8010D000_game_guys_sweet_surprise = counts.v[sel];
+    sweetSurprise_ChanceTotal = 10;
+    sweetSurprise_LeftChance = counts.v[row];
 }
 
-const u32 D_8010CC90_game_guys_sweet_surprise[] = { 0x82638260, 0x82688272, 0x82780000 };
+const u32 sweetSurprise_NameDaisy[] = { 0x82638260, 0x82688272, 0x82780000 };
 
-const u32 D_8010CC9C_game_guys_sweet_surprise[] = { 0x82768260, 0x826B8274, 0x82688266, 0x82680000 };
+const u32 sweetSurprise_NameWaluigi[] = { 0x82768260, 0x826B8274, 0x82688266, 0x82680000 };
 
-const u32 D_8010CCAC_game_guys_sweet_surprise[] = { 0x8263826A, 0 };
+const u32 sweetSurprise_NameDk[] = { 0x8263826A, 0 };
 
-const u32 D_8010CCB4_game_guys_sweet_surprise[] = { 0x82768260, 0x82718268, 0x826E0000 };
+const u32 sweetSurprise_NameWario[] = { 0x82768260, 0x82718268, 0x826E0000 };
 
-const u32 D_8010CCC0_game_guys_sweet_surprise[] = { 0x8278826E, 0x82728267, 0x82680000 };
+const u32 sweetSurprise_NameYoshi[] = { 0x8278826E, 0x82728267, 0x82680000 };
 
-const u32 D_8010CCCC_game_guys_sweet_surprise[] = { 0x826F8264, 0x82608262, 0x82670000 };
+const u32 sweetSurprise_NamePeach[] = { 0x826F8264, 0x82608262, 0x82670000 };
 
-const u32 D_8010CCD8_game_guys_sweet_surprise[] = { 0x826B8274, 0x82688266, 0x82680000 };
+const u32 sweetSurprise_NameLuigi[] = { 0x826B8274, 0x82688266, 0x82680000 };
 
-const u32 D_8010CCE4_game_guys_sweet_surprise[] = { 0x826C8260, 0x82718268, 0x826E0000 };
+const u32 sweetSurprise_NameMario[] = { 0x826C8260, 0x82718268, 0x826E0000 };
 
-const char D_8010CCF0_game_guys_sweet_surprise[] = { 37, 115, 129, 64, 130, 107, 130, 110, 130, 114, 130, 115, 129, 73, 0, 0 };
+const char sweetSurprise_LostFormat[] = { 37, 115, 129, 64, 130, 107, 130, 110, 130, 114, 130, 115, 129, 73, 0, 0 };
 
-void func_8010612C_game_guys_sweet_surprise(omObjData *obj) {
-    switch (D_8010CB76_game_guys_sweet_surprise) {
+// Order of the whole minigame, from fade in to the result.
+void sweetSurprise_UpdateFlow(omObjData *obj) {
+    switch (sweetSurprise_FlowStep) {
         case 0:
             WipeCreateIn(0xFF, 16);
-            D_8010CB76_game_guys_sweet_surprise++;
+            sweetSurprise_FlowStep++;
             break;
         case 1:
-            obj->func = func_801063F0_game_guys_sweet_surprise;
-            D_8010CB76_game_guys_sweet_surprise++;
+            obj->func = sweetSurprise_UpdateIntro;
+            sweetSurprise_FlowStep++;
             break;
         case 2:
-            D_8010CB78_game_guys_sweet_surprise++;
-            if (D_8010CB78_game_guys_sweet_surprise == 1) {
+            sweetSurprise_FlowTimer++;
+            if (sweetSurprise_FlowTimer == 1) {
                 GMesCreate(9);
-            } else if (D_8010CB78_game_guys_sweet_surprise == 70) {
-                D_8010CFEE_game_guys_sweet_surprise = 3;
-            } else if (D_8010CB78_game_guys_sweet_surprise == 80) {
-                D_8010CFFA_game_guys_sweet_surprise = 1;
+            } else if (sweetSurprise_FlowTimer == 70) {
+                sweetSurprise_GameGuyMotion = 3;
+            } else if (sweetSurprise_FlowTimer == 80) {
+                sweetSurprise_PopupPulseF = 1;
                 HuAudFXPlay(0x538);
             } else if (GMesStatGet() == 0) {
-                D_8010CFEE_game_guys_sweet_surprise = 2;
-                D_8010CB76_game_guys_sweet_surprise++;
-                D_8010CB78_game_guys_sweet_surprise = 0;
+                sweetSurprise_GameGuyMotion = 2;
+                sweetSurprise_FlowStep++;
+                sweetSurprise_FlowTimer = 0;
             }
             break;
         case 3:
-            obj->func = func_80106D48_game_guys_sweet_surprise;
-            D_8010CB76_game_guys_sweet_surprise++;
+            obj->func = sweetSurprise_RunContest;
+            sweetSurprise_FlowStep++;
             break;
         case 4:
-            D_8010CB78_game_guys_sweet_surprise++;
-            if (D_8010CB78_game_guys_sweet_surprise == 1) {
-                D_8010CFF4_game_guys_sweet_surprise = 3;
-                D_8010CFF8_game_guys_sweet_surprise = 3;
+            sweetSurprise_FlowTimer++;
+            if (sweetSurprise_FlowTimer == 1) {
+                sweetSurprise_LeftMove = 3;
+                sweetSurprise_RightMove = 3;
                 GMesCreate(20);
                 HuAudSeqFadeOut(120);
             } else if (GMesStatGet() == 0) {
-                D_8010CB76_game_guys_sweet_surprise++;
-                D_8010CB78_game_guys_sweet_surprise = 0;
+                sweetSurprise_FlowStep++;
+                sweetSurprise_FlowTimer = 0;
             }
             break;
         case 5:
-            obj->func = func_801071F8_game_guys_sweet_surprise;
-            D_8010CB76_game_guys_sweet_surprise++;
+            obj->func = sweetSurprise_JudgeResult;
+            sweetSurprise_FlowStep++;
             break;
         case 6:
-            D_8010CB78_game_guys_sweet_surprise++;
-            if (D_8010CB78_game_guys_sweet_surprise == 1) {
-                switch (D_8010CF66_game_guys_sweet_surprise) {
+            sweetSurprise_FlowTimer++;
+            if (sweetSurprise_FlowTimer == 1) {
+                switch (sweetSurprise_WonF) {
                     case 1:
                         HuAudFXPlay(0x517);
                         HuAudSeqPlay(0x73);
-                        D_8010CB7A_game_guys_sweet_surprise = GMesCreate(22, D_8010CF5C_game_guys_sweet_surprise);
-                        GMesDurationSet(D_8010CB7A_game_guys_sweet_surprise, 120);
+                        sweetSurprise_ResultWindow = GMesCreate(22, sweetSurprise_PlayerChr);
+                        GMesDurationSet(sweetSurprise_ResultWindow, 120);
                         break;
                     case 0:
                         HuAudFXPlay(0x518);
                         HuAudSeqPlay(0x71);
-                        sprintf(D_8010CE50_game_guys_sweet_surprise, D_8010CCF0_game_guys_sweet_surprise, D_8010CB7C_game_guys_sweet_surprise[D_8010CF5C_game_guys_sweet_surprise]);
-                        D_8010CB7A_game_guys_sweet_surprise = GMesCreate(25, D_8010CE50_game_guys_sweet_surprise, 160, 120, 1.0, 1.0, 1);
-                        GMesDurationSet(D_8010CB7A_game_guys_sweet_surprise, 120);
+                        sprintf(sweetSurprise_MessageText, sweetSurprise_LostFormat, sweetSurprise_CharNames[sweetSurprise_PlayerChr]);
+                        sweetSurprise_ResultWindow = GMesCreate(25, sweetSurprise_MessageText, 160, 120, 1.0, 1.0, 1);
+                        GMesDurationSet(sweetSurprise_ResultWindow, 120);
                         break;
                 }
-            } else if (D_8010CB78_game_guys_sweet_surprise >= 135) {
-                D_8010CB76_game_guys_sweet_surprise++;
-                D_8010CB78_game_guys_sweet_surprise = 0;
+            } else if (sweetSurprise_FlowTimer >= 135) {
+                sweetSurprise_FlowStep++;
+                sweetSurprise_FlowTimer = 0;
             }
             break;
         case 7:
-            obj->func = func_801072B4_game_guys_sweet_surprise;
+            obj->func = sweetSurprise_PayAndLeave;
             break;
     }
 }
 
-void func_801063F0_game_guys_sweet_surprise(omObjData *obj) {
-    switch (D_8010CB9C_game_guys_sweet_surprise) {
+// Spotlights, rules, the two Chomps and the bet.
+void sweetSurprise_UpdateIntro(omObjData *obj) {
+    switch (sweetSurprise_IntroStep) {
         case 0:
             if (WipeStatGet() != 1) {
-                D_8010CB9C_game_guys_sweet_surprise++;
+                sweetSurprise_IntroStep++;
             }
             break;
         case 1:
-            D_8010CB9C_game_guys_sweet_surprise += func_8010B5A8_game_guys_sweet_surprise();
+            sweetSurprise_IntroStep += sweetSurprise_UpdateSpotlights();
             break;
         case 2:
-            D_8010CFDC_game_guys_sweet_surprise = 0;
-            D_8010CF50_game_guys_sweet_surprise = omAddPrcObj(func_80106594_game_guys_sweet_surprise, 0x3F00, 0x800, 0);
-            D_8010CB9C_game_guys_sweet_surprise++;
+            sweetSurprise_ProcDoneF = 0;
+            sweetSurprise_WindowProc = omAddPrcObj(sweetSurprise_RulesProc, 0x3F00, 0x800, 0);
+            sweetSurprise_IntroStep++;
             break;
         case 3:
-            if (D_8010CFDC_game_guys_sweet_surprise == 1) {
-                HuPrcKill(D_8010CF50_game_guys_sweet_surprise);
-                D_8010CFDC_game_guys_sweet_surprise = 0;
-                D_8010CB9C_game_guys_sweet_surprise++;
+            if (sweetSurprise_ProcDoneF == 1) {
+                HuPrcKill(sweetSurprise_WindowProc);
+                sweetSurprise_ProcDoneF = 0;
+                sweetSurprise_IntroStep++;
             }
             break;
         case 4:
-            D_8010CF54_game_guys_sweet_surprise = omAddPrcObj(func_8010672C_game_guys_sweet_surprise, 0x3F00, 0x800, 0);
-            D_8010CB9C_game_guys_sweet_surprise++;
+            sweetSurprise_NameProc = omAddPrcObj(sweetSurprise_NameWindowsProc, 0x3F00, 0x800, 0);
+            sweetSurprise_IntroStep++;
             break;
         case 5:
-            obj->func = func_80106918_game_guys_sweet_surprise;
-            D_8010CB9C_game_guys_sweet_surprise++;
+            obj->func = sweetSurprise_UpdateChoice;
+            sweetSurprise_IntroStep++;
             break;
         case 6:
-            D_8010CFDC_game_guys_sweet_surprise = 0;
-            D_8010CF50_game_guys_sweet_surprise = omAddPrcObj(func_80106C0C_game_guys_sweet_surprise, 0x3F00, 0x800, 0);
-            D_8010CB9C_game_guys_sweet_surprise++;
+            sweetSurprise_ProcDoneF = 0;
+            sweetSurprise_WindowProc = omAddPrcObj(sweetSurprise_ConfirmProc, 0x3F00, 0x800, 0);
+            sweetSurprise_IntroStep++;
             break;
         case 7:
-            if (D_8010CFDC_game_guys_sweet_surprise == 1) {
-                HuPrcKill(D_8010CF50_game_guys_sweet_surprise);
-                D_8010CFDC_game_guys_sweet_surprise = 0;
-                D_8010CB9C_game_guys_sweet_surprise++;
+            if (sweetSurprise_ProcDoneF == 1) {
+                HuPrcKill(sweetSurprise_WindowProc);
+                sweetSurprise_ProcDoneF = 0;
+                sweetSurprise_IntroStep++;
             }
             break;
         case 8:
-            obj->func = func_80106CB4_game_guys_sweet_surprise;
-            D_8010CB9C_game_guys_sweet_surprise++;
+            obj->func = sweetSurprise_UpdateReveal;
+            sweetSurprise_IntroStep++;
             break;
         case 9:
-            HuPrcKill(D_8010CF54_game_guys_sweet_surprise);
-            obj->func = func_8010612C_game_guys_sweet_surprise;
+            HuPrcKill(sweetSurprise_NameProc);
+            obj->func = sweetSurprise_UpdateFlow;
             break;
     }
 }
 
-void func_80106594_game_guys_sweet_surprise(void) {
+// Game Guy's greeting and, if asked for, the rules.
+void sweetSurprise_RulesProc(void) {
     s16 done = 0;
     s16 window;
 
-    D_8010CFDC_game_guys_sweet_surprise = 0;
-    window = func_8010AE44_game_guys_sweet_surprise(130, 150, 12);
+    sweetSurprise_ProcDoneF = 0;
+    window = sweetSurprise_OpenWindow(130, 150, 12);
     HuAudFXPlay(0x11D);
     HuWinStyledOpen(window, 1);
     HuWinMesSet(window, 0x2E00, -1, -1);
-    func_8010AEB8_game_guys_sweet_surprise(window, D_8010CF58_game_guys_sweet_surprise.pad, D_8010CF58_game_guys_sweet_surprise.com);
+    sweetSurprise_WaitWindow(window, sweetSurprise_Game.port, sweetSurprise_Game.comF);
     HuWinMesSet(window, 0x2E01, -1, -1);
     while (done == 0) {
-        switch (func_8010B004_game_guys_sweet_surprise(window, D_8010CF58_game_guys_sweet_surprise.pad, D_8010CF58_game_guys_sweet_surprise.com, 1)) {
+        switch (sweetSurprise_AskChoice(window, sweetSurprise_Game.port, sweetSurprise_Game.comF, 1)) {
             case 0:
                 HuWinMesSet(window, 0x2E02, -1, -1);
-                func_8010AEB8_game_guys_sweet_surprise(window, D_8010CF58_game_guys_sweet_surprise.pad, D_8010CF58_game_guys_sweet_surprise.com);
+                sweetSurprise_WaitWindow(window, sweetSurprise_Game.port, sweetSurprise_Game.comF);
             case 1:
                 done = 1;
                 break;
@@ -517,15 +318,16 @@ void func_80106594_game_guys_sweet_surprise(void) {
         HuPrcVSleep();
     }
     HuWinMesSet(window, 0x2E03, -1, -1);
-    func_8010AEB8_game_guys_sweet_surprise(window, D_8010CF58_game_guys_sweet_surprise.pad, D_8010CF58_game_guys_sweet_surprise.com);
-    func_8010B1B4_game_guys_sweet_surprise(window);
-    D_8010CFDC_game_guys_sweet_surprise = 1;
+    sweetSurprise_WaitWindow(window, sweetSurprise_Game.port, sweetSurprise_Game.comF);
+    sweetSurprise_CloseWindow(window);
+    sweetSurprise_ProcDoneF = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_8010672C_game_guys_sweet_surprise(void) {
+// Shows both Chomps' names and marks the chosen one.
+void sweetSurprise_NameWindowsProc(void) {
     s16 winL;
     s16 winR;
     s16 done = 0;
@@ -533,16 +335,16 @@ void func_8010672C_game_guys_sweet_surprise(void) {
     winL = HuWinCreate(37, 180, 106, 34, 0, 1);
     HuWinBGColSet(winL, 0, 0, 255);
     HuWinBGTPLvlSet(winL, 150);
-    HuWinMesSet(winL, D_8010CF72_game_guys_sweet_surprise[0] + 0x2E07, -1, -1);
+    HuWinMesSet(winL, sweetSurprise_ChompNames[0] + 0x2E07, -1, -1);
     winR = HuWinCreate(177, 180, 106, 34, 0, 1);
     HuWinBGColSet(winR, 255, 0, 0);
     HuWinBGTPLvlSet(winR, 150);
-    HuWinMesSet(winR, D_8010CF72_game_guys_sweet_surprise[1] + 0x2E07, -1, -1);
+    HuWinMesSet(winR, sweetSurprise_ChompNames[1] + 0x2E07, -1, -1);
     HuWinDispOff(winL);
     HuWinDispOff(winR);
     do {
-        if (D_8010CFE0_game_guys_sweet_surprise == 1) {
-            switch (D_8010CF68_game_guys_sweet_surprise) {
+        if (sweetSurprise_ChoosingF == 1) {
+            switch (sweetSurprise_Choice) {
                 case 0:
                     HuWinDispOn(winL);
                     HuWinDispOff(winR);
@@ -552,7 +354,7 @@ void func_8010672C_game_guys_sweet_surprise(void) {
                     HuWinDispOn(winR);
                     break;
             }
-        } else if (D_8010CFE0_game_guys_sweet_surprise == 0 && D_8010CFDE_game_guys_sweet_surprise == 1) {
+        } else if (sweetSurprise_ChoosingF == 0 && sweetSurprise_CursorShownF == 1) {
             done = 1;
         }
         HuPrcVSleep();
@@ -564,246 +366,252 @@ void func_8010672C_game_guys_sweet_surprise(void) {
     }
 }
 
-void func_80106918_game_guys_sweet_surprise(omObjData *obj) {
+// The player picks a side within 10 seconds.
+void sweetSurprise_UpdateChoice(omObjData *obj) {
     s16 input = 0;
 
-    switch (D_8010CB9E_game_guys_sweet_surprise) {
+    switch (sweetSurprise_ChoiceStep) {
         case 0:
             GMesCreate(0x1A, 10, 156, 56);
-            D_8010CBA2_game_guys_sweet_surprise = 10;
-            D_8010CBA4_game_guys_sweet_surprise = 0;
+            sweetSurprise_Countdown = 10;
+            sweetSurprise_CountdownFrames = 0;
             D_800D6A58_main = 0;
-            D_8010CFE0_game_guys_sweet_surprise = 1;
-            D_8010CB9E_game_guys_sweet_surprise++;
+            sweetSurprise_ChoosingF = 1;
+            sweetSurprise_ChoiceStep++;
             break;
         case 1:
-            if (D_8010CBA0_game_guys_sweet_surprise <= 0) {
-                switch (D_8010CF58_game_guys_sweet_surprise.com) {
+            if (sweetSurprise_ChoiceRepeatTimer <= 0) {
+                switch (sweetSurprise_Game.comF) {
                     case 0:
-                        if (D_800D20A1_main[D_8010CF58_game_guys_sweet_surprise.pad] < -64 && D_8010CF68_game_guys_sweet_surprise != 1) {
+                        if (D_800D20A1_main[sweetSurprise_Game.port] < -64 && sweetSurprise_Choice != 1) {
                             input = 1;
-                            D_8010CBA0_game_guys_sweet_surprise = 5;
+                            sweetSurprise_ChoiceRepeatTimer = 5;
                         }
-                        if (D_800D20A1_main[D_8010CF58_game_guys_sweet_surprise.pad] > 64 && D_8010CF68_game_guys_sweet_surprise != 0) {
+                        if (D_800D20A1_main[sweetSurprise_Game.port] > 64 && sweetSurprise_Choice != 0) {
                             input = -1;
-                            D_8010CBA0_game_guys_sweet_surprise = 5;
+                            sweetSurprise_ChoiceRepeatTimer = 5;
                         }
-                        if (D_800D5558_main[D_8010CF58_game_guys_sweet_surprise.pad] & 0x8000) {
+                        if (D_800D5558_main[sweetSurprise_Game.port] & 0x8000) {
                             input = 10;
                         }
                         break;
                     case 1:
-                        if (D_8010CF6A_game_guys_sweet_surprise != D_8010CF68_game_guys_sweet_surprise) {
+                        if (sweetSurprise_ComChoice != sweetSurprise_Choice) {
                             input = 1;
-                            D_8010CBA0_game_guys_sweet_surprise = 30;
+                            sweetSurprise_ChoiceRepeatTimer = 30;
                         } else {
                             input = 10;
                         }
                         break;
                 }
             } else {
-                D_8010CBA0_game_guys_sweet_surprise--;
+                sweetSurprise_ChoiceRepeatTimer--;
             }
-            if (D_8010CBA4_game_guys_sweet_surprise++ >= 30) {
-                D_8010CBA2_game_guys_sweet_surprise--;
-                D_8010CBA4_game_guys_sweet_surprise = 0;
-                GMesTimerValueSet(D_8010CBA2_game_guys_sweet_surprise);
-                if (D_8010CBA2_game_guys_sweet_surprise == 0) {
+            if (sweetSurprise_CountdownFrames++ >= 30) {
+                sweetSurprise_Countdown--;
+                sweetSurprise_CountdownFrames = 0;
+                GMesTimerValueSet(sweetSurprise_Countdown);
+                if (sweetSurprise_Countdown == 0) {
                     input = 10;
-                } else if (D_8010CBA2_game_guys_sweet_surprise < 6) {
+                } else if (sweetSurprise_Countdown < 6) {
                     HuAudFXPlay(8);
                 }
             }
             switch (input) {
                 case 1:
                     HuAudFXPlay(1);
-                    D_8010CF68_game_guys_sweet_surprise = 1;
+                    sweetSurprise_Choice = 1;
                     break;
                 case -1:
                     HuAudFXPlay(1);
-                    D_8010CF68_game_guys_sweet_surprise = 0;
+                    sweetSurprise_Choice = 0;
                     break;
                 case 10:
                     HuAudFXPlay(3);
-                    omVibrate(D_8010CF58_game_guys_sweet_surprise.player, 10, 0, 10);
-                    D_8010CFEC_game_guys_sweet_surprise = 1;
-                    D_8010CFE0_game_guys_sweet_surprise = 0;
-                    D_8010CB9E_game_guys_sweet_surprise++;
+                    omVibrate(sweetSurprise_Game.player, 10, 0, 10);
+                    sweetSurprise_FaceDropF = 1;
+                    sweetSurprise_ChoosingF = 0;
+                    sweetSurprise_ChoiceStep++;
                     break;
             }
             break;
         case 2:
             D_800D6A58_main = 1;
             GMesTimerEnd();
-            obj->func = func_801063F0_game_guys_sweet_surprise;
+            obj->func = sweetSurprise_UpdateIntro;
             break;
     }
 }
 
-void func_80106C0C_game_guys_sweet_surprise(void) {
+// Game Guy repeats the chosen name.
+void sweetSurprise_ConfirmProc(void) {
     s16 window;
 
-    window = func_8010AE44_game_guys_sweet_surprise(130, 150, 12);
+    window = sweetSurprise_OpenWindow(130, 150, 12);
     HuWinStyledOpen(window, 1);
     HuWinMesSet(window, 0x2E04, -1, -1);
-    HuWinInsertMesSet(window, D_8010CF68_game_guys_sweet_surprise + 0x2E05, 0);
-    func_8010AEB8_game_guys_sweet_surprise(window, D_8010CF58_game_guys_sweet_surprise.pad, D_8010CF58_game_guys_sweet_surprise.com);
-    func_8010B1B4_game_guys_sweet_surprise(window);
-    D_8010CFDC_game_guys_sweet_surprise = 1;
+    HuWinInsertMesSet(window, sweetSurprise_Choice + 0x2E05, 0);
+    sweetSurprise_WaitWindow(window, sweetSurprise_Game.port, sweetSurprise_Game.comF);
+    sweetSurprise_CloseWindow(window);
+    sweetSurprise_ProcDoneF = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_80106CB4_game_guys_sweet_surprise(omObjData *obj) {
-    switch (D_8010CBA6_game_guys_sweet_surprise) {
+// Game Guy jumps back and then the cakes drop.
+void sweetSurprise_UpdateReveal(omObjData *obj) {
+    switch (sweetSurprise_RevealStep) {
         case 0:
-            D_8010CFF0_game_guys_sweet_surprise = 1;
-            D_8010CFFC_game_guys_sweet_surprise = 1;
-            D_8010CBA6_game_guys_sweet_surprise++;
+            sweetSurprise_GameGuyJumpF = 1;
+            sweetSurprise_PopupEffectF = 1;
+            sweetSurprise_RevealStep++;
             break;
         case 1:
-            if (D_8010CFF0_game_guys_sweet_surprise == 0) {
-                D_8010CFE2_game_guys_sweet_surprise = 1;
-                D_8010CBA6_game_guys_sweet_surprise++;
+            if (sweetSurprise_GameGuyJumpF == 0) {
+                sweetSurprise_CakeDropF = 1;
+                sweetSurprise_RevealStep++;
             }
             break;
         case 2:
-            obj->func = func_801063F0_game_guys_sweet_surprise;
+            obj->func = sweetSurprise_UpdateIntro;
             break;
     }
 }
 
-void func_80106D48_game_guys_sweet_surprise(omObjData *obj) {
-    switch (D_8010CBA8_game_guys_sweet_surprise) {
+// Runs the eating and then Game Guy's reaction.
+void sweetSurprise_RunContest(omObjData *obj) {
+    switch (sweetSurprise_ContestStep) {
         case 0:
-            obj->func = func_80106EE4_game_guys_sweet_surprise;
-            D_8010CBA8_game_guys_sweet_surprise++;
+            obj->func = sweetSurprise_UpdateEating;
+            sweetSurprise_ContestStep++;
             break;
         case 1:
-            if (D_8010CBAA_game_guys_sweet_surprise++ >= 8 && D_8010CBAA_game_guys_sweet_surprise % 5 == 0) {
-                if (D_8010CBAC_game_guys_sweet_surprise == 0) {
+            if (sweetSurprise_ContestEndTimer++ >= 8 && sweetSurprise_ContestEndTimer % 5 == 0) {
+                if (sweetSurprise_PopupPulseCount == 0) {
                     HuAudFXPlay(0x539);
                 }
-                if (D_8010CBAC_game_guys_sweet_surprise++ < 4) {
-                    D_8010CFFA_game_guys_sweet_surprise = 1;
+                if (sweetSurprise_PopupPulseCount++ < 4) {
+                    sweetSurprise_PopupPulseF = 1;
                 }
             }
-            if (HmfModelData[D_8010CFC8_game_guys_sweet_surprise->model[0]].unk40 >= D_800CCF58_main[HmfModelData[D_8010CFC8_game_guys_sweet_surprise->model[0]].unk02].unk02) {
-                D_8010CBA8_game_guys_sweet_surprise++;
+            if (HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk02].unk02) {
+                sweetSurprise_ContestStep++;
             }
             break;
         case 2:
-            D_8010CFEE_game_guys_sweet_surprise = 0;
-            obj->func = func_8010612C_game_guys_sweet_surprise;
+            sweetSurprise_GameGuyMotion = 0;
+            obj->func = sweetSurprise_UpdateFlow;
             break;
     }
 }
 
-void func_80106EE4_game_guys_sweet_surprise(omObjData *obj) {
+// Gives out bites until one side has 6.
+void sweetSurprise_UpdateEating(omObjData *obj) {
     s16 i;
 
-    switch (D_8010CBB0_game_guys_sweet_surprise) {
+    switch (sweetSurprise_EatingStep) {
         case 0:
-            D_8010CFF2_game_guys_sweet_surprise = 2;
-            D_8010CFF6_game_guys_sweet_surprise = 2;
-            D_8010CBB0_game_guys_sweet_surprise++;
+            sweetSurprise_LeftMotion = 2;
+            sweetSurprise_RightMotion = 2;
+            sweetSurprise_EatingStep++;
             break;
         case 1:
-            if (D_8010CBAE_game_guys_sweet_surprise++ >= 30) {
-                if (func_801059BC_game_guys_sweet_surprise(D_8010CFFE_game_guys_sweet_surprise) < D_8010D000_game_guys_sweet_surprise) {
-                    if (func_801059BC_game_guys_sweet_surprise(10.0f) < 6) {
-                        D_8010CFE4_game_guys_sweet_surprise[0]++;
+            if (sweetSurprise_BiteTimer++ >= 30) {
+                if (sweetSurprise_Random(sweetSurprise_ChanceTotal) < sweetSurprise_LeftChance) {
+                    if (sweetSurprise_Random(10.0f) < 6) {
+                        sweetSurprise_BiteCounts[0]++;
                     } else {
-                        D_8010CFE4_game_guys_sweet_surprise[0] += 2;
+                        sweetSurprise_BiteCounts[0] += 2;
                     }
-                    if (D_8010CF68_game_guys_sweet_surprise == 0) {
-                        omVibrate(D_8010CF58_game_guys_sweet_surprise.player, 10, 0, 10);
+                    if (sweetSurprise_Choice == 0) {
+                        omVibrate(sweetSurprise_Game.player, 10, 0, 10);
                     }
-                    D_8010CFF2_game_guys_sweet_surprise = 3;
-                    D_8010CFF6_game_guys_sweet_surprise = 2;
+                    sweetSurprise_LeftMotion = 3;
+                    sweetSurprise_RightMotion = 2;
                 } else {
-                    if (func_801059BC_game_guys_sweet_surprise(10.0f) < 6) {
-                        D_8010CFE4_game_guys_sweet_surprise[1]++;
+                    if (sweetSurprise_Random(10.0f) < 6) {
+                        sweetSurprise_BiteCounts[1]++;
                     } else {
-                        D_8010CFE4_game_guys_sweet_surprise[1] += 2;
+                        sweetSurprise_BiteCounts[1] += 2;
                     }
-                    if (D_8010CF68_game_guys_sweet_surprise == 1) {
-                        omVibrate(D_8010CF58_game_guys_sweet_surprise.player, 10, 0, 10);
+                    if (sweetSurprise_Choice == 1) {
+                        omVibrate(sweetSurprise_Game.player, 10, 0, 10);
                     }
-                    D_8010CFE8_game_guys_sweet_surprise = 1;
-                    D_8010CFF2_game_guys_sweet_surprise = 2;
-                    D_8010CFF6_game_guys_sweet_surprise = 3;
+                    sweetSurprise_RightBiteF = 1;
+                    sweetSurprise_LeftMotion = 2;
+                    sweetSurprise_RightMotion = 3;
                 }
-                D_8010CBAE_game_guys_sweet_surprise = 0;
-            } else if (D_8010CBAE_game_guys_sweet_surprise % 7 == 0) {
-                if (func_801059BC_game_guys_sweet_surprise(2.0f) == 0) {
-                    D_8010CFEA_game_guys_sweet_surprise = 1;
+                sweetSurprise_BiteTimer = 0;
+            } else if (sweetSurprise_BiteTimer % 7 == 0) {
+                if (sweetSurprise_Random(2.0f) == 0) {
+                    sweetSurprise_LeftBiteF = 1;
                 } else {
-                    D_8010CFE8_game_guys_sweet_surprise = 1;
+                    sweetSurprise_RightBiteF = 1;
                 }
             }
             break;
     }
     for (i = 0; i < 2; i++) {
-        if (D_8010CFE4_game_guys_sweet_surprise[i] >= 6) {
-            D_8010CFE4_game_guys_sweet_surprise[i] = 6;
+        if (sweetSurprise_BiteCounts[i] >= 6) {
+            sweetSurprise_BiteCounts[i] = 6;
         }
     }
     for (i = 0; i < 2; i++) {
-        if (D_8010CFE4_game_guys_sweet_surprise[i] == 6) {
-            D_8010CFF2_game_guys_sweet_surprise = 0;
-            D_8010CFF6_game_guys_sweet_surprise = 0;
-            D_8010CF6C_game_guys_sweet_surprise = i;
-            D_8010CFEE_game_guys_sweet_surprise = 4;
-            obj->func = func_80106D48_game_guys_sweet_surprise;
+        if (sweetSurprise_BiteCounts[i] == 6) {
+            sweetSurprise_LeftMotion = 0;
+            sweetSurprise_RightMotion = 0;
+            sweetSurprise_WinningSide = i;
+            sweetSurprise_GameGuyMotion = 4;
+            obj->func = sweetSurprise_RunContest;
         }
     }
 }
 
-void func_801071F8_game_guys_sweet_surprise(omObjData *obj) {
-    if (D_8010CBB2_game_guys_sweet_surprise == 0) {
-        if (D_8010CF6C_game_guys_sweet_surprise == 0) {
-            D_8010CFF6_game_guys_sweet_surprise = 1;
-            D_8010CFF4_game_guys_sweet_surprise = 1;
-            D_8010CFF8_game_guys_sweet_surprise = 2;
+// Sets the winner's and loser's reactions and the result.
+void sweetSurprise_JudgeResult(omObjData *obj) {
+    if (sweetSurprise_JudgeWaitF == 0) {
+        if (sweetSurprise_WinningSide == 0) {
+            sweetSurprise_RightMotion = 1;
+            sweetSurprise_LeftMove = 1;
+            sweetSurprise_RightMove = 2;
         } else {
-            D_8010CFF2_game_guys_sweet_surprise = 1;
-            D_8010CFF4_game_guys_sweet_surprise = 2;
-            D_8010CFF8_game_guys_sweet_surprise = 1;
+            sweetSurprise_LeftMotion = 1;
+            sweetSurprise_LeftMove = 2;
+            sweetSurprise_RightMove = 1;
         }
-        if (D_8010CF68_game_guys_sweet_surprise == D_8010CF6C_game_guys_sweet_surprise) {
-            D_8010CF66_game_guys_sweet_surprise = 1;
+        if (sweetSurprise_Choice == sweetSurprise_WinningSide) {
+            sweetSurprise_WonF = 1;
         } else {
-            D_8010CF66_game_guys_sweet_surprise = 0;
+            sweetSurprise_WonF = 0;
         }
         HuAudSeqFadeOut(30);
-        obj->func = func_8010612C_game_guys_sweet_surprise;
+        obj->func = sweetSurprise_UpdateFlow;
     }
 }
 
-void func_80107398_game_guys_sweet_surprise(void);
-
-void func_801072B4_game_guys_sweet_surprise(omObjData *obj) {
-    GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].gameCoin = D_8010CF58_game_guys_sweet_surprise.coins;
-    switch (D_8010CF66_game_guys_sweet_surprise) {
+// Writes the coins and bonus coins and fades out.
+void sweetSurprise_PayAndLeave(omObjData *obj) {
+    GwPlayer[sweetSurprise_Game.player].gameCoin = sweetSurprise_Game.coins;
+    switch (sweetSurprise_WonF) {
         case 1:
-            GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].bonusCoin = D_8010CF6E_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise];
+            GwPlayer[sweetSurprise_Game.player].bonusCoin = sweetSurprise_Odds[sweetSurprise_Choice];
             break;
         case 0:
-            GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].bonusCoin = 0;
+            GwPlayer[sweetSurprise_Game.player].bonusCoin = 0;
             break;
     }
     WipeCreateOut(0, 20);
     HuAudSeqFadeOut(30);
     HuAudFXFadeOutAll(30);
-    obj->func = func_80107398_game_guys_sweet_surprise;
+    obj->func = sweetSurprise_Exit;
 }
 
-void func_80107398_game_guys_sweet_surprise(void) {
+// Cleans up and leaves once the fade is done.
+void sweetSurprise_Exit(void) {
     if (WipeStatGet() != 1) {
         osViBlack(0);
-        func_8010C244_game_guys_sweet_surprise();
+        sweetSurprise_HideSpotlights();
         GMesClose();
         HuWinAllKill();
         HuSprResKillAll();
@@ -811,87 +619,91 @@ void func_80107398_game_guys_sweet_surprise(void) {
     }
 }
 
-void func_801073F0_game_guys_sweet_surprise(omObjData *arg0) {
+// Leaves when practice is quit.
+void sweetSurprise_WatchPracticeEnd(omObjData *obj) {
     if (D_800D530C_main == 1) {
-        arg0->func = func_801072B4_game_guys_sweet_surprise;
+        obj->func = sweetSurprise_PayAndLeave;
     }
 }
 
-void func_80107418_game_guys_sweet_surprise(omObjData *obj) {
-    func_80107478_game_guys_sweet_surprise();
-    func_80107514_game_guys_sweet_surprise();
-    func_80107550_game_guys_sweet_surprise();
-    func_80107750_game_guys_sweet_surprise();
-    func_801077D4_game_guys_sweet_surprise();
-    func_80107894_game_guys_sweet_surprise();
-    func_80107A8C_game_guys_sweet_surprise();
-    obj->func = func_80107B50_game_guys_sweet_surprise;
+// Creates all sprites.
+void sweetSurprise_InitSprites(omObjData *obj) {
+    sweetSurprise_InitBackground();
+    sweetSurprise_InitOddsPanel();
+    sweetSurprise_InitOddsNumbers();
+    sweetSurprise_InitOddsMarks();
+    sweetSurprise_InitFaceCursor();
+    sweetSurprise_InitCakes();
+    sweetSurprise_InitCoinDisplay();
+    obj->func = sweetSurprise_UpdateSprites;
 }
 
-void func_80107478_game_guys_sweet_surprise(void) {
-    D_8010CF78_game_guys_sweet_surprise[0] = func_8010AD94_game_guys_sweet_surprise(0x660000, 0x4000, 1000, 160, 120);
-    D_8010CF78_game_guys_sweet_surprise[1] = func_8010AD94_game_guys_sweet_surprise(0x660001, 0x4000, 1000, 160, 120);
-    D_8010CF78_game_guys_sweet_surprise[2] = func_8010AD94_game_guys_sweet_surprise(0x660002, 0x4000, 1000, 160, 120);
-    espDispOff(D_8010CF78_game_guys_sweet_surprise[1]);
-    espDispOff(D_8010CF78_game_guys_sweet_surprise[2]);
+// Creates the background and its two blink frames.
+void sweetSurprise_InitBackground(void) {
+    sweetSurprise_Sprites[0] = sweetSurprise_CreateSprite(0x660000, 0x4000, 1000, 160, 120);
+    sweetSurprise_Sprites[1] = sweetSurprise_CreateSprite(0x660001, 0x4000, 1000, 160, 120);
+    sweetSurprise_Sprites[2] = sweetSurprise_CreateSprite(0x660002, 0x4000, 1000, 160, 120);
+    espDispOff(sweetSurprise_Sprites[1]);
+    espDispOff(sweetSurprise_Sprites[2]);
 }
 
-void func_80107514_game_guys_sweet_surprise(void) {
-    D_8010CF82_game_guys_sweet_surprise = func_8010AD94_game_guys_sweet_surprise(0x660003, 0, 900, 269, 44);
+// Creates the payout panel.
+void sweetSurprise_InitOddsPanel(void) {
+    sweetSurprise_PanelSprite = sweetSurprise_CreateSprite(0x660003, 0, 900, 269, 44);
 }
 
-void func_80107550_game_guys_sweet_surprise(void) {
+// Creates both payout numbers.
+void sweetSurprise_InitOddsNumbers(void) {
     s16 i;
     s16 k = 10;
     s16 x = 280;
     s16 y;
 
     for (i = 0, y = 33; i < 2; i++) {
-        switch (D_8010CF6E_game_guys_sweet_surprise[i]) {
+        switch (sweetSurprise_Odds[i]) {
             case 4:
-                D_8010CF78_game_guys_sweet_surprise[k + i] = func_8010AD94_game_guys_sweet_surprise(0x66000A, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x66000A, 0, 800, x, y + i * 22);
                 break;
             case 8:
-                D_8010CF78_game_guys_sweet_surprise[k + i] = func_8010AD94_game_guys_sweet_surprise(0x660006, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660006, 0, 800, x, y + i * 22);
                 break;
             case 16:
-                D_8010CF78_game_guys_sweet_surprise[k + i] = func_8010AD94_game_guys_sweet_surprise(0x660007, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660007, 0, 800, x, y + i * 22);
                 break;
             case 32:
-                D_8010CF78_game_guys_sweet_surprise[k + i] = func_8010AD94_game_guys_sweet_surprise(0x660008, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660008, 0, 800, x, y + i * 22);
                 break;
             case 64:
-                D_8010CF78_game_guys_sweet_surprise[k + i] = func_8010AD94_game_guys_sweet_surprise(0x660009, 0, 800, x, y + i * 22);
+                sweetSurprise_Sprites[k + i] = sweetSurprise_CreateSprite(0x660009, 0, 800, x, y + i * 22);
                 break;
         }
     }
 }
 
-extern s16 D_8010CFDE_game_guys_sweet_surprise;
-
-void func_80107750_game_guys_sweet_surprise(void) {
+// Creates the hidden marks on the two payouts.
+void sweetSurprise_InitOddsMarks(void) {
     s32 i = 15;
 
-    D_8010CF78_game_guys_sweet_surprise[i] = func_8010AD94_game_guys_sweet_surprise(0x660004, 0, 800, 257, 33);
-    D_8010CF78_game_guys_sweet_surprise[i + 1] = func_8010AD94_game_guys_sweet_surprise(0x660005, 0, 800, 257, 55);
-    espDispOff(D_8010CF78_game_guys_sweet_surprise[i]);
-    espDispOff(D_8010CF78_game_guys_sweet_surprise[i + 1]);
-    D_8010CFDE_game_guys_sweet_surprise = 0;
+    sweetSurprise_Sprites[i] = sweetSurprise_CreateSprite(0x660004, 0, 800, 257, 33);
+    sweetSurprise_Sprites[i + 1] = sweetSurprise_CreateSprite(0x660005, 0, 800, 257, 55);
+    espDispOff(sweetSurprise_Sprites[i]);
+    espDispOff(sweetSurprise_Sprites[i + 1]);
+    sweetSurprise_CursorShownF = 0;
 }
 
-extern s16 D_8010CFE0_game_guys_sweet_surprise;
-
-void func_801077D4_game_guys_sweet_surprise(void) {
-    s32 chr = GwPlayer[D_8010CF58_game_guys_sweet_surprise.player].chr;
+// Creates the player's face used as the cursor.
+void sweetSurprise_InitFaceCursor(void) {
+    s32 chr = GwPlayer[sweetSurprise_Game.player].chr;
     s32 sprites[] = { 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17 };
     s32 i = 20;
 
-    D_8010CF78_game_guys_sweet_surprise[i] = func_8010AD94_game_guys_sweet_surprise(sprites[chr] | 0x210000, 0, 700, 0, 0);
-    espDispOff(D_8010CF78_game_guys_sweet_surprise[i]);
-    D_8010CFE0_game_guys_sweet_surprise = 0;
+    sweetSurprise_Sprites[i] = sweetSurprise_CreateSprite(sprites[chr] | 0x210000, 0, 700, 0, 0);
+    espDispOff(sweetSurprise_Sprites[i]);
+    sweetSurprise_ChoosingF = 0;
 }
 
-void func_80107894_game_guys_sweet_surprise(void) {
+// Creates both cakes above the screen.
+void sweetSurprise_InitCakes(void) {
     Vec2f pos;
     void *data;
     s16 anim;
@@ -902,297 +714,301 @@ void func_80107894_game_guys_sweet_surprise(void) {
         data = DataRead(0x66000B);
         anim = HuSprResRead(data);
         DataClose(data);
-        D_8010CF78_game_guys_sweet_surprise[k + i] = HuSprGrpCreate(1, 0);
-        HuSprResSet(D_8010CF78_game_guys_sweet_surprise[k + i], 0, anim, 0);
-        HuSprPriSet(D_8010CF78_game_guys_sweet_surprise[k + i], 0, 100);
+        sweetSurprise_Sprites[k + i] = HuSprGrpCreate(1, 0);
+        HuSprResSet(sweetSurprise_Sprites[k + i], 0, anim, 0);
+        HuSprPriSet(sweetSurprise_Sprites[k + i], 0, 100);
         if (i == 0) {
-            HuSprAttrReset(D_8010CF78_game_guys_sweet_surprise[k + i], 0, 0xFFFF);
-            HuSprAttrSet(D_8010CF78_game_guys_sweet_surprise[k + i], 0, 0);
-            pos = func_8010B1F4_game_guys_sweet_surprise(-80.0f, 600.0f, -400.0f);
-            HuSprPosSet(D_8010CF78_game_guys_sweet_surprise[k + i], 0, pos.x, pos.y);
+            HuSprAttrReset(sweetSurprise_Sprites[k + i], 0, 0xFFFF);
+            HuSprAttrSet(sweetSurprise_Sprites[k + i], 0, 0);
+            pos = sweetSurprise_GetScreenPos(-80.0f, 600.0f, -400.0f);
+            HuSprPosSet(sweetSurprise_Sprites[k + i], 0, pos.x, pos.y);
         } else if (i == 1) {
-            HuSprAttrReset(D_8010CF78_game_guys_sweet_surprise[k + i], 0, 0xFFFF);
-            HuSprAttrSet(D_8010CF78_game_guys_sweet_surprise[k + i], 0, 1);
-            pos = func_8010B1F4_game_guys_sweet_surprise(80.0f, 600.0f, -400.0f);
-            HuSprPosSet(D_8010CF78_game_guys_sweet_surprise[k + i], 0, pos.x, pos.y);
+            HuSprAttrReset(sweetSurprise_Sprites[k + i], 0, 0xFFFF);
+            HuSprAttrSet(sweetSurprise_Sprites[k + i], 0, 1);
+            pos = sweetSurprise_GetScreenPos(80.0f, 600.0f, -400.0f);
+            HuSprPosSet(sweetSurprise_Sprites[k + i], 0, pos.x, pos.y);
         }
-        D_8010CFE4_game_guys_sweet_surprise[i] = 0;
+        sweetSurprise_BiteCounts[i] = 0;
     }
 }
 
-void func_80107A8C_game_guys_sweet_surprise(void) {
+// Creates the player's coin count.
+void sweetSurprise_InitCoinDisplay(void) {
     s32 i = 30;
 
-    D_8010CF78_game_guys_sweet_surprise[i] = func_8010AD94_game_guys_sweet_surprise(0x21001A, 0, 600, i, 22);
-    D_8010CF78_game_guys_sweet_surprise[31] = func_8010AD94_game_guys_sweet_surprise(0x21001B, 0, 600, 42, 22);
-    D_8010CF78_game_guys_sweet_surprise[32] = func_8010AD94_game_guys_sweet_surprise(0x31, 0, 600, 54, 22);
-    D_8010CF78_game_guys_sweet_surprise[33] = func_8010AD94_game_guys_sweet_surprise(0x31, 0, 600, 66, 22);
-    D_8010CF78_game_guys_sweet_surprise[34] = func_8010AD94_game_guys_sweet_surprise(0x31, 0, 600, 78, 22);
+    sweetSurprise_Sprites[i] = sweetSurprise_CreateSprite(0x21001A, 0, 600, i, 22);
+    sweetSurprise_Sprites[31] = sweetSurprise_CreateSprite(0x21001B, 0, 600, 42, 22);
+    sweetSurprise_Sprites[32] = sweetSurprise_CreateSprite(0x31, 0, 600, 54, 22);
+    sweetSurprise_Sprites[33] = sweetSurprise_CreateSprite(0x31, 0, 600, 66, 22);
+    sweetSurprise_Sprites[34] = sweetSurprise_CreateSprite(0x31, 0, 600, 78, 22);
 }
 
-void func_80107B50_game_guys_sweet_surprise(void) {
-    func_80107B8C_game_guys_sweet_surprise();
-    func_80107CAC_game_guys_sweet_surprise();
-    func_80107F74_game_guys_sweet_surprise();
-    func_80108218_game_guys_sweet_surprise();
-    func_80108538_game_guys_sweet_surprise();
+// Updates all sprites each frame.
+void sweetSurprise_UpdateSprites(void) {
+    sweetSurprise_AnimateBackground();
+    sweetSurprise_UpdateOddsMark();
+    sweetSurprise_UpdateFaceCursor();
+    sweetSurprise_UpdateCakes();
+    sweetSurprise_UpdateCoinDisplay();
 }
 
-extern s16 D_8010CBB4_game_guys_sweet_surprise;
-extern s16 D_8010CBB6_game_guys_sweet_surprise;
-
-void func_80107B8C_game_guys_sweet_surprise(void) {
+// Steps through the background frames.
+void sweetSurprise_AnimateBackground(void) {
     s16 spr = 0;
 
-    if (D_8010CBB6_game_guys_sweet_surprise++ >= 5) {
-        D_8010CBB6_game_guys_sweet_surprise = 0;
-        switch (D_8010CBB4_game_guys_sweet_surprise) {
+    if (sweetSurprise_BackTimer++ >= 5) {
+        sweetSurprise_BackTimer = 0;
+        switch (sweetSurprise_BackFrame) {
             case 0:
-                espDispOn(D_8010CF78_game_guys_sweet_surprise[spr + 1]);
-                espDispOff(D_8010CF78_game_guys_sweet_surprise[spr + 2]);
-                D_8010CBB4_game_guys_sweet_surprise++;
+                espDispOn(sweetSurprise_Sprites[spr + 1]);
+                espDispOff(sweetSurprise_Sprites[spr + 2]);
+                sweetSurprise_BackFrame++;
                 break;
             case 1:
-                espDispOff(D_8010CF78_game_guys_sweet_surprise[spr + 1]);
-                espDispOn(D_8010CF78_game_guys_sweet_surprise[spr + 2]);
-                D_8010CBB4_game_guys_sweet_surprise++;
+                espDispOff(sweetSurprise_Sprites[spr + 1]);
+                espDispOn(sweetSurprise_Sprites[spr + 2]);
+                sweetSurprise_BackFrame++;
                 break;
             case 2:
-                espDispOff(D_8010CF78_game_guys_sweet_surprise[spr + 1]);
-                espDispOff(D_8010CF78_game_guys_sweet_surprise[spr + 2]);
-                D_8010CBB4_game_guys_sweet_surprise = 0;
+                espDispOff(sweetSurprise_Sprites[spr + 1]);
+                espDispOff(sweetSurprise_Sprites[spr + 2]);
+                sweetSurprise_BackFrame = 0;
                 break;
         }
     }
 }
 
-void func_80107CAC_game_guys_sweet_surprise(void) {
+// Shows and pulses the mark on the chosen payout.
+void sweetSurprise_UpdateOddsMark(void) {
     s32 spr = 15;
 
-    if (D_8010CFDE_game_guys_sweet_surprise == 1) {
-        switch (D_8010CBBC_game_guys_sweet_surprise) {
+    if (sweetSurprise_CursorShownF == 1) {
+        switch (sweetSurprise_MarkStep) {
             case 0:
-                D_8010CBB8_game_guys_sweet_surprise = 1.0f;
-                D_8010CBBE_game_guys_sweet_surprise = 0;
-                D_8010CBBC_game_guys_sweet_surprise++;
+                sweetSurprise_MarkScale = 1.0f;
+                sweetSurprise_UnusedMarkValue = 0;
+                sweetSurprise_MarkStep++;
                 break;
             case 1:
-                espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr + D_8010CF68_game_guys_sweet_surprise], D_8010CBB8_game_guys_sweet_surprise, D_8010CBB8_game_guys_sweet_surprise);
-                if (D_8010CBB8_game_guys_sweet_surprise < 1.5f) {
-                    D_8010CBB8_game_guys_sweet_surprise += 0.1f;
+                espScaleSet(sweetSurprise_Sprites[spr + sweetSurprise_Choice], sweetSurprise_MarkScale, sweetSurprise_MarkScale);
+                if (sweetSurprise_MarkScale < 1.5f) {
+                    sweetSurprise_MarkScale += 0.1f;
                 } else {
-                    D_8010CBBC_game_guys_sweet_surprise++;
+                    sweetSurprise_MarkStep++;
                 }
                 break;
             case 2:
-                espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr + D_8010CF68_game_guys_sweet_surprise], D_8010CBB8_game_guys_sweet_surprise, D_8010CBB8_game_guys_sweet_surprise);
-                if (D_8010CBB8_game_guys_sweet_surprise > 1.1f) {
-                    D_8010CBB8_game_guys_sweet_surprise -= 0.1f;
+                espScaleSet(sweetSurprise_Sprites[spr + sweetSurprise_Choice], sweetSurprise_MarkScale, sweetSurprise_MarkScale);
+                if (sweetSurprise_MarkScale > 1.1f) {
+                    sweetSurprise_MarkScale -= 0.1f;
                 } else {
-                    D_8010CBBC_game_guys_sweet_surprise--;
+                    sweetSurprise_MarkStep--;
                 }
                 break;
         }
-        if (D_8010CFE0_game_guys_sweet_surprise == 0) {
-            D_8010CBB8_game_guys_sweet_surprise = 1.5f;
-            D_8010CBBC_game_guys_sweet_surprise += 2;
-            espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr + D_8010CF68_game_guys_sweet_surprise], D_8010CBB8_game_guys_sweet_surprise, D_8010CBB8_game_guys_sweet_surprise);
+        if (sweetSurprise_ChoosingF == 0) {
+            sweetSurprise_MarkScale = 1.5f;
+            sweetSurprise_MarkStep += 2;
+            espScaleSet(sweetSurprise_Sprites[spr + sweetSurprise_Choice], sweetSurprise_MarkScale, sweetSurprise_MarkScale);
         }
-        if (D_8010CBC0_game_guys_sweet_surprise != D_8010CF68_game_guys_sweet_surprise) {
-            switch (D_8010CF68_game_guys_sweet_surprise) {
+        if (sweetSurprise_MarkedChoice != sweetSurprise_Choice) {
+            switch (sweetSurprise_Choice) {
                 case 0:
-                    espDispOn(D_8010CF78_game_guys_sweet_surprise[spr]);
-                    espDispOff(D_8010CF78_game_guys_sweet_surprise[spr + 1]);
-                    D_8010CBBC_game_guys_sweet_surprise = 0;
+                    espDispOn(sweetSurprise_Sprites[spr]);
+                    espDispOff(sweetSurprise_Sprites[spr + 1]);
+                    sweetSurprise_MarkStep = 0;
                     break;
                 case 1:
-                    espDispOff(D_8010CF78_game_guys_sweet_surprise[spr]);
-                    espDispOn(D_8010CF78_game_guys_sweet_surprise[spr + 1]);
-                    D_8010CBBC_game_guys_sweet_surprise = 0;
+                    espDispOff(sweetSurprise_Sprites[spr]);
+                    espDispOn(sweetSurprise_Sprites[spr + 1]);
+                    sweetSurprise_MarkStep = 0;
                     break;
             }
-            espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr], 1.0f, 1.0f);
-            espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr + 1], 1.0f, 1.0f);
-            D_8010CBC0_game_guys_sweet_surprise = D_8010CF68_game_guys_sweet_surprise;
+            espScaleSet(sweetSurprise_Sprites[spr], 1.0f, 1.0f);
+            espScaleSet(sweetSurprise_Sprites[spr + 1], 1.0f, 1.0f);
+            sweetSurprise_MarkedChoice = sweetSurprise_Choice;
         }
     }
 }
 
-void func_80107F74_game_guys_sweet_surprise(void) {
+// Grows, moves and shrinks the face cursor.
+void sweetSurprise_UpdateFaceCursor(void) {
     s32 spr = 20;
 
-    if (D_8010CFE0_game_guys_sweet_surprise == 1) {
-        switch (D_8010CBC8_game_guys_sweet_surprise) {
+    if (sweetSurprise_ChoosingF == 1) {
+        switch (sweetSurprise_CursorStep) {
             case 0:
-                espPosSet(D_8010CF78_game_guys_sweet_surprise[spr], D_8010CBCE_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise][0], D_8010CBD2_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise][0]);
-                espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr], 0.0f, 0.0f);
-                espDispOn(D_8010CF78_game_guys_sweet_surprise[spr]);
-                D_8010CFDE_game_guys_sweet_surprise = 1;
-                D_8010CBC8_game_guys_sweet_surprise++;
+                espPosSet(sweetSurprise_Sprites[spr], sweetSurprise_CursorX[sweetSurprise_Choice][0], sweetSurprise_CursorY[sweetSurprise_Choice][0]);
+                espScaleSet(sweetSurprise_Sprites[spr], 0.0f, 0.0f);
+                espDispOn(sweetSurprise_Sprites[spr]);
+                sweetSurprise_CursorShownF = 1;
+                sweetSurprise_CursorStep++;
                 break;
             case 1:
-                D_8010CBC4_game_guys_sweet_surprise += 0.25f;
-                espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr], D_8010CBC4_game_guys_sweet_surprise, D_8010CBC4_game_guys_sweet_surprise);
-                if (D_8010CBC4_game_guys_sweet_surprise >= 1.0f) {
-                    D_8010CBC4_game_guys_sweet_surprise = 1.0f;
-                    D_8010CBC8_game_guys_sweet_surprise++;
+                sweetSurprise_CursorScale += 0.25f;
+                espScaleSet(sweetSurprise_Sprites[spr], sweetSurprise_CursorScale, sweetSurprise_CursorScale);
+                if (sweetSurprise_CursorScale >= 1.0f) {
+                    sweetSurprise_CursorScale = 1.0f;
+                    sweetSurprise_CursorStep++;
                 }
                 break;
             case 2:
-                espPosSet(D_8010CF78_game_guys_sweet_surprise[spr], D_8010CBCE_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise][0], D_8010CBD2_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise][0]);
+                espPosSet(sweetSurprise_Sprites[spr], sweetSurprise_CursorX[sweetSurprise_Choice][0], sweetSurprise_CursorY[sweetSurprise_Choice][0]);
                 break;
         }
-    } else if (D_8010CFE0_game_guys_sweet_surprise == 0) {
-        switch (D_8010CBC8_game_guys_sweet_surprise) {
+    } else if (sweetSurprise_ChoosingF == 0) {
+        switch (sweetSurprise_CursorStep) {
             case 2:
-                espPosSet(D_8010CF78_game_guys_sweet_surprise[spr], D_8010CBCE_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise][0], D_8010CBD2_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise][0]);
-                espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr], 1.0f, 1.0f);
-                D_8010CBC8_game_guys_sweet_surprise++;
+                espPosSet(sweetSurprise_Sprites[spr], sweetSurprise_CursorX[sweetSurprise_Choice][0], sweetSurprise_CursorY[sweetSurprise_Choice][0]);
+                espScaleSet(sweetSurprise_Sprites[spr], 1.0f, 1.0f);
+                sweetSurprise_CursorStep++;
                 break;
             case 3:
-                D_8010CBC4_game_guys_sweet_surprise -= 0.25f;
-                espScaleSet(D_8010CF78_game_guys_sweet_surprise[spr], D_8010CBC4_game_guys_sweet_surprise, D_8010CBC4_game_guys_sweet_surprise);
-                if (D_8010CBC4_game_guys_sweet_surprise <= 0.0f) {
-                    D_8010CBC4_game_guys_sweet_surprise = 0.0f;
-                    D_8010CBC8_game_guys_sweet_surprise++;
+                sweetSurprise_CursorScale -= 0.25f;
+                espScaleSet(sweetSurprise_Sprites[spr], sweetSurprise_CursorScale, sweetSurprise_CursorScale);
+                if (sweetSurprise_CursorScale <= 0.0f) {
+                    sweetSurprise_CursorScale = 0.0f;
+                    sweetSurprise_CursorStep++;
                 }
                 break;
             case 4:
-                espDispOff(D_8010CF78_game_guys_sweet_surprise[spr]);
-                D_8010CBC8_game_guys_sweet_surprise++;
+                espDispOff(sweetSurprise_Sprites[spr]);
+                sweetSurprise_CursorStep++;
                 break;
         }
     }
 }
 
-void func_80108218_game_guys_sweet_surprise(void) {
+// Shows how much of each cake is left and drops them in.
+void sweetSurprise_UpdateCakes(void) {
     Vec2f pos;
     s16 i;
     s16 spr;
 
     for (i = 0, spr = 25; i < 2; i++) {
-        if (D_8010CFE4_game_guys_sweet_surprise[i] == 6) {
-            HuSprAttrReset(D_8010CF78_game_guys_sweet_surprise[spr + i], 0, 0xFFFF);
-            HuSprAttrSet(D_8010CF78_game_guys_sweet_surprise[spr + i], 0, 0x8000);
+        if (sweetSurprise_BiteCounts[i] == 6) {
+            HuSprAttrReset(sweetSurprise_Sprites[spr + i], 0, 0xFFFF);
+            HuSprAttrSet(sweetSurprise_Sprites[spr + i], 0, 0x8000);
         } else {
-            HuSprAttrReset(D_8010CF78_game_guys_sweet_surprise[spr + i], 0, 0x8000);
-            HuSprAnmSet(D_8010CF78_game_guys_sweet_surprise[spr + i], 0, D_8010CFE4_game_guys_sweet_surprise[i], 0);
-            HuSprAnmModeSet(D_8010CF78_game_guys_sweet_surprise[spr + i], 0, 1);
+            HuSprAttrReset(sweetSurprise_Sprites[spr + i], 0, 0x8000);
+            HuSprAnmSet(sweetSurprise_Sprites[spr + i], 0, sweetSurprise_BiteCounts[i], 0);
+            HuSprAnmModeSet(sweetSurprise_Sprites[spr + i], 0, 1);
         }
     }
-    if (D_8010CFE2_game_guys_sweet_surprise == 1) {
-        switch (D_8010CBDC_game_guys_sweet_surprise) {
+    if (sweetSurprise_CakeDropF == 1) {
+        switch (sweetSurprise_CakeDropStep) {
             case 0:
-                D_8010CBE4_game_guys_sweet_surprise = 600.0f;
-                D_8010CBE0_game_guys_sweet_surprise = 0.0f;
+                sweetSurprise_CakeHeight = 600.0f;
+                sweetSurprise_CakeDropTime = 0.0f;
                 HuAudFXPlay(0x53C);
-                D_8010CBDC_game_guys_sweet_surprise++;
+                sweetSurprise_CakeDropStep++;
                 break;
             case 1:
-                D_8010CBE4_game_guys_sweet_surprise += D_8010CBE0_game_guys_sweet_surprise * D_8010CBE0_game_guys_sweet_surprise * -17.5f;
-                if (D_8010CBE0_game_guys_sweet_surprise >= 1.47f) {
-                    D_8010CBE0_game_guys_sweet_surprise = 1.47f;
+                sweetSurprise_CakeHeight += sweetSurprise_CakeDropTime * sweetSurprise_CakeDropTime * -17.5f;
+                if (sweetSurprise_CakeDropTime >= 1.47f) {
+                    sweetSurprise_CakeDropTime = 1.47f;
                 } else {
-                    D_8010CBE0_game_guys_sweet_surprise += 0.22f;
+                    sweetSurprise_CakeDropTime += 0.22f;
                 }
-                if (D_8010CBE4_game_guys_sweet_surprise <= 0.0f) {
-                    D_8010CBDC_game_guys_sweet_surprise++;
-                    D_8010CBE4_game_guys_sweet_surprise = 0.0f;
+                if (sweetSurprise_CakeHeight <= 0.0f) {
+                    sweetSurprise_CakeDropStep++;
+                    sweetSurprise_CakeHeight = 0.0f;
                 }
                 break;
             case 2:
-                D_8010CFE2_game_guys_sweet_surprise = 0;
+                sweetSurprise_CakeDropF = 0;
                 break;
         }
-        pos = func_8010B1F4_game_guys_sweet_surprise(-80.0f, D_8010CBE4_game_guys_sweet_surprise, -400.0f);
-        HuSprPosSet(D_8010CF78_game_guys_sweet_surprise[spr], 0, pos.x, pos.y);
-        pos = func_8010B1F4_game_guys_sweet_surprise(80.0f, D_8010CBE4_game_guys_sweet_surprise, -400.0f);
-        HuSprPosSet(D_8010CF78_game_guys_sweet_surprise[spr + 1], 0, pos.x, pos.y);
+        pos = sweetSurprise_GetScreenPos(-80.0f, sweetSurprise_CakeHeight, -400.0f);
+        HuSprPosSet(sweetSurprise_Sprites[spr], 0, pos.x, pos.y);
+        pos = sweetSurprise_GetScreenPos(80.0f, sweetSurprise_CakeHeight, -400.0f);
+        HuSprPosSet(sweetSurprise_Sprites[spr + 1], 0, pos.x, pos.y);
     }
 }
 
-void func_80108538_game_guys_sweet_surprise(void) {
+// Shows the coin count without leading zeros.
+void sweetSurprise_UpdateCoinDisplay(void) {
     s32 spr = 30;
     s16 x = 54;
     s16 y = 22;
     s16 digit;
 
-    if (D_8010CF58_game_guys_sweet_surprise.startCoins >= 999) {
-        D_8010CF58_game_guys_sweet_surprise.startCoins = 999;
-    } else if (D_8010CF58_game_guys_sweet_surprise.startCoins <= 0) {
-        D_8010CF58_game_guys_sweet_surprise.startCoins = 0;
+    if (sweetSurprise_Game.startCoins >= 999) {
+        sweetSurprise_Game.startCoins = 999;
+    } else if (sweetSurprise_Game.startCoins <= 0) {
+        sweetSurprise_Game.startCoins = 0;
     }
-    digit = D_8010CF58_game_guys_sweet_surprise.startCoins / 100;
+    digit = sweetSurprise_Game.startCoins / 100;
     if (digit == 0) {
-        espDispOff(D_8010CF78_game_guys_sweet_surprise[spr + 2]);
+        espDispOff(sweetSurprise_Sprites[spr + 2]);
     } else {
-        espImageSet(D_8010CF78_game_guys_sweet_surprise[spr + 2], digit);
-        espPosSet(D_8010CF78_game_guys_sweet_surprise[spr + 2], x, y);
-        espDispOn(D_8010CF78_game_guys_sweet_surprise[spr + 2]);
+        espImageSet(sweetSurprise_Sprites[spr + 2], digit);
+        espPosSet(sweetSurprise_Sprites[spr + 2], x, y);
+        espDispOn(sweetSurprise_Sprites[spr + 2]);
         x += 12;
     }
-    digit = D_8010CF58_game_guys_sweet_surprise.startCoins % 100 / 10;
-    if (digit == 0 && (s16)(D_8010CF58_game_guys_sweet_surprise.startCoins / 100) == 0) {
-        espDispOff(D_8010CF78_game_guys_sweet_surprise[spr + 3]);
+    digit = sweetSurprise_Game.startCoins % 100 / 10;
+    if (digit == 0 && (s16)(sweetSurprise_Game.startCoins / 100) == 0) {
+        espDispOff(sweetSurprise_Sprites[spr + 3]);
     } else {
-        espImageSet(D_8010CF78_game_guys_sweet_surprise[spr + 3], digit);
-        espPosSet(D_8010CF78_game_guys_sweet_surprise[spr + 3], x, y);
-        espDispOn(D_8010CF78_game_guys_sweet_surprise[spr + 3]);
+        espImageSet(sweetSurprise_Sprites[spr + 3], digit);
+        espPosSet(sweetSurprise_Sprites[spr + 3], x, y);
+        espDispOn(sweetSurprise_Sprites[spr + 3]);
         x += 12;
     }
-    espImageSet(D_8010CF78_game_guys_sweet_surprise[spr + 4], D_8010CF58_game_guys_sweet_surprise.startCoins % 10);
-    espPosSet(D_8010CF78_game_guys_sweet_surprise[spr + 4], x, y);
-    espDispOn(D_8010CF78_game_guys_sweet_surprise[spr + 4]);
+    espImageSet(sweetSurprise_Sprites[spr + 4], sweetSurprise_Game.startCoins % 10);
+    espPosSet(sweetSurprise_Sprites[spr + 4], x, y);
+    espDispOn(sweetSurprise_Sprites[spr + 4]);
 }
 
-void func_80108878_game_guys_sweet_surprise(omObjData *obj);
-
-void func_8010878C_game_guys_sweet_surprise(omObjData *obj) {
+// Loads the hidden face model of the player.
+void sweetSurprise_InitFaceMarker(omObjData *obj) {
     s32 models[8] = { 0x21001C, 0x21001D, 0x21001E, 0x21001F, 0x210020, 0x210021, 0x210022, 0x210023 };
 
-    obj->model[0] = ModelRead3(models[D_8010CF5C_game_guys_sweet_surprise], 0x2A9);
+    obj->model[0] = ModelRead3(models[sweetSurprise_PlayerChr], 0x2A9);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 90.0f, 0.0f, 0.0f);
     omSetSca(obj, 2.0f, 2.0f, 2.0f);
     Hu3DModelCameraSet(obj->model[0], 0);
-    D_8010CFEC_game_guys_sweet_surprise = 0;
-    obj->func = func_80108878_game_guys_sweet_surprise;
+    sweetSurprise_FaceDropF = 0;
+    obj->func = sweetSurprise_UpdateFaceMarker;
 }
 
-void func_80108878_game_guys_sweet_surprise(omObjData *obj) {
+// Drops the face onto the chosen side and spins it.
+void sweetSurprise_UpdateFaceMarker(omObjData *obj) {
     s32 state;
 
-    if (D_8010CFEC_game_guys_sweet_surprise == 1) {
-        state = D_8010CBE8_game_guys_sweet_surprise;
+    if (sweetSurprise_FaceDropF == 1) {
+        state = sweetSurprise_FaceDropStep;
         if (state == 0) {
             Hu3DModelCameraSet(obj->model[0], 1);
-            obj->trans.x = D_8010CBF0_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise].x;
+            obj->trans.x = sweetSurprise_FaceSpots[sweetSurprise_Choice].x;
             obj->trans.y = 600.0f;
-            obj->trans.z = D_8010CBF0_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise].z;
+            obj->trans.z = sweetSurprise_FaceSpots[sweetSurprise_Choice].z;
             obj->rot.y = 0.0f;
-            D_8010CBEC_game_guys_sweet_surprise = 0.0f;
-            D_8010CBE8_game_guys_sweet_surprise++;
+            sweetSurprise_FaceDropTime = 0.0f;
+            sweetSurprise_FaceDropStep++;
         } else {
             if (state >= 0) {
                 if (state < 4) {
-                    if (D_8010CBE8_game_guys_sweet_surprise == 1 || D_8010CBE8_game_guys_sweet_surprise == 2) {
-                        obj->trans.y += D_8010CBEC_game_guys_sweet_surprise * D_8010CBEC_game_guys_sweet_surprise * (D_8010CBEC_game_guys_sweet_surprise >= 0.0f ? -17.5f : 17.5f);
+                    if (sweetSurprise_FaceDropStep == 1 || sweetSurprise_FaceDropStep == 2) {
+                        obj->trans.y += sweetSurprise_FaceDropTime * sweetSurprise_FaceDropTime * (sweetSurprise_FaceDropTime >= 0.0f ? -17.5f : 17.5f);
                     } else {
-                        obj->trans.y += D_8010CBEC_game_guys_sweet_surprise * D_8010CBEC_game_guys_sweet_surprise * (D_8010CBEC_game_guys_sweet_surprise >= 0.0f ? -8.75f : 8.75f);
+                        obj->trans.y += sweetSurprise_FaceDropTime * sweetSurprise_FaceDropTime * (sweetSurprise_FaceDropTime >= 0.0f ? -8.75f : 8.75f);
                     }
-                    if (D_8010CBEC_game_guys_sweet_surprise < 1.7f) {
-                        D_8010CBEC_game_guys_sweet_surprise += 0.11f;
+                    if (sweetSurprise_FaceDropTime < 1.7f) {
+                        sweetSurprise_FaceDropTime += 0.11f;
                     } else {
-                        D_8010CBEC_game_guys_sweet_surprise = 1.7f;
+                        sweetSurprise_FaceDropTime = 1.7f;
                     }
-                    if (obj->trans.y < D_8010CBF0_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise].y && D_8010CBEC_game_guys_sweet_surprise >= 0.0f) {
-                        obj->trans.y = D_8010CBF0_game_guys_sweet_surprise[D_8010CF68_game_guys_sweet_surprise].y;
-                        if (D_8010CBE8_game_guys_sweet_surprise != 3) {
-                            D_8010CBEC_game_guys_sweet_surprise = -1.47f;
+                    if (obj->trans.y < sweetSurprise_FaceSpots[sweetSurprise_Choice].y && sweetSurprise_FaceDropTime >= 0.0f) {
+                        obj->trans.y = sweetSurprise_FaceSpots[sweetSurprise_Choice].y;
+                        if (sweetSurprise_FaceDropStep != 3) {
+                            sweetSurprise_FaceDropTime = -1.47f;
                         } else {
-                            D_8010CBEC_game_guys_sweet_surprise = 0.0f;
+                            sweetSurprise_FaceDropTime = 0.0f;
                         }
-                        D_8010CBE8_game_guys_sweet_surprise++;
+                        sweetSurprise_FaceDropStep++;
                     }
                 }
             }
@@ -1201,7 +1017,8 @@ void func_80108878_game_guys_sweet_surprise(omObjData *obj) {
     }
 }
 
-void func_80108AC4_game_guys_sweet_surprise(omObjData *obj) {
+// Loads Game Guy and the model in their hand.
+void sweetSurprise_InitGameGuy(omObjData *obj) {
     s16 i = 0;
     s32 attr = 0x2A9;
     s32 models[3] = { 0xA0063, 0xA0064, 9 };
@@ -1219,76 +1036,78 @@ void func_80108AC4_game_guys_sweet_surprise(omObjData *obj) {
     for (i = 0; i < 5; i++) {
         MotionRead(obj, i, motions[i]);
     }
-    D_8010CFEE_game_guys_sweet_surprise = 0;
+    sweetSurprise_GameGuyMotion = 0;
     Hu3DModelCameraSet(obj->model[1], 0);
     Hu3DModelObjReplace(obj->model[1], "c203n30-r_hand", obj->model[0], "c203_000_new-r_hand");
-    D_8010CFF0_game_guys_sweet_surprise = 0;
-    obj->func = func_80108CB8_game_guys_sweet_surprise;
+    sweetSurprise_GameGuyJumpF = 0;
+    obj->func = sweetSurprise_UpdateGameGuy;
 }
 
-void func_80108CB8_game_guys_sweet_surprise(omObjData *obj) {
-    if (D_8010CC08_game_guys_sweet_surprise != D_8010CFEE_game_guys_sweet_surprise) {
-        switch (D_8010CFEE_game_guys_sweet_surprise) {
+// Changes Game Guy's motion and does the jump back.
+void sweetSurprise_UpdateGameGuy(omObjData *obj) {
+    if (sweetSurprise_GameGuyShownMotion != sweetSurprise_GameGuyMotion) {
+        switch (sweetSurprise_GameGuyMotion) {
             case 0:
             case 2:
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010CFEE_game_guys_sweet_surprise]].unk02, 0, 30, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_GameGuyMotion]].unk02, 0, 30, 2);
                 break;
             case 1:
             case 3:
             case 4:
-                Hu3DMotionCopy(obj->model[0], obj->motion[D_8010CFEE_game_guys_sweet_surprise]);
+                Hu3DMotionCopy(obj->model[0], obj->motion[sweetSurprise_GameGuyMotion]);
                 break;
         }
-        D_8010CC08_game_guys_sweet_surprise = D_8010CFEE_game_guys_sweet_surprise;
+        sweetSurprise_GameGuyShownMotion = sweetSurprise_GameGuyMotion;
     }
-    if (D_8010CFF0_game_guys_sweet_surprise == 1) {
-        switch (D_8010CC0A_game_guys_sweet_surprise) {
+    if (sweetSurprise_GameGuyJumpF == 1) {
+        switch (sweetSurprise_GameGuyJumpStep) {
             case 0:
-                D_8010CFEE_game_guys_sweet_surprise = 1;
-                D_8010CC10_game_guys_sweet_surprise = -1.47f;
-                D_8010CC0C_game_guys_sweet_surprise = 0;
+                sweetSurprise_GameGuyMotion = 1;
+                sweetSurprise_GameGuyJumpTime = -1.47f;
+                sweetSurprise_GameGuyJumpTimer = 0;
                 obj->trans.y = 0.0f;
                 obj->trans.z = 200.0f;
-                D_8010CC0A_game_guys_sweet_surprise++;
+                sweetSurprise_GameGuyJumpStep++;
                 break;
             case 1:
-                if (D_8010CC0C_game_guys_sweet_surprise++ >= 25) {
-                    D_8010CC0A_game_guys_sweet_surprise++;
+                if (sweetSurprise_GameGuyJumpTimer++ >= 25) {
+                    sweetSurprise_GameGuyJumpStep++;
                 }
                 break;
             case 2:
-                obj->trans.y += D_8010CC10_game_guys_sweet_surprise * D_8010CC10_game_guys_sweet_surprise * (D_8010CC10_game_guys_sweet_surprise >= 0.0f ? -35.0f : 35.0f);
-                if (obj->trans.y <= 0.0f && D_8010CC10_game_guys_sweet_surprise >= 0.0f) {
-                    D_8010CC0A_game_guys_sweet_surprise++;
+                obj->trans.y += sweetSurprise_GameGuyJumpTime * sweetSurprise_GameGuyJumpTime * (sweetSurprise_GameGuyJumpTime >= 0.0f ? -35.0f : 35.0f);
+                if (obj->trans.y <= 0.0f && sweetSurprise_GameGuyJumpTime >= 0.0f) {
+                    sweetSurprise_GameGuyJumpStep++;
                     obj->trans.y = 0.0f;
                 }
-                if (D_8010CC10_game_guys_sweet_surprise >= 1.47f) {
-                    D_8010CC10_game_guys_sweet_surprise = 1.47f;
+                if (sweetSurprise_GameGuyJumpTime >= 1.47f) {
+                    sweetSurprise_GameGuyJumpTime = 1.47f;
                 } else {
-                    D_8010CC10_game_guys_sweet_surprise += 0.11f;
+                    sweetSurprise_GameGuyJumpTime += 0.11f;
                 }
                 obj->trans.z -= 22.5f;
                 break;
             case 3:
-                D_8010CFEE_game_guys_sweet_surprise = 0;
-                D_8010CFF0_game_guys_sweet_surprise = 0;
+                sweetSurprise_GameGuyMotion = 0;
+                sweetSurprise_GameGuyJumpF = 0;
                 break;
         }
     }
-    D_8010CC14_game_guys_sweet_surprise = 1.0f - obj->trans.y * 0.001f;
+    sweetSurprise_GameGuyShadowScale = 1.0f - obj->trans.y * 0.001f;
     Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[2], D_8010CC14_game_guys_sweet_surprise, D_8010CC14_game_guys_sweet_surprise, D_8010CC14_game_guys_sweet_surprise);
+    Hu3DModelScaleSet(obj->model[2], sweetSurprise_GameGuyShadowScale, sweetSurprise_GameGuyShadowScale, sweetSurprise_GameGuyShadowScale);
 }
 
-void func_80108FE0_game_guys_sweet_surprise(omObjData *obj) {
+// Loads the left Chomp and its chain.
+void sweetSurprise_InitLeftChomp(omObjData *obj) {
     s16 i = 0;
     s32 attr = 0x2A9;
     s32 models[3] = { 0xA00D9, 9, 0xA00E4 };
-    SweetMotions4 motions = D_8010CDF8_game_guys_sweet_surprise;
+    SweetSurpriseFiles4 motions = sweetSurprise_ChompMotions;
     void *data;
     s16 anim;
 
-    D_8010D004_game_guys_sweet_surprise = obj->model[0] = ModelRead3(models[0], attr);
+    sweetSurprise_ChompModel = obj->model[0] = ModelRead3(models[0], attr);
     obj->model[1] = ModelRead3(models[1], attr);
     omSetTra(obj, -210.0f, 0.0f, -50.0f);
     omSetRot(obj, 0.0f, 90.0f, 0.0f);
@@ -1299,9 +1118,9 @@ void func_80108FE0_game_guys_sweet_surprise(omObjData *obj) {
     for (; i < 4; i++) {
         MotionRead(obj, i, motions.v[i]);
     }
-    D_8010CFF2_game_guys_sweet_surprise = 0;
+    sweetSurprise_LeftMotion = 0;
     data = DataRead(0xA00E5);
-    anim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, D_8010CE08_game_guys_sweet_surprise);
+    anim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, sweetSurprise_ChompTextureName);
     DataClose(data);
     Hu3DModelRemakeStatic(obj->model[0]);
     HmfAnimBankSet(anim, 0);
@@ -1315,138 +1134,125 @@ void func_80108FE0_game_guys_sweet_surprise(omObjData *obj) {
     Hu3DModelPosSet(obj->model[3], -320.0f, 0.0f, -149.0f);
     Hu3DModelPosSet(obj->model[4], -290.0f, 0.0f, -148.0f);
     Hu3DModelPosSet(obj->model[5], -290.0f, 0.0f, -147.0f);
-    obj->func = func_801092F0_game_guys_sweet_surprise;
+    obj->func = sweetSurprise_UpdateLeftChomp;
 }
 
-extern s16 D_8010CC18_game_guys_sweet_surprise;
-extern s16 D_8010CC1A_game_guys_sweet_surprise;
-extern s16 D_8010CC1C_game_guys_sweet_surprise;
-extern f32 D_8010CC20_game_guys_sweet_surprise;
-extern s16 D_8010CC24_game_guys_sweet_surprise;
-extern s16 D_8010CC26_game_guys_sweet_surprise;
-extern f32 D_8010CC28_game_guys_sweet_surprise;
-extern f32 D_8010CC2C_game_guys_sweet_surprise;
-extern f32 D_8010CC30_game_guys_sweet_surprise;
-extern s16 D_8010CFF2_game_guys_sweet_surprise;
-extern s16 D_8010CFF4_game_guys_sweet_surprise;
-
-void func_801092F0_game_guys_sweet_surprise(omObjData *obj) {
+// The left Chomp: eating, chain, lunge and turning.
+void sweetSurprise_UpdateLeftChomp(omObjData *obj) {
     f32 step;
     f32 ang;
     f32 amp;
 
-    if (D_8010CC1C_game_guys_sweet_surprise != D_8010CFF2_game_guys_sweet_surprise) {
-        if (D_8010CFF2_game_guys_sweet_surprise < 4) {
-            if (D_8010CFF2_game_guys_sweet_surprise >= 0) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010CFF2_game_guys_sweet_surprise]].unk02, 0, 30, 2);
+    if (sweetSurprise_LeftShownMotion != sweetSurprise_LeftMotion) {
+        if (sweetSurprise_LeftMotion < 4) {
+            if (sweetSurprise_LeftMotion >= 0) {
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_LeftMotion]].unk02, 0, 30, 2);
             }
         }
-        D_8010CC1C_game_guys_sweet_surprise = D_8010CFF2_game_guys_sweet_surprise;
+        sweetSurprise_LeftShownMotion = sweetSurprise_LeftMotion;
     }
-    if (D_8010CFF4_game_guys_sweet_surprise == 0) {
-        if (D_8010CFF2_game_guys_sweet_surprise == 2 || D_8010CFF2_game_guys_sweet_surprise == 3) {
+    if (sweetSurprise_LeftMove == 0) {
+        if (sweetSurprise_LeftMotion == 2 || sweetSurprise_LeftMotion == 3) {
             if (obj->trans.x < -190.0f) {
                 obj->trans.x += 5.0f;
             } else {
-                D_8010CC2C_game_guys_sweet_surprise += D_8010CC28_game_guys_sweet_surprise;
-                if (D_8010CC2C_game_guys_sweet_surprise <= -20.0f || D_8010CC2C_game_guys_sweet_surprise >= 20.0f) {
-                    D_8010CC28_game_guys_sweet_surprise = -D_8010CC28_game_guys_sweet_surprise;
+                sweetSurprise_LeftSway += sweetSurprise_LeftSwayStep;
+                if (sweetSurprise_LeftSway <= -20.0f || sweetSurprise_LeftSway >= 20.0f) {
+                    sweetSurprise_LeftSwayStep = -sweetSurprise_LeftSwayStep;
                 }
-                obj->rot.y = D_8010CC2C_game_guys_sweet_surprise + 90.0f;
-                if (D_8010CC2C_game_guys_sweet_surprise > 0.0f) {
-                    obj->trans.x = D_8010CC2C_game_guys_sweet_surprise / 2.0f + -190.0f;
+                obj->rot.y = sweetSurprise_LeftSway + 90.0f;
+                if (sweetSurprise_LeftSway > 0.0f) {
+                    obj->trans.x = sweetSurprise_LeftSway / 2.0f + -190.0f;
                 } else {
-                    obj->trans.x = -190.0f - D_8010CC2C_game_guys_sweet_surprise / 2.0f;
+                    obj->trans.x = -190.0f - sweetSurprise_LeftSway / 2.0f;
                 }
             }
         }
-        if (D_8010CFF2_game_guys_sweet_surprise == 2) {
+        if (sweetSurprise_LeftMotion == 2) {
             if (HmfModelData[obj->model[0]].unk40 == 4.0f) {
                 HuAudFXPlay(0x53A);
             }
-        } else if (D_8010CFF2_game_guys_sweet_surprise == 3) {
+        } else if (sweetSurprise_LeftMotion == 3) {
             if (HmfModelData[obj->model[0]].unk40 == 8.0f) {
                 HuAudFXPlay(0x53A);
             }
         }
     }
-    D_8010CC20_game_guys_sweet_surprise = 2.0f - obj->trans.y * 0.002f;
+    sweetSurprise_LeftShadowScale = 2.0f - obj->trans.y * 0.002f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[1], D_8010CC20_game_guys_sweet_surprise, D_8010CC20_game_guys_sweet_surprise, D_8010CC20_game_guys_sweet_surprise);
+    Hu3DModelScaleSet(obj->model[1], sweetSurprise_LeftShadowScale, sweetSurprise_LeftShadowScale, sweetSurprise_LeftShadowScale);
     step = ((obj->trans.x - 90.0f) - HmfModelData[obj->model[2]].pos.x) / 3.0f;
     HmfModelData[obj->model[3]].pos.x = step + HmfModelData[obj->model[2]].pos.x;
     HmfModelData[obj->model[4]].pos.x = step + HmfModelData[obj->model[3]].pos.x;
     HmfModelData[obj->model[5]].pos.x = step + HmfModelData[obj->model[4]].pos.x;
-    if (D_8010CC1A_game_guys_sweet_surprise >= 4) {
-        D_8010CC18_game_guys_sweet_surprise = -1;
-    } else if (D_8010CC1A_game_guys_sweet_surprise < -3) {
-        D_8010CC18_game_guys_sweet_surprise = 1;
+    if (sweetSurprise_LeftChainBob >= 4) {
+        sweetSurprise_LeftChainBobStep = -1;
+    } else if (sweetSurprise_LeftChainBob < -3) {
+        sweetSurprise_LeftChainBobStep = 1;
     }
-    D_8010CC1A_game_guys_sweet_surprise += D_8010CC18_game_guys_sweet_surprise;
+    sweetSurprise_LeftChainBob += sweetSurprise_LeftChainBobStep;
     amp = 10.0f;
     ang = step * 3.0f * 0.45f;
-    HmfModelData[obj->model[3]].pos.y = sindf(sindf(ang) * 30.0f) * amp + D_8010CC1A_game_guys_sweet_surprise;
-    HmfModelData[obj->model[4]].pos.y = sindf(sindf(ang) * 60.0f) * 20.0f - D_8010CC1A_game_guys_sweet_surprise;
-    HmfModelData[obj->model[5]].pos.y = sindf(sindf(ang) * 90.0f) * 30.0f + D_8010CC1A_game_guys_sweet_surprise;
-    if (D_8010CFF4_game_guys_sweet_surprise == 1) {
-        switch (D_8010CC24_game_guys_sweet_surprise) {
+    HmfModelData[obj->model[3]].pos.y = sindf(sindf(ang) * 30.0f) * amp + sweetSurprise_LeftChainBob;
+    HmfModelData[obj->model[4]].pos.y = sindf(sindf(ang) * 60.0f) * 20.0f - sweetSurprise_LeftChainBob;
+    HmfModelData[obj->model[5]].pos.y = sindf(sindf(ang) * 90.0f) * 30.0f + sweetSurprise_LeftChainBob;
+    if (sweetSurprise_LeftMove == 1) {
+        switch (sweetSurprise_LeftLungeStep) {
             case 0:
-                D_8010CC26_game_guys_sweet_surprise = 0;
-                D_8010CC30_game_guys_sweet_surprise = obj->trans.x;
-                D_8010CC24_game_guys_sweet_surprise++;
+                sweetSurprise_LeftLungeTimer = 0;
+                sweetSurprise_LeftLungeX = obj->trans.x;
+                sweetSurprise_LeftLungeStep++;
                 break;
             case 1:
-                obj->trans.x = sindf(D_8010CC26_game_guys_sweet_surprise++ * 4.5f) * 100.0f + D_8010CC30_game_guys_sweet_surprise;
-                if (D_8010CC26_game_guys_sweet_surprise >= 21) {
-                    D_8010CC26_game_guys_sweet_surprise = 0;
-                    D_8010CC24_game_guys_sweet_surprise++;
+                obj->trans.x = sindf(sweetSurprise_LeftLungeTimer++ * 4.5f) * 100.0f + sweetSurprise_LeftLungeX;
+                if (sweetSurprise_LeftLungeTimer >= 21) {
+                    sweetSurprise_LeftLungeTimer = 0;
+                    sweetSurprise_LeftLungeStep++;
                 }
                 break;
             case 2:
-                obj->rot.y = 90.0f - sindf(D_8010CC26_game_guys_sweet_surprise++ * 9.0f) * 90.0f;
-                if (obj->rot.y <= 0.0f || D_8010CC26_game_guys_sweet_surprise >= 11) {
-                    D_8010CC24_game_guys_sweet_surprise++;
+                obj->rot.y = 90.0f - sindf(sweetSurprise_LeftLungeTimer++ * 9.0f) * 90.0f;
+                if (obj->rot.y <= 0.0f || sweetSurprise_LeftLungeTimer >= 11) {
+                    sweetSurprise_LeftLungeStep++;
                 }
                 break;
             case 3:
                 HuAudFXPlay(0x53E);
-                D_8010CFF2_game_guys_sweet_surprise = 2;
-                D_8010CC24_game_guys_sweet_surprise++;
+                sweetSurprise_LeftMotion = 2;
+                sweetSurprise_LeftLungeStep++;
                 break;
         }
     }
-    if (D_8010CFF4_game_guys_sweet_surprise == 3) {
+    if (sweetSurprise_LeftMove == 3) {
         if (obj->rot.y == 90.0f) {
-            D_8010CFF4_game_guys_sweet_surprise = 0;
+            sweetSurprise_LeftMove = 0;
         } else if (obj->rot.y > 90.0f) {
             obj->rot.y -= 1.0f;
             if (obj->rot.y <= 90.0f) {
                 obj->rot.y = 90.0f;
-                D_8010CFF4_game_guys_sweet_surprise = 0;
+                sweetSurprise_LeftMove = 0;
             }
         } else if (obj->rot.y < 90.0f) {
             obj->rot.y += 1.0f;
             if (obj->rot.y >= 90.0f) {
                 obj->rot.y = 90.0f;
-                D_8010CFF4_game_guys_sweet_surprise = 0;
+                sweetSurprise_LeftMove = 0;
             }
         }
     }
 }
 
-extern s16 D_8010D004_game_guys_sweet_surprise;
-void func_80109DE4_game_guys_sweet_surprise(omObjData *obj);
-
-void func_80109AA8_game_guys_sweet_surprise(omObjData *obj) {
+// Loads the smaller right Chomp and its chain.
+void sweetSurprise_InitRightChomp(omObjData *obj) {
     s16 i = 0;
-    SweetMotions4 models = D_8010CE14_game_guys_sweet_surprise;
-    SweetMotions4 motions = D_8010CDF8_game_guys_sweet_surprise;
+    SweetSurpriseFiles4 models = sweetSurprise_RightChompFiles;
+    SweetSurpriseFiles4 motions = sweetSurprise_ChompMotions;
     void *data;
     s16 anim;
     s32 attr;
 
     attr = 0x2A9;
-    obj->model[0] = Hu3DModelLink(D_8010D004_game_guys_sweet_surprise);
+    obj->model[0] = Hu3DModelLink(sweetSurprise_ChompModel);
     obj->model[1] = ModelRead3(models.v[1], attr);
     omSetTra(obj, 195.0f, 0.0f, -100.0f);
     omSetRot(obj, 0.0f, 270.0f, 0.0f);
@@ -1457,9 +1263,9 @@ void func_80109AA8_game_guys_sweet_surprise(omObjData *obj) {
     for (; i < 4; i++) {
         MotionRead(obj, i, motions.v[i]);
     }
-    D_8010CFF6_game_guys_sweet_surprise = 0;
+    sweetSurprise_RightMotion = 0;
     data = DataRead(0xA00E5);
-    anim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, D_8010CE08_game_guys_sweet_surprise);
+    anim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, sweetSurprise_ChompTextureName);
     DataClose(data);
     Hu3DModelRemakeStatic(obj->model[0]);
     HmfAnimBankSet(anim, 0);
@@ -1475,128 +1281,113 @@ void func_80109AA8_game_guys_sweet_surprise(omObjData *obj) {
     Hu3DModelPosSet(obj->model[3], 320.0f, 0.0f, -150.0f);
     Hu3DModelPosSet(obj->model[4], 290.0f, 0.0f, -150.0f);
     Hu3DModelPosSet(obj->model[5], 280.0f, 70.0f, -150.0f);
-    obj->func = func_80109DE4_game_guys_sweet_surprise;
+    obj->func = sweetSurprise_UpdateRightChomp;
 }
 
-extern s16 D_8010CC34_game_guys_sweet_surprise;
-extern s16 D_8010CC36_game_guys_sweet_surprise;
-extern f32 D_8010CC38_game_guys_sweet_surprise;
-extern f32 D_8010CC3C_game_guys_sweet_surprise;
-extern s16 D_8010CC40_game_guys_sweet_surprise;
-extern f32 D_8010CC44_game_guys_sweet_surprise;
-extern s16 D_8010CC48_game_guys_sweet_surprise;
-extern s16 D_8010CC4A_game_guys_sweet_surprise;
-extern f32 D_8010CC4C_game_guys_sweet_surprise;
-extern f32 D_8010CC50_game_guys_sweet_surprise;
-extern f32 D_8010CC54_game_guys_sweet_surprise;
-extern s16 D_8010CFF6_game_guys_sweet_surprise;
-extern s16 D_8010CFF8_game_guys_sweet_surprise;
-
-void func_80109DE4_game_guys_sweet_surprise(omObjData *obj) {
+// The right Chomp: eating, chain, lunge and turning.
+void sweetSurprise_UpdateRightChomp(omObjData *obj) {
     f32 d;
 
-    if (D_8010CC40_game_guys_sweet_surprise != D_8010CFF6_game_guys_sweet_surprise) {
-        if (D_8010CFF6_game_guys_sweet_surprise < 4) {
-            if (D_8010CFF6_game_guys_sweet_surprise >= 0) {
-                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010CFF6_game_guys_sweet_surprise]].unk02, 0, 30, 2);
+    if (sweetSurprise_RightShownMotion != sweetSurprise_RightMotion) {
+        if (sweetSurprise_RightMotion < 4) {
+            if (sweetSurprise_RightMotion >= 0) {
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[sweetSurprise_RightMotion]].unk02, 0, 30, 2);
             }
         }
-        D_8010CC40_game_guys_sweet_surprise = D_8010CFF6_game_guys_sweet_surprise;
+        sweetSurprise_RightShownMotion = sweetSurprise_RightMotion;
     }
-    if (D_8010CFF8_game_guys_sweet_surprise == 0) {
-        if (D_8010CFF6_game_guys_sweet_surprise == 2 || D_8010CFF6_game_guys_sweet_surprise == 3) {
+    if (sweetSurprise_RightMove == 0) {
+        if (sweetSurprise_RightMotion == 2 || sweetSurprise_RightMotion == 3) {
             if (obj->trans.x > 175.0f) {
                 obj->trans.x -= 5.0f;
             } else {
-                D_8010CC50_game_guys_sweet_surprise += D_8010CC4C_game_guys_sweet_surprise;
-                if (D_8010CC50_game_guys_sweet_surprise <= -20.0f || D_8010CC50_game_guys_sweet_surprise >= 20.0f) {
-                    D_8010CC4C_game_guys_sweet_surprise = -D_8010CC4C_game_guys_sweet_surprise;
+                sweetSurprise_RightSway += sweetSurprise_RightSwayStep;
+                if (sweetSurprise_RightSway <= -20.0f || sweetSurprise_RightSway >= 20.0f) {
+                    sweetSurprise_RightSwayStep = -sweetSurprise_RightSwayStep;
                 }
-                obj->rot.y = D_8010CC50_game_guys_sweet_surprise + 270.0f;
-                if (D_8010CC50_game_guys_sweet_surprise > 0.0f) {
-                    obj->trans.x = 175.0f - D_8010CC50_game_guys_sweet_surprise / 2.0f;
+                obj->rot.y = sweetSurprise_RightSway + 270.0f;
+                if (sweetSurprise_RightSway > 0.0f) {
+                    obj->trans.x = 175.0f - sweetSurprise_RightSway / 2.0f;
                 } else {
-                    obj->trans.x = D_8010CC50_game_guys_sweet_surprise / 2.0f + 175.0f;
+                    obj->trans.x = sweetSurprise_RightSway / 2.0f + 175.0f;
                 }
             }
         }
-        if (D_8010CFF6_game_guys_sweet_surprise == 2) {
+        if (sweetSurprise_RightMotion == 2) {
             if (HmfModelData[obj->model[0]].unk40 == 4.0f) {
                 HuAudFXPlay(0x53B);
             }
-        } else if (D_8010CFF6_game_guys_sweet_surprise == 3) {
+        } else if (sweetSurprise_RightMotion == 3) {
             if (HmfModelData[obj->model[0]].unk40 == 8.0f) {
                 HuAudFXPlay(0x53B);
             }
         }
     }
-    D_8010CC44_game_guys_sweet_surprise = 1.0f - obj->trans.y * 0.001f;
+    sweetSurprise_RightShadowScale = 1.0f - obj->trans.y * 0.001f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[1], D_8010CC44_game_guys_sweet_surprise, D_8010CC44_game_guys_sweet_surprise, D_8010CC44_game_guys_sweet_surprise);
-    D_8010CC38_game_guys_sweet_surprise = (obj->trans.x + 60.0f - HmfModelData[obj->model[2]].pos.x) / 3.0f;
-    HmfModelData[obj->model[3]].pos.x = HmfModelData[obj->model[2]].pos.x + D_8010CC38_game_guys_sweet_surprise;
-    HmfModelData[obj->model[4]].pos.x = HmfModelData[obj->model[3]].pos.x + D_8010CC38_game_guys_sweet_surprise;
-    HmfModelData[obj->model[5]].pos.x = HmfModelData[obj->model[4]].pos.x + D_8010CC38_game_guys_sweet_surprise;
-    if (D_8010CC36_game_guys_sweet_surprise >= 2) {
-        D_8010CC34_game_guys_sweet_surprise = -1;
-    } else if (D_8010CC36_game_guys_sweet_surprise < -1) {
-        D_8010CC34_game_guys_sweet_surprise = 1;
+    Hu3DModelScaleSet(obj->model[1], sweetSurprise_RightShadowScale, sweetSurprise_RightShadowScale, sweetSurprise_RightShadowScale);
+    sweetSurprise_RightChainSpacing = (obj->trans.x + 60.0f - HmfModelData[obj->model[2]].pos.x) / 3.0f;
+    HmfModelData[obj->model[3]].pos.x = HmfModelData[obj->model[2]].pos.x + sweetSurprise_RightChainSpacing;
+    HmfModelData[obj->model[4]].pos.x = HmfModelData[obj->model[3]].pos.x + sweetSurprise_RightChainSpacing;
+    HmfModelData[obj->model[5]].pos.x = HmfModelData[obj->model[4]].pos.x + sweetSurprise_RightChainSpacing;
+    if (sweetSurprise_RightChainBob >= 2) {
+        sweetSurprise_RightChainBobStep = -1;
+    } else if (sweetSurprise_RightChainBob < -1) {
+        sweetSurprise_RightChainBobStep = 1;
     }
-    D_8010CC36_game_guys_sweet_surprise += D_8010CC34_game_guys_sweet_surprise;
-    D_8010CC3C_game_guys_sweet_surprise = 6.6666665f;
-    HmfModelData[obj->model[3]].pos.y = sindf(sindf(D_8010CC38_game_guys_sweet_surprise * 3.0f * -0.225f) * 30.0f) * D_8010CC3C_game_guys_sweet_surprise + D_8010CC36_game_guys_sweet_surprise;
-    HmfModelData[obj->model[4]].pos.y = 2.0f * D_8010CC3C_game_guys_sweet_surprise * sindf(sindf(D_8010CC38_game_guys_sweet_surprise * 3.0f * -0.225f) * 60.0f) - D_8010CC36_game_guys_sweet_surprise;
-    HmfModelData[obj->model[5]].pos.y = D_8010CC3C_game_guys_sweet_surprise * 3.0f * sindf(sindf(D_8010CC38_game_guys_sweet_surprise * 3.0f * -0.225f) * 90.0f) + D_8010CC36_game_guys_sweet_surprise;
-    if (D_8010CFF8_game_guys_sweet_surprise == 1) {
-        switch (D_8010CC48_game_guys_sweet_surprise) {
+    sweetSurprise_RightChainBob += sweetSurprise_RightChainBobStep;
+    sweetSurprise_RightChainWave = 6.6666665f;
+    HmfModelData[obj->model[3]].pos.y = sindf(sindf(sweetSurprise_RightChainSpacing * 3.0f * -0.225f) * 30.0f) * sweetSurprise_RightChainWave + sweetSurprise_RightChainBob;
+    HmfModelData[obj->model[4]].pos.y = 2.0f * sweetSurprise_RightChainWave * sindf(sindf(sweetSurprise_RightChainSpacing * 3.0f * -0.225f) * 60.0f) - sweetSurprise_RightChainBob;
+    HmfModelData[obj->model[5]].pos.y = sweetSurprise_RightChainWave * 3.0f * sindf(sindf(sweetSurprise_RightChainSpacing * 3.0f * -0.225f) * 90.0f) + sweetSurprise_RightChainBob;
+    if (sweetSurprise_RightMove == 1) {
+        switch (sweetSurprise_RightLungeStep) {
             case 0:
-                D_8010CC4A_game_guys_sweet_surprise = 0;
-                D_8010CC54_game_guys_sweet_surprise = obj->trans.x;
-                D_8010CC48_game_guys_sweet_surprise++;
+                sweetSurprise_RightLungeTimer = 0;
+                sweetSurprise_RightLungeX = obj->trans.x;
+                sweetSurprise_RightLungeStep++;
                 break;
             case 1:
-                obj->trans.x = D_8010CC54_game_guys_sweet_surprise - sindf(D_8010CC4A_game_guys_sweet_surprise++ * 4.5f) * 100.0f;
-                if (D_8010CC4A_game_guys_sweet_surprise >= 21) {
-                    D_8010CC4A_game_guys_sweet_surprise = 0;
-                    D_8010CC48_game_guys_sweet_surprise++;
+                obj->trans.x = sweetSurprise_RightLungeX - sindf(sweetSurprise_RightLungeTimer++ * 4.5f) * 100.0f;
+                if (sweetSurprise_RightLungeTimer >= 21) {
+                    sweetSurprise_RightLungeTimer = 0;
+                    sweetSurprise_RightLungeStep++;
                 }
                 break;
             case 2:
-                obj->rot.y = sindf(D_8010CC4A_game_guys_sweet_surprise++ * 9.0f) * 90.0f + 270.0f;
-                if (obj->rot.y >= 360.0f || D_8010CC4A_game_guys_sweet_surprise >= 11) {
-                    D_8010CC48_game_guys_sweet_surprise++;
+                obj->rot.y = sindf(sweetSurprise_RightLungeTimer++ * 9.0f) * 90.0f + 270.0f;
+                if (obj->rot.y >= 360.0f || sweetSurprise_RightLungeTimer >= 11) {
+                    sweetSurprise_RightLungeStep++;
                 }
                 break;
             case 3:
                 HuAudFXPlay(0x53F);
-                D_8010CFF6_game_guys_sweet_surprise = 2;
-                D_8010CC48_game_guys_sweet_surprise++;
+                sweetSurprise_RightMotion = 2;
+                sweetSurprise_RightLungeStep++;
                 break;
         }
     }
-    if (D_8010CFF8_game_guys_sweet_surprise == 3) {
+    if (sweetSurprise_RightMove == 3) {
         if (obj->rot.y == 270.0f) {
-            D_8010CFF8_game_guys_sweet_surprise = 0;
+            sweetSurprise_RightMove = 0;
         } else if (obj->rot.y > 270.0f) {
             obj->rot.y -= 1.0f;
             if (obj->rot.y <= 270.0f) {
                 obj->rot.y = 270.0f;
-                D_8010CFF8_game_guys_sweet_surprise = 0;
+                sweetSurprise_RightMove = 0;
             }
         } else if (obj->rot.y < 270.0f) {
             obj->rot.y += 1.0f;
             if (obj->rot.y >= 270.0f) {
                 obj->rot.y = 270.0f;
-                D_8010CFF8_game_guys_sweet_surprise = 0;
+                sweetSurprise_RightMove = 0;
             }
         }
     }
 }
 
-void func_8010A784_game_guys_sweet_surprise(omObjData *obj);
-void func_8010A820_game_guys_sweet_surprise(omObjData *obj);
-
-void func_8010A604_game_guys_sweet_surprise(omObjData *obj) {
+// Loads the hidden model that pops up at the back.
+void sweetSurprise_InitPopup(omObjData *obj) {
     s16 i = 0;
     s32 attr = 0x2A9;
     s32 models[2] = { 0x66000D, 9 };
@@ -1610,45 +1401,47 @@ void func_8010A604_game_guys_sweet_surprise(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
-    omAddObj(100, 10, 10, -1, func_8010A784_game_guys_sweet_surprise);
+    omAddObj(100, 10, 10, -1, sweetSurprise_InitPopupEffect);
     Hu3DModelCameraSet(obj->model[0], 0);
     Hu3DModelCameraSet(obj->model[1], 0);
-    D_8010CFFA_game_guys_sweet_surprise = 0;
-    obj->func = func_8010A820_game_guys_sweet_surprise;
+    sweetSurprise_PopupPulseF = 0;
+    obj->func = sweetSurprise_UpdatePopup;
 }
 
-void func_8010A784_game_guys_sweet_surprise(omObjData *obj) {
+// Loads the effect next to the popup.
+void sweetSurprise_InitPopupEffect(omObjData *obj) {
     obj->model[0] = ModelRead3(0xB0006, 0x2A9);
     omSetTra(obj, 125.0f, 125.0f, -400.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 2.0f, 2.0f, 2.0f);
     MotionRead(obj, 0, 0xB0006);
-    obj->func = func_8010AA94_game_guys_sweet_surprise;
-    D_8010CFFC_game_guys_sweet_surprise = 0;
+    obj->func = sweetSurprise_UpdatePopupEffect;
+    sweetSurprise_PopupEffectF = 0;
 }
 
-void func_8010A820_game_guys_sweet_surprise(omObjData *obj) {
+// Pops the model up and flickers it.
+void sweetSurprise_UpdatePopup(omObjData *obj) {
     f32 shadow;
 
-    if (D_8010CFFA_game_guys_sweet_surprise == 1) {
-        obj->scale.x = obj->scale.y = obj->scale.z = D_8010CC5C_game_guys_sweet_surprise = 1.5f;
-        D_8010CC5A_game_guys_sweet_surprise = 0;
-        D_8010CFFA_game_guys_sweet_surprise = 0;
+    if (sweetSurprise_PopupPulseF == 1) {
+        obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_PopupScale = 1.5f;
+        sweetSurprise_PopupFlickerCount = 0;
+        sweetSurprise_PopupPulseF = 0;
     }
-    if (D_8010CFF0_game_guys_sweet_surprise == 1) {
-        switch (D_8010CC58_game_guys_sweet_surprise) {
+    if (sweetSurprise_GameGuyJumpF == 1) {
+        switch (sweetSurprise_PopupStep) {
             case 0:
                 HuAudFXPlay(0x53D);
                 obj->scale.x = obj->scale.y = obj->scale.z = 0.0f;
                 Hu3DModelCameraSet(obj->model[0], 1);
                 Hu3DModelCameraSet(obj->model[1], 1);
-                D_8010CC58_game_guys_sweet_surprise++;
+                sweetSurprise_PopupStep++;
                 break;
             case 1:
                 if (obj->scale.x < 2.0f) {
                     obj->scale.x = obj->scale.y = obj->scale.z = obj->scale.z + 1.0f;
                 } else {
-                    D_8010CC58_game_guys_sweet_surprise++;
+                    sweetSurprise_PopupStep++;
                 }
                 break;
             case 2:
@@ -1656,84 +1449,89 @@ void func_8010A820_game_guys_sweet_surprise(omObjData *obj) {
                     obj->scale.x = obj->scale.y = obj->scale.z = obj->scale.z - 0.5f;
                 } else {
                     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-                    D_8010CC58_game_guys_sweet_surprise++;
+                    sweetSurprise_PopupStep++;
                 }
                 break;
         }
-    } else if (D_8010CC5C_game_guys_sweet_surprise > 1.0f) {
-        if (!(D_8010CC5A_game_guys_sweet_surprise++ & 1)) {
+    } else if (sweetSurprise_PopupScale > 1.0f) {
+        if (!(sweetSurprise_PopupFlickerCount++ & 1)) {
             obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
         } else {
-            obj->scale.x = obj->scale.y = obj->scale.z = D_8010CC5C_game_guys_sweet_surprise = D_8010CC5C_game_guys_sweet_surprise - 0.05f;
+            obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_PopupScale = sweetSurprise_PopupScale - 0.05f;
         }
     } else {
-        obj->scale.x = obj->scale.y = obj->scale.z = D_8010CC5C_game_guys_sweet_surprise = 1.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_PopupScale = 1.0f;
     }
     shadow = 1.0f - obj->trans.y * 0.001f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], shadow, shadow, shadow);
 }
 
-void func_8010AA94_game_guys_sweet_surprise(omObjData *obj) {
-    if (D_8010CFFC_game_guys_sweet_surprise == 1) {
+// Restarts the effect when asked.
+void sweetSurprise_UpdatePopupEffect(omObjData *obj) {
+    if (sweetSurprise_PopupEffectF == 1) {
         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-        D_8010CFFC_game_guys_sweet_surprise = 0;
+        sweetSurprise_PopupEffectF = 0;
     }
 }
 
-void func_8010AAD8_game_guys_sweet_surprise(omObjData *obj) {
-    omAddObj(200, 10, 10, -1, func_8010AB3C_game_guys_sweet_surprise);
-    omAddObj(300, 10, 10, -1, func_8010ABD8_game_guys_sweet_surprise);
+// Creates both bite effect objects.
+void sweetSurprise_CreateBiteEffects(omObjData *obj) {
+    omAddObj(200, 10, 10, -1, sweetSurprise_InitLeftBiteEffect);
+    omAddObj(300, 10, 10, -1, sweetSurprise_InitRightBiteEffect);
     obj->func = NULL;
 }
 
-void func_8010AB3C_game_guys_sweet_surprise(omObjData *obj) {
+// Loads the left bite effect.
+void sweetSurprise_InitLeftBiteEffect(omObjData *obj) {
     obj->model[0] = ModelRead3(0x66000E, 0x2A9);
     omSetTra(obj, -80.0f, 0.0f, -400.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 2.0f, 2.0f, 2.0f);
     MotionRead(obj, 0, 0x66000E);
-    obj->func = func_8010AC74_game_guys_sweet_surprise;
-    D_8010CFEA_game_guys_sweet_surprise = 0;
+    obj->func = sweetSurprise_UpdateLeftBiteEffect;
+    sweetSurprise_LeftBiteF = 0;
 }
 
-void func_8010ABD8_game_guys_sweet_surprise(omObjData *obj) {
+// Loads the right bite effect.
+void sweetSurprise_InitRightBiteEffect(omObjData *obj) {
     obj->model[0] = ModelRead3(0x66000E, 0x2A9);
     omSetTra(obj, 80.0f, 0.0f, -400.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 2.0f, 2.0f, 2.0f);
     MotionRead(obj, 0, 0x66000E);
-    obj->func = func_8010AD04_game_guys_sweet_surprise;
-    D_8010CFE8_game_guys_sweet_surprise = 0;
+    obj->func = sweetSurprise_UpdateRightBiteEffect;
+    sweetSurprise_RightBiteF = 0;
 }
 
-void func_8010AC74_game_guys_sweet_surprise(omObjData *obj) {
-    if (D_8010CFEA_game_guys_sweet_surprise == 1) {
-        if (func_801059BC_game_guys_sweet_surprise(3.0f) == 0) {
+// Plays the left bite effect, sometimes larger.
+void sweetSurprise_UpdateLeftBiteEffect(omObjData *obj) {
+    if (sweetSurprise_LeftBiteF == 1) {
+        if (sweetSurprise_Random(3.0f) == 0) {
             obj->scale.x = obj->scale.y = obj->scale.z = 1.5f;
         } else {
             obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
         }
         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-        D_8010CFEA_game_guys_sweet_surprise = 0;
+        sweetSurprise_LeftBiteF = 0;
     }
 }
 
-void func_8010AD04_game_guys_sweet_surprise(omObjData *obj) {
-    if (D_8010CFE8_game_guys_sweet_surprise == 1) {
-        if (func_801059BC_game_guys_sweet_surprise(3.0f) == 0) {
+// Plays the right bite effect, sometimes larger.
+void sweetSurprise_UpdateRightBiteEffect(omObjData *obj) {
+    if (sweetSurprise_RightBiteF == 1) {
+        if (sweetSurprise_Random(3.0f) == 0) {
             obj->scale.x = obj->scale.y = obj->scale.z = 1.25f;
         } else {
             obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
         }
         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-        D_8010CFE8_game_guys_sweet_surprise = 0;
+        sweetSurprise_RightBiteF = 0;
     }
 }
 
-void espAttrSet(u16, u16);
-
-s16 func_8010AD94_game_guys_sweet_surprise(s32 file, s32 attr, u16 prio, s16 x, s16 y) {
+// Creates a sprite at a position.
+s16 sweetSurprise_CreateSprite(s32 file, s32 attr, u16 prio, s16 x, s16 y) {
     s16 id = InitEspriteSlot(espFileLoad(file), 0, 0);
 
     espAttrSet(id, attr | 8);
@@ -1742,37 +1540,39 @@ s16 func_8010AD94_game_guys_sweet_surprise(s32 file, s32 attr, u16 prio, s16 x, 
     return id;
 }
 
-s16 func_8010AE44_game_guys_sweet_surprise(s16 arg0, s16 arg1, s16 arg2) {
-    s16 temp_v0;
+// Opens a message window.
+s16 sweetSurprise_OpenWindow(s16 x, s16 y, s16 rows) {
+    s16 window;
 
-    temp_v0 = HuWinStyledCreate((s32)arg0, (s32)arg1, (s32)arg2);
-    HuWinAttrChange(temp_v0, 2, 2);
-    HuWinStyledPriSet(temp_v0, 1);
-    HuWinMesSpeedSet(temp_v0, 0);
-    HuWinMesClear(temp_v0);
-    return temp_v0;
+    window = HuWinStyledCreate((s32)x, (s32)y, (s32)rows);
+    HuWinAttrChange(window, 2, 2);
+    HuWinStyledPriSet(window, 1);
+    HuWinMesSpeedSet(window, 0);
+    HuWinMesClear(window);
+    return window;
 }
 
-void func_8010AEB8_game_guys_sweet_surprise(s16 win, s16 pad, s16 mode) {
+// Waits for the message to be read. A COM presses by itself.
+void sweetSurprise_WaitWindow(s16 window, s16 port, s16 comF) {
     s16 i;
 
     HuWinComKeyReset();
     while (TRUE) {
-        if (HuWinStatGet(win) == 0) {
+        if (HuWinStatGet(window) == 0) {
             break;
         }
-        switch (mode) {
+        switch (comF) {
             case 0:
-                if (D_800D5558_main[pad] & 0x8000) {
+                if (D_800D5558_main[port] & 0x8000) {
                     HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
                 }
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
-                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_8010CB70_game_guys_sweet_surprise[D_8010D002_game_guys_sweet_surprise]);
+                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, sweetSurprise_ComPressDelays[sweetSurprise_ComSpeed]);
                 }
                 while (TRUE) {
-                    if (HuWinStatGet(win) == 0) {
+                    if (HuWinStatGet(window) == 0) {
                         break;
                     }
                     HuPrcVSleep();
@@ -1784,35 +1584,38 @@ void func_8010AEB8_game_guys_sweet_surprise(s16 win, s16 pad, s16 mode) {
     HuWinComKeyReset();
 }
 
-s16 func_8010B004_game_guys_sweet_surprise(s16 window, s16 choice, s16 mode, s16 count) {
-    SweetS16x4 keys = D_8010CE24_game_guys_sweet_surprise;
-    SweetS16x4 dirs = D_8010CE2C_game_guys_sweet_surprise;
+// Lets the player or COM answer a window's choice.
+s16 sweetSurprise_AskChoice(s16 window, s16 port, s16 comF, s16 comCursor) {
+    SweetSurpriseShorts4 keys = sweetSurprise_ChoiceKeys;
+    SweetSurpriseShorts4 dirs = sweetSurprise_ChoiceButtons;
     s16 i;
 
-    switch (mode) {
+    switch (comF) {
         case 0:
-            keys.v[choice] = -1;
+            keys.v[port] = -1;
             HuWinAttrChange(window, 2, 0);
-            HuWinPadMaskSet(window, dirs.v[choice]);
+            HuWinPadMaskSet(window, dirs.v[port]);
             HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
             break;
         case 1:
-            for (i = 0; i < count; i++) {
-                HuWinComKeyWait(0x400, 0x400, 0x400, 0x400, D_8010CB70_game_guys_sweet_surprise[D_8010D002_game_guys_sweet_surprise]);
+            for (i = 0; i < comCursor; i++) {
+                HuWinComKeyWait(0x400, 0x400, 0x400, 0x400, sweetSurprise_ComPressDelays[sweetSurprise_ComSpeed]);
             }
-            HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_8010CB70_game_guys_sweet_surprise[D_8010D002_game_guys_sweet_surprise]);
+            HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, sweetSurprise_ComPressDelays[sweetSurprise_ComSpeed]);
             break;
     }
     return HuWinChoiceWait(window, 0, 1);
 }
 
-void func_8010B1B4_game_guys_sweet_surprise(s16 arg0) {
-    HuWinMesClear(arg0);
-    HuWinStyledClose(arg0, 1);
-    HuWinStyledKill(arg0);
+// Closes a message window.
+void sweetSurprise_CloseWindow(s16 window) {
+    HuWinMesClear(window);
+    HuWinStyledClose(window, 1);
+    HuWinStyledKill(window);
 }
 
-Vec2f func_8010B1F4_game_guys_sweet_surprise(f32 x, f32 y, f32 z) {
+// Screen position of a point in the world.
+Vec2f sweetSurprise_GetScreenPos(f32 x, f32 y, f32 z) {
     Vec pos;
     Vec2f screen;
 
@@ -1823,14 +1626,14 @@ Vec2f func_8010B1F4_game_guys_sweet_surprise(f32 x, f32 y, f32 z) {
     return screen;
 }
 
-const SweetMotions4 D_8010CDF8_game_guys_sweet_surprise = { { 0xA00DA, 0xA00DE, 0xA00E1, 0xA00E2 } };
+const SweetSurpriseFiles4 sweetSurprise_ChompMotions = { { 0xA00DA, 0xA00DE, 0xA00E1, 0xA00E2 } };
 
-const char D_8010CE08_game_guys_sweet_surprise[] = "c165n_4_DEF";
+const char sweetSurprise_ChompTextureName[] = "c165n_4_DEF";
 
-const SweetMotions4 D_8010CE14_game_guys_sweet_surprise = { { 0xA00D9, 9, 0xA00E4, 0 } };
+const SweetSurpriseFiles4 sweetSurprise_RightChompFiles = { { 0xA00D9, 9, 0xA00E4, 0 } };
 
-const SweetS16x4 D_8010CE24_game_guys_sweet_surprise = { { 0, 0, 0, 0 } };
+const SweetSurpriseShorts4 sweetSurprise_ChoiceKeys = { { 0, 0, 0, 0 } };
 
-const SweetS16x4 D_8010CE2C_game_guys_sweet_surprise = { { 1, 2, 4, 8 } };
-const SweetS16x4 D_8010CE34_game_guys_sweet_surprise = { { 0, 0, 0, 0 } };
-const u32 D_8010CE3C_game_guys_sweet_surprise[] = { 0 };
+const SweetSurpriseShorts4 sweetSurprise_ChoiceButtons = { { 1, 2, 4, 8 } };
+const SweetSurpriseShorts4 sweetSurprise_UnusedShorts = { { 0, 0, 0, 0 } };
+const u32 sweetSurprise_UnusedWord[] = { 0 };

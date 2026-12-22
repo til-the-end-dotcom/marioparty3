@@ -14,7 +14,9 @@ typedef struct OpDuelS6 {
 // Data
 extern GW_PLAYER *opduel_Players[2];
 extern Object *opduel_PartnerModels[2];
-extern Object *opduel_PipeModel;
+// In the board scene this is the Millennium Star (board object 0x3B). In the title scene the same
+// variable holds the floating model (0x1301FF) that the players stand on.
+extern Object *opduel_HostModel;
 extern Object *opduel_StageModel;
 extern OpDuelS6 opduel_BackFiles;
 extern OpDuelS6 opduel_LogoFiles;
@@ -28,7 +30,7 @@ extern Vec opduel_BoardPos[2];
 extern Vec opduel_ChoiceTarget[];
 extern Vec opduel_PartnerPos[2];
 extern Vec opduel_PartnerTarget[2];
-extern Vec opduel_PipePos;
+extern Vec opduel_HostPos;
 extern Vec opduel_PlayerDirTarget[2];
 extern Vec opduel_PlayerMoveTarget[2];
 extern Vec opduel_PlayerPos[2];
@@ -39,7 +41,7 @@ extern omObjData *opduel_SkipObj;
 extern s16 opduel_EffectModel;
 extern s32 *opduel_MotionTbl[];
 extern s32 *opduel_PartnerMotionTbl[];
-extern s32 opduel_PipeMotionFiles;
+extern s32 opduel_HostMotionFiles;
 extern s32 opduel_SkipF;
 extern s32 opduel_StatusShownF;
 extern u32 opduel_MotionFileTbl[];
@@ -47,7 +49,7 @@ extern u8 opduel_BoardNo;
 
 // Functions
 s32 opduel_SwirlParticleAdd(s16 model, f32 x, f32 y, f32 z);
-void opduel_PipeMove(omObjData *obj);
+void opduel_HostMove(omObjData *obj);
 void opduel_SwirlHook(s16);
 void opduel_SceneProc(void);
 void opduel_ExitCheck(omObjData *obj);

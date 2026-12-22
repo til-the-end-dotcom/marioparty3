@@ -82,14 +82,15 @@ typedef struct {
 
 void m254_InitFuncGroup(FuncGroup *group, s16 maxFuncs);
 void m254_SortFuncGroup(FuncGroup *group);
-s16 func_80110A00_motor_rooter(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
+s16 m254_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY);
 
 extern SpriteData *m254_sprites;
 extern AnimModelData *m254_animModels;
 extern FuncGroup *m254_funcGroups;
 
-extern Gfx D_801135A0_motor_rooter[];
+extern Gfx m254_billSetupDL[];
 
+// Allocate the sprite table and the function groups.
 void m254_CreateSystem(void) {
     s8 maxFuncs[FUNC_GRP_MAX] = { 4, 4, 4, 2, 8, 8 };
     s16 i;
@@ -102,6 +103,7 @@ void m254_CreateSystem(void) {
     }
 }
 
+// Set up an empty function group.
 void m254_InitFuncGroup(FuncGroup *group, s16 maxFuncs) {
     s16 i;
 
@@ -115,6 +117,7 @@ void m254_InitFuncGroup(FuncGroup *group, s16 maxFuncs) {
     group->maxFuncs = maxFuncs;
 }
 
+// Add a function to a group.
 FuncContext *m254_SetFunc(s8 groupId, s8 prio, s16 param, void *data, void (*func)(FuncContext *), s8 tag, s8 execFunc) {
     FuncGroup *group = &m254_funcGroups[groupId];
     FuncContext *ctx = group->funcCtx;
@@ -147,6 +150,7 @@ FuncContext *m254_SetFunc(s8 groupId, s8 prio, s16 param, void *data, void (*fun
     return ctx;
 }
 
+// Remove one function.
 void m254_ResetFunc(s8 groupId, FuncContext *ctx) {
     s8 next = ctx->next;
 
@@ -155,6 +159,7 @@ void m254_ResetFunc(s8 groupId, FuncContext *ctx) {
     m254_funcGroups[groupId].sort = TRUE;
 }
 
+// Remove every function with a given tag.
 void m254_ResetFuncTag(s8 groupId, s8 tag) {
     FuncGroup *group = &m254_funcGroups[groupId];
     FuncContext *ctx;
@@ -168,6 +173,7 @@ void m254_ResetFuncTag(s8 groupId, s8 tag) {
     }
 }
 
+// Remove every function in a group.
 void m254_ResetFuncGroup(s8 groupId) {
     FuncGroup *group = &m254_funcGroups[groupId];
     s8 i = 0;
@@ -179,6 +185,7 @@ void m254_ResetFuncGroup(s8 groupId) {
     }
 }
 
+// Run a group's functions in priority order.
 void m254_UpdateFuncGroup(s8 groupId) {
     FuncGroup *group = &m254_funcGroups[groupId];
     FuncContext *ctx = group->funcCtx;
@@ -197,6 +204,7 @@ void m254_UpdateFuncGroup(s8 groupId) {
     }
 }
 
+// Rebuild a group's run order.
 void m254_SortFuncGroup(FuncGroup *group) {
     FuncContext *currCtx = group->funcCtx;
     s8 prio;
@@ -216,9 +224,10 @@ void m254_SortFuncGroup(FuncGroup *group) {
     group->sort = FALSE;
 }
 
-s16 m254_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
+// Create a sprite, hidden. Returns its index.
+s16 m254_SetSprite(u16 prio, s32 dir, s32 file, u16 animFlag, s32 attr) {
     SpriteData *sprite;
-    HuSprite *temp_v0_2;
+    HuSprite *huSprite;
     s16 i;
 
     sprite = m254_sprites;
@@ -230,17 +239,17 @@ s16 m254_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
             HuSprAttrReset(sprite->groupId, 0, -1);
             HuSprResSet(sprite->groupId, 0, sprite->unk02, 0);
             HuSprAttrSet(sprite->groupId, 0, attr);
-            HuSprAnmModeSet(sprite->groupId, 0, arg3);
+            HuSprAnmModeSet(sprite->groupId, 0, animFlag);
             HuSprPriSet(sprite->groupId, 0, prio);
             HuSprImageSet(sprite->groupId, 0, 0);
             HuSprAnmSpeedSet(sprite->groupId, 0, 1.0f);
             HuSprScaleSet(sprite->groupId, 0, 1.0f, 1.0f);
             HuSprPosSet(sprite->groupId, 0, 100, 100);
-            temp_v0_2 = HuSprGet(sprite->groupId, 0);
-            if (arg3 == 0) {
+            huSprite = HuSprGet(sprite->groupId, 0);
+            if (animFlag == 0) {
                 sprite->unk04 = 99;
             } else {
-                sprite->unk04 = temp_v0_2->unk_84->unk10;
+                sprite->unk04 = huSprite->unk_84->unk10;
             }
             sprite->state = SPRITE_STATE_VISIBLE;
             m254_SetSpriteDispOff(i);
@@ -250,6 +259,7 @@ s16 m254_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
     return i;
 }
 
+// Show a sprite at a screen position.
 void m254_SetSpriteDispOn(s16 spriteId, s32 posX, s32 posY) {
     SpriteData *sprite = &m254_sprites[spriteId];
 
@@ -261,6 +271,7 @@ void m254_SetSpriteDispOn(s16 spriteId, s32 posX, s32 posY) {
     }
 }
 
+// Hide a sprite.
 void m254_SetSpriteDispOff(s16 spriteId) {
     SpriteData *sprite = &m254_sprites[spriteId];
 
@@ -270,6 +281,7 @@ void m254_SetSpriteDispOff(s16 spriteId) {
     }
 }
 
+// Hide animated sprites that have reached their last frame.
 void m254_UpdateSprites(void) {
     SpriteData *sprite;
     s16 i;
@@ -287,6 +299,7 @@ void m254_UpdateSprites(void) {
     }
 }
 
+// Load an animated model, hidden. Returns its index.
 s32 m254_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
@@ -313,6 +326,7 @@ s32 m254_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     return i;
 }
 
+// Show an animated model, starting its animation now or after a delay.
 s32 m254_SetAnimModelDispOn(s16 animModelId, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 rotY, f32 rotZ, f32 scale, f32 animStart) {
     AnimModelData *animModel;
     HmfModel *HmfModel;
@@ -345,6 +359,7 @@ s32 m254_SetAnimModelDispOn(s16 animModelId, f32 posX, f32 posY, f32 posZ, f32 r
     return FALSE;
 }
 
+// Start delayed animations and restart or hide finished ones.
 void m254_UpdateAnimModels(void) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
@@ -381,402 +396,409 @@ void m254_UpdateAnimModels(void) {
     }
 }
 
+// Make a still billboard model, drawing the image as a stack of strips.
 // Similar to func_8010AD60_tick_tock_hop (ovl_39/M257)
-s16 func_8010E888_motor_rooter(HuSprite_Unk84_Struct *arg0, f32 arg1) {
-    HmfData *temp_s6;
-    Gfx *temp_v0_0;
-    Gfx *temp_v0;
-    u32 temp_s5;
-    s32 temp_s0;
-    s32 var_s7;
-    s16 temp_v0_2;
-    s16 var_s4;
+s16 m254_CreateStripBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
+    HmfData *hmf;
+    Gfx *dlStart;
+    Gfx *dl;
+    u32 stripCount;
+    s32 dlSize;
+    s32 stripBytes;
+    s16 modelId;
+    s16 strip;
 
-    temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
-    temp_s6 = HmfModelData[temp_v0_2].hmf;
-    temp_s6->unk60->unk50 |= 0x01010000;
-    temp_s5 = func_80110A00_motor_rooter(arg0, temp_s6, 1.0f, 0, 0x14);
-    gSPDisplayList(temp_v0++, osVirtualToPhysical(D_801135A0_motor_rooter));
-    gDPPipeSync(temp_v0++);
-    gDPSetCycleType(temp_v0++, G_CYC_1CYCLE);
-    gDPPipeSync(temp_v0++);
-    gSPClearGeometryMode(temp_v0++, G_CULL_BOTH | G_LIGHTING);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH);
-    gDPSetColorDither(temp_v0++, G_CD_NOISE);
-    gDPSetTexturePersp(temp_v0++, G_TP_NONE);
-    gDPSetTextureFilter(temp_v0++, G_TF_BILERP);
-    gDPSetTextureConvert(temp_v0++, G_TC_FILT);
-    gDPSetAlphaDither(temp_v0++, G_AD_PATTERN);
-    gDPSetAlphaCompare(temp_v0++, G_AC_NONE);
-    gDPSetBlendColor(temp_v0++, 0x01, 0x01, 0x01, 0x01);
-    gDPPipeSync(temp_v0++);
-    gDPSetRenderMode(temp_v0++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    gDPSetCombineLERP(temp_v0++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
-    gDPSetPrimColor(temp_v0++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
-    gDPPipeSync(temp_v0++);
-    gSPTexture(temp_v0++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(temp_v0++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
-        gDPSetTextureLUT(temp_v0++, G_TT_RGBA16);
-        var_s7 = 0x800;
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(temp_v0++, 0, arg0->unk0C);
+    dlStart = dl = HuMemAlloc(0x10000);
+    modelId = Hu3DDisplayListModelCreate(0x4C1, dlStart, 4);
+    hmf = HmfModelData[modelId].hmf;
+    hmf->unk60->unk50 |= 0x01010000;
+    stripCount = m254_BillModelVtxSet(image, hmf, 1.0f, 0, 0x14);
+    gSPDisplayList(dl++, osVirtualToPhysical(m254_billSetupDL));
+    gDPPipeSync(dl++);
+    gDPSetCycleType(dl++, G_CYC_1CYCLE);
+    gDPPipeSync(dl++);
+    gSPClearGeometryMode(dl++, G_CULL_BOTH | G_LIGHTING);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH);
+    gDPSetColorDither(dl++, G_CD_NOISE);
+    gDPSetTexturePersp(dl++, G_TP_NONE);
+    gDPSetTextureFilter(dl++, G_TF_BILERP);
+    gDPSetTextureConvert(dl++, G_TC_FILT);
+    gDPSetAlphaDither(dl++, G_AD_PATTERN);
+    gDPSetAlphaCompare(dl++, G_AC_NONE);
+    gDPSetBlendColor(dl++, 0x01, 0x01, 0x01, 0x01);
+    gDPPipeSync(dl++);
+    gDPSetRenderMode(dl++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
+    gDPSetCombineLERP(dl++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+    gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
+    gDPPipeSync(dl++);
+    gSPTexture(dl++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(dl++, G_TP_PERSP);
+    if (image->unk1A >= 2) {
+        gDPSetTextureLUT(dl++, G_TT_RGBA16);
+        stripBytes = 0x800;
+        if (image->unk18 == 4) {
+            gDPLoadTLUT_pal16(dl++, 0, image->unk0C);
         } else {
-            gDPLoadTLUT_pal256(temp_v0++, arg0->unk0C);
+            gDPLoadTLUT_pal256(dl++, image->unk0C);
         }
     } else {
-        gDPSetTextureLUT(temp_v0++, G_TT_NONE);
-        var_s7 = 0x1000;
+        gDPSetTextureLUT(dl++, G_TT_NONE);
+        stripBytes = 0x1000;
     }
-    gDPPipeSync(temp_v0++);
-    for (var_s4 = 0; var_s4 < temp_s5; var_s4++) {
-        gSPSegment(temp_v0++, 0x02, osVirtualToPhysical(arg0->unk08 + var_s7 * var_s4));
-        gDPLoadTextureBlock(temp_v0++, 0x02000000, G_IM_FMT_CI, G_IM_SIZ_8b,
-                            arg0->unk00->unk04, arg0->unk00->unk06 / temp_s5, 0,
+    gDPPipeSync(dl++);
+    for (strip = 0; strip < stripCount; strip++) {
+        gSPSegment(dl++, 0x02, osVirtualToPhysical(image->unk08 + stripBytes * strip));
+        gDPLoadTextureBlock(dl++, 0x02000000, G_IM_FMT_CI, G_IM_SIZ_8b,
+                            image->unk00->unk04, image->unk00->unk06 / stripCount, 0,
                             G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                             G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-        gDPPipeSync(temp_v0++);
-        gSPSegment(temp_v0++, 0x01, osVirtualToPhysical(&temp_s6->unk44[0][var_s4 * 4]));
-        gSPVertex(temp_v0++, 0x01000000, 4, 0);
-        gSP2Triangles(temp_v0++, 0, 1, 2, 0, 1, 3, 2, 0);
+        gDPPipeSync(dl++);
+        gSPSegment(dl++, 0x01, osVirtualToPhysical(&hmf->unk44[0][strip * 4]));
+        gSPVertex(dl++, 0x01000000, 4, 0);
+        gSP2Triangles(dl++, 0, 1, 2, 0, 1, 3, 2, 0);
     }
-    gSPClearGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
-    gDPPipeSync(temp_v0++);
-    gSPEndDisplayList(temp_v0++);
-    temp_s0 = (u32)temp_v0 - (u32)temp_v0_0;
-    temp_s6->unk3C->unk00[0] = HuMemAllocTag(temp_s0, temp_s6->unk0E);
-    bcopy(temp_v0_0, temp_s6->unk3C->unk00[0], temp_s0);
-    HuMemFree(temp_v0_0);
-    return temp_v0_2;
+    gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
+    gDPPipeSync(dl++);
+    gSPEndDisplayList(dl++);
+    dlSize = (u32)dl - (u32)dlStart;
+    hmf->unk3C->unk00[0] = HuMemAllocTag(dlSize, hmf->unk0E);
+    bcopy(dlStart, hmf->unk3C->unk00[0], dlSize);
+    HuMemFree(dlStart);
+    return modelId;
 }
 
+// Make a billboard model drawn as one quad, whose image can be changed.
 // Similar to func_8010B4D0_tick_tock_hop (ovl_39/M257)
-s16 func_8010EFF8_motor_rooter(HuSprite_Unk84_Struct *arg0, f32 arg1) {
-    HmfData *temp_s4;
-    Gfx *temp_v0_0;
-    Gfx *temp_v0;
-    s32 temp_s0;
-    s16 temp_v0_2;
-    s16 var_a2;
-    s16 var_s1;
+s16 m254_CreateFrameBillModel(HuSprite_Unk84_Struct *image, f32 alpha) {
+    HmfData *hmf;
+    Gfx *dlStart;
+    Gfx *dl;
+    s32 dlSize;
+    s16 modelId;
+    s16 texFormat;
+    s16 buf;
 
-    temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
-    temp_s4 = HmfModelData[temp_v0_2].hmf;
-    temp_s4->unk60->unk50 |= 0x01010000;
-    HuMemFree(temp_s4->unk3C);
-    temp_s4->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
-    func_80110A00_motor_rooter(arg0, temp_s4, 1.0f, 0, 6);
-    gSPDisplayList(temp_v0++, osVirtualToPhysical(D_801135A0_motor_rooter));
-    gDPPipeSync(temp_v0++);
-    gDPSetCycleType(temp_v0++, G_CYC_1CYCLE);
-    gDPPipeSync(temp_v0++);
-    gSPClearGeometryMode(temp_v0++, G_CULL_BOTH | G_LIGHTING);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
-    gDPSetColorDither(temp_v0++, G_CD_NOISE);
-    gDPSetTexturePersp(temp_v0++, G_TP_NONE);
-    gDPSetTextureFilter(temp_v0++, G_TF_BILERP);
-    gDPSetTextureConvert(temp_v0++, G_TC_FILT);
-    gDPSetAlphaDither(temp_v0++, G_AD_PATTERN);
-    gDPSetAlphaCompare(temp_v0++, G_AC_NONE);
-    gDPSetBlendColor(temp_v0++, 0x01, 0x01, 0x01, 0x01);
-    gDPPipeSync(temp_v0++);
-    gDPSetRenderMode(temp_v0++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (arg0->unk1A >= 2) {
-        gDPSetCombineLERP(temp_v0++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
-        gDPSetPrimColor(temp_v0++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
+    dlStart = dl = HuMemAlloc(0x10000);
+    modelId = Hu3DDisplayListModelCreate(0x4C1, dlStart, 4);
+    hmf = HmfModelData[modelId].hmf;
+    hmf->unk60->unk50 |= 0x01010000;
+    HuMemFree(hmf->unk3C);
+    hmf->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
+    m254_BillModelVtxSet(image, hmf, 1.0f, 0, 6);
+    gSPDisplayList(dl++, osVirtualToPhysical(m254_billSetupDL));
+    gDPPipeSync(dl++);
+    gDPSetCycleType(dl++, G_CYC_1CYCLE);
+    gDPPipeSync(dl++);
+    gSPClearGeometryMode(dl++, G_CULL_BOTH | G_LIGHTING);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
+    gDPSetColorDither(dl++, G_CD_NOISE);
+    gDPSetTexturePersp(dl++, G_TP_NONE);
+    gDPSetTextureFilter(dl++, G_TF_BILERP);
+    gDPSetTextureConvert(dl++, G_TC_FILT);
+    gDPSetAlphaDither(dl++, G_AD_PATTERN);
+    gDPSetAlphaCompare(dl++, G_AC_NONE);
+    gDPSetBlendColor(dl++, 0x01, 0x01, 0x01, 0x01);
+    gDPPipeSync(dl++);
+    gDPSetRenderMode(dl++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
+    if (image->unk1A >= 2) {
+        gDPSetCombineLERP(dl++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+        gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     } else {
-        if (arg0->unk18 & 0x8000) {
-            gDPSetCombineLERP(temp_v0++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
+        if (image->unk18 & 0x8000) {
+            gDPSetCombineLERP(dl++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
         } else {
-            gDPSetCombineLERP(temp_v0++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+            gDPSetCombineLERP(dl++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
         }
-        gDPSetPrimColor(temp_v0++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
+        gDPSetPrimColor(dl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     }
-    gDPPipeSync(temp_v0++);
-    gSPTexture(temp_v0++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(temp_v0++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
-        gDPSetTextureLUT(temp_v0++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(temp_v0++, 0, arg0->unk0C);
+    gDPPipeSync(dl++);
+    gSPTexture(dl++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(dl++, G_TP_PERSP);
+    if (image->unk1A >= 2) {
+        gDPSetTextureLUT(dl++, G_TT_RGBA16);
+        if (image->unk18 == 4) {
+            gDPLoadTLUT_pal16(dl++, 0, image->unk0C);
         } else {
-            gDPLoadTLUT_pal256(temp_v0++, arg0->unk0C);
+            gDPLoadTLUT_pal256(dl++, image->unk0C);
         }
-        gDPPipeSync(temp_v0++);
-        var_a2 = 2;
+        gDPPipeSync(dl++);
+        texFormat = 2;
     } else {
-        gDPSetTextureLUT(temp_v0++, G_TT_NONE);
-        gDPPipeSync(temp_v0++);
-        var_a2 = (arg0->unk18 & 0x8000) ? 4 : 0;
+        gDPSetTextureLUT(dl++, G_TT_NONE);
+        gDPPipeSync(dl++);
+        texFormat = (image->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (image->unk18 & 0xFFF) {
         case 4:
-            gDPLoadTextureBlock_4b(temp_v0++, 0x02000000, var_a2,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock_4b(dl++, 0x02000000, texFormat,
+                                   image->unk00->unk04, image->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
-            gDPLoadTextureBlock(temp_v0++, 0x02000000, var_a2, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(dl++, 0x02000000, texFormat, G_IM_SIZ_8b,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
-            gDPLoadTextureBlock(temp_v0++, 0x02000000, var_a2, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(dl++, 0x02000000, texFormat, G_IM_SIZ_16b,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
     }
-    gDPPipeSync(temp_v0++);
-    gSPSegment(temp_v0++, 0x01, osVirtualToPhysical(temp_s4->unk44[0]));
-    gSPVertex(temp_v0++, 0x01000000, 4, 0);
-    gSP2Triangles(temp_v0++, 0, 1, 2, 0, 1, 3, 2, 0);
-    gSPClearGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
-    gDPPipeSync(temp_v0++);
-    gSPEndDisplayList(temp_v0++);
-    temp_s0 = (u32)temp_v0 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk00[0] = temp_s4->unk3C->unk10 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk00[0], temp_s0);
-    HuMemFree(temp_v0_0);
-    for (var_s1 = 0; var_s1 < D_800D1FF0_main; var_s1++) {
-        temp_v0 = *(temp_s4->unk3C->unk00 + (var_s1 + 1)) = HuMemAllocTag(0x100, temp_s4->unk0E);
-        gDPPipeSync(temp_v0++);
-        gSPSegment(temp_v0++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
-        gSPDisplayList(temp_v0++, osVirtualToPhysical(temp_s4->unk3C->unk10));
-        gSPEndDisplayList(temp_v0++);
+    gDPPipeSync(dl++);
+    gSPSegment(dl++, 0x01, osVirtualToPhysical(hmf->unk44[0]));
+    gSPVertex(dl++, 0x01000000, 4, 0);
+    gSP2Triangles(dl++, 0, 1, 2, 0, 1, 3, 2, 0);
+    gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
+    gDPPipeSync(dl++);
+    gSPEndDisplayList(dl++);
+    dlSize = (u32)dl - (u32)dlStart;
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk10 = HuMemAllocTag(dlSize, hmf->unk0E);
+    bcopy(dlStart, hmf->unk3C->unk00[0], dlSize);
+    HuMemFree(dlStart);
+    for (buf = 0; buf < D_800D1FF0_main; buf++) {
+        dl = *(hmf->unk3C->unk00 + (buf + 1)) = HuMemAllocTag(0x100, hmf->unk0E);
+        gDPPipeSync(dl++);
+        gSPSegment(dl++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPDisplayList(dl++, osVirtualToPhysical(hmf->unk3C->unk10));
+        gSPEndDisplayList(dl++);
     }
-    temp_s4->unk3C->unk00[0] = temp_s4->unk3C->unk00[D_800D2008_main + 1];
-    return temp_v0_2;
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    return modelId;
 }
 
+// Make a billboard model whose image and color can be changed.
 // Identical to func_8010C0E8_tick_tock_hop (ovl_39/M257)
-s16 func_8010FC10_motor_rooter(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
-    HmfData *temp_s4;
-    Gfx *temp_v0_0;
-    Gfx *temp_v0_2;
-    s32 temp_s0;
-    s32 temp_v0;
-    s32 var_a2;
-    s32 var_s1;
+s16 m254_CreateTintBillModel(HuSprite_Unk84_Struct *image, RGBA *color) {
+    HmfData *hmf;
+    Gfx *dlStart;
+    Gfx *dl;
+    s32 dlSize;
+    s32 modelId;
+    s32 texFormat;
+    s32 buf;
 
-    temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
-    temp_s4 = HmfModelData[temp_v0].hmf;
-    temp_s4->unk60->unk50 |= 0x01010000;
-    HuMemFree(temp_s4->unk3C);
-    temp_s4->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    func_80110A00_motor_rooter(arg0, temp_s4, 1.0f, 0, 0);
-    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(D_801135A0_motor_rooter));
-    gDPPipeSync(temp_v0_2++);
-    gDPSetCycleType(temp_v0_2++, G_CYC_1CYCLE);
-    gDPPipeSync(temp_v0_2++);
-    gSPClearGeometryMode(temp_v0_2++, G_CULL_BOTH | G_LIGHTING);
-    gSPSetGeometryMode(temp_v0_2++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
-    gDPSetColorDither(temp_v0_2++, G_CD_NOISE);
-    gDPSetTexturePersp(temp_v0_2++, G_TP_NONE);
-    gDPSetTextureFilter(temp_v0_2++, G_TF_BILERP);
-    gDPSetTextureConvert(temp_v0_2++, G_TC_FILT);
-    gDPSetAlphaDither(temp_v0_2++, G_AD_PATTERN);
-    gDPSetAlphaCompare(temp_v0_2++, G_AC_NONE);
-    gDPSetBlendColor(temp_v0_2++, 0x01, 0x01, 0x01, 0x01);
-    gDPPipeSync(temp_v0_2++);
-    gDPSetRenderMode(temp_v0_2++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (arg0->unk18 & 0x8000) {
-        gDPSetCombineLERP(temp_v0_2++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
+    dlStart = dl = HuMemAlloc(0x10000);
+    modelId = Hu3DDisplayListModelCreate(0x8C1, dlStart, 4);
+    hmf = HmfModelData[modelId].hmf;
+    hmf->unk60->unk50 |= 0x01010000;
+    HuMemFree(hmf->unk3C);
+    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    m254_BillModelVtxSet(image, hmf, 1.0f, 0, 0);
+    gSPDisplayList(dl++, osVirtualToPhysical(m254_billSetupDL));
+    gDPPipeSync(dl++);
+    gDPSetCycleType(dl++, G_CYC_1CYCLE);
+    gDPPipeSync(dl++);
+    gSPClearGeometryMode(dl++, G_CULL_BOTH | G_LIGHTING);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
+    gDPSetColorDither(dl++, G_CD_NOISE);
+    gDPSetTexturePersp(dl++, G_TP_NONE);
+    gDPSetTextureFilter(dl++, G_TF_BILERP);
+    gDPSetTextureConvert(dl++, G_TC_FILT);
+    gDPSetAlphaDither(dl++, G_AD_PATTERN);
+    gDPSetAlphaCompare(dl++, G_AC_NONE);
+    gDPSetBlendColor(dl++, 0x01, 0x01, 0x01, 0x01);
+    gDPPipeSync(dl++);
+    gDPSetRenderMode(dl++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
+    if (image->unk18 & 0x8000) {
+        gDPSetCombineLERP(dl++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
-        gDPSetCombineLERP(temp_v0_2++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+        gDPSetCombineLERP(dl++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
     }
-    gDPPipeSync(temp_v0_2++);
-    gSPEndDisplayList(temp_v0_2++);
-    temp_s0 = (u32)temp_v0_2 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk10 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk10, temp_s0);
-    HuMemFree(temp_v0_0);
-    temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    gSPTexture(temp_v0_2++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(temp_v0_2++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
-        gDPSetTextureLUT(temp_v0_2++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(temp_v0_2++, 0, arg0->unk0C);
+    gDPPipeSync(dl++);
+    gSPEndDisplayList(dl++);
+    dlSize = (u32)dl - (u32)dlStart;
+    hmf->unk3C->unk10 = HuMemAllocTag(dlSize, hmf->unk0E);
+    bcopy(dlStart, hmf->unk3C->unk10, dlSize);
+    HuMemFree(dlStart);
+    dlStart = dl = HuMemAlloc(0x10000);
+    gSPTexture(dl++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(dl++, G_TP_PERSP);
+    if (image->unk1A >= 2) {
+        gDPSetTextureLUT(dl++, G_TT_RGBA16);
+        if (image->unk18 == 4) {
+            gDPLoadTLUT_pal16(dl++, 0, image->unk0C);
         } else {
-            gDPLoadTLUT_pal256(temp_v0_2++, arg0->unk0C);
+            gDPLoadTLUT_pal256(dl++, image->unk0C);
         }
-        gDPPipeSync(temp_v0_2++);
-        var_a2 = 2;
+        gDPPipeSync(dl++);
+        texFormat = 2;
     } else {
-        gDPSetTextureLUT(temp_v0_2++, G_TT_NONE);
-        gDPPipeSync(temp_v0_2++);
-        var_a2 = (arg0->unk18 & 0x8000) ? 4 : 0;
+        gDPSetTextureLUT(dl++, G_TT_NONE);
+        gDPPipeSync(dl++);
+        texFormat = (image->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (image->unk18 & 0xFFF) {
         case 4:
-            gDPLoadTextureBlock_4b(temp_v0_2++, 0x02000000, var_a2,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock_4b(dl++, 0x02000000, texFormat,
+                                   image->unk00->unk04, image->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
-            gDPLoadTextureBlock(temp_v0_2++, 0x02000000, var_a2, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(dl++, 0x02000000, texFormat, G_IM_SIZ_8b,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
-            gDPLoadTextureBlock(temp_v0_2++, 0x02000000, var_a2, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(dl++, 0x02000000, texFormat, G_IM_SIZ_16b,
+                                image->unk00->unk04, image->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
     }
-    gDPPipeSync(temp_v0_2++);
-    gSPSegment(temp_v0_2++, 0x01, osVirtualToPhysical(temp_s4->unk44[0]));
-    gSPVertex(temp_v0_2++, 0x01000000, 4, 0);
-    gSP2Triangles(temp_v0_2++, 0, 1, 2, 0, 1, 3, 2, 0);
-    gSPClearGeometryMode(temp_v0_2++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
-    gSPSetGeometryMode(temp_v0_2++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
-    gDPPipeSync(temp_v0_2++);
-    gSPEndDisplayList(temp_v0_2++);
-    temp_s0 = (u32)temp_v0_2 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk14 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk14, temp_s0);
-    HuMemFree(temp_v0_0);
-    for (var_s1 = 0; var_s1 < D_800D1FF0_main; var_s1++) {
-        temp_v0_2 = temp_s4->unk3C->unk00[var_s1 + 1] = HuMemAllocTag(0x100, temp_s4->unk0E);
-        gDPPipeSync(temp_v0_2++);
-        gSPSegment(temp_v0_2++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
-        gSPDisplayList(temp_v0_2++, osVirtualToPhysical(temp_s4->unk3C->unk10));
-        gDPSetPrimColor(temp_v0_2++, 0, 0, arg1->r, arg1->g, arg1->b, arg1->a);
-        gDPPipeSync(temp_v0_2++);
-        gSPDisplayList(temp_v0_2++, osVirtualToPhysical(temp_s4->unk3C->unk14));
-        gDPPipeSync(temp_v0_2++);
-        gSPEndDisplayList(temp_v0_2++);
+    gDPPipeSync(dl++);
+    gSPSegment(dl++, 0x01, osVirtualToPhysical(hmf->unk44[0]));
+    gSPVertex(dl++, 0x01000000, 4, 0);
+    gSP2Triangles(dl++, 0, 1, 2, 0, 1, 3, 2, 0);
+    gSPClearGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(dl++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
+    gDPPipeSync(dl++);
+    gSPEndDisplayList(dl++);
+    dlSize = (u32)dl - (u32)dlStart;
+    hmf->unk3C->unk14 = HuMemAllocTag(dlSize, hmf->unk0E);
+    bcopy(dlStart, hmf->unk3C->unk14, dlSize);
+    HuMemFree(dlStart);
+    for (buf = 0; buf < D_800D1FF0_main; buf++) {
+        dl = hmf->unk3C->unk00[buf + 1] = HuMemAllocTag(0x100, hmf->unk0E);
+        gDPPipeSync(dl++);
+        gSPSegment(dl++, 0x02, osVirtualToPhysical(image->unk00->unk00));
+        gSPDisplayList(dl++, osVirtualToPhysical(hmf->unk3C->unk10));
+        gDPSetPrimColor(dl++, 0, 0, color->r, color->g, color->b, color->a);
+        gDPPipeSync(dl++);
+        gSPDisplayList(dl++, osVirtualToPhysical(hmf->unk3C->unk14));
+        gDPPipeSync(dl++);
+        gSPEndDisplayList(dl++);
     }
-    temp_s4->unk3C->unk00[0] = temp_s4->unk3C->unk00[D_800D2008_main + 1];
-    return temp_v0;
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    return modelId;
 }
 
+// Show a given frame on a billboard model.
 // Identical to func_8010CCD4_tick_tock_hop (ovl_39/M257)
-void func_801107FC_motor_rooter(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2) {
+void m254_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
-    HmfData *temp_s2 = model->hmf;
-    Gfx *temp_s0 = temp_s2->unk3C->unk00[D_800D2008_main + 1];
+    HmfData *hmf = model->hmf;
+    Gfx *dl = hmf->unk3C->unk00[D_800D2008_main + 1];
 
-    temp_s2->unk3C->unk00[0] = temp_s0;
-    gDPPipeSync(&temp_s0[0]);
-    gSPSegment(&temp_s0[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
-    gSPDisplayList(&temp_s0[2], osVirtualToPhysical(temp_s2->unk3C->unk10));
-    gDPPipeSync(&temp_s0[3]);
-    gSPEndDisplayList(&temp_s0[4]);
+    hmf->unk3C->unk00[0] = dl;
+    gDPPipeSync(&dl[0]);
+    gSPSegment(&dl[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
+    gSPDisplayList(&dl[2], osVirtualToPhysical(hmf->unk3C->unk10));
+    gDPPipeSync(&dl[3]);
+    gSPEndDisplayList(&dl[4]);
 }
 
-// Identical to func_801108CC_motor_rooter (ovl_39/M257)
-void func_801108CC_motor_rooter(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+// Show a given frame on a billboard model in a given color.
+// Identical to m254_BillModelFrameColorSet (ovl_39/M257)
+void m254_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *image, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
-    HmfData *temp_s3 = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *temp_v1 = temp_s3->unk3C;
-    Gfx *temp_s0 = temp_v1->unk00[D_800D2008_main + 1];
+    HmfData *hmf = model->hmf;
+    HmfModelData_Unk64_Unk3C_Struct *dlTable = hmf->unk3C;
+    Gfx *dl = dlTable->unk00[D_800D2008_main + 1];
 
-    temp_v1->unk00[0] = temp_s0;
-    gDPPipeSync(&temp_s0[0]);
-    gSPSegment(&temp_s0[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
-    gSPDisplayList(&temp_s0[2], osVirtualToPhysical(temp_s3->unk3C->unk10));
-    gDPSetPrimColor(&temp_s0[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
-    gDPPipeSync(&temp_s0[4]);
-    gSPDisplayList(&temp_s0[5], osVirtualToPhysical(temp_s3->unk3C->unk14));
-    gDPPipeSync(&temp_s0[6]);
-    gSPEndDisplayList(&temp_s0[7]);
+    dlTable->unk00[0] = dl;
+    gDPPipeSync(&dl[0]);
+    gSPSegment(&dl[1], 0x02, osVirtualToPhysical(image->unk00[frame].unk00));
+    gSPDisplayList(&dl[2], osVirtualToPhysical(hmf->unk3C->unk10));
+    gDPSetPrimColor(&dl[3], 0, 0, color->r, color->g, color->b, color->a);
+    gDPPipeSync(&dl[4]);
+    gSPDisplayList(&dl[5], osVirtualToPhysical(hmf->unk3C->unk14));
+    gDPPipeSync(&dl[6]);
+    gSPEndDisplayList(&dl[7]);
 }
 
+// Build the vertices for a billboard model. Returns the number of strips the image needs.
 // Similar to func_8010CED8_tick_tock_hop (ovl_39/M257)
-s16 func_80110A00_motor_rooter(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
-    Vtx *temp_s7;
-    Vtx *var_s1;
-    Vtx_t *var_t0;
-    Vtx_t *var_a3;
-    s32 var_a2;
-    s32 temp_s4;
-    s32 temp_a1;
-    s32 sp24;
-    s32 temp_f2;
-    s32 var_s0;
-    s32 var_s2;
-    s32 sp2C;
-    s32 temp_lo;
-    s32 temp_s3;
-    s32 var_s0_2;
-    s32 var_a2_2;
+s16 m254_BillModelVtxSet(HuSprite_Unk84_Struct *image, HmfData *hmf, f32 scale, u16 offsetX, u16 offsetY) {
+    Vtx *vtxBase;
+    Vtx *vtx;
+    Vtx_t *vtxOut;
+    Vtx_t *vtxIn;
+    s32 stripMax;
+    s32 width;
+    s32 height;
+    s32 halfW;
+    s32 halfH;
+    s32 texBytes;
+    s32 stripCount;
+    s32 stripTexH;
+    s32 stripH;
+    s32 vtxCount;
+    s32 i;
+    s32 j;
 
-    if (arg0->unk1A >= 2) {
-        var_a2 = 0x800;
+    if (image->unk1A >= 2) {
+        stripMax = 0x800;
     } else {
-        var_a2 = 0x1000;
+        stripMax = 0x1000;
     }
-    temp_s4 = arg0->unk00->unk04;
-    temp_a1 = arg0->unk00->unk06;
-    sp24 = temp_s4 * 20.0 * arg2 / 32.0;
-    temp_f2 = temp_a1 * 20.0 * arg2 / 32.0;
-    if ((arg0->unk18 & 0xFFF) == 4) {
-        var_s0 = ((temp_s4 + 1) & 0xFFFE) * temp_a1 * 4;
+    width = image->unk00->unk04;
+    height = image->unk00->unk06;
+    halfW = width * 20.0 * scale / 32.0;
+    halfH = height * 20.0 * scale / 32.0;
+    if ((image->unk18 & 0xFFF) == 4) {
+        texBytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        var_s0 = temp_s4 * temp_a1 * arg0->unk18;
+        texBytes = width * height * image->unk18;
     }
-    var_s0 = (var_s0 < 0) ? (var_s0 + 7) : var_s0;
-    var_s0 >>= 3;
-    var_s2 = var_s0 / var_a2;
-    if (var_s2 <= 0) {
-        var_s2 = 1;
+    texBytes = (texBytes < 0) ? (texBytes + 7) : texBytes;
+    texBytes >>= 3;
+    stripCount = texBytes / stripMax;
+    if (stripCount <= 0) {
+        stripCount = 1;
     }
-    sp2C = temp_a1 / var_s2;
-    temp_lo = temp_f2 / var_s2;
-    temp_s3 = var_s2 * 4;
-    temp_s7 = var_s1 = HuMemAllocTag(temp_s3 * sizeof(Vtx), arg1->unk0E);
-    memset(temp_s7, 0, temp_s3 * sizeof(Vtx));
-    for (var_s0_2 = 0; var_s0_2 < var_s2; var_s0_2++, var_s1 += 4) {
-        var_s1[0].v.ob[0] = (s32)(sp24 * 0.5);
-        var_s1[0].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * var_s0_2);
-        var_s1[0].v.tc[0] = (temp_s4 - 1) * 64;
-        var_s1[0].v.tc[1] = 0;
-        var_s1[1].v.ob[0] = (s32)(sp24 * 0.5);
-        var_s1[1].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * (var_s0_2 + 1));
-        var_s1[1].v.tc[0] = (temp_s4 - 1) * 64;
-        var_s1[1].v.tc[1] = (sp2C - 1) * 64;
-        var_s1[2].v.ob[0] = (s32) - (sp24 * 0.5);
-        var_s1[2].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * var_s0_2);
-        var_s1[2].v.tc[0] = 0;
-        var_s1[2].v.tc[1] = 0;
-        var_s1[3].v.ob[0] = (s32) - (sp24 * 0.5);
-        var_s1[3].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * (var_s0_2 + 1));
-        var_s1[3].v.tc[0] = 0;
-        var_s1[3].v.tc[1] = (sp2C - 1) * 64;
-        for (var_a2_2 = 0; var_a2_2 < 4; var_a2_2++) {
-            var_s1[var_a2_2].v.ob[0] += arg3;
-            var_s1[var_a2_2].v.ob[1] += arg4;
-            var_s1[var_a2_2].v.ob[2] = 0;
-            var_s1[var_a2_2].v.flag = 0;
-            var_s1[var_a2_2].v.cn[3] = 0xFF;
-            var_s1[var_a2_2].v.cn[0] = var_s1[var_a2_2].v.cn[1] = var_s1[var_a2_2].v.cn[2] = 0;
+    stripTexH = height / stripCount;
+    stripH = halfH / stripCount;
+    vtxCount = stripCount * 4;
+    vtxBase = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
+    memset(vtxBase, 0, vtxCount * sizeof(Vtx));
+    for (i = 0; i < stripCount; i++, vtx += 4) {
+        vtx[0].v.ob[0] = (s32)(halfW * 0.5);
+        vtx[0].v.ob[1] = (s32)(halfH * 0.5 - stripH * i);
+        vtx[0].v.tc[0] = (width - 1) * 64;
+        vtx[0].v.tc[1] = 0;
+        vtx[1].v.ob[0] = (s32)(halfW * 0.5);
+        vtx[1].v.ob[1] = (s32)(halfH * 0.5 - stripH * (i + 1));
+        vtx[1].v.tc[0] = (width - 1) * 64;
+        vtx[1].v.tc[1] = (stripTexH - 1) * 64;
+        vtx[2].v.ob[0] = (s32) - (halfW * 0.5);
+        vtx[2].v.ob[1] = (s32)(halfH * 0.5 - stripH * i);
+        vtx[2].v.tc[0] = 0;
+        vtx[2].v.tc[1] = 0;
+        vtx[3].v.ob[0] = (s32) - (halfW * 0.5);
+        vtx[3].v.ob[1] = (s32)(halfH * 0.5 - stripH * (i + 1));
+        vtx[3].v.tc[0] = 0;
+        vtx[3].v.tc[1] = (stripTexH - 1) * 64;
+        for (j = 0; j < 4; j++) {
+            vtx[j].v.ob[0] += offsetX;
+            vtx[j].v.ob[1] += offsetY;
+            vtx[j].v.ob[2] = 0;
+            vtx[j].v.flag = 0;
+            vtx[j].v.cn[3] = 0xFF;
+            vtx[j].v.cn[0] = vtx[j].v.cn[1] = vtx[j].v.cn[2] = 0;
         }
     }
-    var_s1 = temp_s7;
-    for (var_s0_2 = 0; var_s0_2 < D_800D1FF0_main; var_s0_2++) {
-        arg1->unk44[var_s0_2] = HuMemAllocTag(temp_s3 * sizeof(Vtx), arg1->unk0E);
-        var_t0 = &arg1->unk44[var_s0_2]->v;
-        var_a3 = &var_s1->v;
-        for (var_a2_2 = 0; var_a2_2 < temp_s3; var_a2_2++) {
-            *(var_t0++) = *(var_a3++);
+    vtx = vtxBase;
+    for (i = 0; i < D_800D1FF0_main; i++) {
+        hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
+        vtxOut = &hmf->unk44[i]->v;
+        vtxIn = &vtx->v;
+        for (j = 0; j < vtxCount; j++) {
+            *(vtxOut++) = *(vtxIn++);
         }
     }
-    HuMemFree(temp_s7);
-    return var_s2;
+    HuMemFree(vtxBase);
+    return stripCount;
 }
 
+// Step a value from start to end. Returns TRUE on arriving.
 u8 m254_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
     f32 t = *timer / duration;
 
@@ -789,6 +811,7 @@ u8 m254_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
     return FALSE;
 }
 
+// Point on a curve through three control values.
 // TODO: doesn't work with -Wa,--vr4300mul-off.
 f32 m254_CalcQuadraticBezier(f32 t, f32 p0, f32 p1, f32 p2) {
     if (t > 1.0f) {
@@ -814,6 +837,7 @@ void m254_MakeRandPermutation(s16 *out, s16 n) {
     }
 }
 
+// Copy the model's position, rotation and scale to the object.
 void m254_SyncWithModel(omObjData *object) {
     HmfModel *model = &HmfModelData[object->model[0]];
 
@@ -846,6 +870,7 @@ void m254_SyncWithModel(omObjData *object) {
     object->rot.z = model->rot.z;
 }
 
+// Angles pointing from one point to another.
 void m254_CalcPitchAndYaw(Vec from, Vec to, f32 *out) {
     Vec direction;
     f32 fullRot = 360.0f;
@@ -871,6 +896,7 @@ void m254_CalcPitchAndYaw(Vec from, Vec to, f32 *out) {
     *(out++) = yaw;
 }
 
+// Identity matrix.
 void m254_MakeIdentityMtx(f32 *out) {
     s16 i, j;
 
@@ -882,6 +908,7 @@ void m254_MakeIdentityMtx(f32 *out) {
     }
 }
 
+// Rotation matrix about X.
 void m254_MakeRotXMtx(f32 *out, f32 angle) {
     m254_MakeIdentityMtx(out);
     M_ID(out, 1, 1) = cosdf(angle);
@@ -890,6 +917,7 @@ void m254_MakeRotXMtx(f32 *out, f32 angle) {
     M_ID(out, 2, 2) = cosdf(angle);
 }
 
+// Rotation matrix about Y.
 void m254_MakeRotYMtx(f32 *out, f32 angle) {
     m254_MakeIdentityMtx(out);
     M_ID(out, 0, 0) = cosdf(angle);
@@ -898,6 +926,7 @@ void m254_MakeRotYMtx(f32 *out, f32 angle) {
     M_ID(out, 2, 2) = cosdf(angle);
 }
 
+// Multiply two matrices.
 void m254_MultiplyMtx(f32 *a, f32 *b, f32 *out) {
     s16 i, j;
 
@@ -908,6 +937,7 @@ void m254_MultiplyMtx(f32 *a, f32 *b, f32 *out) {
     }
 }
 
+// Turn an offset by a matrix.
 void func_801114B0_motor_rooter(f32 *arg0, Vec *arg1, f32 *out) {
     *(out++) = arg1->x * M_ID(arg0, 0, 0) + arg1->y * M_ID(arg0, 1, 0) + arg1->z * M_ID(arg0, 2, 0);
     *(out++) = arg1->x * M_ID(arg0, 0, 1) + arg1->y * M_ID(arg0, 1, 1) + arg1->z * M_ID(arg0, 2, 1);

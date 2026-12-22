@@ -1,5 +1,6 @@
 #include "overlays/ovl_36.h"
 #include "overlays/minigame.h"
+#include "m254.h"
 #include "gcc/memory.h"
 #include "game/audio.h"
 #include "game/camera.h"
@@ -30,109 +31,32 @@ enum {
     FGRP_CAMERA
 };
 
-typedef struct {
-    /* 0x00 */ omObjData *unk00;
-    /* 0x04 */ s16 unk04[21];
-    /* 0x2E */ s16 unk2E[3];
-    /* 0x34 */ s16 unk34[3][3];
-    /* 0x46 */ s16 unk46[3];
-    /* 0x4C */ s16 unk4C[10];
-    /* 0x60 */ s16 unk60[10];
-    /* 0x74 */ s16 unk74[10];
-    /* 0x88 */ s16 unk88;
-    /* 0x8A */ s16 unk8A;
-    /* 0x8C */ omObjData *unk8C;
-    /* 0x90 */ s16 unk90[15];
-    /* 0xAE */ s16 unkAE;
-    /* 0xB0 */ s16 unkB0[5];
-    /* 0xBA */ s16 unkBA[5];
-    /* 0xC4 */ s8 unkC4[4];
-    /* 0xC8 */ s8 unkC8[4];
-    /* 0xCC */ char unkCC[8];
-    /* 0xD4 */ s16 unkD4;
-    /* 0xD6 */ char unkD6[0x1E];
-} PlayerView; // Size 0xF4
-
-typedef struct {
-    /* 0x00 */ s8 unk00[0x10];
-    /* 0x10 */ s16 unk10[8];
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ char unk24[0xC];
-} MinigameData_Unk1A4; // Size 0x30
-
-typedef struct {
-    /* 0x000 */ PlayerView *views;
-    /* 0x004 */ f32 unk04;
-    /* 0x008 */ f32 unk08;
-    /* 0x00C */ s16 unk0C;
-    /* 0x00E */ s16 unk0E;
-    /* 0x010 */ f32 unk10;
-    /* 0x014 */ s16 unk14[100];
-    /* 0x0DC */ s16 unkDC[100];
-    /* 0x1A4 */ MinigameData_Unk1A4 unk1A4;
-} MinigameData; // Size 0x1D4
-
-typedef struct {
-    /* 0x00 */ omObjData *unk00;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ s8 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E[5];
-    /* 0x28 */ s16 unk28[5];
-    /* 0x32 */ u8 unk32;
-    /* 0x34 */ s16 unk34;
-    /* 0x36 */ char unk36[0x12];
-    /* 0x48 */ s16 unk48;
-    /* 0x4A */ s16 unk4A;
-    /* 0x4C */ s16 unk4C;
-    /* 0x4E */ char unk4E[0xA];
-    /* 0x58 */ Vec unk58;
-    /* 0x64 */ f32 unk64;
-    /* 0x68 */ f32 unk68;
-    /* 0x6C */ f32 unk6C;
-    /* 0x70 */ f32 unk70;
-    /* 0x74 */ f32 unk74;
-    /* 0x78 */ u16 unk78;
-    /* 0x7A */ char unk7A[2];
-    /* 0x7C */ f32 unk7C;
-    /* 0x80 */ f32 unk80;
-    /* 0x84 */ f32 unk84;
-    /* 0x88 */ s16 unk88;
-    /* 0x8A */ s16 unk8A;
-} D_801137C8_motor_rooter_Struct; // Size 0x8C
-
 void m254_InitEnvironment(void);
 void m254_CreateMinigame(void);
 void m254_CheckExitRequest(omObjData *object);
 void m254_WaitExitWipeOut(omObjData *object);
 void m254_ExitOverlay(omObjData *object);
-void func_80106044_motor_rooter(omObjData *object);
-void func_80106298_motor_rooter(omObjData *object);
-void func_801062BC_motor_rooter(omObjData *object);
-void func_80106508_motor_rooter(omObjData *object);
-void func_80106998_motor_rooter(omObjData *object);
-void func_80106BAC_motor_rooter(omObjData *object);
-void func_80107210_motor_rooter(omObjData *object);
-void func_801079E8_motor_rooter(omObjData *object);
+void m254_InitMinigame(omObjData *object);
+void m254_UpdateSystem(omObjData *object);
+void m254_InitCourse(omObjData *object);
+void m254_InitWalls(omObjData *object);
+void m254_InitItems(omObjData *object);
+void m254_InitPlayer(omObjData *object);
+void m254_InitHud(omObjData *object);
+void m254_InitEffects(omObjData *object);
 void m254_InitCamera(FuncContext *ctx);
-void func_801082E0_motor_rooter(FuncContext *ctx);
-void func_80108BF0_motor_rooter(FuncContext *ctx);
-void func_8010CD84_motor_rooter(Vec *, s16);
-s16 func_8010D03C_motor_rooter(f32);
-void func_8010D2E4_motor_rooter(s32);
+void m254_UpdateCameraFollow(FuncContext *ctx);
+void m254_ExecMinigameStart(FuncContext *ctx);
+void m254_BuildPath(Vec *, s16);
+s16 m254_GetPathIndex(f32);
+void m254_GenerateCourse(s32);
 
 // BSS
 typedef struct MotorPathPoint {
     /* 0x00 */ Vec center;
     /* 0x0C */ Vec rot;
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
+    /* 0x18 */ f32 length;
+    /* 0x1C */ f32 invLength;
     /* 0x20 */ f32 dist;
 } MotorPathPoint; // sizeof 0x24
 typedef struct MotorPathPose {
@@ -140,29 +64,29 @@ typedef struct MotorPathPose {
     /* 0x04 */ Vec pos;
     /* 0x10 */ Vec rot;
 } MotorPathPose; // sizeof 0x1C
-MotorPathPose func_8010D0AC_motor_rooter(s16, f32);
-extern MotorPathPoint *D_801137C0_motor_rooter;
-extern MinigameData *m254_minigame; // D_801137C4_motor_rooter
-extern D_801137C8_motor_rooter_Struct *D_801137C8_motor_rooter;
-extern s16 D_801137CC_motor_rooter;
-extern s16 D_801137CE_motor_rooter;
-extern s16 m254_playerId[]; // D_801137D4_motor_rooter
+MotorPathPose m254_GetPathPose(s16, f32);
+extern MotorPathPoint *m254_path;
+extern MinigameData *m254_minigame; // m254_minigame
+extern m254_Player *m254_players;
+extern s16 m254_finishIndex;
+extern s16 m254_courseNo;
+extern s16 m254_playerId[];
 
-extern Vec D_80111550_motor_rooter[];
-extern Vec D_8011245C_motor_rooter[];
+extern Vec m254_coursePoints0[];
+extern Vec m254_coursePoints1[];
 
-extern s16 D_801135E0_motor_rooter[];
-extern s16 D_801135EC_motor_rooter[];
-extern s16 D_801135FC_motor_rooter[];
+extern s16 m254_startText[];
+extern s16 m254_finishText[];
+extern s16 m254_drawText[];
 
-void func_80105F04_motor_rooter(void);
+void m254_UpdateCameraAngles(void);
 
 typedef struct MotorRooterExitWork {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ s8 state;
 } MotorRooterExitWork;
 
-extern u16 D_801137D2_motor_rooter;
+extern u16 m254_wallCount;
 
 typedef struct MotorAnimData {
     /* 0x00 */ omObjData *object;
@@ -190,12 +114,12 @@ typedef struct MotorRooterReelOwner {
     /* 0x00 */ char unk00[0x3C];
     /* 0x3C */ MotorRooterReels *reels;
 } MotorRooterReelOwner;
-void func_801107FC_motor_rooter(u16 modelId, void *arg1, u16 arg2);
+void m254_BillModelFrameSet(u16 modelId, void *image, u16 frame);
 void *HuSprResGet(s16 arg0);
 
-extern s16 D_80113496_motor_rooter;
-extern s16 D_80113498_motor_rooter;
-void func_80109134_motor_rooter(MotorRooterExitWork *work);
+extern s16 m254_winState;
+extern s16 m254_drawState;
+void m254_ExitOnWipeOut(MotorRooterExitWork *work);
 
 typedef struct MotorRooterEngine {
     /* 0x00 */ char unk00[8];
@@ -207,69 +131,71 @@ typedef struct MotorRooterEngine {
     /* 0x28 */ s16 gearState[18];
     /* 0x4C */ s16 timer;
 } MotorRooterEngine;
-extern s16 D_801137D8_motor_rooter;
-extern s16 D_8011345A_motor_rooter[];
-extern s16 D_8011349E_motor_rooter[];
+extern s16 m254_engineSe;
+extern s16 m254_engineSePitch[];
+extern s16 m254_boostTime[];
 
-void func_80106B7C_motor_rooter(omObjData *);
-void func_8010A174_motor_rooter(FuncContext *ctx);
+void m254_UpdateItems(omObjData *);
+void m254_UpdateItemPickups(FuncContext *ctx);
 
 typedef struct MotorModelTbl {
     /* 0x00 */ s32 file[2][2];
 } MotorModelTbl;
-extern MotorModelTbl D_80113608_motor_rooter;
-void func_801064EC_motor_rooter(omObjData *);
+extern MotorModelTbl m254_courseModelFiles;
+void m254_UpdateCourse(omObjData *);
 
 void Hu3DMtxRotApply(f32 *, f32, f32, f32);
 
-void func_8010C084_motor_rooter(FuncContext *ctx);
-void func_8010C824_motor_rooter(FuncContext *ctx);
+void m254_ExecWinnerFinish(FuncContext *ctx);
+void m254_ExecSpinOut(FuncContext *ctx);
 
-void func_80109EFC_motor_rooter(FuncContext *ctx);
+void m254_PlaceItem(FuncContext *ctx);
 void omVibrate(s16 player, s16 duration, s16 off, s16 on);
-extern s16 D_801137D0_motor_rooter;
+extern s16 m254_itemCount;
 
-void func_801087C0_motor_rooter(FuncContext *ctx);
-void func_801089B8_motor_rooter(FuncContext *ctx);
-void func_8010A440_motor_rooter(FuncContext *ctx);
-void func_8010BDF0_motor_rooter(FuncContext *ctx);
-extern s16 D_80113494_motor_rooter;
+void m254_CheckCourseEnd(FuncContext *ctx);
+void m254_ExecTimer(FuncContext *ctx);
+void m254_UpdateComInput(FuncContext *ctx);
+void m254_ExecEntrance(FuncContext *ctx);
+extern s16 m254_startDelayDone;
 
-void func_8010AF0C_motor_rooter(FuncContext *ctx);
-void func_8010B394_motor_rooter(FuncContext *ctx);
+void m254_UpdatePlayerPosition(FuncContext *ctx);
+void m254_UpdateVehiclePosition(FuncContext *ctx);
 
 f32 sqrtf(f32);
 
-extern s32 D_80113474_motor_rooter[];
-extern const f64 D_80113658_motor_rooter;
+extern s32 m254_winFaceAnimFiles[];
+extern const f64 m254_winCameraLead;
 s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
-void func_80108E6C_motor_rooter(FuncContext *ctx);
+void m254_ExecWinner(FuncContext *ctx);
 
 typedef struct MotorSprite {
     /* 0x00 */ s8 unk00;
-    /* 0x01 */ u8 unk01;
+    /* 0x01 */ u8 groupId;
     /* 0x02 */ char unk02[4];
-    /* 0x06 */ s16 unk06;
+    /* 0x06 */ s16 alpha;
 } MotorSprite; // sizeof 0x8
-extern MotorSprite *D_801137E0_motor_rooter;
-extern s8 D_80113468_motor_rooter[];
-extern s8 D_8011346C_motor_rooter[];
+extern MotorSprite *m254_sprites;
+extern s8 m254_gaugeFlashOn[];
+extern s8 m254_gaugeFlashTimer[];
 void HuSprAlphaSet(s16, s16, u16);
 
+// Entry point of the overlay.
 void m254_OverlayMain(void) {
     m254_InitEnvironment();
 }
 
+// Set up the two half-screen views and lights and create the first objects.
 void m254_InitEnvironment(void) {
-    omObjData *temp_v0;
+    omObjData *outView;
 
     Hu3DAnimInit(50);
     HmfSprInit(0x30);
     omInitObjMan(50, 0);
     omSysObjInit();
-    temp_v0 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
-    temp_v0->work[0] = 2;
-    omSetStatBit(temp_v0, 0xA0);
+    outView = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
+    outView->work[0] = 2;
+    omSetStatBit(outView, 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
@@ -287,13 +213,14 @@ void m254_InitEnvironment(void) {
     D_800EBE28_minigame = 0;
     m254_CreateSystem();
     m254_CreateMinigame();
-    omAddObj(100, 0, 0, -1, func_80106044_motor_rooter);
+    omAddObj(100, 0, 0, -1, m254_InitMinigame);
     omAddObj(1000, 0, 0, -1, m254_CheckExitRequest);
-    GMesPreload(D_801135E0_motor_rooter, 1);
-    GMesPreload(D_801135EC_motor_rooter, 1);
-    GMesPreload(D_801135FC_motor_rooter, 1);
+    GMesPreload(m254_startText, 1);
+    GMesPreload(m254_finishText, 1);
+    GMesPreload(m254_drawText, 1);
 }
 
+// Find the two players, pick one of the two courses and lay out its items and walls.
 void m254_CreateMinigame(void) {
     s16 player1Set = FALSE;
     s16 player2Set = FALSE;
@@ -316,27 +243,28 @@ void m254_CreateMinigame(void) {
     memset(m254_minigame, 0, sizeof(MinigameData));
     m254_minigame->views = HuMemAllocTag(PLAYERS_TOTAL * sizeof(PlayerView), 31000);
     memset(m254_minigame->views, 0, PLAYERS_TOTAL * sizeof(PlayerView));
-    D_801137CE_motor_rooter = (rand16() % 201) / 100;
-    switch (D_801137CE_motor_rooter) {
+    m254_courseNo = (rand16() % 201) / 100;
+    switch (m254_courseNo) {
         case 0:
-            D_801137CC_motor_rooter = 280;
-            func_8010CD84_motor_rooter(D_80111550_motor_rooter, 321);
+            m254_finishIndex = 280;
+            m254_BuildPath(m254_coursePoints0, 321);
             break;
         case 1:
-            D_801137CC_motor_rooter = 300;
-            func_8010CD84_motor_rooter(D_8011245C_motor_rooter, 341);
+            m254_finishIndex = 300;
+            m254_BuildPath(m254_coursePoints1, 341);
             break;
         default:
-            D_801137CC_motor_rooter = 280;
-            func_8010CD84_motor_rooter(D_80111550_motor_rooter, 321);
-            D_801137CE_motor_rooter = 0;
+            m254_finishIndex = 280;
+            m254_BuildPath(m254_coursePoints0, 321);
+            m254_courseNo = 0;
             break;
     }
-    func_8010D2E4_motor_rooter(0);
-    D_801137C8_motor_rooter = HuMemAllocTag(2 * sizeof(D_801137C8_motor_rooter_Struct), 31000); // PLAYERS_TOTAL?
-    memset(D_801137C8_motor_rooter, 0, 2 * sizeof(D_801137C8_motor_rooter_Struct));
+    m254_GenerateCourse(0);
+    m254_players = HuMemAllocTag(2 * sizeof(m254_Player), 31000); // PLAYERS_TOTAL?
+    memset(m254_players, 0, 2 * sizeof(m254_Player));
 }
 
+// When practice is quit, start the wipe out.
 void m254_CheckExitRequest(omObjData *object) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
@@ -344,18 +272,21 @@ void m254_CheckExitRequest(omObjData *object) {
     }
 }
 
+// Wait for the wipe to finish.
 void m254_WaitExitWipeOut(omObjData *object) {
     if (WipeStatGet() == 0) {
         object->func = m254_ExitOverlay;
     }
 }
 
+// Leave the minigame.
 void m254_ExitOverlay(omObjData *object) {
     osViBlack(0);
     omOvlReturnEx(1);
 }
 
-void func_80105F04_motor_rooter(void) {
+// Keep both cameras' angles within 0 to 360 and run the camera functions.
+void m254_UpdateCameraAngles(void) {
     s16 i;
 
     for (i = 0; i < 2; i++) {
@@ -373,210 +304,219 @@ void func_80105F04_motor_rooter(void) {
     m254_UpdateFuncGroup(0);
 }
 
-void func_80106044_motor_rooter(omObjData *object) {
+// Create the course, walls, items, HUD, effects and players for both sides, then wipe in.
+void m254_InitMinigame(omObjData *object) {
     s16 i;
 
     Hu3DFogSet(0x3CA, 1000, 0xFF, 0xFF, 0xFF);
     MgPhysicsInit();
     MgShadowTypeSet(1);
     for (i = 0; i < 2; i++) {
-        D_800EC1C0_minigame[i] = omAddObj(10, 2, 0, -1, func_801062BC_motor_rooter);
-        m254_minigame->views[i].unk00 = omAddObj(100, 21, 0, -1, func_80106508_motor_rooter);
-        m254_minigame->views[i].unk8C = omAddObj(200, 15, 0, -1, func_80106998_motor_rooter);
-        omAddObj(500, 1, 0, -1, func_80107210_motor_rooter);
-        omAddObj(800, 5, 0, -1, func_801079E8_motor_rooter);
-        D_800EC598_minigame[i] = D_801137C8_motor_rooter[i].unk00 = omAddObj(300, 11, 40, -1, func_80106BAC_motor_rooter);
+        D_800EC1C0_minigame[i] = omAddObj(10, 2, 0, -1, m254_InitCourse);
+        m254_minigame->views[i].wallObj = omAddObj(100, 21, 0, -1, m254_InitWalls);
+        m254_minigame->views[i].itemObj = omAddObj(200, 15, 0, -1, m254_InitItems);
+        omAddObj(500, 1, 0, -1, m254_InitHud);
+        omAddObj(800, 5, 0, -1, m254_InitEffects);
+        D_800EC598_minigame[i] = m254_players[i].object = omAddObj(300, 11, 40, -1, m254_InitPlayer);
     }
-    memset(&m254_minigame->unk1A4, 0, sizeof(m254_minigame->unk1A4));
+    memset(&m254_minigame->work, 0, sizeof(m254_minigame->work));
     m254_SetFunc(FGRP_CAMERA, 0, -1, NULL, m254_InitCamera, 0, FALSE);
-    m254_SetFunc(1, 0, -1, NULL, func_80108BF0_motor_rooter, 0, FALSE);
+    m254_SetFunc(1, 0, -1, NULL, m254_ExecMinigameStart, 0, FALSE);
     WipeCreateIn(0xFF, 0x10);
-    object->func = func_80106298_motor_rooter;
+    object->func = m254_UpdateSystem;
 }
 
-void func_80106298_motor_rooter(omObjData *object) {
+// Every frame: run the game functions and the cameras.
+void m254_UpdateSystem(omObjData *object) {
     m254_UpdateFuncGroup(1);
-    func_80105F04_motor_rooter();
+    m254_UpdateCameraAngles();
 }
 
-void func_801062BC_motor_rooter(omObjData *object) {
-    s32 heap = 0x99;
-    MotorModelTbl tbl = D_80113608_motor_rooter;
+// Load one side's copy of the course model.
+void m254_InitCourse(omObjData *object) {
+    s32 modelAttr = 0x99;
+    MotorModelTbl files = m254_courseModelFiles;
     s16 count[2] = { 2, 2 };
     s16 i;
-    s16 v;
+    s16 cam;
 
-    object->work[0] = m254_minigame->unk1A4.unk00[0];
-    for (i = 0; i < count[D_801137CE_motor_rooter]; i++) {
+    object->work[0] = m254_minigame->work.count[0];
+    for (i = 0; i < count[m254_courseNo]; i++) {
         if (object->work[0] == 0) {
-            object->model[i] = ModelRead3(tbl.file[D_801137CE_motor_rooter][i] | 0x570000, heap);
+            object->model[i] = ModelRead3(files.file[m254_courseNo][i] | 0x570000, modelAttr);
         } else {
             object->model[i] = Hu3DModelLink(D_800EC1C0_minigame[0]->model[i]);
         }
         Hu3DModelPosSet(object->model[i], 0.0f, 0.0f, 0.0f);
     }
     m254_SyncWithModel(object);
-    v = 2;
+    cam = 2;
     if (object->work[0] == 0) {
-        v = 1;
+        cam = 1;
     }
-    for (i = 0; i < count[D_801137CE_motor_rooter]; i++) {
-        Hu3DModelCameraSet(object->model[i], v);
+    for (i = 0; i < count[m254_courseNo]; i++) {
+        Hu3DModelCameraSet(object->model[i], cam);
     }
-    m254_minigame->unk1A4.unk00[0]++;
-    object->func = func_801064EC_motor_rooter;
+    m254_minigame->work.count[0]++;
+    object->func = m254_UpdateCourse;
 }
 
-void func_801064EC_motor_rooter(omObjData *arg0) {
-    m254_SyncWithModel(arg0);
+// Every frame: keep the object in step with its model.
+void m254_UpdateCourse(omObjData *object) {
+    m254_SyncWithModel(object);
 }
 
 typedef struct MotorReelFiles {
     /* 0x00 */ s32 file[7];
 } MotorReelFiles;
-extern MotorReelFiles D_80113618_motor_rooter;
+extern MotorReelFiles m254_wallSpriteFiles;
 s16 espFileLoad(s32);
 void *HuSprResGet(s16);
-s16 func_8010EFF8_motor_rooter(void *, f32);
-void func_80109C94_motor_rooter(PlayerView *view, s16 col);
-void func_801091A0_motor_rooter(FuncContext *ctx);
-void func_8010961C_motor_rooter(MotorRooterReelOwner *owner);
-void func_8010972C_motor_rooter(FuncContext *ctx);
-void func_80106968_motor_rooter(omObjData *arg0);
+s16 m254_CreateFrameBillModel(void *, f32);
+void m254_SetWallGaps(PlayerView *view, s16 col);
+void m254_PlaceWall(FuncContext *ctx);
+void m254_AnimateWalls(MotorRooterReelOwner *owner);
+void m254_UpdateWallHits(FuncContext *ctx);
+void m254_UpdateWalls(omObjData *object);
 
-void func_80106508_motor_rooter(omObjData *object) {
-    MotorReelFiles tbl = D_80113618_motor_rooter;
+// Load one side's three wall slots and start their functions.
+void m254_InitWalls(omObjData *object) {
+    MotorReelFiles files = m254_wallSpriteFiles;
     PlayerView *view;
     FuncContext *ctx;
     s16 spr;
     s16 i;
     s16 j;
     s16 k;
-    s16 v;
+    s16 cam;
 
-    object->work[0] = m254_minigame->unk1A4.unk00[1];
+    object->work[0] = m254_minigame->work.count[1];
     view = &m254_minigame->views[object->work[0]];
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 7; j++) {
-            m254_minigame->views[object->work[0]].unk04[i * 7 + j] = spr = espFileLoad(tbl.file[j] | 0x570000);
-            object->model[i * 7 + j] = func_8010EFF8_motor_rooter(HuSprResGet(spr), 1.0f);
+            m254_minigame->views[object->work[0]].wallSprites[i * 7 + j] = spr = espFileLoad(files.file[j] | 0x570000);
+            object->model[i * 7 + j] = m254_CreateFrameBillModel(HuSprResGet(spr), 1.0f);
             Hu3DModelScaleSet(object->model[i * 7 + j], 2.0f, 2.0f, 2.0f);
         }
-        view->unk2E[i] = view->unk88++;
-        if (view->unk88 > (s16)D_801137D2_motor_rooter) {
+        view->slotWall[i] = view->nextWall++;
+        if (view->nextWall > (s16)m254_wallCount) {
             for (j = i * 7; j < i * 7 + 7; j++) {
                 Hu3DModelAttrChange(object->model[j], 4, 4);
             }
-            view->unk2E[i] = -1;
+            view->slotWall[i] = -1;
         } else {
-            func_80109C94_motor_rooter(view, i);
+            m254_SetWallGaps(view, i);
         }
-        view->unk46[i] = rand16() % 3;
+        view->slotFrame[i] = rand16() % 3;
     }
-    v = 2;
+    cam = 2;
     if (object->work[0] == 0) {
-        v = 1;
+        cam = 1;
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 7; j++) {
-            Hu3DModelCameraSet(object->model[i * 7 + j], v);
+            Hu3DModelCameraSet(object->model[i * 7 + j], cam);
         }
     }
-    m254_minigame->unk1A4.unk00[1]++;
-    m254_SetFunc(2, 6, -1, &m254_minigame->views[object->work[0]], (void (*)(FuncContext *))func_8010961C_motor_rooter, object->work[0], 0);
-    ctx = m254_SetFunc(2, 7, -1, &m254_minigame->views[object->work[0]], func_8010972C_motor_rooter, object->work[0], 0);
+    m254_minigame->work.count[1]++;
+    m254_SetFunc(2, 6, -1, &m254_minigame->views[object->work[0]], (void (*)(FuncContext *))m254_AnimateWalls, object->work[0], 0);
+    ctx = m254_SetFunc(2, 7, -1, &m254_minigame->views[object->work[0]], m254_UpdateWallHits, object->work[0], 0);
     for (k = 0; k < 3; k++) {
         ctx->work.s16[0] = k;
-        func_801091A0_motor_rooter(ctx);
+        m254_PlaceWall(ctx);
     }
     m254_SyncWithModel(object);
-    object->func = func_80106968_motor_rooter;
+    object->func = m254_UpdateWalls;
 }
 
-void func_80106968_motor_rooter(omObjData *arg0) {
+// Every frame: run the wall functions.
+void m254_UpdateWalls(omObjData *object) {
     m254_UpdateFuncGroup(2);
-    m254_SyncWithModel(arg0);
+    m254_SyncWithModel(object);
 }
 
-void func_80106998_motor_rooter(omObjData *object) {
-    s32 heap = 0x99;
+// Load one side's 15 item models.
+void m254_InitItems(omObjData *object) {
+    s32 modelAttr = 0x99;
     PlayerView *view;
     s16 i;
-    s16 v;
+    s16 cam;
 
-    object->work[0] = m254_minigame->unk1A4.unk00[3];
+    object->work[0] = m254_minigame->work.count[3];
     view = &m254_minigame->views[object->work[0]];
     for (i = 0; i < 15; i++) {
         if (object->work[0] == 0) {
-            object->model[i] = ModelRead3(0x570002, heap);
+            object->model[i] = ModelRead3(0x570002, modelAttr);
         } else {
-            object->model[i] = Hu3DModelLink(m254_minigame->views->unk8C->model[i]);
+            object->model[i] = Hu3DModelLink(m254_minigame->views->itemObj->model[i]);
         }
-        view->unk90[i] = view->unkAE++;
+        view->modelItem[i] = view->nextItem++;
         Hu3DModelScaleSet(object->model[i], 0.7f, 0.7f, 0.7f);
     }
     m254_SyncWithModel(object);
-    v = 2;
+    cam = 2;
     if (object->work[0] == 0) {
-        v = 1;
+        cam = 1;
     }
     for (i = 0; i < 15; i++) {
-        Hu3DModelCameraSet(object->model[i], v);
+        Hu3DModelCameraSet(object->model[i], cam);
     }
-    m254_minigame->unk1A4.unk00[3]++;
-    m254_SetFunc(3, 5, -1, object, func_8010A174_motor_rooter, 0, 0);
-    object->func = func_80106B7C_motor_rooter;
+    m254_minigame->work.count[3]++;
+    m254_SetFunc(3, 5, -1, object, m254_UpdateItemPickups, 0, 0);
+    object->func = m254_UpdateItems;
 }
 
-void func_80106B7C_motor_rooter(omObjData *arg0) {
+// Every frame: run the item functions.
+void m254_UpdateItems(omObjData *object) {
     m254_UpdateFuncGroup(3);
-    m254_SyncWithModel(arg0);
+    m254_SyncWithModel(object);
 }
 
 typedef struct MotorSetupSlot {
     /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 pad;
+    /* 0x04 */ s16 padId;
     /* 0x06 */ char unk06[2];
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ f32 unk0C;
+    /* 0x08 */ s32 flags;
+    /* 0x0C */ f32 dist;
     /* 0x10 */ char unk10[4];
-    /* 0x14 */ u8 unk14;
+    /* 0x14 */ u8 boostLevel;
     /* 0x15 */ char unk15;
-    /* 0x16 */ s16 unk16;
+    /* 0x16 */ s16 lane;
     /* 0x18 */ char unk18[0x74];
 } MotorSetupSlot;
 typedef struct MotorSetupData {
     /* 0x00 */ char unk00[0x57];
     /* 0x57 */ s8 pad;
 } MotorSetupData;
-void func_801070CC_motor_rooter(omObjData *);
-void func_8010ABC4_motor_rooter(FuncContext *ctx);
-void func_8010BB78_motor_rooter(FuncContext *ctx);
-void func_8010BCD0_motor_rooter(FuncContext *ctx);
-void func_8010BDE4_motor_rooter(D_801137C8_motor_rooter_Struct *arg0, s16 arg1, u8 arg2);
+void m254_UpdatePlayer(omObjData *);
+void m254_CheckSteerInput(FuncContext *ctx);
+void m254_UpdateBoost(FuncContext *ctx);
+void m254_UpdatePlayerAnimation(FuncContext *ctx);
+void m254_SetPlayerMotion(m254_Player *player, s16 motion, u8 update);
 
-void func_80106BAC_motor_rooter(omObjData *object) {
-    s32 tbl[2];
-    s32 k;
+// Load a player's character, vehicle and shadow and add the player's functions.
+void m254_InitPlayer(omObjData *object) {
+    s32 vehicleFiles[2];
+    s32 modelAttr;
     s16 chr;
-    s32 m0;
-    s32 m2;
+    s32 charFile;
+    s32 charFile2;
     MotorSetupData *data;
     s16 i;
-    s16 v;
+    s16 cam;
 
-    tbl[0] = 0;
-    tbl[1] = 1;
-    k = 0x289;
+    vehicleFiles[0] = 0;
+    vehicleFiles[1] = 1;
+    modelAttr = 0x289;
     object->work[0] = D_800EC280_minigame;
     object->work[1] = m254_playerId[D_800EC280_minigame];
     chr = GwPlayer[object->work[1]].chr;
-    m0 = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
-    m2 = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
-    MgPlayerCreate(object, m0, m2, object->work[1], k, 0x299);
+    charFile = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
+    charFile2 = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
+    MgPlayerCreate(object, charFile, charFile2, object->work[1], modelAttr, 0x299);
     Hu3DModelAttrChange(object->model[1], 4, 4);
     Hu3DModelScaleSet(object->model[1], 0.2f, 0.2f, 0.2f);
-    object->model[9] = ModelRead3(tbl[object->work[0]] | 0x570000, 0x299);
+    object->model[9] = ModelRead3(vehicleFiles[object->work[0]] | 0x570000, 0x299);
     Hu3DModelAttrChange(object->model[9], 4, 0);
     object->model[10] = ModelRead3(9, 0x99);
     Hu3DModelScaleSet(object->model[10], 0.4f, 0.4f, 0.4f);
@@ -594,27 +534,28 @@ void func_80106BAC_motor_rooter(omObjData *object) {
     Hu3DModelPosSet(object->model[9], 0.0f, 0.0f, 200.0f);
     Hu3DModelRotSet(object->model[9], 0.0f, 180.0f, 0.0f);
     Hu3DModelAttrChange(object->model[10], 4, 4);
-    func_8010BDE4_motor_rooter(&D_801137C8_motor_rooter[object->work[0]], 0x26, 1);
+    m254_SetPlayerMotion(&m254_players[object->work[0]], 0x26, 1);
     D_800EC280_minigame++;
     data = object->data;
-    ((MotorSetupSlot *)D_801137C8_motor_rooter)[object->work[0]].unk08 = 1;
-    ((MotorSetupSlot *)D_801137C8_motor_rooter)[object->work[0]].pad = data->pad;
-    ((MotorSetupSlot *)D_801137C8_motor_rooter)[object->work[0]].unk16 = 0;
-    ((MotorSetupSlot *)D_801137C8_motor_rooter)[object->work[0]].unk14 = 1;
-    v = 2;
+    ((MotorSetupSlot *)m254_players)[object->work[0]].flags = 1;
+    ((MotorSetupSlot *)m254_players)[object->work[0]].padId = data->pad;
+    ((MotorSetupSlot *)m254_players)[object->work[0]].lane = 0;
+    ((MotorSetupSlot *)m254_players)[object->work[0]].boostLevel = 1;
+    cam = 2;
     if (object->work[0] == 0) {
-        v = 1;
+        cam = 1;
     }
     for (i = 0; i < 11; i++) {
-        Hu3DModelCameraSet(object->model[i], v);
+        Hu3DModelCameraSet(object->model[i], cam);
     }
-    m254_SetFunc(object->work[0] + 4, 5, -1, &D_801137C8_motor_rooter[object->work[0]], func_8010ABC4_motor_rooter, 0, 0);
-    m254_SetFunc(object->work[0] + 4, 9, -1, &D_801137C8_motor_rooter[object->work[0]], func_8010BCD0_motor_rooter, 0, 0);
-    m254_SetFunc(object->work[0] + 4, 4, -1, &D_801137C8_motor_rooter[object->work[0]], func_8010BB78_motor_rooter, 0, 0);
-    object->func = func_801070CC_motor_rooter;
+    m254_SetFunc(object->work[0] + 4, 5, -1, &m254_players[object->work[0]], m254_CheckSteerInput, 0, 0);
+    m254_SetFunc(object->work[0] + 4, 9, -1, &m254_players[object->work[0]], m254_UpdatePlayerAnimation, 0, 0);
+    m254_SetFunc(object->work[0] + 4, 4, -1, &m254_players[object->work[0]], m254_UpdateBoost, 0, 0);
+    object->func = m254_UpdatePlayer;
 }
 
-void func_801070CC_motor_rooter(omObjData *obj) {
+// Every frame: run a player's functions.
+void m254_UpdatePlayer(omObjData *obj) {
     m254_UpdateFuncGroup(obj->work[0] + 4);
     MgPlayerMotionUpdate(obj);
     if (obj->rot.x >= 360.0f) {
@@ -640,16 +581,17 @@ void func_801070CC_motor_rooter(omObjData *obj) {
 typedef struct MotorNameFiles {
     /* 0x00 */ s32 file[8];
 } MotorNameFiles;
-extern MotorNameFiles D_80113634_motor_rooter;
-void func_801076AC_motor_rooter(void);
+extern MotorNameFiles m254_mapIconFiles;
+void m254_UpdateHud(void);
 
-void func_80107210_motor_rooter(omObjData *object) {
-    MotorNameFiles tbl = D_80113634_motor_rooter;
+// Set up one side's boost gauge, progress bar and wall marks.
+void m254_InitHud(omObjData *object) {
+    MotorNameFiles files = m254_mapIconFiles;
     s16 spr;
     s16 i;
     f32 y;
 
-    object->work[0] = m254_minigame->unk1A4.unk00[2];
+    object->work[0] = m254_minigame->work.count[2];
     object->work[1] = m254_playerId[object->work[0]];
     m254_SetSpriteDispOn(m254_SetSprite(0xFFFF, 0x57, 7, 0, 0), 160, 120);
     for (i = 0; i < 5; i++) {
@@ -661,33 +603,34 @@ void func_80107210_motor_rooter(omObjData *object) {
         }
     }
     for (i = 0; i < 5; i++) {
-        spr = D_801137C8_motor_rooter[object->work[0]].unk1E[i] = m254_SetSprite(0xFFF, 0x21, 0x19, 0, 0x1000);
+        spr = m254_players[object->work[0]].gaugeSprites[i] = m254_SetSprite(0xFFF, 0x21, 0x19, 0, 0x1000);
         if (object->work[0] == 0) {
             m254_SetSpriteDispOn(spr, (s16)(i * 10 + 35), 25);
         } else {
             m254_SetSpriteDispOn(spr, (s16)(285 - (4 - i) * 10), 25);
         }
         if (i == 0) {
-            D_801137E0_motor_rooter[spr].unk06 = 255;
+            m254_sprites[spr].alpha = 255;
         } else {
-            D_801137E0_motor_rooter[spr].unk06 = 0;
+            m254_sprites[spr].alpha = 0;
         }
-        HuSprAlphaSet(D_801137E0_motor_rooter[spr].unk01, 0, (u8)D_801137E0_motor_rooter[spr].unk06);
-        D_801137C8_motor_rooter[object->work[0]].unk28[i] = 0;
+        HuSprAlphaSet(m254_sprites[spr].groupId, 0, (u8)m254_sprites[spr].alpha);
+        m254_players[object->work[0]].gaugeFade[i] = 0;
     }
-    D_801137C8_motor_rooter[object->work[0]].unk4A = spr = m254_SetSprite(0xFFF, 0x21, tbl.file[GwPlayer[m254_playerId[object->work[0]]].chr], 0, 0);
+    m254_players[object->work[0]].mapIconSprite = spr = m254_SetSprite(0xFFF, 0x21, files.file[GwPlayer[m254_playerId[object->work[0]]].chr], 0, 0);
     m254_SetSpriteDispOn(spr, (s16)(object->work[0] * 16 + 152), 220);
-    for (i = 0; i < (s16)D_801137D2_motor_rooter; i++) {
-        y = 220 - (s16)((D_801137C0_motor_rooter[m254_minigame->views[object->work[0]].unk4C[i]].dist / m254_minigame->unk08) * 180.0f);
+    for (i = 0; i < (s16)m254_wallCount; i++) {
+        y = 220 - (s16)((m254_path[m254_minigame->views[object->work[0]].wallPos[i]].dist / m254_minigame->finishDist) * 180.0f);
         spr = m254_SetSprite(0xEFFF, 0x57, 0x11, 0, 0);
         m254_SetSpriteDispOn(spr, (s16)(object->work[0] * 16 + 152), (s16)y);
     }
-    m254_minigame->unk1A4.unk00[2]++;
-    object->func = (void (*)(omObjData *))func_801076AC_motor_rooter;
+    m254_minigame->work.count[2]++;
+    object->func = (void (*)(omObjData *))m254_UpdateHud;
 }
 
-void func_801076AC_motor_rooter(void) {
-    D_801137C8_motor_rooter_Struct *player = D_801137C8_motor_rooter;
+// Fade or flash the boost gauges and move the progress bar icons.
+void m254_UpdateHud(void) {
+    m254_Player *player = m254_players;
     MotorSprite *sprite;
     s16 busy;
     s16 i;
@@ -697,88 +640,89 @@ void func_801076AC_motor_rooter(void) {
     for (i = 0; i < 2; i++, player++) {
         busy = FALSE;
         for (j = 0; j < 5; j++) {
-            if (player->unk28[j] != 0) {
+            if (player->gaugeFade[j] != 0) {
                 busy = TRUE;
             }
         }
-        if (!busy && player->unk14 == 5) {
-            if (D_80113468_motor_rooter[i] == 0) {
+        if (!busy && player->boostLevel == 5) {
+            if (m254_gaugeFlashOn[i] == 0) {
                 for (j = 0; j < 5; j++) {
-                    sprite = &D_801137E0_motor_rooter[player->unk1E[j]];
-                    HuSprAlphaSet(sprite->unk01, 0, 0);
+                    sprite = &m254_sprites[player->gaugeSprites[j]];
+                    HuSprAlphaSet(sprite->groupId, 0, 0);
                 }
-                if (++D_8011346C_motor_rooter[i] >= 3) {
-                    D_8011346C_motor_rooter[i] = 0;
-                    D_80113468_motor_rooter[i] = 1;
+                if (++m254_gaugeFlashTimer[i] >= 3) {
+                    m254_gaugeFlashTimer[i] = 0;
+                    m254_gaugeFlashOn[i] = 1;
                 }
             } else {
                 for (j = 0; j < 5; j++) {
-                    sprite = &D_801137E0_motor_rooter[player->unk1E[j]];
-                    HuSprAlphaSet(sprite->unk01, 0, 0xFF);
+                    sprite = &m254_sprites[player->gaugeSprites[j]];
+                    HuSprAlphaSet(sprite->groupId, 0, 0xFF);
                 }
-                if (++D_8011346C_motor_rooter[i] >= 3) {
-                    D_8011346C_motor_rooter[i] = 0;
-                    D_80113468_motor_rooter[i] = 0;
+                if (++m254_gaugeFlashTimer[i] >= 3) {
+                    m254_gaugeFlashTimer[i] = 0;
+                    m254_gaugeFlashOn[i] = 0;
                 }
             }
         } else {
             for (j = 0; j < 5; j++) {
-                sprite = &D_801137E0_motor_rooter[player->unk1E[j]];
-                if (player->unk28[j] == 0) {
-                    HuSprAlphaSet(sprite->unk01, 0, (u8)sprite->unk06);
-                } else if (player->unk28[j] == 1) {
-                    sprite->unk06 += 10;
-                    if (sprite->unk06 >= 0xFF) {
-                        sprite->unk06 = 0xFF;
-                        player->unk28[j] = 0;
+                sprite = &m254_sprites[player->gaugeSprites[j]];
+                if (player->gaugeFade[j] == 0) {
+                    HuSprAlphaSet(sprite->groupId, 0, (u8)sprite->alpha);
+                } else if (player->gaugeFade[j] == 1) {
+                    sprite->alpha += 10;
+                    if (sprite->alpha >= 0xFF) {
+                        sprite->alpha = 0xFF;
+                        player->gaugeFade[j] = 0;
                     }
-                    HuSprAlphaSet(sprite->unk01, 0, (u8)sprite->unk06);
+                    HuSprAlphaSet(sprite->groupId, 0, (u8)sprite->alpha);
                 } else {
-                    sprite->unk06 -= 10;
-                    if (sprite->unk06 <= 0) {
-                        sprite->unk06 = 0;
-                        player->unk28[j] = 0;
+                    sprite->alpha -= 10;
+                    if (sprite->alpha <= 0) {
+                        sprite->alpha = 0;
+                        player->gaugeFade[j] = 0;
                     }
-                    HuSprAlphaSet(sprite->unk01, 0, (u8)sprite->unk06);
+                    HuSprAlphaSet(sprite->groupId, 0, (u8)sprite->alpha);
                 }
             }
         }
-        if (!(player->unk08 & 0x40)) {
-            y = 0xDC - (s32)((player->unk0C / m254_minigame->unk08) * 180.0f);
+        if (!(player->flags & 0x40)) {
+            y = 0xDC - (s32)((player->dist / m254_minigame->finishDist) * 180.0f);
             x = i * 16 + 0x98;
-            m254_SetSpriteDispOn(player->unk4A, x, y);
+            m254_SetSpriteDispOn(player->mapIconSprite, x, y);
         }
     }
 }
 
-extern u8 D_80113470_motor_rooter[];
+extern u8 m254_effectColor[];
 s16 espFileLoad(s32);
 void *HuSprResGet(s16);
-void func_80107D50_motor_rooter(omObjData *);
-s16 func_8010EFF8_motor_rooter(void *, f32);
-s16 func_8010FC10_motor_rooter(void *, void *);
+void m254_UpdateEffects(omObjData *);
+s16 m254_CreateFrameBillModel(void *, f32);
+s16 m254_CreateTintBillModel(void *, void *);
 
-void func_801079E8_motor_rooter(omObjData *object) {
+// Load one side's effect billboards, hidden.
+void m254_InitEffects(omObjData *object) {
     s16 cam;
     s16 spr;
     s16 i;
 
-    object->work[0] = m254_minigame->unk1A4.unk00[6];
+    object->work[0] = m254_minigame->work.count[6];
     for (i = 0; i < 4; i++) {
-        m254_minigame->views[object->work[0]].unkB0[i] = spr = espFileLoad(0x570010);
-        object->model[i] = func_8010FC10_motor_rooter(HuSprResGet(spr), D_80113470_motor_rooter);
+        m254_minigame->views[object->work[0]].effectSprites[i] = spr = espFileLoad(0x570010);
+        object->model[i] = m254_CreateTintBillModel(HuSprResGet(spr), m254_effectColor);
         Hu3DModelScaleSet(object->model[i], 2.0f, 2.0f, 1.0f);
         Hu3DModelAttrChange(object->model[i], 4, 4);
-        m254_minigame->views[object->work[0]].unkBA[i] = 0;
-        m254_minigame->views[object->work[0]].unkC4[i] = ((rand8() << 8) | rand8()) % 11;
-        m254_minigame->views[object->work[0]].unkC8[i] = 0;
+        m254_minigame->views[object->work[0]].effectFrames[i] = 0;
+        m254_minigame->views[object->work[0]].burstDelay[i] = ((rand8() << 8) | rand8()) % 11;
+        m254_minigame->views[object->work[0]].burstRepeat[i] = 0;
     }
-    m254_minigame->views[object->work[0]].unkD4 = 0;
-    m254_minigame->views[object->work[0]].unkB0[i] = spr = espFileLoad(0x57000F);
-    object->model[i] = func_8010EFF8_motor_rooter(HuSprResGet(spr), 1.0f);
+    m254_minigame->views[object->work[0]].burstDoneCount = 0;
+    m254_minigame->views[object->work[0]].effectSprites[i] = spr = espFileLoad(0x57000F);
+    object->model[i] = m254_CreateFrameBillModel(HuSprResGet(spr), 1.0f);
     Hu3DModelScaleSet(object->model[i], 1.5f, 1.5f, 1.0f);
     Hu3DModelAttrChange(object->model[i], 4, 4);
-    m254_minigame->views[object->work[0]].unkBA[i] = 0;
+    m254_minigame->views[object->work[0]].effectFrames[i] = 0;
     m254_SyncWithModel(object);
     cam = 2;
     if (object->work[0] == 0) {
@@ -787,109 +731,112 @@ void func_801079E8_motor_rooter(omObjData *object) {
     for (i = 0; i < 5; i++) {
         Hu3DModelCameraSet(object->model[i], cam);
     }
-    m254_minigame->unk1A4.unk00[6]++;
-    object->func = func_80107D50_motor_rooter;
+    m254_minigame->work.count[6]++;
+    object->func = m254_UpdateEffects;
 }
 
-void func_8010CB2C_motor_rooter(omObjData *, s16, s16);
-void func_801108CC_motor_rooter(u16, void *, u16, u8 *);
+void m254_PlaceEffect(omObjData *, s16, s16);
+void m254_BillModelFrameColorSet(u16, void *, u16, u8 *);
 
-void func_80107D50_motor_rooter(omObjData *object) {
+// Play the pickup, hit and ending effects asked for in the player's effect flags.
+void m254_UpdateEffects(omObjData *object) {
     s16 id = object->work[0];
     PlayerView *view = &m254_minigame->views[id];
-    D_801137C8_motor_rooter_Struct *player = &D_801137C8_motor_rooter[id];
+    m254_Player *player = &m254_players[id];
     s16 i = 0;
     s16 j;
 
-    if (player->unk10 == 0.0f) {
+    if (player->speed == 0.0f) {
         for (i = 0; i < 5; i++) {
             Hu3DModelAttrChange(object->model[i], 4, 4);
         }
         return;
     }
-    if (player->unk78 & 4) {
+    if (player->effectFlags & 4) {
         for (i = 0; i < 4; i++) {
-            if (view->unkC4[i] != 99 && ++m254_minigame->unk1A4.unk00[id * 4 + i] > view->unkC4[i]) {
+            if (view->burstDelay[i] != 99 && ++m254_minigame->work.count[id * 4 + i] > view->burstDelay[i]) {
                 Hu3DModelAttrChange(object->model[i], 4, 0);
-                func_8010CB2C_motor_rooter(object, 4, i);
-                func_801108CC_motor_rooter(object->model[i], HuSprResGet(view->unkB0[i]), view->unkBA[i], D_80113470_motor_rooter);
-                if (++view->unkBA[i] >= 15) {
-                    if (view->unkC8[i] == 0) {
-                        view->unkC8[i] = 1;
-                        view->unkBA[i] = 0;
+                m254_PlaceEffect(object, 4, i);
+                m254_BillModelFrameColorSet(object->model[i], HuSprResGet(view->effectSprites[i]), view->effectFrames[i], m254_effectColor);
+                if (++view->effectFrames[i] >= 15) {
+                    if (view->burstRepeat[i] == 0) {
+                        view->burstRepeat[i] = 1;
+                        view->effectFrames[i] = 0;
                     } else {
                         Hu3DModelAttrChange(object->model[i], 4, 4);
-                        m254_minigame->unk1A4.unk00[id * 4 + i] = 0;
-                        view->unkC4[i] = 99;
-                        view->unkBA[i] = 0;
-                        if (++view->unkD4 >= 4) {
+                        m254_minigame->work.count[id * 4 + i] = 0;
+                        view->burstDelay[i] = 99;
+                        view->effectFrames[i] = 0;
+                        if (++view->burstDoneCount >= 4) {
                             for (j = 0; j < 4; j++) {
-                                view->unkC8[j] = 0;
-                                view->unkC4[j] = rand16() % 11;
+                                view->burstRepeat[j] = 0;
+                                view->burstDelay[j] = rand16() % 11;
                             }
-                            player->unk78 &= ~4;
+                            player->effectFlags &= ~4;
                         }
                     }
                 }
             }
         }
-    } else if (player->unk78 & 1) {
+    } else if (player->effectFlags & 1) {
         Hu3DModelAttrChange(object->model[0], 4, 0);
-        func_8010CB2C_motor_rooter(object, 1, 0);
-        func_801108CC_motor_rooter(object->model[0], HuSprResGet(view->unkB0[0]), view->unkBA[0], D_80113470_motor_rooter);
-        if (++view->unkBA[0] >= 15) {
+        m254_PlaceEffect(object, 1, 0);
+        m254_BillModelFrameColorSet(object->model[0], HuSprResGet(view->effectSprites[0]), view->effectFrames[0], m254_effectColor);
+        if (++view->effectFrames[0] >= 15) {
             Hu3DModelAttrChange(object->model[0], 4, 4);
-            player->unk78 &= ~1;
-            view->unkBA[0] = 0;
+            player->effectFlags &= ~1;
+            view->effectFrames[0] = 0;
         }
     }
-    if (player->unk78 & 2) {
+    if (player->effectFlags & 2) {
         Hu3DModelAttrChange(object->model[4], 4, 0);
-        func_8010CB2C_motor_rooter(object, 2, 4);
-        func_801107FC_motor_rooter(object->model[4], HuSprResGet(view->unkB0[4]), view->unkBA[4]);
-        if (++m254_minigame->unk1A4.unk10[object->work[0]] >= 2) {
-            m254_minigame->unk1A4.unk10[object->work[0]] = 0;
-            if (++view->unkBA[4] >= 5) {
+        m254_PlaceEffect(object, 2, 4);
+        m254_BillModelFrameSet(object->model[4], HuSprResGet(view->effectSprites[4]), view->effectFrames[4]);
+        if (++m254_minigame->work.effectTimer[object->work[0]] >= 2) {
+            m254_minigame->work.effectTimer[object->work[0]] = 0;
+            if (++view->effectFrames[4] >= 5) {
                 Hu3DModelAttrChange(object->model[4], 4, 4);
-                player->unk78 &= ~2;
-                view->unkBA[4] = 0;
+                player->effectFlags &= ~2;
+                view->effectFrames[4] = 0;
             }
         }
     }
     m254_SyncWithModel(object);
 }
 
+// Start both cameras at the beginning of the course.
 void m254_InitCamera(FuncContext *ctx) {
     s16 i;
 
     for (i = 0; i < 2; i++) {
         CZoomM[i] = 100.0f;
-        CenterM[i].x = D_801137C0_motor_rooter->center.x;
-        CenterM[i].y = D_801137C0_motor_rooter->center.y;
-        CenterM[i].z = D_801137C0_motor_rooter->center.z;
-        CRotM[i].x = D_801137C0_motor_rooter->rot.x - 180.0f;
-        CRotM[i].y = D_801137C0_motor_rooter->rot.y;
-        CRotM[i].z = D_801137C0_motor_rooter->rot.z;
+        CenterM[i].x = m254_path->center.x;
+        CenterM[i].y = m254_path->center.y;
+        CenterM[i].z = m254_path->center.z;
+        CRotM[i].x = m254_path->rot.x - 180.0f;
+        CRotM[i].y = m254_path->rot.y;
+        CRotM[i].z = m254_path->rot.z;
     }
     m254_ResetFunc(FGRP_CAMERA, ctx);
-    m254_SetFunc(FGRP_CAMERA, 0, -1, NULL, func_801082E0_motor_rooter, 0, FALSE);
+    m254_SetFunc(FGRP_CAMERA, 0, -1, NULL, m254_UpdateCameraFollow, 0, FALSE);
 }
 
-void func_801082E0_motor_rooter(FuncContext *ctx) {
+// Move each camera along the path with its player.
+void m254_UpdateCameraFollow(FuncContext *ctx) {
     PlayerView *view;
-    D_801137C8_motor_rooter_Struct *var_s1;
+    m254_Player *player;
     MotorPathPose pose;
-    s16 temp_v0;
+    s16 pathIndex;
     s16 i;
 
     view = m254_minigame->views;
-    var_s1 = D_801137C8_motor_rooter;
-    for (i = 0; i < 2; i++, var_s1++, view++) {
-        if (var_s1->unk08 & 0x80) {
+    player = m254_players;
+    for (i = 0; i < 2; i++, player++, view++) {
+        if (player->flags & 0x80) {
             continue;
         }
-        temp_v0 = func_8010D03C_motor_rooter(var_s1->unk0C);
-        pose = func_8010D0AC_motor_rooter(temp_v0, var_s1->unk0C);
+        pathIndex = m254_GetPathIndex(player->dist);
+        pose = m254_GetPathPose(pathIndex, player->dist);
         CenterM[i].x = pose.pos.x;
         CenterM[i].y = pose.pos.y;
         CenterM[i].z = pose.pos.z;
@@ -906,55 +853,57 @@ void func_801082E0_motor_rooter(FuncContext *ctx) {
         } else if (CRotM[i].y < 0.0f) {
             CRotM[i].y += 360.0f;
         }
-        var_s1->unk1C = temp_v0 + 1;
-        view->unk8A = temp_v0;
+        player->pathIndex = pathIndex + 1;
+        view->camPathIndex = pathIndex;
     }
 }
 
-void func_80108514_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *object = player->unk00;
+// Swing the winner's camera ahead to look at them.
+void m254_ExecCameraToWinner(FuncContext *ctx) {
+    m254_Player *player = ctx->data;
+    omObjData *object = player->object;
     s16 view = object->work[0];
     MotorPathPose pose;
     f32 t;
     s32 motion;
 
     if (ctx->state == 0) {
-        pose = func_8010D0AC_motor_rooter(func_8010D03C_motor_rooter(player->unk0C + D_80113658_motor_rooter), player->unk0C + D_80113658_motor_rooter);
+        pose = m254_GetPathPose(m254_GetPathIndex(player->dist + m254_winCameraLead), player->dist + m254_winCameraLead);
         ctx->work.f32[0] = pose.pos.x;
         ctx->work.f32[1] = pose.pos.y - 30.0;
         ctx->work.f32[2] = pose.pos.z;
-        player->unk58.x = CenterM[view].x;
-        player->unk58.y = CenterM[view].y;
-        player->unk58.z = CenterM[view].z;
+        player->startPos.x = CenterM[view].x;
+        player->startPos.y = CenterM[view].y;
+        player->startPos.z = CenterM[view].z;
         ctx->work.s8[0] = ctx->work.s8[1] = ctx->work.s8[2] = 0;
         ctx->state = 1;
     }
     t = ctx->work.s8[0] / 30.0f;
     t = sindf(t * 90.0f);
     t = (t > 1.0f) ? 1.0f : t;
-    CenterM[view].x = (ctx->work.f32[0] - player->unk58.x) * t + player->unk58.x;
-    CenterM[view].y = (ctx->work.f32[1] - player->unk58.y) * t + player->unk58.y;
-    CenterM[view].z = (ctx->work.f32[2] - player->unk58.z) * t + player->unk58.z;
+    CenterM[view].x = (ctx->work.f32[0] - player->startPos.x) * t + player->startPos.x;
+    CenterM[view].y = (ctx->work.f32[1] - player->startPos.y) * t + player->startPos.y;
+    CenterM[view].z = (ctx->work.f32[2] - player->startPos.z) * t + player->startPos.z;
     ctx->work.s8[0]++;
     if (ctx->work.s8[0] > 30) {
-        motion = D_80113474_motor_rooter[GwPlayer[m254_playerId[object->work[0]]].chr];
+        motion = m254_winFaceAnimFiles[GwPlayer[m254_playerId[object->work[0]]].chr];
         HuCharTexAnimLoad(object->model[0], 2, GwPlayer[m254_playerId[object->work[0]]].chr, motion);
-        func_8010BDE4_motor_rooter(player, 0xD, 1);
+        m254_SetPlayerMotion(player, 0xD, 1);
         m254_ResetFunc(0, ctx);
-        m254_SetFunc(1, 0, -1, player, func_80108E6C_motor_rooter, 0, FALSE);
+        m254_SetFunc(1, 0, -1, player, m254_ExecWinner, 0, FALSE);
     }
 }
 
-void func_801087C0_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = D_801137C8_motor_rooter;
+// When a player reaches the finish, pick the winner (at random on a tie) and start both endings.
+void m254_CheckCourseEnd(FuncContext *ctx) {
+    m254_Player *player = m254_players;
     s16 count = 0;
     s16 reached[2] = { -1, -1 };
     s16 i;
     s16 loser;
 
     for (i = 0; i < 2; i++, player++) {
-        if (!(player->unk08 & 0x40) && player->unk1C == D_801137CC_motor_rooter) {
+        if (!(player->flags & 0x40) && player->pathIndex == m254_finishIndex) {
             reached[count] = i;
             count++;
         }
@@ -966,42 +915,43 @@ void func_801087C0_motor_rooter(FuncContext *ctx) {
             i = reached[0];
         }
         loser = i == 0;
-        D_801137C8_motor_rooter[i].unk08 |= 0x50;
-        D_801137C8_motor_rooter[loser].unk08 |= 0x41;
+        m254_players[i].flags |= 0x50;
+        m254_players[loser].flags |= 0x41;
         HuAudSeqFadeOut(120);
         GMesCreate(0x11);
         GMesTimerEnd();
-        m254_minigame->unk1A4.unk20 = 99.0f;
-        m254_SetFunc(D_801137C8_motor_rooter[i].unk00->work[0] + 4, 5, -1, &D_801137C8_motor_rooter[i], func_8010C084_motor_rooter, 0, 0);
-        m254_SetFunc(D_801137C8_motor_rooter[loser].unk00->work[0] + 4, 5, -1, &D_801137C8_motor_rooter[loser], func_8010C824_motor_rooter, 0, 0);
+        m254_minigame->work.timerStop = 99.0f;
+        m254_SetFunc(m254_players[i].object->work[0] + 4, 5, -1, &m254_players[i], m254_ExecWinnerFinish, 0, 0);
+        m254_SetFunc(m254_players[loser].object->work[0] + 4, 5, -1, &m254_players[loser], m254_ExecSpinOut, 0, 0);
         m254_ResetFunc(1, ctx);
     }
 }
 
-void func_80108FDC_motor_rooter(FuncContext *ctx);
-void func_8010C824_motor_rooter(FuncContext *ctx);
+void m254_ExecDraw(FuncContext *ctx);
+void m254_ExecSpinOut(FuncContext *ctx);
 
-void func_801089B8_motor_rooter(FuncContext *ctx) {
+// Count down 60 seconds. If time runs out, both players spin out.
+void m254_ExecTimer(FuncContext *ctx) {
     s16 i;
 
     switch (ctx->state) {
         case 0:
-            m254_minigame->unk10 = 1800.0f;
-            GMesCreate(0x1A, m254_minigame->unk10 / 30.0f, 0xA0, 0x1C);
-            GMesTimerValueSet((m254_minigame->unk10 + 29.0f) / 30.0f);
+            m254_minigame->timeLeft = 1800.0f;
+            GMesCreate(0x1A, m254_minigame->timeLeft / 30.0f, 0xA0, 0x1C);
+            GMesTimerValueSet((m254_minigame->timeLeft + 29.0f) / 30.0f);
             ctx->state = 1;
             break;
         case 1:
-            if (m254_minigame->unk1A4.unk20 != 99.0f) {
-                m254_minigame->unk10 -= 1.0f;
-                GMesTimerValueSet((m254_minigame->unk10 + 29.0f) * (1.0f / 30.0f));
-                if (m254_minigame->unk10 < 0.0f) {
+            if (m254_minigame->work.timerStop != 99.0f) {
+                m254_minigame->timeLeft -= 1.0f;
+                GMesTimerValueSet((m254_minigame->timeLeft + 29.0f) * (1.0f / 30.0f));
+                if (m254_minigame->timeLeft < 0.0f) {
                     GMesTimerEnd();
                     m254_ResetFunc(1, ctx);
-                    m254_SetFunc(1, 0, -1, NULL, func_80108FDC_motor_rooter, 0, FALSE);
+                    m254_SetFunc(1, 0, -1, NULL, m254_ExecDraw, 0, FALSE);
                     for (i = 0; i < 2; i++) {
-                        D_801137C8_motor_rooter[i].unk08 |= 0x41;
-                        m254_SetFunc(D_801137C8_motor_rooter[i].unk00->work[0] + 4, 5, -1, &D_801137C8_motor_rooter[i], func_8010C824_motor_rooter, 0, FALSE);
+                        m254_players[i].flags |= 0x41;
+                        m254_SetFunc(m254_players[i].object->work[0] + 4, 5, -1, &m254_players[i], m254_ExecSpinOut, 0, FALSE);
                     }
                 }
             }
@@ -1009,8 +959,9 @@ void func_801089B8_motor_rooter(FuncContext *ctx) {
     }
 }
 
-void func_80108BF0_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = D_801137C8_motor_rooter;
+// Bring the players in, show START and give them control.
+void m254_ExecMinigameStart(FuncContext *ctx) {
+    m254_Player *player = m254_players;
     s16 i;
 
     if (ctx->state == 0) {
@@ -1020,7 +971,7 @@ void func_80108BF0_motor_rooter(FuncContext *ctx) {
     switch (++ctx->work.s16[0]) {
         case 10:
             for (i = 0; i < 2; i++, player++) {
-                m254_SetFunc(i + 4, 0, -1, player, func_8010BDF0_motor_rooter, 0, FALSE);
+                m254_SetFunc(i + 4, 0, -1, player, m254_ExecEntrance, 0, FALSE);
             }
             break;
         case 110:
@@ -1029,41 +980,42 @@ void func_80108BF0_motor_rooter(FuncContext *ctx) {
             HuAudSeqPlay(0x37);
             break;
         case 130:
-            D_80113494_motor_rooter = 1;
+            m254_startDelayDone = 1;
             break;
         default:
-            if (D_80113494_motor_rooter != 0 && GMesStatGet() == 2) {
-                m254_SetFunc(1, 0, -1, NULL, func_801089B8_motor_rooter, 0, FALSE);
+            if (m254_startDelayDone != 0 && GMesStatGet() == 2) {
+                m254_SetFunc(1, 0, -1, NULL, m254_ExecTimer, 0, FALSE);
                 for (i = 0; i < 2; i++, player++) {
-                    player->unk08 = (player->unk08 & ~1) | 0x120;
-                    player->unk10 = 1.0f;
-                    player->unk4C = 0;
+                    player->flags = (player->flags & ~1) | 0x120;
+                    player->speed = 1.0f;
+                    player->boostTimer = 0;
                     if (GwPlayer[m254_playerId[i]].stat & 1) {
-                        player->unk06 = 1;
-                        m254_SetFunc(i + 4, 0, -1, player, func_8010A440_motor_rooter, 0, FALSE);
+                        player->isCpu = 1;
+                        m254_SetFunc(i + 4, 0, -1, player, m254_UpdateComInput, 0, FALSE);
                     } else {
-                        player->unk06 = 0;
+                        player->isCpu = 0;
                     }
                 }
                 m254_ResetFunc(1, ctx);
-                m254_SetFunc(1, 1, -1, NULL, func_801087C0_motor_rooter, 0, FALSE);
+                m254_SetFunc(1, 1, -1, NULL, m254_CheckCourseEnd, 0, FALSE);
             }
             break;
     }
 }
 
-void func_80108E6C_motor_rooter(FuncContext *ctx) {
-    omObjData *object = ((D_801137C8_motor_rooter_Struct *)ctx->data)->unk00;
+// Show the win message and give the winner 10 coins, then leave.
+void m254_ExecWinner(FuncContext *ctx) {
+    omObjData *object = ((m254_Player *)ctx->data)->object;
     s16 count;
 
-    if (D_80113496_motor_rooter >= 2) {
+    if (m254_winState >= 2) {
         if (GMesStatGet() == 0) {
-            D_80113496_motor_rooter = 3;
+            m254_winState = 3;
         }
-        if (D_80113496_motor_rooter == 3) {
+        if (m254_winState == 3) {
             if (++ctx->work.s16[0] >= 15) {
                 m254_ResetFunc(1, ctx);
-                m254_SetFunc(1, 0, -1, NULL, (void (*)(FuncContext *))func_80109134_motor_rooter, 0, TRUE);
+                m254_SetFunc(1, 0, -1, NULL, (void (*)(FuncContext *))m254_ExitOnWipeOut, 0, TRUE);
             }
         }
     } else {
@@ -1075,25 +1027,26 @@ void func_80108E6C_motor_rooter(FuncContext *ctx) {
         }
         if (GMesStatGet() != 0) {
             ctx->work.s16[0] = 0;
-            D_80113496_motor_rooter = 2;
+            m254_winState = 2;
         }
     }
 }
 
-void func_80108FDC_motor_rooter(FuncContext *ctx) {
+// Show the finish and draw messages, then leave.
+void m254_ExecDraw(FuncContext *ctx) {
     s16 count;
 
-    if (D_80113498_motor_rooter >= 2) {
+    if (m254_drawState >= 2) {
         if (GMesStatGet() == 0) {
-            D_80113498_motor_rooter = 3;
+            m254_drawState = 3;
         }
-        if (D_80113498_motor_rooter == 3) {
+        if (m254_drawState == 3) {
             if (++ctx->work.s16[0] >= 15) {
                 m254_ResetFunc(1, ctx);
-                m254_SetFunc(1, 0, -1, NULL, (void (*)(FuncContext *))func_80109134_motor_rooter, 0, TRUE);
+                m254_SetFunc(1, 0, -1, NULL, (void (*)(FuncContext *))m254_ExitOnWipeOut, 0, TRUE);
             }
         }
-    } else if (D_80113498_motor_rooter == 1) {
+    } else if (m254_drawState == 1) {
         count = ctx->work.s16[0]++;
         if (count == 15) {
             GMesCreate(0x20);
@@ -1101,7 +1054,7 @@ void func_80108FDC_motor_rooter(FuncContext *ctx) {
         }
         if (GMesStatGet() != 0) {
             ctx->work.s16[0] = 0;
-            D_80113498_motor_rooter = 2;
+            m254_drawState = 2;
         }
     } else {
         count = ctx->work.s16[0]++;
@@ -1110,12 +1063,13 @@ void func_80108FDC_motor_rooter(FuncContext *ctx) {
             GMesCreate(0x11);
         } else if (GMesStatGet() == 0) {
             ctx->work.s16[0] = 0;
-            D_80113498_motor_rooter = 1;
+            m254_drawState = 1;
         }
     }
 }
 
-void func_80109134_motor_rooter(MotorRooterExitWork *work) {
+// Wipe out and leave the minigame.
+void m254_ExitOnWipeOut(MotorRooterExitWork *work) {
     switch (work->state) {
         case 0:
             WipeCreateOut(0, 20);
@@ -1129,20 +1083,21 @@ void func_80109134_motor_rooter(MotorRooterExitWork *work) {
     }
 }
 
-void func_801091A0_motor_rooter(FuncContext *ctx) {
+// Arrange a wall's seven pieces around the course, leaving its openings.
+void m254_PlaceWall(FuncContext *ctx) {
     f32 rotX[16];
     f32 rotY[16];
     f32 mtx[16];
     Vec ofs;
     f32 pos[3];
     PlayerView *view = ctx->data;
-    omObjData *object = view->unk00;
+    omObjData *object = view->wallObj;
     s16 lane = 0;
     s16 lanes0[7] = { 0, 1, 2, 3, -1, -2, -3 };
     s16 lanes2[7] = { 0, 1, 99, 2, -1, -2, -3 };
     s16 lanes3[7] = { 0, 1, 2, 3, -1, 99, -2 };
     s16 lanes1[7] = { 0, 1, 99, 2, -1, 99, -2 };
-    s16 slot = view->unk2E[ctx->work.s16[0]];
+    s16 slot = view->slotWall[ctx->work.s16[0]];
     HmfModel *model;
     MotorPathPoint *point;
     s16 i;
@@ -1151,18 +1106,18 @@ void func_801091A0_motor_rooter(FuncContext *ctx) {
 
     for (i = 0; i < 7; i++) {
         model = &HmfModelData[object->model[ctx->work.s16[0] * 7 + i]];
-        switch (view->unk74[slot]) {
+        switch (view->wallType[slot]) {
             case 0:
-                lane = view->unk60[slot] + lanes0[i];
+                lane = view->wallLane[slot] + lanes0[i];
                 break;
             case 1:
-                lane = view->unk60[slot] + lanes1[i];
+                lane = view->wallLane[slot] + lanes1[i];
                 break;
             case 2:
-                lane = view->unk60[slot] + lanes2[i];
+                lane = view->wallLane[slot] + lanes2[i];
                 break;
             case 3:
-                lane = view->unk60[slot] + lanes3[i];
+                lane = view->wallLane[slot] + lanes3[i];
                 break;
         }
         if (lane > 50) {
@@ -1179,7 +1134,7 @@ void func_801091A0_motor_rooter(FuncContext *ctx) {
             ofs.x = sindf(angle) * (80.0 * 0.7f);
             ofs.y = -cosdf(angle) * (80.0 * 0.7f);
             ofs.z = 0.0f;
-            point = &D_801137C0_motor_rooter[view->unk4C[slot]];
+            point = &m254_path[view->wallPos[slot]];
             pitch = point->rot.x - 180.0f;
             m254_MakeRotXMtx(rotX, pitch);
             m254_MakeRotYMtx(rotY, point->rot.y);
@@ -1196,7 +1151,8 @@ void func_801091A0_motor_rooter(FuncContext *ctx) {
     }
 }
 
-void func_8010961C_motor_rooter(MotorRooterReelOwner *owner) {
+// Step the wall pieces through their animation.
+void m254_AnimateWalls(MotorRooterReelOwner *owner) {
     MotorRooterReels *reels = owner->reels;
     omObjData *obj = reels->obj;
     s16 row;
@@ -1204,27 +1160,28 @@ void func_8010961C_motor_rooter(MotorRooterReelOwner *owner) {
 
     for (row = 0; row < 3; row++) {
         for (col = 0; col < 7; col++) {
-            func_801107FC_motor_rooter(obj->model[row * 7 + col], HuSprResGet(reels->sprite[row * 7 + col]), reels->frame[row]);
+            m254_BillModelFrameSet(obj->model[row * 7 + col], HuSprResGet(reels->sprite[row * 7 + col]), reels->frame[row]);
         }
         reels->frame[row] = (reels->frame[row] + 1 >= 5) ? 0 : reels->frame[row] + 1;
     }
 }
 
-void func_80109C94_motor_rooter(PlayerView *view, s16 col);
-void func_801091A0_motor_rooter(FuncContext *ctx);
+void m254_SetWallGaps(PlayerView *view, s16 col);
+void m254_PlaceWall(FuncContext *ctx);
 
-void func_8010972C_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = &D_801137C8_motor_rooter[ctx->tag];
+// Show nearby walls, take boost from a player who hits one, recycle passed walls and set the wall sound.
+void m254_UpdateWallHits(FuncContext *ctx) {
+    m254_Player *player = &m254_players[ctx->tag];
     PlayerView *view = ctx->data;
-    omObjData *object = view->unk00;
+    omObjData *object = view->wallObj;
     s16 nearest = 9999;
     s16 slot;
     s16 i;
     s16 j;
 
     for (i = 0; i < 3; i++) {
-        if ((slot = view->unk2E[i]) != -1) {
-            if (view->unk4C[slot] - player->unk1C < m254_minigame->unk0E) {
+        if ((slot = view->slotWall[i]) != -1) {
+            if (view->wallPos[slot] - player->pathIndex < m254_minigame->viewRange) {
                 for (j = i * 7; j < i * 7 + 7; j++) {
                     Hu3DModelAttrChange(object->model[j], 4, 0);
                 }
@@ -1233,95 +1190,97 @@ void func_8010972C_motor_rooter(FuncContext *ctx) {
                     Hu3DModelAttrChange(object->model[j], 4, 4);
                 }
             }
-            if (nearest > view->unk4C[slot] - player->unk1C) {
-                nearest = view->unk4C[slot] - player->unk1C;
+            if (nearest > view->wallPos[slot] - player->pathIndex) {
+                nearest = view->wallPos[slot] - player->pathIndex;
             }
             ctx->work.s16[0] = i;
-            if (!(player->unk08 & 0x42) && player->unk1C == view->unk4C[slot]) {
-                if (player->unk16 != view->unk34[i][0] && player->unk16 != view->unk34[i][1] && player->unk16 != view->unk34[i][2]) {
+            if (!(player->flags & 0x42) && player->pathIndex == view->wallPos[slot]) {
+                if (player->lane != view->slotGapLanes[i][0] && player->lane != view->slotGapLanes[i][1] && player->lane != view->slotGapLanes[i][2]) {
                     for (j = 0; j < 3; j++) {
-                        if (player->unk14 - 1 > 0) {
-                            player->unk28[--player->unk14] = 2;
-                            player->unk10 -= 4.0f;
+                        if (player->boostLevel - 1 > 0) {
+                            player->gaugeFade[--player->boostLevel] = 2;
+                            player->speed -= 4.0f;
                         }
                     }
-                    HuAudFXPlayPlayerChecked(0x4B0, player->unk00->work[0]);
-                    HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[player->unk14]);
-                    player->unk08 |= 2;
-                    player->unk78 |= 2;
-                    func_8010BDE4_motor_rooter(player, 0x27, 1);
-                    if (player->unk06 == 0) {
+                    HuAudFXPlayPlayerChecked(0x4B0, player->object->work[0]);
+                    HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[player->boostLevel]);
+                    player->flags |= 2;
+                    player->effectFlags |= 2;
+                    m254_SetPlayerMotion(player, 0x27, 1);
+                    if (player->isCpu == 0) {
                         omVibrate(m254_playerId[ctx->tag], 2, 2, 20);
                     }
                 }
             }
-            if (view->unk8A > view->unk4C[slot] + 2) {
-                view->unk2E[i] = view->unk88++;
-                if (view->unk88 > (s16)D_801137D2_motor_rooter) {
+            if (view->camPathIndex > view->wallPos[slot] + 2) {
+                view->slotWall[i] = view->nextWall++;
+                if (view->nextWall > (s16)m254_wallCount) {
                     for (j = i * 7; j < i * 7 + 7; j++) {
                         Hu3DModelAttrChange(object->model[j], 4, 4);
                     }
-                    view->unk2E[i] = -1;
+                    view->slotWall[i] = -1;
                 } else {
                     for (j = i * 7; j < i * 7 + 7; j++) {
                         Hu3DModelAttrChange(object->model[j], 4, 4);
                     }
-                    func_80109C94_motor_rooter(view, i);
-                    func_801091A0_motor_rooter(ctx);
+                    m254_SetWallGaps(view, i);
+                    m254_PlaceWall(ctx);
                 }
             }
         }
     }
-    if (player->unk88 == 0) {
+    if (player->wallSeStarted == 0) {
         s16 sound;
 
-        player->unk88 = 1;
-        player->unk8A = sound = HuAudFXPlayPlayer(0x4B2, ctx->tag);
+        player->wallSeStarted = 1;
+        player->wallSeId = sound = HuAudFXPlayPlayer(0x4B2, ctx->tag);
         HuAudFXVolSet(sound, 0);
     }
     nearest += 3;
     if (nearest < 26) {
         nearest = (nearest < 0) ? 0 : nearest;
-        HuAudFXVolSet(player->unk8A, 127 - nearest * 3);
+        HuAudFXVolSet(player->wallSeId, 127 - nearest * 3);
     } else {
-        HuAudFXVolSet(player->unk8A, 0);
+        HuAudFXVolSet(player->wallSeId, 0);
     }
 }
 
-void func_80109C94_motor_rooter(PlayerView *view, s16 col) {
+// Work out which lanes are open for a wall of each type.
+void m254_SetWallGaps(PlayerView *view, s16 col) {
     s16 i;
 
-    switch (view->unk74[view->unk2E[col]]) {
+    switch (view->wallType[view->slotWall[col]]) {
         case 0:
-            view->unk34[col][0] = view->unk34[col][1] = view->unk34[col][2] = view->unk60[view->unk2E[col]] + 4;
+            view->slotGapLanes[col][0] = view->slotGapLanes[col][1] = view->slotGapLanes[col][2] = view->wallLane[view->slotWall[col]] + 4;
             break;
         case 1:
-            view->unk34[col][0] = view->unk60[view->unk2E[col]] + 4;
-            view->unk34[col][1] = view->unk60[view->unk2E[col]] + 5;
-            view->unk34[col][2] = view->unk60[view->unk2E[col]] + 3;
+            view->slotGapLanes[col][0] = view->wallLane[view->slotWall[col]] + 4;
+            view->slotGapLanes[col][1] = view->wallLane[view->slotWall[col]] + 5;
+            view->slotGapLanes[col][2] = view->wallLane[view->slotWall[col]] + 3;
             break;
         case 2:
-            view->unk34[col][0] = view->unk60[view->unk2E[col]] + 4;
-            view->unk34[col][1] = view->unk60[view->unk2E[col]] + 4;
-            view->unk34[col][2] = view->unk60[view->unk2E[col]] + 3;
+            view->slotGapLanes[col][0] = view->wallLane[view->slotWall[col]] + 4;
+            view->slotGapLanes[col][1] = view->wallLane[view->slotWall[col]] + 4;
+            view->slotGapLanes[col][2] = view->wallLane[view->slotWall[col]] + 3;
             break;
         case 3:
-            view->unk34[col][0] = view->unk60[view->unk2E[col]] + 4;
-            view->unk34[col][1] = view->unk60[view->unk2E[col]] + 4;
-            view->unk34[col][2] = view->unk60[view->unk2E[col]] + 5;
+            view->slotGapLanes[col][0] = view->wallLane[view->slotWall[col]] + 4;
+            view->slotGapLanes[col][1] = view->wallLane[view->slotWall[col]] + 4;
+            view->slotGapLanes[col][2] = view->wallLane[view->slotWall[col]] + 5;
             break;
     }
     for (i = 0; i < 3; i++) {
-        if (view->unk34[col][i] >= 8) {
-            view->unk34[col][i] -= 8;
+        if (view->slotGapLanes[col][i] >= 8) {
+            view->slotGapLanes[col][i] -= 8;
         }
-        if (view->unk34[col][i] < 0) {
-            view->unk34[col][i] += 8;
+        if (view->slotGapLanes[col][i] < 0) {
+            view->slotGapLanes[col][i] += 8;
         }
     }
 }
 
-void func_80109EFC_motor_rooter(FuncContext *ctx) {
+// Put one item in its lane on the course.
+void m254_PlaceItem(FuncContext *ctx) {
     f32 rotX[16];
     f32 rotY[16];
     f32 mtx[16];
@@ -1335,72 +1294,73 @@ void func_80109EFC_motor_rooter(FuncContext *ctx) {
     f32 angle;
     f32 pitch;
 
-    angle = m254_minigame->unkDC[view->unk90[i]] * 45.0f;
+    angle = m254_minigame->itemLane[view->modelItem[i]] * 45.0f;
     ofs.x = sindf(angle) * (320.0 * 0.2f);
     ofs.y = -cosdf(angle) * (320.0 * 0.2f);
     ofs.z = -30.0f;
-    point = &D_801137C0_motor_rooter[m254_minigame->unk14[view->unk90[i]]];
+    point = &m254_path[m254_minigame->itemPos[view->modelItem[i]]];
     pitch = point->rot.x - 180.0f;
     m254_MakeRotXMtx(rotX, pitch);
     m254_MakeRotYMtx(rotY, point->rot.y);
     m254_MultiplyMtx(rotX, rotY, mtx);
     func_801114B0_motor_rooter(mtx, &ofs, pos);
-    model->pos.x = D_801137C0_motor_rooter[m254_minigame->unk14[view->unk90[i]]].center.x + pos[0];
-    model->pos.y = D_801137C0_motor_rooter[m254_minigame->unk14[view->unk90[i]]].center.y + pos[1];
-    model->pos.z = D_801137C0_motor_rooter[m254_minigame->unk14[view->unk90[i]]].center.z + pos[2];
+    model->pos.x = m254_path[m254_minigame->itemPos[view->modelItem[i]]].center.x + pos[0];
+    model->pos.y = m254_path[m254_minigame->itemPos[view->modelItem[i]]].center.y + pos[1];
+    model->pos.z = m254_path[m254_minigame->itemPos[view->modelItem[i]]].center.z + pos[2];
     model->rot.x = pitch;
     model->rot.y = point->rot.y;
     m254_MakeIdentityMtx((f32 *)model->mtx);
     Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, angle);
 }
 
-void func_8010A174_motor_rooter(FuncContext *ctx) {
+// Raise the boost level when a player runs into an item, and reuse passed items.
+void m254_UpdateItemPickups(FuncContext *ctx) {
     omObjData *object = ctx->data;
     PlayerView *view = &m254_minigame->views[object->work[0]];
-    D_801137C8_motor_rooter_Struct *player = &D_801137C8_motor_rooter[object->work[0]];
+    m254_Player *player = &m254_players[object->work[0]];
     s16 i;
 
-    if (ctx->work.s16[1] == player->unk1C) {
+    if (ctx->work.s16[1] == player->pathIndex) {
         return;
     }
     for (i = 0; i < 15; i++) {
-        if (view->unk90[i] >= D_801137D0_motor_rooter) {
+        if (view->modelItem[i] >= m254_itemCount) {
             Hu3DModelAttrChange(object->model[i], 4, 4);
         } else {
             ctx->work.s16[0] = i;
-            func_80109EFC_motor_rooter(ctx);
-            if (player->unk1C == m254_minigame->unk14[view->unk90[i]] && player->unk16 == m254_minigame->unkDC[view->unk90[i]]) {
-                if (player->unk14 + 1 < 6) {
-                    if (player->unk48 > 90) {
-                        player->unk48 = 180 - player->unk48;
+            m254_PlaceItem(ctx);
+            if (player->pathIndex == m254_minigame->itemPos[view->modelItem[i]] && player->lane == m254_minigame->itemLane[view->modelItem[i]]) {
+                if (player->boostLevel + 1 < 6) {
+                    if (player->hopAngle > 90) {
+                        player->hopAngle = 180 - player->hopAngle;
                     }
-                    player->unk4C = 0;
-                    player->unk28[player->unk14++] = 1;
-                    player->unk10 += 4.0f;
-                    player->unk08 |= 0x20;
-                    player->unk78 |= 1;
-                    ctx->work.s16[1] = player->unk1C;
-                    HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[player->unk14]);
-                    HuAudFXPlayPlayer(0x4B1, player->unk00->work[0]);
-                    if (player->unk06 == 0) {
+                    player->boostTimer = 0;
+                    player->gaugeFade[player->boostLevel++] = 1;
+                    player->speed += 4.0f;
+                    player->flags |= 0x20;
+                    player->effectFlags |= 1;
+                    ctx->work.s16[1] = player->pathIndex;
+                    HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[player->boostLevel]);
+                    HuAudFXPlayPlayer(0x4B1, player->object->work[0]);
+                    if (player->isCpu == 0) {
                         omVibrate(m254_playerId[object->work[0]], 10, 0, 10);
                     }
                 } else {
-                    if (player->unk48 > 90) {
-                        player->unk48 = 180 - player->unk48;
+                    if (player->hopAngle > 90) {
+                        player->hopAngle = 180 - player->hopAngle;
                     }
-                    player->unk08 |= 0x20;
-                    player->unk78 |= 1;
-                    ctx->work.s16[1] = player->unk1C;
-                    player->unk4C = 0;
-                    HuAudFXPlayPlayer(0x4B1, player->unk00->work[0]);
-                    if (player->unk06 == 0) {
+                    player->flags |= 0x20;
+                    player->effectFlags |= 1;
+                    ctx->work.s16[1] = player->pathIndex;
+                    player->boostTimer = 0;
+                    HuAudFXPlayPlayer(0x4B1, player->object->work[0]);
+                    if (player->isCpu == 0) {
                         omVibrate(m254_playerId[object->work[0]], 10, 0, 10);
                     }
                 }
             }
-            if (view->unk8A > m254_minigame->unk14[view->unk90[i]]) {
-                view->unk90[i] = view->unkAE++;
+            if (view->camPathIndex > m254_minigame->itemPos[view->modelItem[i]]) {
+                view->modelItem[i] = view->nextItem++;
             }
         }
     }
@@ -1409,11 +1369,12 @@ void func_8010A174_motor_rooter(FuncContext *ctx) {
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
 extern u16 D_800CDA7C_main[];
-extern s16 D_80113458_motor_rooter;
+extern s16 m254_controlType;
 
-void func_8010A440_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *car = ctx->data;
-    omObjData *obj = car->unk00;
+// Computer input: steer toward the next wall's opening or the next item.
+void m254_UpdateComInput(FuncContext *ctx) {
+    m254_Player *car = ctx->data;
+    omObjData *obj = car->object;
     PlayerView *view = &m254_minigame->views[obj->work[0]];
     s32 player = obj->work[0];
     s16 best = 0;
@@ -1465,14 +1426,14 @@ void func_8010A440_motor_rooter(FuncContext *ctx) {
         ctx->state = 1;
     }
 
-    D_800CBB6E_main[car->unk04] = 0;
-    D_800D20A1_main[car->unk04] = 0;
-    D_800CDA7C_main[car->unk04] = 0;
+    D_800CBB6E_main[car->padId] = 0;
+    D_800D20A1_main[car->padId] = 0;
+    D_800CDA7C_main[car->padId] = 0;
 
     nearest = 999;
     for (i = 0; i < 3; i++) {
-        if (view->unk2E[i] != -1) {
-            if (car->unk1C <= (index = view->unk4C[view->unk2E[i]])) {
+        if (view->slotWall[i] != -1) {
+            if (car->pathIndex <= (index = view->wallPos[view->slotWall[i]])) {
                 if (index < nearest) {
                     nearest = index;
                     best = i;
@@ -1481,34 +1442,34 @@ void func_8010A440_motor_rooter(FuncContext *ctx) {
         }
     }
 
-    if (nearest != 999 && car->unk1C + ctx->work.s16[1] > view->unk4C[view->unk2E[best]]) {
-        if (car->unk16 != view->unk34[best][0]) {
-            diff = view->unk34[best][0] - car->unk16;
+    if (nearest != 999 && car->pathIndex + ctx->work.s16[1] > view->wallPos[view->slotWall[best]]) {
+        if (car->lane != view->slotGapLanes[best][0]) {
+            diff = view->slotGapLanes[best][0] - car->lane;
             if (diff < 0) {
                 diff += 7;
             }
             if (ctx->work.s8[0] > ctx->work.s8[2]) {
                 ctx->work.s8[0] = 0;
-                switch (D_80113458_motor_rooter) {
+                switch (m254_controlType) {
                     case 0:
                     case 1:
                         if (diff < 3) {
-                            D_800CBB6E_main[car->unk04] = 50;
+                            D_800CBB6E_main[car->padId] = 50;
                         } else {
                             if (diff < 4) {
                                 rand16();
                             }
-                            D_800CBB6E_main[car->unk04] = -50;
+                            D_800CBB6E_main[car->padId] = -50;
                         }
                         break;
                     case 2:
                         if (diff < 3) {
-                            D_800CDA7C_main[car->unk04] = 0x8000;
+                            D_800CDA7C_main[car->padId] = 0x8000;
                         } else {
                             if (diff < 4) {
                                 rand16();
                             }
-                            D_800CDA7C_main[car->unk04] = 0x4000;
+                            D_800CDA7C_main[car->padId] = 0x4000;
                         }
                         break;
                 }
@@ -1523,49 +1484,49 @@ void func_8010A440_motor_rooter(FuncContext *ctx) {
         if (rand16() % (ctx->work.s8[7] + 1) != 0) {
             nearest = 999;
             for (i = 0; i < 15; i++) {
-                index = value2 = view->unk90[i];
-                if (car->unk1C < (dist = value = m254_minigame->unk14[value2])) {
+                index = value2 = view->modelItem[i];
+                if (car->pathIndex < (dist = value = m254_minigame->itemPos[value2])) {
                     if (value < nearest) {
                         nearest = dist;
                         best = index;
                     }
                 }
             }
-            if (nearest != 999 && car->unk1C + ctx->work.s8[5] > m254_minigame->unk14[best]) {
-                if (car->unk16 != m254_minigame->unkDC[best]) {
-                    diff = m254_minigame->unkDC[best] - car->unk16;
+            if (nearest != 999 && car->pathIndex + ctx->work.s8[5] > m254_minigame->itemPos[best]) {
+                if (car->lane != m254_minigame->itemLane[best]) {
+                    diff = m254_minigame->itemLane[best] - car->lane;
                     if (diff < 0) {
                         diff += 7;
                     }
                     if (ctx->work.s8[1] > ctx->work.s8[4]) {
                         ctx->work.s8[1] = 0;
-                        switch (D_80113458_motor_rooter) {
+                        switch (m254_controlType) {
                             case 0:
                             case 1:
                                 if (diff < 3) {
-                                    D_800CBB6E_main[car->unk04] = 50;
+                                    D_800CBB6E_main[car->padId] = 50;
                                 } else {
                                     if (diff < 4) {
                                         rand16();
                                     }
-                                    D_800CBB6E_main[car->unk04] = -50;
+                                    D_800CBB6E_main[car->padId] = -50;
                                 }
                                 if (rand16() % (ctx->work.s8[6] + 1) == 0) {
-                                    D_800CBB6E_main[car->unk04] *= -1;
+                                    D_800CBB6E_main[car->padId] *= -1;
                                 }
                                 break;
                             case 2:
                                 if (diff < 3) {
-                                    D_800CDA7C_main[car->unk04] = 0x8000;
+                                    D_800CDA7C_main[car->padId] = 0x8000;
                                 } else {
                                     if (diff < 4) {
                                         rand16();
                                     }
-                                    D_800CDA7C_main[car->unk04] = 0x4000;
+                                    D_800CDA7C_main[car->padId] = 0x4000;
                                 }
                                 if (rand16() % (ctx->work.s8[6] + 1) == 0) {
-                                    D_800CDA7C_main[car->unk04] = ~D_800CDA7C_main[car->unk04];
-                                    D_800CDA7C_main[car->unk04] &= 0xC000;
+                                    D_800CDA7C_main[car->padId] = ~D_800CDA7C_main[car->padId];
+                                    D_800CDA7C_main[car->padId] &= 0xC000;
                                 }
                                 break;
                         }
@@ -1580,41 +1541,42 @@ void func_8010A440_motor_rooter(FuncContext *ctx) {
 
 extern s8 D_800CBB6E_main[];
 extern u16 D_800CDA7C_main[];
-extern s16 D_80113458_motor_rooter;
-void func_8010B970_motor_rooter(FuncContext *ctx);
+extern s16 m254_controlType;
+void m254_TurnLane(FuncContext *ctx);
 
-void func_8010ABC4_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *object = player->unk00;
+// Start turning a lane left or right from the stick (or A and B, by control type).
+void m254_CheckSteerInput(FuncContext *ctx) {
+    m254_Player *player = ctx->data;
+    omObjData *object = player->object;
 
-    if (player->unk08 & 0x13) {
+    if (player->flags & 0x13) {
         return;
     }
-    switch (D_80113458_motor_rooter) {
+    switch (m254_controlType) {
         case 0:
         case 1:
-            if (D_800CBB6E_main[player->unk04] > 10) {
+            if (D_800CBB6E_main[player->padId] > 10) {
                 if (ctx->work.s8[0] == 0) {
-                    if (D_80113458_motor_rooter == 0) {
+                    if (m254_controlType == 0) {
                         ctx->work.s8[0] = 1;
                     }
                     ctx->work.s8[1] = 0;
-                    if (!(player->unk08 & 0xC)) {
-                        player->unk08 |= 4;
-                        m254_SetFunc(object->work[0] + 4, 4, -1, player, func_8010B970_motor_rooter, 0, 0);
+                    if (!(player->flags & 0xC)) {
+                        player->flags |= 4;
+                        m254_SetFunc(object->work[0] + 4, 4, -1, player, m254_TurnLane, 0, 0);
                     } else {
                         ctx->work.s8[2] = 4;
                     }
                 }
-            } else if (D_800CBB6E_main[player->unk04] < -10) {
+            } else if (D_800CBB6E_main[player->padId] < -10) {
                 if (ctx->work.s8[1] == 0) {
                     ctx->work.s8[0] = 0;
-                    if (D_80113458_motor_rooter == 0) {
+                    if (m254_controlType == 0) {
                         ctx->work.s8[1] = 1;
                     }
-                    if (!(player->unk08 & 0xC)) {
-                        player->unk08 |= 8;
-                        m254_SetFunc(object->work[0] + 4, 4, -1, player, func_8010B970_motor_rooter, 0, 1);
+                    if (!(player->flags & 0xC)) {
+                        player->flags |= 8;
+                        m254_SetFunc(object->work[0] + 4, 4, -1, player, m254_TurnLane, 0, 1);
                     } else {
                         ctx->work.s8[2] = 8;
                     }
@@ -1625,24 +1587,24 @@ void func_8010ABC4_motor_rooter(FuncContext *ctx) {
             }
             break;
         case 2:
-            if (D_800CDA7C_main[player->unk04] & 0x8000) {
+            if (D_800CDA7C_main[player->padId] & 0x8000) {
                 if (ctx->work.s8[0] == 0) {
                     ctx->work.s8[0] = 1;
                     ctx->work.s8[1] = 0;
-                    if (!(player->unk08 & 0xC)) {
-                        player->unk08 |= 4;
-                        m254_SetFunc(object->work[0] + 4, 4, -1, player, func_8010B970_motor_rooter, 0, 0);
+                    if (!(player->flags & 0xC)) {
+                        player->flags |= 4;
+                        m254_SetFunc(object->work[0] + 4, 4, -1, player, m254_TurnLane, 0, 0);
                     } else {
                         ctx->work.s8[2] = 4;
                     }
                 }
-            } else if (D_800CDA7C_main[player->unk04] & 0x4000) {
+            } else if (D_800CDA7C_main[player->padId] & 0x4000) {
                 if (ctx->work.s8[1] == 0) {
                     ctx->work.s8[0] = 0;
                     ctx->work.s8[1] = 1;
-                    if (!(player->unk08 & 0xC)) {
-                        player->unk08 |= 8;
-                        m254_SetFunc(object->work[0] + 4, 4, -1, player, func_8010B970_motor_rooter, 0, 1);
+                    if (!(player->flags & 0xC)) {
+                        player->flags |= 8;
+                        m254_SetFunc(object->work[0] + 4, 4, -1, player, m254_TurnLane, 0, 1);
                     } else {
                         ctx->work.s8[2] = 8;
                     }
@@ -1653,72 +1615,73 @@ void func_8010ABC4_motor_rooter(FuncContext *ctx) {
             }
             break;
     }
-    if (D_80113458_motor_rooter != 1 && !(GwPlayer[m254_playerId[object->work[0]]].stat & 1) && !(player->unk08 & 0xC)) {
+    if (m254_controlType != 1 && !(GwPlayer[m254_playerId[object->work[0]]].stat & 1) && !(player->flags & 0xC)) {
         switch (ctx->work.s8[2]) {
             case 4:
-                player->unk08 |= 4;
-                m254_SetFunc(object->work[0] + 4, 4, -1, player, func_8010B970_motor_rooter, 0, 0);
+                player->flags |= 4;
+                m254_SetFunc(object->work[0] + 4, 4, -1, player, m254_TurnLane, 0, 0);
                 break;
             case 8:
-                player->unk08 |= 8;
-                m254_SetFunc(object->work[0] + 4, 4, -1, player, func_8010B970_motor_rooter, 0, 1);
+                player->flags |= 8;
+                m254_SetFunc(object->work[0] + 4, 4, -1, player, m254_TurnLane, 0, 1);
                 break;
         }
         ctx->work.s8[2] = 0;
     }
 }
 
-extern s8 D_8011349C_motor_rooter[];
+extern s8 m254_hitWobble[];
 
-void func_8010AF0C_motor_rooter(FuncContext *ctx) {
+// Move the player along the course, with bobbing, hit wobble and pickup hop.
+void m254_UpdatePlayerPosition(FuncContext *ctx) {
     f32 rotX[16];
     f32 rotY[16];
     f32 mtx[16];
     Vec ofs;
     f32 pos[3];
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *object = player->unk00;
+    m254_Player *player = ctx->data;
+    omObjData *object = player->object;
     f32 depth = 0.0f;
     s16 cam = object->work[0];
     f32 angle;
 
-    if (player->unk08 & 0x80) {
+    if (player->flags & 0x80) {
         m254_ResetFunc(object->work[0] + 4, ctx);
         return;
     }
-    if (player->unk08 == 0) {
+    if (player->flags == 0) {
         ctx->work.s16[1] = 1;
         ctx->state = 1;
     }
-    player->unk0C += player->unk10;
+    player->dist += player->speed;
     ctx->work.s16[0] = (ctx->work.s16[0] + 2 > 360) ? 0 : ctx->work.s16[0] + 2;
     ctx->work.f32[0] = sindf(ctx->work.s16[0]) * 20.0 * 0.05;
-    if (player->unk08 & 2) {
-        f32 wobble = D_8011349C_motor_rooter[ctx->work.s8[0]];
+    if (player->flags & 2) {
+        f32 wobble = m254_hitWobble[ctx->work.s8[0]];
 
-        angle = wobble + player->unk18;
+        angle = wobble + player->angle;
         if (++ctx->work.s8[0] >= 4) {
-            func_8010BDE4_motor_rooter(player, 0x26, 0);
+            m254_SetPlayerMotion(player, 0x26, 0);
             ctx->work.s8[0] = 0;
-            player->unk08 &= ~2;
+            player->flags &= ~2;
         }
     } else {
-        angle = player->unk18;
+        angle = player->angle;
     }
-    if (player->unk08 & 0x20) {
-        depth = sindf(player->unk48) * 30.0;
-        player->unk48 += 10;
-        if (player->unk48 > 180) {
-            player->unk48 = 0;
-            player->unk08 &= ~0x20;
+    if (player->flags & 0x20) {
+        depth = sindf(player->hopAngle) * 30.0;
+        player->hopAngle += 10;
+        if (player->hopAngle > 180) {
+            player->hopAngle = 0;
+            player->flags &= ~0x20;
         }
     }
-    player->unk68 = ctx->work.f32[0];
-    player->unk6C = angle;
-    player->unk70 = depth;
-    player->unk7C = ctx->work.f32[0];
-    player->unk80 = angle;
-    player->unk84 = depth;
+    player->drawBob = ctx->work.f32[0];
+    player->drawAngle = angle;
+    player->drawHop = depth;
+    player->vehicleBob = ctx->work.f32[0];
+    player->vehicleAngle = angle;
+    player->vehicleHop = depth;
     ofs.x = sindf(angle) * (ctx->work.f32[0] + 80.0 * 0.7f);
     ofs.y = -cosdf(angle) * (ctx->work.f32[0] + 80.0 * 0.7f);
     ofs.z = -120.0 - depth;
@@ -1729,14 +1692,14 @@ void func_8010AF0C_motor_rooter(FuncContext *ctx) {
     object->trans.x = CenterM[cam].x + pos[0];
     object->trans.y = CenterM[cam].y + pos[1];
     object->trans.z = CenterM[cam].z + pos[2];
-    if (player->unk08 & 0x400) {
+    if (player->flags & 0x400) {
         object->rot.x = CRotM[cam].x;
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[0]].mtx);
-        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[0]].mtx, 0.0f, player->unk74, 0.0f);
+        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[0]].mtx, 0.0f, player->spinRotY, 0.0f);
         object->rot.y = 0.0f;
     } else {
         object->rot.x = 360.0f - CRotM[cam].x;
-        if (!(player->unk08 & 1)) {
+        if (!(player->flags & 1)) {
             object->rot.y = CRotM[cam].y + 180.0f;
         }
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[0]].mtx);
@@ -1744,27 +1707,28 @@ void func_8010AF0C_motor_rooter(FuncContext *ctx) {
     }
 }
 
-void func_8010B394_motor_rooter(FuncContext *ctx) {
+// Keep the vehicle and shadow under the player.
+void m254_UpdateVehiclePosition(FuncContext *ctx) {
     f32 rotX[16];
     f32 rotY[16];
     f32 mtx[16];
     Vec ofs;
     f32 pos[3];
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *object = player->unk00;
+    m254_Player *player = ctx->data;
+    omObjData *object = player->object;
     HmfModel *model = &HmfModelData[object->model[9]];
     s16 cam = object->work[0];
     f32 angle;
     f32 depth;
 
-    if (player->unk08 & 0x80) {
+    if (player->flags & 0x80) {
         m254_ResetFunc(object->work[0] + 4, ctx);
         return;
     }
-    if (!(player->unk08 & 0x200)) {
-        ofs.x = sindf(player->unk80) * (player->unk7C + 80.0 * 0.7f);
-        ofs.y = -cosdf(player->unk80) * (player->unk7C + 80.0 * 0.7f);
-        ofs.z = -120.0 - player->unk84;
+    if (!(player->flags & 0x200)) {
+        ofs.x = sindf(player->vehicleAngle) * (player->vehicleBob + 80.0 * 0.7f);
+        ofs.y = -cosdf(player->vehicleAngle) * (player->vehicleBob + 80.0 * 0.7f);
+        ofs.z = -120.0 - player->vehicleHop;
         m254_MakeRotXMtx(rotX, CRotM[cam].x);
         m254_MakeRotYMtx(rotY, CRotM[cam].y);
         m254_MultiplyMtx(rotX, rotY, mtx);
@@ -1776,19 +1740,19 @@ void func_8010B394_motor_rooter(FuncContext *ctx) {
         Hu3DModelPosSet(object->model[9], object->trans.x, object->trans.y + 0.0, object->trans.z);
     }
     Hu3DModelRotSet(object->model[9], object->rot.x, object->rot.y, object->rot.z);
-    if (player->unk08 & 0x400) {
+    if (player->flags & 0x400) {
         m254_MakeIdentityMtx((f32 *)model->mtx);
-        Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, player->unk74, 0.0f);
+        Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, player->spinRotY, 0.0f);
         model->rot.y = model->rot.z = 0.0f;
     } else {
         m254_MakeIdentityMtx((f32 *)model->mtx);
-        Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, 360.0f - player->unk18);
+        Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, 360.0f - player->angle);
     }
-    if (!(player->unk08 & 0x200)) {
-        angle = player->unk6C;
-        depth = player->unk70;
-        ofs.x = sindf(angle) * (player->unk68 + (80.0 * 0.7f + 10.0));
-        ofs.y = -cosdf(angle) * (player->unk68 + (80.0 * 0.7f + 10.0));
+    if (!(player->flags & 0x200)) {
+        angle = player->drawAngle;
+        depth = player->drawHop;
+        ofs.x = sindf(angle) * (player->drawBob + (80.0 * 0.7f + 10.0));
+        ofs.y = -cosdf(angle) * (player->drawBob + (80.0 * 0.7f + 10.0));
         ofs.z = -120.0 - depth;
         m254_MakeRotXMtx(rotX, CRotM[cam].x);
         m254_MakeRotYMtx(rotY, CRotM[cam].y);
@@ -1801,56 +1765,58 @@ void func_8010B394_motor_rooter(FuncContext *ctx) {
         Hu3DModelAttrChange(object->model[10], 4, 0);
         Hu3DModelPosSet(object->model[10], object->trans.x, object->trans.y - 10.0 + 0.0, object->trans.z);
     }
-    if (player->unk08 & 0x400) {
+    if (player->flags & 0x400) {
         Hu3DModelRotSet(object->model[10], object->rot.x, object->rot.y, 0.0f);
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[10]].mtx);
-        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, player->unk74, 0.0f);
+        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, player->spinRotY, 0.0f);
     } else {
         Hu3DModelRotSet(object->model[10], object->rot.x, object->rot.y, object->rot.z);
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[10]].mtx);
-        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, 0.0f, 360.0f - player->unk18);
+        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, 0.0f, 360.0f - player->angle);
     }
 }
 
-void func_8010B970_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *object = player->unk00;
+// Turn the player 45 degrees into the next lane.
+void m254_TurnLane(FuncContext *ctx) {
+    m254_Player *player = ctx->data;
+    omObjData *object = player->object;
 
-    if (player->unk08 & 2) {
+    if (player->flags & 2) {
         return;
     }
     switch (ctx->state) {
         case 0:
             ctx->work.s8[0] = 0;
-            if (player->unk08 & 4) {
-                ctx->work.f32[0] = player->unk18;
-                ctx->work.f32[1] = player->unk18 + 45.0f;
-                player->unk16 = (player->unk16 + 1 >= 8) ? 0 : player->unk16 + 1;
+            if (player->flags & 4) {
+                ctx->work.f32[0] = player->angle;
+                ctx->work.f32[1] = player->angle + 45.0f;
+                player->lane = (player->lane + 1 >= 8) ? 0 : player->lane + 1;
             } else {
-                player->unk16 = (player->unk16 - 1 < 0) ? 7 : player->unk16 - 1;
-                ctx->work.f32[0] = player->unk18;
-                ctx->work.f32[1] = player->unk18 - 45.0f;
+                player->lane = (player->lane - 1 < 0) ? 7 : player->lane - 1;
+                ctx->work.f32[0] = player->angle;
+                ctx->work.f32[1] = player->angle - 45.0f;
             }
             ctx->state = 1;
             break;
         case 1:
-            player->unk18 = (ctx->work.f32[1] - ctx->work.f32[0]) * sindf(ctx->work.s8[0] / 4.0f * 90.0f) + ctx->work.f32[0];
-            if (player->unk18 > 360.0f) {
-                player->unk18 -= 360.0f;
+            player->angle = (ctx->work.f32[1] - ctx->work.f32[0]) * sindf(ctx->work.s8[0] / 4.0f * 90.0f) + ctx->work.f32[0];
+            if (player->angle > 360.0f) {
+                player->angle -= 360.0f;
             }
-            if (player->unk18 < 0.0f) {
-                player->unk18 += 360.0f;
+            if (player->angle < 0.0f) {
+                player->angle += 360.0f;
             }
             ctx->work.s8[0]++;
             if (ctx->work.s8[0] > 4.0f) {
-                player->unk08 &= ~0xC;
+                player->flags &= ~0xC;
                 m254_ResetFunc(object->work[0] + 4, ctx);
             }
             break;
     }
 }
 
-void func_8010BB78_motor_rooter(FuncContext *ctx) {
+// Reach starting speed, then lose a boost level when its timer runs out.
+void m254_UpdateBoost(FuncContext *ctx) {
     MotorRooterEngine *engine = ctx->data;
 
     if (engine->flags & 0x11) {
@@ -1863,25 +1829,26 @@ void func_8010BB78_motor_rooter(FuncContext *ctx) {
                 engine->speed = 20.0f;
             }
         } else {
-            HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[engine->gear]);
+            HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[engine->gear]);
             engine->flags &= ~0x100;
         }
     } else {
         engine->timer++;
-        if (engine->timer > D_8011349E_motor_rooter[engine->gear]) {
+        if (engine->timer > m254_boostTime[engine->gear]) {
             engine->timer = 0;
             if (engine->gear - 1 > 0) {
                 engine->gear--;
                 engine->gearState[engine->gear] = 2;
                 engine->speed -= 4.0f;
             }
-            HuAudFXVolSet(D_801137D8_motor_rooter, 0x40);
-            HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[engine->gear]);
+            HuAudFXVolSet(m254_engineSe, 0x40);
+            HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[engine->gear]);
         }
     }
 }
 
-void func_8010BCD0_motor_rooter(FuncContext *ctx) {
+// Start the player's requested motion.
+void m254_UpdatePlayerAnimation(FuncContext *ctx) {
     MotorAnimData *data = ctx->data;
     omObjData *object = data->object;
     HmfModel *model = &HmfModelData[object->model[0]];
@@ -1898,14 +1865,16 @@ void func_8010BCD0_motor_rooter(FuncContext *ctx) {
     }
 }
 
-void func_8010BDE4_motor_rooter(D_801137C8_motor_rooter_Struct *arg0, s16 arg1, u8 arg2) {
-    arg0->unk32 = arg2;
-    arg0->unk34 = arg1;
+// Request a motion for the player.
+void m254_SetPlayerMotion(m254_Player *player, s16 motion, u8 update) {
+    player->updateAnimation = update;
+    player->motion = motion;
 }
 
-void func_8010BDF0_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *object = player->unk00;
+// Ride in from behind the camera at the start.
+void m254_ExecEntrance(FuncContext *ctx) {
+    m254_Player *player = ctx->data;
+    omObjData *object = player->object;
     f32 t;
 
     if (ctx->state == 0) {
@@ -1914,11 +1883,11 @@ void func_8010BDF0_motor_rooter(FuncContext *ctx) {
         ctx->work.f32[0] = -120.0f;
         ctx->work.f32[1] = 40.0f;
         ctx->state = 1;
-        player->unk08 |= 0x200;
-        D_801137D8_motor_rooter = HuAudFXPlayPlayer(0x4AF, player->unk00->work[0]);
-        HuAudFXVolSet(D_801137D8_motor_rooter, 0x40);
-        HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[player->unk14]);
-        m254_SetFunc(object->work[0] + 4, 8, -1, &D_801137C8_motor_rooter[object->work[0]], func_8010B394_motor_rooter, 0, FALSE);
+        player->flags |= 0x200;
+        m254_engineSe = HuAudFXPlayPlayer(0x4AF, player->object->work[0]);
+        HuAudFXVolSet(m254_engineSe, 0x40);
+        HuAudFXPitchSet(m254_engineSe, m254_engineSePitch[player->boostLevel]);
+        m254_SetFunc(object->work[0] + 4, 8, -1, &m254_players[object->work[0]], m254_UpdateVehiclePosition, 0, FALSE);
     }
     t = ctx->work.s8[0];
     t = sindf(t / 80.0f) * 90.0f;
@@ -1930,23 +1899,24 @@ void func_8010BDF0_motor_rooter(FuncContext *ctx) {
     ctx->work.s8[0]++;
     if (ctx->work.s8[0] > 80) {
         m254_ResetFunc(object->work[0] + 4, ctx);
-        m254_SetFunc(object->work[0] + 4, 7, -1, player, func_8010AF0C_motor_rooter, 0, FALSE)->work.s16[0] = ctx->work.s16[0];
-        player->unk08 &= ~0x200;
+        m254_SetFunc(object->work[0] + 4, 7, -1, player, m254_UpdatePlayerPosition, 0, FALSE)->work.s16[0] = ctx->work.s16[0];
+        player->flags &= ~0x200;
     }
 }
 
 extern Vec D_800D6AE4_main[];
 void HuAudFXFadeOutAll(s16);
-void func_8010C44C_motor_rooter(FuncContext *ctx);
+void m254_ExecJumpOff(FuncContext *ctx);
 
-void func_8010C084_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *obj = player->unk00;
+// Winner: slow to a stop and get ready to jump off.
+void m254_ExecWinnerFinish(FuncContext *ctx) {
+    m254_Player *player = ctx->data;
+    omObjData *obj = player->object;
     s16 id = obj->work[0];
     s16 i;
     f32 t;
 
-    if (player->unk08 & 0xC) {
+    if (player->flags & 0xC) {
         return;
     }
     switch (ctx->state) {
@@ -1954,56 +1924,56 @@ void func_8010C084_motor_rooter(FuncContext *ctx) {
             ctx->work.s8[2] = 0;
             ctx->work.s16[0] = 1;
             ctx->work.f32[3] = obj->rot.y;
-            player->unk64 = D_800D6AE4_main[id].x + 90.0f;
+            player->targetRotY = D_800D6AE4_main[id].x + 90.0f;
             if (ctx->work.f32[3] > 360.0f) {
                 ctx->work.f32[3] -= 360.0f;
             }
             if (ctx->work.f32[3] < 0.0f) {
                 ctx->work.f32[3] += 360.0f;
             }
-            if (player->unk64 - ctx->work.f32[3] > 180.0f) {
-                player->unk64 -= 360.0f;
+            if (player->targetRotY - ctx->work.f32[3] > 180.0f) {
+                player->targetRotY -= 360.0f;
             }
-            ctx->work.f32[2] = player->unk18;
-            if (player->unk18 > 180.0f) {
+            ctx->work.f32[2] = player->angle;
+            if (player->angle > 180.0f) {
                 ctx->work.f32[1] = 360.0f;
             } else {
                 ctx->work.f32[1] = 0.0f;
             }
-            ctx->work.f32[0] = player->unk10 / 40.0f;
+            ctx->work.f32[0] = player->speed / 40.0f;
             ctx->state = 1;
-            player->unk08 |= 1;
+            player->flags |= 1;
             break;
         case 1:
             t = ctx->work.s8[2] / 15.0f;
-            player->unk18 = (ctx->work.f32[1] - ctx->work.f32[2]) * t + ctx->work.f32[2];
+            player->angle = (ctx->work.f32[1] - ctx->work.f32[2]) * t + ctx->work.f32[2];
             if (++ctx->work.s8[2] > 15) {
                 HuAudFXFadeOutAll(0x78);
                 ctx->state = 2;
-                player->unk78 |= 4;
+                player->effectFlags |= 4;
                 for (i = 0; i < 4; i++) {
-                    m254_minigame->unk1A4.unk00[id * 4 + i] = 0;
+                    m254_minigame->work.count[id * 4 + i] = 0;
                 }
             }
             break;
         case 2:
-            obj->rot.y = (player->unk64 - ctx->work.f32[3]) * sindf(ctx->work.s16[0]) + ctx->work.f32[3];
+            obj->rot.y = (player->targetRotY - ctx->work.f32[3]) * sindf(ctx->work.s16[0]) + ctx->work.f32[3];
             ctx->work.s16[0] = ctx->work.s16[0] * 2.0f;
             if (ctx->work.s16[0] > 90) {
                 ctx->work.s16[0] = 90;
             }
-            player->unk10 -= ctx->work.f32[0];
+            player->speed -= ctx->work.f32[0];
             if (++ctx->work.s16[5] > 6) {
                 ctx->work.s16[5] = 0;
-                if (player->unk14 - 1 >= 0) {
-                    player->unk14--;
-                    player->unk28[player->unk14] = 2;
+                if (player->boostLevel - 1 >= 0) {
+                    player->boostLevel--;
+                    player->gaugeFade[player->boostLevel] = 2;
                 }
             }
-            if (player->unk10 < 0.0f) {
-                player->unk10 = 0.0f;
-                player->unk08 |= 0x80;
-                m254_SetFunc(obj->work[0] + 4, 5, -1, player, func_8010C44C_motor_rooter, 0, 0);
+            if (player->speed < 0.0f) {
+                player->speed = 0.0f;
+                player->flags |= 0x80;
+                m254_SetFunc(obj->work[0] + 4, 5, -1, player, m254_ExecJumpOff, 0, 0);
                 m254_ResetFunc(obj->work[0] + 4, ctx);
             }
             break;
@@ -2012,16 +1982,17 @@ void func_8010C084_motor_rooter(FuncContext *ctx) {
 
 extern Vec D_800D6AE4_main[];
 s16 CharFXPlay(s16 seId, u8 charNo);
-void func_80108514_motor_rooter(FuncContext *ctx);
+void m254_ExecCameraToWinner(FuncContext *ctx);
 
-void func_8010C44C_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *obj = player->unk00;
+// Winner jumps off the vehicle.
+void m254_ExecJumpOff(FuncContext *ctx) {
+    m254_Player *player = ctx->data;
+    omObjData *obj = player->object;
     MotorPathPose pose;
     f32 t;
 
     if (ctx->state == 0) {
-        pose = func_8010D0AC_motor_rooter(func_8010D03C_motor_rooter(player->unk0C + 60.0), player->unk0C + 60.0);
+        pose = m254_GetPathPose(m254_GetPathIndex(player->dist + 60.0), player->dist + 60.0);
         ctx->work.f32[0] = pose.pos.x;
         ctx->work.f32[1] = pose.pos.y;
         ctx->work.f32[2] = pose.pos.z;
@@ -2029,12 +2000,12 @@ void func_8010C44C_motor_rooter(FuncContext *ctx) {
         if (ctx->work.f32[3] <= -360.0f) {
             ctx->work.f32[3] += 360.0f;
         }
-        player->unk58.x = obj->trans.x;
-        player->unk58.y = obj->trans.y;
-        player->unk58.z = obj->trans.z;
-        player->unk64 = obj->rot.y;
+        player->startPos.x = obj->trans.x;
+        player->startPos.y = obj->trans.y;
+        player->startPos.z = obj->trans.z;
+        player->targetRotY = obj->rot.y;
         ctx->work.s8[0] = ctx->work.s8[1] = ctx->work.s8[2] = 0;
-        func_8010BDE4_motor_rooter(player, 6, 1);
+        m254_SetPlayerMotion(player, 6, 1);
         CharFXPlay(0x3A, GwPlayer[m254_playerId[obj->work[0]]].chr);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
         ctx->state = 1;
@@ -2042,16 +2013,16 @@ void func_8010C44C_motor_rooter(FuncContext *ctx) {
     t = ctx->work.s8[0];
     t = sindf(t / 30.0f) * 90.0f;
     t = (t > 1.0f) ? 1.0f : t;
-    obj->trans.x = (ctx->work.f32[0] - player->unk58.x) * t + player->unk58.x;
-    obj->trans.z = (ctx->work.f32[2] - player->unk58.z) * t + player->unk58.z;
-    obj->trans.y = m254_CalcQuadraticBezier(t, player->unk58.y, player->unk58.y + 60.0, player->unk58.y);
-    Hu3DModelPosSet(obj->model[1], obj->trans.x, player->unk58.y, obj->trans.z);
+    obj->trans.x = (ctx->work.f32[0] - player->startPos.x) * t + player->startPos.x;
+    obj->trans.z = (ctx->work.f32[2] - player->startPos.z) * t + player->startPos.z;
+    obj->trans.y = m254_CalcQuadraticBezier(t, player->startPos.y, player->startPos.y + 60.0, player->startPos.y);
+    Hu3DModelPosSet(obj->model[1], obj->trans.x, player->startPos.y, obj->trans.z);
     t = ctx->work.s8[1];
     t = sindf(t / 10.0f) * 90.0f;
     t = (t > 1.0f) ? 1.0f : t;
-    obj->rot.y = (ctx->work.f32[3] - player->unk64) * t + player->unk64;
+    obj->rot.y = (ctx->work.f32[3] - player->targetRotY) * t + player->targetRotY;
     if (++ctx->work.s8[0] > 30) {
-        m254_SetFunc(0, 0, -1, player, func_80108514_motor_rooter, 0, 0);
+        m254_SetFunc(0, 0, -1, player, m254_ExecCameraToWinner, 0, 0);
         m254_ResetFunc(obj->work[0] + 4, ctx);
     }
     if (++ctx->work.s8[1] > 10) {
@@ -2060,22 +2031,23 @@ void func_8010C44C_motor_rooter(FuncContext *ctx) {
     if (ctx->work.s8[0] > 20) {
         if (ctx->work.s8[2] == 0) {
             ctx->work.s8[2] = 1;
-            func_8010BDE4_motor_rooter(player, 0x15, 1);
+            m254_SetPlayerMotion(player, 0x15, 1);
             CharFXPlay(0x31, GwPlayer[m254_playerId[obj->work[0]]].chr);
         } else if (ctx->work.s8[2] == 1) {
             ctx->work.s8[2] = 2;
-            func_8010BDE4_motor_rooter(player, 0, 0);
+            m254_SetPlayerMotion(player, 0, 0);
         }
     }
 }
 
-void func_8010C824_motor_rooter(FuncContext *ctx) {
-    D_801137C8_motor_rooter_Struct *player = ctx->data;
-    omObjData *object = player->unk00;
+// Loser, or both on time up: spin and slow to a stop.
+void m254_ExecSpinOut(FuncContext *ctx) {
+    m254_Player *player = ctx->data;
+    omObjData *object = player->object;
     s16 i;
     f32 t;
 
-    if (player->unk08 & 0xC) {
+    if (player->flags & 0xC) {
         return;
     }
     switch (ctx->state) {
@@ -2083,63 +2055,64 @@ void func_8010C824_motor_rooter(FuncContext *ctx) {
             ctx->work.s8[2] = 0;
             ctx->work.s16[0] = 1;
             ctx->work.f32[3] = object->rot.y;
-            ctx->work.f32[2] = player->unk18;
-            if (player->unk18 > 180.0f) {
+            ctx->work.f32[2] = player->angle;
+            if (player->angle > 180.0f) {
                 ctx->work.f32[1] = 360.0f;
             } else {
                 ctx->work.f32[1] = 0.0f;
             }
-            ctx->work.f32[0] = player->unk10 / 60.0f;
+            ctx->work.f32[0] = player->speed / 60.0f;
             ctx->state = 1;
-            player->unk08 |= 1;
+            player->flags |= 1;
             break;
         case 1:
             t = ctx->work.s8[2] / 15.0f;
-            player->unk18 = (ctx->work.f32[1] - ctx->work.f32[2]) * t + ctx->work.f32[2];
+            player->angle = (ctx->work.f32[1] - ctx->work.f32[2]) * t + ctx->work.f32[2];
             ctx->work.s8[2]++;
             if (ctx->work.s8[2] > 15) {
-                player->unk74 = object->rot.y;
-                player->unk08 |= 0x400;
+                player->spinRotY = object->rot.y;
+                player->flags |= 0x400;
                 ctx->state = 2;
-                player->unk78 |= 4;
+                player->effectFlags |= 4;
                 for (i = 0; i < 4; i++) {
-                    m254_minigame->unk1A4.unk00[object->work[0] * 4 + i] = 0;
+                    m254_minigame->work.count[object->work[0] * 4 + i] = 0;
                 }
             }
             break;
         case 2:
-            player->unk74 = (ctx->work.f32[3] + 1080.0f - ctx->work.f32[3]) * sindf(ctx->work.s16[0]) + ctx->work.f32[3];
-            if (player->unk74 > 360.0f) {
-                player->unk74 -= 360.0f;
+            player->spinRotY = (ctx->work.f32[3] + 1080.0f - ctx->work.f32[3]) * sindf(ctx->work.s16[0]) + ctx->work.f32[3];
+            if (player->spinRotY > 360.0f) {
+                player->spinRotY -= 360.0f;
             }
             ctx->work.s16[0] = ctx->work.s16[0] + 1.0f;
             if (ctx->work.s16[0] > 90) {
                 ctx->work.s16[0] = 90;
             }
-            player->unk10 -= ctx->work.f32[0];
+            player->speed -= ctx->work.f32[0];
             if (++ctx->work.s16[5] > 10) {
                 ctx->work.s16[5] = 0;
-                if (player->unk14 - 1 >= 0) {
-                    player->unk14--;
-                    player->unk28[player->unk14] = 2;
+                if (player->boostLevel - 1 >= 0) {
+                    player->boostLevel--;
+                    player->gaugeFade[player->boostLevel] = 2;
                 }
             }
-            if (player->unk10 < 0.0f) {
-                player->unk10 = 0.0f;
-                func_8010BDE4_motor_rooter(player, 0, 1);
+            if (player->speed < 0.0f) {
+                player->speed = 0.0f;
+                m254_SetPlayerMotion(player, 0, 1);
                 m254_ResetFunc(object->work[0] + 4, ctx);
             }
             break;
     }
 }
 
-void func_8010CB2C_motor_rooter(omObjData *object, s16 type, s16 no) {
+// Put an effect billboard at the player's place in the course.
+void m254_PlaceEffect(omObjData *object, s16 type, s16 no) {
     f32 rotX[16];
     f32 rotY[16];
     f32 mtx[16];
     Vec ofs;
     f32 pos[3];
-    D_801137C8_motor_rooter_Struct *player = &D_801137C8_motor_rooter[object->work[0]];
+    m254_Player *player = &m254_players[object->work[0]];
     f32 swing = 0.0f;
     s16 view = object->work[0];
     s16 modelId = object->model[no];
@@ -2150,7 +2123,7 @@ void func_8010CB2C_motor_rooter(omObjData *object, s16 type, s16 no) {
         swing = rand16() % 31 - 15;
     }
     model = &HmfModelData[modelId];
-    angle = swing + player->unk18;
+    angle = swing + player->angle;
     ofs.x = sindf(angle) * (80.0 * 0.7f);
     ofs.y = -cosdf(angle) * (80.0 * 0.7f);
     ofs.z = -100.0f;
@@ -2167,7 +2140,8 @@ void func_8010CB2C_motor_rooter(omObjData *object, s16 type, s16 no) {
     Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, angle);
 }
 
-void func_8010CD84_motor_rooter(Vec *path, s16 count) {
+// Turn the course's points into a path with distances and angles.
+void m254_BuildPath(Vec *path, s16 count) {
     f32 rot[3];
     MotorPathPoint *point;
     f32 lapDist;
@@ -2177,23 +2151,23 @@ void func_8010CD84_motor_rooter(Vec *path, s16 count) {
     f32 dz;
     s16 i;
 
-    point = D_801137C0_motor_rooter = HuMemAllocTag(count * sizeof(MotorPathPoint), 31000);
+    point = m254_path = HuMemAllocTag(count * sizeof(MotorPathPoint), 31000);
     lapDist = 0.0f;
     dist = 0.0f;
     for (i = 0; i < count - 1; i++, point++) {
         dx = path[i + 1].x - path[i].x;
         dy = path[i + 1].y - path[i].y;
         dz = path[i + 1].z - path[i].z;
-        point->unk18 = point->unk1C = sqrtf(dx * dx + dy * dy + dz * dz);
+        point->length = point->invLength = sqrtf(dx * dx + dy * dy + dz * dz);
         point->dist = dist;
-        dist += point->unk18;
-        if (i <= D_801137CC_motor_rooter) {
-            lapDist += point->unk18;
+        dist += point->length;
+        if (i <= m254_finishIndex) {
+            lapDist += point->length;
         }
-        if (point->unk1C != 0.0f) {
-            point->unk1C = 1.0f / point->unk1C;
+        if (point->invLength != 0.0f) {
+            point->invLength = 1.0f / point->invLength;
         } else {
-            point->unk1C = 0.0f;
+            point->invLength = 0.0f;
         }
         point->center.x = path[i].x;
         point->center.y = path[i].y;
@@ -2206,22 +2180,23 @@ void func_8010CD84_motor_rooter(Vec *path, s16 count) {
             point->rot.x -= 360.0f;
         }
     }
-    point->unk18 = -1.0f;
+    point->length = -1.0f;
     point->dist = dist;
     point->center.x = path[i].x;
     point->center.y = path[i].y;
     point->center.z = path[i].z;
-    m254_minigame->unk04 = dist;
-    m254_minigame->unk08 = lapDist;
-    m254_minigame->unk0C = count;
-    m254_minigame->unk0E = 60;
+    m254_minigame->pathLength = dist;
+    m254_minigame->finishDist = lapDist;
+    m254_minigame->pointCount = count;
+    m254_minigame->viewRange = 60;
 }
 
-s16 func_8010D03C_motor_rooter(f32 dist) {
-    MotorPathPoint *point = &D_801137C0_motor_rooter[m254_minigame->unk0C - 1];
+// Path point at or before a distance.
+s16 m254_GetPathIndex(f32 dist) {
+    MotorPathPoint *point = &m254_path[m254_minigame->pointCount - 1];
     s16 i;
 
-    for (i = m254_minigame->unk0C; i > 0; i--, point--) {
+    for (i = m254_minigame->pointCount; i > 0; i--, point--) {
         if (point->dist <= dist) {
             break;
         }
@@ -2229,13 +2204,14 @@ s16 func_8010D03C_motor_rooter(f32 dist) {
     return i - 1;
 }
 
-MotorPathPose func_8010D0AC_motor_rooter(s16 index, f32 dist) {
-    MotorPathPoint *point = &D_801137C0_motor_rooter[index];
+// Position and angle at a distance along the path.
+MotorPathPose m254_GetPathPose(s16 index, f32 dist) {
+    MotorPathPoint *point = &m254_path[index];
     MotorPathPose pose;
     f32 t;
 
     dist -= point->dist;
-    t = dist * point->unk1C;
+    t = dist * point->invLength;
     pose.pos.x = (point[1].center.x - point->center.x) * t + point->center.x;
     pose.pos.y = (point[1].center.y - point->center.y) * t + point->center.y;
     pose.pos.z = (point[1].center.z - point->center.z) * t + point->center.z;
@@ -2245,15 +2221,16 @@ MotorPathPose func_8010D0AC_motor_rooter(s16 index, f32 dist) {
     return pose;
 }
 
-void func_8010D1A8_motor_rooter(s16 x, s32 lane) {
-    u16 n = D_801137D2_motor_rooter;
+// Add a wall of a random type at a path point.
+void m254_AddWall(s16 x, s32 lane) {
+    u16 n = m254_wallCount;
     s16 y;
 
-    if (x >= D_801137CC_motor_rooter) {
+    if (x >= m254_finishIndex) {
         return;
     }
     if ((s16)n < 10) {
-        m254_minigame->views[0].unk4C[(s16)n] = m254_minigame->views[1].unk4C[(s16)n] = x;
+        m254_minigame->views[0].wallPos[(s16)n] = m254_minigame->views[1].wallPos[(s16)n] = x;
         y = lane + 4;
         while (y < 0) {
             y += 8;
@@ -2261,15 +2238,16 @@ void func_8010D1A8_motor_rooter(s16 x, s32 lane) {
         while (y >= 8) {
             y -= 8;
         }
-        m254_minigame->views[0].unk60[(s16)n] = m254_minigame->views[1].unk60[(s16)n] = y;
-        m254_minigame->views[0].unk74[(s16)n] = m254_minigame->views[1].unk74[(s16)n] = ((rand8() << 8) | rand8()) % 3 + 1;
-        D_801137D2_motor_rooter++;
+        m254_minigame->views[0].wallLane[(s16)n] = m254_minigame->views[1].wallLane[(s16)n] = y;
+        m254_minigame->views[0].wallType[(s16)n] = m254_minigame->views[1].wallType[(s16)n] = ((rand8() << 8) | rand8()) % 3 + 1;
+        m254_wallCount++;
     }
 }
 
-void func_8010DC3C_motor_rooter(s16 x, s16 lane);
+void m254_AddItem(s16 x, s16 lane);
 
-void func_8010D2E4_motor_rooter(s32 arg0) {
+// Lay out random patterns of items along the course, with walls between them.
+void m254_GenerateCourse(s32 unusedArg) {
     s16 perm[8];
     s16 used[10];
     s16 step;
@@ -2287,12 +2265,12 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
     for (k = 0; k < 10; k++) {
         used[k] = 0;
     }
-    step = (D_801137CC_motor_rooter - 10) / 10;
+    step = (m254_finishIndex - 10) / 10;
     lane = 0;
     x = 5;
 
     while (TRUE) {
-        if (x >= D_801137CC_motor_rooter || D_801137D0_motor_rooter >= 100) {
+        if (x >= m254_finishIndex || m254_itemCount >= 100) {
             return;
         }
         next = -1;
@@ -2303,7 +2281,7 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
                 lane = rand16() % 8;
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
-                    func_8010DC3C_motor_rooter(x, lane);
+                    m254_AddItem(x, lane);
                     x += 2;
                 }
                 next = lane + 4;
@@ -2315,7 +2293,7 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
                 lane = rand16() % 8;
                 count = rand16() % 2 + 3;
                 for (i = 0; i < count; i++) {
-                    func_8010DC3C_motor_rooter(x, lane);
+                    m254_AddItem(x, lane);
                     lane += (rand16() % 2) ? -1 : 1;
                     x += 6;
                 }
@@ -2326,7 +2304,7 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
                 for (i = 0; i < count; i++) {
                     lane = rand16() % 8;
                     for (j = 0; j < 2; j++) {
-                        func_8010DC3C_motor_rooter(x, lane + j * 4);
+                        m254_AddItem(x, lane + j * 4);
                     }
                     x += 8;
                 }
@@ -2340,7 +2318,7 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
                     for (j = 0; j < 2; j++) {
-                        func_8010DC3C_motor_rooter(x, lane + j * 4);
+                        m254_AddItem(x, lane + j * 4);
                     }
                     lane += k;
                     x += 7;
@@ -2353,7 +2331,7 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
                 for (i = 0; i < count; i++) {
                     m254_MakeRandPermutation(perm, 8);
                     for (j = 0; j < 3; j++) {
-                        func_8010DC3C_motor_rooter(x, perm[j]);
+                        m254_AddItem(x, perm[j]);
                     }
                     x += 9;
                 }
@@ -2364,7 +2342,7 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
                 for (i = 0; i < count; i++) {
                     lane = rand16() % 8;
                     for (j = 0; j < 3; j++) {
-                        func_8010DC3C_motor_rooter(x, lane);
+                        m254_AddItem(x, lane);
                         lane += 3;
                     }
                     x += 7;
@@ -2374,11 +2352,11 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
             case 10:
                 lane = rand16() % 8;
                 count = rand16() % 2 + 1;
-                func_8010DC3C_motor_rooter(x, lane);
+                m254_AddItem(x, lane);
                 x += 2;
                 for (i = 0; i < count; i++) {
                     for (j = 0; j < 2; j++) {
-                        func_8010DC3C_motor_rooter(x, lane + j * 4);
+                        m254_AddItem(x, lane + j * 4);
                     }
                     x += 2;
                 }
@@ -2389,7 +2367,7 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
                 count = rand16() % 2 + 2;
                 for (i = 0; i < count; i++) {
                     lane = rand16() % 8;
-                    func_8010DC3C_motor_rooter(x, lane);
+                    m254_AddItem(x, lane);
                     x += 9;
                 }
                 chance = 50;
@@ -2406,10 +2384,10 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
             }
             used[idx]++;
             k = 0;
-            if ((s16)D_801137D2_motor_rooter > 0 && x - m254_minigame->views[0].unk4C[(s16)D_801137D2_motor_rooter - 1] < 5) {
-                func_8010D1A8_motor_rooter(x, (s16)(m254_minigame->views[0].unk60[(s16)D_801137D2_motor_rooter - 1] + 2));
+            if ((s16)m254_wallCount > 0 && x - m254_minigame->views[0].wallPos[(s16)m254_wallCount - 1] < 5) {
+                m254_AddWall(x, (s16)(m254_minigame->views[0].wallLane[(s16)m254_wallCount - 1] + 2));
             } else {
-                func_8010D1A8_motor_rooter(x - k, lane);
+                m254_AddWall(x - k, lane);
             }
             for (i = 0; i < idx; i++) {
                 if (used[i] == 0) {
@@ -2422,16 +2400,17 @@ void func_8010D2E4_motor_rooter(s32 arg0) {
     }
 }
 
-extern s16 D_801137D0_motor_rooter;
+extern s16 m254_itemCount;
 
-void func_8010DC3C_motor_rooter(s16 x, s16 lane) {
-    if (x >= D_801137CC_motor_rooter) {
+// Add an item at a path point and lane, if there is room.
+void m254_AddItem(s16 x, s16 lane) {
+    if (x >= m254_finishIndex) {
         return;
     }
-    if (D_801137D0_motor_rooter >= 100) {
+    if (m254_itemCount >= 100) {
         return;
     }
-    if (D_801137D0_motor_rooter >= 16 && x - m254_minigame->unk14[D_801137D0_motor_rooter - 15] < m254_minigame->unk0E) {
+    if (m254_itemCount >= 16 && x - m254_minigame->itemPos[m254_itemCount - 15] < m254_minigame->viewRange) {
         return;
     }
     while (lane < 0) {
@@ -2440,21 +2419,22 @@ void func_8010DC3C_motor_rooter(s16 x, s16 lane) {
     while (lane >= 8) {
         lane -= 8;
     }
-    m254_minigame->unk14[D_801137D0_motor_rooter] = x;
-    m254_minigame->unkDC[D_801137D0_motor_rooter++] = lane;
+    m254_minigame->itemPos[m254_itemCount] = x;
+    m254_minigame->itemLane[m254_itemCount++] = lane;
 }
 
 extern char D_800D5218_main[];
 
-extern s16 D_80113458_motor_rooter;
+extern s16 m254_controlType;
 
-void func_8010DD10_motor_rooter(FuncContext *ctx) {
+// Debug: change the control type with Z. Nothing in this overlay calls it.
+void m254_DebugControlType(FuncContext *ctx) {
     if (++ctx->work.s8[0] >= 6) {
         ctx->work.s8[0] = 0;
         if (D_800CDA7C_main[0] & 0x2000) {
-            D_80113458_motor_rooter = (D_80113458_motor_rooter + 1 < 3) ? D_80113458_motor_rooter + 1 : 0;
+            m254_controlType = (m254_controlType + 1 < 3) ? m254_controlType + 1 : 0;
         }
     }
-    sprintf(D_800D5218_main, "CONT TYPE %d", D_80113458_motor_rooter);
+    sprintf(D_800D5218_main, "CONT TYPE %d", m254_controlType);
     print8(16, 80, D_800D5218_main);
 }

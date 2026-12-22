@@ -1,5 +1,6 @@
 #include "overlays/ovl_39.h"
 #include "overlays/minigame.h"
+#include "m257.h"
 #include "gcc/memory.h"
 #include "game/audio.h"
 #include "game/camera.h"
@@ -10,9 +11,6 @@
 #include "game/sprite.h"
 #include "game/wipe.h"
 #include "mallocblock.h"
-
-#define PLAYERS_TOTAL 2
-#define JUMPS_MAX 99
 
 // C1F0
 void omCameraInit(u8 arg0);
@@ -40,124 +38,15 @@ extern s8 D_800D20A1_main[];
 extern s32 D_800A178C_main[][6];
 extern u16 D_800D530C_main;
 
-// LOCAL
-
-enum {
-    FGRP_CAMERA,
-    FGRP_MINIGAME,
-    FGRP_CLOCK,
-    FGRP_PLAYER_1,
-    FGRP_PLAYER_2
-};
-
-enum {
-    MDL_PLATFORM,
-    MDL_OBSTACLE,
-    MDL_DISK_SMALL,
-    MDL_DISK_LARGE
-};
-
-enum {
-    HAND_PLATFORM,
-    HAND_OBSTACLE
-};
-
-typedef struct {
-    /* 0x00 */ f32 clockHandRot[2];
-    /* 0x08 */ f32 clockBaseSpeed[2];
-    /* 0x10 */ s16 clockHandModel[2];
-    /* 0x14 */ s16 tensSpriteId;
-    /* 0x16 */ s16 unitsSpriteId;
-    /* 0x18 */ s16 obstacleColliderId;
-    /* 0x1A */ s16 obstacleProximityColliderId;
-    /* 0x1C */ s16 jumpCount;
-    /* 0x1E */ s16 jumpsSinceSpeedChange;
-    /* 0x20 */ s16 jumpsForSpeedChange;
-    /* 0x24 */ f32 clockSpeedMultiplier;
-    /* 0x28 */ s8 finished;
-    /* 0x2C */ Work work;
-} MinigameData; // Size 0x5C
-
-#define PLAYER_STAT_01 1
-#define PLAYER_STAT_JUMPING 2
-#define PLAYER_STAT_LOST 8
-#define PLAYER_STAT_WON 0x10
-#define PLAYER_STAT_FROZEN 0x20
-#define PLAYER_STAT_FINISHED (PLAYER_STAT_LOST | PLAYER_STAT_WON)
-
-#define PLAYER_STATE_IDLE 0
-#define PLAYER_STATE_WALK 2
-#define PLAYER_STATE_JUMP 6
-#define PLAYER_STATE_WON 13
-#define PLAYER_STATE_KNOCKED 14
-#define PLAYER_STATE_LAND 21
-#define PLAYER_STATE_LOST 38
-
-typedef struct {
-    /* 0x00 */ s16 padId;
-    /* 0x02 */ s16 chr;
-    /* 0x04 */ s32 stat;
-    /* 0x08 */ s8 updateAnimation;
-    /* 0x0A */ s16 state;
-    /* 0x0C */ s16 nextState;
-    /* 0x0E */ char unk0E[0x12];
-    /* 0x20 */ s16 resetInputGroupId;
-    /* 0x22 */ s16 resetInputId;
-    /* 0x24 */ s16 unk24;
-    /* 0x26 */ char unk26[0x1A];
-    /* 0x40 */ ModelTracker *obstacleCollisionTracker;
-    /* 0x44 */ ModelTracker *obstacleProximityTracker;
-    /* 0x48 */ f32 accelY;
-    /* 0x4C */ s16 comReactionDelay;
-    /* 0x4E */ s16 comShortJumpBias;
-    /* 0x50 */ s16 comFreezeThreshold;
-    /* 0x52 */ s16 dustBillId;
-    /* 0x54 */ char unk54[8];
-} PlayerData; // Size 0x5C
-
-void m257_InitEnvironment(void);
-void m257_CreateMinigame(void);
-void m257_CheckExitRequest(omObjData *object);
-void m257_ExitOverlay(omObjData *object);
-void m257_WaitExitWipeOut(omObjData *object);
-void m257_InitMinigame(omObjData *object);
-void m257_UpdateSystem(omObjData *object);
-void m257_InitClock(omObjData *object);
-void m257_UpdateClockHands(omObjData *object);
-void m257_InitPlayer(omObjData *object);
-void m257_UpdatePlayer(omObjData *object);
-void m257_InitCamera(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_CheckMinigameEnd(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_ExecPlayersDraw(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_ExecClockIntro(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_UpdateClockSpeed(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_UpdateClockObstacleRotation(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_UpdateClockPlatformRotation(FuncGroupContext *groupCtx, FuncContext *ctx);
-f32 m257_GetRandInRange(s16 min, s16 max);
-void m257_CheckPlayerJumpStart(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_UpdatePlayerPosition(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_UpdatePlayerRotation(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_ExecPlayerJump(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_CheckPlayerCollision(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_ExecPlayerIntro(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_ExecPlayerWins(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_ExecPlayerKnockedOut(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_UpdatePlayerAnimation(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_SetPlayerState(PlayerData *player, s32 state, s32 updateAnimation);
-void m257_SetPlayerNextState(PlayerData *player, s32 state);
-void m257_InitCom(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_ResetPlayerInput(FuncGroupContext *groupCtx, FuncContext *ctx);
-void m257_UpdateComInput(FuncGroupContext *groupCtx, FuncContext *ctx);
-
-const s16 D_8010E5F0_tick_tock_hop[] = {
+const s16 m257_startText[] = {
     0x8272, 0x8273, 0x8260, 0x8271, 0x8273, 0x0000
 };
 
-const s16 D_8010E5FC_tick_tock_hop[] = {
+const s16 m257_finishText[] = {
     0x8265, 0x8268, 0x826D, 0x8268, 0x8272, 0x8267, 0x0000, 0x0000
 };
 
-const s16 D_8010E60C_tick_tock_hop[] = {
+const s16 m257_drawText[] = {
     0x8263, 0x8271, 0x8260, 0x8276, 0x0000, 0x0000
 };
 
@@ -167,16 +56,18 @@ static s16 m257_playerId[PLAYERS_TOTAL];
 static s16 m257_playerOrder[PLAYERS_TOTAL];
 
 s16 m257_jumpEnabled = TRUE;
-s16 D_8010E4A2_tick_tock_hop = FALSE;
+s16 m257_startDelayDone = FALSE;
 s16 m257_bgmStartTimer = 0;
 s16 m257_bothPlayersWinState = 0;
 s16 m257_playersDrawState = 0;
 s16 m257_playerWinsState = 0;
 
+// Entry point of the overlay.
 void m257_OverlayMain(void) {
     m257_InitEnvironment();
 }
 
+// Set up the camera and lights and create the first objects.
 void m257_InitEnvironment(void) {
     s32 camIndex;
 
@@ -200,11 +91,12 @@ void m257_InitEnvironment(void) {
     m257_CreateMinigame();
     omAddObj(1000, 0, 0, -1, m257_InitMinigame);
     omAddObj(2000, 0, 0, -1, m257_CheckExitRequest);
-    GMesPreload(D_8010E5F0_tick_tock_hop, 1); // gamemes
-    GMesPreload(D_8010E5FC_tick_tock_hop, 1);
-    GMesPreload(D_8010E60C_tick_tock_hop, 1);
+    GMesPreload(m257_startText, 1); // gamemes
+    GMesPreload(m257_finishText, 1);
+    GMesPreload(m257_drawText, 1);
 }
 
+// Find the players in groups 0 and 1 and allocate the game data.
 void m257_CreateMinigame(void) {
     s16 player1Set = FALSE;
     s16 player2Set = FALSE;
@@ -229,6 +121,7 @@ void m257_CreateMinigame(void) {
     memset(m257_players, 0, PLAYERS_TOTAL * sizeof(PlayerData));
 }
 
+// When practice is quit, start the wipe out.
 void m257_CheckExitRequest(omObjData *object) {
     if (D_800D530C_main == 1) { // omSysExitReq?
         WipeCreateOut(0, 20);
@@ -236,17 +129,20 @@ void m257_CheckExitRequest(omObjData *object) {
     }
 }
 
+// Wait for the wipe to finish.
 void m257_WaitExitWipeOut(omObjData *object) {
     if (WipeStatGet() == 0) {
         object->func = m257_ExitOverlay;
     }
 }
 
+// Leave the minigame.
 void m257_ExitOverlay(omObjData *object) {
     osViBlack(0);
     omOvlReturnEx(1);
 }
 
+// Keep the camera angles within 0 to 360 and run the camera functions.
 void m257_UpdateCamera(void) {
     if (CRot.x > 360.0f) {
         CRot.x -= 360.0f;
@@ -261,6 +157,7 @@ void m257_UpdateCamera(void) {
     m257_UpdateFuncGroup(FGRP_CAMERA);
 }
 
+// Create the colliders, both players and the clock, then wipe in.
 void m257_InitMinigame(omObjData *object) {
     FuncContext *createCollidersCtx;
     s16 createCollidersId;
@@ -284,6 +181,7 @@ void m257_InitMinigame(omObjData *object) {
     object->func = m257_UpdateSystem;
 }
 
+// Every frame: run the game functions and update sprites, models and billboards.
 void m257_UpdateSystem(omObjData *object) {
     m257_UpdateFuncGroup(FGRP_MINIGAME);
     m257_UpdateCamera();
@@ -292,9 +190,10 @@ void m257_UpdateSystem(omObjData *object) {
     m257_UpdateBills();
 }
 
+// Load the clock hands, discs, stars and jump counter, and set the colliders on the sweeping hand.
 void m257_InitClock(omObjData *object) {
     FuncGroupContext *groupCtx;
-    s32 var_s4 = 0xB9;
+    s32 modelAttr = 0xB9;
     s32 spriteAttr = 0x4000;
     Quad obstacleQuad = { { { 30.000002f, 0.0f, 100.0f },
                             { -30.000002f, 0.0f, 100.0f },
@@ -309,10 +208,10 @@ void m257_InitClock(omObjData *object) {
     s16 i;
 
     groupCtx = m257_CreateFuncGroup(object, FGRP_CLOCK, 5, 16)->groupCtx;
-    groupCtx->modelIds[MDL_PLATFORM] = m257_minigame->clockHandModel[HAND_PLATFORM] = ModelRead3(0x5A0000, var_s4);
-    groupCtx->modelIds[MDL_OBSTACLE] = m257_minigame->clockHandModel[HAND_OBSTACLE] = ModelRead3(0x5A0001, var_s4);
-    groupCtx->modelIds[MDL_DISK_SMALL] = ModelRead3(0x5A0002, var_s4);
-    groupCtx->modelIds[MDL_DISK_LARGE] = ModelRead3(0x5A0003, var_s4);
+    groupCtx->modelIds[MDL_SWEEP_HAND] = m257_minigame->clockHandModel[HAND_PLATFORM] = ModelRead3(0x5A0000, modelAttr);
+    groupCtx->modelIds[MDL_STAND_HAND] = m257_minigame->clockHandModel[HAND_OBSTACLE] = ModelRead3(0x5A0001, modelAttr);
+    groupCtx->modelIds[MDL_DISK_SMALL] = ModelRead3(0x5A0002, modelAttr);
+    groupCtx->modelIds[MDL_DISK_LARGE] = ModelRead3(0x5A0003, modelAttr);
     m257_SetSpriteDispOn(m257_SetSprite(0xFFFF, 0x5A, 6, 0, spriteAttr), 160, 120);
     for (i = 0; i < 8; i++) {
         f32 starPosX = sindf(starAngle[i]) * 600.0f;
@@ -320,10 +219,10 @@ void m257_InitClock(omObjData *object) {
 
         if (i % 2 != 0) {
             // Yellow star.
-            id = m257_SetAnimModel(0x5A, 5, 0.25f, ANIMMDL_ATTR_DISPON, var_s4);
+            id = m257_SetAnimModel(0x5A, 5, 0.25f, ANIMMDL_ATTR_DISPON, modelAttr);
         } else {
             // Red star.
-            id = m257_SetAnimModel(0x5A, 4, 0.25f, ANIMMDL_ATTR_DISPON, var_s4);
+            id = m257_SetAnimModel(0x5A, 4, 0.25f, ANIMMDL_ATTR_DISPON, modelAttr);
         }
         m257_SetAnimModelDispOn(id, starPosX, -25.0f, starPosZ, 0.0f, 0.0f, 0.0f, 0.4f, rand16() % 31);
         Hu3DModelAttrChange(m257_animModels[id].modelId, 4, 0);
@@ -333,43 +232,45 @@ void m257_InitClock(omObjData *object) {
     m257_SetSpriteDispOn(id, 280, 32);
     m257_minigame->clockHandRot[HAND_PLATFORM] = 270.0f;
     m257_minigame->clockHandRot[HAND_OBSTACLE] = 0.0f;
-    Hu3DModelRotSet(groupCtx->modelIds[MDL_PLATFORM], 0.0f, m257_minigame->clockHandRot[HAND_PLATFORM], 0.0f);
-    Hu3DModelRotSet(groupCtx->modelIds[MDL_OBSTACLE], 0.0f, m257_minigame->clockHandRot[HAND_OBSTACLE], 0.0f);
-    Hu3DModelPosSet(groupCtx->modelIds[MDL_PLATFORM], 0.0f, 25.0f, 0.0f);
-    Hu3DModelPosSet(groupCtx->modelIds[MDL_OBSTACLE], 0.0f, 0.0f, 0.0f);
+    Hu3DModelRotSet(groupCtx->modelIds[MDL_SWEEP_HAND], 0.0f, m257_minigame->clockHandRot[HAND_PLATFORM], 0.0f);
+    Hu3DModelRotSet(groupCtx->modelIds[MDL_STAND_HAND], 0.0f, m257_minigame->clockHandRot[HAND_OBSTACLE], 0.0f);
+    Hu3DModelPosSet(groupCtx->modelIds[MDL_SWEEP_HAND], 0.0f, 25.0f, 0.0f);
+    Hu3DModelPosSet(groupCtx->modelIds[MDL_STAND_HAND], 0.0f, 0.0f, 0.0f);
     Hu3DModelPosSet(groupCtx->modelIds[MDL_DISK_SMALL], 0.0f, 30.0f, 0.0f);
     Hu3DModelPosSet(groupCtx->modelIds[MDL_DISK_LARGE], 0.0f, -40.0f, 0.0f);
     m257_SetFunc(FGRP_CLOCK, 0xF, NULL, m257_UpdateClockPlatformRotation, 0);
     m257_SetFunc(FGRP_CLOCK, 0xF, NULL, m257_UpdateClockObstacleRotation, 0);
-    m257_minigame->obstacleColliderId = m257_SetCollider(groupCtx->modelIds[MDL_PLATFORM], &obstacleQuad, 25.0f, PLAYERS_TOTAL, COLLIDER_ATTR_DISABLED);
-    m257_minigame->obstacleProximityColliderId = m257_SetCollider(groupCtx->modelIds[MDL_PLATFORM], &obstacleProximityQuad, 0.0f, PLAYERS_TOTAL, COLLIDER_ATTR_HEIGHT_DISABLED);
+    m257_minigame->obstacleColliderId = m257_SetCollider(groupCtx->modelIds[MDL_SWEEP_HAND], &obstacleQuad, 25.0f, PLAYERS_TOTAL, COLLIDER_ATTR_DISABLED);
+    m257_minigame->obstacleProximityColliderId = m257_SetCollider(groupCtx->modelIds[MDL_SWEEP_HAND], &obstacleProximityQuad, 0.0f, PLAYERS_TOTAL, COLLIDER_ATTR_HEIGHT_DISABLED);
     m257_minigame->clockBaseSpeed[HAND_PLATFORM] = 0.0f;
     m257_minigame->clockBaseSpeed[HAND_OBSTACLE] = 0.0f;
     m257_minigame->finished = FALSE;
-    object->model[0] = groupCtx->modelIds[MDL_PLATFORM];
+    object->model[0] = groupCtx->modelIds[MDL_SWEEP_HAND];
     m257_SyncWithModel(object);
     m257_SetFunc(FGRP_CLOCK, 0, NULL, m257_ExecClockIntro, 0);
     object->func = m257_UpdateClockHands;
 }
 
+// Every frame: run the clock functions.
 void m257_UpdateClockHands(omObjData *object) {
     m257_UpdateFuncGroup(FGRP_CLOCK);
     m257_SyncWithModel(object);
 }
 
+// Load a player's character and motions and add the player's functions.
 void m257_InitPlayer(omObjData *object) {
     PlayerData *player;
-    s32 var_a0 = 0x2B9;
-    s32 temp_a1;
-    s32 temp_a2;
+    s32 modelAttr = 0x2B9;
+    s32 charFile;
+    s32 shadowFile;
 
     object->work[0] = D_800EC280_minigame;
     player = &m257_players[object->work[0]];
     player->chr = GwPlayer[m257_playerId[object->work[0]]].chr;
-    temp_a1 = D_800A178C_main[player->chr][0];
-    temp_a2 = D_800A178C_main[player->chr][1];
-    MgPlayerCreate(object, temp_a1, temp_a2, m257_playerId[object->work[0]], var_a0, var_a0);
-    object->model[7] = ModelRead3(8, var_a0);
+    charFile = D_800A178C_main[player->chr][0];
+    shadowFile = D_800A178C_main[player->chr][1];
+    MgPlayerCreate(object, charFile, shadowFile, m257_playerId[object->work[0]], modelAttr, modelAttr);
+    object->model[7] = ModelRead3(8, modelAttr);
     Hu3DModelAttrChange(object->model[7], 4, 4);
     player->dustBillId = m257_SetBill(0x57, 0x10, BILL_ATTR_01 | BILL_ATTR_ANIM | BILL_ATTR_DISPOFF);
     MgPlayerMotionRegisterData(object, PLAYER_STATE_IDLE, HuCharDataIdGet(player->chr, 0), 1, 0);
@@ -400,11 +301,13 @@ void m257_InitPlayer(omObjData *object) {
     object->func = m257_UpdatePlayer;
 }
 
+// Every frame: run a player's functions.
 void m257_UpdatePlayer(omObjData *object) {
     m257_UpdateFuncGroup(object->work[1]);
     MgPlayerMotionUpdate(object);
 }
 
+// Set the camera once.
 void m257_InitCamera(FuncGroupContext *groupCtx, FuncContext *ctx) {
     Center.x = 0.0f;
     Center.y = 0.0f;
@@ -416,6 +319,7 @@ void m257_InitCamera(FuncGroupContext *groupCtx, FuncContext *ctx) {
     m257_ResetFunc(FGRP_CAMERA, ctx);
 }
 
+// Show the number of jumps, hiding the tens digit below 10.
 void m257_UpdateJumpCounterSprites(FuncGroupContext *groupCtx, FuncContext *ctx) {
     s16 units = m257_minigame->jumpCount % 10;
     s16 tens = m257_minigame->jumpCount * 0.1f;
@@ -429,6 +333,7 @@ void m257_UpdateJumpCounterSprites(FuncGroupContext *groupCtx, FuncContext *ctx)
     HuSprImageSet(m257_sprites[m257_minigame->unitsSpriteId].groupId, 0, units);
 }
 
+// Show START, start the music, set the sweeping hand moving and start the computer players.
 void m257_ExecMinigameStart(FuncGroupContext *groupCtx, FuncContext *ctx) {
     s16 i;
 
@@ -444,10 +349,10 @@ void m257_ExecMinigameStart(FuncGroupContext *groupCtx, FuncContext *ctx) {
             m257_bgmStartTimer = 1;
             break;
         case 30:
-            D_8010E4A2_tick_tock_hop = TRUE;
+            m257_startDelayDone = TRUE;
             break;
         default:
-            if (D_8010E4A2_tick_tock_hop && GMesStatGet() == 2) { // GMES_STAT_TIMEEND?
+            if (m257_startDelayDone && GMesStatGet() == 2) { // GMES_STAT_TIMEEND?
                 m257_jumpEnabled = TRUE;
                 m257_minigame->clockBaseSpeed[HAND_PLATFORM] = 0.0f;
                 m257_minigame->clockBaseSpeed[HAND_OBSTACLE] = 3.0f;
@@ -472,6 +377,7 @@ void m257_ExecMinigameStart(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Wipe out and leave the minigame.
 void m257_ExitOverlayOnWipeOut(FuncGroupContext *groupCtx, FuncContext *ctx) {
     switch (ctx->state) {
         case 0:
@@ -486,6 +392,8 @@ void m257_ExitOverlayOnWipeOut(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Once someone is hit, or 99 jumps are reached, stop the hands when they are over 90 degrees apart
+// and pick the ending. Reaching 99 jumps is a draw.
 void m257_CheckMinigameEnd(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = m257_players;
     s16 losers[2] = { -1, -1 };
@@ -546,6 +454,7 @@ void m257_CheckMinigameEnd(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Both players win 10 coins. CheckMinigameEnd's handling of 99 jumps means this is not reached.
 void m257_ExecBothPlayersWin(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player1 = &m257_players[0];
     PlayerData *player2 = &m257_players[1];
@@ -588,6 +497,7 @@ void m257_ExecBothPlayersWin(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Show the draw pose and message, then leave.
 void m257_ExecPlayersDraw(FuncGroupContext *groupCtx, FuncContext *ctx) {
     if (ctx->state == 0) {
         ctx->work.s16[0] = 0;
@@ -623,6 +533,7 @@ void m257_ExecPlayersDraw(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Intro: swing the sweeping hand back and then forward again past the players.
 void m257_ExecClockIntro(FuncGroupContext *groupCtx, FuncContext *ctx) {
     s16 i;
 
@@ -681,6 +592,7 @@ void m257_ExecClockIntro(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Count the hand passing player 0 and, every few passes, change the speed or direction of the hands.
 void m257_UpdateClockSpeed(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player1 = &m257_players[0];
     f32 clockObstacleRot;
@@ -755,8 +667,8 @@ void m257_UpdateClockSpeed(FuncGroupContext *groupCtx, FuncContext *ctx) {
             }
         } else {
             fxPlayed = FALSE;
-            clockObstacleRot = HmfModelData[groupCtx->modelIds[MDL_OBSTACLE]].rot.y;
-            clockPlatformRot = HmfModelData[groupCtx->modelIds[MDL_PLATFORM]].rot.y;
+            clockObstacleRot = HmfModelData[groupCtx->modelIds[MDL_STAND_HAND]].rot.y;
+            clockPlatformRot = HmfModelData[groupCtx->modelIds[MDL_SWEEP_HAND]].rot.y;
             m257_MinimizeAngleDiff(&clockObstacleRot, &clockPlatformRot);
             if (ABS(clockObstacleRot - clockPlatformRot) > ctx->work.f32[3]) {
                 if (m257_minigame->clockBaseSpeed[HAND_OBSTACLE] > 0.0f) {
@@ -800,6 +712,7 @@ void m257_UpdateClockSpeed(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Turn the sweeping hand and pitch its sound to its speed.
 void m257_UpdateClockObstacleRotation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     s32 seNo;
     s16 currSeNo;
@@ -813,7 +726,7 @@ void m257_UpdateClockObstacleRotation(FuncGroupContext *groupCtx, FuncContext *c
     } else if (m257_minigame->clockHandRot[HAND_OBSTACLE] > 360.0f) {
         m257_minigame->clockHandRot[HAND_OBSTACLE] -= 360.0f;
     }
-    Hu3DModelRotSet(groupCtx->modelIds[MDL_PLATFORM], 0.0f, m257_minigame->clockHandRot[HAND_OBSTACLE], 0.0f);
+    Hu3DModelRotSet(groupCtx->modelIds[MDL_SWEEP_HAND], 0.0f, m257_minigame->clockHandRot[HAND_OBSTACLE], 0.0f);
     if (m257_minigame->clockBaseSpeed[HAND_OBSTACLE] != 0.0f) {
         if (ctx->work.s8[0] == 0) {
             currSeNo = ctx->work.s16[0] = HuAudFXPlay(0x4BC);
@@ -850,6 +763,7 @@ void m257_UpdateClockObstacleRotation(FuncGroupContext *groupCtx, FuncContext *c
     }
 }
 
+// Turn the hand the players stand on and pitch its sound to its speed.
 void m257_UpdateClockPlatformRotation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     s32 seNo;
     s16 currSeNo;
@@ -863,7 +777,7 @@ void m257_UpdateClockPlatformRotation(FuncGroupContext *groupCtx, FuncContext *c
     } else if (m257_minigame->clockHandRot[HAND_PLATFORM] > 360.0f) {
         m257_minigame->clockHandRot[HAND_PLATFORM] -= 360.0f;
     }
-    Hu3DModelRotSet(groupCtx->modelIds[MDL_OBSTACLE], 0.0f, m257_minigame->clockHandRot[HAND_PLATFORM], 0.0f);
+    Hu3DModelRotSet(groupCtx->modelIds[MDL_STAND_HAND], 0.0f, m257_minigame->clockHandRot[HAND_PLATFORM], 0.0f);
     if (m257_minigame->clockBaseSpeed[HAND_PLATFORM] != 0.0f) {
         if (ctx->work.s8[0] == 0) {
             currSeNo = ctx->work.s16[0] = HuAudFXPlay(0x4BD);
@@ -900,6 +814,7 @@ void m257_UpdateClockPlatformRotation(FuncGroupContext *groupCtx, FuncContext *c
     }
 }
 
+// Random whole number between min and max, with a random sign.
 f32 m257_GetRandInRange(s16 min, s16 max) {
     f32 rand;
 
@@ -910,6 +825,7 @@ f32 m257_GetRandInRange(s16 min, s16 max) {
     return rand;
 }
 
+// Start a jump when A is newly pressed and the player is on the ground.
 void m257_CheckPlayerJumpStart(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
@@ -936,6 +852,7 @@ void m257_CheckPlayerJumpStart(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Carry the player round with the standing hand.
 void m257_UpdatePlayerPosition(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
@@ -965,6 +882,7 @@ void m257_UpdatePlayerPosition(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Face the direction of the stick. The stick only turns the player.
 void m257_UpdatePlayerRotation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
@@ -994,11 +912,12 @@ void m257_UpdatePlayerRotation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Move the player through a jump; letting go of A early cuts it short.
 // TODO: doesn't work with -Wa,--vr4300mul-off.
 void m257_ExecPlayerJump(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
-    f32 var_f2;
+    f32 animFrame;
     f32 accelY;
     f32 scale;
 
@@ -1013,11 +932,11 @@ void m257_ExecPlayerJump(FuncGroupContext *groupCtx, FuncContext *ctx) {
         CharFXPlay(0x3A, GwPlayer[m257_playerId[object->work[0]]].chr);
         ctx->state = 1;
     }
-    var_f2 = Hu3DMotionShiftTimeGet(object->model[0]);
-    if (var_f2 == -1.0f) {
-        var_f2 = HmfModelData[object->model[0]].unk40;
+    animFrame = Hu3DMotionShiftTimeGet(object->model[0]);
+    if (animFrame == -1.0f) {
+        animFrame = HmfModelData[object->model[0]].unk40;
     }
-    if (var_f2 > 5.0f && var_f2 < 7.0f && !(D_800CDA7C_main[player->padId] & A_BUTTON)) {
+    if (animFrame > 5.0f && animFrame < 7.0f && !(D_800CDA7C_main[player->padId] & A_BUTTON)) {
         player->accelY = -0.294f;
     }
     accelY = player->accelY;
@@ -1045,6 +964,7 @@ void m257_ExecPlayerJump(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Knock the player out if the sweeping hand hits while the player is low enough.
 void m257_CheckPlayerCollision(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
@@ -1064,6 +984,7 @@ void m257_CheckPlayerCollision(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Scripted input for the intro: jump over the hand, then turn around.
 void m257_ExecPlayerIntro(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
@@ -1090,6 +1011,7 @@ void m257_ExecPlayerIntro(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Turn the winner to the camera, then show the win message and give 10 coins.
 void m257_ExecPlayerWins(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
@@ -1165,6 +1087,7 @@ void m257_ExecPlayerWins(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Throw the knocked out player off the clock.
 // TODO: doesn't work with -Wa,--vr4300mul-off.
 void m257_ExecPlayerKnockedOut(FuncGroupContext *groupCtx, FuncContext *ctx) {
     omObjData *object = groupCtx->object;
@@ -1224,6 +1147,7 @@ void m257_ExecPlayerKnockedOut(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Start the motion for the player's state, and queue the next state when one ends.
 void m257_UpdatePlayerAnimation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
@@ -1245,15 +1169,18 @@ void m257_UpdatePlayerAnimation(FuncGroupContext *groupCtx, FuncContext *ctx) {
     }
 }
 
+// Set the player's state.
 void m257_SetPlayerState(PlayerData *player, s32 state, s32 updateAnimation) {
     player->updateAnimation = updateAnimation;
     player->state = state;
 }
 
+// Set the state to change to after the current motion.
 void m257_SetPlayerNextState(PlayerData *player, s32 state) {
     player->nextState = state;
 }
 
+// Set the computer player's skill values from its difficulty.
 void m257_InitCom(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
     omObjData *object = groupCtx->object;
@@ -1288,20 +1215,22 @@ void m257_InitCom(FuncGroupContext *groupCtx, FuncContext *ctx) {
     ctx->func = m257_UpdateComInput;
 }
 
+// Clear a human player's input while the player may not move.
 void m257_ResetPlayerInput(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
-    if (player->unk24 != 99) {
+    if (player->comInput != 99) {
         D_800CDA7C_main[player->padId] = 0;
         D_800CBB6E_main[player->padId] = 0;
         D_800D20A1_main[player->padId] = 0;
     }
 }
 
+// Computer input: press A when the hand is near. Late in the game it may stop jumping for good.
 void m257_UpdateComInput(FuncGroupContext *groupCtx, FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
-    player->unk24 = 99;
+    player->comInput = 99;
     D_800CDA7C_main[player->padId] = 0;
     D_800CBB6E_main[player->padId] = 0;
     D_800D20A1_main[player->padId] = 0;

@@ -13,6 +13,7 @@ typedef struct {
     /* 0x30 */ s32 motion;
 } ALResampler;
 
+// libultra alResamplePull.
 Acmd *func_80075C90_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     ALResampler *f = (ALResampler *)filter;
     Acmd *ptr = p;
@@ -54,6 +55,7 @@ Acmd *func_80075C90_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
+// libultra alResampleParam.
 s32 func_80075E7C_main(void *filter, s32 paramID, void *param) {
     ALFilter *f = (ALFilter *)filter;
     ALResampler *r = (ALResampler *)filter;

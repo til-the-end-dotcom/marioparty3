@@ -97,6 +97,7 @@ void alSynNew(ALSynth *drvr, ALSynConfig *c) {
     drvr->heap = hp;
 }
 
+// libultra alAudioFrame.
 Acmd *func_800780AC_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     ALPlayer *client;
     ALFilter *output;
@@ -141,6 +142,7 @@ Acmd *func_800780AC_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     return cmdlEnd;
 }
 
+// libultra __allocParam.
 ALParam *func_8007825C_main(void) {
     ALParam *update = NULL;
     ALSynth *drvr = &alGlobals->drvr;
@@ -153,6 +155,7 @@ ALParam *func_8007825C_main(void) {
     return update;
 }
 
+// libultra __freeParam.
 void func_80078288_main(ALParam *param) {
     ALSynth *drvr = &alGlobals->drvr;
 
@@ -160,6 +163,7 @@ void func_80078288_main(ALParam *param) {
     drvr->paramList = param;
 }
 
+// libultra _collectPVoices.
 void func_800782A0_main(ALSynth *drvr) {
     ALLink *dl;
 
@@ -169,23 +173,27 @@ void func_800782A0_main(ALSynth *drvr) {
     }
 }
 
+// libultra _freePVoice.
 void func_800782F4_main(ALSynth *drvr, PVoice *pvoice) {
     alUnlink((ALLink *)pvoice);
     alLink((ALLink *)pvoice, &drvr->pLameList);
 }
 
+// libultra _timeToSamplesNoRound.
 s32 func_80078334_main(ALSynth *synth, s32 micros) {
     f32 tmp = ((f32)micros) * synth->outputRate / 1000000.0 + 0.5;
 
     return (s32)tmp;
 }
 
+// libultra _timeToSamples.
 s32 func_8007837C_main(ALSynth *synth, s32 micros) {
     f32 tmp = ((f32)micros) * synth->outputRate / 1000000.0 + 0.5;
 
     return (s32)tmp & ~0xF;
 }
 
+// libultra __nextSampleTime.
 s32 func_800783C8_main(ALSynth *drvr, ALPlayer **client) {
     ALMicroTime delta = 0x7FFFFFFF;
     ALPlayer *cl;

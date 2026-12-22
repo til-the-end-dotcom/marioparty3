@@ -1,6 +1,7 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
+// libultra alSynSetVol.
 void func_800788B0_main(ALSynth *synth, ALVoice *v, s16 volume, ALMicroTime t) {
     ALParam *update;
     ALFilter *f;

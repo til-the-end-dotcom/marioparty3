@@ -407,3 +407,47 @@ func_8008ABA0_main	MtxFRotScaleTrans	SRT matrix	sure
 func_8008CBF0_main	MtxFTranslateAfter	Post translation	likely
 func_8008D2C0_main	MtxFPerspective	Same as guPerspectiveF	sure
 func_8008D740_main	MathPrecisionSet	Sets series tolerance	sure
+func_8006E030_main	alCSeqNew	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_8006E13C_main	alCSeqNextEvent	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_8006E230_main	alCSeqGetTrackEvent	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_8006E4A0_main	alCSeqNewMarker	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_8006E738_main	__getTrackByte	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_8006E7F0_main	__readVarLen	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_800757B0_main	alEvtqNew	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_8007582C_main	alEvtqNextEvent	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_800758C4_main	alEvtqPostEvent	Matches the libultra routine	sure
+func_800759D0_main	alEvtqFlush	Matches the libultra routine	sure
+func_80075A48_main	alEvtqFlushType	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_80077250_main	alHeapInit	Matches the libultra routine	sure
+func_80075C90_main	alResamplePull	Matches the libultra routine	sure
+func_80075E7C_main	alResampleParam	Matches the libultra routine	sure
+func_80076BB0_main	alSeqNew	Matches the libultra routine	sure
+func_80076C98_main	alSeqNextEvent	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_80076E00_main	__alSeqNextDelta	Matches the libultra routine	sure
+func_80076E68_main	alSeqTicksToSec	Matches the libultra routine	sure
+func_80076ED0_main	alSeqSecToTicks	Matches the libultra routine	sure
+func_80076F60_main	alSeqNewMarker	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_8007707C_main	alSeqSetLoc	Matches the libultra routine	sure
+func_80077098_main	alSeqGetLoc	Matches the libultra routine	sure
+func_800770B4_main	__getByte	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_800770C8_main	__get16	Matches the libultra routine	sure
+func_800770F8_main	__get32	Matches the libultra routine	sure
+func_80077148_main	__readVarLen	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_80078970_main	alSynSetFXMix	Matches the libultra routine; another copy already has this name, so it needs a suffix	sure
+func_800788B0_main	alSynSetVol	Matches the libultra routine	sure
+func_800780AC_main	alAudioFrame	Matches the libultra routine	sure
+func_8007825C_main	__allocParam	Matches the libultra routine	sure
+func_80078288_main	__freeParam	Matches the libultra routine	sure
+func_800782A0_main	_collectPVoices	Matches the libultra routine	sure
+func_800782F4_main	_freePVoice	Matches the libultra routine	sure
+func_80078334_main	_timeToSamplesNoRound	Matches the libultra routine	sure
+func_8007837C_main	_timeToSamples	Matches the libultra routine	sure
+func_800783C8_main	__nextSampleTime	Matches the libultra routine	sure
+func_8007E0C0_main	guRotateF	Matches the libultra routine	sure
+func_8007E220_main	guRotate	Matches the libultra routine	sure
+func_8007FA88_main	__osPackEepReadData	Matches the libultra routine	sure
+func_80080B30_main	osPiGetCmdQueue	Matches the libultra routine	sure
+func_8007D740_main	osViSetSpecialFeatures	Matches the libultra routine	sure
+func_8007EC20_main	osGetMemSize	Matches the libultra routine	sure
+func_80080A10_main	__osResetGlobalIntMask	Matches the libultra routine	sure
+func_800809D0_main	__osSetGlobalIntMask	Matches the libultra routine	sure

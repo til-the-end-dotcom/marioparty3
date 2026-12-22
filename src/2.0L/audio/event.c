@@ -2,6 +2,7 @@
 
 void func_800772E0_main(void *src, void *dst, s32 len);
 
+// libultra alEvtqNew.
 void func_800757B0_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount) {
     s32 i;
 
@@ -15,6 +16,7 @@ void func_800757B0_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCoun
     }
 }
 
+// libultra alEvtqNextEvent.
 ALMicroTime func_8007582C_main(ALEventQueue *evtq, ALEvent *evt) {
     ALEventListItem *item;
     ALMicroTime delta;
@@ -35,6 +37,7 @@ ALMicroTime func_8007582C_main(ALEventQueue *evtq, ALEvent *evt) {
     return delta;
 }
 
+// libultra alEvtqPostEvent.
 void func_800758C4_main(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
     ALEventListItem *item;
     ALEventListItem *nextItem;
@@ -76,6 +79,7 @@ void func_800758C4_main(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
     osSetIntMask(mask);
 }
 
+// libultra alEvtqFlush.
 void func_800759D0_main(ALEventQueue *evtq) {
     ALLink *thisNode;
     ALLink *nextNode;
@@ -92,6 +96,7 @@ void func_800759D0_main(ALEventQueue *evtq) {
     osSetIntMask(mask);
 }
 
+// libultra alEvtqFlushType.
 void func_80075A48_main(ALEventQueue *evtq, s16 type) {
     ALLink *thisNode;
     ALLink *nextNode;

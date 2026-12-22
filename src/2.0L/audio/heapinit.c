@@ -1,5 +1,6 @@
 #include "common.h"
 
+// libultra alHeapInit.
 void func_80077250_main(ALHeap *hp, u8 *base, s32 len) {
     s32 extraAlign = 16 - ((s32)base & 15);
 

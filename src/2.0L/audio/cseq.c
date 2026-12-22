@@ -5,6 +5,7 @@ u8 func_8006E738_main(ALCSeq *seq, u32 track);
 char func_8006E230_main(ALCSeq *seq, u32 track, ALEvent *event);
 u32 func_8006E7F0_main(ALCSeq *seq, u32 track);
 
+// libultra alCSeqNew.
 inline void func_8006E030_main(ALCSeq *seq, u8 *ptr) {
     u32 i;
     u32 tmpOff;
@@ -32,6 +33,7 @@ inline void func_8006E030_main(ALCSeq *seq, u8 *ptr) {
     seq->qnpt = 1.0 / (f32)seq->base->division;
 }
 
+// libultra alCSeqNextEvent.
 inline void func_8006E13C_main(ALCSeq *seq, ALEvent *evt) {
     u32 i;
     u32 firstTime = 0xFFFFFFFF;
@@ -61,6 +63,7 @@ inline void func_8006E13C_main(ALCSeq *seq, ALEvent *evt) {
     seq->deltaFlag = 1;
 }
 
+// libultra alCSeqGetTrackEvent.
 char func_8006E230_main(ALCSeq *seq, u32 track, ALEvent *event) {
     u32 offset;
     u8 status, loopCt, curLpCt, *tmpPtr;
@@ -138,6 +141,7 @@ char func_8006E230_main(ALCSeq *seq, u32 track, ALEvent *event) {
     return TRUE;
 }
 
+// libultra alCSeqNewMarker.
 void func_8006E4A0_main(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
     ALEvent evt;
     ALCSeq tempSeq;
@@ -162,6 +166,7 @@ void func_8006E4A0_main(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
     } while (tempSeq.lastTicks < ticks);
 }
 
+// libultra __getTrackByte.
 u8 func_8006E738_main(ALCSeq *seq, u32 track) {
     u8 theByte;
 
@@ -200,6 +205,7 @@ u8 func_8006E738_main(ALCSeq *seq, u32 track) {
     return theByte;
 }
 
+// libultra __readVarLen.
 u32 func_8006E7F0_main(ALCSeq *seq, u32 track) {
     u32 value;
     u32 c;

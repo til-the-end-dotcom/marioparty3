@@ -1,5 +1,6 @@
 #include "common.h"
 
+// libultra osGetMemSize.
 u32 func_8007EC20_main(void) {
     vu32 *ptr;
     u32 size = 0x400000;

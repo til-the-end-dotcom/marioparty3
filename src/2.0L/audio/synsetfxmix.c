@@ -1,6 +1,7 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
+// libultra alSynSetFXMix.
 void func_80078970_main(ALSynth *synth, ALVoice *v, u8 fxmix) {
     ALParam *update;
     ALFilter *f;

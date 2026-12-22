@@ -69,6 +69,7 @@ s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
     return ret;
 }
 
+// libultra __osPackEepReadData.
 void func_8007FA88_main(u8 address) {
     u8 *ptr = (u8 *)&D_800D0470_main;
     __OSContEepromFormat eepromformat;

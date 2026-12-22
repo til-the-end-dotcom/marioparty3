@@ -9,6 +9,7 @@ s32 func_800770F8_main(ALSeq *seq);
 
 u32 func_80077148_main(ALSeq *seq);
 
+// libultra alSeqNew.
 void func_80076BB0_main(ALSeq *seq, u8 *ptr, s32 len) {
     seq->base = ptr;
     seq->len = len;
@@ -38,6 +39,7 @@ void func_80076BB0_main(ALSeq *seq, u8 *ptr, s32 len) {
     seq->trackStart = seq->curPtr;
 }
 
+// libultra alSeqNextEvent.
 void func_80076C98_main(ALSeq *seq, ALEvent *event) {
     u8 status;
     u8 type;
@@ -87,6 +89,7 @@ void func_80076C98_main(ALSeq *seq, ALEvent *event) {
     }
 }
 
+// libultra __alSeqNextDelta.
 s32 func_80076E00_main(ALSeq *seq, s32 *pDeltaTicks) {
     u8 *savedPtr = seq->curPtr;
 
@@ -98,14 +101,17 @@ s32 func_80076E00_main(ALSeq *seq, s32 *pDeltaTicks) {
     return TRUE;
 }
 
+// libultra alSeqTicksToSec.
 f32 func_80076E68_main(ALSeq *seq, s32 ticks, u32 tempo) {
     return ((f32)(((f32)(ticks) * (f32)(tempo)) / ((f32)(seq->division) * 1000000.0)));
 }
 
+// libultra alSeqSecToTicks.
 u32 func_80076ED0_main(ALSeq *seq, f32 sec, u32 tempo) {
     return (u32)(((sec * 1000000.0) * seq->division) / tempo);
 }
 
+// libultra alSeqNewMarker.
 void func_80076F60_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
     ALEvent evt;
     u8 *savePtr, *lastPtr;
@@ -157,22 +163,26 @@ s32 alSeqGetTicks(ALSeq *seq) {
     return seq->lastTicks;
 }
 
+// libultra alSeqSetLoc.
 void func_8007707C_main(ALSeq *seq, ALSeqMarker *m) {
     seq->curPtr = m->curPtr;
     seq->lastStatus = m->lastStatus;
     seq->lastTicks = m->lastTicks;
 }
 
+// libultra alSeqGetLoc.
 void func_80077098_main(ALSeq *seq, ALSeqMarker *m) {
     m->curPtr = seq->curPtr;
     m->lastStatus = seq->lastStatus;
     m->lastTicks = seq->lastTicks;
 }
 
+// libultra __getByte.
 u8 func_800770B4_main(ALSeq *seq) {
     return *seq->curPtr++;
 }
 
+// libultra __get16.
 s16 func_800770C8_main(ALSeq *seq) {
     s16 ret = *seq->curPtr++ << 8;
 
@@ -180,6 +190,7 @@ s16 func_800770C8_main(ALSeq *seq) {
     return ret;
 }
 
+// libultra __get32.
 s32 func_800770F8_main(ALSeq *seq) {
     s32 ret = *seq->curPtr++ << 24;
 
@@ -189,6 +200,7 @@ s32 func_800770F8_main(ALSeq *seq) {
     return ret;
 }
 
+// libultra __readVarLen.
 u32 func_80077148_main(ALSeq *seq) {
     u32 value;
     u32 c;

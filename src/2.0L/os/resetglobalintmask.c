@@ -6,6 +6,7 @@
 
 extern u32 D_800A3FB0_main;
 
+// libultra __osResetGlobalIntMask.
 void func_80080A10_main(u32 mask) {
     register u32 saveMask = __osDisableInt();
 

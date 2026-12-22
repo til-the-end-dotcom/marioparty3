@@ -68,7 +68,7 @@ s16 GWMgUnlockCheck(s16 bitPos) {
     return GwCommon.mgUnlock[byteIdx] & (1 << bitIdx);
 }
 
-// Store a minigame record, unless game flag 0xF is set.
+// Store a minigame record, unless practice mode is on (flag 0xF).
 void GWMgRecordSet(s16 record, u16 value) {
     if (_CheckFlag(0xF) == 0) {
         GwCommon.mgRecord[record] = value;

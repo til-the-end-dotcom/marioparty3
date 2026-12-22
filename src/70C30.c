@@ -18,7 +18,7 @@ ALMicroTime func_800701AC_main(void *node);
 void func_8006F914_main(ALPlayer *client);
 void func_800714E4_main(N_ALSeqPlayer *seqp);
 
-// // Set up a sequence player and add it to the synthesizer.
+// Set up a sequence player and add it to the synthesizer.
 void func_80070030_main(N_ALSeqPlayer *seqp, ALSeqpConfig *c) {
     s32 i;
     N_ALEventListItem *items;
@@ -81,7 +81,7 @@ void func_8006FDE0_main(N_ALVoice *voice, f32 pitch);
 void func_8006DF80_main(ALEventQueue *evtq, s16 type);
 ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, N_ALEvent *evt);
 
-// // Player callback: handle the events that are due and return the time until the next one.
+// Player callback: handle the events that are due and return the time until the next one.
 ALMicroTime func_800701AC_main(void *node) {
     N_ALSeqPlayer *seqp = (N_ALSeqPlayer *)node;
     N_ALEvent evt;
@@ -223,7 +223,7 @@ ALMicroTime func_800701AC_main(void *node) {
 
 void func_800717E0_main(ALSeq *seq, N_ALEvent *event);
 
-// // Read and act on the next event of the sequence.
+// Read and act on the next event of the sequence.
 void func_80070660_main(N_ALSeqPlayer *seqp) {
     N_ALEvent evt;
 
@@ -258,7 +258,7 @@ void func_80066270_main(N_ALVoice *voice, ALWaveTable *w, f32 pitch, s16 vol, AL
 void func_80066400_main(N_ALVoice *voice, u8 pan);
 void func_8006FD40_main(N_ALVoice *voice, u8 fxmix);
 
-// // Act on one MIDI message (notes, controllers, program and pitch bend changes).
+// Act on one MIDI message (notes, controllers, program and pitch bend changes).
 void func_8007071C_main(N_ALSeqPlayer *seqp, N_ALEvent *event) {
     N_ALVoice *voice;
     N_ALVoiceState *vs;
@@ -486,7 +486,7 @@ void func_8007071C_main(N_ALSeqPlayer *seqp, N_ALEvent *event) {
     }
 }
 
-// // Act on a tempo change.
+// Act on a tempo change.
 void func_80070F20_main(N_ALSeqPlayer *seqp, N_ALEvent *event) {
     ALTempoEvent *tevt = &event->msg.tempo;
     N_ALEvent evt;
@@ -500,7 +500,7 @@ void func_80070F20_main(N_ALSeqPlayer *seqp, N_ALEvent *event) {
     }
 }
 
-// // Move a voice state from the in-use list to the free list.
+// Move a voice state from the in-use list to the free list.
 void func_80070F8C_main(N_ALSeqPlayer *seqp, N_ALVoice *voice) {
     N_ALVoiceState *prev = NULL;
     N_ALVoiceState *vs;
@@ -523,7 +523,7 @@ void func_80070F8C_main(N_ALSeqPlayer *seqp, N_ALVoice *voice) {
     }
 }
 
-// // Start a voice's release: ramp to silence and queue the end of the note.
+// Start a voice's release: ramp to silence and queue the end of the note.
 void func_80070FF0_main(N_ALSeqPlayer *seqp, N_ALVoice *voice, ALMicroTime deltaTime) {
     N_ALEvent evt;
     N_ALEventListItem *thisNode;
@@ -557,7 +557,7 @@ void func_80070FF0_main(N_ALSeqPlayer *seqp, N_ALVoice *voice, ALMicroTime delta
     alEvtqPostEvent(&seqp->evtq, (ALEvent *)&evt, deltaTime);
 }
 
-// // Remove a later note-end event of this voice; false if it already ends soon enough.
+// Remove a later note-end event of this voice; false if it already ends soon enough.
 char func_8007110C_main(N_ALSeqPlayer *seqp, N_ALVoice *voice, ALMicroTime killTime) {
     ALLink *thisNode;
     ALLink *nextNode;
@@ -590,7 +590,7 @@ char func_8007110C_main(N_ALSeqPlayer *seqp, N_ALVoice *voice, ALMicroTime killT
     return needsNoteKill;
 }
 
-// // Microseconds per tick from a tempo.
+// Microseconds per tick from a tempo.
 void func_800711BC_main(N_ALSeqPlayer *seqp, f32 tempo) {
     if (seqp->target) {
         seqp->uspt = (s32)((f32)tempo * seqp->target->qnpt);
@@ -599,7 +599,7 @@ void func_800711BC_main(N_ALSeqPlayer *seqp, f32 tempo) {
     }
 }
 
-// // Take a free voice state for a note.
+// Take a free voice state for a note.
 N_ALVoiceState *func_800711F0_main(N_ALSeqPlayer *seqp, u8 key, u8 vel, u8 channel) {
     N_ALVoiceState *vs = seqp->vFreeList;
 
@@ -620,7 +620,7 @@ N_ALVoiceState *func_800711F0_main(N_ALSeqPlayer *seqp, u8 key, u8 vel, u8 chann
     return vs;
 }
 
-// // Find the sounding voice for a key and channel.
+// Find the sounding voice for a key and channel.
 N_ALVoiceState *func_80071240_main(N_ALSeqPlayer *seqp, u8 key, u8 channel) {
     N_ALVoiceState *vs;
 
@@ -632,7 +632,7 @@ N_ALVoiceState *func_80071240_main(N_ALSeqPlayer *seqp, u8 key, u8 channel) {
     return NULL;
 }
 
-// // Binary search of an instrument for the sound covering this key and velocity.
+// Binary search of an instrument for the sound covering this key and velocity.
 ALSound *func_80071294_main(N_ALSeqPlayer *seqp, u8 key, u8 vel, u8 chan) {
     ALInstrument *inst = seqp->chanState[chan].instrument;
     s32 l = 1;
@@ -654,7 +654,7 @@ ALSound *func_80071294_main(N_ALSeqPlayer *seqp, u8 key, u8 vel, u8 chan) {
     return 0;
 }
 
-// // Current volume of a voice from all its volume factors.
+// Current volume of a voice from all its volume factors.
 s16 func_80071368_main(N_ALVoiceState *vs, N_ALSeqPlayer *seqp) {
     s32 t1;
     s32 t2;
@@ -666,7 +666,7 @@ s16 func_80071368_main(N_ALVoiceState *vs, N_ALSeqPlayer *seqp) {
     return (s16)t1;
 }
 
-// // Time left in the voice's envelope segment.
+// Time left in the voice's envelope segment.
 s32 func_800713D8_main(N_ALVoiceState *vs, ALMicroTime t) {
     s32 temp = vs->envEndTime - t;
 
@@ -676,7 +676,7 @@ s32 func_800713D8_main(N_ALVoiceState *vs, ALMicroTime t) {
     return 1000;
 }
 
-// // Voice pan: channel pan shifted by the sample's pan.
+// Voice pan: channel pan shifted by the sample's pan.
 ALPan func_800713F4_main(N_ALVoiceState *vs, N_ALSeqPlayer *seqp) {
     s32 tmp;
 
@@ -687,7 +687,7 @@ ALPan func_800713F4_main(N_ALVoiceState *vs, N_ALSeqPlayer *seqp) {
 }
 
 
-// // Give every channel a default instrument from a bank (channel 10 gets percussion).
+// Give every channel a default instrument from a bank (channel 10 gets percussion).
 void func_80071438_main(N_ALSeqPlayer *seqp, ALBank *b) {
     s32 i;
     ALInstrument *inst = 0;
@@ -705,7 +705,7 @@ void func_80071438_main(N_ALSeqPlayer *seqp, ALBank *b) {
     }
 }
 
-// // Clear every channel's state.
+// Clear every channel's state.
 void func_800714E4_main(N_ALSeqPlayer *seqp) {
     int i;
 
@@ -715,7 +715,7 @@ void func_800714E4_main(N_ALSeqPlayer *seqp) {
     }
 }
 
-// // Reset one channel's performance settings.
+// Reset one channel's performance settings.
 void func_80071548_main(N_ALSeqPlayer *seqp, s32 chan) {
     seqp->chanState[chan].fxId = AL_FX_NONE;
     seqp->chanState[chan].fxmix = AL_DEFAULT_FXMIX;
@@ -727,7 +727,7 @@ void func_80071548_main(N_ALSeqPlayer *seqp, s32 chan) {
     seqp->chanState[chan].pitchBend = 1.0f;
 }
 
-// // Copy an instrument's settings to a channel.
+// Copy an instrument's settings to a channel.
 void func_800715C8_main(N_ALSeqPlayer *seqp, ALInstrument *inst, s32 chan) {
     seqp->chanState[chan].instrument = inst;
     seqp->chanState[chan].pan = inst->pan;
@@ -736,7 +736,7 @@ void func_800715C8_main(N_ALSeqPlayer *seqp, ALInstrument *inst, s32 chan) {
     seqp->chanState[chan].bendRange = inst->bendRange;
 }
 
-// // Stop a voice's vibrato and tremolo oscillators.
+// Stop a voice's vibrato and tremolo oscillators.
 void func_8007161C_main(N_ALSeqPlayer *seqp, N_ALVoiceState *vs) {
     N_ALEventListItem *thisNode;
     N_ALEventListItem *nextNode;
@@ -768,7 +768,7 @@ void func_8007161C_main(N_ALSeqPlayer *seqp, N_ALVoiceState *vs) {
     }
 }
 
-// // Queue the event that reads the next sequence entry, handling the loop.
+// Queue the event that reads the next sequence entry, handling the loop.
 void func_8007170C_main(N_ALSeqPlayer *seqp) {
     N_ALEvent evt;
     s32 deltaTicks;

@@ -124,7 +124,7 @@ s32 print8(u16 x, u16 y, char *src) {
 }
 
 // printWin?
-// Open one of the 4 debug boxes (filled rectangle with an RGBA32 colour). Returns its number, or -1.
+// Open one of the 4 debug boxes (filled rectangle with an RGBA32 color). Returns its number, or -1.
 s16 func_8004DE24_main(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
     Unk_D_800CC440 *win;
     s32 i;
@@ -166,7 +166,7 @@ void func_8004DF10_main(void) {
     }
 }
 
-// Show a border around the screen in a steady colour.
+// Show a border around the screen in a steady color.
 void func_8004DF4C_main(s8 r, s8 g, s8 b) {
     D_800CE1DC_main.unk_00 = r;
     D_800CE1DC_main.unk_01 = g;
@@ -175,7 +175,7 @@ void func_8004DF4C_main(s8 r, s8 g, s8 b) {
     D_800CDD4C_main = 1;
 }
 
-// Make the border colour pulse: speed, upper and lower limit for each of red, green and blue.
+// Make the border color pulse: speed, upper and lower limit for each of red, green and blue.
 void func_8004DF7C_main(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bMax, u8 rMin, u8 gMin, u8 bMin) {
     D_800CE1DC_main.unk_03 = rSpeed;
     D_800CE1DC_main.unk_04 = gSpeed;
@@ -188,7 +188,7 @@ void func_8004DF7C_main(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bM
     D_800CE1DC_main.unk_0B = bMin;
 }
 
-// Stop the border colour pulsing.
+// Stop the border color pulsing.
 void func_8004DFC0_main(void) {
     D_800CE1DC_main.unk_03 = D_800CE1DC_main.unk_04 = D_800CE1DC_main.unk_05 = 0;
 }

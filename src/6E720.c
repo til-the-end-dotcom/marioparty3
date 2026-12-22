@@ -27,7 +27,7 @@ typedef struct {
 
 extern UnkSyn6E *D_800A2884_main;
 
-// // Set the effect (reverb) mix of the current sound.
+// Set the effect (reverb) mix of the current sound.
 void func_8006DB20_main(u8 val) {
     UnkSndEvt6E evt;
     UnkSndp6E *sndp = D_800A2884_main->sndp;

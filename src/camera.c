@@ -316,7 +316,7 @@ void func_80012E54_main(s16 cam) {
 }
 
 
-// Make camera arg1 follow the camera of model arg0.
+// Make a camera follow the camera inside a model.
 void func_80013320_main(s16 model, s16 cam) {
     gCameraList[cam].unk4 = model;
 }

@@ -942,10 +942,10 @@ void func_80033694_main(HmfData *hmf);
 void func_800257BC_main(HmfData *hmf, s16 idx);
 
 // Draw one queued object: render state, then its display list.
-// Highlight objects are drawn twice when the model attributes are 0.
+// Highlight objects are drawn twice: first plain, then with the highlight on top.
 void func_80024814_main(HmfData *hmf, s16 idx, UnkHmfDrawArg *entry) {
     HmfModelData_Unk64_Unk60_Struct *model;
-    HmfData_Unk88_Entry *unused;
+    HmfData_Unk88_Entry *mat;
     s32 flags = hmf->unk60[idx].unk50;
 
     if (flags & 0x06000000) {
@@ -979,8 +979,8 @@ void func_80024814_main(HmfData *hmf, s16 idx, UnkHmfDrawArg *entry) {
         func_80033694_main(hmf);
     }
     if (model->unk20 != -1 || (hmf->unk98 != NULL && (hmf->unk88[model->unk1E].unk09 & 4))) {
-        unused = &hmf->unk88[model->unk1E];
-        gDPSetPrimColor(gMainGfxPos++, 0, 0, unused->unk05, unused->unk06, unused->unk07, model->unk20);
+        mat = &hmf->unk88[model->unk1E];
+        gDPSetPrimColor(gMainGfxPos++, 0, 0, mat->unk05, mat->unk06, mat->unk07, model->unk20);
     }
     if (D_800C9940_main & 0x10000) {
         gDPSetEnvColor(gMainGfxPos++, hmf->unk02[4], hmf->unk02[5], hmf->unk02[6], hmf->unk02[7]);

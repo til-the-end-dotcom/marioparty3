@@ -79,8 +79,8 @@ void func_800453BC_main(void) {
     omPrcSetStatBit(D_800CE298_main, 0xA0);
 }
 
-// Draws the header image, two text rows with player faces and a button hint.
-// With more than two text entries, L or R switches to the second page.
+// Draws the header image, two text windows and a button hint.
+// With more than two text entries, pressing left or right on controller 1 changes the page.
 void func_800453FC_main(void) {
     void *temp_v0_3;
     s16 sp18[4];
@@ -166,7 +166,7 @@ void func_800453FC_main(void) {
     }
 }
 
-// Puts the four players' faces in a window, ordered by team.
+// Sets a window's insert strings 0 to 3 to the players' character messages, ordered by team.
 void func_80045964_main(s16 arg0, s16 arg1) {
     u8 sp10[4];
     s16 var_a2;

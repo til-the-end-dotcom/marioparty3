@@ -112,7 +112,7 @@ s32 _InitVibrator(void) {
     return 0;
 }
 
-// Initialise the motors and register the retrace and reset callbacks.
+// Initialize the motors and register the retrace and reset callbacks.
 void InitVibrator(void) {
     unkMesg siMesg;
 

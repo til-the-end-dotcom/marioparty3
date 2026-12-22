@@ -154,7 +154,7 @@ void func_80050054_main(void) {
 void func_8005005C_main(void) {
 }
 
-// Pack the common settings into the file buffer; write the file if arg0 is not 0.
+// Pack the common settings into the file buffer; write the file if flush is not 0.
 s32 func_80050064_main(s32 flush) {
     if (D_800BBAB0_main == 0) {
         return 0;

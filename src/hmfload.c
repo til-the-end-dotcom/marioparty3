@@ -4,7 +4,7 @@
 #include "gcc/string.h"
 
 // Loader for Hudson model files ("HMF"). After a short header starting "FO" comes a list of tagged chunks:
-// VTX1 vertices, FAC1 faces, OBJ1 object records, MAT1 materials, COL1 colours, ATR1 texture attributes,
+// VTX1 vertices, FAC1 faces, OBJ1 object records, MAT1 materials, COL1 colors, ATR1 texture attributes,
 // BMP1/PAL1 images, MTN1 motions, SKL1 skeletons, DISP shape targets, STRG names, MAP1 grid map,
 // MODE settings. D_800B19B0_main to D_800B19D0_main point at these chunks while a file is loading.
 // OBJ1 record types: 0x3A object (mesh), 0x10 skeleton, 0x3D motion, 0x61 point, 0x5D camera, 0x3B light.
@@ -637,7 +637,7 @@ s16 func_8000FA34_main(HmfLoadData *hmf, void *arg1) {
     return count;
 }
 
-// Find the OBJ1 record with id arg1 and return its index among records of its own kind.
+// Find the OBJ1 record with id recordId and return its index among records of its own kind.
 s16 func_8000FDAC_main(void *arg0, s16 recordId) {
     u8 *base;
     u8 *data;
@@ -735,7 +735,7 @@ void func_8000FEE4_main(HmfLoadData *hmf) {
     }
 }
 
-// Load the materials from MAT1, taking their colours from COL1.
+// Load the materials from MAT1, taking their colors from COL1.
 s16 func_800100EC_main(HmfLoadData *hmf) {
     u8 *records;
     u8 *src;
@@ -1204,7 +1204,7 @@ void func_8001116C_main(s8 *normal, u16 *v0, u16 *v1, u16 *v2) {
     normal[2] = (crossZ != 0.0f) ? (crossZ * scale) : 0.0f;
 }
 
-// Copy the name with this index from STRG into arg1, keeping only the part after the last '/' and at most
+// Copy the name with this index from STRG into out, keeping only the part after the last '/' and at most
 // 27 characters. Returns the name's hash.
 s16 func_80011334_main(HmfLoadData *hmf, void *out, s16 index) {
     u8 *data;
@@ -1548,7 +1548,7 @@ void func_80011F9C_main(HmfLoadData *hmf) {
     }
 }
 
-// Read a light record: colour and direction.
+// Read a light record: color and direction.
 void func_8001203C_main(HmfLoadData *hmf, u8 *data, s32 index) {
     u8 *entry;
     u8 *colors;

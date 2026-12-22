@@ -1,7 +1,7 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
-// // libaudio alSynStopVoice.
+// libultra alSynStopVoice.
 void func_80078700_main(ALSynth *synth, ALVoice *v) {
     ALParam *update;
     ALFilter *f;

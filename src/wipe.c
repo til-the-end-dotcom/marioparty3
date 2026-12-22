@@ -65,7 +65,7 @@ s32 func_80065C9C_main(Gfx **dl, s32 arg1);
 
 // Draws the current transition each frame. State 1 is wiping in, 2 wiping out, 3 screen fully covered.
 // Types: 0 and 3-10 bands (3-10 with a picture), 1 iris, 2 spreading blocks, 11 color fade,
-// 12 growing shape, 0xFE frozen picture of the screen.
+// 12 shape that grows in and shrinks out while fading, 0xFE frozen picture of the screen.
 void WipeExecAlways(Gfx **dl) {
     s16 i;
 
@@ -374,7 +374,8 @@ void func_80062884_main(Gfx **dl, s32 img) {
 extern s32 currFrameBuffer;
 extern Gfx D_800A2738_main[];
 
-// Draws the frame shrinking toward the top left corner while darkening it.
+// Shrinks the frame into a spare buffer and stretches it back over the screen, so it loses
+// detail as the wipe goes on, and darkens it a little.
 s32 func_80062A30_main(Gfx **dl) {
     f32 scale;
     f32 inv;
@@ -917,7 +918,7 @@ s32 func_80065C9C_main(Gfx **dl, s32 arg1) {
     return 1;
 }
 
-// Grows a mask shape to twice the screen size while fading it in the second half.
+// Uncovers the screen: grows a mask shape to twice the screen size and fades it out over the second half.
 s32 func_80065D80_main(s32 arg0) {
     f32 half;
     f32 scale;
@@ -943,7 +944,7 @@ s32 func_80065D80_main(s32 arg0) {
     return 1;
 }
 
-// Shrinks a mask shape from twice the screen size, fading in over the first half.
+// Covers the screen: shrinks a mask shape from twice the screen size, fading it in over the first half.
 s32 func_80065E88_main(s32 arg0) {
     f32 half;
     f32 scale;

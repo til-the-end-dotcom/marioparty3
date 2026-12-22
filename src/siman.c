@@ -36,7 +36,7 @@ s32 _AddSIClient(functionListEntry *node) {
     functionListEntry *last;
     functionListEntry *next;
 
-    // Add node as youngest next of a linked list
+    // Find the last entry of the list
     last = (functionListEntry *)GetSIClientListTable(node);
     next = last->child;
     if (next != NULL) {
@@ -133,9 +133,6 @@ void CallSIClient(s16 type) {
     }
 }
 
-/* Wait for message to do all functions in a global function list
- * or to run custom functions?
- */
 // SI thread. Message 1 is a retrace, 2 the reset button, anything else a request.
 void SIProc(void *arg0) {
     unkMesgWrapper client;

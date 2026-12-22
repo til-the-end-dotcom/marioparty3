@@ -362,7 +362,7 @@ void func_8004AE00_main(s16 arg0, s16 arg1) {
     func_80007C80_main(arg0, arg1);
 }
 
-// Updates the music status bits from the two sequence slots and clears a table at D_800B23D0_main.
+// Updates the music status bits from the two sequence slots and fills D_800B23D0_main with -1.
 void func_8004AE28_main(void) {
     s32 i;
 
@@ -444,7 +444,7 @@ void func_8004B0D4_main(void) {
     }
 }
 
-// Saves a copy of five per-player values. Their meaning is not worked out yet.
+// Copies each controller's stick position and button state, so the whole frame sees the same input.
 void func_8004B1AC_main(void) {
     s32 i;
 

@@ -5,7 +5,7 @@
 // Grid fields: unk00 columns, unk04 rows, unk08 and unk0C cell width and depth, unk14/unk18/unk1C three
 // layers of part numbers per cell (-1 = none), unk20 per-cell face list (offset, count), unk10 face data.
 // A face entry is one u16, whose top two bits are the corner count minus 2, followed by vertex numbers.
-// The grid is centred on the model origin in x and z.
+// The grid is centered on the model origin in x and z.
 
 extern s16 D_800B19E0_main;
 extern s16 D_800B19E2_main;
@@ -118,7 +118,7 @@ f32 func_800202A8_main(f32 angle) {
     return angle;
 }
 
-// Normalise a vector in place. Returns 0 and leaves it alone if its length is 0.
+// Normalize a vector in place. Returns 0 and leaves it alone if its length is 0.
 s32 func_800202FC_main(Vec *v) {
     f32 x = v->x;
     f32 y = v->y;
@@ -485,7 +485,7 @@ typedef struct UnkSphere20A20 {
     /* 0x0C */ f32 r;
 } UnkSphere20A20;
 
-// Draw the cells whose centre is within radius r of (x, z).
+// Draw the cells whose center is within radius r of (x, z).
 void func_800216F8_main(UnkSphere20A20 *area, HmfModel *model) {
     f32 mf[4][4];
     f32 ident[4][4];
@@ -580,7 +580,7 @@ typedef struct UnkList_800221CC {
     /* 0x06 */ u16 unk06;
 } UnkList_800221CC;
 
-// Allocate room for arg1 faces in a hit list.
+// Allocate room for max faces in a hit list.
 void func_80021BE0_main(UnkList_800221CC *list, u16 max) {
     list->unk00 = HuMemAllocTag(max * 4, 0x55F0);
 }
@@ -678,7 +678,7 @@ s32 func_80021E64_main(u16 cornerNum, s16 *indices, void *verts, UnkStruct_80021
     return x * x + z * z < r * r;
 }
 
-// Centre of a triangle (x, z) and the distance to its farthest corner.
+// Center of a triangle (x, z) and the distance to its farthest corner.
 f32 func_80021F98_main(UnkVtx20A20 *v, s16 a, s16 b, s16 c, f32 *outX, f32 *outZ) {
     f32 dx;
     f32 dz;

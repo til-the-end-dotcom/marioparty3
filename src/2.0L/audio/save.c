@@ -10,7 +10,7 @@ typedef struct {
 #define AL_MAIN_L_OUT 0x440
 #define AL_MAIN_R_OUT 0x580
 
-// // libaudio alSavePull.
+// libultra alSavePull.
 Acmd *func_80076AE0_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALSave *f = (ALSave *)filter;
@@ -26,7 +26,7 @@ Acmd *func_80076AE0_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
-// // libaudio alSaveParam.
+// libultra alSaveParam.
 s32 func_80076B88_main(void *filter, s32 paramID, void *param) {
     ALSave *a = (ALSave *)filter;
     ALFilter *f = (ALFilter *)filter;

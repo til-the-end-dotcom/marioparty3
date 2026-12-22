@@ -417,7 +417,8 @@ void func_8004CD04_main(Vec *eye, Vec *target, f32 *zoom, Vec *rot, Vec *center)
     center->z = target->z;
 }
 
-// Creates a countdown object for D_800D6AB8_main updates. What the flag it sets is for is not worked out.
+// Creates an object that sets D_800D530C_main after D_800D6AB8_main updates. The same flag is
+// set when a practice game is quit from the controller (see func_800499B0_main).
 void func_8004CEA4_main() {
     D_800CE194_main = omAddObj(0x7FD8, 0, 0, -1, func_8004CF00_main);
     omSetStatBit(D_800CE194_main, 0xA0);

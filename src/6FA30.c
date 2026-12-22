@@ -130,7 +130,7 @@ Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, 
         _a->words.w1 = (unsigned int)(s);                                                   \
     }
 
-// // Run all delay sections over this frame and write the result back to the main buffer.
+// Run all delay sections over this frame and write the result back to the main buffer.
 Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     UnkReverb6F470 *r = ((UnkAuxBus6F470 *)D_800A2884_main->mainBus)->fx;
@@ -203,7 +203,7 @@ Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p) {
     return ptr;
 }
 
-// // Set one parameter of one delay section.
+// Set one parameter of one delay section.
 s32 func_8006F140_main(void *filter, s32 paramID, void *param) {
     UnkReverb6F470 *f = (UnkReverb6F470 *)filter;
     s32 p = (paramID - 2) % 8;
@@ -242,7 +242,7 @@ s32 func_8006F140_main(void *filter, s32 paramID, void *param) {
     return 0;
 }
 
-// // Load a section's output tap, resampling it if the section has chorus.
+// Load a section's output tap, resampling it if the section has chorus.
 Acmd *func_8006F330_main(UnkReverb6F470 *r, UnkDelay6F470 *d, s32 buff, Acmd *p) {
     Acmd *ptr = p;
     s32 ratio, count;
@@ -279,7 +279,7 @@ Acmd *func_8006F330_main(UnkReverb6F470 *r, UnkDelay6F470 *d, s32 buff, Acmd *p)
     return ptr;
 }
 
-// // Load samples from the delay line, wrapping at its end.
+// Load samples from the delay line, wrapping at its end.
 Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p) {
     Acmd *ptr = p;
     s32 after_end, before_end;
@@ -301,7 +301,7 @@ Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, 
     return ptr;
 }
 
-// // Save a frame of samples into the delay line, wrapping at its end.
+// Save a frame of samples into the delay line, wrapping at its end.
 Acmd *func_8006F668_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p) {
     Acmd *ptr = p;
     s32 after_end, before_end;
@@ -338,7 +338,7 @@ Acmd *func_8006F668_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p) {
         _a->words.w1 = _SHIFTL(t, 24, 8) | _SHIFTL((unsigned int)(s), 0, 24); \
     }
 
-// // Apply the low-pass filter to a buffer.
+// Apply the low-pass filter to a buffer.
 Acmd *func_8006F780_main(UnkLowPass6F470 *lp, s32 buff, Acmd *p) {
     Acmd *ptr = p;
     s32 t = buff >> 8;

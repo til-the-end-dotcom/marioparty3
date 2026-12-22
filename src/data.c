@@ -315,6 +315,7 @@ s32 FileReadBuf(s8 *dst, s32 size, s32 count, HuFileInfoD *info) {
 // -----------------------------------------------------------------
 
 // Move the read position: whence 0 from the start, 1 from here, 2 from the end.
+// From then on whence is reused to hold the new address.
 void FileSeek(HuFileInfoD *info, s32 offset, s32 whence) {
     switch (whence) {
         case 0:

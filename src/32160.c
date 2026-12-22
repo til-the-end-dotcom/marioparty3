@@ -222,7 +222,7 @@ void func_8003186C_main(HmfData *hmf) {
 
 UnkStruct_800D1FCC *func_80031A60_main(s32 arg0, char *name);
 
-// Find the texture with name number arg1 of the file arg0.
+// Find the texture with name number nameNum of a file.
 UnkStruct_800D1FCC *func_80031A08_main(s32 file, s16 nameNum) {
     char name[0x20];
 
@@ -255,7 +255,7 @@ UnkStruct_800D1FCC *func_80031A60_main(s32 file, char *name) {
 UnkStruct_800CD2F8 *func_80032038_main(char *arg0, s16 arg1);
 
 // Fill a texture entry from a "BMP1" chunk: size, format and pixel data. 24 bit images are converted to
-// RGBA16. Entry flag 1 marks an image too big for the texture memory to load in one go.
+// RGBA16 using only their red byte, so they come out gray. Entry flag 1 marks an image too big for the texture memory to load in one go.
 void func_80031B30_main(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *tex) {
     u8 *out;
     s32 size;
@@ -394,7 +394,7 @@ void func_80031DF4_main(UnkTexLoad32160 *file) {
     }
 }
 
-// Return the palette with name number arg1 of the file arg0, or NULL.
+// Return the palette with name number nameNum of a file, or NULL.
 UnkStruct_800CD2F8 *func_80032038_main(char *file, s16 nameNum) {
     char name[0x20];
     u16 id;
@@ -414,7 +414,7 @@ UnkStruct_800CD2F8 *func_80032038_main(char *file, s16 nameNum) {
 
 void func_80032194_main(UnkStruct_800CD2F8 *);
 
-// Free all palettes that belong to the file arg0.
+// Free all palettes that belong to a file.
 void func_80032104_main(s32 file) {
     s16 i;
 
@@ -432,7 +432,7 @@ void func_80032194_main(UnkStruct_800CD2F8 *pal) {
     func_80019C00_main(pal->unk28);
 }
 
-// Convert a "PAL1" chunk of 32 bit colours to an RGBA16 palette. Alpha below 0x80 becomes transparent.
+// Convert a "PAL1" chunk of 32 bit colors to an RGBA16 palette. Alpha below 0x80 becomes transparent.
 void func_800321B8_main(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry) {
     s16 count;
     u16 *pal;
@@ -539,7 +539,7 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 arg2, char *name) {
 
 s16 func_80033F8C_main(void);
 
-// Like HmfAnimCreate, but the new player shares the animation data of the existing player arg1.
+// Like HmfAnimCreate, but the new player shares the animation data of the existing player srcPlayer.
 s16 func_80032694_main(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
     s16 i;
     s16 j;
@@ -796,7 +796,7 @@ s16 func_800329B4_main(void *fileData) {
 }
 
 
-// Clear the player flags in arg1, then set those in arg2.
+// Clear the player flags in clearBits, then set those in setBits.
 void func_80032FC0_main(s16 player, s32 clearBits, s32 setBits) {
     UnkStruct_800D1714 *p = &D_800D1714_main[player];
 
@@ -834,7 +834,7 @@ u8 func_800330D4_main(s16 player) {
     return e->unk0;
 }
 
-// Advance every running player by arg0 ticks, stopping or looping at the end of its bank.
+// Advance every running player by a number of ticks, stopping or looping at the end of its bank.
 void func_80033128_main(u16 ticks) {
     s16 i;
     s16 j;

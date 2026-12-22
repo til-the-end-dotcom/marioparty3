@@ -442,8 +442,8 @@ void GMesClose(void) {
     D_800B1A52_main = 0;
 }
 
-// Returns 1 while the game should still wait: paused, a flag is set, a message is running, or the short
-// delay after it has not passed.
+// Returns 1 while the game should still wait: it is paused, practice mode is being quit, a message is
+// running, or the short delay after it has not passed.
 s32 func_800371DC_main(void) {
     s32 stat;
 
@@ -1500,7 +1500,7 @@ s16 func_8003A308_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
 }
 
 s16 func_8003A3C4_main(GAMEMES *gMes, const char *, u8, s16, s16, f32, f32);
-// Add a string of letter sprites to a message at normal scale. x or y of -1 centres it.
+// Add a string of letter sprites to a message at normal scale. x or y of -1 centers it.
 s16 func_8003A37C_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
     return func_8003A3C4_main(gMes, str, flags, x, y, 1.0f, 1.0f);
 }

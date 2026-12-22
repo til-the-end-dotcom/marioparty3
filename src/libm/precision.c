@@ -1,6 +1,6 @@
 #include "libm.h"
 
-// Set how many decimal places sind and cosd work to (1 to 15).
+/* Set how many decimal places sind and cosd work to (1 to 15). */
 void func_8008D740_main(s32 precision) {
     f64 tolerance = 1.0;
     s32 i;

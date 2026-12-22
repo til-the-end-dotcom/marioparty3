@@ -9,16 +9,17 @@
 // list (unk62 previous, unk64 next), so callers get ids 2 to 15. unk5E == -1 means free.
 // func_8005DDDC_main is the process that prints and updates every window each frame.
 //
-// State (unk20): 0 done, 1 printing, 2 page end, waiting for a button, 5 choosing,
-// 6 pause or full page, waiting for a button.
+// State (unk20): 0 done, 1 printing, 2 waiting for a button at a 0xFF code, 5 choosing,
+// 6 page full, waiting for a button (the page is cleared when it is pressed).
 //
 // Text control codes read by func_8005C190_main:
 //   0 end, 1-8 color, 10 new line, 11 new page, 12/13 start and end of a choice, 14 tab,
 //   15/0x16 outline on and off, 0x10/0x1A/0x20 spaces, 0x11-0x15 insert string 0 to 4,
-//   0x17 short line, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a button.
+//   0x17 short line, 0x18 skip the next byte, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a button.
 //
 // Flag bits (unk_38): 1 choice cannot be cancelled, 2 input comes from the scripted queue,
-// 8 hidden, 0x10 ignore the button at page ends (not at pauses or full pages), 0x20 quiet, 0x40 keep updating while paused,
+// 4 a new page is printed over the old text instead of clearing it, 8 hidden, 0x10 ignore the
+// button while in state 2 (not when the page is full), 0x20 quiet, 0x40 keep updating while paused,
 // 0x80 bold, 0x100 text buffer already flipped this frame, 0x200 a button was accepted,
 // 0x400 frozen, 0x4000 window is shown, 0x20000 outlined text, 0x40000 do not wait when a line
 // break fills the page, 0x80000 fixed width.
@@ -648,7 +649,7 @@ void func_8005C02C_main(s16 winId, s32 color) {
     window->unk23 = color;
 }
 
-// Change one text palette color (entry idx + 1).
+// Change one text palette color (palette entry color + 1).
 void func_8005C060_main(s16 winId, u8 color, u8 r, u8 g, u8 b) {
     TextWindow *window = &D_800CC69C_main[winId];
     HuSprite *sprite = HuSprGet(window->unk_6C, 1);
@@ -1289,7 +1290,7 @@ void func_8005DDDC_main(void) {
     }
 }
 
-// State of one window, or all states combined when id is -1.
+// State of one window, or all states combined when winId is -1.
 s16 func_8005E0C0_main(s16 winId) {
     s16 other;
     s16 flags = 0;
@@ -1966,7 +1967,7 @@ void func_8005FFA8_main(s16 winId) {
     func_8005B63C_main(winId, 0x4008, 0x4000);
 }
 
-// Stop or allow the window taking a button at page ends. Pauses, full pages and choices
+// Stop or allow the window taking a button in state 2 (a 0xFF code). Full pages and choices
 // still read buttons.
 void func_800600C0_main(s16 winId, s32 lock) {
     TextWindow *window;

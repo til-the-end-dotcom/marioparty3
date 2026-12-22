@@ -1094,6 +1094,7 @@ HuSprite_Unk84_Struct *func_80055194_main(s16 arg0) {
 }
 
 // Returns the animation flags: 1 updated, 2 finished, 4 frame changed, 8 looped or bounced.
+// Ping-pong playback sets 8, not 4, on every frame change.
 u8 func_800551AC_main(s16 group, s16 member) {
     return HuSprGrpData[group]->members[member]->unk_88;
 }

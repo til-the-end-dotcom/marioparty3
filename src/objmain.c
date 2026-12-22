@@ -660,10 +660,11 @@ s32 omOvlReturnEx(s16 level) {
 }
 
 // Request a switch to another overlay. omMain carries it out.
-// stat bits pick the video mode and a pair of values from a table, apparently for sound.
+// stat bits pick the video mode, and the reverb type and amount for sound effects.
+// The type is stored but nothing in the C source reads it.
 void omOvlGotoEx(s32 ovlID, s16 event, u16 stat) {
-    u8 soundType;
-    u8 soundId;
+    u8 reverbType;
+    u8 reverbAmount;
 
     if (omovl != selmenu && omovl != selmenu2) {
         omprevovl = omovl;
@@ -688,35 +689,35 @@ void omOvlGotoEx(s32 ovlID, s16 event, u16 stat) {
 
     if (!(stat & 0x2000)) {
         if (stat & 2) {
-            soundType = D_800A1740_main[GwSystem.current_board_index][0];
-            soundId = D_800A1740_main[GwSystem.current_board_index][1];
+            reverbType = D_800A1740_main[GwSystem.current_board_index][0];
+            reverbAmount = D_800A1740_main[GwSystem.current_board_index][1];
         } else if (stat & 4) {
-            soundType = D_800A16B0_main[GwSystem.minigame_index - 1][0];
-            soundId = D_800A16B0_main[GwSystem.minigame_index - 1][1];
+            reverbType = D_800A16B0_main[GwSystem.minigame_index - 1][0];
+            reverbAmount = D_800A16B0_main[GwSystem.minigame_index - 1][1];
         } else {
-            soundType = 1;
-            soundId = 20;
+            reverbType = 1;
+            reverbAmount = 20;
         }
 
         if (stat & 0x100) {
-            soundType = 1;
-            soundId = 20;
+            reverbType = 1;
+            reverbAmount = 20;
         } else if (stat & 0x200) {
-            soundType = 2;
-            soundId = 20;
+            reverbType = 2;
+            reverbAmount = 20;
         } else if (stat & 0x400) {
-            soundType = 3;
-            soundId = 20;
+            reverbType = 3;
+            reverbAmount = 20;
         } else if (stat & 0x800) {
-            soundType = 4;
-            soundId = 20;
+            reverbType = 4;
+            reverbAmount = 20;
         } else if (stat & 0x1000) {
-            soundType = 5;
-            soundId = 20;
+            reverbType = 5;
+            reverbAmount = 20;
         }
 
-        D_800A1784_main = soundId;
-        D_800A1908_main = soundType;
+        D_800A1784_main = reverbAmount;
+        D_800A1908_main = reverbType;
     }
     D_800A190C_main = 0;
 }

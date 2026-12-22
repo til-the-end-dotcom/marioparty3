@@ -22,7 +22,7 @@ typedef struct ALMainBus_s {
 #define AL_AUX_L_OUT 0x6C0
 #define AL_AUX_R_OUT 0x800
 
-// // libaudio alMainBusPull.
+// libultra alMainBusPull.
 Acmd *func_80075B20_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALMainBus *m = (ALMainBus *)filter;
@@ -41,7 +41,7 @@ Acmd *func_80075B20_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
-// // libaudio alMainBusParam.
+// libultra alMainBusParam.
 s32 func_80075C60_main(void *filter, s32 paramID, void *param) {
     ALMainBus *m = (ALMainBus *)filter;
     ALFilter **sources = m->sources;

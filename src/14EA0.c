@@ -709,6 +709,8 @@ void func_80017320_main(UnkStruct_80017320 *bake) {
 }
 
 // Make an object of the second model use an object of the first, both found by name.
+// The two strcmp calls get the address of the pointer instead of the name (a bug in the original), so in
+// practice only the name hash is compared.
 void func_80017358_main(s16 srcModelId, char *name1, s16 dstModelId, char *name2) {
     HmfData *src;
     HmfData *dst;

@@ -3230,7 +3230,7 @@ typedef struct UnkSndVoice {
     /* 0xEC */ UnkSndEnv unkEC;
 } UnkSndVoice;
 
-// Adds up the pitch changes: sweep, slide, envelope, random and modifiers. arg1 scales the sweep.
+// Adds up the pitch changes: sweep, slide, envelope, random and modifiers. scale scales the sweep.
 void func_80005BAC_main(UnkSndVoice *v, f32 scale) {
     f32 pitch = 0.0f;
     s32 i;

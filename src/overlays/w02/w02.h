@@ -4,7 +4,7 @@
 // Deep Bloober Sea (board 1; board_index is set to 1 by MB2_BoardInit).
 //
 // Contents of 335610.c:
-// - the star: 8 possible places in a shuffled order, a guide at each, and the 20 coin purchase
+// - the star: 8 possible places in a shuffled order, the Millennium Star at each, and the 20 coin purchase
 // - Boo, the bank, the item shop and the skeleton key gates
 // - junctions, and spaces that redirect players coming from a given side
 // - every item's effect on this board
@@ -74,18 +74,18 @@ extern Object *mb2_BankCoinMdl[10];
 extern Object *mb2_CrossCreatureModel;
 extern Object *mb2_KeyGateModelBase;
 extern Object *mb2_KeyGateModel[];
-extern Object *mb2_StarGuideModelBase;
-extern Object *mb2_StarGuideModel[];
+extern Object *mb2_MillenniumStarModelBase;
+extern Object *mb2_MillenniumStarModel[];
 extern Object *mb2_WhirlDialModel;
 extern Object *mb2ev_After5Model;
-extern Object *mb2ev_GameGuyModel;
+extern Object *mb2ev_LuckyCharmModel;
 extern Object *mb2ev_KoopaKardCoinModel;
 extern Object *mb2ev_KoopaKardModel;
-extern Object *mb2ev_StarGuideInModel;
+extern Object *mb2ev_MillenniumStarInModel;
 extern Object *mb2ev_StatusMarkModel[];
 extern Object *mb2ev_TeresaCoinModel;
-extern Process *mb2_StarGuideEffProc[8];
-extern Process *mb2ev_StarGuideInProc;
+extern Process *mb2_MillenniumStarEffProc[8];
+extern Process *mb2ev_MillenniumStarInProc;
 extern RGB mb2ev_After5Color[];
 extern RectF mb2_OpCameraScissor;
 extern Unk3 *mb2_BranchStickHelp;
@@ -125,9 +125,9 @@ extern s16 mb2_MasuBlockTblExt[2];
 extern s16 mb2_MasuBlockTbl[24];
 extern s16 mb2_ShopMapIconMasu[];
 extern s16 mb2_ShopMapIconOfs[][2];
-extern s16 mb2_StarGuideHideFlag[];
-extern s16 mb2_StarGuideMapIconOfs[][2];
-extern s16 mb2_StarGuideModelMasu[];
+extern s16 mb2_MillenniumStarHideFlag[];
+extern s16 mb2_MillenniumStarMapIconOfs[][2];
+extern s16 mb2_MillenniumStarModelMasu[];
 extern s16 mb2_TeresaMapIconOfs[][2];
 extern s16 mb2_TeresaMasu[];
 extern s16 mb2ev_Branch1Masu[3][3];
@@ -240,7 +240,7 @@ void MB2_SaveInit(void);
 void MB2_Create(void);
 void MB2_BoardReload(void);
 void MB2Ev_OpStarMapView(void);
-void MB2Ev_StarGuideIn(void);
+void MB2Ev_MillenniumStarIn(void);
 void MB2Ev_StarGuideJumpWait(omObjData **arg);
 void MB2Ev_KeyGateCloseStart(s32);
 s32 MB2_ComTeresaChoice(u8 *, s32, s32);
@@ -272,7 +272,7 @@ void MB2Ev_CarryEvent(s16);
 void MB2Ev_ItemPhoneMove(void);
 void MB2Ev_ShopMasu(void);
 void MB2Ev_BooRepellent(void);
-void MB2Ev_GameGuyMove(void);
+void MB2Ev_LuckyCharmMove(void);
 s32 MB2_ComShopEnterCalc(void);
 void MB2Ev_Teresa(void);
 void MB2Ev_ItemMajinLamp(void);
@@ -300,7 +300,7 @@ void MB2Ev_WhirlFxSpeedSet(s16, f32, f32);
 void MB2Ev_WhirlFxUpdate(s16);
 void MB2Ev_WhirlFxMain(void);
 void MB2Ev_WhirlFxPosSet(s16, f32, f32, f32);
-void MB2_StarGuideEffKill(void);
+void MB2_MillenniumStarEffKill(void);
 void MB2Ev_StatusMarkKill(s32);
 
 #endif

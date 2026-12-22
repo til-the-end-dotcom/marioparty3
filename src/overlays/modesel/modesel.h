@@ -1,8 +1,17 @@
 #ifndef MODESEL_H
 #define MODESEL_H
 
-// The mode select menu. The player moves a cursor between choices in a 3D scene: the
-// story mode, the party modes, the minigame modes and the saved game.
+// The mode select menu. The player moves a cursor between choices in a 3D scene, with the
+// Millennium Star (model slot 10, file 0xA0122) floating in it.
+//
+// modesel_ChoiceExec carries out a choice. Its return value picks the screen to open next;
+// -1 stays in the menu. Choice 5 starts the board games: with saved games present, a panel
+// shows the saved board game on the left and the saved duel game on the right.
+//
+// Names with "Duel" are read from the saved duel game, the others from the saved board game.
+// In BoardTurns and DuelTurns, entry 0 is the current turn and entry 1 the number of turns
+// (DuelTotalTurns is the same word as DuelTurns[1]). A duel of 20 turns shows its turn
+// count; any other length shows a different picture instead.
 
 #include "common.h"
 
@@ -84,7 +93,7 @@ extern Vec modesel_CameraStartPos;
 extern Vec modesel_CameraStartTarget;
 extern Vec modesel_CameraStartUp;
 extern Vec modesel_GuideFrom;
-extern Vec modesel_GuideHopEnd;
+extern Vec modesel_MillenniumStarHopEnd;
 extern Vec modesel_GuideTo;
 extern Vec modesel_ModelPosTbl[];
 extern Vec modesel_StarPos[];
@@ -95,20 +104,20 @@ extern f32 modesel_CameraNear;
 extern omObjData *modesel_GuideObj;
 extern s16 modesel_ExtraWinIds[];
 extern s16 modesel_MinigameNo;
-extern s32 modesel_BonusValues[2];
-extern s32 modesel_GameLength2;
+extern s32 modesel_BoardTurns[2];
+extern s32 modesel_DuelGameLength;
 extern s32 modesel_GameLength;
 extern s32 modesel_MinigameMode;
 extern s32 modesel_PanelState[6];
 extern s32 modesel_PlayerChrs[];
 extern s32 modesel_PlayerComF[4];
-extern s32 modesel_PlayerValueF[2];
-extern s32 modesel_PlayerValues[];
+extern s32 modesel_DuelPlayerComF[2];
+extern s32 modesel_DuelPlayerChrs[];
 extern s32 modesel_RankMesTbl[];
 extern s32 modesel_RumbleTimer;
 extern s32 modesel_StickHeld;
-extern s32 modesel_TotalTurns;
-extern s32 modesel_TurnValues[2];
+extern s32 modesel_DuelTotalTurns;
+extern s32 modesel_DuelTurns[2];
 extern u16 modesel_HelpWinY;
 extern u8 modesel_ByteTbl2[];
 extern u8 modesel_ByteTbl[];
@@ -123,11 +132,11 @@ void modesel_ModelBlinkUpdate(omObjData *);
 void modesel_StarFlyUpdate(omObjData *);
 void modesel_StarMtxUpdate(s32);
 void modesel_MainProc(void);
-void modesel_GuideDropUpdate(omObjData *);
-void modesel_GuideHoverUpdate(omObjData *);
-void modesel_GuideHopUpdate(omObjData *);
-void modesel_GuideLeaveUpdate(omObjData *);
-void modesel_GuideArriveUpdate(omObjData *);
+void modesel_MillenniumStarDropUpdate(omObjData *);
+void modesel_MillenniumStarHoverUpdate(omObjData *);
+void modesel_MillenniumStarHopUpdate(omObjData *);
+void modesel_MillenniumStarLeaveUpdate(omObjData *);
+void modesel_MillenniumStarArriveUpdate(omObjData *);
 s32 modesel_StickButtonsGet(s32);
 s32 modesel_ChoiceExec(s32, s32);
 s32 modesel_ChoiceNext(s32, s32);
@@ -147,8 +156,8 @@ void modesel_PanelSprCreate(void);
 void modesel_PanelSprDispOn(void);
 Process *modesel_CameraModelStart(void);
 void modesel_PanelSprDispOff(void);
-omObjData *modesel_GuideHoverStart(s32);
-omObjData *modesel_GuideArriveStart(s32);
+omObjData *modesel_MillenniumStarHoverStart(s32);
+omObjData *modesel_MillenniumStarArriveStart(s32);
 s32 modesel_DataTblGet(s32);
 u32 modesel_ModeHelpShow(void);
 void modesel_CameraModelStop(Process *);

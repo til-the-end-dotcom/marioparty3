@@ -11,7 +11,7 @@
 // [2] 0 for a winner or -1 for a draw.
 //
 // "Host" is board object 0x3B, the Millennium Star: its model has eyebrow and moustache parts,
-// which the opening moves. "Guide" is board object 0x3E, the character MBDGuideCreate also uses.
+// which the opening moves. "Guide" is board object 0x3E, Tumble (the walking die), whom MBDGuideCreate also uses.
 // "Rides" (model 0x1301C8) is a descriptive name; the code does not say what the model is.
 //
 // Fireworks: each is a process with a work area. It rises from start to target, then bursts

@@ -744,9 +744,9 @@ void opBoard_ExecExplanation(void) {
     MBBackKill();
     MBBackLoad(bg[GwSystem.current_board_index]);
     MBCameraNearFarSet(1000.0f, 10000.0f);
-    opBoard_SceneModel = MBModelCreate(0x3A, &opBoard_HeadMotions);
+    opBoard_SceneModel = MBModelCreate(0x3A, &opBoard_MillenniumStarMotions);
     HuAuraCreateDefault(opBoard_SceneModel->omObj1->model[0]);
-    HuVecCopy3F(&opBoard_SceneModel->coords, &opBoard_HeadPos);
+    HuVecCopy3F(&opBoard_SceneModel->coords, &opBoard_MillenniumStarPos);
     opBoard_SceneModel->velocity.x = 1000.0f;
     opBoard_Sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
     HuParticleEmitterParamSet(opBoard_Sparkle, 10.0f, 20.0f, 10.0f);

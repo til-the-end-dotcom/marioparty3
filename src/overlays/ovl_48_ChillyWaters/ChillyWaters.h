@@ -14,7 +14,7 @@ void MB1Ev_StarShuffle(void);
 void MB1Ev_StarNextPos(void);
 void MB1Ev_StarMasuInit(void);
 void MB1Ev_StarMapView(void);
-void MB1_StarGuideCreateAll(void);
+void MB1_MillenniumStarCreateAll(void);
 void MB1_TeresaGuideCreateAll(void);
 void MB1_BankCoinCreateAll(void);
 void MB1_KeyGateCreateAll(void);

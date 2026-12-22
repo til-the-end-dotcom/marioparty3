@@ -159,7 +159,7 @@ void MB6Ev_BranchMain(s16 (*masu)[3], BranchLink (*links)[2], DecisionTreeNonLea
 s32 MB6_ComShopItemCalc(void);
 s32 MB6_ComShopEnterCalc(void);
 void MB6Ev_StarMapView(void);
-void MB6_StarGuideCreate(s16 place);
+void MB6_MillenniumStarCreate(s16 place);
 void MB6Ev_Hatena(void);
 void MB6Ev_Roulette(void);
 void MB6Ev_Bomb(void);
@@ -201,7 +201,7 @@ void MB6Ev_ItemAfter5(void);
 void MB6Ev_ItemKoopaNKinoko(void);
 void MB6Ev_ItemKoopaRKinoko(void);
 s32 MB6_ComItemDecide(void);
-void MB6_StarGuideCreateAll(void);
+void MB6_MillenniumStarCreateAll(void);
 void MB6_TeresaGuideCreateAll(void);
 void MB6_BankCoinCreateAll(void);
 void MB6_GateCreateAll(void);
@@ -213,7 +213,7 @@ void MB6_BombCreate(void);
 void MB6_PathSwitchCreate(void);
 void MB6Ev_RandomMasuSet(void);
 void MB6_KinokoIconInitAll(void);
-void MB6_GambleGuyFly(void);
+void MB6_LuckyCharmFly(void);
 void MB6Ev_KoopaKard(void);
 void MB6_SparkleUpdate(omObjData *obj);
 

@@ -3,7 +3,7 @@
 
 // Duel mode explanation (overlay opdueltutorial).
 //
-// Two players ride a platform down into the scene, then a host explains the duel rules.
+// Two players ride a platform down into the scene, then Tumble (the host) explains the duel rules.
 // The messages are 0x2500 to 0x250C. It ends by setting D_800D530C_main.
 //
 // Shared functions used (meanings inferred from use):
@@ -51,7 +51,7 @@ typedef struct OpSwirlWork {
 } OpSwirlWork;
 
 extern Vec opDuelTutorial_HostPos;
-extern Vec opDuelTutorial_HeadPos;
+extern Vec opDuelTutorial_MillenniumStarPos;
 extern Vec opDuelTutorial_PlayerSidePos[2];
 extern Vec opDuelTutorial_PlayerFrontPos[2];
 extern Vec opDuelTutorial_PlayerStartPos[2];
@@ -59,7 +59,7 @@ extern Vec opDuelTutorial_PartnerStartPos[2];
 extern Vec opDuelTutorial_PartnerStopPos[2];
 extern Vec opDuelTutorial_PartnerSlotPos[];
 extern s32 *opDuelTutorial_PartnerMotions[];
-extern s32 opDuelTutorial_HeadMotions;
+extern s32 opDuelTutorial_MillenniumStarMotions;
 extern GW_PLAYER *opDuelTutorial_Players[2];
 extern Object *opDuelTutorial_Partners[2];
 extern Object *opDuelTutorial_Host;
@@ -72,6 +72,7 @@ extern s16 opDuelTutorial_HostAnimSlot;
 extern MotionLinkWork *HmfAnimTbl;
 extern s16 opDuelTutorial_HostAnim;
 extern u16 D_800D530C_main;
+// First the platform the players ride, later the Millennium Star.
 extern Object *opDuelTutorial_SceneModel;
 extern u32 opDuelTutorial_MotionFiles[];
 extern s32 *opDuelTutorial_CharMotions[];

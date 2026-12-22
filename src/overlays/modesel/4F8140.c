@@ -1,8 +1,8 @@
 #include "common.h"
 #include "modesel.h"
 void modesel_StarPosSet(s32, f32, f32, f32, f32);
-void modesel_GuideFaceCamera(void);
-extern Vec modesel_GuideHopPos[2];
+void modesel_MillenniumStarFaceCamera(void);
+extern Vec modesel_MillenniumStarHopPos[2];
 extern f32 modesel_GuideRot;
 extern ModeselCam modesel_CameraShake;
 extern ModeselCamMove modesel_CameraMove;
@@ -897,9 +897,9 @@ void modesel_MainProc(void) {
     if (GwStory.unk0 == 12 && func_800465D0_main() == 0) {
         omDelPrcObj(modesel_CameraModelProc);
         modesel_CameraModelProc = modesel_CameraHoldStart();
-        modesel_GuideObj = modesel_GuideHoverStart(10);
+        modesel_GuideObj = modesel_MillenniumStarHoverStart(10);
     } else {
-        modesel_GuideObj = modesel_GuideArriveStart(10);
+        modesel_GuideObj = modesel_MillenniumStarArriveStart(10);
     }
     modesel_ModelDispOff(10);
     HuPrcSleep(40);
@@ -1776,8 +1776,8 @@ void modesel_StarFlyStart(s32 arg0) {
     obj->work[1] = 0;
 }
 
-// Float the character in place, turning to face the camera
-void modesel_GuideHoverUpdate(omObjData *obj) {
+// Float the Millennium Star in place, turning to face the camera
+void modesel_MillenniumStarHoverUpdate(omObjData *obj) {
     Vec cur;
     Vec base;
     Vec pos;
@@ -1818,8 +1818,8 @@ void modesel_GuideHoverUpdate(omObjData *obj) {
     obj->work[1] = t;
 }
 
-// Fly the character in, then let it float
-void modesel_GuideArriveUpdate(omObjData *obj) {
+// Fly the Millennium Star in, then let it float
+void modesel_MillenniumStarArriveUpdate(omObjData *obj) {
     Vec cur;
     Vec from;
     Vec to;
@@ -1839,7 +1839,7 @@ void modesel_GuideArriveUpdate(omObjData *obj) {
     HuVecCopyXYZ(&cur, (to.x - from.x) * s + from.x, (to.y - from.y) * t + from.y, (to.z - from.z) * s + from.z);
     modesel_ModelPosSet(idx, cur.x, cur.y, cur.z);
     if (cnt > 20) {
-        obj->func = modesel_GuideHoverUpdate;
+        obj->func = modesel_MillenniumStarHoverUpdate;
         HuVecCopy3F(&modesel_GuideFrom, &cur);
         cnt = 0;
     } else {
@@ -1848,9 +1848,9 @@ void modesel_GuideArriveUpdate(omObjData *obj) {
     obj->work[1] = cnt;
 }
 
-// Start the character flying in
-omObjData *modesel_GuideArriveStart(s32 index) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideArriveUpdate);
+// Start the Millennium Star flying in
+omObjData *modesel_MillenniumStarArriveStart(s32 index) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_MillenniumStarArriveUpdate);
 
     obj->work[0] = index;
     obj->work[1] = 0;
@@ -1860,9 +1860,9 @@ omObjData *modesel_GuideArriveStart(s32 index) {
     return obj;
 }
 
-// Start the character floating
-omObjData *modesel_GuideHoverStart(s32 index) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideHoverUpdate);
+// Start the Millennium Star floating
+omObjData *modesel_MillenniumStarHoverStart(s32 index) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_MillenniumStarHoverUpdate);
 
     obj->work[0] = index;
     obj->work[1] = 0;
@@ -1871,8 +1871,8 @@ omObjData *modesel_GuideHoverStart(s32 index) {
     return obj;
 }
 
-// Fly the character out
-void modesel_GuideLeaveUpdate(omObjData *obj) {
+// Fly the Millennium Star out
+void modesel_MillenniumStarLeaveUpdate(omObjData *obj) {
     Vec from;
     Vec to;
     Vec pos;
@@ -1893,9 +1893,9 @@ void modesel_GuideLeaveUpdate(omObjData *obj) {
     obj->work[1] = t;
 }
 
-// Start the character flying out
-omObjData *modesel_GuideLeaveStart(s32 index) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideLeaveUpdate);
+// Start the Millennium Star flying out
+omObjData *modesel_MillenniumStarLeaveStart(s32 index) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_MillenniumStarLeaveUpdate);
 
     obj->work[0] = index;
     obj->work[1] = 0;
@@ -1904,8 +1904,8 @@ omObjData *modesel_GuideLeaveStart(s32 index) {
     return obj;
 }
 
-// Turn the character toward the camera
-void modesel_GuideFaceCamera(void) {
+// Turn the Millennium Star toward the camera
+void modesel_MillenniumStarFaceCamera(void) {
     Vec p;
     Vec pos;
     Vec target;
@@ -1916,8 +1916,8 @@ void modesel_GuideFaceCamera(void) {
     modesel_ModelRotSet(10, 0.0f, modesel_AngleOfVec(pos.x - p.x, pos.z - p.z), 0.0f);
 }
 
-// Lower the character out of view, then show it again
-void modesel_GuideDropUpdate(omObjData *obj) {
+// Lower the Millennium Star out of view, then show it again
+void modesel_MillenniumStarDropUpdate(omObjData *obj) {
     Vec pos;
     s32 idx = 10;
     s32 cnt = obj->work[0];
@@ -1930,12 +1930,12 @@ void modesel_GuideDropUpdate(omObjData *obj) {
     } else {
         ty = 1.0f;
     }
-    pos.x = modesel_GuideHopEnd.x;
-    pos.y = modesel_GuideHopEnd.y - (h * 400.0f);
-    pos.z = modesel_GuideHopEnd.z;
+    pos.x = modesel_MillenniumStarHopEnd.x;
+    pos.y = modesel_MillenniumStarHopEnd.y - (h * 400.0f);
+    pos.z = modesel_MillenniumStarHopEnd.z;
     modesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
     cnt += 20;
-    modesel_GuideFaceCamera();
+    modesel_MillenniumStarFaceCamera();
     if (cnt >= 256) {
         omDelObj(obj);
         modesel_ModelDispOn(idx);
@@ -1944,20 +1944,20 @@ void modesel_GuideDropUpdate(omObjData *obj) {
 }
 
 // Wait 30 frames before the drop
-void modesel_GuideDropWait(omObjData *obj) {
+void modesel_MillenniumStarDropWait(omObjData *obj) {
     s32 frame = obj->work[0];
 
-    modesel_GuideFaceCamera();
+    modesel_MillenniumStarFaceCamera();
     frame++;
     if (frame >= 31) {
-        obj->func = modesel_GuideDropUpdate;
+        obj->func = modesel_MillenniumStarDropUpdate;
         frame = 0;
     }
     obj->work[0] = frame;
 }
 
-// Move the character along an arc to a new spot
-void modesel_GuideHopUpdate(omObjData *obj) {
+// Move the Millennium Star along an arc to a new spot
+void modesel_MillenniumStarHopUpdate(omObjData *obj) {
     s32 frame = obj->work[0];
     Vec pos;
     f32 t;
@@ -1969,25 +1969,25 @@ void modesel_GuideHopUpdate(omObjData *obj) {
     } else {
         ty = 1.0f;
     }
-    pos.x = (modesel_GuideHopPos[1].x - modesel_GuideHopPos[0].x) * t + modesel_GuideHopPos[0].x;
-    pos.y = (modesel_GuideHopPos[1].y - modesel_GuideHopPos[0].y) * ty + (1.0f - (ty - 0.5f) * 4.0f * (ty - 0.5f)) * 80.0f + modesel_GuideHopPos[0].y;
-    pos.z = (modesel_GuideHopPos[1].z - modesel_GuideHopPos[0].z) * t + modesel_GuideHopPos[0].z;
+    pos.x = (modesel_MillenniumStarHopPos[1].x - modesel_MillenniumStarHopPos[0].x) * t + modesel_MillenniumStarHopPos[0].x;
+    pos.y = (modesel_MillenniumStarHopPos[1].y - modesel_MillenniumStarHopPos[0].y) * ty + (1.0f - (ty - 0.5f) * 4.0f * (ty - 0.5f)) * 80.0f + modesel_MillenniumStarHopPos[0].y;
+    pos.z = (modesel_MillenniumStarHopPos[1].z - modesel_MillenniumStarHopPos[0].z) * t + modesel_MillenniumStarHopPos[0].z;
     modesel_ModelPosSet(10, pos.x, pos.y, pos.z);
-    modesel_GuideFaceCamera();
+    modesel_MillenniumStarFaceCamera();
     frame += 12;
     if (frame >= 256) {
-        obj->func = modesel_GuideDropWait;
+        obj->func = modesel_MillenniumStarDropWait;
         frame = 0;
     }
     obj->work[0] = frame;
 }
 
-// Start the character hopping toward the front
-omObjData *modesel_GuideHopStart(void) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideHopUpdate);
+// Start the Millennium Star hopping toward the front
+omObjData *modesel_MillenniumStarHopStart(void) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_MillenniumStarHopUpdate);
 
-    modesel_ModelPosGet(10, &modesel_GuideHopPos[0].x, &modesel_GuideHopPos[0].y, &modesel_GuideHopPos[0].z);
-    HuVecCopyXYZ(&modesel_GuideHopEnd, 0.0f, 200.0f, 300.0f);
+    modesel_ModelPosGet(10, &modesel_MillenniumStarHopPos[0].x, &modesel_MillenniumStarHopPos[0].y, &modesel_MillenniumStarHopPos[0].z);
+    HuVecCopyXYZ(&modesel_MillenniumStarHopEnd, 0.0f, 200.0f, 300.0f);
     obj->work[0] = 0;
     return obj;
 }
@@ -2282,7 +2282,7 @@ u32 modesel_ModeHelpShow(void) {
             modesel_CameraMoveStart(-1, 20);
             modesel_StarSettleStart(9);
             if (GwStory.unk0 != 12 || func_800465D0_main() != 0) {
-                modesel_GuideLeaveStart(10);
+                modesel_MillenniumStarLeaveStart(10);
             }
             HuPrcSleep(20);
             mdl = modesel_ModelIdGet(12);
@@ -2310,7 +2310,7 @@ u32 modesel_ModeHelpShow(void) {
             modesel_CameraMoveStart(-1, 20);
             omDelObj(modesel_GuideObj);
             if (GwStory.unk0 != 12 || func_800465D0_main() != 0) {
-                modesel_GuideObj = modesel_GuideLeaveStart(10);
+                modesel_GuideObj = modesel_MillenniumStarLeaveStart(10);
             }
             HuPrcSleep(20);
             mdl = modesel_ModelIdGet(11);
@@ -2347,7 +2347,7 @@ u32 modesel_ModeHelpShow(void) {
             modesel_PanelSprDispOff();
             modesel_PulseStop(sel);
             omDelObj(modesel_GuideObj);
-            modesel_GuideHopStart();
+            modesel_MillenniumStarHopStart();
             modesel_CameraMoveStart(-1, 20);
             HuPrcSleep(20);
             mdl = modesel_ModelIdGet(11);
@@ -2417,13 +2417,13 @@ s32 modesel_RecordSprCreate(void) {
     modesel_SprLoadCreate(0x16, 0x1F0007);
     modesel_SprPriSet(0x16, 5);
     modesel_SprPosSet(0x16, x + 8, y + 30);
-    d = modesel_BonusValues[0] % 10;
+    d = modesel_BoardTurns[0] % 10;
     modesel_SprBankSet(0x16, d, 0);
     modesel_SprDispOffExec(0x16);
     modesel_SprCreate(0x17, 0x16);
     modesel_SprPriSet(0x17, 5);
     modesel_SprPosSet(0x17, x, y + 30);
-    d = modesel_BonusValues[0] / 10;
+    d = modesel_BoardTurns[0] / 10;
     modesel_SprBankSet(0x17, d, 0);
     modesel_SprDispOffExec(0x17);
     modesel_SprLoadCreate(0x18, 0x1F0028);
@@ -2433,13 +2433,13 @@ s32 modesel_RecordSprCreate(void) {
     modesel_SprCreate(0x19, 0x16);
     modesel_SprPriSet(0x19, 5);
     modesel_SprPosSet(0x19, x + 32, y + 30);
-    d = modesel_BonusValues[1] % 10;
+    d = modesel_BoardTurns[1] % 10;
     modesel_SprBankSet(0x19, d, 0);
     modesel_SprDispOffExec(0x19);
     modesel_SprCreate(0x1A, 0x16);
     modesel_SprPriSet(0x1A, 5);
     modesel_SprPosSet(0x1A, x + 24, y + 30);
-    d = modesel_BonusValues[1] / 10;
+    d = modesel_BoardTurns[1] / 10;
     modesel_SprBankSet(0x1A, d, 0);
     modesel_SprDispOffExec(0x1A);
     SLLoadDuel();
@@ -2454,7 +2454,7 @@ s32 modesel_RecordSprCreate(void) {
         } else {
             modesel_SprCreate(i + 0x1C, 0x1C);
         }
-        v = modesel_PlayerValues[i];
+        v = modesel_DuelPlayerChrs[i];
         modesel_SprPriSet(i + 0x1C, 5);
         modesel_SprPosSet(i + 0x1C, x + i * 32 - 16, y - 21);
         modesel_SprBankSet(i + 0x1C, v, 0);
@@ -2487,16 +2487,16 @@ s32 modesel_RecordSprCreate(void) {
     modesel_SprCreate(0x23, 0x16);
     modesel_SprPriSet(0x23, 5);
     modesel_SprPosSet(0x23, x + 8, y + 30);
-    d = modesel_TurnValues[0] % 10;
+    d = modesel_DuelTurns[0] % 10;
     modesel_SprBankSet(0x23, d, 0);
     modesel_SprDispOffExec(0x23);
     modesel_SprCreate(0x24, 0x16);
     modesel_SprPriSet(0x24, 5);
     modesel_SprPosSet(0x24, x, y + 30);
-    d = modesel_TurnValues[0] / 10;
+    d = modesel_DuelTurns[0] / 10;
     modesel_SprBankSet(0x24, d, 0);
     modesel_SprDispOffExec(0x24);
-    if (modesel_TurnValues[1] != 20) {
+    if (modesel_DuelTurns[1] != 20) {
         modesel_SprLoadCreate(0x25, 0x1F0027);
         modesel_SprPosSet(0x25, x, y + 30);
     } else {
@@ -2509,13 +2509,13 @@ s32 modesel_RecordSprCreate(void) {
     modesel_SprCreate(0x26, 0x16);
     modesel_SprPriSet(0x26, 5);
     modesel_SprPosSet(0x26, x + 32, v);
-    d = modesel_TurnValues[1] % 10;
+    d = modesel_DuelTurns[1] % 10;
     modesel_SprBankSet(0x26, d, 0);
     modesel_SprDispOffExec(0x26);
     modesel_SprCreate(0x27, 0x16);
     modesel_SprPriSet(0x27, 5);
     modesel_SprPosSet(0x27, x + 24, v);
-    d = modesel_TurnValues[1] / 10;
+    d = modesel_DuelTurns[1] / 10;
     modesel_SprBankSet(0x27, d, 0);
     modesel_SprDispOffExec(0x27);
     return 0;
@@ -2539,7 +2539,7 @@ void modesel_RecordSprDispOn(void) {
     modesel_SprDispOn(0x14);
     modesel_SprDispOn(0x15);
     modesel_SprDispOn(0x18);
-    if (modesel_BonusValues[0] / 10 != 0) {
+    if (modesel_BoardTurns[0] / 10 != 0) {
         modesel_SprDispOn(0x17);
     }
     modesel_SprDispOn(0x16);
@@ -2549,7 +2549,7 @@ void modesel_RecordSprDispOn(void) {
     modesel_SprDispOn(0x1C);
     modesel_SprDispOn(0x1D);
     for (i = 0; i < 2; i++) {
-        if (modesel_PlayerValueF[i] != 0) {
+        if (modesel_DuelPlayerComF[i] != 0) {
             modesel_SprDispOn(i + 0x1E);
         }
     }
@@ -2557,8 +2557,8 @@ void modesel_RecordSprDispOn(void) {
     modesel_SprDispOn(0x21);
     modesel_SprDispOn(0x22);
     modesel_SprDispOn(0x25);
-    if (modesel_TurnValues[1] == 20) {
-        if (modesel_TurnValues[0] / 10 != 0) {
+    if (modesel_DuelTurns[1] == 20) {
+        if (modesel_DuelTurns[0] / 10 != 0) {
             modesel_SprDispOn(0x24);
         }
         modesel_SprDispOn(0x23);
@@ -3548,16 +3548,16 @@ void modesel_RecordRead(void) {
             modesel_PlayerComF[i] = GwPlayer[i].stat & 1;
         }
         modesel_GameLength = ((n = GwSystem.current_game_length) < 3) ? n : 3;
-        modesel_BonusValues[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
-        modesel_BonusValues[1] = ((n = GwSystem.total_turns) < 99) ? n : 99;
+        modesel_BoardTurns[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
+        modesel_BoardTurns[1] = ((n = GwSystem.total_turns) < 99) ? n : 99;
         SLLoadDuel();
         for (i = 0; i < 2; i++) {
-            modesel_PlayerValues[i] = GwPlayer[i].chr;
-            modesel_PlayerValueF[i] = GwPlayer[i].stat & 1;
+            modesel_DuelPlayerChrs[i] = GwPlayer[i].chr;
+            modesel_DuelPlayerComF[i] = GwPlayer[i].stat & 1;
         }
-        modesel_GameLength2 = ((n = GwSystem.current_game_length) < 3) ? n : 3;
-        modesel_TurnValues[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
-        modesel_TotalTurns = ((n = GwSystem.total_turns) < 99) ? n : 99;
+        modesel_DuelGameLength = ((n = GwSystem.current_game_length) < 3) ? n : 3;
+        modesel_DuelTurns[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
+        modesel_DuelTotalTurns = ((n = GwSystem.total_turns) < 99) ? n : 99;
     }
 }
 

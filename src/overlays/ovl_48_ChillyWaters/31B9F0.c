@@ -46,7 +46,7 @@ extern u8 mb1ev_TeresaComRankOdds[];
 void MBModelTurnCreate(Object *arg0, Vec *arg1, s32 arg2);
 void Hu3DModelFaceReverse(s16);
 
-#define GET_STAR_MODEL() mb1_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]
+#define GET_STAR_MODEL() mb1_MillenniumStarModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]
 
 // TODO: this is all kinds of a mess, what was this originally?
 #define MOTION_ID_GET(n, tmp, cnt)                               \
@@ -141,17 +141,17 @@ extern u8 mb1_KeyGateModelByBoard[][2];
 extern u32 *mb1_KeyGateMotionByBoard[];
 extern Object *mb1_KeyGateModelBase;
 extern Object *mb1_KeyGateModel[];
-extern Process *mb1_StarGuideProc[8];
+extern Process *mb1_MillenniumStarProc[8];
 extern Object *mb1_StarModel;
-extern s16 mb1_StarGuideIndexTbl[8];
-extern s16 mb1_StarGuidePos[][2];
-extern s16 mb1_StarGuideMasu[];
+extern s16 mb1_MillenniumStarIndexTbl[8];
+extern s16 mb1_MillenniumStarPos[][2];
+extern s16 mb1_MillenniumStarMasu[];
 extern Object *mb1ev_TeresaCoinModel;
 extern s32 mb1_ComTeresaType;
 extern s32 mb1_ComTeresaTarget;
 extern s32 mb1ev_StarGuideFaceTbl[];
 extern s32 mb1ev_StarGuideMesTbl[];
-extern Object *mb1_StarGuideModel[];
+extern Object *mb1_MillenniumStarModel[];
 extern Process *mb1ev_StarViewProc;
 extern Object *mb1ev_StarViewModel;
 extern s16 mb1ev_StarGuideMasu[];
@@ -254,7 +254,7 @@ void MB1Ev_BooRepellent(void);
 void MB1Ev_SparkleMain(omObjData *);
 void MB1Ev_ItemUseStart(void);
 void MB1Ev_ShopMasu(void);
-void MB1Ev_GameGuyMove(void);
+void MB1Ev_LuckyCharmMove(void);
 
 // Get toad space index for current start space index.
 s16 MB1Ev_StarGuideMasuGet(void) {
@@ -340,8 +340,8 @@ s16 MB1Ev_StarCheck(s16 arg0) {
     return 0;
 }
 
-// Show the Star arriving at its new position.
-void MB1Ev_StarGuideIn(void) {
+// Show the Millennium Star arriving at its new position.
+void MB1Ev_MillenniumStarIn(void) {
     UnkStar *unkStar;
     Object *star;
     s32 light;
@@ -417,7 +417,7 @@ void MB1Ev_StarGuideIn(void) {
     omDelPrcObj(NULL);
 }
 
-// Makes the guide hop and waits until it has landed.
+// Makes the guide (Tumble) hop and waits until it has landed.
 void MB1Ev_StarGuideJumpWait(UnkMBGuideData *arg0) {
     Object *obj;
 
@@ -494,7 +494,7 @@ void MB1Ev_StarMapView(void) {
     MBMotionSet(guide->obj, -1, 2);
 
     if (system->current_board_index != 2) {
-        proc = omAddPrcObj(MB1Ev_StarGuideIn, 0x4800, 0, 0);
+        proc = omAddPrcObj(MB1Ev_MillenniumStarIn, 0x4800, 0, 0);
         mb1ev_StarViewProc = proc;
         proc->user_data = space;
         HuPrcSleep(30);
@@ -1030,7 +1030,7 @@ void MB1_ObjectSetup(void) {
     }
 
     MB1Ev_StarMasuInit();
-    MB1_StarGuideCreateAll();
+    MB1_MillenniumStarCreateAll();
     MB1_TeresaGuideCreateAll();
     MB1_BankCoinCreateAll();
     MB1_KeyGateCreateAll();
@@ -1063,12 +1063,12 @@ void MB1_BoardReload(void) {
     MBStart(1);
 }
 
-// Create the model shown at one Star position.
-void MB1_StarGuideCreate(s16 arg0) {
+// Create the Millennium Star shown at one star position.
+void MB1_MillenniumStarCreate(s16 arg0) {
     Object *temp_v0;
     s32 temp_s1;
 
-    if (mb1_StarGuideModel[arg0] == 0) {
+    if (mb1_MillenniumStarModel[arg0] == 0) {
 
         temp_v0 = MBModelCreate(0x3A, NULL);
         HuAuraCreateDefault(temp_v0->omObj1->model[0]);
@@ -1076,40 +1076,40 @@ void MB1_StarGuideCreate(s16 arg0) {
             mb1_StarModel = temp_v0;
         }
 
-        mb1_StarGuideModel[arg0] = temp_v0;
+        mb1_MillenniumStarModel[arg0] = temp_v0;
         temp_v0->flags |= 2;
         HuVecCopyXYZ(&temp_v0->scale, 0.6f, 0.6f, 0.6f);
         temp_v0->velocity.x = 10.0f;
-        mb1_StarGuideProc[arg0] = MBModelFloatCreate(temp_v0, 6.0f, 2.0f);
-        HuVecCopy3F(&temp_v0->coords, &MBMasuGet(mb1_StarGuideMasu[arg0])->coords);
-        MBMapFullIconObjAdd(0xB, temp_v0, mb1_StarGuidePos[arg0][0], mb1_StarGuidePos[arg0][1]);
+        mb1_MillenniumStarProc[arg0] = MBModelFloatCreate(temp_v0, 6.0f, 2.0f);
+        HuVecCopy3F(&temp_v0->coords, &MBMasuGet(mb1_MillenniumStarMasu[arg0])->coords);
+        MBMapFullIconObjAdd(0xB, temp_v0, mb1_MillenniumStarPos[arg0][0], mb1_MillenniumStarPos[arg0][1]);
     }
 }
 
 // Stop the processes of the Star position models.
-void MB1_StarGuideKill(void) {
+void MB1_MillenniumStarKill(void) {
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(mb1_StarGuideProc); i++) {
-        if (mb1_StarGuideProc[i] != NULL) {
-            omDelPrcObj(mb1_StarGuideProc[i]);
-            mb1_StarGuideProc[i] = NULL;
+    for (i = 0; i < ARRAY_COUNT(mb1_MillenniumStarProc); i++) {
+        if (mb1_MillenniumStarProc[i] != NULL) {
+            omDelPrcObj(mb1_MillenniumStarProc[i]);
+            mb1_MillenniumStarProc[i] = NULL;
         }
     }
 }
 
 // Create the models for all Star positions.
-void MB1_StarGuideCreateAll(void) {
+void MB1_MillenniumStarCreateAll(void) {
     s32 i;
 
     mb1_StarModel = NULL;
 
-    for (i = 0; i < ARRAY_COUNT(mb1_StarGuideIndexTbl); i++) {
-        mb1_StarGuideModel[i] = 0;
-        mb1_StarGuideProc[i] = 0;
-        MBKinokoEffKillHookSet(&MB1_StarGuideKill);
-        if (GWBoardFlagCheck(mb1_StarGuideIndexTbl[i]) == 0) {
-            MB1_StarGuideCreate(i);
+    for (i = 0; i < ARRAY_COUNT(mb1_MillenniumStarIndexTbl); i++) {
+        mb1_MillenniumStarModel[i] = 0;
+        mb1_MillenniumStarProc[i] = 0;
+        MBKinokoEffKillHookSet(&MB1_MillenniumStarKill);
+        if (GWBoardFlagCheck(mb1_MillenniumStarIndexTbl[i]) == 0) {
+            MB1_MillenniumStarCreate(i);
         }
     }
 }
@@ -4668,13 +4668,13 @@ void MB1Ev_ItemStarYoke(void) {
     HuPrcSleep(20);
 
     for (flagged = 1, j = 0; j < 8; j++) {
-        if (mb1_StarGuideProc[j] != NULL) {
-            omDelPrcObj(mb1_StarGuideProc[j]);
-            mb1_StarGuideProc[j] = NULL;
+        if (mb1_MillenniumStarProc[j] != NULL) {
+            omDelPrcObj(mb1_MillenniumStarProc[j]);
+            mb1_MillenniumStarProc[j] = NULL;
         }
     }
 
-    starMdl = mb1_StarGuideModel[system->star_spawn_indices[system->current_star_spawn]];
+    starMdl = mb1_MillenniumStarModel[system->star_spawn_indices[system->current_star_spawn]];
     HuAudSeqFadeOut(0x5A);
     spin = 0.0f;
     while (starMdl->velocity.x < 400.0f) {
@@ -5546,7 +5546,7 @@ void MB1Ev_GameGuyPoof(void) {
 }
 
 // Process: spins and moves the coin of the Lucky Charm event.
-void MB1Ev_GameGuyMove(void) {
+void MB1Ev_LuckyCharmMove(void) {
     Object *coin;
     Object *obj;
     Process *proc;
@@ -5671,7 +5671,7 @@ void MB1Ev_GameGuyMove(void) {
     omDelPrcObj(NULL);
 }
 
-// Item use: the item that calls Game Guy to gamble.
+// Lucky Charm: Game Guy makes the chosen player stake all their coins on a luck minigame.
 void MB1Ev_ItemGambleCoin(void) {
     s32 sp20;
     GW_SYSTEM *system = &GwSystem;
@@ -5734,7 +5734,7 @@ loop:
     }
 
     sp20 = 1;
-    omAddPrcObj(MB1Ev_GameGuyMove, 0x4002U, 0, 0)->user_data = &sp20;
+    omAddPrcObj(MB1Ev_LuckyCharmMove, 0x4002U, 0, 0)->user_data = &sp20;
     while (sp20) {
         HuPrcVSleep();
     }

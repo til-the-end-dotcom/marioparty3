@@ -103,7 +103,7 @@ void sweetSurprise_InitGame(omObjData *obj) {
     sweetSurprise_GameGuyObj = omAddObj(30, 10, 20, -1, sweetSurprise_InitGameGuy);
     sweetSurprise_LeftChompObj = omAddObj(40, 10, 20, -1, sweetSurprise_InitLeftChomp);
     sweetSurprise_RightChompObj = omAddObj(50, 10, 20, -1, sweetSurprise_InitRightChomp);
-    sweetSurprise_PopupObj = omAddObj(60, 10, 10, -1, sweetSurprise_InitPopup);
+    sweetSurprise_GongObj = omAddObj(60, 10, 10, -1, sweetSurprise_InitGong);
     sweetSurprise_BiteEffectObj = omAddObj(70, 10, 10, -1, sweetSurprise_CreateBiteEffects);
     obj->func = sweetSurprise_UpdateFlow;
 }
@@ -183,7 +183,7 @@ void sweetSurprise_UpdateFlow(omObjData *obj) {
             } else if (sweetSurprise_FlowTimer == 70) {
                 sweetSurprise_GameGuyMotion = 3;
             } else if (sweetSurprise_FlowTimer == 80) {
-                sweetSurprise_PopupPulseF = 1;
+                sweetSurprise_GongPulseF = 1;
                 HuAudFXPlay(0x538);
             } else if (GMesStatGet() == 0) {
                 sweetSurprise_GameGuyMotion = 2;
@@ -464,7 +464,7 @@ void sweetSurprise_UpdateReveal(omObjData *obj) {
     switch (sweetSurprise_RevealStep) {
         case 0:
             sweetSurprise_GameGuyJumpF = 1;
-            sweetSurprise_PopupEffectF = 1;
+            sweetSurprise_GongEffectF = 1;
             sweetSurprise_RevealStep++;
             break;
         case 1:
@@ -488,11 +488,11 @@ void sweetSurprise_RunContest(omObjData *obj) {
             break;
         case 1:
             if (sweetSurprise_ContestEndTimer++ >= 8 && sweetSurprise_ContestEndTimer % 5 == 0) {
-                if (sweetSurprise_PopupPulseCount == 0) {
+                if (sweetSurprise_GongPulseCount == 0) {
                     HuAudFXPlay(0x539);
                 }
-                if (sweetSurprise_PopupPulseCount++ < 4) {
-                    sweetSurprise_PopupPulseF = 1;
+                if (sweetSurprise_GongPulseCount++ < 4) {
+                    sweetSurprise_GongPulseF = 1;
                 }
             }
             if (HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[sweetSurprise_GameGuyObj->model[0]].unk02].unk02) {
@@ -1386,8 +1386,8 @@ void sweetSurprise_UpdateRightChomp(omObjData *obj) {
     }
 }
 
-// Loads the hidden model that pops up at the back.
-void sweetSurprise_InitPopup(omObjData *obj) {
+// Loads the gong that pops up at the back.
+void sweetSurprise_InitGong(omObjData *obj) {
     s16 i = 0;
     s32 attr = 0x2A9;
     s32 models[2] = { 0x66000D, 9 };
@@ -1401,47 +1401,47 @@ void sweetSurprise_InitPopup(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
-    omAddObj(100, 10, 10, -1, sweetSurprise_InitPopupEffect);
+    omAddObj(100, 10, 10, -1, sweetSurprise_InitGongEffect);
     Hu3DModelCameraSet(obj->model[0], 0);
     Hu3DModelCameraSet(obj->model[1], 0);
-    sweetSurprise_PopupPulseF = 0;
-    obj->func = sweetSurprise_UpdatePopup;
+    sweetSurprise_GongPulseF = 0;
+    obj->func = sweetSurprise_UpdateGong;
 }
 
-// Loads the effect next to the popup.
-void sweetSurprise_InitPopupEffect(omObjData *obj) {
+// Loads the effect next to the gong.
+void sweetSurprise_InitGongEffect(omObjData *obj) {
     obj->model[0] = ModelRead3(0xB0006, 0x2A9);
     omSetTra(obj, 125.0f, 125.0f, -400.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 2.0f, 2.0f, 2.0f);
     MotionRead(obj, 0, 0xB0006);
-    obj->func = sweetSurprise_UpdatePopupEffect;
-    sweetSurprise_PopupEffectF = 0;
+    obj->func = sweetSurprise_UpdateGongEffect;
+    sweetSurprise_GongEffectF = 0;
 }
 
-// Pops the model up and flickers it.
-void sweetSurprise_UpdatePopup(omObjData *obj) {
+// Pops the gong up and flickers it.
+void sweetSurprise_UpdateGong(omObjData *obj) {
     f32 shadow;
 
-    if (sweetSurprise_PopupPulseF == 1) {
-        obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_PopupScale = 1.5f;
-        sweetSurprise_PopupFlickerCount = 0;
-        sweetSurprise_PopupPulseF = 0;
+    if (sweetSurprise_GongPulseF == 1) {
+        obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_GongScale = 1.5f;
+        sweetSurprise_GongFlickerCount = 0;
+        sweetSurprise_GongPulseF = 0;
     }
     if (sweetSurprise_GameGuyJumpF == 1) {
-        switch (sweetSurprise_PopupStep) {
+        switch (sweetSurprise_GongStep) {
             case 0:
                 HuAudFXPlay(0x53D);
                 obj->scale.x = obj->scale.y = obj->scale.z = 0.0f;
                 Hu3DModelCameraSet(obj->model[0], 1);
                 Hu3DModelCameraSet(obj->model[1], 1);
-                sweetSurprise_PopupStep++;
+                sweetSurprise_GongStep++;
                 break;
             case 1:
                 if (obj->scale.x < 2.0f) {
                     obj->scale.x = obj->scale.y = obj->scale.z = obj->scale.z + 1.0f;
                 } else {
-                    sweetSurprise_PopupStep++;
+                    sweetSurprise_GongStep++;
                 }
                 break;
             case 2:
@@ -1449,18 +1449,18 @@ void sweetSurprise_UpdatePopup(omObjData *obj) {
                     obj->scale.x = obj->scale.y = obj->scale.z = obj->scale.z - 0.5f;
                 } else {
                     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-                    sweetSurprise_PopupStep++;
+                    sweetSurprise_GongStep++;
                 }
                 break;
         }
-    } else if (sweetSurprise_PopupScale > 1.0f) {
-        if (!(sweetSurprise_PopupFlickerCount++ & 1)) {
+    } else if (sweetSurprise_GongScale > 1.0f) {
+        if (!(sweetSurprise_GongFlickerCount++ & 1)) {
             obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
         } else {
-            obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_PopupScale = sweetSurprise_PopupScale - 0.05f;
+            obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_GongScale = sweetSurprise_GongScale - 0.05f;
         }
     } else {
-        obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_PopupScale = 1.0f;
+        obj->scale.x = obj->scale.y = obj->scale.z = sweetSurprise_GongScale = 1.0f;
     }
     shadow = 1.0f - obj->trans.y * 0.001f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
@@ -1468,10 +1468,10 @@ void sweetSurprise_UpdatePopup(omObjData *obj) {
 }
 
 // Restarts the effect when asked.
-void sweetSurprise_UpdatePopupEffect(omObjData *obj) {
-    if (sweetSurprise_PopupEffectF == 1) {
+void sweetSurprise_UpdateGongEffect(omObjData *obj) {
+    if (sweetSurprise_GongEffectF == 1) {
         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-        sweetSurprise_PopupEffectF = 0;
+        sweetSurprise_GongEffectF = 0;
     }
 }
 

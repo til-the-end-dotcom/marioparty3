@@ -1,7 +1,7 @@
 #include "common.h"
 #include "modesel.h"
-void modesel_GuideFaceCamera(omObjData *);
-extern Vec modesel_GuideHopPos;
+void modesel_MillenniumStarFaceCamera(omObjData *);
+extern Vec modesel_MillenniumStarHopPos;
 extern s32 modesel_GuideRot;
 extern omObjData *modesel_CameraShake;
 extern s32 modesel_CameraMove;

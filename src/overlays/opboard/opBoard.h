@@ -65,6 +65,7 @@ typedef struct PathInfo {
     PathSeg *segs;
 } PathInfo;
 
+// First the platform the players ride, later the Millennium Star.
 extern Object *opBoard_SceneModel;
 extern s32 opBoard_HudCreatedF;
 extern u32 opBoard_MotionFiles[];
@@ -84,10 +85,10 @@ extern omObjData *opBoard_SkipObj;
 extern s32 D_80100D90_shared_board;
 extern s32 mbCharNameMesTbl[];
 extern Object *opBoard_FlyingModel;
-extern Vec opBoard_HeadPos;
+extern Vec opBoard_MillenniumStarPos;
 extern Vec opBoard_PlayerFrontPos[4];
 extern Vec opBoard_PlayerSidePos[4];
-extern u32 opBoard_HeadMotions;
+extern u32 opBoard_MillenniumStarMotions;
 extern Vec opBoard_FlightPath[];
 
 f32 HuCurveInterp(f32 *, f32 *, f32);

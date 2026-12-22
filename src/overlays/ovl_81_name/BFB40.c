@@ -146,6 +146,8 @@ typedef struct NameObjModel {
     /* 0x0C */ f32 shadowScale;
 } NameObjModel; // sizeof 0x10
 
+// Among the entries: 0x3B Millennium Star, 0x3D Game Guy, 0x3E Tumble (the guide). The normal
+// boards use another table (mbModelFileTbl) with different numbers.
 extern const NameObjModel mbdModelFileTbl[];
 
 // Creates an object from the model table.

@@ -285,9 +285,9 @@ void Last5_CoinLossEvent(void) {
     HuPrcSleep(20);
 }
 
-// Bobs the hovering model up and down.
+// Bobs the Millennium Star up and down.
 void Last5_GuideHover(omObjData *obj) {
-    last5_HoverModel->scale.x = sindf(obj->rot.x) * 20.0f + obj->rot.y;
+    last5_MillenniumStar->scale.x = sindf(obj->rot.x) * 20.0f + obj->rot.y;
     obj->rot.x += 5.0f;
     if (obj->rot.x >= 360.0f) {
         obj->rot.x -= 360.0f;
@@ -298,9 +298,9 @@ void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3);
 void MBGuideFaceSet(Object *arg0, s32 arg1);
 void HuParticleFlagSet(s16, s32, s32);
 void MBDlgWinExecAny(s32, s32);
-#define L5GUIDE ((Object *)last5_HoverModel)
+#define L5_MILLENNIUM_STAR ((Object *)last5_MillenniumStar)
 
-// Announces the standings, then one player is given 10 coins.
+// Announces the standings, then the Millennium Star comes down and one player is given 10 coins.
 void Last5_CoinGiftEvent(void) {
     Object *face;
     s32 flag = 0;
@@ -318,10 +318,10 @@ void Last5_CoinGiftEvent(void) {
     HuVecCopy3F(&obj->coords, &last5_HostStartPos);
     MBVecDirGet(&obj->coords, &last5_HostPos, &obj->rot);
     HuVecCopyXYZ(&obj->scale, 1.5f, 1.5f, 1.5f);
-    last5_HoverModel = (omObjData *)MBModelCreate(0x3A, last5_HoverMotionTbl);
-    HuAuraCreateDefault(L5GUIDE->omObj1->model[0]);
-    HuVecCopy3F(&L5GUIDE->coords, &last5_HoverStartPos);
-    last5_HoverModel->scale.x = 1000.0f;
+    last5_MillenniumStar = (omObjData *)MBModelCreate(0x3A, last5_MillenniumStarMotionTbl);
+    HuAuraCreateDefault(L5_MILLENNIUM_STAR->omObj1->model[0]);
+    HuVecCopy3F(&L5_MILLENNIUM_STAR->coords, &last5_MillenniumStarStartPos);
+    last5_MillenniumStar->scale.x = 1000.0f;
     sfx = HuParticleEmitterCreate(0xB0004, 0x6A9);
     HuParticleEmitterParamSet(sfx, 10.0f, 20.0f, 10.0f);
     HuParticleFlagSet(sfx, 1, 0);
@@ -376,13 +376,13 @@ void Last5_CoinGiftEvent(void) {
     } else {
         HuParticleFlagSet(sfx, 0, 1);
         HuAudFXPlay(0x157);
-        while (last5_HoverModel->scale.x >= 400.0f) {
-            last5_HoverModel->scale.x -= 20.0f;
-            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, last5_HoverModel->scale.x - 100.0f, L5GUIDE->coords.z);
+        while (last5_MillenniumStar->scale.x >= 400.0f) {
+            last5_MillenniumStar->scale.x -= 20.0f;
+            HuParticleEmitterPosSet(sfx, L5_MILLENNIUM_STAR->coords.x, last5_MillenniumStar->scale.x - 100.0f, L5_MILLENNIUM_STAR->coords.z);
             HuPrcVSleep();
         }
         spin = omAddObj(0x1000, 0, 0, -1, Last5_GuideHover);
-        spin->rot.y = last5_HoverModel->scale.x;
+        spin->rot.y = last5_MillenniumStar->scale.x;
         spin->rot.x = 180.0f;
         winner = 3;
         i = MBRand(100.0f);
@@ -393,12 +393,12 @@ void Last5_CoinGiftEvent(void) {
             }
         }
         HuAudFXPlay(0x159);
-        MBMotionShiftSet(L5GUIDE, 0, 0, 5, 2);
+        MBMotionShiftSet(L5_MILLENNIUM_STAR, 0, 0, 5, 2);
         win = Last5_MesCreate(0x4306, mbCharNameMesTbl[GwPlayer[last5_RankPlayer[winner]].chr], 0, 0, 0, 0, 0xA0, 0x50);
         Last5_WinPromptWait(win);
         Last5_WinPromptWait(win);
         Last5_WinClose(win);
-        MBMotionShiftSet(L5GUIDE, -1, 0, 5, 2);
+        MBMotionShiftSet(L5_MILLENNIUM_STAR, -1, 0, 5, 2);
         i = 30;
         j = 10;
     }
@@ -444,13 +444,13 @@ void Last5_CoinGiftEvent(void) {
             MBStatusPosSet(last5_RankPlayer[winner], i, last5_StatusPosY[0]);
             i -= j;
             j += 2;
-            last5_HoverModel->scale.x += 20.0f;
-            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, last5_HoverModel->scale.x - 100.0f, L5GUIDE->coords.z);
+            last5_MillenniumStar->scale.x += 20.0f;
+            HuParticleEmitterPosSet(sfx, L5_MILLENNIUM_STAR->coords.x, last5_MillenniumStar->scale.x - 100.0f, L5_MILLENNIUM_STAR->coords.z);
             HuPrcVSleep();
         } while (i >= -160);
-        while (last5_HoverModel->scale.x <= 1000.0f) {
-            last5_HoverModel->scale.x += 20.0f;
-            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, last5_HoverModel->scale.x - 100.0f, L5GUIDE->coords.z);
+        while (last5_MillenniumStar->scale.x <= 1000.0f) {
+            last5_MillenniumStar->scale.x += 20.0f;
+            HuParticleEmitterPosSet(sfx, L5_MILLENNIUM_STAR->coords.x, last5_MillenniumStar->scale.x - 100.0f, L5_MILLENNIUM_STAR->coords.z);
             HuPrcVSleep();
         }
         HuParticleFlagSet(sfx, 1, 0);

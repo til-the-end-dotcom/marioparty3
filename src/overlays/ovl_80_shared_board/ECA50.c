@@ -22,6 +22,8 @@ typedef struct UnkTemp {
     f32 unk_0C;
 } UnkTemp; //sizeof 0x10
 
+// Among the entries: 0x3A Millennium Star, 0x3B Tumble (the guide), 0x3E Game Guy, 0x43 Lucky
+// Charm. The duel boards use another table (mbdModelFileTbl) with different numbers.
 extern UnkTemp mbModelFileTbl[];
 extern Object* mbModelHead;
 extern u16 mbModelNum;

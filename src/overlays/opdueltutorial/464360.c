@@ -366,9 +366,9 @@ void opDuelTutorial_ExecExplanation(void) {
     opDuelTutorial_HostMotions[5] = opDuelTutorial_LoadMotion(0xA0083);
     opDuelTutorial_HostMotions[6] = opDuelTutorial_LoadMotion(0xA0084);
     opDuelTutorial_SetModelMotion(opDuelTutorial_Host->omObj1->model[0], opDuelTutorial_HostMotions[0]);
-    opDuelTutorial_SceneModel = MBDModelCreate(0x3B, &opDuelTutorial_HeadMotions);
+    opDuelTutorial_SceneModel = MBDModelCreate(0x3B, &opDuelTutorial_MillenniumStarMotions);
     HuAuraCreateDefault(opDuelTutorial_SceneModel->omObj1->model[0]);
-    HuVecCopy3F(&opDuelTutorial_SceneModel->coords, &opDuelTutorial_HeadPos);
+    HuVecCopy3F(&opDuelTutorial_SceneModel->coords, &opDuelTutorial_MillenniumStarPos);
     opDuelTutorial_SceneModel->velocity.x = 900.0f;
     sparkle = HuParticleEmitterCreate(0xB0004, 0x6A9);
     HuParticleEmitterParamSet(sparkle, 15.0f, 20.0f, 8.0f);
@@ -422,7 +422,7 @@ void opDuelTutorial_ExecExplanation(void) {
     speed = 500.0f;
     while (opDuelTutorial_SceneModel->velocity.x >= 300.0f) {
         opDuelTutorial_SceneModel->coords.x = sindf(angle) * speed;
-        opDuelTutorial_SceneModel->coords.z = cosdf(angle) * speed + opDuelTutorial_HeadPos.z;
+        opDuelTutorial_SceneModel->coords.z = cosdf(angle) * speed + opDuelTutorial_MillenniumStarPos.z;
         opDuelTutorial_SceneModel->velocity.x -= 5.0f;
         angle += 6.0;
         speed -= 4.1666665f;
@@ -440,7 +440,7 @@ void opDuelTutorial_ExecExplanation(void) {
         }
         if (frame == 60) {
             for (i = 0; i < 2; i++) {
-                MBDVecDirGet(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_HeadPos, &rot[i]);
+                MBDVecDirGet(&opDuelTutorial_Players[i]->player_obj->coords, &opDuelTutorial_MillenniumStarPos, &rot[i]);
                 MBDVecTurnCreate(&opDuelTutorial_Players[i]->player_obj->rot, &rot[i], &opDuelTutorial_Players[i]->player_obj->rot, 10);
                 MBDMotionShiftSet(opDuelTutorial_Players[i]->player_obj, -1, 0, 5, 2);
             }

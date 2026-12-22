@@ -313,7 +313,7 @@ void MBDHostLightAnim(s32 arg0) {
     }
 }
 
-// Creates the guide (object 0x3E) as the host instead, and brings it down.
+// Creates the guide, Tumble (object 0x3E), as the host instead, and brings it down.
 s32 MBDHostGuideAppear(Vec *pos) {
     mbdHostObj = (s32)MBDModelCreate(0x3E, NULL);
     MBDModelTempAllocFree((Object *)mbdHostObj);

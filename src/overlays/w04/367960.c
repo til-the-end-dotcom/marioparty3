@@ -119,8 +119,8 @@ extern s16 mb4ev_RevBranch7EventMasu[3][3];
 extern s32 mb4ev_RevBranch7EventLink[];
 extern void *mb4ev_RevBranch7EventTree[];
 
-extern Object *mb4ev_StarGuideInModel;
-extern Process *mb4ev_StarGuideInProc;
+extern Object *mb4ev_MillenniumStarInModel;
+extern Process *mb4ev_MillenniumStarInProc;
 
 extern s16 mb4ev_Branch1Masu[3][3];
 extern s32 mb4ev_Branch1Link[];
@@ -234,11 +234,11 @@ extern Unk3 *mb4_BranchMapScrollHelp;
 extern Unk3 *mb4_BranchMapOverheadHelp;
 void MBHelpWinKill(Unk3 *arg0);
 
-extern Object *mb4_StarGuideModel[8];
-extern Object *mb4_StarGuideModelBase;
-extern Process *mb4_StarGuideEffProc[8];
-extern s16 mb4_StarGuideModelMasu[];
-extern s16 mb4_StarGuideMapIconOfs[][2];
+extern Object *mb4_MillenniumStarModel[8];
+extern Object *mb4_MillenniumStarModelBase;
+extern Process *mb4_MillenniumStarEffProc[8];
+extern s16 mb4_MillenniumStarModelMasu[];
+extern s16 mb4_MillenniumStarMapIconOfs[][2];
 SpaceData *MBMasuGet(s16 arg0);
 s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
 Process *MBModelFloatCreate(Object *arg0, f32 arg1, f32 arg2);
@@ -413,8 +413,8 @@ typedef struct {
     /* 0x00 */ u16 multiplier;
     /* 0x02 */ u16 threshold;
 } GameGuyReward;
-void MB4Ev_GameGuyMove(void);
-extern Object *mb4ev_GameGuyModel;
+void MB4Ev_LuckyCharmMove(void);
+extern Object *mb4ev_LuckyCharmModel;
 extern s32 mb4ev_GameGuyTarget;
 extern GameGuyReward mb4ev_GameGuyReward[7];
 extern u8 mb4ev_GameGuyGameOdds[4];
@@ -581,7 +581,7 @@ s32 MB4Ev_StarCheck(s16 space) {
 }
 
 // A star grows out of a space and settles.
-void MB4Ev_StarGuideIn(void) {
+void MB4Ev_MillenniumStarIn(void) {
     SpaceData *space = HuPrcCurrentGet()->user_data;
     Object *model;
     s32 obj;
@@ -590,8 +590,8 @@ void MB4Ev_StarGuideIn(void) {
     s32 i;
 
     HuAudFXPlay(0x11B);
-    mb4ev_StarGuideInModel = MBModelCreate(0x3A, NULL);
-    model = mb4ev_StarGuideInModel;
+    mb4ev_MillenniumStarInModel = MBModelCreate(0x3A, NULL);
+    model = mb4ev_MillenniumStarInModel;
     HuAuraCreateDefault(model->omObj1->model[0]);
     model->flags |= 4;
     MBModelCameraFace(model);
@@ -648,11 +648,11 @@ void MB4Ev_StarGuideIn(void) {
 
     HuMtxRotYF(HmfModelData[model->omObj1->model[0]].mtx, 0.0f);
     HuParticleEmitterKill(obj);
-    mb4ev_StarGuideInProc = 0;
+    mb4ev_MillenniumStarInProc = 0;
     omDelPrcObj(NULL);
 }
 
-// Makes the guide hop and waits until it has landed.
+// Makes the guide (Tumble) hop and waits until it has landed.
 void MB4Ev_StarGuideJumpWait(UnkMBGuideData *arg0) {
     Object *obj;
 
@@ -678,7 +678,7 @@ void MB4Ev_StarMapView(void) {
     HuAudSeqPlay(0x12);
     MBGuideFaceCreate(data->obj, 2, 0xF, mb4ev_StarGuideFaceTbl[0]);
     MBPlayerMapModelSet();
-    MBModelDispOff(mb4_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    MBModelDispOff(mb4_MillenniumStarModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
     WipeCreateIn(2, 0x10);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
@@ -712,12 +712,12 @@ void MB4Ev_StarMapView(void) {
     MBGuideFaceSet(data->obj, mb4ev_StarGuideFaceTbl[idx]);
     MBMotionSet(data->obj, -1, 2);
     if (loc->current_board_index != 2) {
-        Process *prc = omAddPrcObj(MB4Ev_StarGuideIn, 0x4800, 0, 0);
-        mb4ev_StarGuideInProc = (s32)prc;
+        Process *prc = omAddPrcObj(MB4Ev_MillenniumStarIn, 0x4800, 0, 0);
+        mb4ev_MillenniumStarInProc = (s32)prc;
         prc->user_data = space;
         HuPrcSleep(30);
     } else {
-        mb4ev_StarGuideInProc = 0;
+        mb4ev_MillenniumStarInProc = 0;
     }
     HuWinMesSet(data->amount, mb4ev_StarGuideMesTbl[idx], -1, -1);
     HuWinStyledOpen(data->amount, 1);
@@ -730,9 +730,9 @@ void MB4Ev_StarMapView(void) {
     HuPrcSleep(0x11);
     D_800A12D4_main = 1;
     MBPlayerMapModelReset();
-    HuAuraKill(mb4ev_StarGuideInModel->omObj1->model[0]);
-    MBModelKill(mb4ev_StarGuideInModel);
-    MBModelDispOn(mb4_StarGuideModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
+    HuAuraKill(mb4ev_MillenniumStarInModel->omObj1->model[0]);
+    MBModelKill(mb4ev_MillenniumStarInModel);
+    MBModelDispOn(mb4_MillenniumStarModel[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]]);
     MBGuideKill(data);
     MBExit();
     omOvlReturnEx(1);
@@ -1207,7 +1207,7 @@ void MB4_WackyWatchExec(void);
 void MB4Ev_ItemKoopaNKinoko(void);
 void MB4Ev_ItemKoopaRKinoko(void);
 s32 MB4_ComItemDecide(void);
-void MB4_StarGuideCreateAll(void);
+void MB4_MillenniumStarCreateAll(void);
 void MB4_BooModelInit(void);
 void MB4_BankCoinModelInit(void);
 void MB4_GateModelInit(void);
@@ -1269,7 +1269,7 @@ void MB4_ObjectSetup(void) {
     }
 
     MB4Ev_StarMasuInit();
-    MB4_StarGuideCreateAll();
+    MB4_MillenniumStarCreateAll();
     MB4_BooModelInit();
     MB4_BankCoinModelInit();
     MB4_GateModelInit();
@@ -1302,53 +1302,53 @@ void MB4_BoardResume(void) {
     MBStart(1U);
 }
 
-// Creates the guide that stands at star place i.
-void MB4_StarGuideCreate(s16 arg0) {
+// Creates the Millennium Star that stands at star place i.
+void MB4_MillenniumStarCreate(s16 arg0) {
     Object *obj;
 
-    if (mb4_StarGuideModel[arg0] != NULL) {
+    if (mb4_MillenniumStarModel[arg0] != NULL) {
         return;
     }
     obj = MBModelCreate(0x3A, NULL);
     HuAuraCreateDefault(obj->omObj1->model[0]);
-    if (mb4_StarGuideModelBase == NULL) {
-        mb4_StarGuideModelBase = obj;
+    if (mb4_MillenniumStarModelBase == NULL) {
+        mb4_MillenniumStarModelBase = obj;
     }
-    mb4_StarGuideModel[arg0] = obj;
+    mb4_MillenniumStarModel[arg0] = obj;
     obj->flags |= 2;
     HuVecCopyXYZ(&obj->scale, 0.6f, 0.6f, 0.6f);
     obj->velocity.x = 10.0f;
-    mb4_StarGuideEffProc[arg0] = MBModelFloatCreate(obj, 6.0f, 2.0f);
-    HuVecCopy3F(&obj->coords, &MBMasuGet(mb4_StarGuideModelMasu[arg0])->coords);
-    MBMapFullIconObjAdd(0xB, obj, mb4_StarGuideMapIconOfs[arg0][0], mb4_StarGuideMapIconOfs[arg0][1]);
+    mb4_MillenniumStarEffProc[arg0] = MBModelFloatCreate(obj, 6.0f, 2.0f);
+    HuVecCopy3F(&obj->coords, &MBMasuGet(mb4_MillenniumStarModelMasu[arg0])->coords);
+    MBMapFullIconObjAdd(0xB, obj, mb4_MillenniumStarMapIconOfs[arg0][0], mb4_MillenniumStarMapIconOfs[arg0][1]);
 }
 
-// Kills the guides' effect processes.
+// Kills the Millennium Stars' effect processes.
 void MB4_StarModelProcKill(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (mb4_StarGuideEffProc[i] != NULL) {
-            omDelPrcObj(mb4_StarGuideEffProc[i]);
-            mb4_StarGuideEffProc[i] = NULL;
+        if (mb4_MillenniumStarEffProc[i] != NULL) {
+            omDelPrcObj(mb4_MillenniumStarEffProc[i]);
+            mb4_MillenniumStarEffProc[i] = NULL;
         }
     }
 }
 
-extern s16 mb4_StarGuideHideFlag[];
+extern s16 mb4_MillenniumStarHideFlag[];
 void MB4_StarModelProcKill(void);
 
-// Creates a guide at every star place whose flag is clear.
-void MB4_StarGuideCreateAll(void) {
+// Creates a Millennium Star at every star place whose flag is clear.
+void MB4_MillenniumStarCreateAll(void) {
     s32 i;
 
-    mb4_StarGuideModelBase = NULL;
+    mb4_MillenniumStarModelBase = NULL;
     for (i = 0; i < 8; i++) {
-        mb4_StarGuideModel[i] = NULL;
-        mb4_StarGuideEffProc[i] = NULL;
+        mb4_MillenniumStarModel[i] = NULL;
+        mb4_MillenniumStarEffProc[i] = NULL;
         MBKinokoEffKillHookSet(MB4_StarModelProcKill);
-        if (GWBoardFlagCheck(mb4_StarGuideHideFlag[i]) == 0) {
-            MB4_StarGuideCreate(i);
+        if (GWBoardFlagCheck(mb4_MillenniumStarHideFlag[i]) == 0) {
+            MB4_MillenniumStarCreate(i);
         }
     }
 }
@@ -2217,7 +2217,7 @@ void MB4Ev_StarMasu(void) {
                         } else {
                             HuAudSeqFadeOut(0x5A);
                         }
-                        MB4Ev_StarGetStart(mb4_StarGuideModelBase);
+                        MB4Ev_StarGetStart(mb4_MillenniumStarModelBase);
                         HuPrcSleep(30);
                         func_800EDA58_shared_board();
                         func_800FF7F0_shared_board(2);
@@ -4840,13 +4840,13 @@ void MB4Ev_ItemStarYoke(void) {
 
     wipeStarted = 1;
     for (j = 0; j < 8; j++) {
-        if (mb4_StarGuideEffProc[j] != NULL) {
-            omDelPrcObj(mb4_StarGuideEffProc[j]);
-            mb4_StarGuideEffProc[j] = NULL;
+        if (mb4_MillenniumStarEffProc[j] != NULL) {
+            omDelPrcObj(mb4_MillenniumStarEffProc[j]);
+            mb4_MillenniumStarEffProc[j] = NULL;
         }
     }
 
-    targetStar = mb4_StarGuideModel[system->star_spawn_indices[system->current_star_spawn]];
+    targetStar = mb4_MillenniumStarModel[system->star_spawn_indices[system->current_star_spawn]];
     HuAudSeqFadeOut(0x5A);
     rotation = 0.0f;
     while (targetStar->velocity.x < 400.0f) {
@@ -5693,7 +5693,7 @@ void MB4Ev_ItemExchangeBox(void) {
     MBDlgWinKill();
 }
 
-// Process: plays a short model animation above the Game Guy model.
+// Process: plays a short model animation above the Lucky Charm.
 void MB4Ev_GameGuyPoof(void) {
     ModelAnimWork *data = HuPrcCurrentGet()->user_data;
     Object *obj1 = data->obj1;
@@ -5710,10 +5710,10 @@ void MB4Ev_GameGuyPoof(void) {
     omDelPrcObj(0);
 }
 
-// Process: flies the Game Guy model to the chosen player.
-void MB4Ev_GameGuyMove(void) {
+// Process: flies the Lucky Charm to the chosen player.
+void MB4Ev_LuckyCharmMove(void) {
     s32 *processFlag = HuPrcCurrentGet()->user_data;
-    Object *gameGuyModel = mb4ev_GameGuyModel;
+    Object *luckyCharmModel = mb4ev_LuckyCharmModel;
     Object *model;
     Process *process;
     ModelAnimWork *work;
@@ -5735,8 +5735,8 @@ void MB4Ev_GameGuyMove(void) {
     angle = 0.0f;
     angleStep = 2.0f;
     while (angleStep < 80.0f) {
-        gameGuyModel->rot.x = -sindf(angle);
-        gameGuyModel->rot.z = cosdf(angle);
+        luckyCharmModel->rot.x = -sindf(angle);
+        luckyCharmModel->rot.z = cosdf(angle);
         angle += angleStep;
         if (angle > 360.0f) {
             angle -= 360.0f;
@@ -5745,57 +5745,57 @@ void MB4Ev_GameGuyMove(void) {
         if (angleStep > 80.0f) {
             angleStep = 80.0f;
         }
-        HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
-                           gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
+        HuParticleEmitterPosSet(effect, luckyCharmModel->coords.x,
+                           luckyCharmModel->coords.y + luckyCharmModel->velocity.x, luckyCharmModel->coords.z);
         HuPrcVSleep();
     }
 
     HuAudFXPlay(0x14A);
-    while (gameGuyModel->velocity.x < 110.0f) {
-        gameGuyModel->velocity.x += 7.0f;
-        gameGuyModel->rot.x = -sindf(angle);
-        gameGuyModel->rot.z = cosdf(angle);
+    while (luckyCharmModel->velocity.x < 110.0f) {
+        luckyCharmModel->velocity.x += 7.0f;
+        luckyCharmModel->rot.x = -sindf(angle);
+        luckyCharmModel->rot.z = cosdf(angle);
         angle += angleStep;
         if (angle > 360.0f) {
             angle -= 360.0f;
         }
-        HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
-                           gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
+        HuParticleEmitterPosSet(effect, luckyCharmModel->coords.x,
+                           luckyCharmModel->coords.y + luckyCharmModel->velocity.x, luckyCharmModel->coords.z);
         HuPrcVSleep();
     }
 
     *processFlag = 0;
     while (*processFlag == 0) {
         if (mb4ev_GameGuyTarget != -1) {
-            HuVecCopy3F(&gameGuyModel->coords,
+            HuVecCopy3F(&luckyCharmModel->coords,
                         &MBPlayerGet(mb4ev_GameGuyTarget)->player_obj->coords);
-            HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
-                               gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
+            HuParticleEmitterPosSet(effect, luckyCharmModel->coords.x,
+                               luckyCharmModel->coords.y + luckyCharmModel->velocity.x, luckyCharmModel->coords.z);
         }
         HuPrcVSleep();
     }
 
     HuAudFXPlay(0x14B);
     fallSpeed = 3.0f;
-    while (gameGuyModel->velocity.x > 30.0f) {
-        gameGuyModel->velocity.x -= fallSpeed;
+    while (luckyCharmModel->velocity.x > 30.0f) {
+        luckyCharmModel->velocity.x -= fallSpeed;
         if (fallSpeed > 1.0f) {
             fallSpeed -= 0.2f;
         }
-        gameGuyModel->rot.x = -sindf(angle);
-        gameGuyModel->rot.z = cosdf(angle);
+        luckyCharmModel->rot.x = -sindf(angle);
+        luckyCharmModel->rot.z = cosdf(angle);
         angle += angleStep;
         if (angle > 360.0f) {
             angle -= 360.0f;
         }
-        HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
-                           gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
+        HuParticleEmitterPosSet(effect, luckyCharmModel->coords.x,
+                           luckyCharmModel->coords.y + luckyCharmModel->velocity.x, luckyCharmModel->coords.z);
         HuPrcVSleep();
     }
 
     while (1) {
-        gameGuyModel->rot.x = -sindf(angle);
-        gameGuyModel->rot.z = cosdf(angle);
+        luckyCharmModel->rot.x = -sindf(angle);
+        luckyCharmModel->rot.z = cosdf(angle);
         angle += angleStep;
         if (angle > 360.0f) {
             angle -= 360.0f;
@@ -5808,8 +5808,8 @@ void MB4Ev_GameGuyMove(void) {
         if (angleStep < 1.0f) {
             break;
         }
-        HuParticleEmitterPosSet(effect, gameGuyModel->coords.x,
-                           gameGuyModel->coords.y + gameGuyModel->velocity.x, gameGuyModel->coords.z);
+        HuParticleEmitterPosSet(effect, luckyCharmModel->coords.x,
+                           luckyCharmModel->coords.y + luckyCharmModel->velocity.x, luckyCharmModel->coords.z);
         HuPrcVSleep();
     }
 
@@ -5818,7 +5818,7 @@ void MB4Ev_GameGuyMove(void) {
     work = HuMemMemoryAlloc(process->heap, 0x20);
     process->user_data = work;
     work->obj1 = model;
-    work->obj2 = gameGuyModel;
+    work->obj2 = luckyCharmModel;
     work->state = 0;
     work->flag = 0;
     HuPrcSleep(3);
@@ -5829,17 +5829,17 @@ void MB4Ev_GameGuyMove(void) {
     scale = 0.1f;
     for (; i < 20; i++) {
         scale += 0.044999998f;
-        Hu3DModelExplodeSet(gameGuyModel->omObj1->model[0], scale, scale * 10.0f, 1);
+        Hu3DModelExplodeSet(luckyCharmModel->omObj1->model[0], scale, scale * 10.0f, 1);
         HuPrcVSleep();
     }
-    MBModelKill(gameGuyModel);
+    MBModelKill(luckyCharmModel);
     omDelPrcObj(NULL);
 }
 
-// The Game Guy: gamble all coins.
+// Lucky Charm: Game Guy makes the chosen player stake all their coins on a luck minigame.
 void MB4Ev_ItemGambleCoin(void) {
-    Object *coinModel;
     Object *gameGuyModel;
+    Object *luckyCharmModel;
     Object *playerObj;
     Process *process;
     GW_SYSTEM *system;
@@ -5865,24 +5865,24 @@ void MB4Ev_ItemGambleCoin(void) {
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
 
-    coinModel = MBModelCreate(0x3E, 0);
-    Hu3DModelScaleSet(coinModel->omObj1->model[0], 0, 0, 0);
-    MBModelTempAllocFree(coinModel);
-    coinModel->velocity.x = 30.0f;
-    MBModelDispOff(coinModel);
+    gameGuyModel = MBModelCreate(0x3E, 0);
+    Hu3DModelScaleSet(gameGuyModel->omObj1->model[0], 0, 0, 0);
+    MBModelTempAllocFree(gameGuyModel);
+    gameGuyModel->velocity.x = 30.0f;
+    MBModelDispOff(gameGuyModel);
 
-    gameGuyModel = MBModelCreate(0x43, 0);
-    mb4ev_GameGuyModel = gameGuyModel;
-    Hu3DModelObjAllAttrChange(gameGuyModel->omObj1->model[0], 0x20000, 0x20000);
-    Hu3DModelRemakeStatic(gameGuyModel->omObj1->model[0]);
-    Hu3DModelVtxBufferCopy(gameGuyModel->omObj1->model[0]);
-    Hu3DModelDynamicFree(gameGuyModel->omObj1->model[0]);
-    HuVecCopy3F(&gameGuyModel->coords, &MBPlayerGet(-1)->player_obj->coords);
-    Hu3DMotionAttrChange(gameGuyModel->omObj1->model[0], 2, 1);
-    gameGuyModel->velocity.x = 100.0f;
+    luckyCharmModel = MBModelCreate(0x43, 0);
+    mb4ev_LuckyCharmModel = luckyCharmModel;
+    Hu3DModelObjAllAttrChange(luckyCharmModel->omObj1->model[0], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(luckyCharmModel->omObj1->model[0]);
+    Hu3DModelVtxBufferCopy(luckyCharmModel->omObj1->model[0]);
+    Hu3DModelDynamicFree(luckyCharmModel->omObj1->model[0]);
+    HuVecCopy3F(&luckyCharmModel->coords, &MBPlayerGet(-1)->player_obj->coords);
+    Hu3DMotionAttrChange(luckyCharmModel->omObj1->model[0], 2, 1);
+    luckyCharmModel->velocity.x = 100.0f;
     HuAudFXPlay(0x14B);
-    while (gameGuyModel->velocity.x > 30.0f) {
-        gameGuyModel->velocity.x -= 1.0f;
+    while (luckyCharmModel->velocity.x > 30.0f) {
+        luckyCharmModel->velocity.x -= 1.0f;
         HuPrcVSleep();
     }
 
@@ -5908,7 +5908,7 @@ selectPlayer:
 
 validChoice:
     locals.processFlag = 1;
-    process = omAddPrcObj(MB4Ev_GameGuyMove, 0x4002, 0, 0);
+    process = omAddPrcObj(MB4Ev_LuckyCharmMove, 0x4002, 0, 0);
     process->user_data = &locals.processFlag;
     while (locals.processFlag != 0) {
         HuPrcVSleep();
@@ -5936,12 +5936,12 @@ validChoice:
     }
 
     playerObj = MBPlayerGet(choice)->player_obj;
-    process = MBModelFloatCreate(coinModel, 5.0f, 2.0f);
-    HuVecCopy3F(&coinModel->coords, &playerObj->coords);
-    MBModelDispFlagOn(coinModel);
-    coinModel->scale.x = coinModel->scale.y = coinModel->scale.z = 0.0f;
-    while (coinModel->scale.x < 1.0f) {
-        coinModel->scale.x = coinModel->scale.y = coinModel->scale.z += 0.2f;
+    process = MBModelFloatCreate(gameGuyModel, 5.0f, 2.0f);
+    HuVecCopy3F(&gameGuyModel->coords, &playerObj->coords);
+    MBModelDispFlagOn(gameGuyModel);
+    gameGuyModel->scale.x = gameGuyModel->scale.y = gameGuyModel->scale.z = 0.0f;
+    while (gameGuyModel->scale.x < 1.0f) {
+        gameGuyModel->scale.x = gameGuyModel->scale.y = gameGuyModel->scale.z += 0.2f;
         HuPrcVSleep();
     }
 
@@ -5955,24 +5955,24 @@ validChoice:
         HuPrcSleep(30);
         MB4Ev_MesWinShow(10, 0x2F02, -1, choice);
         omDelPrcObj(process);
-        while (coinModel->velocity.x >= 10.0f) {
-            coinModel->velocity.x -= 2.0f;
+        while (gameGuyModel->velocity.x >= 10.0f) {
+            gameGuyModel->velocity.x -= 2.0f;
             HuPrcVSleep();
         }
         HuPrcSleep(30);
-        while (coinModel->velocity.x < 100.0f) {
-            coinModel->velocity.x += 4.0f;
+        while (gameGuyModel->velocity.x < 100.0f) {
+            gameGuyModel->velocity.x += 4.0f;
             playerObj->velocity.x += 4.0f;
             HuPrcVSleep();
         }
     } else {
         MB4Ev_MesWinShow(10, 0x2F01, -1, choice);
         omDelPrcObj(process);
-        while (coinModel->velocity.x <= 100.0f) {
-            coinModel->velocity.x += 4.0f;
+        while (gameGuyModel->velocity.x <= 100.0f) {
+            gameGuyModel->velocity.x += 4.0f;
             HuPrcVSleep();
         }
-        MBModelKill(coinModel);
+        MBModelKill(gameGuyModel);
         WipeCreateOut(9, 0x10);
         HuPrcSleep(0x11);
         MBCameraFocusModeSet(1);
@@ -5986,7 +5986,7 @@ validChoice:
     if (MBPlayerComCheck((s16)choice) != 0 && system->show_com_minigames != 0) {
         WipeCreateOut(9, 0x10);
         HuPrcSleep(0x11);
-        MBModelKill(coinModel);
+        MBModelKill(gameGuyModel);
         MBModelJumpSet(playerObj, 0, 0);
         playerObj->velocity.x = 0.0f;
         HuPrcSleep(5);

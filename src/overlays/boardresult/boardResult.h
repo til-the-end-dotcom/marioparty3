@@ -20,7 +20,7 @@
 //   func_8001xxxx_main    model and particle effect handling (8001C258 flag 4 hides)
 //   func_8005xxxx_main    sprites
 //   MBDPlayerPosMoveCreate starts a process that moves a position over a number of frames
-//   MBDModelCreate creates a board object (0x3B Millennium Star, 0x3E guide,
+//   MBDModelCreate creates a board object (0x3B Millennium Star, 0x3E Tumble, the guide,
 //                         0x1D star, 0x1A coin)
 
 typedef struct BoardResultCharHeights {

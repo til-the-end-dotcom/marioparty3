@@ -18,10 +18,10 @@
 //   0x17 short line, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a button.
 //
 // Flag bits (unk_38): 1 choice cannot be cancelled, 2 input comes from the scripted queue,
-// 8 hidden, 0x10 ignore the button at waits, 0x20 quiet, 0x40 keep updating while paused,
+// 8 hidden, 0x10 ignore the button at page ends (not at pauses or full pages), 0x20 quiet, 0x40 keep updating while paused,
 // 0x80 bold, 0x100 text buffer already flipped this frame, 0x200 a button was accepted,
-// 0x400 frozen, 0x4000 styled window is open, 0x20000 outlined text, 0x40000 no waits at line
-// or page ends, 0x80000 fixed width.
+// 0x400 frozen, 0x4000 window is shown, 0x20000 outlined text, 0x40000 do not wait when a line
+// break fills the page, 0x80000 fixed width.
 //
 // Sprite group members (unk_6E): 0 background, 1 text, 2 choice cursor, 3 "next" arrow,
 // 4-11 added images, 12-21 icons in the text. Entries 22 to 27 of the array are cursor
@@ -432,7 +432,7 @@ s16 func_8005B614_main(s32 mess) {
     return size[0];
 }
 
-// Clear then set window flags. Setting 0x20 also removes the advance sound.
+// Clear then set window flags. Setting 0x20 also sets the advance sound to 0.
 void func_8005B63C_main(s16 winId, s32 clearBits, s32 setBits) {
     TextWindow *window = &D_800CC69C_main[winId];
 
@@ -1031,7 +1031,7 @@ void func_8005D294_main(s16 winId) {
     func_8005CD84_main(&D_800CC69C_main[winId]);
 }
 
-// Turn off waits at line and page ends for a window.
+// Do not wait when a line break fills the page.
 void func_8005D2D4_main(s16 winId) {
     func_8005B63C_main(winId, 0x40000, 0x40000);
 }
@@ -1966,7 +1966,8 @@ void func_8005FFA8_main(s16 winId) {
     func_8005B63C_main(winId, 0x4008, 0x4000);
 }
 
-// Stop or allow the window taking a button at waits.
+// Stop or allow the window taking a button at page ends. Pauses, full pages and choices
+// still read buttons.
 void func_800600C0_main(s16 winId, s32 lock) {
     TextWindow *window;
 
@@ -2380,7 +2381,7 @@ s32 func_80060880_main(s32 x, s32 y, s32 type) {
 
 f32 sindf(f32 angle);
 
-// Open a styled window by growing it from nothing.
+// Open a styled window by growing it from nothing. Does nothing if it is already shown.
 void func_80060C14_main(s32 winId, s32 playSe) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
@@ -2429,7 +2430,7 @@ void func_80060DEC_main(s32 winId) {
     func_8005B63C_main(winId, 0x4000, 0x4000);
 }
 
-// Close a styled window by shrinking it.
+// Close a styled window by shrinking it. Does nothing unless it is shown.
 void func_80060EA8_main(s32 winId, s32 playSe) {
     TextWindow *window = &D_800CC69C_main[winId];
     f32 scale = 1.0f;
@@ -2523,7 +2524,7 @@ s32 func_80061188_main(s16 portrait, s32 x, s32 y, s32 width, s32 height, u16 fl
     return winId;
 }
 
-// Open a message window: widen it, then stretch it, then reveal the portrait.
+// Open a message window: widen it, then stretch it, then reveal the portrait if it has one.
 void func_80061388_main(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;

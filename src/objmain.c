@@ -10,7 +10,7 @@
 //
 // Object stat bits seen here: 1 or 2 skip entirely, 4 set on creation, 0x08/0x10/0x40 do not
 // run func (0x10 debug and minigame pause, 0x40 "all pause"), 0x100 do not move the model,
-// 0x20, 0x80 stay running through the pauses.
+// 0x20 is left alone by the debug and minigame pauses, 0x80 by "all pause".
 
 typedef struct unkProcessStruct {
     u16 stat;
@@ -660,7 +660,7 @@ s32 omOvlReturnEx(s16 level) {
 }
 
 // Request a switch to another overlay. omMain carries it out.
-// stat bits pick the video buffers and the entry in the audio tables.
+// stat bits pick the video mode and a pair of values from a table, apparently for sound.
 void omOvlGotoEx(s32 ovlID, s16 event, u16 stat) {
     u8 soundType;
     u8 soundId;
@@ -1522,7 +1522,7 @@ extern s16 D_800A1754_main;
 void func_8000B1A0_main(s32, s32);
 
 // Load the code shared by this kind of overlay (board, minigame or menu).
-// The whole section is reloaded only when the kind changes.
+// Data and BSS are reloaded every time, the code only when the kind changes.
 void func_8004A49C_main(void) {
     s16 mode;
 

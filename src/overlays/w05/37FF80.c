@@ -6,7 +6,7 @@ OvlEntrypoint mb5_OvlEntryTable[] = {
     { 1, MB5_SaveInit },
     { 2, MB5_Create },
     { 3, MB5_BoardReload },
-    { 4, MB5_OpStarMapView },
+    { 4, MB5Ev_OpStarMapView },
     { -1, NULL },
 };
 

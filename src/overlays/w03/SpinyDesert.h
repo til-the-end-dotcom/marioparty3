@@ -302,7 +302,7 @@ void MB3_KeyGateCreate(s16 gateNo);
 void MB3Ev_KeyGateSoundProc(void);
 void MB3Ev_StatusMarkMain(omObjData *obj);
 Process *MB3Ev_ItemMoveCreate(s32 spriteGroup, s16 startX, s16 startY, s16 endX, s16 endY, s16 duration);
-void MB3_BooRepellentPuff(void);
+void MB3Ev_BooRepellentPuff(void);
 void MB3Ev_BranchMain(SpaceTriple *masu, s32 *linkTbl, void **comTrees);
 GW_PLAYER *MBPlayerGet(s32 playerIndex);
 void MB3Ev_ItemUseStart(void);

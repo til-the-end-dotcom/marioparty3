@@ -1,20 +1,21 @@
 #include "common.h"
 
-void func_80107744_w04(void);
-void func_80107780_w04(void);
-void func_80107B34_w04(void);
-void func_80107BB8_w04(void);
-void func_8011AA10_w04(void);
+void w04_GameStart(void);
+void w04_GameInit(void);
+void w04_BoardStart(void);
+void w04_BoardResume(void);
+void w04_IntroStart(void);
 
 OvlEntrypoint D_8011B710_w04[] = {
-    { 0, func_80107744_w04 },
-    { 1, func_80107780_w04 },
-    { 2, func_80107B34_w04 },
-    { 3, func_80107BB8_w04 },
-    { 4, func_8011AA10_w04 },
+    { 0, w04_GameStart },
+    { 1, w04_GameInit },
+    { 2, w04_BoardStart },
+    { 3, w04_BoardResume },
+    { 4, w04_IntroStart },
     { -1, NULL },
 };
 
-void func_801059A0_w04(void) {
+// Entry point: run the handler for the event this overlay was called with.
+void w04_OvlMain(void) {
     ovlEventCall(D_8011B710_w04, omovlevtno);
 }

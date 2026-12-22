@@ -8520,7 +8520,7 @@ void MB5Ev_CartPass2(void) {
 }
 
 // Entry 4: sets up the board and shows the star.
-void MB5_OpStarMapView() {
+void MB5Ev_OpStarMapView() {
     Hu3DCamInit(2);
     CameraScissorSet(1, &mb5_OpCameraScissor);
     MB5_ObjectSetup();

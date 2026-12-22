@@ -244,7 +244,7 @@ void MB5_BoardInit(void);
 void MB5_SaveInit(void);
 void MB5_Create(void);
 void MB5_BoardReload(void);
-void MB5_OpStarMapView(void);
+void MB5Ev_OpStarMapView(void);
 void MB5Ev_KeyGateCloseStart(s32);
 s32 MB5_ComTeresaChoice(u8 *, s32, s32);
 void MB5Ev_Redirect(s32, s32, s32);

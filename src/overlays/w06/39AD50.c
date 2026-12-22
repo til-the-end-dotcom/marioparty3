@@ -4193,7 +4193,7 @@ void MB6Ev_TeresaEnd(void) {
 }
 
 // Runs a menu. For a computer player, `comRule` is 0 or 1 (random player, weighted by rank), 2 (take `comChoice`) or a decision tree.
-s32 MB6_ChoiceGet(s32 comRule, s32 comChoice) {
+s32 MB6Ev_ChoiceGet(s32 comRule, s32 comChoice) {
     s32 presses = 0;
     s16 inputs[MB_MAX_PLAYERS];
     u8 padBits[MB_MAX_PLAYERS];
@@ -4301,7 +4301,7 @@ void MB6Ev_StarMasu(void) {
             if (GwPlayer[loc->current_player_index].coin >= 20) {
             purchaseMenu:
                 MBDlgWinInsertCreate(0x16, 0x4800, GwPlayer[loc->current_player_index].chr + 0x1C00, 0, 0, 0, 0);
-                choice = MB6_ChoiceGet(2, 0);
+                choice = MB6Ev_ChoiceGet(2, 0);
                 MBDlgWinClose();
                 MBDlgWinKill();
 
@@ -4471,7 +4471,7 @@ void MB6Ev_BankMasu(void) {
     if (MBItemFind(-1, 0xF) != -1) {
     dialogLoop:
         MBDlgWinInsertCreate(-1, 0x3A1D, 0, 0, 0, 0, 0);
-        choice = MB6_ChoiceGet((s32)mb6_KoopaKardComTree, 0);
+        choice = MB6Ev_ChoiceGet((s32)mb6_KoopaKardComTree, 0);
         MBDlgWinClose();
         MBDlgWinKill();
         switch (choice) {
@@ -5130,7 +5130,7 @@ end:
 }
 
 // Fades a model in.
-void MB6_TeresaFadeIn(Object *obj) {
+void MB6Ev_TeresaFadeIn(Object *obj) {
     s32 i;
 
     MBModelDispOn(obj);
@@ -5144,7 +5144,7 @@ void MB6_TeresaFadeIn(Object *obj) {
 }
 
 // Fades a model out and hides it.
-void MB6_TeresaFadeOut(Object *obj) {
+void MB6Ev_TeresaFadeOut(Object *obj) {
     s32 i;
 
     for (i = 0xFF; i >= 0; i -= 0xC) {
@@ -5620,7 +5620,7 @@ void MB6Ev_Teresa(void) {
         }
     }
     HuAudFXPlay(0x257);
-    MB6_TeresaFadeIn(teresaMdl);
+    MB6Ev_TeresaFadeIn(teresaMdl);
     space = MBMasuGet(spaceId);
     spaceId = camMasu;
     if (spaceId != -1) {
@@ -5825,10 +5825,10 @@ playerSelected:
             MBDlgWinExec(7, 0x620D);
         }
     }
-    MB6_TeresaFadeOut(teresaMdl);
+    MB6Ev_TeresaFadeOut(teresaMdl);
     if (menu == 0) {
         resultAmount = MB6Ev_TeresaSteal(target);
-        MB6_TeresaFadeIn(teresaMdl);
+        MB6Ev_TeresaFadeIn(teresaMdl);
         if (resultAmount != -2) {
             if (resultAmount == -1) {
                 resultAmount = GwPlayer[target].coin;
@@ -5879,7 +5879,7 @@ playerSelected:
         }
     } else {
         i = MB6Ev_TeresaStarSteal(target);
-        MB6_TeresaFadeIn(teresaMdl);
+        MB6Ev_TeresaFadeIn(teresaMdl);
         if (i != 0) {
             MBDlgWinExec(7, 0x6205);
             mb6ev_StarStolenF = 1;
@@ -5903,7 +5903,7 @@ outcomeDone:
     goto finishMenu;
 
 menuResultTwo:
-    MB6_TeresaFadeOut(teresaMdl);
+    MB6Ev_TeresaFadeOut(teresaMdl);
     MBDlgWinExec(7, 0x6203);
     goto finishMenu;
 
@@ -5919,7 +5919,7 @@ menuResultThree:
 
 finishMenu:
     if (menu != 2) {
-        MB6_TeresaFadeOut(teresaMdl);
+        MB6Ev_TeresaFadeOut(teresaMdl);
     }
     MBVecForwardSet(&teresaMdl->rot);
     if (linkedF == -1) {
@@ -6625,7 +6625,7 @@ void MB6Ev_ItemShopPhone(void) {
 
     while (1) {
         MBDlgWinInsertCreate(-1, 0x3A01, 0, 0, 0, 0, 0);
-        choice = MB6_ChoiceGet((s32)mb6_ShopPhoneComTree, 0);
+        choice = MB6Ev_ChoiceGet((s32)mb6_ShopPhoneComTree, 0);
         MBDlgWinClose();
         MBDlgWinKill();
 
@@ -6747,9 +6747,9 @@ retry:
                          mbCharNameMesTbl[GwPlayer[2].chr],
                          mbCharNameMesTbl[GwPlayer[3].chr], 0);
     if (GwPlayer[loc->current_player_index].coin != 0) {
-        choice = MB6_ChoiceGet(1, 0);
+        choice = MB6Ev_ChoiceGet(1, 0);
     } else {
-        choice = MB6_ChoiceGet(2, loc->current_player_index);
+        choice = MB6Ev_ChoiceGet(2, loc->current_player_index);
     }
     MBDlgWinClose();
     MBDlgWinKill();
@@ -7094,7 +7094,7 @@ void MB6Ev_ItemKeyManUse(void) {
     MBStatusGrow(-1);
 retry:
     MBDlgWinInsertCreate(0x38, 0x4100, 0, 0, 0, 0, 0);
-    result = MB6_ChoiceGet((s32)&mb6_KeyUseComTree, 0);
+    result = MB6Ev_ChoiceGet((s32)&mb6_KeyUseComTree, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     switch (result) {
@@ -7131,7 +7131,7 @@ retry:
 }
 
 // Process for one puff that grows and fades at the threatened player.
-void MB6_BooRepellentPuff(void) {
+void MB6Ev_BooRepellentPuff(void) {
     s32 playerIndex;
     s32 group;
     s16 setupGroup;
@@ -7255,7 +7255,7 @@ void MB6_BooRepellentUse(void) {
 
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 6; i++) {
-            childProcess = omAddPrcObj(MB6_BooRepellentPuff, 0x4002, 0, 0);
+            childProcess = omAddPrcObj(MB6Ev_BooRepellentPuff, 0x4002, 0, 0);
             childProcess->user_data = (void *)i;
             HuPrcSleep(2);
         }
@@ -8031,7 +8031,7 @@ void MB6Ev_ItemGambleCoin(void) {
 selectPlayer:
     MBDlgWinInsertCreate(-1, 0x5C00, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
-    choice = MB6_ChoiceGet(0, 0);
+    choice = MB6Ev_ChoiceGet(0, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     if (choice >= 0) {
@@ -8788,7 +8788,7 @@ void MB6Ev_ItemNKinoko(void) {
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
-    choice = MB6_ChoiceGet(2, mb6_ComNKinokoTarget);
+    choice = MB6Ev_ChoiceGet(2, mb6_ComNKinokoTarget);
     MBDlgWinClose();
     MBDlgWinKill();
 
@@ -8959,7 +8959,7 @@ void MB6Ev_ItemRKinoko(void) {
 
     MBDlgWinInsertCreate(-1, 0x5C01, GwPlayer[0].chr + 0x1C00, GwPlayer[1].chr + 0x1C00,
                          GwPlayer[2].chr + 0x1C00, GwPlayer[3].chr + 0x1C00, 0);
-    choice = MB6_ChoiceGet(2, mb6_ComRKinokoTarget);
+    choice = MB6Ev_ChoiceGet(2, mb6_ComRKinokoTarget);
     MBDlgWinClose();
     MBDlgWinKill();
 

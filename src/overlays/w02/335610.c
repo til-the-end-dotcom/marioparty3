@@ -7837,7 +7837,7 @@ void MB2Ev_Hatena(void) {
 }
 
 // Entry 4: sets up the board and shows the star.
-void MB2_OpStarMapView() {
+void MB2Ev_OpStarMapView() {
     Hu3DCamInit(2);
     CameraScissorSet(1, &mb2_OpCameraScissor);
     MB2_ObjectSetup();

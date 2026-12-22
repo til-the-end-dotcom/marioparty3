@@ -239,7 +239,7 @@ void MB2_BoardInit(void);
 void MB2_SaveInit(void);
 void MB2_Create(void);
 void MB2_BoardReload(void);
-void MB2_OpStarMapView(void);
+void MB2Ev_OpStarMapView(void);
 void MB2Ev_StarGuideIn(void);
 void MB2Ev_StarGuideScaleWait(omObjData **arg);
 void MB2Ev_KeyGateCloseStart(s32);

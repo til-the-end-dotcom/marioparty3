@@ -4,6 +4,29 @@
 #include "malloc.h"
 #include "stdarg.h"
 
+// Text windows (message boxes).
+// D_800CC69C_main holds 16 TextWindow slots. Slots 0 and 1 are the head and tail of a linked
+// list (unk62 previous, unk64 next), so callers get ids 2 to 15. unk5E == -1 means free.
+// func_8005DDDC_main is the process that prints and updates every window each frame.
+//
+// State (unk20): 0 done, 1 printing, 2 page end, waiting for a button, 5 choosing,
+// 6 pause or full page, waiting for a button.
+//
+// Text control codes read by func_8005C190_main:
+//   0 end, 1-8 color, 10 new line, 11 new page, 12/13 start and end of a choice, 14 tab,
+//   15/0x16 outline on and off, 0x10/0x1A/0x20 spaces, 0x11-0x15 insert string 0 to 4,
+//   0x17 short line, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a button.
+//
+// Flag bits (unk_38): 1 choice cannot be cancelled, 2 input comes from the scripted queue,
+// 8 hidden, 0x10 ignore the button at waits, 0x20 quiet, 0x40 keep updating while paused,
+// 0x80 bold, 0x100 text buffer already flipped this frame, 0x200 a button was accepted,
+// 0x400 frozen, 0x4000 styled window is open, 0x20000 outlined text, 0x40000 no waits at line
+// or page ends, 0x80000 fixed width.
+//
+// Sprite group members (unk_6E): 0 background, 1 text, 2 choice cursor, 3 "next" arrow,
+// 4-11 added images, 12-21 icons in the text. Entries 22 to 27 of the array are cursor
+// animation state, not sprites.
+
 extern TextWindow *D_800CC69C_main;
 extern u8 D_800A2150_main;
 extern u8 gLanguageIndex;
@@ -48,9 +71,10 @@ s16 func_8005BA54_main(s16, s16);
 void func_8005BB18_main(s16, f32, f32);
 void func_800615B8_main(s16, s32);
 
+// Start the window system: slot table, language strings, fonts and the update process.
 void func_8005A6B0_main(void) {
-    Process *temp_v0_4;
-    void *temp_v0_6;
+    Process *process;
+    void *data;
     s16 i;
 
     if (D_800A2150_main == 0) {
@@ -98,9 +122,9 @@ void func_8005A6B0_main(void) {
             }
         }
 
-        temp_v0_4 = omAddPrcObj(func_8005DDDC_main, 0x1001, 0x800, 0);
-        D_800D040C_main = temp_v0_4;
-        omPrcSetStatBit(temp_v0_4, 0xA0);
+        process = omAddPrcObj(func_8005DDDC_main, 0x1001, 0x800, 0);
+        D_800D040C_main = process;
+        omPrcSetStatBit(process, 0xA0);
 
         D_800A2150_main = 1;
         D_800CB99C_main = 0;
@@ -111,9 +135,9 @@ void func_8005A6B0_main(void) {
             D_800BDA50_main[i] = -1;
         }
 
-        temp_v0_6 = DataRead(0x00000033);
-        D_800BDA68_main = func_80055810_main(temp_v0_6);
-        DataClose(temp_v0_6);
+        data = DataRead(0x00000033);
+        D_800BDA68_main = func_80055810_main(data);
+        DataClose(data);
 
         for (i = 0; i < ARRAY_COUNT(D_800D5206_main); i++) {
             D_800D5206_main[i] = 0;
@@ -129,33 +153,36 @@ extern u8 D_800A2174_main[];
 void func_8005B238_main(u8 *buf, s32 w, s32 h);
 void func_8005B040_main(u8 *buf, s16 w, s16 h);
 
+// Open a window and return its id, or -1 if all slots are in use.
+// flags: 1 no border, 2 center on screen, 4 do not clamp to the screen, 8 no background,
+// 0x10 rounded corners.
 s16 func_8005A968_main(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
     TextWindow *window;
-    HuSprite *spr;
-    s16 id;
+    HuSprite *sprite;
+    s16 winId;
     s16 i;
     s16 grp;
     s32 size;
     s32 ww;
     s32 hh;
 
-    for (id = 2; id < 16; id++) {
-        if (D_800CC69C_main[id].unk5E == -1) {
+    for (winId = 2; winId < 16; winId++) {
+        if (D_800CC69C_main[winId].unk5E == -1) {
             break;
         }
     }
-    if (id == 16) {
+    if (winId == 16) {
         return -1;
     }
     if (w & 1) {
         w++;
     }
-    window = &D_800CC69C_main[id];
+    window = &D_800CC69C_main[winId];
     window->unk64 = 1;
     window->unk62 = D_800CC69C_main[1].unk62;
     window->unk5E = 0x7D00;
-    D_800CC69C_main[D_800CC69C_main[1].unk62].unk64 = id;
-    D_800CC69C_main[1].unk62 = id;
+    D_800CC69C_main[D_800CC69C_main[1].unk62].unk64 = winId;
+    D_800CC69C_main[1].unk62 = winId;
     window->unk40 = w;
     window->unk42 = h;
     if (flags & 2) {
@@ -226,15 +253,15 @@ s16 func_8005A968_main(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
     func_800554C4_main(grp, 0, -1);
     func_80054904_main(grp, 0, window->unk3C, window->unk3E);
     func_80055420_main(window->unk_6C, 0, 0x40, 0x20, 0xB0);
-    spr = HuSprGet(grp, 0);
+    sprite = HuSprGet(grp, 0);
     if (!(flags & 8)) {
-        spr->unk_84->unk00[0].unk04 = w;
-        spr->unk_84->unk00[0].unk06 = h;
-        HuMemFree(spr->unk_84->unk00[0].unk00);
+        sprite->unk_84->unk00[0].unk04 = w;
+        sprite->unk_84->unk00[0].unk06 = h;
+        HuMemFree(sprite->unk_84->unk00[0].unk00);
         ww = w;
         hh = h;
         size = ww * hh / 2;
-        spr->unk_84->unk00[0].unk00 = window->unkDC = HuMemAlloc(size);
+        sprite->unk_84->unk00[0].unk00 = window->unkDC = HuMemAlloc(size);
         memset(window->unkDC, 0xFF, size);
         if (!(flags & 1)) {
             if (flags & 0x10) {
@@ -266,12 +293,13 @@ s16 func_8005A968_main(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
     window->unk60 = D_800D6B62_main;
     D_800D6B62_main -= 0x20;
     window->unkAA = 0x138;
-    return id;
+    return winId;
 }
 
 
 extern u8 D_800A2324_main[];
 
+// Draw the border and corners into a 4-bit background image.
 void func_8005B040_main(u8 *buf, s16 w, s16 h) {
     s16 stride = w / 2;
     s16 i;
@@ -305,9 +333,10 @@ void func_8005B040_main(u8 *buf, s16 w, s16 h) {
     }
 }
 
-void func_8005B238_main(u8 *buf, s32 arg1, s32 arg2) {
-    s16 w = arg1;
-    s16 h = arg2;
+// Round the corners of a 4-bit background image.
+void func_8005B238_main(u8 *buf, s32 width, s32 height) {
+    s16 w = width;
+    s16 h = height;
     s16 radius;
     s16 stride;
     s16 i;
@@ -344,6 +373,8 @@ void func_8005B238_main(u8 *buf, s32 arg1, s32 arg2) {
 s16 func_8005B614_main(s32 arg0);
 void func_8005CF94_main(s16 win);
 
+// Start printing a message (an id or a pointer) in a window.
+// x or y of -2 centers the text on that axis, other negative values keep the current start.
 void func_8005B43C_main(s16 win, s32 mess, s16 x, s16 y) {
     TextWindow *window = &D_800CC69C_main[win];
     s16 width;
@@ -383,6 +414,7 @@ void func_8005B43C_main(s16 win, s32 mess, s16 x, s16 y) {
     window->unk_30 = 0;
 }
 
+// Length of a string.
 s16 func_8005B5EC_main(u8 *str) {
     s32 len;
 
@@ -392,49 +424,54 @@ s16 func_8005B5EC_main(u8 *str) {
     return len;
 }
 
-s16 func_8005B614_main(s32 arg0) {
-    s16 sp10[4];
+// Pixel width of a message.
+s16 func_8005B614_main(s32 mess) {
+    s16 size[4];
 
-    func_80060394_main(1, sp10, arg0);
-    return sp10[0];
+    func_80060394_main(1, size, mess);
+    return size[0];
 }
 
-void func_8005B63C_main(s16 id, s32 mask, s32 flags) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Clear then set window flags. Setting 0x20 also removes the advance sound.
+void func_8005B63C_main(s16 winId, s32 clearBits, s32 setBits) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    window->unk_38 = flags | (window->unk_38 & ~mask);
-    if (flags & 0x20) {
+    window->unk_38 = setBits | (window->unk_38 & ~clearBits);
+    if (setBits & 0x20) {
         window->unkAA = 0;
     }
 }
 
-s32 func_8005B68C_main(s16 arg0) {
-    return (s32)D_800CC69C_main[arg0].unk_38;
+// Read the window flags.
+s32 func_8005B68C_main(s16 winId) {
+    return (s32)D_800CC69C_main[winId].unk_38;
 }
 
-void func_8005B6BC_main(s16 win_id, u32 arg1, s8 arg2) {
-    TextWindow *textWindow = &D_800CC69C_main[win_id];
+// Set one of the five strings that codes 0x11 to 0x15 insert.
+void func_8005B6BC_main(s16 winId, u32 mess, s8 slot) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    if (textWindow->unk_B8[arg2] != 0) {
-        if (textWindow->usingStringIDBool[arg2] != 0) {
-            func_800365E8_main(textWindow->unk_B8[arg2]);
+    if (window->unk_B8[slot] != 0) {
+        if (window->usingStringIDBool[slot] != 0) {
+            func_800365E8_main(window->unk_B8[slot]);
         }
     }
     // pointer check
-    if (0x80000000 < arg1) {
-        textWindow->usingStringIDBool[arg2] = 0;
-        textWindow->unk_B8[arg2] = (char *)arg1;
+    if (0x80000000 < mess) {
+        window->usingStringIDBool[slot] = 0;
+        window->unk_B8[slot] = (char *)mess;
     } else {
-        textWindow->usingStringIDBool[arg2] = 1;
-        textWindow->unk_B8[arg2] = func_800364DC_main(arg1);
+        window->usingStringIDBool[slot] = 1;
+        window->unk_B8[slot] = func_800364DC_main(mess);
     }
-    textWindow->unk_B2[arg2] = -1;
+    window->unk_B2[slot] = -1;
 }
 
-s16 func_8005B7B8_main(s16 win_id, u32 spriteMainFsPair, s16 arg2, s16 arg3, s16 arg4) {
-    TextWindow *window = &D_800CC69C_main[win_id];
-    s16 spriteId;
-    void *spriteBytes;
+// Add an image to a window at x, y. Returns its sprite slot (4 to 11), or -1.
+s16 func_8005B7B8_main(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
+    TextWindow *window = &D_800CC69C_main[winId];
+    s16 fileId;
+    void *data;
     s16 i;
 
     for (i = 4; i < 0xC; i++) {
@@ -447,57 +484,63 @@ s16 func_8005B7B8_main(s16 win_id, u32 spriteMainFsPair, s16 arg2, s16 arg3, s16
         return -1;
     }
 
-    spriteBytes = DataRead(spriteMainFsPair);
-    spriteId = func_80055810_main(spriteBytes);
-    window->unk_6E[i] = spriteId;
-    HuMemMemoryFreePerm(spriteBytes);
-    func_80055024_main(window->unk_6C, i, spriteId, arg4);
-    func_80054904_main(window->unk_6C, i, arg2, arg3);
+    data = DataRead(dataId);
+    fileId = func_80055810_main(data);
+    window->unk_6E[i] = fileId;
+    HuMemMemoryFreePerm(data);
+    func_80055024_main(window->unk_6C, i, fileId, bank);
+    func_80054904_main(window->unk_6C, i, x, y);
     func_800554C4_main(window->unk_6C, i, 0);
     return i;
 }
 
-void func_8005B8F8_main(s16 arg0, s16 arg1) {
-    HuSprKill(func_8005BA54_main(arg0, arg1));
-    D_800CC69C_main[arg0].unk_6E[arg1] = -1;
+// Remove an added image.
+void func_8005B8F8_main(s16 winId, s16 slot) {
+    HuSprKill(func_8005BA54_main(winId, slot));
+    D_800CC69C_main[winId].unk_6E[slot] = -1;
 }
 
-s16 func_8005B974_main(s16 win_id, u32 spriteMainFsPair, s16 x, s16 y, s16 arg4) {
-    TextWindow *window = &D_800CC69C_main[win_id];
-    s16 ret = func_8005B7B8_main(win_id, spriteMainFsPair, x, y, arg4);
-    TextWindowUnkF4 *entry = &window->unkF4[window->unk_30];
+// Add an image that is also a choice.
+s16 func_8005B974_main(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
+    TextWindow *window = &D_800CC69C_main[winId];
+    s16 slot = func_8005B7B8_main(winId, dataId, x, y, bank);
+    TextWindowUnkF4 *choice = &window->unkF4[window->unk_30];
 
-    entry->unk02 = x;
-    entry->unk04 = y;
-    entry->unk06 = 0;
-    entry->unk08 = 0;
-    entry->unk00 = 1;
+    choice->unk02 = x;
+    choice->unk04 = y;
+    choice->unk06 = 0;
+    choice->unk08 = 0;
+    choice->unk00 = 1;
     window->unk_30++;
-    return ret;
+    return slot;
 }
 
-TextWindow *func_8005BA28_main(s16 arg0) {
-    return &D_800CC69C_main[arg0];
+// Get the window structure for an id.
+TextWindow *func_8005BA28_main(s16 winId) {
+    return &D_800CC69C_main[winId];
 }
 
-s16 func_8005BA54_main(s16 arg0, s16 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Sprite file id held in a slot of the window.
+s16 func_8005BA54_main(s16 winId, s16 slot) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    return window->unk_6E[arg1];
+    return window->unk_6E[slot];
 }
 
-void func_8005BA90_main(s16 winId, s16 arg1, s16 arg2) {
+// Move a window.
+void func_8005BA90_main(s16 winId, s16 x, s16 y) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
 
-    func_80054904_main(window->unk_6C, 0, arg1, arg2);
-    window->unk3C = arg1;
-    window->unk3E = arg2;
+    func_80054904_main(window->unk_6C, 0, x, y);
+    window->unk3C = x;
+    window->unk3E = y;
 }
 
-void func_8005BB18_main(s16 arg0, f32 x, f32 y) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Scale the whole window.
+void func_8005BB18_main(s16 winId, f32 x, f32 y) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
     window->unkEC = x;
@@ -507,8 +550,9 @@ void func_8005BB18_main(s16 arg0, f32 x, f32 y) {
     }
 }
 
-void func_8005BBC0_main(s16 id, f32 x, f32 y) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Scale the window but not the added images (slots 4 to 11).
+void func_8005BBC0_main(s16 winId, f32 x, f32 y) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
     window->unkEC = x;
@@ -521,65 +565,71 @@ void func_8005BBC0_main(s16 id, f32 x, f32 y) {
     }
 }
 
-void func_8005BCA4_main(s16 id, s16 x, s16 y) {
-    TextWindow *win = &D_800CC69C_main[id];
+// Set the center point that the window scales and turns around.
+void func_8005BCA4_main(s16 winId, s16 x, s16 y) {
+    TextWindow *window = &D_800CC69C_main[winId];
     HuSprite *sprite;
     s16 i;
 
-    win->unk48 = x;
-    win->unk4A = y;
-    sprite = HuSprGet(win->unk_6C, 0);
+    window->unk48 = x;
+    window->unk4A = y;
+    sprite = HuSprGet(window->unk_6C, 0);
     sprite->unk_84->unk00->unk08 = x;
     sprite->unk_84->unk00->unk0A = y;
-    sprite = HuSprGet(win->unk_6C, 1);
+    sprite = HuSprGet(window->unk_6C, 1);
     for (i = 0; i < sprite->unk_84->unk12; i++) {
         sprite->unk_84->unk00[i].unk08 = x;
         sprite->unk_84->unk00[i].unk0A = y;
     }
 }
 
-void func_8005BDA8_main(s16 winId, f32 arg1) {
+// Rotate the window background.
+void func_8005BDA8_main(s16 winId, f32 degrees) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
-    func_800552DC_main(window->unk_6C, 0, arg1);
+    func_800552DC_main(window->unk_6C, 0, degrees);
 }
 
-void func_8005BDFC_main(s16 arg0, s32 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Set the text speed: frames per character. 0 prints at once.
+void func_8005BDFC_main(s16 winId, s32 speed) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    window->unk25 = arg1;
-    window->unk26 = arg1;
+    window->unk25 = speed;
+    window->unk26 = speed;
 }
 
-void func_8005BE30_main(s16 arg0, s32 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Set the draw priority of the window.
+void func_8005BE30_main(s16 winId, s32 priority) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
-    window->unk60 = arg1;
+    window->unk60 = priority;
     for (i = 0; i < 22; i++) {
-        HuSprPriSet(window->unk_6C, i, arg1);
+        HuSprPriSet(window->unk_6C, i, priority);
     }
     if (window->unk6A != -1) {
-        HuSprPriSet(window->unk_6C, 2, arg1 - 1);
+        HuSprPriSet(window->unk_6C, 2, priority - 1);
     }
 }
 
-void func_8005BEE0_main(s16 winId, s16 arg1) {
+// Set the background opacity. 0 hides it.
+void func_8005BEE0_main(s16 winId, s16 alpha) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
 
-    if (arg1 == 0) {
+    if (alpha == 0) {
         HuSprAttrSet(window->unk_6C, 0, 0x8000);
     } else {
         HuSprAttrReset(window->unk_6C, 0, 0x8000);
     }
-    func_80055458_main(window->unk_6C, 0, arg1 & 0xFFFF);
+    func_80055458_main(window->unk_6C, 0, alpha & 0xFFFF);
 }
 
-void func_8005BF70_main(s16 win_id, s32 alpha) {
-    TextWindow *window = &D_800CC69C_main[win_id];
+// Set the opacity of the text and its icons.
+void func_8005BF70_main(s16 winId, s32 alpha) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
     func_80055458_main(window->unk_6C, 1, alpha);
@@ -590,34 +640,39 @@ void func_8005BF70_main(s16 win_id, s32 alpha) {
     }
 }
 
-void func_8005C02C_main(s16 arg0, s32 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Set the text color, current and default.
+void func_8005C02C_main(s16 winId, s32 color) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    window->unk22 = arg1;
-    window->unk23 = arg1;
+    window->unk22 = color;
+    window->unk23 = color;
 }
 
-void func_8005C060_main(s16 id, u8 idx, u8 r, u8 g, u8 b) {
-    TextWindow *win = &D_800CC69C_main[id];
-    HuSprite *sprite = HuSprGet(win->unk_6C, 1);
+// Change one text palette color (entry idx + 1).
+void func_8005C060_main(s16 winId, u8 color, u8 r, u8 g, u8 b) {
+    TextWindow *window = &D_800CC69C_main[winId];
+    HuSprite *sprite = HuSprGet(window->unk_6C, 1);
     void *buf;
 
-    win->unk_00[idx + 1] = ((r << 8) & 0xF800) | ((g << 3) & 0x7C0) | ((b >> 2) & 0x3E) | 1;
+    window->unk_00[color + 1] = ((r << 8) & 0xF800) | ((g << 3) & 0x7C0) | ((b >> 2) & 0x3E) | 1;
     buf = HuMemAlloc(0x20);
-    bcopy(win->unk_00, buf, 0x20);
+    bcopy(window->unk_00, buf, 0x20);
     func_80019C00_main(sprite->unk_84->unk0C);
     sprite->unk_84->unk0C = buf;
 }
 
-void func_8005C154_main(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    func_8005C060_main(arg0, 0, arg1 & 0xFF, arg2 & 0xFF, arg3 & 0xFF);
+// Change the first text palette color.
+void func_8005C154_main(s16 winId, s32 r, s32 g, s32 b) {
+    func_8005C060_main(winId, 0, r & 0xFF, g & 0xFF, b & 0xFF);
 }
 
-s32 func_8005C190_main(s16 id) {
-    TextWindow *window = &D_800CC69C_main[id];
-    TextWindowUnkF4 *sel;
+// Print as much of the message as the text speed allows this frame.
+// Returns 0 once the message has ended.
+s32 func_8005C190_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
+    TextWindowUnkF4 *choice;
     u8 *p;
-    s16 skip = 0;
+    s16 skipColor = 0;
     s16 x;
     s16 w;
     u8 c;
@@ -644,13 +699,13 @@ s32 func_8005C190_main(s16 id) {
                 return 0;
             }
             if (*window->unkCC < 9) {
-                if (window->unkAC == -1 && skip != 0) {
-                    skip--;
+                if (window->unkAC == -1 && skipColor != 0) {
+                    skipColor--;
                 } else {
                     window->unk22 = *window->unkCC - 1;
-                    skip = 0;
+                    skipColor = 0;
                     if (window->unkAC != -1) {
-                        skip = (window->unkCC[1] == 0) * 2;
+                        skipColor = (window->unkCC[1] == 0) * 2;
                     }
                 }
             }
@@ -691,14 +746,14 @@ s32 func_8005C190_main(s16 id) {
                 window->unkCC++;
                 if (func_8005CC18_main(window) == 0) {
                     window->unk20 = 6;
-                    func_8005CEB0_main(id);
+                    func_8005CEB0_main(winId);
                     return 1;
                 }
                 continue;
             case 10:
                 if (!(window->unk_38 & 0x40000) && func_8005CCF0_main(window) == 0 && window->unkCC[1] != 0) {
                     window->unk20 = 6;
-                    func_8005CEB0_main(id);
+                    func_8005CEB0_main(winId);
                     window->unkCC++;
                     return 1;
                 }
@@ -717,17 +772,17 @@ s32 func_8005C190_main(s16 id) {
                 }
                 break;
             case 12:
-                sel = &window->unkF4[window->unk_30];
-                sel->unk02 = window->unk54 - window->unk48;
-                sel->unk04 = window->unk56 - window->unk4A;
+                choice = &window->unkF4[window->unk_30];
+                choice->unk02 = window->unk54 - window->unk48;
+                choice->unk04 = window->unk56 - window->unk4A;
                 window->unk26 = 0;
                 window->unk5C = 0;
                 break;
             case 13:
-                sel = &window->unkF4[window->unk_30];
-                sel->unk06 = window->unk54 - sel->unk02;
-                sel->unk08 = window->unk56 - sel->unk04 + window->unk28;
-                sel->unk00 = 0;
+                choice = &window->unkF4[window->unk_30];
+                choice->unk06 = window->unk54 - choice->unk02;
+                choice->unk08 = window->unk56 - choice->unk04 + window->unk28;
+                choice->unk00 = 0;
                 window->unk26 = window->unk25;
                 window->unk_30++;
                 if (window->unk_30 >= 0x18) {
@@ -752,8 +807,8 @@ s32 func_8005C190_main(s16 id) {
                 window->unkCC++;
                 break;
             case 0x19:
-                if (window->unkAC == -1 && skip != 0) {
-                    skip--;
+                if (window->unkAC == -1 && skipColor != 0) {
+                    skipColor--;
                 } else {
                     window->unk22 = window->unk23;
                 }
@@ -762,25 +817,25 @@ s32 func_8005C190_main(s16 id) {
             window->unkCC++;
         }
         if (*window->unkCC >= 0x21 && *window->unkCC < 0x30) {
-            x = window->unk_29 + func_8005CFE0_main(id, *window->unkCC - 0x21);
+            x = window->unk_29 + func_8005CFE0_main(winId, *window->unkCC - 0x21);
             window->unkCC++;
             if (func_8005CC3C_main(window, x) == 0) {
                 window->unk20 = 6;
-                func_8005CEB0_main(id);
+                func_8005CEB0_main(winId);
                 return 1;
             }
             continue;
         }
         if (*window->unkCC == 0xFF) {
             window->unk20 = 2;
-            func_8005CEB0_main(id);
+            func_8005CEB0_main(winId);
             window->unkCC++;
             return 1;
         }
         window->unk5C -= (u8)window->unk26;
         if (window->unk56 + window->unk28 > window->unk4E + window->unk52) {
             window->unk20 = 6;
-            func_8005CEB0_main(id);
+            func_8005CEB0_main(winId);
             return 1;
         }
         if (*window->unkCC >= 0x30) {
@@ -789,34 +844,34 @@ s32 func_8005C190_main(s16 id) {
             }
             if (window->unk_38 & 0x80) {
                 if ((u8)window->unk22 != 0) {
-                    func_8005D30C_main(id, *window->unkCC, 0, window->unk54 + 2, window->unk56 + 1);
+                    func_8005D30C_main(winId, *window->unkCC, 0, window->unk54 + 2, window->unk56 + 1);
                 }
-                func_8005D30C_main(id, *window->unkCC, window->unk22, window->unk54, window->unk56);
-                func_8005D30C_main(id, *window->unkCC, window->unk22, window->unk54 + 1, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54 + 1, window->unk56);
             } else if (window->unk_38 & 0x20000) {
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk54, window->unk56 - 1);
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk54, window->unk56 + 1);
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk54 + 1, window->unk56);
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk54 - 1, window->unk56);
-                func_8005D30C_main(id, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 - 1);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 + 1);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54 + 1, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54 - 1, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
             } else {
                 if ((u8)window->unk22 != 0) {
-                    func_8005D30C_main(id, *window->unkCC, 0, window->unk54 + 1, window->unk56 + 1);
+                    func_8005D30C_main(winId, *window->unkCC, 0, window->unk54 + 1, window->unk56 + 1);
                 }
-                func_8005D30C_main(id, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
             }
         }
         window->unkCC++;
         if (*window->unkCC >= 0x80 && *window->unkCC <= 0x81) {
             if (window->unk_38 & 0x20000) {
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56 - 2);
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56);
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 4, window->unk56 - 1);
-                func_8005D30C_main(id, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 2, window->unk56 - 1);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56 - 2);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 4, window->unk56 - 1);
+                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 2, window->unk56 - 1);
             } else if ((u8)window->unk22 != 0) {
-                func_8005D30C_main(id, *window->unkCC, 0, window->unk27 + window->unk54 - 2, window->unk56);
+                func_8005D30C_main(winId, *window->unkCC, 0, window->unk27 + window->unk54 - 2, window->unk56);
             }
-            func_8005D30C_main(id, *window->unkCC, window->unk22, window->unk27 + window->unk54 - 3, window->unk56 - 1);
+            func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk27 + window->unk54 - 3, window->unk56 - 1);
             window->unkCC++;
         }
         if (func_8005CC18_main(window) == 0) {
@@ -827,40 +882,45 @@ s32 func_8005C190_main(s16 id) {
     return 1;
 }
 
-s32 func_8005CC18_main(TextWindow *arg0) {
-    return func_8005CC3C_main(arg0, arg0->unk_34 + arg0->unk_29);
+// Move the cursor past the last character, wrapping if needed.
+s32 func_8005CC18_main(TextWindow *window) {
+    return func_8005CC3C_main(window, window->unk_34 + window->unk_29);
 }
 
-s32 func_8005CC3C_main(TextWindow *window, s32 arg1) {
-    s32 w;
+// Move the cursor right, then start a new line if the next character does not fit.
+s32 func_8005CC3C_main(TextWindow *window, s32 advance) {
+    s32 nextWidth;
 
-    D_800D209C_main = (s16)arg1;
-    window->unk54 = arg1 + window->unk54;
+    D_800D209C_main = (s16)advance;
+    window->unk54 = advance + window->unk54;
     if (gLanguageIndex == LANGUAGE_JAPANESE) {
-        w = window->unk27;
+        nextWidth = window->unk27;
     } else if (window->unk_38 & 0x80000) {
-        w = 10;
+        nextWidth = 10;
     } else {
-        w = D_800A2194_main[*window->unkCC];
+        nextWidth = D_800A2194_main[*window->unkCC];
     }
-    if (w + window->unk54 > window->unk4C + window->unk50 && *window->unkCC >= 0x20) {
+    if (nextWidth + window->unk54 > window->unk4C + window->unk50 && *window->unkCC >= 0x20) {
         return func_8005CCF0_main(window);
     }
     return 1;
 }
 
+// Start a new line. Returns false if the page is full.
 s32 func_8005CCF0_main(TextWindow *window) {
     window->unk54 = window->unk4C;
     window->unk56 += window->unk28 + window->unk_2A;
     return window->unk56 + window->unk28 <= window->unk4E + window->unk52;
 }
 
+// Start a new short line. Returns false if the page is full.
 s32 func_8005CD38_main(TextWindow *window) {
     window->unk54 = window->unk4C;
     window->unk56 += (window->unk28 >> 2) + window->unk_2A;
     return window->unk56 + window->unk28 <= window->unk4E + window->unk52;
 }
 
+// Clear the text of the current page.
 void func_8005CD84_main(TextWindow *window) {
     void *buf;
 
@@ -872,6 +932,7 @@ void func_8005CD84_main(TextWindow *window) {
     func_8005CE10_main(window);
 }
 
+// Put the cursor back at the top and remove choices and icons.
 void func_8005CE10_main(TextWindow *window) {
     s16 i;
 
@@ -887,8 +948,9 @@ void func_8005CE10_main(TextWindow *window) {
     }
 }
 
-void func_8005CEB0_main(s16 id) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Show the "next" arrow.
+void func_8005CEB0_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
     func_80055024_main(window->unk_6C, 3, D_800BDA68_main, 0);
     HuSprAttrReset(window->unk_6C, 3, 0xFFFF);
@@ -900,8 +962,9 @@ void func_8005CEB0_main(s16 id) {
     }
 }
 
-void func_8005CF94_main(s16 win) {
-    TextWindow *window = &D_800CC69C_main[win];
+// Hide the "next" arrow.
+void func_8005CF94_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
     HuSprAttrSet(window->unk_6C, 3, 0x8000);
 }
@@ -916,22 +979,23 @@ typedef struct UnkWinIconTbl {
 
 extern UnkWinIconTbl D_800A2294_main[];
 
-s32 func_8005CFE0_main(s16 win_id, s16 icon) {
-    TextWindow *window = &D_800CC69C_main[win_id];
-    s16 spriteId;
-    void *spriteBytes;
+// Place an icon in the text at the cursor. Returns its width.
+s32 func_8005CFE0_main(s16 winId, s16 icon) {
+    TextWindow *window = &D_800CC69C_main[winId];
+    s16 fileId;
+    void *data;
     s16 i;
     u8 r, g, b;
 
-    spriteId = D_800BDA50_main[icon];
-    if (spriteId == -1) {
+    fileId = D_800BDA50_main[icon];
+    if (fileId == -1) {
         if (window->unk_38 & 0x2000) {
-            spriteBytes = DataRead(D_800A2294_main[icon].file);
+            data = DataRead(D_800A2294_main[icon].file);
         } else {
-            spriteBytes = DataRead(D_800A2294_main[icon].fileAlt);
+            data = DataRead(D_800A2294_main[icon].fileAlt);
         }
-        D_800BDA50_main[icon] = spriteId = func_80055810_main(spriteBytes);
-        HuMemMemoryFreePerm(spriteBytes);
+        D_800BDA50_main[icon] = fileId = func_80055810_main(data);
+        HuMemMemoryFreePerm(data);
     }
     for (i = 0xC; i < 0x16; i++) {
         if (window->unk_6E[i] != -1) {
@@ -942,9 +1006,9 @@ s32 func_8005CFE0_main(s16 win_id, s16 icon) {
     if (i >= 0x16) {
         return 0;
     }
-    window->unk_6E[i] = spriteId;
+    window->unk_6E[i] = fileId;
     HuSprAttrSet(window->unk_6C, i, 0x1000);
-    func_80055024_main(window->unk_6C, i, spriteId, D_800A2294_main[icon].unk8);
+    func_80055024_main(window->unk_6C, i, fileId, D_800A2294_main[icon].unk8);
     func_80054904_main(window->unk_6C, i, window->unk54 - window->unk48, window->unk56 - window->unk4A);
     func_800554C4_main(window->unk_6C, i, 0);
     if ((u8)window->unk22 == 0) {
@@ -962,14 +1026,17 @@ s32 func_8005CFE0_main(s16 win_id, s16 icon) {
     return D_800A2294_main[icon].unk9;
 }
 
-void func_8005D294_main(s16 arg0) {
-    func_8005CD84_main(&D_800CC69C_main[arg0]);
+// Clear the text of a window.
+void func_8005D294_main(s16 winId) {
+    func_8005CD84_main(&D_800CC69C_main[winId]);
 }
 
-void func_8005D2D4_main(s16 arg0) {
-    func_8005B63C_main(arg0, 0x40000, 0x40000);
+// Turn off waits at line and page ends for a window.
+void func_8005D2D4_main(s16 winId) {
+    func_8005B63C_main(winId, 0x40000, 0x40000);
 }
 
+// Ignore line breaks in the next message measurement.
 void func_8005D2FC_main(void) {
     D_800CD2A4_main = 1;
 }
@@ -978,8 +1045,9 @@ void func_8005D83C_main(s16 id, s16 x, s16 y, s16 w, s16 h);
 
 #define PIXELS(addr) (*(u8 *)(addr))
 
-void func_8005D30C_main(s16 id, u8 ch, u8 color, s16 x, s16 y) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Draw one character into the text buffer at x, y.
+void func_8005D30C_main(s16 winId, u8 ch, u8 color, s16 x, s16 y) {
+    TextWindow *window = &D_800CC69C_main[winId];
     u8 *buf;
     u8 *src;
     s32 temp; /* character code, then address of the current pixel pair */
@@ -993,14 +1061,14 @@ void func_8005D30C_main(s16 id, u8 ch, u8 color, s16 x, s16 y) {
     s32 rows;
     s32 rowBytes;
 
-    func_8005DD14_main(id);
+    func_8005DD14_main(winId);
     if (y < 0) {
         y = 0;
     }
     if (x < 0) {
         x = 0;
     }
-    buf = func_8005DAA4_main(id);
+    buf = func_8005DAA4_main(winId);
     src = (u8 *)D_800D1FE4_main + ((s32 *)D_800D1FE4_main)[2];
     temp = ch;
     glyph = temp - 0x30;
@@ -1013,7 +1081,7 @@ void func_8005D30C_main(s16 id, u8 ch, u8 color, s16 x, s16 y) {
     }
     window->unk_34 = width;
     if (((window->unk_38 >> 2) & 1) && ch != 0x80 && ch != 0x81 && color == 0) {
-        func_8005D83C_main(id, x - 1, y - 2, width + (window->unk_29 + 3), 14);
+        func_8005D83C_main(winId, x - 1, y - 2, width + (window->unk_29 + 3), 14);
     }
     temp = (s32)buf + (x + y * window->unk44) / 2;
     stride = window->unk44 / 2;
@@ -1059,12 +1127,13 @@ void func_8005D30C_main(s16 id, u8 ch, u8 color, s16 x, s16 y) {
     }
 }
 
-void func_8005D83C_main(s16 id, s16 x, s16 y, s16 w, s16 h) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Erase a rectangle of the text buffer.
+void func_8005D83C_main(s16 winId, s16 x, s16 y, s16 w, s16 h) {
+    TextWindow *window = &D_800CC69C_main[winId];
     u8 *p;
     s16 i, j;
 
-    func_8005DD14_main(id);
+    func_8005DD14_main(winId);
     if (y < 0) {
         y = 0;
     }
@@ -1072,7 +1141,7 @@ void func_8005D83C_main(s16 id, s16 x, s16 y, s16 w, s16 h) {
         x = 0;
     }
     if (window->unkE0[0] != NULL) {
-        p = (u8 *)func_8005DAA4_main(id) + (x + y * window->unk44) / 2;
+        p = (u8 *)func_8005DAA4_main(winId) + (x + y * window->unk44) / 2;
         if (x & 1) {
             for (i = 0; i < h; i++) {
                 for (j = 0; j < w / 2; j++) {
@@ -1092,10 +1161,11 @@ void func_8005D83C_main(s16 id, s16 x, s16 y, s16 w, s16 h) {
     }
 }
 
-void *func_8005DAA4_main(s16 win_id) {
-    TextWindow *window = &D_800CC69C_main[win_id];
+// Get the text buffer being drawn. The three buffers are allocated on first use.
+void *func_8005DAA4_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 sprId = window->unk_6C;
-    HuSprite *spr;
+    HuSprite *sprite;
     s16 w;
     s16 h;
     s16 i;
@@ -1105,26 +1175,27 @@ void *func_8005DAA4_main(s16 win_id) {
     } else {
         w = window->unk44;
         h = window->unk46;
-        spr = HuSprGet(sprId, 1);
+        sprite = HuSprGet(sprId, 1);
         for (i = 0; i < 3; i++) {
-            HuMemFree(spr->unk_84->unk00[i].unk00);
-            spr->unk_84->unk00[i].unk04 = w;
-            spr->unk_84->unk00[i].unk06 = window->unk42;
-            spr->unk_84->unk00[i].unk00 = window->unkE0[i] = HuMemAlloc(w * h / 2);
+            HuMemFree(sprite->unk_84->unk00[i].unk00);
+            sprite->unk_84->unk00[i].unk04 = w;
+            sprite->unk_84->unk00[i].unk06 = window->unk42;
+            sprite->unk_84->unk00[i].unk00 = window->unkE0[i] = HuMemAlloc(w * h / 2);
             memset(window->unkE0[i], 0, w * h / 2);
         }
-        HuMemFree(spr->unk_84->unk0C);
-        spr->unk_84->unk0C = HuMemAlloc(0x20);
-        bcopy(window, spr->unk_84->unk0C, 0x20);
+        HuMemFree(sprite->unk_84->unk0C);
+        sprite->unk_84->unk0C = HuMemAlloc(0x20);
+        bcopy(window, sprite->unk_84->unk0C, 0x20);
         if (!(window->unk_38 & 8)) {
             HuSprAttrReset(sprId, 1, 0x8000);
         }
     }
-    return spr->unk_84->unk00[window->unk24].unk00;
+    return sprite->unk_84->unk00[window->unk24].unk00;
 }
 
-void func_8005DC94_main(s16 id) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Show the buffer just drawn and move on to the next one.
+void func_8005DC94_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
     func_80054FF8_main(window->unk_6C, 1, window->unk24);
     window->unk24++;
@@ -1134,22 +1205,24 @@ void func_8005DC94_main(s16 id) {
     window->unk_38 &= ~0x100;
 }
 
-void func_8005DD14_main(s16 arg0) {
-    func_8005DD54_main(&D_800CC69C_main[arg0]);
+// Carry the previous text into the current buffer before drawing.
+void func_8005DD14_main(s16 winId) {
+    func_8005DD54_main(&D_800CC69C_main[winId]);
 }
 
+// Copy the previous buffer to the current one, once per frame.
 void func_8005DD54_main(TextWindow *window) {
-    u8 prev;
+    u8 prevBuf;
 
     if (window->unk24 != 0) {
-        prev = window->unk24 - 1;
+        prevBuf = window->unk24 - 1;
     } else {
-        prev = 2;
+        prevBuf = 2;
     }
     if (!(window->unk_38 & 0x100)) {
         window->unk_38 |= 0x100;
         if (window->unkE0[0] != NULL) {
-            bcopy(window->unkE0[prev], window->unkE0[window->unk24], window->unk44 * window->unk46 / 2);
+            bcopy(window->unkE0[prevBuf], window->unkE0[window->unk24], window->unk44 * window->unk46 / 2);
         }
     }
 }
@@ -1160,27 +1233,28 @@ s32 func_8005E348_main(s16);
 void func_8005EEE4_main(TextWindow *, TextWindowUnkF4 *);
 s16 func_8005F918_main(TextWindow *);
 
+// Window process: every frame, print, take input and animate each open window.
 void func_8005DDDC_main(void) {
     TextWindow *window;
-    s16 id;
+    s16 winId;
     s16 btn;
 
     while (TRUE) {
         HuPrcVSleep();
-        id = D_800CC69C_main[0].unk64;
-        while (D_800CC69C_main[id].unk64 != -1) {
-            window = &D_800CC69C_main[id];
+        winId = D_800CC69C_main[0].unk64;
+        while (D_800CC69C_main[winId].unk64 != -1) {
+            window = &D_800CC69C_main[winId];
             if ((window->unk_38 & 0x400) || ((D_800CB99C_main == 0 || (window->unk_38 & 0x40)) && func_80049F98_main() + D_800D6A90_main != 0)) {
                 if (window->unk_38 & 0x100) {
-                    func_8005DC94_main(id);
+                    func_8005DC94_main(winId);
                 }
-                id = D_800CC69C_main[id].unk64;
+                winId = D_800CC69C_main[winId].unk64;
                 continue;
             }
             window->unk_38 &= ~0x200;
             switch (window->unk20) {
                 case 1:
-                    func_8005C190_main(id);
+                    func_8005C190_main(winId);
                     break;
                 case 2:
                 case 6:
@@ -1191,51 +1265,55 @@ void func_8005DDDC_main(void) {
                                 HuAudFXPlay(window->unkAA);
                             }
                             if (window->unk20 == 6) {
-                                func_8005D294_main(id);
+                                func_8005D294_main(winId);
                             }
                             window->unk20 = 1;
                             window->unk_38 |= 0x200;
                             window->unkA8 = btn;
-                            func_8005CF94_main(id);
+                            func_8005CF94_main(winId);
                         }
                     }
                     break;
                 case 5:
-                    if (func_8005E348_main(id) == 0) {
+                    if (func_8005E348_main(winId) == 0) {
                         window->unk20 = 0;
                     }
                     break;
             }
             if (window->unk_38 & 0x100) {
-                func_8005DC94_main(id);
+                func_8005DC94_main(winId);
             }
             func_8005EEE4_main(window, &window->unkF4[window->unk_31]);
-            id = D_800CC69C_main[id].unk64;
+            winId = D_800CC69C_main[winId].unk64;
         }
     }
 }
 
-s16 func_8005E0C0_main(s16 id) {
-    s16 cur;
+// State of one window, or all states combined when id is -1.
+s16 func_8005E0C0_main(s16 winId) {
+    s16 other;
     s16 flags = 0;
 
-    if (id != -1) {
-        return D_800CC69C_main[id].unk20;
+    if (winId != -1) {
+        return D_800CC69C_main[winId].unk20;
     }
-    cur = D_800CC69C_main[0].unk64;
-    while (D_800CC69C_main[cur].unk64 != -1) {
-        flags |= D_800CC69C_main[cur].unk20;
-        cur = D_800CC69C_main[cur].unk64;
+    other = D_800CC69C_main[0].unk64;
+    while (D_800CC69C_main[other].unk64 != -1) {
+        flags |= D_800CC69C_main[other].unk20;
+        other = D_800CC69C_main[other].unk64;
     }
     return flags;
 }
 
-void func_8005E1A8_main(s16 arg0, s16 arg1) {
-    D_800CC69C_main[arg0].unk_35 = arg1;
+// Set the tab width of a window.
+void func_8005E1A8_main(s16 winId, s16 width) {
+    D_800CC69C_main[winId].unk_35 = width;
 }
 
-s32 func_8005E1D8_main(s16 id, s16 arg1, s32 arg2) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Let the player pick a choice and wait. Returns its number, -1 if cancelled or if
+// there are none. noCancel stops B from cancelling.
+s32 func_8005E1D8_main(s16 winId, s16 initial, s32 noCancel) {
+    TextWindow *window = &D_800CC69C_main[winId];
     void *data;
 
     if (window->unk_30 == 0) {
@@ -1251,14 +1329,14 @@ s32 func_8005E1D8_main(s16 id, s16 arg1, s32 arg2) {
         HuSprAttrSet(window->unk_6C, 2, 0x1009000);
         HuSprPriSet(window->unk_6C, 2, window->unk60 - 1);
     }
-    if (arg2 != 0) {
+    if (noCancel != 0) {
         window->unk_38 |= 1;
     }
-    window->unk_31 = arg1;
+    window->unk_31 = initial;
     window->unk20 = 5;
     window->unk_6E[22] = 1;
     window->unk_6E[27] = 0;
-    while (func_8005E0C0_main(id) == 5) {
+    while (func_8005E0C0_main(winId) == 5) {
         HuPrcVSleep();
     }
     return window->unk_31;
@@ -1269,8 +1347,10 @@ s32 func_8005E1D8_main(s16 id, s16 arg1, s32 arg2) {
         (window)->unk_31 = (window)->unk_32 = (no);       \
     } while (0)
 
-s32 func_8005E348_main(s16 id) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Handle input while choosing: move to the nearest choice in the pressed direction,
+// confirm or cancel. Returns 0 when finished.
+s32 func_8005E348_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 cur;
     s16 sel;
     s16 dir;
@@ -1517,7 +1597,8 @@ s32 func_8005E348_main(s16 id) {
     return 1;
 }
 
-void func_8005EEE4_main(TextWindow *window, TextWindowUnkF4 *arg1) {
+// Animate the choice cursor.
+void func_8005EEE4_main(TextWindow *window, TextWindowUnkF4 *choice) {
     f32 dx;
     f32 dy;
     f32 len;
@@ -1529,8 +1610,8 @@ void func_8005EEE4_main(TextWindow *window, TextWindowUnkF4 *arg1) {
     f32 y;
 
     sy = 1.0f;
-    x = arg1->unk02 - 12;
-    y = arg1->unk04 + 8;
+    x = choice->unk02 - 12;
+    y = choice->unk04 + 8;
     sx = sy;
     switch (window->unk_6E[22]) {
         case 0:
@@ -1609,8 +1690,9 @@ void func_8005EEE4_main(TextWindow *window, TextWindowUnkF4 *arg1) {
     }
 }
 
-void func_8005F364_main(s16 win) {
-    TextWindow *window = &D_800CC69C_main[win];
+// Close a window and free everything it holds.
+void func_8005F364_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
     if (window->unkD0 != NULL && window->unkD4 != 0) {
@@ -1626,7 +1708,7 @@ void func_8005F364_main(s16 win) {
     HuSprKill(window->unk68);
     for (i = 4; i < 12; i++) {
         if (window->unk_6E[i] != -1) {
-            HuSprKill(func_8005BA54_main(win, i));
+            HuSprKill(func_8005BA54_main(winId, i));
         }
     }
     if (window->unk6A != -1) {
@@ -1638,6 +1720,7 @@ void func_8005F364_main(s16 win) {
     D_800D6B62_main += 0x20;
 }
 
+// Close all windows and shut the window system down.
 void func_8005F524_main(void) {
     s16 i;
 
@@ -1660,13 +1743,16 @@ void func_8005F524_main(void) {
     }
 }
 
-void func_8005F698_main(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u8 arg4) {
-    func_8005F784_main(-(arg0 == -1), -(arg1 == -1), -(arg2 == -1), -(arg3 == -1), arg4);
-    func_8005F784_main(arg0, arg1, arg2, arg3, 1);
+// Queue scripted input: nothing for delay frames, then the buttons for one frame.
+// A value of -1 means that controller is read normally.
+void func_8005F698_main(s16 pad0, s16 pad1, s16 pad2, s16 pad3, u8 delay) {
+    func_8005F784_main(-(pad0 == -1), -(pad1 == -1), -(pad2 == -1), -(pad3 == -1), delay);
+    func_8005F784_main(pad0, pad1, pad2, pad3, 1);
 }
 
-void func_8005F744_main(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    func_8005F784_main(arg0, arg1, arg2, arg3, 1);
+// Queue scripted input for one frame.
+void func_8005F744_main(s16 pad0, s16 pad1, s16 pad2, s16 pad3) {
+    func_8005F784_main(pad0, pad1, pad2, pad3, 1);
 }
 
 typedef struct UnkStruct_800CDA88 {
@@ -1676,28 +1762,30 @@ typedef struct UnkStruct_800CDA88 {
 
 extern UnkStruct_800CDA88 D_800CDA88_main[];
 
-void func_8005F784_main(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    D_800CDA88_main[D_800D1F34_main].unk0[0] = arg0;
-    D_800CDA88_main[D_800D1F34_main].unk0[1] = arg1;
-    D_800CDA88_main[D_800D1F34_main].unk0[2] = arg2;
-    D_800CDA88_main[D_800D1F34_main].unk0[3] = arg3;
-    D_800CDA88_main[D_800D1F34_main].unk8 = arg4;
+// Add one entry to the scripted input queue.
+void func_8005F784_main(s16 pad0, s16 pad1, s16 pad2, s16 pad3, s16 frames) {
+    D_800CDA88_main[D_800D1F34_main].unk0[0] = pad0;
+    D_800CDA88_main[D_800D1F34_main].unk0[1] = pad1;
+    D_800CDA88_main[D_800D1F34_main].unk0[2] = pad2;
+    D_800CDA88_main[D_800D1F34_main].unk0[3] = pad3;
+    D_800CDA88_main[D_800D1F34_main].unk8 = frames;
     D_800D1F34_main = (D_800D1F34_main + 1) & 0x1F;
 }
 
+// Read the buttons at the front of the scripted input queue.
 void func_8005F7F4_main(u16 *buf) {
     UnkStruct_800CDA88 *queue;
     UnkStruct_800CDA88 *entry;
-    s32 no;
+    s32 head;
     s16 i;
 
     if (D_800D6A26_main == D_800D1F34_main) {
         buf[0] = buf[1] = buf[2] = buf[3] = 0;
     } else {
         i = 0;
-        no = D_800D6A26_main;
+        head = D_800D6A26_main;
         queue = D_800CDA88_main;
-        entry = &queue[no];
+        entry = &queue[head];
         for (; i < 4; i++) {
             buf[i] = entry->unk0[i];
             if ((s16)buf[i] == -1) {
@@ -1711,6 +1799,7 @@ void func_8005F7F4_main(u16 *buf) {
     }
 }
 
+// Empty the scripted input queue.
 void func_8005F904_main(void) {
     D_800D1F34_main = 0;
     D_800D6A26_main = 0;
@@ -1718,6 +1807,7 @@ void func_8005F904_main(void) {
 
 void func_8005F7F4_main(u16 *buf);
 
+// Buttons pressed by the controllers that this window listens to.
 s16 func_8005F918_main(TextWindow *window) {
     u16 buf[4];
     s16 btns = 0;
@@ -1756,17 +1846,18 @@ s16 func_8005F918_main(TextWindow *window) {
     return btns;
 }
 
-u8 func_8005FA90_main(u8 *arg0) {
+// Turn a two-byte character into its index in the character tables, or 16 if unknown.
+u8 func_8005FA90_main(u8 *ch) {
     s16 i, j;
 
     for (i = 0; i < 10; i += 2) {
-        if (D_800A232C_main[i] == arg0[0] && D_800A232C_main[i + 1] == arg0[1]) {
+        if (D_800A232C_main[i] == ch[0] && D_800A232C_main[i + 1] == ch[1]) {
             return i / 2;
         }
     }
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 32; j += 2) {
-            if (D_800A2344_main[i][j] == arg0[0] && D_800A2344_main[i][j + 1] == arg0[1]) {
+            if (D_800A2344_main[i][j] == ch[0] && D_800A2344_main[i][j + 1] == ch[1]) {
                 return i * 16 + j / 2;
             }
         }
@@ -1774,8 +1865,9 @@ u8 func_8005FA90_main(u8 *arg0) {
     return 16;
 }
 
-void func_8005FBA4_main(u8 *dst, s32 arg1) {
-    u8 *src = (u8 *)arg1;
+// Convert a two-byte string into character indices.
+void func_8005FBA4_main(u8 *dst, s32 srcAddr) {
+    u8 *src = (u8 *)srcAddr;
 
     while (*src != 0) {
         *dst = func_8005FA90_main(src);
@@ -1787,8 +1879,9 @@ void func_8005FBA4_main(u8 *dst, s32 arg1) {
 
 extern u16 D_800A2186_main[];
 
-void func_8005FBF8_main(s16 id, u8 r, u8 g, u8 b) {
-    TextWindow *win = &D_800CC69C_main[id];
+// Set the background color and derive the text shading colors from it.
+void func_8005FBF8_main(s16 winId, u8 r, u8 g, u8 b) {
+    TextWindow *window = &D_800CC69C_main[winId];
     HuSprite *sprite;
     void *buf;
     s16 i;
@@ -1797,11 +1890,11 @@ void func_8005FBF8_main(s16 id, u8 r, u8 g, u8 b) {
     s16 cb;
     u16 c;
 
-    win->unk2D = r;
-    win->unk2E = g;
-    win->unk2F = b;
-    func_80055420_main(win->unk_6C, 0, r, g, b);
-    sprite = HuSprGet(win->unk_6C, 1);
+    window->unk2D = r;
+    window->unk2E = g;
+    window->unk2F = b;
+    func_80055420_main(window->unk_6C, 0, r, g, b);
+    sprite = HuSprGet(window->unk_6C, 1);
     for (i = 0; i < 7; i++) {
         c = D_800A2186_main[i];
         cr = ((c >> 8) & 0xF8) * 0.3f + r * 0.7f;
@@ -1816,22 +1909,24 @@ void func_8005FBF8_main(s16 id, u8 r, u8 g, u8 b) {
         if (cb >= 256) {
             cb = 255;
         }
-        win->unk_00[i + 9] = ((cr << 8) & ~0x7FF) | ((cg << 3) & 0x7C0) | ((cb >> 2) & 0x3E) | 1;
+        window->unk_00[i + 9] = ((cr << 8) & ~0x7FF) | ((cg << 3) & 0x7C0) | ((cb >> 2) & 0x3E) | 1;
     }
     buf = HuMemAlloc(0x20);
-    bcopy(win->unk_00, buf, 0x20);
+    bcopy(window->unk_00, buf, 0x20);
     func_80019C00_main(sprite->unk_84->unk0C);
     sprite->unk_84->unk0C = buf;
 }
 
-void func_8005FE54_main(s16 arg0, s16 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Choose which controllers can answer a window (bit per port).
+void func_8005FE54_main(s16 winId, s16 padMask) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    window->unk21 = (window->unk21 & 0xF0) | arg1;
+    window->unk21 = (window->unk21 & 0xF0) | padMask;
 }
 
-void func_8005FE90_main(s16 id) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Hide a window.
+void func_8005FE90_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
     HuSprAttrSet(window->unk_6C, 0, 0x8000);
@@ -1847,11 +1942,12 @@ void func_8005FE90_main(s16 id) {
     if (window->unk20 & 2) {
         HuSprAttrSet(window->unk_6C, 3, 0x8000);
     }
-    func_8005B63C_main(id, 0x4008, 8);
+    func_8005B63C_main(winId, 0x4008, 8);
 }
 
-void func_8005FFA8_main(s16 id) {
-    TextWindow *window = &D_800CC69C_main[id];
+// Show a hidden window.
+void func_8005FFA8_main(s16 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
     HuSprAttrReset(window->unk_6C, 0, 0x8000);
@@ -1867,37 +1963,41 @@ void func_8005FFA8_main(s16 id) {
     if (window->unk20 & 2) {
         HuSprAttrReset(window->unk_6C, 3, 0x8000);
     }
-    func_8005B63C_main(id, 0x4008, 0x4000);
+    func_8005B63C_main(winId, 0x4008, 0x4000);
 }
 
-void func_800600C0_main(s16 winId, s32 arg1) {
+// Stop or allow the window taking a button at waits.
+void func_800600C0_main(s16 winId, s32 lock) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
-    if (arg1 != 0) {
+    if (lock != 0) {
         window->unk_38 |= 0x10;
     } else {
         window->unk_38 &= ~0x10;
     }
 }
 
-// Sets an option disabled.
+// Disable a choice.
 void func_8006010C_main(s32 winId, s16 choice) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     window->unkF4[choice].unk00 = 2;
 }
 
+// Does nothing.
 void func_80060144_main(s16 obj) {
 #ifdef DEBUG
 
 #endif
 }
 
+// Number of the selected choice.
 s16 func_8006014C_main(s32 winId) {
     return D_800CC69C_main[winId].unk_31;
 }
 
+// Copy a string without its line breaks.
 void func_80060174_main(u8 *src, u8 *dst) {
     while (*src != 0) {
         if (*src == '\n') {
@@ -1909,37 +2009,38 @@ void func_80060174_main(u8 *src, u8 *dst) {
     *dst = *src;
 }
 
-void func_800601BC_main(s16 arg0, u32 arg1, s8 arg2) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Set an insert string and remove its line breaks.
+void func_800601BC_main(s16 winId, u32 mess, s8 slot) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    func_8005B6BC_main(arg0, arg1, arg2);
-    func_80060174_main(window->unk_B8[arg2], window->unk_B8[arg2]);
+    func_8005B6BC_main(winId, mess, slot);
+    func_80060174_main(window->unk_B8[slot], window->unk_B8[slot]);
 }
 
-// Called to indicate that `str` should be the replacement at a
-// "replacement index" location in the main string.
-void func_8006022C_main(u32 str, s16 index) {
+// Record the width of an insert string for later measuring.
+void func_8006022C_main(u32 mess, s16 slot) {
     D_800BDA6A_main = 1;
     D_800BDA6E_main = 0;
     D_800BDA6C_main = 0;
-    func_800605A4_main(str);
+    func_800605A4_main(mess);
     D_800CD2A4_main = 0;
-    D_800D5206_main[index] = D_800BDA6D_main;
+    D_800D5206_main[slot] = D_800BDA6D_main;
 }
 
-void func_80060290_main(u8 *arg0, s16 arg1) {
+// As func_8006022C_main, with line breaks removed first.
+void func_80060290_main(u8 *mess, s16 slot) {
     u8 *str;
     u8 allocated;
 
     D_800BDA6A_main = 1;
     D_800BDA6E_main = 0;
     D_800BDA6C_main = 0;
-    if ((u32)arg0 > 0x80000000) {
+    if ((u32)mess > 0x80000000) {
         allocated = FALSE;
-        str = arg0;
+        str = mess;
     } else {
         allocated = TRUE;
-        str = func_800364DC_main((s32)arg0);
+        str = func_800364DC_main((s32)mess);
     }
     func_80060174_main(str, str);
     func_800605A4_main((u32)str);
@@ -1947,17 +2048,20 @@ void func_80060290_main(u8 *arg0, s16 arg1) {
     if (allocated) {
         func_800365E8_main(str);
     }
-    D_800D5206_main[arg1] = D_800BDA6D_main;
+    D_800D5206_main[slot] = D_800BDA6D_main;
 }
 
-void func_8006034C_main(s16 arg0, s16 arg1, s8 arg2) {
-    D_800CC69C_main[arg0].unk_B2[arg1] = arg2;
+// Give an insert string its own text color.
+void func_8006034C_main(s16 winId, s16 slot, s8 color) {
+    D_800CC69C_main[winId].unk_B2[slot] = color;
 }
 
-void func_80060388_main(s8 arg0) {
-    D_800D5540_main = arg0;
+// Set the tab width used when measuring.
+void func_80060388_main(s8 width) {
+    D_800D5540_main = width;
 }
 
+// Size of a window that fits the given messages. out[0] is width, out[1] height.
 void func_80060394_main(s16 count, s16 *out, ...) {
     va_list ap;
     s16 i;
@@ -1978,12 +2082,13 @@ void func_80060394_main(s16 count, s16 *out, ...) {
     va_end(ap);
 }
 
-void func_800604A8_main(s16 *arg0, s16 arg1, s16 arg2) {
+// Window size that fits every message id from first to last.
+void func_800604A8_main(s16 *out, s16 first, s16 last) {
     u32 i;
 
-    if (arg2 < arg1) {
-        arg0[1] = 0x64;
-        arg0[0] = 0x64;
+    if (last < first) {
+        out[1] = 0x64;
+        out[0] = 0x64;
         return;
     }
 
@@ -1991,7 +2096,7 @@ void func_800604A8_main(s16 *arg0, s16 arg1, s16 arg2) {
     D_800BDA6E_main = 0;
     D_800BDA6C_main = 0;
 
-    for (i = arg1; arg2 >= i; i++) {
+    for (i = first; last >= i; i++) {
         func_800605A4_main(i);
     }
 
@@ -2000,8 +2105,8 @@ void func_800604A8_main(s16 *arg0, s16 arg1, s16 arg2) {
     }
 
     D_800D5540_main = 0xC;
-    arg0[0] = D_800BDA6C_main + 10;
-    arg0[1] = D_800BDA6E_main + 6;
+    out[0] = D_800BDA6C_main + 10;
+    out[1] = D_800BDA6E_main + 6;
 }
 
 const u32 D_800A7CB0_main[] = {
@@ -2070,6 +2175,7 @@ const u32 D_800A7ECC_main[] = {
 
 extern u8 D_800D51F5_main[];
 
+// Measure one message, keeping the widest width and tallest height seen.
 void func_800605A4_main(u32 mess) {
     void *buf = NULL;
     u8 alloc;
@@ -2182,14 +2288,16 @@ void func_800605A4_main(u32 mess) {
     }
 }
 
+// Ignore line breaks in the next measurement.
 void func_80060848_main() {
     D_800CD2A4_main = 1;
 }
 
-void func_80060858_main(s32 arg0, s16 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Set extra buttons that advance the window.
+void func_80060858_main(s32 winId, s16 buttons) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    window->unkA6 = arg1;
+    window->unkA6 = buttons;
 }
 
 typedef struct UnkWinStyle {
@@ -2209,75 +2317,77 @@ typedef struct UnkWinStyle {
 
 extern UnkWinStyle D_800A2384_main[];
 
+// Create a hidden window in one of the preset styles (background image and layout).
 s32 func_80060880_main(s32 x, s32 y, s32 type) {
     UnkWinStyle *style;
-    TextWindow *win;
+    TextWindow *window;
     HuSprite *sprite;
-    s32 id;
-    s32 spr;
+    s32 winId;
+    s32 slot;
 
     style = &D_800A2384_main[type];
-    id = func_8005A968_main(x, y, style->w, style->h, 0, 12);
-    func_8005BDFC_main(id, 0);
-    func_8005C060_main(id, 2, 0xFF, 0, 0);
-    func_8005C060_main(id, 4, 0x46, 0xE0, 0x46);
-    func_8005C060_main(id, 5, 0, 0xB0, 0xC0);
-    func_8005C060_main(id, 6, 0xFF, 0xAD, 0);
-    win = &D_800CC69C_main[id];
-    win->unk54 = win->unk4C = style->unk0C;
-    win->unk56 = win->unk4E = style->unk0E;
-    win->unk50 = style->unk10;
-    win->unk52 = style->unk12;
-    func_8005BCA4_main(id, style->unk14, style->unk16);
-    win->unk58 = win->unk54 + style->unk10 - win->unk27;
-    win->unk5A = win->unk56 + style->unk12 - win->unk28;
-    win->unk_33 = 7;
-    func_8005C060_main(id, 7, 0x40, 0x40, 0x40);
+    winId = func_8005A968_main(x, y, style->w, style->h, 0, 12);
+    func_8005BDFC_main(winId, 0);
+    func_8005C060_main(winId, 2, 0xFF, 0, 0);
+    func_8005C060_main(winId, 4, 0x46, 0xE0, 0x46);
+    func_8005C060_main(winId, 5, 0, 0xB0, 0xC0);
+    func_8005C060_main(winId, 6, 0xFF, 0xAD, 0);
+    window = &D_800CC69C_main[winId];
+    window->unk54 = window->unk4C = style->unk0C;
+    window->unk56 = window->unk4E = style->unk0E;
+    window->unk50 = style->unk10;
+    window->unk52 = style->unk12;
+    func_8005BCA4_main(winId, style->unk14, style->unk16);
+    window->unk58 = window->unk54 + style->unk10 - window->unk27;
+    window->unk5A = window->unk56 + style->unk12 - window->unk28;
+    window->unk_33 = 7;
+    func_8005C060_main(winId, 7, 0x40, 0x40, 0x40);
     if (type == 5) {
-        win->unk_29 = 0;
+        window->unk_29 = 0;
     }
-    spr = func_8005B7B8_main(id, style->img0, 0, 0, 0);
-    win->unk274 = spr;
-    HuSprPriSet(win->unk_6C, spr, 15000);
-    func_80054904_main(win->unk_6C, spr, 0, 0);
-    HuSprScaleSet(win->unk_6C, spr, 0.0f, 0.0f);
-    HuSprAttrSet(win->unk_6C, spr, style->unk19);
-    sprite = HuSprGet(win->unk_6C, spr);
+    slot = func_8005B7B8_main(winId, style->img0, 0, 0, 0);
+    window->unk274 = slot;
+    HuSprPriSet(window->unk_6C, slot, 15000);
+    func_80054904_main(window->unk_6C, slot, 0, 0);
+    HuSprScaleSet(window->unk_6C, slot, 0.0f, 0.0f);
+    HuSprAttrSet(window->unk_6C, slot, style->unk19);
+    sprite = HuSprGet(window->unk_6C, slot);
     sprite->unk_84->unk00->unk08 = style->unk14;
     sprite->unk_84->unk00->unk0A = style->unk16;
     if (style->img1 != 0) {
-        spr = func_8005B7B8_main(id, style->img1, 0, 0, 0);
-        win->unk276 = spr;
-        func_80055458_main(win->unk_6C, spr, 0xFF);
-        HuSprPriSet(win->unk_6C, spr, 15001);
-        func_80054904_main(win->unk_6C, spr, 0, 0);
-        HuSprScaleSet(win->unk_6C, spr, 0.0f, 0.0f);
-        func_80055420_main(win->unk_6C, spr, 0x1B, 0x1B, 0xFF);
-        HuSprAttrSet(win->unk_6C, spr, style->unk19 | 0x1000);
-        sprite = HuSprGet(win->unk_6C, spr);
+        slot = func_8005B7B8_main(winId, style->img1, 0, 0, 0);
+        window->unk276 = slot;
+        func_80055458_main(window->unk_6C, slot, 0xFF);
+        HuSprPriSet(window->unk_6C, slot, 15001);
+        func_80054904_main(window->unk_6C, slot, 0, 0);
+        HuSprScaleSet(window->unk_6C, slot, 0.0f, 0.0f);
+        func_80055420_main(window->unk_6C, slot, 0x1B, 0x1B, 0xFF);
+        HuSprAttrSet(window->unk_6C, slot, style->unk19 | 0x1000);
+        sprite = HuSprGet(window->unk_6C, slot);
         sprite->unk_84->unk00->unk08 = style->unk14;
         sprite->unk_84->unk00->unk0A = style->unk16;
     } else {
-        win->unk276 = 0;
+        window->unk276 = 0;
     }
-    win->unk_38 |= 0x2000;
-    func_8005BEE0_main(id, 0);
-    func_8005C154_main(id, 0xC0, 0xC0, 0xC0);
-    func_8005C02C_main(id, style->unk18);
-    func_8005FBF8_main(id, 0xFF, 0xFF, 0xFF);
-    func_8005BB18_main(id, 0.0f, 0.0f);
-    return id;
+    window->unk_38 |= 0x2000;
+    func_8005BEE0_main(winId, 0);
+    func_8005C154_main(winId, 0xC0, 0xC0, 0xC0);
+    func_8005C02C_main(winId, style->unk18);
+    func_8005FBF8_main(winId, 0xFF, 0xFF, 0xFF);
+    func_8005BB18_main(winId, 0.0f, 0.0f);
+    return winId;
 }
 
 f32 sindf(f32 angle);
 
-void func_80060C14_main(s32 arg0, s32 playSe) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Open a styled window by growing it from nothing.
+void func_80060C14_main(s32 winId, s32 playSe) {
+    TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
     f32 scale;
 
     if (!(window->unk_38 & 0x4000)) {
-        func_800600C0_main(arg0, 1);
+        func_800600C0_main(winId, 1);
         if (playSe) {
             if (window->unk_38 & 0x20) {
                 HuAudFXPlay(0);
@@ -2288,7 +2398,7 @@ void func_80060C14_main(s32 arg0, s32 playSe) {
         for (i = 0; i < 10; i++) {
             scale = sindf(i * 10.0f) * ((f32)(window->unk40 + 4) / window->unk40);
             HuSprScaleSet(window->unk_6C, window->unk274, scale, scale);
-            func_8005BB18_main(arg0, scale, scale);
+            func_8005BB18_main(winId, scale, scale);
             if (window->unk276 != 0) {
                 HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
             }
@@ -2298,32 +2408,34 @@ void func_80060C14_main(s32 arg0, s32 playSe) {
         if (window->unk276 != 0) {
             HuSprScaleSet(window->unk_6C, window->unk276, 1.0f, 1.0f);
         }
-        func_8005BB18_main(arg0, 1.0f, 1.0f);
-        func_800600C0_main(arg0, 0);
-        func_8005B63C_main(arg0, 0x4000, 0x4000);
+        func_8005BB18_main(winId, 1.0f, 1.0f);
+        func_800600C0_main(winId, 0);
+        func_8005B63C_main(winId, 0x4000, 0x4000);
         HuPrcVSleep();
     }
 }
 
-void func_80060DEC_main(s32 arg0) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Open a styled window at once.
+void func_80060DEC_main(s32 winId) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    func_800600C0_main(arg0, 1);
+    func_800600C0_main(winId, 1);
     HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
     if (window->unk276 != 0) {
         HuSprScaleSet(window->unk_6C, window->unk276, 1.0f, 1.0f);
     }
-    func_8005BB18_main(arg0, 1.0f, 1.0f);
-    func_800600C0_main(arg0, 0);
-    func_8005B63C_main(arg0, 0x4000, 0x4000);
+    func_8005BB18_main(winId, 1.0f, 1.0f);
+    func_800600C0_main(winId, 0);
+    func_8005B63C_main(winId, 0x4000, 0x4000);
 }
 
-void func_80060EA8_main(s32 arg0, s32 playSe) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Close a styled window by shrinking it.
+void func_80060EA8_main(s32 winId, s32 playSe) {
+    TextWindow *window = &D_800CC69C_main[winId];
     f32 scale = 1.0f;
 
     if (window->unk_38 & 0x4000) {
-        func_800600C0_main(arg0, 1);
+        func_800600C0_main(winId, 1);
         if (playSe) {
             if (window->unk_38 & 0x20) {
                 HuAudFXPlay(0);
@@ -2336,7 +2448,7 @@ void func_80060EA8_main(s32 arg0, s32 playSe) {
             if (window->unk276 != 0) {
                 HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
             }
-            func_8005BB18_main(arg0, scale, scale);
+            func_8005BB18_main(winId, scale, scale);
             scale -= 0.1f;
             HuPrcVSleep();
         }
@@ -2344,70 +2456,74 @@ void func_80060EA8_main(s32 arg0, s32 playSe) {
         if (window->unk276 != 0) {
             HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
         }
-        func_8005BB18_main(arg0, scale, scale);
-        func_800600C0_main(arg0, 0);
-        func_8005B63C_main(arg0, 0x4000, 0);
+        func_8005BB18_main(winId, scale, scale);
+        func_800600C0_main(winId, 0);
+        func_8005B63C_main(winId, 0x4000, 0);
     }
 }
 
-void func_8006105C_main(s32 arg0, u8 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Set the opacity of a styled window's background images.
+void func_8006105C_main(s32 winId, u8 alpha) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
     HuSprAttrSet(window->unk_6C, window->unk274, 0x1000);
-    func_80055458_main(window->unk_6C, window->unk274, arg1);
+    func_80055458_main(window->unk_6C, window->unk274, alpha);
     if (window->unk276 != 0) {
-        func_80055458_main(window->unk_6C, window->unk276, arg1);
+        func_80055458_main(window->unk_6C, window->unk276, alpha);
     }
 }
 
-void func_800610E0_main(s16 arg0) {
-    func_8005F364_main(arg0);
+// Delete a styled window.
+void func_800610E0_main(s16 winId) {
+    func_8005F364_main(winId);
 }
 
-void func_80061100_main(s16 arg0, s32 arg1) {
-    TextWindow *window = &D_800CC69C_main[arg0];
+// Set the draw priority of a styled window.
+void func_80061100_main(s16 winId, s32 priority) {
+    TextWindow *window = &D_800CC69C_main[winId];
 
-    func_8005BE30_main(arg0, (s16)arg1);
-    HuSprPriSet(window->unk_6C, window->unk274, arg1 + 1);
+    func_8005BE30_main(winId, (s16)priority);
+    HuSprPriSet(window->unk_6C, window->unk274, priority + 1);
     if (window->unk276 != 0) {
-        HuSprPriSet(window->unk_6C, window->unk276, arg1 + 2);
+        HuSprPriSet(window->unk_6C, window->unk276, priority + 2);
     }
 }
 
-// Obtains a window handle
-s32 func_80061188_main(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
-    TextWindow *temp_s2;
-    s32 temp_v0;
+// Create a hidden message window with an optional portrait (-1 for none).
+s32 func_80061188_main(s16 portrait, s32 x, s32 y, s32 width, s32 height, u16 flags) {
+    TextWindow *window;
+    s32 winId;
     s32 temp_s0_2;
     s32 temp_s1;
-    s32 temp_s0 = arg3 + 2;
+    s32 fullWidth = width + 2;
 
-    if ((arg0 != -1) & (arg4 < 0x30)) {
-        arg4 = 0x30;
+    if ((portrait != -1) & (height < 0x30)) {
+        height = 0x30;
     }
 
-    temp_v0 = func_8005A968_main(arg1, arg2, temp_s0, arg4, 0, arg5);
-    func_8005BDFC_main(temp_v0, 0);
-    temp_s2 = &D_800CC69C_main[temp_v0];
-    func_8005BCA4_main(temp_v0, temp_s0 / 2, arg4 / 2);
-    func_8005BA90_main(temp_v0, (temp_s2->unk3C + temp_s0 / 2), (temp_s2->unk3E + arg4 / 2));
-    temp_s2->unk276 = arg0;
+    winId = func_8005A968_main(x, y, fullWidth, height, 0, flags);
+    func_8005BDFC_main(winId, 0);
+    window = &D_800CC69C_main[winId];
+    func_8005BCA4_main(winId, fullWidth / 2, height / 2);
+    func_8005BA90_main(winId, (window->unk3C + fullWidth / 2), (window->unk3E + height / 2));
+    window->unk276 = portrait;
 
-    if (arg0 != -1) {
-        temp_s2->unk274 = func_8005B7B8_main(temp_v0, D_800A25D0_main[arg0], (0x18 - temp_s2->unk48), (0x18 - temp_s2->unk4A), 0);
+    if (portrait != -1) {
+        window->unk274 = func_8005B7B8_main(winId, D_800A25D0_main[portrait], (0x18 - window->unk48), (0x18 - window->unk4A), 0);
     }
 
-    temp_s2->unk54 = 6;
-    temp_s2->unk4C = 6;
-    func_8005BEE0_main(temp_v0, 0xD0);
-    func_8005C060_main(temp_v0, 1, 0x40, 0xF0, 0xFF);
-    func_8005FBF8_main(temp_v0, 0x40, 0x20, 0xB0);
-    func_8005D294_main(temp_v0);
-    func_8005FE90_main(temp_v0);
+    window->unk54 = 6;
+    window->unk4C = 6;
+    func_8005BEE0_main(winId, 0xD0);
+    func_8005C060_main(winId, 1, 0x40, 0xF0, 0xFF);
+    func_8005FBF8_main(winId, 0x40, 0x20, 0xB0);
+    func_8005D294_main(winId);
+    func_8005FE90_main(winId);
     func_8005F904_main();
-    return temp_v0;
+    return winId;
 }
 
+// Open a message window: widen it, then stretch it, then reveal the portrait.
 void func_80061388_main(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
@@ -2436,10 +2552,11 @@ void func_80061388_main(s16 winId) {
 
 extern u8 D_800D2008_main;
 
+// Reveal or wipe away the portrait with a growing circle.
 void func_800615B8_main(s16 winId, s32 open) {
     u8 *bufs[3];
     HuSprite *sprite;
-    TextWindow *win;
+    TextWindow *window;
     u8 *src;
     u8 *pal;
     u8 *dst;
@@ -2450,11 +2567,11 @@ void func_800615B8_main(s16 winId, s32 open) {
     s16 dx;
     s16 dy;
     s16 steps;
-    f32 r;
+    f32 radius;
 
-    win = &D_800CC69C_main[winId];
+    window = &D_800CC69C_main[winId];
     i = 0;
-    sprite = HuSprGet(win->unk_6C, win->unk274);
+    sprite = HuSprGet(window->unk_6C, window->unk274);
     src = sprite->unk_84->unk00->unk00;
     for (i = 0; i < 3; i++) {
         bufs[i] = HuMemAllocTag(0x640, 0x7918);
@@ -2475,13 +2592,13 @@ void func_800615B8_main(s16 winId, s32 open) {
     for (i = 1; i <= steps; i++) {
         pal = src;
         dst = bufs[D_800D2008_main];
-        r = HuSqrtf(1800.0f) * (1.0f - cosdf(90.0f / steps * i));
+        radius = HuSqrtf(1800.0f) * (1.0f - cosdf(90.0f / steps * i));
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 40; x++) {
                 if (open) {
                     dx = x - 10;
                     dy = y - 10;
-                    if (dx * dx + dy * dy < r * r) {
+                    if (dx * dx + dy * dy < radius * radius) {
                         *dst = (pal + y * 40)[x];
                     } else {
                         *dst = clear;
@@ -2489,7 +2606,7 @@ void func_800615B8_main(s16 winId, s32 open) {
                 } else {
                     dx = x - 30;
                     dy = y - 30;
-                    if (dx * dx + dy * dy < r * r) {
+                    if (dx * dx + dy * dy < radius * radius) {
                         *dst = clear;
                     } else {
                         *dst = (pal + y * 40)[x];
@@ -2507,36 +2624,38 @@ void func_800615B8_main(s16 winId, s32 open) {
     sprite->unk_84->unk00->unk00 = src;
 }
 
-void func_80061934_main(s16 winId, s16 arg1) {
-    s16 temp_v0;
-    TextWindow *temp_s0;
+// Change the portrait, wiping the old one out and the new one in.
+void func_80061934_main(s16 winId, s16 portrait) {
+    s16 slot;
+    TextWindow *window;
 
-    temp_s0 = &D_800CC69C_main[winId];
+    window = &D_800CC69C_main[winId];
     func_800600C0_main(winId, 1);
     func_800615B8_main(winId, 0);
-    func_8005B8F8_main(winId, temp_s0->unk274);
-    temp_v0 = func_8005B7B8_main(winId, D_800A25D0_main[arg1], 0x18 - temp_s0->unk48, 0x18 - temp_s0->unk4A, 0);
-    temp_s0->unk274 = temp_v0;
-    func_80054904_main(temp_s0->unk_6C, temp_v0, 0x18 - temp_s0->unk48, 0x18 - temp_s0->unk4A);
-    HuSprScaleSet(temp_s0->unk_6C, temp_s0->unk274, 1.0f, 1.0f);
+    func_8005B8F8_main(winId, window->unk274);
+    slot = func_8005B7B8_main(winId, D_800A25D0_main[portrait], 0x18 - window->unk48, 0x18 - window->unk4A, 0);
+    window->unk274 = slot;
+    func_80054904_main(window->unk_6C, slot, 0x18 - window->unk48, 0x18 - window->unk4A);
+    HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
     func_800615B8_main(winId, 1);
     func_800600C0_main(winId, 0);
 }
 
-void func_80061A5C_main(s16 arg0, s16 arg1) {
+// Close a message window. A non-zero second argument hides it without animation.
+void func_80061A5C_main(s16 winId, s16 instant) {
     s16 i;
 
-    if (arg1 == 0) {
-        func_8005D294_main(arg0);
+    if (instant == 0) {
+        func_8005D294_main(winId);
 
         for (i = 0; i < 5; i++) {
-            func_8005BB18_main(arg0, 1.0f, 1.0f - sindf(i * 18.0f));
+            func_8005BB18_main(winId, 1.0f, 1.0f - sindf(i * 18.0f));
             HuPrcVSleep();
         }
 
-        func_8005FE90_main(arg0);
+        func_8005FE90_main(winId);
         HuPrcVSleep();
         return;
     }
-    func_8005FE90_main(arg0);
+    func_8005FE90_main(winId);
 }

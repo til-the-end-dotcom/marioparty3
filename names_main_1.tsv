@@ -94,3 +94,96 @@ func_8001FBBC_main	Hu3DModelLightColorSet	First three light bytes, assumed color
 func_8001FBFC_main	Hu3DModelLightDirSet	Normalized direction times 120	likely
 func_8001FD08_main	Hu3DModelFaceFlagSet	Sets face bit 0x80; effect unknown	guess
 func_8001FDE8_main	Hu3DMotionClear	Sets motion to none	likely
+func_8005A6B0_main	HuWinInit	Starts the window system (MP4 HuWinInit)	sure
+func_8005A968_main	HuWinCreate	Opens a window (MP4 HuWinCreate)	sure
+func_8005B040_main	HuWinFrameDraw	Border of the background image	likely
+func_8005B238_main	HuWinFrameRound	Rounds the corners	likely
+func_8005B43C_main	HuWinMesSet	Starts a message (MP4 HuWinMesSet)	sure
+func_8005B5EC_main	HuWinStrLen	String length	sure
+func_8005B614_main	HuWinMesWidthGet	Width from the size measure	sure
+func_8005B63C_main	HuWinAttrChange	Clears and sets flags	sure
+func_8005B68C_main	HuWinAttrGet	Returns flags	sure
+func_8005B6BC_main	HuWinInsertMesSet	Insert strings (MP4 name)	sure
+func_8005B7B8_main	HuWinSprAdd	Adds an image	likely
+func_8005B8F8_main	HuWinSprKill	Removes an image	likely
+func_8005B974_main	HuWinChoiceSprAdd	Image that is a choice	likely
+func_8005BA28_main	HuWinGet	Returns the slot	sure
+func_8005BA54_main	HuWinSprIdGet	Returns unk_6E[slot]	sure
+func_8005BA90_main	HuWinPosSet	Moves a window (MP4 name)	sure
+func_8005BB18_main	HuWinScaleSet	Scales all sprites (MP4 name)	sure
+func_8005BBC0_main	HuWinFrameScaleSet	Scale without added images	likely
+func_8005BCA4_main	HuWinCenterPointSet	Sprite center points	likely
+func_8005BDA8_main	HuWinZRotSet	Rotation of member 0	sure
+func_8005BDFC_main	HuWinMesSpeedSet	Text speed (MP4 name)	sure
+func_8005BE30_main	HuWinPriSet	Priority (MP4 name)	sure
+func_8005BEE0_main	HuWinBGTPLvlSet	Background opacity (MP4 name)	sure
+func_8005BF70_main	HuWinMesTPLvlSet	Text opacity	likely
+func_8005C02C_main	HuWinMesColSet	Text color (MP4 name)	sure
+func_8005C060_main	HuWinMesPalSet	Palette entry (MP4 name)	sure
+func_8005C154_main	HuWinMesPalFirstSet	Palette entry 1	likely
+func_8005C190_main	HuWinMesProc	Prints characters	likely
+func_8005CC18_main	HuWinCursorAdvance	Cursor step	likely
+func_8005CC3C_main	HuWinCursorMove	Cursor step and wrap	likely
+func_8005CCF0_main	HuWinNewLine	New line	sure
+func_8005CD38_main	HuWinNewLineHalf	Short new line	likely
+func_8005CD84_main	HuWinPageClear	Clears the page	likely
+func_8005CE10_main	HuWinCursorReset	Resets cursor and choices	likely
+func_8005CEB0_main	HuWinArrowDispOn	Shows member 3	likely
+func_8005CF94_main	HuWinArrowDispOff	Hides member 3	likely
+func_8005CFE0_main	HuWinIconAdd	Inline icon	likely
+func_8005D294_main	HuWinMesClear	Page clear by id	likely
+func_8005D2D4_main	HuWinNoWaitSet	Sets flag 0x40000	likely
+func_8005D2FC_main	HuWinSizeIgnoreBreaks	Sets D_800CD2A4	likely
+func_8005D30C_main	HuWinCharDraw	Draws a glyph	sure
+func_8005D83C_main	HuWinCharErase	Clears a rectangle	sure
+func_8005DAA4_main	HuWinBufferGet	Text buffer	likely
+func_8005DC94_main	HuWinBufferFlip	Next of three buffers	likely
+func_8005DD14_main	HuWinBufferSync	Copy by id	likely
+func_8005DD54_main	HuWinBufferCopy	Copy previous buffer	likely
+func_8005DDDC_main	HuWinProc	Update process (MP4 HuWinProc)	sure
+func_8005E0C0_main	HuWinStatGet	Returns state (MP4 HuWinStatGet)	sure
+func_8005E1A8_main	HuWinTabSet	unk_35 is the tab width	likely
+func_8005E1D8_main	HuWinChoiceWait	Waits for a choice	sure
+func_8005E348_main	HuWinChoiceProc	Choice input	likely
+func_8005EEE4_main	HuWinCursorProc	Cursor animation	likely
+func_8005F364_main	HuWinKill	Closes a window (MP4 name)	sure
+func_8005F524_main	HuWinAllKill	Closes all (MP4 name)	sure
+func_8005F698_main	HuWinComKeyWait	Delayed scripted input (MP4 HuWinComKeyWait)	likely
+func_8005F744_main	HuWinComKeyGet	Scripted input for one frame	guess
+func_8005F784_main	HuWinComKeyAdd	Queue push	likely
+func_8005F7F4_main	HuWinComKeyRead	Queue pop	likely
+func_8005F904_main	HuWinComKeyReset	Queue reset (MP4 name)	likely
+func_8005F918_main	HuWinPadButtonGet	Buttons for unk21 ports	sure
+func_8005FA90_main	HuWinCharIndexGet	Two-byte lookup	likely
+func_8005FBA4_main	HuWinStrConvert	Two-byte string to indices	likely
+func_8005FBF8_main	HuWinBGColSet	Background color (MP4 name)	sure
+func_8005FE54_main	HuWinPadMaskSet	Low nibble of unk21	sure
+func_8005FE90_main	HuWinDispOff	Hides (MP4 name)	sure
+func_8005FFA8_main	HuWinDispOn	Shows (MP4 name)	sure
+func_800600C0_main	HuWinInputLockSet	Flag 0x10	likely
+func_8006010C_main	HuWinChoiceDisable	Existing comment and choice state 2	sure
+func_80060144_main	HuWinStub	Empty	sure
+func_8006014C_main	HuWinChoiceNoGet	Returns unk_31	sure
+func_80060174_main	HuWinStrStripBreaks	Removes newlines	sure
+func_800601BC_main	HuWinInsertMesSetStrip	Insert without breaks	likely
+func_8006022C_main	HuWinInsertMesSizeSet	Stores insert width	likely
+func_80060290_main	HuWinInsertMesSizeSetStrip	Same without breaks	likely
+func_8006034C_main	HuWinInsertMesColSet	unk_B2 color per insert	likely
+func_80060388_main	HuWinSizeTabSet	Tab width for measuring	likely
+func_80060394_main	HuWinMesMaxSizeGet	Size of messages (MP4 HuWinMesMaxSizeGet)	sure
+func_800604A8_main	HuWinMesRangeSizeGet	Size over an id range	likely
+func_800605A4_main	HuWinMesSizeCalc	Measures one message	sure
+func_80060848_main	HuWinSizeIgnoreBreaks2	Same as 8005D2FC	likely
+func_80060858_main	HuWinAdvanceButtonSet	unkA6	likely
+func_80060880_main	HuWinStyledCreate	Preset style window	likely
+func_80060C14_main	HuWinStyledOpen	Grow animation	likely
+func_80060DEC_main	HuWinStyledDispOn	Open without animation	likely
+func_80060EA8_main	HuWinStyledClose	Shrink animation	likely
+func_8006105C_main	HuWinStyledTPLvlSet	Image opacity	likely
+func_800610E0_main	HuWinStyledKill	Calls kill	sure
+func_80061100_main	HuWinStyledPriSet	Priority	likely
+func_80061188_main	HuWinPortraitCreate	Window with portrait from D_800A25D0	likely
+func_80061388_main	HuWinPortraitOpen	Open animation	likely
+func_800615B8_main	HuWinPortraitWipe	Circle wipe of the portrait	likely
+func_80061934_main	HuWinPortraitChange	Swaps the portrait	likely
+func_80061A5C_main	HuWinPortraitClose	Close animation	likely

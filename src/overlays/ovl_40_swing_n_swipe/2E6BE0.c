@@ -1,99 +1,88 @@
 #include "common.h"
+#include "swingNSwipe.h"
 
-void func_801059BC_swing_n_swipe(void);
+void swingNSwipe_Setup(void);
 
 extern u16 D_800D530C_main;
 
-void func_801066BC_swing_n_swipe(omObjData *obj);
+void swingNSwipe_Leave(omObjData *obj);
 
 s32 MotionModelRead(s32);
 
-void func_80106704_swing_n_swipe(void);
+void swingNSwipe_ExitWait(void);
 
-void func_80105CDC_swing_n_swipe(void);
-s16 func_8010B840_swing_n_swipe(s32 file, u16 attr, u16 pri, s16 x, s16 y);
-void func_80106764_swing_n_swipe(omObjData *obj);
-void func_80107CEC_swing_n_swipe(omObjData *obj);
-void func_8010A0E4_swing_n_swipe(omObjData *);
-void func_8010B100_swing_n_swipe(omObjData *obj);
-void func_80105EE0_swing_n_swipe(omObjData *);
-extern omObjData *D_8010C140_swing_n_swipe;
+void swingNSwipe_ComPlanInit(void);
+s16 swingNSwipe_SpriteCreate(s32 file, u16 attr, u16 pri, s16 x, s16 y);
+void swingNSwipe_PlayerCreate(omObjData *obj);
+void swingNSwipe_RunnersCreate(omObjData *obj);
+void swingNSwipe_BoxesCreate(omObjData *);
+void swingNSwipe_EffectsCreate(omObjData *obj);
+void swingNSwipe_MainStep(omObjData *);
+extern omObjData *swingNSwipe_PlayerObj;
 
 void MgPlayerMotionUpdate(omObjData *);
-extern s16 D_8010C144_swing_n_swipe;
-extern s16 D_8010C168_swing_n_swipe;
+extern s16 swingNSwipe_PlayerNo;
+extern s16 swingNSwipe_Walking;
 
-void func_80106AD0_swing_n_swipe(void);
-void func_80108158_swing_n_swipe(void);
-void func_8010A3FC_swing_n_swipe(void);
-extern s16 D_8010BD40_swing_n_swipe;
-extern s16 D_8010BD42_swing_n_swipe;
-extern s16 D_8010C13C_swing_n_swipe;
-extern u16 D_8010C15E_swing_n_swipe;
+void swingNSwipe_PlayerScriptUpdate(void);
+void swingNSwipe_RunnersEnter(void);
+void swingNSwipe_BoxesShow(void);
+extern s16 swingNSwipe_MainStepNo;
+extern s16 swingNSwipe_MainWait;
+extern s16 swingNSwipe_Result;
+extern u16 swingNSwipe_HitRunner;
 extern u16 D_800A11D0_main[];
 void GMesDurationSet(s16, s32);
-void func_80106154_swing_n_swipe(omObjData *obj);
-void func_80106290_swing_n_swipe(omObjData *obj);
-void func_801064A4_swing_n_swipe(omObjData *obj);
-void func_801092B4_swing_n_swipe(void);
-void func_801099E8_swing_n_swipe(void);
-void func_8010A994_swing_n_swipe(void);
-void func_8010AA3C_swing_n_swipe(void);
-extern s16 D_8010BD44_swing_n_swipe;
-extern s16 D_8010BD46_swing_n_swipe;
-extern s16 D_8010C146_swing_n_swipe;
-extern s16 D_8010C148_swing_n_swipe;
-extern s16 D_8010C154_swing_n_swipe;
+void swingNSwipe_MainIntro(omObjData *obj);
+void swingNSwipe_MainPlay(omObjData *obj);
+void swingNSwipe_MainResult(omObjData *obj);
+void swingNSwipe_RunnersEscape(void);
+void swingNSwipe_RunnersLineUp(void);
+void swingNSwipe_BoxFall(void);
+void swingNSwipe_BoxOpen(void);
+extern s16 swingNSwipe_IntroStep;
+extern s16 swingNSwipe_IntroWait;
+extern s16 swingNSwipe_PlayerScript;
+extern s16 swingNSwipe_RunnerState;
+extern s16 swingNSwipe_BoxState;
 
-void func_8010B23C_swing_n_swipe(omObjData *);
-s16 func_8010B8EC_swing_n_swipe(s32 id);
-extern u16 D_8010C1C0_swing_n_swipe[];
-extern u16 D_8010C1CC_swing_n_swipe[];
-extern s16 D_8010C1D0_swing_n_swipe[];
+void swingNSwipe_EffectsUpdate(omObjData *);
+s16 swingNSwipe_MotionLoad(s32 id);
+extern u16 swingNSwipe_Smoke[];
+extern u16 swingNSwipe_Effect[];
+extern s16 swingNSwipe_EffectMotion[];
 
-typedef struct SwingBallSlot {
-    /* 0x00 */ s16 model;
-    /* 0x02 */ s16 unk02;
-    /* 0x04 */ s16 shadow;
-    /* 0x06 */ s16 unk06;
-} SwingBallSlot;
-typedef struct SwingPost {
-    /* 0x00 */ s16 model;
-    /* 0x02 */ s16 unk02;
-} SwingPost;
-extern SwingPost D_8010C170_swing_n_swipe[];
-extern SwingBallSlot D_8010C190_swing_n_swipe[];
+extern SwingNSwipeRunner swingNSwipe_Runner[];
+extern SwingNSwipeBox swingNSwipe_Box[];
 s32 MgPlayerMotionSet(omObjData *, u16);
 
-typedef struct SwingSpr24 {
-    /* 0x00 */ u16 model;
-    /* 0x02 */ char unk02[0x22];
-} SwingSpr24; // sizeof 0x24
 extern SwingSpr24 *D_800CBB60_main;
 extern u16 D_800A11D0_main[];
-extern Vec D_8010BE58_swing_n_swipe[];
-extern s32 D_8010BE94_swing_n_swipe[];
-extern SwingPost D_8010C1B8_swing_n_swipe;
+extern Vec swingNSwipe_BoxPos[];
+extern s32 swingNSwipe_AmountSpriteFile[];
+extern SwingNSwipeRunner swingNSwipe_Sparkle;
 s16 SprModelRead(s32 arg0, s32 arg1, s32 arg2);
 void HuParticleFlagSet(s16, s32, s32);
-void func_8010B01C_swing_n_swipe(omObjData *obj);
+void swingNSwipe_BoxShadowsUpdate(omObjData *obj);
 
-extern s16 D_8010BDBC_swing_n_swipe[];
+extern s16 swingNSwipe_RunnerMotionShown[];
 
-void func_801059A0_swing_n_swipe(void) {
-    func_801059BC_swing_n_swipe();
+// Set up the overlay.
+void swingNSwipe_Init(void) {
+    swingNSwipe_Setup();
 }
 
 typedef struct SwingIdTbl {
     s16 v[4];
 } SwingIdTbl;
-extern SwingIdTbl D_8010BEF0_swing_n_swipe;
+extern SwingIdTbl swingNSwipe_PlayerTbl;
 s32 omCameraViewAdd(void);
-void func_80105C08_swing_n_swipe(omObjData *obj);
-void func_8010673C_swing_n_swipe(omObjData *arg0);
+void swingNSwipe_Start(omObjData *obj);
+void swingNSwipe_QuitCheck(omObjData *arg0);
 
-void func_801059BC_swing_n_swipe(void) {
-    SwingIdTbl tbl = D_8010BEF0_swing_n_swipe;
+// Set up objects, the view and the camera, and pick the player.
+void swingNSwipe_Setup(void) {
+    SwingIdTbl tbl = swingNSwipe_PlayerTbl;
     s32 cam;
     s16 i;
 
@@ -119,19 +108,20 @@ void func_801059BC_swing_n_swipe(void) {
             break;
         }
     }
-    D_8010C144_swing_n_swipe = (i < 4) ? tbl.v[i] : tbl.v[0];
-    omAddObj(1000, 0, 0, -1, func_80105C08_swing_n_swipe);
-    omAddObj(2000, 0, 0, -1, func_8010673C_swing_n_swipe);
+    swingNSwipe_PlayerNo = (i < 4) ? tbl.v[i] : tbl.v[0];
+    omAddObj(1000, 0, 0, -1, swingNSwipe_Start);
+    omAddObj(2000, 0, 0, -1, swingNSwipe_QuitCheck);
 }
 
-void func_80105C08_swing_n_swipe(omObjData *obj) {
-    func_80105CDC_swing_n_swipe();
-    func_8010B840_swing_n_swipe(0x610000, 0x4000, 10, 160, 120);
-    D_8010C140_swing_n_swipe = omAddObj(10, 20, 20, -1, func_80106764_swing_n_swipe);
-    omAddObj(20, 20, 20, -1, func_80107CEC_swing_n_swipe);
-    omAddObj(30, 20, 20, -1, func_8010A0E4_swing_n_swipe);
-    omAddObj(40, 20, 20, -1, func_8010B100_swing_n_swipe);
-    obj->func = func_80105EE0_swing_n_swipe;
+// Create the background picture and the main objects.
+void swingNSwipe_Start(omObjData *obj) {
+    swingNSwipe_ComPlanInit();
+    swingNSwipe_SpriteCreate(0x610000, 0x4000, 10, 160, 120);
+    swingNSwipe_PlayerObj = omAddObj(10, 20, 20, -1, swingNSwipe_PlayerCreate);
+    omAddObj(20, 20, 20, -1, swingNSwipe_RunnersCreate);
+    omAddObj(30, 20, 20, -1, swingNSwipe_BoxesCreate);
+    omAddObj(40, 20, 20, -1, swingNSwipe_EffectsCreate);
+    obj->func = swingNSwipe_MainStep;
 }
 
 typedef struct SwingCpuSpeed {
@@ -141,23 +131,24 @@ typedef struct SwingCpuAim {
     f32 v[4];
 } SwingCpuAim;
 extern u16 D_800A11DC_main[5];
-extern SwingCpuSpeed D_8010BEF8_swing_n_swipe;
-extern SwingCpuAim D_8010BF00_swing_n_swipe;
-extern s16 D_8010C13C_swing_n_swipe;
-extern s16 D_8010C160_swing_n_swipe;
-extern s16 D_8010C162_swing_n_swipe;
-extern s16 D_8010C164_swing_n_swipe;
+extern SwingCpuSpeed swingNSwipe_ComIntervalTbl;
+extern SwingCpuAim swingNSwipe_ComSpeedTbl;
+extern s16 swingNSwipe_Result;
+extern s16 swingNSwipe_ComTarget;
+extern s16 swingNSwipe_ComInterval;
+extern s16 swingNSwipe_ComSpeed;
 
-void func_80105CDC_swing_n_swipe(void) {
+// Computer player: pick which runner to go for and how well to chase it.
+void swingNSwipe_ComPlanInit(void) {
     s16 odds[5];
-    SwingCpuSpeed speed = D_8010BEF8_swing_n_swipe;
-    SwingCpuAim aim = D_8010BF00_swing_n_swipe;
+    SwingCpuSpeed speed = swingNSwipe_ComIntervalTbl;
+    SwingCpuAim aim = swingNSwipe_ComSpeedTbl;
     s16 i;
     s16 roll;
 
-    D_8010C13C_swing_n_swipe = 1;
-    GwPlayer[D_8010C144_swing_n_swipe].bonusCoin = -1;
-    if (!(GwPlayer[D_8010C144_swing_n_swipe].stat & 1)) {
+    swingNSwipe_Result = 1;
+    GwPlayer[swingNSwipe_PlayerNo].bonusCoin = -1;
+    if (!(GwPlayer[swingNSwipe_PlayerNo].stat & 1)) {
         return;
     }
     odds[0] = D_800A11DC_main[0];
@@ -176,246 +167,254 @@ void func_80105CDC_swing_n_swipe(void) {
     if (i >= 4) {
         i = 4;
     }
-    D_8010C160_swing_n_swipe = i;
-    D_8010C162_swing_n_swipe = speed.v[GwPlayer[D_8010C144_swing_n_swipe].cpu_difficulty];
-    D_8010C164_swing_n_swipe = aim.v[GwPlayer[D_8010C144_swing_n_swipe].cpu_difficulty];
+    swingNSwipe_ComTarget = i;
+    swingNSwipe_ComInterval = speed.v[GwPlayer[swingNSwipe_PlayerNo].cpu_difficulty];
+    swingNSwipe_ComSpeed = aim.v[GwPlayer[swingNSwipe_PlayerNo].cpu_difficulty];
 }
 
-void func_80105EE0_swing_n_swipe(omObjData *obj) {
-    switch (D_8010BD40_swing_n_swipe) {
+// Go through the start, play, finish and result steps.
+void swingNSwipe_MainStep(omObjData *obj) {
+    switch (swingNSwipe_MainStepNo) {
         case 0:
             WipeCreateIn(0xFF, 16);
-            D_8010BD40_swing_n_swipe++;
+            swingNSwipe_MainStepNo++;
             break;
         case 1:
-            obj->func = func_80106154_swing_n_swipe;
-            D_8010BD40_swing_n_swipe++;
+            obj->func = swingNSwipe_MainIntro;
+            swingNSwipe_MainStepNo++;
             break;
         case 2:
-            if (++D_8010BD42_swing_n_swipe == 1) {
+            if (++swingNSwipe_MainWait == 1) {
                 GMesCreate(8);
             } else if (GMesStatGet() == 0) {
-                D_8010BD42_swing_n_swipe = 0;
-                D_8010BD40_swing_n_swipe++;
+                swingNSwipe_MainWait = 0;
+                swingNSwipe_MainStepNo++;
             }
             break;
         case 3:
-            obj->func = func_80106290_swing_n_swipe;
-            D_8010BD40_swing_n_swipe++;
+            obj->func = swingNSwipe_MainPlay;
+            swingNSwipe_MainStepNo++;
             break;
         case 4:
-            if (++D_8010BD42_swing_n_swipe == 1) {
+            if (++swingNSwipe_MainWait == 1) {
                 GMesCreate(0x13);
                 HuAudSeqFadeOut(120);
             } else if (GMesStatGet() == 0) {
-                D_8010BD42_swing_n_swipe = 0;
-                D_8010BD40_swing_n_swipe++;
+                swingNSwipe_MainWait = 0;
+                swingNSwipe_MainStepNo++;
             }
             break;
         case 5:
-            obj->func = func_801064A4_swing_n_swipe;
-            D_8010BD40_swing_n_swipe++;
+            obj->func = swingNSwipe_MainResult;
+            swingNSwipe_MainStepNo++;
             break;
         case 6:
-            if (++D_8010BD42_swing_n_swipe == 1) {
-                switch (D_8010C13C_swing_n_swipe) {
+            if (++swingNSwipe_MainWait == 1) {
+                switch (swingNSwipe_Result) {
                     case 0:
                         HuAudSeqPlay(0x68);
                         GMesDurationSet(GMesCreate(0x24), 120);
-                        GwPlayer[D_8010C144_swing_n_swipe].bonusCoin = D_800A11D0_main[(s16)D_8010C15E_swing_n_swipe];
+                        GwPlayer[swingNSwipe_PlayerNo].bonusCoin = D_800A11D0_main[(s16)swingNSwipe_HitRunner];
                         break;
                     case 1:
                         HuAudSeqPlay(0x6B);
                         GMesDurationSet(GMesCreate(0x1D), 120);
-                        GwPlayer[D_8010C144_swing_n_swipe].bonusCoin = -1;
+                        GwPlayer[swingNSwipe_PlayerNo].bonusCoin = -1;
                         break;
                 }
-            } else if (D_8010BD42_swing_n_swipe >= 135) {
-                D_8010BD42_swing_n_swipe = 0;
-                D_8010BD40_swing_n_swipe++;
+            } else if (swingNSwipe_MainWait >= 135) {
+                swingNSwipe_MainWait = 0;
+                swingNSwipe_MainStepNo++;
             }
             break;
         case 7:
-            obj->func = func_801066BC_swing_n_swipe;
+            obj->func = swingNSwipe_Leave;
             break;
     }
-    func_801092B4_swing_n_swipe();
-    func_801099E8_swing_n_swipe();
-    func_8010A994_swing_n_swipe();
-    func_8010AA3C_swing_n_swipe();
+    swingNSwipe_RunnersEscape();
+    swingNSwipe_RunnersLineUp();
+    swingNSwipe_BoxFall();
+    swingNSwipe_BoxOpen();
 }
 
-void func_80106154_swing_n_swipe(omObjData *obj) {
-    switch (D_8010BD44_swing_n_swipe) {
+// Show the boxes, then bring in the player and the runners.
+void swingNSwipe_MainIntro(omObjData *obj) {
+    switch (swingNSwipe_IntroStep) {
         case 0:
             if (WipeStatGet() == 1) {
                 return;
             }
             HuAudSeqPlay(0x44);
-            D_8010BD44_swing_n_swipe++;
+            swingNSwipe_IntroStep++;
             break;
         case 1:
-            D_8010C154_swing_n_swipe = 1;
-            if (D_8010BD46_swing_n_swipe++ >= 30) {
-                D_8010BD46_swing_n_swipe = 0;
-                D_8010BD44_swing_n_swipe++;
+            swingNSwipe_BoxState = 1;
+            if (swingNSwipe_IntroWait++ >= 30) {
+                swingNSwipe_IntroWait = 0;
+                swingNSwipe_IntroStep++;
             }
             break;
         case 2:
-            D_8010C148_swing_n_swipe = 1;
-            D_8010BD44_swing_n_swipe++;
+            swingNSwipe_RunnerState = 1;
+            swingNSwipe_IntroStep++;
             break;
         case 3:
-            if (D_8010BD46_swing_n_swipe++ >= 60) {
-                D_8010BD46_swing_n_swipe = 0;
-                D_8010BD44_swing_n_swipe++;
+            if (swingNSwipe_IntroWait++ >= 60) {
+                swingNSwipe_IntroWait = 0;
+                swingNSwipe_IntroStep++;
             }
             break;
         case 4:
-            D_8010C146_swing_n_swipe = 1;
-            D_8010BD44_swing_n_swipe++;
+            swingNSwipe_PlayerScript = 1;
+            swingNSwipe_IntroStep++;
             break;
         case 5:
-            if (D_8010C146_swing_n_swipe == 0) {
-                obj->func = func_80105EE0_swing_n_swipe;
+            if (swingNSwipe_PlayerScript == 0) {
+                obj->func = swingNSwipe_MainStep;
             }
             break;
     }
-    func_80106AD0_swing_n_swipe();
-    func_80108158_swing_n_swipe();
-    func_8010A3FC_swing_n_swipe();
+    swingNSwipe_PlayerScriptUpdate();
+    swingNSwipe_RunnersEnter();
+    swingNSwipe_BoxesShow();
 }
 
-extern s16 D_8010BD48_swing_n_swipe;
-extern s16 D_8010C14A_swing_n_swipe[5];
-extern s16 D_8010C156_swing_n_swipe;
-extern s16 D_8010C15A_swing_n_swipe;
-void func_801072D0_swing_n_swipe(void);
-void func_8010897C_swing_n_swipe(void);
-void func_801092B4_swing_n_swipe(void);
-void func_801099E8_swing_n_swipe(void);
-void func_8010A780_swing_n_swipe(void);
+extern s16 swingNSwipe_Timer;
+extern s16 swingNSwipe_RunnerMotion[5];
+extern s16 swingNSwipe_SmokeState;
+extern s16 swingNSwipe_DustState;
+void swingNSwipe_PlayerControl(void);
+void swingNSwipe_RunnersWander(void);
+void swingNSwipe_RunnersEscape(void);
+void swingNSwipe_RunnersLineUp(void);
+void swingNSwipe_BoxesFollow(void);
 
-void func_80106290_swing_n_swipe(omObjData *obj) {
+// Run the 10 second timer and the chase.
+void swingNSwipe_MainPlay(omObjData *obj) {
     s16 i;
 
-    D_8010BD48_swing_n_swipe--;
-    if (D_8010BD48_swing_n_swipe == 300) {
-        D_8010C148_swing_n_swipe = 2;
+    swingNSwipe_Timer--;
+    if (swingNSwipe_Timer == 300) {
+        swingNSwipe_RunnerState = 2;
         GMesCreate(0x1A, 10, 160, 56);
-    } else if (D_8010BD48_swing_n_swipe >= 0) {
-        GMesTimerValueSet((D_8010BD48_swing_n_swipe + 29) / 30);
-        func_801072D0_swing_n_swipe();
-        func_8010897C_swing_n_swipe();
+    } else if (swingNSwipe_Timer >= 0) {
+        GMesTimerValueSet((swingNSwipe_Timer + 29) / 30);
+        swingNSwipe_PlayerControl();
+        swingNSwipe_RunnersWander();
     } else {
-        D_8010C13C_swing_n_swipe = 1;
+        swingNSwipe_Result = 1;
         GMesTimerEnd();
-        D_8010C156_swing_n_swipe = 1;
-        D_8010C15A_swing_n_swipe = 1;
-        D_8010C146_swing_n_swipe = 0;
-        D_8010C148_swing_n_swipe = 0;
-        HmfModelData[D_8010C140_swing_n_swipe->model[0]].unk06 = 0xFF;
-        MgPlayerMotionSet(D_8010C140_swing_n_swipe, 0);
+        swingNSwipe_SmokeState = 1;
+        swingNSwipe_DustState = 1;
+        swingNSwipe_PlayerScript = 0;
+        swingNSwipe_RunnerState = 0;
+        HmfModelData[swingNSwipe_PlayerObj->model[0]].unk06 = 0xFF;
+        MgPlayerMotionSet(swingNSwipe_PlayerObj, 0);
         for (i = 0; i < 5; i++) {
-            D_8010C14A_swing_n_swipe[i] = 0;
+            swingNSwipe_RunnerMotion[i] = 0;
         }
-        obj->func = func_80105EE0_swing_n_swipe;
+        obj->func = swingNSwipe_MainStep;
     }
-    if (D_8010C13C_swing_n_swipe == 0) {
-        D_8010C13C_swing_n_swipe = 0;
+    if (swingNSwipe_Result == 0) {
+        swingNSwipe_Result = 0;
         GMesTimerEnd();
-        D_8010C156_swing_n_swipe = 1;
-        D_8010C146_swing_n_swipe = 0;
-        D_8010C148_swing_n_swipe = 4;
+        swingNSwipe_SmokeState = 1;
+        swingNSwipe_PlayerScript = 0;
+        swingNSwipe_RunnerState = 4;
         for (i = 0; i < 5; i++) {
-            D_8010C14A_swing_n_swipe[i] = 0;
+            swingNSwipe_RunnerMotion[i] = 0;
         }
-        obj->func = func_80105EE0_swing_n_swipe;
+        obj->func = swingNSwipe_MainStep;
     }
-    func_801092B4_swing_n_swipe();
-    func_801099E8_swing_n_swipe();
-    func_8010A780_swing_n_swipe();
+    swingNSwipe_RunnersEscape();
+    swingNSwipe_RunnersLineUp();
+    swingNSwipe_BoxesFollow();
 }
 
 extern s32 D_800A178C_main[][6];
-extern s16 D_8010BD4A_swing_n_swipe;
-extern s16 D_8010BD4C_swing_n_swipe;
-void func_8010AA3C_swing_n_swipe(void);
+extern s16 swingNSwipe_ResultStep;
+extern s16 swingNSwipe_ResultWait;
+void swingNSwipe_BoxOpen(void);
 
-void func_801064A4_swing_n_swipe(omObjData *obj) {
+// Show the hit runner's box, or line the runners up.
+void swingNSwipe_MainResult(omObjData *obj) {
     s16 i;
 
-    switch (D_8010BD4A_swing_n_swipe) {
+    switch (swingNSwipe_ResultStep) {
         case 0:
-            if (D_8010C13C_swing_n_swipe == 0) {
-                D_8010C154_swing_n_swipe = 4;
-            } else if (D_8010C13C_swing_n_swipe == 1) {
-                D_8010C146_swing_n_swipe = 3;
-                D_8010C148_swing_n_swipe = 3;
+            if (swingNSwipe_Result == 0) {
+                swingNSwipe_BoxState = 4;
+            } else if (swingNSwipe_Result == 1) {
+                swingNSwipe_PlayerScript = 3;
+                swingNSwipe_RunnerState = 3;
             }
-            D_8010BD4A_swing_n_swipe++;
+            swingNSwipe_ResultStep++;
             break;
         case 1:
-            if (D_8010BD4C_swing_n_swipe++ >= 90) {
-                D_8010BD4A_swing_n_swipe++;
+            if (swingNSwipe_ResultWait++ >= 90) {
+                swingNSwipe_ResultStep++;
             }
             break;
         case 2:
-            if (D_8010C13C_swing_n_swipe == 0) {
-                MgPlayerMotionSet(D_8010C140_swing_n_swipe, 6);
-                CharVoicePlay(D_800A178C_main[GwPlayer[D_8010C144_swing_n_swipe].chr][0] | 0x35);
-            } else if (D_8010C13C_swing_n_swipe == 1) {
+            if (swingNSwipe_Result == 0) {
+                MgPlayerMotionSet(swingNSwipe_PlayerObj, 6);
+                CharVoicePlay(D_800A178C_main[GwPlayer[swingNSwipe_PlayerNo].chr][0] | 0x35);
+            } else if (swingNSwipe_Result == 1) {
                 HuAudFXPlay(0x4F6);
-                MgPlayerMotionSet(D_8010C140_swing_n_swipe, 7);
-                CharVoicePlay(D_800A178C_main[GwPlayer[D_8010C144_swing_n_swipe].chr][0] | 0x38);
+                MgPlayerMotionSet(swingNSwipe_PlayerObj, 7);
+                CharVoicePlay(D_800A178C_main[GwPlayer[swingNSwipe_PlayerNo].chr][0] | 0x38);
                 for (i = 0; i < 5; i++) {
-                    D_8010C14A_swing_n_swipe[i] = 4;
+                    swingNSwipe_RunnerMotion[i] = 4;
                 }
             }
-            obj->func = func_80105EE0_swing_n_swipe;
+            obj->func = swingNSwipe_MainStep;
             break;
     }
-    func_80106AD0_swing_n_swipe();
-    func_801092B4_swing_n_swipe();
-    func_801099E8_swing_n_swipe();
-    func_8010AA3C_swing_n_swipe();
+    swingNSwipe_PlayerScriptUpdate();
+    swingNSwipe_RunnersEscape();
+    swingNSwipe_RunnersLineUp();
+    swingNSwipe_BoxOpen();
 }
 
-void func_801066BC_swing_n_swipe(omObjData *obj) {
+// Fade out.
+void swingNSwipe_Leave(omObjData *obj) {
     WipeCreateOut(0, 16);
     HuAudSeqFadeOut(30);
     HuAudFXFadeOutAll(30);
-    obj->func = (void *)func_80106704_swing_n_swipe;
+    obj->func = (void *)swingNSwipe_ExitWait;
 }
 
-void func_80106704_swing_n_swipe(void) {
+// Leave once the screen has faded out.
+void swingNSwipe_ExitWait(void) {
     if (WipeStatGet() != 1) {
         osViBlack(0U);
         omOvlReturnEx(1);
     }
 }
 
-void func_8010673C_swing_n_swipe(omObjData *arg0) {
+// Leave early when asked to.
+void swingNSwipe_QuitCheck(omObjData *arg0) {
     if (D_800D530C_main == 1) {
-        arg0->func = func_801066BC_swing_n_swipe;
+        arg0->func = swingNSwipe_Leave;
     }
 }
 
-extern u16 D_8010C166_swing_n_swipe;
+extern u16 swingNSwipe_HammerModel;
 void Hu3DModelHookSet(s16, s16, char *);
-void func_801069CC_swing_n_swipe(omObjData *obj);
+void swingNSwipe_PlayerUpdate(omObjData *obj);
 
-void func_80106764_swing_n_swipe(omObjData *obj) {
+// Load the player's character, shadow and hammer.
+void swingNSwipe_PlayerCreate(omObjData *obj) {
     s32 chr;
     u16 m;
     s32 m0;
     s32 m1;
 
     MgPhysicsInit();
-    chr = GwPlayer[D_8010C144_swing_n_swipe].chr;
+    chr = GwPlayer[swingNSwipe_PlayerNo].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
-    MgPlayerCreate(obj, m0, m1, (u16)D_8010C144_swing_n_swipe, 0x2B9, 0x2B9);
+    MgPlayerCreate(obj, m0, m1, (u16)swingNSwipe_PlayerNo, 0x2B9, 0x2B9);
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
     MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
     MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
@@ -429,78 +428,80 @@ void func_80106764_swing_n_swipe(omObjData *obj) {
     obj->model[1] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], 1.5f, 1.0f, 1.5f);
-    D_8010C166_swing_n_swipe = m = ModelRead3(0x610002, 0x2B9);
+    swingNSwipe_HammerModel = m = ModelRead3(0x610002, 0x2B9);
     Hu3DModelAttrChange(m, 0x4000, 0x4000);
-    Hu3DModelHookSet(D_8010C166_swing_n_swipe, obj->model[0], "item_hook");
-    obj->func = func_801069CC_swing_n_swipe;
+    Hu3DModelHookSet(swingNSwipe_HammerModel, obj->model[0], "item_hook");
+    obj->func = swingNSwipe_PlayerUpdate;
 }
 
-void func_801069CC_swing_n_swipe(omObjData *obj) {
+// Per-frame player update.
+void swingNSwipe_PlayerUpdate(omObjData *obj) {
     f32 scale = 1.5f - obj->trans.y * 0.003f;
 
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
-    if (D_8010C168_swing_n_swipe == 1 && HmfModelData[obj->model[0]].unk40 == 0.0f) {
-        CharFXPlay(0x1F, GwPlayer[D_8010C144_swing_n_swipe].chr);
+    if (swingNSwipe_Walking == 1 && HmfModelData[obj->model[0]].unk40 == 0.0f) {
+        CharFXPlay(0x1F, GwPlayer[swingNSwipe_PlayerNo].chr);
     }
     MgPlayerMotionUpdate(obj);
 }
 
 void Hu3DMotionOverlaySet(s16, s16, s32);
 
-s16 func_8010B920_swing_n_swipe(void);
-extern s16 D_8010BD4E_swing_n_swipe;
-extern s16 D_8010BD50_swing_n_swipe;
-extern s16 D_8010BD52_swing_n_swipe;
-extern s16 D_8010BD54_swing_n_swipe;
-extern f32 D_8010BD58_swing_n_swipe;
-extern f32 D_8010C090_swing_n_swipe;
-extern f32 D_8010C094_swing_n_swipe;
-extern Vec D_8010C098_swing_n_swipe;
+s16 swingNSwipe_RunnerInFrontCheck(void);
+extern s16 swingNSwipe_ScriptStep;
+extern s16 swingNSwipe_ScriptWait;
+extern s16 swingNSwipe_ReturnTime;
+extern s16 swingNSwipe_Hopping;
+extern f32 swingNSwipe_HopSpeed;
+extern f32 swingNSwipe_PrevX;
+extern f32 swingNSwipe_PrevZ;
+extern Vec swingNSwipe_ReturnStart;
 f32 atan2df(f32, f32);
 
-void func_80106AD0_swing_n_swipe(void) {
-    omObjData *obj = D_8010C140_swing_n_swipe;
+// Walk the player in, and back to the middle after a hit.
+void swingNSwipe_PlayerScriptUpdate(void) {
+    omObjData *obj = swingNSwipe_PlayerObj;
 
-    if (D_8010C146_swing_n_swipe == 0) {
-        D_8010BD52_swing_n_swipe = 0;
-        D_8010BD50_swing_n_swipe = 0;
-        D_8010BD4E_swing_n_swipe = 0;
+    if (swingNSwipe_PlayerScript == 0) {
+        swingNSwipe_ReturnTime = 0;
+        swingNSwipe_ScriptWait = 0;
+        swingNSwipe_ScriptStep = 0;
     }
-    if (D_8010C146_swing_n_swipe == 1) {
-        switch (D_8010BD4E_swing_n_swipe) {
+    if (swingNSwipe_PlayerScript == 1) {
+        switch (swingNSwipe_ScriptStep) {
             case 0:
                 obj->trans.z = 1500.0f;
                 obj->rot.y = 180.0f;
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
                 MgPlayerMotionSet(obj, 1);
-                D_8010BD4E_swing_n_swipe++;
+                swingNSwipe_ScriptStep++;
                 break;
             case 1:
-                D_8010C168_swing_n_swipe = 1;
+                swingNSwipe_Walking = 1;
                 obj->trans.z -= 13.5f;
                 if (obj->trans.z <= 550.0f) {
                     obj->trans.z = 550.0f;
-                    D_8010BD4E_swing_n_swipe++;
+                    swingNSwipe_ScriptStep++;
                 }
                 break;
             case 2:
                 obj->rot.y -= 13.5f;
                 if (obj->rot.y <= 0.0f) {
                     obj->rot.y = 0.0f;
-                    D_8010BD4E_swing_n_swipe++;
+                    swingNSwipe_ScriptStep++;
                 }
                 break;
             case 3:
-                D_8010C168_swing_n_swipe = 0;
+                swingNSwipe_Walking = 0;
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
                 MgPlayerMotionSet(obj, 0);
-                D_8010BD4E_swing_n_swipe++;
+                swingNSwipe_ScriptStep++;
                 break;
             case 4:
-                if (D_8010BD50_swing_n_swipe++ >= 10) {
-                    D_8010BD50_swing_n_swipe = 0;
-                    D_8010BD4E_swing_n_swipe++;
+                if (swingNSwipe_ScriptWait++ >= 10) {
+                    swingNSwipe_ScriptWait = 0;
+                    swingNSwipe_ScriptStep++;
                 }
                 break;
             case 5:
@@ -508,75 +509,75 @@ void func_80106AD0_swing_n_swipe(void) {
                 HuAudFXPlay(0x4F8);
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[5], 0);
                 MgPlayerMotionSet(obj, 5);
-                D_8010BD4E_swing_n_swipe++;
+                swingNSwipe_ScriptStep++;
                 break;
             case 6:
             case 9:
-                if (D_8010BD50_swing_n_swipe++ >= 10) {
-                    D_8010BD50_swing_n_swipe = 0;
-                    D_8010BD4E_swing_n_swipe++;
+                if (swingNSwipe_ScriptWait++ >= 10) {
+                    swingNSwipe_ScriptWait = 0;
+                    swingNSwipe_ScriptStep++;
                 }
                 break;
             case 7:
             case 10:
                 if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
-                    D_8010BD4E_swing_n_swipe++;
+                    swingNSwipe_ScriptStep++;
                 }
                 break;
             case 11:
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
                 MgPlayerMotionSet(obj, 0);
-                D_8010BD50_swing_n_swipe = 0;
-                D_8010BD4E_swing_n_swipe = 0;
-                D_8010C146_swing_n_swipe = 0;
+                swingNSwipe_ScriptWait = 0;
+                swingNSwipe_ScriptStep = 0;
+                swingNSwipe_PlayerScript = 0;
                 break;
         }
     }
-    if (D_8010C146_swing_n_swipe == 3) {
-        switch (D_8010BD4E_swing_n_swipe) {
+    if (swingNSwipe_PlayerScript == 3) {
+        switch (swingNSwipe_ScriptStep) {
             case 0:
-                D_8010C098_swing_n_swipe.x = obj->trans.x;
-                D_8010C098_swing_n_swipe.z = obj->trans.z;
-                D_8010BD52_swing_n_swipe = 1;
-                D_8010BD58_swing_n_swipe = -1.47f;
+                swingNSwipe_ReturnStart.x = obj->trans.x;
+                swingNSwipe_ReturnStart.z = obj->trans.z;
+                swingNSwipe_ReturnTime = 1;
+                swingNSwipe_HopSpeed = -1.47f;
                 HmfModelData[obj->model[0]].unk06 = 0xFF;
                 MgPlayerMotionSet(obj, 1);
-                D_8010BD4E_swing_n_swipe++;
+                swingNSwipe_ScriptStep++;
                 break;
             case 1:
-                if (D_8010BD54_swing_n_swipe == 0) {
-                    D_8010C168_swing_n_swipe = 1;
-                    if (func_8010B920_swing_n_swipe() == 1) {
-                        D_8010BD54_swing_n_swipe = 1;
+                if (swingNSwipe_Hopping == 0) {
+                    swingNSwipe_Walking = 1;
+                    if (swingNSwipe_RunnerInFrontCheck() == 1) {
+                        swingNSwipe_Hopping = 1;
                         MgPlayerMotionSet(obj, 3);
-                        CharFXPlay(0x3A, GwPlayer[D_8010C144_swing_n_swipe].chr);
-                        D_8010C168_swing_n_swipe = 0;
+                        CharFXPlay(0x3A, GwPlayer[swingNSwipe_PlayerNo].chr);
+                        swingNSwipe_Walking = 0;
                         return;
                     }
                 }
-                if (D_8010BD54_swing_n_swipe == 1) {
-                    obj->trans.y += D_8010BD58_swing_n_swipe * D_8010BD58_swing_n_swipe * ((D_8010BD58_swing_n_swipe >= 0.0f) ? -17.0f : 17.0f);
-                    if (D_8010BD58_swing_n_swipe >= 1.7f) {
-                        D_8010BD58_swing_n_swipe = 1.7f;
+                if (swingNSwipe_Hopping == 1) {
+                    obj->trans.y += swingNSwipe_HopSpeed * swingNSwipe_HopSpeed * ((swingNSwipe_HopSpeed >= 0.0f) ? -17.0f : 17.0f);
+                    if (swingNSwipe_HopSpeed >= 1.7f) {
+                        swingNSwipe_HopSpeed = 1.7f;
                     } else {
-                        D_8010BD58_swing_n_swipe += 0.11f;
+                        swingNSwipe_HopSpeed += 0.11f;
                     }
-                    if (D_8010BD58_swing_n_swipe >= 0.0f && obj->trans.y < 0.0f) {
+                    if (swingNSwipe_HopSpeed >= 0.0f && obj->trans.y < 0.0f) {
                         obj->trans.y = 0.0f;
-                        D_8010BD58_swing_n_swipe = -1.47f;
-                        D_8010C168_swing_n_swipe = 1;
-                        D_8010BD54_swing_n_swipe = 0;
-                        CharFXPlay(0x31, GwPlayer[D_8010C144_swing_n_swipe].chr);
+                        swingNSwipe_HopSpeed = -1.47f;
+                        swingNSwipe_Walking = 1;
+                        swingNSwipe_Hopping = 0;
+                        CharFXPlay(0x31, GwPlayer[swingNSwipe_PlayerNo].chr);
                         MgPlayerMotionSet(obj, 1);
                     }
                 }
-                D_8010C090_swing_n_swipe = obj->trans.x;
-                D_8010C094_swing_n_swipe = obj->trans.z;
-                obj->trans.x = D_8010C098_swing_n_swipe.x - sindf(D_8010BD52_swing_n_swipe * 1.5f) * D_8010C098_swing_n_swipe.x;
-                obj->trans.z = D_8010C098_swing_n_swipe.z - sindf(D_8010BD52_swing_n_swipe * 1.5f) * (D_8010C098_swing_n_swipe.z - 400.0f);
-                obj->rot.y = -atan2df(D_8010C094_swing_n_swipe - obj->trans.z, D_8010C090_swing_n_swipe - obj->trans.x) + 270.0f;
-                if (sindf(D_8010BD52_swing_n_swipe++ * 1.5f) == 1.0f || (obj->trans.x == 0.0f && obj->trans.z == 350.0f)) {
-                    D_8010BD4E_swing_n_swipe++;
+                swingNSwipe_PrevX = obj->trans.x;
+                swingNSwipe_PrevZ = obj->trans.z;
+                obj->trans.x = swingNSwipe_ReturnStart.x - sindf(swingNSwipe_ReturnTime * 1.5f) * swingNSwipe_ReturnStart.x;
+                obj->trans.z = swingNSwipe_ReturnStart.z - sindf(swingNSwipe_ReturnTime * 1.5f) * (swingNSwipe_ReturnStart.z - 400.0f);
+                obj->rot.y = -atan2df(swingNSwipe_PrevZ - obj->trans.z, swingNSwipe_PrevX - obj->trans.x) + 270.0f;
+                if (sindf(swingNSwipe_ReturnTime++ * 1.5f) == 1.0f || (obj->trans.x == 0.0f && obj->trans.z == 350.0f)) {
+                    swingNSwipe_ScriptStep++;
                 }
                 break;
             case 2:
@@ -590,22 +591,22 @@ void func_80106AD0_swing_n_swipe(void) {
                     obj->rot.y += 15.0f;
                     if (obj->rot.y >= 360.0f) {
                         obj->rot.y = 0.0f;
-                        D_8010BD4E_swing_n_swipe++;
+                        swingNSwipe_ScriptStep++;
                     }
                 } else if (obj->rot.y > 0.0f) {
                     obj->rot.y -= 15.0f;
                     if (obj->rot.y <= 0.0f) {
                         obj->rot.y = 0.0f;
-                        D_8010BD4E_swing_n_swipe++;
+                        swingNSwipe_ScriptStep++;
                     }
                 } else if (obj->rot.y == 0.0f) {
-                    D_8010BD4E_swing_n_swipe++;
+                    swingNSwipe_ScriptStep++;
                 }
                 break;
             case 3:
-                D_8010C168_swing_n_swipe = 0;
+                swingNSwipe_Walking = 0;
                 MgPlayerMotionSet(obj, 0);
-                D_8010BD4E_swing_n_swipe++;
+                swingNSwipe_ScriptStep++;
                 break;
         }
     }
@@ -615,28 +616,29 @@ typedef struct SnsVec2 {
     f32 x;
     f32 y;
 } SnsVec2;
-extern f32 D_8010BD30_swing_n_swipe;
-extern f32 D_8010BD34_swing_n_swipe;
-extern f32 D_8010BD38_swing_n_swipe;
-extern f32 D_8010BD3C_swing_n_swipe;
-extern u16 D_8010C15E_swing_n_swipe;
-extern s16 D_8010BD5C_swing_n_swipe;
-extern f32 D_8010BD60_swing_n_swipe;
-extern s16 D_8010BD64_swing_n_swipe;
-extern SnsVec2 D_8010BD68_swing_n_swipe[];
-extern s16 D_8010BDB8_swing_n_swipe;
-extern s16 D_8010BDBA_swing_n_swipe;
-extern f32 D_8010C0A4_swing_n_swipe;
-extern f32 D_8010C0A8_swing_n_swipe;
-extern f32 D_8010C0AC_swing_n_swipe;
-extern f32 D_8010C0B0_swing_n_swipe;
-extern f32 D_8010C0B4_swing_n_swipe;
-extern f32 D_8010C0B8_swing_n_swipe;
-extern f32 D_8010C0BC_swing_n_swipe;
-extern s16 D_8010C15C_swing_n_swipe;
+extern f32 swingNSwipe_MinX;
+extern f32 swingNSwipe_MinZ;
+extern f32 swingNSwipe_MaxX;
+extern f32 swingNSwipe_MaxZ;
+extern u16 swingNSwipe_HitRunner;
+extern s16 swingNSwipe_Swinging;
+extern f32 swingNSwipe_ComAimTime;
+extern s16 swingNSwipe_SwingTime;
+extern SnsVec2 swingNSwipe_StickHistory[];
+extern s16 swingNSwipe_StickIndex;
+extern s16 swingNSwipe_SwingSounded;
+extern f32 swingNSwipe_HammerX;
+extern f32 swingNSwipe_HammerZ;
+extern f32 swingNSwipe_DeltaX;
+extern f32 swingNSwipe_DeltaZ;
+extern f32 swingNSwipe_ComAimX;
+extern f32 swingNSwipe_ComAimZ;
+extern f32 swingNSwipe_ComAimAngle;
+extern s16 swingNSwipe_StarState;
 extern u16 D_800D5558_main[];
 
-void func_801072D0_swing_n_swipe(void) {
+// Move the player and swing the hammer.
+void swingNSwipe_PlayerControl(void) {
     omObjData *obj;
     f32 dx;
     f32 dy;
@@ -644,198 +646,201 @@ void func_801072D0_swing_n_swipe(void) {
     s16 pad;
     s16 idx;
 
-    obj = D_8010C140_swing_n_swipe;
+    obj = swingNSwipe_PlayerObj;
     dy = 0.0f;
     dx = 0.0f;
     i = 0;
-    if (!(GwPlayer[D_8010C144_swing_n_swipe].stat & 1)) {
-        pad = GwPlayer[D_8010C144_swing_n_swipe].pad;
+    if (!(GwPlayer[swingNSwipe_PlayerNo].stat & 1)) {
+        pad = GwPlayer[swingNSwipe_PlayerNo].pad;
         if (D_800D5558_main[pad] & 0x8000) {
-            if (D_8010BD5C_swing_n_swipe == 0) {
-                D_8010BD5C_swing_n_swipe = 1;
+            if (swingNSwipe_Swinging == 0) {
+                swingNSwipe_Swinging = 1;
                 for (i = 0; i < 10; i++) {
-                    D_8010BD68_swing_n_swipe[i].x = D_8010BD68_swing_n_swipe[i].y = 0.0f;
+                    swingNSwipe_StickHistory[i].x = swingNSwipe_StickHistory[i].y = 0.0f;
                 }
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[5], 0);
                 MgPlayerMotionSet(obj, 5);
             }
         }
-        if (D_8010BD5C_swing_n_swipe == 0) {
-            D_8010BD68_swing_n_swipe[D_8010BDB8_swing_n_swipe].x = D_800CBB6E_main[pad];
-            D_8010BD68_swing_n_swipe[D_8010BDB8_swing_n_swipe++].y = D_800D20A1_main[pad];
+        if (swingNSwipe_Swinging == 0) {
+            swingNSwipe_StickHistory[swingNSwipe_StickIndex].x = D_800CBB6E_main[pad];
+            swingNSwipe_StickHistory[swingNSwipe_StickIndex++].y = D_800D20A1_main[pad];
             for (i = 0; i < 10; i++) {
-                dx += D_8010BD68_swing_n_swipe[i].x;
-                dy += D_8010BD68_swing_n_swipe[i].y;
+                dx += swingNSwipe_StickHistory[i].x;
+                dy += swingNSwipe_StickHistory[i].y;
             }
             dx /= 100.0f;
             dy /= 100.0f;
         }
     } else {
-        if (D_8010BD5C_swing_n_swipe == 0) {
-            D_8010C0A4_swing_n_swipe = cosdf(obj->rot.y - 90.0f) * 100.0f + obj->trans.x;
-            D_8010C0A8_swing_n_swipe = obj->trans.z - sindf(obj->rot.y - 90.0f) * 100.0f;
-            idx = D_8010C170_swing_n_swipe[D_8010C160_swing_n_swipe].model;
-            D_8010C0AC_swing_n_swipe = D_8010C0A4_swing_n_swipe - HmfModelData[idx].pos.x;
-            D_8010C0B0_swing_n_swipe = D_8010C0A8_swing_n_swipe - HmfModelData[idx].pos.z;
-            if (HuSqrtf(D_8010C0AC_swing_n_swipe * D_8010C0AC_swing_n_swipe + D_8010C0B0_swing_n_swipe * D_8010C0B0_swing_n_swipe) <= 100.0f) {
-                D_8010BD5C_swing_n_swipe = 1;
+        if (swingNSwipe_Swinging == 0) {
+            swingNSwipe_HammerX = cosdf(obj->rot.y - 90.0f) * 100.0f + obj->trans.x;
+            swingNSwipe_HammerZ = obj->trans.z - sindf(obj->rot.y - 90.0f) * 100.0f;
+            idx = swingNSwipe_Runner[swingNSwipe_ComTarget].model;
+            swingNSwipe_DeltaX = swingNSwipe_HammerX - HmfModelData[idx].pos.x;
+            swingNSwipe_DeltaZ = swingNSwipe_HammerZ - HmfModelData[idx].pos.z;
+            if (HuSqrtf(swingNSwipe_DeltaX * swingNSwipe_DeltaX + swingNSwipe_DeltaZ * swingNSwipe_DeltaZ) <= 100.0f) {
+                swingNSwipe_Swinging = 1;
                 for (i = 0; i < 10; i++) {
-                    D_8010BD68_swing_n_swipe[i].x = D_8010BD68_swing_n_swipe[i].y = 0.0f;
+                    swingNSwipe_StickHistory[i].x = swingNSwipe_StickHistory[i].y = 0.0f;
                 }
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[5], 0);
                 MgPlayerMotionSet(obj, 5);
             }
         }
-        if (D_8010C162_swing_n_swipe <= D_8010BD60_swing_n_swipe++ && D_8010BD5C_swing_n_swipe == 0) {
-            D_8010BD60_swing_n_swipe = 0.0f;
-            D_8010C0B4_swing_n_swipe = obj->trans.x - HmfModelData[D_8010C170_swing_n_swipe[D_8010C160_swing_n_swipe].model].pos.x;
-            D_8010C0B8_swing_n_swipe = obj->trans.z - HmfModelData[D_8010C170_swing_n_swipe[D_8010C160_swing_n_swipe].model].pos.z;
-            D_8010C0BC_swing_n_swipe = -atan2df(D_8010C0B4_swing_n_swipe, -D_8010C0B8_swing_n_swipe) + 270.0f;
+        if (swingNSwipe_ComInterval <= swingNSwipe_ComAimTime++ && swingNSwipe_Swinging == 0) {
+            swingNSwipe_ComAimTime = 0.0f;
+            swingNSwipe_ComAimX = obj->trans.x - HmfModelData[swingNSwipe_Runner[swingNSwipe_ComTarget].model].pos.x;
+            swingNSwipe_ComAimZ = obj->trans.z - HmfModelData[swingNSwipe_Runner[swingNSwipe_ComTarget].model].pos.z;
+            swingNSwipe_ComAimAngle = -atan2df(swingNSwipe_ComAimX, -swingNSwipe_ComAimZ) + 270.0f;
         }
         i = 0;
-        D_8010BD68_swing_n_swipe[D_8010BDB8_swing_n_swipe].x = (s16)D_8010C164_swing_n_swipe / 2 * cosdf(D_8010C0BC_swing_n_swipe);
-        D_8010BD68_swing_n_swipe[D_8010BDB8_swing_n_swipe++].y = (s16)D_8010C164_swing_n_swipe / 2 * sindf(D_8010C0BC_swing_n_swipe);
+        swingNSwipe_StickHistory[swingNSwipe_StickIndex].x = (s16)swingNSwipe_ComSpeed / 2 * cosdf(swingNSwipe_ComAimAngle);
+        swingNSwipe_StickHistory[swingNSwipe_StickIndex++].y = (s16)swingNSwipe_ComSpeed / 2 * sindf(swingNSwipe_ComAimAngle);
         for (; i < 10; i++) {
-            dx += D_8010BD68_swing_n_swipe[i].x;
-            dy += D_8010BD68_swing_n_swipe[i].y;
+            dx += swingNSwipe_StickHistory[i].x;
+            dy += swingNSwipe_StickHistory[i].y;
         }
         dx /= 10.0f;
         dy /= 10.0f;
     }
-    if (D_8010BDB8_swing_n_swipe >= 10) {
-        D_8010BDB8_swing_n_swipe = 0;
+    if (swingNSwipe_StickIndex >= 10) {
+        swingNSwipe_StickIndex = 0;
     }
-    if (D_8010BD5C_swing_n_swipe == 1) {
-        if (D_8010BDBA_swing_n_swipe == 0) {
+    if (swingNSwipe_Swinging == 1) {
+        if (swingNSwipe_SwingSounded == 0) {
             HuAudFXPlay(0x4F8);
-            D_8010BDBA_swing_n_swipe = 1;
+            swingNSwipe_SwingSounded = 1;
         }
-        if (D_8010BD64_swing_n_swipe >= 7 && HmfModelData[obj->model[0]].unk40 == 16.0f) {
-            D_8010BD64_swing_n_swipe = 0;
-            D_8010C0A4_swing_n_swipe = cosdf(obj->rot.y - 90.0f) * 100.0f + obj->trans.x;
-            D_8010C0A8_swing_n_swipe = obj->trans.z - sindf(obj->rot.y - 90.0f) * 100.0f;
+        if (swingNSwipe_SwingTime >= 7 && HmfModelData[obj->model[0]].unk40 == 16.0f) {
+            swingNSwipe_SwingTime = 0;
+            swingNSwipe_HammerX = cosdf(obj->rot.y - 90.0f) * 100.0f + obj->trans.x;
+            swingNSwipe_HammerZ = obj->trans.z - sindf(obj->rot.y - 90.0f) * 100.0f;
             for (i = 0; i < 5; i++) {
-                idx = D_8010C170_swing_n_swipe[i].model;
-                D_8010C0AC_swing_n_swipe = D_8010C0A4_swing_n_swipe - HmfModelData[idx].pos.x;
-                D_8010C0B0_swing_n_swipe = D_8010C0A8_swing_n_swipe - HmfModelData[idx].pos.z;
-                if (HuSqrtf(D_8010C0AC_swing_n_swipe * D_8010C0AC_swing_n_swipe + D_8010C0B0_swing_n_swipe * D_8010C0B0_swing_n_swipe) <= 125.0f) {
-                    D_8010C15E_swing_n_swipe = i;
-                    D_8010C148_swing_n_swipe = 5;
-                    D_8010C154_swing_n_swipe = 3;
-                    D_8010C15C_swing_n_swipe = 1;
-                    D_8010C13C_swing_n_swipe = 0;
-                    omVibrate(D_8010C144_swing_n_swipe, 2, 2, 20);
+                idx = swingNSwipe_Runner[i].model;
+                swingNSwipe_DeltaX = swingNSwipe_HammerX - HmfModelData[idx].pos.x;
+                swingNSwipe_DeltaZ = swingNSwipe_HammerZ - HmfModelData[idx].pos.z;
+                if (HuSqrtf(swingNSwipe_DeltaX * swingNSwipe_DeltaX + swingNSwipe_DeltaZ * swingNSwipe_DeltaZ) <= 125.0f) {
+                    swingNSwipe_HitRunner = i;
+                    swingNSwipe_RunnerState = 5;
+                    swingNSwipe_BoxState = 3;
+                    swingNSwipe_StarState = 1;
+                    swingNSwipe_Result = 0;
+                    omVibrate(swingNSwipe_PlayerNo, 2, 2, 20);
                     HuAudFXPlay(0x4F4);
                     HuAudFXPlay(0x4F5);
                     break;
                 }
             }
         } else {
-            D_8010BD64_swing_n_swipe++;
+            swingNSwipe_SwingTime++;
         }
-        if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40 && D_8010BD64_swing_n_swipe >= 7) {
-            D_8010BD5C_swing_n_swipe = 0;
-            D_8010BD64_swing_n_swipe = 0;
-            D_8010BDBA_swing_n_swipe = 0;
+        if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40 && swingNSwipe_SwingTime >= 7) {
+            swingNSwipe_Swinging = 0;
+            swingNSwipe_SwingTime = 0;
+            swingNSwipe_SwingSounded = 0;
         }
-    } else if (D_8010BD5C_swing_n_swipe == 0) {
+    } else if (swingNSwipe_Swinging == 0) {
         obj->trans.x = dx + obj->trans.x;
         obj->trans.z = obj->trans.z - dy;
-        if (func_8010B920_swing_n_swipe() == 1) {
+        if (swingNSwipe_RunnerInFrontCheck() == 1) {
             obj->trans.x = obj->trans.x - dx;
             obj->trans.z = dy + obj->trans.z;
         }
-        if (obj->trans.z > D_8010BD3C_swing_n_swipe) {
-            obj->trans.z = D_8010BD3C_swing_n_swipe;
-        } else if (obj->trans.z < D_8010BD34_swing_n_swipe) {
-            obj->trans.z = D_8010BD34_swing_n_swipe;
+        if (obj->trans.z > swingNSwipe_MaxZ) {
+            obj->trans.z = swingNSwipe_MaxZ;
+        } else if (obj->trans.z < swingNSwipe_MinZ) {
+            obj->trans.z = swingNSwipe_MinZ;
         }
-        if (obj->trans.x > D_8010BD38_swing_n_swipe) {
-            obj->trans.x = D_8010BD38_swing_n_swipe;
-        } else if (obj->trans.x < D_8010BD30_swing_n_swipe) {
-            obj->trans.x = D_8010BD30_swing_n_swipe;
+        if (obj->trans.x > swingNSwipe_MaxX) {
+            obj->trans.x = swingNSwipe_MaxX;
+        } else if (obj->trans.x < swingNSwipe_MinX) {
+            obj->trans.x = swingNSwipe_MinX;
         }
     }
     if ((dx != 0.0f) | (dy != 0.0f)) {
-        if (D_8010BD5C_swing_n_swipe == 0) {
+        if (swingNSwipe_Swinging == 0) {
             if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
-                CharFXPlay(0x1F, GwPlayer[D_8010C144_swing_n_swipe].chr);
+                CharFXPlay(0x1F, GwPlayer[swingNSwipe_PlayerNo].chr);
             }
             Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
             MgPlayerMotionSet(obj, 1);
             obj->rot.y = -atan2df(-dx, -dy);
         }
-    } else if (D_8010BD5C_swing_n_swipe == 0) {
+    } else if (swingNSwipe_Swinging == 0) {
         Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
         MgPlayerMotionSet(obj, 0);
     }
 }
 
-extern s16 D_8010C184_swing_n_swipe[5];
-void func_80107F00_swing_n_swipe(omObjData *);
+extern s16 swingNSwipe_RunnerMotionFile[5];
+void swingNSwipe_RunnersUpdate(omObjData *);
 
-void func_80107CEC_swing_n_swipe(omObjData *obj) {
+// Create the five runners and their motions.
+void swingNSwipe_RunnersCreate(omObjData *obj) {
     s16 i;
 
-    D_8010C170_swing_n_swipe[0].model = ModelRead3(0xA0109, 0x2B9);
-    D_8010C170_swing_n_swipe[0].unk02 = ModelRead3(9, 0x2B9);
+    swingNSwipe_Runner[0].model = ModelRead3(0xA0109, 0x2B9);
+    swingNSwipe_Runner[0].shadow = ModelRead3(9, 0x2B9);
     for (i = 1; i < 5; i++) {
-        D_8010C170_swing_n_swipe[i].model = Hu3DModelLink(D_8010C170_swing_n_swipe[0].model);
-        D_8010C170_swing_n_swipe[i].unk02 = Hu3DModelLink(D_8010C170_swing_n_swipe[0].unk02);
+        swingNSwipe_Runner[i].model = Hu3DModelLink(swingNSwipe_Runner[0].model);
+        swingNSwipe_Runner[i].shadow = Hu3DModelLink(swingNSwipe_Runner[0].shadow);
     }
     for (i = 0; i < 5; i++) {
-        Hu3DModelCameraSet(D_8010C170_swing_n_swipe[i].model, 0);
-        Hu3DModelScaleSet(D_8010C170_swing_n_swipe[i].unk02, 1.5f, 1.0f, 1.5f);
-        Hu3DModelCameraSet(D_8010C170_swing_n_swipe[i].unk02, 0);
+        Hu3DModelCameraSet(swingNSwipe_Runner[i].model, 0);
+        Hu3DModelScaleSet(swingNSwipe_Runner[i].shadow, 1.5f, 1.0f, 1.5f);
+        Hu3DModelCameraSet(swingNSwipe_Runner[i].shadow, 0);
     }
-    D_8010C184_swing_n_swipe[0] = func_8010B8EC_swing_n_swipe(0xA0102);
-    D_8010C184_swing_n_swipe[1] = func_8010B8EC_swing_n_swipe(0xA0103);
-    D_8010C184_swing_n_swipe[2] = func_8010B8EC_swing_n_swipe(0xA010A);
-    D_8010C184_swing_n_swipe[3] = func_8010B8EC_swing_n_swipe(0xA010B);
-    D_8010C184_swing_n_swipe[4] = func_8010B8EC_swing_n_swipe(0xA010C);
+    swingNSwipe_RunnerMotionFile[0] = swingNSwipe_MotionLoad(0xA0102);
+    swingNSwipe_RunnerMotionFile[1] = swingNSwipe_MotionLoad(0xA0103);
+    swingNSwipe_RunnerMotionFile[2] = swingNSwipe_MotionLoad(0xA010A);
+    swingNSwipe_RunnerMotionFile[3] = swingNSwipe_MotionLoad(0xA010B);
+    swingNSwipe_RunnerMotionFile[4] = swingNSwipe_MotionLoad(0xA010C);
     for (i = 0; i < 5; i++) {
-        Hu3DMotionShiftSet(D_8010C170_swing_n_swipe[i].model, HmfModelData[D_8010C184_swing_n_swipe[0]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(swingNSwipe_Runner[i].model, HmfModelData[swingNSwipe_RunnerMotionFile[0]].unk02, 0, 30, 2);
     }
-    D_8010C148_swing_n_swipe = 0;
-    obj->func = func_80107F00_swing_n_swipe;
+    swingNSwipe_RunnerState = 0;
+    obj->func = swingNSwipe_RunnersUpdate;
 }
 
-void func_80107F00_swing_n_swipe(omObjData *obj) {
+// Change the runners' motions and place their shadows.
+void swingNSwipe_RunnersUpdate(omObjData *obj) {
     s16 i;
     f32 scale;
 
     for (i = 0; i < 5; i++) {
-        if (D_8010BDBC_swing_n_swipe[i] != D_8010C14A_swing_n_swipe[i]) {
-            switch (D_8010BDBC_swing_n_swipe[i] = D_8010C14A_swing_n_swipe[i]) {
+        if (swingNSwipe_RunnerMotionShown[i] != swingNSwipe_RunnerMotion[i]) {
+            switch (swingNSwipe_RunnerMotionShown[i] = swingNSwipe_RunnerMotion[i]) {
                 case 0:
                 case 1:
                 case 3:
                 case 4:
-                    Hu3DMotionShiftSet(D_8010C170_swing_n_swipe[i].model, HmfModelData[D_8010C184_swing_n_swipe[D_8010BDBC_swing_n_swipe[i]]].unk02, 0, 30, 2);
+                    Hu3DMotionShiftSet(swingNSwipe_Runner[i].model, HmfModelData[swingNSwipe_RunnerMotionFile[swingNSwipe_RunnerMotionShown[i]]].unk02, 0, 30, 2);
                     break;
                 case 2:
-                    Hu3DMotionCopy(D_8010C170_swing_n_swipe[i].model, D_8010C184_swing_n_swipe[D_8010BDBC_swing_n_swipe[i]]);
+                    Hu3DMotionCopy(swingNSwipe_Runner[i].model, swingNSwipe_RunnerMotionFile[swingNSwipe_RunnerMotionShown[i]]);
                     break;
             }
         }
     }
     for (i = 0; i < 5; i++) {
-        scale = 1.5f - HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.y * 0.00375f;
+        scale = 1.5f - HmfModelData[swingNSwipe_Runner[i].model].pos.y * 0.00375f;
         if (scale <= 0.0f) {
             scale = 0.0f;
         }
-        Hu3DModelPosSet(D_8010C170_swing_n_swipe[i].unk02, HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.x, 0.0f, HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.z);
-        Hu3DModelScaleSet(D_8010C170_swing_n_swipe[i].unk02, scale, 1.0f, scale);
+        Hu3DModelPosSet(swingNSwipe_Runner[i].shadow, HmfModelData[swingNSwipe_Runner[i].model].pos.x, 0.0f, HmfModelData[swingNSwipe_Runner[i].model].pos.z);
+        Hu3DModelScaleSet(swingNSwipe_Runner[i].shadow, scale, 1.0f, scale);
     }
 }
 
 typedef struct SnsVec5 {
     Vec v[5];
 } SnsVec5;
-extern s16 D_8010BDC8_swing_n_swipe[];
-extern s16 D_8010BDD4_swing_n_swipe[];
+extern s16 swingNSwipe_EnterStep[];
+extern s16 swingNSwipe_EnterTime[];
 
-void func_80108158_swing_n_swipe(void) {
+// Walk the runners in and have them pick up the boxes.
+void swingNSwipe_RunnersEnter(void) {
     SnsVec5 start = {
         {
             { -575.0f, 0.0f, 600.0f },
@@ -861,19 +866,19 @@ void func_80108158_swing_n_swipe(void) {
     s16 model2;
     s16 model3;
 
-    if (D_8010C148_swing_n_swipe == 1) {
+    if (swingNSwipe_RunnerState == 1) {
         for (i = 0; i < 5; i++) {
-            model = (u16)D_8010C170_swing_n_swipe[i].model;
-            model2 = (u16)D_8010C170_swing_n_swipe[i].unk02;
-            model3 = (u16)D_8010C190_swing_n_swipe[i].model;
-            switch (D_8010BDC8_swing_n_swipe[i]) {
+            model = (u16)swingNSwipe_Runner[i].model;
+            model2 = (u16)swingNSwipe_Runner[i].shadow;
+            model3 = (u16)swingNSwipe_Box[i].model;
+            switch (swingNSwipe_EnterStep[i]) {
                 case 0:
                     Hu3DModelPosSet(model, start.v[i].x, 0.0f, start.v[i].z);
                     Hu3DModelPosSet(model2, HmfModelData[model].pos.x, 0.0f, HmfModelData[model].pos.z);
-                    D_8010C14A_swing_n_swipe[i] = 1;
+                    swingNSwipe_RunnerMotion[i] = 1;
                     Hu3DModelCameraSet(model, 1);
                     Hu3DModelCameraSet(model2, 1);
-                    D_8010BDC8_swing_n_swipe[i]++;
+                    swingNSwipe_EnterStep[i]++;
                     break;
                 case 1:
                     x = HmfModelData[model].pos.x;
@@ -887,7 +892,7 @@ void func_80108158_swing_n_swipe(void) {
                     HmfModelData[model].rot.y = -atan2df(z - HmfModelData[model].pos.z, x - HmfModelData[model].pos.x) + 270.0f;
                     if (end.v[i].z >= HmfModelData[model].pos.z) {
                         HmfModelData[model].pos.z = end.v[i].z;
-                        D_8010BDC8_swing_n_swipe[i]++;
+                        swingNSwipe_EnterStep[i]++;
                     }
                     break;
                 case 2:
@@ -895,13 +900,13 @@ void func_80108158_swing_n_swipe(void) {
                         HmfModelData[model].rot.y -= 6.75f;
                         if (HmfModelData[model].rot.y <= 90.0f) {
                             HmfModelData[model].rot.y = 90.0f;
-                            D_8010BDC8_swing_n_swipe[i]++;
+                            swingNSwipe_EnterStep[i]++;
                         }
                     } else {
                         HmfModelData[model].rot.y += 6.75f;
                         if (HmfModelData[model].rot.y >= 270.0f) {
                             HmfModelData[model].rot.y = 270.0f;
-                            D_8010BDC8_swing_n_swipe[i]++;
+                            swingNSwipe_EnterStep[i]++;
                         }
                     }
                     break;
@@ -917,12 +922,12 @@ void func_80108158_swing_n_swipe(void) {
                     if (i < 3) {
                         if (end.v[i].x <= HmfModelData[model].pos.x) {
                             HmfModelData[model].pos.x = end.v[i].x;
-                            D_8010BDC8_swing_n_swipe[i]++;
+                            swingNSwipe_EnterStep[i]++;
                         }
                     } else {
                         if (end.v[i].x >= HmfModelData[model].pos.x) {
                             HmfModelData[model].pos.x = end.v[i].x;
-                            D_8010BDC8_swing_n_swipe[i]++;
+                            swingNSwipe_EnterStep[i]++;
                         }
                     }
                     break;
@@ -931,32 +936,32 @@ void func_80108158_swing_n_swipe(void) {
                         HmfModelData[model].rot.y -= 6.75f;
                         if (HmfModelData[model].rot.y <= 0.0f) {
                             HmfModelData[model].rot.y = 0.0f;
-                            D_8010C14A_swing_n_swipe[i] = 2;
-                            D_8010BDC8_swing_n_swipe[i]++;
+                            swingNSwipe_RunnerMotion[i] = 2;
+                            swingNSwipe_EnterStep[i]++;
                         }
                     } else {
                         HmfModelData[model].rot.y += 6.75f;
                         if (HmfModelData[model].rot.y >= 360.0f) {
                             HmfModelData[model].rot.y = 0.0f;
-                            D_8010C14A_swing_n_swipe[i] = 2;
-                            D_8010BDC8_swing_n_swipe[i]++;
+                            swingNSwipe_RunnerMotion[i] = 2;
+                            swingNSwipe_EnterStep[i]++;
                         }
                     }
                     break;
                 case 5:
-                    HmfModelData[model3].pos.y = (1.0f - cosdf(D_8010BDD4_swing_n_swipe[i] * 4.5f)) * 140.0f;
-                    if (D_8010BDD4_swing_n_swipe[i] > 10.0f) {
-                        HmfModelData[model3].pos.z = end.v[i].z + 100.0f - sindf((D_8010BDD4_swing_n_swipe[i] - 10.0f) * 9.0f) * 50.0f;
+                    HmfModelData[model3].pos.y = (1.0f - cosdf(swingNSwipe_EnterTime[i] * 4.5f)) * 140.0f;
+                    if (swingNSwipe_EnterTime[i] > 10.0f) {
+                        HmfModelData[model3].pos.z = end.v[i].z + 100.0f - sindf((swingNSwipe_EnterTime[i] - 10.0f) * 9.0f) * 50.0f;
                     }
-                    if (sindf(D_8010BDD4_swing_n_swipe[i]++ * 4.5f) == 1.0f) {
-                        D_8010BDD4_swing_n_swipe[i] = 0;
-                        D_8010BDC8_swing_n_swipe[i]++;
+                    if (sindf(swingNSwipe_EnterTime[i]++ * 4.5f) == 1.0f) {
+                        swingNSwipe_EnterTime[i] = 0;
+                        swingNSwipe_EnterStep[i]++;
                     }
                     break;
                 case 6:
                     if (i == 0) {
-                        D_8010C148_swing_n_swipe = 0;
-                        D_8010C154_swing_n_swipe = 2;
+                        swingNSwipe_RunnerState = 0;
+                        swingNSwipe_BoxState = 2;
                     }
                     break;
             }
@@ -964,19 +969,20 @@ void func_80108158_swing_n_swipe(void) {
     }
 }
 
-typedef struct SnsSwing {
+typedef struct SwingNSwipeWander {
     /* 0x0 */ u16 angle;
     /* 0x2 */ s16 dir;
-    /* 0x4 */ s16 unk4[3];
-} SnsSwing;
-extern s16 D_8010BDE0_swing_n_swipe[];
-s16 func_8010BA40_swing_n_swipe(s16 index);
-s16 func_8010BB88_swing_n_swipe(s16 index);
-extern SnsVec2 D_8010BDEC_swing_n_swipe[];
+    /* 0x4 */ s16 unused04[3];
+} SwingNSwipeWander;
+extern s16 swingNSwipe_WanderStep[];
+s16 swingNSwipe_PlayerInFrontCheck(s16 index);
+s16 swingNSwipe_RunnerNearCheck(s16 index);
+extern SnsVec2 swingNSwipe_WanderTurn[];
 
-void func_8010897C_swing_n_swipe(void) {
-    SnsSwing work[5];
-    SnsSwing *p;
+// Move the runners around at random.
+void swingNSwipe_RunnersWander(void) {
+    SwingNSwipeWander work[5];
+    SwingNSwipeWander *p;
     f32 x;
     f32 z;
     f32 dx;
@@ -984,15 +990,15 @@ void func_8010897C_swing_n_swipe(void) {
     s16 i;
     s16 model;
 
-    if (D_8010C148_swing_n_swipe == 2) {
+    if (swingNSwipe_RunnerState == 2) {
         for (i = 0; i < 5; i++) {
-            model = (u16)D_8010C170_swing_n_swipe[i].model;
-            switch (D_8010BDE0_swing_n_swipe[i]) {
+            model = (u16)swingNSwipe_Runner[i].model;
+            switch (swingNSwipe_WanderStep[i]) {
                 case 0:
-                    D_8010C14A_swing_n_swipe[i] = 3;
+                    swingNSwipe_RunnerMotion[i] = 3;
                     work[i].angle = (s16)((u8)(rand8() % 180) + 90.0f) % 360;
                     work[i].dir = rand8() & 1;
-                    D_8010BDE0_swing_n_swipe[i]++;
+                    swingNSwipe_WanderStep[i]++;
                     break;
                 case 1:
                     if (work[i].dir == 0) {
@@ -1001,7 +1007,7 @@ void func_8010897C_swing_n_swipe(void) {
                             if (HmfModelData[model].rot.y <= 360.0f) {
                                 HmfModelData[model].rot.y -= 360.0f;
                             }
-                            D_8010BDE0_swing_n_swipe[i]++;
+                            swingNSwipe_WanderStep[i]++;
                         }
                     } else {
                         HmfModelData[model].rot.y -= 10.0f;
@@ -1011,10 +1017,10 @@ void func_8010897C_swing_n_swipe(void) {
                                     HmfModelData[model].rot.y += 360.0f;
                                 } while (0);
                             }
-                            D_8010BDE0_swing_n_swipe[i]++;
+                            swingNSwipe_WanderStep[i]++;
                         }
                     }
-                    D_8010BDEC_swing_n_swipe[i].x = D_8010BDEC_swing_n_swipe[i].y = 0.0f;
+                    swingNSwipe_WanderTurn[i].x = swingNSwipe_WanderTurn[i].y = 0.0f;
                     break;
                 case 2:
                     x = HmfModelData[model].pos.x;
@@ -1024,26 +1030,26 @@ void func_8010897C_swing_n_swipe(void) {
                     HmfModelData[model].pos.x = dx + HmfModelData[model].pos.x;
                     HmfModelData[model].pos.z -= dz;
                     HmfModelData[model].rot.y = -atan2df(z - HmfModelData[model].pos.z, x - HmfModelData[model].pos.x) + 270.0f;
-                    if (func_8010BA40_swing_n_swipe(i) == 1 || func_8010BB88_swing_n_swipe(i) == 1) {
+                    if (swingNSwipe_PlayerInFrontCheck(i) == 1 || swingNSwipe_RunnerNearCheck(i) == 1) {
                         HmfModelData[model].pos.x -= dx;
                         HmfModelData[model].pos.z = dz + HmfModelData[model].pos.z;
-                        D_8010BDE0_swing_n_swipe[i]++;
+                        swingNSwipe_WanderStep[i]++;
                         work[i].angle = (s16)((u8)(rand8() % 180) + 90.0f);
-                    } else if (HmfModelData[model].pos.x > D_8010BD38_swing_n_swipe) {
-                        HmfModelData[model].pos.x = D_8010BD38_swing_n_swipe;
-                        D_8010BDE0_swing_n_swipe[i]++;
+                    } else if (HmfModelData[model].pos.x > swingNSwipe_MaxX) {
+                        HmfModelData[model].pos.x = swingNSwipe_MaxX;
+                        swingNSwipe_WanderStep[i]++;
                         work[i].angle = 270;
-                    } else if (HmfModelData[model].pos.x < D_8010BD30_swing_n_swipe) {
-                        HmfModelData[model].pos.x = D_8010BD30_swing_n_swipe;
-                        D_8010BDE0_swing_n_swipe[i]++;
+                    } else if (HmfModelData[model].pos.x < swingNSwipe_MinX) {
+                        HmfModelData[model].pos.x = swingNSwipe_MinX;
+                        swingNSwipe_WanderStep[i]++;
                         work[i].angle = 90;
-                    } else if (HmfModelData[model].pos.z > D_8010BD3C_swing_n_swipe) {
-                        HmfModelData[model].pos.z = D_8010BD3C_swing_n_swipe;
-                        D_8010BDE0_swing_n_swipe[i]++;
+                    } else if (HmfModelData[model].pos.z > swingNSwipe_MaxZ) {
+                        HmfModelData[model].pos.z = swingNSwipe_MaxZ;
+                        swingNSwipe_WanderStep[i]++;
                         work[i].angle = 0;
-                    } else if (HmfModelData[model].pos.z < D_8010BD34_swing_n_swipe) {
-                        HmfModelData[model].pos.z = D_8010BD34_swing_n_swipe;
-                        D_8010BDE0_swing_n_swipe[i]++;
+                    } else if (HmfModelData[model].pos.z < swingNSwipe_MinZ) {
+                        HmfModelData[model].pos.z = swingNSwipe_MinZ;
+                        swingNSwipe_WanderStep[i]++;
                         work[i].angle = 180;
                     }
                     break;
@@ -1051,55 +1057,56 @@ void func_8010897C_swing_n_swipe(void) {
                     p = &work[i];
                     p->angle = (s16)p->angle % 360;
                     p->dir = rand8() & 1;
-                    D_8010BDE0_swing_n_swipe[i] = 1;
+                    swingNSwipe_WanderStep[i] = 1;
                     break;
             }
         }
     }
     for (i = 0; i < 5; i++) {
-        model = (u16)D_8010C170_swing_n_swipe[i].model;
-        if (D_8010BDE0_swing_n_swipe[i] == 2) {
-            if (D_8010BDEC_swing_n_swipe[i].y < 0.0f) {
+        model = (u16)swingNSwipe_Runner[i].model;
+        if (swingNSwipe_WanderStep[i] == 2) {
+            if (swingNSwipe_WanderTurn[i].y < 0.0f) {
                 HmfModelData[model].rot.y += 3.0f;
-                D_8010BDEC_swing_n_swipe[i].y += 1.0f;
-            } else if (D_8010BDEC_swing_n_swipe[i].y > 0.0f) {
+                swingNSwipe_WanderTurn[i].y += 1.0f;
+            } else if (swingNSwipe_WanderTurn[i].y > 0.0f) {
                 HmfModelData[model].rot.y -= 3.0f;
-                D_8010BDEC_swing_n_swipe[i].y -= 1.0f;
+                swingNSwipe_WanderTurn[i].y -= 1.0f;
             } else {
-                D_8010BDEC_swing_n_swipe[i].y = (u8)(rand8() % 80) - 40;
+                swingNSwipe_WanderTurn[i].y = (u8)(rand8() % 80) - 40;
             }
         }
     }
 }
 
-extern s16 D_8010BE14_swing_n_swipe[];
-extern s16 D_8010BE20_swing_n_swipe[];
-extern f32 D_8010BE2C_swing_n_swipe;
-extern f32 D_8010BE30_swing_n_swipe;
-extern Vec D_8010C0C0_swing_n_swipe[];
+extern s16 swingNSwipe_EscapeStep[];
+extern s16 swingNSwipe_EscapeTime[];
+extern f32 swingNSwipe_HitRiseSpeed;
+extern f32 swingNSwipe_HitAngle;
+extern Vec swingNSwipe_EscapeStart[];
 void Hu3DMotionSpeedSet(s16, f32);
 
-void func_801092B4_swing_n_swipe(void) {
-    omObjData *obj = D_8010C140_swing_n_swipe;
+// The runners run away and the hit one flies off.
+void swingNSwipe_RunnersEscape(void) {
+    omObjData *obj = swingNSwipe_PlayerObj;
     f32 x;
     f32 z;
     s16 i;
     s16 model;
     s16 model2;
 
-    if (D_8010C148_swing_n_swipe == 4) {
+    if (swingNSwipe_RunnerState == 4) {
         for (i = 0; i < 5; i++) {
-            if (i != (s16)D_8010C15E_swing_n_swipe) {
-                model = (u16)D_8010C170_swing_n_swipe[i].model;
-                model2 = (u16)D_8010C170_swing_n_swipe[i].unk02;
-                switch (D_8010BE14_swing_n_swipe[i]) {
+            if (i != (s16)swingNSwipe_HitRunner) {
+                model = (u16)swingNSwipe_Runner[i].model;
+                model2 = (u16)swingNSwipe_Runner[i].shadow;
+                switch (swingNSwipe_EscapeStep[i]) {
                     case 0:
-                        D_8010C0C0_swing_n_swipe[i].x = HmfModelData[model].pos.x;
-                        D_8010C0C0_swing_n_swipe[i].y = HmfModelData[model].pos.y;
-                        D_8010C14A_swing_n_swipe[i] = 1;
+                        swingNSwipe_EscapeStart[i].x = HmfModelData[model].pos.x;
+                        swingNSwipe_EscapeStart[i].y = HmfModelData[model].pos.y;
+                        swingNSwipe_RunnerMotion[i] = 1;
                         Hu3DMotionSpeedSet(model, 2.0f);
-                        D_8010BE20_swing_n_swipe[i] = 1;
-                        D_8010BE14_swing_n_swipe[i]++;
+                        swingNSwipe_EscapeTime[i] = 1;
+                        swingNSwipe_EscapeStep[i]++;
                         break;
                     case 1:
                         x = HmfModelData[model].pos.x;
@@ -1112,56 +1119,56 @@ void func_801092B4_swing_n_swipe(void) {
                         HmfModelData[model].pos.z += 27.0f;
                         HmfModelData[model].rot.y = -atan2df(z - HmfModelData[model].pos.z, x - HmfModelData[model].pos.x) + 270.0f;
                         if (HmfModelData[model].pos.x <= -1200.0f) {
-                            D_8010BE14_swing_n_swipe[i]++;
+                            swingNSwipe_EscapeStep[i]++;
                         }
                         break;
                     case 2:
                         Hu3DModelCameraSet(model, 0);
                         Hu3DModelCameraSet(model2, 0);
-                        D_8010BE14_swing_n_swipe[i]++;
+                        swingNSwipe_EscapeStep[i]++;
                         break;
                 }
             }
         }
     }
-    if (D_8010C148_swing_n_swipe == 4 || D_8010C148_swing_n_swipe == 5) {
+    if (swingNSwipe_RunnerState == 4 || swingNSwipe_RunnerState == 5) {
         for (i = 0; i < 5; i++) {
-            if (i == (s16)D_8010C15E_swing_n_swipe) {
-                model = (u16)D_8010C170_swing_n_swipe[i].model;
-                model2 = (u16)D_8010C170_swing_n_swipe[i].unk02;
-                switch (D_8010BE14_swing_n_swipe[i]) {
+            if (i == (s16)swingNSwipe_HitRunner) {
+                model = (u16)swingNSwipe_Runner[i].model;
+                model2 = (u16)swingNSwipe_Runner[i].shadow;
+                switch (swingNSwipe_EscapeStep[i]) {
                     case 0:
-                        D_8010BE30_swing_n_swipe = D_8010C140_swing_n_swipe->rot.y + 270.0f;
-                        D_8010BE2C_swing_n_swipe = -2.0f;
-                        HmfModelData[model].rot.y = D_8010BE30_swing_n_swipe;
-                        D_8010C14A_swing_n_swipe[i] = 3;
-                        D_8010BE14_swing_n_swipe[i]++;
+                        swingNSwipe_HitAngle = swingNSwipe_PlayerObj->rot.y + 270.0f;
+                        swingNSwipe_HitRiseSpeed = -2.0f;
+                        HmfModelData[model].rot.y = swingNSwipe_HitAngle;
+                        swingNSwipe_RunnerMotion[i] = 3;
+                        swingNSwipe_EscapeStep[i]++;
                         break;
                     case 1:
-                        HmfModelData[model].pos.x -= cosdf(D_8010BE30_swing_n_swipe + 270.0f) * 100.0f;
-                        HmfModelData[model].pos.z += sindf(D_8010BE30_swing_n_swipe + 270.0f) * 100.0f;
-                        HmfModelData[model].pos.y += D_8010BE2C_swing_n_swipe * D_8010BE2C_swing_n_swipe * ((D_8010BE2C_swing_n_swipe <= 0.0f) ? 17.5f : -17.5f);
+                        HmfModelData[model].pos.x -= cosdf(swingNSwipe_HitAngle + 270.0f) * 100.0f;
+                        HmfModelData[model].pos.z += sindf(swingNSwipe_HitAngle + 270.0f) * 100.0f;
+                        HmfModelData[model].pos.y += swingNSwipe_HitRiseSpeed * swingNSwipe_HitRiseSpeed * ((swingNSwipe_HitRiseSpeed <= 0.0f) ? 17.5f : -17.5f);
                         if (HmfModelData[model].pos.z <= -4000.0f && HmfModelData[model].scale.x > 0.0f) {
                             HmfModelData[model].scale.x = HmfModelData[model].scale.y = HmfModelData[model].scale.z -= 0.025f;
                         }
-                        if (D_8010BE2C_swing_n_swipe <= 0.0f) {
-                            D_8010BE2C_swing_n_swipe += 0.11f;
+                        if (swingNSwipe_HitRiseSpeed <= 0.0f) {
+                            swingNSwipe_HitRiseSpeed += 0.11f;
                         } else {
-                            D_8010BE2C_swing_n_swipe = 0.0f;
+                            swingNSwipe_HitRiseSpeed = 0.0f;
                         }
-                        if (sindf(D_8010BE20_swing_n_swipe[i] * 3.0f) != 1.0f) {
-                            HmfModelData[model].rot.x = 0.0f - sindf(D_8010BE20_swing_n_swipe[i]++ * 3.0f) * 90.0f;
+                        if (sindf(swingNSwipe_EscapeTime[i] * 3.0f) != 1.0f) {
+                            HmfModelData[model].rot.x = 0.0f - sindf(swingNSwipe_EscapeTime[i]++ * 3.0f) * 90.0f;
                         } else {
                             HmfModelData[model].rot.x = -90.0f;
                         }
                         if (HmfModelData[model].pos.x >= 5000.0f || HmfModelData[model].pos.x <= -5000.0f || HmfModelData[model].pos.z >= 5000.0f || HmfModelData[model].pos.z <= -6000.0f) {
-                            D_8010BE14_swing_n_swipe[i]++;
+                            swingNSwipe_EscapeStep[i]++;
                         }
                         break;
                     case 2:
                         Hu3DModelCameraSet(model, 0);
                         Hu3DModelCameraSet(model2, 0);
-                        D_8010BE14_swing_n_swipe[i]++;
+                        swingNSwipe_EscapeStep[i]++;
                         break;
                 }
                 break;
@@ -1170,14 +1177,15 @@ void func_801092B4_swing_n_swipe(void) {
     }
 }
 
-extern const SnsVec5 D_8010C034_swing_n_swipe;
-extern s16 D_8010BE34_swing_n_swipe[];
-extern s16 D_8010BE40_swing_n_swipe[];
-extern s16 D_8010BE4C_swing_n_swipe[];
-extern Vec D_8010C100_swing_n_swipe[];
+extern const SnsVec5 swingNSwipe_LinePos;
+extern s16 swingNSwipe_LineStep[];
+extern s16 swingNSwipe_LineTime[];
+extern s16 swingNSwipe_LineRank[];
+extern Vec swingNSwipe_LineStart[];
 
-void func_801099E8_swing_n_swipe(void) {
-    SnsVec5 end = D_8010C034_swing_n_swipe;
+// Line the runners up in order after a miss.
+void swingNSwipe_RunnersLineUp(void) {
+    SnsVec5 end = swingNSwipe_LinePos;
     f32 x;
     f32 z;
     s16 i;
@@ -1186,49 +1194,49 @@ void func_801099E8_swing_n_swipe(void) {
     s16 model;
 
     rank = 0;
-    if (D_8010BE34_swing_n_swipe[0] == 0) {
+    if (swingNSwipe_LineStep[0] == 0) {
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 5; j++) {
                 if (i != j) {
-                    if (HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.x > HmfModelData[D_8010C170_swing_n_swipe[j].model].pos.x) {
+                    if (HmfModelData[swingNSwipe_Runner[i].model].pos.x > HmfModelData[swingNSwipe_Runner[j].model].pos.x) {
                         rank++;
                     }
                 }
             }
-            D_8010BE4C_swing_n_swipe[i] = rank;
+            swingNSwipe_LineRank[i] = rank;
             rank = 0;
         }
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 5; j++) {
-                if (i != j && D_8010BE4C_swing_n_swipe[i] == D_8010BE4C_swing_n_swipe[j]) {
-                    D_8010BE4C_swing_n_swipe[j]++;
+                if (i != j && swingNSwipe_LineRank[i] == swingNSwipe_LineRank[j]) {
+                    swingNSwipe_LineRank[j]++;
                     i = 0;
                     break;
                 }
             }
         }
     }
-    if (D_8010C148_swing_n_swipe == 3) {
+    if (swingNSwipe_RunnerState == 3) {
         for (i = 0; i < 5; i++) {
-            model = (u16)D_8010C170_swing_n_swipe[i].model;
-            switch (D_8010BE34_swing_n_swipe[i]) {
+            model = (u16)swingNSwipe_Runner[i].model;
+            switch (swingNSwipe_LineStep[i]) {
                 case 0:
-                    D_8010C100_swing_n_swipe[i].x = HmfModelData[model].pos.x;
-                    D_8010C100_swing_n_swipe[i].z = HmfModelData[model].pos.z;
-                    D_8010C14A_swing_n_swipe[i] = 1;
-                    D_8010BE34_swing_n_swipe[i]++;
+                    swingNSwipe_LineStart[i].x = HmfModelData[model].pos.x;
+                    swingNSwipe_LineStart[i].z = HmfModelData[model].pos.z;
+                    swingNSwipe_RunnerMotion[i] = 1;
+                    swingNSwipe_LineStep[i]++;
                     break;
                 case 1:
                     x = HmfModelData[model].pos.x;
                     z = HmfModelData[model].pos.z;
-                    HmfModelData[model].pos.x = D_8010C100_swing_n_swipe[i].x - sindf(D_8010BE40_swing_n_swipe[i] * 1.5f) * (D_8010C100_swing_n_swipe[i].x - end.v[D_8010BE4C_swing_n_swipe[i]].x);
-                    HmfModelData[model].pos.z = D_8010C100_swing_n_swipe[i].z - sindf(D_8010BE40_swing_n_swipe[i] * 1.5f) * (D_8010C100_swing_n_swipe[i].z - end.v[D_8010BE4C_swing_n_swipe[i]].z);
+                    HmfModelData[model].pos.x = swingNSwipe_LineStart[i].x - sindf(swingNSwipe_LineTime[i] * 1.5f) * (swingNSwipe_LineStart[i].x - end.v[swingNSwipe_LineRank[i]].x);
+                    HmfModelData[model].pos.z = swingNSwipe_LineStart[i].z - sindf(swingNSwipe_LineTime[i] * 1.5f) * (swingNSwipe_LineStart[i].z - end.v[swingNSwipe_LineRank[i]].z);
                     HmfModelData[model].rot.y = -atan2df(z - HmfModelData[model].pos.z, x - HmfModelData[model].pos.x) + 270.0f;
-                    if (sindf(D_8010BE40_swing_n_swipe[i]++ * 1.5f) == 1.0f) {
-                        HmfModelData[model].pos.x = end.v[D_8010BE4C_swing_n_swipe[i]].x;
-                        HmfModelData[model].pos.z = end.v[D_8010BE4C_swing_n_swipe[i]].z;
-                        D_8010BE40_swing_n_swipe[i] = 0;
-                        D_8010BE34_swing_n_swipe[i]++;
+                    if (sindf(swingNSwipe_LineTime[i]++ * 1.5f) == 1.0f) {
+                        HmfModelData[model].pos.x = end.v[swingNSwipe_LineRank[i]].x;
+                        HmfModelData[model].pos.z = end.v[swingNSwipe_LineRank[i]].z;
+                        swingNSwipe_LineTime[i] = 0;
+                        swingNSwipe_LineStep[i]++;
                     }
                     break;
                 case 2:
@@ -1242,136 +1250,140 @@ void func_801099E8_swing_n_swipe(void) {
                         HmfModelData[model].rot.y += 6.75f;
                         if (HmfModelData[model].rot.y >= 360.0f) {
                             HmfModelData[model].rot.y = 0.0f;
-                            D_8010BE34_swing_n_swipe[i]++;
+                            swingNSwipe_LineStep[i]++;
                         }
                     } else if (HmfModelData[model].rot.y > 0.0f) {
                         HmfModelData[model].rot.y -= 6.75f;
                         if (HmfModelData[model].rot.y <= 0.0f) {
                             HmfModelData[model].rot.y = 0.0f;
-                            D_8010BE34_swing_n_swipe[i]++;
+                            swingNSwipe_LineStep[i]++;
                         }
                     } else if (HmfModelData[model].rot.y == 0.0f) {
                         HmfModelData[model].pos.y = 0.0f;
-                        D_8010BE34_swing_n_swipe[i]++;
+                        swingNSwipe_LineStep[i]++;
                     }
                     break;
                 case 3:
-                    D_8010C14A_swing_n_swipe[i] = 0;
-                    D_8010BE34_swing_n_swipe[i]++;
+                    swingNSwipe_RunnerMotion[i] = 0;
+                    swingNSwipe_LineStep[i]++;
                     break;
             }
         }
     }
 }
 
-void func_8010A0E4_swing_n_swipe(omObjData *obj) {
+// Create the five boxes and their amounts.
+void swingNSwipe_BoxesCreate(omObjData *obj) {
     s16 i;
 
-    D_8010C190_swing_n_swipe[0].model = ModelRead3(0x610001, 0x2B9);
-    D_8010C190_swing_n_swipe[0].shadow = ModelRead3(9, 0x2B9);
+    swingNSwipe_Box[0].model = ModelRead3(0x610001, 0x2B9);
+    swingNSwipe_Box[0].shadow = ModelRead3(9, 0x2B9);
     for (i = 1; i < 5; i++) {
-        D_8010C190_swing_n_swipe[i].model = Hu3DModelLink(D_8010C190_swing_n_swipe[0].model);
-        D_8010C190_swing_n_swipe[i].shadow = Hu3DModelLink(D_8010C190_swing_n_swipe[0].shadow);
+        swingNSwipe_Box[i].model = Hu3DModelLink(swingNSwipe_Box[0].model);
+        swingNSwipe_Box[i].shadow = Hu3DModelLink(swingNSwipe_Box[0].shadow);
     }
     for (i = 0; i < 5; i++) {
-        Hu3DModelPosSet(D_8010C190_swing_n_swipe[i].model, D_8010BE58_swing_n_swipe[i].x, D_8010BE58_swing_n_swipe[i].y, D_8010BE58_swing_n_swipe[i].z);
-        Hu3DModelScaleSet(D_8010C190_swing_n_swipe[i].model, 1.5f, 1.5f, 1.5f);
-        Hu3DMotionSpeedSet(D_8010C190_swing_n_swipe[i].model, 0.0f);
-        D_8010C190_swing_n_swipe[i].unk02 = D_800CBB60_main[SprModelRead(D_8010BE94_swing_n_swipe[D_800A11D0_main[i]], 0xA0, 0x10)].model;
-        Hu3DModelPosSet(D_8010C190_swing_n_swipe[i].unk02, HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.x, 1000.0f, HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.z);
-        Hu3DModelScaleSet(D_8010C190_swing_n_swipe[i].unk02, 3.0f, 3.0f, 3.0f);
-        Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].unk02, 0);
-        Hu3DModelPosSet(D_8010C190_swing_n_swipe[i].shadow, HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.x, 0.0f, HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.z);
-        Hu3DModelScaleSet(D_8010C190_swing_n_swipe[i].shadow, 1.5f, 1.0f, 1.5f);
+        Hu3DModelPosSet(swingNSwipe_Box[i].model, swingNSwipe_BoxPos[i].x, swingNSwipe_BoxPos[i].y, swingNSwipe_BoxPos[i].z);
+        Hu3DModelScaleSet(swingNSwipe_Box[i].model, 1.5f, 1.5f, 1.5f);
+        Hu3DMotionSpeedSet(swingNSwipe_Box[i].model, 0.0f);
+        swingNSwipe_Box[i].amountModel = D_800CBB60_main[SprModelRead(swingNSwipe_AmountSpriteFile[D_800A11D0_main[i]], 0xA0, 0x10)].model;
+        Hu3DModelPosSet(swingNSwipe_Box[i].amountModel, HmfModelData[swingNSwipe_Box[i].model].pos.x, 1000.0f, HmfModelData[swingNSwipe_Box[i].model].pos.z);
+        Hu3DModelScaleSet(swingNSwipe_Box[i].amountModel, 3.0f, 3.0f, 3.0f);
+        Hu3DModelCameraSet(swingNSwipe_Box[i].amountModel, 0);
+        Hu3DModelPosSet(swingNSwipe_Box[i].shadow, HmfModelData[swingNSwipe_Box[i].model].pos.x, 0.0f, HmfModelData[swingNSwipe_Box[i].model].pos.z);
+        Hu3DModelScaleSet(swingNSwipe_Box[i].shadow, 1.5f, 1.0f, 1.5f);
     }
-    D_8010C1B8_swing_n_swipe.model = HuParticleEmitterCreate(0xB0004, 0x2A9);
-    HuParticleFlagSet(D_8010C1B8_swing_n_swipe.model, 1, 0);
-    D_8010C1B8_swing_n_swipe.unk02 = ModelRead3(9, 0x2B9);
-    Hu3DModelScaleSet(D_8010C1B8_swing_n_swipe.unk02, 1.0f, 1.0f, 1.0f);
-    Hu3DModelCameraSet(D_8010C1B8_swing_n_swipe.unk02, 0);
-    D_8010C154_swing_n_swipe = 0;
-    obj->func = func_8010B01C_swing_n_swipe;
+    swingNSwipe_Sparkle.model = HuParticleEmitterCreate(0xB0004, 0x2A9);
+    HuParticleFlagSet(swingNSwipe_Sparkle.model, 1, 0);
+    swingNSwipe_Sparkle.shadow = ModelRead3(9, 0x2B9);
+    Hu3DModelScaleSet(swingNSwipe_Sparkle.shadow, 1.0f, 1.0f, 1.0f);
+    Hu3DModelCameraSet(swingNSwipe_Sparkle.shadow, 0);
+    swingNSwipe_BoxState = 0;
+    obj->func = swingNSwipe_BoxShadowsUpdate;
 }
 
-extern s16 D_8010BEE4_swing_n_swipe;
-extern s16 D_8010BEE6_swing_n_swipe;
+extern s16 swingNSwipe_ShowStep;
+extern s16 swingNSwipe_ShowTime;
 void Hu3DMotionTimeSet(s16, f32);
 void Hu3DMotionSpeedSet(s16, f32);
 
-void func_8010A3FC_swing_n_swipe(void) {
+// Open the boxes to show the amounts, then close them.
+void swingNSwipe_BoxesShow(void) {
     s16 i;
 
-    if (D_8010C154_swing_n_swipe == 1) {
-        switch (D_8010BEE4_swing_n_swipe) {
+    if (swingNSwipe_BoxState == 1) {
+        switch (swingNSwipe_ShowStep) {
             case 0:
                 for (i = 0; i < 5; i++) {
-                    Hu3DMotionSpeedSet(D_8010C190_swing_n_swipe[i].model, 1.0f);
-                    Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].unk02, 1);
+                    Hu3DMotionSpeedSet(swingNSwipe_Box[i].model, 1.0f);
+                    Hu3DModelCameraSet(swingNSwipe_Box[i].amountModel, 1);
                 }
                 HuAudFXPlay(0x4F1);
-                D_8010BEE4_swing_n_swipe++;
+                swingNSwipe_ShowStep++;
                 break;
             case 1:
                 for (i = 0; i < 5; i++) {
-                    HmfModelData[D_8010C190_swing_n_swipe[i].unk02].pos.y = 1000.0f - sindf(D_8010BEE6_swing_n_swipe * 0.75f) * 960.0f;
-                    if (D_8010BEE6_swing_n_swipe >= 100) {
-                        if (HmfModelData[D_8010C190_swing_n_swipe[i].unk02].scale.x > 2.0f) {
-                            HmfModelData[D_8010C190_swing_n_swipe[i].unk02].scale.x = HmfModelData[D_8010C190_swing_n_swipe[i].unk02].scale.y = HmfModelData[D_8010C190_swing_n_swipe[i].unk02].scale.z -= 0.1f;
+                    HmfModelData[swingNSwipe_Box[i].amountModel].pos.y = 1000.0f - sindf(swingNSwipe_ShowTime * 0.75f) * 960.0f;
+                    if (swingNSwipe_ShowTime >= 100) {
+                        if (HmfModelData[swingNSwipe_Box[i].amountModel].scale.x > 2.0f) {
+                            HmfModelData[swingNSwipe_Box[i].amountModel].scale.x = HmfModelData[swingNSwipe_Box[i].amountModel].scale.y = HmfModelData[swingNSwipe_Box[i].amountModel].scale.z -= 0.1f;
                         }
                     }
                 }
-                if (sindf(D_8010BEE6_swing_n_swipe++ * 0.75f) == 1.0f) {
-                    D_8010BEE4_swing_n_swipe++;
+                if (sindf(swingNSwipe_ShowTime++ * 0.75f) == 1.0f) {
+                    swingNSwipe_ShowStep++;
                     HuAudFXPlay(0x4F0);
                 }
                 break;
             case 2:
                 for (i = 0; i < 5; i++) {
-                    Hu3DMotionSpeedSet(D_8010C190_swing_n_swipe[i].model, -1.0f);
+                    Hu3DMotionSpeedSet(swingNSwipe_Box[i].model, -1.0f);
                 }
-                if (HmfModelData[D_8010C190_swing_n_swipe[0].model].unk40 <= 0.0f) {
+                if (HmfModelData[swingNSwipe_Box[0].model].unk40 <= 0.0f) {
                     for (i = 0; i < 5; i++) {
-                        Hu3DMotionSpeedSet(D_8010C190_swing_n_swipe[i].model, 0.0f);
-                        Hu3DMotionTimeSet(D_8010C190_swing_n_swipe[i].model, 0.0f);
-                        Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].unk02, 0);
+                        Hu3DMotionSpeedSet(swingNSwipe_Box[i].model, 0.0f);
+                        Hu3DMotionTimeSet(swingNSwipe_Box[i].model, 0.0f);
+                        Hu3DModelCameraSet(swingNSwipe_Box[i].amountModel, 0);
                     }
-                    D_8010BEE4_swing_n_swipe++;
+                    swingNSwipe_ShowStep++;
                 }
                 break;
             case 3:
-                D_8010BEE4_swing_n_swipe = D_8010BEE6_swing_n_swipe = 0;
-                D_8010C154_swing_n_swipe = 0;
+                swingNSwipe_ShowStep = swingNSwipe_ShowTime = 0;
+                swingNSwipe_BoxState = 0;
                 break;
         }
     }
 }
 
-void func_8010A780_swing_n_swipe(void) {
+// Keep each box with its runner.
+void swingNSwipe_BoxesFollow(void) {
     s16 i;
 
-    if (D_8010C154_swing_n_swipe == 2) {
+    if (swingNSwipe_BoxState == 2) {
         for (i = 0; i < 5; i++) {
-            HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.x = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.x + cosdf(HmfModelData[D_8010C170_swing_n_swipe[i].model].rot.y + 270.0f) * 50.0f;
-            HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.y = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.y + 140.0f;
-            HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.z = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.z - sindf(HmfModelData[D_8010C170_swing_n_swipe[i].model].rot.y + 270.0f) * 50.0f;
-            HmfModelData[D_8010C190_swing_n_swipe[i].model].rot.y = HmfModelData[D_8010C170_swing_n_swipe[i].model].rot.y;
+            HmfModelData[swingNSwipe_Box[i].model].pos.x = HmfModelData[swingNSwipe_Runner[i].model].pos.x + cosdf(HmfModelData[swingNSwipe_Runner[i].model].rot.y + 270.0f) * 50.0f;
+            HmfModelData[swingNSwipe_Box[i].model].pos.y = HmfModelData[swingNSwipe_Runner[i].model].pos.y + 140.0f;
+            HmfModelData[swingNSwipe_Box[i].model].pos.z = HmfModelData[swingNSwipe_Runner[i].model].pos.z - sindf(HmfModelData[swingNSwipe_Runner[i].model].rot.y + 270.0f) * 50.0f;
+            HmfModelData[swingNSwipe_Box[i].model].rot.y = HmfModelData[swingNSwipe_Runner[i].model].rot.y;
         }
     }
 }
 
-void func_8010A994_swing_n_swipe(void) {
-    s16 ball = D_8010C15E_swing_n_swipe;
+// Drop the hit runner's box.
+void swingNSwipe_BoxFall(void) {
+    s16 ball = swingNSwipe_HitRunner;
 
-    if (D_8010C154_swing_n_swipe == 3) {
-        HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.y -= 10.0f;
-        if (HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.y <= 0.0f) {
-            HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.y = 0.0f;
-            D_8010C154_swing_n_swipe = 0;
+    if (swingNSwipe_BoxState == 3) {
+        HmfModelData[swingNSwipe_Box[ball].model].pos.y -= 10.0f;
+        if (HmfModelData[swingNSwipe_Box[ball].model].pos.y <= 0.0f) {
+            HmfModelData[swingNSwipe_Box[ball].model].pos.y = 0.0f;
+            swingNSwipe_BoxState = 0;
         }
     }
 }
 
-const SnsVec5 D_8010C034_swing_n_swipe = {
+const SnsVec5 swingNSwipe_LinePos = {
     {
         { -370.0f, 0.0f, 325.0f },
         { -190.0f, 0.0f, 100.0f },
@@ -1381,191 +1393,196 @@ const SnsVec5 D_8010C034_swing_n_swipe = {
     },
 };
 
-extern s16 D_8010BEE8_swing_n_swipe;
-extern s16 D_8010BEEA_swing_n_swipe;
-extern s16 D_8010C158_swing_n_swipe;
+extern s16 swingNSwipe_OpenStep;
+extern s16 swingNSwipe_OpenTime;
+extern s16 swingNSwipe_SparkleState;
 void HuParticleEmitterParamSet(s16, f32, f32, f32);
 void HuParticleEmitterWidthSet(s16, f32);
 void HuParticleEmitterPosSet(s16, f32, f32, f32);
 
-void func_8010AA3C_swing_n_swipe(void) {
+// Open the dropped box and show what is in it.
+void swingNSwipe_BoxOpen(void) {
     s16 ball;
 
-    if (D_8010C154_swing_n_swipe == 4) {
-        ball = D_8010C15E_swing_n_swipe;
-        switch (D_8010BEE8_swing_n_swipe) {
+    if (swingNSwipe_BoxState == 4) {
+        ball = swingNSwipe_HitRunner;
+        switch (swingNSwipe_OpenStep) {
             case 0:
-                Hu3DModelPosSet(D_8010C190_swing_n_swipe[ball].unk02, HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.x, 40.0f, HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.z);
-                Hu3DModelCameraSet(D_8010C190_swing_n_swipe[ball].unk02, 1);
-                Hu3DMotionSpeedSet(D_8010C190_swing_n_swipe[ball].model, 1.0f);
+                Hu3DModelPosSet(swingNSwipe_Box[ball].amountModel, HmfModelData[swingNSwipe_Box[ball].model].pos.x, 40.0f, HmfModelData[swingNSwipe_Box[ball].model].pos.z);
+                Hu3DModelCameraSet(swingNSwipe_Box[ball].amountModel, 1);
+                Hu3DMotionSpeedSet(swingNSwipe_Box[ball].model, 1.0f);
                 HuAudFXPlay(0x4F7);
-                D_8010BEE8_swing_n_swipe++;
+                swingNSwipe_OpenStep++;
                 break;
             case 1:
-                if (D_800CCF58_main[HmfModelData[D_8010C190_swing_n_swipe[ball].model].unk02].unk02 == HmfModelData[D_8010C190_swing_n_swipe[ball].model].unk40) {
+                if (D_800CCF58_main[HmfModelData[swingNSwipe_Box[ball].model].unk02].unk02 == HmfModelData[swingNSwipe_Box[ball].model].unk40) {
                     HuAudFXPlay(0x4F3);
-                    HuParticleFlagSet(D_8010C1B8_swing_n_swipe.model, 1, 1);
-                    HuParticleEmitterParamSet(D_8010C1B8_swing_n_swipe.model, 5.0f, 20.0f, 10.0f);
-                    HuParticleEmitterWidthSet(D_8010C1B8_swing_n_swipe.model, 100.0f);
-                    HuParticleEmitterPosSet(D_8010C1B8_swing_n_swipe.model, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.x, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.y, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.z);
-                    Hu3DModelCameraSet(D_8010C1B8_swing_n_swipe.unk02, 1);
-                    Hu3DModelPosSet(D_8010C1B8_swing_n_swipe.unk02, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.x, 0.0f, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.z);
-                    D_8010C158_swing_n_swipe = 1;
-                    D_8010BEE8_swing_n_swipe++;
+                    HuParticleFlagSet(swingNSwipe_Sparkle.model, 1, 1);
+                    HuParticleEmitterParamSet(swingNSwipe_Sparkle.model, 5.0f, 20.0f, 10.0f);
+                    HuParticleEmitterWidthSet(swingNSwipe_Sparkle.model, 100.0f);
+                    HuParticleEmitterPosSet(swingNSwipe_Sparkle.model, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.x, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.y, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.z);
+                    Hu3DModelCameraSet(swingNSwipe_Sparkle.shadow, 1);
+                    Hu3DModelPosSet(swingNSwipe_Sparkle.shadow, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.x, 0.0f, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.z);
+                    swingNSwipe_SparkleState = 1;
+                    swingNSwipe_OpenStep++;
                 }
                 break;
             case 2:
-                HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.y = 40.0f - sindf(D_8010BEEA_swing_n_swipe * 3.0f) * -310.0f;
-                if (D_8010BEEA_swing_n_swipe >= 10) {
-                    if (HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].scale.x < 3.0f) {
-                        HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].scale.x = HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].scale.y = HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].scale.z += 0.1f;
+                HmfModelData[swingNSwipe_Box[ball].amountModel].pos.y = 40.0f - sindf(swingNSwipe_OpenTime * 3.0f) * -310.0f;
+                if (swingNSwipe_OpenTime >= 10) {
+                    if (HmfModelData[swingNSwipe_Box[ball].amountModel].scale.x < 3.0f) {
+                        HmfModelData[swingNSwipe_Box[ball].amountModel].scale.x = HmfModelData[swingNSwipe_Box[ball].amountModel].scale.y = HmfModelData[swingNSwipe_Box[ball].amountModel].scale.z += 0.1f;
                     }
                 }
-                if (sindf(D_8010BEEA_swing_n_swipe++ * 3.0f) == 1.0f) {
-                    D_8010BEEA_swing_n_swipe = 0;
-                    D_8010BEE8_swing_n_swipe++;
+                if (sindf(swingNSwipe_OpenTime++ * 3.0f) == 1.0f) {
+                    swingNSwipe_OpenTime = 0;
+                    swingNSwipe_OpenStep++;
                 }
                 break;
             case 3:
-                HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.x = HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.x - sindf(D_8010BEEA_swing_n_swipe * 3.0f) * HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.x;
-                HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.z = HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.z - sindf(D_8010BEEA_swing_n_swipe * 3.0f) * (HmfModelData[D_8010C190_swing_n_swipe[ball].model].pos.z - 400.0f);
-                if (sindf(D_8010BEEA_swing_n_swipe++ * 3.0f) == 1.0f) {
-                    D_8010BEEA_swing_n_swipe = 0;
-                    D_8010BEE8_swing_n_swipe++;
+                HmfModelData[swingNSwipe_Box[ball].amountModel].pos.x = HmfModelData[swingNSwipe_Box[ball].model].pos.x - sindf(swingNSwipe_OpenTime * 3.0f) * HmfModelData[swingNSwipe_Box[ball].model].pos.x;
+                HmfModelData[swingNSwipe_Box[ball].amountModel].pos.z = HmfModelData[swingNSwipe_Box[ball].model].pos.z - sindf(swingNSwipe_OpenTime * 3.0f) * (HmfModelData[swingNSwipe_Box[ball].model].pos.z - 400.0f);
+                if (sindf(swingNSwipe_OpenTime++ * 3.0f) == 1.0f) {
+                    swingNSwipe_OpenTime = 0;
+                    swingNSwipe_OpenStep++;
                 }
                 break;
             case 4:
-                HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.y = sindf(D_8010BEEA_swing_n_swipe * 6.0f) * 10.0f + 350.0f;
-                if (D_8010BEEA_swing_n_swipe++ >= 60) {
-                    D_8010BEEA_swing_n_swipe = 0;
+                HmfModelData[swingNSwipe_Box[ball].amountModel].pos.y = sindf(swingNSwipe_OpenTime * 6.0f) * 10.0f + 350.0f;
+                if (swingNSwipe_OpenTime++ >= 60) {
+                    swingNSwipe_OpenTime = 0;
                 }
                 break;
         }
-        HuParticleEmitterPosSet(D_8010C1B8_swing_n_swipe.model, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.x, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.y, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.z);
-        Hu3DModelPosSet(D_8010C1B8_swing_n_swipe.unk02, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.x, 0.0f, HmfModelData[D_8010C190_swing_n_swipe[ball].unk02].pos.z);
+        HuParticleEmitterPosSet(swingNSwipe_Sparkle.model, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.x, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.y, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.z);
+        Hu3DModelPosSet(swingNSwipe_Sparkle.shadow, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.x, 0.0f, HmfModelData[swingNSwipe_Box[ball].amountModel].pos.z);
     }
 }
 
-void func_8010B01C_swing_n_swipe(omObjData *obj) {
+// Place the box shadows.
+void swingNSwipe_BoxShadowsUpdate(omObjData *obj) {
     HmfModel *model;
     f32 scale;
     f32 x;
     s16 i;
 
     for (i = 0; i < 5; i++) {
-        x = HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.x;
-        model = &HmfModelData[D_8010C190_swing_n_swipe[i].model];
+        x = HmfModelData[swingNSwipe_Box[i].model].pos.x;
+        model = &HmfModelData[swingNSwipe_Box[i].model];
         scale = 1.5f - model->pos.y * 0.010714286f;
-        Hu3DModelPosSet(D_8010C190_swing_n_swipe[i].shadow, x, 0.0f, model->pos.z);
-        Hu3DModelScaleSet(D_8010C190_swing_n_swipe[i].shadow, scale, 1.0f, scale);
+        Hu3DModelPosSet(swingNSwipe_Box[i].shadow, x, 0.0f, model->pos.z);
+        Hu3DModelScaleSet(swingNSwipe_Box[i].shadow, scale, 1.0f, scale);
     }
 }
 
-void func_8010B100_swing_n_swipe(omObjData *obj) {
+// Create the smoke and hit effects.
+void swingNSwipe_EffectsCreate(omObjData *obj) {
     s16 i;
 
     for (i = 0; i < 5; i++) {
-        D_8010C1C0_swing_n_swipe[i] = ModelRead3(0x610005, 0x2B9);
-        Hu3DModelScaleSet(D_8010C1C0_swing_n_swipe[i], 1.5f, 1.5f, 1.0f);
-        Hu3DModelCameraSet(D_8010C1C0_swing_n_swipe[i], 0);
+        swingNSwipe_Smoke[i] = ModelRead3(0x610005, 0x2B9);
+        Hu3DModelScaleSet(swingNSwipe_Smoke[i], 1.5f, 1.5f, 1.0f);
+        Hu3DModelCameraSet(swingNSwipe_Smoke[i], 0);
     }
-    D_8010C1D0_swing_n_swipe[0] = func_8010B8EC_swing_n_swipe(0x610005);
-    D_8010C1CC_swing_n_swipe[0] = ModelRead3(0xB0006, 0x2B9);
-    D_8010C1D0_swing_n_swipe[1] = func_8010B8EC_swing_n_swipe(0xB0006);
-    Hu3DModelCameraSet(D_8010C1CC_swing_n_swipe[0], 0);
-    D_8010C1CC_swing_n_swipe[1] = ModelRead3(0x610004, 0x2B9);
-    D_8010C1D0_swing_n_swipe[2] = func_8010B8EC_swing_n_swipe(0x610004);
-    Hu3DModelCameraSet(D_8010C1CC_swing_n_swipe[1], 0);
-    obj->func = func_8010B23C_swing_n_swipe;
+    swingNSwipe_EffectMotion[0] = swingNSwipe_MotionLoad(0x610005);
+    swingNSwipe_Effect[0] = ModelRead3(0xB0006, 0x2B9);
+    swingNSwipe_EffectMotion[1] = swingNSwipe_MotionLoad(0xB0006);
+    Hu3DModelCameraSet(swingNSwipe_Effect[0], 0);
+    swingNSwipe_Effect[1] = ModelRead3(0x610004, 0x2B9);
+    swingNSwipe_EffectMotion[2] = swingNSwipe_MotionLoad(0x610004);
+    Hu3DModelCameraSet(swingNSwipe_Effect[1], 0);
+    obj->func = swingNSwipe_EffectsUpdate;
 }
 
-extern s16 D_8010C158_swing_n_swipe;
-extern s16 D_8010C15C_swing_n_swipe;
-extern u16 D_8010C166_swing_n_swipe;
+extern s16 swingNSwipe_SparkleState;
+extern s16 swingNSwipe_StarState;
+extern u16 swingNSwipe_HammerModel;
 
-void func_8010B23C_swing_n_swipe(omObjData *obj) {
+// Start and stop the effects.
+void swingNSwipe_EffectsUpdate(omObjData *obj) {
     s16 i;
     s16 skip;
     f32 x;
     f32 y;
     f32 z;
 
-    if (D_8010C156_swing_n_swipe == 1) {
+    if (swingNSwipe_SmokeState == 1) {
         skip = -1;
-        if (D_8010C13C_swing_n_swipe == 0) {
-            skip = D_8010C15E_swing_n_swipe;
+        if (swingNSwipe_Result == 0) {
+            skip = swingNSwipe_HitRunner;
         }
         for (i = 0; i < 5; i++) {
             if (i != skip) {
-                x = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.x;
-                y = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.y + 125.0f;
-                z = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.z + 50.0f;
-                Hu3DModelPosSet(D_8010C1C0_swing_n_swipe[i], x, y, z);
-                Hu3DModelCameraSet(D_8010C1C0_swing_n_swipe[i], 1);
-                Hu3DMotionCopy(D_8010C1C0_swing_n_swipe[i], D_8010C1D0_swing_n_swipe[0]);
-                Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].model, 0);
-                Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].unk02, 0);
-                Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].shadow, 0);
+                x = HmfModelData[swingNSwipe_Runner[i].model].pos.x;
+                y = HmfModelData[swingNSwipe_Runner[i].model].pos.y + 125.0f;
+                z = HmfModelData[swingNSwipe_Runner[i].model].pos.z + 50.0f;
+                Hu3DModelPosSet(swingNSwipe_Smoke[i], x, y, z);
+                Hu3DModelCameraSet(swingNSwipe_Smoke[i], 1);
+                Hu3DMotionCopy(swingNSwipe_Smoke[i], swingNSwipe_EffectMotion[0]);
+                Hu3DModelCameraSet(swingNSwipe_Box[i].model, 0);
+                Hu3DModelCameraSet(swingNSwipe_Box[i].amountModel, 0);
+                Hu3DModelCameraSet(swingNSwipe_Box[i].shadow, 0);
             }
         }
         HuAudFXPlay(0x4F2);
-        D_8010C156_swing_n_swipe = 2;
+        swingNSwipe_SmokeState = 2;
     }
-    if (D_8010C156_swing_n_swipe == 2) {
-        if (D_800CCF58_main[HmfModelData[(s16)D_8010C1C0_swing_n_swipe[0]].unk02].unk02 == HmfModelData[(s16)D_8010C1C0_swing_n_swipe[0]].unk40) {
+    if (swingNSwipe_SmokeState == 2) {
+        if (D_800CCF58_main[HmfModelData[(s16)swingNSwipe_Smoke[0]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Smoke[0]].unk40) {
             for (i = 0; i < 5; i++) {
-                if (i != (s16)D_8010C15E_swing_n_swipe) {
-                    Hu3DModelCameraSet(D_8010C1C0_swing_n_swipe[i], 0);
+                if (i != (s16)swingNSwipe_HitRunner) {
+                    Hu3DModelCameraSet(swingNSwipe_Smoke[i], 0);
                 }
             }
         }
     }
-    if (D_8010C158_swing_n_swipe == 1) {
-        i = D_8010C15E_swing_n_swipe;
-        x = HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.x;
+    if (swingNSwipe_SparkleState == 1) {
+        i = swingNSwipe_HitRunner;
+        x = HmfModelData[swingNSwipe_Box[i].model].pos.x;
         y = 10.0f;
-        z = HmfModelData[D_8010C190_swing_n_swipe[i].model].pos.z + 50.0f;
-        Hu3DModelPosSet(D_8010C1C0_swing_n_swipe[i], x, y, z);
-        Hu3DModelCameraSet(D_8010C1C0_swing_n_swipe[i], 1);
-        Hu3DMotionCopy(D_8010C1C0_swing_n_swipe[i], D_8010C1D0_swing_n_swipe[0]);
-        Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].model, 0);
-        Hu3DModelCameraSet(D_8010C190_swing_n_swipe[i].shadow, 0);
-        D_8010C146_swing_n_swipe = 3;
-        D_8010C15A_swing_n_swipe = 1;
-        D_8010C158_swing_n_swipe = 2;
-    } else if (D_8010C158_swing_n_swipe == 2) {
-        i = D_8010C15E_swing_n_swipe;
-        if (D_800CCF58_main[HmfModelData[(s16)D_8010C1C0_swing_n_swipe[i]].unk02].unk02 == HmfModelData[(s16)D_8010C1C0_swing_n_swipe[i]].unk40) {
-            Hu3DModelCameraSet(D_8010C1C0_swing_n_swipe[i], 0);
+        z = HmfModelData[swingNSwipe_Box[i].model].pos.z + 50.0f;
+        Hu3DModelPosSet(swingNSwipe_Smoke[i], x, y, z);
+        Hu3DModelCameraSet(swingNSwipe_Smoke[i], 1);
+        Hu3DMotionCopy(swingNSwipe_Smoke[i], swingNSwipe_EffectMotion[0]);
+        Hu3DModelCameraSet(swingNSwipe_Box[i].model, 0);
+        Hu3DModelCameraSet(swingNSwipe_Box[i].shadow, 0);
+        swingNSwipe_PlayerScript = 3;
+        swingNSwipe_DustState = 1;
+        swingNSwipe_SparkleState = 2;
+    } else if (swingNSwipe_SparkleState == 2) {
+        i = swingNSwipe_HitRunner;
+        if (D_800CCF58_main[HmfModelData[(s16)swingNSwipe_Smoke[i]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Smoke[i]].unk40) {
+            Hu3DModelCameraSet(swingNSwipe_Smoke[i], 0);
         }
     }
-    if (D_8010C15A_swing_n_swipe == 1) {
-        Hu3DModelPosSet(D_8010C1CC_swing_n_swipe[0], D_8010C140_swing_n_swipe->trans.x, 100.0f, D_8010C140_swing_n_swipe->trans.z + 150.0f);
-        Hu3DModelCameraSet(D_8010C1CC_swing_n_swipe[0], 1);
-        Hu3DMotionCopy(D_8010C1CC_swing_n_swipe[0], D_8010C1D0_swing_n_swipe[1]);
-        Hu3DModelCameraSet(D_8010C166_swing_n_swipe, 0);
-        D_8010C15A_swing_n_swipe = 2;
+    if (swingNSwipe_DustState == 1) {
+        Hu3DModelPosSet(swingNSwipe_Effect[0], swingNSwipe_PlayerObj->trans.x, 100.0f, swingNSwipe_PlayerObj->trans.z + 150.0f);
+        Hu3DModelCameraSet(swingNSwipe_Effect[0], 1);
+        Hu3DMotionCopy(swingNSwipe_Effect[0], swingNSwipe_EffectMotion[1]);
+        Hu3DModelCameraSet(swingNSwipe_HammerModel, 0);
+        swingNSwipe_DustState = 2;
     }
-    if (D_8010C15A_swing_n_swipe == 2) {
-        if (D_800CCF58_main[HmfModelData[(s16)D_8010C1CC_swing_n_swipe[0]].unk02].unk02 == HmfModelData[(s16)D_8010C1CC_swing_n_swipe[0]].unk40) {
-            Hu3DModelCameraSet(D_8010C1CC_swing_n_swipe[0], 0);
+    if (swingNSwipe_DustState == 2) {
+        if (D_800CCF58_main[HmfModelData[(s16)swingNSwipe_Effect[0]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Effect[0]].unk40) {
+            Hu3DModelCameraSet(swingNSwipe_Effect[0], 0);
         }
     }
-    if (D_8010C15C_swing_n_swipe == 1) {
-        x = D_8010C140_swing_n_swipe->trans.x + cosdf(D_8010C140_swing_n_swipe->rot.y - 90.0f) * 100.0f;
-        Hu3DModelPosSet(D_8010C1CC_swing_n_swipe[1], x, 50.0f, D_8010C140_swing_n_swipe->trans.z + sindf(D_8010C140_swing_n_swipe->rot.y - 90.0f) * 100.0f);
-        Hu3DModelCameraSet(D_8010C1CC_swing_n_swipe[1], 1);
-        Hu3DMotionCopy(D_8010C1CC_swing_n_swipe[1], D_8010C1D0_swing_n_swipe[2]);
-        D_8010C15C_swing_n_swipe = 2;
+    if (swingNSwipe_StarState == 1) {
+        x = swingNSwipe_PlayerObj->trans.x + cosdf(swingNSwipe_PlayerObj->rot.y - 90.0f) * 100.0f;
+        Hu3DModelPosSet(swingNSwipe_Effect[1], x, 50.0f, swingNSwipe_PlayerObj->trans.z + sindf(swingNSwipe_PlayerObj->rot.y - 90.0f) * 100.0f);
+        Hu3DModelCameraSet(swingNSwipe_Effect[1], 1);
+        Hu3DMotionCopy(swingNSwipe_Effect[1], swingNSwipe_EffectMotion[2]);
+        swingNSwipe_StarState = 2;
     }
-    if (D_8010C15C_swing_n_swipe == 2) {
-        if (D_800CCF58_main[HmfModelData[(s16)D_8010C1CC_swing_n_swipe[1]].unk02].unk02 == HmfModelData[(s16)D_8010C1CC_swing_n_swipe[1]].unk40) {
-            Hu3DModelCameraSet(D_8010C1CC_swing_n_swipe[1], 0);
+    if (swingNSwipe_StarState == 2) {
+        if (D_800CCF58_main[HmfModelData[(s16)swingNSwipe_Effect[1]].unk02].unk02 == HmfModelData[(s16)swingNSwipe_Effect[1]].unk40) {
+            Hu3DModelCameraSet(swingNSwipe_Effect[1], 0);
         }
     }
 }
 
-s16 func_8010B840_swing_n_swipe(s32 file, u16 attr, u16 pri, s16 x, s16 y) {
+// Create a sprite at a place.
+s16 swingNSwipe_SpriteCreate(s32 file, u16 attr, u16 pri, s16 x, s16 y) {
     u16 slot = InitEspriteSlot(espFileLoad(file), 0, 0);
 
     espAttrSet(slot, attr);
@@ -1574,7 +1591,8 @@ s16 func_8010B840_swing_n_swipe(s32 file, u16 attr, u16 pri, s16 x, s16 y) {
     return slot;
 }
 
-s16 func_8010B8EC_swing_n_swipe(s32 id) {
+// Load a motion, -1 on failure.
+s16 swingNSwipe_MotionLoad(s32 id) {
     s32 ret = MotionModelRead(id);
 
     if ((s16)ret < 0) {
@@ -1583,8 +1601,9 @@ s16 func_8010B8EC_swing_n_swipe(s32 id) {
     return ret;
 }
 
-s16 func_8010B920_swing_n_swipe(void) {
-    omObjData *obj = D_8010C140_swing_n_swipe;
+// 1 when a runner is just in front of the player.
+s16 swingNSwipe_RunnerInFrontCheck(void) {
+    omObjData *obj = swingNSwipe_PlayerObj;
     f32 x;
     f32 z;
     f32 postX;
@@ -1596,12 +1615,12 @@ s16 func_8010B920_swing_n_swipe(void) {
     x = obj->trans.x + cosdf(obj->rot.y - 90.0f) * 50.0f;
     z = obj->trans.z - sindf(obj->rot.y - 90.0f) * 50.0f;
     for (i = 0; i < 5; i++) {
-        postX = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.x;
-        postZ = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.z;
+        postX = HmfModelData[swingNSwipe_Runner[i].model].pos.x;
+        postZ = HmfModelData[swingNSwipe_Runner[i].model].pos.z;
         dx = x - postX;
         dz = z - postZ;
         // Both arms are the same: the target loads an unused 3 before the loop, left over from a test like this one.
-        if (D_8010C170_swing_n_swipe[i].model == 3) {
+        if (swingNSwipe_Runner[i].model == 3) {
             if (HuSqrtf(dx * dx + dz * dz) < 100.0f) {
                 return 1;
             }
@@ -1614,15 +1633,16 @@ s16 func_8010B920_swing_n_swipe(void) {
     return 0;
 }
 
-s16 func_8010BA40_swing_n_swipe(s16 index) {
-    omObjData *obj = D_8010C140_swing_n_swipe;
+// 1 when the player is just ahead of a runner.
+s16 swingNSwipe_PlayerInFrontCheck(s16 index) {
+    omObjData *obj = swingNSwipe_PlayerObj;
     f32 x;
     f32 z;
     f32 dx;
     f32 dz;
 
-    x = HmfModelData[D_8010C170_swing_n_swipe[index].model].pos.x + cosdf(HmfModelData[D_8010C170_swing_n_swipe[index].model].rot.y - 90.0f) * 50.0f;
-    z = HmfModelData[D_8010C170_swing_n_swipe[index].model].pos.z - sindf(HmfModelData[D_8010C170_swing_n_swipe[index].model].rot.y - 90.0f) * 50.0f;
+    x = HmfModelData[swingNSwipe_Runner[index].model].pos.x + cosdf(HmfModelData[swingNSwipe_Runner[index].model].rot.y - 90.0f) * 50.0f;
+    z = HmfModelData[swingNSwipe_Runner[index].model].pos.z - sindf(HmfModelData[swingNSwipe_Runner[index].model].rot.y - 90.0f) * 50.0f;
     dx = obj->trans.x;
     dz = obj->trans.z;
     dx -= x;
@@ -1633,21 +1653,22 @@ s16 func_8010BA40_swing_n_swipe(s16 index) {
     return 0;
 }
 
-s16 func_8010BB88_swing_n_swipe(s16 index) {
+// 1 when another runner is just ahead of a runner.
+s16 swingNSwipe_RunnerNearCheck(s16 index) {
     f32 x;
     f32 z;
     f32 dx;
     f32 dz;
     s16 i;
 
-    x = HmfModelData[D_8010C170_swing_n_swipe[index].model].pos.x + cosdf(HmfModelData[D_8010C170_swing_n_swipe[index].model].rot.y - 90.0f) * 50.0f;
-    z = HmfModelData[D_8010C170_swing_n_swipe[index].model].pos.z - sindf(HmfModelData[D_8010C170_swing_n_swipe[index].model].rot.y - 90.0f) * 50.0f;
+    x = HmfModelData[swingNSwipe_Runner[index].model].pos.x + cosdf(HmfModelData[swingNSwipe_Runner[index].model].rot.y - 90.0f) * 50.0f;
+    z = HmfModelData[swingNSwipe_Runner[index].model].pos.z - sindf(HmfModelData[swingNSwipe_Runner[index].model].rot.y - 90.0f) * 50.0f;
     for (i = 0; i < 5; i++) {
         if (index == i) {
             continue;
         }
-        dx = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.x;
-        dz = HmfModelData[D_8010C170_swing_n_swipe[i].model].pos.z;
+        dx = HmfModelData[swingNSwipe_Runner[i].model].pos.x;
+        dz = HmfModelData[swingNSwipe_Runner[i].model].pos.z;
         dx -= x;
         dz -= z;
         if (HuSqrtf(dx * dx + dz * dz) < 150.0f) {

@@ -52,9 +52,9 @@ typedef struct OptionSprite {
     /* 0x00 */ s16 id;
 } OptionSprite; // sizeof 0x02
 
-extern OptionSprite D_80114EF0_option[];
-extern s16 D_80115A70_option;
-extern u16 D_80115A72_option;
+extern OptionSprite option_SprResTbl[];
+extern s16 option_BackSprRes;
+extern u16 option_BackSpr;
 typedef struct OptionCamMove {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ Vec pos;
@@ -82,8 +82,8 @@ typedef struct UnkOption1C {
     /* 0x18 */ u8 unk_18;
     /* 0x19 */ char unk_19[3];
 } UnkOption1C; // sizeof 0x1C
-extern UnkOption0C D_80115A78_option[];
-extern UnkOption1C D_801147F0_option[];
+extern UnkOption0C option_WinTbl[];
+extern UnkOption1C option_SprTbl[];
 typedef struct UnkOption2C {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
@@ -92,30 +92,30 @@ typedef struct UnkOption2C {
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
 } UnkOption2C; // sizeof 0x2C
-extern UnkOption2C D_80114F70_option[];
+extern UnkOption2C option_ModelTbl[];
 s16 func_801109AC_option(s32);
 s16 func_801109D0_option(s32);
-void func_801104A4_option(s32);
-void func_801104D4_option(s32);
-void func_8011053C_option(s32, s32, s32);
+void option_SprDispOnExec(s32);
+void option_SprDispOffExec(s32);
+void option_SprPosSet(s32, s32, s32);
 void func_80110614_option(s32, u16);
-void func_8011083C_option(s32, s32, s32);
-void func_80110440_option(s32);
-void func_80110C5C_option(s32);
-void func_80110C1C_option(s32);
-void func_80110B38_option(s32, f32 *, f32 *, f32 *);
-void func_801109F4_option(s32, f32, f32, f32);
-void func_80110C9C_option(s32, s32);
-void func_80110D50_option(s32, s32);
+void option_MotionCreate(s32, s32, s32);
+void option_SprFree(s32);
+void option_ModelDispOff(s32);
+void option_ModelDispOn(s32);
+void option_ModelPosGet(s32, f32 *, f32 *, f32 *);
+void option_ModelRotSet(s32, f32, f32, f32);
+void option_ModelAttrSet(s32, s32);
+void option_ModelMotionSet(s32, s32);
 void func_80110DCC_option(s32, s32);
-void func_80110E30_option(s32);
-void func_80110F58_option(s32, s32, u16);
-void func_80110594_option(s32, s32 *, s32 *);
-void func_80111A10_option(s32);
+void option_ModelMotionWait(s32);
+void option_ModelMotionChange(s32, s32, u16);
+void option_SprPosGet(s32, s32 *, s32 *);
+void option_WinKill(s32);
 void func_80111C50_option(s32, u32);
-void func_80111BF0_option(s32);
-void func_80111C20_option(s32);
-void func_80111DAC_option(s32);
+void option_WinDispOn(s32);
+void option_WinDispOff(s32);
+void option_WinMesWait(s32);
 void func_801059D0_option(void);
 void func_80108A68_option(void);
 void func_801059D0_option(void);
@@ -124,19 +124,19 @@ void func_801059D0_option(void);
 void func_80108AF0_option(void);
 void func_8010F94C_option(void);
 void func_80105D10_option(void);
-void func_80110170_option(void);
-void func_8011019C_option(void);
-void func_80110754_option(void);
-void func_801119CC_option(void);
-void func_801102F0_option(s32, s32);
+void option_LibInit(void);
+void option_SprTblInit(void);
+void option_ModelTblInit(void);
+void option_WinTblInit(void);
+void option_SprCreate(s32, s32);
 void func_80111D58_option(s32, s32, s32);
 void func_80105E40_option(void);
-void func_8011046C_option(void);
+void option_SprFreeAll(void);
 void func_80110974_option(void);
-void func_80111AF4_option(void);
-void func_801106B4_option(s32, u16);
-void func_80110358_option(s32);
-void func_80110298_option(s32);
+void option_WinKillAll(void);
+void option_SprPriSet(s32, u16);
+void option_SprKill(s32);
+void option_SprResKill(s32);
 void espDispOn(u16);
 void espDispOff(u16);
 void espAttrSet(u16, u16);
@@ -156,7 +156,7 @@ void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
-void func_801108C4_option(s32);
+void option_ModelKill(s32);
 omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time);
 void func_8010744C_option(omObjData *);
 extern s32 D_80114764_option;
@@ -327,170 +327,196 @@ typedef struct OptionDebugCam {
     /* 0x20 */ Vec up;
 } OptionDebugCam;
 
-void func_80110170_option(void) {
-    func_8011019C_option();
-    func_80110754_option();
-    func_801119CC_option();
+// Clear the sprite, model and window tables.
+void option_LibInit(void) {
+    option_SprTblInit();
+    option_ModelTblInit();
+    option_WinTblInit();
 }
 
-void func_8011019C_option(void) {
+// Clear the sprite table.
+void option_SprTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        D_80114EF0_option[i].id = -1;
-        D_801147F0_option[i].unk_00 = -1;
-        D_801147F0_option[i].x = D_801147F0_option[i].y = 0;
-        D_801147F0_option[i].scaleX = D_801147F0_option[i].scaleY = 0.0f;
-        D_801147F0_option[i].unk_14 = 0.0f;
-        D_801147F0_option[i].unk_18 = 0xFF;
+        option_SprResTbl[i].id = -1;
+        option_SprTbl[i].unk_00 = -1;
+        option_SprTbl[i].x = option_SprTbl[i].y = 0;
+        option_SprTbl[i].scaleX = option_SprTbl[i].scaleY = 0.0f;
+        option_SprTbl[i].unk_14 = 0.0f;
+        option_SprTbl[i].unk_18 = 0xFF;
     }
 }
 
-s16 func_80110230_option(s32 arg0) {
-    return D_80114EF0_option[arg0].id;
+// Get the loaded sprite resource of a slot.
+s16 option_SprResIdGet(s32 arg0) {
+    return option_SprResTbl[arg0].id;
 }
 
-s16 func_80110244_option(s32 arg0) {
-    return D_801147F0_option[arg0].unk_00;
+// Get the sprite of a slot.
+s16 option_SprIdGet(s32 arg0) {
+    return option_SprTbl[arg0].unk_00;
 }
 
-void func_80110260_option(s32 arg0, s32 arg1) {
-    D_80114EF0_option[arg0].id = espFileLoad(arg1);
+// Load a sprite file into a resource slot.
+void option_SprResLoad(s32 arg0, s32 arg1) {
+    option_SprResTbl[arg0].id = espFileLoad(arg1);
 }
 
-void func_80110298_option(s32 index) {
-    if (D_80114EF0_option[index].id != -1) {
-        HuSprKill(D_80114EF0_option[index].id);
+// Free a sprite resource slot.
+void option_SprResKill(s32 index) {
+    if (option_SprResTbl[index].id != -1) {
+        HuSprKill(option_SprResTbl[index].id);
     }
-    D_80114EF0_option[index].id = -1;
+    option_SprResTbl[index].id = -1;
 }
 
-void func_801102F0_option(s32 index, s32 sprite) {
-    D_801147F0_option[index].unk_00 = InitEspriteSlot(D_80114EF0_option[(s16)sprite].id, 0, 0);
-    func_8011053C_option(index, 160, 120);
+// Create a sprite from a resource slot, at the screen center.
+void option_SprCreate(s32 index, s32 sprite) {
+    option_SprTbl[index].unk_00 = InitEspriteSlot(option_SprResTbl[(s16)sprite].id, 0, 0);
+    option_SprPosSet(index, 160, 120);
 }
 
-void func_80110358_option(s32 index) {
-    if (D_801147F0_option[index].unk_00 != -1) {
-        espKill(D_801147F0_option[index].unk_00);
+// Delete the sprite of a slot.
+void option_SprKill(s32 index) {
+    if (option_SprTbl[index].unk_00 != -1) {
+        espKill(option_SprTbl[index].unk_00);
     }
-    D_801147F0_option[index].unk_00 = -1;
+    option_SprTbl[index].unk_00 = -1;
 }
 
-void func_801103C8_option(s32 arg0, s32 arg1) {
-    func_80110260_option(arg0, arg1);
-    func_801102F0_option(arg0, (s16)arg0);
+// Load a sprite file and create its sprite.
+void option_SprLoadCreate(s32 arg0, s32 arg1) {
+    option_SprResLoad(arg0, arg1);
+    option_SprCreate(arg0, (s16)arg0);
 }
 
-void func_801103FC_option(s32 index, s32 arg1) {
-    func_801103C8_option(index, arg1);
-    espAttrSet(D_801147F0_option[index].unk_00, 0x4000);
+// Load and create a sprite and set attribute 0x4000.
+void option_SprLoadCreateAttr(s32 index, s32 arg1) {
+    option_SprLoadCreate(index, arg1);
+    espAttrSet(option_SprTbl[index].unk_00, 0x4000);
 }
 
-void func_80110440_option(s32 arg0) {
-    func_80110358_option(arg0);
-    func_80110298_option(arg0);
+// Delete a sprite and free its file.
+void option_SprFree(s32 arg0) {
+    option_SprKill(arg0);
+    option_SprResKill(arg0);
 }
 
-void func_8011046C_option(void) {
+// Delete every sprite and free its file.
+void option_SprFreeAll(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        func_80110440_option(i);
+        option_SprFree(i);
     }
 }
 
-void func_801104A4_option(s32 arg0) {
-    espDispOn(D_801147F0_option[arg0].unk_00);
+// Show the sprite of a slot.
+void option_SprDispOnExec(s32 arg0) {
+    espDispOn(option_SprTbl[arg0].unk_00);
 }
 
-void func_801104D4_option(s32 arg0) {
-    espDispOff(D_801147F0_option[arg0].unk_00);
+// Hide the sprite of a slot.
+void option_SprDispOffExec(s32 arg0) {
+    espDispOff(option_SprTbl[arg0].unk_00);
 }
 
-void func_80110504_option(s32 arg0) {
-    func_801104A4_option(arg0);
+// Show a sprite.
+void option_SprDispOn(s32 arg0) {
+    option_SprDispOnExec(arg0);
 }
 
 void func_80110520_option(s32 arg0) {
-    func_801104D4_option(arg0);
+    option_SprDispOffExec(arg0);
 }
 
-void func_8011053C_option(s32 arg0, s32 x, s32 y) {
-    D_801147F0_option[arg0].x = x;
-    D_801147F0_option[arg0].y = y;
-    espPosSet(D_801147F0_option[arg0].unk_00, x, y);
+// Move a sprite.
+void option_SprPosSet(s32 arg0, s32 x, s32 y) {
+    option_SprTbl[arg0].x = x;
+    option_SprTbl[arg0].y = y;
+    espPosSet(option_SprTbl[arg0].unk_00, x, y);
 }
 
-void func_80110594_option(s32 arg0, s32 *x, s32 *y) {
-    *x = D_801147F0_option[arg0].x;
-    *y = D_801147F0_option[arg0].y;
+// Get the position of a sprite.
+void option_SprPosGet(s32 arg0, s32 *x, s32 *y) {
+    *x = option_SprTbl[arg0].x;
+    *y = option_SprTbl[arg0].y;
 }
 
-void func_801105C4_option(s32 arg0, f32 x, f32 y) {
-    D_801147F0_option[arg0].scaleX = x;
-    D_801147F0_option[arg0].scaleY = y;
-    espScaleSet(D_801147F0_option[arg0].unk_00, x, y);
+// Set the size of a sprite.
+void option_SprScaleSet(s32 arg0, f32 x, f32 y) {
+    option_SprTbl[arg0].scaleX = x;
+    option_SprTbl[arg0].scaleY = y;
+    espScaleSet(option_SprTbl[arg0].unk_00, x, y);
 }
 
 void func_80110614_option(s32 arg0, u16 arg1) {
-    espTPLvlSet(D_801147F0_option[arg0].unk_00, (s16)arg1);
+    espTPLvlSet(option_SprTbl[arg0].unk_00, (s16)arg1);
 }
 
-void func_8011064C_option(s32 arg0, u16 arg1) {
-    espAttrSet(D_801147F0_option[arg0].unk_00, arg1);
+// Set attribute bits of a sprite.
+void option_SprAttrSet(s32 arg0, u16 arg1) {
+    espAttrSet(option_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_80110680_option(s32 arg0, u16 arg1) {
-    espAttrReset(D_801147F0_option[arg0].unk_00, arg1);
+// Clear attribute bits of a sprite.
+void option_SprAttrReset(s32 arg0, u16 arg1) {
+    espAttrReset(option_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_801106B4_option(s32 arg0, u16 arg1) {
-    espPriSet(D_801147F0_option[arg0].unk_00, arg1);
+// Set the draw priority of a sprite.
+void option_SprPriSet(s32 arg0, u16 arg1) {
+    espPriSet(option_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_801106E8_option(s32 arg0, u16 arg1, u16 arg2) {
-    espAnimTypeSet(D_801147F0_option[arg0].unk_00, 1);
-    espAnimFrameSet(D_801147F0_option[arg0].unk_00, arg1, arg2);
+// Set the animation and frame of a sprite.
+void option_SprBankSet(s32 arg0, u16 arg1, u16 arg2) {
+    espAnimTypeSet(option_SprTbl[arg0].unk_00, 1);
+    espAnimFrameSet(option_SprTbl[arg0].unk_00, arg1, arg2);
 }
 
-void func_80110754_option(void) {
+// Clear the model table.
+void option_ModelTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        D_80114F70_option[i].unk_00 = -1;
-        D_80114F70_option[i].unk_02 = -1;
+        option_ModelTbl[i].unk_00 = -1;
+        option_ModelTbl[i].unk_02 = -1;
     }
 }
 
-void func_801107A0_option(s32 arg0, s32 arg1, s32 arg2) {
+// Load a model into a slot and reset its position.
+void option_ModelCreate(s32 arg0, s32 arg1, s32 arg2) {
     s16 model = ModelRead3(arg1, arg2);
 
-    D_80114F70_option[arg0].unk_00 = model;
+    option_ModelTbl[arg0].unk_00 = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
 }
 
-void func_8011083C_option(s32 index, s32 dataNum, s32 motion) {
+// Load a motion into a slot.
+void option_MotionCreate(s32 index, s32 dataNum, s32 motion) {
     void *data;
 
     if (motion == -1) {
         motion = 0x6AD;
     }
     data = DataRead(dataNum);
-    D_80114F70_option[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
+    option_ModelTbl[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
     DataClose(data);
 }
 
-void func_801108C4_option(s32 i) {
-    if (D_80114F70_option[i].unk_00 != -1) {
-        Hu3DModelKill(D_80114F70_option[i].unk_00);
-        D_80114F70_option[i].unk_00 = -1;
+// Free the model and motion of a slot.
+void option_ModelKill(s32 i) {
+    if (option_ModelTbl[i].unk_00 != -1) {
+        Hu3DModelKill(option_ModelTbl[i].unk_00);
+        option_ModelTbl[i].unk_00 = -1;
     }
-    if (D_80114F70_option[i].unk_02 != -1) {
-        Hu3DMotionKill(D_80114F70_option[i].unk_02);
-        D_80114F70_option[i].unk_02 = -1;
+    if (option_ModelTbl[i].unk_02 != -1) {
+        Hu3DMotionKill(option_ModelTbl[i].unk_02);
+        option_ModelTbl[i].unk_02 = -1;
     }
 }
 
@@ -498,93 +524,107 @@ void func_80110974_option(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        func_801108C4_option(i);
+        option_ModelKill(i);
     }
 }
 
 s16 func_801109AC_option(s32 arg0) {
-    return D_80114F70_option[arg0].unk_00;
+    return option_ModelTbl[arg0].unk_00;
 }
 
 s16 func_801109D0_option(s32 arg0) {
-    return D_80114F70_option[arg0].unk_02;
+    return option_ModelTbl[arg0].unk_02;
 }
 
-void func_801109F4_option(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80114F70_option[arg0].rot.x = x;
-    D_80114F70_option[arg0].rot.y = y;
-    D_80114F70_option[arg0].rot.z = z;
-    Hu3DModelRotSet(D_80114F70_option[arg0].unk_00, x, y, z);
+// Turn a model.
+void option_ModelRotSet(s32 arg0, f32 x, f32 y, f32 z) {
+    option_ModelTbl[arg0].rot.x = x;
+    option_ModelTbl[arg0].rot.y = y;
+    option_ModelTbl[arg0].rot.z = z;
+    Hu3DModelRotSet(option_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_80110A5C_option(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80114F70_option[arg0].pos[0] = x;
-    D_80114F70_option[arg0].pos[1] = y;
-    D_80114F70_option[arg0].pos[2] = z;
-    Hu3DModelPosSet(D_80114F70_option[arg0].unk_00, x, y, z);
+// Move a model.
+void option_ModelPosSet(s32 arg0, f32 x, f32 y, f32 z) {
+    option_ModelTbl[arg0].pos[0] = x;
+    option_ModelTbl[arg0].pos[1] = y;
+    option_ModelTbl[arg0].pos[2] = z;
+    Hu3DModelPosSet(option_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_80110AD0_option(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80114F70_option[arg0].scale.x = x;
-    D_80114F70_option[arg0].scale.y = y;
-    D_80114F70_option[arg0].scale.z = z;
-    Hu3DModelScaleSet(D_80114F70_option[arg0].unk_00, x, y, z);
+// Set the size of a model.
+void option_ModelScaleSet(s32 arg0, f32 x, f32 y, f32 z) {
+    option_ModelTbl[arg0].scale.x = x;
+    option_ModelTbl[arg0].scale.y = y;
+    option_ModelTbl[arg0].scale.z = z;
+    Hu3DModelScaleSet(option_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_80110B38_option(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80114F70_option[arg0].pos[0];
-    *y = D_80114F70_option[arg0].pos[1];
-    *z = D_80114F70_option[arg0].pos[2];
+// Get the position of a model.
+void option_ModelPosGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = option_ModelTbl[arg0].pos[0];
+    *y = option_ModelTbl[arg0].pos[1];
+    *z = option_ModelTbl[arg0].pos[2];
 }
 
-void func_80110B8C_option(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80114F70_option[arg0].rot.x;
-    *y = D_80114F70_option[arg0].rot.y;
-    *z = D_80114F70_option[arg0].rot.z;
+// Get the rotation of a model.
+void option_ModelRotGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = option_ModelTbl[arg0].rot.x;
+    *y = option_ModelTbl[arg0].rot.y;
+    *z = option_ModelTbl[arg0].rot.z;
 }
 
-void func_80110BD4_option(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80114F70_option[arg0].scale.x;
-    *y = D_80114F70_option[arg0].scale.y;
-    *z = D_80114F70_option[arg0].scale.z;
+// Get the size of a model.
+void option_ModelScaleGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = option_ModelTbl[arg0].scale.x;
+    *y = option_ModelTbl[arg0].scale.y;
+    *z = option_ModelTbl[arg0].scale.z;
 }
 
-void func_80110C1C_option(s32 arg0) {
-    Hu3DModelAttrChange(D_80114F70_option[arg0].unk_00, 4, 4);
+// Show a model.
+void option_ModelDispOn(s32 arg0) {
+    Hu3DModelAttrChange(option_ModelTbl[arg0].unk_00, 4, 4);
 }
 
-void func_80110C5C_option(s32 arg0) {
-    Hu3DModelAttrChange(D_80114F70_option[arg0].unk_00, 4, 0);
+// Hide a model.
+void option_ModelDispOff(s32 arg0) {
+    Hu3DModelAttrChange(option_ModelTbl[arg0].unk_00, 4, 0);
 }
 
-void func_80110C9C_option(s32 arg0, s32 arg1) {
-    Hu3DMotionAttrChange(D_80114F70_option[arg0].unk_00, -1, arg1);
+// Set the playback attribute of a model's motion.
+void option_ModelAttrSet(s32 arg0, s32 arg1) {
+    Hu3DMotionAttrChange(option_ModelTbl[arg0].unk_00, -1, arg1);
 }
 
-void func_80110CE0_option(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
-    Hu3DMotionShiftSet(D_80114F70_option[arg0].unk_00, D_80114F70_option[motion].unk_02, arg2, arg3, arg4);
+// Blend a model into another motion.
+void option_ModelMotionShift(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
+    Hu3DMotionShiftSet(option_ModelTbl[arg0].unk_00, option_ModelTbl[motion].unk_02, arg2, arg3, arg4);
 }
 
-void func_80110D50_option(s32 arg0, s32 arg1) {
-    Hu3DMotionAttrChange(D_80114F70_option[arg0].unk_00, arg1, 0);
+// Start a motion on a model.
+void option_ModelMotionSet(s32 arg0, s32 arg1) {
+    Hu3DMotionAttrChange(option_ModelTbl[arg0].unk_00, arg1, 0);
 }
 
-void func_80110D94_option(s32 arg0, f32 speed) {
-    Hu3DMotionSpeedSet(D_80114F70_option[arg0].unk_00, speed);
+// Set the motion speed of a model.
+void option_ModelMotionSpeedSet(s32 arg0, f32 speed) {
+    Hu3DMotionSpeedSet(option_ModelTbl[arg0].unk_00, speed);
 }
 
 void func_80110DCC_option(s32 index, s32 frame) {
-    Hu3DMotionTimeSet(D_80114F70_option[index].unk_00, (u32)frame);
+    Hu3DMotionTimeSet(option_ModelTbl[index].unk_00, (u32)frame);
 }
 
-void func_80110E30_option(s32 index) {
-    while (HmfModelData[D_80114F70_option[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[D_80114F70_option[index].unk_00].unk02].unk02) {
+// Wait for a model's motion to end.
+void option_ModelMotionWait(s32 index) {
+    while (HmfModelData[option_ModelTbl[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[option_ModelTbl[index].unk_00].unk02].unk02) {
         HuPrcVSleep();
     }
 }
 
-s32 func_80110ED0_option(s32 index) {
-    s16 model = D_80114F70_option[index].unk_00;
+// Return whether a model's motion has ended.
+s32 option_ModelMotionEndCheck(s32 index) {
+    s16 model = option_ModelTbl[index].unk_00;
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
         return 1;
@@ -592,7 +632,8 @@ s32 func_80110ED0_option(s32 index) {
     return 0;
 }
 
-void func_80110F58_option(s32 index, s32 motion, u16 attr) {
+// Change the motion of a model.
+void option_ModelMotionChange(s32 index, s32 motion, u16 attr) {
     s16 model = func_801109AC_option(index);
     s16 motionId = func_801109D0_option(motion);
 
@@ -600,19 +641,22 @@ void func_80110F58_option(s32 index, s32 motion, u16 attr) {
     Hu3DMotionAttrChange(model, -1, attr);
 }
 
-void func_80110FC8_option(s32 fileId) {
-    D_80115A70_option = espFileLoad(fileId);
-    D_80115A72_option = InitEspriteSlot(D_80115A70_option, 0, 0);
-    espAttrSet(D_80115A72_option, 0x4000);
-    espPosSet(D_80115A72_option, 160, 120);
+// Show a full screen background picture.
+void option_BackCreate(s32 fileId) {
+    option_BackSprRes = espFileLoad(fileId);
+    option_BackSpr = InitEspriteSlot(option_BackSprRes, 0, 0);
+    espAttrSet(option_BackSpr, 0x4000);
+    espPosSet(option_BackSpr, 160, 120);
 }
 
-void func_8011102C_option(void) {
-    espKill(D_80115A72_option);
-    HuSprKill(D_80115A70_option);
+// Remove the background picture.
+void option_BackKill(void) {
+    espKill(option_BackSpr);
+    HuSprKill(option_BackSprRes);
 }
 
-void *func_80111058_option(void *data) {
+// Copy a message out of the message data if it is a message number.
+void *option_MesDup(void *data) {
     u8 buf[0x100];
     s32 size;
     void *copy;
@@ -626,12 +670,12 @@ void *func_80111058_option(void *data) {
     return data;
 }
 
-s16 func_8011130C_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_80111458_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_801115C0_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_80111768_option(s32 arg0, s16 arg1, s16 arg2);
-s16 func_80111834_option(s32 arg0, s16 arg1, s16 arg2);
-s16 func_80111900_option(s32 arg0, s16 arg1, s16 arg2);
+s16 option_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 option_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 option_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 option_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2);
+s16 option_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
+s16 option_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
 typedef s16 (*OptionDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*OptionDraw4)(u32, s16, s16, s16);
 void func_801110C0_option(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
@@ -640,40 +684,41 @@ void func_801110C0_option(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 typ
 
     switch (type) {
         case 1:
-            ptr = func_80111058_option(data);
-            id = ((OptionDraw6)func_80111458_option)(ptr, x, y, w, h, type);
+            ptr = option_MesDup(data);
+            id = ((OptionDraw6)option_WinType1Create)(ptr, x, y, w, h, type);
             break;
         case 2:
-            ptr = func_80111058_option(data);
-            id = ((OptionDraw6)func_801115C0_option)(ptr, x, y, w, h, type);
+            ptr = option_MesDup(data);
+            id = ((OptionDraw6)option_WinType2Create)(ptr, x, y, w, h, type);
             break;
         case 3:
-            ptr = func_80111058_option(data);
-            id = ((OptionDraw4)func_80111768_option)(ptr, x, y, type);
+            ptr = option_MesDup(data);
+            id = ((OptionDraw4)option_WinHelpCreate)(ptr, x, y, type);
             break;
         case 4:
             do {
-                ptr = func_80111058_option(data);
-                id = ((OptionDraw4)func_80111834_option)(ptr, x, y, type);
+                ptr = option_MesDup(data);
+                id = ((OptionDraw4)option_WinHelpCreateB)(ptr, x, y, type);
             } while (0);
             break;
         case 5:
-            ptr = func_80111058_option(data);
-            id = ((OptionDraw4)func_80111900_option)(ptr, x, y, type);
+            ptr = option_MesDup(data);
+            id = ((OptionDraw4)option_WinChoiceCreate)(ptr, x, y, type);
             break;
         case 0:
         default:
-            ptr = func_80111058_option(data);
-            id = ((OptionDraw6)func_8011130C_option)(ptr, x, y, w, h, type);
+            ptr = option_MesDup(data);
+            id = ((OptionDraw6)option_WinType0Create)(ptr, x, y, w, h, type);
             break;
     }
     if (ptr > 0x80000000) {
-        D_80115A78_option[idx].unk_04 = ptr;
+        option_WinTbl[idx].unk_04 = ptr;
     }
-    D_80115A78_option[idx].unk_00 = id;
+    option_WinTbl[idx].unk_00 = id;
 }
 
-s16 func_8011130C_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window.
+s16 option_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -694,7 +739,8 @@ s16 func_8011130C_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_80111458_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the second style.
+s16 option_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
@@ -716,7 +762,8 @@ s16 func_80111458_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_801115C0_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the third style.
+s16 option_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -740,7 +787,8 @@ s16 func_801115C0_option(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_80111768_option(s32 arg0, s16 arg1, s16 arg2) {
+// Create a help window with colored button icons.
+s16 option_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -753,7 +801,8 @@ s16 func_80111768_option(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_80111834_option(s32 arg0, s16 arg1, s16 arg2) {
+// Create a second style of help window.
+s16 option_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
@@ -766,7 +815,8 @@ s16 func_80111834_option(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_80111900_option(s32 arg0, s16 arg1, s16 arg2) {
+// Create a window with choices.
+s16 option_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -779,99 +829,110 @@ s16 func_80111900_option(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-void func_801119CC_option(void) {
+// Clear the window table.
+void option_WinTblInit(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        D_80115A78_option[i].unk_00 = -1;
-        D_80115A78_option[i].unk_04 = 0;
+        option_WinTbl[i].unk_00 = -1;
+        option_WinTbl[i].unk_04 = 0;
     }
 }
 
-void func_80111A10_option(s32 i) {
-    if (*(s32 *)D_80115A78_option[i].unk_08 == 3) {
-        HuWinStyledClose(D_80115A78_option[i].unk_00, 1);
-        HuWinStyledKill(D_80115A78_option[i].unk_00);
+// Delete one window.
+void option_WinKill(s32 i) {
+    if (*(s32 *)option_WinTbl[i].unk_08 == 3) {
+        HuWinStyledClose(option_WinTbl[i].unk_00, 1);
+        HuWinStyledKill(option_WinTbl[i].unk_00);
     } else {
-        HuWinDispOff(D_80115A78_option[i].unk_00);
-        HuWinKill(D_80115A78_option[i].unk_00);
-        D_80115A78_option[i].unk_00 = -1;
+        HuWinDispOff(option_WinTbl[i].unk_00);
+        HuWinKill(option_WinTbl[i].unk_00);
+        option_WinTbl[i].unk_00 = -1;
     }
-    if (D_80115A78_option[i].unk_04 != 0) {
-        HuMemDelayedFree(D_80115A78_option[i].unk_04);
-        D_80115A78_option[i].unk_04 = 0;
+    if (option_WinTbl[i].unk_04 != 0) {
+        HuMemDelayedFree(option_WinTbl[i].unk_04);
+        option_WinTbl[i].unk_04 = 0;
     }
 }
 
-void func_80111AF4_option(void) {
+// Delete every window.
+void option_WinKillAll(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (D_80115A78_option[i].unk_00 != -1) {
-            func_80111A10_option(i);
+        if (option_WinTbl[i].unk_00 != -1) {
+            option_WinKill(i);
         }
     }
 }
 
-void func_80111B58_option(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinScaleSet(D_80115A78_option[arg0].unk_00, arg1, arg2);
+// Set the size of a window.
+void option_WinScaleSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinScaleSet(option_WinTbl[arg0].unk_00, arg1, arg2);
 }
 
-void func_80111B88_option(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinPosSet(D_80115A78_option[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
+// Move a window.
+void option_WinPosSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinPosSet(option_WinTbl[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
 }
 
-void func_80111BF0_option(s32 arg0) {
-    HuWinDispOn(D_80115A78_option[arg0].unk_00);
+// Show a window.
+void option_WinDispOn(s32 arg0) {
+    HuWinDispOn(option_WinTbl[arg0].unk_00);
 }
 
-void func_80111C20_option(s32 arg0) {
-    HuWinDispOff(D_80115A78_option[arg0].unk_00);
+// Hide a window.
+void option_WinDispOff(s32 arg0) {
+    HuWinDispOff(option_WinTbl[arg0].unk_00);
 }
 
 void func_80111C50_option(s32 arg0, u32 arg1) {
     u32 temp_v0;
 
-    HuWinMesClear(D_80115A78_option[arg0].unk_00);
-    if (D_80115A78_option[arg0].unk_04 != 0) {
-        HuMemDelayedFree(D_80115A78_option[arg0].unk_04);
-        D_80115A78_option[arg0].unk_04 = 0;
+    HuWinMesClear(option_WinTbl[arg0].unk_00);
+    if (option_WinTbl[arg0].unk_04 != 0) {
+        HuMemDelayedFree(option_WinTbl[arg0].unk_04);
+        option_WinTbl[arg0].unk_04 = 0;
     }
 
-    temp_v0 = (u32)func_80111058_option((void *)arg1);
+    temp_v0 = (u32)option_MesDup((void *)arg1);
     // pointer check
     if (temp_v0 > 0x80000000U) {
-        D_80115A78_option[arg0].unk_04 = temp_v0;
+        option_WinTbl[arg0].unk_04 = temp_v0;
     }
-    HuWinMesSet(D_80115A78_option[arg0].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(option_WinTbl[arg0].unk_00, temp_v0, -1, -1);
 }
 
-void func_80111D1C_option(s32 arg0, s8 arg1, s32 arg2) {
-    HuWinInsertMesSetStrip(D_80115A78_option[arg0].unk_00, arg2, arg1);
+// Set text that is inserted into a window's message.
+void option_WinMesInsert(s32 arg0, s8 arg1, s32 arg2) {
+    HuWinInsertMesSetStrip(option_WinTbl[arg0].unk_00, arg2, arg1);
 }
 
 void func_80111D58_option(s32 index, s32 arg1, s32 arg2) {
-    HuWinChoiceWait(D_80115A78_option[index].unk_00, arg1, arg2);
+    HuWinChoiceWait(option_WinTbl[index].unk_00, arg1, arg2);
 }
 
 s16 func_80111D90_option(s32 arg0) {
-    return D_80115A78_option[arg0].unk_00;
+    return option_WinTbl[arg0].unk_00;
 }
 
-void func_80111DAC_option(s32 index) {
-    while (HuWinStatGet(D_80115A78_option[index].unk_00) != 0) {
+// Wait until a window has printed its text.
+void option_WinMesWait(s32 index) {
+    while (HuWinStatGet(option_WinTbl[index].unk_00) != 0) {
         HuPrcVSleep();
     }
 }
 
-void func_80111E00_option(s32 arg0) {
+// Wait until one of the given buttons is pressed.
+void option_PadWait(s32 arg0) {
     do {
         HuPrcVSleep();
     } while (!(arg0 & *D_800D5558_main));
 }
 
-void func_80111E3C_option(s32 arg0, s16 arg1) {
-    HuWinPriSet(D_80115A78_option[arg0].unk_00, arg1);
+// Set the attribute of a window.
+void option_WinAttrSet(s32 arg0, s16 arg1) {
+    HuWinPriSet(option_WinTbl[arg0].unk_00, arg1);
 }
 
 typedef struct Option2DebugCam {
@@ -881,7 +942,8 @@ typedef struct Option2DebugCam {
     /* 0x20 */ Vec up;
 } Option2DebugCam;
 
-u16 func_80111E74_option(s32 arg0) {
+// Debug: move a value or the camera with the controller and print it.
+u16 option_DebugAdjust(s32 arg0) {
     char buf[256];
     Option2DebugCam *cam;
 
@@ -909,7 +971,7 @@ u16 func_80111E74_option(s32 arg0) {
 }
 
 void func_80112028_option(s32 arg0, s32 arg1, s32 arg2) {
-    func_8011053C_option(arg0, arg1, arg2);
+    option_SprPosSet(arg0, arg1, arg2);
 }
 
 void func_80112044_option(s32 arg0, s32 arg1) {
@@ -917,7 +979,7 @@ void func_80112044_option(s32 arg0, s32 arg1) {
 }
 
 void func_80112060_option(void) {
-    func_80110170_option();
+    option_LibInit();
     func_80105D10_option();
 }
 
@@ -944,15 +1006,15 @@ void func_80112084_option(void) {
     func_80112EB8_option(1, 0xE0007, 0.0f, 0.0f, 0.0f);
     func_80112EB8_option(3, 0xE0009, 0.0f, 0.0f, 0.0f);
     func_80112EB8_option(4, 0xE000A, 0.0f, 0.0f, 0.0f);
-    func_80110C9C_option(4, 2);
+    option_ModelAttrSet(4, 2);
     func_80112FD8_option(6, 0xE0005, 1);
     func_80112FD8_option(7, 0xE0006, 1);
     func_80112EB8_option(9, 0xA0000, -385.0f, -6.25f, -500.0f);
-    func_80110AD0_option(9, 0.75f, 0.75f, 0.75f);
-    func_80110C9C_option(9, 2);
+    option_ModelScaleSet(9, 0.75f, 0.75f, 0.75f);
+    option_ModelAttrSet(9, 2);
     func_80112EB8_option(10, 0xA0000, 385.0f, -6.25f, -500.0f);
-    func_80110AD0_option(10, 0.75f, 0.75f, 0.75f);
-    func_80110C9C_option(10, 2);
+    option_ModelScaleSet(10, 0.75f, 0.75f, 0.75f);
+    option_ModelAttrSet(10, 2);
     HuCharTexAnimLoad(func_80113218_option(9), 0, 10, 0xA002A);
     model = func_80113218_option(10);
     HuCharTexAnimLoad(model, 0, 10, 0xA002A);
@@ -978,8 +1040,8 @@ void func_8011239C_option(void) {
     func_801130CC_option();
     func_80105E40_option();
     func_80110974_option();
-    func_8011046C_option();
-    func_80111AF4_option();
+    option_SprFreeAll();
+    option_WinKillAll();
 }
 
 const Vec D_80114674_option = { 0.0f, 271.19f, 841.11f };
@@ -1013,7 +1075,7 @@ void func_801123D8_option(void) {
     func_80112FF4_option(0, 0xE000D, 0.0f, 0.0f, 0.0f);
     func_80112EB8_option(1, 0xE000E, 0.0f, 0.0f, 0.0f);
     func_80112F48_option(2, 0xE0010, -250.0f, 0.0f, -401.15002f);
-    func_801109F4_option(2, 0.0f, 10.0f, 0.0f);
+    option_ModelRotSet(2, 0.0f, 10.0f, 0.0f);
     model = func_80113218_option(2);
     data = DataRead(0xE0020);
     HmfAnimFlagSet(HmfAnimCreate(HmfModelData[model].hmf, data, 0, "oumu0_1_DEF"), 1, 0);
@@ -1021,7 +1083,7 @@ void func_801123D8_option(void) {
     Hu3DModelRemakeStatic(model);
     HmfAnimHide(HmfModelData[model].hmf);
     func_80112F48_option(3, 0xE0013, 250.0f, 0.0f, -401.15002f);
-    func_801109F4_option(3, 0.0f, -11.0f, 0.0f);
+    option_ModelRotSet(3, 0.0f, -11.0f, 0.0f);
     model = func_80113218_option(3);
     data = DataRead(0xE0021);
     HmfAnimFlagSet(HmfAnimCreate(HmfModelData[model].hmf, data, 0, "tranpet_DEF"), 1, 0);
@@ -1058,28 +1120,28 @@ void func_801123D8_option(void) {
     func_80112F48_option(6, 0xE001C, 90.0f, 108.2f, -300.0f);
     func_80112F48_option(7, 0xE001C, -90.0f, 108.2f, -300.0f);
     func_80112EB8_option(8, 0xA00B0, 0.0f, 20.0f, -401.15002f);
-    func_80110C9C_option(8, 2);
+    option_ModelAttrSet(8, 2);
     HuCharTexAnimLoad(func_80113218_option(8), 0, 0xD, 0xA00B7);
     func_80112EB8_option(9, 0xE001E, 0.0f, 0.0f, 0.0f);
-    func_80110C9C_option(9, 2);
+    option_ModelAttrSet(9, 2);
     func_80112EB8_option(0x15, 0xE001F, 0.0f, 22.25f, -310.7f);
-    func_80110C9C_option(0x15, 1);
+    option_ModelAttrSet(0x15, 1);
     func_80112FD8_option(0xA, 0xA00B1, 0);
-    func_80110F58_option(8, 0xA, 2);
+    option_ModelMotionChange(8, 0xA, 2);
     func_80112FD8_option(0xB, 0xA00B2, 2);
     func_80112FD8_option(0xC, 0xE000F, 0);
     func_80112FD8_option(0xD, 0xE0011, 0);
     func_80112FD8_option(0xE, 0xE0014, 0);
     func_80112FD8_option(0xF, 0xE0012, 0);
     func_80112FD8_option(0x10, 0xE0015, 0);
-    func_801103C8_option(1, 0x30);
-    func_801106B4_option(1, 5);
-    func_8011053C_option(1, 0xA0, 0x71);
-    func_801104D4_option(1);
-    func_801103C8_option(2, 0xE0024);
-    func_801106B4_option(2, 0x2718);
-    func_8011053C_option(2, 0xA0, 0x71);
-    func_801104D4_option(2);
+    option_SprLoadCreate(1, 0x30);
+    option_SprPriSet(1, 5);
+    option_SprPosSet(1, 0xA0, 0x71);
+    option_SprDispOffExec(1);
+    option_SprLoadCreate(2, 0xE0024);
+    option_SprPriSet(2, 0x2718);
+    option_SprPosSet(2, 0xA0, 0x71);
+    option_SprDispOffExec(2);
     func_80105DA0_option(func_80113218_option(0), 41.539f);
     func_80105F08_option(41.539f);
     pos = D_801146BC_option;
@@ -1092,26 +1154,26 @@ void func_801123D8_option(void) {
 void func_80112A44_option(void) {
     func_801130CC_option();
     func_80105E40_option();
-    func_801108C4_option(0);
-    func_801108C4_option(1);
-    func_801108C4_option(2);
-    func_801108C4_option(3);
-    func_801108C4_option(4);
-    func_801108C4_option(5);
-    func_801108C4_option(6);
-    func_801108C4_option(7);
-    func_801108C4_option(8);
-    func_801108C4_option(9);
-    func_801108C4_option(10);
-    func_801108C4_option(11);
-    func_801108C4_option(12);
-    func_801108C4_option(13);
-    func_801108C4_option(14);
-    func_801108C4_option(15);
-    func_801108C4_option(16);
+    option_ModelKill(0);
+    option_ModelKill(1);
+    option_ModelKill(2);
+    option_ModelKill(3);
+    option_ModelKill(4);
+    option_ModelKill(5);
+    option_ModelKill(6);
+    option_ModelKill(7);
+    option_ModelKill(8);
+    option_ModelKill(9);
+    option_ModelKill(10);
+    option_ModelKill(11);
+    option_ModelKill(12);
+    option_ModelKill(13);
+    option_ModelKill(14);
+    option_ModelKill(15);
+    option_ModelKill(16);
     func_80110974_option();
-    func_8011046C_option();
-    func_80111AF4_option();
+    option_SprFreeAll();
+    option_WinKillAll();
 }
 
 void HuCharTexAnimTimeSet(s16, s32, s32, s32, f32);
@@ -1133,21 +1195,21 @@ void func_80112B08_option(void) {
     func_80112EB8_option(4, 0xE0029, 0.0f, 0.0f, 0.0f);
     func_80112EB8_option(5, 0xE002A, 0.0f, 0.0f, 0.0f);
     func_80112FF4_option(6, 0xE002B, 0.0f, 0.0f, 0.0f);
-    func_80110C1C_option(6);
+    option_ModelDispOn(6);
     func_80112FF4_option(7, 0xE002C, 0.0f, 0.0f, 0.0f);
-    func_80110C1C_option(7);
+    option_ModelDispOn(7);
     func_80112EB8_option(8, 0xA008E, -74.9735f, 56.406998f, -735.0f);
-    func_80110C9C_option(8, 2);
+    option_ModelAttrSet(8, 2);
     HuCharTexAnimLoad(func_80113218_option(8), 0, 9, 0xA00A3);
     func_80112EB8_option(9, 0xA00A2, 64.9735f, 60.8265f, -720.0f);
-    func_80110C9C_option(9, 2);
+    option_ModelAttrSet(9, 2);
     model = func_80113218_option(9);
     HuCharTexAnimLoad(model, 0, 8, 0xA00A3);
     HuCharTexAnimTimeSet(model, 0, 8, 1, 0.0f);
     func_80112FD8_option(0xA, 0xA009E, 1);
-    func_80110F58_option(8, 0xA, 2);
+    option_ModelMotionChange(8, 0xA, 2);
     func_80112FD8_option(0xB, 0xA009F, 1);
-    func_80110F58_option(9, 0xB, 2);
+    option_ModelMotionChange(9, 0xB, 2);
     func_80112FD8_option(0xC, 0xA008F, 1);
     func_80105DA0_option(func_80113218_option(6), 55.0f);
     func_80105D5C_option(50.0f, 12.0f, 4800.0f);
@@ -1164,61 +1226,61 @@ void func_801130CC_option(void);
 void func_80112E14_option(void) {
     func_801130CC_option();
     func_80105E40_option();
-    func_801108C4_option(0);
-    func_801108C4_option(1);
-    func_801108C4_option(2);
-    func_801108C4_option(3);
-    func_801108C4_option(4);
-    func_801108C4_option(5);
-    func_801108C4_option(6);
-    func_801108C4_option(7);
-    func_801108C4_option(8);
-    func_801108C4_option(9);
-    func_801108C4_option(10);
-    func_801108C4_option(11);
-    func_801108C4_option(12);
+    option_ModelKill(0);
+    option_ModelKill(1);
+    option_ModelKill(2);
+    option_ModelKill(3);
+    option_ModelKill(4);
+    option_ModelKill(5);
+    option_ModelKill(6);
+    option_ModelKill(7);
+    option_ModelKill(8);
+    option_ModelKill(9);
+    option_ModelKill(10);
+    option_ModelKill(11);
+    option_ModelKill(12);
     func_80110974_option();
-    func_8011046C_option();
-    func_80111AF4_option();
+    option_SprFreeAll();
+    option_WinKillAll();
 }
 
 void func_80112EB8_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
-    func_801107A0_option(index, dataNum, 0x2A9);
-    func_80110A5C_option(index, x, y, z);
-    func_80110AD0_option(index, 1.0f, 1.0f, 1.0f);
+    option_ModelCreate(index, dataNum, 0x2A9);
+    option_ModelPosSet(index, x, y, z);
+    option_ModelScaleSet(index, 1.0f, 1.0f, 1.0f);
     func_80110DCC_option(index, 0);
-    func_80110C9C_option(index, 1);
+    option_ModelAttrSet(index, 1);
 }
 
 void func_80112F48_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
-    func_801107A0_option(index, dataNum, 0x6A9);
-    func_80110A5C_option(index, x, y, z);
-    func_80110AD0_option(index, 1.0f, 1.0f, 1.0f);
+    option_ModelCreate(index, dataNum, 0x6A9);
+    option_ModelPosSet(index, x, y, z);
+    option_ModelScaleSet(index, 1.0f, 1.0f, 1.0f);
     func_80110DCC_option(index, 0);
-    func_80110C9C_option(index, 1);
+    option_ModelAttrSet(index, 1);
 }
 
 void func_80112FD8_option(s32 arg0, s32 arg1, s32 arg2) {
-    func_8011083C_option(arg0, arg1, arg2);
+    option_MotionCreate(arg0, arg1, arg2);
 }
 
 void func_80112FF4_option(s32 index, s32 dataNum, f32 x, f32 y, f32 z) {
-    func_801107A0_option(index, dataNum, 0x2002A9);
-    func_80110A5C_option(index, x, y, z);
-    func_80110AD0_option(index, 1.0f, 1.0f, 1.0f);
+    option_ModelCreate(index, dataNum, 0x2002A9);
+    option_ModelPosSet(index, x, y, z);
+    option_ModelScaleSet(index, 1.0f, 1.0f, 1.0f);
     func_80110DCC_option(index, 0);
-    func_80110C9C_option(index, 1);
+    option_ModelAttrSet(index, 1);
 }
 
 void func_80113088_option(void) {
-    func_801103C8_option(0, 0x88);
-    func_801106B4_option(0, 5);
-    func_8011053C_option(0, 0xA0, 0x71);
-    func_801104D4_option(0);
+    option_SprLoadCreate(0, 0x88);
+    option_SprPriSet(0, 5);
+    option_SprPosSet(0, 0xA0, 0x71);
+    option_SprDispOffExec(0);
 }
 
 void func_801130CC_option(void) {
-    func_80110440_option(0);
+    option_SprFree(0);
 }
 
 extern s32 D_801139D0_option;
@@ -1257,27 +1319,27 @@ s16 func_80113218_option(s32 arg0) {
 }
 
 void func_8011323C_option(s32 arg0) {
-    func_80110C5C_option(arg0);
+    option_ModelDispOff(arg0);
 }
 
 void func_80113258_option(s32 arg0) {
-    func_80110C1C_option(arg0);
+    option_ModelDispOn(arg0);
 }
 
 void func_80113274_option(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    func_80110B38_option(arg0, arg1, arg2, arg3);
+    option_ModelPosGet(arg0, arg1, arg2, arg3);
 }
 
 void func_80113290_option(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
-    func_801109F4_option(arg0, arg1, arg2, arg3);
+    option_ModelRotSet(arg0, arg1, arg2, arg3);
 }
 
 void func_801132AC_option(s32 arg0, s32 arg1) {
-    func_80110C9C_option(arg0, arg1);
+    option_ModelAttrSet(arg0, arg1);
 }
 
 void func_801132C8_option(s32 arg0, s32 arg1) {
-    func_80110D50_option(arg0, arg1);
+    option_ModelMotionSet(arg0, arg1);
 }
 
 void func_801132E4_option(s32 arg0, s32 arg1) {
@@ -1285,23 +1347,23 @@ void func_801132E4_option(s32 arg0, s32 arg1) {
 }
 
 void func_80113300_option(s32 arg0) {
-    func_80110E30_option(arg0);
+    option_ModelMotionWait(arg0);
 }
 
 void func_8011331C_option(s32 arg0, s32 arg1, s32 arg2) {
-    func_80110F58_option(arg0, arg1, arg2);
+    option_ModelMotionChange(arg0, arg1, arg2);
 }
 
 void func_80113338_option(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4) {
-    ((void (*)(s32, s32, s16, s16, s32))func_80110CE0_option)(arg0, arg1, arg2, arg3, arg4);
+    ((void (*)(s32, s32, s16, s16, s32))option_ModelMotionShift)(arg0, arg1, arg2, arg3, arg4);
 }
 
 void func_80113368_option(s32 arg0, s32 *arg1, s32 *arg2) {
-    func_80110594_option(arg0, arg1, arg2);
+    option_SprPosGet(arg0, arg1, arg2);
 }
 
 void func_80113384_option(s32 arg0) {
-    func_80110504_option(arg0);
+    option_SprDispOn(arg0);
 }
 
 void func_801133A0_option(s32 arg0) {
@@ -1313,7 +1375,7 @@ void func_801133BC_option(s32 arg0, s32 arg1) {
 }
 
 void func_801133EC_option(s32 arg0) {
-    func_80111A10_option(arg0);
+    option_WinKill(arg0);
 }
 
 void func_80113408_option(s32 arg0, u32 arg1) {
@@ -1321,20 +1383,20 @@ void func_80113408_option(s32 arg0, u32 arg1) {
 }
 
 void func_80113424_option(s32 arg0) {
-    func_80111BF0_option(arg0);
+    option_WinDispOn(arg0);
 }
 
 void func_80113440_option(s32 arg0) {
-    func_80111C20_option(arg0);
+    option_WinDispOff(arg0);
 }
 
 void func_8011345C_option(s32 arg0) {
-    func_80111DAC_option(arg0);
+    option_WinMesWait(arg0);
     func_80111D58_option(arg0, 0, 0);
 }
 
 void func_80113490_option(s32 arg0) {
-    func_80111DAC_option(arg0);
+    option_WinMesWait(arg0);
 }
 
 const Vec D_801146BC_option = { 0.0f, 264.9f, 364.27f };

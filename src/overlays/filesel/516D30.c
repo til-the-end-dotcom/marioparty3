@@ -75,7 +75,7 @@ typedef struct UnkFileSelect4 {
     /* 0x28 */ char unk_28[4];
 } UnkFileSelect4; // sizeof 0x2C
 
-void func_801076D0_filesel(s32, u32);
+void filesel_WinMesSet(s32, u32);
 s32 func_80108834_filesel(void);
 void func_8010AB1C_filesel(s32, u32);
 void func_8010AB58_filesel(s32, u32);
@@ -90,32 +90,32 @@ s32 func_80112494_filesel(s32, u8 *);
 
 extern u16 D_800D1244_main;
 extern UnkFileSelect D_801142DC_filesel[3];
-extern UnkFileSelect2 D_80114158_filesel[];
+extern UnkFileSelect2 filesel_WinTbl[];
 typedef struct FileselSprite {
     /* 0x00 */ s16 id;
 } FileselSprite; // sizeof 0x02
 
-extern FileselSprite D_801135D0_filesel[];
+extern FileselSprite filesel_SprResTbl[];
 extern s32 D_801129A0_filesel;
 extern s32 D_801146D4_filesel;
 extern Process *D_80114504_filesel;
-extern s16 D_80114150_filesel;
-extern u16 D_80114152_filesel;
-extern UnkFileSelect3 D_80112ED0_filesel[];
-extern UnkFileSelect4 D_80113650_filesel[];
+extern s16 filesel_BackSprRes;
+extern u16 filesel_BackSpr;
+extern UnkFileSelect3 filesel_SprTbl[];
+extern UnkFileSelect4 filesel_ModelTbl[];
 
-void func_80105EC0_filesel(s32);
-void func_80105F24_filesel(s32);
-void func_80105F54_filesel(s32);
+void filesel_SprFree(s32);
+void filesel_SprDispOnExec(s32);
+void filesel_SprDispOffExec(s32);
 
-void func_80105C1C_filesel(void);
-void func_801061D4_filesel(void);
-void func_8010744C_filesel(void);
+void filesel_SprTblInit(void);
+void filesel_ModelTblInit(void);
+void filesel_WinTblInit(void);
 
-void func_80105D70_filesel(s32, s32);
+void filesel_SprCreate(s32, s32);
 
-void func_80105DD8_filesel(s32);
-void func_80105D18_filesel(s32);
+void filesel_SprKill(s32);
+void filesel_SprResKill(s32);
 
 void espDispOn(u16);
 
@@ -149,7 +149,7 @@ void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 
-void func_80106344_filesel(s32);
+void filesel_ModelKill(s32);
 
 typedef struct FileselObjEntry {
     /* 0x00 */ omObjData *obj;
@@ -221,8 +221,8 @@ void func_8010FFA0_filesel(omObjData *);
 
 void func_801103A0_filesel(omObjData *);
 
-void func_80106168_filesel(s32, u16, u16);
-void func_801060CC_filesel(s32, u16);
+void filesel_SprBankSet(s32, u16, u16);
+void filesel_SprAttrSet(s32, u16);
 
 void func_8010F65C_filesel(void);
 
@@ -242,7 +242,7 @@ void func_800465DC_main(s32);
 void func_800465F4_main(s32);
 void SLWriteCommonBlock(void);
 void func_8010F12C_filesel(void);
-void func_80106A48_filesel(s32 fileId);
+void filesel_BackCreate(s32 fileId);
 void func_8010F168_filesel(void);
 void func_801083AC_filesel(void);
 void func_80110C84_filesel(void);
@@ -268,170 +268,197 @@ void func_80112684_filesel(void);
 void func_8010F5C8_filesel(void);
 void func_80112758_filesel(void);
 
-void func_80105BF0_filesel(void) {
-    func_80105C1C_filesel();
-    func_801061D4_filesel();
-    func_8010744C_filesel();
+// Clear the sprite, model and window tables.
+void filesel_LibInit(void) {
+    filesel_SprTblInit();
+    filesel_ModelTblInit();
+    filesel_WinTblInit();
 }
 
-void func_80105C1C_filesel(void) {
+// Clear the sprite table.
+void filesel_SprTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        D_801135D0_filesel[i].id = -1;
-        D_80112ED0_filesel[i].unk_00 = -1;
-        D_80112ED0_filesel[i].x = D_80112ED0_filesel[i].y = 0;
-        D_80112ED0_filesel[i].scaleX = D_80112ED0_filesel[i].scaleY = 0.0f;
-        D_80112ED0_filesel[i].unk_14 = 0.0f;
-        D_80112ED0_filesel[i].unk_18 = 0xFF;
+        filesel_SprResTbl[i].id = -1;
+        filesel_SprTbl[i].unk_00 = -1;
+        filesel_SprTbl[i].x = filesel_SprTbl[i].y = 0;
+        filesel_SprTbl[i].scaleX = filesel_SprTbl[i].scaleY = 0.0f;
+        filesel_SprTbl[i].unk_14 = 0.0f;
+        filesel_SprTbl[i].unk_18 = 0xFF;
     }
 }
 
-s16 func_80105CB0_filesel(s32 arg0) {
-    return D_801135D0_filesel[arg0].id;
+// Get the loaded sprite resource of a slot.
+s16 filesel_SprResIdGet(s32 arg0) {
+    return filesel_SprResTbl[arg0].id;
 }
 
-s16 func_80105CC4_filesel(s32 arg0) {
-    return D_80112ED0_filesel[arg0].unk_00;
+// Get the sprite of a slot.
+s16 filesel_SprIdGet(s32 arg0) {
+    return filesel_SprTbl[arg0].unk_00;
 }
 
-void func_80105CE0_filesel(s32 arg0, s32 arg1) {
-    D_801135D0_filesel[arg0].id = espFileLoad(arg1);
+// Load a sprite file into a resource slot.
+void filesel_SprResLoad(s32 arg0, s32 arg1) {
+    filesel_SprResTbl[arg0].id = espFileLoad(arg1);
 }
 
-void func_80105D18_filesel(s32 index) {
-    if (D_801135D0_filesel[index].id != -1) {
-        HuSprKill(D_801135D0_filesel[index].id);
+// Free a sprite resource slot.
+void filesel_SprResKill(s32 index) {
+    if (filesel_SprResTbl[index].id != -1) {
+        HuSprKill(filesel_SprResTbl[index].id);
     }
-    D_801135D0_filesel[index].id = -1;
+    filesel_SprResTbl[index].id = -1;
 }
 
-void func_80105D70_filesel(s32 index, s32 sprite) {
-    D_80112ED0_filesel[index].unk_00 = InitEspriteSlot(D_801135D0_filesel[(s16)sprite].id, 0, 0);
-    func_80105FBC_filesel(index, 160, 120);
+// Create a sprite from a resource slot, at the screen center.
+void filesel_SprCreate(s32 index, s32 sprite) {
+    filesel_SprTbl[index].unk_00 = InitEspriteSlot(filesel_SprResTbl[(s16)sprite].id, 0, 0);
+    filesel_SprPosSet(index, 160, 120);
 }
 
-void func_80105DD8_filesel(s32 index) {
-    if (D_80112ED0_filesel[index].unk_00 != -1) {
-        espKill(D_80112ED0_filesel[index].unk_00);
+// Delete the sprite of a slot.
+void filesel_SprKill(s32 index) {
+    if (filesel_SprTbl[index].unk_00 != -1) {
+        espKill(filesel_SprTbl[index].unk_00);
     }
-    D_80112ED0_filesel[index].unk_00 = -1;
+    filesel_SprTbl[index].unk_00 = -1;
 }
 
-void func_80105E48_filesel(s32 arg0, s32 arg1) {
-    func_80105CE0_filesel(arg0, arg1);
-    func_80105D70_filesel(arg0, (s16)arg0);
+// Load a sprite file and create its sprite.
+void filesel_SprLoadCreate(s32 arg0, s32 arg1) {
+    filesel_SprResLoad(arg0, arg1);
+    filesel_SprCreate(arg0, (s16)arg0);
 }
 
-void func_80105E7C_filesel(s32 index, s32 arg1) {
-    func_80105E48_filesel(index, arg1);
-    espAttrSet(D_80112ED0_filesel[index].unk_00, 0x4000);
+// Load and create a sprite and set attribute 0x4000.
+void filesel_SprLoadCreateAttr(s32 index, s32 arg1) {
+    filesel_SprLoadCreate(index, arg1);
+    espAttrSet(filesel_SprTbl[index].unk_00, 0x4000);
 }
 
-void func_80105EC0_filesel(s32 arg0) {
-    func_80105DD8_filesel(arg0);
-    func_80105D18_filesel(arg0);
+// Delete a sprite and free its file.
+void filesel_SprFree(s32 arg0) {
+    filesel_SprKill(arg0);
+    filesel_SprResKill(arg0);
 }
 
-void func_80105EEC_filesel(void) {
+// Delete every sprite and free its file.
+void filesel_SprFreeAll(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        func_80105EC0_filesel(i);
+        filesel_SprFree(i);
     }
 }
 
-void func_80105F24_filesel(s32 arg0) {
-    espDispOn(D_80112ED0_filesel[arg0].unk_00);
+// Show the sprite of a slot.
+void filesel_SprDispOnExec(s32 arg0) {
+    espDispOn(filesel_SprTbl[arg0].unk_00);
 }
 
-void func_80105F54_filesel(s32 arg0) {
-    espDispOff(D_80112ED0_filesel[arg0].unk_00);
+// Hide the sprite of a slot.
+void filesel_SprDispOffExec(s32 arg0) {
+    espDispOff(filesel_SprTbl[arg0].unk_00);
 }
 
-void func_80105F84_filesel(s32 arg0) {
-    func_80105F24_filesel(arg0);
+// Show a sprite.
+void filesel_SprDispOn(s32 arg0) {
+    filesel_SprDispOnExec(arg0);
 }
 
 void func_80105FA0_filesel(s32 arg0) {
-    func_80105F54_filesel(arg0);
+    filesel_SprDispOffExec(arg0);
 }
 
-void func_80105FBC_filesel(s32 arg0, s32 x, s32 y) {
-    D_80112ED0_filesel[arg0].x = x;
-    D_80112ED0_filesel[arg0].y = y;
-    espPosSet(D_80112ED0_filesel[arg0].unk_00, x, y);
+// Move a sprite.
+void filesel_SprPosSet(s32 arg0, s32 x, s32 y) {
+    filesel_SprTbl[arg0].x = x;
+    filesel_SprTbl[arg0].y = y;
+    espPosSet(filesel_SprTbl[arg0].unk_00, x, y);
 }
 
-void func_80106014_filesel(s32 arg0, s32 *x, s32 *y) {
-    *x = D_80112ED0_filesel[arg0].x;
-    *y = D_80112ED0_filesel[arg0].y;
+// Get the position of a sprite.
+void filesel_SprPosGet(s32 arg0, s32 *x, s32 *y) {
+    *x = filesel_SprTbl[arg0].x;
+    *y = filesel_SprTbl[arg0].y;
 }
 
-void func_80106044_filesel(s32 arg0, f32 x, f32 y) {
-    D_80112ED0_filesel[arg0].scaleX = x;
-    D_80112ED0_filesel[arg0].scaleY = y;
-    espScaleSet(D_80112ED0_filesel[arg0].unk_00, x, y);
+// Set the size of a sprite.
+void filesel_SprScaleSet(s32 arg0, f32 x, f32 y) {
+    filesel_SprTbl[arg0].scaleX = x;
+    filesel_SprTbl[arg0].scaleY = y;
+    espScaleSet(filesel_SprTbl[arg0].unk_00, x, y);
 }
 
-void func_80106094_filesel(s32 arg0, s16 arg1) {
-    espTPLvlSet(D_80112ED0_filesel[arg0].unk_00, arg1);
+// Set how solid a sprite is.
+void filesel_SprTPLvlSet(s32 arg0, s16 arg1) {
+    espTPLvlSet(filesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_801060CC_filesel(s32 arg0, u16 arg1) {
-    espAttrSet(D_80112ED0_filesel[arg0].unk_00, arg1);
+// Set attribute bits of a sprite.
+void filesel_SprAttrSet(s32 arg0, u16 arg1) {
+    espAttrSet(filesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_80106100_filesel(s32 arg0, u16 arg1) {
-    espAttrReset(D_80112ED0_filesel[arg0].unk_00, arg1);
+// Clear attribute bits of a sprite.
+void filesel_SprAttrReset(s32 arg0, u16 arg1) {
+    espAttrReset(filesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_80106134_filesel(s32 arg0, u16 arg1) {
-    espPriSet(D_80112ED0_filesel[arg0].unk_00, arg1);
+// Set the draw priority of a sprite.
+void filesel_SprPriSet(s32 arg0, u16 arg1) {
+    espPriSet(filesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_80106168_filesel(s32 arg0, u16 arg1, u16 arg2) {
-    espAnimTypeSet(D_80112ED0_filesel[arg0].unk_00, 1);
-    espAnimFrameSet(D_80112ED0_filesel[arg0].unk_00, arg1, arg2);
+// Set the animation and frame of a sprite.
+void filesel_SprBankSet(s32 arg0, u16 arg1, u16 arg2) {
+    espAnimTypeSet(filesel_SprTbl[arg0].unk_00, 1);
+    espAnimFrameSet(filesel_SprTbl[arg0].unk_00, arg1, arg2);
 }
 
-void func_801061D4_filesel(void) {
+// Clear the model table.
+void filesel_ModelTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        D_80113650_filesel[i].unk_00 = -1;
-        D_80113650_filesel[i].unk_02 = -1;
+        filesel_ModelTbl[i].unk_00 = -1;
+        filesel_ModelTbl[i].unk_02 = -1;
     }
 }
 
-void func_80106220_filesel(s32 arg0, s32 arg1, s32 arg2) {
+// Load a model into a slot and reset its position.
+void filesel_ModelCreate(s32 arg0, s32 arg1, s32 arg2) {
     s16 model = ModelRead3(arg1, arg2);
 
-    D_80113650_filesel[arg0].unk_00 = model;
+    filesel_ModelTbl[arg0].unk_00 = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
 }
 
-void func_801062BC_filesel(s32 index, s32 dataNum, s32 motion) {
+// Load a motion into a slot.
+void filesel_MotionCreate(s32 index, s32 dataNum, s32 motion) {
     void *data;
 
     if (motion == -1) {
         motion = 0x6AD;
     }
     data = DataRead(dataNum);
-    D_80113650_filesel[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
+    filesel_ModelTbl[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
     DataClose(data);
 }
 
-void func_80106344_filesel(s32 i) {
-    if (D_80113650_filesel[i].unk_00 != -1) {
-        Hu3DModelKill(D_80113650_filesel[i].unk_00);
-        D_80113650_filesel[i].unk_00 = -1;
+// Free the model and motion of a slot.
+void filesel_ModelKill(s32 i) {
+    if (filesel_ModelTbl[i].unk_00 != -1) {
+        Hu3DModelKill(filesel_ModelTbl[i].unk_00);
+        filesel_ModelTbl[i].unk_00 = -1;
     }
-    if (D_80113650_filesel[i].unk_02 != -1) {
-        Hu3DMotionKill(D_80113650_filesel[i].unk_02);
-        D_80113650_filesel[i].unk_02 = -1;
+    if (filesel_ModelTbl[i].unk_02 != -1) {
+        Hu3DMotionKill(filesel_ModelTbl[i].unk_02);
+        filesel_ModelTbl[i].unk_02 = -1;
     }
 }
 
@@ -439,93 +466,108 @@ void func_801063F4_filesel(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        func_80106344_filesel(i);
+        filesel_ModelKill(i);
     }
 }
 
 s16 func_8010642C_filesel(s32 arg0) {
-    return D_80113650_filesel[arg0].unk_00;
+    return filesel_ModelTbl[arg0].unk_00;
 }
 
 s16 func_80106450_filesel(s32 arg0) {
-    return D_80113650_filesel[arg0].unk_02;
+    return filesel_ModelTbl[arg0].unk_02;
 }
 
-void func_80106474_filesel(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80113650_filesel[arg0].rot.x = x;
-    D_80113650_filesel[arg0].rot.y = y;
-    D_80113650_filesel[arg0].rot.z = z;
-    Hu3DModelRotSet(D_80113650_filesel[arg0].unk_00, x, y, z);
+// Turn a model.
+void filesel_ModelRotSet(s32 arg0, f32 x, f32 y, f32 z) {
+    filesel_ModelTbl[arg0].rot.x = x;
+    filesel_ModelTbl[arg0].rot.y = y;
+    filesel_ModelTbl[arg0].rot.z = z;
+    Hu3DModelRotSet(filesel_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_801064DC_filesel(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80113650_filesel[arg0].pos[0] = x;
-    D_80113650_filesel[arg0].pos[1] = y;
-    D_80113650_filesel[arg0].pos[2] = z;
-    Hu3DModelPosSet(D_80113650_filesel[arg0].unk_00, x, y, z);
+// Move a model.
+void filesel_ModelPosSet(s32 arg0, f32 x, f32 y, f32 z) {
+    filesel_ModelTbl[arg0].pos[0] = x;
+    filesel_ModelTbl[arg0].pos[1] = y;
+    filesel_ModelTbl[arg0].pos[2] = z;
+    Hu3DModelPosSet(filesel_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_80106550_filesel(s32 arg0, f32 x, f32 y, f32 z) {
-    D_80113650_filesel[arg0].scale.x = x;
-    D_80113650_filesel[arg0].scale.y = y;
-    D_80113650_filesel[arg0].scale.z = z;
-    Hu3DModelScaleSet(D_80113650_filesel[arg0].unk_00, x, y, z);
+// Set the size of a model.
+void filesel_ModelScaleSet(s32 arg0, f32 x, f32 y, f32 z) {
+    filesel_ModelTbl[arg0].scale.x = x;
+    filesel_ModelTbl[arg0].scale.y = y;
+    filesel_ModelTbl[arg0].scale.z = z;
+    Hu3DModelScaleSet(filesel_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_801065B8_filesel(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80113650_filesel[arg0].pos[0];
-    *y = D_80113650_filesel[arg0].pos[1];
-    *z = D_80113650_filesel[arg0].pos[2];
+// Get the position of a model.
+void filesel_ModelPosGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = filesel_ModelTbl[arg0].pos[0];
+    *y = filesel_ModelTbl[arg0].pos[1];
+    *z = filesel_ModelTbl[arg0].pos[2];
 }
 
-void func_8010660C_filesel(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80113650_filesel[arg0].rot.x;
-    *y = D_80113650_filesel[arg0].rot.y;
-    *z = D_80113650_filesel[arg0].rot.z;
+// Get the rotation of a model.
+void filesel_ModelRotGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = filesel_ModelTbl[arg0].rot.x;
+    *y = filesel_ModelTbl[arg0].rot.y;
+    *z = filesel_ModelTbl[arg0].rot.z;
 }
 
-void func_80106654_filesel(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_80113650_filesel[arg0].scale.x;
-    *y = D_80113650_filesel[arg0].scale.y;
-    *z = D_80113650_filesel[arg0].scale.z;
+// Get the size of a model.
+void filesel_ModelScaleGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = filesel_ModelTbl[arg0].scale.x;
+    *y = filesel_ModelTbl[arg0].scale.y;
+    *z = filesel_ModelTbl[arg0].scale.z;
 }
 
-void func_8010669C_filesel(s32 arg0) {
-    Hu3DModelAttrChange(D_80113650_filesel[arg0].unk_00, 4, 4);
+// Show a model.
+void filesel_ModelDispOn(s32 arg0) {
+    Hu3DModelAttrChange(filesel_ModelTbl[arg0].unk_00, 4, 4);
 }
 
-void func_801066DC_filesel(s32 arg0) {
-    Hu3DModelAttrChange(D_80113650_filesel[arg0].unk_00, 4, 0);
+// Hide a model.
+void filesel_ModelDispOff(s32 arg0) {
+    Hu3DModelAttrChange(filesel_ModelTbl[arg0].unk_00, 4, 0);
 }
 
-void func_8010671C_filesel(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(D_80113650_filesel[arg0].unk_00, -1, arg1);
+// Set the playback attribute of a model's motion.
+void filesel_ModelAttrSet(s32 arg0, s16 arg1) {
+    Hu3DMotionAttrChange(filesel_ModelTbl[arg0].unk_00, -1, arg1);
 }
 
-void func_80106760_filesel(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
-    Hu3DMotionShiftSet(D_80113650_filesel[arg0].unk_00, D_80113650_filesel[motion].unk_02, arg2, arg3, arg4);
+// Blend a model into another motion.
+void filesel_ModelMotionShift(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
+    Hu3DMotionShiftSet(filesel_ModelTbl[arg0].unk_00, filesel_ModelTbl[motion].unk_02, arg2, arg3, arg4);
 }
 
-void func_801067D0_filesel(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(D_80113650_filesel[arg0].unk_00, arg1, 0);
+// Start a motion on a model.
+void filesel_ModelMotionSet(s32 arg0, s16 arg1) {
+    Hu3DMotionAttrChange(filesel_ModelTbl[arg0].unk_00, arg1, 0);
 }
 
-void func_80106814_filesel(s32 arg0, f32 speed) {
-    Hu3DMotionSpeedSet(D_80113650_filesel[arg0].unk_00, speed);
+// Set the motion speed of a model.
+void filesel_ModelMotionSpeedSet(s32 arg0, f32 speed) {
+    Hu3DMotionSpeedSet(filesel_ModelTbl[arg0].unk_00, speed);
 }
 
-void func_8010684C_filesel(s32 index, u32 frame) {
-    Hu3DMotionTimeSet(D_80113650_filesel[index].unk_00, frame);
+// Jump to a frame of a model's motion.
+void filesel_ModelMotionTimeSet(s32 index, u32 frame) {
+    Hu3DMotionTimeSet(filesel_ModelTbl[index].unk_00, frame);
 }
 
-void func_801068B0_filesel(s32 index) {
-    while (HmfModelData[D_80113650_filesel[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[D_80113650_filesel[index].unk_00].unk02].unk02) {
+// Wait for a model's motion to end.
+void filesel_ModelMotionWait(s32 index) {
+    while (HmfModelData[filesel_ModelTbl[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[filesel_ModelTbl[index].unk_00].unk02].unk02) {
         HuPrcVSleep();
     }
 }
 
-s32 func_80106950_filesel(s32 index) {
-    s16 model = D_80113650_filesel[index].unk_00;
+// Return whether a model's motion has ended.
+s32 filesel_ModelMotionEndCheck(s32 index) {
+    s16 model = filesel_ModelTbl[index].unk_00;
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
         return 1;
@@ -533,7 +575,8 @@ s32 func_80106950_filesel(s32 index) {
     return 0;
 }
 
-void func_801069D8_filesel(s32 index, s32 motion, s16 attr) {
+// Change the motion of a model.
+void filesel_ModelMotionChange(s32 index, s32 motion, s16 attr) {
     s16 model = func_8010642C_filesel(index);
     s16 motionId = func_80106450_filesel(motion);
 
@@ -541,16 +584,18 @@ void func_801069D8_filesel(s32 index, s32 motion, s16 attr) {
     Hu3DMotionAttrChange(model, -1, attr);
 }
 
-void func_80106A48_filesel(s32 fileId) {
-    D_80114150_filesel = espFileLoad(fileId);
-    D_80114152_filesel = InitEspriteSlot(D_80114150_filesel, 0, 0);
-    espAttrSet(D_80114152_filesel, 0x4000);
-    espPosSet(D_80114152_filesel, 160, 120);
+// Show a full screen background picture.
+void filesel_BackCreate(s32 fileId) {
+    filesel_BackSprRes = espFileLoad(fileId);
+    filesel_BackSpr = InitEspriteSlot(filesel_BackSprRes, 0, 0);
+    espAttrSet(filesel_BackSpr, 0x4000);
+    espPosSet(filesel_BackSpr, 160, 120);
 }
 
-void func_80106AAC_filesel(void) {
-    espKill(D_80114152_filesel);
-    HuSprKill(D_80114150_filesel);
+// Remove the background picture.
+void filesel_BackKill(void) {
+    espKill(filesel_BackSpr);
+    HuSprKill(filesel_BackSprRes);
 }
 
 u32 func_80106AD8_filesel(u32 data) {
@@ -567,12 +612,12 @@ u32 func_80106AD8_filesel(u32 data) {
     return data;
 }
 
-s16 func_80106D8C_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_80106ED8_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_80107040_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_801071E8_filesel(s32 arg0, s16 arg1, s16 arg2);
-s16 func_801072B4_filesel(s32 arg0, s16 arg1, s16 arg2);
-s16 func_80107380_filesel(s32 arg0, s16 arg1, s16 arg2);
+s16 filesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 filesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 filesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 filesel_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2);
+s16 filesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
+s16 filesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
 typedef s16 (*FileselDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*FileselDraw4)(u32, s16, s16, s16);
 void func_80106B40_filesel(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
@@ -582,39 +627,40 @@ void func_80106B40_filesel(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 ty
     switch (type) {
         case 1:
             ptr = func_80106AD8_filesel(data);
-            id = ((FileselDraw6)func_80106ED8_filesel)(ptr, x, y, w, h, type);
+            id = ((FileselDraw6)filesel_WinType1Create)(ptr, x, y, w, h, type);
             break;
         case 2:
             ptr = func_80106AD8_filesel(data);
-            id = ((FileselDraw6)func_80107040_filesel)(ptr, x, y, w, h, type);
+            id = ((FileselDraw6)filesel_WinType2Create)(ptr, x, y, w, h, type);
             break;
         case 3:
             ptr = func_80106AD8_filesel(data);
-            id = ((FileselDraw4)func_801071E8_filesel)(ptr, x, y, type);
+            id = ((FileselDraw4)filesel_WinHelpCreate)(ptr, x, y, type);
             break;
         case 4:
             do {
                 ptr = func_80106AD8_filesel(data);
-                id = ((FileselDraw4)func_801072B4_filesel)(ptr, x, y, type);
+                id = ((FileselDraw4)filesel_WinHelpCreateB)(ptr, x, y, type);
             } while (0);
             break;
         case 5:
             ptr = func_80106AD8_filesel(data);
-            id = ((FileselDraw4)func_80107380_filesel)(ptr, x, y, type);
+            id = ((FileselDraw4)filesel_WinChoiceCreate)(ptr, x, y, type);
             break;
         case 0:
         default:
             ptr = func_80106AD8_filesel(data);
-            id = ((FileselDraw6)func_80106D8C_filesel)(ptr, x, y, w, h, type);
+            id = ((FileselDraw6)filesel_WinType0Create)(ptr, x, y, w, h, type);
             break;
     }
     if (ptr > 0x80000000) {
-        D_80114158_filesel[idx].unk_04 = ptr;
+        filesel_WinTbl[idx].unk_04 = ptr;
     }
-    D_80114158_filesel[idx].unk_00 = id;
+    filesel_WinTbl[idx].unk_00 = id;
 }
 
-s16 func_80106D8C_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window.
+s16 filesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -635,7 +681,8 @@ s16 func_80106D8C_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_80106ED8_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the second style.
+s16 filesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
@@ -657,7 +704,8 @@ s16 func_80106ED8_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_80107040_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the third style.
+s16 filesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -681,7 +729,8 @@ s16 func_80107040_filesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_801071E8_filesel(s32 arg0, s16 arg1, s16 arg2) {
+// Create a help window with colored button icons.
+s16 filesel_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -694,7 +743,8 @@ s16 func_801071E8_filesel(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_801072B4_filesel(s32 arg0, s16 arg1, s16 arg2) {
+// Create a second style of help window.
+s16 filesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
@@ -707,7 +757,8 @@ s16 func_801072B4_filesel(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_80107380_filesel(s32 arg0, s16 arg1, s16 arg2) {
+// Create a window with choices.
+s16 filesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -720,99 +771,109 @@ s16 func_80107380_filesel(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-void func_8010744C_filesel(void) {
+// Clear the window table.
+void filesel_WinTblInit(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        D_80114158_filesel[i].unk_00 = -1;
-        D_80114158_filesel[i].unk_04 = 0;
+        filesel_WinTbl[i].unk_00 = -1;
+        filesel_WinTbl[i].unk_04 = 0;
     }
 }
 
 void func_80107490_filesel(s32 i) {
-    if ((s32)D_80114158_filesel[i].unk_08 == 3) {
-        HuWinStyledClose(D_80114158_filesel[i].unk_00, 1);
-        HuWinStyledKill(D_80114158_filesel[i].unk_00);
+    if ((s32)filesel_WinTbl[i].unk_08 == 3) {
+        HuWinStyledClose(filesel_WinTbl[i].unk_00, 1);
+        HuWinStyledKill(filesel_WinTbl[i].unk_00);
     } else {
-        HuWinDispOff(D_80114158_filesel[i].unk_00);
-        HuWinKill(D_80114158_filesel[i].unk_00);
-        D_80114158_filesel[i].unk_00 = -1;
+        HuWinDispOff(filesel_WinTbl[i].unk_00);
+        HuWinKill(filesel_WinTbl[i].unk_00);
+        filesel_WinTbl[i].unk_00 = -1;
     }
-    if (D_80114158_filesel[i].unk_04 != 0) {
-        HuMemDelayedFree(D_80114158_filesel[i].unk_04);
-        D_80114158_filesel[i].unk_04 = 0;
+    if (filesel_WinTbl[i].unk_04 != 0) {
+        HuMemDelayedFree(filesel_WinTbl[i].unk_04);
+        filesel_WinTbl[i].unk_04 = 0;
     }
 }
 
-void func_80107574_filesel(void) {
+// Delete every window.
+void filesel_WinKillAll(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (D_80114158_filesel[i].unk_00 != -1) {
+        if (filesel_WinTbl[i].unk_00 != -1) {
             func_80107490_filesel(i);
         }
     }
 }
 
-void func_801075D8_filesel(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinScaleSet(D_80114158_filesel[arg0].unk_00, arg1, arg2);
+// Set the size of a window.
+void filesel_WinScaleSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinScaleSet(filesel_WinTbl[arg0].unk_00, arg1, arg2);
 }
 
-void func_80107608_filesel(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinPosSet(D_80114158_filesel[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
+// Move a window.
+void filesel_WinPosSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinPosSet(filesel_WinTbl[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
 }
 
-void func_80107670_filesel(s32 arg0) {
-    HuWinDispOn(D_80114158_filesel[arg0].unk_00);
+// Show a window.
+void filesel_WinDispOn(s32 arg0) {
+    HuWinDispOn(filesel_WinTbl[arg0].unk_00);
 }
 
-void func_801076A0_filesel(s32 arg0) {
-    HuWinDispOff(D_80114158_filesel[arg0].unk_00);
+// Hide a window.
+void filesel_WinDispOff(s32 arg0) {
+    HuWinDispOff(filesel_WinTbl[arg0].unk_00);
 }
 
-void func_801076D0_filesel(s32 arg0, u32 arg1) {
+// Replace the text of a window.
+void filesel_WinMesSet(s32 arg0, u32 arg1) {
     u32 temp_v0;
 
-    HuWinMesClear(D_80114158_filesel[arg0].unk_00);
-    if (D_80114158_filesel[arg0].unk_04 != 0) {
-        HuMemDelayedFree(D_80114158_filesel[arg0].unk_04);
-        D_80114158_filesel[arg0].unk_04 = 0;
+    HuWinMesClear(filesel_WinTbl[arg0].unk_00);
+    if (filesel_WinTbl[arg0].unk_04 != 0) {
+        HuMemDelayedFree(filesel_WinTbl[arg0].unk_04);
+        filesel_WinTbl[arg0].unk_04 = 0;
     }
 
     temp_v0 = func_80106AD8_filesel(arg1);
     // pointer check
     if (temp_v0 > 0x80000000U) {
-        D_80114158_filesel[arg0].unk_04 = temp_v0;
+        filesel_WinTbl[arg0].unk_04 = temp_v0;
     }
-    HuWinMesSet(D_80114158_filesel[arg0].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(filesel_WinTbl[arg0].unk_00, temp_v0, -1, -1);
 }
 
-void func_8010779C_filesel(s32 arg0, s8 arg1, s32 arg2) {
-    HuWinInsertMesSetStrip(D_80114158_filesel[arg0].unk_00, arg2, arg1);
+// Set text that is inserted into a window's message.
+void filesel_WinMesInsert(s32 arg0, s8 arg1, s32 arg2) {
+    HuWinInsertMesSetStrip(filesel_WinTbl[arg0].unk_00, arg2, arg1);
 }
 
 void func_801077D8_filesel(s32 arg0, s16 arg1, s32 arg2) {
-    HuWinChoiceWait(D_80114158_filesel[arg0].unk_00, arg1, arg2);
+    HuWinChoiceWait(filesel_WinTbl[arg0].unk_00, arg1, arg2);
 }
 
 s16 func_80107810_filesel(s32 arg0) {
-    return D_80114158_filesel[arg0].unk_00;
+    return filesel_WinTbl[arg0].unk_00;
 }
 
-void func_8010782C_filesel(s32 index) {
-    while (HuWinStatGet(D_80114158_filesel[index].unk_00) != 0) {
+// Wait until a window has printed its text.
+void filesel_WinMesWait(s32 index) {
+    while (HuWinStatGet(filesel_WinTbl[index].unk_00) != 0) {
         HuPrcVSleep();
     }
 }
 
-void func_80107880_filesel(s32 arg0) {
+// Wait until one of the given buttons is pressed.
+void filesel_PadWait(s32 arg0) {
     do {
         HuPrcVSleep();
     } while (!(arg0 & *D_800D5558_main));
 }
 
 void func_801078BC_filesel(s32 arg0, s16 arg1) {
-    HuWinPriSet(D_80114158_filesel[arg0].unk_00, (s32)arg1);
+    HuWinPriSet(filesel_WinTbl[arg0].unk_00, (s32)arg1);
 }
 
 typedef struct FileselDebugCam {
@@ -822,7 +883,8 @@ typedef struct FileselDebugCam {
     /* 0x20 */ Vec up;
 } FileselDebugCam;
 
-u16 func_801078F4_filesel(s32 arg0) {
+// Debug: move a value or the camera with the controller and print it.
+u16 filesel_DebugAdjust(s32 arg0) {
     char buf[256];
     FileselDebugCam *cam;
 
@@ -849,7 +911,8 @@ u16 func_801078F4_filesel(s32 arg0) {
     return D_800D5558_main[0];
 }
 
-void func_80107AA8_filesel(void) {
+// Give the connected controllers to the players.
+void filesel_PadAssign(void) {
     s16 i;
     s16 n;
     s16 c;
@@ -888,7 +951,7 @@ void func_80107C50_filesel(void) {
 }
 
 void func_80107C84_filesel(void) {
-    func_80105BF0_filesel();
+    filesel_LibInit();
     func_801119F4_filesel();
     func_80111C30_filesel();
     D_80114468_filesel = omAddPrcObj(func_80107CF8_filesel, 0x5000, 0x2000, 0);
@@ -915,7 +978,7 @@ void func_80107CF8_filesel(void) {
 
     Hu3DBGColorSet(0, 0x40, 0x40);
     func_8010F12C_filesel();
-    func_80106A48_filesel(0x1F0000);
+    filesel_BackCreate(0x1F0000);
     HuPrcSleep(1);
     func_8010F168_filesel();
     HuAudSeqPlay(3);
@@ -934,10 +997,10 @@ void func_80107CF8_filesel(void) {
         func_8010FBE0_filesel(2, 0x18);
         HuAudFXPlay(0x2F3);
         HuPrcSleep(0x18);
-        func_801076D0_filesel(4, (u32)D_80112A64_filesel);
+        filesel_WinMesSet(4, (u32)D_80112A64_filesel);
         func_80108C34_filesel();
         func_801088DC_filesel();
-        func_801076D0_filesel(4, 0x2A00);
+        filesel_WinMesSet(4, 0x2A00);
         do {
             sel = func_80108EB8_filesel();
             HuPrcVSleep();
@@ -949,7 +1012,7 @@ void func_80107CF8_filesel(void) {
         func_8010D13C_filesel(file);
         func_8010D660_filesel(file);
         HuPrcSleep(3);
-        func_801065B8_filesel(file, &x, &y, &z);
+        filesel_ModelPosGet(file, &x, &y, &z);
         oldY = y;
         z = cx;
         if (oldY < cy) {
@@ -967,19 +1030,19 @@ void func_80107CF8_filesel(void) {
             HuAudFXPlay(0x2F0);
             HuPrcSleep(0x20);
         }
-        func_801064DC_filesel(file, x, y, z);
-        func_801064DC_filesel(file + 3, x, y, z);
+        filesel_ModelPosSet(file, x, y, z);
+        filesel_ModelPosSet(file + 3, x, y, z);
         func_8010F844_filesel(file);
         HuVecCopyXYZ(&pos, x, y, z);
         Hu3DCam3DToScreen(0, &pos, &screen);
         HuWinPosSet(func_80107810_filesel(file + 1), screen.x - ofs, screen.y);
-        func_80105FBC_filesel(file + 0xD, screen.x, screen.y + 9.0f);
-        func_801066DC_filesel(file);
-        func_801066DC_filesel(file + 3);
+        filesel_SprPosSet(file + 0xD, screen.x, screen.y + 9.0f);
+        filesel_ModelDispOff(file);
+        filesel_ModelDispOff(file + 3);
         func_8010F844_filesel(file);
-        func_801076D0_filesel(4, (u32)D_80112A64_filesel);
+        filesel_WinMesSet(4, (u32)D_80112A64_filesel);
         func_80108C34_filesel();
-        func_801076D0_filesel(4, 0x2A0C);
+        filesel_WinMesSet(4, 0x2A0C);
         func_8010DDC0_filesel(file);
         func_8010DFF4_filesel(file);
         while (TRUE) {
@@ -1003,12 +1066,12 @@ void func_80107CF8_filesel(void) {
         func_80110B7C_filesel(file, -1000.0f, 1000.0f, 0.0f, 0x1E);
         HuAudFXPlay(0x2F0);
         HuPrcSleep(0x1E);
-        func_8010669C_filesel(0);
-        func_8010669C_filesel(3);
-        func_8010669C_filesel(1);
-        func_8010669C_filesel(4);
-        func_8010669C_filesel(2);
-        func_8010669C_filesel(5);
+        filesel_ModelDispOn(0);
+        filesel_ModelDispOn(3);
+        filesel_ModelDispOn(1);
+        filesel_ModelDispOn(4);
+        filesel_ModelDispOn(2);
+        filesel_ModelDispOn(5);
         func_8010F874_filesel(0);
         func_8010F874_filesel(1);
         func_8010F874_filesel(2);
@@ -1025,9 +1088,9 @@ void func_80107CF8_filesel(void) {
     func_8010F10C_filesel();
     func_8010F874_filesel(sel);
     func_80111944_filesel(0x28);
-    func_80105F54_filesel(0xC);
-    func_8010684C_filesel(sel, 0);
-    func_801067D0_filesel(sel, 7);
+    filesel_SprDispOffExec(0xC);
+    filesel_ModelMotionTimeSet(sel, 0);
+    filesel_ModelMotionSet(sel, 7);
     HuPrcSleep(0x14);
     WipeColorSet(0xFF, 0xFF, 0xFF);
     func_80112684_filesel();
@@ -1035,8 +1098,8 @@ void func_80107CF8_filesel(void) {
     HuAudSeqFadeOut(0x14);
     HuPrcSleep(0x14);
     func_8010F5C8_filesel();
-    func_80106AAC_filesel();
-    func_80107574_filesel();
+    filesel_BackKill();
+    filesel_WinKillAll();
     HuWinAllKill();
     omOvlKill();
     switch (result) {
@@ -1089,22 +1152,22 @@ void func_80107CF8_filesel(void) {
 }
 
 void func_801083AC_filesel(void) {
-    func_80105E48_filesel(1, 0x1F000D);
-    func_80105F54_filesel(1);
-    func_80105E48_filesel(2, 0x1F000E);
-    func_80106168_filesel(2, 0, 0);
-    func_801060CC_filesel(2, 0x800);
-    func_80105F54_filesel(2);
-    func_80105E48_filesel(3, 0x1F000F);
-    func_80106168_filesel(3, 0, 0);
-    func_801060CC_filesel(3, 0x800);
-    func_80105F54_filesel(3);
+    filesel_SprLoadCreate(1, 0x1F000D);
+    filesel_SprDispOffExec(1);
+    filesel_SprLoadCreate(2, 0x1F000E);
+    filesel_SprBankSet(2, 0, 0);
+    filesel_SprAttrSet(2, 0x800);
+    filesel_SprDispOffExec(2);
+    filesel_SprLoadCreate(3, 0x1F000F);
+    filesel_SprBankSet(3, 0, 0);
+    filesel_SprAttrSet(3, 0x800);
+    filesel_SprDispOffExec(3);
 }
 
 void func_80108440_filesel(void) {
-    func_80105EC0_filesel(1);
-    func_80105EC0_filesel(2);
-    func_80105EC0_filesel(3);
+    filesel_SprFree(1);
+    filesel_SprFree(2);
+    filesel_SprFree(3);
 }
 
 const char D_80112A64_filesel[] = { 0, 0, 0, 0 };
@@ -1132,13 +1195,13 @@ u32 func_8010846C_filesel(void) {
             }
         }
     }
-    func_80105F24_filesel(0x12);
+    filesel_SprDispOnExec(0x12);
     func_8010AB1C_filesel(0x12, cur);
     for (i = 0; i < 8; i++) {
-        func_80106044_filesel(0x12, 1.0f, i * 0.125f);
+        filesel_SprScaleSet(0x12, 1.0f, i * 0.125f);
         HuPrcVSleep();
     }
-    func_80106044_filesel(0x12, 1.0f, 1.0f);
+    filesel_SprScaleSet(0x12, 1.0f, 1.0f);
     func_801110F0_filesel(cur);
     while (TRUE) {
         while ((cur = func_80109570_filesel(cur)) == -1) {
@@ -1149,7 +1212,7 @@ u32 func_8010846C_filesel(void) {
             case 1:
             case 2:
                 HuAudFXPlay(2);
-                func_80105F54_filesel(0x12);
+                filesel_SprDispOffExec(0x12);
                 return cur;
             case 3:
                 HuAudFXPlay(2);
@@ -1183,26 +1246,26 @@ u32 func_8010846C_filesel(void) {
                 HuPrcSleep(0x10);
                 for (i = 0; i < 3; i++) {
                     if (file != i) {
-                        func_8010669C_filesel(i);
-                        func_8010669C_filesel(i + 3);
+                        filesel_ModelDispOn(i);
+                        filesel_ModelDispOn(i + 3);
                     }
                 }
                 HuPrcSleep(0x10);
-                func_80107670_filesel(0);
+                filesel_WinDispOn(0);
                 func_8010F65C_filesel();
                 func_8010F678_filesel(4);
                 if (func_80109968_filesel(file) != 0) {
-                    func_80107670_filesel(4);
-                    func_80107608_filesel(4, 160.0f, 208.0f);
-                    func_801076D0_filesel(4, 0x2A15);
+                    filesel_WinDispOn(4);
+                    filesel_WinPosSet(4, 160.0f, 208.0f);
+                    filesel_WinMesSet(4, 0x2A15);
                     HuPrcSleep(3);
                     SLCurBoxNoSet(file);
                     func_80112584_filesel(file);
                     func_80112184_filesel(file);
-                    func_801076A0_filesel(4);
+                    filesel_WinDispOff(4);
                     HuPrcSleep(3);
                 }
-                func_801076A0_filesel(0);
+                filesel_WinDispOff(0);
                 func_8010F65C_filesel();
                 func_8011072C_filesel(file, 0x20);
                 HuAudFXPlay(0x2F1);
@@ -1214,8 +1277,8 @@ u32 func_8010846C_filesel(void) {
                 }
                 for (i = 0; i < 3; i++) {
                     if (file != i) {
-                        func_801066DC_filesel(i);
-                        func_801066DC_filesel(i + 3);
+                        filesel_ModelDispOff(i);
+                        filesel_ModelDispOff(i + 3);
                     }
                 }
                 HuPrcSleep(0x10);
@@ -1225,7 +1288,7 @@ u32 func_8010846C_filesel(void) {
                 func_8010F678_filesel(0);
                 func_801088DC_filesel();
                 func_80108C34_filesel();
-                func_80105F84_filesel(0x12);
+                filesel_SprDispOn(0x12);
                 break;
         }
         func_8010AB1C_filesel(0x12, cur);
@@ -1250,14 +1313,14 @@ void func_80108878_filesel(void) {
     s32 result = func_80108834_filesel();
 
     if (result == 1 || result == 2) {
-        func_80106168_filesel(2, 1, 0);
+        filesel_SprBankSet(2, 1, 0);
     } else {
-        func_80106168_filesel(2, 0, 0);
+        filesel_SprBankSet(2, 0, 0);
     }
     if (result != 0) {
-        func_80106168_filesel(3, 1, 0);
+        filesel_SprBankSet(3, 1, 0);
     } else {
-        func_80106168_filesel(3, 0, 0);
+        filesel_SprBankSet(3, 0, 0);
     }
 }
 
@@ -1270,9 +1333,9 @@ void func_801088DC_filesel(void) {
 
     for (i = 0; i < 3; i++) {
     }
-    func_80105F24_filesel(1);
-    func_80105F24_filesel(2);
-    func_80105F24_filesel(3);
+    filesel_SprDispOnExec(1);
+    filesel_SprDispOnExec(2);
+    filesel_SprDispOnExec(3);
     func_80108878_filesel();
     for (i = 0; i < 11; i++) {
         t = i * 0.1f;
@@ -1283,9 +1346,9 @@ void func_801088DC_filesel(void) {
         HuVecCopyXYZ(&to, 224.0f, 40.0f, 0.0f);
         pos.x = (to.x - from.x) * t + from.x;
         pos.y = (to.y - from.y) * t + from.y;
-        func_80105FBC_filesel(1, pos.x, pos.y);
-        func_80105FBC_filesel(2, pos.x - 22.0f, pos.y);
-        func_80105FBC_filesel(3, pos.x + 26.0f, pos.y);
+        filesel_SprPosSet(1, pos.x, pos.y);
+        filesel_SprPosSet(2, pos.x - 22.0f, pos.y);
+        filesel_SprPosSet(3, pos.x + 26.0f, pos.y);
         HuPrcVSleep();
     }
 }
@@ -1306,14 +1369,14 @@ void func_80108A94_filesel(void) {
         HuVecCopyXYZ(&to, 224.0f, 40.0f, 0.0f);
         pos.x = (to.x - from.x) * t + from.x;
         pos.y = (to.y - from.y) * t + from.y;
-        func_80105FBC_filesel(1, pos.x, pos.y);
-        func_80105FBC_filesel(2, pos.x - 22.0f, pos.y);
-        func_80105FBC_filesel(3, pos.x + 26.0f, pos.y);
+        filesel_SprPosSet(1, pos.x, pos.y);
+        filesel_SprPosSet(2, pos.x - 22.0f, pos.y);
+        filesel_SprPosSet(3, pos.x + 26.0f, pos.y);
         HuPrcVSleep();
     }
-    func_80105F54_filesel(1);
-    func_80105F54_filesel(2);
-    func_80105F54_filesel(3);
+    filesel_SprDispOffExec(1);
+    filesel_SprDispOffExec(2);
+    filesel_SprDispOffExec(3);
 }
 
 void func_80108C34_filesel(void) {
@@ -1323,7 +1386,7 @@ void func_80108C34_filesel(void) {
     f32 t;
     s32 i;
 
-    func_80107670_filesel(4);
+    filesel_WinDispOn(4);
     for (i = 0; i < 11; i++) {
         t = i * 0.1f;
         if (t > 1.0f) {
@@ -1333,7 +1396,7 @@ void func_80108C34_filesel(void) {
         HuVecCopyXYZ(&to, 160.0f, 192.0f, 0.0f);
         pos.x = (to.x - from.x) * t + from.x;
         pos.y = (to.y - from.y) * t + from.y;
-        func_80107608_filesel(4, 160.0f, (96.0f - t * 96.0f) + 208.0f);
+        filesel_WinPosSet(4, 160.0f, (96.0f - t * 96.0f) + 208.0f);
         HuPrcVSleep();
     }
 }
@@ -1354,10 +1417,10 @@ void func_80108D74_filesel(void) {
         HuVecCopyXYZ(&to, 160.0f, 192.0f, 0.0f);
         pos.x = (to.x - from.x) * t + from.x;
         pos.y = (to.y - from.y) * t + from.y;
-        func_80107608_filesel(4, 160.0f, (96.0f - t * 96.0f) + 208.0f);
+        filesel_WinPosSet(4, 160.0f, (96.0f - t * 96.0f) + 208.0f);
         HuPrcVSleep();
     }
-    func_801076A0_filesel(4);
+    filesel_WinDispOff(4);
 }
 
 s32 func_80108EB8_filesel(void) {
@@ -1376,24 +1439,24 @@ s32 func_80108EB8_filesel(void) {
     Hu3DCam3DToScreen(0, &pos, &screen);
     sx = screen.x - 31.0f;
     HuWinPosSet(func_80107810_filesel(1), sx, 0xA8);
-    func_80105FBC_filesel(0xD, sx + 31, 0xB1);
+    filesel_SprPosSet(0xD, sx + 31, 0xB1);
     HuVecCopyXYZ(&pos, 0.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
     sx = screen.x - 31.0f;
     HuWinPosSet(func_80107810_filesel(2), sx, 0xA8);
-    func_80105FBC_filesel(0xE, sx + 31, 0xB1);
+    filesel_SprPosSet(0xE, sx + 31, 0xB1);
     HuVecCopyXYZ(&pos, 400.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
     sx = screen.x - 31.0f;
     HuWinPosSet(func_80107810_filesel(3), sx, 0xA8);
-    func_80105FBC_filesel(0xF, sx + 31, 0xB1);
+    filesel_SprPosSet(0xF, sx + 31, 0xB1);
     func_8010F844_filesel(0);
     func_8010F844_filesel(1);
     func_8010F844_filesel(2);
-    func_801075D8_filesel(1, 1.0f, 1.0f);
-    func_801075D8_filesel(2, 1.0f, 1.0f);
-    func_801075D8_filesel(3, 1.0f, 1.0f);
-    func_80107670_filesel(4);
+    filesel_WinScaleSet(1, 1.0f, 1.0f);
+    filesel_WinScaleSet(2, 1.0f, 1.0f);
+    filesel_WinScaleSet(3, 1.0f, 1.0f);
+    filesel_WinDispOn(4);
     file = func_8010846C_filesel();
     HuPrcVSleep();
     idx = file;
@@ -1417,72 +1480,72 @@ s32 func_80108EB8_filesel(void) {
         HuPrcSleep(0x10);
         for (i = 0; i < 3; i++) {
             if (idx != i) {
-                func_8010669C_filesel(i);
-                func_8010669C_filesel(i + 3);
+                filesel_ModelDispOn(i);
+                filesel_ModelDispOn(i + 3);
             }
         }
         HuPrcSleep(0x10);
-        func_80107670_filesel(0);
+        filesel_WinDispOn(0);
         func_8010F65C_filesel();
         func_8010F678_filesel(4);
         if (func_80109904_filesel(idx) != 0) {
-            func_801076A0_filesel(0);
+            filesel_WinDispOff(0);
             func_8010F65C_filesel();
-            func_80107670_filesel(4);
-            func_80107608_filesel(4, 160.0f, 208.0f);
-            func_801076D0_filesel(4, 0x2A14);
+            filesel_WinDispOn(4);
+            filesel_WinPosSet(4, 160.0f, 208.0f);
+            filesel_WinMesSet(4, 0x2A14);
             HuPrcSleep(3);
             SLCurBoxNoSet(idx);
             SLInitData();
             func_80112584_filesel(idx);
             func_80112184_filesel(idx);
-            func_801076A0_filesel(4);
+            filesel_WinDispOff(4);
             HuPrcSleep(3);
-            func_801065B8_filesel(idx, &p.x, &p.y, &p.z);
-            func_80106220_filesel(6, 0x1F002B, 0x6A9);
-            func_80106220_filesel(7, 0x1F002C, 0x6A9);
-            func_801064DC_filesel(6, p.x, p.y, p.z);
-            func_80106550_filesel(6, 0.48f, 0.48f, 0.48f);
-            func_801064DC_filesel(7, p.x, p.y, p.z);
-            func_80106550_filesel(7, 0.48f, 0.48f, 0.48f);
-            func_8010669C_filesel(idx);
-            func_8010669C_filesel(idx + 3);
-            func_80106344_filesel(idx);
-            func_80106220_filesel(k, 0x1F002A, 0x6A9);
-            func_801064DC_filesel(idx, p.x, p.y, p.z);
-            func_80106550_filesel(idx, 0.48f, 0.48f, 0.48f);
-            func_8010684C_filesel(idx, 0);
-            func_8010671C_filesel(idx, 1);
-            func_8010669C_filesel(idx);
+            filesel_ModelPosGet(idx, &p.x, &p.y, &p.z);
+            filesel_ModelCreate(6, 0x1F002B, 0x6A9);
+            filesel_ModelCreate(7, 0x1F002C, 0x6A9);
+            filesel_ModelPosSet(6, p.x, p.y, p.z);
+            filesel_ModelScaleSet(6, 0.48f, 0.48f, 0.48f);
+            filesel_ModelPosSet(7, p.x, p.y, p.z);
+            filesel_ModelScaleSet(7, 0.48f, 0.48f, 0.48f);
+            filesel_ModelDispOn(idx);
+            filesel_ModelDispOn(idx + 3);
+            filesel_ModelKill(idx);
+            filesel_ModelCreate(k, 0x1F002A, 0x6A9);
+            filesel_ModelPosSet(idx, p.x, p.y, p.z);
+            filesel_ModelScaleSet(idx, 0.48f, 0.48f, 0.48f);
+            filesel_ModelMotionTimeSet(idx, 0);
+            filesel_ModelAttrSet(idx, 1);
+            filesel_ModelDispOn(idx);
             spr[0] = func_8010642C_filesel(6);
             spr[1] = func_8010642C_filesel(7);
             Hu3DModelColorChangeInit(spr[0]);
             Hu3DModelColorChangeInit(spr[1]);
-            func_801066DC_filesel(6);
-            func_8010669C_filesel(7);
+            filesel_ModelDispOff(6);
+            filesel_ModelDispOn(7);
             for (i = 0, alpha = 0xFF; i < 16; i++) {
                 Hu3DModelTPLvlSet(spr[0], alpha);
                 alpha -= 16;
                 HuPrcVSleep();
             }
-            func_8010669C_filesel(6);
-            func_801066DC_filesel(7);
+            filesel_ModelDispOn(6);
+            filesel_ModelDispOff(7);
             for (i = 0, alpha = 0xFF; i < 16; i++) {
                 Hu3DModelTPLvlSet(spr[1], 0xFF - alpha);
                 alpha -= 16;
                 HuPrcVSleep();
             }
             Hu3DModelTPLvlSet(spr[1], 0xFF);
-            func_801066DC_filesel(idx);
-            func_801066DC_filesel(idx + 3);
-            func_80106344_filesel(6);
-            func_80106344_filesel(7);
-            func_80105EC0_filesel(idx + 13);
+            filesel_ModelDispOff(idx);
+            filesel_ModelDispOff(idx + 3);
+            filesel_ModelKill(6);
+            filesel_ModelKill(7);
+            filesel_SprFree(idx + 13);
             func_8010F760_filesel(idx, 1);
             func_80105FA0_filesel(idx + 13);
             return file;
         } else {
-            func_801076A0_filesel(0);
+            filesel_WinDispOff(0);
             func_8010F65C_filesel();
             func_8011072C_filesel(idx, 0x20);
             HuAudFXPlay(0x2F1);
@@ -1494,8 +1557,8 @@ s32 func_80108EB8_filesel(void) {
             }
             for (i = 0; i < 3; i++) {
                 if (idx != i) {
-                    func_801066DC_filesel(i);
-                    func_801066DC_filesel(i + 3);
+                    filesel_ModelDispOff(i);
+                    filesel_ModelDispOff(i + 3);
                 }
             }
             HuPrcSleep(0x10);
@@ -1503,7 +1566,7 @@ s32 func_80108EB8_filesel(void) {
                 func_8010F844_filesel(i);
             }
             func_8010F678_filesel(0);
-            func_801076D0_filesel(4, 0x2A00);
+            filesel_WinMesSet(4, 0x2A00);
             func_801088DC_filesel();
             func_80108C34_filesel();
             return -1;
@@ -1606,7 +1669,7 @@ u32 func_80109570_filesel(s32 arg0) {
             case OPTION_FILE2:
                 temp_v1 = func_80108834_filesel();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
-                    func_801076D0_filesel(4, 0x2A00);
+                    filesel_WinMesSet(4, 0x2A00);
                     func_80110FB0_filesel(selectedOption);
                     cursorIndex = selectedOption + 1;
                     if (pressedInput & L_JPAD) {
@@ -1622,9 +1685,9 @@ u32 func_80109570_filesel(s32 arg0) {
                     if (pressedInput & U_JPAD) {
                         cursorIndex = OPTION_COPY;
                         if ((temp_v1 - 1) < (OPTION_FILES_END - 1)) {
-                            func_801076D0_filesel(4, 0x2A01);
+                            filesel_WinMesSet(4, 0x2A01);
                         } else {
-                            func_801076D0_filesel(4, 0x2A03);
+                            filesel_WinMesSet(4, 0x2A03);
                         }
                         func_80110FB0_filesel(selectedOption);
                     } else {
@@ -1639,15 +1702,15 @@ u32 func_80109570_filesel(s32 arg0) {
                 temp_v1 = func_80108834_filesel();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
                     if (temp_v1 == 0) {
-                        func_801076D0_filesel(4, 0x2A13);
+                        filesel_WinMesSet(4, 0x2A13);
                     } else {
-                        func_801076D0_filesel(4, 0x2A07);
+                        filesel_WinMesSet(4, 0x2A07);
                     }
                     cursorIndex = OPTION_ERASE;
                 }
                 if (pressedInput & D_JPAD) {
                     cursorIndex = OPTION_FILE1;
-                    func_801076D0_filesel(4, 0x2A00);
+                    filesel_WinMesSet(4, 0x2A00);
                 }
                 break;
             case OPTION_ERASE:
@@ -1655,20 +1718,20 @@ u32 func_80109570_filesel(s32 arg0) {
                 if (pressedInput & (L_JPAD | R_JPAD)) {
                     cursorIndex = OPTION_FILES_END;
                     if ((temp_v1 - 1) < 2) {
-                        func_801076D0_filesel(4, 0x2A01);
+                        filesel_WinMesSet(4, 0x2A01);
                     } else {
-                        func_801076D0_filesel(4, 0x2A03);
+                        filesel_WinMesSet(4, 0x2A03);
                     }
                 }
                 if (pressedInput & D_JPAD) {
                     cursorIndex = 2;
-                    func_801076D0_filesel(4, 0x2A00);
+                    filesel_WinMesSet(4, 0x2A00);
                 }
                 break;
             case OPTION_FILE0_NAME:
             case OPTION_FILE1_NAME:
             case OPTION_FILE2_NAME:
-                func_801076D0_filesel(4, 0x2A11);
+                filesel_WinMesSet(4, 0x2A11);
                 if (pressedInput & L_JPAD) {
                     cursorIndex = selectedOption;
                     do {
@@ -1690,7 +1753,7 @@ u32 func_80109570_filesel(s32 arg0) {
                 }
                 if (pressedInput & U_JPAD) {
                     cursorIndex = selectedOption - OPTION_FILES_NAME_BEGIN;
-                    func_801076D0_filesel(4, 0x2A00);
+                    filesel_WinMesSet(4, 0x2A00);
                 }
                 break;
         }
@@ -1725,7 +1788,7 @@ s32 func_80109904_filesel(s32 arg0) {
     bzero(&buf, sizeof(buf));
     func_80112494_filesel(arg0, buf);
     HuPrcSleep(3);
-    func_801076D0_filesel(4, 0x2A11);
+    filesel_WinMesSet(4, 0x2A11);
     temp_s0 = func_8010AC58_filesel(arg0);
     HuPrcSleep(3);
     return temp_s0;
@@ -1808,10 +1871,10 @@ void func_80109B2C_filesel(void) {
     err = 0;
     n = func_80108834_filesel();
     if (n <= 0) {
-        func_801076D0_filesel(4, 0x2A03);
+        filesel_WinMesSet(4, 0x2A03);
         err = 1;
     } else if (n >= 3) {
-        func_801076D0_filesel(4, 0x2A04);
+        filesel_WinMesSet(4, 0x2A04);
         err = 1;
     }
     if (err) {
@@ -1820,7 +1883,7 @@ void func_80109B2C_filesel(void) {
         func_8010F678_filesel(0);
         return;
     }
-    func_80106168_filesel(2, 2, 0);
+    filesel_SprBankSet(2, 2, 0);
     func_8010F65C_filesel();
     func_8010F678_filesel(2);
     for (i = 0; i < 3; i++) {
@@ -1829,18 +1892,18 @@ void func_80109B2C_filesel(void) {
         }
     }
     src = i;
-    func_801076D0_filesel(4, 0x2A02);
+    filesel_WinMesSet(4, 0x2A02);
     src = func_801099A8_filesel(src, D_801142DC_filesel[0].unk_00 == 0x91, D_801142DC_filesel[1].unk_00 == 0x91, D_801142DC_filesel[2].unk_00 == 0x91);
     if (src >= 0) {
         switch (src) {
             case 0:
-                func_8010779C_filesel(4, 0, (s32)D_80112AE0_filesel);
+                filesel_WinMesInsert(4, 0, (s32)D_80112AE0_filesel);
                 break;
             case 1:
-                func_8010779C_filesel(4, 0, (s32)D_80112AE4_filesel);
+                filesel_WinMesInsert(4, 0, (s32)D_80112AE4_filesel);
                 break;
             case 2:
-                func_8010779C_filesel(4, 0, (s32)D_80112AE8_filesel);
+                filesel_WinMesInsert(4, 0, (s32)D_80112AE8_filesel);
                 break;
         }
         for (i = 0; i < 3; i++) {
@@ -1848,12 +1911,12 @@ void func_80109B2C_filesel(void) {
                 break;
             }
         }
-        func_801076D0_filesel(4, 0x2A05);
+        filesel_WinMesSet(4, 0x2A05);
         dst = func_801099A8_filesel(i, src != 0 && D_801142DC_filesel[0].unk_00 != 0x91, src != 1 && D_801142DC_filesel[1].unk_00 != 0x91, src != 2 && D_801142DC_filesel[2].unk_00 != 0x91);
         if (dst >= 0) {
-            func_80107670_filesel(4);
-            func_80107608_filesel(4, 160.0f, 208.0f);
-            func_801076D0_filesel(4, 0x2A16);
+            filesel_WinDispOn(4);
+            filesel_WinPosSet(4, 160.0f, 208.0f);
+            filesel_WinMesSet(4, 0x2A16);
             HuPrcSleep(3);
             SLBoxCopy(src, dst);
             SLCurBoxNoSet(dst);
@@ -1862,24 +1925,24 @@ void func_80109B2C_filesel(void) {
             HuPrcSleep(3);
             func_8010F874_filesel(dst);
             HuPrcSleep(3);
-            func_8010671C_filesel(src, 0);
-            func_8010684C_filesel(src, 0);
+            filesel_ModelAttrSet(src, 0);
+            filesel_ModelMotionTimeSet(src, 0);
             HuAudFXPlay(0x2F6);
-            func_801068B0_filesel(src);
-            func_801065B8_filesel(src, &srcPos[0], &srcPos[1], &srcPos[2]);
-            func_801065B8_filesel(dst, &dstPos[0], &dstPos[1], &dstPos[2]);
-            func_80106220_filesel(6, 0x1F002B, 0x6A9);
-            func_801064DC_filesel(6, dstPos[0], dstPos[1], dstPos[2]);
-            func_80106550_filesel(6, 0.8f, 0.8f, 0.8f);
-            func_801066DC_filesel(6);
-            func_80106344_filesel(dst);
-            func_8010669C_filesel(dst + 3);
-            func_80106220_filesel(dst, 0x1F002A, 0x6A9);
-            func_801064DC_filesel(dst, srcPos[0], srcPos[1], srcPos[2]);
-            func_80106550_filesel(dst, 0.8f, 0.8f, 0.8f);
-            func_8010684C_filesel(dst, 0);
-            func_8010671C_filesel(dst, 1);
-            func_8010669C_filesel(dst);
+            filesel_ModelMotionWait(src);
+            filesel_ModelPosGet(src, &srcPos[0], &srcPos[1], &srcPos[2]);
+            filesel_ModelPosGet(dst, &dstPos[0], &dstPos[1], &dstPos[2]);
+            filesel_ModelCreate(6, 0x1F002B, 0x6A9);
+            filesel_ModelPosSet(6, dstPos[0], dstPos[1], dstPos[2]);
+            filesel_ModelScaleSet(6, 0.8f, 0.8f, 0.8f);
+            filesel_ModelDispOff(6);
+            filesel_ModelKill(dst);
+            filesel_ModelDispOn(dst + 3);
+            filesel_ModelCreate(dst, 0x1F002A, 0x6A9);
+            filesel_ModelPosSet(dst, srcPos[0], srcPos[1], srcPos[2]);
+            filesel_ModelScaleSet(dst, 0.8f, 0.8f, 0.8f);
+            filesel_ModelMotionTimeSet(dst, 0);
+            filesel_ModelAttrSet(dst, 1);
+            filesel_ModelDispOn(dst);
             model = func_8010642C_filesel(6);
             Hu3DModelColorChangeInit(model);
             for (i = 0, alpha = 0xFF; i < 16; i++) {
@@ -1887,23 +1950,23 @@ void func_80109B2C_filesel(void) {
                 alpha -= 16;
                 HuPrcVSleep();
             }
-            func_8010669C_filesel(6);
-            func_80106344_filesel(6);
-            func_801066DC_filesel(dst);
-            func_801066DC_filesel(dst + 3);
+            filesel_ModelDispOn(6);
+            filesel_ModelKill(6);
+            filesel_ModelDispOff(dst);
+            filesel_ModelDispOff(dst + 3);
             func_80111660_filesel(src, dst, 16);
             HuPrcSleep(16);
-            func_8010671C_filesel(src, 4);
+            filesel_ModelAttrSet(src, 4);
             HuAudFXPlay(0x2F7);
-            func_801068B0_filesel(src);
+            filesel_ModelMotionWait(src);
             HuPrcSleep(3);
             func_80112508_filesel(dst, name);
-            func_80105EC0_filesel(dst + 13);
+            filesel_SprFree(dst + 13);
             func_8010F760_filesel(dst, 1);
-            func_801076D0_filesel(dst + 1, (u32)name);
+            filesel_WinMesSet(dst + 1, (u32)name);
             func_8010F844_filesel(dst);
             func_80108878_filesel();
-            func_801076D0_filesel(4, 0x2A06);
+            filesel_WinMesSet(4, 0x2A06);
             func_8010F65C_filesel();
             func_8010F678_filesel(0);
             return;
@@ -1915,9 +1978,9 @@ void func_80109B2C_filesel(void) {
     func_8010F678_filesel(0);
     n = func_80108834_filesel();
     if (n - 1U < 3) {
-        func_801076D0_filesel(4, 0x2A01);
+        filesel_WinMesSet(4, 0x2A01);
     } else {
-        func_801076D0_filesel(4, 0x2A03);
+        filesel_WinMesSet(4, 0x2A03);
     }
 }
 
@@ -1945,7 +2008,7 @@ void func_8010A028_filesel(void) {
     s16 *win;
 
     timer = 0;
-    func_80106168_filesel(3, 2, 0);
+    filesel_SprBankSet(3, 2, 0);
     func_8010F65C_filesel();
     func_8010F678_filesel(3);
     for (i = 0; i < 3; i++) {
@@ -1958,10 +2021,10 @@ void func_8010A028_filesel(void) {
         func_80108878_filesel();
         func_8010F65C_filesel();
         func_8010F678_filesel(0);
-        func_801076D0_filesel(4, 0x2A13);
+        filesel_WinMesSet(4, 0x2A13);
         return;
     }
-    func_801076D0_filesel(4, 0x2A08);
+    filesel_WinMesSet(4, 0x2A08);
     new = cur;
     func_8010AB60_filesel(0x12, cur);
     while (TRUE) {
@@ -1977,91 +2040,91 @@ void func_8010A028_filesel(void) {
         if (D_800D5558_main[0] & 0x8000) {
             if (D_801142DC_filesel[cur].unk_00 == 0x91) {
                 HuAudFXPlay(3);
-                func_80105F54_filesel(0x12);
+                filesel_SprDispOffExec(0x12);
                 HuPrcSleep(3);
                 if (cur == 0) {
-                    func_8010779C_filesel(4, 0, D_80112AE0_filesel);
+                    filesel_WinMesInsert(4, 0, D_80112AE0_filesel);
                 } else if (cur == 1) {
-                    func_8010779C_filesel(4, 0, D_80112AE4_filesel);
+                    filesel_WinMesInsert(4, 0, D_80112AE4_filesel);
                 } else if (cur == 2) {
-                    func_8010779C_filesel(4, 0, D_80112AE8_filesel);
+                    filesel_WinMesInsert(4, 0, D_80112AE8_filesel);
                 }
-                func_8010779C_filesel(4, 1, "0");
-                func_8010779C_filesel(4, 2, "0");
-                func_8010779C_filesel(4, 3, "0");
+                filesel_WinMesInsert(4, 1, "0");
+                filesel_WinMesInsert(4, 2, "0");
+                filesel_WinMesInsert(4, 3, "0");
                 win = &D_80114188_filesel;
                 HuWinAttrChange(*win, 0x11, 0);
                 HuWinPadMaskSet(*win, 1);
-                func_801076D0_filesel(4, 0x2A09);
+                filesel_WinMesSet(4, 0x2A09);
                 while (HuWinStatGet(D_80114188_filesel)) {
                     HuPrcVSleep();
                 }
                 if (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 1, 0) == 0) {
-                    func_801076D0_filesel(4, 0x2A0A);
+                    filesel_WinMesSet(4, 0x2A0A);
                     while (HuWinStatGet(D_80114188_filesel)) {
                         HuPrcVSleep();
                     }
                     if (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 1, 0) == 0) {
-                        func_801076D0_filesel(4, 0x2A17);
+                        filesel_WinMesSet(4, 0x2A17);
                         HuPrcSleep(3);
                         SLCurBoxNoSet(cur);
                         D_801142DC_filesel[cur].unk_00 = 0;
                         GwCommon.unk_00 = 0;
                         SLSaveCommon(1);
-                        func_80105F54_filesel(0x12);
+                        filesel_SprDispOffExec(0x12);
                         box = func_8010642C_filesel(cur);
-                        func_801076A0_filesel(4);
+                        filesel_WinDispOff(4);
                         func_8010F874_filesel(cur);
-                        func_8010669C_filesel(cur + 3);
-                        func_80106220_filesel(cur, 0x1F0029, 0x6A9);
+                        filesel_ModelDispOn(cur + 3);
+                        filesel_ModelCreate(cur, 0x1F0029, 0x6A9);
                         switch (cur) {
                             case 0:
-                                func_801064DC_filesel(0, -400.0f, 0.0f, 0.0f);
+                                filesel_ModelPosSet(0, -400.0f, 0.0f, 0.0f);
                                 break;
                             case 1:
-                                func_801064DC_filesel(1, 0.0f, 0.0f, 0.0f);
+                                filesel_ModelPosSet(1, 0.0f, 0.0f, 0.0f);
                                 break;
                             case 2:
-                                func_801064DC_filesel(2, 400.0f, 0.0f, 0.0f);
+                                filesel_ModelPosSet(2, 400.0f, 0.0f, 0.0f);
                                 break;
                         }
-                        func_80106550_filesel(cur, 0.6f, 0.6f, 0.6f);
-                        func_80106550_filesel(cur + 3, 0.6f, 0.6f, 0.6f);
-                        func_8010684C_filesel(cur, 0);
-                        func_8010671C_filesel(cur, 1);
-                        func_801066DC_filesel(cur);
-                        func_801066DC_filesel(cur + 3);
+                        filesel_ModelScaleSet(cur, 0.6f, 0.6f, 0.6f);
+                        filesel_ModelScaleSet(cur + 3, 0.6f, 0.6f, 0.6f);
+                        filesel_ModelMotionTimeSet(cur, 0);
+                        filesel_ModelAttrSet(cur, 1);
+                        filesel_ModelDispOff(cur);
+                        filesel_ModelDispOff(cur + 3);
                         RepeatVibrator(0, 30, 0, 30);
                         func_8011132C_filesel(cur);
                         HuAudFXPlay(0x2F8);
                         func_8010A7D8_filesel(box);
-                        func_80105EC0_filesel(cur + 13);
+                        filesel_SprFree(cur + 13);
                         func_8010F760_filesel(cur, 0);
                         func_80112494_filesel(cur, D_80112AF0_filesel);
-                        func_801076D0_filesel(cur + 1, D_80112AF0_filesel);
+                        filesel_WinMesSet(cur + 1, D_80112AF0_filesel);
                         HuPrcSleep(3);
-                        func_801066DC_filesel(cur);
-                        func_801066DC_filesel(cur + 3);
-                        func_80106550_filesel(cur, 0.8f, 0.8f, 0.8f);
-                        func_80106550_filesel(cur + 3, 0.8f, 0.8f, 0.8f);
+                        filesel_ModelDispOff(cur);
+                        filesel_ModelDispOff(cur + 3);
+                        filesel_ModelScaleSet(cur, 0.8f, 0.8f, 0.8f);
+                        filesel_ModelScaleSet(cur + 3, 0.8f, 0.8f, 0.8f);
                         HuPrcSleep(16);
                         func_8010F844_filesel(cur);
                         HuWinAttrChange(D_80114188_filesel, -1, 0x11);
-                        func_801076D0_filesel(4, 0x2A0B);
-                        func_80107670_filesel(4);
-                        func_80105F24_filesel(0x12);
+                        filesel_WinMesSet(4, 0x2A0B);
+                        filesel_WinDispOn(4);
+                        filesel_SprDispOnExec(0x12);
                         break;
                     }
                 }
                 HuWinAttrChange(D_80114188_filesel, -1, 0x11);
-                func_801076D0_filesel(4, 0x2A08);
+                filesel_WinMesSet(4, 0x2A08);
                 break;
             }
         } else if (D_800D5558_main[0] & 0x4000) {
             if (func_80108834_filesel() == 0) {
-                func_801076D0_filesel(4, 0x2A04);
+                filesel_WinMesSet(4, 0x2A04);
             } else {
-                func_801076D0_filesel(4, 0x2A07);
+                filesel_WinMesSet(4, 0x2A07);
             }
             break;
         }
@@ -2088,7 +2151,7 @@ void func_8010A028_filesel(void) {
             cur = new;
         }
     }
-    func_80105F24_filesel(0x12);
+    filesel_SprDispOnExec(0x12);
     func_8010AB60_filesel(0x12, 4);
     func_80108878_filesel();
     func_8010F65C_filesel();
@@ -2102,21 +2165,21 @@ void func_8010A680_filesel(s32 index, f32 x, f32 y, f32 z) {
     s32 name = index + 3;
 
     if (D_801142DC_filesel[index].unk_00 != 0x91) {
-        func_80106220_filesel(obj, 0x1F0029, 0x6A9);
+        filesel_ModelCreate(obj, 0x1F0029, 0x6A9);
     } else {
-        func_80106220_filesel(obj, 0x1F002A, 0x6A9);
+        filesel_ModelCreate(obj, 0x1F002A, 0x6A9);
     }
-    func_801064DC_filesel(obj, x, y, z);
-    func_80106550_filesel(obj, 0.8f, 0.8f, 0.8f);
-    func_8010684C_filesel(obj, 0);
-    func_8010671C_filesel(obj, 1);
-    func_8010669C_filesel(obj);
-    func_80106220_filesel(name, D_801127B0_filesel[index], 0x6A9);
-    func_801064DC_filesel(name, x, y, z);
-    func_80106550_filesel(name, 0.8f, 0.8f, 0.8f);
-    func_8010684C_filesel(name, 0);
-    func_8010671C_filesel(name, 1);
-    func_8010669C_filesel(name);
+    filesel_ModelPosSet(obj, x, y, z);
+    filesel_ModelScaleSet(obj, 0.8f, 0.8f, 0.8f);
+    filesel_ModelMotionTimeSet(obj, 0);
+    filesel_ModelAttrSet(obj, 1);
+    filesel_ModelDispOn(obj);
+    filesel_ModelCreate(name, D_801127B0_filesel[index], 0x6A9);
+    filesel_ModelPosSet(name, x, y, z);
+    filesel_ModelScaleSet(name, 0.8f, 0.8f, 0.8f);
+    filesel_ModelMotionTimeSet(name, 0);
+    filesel_ModelAttrSet(name, 1);
+    filesel_ModelDispOn(name);
 }
 
 extern f32 D_800A0A7C_main;
@@ -2156,7 +2219,7 @@ void func_8010A978_filesel(s32 index) {
     if (index >= 6) {
         index = 5;
     }
-    func_80105FBC_filesel(0x13, index * 10 + 0x68, 0x3D);
+    filesel_SprPosSet(0x13, index * 10 + 0x68, 0x3D);
 }
 
 const char D_80112AF0_filesel[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -2175,7 +2238,7 @@ void func_8010A9B4_filesel(s32 unused, u32 idx, s32 *outX, s32 *outY) {
         case 0:
         case 1:
         case 2:
-            func_801065B8_filesel(idx, &pos.x, &pos.y, &pos.z);
+            filesel_ModelPosGet(idx, &pos.x, &pos.y, &pos.z);
             pos.x += 30.0f;
             pos.y += 300.0f;
             Hu3DCam3DToScreen(0, &pos, &screen);
@@ -2215,7 +2278,7 @@ void func_8010AB1C_filesel(s32 arg0, u32 arg1) {
     s32 y;
 
     func_8010A9B4_filesel(arg0, arg1, &x, &y);
-    func_80105FBC_filesel(arg0, x, y);
+    filesel_SprPosSet(arg0, x, y);
 }
 
 void func_8010AB58_filesel(s32 arg0, u32 arg1) {
@@ -2230,13 +2293,13 @@ void func_8010AB60_filesel(s32 obj, u32 idx) {
     s32 i;
 
     func_8010A9B4_filesel(obj, idx, &tx, &ty);
-    func_80106014_filesel(obj, &sx, &sy);
+    filesel_SprPosGet(obj, &sx, &sy);
     for (i = 0; i < 5; i++) {
         t = i * 0.25f;
-        func_80105FBC_filesel(obj, sx + t * (tx - sx), sy + t * (ty - sy));
+        filesel_SprPosSet(obj, sx + t * (tx - sx), sy + t * (ty - sy));
         HuPrcVSleep();
     }
-    func_80105FBC_filesel(obj, tx, ty);
+    filesel_SprPosSet(obj, tx, ty);
 }
 
 s32 func_8010AC58_filesel(s32 arg0) {
@@ -2245,67 +2308,67 @@ s32 func_8010AC58_filesel(s32 arg0) {
     s16 win;
     s32 ret;
 
-    func_80105E48_filesel(4, 0x1F0015);
-    func_80106134_filesel(4, 5);
-    func_80105FBC_filesel(4, 0xA0, 0x98);
-    func_80105F24_filesel(4);
-    func_80105E48_filesel(5, 0x1F0016);
-    func_80106134_filesel(5, 5);
-    func_80105FBC_filesel(5, 0xA0, 0x98);
-    func_80105F54_filesel(5);
-    func_80105E48_filesel(6, 0x1F0017);
-    func_80106134_filesel(6, 5);
-    func_80105FBC_filesel(6, 0xA0, 0x98);
-    func_80105F54_filesel(6);
-    func_80105E48_filesel(7, 0x1F0010);
-    func_80106134_filesel(7, 4);
-    func_80105FBC_filesel(7, pos.x + 14.0f + 16.0f, pos.y + 89.0f + 7.0f);
-    func_80105F54_filesel(7);
-    func_80105E48_filesel(8, 0x1F0011);
-    func_80106134_filesel(8, 4);
-    func_80105FBC_filesel(8, pos.x + 56.0f + 16.0f, pos.y + 89.0f + 7.0f);
-    func_80105F54_filesel(8);
-    func_80105E48_filesel(9, 0x1F0012);
-    func_80106134_filesel(9, 4);
-    func_80105FBC_filesel(9, pos.x + 98.0f + 25.0f, pos.y + 89.0f + 7.0f);
-    func_80105F54_filesel(9);
-    func_80105E48_filesel(10, 0x1F0013);
-    func_80106134_filesel(10, 4);
-    func_80105FBC_filesel(10, pos.x + 168.0f + 7.0f, pos.y + 89.0f + 7.0f);
-    func_80105F54_filesel(10);
-    func_80105E48_filesel(11, 0x1F0014);
-    func_80106134_filesel(11, 4);
-    func_80105FBC_filesel(11, pos.x + 202.0f + 13.0f, pos.y + 89.0f + 7.0f);
-    func_80105F54_filesel(11);
-    func_80105E48_filesel(0x11, 0x1F001A);
-    func_80106134_filesel(0x11, 5);
-    func_80105FBC_filesel(0x11, 0xA0, 0x71);
-    func_80105F54_filesel(0x11);
-    func_80105E48_filesel(0x13, 0x1F001B);
-    func_80106134_filesel(0x13, 0);
-    func_80106044_filesel(0x13, 1.0f, 1.0f);
-    func_80105FBC_filesel(0x13, 0xA0, 0x71);
-    func_80105F54_filesel(0x13);
-    func_80105E48_filesel(0x30, 0x1F0023);
-    func_80106134_filesel(0x30, 4);
-    func_80105FBC_filesel(0x30, pos.x + 14.0f + 20.0f - 4.0f, pos.y + 89.0f + 10.0f - 3.0f);
-    func_80105F54_filesel(0x30);
-    func_80105E48_filesel(0x31, 0x1F0023);
-    func_80106134_filesel(0x31, 4);
-    func_80105FBC_filesel(0x31, pos.x + 56.0f + 20.0f - 4.0f, pos.y + 89.0f + 10.0f - 3.0f);
-    func_80105F54_filesel(0x31);
-    func_80105E48_filesel(0x32, 0x1F0024);
-    func_80106134_filesel(0x32, 4);
-    func_80105FBC_filesel(0x32, pos.x + 98.0f + 28.0f - 3.0f, pos.y + 89.0f + 10.0f - 3.0f);
-    func_80105F54_filesel(0x32);
-    func_80105E48_filesel(0x33, 0x1F0025);
-    func_80106134_filesel(0x33, 4);
-    func_80105FBC_filesel(0x33, pos.x + 168.0f + 10.0f - 3.0f, pos.y + 89.0f + 10.0f - 3.0f);
-    func_80105F54_filesel(0x33);
-    func_80105E48_filesel(0x34, 0x1F0026);
-    func_80106134_filesel(0x34, 4);
-    func_80105FBC_filesel(0x34, pos.x + 202.0f + 16.0f - 3.0f, pos.y + 89.0f + 10.0f - 3.0f);
-    func_80105F54_filesel(0x34);
+    filesel_SprLoadCreate(4, 0x1F0015);
+    filesel_SprPriSet(4, 5);
+    filesel_SprPosSet(4, 0xA0, 0x98);
+    filesel_SprDispOnExec(4);
+    filesel_SprLoadCreate(5, 0x1F0016);
+    filesel_SprPriSet(5, 5);
+    filesel_SprPosSet(5, 0xA0, 0x98);
+    filesel_SprDispOffExec(5);
+    filesel_SprLoadCreate(6, 0x1F0017);
+    filesel_SprPriSet(6, 5);
+    filesel_SprPosSet(6, 0xA0, 0x98);
+    filesel_SprDispOffExec(6);
+    filesel_SprLoadCreate(7, 0x1F0010);
+    filesel_SprPriSet(7, 4);
+    filesel_SprPosSet(7, pos.x + 14.0f + 16.0f, pos.y + 89.0f + 7.0f);
+    filesel_SprDispOffExec(7);
+    filesel_SprLoadCreate(8, 0x1F0011);
+    filesel_SprPriSet(8, 4);
+    filesel_SprPosSet(8, pos.x + 56.0f + 16.0f, pos.y + 89.0f + 7.0f);
+    filesel_SprDispOffExec(8);
+    filesel_SprLoadCreate(9, 0x1F0012);
+    filesel_SprPriSet(9, 4);
+    filesel_SprPosSet(9, pos.x + 98.0f + 25.0f, pos.y + 89.0f + 7.0f);
+    filesel_SprDispOffExec(9);
+    filesel_SprLoadCreate(10, 0x1F0013);
+    filesel_SprPriSet(10, 4);
+    filesel_SprPosSet(10, pos.x + 168.0f + 7.0f, pos.y + 89.0f + 7.0f);
+    filesel_SprDispOffExec(10);
+    filesel_SprLoadCreate(11, 0x1F0014);
+    filesel_SprPriSet(11, 4);
+    filesel_SprPosSet(11, pos.x + 202.0f + 13.0f, pos.y + 89.0f + 7.0f);
+    filesel_SprDispOffExec(11);
+    filesel_SprLoadCreate(0x11, 0x1F001A);
+    filesel_SprPriSet(0x11, 5);
+    filesel_SprPosSet(0x11, 0xA0, 0x71);
+    filesel_SprDispOffExec(0x11);
+    filesel_SprLoadCreate(0x13, 0x1F001B);
+    filesel_SprPriSet(0x13, 0);
+    filesel_SprScaleSet(0x13, 1.0f, 1.0f);
+    filesel_SprPosSet(0x13, 0xA0, 0x71);
+    filesel_SprDispOffExec(0x13);
+    filesel_SprLoadCreate(0x30, 0x1F0023);
+    filesel_SprPriSet(0x30, 4);
+    filesel_SprPosSet(0x30, pos.x + 14.0f + 20.0f - 4.0f, pos.y + 89.0f + 10.0f - 3.0f);
+    filesel_SprDispOffExec(0x30);
+    filesel_SprLoadCreate(0x31, 0x1F0023);
+    filesel_SprPriSet(0x31, 4);
+    filesel_SprPosSet(0x31, pos.x + 56.0f + 20.0f - 4.0f, pos.y + 89.0f + 10.0f - 3.0f);
+    filesel_SprDispOffExec(0x31);
+    filesel_SprLoadCreate(0x32, 0x1F0024);
+    filesel_SprPriSet(0x32, 4);
+    filesel_SprPosSet(0x32, pos.x + 98.0f + 28.0f - 3.0f, pos.y + 89.0f + 10.0f - 3.0f);
+    filesel_SprDispOffExec(0x32);
+    filesel_SprLoadCreate(0x33, 0x1F0025);
+    filesel_SprPriSet(0x33, 4);
+    filesel_SprPosSet(0x33, pos.x + 168.0f + 10.0f - 3.0f, pos.y + 89.0f + 10.0f - 3.0f);
+    filesel_SprDispOffExec(0x33);
+    filesel_SprLoadCreate(0x34, 0x1F0026);
+    filesel_SprPriSet(0x34, 4);
+    filesel_SprPosSet(0x34, pos.x + 202.0f + 16.0f - 3.0f, pos.y + 89.0f + 10.0f - 3.0f);
+    filesel_SprDispOffExec(0x34);
     D_80114470_filesel = 0;
     bzero(buf, 0x20);
     func_80112508_filesel(arg0, buf);
@@ -2314,12 +2377,12 @@ s32 func_8010AC58_filesel(s32 arg0) {
     HuWinAttrChange(win, 0x80000, 0x80000);
     HuWinBGColSet(win, 0x80, 0x80, 0x80);
     HuWinMesColSet(win, 7);
-    func_80105E48_filesel(0x10, 0x1F0020);
-    func_80106044_filesel(0x10, 1.0f, 1.0f);
-    func_80106094_filesel(0x10, 0x100);
-    func_80105FBC_filesel(0x10, 0x87, 0x38);
-    func_801076D0_filesel(10, (u32)buf);
-    func_801075D8_filesel(10, 1.0f, 1.0f);
+    filesel_SprLoadCreate(0x10, 0x1F0020);
+    filesel_SprScaleSet(0x10, 1.0f, 1.0f);
+    filesel_SprTPLvlSet(0x10, 0x100);
+    filesel_SprPosSet(0x10, 0x87, 0x38);
+    filesel_WinMesSet(10, (u32)buf);
+    filesel_WinScaleSet(10, 1.0f, 1.0f);
     func_8010B554_filesel(buf);
     ret = func_8010C9B4_filesel(arg0);
     if (ret != 0) {
@@ -2328,11 +2391,11 @@ s32 func_8010AC58_filesel(s32 arg0) {
             ret = 0;
         } else {
             func_80112494_filesel(arg0, buf);
-            func_801076D0_filesel(arg0 + 1, (u32)buf);
+            filesel_WinMesSet(arg0 + 1, (u32)buf);
         }
     }
     func_80105FA0_filesel(0x13);
-    func_801076A0_filesel(10);
+    filesel_WinDispOff(10);
     func_80105FA0_filesel(4);
     func_80105FA0_filesel(5);
     func_80105FA0_filesel(6);
@@ -2350,23 +2413,23 @@ s32 func_8010AC58_filesel(s32 arg0) {
     func_80105FA0_filesel(0x33);
     func_80105FA0_filesel(0x34);
     func_80107490_filesel(10);
-    func_80105EC0_filesel(0x10);
+    filesel_SprFree(0x10);
     HuPrcSleep(3);
-    func_80105EC0_filesel(4);
-    func_80105EC0_filesel(5);
-    func_80105EC0_filesel(6);
-    func_80105EC0_filesel(7);
-    func_80105EC0_filesel(8);
-    func_80105EC0_filesel(9);
-    func_80105EC0_filesel(10);
-    func_80105EC0_filesel(11);
-    func_80105EC0_filesel(0x11);
-    func_80105EC0_filesel(0x13);
-    func_80105EC0_filesel(0x30);
-    func_80105EC0_filesel(0x31);
-    func_80105EC0_filesel(0x32);
-    func_80105EC0_filesel(0x33);
-    func_80105EC0_filesel(0x34);
+    filesel_SprFree(4);
+    filesel_SprFree(5);
+    filesel_SprFree(6);
+    filesel_SprFree(7);
+    filesel_SprFree(8);
+    filesel_SprFree(9);
+    filesel_SprFree(10);
+    filesel_SprFree(11);
+    filesel_SprFree(0x11);
+    filesel_SprFree(0x13);
+    filesel_SprFree(0x30);
+    filesel_SprFree(0x31);
+    filesel_SprFree(0x32);
+    filesel_SprFree(0x33);
+    filesel_SprFree(0x34);
     return ret;
 }
 
@@ -2440,16 +2503,16 @@ s32 func_8010B5D4_filesel(s32 kind, s32 col, s32 row, s16 *outX, s16 *outY) {
 
 void func_8010B684_filesel(s32 selected) {
     if (selected != -1) {
-        func_80105F24_filesel(selected);
+        filesel_SprDispOnExec(selected);
     }
     if (selected != 4) {
-        func_80105F54_filesel(4);
+        filesel_SprDispOffExec(4);
     }
     if (selected != 5) {
-        func_80105F54_filesel(5);
+        filesel_SprDispOffExec(5);
     }
     if (selected != 6) {
-        func_80105F54_filesel(6);
+        filesel_SprDispOffExec(6);
     }
 }
 
@@ -2457,37 +2520,37 @@ extern s32 D_8011448C_filesel;
 
 void func_8010B6F4_filesel(s32 sel) {
     if (sel != -1) {
-        func_80105F24_filesel(sel);
+        filesel_SprDispOnExec(sel);
     }
     if (sel != 7) {
-        func_80105F54_filesel(7);
-        func_80105F54_filesel(0x30);
+        filesel_SprDispOffExec(7);
+        filesel_SprDispOffExec(0x30);
     } else {
-        func_80105F24_filesel(0x30);
+        filesel_SprDispOnExec(0x30);
     }
     if (sel != 8) {
-        func_80105F54_filesel(8);
-        func_80105F54_filesel(0x31);
+        filesel_SprDispOffExec(8);
+        filesel_SprDispOffExec(0x31);
     } else {
-        func_80105F24_filesel(0x31);
+        filesel_SprDispOnExec(0x31);
     }
     if (sel != 9) {
-        func_80105F54_filesel(9);
-        func_80105F54_filesel(0x32);
+        filesel_SprDispOffExec(9);
+        filesel_SprDispOffExec(0x32);
     } else {
-        func_80105F24_filesel(0x32);
+        filesel_SprDispOnExec(0x32);
     }
     if (sel != 10) {
-        func_80105F54_filesel(10);
-        func_80105F54_filesel(0x33);
+        filesel_SprDispOffExec(10);
+        filesel_SprDispOffExec(0x33);
     } else {
-        func_80105F24_filesel(0x33);
+        filesel_SprDispOnExec(0x33);
     }
     if (sel != 11) {
-        func_80105F54_filesel(11);
-        func_80105F54_filesel(0x34);
+        filesel_SprDispOffExec(11);
+        filesel_SprDispOffExec(0x34);
     } else {
-        func_80105F24_filesel(0x34);
+        filesel_SprDispOnExec(0x34);
     }
     D_8011448C_filesel = 0;
 }
@@ -2525,22 +2588,22 @@ void func_8010B80C_filesel(s32 sel) {
         D_80114478_filesel.unk14 = -count;
     }
     if (sel != -1) {
-        func_80106094_filesel(sel, alpha);
+        filesel_SprTPLvlSet(sel, alpha);
     }
     if (sel != 7) {
-        func_80106094_filesel(7, alpha);
+        filesel_SprTPLvlSet(7, alpha);
     }
     if (sel != 8) {
-        func_80106094_filesel(8, alpha);
+        filesel_SprTPLvlSet(8, alpha);
     }
     if (sel != 9) {
-        func_80106094_filesel(9, alpha);
+        filesel_SprTPLvlSet(9, alpha);
     }
     if (sel != 10) {
-        func_80106094_filesel(10, alpha);
+        filesel_SprTPLvlSet(10, alpha);
     }
     if (sel != 11) {
-        func_80106094_filesel(11, alpha);
+        filesel_SprTPLvlSet(11, alpha);
     }
 }
 
@@ -2663,7 +2726,7 @@ s32 func_8010B998_filesel(s32 btn) {
                     HuAudFXPlay(5);
                 }
                 D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-                func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+                filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
                 func_8010A978_filesel(D_80114478_filesel.len + 1);
                 break;
             case 11:
@@ -2672,7 +2735,7 @@ s32 func_8010B998_filesel(s32 btn) {
                     return 11;
                 }
                 bcopy(&D_80114478_filesel.name[16], D_80114478_filesel.name, 0x20);
-                func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+                filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
                 n = func_801125E8_filesel((u8 *)D_80114478_filesel.name);
                 D_80114478_filesel.name[n] = 0;
                 D_80114478_filesel.len = n;
@@ -2689,7 +2752,7 @@ s32 func_8010B998_filesel(s32 btn) {
             HuAudFXPlay(0x2EF);
             D_80114478_filesel.len--;
             D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
             func_8010A978_filesel(D_80114478_filesel.len + 1);
         } else {
             if (D_80114478_filesel.next == 11) {
@@ -2778,12 +2841,12 @@ void func_8010BDC4_filesel(void) {
     s16 y;
 
     func_8010B5D4_filesel(D_8011447C_filesel.unk00, D_8011447C_filesel.unk08, D_8011447C_filesel.unk0C, &x, &y);
-    func_80105FBC_filesel(0x11, x, y);
-    func_80105F24_filesel(0x11);
+    filesel_SprPosSet(0x11, x, y);
+    filesel_SprDispOnExec(0x11);
 }
 
 void func_8010BE14_filesel(void) {
-    func_80105F54_filesel(0x11);
+    filesel_SprDispOffExec(0x11);
 }
 
 /* FileselNameState moved above func_8010B998_filesel */
@@ -2840,7 +2903,7 @@ s32 func_8010BE30_filesel(s32 btn) {
             D_80114470_filesel = 1;
         }
         D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+        filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
         func_8010A978_filesel(D_80114478_filesel.len + 1);
         if (D_80114478_filesel.len >= 5) {
             D_80114478_filesel.active = 1;
@@ -2857,7 +2920,7 @@ s32 func_8010BE30_filesel(s32 btn) {
             HuAudFXPlay(0x2EF);
             D_80114478_filesel.len--;
             D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
             func_8010A978_filesel(D_80114478_filesel.len + 1);
             D_80114470_filesel = 1;
             return 0;
@@ -2966,7 +3029,7 @@ s32 func_8010C25C_filesel(s32 btn) {
             D_80114470_filesel = 1;
         }
         D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+        filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
         func_8010A978_filesel(D_80114478_filesel.len + 1);
         if (D_80114478_filesel.len >= 5) {
             D_80114478_filesel.active = 1;
@@ -2983,7 +3046,7 @@ s32 func_8010C25C_filesel(s32 btn) {
             HuAudFXPlay(0x2EF);
             D_80114478_filesel.len--;
             D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
             func_8010A978_filesel(D_80114478_filesel.len + 1);
             D_80114470_filesel = 1;
             return 0;
@@ -3092,7 +3155,7 @@ s32 func_8010C688_filesel(s32 btn) {
             D_80114470_filesel = 1;
         }
         D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+        filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
         func_8010A978_filesel(D_80114478_filesel.len + 1);
         if (D_80114478_filesel.len >= 5) {
             D_80114478_filesel.active = 1;
@@ -3109,7 +3172,7 @@ s32 func_8010C688_filesel(s32 btn) {
             HuAudFXPlay(0x2EF);
             D_80114478_filesel.len--;
             D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
             func_8010A978_filesel(D_80114478_filesel.len + 1);
             D_80114470_filesel = 1;
             return 0;
@@ -3186,8 +3249,8 @@ s32 func_8010C9B4_filesel(s32 slot) {
     func_8010B684_filesel(D_80114478_filesel.mode);
     func_8010B6F4_filesel(D_80114478_filesel.next);
     HuPrcVSleep();
-    func_80105F24_filesel(0x13);
-    func_80106134_filesel(0x13, 0);
+    filesel_SprDispOnExec(0x13);
+    filesel_SprPriSet(0x13, 0);
     func_8010A978_filesel(D_80114478_filesel.len + 1);
     while (TRUE) {
         prevMode = D_80114478_filesel.mode; // never used, but the read is needed to match
@@ -3233,7 +3296,7 @@ s32 func_8010C9B4_filesel(s32 slot) {
                         break;
                 }
             }
-            func_801076D0_filesel(10, (u32)D_80114478_filesel.name);
+            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
             HuPrcSleep(3);
             D_80114470_filesel = 1;
             return 1;
@@ -3273,9 +3336,9 @@ s32 func_8010CCA8_filesel(s32 file) {
     timer = 0;
     pts = D_80112DF8_filesel;
     sel = 1;
-    func_80105FBC_filesel(0x12, pts.x1, pts.y1);
-    func_80105F24_filesel(0x12);
-    func_801076D0_filesel(4, 0x2A0E);
+    filesel_SprPosSet(0x12, pts.x1, pts.y1);
+    filesel_SprDispOnExec(0x12);
+    filesel_WinMesSet(4, 0x2A0E);
     while (TRUE) {
         HuPrcVSleep();
         btn = D_800D1244_main;
@@ -3292,25 +3355,25 @@ s32 func_8010CCA8_filesel(s32 file) {
             if (sel == 0) {
                 HuAudFXPlay(3);
                 if (_CheckFlag(0x18)) {
-                    func_801076D0_filesel(4, 0x2A0F);
-                    func_8010782C_filesel(4);
+                    filesel_WinMesSet(4, 0x2A0F);
+                    filesel_WinMesWait(4);
                     res = ((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 0, 0);
                     if (res == 0) {
                         ret = 1;
                         break;
                     }
                     if (res == 1) {
-                        func_801076D0_filesel(4, 0x2A10);
-                        func_8010782C_filesel(4);
+                        filesel_WinMesSet(4, 0x2A10);
+                        filesel_WinMesWait(4);
                         if (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 0, 0) == 0) {
                             win = &D_80114188_filesel;
-                            func_801076D0_filesel(4, (u32)D_80112A64_filesel);
+                            filesel_WinMesSet(4, (u32)D_80112A64_filesel);
                             HuPrcVSleep();
                             HuWinAttrChange(*win, 0x11, 0);
-                            func_801076D0_filesel(4, 0x2A18);
-                            func_8010782C_filesel(4);
-                            func_801076D0_filesel(4, 0x2A19);
-                            func_8010782C_filesel(4);
+                            filesel_WinMesSet(4, 0x2A18);
+                            filesel_WinMesWait(4);
+                            filesel_WinMesSet(4, 0x2A19);
+                            filesel_WinMesWait(4);
                             ret = (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 1, 0) != 0) ? -1 : 2;
                             HuWinAttrChange(*win, -1, 0x11);
                             break;
@@ -3320,8 +3383,8 @@ s32 func_8010CCA8_filesel(s32 file) {
                     ret = 2;
                     break;
                 }
-                func_801076D0_filesel(4, 0x2A0D);
-                func_80105F84_filesel(0x12);
+                filesel_WinMesSet(4, 0x2A0D);
+                filesel_SprDispOn(0x12);
             } else {
                 HuAudFXPlay(3);
                 ret = 0;
@@ -3330,33 +3393,33 @@ s32 func_8010CCA8_filesel(s32 file) {
         } else if (btn & 0x300) {
             sel = !(btn & 0x200);
             if (sel == 0) {
-                func_80106014_filesel(0x12, &x, &y);
+                filesel_SprPosGet(0x12, &x, &y);
                 tx = pts.x0;
                 ty = pts.y0;
                 for (i = 0; i < 5; i++) {
                     t = i * 0.25f;
-                    func_80105FBC_filesel(0x12, x + t * (tx - x), y + t * (ty - y));
+                    filesel_SprPosSet(0x12, x + t * (tx - x), y + t * (ty - y));
                     HuPrcVSleep();
                 }
-                func_80105FBC_filesel(0x12, pts.x0, pts.y0);
-                func_801076D0_filesel(4, 0x2A0D);
+                filesel_SprPosSet(0x12, pts.x0, pts.y0);
+                filesel_WinMesSet(4, 0x2A0D);
             } else {
-                func_80106014_filesel(0x12, &x, &y);
+                filesel_SprPosGet(0x12, &x, &y);
                 tx = pts.x1;
                 ty = pts.y1;
                 for (i = 0; i < 5; i++) {
                     t = i * 0.25f;
-                    func_80105FBC_filesel(0x12, x + t * (tx - x), y + t * (ty - y));
+                    filesel_SprPosSet(0x12, x + t * (tx - x), y + t * (ty - y));
                     HuPrcVSleep();
                 }
-                func_80105FBC_filesel(0x12, pts.x1, pts.y1);
-                func_801076D0_filesel(4, 0x2A0E);
+                filesel_SprPosSet(0x12, pts.x1, pts.y1);
+                filesel_WinMesSet(4, 0x2A0E);
             }
         }
         func_8010AB58_filesel(0x12, -(timer / 8));
         timer = (timer < 20) ? timer + 1 : 0;
     }
-    func_80105F54_filesel(0x12);
+    filesel_SprDispOffExec(0x12);
     func_80108D74_filesel();
     func_8010DEEC_filesel();
     func_8010E1B4_filesel();
@@ -3380,86 +3443,86 @@ void func_8010D13C_filesel(s32 arg0) {
     func_801126C0_filesel(D_801142DC_filesel[arg0].story.unk_1C, &ab[0], &ab[1]);
     x = 0x50;
     y = 0x68;
-    func_80105E48_filesel(0x14, 0x1F0001);
-    func_80105FBC_filesel(0x14, x, y);
-    func_80106134_filesel(0x14, 6);
-    func_80105F54_filesel(0x14);
-    func_80105E48_filesel(0x15, 0x1F0004);
-    func_80106134_filesel(0x15, 5);
-    func_80105FBC_filesel(0x15, x, y - 16);
-    func_80106168_filesel(0x15, D_801142DC_filesel[arg0].story.chapter, 0);
-    func_80105F54_filesel(0x15);
+    filesel_SprLoadCreate(0x14, 0x1F0001);
+    filesel_SprPosSet(0x14, x, y);
+    filesel_SprPriSet(0x14, 6);
+    filesel_SprDispOffExec(0x14);
+    filesel_SprLoadCreate(0x15, 0x1F0004);
+    filesel_SprPriSet(0x15, 5);
+    filesel_SprPosSet(0x15, x, y - 16);
+    filesel_SprBankSet(0x15, D_801142DC_filesel[arg0].story.chapter, 0);
+    filesel_SprDispOffExec(0x15);
     tbl = D_80112E08_filesel;
-    func_80105E48_filesel(0x16, 0x1F0003);
-    func_80105FBC_filesel(0x16, x, y + 3);
-    func_80106134_filesel(0x16, 6);
-    func_80106168_filesel(0x16, tbl.v[D_801142DC_filesel[arg0].story.unk_18], 0);
-    func_80105F54_filesel(0x16);
-    func_80105E48_filesel(0x17, 0x1F000C);
-    func_80106134_filesel(0x17, 5);
-    func_80105FBC_filesel(0x17, x, y + 17);
-    func_80106168_filesel(0x17, (ab[1] >> 1) & 1, 0);
-    func_80105F54_filesel(0x17);
-    m = func_80105CC4_filesel(0x17);
+    filesel_SprLoadCreate(0x16, 0x1F0003);
+    filesel_SprPosSet(0x16, x, y + 3);
+    filesel_SprPriSet(0x16, 6);
+    filesel_SprBankSet(0x16, tbl.v[D_801142DC_filesel[arg0].story.unk_18], 0);
+    filesel_SprDispOffExec(0x16);
+    filesel_SprLoadCreate(0x17, 0x1F000C);
+    filesel_SprPriSet(0x17, 5);
+    filesel_SprPosSet(0x17, x, y + 17);
+    filesel_SprBankSet(0x17, (ab[1] >> 1) & 1, 0);
+    filesel_SprDispOffExec(0x17);
+    m = filesel_SprIdGet(0x17);
     if (ab[1] & 2) {
         espColorSet(m, 0xFF, 0x40, 0x40);
     } else {
         espColorSet(m, 0, 0xFF, 0xFF);
     }
     if (ab[1] & 2) {
-        func_80105E48_filesel(0x18, 0x1F000A);
+        filesel_SprLoadCreate(0x18, 0x1F000A);
     } else {
-        func_80105E48_filesel(0x18, 0x1F000B);
+        filesel_SprLoadCreate(0x18, 0x1F000B);
     }
-    func_80106134_filesel(0x18, 5);
-    func_80105FBC_filesel(0x18, x, y + 28);
-    func_80106168_filesel(0x18, ab[0], 0);
-    func_80105F54_filesel(0x18);
+    filesel_SprPriSet(0x18, 5);
+    filesel_SprPosSet(0x18, x, y + 28);
+    filesel_SprBankSet(0x18, ab[0], 0);
+    filesel_SprDispOffExec(0x18);
     if (_CheckFlag(0x18) == 0) {
-        func_80105E48_filesel(0x19, 0x1F0009);
-        func_80106134_filesel(0x19, 5);
-        func_80105FBC_filesel(0x19, x, y - 4);
+        filesel_SprLoadCreate(0x19, 0x1F0009);
+        filesel_SprPriSet(0x19, 5);
+        filesel_SprPosSet(0x19, x, y - 4);
     } else if (_CheckFlag(0x28) == 0) {
-        func_80105E48_filesel(0x19, 0x1F0005);
-        func_80106134_filesel(0x19, 5);
-        func_80105FBC_filesel(0x19, x - 2, y + 28);
-        func_80105FBC_filesel(0x18, x, y + 44);
+        filesel_SprLoadCreate(0x19, 0x1F0005);
+        filesel_SprPriSet(0x19, 5);
+        filesel_SprPosSet(0x19, x - 2, y + 28);
+        filesel_SprPosSet(0x18, x, y + 44);
     } else {
-        func_80105E48_filesel(0x19, 0x1F0006);
-        func_80106134_filesel(0x19, 5);
-        func_80105FBC_filesel(0x19, x - 16, y + 44);
+        filesel_SprLoadCreate(0x19, 0x1F0006);
+        filesel_SprPriSet(0x19, 5);
+        filesel_SprPosSet(0x19, x - 16, y + 44);
     }
-    func_80105F54_filesel(0x19);
-    func_80105E48_filesel(0x1A, 0x1F0007);
-    func_80106134_filesel(0x1A, 5);
-    func_80105FBC_filesel(0x1A, x + 8, y + 44);
-    func_80106168_filesel(0x1A, 1, 0);
+    filesel_SprDispOffExec(0x19);
+    filesel_SprLoadCreate(0x1A, 0x1F0007);
+    filesel_SprPriSet(0x1A, 5);
+    filesel_SprPosSet(0x1A, x + 8, y + 44);
+    filesel_SprBankSet(0x1A, 1, 0);
     v = D_801142DC_filesel[arg0].story.turn % 10;
-    func_80106168_filesel(0x1A, v, 0);
-    func_80105F54_filesel(0x1A);
-    func_80105D70_filesel(0x1B, 0x1A);
-    func_80106134_filesel(0x1B, 5);
-    func_80105FBC_filesel(0x1B, x, y + 44);
+    filesel_SprBankSet(0x1A, v, 0);
+    filesel_SprDispOffExec(0x1A);
+    filesel_SprCreate(0x1B, 0x1A);
+    filesel_SprPriSet(0x1B, 5);
+    filesel_SprPosSet(0x1B, x, y + 44);
     v = D_801142DC_filesel[arg0].story.turn / 10;
-    func_80106168_filesel(0x1B, v, 0);
-    func_80105F54_filesel(0x1B);
-    func_80105D70_filesel(0x1C, 0x1A);
-    func_80106134_filesel(0x1C, 5);
-    func_80105FBC_filesel(0x1C, x + 32, y + 44);
+    filesel_SprBankSet(0x1B, v, 0);
+    filesel_SprDispOffExec(0x1B);
+    filesel_SprCreate(0x1C, 0x1A);
+    filesel_SprPriSet(0x1C, 5);
+    filesel_SprPosSet(0x1C, x + 32, y + 44);
     v = D_801142DC_filesel[arg0].story.total % 10;
-    func_80106168_filesel(0x1C, v, 0);
-    func_80105F54_filesel(0x1C);
-    func_80105D70_filesel(0x1D, 0x1A);
-    func_80106134_filesel(0x1D, 5);
-    func_80105FBC_filesel(0x1D, x + 24, y + 44);
+    filesel_SprBankSet(0x1C, v, 0);
+    filesel_SprDispOffExec(0x1C);
+    filesel_SprCreate(0x1D, 0x1A);
+    filesel_SprPriSet(0x1D, 5);
+    filesel_SprPosSet(0x1D, x + 24, y + 44);
     v = D_801142DC_filesel[arg0].story.total / 10;
-    func_80106168_filesel(0x1D, v, 0);
-    func_80105F54_filesel(0x1D);
-    func_80105E48_filesel(0x1E, 0x1F0028);
-    func_80105FBC_filesel(0x1E, x + 16, y + 44);
-    espColorSet(func_80105CC4_filesel(0x1E), 0, 0xFF, 0);
-    func_80106134_filesel(0x1E, 5);
-    func_80105F54_filesel(0x1E);
+    filesel_SprBankSet(0x1D, v, 0);
+    filesel_SprDispOffExec(0x1D);
+    filesel_SprLoadCreate(0x1E, 0x1F0028);
+    filesel_SprPosSet(0x1E, x + 16, y + 44);
+    espColorSet(filesel_SprIdGet(0x1E), 0, 0xFF, 0);
+    filesel_SprPriSet(0x1E, 5);
+    filesel_SprDispOffExec(0x1E);
 }
 
 void func_8010D660_filesel(s32 arg0) {
@@ -3469,156 +3532,156 @@ void func_8010D660_filesel(s32 arg0) {
 
     x = 0xF0;
     y = 0x68;
-    func_80105E48_filesel(0x1F, 0x1F0002);
-    func_80105FBC_filesel(0x1F, x, y);
-    func_80105F54_filesel(0x1F);
-    func_80105E48_filesel(0x20, 0x1F000C);
-    func_80106134_filesel(0x20, 5);
-    func_80105FBC_filesel(0x20, x, y - 21);
-    func_80106168_filesel(0x20, 0, 0);
-    func_80105F54_filesel(0x20);
-    espColorSet(func_80105CC4_filesel(0x20), 0, 0xFF, 0xFF);
-    func_80105D70_filesel(0x28, 0x20);
-    func_80106134_filesel(0x28, 5);
-    func_80105FBC_filesel(0x28, x, y + 22);
-    func_80106168_filesel(0x28, 1, 0);
-    func_80105F54_filesel(0x28);
-    espColorSet(func_80105CC4_filesel(0x28), 0xFF, 0x40, 0x40);
-    func_80105E48_filesel(0x21, 0x1F000B);
-    func_80106134_filesel(0x21, 5);
-    func_80105FBC_filesel(0x21, x, y - 11);
-    func_80106168_filesel(0x21, D_801142DC_filesel[arg0].summary[1].board, 0);
-    func_80105F54_filesel(0x21);
-    func_80105E48_filesel(0x29, 0x1F000A);
-    func_80106134_filesel(0x29, 5);
-    func_80105FBC_filesel(0x29, x, y + 32);
-    func_80106168_filesel(0x29, D_801142DC_filesel[arg0].summary[0].board, 0);
-    func_80105F54_filesel(0x29);
+    filesel_SprLoadCreate(0x1F, 0x1F0002);
+    filesel_SprPosSet(0x1F, x, y);
+    filesel_SprDispOffExec(0x1F);
+    filesel_SprLoadCreate(0x20, 0x1F000C);
+    filesel_SprPriSet(0x20, 5);
+    filesel_SprPosSet(0x20, x, y - 21);
+    filesel_SprBankSet(0x20, 0, 0);
+    filesel_SprDispOffExec(0x20);
+    espColorSet(filesel_SprIdGet(0x20), 0, 0xFF, 0xFF);
+    filesel_SprCreate(0x28, 0x20);
+    filesel_SprPriSet(0x28, 5);
+    filesel_SprPosSet(0x28, x, y + 22);
+    filesel_SprBankSet(0x28, 1, 0);
+    filesel_SprDispOffExec(0x28);
+    espColorSet(filesel_SprIdGet(0x28), 0xFF, 0x40, 0x40);
+    filesel_SprLoadCreate(0x21, 0x1F000B);
+    filesel_SprPriSet(0x21, 5);
+    filesel_SprPosSet(0x21, x, y - 11);
+    filesel_SprBankSet(0x21, D_801142DC_filesel[arg0].summary[1].board, 0);
+    filesel_SprDispOffExec(0x21);
+    filesel_SprLoadCreate(0x29, 0x1F000A);
+    filesel_SprPriSet(0x29, 5);
+    filesel_SprPosSet(0x29, x, y + 32);
+    filesel_SprBankSet(0x29, D_801142DC_filesel[arg0].summary[0].board, 0);
+    filesel_SprDispOffExec(0x29);
     if (_CheckFlag(0x16) == 0) {
-        func_80105E48_filesel(0x22, 0x1F0009);
-        func_80106134_filesel(0x22, 5);
-        func_80105FBC_filesel(0x22, x, y - 1);
+        filesel_SprLoadCreate(0x22, 0x1F0009);
+        filesel_SprPriSet(0x22, 5);
+        filesel_SprPosSet(0x22, x, y - 1);
     } else {
-        func_80105E48_filesel(0x22, 0x1F0006);
-        func_80106134_filesel(0x22, 5);
-        func_80105FBC_filesel(0x22, x - 20, y + 5);
+        filesel_SprLoadCreate(0x22, 0x1F0006);
+        filesel_SprPriSet(0x22, 5);
+        filesel_SprPosSet(0x22, x - 20, y + 5);
     }
-    func_80105F54_filesel(0x22);
-    func_80105E48_filesel(0x23, 0x1F0007);
-    func_80106134_filesel(0x23, 5);
-    func_80105FBC_filesel(0x23, x + 8, y + 5);
+    filesel_SprDispOffExec(0x22);
+    filesel_SprLoadCreate(0x23, 0x1F0007);
+    filesel_SprPriSet(0x23, 5);
+    filesel_SprPosSet(0x23, x + 8, y + 5);
     v = D_801142DC_filesel[arg0].summary[1].turn % 10;
-    func_80106168_filesel(0x23, v, 0);
-    func_80105F54_filesel(0x23);
-    func_80105D70_filesel(0x24, 0x23);
-    func_80106134_filesel(0x24, 5);
-    func_80105FBC_filesel(0x24, x, y + 5);
+    filesel_SprBankSet(0x23, v, 0);
+    filesel_SprDispOffExec(0x23);
+    filesel_SprCreate(0x24, 0x23);
+    filesel_SprPriSet(0x24, 5);
+    filesel_SprPosSet(0x24, x, y + 5);
     v = D_801142DC_filesel[arg0].summary[1].turn / 10;
-    func_80106168_filesel(0x24, v, 0);
-    func_80105F54_filesel(0x24);
-    func_80105D70_filesel(0x25, 0x23);
-    func_80106134_filesel(0x25, 5);
-    func_80105FBC_filesel(0x25, x + 32, y + 5);
+    filesel_SprBankSet(0x24, v, 0);
+    filesel_SprDispOffExec(0x24);
+    filesel_SprCreate(0x25, 0x23);
+    filesel_SprPriSet(0x25, 5);
+    filesel_SprPosSet(0x25, x + 32, y + 5);
     v = D_801142DC_filesel[arg0].summary[1].total % 10;
-    func_80106168_filesel(0x25, v, 0);
-    func_80105F54_filesel(0x25);
-    func_80105D70_filesel(0x26, 0x23);
-    func_80106134_filesel(0x26, 5);
-    func_80105FBC_filesel(0x26, x + 24, y + 5);
+    filesel_SprBankSet(0x25, v, 0);
+    filesel_SprDispOffExec(0x25);
+    filesel_SprCreate(0x26, 0x23);
+    filesel_SprPriSet(0x26, 5);
+    filesel_SprPosSet(0x26, x + 24, y + 5);
     v = D_801142DC_filesel[arg0].summary[1].total / 10;
-    func_80106168_filesel(0x26, v, 0);
-    func_80105F54_filesel(0x26);
-    func_80105E48_filesel(0x27, 0x1F0028);
-    func_80105FBC_filesel(0x27, x + 16, y + 5);
-    espColorSet(func_80105CC4_filesel(0x27), 0, 0xFF, 0);
-    func_80106134_filesel(0x27, 5);
-    func_80105F54_filesel(0x27);
+    filesel_SprBankSet(0x26, v, 0);
+    filesel_SprDispOffExec(0x26);
+    filesel_SprLoadCreate(0x27, 0x1F0028);
+    filesel_SprPosSet(0x27, x + 16, y + 5);
+    espColorSet(filesel_SprIdGet(0x27), 0, 0xFF, 0);
+    filesel_SprPriSet(0x27, 5);
+    filesel_SprDispOffExec(0x27);
     if (_CheckFlag(0x17) == 0) {
-        func_80105E48_filesel(0x2A, 0x1F0009);
-        func_80106134_filesel(0x2A, 5);
-        func_80105FBC_filesel(0x2A, x, y + 42);
+        filesel_SprLoadCreate(0x2A, 0x1F0009);
+        filesel_SprPriSet(0x2A, 5);
+        filesel_SprPosSet(0x2A, x, y + 42);
     } else {
-        func_80105E48_filesel(0x2A, 0x1F0006);
-        func_80106134_filesel(0x2A, 5);
-        func_80105FBC_filesel(0x2A, x - 16, y + 48);
+        filesel_SprLoadCreate(0x2A, 0x1F0006);
+        filesel_SprPriSet(0x2A, 5);
+        filesel_SprPosSet(0x2A, x - 16, y + 48);
     }
-    func_80105F54_filesel(0x2A);
-    func_80105E48_filesel(0x2B, 0x1F0007);
-    func_80106134_filesel(0x2B, 5);
-    func_80105FBC_filesel(0x2B, x + 8, y + 48);
+    filesel_SprDispOffExec(0x2A);
+    filesel_SprLoadCreate(0x2B, 0x1F0007);
+    filesel_SprPriSet(0x2B, 5);
+    filesel_SprPosSet(0x2B, x + 8, y + 48);
     v = D_801142DC_filesel[arg0].summary[0].turn % 10;
-    func_80106168_filesel(0x2B, v, 0);
-    func_80105F54_filesel(0x2B);
-    func_80105D70_filesel(0x2C, 0x2B);
-    func_80106134_filesel(0x2C, 5);
-    func_80105FBC_filesel(0x2C, x, y + 48);
+    filesel_SprBankSet(0x2B, v, 0);
+    filesel_SprDispOffExec(0x2B);
+    filesel_SprCreate(0x2C, 0x2B);
+    filesel_SprPriSet(0x2C, 5);
+    filesel_SprPosSet(0x2C, x, y + 48);
     v = D_801142DC_filesel[arg0].summary[0].turn / 10;
-    func_80106168_filesel(0x2C, v, 0);
-    func_80105F54_filesel(0x2C);
-    func_80105D70_filesel(0x2D, 0x2B);
-    func_80106134_filesel(0x2D, 5);
-    func_80105FBC_filesel(0x2D, x + 32, y + 48);
+    filesel_SprBankSet(0x2C, v, 0);
+    filesel_SprDispOffExec(0x2C);
+    filesel_SprCreate(0x2D, 0x2B);
+    filesel_SprPriSet(0x2D, 5);
+    filesel_SprPosSet(0x2D, x + 32, y + 48);
     v = D_801142DC_filesel[arg0].summary[0].total % 10;
-    func_80106168_filesel(0x2D, v, 0);
-    func_80105F54_filesel(0x2D);
-    func_80105D70_filesel(0x2E, 0x2B);
-    func_80106134_filesel(0x2E, 5);
-    func_80105FBC_filesel(0x2E, x + 24, y + 48);
+    filesel_SprBankSet(0x2D, v, 0);
+    filesel_SprDispOffExec(0x2D);
+    filesel_SprCreate(0x2E, 0x2B);
+    filesel_SprPriSet(0x2E, 5);
+    filesel_SprPosSet(0x2E, x + 24, y + 48);
     v = D_801142DC_filesel[arg0].summary[0].total / 10;
-    func_80106168_filesel(0x2E, v, 0);
-    func_80105F54_filesel(0x2E);
+    filesel_SprBankSet(0x2E, v, 0);
+    filesel_SprDispOffExec(0x2E);
     if (D_801142DC_filesel[arg0].summary[0].total != 20) {
-        func_80105E48_filesel(0x2F, 0x1F0027);
-        func_80105FBC_filesel(0x2F, x, y + 44);
+        filesel_SprLoadCreate(0x2F, 0x1F0027);
+        filesel_SprPosSet(0x2F, x, y + 44);
     } else {
-        func_80105E48_filesel(0x2F, 0x1F0028);
-        func_80105FBC_filesel(0x2F, x + 16, y + 48);
+        filesel_SprLoadCreate(0x2F, 0x1F0028);
+        filesel_SprPosSet(0x2F, x + 16, y + 48);
     }
-    espColorSet(func_80105CC4_filesel(0x2F), 0, 0xFF, 0);
-    func_80106134_filesel(0x2F, 5);
-    func_80105F54_filesel(0x2F);
+    espColorSet(filesel_SprIdGet(0x2F), 0, 0xFF, 0);
+    filesel_SprPriSet(0x2F, 5);
+    filesel_SprDispOffExec(0x2F);
 }
 
 void func_8010DD54_filesel(void) {
-    func_80105EC0_filesel(0x14);
-    func_80105EC0_filesel(0x15);
-    func_80105EC0_filesel(0x16);
-    func_80105EC0_filesel(0x17);
-    func_80105EC0_filesel(0x18);
-    func_80105EC0_filesel(0x19);
-    func_80105EC0_filesel(0x1E);
-    func_80105EC0_filesel(0x1D);
-    func_80105EC0_filesel(0x1C);
-    func_80105EC0_filesel(0x1B);
-    func_80105EC0_filesel(0x1A);
+    filesel_SprFree(0x14);
+    filesel_SprFree(0x15);
+    filesel_SprFree(0x16);
+    filesel_SprFree(0x17);
+    filesel_SprFree(0x18);
+    filesel_SprFree(0x19);
+    filesel_SprFree(0x1E);
+    filesel_SprFree(0x1D);
+    filesel_SprFree(0x1C);
+    filesel_SprFree(0x1B);
+    filesel_SprFree(0x1A);
 }
 
 void func_8010DDC0_filesel(s32 file) {
-    func_80105F84_filesel(0x14);
+    filesel_SprDispOn(0x14);
     if (_CheckFlag(0x18) == 0) {
         func_80105FA0_filesel(0x15);
         func_80105FA0_filesel(0x16);
         func_80105FA0_filesel(0x17);
         func_80105FA0_filesel(0x18);
-        func_80105F84_filesel(0x19);
+        filesel_SprDispOn(0x19);
         func_80105FA0_filesel(0x1A);
         func_80105FA0_filesel(0x1B);
         func_80105FA0_filesel(0x1C);
         func_80105FA0_filesel(0x1D);
         func_80105FA0_filesel(0x1E);
     } else {
-        func_80105F84_filesel(0x15);
-        func_80105F84_filesel(0x16);
-        func_80105F84_filesel(0x17);
-        func_80105F84_filesel(0x18);
-        func_80105F84_filesel(0x19);
+        filesel_SprDispOn(0x15);
+        filesel_SprDispOn(0x16);
+        filesel_SprDispOn(0x17);
+        filesel_SprDispOn(0x18);
+        filesel_SprDispOn(0x19);
         if (_CheckFlag(0x28) != 0) {
-            func_80105F84_filesel(0x1E);
-            func_80105F84_filesel(0x1C);
-            func_80105F84_filesel(0x1D);
-            func_80105F84_filesel(0x1A);
+            filesel_SprDispOn(0x1E);
+            filesel_SprDispOn(0x1C);
+            filesel_SprDispOn(0x1D);
+            filesel_SprDispOn(0x1A);
             if (D_801142DC_filesel[file].story.turn / 10 != 0) {
-                func_80105F84_filesel(0x1B);
+                filesel_SprDispOn(0x1B);
             }
         }
     }
@@ -3639,63 +3702,63 @@ void func_8010DEEC_filesel(void) {
 }
 
 void func_8010DF58_filesel(void) {
-    func_80105EC0_filesel(31);
-    func_80105EC0_filesel(40);
-    func_80105EC0_filesel(32);
-    func_80105EC0_filesel(33);
-    func_80105EC0_filesel(34);
-    func_80105EC0_filesel(39);
-    func_80105EC0_filesel(38);
-    func_80105EC0_filesel(37);
-    func_80105EC0_filesel(36);
-    func_80105EC0_filesel(35);
-    func_80105EC0_filesel(41);
-    func_80105EC0_filesel(42);
-    func_80105EC0_filesel(47);
-    func_80105EC0_filesel(46);
-    func_80105EC0_filesel(45);
-    func_80105EC0_filesel(44);
-    func_80105EC0_filesel(43);
+    filesel_SprFree(31);
+    filesel_SprFree(40);
+    filesel_SprFree(32);
+    filesel_SprFree(33);
+    filesel_SprFree(34);
+    filesel_SprFree(39);
+    filesel_SprFree(38);
+    filesel_SprFree(37);
+    filesel_SprFree(36);
+    filesel_SprFree(35);
+    filesel_SprFree(41);
+    filesel_SprFree(42);
+    filesel_SprFree(47);
+    filesel_SprFree(46);
+    filesel_SprFree(45);
+    filesel_SprFree(44);
+    filesel_SprFree(43);
 }
 
 void func_8010DFF4_filesel(s32 file) {
-    func_80105F84_filesel(0x1F);
-    func_80105F84_filesel(0x28);
-    func_80105F84_filesel(0x20);
+    filesel_SprDispOn(0x1F);
+    filesel_SprDispOn(0x28);
+    filesel_SprDispOn(0x20);
     if (_CheckFlag(0x16) == 0) {
         func_80105FA0_filesel(0x21);
-        func_80105F84_filesel(0x22);
+        filesel_SprDispOn(0x22);
         func_80105FA0_filesel(0x27);
         func_80105FA0_filesel(0x26);
         func_80105FA0_filesel(0x25);
         func_80105FA0_filesel(0x24);
         func_80105FA0_filesel(0x23);
     } else {
-        func_80105F84_filesel(0x21);
-        func_80105F84_filesel(0x22);
-        func_80105F84_filesel(0x27);
-        func_80105F84_filesel(0x25);
-        func_80105F84_filesel(0x26);
-        func_80105F84_filesel(0x23);
+        filesel_SprDispOn(0x21);
+        filesel_SprDispOn(0x22);
+        filesel_SprDispOn(0x27);
+        filesel_SprDispOn(0x25);
+        filesel_SprDispOn(0x26);
+        filesel_SprDispOn(0x23);
         if (D_801142DC_filesel[file].summary[1].turn / 10 != 0) {
-            func_80105F84_filesel(0x24);
+            filesel_SprDispOn(0x24);
         }
     }
     if (_CheckFlag(0x17) == 0) {
         func_80105FA0_filesel(0x29);
-        func_80105F84_filesel(0x2A);
+        filesel_SprDispOn(0x2A);
         func_80105FA0_filesel(0x2C);
         func_80105FA0_filesel(0x2B);
     } else {
-        func_80105F84_filesel(0x29);
-        func_80105F84_filesel(0x2F);
+        filesel_SprDispOn(0x29);
+        filesel_SprDispOn(0x2F);
         if (D_801142DC_filesel[file].summary[0].total == 20) {
-            func_80105F84_filesel(0x2D);
-            func_80105F84_filesel(0x2E);
-            func_80105F84_filesel(0x2B);
-            func_80105F84_filesel(0x2A);
+            filesel_SprDispOn(0x2D);
+            filesel_SprDispOn(0x2E);
+            filesel_SprDispOn(0x2B);
+            filesel_SprDispOn(0x2A);
             if (D_801142DC_filesel[file].summary[0].turn / 10 != 0) {
-                func_80105F84_filesel(0x2C);
+                filesel_SprDispOn(0x2C);
             }
         }
     }
@@ -3915,13 +3978,13 @@ void func_8010F168_filesel(void) {
     HuWinBGColSet(win, 0x80, 0x80, 0x80);
     HuWinMesColSet(win, 7);
     func_801078BC_filesel(0, 0x78);
-    func_801076A0_filesel(0);
+    filesel_WinDispOff(0);
     func_8010F678_filesel(0);
     func_80106B40_filesel(4, 0x2A00, 0xA0, 0xAF, 0, 0, 5);
-    func_801076A0_filesel(4);
-    func_80105E48_filesel(0x12, 0x88);
-    func_80106134_filesel(0x12, 5);
-    func_80105F54_filesel(0x12);
+    filesel_WinDispOff(4);
+    filesel_SprLoadCreate(0x12, 0x88);
+    filesel_SprPriSet(0x12, 5);
+    filesel_SprDispOffExec(0x12);
     w = 62;
     HuVecCopyXYZ(&pos, -400.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
@@ -3933,7 +3996,7 @@ void func_8010F168_filesel(void) {
     HuWinBGColSet(win, 0xC0, 0xC0, 0xC0);
     HuWinMesColSet(win, 7);
     if ((D_801142DC_filesel[0].unk_01[0] | D_801142DC_filesel[0].unk_01[1]) == 0) {
-        func_801076D0_filesel(1, (u32)D_80112AF0_filesel);
+        filesel_WinMesSet(1, (u32)D_80112AF0_filesel);
         func_8010F760_filesel(0, 0);
     } else {
         func_8010F760_filesel(0, 1);
@@ -3948,7 +4011,7 @@ void func_8010F168_filesel(void) {
     HuWinBGColSet(win, 0xC0, 0xC0, 0xC0);
     HuWinMesColSet(win, 7);
     if ((D_801142DC_filesel[1].unk_01[0] | D_801142DC_filesel[1].unk_01[1]) == 0) {
-        func_801076D0_filesel(2, (u32)D_80112AF0_filesel);
+        filesel_WinMesSet(2, (u32)D_80112AF0_filesel);
         func_8010F760_filesel(1, 0);
     } else {
         func_8010F760_filesel(1, 1);
@@ -3963,7 +4026,7 @@ void func_8010F168_filesel(void) {
     HuWinBGColSet(win, 0x80, 0x80, 0x80);
     HuWinMesColSet(win, 7);
     if ((D_801142DC_filesel[2].unk_01[0] | D_801142DC_filesel[2].unk_01[1]) == 0) {
-        func_801076D0_filesel(3, (u32)D_80112AF0_filesel);
+        filesel_WinMesSet(3, (u32)D_80112AF0_filesel);
         func_8010F760_filesel(2, 0);
     } else {
         func_8010F760_filesel(2, 1);
@@ -3975,26 +4038,26 @@ void func_8010F168_filesel(void) {
 }
 
 void func_8010F5C8_filesel(void) {
-    func_80106344_filesel(0);
-    func_80106344_filesel(1);
-    func_80106344_filesel(2);
-    func_80106344_filesel(3);
-    func_80106344_filesel(4);
-    func_80106344_filesel(5);
+    filesel_ModelKill(0);
+    filesel_ModelKill(1);
+    filesel_ModelKill(2);
+    filesel_ModelKill(3);
+    filesel_ModelKill(4);
+    filesel_ModelKill(5);
     func_80107490_filesel(1);
     func_80107490_filesel(2);
     func_80107490_filesel(3);
-    func_80105EC0_filesel(13);
-    func_80105EC0_filesel(14);
-    func_80105EC0_filesel(15);
-    func_80105EC0_filesel(18);
+    filesel_SprFree(13);
+    filesel_SprFree(14);
+    filesel_SprFree(15);
+    filesel_SprFree(18);
     func_80107490_filesel(0);
     func_8010F65C_filesel();
     func_80107490_filesel(4);
 }
 
 void func_8010F65C_filesel(void) {
-    func_80105EC0_filesel(0xC);
+    filesel_SprFree(0xC);
 }
 
 const FileSelPts D_80112DF8_filesel = { 80.0f, 48.0f, 240.0f, 48.0f };
@@ -4038,10 +4101,10 @@ void func_8010F678_filesel(s32 kind) {
             x = 0;
             break;
     }
-    func_80105E7C_filesel(0xC, file);
-    func_80106044_filesel(0xC, 1.0f, 1.0f);
-    func_80106094_filesel(0xC, 0x100);
-    func_80105FBC_filesel(0xC, x, y);
+    filesel_SprLoadCreateAttr(0xC, file);
+    filesel_SprScaleSet(0xC, 1.0f, 1.0f);
+    filesel_SprTPLvlSet(0xC, 0x100);
+    filesel_SprPosSet(0xC, x, y);
 }
 
 extern Vec D_801128A4_filesel[];
@@ -4058,20 +4121,20 @@ void func_8010F760_filesel(u32 idx, s32 on) {
     pos.z = D_801128A4_filesel[idx].z;
     Hu3DCam3DToScreen(0, &pos, &screen);
     x = screen.x;
-    func_80105E48_filesel(idx + 0xD, file);
-    func_80106044_filesel(idx + 0xD, 1.0f, 1.0f);
-    func_80106094_filesel(idx + 0xD, 0x100);
-    func_80105FBC_filesel(idx + 0xD, x, 0xB1);
+    filesel_SprLoadCreate(idx + 0xD, file);
+    filesel_SprScaleSet(idx + 0xD, 1.0f, 1.0f);
+    filesel_SprTPLvlSet(idx + 0xD, 0x100);
+    filesel_SprPosSet(idx + 0xD, x, 0xB1);
 }
 
 void func_8010F844_filesel(s32 arg0) {
-    func_80105F84_filesel(arg0 + 0xD);
-    func_80107670_filesel(arg0 + 1);
+    filesel_SprDispOn(arg0 + 0xD);
+    filesel_WinDispOn(arg0 + 1);
 }
 
 void func_8010F874_filesel(s32 arg0) {
     func_80105FA0_filesel(arg0 + 0xD);
-    func_801076A0_filesel(arg0 + 1);
+    filesel_WinDispOff(arg0 + 1);
 }
 
 extern Vec D_801128C8_filesel[][2];
@@ -4105,24 +4168,24 @@ void func_8010F8A4_filesel(omObjData *obj) {
     s = t * 0.9f + 0.1f;
     hi = 0.8f;
     scale = s * hi;
-    func_80106550_filesel(idx, scale, scale, scale);
+    filesel_ModelScaleSet(idx, scale, scale, scale);
     idx2 = idx + 3;
-    func_80106550_filesel(idx2, scale, scale, scale);
+    filesel_ModelScaleSet(idx2, scale, scale, scale);
     pos.x = (to->x - from->x) * s + from->x;
     pos.y = (to->y - from->y) * s + from->y;
     pos.z = (to->z - from->z) * s + from->z;
-    func_801064DC_filesel(idx, pos.x, pos.y, pos.z);
-    func_801064DC_filesel(idx2, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx2, pos.x, pos.y, pos.z);
     rot.x = rot.y = rot.z = 0.0f;
     spin = t * 3.0f;
     rot.y = (spin - (s32)spin) * 360.0f;
-    func_80106474_filesel(idx, rot.x, rot.y, rot.z);
-    func_80106474_filesel(idx2, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx2, rot.x, rot.y, rot.z);
     if (max <= cur) {
-        func_801064DC_filesel(idx, to->x, to->y, to->z);
-        func_801064DC_filesel(idx2, to->x, to->y, to->z);
-        func_80106550_filesel(idx, hi, hi, hi);
-        func_80106550_filesel(idx2, hi, hi, hi);
+        filesel_ModelPosSet(idx, to->x, to->y, to->z);
+        filesel_ModelPosSet(idx2, to->x, to->y, to->z);
+        filesel_ModelScaleSet(idx, hi, hi, hi);
+        filesel_ModelScaleSet(idx2, hi, hi, hi);
         omDelObj(obj);
         return;
     }
@@ -4136,8 +4199,8 @@ omObjData *func_8010FBE0_filesel(s32 index, s32 arg1) {
     obj->work[0] = index;
     obj->work[1] = arg1;
     obj->work[2] = 0;
-    func_801066DC_filesel(index);
-    func_801066DC_filesel(index + 3);
+    filesel_ModelDispOff(index);
+    filesel_ModelDispOff(index + 3);
     return obj;
 }
 
@@ -4170,23 +4233,23 @@ void func_8010FC58_filesel(omObjData *obj) {
     }
     s = t * 0.9f + 0.1f;
     scale = s * 0.8f;
-    func_80106550_filesel(idx, scale, scale, scale);
+    filesel_ModelScaleSet(idx, scale, scale, scale);
     idx2 = idx + 3;
-    func_80106550_filesel(idx2, scale, scale, scale);
+    filesel_ModelScaleSet(idx2, scale, scale, scale);
     s = t * 0.9f + 0.1f;
     pos.x = (to->x - from->x) * s + from->x;
     pos.y = (to->y - from->y) * s + from->y;
     pos.z = (to->z - from->z) * s + from->z;
-    func_801064DC_filesel(idx, pos.x, pos.y, pos.z);
-    func_801064DC_filesel(idx2, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx2, pos.x, pos.y, pos.z);
     rot.x = rot.y = rot.z = 0.0f;
     spin = t * 3.0f;
     rot.y = (spin - (s32)spin) * 360.0f;
-    func_80106474_filesel(idx, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx, rot.x, rot.y, rot.z);
     if (cur == max) {
         omDelObj(obj);
-        func_8010669C_filesel(idx);
-        func_8010669C_filesel(idx2);
+        filesel_ModelDispOn(idx);
+        filesel_ModelDispOn(idx2);
         return;
     }
     cur += 1.0f;
@@ -4232,28 +4295,28 @@ void func_8010FFA0_filesel(omObjData *obj) {
     }
     hi = 0.8f;
     scale = lo + (hi - lo) * (1.0f - t);
-    func_80106550_filesel(idx, scale, scale, scale);
+    filesel_ModelScaleSet(idx, scale, scale, scale);
     idx2 = idx + 3;
-    func_80106550_filesel(idx2, scale, scale, scale);
+    filesel_ModelScaleSet(idx2, scale, scale, scale);
     d = t - hi;
     k = d * -1.6666666f * d + 1.0666666242811431;
     pos.x = (to.x - from.x) * t + from.x;
     pos.y = (to.y - from.y) * k + from.y;
     pos.z = (to.z - from.z) * t + from.z;
-    func_801064DC_filesel(idx, pos.x, pos.y, pos.z);
-    func_801064DC_filesel(idx2, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx2, pos.x, pos.y, pos.z);
     rot.x = rot.y = rot.z = 0.0f;
     spin = t * 3.0f;
     rot.y = (spin - (s32)spin) * 360.0f;
-    func_80106474_filesel(idx, rot.x, rot.y, rot.z);
-    func_80106474_filesel(idx2, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx2, rot.x, rot.y, rot.z);
     if (max <= cur) {
-        func_801064DC_filesel(idx, to.x, to.y, to.z);
-        func_801064DC_filesel(idx2, to.x, to.y, to.z);
-        func_80106550_filesel(idx, lo, lo, lo);
-        func_80106550_filesel(idx2, lo, lo, lo);
-        func_80106474_filesel(idx, 0.0f, 0.0f, 0.0f);
-        func_80106474_filesel(idx2, 0.0f, 0.0f, 0.0f);
+        filesel_ModelPosSet(idx, to.x, to.y, to.z);
+        filesel_ModelPosSet(idx2, to.x, to.y, to.z);
+        filesel_ModelScaleSet(idx, lo, lo, lo);
+        filesel_ModelScaleSet(idx2, lo, lo, lo);
+        filesel_ModelRotSet(idx, 0.0f, 0.0f, 0.0f);
+        filesel_ModelRotSet(idx2, 0.0f, 0.0f, 0.0f);
         omDelObj(obj);
         return;
     }
@@ -4305,28 +4368,28 @@ void func_801103A0_filesel(omObjData *obj) {
     }
     hi = 0.8f;
     scale = lo + (hi - lo) * (1.0f - t);
-    func_80106550_filesel(idx, scale, scale, scale);
+    filesel_ModelScaleSet(idx, scale, scale, scale);
     idx2 = idx + 3;
-    func_80106550_filesel(idx2, scale, scale, scale);
+    filesel_ModelScaleSet(idx2, scale, scale, scale);
     d = t - hi;
     k = d * -1.6666666f * d + 1.0666666242811431;
     pos.x = (to.x - from.x) * t + from.x;
     pos.y = (to.y - from.y) * k + from.y;
     pos.z = (to.z - from.z) * t + from.z;
-    func_801064DC_filesel(idx, pos.x, pos.y, pos.z);
-    func_801064DC_filesel(idx2, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx2, pos.x, pos.y, pos.z);
     rot.x = rot.y = rot.z = 0.0f;
     spin = t * 3.0f;
     rot.y = (spin - (s32)spin) * 360.0f;
-    func_80106474_filesel(idx, rot.x, rot.y, rot.z);
-    func_80106474_filesel(idx2, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx2, rot.x, rot.y, rot.z);
     if (max <= cur) {
-        func_801064DC_filesel(idx, from.x, from.y, from.z);
-        func_801064DC_filesel(idx2, from.x, from.y, from.z);
-        func_80106550_filesel(idx, hi, hi, hi);
-        func_80106550_filesel(idx2, hi, hi, hi);
-        func_80106474_filesel(idx, 0.0f, 0.0f, 0.0f);
-        func_80106474_filesel(idx2, 0.0f, 0.0f, 0.0f);
+        filesel_ModelPosSet(idx, from.x, from.y, from.z);
+        filesel_ModelPosSet(idx2, from.x, from.y, from.z);
+        filesel_ModelScaleSet(idx, hi, hi, hi);
+        filesel_ModelScaleSet(idx2, hi, hi, hi);
+        filesel_ModelRotSet(idx, 0.0f, 0.0f, 0.0f);
+        filesel_ModelRotSet(idx2, 0.0f, 0.0f, 0.0f);
         omDelObj(obj);
         return;
     }
@@ -4372,8 +4435,8 @@ void func_801107AC_filesel(omObjData *obj) {
     }
     if (to.y - from.y < 0.0f) {
         scale = t * (0.8f - 0.48) + 0.48;
-        func_80106550_filesel(idx, scale, scale, scale);
-        func_80106550_filesel(idx + 3, scale, scale, scale);
+        filesel_ModelScaleSet(idx, scale, scale, scale);
+        filesel_ModelScaleSet(idx + 3, scale, scale, scale);
     }
     if (to.y - from.y < 0.0f) {
         k = -((0.2f - t) * -1.6666666f * (0.2f - t) + 1.0666666f) + 1.0f;
@@ -4383,19 +4446,19 @@ void func_801107AC_filesel(omObjData *obj) {
     pos.x = (to.x - from.x) * t + from.x;
     pos.y = (to.y - from.y) * k + from.y;
     pos.z = (to.z - from.z) * t + from.z;
-    func_801064DC_filesel(idx, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
     idx2 = idx + 3;
-    func_801064DC_filesel(idx2, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx2, pos.x, pos.y, pos.z);
     rot.x = rot.y = rot.z = 0.0f;
     spin = t * 3.0f;
     rot.y = (spin - (s32)spin) * 360.0f;
-    func_80106474_filesel(idx, rot.x, rot.y, rot.z);
-    func_80106474_filesel(idx2, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx, rot.x, rot.y, rot.z);
+    filesel_ModelRotSet(idx2, rot.x, rot.y, rot.z);
     if (max <= cur) {
-        func_801064DC_filesel(idx, to.x, to.y, to.z);
-        func_801064DC_filesel(idx2, to.x, to.y, to.z);
-        func_80106474_filesel(idx, 0.0f, 0.0f, 0.0f);
-        func_80106474_filesel(idx2, 0.0f, 0.0f, 0.0f);
+        filesel_ModelPosSet(idx, to.x, to.y, to.z);
+        filesel_ModelPosSet(idx2, to.x, to.y, to.z);
+        filesel_ModelRotSet(idx, 0.0f, 0.0f, 0.0f);
+        filesel_ModelRotSet(idx2, 0.0f, 0.0f, 0.0f);
         omDelObj(obj);
         return;
     }
@@ -4417,7 +4480,7 @@ omObjData *func_80110B7C_filesel(s32 index, f32 x, f32 y, f32 z, s32 dur) {
     D_80114508_filesel[index].obj = obj;
     D_80114508_filesel[index].unk_08 = dur;
     D_80114508_filesel[index].unk_04 = 0;
-    func_801065B8_filesel(index, &px, &py, &pz);
+    filesel_ModelPosGet(index, &px, &py, &pz);
     HuVecCopyXYZ(&D_80114508_filesel[index].from, px, py, pz);
     HuVecCopyXYZ(&D_80114508_filesel[index].to, x, y, z);
     return obj;
@@ -4458,7 +4521,7 @@ void func_80110D0C_filesel(omObjData *obj) {
     HuVecCopy3F(&from, &D_8011459C_filesel[idx].from);
     HuVecCopy3F(&to, &D_8011459C_filesel[idx].to);
     HuVecCopyXYZ(&pos, (to.x - from.x) * t + from.x, (to.y - from.y) * t + from.y, (to.z - from.z) * t + from.z);
-    func_801064DC_filesel((s32)obj, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet((s32)obj, pos.x, pos.y, pos.z);
     if (t > 1.0f) {
         func_80110CC0_filesel(idx);
     }
@@ -4481,15 +4544,15 @@ void func_80110F04_filesel(s32 index, f32 x, f32 y, f32 z) {
 
     func_80110E70_filesel(index, func_80110D0C_filesel);
     func_8010642C_filesel(index);
-    func_801065B8_filesel(index, &from.x, &from.y, &from.z);
+    filesel_ModelPosGet(index, &from.x, &from.y, &from.z);
     HuVecCopy3F(&from, &D_8011459C_filesel[index].from);
     HuVecCopyXYZ(&to, x, y, z);
 }
 
 void func_80110FB0_filesel(u32 index) {
     func_80110CC0_filesel(index);
-    func_80106550_filesel(index, 0.8f, 0.8f, 0.8f);
-    func_80106550_filesel(index + 3, 0.8f, 0.8f, 0.8f);
+    filesel_ModelScaleSet(index, 0.8f, 0.8f, 0.8f);
+    filesel_ModelScaleSet(index + 3, 0.8f, 0.8f, 0.8f);
 }
 
 void func_80111004_filesel(omObjData *obj) {
@@ -4505,8 +4568,8 @@ void func_80111004_filesel(omObjData *obj) {
     }
     D_801145E8_filesel[idx].unk00 = ang;
     s = sindf(ang) * 0.1f;
-    func_80106550_filesel(idx, s + 0.8f, 0.8f - s, s + 0.8f);
-    func_80106550_filesel(idx + 3, s + 0.8f, 0.8f - s, s + 0.8f);
+    filesel_ModelScaleSet(idx, s + 0.8f, 0.8f - s, s + 0.8f);
+    filesel_ModelScaleSet(idx + 3, s + 0.8f, 0.8f - s, s + 0.8f);
 }
 
 void func_801110F0_filesel(u32 index) {
@@ -4546,8 +4609,8 @@ void func_80111144_filesel(omObjData *obj) {
     }
     D_801145E8_filesel[idx].unk04 = ang;
     D_801145E8_filesel[idx].unk00 = cnt + 1;
-    func_80106550_filesel(idx, sx + 0.8f, sy + 0.8f, sx + 0.8f);
-    func_80106550_filesel(idx + 3, sx + 0.8f, sy + 0.8f, sx + 0.8f);
+    filesel_ModelScaleSet(idx, sx + 0.8f, sy + 0.8f, sx + 0.8f);
+    filesel_ModelScaleSet(idx + 3, sx + 0.8f, sy + 0.8f, sx + 0.8f);
 }
 
 void func_8011132C_filesel(u32 index) {
@@ -4587,11 +4650,11 @@ void func_801113E8_filesel(omObjData *obj) {
     HuVecCopyXYZ(&pos, (to.x - from.x) * t + from.x,
                  (to.y - from.y) * t + h * 400.0f + from.y,
                  (to.z - from.z) * t + from.z);
-    func_801064DC_filesel(idx, pos.x, pos.y, pos.z);
-    func_801064DC_filesel(idx + 3, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
+    filesel_ModelPosSet(idx + 3, pos.x, pos.y, pos.z);
     scale = (t * 0.7f + 0.3f) * 0.8f;
-    func_80106550_filesel(idx, scale, scale, scale);
-    func_80106550_filesel(idx + 3, scale, scale, scale);
+    filesel_ModelScaleSet(idx, scale, scale, scale);
+    filesel_ModelScaleSet(idx + 3, scale, scale, scale);
     cnt++;
     D_801145E8_filesel[idx].unk00 = cnt;
     if (rate > 1.0f) {

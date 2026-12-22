@@ -71,9 +71,9 @@ typedef struct OptionObjCtl {
 } OptionObjCtl;
 
 extern OptionObjCtl D_801147E0_option;
-extern s16 D_80114EF0_option[];
-extern s16 D_80115A70_option;
-extern u16 D_80115A72_option;
+extern s16 option_SprResTbl[];
+extern s16 option_BackSprRes;
+extern u16 option_BackSpr;
 typedef struct OptionCamMove {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ Vec pos;
@@ -103,8 +103,8 @@ typedef struct UnkOption1C {
     /* 0x14 */ char unk_14[8];
 } UnkOption1C; // sizeof 0x1C
 
-extern UnkOption0C D_80115A78_option[];
-extern UnkOption1C D_801147F0_option[];
+extern UnkOption0C option_WinTbl[];
+extern UnkOption1C option_SprTbl[];
 
 typedef struct UnkOption2C {
     /* 0x00 */ s16 unk_00;
@@ -115,52 +115,52 @@ typedef struct UnkOption2C {
     /* 0x28 */ char unk_28[4];
 } UnkOption2C; // sizeof 0x2C
 
-extern UnkOption2C D_80114F70_option[];
+extern UnkOption2C option_ModelTbl[];
 
 s16 func_801109AC_option(s32);
 s16 func_801109D0_option(s32);
 
-void func_801104A4_option(s32);
+void option_SprDispOnExec(s32);
 
-void func_801104D4_option(s32);
+void option_SprDispOffExec(s32);
 
-void func_8011053C_option(s32, s32, s32);
+void option_SprPosSet(s32, s32, s32);
 
 void func_80110614_option(s32, u16);
 
-void func_8011083C_option(s32, s32, s32);
+void option_MotionCreate(s32, s32, s32);
 
-void func_80110440_option(s32);
+void option_SprFree(s32);
 
-void func_80110C5C_option(s32);
+void option_ModelDispOff(s32);
 
-void func_80110C1C_option(s32);
+void option_ModelDispOn(s32);
 
-void func_80110B38_option(s32, f32 *, f32 *, f32 *);
+void option_ModelPosGet(s32, f32 *, f32 *, f32 *);
 
-void func_801109F4_option(s32, f32, f32, f32);
+void option_ModelRotSet(s32, f32, f32, f32);
 
-void func_80110C9C_option(s32, s32);
+void option_ModelAttrSet(s32, s32);
 
-void func_80110D50_option(s32, s32);
+void option_ModelMotionSet(s32, s32);
 
 void func_80110DCC_option(s32, s32);
 
-void func_80110E30_option(s32);
+void option_ModelMotionWait(s32);
 
-void func_80110F58_option(s32, s32, u16);
+void option_ModelMotionChange(s32, s32, u16);
 
-void func_80110594_option(s32, s32 *, s32 *);
+void option_SprPosGet(s32, s32 *, s32 *);
 
-void func_80111A10_option(s32);
+void option_WinKill(s32);
 
 void func_80111C50_option(s32, u32);
 
-void func_80111BF0_option(s32);
+void option_WinDispOn(s32);
 
-void func_80111C20_option(s32);
+void option_WinDispOff(s32);
 
-void func_80111DAC_option(s32);
+void option_WinMesWait(s32);
 
 void func_801059D0_option(void);
 void func_80108A68_option(void);
@@ -174,25 +174,25 @@ void func_80108AF0_option(void);
 void func_8010F94C_option(void);
 
 void func_80105D10_option(void);
-void func_80110170_option(void);
+void option_LibInit(void);
 
-void func_8011019C_option(void);
-void func_80110754_option(void);
-void func_801119CC_option(void);
+void option_SprTblInit(void);
+void option_ModelTblInit(void);
+void option_WinTblInit(void);
 
-void func_801102F0_option(s32, s32);
+void option_SprCreate(s32, s32);
 
 void func_80111D58_option(s32, s32, s32);
 
 void func_80105E40_option(void);
-void func_8011046C_option(void);
+void option_SprFreeAll(void);
 void func_80110974_option(void);
-void func_80111AF4_option(void);
+void option_WinKillAll(void);
 
-void func_801106B4_option(s32, u16);
+void option_SprPriSet(s32, u16);
 
-void func_80110358_option(s32);
-void func_80110298_option(s32);
+void option_SprKill(s32);
+void option_SprResKill(s32);
 
 void espDispOn(u16);
 
@@ -228,7 +228,7 @@ void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 
-void func_801108C4_option(s32);
+void option_ModelKill(s32);
 
 omObjData *func_80106F88_option(Vec *pos, Vec *target, s32 time);
 void func_8010744C_option(omObjData *);

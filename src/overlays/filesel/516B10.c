@@ -34,7 +34,7 @@ typedef struct UnkFileSelect4 {
     /* 0x28 */ char unk_28[4];
 } UnkFileSelect4; // sizeof 0x2C
 
-void func_801076D0_filesel(s32, u32);
+void filesel_WinMesSet(s32, u32);
 s32 func_80108834_filesel(void);
 void func_8010AB1C_filesel(s32, u32);
 void func_8010AB58_filesel(s32, u32);
@@ -49,28 +49,28 @@ s32 func_80112494_filesel(s32, u8 *);
 
 extern u16 D_800D1244_main;
 extern UnkFileSelect D_801142DC_filesel[3];
-extern UnkFileSelect2 D_80114158_filesel[];
-extern s16 D_801135D0_filesel[];
+extern UnkFileSelect2 filesel_WinTbl[];
+extern s16 filesel_SprResTbl[];
 extern s32 D_801129A0_filesel;
 extern s32 D_801146D4_filesel;
 extern Process *D_80114504_filesel;
-extern s16 D_80114150_filesel;
-extern u16 D_80114152_filesel;
-extern UnkFileSelect3 D_80112ED0_filesel[];
-extern UnkFileSelect4 D_80113650_filesel[];
+extern s16 filesel_BackSprRes;
+extern u16 filesel_BackSpr;
+extern UnkFileSelect3 filesel_SprTbl[];
+extern UnkFileSelect4 filesel_ModelTbl[];
 
-void func_80105EC0_filesel(s32);
-void func_80105F24_filesel(s32);
-void func_80105F54_filesel(s32);
+void filesel_SprFree(s32);
+void filesel_SprDispOnExec(s32);
+void filesel_SprDispOffExec(s32);
 
-void func_80105C1C_filesel(void);
-void func_801061D4_filesel(void);
-void func_8010744C_filesel(void);
+void filesel_SprTblInit(void);
+void filesel_ModelTblInit(void);
+void filesel_WinTblInit(void);
 
-void func_80105D70_filesel(s32, s32);
+void filesel_SprCreate(s32, s32);
 
-void func_80105DD8_filesel(void);
-void func_80105D18_filesel(s32);
+void filesel_SprKill(void);
+void filesel_SprResKill(s32);
 
 void espDispOn(u16);
 
@@ -104,7 +104,7 @@ void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 
-void func_80106344_filesel(s32);
+void filesel_ModelKill(s32);
 
 typedef struct FileselObjEntry {
     /* 0x00 */ omObjData *obj;
@@ -175,8 +175,8 @@ void func_8010FFA0_filesel(omObjData *);
 
 void func_801103A0_filesel(omObjData *);
 
-void func_80106168_filesel(s32, u16, u16);
-void func_801060CC_filesel(s32, u16);
+void filesel_SprBankSet(s32, u16, u16);
+void filesel_SprAttrSet(s32, u16);
 
 void func_8010F65C_filesel(void);
 

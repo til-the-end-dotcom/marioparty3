@@ -1,11 +1,20 @@
 #include "common.h"
+#include "modesel.h"
+void modesel_GuideFaceCamera(omObjData *);
+extern Vec modesel_GuideHopPos;
+extern s32 modesel_GuideRot;
+extern omObjData *modesel_CameraShake;
+extern s32 modesel_CameraMove;
 
-extern s32 D_80110C10_modesel;
-extern s16 D_8010FE10_modesel[];
-extern u8 D_8010F2A0_modesel[];
-extern u8 D_8010F2B0_modesel[];
-extern s16 D_80110990_modesel;
-extern u16 D_80110992_modesel;
+typedef struct UnkModeSel3 {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ char unk_04[0x18];
+} UnkModeSel3; // sizeof 0x1C
+
+
+extern s16 modesel_SprResTbl[];
+extern s16 modesel_BackSprRes;
+extern u16 modesel_BackSpr;
 
 typedef struct UnkModeSel1 {
     /* 0x00 */ s16 unk_00;
@@ -24,10 +33,6 @@ typedef struct UnkModeSel2 {
     /* 0x08 */ char unk_08[4];
 } UnkModeSel2; // sizeof 0xC
 
-typedef struct UnkModeSel3 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ char unk_04[0x18];
-} UnkModeSel3; // sizeof 0x1C
 
 typedef struct UnkModeSel4 {
     /* 0x00 */ s16 unk_00;
@@ -38,32 +43,28 @@ typedef struct UnkModeSel4 {
     /* 0x28 */ char unk_28[4];
 } UnkModeSel4; // sizeof 0x2C
 
-extern UnkModeSel1 D_8010F710_modesel[];
-extern UnkModeSel2 D_80110998_modesel[];
-extern UnkModeSel3 D_80110B30_modesel[];
-extern UnkModeSel4 D_8010FE90_modesel[];
+extern UnkModeSel1 modesel_SprTbl[];
+extern UnkModeSel2 modesel_WinTbl[];
+extern UnkModeSel4 modesel_ModelTbl[];
 
-void func_80105F84_modesel(s32);
-void func_80105FB4_modesel(s32);
+void modesel_SprDispOnExec(s32);
+void modesel_SprDispOffExec(s32);
 
-void func_80105F20_modesel(s32);
-
-void func_801059D0_modesel(void);
-void func_80107CB0_modesel(void);
+void modesel_SprFree(s32);
 
 void Hu3DCamDetach(s32);
 
-void func_80105C7C_modesel(void);
-void func_80106234_modesel(void);
-void func_801074AC_modesel(void);
+void modesel_SprTblInit(void);
+void modesel_ModelTblInit(void);
+void modesel_WinTblInit(void);
 
-void func_80105DD0_modesel(s32, s32);
+void modesel_SprCreate(s32, s32);
 
-void func_8010601C_modesel(s32, s32, s32);
-void func_80106194_modesel(s32, u16);
+void modesel_SprPosSet(s32, s32, s32);
+void modesel_SprPriSet(s32, u16);
 
-void func_80105E38_modesel(void);
-void func_80105D78_modesel(s32);
+void modesel_SprKill(void);
+void modesel_SprResKill(s32);
 
 void espDispOn(u16);
 
@@ -101,81 +102,23 @@ void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
 
-void func_801063A4_modesel(s32);
+void modesel_ModelKill(s32);
 
-void func_8010E000_modesel(s32, s32 *, s32 *);
-
-void func_8010E558_modesel(s32);
-
-extern s32 D_80110DEC_modesel;
-void func_8010ECAC_modesel(omObjData *);
-
-extern Vec D_80110BE8_modesel[3];
-
-void func_80109FCC_modesel(omObjData *);
-
-void func_8010A420_modesel(omObjData *);
+extern Vec modesel_CameraVecs[3];
 
 s32 func_800465D0_main(void);
 
-extern f32 D_8010F2BC_modesel;
-extern f32 D_8010F2C0_modesel;
-extern f32 D_8010F2C4_modesel;
-void func_80108A94_modesel(s32);
+void modesel_CameraUpdate(s32);
 
-void func_80108AE0_modesel(Vec *, Vec *, Vec *);
+void modesel_CameraModelGet(Vec *, Vec *, Vec *);
 
-typedef struct ModeselObj18 {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ char unk_04[0x14];
-} ModeselObj18; // sizeof 0x18
 
-extern ModeselObj18 D_80110C70_modesel[];
 
-typedef struct ModeselObjC {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ char unk_04[8];
-} ModeselObjC; // sizeof 0xC
-
-extern ModeselObjC D_80110CF8_modesel[];
-
-void func_8010B790_modesel(s32, s32, s32, s32, f32);
-void func_8010B824_modesel(s32);
-
-void func_80107CEC_modesel(void);
-extern Process *D_80110BDC_modesel;
-
-extern omObjData *D_80110C38_modesel;
-
-void func_8010AC3C_modesel(omObjData *);
-void func_8010ACA8_modesel(omObjData *);
-
-void func_801074F0_modesel(s32);
+void modesel_WinKill(s32);
 
 s32 GMesStrConvertCall(void *, void *);
 
-typedef struct ModeselEntry18 {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ char unk0C[0xC];
-} ModeselEntry18; // sizeof 0x18
-extern ModeselEntry18 D_80110C68_modesel[3];
 
-typedef struct ModeselEntryC {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-} ModeselEntryC; // sizeof 0xC
-extern ModeselEntryC D_80110CF0_modesel[21];
-
-void func_8010A674_modesel(omObjData *);
-extern Vec D_80110CB0_modesel;
-extern s32 D_80110CD4_modesel;
-
-void func_8010ADC8_modesel(omObjData *);
-extern Vec D_80110CD8_modesel;
-extern Vec D_80110CE4_modesel;
 
 typedef struct ModeselModelSlot {
     /* 0x00 */ s16 unk_00;
@@ -183,13 +126,7 @@ typedef struct ModeselModelSlot {
     /* 0x04 */ char unk_04[0x28];
 } ModeselModelSlot; // sizeof 0x2C
 
-void func_8010AAC0_modesel(omObjData *);
-extern Vec D_80110CBC_modesel;
-
-void func_8010A84C_modesel(omObjData *);
-
-extern OvlEntrypoint D_8010F270_modesel;
-
-void func_801059A0_modesel(void) {
-    ovlEventCall(&D_8010F270_modesel, omovlevtno);
+// Start mode select (entry point)
+void modesel_OvlEntry0(void) {
+    ovlEventCall(&modesel_OvlEvtTbl, omovlevtno);
 }

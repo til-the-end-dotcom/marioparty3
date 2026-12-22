@@ -1,62 +1,30 @@
 #include "common.h"
+#include "modesel.h"
+void modesel_StarPosSet(s32, f32, f32, f32, f32);
+void modesel_GuideFaceCamera(void);
+extern Vec modesel_GuideHopPos[2];
+extern f32 modesel_GuideRot;
+extern ModeselCam modesel_CameraShake;
+extern ModeselCamMove modesel_CameraMove;
 
-s32 func_80109A58_modesel(s32);
-s32 func_8010CD00_modesel(s32, s32);
-s32 func_8010D8DC_modesel(s32, s32);
-void func_8010DC6C_modesel(s32);
-void func_8010E6D8_modesel(s32);
-omObjData *func_80109E90_modesel(s32);
-typedef struct ModeselMotion {
-    /* 0x00 */ char unk_00[0x1C];
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ char unk_28[0x18];
-    /* 0x40 */ f32 unk40;
-    /* 0x44 */ f32 unk44;
-    /* 0x48 */ f32 unk48;
-    /* 0x4C */ char unk_4C[0xC];
-    f32 mtx[4][4];
-} ModeselMotion;
+typedef struct UnkModeSel3 {
+    /* 0x00 */ union {
+        s32 i;
+        f32 f;
+    } unk_00; // s32 flag or f32 rotation
+    /* 0x04 */ char unk_04[0x18];
+} UnkModeSel3; // sizeof 0x1C
+extern UnkModeSel3 modesel_StarRot[];
+
 ModeselMotion *Hu3DModelObjGroupGet(s16, char *);
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
-omObjData *func_80109CEC_modesel(s32);
-void func_8010B75C_modesel(s32, f32, f32, f32, f32);
-void func_8010B804_modesel(s32, s32);
-typedef struct ModeselStar {
-    /* 0x00 */ ModeselMotion *star;
-    /* 0x04 */ ModeselMotion *kage;
-    /* 0x08 */ f32 x;
-    /* 0x0C */ f32 y;
-    /* 0x10 */ f32 z;
-    /* 0x14 */ f32 h;
-    /* 0x18 */ f32 rot; // also D_80110B30_modesel[].unk_00
-} ModeselStar;          // sizeof 0x1C
-extern ModeselStar D_80110B18_modesel[3];
-extern ModeselMotion *D_80110BD4_modesel;
-extern s32 D_80110B88_modesel[];
-extern s32 D_80110BAC_modesel[2];
-extern s32 D_80110BB4_modesel[];
-extern s32 D_80110BC8_modesel[2];
-extern s32 D_80110BCC_modesel;
-void func_80109290_modesel(omObjData *);
-typedef struct ModeselCamMove {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ Vec from;
-} ModeselCamMove; // sizeof 0x1C
-extern ModeselCamMove D_80110C10_modesel;
 typedef struct ModeselSprite {
     /* 0x00 */ s16 id;
 } ModeselSprite; // sizeof 0x02
 
-extern ModeselSprite D_8010FE10_modesel[];
-extern u8 D_8010F2A0_modesel[];
-extern u8 D_8010F2B0_modesel[];
-extern s16 D_80110990_modesel;
-extern u16 D_80110992_modesel;
+extern ModeselSprite modesel_SprResTbl[];
+extern s16 modesel_BackSprRes;
+extern u16 modesel_BackSpr;
 typedef struct UnkModeSel1 {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ char unk_02[2];
@@ -74,13 +42,6 @@ typedef struct UnkModeSel2 {
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ char unk_08[4];
 } UnkModeSel2; // sizeof 0xC
-typedef struct UnkModeSel3 {
-    /* 0x00 */ union {
-        s32 i;
-        f32 f;
-    } unk_00; // s32 flag or f32 rotation
-    /* 0x04 */ char unk_04[0x18];
-} UnkModeSel3; // sizeof 0x1C
 typedef struct UnkModeSel4 {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
@@ -89,24 +50,21 @@ typedef struct UnkModeSel4 {
     /* 0x1C */ Vec rot;
     /* 0x28 */ char unk_28[4];
 } UnkModeSel4; // sizeof 0x2C
-extern UnkModeSel1 D_8010F710_modesel[];
-extern UnkModeSel2 D_80110998_modesel[];
-extern UnkModeSel3 D_80110B30_modesel[];
-extern UnkModeSel4 D_8010FE90_modesel[];
-void func_80105F84_modesel(s32);
-void func_80105FB4_modesel(s32);
-void func_80105F20_modesel(s32);
-void func_801059D0_modesel(void);
-void func_80107CB0_modesel(void);
+extern UnkModeSel1 modesel_SprTbl[];
+extern UnkModeSel2 modesel_WinTbl[];
+extern UnkModeSel4 modesel_ModelTbl[];
+void modesel_SprDispOnExec(s32);
+void modesel_SprDispOffExec(s32);
+void modesel_SprFree(s32);
 void Hu3DCamDetach(s32);
-void func_80105C7C_modesel(void);
-void func_80106234_modesel(void);
-void func_801074AC_modesel(void);
-void func_80105DD0_modesel(s32, s32);
-void func_8010601C_modesel(s32, s32, s32);
-void func_80106194_modesel(s32, u16);
-void func_80105E38_modesel(s32);
-void func_80105D78_modesel(s32);
+void modesel_SprTblInit(void);
+void modesel_ModelTblInit(void);
+void modesel_WinTblInit(void);
+void modesel_SprCreate(s32, s32);
+void modesel_SprPosSet(s32, s32, s32);
+void modesel_SprPriSet(s32, u16);
+void modesel_SprKill(s32);
+void modesel_SprResKill(s32);
 void espDispOn(u16);
 void espDispOff(u16);
 void espTPLvlSet(u16, s16);
@@ -127,338 +85,325 @@ void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 void Hu3DMotionSpeedSet(s16, f32);
 void espAnimTypeSet(u16, s32);
 void espAnimFrameSet(u16, s32, s32);
-void func_801063A4_modesel(s32);
-void func_8010E000_modesel(s32, s32 *, s32 *);
-void func_8010E558_modesel(s32);
-extern s32 D_80110DEC_modesel;
-void func_8010ECAC_modesel(omObjData *);
-extern Vec D_80110BE8_modesel[3];
-void func_80109FCC_modesel(omObjData *);
-void func_8010A420_modesel(omObjData *);
+void modesel_ModelKill(s32);
+extern Vec modesel_CameraVecs[3];
 s32 func_800465D0_main(void);
-extern f32 D_8010F2BC_modesel;
-extern f32 D_8010F2C0_modesel;
-extern f32 D_8010F2C4_modesel;
-void func_80108A94_modesel(s32);
-s32 func_80108AE0_modesel(Vec *, Vec *, Vec *);
-typedef struct ModeselObj18 {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ char unk_04[0x14];
-} ModeselObj18; // sizeof 0x18
-extern ModeselObj18 D_80110C70_modesel[];
-typedef struct ModeselObjC {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ char unk_04[8];
-} ModeselObjC; // sizeof 0xC
-extern ModeselObjC D_80110CF8_modesel[];
-void func_8010B790_modesel(s32, f32, f32, f32, f32);
-void func_8010B824_modesel(s32);
-void func_80107CEC_modesel(void);
-extern Process *D_80110BDC_modesel;
-typedef struct ModeselCam {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s32 unk8;
-    /* 0x0C */ Vec pos;
-    /* 0x18 */ Vec target;
-    /* 0x24 */ Vec up;
-} ModeselCam;
-extern ModeselCam D_80110C38_modesel;
-void func_8010AC3C_modesel(void);
-void func_8010ACA8_modesel(omObjData *);
-void func_801074F0_modesel(s32);
+void modesel_CameraUpdate(s32);
+s32 modesel_CameraModelGet(Vec *, Vec *, Vec *);
+void modesel_WinKill(s32);
 s32 GMesStrConvertCall(void *, void *);
-typedef struct ModeselEntry18 {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ char unk0C[0xC];
-} ModeselEntry18; // sizeof 0x18
-extern ModeselEntry18 D_80110C68_modesel[3];
-typedef struct ModeselEntryC {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-} ModeselEntryC; // sizeof 0xC
-extern ModeselEntryC D_80110CF0_modesel[21];
-void func_8010A674_modesel(omObjData *);
-extern Vec D_80110CB0_modesel;
-extern f32 D_80110CD4_modesel;
-void func_8010ADC8_modesel(omObjData *);
-extern Vec D_80110CD8_modesel[2];
-extern Vec D_80110CE4_modesel;
 typedef struct ModeselModelSlot {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ s16 unk_02;
     /* 0x04 */ char unk_04[0x28];
 } ModeselModelSlot; // sizeof 0x2C
-void func_8010AAC0_modesel(omObjData *);
-extern Vec D_80110CBC_modesel;
-void func_8010A84C_modesel(omObjData *);
-extern Vec D_8010F3B0_modesel;
-extern Vec D_8010F3BC_modesel;
-extern Vec D_8010F3C8_modesel;
 extern s8 D_800D2132_main;
 void Hu3DFrameStepSet(f32);
 
-void func_80105C50_modesel(void) {
-    func_80105C7C_modesel();
-    func_80106234_modesel();
-    func_801074AC_modesel();
+// Clear the sprite, model and window tables.
+void modesel_LibInit(void) {
+    modesel_SprTblInit();
+    modesel_ModelTblInit();
+    modesel_WinTblInit();
 }
 
-void func_80105C7C_modesel(void) {
+// Clear the sprite table.
+void modesel_SprTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        D_8010FE10_modesel[i].id = -1;
-        D_8010F710_modesel[i].unk_00 = -1;
-        D_8010F710_modesel[i].x = D_8010F710_modesel[i].y = 0;
-        D_8010F710_modesel[i].scaleX = D_8010F710_modesel[i].scaleY = 0.0f;
-        D_8010F710_modesel[i].unk_14 = 0.0f;
-        D_8010F710_modesel[i].unk_18 = 0xFF;
+        modesel_SprResTbl[i].id = -1;
+        modesel_SprTbl[i].unk_00 = -1;
+        modesel_SprTbl[i].x = modesel_SprTbl[i].y = 0;
+        modesel_SprTbl[i].scaleX = modesel_SprTbl[i].scaleY = 0.0f;
+        modesel_SprTbl[i].unk_14 = 0.0f;
+        modesel_SprTbl[i].unk_18 = 0xFF;
     }
 }
 
-s16 func_80105D10_modesel(s32 arg0) {
-    return D_8010FE10_modesel[arg0].id;
+// Get the loaded sprite resource of a slot.
+s16 modesel_SprResIdGet(s32 arg0) {
+    return modesel_SprResTbl[arg0].id;
 }
 
-s16 func_80105D24_modesel(s32 arg0) {
-    return D_8010F710_modesel[arg0].unk_00;
+// Get the sprite of a slot.
+s16 modesel_SprIdGet(s32 arg0) {
+    return modesel_SprTbl[arg0].unk_00;
 }
 
-void func_80105D40_modesel(s32 arg0, s32 arg1) {
-    D_8010FE10_modesel[arg0].id = espFileLoad(arg1);
+// Load a sprite file into a resource slot.
+void modesel_SprResLoad(s32 arg0, s32 arg1) {
+    modesel_SprResTbl[arg0].id = espFileLoad(arg1);
 }
 
-void func_80105D78_modesel(s32 index) {
-    if (D_8010FE10_modesel[index].id != -1) {
-        HuSprKill(D_8010FE10_modesel[index].id);
+// Free a sprite resource slot.
+void modesel_SprResKill(s32 index) {
+    if (modesel_SprResTbl[index].id != -1) {
+        HuSprKill(modesel_SprResTbl[index].id);
     }
-    D_8010FE10_modesel[index].id = -1;
+    modesel_SprResTbl[index].id = -1;
 }
 
-void func_80105DD0_modesel(s32 index, s32 sprite) {
-    D_8010F710_modesel[index].unk_00 = InitEspriteSlot(D_8010FE10_modesel[(s16)sprite].id, 0, 0);
-    func_8010601C_modesel(index, 160, 120);
+// Create a sprite from a resource slot, at the screen center.
+void modesel_SprCreate(s32 index, s32 sprite) {
+    modesel_SprTbl[index].unk_00 = InitEspriteSlot(modesel_SprResTbl[(s16)sprite].id, 0, 0);
+    modesel_SprPosSet(index, 160, 120);
 }
 
-void func_80105E38_modesel(s32 index) {
-    if (D_8010F710_modesel[index].unk_00 != -1) {
-        espKill(D_8010F710_modesel[index].unk_00);
+// Delete the sprite of a slot.
+void modesel_SprKill(s32 index) {
+    if (modesel_SprTbl[index].unk_00 != -1) {
+        espKill(modesel_SprTbl[index].unk_00);
     }
-    D_8010F710_modesel[index].unk_00 = -1;
+    modesel_SprTbl[index].unk_00 = -1;
 }
 
-void func_80105EA8_modesel(s32 arg0, s32 arg1) {
-    func_80105D40_modesel(arg0, arg1);
-    func_80105DD0_modesel(arg0, (s16)arg0);
+// Load a sprite file and create its sprite.
+void modesel_SprLoadCreate(s32 arg0, s32 arg1) {
+    modesel_SprResLoad(arg0, arg1);
+    modesel_SprCreate(arg0, (s16)arg0);
 }
 
-void func_80105EDC_modesel(s32 index, s32 arg1) {
-    func_80105EA8_modesel(index, arg1);
-    espAttrSet(D_8010F710_modesel[index].unk_00, 0x4000);
+// Load and create a sprite and set attribute 0x4000.
+void modesel_SprLoadCreateAttr(s32 index, s32 arg1) {
+    modesel_SprLoadCreate(index, arg1);
+    espAttrSet(modesel_SprTbl[index].unk_00, 0x4000);
 }
 
-void func_80105F20_modesel(s32 arg0) {
-    func_80105E38_modesel(arg0);
-    func_80105D78_modesel(arg0);
+// Delete a sprite and free its file.
+void modesel_SprFree(s32 arg0) {
+    modesel_SprKill(arg0);
+    modesel_SprResKill(arg0);
 }
 
-void func_80105F4C_modesel(void) {
+// Delete every sprite and free its file.
+void modesel_SprFreeAll(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        func_80105F20_modesel(i);
+        modesel_SprFree(i);
     }
 }
 
-void func_80105F84_modesel(s32 arg0) {
-    espDispOn(D_8010F710_modesel[arg0].unk_00);
+// Show the sprite of a slot.
+void modesel_SprDispOnExec(s32 arg0) {
+    espDispOn(modesel_SprTbl[arg0].unk_00);
 }
 
-void func_80105FB4_modesel(s32 arg0) {
-    espDispOff(D_8010F710_modesel[arg0].unk_00);
+// Hide the sprite of a slot.
+void modesel_SprDispOffExec(s32 arg0) {
+    espDispOff(modesel_SprTbl[arg0].unk_00);
 }
 
-void func_80105FE4_modesel(s32 arg0) {
-    func_80105F84_modesel(arg0);
+// Show a sprite.
+void modesel_SprDispOn(s32 arg0) {
+    modesel_SprDispOnExec(arg0);
 }
 
-void func_80106000_modesel(s32 arg0) {
-    func_80105FB4_modesel(arg0);
+// Hide a sprite.
+void modesel_SprDispOff(s32 arg0) {
+    modesel_SprDispOffExec(arg0);
 }
 
-void func_8010601C_modesel(s32 arg0, s32 x, s32 y) {
-    D_8010F710_modesel[arg0].x = x;
-    D_8010F710_modesel[arg0].y = y;
-    espPosSet(D_8010F710_modesel[arg0].unk_00, x, y);
+// Move a sprite.
+void modesel_SprPosSet(s32 arg0, s32 x, s32 y) {
+    modesel_SprTbl[arg0].x = x;
+    modesel_SprTbl[arg0].y = y;
+    espPosSet(modesel_SprTbl[arg0].unk_00, x, y);
 }
 
-void func_80106074_modesel(s32 arg0, s32 *x, s32 *y) {
-    *x = D_8010F710_modesel[arg0].x;
-    *y = D_8010F710_modesel[arg0].y;
+// Get the position of a sprite.
+void modesel_SprPosGet(s32 arg0, s32 *x, s32 *y) {
+    *x = modesel_SprTbl[arg0].x;
+    *y = modesel_SprTbl[arg0].y;
 }
 
-void func_801060A4_modesel(s32 arg0, f32 x, f32 y) {
-    D_8010F710_modesel[arg0].scaleX = x;
-    D_8010F710_modesel[arg0].scaleY = y;
-    espScaleSet(D_8010F710_modesel[arg0].unk_00, x, y);
+// Set the size of a sprite.
+void modesel_SprScaleSet(s32 arg0, f32 x, f32 y) {
+    modesel_SprTbl[arg0].scaleX = x;
+    modesel_SprTbl[arg0].scaleY = y;
+    espScaleSet(modesel_SprTbl[arg0].unk_00, x, y);
 }
 
-void func_801060F4_modesel(s32 arg0, u16 arg1) {
-    espTPLvlSet(D_8010F710_modesel[arg0].unk_00, arg1);
+// Set how solid a sprite is.
+void modesel_SprTPLvlSet(s32 arg0, u16 arg1) {
+    espTPLvlSet(modesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_8010612C_modesel(s32 arg0, u16 arg1) {
-    espAttrSet(D_8010F710_modesel[arg0].unk_00, arg1);
+// Set attribute bits of a sprite.
+void modesel_SprAttrSet(s32 arg0, u16 arg1) {
+    espAttrSet(modesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_80106160_modesel(s32 arg0, u16 arg1) {
-    espAttrReset(D_8010F710_modesel[arg0].unk_00, arg1);
+// Clear attribute bits of a sprite.
+void modesel_SprAttrReset(s32 arg0, u16 arg1) {
+    espAttrReset(modesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_80106194_modesel(s32 arg0, u16 arg1) {
-    espPriSet(D_8010F710_modesel[arg0].unk_00, arg1);
+// Set the draw priority of a sprite.
+void modesel_SprPriSet(s32 arg0, u16 arg1) {
+    espPriSet(modesel_SprTbl[arg0].unk_00, arg1);
 }
 
-void func_801061C8_modesel(s32 arg0, u16 arg1, u16 arg2) {
-    espAnimTypeSet(D_8010F710_modesel[arg0].unk_00, 1);
-    espAnimFrameSet(D_8010F710_modesel[arg0].unk_00, arg1, arg2);
+// Set the animation and frame of a sprite.
+void modesel_SprBankSet(s32 arg0, u16 arg1, u16 arg2) {
+    espAnimTypeSet(modesel_SprTbl[arg0].unk_00, 1);
+    espAnimFrameSet(modesel_SprTbl[arg0].unk_00, arg1, arg2);
 }
 
-void func_80106234_modesel(void) {
+// Clear the model table.
+void modesel_ModelTblInit(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        D_8010FE90_modesel[i].unk_00 = -1;
-        D_8010FE90_modesel[i].unk_02 = -1;
+        modesel_ModelTbl[i].unk_00 = -1;
+        modesel_ModelTbl[i].unk_02 = -1;
     }
 }
 
-void func_80106280_modesel(s32 arg0, s32 arg1, s32 arg2) {
+// Load a model into a slot and reset its position.
+void modesel_ModelCreate(s32 arg0, s32 arg1, s32 arg2) {
     s16 model = ModelRead3(arg1, arg2);
 
-    D_8010FE90_modesel[arg0].unk_00 = model;
+    modesel_ModelTbl[arg0].unk_00 = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
 }
 
-void func_8010631C_modesel(s32 index, s32 dataNum, s32 motion) {
+// Load a motion into a slot.
+void modesel_MotionCreate(s32 index, s32 dataNum, s32 motion) {
     void *data;
 
     if (motion == -1) {
         motion = 0x6AD;
     }
     data = DataRead(dataNum);
-    D_8010FE90_modesel[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
+    modesel_ModelTbl[index].unk_02 = Hu3DMotionCreate(data, (s16)motion);
     DataClose(data);
 }
 
-void func_801063A4_modesel(s32 i) {
-    if (D_8010FE90_modesel[i].unk_00 != -1) {
-        Hu3DModelKill(D_8010FE90_modesel[i].unk_00);
-        D_8010FE90_modesel[i].unk_00 = -1;
+// Free the model and motion of a slot.
+void modesel_ModelKill(s32 i) {
+    if (modesel_ModelTbl[i].unk_00 != -1) {
+        Hu3DModelKill(modesel_ModelTbl[i].unk_00);
+        modesel_ModelTbl[i].unk_00 = -1;
     }
-    if (D_8010FE90_modesel[i].unk_02 != -1) {
-        Hu3DMotionKill(D_8010FE90_modesel[i].unk_02);
-        D_8010FE90_modesel[i].unk_02 = -1;
+    if (modesel_ModelTbl[i].unk_02 != -1) {
+        Hu3DMotionKill(modesel_ModelTbl[i].unk_02);
+        modesel_ModelTbl[i].unk_02 = -1;
     }
 }
 
-void func_80106454_modesel(void) {
+// Free every model and motion.
+void modesel_ModelKillAll(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        func_801063A4_modesel(i);
+        modesel_ModelKill(i);
     }
 }
 
-s16 func_8010648C_modesel(s32 arg0) {
-    return D_8010FE90_modesel[arg0].unk_00;
+// Get the model of a slot.
+s16 modesel_ModelIdGet(s32 arg0) {
+    return modesel_ModelTbl[arg0].unk_00;
 }
 
-s16 func_801064B0_modesel(s32 arg0) {
-    return D_8010FE90_modesel[arg0].unk_02;
+// Get the motion of a slot.
+s16 modesel_MotionIdGet(s32 arg0) {
+    return modesel_ModelTbl[arg0].unk_02;
 }
 
-void func_801064D4_modesel(s32 arg0, f32 x, f32 y, f32 z) {
-    D_8010FE90_modesel[arg0].rot.x = x;
-    D_8010FE90_modesel[arg0].rot.y = y;
-    D_8010FE90_modesel[arg0].rot.z = z;
-    Hu3DModelRotSet(D_8010FE90_modesel[arg0].unk_00, x, y, z);
+// Turn a model.
+void modesel_ModelRotSet(s32 arg0, f32 x, f32 y, f32 z) {
+    modesel_ModelTbl[arg0].rot.x = x;
+    modesel_ModelTbl[arg0].rot.y = y;
+    modesel_ModelTbl[arg0].rot.z = z;
+    Hu3DModelRotSet(modesel_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_8010653C_modesel(s32 arg0, f32 x, f32 y, f32 z) {
-    D_8010FE90_modesel[arg0].pos[0] = x;
-    D_8010FE90_modesel[arg0].pos[1] = y;
-    D_8010FE90_modesel[arg0].pos[2] = z;
-    Hu3DModelPosSet(D_8010FE90_modesel[arg0].unk_00, x, y, z);
+// Move a model.
+void modesel_ModelPosSet(s32 arg0, f32 x, f32 y, f32 z) {
+    modesel_ModelTbl[arg0].pos[0] = x;
+    modesel_ModelTbl[arg0].pos[1] = y;
+    modesel_ModelTbl[arg0].pos[2] = z;
+    Hu3DModelPosSet(modesel_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_801065B0_modesel(s32 arg0, f32 x, f32 y, f32 z) {
-    D_8010FE90_modesel[arg0].scale.x = x;
-    D_8010FE90_modesel[arg0].scale.y = y;
-    D_8010FE90_modesel[arg0].scale.z = z;
-    Hu3DModelScaleSet(D_8010FE90_modesel[arg0].unk_00, x, y, z);
+// Set the size of a model.
+void modesel_ModelScaleSet(s32 arg0, f32 x, f32 y, f32 z) {
+    modesel_ModelTbl[arg0].scale.x = x;
+    modesel_ModelTbl[arg0].scale.y = y;
+    modesel_ModelTbl[arg0].scale.z = z;
+    Hu3DModelScaleSet(modesel_ModelTbl[arg0].unk_00, x, y, z);
 }
 
-void func_80106618_modesel(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_8010FE90_modesel[arg0].pos[0];
-    *y = D_8010FE90_modesel[arg0].pos[1];
-    *z = D_8010FE90_modesel[arg0].pos[2];
+// Get the position of a model.
+void modesel_ModelPosGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = modesel_ModelTbl[arg0].pos[0];
+    *y = modesel_ModelTbl[arg0].pos[1];
+    *z = modesel_ModelTbl[arg0].pos[2];
 }
 
-void func_8010666C_modesel(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_8010FE90_modesel[arg0].rot.x;
-    *y = D_8010FE90_modesel[arg0].rot.y;
-    *z = D_8010FE90_modesel[arg0].rot.z;
+// Get the rotation of a model.
+void modesel_ModelRotGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = modesel_ModelTbl[arg0].rot.x;
+    *y = modesel_ModelTbl[arg0].rot.y;
+    *z = modesel_ModelTbl[arg0].rot.z;
 }
 
-void func_801066B4_modesel(s32 arg0, f32 *x, f32 *y, f32 *z) {
-    *x = D_8010FE90_modesel[arg0].scale.x;
-    *y = D_8010FE90_modesel[arg0].scale.y;
-    *z = D_8010FE90_modesel[arg0].scale.z;
+// Get the size of a model.
+void modesel_ModelScaleGet(s32 arg0, f32 *x, f32 *y, f32 *z) {
+    *x = modesel_ModelTbl[arg0].scale.x;
+    *y = modesel_ModelTbl[arg0].scale.y;
+    *z = modesel_ModelTbl[arg0].scale.z;
 }
 
-void func_801066FC_modesel(s32 arg0) {
-    Hu3DModelAttrChange(D_8010FE90_modesel[arg0].unk_00, 4, 4);
+// Show a model.
+void modesel_ModelDispOn(s32 arg0) {
+    Hu3DModelAttrChange(modesel_ModelTbl[arg0].unk_00, 4, 4);
 }
 
-void func_8010673C_modesel(s32 arg0) {
-    Hu3DModelAttrChange(D_8010FE90_modesel[arg0].unk_00, 4, 0);
+// Hide a model.
+void modesel_ModelDispOff(s32 arg0) {
+    Hu3DModelAttrChange(modesel_ModelTbl[arg0].unk_00, 4, 0);
 }
 
-void func_8010677C_modesel(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(D_8010FE90_modesel[arg0].unk_00, -1, arg1);
+// Set the playback attribute of a model's motion.
+void modesel_ModelAttrSet(s32 arg0, s16 arg1) {
+    Hu3DMotionAttrChange(modesel_ModelTbl[arg0].unk_00, -1, arg1);
 }
 
-void func_801067C0_modesel(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
-    Hu3DMotionShiftSet(D_8010FE90_modesel[arg0].unk_00, D_8010FE90_modesel[motion].unk_02, arg2, arg3, arg4);
+// Blend a model into another motion.
+void modesel_ModelMotionShift(s32 arg0, s32 motion, s16 arg2, s16 arg3, s16 arg4) {
+    Hu3DMotionShiftSet(modesel_ModelTbl[arg0].unk_00, modesel_ModelTbl[motion].unk_02, arg2, arg3, arg4);
 }
 
-void func_80106830_modesel(s32 arg0, s16 arg1) {
-    Hu3DMotionAttrChange(D_8010FE90_modesel[arg0].unk_00, arg1, 0);
+// Start a motion on a model.
+void modesel_ModelMotionSet(s32 arg0, s16 arg1) {
+    Hu3DMotionAttrChange(modesel_ModelTbl[arg0].unk_00, arg1, 0);
 }
 
-void func_80106874_modesel(s32 arg0, f32 speed) {
-    Hu3DMotionSpeedSet(D_8010FE90_modesel[arg0].unk_00, speed);
+// Set the motion speed of a model.
+void modesel_ModelMotionSpeedSet(s32 arg0, f32 speed) {
+    Hu3DMotionSpeedSet(modesel_ModelTbl[arg0].unk_00, speed);
 }
 
-void func_801068AC_modesel(s32 index, u32 frame) {
-    Hu3DMotionTimeSet(D_8010FE90_modesel[index].unk_00, frame);
+// Jump to a frame of a model's motion.
+void modesel_ModelMotionTimeSet(s32 index, u32 frame) {
+    Hu3DMotionTimeSet(modesel_ModelTbl[index].unk_00, frame);
 }
 
-void func_80106910_modesel(s32 index) {
-    while (HmfModelData[D_8010FE90_modesel[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[D_8010FE90_modesel[index].unk_00].unk02].unk02) {
+// Wait for a model's motion to end.
+void modesel_ModelMotionWait(s32 index) {
+    while (HmfModelData[modesel_ModelTbl[index].unk_00].unk40 != D_800CCF58_main[HmfModelData[modesel_ModelTbl[index].unk_00].unk02].unk02) {
         HuPrcVSleep();
     }
 }
 
-s32 func_801069B0_modesel(s32 index) {
-    s16 model = D_8010FE90_modesel[index].unk_00;
+// Return whether a model's motion has ended.
+s32 modesel_ModelMotionEndCheck(s32 index) {
+    s16 model = modesel_ModelTbl[index].unk_00;
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02) {
         return 1;
@@ -466,27 +411,31 @@ s32 func_801069B0_modesel(s32 index) {
     return 0;
 }
 
-void func_80106A38_modesel(s32 index, s32 motion, s16 attr) {
-    s16 model = func_8010648C_modesel(index);
-    s16 motionId = func_801064B0_modesel(motion);
+// Change the motion of a model.
+void modesel_ModelMotionChange(s32 index, s32 motion, s16 attr) {
+    s16 model = modesel_ModelIdGet(index);
+    s16 motionId = modesel_MotionIdGet(motion);
 
     Hu3DMotionSet(model, motionId);
     Hu3DMotionAttrChange(model, -1, attr);
 }
 
-void func_80106AA8_modesel(s32 fileId) {
-    D_80110990_modesel = espFileLoad(fileId);
-    D_80110992_modesel = InitEspriteSlot(D_80110990_modesel, 0, 0);
-    espAttrSet(D_80110992_modesel, 0x4000);
-    espPosSet(D_80110992_modesel, 160, 120);
+// Show a full screen background picture.
+void modesel_BackCreate(s32 fileId) {
+    modesel_BackSprRes = espFileLoad(fileId);
+    modesel_BackSpr = InitEspriteSlot(modesel_BackSprRes, 0, 0);
+    espAttrSet(modesel_BackSpr, 0x4000);
+    espPosSet(modesel_BackSpr, 160, 120);
 }
 
-void func_80106B0C_modesel(void) {
-    espKill(D_80110992_modesel);
-    HuSprKill(D_80110990_modesel);
+// Remove the background picture.
+void modesel_BackKill(void) {
+    espKill(modesel_BackSpr);
+    HuSprKill(modesel_BackSprRes);
 }
 
-void *func_80106B38_modesel(void *data) {
+// Copy a message out of the message data if it is a message number.
+void *modesel_MesDup(void *data) {
     u8 buf[0x100];
     s32 size;
     void *copy;
@@ -500,54 +449,56 @@ void *func_80106B38_modesel(void *data) {
     return data;
 }
 
-s16 func_80106DEC_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_80106F38_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_801070A0_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-s16 func_80107248_modesel(s32 arg0, s16 arg1, s16 arg2);
-s16 func_80107314_modesel(s32 arg0, s16 arg1, s16 arg2);
-s16 func_801073E0_modesel(s32 arg0, s16 arg1, s16 arg2);
+s16 modesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 modesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 modesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+s16 modesel_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2);
+s16 modesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
+s16 modesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
 typedef s16 (*ModeselDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*ModeselDraw4)(u32, s16, s16, s16);
-void func_80106BA0_modesel(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
+// Create a window of one of several types with its text.
+void modesel_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
     u32 ptr;
     s16 id;
 
     switch (type) {
         case 1:
-            ptr = func_80106B38_modesel(data);
-            id = ((ModeselDraw6)func_80106F38_modesel)(ptr, x, y, w, h, type);
+            ptr = modesel_MesDup(data);
+            id = ((ModeselDraw6)modesel_WinType1Create)(ptr, x, y, w, h, type);
             break;
         case 2:
-            ptr = func_80106B38_modesel(data);
-            id = ((ModeselDraw6)func_801070A0_modesel)(ptr, x, y, w, h, type);
+            ptr = modesel_MesDup(data);
+            id = ((ModeselDraw6)modesel_WinType2Create)(ptr, x, y, w, h, type);
             break;
         case 3:
-            ptr = func_80106B38_modesel(data);
-            id = ((ModeselDraw4)func_80107248_modesel)(ptr, x, y, type);
+            ptr = modesel_MesDup(data);
+            id = ((ModeselDraw4)modesel_WinHelpCreate)(ptr, x, y, type);
             break;
         case 4:
             do {
-                ptr = func_80106B38_modesel(data);
-                id = ((ModeselDraw4)func_80107314_modesel)(ptr, x, y, type);
+                ptr = modesel_MesDup(data);
+                id = ((ModeselDraw4)modesel_WinHelpCreateB)(ptr, x, y, type);
             } while (0);
             break;
         case 5:
-            ptr = func_80106B38_modesel(data);
-            id = ((ModeselDraw4)func_801073E0_modesel)(ptr, x, y, type);
+            ptr = modesel_MesDup(data);
+            id = ((ModeselDraw4)modesel_WinChoiceCreate)(ptr, x, y, type);
             break;
         case 0:
         default:
-            ptr = func_80106B38_modesel(data);
-            id = ((ModeselDraw6)func_80106DEC_modesel)(ptr, x, y, w, h, type);
+            ptr = modesel_MesDup(data);
+            id = ((ModeselDraw6)modesel_WinType0Create)(ptr, x, y, w, h, type);
             break;
     }
     if (ptr > 0x80000000) {
-        D_80110998_modesel[idx].unk_04 = ptr;
+        modesel_WinTbl[idx].unk_04 = ptr;
     }
-    D_80110998_modesel[idx].unk_00 = id;
+    modesel_WinTbl[idx].unk_00 = id;
 }
 
-s16 func_80106DEC_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window.
+s16 modesel_WinType0Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -568,7 +519,8 @@ s16 func_80106DEC_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_80106F38_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the second style.
+s16 modesel_WinType1Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)4);
@@ -590,7 +542,8 @@ s16 func_80106F38_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_801070A0_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+// Create a message window of the third style.
+s16 modesel_WinType2Create(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     s16 temp_v0;
 
     temp_v0 = HuWinCreate(arg1, arg2, arg3, arg4, 0, (s16)8);
@@ -614,7 +567,8 @@ s16 func_801070A0_modesel(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     return temp_v0;
 }
 
-s16 func_80107248_modesel(s32 arg0, s16 arg1, s16 arg2) {
+// Create a help window with colored button icons.
+s16 modesel_WinHelpCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -627,7 +581,8 @@ s16 func_80107248_modesel(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_80107314_modesel(s32 arg0, s16 arg1, s16 arg2) {
+// Create a second style of help window.
+s16 modesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x14);
@@ -640,7 +595,8 @@ s16 func_80107314_modesel(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-s16 func_801073E0_modesel(s32 arg0, s16 arg1, s16 arg2) {
+// Create a window with choices.
+s16 modesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
     temp_v0 = HuWinStyledCreate((s32)arg1, (s32)arg2, 0x13);
@@ -653,99 +609,113 @@ s16 func_801073E0_modesel(s32 arg0, s16 arg1, s16 arg2) {
     return temp_v0;
 }
 
-void func_801074AC_modesel(void) {
+// Clear the window table.
+void modesel_WinTblInit(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        D_80110998_modesel[i].unk_00 = -1;
-        D_80110998_modesel[i].unk_04 = 0;
+        modesel_WinTbl[i].unk_00 = -1;
+        modesel_WinTbl[i].unk_04 = 0;
     }
 }
 
-void func_801074F0_modesel(s32 i) {
-    if (*(s32 *)D_80110998_modesel[i].unk_08 == 3) {
-        HuWinStyledClose(D_80110998_modesel[i].unk_00, 1);
-        HuWinStyledKill(D_80110998_modesel[i].unk_00);
+// Delete one window.
+void modesel_WinKill(s32 i) {
+    if (*(s32 *)modesel_WinTbl[i].unk_08 == 3) {
+        HuWinStyledClose(modesel_WinTbl[i].unk_00, 1);
+        HuWinStyledKill(modesel_WinTbl[i].unk_00);
     } else {
-        HuWinDispOff(D_80110998_modesel[i].unk_00);
-        HuWinKill(D_80110998_modesel[i].unk_00);
-        D_80110998_modesel[i].unk_00 = -1;
+        HuWinDispOff(modesel_WinTbl[i].unk_00);
+        HuWinKill(modesel_WinTbl[i].unk_00);
+        modesel_WinTbl[i].unk_00 = -1;
     }
-    if (D_80110998_modesel[i].unk_04 != 0) {
-        HuMemDelayedFree(D_80110998_modesel[i].unk_04);
-        D_80110998_modesel[i].unk_04 = 0;
+    if (modesel_WinTbl[i].unk_04 != 0) {
+        HuMemDelayedFree(modesel_WinTbl[i].unk_04);
+        modesel_WinTbl[i].unk_04 = 0;
     }
 }
 
-void func_801075D4_modesel(void) {
+// Delete every window.
+void modesel_WinKillAll(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (D_80110998_modesel[i].unk_00 != -1) {
-            func_801074F0_modesel(i);
+        if (modesel_WinTbl[i].unk_00 != -1) {
+            modesel_WinKill(i);
         }
     }
 }
 
-void func_80107638_modesel(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinScaleSet(D_80110998_modesel[arg0].unk_00, arg1, arg2);
+// Set the size of a window.
+void modesel_WinScaleSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinScaleSet(modesel_WinTbl[arg0].unk_00, arg1, arg2);
 }
 
-void func_80107668_modesel(s32 arg0, f32 arg1, f32 arg2) {
-    HuWinPosSet(D_80110998_modesel[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
+// Move a window.
+void modesel_WinPosSet(s32 arg0, f32 arg1, f32 arg2) {
+    HuWinPosSet(modesel_WinTbl[arg0].unk_00, (s16)(s32)arg1, (s16)(s32)arg2);
 }
 
-void func_801076D0_modesel(s32 arg0) {
-    HuWinDispOn(D_80110998_modesel[arg0].unk_00);
+// Show a window.
+void modesel_WinDispOn(s32 arg0) {
+    HuWinDispOn(modesel_WinTbl[arg0].unk_00);
 }
 
-void func_80107700_modesel(s32 arg0) {
-    HuWinDispOff(D_80110998_modesel[arg0].unk_00);
+// Hide a window.
+void modesel_WinDispOff(s32 arg0) {
+    HuWinDispOff(modesel_WinTbl[arg0].unk_00);
 }
 
-void func_80107730_modesel(s32 arg0, u32 arg1) {
+// Replace the text of a window.
+void modesel_WinMesSet(s32 arg0, u32 arg1) {
     u32 temp_v0;
 
-    HuWinMesClear(D_80110998_modesel[arg0].unk_00);
-    if (D_80110998_modesel[arg0].unk_04 != 0) {
-        HuMemDelayedFree(D_80110998_modesel[arg0].unk_04);
-        D_80110998_modesel[arg0].unk_04 = 0;
+    HuWinMesClear(modesel_WinTbl[arg0].unk_00);
+    if (modesel_WinTbl[arg0].unk_04 != 0) {
+        HuMemDelayedFree(modesel_WinTbl[arg0].unk_04);
+        modesel_WinTbl[arg0].unk_04 = 0;
     }
 
-    temp_v0 = func_80106B38_modesel(arg1);
+    temp_v0 = modesel_MesDup(arg1);
     // pointer check
     if (temp_v0 > 0x80000000U) {
-        D_80110998_modesel[arg0].unk_04 = temp_v0;
+        modesel_WinTbl[arg0].unk_04 = temp_v0;
     }
-    HuWinMesSet(D_80110998_modesel[arg0].unk_00, temp_v0, -1, -1);
+    HuWinMesSet(modesel_WinTbl[arg0].unk_00, temp_v0, -1, -1);
 }
 
-void func_801077FC_modesel(s32 arg0, s8 arg1, s32 arg2) {
-    HuWinInsertMesSetStrip(D_80110998_modesel[arg0].unk_00, arg2, arg1);
+// Set text that is inserted into a window's message.
+void modesel_WinMesInsert(s32 arg0, s8 arg1, s32 arg2) {
+    HuWinInsertMesSetStrip(modesel_WinTbl[arg0].unk_00, arg2, arg1);
 }
 
-s32 func_80107838_modesel(s32 arg0, s16 arg1, s32 arg2) {
-    return HuWinChoiceWait(D_80110998_modesel[arg0].unk_00, arg1, arg2);
+// Wait for and return the choice made in a window.
+s32 modesel_WinChoiceGet(s32 arg0, s16 arg1, s32 arg2) {
+    return HuWinChoiceWait(modesel_WinTbl[arg0].unk_00, arg1, arg2);
 }
 
-s16 func_80107870_modesel(s32 arg0) {
-    return D_80110998_modesel[arg0].unk_00;
+// Get the window of a slot.
+s16 modesel_WinIdGet(s32 arg0) {
+    return modesel_WinTbl[arg0].unk_00;
 }
 
-void func_8010788C_modesel(s32 index) {
-    while (HuWinStatGet(D_80110998_modesel[index].unk_00) != 0) {
+// Wait until a window has printed its text.
+void modesel_WinMesWait(s32 index) {
+    while (HuWinStatGet(modesel_WinTbl[index].unk_00) != 0) {
         HuPrcVSleep();
     }
 }
 
-void func_801078E0_modesel(s32 arg0) {
+// Wait until one of the given buttons is pressed.
+void modesel_PadWait(s32 arg0) {
     do {
         HuPrcVSleep();
     } while (!(arg0 & *D_800D5558_main));
 }
 
-void func_8010791C_modesel(s32 arg0, s16 arg1) {
-    HuWinPriSet(D_80110998_modesel[arg0].unk_00, arg1);
+// Set the attribute of a window.
+void modesel_WinAttrSet(s32 arg0, s16 arg1) {
+    HuWinPriSet(modesel_WinTbl[arg0].unk_00, arg1);
 }
 
 typedef struct ModeselDebugCam {
@@ -755,7 +725,8 @@ typedef struct ModeselDebugCam {
     /* 0x20 */ Vec up;
 } ModeselDebugCam;
 
-u16 func_80107954_modesel(s32 arg0) {
+// Debug: move a value or the camera with the controller and print it.
+u16 modesel_DebugAdjust(s32 arg0) {
     char buf[256];
     ModeselDebugCam *cam;
 
@@ -782,7 +753,8 @@ u16 func_80107954_modesel(s32 arg0) {
     return D_800D5558_main[0];
 }
 
-void func_80107B08_modesel(void) {
+// Give the connected controllers to the players.
+void modesel_PadAssign(void) {
     s16 i;
     s16 n;
     s16 c;
@@ -814,12 +786,13 @@ void func_80107B08_modesel(void) {
     }
 }
 
-void func_80107CB0_modesel(void) {
-    func_80105C50_modesel();
-    D_80110BDC_modesel = omAddPrcObj(func_80107CEC_modesel, 0x5000, 0x2000, 0);
+// Clear the menu tables and start the main process
+void modesel_Start(void) {
+    modesel_LibInit();
+    modesel_MainProcess = omAddPrcObj(modesel_MainProc, 0x5000, 0x2000, 0);
 }
 
-const u8 D_8010F454_modesel[] = { 0, 0, 0, 0 };
+const u8 modesel_EmptyMes[] = { 0, 0, 0, 0 };
 
 s16 MgStoryRankTotalGet(s16);
 void MgStoryNextGoto(void);
@@ -827,39 +800,16 @@ s32 func_800465E8_main(void);
 void func_800465F4_main(s32);
 void SLLoadBoard(void);
 void Hu3DCamAttach(s16, s32);
-void func_80109B74_modesel(void);
-void func_8010E7B4_modesel(void);
-void func_8010AF90_modesel(void);
-void func_8010E50C_modesel(void);
-void func_80108FC4_modesel(void);
-void func_8010E984_modesel(void);
-void func_8010EBF8_modesel(void);
-Process *func_8010B9C4_modesel(void);
-void func_8010EC40_modesel(void);
-omObjData *func_8010AA48_modesel(s32);
-omObjData *func_8010A9B8_modesel(s32);
-void func_80106BA0_modesel(s32, u32, s16, s16, s16, s16, s16);
-void func_8010788C_modesel(s32);
-void func_801077FC_modesel(s32, s8, s32);
-void func_80107730_modesel(s32, u32);
-s32 func_8010F204_modesel(s32);
-u32 func_8010BA70_modesel(void);
-void func_8010E790_modesel(Process *);
-void func_8010EBC4_modesel(void);
-void func_8010E5B8_modesel(void);
-void func_8010B6B0_modesel(void);
-void func_80107B08_modesel(void);
-void func_80109154_modesel(void);
-Process *func_8010899C_modesel(void);
-void func_80106910_modesel(s32);
-extern u16 D_8010F296_modesel;
-extern const u8 D_8010F454_modesel[];
-extern omObjData *D_80110BD0_modesel;
-extern s32 D_80110BD8_modesel;
-extern s16 D_80110BDA_modesel;
-extern Process *D_80110BE0_modesel;
+void modesel_WinCreate(s32, u32, s16, s16, s16, s16, s16);
+void modesel_WinMesWait(s32);
+void modesel_WinMesInsert(s32, s8, s32);
+void modesel_WinMesSet(s32, u32);
+void modesel_PadAssign(void);
+Process *modesel_CameraHoldStart(void);
+void modesel_ModelMotionWait(s32);
 
-void func_80107CEC_modesel(void) {
+// Run the mode select menu
+void modesel_MainProc(void) {
     s32 i;
     s32 ok;
     s32 sel;
@@ -872,63 +822,63 @@ void func_80107CEC_modesel(void) {
     s32 n;
     omOvlHisData *his;
 
-    D_80110BD8_modesel = 0;
+    modesel_MinigameMode = 0;
     for (i = 0; i < 6; i++) {
         if (MgStoryRankTotalGet(i) >= 0) {
-            D_80110BD8_modesel = i;
+            modesel_MinigameMode = i;
             break;
         }
     }
     if (_CheckFlag(0x21) != 0) {
-        D_80110BD8_modesel = 0;
+        modesel_MinigameMode = 0;
     } else if (_CheckFlag(0x22) != 0) {
-        D_80110BD8_modesel = 1;
+        modesel_MinigameMode = 1;
     } else if (_CheckFlag(0x23) != 0) {
-        D_80110BD8_modesel = 2;
+        modesel_MinigameMode = 2;
     } else if (_CheckFlag(0x24) != 0) {
-        D_80110BD8_modesel = 3;
+        modesel_MinigameMode = 3;
     } else if (_CheckFlag(0x25) != 0) {
-        D_80110BD8_modesel = 4;
+        modesel_MinigameMode = 4;
     } else if (_CheckFlag(0x26) != 0) {
-        D_80110BD8_modesel = 5;
+        modesel_MinigameMode = 5;
     }
     Hu3DBGColorSet(0, 0x40, 0x40);
     D_800CD280_main = 0;
-    func_80109B74_modesel();
-    func_8010E7B4_modesel();
-    func_8010AF90_modesel();
-    func_8010E50C_modesel();
-    func_80108FC4_modesel();
-    func_8010E984_modesel();
-    func_8010EBF8_modesel();
+    modesel_StarStateClear();
+    modesel_RecordRead();
+    modesel_ModelsCreate();
+    modesel_PulseStateClear();
+    modesel_CameraTurnClear();
+    modesel_PanelSprCreate();
+    modesel_PanelSprDispOn();
     if (GwStory.unk0 == 12 && func_800465D0_main() == 0) {
         HuAudSeqPlay(0x29);
     } else {
         HuAudSeqPlay(4);
     }
-    D_80110BE0_modesel = func_8010B9C4_modesel();
+    modesel_CameraModelProc = modesel_CameraModelStart();
     if (omovlevtno != 1) {
         if (omovlevtno == 2) {
             WipeColorSet(0xFF, 0xFF, 0xFF);
         }
         WipeCreateIn(11, 16);
-        model = func_8010648C_modesel(11);
+        model = modesel_ModelIdGet(11);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
         Hu3DCamAttach(model, 0);
         HuPrcSleep(16);
     } else {
         WipeColorSet(0xFF, 0xFF, 0xFF);
         WipeCreateIn(11, 16);
-        func_8010EC40_modesel();
+        modesel_PanelSprDispOff();
         HuPrcSleep(1);
-        func_801068AC_modesel(13, 0);
-        func_80106830_modesel(13, 1);
+        modesel_ModelMotionTimeSet(13, 0);
+        modesel_ModelMotionSet(13, 1);
         HuPrcSleep(15);
-        func_80106910_modesel(13);
-        model = func_8010648C_modesel(11);
+        modesel_ModelMotionWait(13);
+        model = modesel_ModelIdGet(11);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
         Hu3DCamAttach(model, 0);
-        func_8010EBF8_modesel();
+        modesel_PanelSprDispOn();
     }
     if (func_800465D0_main() == 1) {
         if (_CheckFlag(0x16) != 0) {
@@ -940,26 +890,26 @@ void func_80107CEC_modesel(void) {
     }
     if (_CheckFlag(flag) != 0) {
     show:
-        func_801068AC_modesel(5, 0);
-        func_80106830_modesel(5, 1);
-        func_80106910_modesel(5);
+        modesel_ModelMotionTimeSet(5, 0);
+        modesel_ModelMotionSet(5, 1);
+        modesel_ModelMotionWait(5);
     }
     if (GwStory.unk0 == 12 && func_800465D0_main() == 0) {
-        omDelPrcObj(D_80110BE0_modesel);
-        D_80110BE0_modesel = func_8010899C_modesel();
-        D_80110BD0_modesel = func_8010AA48_modesel(10);
+        omDelPrcObj(modesel_CameraModelProc);
+        modesel_CameraModelProc = modesel_CameraHoldStart();
+        modesel_GuideObj = modesel_GuideHoverStart(10);
     } else {
-        D_80110BD0_modesel = func_8010A9B8_modesel(10);
+        modesel_GuideObj = modesel_GuideArriveStart(10);
     }
-    func_8010673C_modesel(10);
+    modesel_ModelDispOff(10);
     HuPrcSleep(40);
-    func_801067C0_modesel(10, 0x13, 8, 8, 2);
+    modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
     HuAudFXPlay(0x159);
     if (func_800465D0_main() == 1) {
         if (func_800465E8_main() == 0) {
-            func_80106BA0_modesel(0, 0x3100, 0xA0, D_8010F296_modesel + 4, 0, 0, 3);
+            modesel_WinCreate(0, 0x3100, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
             HuPrcSleep(30);
-            func_8010788C_modesel(0);
+            modesel_WinMesWait(0);
             sel = -1;
             if (_CheckFlag(0x21) != 0) {
                 sel = 0;
@@ -981,34 +931,34 @@ void func_80107CEC_modesel(void) {
             _ClearFlag(0x25);
             _ClearFlag(0x26);
             if (sel != -1) {
-                func_80107730_modesel(0, 0x311A);
-                func_801077FC_modesel(0, 0, sel + 0x1C00);
-                func_8010788C_modesel(0);
+                modesel_WinMesSet(0, 0x311A);
+                modesel_WinMesInsert(0, 0, sel + 0x1C00);
+                modesel_WinMesWait(0);
                 ok = 1;
                 for (j = 0; j < 12; j++) {
                     ok &= -(GwStory.unk10[sel][j] >= 4);
                 }
                 ok &= -(GwStory.unk58[sel] >= 4);
                 if (ok) {
-                    func_80107730_modesel(0, 0x313B);
-                    func_8010788C_modesel(0);
-                    func_801074F0_modesel(0);
-                    func_80106BA0_modesel(0, (s32)D_8010F454_modesel, 0xA0, D_8010F296_modesel + 4, 0, 0, 3);
+                    modesel_WinMesSet(0, 0x313B);
+                    modesel_WinMesWait(0);
+                    modesel_WinKill(0);
+                    modesel_WinCreate(0, (s32)modesel_EmptyMes, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
                 }
             }
             func_800465F4_main(1);
-            func_80107730_modesel(0, 0x3101);
+            modesel_WinMesSet(0, 0x3101);
         } else {
-            func_80106BA0_modesel(0, 0x3101, 0xA0, D_8010F296_modesel + 4, 0, 0, 3);
+            modesel_WinCreate(0, 0x3101, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
         }
-        func_8010788C_modesel(0);
+        modesel_WinMesWait(0);
         HuPrcVSleep();
     } else {
         sel = -1;
         if (GwStory.unk0 == 12) {
-            func_80106BA0_modesel(0, 0x3136, 0xA0, D_8010F296_modesel + 4, 0, 0, 3);
-            func_8010788C_modesel(0);
-            func_80107730_modesel(0, 0x3119);
+            modesel_WinCreate(0, 0x3136, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
+            modesel_WinMesWait(0);
+            modesel_WinMesSet(0, 0x3119);
         } else {
             if (_CheckFlag(0x21) != 0) {
                 sel = 0;
@@ -1030,30 +980,30 @@ void func_80107CEC_modesel(void) {
             _ClearFlag(0x25);
             _ClearFlag(0x26);
             if (sel != -1) {
-                func_80106BA0_modesel(0, (s32)D_8010F454_modesel, 0xA0, D_8010F296_modesel + 4, 0, 0, 3);
-                func_80107730_modesel(0, 0x311A);
-                func_801077FC_modesel(0, 0, sel + 0x1C00);
-                func_8010788C_modesel(0);
+                modesel_WinCreate(0, (s32)modesel_EmptyMes, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
+                modesel_WinMesSet(0, 0x311A);
+                modesel_WinMesInsert(0, 0, sel + 0x1C00);
+                modesel_WinMesWait(0);
                 ok = 1;
                 for (j = 0; j < 12; j++) {
                     ok &= -(GwStory.unk10[sel][j] >= 4);
                 }
                 ok &= -(GwStory.unk58[sel] >= 4);
                 if (ok) {
-                    func_80107730_modesel(0, 0x313B);
-                    func_8010788C_modesel(0);
+                    modesel_WinMesSet(0, 0x313B);
+                    modesel_WinMesWait(0);
                 }
-                func_801074F0_modesel(0);
+                modesel_WinKill(0);
             }
-            n = func_8010F204_modesel(GwStory.unk0);
-            func_80106BA0_modesel(0, (s32)D_8010F454_modesel, 0xA0, D_8010F296_modesel + 4, 0, 0, 3);
-            func_801077FC_modesel(0, 0, n + 0x3127);
-            func_80107730_modesel(0, 0x3134);
+            n = modesel_DataTblGet(GwStory.unk0);
+            modesel_WinCreate(0, (s32)modesel_EmptyMes, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
+            modesel_WinMesInsert(0, 0, n + 0x3127);
+            modesel_WinMesSet(0, 0x3134);
         }
-        func_8010788C_modesel(0);
+        modesel_WinMesWait(0);
     }
-    func_801067C0_modesel(10, 0x14, 8, 8, 2);
-    mode = func_8010BA70_modesel();
+    modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
+    mode = modesel_ModeHelpShow();
     D_800CD280_main = 1;
     if (mode == 16) {
         WipeColorSet(0xFF, 0xFF, 0xFF);
@@ -1061,18 +1011,18 @@ void func_80107CEC_modesel(void) {
     WipeCreateOut(11, 20);
     HuAudSeqFadeOut(20);
     HuPrcSleep(20);
-    func_801074F0_modesel(0);
-    func_80109154_modesel();
-    func_8010E790_modesel(D_80110BE0_modesel);
-    func_8010EBC4_modesel();
-    func_8010E5B8_modesel();
-    func_8010B6B0_modesel();
-    omDelPrcObj(D_80110BDC_modesel);
+    modesel_WinKill(0);
+    modesel_CameraMoveStop();
+    modesel_CameraModelStop(modesel_CameraModelProc);
+    modesel_PanelSprKill();
+    modesel_PulseStopAll();
+    modesel_ModelsKill();
+    omDelPrcObj(modesel_MainProcess);
     HuWinAllKill();
     omOvlKill();
     switch (mode) {
         case 0:
-            omOvlCallEx(0x7C, D_80110BDA_modesel, 0x4000);
+            omOvlCallEx(0x7C, modesel_MinigameNo, 0x4000);
             omOvlHisChg(1, 0x77, 0, 0x91);
             break;
         case 1:
@@ -1122,7 +1072,7 @@ void func_80107CEC_modesel(void) {
                 omOvlCallEx(0x41, 0, 0x94);
                 omOvlHisChg(1, 0x77, 0, 0x91);
                 MgStoryNextGoto();
-                func_80107B08_modesel();
+                modesel_PadAssign();
             } else {
                 if (GwSystem.playMode & 1) {
                     omOvlCallEx(0x78, 2, 0x91);
@@ -1164,7 +1114,7 @@ void func_80107CEC_modesel(void) {
             omOvlCallEx(0x41, 0, 0x94);
             omOvlHisChg(1, 0x77, 0, 0x91);
             MgStoryNextGoto();
-            func_80107B08_modesel();
+            modesel_PadAssign();
             break;
         case 12:
             break;
@@ -1182,55 +1132,62 @@ void func_80107CEC_modesel(void) {
     }
 }
 
-void func_801088AC_modesel(void) {
-    Hu3DCamSetPerspective(0, D_8010F2BC_modesel, D_8010F2C0_modesel, D_8010F2C4_modesel);
+// Keep the camera following the camera model.
+void modesel_CameraProc(void) {
+    Hu3DCamSetPerspective(0, modesel_CameraFov, modesel_CameraNear, modesel_CameraFar);
     while (TRUE) {
-        func_80108A94_modesel(0);
+        modesel_CameraUpdate(0);
         HuPrcVSleep();
     }
 }
 
-void func_801088F8_modesel(void) {
+// Keep the camera at the stored position.
+void modesel_CameraHoldProc(void) {
     while (TRUE) {
-        func_80108F8C_modesel(&D_80110BE8_modesel[0], &D_80110BE8_modesel[1], &D_80110BE8_modesel[2]);
+        modesel_CameraApply(&modesel_CameraVecs[0], &modesel_CameraVecs[1], &modesel_CameraVecs[2]);
         HuPrcVSleep();
     }
 }
 
-void func_8010893C_modesel(Process *process) {
+// Copy the camera from the model once.
+void modesel_CameraSetOnce(Process *process) {
     Vec pos;
     Vec target;
     Vec up;
 
-    func_80108AE0_modesel(&pos, &target, &up);
-    func_80108F8C_modesel(&pos, &target, &up);
+    modesel_CameraModelGet(&pos, &target, &up);
+    modesel_CameraApply(&pos, &target, &up);
     omDelPrcObj(process);
 }
 
-Process *func_8010899C_modesel(void) {
-    func_80108AE0_modesel(&D_80110BE8_modesel[0], &D_80110BE8_modesel[1], &D_80110BE8_modesel[2]);
-    return omAddPrcObj(func_801088F8_modesel, 0x5000, 0x1800, 0);
+// Store the camera and start holding it there.
+Process *modesel_CameraHoldStart(void) {
+    modesel_CameraModelGet(&modesel_CameraVecs[0], &modesel_CameraVecs[1], &modesel_CameraVecs[2]);
+    return omAddPrcObj(modesel_CameraHoldProc, 0x5000, 0x1800, 0);
 }
 
-void func_801089DC_modesel(Vec *pos, Vec *target, Vec *up) {
-    HuVecCopy3F(pos, &D_80110BE8_modesel[0]);
-    HuVecCopy3F(target, &D_80110BE8_modesel[1]);
-    HuVecCopy3F(up, &D_80110BE8_modesel[2]);
+// Set the stored camera position.
+void modesel_CameraPosSet(Vec *pos, Vec *target, Vec *up) {
+    HuVecCopy3F(pos, &modesel_CameraVecs[0]);
+    HuVecCopy3F(target, &modesel_CameraVecs[1]);
+    HuVecCopy3F(up, &modesel_CameraVecs[2]);
 }
 
-void func_80108A34_modesel(Vec *pos, Vec *target, Vec *up) {
-    HuVecCopy3F(&D_80110BE8_modesel[0], pos);
-    HuVecCopy3F(&D_80110BE8_modesel[1], target);
-    HuVecCopy3F(&D_80110BE8_modesel[2], up);
+// Get the stored camera position.
+void modesel_CameraPosGet(Vec *pos, Vec *target, Vec *up) {
+    HuVecCopy3F(&modesel_CameraVecs[0], pos);
+    HuVecCopy3F(&modesel_CameraVecs[1], target);
+    HuVecCopy3F(&modesel_CameraVecs[2], up);
 }
 
-void func_80108A94_modesel(s32 arg0) {
+// Copy the camera from the model to the game camera.
+void modesel_CameraUpdate(s32 arg0) {
     Vec pos;
     Vec target;
     Vec up;
 
-    func_80108AE0_modesel(&pos, &target, &up);
-    func_80108F8C_modesel(&pos, &target, &up);
+    modesel_CameraModelGet(&pos, &target, &up);
+    modesel_CameraApply(&pos, &target, &up);
 }
 
 typedef struct ModeselUpCam {
@@ -1246,7 +1203,8 @@ typedef struct ModeselUpCam {
 #define MS_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-s32 func_80108AE0_modesel(Vec *pos, Vec *at, Vec *up) {
+// Read position, target and up direction from the camera model.
+s32 modesel_CameraModelGet(Vec *pos, Vec *at, Vec *up) {
     ModeselUpCam *cam;
     f32 dx;
     f32 dy;
@@ -1282,17 +1240,19 @@ s32 func_80108AE0_modesel(Vec *pos, Vec *at, Vec *up) {
     return 1;
 }
 
-void func_80108F8C_modesel(Vec *arg0, Vec *arg1, Vec *arg2) {
+// Apply a position, target and up direction to the game camera.
+void modesel_CameraApply(Vec *arg0, Vec *arg1, Vec *arg2) {
     Hu3DCamSetPositionOrientation(0, arg0, arg1, arg2);
     Hu3DCamUpdateMtx(0);
 }
 
-void func_80108FC4_modesel(void) {
-    D_80110C10_modesel.obj = NULL;
+// Forget the camera turn object
+void modesel_CameraTurnClear(void) {
+    modesel_CameraMove.obj = NULL;
 }
 
-extern Vec D_80110C2C_modesel;
-void func_80108FD0_modesel(omObjData *obj) {
+// Ease the camera target toward a new point
+void modesel_CameraMoveUpdate(omObjData *obj) {
     Vec pos;
     Vec target;
     Vec up;
@@ -1302,9 +1262,9 @@ void func_80108FD0_modesel(omObjData *obj) {
     f32 t;
     f32 s;
 
-    HuVecCopy3F(&from, &D_80110C10_modesel.from);
-    HuVecCopy3F(&to, &D_80110C2C_modesel);
-    t = (f32)D_80110C10_modesel.unk4 / (f32)D_80110C10_modesel.unk8;
+    HuVecCopy3F(&from, &modesel_CameraMove.from);
+    HuVecCopy3F(&to, &modesel_CameraMoveTarget);
+    t = (f32)modesel_CameraMove.unk4 / (f32)modesel_CameraMove.unk8;
     if (t < 0.0f) {
         t = 0.0f;
     }
@@ -1314,75 +1274,74 @@ void func_80108FD0_modesel(omObjData *obj) {
         s = sindf(t * 90.0f);
     }
     HuVecCopyXYZ(&cur, (to.x - from.x) * s + from.x, (to.y - from.y) * s + from.y, (to.z - from.z) * s + from.z);
-    func_801089DC_modesel(&pos, &target, &up);
-    if (D_80110C10_modesel.unk4 > D_80110C10_modesel.unk8) {
+    modesel_CameraPosSet(&pos, &target, &up);
+    if (modesel_CameraMove.unk4 > modesel_CameraMove.unk8) {
         omDelObj(obj);
-        func_80108A34_modesel(&pos, &to, &up);
-        D_80110C10_modesel.obj = NULL;
+        modesel_CameraPosGet(&pos, &to, &up);
+        modesel_CameraMove.obj = NULL;
     } else {
-        D_80110C10_modesel.unk4++;
-        func_80108A34_modesel(&pos, &cur, &up);
+        modesel_CameraMove.unk4++;
+        modesel_CameraPosGet(&pos, &cur, &up);
     }
 }
 
-void func_80109154_modesel(void) {
-    if (D_80110C10_modesel.obj != NULL) {
-        omDelObj(D_80110C10_modesel.obj);
+// Stop the camera movement
+void modesel_CameraMoveStop(void) {
+    if (modesel_CameraMove.obj != NULL) {
+        omDelObj(modesel_CameraMove.obj);
     }
-    D_80110C10_modesel.obj = NULL;
+    modesel_CameraMove.obj = NULL;
 }
 
-extern Vec D_80110C2C_modesel;
-void func_80108FD0_modesel(omObjData *);
-void func_8010E138_modesel(s32, f32 *, f32 *, f32 *);
-
-omObjData *func_80109188_modesel(s32 arg0, s32 arg1) {
+// Start moving the camera to look at a menu choice
+omObjData *modesel_CameraMoveStart(s32 arg0, s32 arg1) {
     Vec pos;
     Vec target;
     Vec up;
     Vec dest;
     omObjData *obj;
 
-    if (D_80110C10_modesel.obj != NULL) {
-        omDelObj(D_80110C10_modesel.obj);
+    if (modesel_CameraMove.obj != NULL) {
+        omDelObj(modesel_CameraMove.obj);
     }
-    obj = omAddObj(6, 0, 0, -1, func_80108FD0_modesel);
+    obj = omAddObj(6, 0, 0, -1, modesel_CameraMoveUpdate);
     obj->work[0] = 0;
     obj->work[1] = 0;
-    D_80110C10_modesel.obj = obj;
-    D_80110C10_modesel.unk4 = 0;
-    D_80110C10_modesel.unk8 = arg1;
-    D_80110C10_modesel.unkC = arg0;
-    func_801089DC_modesel(&pos, &target, &up);
-    HuVecCopyXYZ(&D_80110C10_modesel.from, target.x, target.y, target.z);
+    modesel_CameraMove.obj = obj;
+    modesel_CameraMove.unk4 = 0;
+    modesel_CameraMove.unk8 = arg1;
+    modesel_CameraMove.unkC = arg0;
+    modesel_CameraPosSet(&pos, &target, &up);
+    HuVecCopyXYZ(&modesel_CameraMove.from, target.x, target.y, target.z);
     if (arg0 < 0) {
         dest.x = 0.0f;
     } else {
-        func_8010E138_modesel(arg0, &dest.x, &dest.y, &dest.z);
+        modesel_ChoiceModelPosGet(arg0, &dest.x, &dest.y, &dest.z);
     }
     dest.y = target.y;
     dest.z = target.z;
-    HuVecCopyXYZ(&D_80110C2C_modesel, dest.x, dest.y, dest.z);
+    HuVecCopyXYZ(&modesel_CameraMoveTarget, dest.x, dest.y, dest.z);
     return obj;
 }
 
-void func_80109290_modesel(omObjData *obj) {
+// Shake the camera up and down, less and less
+void modesel_CameraShakeUpdate(omObjData *obj) {
     Vec pos;
     Vec target;
     s32 cnt;
     f32 r;
     f32 d;
 
-    cnt = D_80110C38_modesel.unk4;
-    HuVecCopy3F(&pos, &D_80110C38_modesel.pos);
-    HuVecCopy3F(&target, &D_80110C38_modesel.target);
+    cnt = modesel_CameraShake.unk4;
+    HuVecCopy3F(&pos, &modesel_CameraShake.pos);
+    HuVecCopy3F(&target, &modesel_CameraShake.target);
     if (cnt > 32) {
         omDelObj(obj);
-        D_80110C38_modesel.obj = NULL;
+        modesel_CameraShake.obj = NULL;
         cnt = 0;
     } else {
-        D_80110C38_modesel.unk8 = ~D_80110C38_modesel.unk8;
-        if (D_80110C38_modesel.unk8 != 0) {
+        modesel_CameraShake.unk8 = ~modesel_CameraShake.unk8;
+        if (modesel_CameraShake.unk8 != 0) {
             r = rand8() & 0xFF;
         } else {
             r = -(f32)(rand8() & 0xFF);
@@ -1392,12 +1351,13 @@ void func_80109290_modesel(omObjData *obj) {
         pos.y += d;
         target.y += d;
     }
-    func_80108A34_modesel(&pos, &target, &D_80110C38_modesel.up);
-    D_80110C38_modesel.unk4 = cnt + 1;
+    modesel_CameraPosGet(&pos, &target, &modesel_CameraShake.up);
+    modesel_CameraShake.unk4 = cnt + 1;
 }
 
-void func_80109408_modesel(void) {
-    omObjData **slot = &D_80110C38_modesel.obj;
+// Stop the camera shake
+void modesel_CameraShakeStop(void) {
+    omObjData **slot = &modesel_CameraShake.obj;
 
     if (*slot != NULL) {
         omDelObj(*slot);
@@ -1405,28 +1365,31 @@ void func_80109408_modesel(void) {
     }
 }
 
-void func_80109444_modesel(void) {
-    D_80110C38_modesel.obj = omAddObj(6, 0, 0, -1, func_80109290_modesel);
-    D_80110C38_modesel.unk4 = 0;
-    func_801089DC_modesel(&D_80110C38_modesel.pos, &D_80110C38_modesel.target, &D_80110C38_modesel.up);
-    D_80110C38_modesel.unk8 = 1;
+// Start the camera shake
+void modesel_CameraShakeStart(void) {
+    modesel_CameraShake.obj = omAddObj(6, 0, 0, -1, modesel_CameraShakeUpdate);
+    modesel_CameraShake.unk4 = 0;
+    modesel_CameraPosSet(&modesel_CameraShake.pos, &modesel_CameraShake.target, &modesel_CameraShake.up);
+    modesel_CameraShake.unk8 = 1;
 }
 
-f32 func_801094A8_modesel(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+// Get the angle of the line between two points
+f32 modesel_AngleGet(f32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     return -(atan2df(arg3 - arg1, arg2 - arg0) - 90.0f);
 }
 
-void func_801094F0_modesel(Vec *from, Vec *to, f32 t, Vec *out) {
+// Blend between the angles of two directions, the short way round
+void modesel_AngleBlend(Vec *from, Vec *to, f32 t, Vec *out) {
     f32 a0;
     f32 a1;
     f32 b;
     f32 a;
 
-    a0 = func_801094A8_modesel(0.0f, 0.0f, from->x, from->z);
+    a0 = modesel_AngleGet(0.0f, 0.0f, from->x, from->z);
     if (a0 < 0.0f) {
         a0 += 360.0f;
     }
-    a1 = func_801094A8_modesel(0.0f, 0.0f, to->x, to->z);
+    a1 = modesel_AngleGet(0.0f, 0.0f, to->x, to->z);
     if (a1 < 0.0f) {
         a1 += 360.0f;
     }
@@ -1460,10 +1423,8 @@ void func_801094F0_modesel(Vec *from, Vec *to, f32 t, Vec *out) {
     out->z = cosdf(a);
 }
 
-extern Vec D_80110C2C_modesel;
-void func_801094F0_modesel(Vec *, Vec *, f32, Vec *);
-
-void func_801096D4_modesel(omObjData *obj) {
+// Turn the camera toward a new point
+void modesel_CameraTurnUpdate(omObjData *obj) {
     Vec pos;
     Vec target;
     Vec up;
@@ -1478,101 +1439,99 @@ void func_801096D4_modesel(omObjData *obj) {
     f32 len;
     f32 la;
 
-    t = (f32)D_80110C10_modesel.unk4 / (f32)D_80110C10_modesel.unk8;
+    t = (f32)modesel_CameraMove.unk4 / (f32)modesel_CameraMove.unk8;
     if (t < 0.0f) {
         t = 0.0f;
     }
     r = (t > 1.0f) ? 1.0f : t;
-    func_801089DC_modesel(&pos, &target, &up);
-    HuVecCopy3F(&from, &D_80110C10_modesel.from);
-    HuVecCopy3F(&to, &D_80110C2C_modesel);
+    modesel_CameraPosSet(&pos, &target, &up);
+    HuVecCopy3F(&from, &modesel_CameraMove.from);
+    HuVecCopy3F(&to, &modesel_CameraMoveTarget);
     HuVecCopyXYZ(&target, (to.x - from.x) * r + from.x, (to.y - from.y) * r + from.y, (to.z - from.z) * r + from.z);
     HuVecCopyXYZ(&va, from.x - pos.x, 0.0f, from.z - pos.z);
     HuVecCopyXYZ(&vb, to.x - pos.x, 0.0f, to.z - pos.z);
     s = sindf(r * 90.0f);
-    func_801094F0_modesel(&va, &vb, s, &dir);
+    modesel_AngleBlend(&va, &vb, s, &dir);
     la = HuVecGetLength3F(&va);
     t = (HuVecGetLength3F(&vb) - la) * s + la;
     HuVecCopyXYZ(&target, t * dir.x + pos.x, (to.y - from.y) + from.y, t * dir.z + pos.z);
-    if (D_80110C10_modesel.unk4 > D_80110C10_modesel.unk8) {
+    if (modesel_CameraMove.unk4 > modesel_CameraMove.unk8) {
         omDelObj(obj);
-        func_80108A34_modesel(&pos, (Vec *)(&D_80110C10_modesel + 1), &up);
-        D_80110C10_modesel.obj = NULL;
+        modesel_CameraPosGet(&pos, (Vec *)(&modesel_CameraMove + 1), &up);
+        modesel_CameraMove.obj = NULL;
     } else {
-        D_80110C10_modesel.unk4++;
-        func_80108A34_modesel(&pos, &target, &up);
+        modesel_CameraMove.unk4++;
+        modesel_CameraPosGet(&pos, &target, &up);
     }
 }
 
-extern Vec D_80110C2C_modesel;
-void func_801096D4_modesel(omObjData *);
-void func_8010E138_modesel(s32, f32 *, f32 *, f32 *);
-
-omObjData *func_80109968_modesel(s32 arg0, s32 arg1) {
+// Start turning the camera to look at a menu choice
+omObjData *modesel_CameraTurnStart(s32 arg0, s32 arg1) {
     Vec pos;
     Vec target;
     Vec up;
     omObjData *obj;
 
-    if (D_80110C10_modesel.obj != NULL) {
-        omDelObj(D_80110C10_modesel.obj);
+    if (modesel_CameraMove.obj != NULL) {
+        omDelObj(modesel_CameraMove.obj);
     }
-    obj = omAddObj(6, 0, 0, -1, func_801096D4_modesel);
+    obj = omAddObj(6, 0, 0, -1, modesel_CameraTurnUpdate);
     obj->work[0] = 0;
     obj->work[1] = 0;
-    D_80110C10_modesel.obj = obj;
-    D_80110C10_modesel.unk4 = 0;
-    D_80110C10_modesel.unk8 = arg1;
-    D_80110C10_modesel.unkC = arg0;
-    func_801089DC_modesel(&pos, &target, &up);
-    HuVecCopy3F(&D_80110C10_modesel.from, &target);
+    modesel_CameraMove.obj = obj;
+    modesel_CameraMove.unk4 = 0;
+    modesel_CameraMove.unk8 = arg1;
+    modesel_CameraMove.unkC = arg0;
+    modesel_CameraPosSet(&pos, &target, &up);
+    HuVecCopy3F(&modesel_CameraMove.from, &target);
     if (arg0 < 0) {
         target.x = 0.0f;
     } else {
-        func_8010E138_modesel(arg0, &target.x, &target.y, &target.z);
+        modesel_ChoiceModelPosGet(arg0, &target.x, &target.y, &target.z);
     }
-    HuVecCopyXYZ(&D_80110C2C_modesel, target.x, target.y, target.z);
+    HuVecCopyXYZ(&modesel_CameraMoveTarget, target.x, target.y, target.z);
     return obj;
 }
 
-extern s32 D_8010F2C8_modesel;
-
-s32 func_80109A58_modesel(s32 pad) {
+// Turn a tilt of the stick into a button press, once per tilt
+s32 modesel_StickButtonsGet(s32 pad) {
     int sx = D_800CBB6E_main[pad];
     int sy = D_800D20A1_main[pad];
     s32 ax;
     s32 ay;
     s32 dir;
 
-    if (D_8010F2C8_modesel != 0) {
+    if (modesel_StickHeld != 0) {
         if ((sx == 0) & (sy == 0)) {
-            D_8010F2C8_modesel = 0;
+            modesel_StickHeld = 0;
         }
         return 0;
     }
     if ((sx != 0) | (sy != 0)) {
         ax = (sx < 0) ? -sx : sx;
         ay = (sy < 0) ? -sy : sy;
-        D_8010F2C8_modesel = (ay < ax)
+        modesel_StickHeld = (ay < ax)
                                  ? ((ay * 2 < ax) ? ((sx < 0) ? 0x200 : 0x100)
                                                   : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)))
                                  : ((ax * 2 < ay) ? ((sy < 0) ? 0x400 : 0x800)
                                                   : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)));
     }
-    return D_8010F2C8_modesel;
+    return modesel_StickHeld;
 }
 
-void func_80109B74_modesel(void) {
+// Clear the state of the three stars
+void modesel_StarStateClear(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        D_80110C68_modesel[i].unk08 = 0;
-        D_80110C68_modesel[i].unk04 = 0;
-        D_80110C68_modesel[i].unk00 = 0;
+        modesel_StarState[i].unk08 = 0;
+        modesel_StarState[i].unk04 = 0;
+        modesel_StarState[i].unk00 = 0;
     }
 }
 
-void func_80109BC0_modesel(omObjData *obj) {
+// Make a star float up and down
+void modesel_StarHoverUpdate(omObjData *obj) {
     s32 idx;
     s32 cnt;
     f32 s;
@@ -1582,41 +1541,42 @@ void func_80109BC0_modesel(omObjData *obj) {
     cnt = obj->work[1];
     a = cnt * 1.4117647f;
     s = sindf(a);
-    func_8010648C_modesel(idx);
-    func_8010B75C_modesel(idx, 0.0f, s * 8.0f + 8.0f + 8.0f, 0.0f, s * 16.0f + 20.0f);
+    modesel_ModelIdGet(idx);
+    modesel_StarPosApply(idx, 0.0f, s * 8.0f + 8.0f + 8.0f, 0.0f, s * 16.0f + 20.0f);
     obj->work[1] = cnt + 4;
 }
 
-void func_80109C8C_modesel(s32 index) {
+// Stop the movement of a star
+void modesel_StarMoveStop(s32 index) {
     ModeselObj18 *slot;
 
     index -= 7;
-    if (D_80110C70_modesel[index].obj != NULL) {
-        omDelObj(D_80110C70_modesel[index].obj);
+    if (modesel_StarObj[index].obj != NULL) {
+        omDelObj(modesel_StarObj[index].obj);
     }
-    D_80110C70_modesel[index].obj = NULL;
+    modesel_StarObj[index].obj = NULL;
 }
 
-void func_80109BC0_modesel(omObjData *);
-
-omObjData *func_80109CEC_modesel(s32 idx) {
+// Start a star floating
+omObjData *modesel_StarHoverStart(s32 idx) {
     omObjData *obj;
     s32 i;
 
     i = idx - 7;
-    if (D_80110C70_modesel[i].obj != NULL) {
-        func_80109C8C_modesel(idx);
+    if (modesel_StarObj[i].obj != NULL) {
+        modesel_StarMoveStop(idx);
     }
-    obj = omAddObj(6, 0, 0, -1, func_80109BC0_modesel);
-    D_80110C70_modesel[i].obj = obj;
+    obj = omAddObj(6, 0, 0, -1, modesel_StarHoverUpdate);
+    modesel_StarObj[i].obj = obj;
     obj->work[0] = idx;
     obj->work[1] = rand8() & 0xFF;
-    D_80110C68_modesel[i].unk00 = 0;
-    D_80110C68_modesel[i].unk04 = 0;
+    modesel_StarState[i].unk00 = 0;
+    modesel_StarState[i].unk04 = 0;
     return obj;
 }
 
-void func_80109DB8_modesel(omObjData *obj) {
+// Bring a star down to its resting height
+void modesel_StarSettleUpdate(omObjData *obj) {
     s32 idx;
     s32 cnt;
     s32 i;
@@ -1629,59 +1589,59 @@ void func_80109DB8_modesel(omObjData *obj) {
     t = cnt * 0.1f;
     t = 1.0f - t;
     s = (t < 0.0f) ? 0.0f : t;
-    func_8010B75C_modesel(idx, 0.0f, (((Vec *)D_80110C70_modesel[i].unk_04)->y - 10.0f) * s + 10.0f, 0.0f, 0.0f);
+    modesel_StarPosApply(idx, 0.0f, (((Vec *)modesel_StarObj[i].unk_04)->y - 10.0f) * s + 10.0f, 0.0f, 0.0f);
     if (cnt < 10) {
         cnt++;
     }
     obj->work[1] = cnt;
 }
 
-void func_80109DB8_modesel(omObjData *);
-
-omObjData *func_80109E90_modesel(s32 idx) {
+// Start bringing a star down
+omObjData *modesel_StarSettleStart(s32 idx) {
     omObjData *obj;
     s32 i;
     f32 s;
 
     i = idx - 7;
-    obj = D_80110C70_modesel[i].obj;
+    obj = modesel_StarObj[i].obj;
     if (obj != NULL) {
         s = (s32)obj->work[1] * 1.4117647f;
         s = sindf(s);
-        HuVecCopyXYZ((Vec *)D_80110C70_modesel[i].unk_04, 0.0f, s * 8.0f + 8.0f + 8.0f, 0.0f);
-        omDelObj(D_80110C70_modesel[i].obj);
+        HuVecCopyXYZ((Vec *)modesel_StarObj[i].unk_04, 0.0f, s * 8.0f + 8.0f + 8.0f, 0.0f);
+        omDelObj(modesel_StarObj[i].obj);
     } else {
-        HuVecCopyXYZ((Vec *)D_80110C70_modesel[i].unk_04, 0.0f, 0.0f, 0.0f);
+        HuVecCopyXYZ((Vec *)modesel_StarObj[i].unk_04, 0.0f, 0.0f, 0.0f);
     }
-    D_80110C70_modesel[i].obj = omAddObj(6, 0, 0, -1, func_80109DB8_modesel);
-    ((s32 *)&D_80110C70_modesel[i])[-1] = 0;
+    modesel_StarObj[i].obj = omAddObj(6, 0, 0, -1, modesel_StarSettleUpdate);
+    ((s32 *)&modesel_StarObj[i])[-1] = 0;
     obj->work[0] = idx;
     return obj;
 }
 
-void func_80109FCC_modesel(omObjData *obj) {
+// Hide a model, then show it again, over and over
+void modesel_ModelBlinkUpdate(omObjData *obj) {
     s32 index = obj->work[0];
     s32 time = obj->work[1];
 
     if (time == 200) {
-        func_8010677C_modesel(index, 0);
+        modesel_ModelAttrSet(index, 0);
     } else if (time == 0) {
-        func_8010677C_modesel(index, 1);
+        modesel_ModelAttrSet(index, 1);
     }
     time += 4;
     obj->work[1] = time;
 }
 
-void func_8010A020_modesel(s32 arg0) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_80109FCC_modesel);
+// Start making a model blink
+void modesel_ModelBlinkStart(s32 arg0) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_ModelBlinkUpdate);
 
     obj->work[0] = arg0;
     obj->work[1] = 0;
 }
 
-extern Vec D_8010F2CC_modesel[];
-
-void func_8010A068_modesel(omObjData *obj) {
+// Drop a star from its place and fade its spin
+void modesel_StarFallUpdate(omObjData *obj) {
     Vec pos;
     s32 idx;
     s32 cnt;
@@ -1691,30 +1651,31 @@ void func_8010A068_modesel(omObjData *obj) {
     idx = obj->work[0];
     cnt = obj->work[1];
     h = cnt * (1.0f / 255.0f);
-    pos.x = D_8010F2CC_modesel[idx - 7].x;
-    pos.y = D_8010F2CC_modesel[idx - 7].y;
-    pos.z = D_8010F2CC_modesel[idx - 7].z;
+    pos.x = modesel_StarPos[idx - 7].x;
+    pos.y = modesel_StarPos[idx - 7].y;
+    pos.z = modesel_StarPos[idx - 7].z;
     h *= 400.0f;
     pos.y -= h;
-    func_8010653C_modesel(idx, 0.0f, 0.0f, 0.0f);
+    modesel_ModelPosSet(idx, 0.0f, 0.0f, 0.0f);
     b = (pos.y + 20.0f) - 12.0f;
     if (b < 0.0f) {
         b = 0.0f;
     }
-    func_8010B790_modesel(idx, pos.x, pos.y, pos.z, b);
-    func_8010B804_modesel(idx, 0);
-    func_8010B824_modesel(idx);
+    modesel_StarPosSet(idx, pos.x, pos.y, pos.z, b);
+    modesel_StarRotSet(idx, 0);
+    modesel_StarMtxUpdate(idx);
     cnt += 20;
     if (cnt != 100) {
         if (cnt >= 256) {
             omDelObj(obj);
-            func_801066FC_modesel(idx);
+            modesel_ModelDispOn(idx);
         }
     }
     obj->work[1] = cnt;
 }
 
-void func_8010A1C4_modesel(omObjData *obj) {
+// Short wait, then start the star falling
+void modesel_StarFallWait(omObjData *obj) {
     Vec pos;
     s32 idx;
     s32 cnt;
@@ -1722,55 +1683,54 @@ void func_8010A1C4_modesel(omObjData *obj) {
 
     idx = obj->work[0];
     cnt = obj->work[1];
-    pos.x = D_8010F2CC_modesel[idx - 7].x;
-    pos.y = D_8010F2CC_modesel[idx - 7].y;
-    pos.z = D_8010F2CC_modesel[idx - 7].z;
-    func_8010653C_modesel(idx, 0.0f, 0.0f, 0.0f);
+    pos.x = modesel_StarPos[idx - 7].x;
+    pos.y = modesel_StarPos[idx - 7].y;
+    pos.z = modesel_StarPos[idx - 7].z;
+    modesel_ModelPosSet(idx, 0.0f, 0.0f, 0.0f);
     h = (pos.y + 20.0f) - 12.0f;
     if (h < 0.0f) {
         h = 0.0f;
     }
-    func_8010B790_modesel(idx, pos.x, pos.y, pos.z, h);
-    func_8010B804_modesel(idx, 0);
-    func_8010B824_modesel(idx);
+    modesel_StarPosSet(idx, pos.x, pos.y, pos.z, h);
+    modesel_StarRotSet(idx, 0);
+    modesel_StarMtxUpdate(idx);
     cnt++;
     if (cnt > 20) {
         HuAudFXPlay(0x2E2);
-        obj->func = func_8010A068_modesel;
+        obj->func = modesel_StarFallUpdate;
         obj->work[1] = 0;
     }
     obj->work[1] = cnt;
 }
 
-void func_8010B940_modesel(s32, f32);
-void func_8010A1C4_modesel(omObjData *);
-
-void func_8010A2E8_modesel(omObjData *obj) {
+// Bring a star back to its place while it spins
+void modesel_StarRiseUpdate(omObjData *obj) {
     Vec pos;
     s32 idx;
     s32 cnt;
 
     idx = obj->work[0];
     cnt = obj->work[1];
-    pos.x = D_8010F2CC_modesel[idx - 7].x;
-    pos.y = D_8010F2CC_modesel[idx - 7].y;
-    pos.z = D_8010F2CC_modesel[idx - 7].z;
-    func_8010653C_modesel(idx, 0.0f, 0.0f, 0.0f);
-    func_8010B790_modesel(idx, pos.x, pos.y, pos.z, (pos.y + 20.0f) - 12.0f);
-    func_8010B940_modesel(idx, 35.5f);
-    func_8010B824_modesel(idx);
+    pos.x = modesel_StarPos[idx - 7].x;
+    pos.y = modesel_StarPos[idx - 7].y;
+    pos.z = modesel_StarPos[idx - 7].z;
+    modesel_ModelPosSet(idx, 0.0f, 0.0f, 0.0f);
+    modesel_StarPosSet(idx, pos.x, pos.y, pos.z, (pos.y + 20.0f) - 12.0f);
+    modesel_StarSpin(idx, 35.5f);
+    modesel_StarMtxUpdate(idx);
     cnt += 20;
     if (cnt >= 256) {
         cnt = 0;
-        D_8010F2CC_modesel[idx - 7].x = pos.x;
-        D_8010F2CC_modesel[idx - 7].y = pos.y;
-        D_8010F2CC_modesel[idx - 7].z = pos.z;
-        obj->func = func_8010A1C4_modesel;
+        modesel_StarPos[idx - 7].x = pos.x;
+        modesel_StarPos[idx - 7].y = pos.y;
+        modesel_StarPos[idx - 7].z = pos.z;
+        obj->func = modesel_StarFallWait;
     }
     obj->work[1] = cnt;
 }
 
-void func_8010A420_modesel(omObjData *obj) {
+// Fly a star toward the front of the screen
+void modesel_StarFlyUpdate(omObjData *obj) {
     Vec pos;
     Vec dst;
     Vec cur;
@@ -1785,39 +1745,39 @@ void func_8010A420_modesel(omObjData *obj) {
     t = cnt * (1.0f / 255.0f);
     c = (t < 1.0) ? t : 1.0f;
     k = c * -5.0f * (c - 1.2f);
-    pos.x = D_8010F2CC_modesel[idx - 7].x;
-    pos.y = D_8010F2CC_modesel[idx - 7].y;
-    pos.z = D_8010F2CC_modesel[idx - 7].z;
+    pos.x = modesel_StarPos[idx - 7].x;
+    pos.y = modesel_StarPos[idx - 7].y;
+    pos.z = modesel_StarPos[idx - 7].z;
     HuVecCopyXYZ(&dst, 0.0f, 200.0f, 300.0f);
     cur.x = (dst.x - pos.x) * t + pos.x;
     cur.y = (dst.y - pos.y) * k + pos.y;
     cur.z = (dst.z - pos.z) * t + pos.z;
-    func_8010653C_modesel(idx, 0.0f, 0.0f, 0.0f);
-    func_8010B790_modesel(idx, cur.x, cur.y, cur.z, (cur.y + 20.0f) - 12.0f);
-    func_8010B940_modesel(idx, 35.5f);
-    func_8010B824_modesel(idx);
+    modesel_ModelPosSet(idx, 0.0f, 0.0f, 0.0f);
+    modesel_StarPosSet(idx, cur.x, cur.y, cur.z, (cur.y + 20.0f) - 12.0f);
+    modesel_StarSpin(idx, 35.5f);
+    modesel_StarMtxUpdate(idx);
     cnt += 12;
     if (cnt >= 256) {
         obj->work[1] = 0;
-        D_8010F2CC_modesel[idx - 7].x = cur.x;
-        D_8010F2CC_modesel[idx - 7].y = cur.y;
-        D_8010F2CC_modesel[idx - 7].z = cur.z;
-        obj->func = func_8010A2E8_modesel;
+        modesel_StarPos[idx - 7].x = cur.x;
+        modesel_StarPos[idx - 7].y = cur.y;
+        modesel_StarPos[idx - 7].z = cur.z;
+        obj->func = modesel_StarRiseUpdate;
     } else {
         obj->work[1] = cnt;
     }
 }
 
-void func_8010A62C_modesel(s32 arg0) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010A420_modesel);
+// Start flying a star to the front
+void modesel_StarFlyStart(s32 arg0) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_StarFlyUpdate);
 
     obj->work[0] = arg0;
     obj->work[1] = 0;
 }
 
-f32 func_8010EC74_modesel(f32, f32);
-
-void func_8010A674_modesel(omObjData *obj) {
+// Float the character in place, turning to face the camera
+void modesel_GuideHoverUpdate(omObjData *obj) {
     Vec cur;
     Vec base;
     Vec pos;
@@ -1836,14 +1796,14 @@ void func_8010A674_modesel(omObjData *obj) {
     t = obj->work[1];
     d = t;
     s = sindf(d * 1.4117647f);
-    HuVecCopy3F(&base, &D_80110CB0_modesel);
+    HuVecCopy3F(&base, &modesel_GuideFrom);
     HuVecCopyXYZ(&cur, base.x, s * 5.0f * 5.0f + base.y, base.z);
-    func_8010653C_modesel(idx, cur.x, cur.y, cur.z);
+    modesel_ModelPosSet(idx, cur.x, cur.y, cur.z);
     t++;
-    func_801089DC_modesel(&pos, &target, &up);
-    func_80106618_modesel(10, &px, &py, &pz);
-    rot = D_80110CD4_modesel;
-    d = func_8010EC74_modesel(pos.x - px, pos.z - pz);
+    modesel_CameraPosSet(&pos, &target, &up);
+    modesel_ModelPosGet(10, &px, &py, &pz);
+    rot = modesel_GuideRot;
+    d = modesel_AngleOfVec(pos.x - px, pos.z - pz);
     d -= rot;
     if (d < -2.0f) {
         rot -= 2.0f;
@@ -1853,12 +1813,13 @@ void func_8010A674_modesel(omObjData *obj) {
         rot += 2.0f;
     }
     rot = (rot > 360.0f) ? rot - 360.0f : rot;
-    D_80110CD4_modesel = rot;
-    func_801064D4_modesel(10, 0.0f, rot, 0.0f);
+    modesel_GuideRot = rot;
+    modesel_ModelRotSet(10, 0.0f, rot, 0.0f);
     obj->work[1] = t;
 }
 
-void func_8010A84C_modesel(omObjData *obj) {
+// Fly the character in, then let it float
+void modesel_GuideArriveUpdate(omObjData *obj) {
     Vec cur;
     Vec from;
     Vec to;
@@ -1873,13 +1834,13 @@ void func_8010A84C_modesel(omObjData *obj) {
     s = (t > 1.0f) ? 1.0f : t * t;
     t = -3.0f;
     t = s * t * (s - 4.0f / 3.0f);
-    HuVecCopy3F(&from, &D_80110CB0_modesel);
-    HuVecCopy3F(&to, &D_80110CBC_modesel);
+    HuVecCopy3F(&from, &modesel_GuideFrom);
+    HuVecCopy3F(&to, &modesel_GuideTo);
     HuVecCopyXYZ(&cur, (to.x - from.x) * s + from.x, (to.y - from.y) * t + from.y, (to.z - from.z) * s + from.z);
-    func_8010653C_modesel(idx, cur.x, cur.y, cur.z);
+    modesel_ModelPosSet(idx, cur.x, cur.y, cur.z);
     if (cnt > 20) {
-        obj->func = func_8010A674_modesel;
-        HuVecCopy3F(&D_80110CB0_modesel, &cur);
+        obj->func = modesel_GuideHoverUpdate;
+        HuVecCopy3F(&modesel_GuideFrom, &cur);
         cnt = 0;
     } else {
         cnt++;
@@ -1887,28 +1848,31 @@ void func_8010A84C_modesel(omObjData *obj) {
     obj->work[1] = cnt;
 }
 
-omObjData *func_8010A9B8_modesel(s32 index) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010A84C_modesel);
+// Start the character flying in
+omObjData *modesel_GuideArriveStart(s32 index) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideArriveUpdate);
 
     obj->work[0] = index;
     obj->work[1] = 0;
-    func_80106618_modesel(index, &D_80110CB0_modesel.x, &D_80110CB0_modesel.y, &D_80110CB0_modesel.z);
-    HuVecCopyXYZ(&D_80110CBC_modesel, 0.0f, 25.0f, 300.0f);
-    D_80110CD4_modesel = 0;
+    modesel_ModelPosGet(index, &modesel_GuideFrom.x, &modesel_GuideFrom.y, &modesel_GuideFrom.z);
+    HuVecCopyXYZ(&modesel_GuideTo, 0.0f, 25.0f, 300.0f);
+    modesel_GuideRot = 0;
     return obj;
 }
 
-omObjData *func_8010AA48_modesel(s32 index) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010A674_modesel);
+// Start the character floating
+omObjData *modesel_GuideHoverStart(s32 index) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideHoverUpdate);
 
     obj->work[0] = index;
     obj->work[1] = 0;
-    func_80106618_modesel(index, &D_80110CB0_modesel.x, &D_80110CB0_modesel.y, &D_80110CB0_modesel.z);
-    D_80110CD4_modesel = 0;
+    modesel_ModelPosGet(index, &modesel_GuideFrom.x, &modesel_GuideFrom.y, &modesel_GuideFrom.z);
+    modesel_GuideRot = 0;
     return obj;
 }
 
-void func_8010AAC0_modesel(omObjData *obj) {
+// Fly the character out
+void modesel_GuideLeaveUpdate(omObjData *obj) {
     Vec from;
     Vec to;
     Vec pos;
@@ -1919,40 +1883,41 @@ void func_8010AAC0_modesel(omObjData *obj) {
     idx = obj->work[0];
     t = obj->work[1];
     f = t * 0.05f;
-    HuVecCopy3F(&from, &D_80110CB0_modesel);
-    HuVecCopy3F(&to, &D_80110CBC_modesel);
+    HuVecCopy3F(&from, &modesel_GuideFrom);
+    HuVecCopy3F(&to, &modesel_GuideTo);
     HuVecCopyXYZ(&pos, (to.x - from.x) * f + from.x, (to.y - from.y) * f + from.y, (to.z - from.z) * f + from.z);
-    func_8010653C_modesel(idx, pos.x, pos.y, pos.z);
+    modesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
     if (t < 21) {
         t++;
     }
     obj->work[1] = t;
 }
 
-omObjData *func_8010ABB4_modesel(s32 index) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010AAC0_modesel);
+// Start the character flying out
+omObjData *modesel_GuideLeaveStart(s32 index) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideLeaveUpdate);
 
     obj->work[0] = index;
     obj->work[1] = 0;
-    func_80106618_modesel(index, &D_80110CB0_modesel.x, &D_80110CB0_modesel.y, &D_80110CB0_modesel.z);
-    HuVecCopyXYZ(&D_80110CBC_modesel, 0.0f, -400.0f, 300.0f);
+    modesel_ModelPosGet(index, &modesel_GuideFrom.x, &modesel_GuideFrom.y, &modesel_GuideFrom.z);
+    HuVecCopyXYZ(&modesel_GuideTo, 0.0f, -400.0f, 300.0f);
     return obj;
 }
 
-f32 func_8010EC74_modesel(f32, f32);
-
-void func_8010AC3C_modesel(void) {
+// Turn the character toward the camera
+void modesel_GuideFaceCamera(void) {
     Vec p;
     Vec pos;
     Vec target;
     Vec up;
 
-    func_80106618_modesel(10, &p.x, &p.y, &p.z);
-    func_801089DC_modesel(&pos, &target, &up);
-    func_801064D4_modesel(10, 0.0f, func_8010EC74_modesel(pos.x - p.x, pos.z - p.z), 0.0f);
+    modesel_ModelPosGet(10, &p.x, &p.y, &p.z);
+    modesel_CameraPosSet(&pos, &target, &up);
+    modesel_ModelRotSet(10, 0.0f, modesel_AngleOfVec(pos.x - p.x, pos.z - p.z), 0.0f);
 }
 
-void func_8010ACA8_modesel(omObjData *obj) {
+// Lower the character out of view, then show it again
+void modesel_GuideDropUpdate(omObjData *obj) {
     Vec pos;
     s32 idx = 10;
     s32 cnt = obj->work[0];
@@ -1965,32 +1930,34 @@ void func_8010ACA8_modesel(omObjData *obj) {
     } else {
         ty = 1.0f;
     }
-    pos.x = D_80110CE4_modesel.x;
-    pos.y = D_80110CE4_modesel.y - (h * 400.0f);
-    pos.z = D_80110CE4_modesel.z;
-    func_8010653C_modesel(idx, pos.x, pos.y, pos.z);
+    pos.x = modesel_GuideHopEnd.x;
+    pos.y = modesel_GuideHopEnd.y - (h * 400.0f);
+    pos.z = modesel_GuideHopEnd.z;
+    modesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
     cnt += 20;
-    func_8010AC3C_modesel();
+    modesel_GuideFaceCamera();
     if (cnt >= 256) {
         omDelObj(obj);
-        func_801066FC_modesel(idx);
+        modesel_ModelDispOn(idx);
     }
     obj->work[0] = cnt;
 }
 
-void func_8010AD74_modesel(omObjData *obj) {
+// Wait 30 frames before the drop
+void modesel_GuideDropWait(omObjData *obj) {
     s32 frame = obj->work[0];
 
-    func_8010AC3C_modesel();
+    modesel_GuideFaceCamera();
     frame++;
     if (frame >= 31) {
-        obj->func = func_8010ACA8_modesel;
+        obj->func = modesel_GuideDropUpdate;
         frame = 0;
     }
     obj->work[0] = frame;
 }
 
-void func_8010ADC8_modesel(omObjData *obj) {
+// Move the character along an arc to a new spot
+void modesel_GuideHopUpdate(omObjData *obj) {
     s32 frame = obj->work[0];
     Vec pos;
     f32 t;
@@ -2002,51 +1969,53 @@ void func_8010ADC8_modesel(omObjData *obj) {
     } else {
         ty = 1.0f;
     }
-    pos.x = (D_80110CD8_modesel[1].x - D_80110CD8_modesel[0].x) * t + D_80110CD8_modesel[0].x;
-    pos.y = (D_80110CD8_modesel[1].y - D_80110CD8_modesel[0].y) * ty + (1.0f - (ty - 0.5f) * 4.0f * (ty - 0.5f)) * 80.0f + D_80110CD8_modesel[0].y;
-    pos.z = (D_80110CD8_modesel[1].z - D_80110CD8_modesel[0].z) * t + D_80110CD8_modesel[0].z;
-    func_8010653C_modesel(10, pos.x, pos.y, pos.z);
-    func_8010AC3C_modesel();
+    pos.x = (modesel_GuideHopPos[1].x - modesel_GuideHopPos[0].x) * t + modesel_GuideHopPos[0].x;
+    pos.y = (modesel_GuideHopPos[1].y - modesel_GuideHopPos[0].y) * ty + (1.0f - (ty - 0.5f) * 4.0f * (ty - 0.5f)) * 80.0f + modesel_GuideHopPos[0].y;
+    pos.z = (modesel_GuideHopPos[1].z - modesel_GuideHopPos[0].z) * t + modesel_GuideHopPos[0].z;
+    modesel_ModelPosSet(10, pos.x, pos.y, pos.z);
+    modesel_GuideFaceCamera();
     frame += 12;
     if (frame >= 256) {
-        obj->func = func_8010AD74_modesel;
+        obj->func = modesel_GuideDropWait;
         frame = 0;
     }
     obj->work[0] = frame;
 }
 
-omObjData *func_8010AF18_modesel(void) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010ADC8_modesel);
+// Start the character hopping toward the front
+omObjData *modesel_GuideHopStart(void) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, modesel_GuideHopUpdate);
 
-    func_80106618_modesel(10, &D_80110CD8_modesel[0].x, &D_80110CD8_modesel[0].y, &D_80110CD8_modesel[0].z);
-    HuVecCopyXYZ(&D_80110CE4_modesel, 0.0f, 200.0f, 300.0f);
+    modesel_ModelPosGet(10, &modesel_GuideHopPos[0].x, &modesel_GuideHopPos[0].y, &modesel_GuideHopPos[0].z);
+    HuVecCopyXYZ(&modesel_GuideHopEnd, 0.0f, 200.0f, 300.0f);
     obj->work[0] = 0;
     return obj;
 }
 
-void func_8010AF90_modesel(void) {
+// Create all the models of the menu scene
+void modesel_ModelsCreate(void) {
     s16 model;
     s32 i;
 
-    func_80106280_modesel(0, 0xD0000, 0x2002A9);
-    func_8010653C_modesel(0, 0.0f, 0.0f, 0.0f);
-    func_801065B0_modesel(0, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(0, 0);
-    func_8010677C_modesel(0, 1);
-    func_80106280_modesel(1, 0xD0001, 0x229);
-    func_8010653C_modesel(1, 0.0f, 0.0f, 0.0f);
-    func_801065B0_modesel(1, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(1, 0);
-    func_8010677C_modesel(1, 1);
-    func_80106280_modesel(2, 0xD0002, 0x6A9);
-    func_8010653C_modesel(2, 0.0f, 0.0f, -585.0f);
-    func_801065B0_modesel(2, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(2, 0);
-    func_8010677C_modesel(2, 1);
+    modesel_ModelCreate(0, 0xD0000, 0x2002A9);
+    modesel_ModelPosSet(0, 0.0f, 0.0f, 0.0f);
+    modesel_ModelScaleSet(0, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(0, 0);
+    modesel_ModelAttrSet(0, 1);
+    modesel_ModelCreate(1, 0xD0001, 0x229);
+    modesel_ModelPosSet(1, 0.0f, 0.0f, 0.0f);
+    modesel_ModelScaleSet(1, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(1, 0);
+    modesel_ModelAttrSet(1, 1);
+    modesel_ModelCreate(2, 0xD0002, 0x6A9);
+    modesel_ModelPosSet(2, 0.0f, 0.0f, -585.0f);
+    modesel_ModelScaleSet(2, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(2, 0);
+    modesel_ModelAttrSet(2, 1);
     {
         char *names[] = { "mario", "luigi", "peach", "yoshi", "wario", "donkey" };
 
-        model = func_8010648C_modesel(2);
+        model = modesel_ModelIdGet(2);
         for (i = 0; i < 6; i++) {
             if (MgStoryRankTotalGet(i) < 0) {
                 HuMtxTransF(Hu3DModelObjGroupGet(model, names[i])->mtx, 0.0f, -4000.0f, 0.0f);
@@ -2058,134 +2027,140 @@ void func_8010AF90_modesel(void) {
 
         HuVecCopyXYZ(&pos, 0.0f, 0.0f, -200.0f);
         pos.z = pos.z - 8.0f - 2.5f;
-        func_80106280_modesel(3, 0xD0003, 0x7A9);
-        func_8010653C_modesel(3, pos.x, pos.y, pos.z);
+        modesel_ModelCreate(3, 0xD0003, 0x7A9);
+        modesel_ModelPosSet(3, pos.x, pos.y, pos.z);
     }
-    func_801065B0_modesel(3, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(3, 0);
-    func_8010677C_modesel(3, 1);
-    func_80106280_modesel(4, 0xD0004, 0xAA9);
-    func_8010653C_modesel(4, 0.0f, 0.0f, 0.0f);
-    func_801065B0_modesel(4, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(4, 0);
-    func_8010677C_modesel(4, 1);
-    func_80106280_modesel(5, 0xD0005, 0x6A9);
-    func_8010653C_modesel(5, 325.0f, 9.5f, 45.0f);
-    func_801065B0_modesel(5, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(5, 0);
-    func_8010677C_modesel(5, 1);
-    D_80110BD4_modesel = Hu3DModelObjGroupGet(func_8010648C_modesel(5), "taiho");
-    func_8010631C_modesel(0x11, 0xD000B, -1);
-    func_80106280_modesel(0x12, 0xD000C, 0xAA9);
-    func_8010653C_modesel(0x12, 275.0f, 97.0f, 122.5f);
-    func_801065B0_modesel(0x12, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(0x12, 0);
-    func_8010677C_modesel(0x12, 2);
-    func_801066FC_modesel(0x12);
-    func_80106280_modesel(7, 0xD0007, 0xAA9);
-    func_8010653C_modesel(7, 250.0f, 25.0f, 355.0f);
-    func_801065B0_modesel(7, 1.0f, 1.0f, 1.0f);
-    func_8010677C_modesel(7, 1);
-    func_80109CEC_modesel(7);
-    model = func_8010648C_modesel(7);
-    D_80110B18_modesel[0].star = Hu3DModelObjGroupGet(model, "star_red");
-    D_80110B18_modesel[0].kage = Hu3DModelObjGroupGet(model, "red_kage");
-    func_8010B804_modesel(7, 0);
-    func_8010B75C_modesel(7, 0.0f, 16.0f, 0.0f, 20.0f);
-    func_80106280_modesel(8, 0xD0008, 0xAA9);
-    func_8010653C_modesel(8, -250.0f, 25.0f, 355.0f);
-    func_801065B0_modesel(8, 1.0f, 1.0f, 1.0f);
-    func_8010677C_modesel(8, 1);
-    func_80109CEC_modesel(8);
-    model = func_8010648C_modesel(8);
-    D_80110B18_modesel[1].star = Hu3DModelObjGroupGet(model, "star_blue");
-    D_80110B18_modesel[1].kage = Hu3DModelObjGroupGet(model, "blue_kage");
-    func_8010B804_modesel(8, 0);
-    func_8010B75C_modesel(8, 0.0f, 0.0f, 16.0f, 20.0f);
-    func_80106280_modesel(9, 0xD0009, 0x6A9);
-    func_8010653C_modesel(9, 0.0f, 25.0f, 70.0f);
-    func_801065B0_modesel(9, 1.0f, 1.0f, 1.0f);
-    func_8010677C_modesel(9, 1);
-    func_80109CEC_modesel(9);
-    model = func_8010648C_modesel(9);
-    D_80110B18_modesel[2].star = Hu3DModelObjGroupGet(model, "star_yellow");
-    D_80110B18_modesel[2].kage = Hu3DModelObjGroupGet(model, "yellow_kage");
-    func_8010B75C_modesel(9, 0.0f, 0.0f, 16.0f, 20.0f);
-    func_80106280_modesel(0xA, 0xA0122, 0xAA9);
+    modesel_ModelScaleSet(3, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(3, 0);
+    modesel_ModelAttrSet(3, 1);
+    modesel_ModelCreate(4, 0xD0004, 0xAA9);
+    modesel_ModelPosSet(4, 0.0f, 0.0f, 0.0f);
+    modesel_ModelScaleSet(4, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(4, 0);
+    modesel_ModelAttrSet(4, 1);
+    modesel_ModelCreate(5, 0xD0005, 0x6A9);
+    modesel_ModelPosSet(5, 325.0f, 9.5f, 45.0f);
+    modesel_ModelScaleSet(5, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(5, 0);
+    modesel_ModelAttrSet(5, 1);
+    modesel_CannonMotion = Hu3DModelObjGroupGet(modesel_ModelIdGet(5), "taiho");
+    modesel_MotionCreate(0x11, 0xD000B, -1);
+    modesel_ModelCreate(0x12, 0xD000C, 0xAA9);
+    modesel_ModelPosSet(0x12, 275.0f, 97.0f, 122.5f);
+    modesel_ModelScaleSet(0x12, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(0x12, 0);
+    modesel_ModelAttrSet(0x12, 2);
+    modesel_ModelDispOn(0x12);
+    modesel_ModelCreate(7, 0xD0007, 0xAA9);
+    modesel_ModelPosSet(7, 250.0f, 25.0f, 355.0f);
+    modesel_ModelScaleSet(7, 1.0f, 1.0f, 1.0f);
+    modesel_ModelAttrSet(7, 1);
+    modesel_StarHoverStart(7);
+    model = modesel_ModelIdGet(7);
+    modesel_Stars[0].star = Hu3DModelObjGroupGet(model, "star_red");
+    modesel_Stars[0].kage = Hu3DModelObjGroupGet(model, "red_kage");
+    modesel_StarRotSet(7, 0);
+    modesel_StarPosApply(7, 0.0f, 16.0f, 0.0f, 20.0f);
+    modesel_ModelCreate(8, 0xD0008, 0xAA9);
+    modesel_ModelPosSet(8, -250.0f, 25.0f, 355.0f);
+    modesel_ModelScaleSet(8, 1.0f, 1.0f, 1.0f);
+    modesel_ModelAttrSet(8, 1);
+    modesel_StarHoverStart(8);
+    model = modesel_ModelIdGet(8);
+    modesel_Stars[1].star = Hu3DModelObjGroupGet(model, "star_blue");
+    modesel_Stars[1].kage = Hu3DModelObjGroupGet(model, "blue_kage");
+    modesel_StarRotSet(8, 0);
+    modesel_StarPosApply(8, 0.0f, 0.0f, 16.0f, 20.0f);
+    modesel_ModelCreate(9, 0xD0009, 0x6A9);
+    modesel_ModelPosSet(9, 0.0f, 25.0f, 70.0f);
+    modesel_ModelScaleSet(9, 1.0f, 1.0f, 1.0f);
+    modesel_ModelAttrSet(9, 1);
+    modesel_StarHoverStart(9);
+    model = modesel_ModelIdGet(9);
+    modesel_Stars[2].star = Hu3DModelObjGroupGet(model, "star_yellow");
+    modesel_Stars[2].kage = Hu3DModelObjGroupGet(model, "yellow_kage");
+    modesel_StarPosApply(9, 0.0f, 0.0f, 16.0f, 20.0f);
+    modesel_ModelCreate(0xA, 0xA0122, 0xAA9);
     if (GwStory.unk0 == 0xC && func_800465D0_main() == 0) {
-        func_8010653C_modesel(0xA, -300.0f, 225.0f, 300.0f);
-        func_8010673C_modesel(0xA);
+        modesel_ModelPosSet(0xA, -300.0f, 225.0f, 300.0f);
+        modesel_ModelDispOff(0xA);
     } else {
-        func_8010653C_modesel(0xA, 0.0f, -75.0f, 300.0f);
-        func_801066FC_modesel(0xA);
+        modesel_ModelPosSet(0xA, 0.0f, -75.0f, 300.0f);
+        modesel_ModelDispOn(0xA);
     }
-    func_801065B0_modesel(0xA, 1.0f, 1.0f, 1.0f);
-    func_801068AC_modesel(0xA, 0);
-    HuAuraCreateDefault(func_8010648C_modesel(0xA));
-    func_8010631C_modesel(0x13, 0xA0125, 0);
-    func_8010631C_modesel(0x14, 0xA0123, 0);
-    func_80106280_modesel(0xB, 0xD000D, 0x200009);
-    func_801068AC_modesel(0xB, 0);
-    func_8010677C_modesel(0xB, 1);
-    func_80106280_modesel(0xC, 0xD000E, 0x2002B9);
-    func_801068AC_modesel(0xC, 0);
-    func_8010677C_modesel(0xC, 1);
-    func_80106280_modesel(0xD, 0xD000F, 0x2002B9);
-    func_801068AC_modesel(0xD, 0);
-    func_8010677C_modesel(0xD, 1);
+    modesel_ModelScaleSet(0xA, 1.0f, 1.0f, 1.0f);
+    modesel_ModelMotionTimeSet(0xA, 0);
+    HuAuraCreateDefault(modesel_ModelIdGet(0xA));
+    modesel_MotionCreate(0x13, 0xA0125, 0);
+    modesel_MotionCreate(0x14, 0xA0123, 0);
+    modesel_ModelCreate(0xB, 0xD000D, 0x200009);
+    modesel_ModelMotionTimeSet(0xB, 0);
+    modesel_ModelAttrSet(0xB, 1);
+    modesel_ModelCreate(0xC, 0xD000E, 0x2002B9);
+    modesel_ModelMotionTimeSet(0xC, 0);
+    modesel_ModelAttrSet(0xC, 1);
+    modesel_ModelCreate(0xD, 0xD000F, 0x2002B9);
+    modesel_ModelMotionTimeSet(0xD, 0);
+    modesel_ModelAttrSet(0xD, 1);
 }
 
-void func_8010B6B0_modesel(void) {
-    func_801063A4_modesel(0);
-    func_801063A4_modesel(1);
-    func_801063A4_modesel(2);
-    func_801063A4_modesel(3);
-    func_801063A4_modesel(4);
-    func_801063A4_modesel(17);
-    func_801063A4_modesel(18);
-    func_801063A4_modesel(5);
-    func_801063A4_modesel(7);
-    func_801063A4_modesel(8);
-    func_801063A4_modesel(9);
-    HuAuraKill(func_8010648C_modesel(10));
-    func_801063A4_modesel(10);
-    omDelObj(D_80110BD0_modesel);
-    func_80109154_modesel();
-    func_801063A4_modesel(11);
-    func_801063A4_modesel(12);
+// Delete all the models of the menu scene
+void modesel_ModelsKill(void) {
+    modesel_ModelKill(0);
+    modesel_ModelKill(1);
+    modesel_ModelKill(2);
+    modesel_ModelKill(3);
+    modesel_ModelKill(4);
+    modesel_ModelKill(17);
+    modesel_ModelKill(18);
+    modesel_ModelKill(5);
+    modesel_ModelKill(7);
+    modesel_ModelKill(8);
+    modesel_ModelKill(9);
+    HuAuraKill(modesel_ModelIdGet(10));
+    modesel_ModelKill(10);
+    omDelObj(modesel_GuideObj);
+    modesel_CameraMoveStop();
+    modesel_ModelKill(11);
+    modesel_ModelKill(12);
 }
 
-void func_8010B75C_modesel(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    func_8010B790_modesel(arg0, arg1, arg2, arg3, arg4);
-    func_8010B824_modesel(arg0);
+// Store a star's position and move its models there
+void modesel_StarPosApply(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    modesel_StarPosSet(arg0, arg1, arg2, arg3, arg4);
+    modesel_StarMtxUpdate(arg0);
 }
 
-void func_8010B790_modesel(s32 idx, f32 x, f32 y, f32 z, f32 h) {
+// Store a star's position and shadow height
+void modesel_StarPosSet(s32 idx, f32 x, f32 y, f32 z, f32 h) {
     s32 i = idx - 7;
 
-    D_80110B18_modesel[i].x = x;
-    D_80110B18_modesel[i].y = y;
-    D_80110B18_modesel[i].z = z;
-    D_80110B18_modesel[i].h = (h < 0.0f) ? 0.0f : h;
+    modesel_Stars[i].x = x;
+    modesel_Stars[i].y = y;
+    modesel_Stars[i].z = z;
+    modesel_Stars[i].h = (h < 0.0f) ? 0.0f : h;
 }
 
-void func_8010B804_modesel(s32 arg0, s32 arg1) {
-    D_80110B30_modesel[arg0 - 7].unk_00.i = arg1;
+// Set the spin angle of a star
+void modesel_StarRotSet(s32 arg0, s32 arg1) {
+    modesel_StarRot[arg0 - 7].unk_00.i = arg1;
 }
 
-void func_8010B824_modesel(s32 idx) {
+// Move the star and shadow models to the stored position
+void modesel_StarMtxUpdate(s32 idx) {
     s32 i;
     f32 y;
 
     i = idx - 7;
-    HuMtxTransF(D_80110B18_modesel[i].star->mtx, D_80110B18_modesel[i].x, D_80110B18_modesel[i].y, D_80110B18_modesel[i].z);
-    Hu3DMtxRotYApply((Mtx *)D_80110B18_modesel[i].star->mtx, D_80110B30_modesel[i].unk_00.f);
-    y = (D_80110B18_modesel[i].y > 8.0f) ? 4.0f : -200.0f;
-    HuMtxTransF(D_80110B18_modesel[i].kage->mtx, D_80110B18_modesel[i].x, y, D_80110B18_modesel[i].z);
-    Hu3DMtxRotYApply((Mtx *)D_80110B18_modesel[i].kage->mtx, D_80110B30_modesel[i].unk_00.f);
+    HuMtxTransF(modesel_Stars[i].star->mtx, modesel_Stars[i].x, modesel_Stars[i].y, modesel_Stars[i].z);
+    Hu3DMtxRotYApply((Mtx *)modesel_Stars[i].star->mtx, modesel_StarRot[i].unk_00.f);
+    y = (modesel_Stars[i].y > 8.0f) ? 4.0f : -200.0f;
+    HuMtxTransF(modesel_Stars[i].kage->mtx, modesel_Stars[i].x, y, modesel_Stars[i].z);
+    Hu3DMtxRotYApply((Mtx *)modesel_Stars[i].kage->mtx, modesel_StarRot[i].unk_00.f);
 }
 
-void func_8010B940_modesel(s32 idx, f32 speed) {
+// Turn a star by some degrees
+void modesel_StarSpin(s32 idx, f32 speed) {
     s32 i;
     f32 rot;
 
@@ -2193,26 +2168,28 @@ void func_8010B940_modesel(s32 idx, f32 speed) {
     if (speed > 360.0f) {
         speed = 360.0f;
     }
-    rot = speed + D_80110B30_modesel[i].unk_00.f;
-    D_80110B30_modesel[i].unk_00.f = rot;
+    rot = speed + modesel_StarRot[i].unk_00.f;
+    modesel_StarRot[i].unk_00.f = rot;
     if (rot > 360.0f) {
-        D_80110B30_modesel[i].unk_00.f = rot - 360.0f;
+        modesel_StarRot[i].unk_00.f = rot - 360.0f;
     }
 }
 
-Process *func_8010B9C4_modesel(void) {
+// Play the camera animation and start following it
+Process *modesel_CameraModelStart(void) {
     s16 model;
 
-    model = func_8010648C_modesel((omovlevtno != 1) ? 0xB : 0xD);
+    model = modesel_ModelIdGet((omovlevtno != 1) ? 0xB : 0xD);
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DCamAttach(model, 0);
     Hu3DMotionTimeSet(model, 0.0f);
     Hu3DMotionAttrChange(model, 1, 1);
-    func_80108AE0_modesel(&D_80110BE8_modesel[0], &D_80110BE8_modesel[1], &D_80110BE8_modesel[2]);
-    return omAddPrcObj(func_801088AC_modesel, 0x5000, 0x2000, 0);
+    modesel_CameraModelGet(&modesel_CameraVecs[0], &modesel_CameraVecs[1], &modesel_CameraVecs[2]);
+    return omAddPrcObj(modesel_CameraProc, 0x5000, 0x2000, 0);
 }
 
-u32 func_8010BA70_modesel(void) {
+// Show the help message of the current choice
+u32 modesel_ModeHelpShow(void) {
     s32 sel;
     s32 ret;
     s32 btn;
@@ -2222,100 +2199,100 @@ u32 func_8010BA70_modesel(void) {
     sel = 10;
     if (func_800465D0_main() == 1) {
         if (_CheckFlag(0x16) == 0 && _CheckFlag(0x17) == 0) {
-            func_80107730_modesel(0, 0x3124);
+            modesel_WinMesSet(0, 0x3124);
         } else {
             sel = 5;
-            func_80107730_modesel(0, 0x3106);
+            modesel_WinMesSet(0, 0x3106);
         }
     } else if (_CheckFlag(0x28) != 0) {
         sel = 5;
-        func_80107730_modesel(0, 0x3106);
+        modesel_WinMesSet(0, 0x3106);
     } else if (GwStory.unk0 != 12) {
         sel = 7;
-        func_801077FC_modesel(0, 0, func_8010F204_modesel(GwStory.unk0) + 0x3127);
-        func_80107730_modesel(0, 0x3135);
+        modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+        modesel_WinMesSet(0, 0x3135);
         if (GwSystem.playMode & 1) {
             sel = 8;
         }
     }
-    func_8010DF70_modesel();
-    func_8010DFD0_modesel(sel);
-    omDelPrcObj(D_80110BE0_modesel);
-    D_80110BE0_modesel = func_8010899C_modesel();
+    modesel_CursorCreate();
+    modesel_CursorPosSet(sel);
+    omDelPrcObj(modesel_CameraModelProc);
+    modesel_CameraModelProc = modesel_CameraHoldStart();
     Hu3DCamDetach(0);
-    func_80109188_modesel(sel, 7);
+    modesel_CameraMoveStart(sel, 7);
     while (TRUE) {
         btn = D_800D5558_main[0];
-        btn |= func_80109A58_modesel(0);
+        btn |= modesel_StickButtonsGet(0);
         if (btn & 0x8000) {
-            ret = func_8010CD00_modesel(sel, btn);
+            ret = modesel_ChoiceExec(sel, btn);
             if (ret >= 0) {
                 break;
             }
         } else if (btn & 0xF00) {
-            ret = func_8010D8DC_modesel(sel, btn);
+            ret = modesel_ChoiceNext(sel, btn);
             if (ret >= 0) {
                 sel = ret;
             }
         } else if (btn & 0x4000) {
-            func_80105FB4_modesel(1);
-            func_80109188_modesel(10, 8);
+            modesel_SprDispOffExec(1);
+            modesel_CameraMoveStart(10, 8);
             HuPrcSleep(8);
-            func_801074F0_modesel(0);
-            func_801067C0_modesel(10, 19, 8, 8, 2);
-            func_80106BA0_modesel(0, 0x3115, 160, D_8010F296_modesel + 4, 0, 0, 3);
-            func_8010788C_modesel(0);
-            btn = func_80107838_modesel(0, 1, 0);
-            func_801067C0_modesel(10, 20, 8, 8, 2);
+            modesel_WinKill(0);
+            modesel_ModelMotionShift(10, 19, 8, 8, 2);
+            modesel_WinCreate(0, 0x3115, 160, modesel_HelpWinY + 4, 0, 0, 3);
+            modesel_WinMesWait(0);
+            btn = modesel_WinChoiceGet(0, 1, 0);
+            modesel_ModelMotionShift(10, 20, 8, 8, 2);
             if (btn == 0) {
                 ret = 16;
                 HuPrcVSleep();
-                func_80107730_modesel(0, 0x3116);
-                func_8010788C_modesel(0);
+                modesel_WinMesSet(0, 0x3116);
+                modesel_WinMesWait(0);
                 break;
             }
             if (func_800465D0_main() == 1) {
                 HuWinComKeyWait(-0x8000, 0, 0, 0, 1);
-                func_80107730_modesel(0, 0x3101);
+                modesel_WinMesSet(0, 0x3101);
             } else if (GwStory.unk0 == 12) {
-                func_80107730_modesel(0, 0x3136);
+                modesel_WinMesSet(0, 0x3136);
             } else {
-                func_801077FC_modesel(0, 0, func_8010F204_modesel(GwStory.unk0) + 0x3127);
-                func_80107730_modesel(0, 0x3134);
+                modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+                modesel_WinMesSet(0, 0x3134);
             }
-            func_8010788C_modesel(0);
-            func_8010DC6C_modesel(sel);
-            func_80109188_modesel(sel, 8);
+            modesel_WinMesWait(0);
+            modesel_ChoiceMesShow(sel);
+            modesel_CameraMoveStart(sel, 8);
             HuPrcSleep(8);
-            func_80105F84_modesel(1);
+            modesel_SprDispOnExec(1);
         }
-        func_8010DFD0_modesel(sel);
-        func_8010E6D8_modesel(sel);
+        modesel_CursorPosSet(sel);
+        modesel_PulseStart(sel);
         HuPrcVSleep();
     }
     switch (ret) {
         case 0:
-            func_80105FB4_modesel(1);
+            modesel_SprDispOffExec(1);
         case 16:
             break;
         case 1:
-            func_80105FB4_modesel(1);
-            func_80107700_modesel(0);
-            func_8010EC40_modesel();
-            func_80109188_modesel(-1, 20);
-            func_80109E90_modesel(9);
+            modesel_SprDispOffExec(1);
+            modesel_WinDispOff(0);
+            modesel_PanelSprDispOff();
+            modesel_CameraMoveStart(-1, 20);
+            modesel_StarSettleStart(9);
             if (GwStory.unk0 != 12 || func_800465D0_main() != 0) {
-                func_8010ABB4_modesel(10);
+                modesel_GuideLeaveStart(10);
             }
             HuPrcSleep(20);
-            mdl = func_8010648C_modesel(12);
+            mdl = modesel_ModelIdGet(12);
             Hu3DCamAttach(mdl, 0);
             Hu3DMotionTimeSet(mdl, 2.0f);
             Hu3DMotionSpeedSet(mdl, 0.7f);
             Hu3DMotionAttrChange(mdl, 3, 0);
             HuPrcSleep(20);
             HuAudFXPlay(0x2E1);
-            func_80106830_modesel(3, 3);
+            modesel_ModelMotionSet(3, 3);
             HuPrcSleep(30);
             break;
         case 4:
@@ -2324,73 +2301,74 @@ u32 func_8010BA70_modesel(void) {
         case 9:
         case 10:
         case 13:
-            func_80105FB4_modesel(1);
-            func_80107700_modesel(0);
-            func_8010EC40_modesel();
-            func_8010E558_modesel(sel);
+            modesel_SprDispOffExec(1);
+            modesel_WinDispOff(0);
+            modesel_PanelSprDispOff();
+            modesel_PulseStop(sel);
             HuAudFXPlay(0x2E0);
-            func_8010A62C_modesel(sel);
-            func_80109188_modesel(-1, 20);
-            omDelObj(D_80110BD0_modesel);
+            modesel_StarFlyStart(sel);
+            modesel_CameraMoveStart(-1, 20);
+            omDelObj(modesel_GuideObj);
             if (GwStory.unk0 != 12 || func_800465D0_main() != 0) {
-                D_80110BD0_modesel = func_8010ABB4_modesel(10);
+                modesel_GuideObj = modesel_GuideLeaveStart(10);
             }
             HuPrcSleep(20);
-            mdl = func_8010648C_modesel(11);
+            mdl = modesel_ModelIdGet(11);
             Hu3DCamAttach(mdl, 0);
             Hu3DMotionTimeSet(mdl, 0.0f);
             Hu3DMotionSpeedSet(mdl, 0.7f);
             Hu3DMotionAttrChange(mdl, 3, 0);
             HuPrcSleep(50);
-            func_8010ED00_modesel();
+            modesel_RumbleStart();
             break;
         case 5:
         case 8:
         case 11:
-            func_8010E558_modesel(5);
-            D_80110BD4_modesel->unk48 = D_80110BD4_modesel->unk24 = 1.0f;
-            D_80110BD4_modesel->unk44 = D_80110BD4_modesel->unk20 = 1.0f;
-            D_80110BD4_modesel->unk40 = D_80110BD4_modesel->unk1C = 1.0f;
+            modesel_PulseStop(5);
+            modesel_CannonMotion->unk48 = modesel_CannonMotion->unk24 = 1.0f;
+            modesel_CannonMotion->unk44 = modesel_CannonMotion->unk20 = 1.0f;
+            modesel_CannonMotion->unk40 = modesel_CannonMotion->unk1C = 1.0f;
             HuPrcSleep(8);
-            func_80106A38_modesel(5, 17, 0);
-            func_801068AC_modesel(18, 0);
-            func_8010677C_modesel(18, 0);
-            func_8010673C_modesel(18);
-            func_80109154_modesel();
+            modesel_ModelMotionChange(5, 17, 0);
+            modesel_ModelMotionTimeSet(18, 0);
+            modesel_ModelAttrSet(18, 0);
+            modesel_ModelDispOff(18);
+            modesel_CameraMoveStop();
             HuPrcSleep(4);
             HuAudFXPlay(0x2FA);
-            func_80109444_modesel();
-            func_80106910_modesel(18);
+            modesel_CameraShakeStart();
+            modesel_ModelMotionWait(18);
             HuPrcSleep(24);
-            func_80109408_modesel();
+            modesel_CameraShakeStop();
             break;
         case 14:
-            func_80105FB4_modesel(1);
-            func_80107700_modesel(0);
-            func_8010EC40_modesel();
-            func_8010E558_modesel(sel);
-            omDelObj(D_80110BD0_modesel);
-            func_8010AF18_modesel();
-            func_80109188_modesel(-1, 20);
+            modesel_SprDispOffExec(1);
+            modesel_WinDispOff(0);
+            modesel_PanelSprDispOff();
+            modesel_PulseStop(sel);
+            omDelObj(modesel_GuideObj);
+            modesel_GuideHopStart();
+            modesel_CameraMoveStart(-1, 20);
             HuPrcSleep(20);
-            mdl = func_8010648C_modesel(11);
+            mdl = modesel_ModelIdGet(11);
             Hu3DCamAttach(mdl, 0);
             Hu3DMotionTimeSet(mdl, 0.0f);
             Hu3DMotionSpeedSet(mdl, 0.7f);
             Hu3DMotionAttrChange(mdl, 3, 0);
             HuPrcSleep(50);
-            func_8010ED00_modesel();
+            modesel_RumbleStart();
             break;
         default:
             while (TRUE) {
                 HuPrcVSleep();
             }
     }
-    func_8010DFB4_modesel();
+    modesel_CursorKill();
     return ret;
 }
 
-s32 func_8010C094_modesel(void) {
+// Create the sprites of the saved game panel
+s32 modesel_RecordSprCreate(void) {
     s32 i;
     s32 x;
     s32 y;
@@ -2400,278 +2378,279 @@ s32 func_8010C094_modesel(void) {
     SLLoadBoard();
     x = 0x50;
     y = 0x68;
-    func_80105EA8_modesel(10, 0x1F0019);
-    func_8010601C_modesel(10, x, y);
-    func_80105FB4_modesel(10);
+    modesel_SprLoadCreate(10, 0x1F0019);
+    modesel_SprPosSet(10, x, y);
+    modesel_SprDispOffExec(10);
     for (i = 0; i < 4; i++) {
         if (i == 0) {
-            func_80105EA8_modesel(i + 11, 0x1F0004);
+            modesel_SprLoadCreate(i + 11, 0x1F0004);
         } else {
-            func_80105DD0_modesel(i + 11, 11);
+            modesel_SprCreate(i + 11, 11);
         }
-        func_80106194_modesel(i + 11, 5);
-        func_8010601C_modesel(i + 11, x + (i - 2) * 16 + 8, y - 21);
-        func_801061C8_modesel(i + 11, D_80110B88_modesel[i], 0);
-        func_80105FB4_modesel(i + 11);
+        modesel_SprPriSet(i + 11, 5);
+        modesel_SprPosSet(i + 11, x + (i - 2) * 16 + 8, y - 21);
+        modesel_SprBankSet(i + 11, modesel_PlayerChrs[i], 0);
+        modesel_SprDispOffExec(i + 11);
         if (i == 0) {
-            func_80105EA8_modesel(i + 15, 0x1F0008);
+            modesel_SprLoadCreate(i + 15, 0x1F0008);
         } else {
-            func_80105DD0_modesel(i + 15, 15);
+            modesel_SprCreate(i + 15, 15);
         }
-        func_80106194_modesel(i + 15, 5);
-        func_8010601C_modesel(i + 15, x + (i - 2) * 16 + 8, y - 9);
-        func_80105FB4_modesel(i + 15);
+        modesel_SprPriSet(i + 15, 5);
+        modesel_SprPosSet(i + 15, x + (i - 2) * 16 + 8, y - 9);
+        modesel_SprDispOffExec(i + 15);
     }
-    func_80105EA8_modesel(0x13, 0x1F000C);
-    func_80106194_modesel(0x13, 5);
-    func_8010601C_modesel(0x13, x, y - 36);
-    func_801061C8_modesel(0x13, 0, 0);
-    func_80105FB4_modesel(0x13);
-    func_80105EA8_modesel(0x14, 0x1F000B);
-    func_80106194_modesel(0x14, 5);
-    func_8010601C_modesel(0x14, x, y + 6);
-    func_801061C8_modesel(0x14, (s8)GwSystem.current_board_index, 0);
-    func_80105FB4_modesel(0x14);
-    func_80105EA8_modesel(0x15, 0x1F0006);
-    func_80106194_modesel(0x15, 5);
-    func_8010601C_modesel(0x15, x - 24, y + 30);
-    func_80105FB4_modesel(0x15);
-    func_80105EA8_modesel(0x16, 0x1F0007);
-    func_80106194_modesel(0x16, 5);
-    func_8010601C_modesel(0x16, x + 8, y + 30);
-    d = D_80110BAC_modesel[0] % 10;
-    func_801061C8_modesel(0x16, d, 0);
-    func_80105FB4_modesel(0x16);
-    func_80105DD0_modesel(0x17, 0x16);
-    func_80106194_modesel(0x17, 5);
-    func_8010601C_modesel(0x17, x, y + 30);
-    d = D_80110BAC_modesel[0] / 10;
-    func_801061C8_modesel(0x17, d, 0);
-    func_80105FB4_modesel(0x17);
-    func_80105EA8_modesel(0x18, 0x1F0028);
-    func_8010601C_modesel(0x18, x + 16, y + 30);
-    func_80106194_modesel(0x18, 5);
-    func_80105FB4_modesel(0x18);
-    func_80105DD0_modesel(0x19, 0x16);
-    func_80106194_modesel(0x19, 5);
-    func_8010601C_modesel(0x19, x + 32, y + 30);
-    d = D_80110BAC_modesel[1] % 10;
-    func_801061C8_modesel(0x19, d, 0);
-    func_80105FB4_modesel(0x19);
-    func_80105DD0_modesel(0x1A, 0x16);
-    func_80106194_modesel(0x1A, 5);
-    func_8010601C_modesel(0x1A, x + 24, y + 30);
-    d = D_80110BAC_modesel[1] / 10;
-    func_801061C8_modesel(0x1A, d, 0);
-    func_80105FB4_modesel(0x1A);
+    modesel_SprLoadCreate(0x13, 0x1F000C);
+    modesel_SprPriSet(0x13, 5);
+    modesel_SprPosSet(0x13, x, y - 36);
+    modesel_SprBankSet(0x13, 0, 0);
+    modesel_SprDispOffExec(0x13);
+    modesel_SprLoadCreate(0x14, 0x1F000B);
+    modesel_SprPriSet(0x14, 5);
+    modesel_SprPosSet(0x14, x, y + 6);
+    modesel_SprBankSet(0x14, (s8)GwSystem.current_board_index, 0);
+    modesel_SprDispOffExec(0x14);
+    modesel_SprLoadCreate(0x15, 0x1F0006);
+    modesel_SprPriSet(0x15, 5);
+    modesel_SprPosSet(0x15, x - 24, y + 30);
+    modesel_SprDispOffExec(0x15);
+    modesel_SprLoadCreate(0x16, 0x1F0007);
+    modesel_SprPriSet(0x16, 5);
+    modesel_SprPosSet(0x16, x + 8, y + 30);
+    d = modesel_BonusValues[0] % 10;
+    modesel_SprBankSet(0x16, d, 0);
+    modesel_SprDispOffExec(0x16);
+    modesel_SprCreate(0x17, 0x16);
+    modesel_SprPriSet(0x17, 5);
+    modesel_SprPosSet(0x17, x, y + 30);
+    d = modesel_BonusValues[0] / 10;
+    modesel_SprBankSet(0x17, d, 0);
+    modesel_SprDispOffExec(0x17);
+    modesel_SprLoadCreate(0x18, 0x1F0028);
+    modesel_SprPosSet(0x18, x + 16, y + 30);
+    modesel_SprPriSet(0x18, 5);
+    modesel_SprDispOffExec(0x18);
+    modesel_SprCreate(0x19, 0x16);
+    modesel_SprPriSet(0x19, 5);
+    modesel_SprPosSet(0x19, x + 32, y + 30);
+    d = modesel_BonusValues[1] % 10;
+    modesel_SprBankSet(0x19, d, 0);
+    modesel_SprDispOffExec(0x19);
+    modesel_SprCreate(0x1A, 0x16);
+    modesel_SprPriSet(0x1A, 5);
+    modesel_SprPosSet(0x1A, x + 24, y + 30);
+    d = modesel_BonusValues[1] / 10;
+    modesel_SprBankSet(0x1A, d, 0);
+    modesel_SprDispOffExec(0x1A);
     SLLoadDuel();
     x = 0xF0;
     y = 0x68;
-    func_80105DD0_modesel(0x1B, 10);
-    func_8010601C_modesel(0x1B, x, y);
-    func_80105FB4_modesel(0x1B);
+    modesel_SprCreate(0x1B, 10);
+    modesel_SprPosSet(0x1B, x, y);
+    modesel_SprDispOffExec(0x1B);
     for (i = 0; i < 2; i++) {
         if (i == 0) {
-            func_80105EA8_modesel(i + 0x1C, 0x1F0004);
+            modesel_SprLoadCreate(i + 0x1C, 0x1F0004);
         } else {
-            func_80105DD0_modesel(i + 0x1C, 0x1C);
+            modesel_SprCreate(i + 0x1C, 0x1C);
         }
-        v = D_80110BB4_modesel[i];
-        func_80106194_modesel(i + 0x1C, 5);
-        func_8010601C_modesel(i + 0x1C, x + i * 32 - 16, y - 21);
-        func_801061C8_modesel(i + 0x1C, v, 0);
-        func_80105FB4_modesel(i + 0x1C);
+        v = modesel_PlayerValues[i];
+        modesel_SprPriSet(i + 0x1C, 5);
+        modesel_SprPosSet(i + 0x1C, x + i * 32 - 16, y - 21);
+        modesel_SprBankSet(i + 0x1C, v, 0);
+        modesel_SprDispOffExec(i + 0x1C);
         if (i == 0) {
-            func_80105EA8_modesel(i + 0x1E, 0x1F0008);
+            modesel_SprLoadCreate(i + 0x1E, 0x1F0008);
         } else {
-            func_80105DD0_modesel(i + 0x1E, 0x1E);
+            modesel_SprCreate(i + 0x1E, 0x1E);
         }
-        func_80106194_modesel(i + 0x1E, 5);
-        func_8010601C_modesel(i + 0x1E, x + i * 32 - 16, y - 9);
-        func_80105FB4_modesel(i + 0x1E);
+        modesel_SprPriSet(i + 0x1E, 5);
+        modesel_SprPosSet(i + 0x1E, x + i * 32 - 16, y - 9);
+        modesel_SprDispOffExec(i + 0x1E);
     }
     x = 0xF0;
     y = 0x68;
-    func_80105DD0_modesel(0x20, 0x13);
-    func_80106194_modesel(0x20, 5);
-    func_8010601C_modesel(0x20, x, y - 36);
-    func_801061C8_modesel(0x20, 1, 0);
-    func_80105FB4_modesel(0x20);
-    func_80105EA8_modesel(0x21, 0x1F000A);
-    func_80106194_modesel(0x21, 5);
-    func_8010601C_modesel(0x21, x, y + 6);
-    func_801061C8_modesel(0x21, (s8)GwSystem.current_board_index, 0);
-    func_80105FB4_modesel(0x21);
-    func_80105DD0_modesel(0x22, 0x15);
-    func_80106194_modesel(0x22, 5);
-    func_8010601C_modesel(0x22, x - 24, y + 30);
-    func_80105FB4_modesel(0x22);
-    func_80105DD0_modesel(0x23, 0x16);
-    func_80106194_modesel(0x23, 5);
-    func_8010601C_modesel(0x23, x + 8, y + 30);
-    d = D_80110BC8_modesel[0] % 10;
-    func_801061C8_modesel(0x23, d, 0);
-    func_80105FB4_modesel(0x23);
-    func_80105DD0_modesel(0x24, 0x16);
-    func_80106194_modesel(0x24, 5);
-    func_8010601C_modesel(0x24, x, y + 30);
-    d = D_80110BC8_modesel[0] / 10;
-    func_801061C8_modesel(0x24, d, 0);
-    func_80105FB4_modesel(0x24);
-    if (D_80110BC8_modesel[1] != 20) {
-        func_80105EA8_modesel(0x25, 0x1F0027);
-        func_8010601C_modesel(0x25, x, y + 30);
+    modesel_SprCreate(0x20, 0x13);
+    modesel_SprPriSet(0x20, 5);
+    modesel_SprPosSet(0x20, x, y - 36);
+    modesel_SprBankSet(0x20, 1, 0);
+    modesel_SprDispOffExec(0x20);
+    modesel_SprLoadCreate(0x21, 0x1F000A);
+    modesel_SprPriSet(0x21, 5);
+    modesel_SprPosSet(0x21, x, y + 6);
+    modesel_SprBankSet(0x21, (s8)GwSystem.current_board_index, 0);
+    modesel_SprDispOffExec(0x21);
+    modesel_SprCreate(0x22, 0x15);
+    modesel_SprPriSet(0x22, 5);
+    modesel_SprPosSet(0x22, x - 24, y + 30);
+    modesel_SprDispOffExec(0x22);
+    modesel_SprCreate(0x23, 0x16);
+    modesel_SprPriSet(0x23, 5);
+    modesel_SprPosSet(0x23, x + 8, y + 30);
+    d = modesel_TurnValues[0] % 10;
+    modesel_SprBankSet(0x23, d, 0);
+    modesel_SprDispOffExec(0x23);
+    modesel_SprCreate(0x24, 0x16);
+    modesel_SprPriSet(0x24, 5);
+    modesel_SprPosSet(0x24, x, y + 30);
+    d = modesel_TurnValues[0] / 10;
+    modesel_SprBankSet(0x24, d, 0);
+    modesel_SprDispOffExec(0x24);
+    if (modesel_TurnValues[1] != 20) {
+        modesel_SprLoadCreate(0x25, 0x1F0027);
+        modesel_SprPosSet(0x25, x, y + 30);
     } else {
-        func_80105EA8_modesel(0x25, 0x1F0028);
-        func_8010601C_modesel(0x25, x + 16, y + 30);
+        modesel_SprLoadCreate(0x25, 0x1F0028);
+        modesel_SprPosSet(0x25, x + 16, y + 30);
     }
     v = y + 30;
-    func_80106194_modesel(0x25, 5);
-    func_80105FB4_modesel(0x25);
-    func_80105DD0_modesel(0x26, 0x16);
-    func_80106194_modesel(0x26, 5);
-    func_8010601C_modesel(0x26, x + 32, v);
-    d = D_80110BC8_modesel[1] % 10;
-    func_801061C8_modesel(0x26, d, 0);
-    func_80105FB4_modesel(0x26);
-    func_80105DD0_modesel(0x27, 0x16);
-    func_80106194_modesel(0x27, 5);
-    func_8010601C_modesel(0x27, x + 24, v);
-    d = D_80110BC8_modesel[1] / 10;
-    func_801061C8_modesel(0x27, d, 0);
-    func_80105FB4_modesel(0x27);
+    modesel_SprPriSet(0x25, 5);
+    modesel_SprDispOffExec(0x25);
+    modesel_SprCreate(0x26, 0x16);
+    modesel_SprPriSet(0x26, 5);
+    modesel_SprPosSet(0x26, x + 32, v);
+    d = modesel_TurnValues[1] % 10;
+    modesel_SprBankSet(0x26, d, 0);
+    modesel_SprDispOffExec(0x26);
+    modesel_SprCreate(0x27, 0x16);
+    modesel_SprPriSet(0x27, 5);
+    modesel_SprPosSet(0x27, x + 24, v);
+    d = modesel_TurnValues[1] / 10;
+    modesel_SprBankSet(0x27, d, 0);
+    modesel_SprDispOffExec(0x27);
     return 0;
 }
 
-extern s32 D_80110B98_modesel[4];
-extern s32 D_80110BBC_modesel[2];
-
-void func_8010C874_modesel(void) {
+// Show the saved game panel
+void modesel_RecordSprDispOn(void) {
     s32 i;
 
-    func_80105FE4_modesel(0xA);
-    func_80105FE4_modesel(0xB);
-    func_80105FE4_modesel(0xC);
-    func_80105FE4_modesel(0xD);
-    func_80105FE4_modesel(0xE);
+    modesel_SprDispOn(0xA);
+    modesel_SprDispOn(0xB);
+    modesel_SprDispOn(0xC);
+    modesel_SprDispOn(0xD);
+    modesel_SprDispOn(0xE);
     for (i = 0; i < 4; i++) {
-        if (D_80110B98_modesel[i] != 0) {
-            func_80105FE4_modesel(i + 0xF);
+        if (modesel_PlayerComF[i] != 0) {
+            modesel_SprDispOn(i + 0xF);
         }
     }
-    func_80105FE4_modesel(0x13);
-    func_80105FE4_modesel(0x14);
-    func_80105FE4_modesel(0x15);
-    func_80105FE4_modesel(0x18);
-    if (D_80110BAC_modesel[0] / 10 != 0) {
-        func_80105FE4_modesel(0x17);
+    modesel_SprDispOn(0x13);
+    modesel_SprDispOn(0x14);
+    modesel_SprDispOn(0x15);
+    modesel_SprDispOn(0x18);
+    if (modesel_BonusValues[0] / 10 != 0) {
+        modesel_SprDispOn(0x17);
     }
-    func_80105FE4_modesel(0x16);
-    func_80105FE4_modesel(0x1A);
-    func_80105FE4_modesel(0x19);
-    func_80105FE4_modesel(0x1B);
-    func_80105FE4_modesel(0x1C);
-    func_80105FE4_modesel(0x1D);
+    modesel_SprDispOn(0x16);
+    modesel_SprDispOn(0x1A);
+    modesel_SprDispOn(0x19);
+    modesel_SprDispOn(0x1B);
+    modesel_SprDispOn(0x1C);
+    modesel_SprDispOn(0x1D);
     for (i = 0; i < 2; i++) {
-        if (D_80110BBC_modesel[i] != 0) {
-            func_80105FE4_modesel(i + 0x1E);
+        if (modesel_PlayerValueF[i] != 0) {
+            modesel_SprDispOn(i + 0x1E);
         }
     }
-    func_80105FE4_modesel(0x20);
-    func_80105FE4_modesel(0x21);
-    func_80105FE4_modesel(0x22);
-    func_80105FE4_modesel(0x25);
-    if (D_80110BC8_modesel[1] == 20) {
-        if (D_80110BC8_modesel[0] / 10 != 0) {
-            func_80105FE4_modesel(0x24);
+    modesel_SprDispOn(0x20);
+    modesel_SprDispOn(0x21);
+    modesel_SprDispOn(0x22);
+    modesel_SprDispOn(0x25);
+    if (modesel_TurnValues[1] == 20) {
+        if (modesel_TurnValues[0] / 10 != 0) {
+            modesel_SprDispOn(0x24);
         }
-        func_80105FE4_modesel(0x23);
-        func_80105FE4_modesel(0x27);
-        func_80105FE4_modesel(0x26);
+        modesel_SprDispOn(0x23);
+        modesel_SprDispOn(0x27);
+        modesel_SprDispOn(0x26);
     }
 }
 
-void func_8010CA30_modesel(void) {
-    func_80106000_modesel(10);
-    func_80106000_modesel(11);
-    func_80106000_modesel(12);
-    func_80106000_modesel(13);
-    func_80106000_modesel(14);
-    func_80106000_modesel(15);
-    func_80106000_modesel(16);
-    func_80106000_modesel(17);
-    func_80106000_modesel(18);
-    func_80106000_modesel(19);
-    func_80106000_modesel(20);
-    func_80106000_modesel(21);
-    func_80106000_modesel(22);
-    func_80106000_modesel(23);
-    func_80106000_modesel(24);
-    func_80106000_modesel(25);
-    func_80106000_modesel(26);
-    func_80106000_modesel(27);
-    func_80106000_modesel(28);
-    func_80106000_modesel(29);
-    func_80106000_modesel(30);
-    func_80106000_modesel(31);
-    func_80106000_modesel(32);
-    func_80106000_modesel(33);
-    func_80106000_modesel(34);
-    func_80106000_modesel(35);
-    func_80106000_modesel(36);
-    func_80106000_modesel(37);
-    func_80106000_modesel(38);
-    func_80106000_modesel(39);
+// Hide the saved game panel
+void modesel_RecordSprDispOff(void) {
+    modesel_SprDispOff(10);
+    modesel_SprDispOff(11);
+    modesel_SprDispOff(12);
+    modesel_SprDispOff(13);
+    modesel_SprDispOff(14);
+    modesel_SprDispOff(15);
+    modesel_SprDispOff(16);
+    modesel_SprDispOff(17);
+    modesel_SprDispOff(18);
+    modesel_SprDispOff(19);
+    modesel_SprDispOff(20);
+    modesel_SprDispOff(21);
+    modesel_SprDispOff(22);
+    modesel_SprDispOff(23);
+    modesel_SprDispOff(24);
+    modesel_SprDispOff(25);
+    modesel_SprDispOff(26);
+    modesel_SprDispOff(27);
+    modesel_SprDispOff(28);
+    modesel_SprDispOff(29);
+    modesel_SprDispOff(30);
+    modesel_SprDispOff(31);
+    modesel_SprDispOff(32);
+    modesel_SprDispOff(33);
+    modesel_SprDispOff(34);
+    modesel_SprDispOff(35);
+    modesel_SprDispOff(36);
+    modesel_SprDispOff(37);
+    modesel_SprDispOff(38);
+    modesel_SprDispOff(39);
 }
 
-void func_8010CB34_modesel(void) {
-    func_80105F20_modesel(39);
-    func_80105F20_modesel(38);
-    func_80105F20_modesel(36);
-    func_80105F20_modesel(35);
-    func_80105F20_modesel(26);
-    func_80105F20_modesel(25);
-    func_80105F20_modesel(23);
-    func_80105F20_modesel(22);
-    func_80105F20_modesel(37);
-    func_80105F20_modesel(24);
-    func_80105F20_modesel(34);
-    func_80105F20_modesel(21);
-    func_80105F20_modesel(33);
-    func_80105F20_modesel(20);
-    func_80105F20_modesel(32);
-    func_80105F20_modesel(19);
-    func_80105F20_modesel(31);
-    func_80105F20_modesel(30);
-    func_80105F20_modesel(18);
-    func_80105F20_modesel(17);
-    func_80105F20_modesel(16);
-    func_80105F20_modesel(15);
-    func_80105F20_modesel(29);
-    func_80105F20_modesel(28);
-    func_80105F20_modesel(14);
-    func_80105F20_modesel(13);
-    func_80105F20_modesel(12);
-    func_80105F20_modesel(11);
-    func_80105F20_modesel(27);
-    func_80105F20_modesel(10);
+// Delete the saved game panel sprites
+void modesel_RecordSprKill(void) {
+    modesel_SprFree(39);
+    modesel_SprFree(38);
+    modesel_SprFree(36);
+    modesel_SprFree(35);
+    modesel_SprFree(26);
+    modesel_SprFree(25);
+    modesel_SprFree(23);
+    modesel_SprFree(22);
+    modesel_SprFree(37);
+    modesel_SprFree(24);
+    modesel_SprFree(34);
+    modesel_SprFree(21);
+    modesel_SprFree(33);
+    modesel_SprFree(20);
+    modesel_SprFree(32);
+    modesel_SprFree(19);
+    modesel_SprFree(31);
+    modesel_SprFree(30);
+    modesel_SprFree(18);
+    modesel_SprFree(17);
+    modesel_SprFree(16);
+    modesel_SprFree(15);
+    modesel_SprFree(29);
+    modesel_SprFree(28);
+    modesel_SprFree(14);
+    modesel_SprFree(13);
+    modesel_SprFree(12);
+    modesel_SprFree(11);
+    modesel_SprFree(27);
+    modesel_SprFree(10);
 }
 
-s32 func_8010CC38_modesel(void) {
+// Ask which of two choices to take with the saved game panel up
+s32 modesel_ContinueChoice(void) {
     s32 x;
     s32 y;
     s32 sel;
     s32 btn;
 
-    func_8010C094_modesel();
+    modesel_RecordSprCreate();
     sel = 0xE;
-    func_8010C874_modesel();
-    func_8010E000_modesel(0xE, &x, &y);
+    modesel_RecordSprDispOn();
+    modesel_CursorPosGet(0xE, &x, &y);
     while (TRUE) {
-        func_8010601C_modesel(1, x, y);
+        modesel_SprPosSet(1, x, y);
         HuPrcVSleep();
         btn = D_800D5558_main[0];
-        btn |= func_80109A58_modesel(0);
+        btn |= modesel_StickButtonsGet(0);
         if (btn & 0x8000) {
             break;
         }
@@ -2681,23 +2660,21 @@ s32 func_8010CC38_modesel(void) {
         }
         if (btn & 0xF00) {
             sel = (sel == 0xE) ? 0xF : 0xE;
-            func_8010E280_modesel(1, sel);
+            modesel_CursorMove(1, sel);
         }
-        func_8010E000_modesel(sel, &x, &y);
+        modesel_CursorPosGet(sel, &x, &y);
     }
-    func_8010CA30_modesel();
-    func_8010CB34_modesel();
+    modesel_RecordSprDispOff();
+    modesel_RecordSprKill();
     return sel;
 }
 
 void MgStoryNextAskProc(void);
 extern s16 D_800EBAF0_minigame;
-s32 func_8010F214_modesel(s32);
-s32 func_8010F234_modesel(s32);
-void func_8010ED3C_modesel(void);
 void RepeatVibrator(s16 contId, s16 onTime, s16 offTime, s16 duration);
 
-s32 func_8010CD00_modesel(s32 sel, s32 btn) {
+// Carry out the chosen menu entry
+s32 modesel_ChoiceExec(s32 sel, s32 btn) {
     s16 mg;
     s32 ret;
     s32 r;
@@ -2714,11 +2691,11 @@ s32 func_8010CD00_modesel(s32 sel, s32 btn) {
     ret = -1;
     switch (sel) {
         case 2:
-            func_80107700_modesel(0);
-            func_80106000_modesel(1);
-            func_8010EC40_modesel();
+            modesel_WinDispOff(0);
+            modesel_SprDispOff(1);
+            modesel_PanelSprDispOff();
             D_800EBAF0_minigame = 0;
-            mg = D_80110BDA_modesel;
+            mg = modesel_MinigameNo;
             HuPrcVSleep();
             if (MgStoryRankTotalGet(mg) < 0) {
                 while (TRUE) {
@@ -2739,9 +2716,9 @@ s32 func_8010CD00_modesel(s32 sel, s32 btn) {
                 }
                 HuPrcVSleep();
             }
-            func_801076D0_modesel(0);
-            func_80105FE4_modesel(1);
-            func_8010EBF8_modesel();
+            modesel_WinDispOn(0);
+            modesel_SprDispOn(1);
+            modesel_PanelSprDispOn();
             return ret;
         case 3:
             HuAudFXPlay(3);
@@ -2749,251 +2726,251 @@ s32 func_8010CD00_modesel(s32 sel, s32 btn) {
             break;
         case 5:
             HuAudFXPlay(3);
-            func_801067C0_modesel(10, 0x13, 8, 8, 2);
+            modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
             if (func_800465D0_main() == 1) {
                 if (_CheckFlag(0x16) != 0 && _CheckFlag(0x17) != 0) {
-                    func_80107730_modesel(0, 0x3112);
-                    res = func_8010CC38_modesel();
+                    modesel_WinMesSet(0, 0x3112);
+                    res = modesel_ContinueChoice();
                     if (res != -1) {
                         ret = 5;
                         if (res == 0xE) {
                             ret = 8;
                         }
-                        func_80107700_modesel(0);
-                        func_80106000_modesel(1);
+                        modesel_WinDispOff(0);
+                        modesel_SprDispOff(1);
                     } else {
-                        func_80107730_modesel(0, 0x3102);
+                        modesel_WinMesSet(0, 0x3102);
                     }
                 } else if (_CheckFlag(0x16) != 0 && _CheckFlag(0x17) == 0) {
                     ret = 8;
-                    func_80107700_modesel(0);
-                    func_80106000_modesel(1);
+                    modesel_WinDispOff(0);
+                    modesel_SprDispOff(1);
                 } else if (_CheckFlag(0x16) == 0 && _CheckFlag(0x17) != 0) {
                     ret = 5;
-                    func_80107700_modesel(0);
-                    func_80106000_modesel(1);
+                    modesel_WinDispOff(0);
+                    modesel_SprDispOff(1);
                 }
             } else {
-                func_80107700_modesel(0);
-                func_80106000_modesel(1);
+                modesel_WinDispOff(0);
+                modesel_SprDispOff(1);
                 ret = 11;
             }
             if (ret != -1) {
                 RepeatVibrator(0, 30, 0, 30);
             }
-            func_801067C0_modesel(10, 0x14, 8, 8, 2);
+            modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
             break;
         case 7:
             HuAudFXPlay(3);
-            func_801067C0_modesel(10, 0x13, 8, 8, 2);
-            func_80105FB4_modesel(1);
+            modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
+            modesel_SprDispOffExec(1);
             if ((func_800465D0_main() == 0 && GwStory.unk0 == 12) || (func_800465D0_main() == 0 && !(GwSystem.playMode & 2))) {
-                func_80107730_modesel(0, 0x3118);
-                func_8010788C_modesel(0);
-                func_80107730_modesel(0, 0x3104);
+                modesel_WinMesSet(0, 0x3118);
+                modesel_WinMesWait(0);
+                modesel_WinMesSet(0, 0x3104);
             } else {
-                func_80107730_modesel(0, 0x310A);
-                func_8010788C_modesel(0);
-                switch (func_80107838_modesel(0, 1, 0)) {
+                modesel_WinMesSet(0, 0x310A);
+                modesel_WinMesWait(0);
+                switch (modesel_WinChoiceGet(0, 1, 0)) {
                     case 0:
                         ret = 6;
                         break;
                     case 1:
                         if (func_800465D0_main() == 1) {
                             if (_CheckFlag(0x17) != 0) {
-                                func_80107730_modesel(0, 0x310B);
-                                func_8010788C_modesel(0);
+                                modesel_WinMesSet(0, 0x310B);
+                                modesel_WinMesWait(0);
                                 HuPrcVSleep();
-                                func_80107730_modesel(0, 0x310D);
-                                func_8010788C_modesel(0);
-                                if (func_80107838_modesel(0, 1, 1) == 0) {
-                                    func_80107730_modesel(0, 0x310E);
-                                    func_8010788C_modesel(0);
+                                modesel_WinMesSet(0, 0x310D);
+                                modesel_WinMesWait(0);
+                                if (modesel_WinChoiceGet(0, 1, 1) == 0) {
+                                    modesel_WinMesSet(0, 0x310E);
+                                    modesel_WinMesWait(0);
                                     ret = 4;
                                 } else {
-                                    func_80107730_modesel(0, 0x3110);
-                                    func_8010788C_modesel(0);
-                                    func_80107730_modesel(0, 0x3104);
+                                    modesel_WinMesSet(0, 0x3110);
+                                    modesel_WinMesWait(0);
+                                    modesel_WinMesSet(0, 0x3104);
                                 }
                             } else {
                                 ret = 4;
                             }
                         } else if (GwSystem.playMode & 2) {
-                            if (_CheckFlag(0x28) == 0 || (func_80107730_modesel(0, 0x310B), HuPrcSleep(8), func_801078E0_modesel(0xC000), func_80107730_modesel(0, 0x310C), func_8010788C_modesel(0), func_80107838_modesel(0, 1, 1) == 0 && (func_80107730_modesel(0, 0x310F), func_8010788C_modesel(0), func_80107838_modesel(0, 1, 1) == 0))) {
+                            if (_CheckFlag(0x28) == 0 || (modesel_WinMesSet(0, 0x310B), HuPrcSleep(8), modesel_PadWait(0xC000), modesel_WinMesSet(0, 0x310C), modesel_WinMesWait(0), modesel_WinChoiceGet(0, 1, 1) == 0 && (modesel_WinMesSet(0, 0x310F), modesel_WinMesWait(0), modesel_WinChoiceGet(0, 1, 1) == 0))) {
                                 ret = 10;
                             } else {
-                                func_80107730_modesel(0, 0x3110);
-                                func_8010788C_modesel(0);
-                                func_8010DC6C_modesel(sel);
+                                modesel_WinMesSet(0, 0x3110);
+                                modesel_WinMesWait(0);
+                                modesel_ChoiceMesShow(sel);
                             }
                         } else {
-                            func_80107730_modesel(0, 0x3118);
-                            func_8010788C_modesel(0);
-                            func_80107730_modesel(0, 0x3104);
+                            modesel_WinMesSet(0, 0x3118);
+                            modesel_WinMesWait(0);
+                            modesel_WinMesSet(0, 0x3104);
                         }
                         break;
                     default:
-                        func_8010DC6C_modesel(sel);
+                        modesel_ChoiceMesShow(sel);
                         break;
                 }
             }
             if (ret == -1) {
-                func_80105FE4_modesel(1);
+                modesel_SprDispOn(1);
             } else {
-                func_80107730_modesel(0, 0x3117);
-                func_8010788C_modesel(0);
-                func_80107730_modesel(0, (s32)D_8010F454_modesel);
+                modesel_WinMesSet(0, 0x3117);
+                modesel_WinMesWait(0);
+                modesel_WinMesSet(0, (s32)modesel_EmptyMes);
             }
-            func_801067C0_modesel(10, 0x14, 8, 8, 2);
+            modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
             break;
         case 8:
             HuAudFXPlay(3);
-            func_801067C0_modesel(10, 0x13, 8, 8, 2);
-            func_80105FB4_modesel(1);
+            modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
+            modesel_SprDispOffExec(1);
             if ((func_800465D0_main() == 0 && GwStory.unk0 == 12) || (func_800465D0_main() == 0 && (GwSystem.playMode & 2))) {
-                func_80107730_modesel(0, 0x3118);
-                func_8010788C_modesel(0);
-                func_80107730_modesel(0, 0x3103);
+                modesel_WinMesSet(0, 0x3118);
+                modesel_WinMesWait(0);
+                modesel_WinMesSet(0, 0x3103);
             } else {
-                func_80107730_modesel(0, 0x3109);
-                func_8010788C_modesel(0);
-                switch (func_80107838_modesel(0, 1, 0)) {
+                modesel_WinMesSet(0, 0x3109);
+                modesel_WinMesWait(0);
+                switch (modesel_WinChoiceGet(0, 1, 0)) {
                     case 0:
                         ret = 9;
                         break;
                     case 1:
                         if (func_800465D0_main() == 1) {
                             if (_CheckFlag(0x16) != 0) {
-                                func_80107730_modesel(0, 0x310B);
-                                func_8010788C_modesel(0);
+                                modesel_WinMesSet(0, 0x310B);
+                                modesel_WinMesWait(0);
                                 HuPrcVSleep();
-                                func_80107730_modesel(0, 0x310D);
-                                func_8010788C_modesel(0);
-                                if (func_80107838_modesel(0, 1, 1) == 0) {
-                                    func_80107730_modesel(0, 0x310E);
-                                    func_8010788C_modesel(0);
+                                modesel_WinMesSet(0, 0x310D);
+                                modesel_WinMesWait(0);
+                                if (modesel_WinChoiceGet(0, 1, 1) == 0) {
+                                    modesel_WinMesSet(0, 0x310E);
+                                    modesel_WinMesWait(0);
                                     ret = 7;
                                 } else {
-                                    func_80107730_modesel(0, 0x3110);
-                                    func_8010788C_modesel(0);
-                                    func_80107730_modesel(0, 0x3103);
+                                    modesel_WinMesSet(0, 0x3110);
+                                    modesel_WinMesWait(0);
+                                    modesel_WinMesSet(0, 0x3103);
                                 }
                             } else {
                                 ret = 7;
                             }
                         } else if (GwSystem.playMode & 2) {
-                            func_80107730_modesel(0, 0x3118);
-                            func_8010788C_modesel(0);
-                            func_80107730_modesel(0, 0x3103);
+                            modesel_WinMesSet(0, 0x3118);
+                            modesel_WinMesWait(0);
+                            modesel_WinMesSet(0, 0x3103);
                         } else {
-                            if (_CheckFlag(0x28) == 0 || (func_80107730_modesel(0, 0x310B), func_8010788C_modesel(0), HuPrcVSleep(), func_80107730_modesel(0, 0x310C), func_8010788C_modesel(0), func_80107838_modesel(0, 1, 1) == 0 && (func_80107730_modesel(0, 0x310F), func_8010788C_modesel(0), func_80107838_modesel(0, 1, 1) == 0))) {
+                            if (_CheckFlag(0x28) == 0 || (modesel_WinMesSet(0, 0x310B), modesel_WinMesWait(0), HuPrcVSleep(), modesel_WinMesSet(0, 0x310C), modesel_WinMesWait(0), modesel_WinChoiceGet(0, 1, 1) == 0 && (modesel_WinMesSet(0, 0x310F), modesel_WinMesWait(0), modesel_WinChoiceGet(0, 1, 1) == 0))) {
                                 ret = 10;
                             } else {
-                                func_80107730_modesel(0, 0x3110);
-                                func_8010788C_modesel(0);
-                                func_8010DC6C_modesel(sel);
+                                modesel_WinMesSet(0, 0x3110);
+                                modesel_WinMesWait(0);
+                                modesel_ChoiceMesShow(sel);
                             }
                         }
                         break;
                     default:
-                        func_8010DC6C_modesel(sel);
+                        modesel_ChoiceMesShow(sel);
                         break;
                 }
             }
             if (ret != -1) {
-                func_80107730_modesel(0, 0x3117);
-                func_8010788C_modesel(0);
-                func_80107730_modesel(0, (s32)D_8010F454_modesel);
+                modesel_WinMesSet(0, 0x3117);
+                modesel_WinMesWait(0);
+                modesel_WinMesSet(0, (s32)modesel_EmptyMes);
             } else {
-                func_80105FE4_modesel(1);
+                modesel_SprDispOn(1);
             }
-            func_801067C0_modesel(10, 0x14, 8, 8, 2);
+            modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
             break;
         case 9:
             HuAudFXPlay(3);
-            func_801067C0_modesel(10, 0x13, 8, 8, 2);
-            func_80105FB4_modesel(1);
+            modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
+            modesel_SprDispOffExec(1);
             for (i = 0; i < 0x48; i++) {
                 if (GWMgUnlockCheck(i) != 0) {
                     break;
                 }
             }
             if (func_800465D0_main() == 0) {
-                func_80107730_modesel(0, 0x3118);
-                func_8010788C_modesel(0);
-                func_80107730_modesel(0, 0x313E);
+                modesel_WinMesSet(0, 0x3118);
+                modesel_WinMesWait(0);
+                modesel_WinMesSet(0, 0x313E);
             } else if (i == 0x48) {
-                func_80107730_modesel(0, 0x3111);
-                func_8010788C_modesel(0);
-                func_80107730_modesel(0, 0x3105);
+                modesel_WinMesSet(0, 0x3111);
+                modesel_WinMesWait(0);
+                modesel_WinMesSet(0, 0x3105);
             } else {
-                func_80107730_modesel(0, 0x3133);
-                func_8010788C_modesel(0);
-                if (func_80107838_modesel(0, 1, 0) == 0) {
+                modesel_WinMesSet(0, 0x3133);
+                modesel_WinMesWait(0);
+                if (modesel_WinChoiceGet(0, 1, 0) == 0) {
                     ret = 13;
-                    func_80107730_modesel(0, 0x3117);
-                    func_8010788C_modesel(0);
-                    func_80107730_modesel(0, (s32)D_8010F454_modesel);
-                    func_801067C0_modesel(10, 0x14, 8, 8, 2);
+                    modesel_WinMesSet(0, 0x3117);
+                    modesel_WinMesWait(0);
+                    modesel_WinMesSet(0, (s32)modesel_EmptyMes);
+                    modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
                     break;
                 }
                 if (func_800465D0_main() == 0) {
-                    func_80107730_modesel(0, 0x313E);
+                    modesel_WinMesSet(0, 0x313E);
                 } else {
-                    func_80107730_modesel(0, 0x3105);
+                    modesel_WinMesSet(0, 0x3105);
                 }
             }
-            func_80105F84_modesel(1);
-            func_801067C0_modesel(10, 0x14, 8, 8, 2);
+            modesel_SprDispOnExec(1);
+            modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
             break;
         case 10:
             HuAudFXPlay(3);
-            func_801067C0_modesel(10, 0x13, 8, 8, 2);
+            modesel_ModelMotionShift(10, 0x13, 8, 8, 2);
             if (func_800465D0_main() == 0 && GwStory.unk0 == 12) {
-                func_80106000_modesel(1);
-                func_80107730_modesel(0, 0x313C);
-                func_8010788C_modesel(0);
-                if (func_80107838_modesel(0, 1, 1) == 0) {
-                    func_80107730_modesel(0, 0x313D);
-                    func_8010788C_modesel(0);
-                    func_80107730_modesel(0, (s32)D_8010F454_modesel);
+                modesel_SprDispOff(1);
+                modesel_WinMesSet(0, 0x313C);
+                modesel_WinMesWait(0);
+                if (modesel_WinChoiceGet(0, 1, 1) == 0) {
+                    modesel_WinMesSet(0, 0x313D);
+                    modesel_WinMesWait(0);
+                    modesel_WinMesSet(0, (s32)modesel_EmptyMes);
                     ret = 14;
                 } else {
-                    func_80107730_modesel(0, 0x3119);
-                    func_80105FE4_modesel(1);
+                    modesel_WinMesSet(0, 0x3119);
+                    modesel_SprDispOn(1);
                 }
             } else {
-                func_80106000_modesel(1);
+                modesel_SprDispOff(1);
                 if (func_800465D0_main() == 0) {
-                    func_80107730_modesel(0, 0x3137);
-                    func_8010788C_modesel(0);
-                    r = func_80107838_modesel(0, 1, 0);
+                    modesel_WinMesSet(0, 0x3137);
+                    modesel_WinMesWait(0);
+                    r = modesel_WinChoiceGet(0, 1, 0);
                     if (r == 0) {
-                        func_80107730_modesel(0, 0x3138);
-                        func_8010788C_modesel(0);
-                        func_801074F0_modesel(0);
-                        func_80106BA0_modesel(0, (s32)D_8010F454_modesel, 0xA0, D_8010F296_modesel + 4, 0, 0, 3);
+                        modesel_WinMesSet(0, 0x3138);
+                        modesel_WinMesWait(0);
+                        modesel_WinKill(0);
+                        modesel_WinCreate(0, (s32)modesel_EmptyMes, 0xA0, modesel_HelpWinY + 4, 0, 0, 3);
                     }
                     if (r == 1) {
-                        func_80107730_modesel(0, 0x3139);
-                        func_8010788C_modesel(0);
-                        r = func_80107838_modesel(0, 1, 0);
+                        modesel_WinMesSet(0, 0x3139);
+                        modesel_WinMesWait(0);
+                        r = modesel_WinChoiceGet(0, 1, 0);
                         if (r == 0) {
-                            func_8010ED3C_modesel();
+                            modesel_BackSceneCreate();
                         }
                         if (r == 1) {
-                            func_80107730_modesel(0, 0x313A);
-                            func_8010788C_modesel(0);
+                            modesel_WinMesSet(0, 0x313A);
+                            modesel_WinMesWait(0);
                         }
                     }
-                    func_80107730_modesel(0, 0x3122);
+                    modesel_WinMesSet(0, 0x3122);
                 } else {
                     best = -1;
                     k = rand8() * (10.0f / 255.0f);
-                    n = func_8010F204_modesel(k);
-                    b = func_8010F214_modesel(k);
+                    n = modesel_DataTblGet(k);
+                    b = modesel_DataTblIdxGet(k);
                     max = 0;
-                    if (func_8010F234_modesel(k) == 2) {
+                    if (modesel_DataTblSideGet(k) == 2) {
                         for (j = 0; j < 8; j++) {
                             if (max < GwCommon.unk55[b].count[j]) {
                                 max = GwCommon.unk55[b].count[j];
@@ -3025,21 +3002,21 @@ s32 func_8010CD00_modesel(s32 sel, s32 btn) {
                         }
                     }
                     msg = n + 0x3127;
-                    func_801077FC_modesel(0, 0, msg);
-                    func_80107730_modesel(0, 0x3125);
-                    func_8010788C_modesel(0);
+                    modesel_WinMesInsert(0, 0, msg);
+                    modesel_WinMesSet(0, 0x3125);
+                    modesel_WinMesWait(0);
                     if (best != -1) {
-                        func_801077FC_modesel(0, 0, msg);
-                        func_801077FC_modesel(0, 1, best + 0x1C00);
-                        func_80107730_modesel(0, 0x3126);
-                        func_8010788C_modesel(0);
+                        modesel_WinMesInsert(0, 0, msg);
+                        modesel_WinMesInsert(0, 1, best + 0x1C00);
+                        modesel_WinMesSet(0, 0x3126);
+                        modesel_WinMesWait(0);
                     }
-                    func_80107730_modesel(0, 0x3124);
+                    modesel_WinMesSet(0, 0x3124);
                     HuPrcSleep(3);
                 }
-                func_80105FE4_modesel(1);
+                modesel_SprDispOn(1);
             }
-            func_801067C0_modesel(10, 0x14, 8, 8, 2);
+            modesel_ModelMotionShift(10, 0x14, 8, 8, 2);
             break;
         case 0:
         default:
@@ -3048,9 +3025,8 @@ s32 func_8010CD00_modesel(s32 sel, s32 btn) {
     return ret;
 }
 
-void func_8010DE88_modesel(s32);
-
-s32 func_8010D8DC_modesel(s32 cur, s32 btn) {
+// Get the choice the cursor moves to for a button press
+s32 modesel_ChoiceNext(s32 cur, s32 btn) {
     s32 next;
     s32 story;
     s32 i;
@@ -3072,12 +3048,12 @@ s32 func_8010D8DC_modesel(s32 cur, s32 btn) {
         case 2:
             if (btn & 0x200) {
                 do {
-                    D_80110BD8_modesel = (D_80110BD8_modesel - 1 < 0) ? 5 : D_80110BD8_modesel - 1;
-                } while (MgStoryRankTotalGet(D_80110BDA_modesel) < 0);
+                    modesel_MinigameMode = (modesel_MinigameMode - 1 < 0) ? 5 : modesel_MinigameMode - 1;
+                } while (MgStoryRankTotalGet(modesel_MinigameNo) < 0);
             } else if (btn & 0x100) {
                 do {
-                    D_80110BD8_modesel = (D_80110BD8_modesel + 1 < 6) ? D_80110BD8_modesel + 1 : 0;
-                } while (MgStoryRankTotalGet(D_80110BDA_modesel) < 0);
+                    modesel_MinigameMode = (modesel_MinigameMode + 1 < 6) ? modesel_MinigameMode + 1 : 0;
+                } while (MgStoryRankTotalGet(modesel_MinigameNo) < 0);
             } else if (btn & 0x400) {
                 next = 3;
             }
@@ -3177,14 +3153,13 @@ s32 func_8010D8DC_modesel(s32 cur, s32 btn) {
             }
             break;
     }
-    func_8010DE88_modesel(next);
-    func_8010DC6C_modesel(next);
+    modesel_ChoiceCameraStart(next);
+    modesel_ChoiceMesShow(next);
     return next;
 }
 
-extern s32 D_8010F2F0_modesel[];
-
-void func_8010DC6C_modesel(s32 mode) {
+// Show the description of the current choice
+void modesel_ChoiceMesShow(s32 mode) {
     s32 n;
     s32 rank;
 
@@ -3192,7 +3167,7 @@ void func_8010DC6C_modesel(s32 mode) {
         case 0:
         case 1:
         case 2:
-            n = MgStoryRankTotalGet(D_80110BDA_modesel);
+            n = MgStoryRankTotalGet(modesel_MinigameNo);
             if (n >= 0) {
                 rank = 4;
                 if (n < 5) {
@@ -3202,117 +3177,118 @@ void func_8010DC6C_modesel(s32 mode) {
                 rank = 0;
             }
             n = rank;
-            func_80107730_modesel(0, 0x3114);
-            func_801077FC_modesel(0, 0, D_8010F2F0_modesel[n]);
-            func_801077FC_modesel(0, 1, D_80110BD8_modesel + 0x1C00);
+            modesel_WinMesSet(0, 0x3114);
+            modesel_WinMesInsert(0, 0, modesel_RankMesTbl[n]);
+            modesel_WinMesInsert(0, 1, modesel_MinigameMode + 0x1C00);
             break;
         case 3:
-            func_80107730_modesel(0, 0x3107);
+            modesel_WinMesSet(0, 0x3107);
             break;
         case 4:
         case 5:
-            func_80107730_modesel(0, 0x3106);
+            modesel_WinMesSet(0, 0x3106);
             break;
         case 7:
             if (func_800465D0_main() == 1) {
-                func_80107730_modesel(0, 0x3104);
+                modesel_WinMesSet(0, 0x3104);
             } else if ((GwSystem.playMode & 2) && GwStory.unk0 != 0xC) {
-                func_801077FC_modesel(0, 0, func_8010F204_modesel(GwStory.unk0) + 0x3127);
-                func_80107730_modesel(0, 0x3135);
+                modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+                modesel_WinMesSet(0, 0x3135);
             } else {
-                func_80107730_modesel(0, 0x3104);
+                modesel_WinMesSet(0, 0x3104);
             }
             break;
         case 8:
             if (func_800465D0_main() == 1) {
-                func_80107730_modesel(0, 0x3103);
+                modesel_WinMesSet(0, 0x3103);
             } else if ((GwSystem.playMode & 1) && GwStory.unk0 != 0xC) {
-                func_801077FC_modesel(0, 0, func_8010F204_modesel(GwStory.unk0) + 0x3127);
-                func_80107730_modesel(0, 0x3135);
+                modesel_WinMesInsert(0, 0, modesel_DataTblGet(GwStory.unk0) + 0x3127);
+                modesel_WinMesSet(0, 0x3135);
             } else {
-                func_80107730_modesel(0, 0x3103);
+                modesel_WinMesSet(0, 0x3103);
             }
             break;
         case 9:
             if (func_800465D0_main() == 0) {
-                func_80107730_modesel(0, 0x313E);
+                modesel_WinMesSet(0, 0x313E);
             } else {
-                func_80107730_modesel(0, 0x3105);
+                modesel_WinMesSet(0, 0x3105);
             }
             break;
         case 10:
             if (func_800465D0_main() == 0 && GwStory.unk0 == 0xC) {
-                func_80107730_modesel(0, 0x3119);
+                modesel_WinMesSet(0, 0x3119);
             } else if (func_800465D0_main() == 0) {
-                func_80107730_modesel(0, 0x3122);
+                modesel_WinMesSet(0, 0x3122);
             } else {
-                func_80107730_modesel(0, 0x3124);
+                modesel_WinMesSet(0, 0x3124);
             }
             break;
     }
 }
 
-void func_8010E280_modesel(s32, s32);
-
-void func_8010DE88_modesel(s32 sel) {
+// Point the camera and cursor at the current choice
+void modesel_ChoiceCameraStart(s32 sel) {
     switch (sel) {
         case 0:
         case 1:
         case 2:
-            MgStoryRankTotalGet(D_80110BDA_modesel);
-            func_8010E280_modesel(1, 2);
+            MgStoryRankTotalGet(modesel_MinigameNo);
+            modesel_CursorMove(1, 2);
             break;
         case 3:
-            func_80109188_modesel(3, 8);
-            func_8010E280_modesel(1, 3);
+            modesel_CameraMoveStart(3, 8);
+            modesel_CursorMove(1, 3);
             break;
         case 4:
         case 5:
-            func_80109188_modesel(5, 8);
-            func_8010E280_modesel(1, 5);
+            modesel_CameraMoveStart(5, 8);
+            modesel_CursorMove(1, 5);
             break;
         case 7:
-            func_80109188_modesel(7, 8);
-            func_8010E280_modesel(1, 7);
+            modesel_CameraMoveStart(7, 8);
+            modesel_CursorMove(1, 7);
             break;
         case 8:
-            func_80109188_modesel(8, 8);
-            func_8010E280_modesel(1, 8);
+            modesel_CameraMoveStart(8, 8);
+            modesel_CursorMove(1, 8);
             break;
         case 9:
-            func_80109188_modesel(9, 8);
-            func_8010E280_modesel(1, 9);
+            modesel_CameraMoveStart(9, 8);
+            modesel_CursorMove(1, 9);
             break;
         case 10:
             func_800465D0_main();
-            func_80109188_modesel(10, 8);
-            func_8010E280_modesel(1, 10);
+            modesel_CameraMoveStart(10, 8);
+            modesel_CursorMove(1, 10);
             break;
     }
 }
 
-void func_8010DF70_modesel(void) {
-    func_80105EA8_modesel(1, 0x88);
-    func_80106194_modesel(1, 5);
-    func_8010601C_modesel(1, 0xA0, 0x71);
-    func_80105F84_modesel(1);
+// Create the cursor sprite
+void modesel_CursorCreate(void) {
+    modesel_SprLoadCreate(1, 0x88);
+    modesel_SprPriSet(1, 5);
+    modesel_SprPosSet(1, 0xA0, 0x71);
+    modesel_SprDispOnExec(1);
 }
 
-void func_8010DFB4_modesel(void) {
-    func_80105F20_modesel(1);
+// Delete the cursor sprite
+void modesel_CursorKill(void) {
+    modesel_SprFree(1);
 }
 
-void func_8010DFD0_modesel(s32 arg0) {
+// Put the cursor on a choice
+void modesel_CursorPosSet(s32 arg0) {
     s32 x;
     s32 y;
 
-    func_8010E000_modesel(arg0, &x, &y);
-    func_8010601C_modesel(1, x, y);
+    modesel_CursorPosGet(arg0, &x, &y);
+    modesel_SprPosSet(1, x, y);
 }
 
-extern Vec D_8010F304_modesel[];
-
-void func_8010E000_modesel(s32 sel, s32 *outX, s32 *outY) {
+// Get the screen position of the cursor for a choice
+void modesel_CursorPosGet(s32 sel, s32 *outX, s32 *outY) {
     Vec pos;
     Vec2f screen;
     s32 idx;
@@ -3322,7 +3298,7 @@ void func_8010E000_modesel(s32 sel, s32 *outX, s32 *outY) {
         case 0:
         case 1:
         case 2:
-            idx = D_80110BD8_modesel + 8;
+            idx = modesel_MinigameMode + 8;
             break;
         case 3:
             idx = 3;
@@ -3357,15 +3333,16 @@ void func_8010E000_modesel(s32 sel, s32 *outX, s32 *outY) {
             *outY = 0x3C;
             return;
     }
-    pos.x = D_8010F304_modesel[idx].x;
-    pos.y = D_8010F304_modesel[idx].y;
-    pos.z = D_8010F304_modesel[idx].z;
+    pos.x = modesel_ModelPosTbl[idx].x;
+    pos.y = modesel_ModelPosTbl[idx].y;
+    pos.z = modesel_ModelPosTbl[idx].z;
     Hu3DCam3DToScreen(0, &pos, &screen);
     *outX = screen.x;
     *outY = screen.y;
 }
 
-void func_8010E138_modesel(s32 sel, f32 *x, f32 *y, f32 *z) {
+// Get the scene position of a choice
+void modesel_ChoiceModelPosGet(s32 sel, f32 *x, f32 *y, f32 *z) {
     s32 idx;
     s32 ret;
 
@@ -3405,21 +3382,23 @@ void func_8010E138_modesel(s32 sel, f32 *x, f32 *y, f32 *z) {
         case 15:
             break;
     }
-    *x = D_8010F304_modesel[idx].x;
-    *y = D_8010F304_modesel[idx].y;
-    *z = D_8010F304_modesel[idx].z;
+    *x = modesel_ModelPosTbl[idx].x;
+    *y = modesel_ModelPosTbl[idx].y;
+    *z = modesel_ModelPosTbl[idx].z;
 }
 
-void func_8010E22C_modesel(s32 index, s32 offsetY) {
+// Move a sprite up or down
+void modesel_SprMoveY(s32 index, s32 offsetY) {
     s32 x;
     s32 y;
 
-    func_80106074_modesel(index, &x, &y);
+    modesel_SprPosGet(index, &x, &y);
     y += offsetY;
-    func_8010601C_modesel(index, x, y);
+    modesel_SprPosSet(index, x, y);
 }
 
-void func_8010E280_modesel(s32 spr, s32 sel) {
+// Slide the cursor to a choice over eight frames
+void modesel_CursorMove(s32 spr, s32 sel) {
     s32 tx;
     s32 ty;
     s32 sx;
@@ -3427,22 +3406,21 @@ void func_8010E280_modesel(s32 spr, s32 sel) {
     s32 i;
     f32 t;
 
-    func_8010E000_modesel(sel, &tx, &ty);
-    func_80106074_modesel(spr, &sx, &sy);
+    modesel_CursorPosGet(sel, &tx, &ty);
+    modesel_SprPosGet(spr, &sx, &sy);
     i = 0;
     do {
         t = i * (1.0f / 7.0f);
-        func_8010E000_modesel(sel, &tx, &ty);
-        func_8010601C_modesel(spr, sx + t * (tx - sx), sy + t * (ty - sy));
+        modesel_CursorPosGet(sel, &tx, &ty);
+        modesel_SprPosSet(spr, sx + t * (tx - sx), sy + t * (ty - sy));
         i++;
         HuPrcVSleep();
     } while (i < 8);
-    func_8010601C_modesel(spr, tx, ty);
+    modesel_SprPosSet(spr, tx, ty);
 }
 
-void func_8010B940_modesel(s32, f32);
-
-void func_8010E3A4_modesel(s32 idx, f32 t) {
+// Stretch a model once, in the way used for that choice
+void modesel_ModelPulse(s32 idx, f32 t) {
     f32 ang;
     f32 s;
     f32 sc;
@@ -3463,128 +3441,128 @@ void func_8010E3A4_modesel(s32 idx, f32 t) {
     sc = s * 0.1f + 1.0f;
     switch (n) {
         case 2:
-            func_801065B0_modesel(idx, 1.0f, 1.0f, 1.0f);
+            modesel_ModelScaleSet(idx, 1.0f, 1.0f, 1.0f);
             break;
         case 3:
-            func_801065B0_modesel(idx, sc, sc, 1.0f);
+            modesel_ModelScaleSet(idx, sc, sc, 1.0f);
             break;
         case 5:
             sc = s * 0.3f + 1.0f;
-            D_80110BD4_modesel->unk24 = sc;
-            D_80110BD4_modesel->unk48 = sc;
-            D_80110BD4_modesel->unk20 = sc;
-            D_80110BD4_modesel->unk44 = sc;
-            D_80110BD4_modesel->unk1C = sc;
-            D_80110BD4_modesel->unk40 = sc;
+            modesel_CannonMotion->unk24 = sc;
+            modesel_CannonMotion->unk48 = sc;
+            modesel_CannonMotion->unk20 = sc;
+            modesel_CannonMotion->unk44 = sc;
+            modesel_CannonMotion->unk1C = sc;
+            modesel_CannonMotion->unk40 = sc;
             break;
         case 7:
         case 8:
         case 9:
-            func_8010B940_modesel(idx, 180.0f / 23.0f);
-            func_8010B824_modesel(idx);
+            modesel_StarSpin(idx, 180.0f / 23.0f);
+            modesel_StarMtxUpdate(idx);
             break;
     }
 }
 
-void func_8010E50C_modesel(void) {
+// Clear the pulse state of all models
+void modesel_PulseStateClear(void) {
     s32 i;
 
     for (i = 0; i < 21; i++) {
-        D_80110CF0_modesel[i].unk08 = 0;
-        D_80110CF0_modesel[i].unk00 = 0;
-        D_80110CF0_modesel[i].unk04 = 0;
+        modesel_PulseState[i].unk08 = 0;
+        modesel_PulseState[i].unk00 = 0;
+        modesel_PulseState[i].unk04 = 0;
     }
 }
 
-void func_8010E558_modesel(s32 index) {
-    if (D_80110CF8_modesel[index].obj != NULL) {
-        omDelObj(D_80110CF8_modesel[index].obj);
+// Stop the pulse of one model
+void modesel_PulseStop(s32 index) {
+    if (modesel_PulseObj[index].obj != NULL) {
+        omDelObj(modesel_PulseObj[index].obj);
     }
-    D_80110CF8_modesel[index].obj = NULL;
+    modesel_PulseObj[index].obj = NULL;
 }
 
-void func_8010E5B8_modesel(void) {
+// Stop every pulse
+void modesel_PulseStopAll(void) {
     s32 i;
 
     for (i = 0; i < 21; i++) {
-        func_8010E558_modesel(i);
+        modesel_PulseStop(i);
     }
 }
 
-void func_8010E5F0_modesel(omObjData *obj) {
+// Advance one model's pulse
+void modesel_PulseUpdate(omObjData *obj) {
     s32 idx;
     s32 i;
     f32 t;
 
     idx = obj->work[0];
     i = idx;
-    t = (f32)D_80110CF0_modesel[idx].unk00 / D_80110CF0_modesel[idx].unk04;
-    if (D_80110CF0_modesel[idx].unk00 <= D_80110CF0_modesel[idx].unk04 - 1) {
-        func_8010E3A4_modesel(idx, t);
-        D_80110CF0_modesel[idx].unk00++;
+    t = (f32)modesel_PulseState[idx].unk00 / modesel_PulseState[idx].unk04;
+    if (modesel_PulseState[idx].unk00 <= modesel_PulseState[idx].unk04 - 1) {
+        modesel_ModelPulse(idx, t);
+        modesel_PulseState[idx].unk00++;
     } else {
-        func_8010E3A4_modesel(idx, t);
-        func_8010E558_modesel(i);
-        D_80110CF0_modesel[idx].unk00 = 0;
+        modesel_ModelPulse(idx, t);
+        modesel_PulseStop(i);
+        modesel_PulseState[idx].unk00 = 0;
     }
 }
 
-void func_8010E5F0_modesel(omObjData *);
-
-void func_8010E6D8_modesel(s32 idx) {
+// Start a pulse on a model
+void modesel_PulseStart(s32 idx) {
     omObjData *obj;
 
-    if (D_80110CF8_modesel[idx].obj == NULL) {
-        obj = omAddObj(6, 0, 0, -1, func_8010E5F0_modesel);
+    if (modesel_PulseObj[idx].obj == NULL) {
+        obj = omAddObj(6, 0, 0, -1, modesel_PulseUpdate);
         obj->work[0] = idx;
-        D_80110CF8_modesel[idx].obj = obj;
+        modesel_PulseObj[idx].obj = obj;
         if (idx < 10) {
             if (idx >= 7) {
-                ((s32 *)&D_80110CF8_modesel[idx])[-1] = 45;
+                ((s32 *)&modesel_PulseObj[idx])[-1] = 45;
                 return;
             }
         }
-        ((s32 *)&D_80110CF8_modesel[idx])[-1] = 20;
+        ((s32 *)&modesel_PulseObj[idx])[-1] = 20;
     }
 }
 
-void func_8010E790_modesel(Process *arg0) {
+// Stop following the camera animation
+void modesel_CameraModelStop(Process *arg0) {
     omDelPrcObj(arg0);
     Hu3DCamDetach(0);
 }
 
-extern s32 D_80110B70_modesel[6];
-extern s32 D_80110B98_modesel[4];
-extern s32 D_80110BA8_modesel;
-extern s32 D_80110BBC_modesel[2];
-extern s32 D_80110BC4_modesel;
-
-void func_8010E7B4_modesel(void) {
+// Read the players and settings of the saved game
+void modesel_RecordRead(void) {
     s32 i;
     s8 n;
 
-    D_80110B70_modesel[0] = D_80110B70_modesel[1] = D_80110B70_modesel[2] = D_80110B70_modesel[3] = D_80110B70_modesel[4] = D_80110B70_modesel[5] = 0;
+    modesel_PanelState[0] = modesel_PanelState[1] = modesel_PanelState[2] = modesel_PanelState[3] = modesel_PanelState[4] = modesel_PanelState[5] = 0;
     if (func_800465D0_main() == 1) {
         SLLoadBoard();
         for (i = 0; i < 4; i++) {
-            D_80110B88_modesel[i] = GwPlayer[i].chr;
-            D_80110B98_modesel[i] = GwPlayer[i].stat & 1;
+            modesel_PlayerChrs[i] = GwPlayer[i].chr;
+            modesel_PlayerComF[i] = GwPlayer[i].stat & 1;
         }
-        D_80110BA8_modesel = ((n = GwSystem.current_game_length) < 3) ? n : 3;
-        D_80110BAC_modesel[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
-        D_80110BAC_modesel[1] = ((n = GwSystem.total_turns) < 99) ? n : 99;
+        modesel_GameLength = ((n = GwSystem.current_game_length) < 3) ? n : 3;
+        modesel_BonusValues[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
+        modesel_BonusValues[1] = ((n = GwSystem.total_turns) < 99) ? n : 99;
         SLLoadDuel();
         for (i = 0; i < 2; i++) {
-            D_80110BB4_modesel[i] = GwPlayer[i].chr;
-            D_80110BBC_modesel[i] = GwPlayer[i].stat & 1;
+            modesel_PlayerValues[i] = GwPlayer[i].chr;
+            modesel_PlayerValueF[i] = GwPlayer[i].stat & 1;
         }
-        D_80110BC4_modesel = ((n = GwSystem.current_game_length) < 3) ? n : 3;
-        D_80110BC8_modesel[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
-        D_80110BCC_modesel = ((n = GwSystem.total_turns) < 99) ? n : 99;
+        modesel_GameLength2 = ((n = GwSystem.current_game_length) < 3) ? n : 3;
+        modesel_TurnValues[0] = ((n = GwSystem.current_turn) < 99) ? n : 99;
+        modesel_TotalTurns = ((n = GwSystem.total_turns) < 99) ? n : 99;
     }
 }
 
-void func_8010E984_modesel(void) {
+// Create the sprites of the top panel
+void modesel_PanelSprCreate(void) {
     s32 x;
     u16 y;
     s32 s;
@@ -3592,88 +3570,93 @@ void func_8010E984_modesel(void) {
     s = func_800465D0_main();
     x = 0x40;
     if (s == 1) {
-        func_80105EA8_modesel(6, 0xD0011);
-        func_8010601C_modesel(6, x, 0x1C);
-        func_80105FB4_modesel(6);
-        HuSprColorSet(func_80105D24_modesel(6), 0, 0xFF, 0xFF, 0);
-        func_80105EA8_modesel(7, 0xD0013);
-        func_8010601C_modesel(7, x, 0x1C);
-        func_80105FB4_modesel(7);
-        func_80105EA8_modesel(8, 0xD0014);
-        func_8010601C_modesel(8, x, 0x1C);
-        func_80105FB4_modesel(8);
-        func_80105EA8_modesel(9, 0x1F0004);
-        func_8010601C_modesel(9, x - 0x1A, 0x24);
+        modesel_SprLoadCreate(6, 0xD0011);
+        modesel_SprPosSet(6, x, 0x1C);
+        modesel_SprDispOffExec(6);
+        HuSprColorSet(modesel_SprIdGet(6), 0, 0xFF, 0xFF, 0);
+        modesel_SprLoadCreate(7, 0xD0013);
+        modesel_SprPosSet(7, x, 0x1C);
+        modesel_SprDispOffExec(7);
+        modesel_SprLoadCreate(8, 0xD0014);
+        modesel_SprPosSet(8, x, 0x1C);
+        modesel_SprDispOffExec(8);
+        modesel_SprLoadCreate(9, 0x1F0004);
+        modesel_SprPosSet(9, x - 0x1A, 0x24);
     } else {
-        func_80105EA8_modesel(6, 0xD0010);
-        func_8010601C_modesel(6, 0x40, 0x26);
-        func_80105FB4_modesel(6);
-        HuSprColorSet(func_80105D24_modesel(6), 0, 0xFF, 0xFF, 0);
-        func_80105EA8_modesel(7, 0xD0012);
-        func_8010601C_modesel(7, 0x40, 0x1C);
-        func_80105FB4_modesel(7);
+        modesel_SprLoadCreate(6, 0xD0010);
+        modesel_SprPosSet(6, 0x40, 0x26);
+        modesel_SprDispOffExec(6);
+        HuSprColorSet(modesel_SprIdGet(6), 0, 0xFF, 0xFF, 0);
+        modesel_SprLoadCreate(7, 0xD0012);
+        modesel_SprPosSet(7, 0x40, 0x1C);
+        modesel_SprDispOffExec(7);
         y = 0x2E;
         switch (GwStory.unk2) {
             case 0:
-                func_80105EA8_modesel(8, 0xD0014);
+                modesel_SprLoadCreate(8, 0xD0014);
                 break;
             case 1:
-                func_80105EA8_modesel(8, 0xD0015);
+                modesel_SprLoadCreate(8, 0xD0015);
                 break;
             case 2:
-                func_80105EA8_modesel(8, 0xD0016);
+                modesel_SprLoadCreate(8, 0xD0016);
                 break;
             case 3:
-                func_80105EA8_modesel(8, 0xD0017);
+                modesel_SprLoadCreate(8, 0xD0017);
                 break;
             default:
-                func_80105EA8_modesel(8, 0xD0015);
+                modesel_SprLoadCreate(8, 0xD0015);
                 break;
         }
-        func_8010601C_modesel(8, x + 10, y);
-        func_80105FB4_modesel(8);
-        func_80105EA8_modesel(9, 0x1F0004);
-        func_8010601C_modesel(9, x - 0x1A, y);
-        func_801061C8_modesel(9, GwStory.unk1, 0);
+        modesel_SprPosSet(8, x + 10, y);
+        modesel_SprDispOffExec(8);
+        modesel_SprLoadCreate(9, 0x1F0004);
+        modesel_SprPosSet(9, x - 0x1A, y);
+        modesel_SprBankSet(9, GwStory.unk1, 0);
     }
-    func_80105FB4_modesel(9);
+    modesel_SprDispOffExec(9);
 }
 
-void func_8010EBC4_modesel(void) {
-    func_80105F20_modesel(6);
-    func_80105F20_modesel(7);
-    func_80105F20_modesel(8);
-    func_80105F20_modesel(9);
+// Delete the top panel sprites
+void modesel_PanelSprKill(void) {
+    modesel_SprFree(6);
+    modesel_SprFree(7);
+    modesel_SprFree(8);
+    modesel_SprFree(9);
 }
 
-void func_8010EBF8_modesel(void) {
-    func_80105FE4_modesel(6);
-    func_80105FE4_modesel(7);
+// Show the top panel
+void modesel_PanelSprDispOn(void) {
+    modesel_SprDispOn(6);
+    modesel_SprDispOn(7);
     if (func_800465D0_main() != 1) {
-        func_80105FE4_modesel(8);
-        func_80105FE4_modesel(9);
+        modesel_SprDispOn(8);
+        modesel_SprDispOn(9);
     }
 }
 
-void func_8010EC40_modesel(void) {
-    func_80106000_modesel(6);
-    func_80106000_modesel(7);
-    func_80106000_modesel(8);
-    func_80106000_modesel(9);
+// Hide the top panel
+void modesel_PanelSprDispOff(void) {
+    modesel_SprDispOff(6);
+    modesel_SprDispOff(7);
+    modesel_SprDispOff(8);
+    modesel_SprDispOff(9);
 }
 
-f32 func_8010EC74_modesel(f32 arg0, f32 arg1) {
+// Get the angle of a flat direction
+f32 modesel_AngleOfVec(f32 arg0, f32 arg1) {
     return -(atan2df(arg1, arg0) - 90.0f);
 }
 
-void func_8010ECAC_modesel(omObjData *obj) {
+// Rumble the first controller in short bursts
+void modesel_RumbleUpdate(omObjData *obj) {
     s32 *counter;
     s32 next;
 
-    if (D_80110DEC_modesel == 0) {
+    if (modesel_RumbleTimer == 0) {
         RepeatVibrator(0, 5, 0, 5);
     }
-    counter = &D_80110DEC_modesel;
+    counter = &modesel_RumbleTimer;
     if (*counter < 11) {
         next = *counter + 1;
     } else {
@@ -3682,109 +3665,113 @@ void func_8010ECAC_modesel(omObjData *obj) {
     *counter = next;
 }
 
-void func_8010ED00_modesel(void) {
-    D_80110DEC_modesel = 0;
-    omAddObj(6, 0, 0, -1, func_8010ECAC_modesel);
+// Start the rumbling
+void modesel_RumbleStart(void) {
+    modesel_RumbleTimer = 0;
+    omAddObj(6, 0, 0, -1, modesel_RumbleUpdate);
 }
 
-extern s16 D_801109A4_modesel[];
-
-void func_8010ED3C_modesel(void) {
+// Create the background sprites
+void modesel_BackSceneCreate(void) {
     u16 spr;
     s32 i;
 
-    func_80105EA8_modesel(3, 0x140064);
-    func_8010601C_modesel(3, 0xA0, 0x78);
-    func_801060A4_modesel(3, 10.0f, 8.0f);
-    func_801060F4_modesel(3, 0);
-    func_80105FB4_modesel(3);
-    spr = func_80105D24_modesel(3);
+    modesel_SprLoadCreate(3, 0x140064);
+    modesel_SprPosSet(3, 0xA0, 0x78);
+    modesel_SprScaleSet(3, 10.0f, 8.0f);
+    modesel_SprTPLvlSet(3, 0);
+    modesel_SprDispOffExec(3);
+    spr = modesel_SprIdGet(3);
     espColorSet(spr, 0, 0, 0);
     espPriSet(spr, 0x4BA);
-    func_80105EA8_modesel(2, 0xD0018);
-    func_8010601C_modesel(2, 0xA0, 0x78);
-    func_801060A4_modesel(2, 1.0f, 1.0f);
-    func_80105FB4_modesel(2);
-    spr = func_80105D24_modesel(2);
+    modesel_SprLoadCreate(2, 0xD0018);
+    modesel_SprPosSet(2, 0xA0, 0x78);
+    modesel_SprScaleSet(2, 1.0f, 1.0f);
+    modesel_SprDispOffExec(2);
+    spr = modesel_SprIdGet(2);
     espColorSet(spr, 0, 0, 0);
     espPriSet(spr, 0xB);
-    func_80105EA8_modesel(4, 0x150003);
-    func_8010601C_modesel(4, 0x1C, 0x78);
-    func_80105FB4_modesel(4);
-    func_80105EA8_modesel(5, 0x150003);
-    func_8010601C_modesel(5, 0x124, 0x78);
-    func_80105FB4_modesel(5);
-    espAttrSet(func_80105D24_modesel(5), 1);
-    func_80106000_modesel(1);
-    func_80107700_modesel(0);
+    modesel_SprLoadCreate(4, 0x150003);
+    modesel_SprPosSet(4, 0x1C, 0x78);
+    modesel_SprDispOffExec(4);
+    modesel_SprLoadCreate(5, 0x150003);
+    modesel_SprPosSet(5, 0x124, 0x78);
+    modesel_SprDispOffExec(5);
+    espAttrSet(modesel_SprIdGet(5), 1);
+    modesel_SprDispOff(1);
+    modesel_WinDispOff(0);
     i = 0;
-    func_8010EC40_modesel();
-    func_80105F84_modesel(3);
-    func_80105F84_modesel(2);
-    func_80105FB4_modesel(4);
-    func_80105F84_modesel(5);
+    modesel_PanelSprDispOff();
+    modesel_SprDispOnExec(3);
+    modesel_SprDispOnExec(2);
+    modesel_SprDispOffExec(4);
+    modesel_SprDispOnExec(5);
     do {
-        func_801060F4_modesel(2, (u16)(i * 36.57143f));
+        modesel_SprTPLvlSet(2, (u16)(i * 36.57143f));
         if (i * 36.57143f < 128.0f) {
-            func_801060F4_modesel(3, i * 36.57143f);
+            modesel_SprTPLvlSet(3, i * 36.57143f);
         } else {
-            func_801060F4_modesel(3, 128);
+            modesel_SprTPLvlSet(3, 128);
         }
         i++;
         HuPrcVSleep();
     } while (i < 8);
-    func_801060F4_modesel(2, 0x100);
-    func_801060F4_modesel(3, 0x80);
-    func_80106BA0_modesel(1, 0x5F01, 0, 0x10, 0x130, 0xD0, 0);
-    HuWinMesPalFirstSet(D_801109A4_modesel[0], 0x40, 0x40, 0x40);
-    HuWinMesPalSet(D_801109A4_modesel[0], 4, 0, 0xFF, 0);
-    HuWinMesPalSet(D_801109A4_modesel[0], 6, 0xFF, 0xFF, 0x80);
+    modesel_SprTPLvlSet(2, 0x100);
+    modesel_SprTPLvlSet(3, 0x80);
+    modesel_WinCreate(1, 0x5F01, 0, 0x10, 0x130, 0xD0, 0);
+    HuWinMesPalFirstSet(modesel_ExtraWinIds[0], 0x40, 0x40, 0x40);
+    HuWinMesPalSet(modesel_ExtraWinIds[0], 4, 0, 0xFF, 0);
+    HuWinMesPalSet(modesel_ExtraWinIds[0], 6, 0xFF, 0xFF, 0x80);
     while (TRUE) {
         if (D_800D5558_main[0] & 0x4000) {
             break;
         }
         if (D_800C9520_main[0] & 0x200) {
-            func_80105FB4_modesel(4);
-            func_80105F84_modesel(5);
-            func_80107730_modesel(1, 0x5F01);
+            modesel_SprDispOffExec(4);
+            modesel_SprDispOnExec(5);
+            modesel_WinMesSet(1, 0x5F01);
         } else if (D_800D5546_main[0] & 0x100) {
-            func_80105F84_modesel(4);
-            func_80105FB4_modesel(5);
-            func_80107730_modesel(1, 0x5F02);
+            modesel_SprDispOnExec(4);
+            modesel_SprDispOffExec(5);
+            modesel_WinMesSet(1, 0x5F02);
         }
         HuPrcVSleep();
     }
-    func_801074F0_modesel(1);
+    modesel_WinKill(1);
     for (i = 0; i < 7; i++) {
-        func_801060F4_modesel(2, (u16)((7 - i) * 36.428574f));
+        modesel_SprTPLvlSet(2, (u16)((7 - i) * 36.428574f));
         HuPrcVSleep();
     }
-    func_80105FB4_modesel(2);
-    func_80105FB4_modesel(3);
-    func_80105FB4_modesel(4);
-    func_80105FB4_modesel(5);
-    func_80105F20_modesel(3);
-    func_80105F20_modesel(2);
-    func_80105F20_modesel(4);
-    func_80105F20_modesel(5);
-    func_80105FE4_modesel(1);
-    func_801076D0_modesel(0);
-    func_8010EBF8_modesel();
+    modesel_SprDispOffExec(2);
+    modesel_SprDispOffExec(3);
+    modesel_SprDispOffExec(4);
+    modesel_SprDispOffExec(5);
+    modesel_SprFree(3);
+    modesel_SprFree(2);
+    modesel_SprFree(4);
+    modesel_SprFree(5);
+    modesel_SprDispOn(1);
+    modesel_WinDispOn(0);
+    modesel_PanelSprDispOn();
 }
 
-void func_8010F1F4_modesel(void) {
+// Does nothing
+void modesel_Stub(void) {
 }
 
-s32 func_8010F1FC_modesel(void) {
+// Always returns 1
+s32 modesel_TrueGet(void) {
     return 1;
 }
 
-s32 func_8010F204_modesel(s32 arg0) {
-    return D_8010F2A0_modesel[arg0];
+// Get a value from the first byte table
+s32 modesel_DataTblGet(s32 arg0) {
+    return modesel_ByteTbl[arg0];
 }
 
-s32 func_8010F214_modesel(s32 arg0) {
-    s32 var_v1 = D_8010F2A0_modesel[arg0];
+// Get a table value reduced to the range 0 to 5
+s32 modesel_DataTblIdxGet(s32 arg0) {
+    s32 var_v1 = modesel_ByteTbl[arg0];
 
     if (var_v1 >= 6) {
         var_v1 -= 6;
@@ -3792,8 +3779,9 @@ s32 func_8010F214_modesel(s32 arg0) {
     return var_v1;
 }
 
-s32 func_8010F234_modesel(s32 arg0) {
-    s32 var_v1 = D_8010F2A0_modesel[arg0];
+// Return 1 or 2 depending on which half of the range a table value is in
+s32 modesel_DataTblSideGet(s32 arg0) {
+    s32 var_v1 = modesel_ByteTbl[arg0];
     s32 ret;
 
     if (var_v1 < 6) {
@@ -3804,6 +3792,7 @@ s32 func_8010F234_modesel(s32 arg0) {
     return ret;
 }
 
-u8 func_8010F258_modesel(s32 arg0) {
-    return D_8010F2B0_modesel[arg0];
+// Get a value from the second byte table
+u8 modesel_DataTbl2Get(s32 arg0) {
+    return modesel_ByteTbl2[arg0];
 }

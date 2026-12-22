@@ -9,15 +9,15 @@ struct N_PVoice_s {
 };
 
 extern N_ALSynth *D_800A2884_main;
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 
 // libultra alSynSetFXMix: set the effect mix of a voice.
-void func_8006FD40_main(N_ALVoice *v, u8 fxmix) {
+void n_alSynSetFXMix(N_ALVoice *v, u8 fxmix) {
     ALParam *update;
 
     if (v->pvoice) {
-        update = func_8006BBBC_main();
+        update = n_allocParam();
         if (!update) {
             return;
         }
@@ -28,6 +28,6 @@ void func_8006FD40_main(N_ALVoice *v, u8 fxmix) {
         }
         update->data.i = fxmix;
         update->next = 0;
-        func_8006A9C8_main(v->pvoice, AL_FILTER_ADD_UPDATE, update);
+        n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);
     }
 }

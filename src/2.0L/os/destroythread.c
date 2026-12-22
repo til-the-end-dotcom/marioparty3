@@ -5,7 +5,7 @@
 extern OSThread *__osRunningThread;
 extern OSThread *D_800A2DB8_main;
 extern OSThread *D_800A2DBC_main;
-void func_8007CC00_main(OSThread **queue, OSThread *t);
+void __osDequeueThread(OSThread **queue, OSThread *t);
 void __osEnqueueThread(OSThread **queue, OSThread *t);
 void __osEnqueueAndYield(OSThread **queue);
 OSThread *__osPopThread(OSThread **queue);
@@ -20,7 +20,7 @@ void osDestroyThread(OSThread *t) {
     if (t == NULL) {
         t = __osRunningThread;
     } else if (t->state != OS_STATE_STOPPED) {
-        func_8007CC00_main(t->queue, t);
+        __osDequeueThread(t->queue, t);
     }
     if (D_800A2DBC_main == t) {
         D_800A2DBC_main = D_800A2DBC_main->tlnext;

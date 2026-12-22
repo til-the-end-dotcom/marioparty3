@@ -65,7 +65,7 @@ extern s16 D_80105554_shared_board;
 extern UnkBoard D_80105718_shared_board[16];
 extern u8 D_801014C0_shared_board[];
 
-u8 func_80017AD8_main(s32); //TODO: mismatches signature in 276470.c in vine with me
+u8 HuSprAnimDataLoad(s32); //TODO: mismatches signature in 276470.c in vine with me
 static void sMBWinComWaitNextSet(s32 arg0);
 static void sMBWinInputExec(s32, s32, s32);
 static void sMBWinPairInputExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -77,7 +77,7 @@ void MBWinComWaitSet(s32 arg0) {
     sMBWinComWaitNextSet(arg0);
 }
 
-s32 func_800EDC40_shared_board(void) {
+s32 MBWinComWaitGet(void) {
     return D_800A12C4_main;
 }
 
@@ -108,7 +108,7 @@ static void sMBWinInputExec(s32 arg0, s32 arg1, s32 arg2) {
                 hasCom = 1;
                 sp18[GwPlayer[i].pad] = -0x8000;
             } else {
-                func_8005FE54_main(arg0, sp20[GwPlayer[i].pad]);
+                HuWinPadMaskSet(arg0, sp20[GwPlayer[i].pad]);
                 sp18[GwPlayer[i].pad] = -1;
             }
         } else {
@@ -117,30 +117,30 @@ static void sMBWinInputExec(s32 arg0, s32 arg1, s32 arg2) {
     }
 
     if (hasCom != 0) {
-        func_8005B63C_main(arg0, 2, 2);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinAttrChange(arg0, 2, 2);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
         D_800A12C0_main = D_800A12C4_main;
     } else {
-        func_8005F744_main(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
     }
 
     if (arg2 == 0) {
-        while (func_8005E0C0_main(arg0) != 0) {
+        while (HuWinStatGet(arg0) != 0) {
             HuPrcVSleep();
         }
     } else {
-        while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+        while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
             HuPrcVSleep();
         }
         D_800CC69C_main[arg0].unk20 = 7;
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 void MBWinPairInputWait(s32 arg0, s32 arg1, s32 arg2) {
@@ -173,38 +173,38 @@ static void sMBWinPairInputExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 
     if (mask) {
-        func_8005FE54_main(arg0, mask);
-        func_8005F744_main(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinPadMaskSet(arg0, mask);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
     } else {
-        func_8005B63C_main(arg0, 2, 2);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinAttrChange(arg0, 2, 2);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
         D_800A12C0_main = D_800A12C4_main;
     }
 
     if (arg3 == 0) {
-        while (func_8005E0C0_main(arg0) != 0) {
+        while (HuWinStatGet(arg0) != 0) {
             HuPrcVSleep();
         }
     } else {
-        while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+        while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
             HuPrcVSleep();
         }
         D_800CC69C_main[arg0].unk20 = 7;
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 void MBWinAnyInputWait(s32 arg0) {
     sMBWinAnyInputExec(arg0, 0);
 }
 
-void func_800EE2C0_shared_board(s32 arg0) {
+void MBWinAnyInputTextWait(s32 arg0) {
     sMBWinAnyInputExec(arg0, 1);
 }
 
@@ -223,21 +223,21 @@ static void sMBWinAnyInputExec(s32 arg0, s32 arg1) {
     }
 
     if (i == 4) {
-        func_8005B63C_main(arg0, 2, 2);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinAttrChange(arg0, 2, 2);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
         D_800A12C0_main = D_800A12C4_main;
         if (arg1 == 0) {
-            while (func_8005E0C0_main(arg0) != 0) {
+            while (HuWinStatGet(arg0) != 0) {
                 HuPrcVSleep();
             }
         } else {
-            while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+            while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
                 HuPrcVSleep();
             }
             D_800CC69C_main[arg0].unk20 = 7;
@@ -251,40 +251,40 @@ static void sMBWinAnyInputExec(s32 arg0, s32 arg1) {
                 sp18[GwPlayer[i].pad] = -1;
             }
         }
-        func_8005FE54_main(arg0, mask);
-        func_8005F744_main(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinPadMaskSet(arg0, mask);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
         if (arg1 == 0) {
-            while (func_8005E0C0_main(arg0) != 0) {
+            while (HuWinStatGet(arg0) != 0) {
                 HuPrcVSleep();
             }
         } else {
-            while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+            while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
                 HuPrcVSleep();
             }
             D_800CC69C_main[arg0].unk20 = 7;
         }
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 const u8 pad[4] = {0, 0, 0, 0};
 
-void func_800EE614_shared_board(s32 arg0) {
-    func_8005FE54_main(arg0, 0xF);
-    func_8005F744_main(-1, -1, -1, -1);
-    while ((func_8005E0C0_main(arg0)) != 0) {
+void MBWinAllPadInputWait(s32 arg0) {
+    HuWinPadMaskSet(arg0, 0xF);
+    HuWinComKeyGet(-1, -1, -1, -1);
+    while ((HuWinStatGet(arg0)) != 0) {
         HuPrcVSleep();
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 // Start a jump with the given speed and gravity.
-void func_800EE688_shared_board(Object* arg0, f32 arg1, f32 arg2) {
+void MBModelJumpSet(Object* arg0, f32 arg1, f32 arg2) {
     arg0->velocity.y = arg1;
     arg0->velocity.z = arg2;
 }
 
-s32 func_800EE694_shared_board(Object* arg0) {
+s32 MBModelJumpCheck(Object* arg0) {
     if (arg0->velocity.z == 0.0f) {
         return 0;
     } else {
@@ -292,14 +292,14 @@ s32 func_800EE694_shared_board(Object* arg0) {
     }
 }
 
-void func_800EE6C0_shared_board(Object* arg0) {
-    while (func_800EE694_shared_board(arg0) != 0) {
+void MBModelJumpWait(Object* arg0) {
+    while (MBModelJumpCheck(arg0) != 0) {
         HuPrcVSleep();
     }
 }
 
 //unused
-void func_800EE700_shared_board(void) {
+void MBMotionEndShiftInit(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(D_80105718_shared_board); i++) {
@@ -309,7 +309,7 @@ void func_800EE700_shared_board(void) {
 }
 
 //unused
-void func_800EE740_shared_board(void) {
+void MBMotionEndShiftClose(void) {
     UnkBoard* temp_s1;
     s32 i;
 
@@ -336,7 +336,7 @@ static void sMBMotionEndShiftMain(omObjData *func) {
     }
 }
 
-u32 func_800EE884_shared_board(Object *arg0, s16 arg1, s16 arg2) {
+u32 MBMotionEndShiftSet(Object *arg0, s16 arg1, s16 arg2) {
     omObjData *obj;
     UnkBoard *temp_s1;
     s32 i;
@@ -364,7 +364,7 @@ u32 func_800EE884_shared_board(Object *arg0, s16 arg1, s16 arg2) {
 }
 
 //unused
-void func_800EE94C_shared_board(Object *arg0, s16 arg1, s32 arg2) {
+void MBMotionShiftSetQuick(Object *arg0, s16 arg1, s32 arg2) {
     MBMotionShiftSet(arg0, arg1, 0, 0xA, arg2);
 }
 
@@ -554,7 +554,7 @@ s32 MBRand(f32 arg0) { // 800EFE20 in duel mode,
 
 // is there some kind of macro at play here? the cast to u8 is weird because `work` used to be u8[] in mp1/mp2
 void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
-    arg0->omObj1->work[0] = (u8)func_80017790_main(arg0->omObj1->model[0], arg1, arg2, arg3);
+    arg0->omObj1->work[0] = (u8)HuCharTexAnimLoad(arg0->omObj1->model[0], arg1, arg2, arg3);
     arg0->omObj1->work[1] = (u8)arg1;
     arg0->omObj1->work[2] = (u8)arg2;
 }
@@ -564,9 +564,9 @@ void func_800EF068_shared_board(void) {
 }
 
 void MBGuideFaceSet(Object* arg0, s32 arg1) {
-    func_800333B0_main(arg0->omObj1->work[0]);
-    arg0->omObj1->work[0] = func_80017AD8_main(arg1);
-    func_80017954_main(arg0->omObj1->model[0], arg0->omObj1->work[1], arg0->omObj1->work[2], arg0->omObj1->work[0]);
+    HuAnimDataRelease(arg0->omObj1->work[0]);
+    arg0->omObj1->work[0] = HuSprAnimDataLoad(arg1);
+    HuCharTexAnimStart(arg0->omObj1->model[0], arg0->omObj1->work[1], arg0->omObj1->work[2], arg0->omObj1->work[0]);
 }
 
 // Pick a player index at random, weighted by rank.
@@ -626,17 +626,17 @@ static void sMBPauseNumSprSet(UnkBoard8* arg0, s16 arg1, s16 arg2, s16 arg3, u16
     
     for (i = 0; i < 2; i++) {
         temp_s0 = D_800D5218_main[i];
-        arg0->model[arg1] = func_80055810_main(temp_s5);
+        arg0->model[arg1] = HuSprResRead(temp_s5);
         if (temp_s0 != 0x20) {
-            func_80055024_main(arg0->spriteGroup, arg1, arg0->model[arg1], temp_s0 - 0x30);
+            HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], temp_s0 - 0x30);
         } else {
-            func_80055024_main(arg0->spriteGroup, arg1, arg0->model[arg1], 0xA);
+            HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], 0xA);
         }
         
         HuSprPriSet(arg0->spriteGroup, arg1, 7);
         HuSprAttrSet(arg0->spriteGroup, arg1, 0x01001000);
-        func_80054904_main(arg0->spriteGroup, arg1, arg3, arg4);
-        func_80055420_main(arg0->spriteGroup, arg1, D_801014F4_shared_board[D_801014F0_shared_board][0], D_801014F4_shared_board[D_801014F0_shared_board][1], D_801014F4_shared_board[D_801014F0_shared_board][2]);
+        HuSprPosSet(arg0->spriteGroup, arg1, arg3, arg4);
+        HuSprColorSet(arg0->spriteGroup, arg1, D_801014F4_shared_board[D_801014F0_shared_board][0], D_801014F4_shared_board[D_801014F0_shared_board][1], D_801014F4_shared_board[D_801014F0_shared_board][2]);
         arg1 += 1;
         arg3 += 0xE;        
     }
@@ -649,7 +649,7 @@ static UnkBoard8* MBPauseTurnNumCreate(void) {
     void* temp_v0_4;
     void* var_s0;
 
-    temp_s2 = func_800F2C48_shared_board(0x10, 0);
+    temp_s2 = MBSprSetCreate(0x10, 0);
     D_801014F0_shared_board = GwSystem.current_game_length;
     if (GwSystem.playMode & 4) {
         var_s0 = DataRead(0x13008B);
@@ -657,35 +657,35 @@ static UnkBoard8* MBPauseTurnNumCreate(void) {
     } else {
         var_s0 = DataRead(D_80101504_shared_board[GwSystem.current_game_length]);
     }
-    temp_s2->model[0] = func_80055810_main(var_s0);
-    func_80055024_main(temp_s2->spriteGroup, 0, temp_s2->model[0], 0);
+    temp_s2->model[0] = HuSprResRead(var_s0);
+    HuSprResSet(temp_s2->spriteGroup, 0, temp_s2->model[0], 0);
     HuSprPriSet(temp_s2->spriteGroup, 0, 7);
     HuSprAttrSet(temp_s2->spriteGroup, 0, 0x1000);
-    func_80054904_main(temp_s2->spriteGroup, 0, 0xA0, 0x73);
-    func_80055420_main(temp_s2->spriteGroup, 0, D_801014F4_shared_board[D_801014F0_shared_board][0], D_801014F4_shared_board[D_801014F0_shared_board][1], D_801014F4_shared_board[D_801014F0_shared_board][2]);
+    HuSprPosSet(temp_s2->spriteGroup, 0, 0xA0, 0x73);
+    HuSprColorSet(temp_s2->spriteGroup, 0, D_801014F4_shared_board[D_801014F0_shared_board][0], D_801014F4_shared_board[D_801014F0_shared_board][1], D_801014F4_shared_board[D_801014F0_shared_board][2]);
     DataClose(var_s0);
     temp_v0_2 = DataRead(0x130088);
-    temp_s2->model[1] = func_80055810_main(temp_v0_2);
-    func_80055024_main(temp_s2->spriteGroup, 1, temp_s2->model[1], 0);
+    temp_s2->model[1] = HuSprResRead(temp_v0_2);
+    HuSprResSet(temp_s2->spriteGroup, 1, temp_s2->model[1], 0);
     HuSprPriSet(temp_s2->spriteGroup, 1, 7);
     HuSprAttrSet(temp_s2->spriteGroup, 1, 0x1000);
-    func_80054904_main(temp_s2->spriteGroup, 1, 0xA0, 0x90);
-    func_80055420_main(temp_s2->spriteGroup, 1, D_801014F4_shared_board[D_801014F0_shared_board][0], D_801014F4_shared_board[D_801014F0_shared_board][1], D_801014F4_shared_board[D_801014F0_shared_board][2]);
+    HuSprPosSet(temp_s2->spriteGroup, 1, 0xA0, 0x90);
+    HuSprColorSet(temp_s2->spriteGroup, 1, D_801014F4_shared_board[D_801014F0_shared_board][0], D_801014F4_shared_board[D_801014F0_shared_board][1], D_801014F4_shared_board[D_801014F0_shared_board][2]);
     DataClose(temp_v0_2);
     sMBPauseNumSprSet(temp_s2, 2, GwSystem.total_turns, 0xCB, 0x90);
     sMBPauseNumSprSet(temp_s2, 4, GwSystem.current_turn, 0xA1, 0x90);
     temp_v0_4 = DataRead(D_801014D0_shared_board[GwSystem.current_board_index]);
-    temp_s2->model[6] = func_80055810_main(temp_v0_4);
-    func_80055024_main(temp_s2->spriteGroup, 6, temp_s2->model[6], 0);
+    temp_s2->model[6] = HuSprResRead(temp_v0_4);
+    HuSprResSet(temp_s2->spriteGroup, 6, temp_s2->model[6], 0);
     HuSprPriSet(temp_s2->spriteGroup, 6, 7);
     HuSprAttrSet(temp_s2->spriteGroup, 6, 0x1000);
-    func_80054904_main(temp_s2->spriteGroup, 6, 0xA0, 0x3C);
+    HuSprPosSet(temp_s2->spriteGroup, 6, 0xA0, 0x3C);
     DataClose(temp_v0_4);
     return temp_s2;
 }
 
 static void sMBPauseTurnNumKill(UnkBoard8* arg0) {
-    func_800F2CA4_shared_board(arg0);
+    MBSprSetKill(arg0);
 }
 
 // First page of the pause menu.
@@ -695,8 +695,8 @@ static s16 MBPauseMainScrExec(s32 arg0) {
     s16 var_s0;
     UnkBoard8* temp_s1;
 
-    temp_s3 = func_800E210C_shared_board(0xA, 0xAE, 0);
-    temp_s2 = func_800E210C_shared_board(5, 0xBC, 0);
+    temp_s3 = MBHelpWinCreate(0xA, 0xAE, 0);
+    temp_s2 = MBHelpWinCreate(5, 0xBC, 0);
     temp_s1 = MBPauseTurnNumCreate();
     HuPrcVSleep();
 
@@ -737,13 +737,13 @@ static void sMBPauseGuideMove(UnkMBGuideData* arg0, s16 arg1) {
 }
 
 static void MBPauseDlgMesSet(s16 arg0, s32 arg1) {
-    func_8005D294_main(arg0);
-    func_8005B43C_main(arg0, MBPauseMesNumGet(arg1), -1, -1);
+    HuWinMesClear(arg0);
+    HuWinMesSet(arg0, MBPauseMesNumGet(arg1), -1, -1);
 }
 
 static void MBPauseHelpMesSet(s32 arg0, s16 arg1) {
-    func_8005D294_main(arg0);
-    func_8005B43C_main(arg0, D_80101514_shared_board[arg1], -2, -2);
+    HuWinMesClear(arg0);
+    HuWinMesSet(arg0, D_80101514_shared_board[arg1], -2, -2);
 }
 
 static s32 MBPauseHelpMesCreate(s16 arg0, s16 arg1, s16 arg2) {
@@ -751,8 +751,8 @@ static s32 MBPauseHelpMesCreate(s16 arg0, s16 arg1, s16 arg2) {
     s16 sp20[2];
     s32 win;
 
-    func_80060394_main(1, sp18, D_80101514_shared_board[0]);
-    func_80060394_main(1, sp20, D_80101514_shared_board[1]);
+    HuWinMesMaxSizeGet(1, sp18, D_80101514_shared_board[0]);
+    HuWinMesMaxSizeGet(1, sp20, D_80101514_shared_board[1]);
 
     if (sp20[0] > sp18[0]) {
         D_80105560_shared_board[0] = sp20[0];
@@ -761,12 +761,12 @@ static s32 MBPauseHelpMesCreate(s16 arg0, s16 arg1, s16 arg2) {
     }
     D_80105560_shared_board[1] = sp18[1];
     arg1 += 0xA0;
-    win = func_8005A968_main(arg1 - (D_80105560_shared_board[0] / 2), arg2,
+    win = HuWinCreate(arg1 - (D_80105560_shared_board[0] / 2), arg2,
                               D_80105560_shared_board[0], D_80105560_shared_board[1], 0, 4);
-    func_8005BE30_main(win, 9);
-    func_8005BEE0_main(win, 0);
-    func_8005BDFC_main(win, 0);
-    func_8005B63C_main(win, 0, 0x20000);
+    HuWinPriSet(win, 9);
+    HuWinBGTPLvlSet(win, 0);
+    HuWinMesSpeedSet(win, 0);
+    HuWinAttrChange(win, 0, 0x20000);
     MBPauseHelpMesSet(win, arg0);
     return win;
 }
@@ -797,7 +797,7 @@ static void MBPauseMesMain(void) {
         if (D_801014EC_shared_board != 0) {
             sel2 = D_801014E8_shared_board;
         } else {
-            sel2 = func_8006014C_main(sel);
+            sel2 = HuWinChoiceNoGet(sel);
         }
 
         if (((sel2 != prev) && (sel2 != -1)) || (D_801014EA_shared_board != 0)) {
@@ -819,31 +819,31 @@ static void MBPauseMesMain(void) {
             case 0x5101:
                 for (i = 0; i < 4; i++) {
                     if (GwPlayer[i].stat & 1) {
-                        func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5104), i);
+                        HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5104), i);
                     } else {
-                        func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5103), i);
+                        HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5103), i);
                     }
                 }
                 break;
 
             case 0x5105:
                 if (system->show_minigame_explanations == 0) {
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5106), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5106), 0);
                 } else {
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5107), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5107), 0);
                 }
                 break;
 
             case 0x5108:
                 switch (system->message_speed) {
                 case 0:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5109), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5109), 0);
                     break;
                 case 1:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510A), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510A), 0);
                     break;
                 case 2:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510B), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510B), 0);
                     break;
                 }
                 break;
@@ -851,13 +851,13 @@ static void MBPauseMesMain(void) {
             case 0x510C:
                 switch (system->save_mode) {
                 case 0:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510D), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510D), 0);
                     break;
                 case 1:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510E), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510E), 0);
                     break;
                 case 2:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510F), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x510F), 0);
                     break;
                 }
                 break;
@@ -865,13 +865,13 @@ static void MBPauseMesMain(void) {
             case 0x5121:
                 switch (system->walk_speed) {
                 case 0:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5122), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5122), 0);
                     break;
                 case 1:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5123), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5123), 0);
                     break;
                 case 2:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5124), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5124), 0);
                     break;
                 }
                 break;
@@ -879,19 +879,19 @@ static void MBPauseMesMain(void) {
             case 0x5127:
                 switch (system->show_com_minigames) {
                 case 0:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5128), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5128), 0);
                     break;
                 case 1:
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5129), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x5129), 0);
                     break;
                 }
                 break;
 
             case 0x512C:
                 if (_CheckFlag(0x20) != 0) {
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x512B), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x512B), 0);
                 } else {
-                    func_8005B6BC_main(D_80105550_shared_board->amount, MBPauseMesNumGet(0x512A), 0);
+                    HuWinInsertMesSet(D_80105550_shared_board->amount, MBPauseMesNumGet(0x512A), 0);
                 }
                 break;
             }
@@ -918,8 +918,8 @@ static Process* MBPauseMesCreate(s32* arg0, s32 arg1, s16 arg2) {
 
 static void sMBPauseMesKill(Process* arg0) {
     if (D_801014EC_shared_board != 0) {
-        func_8005F364_main(D_8010555A_shared_board);
-        func_8005F364_main(D_8010555E_shared_board);
+        HuWinKill(D_8010555A_shared_board);
+        HuWinKill(D_8010555E_shared_board);
     }
     omDelPrcObj(arg0);
 }
@@ -928,9 +928,9 @@ static s16 MBPauseQuitMesCreate(s32 arg0, s16 arg1) {
     s16 sp18[2];
     s16 temp_v0;
 
-    func_80060394_main(1, sp18, arg0);
-    temp_v0 = func_8005A968_main(0xA0 - sp18[0] / 2, arg1, sp18[0], sp18[1], 0, 0);
-    func_8005B43C_main(temp_v0, arg0, -1, -1);
+    HuWinMesMaxSizeGet(1, sp18, arg0);
+    temp_v0 = HuWinCreate(0xA0 - sp18[0] / 2, arg1, sp18[0], sp18[1], 0, 0);
+    HuWinMesSet(temp_v0, arg0, -1, -1);
     return temp_v0;
 }
 
@@ -988,12 +988,12 @@ static void sMBPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1) {
 
     data = DataRead(dataNum);
     HuSprKill(arg0->model[arg1]);
-    arg0->model[arg1] = func_80055810_main(data);
+    arg0->model[arg1] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(arg0->spriteGroup, arg1, arg0->model[arg1], 0);
+    HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], 0);
     HuSprPriSet(arg0->spriteGroup, arg1, 8);
     HuSprAttrSet(arg0->spriteGroup, arg1, 0x1000);
-    func_80054904_main(arg0->spriteGroup, arg1,
+    HuSprPosSet(arg0->spriteGroup, arg1,
                         ((arg1 % 4) << 6) + 0x46,
                         ((arg1 / 4) * 0x3C) + 0x3C);
     D_801014EA_shared_board = 1;
@@ -1027,7 +1027,7 @@ static s32 MBPauseOptionExec(s32 arg0) {
     if (!D_80105556_shared_board) {
         sel = D_801014E8_shared_board;
         prevSel = sel;
-        icons = func_800F2C48_shared_board(8, 0);
+        icons = MBSprSetCreate(8, 0);
         
         for (i = 0; i < 8; i++) {
             switch (i) {
@@ -1066,12 +1066,12 @@ static s32 MBPauseOptionExec(s32 arg0) {
             }
     
             data = DataRead(dataNum);
-            icons->model[i] = func_80055810_main(data);
+            icons->model[i] = HuSprResRead(data);
             DataClose(data);
-            func_80055024_main(icons->spriteGroup, i, icons->model[i], 0);
+            HuSprResSet(icons->spriteGroup, i, icons->model[i], 0);
             HuSprPriSet(icons->spriteGroup, i, 8);
             HuSprAttrSet(icons->spriteGroup, i, 0x1000);
-            func_80054904_main(icons->spriteGroup, i,
+            HuSprPosSet(icons->spriteGroup, i,
                                 ((i % 4) << 6) + 0x46,
                                 ((i / 4) * 0x3C) + 0x3C);
         }
@@ -1079,24 +1079,24 @@ static s32 MBPauseOptionExec(s32 arg0) {
         if (D_80105550_shared_board == NULL) {
             HuPrcVSleep();
             D_80105550_shared_board = MBGuideCreate(0, 8);
-            func_8005E1A8_main(D_80105550_shared_board->amount, 0x2D);
+            HuWinTabSet(D_80105550_shared_board->amount, 0x2D);
             MBModelTempAllocFree(D_80105550_shared_board->obj);
-            func_8001C258_main(D_80105550_shared_board->obj->omObj1->model[0], 0x8000, 0x8000);
+            Hu3DModelAttrChange(D_80105550_shared_board->obj->omObj1->model[0], 0x8000, 0x8000);
             D_80105550_shared_board->obj->flags |= 0x10;
             MBGuidePosSet(D_80105550_shared_board, 0x104, 8);
             sMBPauseGuideMove(D_80105550_shared_board, 0x69);
-            func_80061100_main(D_80105550_shared_board->amount, 5);
-            func_80060C14_main(D_80105550_shared_board->amount, 1);
+            HuWinStyledPriSet(D_80105550_shared_board->amount, 5);
+            HuWinStyledOpen(D_80105550_shared_board->amount, 1);
         }
     
-        cursor = func_800F2C48_shared_board(1, 0);
+        cursor = MBSprSetCreate(1, 0);
         data = DataRead(0x13009C);
-        cursor->model[0] = func_80055810_main(data);
+        cursor->model[0] = HuSprResRead(data);
         DataClose(data);
-        func_80055024_main(cursor->spriteGroup, 0, cursor->model[0], 0);
+        HuSprResSet(cursor->spriteGroup, 0, cursor->model[0], 0);
         HuSprPriSet(cursor->spriteGroup, 0, 7);
         HuSprAttrSet(cursor->spriteGroup, 0, 0x1000);
-        func_80054904_main(cursor->spriteGroup, 0,
+        HuSprPosSet(cursor->spriteGroup, 0,
                             ((D_801014E8_shared_board % 4) * 64) + 0x2A,
                             ((D_801014E8_shared_board / 4) * 60) + 0x20);
     
@@ -1148,7 +1148,7 @@ static s32 MBPauseOptionExec(s32 arg0) {
                 prevSel = sel;
                 HuAudFXPlay(1);
             }
-            func_80054904_main(cursor->spriteGroup, 0,
+            HuSprPosSet(cursor->spriteGroup, 0,
                                 ((D_801014E8_shared_board % 4) * 64) + 0x2A,
                                 ((D_801014E8_shared_board / 4) * 0x3C) + 0x20);
         }
@@ -1205,8 +1205,8 @@ static s32 MBPauseOptionExec(s32 arg0) {
         common->unkA2 = system->show_com_minigames;
         func_800ECF9C_shared_board(common->unkA0);
         if ((ret == 2) || (ret == 9)) {
-            func_800F2CA4_shared_board(icons);
-            func_800F2CA4_shared_board(cursor);
+            MBSprSetKill(icons);
+            MBSprSetKill(cursor);
             icons = NULL;
             cursor = NULL;
         }
@@ -1218,13 +1218,13 @@ static s32 MBPauseOptionExec(s32 arg0) {
     case 0:
     case 1:
         if (D_80105550_shared_board != NULL) {
-            func_80060EA8_main(D_80105550_shared_board->amount, 1);
+            HuWinStyledClose(D_80105550_shared_board->amount, 1);
             sMBPauseGuideMove(D_80105550_shared_board, 0x104);
             MBGuideKill(D_80105550_shared_board);
             D_80105550_shared_board = NULL;
             if (icons != NULL) {
-                func_800F2CA4_shared_board(icons);
-                func_800F2CA4_shared_board(cursor);
+                MBSprSetKill(icons);
+                MBSprSetKill(cursor);
             }
             sleepFlag = 1;
         }
@@ -1248,23 +1248,23 @@ static s32 MBPauseQuitWinExec(s32 arg0) {
     s16 temp;
 
     temp_v0 = MBPauseQuitMesCreate(MBPauseMesNumGet(0x511E), 0x36);
-    func_8005BE30_main(temp_v0, 5);
-    func_8005BEE0_main(temp_v0, 0xFF);
-    func_8005B43C_main(temp_v0, MBPauseMesNumGet(0x511E), -1, -1);
-    func_8005BDFC_main(temp_v0, 0);
+    HuWinPriSet(temp_v0, 5);
+    HuWinBGTPLvlSet(temp_v0, 0xFF);
+    HuWinMesSet(temp_v0, MBPauseMesNumGet(0x511E), -1, -1);
+    HuWinMesSpeedSet(temp_v0, 0);
     
-    while ((func_8005E0C0_main(temp_v0)) != 0) {
+    while ((HuWinStatGet(temp_v0)) != 0) {
         HuPrcVSleep();
     }
     
     temp_s3 = MBPauseMesCreate(&D_801015A0_shared_board, 0, temp_v0);
-    func_8005FE54_main(temp_v0, 1 << arg0);
-    temp = func_8005E1D8_main(temp_v0, 0, 0);
+    HuWinPadMaskSet(temp_v0, 1 << arg0);
+    temp = HuWinChoiceWait(temp_v0, 0, 0);
     if (temp == 1) {
         D_80105556_shared_board = 1;
     }
     omDelPrcObj(temp_s3);
-    func_8005F364_main(temp_v0);
+    HuWinKill(temp_v0);
     return 4;
 }
 
@@ -1352,9 +1352,9 @@ static void sMBPausePadFlashSet(s16 arg0) {
 }
 
 static void sMBPausePadCursorPosSet(UnkBoard8* arg0, s16 arg1) {
-    func_80054904_main(arg0->spriteGroup, 0, (D_801015FC_shared_board[arg1] - 55), (D_80101604_shared_board[arg1] - 8));
-    func_80054904_main(arg0->spriteGroup, 1, (D_801015FC_shared_board[arg1] + 50), D_80101604_shared_board[arg1]);
-    func_80054904_main(arg0->spriteGroup, 2, (D_801015FC_shared_board[arg1] - 50), D_80101604_shared_board[arg1]);
+    HuSprPosSet(arg0->spriteGroup, 0, (D_801015FC_shared_board[arg1] - 55), (D_80101604_shared_board[arg1] - 8));
+    HuSprPosSet(arg0->spriteGroup, 1, (D_801015FC_shared_board[arg1] + 50), D_80101604_shared_board[arg1]);
+    HuSprPosSet(arg0->spriteGroup, 2, (D_801015FC_shared_board[arg1] - 50), D_80101604_shared_board[arg1]);
 }
 
 static void sMBPausePadFlashMain(void) {
@@ -1375,8 +1375,8 @@ static void sMBPausePadFlashMain(void) {
             if (var_f20 > 360.0f) {
                 var_f20 -= 360.0f;
             }
-            func_80055420_main(temp_s1->spriteGroup, 1, 0xFFU, var_v0, 0U);
-            func_80055420_main(temp_s1->spriteGroup, 2, 0xFFU, var_v0, 0U);
+            HuSprColorSet(temp_s1->spriteGroup, 1, 0xFFU, var_v0, 0U);
+            HuSprColorSet(temp_s1->spriteGroup, 2, 0xFFU, var_v0, 0U);
             HuSprAttrReset(temp_s1->spriteGroup, 1, 0x8000);
             HuSprAttrReset(temp_s1->spriteGroup, 2, 0x8000);
         } else {
@@ -1415,65 +1415,65 @@ static s32 MBPausePadCfgExec(s32 arg0) {
         }
     }
 
-    bg = func_800F2C48_shared_board(1, 0);
+    bg = MBSprSetCreate(1, 0);
     data = DataRead(0x1300AA);
-    bg->model[0] = func_80055810_main(data);
+    bg->model[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(bg->spriteGroup, 0, bg->model[0], 0);
+    HuSprResSet(bg->spriteGroup, 0, bg->model[0], 0);
     HuSprPriSet(bg->spriteGroup, 0, 8);
     HuSprAttrSet(bg->spriteGroup, 0, 0x1000);
-    func_80054904_main(bg->spriteGroup, 0, 0xAA, 0x58);
+    HuSprPosSet(bg->spriteGroup, 0, 0xAA, 0x58);
 
-    panel = func_800F2C48_shared_board(4, 0);
+    panel = MBSprSetCreate(4, 0);
     for (i = 0; i < 4; i++) {
         if (i == 0) {
             data = DataRead(0x13010F);
-            panel->model[0] = func_80055810_main(data);
+            panel->model[0] = HuSprResRead(data);
             DataClose(data);
         }
-        func_80055024_main(panel->spriteGroup, i, panel->model[0], 0);
+        HuSprResSet(panel->spriteGroup, i, panel->model[0], 0);
         HuSprPriSet(panel->spriteGroup, i, 8);
         HuSprAttrSet(panel->spriteGroup, i, 0x1000);
-        func_80054904_main(panel->spriteGroup, i,
+        HuSprPosSet(panel->spriteGroup, i,
                             D_801015FC_shared_board[i],
                             D_80101604_shared_board[i]);
-        func_80055420_main(panel->spriteGroup, i, 0, 0, 0xFF);
+        HuSprColorSet(panel->spriteGroup, i, 0, 0, 0xFF);
     }
 
-    chr = func_800F2C48_shared_board(4, 0);
+    chr = MBSprSetCreate(4, 0);
     for (i = 0; i < 4; i++) {
         data = DataRead(D_801015A8_shared_board[MBPlayerGet(i)->chr]);
-        chr->model[i] = func_80055810_main(data);
-        func_80055024_main(chr->spriteGroup, i, chr->model[i], 0);
+        chr->model[i] = HuSprResRead(data);
+        HuSprResSet(chr->spriteGroup, i, chr->model[i], 0);
         HuSprPriSet(chr->spriteGroup, i, 7);
         HuSprAttrSet(chr->spriteGroup, i, 0x1000);
-        func_80054904_main(chr->spriteGroup, i,
+        HuSprPosSet(chr->spriteGroup, i,
                             D_801015FC_shared_board[i],
                             D_80101604_shared_board[i]);
         DataClose(data);
     }
 
-    icon = func_800F2C48_shared_board(9, 0);
+    icon = MBSprSetCreate(9, 0);
     for (i = 0; i < 9; i++) {
         data = DataRead(D_801015C8_shared_board[i]);
-        icon->model[i] = func_80055810_main(data);
+        icon->model[i] = HuSprResRead(data);
         DataClose(data);
     }
     for (i = 0; i < 4; i++) {
         if (MBPlayerComCheck(i) != 0) {
-            func_80055024_main(icon->spriteGroup, i,
+            HuSprResSet(icon->spriteGroup, i,
                 icon->model[D_801015F4_shared_board[GwPlayer[i].cpu_difficulty * 2 + 0]], 0);
-            func_80055024_main(icon->spriteGroup, i + 4,
+            HuSprResSet(icon->spriteGroup, i + 4,
                 icon->model[D_801015F4_shared_board[GwPlayer[i].cpu_difficulty * 2 + 1]], 0);
-            func_80054904_main(icon->spriteGroup, i,
+            HuSprPosSet(icon->spriteGroup, i,
                 D_801015FC_shared_board[i] + 0x12,
                 D_80101604_shared_board[i] - 0xA);
         } else {
-            func_80055024_main(icon->spriteGroup, i,
+            HuSprResSet(icon->spriteGroup, i,
                 icon->model[D_801015EC_shared_board[GwPlayer[i].pad * 2]], 0);
-            func_80055024_main(icon->spriteGroup, i + 4,
+            HuSprResSet(icon->spriteGroup, i + 4,
                 icon->model[D_801015EC_shared_board[GwPlayer[i].pad * 2]], 0);
-            func_80054904_main(icon->spriteGroup, i,
+            HuSprPosSet(icon->spriteGroup, i,
                 D_801015FC_shared_board[i] + 0x12,
                 D_80101604_shared_board[i]);
             HuSprAttrSet(icon->spriteGroup, i + 4, 0x8000);
@@ -1482,34 +1482,34 @@ static s32 MBPausePadCfgExec(s32 arg0) {
         HuSprAttrSet(icon->spriteGroup, i, 0x01001000);
         HuSprPriSet(icon->spriteGroup, i + 4, 7);
         HuSprAttrSet(icon->spriteGroup, i + 4, 0x01001000);
-        func_80054904_main(icon->spriteGroup, i + 4,
+        HuSprPosSet(icon->spriteGroup, i + 4,
             D_801015FC_shared_board[i] + 0x12,
             D_80101604_shared_board[i] + 6);
     }
 
-    cursor = func_800F2C48_shared_board(3, 0);
+    cursor = MBSprSetCreate(3, 0);
     data = DataRead(0x13009C);
-    cursor->model[0] = func_80055810_main(data);
-    func_80055024_main(cursor->spriteGroup, 0, cursor->model[0], 0);
+    cursor->model[0] = HuSprResRead(data);
+    HuSprResSet(cursor->spriteGroup, 0, cursor->model[0], 0);
     HuSprAttrSet(cursor->spriteGroup, 0, 0x1808);
     HuSprPriSet(cursor->spriteGroup, 0, 6);
     DataClose(data);
 
     data = DataRead(0x1300A9);
-    cursor->model[1] = func_80055810_main(data);
-    func_80055024_main(cursor->spriteGroup, 1, cursor->model[1], 0);
+    cursor->model[1] = HuSprResRead(data);
+    HuSprResSet(cursor->spriteGroup, 1, cursor->model[1], 0);
     HuSprAttrSet(cursor->spriteGroup, 1, 0x9808);
     HuSprPriSet(cursor->spriteGroup, 1, 6);
-    func_80055420_main(cursor->spriteGroup, 1, 0xFF, 0, 0);
+    HuSprColorSet(cursor->spriteGroup, 1, 0xFF, 0, 0);
     HuSprAttrSet(cursor->spriteGroup, 1, 1);
     DataClose(data);
 
     data = DataRead(0x1300A9);
-    cursor->model[2] = func_80055810_main(data);
-    func_80055024_main(cursor->spriteGroup, 2, cursor->model[2], 0);
+    cursor->model[2] = HuSprResRead(data);
+    HuSprResSet(cursor->spriteGroup, 2, cursor->model[2], 0);
     HuSprAttrSet(cursor->spriteGroup, 2, 0x9808);
     HuSprPriSet(cursor->spriteGroup, 2, 6);
-    func_80055420_main(cursor->spriteGroup, 2, 0xFF, 0, 0);
+    HuSprColorSet(cursor->spriteGroup, 2, 0xFF, 0, 0);
     DataClose(data);
 
     sMBPausePadCursorPosSet(cursor, sel);
@@ -1581,18 +1581,18 @@ static s32 MBPausePadCfgExec(s32 arg0) {
                 if (i >= 0) {
                     sMBPausePadSwap(player, i);
                     if (MBPlayerComCheck(sel) != 0) {
-                        func_80055024_main(icon->spriteGroup, sel,
+                        HuSprResSet(icon->spriteGroup, sel,
                             icon->model[D_801015F4_shared_board[GwPlayer[sel].cpu_difficulty * 2 + 0]], 0);
-                        func_80055024_main(icon->spriteGroup, sel + 4,
+                        HuSprResSet(icon->spriteGroup, sel + 4,
                             icon->model[D_801015F4_shared_board[GwPlayer[sel].cpu_difficulty * 2 + 1]], 0);
-                        func_80054904_main(icon->spriteGroup, sel,
+                        HuSprPosSet(icon->spriteGroup, sel,
                             D_801015FC_shared_board[sel] + 0x12,
                             D_80101604_shared_board[sel] - 0xA);
                         HuSprAttrReset(icon->spriteGroup, sel + 4, 0x8000);
                     } else {
-                        func_80055024_main(icon->spriteGroup, sel,
+                        HuSprResSet(icon->spriteGroup, sel,
                             icon->model[D_801015EC_shared_board[GwPlayer[sel].pad * 2]], 0);
-                        func_80054904_main(icon->spriteGroup, sel,
+                        HuSprPosSet(icon->spriteGroup, sel,
                             D_801015FC_shared_board[sel] + 0x12,
                             D_80101604_shared_board[sel]);
                         HuSprAttrSet(icon->spriteGroup, sel + 4, 0x8000);
@@ -1617,11 +1617,11 @@ static s32 MBPausePadCfgExec(s32 arg0) {
 
     HuAudFXPlay(4);
     omDelPrcObj(proc);
-    func_800F2CA4_shared_board(cursor);
-    func_800F2CA4_shared_board(icon);
-    func_800F2CA4_shared_board(chr);
-    func_800F2CA4_shared_board(panel);
-    func_800F2CA4_shared_board(bg);
+    MBSprSetKill(cursor);
+    MBSprSetKill(icon);
+    MBSprSetKill(chr);
+    MBSprSetKill(panel);
+    MBSprSetKill(bg);
     return 4;
 }
 
@@ -1657,15 +1657,15 @@ static void MBPauseMain(void) {
     
     HuPrcVSleep();
     HmfPauseF = 1;
-    temp_s1 = func_800F2C48_shared_board(1, 0);
+    temp_s1 = MBSprSetCreate(1, 0);
     temp_v0_2 = DataRead(0x13025D);
-    temp_s1->model[0] = func_80055810_main(temp_v0_2);
-    func_80055024_main(temp_s1->spriteGroup, 0, temp_s1->model[0], 0U);
+    temp_s1->model[0] = HuSprResRead(temp_v0_2);
+    HuSprResSet(temp_s1->spriteGroup, 0, temp_s1->model[0], 0U);
     HuSprPriSet(temp_s1->spriteGroup, 0, 9U);
     HuSprAttrSet(temp_s1->spriteGroup, 0, 0x1000);
-    func_80054904_main(temp_s1->spriteGroup, 0, 0xA0, 0x78);
+    HuSprPosSet(temp_s1->spriteGroup, 0, 0xA0, 0x78);
     HuSprScaleSet(temp_s1->spriteGroup, 0, 40.0f, 30.0f);
-    func_80055484_main(temp_s1->spriteGroup, 0, 0, 0, 0, 0xC0);
+    HuSprColorAlphaSet(temp_s1->spriteGroup, 0, 0, 0, 0, 0xC0);
     DataClose(temp_v0_2);
     
     do {
@@ -1677,7 +1677,7 @@ static void MBPauseMain(void) {
         HmfPauseF = 0;
     }
     
-    func_800F2CA4_shared_board(temp_s1);
+    MBSprSetKill(temp_s1);
     
     if (temp_v0 != 0) {
         MBStatusShowAll();
@@ -1697,7 +1697,7 @@ void MBPauseCreate(s32 arg0) {
 
     MBMasuSprDispOff();
     D_800CB99C_main = 1;
-    func_80049FB8_main();
+    omAllPause();
     temp_s2 = _CheckFlag(0x20) != 0;
     
     for (i = 0; i < 4; i++) {
@@ -1707,13 +1707,13 @@ void MBPauseCreate(s32 arg0) {
     }
 
     if (D_800C9930_main != -1) {
-        func_800036E8_main(D_800C9930_main, 0x60);
+        HuSndMusVolSet(D_800C9930_main, 0x60);
     } else {
-        func_8004A9DC_main(0x60);
+        HuAudSeqVolSet(0x60);
     }
     
-    func_8001AC34_main(D_800D10F2_main, 2);
-    func_8001C8A8_main(D_800D10F2_main, 1);
+    Hu3DModelLayerSet(D_800D10F2_main, 2);
+    Hu3DModelCameraSet(D_800D10F2_main, 1);
     D_80105550_shared_board = 0;
     D_80105554_shared_board = 0;
     D_80105556_shared_board = 0;
@@ -1723,11 +1723,11 @@ void MBPauseCreate(s32 arg0) {
     omPrcSetStatBit(temp_v0, 0x80);
     HuPrcChildLink(temp_s1_2, temp_v0);
     HuPrcChildWait();
-    func_8001AC34_main(D_800D10F2_main, 6);
+    Hu3DModelLayerSet(D_800D10F2_main, 6);
     if (D_800C9930_main != -1) {
-        func_800036E8_main(D_800C9930_main, 0x7F);
+        HuSndMusVolSet(D_800C9930_main, 0x7F);
     } else {
-        func_8004A9DC_main(0x7F);
+        HuAudSeqVolSet(0x7F);
     }
     if (((_CheckFlag(0x20) != 0) && (temp_s2 == 0)) || ((_CheckFlag(0x20) == 0) && (temp_s2 != 0))) {
         MBMgCallHisInit();
@@ -1736,9 +1736,9 @@ void MBPauseCreate(s32 arg0) {
         D_800A176D_main = 0;
         HuAudSeqFadeOut(0x5A);
         if (D_800C9930_main != -1) {
-            func_800039A4_main(D_800C9930_main, 0x5A);
+            HuSndMusFadeOut(D_800C9930_main, 0x5A);
             D_800C9930_main = -1;
-            func_8004A950_main();
+            HuAudSeqStop();
         }
         WipeCreateOut(0, 0x10);
         HuPrcSleep(0x11);
@@ -1753,7 +1753,7 @@ void MBPauseCreate(s32 arg0) {
         omOvlKill();
         HuPrcVSleep();
     }
-    func_8004A0E0_main();
+    omAllResume();
     D_800CB99C_main = 0;
     MBMasuSprDispOn();
 }

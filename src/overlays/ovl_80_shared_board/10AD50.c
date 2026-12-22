@@ -121,7 +121,7 @@ static void sMBItemMasuSpinMain(omObjData *obj) {
         D_80105650_shared_board -= 360.0f;
     }
 
-    func_8008A430_main(&HmfModelData[D_80105628_shared_board->omObj1->model[0]].mtx, D_80105650_shared_board);
+    HuMtxRotZF(&HmfModelData[D_80105628_shared_board->omObj1->model[0]].mtx, D_80105650_shared_board);
 }
 
 // Let the player (or the computer) pick an entry of the open choice window.
@@ -137,7 +137,7 @@ static s32 sMBItemMasuChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             if (GwPlayer[i].stat & 1) {
                 sp18[GwPlayer[i].pad] = 0x400;
             } else {
-                func_8005FE54_main(mbDlgWinId, sp20[GwPlayer[i].pad]);
+                HuWinPadMaskSet(mbDlgWinId, sp20[GwPlayer[i].pad]);
                 sp18[GwPlayer[i].pad] = -1;
             }
 
@@ -147,30 +147,30 @@ static s32 sMBItemMasuChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 
     if (arg2 != 0) {
-        func_8005B63C_main(mbDlgWinId, 2, 2);
+        HuWinAttrChange(mbDlgWinId, 2, 2);
         for (j = 0; arg2 != 0; j++) {
             if (--arg2 == 0) {
                 sp18[GwPlayer[GwSystem.current_player_index].pad] = -0x8000;
             }
             if (j == 0) {
-                func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], func_800EDC40_shared_board());
+                HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], MBWinComWaitGet());
             } else {
-                func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], 0x10);
+                HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], 0x10);
             }
         }
     } else {
-        func_8005F744_main(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
     }
     for (i = 0; i < arg3; i++) {
         if ((arg0 != 0) && ((u8 *)arg0)[i] == 0) {
-            func_8006010C_main(mbDlgWinId, i);
+            HuWinChoiceDisable(mbDlgWinId, i);
         }
     }
 
     i = 0;
 
     while (1) {
-        i = func_8005E1D8_main(mbDlgWinId, i, arg1);
+        i = HuWinChoiceWait(mbDlgWinId, i, arg1);
         if (arg1 != 0) {
             if ((arg0 == 0) || ((((u8 *)arg0)[i] != 0))) {
                 return i;
@@ -310,9 +310,9 @@ void sMBItemMasuItemGive(s32 rareF) {
         } else {
             D_80105628_shared_board = MBModelFileCreate(0xB0036, -1, 1.0f, 0, 0);
         }
-        func_8001C258_main(D_80105628_shared_board->omObj1->model[0], 0x180, 0);
-        func_8001C8E4_main(D_80105628_shared_board->omObj1->model[0], 0x1800);
-        func_8001C448_main(D_80105628_shared_board->omObj1->model[0]);
+        Hu3DModelAttrChange(D_80105628_shared_board->omObj1->model[0], 0x180, 0);
+        Hu3DModelTaskModeSet(D_80105628_shared_board->omObj1->model[0], 0x1800);
+        Hu3DModelRemakeStatic(D_80105628_shared_board->omObj1->model[0]);
         HuVecCopy3F(&D_80105628_shared_board->coords, &player->player_obj->coords);
         D_80105628_shared_board->coords.y += 25.0f;
         MBCamera3Dto2D(&D_80105628_shared_board->coords, sp20);
@@ -329,22 +329,22 @@ void sMBItemMasuItemGive(s32 rareF) {
 
         HuAudFXPlay(0x11C);
         temp_s6 = mbItemMasuGiveTbl[var_s4++];
-        temp_s2 = func_800F2C48_shared_board(1, 0);
+        temp_s2 = MBSprSetCreate(1, 0);
         temp_v0 = DataRead(D_8010197C_shared_board[temp_s6]);
-        temp_s2->model[0] = func_80055810_main(temp_v0);
+        temp_s2->model[0] = HuSprResRead(temp_v0);
         DataClose(temp_v0);
-        func_80055024_main(temp_s2->spriteGroup, 0, temp_s2->model[0], 0);
+        HuSprResSet(temp_s2->spriteGroup, 0, temp_s2->model[0], 0);
         HuSprAttrReset(temp_s2->spriteGroup, 0, 0xFFFF);
         HuSprAttrSet(temp_s2->spriteGroup, 0, 0x1000);
         HuSprPriSet(temp_s2->spriteGroup, 0, 0x1000U);
-        func_80054904_main(temp_s2->spriteGroup, 0, sp20[0], sp20[1]);
+        HuSprPosSet(temp_s2->spriteGroup, 0, sp20[0], sp20[1]);
 
         for (i = 0; i < 15; i++) {
-            func_80055458_main(temp_s2->spriteGroup, 0, ((i * 16) + i));
+            HuSprAlphaSet(temp_s2->spriteGroup, 0, ((i * 16) + i));
             HuPrcVSleep();
         }
 
-        func_80055458_main(temp_s2->spriteGroup, 0, 0xFF);
+        HuSprAlphaSet(temp_s2->spriteGroup, 0, 0xFF);
 
         if (rareF == 1) {
             MBDlgWinInsertCreateY(-1, 0x3C0D, D_80101A94_shared_board[D_8010565C_shared_board], 0, 0, 0, 0, 0x8C);
@@ -353,13 +353,13 @@ void sMBItemMasuItemGive(s32 rareF) {
         }
         for (i = 0; i < 70; i += 5) {
             // this sure is a line of code
-            func_80054904_main(temp_s2->spriteGroup, 0, (((sindf(i) * (mbItemMasuPosTbl[playerNo][0] - sp20[0])) + sp20[0])), ((sp20[1] - (sindf((i + 0x5A)) * (mbItemMasuPosTbl[playerNo][1] - sp20[1]))) + (mbItemMasuPosTbl[playerNo][1] - sp20[1])));
-            func_80055458_main(temp_s2->spriteGroup, 0, (256.0 - (i * 1.5)));
+            HuSprPosSet(temp_s2->spriteGroup, 0, (((sindf(i) * (mbItemMasuPosTbl[playerNo][0] - sp20[0])) + sp20[0])), ((sp20[1] - (sindf((i + 0x5A)) * (mbItemMasuPosTbl[playerNo][1] - sp20[1]))) + (mbItemMasuPosTbl[playerNo][1] - sp20[1])));
+            HuSprAlphaSet(temp_s2->spriteGroup, 0, (256.0 - (i * 1.5)));
             HuSprScaleSet(temp_s2->spriteGroup, 0, (1.0f - (i / 200.0f)), (1.0f - (i / 200.0f)));
             HuPrcVSleep();
         }
 
-        func_800F2CA4_shared_board(temp_s2);
+        MBSprSetKill(temp_s2);
         GwPlayer[playerNo].itemNo[MBItemFindEmpty(playerNo)] = temp_s6;
         MBStatusItemSprKill(playerNo);
 
@@ -491,18 +491,18 @@ static void sMBItemMasuProc(void) {
     if (mbItemMasuToadF != 0) {
         D_80105620_shared_board = MBModelCreate(9, NULL);
         D_80105624_shared_board = MBModelFileCreate(0x1301C8, -1, 1.0f, 0, 0);
-        D_80105658_shared_board = func_8000CED8_main(0xB0004, 0xAA9);
+        D_80105658_shared_board = HuParticleEmitterCreate(0xB0004, 0xAA9);
         HuAudFXPlay(0x119);
     } else {
         D_80105620_shared_board = MBModelCreate(0x39, NULL);
         D_80105624_shared_board = MBModelFileCreate(0x130203, -1, 1.0f, 0, 0);
-        D_80105658_shared_board = func_8000CED8_main(0xB0005, 0xAA9);
+        D_80105658_shared_board = HuParticleEmitterCreate(0xB0005, 0xAA9);
         HuAudFXPlay(0x11A);
     }
 
-    func_8001C8A8_main(D_80105658_shared_board, 1);
-    func_8000CD00_main(D_80105658_shared_board, 1.0f, 20.0f, 1.0f);
-    func_8000D018_main(D_80105658_shared_board, 15.0f);
+    Hu3DModelCameraSet(D_80105658_shared_board, 1);
+    HuParticleEmitterParamSet(D_80105658_shared_board, 1.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(D_80105658_shared_board, 15.0f);
     MBModelTempAllocFree(D_80105620_shared_board);
     D_80105620_shared_board->flags |= 1;
     MBModelTempAllocFree(D_80105624_shared_board);
@@ -513,7 +513,7 @@ static void sMBItemMasuProc(void) {
     D_80105624_shared_board->velocity.x = 120.0f;
 
     while (D_80105620_shared_board->velocity.x > 50.0f) {
-        func_8000CFA4_main(D_80105658_shared_board, D_80105620_shared_board->coords.x, D_80105620_shared_board->velocity.x - 10.0f, D_80105620_shared_board->coords.z);
+        HuParticleEmitterPosSet(D_80105658_shared_board, D_80105620_shared_board->coords.x, D_80105620_shared_board->velocity.x - 10.0f, D_80105620_shared_board->coords.z);
         HuPrcVSleep();
         D_80105620_shared_board->velocity.x -= 2.0f;
         D_80105624_shared_board->velocity.x -= 2.0f;
@@ -622,13 +622,13 @@ static void sMBItemMasuProc(void) {
     omDelObj(temp_v0);
 
     while (D_80105620_shared_board->velocity.x < 120.0f) {
-        func_8000CFA4_main(D_80105658_shared_board, D_80105620_shared_board->coords.x, D_80105620_shared_board->velocity.x - 10.0f, D_80105620_shared_board->coords.z);
+        HuParticleEmitterPosSet(D_80105658_shared_board, D_80105620_shared_board->coords.x, D_80105620_shared_board->velocity.x - 10.0f, D_80105620_shared_board->coords.z);
         HuPrcVSleep();
         D_80105620_shared_board->velocity.x += 4.0f;
         D_80105624_shared_board->velocity.x += 4.0f;
     }
 
-    func_8000D044_main(D_80105658_shared_board);
+    HuParticleEmitterKill(D_80105658_shared_board);
     MBModelKill(D_80105620_shared_board);
     MBModelKill(D_80105624_shared_board);
 }

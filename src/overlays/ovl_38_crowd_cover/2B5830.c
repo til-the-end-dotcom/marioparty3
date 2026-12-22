@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_80034998_main(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_800341D0_main(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void HuGfxLoadBlock4b(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void HuGfxLoadTile(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct MgTexImg {
     /* 0x00 */ void *unk00;
@@ -127,8 +127,8 @@ extern void *D_8010D8F0_crowd_cover[];
 void func_8010B228_crowd_cover(s16);
 
 extern u8 D_800EBEB0_minigame[];
-s32 func_8000B638_main(void);
-void func_80021BE0_main(void *, s32);
+s32 omCameraViewAdd(void);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
 
 void func_801059A0_crowd_cover(void) {
@@ -137,13 +137,13 @@ void func_801059A0_crowd_cover(void) {
     s32 n;
 
     Hu3DAnimInit(1);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
     omInitObjMan(0x10, 0);
-    func_8004A208_main();
+    omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
@@ -158,7 +158,7 @@ void func_801059A0_crowd_cover(void) {
         n--;
         func_80108F1C_crowd_cover();
     }
-    func_8001F38C_main(0xB4, 0xB4, 0xB4);
+    Hu3DBGColorSet(0xB4, 0xB4, 0xB4);
     WipeCreateIn(0xFF, 0x10);
 }
 
@@ -193,7 +193,7 @@ void func_80105CD4_crowd_cover(HuMtx4F src, HuMtx4F dst) {
     f32 c;
     f32 det;
 
-    func_8002367C_main(m, src);
+    Hu3DMtxCopy(m, src);
     a = m[1][1] * m[2][2] - m[1][2] * m[2][1];
     b = m[1][2] * m[2][0] - m[1][0] * m[2][2];
     c = m[1][0] * m[2][1] - m[1][1] * m[2][0];
@@ -296,29 +296,29 @@ void func_80106144_crowd_cover(omObjData *obj) {
     omSetStatBit(obj, 0xA0);
     D_8010CF88_crowd_cover[0] = func_801091FC_crowd_cover(0x590000);
     D_8010CFA8_crowd_cover[0] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[0], 1);
-    func_80054904_main(D_8010CFA8_crowd_cover[0], 0, 160, 120);
+    HuSprPosSet(D_8010CFA8_crowd_cover[0], 0, 160, 120);
     HuSprAttrSet(D_8010CFA8_crowd_cover[0], 0, 0x4000);
     D_8010CF88_crowd_cover[3] = func_801091FC_crowd_cover(0x59000A);
     D_8010CFA8_crowd_cover[4] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[3], 1);
-    func_80054904_main(D_8010CFA8_crowd_cover[4], 0, 160, 198);
+    HuSprPosSet(D_8010CFA8_crowd_cover[4], 0, 160, 198);
     HuSprAttrSet(D_8010CFA8_crowd_cover[4], 0, 0x100C);
     D_8010CF88_crowd_cover[2] = func_801091FC_crowd_cover(file2.v[D_8010D860_crowd_cover] | 0x590000);
     D_8010CFA8_crowd_cover[2] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[2], 3);
     k = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 6.0);
     for (i = 0; i < 3; i++) {
-        func_80054904_main(D_8010CFA8_crowd_cover[2], i, D_8010C6C4_crowd_cover[i].x, D_8010C6C4_crowd_cover[i].y);
+        HuSprPosSet(D_8010CFA8_crowd_cover[2], i, D_8010C6C4_crowd_cover[i].x, D_8010C6C4_crowd_cover[i].y);
         HuSprAttrSet(D_8010CFA8_crowd_cover[2], i, 0x1008);
-        func_80054FF8_main(D_8010CFA8_crowd_cover[2], i, tbl.v[k][i]);
+        HuSprImageSet(D_8010CFA8_crowd_cover[2], i, tbl.v[k][i]);
     }
     D_8010CF88_crowd_cover[1] = func_801091FC_crowd_cover(file.v[D_8010D860_crowd_cover] | 0x590000);
     D_8010CFA8_crowd_cover[1] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[1], 1);
-    func_80054904_main(D_8010CFA8_crowd_cover[1], 0, 160, 110);
+    HuSprPosSet(D_8010CFA8_crowd_cover[1], 0, 160, 110);
     D_8010D862_crowd_cover = (s32)((f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 3.0);
-    func_80054FF8_main(D_8010CFA8_crowd_cover[1], 0, tbl.v[k][D_8010D862_crowd_cover]);
+    HuSprImageSet(D_8010CFA8_crowd_cover[1], 0, tbl.v[k][D_8010D862_crowd_cover]);
     HuSprAttrSet(D_8010CFA8_crowd_cover[1], 0, 0x405808);
     D_8010CF88_crowd_cover[4] = func_801091FC_crowd_cover(0x59000B);
     D_8010CFA8_crowd_cover[5] = func_80109244_crowd_cover(D_8010CF88_crowd_cover[4], 1);
-    func_80054904_main(D_8010CFA8_crowd_cover[5], 0, 160, 110);
+    HuSprPosSet(D_8010CFA8_crowd_cover[5], 0, 160, 110);
     HuSprScaleSet(D_8010CFA8_crowd_cover[5], 0, 1.2f, 1.2f);
     HuSprAttrSet(D_8010CFA8_crowd_cover[5], 0, 0x940C);
     obj->func = func_80106580_crowd_cover;
@@ -383,9 +383,9 @@ void func_80106580_crowd_cover(omObjData *obj) {
     HuSprAttrReset(D_8010CFA8_crowd_cover[1], 0, 0x8000);
     switch (D_8010CFD8_crowd_cover) {
         case 0:
-            func_8001AC8C_main(0xC0, func_8010BB4C_crowd_cover, 2);
+            Hu3DHookFuncCreate(0xC0, func_8010BB4C_crowd_cover, 2);
             D_8010CF80_crowd_cover = 0;
-            func_80055458_main(D_8010CFA8_crowd_cover[1], 0, 0);
+            HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, 0);
             GMesCreate(6);
             D_8010C6C0_crowd_cover = 900;
             D_8010CFD8_crowd_cover++;
@@ -404,12 +404,12 @@ void func_80106580_crowd_cover(omObjData *obj) {
         case 2:
             if (D_8010CF80_crowd_cover < 0x100) {
                 D_8010CF80_crowd_cover += 8;
-                func_80055458_main(D_8010CFA8_crowd_cover[1], 0, D_8010CF80_crowd_cover);
+                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, D_8010CF80_crowd_cover);
             } else {
-                func_80055458_main(D_8010CFA8_crowd_cover[1], 0, 0x100);
+                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, 0x100);
             }
             D_8010C6C0_crowd_cover--;
-            func_8003F578_main((D_8010C6C0_crowd_cover + 29) / 30);
+            GMesTimerValueSet((D_8010C6C0_crowd_cover + 29) / 30);
             if (D_8010C6C0_crowd_cover == 0) {
                 D_8010CFD8_crowd_cover = 3;
             }
@@ -448,7 +448,7 @@ void func_80106580_crowd_cover(omObjData *obj) {
                 D_8010C6D4_crowd_cover = -1;
             }
             D_8010C6D0_crowd_cover = 15;
-            func_8003F5C0_main();
+            GMesTimerEnd();
             GMesCreate(0x11);
             HuAudSeqFadeOut(120);
             D_8010CFD8_crowd_cover++;
@@ -456,9 +456,9 @@ void func_80106580_crowd_cover(omObjData *obj) {
         case 4:
             if (D_8010CF80_crowd_cover < 0x100) {
                 D_8010CF80_crowd_cover += 8;
-                func_80055458_main(D_8010CFA8_crowd_cover[1], 0, D_8010CF80_crowd_cover);
+                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, D_8010CF80_crowd_cover);
             } else {
-                func_80055458_main(D_8010CFA8_crowd_cover[1], 0, 0x100);
+                HuSprAlphaSet(D_8010CFA8_crowd_cover[1], 0, 0x100);
             }
             D_8010C6C0_crowd_cover -= 10;
             if (D_8010C6C0_crowd_cover <= 0) {
@@ -468,11 +468,11 @@ void func_80106580_crowd_cover(omObjData *obj) {
                         HuSprAttrReset(D_8010CFA8_crowd_cover[5], 0, 0x8000);
                         if (D_8010C6D8_crowd_cover == 0) {
                             HuAudFXPlay((D_8010C6D4_crowd_cover == -1) ? 0x4B6 : 0x4B5);
-                            func_80054904_main(D_8010CFA8_crowd_cover[5], 0, D_8010C6C4_crowd_cover[D_8010D862_crowd_cover].x, D_8010C6C4_crowd_cover[D_8010D862_crowd_cover].y);
+                            HuSprPosSet(D_8010CFA8_crowd_cover[5], 0, D_8010C6C4_crowd_cover[D_8010D862_crowd_cover].x, D_8010C6C4_crowd_cover[D_8010D862_crowd_cover].y);
                         } else {
                             HuAudFXPlay(0x4B6);
-                            func_80054FF8_main(D_8010CFA8_crowd_cover[5], 0, 1);
-                            func_80054904_main(D_8010CFA8_crowd_cover[5], 0, D_8010C6C4_crowd_cover[D_8010C6D8_crowd_cover - 1].x, D_8010C6C4_crowd_cover[D_8010C6D8_crowd_cover - 1].y);
+                            HuSprImageSet(D_8010CFA8_crowd_cover[5], 0, 1);
+                            HuSprPosSet(D_8010CFA8_crowd_cover[5], 0, D_8010C6C4_crowd_cover[D_8010C6D8_crowd_cover - 1].x, D_8010C6C4_crowd_cover[D_8010C6D8_crowd_cover - 1].y);
                         }
                     }
                     if (--D_8010C6D0_crowd_cover == 0) {
@@ -505,11 +505,11 @@ void func_80106580_crowd_cover(omObjData *obj) {
                 D_8010C6D0_crowd_cover = 16;
                 WipeCreateOut(0, D_8010C6D0_crowd_cover);
                 HuAudSeqFadeOut(D_8010C6D0_crowd_cover);
-                func_8004AB0C_main(D_8010C6D0_crowd_cover);
+                HuAudFXFadeOutAll(D_8010C6D0_crowd_cover);
             }
             break;
         case 7:
-            func_8004A950_main();
+            HuAudSeqStop();
             omOvlReturnEx(1);
             func_8010C61C_crowd_cover();
             break;
@@ -548,7 +548,7 @@ extern s16 D_8010C6EC_crowd_cover[][3];
 extern f32 D_8010C704_crowd_cover[];
 void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr);
 void func_80107554_crowd_cover(omObjData *);
-void func_8001EF6C_main(s16, s16, char *);
+void Hu3DModelHookSet(s16, s16, char *);
 
 void func_80106D4C_crowd_cover(omObjData *obj) {
     CrowdIdx8 idx = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
@@ -610,25 +610,25 @@ void func_80106D4C_crowd_cover(omObjData *obj) {
     e->y = obj->trans.y;
     e->z = obj->trans.z;
     e->unk20 = 0;
-    e->unk31 = func_80017790_main(obj->model[0], 2, idx.v[chr], m0 | mot.v[2][chr]);
-    e->unk2F = func_80017AD8_main(m0 | mot.v[0][chr]);
-    e->unk30 = func_80017AD8_main(m0 | mot.v[1][chr]);
-    func_8001C514_main(obj->model[0]);
+    e->unk31 = HuCharTexAnimLoad(obj->model[0], 2, idx.v[chr], m0 | mot.v[2][chr]);
+    e->unk2F = HuSprAnimDataLoad(m0 | mot.v[0][chr]);
+    e->unk30 = HuSprAnimDataLoad(m0 | mot.v[1][chr]);
+    Hu3DModelDynamicFree(obj->model[0]);
     k = 0x2BD;
     for (i = 0; i < 3; i++) {
         j = i + 2;
-        obj->model[j] = func_8000B108_main(mdl.v[i] | 0x590000, (u16)k);
-        func_8001EF6C_main(obj->model[j], obj->model[0], "item_hook");
-        func_8001C258_main(obj->model[j], 0x4000, 0x4000);
+        obj->model[j] = ModelRead3(mdl.v[i] | 0x590000, (u16)k);
+        Hu3DModelHookSet(obj->model[j], obj->model[0], "item_hook");
+        Hu3DModelAttrChange(obj->model[j], 0x4000, 0x4000);
     }
-    func_8001C258_main(obj->model[2], 4, 0);
-    obj->model[9] = func_8000B0A0_main(7, 0x2DD);
+    Hu3DModelAttrChange(obj->model[2], 4, 0);
+    obj->model[9] = ModelRead(7, 0x2DD);
     obj->func = func_80107554_crowd_cover;
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 0x26, func_80017BB8_main(chr, 0x66), 1, 0);
-    func_800E5A00_minigame(obj, 0x27, func_80017BB8_main(chr, 0x67), 1, 0x3C);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 2, 0x78);
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 2, 0x78);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x66), 1, 0);
+    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x67), 1, 0x3C);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 2, 0x78);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 2, 0x78);
     func_800E5690_minigame(obj, 0x26);
     D_8010C6E4_crowd_cover++;
 }
@@ -687,8 +687,8 @@ void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pl
     memset(work->unkE8, 0, obj->mtncnt * sizeof(CrowdCoverInitMot));
     work->unk158 = HuMemAllocTag(0x54, 0x7918);
     memset(work->unk158, 0, 0x54);
-    obj->model[0] = func_8000B108_main(dataNum | dataNum2, attr);
-    obj->model[1] = func_8000B0D4_main(9, attr);
+    obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
+    obj->model[1] = ModelRead2(9, attr);
     func_800E3584_minigame(obj->model[1]);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
@@ -729,9 +729,9 @@ typedef struct CrowdS16x4 {
 
 u16 func_80107C5C_crowd_cover(omObjData *);
 void func_801090CC_crowd_cover(s16 model, char *name, s16 part, Vec *out);
-void func_80045F1C_main(s32, s32, s32);
-void func_8008A120_main(f32 (*)[4], f32);
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
+void CharVoicePlayPanPlayer(s32, s32, s32);
+void HuMtxRotXF(f32 (*)[4], f32);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void func_800E4A90_minigame(omObjData *);
 void func_800E4E30_minigame(omObjData *);
 void func_800E5690_minigame(omObjData *, s32);
@@ -786,19 +786,19 @@ void func_80107554_crowd_cover(omObjData *obj) {
         case 3:
             if (e->unk32 != 0) {
                 HuAudFXPlay(0x4B4);
-                func_8001C258_main(obj->model[2], 4, 4);
-                func_8001C258_main(obj->model[e->unk32 + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[2], 4, 4);
+                Hu3DModelAttrChange(obj->model[e->unk32 + 1], 4, 0);
             } else {
                 func_800E5690_minigame(obj, 0);
                 mdl = obj->model[9];
                 func_801090CC_crowd_cover(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
-                func_8001C258_main(mdl, 4, 0);
+                Hu3DModelAttrChange(mdl, 4, 0);
                 Hu3DModelPosSet(mdl, pos.x, pos.y, pos.z + 10.0);
                 Hu3DModelScaleSet(mdl, 0.4f, 0.4f, 0.4f);
-                func_8001C6A8_main(mdl, 0.0f);
-                func_8001C92C_main(mdl, 2.0f);
-                func_8001C814_main(mdl, 1, 0);
-                func_8001C258_main(obj->model[2], 4, 4);
+                Hu3DMotionTimeSet(mdl, 0.0f);
+                Hu3DMotionSpeedSet(mdl, 2.0f);
+                Hu3DMotionAttrChange(mdl, 1, 0);
+                Hu3DModelAttrChange(obj->model[2], 4, 4);
             }
         case 4:
             if (rot > 0.0) {
@@ -816,21 +816,21 @@ void func_80107554_crowd_cover(omObjData *obj) {
                 if (e->unk32 != 0) {
                     mdl = obj->model[9];
                     func_801090CC_crowd_cover(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
-                    func_8001C258_main(mdl, 4, 0);
+                    Hu3DModelAttrChange(mdl, 4, 0);
                     Hu3DModelPosSet(mdl, pos.x, pos.y, pos.z + 10.0);
                     Hu3DModelScaleSet(mdl, 0.4f, 0.4f, 0.4f);
-                    func_8001C6A8_main(mdl, 0.0f);
-                    func_8001C92C_main(mdl, 2.0f);
-                    func_8001C814_main(mdl, 1, 0);
-                    func_8001C258_main(obj->model[e->unk32 + 1], 4, 4);
+                    Hu3DMotionTimeSet(mdl, 0.0f);
+                    Hu3DMotionSpeedSet(mdl, 2.0f);
+                    Hu3DMotionAttrChange(mdl, 1, 0);
+                    Hu3DModelAttrChange(obj->model[e->unk32 + 1], 4, 4);
                 }
                 if (e->unk2C != 0) {
                     GwPlayer[(s8)work->unk59].bonusCoin += 10;
-                    func_80017954_main(obj->model[0], 2, idx.v[e->unk29], e->unk2F);
+                    HuCharTexAnimStart(obj->model[0], 2, idx.v[e->unk29], e->unk2F);
                     func_800E5690_minigame(obj, 0xD);
-                    func_80045F1C_main(e->unk24, -1, e->unk2A);
+                    CharVoicePlayPanPlayer(e->unk24, -1, e->unk2A);
                 } else {
-                    func_80017954_main(obj->model[0], 2, idx.v[e->unk29], e->unk30);
+                    HuCharTexAnimStart(obj->model[0], 2, idx.v[e->unk29], e->unk30);
                     func_800E5690_minigame(obj, 0xE);
                 }
                 e->unk20++;
@@ -850,8 +850,8 @@ void func_80107554_crowd_cover(omObjData *obj) {
     }
     mtx = HmfModelData[obj->model[0]].mtx;
     guMtxIdentF(mtx);
-    func_8008A120_main(mtx, -50.0f);
-    func_80017D24_main(mtx, 0.0f, rot, 0.0f);
+    HuMtxRotXF(mtx, -50.0f);
+    Hu3DMtxRotApply(mtx, 0.0f, rot, 0.0f);
     work->unk3C = rot;
     func_800E4E30_minigame(obj);
 }
@@ -886,10 +886,10 @@ s16 func_80107CE0_crowd_cover(s16 id, s16 x, s16 y, f32 scale) {
         return -1;
     }
     D_8010CFB8_crowd_cover[i] = 1;
-    func_80055024_main(grp, i, id, 0);
-    func_800550F4_main(grp, i, 2);
-    func_80054904_main(grp, i, x, y);
-    func_800552DC_main(grp, i, scale);
+    HuSprResSet(grp, i, id, 0);
+    HuSprAnmModeSet(grp, i, 2);
+    HuSprPosSet(grp, i, x, y);
+    HuSprZRotSet(grp, i, scale);
     HuSprAttrReset(grp, i, 0x8000);
     return i;
 }
@@ -970,9 +970,9 @@ void func_80107E40_crowd_cover(omObjData *obj) {
     e = D_8010CFE0_crowd_cover;
     for (i = 0; i < D_8010D866_crowd_cover; i++, e++) {
         e->id = func_8010A12C_crowd_cover(D_8010D864_crowd_cover, 0x401808);
-        e->model = func_8000B0D4_main(9, 0x2C9);
-        func_8001FA68_main(e->model);
-        func_8001F9E4_main(e->model, 0xFF);
+        e->model = ModelRead2(9, 0x2C9);
+        Hu3DModelColorChangeInit(e->model);
+        Hu3DModelTPLvlSet(e->model, 0xFF);
         e->pos.x = pos.v[order[i]].x;
         e->pos.y = pos.v[order[i]].y;
         e->pos.z = pos.v[order[i]].z;
@@ -985,7 +985,7 @@ void func_80107E40_crowd_cover(omObjData *obj) {
         e->unk34 = (f32)(s32)func_80108F1C_crowd_cover() * (1.0 / 65536) * 360.0;
         e->unk38 = e->unk3C = e->unk40 = 0.0f;
         if (D_8010D860_crowd_cover == 1) {
-            e->unk34 = (u16)func_8000B0A0_main(0x10013, 0x2DD);
+            e->unk34 = (u16)ModelRead(0x10013, 0x2DD);
         } else if (D_8010D860_crowd_cover == 2) {
             e->unk3C = e->dir * 4;
         }
@@ -1064,15 +1064,15 @@ void func_80108238_crowd_cover(omObjData *obj) {
                         func_8010AF14_crowd_cover(e->id, e->unk0C * 0.1 + 2.5, e->unk0C * 0.1 + 2.5, 1.0f);
                         if (e->unk07 >= 8) {
                             func_8010AFB4_crowd_cover(e->id, 0x8000);
-                            func_8001C258_main(e->model, 4, 4);
+                            Hu3DModelAttrChange(e->model, 4, 4);
                             mdl = e->unk34;
                             HuAudFXPlay(0x4B7);
-                            func_8001C258_main(mdl, 4, 0);
+                            Hu3DModelAttrChange(mdl, 4, 0);
                             Hu3DModelPosSet(mdl, e->pos.x, e->pos.y + 40.0, e->pos.z);
                             Hu3DModelScaleSet(mdl, obj->scale.x, obj->scale.y, obj->scale.z);
-                            func_8001C6A8_main(mdl, 0.0f);
-                            func_8001C92C_main(mdl, 1.5f);
-                            func_8001C814_main(mdl, 1, 0);
+                            Hu3DMotionTimeSet(mdl, 0.0f);
+                            Hu3DMotionSpeedSet(mdl, 1.5f);
+                            Hu3DMotionAttrChange(mdl, 1, 0);
                             e->state = 5;
                         }
                         break;
@@ -1087,7 +1087,7 @@ void func_80108238_crowd_cover(omObjData *obj) {
                         e->unk1C = sindf(e->unk38) * 6.0;
                         e->timer -= 9;
                         func_8010B1DC_crowd_cover(e->id, 0, 0, 0, e->timer);
-                        func_8001F9E4_main(e->model, e->timer);
+                        Hu3DModelTPLvlSet(e->model, e->timer);
                         if (e->timer == 0) {
                             e->state = 6;
                         }
@@ -1097,13 +1097,13 @@ void func_80108238_crowd_cover(omObjData *obj) {
             case 5:
                 frame = e->unk34;
                 if (HmfModelData[frame].unk40 >= D_800CCF58_main[HmfModelData[frame].unk02].unk02) {
-                    func_8001ACDC_main(frame);
+                    Hu3DModelKill(frame);
                     e->state = 6;
                 }
                 continue;
             case 6:
                 func_8010AFB4_crowd_cover(e->id, 0x8000);
-                func_8001C258_main(e->model, 4, 4);
+                Hu3DModelAttrChange(e->model, 4, 4);
                 continue;
         }
         e->pos.x += e->velX;
@@ -1231,11 +1231,11 @@ void func_80109044_crowd_cover(Vec *dir, f32 *out) {
     *out = 0.0f;
 }
 
-void func_80016B00_main(s16, s16, char *, f32 (*)[4]);
-void func_8002367C_main(f32 (*)[4], void *);
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
+void Hu3DMtxCopy(f32 (*)[4], void *);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 void func_801090CC_crowd_cover(s16 model, char *name, s16 part, Vec *out) {
     f32 xform[4][4];
@@ -1244,13 +1244,13 @@ void func_801090CC_crowd_cover(s16 model, char *name, s16 part, Vec *out) {
     HmfModel *m;
     f32(*lp)[4];
 
-    func_80016B00_main(model, part, name, lp = local);
+    Hu3DMotionObjMtxGet(model, part, name, lp = local);
     m = &HmfModelData[model];
-    func_8002367C_main(xform, m->mtx);
-    func_80017C10_main((Mtx *)xform, m->pos.x, m->pos.y, m->pos.z);
-    func_80017D24_main(xform, m->rot.x, m->rot.y, m->rot.z);
-    func_80017CD0_main(xform, m->scale.x, m->scale.y, m->scale.z);
-    func_80018044_main(lp, xform, world);
+    Hu3DMtxCopy(xform, m->mtx);
+    Hu3DMtxTransApply((Mtx *)xform, m->pos.x, m->pos.y, m->pos.z);
+    Hu3DMtxRotApply(xform, m->rot.x, m->rot.y, m->rot.z);
+    Hu3DMtxScaleApply(xform, m->scale.x, m->scale.y, m->scale.z);
+    Hu3DMtxCat(lp, xform, world);
     out->x = world[0][0] + world[1][0] + world[2][0] + world[3][0];
     out->y = world[0][1] + world[1][1] + world[2][1] + world[3][1];
     out->z = world[0][2] + world[1][2] + world[2][2] + world[3][2];
@@ -1261,7 +1261,7 @@ s16 func_801091FC_crowd_cover(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s0 = func_80055810_main(temp_v0);
+    temp_s0 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s0;
 }
@@ -1278,13 +1278,13 @@ s16 func_80109244_crowd_cover(s16 sprite, s16 count) {
         return -1;
     }
     for (i = 0; i < count; i++) {
-        func_80055024_main(group, i, sprite, 0);
+        HuSprResSet(group, i, sprite, 0);
     }
     return group;
 }
 
 HuSprite_Unk84_Unk00_Struct *func_8010930C_crowd_cover(s16 sprite, s16 index) {
-    return &func_80055194_main(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->unk00[index];
 }
 
 void func_80109354_crowd_cover(u16 count) {
@@ -1323,13 +1323,13 @@ void func_8010949C_crowd_cover(Gfx **gdl, MgTexImg *img, u8 fmt, u8 siz, u16 lin
             gDPLoadTextureTile_4b(gfx++, 0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            func_80034998_main(&gfx, (void *)0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock4b(&gfx, (void *)0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 2:
-            func_800341D0_main(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, img->unk06, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadTile(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, img->unk06, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 3:
-            func_8003465C_main(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
     }
     *gdl = gfx;
@@ -2246,7 +2246,7 @@ void func_8010BB4C_crowd_cover(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
     CrowdCoverDrawNode *node;
 
     gfx = *gfxp;
-    func_80079480_main(mtx, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
+    guLookAtF(mtx, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
     dir.x = cam->pos.x - cam->at.x;
     dir.y = cam->pos.y - cam->at.y;
     dir.z = cam->pos.z - cam->at.z;
@@ -2276,11 +2276,11 @@ void func_8010BB4C_crowd_cover(Gfx **gfxp, s32 arg1, CrowdCoverDrawCam *cam) {
 extern s16 D_8010CA84_crowd_cover[];
 extern s16 D_8010CA8C_crowd_cover[];
 extern s16 D_8010CA94_crowd_cover[];
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_8008A120_main(f32 (*)[4], f32);
-void func_80018544_main(f32 (*)[4], f32 (*)[4]);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void HuMtxRotXF(f32 (*)[4], f32);
+void Hu3DMtxRotCancel(f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 #define PGD_W(a, b)               \
     {                             \
@@ -2387,16 +2387,16 @@ Gfx *func_8010BD74_crowd_cover(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f
         mf[3][1] = entry->y;
     }
     mf[3][2] = node->z;
-    func_8002367C_main(m, view);
-    func_80017C10_main((Mtx *)m, node->trans.x, node->trans.y, node->trans.z);
-    func_80017D24_main(m, node->rot.x, node->rot.y, node->rot.z);
-    func_80017CD0_main(m, node->scale.x, node->scale.y, node->scale.z);
+    Hu3DMtxCopy(m, view);
+    Hu3DMtxTransApply((Mtx *)m, node->trans.x, node->trans.y, node->trans.z);
+    Hu3DMtxRotApply(m, node->rot.x, node->rot.y, node->rot.z);
+    Hu3DMtxScaleApply(m, node->scale.x, node->scale.y, node->scale.z);
     switch (node->mode) {
         case 1:
-            func_8008A120_main(m, dirn[0]);
+            HuMtxRotXF(m, dirn[0]);
             break;
         case 2:
-            func_8008A2A0_main((f32 *)m, dirn[1]);
+            HuMtxRotYF((f32 *)m, dirn[1]);
             break;
         case 7:
             s[0][0] = node->scale.x;
@@ -2404,8 +2404,8 @@ Gfx *func_8010BD74_crowd_cover(Gfx *gfx, CrowdCoverDrawNode *node, void *view, f
             s[2][2] = node->scale.z;
             s[3][3] = 1.0f;
             s[0][1] = s[0][2] = s[0][3] = s[1][0] = s[1][2] = s[1][3] = s[2][0] = s[2][1] = s[2][3] = s[3][0] = s[3][1] = s[3][2] = 0.0f;
-            func_80018544_main(m, tmp);
-            func_80018044_main(s, tmp, m);
+            Hu3DMtxRotCancel(m, tmp);
+            Hu3DMtxCat(s, tmp, m);
             break;
         case 4:
             break;

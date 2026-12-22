@@ -14,12 +14,12 @@ extern u8 D_800D20B8_main[][3];
 extern s16 D_800A06FC_main[];
 extern s32 D_800A0728_main[];
 extern u16 D_800A0748_main[];
-s16 func_800183A0_main(f32 (*)[4], f32 (*)[4]);
+s16 Hu3DMtxInverse33(f32 (*)[4], f32 (*)[4]);
 void func_8007DE20_main(f32 (*)[4], s32, f32 (*)[4]);
-void func_80032FC0_main(s16, u8, u8);
+void HmfAnimFlagSet(s16, u8, u8);
 
-void func_80018DD8_main(f32 (*)[4], s32, s32, f32 (*)[3]);
-f32 func_80018D68_main(f32 *);
+void Hu3DMtxSubMatrix(f32 (*)[4], s32, s32, f32 (*)[3]);
+f32 Hu3DMtxDeterminant33(f32 *);
 
 typedef struct UnkStruct_800CBB60 {
     /* 0x00 */ s16 unk00;
@@ -50,7 +50,7 @@ typedef struct UnkStruct_800CBB60 {
 extern UnkStruct_800CBB60 *D_800CBB60_main;
 extern u8 D_800A0620_main;
 extern u16 D_800CDD4E_main;
-void func_800146DC_main(s16, s32, s32);
+void HmfSprAttrChange(s16, s32, s32);
 
 typedef struct UnkStruct_800D1714 {
     /* 0x00 */ s16 unk0;
@@ -62,9 +62,9 @@ typedef struct UnkStruct_800D1714 {
     /* 0x0B */ u8 unkB;
 } UnkStruct_800D1714; // size: 0xC
 
-extern UnkStruct_800D1714 *D_800D1714_main;
-void func_80033910_main(HmfData *);
-void func_80033970_main(HmfData *);
+extern UnkStruct_800D1714 *HmfAnimTbl;
+void HmfAnimHide(HmfData *);
+void HmfAnimShow(HmfData *);
 
 typedef struct UnkStruct_80016784 {
     /* 0x00 */ s16 unk00;
@@ -78,17 +78,17 @@ extern void *D_800D04B4_main;
 extern s16 D_800CD1B0_main;
 extern f32 D_800D5A00_main[][4][4];
 extern s16 D_800D138A_main;
-void func_8002DFF8_main(HmfData *, f32, D_800CCF58_main_Struct *, s32);
-void func_80016C2C_main(HmfData *, s16, s16);
-void func_800169E0_main(s16, s16, UnkStruct_80016784 *, s16);
-s32 func_8002C834_main(HmfData *, s32);
+void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
+void Hu3DNodeMtxWalk(HmfData *, s16, s16);
+void Hu3DMotionBakeMain(s16, s16, UnkStruct_80016784 *, s16);
+s32 Hu3DObjIndexGet(HmfData *, s32);
 
 extern u8 D_800D1FF0_main;
 extern void *D_800CC080_main[];
-void func_800143F0_main(void);
+void HmfSprBufferSet(void);
 
 // Allocate room for count HmfSpr models and their vertex and display list buffers.
-void func_800142A0_main(s32 max) {
+void HmfSprInit(s32 max) {
     s16 count = max;
     s16 i;
 
@@ -102,7 +102,7 @@ void func_800142A0_main(s32 max) {
         D_800CBB60_main[i].unk00 = -1;
     }
     D_800A0620_main = 1;
-    func_800143F0_main();
+    HmfSprBufferSet();
 }
 
 extern u8 D_800D2008_main;
@@ -111,7 +111,7 @@ extern Vtx *D_800CDD54_main;
 extern Gfx *D_800D1F30_main;
 
 // Point at this frame's vertex and display list buffers.
-void func_800143F0_main(void) {
+void HmfSprBufferSet(void) {
     if (D_800A0620_main != 0) {
         D_800CDD54_main = D_800CC080_main[D_800D2008_main];
         D_800D1F30_main = ((void **)&D_800D1360)[D_800D2008_main];
@@ -155,9 +155,9 @@ typedef struct UnkStruct_800D408C {
     /* 0x14 */ void *unk14;
 } UnkStruct_800D408C; // size: 0x18
 
-extern UnkStruct_800D408C *D_800D408C_main;
+extern UnkStruct_800D408C *HuAnimDataTbl;
 
-s16 func_800329B4_main(void *);
+s16 HuAnimDataRead(void *);
 
 // Make an HmfSpr model from sprite animation data (-1 for none). Returns 0xFFFF on failure.
 s32 HmfSprModelCreate(void *data, s32 model, u16 attr) {
@@ -172,16 +172,16 @@ s32 HmfSprModelCreate(void *data, s32 model, u16 attr) {
     if (i == D_800CDD4E_main) {
         return 0xFFFF;
     }
-    index = func_8001A894_main(model, NULL, 4);
+    index = Hu3DDisplayListModelCreate(model, NULL, 4);
     if (index == -1) {
         return 0xFFFF;
     }
     D_800CBB60_main[i].unk00 = index;
     if (data != (void *)-1) {
-        index = func_800329B4_main(data);
-        D_800D408C_main[index].unk08 = 1;
+        index = HuAnimDataRead(data);
+        HuAnimDataTbl[index].unk08 = 1;
         if (index == -1) {
-            func_8001ACDC_main(D_800CBB60_main[i].unk00);
+            Hu3DModelKill(D_800CBB60_main[i].unk00);
             D_800CBB60_main[i].unk00 = -1;
         }
     } else {
@@ -197,51 +197,51 @@ s32 HmfSprModelCreate(void *data, s32 model, u16 attr) {
 }
 
 // Make a second HmfSpr model that shares another's animation.
-u16 func_80014618_main(s16 spr, u16 flags) {
+u16 HmfSprModelLink(s16 spr, u16 flags) {
     s16 id = HmfSprModelCreate((void *)-1, HmfModelData[D_800CBB60_main[spr].unk00].unk18, flags);
 
     D_800CBB60_main[id].unk02 = D_800CBB60_main[spr].unk02;
-    D_800D408C_main[(s16)D_800CBB60_main[id].unk02].unk08++;
+    HuAnimDataTbl[(s16)D_800CBB60_main[id].unk02].unk08++;
     return id;
 }
 
 // Clear then set flags of an HmfSpr model.
-void func_800146DC_main(s16 spr, s32 clearBits, s32 setBits) {
+void HmfSprAttrChange(s16 spr, s32 clearBits, s32 setBits) {
     UnkStruct_800CBB60 *p = &D_800CBB60_main[spr];
 
     p->unk10 = setBits | (p->unk10 & ~clearBits);
 }
 
 // Set the current frame.
-void func_80014714_main(s16 spr, s16 frame) {
+void HmfSprFrameSet(s16 spr, s16 frame) {
     D_800CBB60_main[spr].unk04 = frame;
 }
 
 // Switch to another animation, from its first frame.
-void func_8001473C_main(s16 spr, s16 anim) {
+void HmfSprAnimSet(s16 spr, s16 anim) {
     D_800CBB60_main[spr].unk06 = anim;
     D_800CBB60_main[spr].unk04 = 0;
     D_800CBB60_main[spr].unk08 = 0;
 }
 
 // Current frame.
-u16 func_8001476C_main(s16 spr) {
+u16 HmfSprFrameGet(s16 spr) {
     return D_800CBB60_main[spr].unk04;
 }
 
 // Set opacity (0xFF is solid).
-void func_80014794_main(s16 spr, u8 alpha) {
+void HmfSprAlphaSet(s16 spr, u8 alpha) {
     s32 flag;
 
     if (spr != -1) {
         D_800CBB60_main[spr].unk12 = alpha;
         flag = (alpha != 0xFF) ? 0x10000 : 0;
-        func_8001C2FC_main(D_800CBB60_main[spr].unk00, 0x10000, flag);
+        Hu3DModelObjAllAttrChange(D_800CBB60_main[spr].unk00, 0x10000, flag);
     }
 }
 
 // Set the color used by intensity images.
-void func_800147FC_main(s16 spr, s32 r, s32 g, s32 b) {
+void HmfSprColorSet(s16 spr, s32 r, s32 g, s32 b) {
     if (spr != -1) {
         D_800CBB60_main[spr].unk13 = r;
         D_800CBB60_main[spr].unk14 = g;
@@ -250,19 +250,19 @@ void func_800147FC_main(s16 spr, s32 r, s32 g, s32 b) {
 }
 
 // Restart the animation and show the model.
-void func_80014850_main(s16 spr) {
+void HmfSprRestart(s16 spr) {
     UnkStruct_800CBB60 *p = &D_800CBB60_main[spr];
 
     p->unk0A = 0;
     p->unk04 = 0;
     p->unk10 &= 0xFF7F;
-    func_8001C258_main(p->unk00, 4, 0);
+    Hu3DModelAttrChange(p->unk00, 4, 0);
 }
 
 // Fade from one color and opacity to another over the length of the animation.
-void func_800148A8_main(s16 spr, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1) {
+void HmfSprColorFadeSet(s16 spr, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1, u8 a1) {
     if (spr != -1) {
-        func_800146DC_main(spr, 0x40, 0x40);
+        HmfSprAttrChange(spr, 0x40, 0x40);
         D_800CBB60_main[spr].unk16 = r0;
         D_800CBB60_main[spr].unk17 = g0;
         D_800CBB60_main[spr].unk18 = b0;
@@ -275,9 +275,9 @@ void func_800148A8_main(s16 spr, u8 r0, u8 g0, u8 b0, u8 a0, u8 r1, u8 g1, u8 b1
 }
 
 // Drive color and opacity from a table of (time, r, g, b, a) bytes, ended by 0xFF.
-void func_800149D0_main(s16 spr, s32 table) {
+void HmfSprColorKeySet(s16 spr, s32 table) {
     if (spr != -1) {
-        func_800146DC_main(spr, 0x40, 0x40);
+        HmfSprAttrChange(spr, 0x40, 0x40);
         D_800CBB60_main[spr].unk20 = table;
         D_800CBB60_main[spr].unk0E = 0;
         D_800CBB60_main[spr].unk0C = 0;
@@ -289,7 +289,7 @@ extern s8 HmfPauseF;
 #define HMFSPR_TEX_MASK(n) ((n) < 3 ? 1 : (n) < 5 ? 2 : (n) < 9 ? 3 : (n) < 17 ? 4 : (n) < 33 ? 5 : (n) < 65 ? 6 : (n) < 129 ? 7 : (n) < 257 ? 8 : 9)
 
 // Each frame: build the display list and quad of every HmfSpr model and advance it.
-void func_80014A3C_main(s32 steps) {
+void HmfSprExec(s32 steps) {
     s16 i;
     s16 j;
     UnkStruct_800CBB60 *p;
@@ -324,13 +324,13 @@ void func_80014A3C_main(s32 steps) {
             continue;
         }
         if (p->unk10 & 0x80) {
-            func_8001C258_main(p->unk00, 4, 4);
+            Hu3DModelAttrChange(p->unk00, 4, 4);
             p->unk10 &= 0xFF7F;
             continue;
         }
         hmf = HmfModelData[p->unk00].hmf;
         *hmf->unk3C->unk00 = D_800D1F30_main;
-        anim = &D_800D408C_main[p->unk02];
+        anim = &HuAnimDataTbl[p->unk02];
         entry = &anim->unk10[p->unk06];
         gDPSetCycleType(D_800D1F30_main++, G_CYC_1CYCLE);
         if (p->unk10 & 0x40) {
@@ -494,33 +494,33 @@ void func_80014A3C_main(s32 steps) {
 
 
 // Delete an HmfSpr model.
-void func_80016638_main(s32 spr) {
+void HmfSprKill(s32 spr) {
     if (D_800A0620_main != 0) {
         if (D_800CBB60_main[spr].unk02 != 0xFFFF) {
-            func_800333B0_main(D_800CBB60_main[spr].unk02);
+            HuAnimDataRelease(D_800CBB60_main[spr].unk02);
         }
-        func_8001ACDC_main(D_800CBB60_main[spr].unk00);
+        Hu3DModelKill(D_800CBB60_main[spr].unk00);
         D_800CBB60_main[spr].unk00 = -1;
     }
 }
 
 // Delete all HmfSpr models and free their memory.
-void func_800166D0_main(void) {
+void HmfSprClose(void) {
     s16 i;
 
     if (D_800A0620_main != 0) {
         for (i = 0; i < D_800CDD4E_main; i++) {
             if (D_800CBB60_main[i].unk00 != -1) {
-                func_800333B0_main(D_800CBB60_main[i].unk02);
+                HuAnimDataRelease(D_800CBB60_main[i].unk02);
             }
         }
-        func_80019C68_main(30000);
+        HuMemDelayedFreeAllWithTag(30000);
         D_800A0620_main = 0;
     }
 }
 
 // Bake the model's current motion into matrices, one set every step frames.
-UnkStruct_80016784 *func_80016784_main(s16 modelId, s16 step) {
+UnkStruct_80016784 *Hu3DMotionBake(s16 modelId, s16 step) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
     UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
@@ -529,27 +529,27 @@ UnkStruct_80016784 *func_80016784_main(s16 modelId, s16 step) {
     bake->unk04 = HuMemMemoryAllocPerm(hmf->unk16 * sizeof(s16));
     bake->unk00 = motion->unk02;
     bake->unk02 = step;
-    func_800169E0_main(modelId, step, bake, -1);
+    Hu3DMotionBakeMain(modelId, step, bake, -1);
     return bake;
 }
 
 // Bake the motion for one named object only.
-UnkStruct_80016784 *func_800168A8_main(s16 modelId, s16 step, s32 objName) {
+UnkStruct_80016784 *Hu3DMotionObjBake(s16 modelId, s16 step, s32 objName) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
-    s32 objIdx = func_8002C834_main(hmf, objName);
+    s32 objIdx = Hu3DObjIndexGet(hmf, objName);
     UnkStruct_80016784 *bake = HuMemMemoryAllocPerm(sizeof(UnkStruct_80016784));
 
     bake->unk08 = HuMemMemoryAllocPerm((motion->unk02 + step) / step * sizeof(Mtx));
     bake->unk04 = HuMemMemoryAllocPerm(hmf->unk16 * sizeof(s16));
     bake->unk00 = motion->unk02;
     bake->unk02 = step;
-    func_800169E0_main(modelId, step, bake, objIdx);
+    Hu3DMotionBakeMain(modelId, step, bake, objIdx);
     return bake;
 }
 
 // Fill a baked table by stepping through the motion.
-void func_800169E0_main(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 objIdx) {
+void Hu3DMotionBakeMain(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 objIdx) {
     HmfData *hmf = HmfModelData[modelId].hmf;
     D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
     s16 i;
@@ -559,16 +559,16 @@ void func_800169E0_main(s16 modelId, s16 step, UnkStruct_80016784 *bake, s16 obj
     D_800CD1B0_main = 0;
     guMtxIdentF(D_800D5A00_main[0]);
     for (i = 0; i < motion->unk02; i += step) {
-        func_8002DFF8_main(hmf, i, motion, 1);
+        Hu3DMotionExec(hmf, i, motion, 1);
         D_800D138A_main = 0;
-        func_80016C2C_main(hmf, 0, objIdx);
+        Hu3DNodeMtxWalk(hmf, 0, objIdx);
     }
 }
 
 // Get the matrix of one named object at one frame of the current motion.
-void func_80016B00_main(s16 modelId, s16 frame, s32 objName, void *out) {
+void Hu3DMotionObjMtxGet(s16 modelId, s16 frame, s32 objName, void *out) {
     HmfData *hmf = HmfModelData[modelId].hmf;
-    s32 objIdx = func_8002C834_main(hmf, objName);
+    s32 objIdx = Hu3DObjIndexGet(hmf, objName);
     D_800CCF58_main_Struct *motion = &D_800CCF58_main[HmfModelData[modelId].unk02];
     s16 buf[4];
 
@@ -576,60 +576,60 @@ void func_80016B00_main(s16 modelId, s16 frame, s32 objName, void *out) {
     D_800D04B4_main = buf;
     D_800CD1B0_main = 0;
     guMtxIdentF(D_800D5A00_main[0]);
-    func_8002DFF8_main(hmf, frame, motion, 1);
+    Hu3DMotionExec(hmf, frame, motion, 1);
     D_800D138A_main = 0;
-    func_80016C2C_main(hmf, 0, objIdx);
+    Hu3DNodeMtxWalk(hmf, 0, objIdx);
     if (D_800CD1B0_main >= 2) {
         osSyncPrintf("Mtx Made Over\n");
     }
 }
 
-void func_8002367C_main(f32 (*dst)[4], f32 (*src)[4]);
-void func_8008A070_main(Mtx *);
-void func_80017D24_main(f32 mf[4][4], f32 x, f32 y, f32 z);
-void func_80017CD0_main(f32 mf[4][4], f32 x, f32 y, f32 z);
-void func_80018044_main(const f32 a[4][4], const f32 b[4][4], f32 dst[4][4]);
+void Hu3DMtxCopy(f32 (*dst)[4], f32 (*src)[4]);
+void HuMtxIdentF(Mtx *);
+void Hu3DMtxRotApply(f32 mf[4][4], f32 x, f32 y, f32 z);
+void Hu3DMtxScaleApply(f32 mf[4][4], f32 x, f32 y, f32 z);
+void Hu3DMtxCat(const f32 a[4][4], const f32 b[4][4], f32 dst[4][4]);
 
 // Walk the model's node tree and write the matrix of each object, or only of objIdx.
-void func_80016C2C_main(HmfData *hmf, s16 nodeIdx, s16 objIdx) {
+void Hu3DNodeMtxWalk(HmfData *hmf, s16 nodeIdx, s16 objIdx) {
     HmfData_Unk80_Entry *node = &hmf->unk80[nodeIdx];
     f32 mtx[4][4];
     s8 changed;
     s16 i;
 
     changed = 0;
-    func_8008A070_main((Mtx *)mtx);
+    HuMtxIdentF((Mtx *)mtx);
     if (node->unk28.x != 0.0f || node->unk28.y != 0.0f || node->unk28.z != 0.0f) {
-        func_80017C10_main((Mtx *)mtx, node->unk28.x, node->unk28.y, node->unk28.z);
+        Hu3DMtxTransApply((Mtx *)mtx, node->unk28.x, node->unk28.y, node->unk28.z);
         changed = 1;
     }
     if (node->unk34.x != 0.0f || node->unk34.y != 0.0f || node->unk34.z != 0.0f) {
-        func_80017D24_main(mtx, node->unk34.x, node->unk34.y, node->unk34.z);
+        Hu3DMtxRotApply(mtx, node->unk34.x, node->unk34.y, node->unk34.z);
         changed = 1;
     }
     if (node->unk40.x != 1.0f || node->unk40.y != 1.0f || node->unk40.z != 1.0f) {
-        func_80017CD0_main(mtx, node->unk40.x, node->unk40.y, node->unk40.z);
+        Hu3DMtxScaleApply(mtx, node->unk40.x, node->unk40.y, node->unk40.z);
         changed = 1;
     }
     if (changed) {
         D_800D138A_main++;
-        func_80018044_main(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
+        Hu3DMtxCat(mtx, D_800D5A00_main[D_800D138A_main - 1], D_800D5A00_main[D_800D138A_main]);
     }
     for (i = 0; i < node->unk00; i++) {
         if (node->unk50[i] & 0x8000) {
             if (node->unk50[i] == -1) {
                 if (D_800CD1B0_main < hmf->unk16 & objIdx == -1) {
                     ((s16 *)D_800D04B4_main)[D_800CD1B0_main] = nodeIdx;
-                    func_8002367C_main((f32(*)[4])((Mtx *)D_800D1358_main + D_800CD1B0_main++), D_800D5A00_main[D_800D138A_main]);
+                    Hu3DMtxCopy((f32(*)[4])((Mtx *)D_800D1358_main + D_800CD1B0_main++), D_800D5A00_main[D_800D138A_main]);
                 }
             } else {
-                func_80016C2C_main(hmf, node->unk50[i] & 0x7FFF, objIdx);
+                Hu3DNodeMtxWalk(hmf, node->unk50[i] & 0x7FFF, objIdx);
             }
         } else if (objIdx == -1 || objIdx == (node->unk50[i] & 0x7FFF)) {
             if (D_800CD1B0_main < hmf->unk16) {
                 ((s16 *)D_800D04B4_main)[D_800CD1B0_main] = nodeIdx;
             }
-            func_8002367C_main((f32(*)[4])((Mtx *)D_800D1358_main + D_800CD1B0_main++), D_800D5A00_main[D_800D138A_main]);
+            Hu3DMtxCopy((f32(*)[4])((Mtx *)D_800D1358_main + D_800CD1B0_main++), D_800D5A00_main[D_800D138A_main]);
         }
     }
     if (changed) {
@@ -637,10 +637,10 @@ void func_80016C2C_main(HmfData *hmf, s16 nodeIdx, s16 objIdx) {
     }
 }
 
-void func_8002367C_main(f32 (*dst)[4], f32 (*src)[4]);
+void Hu3DMtxCopy(f32 (*dst)[4], f32 (*src)[4]);
 
 // Pose a model from a baked table at the given frame, and stop its own motion.
-void func_80016FB4_main(s16 modelId, UnkStruct_80016784 *bake, s16 frame) {
+void Hu3DMotionBakeSet(s16 modelId, UnkStruct_80016784 *bake, s16 frame) {
     HmfData *hmf;
     s16 i;
     s16 idx;
@@ -657,7 +657,7 @@ void func_80016FB4_main(s16 modelId, UnkStruct_80016784 *bake, s16 frame) {
     D_800CD1B0_main = 0;
     D_800D1358_main = (Mtx *)bake->unk08 + idx;
     for (i = 0; i < hmf->unk16; i++) {
-        func_8002367C_main(hmf->unk80[i].unk58, (f32(*)[4])((Mtx *)D_800D1358_main + ((s16 *)bake->unk04)[i]));
+        Hu3DMtxCopy(hmf->unk80[i].unk58, (f32(*)[4])((Mtx *)D_800D1358_main + ((s16 *)bake->unk04)[i]));
     }
 }
 
@@ -668,12 +668,12 @@ typedef struct UnkMtxAnim {
     /* 0x08 */ f32 (*mtx)[4][4];
 } UnkMtxAnim;
 
-void func_8008A070_main(Mtx *);
-void func_80017D24_main(f32 mf[4][4], f32 x, f32 y, f32 z);
-void func_80017CD0_main(f32 mf[4][4], f32 x, f32 y, f32 z);
+void HuMtxIdentF(Mtx *);
+void Hu3DMtxRotApply(f32 mf[4][4], f32 x, f32 y, f32 z);
+void Hu3DMtxScaleApply(f32 mf[4][4], f32 x, f32 y, f32 z);
 
 // Build a world matrix from the model's transform and one baked matrix.
-void func_80017128_main(s16 model, UnkMtxAnim *anim, Mtx *mtx, s16 frame) {
+void Hu3DMotionBakeMtxGet(s16 model, UnkMtxAnim *anim, Mtx *mtx, s16 frame) {
     HmfModel *m = &HmfModelData[model];
 
     if (frame >= anim->count) {
@@ -682,15 +682,15 @@ void func_80017128_main(s16 model, UnkMtxAnim *anim, Mtx *mtx, s16 frame) {
     if (frame < 0) {
         frame = 0;
     }
-    func_8008A070_main(mtx);
+    HuMtxIdentF(mtx);
     if (m->pos.x != 0.0f || m->pos.y != 0.0f || m->pos.z != 0.0f) {
-        func_80017C10_main(mtx, m->pos.x, m->pos.y, m->pos.z);
+        Hu3DMtxTransApply(mtx, m->pos.x, m->pos.y, m->pos.z);
     }
     if (m->rot.x != 0.0f || m->rot.y != 0.0f || m->rot.z != 0.0f) {
-        func_80017D24_main((f32(*)[4])mtx, m->rot.x, m->rot.y, m->rot.z);
+        Hu3DMtxRotApply((f32(*)[4])mtx, m->rot.x, m->rot.y, m->rot.z);
     }
     if (m->scale.x != 1.0f || m->scale.y != 1.0f || m->scale.z != 1.0f) {
-        func_80017CD0_main((f32(*)[4])mtx, m->scale.x, m->scale.y, m->scale.z);
+        Hu3DMtxScaleApply((f32(*)[4])mtx, m->scale.x, m->scale.y, m->scale.z);
     }
     func_8007DE20_main(anim->mtx[frame / anim->step], (s32)mtx, (f32(*)[4])mtx);
 }
@@ -702,7 +702,7 @@ typedef struct UnkStruct_80017320 {
 } UnkStruct_80017320;
 
 // Free a baked table.
-void func_80017320_main(UnkStruct_80017320 *bake) {
+void Hu3DMotionBakeKill(UnkStruct_80017320 *bake) {
     HuMemMemoryFreePerm(bake->unk08);
     HuMemMemoryFreePerm(bake->unk04);
     HuMemMemoryFreePerm(bake);
@@ -711,7 +711,7 @@ void func_80017320_main(UnkStruct_80017320 *bake) {
 // Make an object of the second model use an object of the first, both found by name.
 // The two strcmp calls get the address of the pointer instead of the name (a bug in the original), so in
 // practice only the name hash is compared.
-void func_80017358_main(s16 srcModelId, char *name1, s16 dstModelId, char *name2) {
+void Hu3DModelObjReplace(s16 srcModelId, char *name1, s16 dstModelId, char *name2) {
     HmfData *src;
     HmfData *dst;
     s16 key;
@@ -725,7 +725,7 @@ void func_80017358_main(s16 srcModelId, char *name1, s16 dstModelId, char *name2
 
     src = HmfModelData[srcModelId].hmf;
     dst = HmfModelData[dstModelId].hmf;
-    key = func_80011460_main(name1);
+    key = HmfStringHash(name1);
     for (i = 0; i < src->unk10; i++) {
         if (src->unk60[i].unk26 == key && strcmp(dst->unk60[i].unk00, (char *)&name1) != 0) {
             break;
@@ -735,7 +735,7 @@ void func_80017358_main(s16 srcModelId, char *name1, s16 dstModelId, char *name2
         osSyncPrintf("Can't find ObjName %s\n", name1);
         return;
     }
-    key2 = func_80011460_main(name2);
+    key2 = HmfStringHash(name2);
     for (j = 0; j < dst->unk10; j++) {
         if (dst->unk60[j].unk26 == key2 && strcmp(dst->unk60[j].unk00, (char *)&name2) != 0) {
             break;
@@ -772,7 +772,7 @@ extern u8 D_800D6A50_main[];
 extern s16 D_800D4090_main[][3][7];
 
 // Reset the character texture animation tables.
-void func_8001766C_main(void) {
+void HuCharTexAnimInit(void) {
     s16 i, j, k;
 
     for (i = 0; i < 6; i++) {
@@ -792,36 +792,36 @@ extern u8 D_800D5570_main[][3];
 extern char *D_800A063C_main[];
 
 // Load a character's texture animation (from data dataNum) onto a model.
-s16 func_80017790_main(s16 model, s16 variant, s16 chr, s32 dataNum) {
+s16 HuCharTexAnimLoad(s16 model, s16 variant, s16 chr, s32 dataNum) {
     void *data;
     s32 anim;
     u16 frame;
 
     if (D_800D20B8_main[chr][variant] != 0xFF) {
-        func_80033354_main(D_800D20B8_main[chr][variant]);
-        func_80033354_main(D_800D5570_main[chr][variant]);
+        HmfAnimKill(D_800D20B8_main[chr][variant]);
+        HmfAnimKill(D_800D5570_main[chr][variant]);
     }
     data = DataRead(dataNum);
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, D_800A063C_main[chr + variant * 16]);
     D_800D5570_main[chr][variant] = anim;
-    func_80032FC0_main((s16)anim, 1, 1);
+    HmfAnimFlagSet((s16)anim, 1, 1);
     DataClose(data);
-    frame = D_800D1714_main[(s16)anim].unk0;
-    D_800D20B8_main[chr][variant] = func_80032694_main(HmfModelData[model].hmf, anim, 0, D_800A063C_main[chr + variant * 16]);
-    func_8001C448_main(model);
+    frame = HmfAnimTbl[(s16)anim].unk0;
+    D_800D20B8_main[chr][variant] = HmfAnimLink(HmfModelData[model].hmf, anim, 0, D_800A063C_main[chr + variant * 16]);
+    Hu3DModelRemakeStatic(model);
     return frame;
 }
 
 // Start a character's texture animation at entry anim, or turn it off with -1.
-void func_80017954_main(s16 modelId, s16 variant, s16 chr, s16 anim) {
+void HuCharTexAnimStart(s16 modelId, s16 variant, s16 chr, s16 anim) {
     UnkStruct_800D1714 *p;
 
     if (D_800D20B8_main[chr][variant] != 0xFF) {
         if (anim == -1) {
-            func_80033910_main(HmfModelData[modelId].hmf);
+            HmfAnimHide(HmfModelData[modelId].hmf);
         } else {
-            func_80033970_main(HmfModelData[modelId].hmf);
-            p = &D_800D1714_main[D_800D20B8_main[chr][variant]];
+            HmfAnimShow(HmfModelData[modelId].hmf);
+            p = &HmfAnimTbl[D_800D20B8_main[chr][variant]];
             p->unk0 = anim;
             p->unk4 = 0;
             p->unkA = 0;
@@ -832,34 +832,34 @@ void func_80017954_main(s16 modelId, s16 variant, s16 chr, s16 anim) {
 }
 
 // Set the position inside a character's texture animation.
-void func_80017A84_main(s32 arg0, s16 variant, s16 chr, s16 key, s16 time) {
-    UnkStruct_800D1714 *p = &D_800D1714_main[D_800D20B8_main[chr][variant]];
+void HuCharTexAnimTimeSet(s32 arg0, s16 variant, s16 chr, s16 key, s16 time) {
+    UnkStruct_800D1714 *p = &HmfAnimTbl[D_800D20B8_main[chr][variant]];
 
     p->unk2 = key;
     p->unk6 = time;
 }
 
 // Load sprite animation data. Returns its index.
-s16 func_80017AD8_main(s32 id) {
+s16 HuSprAnimDataLoad(s32 id) {
     void *data = DataRead(id);
-    s16 animIdx = func_800329B4_main(data);
+    s16 animIdx = HuAnimDataRead(data);
 
     DataClose(data);
     return animIdx;
 }
 
 // Change flags of a character's texture animation.
-void func_80017B20_main(s16 variant, s16 chr, u8 clearBits, u8 setBits) {
-    func_80032FC0_main(D_800D20B8_main[chr][variant], clearBits, setBits);
+void HuCharTexAnimAttrChange(s16 variant, s16 chr, u8 clearBits, u8 setBits) {
+    HmfAnimFlagSet(D_800D20B8_main[chr][variant], clearBits, setBits);
 }
 
 // Data id for a character file picked from a table by two indices.
-void func_80017B6C_main(s16 chr, s16 column, s16 row) {
-    func_80017BB8_main(chr, D_800A06FC_main[row * 3 + column]);
+void HuCharDataIdTableGet(s16 chr, s16 column, s16 row) {
+    HuCharDataIdGet(chr, D_800A06FC_main[row * 3 + column]);
 }
 
 // Data id of file number arg1 for a character. Character 7 uses its own table.
-s32 func_80017BB8_main(s16 chr, s16 arg1) {
+s32 HuCharDataIdGet(s16 chr, s16 arg1) {
     u16 value;
 
     if (chr == 7) {
@@ -870,7 +870,7 @@ s32 func_80017BB8_main(s16 chr, s16 arg1) {
 }
 
 // Translate a matrix in its local space.
-void func_80017C10_main(Mtx *mtx, f32 x, f32 y, f32 z) {
+void Hu3DMtxTransApply(Mtx *mtx, f32 x, f32 y, f32 z) {
     f32(*m)[4] = (f32(*)[4])mtx;
 
     m[3][0] = x * m[0][0] + y * m[1][0] + z * m[2][0] + m[3][0];
@@ -880,7 +880,7 @@ void func_80017C10_main(Mtx *mtx, f32 x, f32 y, f32 z) {
 }
 
 // Scale a matrix in its local space.
-void func_80017CD0_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
+void Hu3DMtxScaleApply(f32 mf[4][4], f32 x, f32 y, f32 z) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -891,7 +891,7 @@ void func_80017CD0_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
 }
 
 // Rotate a matrix by x, y and z angles.
-void func_80017D24_main(f32 m[4][4], f32 x, f32 y, f32 z) {
+void Hu3DMtxRotApply(f32 m[4][4], f32 x, f32 y, f32 z) {
     f32 rot[3][3];
     f32 sx, cx;
     f32 sy, cy;
@@ -941,7 +941,7 @@ void func_80017D24_main(f32 m[4][4], f32 x, f32 y, f32 z) {
 }
 
 // dst = a * b, with a shortcut when a is affine.
-void func_80018044_main(const f32 a[4][4], const f32 b[4][4], f32 dst[4][4]) {
+void Hu3DMtxCat(const f32 a[4][4], const f32 b[4][4], f32 dst[4][4]) {
     s32 i;
 
     if (a[0][3] != 0.0f || a[1][3] != 0.0f || a[2][3] != 0.0f || a[3][3] != 1.0f) {
@@ -966,7 +966,7 @@ void func_80018044_main(const f32 a[4][4], const f32 b[4][4], f32 dst[4][4]) {
 }
 
 // Invert the 3x3 part of a matrix. Returns 0 if it has no inverse.
-s16 func_800183A0_main(f32 (*src)[4], f32 (*dst)[4]) {
+s16 Hu3DMtxInverse33(f32 (*src)[4], f32 (*dst)[4]) {
     f32 c00, c10, c20;
     f32 det;
 
@@ -994,11 +994,11 @@ s16 func_800183A0_main(f32 (*src)[4], f32 (*dst)[4]) {
 
 // Cancel a matrix's rotation and scale, leaving its translation.
 // Gives the identity and returns 0 if that part has no inverse.
-s32 func_80018544_main(s32 src, f32 dst[4][4]) {
+s32 Hu3DMtxRotCancel(s32 src, f32 dst[4][4]) {
     f32 mtx[4][4];
     s32 ret;
 
-    if (func_800183A0_main(src, mtx)) {
+    if (Hu3DMtxInverse33(src, mtx)) {
         func_8007DE20_main(mtx, src, dst);
         ret = 1;
     } else {
@@ -1009,7 +1009,7 @@ s32 func_80018544_main(s32 src, f32 dst[4][4]) {
 }
 
 // Rotate a matrix about its Y axis.
-void func_800185A4_main(Mtx *mtx, f32 angle) {
+void Hu3DMtxRotYApply(Mtx *mtx, f32 angle) {
     f32(*m)[4];
     f32 tmp[3];
     f32 s;
@@ -1028,8 +1028,8 @@ void func_800185A4_main(Mtx *mtx, f32 angle) {
     }
 }
 
-// Rotate a matrix by three angles, in a different order from func_80017D24_main.
-void func_8001866C_main(f32 mtx[4][4], f32 x, f32 y, f32 z) {
+// Rotate a matrix by three angles, in a different order from Hu3DMtxRotApply.
+void Hu3DMtxRotApplyZXY(f32 mtx[4][4], f32 x, f32 y, f32 z) {
     f32 tmp[4][4];
     f32 sx, cx;
     f32 sy, cy;
@@ -1074,7 +1074,7 @@ void func_8001866C_main(f32 mtx[4][4], f32 x, f32 y, f32 z) {
 }
 
 // Build a rotation matrix from three angles.
-void func_80018978_main(f32 mtx[4][4], f32 x, f32 y, f32 z) {
+void Hu3DMtxRotMake(f32 mtx[4][4], f32 x, f32 y, f32 z) {
     f32 sx, cx;
     f32 sy, cy;
     f32 sz, cz;
@@ -1097,7 +1097,7 @@ void func_80018978_main(f32 mtx[4][4], f32 x, f32 y, f32 z) {
 }
 
 // Smooth curve through values v at times t: value at time x, between t[1] and t[2].
-f32 func_80018ACC_main(f32 *v, f32 *t, f32 x) {
+f32 HuCurveInterp(f32 *v, f32 *t, f32 x) {
     f32 d[2];
     f32 tm;
     f32 dd;
@@ -1162,7 +1162,7 @@ f32 func_80018ACC_main(f32 *v, f32 *t, f32 x) {
 }
 
 // Determinant of a 3x3 matrix.
-f32 func_80018D68_main(f32 *m) {
+f32 Hu3DMtxDeterminant33(f32 *m) {
     f32 m3 = m[3];
     f32 m4 = m[4];
     f32 m5 = m[5];
@@ -1174,7 +1174,7 @@ f32 func_80018D68_main(f32 *m) {
 }
 
 // Copy a 4x4 matrix without one row and column.
-void func_80018DD8_main(f32 (*m)[4], s32 row, s32 col, f32 (*dst)[3]) {
+void Hu3DMtxSubMatrix(f32 (*m)[4], s32 row, s32 col, f32 (*dst)[3]) {
     s32 i;
     s32 j;
     s32 di;
@@ -1198,34 +1198,34 @@ void func_80018DD8_main(f32 (*m)[4], s32 row, s32 col, f32 (*dst)[3]) {
 }
 
 // Minor of a 4x4 matrix.
-f32 func_80018E50_main(f32 (*m)[4], s32 row, s32 col) {
+f32 Hu3DMtxMinor(f32 (*m)[4], s32 row, s32 col) {
     f32 sub[3][3];
 
-    func_80018DD8_main(m, row, col, sub);
-    return func_80018D68_main((f32 *)sub);
+    Hu3DMtxSubMatrix(m, row, col, sub);
+    return Hu3DMtxDeterminant33((f32 *)sub);
 }
 
 // Determinant of a 4x4 matrix.
-f32 func_80018E74_main(f32 (*m)[4]) {
+f32 Hu3DMtxDeterminant(f32 (*m)[4]) {
     f32 sum = 0.0f;
     s32 sign;
     s32 i;
 
     for (i = 0; i < 4; i++) {
         sign = (i - i / 2 * 2) ? -1 : 1;
-        sum += func_80018E50_main(m, 0, i) * m[0][i] * sign;
+        sum += Hu3DMtxMinor(m, 0, i) * m[0][i] * sign;
     }
     return sum;
 }
 
 // Invert a 4x4 matrix. Returns 0 if it has no inverse.
-s32 func_80018F18_main(f32 (*src)[4], f32 (*dst)[4]) {
+s32 Hu3DMtxInverse(f32 (*src)[4], f32 (*dst)[4]) {
     f32 det;
     s32 sign;
     s32 i;
     s32 j;
 
-    det = func_80018E74_main(src);
+    det = Hu3DMtxDeterminant(src);
     if (det == 0.0f) {
         return 0;
     }
@@ -1233,7 +1233,7 @@ s32 func_80018F18_main(f32 (*src)[4], f32 (*dst)[4]) {
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             sign = ((i + j) - (i + j) / 2 * 2) ? -1 : 1;
-            dst[j][i] = func_80018E50_main(src, i, j) * det * sign;
+            dst[j][i] = Hu3DMtxMinor(src, i, j) * det * sign;
         }
     }
     return 1;

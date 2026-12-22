@@ -144,7 +144,7 @@ void GWCharPlayNumInc(s16 board, s16 character) {
 }
 
 // Returns 0. The record it looks up is not used.
-s32 func_80035E3C_main(s16 board) {
+s32 GWBoardRecordStub(s16 board) {
     // 0x18 of stack is reserved but unused in the original; the array keeps the frame.
     s32 buf[6];
 
@@ -153,13 +153,13 @@ s32 func_80035E3C_main(s16 board) {
 }
 
 // Writes the first record byte back unchanged, so it has no effect.
-void func_80035E60_main(s16 board) {
+void GWBoardRecordNop1(s16 board) {
     u8 *record = GWBoardRecordGet(board);
     *record = *record;
 }
 
 // Writes the first record byte back unchanged, so it has no effect.
-void func_80035E88_main(s16 board) {
+void GWBoardRecordNop2(s16 board) {
     u8 *record = GWBoardRecordGet(board);
     *record = *record;
 }

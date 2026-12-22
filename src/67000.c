@@ -10,15 +10,15 @@ struct N_PVoice_s {
 
 extern N_ALSynth *D_800A2884_main;
 extern u8 D_800CB8AC_main;
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 
 // libultra audio: queues a pan change for a voice. Always centered in mono.
-void func_80066400_main(N_ALVoice *v, u8 pan) {
+void n_alSynSetPan(N_ALVoice *v, u8 pan) {
     ALParam *update;
 
     if (v->pvoice) {
-        update = func_8006BBBC_main();
+        update = n_allocParam();
         if (!update) {
             return;
         }
@@ -30,6 +30,6 @@ void func_80066400_main(N_ALVoice *v, u8 pan) {
             update->data.i = pan;
         }
         update->next = 0;
-        func_8006A9C8_main(v->pvoice, AL_FILTER_ADD_UPDATE, update);
+        n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);
     }
 }

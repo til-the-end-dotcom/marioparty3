@@ -30,9 +30,9 @@ extern u32 D_80101200_shared_board[];
 extern u8 D_80101960[];
 s32 func_80105CBC_opduel(s16 model, f32 x, f32 y, f32 z);
 void func_80106CB4_opduel(omObjData *obj);
-void func_800138EC_main(s16, s32, s32);
-OpDuelPart *func_8001D33C_main(s16, char *);
-void func_8002FD8C_main(s16, s32, char *, s32, s32);
+void HuParticleFlagSet(s16, s32, s32);
+OpDuelPart *Hu3DModelObjGroupGet(s16, char *);
+void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void func_800EB164_name_81(s16 arg0, s32 arg1);
 void func_800EB4DC_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
 void func_800EB5E8_name_81(void);
@@ -79,7 +79,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_80105E20_opduel(s16);
 
 extern Object *D_80109208_opduel;
@@ -104,7 +104,7 @@ void func_801059A0_opduel(void) {
     func_801090F8_opduel();
     func_800D87DC_name_81(700.0f);
     func_800D85A8_name_81(1.6f);
-    func_8005A6B0_main();
+    HuWinInit();
     omAddPrcObj(func_80108FDC_opduel, 0x300, 0x2000, 0);
     omAddObj(0x1000, 0, 0, -1, func_801090AC_opduel);
 
@@ -116,14 +116,14 @@ void func_801059A0_opduel(void) {
 
     for (i = 1; i < 8; i++) {
         for (j = 0; j < D_8010934C_opduel[0]; j++) {
-            D_8010940C_opduel[i][j + 1] = func_80017BB8_main(i, D_8010934C_opduel[j + 1]);
+            D_8010940C_opduel[i][j + 1] = HuCharDataIdGet(i, D_8010934C_opduel[j + 1]);
         }
     }
-    func_8004A208_main();
+    omSysObjInit();
 }
 
 s16 func_80105B3C_opduel(s32 arg0, s32 arg1) {
-    s16 model = func_8000B108_main(arg0, arg1);
+    s16 model = ModelRead3(arg0, arg1);
     HmfData *hmf;
     OpSwirlWork *work;
     OpSwirlParticle *particle;
@@ -133,11 +133,11 @@ s16 func_80105B3C_opduel(s32 arg0, s32 arg1) {
     s16 i;
 
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-    func_8001C2FC_main(model, 0x20000, 0x20000);
-    func_8001C448_main(model);
-    func_8001C954_main(model);
-    func_8001C514_main(model);
-    func_80013390_main(model, -1, 0, func_80105E20_opduel);
+    Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(model);
+    Hu3DModelVtxBufferCopy(model);
+    Hu3DModelDynamicFree(model);
+    HuParticleSetup(model, -1, 0, func_80105E20_opduel);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -244,7 +244,7 @@ void func_80106070_opduel(omObjData *obj) {
 
     if (WipeStatGet() == 0) {
         if (D_80109214_opduel != -1) {
-            func_8000D044_main(D_80109214_opduel);
+            HuParticleEmitterKill(D_80109214_opduel);
             D_80109214_opduel = -1;
         }
         if (D_80109208_opduel != NULL) {
@@ -279,7 +279,7 @@ void func_80106070_opduel(omObjData *obj) {
 }
 
 extern s32 D_80109228_opduel;
-void func_80007EC0_main(s32);
+void HuSndSeFadeOutAll(s32);
 
 void func_801061C4_opduel(omObjData *obj) {
     s32 i;
@@ -294,7 +294,7 @@ void func_801061C4_opduel(omObjData *obj) {
         WipeColorSet(0xFF, 0xFF, 0xFF);
         WipeCreateOut(0xB, 0x10);
         HuAudSeqFadeOut(0x20);
-        func_80007EC0_main(0x20);
+        HuSndSeFadeOutAll(0x20);
         obj->func = func_80106070_opduel;
     }
 }
@@ -325,12 +325,12 @@ void func_80106350_opduel(void) {
     HuPrcSleep(10);
     D_8010921C_opduel = func_800F4528_name_81(1, 0);
     data = DataRead(logos.v[D_80109570_opduel]);
-    D_8010921C_opduel->unk_0C[0] = func_80055810_main(data);
+    D_8010921C_opduel->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(D_8010921C_opduel->unk_0A, 0, D_8010921C_opduel->unk_0C[0], 0);
+    HuSprResSet(D_8010921C_opduel->unk_0A, 0, D_8010921C_opduel->unk_0C[0], 0);
     HuSprPriSet(D_8010921C_opduel->unk_0A, 0, 10);
     HuSprAttrSet(D_8010921C_opduel->unk_0A, 0, 0);
-    func_80054904_main(D_8010921C_opduel->unk_0A, 0, 160, 100);
+    HuSprPosSet(D_8010921C_opduel->unk_0A, 0, 160, 100);
     HuSprScaleSet(D_8010921C_opduel->unk_0A, 0, 0.0f, 0.0f);
     scale = 0.5f;
     for (angle = 0.0f; angle <= 720.0f; angle += 45.0f) {
@@ -345,12 +345,12 @@ void func_80106350_opduel(void) {
     HuSprScaleSet(D_8010921C_opduel->unk_0A, 0, 1.0f, 1.0f);
     D_80109220_opduel = func_800F4528_name_81(1, 0);
     data = DataRead(names.v[D_80109570_opduel]);
-    D_80109220_opduel->unk_0C[0] = func_80055810_main(data);
+    D_80109220_opduel->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(D_80109220_opduel->unk_0A, 0, D_80109220_opduel->unk_0C[0], 0);
+    HuSprResSet(D_80109220_opduel->unk_0A, 0, D_80109220_opduel->unk_0C[0], 0);
     HuSprPriSet(D_80109220_opduel->unk_0A, 0, 9);
     HuSprAttrSet(D_80109220_opduel->unk_0A, 0, 0);
-    func_80054904_main(D_80109220_opduel->unk_0A, 0, 160, 130);
+    HuSprPosSet(D_80109220_opduel->unk_0A, 0, 160, 130);
     HuPrcSleep(75);
     func_800F4584_name_81(D_80109220_opduel);
     func_800F4584_name_81(D_8010921C_opduel);
@@ -385,10 +385,10 @@ void func_801066B8_opduel(void) {
     HuVecCopy3F(&D_8010920C_opduel->coords, &D_8010922C_opduel);
     D_8010920C_opduel->coords.y = 0.0f;
     HuVecCopyXYZ(&D_8010920C_opduel->scale, D_8010920C_opduel->coords.y, D_8010920C_opduel->coords.y, D_8010920C_opduel->coords.y);
-    D_80109214_opduel = func_8000CED8_main(0xB0004, 0x6A9);
-    func_8000CD00_main(D_80109214_opduel, 2.0f, 20.0f, 1.0f);
-    func_8000D018_main(D_80109214_opduel, 40.0f);
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    D_80109214_opduel = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(D_80109214_opduel, 2.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(D_80109214_opduel, 40.0f);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     WipeCreateIn(2, 0x10);
     HuPrcSleep(17);
     D_80109224_opduel = omAddObj(0x1000, 0, 0, -1, func_801061C4_opduel);
@@ -413,8 +413,8 @@ void func_801066B8_opduel(void) {
     D_80109210_opduel->rot.y = 5.0f;
     D_80109210_opduel->rot.z = D_80109208_opduel->coords.y;
     HuPrcSleep(30);
-    func_8000CFA4_main(D_80109214_opduel, D_80109208_opduel->coords.x, D_80109208_opduel->coords.y + 40.0f, D_80109208_opduel->coords.z);
-    func_800138EC_main(D_80109214_opduel, 0, 1);
+    HuParticleEmitterPosSet(D_80109214_opduel, D_80109208_opduel->coords.x, D_80109208_opduel->coords.y + 40.0f, D_80109208_opduel->coords.z);
+    HuParticleFlagSet(D_80109214_opduel, 0, 1);
     HuAudFXPlay(0x2E4);
     HuPrcSleep(30);
     for (scale = 1.0f; scale >= 0.0f; scale -= 0.1f) {
@@ -426,7 +426,7 @@ void func_801066B8_opduel(void) {
     for (i = 0; i < 2; i++) {
         MBDModelDispOff(D_80109574_opduel[i]->player_obj);
     }
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     HuPrcSleep(20);
     if (D_80109228_opduel) {
         HuPrcSleep(-1);
@@ -446,7 +446,7 @@ void func_801066B8_opduel(void) {
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    func_8000D044_main(D_80109214_opduel);
+    HuParticleEmitterKill(D_80109214_opduel);
     D_80109214_opduel = -1;
     MBDModelKill(D_80109208_opduel);
     D_80109208_opduel = NULL;
@@ -484,13 +484,13 @@ void func_80106D18_opduel(void) {
     MBDBackLoad(backs.v[GwSystem.current_board_index]);
     func_800E8180_name_81(1000.0f, 10000.0f);
     D_80109208_opduel = func_800D8010_name_81(0x3B, &D_80109484_opduel);
-    func_800461B4_main(D_80109208_opduel->omObj1->model[0]);
+    HuAuraCreateDefault(D_80109208_opduel->omObj1->model[0]);
     HuVecCopy3F(&D_80109208_opduel->coords, &D_80109250_opduel);
     D_80109208_opduel->velocity.x = 900.0f;
-    D_80109214_opduel = func_8000CED8_main(0xB0004, 0x6A9);
-    func_8000CD00_main(D_80109214_opduel, 15.0f, 20.0f, 8.0f);
-    func_8000D018_main(D_80109214_opduel, 200.0f);
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    D_80109214_opduel = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(D_80109214_opduel, 15.0f, 20.0f, 8.0f);
+    HuParticleEmitterWidthSet(D_80109214_opduel, 200.0f);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     for (i = 0; i < 2; i++) {
         HuVecCopy3F(&D_80109574_opduel[i]->player_obj->coords, &D_801092D4_opduel[i]);
         swirl[i] = func_80105B3C_opduel(0xB0004, 0x689);
@@ -521,7 +521,7 @@ void func_80106D18_opduel(void) {
         HuVecCopyXYZ(&D_80109574_opduel[i]->player_obj->scale, 1.0f, 1.0f, 1.0f);
     }
     HuAudFXPlay(0x2DD);
-    func_800138EC_main(D_80109214_opduel, 0, 1);
+    HuParticleFlagSet(D_80109214_opduel, 0, 1);
     ang = 0.0f;
     spd = 500.0f;
     j = 0;
@@ -535,7 +535,7 @@ void func_80106D18_opduel(void) {
             spd = 0.0f;
         }
         j++;
-        func_8000CFA4_main(D_80109214_opduel, D_80109208_opduel->coords.x, D_80109208_opduel->velocity.x - 50.0f, D_80109208_opduel->coords.z);
+        HuParticleEmitterPosSet(D_80109214_opduel, D_80109208_opduel->coords.x, D_80109208_opduel->velocity.x - 50.0f, D_80109208_opduel->coords.z);
         if (j == 40) {
             for (i = 0; i < 2; i++) {
                 MBDVecDirGet(&D_80109574_opduel[i]->player_obj->coords, &D_8010928C_opduel[i], &D_80109574_opduel[i]->player_obj->rot);
@@ -553,7 +553,7 @@ void func_80106D18_opduel(void) {
         HuPrcVSleep();
     }
     omAddObj(0x1000, 0, 0, -1, func_80106CB4_opduel)->trans.y = D_80109208_opduel->velocity.x;
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     for (i = 0; i < 2; i++) {
         HuPrcChildLink(HuPrcCurrentGet(), func_800EBF2C_name_81(&D_80109574_opduel[i]->player_obj->coords, &D_801092A4_opduel[i], &D_80109574_opduel[i]->player_obj->coords, 20));
         MBDMotionSet(D_80109574_opduel[i]->player_obj, 2, 2);
@@ -572,13 +572,13 @@ void func_80106D18_opduel(void) {
     func_800EB278_name_81();
     func_800EB29C_name_81();
     MBDMotionSet(D_80109208_opduel, -1, 2);
-    func_800138EC_main(D_80109214_opduel, 0, 1);
+    HuParticleFlagSet(D_80109214_opduel, 0, 1);
     for (ang = 0.0f; ang <= 360.0f; ang += 20.0f) {
         D_80109208_opduel->rot.x = sindf(ang);
         D_80109208_opduel->rot.z = cosdf(ang);
         HuPrcVSleep();
     }
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     func_800EB7BC_name_81(&rot[0]);
     func_800EBC60_name_81(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 10);
     MBDMotionSet(D_80109208_opduel, 0, 2);
@@ -589,13 +589,13 @@ void func_80106D18_opduel(void) {
     MBDVecDirGet(&D_80109574_opduel[0]->player_obj->coords, &D_80109208_opduel->coords, &rot[0]);
     func_800EBC60_name_81(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 10);
     HuPrcSleep(10);
-    func_800138EC_main(D_80109214_opduel, 0, 1);
+    HuParticleFlagSet(D_80109214_opduel, 0, 1);
     for (ang = 0.0f; ang <= 180.0f; ang += 20.0f) {
         D_80109208_opduel->rot.x = sindf(ang);
         D_80109208_opduel->rot.z = cosdf(ang);
         HuPrcVSleep();
     }
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     func_800EB7BC_name_81(&rot[1]);
     func_800EBC60_name_81(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 10);
     MBDMotionSet(D_80109208_opduel, 0, 2);
@@ -606,7 +606,7 @@ void func_80106D18_opduel(void) {
     MBDVecDirGet(&D_80109574_opduel[1]->player_obj->coords, &D_80109208_opduel->coords, &rot[1]);
     func_800EBC60_name_81(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 10);
     HuPrcSleep(10);
-    func_800138EC_main(D_80109214_opduel, 0, 1);
+    HuParticleFlagSet(D_80109214_opduel, 0, 1);
     for (; ang <= 360.0f; ang += 30.0f) {
         D_80109208_opduel->rot.x = sindf(ang);
         D_80109208_opduel->rot.z = cosdf(ang);
@@ -615,14 +615,14 @@ void func_80106D18_opduel(void) {
     again = 0;
     D_80109208_opduel->rot.x = sindf(0.0f);
     D_80109208_opduel->rot.z = cosdf(0.0f);
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     MBDMotionSet(D_80109208_opduel, 0, 2);
     func_800EB164_name_81(-1, 0x2709);
     MBDMotionSet(D_80109208_opduel, -1, 2);
     first = func_800EFE20_name_81(2.0f);
 spin:
     HuAudFXPlay(0x2DE);
-    func_800138EC_main(D_80109214_opduel, 0, 1);
+    HuParticleFlagSet(D_80109214_opduel, 0, 1);
     for (spd = 0.0f; spd <= 30.0f; spd += 1.0f) {
         ang += spd;
         if (ang > 360.0f) {
@@ -663,7 +663,7 @@ spin:
                     D_80109208_opduel->rot.z = cosdf(ang);
                     HuPrcVSleep();
                 }
-                func_800138EC_main(D_80109214_opduel, 1, 0);
+                HuParticleFlagSet(D_80109214_opduel, 1, 0);
                 HuPrcSleep(30);
                 MBDMotionSet(D_80109208_opduel, 0, 2);
                 func_800EB164_name_81(-1, 0x270A);
@@ -702,9 +702,9 @@ spin:
                 D_80109208_opduel->rot.z = cosdf(ang);
                 HuPrcVSleep();
             }
-            func_800138EC_main(D_80109214_opduel, 1, 0);
+            HuParticleFlagSet(D_80109214_opduel, 1, 0);
             HuPrcSleep(20);
-            func_800138EC_main(D_80109214_opduel, 0, 1);
+            HuParticleFlagSet(D_80109214_opduel, 0, 1);
             for (spd = -25.0f, i = 0; i < 6; i++) {
                 ang += spd;
                 if (ang > 360.0f) {
@@ -767,7 +767,7 @@ spin:
             D_80109208_opduel->rot.z = cosdf(ang);
             break;
     }
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     func_800FFAE0_name_81(first, 2);
     HuPrcSleep(20);
     MBDMotionSet(D_80109208_opduel, 0, 2);
@@ -811,7 +811,7 @@ spin:
     }
     func_800EB7BC_name_81(&D_80109574_opduel[0]->player_obj->rot);
     MBDMotionSet(D_80109574_opduel[0]->player_obj, 3, 0);
-    func_8004ACE0_main(0x274, 0);
+    CharFXPlayPlayer(0x274, 0);
     func_800F6390_name_81();
     {
         s16 pos[] = { 30, 40, 194, 40 };
@@ -834,41 +834,41 @@ spin:
     MBDMotionSet(D_80109208_opduel, -1, 2);
     func_800EB7BC_name_81(&D_80109574_opduel[1]->player_obj->rot);
     MBDMotionSet(D_80109574_opduel[1]->player_obj, 3, 0);
-    func_8004ACE0_main(0x274, 1);
+    CharFXPlayPlayer(0x274, 1);
     func_800F79E8_name_81(1);
     func_800FFAE0_name_81(1, 3);
     func_800EFABC_name_81(D_80109574_opduel[1]->player_obj);
     HuPrcSleep(10);
     MBDMotionSet(D_80109574_opduel[1]->player_obj, 0, 2);
     if (first != 0) {
-        func_800138EC_main(D_80109214_opduel, 0, 1);
+        HuParticleFlagSet(D_80109214_opduel, 0, 1);
         func_800EB7BC_name_81(&rot[0]);
         func_800EBC60_name_81(&D_80109208_opduel->rot, &rot[0], &D_80109208_opduel->rot, 5);
         HuPrcSleep(6);
-        func_800138EC_main(D_80109214_opduel, 1, 0);
+        HuParticleFlagSet(D_80109214_opduel, 1, 0);
     }
     MBDMotionSet(D_80109208_opduel, 0, 2);
     func_800EB164_name_81(-1, 0x270E);
     MBDMotionSet(D_80109208_opduel, -1, 2);
     model = D_80109208_opduel->omObj1->model[0];
-    func_8002FD8C_main(model, HmfModelData[model].unk02, "l_mayu", 0x4C, 0x47);
-    part = func_8001D33C_main(D_80109208_opduel->omObj1->model[0], "l_mayu");
+    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "l_mayu", 0x4C, 0x47);
+    part = Hu3DModelObjGroupGet(D_80109208_opduel->omObj1->model[0], "l_mayu");
     for (i = 0; i < 30; i += 2) {
         part->unk18 = i;
         HuPrcVSleep();
     }
-    func_800138EC_main(D_80109214_opduel, 0, 1);
+    HuParticleFlagSet(D_80109214_opduel, 0, 1);
     HuAudFXPlay(0x174);
     model = D_80109208_opduel->omObj1->model[0];
-    func_8002FD8C_main(model, HmfModelData[model].unk02, "hige", 0x17, 0x46);
-    part = func_8001D33C_main(D_80109208_opduel->omObj1->model[0], "hige");
+    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "hige", 0x17, 0x46);
+    part = Hu3DModelObjGroupGet(D_80109208_opduel->omObj1->model[0], "hige");
     base = part->unk08;
     for (i = 0; i < 30; i += 2) {
         part->unk08 = sindf(i * 45) * 10.0f + base;
         HuPrcVSleep();
     }
     part->unk08 = base;
-    func_800138EC_main(D_80109214_opduel, 1, 0);
+    HuParticleFlagSet(D_80109214_opduel, 1, 0);
     {
         s32 ids[] = { 0x25, 0x0C, 0x09, 0x0A, 0x26, 0x0B, 0x2C, 0x24 };
         s32 fx[] = { 0x25A, 0x25B, 0x298, 0x257, 0x256, 0x25D, 0x2A4, 0x2A3 };
@@ -1023,7 +1023,7 @@ void func_80109050_opduel(void) {
     if (WipeStatGet() == 0) {
         func_801091DC_opduel();
         func_8010911C_opduel();
-        func_8005F524_main();
+        HuWinAllKill();
         if (D_80109200_opduel != 0) {
             func_800F64FC_name_81();
         }

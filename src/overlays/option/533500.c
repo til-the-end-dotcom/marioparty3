@@ -61,7 +61,7 @@ extern OptRecKinds D_80113A08_option;
 extern OptRecGames D_80113A14_option;
 extern OptRecMsgs D_80113A20_option;
 u16 GWMgRecordGet(s16);
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
 extern Vec D_80114718_option;
 
@@ -194,39 +194,39 @@ void func_801106B4_option(s32, u16);
 void func_80110358_option(s32);
 void func_80110298_option(s32);
 
-void func_8000BB54_main(u16);
+void espDispOn(u16);
 
-void func_8000BB94_main(u16);
+void espDispOff(u16);
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
-void func_8000BC88_main(u16, u16);
+void espAttrReset(u16, u16);
 
-void func_8005FFA8_main(s16);
+void HuWinDispOn(s16);
 
-void func_8005FE90_main(s16);
+void HuWinDispOff(s16);
 
-void func_8000BCC8_main(u16, s32);
+void espPriSet(u16, s32);
 
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 
-void func_8000BBD4_main(u16, s16, s16);
+void espPosSet(u16, s16, s16);
 
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
-u16 func_8000B108_main(s32, s32);
+u16 ModelRead3(s32, s32);
 void Hu3DModelPosSet(s16, f32, f32, f32);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 
-void func_8001C624_main(s16, s16, s16, s16, s16);
+void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
-void func_8001C92C_main(s16, f32);
+void Hu3DMotionSpeedSet(s16, f32);
 
-void func_8000BDDC_main(u16, s32);
-void func_8000BD94_main(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
+void espAnimFrameSet(u16, s32, s32);
 
 void func_801108C4_option(s32);
 
@@ -268,7 +268,7 @@ typedef struct OptionModelTurn {
 } OptionModelTurn;             // sizeof 0x2C
 extern OptionModelTurn D_80114788_option[2];
 
-void func_80012E54_main(s32);
+void Hu3DCamMotionApply(s32);
 
 typedef struct OptionPair {
     /* 0x00 */ s32 unk00;
@@ -293,16 +293,16 @@ typedef struct OptionCameraState {
 } OptionCameraState;
 extern OptionCameraState D_801146F0_option;
 
-s32 func_800452A0_main(void *, void *);
+s32 GMesStrConvertCall(void *, void *);
 
-s32 func_800078F8_main(s32);
+s32 HuSndSeStateGet(s32);
 void func_8010FE84_option(omObjData *);
 
 extern Vec D_801139E0_option;
 extern Vec D_801139EC_option;
 extern Vec D_801139F8_option;
 extern s8 D_800D2132_main;
-void func_80030030_main(f32);
+void Hu3DFrameStepSet(f32);
 
 s32 func_8011345C_option(s32 arg0);
 
@@ -312,9 +312,9 @@ void func_801059D0_option(void) {
     Vec up;
 
     omInitObjMan(0x40, 0x20);
-    func_800142A0_main(0x20);
-    func_8004A208_main();
-    func_8000B5F0_main(1);
+    HmfSprInit(0x20);
+    omSysObjInit();
+    omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     pos = D_801139E0_option;
@@ -324,9 +324,9 @@ void func_801059D0_option(void) {
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 41.0f, 80.0f, 8000.0f);
     Hu3DCamSetPositionOrientation(0, &pos, &target, &up);
-    func_80030030_main(1.0f);
+    Hu3DFrameStepSet(1.0f);
     pfInit();
-    func_8005A6B0_main();
+    HuWinInit();
     HmfLightMaxSet(3);
     HmfLightColorSet(0, 0x80, 0x80, 0x80);
     HmfLightColorSet(1, 0x40, 0x40, 0x60);
@@ -388,7 +388,7 @@ void func_80105D5C_option(f32 x, f32 y, f32 z) {
 
 void func_80105D74_option(void) {
     while (TRUE) {
-        func_80012E54_main(0);
+        Hu3DCamMotionApply(0);
         HuPrcVSleep();
     }
 }
@@ -399,11 +399,11 @@ void func_80105DA0_option(s16 model, f32 fov) {
     if (D_801146F0_option.unk00 != 0) {
         func_80105E40_option();
     }
-    func_80013320_main(model, 0);
+    Hu3DCamAttach(model, 0);
     D_801146F0_option.unk34 = model;
     D_801146F0_option.unk28 = fov;
     Hu3DCamSetPerspective(0, fov, D_801146F0_option.unk2C, D_801146F0_option.unk30);
-    func_80012E54_main(0);
+    Hu3DCamMotionApply(0);
     D_801146F0_option.unk00 = (s32)omAddPrcObj(func_80105D74_option, 0x5000, 0x2000, 0);
 }
 
@@ -416,7 +416,7 @@ void func_80105E40_option(void) {
         }
     }
     if (D_801146F0_option.unk34 != -1) {
-        func_80013350_main(0);
+        Hu3DCamDetach(0);
         D_801146F0_option.unk34 = -1;
     }
     D_801146F0_option.unk00 = 0;

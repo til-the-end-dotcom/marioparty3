@@ -16,8 +16,8 @@ extern s16 D_80102DA0_shared_board;
 extern Object *D_80105710_shared_board;
 
 // void MBKSuitKill(void);
-// void func_80017358_main(s16, s32, s16, const char*);
-// void func_800EB24C_shared_board(s16 arg0, s8 *chainOut, s8 *linkOut);
+// void Hu3DModelObjReplace(s16, s32, s16, const char*);
+// void MBMasuLinkFind(s16 arg0, s8 *chainOut, s8 *linkOut);
 // void MBMotionKill(s16 arg0);
 // s16 MBMotionFileCreate(s32);
 
@@ -65,7 +65,7 @@ static void MBKSuitMain(omObjData *arg0) {
 }
 
 void MBKSuitKill(void);
-void func_80017358_main(s16, char *, s16, const char *);
+void Hu3DModelObjReplace(s16, char *, s16, const char *);
 
 // Make the suit for the current player. For player index 4 and up it makes model 8 instead.
 Object *MBKSuitCreate(void) {
@@ -82,7 +82,7 @@ Object *MBKSuitCreate(void) {
         temp_v0 = omAddObj(0x3FFF, 0U, 0U, -1, MBKSuitMain);
         D_80101200_shared_board = temp_v0;
         temp_v0->work[0] = temp_s0 & 0xFF;
-        func_80017358_main(temp_s1->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[temp_s0].chr], D_801011FC_shared_board->omObj1->model[0], "atama_3");
+        Hu3DModelObjReplace(temp_s1->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[temp_s0].chr], D_801011FC_shared_board->omObj1->model[0], "atama_3");
         HuVecCopy3F(&D_801011FC_shared_board->coords, &temp_s1->player_obj->coords);
     } else {
         temp_v0_2 = MBModelCreate(8, &D_801011E0_shared_board);
@@ -125,8 +125,8 @@ void MBKSuitMotionShiftSet(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
 // position of the space set below.
 void MBKSuitMasuPut(void) {
     HuVecCopy3F(&D_801011FC_shared_board->coords, &D_80105710_shared_board->coords);
-    func_800EB24C_shared_board(D_80102DA0_shared_board, &GwPlayer[4].clink, &GwPlayer[4].clink + 1);
-    func_800EB24C_shared_board(D_80102DA0_shared_board, &GwPlayer[4].nlink, &GwPlayer[4].nlink + 1);
+    MBMasuLinkFind(D_80102DA0_shared_board, &GwPlayer[4].clink, &GwPlayer[4].clink + 1);
+    MBMasuLinkFind(D_80102DA0_shared_board, &GwPlayer[4].nlink, &GwPlayer[4].nlink + 1);
     GwPlayer[4].nidx = GwPlayer[4].nidx + 1;
 }
 

@@ -1,7 +1,7 @@
 #include "ultra64.h"
 
 // guMtxIdent: fixed point identity matrix.
-void func_8008A0D0_main(Mtx *arg0) {
+void HuMtxIdent(Mtx *arg0) {
     arg0->m[0][1] =
         arg0->m[0][3] =
             arg0->m[1][0] =

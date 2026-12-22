@@ -2,10 +2,10 @@
 #include "math.h"
 
 f32 HuVecDot3F(Vec *a, Vec *b);
-s32 func_8000DD38_main(Vec *origin, Vec *edge1, Vec *edge2, Vec *normal, Vec *offset, Vec *out);
+s32 ColTriangleNearestLocal(Vec *origin, Vec *edge1, Vec *edge2, Vec *normal, Vec *offset, Vec *out);
 
 // Inverts an affine matrix.
-void func_8000D960_main(f32 (*m)[4], f32 (*out)[4]) {
+void HuMtxInverseAffineF(f32 (*m)[4], f32 (*out)[4]) {
     f32 m00m11 = m[0][0] * m[1][1];
     f32 m00m12 = m[0][0] * m[1][2];
     f32 m00m21 = m[0][0] * m[2][1];
@@ -43,7 +43,7 @@ void func_8000D960_main(f32 (*m)[4], f32 (*out)[4]) {
 }
 
 // Finds the point of a triangle nearest to pos. Returns TRUE if it is within radius.
-s32 func_8000DC24_main(Vec *tri, Vec *pos, f32 radius, Vec *out) {
+s32 ColTriangleNearest(Vec *tri, Vec *pos, f32 radius, Vec *out) {
     Vec origin;
     Vec edge1;
     Vec edge2;
@@ -56,7 +56,7 @@ s32 func_8000DC24_main(Vec *tri, Vec *pos, f32 radius, Vec *out) {
     HuVecSubtract(&edge2, &tri[2], &tri[0]);
     HuVecCross(&normal, &edge1, &edge2);
     HuVecSubtract(&offset, pos, &tri[0]);
-    func_8000DD38_main(&origin, &edge1, &edge2, &normal, &offset, &nearest);
+    ColTriangleNearestLocal(&origin, &edge1, &edge2, &normal, &offset, &nearest);
     HuVecAdd(out, &nearest, &origin);
     if (HuVecDistance(out, pos) > radius) {
         return FALSE;
@@ -66,7 +66,7 @@ s32 func_8000DC24_main(Vec *tri, Vec *pos, f32 radius, Vec *out) {
 
 // Finds the point nearest to offset on the triangle spanned by edge1 and edge2.
 // offset and out are relative to the first corner. Always returns TRUE.
-s32 func_8000DD38_main(Vec *origin, Vec *edge1, Vec *edge2, Vec *normal, Vec *offset, Vec *out) {
+s32 ColTriangleNearestLocal(Vec *origin, Vec *edge1, Vec *edge2, Vec *normal, Vec *offset, Vec *out) {
     Vec a;
     Vec b;
     Vec unused;
@@ -124,7 +124,7 @@ s32 func_8000DD38_main(Vec *origin, Vec *edge1, Vec *edge2, Vec *normal, Vec *of
 }
 
 // Finds the point of a quad nearest to pos. Returns TRUE if it is within radius.
-s32 func_8000E19C_main(Vec *quad, Vec *pos, f32 radius, Vec *out) {
+s32 ColQuadNearest(Vec *quad, Vec *pos, f32 radius, Vec *out) {
     Vec origin;
     Vec edge1;
     Vec edge2;
@@ -143,9 +143,9 @@ s32 func_8000E19C_main(Vec *quad, Vec *pos, f32 radius, Vec *out) {
     HuVecSubtract(&edge3, &quad[3], &quad[0]);
     HuVecCross(&normal, &edge1, &edge2);
     HuVecSubtract(&offset, pos, &quad[0]);
-    func_8000DD38_main(&origin, &edge1, &edge2, &normal, &offset, &nearest);
+    ColTriangleNearestLocal(&origin, &edge1, &edge2, &normal, &offset, &nearest);
     HuVecAdd(&point1, &nearest, &origin);
-    func_8000DD38_main(&origin, &edge2, &edge3, &normal, &offset, &nearest);
+    ColTriangleNearestLocal(&origin, &edge2, &edge3, &normal, &offset, &nearest);
     HuVecAdd(&point2, &nearest, &origin);
     dist1 = HuVecDistance(&point1, pos);
     dist2 = HuVecDistance(&point2, pos);
@@ -162,7 +162,7 @@ s32 func_8000E19C_main(Vec *quad, Vec *pos, f32 radius, Vec *out) {
 }
 
 // Projects vec onto axis.
-void func_8000E344_main(Vec *axis, Vec *vec, Vec *out) {
+void HuVecProject(Vec *axis, Vec *vec, Vec *out) {
     f32 scale = HuVecDot3F(axis, vec) / HuVecDot3F(axis, axis);
 
     HuVecMulScalar(out, scale, axis);

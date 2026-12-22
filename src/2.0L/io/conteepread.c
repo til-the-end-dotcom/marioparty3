@@ -12,7 +12,7 @@ extern u8 D_800D0470_main[];
 extern s32 D_800D04AC_main;
 extern s32 D_800D2004_main;
 extern u8 D_800D1F58_main;
-void func_8007FA88_main(u8 address);
+void __osPackEepReadData(u8 address);
 s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data);
 void __osSiGetAccess(void);
 void __osSiRelAccess(void);
@@ -49,7 +49,7 @@ s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
     while (sdata.status & 0x80) {
         __osEepStatus(mq, &sdata);
     }
-    func_8007FA88_main(address);
+    __osPackEepReadData(address);
     ret = __osSiRawStartDma(OS_WRITE, &D_800D0470_main);
     osRecvMesg(mq, NULL, OS_MESG_BLOCK);
     ret = __osSiRawStartDma(OS_READ, &D_800D0470_main);
@@ -70,7 +70,7 @@ s32 osEepromRead(OSMesgQueue *mq, u8 address, u8 *buffer) {
 }
 
 // libultra __osPackEepReadData.
-void func_8007FA88_main(u8 address) {
+void __osPackEepReadData(u8 address) {
     u8 *ptr = (u8 *)&D_800D0470_main;
     __OSContEepromFormat eepromformat;
     int i;

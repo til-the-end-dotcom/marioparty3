@@ -124,9 +124,9 @@ extern s16 D_800EBE28_minigame;
 void func_80105B94_baby_bowser_broadside(void);
 void func_80105F64_baby_bowser_broadside(omObjData *obj);
 void func_80105DE4_baby_bowser_broadside(omObjData *obj);
-void func_8000B5F0_main(u8 arg0);
-s32 func_8000B638_main(void);
-void func_800142A0_main(s32);
+void omCameraInit(u8 arg0);
+s32 omCameraViewAdd(void);
+void HmfSprInit(s32);
 
 typedef struct BroadsideAnimData {
     /* 0x00 */ char unk00[8];
@@ -144,7 +144,7 @@ typedef struct BroadsideFuncCtx {
     /* 0x40 */ void (*func)(BroadsideFuncGroup *, struct BroadsideFuncCtx *);
 } BroadsideFuncCtx;
 extern s32 D_800A178C_main[][6];
-omObjData *func_80045ED0_main(u32);
+omObjData *CharVoicePlay(u32);
 void func_800E5690_minigame(omObjData *, u16);
 
 typedef struct BroadsideModelGroup {
@@ -201,9 +201,9 @@ extern s16 D_8010FD76_baby_bowser_broadside;
 extern s16 D_8010FD78_baby_bowser_broadside[];
 extern s16 D_8010FD84_baby_bowser_broadside[];
 extern s16 D_8011000C_baby_bowser_broadside;
-void func_8001E65C_main(s16, f32, f32, s32, s32);
-void func_8001F6BC_main(s16, u8, u8, u8, u8);
-void func_8001F6F8_main(s16, u8, u8, u8, u8);
+void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
+void Hu3DModelPrimColorSet(s16, u8, u8, u8, u8);
+void Hu3DModelEnvColorSet(s16, u8, u8, u8, u8);
 void func_800E18D8_minigame(void);
 void func_800E19F0_minigame(s8);
 void func_801062C4_baby_bowser_broadside(omObjData *);
@@ -260,8 +260,8 @@ typedef struct BabyBowserBroadsideSprite {
 } BabyBowserBroadsideSprite; // sizeof 0x8
 extern BabyBowserBroadsideSprite *D_80110018_baby_bowser_broadside;
 
-void func_8003F578_main(s16);
-void func_8003F5C0_main(void);
+void GMesTimerValueSet(s16);
+void GMesTimerEnd(void);
 void func_80107A00_baby_bowser_broadside(BroadsideFuncGroup *, BroadsideTurnCtx *);
 void func_80107C64_baby_bowser_broadside(BroadsideFuncGroup *, BroadsideTurnCtx *);
 void func_80107FE0_baby_bowser_broadside(BroadsideFuncGroup *, BroadsideTurnCtx *);
@@ -280,15 +280,15 @@ void func_801059BC_baby_bowser_broadside(void) {
     u8 camIndex;
 
     Hu3DAnimInit(50);
-    func_800142A0_main(0x30);
+    HmfSprInit(0x30);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
-    func_8000B5F0_main(1);
-    camIndex = func_8000B638_main();
+    omCameraInit(1);
+    camIndex = omCameraViewAdd();
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 6000.0f);
@@ -299,9 +299,9 @@ void func_801059BC_baby_bowser_broadside(void) {
     func_80105B94_baby_bowser_broadside();
     omAddObj(1000, 0, 0, -1, func_80105F64_baby_bowser_broadside);
     omAddObj(2000, 0, 0, -1, func_80105DE4_baby_bowser_broadside);
-    func_80045010_main(D_8010FEC0_baby_bowser_broadside, 1);
-    func_80045010_main(D_8010FECC_baby_bowser_broadside, 1);
-    func_80045010_main(D_8010FEDC_baby_bowser_broadside, 1);
+    GMesPreload(D_8010FEC0_baby_bowser_broadside, 1);
+    GMesPreload(D_8010FECC_baby_bowser_broadside, 1);
+    GMesPreload(D_8010FEDC_baby_bowser_broadside, 1);
 }
 
 void func_80105B94_baby_bowser_broadside(void) {
@@ -453,20 +453,20 @@ void func_801062C4_baby_bowser_broadside(omObjData *obj) {
 
     obj->work[1] = 2;
     group = func_80109F64_baby_bowser_broadside(obj, (s8)obj->work[1], 6, 4)->models;
-    group->modelIds[0] = func_8000B108_main(0x2D0002, tag);
-    group->modelIds[1] = func_8000B108_main(0x2D0000, tag);
-    group->modelIds[2] = func_8000B108_main(0x2D0001, tag);
-    group->modelIds[3] = D_80110008_baby_bowser_broadside->model = func_8000B108_main(0x2D0008, tag);
-    group->modelIds[4] = func_8000B108_main(0x2D0009, tag);
-    group->modelIds[5] = func_8000B108_main(9, tag);
+    group->modelIds[0] = ModelRead3(0x2D0002, tag);
+    group->modelIds[1] = ModelRead3(0x2D0000, tag);
+    group->modelIds[2] = ModelRead3(0x2D0001, tag);
+    group->modelIds[3] = D_80110008_baby_bowser_broadside->model = ModelRead3(0x2D0008, tag);
+    group->modelIds[4] = ModelRead3(0x2D0009, tag);
+    group->modelIds[5] = ModelRead3(9, tag);
 
-    D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[0].members[0]].model = model = func_8000B108_main(0x2D0004, tag);
+    D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[0].members[0]].model = model = ModelRead3(0x2D0004, tag);
     D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[0].members[1]].model = Hu3DModelLink(model);
-    D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[1].members[0]].model = model = func_8000B108_main(0x2D0005, tag);
+    D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[1].members[0]].model = model = ModelRead3(0x2D0005, tag);
     D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[1].members[1]].model = Hu3DModelLink(model);
 
     slot = D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[0].members[0]].slots;
-    slot->model = model = func_8000B108_main(0x2D0006, tag);
+    slot->model = model = ModelRead3(0x2D0006, tag);
 
     for (i = 0; i < 2; i++) {
         slot = D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[0].members[i]].slots;
@@ -478,7 +478,7 @@ void func_801062C4_baby_bowser_broadside(omObjData *obj) {
         }
     }
     slot = D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[1].members[0]].slots;
-    slot->model = model = func_8000B108_main(0x2D0007, tag);
+    slot->model = model = ModelRead3(0x2D0007, tag);
 
     for (i = 0; i < 2; i++) {
         slot = D_80110004_baby_bowser_broadside[D_80110000_baby_bowser_broadside[1].members[i]].slots;
@@ -519,10 +519,10 @@ void func_801062C4_baby_bowser_broadside(omObjData *obj) {
     }
 
     id = func_8010A598_baby_bowser_broadside(0xFF, 0x2D, 0xE, 0, attr);
-    func_80055458_main(D_80110018_baby_bowser_broadside[id].sprite, 0, 0xBE);
+    HuSprAlphaSet(D_80110018_baby_bowser_broadside[id].sprite, 0, 0xBE);
     func_8010A738_baby_bowser_broadside(id, 0x46, 0x20);
     id = func_8010A598_baby_bowser_broadside(0xFF, 0x2D, 0xE, 0, attr);
-    func_80055458_main(D_80110018_baby_bowser_broadside[id].sprite, 0, 0xBE);
+    HuSprAlphaSet(D_80110018_baby_bowser_broadside[id].sprite, 0, 0xBE);
     func_8010A738_baby_bowser_broadside(id, 0xFA, 0x20);
 
     for (i = 0; i < 2; i++) {
@@ -571,16 +571,16 @@ void func_80106E40_baby_bowser_broadside(s32 arg0) {
 }
 
 void func_80106E70_baby_bowser_broadside(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x2D0003, 0x10099);
-    func_8001C954_main(obj->model[0]);
+    obj->model[0] = ModelRead3(0x2D0003, 0x10099);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
     obj->func = func_80106EC4_baby_bowser_broadside;
 }
 
 void func_80106EC4_baby_bowser_broadside(omObjData *obj) {
-    func_8001E65C_main(obj->model[0], sindf(D_8010FD64_baby_bowser_broadside) * 15.0f, -D_8010FD68_baby_bowser_broadside, 64, 64);
-    func_8001F6BC_main(obj->model[0], cosdf(D_8010FD6C_baby_bowser_broadside) * 32.0f + 32.0f, 0, 0, cosdf(D_8010FD6C_baby_bowser_broadside) * 32.0f + 32.0f);
-    func_8001F6F8_main(obj->model[0], 64, 32, 32, 0);
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    Hu3DModelTexScrollSet(obj->model[0], sindf(D_8010FD64_baby_bowser_broadside) * 15.0f, -D_8010FD68_baby_bowser_broadside, 64, 64);
+    Hu3DModelPrimColorSet(obj->model[0], cosdf(D_8010FD6C_baby_bowser_broadside) * 32.0f + 32.0f, 0, 0, cosdf(D_8010FD6C_baby_bowser_broadside) * 32.0f + 32.0f);
+    Hu3DModelEnvColorSet(obj->model[0], 64, 32, 32, 0);
+    if (omPauseChk() + D_800D6A90_main == 0) {
         D_8010FD64_baby_bowser_broadside += 0.5f;
         if (D_8010FD64_baby_bowser_broadside >= 360.0f) {
             D_8010FD64_baby_bowser_broadside -= 360.0f;
@@ -624,17 +624,17 @@ void func_80107140_baby_bowser_broadside(omObjData *obj) {
     motion = D_800A178C_main[player->unk_02][1];
     func_800E1BA8_minigame(obj, model, motion, obj->work[0], group, group);
     obj->trans.z = 200.0f;
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(player->unk_02, 0), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(player->unk_02, 2), 1, 0);
-    func_800E5A00_minigame(obj, 13, func_80017BB8_main(player->unk_02, 0x2F), 1, 999);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(player->unk_02, 0), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(player->unk_02, 2), 1, 0);
+    func_800E5A00_minigame(obj, 13, HuCharDataIdGet(player->unk_02, 0x2F), 1, 999);
     if (player->unk_02 == 5) {
-        func_800E5A00_minigame(obj, 14, func_80017BB8_main(player->unk_02, 0x38), 1, 999);
+        func_800E5A00_minigame(obj, 14, HuCharDataIdGet(player->unk_02, 0x38), 1, 999);
     } else {
-        func_800E5A00_minigame(obj, 14, func_80017BB8_main(player->unk_02, 0x37), 1, 999);
+        func_800E5A00_minigame(obj, 14, HuCharDataIdGet(player->unk_02, 0x37), 1, 999);
     }
-    func_800E5A00_minigame(obj, 38, func_80017BB8_main(player->unk_02, 0x27), 1, 0);
-    func_800E5A00_minigame(obj, 39, func_80017BB8_main(player->unk_02, 0x28), 1, 999);
-    func_800E5A00_minigame(obj, 40, func_80017BB8_main(player->unk_02, 0x28), 1, 999);
+    func_800E5A00_minigame(obj, 38, HuCharDataIdGet(player->unk_02, 0x27), 1, 0);
+    func_800E5A00_minigame(obj, 39, HuCharDataIdGet(player->unk_02, 0x28), 1, 999);
+    func_800E5A00_minigame(obj, 40, HuCharDataIdGet(player->unk_02, 0x28), 1, 999);
     func_80109EB0_baby_bowser_broadside(player, 38, 1);
     player->unk_0C = -1;
     player->pad = ((BroadsidePlayerWork *)obj->data)->pad;
@@ -653,7 +653,7 @@ void func_80107140_baby_bowser_broadside(omObjData *obj) {
         player->slots[i].shot->models[4] = D_80110008_baby_bowser_broadside->unk3E[1];
         player->slots[i].shot->models[5] = D_80110008_baby_bowser_broadside->unk3E[2];
         player->slots[i].shot->models[6] = D_80110008_baby_bowser_broadside->unk3E[3];
-        func_8001C258_main(player->slots[i].model, 4, 4);
+        Hu3DModelAttrChange(player->slots[i].model, 4, 4);
     }
     player->ball = HuMemAllocTag(sizeof(BroadsideShot), 0x7918);
     func_8010E018_baby_bowser_broadside(player->ball, 4, 50.0f, -1);
@@ -694,11 +694,11 @@ void func_801076AC_baby_bowser_broadside(BroadsideFuncGroup *group, BroadsideTur
         if (D_80110000_baby_bowser_broadside[i].hits < 100) {
             ones = D_80110000_baby_bowser_broadside[i].hits % 10;
             tens = D_80110000_baby_bowser_broadside[i].hits * 0.1f;
-            func_80054FF8_main(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk12].sprite, 0, tens);
-            func_80054FF8_main(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk14].sprite, 0, ones);
+            HuSprImageSet(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk12].sprite, 0, tens);
+            HuSprImageSet(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk14].sprite, 0, ones);
         } else {
-            func_80054FF8_main(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk12].sprite, 0, 9);
-            func_80054FF8_main(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk14].sprite, 0, 9);
+            HuSprImageSet(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk12].sprite, 0, 9);
+            HuSprImageSet(D_80110018_baby_bowser_broadside[D_80110000_baby_bowser_broadside[i].unk14].sprite, 0, 9);
         }
     }
 }
@@ -710,14 +710,14 @@ void func_80107854_baby_bowser_broadside(BroadsideFuncGroup *group, BroadsideTur
         ctx->started = 1;
     }
     D_80110008_baby_bowser_broadside->unk04 -= 1.0f;
-    func_8003F578_main((D_80110008_baby_bowser_broadside->unk04 + 29.0f) * (1.0f / 30.0f));
+    GMesTimerValueSet((D_80110008_baby_bowser_broadside->unk04 + 29.0f) * (1.0f / 30.0f));
     if (D_80110008_baby_bowser_broadside->unk04 < 0.0f) {
         D_80110008_baby_bowser_broadside->flags = 4;
         D_80110008_baby_bowser_broadside->unk38 = 0.0f;
         HuAudSeqFadeOut(120);
         GMesCreate(0x10);
         func_8010A0B4_baby_bowser_broadside(group->object->work[1], 15, NULL, func_80107A00_baby_bowser_broadside, 0);
-        func_8003F5C0_main();
+        GMesTimerEnd();
         if (D_80110000_baby_bowser_broadside[0].hits == D_80110000_baby_bowser_broadside[1].hits) {
             func_8010A0B4_baby_bowser_broadside(group->object->work[1], 0, NULL, func_80107FE0_baby_bowser_broadside, 0);
         } else {
@@ -735,7 +735,7 @@ void func_80107A00_baby_bowser_broadside(BroadsideFuncGroup *group, BroadsideTur
     }
     if (++ctx->timer >= 16) {
         ctx->timer = 15;
-        func_8004AB0C_main(15);
+        HuAudFXFadeOutAll(15);
         func_8010A158_baby_bowser_broadside((s8)group->object->work[1], ctx);
     }
 }
@@ -745,7 +745,7 @@ void func_80107A80_baby_bowser_broadside(BroadsideFuncGroup *group, BroadsideTur
 
     if (ctx->started == 0) {
         D_8011000C_baby_bowser_broadside = HuAudFXPlay(0x35C);
-        func_8004AAD0_main(D_8011000C_baby_bowser_broadside, 0x40);
+        HuAudFXVolSet(D_8011000C_baby_bowser_broadside, 0x40);
         ctx->timer = 0;
         ctx->started = 1;
     }
@@ -1308,7 +1308,7 @@ void func_801096E8_baby_bowser_broadside(BroadsideFuncGroup *group, BroadsideTur
 void func_801098F8_baby_bowser_broadside(BroadsideSlot30 *slot) {
     func_8010AB80_baby_bowser_broadside(func_8010AADC_baby_bowser_broadside(slot->unk28), slot->shot->pos.x,
                                         slot->shot->pos.y, slot->shot->pos.z, 0, 0, 0, 1.0f, 0.0f);
-    func_8001C258_main(slot->model, 4, 4);
+    Hu3DModelAttrChange(slot->model, 4, 4);
     slot->used = 0;
 }
 
@@ -1347,7 +1347,7 @@ void func_801099D4_baby_bowser_broadside(omObjData *obj, BroadsideSlot30 *slot, 
     slot->time = 0.0f;
     slot->angle = angle;
     slot->used = 1;
-    func_8001C258_main(slot->model, 4, 0);
+    Hu3DModelAttrChange(slot->model, 4, 0);
     x = sinA * 180.0f;
     z = cosA * 180.0f;
     slot->unk28 = team;
@@ -1422,7 +1422,7 @@ void func_80109D94_baby_bowser_broadside(BroadsideFuncGroup *groupCtx, Broadside
     if (data->updateAnimation) {
         func_800E5690_minigame(object, data->state);
         if (data->state == 13) {
-            func_80045ED0_main(D_800A178C_main[GwPlayer[object->work[0]].chr][0] | 0x2F);
+            CharVoicePlay(D_800A178C_main[GwPlayer[object->work[0]].chr][0] | 0x2F);
         }
         data->updateAnimation = FALSE;
         if (data->nextState != -1) {

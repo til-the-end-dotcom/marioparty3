@@ -54,7 +54,7 @@ extern f32 D_8010FB8C_chancetime;
 extern u16 D_8010FE9A_chancetime;
 s32 func_8010872C_chancetime(void);
 
-s32 func_800EDC40_shared_board(void);
+s32 MBWinComWaitGet(void);
 void func_80108A88_chancetime(void);
 void func_80108B50_chancetime(void);
 void func_8010BF48_chancetime(void);
@@ -62,7 +62,7 @@ void func_8010F42C_chancetime(void);
 extern s32 D_80110004_chancetime;
 
 extern const s32 D_8010FD5C_chancetime[];
-s32 func_800EDC40_shared_board(void);
+s32 MBWinComWaitGet(void);
 void func_80108A88_chancetime(void);
 void func_80108B50_chancetime(void);
 void func_8010E1E0_chancetime(void);
@@ -75,8 +75,8 @@ extern s32 D_8010FC00_chancetime;
 
 void func_8010DB1C_chancetime(s8);
 
-void func_800F5E30_shared_board(s32, s32);
-void func_800F5F4C_shared_board(s32, s32);
+void MBStatusDuelMapInit(s32, s32);
+void MBStatusDuelPlayerSet(s32, s32);
 void func_800F5F60_shared_board(void);
 void func_800F5F7C_shared_board(void);
 void func_800F7108_shared_board(void);
@@ -114,8 +114,8 @@ extern void *D_8010FEA4_chancetime;
 extern ChanceTimeSize D_8010FEA8_chancetime;
 extern s16 D_8010FEB0_chancetime[][3];
 extern s8 D_801100DC_chancetime;
-void func_80032FC0_main(s16, s32, s32);
-s16 func_8000B838_main(s32);
+void HmfAnimFlagSet(s16, s32, s32);
+s16 espFileLoad(s32);
 void func_8010C994_chancetime(Gfx **, s32, s32);
 void func_8010C98C_chancetime(void);
 void func_8010CF78_chancetime(s8);
@@ -141,12 +141,12 @@ extern s16 D_80110010_chancetime[];
 extern s16 D_80110028_chancetime[];
 extern s8 D_801100D0_chancetime[];
 extern s8 D_801100DD_chancetime[];
-void func_8000BD94_main(u16, s32, s32);
-void func_8000BDDC_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000CD00_main(s16, f32, f32, f32);
-void func_8000CFA4_main(s16, f32, f32, f32);
-void func_800138EC_main(s16, s32, s32);
+void espAnimFrameSet(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
+void espScaleSet(u16, f32, f32);
+void HuParticleEmitterParamSet(s16, f32, f32, f32);
+void HuParticleEmitterPosSet(s16, f32, f32, f32);
+void HuParticleFlagSet(s16, s32, s32);
 
 void func_8010BF80_chancetime(void) {
     omObjData *obj;
@@ -158,75 +158,75 @@ void func_8010BF80_chancetime(void) {
 
     D_801100C8_chancetime = obj = omAddObj(20, 16, 0, -1, NULL);
 
-    obj->model[1] = func_8000B108_main(0x1C0009, 0x229);
+    obj->model[1] = ModelRead3(0x1C0009, 0x229);
     data = DataRead(0x1C0002);
     D_8010FEB0_chancetime[0][0] =
         HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8010FBD8_chancetime[0]);
-    func_80032FC0_main(D_8010FEB0_chancetime[0][0], 1, 1);
-    func_80032FF8_main(D_8010FEB0_chancetime[0][0], 0);
+    HmfAnimFlagSet(D_8010FEB0_chancetime[0][0], 1, 1);
+    HmfAnimBankSet(D_8010FEB0_chancetime[0][0], 0);
     HuMemMemoryFreePerm(data);
     for (i = 1; i < 3; i++) {
-        D_8010FEB0_chancetime[0][i] = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_8010FEB0_chancetime[0][0],
+        D_8010FEB0_chancetime[0][i] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_8010FEB0_chancetime[0][0],
                                                          0, D_8010FBD8_chancetime[i]);
-        func_80032FC0_main(D_8010FEB0_chancetime[0][i], 1, 1);
-        func_80032FF8_main(D_8010FEB0_chancetime[0][i], 0);
+        HmfAnimFlagSet(D_8010FEB0_chancetime[0][i], 1, 1);
+        HmfAnimBankSet(D_8010FEB0_chancetime[0][i], 0);
     }
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_8001C814_main(obj->model[1], 2, 0);
-    func_8001C8A8_main(obj->model[1], 1);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 0);
+    Hu3DModelCameraSet(obj->model[1], 1);
 
-    obj->model[2] = func_8000B108_main(0x1C0009, 0x229);
+    obj->model[2] = ModelRead3(0x1C0009, 0x229);
     for (i = 0; i < 3; i++) {
-        D_8010FEB0_chancetime[1][i] = func_80032694_main(HmfModelData[obj->model[2]].hmf, D_8010FEB0_chancetime[0][0],
+        D_8010FEB0_chancetime[1][i] = HmfAnimLink(HmfModelData[obj->model[2]].hmf, D_8010FEB0_chancetime[0][0],
                                                          0, D_8010FBD8_chancetime[i]);
-        func_80032FC0_main(D_8010FEB0_chancetime[1][i], 1, 1);
-        func_80032FF8_main(D_8010FEB0_chancetime[1][i], 0);
+        HmfAnimFlagSet(D_8010FEB0_chancetime[1][i], 1, 1);
+        HmfAnimBankSet(D_8010FEB0_chancetime[1][i], 0);
     }
-    func_8001C448_main(obj->model[2]);
-    func_8001C514_main(obj->model[2]);
-    func_8001C814_main(obj->model[2], 2, 0);
-    func_8001C8A8_main(obj->model[2], 1);
+    Hu3DModelRemakeStatic(obj->model[2]);
+    Hu3DModelDynamicFree(obj->model[2]);
+    Hu3DMotionAttrChange(obj->model[2], 2, 0);
+    Hu3DModelCameraSet(obj->model[2], 1);
 
-    obj->model[3] = func_8000B108_main(0x1C0009, 0x229);
+    obj->model[3] = ModelRead3(0x1C0009, 0x229);
     data = DataRead(0x1C0003);
     D_8010FEB0_chancetime[2][0] =
         HmfAnimCreate(HmfModelData[obj->model[3]].hmf, data, 0, D_8010FBD8_chancetime[0]);
-    func_80032FC0_main(D_8010FEB0_chancetime[2][0], 1, 1);
-    func_80032FF8_main(D_8010FEB0_chancetime[2][0], 0);
+    HmfAnimFlagSet(D_8010FEB0_chancetime[2][0], 1, 1);
+    HmfAnimBankSet(D_8010FEB0_chancetime[2][0], 0);
     HuMemMemoryFreePerm(data);
     for (i = 1; i < 3; i++) {
-        D_8010FEB0_chancetime[2][i] = func_80032694_main(HmfModelData[obj->model[3]].hmf, D_8010FEB0_chancetime[2][0],
+        D_8010FEB0_chancetime[2][i] = HmfAnimLink(HmfModelData[obj->model[3]].hmf, D_8010FEB0_chancetime[2][0],
                                                          0, D_8010FBD8_chancetime[i]);
-        func_80032FC0_main(D_8010FEB0_chancetime[2][i], 1, 1);
-        func_80032FF8_main(D_8010FEB0_chancetime[2][i], 0);
+        HmfAnimFlagSet(D_8010FEB0_chancetime[2][i], 1, 1);
+        HmfAnimBankSet(D_8010FEB0_chancetime[2][i], 0);
     }
-    func_8001C448_main(obj->model[3]);
-    func_8001C514_main(obj->model[3]);
-    func_8001C814_main(obj->model[3], 2, 0);
-    func_8001C8A8_main(obj->model[3], 1);
+    Hu3DModelRemakeStatic(obj->model[3]);
+    Hu3DModelDynamicFree(obj->model[3]);
+    Hu3DMotionAttrChange(obj->model[3], 2, 0);
+    Hu3DModelCameraSet(obj->model[3], 1);
 
-    D_8010FE92_chancetime = anim = func_8000B838_main(0x1C0000);
+    D_8010FE92_chancetime = anim = espFileLoad(0x1C0000);
     group = HuSprGrpCreate(1, 0);
     HuSprAttrSet(group, 0, 0x8000);
-    func_80055024_main(group, 0, anim, 0);
+    HuSprResSet(group, 0, anim, 0);
     D_8010FE9C_chancetime = sprite = HuSprGet(group, 0);
     D_8010FEA0_chancetime = sprite->unk_84->unk08;
     D_8010FEA4_chancetime = sprite->unk_84->unk0C;
     D_8010FEA8_chancetime.w = sprite->unk_84->unk14;
     D_8010FEA8_chancetime.h = sprite->unk_84->unk16;
-    D_8010FE90_chancetime = func_8001AC8C_main(0, func_8010C994_chancetime, 2);
-    func_8001C8A8_main(D_8010FE90_chancetime, 1);
+    D_8010FE90_chancetime = Hu3DHookFuncCreate(0, func_8010C994_chancetime, 2);
+    Hu3DModelCameraSet(D_8010FE90_chancetime, 1);
 
     data = DataRead(0x1C0007);
     for (i = 0; i < 3; i++) {
-        D_8010FE94_chancetime[i] = InitEspriteSlot(func_80055810_main(data), 0, 0);
-        func_8000BB94_main(D_8010FE94_chancetime[i]);
+        D_8010FE94_chancetime[i] = InitEspriteSlot(HuSprResRead(data), 0, 0);
+        espDispOff(D_8010FE94_chancetime[i]);
     }
     HuMemMemoryFreePerm(data);
-    anim = func_8000B838_main(0x1C0004);
+    anim = espFileLoad(0x1C0004);
     D_8010FE9A_chancetime = InitEspriteSlot(anim, 0, 0);
-    func_8000BB94_main(D_8010FE9A_chancetime);
+    espDispOff(D_8010FE9A_chancetime);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -274,19 +274,19 @@ void func_8010C610_chancetime(void) {
     Hu3DCam3DToScreen(0, &pos, &screen);
     D_8010FB84_chancetime.x = 74;
     D_8010FB84_chancetime.y = (s32)(screen.y - 120.0f + 25.0f);
-    func_8000BBD4_main(D_8010FE9A_chancetime, 161, D_8010FB84_chancetime.y + 46);
-    func_8000BBD4_main(D_8010FE94_chancetime[0], D_8010FB84_chancetime.x + 51, D_8010FB84_chancetime.y + 46);
-    func_8000BBD4_main(D_8010FE94_chancetime[1], D_8010FB84_chancetime.x + 124, D_8010FB84_chancetime.y + 46);
-    func_8000BBD4_main(D_8010FE94_chancetime[2], D_8010FB84_chancetime.x + 87, D_8010FB84_chancetime.y + 116);
+    espPosSet(D_8010FE9A_chancetime, 161, D_8010FB84_chancetime.y + 46);
+    espPosSet(D_8010FE94_chancetime[0], D_8010FB84_chancetime.x + 51, D_8010FB84_chancetime.y + 46);
+    espPosSet(D_8010FE94_chancetime[1], D_8010FB84_chancetime.x + 124, D_8010FB84_chancetime.y + 46);
+    espPosSet(D_8010FE94_chancetime[2], D_8010FB84_chancetime.x + 87, D_8010FB84_chancetime.y + 116);
 }
 
 void func_8010C870_chancetime(void) {
     D_8010FB84_chancetime.x = 74;
     D_8010FB84_chancetime.y = 25;
-    func_8000BBD4_main(D_8010FE9A_chancetime, 161, 71);
-    func_8000BBD4_main(D_8010FE94_chancetime[0], D_8010FB84_chancetime.x + 51, D_8010FB84_chancetime.y + 46);
-    func_8000BBD4_main(D_8010FE94_chancetime[1], D_8010FB84_chancetime.x + 124, D_8010FB84_chancetime.y + 46);
-    func_8000BBD4_main(D_8010FE94_chancetime[2], D_8010FB84_chancetime.x + 87, D_8010FB84_chancetime.y + 116);
+    espPosSet(D_8010FE9A_chancetime, 161, 71);
+    espPosSet(D_8010FE94_chancetime[0], D_8010FB84_chancetime.x + 51, D_8010FB84_chancetime.y + 46);
+    espPosSet(D_8010FE94_chancetime[1], D_8010FB84_chancetime.x + 124, D_8010FB84_chancetime.y + 46);
+    espPosSet(D_8010FE94_chancetime[2], D_8010FB84_chancetime.x + 87, D_8010FB84_chancetime.y + 116);
     if (func_8010872C_chancetime() == 1) {
         D_8010FB88_chancetime = 600.0f;
         D_8010FB8C_chancetime = 0.0f;
@@ -377,7 +377,7 @@ void func_8010C994_chancetime(Gfx **gfxPtr, s32 arg1, s32 arg2) {
     *gfxPtr = gfx;
 }
 
-void func_8003302C_main(s32, u8);
+void HmfAnimFrameSet(s32, u8);
 extern const s8 D_8010FC98_chancetime[][13];
 extern s16 D_8010FEB0_chancetime[][3];
 extern s8 D_801100D0_chancetime[];
@@ -423,7 +423,7 @@ void func_8010CF78_chancetime(s8 type) {
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            func_8003302C_main(D_8010FED0_chancetime[i].unk14[j], D_8010FED0_chancetime[i].item[2 - j]);
+            HmfAnimFrameSet(D_8010FED0_chancetime[i].unk14[j], D_8010FED0_chancetime[i].item[2 - j]);
         }
     }
 }
@@ -482,7 +482,7 @@ void func_8010D320_chancetime(omObjData *obj) {
             pos = reel->unk12;
             reel->unk10 = pos;
             for (j = 0; j < 3; j++) {
-                func_8003302C_main(reel->unk14[j], reel->item[pos]);
+                HmfAnimFrameSet(reel->unk14[j], reel->item[pos]);
                 next = pos - 1;
                 next = next < 0 ? reel->count + next : next;
                 pos = next;
@@ -533,7 +533,7 @@ void func_8010D6A4_chancetime(s8 index) {
             }
             D_8010FED0_chancetime[index].count = 3;
             for (i = 0; i < 3; i++) {
-                func_8003302C_main(D_8010FED0_chancetime[index].unk14[i], D_8010FED0_chancetime[index].item[2 - i]);
+                HmfAnimFrameSet(D_8010FED0_chancetime[index].unk14[i], D_8010FED0_chancetime[index].item[2 - i]);
             }
         }
     }
@@ -570,9 +570,9 @@ void func_8010DA24_chancetime(void) {
     D_8010FB80_chancetime = 1;
     D_8010FB81_chancetime = 0;
     for (i = 0; i < 3; i++) {
-        func_8000BB54_main(D_8010FE94_chancetime[i]);
+        espDispOn(D_8010FE94_chancetime[i]);
     }
-    func_8000BB54_main(D_8010FE94_chancetime[3]);
+    espDispOn(D_8010FE94_chancetime[3]);
     D_801100CC_chancetime = func_8010C610_chancetime;
 }
 
@@ -585,15 +585,15 @@ void func_8010DAB0_chancetime(void) {
     s8 i;
 
     for (i = 0; i < 3; i++) {
-        func_8001C258_main(obj->model[i + 1], 4, 4);
+        Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
     }
 }
 
 void func_8010DB1C_chancetime(s8 index) {
     omObjData *obj = D_801100C8_chancetime;
 
-    func_8000BB94_main(D_8010FE94_chancetime[index]);
-    func_8001C258_main(obj->model[index + 1], 4, 0);
+    espDispOff(D_8010FE94_chancetime[index]);
+    Hu3DModelAttrChange(obj->model[index + 1], 4, 0);
 }
 
 void func_8010DB78_chancetime(void) {
@@ -607,17 +607,17 @@ void func_8010DB98_chancetime(void) {
     D_8010FEC9_chancetime = 1;
 }
 
-s16 func_8000B0D4_main(s32, s32);
-s16 func_8000B838_main(s32);
-void func_8000BD94_main(u16, s32, s32);
-void func_8000BDDC_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
-s16 func_8000CED8_main(s32, s32);
-void func_8000CD00_main(s16, f32, f32, f32);
-void func_8000D018_main(s16, f32);
-void func_800138EC_main(s16, s32, s32);
-void func_8005FE54_main(s16, s16);
-void func_80061100_main(s16, s32);
+s16 ModelRead2(s32, s32);
+s16 espFileLoad(s32);
+void espAnimFrameSet(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
+void espScaleSet(u16, f32, f32);
+s16 HuParticleEmitterCreate(s32, s32);
+void HuParticleEmitterParamSet(s16, f32, f32, f32);
+void HuParticleEmitterWidthSet(s16, f32);
+void HuParticleFlagSet(s16, s32, s32);
+void HuWinPadMaskSet(s16, s16);
+void HuWinStyledPriSet(s16, s32);
 void func_8010DF68_chancetime(void);
 void func_8010DF70_chancetime(void);
 extern s16 D_800D10F2_main;
@@ -637,40 +637,40 @@ void func_8010DBB0_chancetime(void) {
     D_80110080_chancetime = obj;
     model = &HmfModelData[D_800D10F2_main];
     model->unk00 = (model->unk00 & 0xF9) | 3;
-    func_8001C8A8_main(D_800D10F2_main, 2);
-    sprite = func_8000B838_main(0x210026);
+    Hu3DModelCameraSet(D_800D10F2_main, 2);
+    sprite = espFileLoad(0x210026);
     for (i = 0; i < 20; i++) {
         D_80110028_chancetime[i] = InitEspriteSlot(sprite, 0, 1);
-        func_8000BCC8_main(D_80110028_chancetime[i], 0);
-        func_8000BB94_main(D_80110028_chancetime[i]);
-        func_8000BD94_main(D_80110028_chancetime[i], 0, 0);
-        func_8000BDDC_main(D_80110028_chancetime[i], 1);
-        func_8000BE5C_main(D_80110028_chancetime[i], 0.5f, 0.5f);
+        espPriSet(D_80110028_chancetime[i], 0);
+        espDispOff(D_80110028_chancetime[i]);
+        espAnimFrameSet(D_80110028_chancetime[i], 0, 0);
+        espAnimTypeSet(D_80110028_chancetime[i], 1);
+        espScaleSet(D_80110028_chancetime[i], 0.5f, 0.5f);
     }
-    obj->model[1] = func_8000B0D4_main(0x1301CC, 0x2B9);
+    obj->model[1] = ModelRead2(0x1301CC, 0x2B9);
     Hu3DModelScaleSet(obj->model[1], 0.5f, 0.5f, 0.5f);
-    func_8001C814_main(obj->model[1], 2, 2);
-    func_8001C8A8_main(obj->model[1], 4);
-    func_8001C258_main(obj->model[1], 4, 4);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
+    Hu3DModelCameraSet(obj->model[1], 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     for (i = 1; i < 10; i++) {
         obj->model[i + 1] = Hu3DModelLink(obj->model[1]);
         Hu3DModelScaleSet(obj->model[i + 1], 0.5f, 0.5f, 0.5f);
-        func_8001C8A8_main(obj->model[i + 1], 4);
-        func_8001C258_main(obj->model[i + 1], 4, 4);
-        func_8001C814_main(obj->model[i + 1], 2, 2);
+        Hu3DModelCameraSet(obj->model[i + 1], 4);
+        Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
+        Hu3DMotionAttrChange(obj->model[i + 1], 2, 2);
     }
     for (i = 0; i < 10; i++) {
-        D_80110010_chancetime[i] = func_8000CED8_main(0xB0004, 0x6A9);
-        func_8000CD00_main(D_80110010_chancetime[i], 4.0f, 20.0f, 4.0f);
-        func_8000D018_main(D_80110010_chancetime[i], 60.0f);
-        func_8001C8A8_main(D_80110010_chancetime[i], 4);
-        func_800138EC_main(D_80110010_chancetime[i], 1, 0);
-        func_8001C258_main(D_80110010_chancetime[i], 4, 4);
+        D_80110010_chancetime[i] = HuParticleEmitterCreate(0xB0004, 0x6A9);
+        HuParticleEmitterParamSet(D_80110010_chancetime[i], 4.0f, 20.0f, 4.0f);
+        HuParticleEmitterWidthSet(D_80110010_chancetime[i], 60.0f);
+        Hu3DModelCameraSet(D_80110010_chancetime[i], 4);
+        HuParticleFlagSet(D_80110010_chancetime[i], 1, 0);
+        Hu3DModelAttrChange(D_80110010_chancetime[i], 4, 4);
     }
-    D_80110004_chancetime = func_80060880_main(100, 160, 14);
-    func_80061100_main(D_80110004_chancetime, 5);
+    D_80110004_chancetime = HuWinStyledCreate(100, 160, 14);
+    HuWinStyledPriSet(D_80110004_chancetime, 5);
     if (!(GwPlayer[D_801100D0_chancetime[0]].stat & 1)) {
-        func_8005FE54_main(D_80110004_chancetime, 1 << GwPlayer[D_801100D0_chancetime[0]].pad);
+        HuWinPadMaskSet(D_80110004_chancetime, 1 << GwPlayer[D_801100D0_chancetime[0]].pad);
     }
     omPrcSetDestructor(0, func_8010DF68_chancetime);
     D_80110084_chancetime = func_8010DF70_chancetime;
@@ -695,27 +695,27 @@ void func_8010DF78_chancetime(s8 arg0) {
 void func_8010DFA4_chancetime(void) {
     s32 slot = D_80110008_chancetime;
 
-    func_8005D294_main(D_80110004_chancetime);
+    HuWinMesClear(D_80110004_chancetime);
     if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        func_8005B63C_main(D_80110004_chancetime, 2, 2);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
+        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
     func_80108B50_chancetime();
-    func_8005B43C_main(D_80110004_chancetime, D_8010FD5C_chancetime[slot], -1, -1);
-    func_80060C14_main(D_80110004_chancetime, 1);
-    while (func_8005E0C0_main(D_80110004_chancetime) != 0) {
+    HuWinMesSet(D_80110004_chancetime, D_8010FD5C_chancetime[slot], -1, -1);
+    HuWinStyledOpen(D_80110004_chancetime, 1);
+    while (HuWinStatGet(D_80110004_chancetime) != 0) {
         HuPrcVSleep();
     }
-    func_80060EA8_main(D_80110004_chancetime, 1);
+    HuWinStyledClose(D_80110004_chancetime, 1);
     func_80108A88_chancetime();
     if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        func_8005F904_main();
+        HuWinComKeyReset();
     }
     D_80110000_chancetime = slot;
     D_80110084_chancetime = func_8010E1E0_chancetime;
@@ -765,9 +765,9 @@ void func_8010E280_chancetime(omObjData *obj) {
     func_8010F984_chancetime(obj);
     HuPrcSleep(10);
     D_8010FAE4_chancetime = 1;
-    func_800F5E30_shared_board(players[0], players[1]);
+    MBStatusDuelMapInit(players[0], players[1]);
     func_800F7108_shared_board();
-    func_800F5F4C_shared_board(players[0], players[1]);
+    MBStatusDuelPlayerSet(players[0], players[1]);
     func_800F5F60_shared_board();
     func_800F5F7C_shared_board();
     HuPrcSleep(40);
@@ -911,16 +911,16 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                     break;
                 case 1:
                     if (isStar == 0) {
-                        func_8000BB54_main(D_80110028_chancetime[i]);
-                        func_8000BDDC_main(D_80110028_chancetime[i], 1);
-                        func_8000BD94_main(D_80110028_chancetime[i], 0, 0);
-                        func_8000BBD4_main(D_80110028_chancetime[i], 80, 74.0f - offsetY);
+                        espDispOn(D_80110028_chancetime[i]);
+                        espAnimTypeSet(D_80110028_chancetime[i], 1);
+                        espAnimFrameSet(D_80110028_chancetime[i], 0, 0);
+                        espPosSet(D_80110028_chancetime[i], 80, 74.0f - offsetY);
                     } else {
-                        func_8001C258_main(obj->model[i + 1], 4, 0);
-                        func_8001C258_main(D_80110010_chancetime[i], 4, 0);
-                        func_800138EC_main(D_80110010_chancetime[i], 1, 1);
+                        Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
+                        Hu3DModelAttrChange(D_80110010_chancetime[i], 4, 0);
+                        HuParticleFlagSet(D_80110010_chancetime[i], 1, 1);
                         Hu3DModelPosSet(obj->model[i + 1], -170.0f, 375.0f, 0.0f);
-                        func_8000CFA4_main(D_80110010_chancetime[i], -170.0f, 375.0f, 0.0f);
+                        HuParticleEmitterPosSet(D_80110010_chancetime[i], -170.0f, 375.0f, 0.0f);
                     }
                     D_8010FF60_chancetime[i].timer = 0;
                     D_8010FF60_chancetime[i].state = 3;
@@ -928,7 +928,7 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                 case 2:
                     D_8010FF60_chancetime[i].state = 0;
                     if (isStar == 0) {
-                        func_8000BB94_main(D_80110028_chancetime[i]);
+                        espDispOff(D_80110028_chancetime[i]);
                         gained += step;
                         value = gained + trade.coin[1];
                         if (value <= 999.0f) {
@@ -938,8 +938,8 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                         }
                         HuAudFXPlay(0x106);
                     } else {
-                        func_8001C258_main(obj->model[i + 1], 4, 4);
-                        func_800138EC_main(D_80110010_chancetime[i], 1, 0);
+                        Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
+                        HuParticleFlagSet(D_80110010_chancetime[i], 1, 0);
                         gained += step;
                         value = gained + trade.star[1];
                         if (value <= 99.0f) {
@@ -957,9 +957,9 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                         x = time * 8.5f;
                         wave = sindf(time * 9.0f);
                         y = wave * 32.0f;
-                        func_8000BBD4_main(D_80110028_chancetime[i], x + 80.0f, 74.0f - y - offsetY);
+                        espPosSet(D_80110028_chancetime[i], x + 80.0f, 74.0f - y - offsetY);
                         scale = wave * 0.5f + 0.5f;
-                        func_8000BE5C_main(D_80110028_chancetime[i], scale, scale);
+                        espScaleSet(D_80110028_chancetime[i], scale, scale);
                         D_8010FF60_chancetime[i].timer++;
                         if (time >= 20) {
                             D_8010FF60_chancetime[i].state = 2;
@@ -969,12 +969,12 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                         wave = sindf(time * 4.5f);
                         y = wave * 88.0f;
                         Hu3DModelPosSet(obj->model[i + 1], x + -170.0f, y + 375.0f, 0.0f);
-                        func_8000CFA4_main(D_80110010_chancetime[i], x + -170.0f, y + 375.0f, 0.0f);
+                        HuParticleEmitterPosSet(D_80110010_chancetime[i], x + -170.0f, y + 375.0f, 0.0f);
                         scale = wave * 0.5f + 0.5f;
                         Hu3DModelScaleSet(obj->model[i + 1], scale, scale, scale);
                         Hu3DModelRotSet(obj->model[i + 1], 0.0f, time * 15.0f, 0.0f);
                         scale = wave * 2.0f + 4.0f;
-                        func_8000CD00_main(D_80110010_chancetime[i], scale, 20.0f, scale);
+                        HuParticleEmitterParamSet(D_80110010_chancetime[i], scale, 20.0f, scale);
                         D_8010FF60_chancetime[i].timer++;
                         if (time >= 40) {
                             D_8010FF60_chancetime[i].state = 2;
@@ -1023,29 +1023,29 @@ void func_8010F1DC_chancetime(void) {
 }
 
 void func_8010F1F8_chancetime(void) {
-    func_8005D294_main(D_80110004_chancetime);
+    HuWinMesClear(D_80110004_chancetime);
     if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        func_8005B63C_main(D_80110004_chancetime, 2, 2);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
+        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
     func_80108B50_chancetime();
     func_8010BF48_chancetime();
     HuAudFXPlay(0x298);
-    func_8005B43C_main(D_80110004_chancetime, 0x1B00, -1, -1);
-    func_80060C14_main(D_80110004_chancetime, 1);
-    while (func_8005E0C0_main(D_80110004_chancetime) != 0) {
+    HuWinMesSet(D_80110004_chancetime, 0x1B00, -1, -1);
+    HuWinStyledOpen(D_80110004_chancetime, 1);
+    while (HuWinStatGet(D_80110004_chancetime) != 0) {
         HuPrcVSleep();
     }
-    func_80060EA8_main(D_80110004_chancetime, 1);
+    HuWinStyledClose(D_80110004_chancetime, 1);
     func_80108A88_chancetime();
     if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        func_8005F904_main();
+        HuWinComKeyReset();
     }
     D_80110084_chancetime = func_8010F42C_chancetime;
 }
@@ -1064,70 +1064,70 @@ void func_8010F44C_chancetime(s32 result, s32 total, s32 taken) {
     s32 mess;
 
     for (i = 0; i < 2; i++) {
-        func_8005B6BC_main(D_80110004_chancetime, D_8010FE1C_chancetime[D_801100DD_chancetime[i]], i);
+        HuWinInsertMesSet(D_80110004_chancetime, D_8010FE1C_chancetime[D_801100DD_chancetime[i]], i);
     }
     if (D_801100DF_chancetime < 5) {
         if (D_8010FDF8_chancetime[D_801100DF_chancetime] != 0) {
-            func_8005B6BC_main(D_80110004_chancetime, D_8010FDF8_chancetime[D_801100DF_chancetime], 2);
+            HuWinInsertMesSet(D_80110004_chancetime, D_8010FDF8_chancetime[D_801100DF_chancetime], 2);
         }
     } else {
         if (D_8010FDF8_chancetime[D_801100DF_chancetime] != 0) {
-            func_8005B6BC_main(D_80110004_chancetime, D_8010FDF8_chancetime[D_801100DF_chancetime], 3);
+            HuWinInsertMesSet(D_80110004_chancetime, D_8010FDF8_chancetime[D_801100DF_chancetime], 3);
         }
     }
-    func_8005D294_main(D_80110004_chancetime);
+    HuWinMesClear(D_80110004_chancetime);
     if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        func_8005B63C_main(D_80110004_chancetime, 2, 2);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
+        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
     func_80108B50_chancetime();
-    func_8005B43C_main(D_80110004_chancetime, D_8010FD8C_chancetime[result], -1, -1);
-    func_80060C14_main(D_80110004_chancetime, 1);
-    while (func_8005E0C0_main(D_80110004_chancetime) != 0) {
+    HuWinMesSet(D_80110004_chancetime, D_8010FD8C_chancetime[result], -1, -1);
+    HuWinStyledOpen(D_80110004_chancetime, 1);
+    while (HuWinStatGet(D_80110004_chancetime) != 0) {
         HuPrcVSleep();
     }
     if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        func_8005B63C_main(D_80110004_chancetime, 2, 2);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, func_800EDC40_shared_board());
+        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
     if (taken < total) {
         if (taken > 0) {
             mess = D_8010FDB0_chancetime[result];
             if (mess != 0) {
-                func_80060EA8_main(D_80110004_chancetime, 1);
-                func_8005B43C_main(D_80110004_chancetime, mess, -1, -1);
+                HuWinStyledClose(D_80110004_chancetime, 1);
+                HuWinMesSet(D_80110004_chancetime, mess, -1, -1);
                 HuAudFXPlay(0x29A);
-                func_80060C14_main(D_80110004_chancetime, 1);
-                while (func_8005E0C0_main(D_80110004_chancetime) != 0) {
+                HuWinStyledOpen(D_80110004_chancetime, 1);
+                while (HuWinStatGet(D_80110004_chancetime) != 0) {
                     HuPrcVSleep();
                 }
             }
         } else {
-            func_80060EA8_main(D_80110004_chancetime, 1);
-            func_8005B43C_main(D_80110004_chancetime, D_8010FDD4_chancetime[result], -1, -1);
+            HuWinStyledClose(D_80110004_chancetime, 1);
+            HuWinMesSet(D_80110004_chancetime, D_8010FDD4_chancetime[result], -1, -1);
             HuAudFXPlay(0x29A);
-            func_80060C14_main(D_80110004_chancetime, 1);
-            while (func_8005E0C0_main(D_80110004_chancetime) != 0) {
+            HuWinStyledOpen(D_80110004_chancetime, 1);
+            while (HuWinStatGet(D_80110004_chancetime) != 0) {
                 HuPrcVSleep();
             }
         }
     }
-    func_80060EA8_main(D_80110004_chancetime, 1);
+    HuWinStyledClose(D_80110004_chancetime, 1);
     func_80108A88_chancetime();
     if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        func_8005F904_main();
+        HuWinComKeyReset();
     }
     D_80110084_chancetime = func_8010E1E0_chancetime;
 }

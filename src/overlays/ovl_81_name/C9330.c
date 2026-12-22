@@ -38,28 +38,28 @@ void func_800E1560_name_81(NameScrollWork *work) {
     s16 size[2];
 
     if (arg0->mem != NULL) {
-        func_8006022C_main((u32)arg0->mem, 0);
+        HuWinInsertMesSizeSet((u32)arg0->mem, 0);
     }
 
-    func_80060394_main(1, size, (s32)D_80100F60_name_81[arg0->type]);
+    HuWinMesMaxSizeGet(1, size, (s32)D_80100F60_name_81[arg0->type]);
     if (arg0->unk02 == -1) {
-        arg0->winID = func_8005A968_main(0xA0 - size[0] / 2, arg0->unk04, size[0], size[1], 0, 0);
+        arg0->winID = HuWinCreate(0xA0 - size[0] / 2, arg0->unk04, size[0], size[1], 0, 0);
     } else {
-        arg0->winID = func_8005A968_main(arg0->unk02, arg0->unk04, size[0], size[1], 0, 4);
+        arg0->winID = HuWinCreate(arg0->unk02, arg0->unk04, size[0], size[1], 0, 4);
     }
 
     if (arg0->mem != NULL) {
-        func_8005B6BC_main(arg0->winID, (u32)arg0->mem, 0);
+        HuWinInsertMesSet(arg0->winID, (u32)arg0->mem, 0);
     }
-    func_8005BE30_main(arg0->winID, 5);
-    func_8005BEE0_main(arg0->winID, 0);
-    func_8005BDFC_main(arg0->winID, 0);
-    func_8005B63C_main(arg0->winID, 0, 0x20000);
-    func_8005B43C_main(arg0->winID, (s32)D_80100F60_name_81[arg0->type], -1, -1);
+    HuWinPriSet(arg0->winID, 5);
+    HuWinBGTPLvlSet(arg0->winID, 0);
+    HuWinMesSpeedSet(arg0->winID, 0);
+    HuWinAttrChange(arg0->winID, 0, 0x20000);
+    HuWinMesSet(arg0->winID, (s32)D_80100F60_name_81[arg0->type], -1, -1);
 }
 
 void func_800E1694_name_81(NameScrollWork *work) {
-    func_8005F364_main(work->offset);
+    HuWinKill(work->offset);
     work->offset = -1;
 }
 
@@ -117,7 +117,7 @@ void func_800E1854_name_81(s32 arg) {
         arg0->obj->data = NULL;
         omDelObj(arg0->obj);
         if (arg0->winID >= 0) {
-            func_8005F364_main(arg0->winID);
+            HuWinKill(arg0->winID);
             if (arg0->mem != NULL) {
                 HuMemMemoryFreeTemp(arg0->mem);
             }

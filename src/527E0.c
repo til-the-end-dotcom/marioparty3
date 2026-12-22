@@ -60,23 +60,23 @@ typedef struct {
     /* 0x0C */ UnkSndpEvent evt;
 } UnkSndpEventListItem;
 
-void func_80051DB4_main(UnkSndPlayer *, UnkSndpEvent *);
-void func_8005222C_main(ALEventQueue *evtq, void *state);
-s32 func_800522D4_main(s32 a, f32 b);
-s32 func_80078520_main(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc);
-void func_80078480_main(ALSynth *drvr, ALVoice *voice);
-void func_80078700_main(ALSynth *synth, ALVoice *v);
-void func_80078780_main(ALSynth *synth, ALVoice *v, ALWaveTable *table);
-void func_80078820_main(ALSynth *synth, ALVoice *v, f32 pitch);
-void func_800788B0_main(ALSynth *synth, ALVoice *v, s16 volume, ALMicroTime t);
-void func_80078970_main(ALSynth *synth, ALVoice *v, u8 fxmix);
-void func_80078A10_main(ALSynth *synth, ALVoice *v, u8 pan);
+void HuSndpHandleEvent(UnkSndPlayer *, UnkSndpEvent *);
+void HuSndpRemoveEvents(ALEventQueue *evtq, void *state);
+s32 HuSndpDivTime(s32 a, f32 b);
+s32 alSynAllocVoice(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc);
+void alSynFreeVoice(ALSynth *drvr, ALVoice *voice);
+void alSynStopVoice(ALSynth *synth, ALVoice *v);
+void alSynStartVoice(ALSynth *synth, ALVoice *v, ALWaveTable *table);
+void alSynSetPitch(ALSynth *synth, ALVoice *v, f32 pitch);
+void alSynSetVol(ALSynth *synth, ALVoice *v, s16 volume, ALMicroTime t);
+void alSynSetFXMix(ALSynth *synth, ALVoice *v, u8 fxmix);
+void alSynSetPan(ALSynth *synth, ALVoice *v, u8 pan);
 
-s32 func_80051D20_main(UnkSndPlayer *sndp);
-void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
+s32 HuSndpVoiceHandler(UnkSndPlayer *sndp);
+void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 
 // Allocate the sound states and event queue, and add the player to the synthesizer.
-void func_80051BE0_main(UnkSndPlayer *sndp, UnkSndpConfig *c) {
+void HuSndpNew(UnkSndPlayer *sndp, UnkSndpConfig *c) {
     u8 *ptr;
     UnkSndpEvent evt;
     u32 i;
@@ -84,28 +84,28 @@ void func_80051BE0_main(UnkSndPlayer *sndp, UnkSndpConfig *c) {
     sndp->maxSounds = c->maxSounds;
     sndp->target = -1;
     sndp->frameTime = 16000;
-    ptr = func_80077290_main(0, 0, c->heap, 1, c->maxSounds * sizeof(UnkSndState));
+    ptr = alHeapDBAlloc(0, 0, c->heap, 1, c->maxSounds * sizeof(UnkSndState));
     sndp->sndState = (UnkSndState *)ptr;
     for (i = 0; i < c->maxSounds; i++) {
         ((UnkSndState *)ptr)[i].sound = 0;
     }
 
-    ptr = func_80077290_main(0, 0, c->heap, 1, c->maxEvents * sizeof(UnkSndpEventListItem));
-    func_800757B0_main(&sndp->evtq, (ALEventListItem *)ptr, c->maxEvents);
+    ptr = alHeapDBAlloc(0, 0, c->heap, 1, c->maxEvents * sizeof(UnkSndpEventListItem));
+    alEvtqNew(&sndp->evtq, (ALEventListItem *)ptr, c->maxEvents);
 
     sndp->drvr = &alGlobals->drvr;
     sndp->node.next = NULL;
-    sndp->node.handler = (ALVoiceHandler)func_80051D20_main;
+    sndp->node.handler = (ALVoiceHandler)HuSndpVoiceHandler;
     sndp->node.clientData = sndp;
     alSynAddPlayer(sndp->drvr, &sndp->node);
 
     evt.type = 5;
     func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
-    sndp->nextDelta = func_8007582C_main(&sndp->evtq, (ALEvent *)&sndp->nextEvent);
+    sndp->nextDelta = alEvtqNextEvent(&sndp->evtq, (ALEvent *)&sndp->nextEvent);
 }
 
 // Player callback: handle all events that are due and return the time until the next one.
-s32 func_80051D20_main(UnkSndPlayer *sndp) {
+s32 HuSndpVoiceHandler(UnkSndPlayer *sndp) {
     UnkSndpEvent evt;
 
     do {
@@ -116,17 +116,17 @@ s32 func_80051D20_main(UnkSndPlayer *sndp) {
                 func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
                 break;
             default:
-                func_80051DB4_main(sndp, &sndp->nextEvent);
+                HuSndpHandleEvent(sndp, &sndp->nextEvent);
                 break;
         }
-        sndp->nextDelta = func_8007582C_main(&sndp->evtq, (ALEvent *)&sndp->nextEvent);
+        sndp->nextDelta = alEvtqNextEvent(&sndp->evtq, (ALEvent *)&sndp->nextEvent);
     } while (sndp->nextDelta == 0);
     sndp->curTime += sndp->nextDelta;
     return sndp->nextDelta;
 }
 
 // Carry out one sound event (play, stop, pan, volume, pitch, effect mix, decay, end).
-void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
+void HuSndpHandleEvent(UnkSndPlayer *sndp, UnkSndpEvent *event) {
     ALVoiceConfig vc;
     UnkSndpEvent evt;
     UnkSndState *state;
@@ -150,39 +150,39 @@ void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
             vc.fxBus = 0;
             vc.priority = state->priority;
             vc.unityPitch = 0;
-            func_80078520_main(sndp->drvr, &state->voice, &vc);
+            alSynAllocVoice(sndp->drvr, &state->voice, &vc);
             vol = sound->envelope->attackVolume * state->vol / AL_VOL_FULL;
             tmp = state->pan - AL_PAN_CENTER + sound->samplePan;
             tmp = MAX(tmp, 0);
             pan = MIN(tmp, 127);
             pitch = state->pitch;
             delta = sound->envelope->attackTime;
-            func_80078780_main(sndp->drvr, voice, sound->wavetable);
+            alSynStartVoice(sndp->drvr, voice, sound->wavetable);
             state->state = 1;
-            func_80078A10_main(sndp->drvr, voice, pan);
-            func_800788B0_main(sndp->drvr, voice, vol, delta);
-            func_80078820_main(sndp->drvr, voice, pitch);
-            func_80078970_main(sndp->drvr, voice, state->fxMix);
+            alSynSetPan(sndp->drvr, voice, pan);
+            alSynSetVol(sndp->drvr, voice, vol, delta);
+            alSynSetPitch(sndp->drvr, voice, pitch);
+            alSynSetFXMix(sndp->drvr, voice, state->fxMix);
             evt.type = AL_SNDP_DECAY_EVT;
             evt.state = state;
-            delta = func_800522D4_main(sound->envelope->attackTime, state->pitch);
+            delta = HuSndpDivTime(sound->envelope->attackTime, state->pitch);
             func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
             break;
         case AL_SNDP_STOP_EVT:
             if (state->state != 1 || sound == NULL) {
                 break;
             }
-            delta = func_800522D4_main(sound->envelope->releaseTime, state->pitch);
-            func_800788B0_main(sndp->drvr, &state->voice, 0, delta);
+            delta = HuSndpDivTime(sound->envelope->releaseTime, state->pitch);
+            alSynSetVol(sndp->drvr, &state->voice, 0, delta);
             if (delta != 0) {
                 evt.type = AL_SNDP_END_EVT;
                 evt.state = state;
                 func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
                 state->state = 2;
             } else {
-                func_80078700_main(sndp->drvr, &state->voice);
-                func_80078480_main(sndp->drvr, &state->voice);
-                func_8005222C_main(&sndp->evtq, state);
+                alSynStopVoice(sndp->drvr, &state->voice);
+                alSynFreeVoice(sndp->drvr, &state->voice);
+                HuSndpRemoveEvents(&sndp->evtq, state);
                 state->state = 0;
             }
             break;
@@ -192,7 +192,7 @@ void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
                 tmp = state->pan - AL_PAN_CENTER + sound->samplePan;
                 tmp = MAX(tmp, 0);
                 pan = MIN(tmp, 127);
-                func_80078A10_main(sndp->drvr, &state->voice, pan);
+                alSynSetPan(sndp->drvr, &state->voice, pan);
             }
             break;
         case AL_SNDP_PITCH_EVT:
@@ -201,43 +201,43 @@ void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
                 state->pitch = 0.0001f;
             }
             if (state->state == 1) {
-                func_80078820_main(sndp->drvr, &state->voice, state->pitch);
+                alSynSetPitch(sndp->drvr, &state->voice, state->pitch);
             }
             break;
         case AL_SNDP_FX_EVT:
             state->fxMix = event->data.fxMix;
             if (state->state == 1) {
-                func_80078970_main(sndp->drvr, &state->voice, state->fxMix);
+                alSynSetFXMix(sndp->drvr, &state->voice, state->fxMix);
             }
             break;
         case AL_SNDP_VOL_EVT:
             state->vol = event->data.vol;
             if (state->state == 1 && sound != NULL) {
                 decayVol = sound->envelope->decayVolume * state->vol / AL_VOL_FULL;
-                func_800788B0_main(sndp->drvr, &state->voice, decayVol, 1000);
+                alSynSetVol(sndp->drvr, &state->voice, decayVol, 1000);
             }
             break;
         case AL_SNDP_DECAY_EVT:
             if (sound->envelope->decayTime != -1) {
                 decayVol = sound->envelope->decayVolume * state->vol / AL_VOL_FULL;
-                delta = func_800522D4_main(sound->envelope->decayTime, state->pitch);
-                func_800788B0_main(sndp->drvr, &state->voice, decayVol, delta);
+                delta = HuSndpDivTime(sound->envelope->decayTime, state->pitch);
+                alSynSetVol(sndp->drvr, &state->voice, decayVol, delta);
                 evt.type = AL_SNDP_STOP_EVT;
                 evt.state = state;
                 func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
             }
             break;
         case AL_SNDP_END_EVT:
-            func_80078700_main(sndp->drvr, &state->voice);
-            func_80078480_main(sndp->drvr, &state->voice);
-            func_8005222C_main(&sndp->evtq, state);
+            alSynStopVoice(sndp->drvr, &state->voice);
+            alSynFreeVoice(sndp->drvr, &state->voice);
+            HuSndpRemoveEvents(&sndp->evtq, state);
             state->state = 0;
             break;
     }
 }
 
 // Drop every queued event that belongs to a sound state.
-void func_8005222C_main(ALEventQueue *evtq, void *state) {
+void HuSndpRemoveEvents(ALEventQueue *evtq, void *state) {
     ALLink *thisNode;
     ALLink *nextNode;
     UnkSndpEventListItem *thisItem;
@@ -263,7 +263,7 @@ void func_8005222C_main(ALEventQueue *evtq, void *state) {
 }
 
 // a / b, limited to the largest s32.
-s32 func_800522D4_main(s32 a, f32 b) {
+s32 HuSndpDivTime(s32 a, f32 b) {
     f64 d = (f32)a / b;
     s32 r;
 

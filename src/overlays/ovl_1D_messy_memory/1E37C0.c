@@ -49,7 +49,7 @@ typedef struct CoconutConkWork {
     /* 0x78 */ Vec unk_78;
 } CoconutConkWork; // sizeof 0x84
 
-omObjData *func_80045ED0_main(u32 arg0);
+omObjData *CharVoicePlay(u32 arg0);
 extern s16 D_80115D84_messy_memory[];
 extern s16 D_8011133C_messy_memory;
 extern s32 D_80110FC0_messy_memory[];
@@ -152,8 +152,8 @@ extern f32 D_80115D20_messy_memory[][2];
 extern u8 D_80115D76_messy_memory[];
 extern u8 D_80115D90_messy_memory[];
 extern u8 D_80115D9A_messy_memory;
-void func_8000BC88_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
+void espAttrReset(u16, s32);
+void espScaleSet(u16, f32, f32);
 void func_801063FC_messy_memory(omObjData *obj);
 extern u8 D_80115D80_messy_memory[];
 extern CoconutConkWork D_801134E8_messy_memory[];
@@ -166,7 +166,7 @@ void func_8010F3DC_messy_memory(omObjData *obj);
 void func_8010F19C_messy_memory(omObjData *obj);
 
 extern f32 D_80111234_messy_memory[][4];
-void func_80088800_main(f32 *, f32, f32, f32);
+void HuMtxTransF(f32 *, f32, f32, f32);
 void func_8010E654_messy_memory(omObjData *obj);
 
 extern HuSprite_Unk84_Struct *D_80111660_messy_memory[];
@@ -293,26 +293,26 @@ void func_80105B88_messy_memory(Gfx **gfxp) {
 void func_801060E0_messy_memory(omObjData *obj) {
     switch (D_80115D8C_messy_memory) {
         case 8:
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             break;
         case 12:
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             break;
     }
 }
 
 void func_80106140_messy_memory(omObjData *obj) {
-    obj->model[0] = func_8001AC8C_main(0, func_80105B88_messy_memory, 2);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C258_main(obj->model[0], 4, 4);
+    obj->model[0] = Hu3DHookFuncCreate(0, func_80105B88_messy_memory, 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->func = func_801060E0_messy_memory;
 }
 
 void func_801061AC_messy_memory(void) {
     omObjData *obj;
 
-    D_80111654_messy_memory = func_80055194_main(func_8000B838_main(0x3E0002));
-    D_801116D8_messy_memory = func_80055194_main(func_8000B838_main(0x3E0004));
+    D_80111654_messy_memory = HuSprResGet(espFileLoad(0x3E0002));
+    D_801116D8_messy_memory = HuSprResGet(espFileLoad(0x3E0004));
     obj = omAddObj(200, 1, 0, -1, func_80106140_messy_memory);
     obj->work[0] = 0;
     D_80111A9C_messy_memory = obj;
@@ -341,7 +341,7 @@ void func_8010622C_messy_memory(omObjData *obj) {
     switch (D_80115D8C_messy_memory) {
         case 4:
             if (obj->work[0] == 0) {
-                func_8000BC88_main(D_80111910_messy_memory[0].unk42, 0x4000);
+                espAttrReset(D_80111910_messy_memory[0].unk42, 0x4000);
             }
             break;
         case 5:
@@ -352,10 +352,10 @@ void func_8010622C_messy_memory(omObjData *obj) {
                     slot->unk04 = 1;
                 }
                 slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
                 if (slot->unk5C <= 0.01 || slot->unk60 <= 0.01) {
                     D_80115D9A_messy_memory = 5;
-                    func_8000BB94_main(slot->unk42);
+                    espDispOff(slot->unk42);
                 }
             }
             break;
@@ -364,9 +364,9 @@ void func_8010622C_messy_memory(omObjData *obj) {
                 scale = D_8011165C_messy_memory;
                 D_80111910_messy_memory->unk60 = scale;
                 D_80111910_messy_memory->unk5C = scale;
-                func_8000BE5C_main(D_80111910_messy_memory->unk42, D_80111910_messy_memory->unk5C, D_80111910_messy_memory->unk60);
-                func_8000BB54_main(D_80111910_messy_memory->unk42);
-                func_8000BC48_main(D_80111910_messy_memory->unk42, 0x4000);
+                espScaleSet(D_80111910_messy_memory->unk42, D_80111910_messy_memory->unk5C, D_80111910_messy_memory->unk60);
+                espDispOn(D_80111910_messy_memory->unk42);
+                espAttrSet(D_80111910_messy_memory->unk42, 0x4000);
                 if (D_80111910_messy_memory->unk5C >= 0.23f || D_80111910_messy_memory->unk60 >= 0.23f) {
                     D_80115D9A_messy_memory = 12;
                 }
@@ -375,7 +375,7 @@ void func_8010622C_messy_memory(omObjData *obj) {
     }
 }
 
-void func_8000BC48_main(u16, s32);
+void espAttrSet(u16, s32);
 void func_8010622C_messy_memory(omObjData *);
 
 void func_801063FC_messy_memory(omObjData *obj) {
@@ -384,20 +384,20 @@ void func_801063FC_messy_memory(omObjData *obj) {
     if (obj->work[0] == 0) {
         slot->x = 160.0f;
         slot->y = 120.0f;
-        slot->unk40 = func_8000B838_main(0x3E0000);
+        slot->unk40 = espFileLoad(0x3E0000);
         slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-        func_8000BC48_main(slot->unk42, 0x4000);
-        func_8000BBD4_main(slot->unk42, slot->x, slot->y);
-        func_8000BCC8_main(slot->unk42, 0x5555);
+        espAttrSet(slot->unk42, 0x4000);
+        espPosSet(slot->unk42, slot->x, slot->y);
+        espPriSet(slot->unk42, 0x5555);
     }
     if (obj->work[0] == 1) {
         slot->x = 160.0f;
         slot->y = 120.0f;
-        slot->unk40 = func_8000B838_main(0x3E0001);
+        slot->unk40 = espFileLoad(0x3E0001);
         slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-        func_8000BC48_main(slot->unk42, 0x4000);
-        func_8000BBD4_main(slot->unk42, slot->x, slot->y);
-        func_8000BCC8_main(slot->unk42, 0xFFFF);
+        espAttrSet(slot->unk42, 0x4000);
+        espPosSet(slot->unk42, slot->x, slot->y);
+        espPriSet(slot->unk42, 0xFFFF);
     }
     obj->func = func_8010622C_messy_memory;
 }
@@ -596,7 +596,7 @@ void func_80106C60_messy_memory(omObjData *obj) {
                                     if (cell->x - 7.0f <= cur->x && cur->x <= cell->x + 7.0f && cell->y - 15.0f <= cur->y && cur->y <= cell->y + 6.0f) {
                                         D_801116B0_messy_memory[k * 10 + j] = 1;
                                         D_80111640_messy_memory[obj->work[0]] = 1;
-                                        func_8004AC98_main(D_80111338_messy_memory, obj->work[0]);
+                                        HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
                                         D_80111670_messy_memory[pid] = 1;
                                         omVibrate(pid, 5, 0, 5);
                                     }
@@ -604,7 +604,7 @@ void func_80106C60_messy_memory(omObjData *obj) {
                                     if (cell->x - 7.0f <= cur->x && cur->x <= cell->x + 7.0f && cell->y - 7.0f <= cur->y && cur->y <= cell->y + 6.0f) {
                                         D_801116B0_messy_memory[k * 10 + j] = 1;
                                         D_80111640_messy_memory[obj->work[0]] = 1;
-                                        func_8004AC98_main(D_80111338_messy_memory, obj->work[0]);
+                                        HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
                                         D_80111670_messy_memory[pid] = 1;
                                         omVibrate(pid, 5, 0, 5);
                                     }
@@ -648,7 +648,7 @@ void func_80106C60_messy_memory(omObjData *obj) {
                                         cell->x = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
                                         cell->y = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
                                         D_80111640_messy_memory[obj->work[0]] = 0;
-                                        func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                                        HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                                         D_80111670_messy_memory[pid] = 0;
                                         omVibrate(pid, 2, 3, 10);
                                     }
@@ -662,7 +662,7 @@ void func_80106C60_messy_memory(omObjData *obj) {
                                         cell->x = D_80111044_messy_memory[k].x + D_80110FE0_messy_memory[pid].x;
                                         cell->y = D_80111044_messy_memory[k].y + D_80110FE0_messy_memory[pid].y;
                                         D_80111640_messy_memory[obj->work[0]] = 0;
-                                        func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                                        HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                                         D_80111670_messy_memory[pid] = 0;
                                         omVibrate(pid, 2, 3, 10);
                                     }
@@ -924,7 +924,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
                     D_80111640_messy_memory[obj->work[0]] = 1;
-                    func_8004AC98_main(D_80111338_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 1;
                     if (D_80111678_messy_memory[pid][cur->unk08] == 1) {
                         cur->unk06 = 2;
@@ -986,7 +986,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                                 cell->x = D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[pid].x;
                                 cell->y = D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[pid].y;
                                 D_80111640_messy_memory[obj->work[0]] = 0;
-                                func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                                HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                                 D_80111670_messy_memory[pid] = 0;
                             }
                         }
@@ -1023,7 +1023,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
                     D_80111640_messy_memory[obj->work[0]] = 0;
-                    func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 0;
                     cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
                     cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
@@ -1061,7 +1061,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
                     D_80111640_messy_memory[obj->work[0]] = 0;
-                    func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 0;
                     cell->x = D_80111044_messy_memory[cur->unk0C].x + D_80110FE0_messy_memory[pid].x;
                     cell->y = D_80111044_messy_memory[cur->unk0C].y + D_80110FE0_messy_memory[pid].y;
@@ -1084,7 +1084,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
                     D_80111640_messy_memory[obj->work[0]] = 1;
-                    func_8004AC98_main(D_80111338_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 1;
                     cur->unk1C = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
                     cur->unk20 = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
@@ -1112,7 +1112,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
                     D_80111640_messy_memory[obj->work[0]] = 1;
-                    func_8004AC98_main(D_80111338_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 1;
                     cur->unk14--;
                     cur->unk06 = 2;
@@ -1131,7 +1131,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
                     D_80111640_messy_memory[obj->work[0]] = 0;
-                    func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 0;
                     cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
                     cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
@@ -1154,7 +1154,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
                     D_80111640_messy_memory[obj->work[0]] = 1;
-                    func_8004AC98_main(D_80111338_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 1;
                     cur->unk14--;
                     cur->unk06 = 6;
@@ -1176,7 +1176,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
                     D_80111640_messy_memory[obj->work[0]] = 0;
-                    func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 0;
                     cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
                     cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
@@ -1201,7 +1201,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cell->x - 5.0f <= cur->x && cur->x <= cell->x + 5.0f && cell->y - 5.0f <= cur->y && cur->y <= cell->y + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 1;
                     D_80111640_messy_memory[obj->work[0]] = 1;
-                    func_8004AC98_main(D_80111338_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_80111338_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 1;
                     cur->unk06 = 10;
                 }
@@ -1229,7 +1229,7 @@ void func_80107C88_messy_memory(omObjData *obj, s32 player) {
                 if (cur->unk1C - 5.0f <= cur->x && cur->x <= cur->unk1C + 5.0f && cur->unk20 - 5.0f <= cur->y && cur->y <= cur->unk20 + 5.0f) {
                     D_801116B0_messy_memory[pid * 10 + cur->unk08] = 0;
                     D_80111640_messy_memory[obj->work[0]] = 0;
-                    func_8004AC98_main(D_8011133A_messy_memory, obj->work[0]);
+                    HuAudFXPlayPlayerChecked(D_8011133A_messy_memory, obj->work[0]);
                     D_80111670_messy_memory[pid] = 0;
                     cell->x = D_80111044_messy_memory[cur->unk0A].x + D_80110FE0_messy_memory[pid].x;
                     cell->y = D_80111044_messy_memory[cur->unk0A].y + D_80110FE0_messy_memory[pid].y;
@@ -1442,8 +1442,8 @@ void func_8010B32C_messy_memory(omObjData *obj) {
 
     slot = &D_80111700_messy_memory[obj->work[0]];
 
-    slot->unk40 = func_8000B838_main(D_801111EC_messy_memory[chr][0]);
-    D_80111660_messy_memory[obj->work[0]] = func_80055194_main(slot->unk40);
+    slot->unk40 = espFileLoad(D_801111EC_messy_memory[chr][0]);
+    D_80111660_messy_memory[obj->work[0]] = HuSprResGet(slot->unk40);
     for (i = 0; i < 4; i++) {
         if (obj->work[0] == i) {
             slot->x = D_80110FE0_messy_memory[obj->work[0]].x + 88.0f;
@@ -1454,7 +1454,7 @@ void func_8010B32C_messy_memory(omObjData *obj) {
     D_80115D72_messy_memory[obj->work[0]] = 0xFF;
     D_80111658_messy_memory[obj->work[0]] = 0;
     if (obj->work[0] == 3) {
-        func_8001C8A8_main(func_8001AC8C_main(0, func_80106800_messy_memory, 2), 1);
+        Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80106800_messy_memory, 2), 1);
     }
     obj->func = func_8010AD40_messy_memory;
 }
@@ -1502,14 +1502,14 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
     slot = &D_80113B18_messy_memory[obj->work[0]];
     switch (D_80115D8C_messy_memory) {
         case 5:
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
             break;
         case 6:
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             switch (slot->unk04) {
                 case 0:
-                    func_8001C5B4_main(obj->model[0], obj->motion[2]);
+                    Hu3DMotionCopy(obj->model[0], obj->motion[2]);
                     slot->unk04 = 1;
                     break;
                 case 1:
@@ -1521,22 +1521,22 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
                     if ((s16)obj->rot.y == 180) {
                         slot->unk04 = 2;
                         obj->rot.y = 180.0f;
-                        func_8001C5B4_main(obj->model[0], obj->motion[0]);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                     }
                     break;
                 case 2:
                     slot->unk08++;
                     if (slot->unk08 >= 5) {
                         slot->unk04 = 3;
-                        func_8001C5B4_main(obj->model[0], obj->motion[5]);
-                        func_8004ACE0_main(0x286, obj->work[0]);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[5]);
+                        CharFXPlayPlayer(0x286, obj->work[0]);
                     }
                     break;
                 case 3:
                     if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
                         slot->unk04 = 4;
-                        func_8001C5B4_main(obj->model[0], obj->motion[2]);
-                        func_8001C814_main(obj->model[0], 2, 2);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[2]);
+                        Hu3DMotionAttrChange(obj->model[0], 2, 2);
                     }
                     break;
                 case 4:
@@ -1563,7 +1563,7 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
                             D_80115D9A_messy_memory = 6;
                             for (i = 0; i < 4; i++) {
                                 s = &D_80113B18_messy_memory[i];
-                                func_8001C258_main(s->obj->model[0], 4, 4);
+                                Hu3DModelAttrChange(s->obj->model[0], 4, 4);
                             }
                         }
                     }
@@ -1603,7 +1603,7 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
             slot->unk04 = 0;
             break;
         case 14:
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             switch (slot->unk04) {
                 case 0:
                     obj->trans.x += D_80111298_messy_memory[player].x;
@@ -1611,7 +1611,7 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
                         if (D_80115D84_messy_memory[obj->work[0]] != -1) {
                             HuAudFXStop(D_80115D84_messy_memory[obj->work[0]]);
                         }
-                        D_80115D84_messy_memory[obj->work[0]] = func_8004ACE0_main(D_8011133C_messy_memory, obj->work[0]);
+                        D_80115D84_messy_memory[obj->work[0]] = CharFXPlayPlayer(D_8011133C_messy_memory, obj->work[0]);
                         slot->unk06 = 0;
                     } else {
                         slot->unk06++;
@@ -1619,7 +1619,7 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
                     if (abs((s32)obj->trans.x) <= abs((s32)D_80111298_messy_memory[player].y)) {
                         obj->trans.x = D_80111298_messy_memory[player].y;
                         slot->unk04 = 1;
-                        func_8001C5B4_main(obj->model[0], obj->motion[1]);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                     }
                     break;
                 case 1:
@@ -1630,7 +1630,7 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
                     }
                     if ((s16)obj->rot.y == 0) {
                         slot->unk04 = 2;
-                        func_8001C5B4_main(obj->model[0], obj->motion[0]);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                         if (player == 3) {
                             D_80115D9A_messy_memory = 14;
                         }
@@ -1642,34 +1642,34 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
             if (D_80115D8E_messy_memory >= 0 && slot->unk04 == 2) {
                 if (D_8011163B_messy_memory == 0) {
                     if (player == D_80111630_messy_memory[0]) {
-                        func_8001C5B4_main(obj->model[0], obj->motion[3]);
-                        func_80045ED0_main((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[3]);
+                        CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     } else {
-                        func_8001C5B4_main(obj->model[0], obj->motion[4]);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                     }
                 }
                 if (D_8011163B_messy_memory == 1) {
                     if (player == D_80111630_messy_memory[0] || player == D_80111630_messy_memory[1]) {
-                        func_8001C5B4_main(obj->model[0], obj->motion[3]);
-                        func_80045ED0_main((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[3]);
+                        CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     } else {
-                        func_8001C5B4_main(obj->model[0], obj->motion[4]);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                     }
                 }
                 if (D_8011163B_messy_memory == 2) {
                     if (player == D_80111630_messy_memory[0] || player == D_80111630_messy_memory[1] || player == D_80111630_messy_memory[2]) {
-                        func_8001C5B4_main(obj->model[0], obj->motion[3]);
-                        func_80045ED0_main((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[3]);
+                        CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     } else {
-                        func_8001C5B4_main(obj->model[0], obj->motion[4]);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                     }
                 }
                 if (D_8011163B_messy_memory == 3) {
-                    func_8001C5B4_main(obj->model[0], obj->motion[3]);
-                    func_80045ED0_main((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                    Hu3DMotionCopy(obj->model[0], obj->motion[3]);
+                    CharVoicePlay((D_80110FC0_messy_memory[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                 }
                 if (D_8011163B_messy_memory == 4) {
-                    func_8001C5B4_main(obj->model[0], obj->motion[4]);
+                    Hu3DMotionCopy(obj->model[0], obj->motion[4]);
                 }
                 slot->unk04 = 3;
             }
@@ -1684,30 +1684,30 @@ void func_8010B5C8_messy_memory(omObjData *obj) {
 
 extern s32 D_800A178C_main[][6];
 extern Vec2f D_8011129C_messy_memory[];
-void func_80088800_main(f32 *, f32, f32, f32);
+void HuMtxTransF(f32 *, f32, f32, f32);
 
 void func_8010C03C_messy_memory(omObjData *obj) {
     s32 player = obj->work[0];
     u16 pos = obj->work[0];
     s8 chr = GwPlayer[player].chr;
 
-    obj->model[0] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2A9);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    obj->model[1] = func_8000B0A0_main(0, 0x14C9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 15.0f, 0.0f);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 2));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x36));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 0x7A));
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C6A8_main(obj->model[0], 0.0f);
-    func_8001C814_main(obj->model[0], 2, 2);
+    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2A9);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    obj->model[1] = ModelRead(0, 0x14C9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 15.0f, 0.0f);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 2));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0x36));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 0x7A));
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     switch (pos) {
         case 0:
         case 1:
@@ -1729,10 +1729,10 @@ void func_8010C03C_messy_memory(omObjData *obj) {
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C258_main(obj->model[1], 4, 4);
-    func_8001C8A8_main(obj->model[0], 1);
-    func_8001C8A8_main(obj->model[1], 1);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    Hu3DModelCameraSet(obj->model[0], 1);
+    Hu3DModelCameraSet(obj->model[1], 1);
     obj->func = func_8010B5C8_messy_memory;
 }
 
@@ -1805,8 +1805,8 @@ void func_8010C478_messy_memory(omObjData *obj) {
                 break;
             }
             if (obj->work[1] == 4) {
-                func_8000BCC8_main(slot->unk42, 0x1111);
-                func_8000BBD4_main(slot->unk42, slot->x, slot->y);
+                espPriSet(slot->unk42, 0x1111);
+                espPosSet(slot->unk42, slot->x, slot->y);
             }
             for (i = 0; i < 10; i++) {
                 u8 j;
@@ -1822,19 +1822,19 @@ void func_8010C478_messy_memory(omObjData *obj) {
             break;
         case 4:
             if (obj->work[1] == 4) {
-                func_8000BC88_main(slot->unk42, 0x4000);
+                espAttrReset(slot->unk42, 0x4000);
             }
             if (obj->work[1] < 4) {
                 for (i = 0; i < 20; i++) {
                     if (D_801116E0_messy_memory[i] == obj->work[0]) {
                         slot->x = D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x;
                         slot->y = D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y;
-                        func_8000BBD4_main(slot->unk42, slot->x, slot->y);
-                        func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+                        espPosSet(slot->unk42, slot->x, slot->y);
+                        espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
                         if (i < 15) {
-                            func_8000BCC8_main(slot->unk42, 0xDDDD);
+                            espPriSet(slot->unk42, 0xDDDD);
                         } else {
-                            func_8000BCC8_main(slot->unk42, 0xBBBB);
+                            espPriSet(slot->unk42, 0xBBBB);
                         }
                     }
                 }
@@ -1855,11 +1855,11 @@ void func_8010C478_messy_memory(omObjData *obj) {
                 }
                 slot->x += D_80115D20_messy_memory[obj->work[0]][0];
                 slot->y += D_80115D20_messy_memory[obj->work[0]][1];
-                func_8000BBD4_main(slot->unk42, slot->x, slot->y);
+                espPosSet(slot->unk42, slot->x, slot->y);
                 slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
                 if (slot->unk5C <= 0.01 || slot->unk60 <= 0.01) {
-                    func_8000BB94_main(slot->unk42);
+                    espDispOff(slot->unk42);
                     for (i = 0; i < 10; i++) {
                         if (obj->work[0] == D_801116A4_messy_memory[i]) {
                             slot->x = D_80110FF4_messy_memory[i].x;
@@ -1881,10 +1881,10 @@ void func_8010C478_messy_memory(omObjData *obj) {
             if (obj->work[1] < 4) {
                 switch (D_801116B0_messy_memory[obj->work[1] * 10 + obj->work[0]]) {
                     case 0:
-                        func_8000BCC8_main(slot->unk42, 0xDDDD);
+                        espPriSet(slot->unk42, 0xDDDD);
                         for (i = 15; i < 21; i++) {
                             if (slot->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && slot->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
-                                func_8000BCC8_main(slot->unk42, 0xBBBB);
+                                espPriSet(slot->unk42, 0xBBBB);
                             }
                         }
                         break;
@@ -1892,11 +1892,11 @@ void func_8010C478_messy_memory(omObjData *obj) {
                         src = &D_80111700_messy_memory[obj->work[1]];
                         slot->x = src->x;
                         slot->y = src->y;
-                        func_8000BCC8_main(slot->unk42, 0xAAAA);
+                        espPriSet(slot->unk42, 0xAAAA);
                         break;
                 }
-                func_8000BBD4_main(slot->unk42, slot->x, slot->y);
-                func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+                espPosSet(slot->unk42, slot->x, slot->y);
+                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
             }
             break;
         case 10:
@@ -1914,7 +1914,7 @@ void func_8010C478_messy_memory(omObjData *obj) {
                         }
                         slot->x = D_80110FE0_messy_memory[obj->work[1]].x + D_80111094_messy_memory[slot->unk06].x;
                         slot->y = D_80110FE0_messy_memory[obj->work[1]].y + D_80111094_messy_memory[slot->unk06].y;
-                        func_8000BCC8_main(other->unk42, 0xABBB);
+                        espPriSet(other->unk42, 0xABBB);
                     }
                     if (slot->y < D_80110FE0_messy_memory[obj->work[1]].y + 93.0f) {
                         if (slot->x <= D_80110FE0_messy_memory[obj->work[1]].x + 80.0f && slot->unk08 == 0) {
@@ -1928,13 +1928,13 @@ void func_8010C478_messy_memory(omObjData *obj) {
                         slot->unk1C += 0.5f;
                         slot->x += slot->unk18;
                         slot->y += slot->unk1C;
-                        func_8000BCC8_main(slot->unk42, 0xCDDD);
-                        func_8000BCC8_main(other->unk42, 0xCDEE);
+                        espPriSet(slot->unk42, 0xCDDD);
+                        espPriSet(other->unk42, 0xCDEE);
                     }
                     if (D_80110FE0_messy_memory[obj->work[1]].y + 93.0f <= slot->y) {
                         D_801116B0_messy_memory[obj->work[1] * 10 + obj->work[0]] = 0;
-                        func_8000BB54_main(other->unk42);
-                        func_8000BBD4_main(other->unk42, slot->x, slot->y + 1.0f);
+                        espDispOn(other->unk42);
+                        espPosSet(other->unk42, slot->x, slot->y + 1.0f);
                     }
                 }
                 found = 0;
@@ -1946,7 +1946,7 @@ void func_8010C478_messy_memory(omObjData *obj) {
                 if (found == 0) {
                     D_80115D9A_messy_memory = 10;
                 }
-                func_8000BBD4_main(slot->unk42, slot->x, slot->y);
+                espPosSet(slot->unk42, slot->x, slot->y);
             }
             break;
         case 11:
@@ -1961,28 +1961,28 @@ void func_8010C478_messy_memory(omObjData *obj) {
                 slot = &D_80111700_messy_memory[idx];
                 slot->x += D_80115D20_messy_memory[obj->work[0]][0];
                 slot->y += D_80115D20_messy_memory[obj->work[0]][1];
-                func_8000BBD4_main(slot->unk42, slot->x, slot->y);
+                espPosSet(slot->unk42, slot->x, slot->y);
                 slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
-                func_8000BB54_main(slot->unk42);
+                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
+                espDispOn(slot->unk42);
             }
             break;
         case 13:
             if (obj->work[1] < 4) {
                 if (slot->y < D_80110FE0_messy_memory[obj->work[1]].y + 80.0f) {
-                    func_8000BCC8_main(slot->unk42, 0xDDDD);
+                    espPriSet(slot->unk42, 0xDDDD);
                     if (D_801116A4_messy_memory[D_8011163A_messy_memory] == obj->work[0]) {
                         for (i = 0; i < 10; i++) {
                             if (slot->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && slot->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
                                 D_801116E0_messy_memory[i] = obj->work[0];
                                 if (D_801116A4_messy_memory[i] == D_801116E0_messy_memory[i]) {
-                                    func_8000BCC8_main(slot->unk42, 0x1111);
+                                    espPriSet(slot->unk42, 0x1111);
                                     if (slot->unk04 == 0) {
                                         D_80115D76_messy_memory[obj->work[1]]++;
                                         slot->unk04 = 1;
                                     }
                                     slot->unk5C = slot->unk60 = D_801116A0_messy_memory;
-                                    func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+                                    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
                                 }
                             }
                         }
@@ -1990,11 +1990,11 @@ void func_8010C478_messy_memory(omObjData *obj) {
                 }
             }
             if (obj->work[1] == 4) {
-                func_8000BCC8_main(slot->unk42, 0x3333);
+                espPriSet(slot->unk42, 0x3333);
                 if (D_801116A4_messy_memory[D_8011163A_messy_memory] == obj->work[0]) {
-                    func_8000BCC8_main(slot->unk42, 0x1111);
+                    espPriSet(slot->unk42, 0x1111);
                     slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                    func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+                    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
                 }
             }
             break;
@@ -2022,7 +2022,7 @@ void func_8010D55C_messy_memory(omObjData *obj) {
     if (obj->work[1] == 0) {
         for (i = 0; i < 10; i++) {
             if (obj->work[0] == i) {
-                D_80111608_messy_memory[i] = func_8000B838_main((&D_80111148_messy_memory[i])->file);
+                D_80111608_messy_memory[i] = espFileLoad((&D_80111148_messy_memory[i])->file);
             }
         }
     }
@@ -2035,7 +2035,7 @@ void func_8010D55C_messy_memory(omObjData *obj) {
     } else {
         for (i = 0; i < 10; i++) {
             if (obj->work[0] == i) {
-                slot->unk40 = func_8000B838_main((&D_80111198_messy_memory[i])->file);
+                slot->unk40 = espFileLoad((&D_80111198_messy_memory[i])->file);
                 slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
             }
         }
@@ -2061,12 +2061,12 @@ void func_8010D55C_messy_memory(omObjData *obj) {
         }
     }
     slot->unk60 = slot->unk5C = 1.0f;
-    func_8000BC48_main(slot->unk42, 0x5008);
-    func_8000BBD4_main(slot->unk42, slot->x, slot->y);
-    func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
-    func_8000BCC8_main(slot->unk42, 0xDDDD);
+    espAttrSet(slot->unk42, 0x5008);
+    espPosSet(slot->unk42, slot->x, slot->y);
+    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
+    espPriSet(slot->unk42, 0xDDDD);
     if (obj->work[1] == 4) {
-        func_8000BCC8_main(slot->unk42, 0x3333);
+        espPriSet(slot->unk42, 0x3333);
     }
     obj->func = func_8010C478_messy_memory;
 }
@@ -2097,8 +2097,8 @@ void func_8010D910_messy_memory(void) {
     }
 }
 
-void func_8000BC88_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
+void espAttrReset(u16, s32);
+void espScaleSet(u16, f32, f32);
 
 void func_8010DA64_messy_memory(omObjData *obj) {
     MessyMemoryObjSlot *slot;
@@ -2114,12 +2114,12 @@ void func_8010DA64_messy_memory(omObjData *obj) {
                     if (cell->x == D_80110FF4_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80110FF4_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        func_8000BB54_main(slot->unk42);
-                        func_8000BBD4_main(slot->unk42, slot->x, slot->y + 2.0f);
+                        espDispOn(slot->unk42);
+                        espPosSet(slot->unk42, slot->x, slot->y + 2.0f);
                         if (i < 15) {
-                            func_8000BCC8_main(slot->unk42, 0x4444);
+                            espPriSet(slot->unk42, 0x4444);
                         } else {
-                            func_8000BCC8_main(slot->unk42, 0x2222);
+                            espPriSet(slot->unk42, 0x2222);
                         }
                     }
                 }
@@ -2127,7 +2127,7 @@ void func_8010DA64_messy_memory(omObjData *obj) {
             break;
         case 4:
             if (obj->work[1] == 4) {
-                func_8000BC88_main(slot->unk42, 0x4000);
+                espAttrReset(slot->unk42, 0x4000);
             }
             break;
         case 5:
@@ -2140,11 +2140,11 @@ void func_8010DA64_messy_memory(omObjData *obj) {
                 }
                 slot->x += D_80115D20_messy_memory[obj->work[0]][0];
                 slot->y += D_80115D20_messy_memory[obj->work[0]][1];
-                func_8000BBD4_main(slot->unk42, slot->x, slot->y + 2.0f);
+                espPosSet(slot->unk42, slot->x, slot->y + 2.0f);
                 slot->unk5C = slot->unk60 = D_8011165C_messy_memory;
-                func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+                espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
                 if (slot->unk5C <= 0.01 || slot->unk60 <= 0.01) {
-                    func_8000BB94_main(slot->unk42);
+                    espDispOff(slot->unk42);
                 }
             }
             if (obj->work[1] < 4) {
@@ -2152,13 +2152,13 @@ void func_8010DA64_messy_memory(omObjData *obj) {
                     if (cell->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        func_8000BB54_main(slot->unk42);
-                        func_8000BBD4_main(slot->unk42, slot->x, slot->y + 1.0f);
-                        func_8000BB54_main(slot->unk42);
+                        espDispOn(slot->unk42);
+                        espPosSet(slot->unk42, slot->x, slot->y + 1.0f);
+                        espDispOn(slot->unk42);
                         if (i < 15) {
-                            func_8000BCC8_main(slot->unk42, 0xEEEE);
+                            espPriSet(slot->unk42, 0xEEEE);
                         } else {
-                            func_8000BCC8_main(slot->unk42, 0xCCCC);
+                            espPriSet(slot->unk42, 0xCCCC);
                         }
                     }
                 }
@@ -2170,13 +2170,13 @@ void func_8010DA64_messy_memory(omObjData *obj) {
                     if (cell->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        func_8000BB54_main(slot->unk42);
-                        func_8000BBD4_main(slot->unk42, slot->x, slot->y + 1.0f);
-                        func_8000BB54_main(slot->unk42);
+                        espDispOn(slot->unk42);
+                        espPosSet(slot->unk42, slot->x, slot->y + 1.0f);
+                        espDispOn(slot->unk42);
                         if (i < 15) {
-                            func_8000BCC8_main(slot->unk42, 0xEEEE);
+                            espPriSet(slot->unk42, 0xEEEE);
                         } else {
-                            func_8000BCC8_main(slot->unk42, 0xCCCC);
+                            espPriSet(slot->unk42, 0xCCCC);
                         }
                     }
                 }
@@ -2190,23 +2190,23 @@ void func_8010DA64_messy_memory(omObjData *obj) {
                     if (cell->x == D_80111044_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && cell->y == D_80111044_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
                         slot->x = cell->x;
                         slot->y = cell->y;
-                        func_8000BB54_main(slot->unk42);
-                        func_8000BBD4_main(slot->unk42, slot->x, slot->y + 1.0f);
+                        espDispOn(slot->unk42);
+                        espPosSet(slot->unk42, slot->x, slot->y + 1.0f);
                         if (i < 15) {
-                            func_8000BCC8_main(slot->unk42, 0xEEEE);
+                            espPriSet(slot->unk42, 0xEEEE);
                         } else {
-                            func_8000BCC8_main(slot->unk42, 0xCCCC);
+                            espPriSet(slot->unk42, 0xCCCC);
                         }
                     }
                 }
                 if (D_801116B0_messy_memory[obj->work[1] * 10 + obj->work[0]] == 1) {
-                    func_8000BB94_main(slot->unk42);
+                    espDispOff(slot->unk42);
                 }
             }
             break;
         case 12:
             if (obj->work[1] < 4) {
-                func_8000BCC8_main(slot->unk42, 0xEEEE);
+                espPriSet(slot->unk42, 0xEEEE);
             }
             break;
     }
@@ -2220,7 +2220,7 @@ void func_8010E29C_messy_memory(omObjData *obj) {
     s16 i;
 
     if (obj->work[0] == 0 && obj->work[1] == 0) {
-        D_80111634_messy_memory = func_8000B838_main(0x3E0003);
+        D_80111634_messy_memory = espFileLoad(0x3E0003);
     }
     slot->unk42 = InitEspriteSlot(D_80111634_messy_memory, 0, 0);
     if (obj->work[1] == 4) {
@@ -2228,21 +2228,21 @@ void func_8010E29C_messy_memory(omObjData *obj) {
     } else {
         slot->unk60 = slot->unk5C = 0.5f;
     }
-    func_8000BB94_main(slot->unk42);
-    func_8000BCC8_main(slot->unk42, 0xEEEE);
+    espDispOff(slot->unk42);
+    espPriSet(slot->unk42, 0xEEEE);
     if (obj->work[1] == 4) {
         for (i = 0; i < 21; i++) {
             if (card->x == D_80110FF4_messy_memory[i].x + D_80110FE0_messy_memory[obj->work[1]].x && card->y == D_80110FF4_messy_memory[i].y + D_80110FE0_messy_memory[obj->work[1]].y) {
                 slot->x = card->x;
                 slot->y = card->y;
-                func_8000BCC8_main(slot->unk42, 0x4444);
-                func_8000BB54_main(slot->unk42);
-                func_8000BBD4_main(slot->unk42, slot->x, slot->y + 2.0f);
+                espPriSet(slot->unk42, 0x4444);
+                espDispOn(slot->unk42);
+                espPosSet(slot->unk42, slot->x, slot->y + 2.0f);
             }
         }
     }
-    func_8000BC48_main(slot->unk42, 0x5000);
-    func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
+    espAttrSet(slot->unk42, 0x5000);
+    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
     obj->func = func_8010DA64_messy_memory;
 }
 
@@ -2281,7 +2281,7 @@ void func_8010E654_messy_memory(omObjData *obj) {
             if (obj->work[0] == 0) {
                 if (slot->unk_06 == 48) {
                     HuAudFXPlay(0x3F0);
-                    func_8004AAD0_main(HuAudFXPlay(0x298), 0x73);
+                    HuAudFXVolSet(HuAudFXPlay(0x298), 0x73);
                     HuAudSeqPlay(0x4F);
                 }
                 if (slot->unk_06 < 50) {
@@ -2299,21 +2299,21 @@ void func_8010E654_messy_memory(omObjData *obj) {
                         obj->work[1] = 1;
                         D_80111650_messy_memory = 1;
                         if ((obj->work[0] == 4) | (obj->work[0] == 6)) {
-                            func_8001C5B4_main(obj->model[0], base->motion[3]);
+                            Hu3DMotionCopy(obj->model[0], base->motion[3]);
                         } else {
-                            func_8001C5B4_main(obj->model[0], base->motion[4]);
+                            Hu3DMotionCopy(obj->model[0], base->motion[4]);
                             if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
-                                func_8004AAD0_main(HuAudFXPlay(0x3EE), 0x73);
+                                HuAudFXVolSet(HuAudFXPlay(0x3EE), 0x73);
                             }
                         }
-                        func_8001C814_main(obj->model[0], 2, 2);
-                        func_8001C6A8_main(obj->model[0], 0.0f);
+                        Hu3DMotionAttrChange(obj->model[0], 2, 2);
+                        Hu3DMotionTimeSet(obj->model[0], 0.0f);
                     }
                     break;
                 case 1:
                     if ((obj->work[0] != 4) & (obj->work[0] != 6)) {
                         if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
-                            func_8004AAD0_main(HuAudFXPlay(0x3EE), 0x73);
+                            HuAudFXVolSet(HuAudFXPlay(0x3EE), 0x73);
                         }
                     }
                     slot->unk_04++;
@@ -2337,12 +2337,12 @@ void func_8010E654_messy_memory(omObjData *obj) {
                     break;
                 case 2:
                     obj->rot.y = func_801059BC_messy_memory(obj->rot.y, 180.0f);
-                    func_8001C5B4_main(obj->model[0], base->motion[2]);
-                    func_8001C814_main(obj->model[0], 2, 2);
-                    func_8001C6A8_main(obj->model[0], 0.0f);
+                    Hu3DMotionCopy(obj->model[0], base->motion[2]);
+                    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+                    Hu3DMotionTimeSet(obj->model[0], 0.0f);
                     if (obj->work[0] == 2) {
                         D_80111675_messy_memory = 2;
-                        func_8004AAD0_main(HuAudFXPlay(0x298), 0x73);
+                        HuAudFXVolSet(HuAudFXPlay(0x298), 0x73);
                     }
                     obj->work[1] = 3;
                     break;
@@ -2356,11 +2356,11 @@ void func_8010E654_messy_memory(omObjData *obj) {
                         }
                     }
                     if (obj->work[0] == 3 && obj->trans.z == -50.0f) {
-                        func_8004AAD0_main(HuAudFXPlay(0x29B), 0x73);
+                        HuAudFXVolSet(HuAudFXPlay(0x29B), 0x73);
                     }
                     break;
                 case 4:
-                    func_8001C258_main(obj->model[0], 4, 4);
+                    Hu3DModelAttrChange(obj->model[0], 4, 4);
                     break;
             }
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -2375,24 +2375,24 @@ void func_8010EBB0_messy_memory(omObjData *obj) {
     u8 i;
 
     if (no == 0) {
-        obj->model[0] = func_8000B108_main(0xA0000, 0xB9);
+        obj->model[0] = ModelRead3(0xA0000, 0xB9);
         D_8011163C_messy_memory = obj->model[0];
-        func_8000B460_main(obj, 0, 0xA0001);
-        func_8000B460_main(obj, 1, 0xA0002);
-        func_8000B460_main(obj, 2, 0xA0006);
-        func_8000B460_main(obj, 3, 0xA0007);
-        func_8000B460_main(obj, 4, 0xA0009);
+        MotionRead(obj, 0, 0xA0001);
+        MotionRead(obj, 1, 0xA0002);
+        MotionRead(obj, 2, 0xA0006);
+        MotionRead(obj, 3, 0xA0007);
+        MotionRead(obj, 4, 0xA0009);
     } else {
         obj->model[0] = Hu3DModelLink(D_8011163C_messy_memory);
     }
-    obj->model[1] = func_8000B0A0_main(0, 0xA9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 15.0f, 0.0f);
-    func_8001C5B4_main(obj->model[0], player->motion[2]);
-    func_8001C814_main(obj->model[0], 2, 2);
-    func_8001C6A8_main(obj->model[0], 0.0f);
+    obj->model[1] = ModelRead(0, 0xA9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 15.0f, 0.0f);
+    Hu3DMotionCopy(obj->model[0], player->motion[2]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     for (i = 0; i < 7; i++) {
@@ -2411,8 +2411,8 @@ void func_8010EBB0_messy_memory(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = func_8010E654_messy_memory;
 }
 
@@ -2444,19 +2444,19 @@ void func_8010EF10_messy_memory(omObjData *obj) {
                 D_80115D70_messy_memory = 1;
                 HuAudFXPlay(0x127);
             }
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001F9E4_main(obj->model[0], slot->fade);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DModelTPLvlSet(obj->model[0], slot->fade);
             slot->fade += 20;
             if (slot->fade >= 0xFF) {
                 slot->fade = 0xFF;
             }
         }
         if (D_80111675_messy_memory == 2) {
-            func_8001F9E4_main(obj->model[0], slot->fade);
+            Hu3DModelTPLvlSet(obj->model[0], slot->fade);
             slot->fade -= 10;
             if (slot->fade <= 0) {
                 slot->fade = 0;
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 D_80111650_messy_memory = 0;
             }
         }
@@ -2466,11 +2466,11 @@ void func_8010EF10_messy_memory(omObjData *obj) {
 void func_8010EF10_messy_memory(omObjData *obj);
 
 void func_8010F04C_messy_memory(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x3E001C, 0xA9);
-    func_8001C814_main(obj->model[0], 2, 2);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001FA68_main(obj->model[0]);
-    func_8001F9E4_main(obj->model[0], 100);
+    obj->model[0] = ModelRead3(0x3E001C, 0xA9);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DModelColorChangeInit(obj->model[0]);
+    Hu3DModelTPLvlSet(obj->model[0], 100);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -2483,7 +2483,7 @@ void func_8010F04C_messy_memory(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_8010EF10_messy_memory;
 }
 
@@ -2502,7 +2502,7 @@ void func_8010F19C_messy_memory(omObjData *obj) {
             switch (D_80115D80_messy_memory[obj->work[0]]) {
                 case 2:
                     if (HmfModelData[obj->model[0]].unk40 == D_80111600_messy_memory) {
-                        func_8001C814_main(obj->model[0], 4, 4);
+                        Hu3DMotionAttrChange(obj->model[0], 4, 4);
                     }
                     if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
                         D_80115D80_messy_memory[obj->work[0]] = 0;
@@ -2510,15 +2510,15 @@ void func_8010F19C_messy_memory(omObjData *obj) {
                     break;
                 case 1:
                     if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
-                        func_8001C5B4_main(obj->model[0], obj->motion[0]);
-                        func_8001C814_main(obj->model[0], 2, 0);
+                        Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+                        Hu3DMotionAttrChange(obj->model[0], 2, 0);
                     }
                     break;
             }
             break;
         case 11:
             if (D_80115D80_messy_memory[obj->work[0]] == 1 || HmfModelData[obj->model[0]].unk40 == D_80111600_messy_memory) {
-                func_8001C814_main(obj->model[0], 4, 4);
+                Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 D_80115D80_messy_memory[obj->work[0]] = 0;
             }
             if (obj->work[0] == 3) {
@@ -2533,11 +2533,11 @@ void func_8010F19C_messy_memory(omObjData *obj) {
 }
 
 void func_8010F3DC_messy_memory(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x3E001A, 0xB9);
-    func_8000B460_main(obj, 0, 0x3E001B);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
+    obj->model[0] = ModelRead3(0x3E001A, 0xB9);
+    MotionRead(obj, 0, 0x3E001B);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     D_80111600_messy_memory = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
-    func_8001C814_main(obj->model[0], 2, 1);
+    Hu3DMotionAttrChange(obj->model[0], 2, 1);
     switch (obj->work[0]) {
         case 0:
             obj->trans.x = -106.0f;
@@ -2572,7 +2572,7 @@ void func_8010F3DC_messy_memory(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_8010F19C_messy_memory;
 }
 
@@ -2589,7 +2589,7 @@ void func_8010F644_messy_memory(void) {
     }
 }
 
-void func_8000BD50_main(u16, s16);
+void espImageSet(u16, s16);
 
 void func_8010F6E8_messy_memory(omObjData *obj) {
     MessyMemoryObjSlot *slot;
@@ -2610,15 +2610,15 @@ void func_8010F6E8_messy_memory(omObjData *obj) {
         case 14:
             slot->unk5C = slot->unk60 = D_80115D7C_messy_memory;
             if (obj->work[0] == 1) {
-                func_8000BB54_main(slot->unk42);
+                espDispOn(slot->unk42);
                 slot->unk04++;
                 if (slot->unk04 >= 10) {
                     slot->unk04 = 0;
                 }
-                func_8000BD50_main(slot->unk42, slot->unk04);
+                espImageSet(slot->unk42, slot->unk04);
             }
             if (obj->work[0] == 2) {
-                func_8000BB54_main(slot->unk42);
+                espDispOn(slot->unk42);
             }
             break;
         case 15:
@@ -2629,15 +2629,15 @@ void func_8010F6E8_messy_memory(omObjData *obj) {
             for (i = 0; i < 10; i++) {
                 if (D_80115D76_messy_memory[obj->work[1]] == i) {
                     slot = &D_80111700_messy_memory[obj->work[1] * 3 + 75];
-                    func_8000BD50_main(slot->unk42, i);
+                    espImageSet(slot->unk42, i);
                 }
             }
             if (D_80115D76_messy_memory[obj->work[1]] == 10) {
                 slot = &D_80111700_messy_memory[obj->work[1] * 3 + 74];
-                func_8000BB54_main(slot->unk42);
-                func_8000BD50_main(slot->unk42, 1);
+                espDispOn(slot->unk42);
+                espImageSet(slot->unk42, 1);
                 slot = &D_80111700_messy_memory[obj->work[1] * 3 + 75];
-                func_8000BD50_main(slot->unk42, 0);
+                espImageSet(slot->unk42, 0);
             }
             last = obj->work[1] * 3 + 74;
             last += obj->work[0];
@@ -2645,13 +2645,13 @@ void func_8010F6E8_messy_memory(omObjData *obj) {
             slot->unk5C = slot->unk60 = D_80115D7C_messy_memory;
             if (slot->unk5C < 0.01f || slot->unk60 < 0.01f) {
                 slot->unk5C = slot->unk60 = 0.01f;
-                func_8000BB94_main(slot->unk42);
+                espDispOff(slot->unk42);
                 D_80115D9A_messy_memory = 15;
             }
             break;
     }
-    func_8000BE5C_main(slot->unk42, slot->unk5C, slot->unk60);
-    func_8000BBD4_main(slot->unk42, slot->x, slot->y);
+    espScaleSet(slot->unk42, slot->unk5C, slot->unk60);
+    espPosSet(slot->unk42, slot->x, slot->y);
 }
 
 typedef struct MessyCardPosRow {
@@ -2668,16 +2668,16 @@ void func_8010FA38_messy_memory(omObjData *obj) {
     switch (obj->work[0]) {
         case 0:
         case 1:
-            slot->unk40 = func_8000B838_main(0x2E);
+            slot->unk40 = espFileLoad(0x2E);
             slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-            func_8000BC48_main(slot->unk42, 0x1000);
-            func_8000BCC8_main(slot->unk42, 0);
+            espAttrSet(slot->unk42, 0x1000);
+            espPriSet(slot->unk42, 0);
             break;
         case 2:
-            slot->unk40 = func_8000B838_main(0x3E0019);
+            slot->unk40 = espFileLoad(0x3E0019);
             slot->unk42 = InitEspriteSlot(slot->unk40, 0, 0);
-            func_8000BC48_main(slot->unk42, 0x1000);
-            func_8000BCC8_main(slot->unk42, 0x500);
+            espAttrSet(slot->unk42, 0x1000);
+            espPriSet(slot->unk42, 0x500);
             break;
     }
     for (i = 0; i < 3; i++) {
@@ -2688,7 +2688,7 @@ void func_8010FA38_messy_memory(omObjData *obj) {
             slot->y = pos[i].y;
         }
     }
-    func_8000BB94_main(slot->unk42);
+    espDispOff(slot->unk42);
     obj->func = func_8010F6E8_messy_memory;
 }
 
@@ -2741,7 +2741,7 @@ void func_8010FD98_messy_memory(omObjData *obj) {
         WipeCreateOut(0, 20);
         obj->func = func_8010FD60_messy_memory;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -2768,9 +2768,9 @@ void func_8010FDF0_messy_memory(omObjData *arg0) {
                 if (D_80115D8E_messy_memory == 88) {
                     HuAudFXPlay(8);
                 }
-                func_8003F578_main((D_80115D8E_messy_memory + 29) / 30);
+                GMesTimerValueSet((D_80115D8E_messy_memory + 29) / 30);
             } else {
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 D_80115D8E_messy_memory = 0;
                 func_80105B7C_messy_memory(2);
             }
@@ -2829,9 +2829,9 @@ void func_8010FDF0_messy_memory(omObjData *arg0) {
         case 9:
             if (D_80115D8E_messy_memory > 0) {
                 D_80115D8E_messy_memory--;
-                func_8003F578_main((D_80115D8E_messy_memory + 29) / 30);
+                GMesTimerValueSet((D_80115D8E_messy_memory + 29) / 30);
             } else {
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 func_80105B7C_messy_memory(10);
                 D_8011165C_messy_memory = 0.01f;
                 GMesCreate(0xE);
@@ -3081,8 +3081,8 @@ void func_80110D50_messy_memory(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 2;
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
         ScissorSet(i, D_80111340_messy_memory[i].scissor[0], D_80111340_messy_memory[i].scissor[1], D_80111340_messy_memory[i].scissor[2], D_80111340_messy_memory[i].scissor[3]);
         ViewportSet(i, D_80111340_messy_memory[i].viewport[0], D_80111340_messy_memory[i].viewport[1], D_80111340_messy_memory[i].viewport[2], D_80111340_messy_memory[i].viewport[3], D_80111340_messy_memory[i].viewport[4], D_80111340_messy_memory[i].viewport[5]);
@@ -3092,9 +3092,9 @@ void func_80110D50_messy_memory(void) {
 
 void func_80110EC4_messy_memory(void) {
     Hu3DAnimInit(50);
-    func_800142A0_main(32);
+    HmfSprInit(32);
     omInitObjMan(150, 0);
-    func_8004A208_main();
+    omSysObjInit();
     HmfLightColorSet(0, 0x40, 0x40, 0x60);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 85.0f, 100.0f);
@@ -3102,8 +3102,8 @@ void func_80110EC4_messy_memory(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_80045010_main(D_801115F4_messy_memory, 0);
-    func_80045010_main(D_801115F4_messy_memory, 1);
+    GMesPreload(D_801115F4_messy_memory, 0);
+    GMesPreload(D_801115F4_messy_memory, 1);
     omAddObj(1000, 0, 0, -1, func_801109BC_messy_memory);
     omAddObj(1000, 0, 0, -1, func_8010FD98_messy_memory);
     func_80105A3C_messy_memory();

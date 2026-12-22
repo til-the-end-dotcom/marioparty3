@@ -19,8 +19,8 @@ typedef struct ModeselMotion {
     /* 0x4C */ char unk_4C[0xC];
     f32 mtx[4][4];
 } ModeselMotion;
-ModeselMotion *func_8001D33C_main(s16, char *);
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
+ModeselMotion *Hu3DModelObjGroupGet(s16, char *);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 omObjData *func_80109CEC_modesel(s32);
 void func_8010B75C_modesel(s32, f32, f32, f32, f32);
 void func_8010B804_modesel(s32, s32);
@@ -105,7 +105,7 @@ void func_80105F20_modesel(s32);
 void func_801059D0_modesel(void);
 void func_80107CB0_modesel(void);
 
-void func_80013350_main(s32);
+void Hu3DCamDetach(s32);
 
 void func_80105C7C_modesel(void);
 void func_80106234_modesel(void);
@@ -119,41 +119,41 @@ void func_80106194_modesel(s32, u16);
 void func_80105E38_modesel(s32);
 void func_80105D78_modesel(s32);
 
-void func_8000BB54_main(u16);
+void espDispOn(u16);
 
-void func_8000BB94_main(u16);
+void espDispOff(u16);
 
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
-void func_8000BC88_main(u16, u16);
+void espAttrReset(u16, u16);
 
-void func_8001C814_main(s16, s16, s16);
+void Hu3DMotionAttrChange(s16, s16, s16);
 
-void func_8005FFA8_main(s16);
+void HuWinDispOn(s16);
 
-void func_8005FE90_main(s16);
+void HuWinDispOff(s16);
 
-void func_8000BCC8_main(u16, s32);
+void espPriSet(u16, s32);
 
-void func_8000BBD4_main(u16, s16, s16);
+void espPosSet(u16, s16, s16);
 
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
-u16 func_8000B108_main(s32, s32);
+u16 ModelRead3(s32, s32);
 void Hu3DModelPosSet(s16, f32, f32, f32);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 
-void func_8001C624_main(s16, s16, s16, s16, s16);
+void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
-void func_8001C92C_main(s16, f32);
+void Hu3DMotionSpeedSet(s16, f32);
 
-void func_8000BDDC_main(u16, s32);
-void func_8000BD94_main(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
+void espAnimFrameSet(u16, s32, s32);
 
 void func_801063A4_modesel(s32);
 
@@ -214,7 +214,7 @@ void func_8010ACA8_modesel(omObjData *);
 
 void func_801074F0_modesel(s32);
 
-s32 func_800452A0_main(void *, void *);
+s32 GMesStrConvertCall(void *, void *);
 
 typedef struct ModeselEntry18 {
     /* 0x00 */ s32 unk00;
@@ -254,7 +254,7 @@ extern Vec D_8010F3B0_modesel;
 extern Vec D_8010F3BC_modesel;
 extern Vec D_8010F3C8_modesel;
 extern s8 D_800D2132_main;
-void func_80030030_main(f32);
+void Hu3DFrameStepSet(f32);
 
 void func_801059D0_modesel(void) {
     Vec pos;
@@ -262,9 +262,9 @@ void func_801059D0_modesel(void) {
     Vec up;
 
     omInitObjMan(0x40, 0x20);
-    func_800142A0_main(0x20);
-    func_8004A208_main();
-    func_8000B5F0_main(1);
+    HmfSprInit(0x20);
+    omSysObjInit();
+    omCameraInit(1);
     pos = D_8010F3B0_modesel;
     target = D_8010F3BC_modesel;
     up = D_8010F3C8_modesel;
@@ -272,12 +272,12 @@ void func_801059D0_modesel(void) {
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 41.0f, 80.0f, 8000.0f);
     Hu3DCamSetPositionOrientation(0, &pos, &target, &up);
-    func_80030030_main(1.0f);
+    Hu3DFrameStepSet(1.0f);
     if (func_800465D0_main() != 0) {
-        func_8004A950_main();
+        HuAudSeqStop();
     }
     pfInit();
-    func_8005A6B0_main();
+    HuWinInit();
     HmfLightMaxSet(1);
     HmfLightColorSet(0, 0x80, 0x80, 0x80);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);

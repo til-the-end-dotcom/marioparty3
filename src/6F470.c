@@ -2,9 +2,9 @@
 #include "PR/sndp.h"
 #include "PR/synthInternals.h"
 
-Acmd *func_8006A450_main(ALFilter *source, s32 arg1, Acmd *ptr);
+Acmd *n_alEnvmixerPull(ALFilter *source, s32 arg1, Acmd *ptr);
 
-void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
+void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 
 typedef struct {
     /* 0x00 */ char unk00[0xC];
@@ -92,7 +92,7 @@ typedef struct UnkDelay6F470_s {
     /* 0x24 */ UnkResampler6F470 *rs;
 } UnkDelay6F470; // size 0x28
 
-void func_800733E0_main(UnkLowPass6F470 *lp);
+void init_lpfilter(UnkLowPass6F470 *lp);
 
 extern s32 D_800A2890_main[];
 extern s32 D_800A28F8_main[];
@@ -100,12 +100,12 @@ extern s32 D_800A2980_main[];
 extern s32 D_800A29A8_main[];
 extern s32 D_800A29D0_main[];
 extern s32 D_800A29F8_main[];
-Acmd *func_8006F330_main(UnkReverb6F470 *r, struct UnkDelay6F470_s *d, s32 buff, Acmd *p);
-Acmd *func_8006F668_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p);
-Acmd *func_8006F780_main(UnkLowPass6F470 *lp, s32 buff, Acmd *p);
+Acmd *n_loadOutputBuffer(UnkReverb6F470 *r, struct UnkDelay6F470_s *d, s32 buff, Acmd *p);
+Acmd *n_saveBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p);
+Acmd *n_filterBuffer(UnkLowPass6F470 *lp, s32 buff, Acmd *p);
 
-f32 func_80076A4C_main(UnkDelay6F470 *d, s32 count);
-Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p);
+f32 _doModFunc(UnkDelay6F470 *d, s32 count);
+Acmd *n_loadBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p);
 
 #define aResampleN(pkt, s, f, p, i, o)                                                                \
     {                                                                                                 \
@@ -129,7 +129,7 @@ Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, 
     }
 
 // libultra audio: mixes every source into the main bus.
-Acmd *func_8006E870_main(s32 arg0, Acmd *cmdList) {
+Acmd *n_alAuxBusPull(s32 arg0, Acmd *cmdList) {
     Acmd *ptr = cmdList;
     ALMainBus *m = D_800A2884_main->mainBus;
     ALFilter **sources = m->sources;
@@ -137,19 +137,19 @@ Acmd *func_8006E870_main(s32 arg0, Acmd *cmdList) {
 
     aClearBuffer(ptr++, 0x7C0, 0x2E0);
     for (i = 0; i < m->sourceCount; i++) {
-        ptr = func_8006A450_main(sources[i], arg0, ptr);
+        ptr = n_alEnvmixerPull(sources[i], arg0, ptr);
     }
     return ptr;
 }
 
 // libultra audio: creates a reverb or chorus effect from a parameter table.
-void func_8006E910_main(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
+void n_alFxNew(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
     u16 i, j, k;
     s32 *param = 0;
     UnkDelay6F470 *d;
     UnkReverb6F470 *r;
 
-    *fx_ar = r = func_80077290_main(0, 0, hp, 1, sizeof(UnkReverb6F470));
+    *fx_ar = r = alHeapDBAlloc(0, 0, hp, 1, sizeof(UnkReverb6F470));
 
     switch (c->fxType) {
         case AL_FX_SMALLROOM:
@@ -180,8 +180,8 @@ void func_8006E910_main(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
     r->section_count = param[j++];
     r->length = param[j++];
 
-    r->delay = func_80077290_main(0, 0, hp, r->section_count, sizeof(UnkDelay6F470));
-    r->base = func_80077290_main(0, 0, hp, r->length, sizeof(s16));
+    r->delay = alHeapDBAlloc(0, 0, hp, r->section_count, sizeof(UnkDelay6F470));
+    r->base = alHeapDBAlloc(0, 0, hp, r->length, sizeof(s16));
     r->input = r->base;
 
     for (k = 0; k < r->length; k++) {
@@ -201,8 +201,8 @@ void func_8006E910_main(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
             d->rsgain = (((f32)param[j++]) / 173123.404906676) * (d->output - d->input);
             d->rsval = 1.0;
             d->rsdelta = 0.0;
-            d->rs = func_80077290_main(0, 0, hp, 1, 0x34);
-            d->rs->state = func_80077290_main(0, 0, hp, 1, 0x20);
+            d->rs = alHeapDBAlloc(0, 0, hp, 1, 0x34);
+            d->rs->state = alHeapDBAlloc(0, 0, hp, 1, 0x20);
             d->rs->delta = 0.0;
             d->rs->first = 1;
         } else {
@@ -212,10 +212,10 @@ void func_8006E910_main(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
         }
 
         if (param[j]) {
-            d->lp = func_80077290_main(0, 0, hp, 1, sizeof(UnkLowPass6F470));
-            d->lp->fstate = func_80077290_main(0, 0, hp, 1, 8);
+            d->lp = alHeapDBAlloc(0, 0, hp, 1, sizeof(UnkLowPass6F470));
+            d->lp->fstate = alHeapDBAlloc(0, 0, hp, 1, 8);
             d->lp->fc = param[j++];
-            func_800733E0_main(d->lp);
+            init_lpfilter(d->lp);
         } else {
             d->lp = 0;
             j++;
@@ -224,19 +224,19 @@ void func_8006E910_main(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
 }
 
 // libultra audio: initializes one physical voice's filters and state.
-void func_8006ECFC_main(UnkVoice6F470 *e, s32 (*initFunc)(void *), ALHeap *hp) {
-    e->unk0C = func_80077290_main(0, 0, hp, 1, 0x20);
-    e->unk10 = func_80077290_main(0, 0, hp, 1, 0x20);
+void n_alN_PVoiceNew(UnkVoice6F470 *e, s32 (*initFunc)(void *), ALHeap *hp) {
+    e->unk0C = alHeapDBAlloc(0, 0, hp, 1, 0x20);
+    e->unk10 = alHeapDBAlloc(0, 0, hp, 1, 0x20);
     e->unk28 = initFunc(e->unk2C);
     e->unk34 = 0;
     e->unk38 = 1;
     e->unk3C = 0;
-    e->unk40 = func_80077290_main(0, 0, hp, 1, 0x20);
+    e->unk40 = alHeapDBAlloc(0, 0, hp, 1, 0x20);
     e->unk4C = 0;
     e->unk50 = 1;
     e->unk48 = 0;
     e->unk44 = 1.0f;
-    e->unk54 = func_80077290_main(0, 0, hp, 1, 0x50);
+    e->unk54 = alHeapDBAlloc(0, 0, hp, 1, 0x50);
     e->unk78 = 1;
     e->unk84 = 0;
     e->unk5A = 1;

@@ -13,8 +13,8 @@ typedef struct {
     /* 0x40 */ s32 first;
     /* 0x44 */ s32 memin;
 } ALLoadFilter;
-void func_80073C10_main(void);
-void func_800743F0_main(void);
+void alAdpcmPull(void);
+void alLoadParam(void);
 
 typedef struct {
     /* 0x00 */ char filter[0x14];
@@ -39,10 +39,10 @@ typedef struct {
     /* 0x44 */ void *sources;
     /* 0x48 */ s32 motion;
 } ALEnvMixer;
-void func_80074B00_main(void);
-void func_80075000_main(void);
+void alEnvmixerPull(void);
+void alEnvmixerParam(void);
 
-void func_80075B00_main(void *filter, void *pull, void *param, s32 type);
+void alFilterNew(void *filter, void *pull, void *param, s32 type);
 
 typedef struct {
     /* 0x00 */ s16 fc;
@@ -60,10 +60,10 @@ typedef struct {
     /* 0x14 */ s32 dramout;
     /* 0x18 */ s32 first;
 } ALSave;
-Acmd *func_80076AE0_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-s32 func_80076B88_main(void *filter, s32 paramID, void *param);
+Acmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
+s32 alSaveParam(void *filter, s32 paramID, void *param);
 
-inline void func_800733E0_main(ALLowPass *lp) {
+inline void init_lpfilter(ALLowPass *lp) {
     s32 i, temp;
     s16 fc;
     f64 ffc, fcoef;
@@ -129,19 +129,19 @@ extern s32 D_800A2BA8_main[];
 extern s32 D_800A2BD0_main[];
 extern s32 D_800A2BF8_main[];
 
-Acmd *func_80075F40_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-s32 func_800762B4_main(void *filter, s32 paramID, void *param);
-s32 func_800762C8_main(void *filter, s32 paramID, void *param);
+Acmd *alFxPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
+s32 alFxParam(void *filter, s32 paramID, void *param);
+s32 alFxParamHdl(void *filter, s32 paramID, void *param);
 
-void func_80073484_main(ALFx *r, ALSynConfig *c, ALHeap *hp) {
+void alFxNew(ALFx *r, ALSynConfig *c, ALHeap *hp) {
     u16 i, j, k;
     s32 *param = 0;
     ALFilter *f = (ALFilter *)r;
     ALDelay *d;
 
-    func_80075B00_main(r, 0, func_800762B4_main, AL_FX);
-    f->handler = func_80075F40_main;
-    r->paramHdl = func_800762C8_main;
+    alFilterNew(r, 0, alFxParam, AL_FX);
+    f->handler = alFxPull;
+    r->paramHdl = alFxParamHdl;
 
     switch (c->fxType) {
         case AL_FX_SMALLROOM:
@@ -172,8 +172,8 @@ void func_80073484_main(ALFx *r, ALSynConfig *c, ALHeap *hp) {
     r->section_count = param[j++];
     r->length = param[j++];
 
-    r->delay = func_80077290_main(0, 0, hp, r->section_count, sizeof(ALDelay));
-    r->base = func_80077290_main(0, 0, hp, r->length, sizeof(s16));
+    r->delay = alHeapDBAlloc(0, 0, hp, r->section_count, sizeof(ALDelay));
+    r->base = alHeapDBAlloc(0, 0, hp, r->length, sizeof(s16));
     r->input = r->base;
 
     for (k = 0; k < r->length; k++) {
@@ -193,8 +193,8 @@ void func_80073484_main(ALFx *r, ALSynConfig *c, ALHeap *hp) {
             d->rsgain = (((f32)param[j++]) / 173123.404906676) * (d->output - d->input);
             d->rsval = 1.0;
             d->rsdelta = 0.0;
-            d->rs = func_80077290_main(0, 0, hp, 1, sizeof(ALFxResampler));
-            d->rs->state = func_80077290_main(0, 0, hp, 1, sizeof(RESAMPLE_STATE));
+            d->rs = alHeapDBAlloc(0, 0, hp, 1, sizeof(ALFxResampler));
+            d->rs->state = alHeapDBAlloc(0, 0, hp, 1, sizeof(RESAMPLE_STATE));
             d->rs->delta = 0.0;
             d->rs->first = 1;
         } else {
@@ -204,10 +204,10 @@ void func_80073484_main(ALFx *r, ALSynConfig *c, ALHeap *hp) {
         }
 
         if (param[j]) {
-            d->lp = func_80077290_main(0, 0, hp, 1, sizeof(ALLowPass));
-            d->lp->fstate = func_80077290_main(0, 0, hp, 1, sizeof(POLEF_STATE));
+            d->lp = alHeapDBAlloc(0, 0, hp, 1, sizeof(ALLowPass));
+            d->lp->fstate = alHeapDBAlloc(0, 0, hp, 1, sizeof(POLEF_STATE));
             d->lp->fc = param[j++];
-            func_800733E0_main(d->lp);
+            init_lpfilter(d->lp);
         } else {
             d->lp = 0;
             j++;
@@ -215,10 +215,10 @@ void func_80073484_main(ALFx *r, ALSynConfig *c, ALHeap *hp) {
     }
 }
 
-void func_8007391C_main(ALEnvMixer *e, ALHeap *hp) {
-    func_80075B00_main(e, func_80074B00_main, func_80075000_main, 4);
+void alEnvmixerNew(ALEnvMixer *e, ALHeap *hp) {
+    alFilterNew(e, alEnvmixerPull, alEnvmixerParam, 4);
 
-    e->state = func_80077290_main(0, 0, hp, 1, 0x50);
+    e->state = alHeapDBAlloc(0, 0, hp, 1, 0x50);
     e->first = 1;
     e->motion = AL_STOPPED;
     e->volume = 1;
@@ -240,11 +240,11 @@ void func_8007391C_main(ALEnvMixer *e, ALHeap *hp) {
     e->sources = NULL;
 }
 
-void func_800739D4_main(ALLoadFilter *f, ALDMANew dmaNew, ALHeap *hp) {
-    func_80075B00_main(f, func_80073C10_main, func_800743F0_main, 0);
+void alLoadNew(ALLoadFilter *f, ALDMANew dmaNew, ALHeap *hp) {
+    alFilterNew(f, alAdpcmPull, alLoadParam, 0);
 
-    f->state = func_80077290_main(0, 0, hp, 1, 32);
-    f->lstate = func_80077290_main(0, 0, hp, 1, 32);
+    f->state = alHeapDBAlloc(0, 0, hp, 1, 32);
+    f->lstate = alHeapDBAlloc(0, 0, hp, 1, 32);
     f->dma = dmaNew(&f->dmaState);
     f->lastsam = 0;
     f->first = 1;
@@ -263,12 +263,12 @@ typedef struct {
     /* 0x30 */ s32 motion;
 } UnkResampler;
 
-void func_80075C90_main(void);
-void func_80075E7C_main(void);
+void alResamplePull(void);
+void alResampleParam(void);
 
-void func_80073A84_main(UnkResampler *r, void *hp) {
-    func_80075B00_main(r, func_80075C90_main, func_80075E7C_main, 1);
-    r->state = func_80077290_main(0, 0, hp, 1, 32);
+void alResampleNew(UnkResampler *r, void *hp) {
+    alFilterNew(r, alResamplePull, alResampleParam, 1);
+    r->state = alHeapDBAlloc(0, 0, hp, 1, 32);
     r->delta = 0.0f;
     r->first = 1;
     r->motion = 0;
@@ -285,27 +285,27 @@ typedef struct UnkAudioBus {
     /* 0x1C */ void **sources;
 } UnkAudioBus;
 
-void n_alAuxBusPull(void);
-void n_alAuxBusParam(void);
-void func_80075B20_main(void);
-void func_80075C60_main(void);
+void alAuxBusPull(void);
+void alAuxBusParam(void);
+void alMainBusPull(void);
+void alMainBusParam(void);
 
-void func_80073B10_main(UnkAudioBus *m, void *sources, s32 maxSources) {
-    func_80075B00_main(m, n_alAuxBusPull, n_alAuxBusParam, 6);
+void alAuxBusNew(UnkAudioBus *m, void *sources, s32 maxSources) {
+    alFilterNew(m, alAuxBusPull, alAuxBusParam, 6);
     m->sourceCount = 0;
     m->maxSources = maxSources;
     m->sources = sources;
 }
 
-void func_80073B6C_main(UnkAudioBus *m, void *sources, s32 maxSources) {
-    func_80075B00_main(m, func_80075B20_main, func_80075C60_main, 7);
+void alMainBusNew(UnkAudioBus *m, void *sources, s32 maxSources) {
+    alFilterNew(m, alMainBusPull, alMainBusParam, 7);
     m->sourceCount = 0;
     m->maxSources = maxSources;
     m->sources = sources;
 }
 
-void func_80073BC8_main(ALSave *f) {
-    func_80075B00_main(f, func_80076AE0_main, func_80076B88_main, 3);
+void alSaveNew(ALSave *f) {
+    alFilterNew(f, alSavePull, alSaveParam, 3);
     f->dramout = 0;
     f->first = 1;
 }

@@ -16,9 +16,9 @@ extern Vec D_80106C20_sldebug;
 void func_801059A0_sldebug(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
-    func_800142A0_main(0x2D);
+    HmfSprInit(0x2D);
     omInitObjMan(0x33, 0xA);
-    func_8004A208_main();
+    omSysObjInit();
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0U);
     omAddObj(0x2710, 0, 0, -1, func_801068D4_sldebug);
     HmfLightMaxSet(4);
@@ -37,7 +37,7 @@ void func_801059A0_sldebug(void) {
     omAddObj(0x7D0, 0, 0, -1, func_80106254_sldebug);
     WipeCreateIn(0, 0x10);
     D_800CD280_main = 1;
-    func_80050ABC_main();
+    SLLoadStory();
     HuAudSeqPlay(8);
 }
 
@@ -52,7 +52,7 @@ extern s32 D_80106988_sldebug;
 extern u16 D_800D5558_main[];
 void func_80106124_sldebug(void);
 s32 func_8010612C_sldebug(void);
-void func_80050064_main(s32);
+void SLSaveCommon(s32);
 
 void func_80105B64_sldebug(omObjData *obj) {
     char *storyNames[13] = {
@@ -176,9 +176,9 @@ void func_80105B64_sldebug(omObjData *obj) {
             } else {
                 D_80106964_sldebug = 4;
             }
-            func_8005035C_main(1);
+            SLSaveStory(1);
         } else {
-            func_80050064_main(1);
+            SLSaveCommon(1);
         }
         D_80106960_sldebug = 1;
         obj->func = (void *)func_80106124_sldebug;

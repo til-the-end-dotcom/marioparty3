@@ -132,11 +132,11 @@ void func_800DD9EC_name_81(omObjData *arg0) {
                 for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
                     new_var = 0xE0;
                     entry = &D_80102B70_name_81[i];
-                    func_8005BA90_main(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                    func_8005BB18_main(entry->id, 0.0f, arg0->scale.y);
+                    HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
+                    HuWinScaleSet(entry->id, 0.0f, arg0->scale.y);
                 }
                 new_var = 0xE0;
-                func_80054904_main(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
+                HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
                 HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
                 if (arg0->scale.y >= 1.0f) {
                     arg0->work[0] = 4;
@@ -158,11 +158,11 @@ void func_800DD9EC_name_81(omObjData *arg0) {
             for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
                 new_var = 0xE0;
                 entry = &D_80102B70_name_81[i];
-                func_8005BA90_main(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                func_8005BB18_main(entry->id, sindf(arg0->scale.x), arg0->scale.y);
+                HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
+                HuWinScaleSet(entry->id, sindf(arg0->scale.x), arg0->scale.y);
             }
             new_var = 0xE0;
-            func_80054904_main(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
+            HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
             HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
             if (arg0->scale.x >= 90.0f) {
                 func_800DD9A0_name_81();
@@ -197,13 +197,13 @@ void func_800DD9EC_name_81(omObjData *arg0) {
             for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
                 entry = &D_80102B70_name_81[i];
                 if (i == arg0->work[1]) {
-                    func_8005FBF8_main(entry->id, 0, 0xC8, 0);
-                    func_8005BEE0_main(entry->id, 0x100);
-                    func_8005BE30_main(entry->id, 0x2328);
+                    HuWinBGColSet(entry->id, 0, 0xC8, 0);
+                    HuWinBGTPLvlSet(entry->id, 0x100);
+                    HuWinPriSet(entry->id, 0x2328);
                 } else {
-                    func_8005FBF8_main(entry->id, 0x40, 0x40, 0x80);
-                    func_8005BEE0_main(entry->id, 0);
-                    func_8005BE30_main(entry->id, 0x2710);
+                    HuWinBGColSet(entry->id, 0x40, 0x40, 0x80);
+                    HuWinBGTPLvlSet(entry->id, 0);
+                    HuWinPriSet(entry->id, 0x2710);
                 }
             }
             if ((arg0->work[1] == arg0->work[2]) || (arg0->scale.x < 1.0f)) {
@@ -221,14 +221,14 @@ void func_800DD9EC_name_81(omObjData *arg0) {
                         HuAudFXPlay(se);
                         arg0->work[0] = 2;
                         arg0->work[3] = 0x3C;
-                        func_8005D2D4_main(D_80102B70_name_81[arg0->work[1]].id);
-                        func_8005D294_main(D_80102B70_name_81[arg0->work[1]].id);
-                        func_8005B43C_main(D_80102B70_name_81[arg0->work[1]].id,
+                        HuWinNoWaitSet(D_80102B70_name_81[arg0->work[1]].id);
+                        HuWinMesClear(D_80102B70_name_81[arg0->work[1]].id);
+                        HuWinMesSet(D_80102B70_name_81[arg0->work[1]].id,
                                            D_80100EE4_name_81[D_80102BAD_name_81] + D_80102BA8_name_81[arg0->work[1]] - 1, -2, 4);
-                        func_8005C02C_main(D_80102B70_name_81[arg0->work[1]].id, 1);
-                        func_8005C154_main(D_80102B70_name_81[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
-                        func_8005FBF8_main(D_80102B70_name_81[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
-                        func_8005BDFC_main(D_80102B70_name_81[arg0->work[1]].id, 0);
+                        HuWinMesColSet(D_80102B70_name_81[arg0->work[1]].id, 1);
+                        HuWinMesPalFirstSet(D_80102B70_name_81[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
+                        HuWinBGColSet(D_80102B70_name_81[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
+                        HuWinMesSpeedSet(D_80102B70_name_81[arg0->work[1]].id, 0);
                     } else {
                         arg0->scale.y = 1.0f;
                         arg0->work[2]--;
@@ -260,7 +260,7 @@ void func_800DD9EC_name_81(omObjData *arg0) {
     }
     if (D_80102BB4_name_81 != -1) {
         for (i = 0; !(arg0->rot.z < (f32)D_80100EDC_name_81[i * 2]); i++) {}
-        func_80054904_main(D_80102BB4_name_81, 0,
+        HuSprPosSet(D_80102BB4_name_81, 0,
                            (D_80100ED0_name_81[D_80102BAD_name_81] + D_80100EDC_name_81[i * 2 + 1]),
                            (D_80100ED8_name_81[D_80102BAD_name_81] + (D_80100ED4_name_81[D_80102BAD_name_81] * arg0->work[1])));
     }
@@ -284,11 +284,11 @@ void func_800DE4D0_name_81(omObjData *arg0) {
                 for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
                     new_var = 0xE0;
                     entry = &D_80102B70_name_81[i];
-                    func_8005BA90_main(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                    func_8005BB18_main(entry->id, 0.0f, arg0->scale.y);
+                    HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
+                    HuWinScaleSet(entry->id, 0.0f, arg0->scale.y);
                 }
                 new_var = 0xE0;
-                func_80054904_main(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
+                HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
                 HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
                 if (arg0->scale.y >= 1.0f) {
                     arg0->work[0] = 4;
@@ -310,11 +310,11 @@ void func_800DE4D0_name_81(omObjData *arg0) {
             for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
                 new_var = 0xE0;
                 entry = &D_80102B70_name_81[i];
-                func_8005BA90_main(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
-                func_8005BB18_main(entry->id, sindf(arg0->scale.x), arg0->scale.y);
+                HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
+                HuWinScaleSet(entry->id, sindf(arg0->scale.x), arg0->scale.y);
             }
             new_var = 0xE0;
-            func_80054904_main(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
+            HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
             HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
             if (arg0->scale.x >= 90.0f) {
                 func_800DD9A0_name_81();
@@ -351,13 +351,13 @@ void func_800DE4D0_name_81(omObjData *arg0) {
             for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
                 entry = &D_80102B70_name_81[i];
                 if (i == arg0->work[1]) {
-                    func_8005FBF8_main(entry->id, 0, 0xC8, 0);
-                    func_8005BEE0_main(entry->id, 0x100);
-                    func_8005BE30_main(entry->id, 0x2328);
+                    HuWinBGColSet(entry->id, 0, 0xC8, 0);
+                    HuWinBGTPLvlSet(entry->id, 0x100);
+                    HuWinPriSet(entry->id, 0x2328);
                 } else {
-                    func_8005FBF8_main(entry->id, 0x40, 0x40, 0x80);
-                    func_8005BEE0_main(entry->id, 0);
-                    func_8005BE30_main(entry->id, 0x2710);
+                    HuWinBGColSet(entry->id, 0x40, 0x40, 0x80);
+                    HuWinBGTPLvlSet(entry->id, 0);
+                    HuWinPriSet(entry->id, 0x2710);
                 }
             }
             if (D_80100F3C_name_81 == 0) {
@@ -396,14 +396,14 @@ void func_800DE4D0_name_81(omObjData *arg0) {
                             }
                             arg0->work[0] = 2;
                             arg0->work[3] = 0x3C;
-                            func_8005D2D4_main(D_80102B70_name_81[arg0->work[1]].id);
-                            func_8005D294_main(D_80102B70_name_81[arg0->work[1]].id);
-                            func_8005B43C_main(D_80102B70_name_81[arg0->work[1]].id,
+                            HuWinNoWaitSet(D_80102B70_name_81[arg0->work[1]].id);
+                            HuWinMesClear(D_80102B70_name_81[arg0->work[1]].id);
+                            HuWinMesSet(D_80102B70_name_81[arg0->work[1]].id,
                                                D_80100EE4_name_81[D_80102BAD_name_81] + D_80102BA8_name_81[arg0->work[1]] - 1, -2, 4);
-                            func_8005C02C_main(D_80102B70_name_81[arg0->work[1]].id, 1);
-                            func_8005C154_main(D_80102B70_name_81[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
-                            func_8005FBF8_main(D_80102B70_name_81[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
-                            func_8005BDFC_main(D_80102B70_name_81[arg0->work[1]].id, 0);
+                            HuWinMesColSet(D_80102B70_name_81[arg0->work[1]].id, 1);
+                            HuWinMesPalFirstSet(D_80102B70_name_81[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
+                            HuWinBGColSet(D_80102B70_name_81[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
+                            HuWinMesSpeedSet(D_80102B70_name_81[arg0->work[1]].id, 0);
                         } else {
                             r = func_800EFE20_name_81(100.0f);
                             if (r < 15) {
@@ -458,7 +458,7 @@ void func_800DE4D0_name_81(omObjData *arg0) {
     }
     if (D_80102BB4_name_81 != -1) {
         for (i = 0; !(arg0->rot.z < (f32)D_80100EDC_name_81[i * 2]); i++) {}
-        func_80054904_main(D_80102BB4_name_81, 0,
+        HuSprPosSet(D_80102BB4_name_81, 0,
                            (D_80100ED0_name_81[D_80102BAD_name_81] + D_80100EDC_name_81[i * 2 + 1]),
                            (D_80100ED8_name_81[D_80102BAD_name_81] + (D_80100ED4_name_81[D_80102BAD_name_81] * arg0->work[1])));
     }
@@ -496,7 +496,7 @@ void func_800DF210_name_81(void) {
     for (i = 0; i < ARRAY_COUNT(D_80102B70_name_81); i++) {
         entry = &D_80102B70_name_81[i];
         if (entry->obj != -1) {
-            func_8005F364_main(entry->obj);
+            HuWinKill(entry->obj);
             entry->obj = -1;
         }
     }
@@ -537,16 +537,16 @@ void func_800DF348_name_81(void) {
         } else {
             data = DataRead(0x130116);
         }
-        D_80102BB2_name_81 = func_80055810_main(data);
+        D_80102BB2_name_81 = HuSprResRead(data);
         DataClose(data);
-        func_80055024_main(D_80102BB0_name_81, 0, D_80102BB2_name_81, 0);
+        HuSprResSet(D_80102BB0_name_81, 0, D_80102BB2_name_81, 0);
         HuSprPriSet(D_80102BB0_name_81, 0, 0x4770);
         HuSprAttrSet(D_80102BB0_name_81, 0, 0x1000);
-        func_80054904_main(D_80102BB0_name_81, 0, 0xA0, D_80100ECC_name_81[D_80102BAD_name_81] + D_80102B74_name_81);
+        HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, D_80100ECC_name_81[D_80102BAD_name_81] + D_80102B74_name_81);
         if (D_80102BAD_name_81 != 1) {
-            func_80055420_main(D_80102BB0_name_81, 0, 0xD7, 0x3D, 0xBE);
+            HuSprColorSet(D_80102BB0_name_81, 0, 0xD7, 0x3D, 0xBE);
         } else {
-            func_80055420_main(D_80102BB0_name_81, 0, 0, 0x64, 0);
+            HuSprColorSet(D_80102BB0_name_81, 0, 0, 0x64, 0);
         }
     }
 }
@@ -558,12 +558,12 @@ void func_800DF49C_name_81(void) {
     if (D_80102BB4_name_81 == -1) {
         D_80102BB4_name_81 = HuSprGrpCreate(1, 4);
         data = DataRead(files[D_80102BAD_name_81]);
-        D_80102BB6_name_81 = func_80055810_main(data);
+        D_80102BB6_name_81 = HuSprResRead(data);
         DataClose(data);
-        func_80055024_main(D_80102BB4_name_81, 0, D_80102BB6_name_81, 0);
+        HuSprResSet(D_80102BB4_name_81, 0, D_80102BB6_name_81, 0);
         HuSprPriSet(D_80102BB4_name_81, 0, 0x100);
         HuSprAttrSet(D_80102BB4_name_81, 0, 0);
-        func_80054904_main(D_80102BB4_name_81, 0, D_80100ED0_name_81[D_80102BAD_name_81], 0x9A);
+        HuSprPosSet(D_80102BB4_name_81, 0, D_80100ED0_name_81[D_80102BAD_name_81], 0x9A);
     }
 }
 
@@ -591,12 +591,12 @@ void func_800DF594_name_81(s32 arg0) {
         entry->y = pos[mode][i].y;
         entry->w = pos[mode][i].w;
         entry->h = pos[mode][i].h;
-        entry->obj = func_8005A968_main(entry->x + entry->w / 2, entry->y + entry->h / 2, entry->w, entry->h, 0,
+        entry->obj = HuWinCreate(entry->x + entry->w / 2, entry->y + entry->h / 2, entry->w, entry->h, 0,
                                         palettes[mode]);
-        func_8005BE30_main(entry->obj, 9000);
-        func_80060144_main(entry->obj);
-        func_8005BCA4_main(entry->obj, entry->w / 2, entry->h / 2);
-        func_8005BEE0_main(entry->obj, 0);
+        HuWinPriSet(entry->obj, 9000);
+        HuWinStub(entry->obj);
+        HuWinCenterPointSet(entry->obj, entry->w / 2, entry->h / 2);
+        HuWinBGTPLvlSet(entry->obj, 0);
         while (1) {
             D_80102BA8_name_81[i] = lists[mode + ofs][func_800EFE20_name_81(counts[mode + ofs])];
             for (j = 0; j < i; j++) {
@@ -669,18 +669,18 @@ void func_800DF594_name_81(s32 arg0) {
                         break;
                 }
             }
-            func_8005D2D4_main(entry->obj);
+            HuWinNoWaitSet(entry->obj);
             if (D_80102BAD_name_81 != 1) {
                 if (GWMgUnlockCheck(D_80102BA8_name_81[i] - 1) == 0) {
-                    func_8005B43C_main(entry->obj, 0x4748, -2, 4);
+                    HuWinMesSet(entry->obj, 0x4748, -2, 4);
                 } else {
-                    func_8005B43C_main(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                    HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
                 }
             } else {
-                func_8005B43C_main(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
             }
-            func_8005C02C_main(entry->obj, D_80100EEB_name_81[D_80102BA8_name_81[i]]);
-            func_8005BDFC_main(entry->obj, 0);
+            HuWinMesColSet(entry->obj, D_80100EEB_name_81[D_80102BA8_name_81[i]]);
+            HuWinMesSpeedSet(entry->obj, 0);
             break;
         }
     }
@@ -718,7 +718,7 @@ void func_800DFBF4_name_81(void) {
     ofs = (_CheckFlag(0x20) != 0) * 2;
     D_80102BAE_name_81 = ofs;
     if (D_80100F44_name_81 != NULL) {
-        func_8001C92C_main(D_80100F44_name_81->omObj1->model[0], 2.0f);
+        Hu3DMotionSpeedSet(D_80100F44_name_81->omObj1->model[0], 2.0f);
     }
     for (i = 0; i < D_80100E84_name_81[mode]; i++) {
         entry = &D_80102B70_name_81[i];
@@ -726,12 +726,12 @@ void func_800DFBF4_name_81(void) {
         entry->y = pos[mode][i].y;
         entry->w = pos[mode][i].w;
         entry->h = pos[mode][i].h;
-        entry->obj = func_8005A968_main(entry->x + entry->w / 2, entry->y + entry->h / 2, entry->w, entry->h, 0,
+        entry->obj = HuWinCreate(entry->x + entry->w / 2, entry->y + entry->h / 2, entry->w, entry->h, 0,
                                         palettes[mode]);
-        func_8005BE30_main(entry->obj, 9000);
-        func_80060144_main(entry->obj);
-        func_8005BCA4_main(entry->obj, entry->w / 2, entry->h / 2);
-        func_8005BEE0_main(entry->obj, 0);
+        HuWinPriSet(entry->obj, 9000);
+        HuWinStub(entry->obj);
+        HuWinCenterPointSet(entry->obj, entry->w / 2, entry->h / 2);
+        HuWinBGTPLvlSet(entry->obj, 0);
         HuPrcVSleep();
         while (1) {
             D_80102BA8_name_81[i] = lists[mode + ofs][func_800EFE20_name_81(counts[mode + ofs])];
@@ -805,18 +805,18 @@ void func_800DFBF4_name_81(void) {
                         break;
                 }
             }
-            func_8005D2D4_main(entry->obj);
+            HuWinNoWaitSet(entry->obj);
             if (D_80102BAD_name_81 != 1) {
                 if (GWMgUnlockCheck(D_80102BA8_name_81[i] - 1) == 0) {
-                    func_8005B43C_main(entry->obj, 0x4748, -2, 4);
+                    HuWinMesSet(entry->obj, 0x4748, -2, 4);
                 } else {
-                    func_8005B43C_main(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                    HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
                 }
             } else {
-                func_8005B43C_main(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
             }
-            func_8005C02C_main(entry->obj, D_80100EEB_name_81[D_80102BA8_name_81[i]]);
-            func_8005BDFC_main(entry->obj, 0);
+            HuWinMesColSet(entry->obj, D_80100EEB_name_81[D_80102BA8_name_81[i]]);
+            HuWinMesSpeedSet(entry->obj, 0);
             HuPrcVSleep();
             break;
         }
@@ -835,7 +835,7 @@ void func_800DFBF4_name_81(void) {
     obj->scale.y = 0.0f;
     func_800DF348_name_81();
     if (D_80100F44_name_81 != NULL) {
-        func_8001C92C_main(D_80100F44_name_81->omObj1->model[0], 1.0f);
+        Hu3DMotionSpeedSet(D_80100F44_name_81->omObj1->model[0], 1.0f);
     }
     omDelPrcObj(NULL);
 }
@@ -902,9 +902,9 @@ void func_800E03F0_name_81(void) {
     f32 scale = 0.0f;
 
     shadow = MBDModelFileCreate(0x130204, -1, 1.4f, 0.0f, 0);
-    func_8001C258_main(shadow->omObj1->model[0], 0x180, 0);
-    func_8001C8E4_main(shadow->omObj1->model[0], 0x1800);
-    func_8001C448_main(shadow->omObj1->model[0]);
+    Hu3DModelAttrChange(shadow->omObj1->model[0], 0x180, 0);
+    Hu3DModelTaskModeSet(shadow->omObj1->model[0], 0x1800);
+    Hu3DModelRemakeStatic(shadow->omObj1->model[0]);
     MBDModelTempAllocFree(shadow);
     HuVecCopy3F(&shadow->coords, &player->coords);
     HuVecCopyXYZ(&shadow->scale, 0.0f, 1.0f, 1.0f);
@@ -1045,7 +1045,7 @@ void func_800E0950_name_81(omObjData *arg0) {
         } else {
             arg0->trans.y += 1.5f;
         }
-        func_80054904_main(D_80102BC0_name_81[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
+        HuSprPosSet(D_80102BC0_name_81[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
     } else if (arg0->work[0] >= 0x18U) {
         arg0->scale.x += 0.4f;
         arg0->scale.y -= 0.3f;
@@ -1154,7 +1154,7 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
         N81_OBJ[arg0]->work[1] = 6;
         D_80102BC0_name_81[arg0] = temp_v0_2 = HuSprGrpCreate(6, 5);
         temp_v0_3 = DataRead(0x00130112);
-        D_80102BC4_name_81[arg0][0] = func_80055810_main(temp_v0_3);
+        D_80102BC4_name_81[arg0][0] = HuSprResRead(temp_v0_3);
         DataClose(temp_v0_3);
 
         if (arg1 > 0) {
@@ -1163,20 +1163,20 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
             temp_v0_3 = DataRead(0x00130214);
         }
 
-        D_80102BC4_name_81[arg0][1] = func_80055810_main(temp_v0_3);
+        D_80102BC4_name_81[arg0][1] = HuSprResRead(temp_v0_3);
         DataClose(temp_v0_3);
-        func_80055024_main(temp_v0_2, 1, D_80102BC4_name_81[arg0][0], 0);
+        HuSprResSet(temp_v0_2, 1, D_80102BC4_name_81[arg0][0], 0);
         HuSprPriSet(temp_v0_2, 1, 0x2010U);
         HuSprAttrSet(temp_v0_2, 1, 0x1000);
 
         var_s2 = 2;
-        func_80055024_main(temp_v0_2, 2, D_80102BC4_name_81[arg0][1], 0);
-        func_800550F4_main(temp_v0_2, 2, 1);
+        HuSprResSet(temp_v0_2, 2, D_80102BC4_name_81[arg0][1], 0);
+        HuSprAnmModeSet(temp_v0_2, 2, 1);
 
         if (arg1 > 0) {
-            func_80055140_main(temp_v0_2, var_s2, 0xA, 0);
+            HuSprAnmSet(temp_v0_2, var_s2, 0xA, 0);
         } else {
-            func_80055140_main(temp_v0_2, var_s2, 0xB, 0);
+            HuSprAnmSet(temp_v0_2, var_s2, 0xB, 0);
         }
 
         HuSprPriSet(temp_v0_2, var_s2, 0x2010);
@@ -1186,18 +1186,18 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
         arg1 = (arg1 < 0) ? -arg1 : arg1;
 
         if (arg1 >= 100) {
-            func_80055024_main(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
-            func_800550F4_main(temp_v0_2, var_s2, 1);
-            func_80055140_main(temp_v0_2, var_s2, (arg1 / 100), 0);
+            HuSprResSet(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
+            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
+            HuSprAnmSet(temp_v0_2, var_s2, (arg1 / 100), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010);
             HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
             var_s2++;
         }
 
         if (arg1 >= 10) {
-            func_80055024_main(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
-            func_800550F4_main(temp_v0_2, var_s2, 1);
-            func_80055140_main(temp_v0_2, var_s2, ((arg1 / 10) % 10), 0);
+            HuSprResSet(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
+            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
+            HuSprAnmSet(temp_v0_2, var_s2, ((arg1 / 10) % 10), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
             HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
             var_s2 += 1;
@@ -1205,9 +1205,9 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
 
         arg1 = arg1 % 10;
 
-        func_80055024_main(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
-        func_800550F4_main(temp_v0_2, var_s2, 1);
-        func_80055140_main(temp_v0_2, var_s2, arg1, 0);
+        HuSprResSet(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
+        HuSprAnmModeSet(temp_v0_2, var_s2, 1);
+        HuSprAnmSet(temp_v0_2, var_s2, arg1, 0);
         HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
         HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
         var_s2++;
@@ -1218,19 +1218,19 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
                 sp18.y = GwPlayer[arg0].player_obj->coords.y + 30.0f;
                 sp18.z = GwPlayer[arg0].player_obj->coords.z;
                 MBDCamera3Dto2D(&sp18, sp28);
-                func_80054904_main(temp_v0_2, 0, sp28[0], sp28[1]);
+                HuSprPosSet(temp_v0_2, 0, sp28[0], sp28[1]);
             } else {
-                func_80054904_main(temp_v0_2, 0, D_80100F50_name_81[arg0][0], D_80100F50_name_81[arg0][1]);
+                HuSprPosSet(temp_v0_2, 0, D_80100F50_name_81[arg0][0], D_80100F50_name_81[arg0][1]);
             }
         } else {
-            func_80054904_main(temp_v0_2, 0, x, y);
+            HuSprPosSet(temp_v0_2, 0, x, y);
         }
 
         var_s1 = (var_s2 - 2);
         var_s1 = -(var_s1 * 8);
 
         for (i = 1; i < var_s2; i++) {
-            func_80054904_main(temp_v0_2, i, var_s1, 0);
+            HuSprPosSet(temp_v0_2, i, var_s1, 0);
             var_s1 += 16;
         }
 

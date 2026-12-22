@@ -100,7 +100,7 @@ void func_8010BAFC_game_guys_lucky_7(void) {
     func_8010CAE0_game_guys_lucky_7();
     D_8010D8E4_game_guys_lucky_7 = 0;
     D_8010D8E8_game_guys_lucky_7.unk_12 = 0;
-    func_80055458_main(D_8010D8E8_game_guys_lucky_7.sprite, 0, 0);
+    HuSprAlphaSet(D_8010D8E8_game_guys_lucky_7.sprite, 0, 0);
     HuSprAttrReset(D_8010D8E8_game_guys_lucky_7.sprite, 0, 0xFFFF);
     HuSprAttrSet(D_8010D8E8_game_guys_lucky_7.sprite, 0, 0x1000);
     *D_8010D8E8_game_guys_lucky_7.win->unk_84[0] = D_8010D8E8_game_guys_lucky_7.values[D_8010D8E4_game_guys_lucky_7];
@@ -176,7 +176,7 @@ s32 func_8010BB88_game_guys_lucky_7(void) {
         HuAudFXPlay(0x51F);
     }
     if (D_8010D300_game_guys_lucky_7 == 90) {
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
         HuAudSeqPlay(0x43);
     }
     if (D_8010D300_game_guys_lucky_7 == 100) {
@@ -185,11 +185,11 @@ s32 func_8010BB88_game_guys_lucky_7(void) {
     if (D_8010D8E8_game_guys_lucky_7.unk_12 <= 0) {
         D_8010D8E8_game_guys_lucky_7.unk_12 = 0;
     }
-    func_80055458_main(D_8010D8E8_game_guys_lucky_7.sprite, 0, D_8010D8E8_game_guys_lucky_7.unk_12);
+    HuSprAlphaSet(D_8010D8E8_game_guys_lucky_7.sprite, 0, D_8010D8E8_game_guys_lucky_7.unk_12);
     if (D_8010D8D0_game_guys_lucky_7.unk_12 <= 0) {
         D_8010D8D0_game_guys_lucky_7.unk_12 = 0;
     }
-    func_80055458_main(D_8010D8D0_game_guys_lucky_7.sprite, 0, D_8010D8D0_game_guys_lucky_7.unk_12);
+    HuSprAlphaSet(D_8010D8D0_game_guys_lucky_7.sprite, 0, D_8010D8D0_game_guys_lucky_7.unk_12);
     if (D_8010D300_game_guys_lucky_7 < 90) {
         for (i = 0; i < 3; i++) {
             func_8010CB70_game_guys_lucky_7(D_8010D868_game_guys_lucky_7[D_8010D8E4_game_guys_lucky_7].unk00[i],
@@ -237,7 +237,7 @@ s32 func_8010C670_game_guys_lucky_7(s16 x) {
         D_8010D8E8_game_guys_lucky_7.unk_12 = 0;
     } else if (D_8010D304_game_guys_lucky_7 < 30) {
         D_8010D8E8_game_guys_lucky_7.unk_12 = sindf((D_8010D304_game_guys_lucky_7 - 10) * 4.5f) * 128.0f;
-        func_80055458_main(D_8010D8E8_game_guys_lucky_7.sprite, 0, D_8010D8E8_game_guys_lucky_7.unk_12);
+        HuSprAlphaSet(D_8010D8E8_game_guys_lucky_7.sprite, 0, D_8010D8E8_game_guys_lucky_7.unk_12);
     } else if (D_8010D304_game_guys_lucky_7 >= 40) {
         if (D_8010D304_game_guys_lucky_7 < 90) {
             for (i = 0; i < 5; i++) {
@@ -263,14 +263,14 @@ s16 func_8010C8A8_game_guys_lucky_7(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 temp_s1;
     s16 temp_v0;
 
-    temp_s1 = func_8000B838_main(arg0);
+    temp_s1 = espFileLoad(arg0);
     temp_v0 = HuSprGrpCreate(1U, 0U);
-    func_80055024_main(temp_v0, 0, temp_s1, 0U);
+    HuSprResSet(temp_v0, 0, temp_s1, 0U);
     HuSprAttrReset(temp_v0, 0, 0xFFFF);
     HuSprAttrSet(temp_v0, 0, arg1 | 0x1000);
     HuSprPriSet(temp_v0, 0, arg2 & 0xFFFF);
-    func_80054904_main(temp_v0, 0, 0xA0, 0x78);
-    func_80055458_main(temp_v0, 0, arg3 & 0xFFFF);
+    HuSprPosSet(temp_v0, 0, 0xA0, 0x78);
+    HuSprAlphaSet(temp_v0, 0, arg3 & 0xFFFF);
     return temp_v0;
 }
 

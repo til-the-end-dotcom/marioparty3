@@ -17,11 +17,11 @@ typedef struct combinedStruct {
     OSMesgQueue mesgQueue;
 } swapChainTaskQueue;
 
-void func_8000F024_main(void**, u16, u16); // Init graphics frame buffer pool
-void func_8000F04C_main(u64**); // Set gThreadStacks
-void func_8000F088_main(s32*); // Set graphics state
-void func_8000F094_main(u32); // Set unk swap chain state
-void func_8000EBEC_main(void*); // Swap Chain Loop
+void HuGfxFrameBufferSet(void**, u16, u16); // Init graphics frame buffer pool
+void HuGfxStackSet(u64**); // Set gThreadStacks
+void HuGfxUcodeTableSet(s32*); // Set graphics state
+void HuGfxFrameRetraceSet(u32); // Set unk swap chain state
+void HuGfxThreadProc(void*); // Swap Chain Loop
 
 /* TODO: Where is the libultra header for this? */
 extern void		*osViGetCurrentFramebuffer(void);
@@ -43,7 +43,7 @@ typedef struct {
 
 
 void AddSchedulerClient(unkSchedStruct*, OSMesgQueue*, s32);
-void func_8004D85C_main();
+void HuProfIntReset();
 void func_8004D878_main();
 
 

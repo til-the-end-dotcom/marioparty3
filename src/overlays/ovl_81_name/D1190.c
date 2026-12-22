@@ -65,8 +65,8 @@ extern Mtx *MTXBuf;
 extern u16 MTXBufNum;
 extern Gfx D_80101140_name_81[];
 extern Vtx D_80101100_name_81[];
-void func_80089980_main(Mtx *, Mtx *);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
+void HuMtxL2F(Mtx *, Mtx *);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 
 void func_800E93C0_name_81(s32 arg0) {
     s32 *files;
@@ -149,10 +149,10 @@ void func_800E95C4_name_81(Gfx **gfx, Mtx *mtx, u8 arg2) {
     if (arg2 != 0 || D_801050FE_name_81 == 0 || D_80101064_name_81 == NULL) {
         return;
     }
-    light = func_8004D6AC_main(200, 200, 200);
+    light = HuProfGfxSampleStart(200, 200, 200);
     gSPDisplayList((*gfx)++, D_80101140_name_81);
-    func_80012640_main(0, gfx);
-    func_800127C4_main(0, gfx);
+    Hu3DCamDisplayListSet(0, gfx);
+    Hu3DCamScissorApply(0, gfx);
     MBDCameraPos3DGet(&camPos);
     for (i = 0; i < 19; i++) {
         if (D_801050B0_name_81[i] == NULL) {
@@ -173,17 +173,17 @@ void func_800E95C4_name_81(Gfx **gfx, Mtx *mtx, u8 arg2) {
                 break;
             }
             space = MBDMasuGet(id);
-            func_80089980_main((Mtx *)mf, &mtx[1]);
-            func_80017C10_main((Mtx *)mf, space->coords.x, space->coords.y, space->coords.z);
-            func_80017CD0_main(mf, space->rot.x * 0.8f, 1.0f, space->rot.z * 0.8f);
+            HuMtxL2F((Mtx *)mf, &mtx[1]);
+            Hu3DMtxTransApply((Mtx *)mf, space->coords.x, space->coords.y, space->coords.z);
+            Hu3DMtxScaleApply(mf, space->rot.x * 0.8f, 1.0f, space->rot.z * 0.8f);
             buf = &MTXBuf[(s16)MTXBufNum++];
-            func_800898F0_main((Mtx *)mf, buf);
+            HuMtxF2L((Mtx *)mf, buf);
             gSPMatrix((*gfx)++, OS_K0_TO_PHYSICAL(buf), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
             gSPVertex((*gfx)++, vtx, 4, 0);
             gSP1Quadrangle((*gfx)++, 0, 1, 2, 3, 0);
         }
     }
-    func_8004D6E8_main(light);
+    HuProfGfxSampleEnd(light);
 }
 
 u16 *func_800E9B00_name_81(u16 *base, s32 offset) {
@@ -243,7 +243,7 @@ s32 func_800E9B10_name_81(s32 arg0, s32 arg1) {
             var_s1_2 += 1;
         }
         DataClose(D_80101060_name_81);
-        func_8001F95C_main(1, &func_800E95C4_name_81);
+        Hu3DLayerHookSet(1, &func_800E95C4_name_81);
         D_801050FE_name_81 = 1;
     }
     D_8010534E_name_81 = 0;
@@ -267,7 +267,7 @@ void func_800E9D9C_name_81(void) {
         }
 
         HuMemMemoryFreeTemp(D_801050A8_name_81);
-        func_8001F95C_main(1, NULL);
+        Hu3DLayerHookSet(1, NULL);
     }
     if (D_80101064_name_81 != NULL) {
         HuMemMemoryFreeTemp(D_80101064_name_81);

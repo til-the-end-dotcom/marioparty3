@@ -4,9 +4,9 @@
 
 // The audio library's effects unit (reverb and delay lines).
 
-Acmd *func_8006A450_main(ALFilter *source, s32 arg1, Acmd *ptr);
+Acmd *n_alEnvmixerPull(ALFilter *source, s32 arg1, Acmd *ptr);
 
-void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
+void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 
 typedef struct {
     /* 0x00 */ char unk00[0xC];
@@ -94,7 +94,7 @@ typedef struct UnkDelay6F470_s {
     /* 0x24 */ UnkResampler6F470 *rs;
 } UnkDelay6F470; // size 0x28
 
-void func_800733E0_main(UnkLowPass6F470 *lp);
+void init_lpfilter(UnkLowPass6F470 *lp);
 
 extern s32 D_800A2890_main[];
 extern s32 D_800A28F8_main[];
@@ -102,12 +102,12 @@ extern s32 D_800A2980_main[];
 extern s32 D_800A29A8_main[];
 extern s32 D_800A29D0_main[];
 extern s32 D_800A29F8_main[];
-Acmd *func_8006F330_main(UnkReverb6F470 *r, struct UnkDelay6F470_s *d, s32 buff, Acmd *p);
-Acmd *func_8006F668_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p);
-Acmd *func_8006F780_main(UnkLowPass6F470 *lp, s32 buff, Acmd *p);
+Acmd *n_loadOutputBuffer(UnkReverb6F470 *r, struct UnkDelay6F470_s *d, s32 buff, Acmd *p);
+Acmd *n_saveBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p);
+Acmd *n_filterBuffer(UnkLowPass6F470 *lp, s32 buff, Acmd *p);
 
-f32 func_80076A4C_main(UnkDelay6F470 *d, s32 count);
-Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p);
+f32 _doModFunc(UnkDelay6F470 *d, s32 count);
+Acmd *n_loadBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p);
 
 #define aResampleN(pkt, s, f, p, i, o)                                                                \
     {                                                                                                 \
@@ -131,14 +131,14 @@ Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, 
     }
 
 // Run all delay sections over this frame and write the result back to the main buffer.
-Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p) {
+Acmd *n_alFxPull(s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     UnkReverb6F470 *r = ((UnkAuxBus6F470 *)D_800A2884_main->mainBus)->fx;
     s16 i, buff1, buff2, input, output;
     s16 *in_ptr, *out_ptr, *prev_out_ptr = 0;
     UnkDelay6F470 *d;
 
-    ptr = func_8006E870_main(sampleOffset, p);
+    ptr = n_alAuxBusPull(sampleOffset, p);
 
     input = 0x7C0;
     output = 0x930;
@@ -148,7 +148,7 @@ Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p) {
     aMix(ptr++, 0, 0xDA83, 0x7C0, input);
     aMix(ptr++, 0, 0x5A82, 0x930, input);
 
-    ptr = func_8006F668_main(r, r->input, input, ptr);
+    ptr = n_saveBuffer(r, r->input, input, ptr);
 
     aClearBuffer(ptr++, output, 0xB8 << 1);
 
@@ -162,28 +162,28 @@ Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p) {
             buff2 = buff1;
             buff1 = tmp;
         } else {
-            ptr = func_8006F540_main(r, in_ptr, buff1, 0xB8, ptr);
+            ptr = n_loadBuffer(r, in_ptr, buff1, 0xB8, ptr);
         }
-        ptr = func_8006F330_main(r, d, buff2, ptr);
+        ptr = n_loadOutputBuffer(r, d, buff2, ptr);
 
         if (d->ffcoef) {
             aMix(ptr++, 0, (u16)d->ffcoef, buff1, buff2);
             if (!d->rs && !d->lp) {
-                ptr = func_8006F668_main(r, out_ptr, buff2, ptr);
+                ptr = n_saveBuffer(r, out_ptr, buff2, ptr);
             }
         }
 
         if (d->fbcoef) {
             aMix(ptr++, 0, (u16)d->fbcoef, buff2, buff1);
-            ptr = func_8006F668_main(r, in_ptr, buff1, ptr);
+            ptr = n_saveBuffer(r, in_ptr, buff1, ptr);
         }
 
         if (d->lp) {
-            ptr = func_8006F780_main(d->lp, buff2, ptr);
+            ptr = n_filterBuffer(d->lp, buff2, ptr);
         }
 
         if (!d->rs) {
-            ptr = func_8006F668_main(r, out_ptr, buff2, ptr);
+            ptr = n_saveBuffer(r, out_ptr, buff2, ptr);
         }
 
         if (d->gain) {
@@ -204,7 +204,7 @@ Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p) {
 }
 
 // Set one parameter of one delay section.
-s32 func_8006F140_main(void *filter, s32 paramID, void *param) {
+s32 n_alFxParamHdl(void *filter, s32 paramID, void *param) {
     UnkReverb6F470 *f = (UnkReverb6F470 *)filter;
     s32 p = (paramID - 2) % 8;
     s32 s = (paramID - 2) / 8;
@@ -235,7 +235,7 @@ s32 func_8006F140_main(void *filter, s32 paramID, void *param) {
         case 7:
             if (f->delay[s].lp) {
                 f->delay[s].lp->fc = (s16)val;
-                func_800733E0_main(f->delay[s].lp);
+                init_lpfilter(f->delay[s].lp);
             }
             break;
     }
@@ -243,7 +243,7 @@ s32 func_8006F140_main(void *filter, s32 paramID, void *param) {
 }
 
 // Load a section's output tap, resampling it if the section has chorus.
-Acmd *func_8006F330_main(UnkReverb6F470 *r, UnkDelay6F470 *d, s32 buff, Acmd *p) {
+Acmd *n_loadOutputBuffer(UnkReverb6F470 *r, UnkDelay6F470 *d, s32 buff, Acmd *p) {
     Acmd *ptr = p;
     s32 ratio, count;
     s32 rbuff = 0x2E0;
@@ -256,7 +256,7 @@ Acmd *func_8006F330_main(UnkReverb6F470 *r, UnkDelay6F470 *d, s32 buff, Acmd *p)
 
     if (d->rs != NULL) {
         length = d->output - d->input;
-        delta = func_80076A4C_main(d, incount);
+        delta = _doModFunc(d, incount);
         delta /= length;
         delta = (s32)(delta * 32768.0f);
         delta = delta / 32768.0f;
@@ -266,7 +266,7 @@ Acmd *func_8006F330_main(UnkReverb6F470 *r, UnkDelay6F470 *d, s32 buff, Acmd *p)
         d->rs->delta = fincount - (f32)count;
         out_ptr = &r->input[-(d->output - d->rsdelta)];
         ramalign = ((s32)out_ptr & 0x7) >> 1;
-        ptr = func_8006F540_main(r, out_ptr - ramalign, rbuff, count + ramalign, ptr);
+        ptr = n_loadBuffer(r, out_ptr - ramalign, rbuff, count + ramalign, ptr);
         ratio = (s32)(fratio * 32768.0f);
         o = buff >> 8;
         aResampleN(ptr++, osVirtualToPhysical(d->rs->state), d->rs->first, ratio, rbuff + (ramalign << 1), o);
@@ -274,13 +274,13 @@ Acmd *func_8006F330_main(UnkReverb6F470 *r, UnkDelay6F470 *d, s32 buff, Acmd *p)
         d->rsdelta += count - incount;
     } else {
         out_ptr = &r->input[-d->output];
-        ptr = func_8006F540_main(r, out_ptr, buff, incount, ptr);
+        ptr = n_loadBuffer(r, out_ptr, buff, incount, ptr);
     }
     return ptr;
 }
 
 // Load samples from the delay line, wrapping at its end.
-Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p) {
+Acmd *n_loadBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *p) {
     Acmd *ptr = p;
     s32 after_end, before_end;
     s16 *updated_ptr, *delay_end;
@@ -302,7 +302,7 @@ Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, 
 }
 
 // Save a frame of samples into the delay line, wrapping at its end.
-Acmd *func_8006F668_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p) {
+Acmd *n_saveBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p) {
     Acmd *ptr = p;
     s32 after_end, before_end;
     s16 *updated_ptr, *delay_end;
@@ -339,7 +339,7 @@ Acmd *func_8006F668_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, Acmd *p) {
     }
 
 // Apply the low-pass filter to a buffer.
-Acmd *func_8006F780_main(UnkLowPass6F470 *lp, s32 buff, Acmd *p) {
+Acmd *n_filterBuffer(UnkLowPass6F470 *lp, s32 buff, Acmd *p) {
     Acmd *ptr = p;
     s32 t = buff >> 8;
 

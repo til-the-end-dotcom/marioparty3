@@ -55,7 +55,7 @@ void func_80105AF0_ovl_boot(omObjData *arg0) {
 
 void func_80105BA4_ovl_boot(omObjData *arg0) {
     if (WipeStatGet() == 0) {
-        func_8005F524_main();
+        HuWinAllKill();
         if (D_80105F00_ovl_boot != 0) {
             omOvlGotoEx(opening, 2, 0x92);
             return;
@@ -83,11 +83,11 @@ void func_80105C80_ovl_boot(void) {
     u16 temp_v0_2;
     u16 temp_v0_4;
 
-    temp_v0 = func_8000B838_main(0x00110000);
+    temp_v0 = espFileLoad(0x00110000);
     temp_v0_2 = InitEspriteSlot(temp_v0, 0, 1);
-    func_8000BBD4_main(temp_v0_2, 0xA0, 0x78);
-    func_8000BB54_main(temp_v0_2);
-    func_8000BCC8_main(temp_v0_2, 0xFFFF);
+    espPosSet(temp_v0_2, 0xA0, 0x78);
+    espDispOn(temp_v0_2);
+    espPriSet(temp_v0_2, 0xFFFF);
     WipeCreateIn(0xB, 30);
 
     while (WipeStatGet() != 0) {
@@ -101,14 +101,14 @@ void func_80105C80_ovl_boot(void) {
         HuPrcVSleep();
     }
 
-    func_8000C184_main(temp_v0_2);
+    espKill(temp_v0_2);
     HuSprKill(temp_v0);
     HuPrcSleep(9);
-    temp_v0_3 = func_8000B838_main(0x00110001);
+    temp_v0_3 = espFileLoad(0x00110001);
     temp_v0_4 = InitEspriteSlot(temp_v0_3, 0, 1);
-    func_8000BBD4_main(temp_v0_4, 0xA0, 0x78);
-    func_8000BB54_main(temp_v0_4);
-    func_8000BCC8_main(temp_v0_4, 0xFFFF);
+    espPosSet(temp_v0_4, 0xA0, 0x78);
+    espDispOn(temp_v0_4);
+    espPriSet(temp_v0_4, 0xFFFF);
     WipeCreateIn(0xB, 9);
 
     while (WipeStatGet() != 0) {
@@ -122,13 +122,13 @@ void func_80105C80_ovl_boot(void) {
         HuPrcVSleep();
     }
 
-    func_8000C184_main(temp_v0_4);
+    espKill(temp_v0_4);
     HuSprKill(temp_v0_3);
     HuPrcSleep(9);
-    temp_s0_3 = InitEspriteSlot(func_8000B838_main(0x110002), 0, 1);
-    func_8000BBD4_main(temp_s0_3, 0xA0, 0x78);
-    func_8000BB54_main(temp_s0_3);
-    func_8000BCC8_main(temp_s0_3, 0xFFFF);
+    temp_s0_3 = InitEspriteSlot(espFileLoad(0x110002), 0, 1);
+    espPosSet(temp_s0_3, 0xA0, 0x78);
+    espDispOn(temp_s0_3);
+    espPriSet(temp_s0_3, 0xFFFF);
     WipeCreateIn(0xB, 9);
 
     while (WipeStatGet() != 0) {

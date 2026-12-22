@@ -59,7 +59,7 @@ extern s32 D_8010AC9C_parasol_plummet;
 void func_801092B0_parasol_plummet(s32);
 void func_80108FFC_parasol_plummet(void);
 
-s32 func_8000B638_main(void);
+s32 omCameraViewAdd(void);
 extern s32 D_8010AB50_parasol_plummet;
 
 typedef struct ParasolBlink {
@@ -137,8 +137,8 @@ typedef struct ParasolTimerHud {
     /* 0x0A */ s16 sprite[2];
     /* 0x0E */ char pad0E[6];
 } ParasolTimerHud; // size 0x14
-void func_8000BC48_main(u16, u16);
-void func_8000BE5C_main(u16, f32, f32);
+void espAttrSet(u16, u16);
+void espScaleSet(u16, f32, f32);
 extern f32 D_8010AC68_parasol_plummet;
 extern omObjData *D_8010AC6C_parasol_plummet;
 void func_801083F8_parasol_plummet(void);
@@ -175,7 +175,7 @@ typedef struct ParasolCloudWork {
 } ParasolCloudWork;
 extern u16 D_8010ACF0_parasol_plummet[];
 extern u8 D_8010ACFC_parasol_plummet[];
-void func_8000BB94_main(u16);
+void espDispOff(u16);
 
 extern u8 D_800EBEB0_minigame[];
 extern u8 D_8010A8A0_parasol_plummet[];
@@ -184,8 +184,8 @@ extern omObjData *D_8010AB60_parasol_plummet[4];
 extern u16 D_8010ABD0_parasol_plummet;
 extern f32 D_8010AC50_parasol_plummet[4];
 extern s16 D_8010AC64_parasol_plummet;
-s16 func_8000D658_main(s32, s32);
-void func_80021BE0_main(void *, s32);
+s16 HuParticleBurstCreate(s32, s32);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E5EA0_minigame(void *);
 void func_8010A75C_parasol_plummet(f32, f32, f32, f32, f32, f32, f32);
 void func_80105B94_parasol_plummet(omObjData *);
@@ -238,9 +238,9 @@ extern s16 D_8010ACD2_parasol_plummet;
 extern s16 D_8010ACD4_parasol_plummet[4];
 extern s16 D_8010ACDC_parasol_plummet;
 extern s16 D_8010ACDE_parasol_plummet[4];
-void func_8000BD94_main(u16, u16, u16);
-void func_8000BDDC_main(u16, u16);
-omObjData *func_80045ED0_main(u32);
+void espAnimFrameSet(u16, u16, u16);
+void espAnimTypeSet(u16, u16);
+omObjData *CharVoicePlay(u32);
 void func_8010A484_parasol_plummet(void);
 extern f32 D_8010AB58_parasol_plummet;
 extern omObjData *D_8010AB70_parasol_plummet[18];
@@ -248,9 +248,9 @@ extern s32 D_8010AC60_parasol_plummet;
 extern f32 D_8010AC70_parasol_plummet;
 extern u8 D_8010AC74_parasol_plummet;
 extern s16 D_8010ACA0_parasol_plummet[];
-s16 func_80014618_main(s16, s32);
-void func_80012D0C_main(s16, f32, Vec2f *, Vec2f *);
-void func_8000BC88_main(u16, u16);
+s16 HmfSprModelLink(s16, s32);
+void Hu3DCamScreenTo3D(s16, f32, Vec2f *, Vec2f *);
+void espAttrReset(u16, u16);
 s32 func_801074CC_parasol_plummet(omObjData *);
 f32 func_801079D8_parasol_plummet(omObjData *, s32);
 void func_80108C1C_parasol_plummet(omObjData *);
@@ -264,14 +264,14 @@ void func_801059A0_parasol_plummet(void) {
 
     omInitObjMan(40, 10);
     Hu3DAnimInit(16);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
-    func_800142A0_main(0x40);
-    func_8004A208_main();
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    HmfSprInit(0x40);
+    omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(obj, 0xA0);
     func_8010A75C_parasol_plummet(2500.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     omOutView(obj);
-    func_8001F38C_main(0, 0, 0);
+    Hu3DBGColorSet(0, 0, 0);
     func_800E5EA0_minigame(D_8010A8A0_parasol_plummet);
     WipeCreateIn(0xFF, 16);
     for (i = 0; i < 4; i++) {
@@ -291,12 +291,12 @@ void func_801059A0_parasol_plummet(void) {
     D_8010AB54_parasol_plummet = 0;
     D_8010ABD0_parasol_plummet = 0;
     func_8010A160_parasol_plummet();
-    D_8010AC64_parasol_plummet = func_8000D658_main(0x2A9, 4);
+    D_8010AC64_parasol_plummet = HuParticleBurstCreate(0x2A9, 4);
 }
 
 u8 func_800E6F40_minigame(omObjData *);
 u16 func_800E6E9C_minigame(void);
-void func_8004AD70_main(void);
+void HuAudFXStopAll(void);
 void func_80105E94_parasol_plummet(void);
 void func_8010687C_parasol_plummet(omObjData *);
 void func_80107C30_parasol_plummet(omObjData *);
@@ -312,7 +312,7 @@ void func_80105B94_parasol_plummet(omObjData *obj) {
     s32 j;
 
     if (D_800D530C_main != 0) {
-        func_8004AD70_main();
+        HuAudFXStopAll();
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
@@ -460,54 +460,54 @@ void func_80105EC0_parasol_plummet(s32 player) {
             break;
         }
     }
-    obj->model[0] = func_8000B108_main(dir | file, 0x6D9);
+    obj->model[0] = ModelRead3(dir | file, 0x6D9);
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
     for (i = 0; i < 7; i++) {
-        func_8000B460_main(obj, i, func_80017BB8_main(chr, anims.v[chr][i]));
+        MotionRead(obj, i, HuCharDataIdGet(chr, anims.v[chr][i]));
     }
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
-    obj->model[1] = func_8000B108_main(0x3D0006, 0x6C9);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    obj->model[1] = ModelRead3(0x3D0006, 0x6C9);
     Hu3DModelPosSet(obj->model[1], work->pos.x, work->pos.y, work->pos.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
-    func_8001C258_main(obj->model[1], 4, 4);
-    func_8000B460_main(obj, 8, 0x3D0000);
-    func_8001C5B4_main(obj->model[1], obj->motion[8]);
-    func_8001C814_main(obj->model[1], 2, 2);
-    func_8000B460_main(obj, 9, 0x3D0001);
-    obj->model[2] = func_8000B108_main(0x3D0007, 0x6D9);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    MotionRead(obj, 8, 0x3D0000);
+    Hu3DMotionCopy(obj->model[1], obj->motion[8]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
+    MotionRead(obj, 9, 0x3D0001);
+    obj->model[2] = ModelRead3(0x3D0007, 0x6D9);
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(obj->model[2], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[2], 1.0f, 1.0f, 1.0f);
-    func_8001C258_main(obj->model[2], 4, 4);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
     switch (GwPlayer[player].chr) {
         case 1:
-            func_8001E500_main(obj->model[1], "ma01_DEF", "ru_DEF");
+            Hu3DModelTexReplace(obj->model[1], "ma01_DEF", "ru_DEF");
             break;
         case 2:
-            func_8001E500_main(obj->model[1], "ma01_DEF", "pi_DEF");
+            Hu3DModelTexReplace(obj->model[1], "ma01_DEF", "pi_DEF");
             break;
         case 3:
-            func_8001E500_main(obj->model[1], "ma01_DEF", "yo_DEF");
+            Hu3DModelTexReplace(obj->model[1], "ma01_DEF", "yo_DEF");
             break;
         case 4:
-            func_8001E500_main(obj->model[1], "ma01_DEF", "wa_DEF");
+            Hu3DModelTexReplace(obj->model[1], "ma01_DEF", "wa_DEF");
             break;
         case 5:
-            func_8001E500_main(obj->model[1], "ma01_DEF", "do_DEF");
+            Hu3DModelTexReplace(obj->model[1], "ma01_DEF", "do_DEF");
             break;
         case 6:
-            func_8001E500_main(obj->model[1], "ma01_DEF", "waru_DEF");
+            Hu3DModelTexReplace(obj->model[1], "ma01_DEF", "waru_DEF");
             break;
         case 7:
-            func_8001E500_main(obj->model[1], "ma01_DEF", "di_DEF");
+            Hu3DModelTexReplace(obj->model[1], "ma01_DEF", "di_DEF");
             break;
     }
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
 }
 
 typedef struct ParasolBodyWork {
@@ -564,7 +564,7 @@ void func_80106418_parasol_plummet(omObjData *obj) {
             work->flags &= ~0x10;
             work->pos.x = startX[work->rank];
             func_8010687C_parasol_plummet(obj);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
         }
     }
     if ((work->flags & 0x60) == 0x40) {
@@ -595,7 +595,7 @@ void func_80106418_parasol_plummet(omObjData *obj) {
                 work->flags = flags;
                 work->timer = 0;
                 work->angle = 0.0f;
-                func_8001C258_main(obj->model[1], 4, 4);
+                Hu3DModelAttrChange(obj->model[1], 4, 4);
             }
         } else if (!(work->flags & 2)) {
             func_80106788_parasol_plummet(obj);
@@ -614,14 +614,14 @@ void func_80106788_parasol_plummet(omObjData *obj) {
     ParasolChute28 *work = obj->data;
 
     if (!(work->flags & 0x20)) {
-        func_8001C5B4_main(obj->model[0], obj->motion[1]);
-        func_8001C814_main(obj->model[0], 2, 2);
-        func_8001C624_main(obj->model[1], HmfModelData[obj->motion[8]].unk02, 0, 10, 2);
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[8]].unk02, 0, 10, 2);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
         work->unk10 = 1;
         work->flags &= ~4;
         if ((func_800E6E8C_minigame() & 0xFF) == 2) {
-            func_8004AC5C_main(0x3E1, work->sfx);
+            HuAudFXPlayPlayer(0x3E1, work->sfx);
         }
     }
 }
@@ -630,9 +630,9 @@ void func_8010687C_parasol_plummet(omObjData *obj) {
     ParasolWork5C *work = obj->data;
 
     if (!(work->flags & 0x20)) {
-        func_8001C5B4_main(obj->model[0], obj->motion[2]);
-        func_8001C814_main(obj->model[0], 2, 2);
-        func_8001C624_main(obj->model[1], HmfModelData[obj->motion[9]].unk02, 0, 10, 2);
+        Hu3DMotionCopy(obj->model[0], obj->motion[2]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[9]].unk02, 0, 10, 2);
         work->unk10 = 0;
         work->unk48 = 0;
         work->flags = (work->flags | 4) & ~8;
@@ -646,9 +646,9 @@ void func_8010693C_parasol_plummet(omObjData *obj) {
         work->unk40 = 30;
         work->flags = (work->flags & ~1) | 2;
         func_8010687C_parasol_plummet(obj);
-        func_8001C5B4_main(obj->model[0], obj->motion[4]);
-        func_8001C814_main(obj->model[0], 2, 2);
-        func_8004ACE0_main(0x286, work->player);
+        Hu3DMotionCopy(obj->model[0], obj->motion[4]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
+        CharFXPlayPlayer(0x286, work->player);
         HuAudFXPlay(0x3E6);
         omVibrate(work->player, 2, 2, 20);
     }
@@ -670,8 +670,8 @@ void func_801069E4_parasol_plummet(omObjData *obj) {
     }
     if (--work->timer == 0) {
         work->flags = (work->flags | 1) & ~2;
-        func_8001C5B4_main(obj->model[0], obj->motion[1]);
-        func_8001C814_main(obj->model[0], 2, 2);
+        Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
         work->spin = 0.0f;
     }
 }
@@ -761,7 +761,7 @@ void func_80106DB0_parasol_plummet(omObjData *obj) {
     }
 }
 
-s16 func_8000D550_main(s16, f32, f32, f32);
+s16 HuParticleBurstStart(s16, f32, f32, f32);
 void func_8010693C_parasol_plummet(omObjData *);
 void func_80107B5C_parasol_plummet(omObjData *);
 s16 func_80109F7C_parasol_plummet(omObjData *, s32);
@@ -845,15 +845,15 @@ void func_80106E14_parasol_plummet(omObjData *obj) {
             case 1:
                 HuAudFXPlay(9);
                 GwPlayer[work->player].gameCoin += 1;
-                func_8001C258_main(D_8010AB70_parasol_plummet[hit]->model[0], 4, 4);
-                func_8000D550_main(D_8010AC64_parasol_plummet, item->x, item->y, 0.0f);
+                Hu3DModelAttrChange(D_8010AB70_parasol_plummet[hit]->model[0], 4, 4);
+                HuParticleBurstStart(D_8010AC64_parasol_plummet, item->x, item->y, 0.0f);
                 D_8010ABB8_parasol_plummet[item->slot] = 0;
                 break;
             case 2:
                 HuAudFXPlay(0x15);
                 GwPlayer[work->player].gameCoin += 5;
-                func_8001C258_main(D_8010AB70_parasol_plummet[hit]->model[0], 4, 4);
-                func_8000D550_main(D_8010AC64_parasol_plummet, item->x, item->y, 0.0f);
+                Hu3DModelAttrChange(D_8010AB70_parasol_plummet[hit]->model[0], 4, 4);
+                HuParticleBurstStart(D_8010AC64_parasol_plummet, item->x, item->y, 0.0f);
                 D_8010ABB8_parasol_plummet[item->slot] = 0;
                 break;
             case 3:
@@ -883,22 +883,22 @@ void func_801071B4_parasol_plummet(omObjData *obj) {
             work->pos.z = 0.0f;
             work->flags = (work->flags | 0x10) & ~0x20;
             work->unk2C = 130.0f;
-            func_8001C5B4_main(obj->model[0], obj->motion[3]);
-            func_8001C258_main(obj->model[4], 4, 0);
+            Hu3DMotionCopy(obj->model[0], obj->motion[3]);
+            Hu3DModelAttrChange(obj->model[4], 4, 0);
             Hu3DModelPosSet(obj->model[4], obj->trans.x, obj->trans.y, obj->trans.z);
         }
     } else {
         if (work->timer == 0) {
-            func_8001C5B4_main(obj->model[0], obj->motion[0]);
-            func_8001C814_main(obj->model[0], 2, 2);
+            Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+            Hu3DMotionAttrChange(obj->model[0], 2, 2);
         }
         if (work->timer == 120) {
             sfx = D_8010A8C8_parasol_plummet[GwPlayer[work->player].chr] << 16;
             if (GwPlayer[work->player].gameCoin != 0) {
-                func_8001C5B4_main(obj->model[0], obj->motion[5]);
-                func_80045ED0_main(sfx | 0x2F);
+                Hu3DMotionCopy(obj->model[0], obj->motion[5]);
+                CharVoicePlay(sfx | 0x2F);
             } else {
-                func_8001C5B4_main(obj->model[0], obj->motion[6]);
+                Hu3DMotionCopy(obj->model[0], obj->motion[6]);
             }
         }
         work->pos.x = camera->pos.x + endX[work->rank];
@@ -1145,11 +1145,11 @@ void func_80107B78_parasol_plummet(omObjData *obj) {
             func_80107C30_parasol_plummet(obj);
         }
         if (work->timer & 1) {
-            func_8001C258_main(obj->model[0], 4, 4);
-            func_8001C258_main(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
         } else {
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
         }
     }
 }
@@ -1157,8 +1157,8 @@ void func_80107B78_parasol_plummet(omObjData *obj) {
 void func_80107C30_parasol_plummet(omObjData *obj) {
     ParasolPlummetFlags *work = obj->data;
 
-    func_8001C258_main(obj->model[0], 4, 0);
-    func_8001C258_main(obj->model[1], 4, 0);
+    Hu3DModelAttrChange(obj->model[0], 4, 0);
+    Hu3DModelAttrChange(obj->model[1], 4, 0);
     work->flags &= ~0x100;
 }
 
@@ -1203,7 +1203,7 @@ void func_80107D30_parasol_plummet(void) {
     obj->data = HuMemAllocTag(sizeof(ParasolCameraData), 0x7918);
     D_8010ABCC_parasol_plummet = obj;
     camera = obj->data;
-    obj->model[0] = func_8000B108_main(0xA011A, 0x6D9);
+    obj->model[0] = ModelRead3(0xA011A, 0x6D9);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
@@ -1256,12 +1256,12 @@ void func_8010803C_parasol_plummet(void) {
 
     cam->flags |= 1;
     HuPrcSleep(120);
-    func_8001C814_main(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 4, 4);
     cam->flags &= ~1;
     while (D_8010AC66_parasol_plummet != 3) {
         HuPrcVSleep();
     }
-    func_8001C814_main(obj->model[0], 4, 0);
+    Hu3DMotionAttrChange(obj->model[0], 4, 0);
     cam->x = 0.0f;
     cam->y = -2000.0f;
     cam->z = 0.0f;
@@ -1287,14 +1287,14 @@ void func_80108178_parasol_plummet(omObjData *obj) {
     hud = obj->data;
     hud->x[0] = 120.0f;
     hud->x[1] = 359.0f;
-    hud->file = func_8000B838_main(0x3D0002);
+    hud->file = espFileLoad(0x3D0002);
     for (i = 0; i < 2; i++) {
         hud->sprite[i] = InitEspriteSlot(hud->file, 0, 1);
-        func_8000BC48_main(hud->sprite[i], 0x4008);
-        func_8000BBD4_main(hud->sprite[i], 160, hud->x[i]);
-        func_8000BB54_main(hud->sprite[i]);
-        func_8000BE5C_main(hud->sprite[i], 1.0f, 1.0f);
-        func_8000BCC8_main(hud->sprite[i], 0xFF);
+        espAttrSet(hud->sprite[i], 0x4008);
+        espPosSet(hud->sprite[i], 160, hud->x[i]);
+        espDispOn(hud->sprite[i]);
+        espScaleSet(hud->sprite[i], 1.0f, 1.0f);
+        espPriSet(hud->sprite[i], 0xFF);
     }
     D_8010AC68_parasol_plummet = 0;
     omAddPrcObj(func_801083F8_parasol_plummet, 0x50, 0x2000, 0);
@@ -1308,7 +1308,7 @@ void func_801082CC_parasol_plummet(omObjData *obj) {
 
     for (i = 0; i < 2; i++) {
         y = hud->x[i];
-        func_8000BBD4_main(hud->sprite[i], 160, y);
+        espPosSet(hud->sprite[i], 160, y);
         hud->x[i] += D_8010AC68_parasol_plummet;
         if (D_8010AC68_parasol_plummet < 0.0f && hud->x[i] <= -120.0f) {
             hud->x[i] += 478.0f;
@@ -1355,15 +1355,15 @@ void func_801086F0_parasol_plummet(s32);
 void func_8010856C_parasol_plummet(void) {
     s32 i;
 
-    D_8010ACFA_parasol_plummet = func_8000B838_main(0x210028);
+    D_8010ACFA_parasol_plummet = espFileLoad(0x210028);
     for (i = 0; i < 5; i++) {
         D_8010ACFC_parasol_plummet[i] = 0;
         D_8010ACF0_parasol_plummet[i] = InitEspriteSlot(D_8010ACFA_parasol_plummet, 0, 1);
-        func_8000BC48_main(D_8010ACF0_parasol_plummet[i], 0x4008);
-        func_8000BB94_main(D_8010ACF0_parasol_plummet[i]);
-        func_8000BE5C_main(D_8010ACF0_parasol_plummet[i], 1.0f, 1.0f);
-        func_8000BBD4_main(D_8010ACF0_parasol_plummet[i], 160, 300);
-        func_8000BCC8_main(D_8010ACF0_parasol_plummet[i], 50);
+        espAttrSet(D_8010ACF0_parasol_plummet[i], 0x4008);
+        espDispOff(D_8010ACF0_parasol_plummet[i]);
+        espScaleSet(D_8010ACF0_parasol_plummet[i], 1.0f, 1.0f);
+        espPosSet(D_8010ACF0_parasol_plummet[i], 160, 300);
+        espPriSet(D_8010ACF0_parasol_plummet[i], 50);
     }
     while (TRUE) {
         if ((u8)(rand8() % 50) == 0 && D_8010AC68_parasol_plummet == -5.0f) {
@@ -1397,12 +1397,12 @@ void func_801086F0_parasol_plummet(s32 slot) {
     work->scaleAmp = ((rand8() & 1) + 1) / 10.0f;
     x = work->x;
     y = work->y;
-    func_8000BBD4_main(D_8010ACF0_parasol_plummet[work->slot], x, y);
-    func_8000BB54_main(D_8010ACF0_parasol_plummet[slot]);
+    espPosSet(D_8010ACF0_parasol_plummet[work->slot], x, y);
+    espDispOn(D_8010ACF0_parasol_plummet[slot]);
     D_8010ACFC_parasol_plummet[slot] = 1;
 }
 
-void func_8000BBD4_main(u16, s16, s16);
+void espPosSet(u16, s16, s16);
 
 void func_80108878_parasol_plummet(omObjData *obj) {
     ParasolCloudWork *work = obj->data;
@@ -1412,16 +1412,16 @@ void func_80108878_parasol_plummet(omObjData *obj) {
 
     x = work->x;
     y = work->y;
-    func_8000BBD4_main(D_8010ACF0_parasol_plummet[work->slot], x, y);
+    espPosSet(D_8010ACF0_parasol_plummet[work->slot], x, y);
     work->y = -5.0f - D_8010AC68_parasol_plummet + work->vy + work->y;
     work->angle = work->angle + 10.0f;
     if (work->angle >= 360.0f) {
         work->angle -= 360.0f;
     }
     scale = sindf(work->angle) * work->scaleAmp + work->baseScale;
-    func_8000BE5C_main(D_8010ACF0_parasol_plummet[work->slot], scale, scale);
+    espScaleSet(D_8010ACF0_parasol_plummet[work->slot], scale, scale);
     if (work->y <= -40.0f) {
-        func_8000BB94_main(D_8010ACF0_parasol_plummet[work->slot]);
+        espDispOff(D_8010ACF0_parasol_plummet[work->slot]);
         D_8010ACFC_parasol_plummet[work->slot] = 0;
         omDelObj(obj);
     }
@@ -1438,24 +1438,24 @@ void func_801089E0_parasol_plummet(omObjData *obj) {
     s16 y;
 
     work = obj->data = HuMemAllocTag(sizeof(ParasolBgSprites), 0x7918);
-    files[0] = func_8000B838_main(0x3D0005);
-    files[1] = func_8000B838_main(0x3D0003);
+    files[0] = espFileLoad(0x3D0005);
+    files[1] = espFileLoad(0x3D0003);
     for (i = 0; i < 6; i++) {
         work->sprite[i] = InitEspriteSlot(files[kinds[i % 3]], 0, 1);
         work->x[i] = xs[i / 3];
         work->y[i] = ys[i % 3];
         x = work->x[i];
         y = work->y[i];
-        func_8000BC48_main(work->sprite[i], 0x4008);
+        espAttrSet(work->sprite[i], 0x4008);
         if (i >= 3) {
-            func_8000BC48_main(work->sprite[i], 1);
+            espAttrSet(work->sprite[i], 1);
         }
-        func_8000BBD4_main(work->sprite[i], x, y);
-        func_8000BB54_main(work->sprite[i]);
-        func_8000BE5C_main(work->sprite[i], 1.0f, 1.0f);
-        func_8000BCC8_main(work->sprite[i], 30);
+        espPosSet(work->sprite[i], x, y);
+        espDispOn(work->sprite[i]);
+        espScaleSet(work->sprite[i], 1.0f, 1.0f);
+        espPriSet(work->sprite[i], 30);
     }
-    func_8000BC88_main(work->sprite[3], 0x4000);
+    espAttrReset(work->sprite[3], 0x4000);
     D_8010AC74_parasol_plummet = 0;
     D_8010AC70_parasol_plummet = 0.0f;
     omAddPrcObj(func_80108DD0_parasol_plummet, 0x50, 0x2000, 0);
@@ -1471,11 +1471,11 @@ void func_80108C1C_parasol_plummet(omObjData *obj) {
     for (i = 0; i < 6; i++) {
         x = bg->x[i];
         y = bg->y[i];
-        func_8000BBD4_main(bg->sprite[i], x, y);
+        espPosSet(bg->sprite[i], x, y);
         bg->y[i] += D_8010AC70_parasol_plummet;
         if (D_8010AC70_parasol_plummet < 0.0f && bg->y[i] <= -120.0f) {
             if (i % 3 == 0) {
-                func_8000BB94_main(bg->sprite[i]);
+                espDispOff(bg->sprite[i]);
             }
             bg->y[i] += 480.0f;
         }
@@ -1484,7 +1484,7 @@ void func_80108C1C_parasol_plummet(omObjData *obj) {
         }
     }
     if (((ParasolCameraData *)D_8010ABCC_parasol_plummet->data)->pos.z >= 0.0f) {
-        func_8000BC48_main(bg->sprite[3], 0x4000);
+        espAttrSet(bg->sprite[3], 0x4000);
     }
 }
 
@@ -1581,11 +1581,11 @@ void func_801090A8_parasol_plummet(s32 index) {
     }
     pos.x = work->x;
     pos.y = work->y;
-    func_80012D0C_main(0, CZoom, &pos, &out);
+    Hu3DCamScreenTo3D(0, CZoom, &pos, &out);
     x = out.x;
     y = out.y;
     work->flags |= 1;
-    func_8001C258_main(obj->model[0], 4, 0);
+    Hu3DModelAttrChange(obj->model[0], 4, 0);
     D_8010AC75_parasol_plummet[index] = 1;
     work->index = index;
     work->timer = D_8010AC98_parasol_plummet;
@@ -1603,11 +1603,11 @@ void func_801092B0_parasol_plummet(s32 index) {
 
     obj = omAddObj(10, 1, 2, -1, func_801093D4_parasol_plummet);
     obj->data = work = HuMemAllocTag(sizeof(PpWork24), 0x7918);
-    obj->model[0] = func_8000B108_main(0xA0117, 0x6DD);
-    func_8000B460_main(obj, 0, 0xA0118);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
-    func_8000B460_main(obj, 1, 0xA0119);
+    obj->model[0] = ModelRead3(0xA0117, 0x6DD);
+    MotionRead(obj, 0, 0xA0118);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    MotionRead(obj, 1, 0xA0119);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
@@ -1633,7 +1633,7 @@ void func_801093D4_parasol_plummet(omObjData *obj) {
     if (work->flags != 0) {
         pos.x = work->x;
         pos.y = work->y;
-        func_80012D0C_main(0, CZoom, &pos, &out);
+        Hu3DCamScreenTo3D(0, CZoom, &pos, &out);
         x = out.x;
         y = out.y;
         if (work->flags & 2) {
@@ -1643,8 +1643,8 @@ void func_801093D4_parasol_plummet(omObjData *obj) {
         work->y += D_8010AC70_parasol_plummet;
         work->timer--;
         if (work->y <= 250.0f && !(work->flags & 2)) {
-            func_8001C5B4_main(obj->model[0], obj->motion[1]);
-            func_8001C6A8_main(obj->model[0], 30.0f);
+            Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+            Hu3DMotionTimeSet(obj->model[0], 30.0f);
             work->flags |= 2;
         }
         if (work->flags & 2) {
@@ -1655,7 +1655,7 @@ void func_801093D4_parasol_plummet(omObjData *obj) {
             }
         }
         if (work->y <= 20.0f) {
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             D_8010AC75_parasol_plummet[work->index] = 0;
             work->flags = 0;
         }
@@ -1775,13 +1775,13 @@ void func_8010995C_parasol_plummet(s32 slot) {
     f32 y;
 
     item->flags |= 1;
-    func_8001C258_main(obj->model[0], 4, 0);
+    Hu3DModelAttrChange(obj->model[0], 4, 0);
     D_8010ABB8_parasol_plummet[slot] = 1;
     item->slot = slot;
     crab = D_8010AC80_parasol_plummet[D_8010AC60_parasol_plummet]->data;
     pos.x = crab->x;
     pos.y = crab->y;
-    func_80012D0C_main(0, CZoom, &pos, &out);
+    Hu3DCamScreenTo3D(0, CZoom, &pos, &out);
     x = out.x;
     y = out.y;
     if (x >= 0.0f) {
@@ -1818,7 +1818,7 @@ void func_80109B38_parasol_plummet(s32 slot) {
         DataClose(data);
         D_8010ACA0_parasol_plummet[slot / 6] = id;
     } else {
-        id = func_80014618_main(D_8010ACA0_parasol_plummet[slot / 6], 8);
+        id = HmfSprModelLink(D_8010ACA0_parasol_plummet[slot / 6], 8);
     }
     obj->model[0] = D_800CBB60_main[id].unk00;
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
@@ -1863,12 +1863,12 @@ void func_80109D74_parasol_plummet(omObjData *obj) {
         Hu3DCam3DToScreen(0, &pos, &screen);
         y = screen.y;
         if (y >= 240) {
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             D_8010ABB8_parasol_plummet[item->slot] = 0;
             item->flags &= ~1;
         }
         if (D_8010AC66_parasol_plummet != 1 && D_8010AC66_parasol_plummet != 2) {
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             D_8010ABB8_parasol_plummet[item->slot] = 0;
             item->x = -10000.0f;
             item->y = -10000.0f;
@@ -1938,25 +1938,25 @@ void func_8010A160_parasol_plummet(void) {
     s16 y;
     s32 ofs;
 
-    D_8010ACC0_parasol_plummet = func_8000B838_main(0x31);
-    D_8010ACDC_parasol_plummet = func_8000B838_main(0x21001B);
-    D_8010ACD2_parasol_plummet = func_8000B838_main(0x21001A);
+    D_8010ACC0_parasol_plummet = espFileLoad(0x31);
+    D_8010ACDC_parasol_plummet = espFileLoad(0x21001B);
+    D_8010ACD2_parasol_plummet = espFileLoad(0x21001A);
     for (i = 0; i < 4; i++) {
         x = xs[i];
         y = ys[i];
-        D_8010ACC2_parasol_plummet[i] = func_8000B838_main(files[GwPlayer[i].chr] | 0x210000);
+        D_8010ACC2_parasol_plummet[i] = espFileLoad(files[GwPlayer[i].chr] | 0x210000);
         D_8010ACCA_parasol_plummet[i] = InitEspriteSlot(D_8010ACC2_parasol_plummet[i], 0, 1);
-        func_8000BBD4_main(D_8010ACCA_parasol_plummet[i], x, y);
+        espPosSet(D_8010ACCA_parasol_plummet[i], x, y);
         D_8010ACD4_parasol_plummet[i] = InitEspriteSlot(D_8010ACD2_parasol_plummet, 0, 1);
-        func_8000BBD4_main(D_8010ACD4_parasol_plummet[i], x + 16, y);
+        espPosSet(D_8010ACD4_parasol_plummet[i], x + 16, y);
         D_8010ACDE_parasol_plummet[i] = InitEspriteSlot(D_8010ACDC_parasol_plummet, 0, 1);
-        func_8000BBD4_main(D_8010ACDE_parasol_plummet[i], x + 32, y);
+        espPosSet(D_8010ACDE_parasol_plummet[i], x + 32, y);
         for (j = 0; j < 3; j++) {
             D_8010ACA8_parasol_plummet[i * 3 + j] = InitEspriteSlot(D_8010ACC0_parasol_plummet, 0, 1);
-            func_8000BCC8_main(D_8010ACA8_parasol_plummet[i * 3 + j], 10);
-            func_8000BC48_main(D_8010ACA8_parasol_plummet[i * 3 + j], 0x1000);
+            espPriSet(D_8010ACA8_parasol_plummet[i * 3 + j], 10);
+            espAttrSet(D_8010ACA8_parasol_plummet[i * 3 + j], 0x1000);
             ofs = j * 12 + 32;
-            func_8000BBD4_main(D_8010ACA8_parasol_plummet[i * 3 + j], x + ofs, y);
+            espPosSet(D_8010ACA8_parasol_plummet[i * 3 + j], x + ofs, y);
         }
     }
     omPrcSetStatBit(omAddPrcObj(func_8010A484_parasol_plummet, 0, 0, 0), 0x80);
@@ -1978,28 +1978,28 @@ void func_8010A484_parasol_plummet(void) {
         for (i = 0; i < 4; i++) {
             x = xs[i];
             y = ys[i];
-            func_8000BBD4_main(D_8010ACCA_parasol_plummet[i], x, y);
-            func_8000BBD4_main(D_8010ACD4_parasol_plummet[i], x + 16, y);
-            func_8000BBD4_main(D_8010ACDE_parasol_plummet[i], x + 32, y);
+            espPosSet(D_8010ACCA_parasol_plummet[i], x, y);
+            espPosSet(D_8010ACD4_parasol_plummet[i], x + 16, y);
+            espPosSet(D_8010ACDE_parasol_plummet[i], x + 32, y);
             div = 100;
             coins = GwPlayer[i].gameCoin;
             rest = coins;
             for (j = 0; j < 3; j++) {
-                func_8000BBD4_main(D_8010ACA8_parasol_plummet[i * 3 + j], x + (j * 12 + 32U), y);
+                espPosSet(D_8010ACA8_parasol_plummet[i * 3 + j], x + (j * 12 + 32U), y);
                 digit = rest / div;
                 rest -= digit * div;
-                func_8000BB54_main(D_8010ACA8_parasol_plummet[i * 3 + j]);
+                espDispOn(D_8010ACA8_parasol_plummet[i * 3 + j]);
                 if (div == 100 && coins < 100) {
-                    func_8000BB94_main(D_8010ACA8_parasol_plummet[i * 3 + j]);
+                    espDispOff(D_8010ACA8_parasol_plummet[i * 3 + j]);
                 }
                 if (div == 10 && coins < 10) {
-                    func_8000BB94_main(D_8010ACA8_parasol_plummet[i * 3 + j]);
+                    espDispOff(D_8010ACA8_parasol_plummet[i * 3 + j]);
                 }
                 if (coins >= 100) {
-                    func_8000BB94_main(D_8010ACDE_parasol_plummet[i]);
+                    espDispOff(D_8010ACDE_parasol_plummet[i]);
                 }
-                func_8000BDDC_main(D_8010ACA8_parasol_plummet[i * 3 + j], 1);
-                func_8000BD94_main(D_8010ACA8_parasol_plummet[i * 3 + j], digit, 0);
+                espAnimTypeSet(D_8010ACA8_parasol_plummet[i * 3 + j], 1);
+                espAnimFrameSet(D_8010ACA8_parasol_plummet[i * 3 + j], digit, 0);
                 div /= 10;
             }
         }
@@ -2008,8 +2008,8 @@ void func_8010A484_parasol_plummet(void) {
 }
 
 void func_8010A75C_parasol_plummet(f32 zoom, f32 rotX, f32 rotY, f32 rotZ, f32 x, f32 y, f32 z) {
-    func_8000B5F0_main(1);
-    D_8010AB50_parasol_plummet = func_8000B638_main();
+    omCameraInit(1);
+    D_8010AB50_parasol_plummet = omCameraViewAdd();
     ScissorSet((u8)D_8010AB50_parasol_plummet, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet((u8)D_8010AB50_parasol_plummet, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     CZoom = zoom;

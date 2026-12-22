@@ -76,7 +76,7 @@ extern f32 D_800EB744_minigame;
 extern f32 D_800EB76C_minigame;
 extern f32 D_800EB770_minigame;
 void func_800E2CA4_minigame(omObjData *, f32);
-f32 func_800202A8_main(f32);
+f32 HuAngleWrap(f32);
 extern f32 D_800EB760_minigame;
 extern f32 D_800EB768_minigame;
 extern u8 D_800EB739_minigame;
@@ -228,7 +228,7 @@ void func_800E3FD8_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
 
     if (work->callback134 == NULL || work->callback134(obj, &x, &y, &z) != 1) {
         HmfModelData[obj->model[0]].unk06 = 0xFF;
-        frame = func_8001C7D0_main(obj->model[0]);
+        frame = Hu3DMotionShiftTimeGet(obj->model[0]);
         if (frame == -1.0f) {
             frame = HmfModelData[obj->model[0]].unk40;
         }
@@ -266,7 +266,7 @@ void func_800E4248_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
 
     if (work->callback138 == NULL || work->callback138(obj, &x, &y, &z) != 1) {
         HmfModelData[obj->model[0]].unk06 = 0xFF;
-        frame = func_8001C7D0_main(obj->model[0]);
+        frame = Hu3DMotionShiftTimeGet(obj->model[0]);
         if (frame == -1.0f) {
             frame = HmfModelData[obj->model[0]].unk40;
         }
@@ -284,7 +284,7 @@ void func_800E4248_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
                     if (HuSqrtf(dx * dx + dy * dy + dz * dz) < otherWork->radius + work->hitRadius) {
                         func_800E5690_minigame(other, 0x25);
                         otherWork->unk40 = D_800EB760_minigame * 2.0f;
-                        otherWork->angle = func_800202A8_main(atan2df(dx, dz) + 90.0f);
+                        otherWork->angle = HuAngleWrap(atan2df(dx, dz) + 90.0f);
                         otherWork->unkC0 = 90;
                     }
                 }
@@ -322,7 +322,7 @@ void func_800E454C_minigame(omObjData *obj, omObjData *other, f32 dx, f32 dz, u1
                     otherWork->unk40 = -D_800EB760_minigame;
                     otherWork->unk38 = -D_800EB744_minigame * 0.6f;
                 }
-                otherWork->angle = func_800202A8_main(work->angle + 180.0f);
+                otherWork->angle = HuAngleWrap(work->angle + 180.0f);
             } else {
                 func_800E5690_minigame(other, 0x1F);
                 if (otherWork->unk38 == 1000.0f) {
@@ -380,9 +380,9 @@ void func_800E4890_minigame(omObjData *obj, f32 x, f32 y, f32 z, f32 floorY, Vec
                 Hu3DModelPosSet(obj->model[1], x, floorY, z);
             }
             func_800E3628_minigame(obj->model[1], normal);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
         } else {
-            func_8001C258_main(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
         }
     }
 }

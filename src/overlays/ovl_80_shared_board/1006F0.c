@@ -59,7 +59,7 @@ void MBPlayerForwardSet(s16 playerNo) {
 }
 
 // Tilt and turn a model towards the camera.
-void func_800ECC54_shared_board(Object* obj) {
+void MBModelCameraFace(Object* obj) {
     Vec sp10;
     Vec sp20;
 
@@ -233,7 +233,7 @@ static void sMBVecTurnProc(void) {
     omDelPrcObj(NULL);
 }
 
-Process* func_800ED128_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
+Process* MBVecTurnCreate(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
     Process* temp_v0 = omAddPrcObj(sMBVecTurnProc, 0x4002U, 0, 0x80);
     UnkVecStruct* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct));
 
@@ -247,20 +247,20 @@ Process* func_800ED128_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
 }
 
 // Like the turn above, with the extra spins.
-Process* func_800ED1E4_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
-    Process* proc = func_800ED128_shared_board(arg0, arg1, arg2, arg3);
+Process* MBVecSpinCreate(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
+    Process* proc = MBVecTurnCreate(arg0, arg1, arg2, arg3);
     ((UnkVecStruct*)(proc->user_data))->unk_20 = 1;
     return proc;
 }
 
 // Turn a player towards a space over a number of frames.
-void func_800ED20C_shared_board(s16 playerNo, s32 arg1, s16 masuAbsIndex) {
+void MBPlayerTurnMasu(s16 playerNo, s32 arg1, s16 masuAbsIndex) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
     Vec sp10;
 
     HuVecSubtract(&sp10, &MBMasuGet(masuAbsIndex)->coords, &player->player_obj->coords);
     MBVecNormalize(&sp10);
-    func_800ED128_shared_board(&player->player_obj->rot, &sp10, &player->player_obj->rot, arg1);
+    MBVecTurnCreate(&player->player_obj->rot, &sp10, &player->player_obj->rot, arg1);
 }
 
 // Move a position in a straight line over a fixed number of frames.
@@ -325,7 +325,7 @@ static void sMBPosStepProc(void) {
     omDelPrcObj(NULL);
 }
 
-Process* func_800ED5E0_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
+Process* MBPosStepCreate(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
     Process* temp_v0 = omAddPrcObj(sMBPosStepProc, 0x4002, 0, 0x50);
     UnkVecStruct2* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct2));
 
@@ -364,7 +364,7 @@ static void sMBPosStepEndProc(void) {
 }
 
 // Like MBPosStepCreate, but the last move is a full step instead of stopping on the target.
-Process* func_800ED75C_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
+Process* MBPosStepEndCreate(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
     Process* temp_v0 = omAddPrcObj(sMBPosStepEndProc, 0x4002, 0, 0x50);
     UnkVecStruct2* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct2));
 
@@ -387,7 +387,7 @@ void MBPlayerPosStepSet(s16 arg0, f32 arg1) {
     MBMasuPosGet(arg0, MBMasuLinkMasuIdGet(temp_v0->clink, temp_v0->cidx), &sp10);
     MBMasuPosGet(arg0, MBMasuLinkMasuIdGet(temp_v0->nlink, temp_v0->nidx), &sp20);
     MBVecDirGet(&sp10, &sp20, &temp_v0->player_obj->rot);
-    temp_s0 = func_800ED5E0_shared_board(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
+    temp_s0 = MBPosStepCreate(&sp10, &sp20, &temp_v0->player_obj->coords, arg1);
     HuPrcChildLink(HuPrcCurrentGet(), temp_s0);
     HuPrcChildWait();
 }
@@ -477,7 +477,7 @@ static void sMBModelFloatProc(void) {
     }
 }
 
-Process* func_800EDB98_shared_board(Object* model, f32 speed, f32 range) {
+Process* MBModelFloatCreate(Object* model, f32 speed, f32 range) {
     Process* temp_v0 = omAddPrcObj(sMBModelFloatProc, 0xA, 0, 0x40);
     UnkUserData* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkUserData));
 

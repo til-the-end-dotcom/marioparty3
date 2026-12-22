@@ -84,13 +84,13 @@ void func_80106394_coconut_conk(omObjData *);
 extern void *D_8010B1D0_coconut_conk[3];
 extern s16 D_8010B1DC_coconut_conk;
 
-void func_800335BC_main(void *, void *);
+void HuTexSizeGet(void *, void *);
 extern s32 D_8010B0E4_coconut_conk[];
 extern s16 D_8010B1E2_coconut_conk[];
 extern f32 D_8010B418_coconut_conk;
 extern u8 D_800D6A90_main;
 extern char D_8010B0D0_coconut_conk[];
-void func_8001E888_main(s16, s32, f32, u16, u16, char *, s32);
+void Hu3DModelObjTexScrollSet(s16, s32, f32, u16, u16, char *, s32);
 void func_801062D4_coconut_conk(omObjData *);
 
 typedef struct CoconutConkObjSlot {
@@ -110,7 +110,7 @@ void func_801067E0_coconut_conk(omObjData *);
 extern CoconutConkObjSlot D_8010B820_coconut_conk[];
 void func_80106D5C_coconut_conk(omObjData *);
 
-void func_8000BC48_main(u16, s32);
+void espAttrSet(u16, s32);
 extern s16 D_8010B3BC_coconut_conk;
 extern s16 D_8010B3BE_coconut_conk;
 extern f32 D_8010B3C0_coconut_conk;
@@ -280,7 +280,7 @@ f32 func_80105B88_coconut_conk(f32 arg0, f32 *arg1, f32 arg2) {
 void func_80105BA4_coconut_conk(omObjData *obj, u8 anim) {
     u8 chr = GwPlayer[obj->work[0]].chr;
 
-    func_80033354_main(D_8010B1DC_coconut_conk);
+    HmfAnimKill(D_8010B1DC_coconut_conk);
     D_8010B1DC_coconut_conk = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010B1D0_coconut_conk[anim], 0, D_8010AF98_coconut_conk[chr]);
 }
 
@@ -351,14 +351,14 @@ void func_801060C0_coconut_conk(void) {
 }
 
 void func_801060C8_coconut_conk(omObjData *obj) {
-    D_8010B2B4_coconut_conk = func_8000B838_main(0x23000D);
+    D_8010B2B4_coconut_conk = espFileLoad(0x23000D);
     D_8010B2B6_coconut_conk = InitEspriteSlot(D_8010B2B4_coconut_conk, 0, 0);
-    func_8000BC48_main(D_8010B2B6_coconut_conk, 0x4000);
+    espAttrSet(D_8010B2B6_coconut_conk, 0x4000);
     D_8010B2B8_coconut_conk = 160.0f;
     D_8010B2BC_coconut_conk = 67.0f;
-    func_8000BBD4_main(D_8010B2B6_coconut_conk, 160, 67);
-    D_8010B1C4_coconut_conk = func_80055194_main(func_8000B838_main(0x23000E));
-    func_8001C8A8_main(func_8001AC8C_main(0, func_80105D98_coconut_conk, 2), 1);
+    espPosSet(D_8010B2B6_coconut_conk, 160, 67);
+    D_8010B1C4_coconut_conk = HuSprResGet(espFileLoad(0x23000E));
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80105D98_coconut_conk, 2), 1);
     obj->func = (void (*)(omObjData *))func_801060C0_coconut_conk;
 }
 
@@ -373,14 +373,14 @@ void func_801061EC_coconut_conk(void) {
 }
 
 void func_801061F4_coconut_conk(omObjData *obj) {
-    s16 sprite = func_8000B838_main(0x23000F);
+    s16 sprite = espFileLoad(0x23000F);
 
     D_8010B3BC_coconut_conk = sprite;
     D_8010B3BE_coconut_conk = InitEspriteSlot(sprite, 0, 0);
-    func_8000BC48_main(D_8010B3BE_coconut_conk, 0);
+    espAttrSet(D_8010B3BE_coconut_conk, 0);
     D_8010B3C0_coconut_conk = 160.0f;
     D_8010B3C4_coconut_conk = 219.0f;
-    func_8000BBD4_main(D_8010B3BE_coconut_conk, 160, 219);
+    espPosSet(D_8010B3BE_coconut_conk, 160, 219);
     obj->func = (void (*)(omObjData *))func_801061EC_coconut_conk;
 }
 
@@ -394,22 +394,22 @@ void func_80106294_coconut_conk(void) {
 void func_801062D4_coconut_conk(omObjData *obj) {
     CoconutConkWork *work = &D_8010B1F0_coconut_conk[4];
 
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    if (omPauseChk() + D_800D6A90_main == 0) {
         D_8010B418_coconut_conk += 0.2f;
     }
-    func_8001E888_main(obj->model[0], 0, work->unk_18, D_8010B1E2_coconut_conk[0], D_8010B1E2_coconut_conk[1], D_8010B0D0_coconut_conk, 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], 0, work->unk_18, D_8010B1E2_coconut_conk[0], D_8010B1E2_coconut_conk[1], D_8010B0D0_coconut_conk, 0);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
 void func_80106394_coconut_conk(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x230004, 0x289);
-    func_8001C954_main(obj->model[0]);
-    func_800335BC_main(D_8010B0E4_coconut_conk, D_8010B1E2_coconut_conk);
+    obj->model[0] = ModelRead3(0x230004, 0x289);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    HuTexSizeGet(D_8010B0E4_coconut_conk, D_8010B1E2_coconut_conk);
     D_8010B418_coconut_conk = 0;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    func_8001C8A8_main(obj->model[0], 1);
+    Hu3DModelCameraSet(obj->model[0], 1);
     obj->func = func_801062D4_coconut_conk;
 }
 
@@ -455,8 +455,8 @@ void func_80106468_coconut_conk(omObjData *obj) {
 }
 
 void func_8010659C_coconut_conk(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x230005, 0x289);
-    obj->model[1] = func_8000B108_main(0x230005, 0x289);
+    obj->model[0] = ModelRead3(0x230005, 0x289);
+    obj->model[1] = ModelRead3(0x230005, 0x289);
     obj->trans.x = -400.0f;
     obj->trans.y = 700.0f;
     obj->trans.z = -1000.0f;
@@ -464,8 +464,8 @@ void func_8010659C_coconut_conk(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], 450.0f, 750.0f, -1000.0f);
     D_8010B4A0_coconut_conk = 1.0f;
     D_8010B4A4_coconut_conk = 1.0f;
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = func_80106468_coconut_conk;
 }
 
@@ -481,11 +481,11 @@ void func_801066E4_coconut_conk(omObjData *obj) {
 
     switch (slot->state) {
         case 0:
-            func_8001C6A8_main(obj->model[0], 0.0f);
-            func_8001C92C_main(obj->model[0], 0.0f);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
+            Hu3DMotionSpeedSet(obj->model[0], 0.0f);
             break;
         case 1:
-            func_8001C92C_main(obj->model[0], 1.0f);
+            Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 == HmfModelData[obj->model[0]].unk40) {
                 slot->state = 0;
             }
@@ -495,19 +495,19 @@ void func_801066E4_coconut_conk(omObjData *obj) {
 
 void func_801067E0_coconut_conk(omObjData *obj) {
     if (obj->work[0] % 3 == 0) {
-        obj->model[0] = func_8000B108_main(0x230001, 0x299);
+        obj->model[0] = ModelRead3(0x230001, 0x299);
     }
     if (obj->work[0] % 3 == 1) {
-        obj->model[0] = func_8000B108_main(0x230003, 0x299);
+        obj->model[0] = ModelRead3(0x230003, 0x299);
     }
     if (obj->work[0] % 3 == 2) {
-        obj->model[0] = func_8000B108_main(0x23000C, 0x299);
+        obj->model[0] = ModelRead3(0x23000C, 0x299);
     }
     obj->trans.x = D_8010AFB8_coconut_conk[obj->work[0]];
     obj->trans.y = 0.0f;
     obj->trans.z = -225.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_801066E4_coconut_conk;
 }
 
@@ -526,7 +526,7 @@ void func_80106924_coconut_conk(void) {
 
 extern s16 D_8010AF62_coconut_conk;
 extern s16 D_8010AF64_coconut_conk;
-void func_8004AE00_main(s16, s16);
+void HuAudFXPanSet(s16, s16);
 void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, f32);
 
 void func_801069BC_coconut_conk(omObjData *obj) {
@@ -536,12 +536,12 @@ void func_801069BC_coconut_conk(omObjData *obj) {
 
     switch (slot->unk4) {
         case 0:
-            func_8001C6A8_main(obj->model[0], 0.0f);
-            func_8001C92C_main(obj->model[0], 0.0f);
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
+            Hu3DMotionSpeedSet(obj->model[0], 0.0f);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             break;
         case 1:
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             slot->unk6++;
             obj->trans.y = 422.0f - (slot->unk6 & 1) * 10.0f;
             if (slot->unk6 > 0) {
@@ -563,7 +563,7 @@ void func_801069BC_coconut_conk(omObjData *obj) {
             break;
         case 3:
             if (slot->unk6 == 0) {
-                func_8001C92C_main(obj->model[0], 2.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 2.0f);
                 snd = HuAudFXPlay(D_8010AF62_coconut_conk);
                 pan = (obj->trans.x + 390.0f) * 0.165f;
                 if (pan < 0) {
@@ -571,27 +571,27 @@ void func_801069BC_coconut_conk(omObjData *obj) {
                 } else if (pan > 127) {
                     pan = 127;
                 }
-                func_8004AE00_main(snd, pan);
+                HuAudFXPanSet(snd, pan);
             }
             slot->unk6++;
             if ((slot->unk6 & 3) < 3) {
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
             } else {
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
             if (slot->unk6 >= 16) {
                 D_8010B1DE_coconut_conk--;
                 slot->unk4 = 0;
                 slot->unk6 = 0;
                 obj->trans.z = -200.0f;
-                func_8001C258_main(obj->model[0], 4, 4);
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C92C_main(obj->model[0], 0.0f);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 0.0f);
             }
             break;
         case 4:
             if (slot->unk6 == 0) {
-                func_8001C92C_main(obj->model[0], 2.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 2.0f);
                 snd = HuAudFXPlay(D_8010AF64_coconut_conk);
                 pan = (obj->trans.x + 390.0f) * 0.165f;
                 if (pan < 0) {
@@ -602,18 +602,18 @@ void func_801069BC_coconut_conk(omObjData *obj) {
             }
             slot->unk6++;
             if ((slot->unk6 & 3) < 3) {
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
             } else {
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
             if (slot->unk6 >= 16) {
                 D_8010B1DE_coconut_conk--;
                 slot->unk4 = 0;
                 slot->unk6 = 0;
                 obj->trans.z = -200.0f;
-                func_8001C258_main(obj->model[0], 4, 4);
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C92C_main(obj->model[0], 0.0f);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 0.0f);
             }
             break;
     }
@@ -625,21 +625,21 @@ void func_80106D40_coconut_conk(omObjData *obj) {
 
 void func_80106D5C_coconut_conk(omObjData *obj) {
     if ((u32)obj->work[0] < 3) {
-        obj->model[0] = func_8000B108_main(0x23000B, 0x289);
+        obj->model[0] = ModelRead3(0x23000B, 0x289);
     }
     if ((u32)(obj->work[0] - 3) < 3) {
-        obj->model[0] = func_8000B108_main(0x23000A, 0x289);
+        obj->model[0] = ModelRead3(0x23000A, 0x289);
     }
     if ((u32)obj->work[0] >= 6) {
-        obj->model[0] = func_8000B108_main(0x230002, 0x289);
+        obj->model[0] = ModelRead3(0x230002, 0x289);
     }
     obj->trans.x = obj->trans.y = 0.0f;
     obj->trans.z = -200.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    obj->model[1] = func_8000B108_main(7, 0x2AD);
+    obj->model[1] = ModelRead3(7, 0x2AD);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = (void (*)(omObjData *))func_80106D40_coconut_conk;
 }
 
@@ -924,8 +924,8 @@ void func_80107B8C_coconut_conk(omObjData *obj) {
             if (D_8010B1C8_coconut_conk == 2 && D_8010B1E0_coconut_conk > 0) {
                 D_8010B1CC_coconut_conk = 1;
                 func_80105BA4_coconut_conk(obj, 2);
-                func_8001C92C_main(obj->model[6], 1.0f);
-                func_8001C258_main(obj->model[6], 4, 0);
+                Hu3DMotionSpeedSet(obj->model[6], 1.0f);
+                Hu3DModelAttrChange(obj->model[6], 4, 0);
                 Hu3DModelPosSet(obj->model[6], obj->trans.x, obj->trans.y + 50.0f, obj->trans.z);
                 w->unkA = 1;
                 if (!(GwPlayer[obj->work[0]].stat & 1)) {
@@ -937,14 +937,14 @@ void func_80107B8C_coconut_conk(omObjData *obj) {
     }
     m = obj->model[6];
     if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
-        func_8001C258_main(m, 4, 4);
-        func_8001C258_main(obj->model[7], 4, 0);
+        Hu3DModelAttrChange(m, 4, 4);
+        Hu3DModelAttrChange(obj->model[7], 4, 0);
         Hu3DModelPosSet(obj->model[7], obj->trans.x, obj->trans.y + 50.0f, obj->trans.z + 40.0f);
         if (w->unkC == 0) {
-            se = func_8004ACE0_main(D_8010AF60_coconut_conk, obj->work[0]);
+            se = CharFXPlayPlayer(D_8010AF60_coconut_conk, obj->work[0]);
             w->unkC++;
             HuAudFXPitchSet(se, 0);
-            func_8004AAD0_main(se, 0x7F);
+            HuAudFXVolSet(se, 0x7F);
         }
     }
     switch (w->unkA) {
@@ -953,7 +953,7 @@ void func_80107B8C_coconut_conk(omObjData *obj) {
             w->unk28 = 1.0f;
             break;
         case 1:
-            func_8001C258_main(obj->model[3], 0x4000, 0);
+            Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
             w->unk24 = 0.5f;
             w->unk28 = 1.3f;
             w->unkA = 2;
@@ -1006,7 +1006,7 @@ void func_80107690_coconut_conk(omObjData *);
 void func_801076EC_coconut_conk(omObjData *);
 void func_801078BC_coconut_conk(omObjData *);
 void func_80107B8C_coconut_conk(omObjData *);
-void func_8004AE00_main(s16, s16);
+void HuAudFXPanSet(s16, s16);
 
 void func_8010815C_coconut_conk(omObjData *obj) {
     CoconutConkState *w;
@@ -1075,17 +1075,17 @@ void func_8010815C_coconut_conk(omObjData *obj) {
             }
             switch (w->unk8) {
                 case 0:
-                    func_8001C258_main(obj->model[3], 4, 4);
-                    func_8001C258_main(obj->model[3], 0x4000, 0);
-                    func_8001C92C_main(obj->model[4], 1.0f);
-                    func_8001C258_main(obj->model[4], 4, 0);
+                    Hu3DModelAttrChange(obj->model[3], 4, 4);
+                    Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
+                    Hu3DMotionSpeedSet(obj->model[4], 1.0f);
+                    Hu3DModelAttrChange(obj->model[4], 4, 0);
                     Hu3DModelPosSet(obj->model[4], obj->trans.x, obj->trans.y + 20.0f, obj->trans.z);
-                    func_8001C92C_main(obj->model[5], 1.0f);
-                    func_8001C258_main(obj->model[5], 4, 0);
+                    Hu3DMotionSpeedSet(obj->model[5], 1.0f);
+                    Hu3DModelAttrChange(obj->model[5], 4, 0);
                     Hu3DModelPosSet(obj->model[5], obj->trans.x, obj->trans.y + 20.0f, obj->trans.z);
                     func_80105BA4_coconut_conk(obj, 1);
                     obj->rot.z = 0.0f;
-                    func_8001C5B4_main(obj->model[0], obj->motion[1]);
+                    Hu3DMotionCopy(obj->model[0], obj->motion[1]);
                     w->unk1C = 30.0f;
                     w->unk8 = 1;
                     break;
@@ -1094,21 +1094,21 @@ void func_8010815C_coconut_conk(omObjData *obj) {
                     if (obj->trans.y <= 0.0f) {
                         obj->trans.y = 0.0f;
                         w->unk8 = 2;
-                        func_8001C624_main(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 5, 0);
-                        func_80045ED0_main((D_8010AFD0_coconut_conk[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 5, 0);
+                        CharVoicePlay((D_8010AFD0_coconut_conk[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                     }
                     w->unk20 -= 9.0f;
                     if (w->unk20 < 0.0f) {
                         w->unk20 = 0.0f;
                     }
-                    func_8001F9E4_main(obj->model[4], w->unk20);
+                    Hu3DModelTPLvlSet(obj->model[4], w->unk20);
                     m = obj->model[4];
                     if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
-                        func_8001C258_main(m, 4, 4);
+                        Hu3DModelAttrChange(m, 4, 4);
                     }
                     m = obj->model[5];
                     if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
-                        func_8001C258_main(m, 4, 4);
+                        Hu3DModelAttrChange(m, 4, 4);
                     }
                     break;
                 case 2:
@@ -1116,14 +1116,14 @@ void func_8010815C_coconut_conk(omObjData *obj) {
                     if (w->unk20 < 0.0f) {
                         w->unk20 = 0.0f;
                     }
-                    func_8001F9E4_main(obj->model[4], w->unk20);
+                    Hu3DModelTPLvlSet(obj->model[4], w->unk20);
                     m = obj->model[4];
                     if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
-                        func_8001C258_main(m, 4, 4);
+                        Hu3DModelAttrChange(m, 4, 4);
                     }
                     m = obj->model[5];
                     if (D_800CCF58_main[HmfModelData[m].unk02].unk02 <= HmfModelData[m].unk40) {
-                        func_8001C258_main(m, 4, 4);
+                        Hu3DModelAttrChange(m, 4, 4);
                     }
                     break;
             }
@@ -1135,14 +1135,14 @@ void func_8010815C_coconut_conk(omObjData *obj) {
     }
     prev = D_8010CBC0_coconut_conk;
     if (prev == -1) {
-        D_8010CBC0_coconut_conk = func_8004AC98_main(D_8010AF66_coconut_conk, obj->work[0]);
+        D_8010CBC0_coconut_conk = HuAudFXPlayPlayerChecked(D_8010AF66_coconut_conk, obj->work[0]);
         if (D_8010CBC0_coconut_conk == prev) {
             return;
         }
         D_8010B1E6_coconut_conk = -400;
         HuAudFXPitchSet(D_8010CBC0_coconut_conk, -400);
         D_8010B1C2_coconut_conk = 0;
-        func_8004AAD0_main(D_8010CBC0_coconut_conk, D_8010B1C3_coconut_conk);
+        HuAudFXVolSet(D_8010CBC0_coconut_conk, D_8010B1C3_coconut_conk);
         if (D_8010CBC0_coconut_conk == prev) {
             return;
         }
@@ -1165,7 +1165,7 @@ void func_8010815C_coconut_conk(omObjData *obj) {
         } else if (D_8010B1C2_coconut_conk < 0) {
             D_8010B1C2_coconut_conk = 0;
         }
-        func_8004AAD0_main(D_8010CBC0_coconut_conk, D_8010B1C3_coconut_conk);
+        HuAudFXVolSet(D_8010CBC0_coconut_conk, D_8010B1C3_coconut_conk);
     }
     v = (obj->trans.x + 450.0f) * 0.143f;
     if (v < 0) {
@@ -1173,7 +1173,7 @@ void func_8010815C_coconut_conk(omObjData *obj) {
     } else if (v >= 128) {
         v = 127;
     }
-    func_8004AE00_main(D_8010CBC0_coconut_conk, v);
+    HuAudFXPanSet(D_8010CBC0_coconut_conk, v);
 }
 
 void func_801089DC_coconut_conk(omObjData *obj) {
@@ -1182,19 +1182,19 @@ void func_801089DC_coconut_conk(omObjData *obj) {
     s32 dir = D_800A178C_main[chr][0];
     s16 i;
 
-    obj->model[0] = func_8000B108_main(dir | D_800A178C_main[chr][2], 0x2A9);
+    obj->model[0] = ModelRead3(dir | D_800A178C_main[chr][2], 0x2A9);
     for (i = 0; i < 3; i++) {
         D_8010B1D0_coconut_conk[i] = DataRead(dir | D_8010AF68_coconut_conk[chr][i]);
     }
     D_8010B1DC_coconut_conk = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010B1D0_coconut_conk[0], 0, D_8010AF98_coconut_conk[chr]);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0x62));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 4));
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C6A8_main(obj->model[0], 0.0f);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0x62));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 4));
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     obj->trans.x = 400.0f;
     obj->trans.y = 40.0f;
     obj->trans.z = -100.0f;
@@ -1204,46 +1204,46 @@ void func_801089DC_coconut_conk(omObjData *obj) {
     obj->rot.y = 0.0f;
     obj->rot.z = 325.0f;
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
-    obj->model[1] = func_8000B0A0_main(0, 0x4A9);
+    obj->model[1] = ModelRead(0, 0x4A9);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    obj->model[2] = func_8000B108_main(8, 0x2BD);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    obj->model[2] = ModelRead3(8, 0x2BD);
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, 0.0f);
-    obj->model[3] = func_8000B108_main(0x230000, 0x299);
+    obj->model[3] = ModelRead3(0x230000, 0x299);
     Hu3DModelPosSet(obj->model[3], 0.0f, 0.0f, 0.0f);
-    func_8001C258_main(obj->model[3], 0x4000, 0x4000);
-    func_8001EF6C_main(obj->model[3], obj->model[0], "item_hook");
-    obj->model[4] = func_8000B108_main(0x230006, 0x28D);
+    Hu3DModelAttrChange(obj->model[3], 0x4000, 0x4000);
+    Hu3DModelHookSet(obj->model[3], obj->model[0], "item_hook");
+    obj->model[4] = ModelRead3(0x230006, 0x28D);
     Hu3DModelPosSet(obj->model[4], 0.0f, 0.0f, 0.0f);
-    func_8001C6A8_main(obj->model[4], 0.0f);
-    func_8001C92C_main(obj->model[4], 0.0f);
-    func_8001FA68_main(obj->model[4]);
+    Hu3DMotionTimeSet(obj->model[4], 0.0f);
+    Hu3DMotionSpeedSet(obj->model[4], 0.0f);
+    Hu3DModelColorChangeInit(obj->model[4]);
     w->unk20 = 255.0f;
-    func_8001F9E4_main(obj->model[4], 255);
-    obj->model[5] = func_8000B108_main(0x230007, 0x29D);
+    Hu3DModelTPLvlSet(obj->model[4], 255);
+    obj->model[5] = ModelRead3(0x230007, 0x29D);
     Hu3DModelPosSet(obj->model[5], 0.0f, 0.0f, 0.0f);
-    func_8001C6A8_main(obj->model[5], 0.0f);
-    func_8001C92C_main(obj->model[5], 0.0f);
-    obj->model[6] = func_8000B108_main(0x230008, 0x29D);
+    Hu3DMotionTimeSet(obj->model[5], 0.0f);
+    Hu3DMotionSpeedSet(obj->model[5], 0.0f);
+    obj->model[6] = ModelRead3(0x230008, 0x29D);
     Hu3DModelPosSet(obj->model[6], 0.0f, 0.0f, 0.0f);
-    func_8001C6A8_main(obj->model[6], 3.0f);
-    func_8001C92C_main(obj->model[6], 0.0f);
+    Hu3DMotionTimeSet(obj->model[6], 3.0f);
+    Hu3DMotionSpeedSet(obj->model[6], 0.0f);
     Hu3DModelScaleSet(obj->model[6], 1.5f, 1.5f, 1.5f);
-    obj->model[7] = func_8000B108_main(0x230009, 0x29D);
+    obj->model[7] = ModelRead3(0x230009, 0x29D);
     Hu3DModelPosSet(obj->model[7], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[7], 1.5f, 1.5f, 1.5f);
-    func_8001C814_main(obj->model[7], 2, 2);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
-    func_8001C8A8_main(obj->model[2], 2);
-    func_8001C8A8_main(obj->model[3], 2);
-    func_8001C8A8_main(obj->model[4], 2);
-    func_8001C8A8_main(obj->model[5], 2);
-    func_8001C8A8_main(obj->model[6], 2);
-    func_8001C8A8_main(obj->model[7], 2);
+    Hu3DMotionAttrChange(obj->model[7], 2, 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[2], 2);
+    Hu3DModelCameraSet(obj->model[3], 2);
+    Hu3DModelCameraSet(obj->model[4], 2);
+    Hu3DModelCameraSet(obj->model[5], 2);
+    Hu3DModelCameraSet(obj->model[6], 2);
+    Hu3DModelCameraSet(obj->model[7], 2);
     obj->func = func_8010815C_coconut_conk;
 }
 
@@ -1391,7 +1391,7 @@ void func_801095C8_coconut_conk(omObjData *obj) {
     }
     func_800DDD94_minigame(obj);
     if (HmfModelData[obj->model[7]].unk40 == 0.0f) {
-        func_8001C258_main(obj->model[7], 4, 4);
+        Hu3DModelAttrChange(obj->model[7], 4, 4);
     }
     if (data->unk5C == 0x200) {
         if (data->unk50 == 0x80 && slot->state == 0) {
@@ -1530,7 +1530,7 @@ void func_80109940_coconut_conk(omObjData *obj) {
             } else {
                 func_800E5690_minigame(obj, 0xD);
                 slot->unkE = 1;
-                func_80045ED0_main((D_8010AFD0_coconut_conk[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                CharVoicePlay((D_8010AFD0_coconut_conk[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
             }
             break;
     }
@@ -1546,12 +1546,12 @@ void func_80109940_coconut_conk(omObjData *obj) {
     if (data->unk54 != -1) {
         obj->trans.x = slot->unk18;
     }
-    func_8001C258_main(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     if (slot->unk16 > 0) {
         slot->unk16++;
     }
     if (slot->unk16 >= 4) {
-        func_8004AC98_main(0x313, obj->work[0]);
+        HuAudFXPlayPlayerChecked(0x313, obj->work[0]);
         slot->unk16 = 0;
     }
 }
@@ -1599,22 +1599,22 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
     func_800E18D8_minigame();
     func_800E1BA8_minigame(obj, m0, m1, (u16)obj->work[0], 0x2B9, 0x2A9);
     ((CoconutSetupData *)obj->data)->unkEC = 0;
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C258_main(obj->model[1], 0x60, 0x20);
-    func_8001C258_main(obj->model[1], 0x180, 0x80);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    obj->model[7] = func_8000B108_main(8, 0x2BD);
-    obj->model[6] = func_8000B108_main(5, 0x2BD);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 8, func_80017BB8_main(chr, 6), 1, 0x1B);
-    func_800E5A00_minigame(obj, 0x12, func_80017BB8_main(chr, 0xF), 2, 0);
-    func_800E5978_minigame(obj, 0x15, func_80017BB8_main(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 1, 0x3E7);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelAttrChange(obj->model[1], 0x60, 0x20);
+    Hu3DModelAttrChange(obj->model[1], 0x180, 0x80);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    obj->model[7] = ModelRead3(8, 0x2BD);
+    obj->model[6] = ModelRead3(5, 0x2BD);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
+    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    func_800E5978_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x3E7);
     func_800E5690_minigame(obj, 0);
     D_800EBE24_minigame = 1;
     r = rand8() % 3;
@@ -1646,10 +1646,10 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[7], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[6], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
-    func_8001C8A8_main(obj->model[7], 2);
-    func_8001C8A8_main(obj->model[6], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[7], 2);
+    Hu3DModelCameraSet(obj->model[6], 2);
     func_800E149C_minigame(obj, 0, 2);
     func_80105B04_coconut_conk(obj->work[0]);
     obj->func = func_80109940_coconut_conk;
@@ -1712,7 +1712,7 @@ void func_8010A55C_coconut_conk(omObjData *obj) {
     for (i = 0; i < 3; i++) {
         DataClose(D_8010B1D0_coconut_conk[i]);
     }
-    func_80033354_main(D_8010B1DC_coconut_conk);
+    HmfAnimKill(D_8010B1DC_coconut_conk);
     osViBlack(0);
     HuAudFXStop(-1);
     omOvlReturnEx(1);
@@ -1729,7 +1729,7 @@ void func_8010A610_coconut_conk(omObjData *obj) {
         WipeCreateOut(0, 20);
         obj->func = func_8010A5D8_coconut_conk;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -1772,9 +1772,9 @@ void func_8010A668_coconut_conk(omObjData *obj) {
         case 2:
             if (D_8010B1E0_coconut_conk > 0) {
                 D_8010B1E0_coconut_conk--;
-                func_8003F578_main((D_8010B1E0_coconut_conk + 29) / 30);
+                GMesTimerValueSet((D_8010B1E0_coconut_conk + 29) / 30);
             } else if (D_8010B1CC_coconut_conk == 0) {
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 func_80105B7C_coconut_conk(3);
                 GMesCreate(15);
                 D_8010B1CC_coconut_conk = 0;
@@ -1783,7 +1783,7 @@ void func_8010A668_coconut_conk(omObjData *obj) {
                 HuAudFXStop(D_8010CBC0_coconut_conk);
             }
             if (D_8010B1CC_coconut_conk == 1) {
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 func_80105B7C_coconut_conk(3);
                 GMesCreate(15);
                 D_8010B1CC_coconut_conk = 1;
@@ -1890,8 +1890,8 @@ void func_8010AC90_coconut_conk(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 2;
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
         ScissorSet(i, D_8010B018_coconut_conk[i].scissor[0], D_8010B018_coconut_conk[i].scissor[1], D_8010B018_coconut_conk[i].scissor[2], D_8010B018_coconut_conk[i].scissor[3]);
         ViewportSet(i, D_8010B018_coconut_conk[i].viewport[0], D_8010B018_coconut_conk[i].viewport[1], D_8010B018_coconut_conk[i].viewport[2], D_8010B018_coconut_conk[i].viewport[3], D_8010B018_coconut_conk[i].viewport[4], D_8010B018_coconut_conk[i].viewport[5]);
@@ -1901,9 +1901,9 @@ void func_8010AC90_coconut_conk(void) {
 
 void func_8010AE04_coconut_conk(void) {
     Hu3DAnimInit(0x32);
-    func_800142A0_main(0x32);
+    HmfSprInit(0x32);
     omInitObjMan(0x32, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_8010AC90_coconut_conk();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
@@ -1916,8 +1916,8 @@ void func_8010AE04_coconut_conk(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_80045010_main(D_8010B1B8_coconut_conk, 0);
-    func_80045010_main(D_8010B1B8_coconut_conk, 1);
+    GMesPreload(D_8010B1B8_coconut_conk, 0);
+    GMesPreload(D_8010B1B8_coconut_conk, 1);
     omAddObj(0x5DC, 0, 0, -1, func_8010AB4C_coconut_conk);
     omAddObj(0x5DC, 0, 0, -1, func_8010A610_coconut_conk);
     func_80105A3C_coconut_conk();

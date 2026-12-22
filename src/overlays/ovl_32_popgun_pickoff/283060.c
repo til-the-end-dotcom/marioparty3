@@ -74,8 +74,8 @@ void func_8010AEAC_popgun_pickoff(s16 id, s32 flag);
 void func_8010AEF0_popgun_pickoff(s16 id, s32 flag);
 void func_8010B0D4_popgun_pickoff(s16 id, s32 r, s32 g, s32 b, u16 a);
 
-void func_80034998_main(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_800341D0_main(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void HuGfxLoadBlock4b(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void HuGfxLoadTile(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct MgTexImg {
     /* 0x00 */ void *unk00;
@@ -156,8 +156,8 @@ extern void *D_8010DDDC_popgun_pickoff[];
 void func_8010B120_popgun_pickoff(s16);
 
 extern u8 D_800EBEB0_minigame[];
-s32 func_8000B638_main(void);
-void func_80021BE0_main(void *, s32);
+s32 omCameraViewAdd(void);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
 void func_80105AFC_popgun_pickoff(omObjData *);
 void func_80106068_popgun_pickoff(void);
@@ -187,13 +187,13 @@ void func_801059A0_popgun_pickoff(void) {
     u8 cam;
 
     Hu3DAnimInit(1);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
     omInitObjMan(0x10, 0);
-    func_8004A208_main();
+    omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
@@ -202,7 +202,7 @@ void func_801059A0_popgun_pickoff(void) {
     func_80106068_popgun_pickoff();
     func_80109260_popgun_pickoff(0x80);
     func_80107A54_popgun_pickoff();
-    func_8001F38C_main(0xB4, 0xB4, 0xB4);
+    Hu3DBGColorSet(0xB4, 0xB4, 0xB4);
     WipeCreateIn(0xFF, 0x10);
 }
 
@@ -237,7 +237,7 @@ void func_80105C78_popgun_pickoff(HuMtx4F src, HuMtx4F dst) {
     f32 c;
     f32 det;
 
-    func_8002367C_main(m, src);
+    Hu3DMtxCopy(m, src);
     a = m[1][1] * m[2][2] - m[1][2] * m[2][1];
     b = m[1][2] * m[2][0] - m[1][0] * m[2][2];
     c = m[1][0] * m[2][1] - m[1][1] * m[2][0];
@@ -353,7 +353,7 @@ void func_801060E8_popgun_pickoff(omObjData *obj) {
 
     D_8010CBD0_popgun_pickoff[0] = func_80109108_popgun_pickoff(0x530000);
     D_8010CBF0_popgun_pickoff[0] = func_80109150_popgun_pickoff(D_8010CBD0_popgun_pickoff[0], 1);
-    func_80054904_main(D_8010CBF0_popgun_pickoff[0], 0, 160, 120);
+    HuSprPosSet(D_8010CBF0_popgun_pickoff[0], 0, 160, 120);
     HuSprAttrSet(D_8010CBF0_popgun_pickoff[0], 0, 0x4000);
     D_8010CBD0_popgun_pickoff[1] = func_80109108_popgun_pickoff(0x530001);
     spr = func_80109218_popgun_pickoff(D_8010CBD0_popgun_pickoff[1], 0);
@@ -391,7 +391,7 @@ void func_801060E8_popgun_pickoff(omObjData *obj) {
     mdl = 0x2D9;
     for (i = 0; i < 9; i++) {
         if (i == 0) {
-            obj->model[0] = func_8000B108_main(0x530009, mdl);
+            obj->model[0] = ModelRead3(0x530009, mdl);
             obj->trans.x = D_8010CC28_popgun_pickoff[0].pos.x;
             obj->trans.y = D_8010CC2C_popgun_pickoff;
             obj->trans.z = D_8010CC30_popgun_pickoff + 10.0;
@@ -402,24 +402,24 @@ void func_801060E8_popgun_pickoff(omObjData *obj) {
             Hu3DModelPosSet(obj->model[i], D_8010CC28_popgun_pickoff[i].pos.x, D_8010CC28_popgun_pickoff[i].pos.y, D_8010CC28_popgun_pickoff[i].pos.z + 10.0);
         }
         Hu3DModelScaleSet(obj->model[i], obj->scale.x, obj->scale.y, obj->scale.z);
-        func_8001C92C_main(obj->model[i], 0.0f);
+        Hu3DMotionSpeedSet(obj->model[i], 0.0f);
     }
     D_8010CBDC_popgun_pickoff[0] = func_80109108_popgun_pickoff(0x530007);
     D_8010CBF4_popgun_pickoff[0] = func_80109150_popgun_pickoff(D_8010CBDC_popgun_pickoff[0], 2);
     HuSprAttrSet(D_8010CBF4_popgun_pickoff[0], 0, 0x1000);
     HuSprAttrSet(D_8010CBF4_popgun_pickoff[0], 1, 0x1000);
-    func_80055484_main(D_8010CBF4_popgun_pickoff[0], 0, 0, 0, 0, 0xC2);
-    func_80055484_main(D_8010CBF4_popgun_pickoff[0], 1, 0, 0, 0, 0xC2);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[0], 0, 60, 48);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[0], 1, 260, 48);
+    HuSprColorAlphaSet(D_8010CBF4_popgun_pickoff[0], 0, 0, 0, 0, 0xC2);
+    HuSprColorAlphaSet(D_8010CBF4_popgun_pickoff[0], 1, 0, 0, 0, 0xC2);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[0], 0, 60, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[0], 1, 260, 48);
     D_8010CBDC_popgun_pickoff[5] = func_80109108_popgun_pickoff(chr.v[((PopPlayerWork *)D_800EC598_minigame[0]->data)->unk158->unk29] | 0x210000);
     D_8010CBDC_popgun_pickoff[6] = func_80109108_popgun_pickoff(chr.v[((PopPlayerWork *)D_800EC598_minigame[1]->data)->unk158->unk29] | 0x210000);
     D_8010CBF4_popgun_pickoff[4] = func_80109150_popgun_pickoff(D_8010CBDC_popgun_pickoff[5], 2);
-    func_80055024_main(D_8010CBF4_popgun_pickoff[4], 1, D_8010CBDC_popgun_pickoff[6], 0);
+    HuSprResSet(D_8010CBF4_popgun_pickoff[4], 1, D_8010CBDC_popgun_pickoff[6], 0);
     HuSprAttrSet(D_8010CBF4_popgun_pickoff[4], 0, 0x1000);
     HuSprAttrSet(D_8010CBF4_popgun_pickoff[4], 1, 0x1000);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[4], 0, 36, 48);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[4], 1, 236, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[4], 0, 36, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[4], 1, 236, 48);
     D_8010CBDC_popgun_pickoff[2] = func_80109108_popgun_pickoff(0x2D);
     D_8010CBDC_popgun_pickoff[3] = func_80109108_popgun_pickoff(0x2F);
     D_8010CBF4_popgun_pickoff[2] = func_80109150_popgun_pickoff(D_8010CBDC_popgun_pickoff[2], 6);
@@ -429,12 +429,12 @@ void func_801060E8_popgun_pickoff(omObjData *obj) {
     HuSprAttrSet(D_8010CBF4_popgun_pickoff[2], 3, 0x1000);
     HuSprAttrSet(D_8010CBF4_popgun_pickoff[2], 4, 0x1000);
     HuSprAttrSet(D_8010CBF4_popgun_pickoff[2], 5, 0x1000);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[2], 0, 80, 48);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[2], 1, 67, 48);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[2], 2, 53, 48);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[2], 3, 280, 48);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[2], 4, 267, 48);
-    func_80054904_main(D_8010CBF4_popgun_pickoff[2], 5, 253, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[2], 0, 80, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[2], 1, 67, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[2], 2, 53, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[2], 3, 280, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[2], 4, 267, 48);
+    HuSprPosSet(D_8010CBF4_popgun_pickoff[2], 5, 253, 48);
     obj->func = func_80106A44_popgun_pickoff;
 }
 
@@ -444,21 +444,21 @@ u8 func_801068D0_popgun_pickoff(s16 x, s16 y) {
     s16 grp = HuSprGrpCreate(3, 2);
     u8 g = grp;
 
-    func_80055024_main(g, 0, D_8010CBE0_popgun_pickoff[0], 0);
-    func_80055024_main(g, 1, D_8010CBE0_popgun_pickoff[0], 0);
-    func_80055024_main(g, 2, D_8010CBE0_popgun_pickoff[1], 0);
+    HuSprResSet(g, 0, D_8010CBE0_popgun_pickoff[0], 0);
+    HuSprResSet(g, 1, D_8010CBE0_popgun_pickoff[0], 0);
+    HuSprResSet(g, 2, D_8010CBE0_popgun_pickoff[1], 0);
     HuSprAttrSet(g, 0, 0x1000);
     HuSprAttrSet(g, 1, 0x1000);
     HuSprAttrSet(g, 2, 0x1000);
-    func_800550F4_main(g, 0, 0);
-    func_800550F4_main(g, 1, 0);
-    func_800550F4_main(g, 2, 0);
-    func_80054904_main(g, 0, x, y);
-    func_80054904_main(g, 1, 12, 0);
-    func_80054904_main(g, 2, -12, 0);
-    func_80054FF8_main(g, 0, 1);
-    func_80054FF8_main(g, 1, 0);
-    func_80054FF8_main(g, 2, 4);
+    HuSprAnmModeSet(g, 0, 0);
+    HuSprAnmModeSet(g, 1, 0);
+    HuSprAnmModeSet(g, 2, 0);
+    HuSprPosSet(g, 0, x, y);
+    HuSprPosSet(g, 1, 12, 0);
+    HuSprPosSet(g, 2, -12, 0);
+    HuSprImageSet(g, 0, 1);
+    HuSprImageSet(g, 1, 0);
+    HuSprImageSet(g, 2, 4);
     return grp;
 }
 
@@ -467,7 +467,7 @@ void func_80106A44_popgun_pickoff(omObjData *obj) {
 
     switch (D_8010CC20_popgun_pickoff) {
         case 0:
-            func_8001AC8C_main(0xC0, (void (*)(Gfx **, s32, s32))func_8010BA44_popgun_pickoff, 2);
+            Hu3DHookFuncCreate(0xC0, (void (*)(Gfx **, s32, s32))func_8010BA44_popgun_pickoff, 2);
             GMesCreate(6);
             D_8010C594_popgun_pickoff = 900;
             D_8010CC20_popgun_pickoff++;
@@ -483,10 +483,10 @@ void func_80106A44_popgun_pickoff(omObjData *obj) {
             break;
         case 2:
             D_8010C594_popgun_pickoff--;
-            func_8003F578_main((D_8010C594_popgun_pickoff + 29) / 30);
+            GMesTimerValueSet((D_8010C594_popgun_pickoff + 29) / 30);
             if (D_8010C594_popgun_pickoff == 0) {
                 D_8010CC20_popgun_pickoff = 3;
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 GMesCreate(0x11);
                 HuAudSeqFadeOut(0x78);
             }
@@ -495,7 +495,7 @@ void func_80106A44_popgun_pickoff(omObjData *obj) {
             if (D_8010C59C_popgun_pickoff != 0) {
                 D_8010C59C_popgun_pickoff--;
                 Center.y -= 2.9;
-                func_80054904_main(D_8010CBF0_popgun_pickoff[0], 0, 160, D_8010C59C_popgun_pickoff + 95);
+                HuSprPosSet(D_8010CBF0_popgun_pickoff[0], 0, 160, D_8010C59C_popgun_pickoff + 95);
             } else if (D_8010DDD4_popgun_pickoff == 0) {
                 if (D_8010CC22_popgun_pickoff[0] > D_8010CC22_popgun_pickoff[1]) {
                     D_8010C598_popgun_pickoff = 0;
@@ -541,11 +541,11 @@ void func_80106A44_popgun_pickoff(omObjData *obj) {
                 D_8010C590_popgun_pickoff = 16;
                 WipeCreateOut(0, D_8010C590_popgun_pickoff);
                 HuAudSeqFadeOut(D_8010C590_popgun_pickoff);
-                func_8004AB0C_main(D_8010C590_popgun_pickoff);
+                HuAudFXFadeOutAll(D_8010C590_popgun_pickoff);
             }
             break;
         case 7:
-            func_8004A950_main();
+            HuAudSeqStop();
             omOvlReturnEx(1);
             func_8010C4EC_popgun_pickoff();
             break;
@@ -554,9 +554,9 @@ void func_80106A44_popgun_pickoff(omObjData *obj) {
     for (i = 0; i < 2; i++) {
         HuSprAttrReset(D_8010CBF4_popgun_pickoff[2], i * 3 + 1, 0x8000);
         HuSprAttrReset(D_8010CBF4_popgun_pickoff[2], i * 3 + 2, 0x8000);
-        func_80054FF8_main(D_8010CBF4_popgun_pickoff[2], i * 3, (s16)(D_8010CC22_popgun_pickoff[i] % 10));
-        func_80054FF8_main(D_8010CBF4_popgun_pickoff[2], i * 3 + 1, (s16)((s16)(D_8010CC22_popgun_pickoff[i] / 10) % 10));
-        func_80054FF8_main(D_8010CBF4_popgun_pickoff[2], i * 3 + 2, (s16)(D_8010CC22_popgun_pickoff[i] / 100));
+        HuSprImageSet(D_8010CBF4_popgun_pickoff[2], i * 3, (s16)(D_8010CC22_popgun_pickoff[i] % 10));
+        HuSprImageSet(D_8010CBF4_popgun_pickoff[2], i * 3 + 1, (s16)((s16)(D_8010CC22_popgun_pickoff[i] / 10) % 10));
+        HuSprImageSet(D_8010CBF4_popgun_pickoff[2], i * 3 + 2, (s16)(D_8010CC22_popgun_pickoff[i] / 100));
     }
     if (D_800D530C_main == 1 && WipeStatGet() == 0) {
         D_8010CC20_popgun_pickoff = 6;
@@ -670,8 +670,8 @@ void func_8010704C_popgun_pickoff(omObjData *obj) {
                 if (tgt->timer-- != 0) {
                     break;
                 }
-                func_8001C6A8_main(obj->model[i], 4.2f);
-                func_8001C92C_main(obj->model[i], -0.2f);
+                Hu3DMotionTimeSet(obj->model[i], 4.2f);
+                Hu3DMotionSpeedSet(obj->model[i], -0.2f);
                 tgt->timer = 9;
                 tgt->state++;
             case 4:
@@ -681,8 +681,8 @@ void func_8010704C_popgun_pickoff(omObjData *obj) {
                     tgt->angle -= 10.0;
                 }
                 if (--tgt->timer == 0) {
-                    func_8001C92C_main(obj->model[i], 0.0f);
-                    func_8001C6A8_main(obj->model[i], 0.0f);
+                    Hu3DMotionSpeedSet(obj->model[i], 0.0f);
+                    Hu3DMotionTimeSet(obj->model[i], 0.0f);
                     tgt->state = 0;
                 }
                 break;
@@ -729,7 +729,7 @@ void func_8010704C_popgun_pickoff(omObjData *obj) {
                         tgt->kind = 0;
                     }
                     func_8010AC34_popgun_pickoff(tgt->entity, tgt->kind * 2);
-                    func_8001C92C_main(obj->model[k], 1.0f);
+                    Hu3DMotionSpeedSet(obj->model[k], 1.0f);
                     i++;
                     HuAudFXPlay(0x499);
                 }
@@ -804,7 +804,7 @@ extern f32 D_8010C5D0_popgun_pickoff[];
 void func_801080DC_popgun_pickoff(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr);
 void func_80108398_popgun_pickoff(omObjData *);
 s16 func_80109150_popgun_pickoff(s16 sprite, s16 count);
-void func_8001EF6C_main(s16, s16, char *);
+void Hu3DModelHookSet(s16, s16, char *);
 
 void func_80107B20_popgun_pickoff(omObjData *obj) {
     PopColTbl col = {
@@ -874,25 +874,25 @@ void func_80107B20_popgun_pickoff(omObjData *obj) {
     e->unk20 = 0;
     e->unk2F = func_80109150_popgun_pickoff(D_8010CBD4_popgun_pickoff[0], 1);
     HuSprAttrSet(e->unk2F, 0, 0x9008);
-    func_80055484_main(e->unk2F, 0, col.v[chr][0], col.v[chr][1], col.v[chr][2], 0x100);
-    e->unk33 = func_80017790_main(obj->model[0], 2, idx.v[chr], m0 | mot.v[2][chr]);
-    e->unk31 = func_80017AD8_main(m0 | mot.v[0][chr]);
-    e->unk32 = func_80017AD8_main(m0 | mot.v[1][chr]);
-    func_8001C514_main(obj->model[0]);
+    HuSprColorAlphaSet(e->unk2F, 0, col.v[chr][0], col.v[chr][1], col.v[chr][2], 0x100);
+    e->unk33 = HuCharTexAnimLoad(obj->model[0], 2, idx.v[chr], m0 | mot.v[2][chr]);
+    e->unk31 = HuSprAnimDataLoad(m0 | mot.v[0][chr]);
+    e->unk32 = HuSprAnimDataLoad(m0 | mot.v[1][chr]);
+    Hu3DModelDynamicFree(obj->model[0]);
     if (D_8010C5B0_popgun_pickoff == 0) {
-        obj->model[2] = func_8000B108_main(0x530008, 0x2C9);
+        obj->model[2] = ModelRead3(0x530008, 0x2C9);
     } else {
-        obj->model[2] = func_8000B108_main(0x530008, 0x2C9);
-        func_800552DC_main(e->unk2F, 0, 45.0f);
+        obj->model[2] = ModelRead3(0x530008, 0x2C9);
+        HuSprZRotSet(e->unk2F, 0, 45.0f);
     }
-    func_8001EF6C_main(obj->model[2], obj->model[0], "item_hook");
-    func_8001C258_main(obj->model[2], 0x4000, 0x4000);
+    Hu3DModelHookSet(obj->model[2], obj->model[0], "item_hook");
+    Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
     obj->func = func_80108398_popgun_pickoff;
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0x4B), 1, 0);
-    func_800E5A00_minigame(obj, 0x26, func_80017BB8_main(chr, 0x4C), 2, 0);
-    func_800E5A00_minigame(obj, 0x27, func_80017BB8_main(chr, 0x4D), 0, 0);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 2, 0x78);
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 2, 0x78);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0x4B), 1, 0);
+    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x4C), 2, 0);
+    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x4D), 0, 0);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 2, 0x78);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 2, 0x78);
     func_800E5690_minigame(obj, 0);
     D_8010C5B0_popgun_pickoff++;
 }
@@ -951,8 +951,8 @@ void func_801080DC_popgun_pickoff(omObjData *obj, u32 dataNum, u32 dataNum2, u16
     memset(work->unkE8, 0, obj->mtncnt * sizeof(PopgunPickoffInitMot));
     work->unk158 = HuMemAllocTag(0x54, 0x7918);
     memset(work->unk158, 0, 0x54);
-    obj->model[0] = func_8000B108_main(dataNum | dataNum2, attr);
-    obj->model[1] = func_8000B0D4_main(9, attr);
+    obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
+    obj->model[1] = ModelRead2(9, attr);
     func_800E3584_minigame(obj->model[1]);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
@@ -1030,7 +1030,7 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
                 target = player->target;
             }
             HuSprAttrReset(player->unk2F, 0, 0x8000);
-            func_80054904_main(player->unk2F, 0, D_8010CC28_popgun_pickoff[target].unk10, D_8010CC28_popgun_pickoff[target].unk12);
+            HuSprPosSet(player->unk2F, 0, D_8010CC28_popgun_pickoff[target].unk10, D_8010CC28_popgun_pickoff[target].unk12);
             rotX = D_8010C5E0_popgun_pickoff[target / 3];
             rotY = D_8010C5E8_popgun_pickoff[player->player][target % 3];
             break;
@@ -1039,7 +1039,7 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
             func_800E5690_minigame(obj, 0);
         case 4:
             func_800E5690_minigame(obj, 0);
-            func_8001C258_main(obj->model[2], 4, 4);
+            Hu3DModelAttrChange(obj->model[2], 4, 4);
             rotX = 0.0f;
             if (player->player != 0) {
                 if (rotY > -180.0) {
@@ -1061,11 +1061,11 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
                 if (player->unk2C != 0) {
                     GwPlayer[work->unk59].bonusCoin += 10;
                     func_800E5690_minigame(obj, 0xD);
-                    func_80045F1C_main(player->unk24, -1, player->player);
-                    func_80017954_main(obj->model[0], 2, idx.v[player->unk29], player->unk31);
+                    CharVoicePlayPanPlayer(player->unk24, -1, player->player);
+                    HuCharTexAnimStart(obj->model[0], 2, idx.v[player->unk29], player->unk31);
                 } else {
                     func_800E5690_minigame(obj, 0xE);
-                    func_80017954_main(obj->model[0], 2, idx.v[player->unk29], player->unk32);
+                    HuCharTexAnimStart(obj->model[0], 2, idx.v[player->unk29], player->unk32);
                 }
                 player->unk20++;
             }
@@ -1083,8 +1083,8 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
             return;
     }
     if ((button & 0x8000) && (u8)func_80108A78_popgun_pickoff(obj, target)) {
-        func_8004AC5C_main(0x496, work->unk59);
-        func_8001C6A8_main(obj->model[0], 0.0f);
+        HuAudFXPlayPlayer(0x496, work->unk59);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
         func_800E5798_minigame(obj, 0x27);
     }
     work->unk3C = rotY;
@@ -1193,10 +1193,10 @@ s16 func_80108CF0_popgun_pickoff(s16 id, s16 x, s16 y, f32 scale) {
         return -1;
     }
     D_8010CC00_popgun_pickoff[i] = 1;
-    func_80055024_main(grp, i, id, 0);
-    func_800550F4_main(grp, i, 2);
-    func_80054904_main(grp, i, x, y);
-    func_800552DC_main(grp, i, scale);
+    HuSprResSet(grp, i, id, 0);
+    HuSprAnmModeSet(grp, i, 2);
+    HuSprPosSet(grp, i, x, y);
+    HuSprZRotSet(grp, i, scale);
     HuSprAttrReset(grp, i, 0x8000);
     return i;
 }
@@ -1234,11 +1234,11 @@ void func_80108F5C_popgun_pickoff(Vec *dir, f32 *out) {
     *out = 0.0f;
 }
 
-void func_80016B00_main(s16, s16, char *, f32 (*)[4]);
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 void func_80108FE4_popgun_pickoff(s16 model, char *name, s32 arg2, Vec *out) {
     f32 mtx[4][4];
@@ -1246,12 +1246,12 @@ void func_80108FE4_popgun_pickoff(s16 model, char *name, s32 arg2, Vec *out) {
     f32 hook[4][4];
     HmfModel *m;
 
-    func_80016B00_main(model, arg2, name, hook);
+    Hu3DMotionObjMtxGet(model, arg2, name, hook);
     m = &HmfModelData[model];
-    func_80088800_main(mtx, m->pos.x, m->pos.y, m->pos.z);
-    func_80017D24_main(mtx, m->rot.x, m->rot.y, m->rot.z);
-    func_80017CD0_main(mtx, m->scale.x, m->scale.y, m->scale.z);
-    func_80018044_main(hook, mtx, res);
+    HuMtxTransF(mtx, m->pos.x, m->pos.y, m->pos.z);
+    Hu3DMtxRotApply(mtx, m->rot.x, m->rot.y, m->rot.z);
+    Hu3DMtxScaleApply(mtx, m->scale.x, m->scale.y, m->scale.z);
+    Hu3DMtxCat(hook, mtx, res);
     out->x = res[0][0] + res[1][0] + res[2][0] + res[3][0];
     out->y = res[0][1] + res[1][1] + res[2][1] + res[3][1];
     out->z = res[0][2] + res[1][2] + res[2][2] + res[3][2];
@@ -1262,7 +1262,7 @@ s16 func_80109108_popgun_pickoff(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s0 = func_80055810_main(temp_v0);
+    temp_s0 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s0;
 }
@@ -1279,13 +1279,13 @@ s16 func_80109150_popgun_pickoff(s16 sprite, s16 count) {
         return -1;
     }
     for (i = 0; i < count; i++) {
-        func_80055024_main(group, i, sprite, 0);
+        HuSprResSet(group, i, sprite, 0);
     }
     return group;
 }
 
 HuSprite_Unk84_Unk00_Struct *func_80109218_popgun_pickoff(s16 sprite, s16 index) {
-    return &func_80055194_main(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->unk00[index];
 }
 
 void func_80109260_popgun_pickoff(u16 count) {
@@ -1324,13 +1324,13 @@ void func_801093A8_popgun_pickoff(Gfx **gdl, MgTexImg *img, u8 fmt, u8 siz, u16 
             gDPLoadTextureTile_4b(gfx++, 0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            func_80034998_main(&gfx, (void *)0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock4b(&gfx, (void *)0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 2:
-            func_800341D0_main(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, img->unk06, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadTile(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, img->unk06, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 3:
-            func_8003465C_main(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
     }
     *gdl = gfx;
@@ -2242,7 +2242,7 @@ void func_8010BA44_popgun_pickoff(Gfx **gfxp, s32 arg1, PopgunPickoffDrawCam *ca
     PopgunPickoffDrawNode *node;
 
     gfx = *gfxp;
-    func_80079480_main(mtx, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
+    guLookAtF(mtx, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
     dir.x = cam->pos.x - cam->at.x;
     dir.y = cam->pos.y - cam->at.y;
     dir.z = cam->pos.z - cam->at.z;
@@ -2272,11 +2272,11 @@ void func_8010BA44_popgun_pickoff(Gfx **gfxp, s32 arg1, PopgunPickoffDrawCam *ca
 extern s16 D_8010C878_popgun_pickoff[];
 extern s16 D_8010C880_popgun_pickoff[];
 extern s16 D_8010C888_popgun_pickoff[];
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_8008A120_main(f32 (*)[4], f32);
-void func_80018544_main(f32 (*)[4], f32 (*)[4]);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void HuMtxRotXF(f32 (*)[4], f32);
+void Hu3DMtxRotCancel(f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 #define PGD_W(a, b)               \
     {                             \
@@ -2383,16 +2383,16 @@ Gfx *func_8010BC6C_popgun_pickoff(Gfx *gfx, PopgunPickoffDrawNode *node, void *v
         mf[3][1] = entry->y;
     }
     mf[3][2] = node->z;
-    func_8002367C_main(m, view);
-    func_80017C10_main((Mtx *)m, node->trans.x, node->trans.y, node->trans.z);
-    func_80017D24_main(m, node->rot.x, node->rot.y, node->rot.z);
-    func_80017CD0_main(m, node->scale.x, node->scale.y, node->scale.z);
+    Hu3DMtxCopy(m, view);
+    Hu3DMtxTransApply((Mtx *)m, node->trans.x, node->trans.y, node->trans.z);
+    Hu3DMtxRotApply(m, node->rot.x, node->rot.y, node->rot.z);
+    Hu3DMtxScaleApply(m, node->scale.x, node->scale.y, node->scale.z);
     switch (node->mode) {
         case 1:
-            func_8008A120_main(m, dirn[0]);
+            HuMtxRotXF(m, dirn[0]);
             break;
         case 2:
-            func_8008A2A0_main((f32 *)m, dirn[1]);
+            HuMtxRotYF((f32 *)m, dirn[1]);
             break;
         case 7:
             s[0][0] = node->scale.x;
@@ -2400,8 +2400,8 @@ Gfx *func_8010BC6C_popgun_pickoff(Gfx *gfx, PopgunPickoffDrawNode *node, void *v
             s[2][2] = node->scale.z;
             s[3][3] = 1.0f;
             s[0][1] = s[0][2] = s[0][3] = s[1][0] = s[1][2] = s[1][3] = s[2][0] = s[2][1] = s[2][3] = s[3][0] = s[3][1] = s[3][2] = 0.0f;
-            func_80018544_main(m, tmp);
-            func_80018044_main(s, tmp, m);
+            Hu3DMtxRotCancel(m, tmp);
+            Hu3DMtxCat(s, tmp, m);
             break;
         case 4:
             break;

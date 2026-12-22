@@ -4,8 +4,8 @@
 #include "ultra64.h"
 #include "game/object.h"
 
-void func_80045350_main(void);
-omObjData* func_80045ED0_main(u32 arg0);
-omObjData* func_80045F1C_main(u32, s16, s16);
+void MGCoinsReset(void);
+omObjData* CharVoicePlay(u32 arg0);
+omObjData* CharVoicePlayPanPlayer(u32, s16, s16);
 
 #endif

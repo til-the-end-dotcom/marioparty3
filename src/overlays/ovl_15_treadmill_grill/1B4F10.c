@@ -66,8 +66,8 @@ extern u8 D_800EBEB0_minigame[];
 extern s16 D_800EC1B8_minigame;
 extern omObjData *D_800EC598_minigame[];
 extern D_80111B50_vine_with_me_Struct D_8010B03C_treadmill_grill;
-s32 func_8000B638_main(void);
-void func_80021BE0_main(void *, s32);
+s32 omCameraViewAdd(void);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1490_minigame(u16);
 void func_800E18D8_minigame(void);
 void func_801065DC_treadmill_grill(omObjData *);
@@ -121,7 +121,7 @@ extern s32 D_8010B308_treadmill_grill;
 extern s32 D_8010B30C_treadmill_grill;
 s32 func_8010AA2C_treadmill_grill(f32, f32);
 f32 func_800E2ED4_minigame(f32 ax, f32 az, f32 bx, f32 bz);
-void func_800202FC_main(Vec *);
+void HuVecNormalizeCheck(Vec *);
 
 typedef struct TreadmillPoseWork {
     /* 0x00 */ char pad00[0x34];
@@ -166,7 +166,7 @@ extern f32 D_8010B260_treadmill_grill;
 extern s16 D_8010B310_treadmill_grill[];
 extern Vec D_8010B330_treadmill_grill[];
 s16 HmfAnimRead(HmfData *, s32, char *);
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 void func_800E1304_minigame(omObjData *, f32);
 void func_800E1310_minigame(omObjData *, f32);
 void func_800E131C_minigame(omObjData *, f32);
@@ -185,7 +185,7 @@ void *HuMemAllocTag(s32 size, s16 tag);
 
 extern f32 D_8010AF88_treadmill_grill;
 extern f32 D_8010B1A4_treadmill_grill[];
-void func_8001E65C_main(s16, f32, f32, s32, s32);
+void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
 void func_8010A548_treadmill_grill(void);
 void func_8010A6A4_treadmill_grill(void);
 void func_8010A754_treadmill_grill(omObjData *);
@@ -201,19 +201,19 @@ typedef struct TreadmillMotion {
     /* 0x38 */ f32 unk38;
 } TreadmillMotion;
 extern f32 D_8010B220_treadmill_grill;
-TreadmillMotion *func_8001D33C_main(s16, char *);
-void func_80088910_main(f32 *, f32, f32, f32);
+TreadmillMotion *Hu3DModelObjGroupGet(s16, char *);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
 void func_801059A0_treadmill_grill(void) {
     u8 cam;
 
     Hu3DAnimInit(50);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
-    func_800142A0_main(32);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    HmfSprInit(32);
     omInitObjMan(30, 0);
-    func_8004A208_main();
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omSysObjInit();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 20.0f, 80.0f, 8000.0f);
@@ -311,7 +311,7 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
     omObjData *player;
     TGPlayerWork *work;
 
-    if (func_80049F98_main() + D_800D6A90_main != 0) {
+    if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     alive = 0;
@@ -354,7 +354,7 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
                     func_800E5798_minigame(player, 0xD);
                     work = player->data;
                     GwPlayer[work->unk59].bonusCoin += 10;
-                    func_80045ED0_main(D_800A178C_main[GwPlayer[work->unk59].chr][0] | 0x2F);
+                    CharVoicePlay(D_800A178C_main[GwPlayer[work->unk59].chr][0] | 0x2F);
                 }
             }
             break;
@@ -369,7 +369,7 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 0x14);
         HuAudSeqFadeOut(0x1E);
-        func_8004AB0C_main(0x1E);
+        HuAudFXFadeOutAll(0x1E);
         obj->func = func_80106008_treadmill_grill;
     }
     Center.y = 150.0f;
@@ -379,7 +379,7 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
 void func_801065DC_treadmill_grill(omObjData *obj) {
     TreadmillCameraWork *work;
 
-    obj->model[0] = func_8000B0A0_main(0x360005, 0xA9);
+    obj->model[0] = ModelRead(0x360005, 0xA9);
     obj->trans.x = 100.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = -1200.0f;
@@ -402,16 +402,16 @@ void func_801065DC_treadmill_grill(omObjData *obj) {
     func_800E1310_minigame(obj, D_800EB73C_minigame);
     func_800E131C_minigame(obj, 25.0f);
     work->unk04 = 0;
-    func_8001C2FC_main(obj->model[0], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[0]);
-    func_8001C954_main(obj->model[0]);
+    Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
     omSetStatBit(obj, 0xA0);
 }
 
 extern s32 D_8010AF80_treadmill_grill;
 extern s16 D_8010B310_treadmill_grill[];
 extern const char D_8010B288_treadmill_grill[];
-void func_8002FD8C_main(s16, s32, char *, s32, s32);
+void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void func_800E1304_minigame(omObjData *, f32);
 void func_800E131C_minigame(omObjData *, f32);
 void func_800E13CC_minigame(omObjData *, f32, f32, f32, f32, f32, f32);
@@ -432,36 +432,36 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
 
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
-    obj->model[0] = func_8000B0A0_main(0x360000, 0xAA9);
-    obj->model[1] = func_8000B0A0_main(0x360001, 0xAA9);
-    obj->model[2] = func_8000B0A0_main(0x360000, 0xAA9);
-    obj->model[3] = func_8000B0A0_main(0x360001, 0xAA9);
-    obj->model[4] = func_8000B0A0_main(0x360002, 0xA99);
-    obj->model[5] = func_8000B0A0_main(0x360003, 0xA99);
-    obj->model[6] = func_8000B0A0_main(0x360003, 0xA99);
-    obj->model[7] = func_8000B0A0_main(0x360004, 0xA99);
-    obj->model[8] = func_8000B0A0_main(0x360004, 0xA99);
+    obj->model[0] = ModelRead(0x360000, 0xAA9);
+    obj->model[1] = ModelRead(0x360001, 0xAA9);
+    obj->model[2] = ModelRead(0x360000, 0xAA9);
+    obj->model[3] = ModelRead(0x360001, 0xAA9);
+    obj->model[4] = ModelRead(0x360002, 0xA99);
+    obj->model[5] = ModelRead(0x360003, 0xA99);
+    obj->model[6] = ModelRead(0x360003, 0xA99);
+    obj->model[7] = ModelRead(0x360004, 0xA99);
+    obj->model[8] = ModelRead(0x360004, 0xA99);
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
-    obj->model[9] = func_8000B0A0_main(0x360006, 0x299);
+    obj->model[9] = ModelRead(0x360006, 0x299);
     obj->model[10] = D_8010B310_treadmill_grill[D_8010AF80_treadmill_grill++];
     obj->model[11] = D_8010B310_treadmill_grill[D_8010AF80_treadmill_grill++];
     obj->model[12] = D_8010B310_treadmill_grill[D_8010AF80_treadmill_grill++];
-    func_8001C2FC_main(obj->model[10], 0x70000000, 0);
-    func_8001C2FC_main(obj->model[11], 0x70000000, 0);
-    func_8001C2FC_main(obj->model[12], 0x70000000, 0);
-    func_8002FD8C_main(obj->model[10], HmfModelData[obj->model[10]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
-    func_8002FD8C_main(obj->model[11], HmfModelData[obj->model[11]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
-    func_8002FD8C_main(obj->model[12], HmfModelData[obj->model[12]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
-    obj->model[13] = func_8000B0A0_main(0x360007, 0xAC9);
+    Hu3DModelObjAllAttrChange(obj->model[10], 0x70000000, 0);
+    Hu3DModelObjAllAttrChange(obj->model[11], 0x70000000, 0);
+    Hu3DModelObjAllAttrChange(obj->model[12], 0x70000000, 0);
+    Hu3DMotionTrackOff(obj->model[10], HmfModelData[obj->model[10]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
+    Hu3DMotionTrackOff(obj->model[11], HmfModelData[obj->model[11]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
+    Hu3DMotionTrackOff(obj->model[12], HmfModelData[obj->model[12]].unk02, D_8010B288_treadmill_grill, 0x4C, 0x46);
+    obj->model[13] = ModelRead(0x360007, 0xAC9);
     obj->model[14] = Hu3DModelLink(obj->model[13]);
     obj->model[15] = Hu3DModelLink(obj->model[13]);
-    func_8001C2FC_main(obj->model[13], 0x80000000, 0x80000000);
-    func_8001C2FC_main(obj->model[14], 0x80000000, 0x80000000);
-    func_8001C2FC_main(obj->model[15], 0x80000000, 0x80000000);
-    func_8001C448_main(obj->model[13]);
-    func_8001C448_main(obj->model[14]);
-    func_8001C448_main(obj->model[15]);
+    Hu3DModelObjAllAttrChange(obj->model[13], 0x80000000, 0x80000000);
+    Hu3DModelObjAllAttrChange(obj->model[14], 0x80000000, 0x80000000);
+    Hu3DModelObjAllAttrChange(obj->model[15], 0x80000000, 0x80000000);
+    Hu3DModelRemakeStatic(obj->model[13]);
+    Hu3DModelRemakeStatic(obj->model[14]);
+    Hu3DModelRemakeStatic(obj->model[15]);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -472,18 +472,18 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
     obj->func = func_80109FA8_treadmill_grill;
     work->unk03 = 1;
     func_800E13CC_minigame(obj, 250.0f, 250.0f, -550.0f, -1050.0f, 550.0f, 150.0f);
-    func_8001C2FC_main(obj->model[0], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[0]);
-    func_8001C954_main(obj->model[0]);
-    func_8001C2FC_main(obj->model[1], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[1]);
-    func_8001C954_main(obj->model[1]);
-    func_8001C2FC_main(obj->model[2], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[2]);
-    func_8001C954_main(obj->model[2]);
-    func_8001C2FC_main(obj->model[3], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[3]);
-    func_8001C954_main(obj->model[3]);
+    Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelVtxBufferCopy(obj->model[1]);
+    Hu3DModelObjAllAttrChange(obj->model[2], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[2]);
+    Hu3DModelVtxBufferCopy(obj->model[2]);
+    Hu3DModelObjAllAttrChange(obj->model[3], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[3]);
+    Hu3DModelVtxBufferCopy(obj->model[3]);
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, -300.0f);
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, -600.0f);
     Hu3DModelPosSet(obj->model[3], 0.0f, 0.0f, -900.0f);
@@ -526,32 +526,32 @@ void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3,
     chr = GwPlayer[work->unk59].chr;
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
-    obj->model[3] = func_8000B108_main(3, 0x89D);
-    obj->model[4] = func_8000B108_main(4, 0x89D);
-    obj->model[6] = func_8000B108_main(5, 0x89D);
-    obj->model[5] = func_8000B108_main(6, 0x89D);
-    obj->model[7] = func_8000B108_main(8, 0x89D);
-    obj->model[8] = func_8000B108_main(7, 0x89D);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 5, func_80017BB8_main(chr, 3), 0, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 8, func_80017BB8_main(chr, 6), 1, 0x1B);
-    func_800E5A00_minigame(obj, 0x11, func_80017BB8_main(chr, 0xE), 1, 0xF);
-    func_800E5A00_minigame(obj, 0x20, func_80017BB8_main(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 0x12, func_80017BB8_main(chr, 0xF), 2, 0);
-    func_800E5A00_minigame(obj, 0x15, func_80017BB8_main(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 3, func_80017BB8_main(chr, 0x1D), 1, 0);
-    func_800E5A00_minigame(obj, 4, func_80017BB8_main(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x1E, func_80017BB8_main(chr, 0x20), 2, 0);
-    func_800E5A00_minigame(obj, 0x1F, func_80017BB8_main(chr, 0x21), 2, 0);
-    func_800E5978_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-    func_800E5978_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 1, 0x78);
-    func_800E5978_minigame(obj, 0x26, func_80017BB8_main(chr, 0x1A), 1, 0);
+    obj->model[3] = ModelRead3(3, 0x89D);
+    obj->model[4] = ModelRead3(4, 0x89D);
+    obj->model[6] = ModelRead3(5, 0x89D);
+    obj->model[5] = ModelRead3(6, 0x89D);
+    obj->model[7] = ModelRead3(8, 0x89D);
+    obj->model[8] = ModelRead3(7, 0x89D);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 3), 0, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
+    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
+    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
+    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    func_800E5A00_minigame(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
+    func_800E5A00_minigame(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
+    func_800E5978_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    func_800E5978_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
+    func_800E5978_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x1A), 1, 0);
     for (i = 10; i < 14; i++) {
         if (D_8010B0D4_treadmill_grill < 0) {
-            obj->model[i] = D_8010B0D4_treadmill_grill = func_8000B108_main(0x10014, 0x89D);
+            obj->model[i] = D_8010B0D4_treadmill_grill = ModelRead3(0x10014, 0x89D);
         } else {
             obj->model[i] = Hu3DModelLink(D_8010B0D4_treadmill_grill);
         }
@@ -599,9 +599,9 @@ void func_80107238_treadmill_grill(omObjData *obj) {
             func_800E5798_minigame(obj, 0x26);
             work->unk50 |= 0x400;
             work->unk38 = -D_800EB744_minigame;
-            func_8001C258_main(obj->model[1], 4, 4);
-            func_8004AC98_main(0x39D, work->unk59);
-            func_8004ACE0_main(0x286, work->unk59);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
+            HuAudFXPlayPlayerChecked(0x39D, work->unk59);
+            CharFXPlayPlayer(0x286, work->unk59);
             omVibrate(work->unk59, 2, 2, 0x14);
         }
     }
@@ -630,11 +630,11 @@ void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z) {
     f32 sq;
 
     if (HuSqrtf(*x * *x + *z * *z) > 2000.0f) {
-        func_8001C258_main(obj->model[0], 4, 4);
-        func_8001C258_main(obj->model[10], 4, 4);
-        func_8001C258_main(obj->model[11], 4, 4);
-        func_8001C258_main(obj->model[12], 4, 4);
-        func_8001C258_main(obj->model[13], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[10], 4, 4);
+        Hu3DModelAttrChange(obj->model[11], 4, 4);
+        Hu3DModelAttrChange(obj->model[12], 4, 4);
+        Hu3DModelAttrChange(obj->model[13], 4, 4);
         return;
     }
     sw = stage->data;
@@ -668,7 +668,7 @@ void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z) {
                     se = 0x3A3;
                     break;
             }
-            func_8004AC98_main(se, work->unk59);
+            HuAudFXPlayPlayerChecked(se, work->unk59);
             D_8010B0D8_treadmill_grill[work->unk59]++;
         }
     } else if (*y <= 0.0f) {
@@ -692,7 +692,7 @@ void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z) {
                 se = 0x3A3;
                 break;
         }
-        func_8004AC98_main(se, work->unk59);
+        HuAudFXPlayPlayerChecked(se, work->unk59);
         D_8010B0D8_treadmill_grill[work->unk59]++;
     }
     work->unk38 += D_800EB748_minigame * 0.6f;
@@ -867,7 +867,7 @@ void func_80107798_treadmill_grill(omObjData *obj) {
                             v.x = obj->trans.x - D_8010B000_treadmill_grill[bestIdx].x;
                             v.y = obj->trans.y - D_8010B000_treadmill_grill[bestIdx].y;
                             v.z = obj->trans.z - D_8010B000_treadmill_grill[bestIdx].z;
-                            func_800202FC_main(&v);
+                            HuVecNormalizeCheck(&v);
                         }
                         D_800CBB6E_main[pad] = v.x * 60.0f * D_8010B0E8_treadmill_grill[diff];
                         D_800D20A1_main[pad] = -v.z * 60.0f * D_8010B0E8_treadmill_grill[diff];
@@ -903,7 +903,7 @@ void func_80107798_treadmill_grill(omObjData *obj) {
                                 v.x = obj->trans.x - other->trans.x;
                                 v.y = 0.0f;
                                 v.z = obj->trans.z - other->trans.z;
-                                func_800202FC_main(&v);
+                                HuVecNormalizeCheck(&v);
                                 D_800CBB6E_main[pad] = -v.x * 60.0f * D_8010B0E8_treadmill_grill[diff];
                                 D_800D20A1_main[pad] = v.z * 60.0f * D_8010B0E8_treadmill_grill[diff];
                                 D_8010B0F8_treadmill_grill[player] = 0x10;
@@ -1020,30 +1020,30 @@ void func_801089E0_treadmill_grill(void) {
     data = DataRead(0xA008A);
     D_8010B310_treadmill_grill[0] = Hu3DModelCreate(data, 0xAC1);
     anim = HmfAnimRead(HmfModelData[D_8010B310_treadmill_grill[0]].hmf, 0xA008C, "c201n_00_DEF");
-    func_8001C448_main(D_8010B310_treadmill_grill[0]);
-    func_8001C514_main(D_8010B310_treadmill_grill[0]);
+    Hu3DModelRemakeStatic(D_8010B310_treadmill_grill[0]);
+    Hu3DModelDynamicFree(D_8010B310_treadmill_grill[0]);
     for (i = 1; i < 3; i++) {
         s32 id = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0xAC1);
 
         model = id;
-        func_80032694_main(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
-        func_8001C448_main(id);
-        func_8001C514_main(id);
+        HmfAnimLink(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
+        Hu3DModelRemakeStatic(id);
+        Hu3DModelDynamicFree(id);
         D_8010B310_treadmill_grill[i] = model;
     }
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA008A);
     D_8010B310_treadmill_grill[i] = Hu3DModelCreate(data, 0xAC1);
     anim = HmfAnimRead(HmfModelData[D_8010B310_treadmill_grill[i]].hmf, 0xA008D, "c201n_00_DEF");
-    func_8001C448_main(D_8010B310_treadmill_grill[i]);
-    func_8001C514_main(D_8010B310_treadmill_grill[i]);
+    Hu3DModelRemakeStatic(D_8010B310_treadmill_grill[i]);
+    Hu3DModelDynamicFree(D_8010B310_treadmill_grill[i]);
     for (i++; i < 16; i++) {
         s32 id = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0xAC1);
 
         model = id;
-        func_80032694_main(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
-        func_8001C448_main(id);
-        func_8001C514_main(id);
+        HmfAnimLink(HmfModelData[(s16)id].hmf, anim, 0, "c201n_00_DEF");
+        Hu3DModelRemakeStatic(id);
+        Hu3DModelDynamicFree(id);
         D_8010B310_treadmill_grill[i] = model;
     }
     HuMemMemoryFreePerm(data);
@@ -1064,7 +1064,7 @@ void func_80108C64_treadmill_grill(omObjData *obj, f32 x, f32 y, f32 z) {
         if (D_8010B128_treadmill_grill[row][i] >= 0) {
             if (D_8010B128_treadmill_grill[row][i] == 0) {
                 Hu3DModelPosSet(obj->model[i + 10], x, y + 30.0f, z);
-                func_8001C258_main(obj->model[i + 10], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 10], 4, 0);
             }
             if (D_8010B128_treadmill_grill[row][i] < 8) {
                 scale = D_8010B168_treadmill_grill[D_8010B128_treadmill_grill[row][i] / 2];
@@ -1162,7 +1162,7 @@ void func_80109108_treadmill_grill(omObjData *obj) {
         dir.y = D_8010B330_treadmill_grill[i + 1].y - D_8010B330_treadmill_grill[i].y;
         dir.z = D_8010B330_treadmill_grill[i + 1].z - D_8010B330_treadmill_grill[i].z;
         dist = HuSqrtf(dir.x * dir.x + dir.z * dir.z);
-        func_800202FC_main(&dir);
+        HuVecNormalizeCheck(&dir);
         do {
             D_8010B378_treadmill_grill[n].x = t * dir.x + D_8010B330_treadmill_grill[i].x;
             D_8010B378_treadmill_grill[n].y = t * dir.y + D_8010B330_treadmill_grill[i].y;
@@ -1186,7 +1186,7 @@ extern f32 D_8010B1E0_treadmill_grill[];
 extern f32 D_8010B1F0_treadmill_grill[];
 extern f32 D_8010B200_treadmill_grill[];
 extern s32 D_8010B210_treadmill_grill[];
-f32 func_800202A8_main(f32);
+f32 HuAngleWrap(f32);
 
 f32 func_801093E8_treadmill_grill(s32 i, omObjData *obj) {
     f32 angle;
@@ -1240,7 +1240,7 @@ f32 func_801093E8_treadmill_grill(s32 i, omObjData *obj) {
         }
     }
     D_8010B1E0_treadmill_grill[i] += D_8010B1F0_treadmill_grill[i];
-    D_8010B1E0_treadmill_grill[i] = func_800202A8_main(D_8010B1E0_treadmill_grill[i]);
+    D_8010B1E0_treadmill_grill[i] = HuAngleWrap(D_8010B1E0_treadmill_grill[i]);
     angle = D_8010B1E0_treadmill_grill[i];
     speed = D_8010B200_treadmill_grill[i];
     D_8010AFE0_treadmill_grill[i].x += sindf(angle) * speed;
@@ -1318,24 +1318,24 @@ void func_8010980C_treadmill_grill(omObjData *obj) {
         }
         if (y != 0.0f) {
             model = obj->model[i + 10];
-            func_8001C258_main(model, 4, 0);
+            Hu3DModelAttrChange(model, 4, 0);
             Hu3DModelPosSet(model, x + obj->trans.x, y, D_8010AFE0_treadmill_grill[i].z);
             Hu3DModelRotSet(model, CRot.x, 0.0f, 0.0f);
             Hu3DModelScaleSet(model, scale, scale, scale);
-            func_80088910_main(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
-            motion = func_8001D33C_main(model, D_8010B288_treadmill_grill);
+            HuMtxRotXYZF(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
+            motion = Hu3DModelObjGroupGet(model, D_8010B288_treadmill_grill);
             motion->unk14 = motion->unk38 = angle;
             D_8010B220_treadmill_grill += 5.0f;
-            D_8010B220_treadmill_grill = func_800202A8_main(D_8010B220_treadmill_grill);
+            D_8010B220_treadmill_grill = HuAngleWrap(D_8010B220_treadmill_grill);
             scale = scale * 0.5f + sindf(D_8010B220_treadmill_grill) * 0.3f;
             model = obj->model[i + 13];
-            func_8001C258_main(model, 4, 0);
+            Hu3DModelAttrChange(model, 4, 0);
             Hu3DModelPosSet(model, x + obj->trans.x, y - 3.0f, D_8010AFE0_treadmill_grill[i].z);
             Hu3DModelScaleSet(model, scale, scale, scale);
-            func_80088910_main(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
+            HuMtxRotXYZF(HmfModelData[model].mtx, 0.0f, 0.0f, rot);
         } else {
-            func_8001C258_main(obj->model[i + 10], 4, 4);
-            func_8001C258_main(obj->model[i + 13], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 10], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 13], 4, 4);
         }
         D_8010B000_treadmill_grill[i].x = x + obj->trans.x;
         D_8010B000_treadmill_grill[i].y = y;
@@ -1349,12 +1349,12 @@ void func_80109FA8_treadmill_grill(omObjData *obj) {
     s32 lane;
     s32 i;
 
-    func_8001E65C_main(obj->model[0], D_8010B1A4_treadmill_grill[0], 0.0f, 0x20, 0x40);
-    func_8001E65C_main(obj->model[1], D_8010B1A4_treadmill_grill[1], 0.0f, 0x20, 0x40);
-    func_8001E65C_main(obj->model[2], D_8010B1A4_treadmill_grill[2], 0.0f, 0x20, 0x40);
-    func_8001E65C_main(obj->model[3], D_8010B1A4_treadmill_grill[3], 0.0f, 0x20, 0x40);
+    Hu3DModelTexScrollSet(obj->model[0], D_8010B1A4_treadmill_grill[0], 0.0f, 0x20, 0x40);
+    Hu3DModelTexScrollSet(obj->model[1], D_8010B1A4_treadmill_grill[1], 0.0f, 0x20, 0x40);
+    Hu3DModelTexScrollSet(obj->model[2], D_8010B1A4_treadmill_grill[2], 0.0f, 0x20, 0x40);
+    Hu3DModelTexScrollSet(obj->model[3], D_8010B1A4_treadmill_grill[3], 0.0f, 0x20, 0x40);
     func_8010ACBC_treadmill_grill(obj);
-    if (func_80049F98_main() + D_800D6A90_main != 0) {
+    if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     if (func_800E6E8C_minigame() == 0) {
@@ -1420,7 +1420,7 @@ void func_80109FA8_treadmill_grill(omObjData *obj) {
                 }
             }
         }
-        D_8010AFAC_treadmill_grill = func_800202A8_main(D_8010AFAC_treadmill_grill + 3.0f);
+        D_8010AFAC_treadmill_grill = HuAngleWrap(D_8010AFAC_treadmill_grill + 3.0f);
         func_80109108_treadmill_grill(obj);
     } else if (func_800E6E8C_minigame() == 3) {
         if (D_8010B224_treadmill_grill[0] != -1) {

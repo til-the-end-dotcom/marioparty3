@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/hmfman.h"
 
-// Small particle effects drawn with a model whose quads are the particles (set up by func_80013390_main).
+// Small particle effects drawn with a model whose quads are the particles (set up by HuParticleSetup).
 // Two kinds are built here:
 // - an emitter, which drops flickering particles from a square area until it is told to stop,
 // - a pool of up to 8 sets of one-shot bursts, where each burst is a ring that flies outwards.
@@ -10,16 +10,16 @@
 // called, 4 = finishing/idle), 0x08 start size,
 // 0x0C lifetime in frames, 0x10 width of the emit area, 0x14 emit timer (negative = no limit), 0x1C emitter position.
 
-extern void func_8000D06C_main(omObjData *);
+extern void HuParticleEmitterUpdate(omObjData *);
 
-extern s16 func_8000CC98_main(s32 arg0, s32 arg1);
-extern void func_80013390_main(
+extern s16 HuParticleModelLoad(s32 arg0, s32 arg1);
+extern void HuParticleSetup(
     s16 arg0, s32 arg1, s32 arg2, void (*arg3)(void));
-extern void func_8000D268_main(s16);
+extern void HuParticleFallUpdate(s16);
 
 // Load a particle model for an emitter: start size 5, lifetime 20 frames, all particles at rest
 // with a downward speed of 10.
-s16 func_8000CBA0_main(s32 arg0, s32 arg1) {
+s16 HuParticleModelCreate(s32 arg0, s32 arg1) {
     s16 modelId;
     s16 i;
     f32 zero;
@@ -28,8 +28,8 @@ s16 func_8000CBA0_main(s32 arg0, s32 arg1) {
     u8 *hmf;
     u8 *particle;
 
-    modelId = func_8000CC98_main(arg0, arg1 & ~0x60);
-    func_80013390_main(modelId, -1, 0, func_8000D268_main);
+    modelId = HuParticleModelLoad(arg0, arg1 & ~0x60);
+    HuParticleSetup(modelId, -1, 0, HuParticleFallUpdate);
 
     hmf = (u8 *)HmfModelData[modelId].hmf;
     fx = (u8 *)HmfModelData[modelId].unkBC;
@@ -60,21 +60,21 @@ s16 func_8000CBA0_main(s32 arg0, s32 arg1) {
 
 // Load a model to be used for particles: put it at the origin, set object flag 0x20000, rebuild it with
 // that flag, give it its own vertex buffers to animate, then free the data a rebuild would need.
-s16 func_8000CC98_main(s32 arg0, s32 arg1) {
+s16 HuParticleModelLoad(s32 arg0, s32 arg1) {
     s16 modelId;
 
-    modelId = func_8000B108_main(arg0, arg1);
+    modelId = ModelRead3(arg0, arg1);
     Hu3DModelPosSet(modelId, 0.0f, 0.0f, 0.0f);
-    func_8001C2FC_main(modelId, 0x20000, 0x20000);
-    func_8001C448_main(modelId);
-    func_8001C954_main(modelId);
-    func_8001C514_main(modelId);
+    Hu3DModelObjAllAttrChange(modelId, 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(modelId);
+    Hu3DModelVtxBufferCopy(modelId);
+    Hu3DModelDynamicFree(modelId);
 
     return modelId;
 }
 
 // Change the particle start size, lifetime in frames and fall speed. Fall speed applies to all particles.
-void func_8000CD00_main(s16 modelId, f32 size, f32 frames, f32 fallSpeed) {
+void HuParticleEmitterParamSet(s16 modelId, f32 size, f32 frames, f32 fallSpeed) {
     s16 i;
     u8 *hmf;
     u8 *fx;
@@ -99,7 +99,7 @@ void func_8000CD00_main(s16 modelId, f32 size, f32 frames, f32 fallSpeed) {
 
 // Start one free particle at (x, y, z) with a random size between 73% and 100% of the start size.
 // Returns 0 if every particle is still alive.
-s32 func_8000CD74_main(s16 modelId, f32 x, f32 y, f32 z) {
+s32 HuParticleEmit(s16 modelId, f32 x, f32 y, f32 z) {
     s16 i;
     u8 *hmf;
     u8 *fx;
@@ -142,15 +142,15 @@ s32 func_8000CD74_main(s16 modelId, f32 x, f32 y, f32 z) {
 
 // Create a particle emitter at the origin with a 100 wide emit area and no time limit.
 // Returns the model id, which the other emitter functions take.
-s16 func_8000CED8_main(s32 arg0, s32 arg1) {
+s16 HuParticleEmitterCreate(s32 arg0, s32 arg1) {
     omObjData *obj;
     s16 modelId;
     HmfModelData_UnkBC_Struct *fx;
     f32 zero;
 
-    obj = omAddObj(1000, 0, 0, -1, func_8000D06C_main);
+    obj = omAddObj(1000, 0, 0, -1, HuParticleEmitterUpdate);
 
-    modelId = func_8000CBA0_main(arg0, arg1);
+    modelId = HuParticleModelCreate(arg0, arg1);
     obj->work[0] = modelId;
 
     fx = HmfModelData[modelId].unkBC;
@@ -169,7 +169,7 @@ s16 func_8000CED8_main(s32 arg0, s32 arg1) {
 }
 
 // Move the emitter.
-void func_8000CFA4_main(s16 modelId, f32 x, f32 y, f32 z) {
+void HuParticleEmitterPosSet(s16 modelId, f32 x, f32 y, f32 z) {
     HmfModelData_UnkBC_Struct *fx;
 
     fx = HmfModelData[modelId].unkBC;
@@ -180,7 +180,7 @@ void func_8000CFA4_main(s16 modelId, f32 x, f32 y, f32 z) {
 }
 
 // Stop emitting after the given number of frames.
-void func_8000CFD8_main(s16 modelId, s16 timer) {
+void HuParticleEmitterTimerSet(s16 modelId, s16 timer) {
     HmfModelData_UnkBC_Struct *fx;
 
     fx = HmfModelData[modelId].unkBC;
@@ -188,22 +188,22 @@ void func_8000CFD8_main(s16 modelId, s16 timer) {
 }
 
 // Set the width of the square area that particles start in.
-void func_8000D018_main(s16 modelId, f32 width) {
+void HuParticleEmitterWidthSet(s16 modelId, f32 width) {
     HmfModelData_UnkBC_Struct *fx;
 
     fx = HmfModelData[modelId].unkBC;
     *(f32 *)((u8 *)fx + 0x10) = width;
 }
 
-extern void func_800138EC_main(s16 arg0, s32 arg1, s32 arg2);
+extern void HuParticleFlagSet(s16 arg0, s32 arg1, s32 arg2);
 
 // End the emitter: no new particles, and the model and object are removed once the last one is gone.
-void func_8000D044_main(s16 modelId) {
-    func_800138EC_main(modelId, 5, 4);
+void HuParticleEmitterKill(s16 modelId) {
+    HuParticleFlagSet(modelId, 5, 4);
 }
 
 // Emitter object: handles the finishing flag and the timer, and starts one particle per frame.
-void func_8000D06C_main(omObjData *obj) {
+void HuParticleEmitterUpdate(omObjData *obj) {
     s16 modelId;
     s16 i;
     HmfData *hmf;
@@ -224,7 +224,7 @@ void func_8000D06C_main(omObjData *obj) {
             }
         }
         if (i == hmf->unk1A) {
-            func_8001ACDC_main(modelId);
+            Hu3DModelKill(modelId);
             omDelObj(obj);
             return;
         }
@@ -241,15 +241,15 @@ void func_8000D06C_main(omObjData *obj) {
     if (fx->unk04 & 1) {
         x = rand8() * fx->unk10 / 256.0f - fx->unk10 / 2.0f;
         z = rand8() * fx->unk10 / 256.0f - fx->unk10 / 2.0f;
-        func_8000CD74_main(modelId, x + fx->unk1C.x, fx->unk1C.y, z + fx->unk1C.z);
+        HuParticleEmit(modelId, x + fx->unk1C.x, fx->unk1C.y, z + fx->unk1C.z);
     }
 }
 
-extern u8 D_80097720_main[];
+extern u8 HuParticleFlickerTbl[];
 
 // Per-frame update of an emitter's particles: move, age, and set the size from the remaining life,
-// made to flicker with a 4 step table (D_80097720_main).
-void func_8000D268_main(s16 modelId) {
+// made to flicker with a 4 step table (HuParticleFlickerTbl).
+void HuParticleFallUpdate(s16 modelId) {
     s16 i;
     s16 count;
     u8 *hmf;
@@ -294,7 +294,7 @@ void func_8000D268_main(s16 modelId) {
                 }
 
                 *(f32 *)(particle + 0x08) =
-                    ((f32)D_80097720_main[(*(s16 *)(fx + 0x02) + i) & 3] * flickerScale + one) *
+                    ((f32)HuParticleFlickerTbl[(*(s16 *)(fx + 0x02) + i) & 3] * flickerScale + one) *
                     *(f32 *)(particle + 0x04);
             }
 
@@ -306,14 +306,14 @@ void func_8000D268_main(s16 modelId) {
     (*(u16 *)(fx + 0x02))++;
 }
 
-extern void *D_800D6A00_main[8];
+extern void *HuParticleBurstPool[8];
 
 // Forget all burst pools.
-void func_8000D3AC_main(void) {
+void HuParticleBurstInit(void) {
     s16 i;
     void **slot;
 
-    slot = D_800D6A00_main;
+    slot = HuParticleBurstPool;
     i = 0;
 
     do {
@@ -327,7 +327,7 @@ extern void *HuMemAllocTag(s32 size, s16 tag);
 
 // Create a pool of count burst models with the given update function. Returns the pool slot, or -1 if all
 // 8 are taken. Each pool entry is 0x10 bytes with the model id at 0x02.
-s16 func_8000D3E0_main(
+s16 HuParticleBurstPoolCreate(
     s32 dataNum,
     s32 modelAttr,
     s16 count,
@@ -340,7 +340,7 @@ s16 func_8000D3E0_main(
     u8 *entry;
     f32 zero;
 
-    poolSlot = D_800D6A00_main;
+    poolSlot = HuParticleBurstPool;
 
     for (slot = 0; slot < 8; slot++, poolSlot++) {
         if (*poolSlot == 0) {
@@ -366,15 +366,15 @@ s16 func_8000D3E0_main(
         zero = 0.0f;
 
         do {
-            modelId = func_8000CC98_main(
+            modelId = HuParticleModelLoad(
                 dataNum, modelAttr | 4);
 
             *(s16 *)(entry + 0x02) = modelId;
 
-            func_80013390_main(
+            HuParticleSetup(
                 modelId, -1, 0, callback);
 
-            func_800138EC_main(modelId, 6, 6);
+            HuParticleFlagSet(modelId, 6, 6);
 
             *(f32 *)(entry + 0x0C) = zero;
             *(f32 *)(entry + 0x08) = zero;
@@ -389,17 +389,17 @@ s16 func_8000D3E0_main(
     return slot;
 }
 
-extern s32 func_80013928_main(s16 modelId);
-extern void func_80013954_main(s16 modelId, s32 value);
+extern s32 HuParticleFlagGet(s16 modelId);
+extern void HuParticleCountSet(s16 modelId, s32 value);
 
 // Fire one burst at (x, y, z) using an idle model of the pool. Returns its model id, or -1 if all are busy.
-s16 func_8000D550_main(s16 poolIndex, f32 x, f32 y, f32 z) {
+s16 HuParticleBurstStart(s16 poolIndex, f32 x, f32 y, f32 z) {
     u8 *pool;
     u8 *entry;
     s16 i;
     s16 modelId;
 
-    pool = (u8 *)D_800D6A00_main[poolIndex];
+    pool = (u8 *)HuParticleBurstPool[poolIndex];
     entry = *(u8 **)(pool + 0x04);
 
     i = 0;
@@ -407,7 +407,7 @@ s16 func_8000D550_main(s16 poolIndex, f32 x, f32 y, f32 z) {
         do {
             modelId = *(s16 *)(entry + 0x02);
 
-            if (func_80013928_main(modelId) & 4) {
+            if (HuParticleFlagGet(modelId) & 4) {
                 break;
             }
 
@@ -423,26 +423,26 @@ s16 func_8000D550_main(s16 poolIndex, f32 x, f32 y, f32 z) {
     modelId = *(s16 *)(entry + 0x02);
 
     Hu3DModelPosSet(modelId, x, y, z);
-    func_80013954_main(modelId, 0);
-    func_800138EC_main(modelId, 6, 0);
-    func_8001C258_main(modelId, 4, 0);
+    HuParticleCountSet(modelId, 0);
+    HuParticleFlagSet(modelId, 6, 0);
+    Hu3DModelAttrChange(modelId, 4, 0);
 
     return modelId;
 }
 
-extern s16 func_8000D3E0_main(
+extern s16 HuParticleBurstPoolCreate(
     s32 arg0, s32 arg1, s16 arg2, void (*arg3)(void));
-extern void func_8000D694_main(s16);
+extern void HuParticleBurstUpdate(s16);
 
 // Create a pool of ring bursts using model data 0x85.
-s16 func_8000D658_main(s32 modelAttr, s16 count) {
-    return func_8000D3E0_main(
-        0x85, modelAttr, count, func_8000D694_main);
+s16 HuParticleBurstCreate(s32 modelAttr, s16 count) {
+    return HuParticleBurstPoolCreate(
+        0x85, modelAttr, count, HuParticleBurstUpdate);
 }
 
 // Ring burst: on frame 0 the particles start at the centre, spread evenly around a circle. They then fly
 // out while slowing and dropping, shrink, and after 8 frames the model is marked idle and hidden.
-void func_8000D694_main(s16 modelId) {
+void HuParticleBurstUpdate(s16 modelId) {
     u8 *hmf;
     u8 *fx;
     u8 *particle;
@@ -524,7 +524,7 @@ void func_8000D694_main(s16 modelId) {
 
         if (frame >= 8) {
             *(u16 *)(fx + 0x04) |= 4;
-            func_8001C258_main(modelId, 4, 4);
+            Hu3DModelAttrChange(modelId, 4, 4);
         }
     }
 }

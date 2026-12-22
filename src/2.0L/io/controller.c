@@ -22,7 +22,7 @@ extern s32 D_800A2D50_main;
 extern u8 D_800D1F58_main;
 extern OSMesgQueue D_800D6A28_main;
 extern OSMesg D_800D1F6C_main;
-void func_8007C720_main(void);
+void __osSiCreateAccessQueue(void);
 s32 __osSiRawStartDma(s32 direction, void *dramAddr);
 void __osPackRequestData(u8 cmd);
 void __osContGetInitData(u8 *pattern, OSContStatus *data);
@@ -52,7 +52,7 @@ s32 osContInit(OSMesgQueue *mq, u8 *bitpattern, OSContStatus *data) {
     osRecvMesg(mq, &dummy, OS_MESG_BLOCK);
     __osContGetInitData(bitpattern, data);
     D_800D1F58_main = 0;
-    func_8007C720_main();
+    __osSiCreateAccessQueue();
     osCreateMesgQueue(&D_800D6A28_main, &D_800D1F6C_main, 1);
     return ret;
 }

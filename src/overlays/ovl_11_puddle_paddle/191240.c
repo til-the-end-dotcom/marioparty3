@@ -150,21 +150,21 @@ void func_8010B820_puddle_paddle(void);
 void func_80105B94_puddle_paddle(void);
 void func_80105DBC_puddle_paddle(omObjData *obj);
 void func_80105C3C_puddle_paddle(omObjData *obj);
-void func_800142A0_main(s32);
+void HmfSprInit(s32);
 
 void func_801059BC_puddle_paddle(void) {
     u8 camIndex;
 
     Hu3DAnimInit(50);
-    func_800142A0_main(0x30);
+    HmfSprInit(0x30);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
-    func_8000B5F0_main(1);
-    camIndex = func_8000B638_main();
+    omCameraInit(1);
+    camIndex = omCameraViewAdd();
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 5000.0f);
@@ -175,9 +175,9 @@ void func_801059BC_puddle_paddle(void) {
     func_80105B94_puddle_paddle();
     omAddObj(1000, 0, 0, -1, func_80105DBC_puddle_paddle);
     omAddObj(2000, 0, 0, -1, func_80105C3C_puddle_paddle);
-    func_80045010_main(D_80111370_puddle_paddle, 1);
-    func_80045010_main(D_8011137C_puddle_paddle, 1);
-    func_80045010_main(D_8011138C_puddle_paddle, 1);
+    GMesPreload(D_80111370_puddle_paddle, 1);
+    GMesPreload(D_8011137C_puddle_paddle, 1);
+    GMesPreload(D_8011138C_puddle_paddle, 1);
 }
 
 typedef struct PuddleWork44 {
@@ -372,8 +372,8 @@ extern PuddleDataFiles D_801113B8_puddle_paddle;
 extern PuddleKindTable D_801113C4_puddle_paddle;
 extern PuddleKindTable D_801113CC_puddle_paddle;
 extern PuddleSprModel24 *D_800CBB60_main;
-u16 func_80014618_main(s16 arg0, u16 arg1);
-s16 func_8000D658_main(s32 arg0, s16 arg1);
+u16 HmfSprModelLink(s16 arg0, u16 arg1);
+s16 HuParticleBurstCreate(s32 arg0, s16 arg1);
 s16 func_8010BEE8_puddle_paddle(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr);
 void func_8010C088_puddle_paddle(s16 id, s32 x, s32 y);
 s16 func_8010C214_puddle_paddle(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s32 arg5);
@@ -401,19 +401,19 @@ void func_80106064_puddle_paddle(omObjData *obj) {
 
     obj->work[1] = 2;
     list = *(PuddleModelList **)func_8010B8B4_puddle_paddle(obj, obj->work[1], 6, 6);
-    list->models[0] = func_8000B108_main(0xA0117, 0x2D9);
-    list->models[1] = func_8000B108_main(0x320000, 0x2D9);
-    list->models[2] = func_8000B108_main(9, 0x2D9);
-    func_8000B460_main(obj, 0, 0xA0118);
-    func_8000B460_main(obj, 1, 0xA0119);
-    func_8001C5B4_main(list->models[0], obj->motion[0]);
-    func_8001C814_main(list->models[0], 2, 2);
+    list->models[0] = ModelRead3(0xA0117, 0x2D9);
+    list->models[1] = ModelRead3(0x320000, 0x2D9);
+    list->models[2] = ModelRead3(9, 0x2D9);
+    MotionRead(obj, 0, 0xA0118);
+    MotionRead(obj, 1, 0xA0119);
+    Hu3DMotionCopy(list->models[0], obj->motion[0]);
+    Hu3DMotionAttrChange(list->models[0], 2, 2);
     Hu3DModelScaleSet(list->models[1], 0.8f, 0.8f, 0.8f);
     Hu3DModelScaleSet(list->models[0], 1.2f, 1.2f, 1.2f);
     Hu3DModelPosSet(list->models[0], 0.0f, 325.0f, 0.0f);
     Hu3DModelScaleSet(list->models[2], 1.2f, 1.2f, 1.2f);
     Hu3DModelPosSet(list->models[2], 0.0f, 320.0f, 0.0f);
-    D_80111658_puddle_paddle->unk3C = func_8000D658_main(0x6A9, 4);
+    D_80111658_puddle_paddle->unk3C = HuParticleBurstCreate(0x6A9, 4);
 
     sprModel = 0;
     base = 0;
@@ -426,7 +426,7 @@ void func_80106064_puddle_paddle(omObjData *obj) {
                 model = sprModel = HmfSprModelCreate(data, 0x9D, 0);
                 DataClose(data);
             } else {
-                model = func_80014618_main(sprModel, 0);
+                model = HmfSprModelLink(sprModel, 0);
             }
             ((PuddleSlot34 *)D_80111658_puddle_paddle->unk38)[j].model = D_800CBB60_main[model].model;
             Hu3DModelScaleSet(D_800CBB60_main[model].model, 3.0f, 3.0f, 1.0f);
@@ -444,10 +444,10 @@ void func_80106064_puddle_paddle(omObjData *obj) {
         Hu3DModelScaleSet(D_80111668_puddle_paddle[id].model, 1.5f, 1.5f, 1.5f);
     }
     id = func_8010BEE8_puddle_paddle(0xFFF, 50, 21, 0, 0x1000);
-    func_80055458_main(D_80111664_puddle_paddle[id].sprite, 0, 200);
+    HuSprAlphaSet(D_80111664_puddle_paddle[id].sprite, 0, 200);
     func_8010C088_puddle_paddle(id, 76, 32);
     id = func_8010BEE8_puddle_paddle(0xFFF, 50, 21, 0, 0x1000);
-    func_80055458_main(D_80111664_puddle_paddle[id].sprite, 0, 200);
+    HuSprAlphaSet(D_80111664_puddle_paddle[id].sprite, 0, 200);
     func_8010C088_puddle_paddle(id, 236, 32);
     func_8010C088_puddle_paddle(func_8010BEE8_puddle_paddle(0xFF, 33, 26, 0, 0), 76, 32);
     func_8010C088_puddle_paddle(func_8010BEE8_puddle_paddle(0xFF, 33, 26, 0, 0), 236, 32);
@@ -483,9 +483,9 @@ void func_80106958_puddle_paddle(s32 arg0) {
 void func_801069FC_puddle_paddle(omObjData *obj);
 
 void func_80106988_puddle_paddle(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x320001, 0x20099);
+    obj->model[0] = ModelRead3(0x320001, 0x20099);
     Hu3DModelPosSet(obj->model[0], 0.0f, 200.0f, 0.0f);
-    func_8001C954_main(obj->model[0]);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
     func_80110714_puddle_paddle((s32)obj);
     obj->func = func_801069FC_puddle_paddle;
 }
@@ -494,11 +494,11 @@ extern f32 D_80111220_puddle_paddle;
 extern f32 D_80111224_puddle_paddle;
 extern f32 D_80111228_puddle_paddle;
 extern u8 D_800D6A90_main;
-void func_8001E65C_main(s16 model, f32 x, f32 y, s32 w, s32 h);
+void Hu3DModelTexScrollSet(s16 model, f32 x, f32 y, s32 w, s32 h);
 
 void func_801069FC_puddle_paddle(omObjData *obj) {
-    func_8001E65C_main(obj->model[0], sindf(D_80111220_puddle_paddle) * 15.0f, -D_80111224_puddle_paddle, 0x40, 0x40);
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    Hu3DModelTexScrollSet(obj->model[0], sindf(D_80111220_puddle_paddle) * 15.0f, -D_80111224_puddle_paddle, 0x40, 0x40);
+    if (omPauseChk() + D_800D6A90_main == 0) {
         D_80111220_puddle_paddle += 0.5f;
         if (D_80111220_puddle_paddle >= 360.0f) {
             D_80111220_puddle_paddle -= 360.0f;
@@ -571,7 +571,7 @@ extern PuddleNameTable D_80111414_puddle_paddle;
 extern u16 D_8011122C_puddle_paddle;
 extern u16 D_800EC280_minigame;
 extern s32 D_800A178C_main[][6];
-s16 func_8002C834_main(HmfData *, char *);
+s16 Hu3DObjIndexGet(HmfData *, char *);
 void func_80106B6C_puddle_paddle(s16 src, s16 dst, u16 id);
 void func_80109804_puddle_paddle(UnkPuddlePaddle *arg0, s16 arg1, u8 arg2);
 void func_801094C4_puddle_paddle();
@@ -599,21 +599,21 @@ void func_80106CE4_puddle_paddle(omObjData *obj) {
     model = D_800A178C_main[pl->chr][0];
     motion = D_800A178C_main[pl->chr][1];
     func_800E1BA8_minigame(obj, model, motion, (u16)obj->work[0], attr, attr);
-    obj->model[9] = id = func_8000B108_main(files.file[pl->chr] | 0x320000, attr);
-    D_8011122C_puddle_paddle = func_8002C834_main(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][0]);
+    obj->model[9] = id = ModelRead3(files.file[pl->chr] | 0x320000, attr);
+    D_8011122C_puddle_paddle = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][0]);
     func_80106B6C_puddle_paddle(id, obj->model[0], D_8011122C_puddle_paddle);
-    obj->model[10] = id = func_8000B108_main(files2.file[pl->chr] | 0x320000, attr);
-    D_8011122C_puddle_paddle = func_8002C834_main(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][1]);
+    obj->model[10] = id = ModelRead3(files2.file[pl->chr] | 0x320000, attr);
+    D_8011122C_puddle_paddle = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][1]);
     func_80106B6C_puddle_paddle(id, obj->model[0], D_8011122C_puddle_paddle);
     obj->trans.z = 200.0f;
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(pl->chr, 0x98), 0, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(pl->chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(pl->chr, 0x9E), 1, 0);
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(pl->chr, 0x37), 1, 999);
-    func_800E5A00_minigame(obj, 0x26, func_80017BB8_main(pl->chr, 0x92), 0, 0);
-    func_800E5A00_minigame(obj, 0x28, func_80017BB8_main(pl->chr, 0x93), 0, 0);
-    func_800E5A00_minigame(obj, 0x27, func_80017BB8_main(pl->chr, 0x94), 0, 0);
-    func_800E5A00_minigame(obj, 0x29, func_80017BB8_main(pl->chr, 0x95), 0, 0);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(pl->chr, 0x98), 0, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(pl->chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(pl->chr, 0x9E), 1, 0);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(pl->chr, 0x37), 1, 999);
+    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(pl->chr, 0x92), 0, 0);
+    func_800E5A00_minigame(obj, 0x28, HuCharDataIdGet(pl->chr, 0x93), 0, 0);
+    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(pl->chr, 0x94), 0, 0);
+    func_800E5A00_minigame(obj, 0x29, HuCharDataIdGet(pl->chr, 0x95), 0, 0);
     func_80109804_puddle_paddle((UnkPuddlePaddle *)pl, 0, 1);
     func_800E5690_minigame(obj, 0);
     pl->unk0E = -1;
@@ -662,7 +662,7 @@ void func_801073E4_puddle_paddle(omObjData *obj) {
     obj->work[1] = 7;
     list = *(PuddleModelList **)func_8010B8B4_puddle_paddle(obj, obj->work[1], 2, 6);
     for (i = 0; i < 2; i++) {
-        list->models[i] = func_8000B108_main(0x320002, attr);
+        list->models[i] = ModelRead3(0x320002, attr);
         Hu3DModelPosSet(list->models[i], pos.v[i].x, pos.v[i].y, pos.v[i].z);
     }
     func_8010BA04_puddle_paddle(obj->work[1], 0xFF, 0, (s32)func_8010A398_puddle_paddle, 0);
@@ -706,11 +706,11 @@ void func_80107638_puddle_paddle(void) {
             } else {
                 func_8010C11C_puddle_paddle(((PuddleTeam64 *)D_80111650_puddle_paddle)[i].tensSprite);
             }
-            func_80054FF8_main(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].tensSprite].sprite, 0, tens);
-            func_80054FF8_main(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].onesSprite].sprite, 0, ones);
+            HuSprImageSet(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].tensSprite].sprite, 0, tens);
+            HuSprImageSet(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].onesSprite].sprite, 0, ones);
         } else {
-            func_80054FF8_main(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].tensSprite].sprite, 0, 9);
-            func_80054FF8_main(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].onesSprite].sprite, 0, 9);
+            HuSprImageSet(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].tensSprite].sprite, 0, 9);
+            HuSprImageSet(D_80111664_puddle_paddle[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].onesSprite].sprite, 0, 9);
         }
     }
 }
@@ -734,12 +734,12 @@ void func_8010788C_puddle_paddle(PuddleObjRef *ref, PuddleStartWork *work) {
         work->started = 1;
     }
     D_80111658_puddle_paddle->timer -= 1.0f;
-    func_8003F578_main((D_80111658_puddle_paddle->timer + 29.0f) * (1.0f / 30.0f));
+    GMesTimerValueSet((D_80111658_puddle_paddle->timer + 29.0f) * (1.0f / 30.0f));
     if (D_80111658_puddle_paddle->timer < 0.0f) {
         D_80111658_puddle_paddle->state = 4;
         HuAudSeqFadeOut(120);
         GMesCreate(0x10);
-        func_8003F5C0_main();
+        GMesTimerEnd();
         func_8010BA04_puddle_paddle((s8)ref->obj->work[1], 0, 0, (s32)func_80107B2C_puddle_paddle, 0);
         func_8010BAA8_puddle_paddle((s8)ref->obj->work[1], work);
     }
@@ -811,7 +811,7 @@ void func_80107B2C_puddle_paddle(PuddleObjRef *ref, PuddleTimerWork *work) {
                 for (j = 0; j < 2; j++) {
                     if (((PuddlePlayer5C *)D_80111654_puddle_paddle)[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].active != 0) {
                         func_80109804_puddle_paddle((UnkPuddlePaddle *)&((PuddlePlayer5C *)D_80111654_puddle_paddle)[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]], 0xD, 1);
-                        func_8004AC98_main(GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].chr + 0x290, ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]);
+                        HuAudFXPlayPlayerChecked(GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].chr + 0x290, ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]);
                         ((PuddlePlayer5C *)D_80111654_puddle_paddle)[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].unk58 = -1;
                         ((PuddlePlayer5C *)D_80111654_puddle_paddle)[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].unk0E = -1;
                         hit[i] = 1;
@@ -938,9 +938,9 @@ void func_80108178_puddle_paddle(PuddleObjModelRef *ref, PuddleIdleWork *work) {
         return;
     }
     if (++work->timer > work->wait) {
-        func_8001C5B4_main(*ref->model, obj->motion[1]);
-        func_8001C92C_main(*ref->model, 2.0f);
-        func_8001C6A8_main(obj->model[0], 0.0f);
+        Hu3DMotionCopy(*ref->model, obj->motion[1]);
+        Hu3DMotionSpeedSet(*ref->model, 2.0f);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
         D_80111658_puddle_paddle->unk40 = 1;
         work->timer = 0;
         /* the target converts the random wait through a float */
@@ -948,8 +948,8 @@ void func_80108178_puddle_paddle(PuddleObjModelRef *ref, PuddleIdleWork *work) {
     }
     frame = HmfModelData[obj->model[0]].unk40;
     if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
-        func_8001C5B4_main(*ref->model, obj->motion[0]);
-        func_8001C92C_main(*ref->model, 1.0f);
+        Hu3DMotionCopy(*ref->model, obj->motion[0]);
+        Hu3DMotionSpeedSet(*ref->model, 1.0f);
     }
 }
 
@@ -1016,7 +1016,7 @@ void func_80108368_puddle_paddle(PuddleObjModelRef *ref) {
 void func_80108D10_puddle_paddle(void);
 s16 func_8010C42C_puddle_paddle(s16 id);
 s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 scale, f32 speed);
-void func_80088910_main(f32 *, f32, f32, f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
 void func_801087DC_puddle_paddle(PuddleObjRef *ref, PuddleTimerWork *work) {
     PuddleSlot34 *slot = D_80111658_puddle_paddle->unk38;
@@ -1040,7 +1040,7 @@ void func_801087DC_puddle_paddle(PuddleObjRef *ref, PuddleTimerWork *work) {
             if (slot->angle < 0.0f) {
                 slot->angle += 360.0f;
             }
-            func_80088910_main(HmfModelData[slot->model].mtx, 0.0f, 0.0f, slot->angle);
+            HuMtxRotXYZF(HmfModelData[slot->model].mtx, 0.0f, 0.0f, slot->angle);
         }
         if (D_80111658_puddle_paddle->state & 4) {
             func_8010BA04_puddle_paddle((s8)ref->obj->work[1], 0xFFF, 0, (s32)func_80108D10_puddle_paddle, 0);
@@ -1107,15 +1107,15 @@ void func_801087DC_puddle_paddle(PuddleObjRef *ref, PuddleTimerWork *work) {
                 break;
             case 4:
                 if (++slot->timer < slot->unk1C) {
-                    func_8001C258_main(slot->model, 4, 4);
+                    Hu3DModelAttrChange(slot->model, 4, 4);
                 } else {
                     slot->timer = 0;
-                    func_8001C258_main(slot->model, 4, 0);
+                    Hu3DModelAttrChange(slot->model, 4, 0);
                 }
                 model->pos.y -= slot->vel.y;
                 if (model->pos.y < 0.0f) {
                     slot->active = 0;
-                    func_8001C258_main(slot->model, 4, 4);
+                    Hu3DModelAttrChange(slot->model, 4, 4);
                 }
                 break;
         }
@@ -1136,7 +1136,7 @@ void func_80108D10_puddle_paddle(void) {
             model = &HmfModelData[slot->model];
             if (slot->active == 5) {
                 if (++slot->timer >= 6) {
-                    func_8001C258_main(slot->model, 4, 4);
+                    Hu3DModelAttrChange(slot->model, 4, 4);
                     slot->active = 0;
                 }
             } else {
@@ -1186,7 +1186,7 @@ void func_80108E2C_puddle_paddle(s16 index, s16 type, f32 angle, f32 pitch, s16 
     }
     dx = sindf(HmfModelData[model].rot.y) * 75.0f;
     dz = cosdf(HmfModelData[model].rot.y) * 75.0f;
-    func_8001C258_main(slot->model, 4, 0);
+    Hu3DModelAttrChange(slot->model, 4, 0);
     Hu3DModelPosSet(slot->model, dx + HmfModelData[model].pos.x, HmfModelData[model].pos.y + 50.0f, dz + HmfModelData[model].pos.z);
 }
 
@@ -1580,7 +1580,7 @@ void func_80109BD4_puddle_paddle(PuddleObjModelRef *ref) {
                 }
             }
             if (left | right) {
-                func_8004AC5C_main(0x379, team->player[j]);
+                HuAudFXPlayPlayer(0x379, team->player[j]);
             }
         }
     }
@@ -1603,13 +1603,13 @@ void func_8010A224_puddle_paddle(void) {
                 continue;
             }
             if (++player->blink < 3) {
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
             } else {
                 player->blink = 0;
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
             }
             if (++player->timer >= 21) {
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
                 player->flags &= ~0x10;
                 player->timer = 0;
                 player->blink = 0;
@@ -1721,7 +1721,7 @@ void func_8010A398_puddle_paddle(PuddleObjModelRef *ref, PuddleBobWork *work) {
     }
 }
 
-s16 func_8000D550_main(s16, f32, f32, f32);
+s16 HuParticleBurstStart(s16, f32, f32, f32);
 void func_8010ABCC_puddle_paddle(PuddleObjModelRef *ref) {
     HmfModel *boats[3];
     Vec a;
@@ -1817,10 +1817,10 @@ void func_8010ABCC_puddle_paddle(PuddleObjModelRef *ref) {
                 continue;
             }
             slot->active = 0;
-            func_8001C258_main(slot->model, 4, 4);
+            Hu3DModelAttrChange(slot->model, 4, 4);
             switch (slot->type) {
                 case 0:
-                    Hu3DModelScaleSet(func_8000D550_main(D_80111658_puddle_paddle->unk3C, b.x, b.y, b.z), 2.0f, 2.0f, 2.0f);
+                    Hu3DModelScaleSet(HuParticleBurstStart(D_80111658_puddle_paddle->unk3C, b.x, b.y, b.z), 2.0f, 2.0f, 2.0f);
                     ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].score++;
                     GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[0]].gameCoin += 1;
                     GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[1]].gameCoin += 1;
@@ -1830,7 +1830,7 @@ void func_8010ABCC_puddle_paddle(PuddleObjModelRef *ref) {
                     break;
 
                 case 1:
-                    Hu3DModelScaleSet(func_8000D550_main(D_80111658_puddle_paddle->unk3C, b.x, b.y, b.z), 2.0f, 2.0f, 2.0f);
+                    Hu3DModelScaleSet(HuParticleBurstStart(D_80111658_puddle_paddle->unk3C, b.x, b.y, b.z), 2.0f, 2.0f, 2.0f);
                     ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].score += 5;
                     GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[0]].gameCoin += 5;
                     GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[1]].gameCoin += 5;
@@ -1847,7 +1847,7 @@ void func_8010ABCC_puddle_paddle(PuddleObjModelRef *ref) {
                         omVibrate(((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j], 20, 0, 20);
                         ((PuddlePlayer5C *)D_80111654_puddle_paddle)[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].flags |= 0x10;
                         func_80109804_puddle_paddle((UnkPuddlePaddle *)(&((PuddlePlayer5C *)D_80111654_puddle_paddle)[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]]), 0x29, 1);
-                        func_8004AC5C_main(GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].chr + 0x95, ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]);
+                        HuAudFXPlayPlayer(GwPlayer[((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]].chr + 0x95, ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].player[j]);
                         ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].baseX = boats[i]->pos.x;
                         ((PuddleTeam64 *)D_80111650_puddle_paddle)[i].baseZ = boats[i]->pos.z;
                     }

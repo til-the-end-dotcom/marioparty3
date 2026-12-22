@@ -11,7 +11,7 @@ extern u16 D_800D530C_main;
 
 void func_80109884_game_guys_magic_boxes(omObjData *);
 
-void func_800557A0_main(void);
+void HuSprResKillAll(void);
 void func_8010B8B4_game_guys_magic_boxes(void);
 void func_8010A4CC_game_guys_magic_boxes(void);
 
@@ -44,7 +44,7 @@ extern Vec D_8010C9B0_game_guys_magic_boxes[];
 
 extern Vec D_8010C9BC_game_guys_magic_boxes;
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
 void func_80105AC0_game_guys_magic_boxes(void);
 void func_80105AC8_game_guys_magic_boxes(void);
@@ -77,9 +77,9 @@ typedef struct MagicSpr {
     f32 sx;
     f32 sy;
 } MagicSpr;
-void func_8000BF00_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000BBFC_main(u16, s16);
+void espZRotSet(u16, s32);
+void espScaleSet(u16, f32, f32);
+void espTPLvlSet(u16, s16);
 
 void func_80109984_game_guys_magic_boxes(void);
 typedef struct MbCoins {
@@ -163,7 +163,7 @@ extern Process *D_8010C774_game_guys_magic_boxes;
 extern Process *D_8010C778_game_guys_magic_boxes;
 extern Process *D_8010C77C_game_guys_magic_boxes;
 
-s16 func_80032FC0_main(s16, s16, u16);
+s16 HmfAnimFlagSet(s16, s16, u16);
 
 void func_8010942C_game_guys_magic_boxes(omObjData *);
 
@@ -257,9 +257,9 @@ s32 func_801059BC_game_guys_magic_boxes(f32 arg0) { // 800EEF80 in party mode
 
 void func_80105A28_game_guys_magic_boxes(void) {
     Hu3DAnimInit(32);
-    func_800142A0_main(32);
+    HmfSprInit(32);
     omInitObjMan(32, 32);
-    func_8004A208_main();
+    omSysObjInit();
     func_80105AC0_game_guys_magic_boxes();
     func_80105AC8_game_guys_magic_boxes();
     func_80109E1C_game_guys_magic_boxes();
@@ -284,7 +284,7 @@ void func_80105AC8_game_guys_magic_boxes(void) {
 }
 
 void func_80105B44_game_guys_magic_boxes(void) {
-    func_8005A6B0_main();
+    HuWinInit();
 }
 
 extern omObjData *D_8010C758_game_guys_magic_boxes;
@@ -408,7 +408,7 @@ void func_80105FB4_game_guys_magic_boxes(omObjData *obj) {
 #undef SPR_INIT
 
 void func_80106558_game_guys_magic_boxes(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x650006, 0x2B9);
+    obj->model[0] = ModelRead3(0x650006, 0x2B9);
     omSetTra(obj, 330.0f, -400.0f, -1000.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
@@ -416,7 +416,7 @@ void func_80106558_game_guys_magic_boxes(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], 460.0f, -400.0f, -1000.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
-    obj->model[2] = func_8000B108_main(0x650007, 0x2B9);
+    obj->model[2] = ModelRead3(0x650007, 0x2B9);
     obj->model[3] = Hu3DModelLink(obj->model[2]);
     Hu3DModelPosSet(obj->model[2], 460.0f, -400.0f, -999.0f);
     Hu3DModelRotSet(obj->model[2], 0.0f, 0.0f, 0.0f);
@@ -428,16 +428,16 @@ void func_80106558_game_guys_magic_boxes(omObjData *obj) {
 }
 
 void func_801066F8_game_guys_magic_boxes(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0xA0063, 0x2B9);
-    func_8001C92C_main(obj->model[0], 1.0f);
+    obj->model[0] = ModelRead3(0xA0063, 0x2B9);
+    Hu3DMotionSpeedSet(obj->model[0], 1.0f);
     omSetTra(obj, 0.0f, 0.0f, -150.0f);
     omSetRot(obj, -10.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0xA0063);
-    func_8000B460_main(obj, 1, 0xA0068);
-    func_8000B460_main(obj, 2, 0xA006C);
+    MotionRead(obj, 0, 0xA0063);
+    MotionRead(obj, 1, 0xA0068);
+    MotionRead(obj, 2, 0xA006C);
     D_8010C9CA_game_guys_magic_boxes = 0;
-    obj->model[1] = func_8000B108_main(9, 0x2B9);
+    obj->model[1] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, -150.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
@@ -448,25 +448,25 @@ void func_80106828_game_guys_magic_boxes(omObjData *obj) {
     void *data;
     s16 anim;
 
-    obj->model[0] = func_8000B108_main(0xA0000, 0x2A9);
-    func_8001C92C_main(obj->model[0], 1.0f);
+    obj->model[0] = ModelRead3(0xA0000, 0x2A9);
+    Hu3DMotionSpeedSet(obj->model[0], 1.0f);
     omSetTra(obj, D_8010C9B0_game_guys_magic_boxes[0].x, D_8010C9B0_game_guys_magic_boxes[0].y, D_8010C9B0_game_guys_magic_boxes[0].z);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0xA0001);
-    func_8000B460_main(obj, 1, 0xA000A);
-    func_8000B460_main(obj, 2, 0xA000B);
-    func_8000B460_main(obj, 3, 0xA001F);
-    func_8000B460_main(obj, 4, 0xA0020);
+    MotionRead(obj, 0, 0xA0001);
+    MotionRead(obj, 1, 0xA000A);
+    MotionRead(obj, 2, 0xA000B);
+    MotionRead(obj, 3, 0xA001F);
+    MotionRead(obj, 4, 0xA0020);
     data = DataRead(0xA002B);
     anim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "c160n_0_DEF");
     DataClose(data);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    func_80032FC0_main(anim, 1, 0);
-    func_80032FF8_main(anim, 0);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    HmfAnimFlagSet(anim, 1, 0);
+    HmfAnimBankSet(anim, 0);
     D_8010C9C8_game_guys_magic_boxes = 1;
-    obj->model[1] = func_8000B108_main(9, 0x2B9);
+    obj->model[1] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[1], -150.0f, -700.0f, -1500.0f);
     Hu3DModelRotSet(obj->model[1], -15.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
@@ -474,13 +474,13 @@ void func_80106828_game_guys_magic_boxes(omObjData *obj) {
 }
 
 void func_80106A2C_game_guys_magic_boxes(omObjData *obj) {
-    D_8010CA10_game_guys_magic_boxes = obj->model[0] = func_8000B108_main(0x650009, 0x2B9);
-    func_8001C92C_main(obj->model[0], 1.0f);
+    D_8010CA10_game_guys_magic_boxes = obj->model[0] = ModelRead3(0x650009, 0x2B9);
+    Hu3DMotionSpeedSet(obj->model[0], 1.0f);
     omSetTra(obj, D_8010C9B0_game_guys_magic_boxes[0].x, D_8010C9B0_game_guys_magic_boxes[0].y, D_8010C9B0_game_guys_magic_boxes[0].z);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0x65000A);
-    D_8010CA12_game_guys_magic_boxes = obj->model[1] = func_8000B108_main(0x650008, 0x2B9);
+    MotionRead(obj, 0, 0x65000A);
+    D_8010CA12_game_guys_magic_boxes = obj->model[1] = ModelRead3(0x650008, 0x2B9);
     Hu3DModelPosSet(obj->model[1], D_8010C9B0_game_guys_magic_boxes[0].x, D_8010C9B0_game_guys_magic_boxes[0].y, D_8010C9B0_game_guys_magic_boxes[0].z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
@@ -488,18 +488,18 @@ void func_80106A2C_game_guys_magic_boxes(omObjData *obj) {
 }
 
 void func_80106B50_game_guys_magic_boxes(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0xA00EE, 0x2B9);
-    func_8001C92C_main(obj->model[0], 1.0f);
+    obj->model[0] = ModelRead3(0xA00EE, 0x2B9);
+    Hu3DMotionSpeedSet(obj->model[0], 1.0f);
     omSetTra(obj, D_8010C9BC_game_guys_magic_boxes.x, D_8010C9BC_game_guys_magic_boxes.y, D_8010C9BC_game_guys_magic_boxes.z);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0xA00EE);
-    func_8000B460_main(obj, 1, 0xA00F4);
-    func_8000B460_main(obj, 2, 0xA00F5);
-    func_8000B460_main(obj, 3, 0xA00FD);
-    func_8000B460_main(obj, 4, 0xA00FE);
+    MotionRead(obj, 0, 0xA00EE);
+    MotionRead(obj, 1, 0xA00F4);
+    MotionRead(obj, 2, 0xA00F5);
+    MotionRead(obj, 3, 0xA00FD);
+    MotionRead(obj, 4, 0xA00FE);
     D_8010C9C9_game_guys_magic_boxes = 1;
-    obj->model[1] = func_8000B108_main(9, 0x2B9);
+    obj->model[1] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[1], 150.0f, -700.0f, -1500.0f);
     Hu3DModelRotSet(obj->model[1], -15.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.0f, 1.0f, 1.0f);
@@ -508,11 +508,11 @@ void func_80106B50_game_guys_magic_boxes(omObjData *obj) {
 
 void func_80106CB8_game_guys_magic_boxes(omObjData *obj) {
     obj->model[0] = Hu3DModelLink(D_8010CA10_game_guys_magic_boxes);
-    func_8001C92C_main(obj->model[0], 1.0f);
+    Hu3DMotionSpeedSet(obj->model[0], 1.0f);
     omSetTra(obj, D_8010C9BC_game_guys_magic_boxes.x, D_8010C9BC_game_guys_magic_boxes.y, D_8010C9BC_game_guys_magic_boxes.z);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0x65000A);
+    MotionRead(obj, 0, 0x65000A);
     obj->model[1] = Hu3DModelLink(D_8010CA12_game_guys_magic_boxes);
     Hu3DModelPosSet(obj->model[1], D_8010C9BC_game_guys_magic_boxes.x, D_8010C9BC_game_guys_magic_boxes.y, D_8010C9BC_game_guys_magic_boxes.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
@@ -606,14 +606,14 @@ void func_80107020_game_guys_magic_boxes(void) {
     D_8010CA0E_game_guys_magic_boxes = 0;
     win = func_8010A4EC_game_guys_magic_boxes(130, 160, 12);
     HuAudFXPlay(0x11D);
-    func_80060C14_main(win, 1);
-    func_8005B43C_main(win, 0x2C00, -1, -1);
+    HuWinStyledOpen(win, 1);
+    HuWinMesSet(win, 0x2C00, -1, -1);
     func_8010A560_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2]);
-    func_8005B43C_main(win, 0x2C01, -1, -1);
+    HuWinMesSet(win, 0x2C01, -1, -1);
     while (done == 0) {
         switch (func_8010A6AC_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2], 1, 0)) {
             case 0:
-                func_8005B43C_main(win, 0x2C02, -1, -1);
+                HuWinMesSet(win, 0x2C02, -1, -1);
                 func_8010A560_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2]);
             case 1:
                 done = 1;
@@ -621,7 +621,7 @@ void func_80107020_game_guys_magic_boxes(void) {
         }
         HuPrcVSleep();
     }
-    func_8005B43C_main(win, 0x2C03, -1, -1);
+    HuWinMesSet(win, 0x2C03, -1, -1);
     func_8010A560_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2]);
     func_8010A878_game_guys_magic_boxes(win);
     D_8010CA0E_game_guys_magic_boxes = 1;
@@ -655,7 +655,7 @@ void func_801071B8_game_guys_magic_boxes(void) {
             } else {
                 D_8010C5D6_game_guys_magic_boxes += 8;
             }
-            func_80055458_main(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C5D6_game_guys_magic_boxes);
+            HuSprAlphaSet(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C5D6_game_guys_magic_boxes);
             if (D_8010C9B0_game_guys_magic_boxes[0].y == -128.0f) {
                 HuAudFXPlay(0x535);
             }
@@ -679,7 +679,7 @@ void func_801071B8_game_guys_magic_boxes(void) {
             } else {
                 D_8010C5D6_game_guys_magic_boxes -= 8;
             }
-            func_80055458_main(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C5D6_game_guys_magic_boxes);
+            HuSprAlphaSet(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C5D6_game_guys_magic_boxes);
             break;
         case 4:
             if (D_8010C9E2_game_guys_magic_boxes != 0) {
@@ -687,8 +687,8 @@ void func_801071B8_game_guys_magic_boxes(void) {
                 HuAudFXPlay(0x530);
             }
             HuAudFXPlay(0x52E);
-            func_8001C92C_main(D_8010C768_game_guys_magic_boxes->model[0], -1.2f);
-            func_8001C92C_main(D_8010C770_game_guys_magic_boxes->model[0], -1.2f);
+            Hu3DMotionSpeedSet(D_8010C768_game_guys_magic_boxes->model[0], -1.2f);
+            Hu3DMotionSpeedSet(D_8010C770_game_guys_magic_boxes->model[0], -1.2f);
             D_8010C1EF_game_guys_magic_boxes = 5;
             D_8010C9D9_game_guys_magic_boxes = 0;
             break;
@@ -702,22 +702,22 @@ void func_801071B8_game_guys_magic_boxes(void) {
                 D_8010C1F0_game_guys_magic_boxes++;
             }
             if (HmfModelData[D_8010C768_game_guys_magic_boxes->model[0]].unk40 < 0.0f) {
-                func_8001C92C_main(D_8010C768_game_guys_magic_boxes->model[0], 0.0f);
+                Hu3DMotionSpeedSet(D_8010C768_game_guys_magic_boxes->model[0], 0.0f);
                 D_8010C1EF_game_guys_magic_boxes = 6;
             }
             if (HmfModelData[D_8010C770_game_guys_magic_boxes->model[0]].unk40 < 0.0f) {
-                func_8001C92C_main(D_8010C770_game_guys_magic_boxes->model[0], 0.0f);
+                Hu3DMotionSpeedSet(D_8010C770_game_guys_magic_boxes->model[0], 0.0f);
                 D_8010C1EF_game_guys_magic_boxes = 6;
             }
             break;
         case 6:
-            func_8001C8A8_main(D_8010C76C_game_guys_magic_boxes->model[0], 0);
-            func_8001C8A8_main(D_8010C764_game_guys_magic_boxes->model[0], 0);
+            Hu3DModelCameraSet(D_8010C76C_game_guys_magic_boxes->model[0], 0);
+            Hu3DModelCameraSet(D_8010C764_game_guys_magic_boxes->model[0], 0);
             D_8010C1F0_game_guys_magic_boxes = 0;
             D_8010C1EF_game_guys_magic_boxes = 4;
             D_8010C1F4_game_guys_magic_boxes = 0.0f;
-            func_8001C92C_main(D_8010C768_game_guys_magic_boxes->model[0], 0.0f);
-            func_8001C92C_main(D_8010C770_game_guys_magic_boxes->model[0], 0.0f);
+            Hu3DMotionSpeedSet(D_8010C768_game_guys_magic_boxes->model[0], 0.0f);
+            Hu3DMotionSpeedSet(D_8010C770_game_guys_magic_boxes->model[0], 0.0f);
             D_8010C9CA_game_guys_magic_boxes = 1;
             D_8010C9E8_game_guys_magic_boxes = 4;
             break;
@@ -764,18 +764,18 @@ void func_80107834_game_guys_magic_boxes(void) {
             D_8010C9CA_game_guys_magic_boxes = 2;
             break;
         case 45:
-            func_8001C92C_main(D_8010C760_game_guys_magic_boxes->model[0], 0.0f);
+            Hu3DMotionSpeedSet(D_8010C760_game_guys_magic_boxes->model[0], 0.0f);
             break;
         case 48:
-            func_8001C92C_main(D_8010C760_game_guys_magic_boxes->model[0], 1.0f);
+            Hu3DMotionSpeedSet(D_8010C760_game_guys_magic_boxes->model[0], 1.0f);
             break;
         case 91:
             D_8010C9CA_game_guys_magic_boxes = 1;
             break;
         case 94:
             HuAudFXPlay(0x52D);
-            func_8001C6A8_main(D_8010C760_game_guys_magic_boxes->model[0], 90.0f);
-            func_8001C92C_main(D_8010C760_game_guys_magic_boxes->model[0], -1.0f);
+            Hu3DMotionTimeSet(D_8010C760_game_guys_magic_boxes->model[0], 90.0f);
+            Hu3DMotionSpeedSet(D_8010C760_game_guys_magic_boxes->model[0], -1.0f);
             break;
         case 100: // a 13th case must exist for gcc to build the jump table; the value is a guess
             break;
@@ -787,7 +787,7 @@ void func_80107834_game_guys_magic_boxes(void) {
             D_8010C9CA_game_guys_magic_boxes = 0;
             break;
         case 140:
-            func_8001C92C_main(D_8010C760_game_guys_magic_boxes->model[0], 1.0f);
+            Hu3DMotionSpeedSet(D_8010C760_game_guys_magic_boxes->model[0], 1.0f);
             D_8010C7FE_game_guys_magic_boxes = -58;
             D_8010C81E_game_guys_magic_boxes = 250;
             D_8010C1F8_game_guys_magic_boxes = 0;
@@ -809,8 +809,8 @@ void func_80107A3C_game_guys_magic_boxes(void) {
     D_8010CA0E_game_guys_magic_boxes = 0;
     win = func_8010A4EC_game_guys_magic_boxes(130, 160, 12);
     HuAudFXPlay(0x11D);
-    func_80060C14_main(win, 1);
-    func_8005B43C_main(win, 0x2C04, -1, -1);
+    HuWinStyledOpen(win, 1);
+    HuWinMesSet(win, 0x2C04, -1, -1);
     func_8010A560_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2]);
     func_8010A878_game_guys_magic_boxes(win);
     D_8010CA0E_game_guys_magic_boxes = 1;
@@ -936,7 +936,7 @@ void func_80107B64_game_guys_magic_boxes(void) {
             if (D_8010C1FE_game_guys_magic_boxes >= 30) {
                 D_8010C200_game_guys_magic_boxes--;
                 D_8010C1FE_game_guys_magic_boxes = 0;
-                func_8003F578_main(D_8010C200_game_guys_magic_boxes);
+                GMesTimerValueSet(D_8010C200_game_guys_magic_boxes);
             } else {
                 D_8010C1FE_game_guys_magic_boxes++;
             }
@@ -954,7 +954,7 @@ void func_80107B64_game_guys_magic_boxes(void) {
             }
             HuAudFXPlay(3);
             D_800D6A58_main = 1;
-            func_8003F5C0_main();
+            GMesTimerEnd();
             D_8010C9E8_game_guys_magic_boxes = 9;
             D_8010C1FC_game_guys_magic_boxes = 0;
             D_8010C1FE_game_guys_magic_boxes = 0;
@@ -984,7 +984,7 @@ void func_80108294_game_guys_magic_boxes(void) {
     omSetSca(D_8010C770_game_guys_magic_boxes, D_8010C1E4_game_guys_magic_boxes, D_8010C1E4_game_guys_magic_boxes, D_8010C1E4_game_guys_magic_boxes);
     Hu3DModelScaleSet(D_8010C770_game_guys_magic_boxes->model[1], D_8010C1E4_game_guys_magic_boxes, D_8010C1E4_game_guys_magic_boxes, D_8010C1E4_game_guys_magic_boxes);
     if (D_8010C20A_game_guys_magic_boxes == 0) {
-        func_8004A670_main(120);
+        HuAudSeqVolFadeOut(120);
         GMesCreate(0x14);
         D_8010C20A_game_guys_magic_boxes = 1;
         return;
@@ -1003,7 +1003,7 @@ void func_80108498_game_guys_magic_boxes(void) {
 
     switch (D_8010C210_game_guys_magic_boxes) {
         case 0:
-            func_8004A5C4_main(0x49);
+            HuAudSubSeqPlay(0x49);
             GMesClose();
             D_8010C9D9_game_guys_magic_boxes = 1;
             D_8010C212_game_guys_magic_boxes = 0;
@@ -1028,7 +1028,7 @@ void func_80108498_game_guys_magic_boxes(void) {
             } else {
                 D_8010C212_game_guys_magic_boxes += 8;
             }
-            func_80055458_main(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C212_game_guys_magic_boxes);
+            HuSprAlphaSet(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C212_game_guys_magic_boxes);
             break;
         case 2:
             D_8010C210_game_guys_magic_boxes = 0;
@@ -1043,7 +1043,7 @@ void func_8010861C_game_guys_magic_boxes(void) {
     switch (D_8010C218_game_guys_magic_boxes) {
         case 0:
             if (D_8010C21A_game_guys_magic_boxes >= 30) {
-                func_8004A7C4_main(1);
+                HuAudSubSeqVolFadeOut(1);
                 D_8010C21A_game_guys_magic_boxes = 0;
                 D_8010C218_game_guys_magic_boxes = 1;
             } else {
@@ -1052,10 +1052,10 @@ void func_8010861C_game_guys_magic_boxes(void) {
             break;
         case 1:
             HuAudFXPlay(0x52F);
-            func_8001C8A8_main(D_8010C76C_game_guys_magic_boxes->model[0], 1);
-            func_8001C8A8_main(D_8010C764_game_guys_magic_boxes->model[0], 1);
-            func_8001C92C_main(D_8010C768_game_guys_magic_boxes->model[0], 1.0f);
-            func_8001C92C_main(D_8010C770_game_guys_magic_boxes->model[0], 1.0f);
+            Hu3DModelCameraSet(D_8010C76C_game_guys_magic_boxes->model[0], 1);
+            Hu3DModelCameraSet(D_8010C764_game_guys_magic_boxes->model[0], 1);
+            Hu3DMotionSpeedSet(D_8010C768_game_guys_magic_boxes->model[0], 1.0f);
+            Hu3DMotionSpeedSet(D_8010C770_game_guys_magic_boxes->model[0], 1.0f);
             D_8010C9C8_game_guys_magic_boxes = 2;
             D_8010C9C9_game_guys_magic_boxes = 2;
             D_8010C218_game_guys_magic_boxes = 2;
@@ -1100,7 +1100,7 @@ void func_8010861C_game_guys_magic_boxes(void) {
             break;
         case 3:
             if (D_8010C9E2_game_guys_magic_boxes == 1 && D_8010C9E7_game_guys_magic_boxes != 2) {
-                func_8004A5C4_main(0x70);
+                HuAudSubSeqPlay(0x70);
                 D_8010C9E8_game_guys_magic_boxes = 12;
                 D_8010C218_game_guys_magic_boxes = 0;
                 D_8010C21A_game_guys_magic_boxes = 0;
@@ -1117,14 +1117,14 @@ void func_80108914_game_guys_magic_boxes(void) {
     s16 win;
 
     HuPrcSleep(50);
-    func_8004A650_main(10);
+    HuAudSubSeqResumeSet(10);
     D_8010CA0E_game_guys_magic_boxes = 0;
     win = func_8010A4EC_game_guys_magic_boxes(130, 160, 12);
     HuAudFXPlay(0x11D);
-    func_80060C14_main(win, 1);
-    func_8005B43C_main(win, 0x2C05, -1, -1);
+    HuWinStyledOpen(win, 1);
+    HuWinMesSet(win, 0x2C05, -1, -1);
     func_8010A560_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2]);
-    func_8005B43C_main(win, 0x2C06, -1, -1);
+    HuWinMesSet(win, 0x2C06, -1, -1);
     if (D_8010CA04_game_guys_magic_boxes != D_8010C9E7_game_guys_magic_boxes) {
         D_8010C9DA_game_guys_magic_boxes = 0;
     } else {
@@ -1134,7 +1134,7 @@ void func_80108914_game_guys_magic_boxes(void) {
         result = func_8010A6AC_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2], D_8010C9DA_game_guys_magic_boxes, 1);
         switch (result) {
             case 0:
-                func_8005B43C_main(win, 0x2C07, -1, -1);
+                HuWinMesSet(win, 0x2C07, -1, -1);
                 func_8010A560_game_guys_magic_boxes(win, D_8010C751_game_guys_magic_boxes[0], D_8010C751_game_guys_magic_boxes[2]);
             case 1:
                 done = 1;
@@ -1167,7 +1167,7 @@ void func_80108AF8_game_guys_magic_boxes(void) {
             } else {
                 D_8010C21E_game_guys_magic_boxes -= 8;
             }
-            func_80055458_main(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C21E_game_guys_magic_boxes);
+            HuSprAlphaSet(D_8010C9F0_game_guys_magic_boxes, 0, D_8010C21E_game_guys_magic_boxes);
             break;
         case 2:
             D_8010C9D9_game_guys_magic_boxes = 0;
@@ -1210,12 +1210,12 @@ void func_80108C04_game_guys_magic_boxes(void) {
         if (D_8010C9E2_game_guys_magic_boxes == 1) {
             HuAudSeqPlay(0x73);
             D_8010C224_game_guys_magic_boxes = GMesCreate(0x16, D_8010C752_game_guys_magic_boxes);
-            func_800370D0_main(D_8010C224_game_guys_magic_boxes, 120);
+            GMesDurationSet(D_8010C224_game_guys_magic_boxes, 120);
         } else {
             HuAudSeqPlay(0x71);
             sprintf(D_8010C630_game_guys_magic_boxes, D_8010C574_game_guys_magic_boxes, D_8010C228_game_guys_magic_boxes[D_8010C752_game_guys_magic_boxes]);
             D_8010C224_game_guys_magic_boxes = GMesCreate(0x19, D_8010C630_game_guys_magic_boxes, 160, 120, 1.0, 1.0, 1);
-            func_800370D0_main(D_8010C224_game_guys_magic_boxes, 120);
+            GMesDurationSet(D_8010C224_game_guys_magic_boxes, 120);
         }
         D_8010C222_game_guys_magic_boxes = 1;
     } else if (D_8010C222_game_guys_magic_boxes == 1) {
@@ -1229,7 +1229,7 @@ extern s16 D_8010C248_game_guys_magic_boxes;
 extern u8 D_8010C24A_game_guys_magic_boxes;
 extern MagicSpr D_8010C954_game_guys_magic_boxes;
 extern MagicSpr D_8010C970_game_guys_magic_boxes;
-void func_8000BD50_main(u16, s16);
+void espImageSet(u16, s16);
 void func_80109D3C_game_guys_magic_boxes(MagicSpr *spr, u8 show);
 
 void func_80108D88_game_guys_magic_boxes(omObjData *obj) {
@@ -1272,7 +1272,7 @@ void func_80108D88_game_guys_magic_boxes(omObjData *obj) {
     if (digit == 0) {
         func_80109D3C_game_guys_magic_boxes(&D_8010C970_game_guys_magic_boxes, 0);
     } else {
-        func_8000BD50_main(D_8010C970_game_guys_magic_boxes.id, digit);
+        espImageSet(D_8010C970_game_guys_magic_boxes.id, digit);
         D_8010C970_game_guys_magic_boxes.x = x + 48;
         func_80109D3C_game_guys_magic_boxes(&D_8010C970_game_guys_magic_boxes, 1);
         x += 12;
@@ -1281,12 +1281,12 @@ void func_80108D88_game_guys_magic_boxes(omObjData *obj) {
     if (digit == 0 && (s16)(D_8010C756_game_guys_magic_boxes[0] / 100) == 0) {
         func_80109D3C_game_guys_magic_boxes(&D_8010C954_game_guys_magic_boxes, 0);
     } else {
-        func_8000BD50_main(D_8010C954_game_guys_magic_boxes.id, digit);
+        espImageSet(D_8010C954_game_guys_magic_boxes.id, digit);
         D_8010C954_game_guys_magic_boxes.x = x + 48;
         func_80109D3C_game_guys_magic_boxes(&D_8010C954_game_guys_magic_boxes, 1);
         x += 12;
     }
-    func_8000BD50_main(D_8010C938_game_guys_magic_boxes[0].id, D_8010C756_game_guys_magic_boxes[0] % 10);
+    espImageSet(D_8010C938_game_guys_magic_boxes[0].id, D_8010C756_game_guys_magic_boxes[0] % 10);
     D_8010C938_game_guys_magic_boxes[0].x = x + 48;
     func_80109D3C_game_guys_magic_boxes(&D_8010C938_game_guys_magic_boxes[0], 1);
     i = 0;
@@ -1332,7 +1332,7 @@ void func_801090F0_game_guys_magic_boxes(omObjData *obj) {
 
 void func_8010935C_game_guys_magic_boxes(omObjData *obj) {
     if (D_8010C250_game_guys_magic_boxes != D_8010C9CA_game_guys_magic_boxes) {
-        func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010C9CA_game_guys_magic_boxes]].unk02, 0, 4, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010C9CA_game_guys_magic_boxes]].unk02, 0, 4, 2);
         D_8010C250_game_guys_magic_boxes = D_8010C9CA_game_guys_magic_boxes;
     }
     D_8010C9CC_game_guys_magic_boxes = HmfModelData[obj->model[0]].unk40 / 2.0f;
@@ -1341,9 +1341,9 @@ void func_8010935C_game_guys_magic_boxes(omObjData *obj) {
 void func_8010942C_game_guys_magic_boxes(omObjData *obj) {
     if (D_8010C251_game_guys_magic_boxes != D_8010C9C8_game_guys_magic_boxes) {
         if (D_8010C9C8_game_guys_magic_boxes != 3) {
-            func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010C9C8_game_guys_magic_boxes]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010C9C8_game_guys_magic_boxes]].unk02, 0, 10, 2);
         } else {
-            func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010C9C8_game_guys_magic_boxes]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010C9C8_game_guys_magic_boxes]].unk02, 0, 10, 0);
         }
         D_8010C251_game_guys_magic_boxes = D_8010C9C8_game_guys_magic_boxes;
     }
@@ -1362,9 +1362,9 @@ void func_80109600_game_guys_magic_boxes(omObjData *obj) {
 void func_80109658_game_guys_magic_boxes(omObjData *obj) {
     if (D_8010C253_game_guys_magic_boxes != D_8010C9C9_game_guys_magic_boxes) {
         if (D_8010C9C9_game_guys_magic_boxes != 4) {
-            func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010C9C9_game_guys_magic_boxes]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010C9C9_game_guys_magic_boxes]].unk02, 0, 10, 2);
         } else {
-            func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010C9C9_game_guys_magic_boxes]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010C9C9_game_guys_magic_boxes]].unk02, 0, 10, 0);
         }
         D_8010C253_game_guys_magic_boxes = D_8010C9C9_game_guys_magic_boxes;
     }
@@ -1391,7 +1391,7 @@ void func_80109884_game_guys_magic_boxes(omObjData *obj) {
     }
     WipeCreateOut(0, 20);
     HuAudSeqFadeOut(30);
-    func_8004AB0C_main(30);
+    HuAudFXFadeOutAll(30);
     obj->func = (void (*)(omObjData *))func_80109984_game_guys_magic_boxes;
 }
 
@@ -1401,8 +1401,8 @@ void func_80109984_game_guys_magic_boxes(void) {
         func_8010B8B4_game_guys_magic_boxes();
         func_8010A4CC_game_guys_magic_boxes();
         GMesClose();
-        func_8005F524_main();
-        func_800557A0_main();
+        HuWinAllKill();
+        HuSprResKillAll();
         omOvlReturnEx(1);
     }
 }
@@ -1417,8 +1417,8 @@ void func_80109A0C_game_guys_magic_boxes(void) {
     u8 temp_s0;
 
     omSetStatBit(omAddObj(0x7FDA, 0U, 0U, -1, omOutView), 0xA0U);
-    func_8000B5F0_main(1U);
-    temp_s0 = func_8000B638_main() & 0xFF;
+    omCameraInit(1U);
+    temp_s0 = omCameraViewAdd() & 0xFF;
     ScissorSet(temp_s0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(temp_s0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
 }
@@ -1461,8 +1461,8 @@ void func_80109B10_game_guys_magic_boxes(MagicBoxesParams *params) {
 }
 
 void func_80109C98_game_guys_magic_boxes(u16 *sprite, s32 fileId, u16 prio, u16 attr) {
-    *sprite = InitEspriteSlot(func_8000B838_main(fileId), 0, prio);
-    func_8000BC48_main(*sprite, attr);
+    *sprite = InitEspriteSlot(espFileLoad(fileId), 0, prio);
+    espAttrSet(*sprite, attr);
 }
 
 void func_80109CFC_game_guys_magic_boxes(MagicBoxesShape *shape, s16 arg1, s16 arg2, s16 arg3, u16 arg4, u16 arg5, u16 arg6, f32 arg7, f32 arg8, f32 arg9) {
@@ -1478,15 +1478,15 @@ void func_80109CFC_game_guys_magic_boxes(MagicBoxesShape *shape, s16 arg1, s16 a
 }
 
 void func_80109D3C_game_guys_magic_boxes(MagicSpr *spr, u8 show) {
-    func_8000BCC8_main(spr->id, spr->unk2);
-    func_8000BBFC_main(spr->id, spr->unk4);
-    func_8000BBD4_main(spr->id, spr->x + spr->w / 2, spr->y + spr->h / 2);
-    func_8000BF00_main(spr->id, spr->unk10);
-    func_8000BE5C_main(spr->id, spr->sx, spr->sy);
+    espPriSet(spr->id, spr->unk2);
+    espTPLvlSet(spr->id, spr->unk4);
+    espPosSet(spr->id, spr->x + spr->w / 2, spr->y + spr->h / 2);
+    espZRotSet(spr->id, spr->unk10);
+    espScaleSet(spr->id, spr->sx, spr->sy);
     if (show == 1) {
-        func_8000BB54_main(spr->id);
+        espDispOn(spr->id);
     } else {
-        func_8000BB94_main(spr->id);
+        espDispOff(spr->id);
     }
 }
 
@@ -1549,13 +1549,13 @@ void func_8010A000_game_guys_magic_boxes(void) {
     s32 i;
     s32 j;
 
-    sprite = func_8000B838_main(0x650005);
+    sprite = espFileLoad(0x650005);
     D_8010C9F0_game_guys_magic_boxes = HuSprGrpCreate(1, 0);
-    func_80055024_main(D_8010C9F0_game_guys_magic_boxes, 0, sprite, 0);
+    HuSprResSet(D_8010C9F0_game_guys_magic_boxes, 0, sprite, 0);
     HuSprAttrReset(D_8010C9F0_game_guys_magic_boxes, 0, 0xFFFF);
     HuSprAttrSet(D_8010C9F0_game_guys_magic_boxes, 0, 0x1000);
-    func_80054904_main(D_8010C9F0_game_guys_magic_boxes, 0, 160, 120);
-    func_80055458_main(D_8010C9F0_game_guys_magic_boxes, 0, 0);
+    HuSprPosSet(D_8010C9F0_game_guys_magic_boxes, 0, 160, 120);
+    HuSprAlphaSet(D_8010C9F0_game_guys_magic_boxes, 0, 0);
     HuSprPriSet(D_8010C9F0_game_guys_magic_boxes, 0, 10);
     D_8010C9EC_game_guys_magic_boxes = (MagicBoxesProc *)HuSprGet(D_8010C9F0_game_guys_magic_boxes, 0);
     D_8010C9F4_game_guys_magic_boxes[0] = *D_8010C9EC_game_guys_magic_boxes->unk84[0];
@@ -1627,34 +1627,34 @@ void func_8010A4CC_game_guys_magic_boxes(void) {
 s16 func_8010A4EC_game_guys_magic_boxes(s16 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
-    temp_v0 = func_80060880_main((s32)arg0, (s32)arg1, (s32)arg2);
-    func_8005B63C_main(temp_v0, 2, 2);
-    func_80061100_main(temp_v0, 1);
-    func_8005BDFC_main(temp_v0, 0);
-    func_8005D294_main(temp_v0);
+    temp_v0 = HuWinStyledCreate((s32)arg0, (s32)arg1, (s32)arg2);
+    HuWinAttrChange(temp_v0, 2, 2);
+    HuWinStyledPriSet(temp_v0, 1);
+    HuWinMesSpeedSet(temp_v0, 0);
+    HuWinMesClear(temp_v0);
     return temp_v0;
 }
 
 void func_8010A560_game_guys_magic_boxes(s16 win, s16 pad, s16 mode) {
     s16 i;
 
-    func_8005F904_main();
+    HuWinComKeyReset();
     while (TRUE) {
-        if (func_8005E0C0_main(win) == 0) {
+        if (HuWinStatGet(win) == 0) {
             break;
         }
         switch (mode) {
             case 0:
                 if (D_800D5558_main[pad] & 0x8000) {
-                    func_8005F744_main(-0x8000, -0x8000, -0x8000, -0x8000);
+                    HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
                 }
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
-                    func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_8010C1E8_game_guys_magic_boxes[D_8010CA14_game_guys_magic_boxes]);
+                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_8010C1E8_game_guys_magic_boxes[D_8010CA14_game_guys_magic_boxes]);
                 }
                 while (TRUE) {
-                    if (func_8005E0C0_main(win) == 0) {
+                    if (HuWinStatGet(win) == 0) {
                         break;
                     }
                     HuPrcVSleep();
@@ -1663,7 +1663,7 @@ void func_8010A560_game_guys_magic_boxes(s16 win, s16 pad, s16 mode) {
         }
         HuPrcVSleep();
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 s16 func_8010A6AC_game_guys_magic_boxes(s16 win, s16 choice, s16 mode, s16 count, u16 flag) {
@@ -1674,26 +1674,26 @@ s16 func_8010A6AC_game_guys_magic_boxes(s16 win, s16 choice, s16 mode, s16 count
     switch (mode) {
         case 0:
             keys.v[choice] = -1;
-            func_8005B63C_main(win, 2, 0);
-            func_8005FE54_main(win, cancelKeys.v[choice]);
-            func_8005F744_main(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
+            HuWinAttrChange(win, 2, 0);
+            HuWinPadMaskSet(win, cancelKeys.v[choice]);
+            HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
             break;
         case 1:
             for (i = 0; i < count; i++) {
-                func_8005F698_main(0x400, 0x400, 0x400, 0x400, D_8010C1E8_game_guys_magic_boxes[D_8010CA14_game_guys_magic_boxes]);
+                HuWinComKeyWait(0x400, 0x400, 0x400, 0x400, D_8010C1E8_game_guys_magic_boxes[D_8010CA14_game_guys_magic_boxes]);
             }
-            func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_8010C1E8_game_guys_magic_boxes[D_8010CA14_game_guys_magic_boxes]);
+            HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_8010C1E8_game_guys_magic_boxes[D_8010CA14_game_guys_magic_boxes]);
             break;
     }
     if (flag == 0) {
-        return func_8005E1D8_main(win, 0, 1);
+        return HuWinChoiceWait(win, 0, 1);
     } else {
-        return func_8005E1D8_main(win, 1, 1);
+        return HuWinChoiceWait(win, 1, 1);
     }
 }
 
 void func_8010A878_game_guys_magic_boxes(s16 arg0) {
-    func_8005D294_main(arg0);
-    func_80060EA8_main(arg0, 1);
-    func_800610E0_main(arg0);
+    HuWinMesClear(arg0);
+    HuWinStyledClose(arg0, 1);
+    HuWinStyledKill(arg0);
 }

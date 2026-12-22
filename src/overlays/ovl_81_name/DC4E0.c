@@ -105,70 +105,70 @@ void func_800F4710_name_81(s32 playerNo) {
                 digits[0] = 10;
             }
             for (i = 0; i < 3; i++) {
-                func_80055140_main(panel->group, i + 3, digits[i], 0);
-                func_800550F4_main(panel->group, i + 3, 1);
+                HuSprAnmSet(panel->group, i + 3, digits[i], 0);
+                HuSprAnmModeSet(panel->group, i + 3, 1);
             }
             panel->prevCoins = GwPlayer[playerNo].coin;
         }
         if (panel->prevStars != GwPlayer[playerNo].star) {
             if (GwPlayer[playerNo].star >= 5) {
-                func_80055140_main(panel->group, 2, 5, 0);
+                HuSprAnmSet(panel->group, 2, 5, 0);
             } else {
-                func_80055140_main(panel->group, 2, GwPlayer[playerNo].star, 0);
+                HuSprAnmSet(panel->group, 2, GwPlayer[playerNo].star, 0);
             }
-            func_800550F4_main(panel->group, 2, 1);
+            HuSprAnmModeSet(panel->group, 2, 1);
             panel->prevStars = GwPlayer[playerNo].star;
         }
         if (player->stats.partners.frontID != -1) {
-            func_80055140_main(panel->group, 0xC, player->stats.partners.frontHp, 0);
-            func_80055140_main(panel->group, 0xD, player->stats.partners.frontPower, 0);
-            func_80055140_main(panel->group, 0xE, 0xC, 0);
+            HuSprAnmSet(panel->group, 0xC, player->stats.partners.frontHp, 0);
+            HuSprAnmSet(panel->group, 0xD, player->stats.partners.frontPower, 0);
+            HuSprAnmSet(panel->group, 0xE, 0xC, 0);
             if (player->stats.partners.frontCost >= 10) {
-                func_80055140_main(panel->group, 0xF, (s8)(player->stats.partners.frontCost / 10), 0);
-                func_80055140_main(panel->group, 0x10, (s8)(player->stats.partners.frontCost % 10), 0);
+                HuSprAnmSet(panel->group, 0xF, (s8)(player->stats.partners.frontCost / 10), 0);
+                HuSprAnmSet(panel->group, 0x10, (s8)(player->stats.partners.frontCost % 10), 0);
                 if (panel->unk6A != player->stats.partners.frontCost && D_801014E4_name_81 != 0) {
                     for (i = 0; i < 3; i++) {
-                        func_80054904_main(panel->group, i + 0xE, D_801015A4_name_81[i].x, -D_801015A4_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0xE, D_801015A4_name_81[i].x, -D_801015A4_name_81[i].y);
                     }
                 }
             } else {
-                func_80055140_main(panel->group, 0xF, player->stats.partners.frontCost, 0);
+                HuSprAnmSet(panel->group, 0xF, player->stats.partners.frontCost, 0);
                 HuSprAttrSet(panel->group, 0x10, 0x8000);
                 if (panel->unk6A != player->stats.partners.frontCost && D_801014E4_name_81 != 0) {
                     for (i = 0; i < 3; i++) {
-                        func_80054904_main(panel->group, i + 0xE, D_801015B0_name_81[i].x, -D_801015B0_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0xE, D_801015B0_name_81[i].x, -D_801015B0_name_81[i].y);
                     }
                 }
             }
             panel->unk6A = player->stats.partners.frontCost;
             for (i = 5; i < 10; i++) {
-                func_800550F4_main(panel->group, i + 7, 1);
+                HuSprAnmModeSet(panel->group, i + 7, 1);
             }
         }
         if (player->stats.partners.backID != -1) {
-            func_80055140_main(panel->group, 0x17, player->stats.partners.backHp, 0);
-            func_80055140_main(panel->group, 0x18, player->stats.partners.backPower, 0);
-            func_80055140_main(panel->group, 0x19, 0xC, 0);
+            HuSprAnmSet(panel->group, 0x17, player->stats.partners.backHp, 0);
+            HuSprAnmSet(panel->group, 0x18, player->stats.partners.backPower, 0);
+            HuSprAnmSet(panel->group, 0x19, 0xC, 0);
             if (player->stats.partners.backCost >= 10) {
-                func_80055140_main(panel->group, 0x1A, (s8)(player->stats.partners.backCost / 10), 0);
-                func_80055140_main(panel->group, 0x1B, (s8)(player->stats.partners.backCost % 10), 0);
+                HuSprAnmSet(panel->group, 0x1A, (s8)(player->stats.partners.backCost / 10), 0);
+                HuSprAnmSet(panel->group, 0x1B, (s8)(player->stats.partners.backCost % 10), 0);
                 if (panel->unk6B != player->stats.partners.backCost && D_801014E4_name_81 != 0) {
                     for (i = 0; i < 3; i++) {
-                        func_80054904_main(panel->group, i + 0x19, D_801015A4_name_81[i].x, D_801015A4_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0x19, D_801015A4_name_81[i].x, D_801015A4_name_81[i].y);
                     }
                 }
             } else {
-                func_80055140_main(panel->group, 0x1A, player->stats.partners.backCost, 0);
+                HuSprAnmSet(panel->group, 0x1A, player->stats.partners.backCost, 0);
                 HuSprAttrSet(panel->group, 0x1B, 0x8000);
                 if (panel->unk6B != player->stats.partners.backCost && D_801014E4_name_81 != 0) {
                     for (i = 0; i < 3; i++) {
-                        func_80054904_main(panel->group, i + 0x19, D_801015B0_name_81[i].x, D_801015B0_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0x19, D_801015B0_name_81[i].x, D_801015B0_name_81[i].y);
                     }
                 }
             }
             panel->unk6B = player->stats.partners.backCost;
             for (i = 5; i < 10; i++) {
-                func_800550F4_main(panel->group, i + 0x12, 1);
+                HuSprAnmModeSet(panel->group, i + 0x12, 1);
             }
         }
     }
@@ -255,7 +255,7 @@ void func_800F4F20_name_81(void) {
                     panel->y = panel->unk18;
                     panel->state = -1;
                 }
-                func_80054904_main(panel->group, 0, (s32)(panel->x + 0.5f) + 0x30, (s32)(panel->y + 0.5f) + 0x18);
+                HuSprPosSet(panel->group, 0, (s32)(panel->x + 0.5f) + 0x30, (s32)(panel->y + 0.5f) + 0x18);
             }
             if (D_80105420_name_81 != -1) {
                 D_80105424_name_81 -= 1.0f;
@@ -269,7 +269,7 @@ void func_800F4F20_name_81(void) {
                     D_80105428_name_81.y += D_80105430_name_81.y;
                     D_80105430_name_81.x += D_80105438_name_81.x;
                     D_80105430_name_81.y += D_80105438_name_81.y;
-                    func_80054904_main(D_80105420_name_81, 0, D_80105428_name_81.x, D_80105428_name_81.y);
+                    HuSprPosSet(D_80105420_name_81, 0, D_80105428_name_81.x, D_80105428_name_81.y);
                 }
             }
         }
@@ -281,11 +281,11 @@ void func_800F52B8_name_81(s32 playerNo) {
     s16 group;
 
     group = D_80105630_name_81[playerNo].group;
-    func_80055024_main(group, 1, D_80105414_name_81[playerNo + 1], 0);
-    func_800550F4_main(group, 1, 0);
+    HuSprResSet(group, 1, D_80105414_name_81[playerNo + 1], 0);
+    HuSprAnmModeSet(group, 1, 0);
     HuSprPriSet(group, 1, ((playerNo * 5) + 0x4790));
     HuSprAttrSet(group, 1, 0);
-    func_80054904_main(group, 1, D_801015BC_name_81[playerNo][1].x, D_801015BC_name_81[playerNo][1].y);
+    HuSprPosSet(group, 1, D_801015BC_name_81[playerNo][1].x, D_801015BC_name_81[playerNo][1].y);
     if (playerNo != 0 && GwPlayer[playerNo].chr != 1 && GwPlayer[playerNo].chr != 6) {
         HuSprAttrSet(group, 1, 1);
     }
@@ -294,13 +294,13 @@ void func_800F52B8_name_81(s32 playerNo) {
 void func_800F53C4_name_81(s32 playerNo) {
     s16 group = D_80105630_name_81[playerNo].group;
 
-    func_80055024_main(group, 2, D_80105414_name_81[3], 0);
+    HuSprResSet(group, 2, D_80105414_name_81[3], 0);
     HuSprPriSet(group, 2, (playerNo * 5) + 0x4790);
     HuSprAttrSet(group, 2, 0);
-    func_800552DC_main(group, 2, 0.0f);
-    func_80054904_main(group, 2, D_801015BC_name_81[playerNo][2].x, D_801015BC_name_81[playerNo][2].y);
-    func_800550B4_main(group, 2, 0.0f);
-    func_80055458_main(group, 2, 0x100);
+    HuSprZRotSet(group, 2, 0.0f);
+    HuSprPosSet(group, 2, D_801015BC_name_81[playerNo][2].x, D_801015BC_name_81[playerNo][2].y);
+    HuSprAnmSpeedSet(group, 2, 0.0f);
+    HuSprAlphaSet(group, 2, 0x100);
 }
 
 void func_800F54A4_name_81(s32 arg0) {
@@ -312,15 +312,15 @@ void func_800F54A4_name_81(s32 arg0) {
     panel->prevCoins = -1;
     panel->prevStars = -1;
     data = DataRead(0x1300CF);
-    panel->numSpr = func_80055810_main(data);
+    panel->numSpr = HuSprResRead(data);
     group = panel->group;
     for (i = 0; i < 3; i++) {
-        func_80055024_main(group, i + 3, panel->numSpr, 0);
-        func_800550F4_main(group, i + 3, 1);
-        func_80055140_main(group, i + 3, 0xA, 0);
+        HuSprResSet(group, i + 3, panel->numSpr, 0);
+        HuSprAnmModeSet(group, i + 3, 1);
+        HuSprAnmSet(group, i + 3, 0xA, 0);
         HuSprPriSet(group, i + 3, (arg0 * 5) + 0x4790);
         HuSprAttrSet(group, i + 3, 0);
-        func_80054904_main(group, i + 3, D_801015BC_name_81[arg0][i + 3].x, D_801015BC_name_81[arg0][i + 3].y);
+        HuSprPosSet(group, i + 3, D_801015BC_name_81[arg0][i + 3].x, D_801015BC_name_81[arg0][i + 3].y);
     }
     DataClose(data);
 }
@@ -330,21 +330,21 @@ void func_800F55FC_name_81(s32 playerNo) {
     s16 group = HuSprGrpCreate(0x1D, 2);
 
     panel->group = group;
-    func_80055024_main(group, 0, D_80105414_name_81[0], 0);
+    HuSprResSet(group, 0, D_80105414_name_81[0], 0);
     HuSprPriSet(group, 0, ((playerNo * 5) + 0x4790));
     HuSprAttrSet(group, 0, 0);
-    func_80054904_main(group, 0, 0, 0);
+    HuSprPosSet(group, 0, 0, 0);
 }
 
 void func_800F56C0_name_81(s32 playerNo) {
     s16 group;
 
     group = D_80105630_name_81[playerNo].group;
-    func_80055024_main(group, 6, D_80105414_name_81[5], 0);
-    func_800550F4_main(group, 6, 0);
+    HuSprResSet(group, 6, D_80105414_name_81[5], 0);
+    HuSprAnmModeSet(group, 6, 0);
     HuSprPriSet(group, 6, ((playerNo * 5) + 0x478E));
     HuSprAttrSet(group, 6, 0);
-    func_80054904_main(group, 6, D_801015BC_name_81[playerNo][6].x, D_801015BC_name_81[playerNo][6].y);
+    HuSprPosSet(group, 6, D_801015BC_name_81[playerNo][6].x, D_801015BC_name_81[playerNo][6].y);
     if (!(GwPlayer[playerNo].stat & 1)) {
         HuSprAttrSet(group, 6, 0x8000);
     }
@@ -379,25 +379,25 @@ void func_800F5834_name_81(s32 playerNo, s32 id, s16 *sprites, s32 base) {
             if (sprites[i] != -1) {
                 HuSprKill(sprites[i]);
             }
-            sprites[i] = func_80055810_main(data);
+            sprites[i] = HuSprResRead(data);
             DataClose(data);
         } else if (sprites[i] == -1) {
             data = DataRead(files[i]);
-            sprites[i] = func_80055810_main(data);
+            sprites[i] = HuSprResRead(data);
             DataClose(data);
         }
-        func_80055024_main(group, base + i, sprites[i], 0);
-        func_800550F4_main(group, base + i, 1);
+        HuSprResSet(group, base + i, sprites[i], 0);
+        HuSprAnmModeSet(group, base + i, 1);
         if (i == 0) {
             HuSprPriSet(group, base + i, playerNo * 5 + 0x4793);
         } else {
             HuSprPriSet(group, base + i, playerNo * 5 + 0x4792);
         }
         HuSprAttrReset(group, base + i, 0x8000);
-        func_80054904_main(group, base + i, D_801015BC_name_81[playerNo][base + i].x, D_801015BC_name_81[playerNo][base + i].y);
+        HuSprPosSet(group, base + i, D_801015BC_name_81[playerNo][base + i].x, D_801015BC_name_81[playerNo][base + i].y);
         if (i == 0) {
             HuSprAttrSet(group, base + i, 0x1000);
-            func_80055458_main(group, base + i, 0xA4);
+            HuSprAlphaSet(group, base + i, 0xA4);
         } else if (i == 10) {
             HuSprAttrSet(group, base + i, 0x1000);
         } else {
@@ -405,8 +405,8 @@ void func_800F5834_name_81(s32 playerNo, s32 id, s16 *sprites, s32 base) {
         }
         if (i == 10) {
             HuSprAttrSet(group, base + i, 0x8000);
-            func_80055420_main(group, base + i, 0, 0xFF, 0);
-            func_80055458_main(group, base + i, 0xC0);
+            HuSprColorSet(group, base + i, 0, 0xFF, 0);
+            HuSprAlphaSet(group, base + i, 0xC0);
         }
     }
 }
@@ -425,20 +425,20 @@ void func_800F5BB4_name_81(s32 player) {
     D_80105630_name_81[player].unk6A = -1;
     func_800F5834_name_81(player, gp->stats.prize.gamblePrize, D_80105630_name_81[player].unk3A, 7);
     group = D_80105630_name_81[player].group;
-    func_80055140_main(group, 0xC, gp->stats.prize.bluePrize, 0);
-    func_80055140_main(group, 0xD, gp->stats.prize.itemPrize, 0);
-    func_80055140_main(group, 0xE, 0xC, 0);
+    HuSprAnmSet(group, 0xC, gp->stats.prize.bluePrize, 0);
+    HuSprAnmSet(group, 0xD, gp->stats.prize.itemPrize, 0);
+    HuSprAnmSet(group, 0xE, 0xC, 0);
     if (gp->stats.prize.kupaPrize >= 10) {
-        func_80055140_main(group, 0xF, (s8)(gp->stats.prize.kupaPrize / 10), 0);
-        func_80055140_main(group, 0x10, (s8)(gp->stats.prize.kupaPrize % 10), 0);
+        HuSprAnmSet(group, 0xF, (s8)(gp->stats.prize.kupaPrize / 10), 0);
+        HuSprAnmSet(group, 0x10, (s8)(gp->stats.prize.kupaPrize % 10), 0);
         for (i = 0; i < 3; i++) {
-            func_80054904_main(group, i + 0xE, D_801015A4_name_81[i].x, -D_801015A4_name_81[i].y);
+            HuSprPosSet(group, i + 0xE, D_801015A4_name_81[i].x, -D_801015A4_name_81[i].y);
         }
     } else {
-        func_80055140_main(group, 0xF, gp->stats.prize.kupaPrize, 0);
+        HuSprAnmSet(group, 0xF, gp->stats.prize.kupaPrize, 0);
         HuSprAttrSet(group, 0x10, 0x8000);
         for (i = 0; i < 3; i++) {
-            func_80054904_main(group, i + 0xE, D_801015B0_name_81[i].x, -D_801015B0_name_81[i].y);
+            HuSprPosSet(group, i + 0xE, D_801015B0_name_81[i].x, -D_801015B0_name_81[i].y);
         }
     }
 }
@@ -469,20 +469,20 @@ void func_800F5EB0_name_81(s32 player) {
     D_80105630_name_81[player].unk6B = -1;
     func_800F5834_name_81(player, gp->stats.partners.backID, D_80105630_name_81[player].unk50, 0x12);
     group = D_80105630_name_81[player].group;
-    func_80055140_main(group, 0x17, gp->stats.partners.backHp, 0);
-    func_80055140_main(group, 0x18, gp->stats.partners.backPower, 0);
-    func_80055140_main(group, 0x19, 0xC, 0);
+    HuSprAnmSet(group, 0x17, gp->stats.partners.backHp, 0);
+    HuSprAnmSet(group, 0x18, gp->stats.partners.backPower, 0);
+    HuSprAnmSet(group, 0x19, 0xC, 0);
     if (gp->stats.partners.backCost >= 10) {
-        func_80055140_main(group, 0x1A, (s8)(gp->stats.partners.backCost / 10), 0);
-        func_80055140_main(group, 0x1B, (s8)(gp->stats.partners.backCost % 10), 0);
+        HuSprAnmSet(group, 0x1A, (s8)(gp->stats.partners.backCost / 10), 0);
+        HuSprAnmSet(group, 0x1B, (s8)(gp->stats.partners.backCost % 10), 0);
         for (i = 0; i < 3; i++) {
-            func_80054904_main(group, i + 0x19, D_801015A4_name_81[i].x, D_801015A4_name_81[i].y);
+            HuSprPosSet(group, i + 0x19, D_801015A4_name_81[i].x, D_801015A4_name_81[i].y);
         }
     } else {
-        func_80055140_main(group, 0x1A, gp->stats.partners.backCost, 0);
+        HuSprAnmSet(group, 0x1A, gp->stats.partners.backCost, 0);
         HuSprAttrSet(group, 0x1B, 0x8000);
         for (i = 0; i < 3; i++) {
-            func_80054904_main(group, i + 0x19, D_801015B0_name_81[i].x, D_801015B0_name_81[i].y);
+            HuSprPosSet(group, i + 0x19, D_801015B0_name_81[i].x, D_801015B0_name_81[i].y);
         }
     }
 }
@@ -493,18 +493,18 @@ void func_800F6110_name_81(void) {
     s32 i;
 
     data = DataRead(0x1300D6);
-    sprites[0] = func_80055810_main(data);
+    sprites[0] = HuSprResRead(data);
     DataClose(data);
     for (i = 0; i < 2; i++) {
         data = DataRead(D_801015E0_name_81[i * 8 + GwPlayer[i].chr]);
-        sprites[i + 1] = func_80055810_main(data);
+        sprites[i + 1] = HuSprResRead(data);
         DataClose(data);
     }
     data = DataRead(0x1300D7);
-    sprites[3] = func_80055810_main(data);
+    sprites[3] = HuSprResRead(data);
     DataClose(data);
     data = DataRead(0x1300D1);
-    sprites[5] = func_80055810_main(data);
+    sprites[5] = HuSprResRead(data);
     DataClose(data);
 }
 
@@ -604,7 +604,7 @@ void func_800F6550_name_81(s32 playerNo, s16 x, s16 y) {
     panel->y = y;
     panel->unk1C = panel->unk20 = 0;
     panel->state = -2;
-    func_80054904_main(panel->group, 0, x + 48, y + 24);
+    HuSprPosSet(panel->group, 0, x + 48, y + 24);
 }
 
 void func_800F6600_name_81(s32 index, s16 *x, s16 *y) {
@@ -762,12 +762,12 @@ void func_800F6CEC_name_81(void) {
         D_80105420_name_81 = HuSprGrpCreate(1, 0);
         temp_s0 = DataRead(0x130115);
         D_80105428_name_81.y = 158.0f;
-        D_80105422_name_81 = func_80055810_main(temp_s0);
+        D_80105422_name_81 = HuSprResRead(temp_s0);
         DataClose(temp_s0);
-        func_80055024_main(D_80105420_name_81, 0, D_80105422_name_81, 0);
+        HuSprResSet(D_80105420_name_81, 0, D_80105422_name_81, 0);
         HuSprPriSet(D_80105420_name_81, 0, 0x4780);
         HuSprAttrSet(D_80105420_name_81, 0, 0x1000);
-        func_80054904_main(D_80105420_name_81, 0, 0xA0, D_80105428_name_81.y);
+        HuSprPosSet(D_80105420_name_81, 0, 0xA0, D_80105428_name_81.y);
         HuSprScaleSet(D_80105420_name_81, 0, 0.0f, 0.0f);
         D_80105424_name_81 = 10.0f;
         D_80105428_name_81.x = 160.0f;
@@ -784,12 +784,12 @@ void func_800F6E3C_name_81(f32 arg0, f32 arg1) {
         D_80105420_name_81 = HuSprGrpCreate(1, 5);
         temp_s0 = DataRead(0x130261);
         D_80105428_name_81.y = arg1;
-        D_80105422_name_81 = func_80055810_main(temp_s0);
+        D_80105422_name_81 = HuSprResRead(temp_s0);
         DataClose(temp_s0);
-        func_80055024_main(D_80105420_name_81, 0, D_80105422_name_81, 0);
+        HuSprResSet(D_80105420_name_81, 0, D_80105422_name_81, 0);
         HuSprPriSet(D_80105420_name_81, 0, 0x4780);
         HuSprAttrSet(D_80105420_name_81, 0, 0x1000);
-        func_80054904_main(D_80105420_name_81, 0, 0xA0, D_80105428_name_81.y);
+        HuSprPosSet(D_80105420_name_81, 0, 0xA0, D_80105428_name_81.y);
         HuSprScaleSet(D_80105420_name_81, 0, 0.0f, 0.0f);
         D_80105424_name_81 = 0.0f;
         D_80105428_name_81.x = arg0;
@@ -964,26 +964,26 @@ void func_800F76F8_name_81(s32 playerNo, s16 x, s16 y, s32 type) {
     }
     group = D_80105630_name_81[playerNo].group;
     for (i = base; i < base + 11; i++) {
-        func_80054904_main(group, i, x + D_801015BC_name_81[playerNo][i].x, y + D_801015BC_name_81[playerNo][i].y);
+        HuSprPosSet(group, i, x + D_801015BC_name_81[playerNo][i].x, y + D_801015BC_name_81[playerNo][i].y);
     }
     if (type == 0) {
         if (player->stats.prize.kupaPrize >= 10) {
             for (i = 0; i < 3; i++) {
-                func_80054904_main(group, base + (s16)(i + 7), x + D_801015A4_name_81[i].x, y - D_801015A4_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015A4_name_81[i].x, y - D_801015A4_name_81[i].y);
             }
         } else {
             for (i = 0; i < 3; i++) {
-                func_80054904_main(group, base + (s16)(i + 7), x + D_801015B0_name_81[i].x, y - D_801015B0_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015B0_name_81[i].x, y - D_801015B0_name_81[i].y);
             }
         }
     } else {
         if (player->stats.prize.battlePrize >= 10) {
             for (i = 0; i < 3; i++) {
-                func_80054904_main(group, base + (s16)(i + 7), x + D_801015A4_name_81[i].x, y + D_801015A4_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015A4_name_81[i].x, y + D_801015A4_name_81[i].y);
             }
         } else {
             for (i = 0; i < 3; i++) {
-                func_80054904_main(group, base + (s16)(i + 7), x + D_801015B0_name_81[i].x, y + D_801015B0_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015B0_name_81[i].x, y + D_801015B0_name_81[i].y);
             }
         }
     }
@@ -1060,7 +1060,7 @@ void func_800F7BB4_name_81(s32 player, s32 type) {
                         ids++;
                         scale = size / 10.0f;
                         HuSprScaleSet(panel->group, j, scale, scale);
-                        func_80054904_main(panel->group, j, D_801015BC_name_81[player][j].x / scale, D_801015BC_name_81[player][j].y / scale);
+                        HuSprPosSet(panel->group, j, D_801015BC_name_81[player][j].x / scale, D_801015BC_name_81[player][j].y / scale);
                         HuSprPriSet(panel->group, j, 1);
                     }
                 }
@@ -1095,7 +1095,7 @@ void func_800F7D94_name_81(s32 player, s32 type) {
                         ids++;
                         scale = size / 10.0f;
                         HuSprScaleSet(panel->group, j, scale, scale);
-                        func_80054904_main(panel->group, j, D_801015BC_name_81[player][j].x / scale, D_801015BC_name_81[player][j].y / scale);
+                        HuSprPosSet(panel->group, j, D_801015BC_name_81[player][j].x / scale, D_801015BC_name_81[player][j].y / scale);
                         if (size == 10) {
                             HuSprPriSet(panel->group, j, i * 5 + 0x4792);
                         }

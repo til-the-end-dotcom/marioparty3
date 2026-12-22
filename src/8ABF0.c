@@ -1,12 +1,12 @@
 #include "common.h"
 
-void func_8008D450_main(Mtx *, void *, f32 *);
+void HuMtxLookAtCamAxesF(Mtx *, void *, f32 *);
 
-// Make a float matrix with func_8008D450 (arg1) and convert it to fixed point.
-void func_80089FF0_main(Mtx *arg0, void *arg1) {
+// Make a float matrix with HuMtxLookAtCamAxesF (arg1) and convert it to fixed point.
+void HuMtxLookAtCam(Mtx *arg0, void *arg1) {
     Mtx sp10;
     f32 sp50[10];
 
-    func_8008D450_main(&sp10, arg1, sp50);
-    func_800898F0_main(&sp10, arg0);
+    HuMtxLookAtCamAxesF(&sp10, arg1, sp50);
+    HuMtxF2L(&sp10, arg0);
 }

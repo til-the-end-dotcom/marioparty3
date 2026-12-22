@@ -23,13 +23,13 @@ extern f32 D_800D0A3C_main;
 extern f32 D_800D51F4_main;
 extern void *D_800D1F80_main[8];
 extern Gfx D_800A2728_main[];
-void func_800641C8_main(Gfx **dl, f32 arg1);
-void func_8006265C_main(Gfx **dl, s32 arg1);
-void *func_800635F4_main(s32 arg0);
-void func_800636D8_main(s32 arg0, f32 arg1, f32 arg2);
-void func_800651F0_main(Gfx **dl, f32 progress);
-void func_8003661C_main(void);
-void func_80062884_main(Gfx **, s32);
+void WipeBlocksDraw(Gfx **dl, f32 arg1);
+void WipeScreenCapture(Gfx **dl, s32 arg1);
+void *WipeMaskRead(s32 arg0);
+void WipeMaskDraw(s32 arg0, f32 arg1, f32 arg2);
+void WipeBandsDraw(Gfx **dl, f32 progress);
+void GMesInit(void);
+void WipeImageDraw(Gfx **, s32);
 
 // Resets the screen transition state and buffers.
 void WipeInit(void) {
@@ -44,24 +44,24 @@ void WipeInit(void) {
     for (i = 0; i < 8; i++) {
         D_800D1F80_main[i] = NULL;
     }
-    func_8003661C_main();
+    GMesInit();
 }
 
 void GMesExec(Gfx **dl);
-void func_80062844_main(Gfx **dl);
-void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2);
-s32 func_80062168_main(Gfx **dl);
-s32 func_800623F0_main(Gfx **dl);
-s32 func_80063454_main(s32 arg0);
-s32 func_800640EC_main(s32 arg0);
-s32 func_80065D80_main(s32 arg0);
-s32 func_8006515C_main(Gfx **dl);
-s32 func_80062244_main(Gfx **dl);
-s32 func_80062584_main(Gfx **dl);
-s32 func_80063510_main(s32 arg0);
-s32 func_80065094_main(s32 arg0);
-s32 func_80065E88_main(s32 arg0);
-s32 func_80065C9C_main(Gfx **dl, s32 arg1);
+void WipeCaptureDraw(Gfx **dl);
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2);
+s32 WipeFadeIn(Gfx **dl);
+s32 WipeCrossFadeIn(Gfx **dl);
+s32 WipeIrisIn(s32 arg0);
+s32 WipeBlocksIn(s32 arg0);
+s32 WipeShapeIn(s32 arg0);
+s32 WipeBandsIn(Gfx **dl);
+s32 WipeFadeOut(Gfx **dl);
+s32 WipeCrossFadeOut(Gfx **dl);
+s32 WipeIrisOut(s32 arg0);
+s32 WipeBlocksOut(s32 arg0);
+s32 WipeShapeOut(s32 arg0);
+s32 WipeBandsOut(Gfx **dl, s32 arg1);
 
 // Draws the current transition each frame. State 1 is wiping in, 2 wiping out, 3 screen fully covered.
 // Types: 0 and 3-10 bands (3-10 with a picture), 1 iris, 2 spreading blocks, 11 color fade,
@@ -72,7 +72,7 @@ void WipeExecAlways(Gfx **dl) {
     if (D_800CC0BA_main == 3) {
         switch (D_800A26D0_main) {
             case 0xFE:
-                func_80062844_main(dl);
+                WipeCaptureDraw(dl);
                 break;
             case 3:
             case 4:
@@ -82,10 +82,10 @@ void WipeExecAlways(Gfx **dl) {
             case 8:
             case 9:
             case 10:
-                func_800651F0_main(dl, 1.0f);
+                WipeBandsDraw(dl, 1.0f);
                 break;
             default:
-                func_8006231C_main(dl, 0xFF, D_800A2728_main);
+                WipeFillDraw(dl, 0xFF, D_800A2728_main);
                 break;
         }
         return;
@@ -98,19 +98,19 @@ void WipeExecAlways(Gfx **dl) {
         case 1:
             switch (D_800A26D0_main) {
                 case 11:
-                    D_800CCF84_main = func_80062168_main(dl);
+                    D_800CCF84_main = WipeFadeIn(dl);
                     break;
                 case 0xFE:
-                    D_800CCF84_main = func_800623F0_main(dl);
+                    D_800CCF84_main = WipeCrossFadeIn(dl);
                     break;
                 case 1:
-                    D_800CCF84_main = func_80063454_main((s32)dl);
+                    D_800CCF84_main = WipeIrisIn((s32)dl);
                     break;
                 case 2:
-                    D_800CCF84_main = func_800640EC_main((s32)dl);
+                    D_800CCF84_main = WipeBlocksIn((s32)dl);
                     break;
                 case 12:
-                    D_800CCF84_main = func_80065D80_main((s32)dl);
+                    D_800CCF84_main = WipeShapeIn((s32)dl);
                     break;
                 case 0:
                 case 3:
@@ -121,7 +121,7 @@ void WipeExecAlways(Gfx **dl) {
                 case 8:
                 case 9:
                 case 10:
-                    D_800CCF84_main = func_8006515C_main(dl);
+                    D_800CCF84_main = WipeBandsIn(dl);
                     break;
             }
             D_800D51F4_main += 1.0f;
@@ -140,52 +140,52 @@ void WipeExecAlways(Gfx **dl) {
                     D_800D1F80_main[i] = NULL;
                 }
                 D_800D1F60_main = 0;
-                func_80019C68_main(0x6D60);
+                HuMemDelayedFreeAllWithTag(0x6D60);
             }
             break;
         case 2:
             switch (D_800A26D0_main) {
                 case 0:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0);
+                    D_800CCF84_main = WipeBandsOut(dl, 0);
                     break;
                 case 11:
-                    D_800CCF84_main = func_80062244_main(dl);
+                    D_800CCF84_main = WipeFadeOut(dl);
                     break;
                 case 0xFE:
-                    D_800CCF84_main = func_80062584_main(dl);
+                    D_800CCF84_main = WipeCrossFadeOut(dl);
                     break;
                 case 1:
-                    D_800CCF84_main = func_80063510_main((s32)dl);
+                    D_800CCF84_main = WipeIrisOut((s32)dl);
                     break;
                 case 2:
-                    D_800CCF84_main = func_80065094_main((s32)dl);
+                    D_800CCF84_main = WipeBlocksOut((s32)dl);
                     break;
                 case 12:
-                    D_800CCF84_main = func_80065E88_main((s32)dl);
+                    D_800CCF84_main = WipeShapeOut((s32)dl);
                     break;
                 case 3:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0x12);
+                    D_800CCF84_main = WipeBandsOut(dl, 0x12);
                     break;
                 case 4:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0x13);
+                    D_800CCF84_main = WipeBandsOut(dl, 0x13);
                     break;
                 case 5:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0x14);
+                    D_800CCF84_main = WipeBandsOut(dl, 0x14);
                     break;
                 case 6:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0x15);
+                    D_800CCF84_main = WipeBandsOut(dl, 0x15);
                     break;
                 case 7:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0x16);
+                    D_800CCF84_main = WipeBandsOut(dl, 0x16);
                     break;
                 case 8:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0x11);
+                    D_800CCF84_main = WipeBandsOut(dl, 0x11);
                     break;
                 case 9:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0x10);
+                    D_800CCF84_main = WipeBandsOut(dl, 0x10);
                     break;
                 case 10:
-                    D_800CCF84_main = func_80065C9C_main(dl, 0xF);
+                    D_800CCF84_main = WipeBandsOut(dl, 0xF);
                     break;
             }
             D_800D51F4_main += 1.0f;
@@ -254,28 +254,28 @@ void *WipeMalloc(u32 size) {
     return D_800D1F80_main[i] = HuMemMemoryAllocPerm(size);
 }
 
-void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2);
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2);
 
 // Color fade from covered to clear.
-s32 func_80062168_main(Gfx **dl) {
+s32 WipeFadeIn(Gfx **dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
-    func_8006231C_main(dl, 255.0f - D_800D51F4_main / D_800D0A3C_main * 255.0f, D_800A2728_main);
+    WipeFillDraw(dl, 255.0f - D_800D51F4_main / D_800D0A3C_main * 255.0f, D_800A2728_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
     return 1;
 }
 
-void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2);
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2);
 
 // Color fade from clear to covered.
-s32 func_80062244_main(Gfx **dl) {
+s32 WipeFadeOut(Gfx **dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
-    func_8006231C_main(dl, D_800D51F4_main / D_800D0A3C_main * 255.0f, D_800A2728_main);
+    WipeFillDraw(dl, D_800D51F4_main / D_800D0A3C_main * 255.0f, D_800A2728_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -283,7 +283,7 @@ s32 func_80062244_main(Gfx **dl) {
 }
 
 // Fills the screen with the transition color at the given alpha.
-void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2) {
+void WipeFillDraw(Gfx **dl, u8 alpha, Gfx *arg2) {
     gSPDisplayList((*dl)++, D_800A26D8_main);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetCombineMode((*dl)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
@@ -292,7 +292,7 @@ void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2) {
 }
 
 // Fades out the saved picture of the old screen over the new one, then frees it.
-s32 func_800623F0_main(Gfx **dl) {
+s32 WipeCrossFadeIn(Gfx **dl) {
     u8 alpha;
 
     if (D_800A26D4_main == 0) {
@@ -306,7 +306,7 @@ s32 func_800623F0_main(Gfx **dl) {
     gDPSetCombineMode((*dl)++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetPrimColor((*dl)++, 0, 0, 255, 255, 255, alpha);
-    func_80062884_main(dl, D_800D5550_main);
+    WipeImageDraw(dl, D_800D5550_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
     end:
         if (D_800D5304_main == 0) {
@@ -319,15 +319,15 @@ s32 func_800623F0_main(Gfx **dl) {
 }
 
 // Saves a picture of the current screen (first frame) and keeps showing it.
-s32 func_80062584_main(Gfx **dl) {
+s32 WipeCrossFadeOut(Gfx **dl) {
     gSPDisplayList((*dl)++, D_800A26D8_main);
     if (D_800D51F4_main == 0.0f) {
         D_800A26D4_main = (s32)HuMemMemoryAllocPerm(0x25840);
         D_800D5550_main = (D_800A26D4_main + 0x3F) & ~0x3F;
-        func_8006265C_main(dl, D_800D5550_main);
+        WipeScreenCapture(dl, D_800D5550_main);
         return 1;
     }
-    func_80062884_main(dl, D_800D5550_main);
+    WipeImageDraw(dl, D_800D5550_main);
     if (D_800D51F4_main > 1.0f) {
         return 0;
     }
@@ -335,14 +335,14 @@ s32 func_80062584_main(Gfx **dl) {
 }
 
 // Draws the current frame into the image at `img`, in 64x16 tiles.
-void func_8006265C_main(Gfx **dl, s32 img) {
+void WipeScreenCapture(Gfx **dl, s32 img) {
     s16 y;
     s16 x;
 
     gDPSetColorImage((*dl)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, img);
     for (y = 0; y < 240; y += 16) {
         for (x = 0; x < 320; x += 64) {
-            func_800341D0_main(dl, (x + y * 320) * 2 + 0x02000000, 0, 2, 320, 240, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
+            HuGfxLoadTile(dl, (x + y * 320) * 2 + 0x02000000, 0, 2, 320, 240, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
             gSPTextureRectangle((*dl)++, x << 2, y << 2, (x + 64) << 2, (y + 16) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
         }
     }
@@ -350,22 +350,22 @@ void func_8006265C_main(Gfx **dl, s32 img) {
 }
 
 // Draws the saved screen picture while the screen is held covered.
-void func_80062844_main(Gfx **dl) {
+void WipeCaptureDraw(Gfx **dl) {
     gSPDisplayList((*dl)++, D_800A26D8_main);
-    func_80062884_main(dl, D_800D5550_main);
+    WipeImageDraw(dl, D_800D5550_main);
 }
 
-void func_800341D0_main(Gfx **dl, s32 img, s32 arg2, s32 arg3, s32 width, s32 height, s32 uls, s32 ult,
+void HuGfxLoadTile(Gfx **dl, s32 img, s32 arg2, s32 arg3, s32 width, s32 height, s32 uls, s32 ult,
                         s32 lrs, s32 lrt, s32 pal, s32 cms, s32 cmt, s32 masks, s32 maskt, s32 shifts, s32 shiftt);
 
 // Draws a 320x240 16-bit image to the screen in 64x16 tiles.
-void func_80062884_main(Gfx **dl, s32 img) {
+void WipeImageDraw(Gfx **dl, s32 img) {
     s16 y;
     s16 x;
 
     for (y = 0; y < 240; y += 16) {
         for (x = 0; x < 320; x += 64) {
-            func_800341D0_main(dl, img + (x + y * 320) * 2, 0, 2, 320, 240, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
+            HuGfxLoadTile(dl, img + (x + y * 320) * 2, 0, 2, 320, 240, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
             gSPTextureRectangle((*dl)++, x << 2, y << 2, (x + 64) << 2, (y + 16) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
         }
     }
@@ -376,7 +376,7 @@ extern Gfx D_800A2738_main[];
 
 // Shrinks the frame into a spare buffer and stretches it back over the screen, so it loses
 // detail as the wipe goes on, and darkens it a little.
-s32 func_80062A30_main(Gfx **dl) {
+s32 WipeShrinkScreen(Gfx **dl) {
     f32 scale;
     f32 inv;
     s32 img;
@@ -384,7 +384,7 @@ s32 func_80062A30_main(Gfx **dl) {
     s16 x;
 
     if (D_800D0A3C_main - 1.0f <= D_800D51F4_main) {
-        func_8006231C_main(dl, 255, D_800A2728_main);
+        WipeFillDraw(dl, 255, D_800A2728_main);
         return 0;
     }
     scale = 1.0f - D_800D51F4_main / D_800D0A3C_main;
@@ -401,7 +401,7 @@ s32 func_80062A30_main(Gfx **dl) {
     gDPSetRenderMode((*dl)++, G_RM_OPA_SURF, G_RM_OPA_SURF2);
     for (y = 0; y < 240; y += 16) {
         for (x = 0; x < 320; x += 64) {
-            func_800341D0_main(dl, img + (x + y * 320) * 2, 0, 2, 320, 240, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
+            HuGfxLoadTile(dl, img + (x + y * 320) * 2, 0, 2, 320, 240, 0, 0, 64, 16, 0, 2, 2, 0, 0, 0, 0);
             gSPTextureRectangle((*dl)++, x * scale * 4.0f, y * scale * 4.0f, (x * scale + scale * 64.0f) * 4.0f,
                                 (y * scale + scale * 16.0f) * 4.0f, G_TX_RENDERTILE, 0, 0, inv * 1024.0f, inv * 1024.0f);
         }
@@ -410,7 +410,7 @@ s32 func_80062A30_main(Gfx **dl) {
     img = 0x803D0800;
     for (y = 0; y < scale * 240.0f + 15.0f; y += 16) {
         for (x = 0; x < scale * 320.0f + 31.0f; x += 32) {
-            func_800341D0_main(dl, img + (x + y * 320) * 2, 0, 2, 320, 240, 0, 0, 32, 16, 0, 2, 2, 0, 0, 0, 0);
+            HuGfxLoadTile(dl, img + (x + y * 320) * 2, 0, 2, 320, 240, 0, 0, 32, 16, 0, 2, 2, 0, 0, 0, 0);
             gSPTextureRectangle((*dl)++, x * inv * 4.0f, y * inv * 4.0f, (x + 32) * inv * 4.0f, (y + 16) * inv * 4.0f,
                                 G_TX_RENDERTILE, 0, 0, scale * 1024.0f, scale * 1024.0f);
         }
@@ -425,14 +425,14 @@ s32 func_80062A30_main(Gfx **dl) {
 
 
 // Iris transition opening up.
-s32 func_80063454_main(s32 arg0) {
+s32 WipeIrisIn(s32 arg0) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
-        func_800635F4_main(13);
+        WipeMaskRead(13);
     }
-    func_800636D8_main(arg0, D_800D51F4_main / D_800D0A3C_main, 1.0f);
+    WipeMaskDraw(arg0, D_800D51F4_main / D_800D0A3C_main, 1.0f);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -440,17 +440,17 @@ s32 func_80063454_main(s32 arg0) {
 }
 
 // Iris transition closing.
-s32 func_80063510_main(s32 arg0) {
+s32 WipeIrisOut(s32 arg0) {
     f32 t;
 
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
-        func_800635F4_main(13);
+        WipeMaskRead(13);
     }
     t = (1.0f - D_800D51F4_main / D_800D0A3C_main) * 1.1f;
-    func_800636D8_main(arg0, t, 1.0f);
+    WipeMaskDraw(arg0, t, 1.0f);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -458,7 +458,7 @@ s32 func_80063510_main(s32 arg0) {
 }
 
 // Loads a mask picture from data file arg0 and records its size.
-void *func_800635F4_main(s32 arg0) {
+void *WipeMaskRead(s32 arg0) {
     u8 *data = DataRead(arg0);
     u8 *p = data + (data[2] << 8) + data[3];
 
@@ -472,7 +472,7 @@ void *func_800635F4_main(s32 arg0) {
 }
 
 // Draws the mask centered at the size given by progress (1.0 = 320 wide) and fills the area outside it.
-void func_800636D8_main(s32 arg0, f32 progress, f32 alpha) {
+void WipeMaskDraw(s32 arg0, f32 progress, f32 alpha) {
     Gfx **dl = (Gfx **)arg0;
     s16 x0;
     s16 y0;
@@ -482,7 +482,7 @@ void func_800636D8_main(s32 arg0, f32 progress, f32 alpha) {
     f32 scale;
 
     if (progress == 0.0f) {
-        func_8006231C_main(dl, 255, D_800A2728_main);
+        WipeFillDraw(dl, 255, D_800A2728_main);
         return;
     }
     gSPDisplayList((*dl)++, D_800A26D8_main);
@@ -526,14 +526,14 @@ void func_800636D8_main(s32 arg0, f32 progress, f32 alpha) {
 }
 
 // Spreading blocks transition, uncovering.
-s32 func_800640EC_main(s32 arg0) {
+s32 WipeBlocksIn(s32 arg0) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f && D_800D1F60_main == 0) {
-        func_800635F4_main(23);
+        WipeMaskRead(23);
     }
-    func_800641C8_main((Gfx **)arg0, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
+    WipeBlocksDraw((Gfx **)arg0, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -543,7 +543,7 @@ s32 func_800640EC_main(s32 arg0) {
 #define WIPE_TEX_MASK(n) ((n) < 3 ? 1 : (n) < 5 ? 2 : (n) < 9 ? 3 : (n) < 17 ? 4 : (n) < 33 ? 5 : (n) < 65 ? 6 : (n) < 129 ? 7 : (n) < 257 ? 8 : 9)
 
 // Draws squares spreading out from the center in a diamond, as far as arg1 (0 to 1) says.
-void func_800641C8_main(Gfx **dl, f32 arg1) {
+void WipeBlocksDraw(Gfx **dl, f32 arg1) {
     s16 i;
     f32 alpha;
     f32 a;
@@ -620,14 +620,14 @@ void func_800641C8_main(Gfx **dl, f32 arg1) {
 
 
 // Spreading blocks transition, covering.
-s32 func_80065094_main(s32 arg0) {
+s32 WipeBlocksOut(s32 arg0) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
-        func_800635F4_main(23);
+        WipeMaskRead(23);
     }
-    func_800641C8_main((Gfx **)arg0, 1.0f / D_800D0A3C_main * D_800D51F4_main);
+    WipeBlocksDraw((Gfx **)arg0, 1.0f / D_800D0A3C_main * D_800D51F4_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -635,11 +635,11 @@ s32 func_80065094_main(s32 arg0) {
 }
 
 // Bands transition, uncovering.
-s32 func_8006515C_main(Gfx **dl) {
+s32 WipeBandsIn(Gfx **dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
-    func_800651F0_main(dl, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
+    WipeBandsDraw(dl, 1.0f - 1.0f / D_800D0A3C_main * D_800D51F4_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -654,7 +654,7 @@ s32 func_8006515C_main(Gfx **dl) {
     } while (0)
 
 // Draws ten horizontal bands that thicken with progress, with the loaded picture showing inside them.
-void func_800651F0_main(Gfx **dl, f32 progress) {
+void WipeBandsDraw(Gfx **dl, f32 progress) {
     s16 i;
     s32 center;
     s32 lineCenter;
@@ -900,18 +900,18 @@ void func_800651F0_main(Gfx **dl, f32 progress) {
 #undef WIPE_EMIT
 
 // Bands transition, covering. arg1 is the picture's data file (0 = none).
-s32 func_80065C9C_main(Gfx **dl, s32 arg1) {
+s32 WipeBandsOut(Gfx **dl, s32 arg1) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
         if (arg1 != 0) {
-            func_800635F4_main(arg1);
+            WipeMaskRead(arg1);
         } else {
             D_800D1F60_main = 0;
         }
     }
-    func_800651F0_main(dl, 1.0f / D_800D0A3C_main * D_800D51F4_main);
+    WipeBandsDraw(dl, 1.0f / D_800D0A3C_main * D_800D51F4_main);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -919,7 +919,7 @@ s32 func_80065C9C_main(Gfx **dl, s32 arg1) {
 }
 
 // Uncovers the screen: grows a mask shape to twice the screen size and fades it out over the second half.
-s32 func_80065D80_main(s32 arg0) {
+s32 WipeShapeIn(s32 arg0) {
     f32 half;
     f32 scale;
     f32 alpha;
@@ -928,7 +928,7 @@ s32 func_80065D80_main(s32 arg0) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
-        func_800635F4_main(0x18);
+        WipeMaskRead(0x18);
     }
     scale = D_800D51F4_main / D_800D0A3C_main * 2;
     half = D_800D0A3C_main * 0.5f;
@@ -937,7 +937,7 @@ s32 func_80065D80_main(s32 arg0) {
     } else {
         alpha = 1.0f;
     }
-    func_800636D8_main(arg0, scale, alpha);
+    WipeMaskDraw(arg0, scale, alpha);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
@@ -945,7 +945,7 @@ s32 func_80065D80_main(s32 arg0) {
 }
 
 // Covers the screen: shrinks a mask shape from twice the screen size, fading it in over the first half.
-s32 func_80065E88_main(s32 arg0) {
+s32 WipeShapeOut(s32 arg0) {
     f32 half;
     f32 scale;
     f32 alpha;
@@ -954,7 +954,7 @@ s32 func_80065E88_main(s32 arg0) {
         return 0;
     }
     if (D_800D51F4_main == 0.0f) {
-        func_800635F4_main(0x18);
+        WipeMaskRead(0x18);
     }
     scale = (1.0f - D_800D51F4_main / D_800D0A3C_main) * 2;
     half = D_800D0A3C_main * 0.5f;
@@ -963,84 +963,84 @@ s32 func_80065E88_main(s32 arg0) {
     } else {
         alpha = 1.0f;
     }
-    func_800636D8_main(arg0, scale, alpha);
+    WipeMaskDraw(arg0, scale, alpha);
     if (D_800D51F4_main >= D_800D0A3C_main) {
         return 0;
     }
     return 1;
 }
 
-void func_8006619C_main(Gfx **gfx);
+void ScreenCaptureDrawOnce(Gfx **gfx);
 
 // Allocates a picture buffer and adds a draw callback that copies the screen into it.
-void func_80065F8C_main(void) {
+void ScreenCaptureStart(void) {
     Gfx *gfx;
 
     D_800BDA70_main = (s32)HuMemAlloc(0x25840);
     gfx = D_800BDA7C_main = HuMemAlloc(0x1900);
     D_800BDA74_main = (D_800BDA70_main + 0x3F) & ~0x3F;
-    D_800BDA80_main = func_8001AC8C_main(0, (void (*)(Gfx **, s32, s32))func_8006619C_main, 6);
+    D_800BDA80_main = Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))ScreenCaptureDrawOnce, 6);
     gSPDisplayList(gfx++, D_800A26D8_main);
-    func_8006265C_main(&gfx, D_800BDA74_main);
+    WipeScreenCapture(&gfx, D_800BDA74_main);
     gSPEndDisplayList(gfx);
     D_800BDA78_main = 0;
 }
 
 // Returns 1 once the capture has run for 3 frames, and removes the capture callback.
-s32 func_80066048_main(void) {
+s32 ScreenCaptureCheck(void) {
     if (D_800BDA78_main < 3) {
         return 0;
     }
-    func_80019C00_main(D_800BDA7C_main);
-    func_8001ACDC_main(D_800BDA80_main);
+    HuMemDelayedFree(D_800BDA7C_main);
+    Hu3DModelKill(D_800BDA80_main);
     return 1;
 }
 
-void func_800661D4_main(Gfx **gfx);
+void ScreenCaptureDraw(Gfx **gfx);
 
 // Draws the saved picture half transparent over the scene every frame.
-void func_8006608C_main(void) {
+void ScreenCaptureShow(void) {
     Gfx *gfx;
 
     gfx = D_800BDA7C_main = HuMemAlloc(0x1900);
-    D_800BDA82_main = func_8001AC8C_main(0, (void (*)(Gfx **, s32, s32))func_800661D4_main, 0);
+    D_800BDA82_main = Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))ScreenCaptureDraw, 0);
     gSPDisplayList(gfx++, D_800A26D8_main);
     gDPSetCombineMode(gfx++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
     gDPSetRenderMode(gfx++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
     gDPSetPrimColor(gfx++, 0, 0, 255, 255, 255, 128);
-    func_80062884_main(&gfx, D_800BDA74_main);
+    WipeImageDraw(&gfx, D_800BDA74_main);
     gSPEndDisplayList(gfx);
 }
 
 // Frees the saved picture and its callback.
-void func_80066164_main(void) {
-    func_80019C00_main(D_800BDA7C_main);
-    func_80019C00_main(D_800BDA70_main);
-    func_8001ACDC_main(D_800BDA82_main);
+void ScreenCaptureKill(void) {
+    HuMemDelayedFree(D_800BDA7C_main);
+    HuMemDelayedFree(D_800BDA70_main);
+    Hu3DModelKill(D_800BDA82_main);
 }
 
 // Capture callback. Counts the frames it has run.
-void func_8006619C_main(Gfx **gfx) {
+void ScreenCaptureDrawOnce(Gfx **gfx) {
     gSPDisplayList((*gfx)++, D_800BDA7C_main);
     D_800BDA78_main++;
 }
 
 // Draw callback for the saved picture.
-void func_800661D4_main(Gfx **gfx) {
+void ScreenCaptureDraw(Gfx **gfx) {
     gSPDisplayList((*gfx)++, D_800BDA7C_main);
 }
 
 // Takes over the cross fade's saved picture, and stops the wipe from freeing it.
-void func_800661F8_main(void) {
+void ScreenCaptureFromWipe(void) {
     D_800BDA70_main = D_800A26D4_main;
     D_800BDA74_main = D_800D5550_main;
     D_800D5304_main = 1;
 }
 
-// Frees a picture taken over by func_800661F8_main.
-void func_80066228_main(void) {
-    func_80019C00_main(D_800BDA7C_main);
+// Frees a picture taken over by ScreenCaptureFromWipe.
+void ScreenCaptureFromWipeKill(void) {
+    HuMemDelayedFree(D_800BDA7C_main);
     HuMemMemoryFreePerm(D_800BDA70_main);
-    func_8001ACDC_main(D_800BDA82_main);
+    Hu3DModelKill(D_800BDA82_main);
     D_800D5304_main = 0;
 }

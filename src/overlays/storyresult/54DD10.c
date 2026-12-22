@@ -64,7 +64,7 @@ extern s16 D_800D6B62_main;
 void func_801085E8_storyresult(s16, s16, s16, s16, s16, s16);
 void func_80108D34_storyresult(s16, StoryResultWork *);
 s16 func_8010A370_storyresult(s16);
-void func_8005BF70_main(s16, s16);
+void HuWinMesTPLvlSet(s16, s16);
 
 void func_801060D0_storyresult(Vec *);
 Process *func_8010818C_storyresult(s16 *, s16);
@@ -120,8 +120,8 @@ void func_801059A0_storyresult(void) {
     }
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
-    func_800142A0_main(25);
-    func_8005A6B0_main();
+    HmfSprInit(25);
+    HuWinInit();
     D_800CD280_main = 0;
     D_8010AC24_storyresult = 80.0f;
     D_8010AC2C_storyresult = 6000.0f;
@@ -141,7 +141,7 @@ void func_801059A0_storyresult(void) {
     HmfLightColorSet(3, 0xF0, 0xF0, 0xF0);
     HmfLightDirSet(3, 0.0f, 100.0f, 0.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
-    func_8001F38C_main(0x10, 0x10, 0xF0);
+    Hu3DBGColorSet(0x10, 0x10, 0xF0);
     omPrcSetStatBit(omAddPrcObj(func_80106754_storyresult, 0x1100, 0x400, 0), 0xA0);
     D_8010ABE2_storyresult = 0;
     func_80106C84_storyresult();
@@ -204,7 +204,7 @@ void func_80105CF8_storyresult(omObjData *obj) {
         MBDBackKill();
         MBDBackClose();
     }
-    func_8005F524_main();
+    HuWinAllKill();
     stat = 20;
     switch (D_8010ABE2_storyresult) {
         case 0:
@@ -265,13 +265,13 @@ void func_80105EA0_storyresult(StoryMdlDef *def, StoryMdl *out, s32 n) {
         return;
     }
     for (i = 0; i < n; i++) {
-        out->mdl = func_8000B108_main(def->file, def->attr);
+        out->mdl = ModelRead3(def->file, def->attr);
         mdl = out->mdl;
         func_80105DEC_storyresult(def, mdl);
         mot = HmfModelData[mdl].unk02;
         out->mot = mot;
         if (mot >= 0) {
-            func_8001C814_main(mdl, -1, def->motAttr);
+            Hu3DMotionAttrChange(mdl, -1, def->motAttr);
         }
         def++;
         out++;
@@ -410,7 +410,7 @@ typedef struct StoryResultCamKey {
     /* 0x1C */ f32 fov;
     /* 0x20 */ f32 t;
 } StoryResultCamKey; // sizeof 0x24
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 
 void func_80106780_storyresult(StoryResultCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)) {
     f32 out[10];
@@ -483,7 +483,7 @@ void func_80106780_storyresult(StoryResultCamKey *keys, f32 speed, void (*cb)(s1
             p[1] = *b++;
             p[2] = *c++;
             p[3] = *d++;
-            *o++ = func_80018ACC_main(p, k, i);
+            *o++ = HuCurveInterp(p, k, i);
         }
         Center.x = out[3];
         Center.y = out[4];

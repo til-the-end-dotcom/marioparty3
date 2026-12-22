@@ -5,27 +5,27 @@
 extern s16 D_800EB930_minigame;
 extern s32 D_800A178C_main[][6];
 extern u8 D_800D6A90_main;
-void func_8000CFD8_main(s16, s32);
-void func_800335BC_main(char *, void *);
-void func_8001C2FC_main(s16 arg0, s32 arg1, s32 arg2);
+void HuParticleEmitterTimerSet(s16, s32);
+void HuTexSizeGet(char *, void *);
+void Hu3DModelObjAllAttrChange(s16 arg0, s32 arg1, s32 arg2);
 void func_800E5EA0_minigame(void *);
-s16 func_800329B4_main(void *);
-void func_80045C2C_main(void);
-void func_80047C0C_main(s32, s32);
-omObjData **func_80047DBC_main(s32);
+s16 HuAnimDataRead(void *);
+void CharVoiceInit(void);
+void omMakeGroup(s32, s32);
+omObjData **omGetGroupMemberList(s32);
 void omAddMember(s32, omObjData *);
-void func_8001766C_main(void);
+void HuCharTexAnimInit(void);
 void HmfLightStatSet(s32, s32, s32);
-s16 func_8004ACE0_main(s16, s16);
-s16 func_8004AC98_main(s16, s16);
-u16 func_8000B0D4_main(s32, s32);
-s16 func_80017AD8_main(s32);
-s32 func_80017B6C_main(s16, s16, s16);
-void func_8001EF6C_main(s16, s16, const char *);
+s16 CharFXPlayPlayer(s16, s16);
+s16 HuAudFXPlayPlayerChecked(s16, s16);
+u16 ModelRead2(s32, s32);
+s16 HuSprAnimDataLoad(s32);
+s32 HuCharDataIdTableGet(s16, s16, s16);
+void Hu3DModelHookSet(s16, s16, const char *);
 u8 func_800E6F40_minigame(void);
 void func_800E6F0C_minigame(s32);
-void func_8001E888_main(s16, f32, f32, s32, s32, char *, s32);
-void func_80047E90_main(s32, s32);
+void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
+void omSetObjFlagBit(s32, s32);
 s32 func_800E6E8C_minigame(void);
 double fabs(double);
 
@@ -36,16 +36,16 @@ void m201_OverlayMain(void) {
     s32 i;
 
     omInitObjMan(26, 0);
-    func_8004A208_main();
+    omSysObjInit();
     data = DataRead(0x220015);
-    m201_animId = func_800329B4_main(data);
+    m201_animId = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_800142A0_main(9);
-    func_8001F38C_main(0, 0x28, 0x78);
+    HmfSprInit(9);
+    Hu3DBGColorSet(0, 0x28, 0x78);
     D_800CD280_main = 1;
     m201_InitCamera();
     m201_InitEffects();
-    func_80045C2C_main();
+    CharVoiceInit();
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     HmfLightMaxSet(3);
@@ -68,7 +68,7 @@ void m201_OverlayMain(void) {
     objs[1] = omAddObj(20, 6, 18, -1, m201_InitPlayer2);
     objs[2] = omAddObj(20, 6, 18, -1, m201_InitPlayer3);
     objs[3] = omAddObj(20, 6, 18, -1, m201_InitPlayer4);
-    func_80047C0C_main(0, 4);
+    omMakeGroup(0, 4);
     for (i = 0; i < 4; i++) {
         if (i == m201_fisherNo) { // Keep the fisher apart. The other three go in group 0.
             m201_fisherObj = objs[i];
@@ -76,11 +76,11 @@ void m201_OverlayMain(void) {
             omAddMember(0, objs[i]);
         }
     }
-    m201_fishObjs = func_80047DBC_main(0);
-    func_80045010_main(m201_fontText, 1);
+    m201_fishObjs = omGetGroupMemberList(0);
+    GMesPreload(m201_fontText, 1);
     func_800E5EA0_minigame(&m201_minigameWork);
     D_800EB930_minigame = 45;
-    func_8001766C_main();
+    HuCharTexAnimInit();
 }
 
 // Resets the shared state, then hands over to the main controller.
@@ -143,7 +143,7 @@ void m201_UpdateSystem(omObjData *obj) {
         m201_KillLineModel(work->lineModel);
         work->lineModel = NULL;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
         m201_ExitOverlay();
     }
 }
@@ -151,22 +151,22 @@ void m201_UpdateSystem(omObjData *obj) {
 // Loads the stage models and prepares the water texture for scrolling.
 void m201_InitStage(omObjData *obj) {
     obj->data = HuMemAllocTag(0x24, 0x7918);
-    obj->model[0] = func_8000B108_main(0x220000, 0x699);
-    obj->model[1] = func_8000B108_main(0x220001, 0x1A99);
-    obj->model[2] = func_8000B108_main(0x220003, 0x699);
-    func_8001C814_main(obj->model[2], 2, 2);
-    func_800335BC_main("m201_3mizu_DEF", &m201_waterTexSize);
-    func_8001C954_main(obj->model[1]);
+    obj->model[0] = ModelRead3(0x220000, 0x699);
+    obj->model[1] = ModelRead3(0x220001, 0x1A99);
+    obj->model[2] = ModelRead3(0x220003, 0x699);
+    Hu3DMotionAttrChange(obj->model[2], 2, 2);
+    HuTexSizeGet("m201_3mizu_DEF", &m201_waterTexSize);
+    Hu3DModelVtxBufferCopy(obj->model[1]);
     m201_waterScroll = 0.0f;
     obj->func = m201_UpdateWater;
 }
 
 // Scrolls the water texture every frame, unless either halt flag is set.
 void m201_UpdateWater(omObjData *obj) {
-    if ((u16)func_80049F98_main() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
         m201_waterScroll += 0.1f;
     }
-    func_8001E888_main(obj->model[1], m201_waterScroll, 0.0f, m201_waterTexSize.w, m201_waterTexSize.h, "m201_00-grid6", 0);
+    Hu3DModelObjTexScrollSet(obj->model[1], m201_waterScroll, 0.0f, m201_waterTexSize.w, m201_waterTexSize.h, "m201_00-grid6", 0);
 }
 
 // One starter per player. Each only passes its player number to m201_InitPlayer.
@@ -218,39 +218,39 @@ void m201_InitPlayer(omObjData *obj, s32 player) {
     data->framesSincePress = 0;
     data->dashSpeed = 0.0f;
     if ((u16)player == m201_fisherNo) {
-        obj->model[FISHER_MODEL_BODY] = func_8000B108_main(model | kind, 0x20689);
-        func_80017790_main(obj->model[FISHER_MODEL_BODY], 2, chr, func_80017B6C_main(chr, 2, 0));
-        func_8001C514_main(obj->model[FISHER_MODEL_BODY]);
-        obj->model[5] = func_80017AD8_main(func_80017B6C_main(chr, 2, 1));
+        obj->model[FISHER_MODEL_BODY] = ModelRead3(model | kind, 0x20689);
+        HuCharTexAnimLoad(obj->model[FISHER_MODEL_BODY], 2, chr, HuCharDataIdTableGet(chr, 2, 0));
+        Hu3DModelDynamicFree(obj->model[FISHER_MODEL_BODY]);
+        obj->model[5] = HuSprAnimDataLoad(HuCharDataIdTableGet(chr, 2, 1));
         obj->work[0] = FISHER_WAIT;
         data->castStrength = 0.0f;
         data->lineModel = m201_CreateLineModel(0xFF, 0xFF, 0xFF);
         data->lure = NULL;
         data->comTarget = NULL;
-        obj->model[FISHER_MODEL_ROD] = func_8000B108_main(0x220006, 0x20499);
-        obj->model[FISHER_MODEL_ROD_ANIM] = func_8000B108_main(0x220007, 0x20499);
-        obj->model[FISHER_MODEL_LURE] = func_8000B108_main(0x22000B, 0x21899);
-        obj->model[4] = func_8000B0D4_main(9, 0x689);
-        func_8001EF6C_main(obj->model[FISHER_MODEL_ROD], obj->model[FISHER_MODEL_BODY], "item_hook");
-        func_8000B460_main(obj, FISHER_MOTION_ROD_LAND, 0x220007);
-        func_8000B460_main(obj, FISHER_MOTION_ROD_CAST, 0x220008);
-        func_8000B460_main(obj, 15, 0x220009);
-        func_8000B460_main(obj, 16, 0x22000A);
-        func_8000B460_main(obj, FISHER_MOTION_LAND, func_80017BB8_main(chr, 0x16));
-        func_8000B460_main(obj, FISHER_MOTION_REEL, func_80017BB8_main(chr, 0x17));
-        func_8000B460_main(obj, FISHER_MOTION_IDLE, func_80017BB8_main(chr, 0x40));
-        func_8000B460_main(obj, FISHER_MOTION_CAST, func_80017BB8_main(chr, 0x26));
-        func_8000B460_main(obj, FISHER_MOTION_STAND, func_80017BB8_main(chr, 0x2A));
-        func_8000B460_main(obj, FISHER_MOTION_TURN, func_80017BB8_main(chr, 1));
-        func_8000B460_main(obj, FISHER_MOTION_FACE_CAMERA, func_80017BB8_main(chr, 0));
-        func_8000B460_main(obj, FISHER_MOTION_WIN, func_80017BB8_main(chr, 0x2F));
-        func_8000B460_main(obj, FISHER_MOTION_LOSE, func_80017BB8_main(chr, 0x36));
-        func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_STAND]);
-        func_8001C814_main(obj->model[FISHER_MODEL_BODY], 2, 2);
-        func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
-        func_8001EF6C_main(obj->model[FISHER_MODEL_LURE], obj->model[FISHER_MODEL_ROD], m201_lureNodeNames);
-        func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
-        func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
+        obj->model[FISHER_MODEL_ROD] = ModelRead3(0x220006, 0x20499);
+        obj->model[FISHER_MODEL_ROD_ANIM] = ModelRead3(0x220007, 0x20499);
+        obj->model[FISHER_MODEL_LURE] = ModelRead3(0x22000B, 0x21899);
+        obj->model[4] = ModelRead2(9, 0x689);
+        Hu3DModelHookSet(obj->model[FISHER_MODEL_ROD], obj->model[FISHER_MODEL_BODY], "item_hook");
+        MotionRead(obj, FISHER_MOTION_ROD_LAND, 0x220007);
+        MotionRead(obj, FISHER_MOTION_ROD_CAST, 0x220008);
+        MotionRead(obj, 15, 0x220009);
+        MotionRead(obj, 16, 0x22000A);
+        MotionRead(obj, FISHER_MOTION_LAND, HuCharDataIdGet(chr, 0x16));
+        MotionRead(obj, FISHER_MOTION_REEL, HuCharDataIdGet(chr, 0x17));
+        MotionRead(obj, FISHER_MOTION_IDLE, HuCharDataIdGet(chr, 0x40));
+        MotionRead(obj, FISHER_MOTION_CAST, HuCharDataIdGet(chr, 0x26));
+        MotionRead(obj, FISHER_MOTION_STAND, HuCharDataIdGet(chr, 0x2A));
+        MotionRead(obj, FISHER_MOTION_TURN, HuCharDataIdGet(chr, 1));
+        MotionRead(obj, FISHER_MOTION_FACE_CAMERA, HuCharDataIdGet(chr, 0));
+        MotionRead(obj, FISHER_MOTION_WIN, HuCharDataIdGet(chr, 0x2F));
+        MotionRead(obj, FISHER_MOTION_LOSE, HuCharDataIdGet(chr, 0x36));
+        Hu3DMotionCopy(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_STAND]);
+        Hu3DMotionAttrChange(obj->model[FISHER_MODEL_BODY], 2, 2);
+        Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+        Hu3DModelHookSet(obj->model[FISHER_MODEL_LURE], obj->model[FISHER_MODEL_ROD], m201_lureNodeNames);
+        Hu3DModelAttrChange(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
+        Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
         omSetTra(obj, 0.0f, 100.0f, 900.0f);
         omSetRot(obj, 0.0f, 180.0f, 0.0f);
         Hu3DModelPosSet(obj->model[4], 0.0f, 100.0f, 900.0f);
@@ -260,11 +260,11 @@ void m201_InitPlayer(omObjData *obj, s32 player) {
         Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD_ANIM], obj->rot.x, obj->rot.y, obj->rot.z);
         obj->func = m201_UpdateFisher;
     } else {
-        obj->model[0] = func_8000B108_main(m201_fishModelFiles[chr] | 0x220000, 0x1A99);
-        func_8000B460_main(obj, 0, m201_fishModelFiles[chr] | 0x220000);
-        func_8000B460_main(obj, 1, 0x220014);
-        func_8001C5B4_main(obj->model[0], obj->motion[0]);
-        func_8001C814_main(obj->model[0], 2, 2);
+        obj->model[0] = ModelRead3(m201_fishModelFiles[chr] | 0x220000, 0x1A99);
+        MotionRead(obj, 0, m201_fishModelFiles[chr] | 0x220000);
+        MotionRead(obj, 1, 0x220014);
+        Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
         omSetSca(obj, 1.0f, 1.0f, 1.0f);
         omSetSca(obj, 1.5f, 1.5f, 1.5f);
         // Pick random positions until one is at least 405 units from every fish placed so far.
@@ -373,11 +373,11 @@ void m201_UpdateFisher(omObjData *obj) {
                     obj->work[0] = FISHER_WAIT;
                 } else {
                     obj->work[0] = FISHER_CAST;
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, 0);
-                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_CAST]);
-                    func_8001C5B4_main(obj->model[FISHER_MODEL_ROD_ANIM], obj->motion[FISHER_MOTION_ROD_CAST]);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, 0);
+                    Hu3DMotionCopy(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_CAST]);
+                    Hu3DMotionCopy(obj->model[FISHER_MODEL_ROD_ANIM], obj->motion[FISHER_MOTION_ROD_CAST]);
                     data->timer = 5;
                 }
             }
@@ -386,18 +386,18 @@ void m201_UpdateFisher(omObjData *obj) {
             if (--data->timer == 0) {
                 if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
                     obj->work[0] = FISHER_WAIT;
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
-                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
-                    func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DMotionCopy(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                    Hu3DMotionAttrChange(obj->model[FISHER_MODEL_BODY], 3, 3);
                 } else {
                     obj->work[0] = FISHER_FLYING;
-                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
-                    func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
-                    func_8001C92C_main(obj->model[FISHER_MODEL_BODY], 1.0f);
-                    func_8001C92C_main(obj->model[FISHER_MODEL_ROD_ANIM], 1.0f);
-                    func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
+                    Hu3DMotionCopy(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                    Hu3DMotionAttrChange(obj->model[FISHER_MODEL_BODY], 3, 3);
+                    Hu3DMotionSpeedSet(obj->model[FISHER_MODEL_BODY], 1.0f);
+                    Hu3DMotionSpeedSet(obj->model[FISHER_MODEL_ROD_ANIM], 1.0f);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
                     if (data->lure != NULL) {
                         omDelObj(data->lure);
                     }
@@ -443,7 +443,7 @@ void m201_UpdateFisher(omObjData *obj) {
         case FISHER_FLYING: // Lure in the air: wait for it to land.
             if (flags & SIGNAL_HIT) {
                 obj->unk10 &= ~SIGNAL_HIT;
-                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_REEL]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_REEL]].unk02, 0, 6, 2);
                 obj->work[0] = FISHER_REEL;
             }
             break;
@@ -452,22 +452,22 @@ void m201_UpdateFisher(omObjData *obj) {
             if (flags & SIGNAL_DONE) { // The lure is back at the rod.
                 obj->unk10 &= ~SIGNAL_DONE;
                 if (data->lure->work[1] == 1) { // Something was caught.
-                    func_80047E90_main((s32)lureWork->caughtFish, SIGNAL_DONE);
+                    omSetObjFlagBit((s32)lureWork->caughtFish, SIGNAL_DONE);
                     obj->work[0] = FISHER_LAND;
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, 0);
-                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_LAND]);
-                    func_8001C5B4_main(obj->model[FISHER_MODEL_ROD_ANIM], obj->motion[FISHER_MOTION_ROD_LAND]);
-                    func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, 0);
+                    Hu3DMotionCopy(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_LAND]);
+                    Hu3DMotionCopy(obj->model[FISHER_MODEL_ROD_ANIM], obj->motion[FISHER_MOTION_ROD_LAND]);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
                 } else {
                     obj->work[0] = FISHER_WAIT;
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
-                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
-                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
-                    func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
-                    func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DMotionCopy(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                    Hu3DMotionAttrChange(obj->model[FISHER_MODEL_BODY], 3, 3);
+                    Hu3DModelAttrChange(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
                     data->comTarget = NULL;
                 }
                 omDelObj(data->lure);
@@ -502,11 +502,11 @@ void m201_UpdateFisher(omObjData *obj) {
         case FISHER_LAND: // Landing a catch: wait for the animation to end.
             if (D_800CCF58_main[HmfModelData[obj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[obj->model[FISHER_MODEL_BODY]].unk40) {
                 obj->work[0] = FISHER_WAIT;
-                func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
-                func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
-                func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
-                func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
-                func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
+                Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
+                Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
+                Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+                Hu3DMotionCopy(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                Hu3DMotionAttrChange(obj->model[FISHER_MODEL_BODY], 3, 3);
                 data->comTarget = NULL;
             }
             break;
@@ -661,7 +661,7 @@ void m201_UpdateLure(omObjData *obj) {
                 pos.z = obj->trans.z;
                 rot.x = rot.y = rot.z = 0.0f;
                 m201_CreateEffect(NULL, EFFECT_SPLASH, &pos, &rot);
-                work->hitSound = func_8004AC98_main(0x300, work->fisherNo);
+                work->hitSound = HuAudFXPlayPlayerChecked(0x300, work->fisherNo);
                 HuAudFXStop(work->reelSound);
                 omVibrate(work->fisherNo, 2, 3, 10);
             }
@@ -669,7 +669,7 @@ void m201_UpdateLure(omObjData *obj) {
                 y = -210.0f;
                 work->isLifting = 0;
                 obj->work[0] = LURE_REELING;
-                func_80047E90_main((s32)m201_fisherObj, SIGNAL_HIT);
+                omSetObjFlagBit((s32)m201_fisherObj, SIGNAL_HIT);
                 work->slack = 0.0f;
                 work->reelSound = HuAudFXPlay(0x303);
             }
@@ -690,11 +690,11 @@ void m201_UpdateLure(omObjData *obj) {
                 fish = m201_FindFishOnLure(obj);
                 if (fish != NULL && obj->work[1] == 0) {
                     obj->work[1] = 1;
-                    func_80047E90_main((s32)fish, SIGNAL_HIT);
+                    omSetObjFlagBit((s32)fish, SIGNAL_HIT);
                     work->caughtFish = fish;
                     obj->trans.y = -140.0f;
                     data = fish->data;
-                    work->hitSound = func_8004AC98_main(0x301, work->fisherNo);
+                    work->hitSound = HuAudFXPlayPlayerChecked(0x301, work->fisherNo);
                     omVibrate(data->playerNo, 2, 2, 20);
                     omVibrate(work->fisherNo, 2, 2, 20);
                 }
@@ -717,12 +717,12 @@ void m201_UpdateLure(omObjData *obj) {
                     work->isLifting = 1;
                     if (work->liftSoundDone == 0 && work->caughtFish != NULL) {
                         work->liftSoundDone = 1;
-                        func_8004AC98_main(0x304, work->fisherNo);
+                        HuAudFXPlayPlayerChecked(0x304, work->fisherNo);
                     }
                     work->slack = 0.0f;
                     obj->rot.y = m201_fisherObj->rot.y;
                     if (work->distance < 0.0f) { // Fully reeled in: tell the fisher.
-                        func_80047E90_main((s32)m201_fisherObj, SIGNAL_DONE);
+                        omSetObjFlagBit((s32)m201_fisherObj, SIGNAL_DONE);
                         omSetTra(obj, work->rodTip.x, work->rodTip.y, work->rodTip.z);
                         HuAudFXStop(work->reelSound);
                     } else {
@@ -796,8 +796,8 @@ void m201_UpdateFish(omObjData *obj) {
         obj->work[0] = FISH_HOOKED;
         data->comTimer = 0;
         data->comButton = 0;
-        func_8001C5B4_main(obj->model[0], obj->motion[1]);
-        func_8001C814_main(obj->model[0], 2, 2);
+        Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
     }
     switch (obj->work[0]) {
         case FISH_SWIM: // Swimming: turn up to 4 degrees per frame. A starts a dash.
@@ -843,7 +843,7 @@ void m201_UpdateFish(omObjData *obj) {
                 rot.x = rot.z = 0.0f;
                 rot.y = obj->rot.y + 180.0f;
                 m201_CreateEffect(obj, EFFECT_DASH_TRAIL, &pos, &rot);
-                func_8004ACE0_main(0x306, data->playerNo);
+                CharFXPlayPlayer(0x306, data->playerNo);
             }
             data->framesSincePress = 1000;
             break;
@@ -1178,7 +1178,7 @@ void m201_ExecIntro(omObjData *obj) {
         case 3:
             m201_cameraObj->work[1] = 1;
             if (m201_cameraObj->work[0] == 0) {
-                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_IDLE]].unk02, 0, 30, 3);
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_IDLE]].unk02, 0, 30, 3);
                 omDelObj(m201_cameraObj);
                 m201_cameraObj = NULL;
                 omDelObj(m201_introObj);
@@ -1202,21 +1202,21 @@ void m201_ExecFisherWin(omObjData *obj) {
             }
             break;
         case 1: // Hide the rod and lure behind a burst of particles.
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD_ANIM], MODEL_ATTACHED, 0);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_HIDDEN, MODEL_HIDDEN);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_ROD_ANIM], MODEL_ATTACHED, 0);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_HIDDEN, MODEL_HIDDEN);
             for (i = 0; i < 6; i++) {
                 pos.y = 240.0f - i * 17.0f;
                 pos.x = sindf(m201_fisherObj->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - i * 17.0f) + m201_fisherObj->trans.x;
                 pos.z = cosdf(m201_fisherObj->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - i * 17.0f) + m201_fisherObj->trans.z;
-                effect = func_8000CED8_main(0x85, 0x2A9);
-                func_8000CFA4_main(effect, pos.x, pos.y, pos.z);
-                func_8000CFD8_main(effect, 0x10);
+                effect = HuParticleEmitterCreate(0x85, 0x2A9);
+                HuParticleEmitterPosSet(effect, pos.x, pos.y, pos.z);
+                HuParticleEmitterTimerSet(effect, 0x10);
             }
             obj->work[1] = 2;
-            func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].unk02, 0, 6, 2);
+            Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].unk02, 0, 6, 2);
             break;
         case 2: // Turn the fisher to face the camera.
             m201_fisherTurn = -m201_fisherObj->rot.y;
@@ -1244,7 +1244,7 @@ void m201_ExecFisherWin(omObjData *obj) {
             }
             if (fabs(m201_fisherObj->rot.y) < 0.0001f) {
                 m201_fisherObj->rot.y = 0.0f;
-                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_FACE_CAMERA]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_FACE_CAMERA]].unk02, 0, 6, 2);
                 obj->work[1] = 3;
             }
             break;
@@ -1257,9 +1257,9 @@ void m201_ExecFisherWin(omObjData *obj) {
         case 4: // Play the winning animation and record the winner.
             if (m201_cameraObj->work[0] == 0) {
                 data = m201_fisherObj->data;
-                func_80017954_main(m201_fisherObj->model[FISHER_MODEL_BODY], 2, GwPlayer[data->playerNo].chr, m201_fisherObj->model[5]);
-                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_WIN]].unk02, 0, 8, 0);
-                func_80045ED0_main(D_800A178C_main[GwPlayer[data->playerNo].chr][0] | 0x2F);
+                HuCharTexAnimStart(m201_fisherObj->model[FISHER_MODEL_BODY], 2, GwPlayer[data->playerNo].chr, m201_fisherObj->model[5]);
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_WIN]].unk02, 0, 8, 0);
+                CharVoicePlay(D_800A178C_main[GwPlayer[data->playerNo].chr][0] | 0x2F);
                 omDelObj(m201_cameraObj);
                 m201_winners[0] = data->playerNo;
                 obj->work[0] = 1;
@@ -1359,11 +1359,11 @@ void m201_ExecFishWin(omObjData *obj) {
             }
             break;
         case 4: // Hide the rod and lure behind a burst of particles.
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD_ANIM], MODEL_ATTACHED, 0);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
-            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_HIDDEN, MODEL_HIDDEN);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_ROD_ANIM], MODEL_ATTACHED, 0);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+            Hu3DModelAttrChange(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_HIDDEN, MODEL_HIDDEN);
             for (i = 0; i < 6; i++) {
                 f = i * 17.0f;
                 pos.y = 240.0f - f;
@@ -1371,12 +1371,12 @@ void m201_ExecFishWin(omObjData *obj) {
                         m201_fisherObj->trans.x;
                 pos.z = cosdf(m201_fisherObj->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - f) +
                         m201_fisherObj->trans.z;
-                id = func_8000CED8_main(0x85, 0x2A9);
-                func_8000CFA4_main(id, pos.x, pos.y, pos.z);
-                func_8000CFD8_main(id, 0x10);
+                id = HuParticleEmitterCreate(0x85, 0x2A9);
+                HuParticleEmitterPosSet(id, pos.x, pos.y, pos.z);
+                HuParticleEmitterTimerSet(id, 0x10);
             }
             obj->work[1] = 5;
-            func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY],
+            Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY],
                                HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].unk02, 0, 6, 2);
             break;
         case 5: // Turn the fisher to face the camera.
@@ -1405,7 +1405,7 @@ void m201_ExecFishWin(omObjData *obj) {
             }
             if (fabs(m201_fisherObj->rot.y) < 0.0001f) {
                 HuAudFXPlay(GwPlayer[data->playerNo].chr + 0x287);
-                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY],
+                Hu3DMotionShiftSet(m201_fisherObj->model[FISHER_MODEL_BODY],
                                    HmfModelData[m201_fisherObj->motion[FISHER_MOTION_LOSE]].unk02, 0, 6, 0);
                 obj->work[1] = 6;
             }
@@ -1425,7 +1425,7 @@ void m201_ExecFishWin(omObjData *obj) {
                     {
                         data->jumpSpeedY = 60.0f;
                         data->jumpSplashDone = 0;
-                        func_8004ACE0_main(0x28F, data->playerNo);
+                        CharFXPlayPlayer(0x28F, data->playerNo);
                         fish->func = m201_UpdateVictoryJump;
                         fish->work[0] = FISH_JUMP_TURN;
                         if (fish->trans.x < min[0]) {
@@ -1485,9 +1485,9 @@ void m201_InitEffects(void) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < EFFECT_COUNT; j++) {
-            m201_effectModels[i][j] = func_8000B108_main(m201_effectFiles[i], 0x1A9D);
+            m201_effectModels[i][j] = ModelRead3(m201_effectFiles[i], 0x1A9D);
             if (i == 0) {
-                func_8001C2FC_main(m201_effectModels[0][j], 0x20000000, 0x20000000);
+                Hu3DModelObjAllAttrChange(m201_effectModels[0][j], 0x20000000, 0x20000000);
             }
             m201_effectObjs[j] = 0;
         }
@@ -1512,9 +1512,9 @@ void m201_CreateEffect(omObjData *parent, u16 type, Vec *ofs, Vec *rot) {
     m201_effectObjs[i]->data = HuMemAllocTag(sizeof(M201EffectWork), 0x7918);
     work = m201_effectObjs[i]->data;
     m201_effectObjs[i]->work[0] = i;
-    func_8001C258_main(m201_effectModels[type][i], MODEL_HIDDEN, 0);
+    Hu3DModelAttrChange(m201_effectModels[type][i], MODEL_HIDDEN, 0);
     m201_effectObjs[i]->model[0] = m201_effectModels[type][i];
-    func_8001C6A8_main(m201_effectObjs[i]->model[0], 0.0f);
+    Hu3DMotionTimeSet(m201_effectObjs[i]->model[0], 0.0f);
     work->parent = parent;
     work->offset = *ofs;
     work->rot = *rot;
@@ -1536,7 +1536,7 @@ void m201_UpdateSplash(omObjData *obj) {
         omSetTra(obj, work->parent->trans.x + work->offset.x, work->parent->trans.y + work->offset.y, work->parent->trans.z + work->offset.z);
     }
     if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-        func_8001C258_main(obj->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
+        Hu3DModelAttrChange(obj->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
         m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);
     }
@@ -1553,7 +1553,7 @@ void m201_UpdateDashTrail(omObjData *obj) {
     }
     model = obj->model[0];
     if (HmfModelData[model].unk40 >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
-        func_8001C258_main(model, MODEL_HIDDEN, MODEL_HIDDEN);
+        Hu3DModelAttrChange(model, MODEL_HIDDEN, MODEL_HIDDEN);
         m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);
     }
@@ -1717,7 +1717,7 @@ void m201_UpdateLureVolume(omObjData *obj, f32 base) {
         vol = 127.0f;
     }
     if (work->hitSound >= 0) {
-        func_8004AAD0_main(work->hitSound, (s8)vol);
+        HuAudFXVolSet(work->hitSound, (s8)vol);
     }
 }
 

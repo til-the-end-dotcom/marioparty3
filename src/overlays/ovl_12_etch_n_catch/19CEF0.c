@@ -91,7 +91,7 @@ extern omObjData *D_8010C860_etch_n_catch[];
 extern f32 D_800EB740_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern MinigameSetupInfo D_801113B0_etch_n_catch;
-void func_80021BE0_main(void *, s32);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1490_minigame(u16);
 void func_800E1804_minigame(void);
 void func_80105D5C_etch_n_catch(void);
@@ -114,10 +114,10 @@ void func_801059A0_etch_n_catch(void) {
     s32 i;
 
     Hu3DAnimInit(32);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
-    func_800142A0_main(0x40);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    HmfSprInit(0x40);
     omInitObjMan(32, 0);
-    func_8004A208_main();
+    omSysObjInit();
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
@@ -174,8 +174,8 @@ void func_80105D5C_etch_n_catch(void) {
     s32 cam;
     HuCamera *camera;
 
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(cam, 27.211f, 80.0f, 8000.0f);
@@ -199,7 +199,7 @@ extern s8 D_8010C6AC_etch_n_catch;
 extern u8 D_8010C6AD_etch_n_catch;
 extern s32 D_8010C6D4_etch_n_catch;
 extern s8 D_8010C6D8_etch_n_catch;
-void func_8004AD70_main(void);
+void HuAudFXStopAll(void);
 void func_800E1840_minigame(void);
 u16 func_800E6E9C_minigame(void);
 void func_800E6F0C_minigame(s32);
@@ -209,15 +209,15 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
     s8 i;
     s32 voice;
 
-    if (func_80049F98_main() + D_800D6A90_main != 0) {
+    if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     if (D_8010C6D8_etch_n_catch == 0 && D_800D530C_main == 1) {
-        func_8004AD70_main();
+        HuAudFXStopAll();
         if (!(D_800A1906_main & 4)) {
             HuAudSeqFadeOut(30);
         } else {
-            func_8004A950_main();
+            HuAudSeqStop();
         }
         func_800E6F0C_minigame(5);
         D_8010C6D8_etch_n_catch = 1;
@@ -293,8 +293,8 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
                                     voice = 9;
                                     break;
                             }
-                            func_8004AD70_main();
-                            func_80045ED0_main((voice << 16) | 0x2F);
+                            HuAudFXStopAll();
+                            CharVoicePlay((voice << 16) | 0x2F);
                         } else {
                             func_800E5690_minigame(D_800EC598_minigame[i], 14);
                         }
@@ -384,7 +384,7 @@ extern u8 D_8010C830_etch_n_catch;
 extern s16 D_80111390_etch_n_catch[][3];
 void func_80106A64_etch_n_catch(omObjData *obj);
 void func_80108B20_etch_n_catch(EtchNCatchWork *arg0);
-s16 func_8000B0D4_main(s32, s32);
+s16 ModelRead2(s32, s32);
 void func_800E149C_minigame(omObjData *, s32, s32);
 
 void func_80106334_etch_n_catch(omObjData *obj) {
@@ -482,29 +482,29 @@ void func_80106334_etch_n_catch(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x - s, 0.0f, obj->trans.z - c);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
     if (pad->color == 8) {
-        obj->model[2] = func_8000B108_main(0x330000, 0xAB9);
+        obj->model[2] = ModelRead3(0x330000, 0xAB9);
     } else {
-        obj->model[2] = func_8000B108_main(0x330001, 0xAB9);
+        obj->model[2] = ModelRead3(0x330001, 0xAB9);
     }
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_8001C814_main(obj->model[2], 2, 1);
-    obj->model[3] = func_8000B108_main(3, 0x89D);
-    obj->model[4] = func_8000B108_main(4, 0x89D);
+    Hu3DMotionAttrChange(obj->model[2], 2, 1);
+    obj->model[3] = ModelRead3(3, 0x89D);
+    obj->model[4] = ModelRead3(4, 0x89D);
     for (i = 0; i < 3; i++) {
         if (i == 0 && data->player == 0) {
-            D_80111390_etch_n_catch[0][0] = func_8000B0D4_main(0x330006, 0x28D);
+            D_80111390_etch_n_catch[0][0] = ModelRead2(0x330006, 0x28D);
         } else {
             D_80111390_etch_n_catch[data->player][i] = Hu3DModelLink(D_80111390_etch_n_catch[0][0]);
         }
-        func_8001C814_main(D_80111390_etch_n_catch[data->player][i], 2, 2);
-        func_8001FA68_main(D_80111390_etch_n_catch[data->player][i]);
+        Hu3DMotionAttrChange(D_80111390_etch_n_catch[data->player][i], 2, 2);
+        Hu3DModelColorChangeInit(D_80111390_etch_n_catch[data->player][i]);
     }
     func_800E1328_minigame(obj, 46.875f);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0x47), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 0x48), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x26, func_80017BB8_main(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0x47), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 0x48), 1, 0);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
+    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0), 1, 0);
     func_800E5690_minigame(obj, 0);
     D_8010C6D9_etch_n_catch++;
 }
@@ -541,8 +541,8 @@ s32 func_8010B154_etch_n_catch(s16, s16);
 Vec2f *func_8010C574_etch_n_catch(Vec2f *out, s32 x0, s32 y0, s32 x1, s32 y1);
 void func_8010C628_etch_n_catch(omObjData *obj, f32 scale);
 #define ETCH_ABS_LT2(a, b) (((a) - (b) >= 0 ? (a) - (b) : (b) - (a)) < 2)
-void func_80012B14_main(s32, Vec *, f32 *);
-void func_8004AE00_main(s16, s16);
+void Hu3DCam3DToViewport(s32, Vec *, f32 *);
+void HuAudFXPanSet(s16, s16);
 
 void func_80106A64_etch_n_catch(omObjData *obj) {
     EtchNode *nodes[32];
@@ -568,7 +568,7 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     f32 fs;
     f32 fc;
 
-    if (func_80049F98_main() + D_800D6A90_main != 0) {
+    if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     if (func_800E6E8C_minigame() == 5) {
@@ -655,9 +655,9 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[2], obj->rot.x, w->rot, obj->rot.z);
     if (func_800E4A90_minigame(obj) == 2) {
-        func_8001C814_main(obj->model[2], 2, 1);
+        Hu3DMotionAttrChange(obj->model[2], 2, 1);
     } else {
-        func_8001C814_main(obj->model[2], 2, 2);
+        Hu3DMotionAttrChange(obj->model[2], 2, 2);
     }
     switch (func_800E6E8C_minigame()) {
         case 0:
@@ -667,7 +667,7 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
             return;
         case 3:
             if (func_800E6E9C_minigame() == 0) {
-                func_8001C258_main(obj->model[2], 4, 4);
+                Hu3DModelAttrChange(obj->model[2], 4, 4);
                 func_800E5690_minigame(obj, 0x26);
             }
             w->rot = func_8010C4F8_etch_n_catch(w->rot);
@@ -689,7 +689,7 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     pos.x = obj->trans.x;
     pos.y = obj->trans.y;
     pos.z = obj->trans.z;
-    func_80012B14_main(0, &pos, screen);
+    Hu3DCam3DToViewport(0, &pos, screen);
     if (D_8010C838_etch_n_catch->px != D_8010C838_etch_n_catch->x || D_8010C838_etch_n_catch->py != D_8010C838_etch_n_catch->y) {
         D_8010C838_etch_n_catch->px = D_8010C838_etch_n_catch->x;
         D_8010C838_etch_n_catch->py = D_8010C838_etch_n_catch->y;
@@ -698,11 +698,11 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     D_8010C838_etch_n_catch->y = screen[1];
     if (func_800E6E8C_minigame() == 2) {
         if (D_8010C838_etch_n_catch->sfxOn == 0 && (w->flags & 4) && HmfModelData[obj->model[0]].unk40 == 0.0f) {
-            D_8010C838_etch_n_catch->sfx = func_8004ACE0_main(0x37F, w->player);
+            D_8010C838_etch_n_catch->sfx = CharFXPlayPlayer(0x37F, w->player);
             if (D_8010C838_etch_n_catch->color == 8) {
-                func_8004AE00_main(D_8010C838_etch_n_catch->sfx, 0x20);
+                HuAudFXPanSet(D_8010C838_etch_n_catch->sfx, 0x20);
             } else {
-                func_8004AE00_main(D_8010C838_etch_n_catch->sfx, 0x5F);
+                HuAudFXPanSet(D_8010C838_etch_n_catch->sfx, 0x5F);
             }
             D_8010C838_etch_n_catch->sfxOn = 1;
         } else if (D_8010C838_etch_n_catch->sfxOn == 1 && w->speed == D_800EB770_minigame) {
@@ -864,7 +864,7 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
                             func_801097B4_etch_n_catch(node);
                         }
                     } else {
-                        func_8001C258_main(node->model, 4, 4);
+                        Hu3DModelAttrChange(node->model, 4, 4);
                         func_80108BCC_etch_n_catch(&D_8010C838_etch_n_catch->head, node);
                     }
                 }
@@ -1446,11 +1446,11 @@ void func_801097B4_etch_n_catch(EtchNode *node) {
         Hu3DModelPosSet(node->model, node->pos.x, node->pos.y, node->pos.z);
         node->pos.y += 5.0f;
         if (node->unk2C >= 15) {
-            func_8001C258_main(node->model, 4, 4);
+            Hu3DModelAttrChange(node->model, 4, 4);
             D_8010C6E8_etch_n_catch[(u8)node->player][node->slot] = 0;
         } else {
-            func_8001F9E4_main(node->model, ~(node->unk2C * 16));
-            func_8001C258_main(node->model, 4, 0);
+            Hu3DModelTPLvlSet(node->model, ~(node->unk2C * 16));
+            Hu3DModelAttrChange(node->model, 4, 0);
         }
     }
 }
@@ -1475,9 +1475,9 @@ typedef struct EtchFishWork {
     /* 0x1b4 */ f32 splashDist;
 } EtchFishWork;
 void func_80109EB8_etch_n_catch(omObjData *);
-void func_8000BBFC_main(u16, s32);
-void func_8000BC48_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
+void espTPLvlSet(u16, s32);
+void espAttrSet(u16, s32);
+void espScaleSet(u16, f32, f32);
 extern s8 D_8010C6A0_etch_n_catch;
 extern s16 D_8010C83C_etch_n_catch;
 extern s16 D_8010C83E_etch_n_catch;
@@ -1489,11 +1489,11 @@ void func_80109A54_etch_n_catch(omObjData *obj) {
     s32 i;
 
     if (D_8010C6A0_etch_n_catch == 0) {
-        D_8010C83C_etch_n_catch = obj->model[0] = func_8000B108_main(file, 0x8BD);
+        D_8010C83C_etch_n_catch = obj->model[0] = ModelRead3(file, 0x8BD);
     } else {
         obj->model[0] = Hu3DModelLink(D_8010C83C_etch_n_catch);
     }
-    func_8001C258_main(obj->model[0], 4, 0);
+    Hu3DModelAttrChange(obj->model[0], 4, 0);
     obj->data = HuMemAllocTag(sizeof(EtchFishWork), 0x7918);
     memset(obj->data, 0, sizeof(EtchFishWork));
     work = obj->data;
@@ -1502,9 +1502,9 @@ void func_80109A54_etch_n_catch(omObjData *obj) {
     work->unk5B = 0;
     work->sprite = D_8010C6A0_etch_n_catch % 2;
     work->unk168 = 0.0f;
-    func_8000B460_main(obj, 2, file | 8);
-    func_8000B460_main(obj, 3, file);
-    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+    MotionRead(obj, 2, file | 8);
+    MotionRead(obj, 3, file);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
     switch (work->sprite) {
         case 0:
             obj->trans.x = D_8010C6B0_etch_n_catch[0].x;
@@ -1524,19 +1524,19 @@ void func_80109A54_etch_n_catch(omObjData *obj) {
     work->angle = work->baseAngle = 0.0f;
     work->swingDir = 0;
     if (D_8010C6A0_etch_n_catch == 0) {
-        D_8010C83E_etch_n_catch = obj->model[6] = func_8000B108_main(9, 0x8BD);
+        D_8010C83E_etch_n_catch = obj->model[6] = ModelRead3(9, 0x8BD);
     } else {
         obj->model[6] = Hu3DModelLink(D_8010C83E_etch_n_catch);
     }
     Hu3DModelPosSet(obj->model[6], obj->trans.x, 0.0f, obj->trans.z);
     for (i = 0; i < 5; i++) {
         if (i == 0) {
-            obj->model[1] = func_8000B108_main(0x330006, 0x8AD);
+            obj->model[1] = ModelRead3(0x330006, 0x8AD);
         } else {
             obj->model[i + 1] = Hu3DModelLink(obj->model[1]);
         }
-        func_8001C814_main(obj->model[i + 1], 2, 2);
-        func_8001FA68_main(obj->model[i + 1]);
+        Hu3DMotionAttrChange(obj->model[i + 1], 2, 2);
+        Hu3DModelColorChangeInit(obj->model[i + 1]);
         work->splashDist = 0.0f;
         work->splash[i].y = 1.0f;
     }
@@ -1550,12 +1550,12 @@ void func_80109A54_etch_n_catch(omObjData *obj) {
     work->splash[3].z = 0.5f;
     work->splash[4].x = -0.8660254f;
     work->splash[4].z = -0.5f;
-    D_801113E8_etch_n_catch[work->sprite] = InitEspriteSlot(func_8000B838_main(0x330005), 0, 1);
-    func_8000BC48_main(D_801113E8_etch_n_catch[work->sprite], 0x5000);
-    func_8000BBD4_main(D_801113E8_etch_n_catch[work->sprite], 0, 0);
-    func_8000BE5C_main(D_801113E8_etch_n_catch[work->sprite], 0.5f, 0.5f);
-    func_8000BBFC_main(D_801113E8_etch_n_catch[work->sprite], 0xCC);
-    func_8000BB94_main(D_801113E8_etch_n_catch[work->sprite]);
+    D_801113E8_etch_n_catch[work->sprite] = InitEspriteSlot(espFileLoad(0x330005), 0, 1);
+    espAttrSet(D_801113E8_etch_n_catch[work->sprite], 0x5000);
+    espPosSet(D_801113E8_etch_n_catch[work->sprite], 0, 0);
+    espScaleSet(D_801113E8_etch_n_catch[work->sprite], 0.5f, 0.5f);
+    espTPLvlSet(D_801113E8_etch_n_catch[work->sprite], 0xCC);
+    espDispOff(D_801113E8_etch_n_catch[work->sprite]);
     obj->func = func_80109EB8_etch_n_catch;
     D_8010C6A0_etch_n_catch++;
 }
@@ -1578,10 +1578,10 @@ extern s8 D_8010C6AC_etch_n_catch;
 extern u8 D_8010C6AD_etch_n_catch;
 extern u8 D_8010C6F8_etch_n_catch[];
 extern D_800CCF58_main_Struct *D_800CCF58_main;
-void func_80012B14_main(s32, Vec *, f32 *);
-void func_8004AE00_main(s16, s16);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000BF00_main(u16, f32);
+void Hu3DCam3DToViewport(s32, Vec *, f32 *);
+void HuAudFXPanSet(s16, s16);
+void espScaleSet(u16, f32, f32);
+void espZRotSet(u16, f32);
 void func_8010AB7C_etch_n_catch(omObjData *obj);
 void func_8010AD6C_etch_n_catch(EtchFishWork *work);
 void func_8010AEE4_etch_n_catch(EtchFishWork *work);
@@ -1600,7 +1600,7 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
     pos.x = obj->trans.x;
     pos.y = 0.0f;
     pos.z = obj->trans.z;
-    func_80012B14_main(0, &pos, screen);
+    Hu3DCam3DToViewport(0, &pos, screen);
     D_8010C850_etch_n_catch[w->sprite].x = screen[0] / 2.0f;
     D_8010C850_etch_n_catch[w->sprite].y = screen[1] / 2.0f;
     switch (obj->work[0]) {
@@ -1611,17 +1611,17 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
             pos.x = obj->trans.x;
             pos.y = 0.0f;
             pos.z = obj->trans.z;
-            func_80012B14_main(0, &pos, screen);
-            func_8000BBD4_main(D_801113E8_etch_n_catch[w->sprite], screen[0], screen[1]);
+            Hu3DCam3DToViewport(0, &pos, screen);
+            espPosSet(D_801113E8_etch_n_catch[w->sprite], screen[0], screen[1]);
             w->scale = 0.5f;
-            func_8000BE5C_main(D_801113E8_etch_n_catch[w->sprite], 0.5f, 0.5f);
+            espScaleSet(D_801113E8_etch_n_catch[w->sprite], 0.5f, 0.5f);
             w->angle = w->baseAngle = 0.0f;
-            func_8000BF00_main(D_801113E8_etch_n_catch[w->sprite], 0.0f);
-            func_8000BB54_main(D_801113E8_etch_n_catch[w->sprite]);
-            func_8001C258_main(obj->model[0], 4, 4);
-            func_8001C258_main(obj->model[6], 4, 4);
+            espZRotSet(D_801113E8_etch_n_catch[w->sprite], 0.0f);
+            espDispOn(D_801113E8_etch_n_catch[w->sprite]);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[6], 4, 4);
             for (i = 0; i < 5; i++) {
-                func_8001C258_main(obj->model[i + 1], 4, 4);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
             w->timer = 0;
             obj->work[0] = 1;
@@ -1633,22 +1633,22 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
             Hu3DModelPosSet(obj->model[6], obj->trans.x, 0.0f, obj->trans.z);
             if (D_8010C6F8_etch_n_catch[w->sprite] == 0) {
                 if (w->sprite == 0) {
-                    func_8004AE00_main(HuAudFXPlay(0x37D), 0x20);
+                    HuAudFXPanSet(HuAudFXPlay(0x37D), 0x20);
                 } else {
-                    func_8004AE00_main(HuAudFXPlay(0x37E), 0x5F);
+                    HuAudFXPanSet(HuAudFXPlay(0x37E), 0x5F);
                 }
                 w->scale = 1.0f;
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
-                func_8001C6A8_main(obj->model[0], 0.0f);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 w->timer = 0;
                 w->splashDist = 0;
                 D_8010C6F8_etch_n_catch[w->sprite] = 1;
             } else {
-                func_8000BB94_main(D_801113E8_etch_n_catch[w->sprite]);
-                func_8001C258_main(obj->model[0], 4, 0);
-                func_8001C258_main(obj->model[6], 4, 0);
+                espDispOff(D_801113E8_etch_n_catch[w->sprite]);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[6], 4, 0);
                 for (i = 0; i < 5; i++) {
-                    func_8001C6A8_main(obj->model[i + 1], 0.0f);
+                    Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
                 }
                 func_8010AB7C_etch_n_catch(obj);
                 if (w->sprite == 0) {
@@ -1666,11 +1666,11 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
                 func_8010AB7C_etch_n_catch(obj);
             } else {
                 for (i = 0; i < 5; i++) {
-                    func_8001C258_main(obj->model[i + 1], 4, 4);
+                    Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
                 }
             }
             if (w->timer >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f - 2.0f) {
-                func_8001C814_main(obj->model[0], 2, 1);
+                Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 obj->work[0] = 8;
                 w->timer = 0;
             } else {
@@ -1683,14 +1683,14 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
             w->unk168 += 2.0f;
             obj->trans.y += w->unk168 + 5.0f;
             for (i = 0; i < 5; i++) {
-                func_8001C258_main(obj->model[i + 1], 4, 4);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
             obj->work[0] = 9;
             D_8010C860_etch_n_catch[w->sprite]->work[0] = 0;
             break;
         case 9:
             for (i = 0; i < 5; i++) {
-                func_8001C258_main(obj->model[i + 1], 4, 4);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
             w->timer++;
             obj->trans.y += w->unk168 + 5.0f;
@@ -1709,8 +1709,8 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
             Hu3DModelScaleSet(obj->model[6], w->scale, w->scale, w->scale);
             break;
         case 10:
-            func_8001C258_main(obj->model[0], 4, 4);
-            func_8001C258_main(obj->model[6], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[6], 4, 4);
             w->scale = 1.0f;
             Hu3DModelScaleSet(obj->model[6], 1.0f, 1.0f, 1.0f);
             break;
@@ -1735,7 +1735,7 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
                     if (w->timer > 16) {
                         w->timer = 0;
                         w->scale = 0.5f;
-                        func_8000BE5C_main(D_801113E8_etch_n_catch[w->sprite], 0.5f, 0.5f);
+                        espScaleSet(D_801113E8_etch_n_catch[w->sprite], 0.5f, 0.5f);
                         obj->work[0] = 3;
                     } else {
                         w->timer++;
@@ -1775,8 +1775,8 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
                     pos.x = obj->trans.x;
                     pos.y = 0.0f;
                     pos.z = obj->trans.z;
-                    func_80012B14_main(0, &pos, screen);
-                    func_8000BBD4_main(D_801113E8_etch_n_catch[w->sprite], screen[0], screen[1]);
+                    Hu3DCam3DToViewport(0, &pos, screen);
+                    espPosSet(D_801113E8_etch_n_catch[w->sprite], screen[0], screen[1]);
                     D_8010C850_etch_n_catch[w->sprite].x = screen[0] / 2.0f;
                     D_8010C850_etch_n_catch[w->sprite].y = screen[1] / 2.0f;
                     if (w->timer % 10 == 0) {
@@ -1811,9 +1811,9 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
     }
 }
 
-void func_8000BF00_main(u16, f32);
+void espZRotSet(u16, f32);
 
-void func_8001F9E4_main(s16, u8);
+void Hu3DModelTPLvlSet(s16, u8);
 
 void func_8010AB7C_etch_n_catch(omObjData *obj) {
     EtchFishWork *work = obj->data;
@@ -1822,10 +1822,10 @@ void func_8010AB7C_etch_n_catch(omObjData *obj) {
     work->splashDist += 7.0f;
     for (i = 0; i < 5; i++) {
         Hu3DModelPosSet(obj->model[i + 1], work->splash[i].x * work->splashDist * 1.5f + obj->trans.x, work->splash[i].y * work->splashDist + obj->trans.y, work->splash[i].z * work->splashDist * 1.5f + obj->trans.z);
-        func_8001F9E4_main(obj->model[i + 1], 255.0f - work->splashDist * 8.0f);
+        Hu3DModelTPLvlSet(obj->model[i + 1], 255.0f - work->splashDist * 8.0f);
         Hu3DModelScaleSet(obj->model[i + 1], 3.0f, 3.0f, 3.0f);
         Hu3DModelRotSet(obj->model[i + 1], 0.0f, 90.0f, 0.0f);
-        func_8001C258_main(obj->model[i + 1], 4, 0);
+        Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
     }
 }
 
@@ -1845,10 +1845,10 @@ void func_8010AD6C_etch_n_catch(EtchFishWork *work) {
             work->swingDir = 0;
         }
     }
-    func_8000BF00_main(D_801113E8_etch_n_catch[work->sprite], work->angle);
+    espZRotSet(D_801113E8_etch_n_catch[work->sprite], work->angle);
 }
 
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
 void func_8010AEE4_etch_n_catch(EtchFishWork *work) {
     if (work->timer < 16) {
@@ -1860,7 +1860,7 @@ void func_8010AEE4_etch_n_catch(EtchFishWork *work) {
     } else {
         work->scale += 0.01;
     }
-    func_8000BE5C_main(D_801113E8_etch_n_catch[work->sprite], work->scale, work->scale);
+    espScaleSet(D_801113E8_etch_n_catch[work->sprite], work->scale, work->scale);
 }
 
 void func_8010AFB8_etch_n_catch(EtchFishWork *work) {
@@ -1878,7 +1878,7 @@ void func_8010AFB8_etch_n_catch(EtchFishWork *work) {
         work->angle += diff;
     }
     work->angle = func_8010C4F8_etch_n_catch(work->angle);
-    func_8000BF00_main(D_801113E8_etch_n_catch[work->sprite], work->angle);
+    espZRotSet(D_801113E8_etch_n_catch[work->sprite], work->angle);
 }
 
 s32 func_8010B154_etch_n_catch(s16 x, s16 y) {
@@ -1927,10 +1927,10 @@ void func_8010B24C_etch_n_catch(omObjData *obj) {
     }
     obj->trans.y = 800.0f;
     obj->trans.z = D_8010C6B0_etch_n_catch[0].z;
-    obj->model[0] = func_8000B108_main(0x330002, 0x8B9);
+    obj->model[0] = ModelRead3(0x330002, 0x8B9);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    obj->model[1] = func_8000B108_main(0x330008, 0x89D);
-    obj->model[2] = func_8000B108_main(9, 0x8B9);
+    obj->model[1] = ModelRead3(0x330008, 0x89D);
+    obj->model[2] = ModelRead3(9, 0x8B9);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[2], 0.0f, 0.0f, 0.0f);
     obj->func = func_8010B3B4_etch_n_catch;
@@ -2009,21 +2009,21 @@ void func_8010B3B4_etch_n_catch(omObjData *obj) {
                 } else if (data->speed == 50.0f) {
                     if (data->side == 0) {
                         id = HuAudFXPlay(0x37B);
-                        func_8004AE00_main(id, 0x20);
+                        HuAudFXPanSet(id, 0x20);
                         if (D_8010C6AC_etch_n_catch == 0) {
-                            func_8004AAD0_main(id, 0x66);
+                            HuAudFXVolSet(id, 0x66);
                         } else {
-                            func_8004AAD0_main(id, 0x7F);
+                            HuAudFXVolSet(id, 0x7F);
                         }
                     } else {
-                        func_8004AE00_main(HuAudFXPlay(0x37C), 0x5F);
+                        HuAudFXPanSet(HuAudFXPlay(0x37C), 0x5F);
                     }
                 }
             }
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
             Hu3DModelPosSet(obj->model[2], obj->trans.x, 0.0f, obj->trans.z);
             Hu3DModelScaleSet(obj->model[2], data->scale, data->scale, data->scale);
-            func_8001C258_main(obj->model[2], 4, 0);
+            Hu3DModelAttrChange(obj->model[2], 4, 0);
             break;
         case 1:
             if (D_8010C858_etch_n_catch[data->side]->work[0] == 10) {
@@ -2071,7 +2071,7 @@ void func_8010B3B4_etch_n_catch(omObjData *obj) {
             break;
         case 3:
             data->scale = 1.0f;
-            func_8001C258_main(obj->model[2], 4, 4);
+            Hu3DModelAttrChange(obj->model[2], 4, 4);
             break;
     }
 }
@@ -2081,30 +2081,30 @@ void func_8010BBE4_etch_n_catch(omObjData *obj) {
     s16 file;
     s16 i;
 
-    file = func_8000B838_main(0x21002A);
+    file = espFileLoad(0x21002A);
     for (i = 0; i < 2; i++) {
-        func_8000BBD4_main(InitEspriteSlot(file, 0, 1), pos[i][0], pos[i][1]);
+        espPosSet(InitEspriteSlot(file, 0, 1), pos[i][0], pos[i][1]);
     }
-    file = func_8000B838_main(0x21001B);
+    file = espFileLoad(0x21001B);
     for (i = 0; i < 2; i++) {
-        func_8000BBD4_main(InitEspriteSlot(file, 0, 1), pos[i][0] + 16, pos[i][1]);
+        espPosSet(InitEspriteSlot(file, 0, 1), pos[i][0] + 16, pos[i][1]);
     }
-    file = func_8000B838_main(0x31);
+    file = espFileLoad(0x31);
     for (i = 0; i < 2; i++) {
         D_801113A8_etch_n_catch[i] = InitEspriteSlot(file, 0, 1);
-        func_8000BBD4_main(D_801113A8_etch_n_catch[i], D_8010C6A4_etch_n_catch[i][0], D_8010C6A4_etch_n_catch[i][1]);
+        espPosSet(D_801113A8_etch_n_catch[i], D_8010C6A4_etch_n_catch[i][0], D_8010C6A4_etch_n_catch[i][1]);
     }
     obj->func = (void *)func_8010BD98_etch_n_catch;
 }
 
 extern u16 D_801113A8_etch_n_catch[2];
-void func_8000BD50_main(u16, s8);
+void espImageSet(u16, s8);
 
 void func_8010BD98_etch_n_catch(void) {
-    func_8000BD50_main(D_801113A8_etch_n_catch[0], (s8)D_8010C6AC_etch_n_catch % 10);
-    func_8000BBD4_main(D_801113A8_etch_n_catch[0], D_8010C6A4_etch_n_catch[0][0], D_8010C6A4_etch_n_catch[0][1]);
-    func_8000BD50_main(D_801113A8_etch_n_catch[1], (s8)D_8010C6AD_etch_n_catch % 10);
-    func_8000BBD4_main(D_801113A8_etch_n_catch[1], D_8010C6A4_etch_n_catch[1][0], D_8010C6A4_etch_n_catch[1][1]);
+    espImageSet(D_801113A8_etch_n_catch[0], (s8)D_8010C6AC_etch_n_catch % 10);
+    espPosSet(D_801113A8_etch_n_catch[0], D_8010C6A4_etch_n_catch[0][0], D_8010C6A4_etch_n_catch[0][1]);
+    espImageSet(D_801113A8_etch_n_catch[1], (s8)D_8010C6AD_etch_n_catch % 10);
+    espPosSet(D_801113A8_etch_n_catch[1], D_8010C6A4_etch_n_catch[1][0], D_8010C6A4_etch_n_catch[1][1]);
 }
 
 void func_800E1370_minigame(omObjData *, s32, f32);
@@ -2121,18 +2121,18 @@ void func_8010BE84_etch_n_catch(omObjData *obj) {
     s16 anim2;
     s32 i;
 
-    anim = func_8000B838_main(0x330003);
+    anim = espFileLoad(0x330003);
     D_8010C842_etch_n_catch = HuSprGrpCreate(1, 0);
-    func_80055024_main(D_8010C842_etch_n_catch, 0, anim, 0);
+    HuSprResSet(D_8010C842_etch_n_catch, 0, anim, 0);
     HuSprAttrReset(D_8010C842_etch_n_catch, 0, 0xFFFF);
     HuSprAttrSet(D_8010C842_etch_n_catch, 0, 0x5000);
-    func_80054904_main(D_8010C842_etch_n_catch, 0, 160, 120);
-    anim2 = func_8000B838_main(0x330004);
+    HuSprPosSet(D_8010C842_etch_n_catch, 0, 160, 120);
+    anim2 = espFileLoad(0x330004);
     D_8010C844_etch_n_catch = HuSprGrpCreate(1, 0);
-    func_80055024_main(D_8010C844_etch_n_catch, 0, anim2, 0);
+    HuSprResSet(D_8010C844_etch_n_catch, 0, anim2, 0);
     HuSprAttrReset(D_8010C844_etch_n_catch, 0, 0xFFFF);
     HuSprAttrSet(D_8010C844_etch_n_catch, 0, 0x5000);
-    func_80054904_main(D_8010C844_etch_n_catch, 0, 160, 120);
+    HuSprPosSet(D_8010C844_etch_n_catch, 0, 160, 120);
     D_8010C878_etch_n_catch = HuMemAlloc(0xE100);
     D_8010C87C_etch_n_catch[0] = HuMemAlloc(4000);
     D_8010C87C_etch_n_catch[1] = HuMemAlloc(4000);

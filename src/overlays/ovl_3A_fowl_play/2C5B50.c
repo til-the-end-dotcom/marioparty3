@@ -23,8 +23,8 @@ extern s8 D_800D20A1_main[];
 extern u16 D_800D5558_main[4];
 void func_80109410_fowl_play(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2);
 
-void func_80034998_main(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_800341D0_main(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void HuGfxLoadBlock4b(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void HuGfxLoadTile(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct FowlImg {
     /* 0x00 */ void *unk00;
@@ -97,8 +97,8 @@ void func_8010D0C0_fowl_play(s16 id, s32 flag);
 void func_8010CE04_fowl_play(s16 id, s32 value);
 void func_8010D2A4_fowl_play(s16 id, s32 r, s32 g, s32 b, u16 a);
 void func_8010B1A0_fowl_play(s16, char *, s32, Vec *);
-void func_8001EF6C_main(s16, s16, char *);
-void func_8004AE00_main(s16, s16);
+void Hu3DModelHookSet(s16, s16, char *);
+void HuAudFXPanSet(s16, s16);
 
 extern u32 D_8010E8C8_fowl_play;
 
@@ -160,9 +160,9 @@ void func_80107A4C_fowl_play(omObjData *);
 
 extern u8 D_800EBEB0_minigame[];
 extern D_80111B50_vine_with_me_Struct D_8010F208_fowl_play;
-void func_8000B710_main(s32);
+void omCameraViewAddMulti(s32);
 extern s16 D_8010F2A0_fowl_play;
-void func_80021BE0_main(void *, s32);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
 void func_80105BEC_fowl_play(omObjData *);
 
@@ -170,8 +170,8 @@ void func_800E1304_minigame(omObjData *, f32);
 void func_800E1310_minigame(omObjData *, f32);
 void func_800E131C_minigame(omObjData *, f32);
 void func_800E1404_minigame(omObjData *, f32, f32);
-void func_80055588_main(s16 group, s16 member, f32 scaleX, f32 scaleY);
-void func_800555B8_main(s16 group, s16 member, u16 arg2, u16 arg3);
+void HuSprTexScaleSet(s16 group, s16 member, f32 scaleX, f32 scaleY);
+void HuSprTexMaskSet(s16 group, s16 member, u16 arg2, u16 arg3);
 s16 func_8010B30C_fowl_play(s16 sprite, s16 count);
 void func_80106BD0_fowl_play(void);
 extern s16 D_8010F230_fowl_play[2];
@@ -181,17 +181,17 @@ void func_801059A0_fowl_play(void) {
     omObjData *obj;
 
     Hu3DAnimInit(1);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
     omInitObjMan(0x14, 0);
-    func_8004A208_main();
+    omSysObjInit();
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     omSetStatBit(obj, 0xA0);
     obj->work[0] = 2;
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 160.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 320.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
@@ -208,7 +208,7 @@ void func_801059A0_fowl_play(void) {
     func_801079B0_fowl_play();
     D_8010F2A0_fowl_play = 0;
     func_80109424_fowl_play();
-    func_8001F38C_main(0, 0, 0);
+    Hu3DBGColorSet(0, 0, 0);
     WipeCreateIn(0xFF, 0x10);
 }
 
@@ -363,7 +363,7 @@ void func_80106528_fowl_play(HuMtx4F src, HuMtx4F dst) {
     f32 c;
     f32 det;
 
-    func_8002367C_main(m, src);
+    Hu3DMtxCopy(m, src);
     a = m[1][1] * m[2][2] - m[1][2] * m[2][1];
     b = m[1][2] * m[2][0] - m[1][0] * m[2][2];
     c = m[1][0] * m[2][1] - m[1][1] * m[2][0];
@@ -462,22 +462,22 @@ void func_80106960_fowl_play(omObjData *obj) {
     func_800E1404_minigame(obj, 0.0f, 1200.0f);
     D_8010F230_fowl_play[0] = func_8010B2C4_fowl_play(0x5B0000);
     D_8010F240_fowl_play[0] = func_8010B30C_fowl_play(D_8010F230_fowl_play[0], 2);
-    func_80054904_main(D_8010F240_fowl_play[0], 0, 0, 0);
+    HuSprPosSet(D_8010F240_fowl_play[0], 0, 0, 0);
     HuSprAttrSet(D_8010F240_fowl_play[0], 0, 0x44000);
-    func_80055588_main(D_8010F240_fowl_play[0], 0, 2.0f, 1.0f);
-    func_800555B8_main(D_8010F240_fowl_play[0], 0, 8, 7);
-    func_800555E8_main(D_8010F240_fowl_play[0], 0, 0, 0, 159, 240);
-    func_80054904_main(D_8010F240_fowl_play[0], 1, 160, 0);
+    HuSprTexScaleSet(D_8010F240_fowl_play[0], 0, 2.0f, 1.0f);
+    HuSprTexMaskSet(D_8010F240_fowl_play[0], 0, 8, 7);
+    HuSprScissorSet(D_8010F240_fowl_play[0], 0, 0, 0, 159, 240);
+    HuSprPosSet(D_8010F240_fowl_play[0], 1, 160, 0);
     HuSprAttrSet(D_8010F240_fowl_play[0], 1, 0x44000);
-    func_80055588_main(D_8010F240_fowl_play[0], 1, 2.0f, 1.0f);
-    func_800555B8_main(D_8010F240_fowl_play[0], 1, 8, 7);
-    func_800555E8_main(D_8010F240_fowl_play[0], 1, 161, 0, 320, 240);
+    HuSprTexScaleSet(D_8010F240_fowl_play[0], 1, 2.0f, 1.0f);
+    HuSprTexMaskSet(D_8010F240_fowl_play[0], 1, 8, 7);
+    HuSprScissorSet(D_8010F240_fowl_play[0], 1, 161, 0, 320, 240);
     D_8010F230_fowl_play[1] = func_8010B2C4_fowl_play(0x5B0004);
     D_8010F240_fowl_play[1] = func_8010B30C_fowl_play(D_8010F230_fowl_play[1], 1);
-    func_80054904_main(D_8010F240_fowl_play[1], 0, 160, 120);
+    HuSprPosSet(D_8010F240_fowl_play[1], 0, 160, 120);
     HuSprAttrSet(D_8010F240_fowl_play[1], 0, 0x1000);
-    obj->model[0] = func_8000B108_main(0x5B0005, 0x2D9);
-    func_8001C8A8_main(obj->model[0], 3);
+    obj->model[0] = ModelRead3(0x5B0005, 0x2D9);
+    Hu3DModelCameraSet(obj->model[0], 3);
     obj->func = (omObjFunc)func_80106BD0_fowl_play;
 }
 
@@ -507,7 +507,7 @@ void func_80106BD0_fowl_play(void) {
 
     switch (D_8010F29C_fowl_play) {
         case 0:
-            func_8001C8A8_main(func_8001AC8C_main(0xC0, func_8010DC24_fowl_play, 2), 3);
+            Hu3DModelCameraSet(Hu3DHookFuncCreate(0xC0, func_8010DC24_fowl_play, 2), 3);
             GMesCreate(6);
             D_8010F200_fowl_play = HuAudFXPlay(0x4BF);
             D_8010F29E_fowl_play = 1800;
@@ -532,13 +532,13 @@ void func_80106BD0_fowl_play(void) {
                 }
             }
             D_8010F29E_fowl_play--;
-            func_8003F578_main((D_8010F29E_fowl_play + 29) / 30);
+            GMesTimerValueSet((D_8010F29E_fowl_play + 29) / 30);
             if (D_8010F29E_fowl_play == 0) {
                 D_8010F29C_fowl_play = 3;
             }
             break;
         case 3:
-            func_8003F5C0_main();
+            GMesTimerEnd();
             GMesCreate(0x11);
             HuAudSeqFadeOut(120);
             D_8010F29C_fowl_play = 6;
@@ -547,7 +547,7 @@ void func_80106BD0_fowl_play(void) {
             break;
         case 6:
             if (--D_8010F202_fowl_play == 0) {
-                func_8004AEF0_main(D_8010F200_fowl_play, 15);
+                HuAudFXFadeOut(D_8010F200_fowl_play, 15);
             }
             if (GMesStatGet() == 0 && --D_8010E7A4_fowl_play == 0) {
                 for (i = 0; i < 2; i++) {
@@ -582,19 +582,19 @@ void func_80106BD0_fowl_play(void) {
                 D_8010E7A4_fowl_play = 16;
                 WipeCreateOut(0, D_8010E7A4_fowl_play);
                 HuAudSeqFadeOut(D_8010E7A4_fowl_play);
-                func_8004AB0C_main(D_8010E7A4_fowl_play);
+                HuAudFXFadeOutAll(D_8010E7A4_fowl_play);
             }
             break;
         case 9:
             func_8010E704_fowl_play();
-            func_8004A950_main();
+            HuAudSeqStop();
             omOvlReturnEx(1);
             break;
     }
     for (i = 0; i < 2; i++) {
         spr = HuSprGet(D_8010F240_fowl_play[0], i);
         x = D_800D6AE4_main[i].x * 256.0 / 360.0 - 256.0 + i * 160;
-        func_80054904_main(D_8010F240_fowl_play[0], i, x, 0);
+        HuSprPosSet(D_8010F240_fowl_play[0], i, x, 0);
         spr->unk_48 = x;
     }
     if (D_800D530C_main == 1 && WipeStatGet() == 0) {
@@ -893,30 +893,30 @@ void func_80107A4C_fowl_play(omObjData *obj) {
     func_800E149C_minigame(obj, 0, 2);
     data->unk50 |= 0x8200;
     obj->func = func_80108298_fowl_play;
-    func_8001C8A8_main(obj->model[0], 3);
-    func_8001C8A8_main(obj->model[1], 3);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 0x11, func_80017BB8_main(chr, 0xE), 0, 0);
-    func_800E5A00_minigame(obj, 0x20, func_80017BB8_main(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x15, func_80017BB8_main(chr, 0x1F), 0, 0x13);
-    func_800E5A00_minigame(obj, 5, func_80017BB8_main(chr, 0x99), 0, 0);
-    func_800E5A00_minigame(obj, 0x27, func_80017BB8_main(chr, 0x96), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x9A), 1, 0x3C);
+    Hu3DModelCameraSet(obj->model[0], 3);
+    Hu3DModelCameraSet(obj->model[1], 3);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
+    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0x13);
+    func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 0x99), 0, 0);
+    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x96), 1, 0);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x9A), 1, 0x3C);
     switch (m0 >> 16) {
         case 3:
         case 4:
         case 5:
-            func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x39), 1, 0x3C);
+            func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x39), 1, 0x3C);
             break;
         case 2:
         case 6:
         case 7:
         case 8:
         case 9:
-            func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x3A), 1, 0x3C);
+            func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 1, 0x3C);
             break;
     }
     func_800E5690_minigame(obj, 0);
@@ -973,7 +973,7 @@ void func_80108020_fowl_play(omObjData *obj, u32 dataNum, u32 dataNum2, u16 play
     work = obj->data;
     work->unkE8 = HuMemAllocTag(obj->mtncnt * sizeof(FowlPlayInitMot), 0x7918);
     memset(work->unkE8, 0, obj->mtncnt * sizeof(FowlPlayInitMot));
-    obj->model[0] = func_8000B108_main(dataNum | dataNum2, attr);
+    obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
     }
@@ -1051,7 +1051,7 @@ extern s16 D_800CDA7C_main[];
 u8 func_8010A738_fowl_play(omObjData *, u8);
 u16 func_80108B08_fowl_play(omObjData *obj);
 void func_800DDD94_minigame(omObjData *);
-void func_8001EED8_main(s16, s16, s32);
+void Hu3DMotionOverlaySet(s16, s16, s32);
 
 void func_80108298_fowl_play(omObjData *obj) {
     FowlSetupIdx idx = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
@@ -1120,7 +1120,7 @@ void func_80108298_fowl_play(omObjData *obj) {
                 ang = func_8010A9EC_fowl_play(-obj->trans.x, -obj->trans.z);
                 D_800CBB6E_main[player] = sindf(ang) * 18.0;
                 D_800D20A1_main[player] = -cosdf(ang) * 18.0;
-                func_8001C92C_main(obj->model[0], 1.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             }
             break;
         case 7:
@@ -1128,7 +1128,7 @@ void func_80108298_fowl_play(omObjData *obj) {
             if (ent->unk24 == 1) {
                 GwPlayer[data->unk59].bonusCoin += 10;
                 func_800E5690_minigame(obj, 13);
-                func_80045F1C_main(ent->unk1C, -1, ent->unk21);
+                CharVoicePlayPanPlayer(ent->unk1C, -1, ent->unk21);
                 ent->unk24++;
             } else if (ent->unk24 == 0) {
                 func_800E5690_minigame(obj, 14);
@@ -1165,10 +1165,10 @@ void func_80108298_fowl_play(omObjData *obj) {
     if (func_8010A738_fowl_play(obj, hit)) {
         ent->unk3C = 1;
         ent->unk24 = 1;
-        func_8004AC5C_main(0x4C0, 2);
-        func_8004AC5C_main(0x4C2, 3);
+        HuAudFXPlayPlayer(0x4C0, 2);
+        HuAudFXPlayPlayer(0x4C2, 3);
         omVibrate(data->unk59, 10, 0, 10);
-        func_8001EED8_main(obj->model[0], obj->motion[39], 0);
+        Hu3DMotionOverlaySet(obj->model[0], obj->motion[39], 0);
     }
     for (i = 0; i < 2; i++) {
         other = D_800EC598_minigame[i];
@@ -1362,7 +1362,7 @@ void func_80109424_fowl_play(void) {
 }
 
 extern s16 D_8010F238_fowl_play;
-s16 func_8000B0D4_main(s32, s32);
+s16 ModelRead2(s32, s32);
 s16 func_8010C1F4_fowl_play(s16 index, s32 flags);
 void func_8010D148_fowl_play(s16 id, s32 value);
 void func_8010CFDC_fowl_play(s16 id, f32 x, f32 y, f32 z);
@@ -1392,8 +1392,8 @@ void func_801094A4_fowl_play(omObjData *obj) {
     w->unkC = 20.0f;
     w->unk4 = w->unk6 = 0;
     w->unk2 = 0;
-    obj->model[0] = func_8000B108_main(0x5B0006, 0x2D9);
-    obj->model[1] = func_8000B0D4_main(9, 0x2D9);
+    obj->model[0] = ModelRead3(0x5B0006, 0x2D9);
+    obj->model[1] = ModelRead2(9, 0x2D9);
     D_8010F238_fowl_play = func_8010B2C4_fowl_play(0xB);
     for (i = 0; i < 8; i++) {
         w->ids[i] = id = func_8010C1F4_fowl_play(D_8010F238_fowl_play, 0x20009000);
@@ -1597,17 +1597,17 @@ void func_80109844_fowl_play(omObjData *obj) {
                     if (se == 0) {
                         se = (func_8010A9A0_fowl_play() & 3) + 0x4C3;
                     }
-                    func_8004AE00_main(func_8004AC5C_main(se, 4), vol);
+                    HuAudFXPanSet(HuAudFXPlayPlayer(se, 4), vol);
                 }
             }
             break;
         case 3:
             if (--w->unk3 == 0) {
                 func_800E5690_minigame(obj, 0);
-                func_8001EF6C_main(obj->model[0], w->obj->model[0], "item_hook");
-                func_8001C258_main(obj->model[0], 0x4000, 0x4000);
+                Hu3DModelHookSet(obj->model[0], w->obj->model[0], "item_hook");
+                Hu3DModelAttrChange(obj->model[0], 0x4000, 0x4000);
             }
-            func_8001C258_main(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
             w->speed = 0.0f;
             if (D_8010F29C_fowl_play == 6) {
                 func_8010B1A0_fowl_play(w->obj->model[0], "item_hook", 0, &obj->trans);
@@ -1911,11 +1911,11 @@ f32 func_8010AE10_fowl_play(Vec *posA, Vec *dirA, Vec *posB, Vec *dirB) {
     return result;
 }
 
-void func_80016B00_main(s16, s16, char *, f32 (*)[4]);
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 void func_8010B1A0_fowl_play(s16 model, char *name, s32 arg2, Vec *out) {
     f32 mtx[4][4];
@@ -1923,12 +1923,12 @@ void func_8010B1A0_fowl_play(s16 model, char *name, s32 arg2, Vec *out) {
     f32 hook[4][4];
     HmfModel *m;
 
-    func_80016B00_main(model, arg2, name, hook);
+    Hu3DMotionObjMtxGet(model, arg2, name, hook);
     m = &HmfModelData[model];
-    func_80088800_main(mtx, m->pos.x, m->pos.y, m->pos.z);
-    func_80017D24_main(mtx, m->rot.x, m->rot.y, m->rot.z);
-    func_80017CD0_main(mtx, m->scale.x, m->scale.y, m->scale.z);
-    func_80018044_main(hook, mtx, res);
+    HuMtxTransF(mtx, m->pos.x, m->pos.y, m->pos.z);
+    Hu3DMtxRotApply(mtx, m->rot.x, m->rot.y, m->rot.z);
+    Hu3DMtxScaleApply(mtx, m->scale.x, m->scale.y, m->scale.z);
+    Hu3DMtxCat(hook, mtx, res);
     out->x = res[0][0] + res[1][0] + res[2][0] + res[3][0];
     out->y = res[0][1] + res[1][1] + res[2][1] + res[3][1];
     out->z = res[0][2] + res[1][2] + res[2][2] + res[3][2];
@@ -1939,7 +1939,7 @@ s16 func_8010B2C4_fowl_play(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s0 = func_80055810_main(temp_v0);
+    temp_s0 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s0;
 }
@@ -1956,13 +1956,13 @@ s16 func_8010B30C_fowl_play(s16 sprite, s16 count) {
         return -1;
     }
     for (i = 0; i < count; i++) {
-        func_80055024_main(group, i, sprite, 0);
+        HuSprResSet(group, i, sprite, 0);
     }
     return group;
 }
 
 HuSprite_Unk84_Unk00_Struct *func_8010B3D4_fowl_play(s16 sprite, s16 index) {
-    return &func_80055194_main(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->unk00[index];
 }
 
 void func_8010B41C_fowl_play(u16 count) {
@@ -2001,13 +2001,13 @@ void func_8010B564_fowl_play(Gfx **gdl, FowlImg *img, u8 fmt, u8 siz, u16 lines,
             gDPLoadTextureTile_4b(gfx++, 0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 1:
-            func_80034998_main(&gfx, (void *)0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock4b(&gfx, (void *)0x0C000000, fmt, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 2:
-            func_800341D0_main(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, img->unk06, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadTile(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, img->unk06, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
         case 3:
-            func_8003465C_main(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
+            HuGfxLoadBlock(&gfx, (void *)0x0C000000, fmt, siz, img->unk04, lines, uls, ult, lrs, lrt, 0, cms, cmt, masks, maskt, 0, 0);
             break;
     }
     *gdl = gfx;
@@ -2914,7 +2914,7 @@ void func_8010DC24_fowl_play(Gfx **gfxp, s32 arg1, FowlPlayDrawCam *cam) {
     FowlPlayDrawNode *node;
 
     gfx = *gfxp;
-    func_80079480_main(mtx, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
+    guLookAtF(mtx, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
     dir.x = cam->at.x - cam->pos.x;
     dir.y = cam->at.y - cam->pos.y;
     dir.z = cam->at.z - cam->pos.z;
@@ -2944,11 +2944,11 @@ void func_8010DC24_fowl_play(Gfx **gfxp, s32 arg1, FowlPlayDrawCam *cam) {
 extern s16 D_8010EB4C_fowl_play[];
 extern s16 D_8010EB54_fowl_play[];
 extern s16 D_8010EB5C_fowl_play[];
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_8008A120_main(f32 (*)[4], f32);
-void func_80018544_main(f32 (*)[4], f32 (*)[4]);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void HuMtxRotXF(f32 (*)[4], f32);
+void Hu3DMtxRotCancel(f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 #define PGD_W(a, b)               \
     {                             \
@@ -3055,27 +3055,27 @@ Gfx *func_8010DE4C_fowl_play(Gfx *gfx, FowlPlayDrawNode *node, void *view, f32 *
         mf[3][1] = entry->y;
     }
     mf[3][2] = node->z;
-    func_8002367C_main(m, view);
-    func_80017C10_main((Mtx *)m, node->trans.x, node->trans.y, node->trans.z);
+    Hu3DMtxCopy(m, view);
+    Hu3DMtxTransApply((Mtx *)m, node->trans.x, node->trans.y, node->trans.z);
     switch (node->mode) {
         case 0:
-            func_80017D24_main(m, node->rot.x, node->rot.y, node->rot.z);
-            func_80017CD0_main(m, node->scale.x, node->scale.y, node->scale.z);
+            Hu3DMtxRotApply(m, node->rot.x, node->rot.y, node->rot.z);
+            Hu3DMtxScaleApply(m, node->scale.x, node->scale.y, node->scale.z);
             break;
         case 2:
-            func_80017D24_main(m, node->rot.x, node->rot.y + dirn[1], node->rot.z);
-            func_80017CD0_main(m, node->scale.x, node->scale.y, node->scale.z);
+            Hu3DMtxRotApply(m, node->rot.x, node->rot.y + dirn[1], node->rot.z);
+            Hu3DMtxScaleApply(m, node->scale.x, node->scale.y, node->scale.z);
             break;
         case 7:
-            func_80017D24_main(m, node->rot.x, node->rot.y, node->rot.z);
-            func_80017CD0_main(m, node->scale.x, node->scale.y, node->scale.z);
+            Hu3DMtxRotApply(m, node->rot.x, node->rot.y, node->rot.z);
+            Hu3DMtxScaleApply(m, node->scale.x, node->scale.y, node->scale.z);
             s[0][0] = node->scale.x;
             s[1][1] = node->scale.y;
             s[2][2] = node->scale.z;
             s[3][3] = 1.0f;
             s[0][1] = s[0][2] = s[0][3] = s[1][0] = s[1][2] = s[1][3] = s[2][0] = s[2][1] = s[2][3] = s[3][0] = s[3][1] = s[3][2] = 0.0f;
-            func_80018544_main(m, tmp);
-            func_80018044_main(s, tmp, m);
+            Hu3DMtxRotCancel(m, tmp);
+            Hu3DMtxCat(s, tmp, m);
             break;
         case 1:
         case 4:

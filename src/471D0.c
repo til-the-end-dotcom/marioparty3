@@ -47,9 +47,9 @@ extern s16 D_800A1674_main[];
 extern s16 D_800A1680_main[];
 extern s16 D_800A168C_main[];
 extern s16 D_800A1698_main[];
-void func_8004DEC8_main(s16);
-void func_80046728_main(omObjData *);
-s16 func_8004DE24_main(s32, s32, s32, s32, s32);
+void pfWinClose(s16);
+void LightDebugUpdate(omObjData *);
+s16 pfWinOpen(s32, s32, s32, s32, s32);
 
 // Read the first mode select byte.
 s32 func_800465D0_main(void) {
@@ -72,27 +72,27 @@ void func_800465F4_main(u8 arg0) {
 }
 
 // Open the light menu.
-void func_80046600_main(void) {
+void LightDebugOpen(void) {
     s16 *work;
 
-    D_800A1660_main = omAddObj(0x7FD0, 0, 0, -1, func_80046728_main);
+    D_800A1660_main = omAddObj(0x7FD0, 0, 0, -1, LightDebugUpdate);
     omSetStatBit(D_800A1660_main, 0xA0);
     work = OM_GET_WORK_PTR(D_800A1660_main, s16);
-    work[0] = func_8004DE24_main(14, 14, 0x132, 0x22, 0xDF70);
-    work[4] = func_8004DE24_main(D_800A1674_main[D_800A1666_main], D_800A1680_main[D_800A1666_main], D_800A168C_main[D_800A1666_main],
+    work[0] = pfWinOpen(14, 14, 0x132, 0x22, 0xDF70);
+    work[4] = pfWinOpen(D_800A1674_main[D_800A1666_main], D_800A1680_main[D_800A1666_main], D_800A168C_main[D_800A1666_main],
                                  D_800A1698_main[D_800A1666_main], (D_800A1668_main << 24) | 0x80);
     D_800A1669_main = 0;
 }
 
 // Close the light menu.
-void func_800466D8_main(void) {
+void LightDebugClose(void) {
     omObjData *obj = D_800A1660_main;
 
     if (obj != NULL) {
         s16 *work = OM_GET_WORK_PTR(obj, s16);
 
-        func_8004DEC8_main(work[0]);
-        func_8004DEC8_main(work[4]);
+        pfWinClose(work[0]);
+        pfWinClose(work[4]);
         omDelObj(D_800A1660_main);
         D_800A1660_main = NULL;
     }
@@ -101,7 +101,7 @@ void func_800466D8_main(void) {
 // Light menu update. Cells: light number, direction, on/off, red, green, blue.
 // C up and down change a value by 1, C left and right by 5.
 // Turning the direction uses the new x to compute y and z.
-void func_80046728_main(omObjData *obj) {
+void LightDebugUpdate(omObjData *obj) {
     s16 *work0;
     s16 *work1;
     char *str;

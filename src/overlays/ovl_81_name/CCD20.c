@@ -147,7 +147,7 @@ void MBDBackCreate(s32 arg0, s32 arg1) {
     D_80102D36_name_81 = D_80100FF8_name_81->unk0 * D_80100FF8_name_81->unk8 / 2;
     D_80102D38_name_81 = D_80100FF8_name_81->unk4 * D_80100FF8_name_81->unkC / 2;
     D_80102D30_name_81 = 1;
-    func_8001F95C_main(0, func_800E77D8_name_81);
+    Hu3DLayerHookSet(0, func_800E77D8_name_81);
     func_800E5BE8_name_81();
     func_800E5954_name_81();
     if (arg1 != 0) {
@@ -171,7 +171,7 @@ void MBDBackKill(void) {
         D_80100FF4_name_81 = NULL;
         HuMemMemoryFreeTemp(D_80100FF8_name_81);
         HuMemMemoryFreeTemp(D_801031C0_name_81);
-        func_8001F95C_main(0, 0);
+        Hu3DLayerHookSet(0, 0);
         func_800E5C20_name_81();
         func_800E8164_name_81();
     }
@@ -560,7 +560,7 @@ void func_800E5FB0_name_81(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
     temp_f22 = ((f32) arg3 + (D_80104848_name_81[1] / 4.0f)) - (f32) (s32) (D_80104848_name_81[1] / 4.0f);
 
     if (D_8010100C_name_81 == 0) {
-        func_8003465C_main(arg0, arg1, 0, 2, 0x40, 0x20, 0, 0, 0x40, 0x20, 0, 1, 1, 6, 5, 0, 0);
+        HuGfxLoadBlock(arg0, arg1, 0, 2, 0x40, 0x20, 0, 0, 0x40, 0x20, 0, 1, 1, 6, 5, 0, 0);
     } else {
         gDPLoadTextureBlock((*arg0)++, arg1, G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 32, 0, G_TX_MIRROR,
                             G_TX_MIRROR, 6, 5, G_TX_NOLOD, G_TX_NOLOD);
@@ -607,7 +607,7 @@ void func_800E5FB0_name_81(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3) {
     }
 
     if (D_8010100C_name_81 == 0) {
-        func_8003465C_main(arg0, arg1 + (64 * 32), 0, 2, 0x40, 0x10, 0, 0, 0x40, 0x10, 0, 1, 1, 6, 4, 0, 0);
+        HuGfxLoadBlock(arg0, arg1 + (64 * 32), 0, 2, 0x40, 0x10, 0, 0, 0x40, 0x10, 0, 1, 1, 6, 4, 0, 0);
     } else {
         gDPLoadTextureBlock((*arg0)++, arg1 + (64 * 32), G_IM_FMT_RGBA, G_IM_SIZ_16b, 64, 16, 0,
                             G_TX_MIRROR, G_TX_MIRROR, 6, 4, G_TX_NOLOD, G_TX_NOLOD);
@@ -674,9 +674,9 @@ void func_800E77D8_name_81(Gfx** arg0, s32 arg1, u8 arg2) {
     }
 
     func_800E5B3C_name_81();
-    temp_s0 = func_8004D6AC_main(0xC8, 0, 0);
+    temp_s0 = HuProfGfxSampleStart(0xC8, 0, 0);
     func_800E5DD8_name_81();
-    func_8004D6E8_main(temp_s0);
+    HuProfGfxSampleEnd(temp_s0);
 
     sp26 = ((D_80102D38_name_81 + D_80102D34_name_81) - 120) % 48;
     sp1E = ((D_80102D36_name_81 + D_80102D32_name_81) - 160) % 64;
@@ -1105,12 +1105,12 @@ void func_800E8AB0_name_81(void) {
             MBDCamera3Dto2D(&obj->pos, &pos);
 
             if (obj->unk_01 != 0) {
-                func_80054904_main(obj->unk_02, 0, (D_80104848_name_81[0] / (f32)obj->unk_01) + pos.x, (D_80104848_name_81[1] / (f32)obj->unk_01) + pos.y);
+                HuSprPosSet(obj->unk_02, 0, (D_80104848_name_81[0] / (f32)obj->unk_01) + pos.x, (D_80104848_name_81[1] / (f32)obj->unk_01) + pos.y);
             } else {
-                func_80054904_main(obj->unk_02, 0, pos.x, pos.y);
+                HuSprPosSet(obj->unk_02, 0, pos.x, pos.y);
             }
             
-            func_80055458_main(obj->unk_02, 0, obj->unk_06);
+            HuSprAlphaSet(obj->unk_02, 0, obj->unk_06);
 
             if (obj->vel.x != 0.0f) {
                 maxX = MBDBackMaxXGet();
@@ -1183,14 +1183,14 @@ s32 func_800E8D54_name_81(s32 arg0, Vec *arg1) {
         obj->unk_02 = HuSprGrpCreate(1, 0);
     
         data = DataRead(arg0);
-        obj->unk_04 = func_80055810_main(data);
+        obj->unk_04 = HuSprResRead(data);
         DataClose(data);
     
-        func_80055024_main(obj->unk_02, 0, obj->unk_04, 0);
-        func_800550F4_main(obj->unk_02, 0, 1);
+        HuSprResSet(obj->unk_02, 0, obj->unk_04, 0);
+        HuSprAnmModeSet(obj->unk_02, 0, 1);
         HuSprPriSet(obj->unk_02, 0, 0x8000);
         HuSprAttrSet(obj->unk_02, 0, 0x9000);
-        func_800555E8_main(obj->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprScissorSet(obj->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
     
         if (D_80105050_name_81 == 0) {
             proc = omAddPrcObj(func_800E8AB0_name_81, 0x1001, 0, 0);
@@ -1223,12 +1223,12 @@ s32 func_800E8EE8_name_81(s32 arg0, Vec *arg1) {
 
         unkBoard7->unk_02 = HuSprGrpCreate(1, 0);
 
-        func_80055024_main(unkBoard7->unk_02, 0,
+        HuSprResSet(unkBoard7->unk_02, 0,
                             D_80104850_name_81[arg0].unk_04, 0);
-        func_800550F4_main(unkBoard7->unk_02, 0, 1);
+        HuSprAnmModeSet(unkBoard7->unk_02, 0, 1);
         HuSprPriSet(unkBoard7->unk_02, 0, 0x8000);
         HuSprAttrSet(unkBoard7->unk_02, 0, 0x9000);
-        func_800555E8_main(unkBoard7->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprScissorSet(unkBoard7->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
 
         D_80105050_name_81++;
         return i;
@@ -1272,7 +1272,7 @@ void func_800E9108_name_81(s32 arg0, s16 arg1) {
 }
 
 void func_800E911C_name_81(s32 arg0, RGB* arg1) {
-    func_80055420_main(D_80104850_name_81[arg0].unk_02, 0, arg1->r, arg1->g, arg1->b);
+    HuSprColorSet(D_80104850_name_81[arg0].unk_02, 0, arg1->r, arg1->g, arg1->b);
 }
 
 void func_800E9158_name_81(s32 arg0, Vec* arg1) {

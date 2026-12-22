@@ -37,9 +37,9 @@ void func_80106480_tidal_toss(omObjData *obj);
 void func_80106514_tidal_toss(omObjData *obj);
 extern s16 D_8010AF40_tidal_toss;
 
-void func_80021BE0_main(void *, s32);
+void Hu3DGridHitListInit(void *, s32);
 extern u8 D_800EBEB0_minigame[];
-s32 func_8000B638_main(void);
+s32 omCameraViewAdd(void);
 void func_800E1804_minigame(void);
 extern D_80111B50_vine_with_me_Struct D_8010AEB0_tidal_toss;
 
@@ -48,13 +48,13 @@ void func_801059A0_tidal_toss(void) {
     u8 cam;
 
     Hu3DAnimInit(3);
-    func_80021BE0_main(D_800EBEB0_minigame, 64);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
     omInitObjMan(16, 0);
-    func_8004A208_main();
+    omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 45.0f, 80.0f, 8000.0f);
@@ -91,7 +91,7 @@ void func_80105C00_tidal_toss(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
     out->z = x * mtx[0][2] + y * mtx[1][2] + z * mtx[2][2];
 }
 
-void func_8002367C_main(HuMtx4F dst, HuMtx4F src);
+void Hu3DMtxCopy(HuMtx4F dst, HuMtx4F src);
 
 void func_80105C80_tidal_toss(HuMtx4F src, HuMtx4F out) {
     HuMtx4F m;
@@ -100,7 +100,7 @@ void func_80105C80_tidal_toss(HuMtx4F src, HuMtx4F out) {
     f32 c20;
     f32 det;
 
-    func_8002367C_main(m, src);
+    Hu3DMtxCopy(m, src);
     c00 = m[1][1] * m[2][2] - m[1][2] * m[2][1];
     c10 = m[1][2] * m[2][0] - m[1][0] * m[2][2];
     c20 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
@@ -279,12 +279,12 @@ void func_80106104_tidal_toss(omObjData *obj) {
     func_800E1404_minigame(obj, 0.0f, 730.0f);
     D_8010AED8_tidal_toss = func_8010A90C_tidal_toss(0x2B0000);
     D_8010AEE8_tidal_toss[0] = func_8010A954_tidal_toss(D_8010AED8_tidal_toss, 1);
-    func_80054904_main(D_8010AEE8_tidal_toss[0], 0, 160, 120);
+    HuSprPosSet(D_8010AEE8_tidal_toss[0], 0, 160, 120);
     HuSprAttrSet(D_8010AEE8_tidal_toss[0], 0, 0x4000);
-    D_8010AF38_tidal_toss = obj->model[0] = func_8000B108_main(0x2B0003, 0x4002CD);
-    func_8001C954_main(obj->model[0]);
-    obj->model[1] = func_8000B108_main(0x2B0004, 0x2D9);
-    obj->model[2] = func_8001AC8C_main(0x80, func_80106D24_tidal_toss, 2);
+    D_8010AF38_tidal_toss = obj->model[0] = ModelRead3(0x2B0003, 0x4002CD);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    obj->model[1] = ModelRead3(0x2B0004, 0x2D9);
+    obj->model[2] = Hu3DHookFuncCreate(0x80, func_80106D24_tidal_toss, 2);
     D_8010AF3A_tidal_toss = func_8010A90C_tidal_toss(0x2B0001);
     for (i = 0, wave = D_8010AF48_tidal_toss; i < 8; i++, wave++) {
         wave->type = 0;
@@ -301,7 +301,7 @@ void func_80106104_tidal_toss(omObjData *obj) {
         cloud->unk1C = 2.0 * ((f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0)) + 2.0;
         cloud->unk20 = (f32)(s32)func_8010A7F8_tidal_toss() * (1.0 / 65536.0) * 1.5 + 1.0;
         HuSprAttrSet(D_8010AEEC_tidal_toss[0], i, 0x20005808);
-        func_80054904_main(D_8010AEEC_tidal_toss[0], i, cloud->x, cloud->y);
+        HuSprPosSet(D_8010AEEC_tidal_toss[0], i, cloud->x, cloud->y);
     }
     obj->func = func_801065AC_tidal_toss;
 }
@@ -356,7 +356,7 @@ void func_801065AC_tidal_toss(void) {
 
     switch (D_8010AF40_tidal_toss) {
         case 0:
-            func_8001F38C_main(0, 0, 0);
+            Hu3DBGColorSet(0, 0, 0);
             WipeCreateIn(0xFF, 0x10);
             GMesCreate(4);
             HuAudFXPlay(0x42E);
@@ -369,7 +369,7 @@ void func_801065AC_tidal_toss(void) {
                 HuAudSeqPlay(0x2F);
             }
             if (--D_8010AA8C_tidal_toss == -1) {
-                func_8004AB0C_main(45);
+                HuAudFXFadeOutAll(45);
             }
             if (GMesStatGet() == 0) {
                 func_800E6F0C_minigame(2);
@@ -390,7 +390,7 @@ void func_801065AC_tidal_toss(void) {
                 D_8010AF40_tidal_toss = 3;
             }
             D_8010AA90_tidal_toss--;
-            func_8003F578_main((D_8010AA90_tidal_toss + 29) / 30);
+            GMesTimerValueSet((D_8010AA90_tidal_toss + 29) / 30);
             if (D_8010AA90_tidal_toss == 0) {
                 D_8010AF40_tidal_toss = 3;
             }
@@ -405,7 +405,7 @@ void func_801065AC_tidal_toss(void) {
                     }
                 }
             }
-            func_8003F5C0_main();
+            GMesTimerEnd();
             GMesCreate(0xF);
             HuAudSeqFadeOut(120);
             D_8010AF40_tidal_toss++;
@@ -452,12 +452,12 @@ void func_801065AC_tidal_toss(void) {
                 fade = &D_8010AA8E_tidal_toss;
                 WipeCreateOut(0, *fade);
                 HuAudSeqFadeOut(*fade);
-                func_8004AB0C_main(*fade);
+                HuAudFXFadeOutAll(*fade);
             }
             break;
         case 7:
             HuMemFree(D_8010AF3C_tidal_toss);
-            func_8004A950_main();
+            HuAudSeqStop();
             omOvlReturnEx(1);
             break;
     }
@@ -588,9 +588,9 @@ extern Mtx D_8010ADE8_tidal_toss[];
 extern TidalNode *D_8010AEA8_tidal_toss;
 extern TidalVtx *D_8010AEAC_tidal_toss;
 extern s8 HmfPauseF;
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80018044_main(f32 *, f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxCat(f32 *, f32 (*)[4], f32 (*)[4]);
 HuSprite_Unk84_Unk00_Struct *func_8010AA1C_tidal_toss(s16 sprite, s16 index);
 
 void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
@@ -841,14 +841,14 @@ void func_80106D24_tidal_toss(Gfx **gfxp, s32 arg1, s32 arg2) {
     gDPSetBlendColor(gfx++, 0, 0, 0, 0);
     gDPSetAlphaCompare(gfx++, G_AC_THRESHOLD);
     guMtxL2F(mf, (Mtx *)(arg1 + 0x40));
-    func_80017C10_main((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);
-    func_80017D24_main(mf, model->rot.x, model->rot.y, model->rot.z);
-    func_80017CD0_main(mf, model->scale.x, model->scale.y, model->scale.z);
-    func_80018044_main(model->mtx, mf, mf2);
+    Hu3DMtxTransApply((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);
+    Hu3DMtxRotApply(mf, model->rot.x, model->rot.y, model->rot.z);
+    Hu3DMtxScaleApply(mf, model->scale.x, model->scale.y, model->scale.z);
+    Hu3DMtxCat(model->mtx, mf, mf2);
     guMtxF2L(mf2, &D_8010ADE8_tidal_toss[D_800D2008_main]);
     gSPMatrix(gfx++, osVirtualToPhysical(&D_8010ADE8_tidal_toss[D_800D2008_main]), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     tex = func_8010AA1C_tidal_toss(D_8010AF3A_tidal_toss, 0);
-    tlut = func_80055194_main(D_8010AF3A_tidal_toss);
+    tlut = HuSprResGet(D_8010AF3A_tidal_toss);
     gDPLoadTLUT_pal16(gfx++, 0, tlut->unk0C);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
     gDPLoadMultiBlock_4b(gfx++, tex->unk00, 0, G_TX_RENDERTILE, G_IM_FMT_CI, tex->unk04, tex->unk06, 0, G_TX_WRAP | G_TX_NOMIRROR, G_TX_WRAP | G_TX_NOMIRROR, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
@@ -1064,7 +1064,7 @@ void func_80108638_tidal_toss(omObjData *obj) {
         func_800E149C_minigame(obj, 0, 1);
         func_800E149C_minigame(obj, 1, 2);
         func_800E149C_minigame(obj, 2, 1);
-        obj->model[9] = func_8000B108_main(0x2B0005, (u16)attr);
+        obj->model[9] = ModelRead3(0x2B0005, (u16)attr);
         Hu3DModelPosSet(obj->model[9], obj->trans.x, obj->trans.y, obj->trans.z + 20.0);
         D_8010AA70_tidal_toss = work->unk59;
         obj->func = func_80109180_tidal_toss;
@@ -1072,64 +1072,64 @@ void func_80108638_tidal_toss(omObjData *obj) {
     attr = 0x2DD;
     if (sub->unk2D != 0) {
         for (i = 9; i < 12; i++) {
-            obj->model[i] = func_8000B108_main(0x320003, (u16)attr);
-            func_8001C92C_main(obj->model[i], 0.5f);
+            obj->model[i] = ModelRead3(0x320003, (u16)attr);
+            Hu3DMotionSpeedSet(obj->model[i], 0.5f);
             Hu3DModelScaleSet(obj->model[i], 1.0f, 1.0f, 1.0f);
         }
     }
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x15, func_80017BB8_main(chr, 0x1F), 0, 0x13);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0x13);
     if (sub->unk2D != 0) {
-        func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-        func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 1), 1, 0);
-        func_800E5A00_minigame(obj, 0x11, func_80017BB8_main(chr, 0xE), 0, 0);
-        func_800E5A00_minigame(obj, 0x20, func_80017BB8_main(chr, 0x22), 0, 0);
-        func_800E5A00_minigame(obj, 9, func_80017BB8_main(chr, 7), 1, 0x27);
-        func_800E5A00_minigame(obj, 0xA, func_80017BB8_main(chr, 0x11), 1, 0x27);
-        func_800E5978_minigame(obj, 0x21, func_80017BB8_main(chr, 0x23), 2, 0);
-        func_800E5A00_minigame(obj, 0x22, func_80017BB8_main(chr, 0x24), 2, 0);
+        func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+        func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 1), 1, 0);
+        func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
+        func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+        func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, 7), 1, 0x27);
+        func_800E5A00_minigame(obj, 0xA, HuCharDataIdGet(chr, 0x11), 1, 0x27);
+        func_800E5978_minigame(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
+        func_800E5A00_minigame(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
         sub->unk24 = mdl | 0x2F;
-        func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-        func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 1, 0x78);
+        func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+        func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
     } else {
-        func_800E5A00_minigame(obj, 8, func_80017BB8_main(chr, 6), 1, 0x1D);
-        func_800E5A00_minigame(obj, 0x12, func_80017BB8_main(chr, 0xF), 2, 0);
+        func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1D);
+        func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
         switch (mdl >> 16) {
             case 2:
                 sub->unk24 = mdl | 0x30;
-                func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x30), 1, 0x78);
-                func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x38), 1, 0x64);
+                func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 3:
                 sub->unk24 = mdl | 0x30;
-                func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x30), 1, 0x78);
-                func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x38), 1, 0x64);
+                func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 7:
                 sub->unk24 = mdl | 0x30;
-                func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x30), 1, 0x78);
-                func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
                 break;
             case 5:
                 sub->unk24 = mdl | 0x2F;
-                func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-                func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x38), 1, 0x64);
+                func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 6:
                 sub->unk24 = mdl | 0x2F;
-                func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-                func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x38), 1, 0x64);
+                func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             case 9:
                 sub->unk24 = mdl | 0x2F;
-                func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-                func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x38), 1, 0x64);
+                func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x38), 1, 0x64);
                 break;
             default:
                 sub->unk24 = mdl | 0x2F;
-                func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-                func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x36), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+                func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
                 break;
         }
     }
@@ -1154,7 +1154,7 @@ void func_80108F08_tidal_toss(omObjData *obj, u32 file, s32 index, u16 player, u
     work = obj->data;
     work->trail = HuMemAllocTag(obj->mtncnt * sizeof(TidalTossTrail), 0x7918);
     memset(work->trail, 0, obj->mtncnt * sizeof(TidalTossTrail));
-    obj->model[0] = func_8000B108_main(file | index, attr);
+    obj->model[0] = ModelRead3(file | index, attr);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
     }
@@ -1210,7 +1210,7 @@ typedef struct TidalTossAi {
 } TidalTossAi;
 s32 func_800E4A90_minigame(omObjData *);
 void func_800DDD94_minigame(omObjData *);
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 u16 func_8010A11C_tidal_toss(omObjData *obj);
 
 void func_80109180_tidal_toss(omObjData *obj) {
@@ -1245,7 +1245,7 @@ void func_80109180_tidal_toss(omObjData *obj) {
         case 5:
             if (ai->result == 1) {
                 func_800E5690_minigame(obj, 13);
-                func_80045ED0_main(ai->voice);
+                CharVoicePlay(ai->voice);
                 GwPlayer[work->unk59].bonusCoin += 10;
                 ai->result++;
             } else if (ai->result == 0) {
@@ -1272,7 +1272,7 @@ void func_80109180_tidal_toss(omObjData *obj) {
         D_800CBB6E_main[pad] = 0;
     }
     func_800DDD94_minigame(obj);
-    func_8001C258_main(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     if (input & 0x200) {
         if ((work->unk50 & 0x80) && ai->thrown == 0) {
             func_80108460_tidal_toss(ai->power);
@@ -1435,7 +1435,7 @@ void func_8010961C_tidal_toss(omObjData *obj) {
             if (sub->unk2F == 1) {
                 if (sub->unk2A == 0) {
                     func_800E5798_minigame(obj, 13);
-                    func_80045ED0_main(sub->unk24);
+                    CharVoicePlay(sub->unk24);
                 }
                 GwPlayer[work->player].bonusCoin += 10;
                 sub->unk2F++;
@@ -1472,8 +1472,8 @@ void func_8010961C_tidal_toss(omObjData *obj) {
             work->unk038 = -1.0289999f;
             sub->unk2A = 1;
             sub->unk2F = 0;
-            func_8004AC5C_main(0x344, work->player);
-            func_8004AC5C_main(sub->unk2C + 0x287, work->player);
+            HuAudFXPlayPlayer(0x344, work->player);
+            HuAudFXPlayPlayer(sub->unk2C + 0x287, work->player);
         }
     } else {
         if (work->unk040 > 4.0) {
@@ -1531,7 +1531,7 @@ void func_8010961C_tidal_toss(omObjData *obj) {
     for (i = 9; i < 12; i++) {
         model = obj->model[i];
         if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
-            func_8001C258_main(model, 4, 4);
+            Hu3DModelAttrChange(model, 4, 4);
         }
     }
 }
@@ -1701,7 +1701,7 @@ s16 func_8010A90C_tidal_toss(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s0 = func_80055810_main(temp_v0);
+    temp_s0 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s0;
 }
@@ -1718,11 +1718,11 @@ s16 func_8010A954_tidal_toss(s16 sprite, s16 count) {
         return -1;
     }
     for (i = 0; i < count; i++) {
-        func_80055024_main(group, i, sprite, 0);
+        HuSprResSet(group, i, sprite, 0);
     }
     return group;
 }
 
 HuSprite_Unk84_Unk00_Struct *func_8010AA1C_tidal_toss(s16 sprite, s16 index) {
-    return &func_80055194_main(sprite)->unk00[index];
+    return &HuSprResGet(sprite)->unk00[index];
 }

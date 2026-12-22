@@ -49,7 +49,7 @@ typedef struct BoatTiltData {
     /* 0x90 */ Vec tilt;
 } BoatTiltData;
 void func_80108E30_dizzy_dinghies(Vec *a, Vec *b, Vec *c, Vec *out);
-void func_800202FC_main(Vec *);
+void HuVecNormalizeCheck(Vec *);
 
 extern s32 D_80109E34_dizzy_dinghies;
 extern s16 D_80109E08_dizzy_dinghies[];
@@ -84,8 +84,8 @@ void func_800E6F0C_minigame(s32);
 
 void func_80107DE8_dizzy_dinghies(omObjData *obj);
 void func_80109420_dizzy_dinghies(omObjData *obj);
-s32 func_8000B638_main(void);
-void func_80021BE0_main(void *, s32);
+s32 omCameraViewAdd(void);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1490_minigame(s32);
 void func_800E1804_minigame(void);
 void func_800E18D8_minigame(void);
@@ -122,7 +122,7 @@ extern s16 D_80109E00_dizzy_dinghies;
 extern char *D_80109DCC_dizzy_dinghies[];
 extern const u8 D_80109F50_dizzy_dinghies[];
 extern s32 D_800A178C_main[][6];
-void func_80017358_main(s16, char *, s16, char *);
+void Hu3DModelObjReplace(s16, char *, s16, char *);
 void func_800E12EC_minigame(omObjData *, f32);
 void func_800E1328_minigame(omObjData *, f32);
 void func_800E1334_minigame(omObjData *, f32);
@@ -135,19 +135,19 @@ void func_801059A0_dizzy_dinghies(void) {
     u8 cam;
 
     Hu3DAnimInit(50);
-    func_80021BE0_main(D_800EBEB0_minigame, 64);
-    func_800142A0_main(32);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
+    HmfSprInit(32);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_800E1804_minigame();
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 20.0f, 80.0f, 8000.0f);
     D_800D5210_main = 20000.0f;
     D_800CB890_main = 12000.0f;
-    func_8001F38C_main(0, 0, 64);
+    Hu3DBGColorSet(0, 0, 64);
     HmfLightMaxSet(2);
     HmfLightDirSet(1, -98.0f, 14.0f, 66.0f);
     HmfLightDirSet(2, -84.0f, 83.0f, 12.0f);
@@ -203,7 +203,7 @@ extern u8 D_800D6A90_main;
 extern u8 D_800D2008_main;
 extern f32 D_801097D8_dizzy_dinghies;
 extern f32 D_801097DC_dizzy_dinghies;
-void func_8001E65C_main(s16, f32, f32, s32, s32);
+void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
 
 void func_80105EB4_dizzy_dinghies(omObjData *obj) {
     HmfData *hmf;
@@ -244,12 +244,12 @@ void func_80105EB4_dizzy_dinghies(omObjData *obj) {
             dst->v.cn[2] = 0xFF;
         }
     }
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    if (omPauseChk() + D_800D6A90_main == 0) {
         D_801097B4_dizzy_dinghies += 0.11f;
         D_801097C4_dizzy_dinghies += 0.09f;
         Hu3DModelPosSet(obj->model[1], baseX, 0.0f, baseZ);
     }
-    func_8001E65C_main(obj->model[1], D_801097D8_dizzy_dinghies, D_801097DC_dizzy_dinghies, 32, 32);
+    Hu3DModelTexScrollSet(obj->model[1], D_801097D8_dizzy_dinghies, D_801097DC_dizzy_dinghies, 32, 32);
     if (D_800CDA7C_main[1] & 8) {
         D_801097B8_dizzy_dinghies += 0.001f;
     }
@@ -320,7 +320,7 @@ void func_8010655C_dizzy_dinghies(omObjData *obj) {
     time = func_800E6E9C_minigame();
     if (func_800E6E8C_minigame() == 0) {
         if (time == 60) {
-            func_8001C814_main(obj->model[2], 1, 0);
+            Hu3DMotionAttrChange(obj->model[2], 1, 0);
         }
     } else if (time == 15.0 || time == 45.0) {
         HuAudFXPlay(0x426);
@@ -340,8 +340,8 @@ void func_80106818_dizzy_dinghies(omObjData *obj) {
         Hu3DModelPosSet(obj->model[3], x, y, z);
         Hu3DModelPosSet(obj->model[2], x, y + 77.65f, z + 140.0f);
     } else {
-        func_8001C258_main(obj->model[3], 4, 4);
-        func_8001C258_main(obj->model[2], 4, 4);
+        Hu3DModelAttrChange(obj->model[3], 4, 4);
+        Hu3DModelAttrChange(obj->model[2], 4, 4);
     }
 }
 
@@ -372,7 +372,7 @@ void func_80106970_dizzy_dinghies(omObjData *obj) {
     f32 dz;
 
     for (i = 0; i < 30; i++) {
-        func_8001C258_main(obj->model[i + 9], 4, 4);
+        Hu3DModelAttrChange(obj->model[i + 9], 4, 4);
     }
     for (i = 0;; i++) {
         switch (D_801097EC_dizzy_dinghies) {
@@ -416,7 +416,7 @@ void func_80106970_dizzy_dinghies(omObjData *obj) {
                         Hu3DModelPosSet(obj->model[n0 + 9], x, y, z);
                         Hu3DModelRotSet(obj->model[n0 + 9], rx, ry, rz);
                         Hu3DModelScaleSet(obj->model[n0 + 9], 1.5f, 1.5f, 1.5f);
-                        func_8001C258_main(obj->model[n0 + 9], 4, 0);
+                        Hu3DModelAttrChange(obj->model[n0 + 9], 4, 0);
                         n0++;
                     }
                     break;
@@ -425,7 +425,7 @@ void func_80106970_dizzy_dinghies(omObjData *obj) {
                         Hu3DModelPosSet(obj->model[n1 + 19], x, y, z);
                         Hu3DModelRotSet(obj->model[n1 + 19], rx, ry, rz);
                         Hu3DModelScaleSet(obj->model[n1 + 19], 1.5f, 1.5f, 1.5f);
-                        func_8001C258_main(obj->model[n1 + 19], 4, 0);
+                        Hu3DModelAttrChange(obj->model[n1 + 19], 4, 0);
                         n1++;
                     }
                     break;
@@ -439,7 +439,7 @@ void func_80106970_dizzy_dinghies(omObjData *obj) {
                         Hu3DModelPosSet(obj->model[n2 + 29], x, y, z);
                         Hu3DModelRotSet(obj->model[n2 + 29], rx, ry, rz);
                         Hu3DModelScaleSet(obj->model[n2 + 29], scale, scale, scale);
-                        func_8001C258_main(obj->model[n2 + 29], 4, 0);
+                        Hu3DModelAttrChange(obj->model[n2 + 29], 4, 0);
                         n2++;
                     }
                     break;
@@ -470,7 +470,7 @@ void func_80106DF4_dizzy_dinghies(omObjData *obj) {
     s32 i;
 
     func_80105EB4_dizzy_dinghies(obj);
-    if ((u16)func_80049F98_main() + D_800D6A90_main != 0) {
+    if ((u16)omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     time = func_800E6E9C_minigame();
@@ -478,7 +478,7 @@ void func_80106DF4_dizzy_dinghies(omObjData *obj) {
         case 0:
             if (time == 5) {
                 HuAudFXPlay(0x424);
-                D_801097E8_dizzy_dinghies = func_8004AC98_main(D_8010A022_dizzy_dinghies + 0x428, 0);
+                D_801097E8_dizzy_dinghies = HuAudFXPlayPlayerChecked(D_8010A022_dizzy_dinghies + 0x428, 0);
             }
         case 1:
             func_8010655C_dizzy_dinghies(obj);
@@ -491,7 +491,7 @@ void func_80106DF4_dizzy_dinghies(omObjData *obj) {
             break;
         case 3:
             if (time == 15.0) {
-                func_8004AEF0_main(D_801097E8_dizzy_dinghies, 30);
+                HuAudFXFadeOut(D_801097E8_dizzy_dinghies, 30);
                 D_801097E8_dizzy_dinghies = -1;
             }
             if (time == 1) {
@@ -513,7 +513,7 @@ void func_80106DF4_dizzy_dinghies(omObjData *obj) {
         case 5:
             WipeCreateOut(0, 20);
             obj->func = (void *)func_80105D64_dizzy_dinghies;
-            func_8004AB0C_main(30);
+            HuAudFXFadeOutAll(30);
             break;
     }
     for (i = 0; i < D_800EC280_minigame; i++) {
@@ -522,7 +522,7 @@ void func_80106DF4_dizzy_dinghies(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
         obj->func = (void *)func_80105D64_dizzy_dinghies;
     }
     func_80106970_dizzy_dinghies(obj);
@@ -535,9 +535,9 @@ typedef struct BoatInitWork {
 } BoatInitWork;
 extern s32 D_80109D84_dizzy_dinghies[][3];
 extern s32 D_80109DA8_dizzy_dinghies[][3];
-s16 func_8000B13C_main(s32);
-void func_8001FB34_main(s16, s32);
-void func_8001FBFC_main(s16, f32, f32, f32);
+s16 MotionModelRead(s32);
+void Hu3DModelLightCreate(s16, s32);
+void Hu3DModelLightDirSet(s16, f32, f32, f32);
 void func_800E1304_minigame(omObjData *, f32);
 void func_800E1310_minigame(omObjData *, f32);
 void func_800E131C_minigame(omObjData *, f32);
@@ -548,49 +548,49 @@ void func_80107098_dizzy_dinghies(omObjData *obj) {
     BoatInitWork *work;
     s16 mot;
 
-    obj->model[0] = func_8000B0A0_main((D_801097EC_dizzy_dinghies + 3) | 0x670000, 0x4B9);
-    obj->model[1] = func_8000B0A0_main(0x670006, 0x4A9);
-    obj->model[2] = func_8000B0A0_main(0x670007, 0x8C9);
-    obj->model[3] = func_8000B0A0_main(0xA0089, 0x8C9);
-    obj->model[9] = func_8000B0A0_main(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][0], 0x4DD);
+    obj->model[0] = ModelRead((D_801097EC_dizzy_dinghies + 3) | 0x670000, 0x4B9);
+    obj->model[1] = ModelRead(0x670006, 0x4A9);
+    obj->model[2] = ModelRead(0x670007, 0x8C9);
+    obj->model[3] = ModelRead(0xA0089, 0x8C9);
+    obj->model[9] = ModelRead(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][0], 0x4DD);
     obj->model[10] = Hu3DModelLink(obj->model[9]);
     obj->model[11] = Hu3DModelLink(obj->model[9]);
     obj->model[12] = Hu3DModelLink(obj->model[9]);
-    mot = func_8000B13C_main(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][0]);
-    func_8001C5B4_main(obj->model[9], mot);
-    func_8001C5B4_main(obj->model[10], mot);
-    func_8001C5B4_main(obj->model[11], mot);
-    func_8001C5B4_main(obj->model[12], mot);
-    func_8001C814_main(obj->model[9], 2, 2);
-    func_8001C814_main(obj->model[10], 2, 2);
-    func_8001C814_main(obj->model[11], 2, 2);
-    func_8001C814_main(obj->model[12], 2, 2);
-    obj->model[19] = func_8000B0A0_main(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][1], 0x4DD);
+    mot = MotionModelRead(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][0]);
+    Hu3DMotionCopy(obj->model[9], mot);
+    Hu3DMotionCopy(obj->model[10], mot);
+    Hu3DMotionCopy(obj->model[11], mot);
+    Hu3DMotionCopy(obj->model[12], mot);
+    Hu3DMotionAttrChange(obj->model[9], 2, 2);
+    Hu3DMotionAttrChange(obj->model[10], 2, 2);
+    Hu3DMotionAttrChange(obj->model[11], 2, 2);
+    Hu3DMotionAttrChange(obj->model[12], 2, 2);
+    obj->model[19] = ModelRead(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][1], 0x4DD);
     obj->model[20] = Hu3DModelLink(obj->model[19]);
     obj->model[21] = Hu3DModelLink(obj->model[19]);
     obj->model[22] = Hu3DModelLink(obj->model[19]);
-    mot = func_8000B13C_main(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][1]);
-    func_8001C5B4_main(obj->model[19], mot);
-    func_8001C5B4_main(obj->model[20], mot);
-    func_8001C5B4_main(obj->model[21], mot);
-    func_8001C5B4_main(obj->model[22], mot);
-    func_8001C814_main(obj->model[19], 2, 2);
-    func_8001C814_main(obj->model[20], 2, 2);
-    func_8001C814_main(obj->model[21], 2, 2);
-    func_8001C814_main(obj->model[22], 2, 2);
-    obj->model[29] = func_8000B0A0_main(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][2], 0x4DD);
+    mot = MotionModelRead(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][1]);
+    Hu3DMotionCopy(obj->model[19], mot);
+    Hu3DMotionCopy(obj->model[20], mot);
+    Hu3DMotionCopy(obj->model[21], mot);
+    Hu3DMotionCopy(obj->model[22], mot);
+    Hu3DMotionAttrChange(obj->model[19], 2, 2);
+    Hu3DMotionAttrChange(obj->model[20], 2, 2);
+    Hu3DMotionAttrChange(obj->model[21], 2, 2);
+    Hu3DMotionAttrChange(obj->model[22], 2, 2);
+    obj->model[29] = ModelRead(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][2], 0x4DD);
     obj->model[30] = Hu3DModelLink(obj->model[29]);
     obj->model[31] = Hu3DModelLink(obj->model[29]);
     obj->model[32] = Hu3DModelLink(obj->model[29]);
-    mot = func_8000B13C_main(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][2]);
-    func_8001C5B4_main(obj->model[29], mot);
-    func_8001C5B4_main(obj->model[30], mot);
-    func_8001C5B4_main(obj->model[31], mot);
-    func_8001C5B4_main(obj->model[32], mot);
-    func_8001C814_main(obj->model[29], 2, 2);
-    func_8001C814_main(obj->model[30], 2, 2);
-    func_8001C814_main(obj->model[31], 2, 2);
-    func_8001C814_main(obj->model[32], 2, 2);
+    mot = MotionModelRead(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][2]);
+    Hu3DMotionCopy(obj->model[29], mot);
+    Hu3DMotionCopy(obj->model[30], mot);
+    Hu3DMotionCopy(obj->model[31], mot);
+    Hu3DMotionCopy(obj->model[32], mot);
+    Hu3DMotionAttrChange(obj->model[29], 2, 2);
+    Hu3DMotionAttrChange(obj->model[30], 2, 2);
+    Hu3DMotionAttrChange(obj->model[31], 2, 2);
+    Hu3DMotionAttrChange(obj->model[32], 2, 2);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -612,18 +612,18 @@ void func_80107098_dizzy_dinghies(omObjData *obj) {
     func_800E1310_minigame(obj, D_800EB73C_minigame);
     func_800E131C_minigame(obj, 25.0f);
     work->unk04 = 0;
-    func_8001FB34_main(obj->model[1], 1);
-    func_8001FBFC_main(obj->model[1], -66.0f, -99.0f, -9.0f);
-    func_8001C2FC_main(obj->model[1], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[1]);
-    func_8001C954_main(obj->model[1]);
+    Hu3DModelLightCreate(obj->model[1], 1);
+    Hu3DModelLightDirSet(obj->model[1], -66.0f, -99.0f, -9.0f);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelVtxBufferCopy(obj->model[1]);
     omSetStatBit(obj, 0xA0);
     Hu3DModelPosSet(obj->model[2], D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z);
     Hu3DModelPosSet(obj->model[3], D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 2.0f, 2.0f);
     Hu3DModelScaleSet(obj->model[3], 2.0f, 2.0f, 2.0f);
-    func_8001C814_main(obj->model[2], 1, 1);
-    func_8001C814_main(obj->model[3], 2, 2);
+    Hu3DMotionAttrChange(obj->model[2], 1, 1);
+    Hu3DMotionAttrChange(obj->model[3], 2, 2);
 }
 
 void func_80107738_dizzy_dinghies(omObjData *obj, u16 playerNo) {
@@ -643,11 +643,11 @@ void func_80107738_dizzy_dinghies(omObjData *obj, u16 playerNo) {
     work = obj->data;
     high = D_800A178C_main[GwPlayer[playerNo].chr][2];
     low = D_800A178C_main[GwPlayer[playerNo].chr][0];
-    model = (u16)func_8000B108_main(low | high, motFile | 4);
+    model = (u16)ModelRead3(low | high, motFile | 4);
     level = D_800CB894_main;
     D_8010A020_dizzy_dinghies = level;
-    obj->model[0] = func_8000B108_main(level | 0x670000, motFile);
-    func_80017358_main(model, D_80109DCC_dizzy_dinghies[GwPlayer[playerNo].chr], obj->model[0], (char *)D_80109F50_dizzy_dinghies);
+    obj->model[0] = ModelRead3(level | 0x670000, motFile);
+    Hu3DModelObjReplace(model, D_80109DCC_dizzy_dinghies[GwPlayer[playerNo].chr], obj->model[0], (char *)D_80109F50_dizzy_dinghies);
     switch (level) {
         case 0:
             D_80109770_dizzy_dinghies = 80.0f;
@@ -695,24 +695,24 @@ void func_80107738_dizzy_dinghies(omObjData *obj, u16 playerNo) {
     for (i = 0; i < 6; i++) {
         if (i == 3 || i == 0) {
             if (D_80109DFC_dizzy_dinghies < 0) {
-                obj->model[i + 1] = D_80109DFC_dizzy_dinghies = func_8000B108_main(0x440006, 0x889);
+                obj->model[i + 1] = D_80109DFC_dizzy_dinghies = ModelRead3(0x440006, 0x889);
             } else {
                 obj->model[i + 1] = Hu3DModelLink(D_80109DFC_dizzy_dinghies);
             }
         } else if (i == 4 || i == 1) {
             if (D_80109DFE_dizzy_dinghies < 0) {
-                obj->model[i + 1] = D_80109DFE_dizzy_dinghies = func_8000B108_main(0x440007, 0x889);
+                obj->model[i + 1] = D_80109DFE_dizzy_dinghies = ModelRead3(0x440007, 0x889);
             } else {
                 obj->model[i + 1] = Hu3DModelLink(D_80109DFE_dizzy_dinghies);
             }
         } else {
             if (D_80109E00_dizzy_dinghies < 0) {
-                obj->model[i + 1] = D_80109E00_dizzy_dinghies = func_8000B108_main(0x440008, 0x889);
+                obj->model[i + 1] = D_80109E00_dizzy_dinghies = ModelRead3(0x440008, 0x889);
             } else {
                 obj->model[i + 1] = Hu3DModelLink(D_80109E00_dizzy_dinghies);
             }
         }
-        func_8001C2FC_main(obj->model[i + 1], 0x70000000, 0x70000000);
+        Hu3DModelObjAllAttrChange(obj->model[i + 1], 0x70000000, 0x70000000);
     }
     if (level == 2) {
         for (i = 0; i < 6; i++) {
@@ -723,7 +723,7 @@ void func_80107738_dizzy_dinghies(omObjData *obj, u16 playerNo) {
             } else {
                 obj->model[i + 7] = Hu3DModelLink(D_80109E00_dizzy_dinghies);
             }
-            func_8001C2FC_main(obj->model[i + 7], 0x70000000, 0x70000000);
+            Hu3DModelObjAllAttrChange(obj->model[i + 7], 0x70000000, 0x70000000);
         }
     }
     work = obj->data;
@@ -738,8 +738,8 @@ void func_80107738_dizzy_dinghies(omObjData *obj, u16 playerNo) {
     Center.x = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x;
     Center.y = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y;
     Center.z = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z;
-    func_8001C6A8_main(obj->model[0], 5.0f);
-    func_8001C814_main(obj->model[0], 1, 1);
+    Hu3DMotionTimeSet(obj->model[0], 5.0f);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
     switch (GwPlayer[playerNo].chr) {
         case 2:
         case 6:
@@ -816,13 +816,13 @@ void func_80107E04_dizzy_dinghies(omObjData *obj, f32 speed) {
                 scale = speed * D_8010A008_dizzy_dinghies[i];
                 Hu3DModelPosSet(obj->model[i + 1], x1 + D_80109F60_dizzy_dinghies[i].x, D_80109F60_dizzy_dinghies[i].y, z1 + D_80109F60_dizzy_dinghies[i].z);
                 Hu3DModelScaleSet(obj->model[i + 1], scale, scale, scale);
-                func_8001C258_main(obj->model[i + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 Hu3DModelPosSet(obj->model[i + 7], x2 + D_80109F60_dizzy_dinghies[i].x, D_80109F60_dizzy_dinghies[i].y, z2 + D_80109F60_dizzy_dinghies[i].z);
                 Hu3DModelScaleSet(obj->model[i + 7], scale, scale, scale);
-                func_8001C258_main(obj->model[i + 7], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 7], 4, 0);
             } else {
-                func_8001C258_main(obj->model[i + 1], 4, 4);
-                func_8001C258_main(obj->model[i + 7], 4, 4);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
+                Hu3DModelAttrChange(obj->model[i + 7], 4, 4);
             }
         }
     } else {
@@ -835,9 +835,9 @@ void func_80107E04_dizzy_dinghies(omObjData *obj, f32 speed) {
                 D_8010A008_dizzy_dinghies[i] *= 1.3f;
                 scale = speed * D_8010A008_dizzy_dinghies[i];
                 Hu3DModelScaleSet(obj->model[i + 1], scale, scale, scale);
-                func_8001C258_main(obj->model[i + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
             } else {
-                func_8001C258_main(obj->model[i + 1], 4, 4);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
             }
         }
     }
@@ -900,9 +900,9 @@ extern u16 D_8010A11A_dizzy_dinghies;
 extern s32 D_8010A11C_dizzy_dinghies;
 extern s16 D_8010A11E_dizzy_dinghies;
 extern u8 D_8010A11F_dizzy_dinghies;
-BoatHmfScale *func_8001D33C_main(s16, void *);
-f32 func_800202A8_main(f32);
-void func_80088910_main(f32 *, f32, f32, f32);
+BoatHmfScale *Hu3DModelObjGroupGet(s16, void *);
+f32 HuAngleWrap(f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 void func_800E17D4_minigame(omObjData *, f32, f32, f32);
 void func_800E2308_minigame(s16 *, s16 *);
 void func_800EA178_minigame(s32, f32);
@@ -1009,7 +1009,7 @@ void func_801085F4_dizzy_dinghies(omObjData *obj) {
     move.x = sindf(work->rot) * (speed * D_801097B0_dizzy_dinghies);
     move.y = 0.0f;
     move.z = cosdf(work->rot) * (speed * D_801097B0_dizzy_dinghies);
-    work->rot = func_800202A8_main(work->rot - turn);
+    work->rot = HuAngleWrap(work->rot - turn);
     func_80108514_dizzy_dinghies(player, speed, &drift);
     drift.x += move.x;
     drift.z += move.z;
@@ -1031,7 +1031,7 @@ void func_801085F4_dizzy_dinghies(omObjData *obj) {
     D_801097DC_dizzy_dinghies = (obj->trans.z - z) * 32.0f / 1000.0f + D_801097DC_dizzy_dinghies;
     func_80108EC4_dizzy_dinghies(obj, x, z);
     speed = work->speed;
-    func_80088910_main(HmfModelData[obj->model[0]].mtx, 0.0f, work->rot, 0.0f);
+    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, work->rot, 0.0f);
     func_800E17D4_minigame(obj, x, y - 40.0f, z);
     func_80107E04_dizzy_dinghies(obj, D_801097B0_dizzy_dinghies);
     if (D_801097AC_dizzy_dinghies != 0.0f) {
@@ -1069,11 +1069,11 @@ void func_801085F4_dizzy_dinghies(omObjData *obj) {
     if (scale > 10.0f) {
         scale = 10.0f;
     }
-    func_8001C6A8_main(obj->model[0], scale);
+    Hu3DMotionTimeSet(obj->model[0], scale);
     func_801095D4_dizzy_dinghies(obj);
     D_800CDA7C_main[pad] = D_8010A11A_dizzy_dinghies;
     D_800CBB6E_main[pad] = D_8010A11F_dizzy_dinghies;
-    hs = func_8001D33C_main(obj->model[0], D_80109F50_dizzy_dinghies);
+    hs = Hu3DModelObjGroupGet(obj->model[0], D_80109F50_dizzy_dinghies);
     if (hs != (BoatHmfScale *)-1) {
         hs->unk40 = hs->unk44 = hs->unk48 = hs->unk1C = hs->unk20 = hs->unk24 = D_801097E4_dizzy_dinghies;
     }
@@ -1091,7 +1091,7 @@ void func_80108E30_dizzy_dinghies(Vec *a, Vec *b, Vec *c, Vec *out) {
     out->x = aby * acz - abz * acy;
     out->y = abz * acx - abx * acz;
     out->z = abx * acy - aby * acx;
-    func_800202FC_main(out);
+    HuVecNormalizeCheck(out);
 }
 
 void func_80108EC4_dizzy_dinghies(omObjData *obj, f32 x, f32 z) {
@@ -1112,7 +1112,7 @@ void func_80108EC4_dizzy_dinghies(omObjData *obj, f32 x, f32 z) {
     side.y = func_80105D90_dizzy_dinghies(side.x, side.z);
     func_80108E30_dizzy_dinghies(&center, &front, &side, &normal);
     normal.y = 0.0f;
-    func_800202FC_main(&normal);
+    HuVecNormalizeCheck(&normal);
     data = obj->data;
     normal.x *= 5.0f;
     normal.z *= 20.0f;
@@ -1203,7 +1203,7 @@ f32 func_80109238_dizzy_dinghies(omObjData *obj, f32 x, f32 y, f32 z) {
             D_801097A0_dizzy_dinghies.x = D_800EBE2C_minigame;
             D_801097A0_dizzy_dinghies.y = 0.0f;
             D_801097A0_dizzy_dinghies.z = D_800EC5D8_minigame;
-            func_800202FC_main(&D_801097A0_dizzy_dinghies);
+            HuVecNormalizeCheck(&D_801097A0_dizzy_dinghies);
             D_801097AC_dizzy_dinghies = 16.0f;
         }
     }
@@ -1211,7 +1211,7 @@ f32 func_80109238_dizzy_dinghies(omObjData *obj, f32 x, f32 y, f32 z) {
     func_80105D90_dizzy_dinghies(sphere.pos.x, sphere.pos.z);
 }
 
-void func_8000BBFC_main(u16, s32);
+void espTPLvlSet(u16, s32);
 void func_800E9C20_minigame(s32, s32);
 void func_800EA0FC_minigame(s32, s32, f32);
 void func_800E9F40_minigame(s32, s32, s32, s32);
@@ -1228,22 +1228,22 @@ void func_80109420_dizzy_dinghies(omObjData *obj) {
     pos[1] = 32;
     pos[2] = 44;
     pos[3] = 28;
-    file = func_8000B838_main(0x670008);
-    func_8000B838_main(0x440014);
-    func_8000B838_main(0x440015);
+    file = espFileLoad(0x670008);
+    espFileLoad(0x440014);
+    espFileLoad(0x440015);
     data = DataRead(0x440013);
-    func_80055810_main(data);
+    HuSprResRead(data);
     DataClose(data);
     for (i = 0; i < 1; i++) {
         sprite = InitEspriteSlot(file, 0, 1);
-        func_8000BB54_main(sprite);
-        func_8000BBD4_main(sprite, pos[0], pos[1]);
-        func_8000BCC8_main(sprite, 0xFFFF);
-        func_8000BBFC_main(sprite, 200);
-        sprite = InitEspriteSlot(func_8000B838_main((GwPlayer[i].chr + 8) | 0x210000), 0, 1);
-        func_8000BB54_main(sprite);
-        func_8000BBD4_main(sprite, pos[2] - 10, pos[3] + 4);
-        func_8000BCC8_main(sprite, 100);
+        espDispOn(sprite);
+        espPosSet(sprite, pos[0], pos[1]);
+        espPriSet(sprite, 0xFFFF);
+        espTPLvlSet(sprite, 200);
+        sprite = InitEspriteSlot(espFileLoad((GwPlayer[i].chr + 8) | 0x210000), 0, 1);
+        espDispOn(sprite);
+        espPosSet(sprite, pos[2] - 10, pos[3] + 4);
+        espPriSet(sprite, 100);
         func_800E9C20_minigame(1, 5);
         func_800EA0FC_minigame(0, 0, D_80109770_dizzy_dinghies);
         func_800E9F40_minigame(0, 44, 27, 0);

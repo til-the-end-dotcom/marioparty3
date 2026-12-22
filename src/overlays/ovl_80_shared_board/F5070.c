@@ -36,7 +36,7 @@ static void sMBCoinChangeMain(omObjData *arg0) {
         } else {
             arg0->trans.y += 1.5f;
         }
-        func_80054904_main(D_80102C20_shared_board[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
+        HuSprPosSet(D_80102C20_shared_board[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
     } else if (arg0->work[0] >= 0x18U) {
         arg0->scale.x += 0.4f;
         arg0->scale.y -= 0.3f;
@@ -141,7 +141,7 @@ static void sMBCoinChangeExec(s32 player, s32 amount) {
         D_80102C38_shared_board[player]->work[1] = 6;
         D_80102C20_shared_board[player] = temp_v0_2 = HuSprGrpCreate(6, 5);
         temp_v0_3 = DataRead(0x00130112);
-        D_80102C28_shared_board[player][0] = func_80055810_main(temp_v0_3);
+        D_80102C28_shared_board[player][0] = HuSprResRead(temp_v0_3);
         DataClose(temp_v0_3);
 
         if (var_s3 > 0) {
@@ -150,20 +150,20 @@ static void sMBCoinChangeExec(s32 player, s32 amount) {
             temp_v0_3 = DataRead(0x00130214);
         }
 
-        D_80102C28_shared_board[player][1] = func_80055810_main(temp_v0_3);
+        D_80102C28_shared_board[player][1] = HuSprResRead(temp_v0_3);
         DataClose(temp_v0_3);
-        func_80055024_main(temp_v0_2, 1, D_80102C28_shared_board[player][0], 0);
+        HuSprResSet(temp_v0_2, 1, D_80102C28_shared_board[player][0], 0);
         HuSprPriSet(temp_v0_2, 1, 0x2010U);
         HuSprAttrSet(temp_v0_2, 1, 0x1000);
 
         var_s2 = 2;
-        func_80055024_main(temp_v0_2, 2, D_80102C28_shared_board[player][1], 0);
-        func_800550F4_main(temp_v0_2, 2, 1);
+        HuSprResSet(temp_v0_2, 2, D_80102C28_shared_board[player][1], 0);
+        HuSprAnmModeSet(temp_v0_2, 2, 1);
 
         if (var_s3 > 0) {
-            func_80055140_main(temp_v0_2, var_s2, 0xA, 0);
+            HuSprAnmSet(temp_v0_2, var_s2, 0xA, 0);
         } else {
-            func_80055140_main(temp_v0_2, var_s2, 0xB, 0);
+            HuSprAnmSet(temp_v0_2, var_s2, 0xB, 0);
         }
 
         HuSprPriSet(temp_v0_2, var_s2, 0x2010);
@@ -173,18 +173,18 @@ static void sMBCoinChangeExec(s32 player, s32 amount) {
         var_s3 = (var_s3 < 0) ? -var_s3 : var_s3;
 
         if (var_s3 >= 100) {
-            func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
-            func_800550F4_main(temp_v0_2, var_s2, 1);
-            func_80055140_main(temp_v0_2, var_s2, (var_s3 / 100), 0);
+            HuSprResSet(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
+            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
+            HuSprAnmSet(temp_v0_2, var_s2, (var_s3 / 100), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010);
             HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
             var_s2++;
         }
 
         if (var_s3 >= 10) {
-            func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
-            func_800550F4_main(temp_v0_2, var_s2, 1);
-            func_80055140_main(temp_v0_2, var_s2, ((var_s3 / 10) % 10), 0);
+            HuSprResSet(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
+            HuSprAnmModeSet(temp_v0_2, var_s2, 1);
+            HuSprAnmSet(temp_v0_2, var_s2, ((var_s3 / 10) % 10), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
             HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
             var_s2 += 1;
@@ -192,9 +192,9 @@ static void sMBCoinChangeExec(s32 player, s32 amount) {
 
         var_s3 = var_s3 % 10;
 
-        func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
-        func_800550F4_main(temp_v0_2, var_s2, 1);
-        func_80055140_main(temp_v0_2, var_s2, var_s3, 0);
+        HuSprResSet(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
+        HuSprAnmModeSet(temp_v0_2, var_s2, 1);
+        HuSprAnmSet(temp_v0_2, var_s2, var_s3, 0);
         HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
         HuSprAttrSet(temp_v0_2, var_s2, 0x1000);
         var_s2++;
@@ -204,16 +204,16 @@ static void sMBCoinChangeExec(s32 player, s32 amount) {
             sp18.y = GwPlayer[player].player_obj->coords.y + 30.0f;
             sp18.z = GwPlayer[player].player_obj->coords.z;
             MBCamera3Dto2D(&sp18, sp28);
-            func_80054904_main(temp_v0_2, 0, sp28[0], sp28[1]);
+            HuSprPosSet(temp_v0_2, 0, sp28[0], sp28[1]);
         } else {
-            func_80054904_main(temp_v0_2, 0, mbCoinChangePosTbl[player][0], mbCoinChangePosTbl[player][1]);
+            HuSprPosSet(temp_v0_2, 0, mbCoinChangePosTbl[player][0], mbCoinChangePosTbl[player][1]);
         }
 
         var_s1 = (var_s2 - 2);
         var_s1 = -(var_s1 * 8);
 
         for (i = 1; i < var_s2; i++) {
-            func_80054904_main(temp_v0_2, i, var_s1, 0);
+            HuSprPosSet(temp_v0_2, i, var_s1, 0);
             var_s1 += 16;
         }
 

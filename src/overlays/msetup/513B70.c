@@ -1,10 +1,10 @@
 #include "common.h"
 
 extern s16 D_8011A948_msetup;
-void func_8000BC48_main(u16, s32);
+void espAttrSet(u16, s32);
 void func_80118D48_msetup(void);
 
-f32 func_80054B1C_main(s16, s16, s16, f32, f32, f32);
+f32 HuSprPos3DSet(s16, s16, s16, f32, f32, f32);
 extern s16 D_800D418E_main;
 
 void func_80117910_msetup(s16 grp, s16 mem, s16 cam, f32 x, f32 y, f32 z, f32 scale) {
@@ -14,7 +14,7 @@ void func_80117910_msetup(s16 grp, s16 mem, s16 cam, f32 x, f32 y, f32 z, f32 sc
 
     spr = HuSprGrpData[grp]->members[mem];
     c = &gCameraList[cam];
-    d = func_80054B1C_main(grp, mem, cam, x, y, z);
+    d = HuSprPos3DSet(grp, mem, cam, x, y, z);
     if (d != 0.0) {
         spr->unk_60 = c->viewports[D_800D418E_main].vp.vscale[0] * scale / 4.0 / d / 1.3333333730697632;
         spr->unk_64 = c->viewports[D_800D418E_main].vp.vscale[1] * scale / 4.0 / d;
@@ -69,7 +69,7 @@ s32 func_8010D684_msetup(s16, s16 *);
 void func_8010D6D0_msetup(void);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 void RepeatVibrator(s16, s16, s16, s16);
 
 void func_80117A3C_msetup(void) {
@@ -154,15 +154,15 @@ void func_80117A3C_msetup(void) {
     *wp = *path;
     grp = HuSprGrpCreate(nIcons, 0);
     for (i = 0; i < nIcons; i++) {
-        spr[i] = func_8000B838_main(icons[i].file);
-        func_80055458_main(grp, i, 0x100);
+        spr[i] = espFileLoad(icons[i].file);
+        HuSprAlphaSet(grp, i, 0x100);
         HuSprAttrReset(grp, i, 0xFFFF);
         HuSprAttrSet(grp, i, 0x1000);
         HuSprScaleSet(grp, i, 1.0f, 1.0f);
-        func_800550F4_main(grp, i, 0);
-        func_80055024_main(grp, i, spr[i], 0);
+        HuSprAnmModeSet(grp, i, 0);
+        HuSprResSet(grp, i, spr[i], 0);
         HuSprPriSet(grp, i, 600);
-        func_80055420_main(grp, i, 255, 255, 255);
+        HuSprColorSet(grp, i, 255, 255, 255);
         dst = &ofs[i];
         *dst = icons[i].ofs;
         angle[i] = (i * 90 + i * 5) % 360;
@@ -172,12 +172,12 @@ void func_80117A3C_msetup(void) {
     }
     grp2 = HuSprGrpCreate(nItems, 0);
     for (i = 0; i < nItems; i++) {
-        spr2[i] = func_8000B838_main(items[i].file);
+        spr2[i] = espFileLoad(items[i].file);
         HuSprAttrReset(grp2, i, 0xFFFF);
         HuSprAttrSet(grp2, i, 0x1000);
-        func_800550F4_main(grp2, i, 0);
-        func_80055024_main(grp2, i, spr2[i], 0);
-        func_80055458_main(grp2, i, 0x100);
+        HuSprAnmModeSet(grp2, i, 0);
+        HuSprResSet(grp2, i, spr2[i], 0);
+        HuSprAlphaSet(grp2, i, 0x100);
         if (i != 0) {
             HuSprPriSet(grp2, i, 400);
             switch (w->kind) {
@@ -185,7 +185,7 @@ void func_80117A3C_msetup(void) {
                     HuSprAttrSet(grp2, i, 0x9000);
                     break;
                 case 1:
-                    func_80055458_main(grp2, i, 0x40);
+                    HuSprAlphaSet(grp2, i, 0x40);
                     break;
                 case 2:
                     break;
@@ -196,26 +196,26 @@ void func_80117A3C_msetup(void) {
     }
     if (w->kind == 0) {
         grp3 = HuSprGrpCreate(nItems, 0);
-        file = func_8000B838_main(0x140064);
+        file = espFileLoad(0x140064);
         for (i = 0; i < nItems; i++) {
             HuSprAttrReset(grp3, i, 0xFFFF);
             HuSprAttrSet(grp3, i, 0x9000);
-            func_800550F4_main(grp3, i, 0);
-            func_80055024_main(grp3, i, file, 0);
-            func_80055458_main(grp3, i, 0x80);
+            HuSprAnmModeSet(grp3, i, 0);
+            HuSprResSet(grp3, i, file, 0);
+            HuSprAlphaSet(grp3, i, 0x80);
             HuSprPriSet(grp3, i, 450);
-            func_80055420_main(grp3, i, 0, 0, 0);
+            HuSprColorSet(grp3, i, 0, 0, 0);
         }
     } else if (w->kind == 2) {
         HuSprPriSet(grp2, 1, 500);
-        func_80055458_main(grp2, 0, 0x40);
-        func_80055458_main(grp2, 1, 0x40);
+        HuSprAlphaSet(grp2, 0, 0x40);
+        HuSprAlphaSet(grp2, 1, 0x40);
     }
-    mdl = func_8000B108_main(0xA0089, 0x29D);
-    mdl2 = func_8000B108_main(0x140068, 0x29D);
-    func_8001C814_main(mdl, 2, 2);
-    func_8001C258_main(mdl, 4, 0);
-    func_8001C258_main(mdl2, 4, 0);
+    mdl = ModelRead3(0xA0089, 0x29D);
+    mdl2 = ModelRead3(0x140068, 0x29D);
+    Hu3DMotionAttrChange(mdl, 2, 2);
+    Hu3DModelAttrChange(mdl, 4, 0);
+    Hu3DModelAttrChange(mdl2, 4, 0);
     Hu3DModelScaleSet(mdl, 0.8f, 0.8f, 0.8f);
     Hu3DModelScaleSet(mdl2, 0.8f, 0.8f, 0.8f);
     dst = &D_8011A38C_msetup[w->kind];
@@ -288,7 +288,7 @@ void func_80117A3C_msetup(void) {
                             }
                             break;
                         case 1:
-                            func_80055458_main(grp2, cur + 1, 0x40);
+                            HuSprAlphaSet(grp2, cur + 1, 0x40);
                             break;
                     }
                 case 1:
@@ -316,10 +316,10 @@ void func_80117A3C_msetup(void) {
                             HuSprAttrReset(grp2, cur + 1, 0x8000);
                             break;
                         case 1:
-                            func_80055458_main(grp2, cur + 1, 0x100);
+                            HuSprAlphaSet(grp2, cur + 1, 0x100);
                             break;
                         case 2:
-                            func_80055458_main(grp2, cur, 0x100);
+                            HuSprAlphaSet(grp2, cur, 0x100);
                             break;
                     }
                     break;
@@ -426,8 +426,8 @@ void func_80117A3C_msetup(void) {
                     }
                     if (slide.idx != cur) {
                         HuAudFXPlay(1);
-                        func_80055458_main(grp2, slide.idx + 1, 0x40);
-                        func_80055458_main(grp2, cur + 1, 0x100);
+                        HuSprAlphaSet(grp2, slide.idx + 1, 0x40);
+                        HuSprAlphaSet(grp2, cur + 1, 0x100);
                         slide.idx = cur;
                     }
                     if (btn & 0x8000) {
@@ -438,7 +438,7 @@ void func_80117A3C_msetup(void) {
                         HuAudFXPlay(4);
                         w->cmd = 0;
                         w->result = -1;
-                        func_80055458_main(grp2, slide.idx + 1, 0x40);
+                        HuSprAlphaSet(grp2, slide.idx + 1, 0x40);
                     }
                     break;
                 case 2:
@@ -449,8 +449,8 @@ void func_80117A3C_msetup(void) {
                     }
                     if (slide.idx != cur) {
                         HuAudFXPlay(1);
-                        func_80055458_main(grp2, slide.idx, 0x40);
-                        func_80055458_main(grp2, cur, 0x100);
+                        HuSprAlphaSet(grp2, slide.idx, 0x40);
+                        HuSprAlphaSet(grp2, cur, 0x100);
                         slide.idx = cur;
                         w->result = cur;
                     }
@@ -462,7 +462,7 @@ void func_80117A3C_msetup(void) {
                         HuAudFXPlay(4);
                         w->cmd = 0;
                         w->result = -1;
-                        func_80055458_main(grp2, slide.idx, 0x40);
+                        HuSprAlphaSet(grp2, slide.idx, 0x40);
                     }
                     break;
             }
@@ -473,7 +473,7 @@ void func_80117A3C_msetup(void) {
 
 /* MsetupStoryWork is defined above func_80117A3C_msetup. */
 
-void func_8006105C_main(s16, s32);
+void HuWinStyledTPLvlSet(s16, s32);
 extern s16 D_8011A910_msetup;
 extern s16 D_8011AA48_msetup;
 extern s16 D_8011A944_msetup;
@@ -523,17 +523,17 @@ void func_80118D48_msetup(void) {
     w2.pos.x = 0;
     w2.pos.y = 0;
     w2.pos.z = 0;
-    spr = InitEspriteSlot(func_8000B838_main(0x140067), 0, 0);
-    func_8000BC48_main(spr, 0x4000);
-    func_8000BBD4_main(spr, 0xA0, 0x78);
-    win = func_80060880_main(0xA0, 0xCC, 0x13);
+    spr = InitEspriteSlot(espFileLoad(0x140067), 0, 0);
+    espAttrSet(spr, 0x4000);
+    espPosSet(spr, 0xA0, 0x78);
+    win = HuWinStyledCreate(0xA0, 0xCC, 0x13);
     D_8011A910_msetup = win;
-    func_8005FE54_main(win, 1 << D_8011A948_msetup);
-    func_8006105C_main(D_8011A910_msetup, 0xE0);
-    func_8005C060_main(D_8011A910_msetup, 2, 0xFF, 0x40, 0x40);
-    func_8005C060_main(D_8011A910_msetup, 4, 0x60, 0xFF, 0x40);
-    func_8005C060_main(D_8011A910_msetup, 6, 0xFF, 0xFF, 0x40);
-    func_80060C14_main(D_8011A910_msetup, 0);
+    HuWinPadMaskSet(win, 1 << D_8011A948_msetup);
+    HuWinStyledTPLvlSet(D_8011A910_msetup, 0xE0);
+    HuWinMesPalSet(D_8011A910_msetup, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(D_8011A910_msetup, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(D_8011A910_msetup, 6, 0xFF, 0xFF, 0x40);
+    HuWinStyledOpen(D_8011A910_msetup, 0);
     HuAudSeqPlay(0xA);
     WipeColorSet(0xFF, 0xFF, 0xFF);
     WipeCreateIn(D_8011AA48_msetup, 0x10);
@@ -545,8 +545,8 @@ void func_80118D48_msetup(void) {
     while (TRUE) {
         switch (state) {
             case 0:
-                func_8005B43C_main(D_8011A910_msetup, 0x6000, -1, -1);
-                while (func_8005E0C0_main(D_8011A910_msetup) != 0) {
+                HuWinMesSet(D_8011A910_msetup, 0x6000, -1, -1);
+                while (HuWinStatGet(D_8011A910_msetup) != 0) {
                     HuPrcVSleep();
                 }
                 state++;
@@ -557,12 +557,12 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w0.cmd != 0);
-                func_8005B43C_main(D_8011A910_msetup, 0x6001, -1, -1);
+                HuWinMesSet(D_8011A910_msetup, 0x6001, -1, -1);
                 w0.cmd = 5;
                 do {
                     HuPrcVSleep();
                 } while (w0.cmd != 0);
-                func_8005D294_main(D_8011A910_msetup);
+                HuWinMesClear(D_8011A910_msetup);
                 if (w0.result >= 0) {
                     w0.cmd = 3;
                     state++;
@@ -574,12 +574,12 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w1.cmd != 0);
-                func_8005B43C_main(D_8011A910_msetup, 0x6002, -1, -1);
+                HuWinMesSet(D_8011A910_msetup, 0x6002, -1, -1);
                 w1.cmd = 5;
                 do {
                     HuPrcVSleep();
                 } while (w1.cmd != 0);
-                func_8005D294_main(D_8011A910_msetup);
+                HuWinMesClear(D_8011A910_msetup);
                 if (w1.result < 0) {
                     w1.cmd = 3;
                     state--;
@@ -595,8 +595,8 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w2.cmd != 0);
-                func_8005B43C_main(D_8011A910_msetup, 0x6004, -1, -1);
-                while (func_8005E0C0_main(D_8011A910_msetup) != 0) {
+                HuWinMesSet(D_8011A910_msetup, 0x6004, -1, -1);
+                while (HuWinStatGet(D_8011A910_msetup) != 0) {
                     HuPrcVSleep();
                 }
                 last = -1;
@@ -605,14 +605,14 @@ void func_80118D48_msetup(void) {
                     if (last != w2.result) {
                         last = w2.result;
                         if (w2.result != 0) {
-                            func_8005B43C_main(D_8011A910_msetup, 0x6006, -1, -1);
+                            HuWinMesSet(D_8011A910_msetup, 0x6006, -1, -1);
                         } else {
-                            func_8005B43C_main(D_8011A910_msetup, 0x6005, -1, -1);
+                            HuWinMesSet(D_8011A910_msetup, 0x6005, -1, -1);
                         }
                     }
                     HuPrcVSleep();
                 } while (w2.cmd != 0);
-                func_8005D294_main(D_8011A910_msetup);
+                HuWinMesClear(D_8011A910_msetup);
                 if (w2.result < 0) {
                     w2.cmd = 3;
                     w0.cmd = 3;
@@ -629,11 +629,11 @@ void func_80118D48_msetup(void) {
                 do {
                     HuPrcVSleep();
                 } while (w1.cmd != 0);
-                func_8005B43C_main(D_8011A910_msetup, 0x6003, -1, -1);
-                while (func_8005E0C0_main(D_8011A910_msetup) != 0) {
+                HuWinMesSet(D_8011A910_msetup, 0x6003, -1, -1);
+                while (HuWinStatGet(D_8011A910_msetup) != 0) {
                     HuPrcVSleep();
                 }
-                if (func_8005E1D8_main(D_8011A910_msetup, 0, 0) != 0) {
+                if (HuWinChoiceWait(D_8011A910_msetup, 0, 0) != 0) {
                     w0.cmd = 4;
                     w1.cmd = 4;
                     state--;
@@ -664,14 +664,14 @@ void func_80118D48_msetup(void) {
                         for (i = 0; i < 12; i++) {
                             GwStory.unk_64[3 + i] = 0;
                         }
-                        func_8005035C_main(1);
+                        SLSaveStory(1);
                     }
                     HuAudFXPlay(0x214);
                     w0.cmd = 6;
                     w1.cmd = 6;
                     w2.cmd = 6;
                 }
-                func_8005D294_main(D_8011A910_msetup);
+                HuWinMesClear(D_8011A910_msetup);
                 break;
         }
         HuPrcVSleep();

@@ -58,7 +58,7 @@ void MBMapFullClose(void) {
 }
 
 // Register a map icon that follows an object, with a screen offset. Returns its index.
-s32 func_800D771C_shared_board(s8 type, Object* obj, s16 ofsX, s16 ofsY) {
+s32 MBMapFullIconObjAdd(s8 type, Object* obj, s16 ofsX, s16 ofsY) {
     UnkBoard6* temp_v0;
 
     temp_v0 = &mbMapFullIconTbl[mbMapFullIconNum++];
@@ -69,12 +69,12 @@ s32 func_800D771C_shared_board(s8 type, Object* obj, s16 ofsX, s16 ofsY) {
     return mbMapFullIconNum - 1;
 }
 
-void func_800D7770_shared_board(s32 arg0) {
+void MBMapFullIconKill(s32 arg0) {
     mbMapFullIconTbl[arg0].unk_00 = -1;
 }
 
 // Register a map icon at a fixed board position.
-void func_800D7790_shared_board(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
+void MBMapFullIconPosAdd(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
     UnkBoard6* temp_v1;
 
     temp_v1 = &mbMapFullIconTbl[mbMapFullIconNum++];
@@ -122,7 +122,7 @@ static void MBMapFullStarGrow(void) {
             var_f22 -= 360.0f;
         }
         
-        func_80055484_main(temp_s0->x, temp_s0->y, 0xFF, temp, 0, 0xC0);
+        HuSprColorAlphaSet(temp_s0->x, temp_s0->y, 0xFF, temp, 0, 0xC0);
 
         temp_f0 = sindf(var_f20);
         temp_f0 = (temp_f0 < 0.0f) ? 0.0f : 0.2f;
@@ -154,14 +154,14 @@ static void MBMapFullLinePosFix(UnkBoard8* arg0, s16 arg1) {
     Vec sp10;
     f32 vecAngle;
 
-    func_80054904_main(arg0->spriteGroup, 0, D_801007F4_shared_board[arg1], D_801007FC_shared_board[arg1]);
-    func_80054904_main(arg0->spriteGroup, 1, D_801007F4_shared_board[arg1], D_801007FC_shared_board[arg1]);
+    HuSprPosSet(arg0->spriteGroup, 0, D_801007F4_shared_board[arg1], D_801007FC_shared_board[arg1]);
+    HuSprPosSet(arg0->spriteGroup, 1, D_801007F4_shared_board[arg1], D_801007FC_shared_board[arg1]);
     sp10.x = D_80102A88_shared_board[arg1] - D_801007F4_shared_board[arg1];
     sp10.y = 0;
     sp10.z = D_80102A90_shared_board[arg1] - D_801007FC_shared_board[arg1];
     vecAngle = MBVecAngleGet(&sp10);
     HuSprScaleSet(arg0->spriteGroup, 0, 0.25f, HuSqrtf((sp10.x * sp10.x) + (sp10.z * sp10.z)) / 32.0f);
-    func_800552DC_main(arg0->spriteGroup, 0, vecAngle);
+    HuSprZRotSet(arg0->spriteGroup, 0, vecAngle);
 }
 
 void MBMapFullLineCreate(void) {
@@ -171,20 +171,20 @@ void MBMapFullLineCreate(void) {
     void* temp_v0_2;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_s0 = func_800F2C48_shared_board(2, 0);
+        temp_s0 = MBSprSetCreate(2, 0);
         temp_v0 = DataRead(0x1301CE);
-        temp_s0->model[0] = func_80055810_main(temp_v0);
-        func_80055024_main(temp_s0->spriteGroup, 0, temp_s0->model[0], 0);
+        temp_s0->model[0] = HuSprResRead(temp_v0);
+        HuSprResSet(temp_s0->spriteGroup, 0, temp_s0->model[0], 0);
         HuSprAttrSet(temp_s0->spriteGroup, 0, 0x01001808);
         HuSprPriSet(temp_s0->spriteGroup, 0, 2);
-        func_80055484_main(temp_s0->spriteGroup, 0, 0, 0, 0xFF, 0x80);
+        HuSprColorAlphaSet(temp_s0->spriteGroup, 0, 0, 0, 0xFF, 0x80);
         DataClose(temp_v0);
         temp_v0_2 = DataRead(0x1301CD);
-        temp_s0->model[1] = func_80055810_main(temp_v0_2);
-        func_80055024_main(temp_s0->spriteGroup, 1, temp_s0->model[1], 0);
+        temp_s0->model[1] = HuSprResRead(temp_v0_2);
+        HuSprResSet(temp_s0->spriteGroup, 1, temp_s0->model[1], 0);
         HuSprAttrSet(temp_s0->spriteGroup, 1, 0x01001808);
         HuSprPriSet(temp_s0->spriteGroup, 1, 2);
-        func_80055484_main(temp_s0->spriteGroup, 1, 0, 0, 0xFF, 0x80);
+        HuSprColorAlphaSet(temp_s0->spriteGroup, 1, 0, 0, 0xFF, 0x80);
         DataClose(temp_v0_2);
         MBMapFullLinePosFix(temp_s0, i);
         mbMapFullLineTbl[i] = temp_s0;
@@ -195,7 +195,7 @@ void MBMapFullLineKill(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        func_800F2CA4_shared_board(mbMapFullLineTbl[i]);
+        MBSprSetKill(mbMapFullLineTbl[i]);
     }
 }
 
@@ -226,8 +226,8 @@ static void MBMapFullLineFlash(void) {
                     HuSprPriSet(entry->spriteGroup, 0, 2);
                     HuSprPriSet(entry->spriteGroup, 1, 2);
                 } else {
-                    func_80055484_main(entry->spriteGroup, 0, 0, 0, 0xFF, 0xA0);
-                    func_80055484_main(entry->spriteGroup, 1, 0, 0, 0xFF, 0xFF);
+                    HuSprColorAlphaSet(entry->spriteGroup, 0, 0, 0, 0xFF, 0xA0);
+                    HuSprColorAlphaSet(entry->spriteGroup, 1, 0, 0, 0xFF, 0xFF);
                     HuSprPriSet(entry->spriteGroup, 0, 3);
                     HuSprPriSet(entry->spriteGroup, 1, 3);
                 }
@@ -246,8 +246,8 @@ static void MBMapFullLineFlash(void) {
             angle -= 360.0f;
         }
  
-        func_80055484_main(entry->spriteGroup, 0, 0xFF, alpha, 0, 0xA0);
-        func_80055484_main(entry->spriteGroup, 1, 0xFF, alpha, 0, 0xFF);
+        HuSprColorAlphaSet(entry->spriteGroup, 0, 0xFF, alpha, 0, 0xA0);
+        HuSprColorAlphaSet(entry->spriteGroup, 1, 0xFF, alpha, 0, 0xFF);
     }
 }
 
@@ -297,12 +297,12 @@ static void MBMapFullMain(void) {
     HuPrcVSleep();
     HmfPauseF = 1;
     D_80105706_shared_board &= ~1;
-    func_800DBEC0_shared_board(GwSystem.current_player_index);
+    MBDiceNumberKill(GwSystem.current_player_index);
     MBDiceBlockDispOff(GwSystem.current_player_index);
     MBMasuBmpChange(1);
     MBBackKill();
     MBBackLoad(mbMapFullBackNo);
-    iconGrp = func_800F2C48_shared_board(0x20, 0);
+    iconGrp = MBSprSetCreate(0x20, 0);
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         player = MBPlayerGet(i);
@@ -316,8 +316,8 @@ static void MBMapFullMain(void) {
         entry = &mbMapFullIconTbl[j];
         if (entry->unk_00 >= 0) {
             data = DataRead(D_801007A0_shared_board[entry->unk_00]);
-            iconGrp->model[i] = func_80055810_main(data);
-            func_80055024_main(iconGrp->spriteGroup, i, iconGrp->model[i], 0);
+            iconGrp->model[i] = HuSprResRead(data);
+            HuSprResSet(iconGrp->spriteGroup, i, iconGrp->model[i], 0);
             HuSprAttrSet(iconGrp->spriteGroup, i, 0x01001000);
             if (entry->unk4 != NULL) {
                 MBCamera3Dto2D(&entry->unk4->coords, sp18);
@@ -327,16 +327,16 @@ static void MBMapFullMain(void) {
             
             mid = (s32)sp18[0] + entry->unkC;
             y   = (s32)sp18[1] + entry->unkE;
-            func_80054904_main(iconGrp->spriteGroup, i, mid, y);
+            HuSprPosSet(iconGrp->spriteGroup, i, mid, y);
             HuSprPriSet(iconGrp->spriteGroup, i, ~y);
             DataClose(data);
             if (entry->unk_00 == 0xB) {
                 i++;
                 data = DataRead(0x1301D3);
-                iconGrp->model[i] = func_80055810_main(data);
-                func_80055024_main(iconGrp->spriteGroup, i, iconGrp->model[i], 0);
+                iconGrp->model[i] = HuSprResRead(data);
+                HuSprResSet(iconGrp->spriteGroup, i, iconGrp->model[i], 0);
                 HuSprAttrSet(iconGrp->spriteGroup, i, 0x01001808);
-                func_80054904_main(iconGrp->spriteGroup, i, mid, y - 1);
+                HuSprPosSet(iconGrp->spriteGroup, i, mid, y - 1);
                 HuSprPriSet(iconGrp->spriteGroup, i, 0xFFFF);
                 DataClose(data);
                 entry->process = MBMapFullStarGlowCreate(iconGrp->spriteGroup, i);
@@ -346,36 +346,36 @@ static void MBMapFullMain(void) {
 
     MBMapFullLineCreate();
     lineFlash = omAddPrcObj(MBMapFullLineFlash, 0x1005, 0, 0);
-    charGrp = func_800F2C48_shared_board(8, 0);
+    charGrp = MBSprSetCreate(8, 0);
 
     for (i = 0; i < 4; i++) {
         player = MBPlayerGet(i);
         data = DataRead(D_80100804_shared_board[player->chr]);
-        charGrp->model[i] = func_80055810_main(data);
-        func_80055024_main(charGrp->spriteGroup, i, charGrp->model[i], 0);
+        charGrp->model[i] = HuSprResRead(data);
+        HuSprResSet(charGrp->spriteGroup, i, charGrp->model[i], 0);
         HuSprPriSet(charGrp->spriteGroup, i, 1);
         HuSprAttrSet(charGrp->spriteGroup, i, 0x01001000);
-        func_80054904_main(charGrp->spriteGroup, i,
+        HuSprPosSet(charGrp->spriteGroup, i,
                             D_801007F4_shared_board[i] - 0x1E,
                             D_801007FC_shared_board[i]);
         DataClose(data);
 
         data = DataRead(D_80100824_shared_board[player->chr]);
-        charGrp->model[i+4] = func_80055810_main(data);
-        func_80055024_main(charGrp->spriteGroup, i + 4, charGrp->model[i + 4], 0);
+        charGrp->model[i+4] = HuSprResRead(data);
+        HuSprResSet(charGrp->spriteGroup, i + 4, charGrp->model[i + 4], 0);
         HuSprPriSet(charGrp->spriteGroup, i + 4, 1);
         HuSprAttrSet(charGrp->spriteGroup, i + 4, 0x01001000);
-        func_80054904_main(charGrp->spriteGroup, i + 4,
+        HuSprPosSet(charGrp->spriteGroup, i + 4,
                             D_801007F4_shared_board[i] + 8,
                             D_801007FC_shared_board[i]);
         DataClose(data);
     }
 
-    func_8004A9DC_main(0x60);
+    HuAudSeqVolSet(0x60);
     WipeCreateIn(0, 8);
     HuPrcSleep(7);
-    help0 = func_800E210C_shared_board(0, 0xC0, 0);
-    help1 = func_800E210C_shared_board(4, 0xCE, 0);
+    help0 = MBHelpWinCreate(0, 0xC0, 0);
+    help1 = MBHelpWinCreate(4, 0xCE, 0);
 
     do {
         u16 pad;
@@ -406,20 +406,20 @@ static void MBMapFullMain(void) {
     MBCameraPos2DSet(&sp10);
     HuPrcVSleep();
     D_80105706_shared_board |= 1;
-    func_800DB884_shared_board(GwSystem.current_player_index);
+    MBDiceNumberDisp(GwSystem.current_player_index);
     MBDiceBlockDispOn(GwSystem.current_player_index);
     MBHelpWinKill(help0);
     MBHelpWinKill(help1);
     omDelPrcObj(lineFlash);
-    func_800F2CA4_shared_board(charGrp);
-    func_800F2CA4_shared_board(iconGrp);
+    MBSprSetKill(charGrp);
+    MBSprSetKill(iconGrp);
     MBMapFullLineKill();
     MBMapFullStarGlowKill();
     MBMasuSprDispOn();
     MBDiceBlockDispOn(userData);
     MBStatusShowAll();
     MBMasuBmpChange(0);
-    func_8004A9DC_main(0x7F);
+    HuAudSeqVolSet(0x7F);
     WipeCreateIn(0, 8);
     HuPrcSleep(8);
     omDelPrcObj(NULL);
@@ -431,13 +431,13 @@ void MBMapFullExec(s32 playerPadNo) {
     Process* temp_v0;
 
     D_800CB99C_main = 1;
-    func_80049FB8_main();
+    omAllPause();
     temp_s1 = HuPrcCurrentGet();
     temp_v0 = omAddPrcObj(MBMapFullMain, 0x1005, 0, 0);
     temp_v0->user_data = (void*)playerPadNo;
     omPrcSetStatBit(temp_v0, 0x80);
     HuPrcChildLink(temp_s1, temp_v0);
     HuPrcChildWait();
-    func_8004A0E0_main();
+    omAllResume();
     D_800CB99C_main = 0;
 }

@@ -14,7 +14,7 @@ extern u32 *D_800B1A48_main; // string directory table
 extern s32 D_800B1A4C_main;  // string directory table size
 
 // Read the directory table of the string data at this ROM address.
-void func_80036380_main(u32 romAddr) {
+void HuStrInit(u32 romAddr) {
     s32 stringDirTableSize;
     u32 *stringDirTable;
     u32 *stringsHeader;
@@ -32,7 +32,7 @@ void func_80036380_main(u32 romAddr) {
 }
 
 // Switch to another string data (for example another language) and reread the table.
-void func_80036414_main(u32 ptr) {
+void HuStrReload(u32 ptr) {
     D_800B1A40_main = ptr;
     dmaRead(ptr + 4, (u8 *)D_800B1A48_main, D_800B1A4C_main);
 }
@@ -49,7 +49,7 @@ struct string_dir_header {
 };
 
 // Get the ROM address, size and compression type of one string directory.
-void func_80036448_main(s32 dir, struct str80036448 *info) {
+void HuStrDirInfoGet(s32 dir, struct str80036448 *info) {
     u32 temp_a0;
     struct string_dir_header *dirHeader;
 
@@ -63,8 +63,8 @@ void func_80036448_main(s32 dir, struct str80036448 *info) {
     HuMemMemoryFreePerm(dirHeader);
 }
 
-// Return a newly allocated copy of the string with this id, or NULL. Free it with func_800365E8_main.
-void *func_800364DC_main(s32 messageId) {
+// Return a newly allocated copy of the string with this id, or NULL. Free it with HuStrFree.
+void *HuStrRead(s32 messageId) {
     struct str80036448 info;
     u8 *data;
     u8 *p;
@@ -72,7 +72,7 @@ void *func_800364DC_main(s32 messageId) {
     s16 len;
     s32 i;
 
-    func_80036448_main(messageId >> 8, &info);
+    HuStrDirInfoGet(messageId >> 8, &info);
     out = NULL;
     data = HuMemMemoryAllocPerm((info.unk4 + 1) & ~1);
     if (data != NULL) {
@@ -94,8 +94,8 @@ void *func_800364DC_main(s32 messageId) {
     return out;
 }
 
-// Free a string returned by func_800364DC_main.
-void func_800365E8_main(void *ptr) {
+// Free a string returned by HuStrRead.
+void HuStrFree(void *ptr) {
     if (ptr != NULL) {
         HuMemMemoryFreePerm(ptr);
     }

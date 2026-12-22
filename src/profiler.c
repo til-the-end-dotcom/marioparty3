@@ -19,7 +19,7 @@ typedef struct
     u32 endTimes[PROF_MAX_SAMPLES];
 } ProfSampleBuff;
 
-OSTime func_8004D638_main(ProfSampleBuff *buffer, s16 sampleIdx);
+OSTime HuProfSampleEnd(ProfSampleBuff *buffer, s16 sampleIdx);
 
 extern u8 D_8008F1C0_main;
 extern ProfTaskConfig D_800B246E_main;
@@ -90,7 +90,7 @@ s16 HuProfRecordSample(ProfSampleBuff *buffer, s32 red, s32 green, u32 blue) {
 }
 
 // Ends a sample and returns how long it took.
-OSTime func_8004D638_main(ProfSampleBuff *buffer, s16 sampleIdx) {
+OSTime HuProfSampleEnd(ProfSampleBuff *buffer, s16 sampleIdx) {
 
     if (sampleIdx >= 0) {
         buffer->endTimes[sampleIdx] = (u32)osGetTime();
@@ -102,19 +102,19 @@ OSTime func_8004D638_main(ProfSampleBuff *buffer, s16 sampleIdx) {
 extern ProfSampleBuff D_800B2468_main;
 
 // Starts a sample in the first buffer.
-s16 func_8004D6AC_main(u8 red, u8 green, u8 blue) {
+s16 HuProfGfxSampleStart(u8 red, u8 green, u8 blue) {
     return HuProfRecordSample(&D_800B2468_main, red, green, blue);
 }
 
 // Ends a sample in the first buffer.
-void func_8004D6E8_main(s16 sampleIdx) {
-    func_8004D638_main(&D_800B2468_main, sampleIdx);
+void HuProfGfxSampleEnd(s16 sampleIdx) {
+    HuProfSampleEnd(&D_800B2468_main, sampleIdx);
 }
 
 extern ProfSampleBuff D_800B24F0_main;
 
 // Starts a sample in the second buffer with interrupts off.
-s16 func_8004D710_main(u8 arg0, u8 arg1, u8 arg2) {
+s16 HuProfIntSampleStart(u8 arg0, u8 arg1, u8 arg2) {
     s16 temp_s0;
     u32 temp_s3;
 
@@ -125,18 +125,18 @@ s16 func_8004D710_main(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 // Ends a sample in the second buffer with interrupts off.
-void func_8004D788_main(s16 sampleIdx) {
+void HuProfIntSampleEnd(s16 sampleIdx) {
     u32 temp_s1;
 
     temp_s1 = osSetIntMask(1U);
-    func_8004D638_main(&D_800B24F0_main, sampleIdx);
+    HuProfSampleEnd(&D_800B24F0_main, sampleIdx);
     osSetIntMask(temp_s1);
 }
 
 extern s16 D_800B246C_main;
 
 // Empties the first buffer and stamps the frame time.
-void func_8004D7D8_main(void) {
+void HuProfGfxReset(void) {
     u32 temp_v0;
 
     D_800B246C_main = 0;
@@ -148,7 +148,7 @@ void func_8004D7D8_main(void) {
 extern ProfSampleBuff D_800B23E0_main;
 
 // Copies the first buffer for display.
-void func_8004D814_main(void) {
+void HuProfGfxCopy(void) {
     u32 temp_s0;
 
     temp_s0 = osSetIntMask(1);
@@ -159,7 +159,7 @@ void func_8004D814_main(void) {
 extern s16 D_800B24F4_main;
 
 // Empties the second buffer and stamps the frame time.
-void func_8004D85C_main(void) {
+void HuProfIntReset(void) {
     // D_800B24F0_main.sampleCount = 0;
     D_800B24F4_main = 0;
     D_800B24F0_main.unk0 = D_800B2574_main;
@@ -170,7 +170,7 @@ void func_8004D878_main(void) {
 }
 
 // Stubbed out: the bar drawing code is not in the game.
-Gfx *func_8004D880_main(ProfSampleBuff *arg1, Gfx *arg2, s32 arg3) {
+Gfx *HuProfBarsDraw(ProfSampleBuff *arg1, Gfx *arg2, s32 arg3) {
     return arg2;
 }
 
@@ -188,7 +188,7 @@ extern s32 gThreadOutStackSize;
 extern s32 gThreadYieldStack;
 
 // Builds the profiler's display list and hands it to the scheduler.
-void func_8004D888_main(void) {
+void HuProfDraw(void) {
     Gfx *gfx = D_800B25F0_main;
 
     D_800B25C0_main = gThread3Stack;
@@ -198,8 +198,8 @@ void func_8004D888_main(void) {
     gDPPipeSync(gfx++);
     gDPSetCycleType(gfx++, G_CYC_FILL);
     gDPSetRenderMode(gfx++, G_RM_NOOP, G_RM_NOOP2);
-    gfx = func_8004D880_main(&D_800B23E0_main, gfx, 0);
-    gfx = func_8004D880_main(&D_800B24F0_main, gfx, 2);
+    gfx = HuProfBarsDraw(&D_800B23E0_main, gfx, 0);
+    gfx = HuProfBarsDraw(&D_800B24F0_main, gfx, 2);
     gDPFullSync(gfx++);
     gSPEndDisplayList(gfx++);
     osJamMesg(&D_800CC3C0_main, &D_800B25A0_main, 0);

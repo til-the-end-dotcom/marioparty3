@@ -17,8 +17,8 @@ void func_80105C64_eatsa_pizza(f32 (*)[4], f32 (*)[4]);
 void func_80106084_eatsa_pizza(omObjData *);
 
 extern u8 D_800EBEB0_minigame[];
-s32 func_8000B638_main(void);
-void func_80021BE0_main(void *, s32);
+s32 omCameraViewAdd(void);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
 void func_80105AF4_eatsa_pizza(omObjData *);
 void func_801083BC_eatsa_pizza(void);
@@ -40,13 +40,13 @@ void func_801059A0_eatsa_pizza(void) {
     u8 cam;
 
     Hu3DAnimInit(1);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
     omInitObjMan(0x10, 0);
-    func_8004A208_main();
+    omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 5.0f, 80.0f, 4000.0f);
@@ -54,7 +54,7 @@ void func_801059A0_eatsa_pizza(void) {
     func_80105AF4_eatsa_pizza(obj);
     func_801083BC_eatsa_pizza();
     func_80105FF0_eatsa_pizza();
-    func_8001F38C_main(0, 0, 0);
+    Hu3DBGColorSet(0, 0, 0);
     WipeCreateIn(0xFF, 0x10);
 }
 
@@ -89,7 +89,7 @@ void func_80105C64_eatsa_pizza(HuMtx4F src, HuMtx4F dst) {
     f32 c;
     f32 det;
 
-    func_8002367C_main(m, src);
+    Hu3DMtxCopy(m, src);
     a = m[1][1] * m[2][2] - m[1][2] * m[2][1];
     b = m[1][2] * m[2][0] - m[1][0] * m[2][2];
     c = m[1][0] * m[2][1] - m[1][1] * m[2][0];
@@ -278,17 +278,17 @@ void func_80106084_eatsa_pizza(omObjData *obj) {
     c->unk28 = 8;
     c->unk2A = 0;
     D_80109268_eatsa_pizza[group][D_8010910C_eatsa_pizza[group]] = c;
-    obj->model[3] = func_8000B108_main(3, 0x2DD);
-    obj->model[4] = func_8000B108_main(4, 0x2DD);
-    obj->model[6] = func_8000B108_main(5, 0x2DD);
-    obj->model[5] = func_8000B108_main(6, 0x2DD);
-    obj->model[7] = func_8000B108_main(8, 0x2DD);
-    obj->model[8] = func_8000B108_main(7, 0x2DD);
+    obj->model[3] = ModelRead3(3, 0x2DD);
+    obj->model[4] = ModelRead3(4, 0x2DD);
+    obj->model[6] = ModelRead3(5, 0x2DD);
+    obj->model[5] = ModelRead3(6, 0x2DD);
+    obj->model[7] = ModelRead3(8, 0x2DD);
+    obj->model[8] = ModelRead3(7, 0x2DD);
     obj->func = func_8010679C_eatsa_pizza;
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 0x10, func_80017BB8_main(chr, 0x3E), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, 0x4E), 2, 0x78);
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x3A), 2, 0x3C);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 0x10, HuCharDataIdGet(chr, 0x3E), 1, 0);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x4E), 2, 0x78);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 2, 0x3C);
     func_800E5690_minigame(obj, 0);
     D_80109108_eatsa_pizza++;
     D_8010910C_eatsa_pizza[group]++;
@@ -313,7 +313,7 @@ void func_80106504_eatsa_pizza(omObjData *obj, u32 file, s32 index, u16 player, 
     memset(work->motion, 0, obj->mtncnt * sizeof(PizzaMotion));
     work->cursor = HuMemAllocTag(sizeof(PizzaSetupCursor), 31000);
     memset(work->cursor, 0, sizeof(PizzaSetupCursor));
-    obj->model[0] = func_8000B108_main(file | index, attr);
+    obj->model[0] = ModelRead3(file | index, attr);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
     }
@@ -496,10 +496,10 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
                 c->y -= cosdf(target) * w->speed * 0.1;
             }
             if (c->unk37 != 0) {
-                func_8001C92C_main(obj->model[0], 1.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 c->unk37--;
             } else {
-                func_8001C92C_main(obj->model[0], w->speed * 0.075);
+                Hu3DMotionSpeedSet(obj->model[0], w->speed * 0.075);
             }
             break;
         case 0:
@@ -508,14 +508,14 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
         case 3:
         case 4:
             func_800E5690_minigame(obj, 0);
-            func_8001C92C_main(obj->model[0], 1.0f);
+            Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             c->unk36 = 2;
             break;
         case 5:
             if (c->unk36 != 0) {
                 if (c->unk34 != 0) {
                     func_800E5690_minigame(obj, 13);
-                    func_80045F1C_main(c->unk2C, c->side * 40 + 44, c->unk30);
+                    CharVoicePlayPanPlayer(c->unk2C, c->side * 40 + 44, c->unk30);
                     GwPlayer[w->player].bonusCoin += 10;
                 } else {
                     func_800E5690_minigame(obj, 14);
@@ -1001,7 +1001,7 @@ void func_801087DC_eatsa_pizza(omObjData *);
 void func_80108470_eatsa_pizza(omObjData *obj) {
     D_80109278_eatsa_pizza = func_80108FA4_eatsa_pizza(0x2C0000);
     D_80109288_eatsa_pizza[0] = func_80108FEC_eatsa_pizza(D_80109278_eatsa_pizza, 1);
-    func_80054904_main(D_80109288_eatsa_pizza[0], 0, 0xA0, 0x78);
+    HuSprPosSet(D_80109288_eatsa_pizza[0], 0, 0xA0, 0x78);
     HuSprAttrSet(D_80109288_eatsa_pizza[0], 0, 0x4000);
     obj->func = func_801087DC_eatsa_pizza;
 }
@@ -1039,8 +1039,8 @@ void func_801084F8_eatsa_pizza(omObjData *obj) {
             }
         }
     }
-    func_80054904_main(D_8010928A_eatsa_pizza[0], 0, 80, 120);
-    func_80054904_main(D_8010928A_eatsa_pizza[1], 0, 240, 120);
+    HuSprPosSet(D_8010928A_eatsa_pizza[0], 0, 80, 120);
+    HuSprPosSet(D_8010928A_eatsa_pizza[1], 0, 240, 120);
     D_80109282_eatsa_pizza[0] = func_80108FA4_eatsa_pizza(0x2C0005);
     D_80109282_eatsa_pizza[1] = func_80108FA4_eatsa_pizza(0x2C0006);
     group = D_8010928A_eatsa_pizza[2] = HuSprGrpCreate(16, 0);
@@ -1088,7 +1088,7 @@ void func_801087DC_eatsa_pizza(omObjData *obj) {
                 }
             }
             D_8010913C_eatsa_pizza--;
-            func_8003F578_main((D_8010913C_eatsa_pizza + 29) / 30);
+            GMesTimerValueSet((D_8010913C_eatsa_pizza + 29) / 30);
             if (D_8010913C_eatsa_pizza == 0) {
                 D_80109350_eatsa_pizza = 3;
             }
@@ -1110,7 +1110,7 @@ void func_801087DC_eatsa_pizza(omObjData *obj) {
             } else {
                 D_80109140_eatsa_pizza = -1;
             }
-            func_8003F5C0_main();
+            GMesTimerEnd();
             GMesCreate(0x10);
             HuAudSeqFadeOut(120);
             D_80109138_eatsa_pizza = 15;
@@ -1147,11 +1147,11 @@ void func_801087DC_eatsa_pizza(omObjData *obj) {
                 D_80109138_eatsa_pizza = 16;
                 WipeCreateOut(0, D_80109138_eatsa_pizza);
                 HuAudSeqFadeOut(D_80109138_eatsa_pizza);
-                func_8004AB0C_main(D_80109138_eatsa_pizza);
+                HuAudFXFadeOutAll(D_80109138_eatsa_pizza);
             }
             break;
         case 7:
-            func_8004A950_main();
+            HuAudSeqStop();
             omOvlReturnEx(1);
             break;
     }
@@ -1172,7 +1172,7 @@ void func_80108C50_eatsa_pizza(void) {
     for (i = 0; i < 16; i++) {
         if (D_80109298_eatsa_pizza[i] != 0) {
             sprite = HuSprGet(group, i);
-            func_800551AC_main(group, i);
+            HuSprAnmFlagsGet(group, i);
             if (sprite->unk_8A >= sprite->unk_84->unk10 - 1) {
                 HuSprAttrSet(group, i, 0x8000);
                 D_80109298_eatsa_pizza[i] = 0;
@@ -1201,10 +1201,10 @@ s16 func_80108D1C_eatsa_pizza(s16 id, s16 x, s16 y, f32 scale) {
     }
     D_80109298_eatsa_pizza[i] = 1;
     grp = D_8010928E_eatsa_pizza;
-    func_80055024_main(grp, i, id, 0);
-    func_800550F4_main(grp, i, 2);
-    func_80054904_main(grp, i, x, y);
-    func_800552DC_main(grp, i, scale);
+    HuSprResSet(grp, i, id, 0);
+    HuSprAnmModeSet(grp, i, 2);
+    HuSprPosSet(grp, i, x, y);
+    HuSprZRotSet(grp, i, scale);
     HuSprAttrReset(grp, i, 0x8000);
     return i;
 }
@@ -1232,7 +1232,7 @@ s16 func_80108E48_eatsa_pizza(u16 color, EatsaPizzaTopping *topping) {
     r = (color >> 11) & 0x1F;
     g = (color >> 6) & 0x1F;
     b = (color >> 1) & 0x1F;
-    func_80055484_main(group, member, r << 3, g << 3, b << 3, 256);
+    HuSprColorAlphaSet(group, member, r << 3, g << 3, b << 3, 256);
     HuSprScaleSet(group, member, 0.75f, 0.75f);
     return member;
 }
@@ -1251,7 +1251,7 @@ s16 func_80108FA4_eatsa_pizza(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s0 = func_80055810_main(temp_v0);
+    temp_s0 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s0;
 }
@@ -1268,7 +1268,7 @@ s16 func_80108FEC_eatsa_pizza(s16 sprite, s16 count) {
         return -1;
     }
     for (i = 0; i < count; i++) {
-        func_80055024_main(group, i, sprite, 0);
+        HuSprResSet(group, i, sprite, 0);
     }
     return group;
 }
@@ -1276,6 +1276,6 @@ s16 func_80108FEC_eatsa_pizza(s16 sprite, s16 count) {
 void *func_801090B4_eatsa_pizza(s16 sprite, s16 index) {
     HuSprite_Unk84_Unk00_Struct *entry;
 
-    entry = &func_80055194_main(sprite)->unk00[index];
+    entry = &HuSprResGet(sprite)->unk00[index];
     return entry->unk00;
 }

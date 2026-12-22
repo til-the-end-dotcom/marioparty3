@@ -2,10 +2,10 @@
 
 extern f32 D_800A12A4_main;
 
-void func_8008D450_main(s32, s32, s32 *);
+void HuMtxLookAtCamAxesF(s32, s32, s32 *);
 
 // True if every component of a and b differs by at most eps.
-s32 func_80089E90_main(Vec *a, Vec *b, f32 eps) {
+s32 HuVecEqualEps(Vec *a, Vec *b, f32 eps) {
     f32 d;
 
     d = a->x - b->x;
@@ -28,8 +28,8 @@ s32 func_80089E90_main(Vec *a, Vec *b, f32 eps) {
 }
 
 
-// Same as func_80089E90_main with the global tolerance D_800A12A4_main.
-s32 func_80089F30_main(Vec *a, Vec *b) {
+// Same as HuVecEqualEps with the global tolerance D_800A12A4_main.
+s32 HuVecEqual(Vec *a, Vec *b) {
     f32 d;
 
     d = a->x - b->x;
@@ -45,9 +45,9 @@ s32 func_80089F30_main(Vec *a, Vec *b) {
     return 0;
 }
 
-// Build a look-at matrix (func_8008D450_main) when the caller does not need the camera axes back.
-void func_80089FD0_main(s32 mtx, s32 cam) {
+// Build a look-at matrix (HuMtxLookAtCamAxesF) when the caller does not need the camera axes back.
+void HuMtxLookAtCamF(s32 mtx, s32 cam) {
     s32 axes[10];
 
-    func_8008D450_main(mtx, cam, axes);
+    HuMtxLookAtCamAxesF(mtx, cam, axes);
 }

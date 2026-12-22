@@ -26,22 +26,22 @@ extern Vec D_80097560_main[];
 extern Vec D_800975A8_main[];
 
 // Reads a file from the data archive and creates a 3D model from it with flags arg1.
-u16 func_8000B0A0_main(s32 arg0, s32 arg1) {
+u16 ModelRead(s32 arg0, s32 arg1) {
     return Hu3DModelCreate(DataRead(arg0), arg1);
 }
 
-// Identical to func_8000B0A0_main.
-u16 func_8000B0D4_main(s32 arg0, s32 arg1) {
+// Identical to ModelRead.
+u16 ModelRead2(s32 arg0, s32 arg1) {
     return Hu3DModelCreate(DataRead(arg0), arg1);
 }
 
-// Identical to func_8000B0A0_main.
-u16 func_8000B108_main(s32 arg0, s32 arg1) {
+// Identical to ModelRead.
+u16 ModelRead3(s32 arg0, s32 arg1) {
     return Hu3DModelCreate(DataRead(arg0), arg1);
 }
 
-// Creates a model with flags 0x1D. Used for motion files (see func_8000B460_main).
-s16 func_8000B13C_main(s32 arg0) {
+// Creates a model with flags 0x1D. Used for motion files (see MotionRead).
+s16 MotionModelRead(s32 arg0) {
     return Hu3DModelCreate(DataRead(arg0), 0x1D);
 }
 
@@ -52,7 +52,7 @@ u8 rand8(void) {
 }
 
 // Loads the chosen sections (text, data, bss) of an overlay from the mode overlay table.
-void func_8000B1A0_main(s32 arg0, u8 sectionFlags) {
+void OvlSectionLoad(s32 arg0, u8 sectionFlags) {
     u8 *textVramEnd;
     u8 *textVramStart;
     u32 romStart;
@@ -153,10 +153,10 @@ void ViewportSet(u8 camIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, 
 }
 
 // Loads a motion file into slot arg1 of an object's motion list.
-void func_8000B460_main(omObjData *arg0, u16 arg1, s32 arg2) {
+void MotionRead(omObjData *arg0, u16 arg1, s32 arg2) {
     s16 temp_v0;
 
-    temp_v0 = func_8000B13C_main(arg2);
+    temp_v0 = MotionModelRead(arg2);
     if ((temp_v0 >= 0)) {
         arg0->motion[arg1] = temp_v0;
     }
@@ -164,7 +164,7 @@ void func_8000B460_main(omObjData *arg0, u16 arg1, s32 arg2) {
 
 // Hands out controller numbers in order. Returns -1 when all connected controllers are taken.
 // The count restarts when an overlay is loaded.
-s8 func_8000B4B4_main(void) {
+s8 PadNumAlloc(void) {
     s8 temp_v1;
 
     if (gNumOfControllers > D_800962F0_main) {
@@ -198,6 +198,6 @@ s16 HmfAnimRead(HmfData* arg0, s32 arg1, char* arg2) {
 }
 
 // Creates a model from a file read into memory with tag 0x7918.
-s16 func_8000B5BC_main(s32 arg0) {
+s16 ModelReadTemp(s32 arg0) {
     return Hu3DModelCreate(DataReadNum(arg0, 0x7918), 0);
 }

@@ -80,10 +80,10 @@ typedef struct FridgedGrid {
     /* 0x20 */ void *unk20;
 } FridgedGrid; // sizeof 0x24
 
-extern FridgedGrid *D_800D1104_main;
-void func_80019668_main(s32);
-s32 func_80021550_main(f32, f32, FridgedVec3s *);
-void func_80024DF0_main(FridgedDrawModel *, s16, Mtx *, f32 (*)[4]);
+extern FridgedGrid *Hu3DGridTbl;
+void HmfLightLocalExec(s32);
+s32 HuPointInTriXZ(f32, f32, FridgedVec3s *);
+void Hu3DObjQueue(FridgedDrawModel *, s16, Mtx *, f32 (*)[4]);
 void func_8010CDE4_fridged_bridges(u16 index, FridgedDrawSet *set, FridgedDrawModel *src, u16 part);
 
 #define CLAMP_S16(dst, expr)       \
@@ -134,7 +134,7 @@ void func_8010BEE8_fridged_bridges(void) {
     D_8010DA88_fridged_bridges = omAddObj(0x3C, 0, 0, -1, NULL);
     for (i = 0; i < 1; i++) {
         for (j = 0; j < 12; j++) {
-            D_8010DA30_fridged_bridges[i][j] = func_8000B108_main(D_8010D240_fridged_bridges[i], 0x68D);
+            D_8010DA30_fridged_bridges[i][j] = ModelRead3(D_8010D240_fridged_bridges[i], 0x68D);
             D_8010DA48_fridged_bridges[i][j] = 0;
         }
     }
@@ -157,9 +157,9 @@ omObjData *func_8010BFD0_fridged_bridges(u16 kind, u16 fog, f32 x, f32 y, f32 z)
     D_8010DA48_fridged_bridges[kind][i] = 1;
     obj = omAddObj(60, 1, 0, -1, D_8010D244_fridged_bridges[kind]);
     obj->model[0] = model;
-    func_8001C258_main(obj->model[0], 4, 0);
-    func_8001C8A8_main(obj->model[0], D_8010CF48_fridged_bridges[fog]);
-    func_8001C6A8_main(obj->model[0], 0.0f);
+    Hu3DModelAttrChange(obj->model[0], 4, 0);
+    Hu3DModelCameraSet(obj->model[0], D_8010CF48_fridged_bridges[fog]);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
     omSetTra(obj, x, y, z);
     omSetSca(obj, 2.0f, 1.0f, 2.0f);
     obj->work[0] = D_8010D248_fridged_bridges[kind];
@@ -169,7 +169,7 @@ omObjData *func_8010BFD0_fridged_bridges(u16 kind, u16 fog, f32 x, f32 y, f32 z)
 
 void func_8010C178_fridged_bridges(omObjData *obj) {
     if (--obj->work[0] == 0) {
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
         D_8010DA48_fridged_bridges[0][obj->work[1]] = 0;
         omDelObj(obj);
     }
@@ -217,9 +217,9 @@ extern HuCamera *D_800D10F4_main;
 extern s16 D_800D418E_main;
 extern Mtx *MTXBuf;
 extern s16 MTXBufNum;
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 void func_8007DE20_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 void func_8010C46C_fridged_bridges(HmfModel *model, f32 (*mf)[4]) {
@@ -229,25 +229,25 @@ void func_8010C46C_fridged_bridges(HmfModel *model, f32 (*mf)[4]) {
     D_800C9940_main = model->unk18;
     guMtxL2F(mf, &D_800D10F4_main->mtxs[D_800D418E_main].lookAtMtx);
     if (model->pos.x != 0.0f || model->pos.y != 0.0f || model->pos.z != 0.0f) {
-        func_80017C10_main((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);
+        Hu3DMtxTransApply((Mtx *)mf, model->pos.x, model->pos.y, model->pos.z);
     }
     if (model->rot.x != 0.0f || model->rot.y != 0.0f || model->rot.z != 0.0f) {
-        func_80017D24_main(mf, model->rot.x, model->rot.y, model->rot.z);
+        Hu3DMtxRotApply(mf, model->rot.x, model->rot.y, model->rot.z);
     }
     if (model->scale.x != 1.0f || model->scale.y != 1.0f || model->scale.z != 1.0f) {
-        func_80017CD0_main(mf, model->scale.x, model->scale.y, model->scale.z);
+        Hu3DMtxScaleApply(mf, model->scale.x, model->scale.y, model->scale.z);
     }
-    func_80018044_main((f32(*)[4])model->mtx, mf, mf);
+    Hu3DMtxCat((f32(*)[4])model->mtx, mf, mf);
     xf = (UnkHmfXform20A20 *)model->hmf->unk68;
     guMtxIdentF(tmp);
     if (xf->pos.x == 0.0f || xf->pos.y == 0.0f || xf->pos.z == 0.0f) {
-        func_80017C10_main((Mtx *)tmp, xf->pos.x, xf->pos.y, xf->pos.z);
+        Hu3DMtxTransApply((Mtx *)tmp, xf->pos.x, xf->pos.y, xf->pos.z);
     }
     if (xf->rot.x == 0.0f || xf->rot.y == 0.0f || xf->rot.z == 0.0f) {
-        func_80017D24_main(tmp, xf->rot.x, xf->rot.y, xf->rot.z);
+        Hu3DMtxRotApply(tmp, xf->rot.x, xf->rot.y, xf->rot.z);
     }
     if (xf->scale.x != 1.0f || xf->scale.y != 1.0f || xf->scale.z != 1.0f) {
-        func_80017CD0_main(tmp, xf->scale.x, xf->scale.y, xf->scale.z);
+        Hu3DMtxScaleApply(tmp, xf->scale.x, xf->scale.y, xf->scale.z);
     }
     func_8007DE20_main(tmp, mf, mf);
     guMtxF2L(mf, &MTXBuf[MTXBufNum]);
@@ -275,25 +275,25 @@ void func_8010C738_fridged_bridges(FridgedDrawSet *set, HmfModel *model) {
     cone = &set->cone.fov;
     model->hmf->unkD0 = (s32)model->unkB4;
     if (model->unkB4 != 0) {
-        func_80019668_main(model->unkB4);
+        HmfLightLocalExec(model->unkB4);
     }
     id = model->unk10;
     func_8010C46C_fridged_bridges(model, mf);
     guMtxIdentF(ident);
-    x0 = D_800D1104_main[id].numX * D_800D1104_main[id].sizeX / 2.0f + set->cone.x + sindf(set->cone.rot) * cone[2];
-    z0 = D_800D1104_main[id].numZ * D_800D1104_main[id].sizeZ / 2.0f + set->cone.z + cosdf(set->cone.rot) * cone[2];
+    x0 = Hu3DGridTbl[id].numX * Hu3DGridTbl[id].sizeX / 2.0f + set->cone.x + sindf(set->cone.rot) * cone[2];
+    z0 = Hu3DGridTbl[id].numZ * Hu3DGridTbl[id].sizeZ / 2.0f + set->cone.z + cosdf(set->cone.rot) * cone[2];
     tri[0].y = tri[1].y = tri[2].y = 0;
-    CLAMP_S16(tri[0].x, D_800D1104_main[id].numX * D_800D1104_main[id].sizeX / 2.0f + set->cone.x + sindf(set->cone.rot) * cone[2]);
-    CLAMP_S16(tri[0].z, D_800D1104_main[id].numZ * D_800D1104_main[id].sizeZ / 2.0f + set->cone.z + cosdf(set->cone.rot) * cone[2]);
+    CLAMP_S16(tri[0].x, Hu3DGridTbl[id].numX * Hu3DGridTbl[id].sizeX / 2.0f + set->cone.x + sindf(set->cone.rot) * cone[2]);
+    CLAMP_S16(tri[0].z, Hu3DGridTbl[id].numZ * Hu3DGridTbl[id].sizeZ / 2.0f + set->cone.z + cosdf(set->cone.rot) * cone[2]);
     CLAMP_S16(tri[1].x, tri[0].x - sindf(cone[0] / 2.0f + set->cone.rot) * cone[1]);
     CLAMP_S16(tri[1].z, tri[0].z - cosdf(cone[0] / 2.0f + set->cone.rot) * cone[1]);
     CLAMP_S16(tri[2].x, tri[0].x - sindf(set->cone.rot - cone[0] / 2.0f) * cone[1]);
     CLAMP_S16(tri[2].z, tri[0].z - cosdf(set->cone.rot - cone[0] / 2.0f) * cone[1]);
-    anim = &D_800D1104_main[id];
+    anim = &Hu3DGridTbl[id];
     sizeX = anim->sizeX;
     sizeZ = anim->sizeZ;
     set->count[0] = set->count[1] = set->count[2] = 0;
-    for (i = 0; i < D_800D1104_main[id].numZ; i++) {
+    for (i = 0; i < Hu3DGridTbl[id].numZ; i++) {
         z0 = i * sizeZ + model->pos.z;
         z1 = z0 + sizeZ;
         for (j = 0; j < anim->numX; j++) {
@@ -302,37 +302,37 @@ void func_8010C738_fridged_bridges(FridgedDrawSet *set, HmfModel *model) {
             x1 = x0 + sizeX;
             n = anim->unk14[idx];
             if (n != -1) {
-                if (func_80021550_main(x0, z0, tri) == 1) {
+                if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x1, z0, tri) == 1) {
+                } else if (HuPointInTriXZ(x1, z0, tri) == 1) {
                     func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x0, z1, tri) == 1) {
+                } else if (HuPointInTriXZ(x0, z1, tri) == 1) {
                     func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x1, z1, tri) == 1) {
+                } else if (HuPointInTriXZ(x1, z1, tri) == 1) {
                     func_8010CDE4_fridged_bridges(0, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
             n = anim->unk18[idx];
             if (n != -1) {
-                if (func_80021550_main(x0, z0, tri) == 1) {
+                if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x1, z0, tri) == 1) {
+                } else if (HuPointInTriXZ(x1, z0, tri) == 1) {
                     func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x0, z1, tri) == 1) {
+                } else if (HuPointInTriXZ(x0, z1, tri) == 1) {
                     func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x1, z1, tri) == 1) {
+                } else if (HuPointInTriXZ(x1, z1, tri) == 1) {
                     func_8010CDE4_fridged_bridges(1, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
             n = anim->unk1C[idx];
             if (n != -1) {
-                if (func_80021550_main(x0, z0, tri) == 1) {
+                if (HuPointInTriXZ(x0, z0, tri) == 1) {
                     func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x1, z0, tri) == 1) {
+                } else if (HuPointInTriXZ(x1, z0, tri) == 1) {
                     func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x0, z1, tri) == 1) {
+                } else if (HuPointInTriXZ(x0, z1, tri) == 1) {
                     func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
-                } else if (func_80021550_main(x1, z1, tri) == 1) {
+                } else if (HuPointInTriXZ(x1, z1, tri) == 1) {
                     func_8010CDE4_fridged_bridges(2, set, (FridgedDrawModel *)model->hmf, n);
                 }
             }
@@ -343,7 +343,7 @@ void func_8010C738_fridged_bridges(FridgedDrawSet *set, HmfModel *model) {
             gfx = &set->gfx[j][set->count[j]];
             gfx->w0 = 0xDF000000;
             gfx->w1 = NULL;
-            func_80024DF0_main(&set->model[j], 0, &MTXBuf[MTXBufNum], ident);
+            Hu3DObjQueue(&set->model[j], 0, &MTXBuf[MTXBufNum], ident);
         }
     }
     MTXBufNum++;

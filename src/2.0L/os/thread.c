@@ -3,7 +3,7 @@
 #include "PR/os_internal.h"
 
 // __osDequeueThread
-void func_8007CC00_main(OSThread **queue, OSThread *t) {
+void __osDequeueThread(OSThread **queue, OSThread *t) {
     register OSThread *pred;
     register OSThread *succ;
 

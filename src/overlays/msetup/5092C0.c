@@ -50,19 +50,19 @@ typedef struct MotionLinkWork {
     /* 0x0A */ u8 unk_0A;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
-extern MotionLinkWork *D_800D1714_main;
+extern MotionLinkWork *HmfAnimTbl;
 
 typedef s16 Array2D[2][18];
 
-void func_8000BBFC_main(u16, s16);
-void func_8000BC48_main(u16, s32);
-void func_8000BCC8_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000C184_main(u16);
-void func_8001ACDC_main(s16);
+void espTPLvlSet(u16, s16);
+void espAttrSet(u16, s32);
+void espPriSet(u16, s32);
+void espScaleSet(u16, f32, f32);
+void espKill(u16);
+void Hu3DModelKill(s16);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 void HuSprKill(s16);
 void func_8010B82C_msetup(s32);
 s32 func_8010B858_msetup();
@@ -105,7 +105,7 @@ typedef struct UnkStarLift {
 } UnkStarLift;
 
 s32 _CheckFlag(s32);            /* extern */
-s16 func_80055810_main(void *); /* extern */
+s16 HuSprResRead(void *); /* extern */
 
 s32 func_80113ED4_msetup(UnkStarLift *arg0);
 
@@ -113,7 +113,7 @@ void func_8010BA6C_msetup(s32, s32);
 
 void func_8010BC18_msetup(s32, s32);
 
-s32 func_800329B4_main(void *);
+s32 HuAnimDataRead(void *);
 
 extern s32 D_8011A8B0_msetup[];
 void func_8010EB94_msetup(void);
@@ -145,7 +145,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_8010CE8C_msetup(s16);
 
 typedef struct MsetupSlotWork {
@@ -179,7 +179,7 @@ typedef struct MsetupPosWork {
     /* 0x3A */ s16 count;
 } MsetupPosWork;
 
-s32 func_8005B68C_main(s16);
+s32 HuWinAttrGet(s16);
 
 typedef struct MSetupE00CWork {
     /* 0x00 */ char unk00[0x3A];
@@ -207,7 +207,7 @@ extern s16 D_8011A058_msetup[4][4];
 extern s16 D_8011A078_msetup[4][4];
 extern Vec D_8011A028_msetup[];
 
-void func_800332D4_main(s16, f32);
+void HmfAnimSpeedSet(s16, f32);
 u16 HmfAnimRead(void *, s32, char *);
 extern s32 D_8011A098_msetup[];
 extern f32 D_8011A0A8_msetup[];
@@ -232,8 +232,8 @@ typedef struct MsetupTexEnt {
     /* 0x22 */ u16 hash;
     /* 0x24 */ char unk24[0x10];
 } MsetupTexEnt; // sizeof 0x34
-extern MsetupTexEnt *D_800D1FCC_main;
-s16 func_80011460_main(char *);
+extern MsetupTexEnt *HuTexTbl;
+s16 HmfStringHash(char *);
 s32 strcmp(const char *, const char *);
 void osSyncPrintf(const char *, ...);
 
@@ -244,11 +244,11 @@ s16 func_8010D0C8_msetup(s16 mdl, char *name) {
     s16 hash;
 
     hmf = HmfModelData[mdl].hmf;
-    hash = func_80011460_main(name);
+    hash = HmfStringHash(name);
     found = NULL;
     for (i = 0; i < 128; i++) {
-        if (D_800D1FCC_main[i].hash == hash && strcmp(D_800D1FCC_main[i].name, name) == 0) {
-            found = &D_800D1FCC_main[i];
+        if (HuTexTbl[i].hash == hash && strcmp(HuTexTbl[i].name, name) == 0) {
+            found = &HuTexTbl[i];
             break;
         }
     }
@@ -408,13 +408,13 @@ void func_8010D6D0_msetup(void) {
 
     w = HuPrcCurrentGet()->user_data;
     pos = &w->pos;
-    file = func_8000B838_main(w->file);
+    file = espFileLoad(w->file);
     spr = InitEspriteSlot(file, w->attr, 1);
-    func_8000BCC8_main(spr, 1);
+    espPriSet(spr, 1);
     x = tx = w->pos.x;
     y = ty = w->pos.y;
-    func_8000BBD4_main(spr, x, y);
-    func_8000BB94_main(spr);
+    espPosSet(spr, x, y);
+    espDispOff(spr);
     visible = 0;
     alpha = 0;
     step = 0;
@@ -434,8 +434,8 @@ void func_8010D6D0_msetup(void) {
                     step = 0x40;
                     if (!visible) {
                         alpha = 0;
-                        func_8000BBFC_main(spr, 0);
-                        func_8000BB54_main(spr);
+                        espTPLvlSet(spr, 0);
+                        espDispOn(spr);
                         visible = 1;
                     }
                     break;
@@ -445,7 +445,7 @@ void func_8010D6D0_msetup(void) {
                     }
                     break;
                 case -1:
-                    func_8000C184_main(spr);
+                    espKill(spr);
                     HuSprKill(file);
                     w->cmd = 100;
                     while (TRUE) {
@@ -480,10 +480,10 @@ void func_8010D6D0_msetup(void) {
             } else if (alpha < 0) {
                 alpha = 0;
                 step = 0;
-                func_8000BB94_main(spr);
+                espDispOff(spr);
                 visible = 0;
             }
-            func_8000BBFC_main(spr, alpha);
+            espTPLvlSet(spr, alpha);
         }
         if ((x != tx) | (y != ty)) {
             if (time == 0) {
@@ -495,7 +495,7 @@ void func_8010D6D0_msetup(void) {
                 x = fx + dx * s;
                 y = fy + dy * s;
             }
-            func_8000BBD4_main(spr, x, y);
+            espPosSet(spr, x, y);
         }
         HuPrcVSleep();
     }
@@ -526,8 +526,8 @@ void func_8010DAC4_msetup(omObjData *obj) {
                 break;
             case 1:
                 obj->work[2] = 0;
-                func_8000BB54_main(obj->model[0]);
-                func_8000BB54_main(obj->model[1]);
+                espDispOn(obj->model[0]);
+                espDispOn(obj->model[1]);
                 break;
             case 2:
                 obj->work[2] = 255;
@@ -538,7 +538,7 @@ void func_8010DAC4_msetup(omObjData *obj) {
                     spr = obj->model[alpha];
                     x = w->pos[alpha].x;
                     y = w->pos[alpha].y;
-                    func_8000BBD4_main(spr, x, y);
+                    espPosSet(spr, x, y);
                 }
                 obj->work[2] = 0;
                 obj->work[1] = 5;
@@ -551,7 +551,7 @@ void func_8010DAC4_msetup(omObjData *obj) {
                     spr = obj->model[alpha];
                     x = w->pos[alpha].x;
                     y = w->pos[alpha].y;
-                    func_8000BBD4_main(spr, x, y);
+                    espPosSet(spr, x, y);
                 }
                 obj->work[2] = 1;
                 obj->work[1] = 5;
@@ -559,8 +559,8 @@ void func_8010DAC4_msetup(omObjData *obj) {
                 w->speed = 36.0f;
                 break;
             case 255:
-                func_8000C184_main(obj->model[0]);
-                func_8000C184_main(obj->model[1]);
+                espKill(obj->model[0]);
+                espKill(obj->model[1]);
                 HuSprKill(obj->model[2]);
                 HuSprKill(obj->model[3]);
                 obj->work[0] = 0;
@@ -578,20 +578,20 @@ void func_8010DAC4_msetup(omObjData *obj) {
                 obj->work[0] = 0;
             }
             obj->work[2] = alpha;
-            func_8000BBFC_main(obj->model[0], alpha);
-            func_8000BBFC_main(obj->model[1], alpha);
+            espTPLvlSet(obj->model[0], alpha);
+            espTPLvlSet(obj->model[1], alpha);
             break;
         case 2:
             alpha = obj->work[2] - obj->work[1];
             if (alpha < 0) {
                 alpha = 0;
-                func_8000BB94_main(obj->model[0]);
-                func_8000BB94_main(obj->model[1]);
+                espDispOff(obj->model[0]);
+                espDispOff(obj->model[1]);
                 obj->work[0] = 0;
             }
             obj->work[2] = alpha;
-            func_8000BBFC_main(obj->model[0], alpha);
-            func_8000BBFC_main(obj->model[1], alpha);
+            espTPLvlSet(obj->model[0], alpha);
+            espTPLvlSet(obj->model[1], alpha);
             break;
         case 3:
         case 4:
@@ -608,7 +608,7 @@ void func_8010DAC4_msetup(omObjData *obj) {
                 offset *= 12.0f;
                 x += offset;
             }
-            func_8000BBD4_main(spr, x, y);
+            espPosSet(spr, x, y);
             break;
     }
 }
@@ -616,8 +616,8 @@ void func_8010DAC4_msetup(omObjData *obj) {
 void func_8010DDD8_msetup(void *arg0) {
     omObjData *obj = arg0;
 
-    func_8000C184_main(obj->model[0]);
-    func_8000C184_main(obj->model[1]);
+    espKill(obj->model[0]);
+    espKill(obj->model[1]);
     HuSprKill(obj->model[2]);
     HuSprKill(obj->model[3]);
     HuMemFree(obj->data);
@@ -649,21 +649,21 @@ omObjData *func_8010DE38_msetup(s32 x0, s32 x1, s32 y) {
     w = HuMemAllocTag(0x10, 0x7918);
     memset(w, 0, 0x10);
     obj->data = w;
-    file = func_8000B838_main(0x140012);
+    file = espFileLoad(0x140012);
     i = InitEspriteSlot(file, 0, 1);
     spr = obj->model[0] = i;
     obj->model[2] = file;
-    func_8000BCC8_main(spr, 0x4800);
-    func_8000BBD4_main(spr, x0, y);
-    func_8000BB94_main(spr);
+    espPriSet(spr, 0x4800);
+    espPosSet(spr, x0, y);
+    espDispOff(spr);
     w->x0 = x0;
     w->y0 = y;
-    file = func_8000B838_main(0x140013);
+    file = espFileLoad(0x140013);
     spr = obj->model[1] = InitEspriteSlot(file, 0, 1);
     obj->model[3] = file;
-    func_8000BCC8_main(spr, 0x4800);
-    func_8000BBD4_main(spr, x1, y);
-    func_8000BB94_main(spr);
+    espPriSet(spr, 0x4800);
+    espPosSet(spr, x1, y);
+    espDispOff(spr);
     w->x1 = x1;
     w->y1 = y;
     for (i = 0; i < 4; i++) {
@@ -703,7 +703,7 @@ void func_8010E044_msetup(omObjData *obj, s16 index, s16 value, f32 x, f32 y, f3
 extern f32 D_80119AF4_msetup;
 extern f32 D_80119AF8_msetup;
 extern f32 D_80119AFC_msetup;
-void func_8000CD74_main(s16, f32, f32, f32);
+void HuParticleEmit(s16, f32, f32, f32);
 
 void func_8010E09C_msetup(omObjData *obj) {
     s16 new_var;
@@ -719,7 +719,7 @@ void func_8010E09C_msetup(omObjData *obj) {
     mdl = obj->model[0];
     new_var2 = mdl;
     if (obj->work[1] != obj->work[2]) {
-        func_8000CD00_main(new_var2, D_80119AF4_msetup, D_80119AF8_msetup, D_80119AFC_msetup);
+        HuParticleEmitterParamSet(new_var2, D_80119AF4_msetup, D_80119AF8_msetup, D_80119AFC_msetup);
         obj->work[2] = obj->work[1];
     }
     w = obj->data;
@@ -734,7 +734,7 @@ void func_8010E09C_msetup(omObjData *obj) {
                 p = &w->pos[i];
                 dx = ((rand8() * v) / 256) - (v / 2);
                 dz = ((rand8() * v) / 256) - (v / 2);
-                func_8000CD74_main(new_var2, dx + p->x, p->y, dz + p->z);
+                HuParticleEmit(new_var2, dx + p->x, p->y, dz + p->z);
             }
 
             break;
@@ -750,7 +750,7 @@ typedef struct MsetupCursorBC {
     /* 0x24 */ f32 unk24;
 } MsetupCursorBC;
 void *HuMemAllocTag(s32, s32);
-s16 func_8000CBA0_main(s32, s32);
+s16 HuParticleModelCreate(s32, s32);
 void func_8010E09C_msetup(omObjData *);
 extern omObjData *D_80119AF0_msetup;
 
@@ -768,7 +768,7 @@ omObjData *func_8010E21C_msetup(void) {
     w = HuMemAllocTag(0x3C, 0x7918);
     memset(w, 0, 0x3C);
     obj->data = w;
-    mdl = obj->model[0] = func_8000CBA0_main(0x110012, 0x289);
+    mdl = obj->model[0] = HuParticleModelCreate(0x110012, 0x289);
     bc = (MsetupCursorBC *)HmfModelData[mdl].unkBC;
     bc->unk1C = bc->unk20 = bc->unk24 = 0.0f;
     bc->unk10 = 100.0f;
@@ -802,7 +802,7 @@ void func_8010E32C_msetup(void *arg, s32 n, f32 rotY, s32 link) {
     base = -1;
     for (i = 0; i < n; i++) {
         if (base < 0 || link == 0) {
-            mdl = base = func_8000B108_main(0x140003, 0x2A9);
+            mdl = base = ModelRead3(0x140003, 0x2A9);
         } else {
             mdl = Hu3DModelLink(base);
         }
@@ -834,7 +834,7 @@ void func_8010E4D8_msetup(s16 (*row)[18], s32 n) {
     s32 i;
 
     for (i = 0; i < n; i++, row++) {
-        func_8001C514_main((*row)[12]);
+        Hu3DModelDynamicFree((*row)[12]);
     }
 }
 
@@ -1021,19 +1021,19 @@ void func_8010EB94_msetup(void) {
                         scale[0] = 0.0f;
                         step[0] = 1.0f / 7;
                         id = mdl[0];
-                        func_8001C258_main(id, 4, 0);
+                        Hu3DModelAttrChange(id, 4, 0);
                         Hu3DModelPosSet(id, 260.0f, 345.0f, -40.0f);
                         Hu3DModelRotSet(id, 0.0f, 180.0f, 0.0f);
                         alpha[0] = 0;
                         speed[0] = 25;
                         id = mdl[2];
                         if ((s16)D_8011A938_msetup == 0) {
-                            func_8000BE5C_main(id, 0.8f, 0.8f);
+                            espScaleSet(id, 0.8f, 0.8f);
                         } else if ((s16)D_8011A938_msetup == 1) {
-                            func_8000BE5C_main(id, 0.8f, 0.8f);
+                            espScaleSet(id, 0.8f, 0.8f);
                         }
-                        func_8000BBD4_main(id, 0x107, 0x30);
-                        func_8000BB54_main(id);
+                        espPosSet(id, 0x107, 0x30);
+                        espDispOn(id);
                         flag[0] = 0;
                         flag[2] = 0;
                     }
@@ -1055,7 +1055,7 @@ void func_8010EB94_msetup(void) {
                         scale[1] = 0.0f;
                         step[1] = 1.0f / 7;
                         id = mdl[1];
-                        func_8001C258_main(id, 4, 0);
+                        Hu3DModelAttrChange(id, 4, 0);
                         Hu3DModelPosSet(id, 260.0f, 175.0f, -80.0f);
                         Hu3DModelRotSet(id, 0.0f, 180.0f, 0.0f);
                         flag[1] = 0;
@@ -1091,16 +1091,16 @@ void func_8010EB94_msetup(void) {
                 case 0xFF:
                     for (id = 0, i = 0; i < 2; i++, id++) {
                         if (spr[id] >= 0) {
-                            func_80033430_main(spr[id]);
+                            HmfAnimKill2(spr[id]);
                         }
                         if (mdl[id] >= 0) {
-                            func_8001ACDC_main(mdl[id]);
+                            Hu3DModelKill(mdl[id]);
                         }
                     }
                     id = 2;
                     for (i = 0; i < 1; i++) {
                         if (mdl[id] >= 0) {
-                            func_8000C184_main(mdl[id]);
+                            espKill(mdl[id]);
                         }
                         if (spr[id] >= 0) {
                             HuSprKill(spr[id]);
@@ -1132,13 +1132,13 @@ void func_8010EB94_msetup(void) {
                     } else if (scale[i] <= 0.0f) {
                         scale[i] = 0.0f;
                         step[i] = 0.0f;
-                        func_8001C258_main(id, 4, 4);
+                        Hu3DModelAttrChange(id, 4, 4);
                         if (flag[j] != 0) {
                             if (spr[j] >= 0) {
-                                func_80033430_main(spr[j]);
+                                HmfAnimKill2(spr[j]);
                                 spr[j] = -1;
                             }
-                            func_8001ACDC_main(id);
+                            Hu3DModelKill(id);
                             flag[j] = 0;
                             mdl[j] = -1;
                             id = -1;
@@ -1162,9 +1162,9 @@ void func_8010EB94_msetup(void) {
                     } else if (alpha[i] < 0) {
                         alpha[i] = 0;
                         speed[i] = 0;
-                        func_8000BB94_main(id);
+                        espDispOff(id);
                         if (flag[j] != 0) {
-                            func_8000C184_main(id);
+                            espKill(id);
                             if (spr[j] >= 0) {
                                 HuSprKill(spr[j]);
                                 spr[j] = -1;
@@ -1175,7 +1175,7 @@ void func_8010EB94_msetup(void) {
                         }
                     }
                     if (id >= 0) {
-                        func_8000BBFC_main(id, alpha[i]);
+                        espTPLvlSet(id, alpha[i]);
                     }
                 }
             }
@@ -1205,10 +1205,10 @@ void func_8010F320_msetup(Process *process, s32 slot, s16 arg2, s16 arg3) {
     work->unk14[(s16)slot] = arg3;
 }
 
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 void func_8010F33C_msetup(s16 mdl, Vec *out, f32 (*hook)[4]) {
     f32 mtx[4][4];
@@ -1216,22 +1216,22 @@ void func_8010F33C_msetup(s16 mdl, Vec *out, f32 (*hook)[4]) {
     HmfModel *m;
 
     m = &HmfModelData[mdl];
-    func_80088800_main(mtx, m->pos.x, m->pos.y, m->pos.z);
-    func_80017D24_main(mtx, m->rot.x, m->rot.y, m->rot.z);
-    func_80017CD0_main(mtx, m->scale.x, m->scale.y, m->scale.z);
-    func_80018044_main(hook, mtx, res);
+    HuMtxTransF(mtx, m->pos.x, m->pos.y, m->pos.z);
+    Hu3DMtxRotApply(mtx, m->rot.x, m->rot.y, m->rot.z);
+    Hu3DMtxScaleApply(mtx, m->scale.x, m->scale.y, m->scale.z);
+    Hu3DMtxCat(hook, mtx, res);
     out->x = res[0][0] + res[1][0] + res[2][0] + res[3][0];
     out->y = res[0][1] + res[1][1] + res[2][1] + res[3][1];
     out->z = res[0][2] + res[1][2] + res[2][2] + res[3][2];
 }
 
-void func_80016B00_main(s16, s16, char *, f32 (*)[4]);
+void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
 
 void func_8010F43C_msetup(s16 mdl, char *name, Vec2f *out) {
     f32 mtx[4][4];
     Vec pos;
 
-    func_80016B00_main(mdl, HmfModelData[mdl].unk40, name, mtx);
+    Hu3DMotionObjMtxGet(mdl, HmfModelData[mdl].unk40, name, mtx);
     func_8010F33C_msetup(mdl, &pos, mtx);
     Hu3DCam3DToScreen(0, &pos, out);
 }

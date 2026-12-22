@@ -230,7 +230,7 @@ s16 func_8010C47C_slot_synch(s32 id);
 void func_80109754_slot_synch(void);
 
 void func_80107108_slot_synch(omObjData *);
-void func_80045F1C_main(s32, s32, s16);
+void CharVoicePlayPanPlayer(s32, s32, s16);
 void func_800DDD94_minigame(omObjData *);
 s32 func_80108A7C_slot_synch(s16);
 extern s32 D_8010D870_slot_synch[];
@@ -243,14 +243,14 @@ void func_801059A0_slot_synch(void) {
 
     Hu3DAnimInit(50);
     omInitObjMan(50, 0);
-    func_8004A208_main();
-    func_800142A0_main(0x40);
+    omSysObjInit();
+    HmfSprInit(0x40);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
-    func_8000B5F0_main(1);
-    camIndex = func_8000B638_main();
+    omCameraInit(1);
+    camIndex = omCameraViewAdd();
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
@@ -285,9 +285,9 @@ void func_80105B98_slot_synch(omObjData *obj) {
 }
 
 void func_800E6F0C_minigame(s32);
-void func_8003F578_main(s16);
-void func_8003F5C0_main(void);
-void func_8004AD70_main(void);
+void GMesTimerValueSet(s16);
+void GMesTimerEnd(void);
+void HuAudFXStopAll(void);
 s16 func_80106CF0_slot_synch(s16);
 void func_80106080_slot_synch(void);
 void func_801060A4_slot_synch(omObjData *);
@@ -317,10 +317,10 @@ void func_80105C08_slot_synch(omObjData *obj) {
             }
             break;
         case 2:
-            func_8003F578_main((D_8010DF50_slot_synch-- + 28) / 30);
+            GMesTimerValueSet((D_8010DF50_slot_synch-- + 28) / 30);
             if (D_8010DF50_slot_synch <= 0) {
-                func_8004AD70_main();
-                func_8003F5C0_main();
+                HuAudFXStopAll();
+                GMesTimerEnd();
                 GMesCreate(0x10);
                 func_800E6F0C_minigame(3);
                 HuAudSeqFadeOut(120);
@@ -376,7 +376,7 @@ void func_80105C08_slot_synch(omObjData *obj) {
             if (D_8010DF4C_slot_synch >= 15) {
                 WipeCreateOut(0, 16);
                 HuAudSeqFadeOut(16);
-                func_8004AB0C_main(16);
+                HuAudFXFadeOutAll(16);
                 D_8010DF4C_slot_synch = 0;
                 D_8010DF54_slot_synch++;
             }
@@ -396,7 +396,7 @@ extern s32 D_8010D8B0_slot_synch;
 extern u16 D_800D530C_main;
 
 void func_80106080_slot_synch(void) {
-    func_8004A950_main();
+    HuAudSeqStop();
     omOvlReturnEx(1);
 }
 
@@ -410,7 +410,7 @@ void func_801060A4_slot_synch(omObjData *obj) {
         D_8010D8B0_slot_synch = 16;
         WipeCreateOut(0, D_8010D8B0_slot_synch);
         HuAudSeqFadeOut(D_8010D8B0_slot_synch);
-        func_8004AB0C_main(D_8010D8B0_slot_synch);
+        HuAudFXFadeOutAll(D_8010D8B0_slot_synch);
     }
 }
 
@@ -582,23 +582,23 @@ void func_80106560_slot_synch(omObjData *obj) {
     data = obj->data;
     data->unk50 &= ~1;
     *(s32 *)data->unkEC = 0;
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x15, func_80017BB8_main(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0x26, func_80017BB8_main(chr, 0x33), 1, 0x3C);
-    func_800E5A00_minigame(obj, 0x27, func_80017BB8_main(chr, 0x3A), 1, 0x3C);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x33), 1, 0x3C);
+    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x3A), 1, 0x3C);
     if (chr != 5) {
         r = rand8() & 1;
         q = D_8010D90C_slot_synch;
         p = &q[r];
-        func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, (s16)*p), 1, 0x78);
+        func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, (s16)*p), 1, 0x78);
         work->unk18 = D_8010D8EC_slot_synch[chr] | *p;
     } else {
-        func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, (s16)D_8010D90C_slot_synch[1]), 1, 0x78);
+        func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[1]), 1, 0x78);
         work->unk18 = D_8010D8EC_slot_synch[chr] | D_8010D90C_slot_synch[1];
     }
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, (s16)D_8010D90C_slot_synch[2]), 1, 0x78);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[2]), 1, 0x78);
     func_800E5690_minigame(obj, 0);
     func_800E149C_minigame(obj, 0, 2);
     work->unk04 = -1;
@@ -785,12 +785,12 @@ void func_80106E8C_slot_synch(omObjData *obj) {
         switch (work->unk04) {
             case 0:
                 func_800E5690_minigame(obj, 0xD);
-                func_80017790_main(obj->model[0], 2, work->chr, D_8010D870_slot_synch[work->chr]);
-                func_80045F1C_main(work->unk18, -1, work->player);
+                HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010D870_slot_synch[work->chr]);
+                CharVoicePlayPanPlayer(work->unk18, -1, work->player);
                 break;
             case 1:
                 func_800E5690_minigame(obj, 0xE);
-                func_80017790_main(obj->model[0], 2, work->chr, D_8010D890_slot_synch[work->chr]);
+                HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010D890_slot_synch[work->chr]);
                 break;
         }
         work->unk04 = -1;
@@ -974,31 +974,31 @@ void func_80107794_slot_synch(omObjData *obj) {
     func_800E139C_minigame(obj, 0, -2000.0f, -2000.0f, 2000.0f, 2000.0f);
     group = HuSprGrpCreate(4, 0);
     D_8010DF8C_slot_synch[3] = func_8010A2C4_slot_synch(0x350007);
-    func_80055024_main(group, 0, D_8010DF8C_slot_synch[3], 0);
-    func_80054904_main(group, 0, 0, 0);
-    func_800550F4_main(group, 0, 0);
-    func_80054FF8_main(group, 0, 0);
+    HuSprResSet(group, 0, D_8010DF8C_slot_synch[3], 0);
+    HuSprPosSet(group, 0, 0, 0);
+    HuSprAnmModeSet(group, 0, 0);
+    HuSprImageSet(group, 0, 0);
     HuSprAttrSet(group, 0, 0x580C);
     HuSprPriSet(group, 0, D_8010DF66_slot_synch[0]);
     D_8010DF8C_slot_synch[8] = func_8010A2C4_slot_synch(0x350008);
-    func_80055024_main(group, 1, D_8010DF8C_slot_synch[8], 0);
-    func_80054904_main(group, 1, 0, 0x54);
-    func_800550F4_main(group, 1, 0);
-    func_80054FF8_main(group, 1, 0);
+    HuSprResSet(group, 1, D_8010DF8C_slot_synch[8], 0);
+    HuSprPosSet(group, 1, 0, 0x54);
+    HuSprAnmModeSet(group, 1, 0);
+    HuSprImageSet(group, 1, 0);
     HuSprAttrSet(group, 1, 0x580C);
     HuSprPriSet(group, 1, D_8010DF66_slot_synch[1]);
     D_8010DF8C_slot_synch[9] = func_8010A2C4_slot_synch(0x350009);
-    func_80055024_main(group, 2, D_8010DF8C_slot_synch[9], 0);
-    func_80054904_main(group, 2, 0xA0, 0);
-    func_800550F4_main(group, 2, 0);
-    func_80054FF8_main(group, 2, 0);
+    HuSprResSet(group, 2, D_8010DF8C_slot_synch[9], 0);
+    HuSprPosSet(group, 2, 0xA0, 0);
+    HuSprAnmModeSet(group, 2, 0);
+    HuSprImageSet(group, 2, 0);
     HuSprAttrSet(group, 2, 0x580C);
     HuSprPriSet(group, 2, D_8010DF66_slot_synch[2]);
     D_8010DF8C_slot_synch[0] = func_8010A2C4_slot_synch(0x35000A);
-    func_80055024_main(group, 3, D_8010DF8C_slot_synch[0], 0);
-    func_80054904_main(group, 3, 0, 0x8A);
-    func_800550F4_main(group, 3, 0);
-    func_80054FF8_main(group, 3, 0);
+    HuSprResSet(group, 3, D_8010DF8C_slot_synch[0], 0);
+    HuSprPosSet(group, 3, 0, 0x8A);
+    HuSprAnmModeSet(group, 3, 0);
+    HuSprImageSet(group, 3, 0);
     HuSprAttrSet(group, 3, 0x580C);
     HuSprPriSet(group, 3, D_8010DF66_slot_synch[3]);
     obj->func = (void (*)(omObjData *))func_80107A80_slot_synch;
@@ -1075,10 +1075,10 @@ void func_80107BAC_slot_synch(void) {
     entry = D_8010DF70_slot_synch.data;
     for (i = 0; i < D_8010DF70_slot_synch.count; i++, entry++) {
         HuSprScaleSet(group, entry->index, 0.75f, 0.75f);
-        func_80055024_main(group, entry->index, sprites[entry->unk06], 0);
+        HuSprResSet(group, entry->index, sprites[entry->unk06], 0);
         func_8010A308_slot_synch(group, entry->index, entry->targetX, entry->targetY);
-        func_800550F4_main(group, entry->index, 0);
-        func_80054FF8_main(group, entry->index, 0);
+        HuSprAnmModeSet(group, entry->index, 0);
+        HuSprImageSet(group, entry->index, 0);
         HuSprAttrSet(group, entry->index, 0x4000580C);
         HuSprPriSet(group, entry->index, entry->unk02);
     }
@@ -1111,7 +1111,7 @@ void func_80107D54_slot_synch(void) {
                             lamp->unk0A = 0x80;
                         }
                     }
-                    func_80054FF8_main(D_8010DF70_slot_synch.group, lamp->sprite, (s16)(lamp->unk0A & 2));
+                    HuSprImageSet(D_8010DF70_slot_synch.group, lamp->sprite, (s16)(lamp->unk0A & 2));
                     wave = sindf(lamp->unk04 * 25);
                     lamp->pos.x = lamp->basePos.x;
                     lamp->pos.y = lamp->basePos.y - fabs(wave) * lamp->unk10;
@@ -1135,10 +1135,10 @@ void func_80107D54_slot_synch(void) {
                             lamp->unk0A = 0x80;
                         }
                     }
-                    func_80054FF8_main(D_8010DF70_slot_synch.group, lamp->sprite, (s16)(lamp->unk0A & 2));
+                    HuSprImageSet(D_8010DF70_slot_synch.group, lamp->sprite, (s16)(lamp->unk0A & 2));
                     lamp->pos.y += 1.0f;
                 } else {
-                    func_80054FF8_main(D_8010DF70_slot_synch.group, lamp->sprite, 0);
+                    HuSprImageSet(D_8010DF70_slot_synch.group, lamp->sprite, 0);
                     lamp->pos.y = lamp->basePos.y;
                     lamp->unk04 = 0;
                     lamp->unk08 = 0;
@@ -1184,13 +1184,13 @@ void func_80108238_slot_synch(void) {
             if (modelA != -1) {
                 slot->model = Hu3DModelLink(modelA);
             } else {
-                modelA = slot->model = func_8000B108_main(0x350000, 0xB9);
+                modelA = slot->model = ModelRead3(0x350000, 0xB9);
             }
         } else {
             if (modelB != -1) {
                 slot->model = Hu3DModelLink(modelB);
             } else {
-                modelB = slot->model = func_8000B108_main(0x350001, 0xB9);
+                modelB = slot->model = ModelRead3(0x350001, 0xB9);
             }
         }
         slot->unk_02 = i;
@@ -1252,7 +1252,7 @@ void func_80108428_slot_synch(omObjData *obj) {
                 }
                 break;
             case 4:
-                func_8001C258_main(reel->model, 4, 4);
+                Hu3DModelAttrChange(reel->model, 4, 4);
                 pos.x = reel->pos.x;
                 pos.y = reel->pos.y;
                 pos.z = reel->pos.z;
@@ -1278,7 +1278,7 @@ void func_80108428_slot_synch(omObjData *obj) {
             reel->rot.x -= 360.0f;
         }
         if (func_80108848_slot_synch(reel->unk_02) != -1 && (reel->unk_0C == 1 || reel->unk_0C == 2)) {
-            func_8004AC98_main(0x38E, i);
+            HuAudFXPlayPlayerChecked(0x38E, i);
             face = reel->unk_08;
             reel->unk_14 = 0.0f;
             if (face == -1) {
@@ -1463,10 +1463,10 @@ void func_80108D3C_slot_synch(void) {
     work = D_8010DF80_slot_synch = HuMemAllocTag(sizeof(UnkSlotSynch20b) * 2, 31000);
     memset(work, 0, sizeof(UnkSlotSynch20b) * 2);
     for (i = 0; i < 2; i++, work++) {
-        work->model = func_8000B108_main(0x350002, 0xB9);
+        work->model = ModelRead3(0x350002, 0xB9);
         Hu3DModelPosSet(work->model, D_8010D820_slot_synch[i].x, D_8010D820_slot_synch[i].y, D_8010D820_slot_synch[i].z);
         Hu3DModelScaleSet(work->model, 1.0f, 0.85f, 1.0f);
-        func_8001C954_main(work->model);
+        Hu3DModelVtxBufferCopy(work->model);
         hmf = HmfModelData[work->model].hmf;
         work->unk_02 = i;
         work->unk_04 = 0;
@@ -1535,7 +1535,7 @@ void func_801091D8_slot_synch(void) {
     s32 i;
 
     for (i = 0; i < 2; i++, work++) {
-        if (func_80049F98_main() + D_800D6A90_main == 0 && work->unk_04 == 1) {
+        if (omPauseChk() + D_800D6A90_main == 0 && work->unk_04 == 1) {
             work->unk_08 += work->unk_14;
             if (work->unk_08 >= 359.999990463256836 || work->unk_08 <= -120.000004768371582) {
                 work->unk_14 = 0.0f;
@@ -1609,24 +1609,24 @@ void func_80109508_slot_synch(void) {
         coin->speed = 0.0f;
         if (i == 0) {
             for (j = 0; j < 4; j++) {
-                coin->model[j] = func_8000B108_main(D_8010D9F0_slot_synch[j], 0x299);
-                func_8001C258_main(coin->model[j], 4, 4);
+                coin->model[j] = ModelRead3(D_8010D9F0_slot_synch[j], 0x299);
+                Hu3DModelAttrChange(coin->model[j], 4, 4);
                 coin->anim[j][0] = HmfModelData[coin->model[j]].unk02;
                 coin->anim[j][1] = func_8010C47C_slot_synch(D_8010DA00_slot_synch[j]);
                 coin->anim[j][2] = func_8010C47C_slot_synch(D_8010DA10_slot_synch[j]);
             }
-            coin->shadow = func_8000B108_main(9, 0x99);
-            func_8001C258_main(coin->shadow, 4, 4);
+            coin->shadow = ModelRead3(9, 0x99);
+            Hu3DModelAttrChange(coin->shadow, 4, 4);
         } else {
             for (j = 0; j < 4; j++) {
                 coin->model[j] = Hu3DModelLink(D_8010DF88_slot_synch->model[j]);
-                func_8001C258_main(coin->model[j], 4, 4);
+                Hu3DModelAttrChange(coin->model[j], 4, 4);
                 coin->anim[j][0] = D_8010DF88_slot_synch->anim[j][0];
                 coin->anim[j][1] = D_8010DF88_slot_synch->anim[j][1];
                 coin->anim[j][2] = D_8010DF88_slot_synch->anim[j][2];
             }
             coin->shadow = Hu3DModelLink(D_8010DF88_slot_synch->shadow);
-            func_8001C258_main(coin->shadow, 4, 4);
+            Hu3DModelAttrChange(coin->shadow, 4, 4);
         }
     }
     D_8010DF84_slot_synch = (SsState18 *)omAddObj(25, 0, 6, -1, (void (*)(omObjData *))func_80109754_slot_synch);
@@ -1674,8 +1674,8 @@ void func_80109754_slot_synch(void) {
                 p->pos.y += 20.000000298023224;
                 p->scale.x = p->scale.y = p->scale.z = p->pos.y / 255.00000715255737;
                 if (p->pos.y >= 0.0f) {
-                    func_8001C258_main(m, 4, 0);
-                    func_8001C258_main(p->shadow, 4, 0);
+                    Hu3DModelAttrChange(m, 4, 0);
+                    Hu3DModelAttrChange(p->shadow, 4, 0);
                 }
                 if (p->unk3 == 0 && p->pos.y > 204.00000876188287) {
                     j = 0;
@@ -1695,7 +1695,7 @@ void func_80109754_slot_synch(void) {
                     HuAudFXPlay(0x390);
                 }
                 if (p->pos.y >= 255.00000715255737) {
-                    func_8004AC98_main(D_8010DA32_slot_synch[p->kind][0], p->player);
+                    HuAudFXPlayPlayerChecked(D_8010DA32_slot_synch[p->kind][0], p->player);
                     if (p->kind == 3) {
                         func_80106D0C_slot_synch(p->player, 4);
                     } else {
@@ -1724,7 +1724,7 @@ void func_80109754_slot_synch(void) {
                     pos.y = p->pos.y;
                     pos.z = p->pos.z;
                     func_8010AD68_slot_synch(&pos, NULL, NULL, 1.0f, D_8010D864_slot_synch);
-                    func_8001C624_main(m, p->anim[p->kind][0], 0, 5, 2);
+                    Hu3DMotionShiftSet(m, p->anim[p->kind][0], 0, 5, 2);
                     func_80106CCC_slot_synch(p->player, D_8010D85C_slot_synch[p->kind]);
                     p->unk2 = 1;
                     p->pos.y = 0.0f;
@@ -1734,7 +1734,7 @@ void func_80109754_slot_synch(void) {
                 break;
             case 2:
                 if (p->timer >= 7.5f) {
-                    func_8001C624_main(m, p->anim[p->kind][2], 0, 5, 2);
+                    Hu3DMotionShiftSet(m, p->anim[p->kind][2], 0, 5, 2);
                     hmf->unk44 = D_8010DA20_slot_synch[p->kind];
                     p->speed = 0.0f;
                     p->timer = 0;
@@ -1782,7 +1782,7 @@ void func_80109754_slot_synch(void) {
                 p->active = 0;
                 p->state = 0;
                 p->timer = 0;
-                func_8001C258_main(m, 4, 4);
+                Hu3DModelAttrChange(m, 4, 4);
                 break;
         }
         Hu3DModelPosSet(m, p->pos.x, p->pos.y, p->pos.z);
@@ -1825,7 +1825,7 @@ s16 func_80109FA4_slot_synch(s16 player, s16 kind) {
             if (coin->kind != 4) {
                 coin->state = 0;
                 model = coin->model[coin->kind];
-                func_8001C258_main(model, 4, 4);
+                Hu3DModelAttrChange(model, 4, 4);
                 HmfModelData[model].unk02 = coin->anim[coin->kind][1];
                 hmf = &HmfModelData[model];
                 hmf->unk40 = 0.0f;
@@ -1881,12 +1881,12 @@ void func_8010A1D0_slot_synch(void) {
         for (i = 0; i < 5; i++, reel++) {
             for (j = 0; j < 4; j++) {
                 HmfModelData[reel->model[j]].unk02 = 0xFF;
-                func_8001ACDC_main(reel->model[j]);
-                func_8002D4B8_main(reel->snd[j].a);
-                func_8002D4B8_main(reel->snd[j].b);
-                func_8002D4B8_main(reel->snd[j].c);
+                Hu3DModelKill(reel->model[j]);
+                Hu3DMotionKill(reel->snd[j].a);
+                Hu3DMotionKill(reel->snd[j].b);
+                Hu3DMotionKill(reel->snd[j].c);
             }
-            func_8001ACDC_main(reel->unk24);
+            Hu3DModelKill(reel->unk24);
         }
         HuMemFree(D_8010DF88_slot_synch);
         D_8010DF88_slot_synch = NULL;
@@ -1899,7 +1899,7 @@ s32 func_8010A2C4_slot_synch(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s1 = func_80055810_main(temp_v0);
+    temp_s1 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s1 & 0xFFFF;
 }
@@ -1943,11 +1943,11 @@ void func_8010A39C_slot_synch(void) {
 
 extern s32 D_8010DA40_slot_synch[];
 void func_8010AA9C_slot_synch(s16 arg0, s16 arg1);
-void func_80054904_main(s16 group, s16 member, s16 arg2, s16 arg3);
-void func_80054FF8_main(s16 group, s16 member, s32 arg2);
-void func_80055024_main(s16 group, s16 member, s16 arg2, u16 arg3);
-void func_800550F4_main(s16, s16, s32);
-void func_80055484_main(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
+void HuSprPosSet(s16 group, s16 member, s16 arg2, s16 arg3);
+void HuSprImageSet(s16 group, s16 member, s32 arg2);
+void HuSprResSet(s16 group, s16 member, s16 arg2, u16 arg3);
+void HuSprAnmModeSet(s16, s16, s32);
+void HuSprColorAlphaSet(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
 
 void func_8010A480_slot_synch(s16 id, s16 upper, s16 lower, s16 arg3) {
     UnkSlotSynch10 *spr = &D_8010DF90_slot_synch[id];
@@ -1966,30 +1966,30 @@ void func_8010A480_slot_synch(s16 id, s16 upper, s16 lower, s16 arg3) {
             case 0:
                 HuSprAttrSet(group, i, 0x8000);
             case 1:
-                func_80055024_main(group, i, D_8010DF8C_slot_synch[12], 0);
-                func_80054904_main(group, i, spr->x + spr->offsets[i], spr->y);
+                HuSprResSet(group, i, D_8010DF8C_slot_synch[12], 0);
+                HuSprPosSet(group, i, spr->x + spr->offsets[i], spr->y);
                 break;
             case 2:
-                func_80054904_main(group, i, spr->x - 26, spr->y - 9);
-                func_80055024_main(group, i, D_8010DF8C_slot_synch[id * 2 + 13], 0);
+                HuSprPosSet(group, i, spr->x - 26, spr->y - 9);
+                HuSprResSet(group, i, D_8010DF8C_slot_synch[id * 2 + 13], 0);
                 break;
             case 3:
-                func_80054904_main(group, i, spr->x - 26, spr->y + 8);
-                func_80055024_main(group, i, D_8010DF8C_slot_synch[id * 2 + 14], 0);
+                HuSprPosSet(group, i, spr->x - 26, spr->y + 8);
+                HuSprResSet(group, i, D_8010DF8C_slot_synch[id * 2 + 14], 0);
                 break;
             case 4:
-                func_80054904_main(group, i, spr->x + 27, spr->y);
-                func_80055024_main(group, i, D_8010DF8C_slot_synch[11], 0);
+                HuSprPosSet(group, i, spr->x + 27, spr->y);
+                HuSprResSet(group, i, D_8010DF8C_slot_synch[11], 0);
                 break;
             case 5:
-                func_80054904_main(group, i, spr->x, spr->y);
+                HuSprPosSet(group, i, spr->x, spr->y);
                 HuSprScaleSet(group, i, 1.0f, 1.0f);
-                func_80055484_main(group, i, 0, 0, 0xFF, 0xA0);
-                func_80055024_main(group, i, D_8010DF8C_slot_synch[10], 0);
+                HuSprColorAlphaSet(group, i, 0, 0, 0xFF, 0xA0);
+                HuSprResSet(group, i, D_8010DF8C_slot_synch[10], 0);
                 break;
         }
-        func_800550F4_main(group, i, 0);
-        func_80054FF8_main(group, i, 0);
+        HuSprAnmModeSet(group, i, 0);
+        HuSprImageSet(group, i, 0);
         HuSprAttrSet(group, i, 0x1000);
         HuSprPriSet(group, i, i - 16);
     }
@@ -2010,8 +2010,8 @@ void func_8010A7D0_slot_synch(void) {
         if (digits[1] >= 10) {
             digits[1] = 9;
         }
-        func_80054FF8_main(counter->group, 0, (s16)digits[0]);
-        func_80054FF8_main(counter->group, 1, (s16)digits[1]);
+        HuSprImageSet(counter->group, 0, (s16)digits[0]);
+        HuSprImageSet(counter->group, 1, (s16)digits[1]);
         if (counter->value != counter->unk_0C && counter->timer == 0) {
             counter->timer = 15;
             counter->value = (counter->value < counter->unk_0C) ? counter->value + 1 : counter->value - 1;
@@ -2024,8 +2024,8 @@ void func_8010A7D0_slot_synch(void) {
             }
         }
         scale = sindf(counter->timer / 15.0f * 180.0f) * 0.5f + 1.0f;
-        func_80054904_main(counter->group, 0, counter->x + counter->offsets[0] * scale, counter->y);
-        func_80054904_main(counter->group, 1, counter->x + counter->offsets[1] * scale, counter->y);
+        HuSprPosSet(counter->group, 0, counter->x + counter->offsets[0] * scale, counter->y);
+        HuSprPosSet(counter->group, 1, counter->x + counter->offsets[1] * scale, counter->y);
         HuSprScaleSet(counter->group, 0, scale, scale);
         HuSprScaleSet(counter->group, 1, scale, scale);
         if (counter->timer != 0) {
@@ -2059,7 +2059,7 @@ void func_8010AAB8_slot_synch(void) {
 
     sprite = func_8010A2C4_slot_synch(11);
     D_8010DF8C_slot_synch[1] = sprite;
-    spr = func_80055194_main(sprite);
+    spr = HuSprResGet(sprite);
     D_8010DF94_slot_synch = omAddObj(30, 0, 0, -1, func_8010AC14_slot_synch);
     D_8010DF98_slot_synch = spark = HuMemAllocTag(0x1A0, 31000);
     for (i = 0; i < 8; i++, spark++) {
@@ -2074,7 +2074,7 @@ void func_8010AAB8_slot_synch(void) {
         spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
         spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
-        func_8001C258_main(spark->model, 4, 4);
+        Hu3DModelAttrChange(spark->model, 4, 4);
         hmf = &HmfModelData[spark->model];
         hmf->unk40 = 0.0f;
     }
@@ -2088,7 +2088,7 @@ void func_8010AC14_slot_synch(omObjData *obj) {
     HmfModel *hmf;
     s32 i;
 
-    spr = func_80055194_main(D_8010DF8C_slot_synch[1]);
+    spr = HuSprResGet(D_8010DF8C_slot_synch[1]);
     spark = D_8010DF98_slot_synch;
     for (i = 0; i < 8; i++, spark++) {
         if (spark->active == 0) {
@@ -2143,7 +2143,7 @@ s32 func_8010AD68_slot_synch(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *co
     HmfModel *model;
     s32 i;
 
-    spr = func_80055194_main(D_8010DF8C_slot_synch[1]);
+    spr = HuSprResGet(D_8010DF8C_slot_synch[1]);
     for (i = 0, fx = D_8010DF98_slot_synch; i < 8; i++, fx++) {
         if (fx->active != 0) {
             continue;
@@ -2175,7 +2175,7 @@ s32 func_8010AD68_slot_synch(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *co
         fx->speed = speed;
         fx->frame = 0.0f;
         func_8010D2AC_slot_synch(fx->model, spr, 0, (RGBA *)&fx->color);
-        func_8001C258_main(fx->model, 4, 0);
+        Hu3DModelAttrChange(fx->model, 4, 0);
         model->unk40 = 0.0f;
         model->pos.x = fx->pos.x;
         model->pos.y = fx->pos.y;
@@ -2588,7 +2588,7 @@ u32 func_8010C428_slot_synch(omObjData *obj) {
 }
 
 s16 func_8010C47C_slot_synch(s32 id) {
-    s16 result = func_8001F1FC_main(DataRead(id), 0x18);
+    s16 result = Hu3DMotionCreate(DataRead(id), 0x18);
 
     if (result >= 0) {
         return result;
@@ -2608,7 +2608,7 @@ s32 func_8010C4C0_slot_synch(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     s32 var_s1;
 
     temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = func_8001A894_main(0x8C1, temp_v0_0, 4);
+    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
@@ -2712,7 +2712,7 @@ s32 func_8010D0A8_slot_synch(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA *arg
     s32 id;
     s32 i;
 
-    id = func_8001A894_main(model->unk18, NULL, 4);
+    id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);

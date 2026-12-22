@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Fixed-point rotation matrix about the Y axis
-void func_8008A330_main(Mtx *m, f32 angle) {
+void HuMtxRotY(Mtx *m, f32 angle) {
     f32 sc[2];
     s32 e[2];
     s32 c, s;

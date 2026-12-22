@@ -49,9 +49,9 @@ typedef struct MotionLinkWork {
     /* 0x0A */ u8 unk_0A;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
-void func_80033910_main(HmfData *);
-void func_80033970_main(HmfData *);
-extern MotionLinkWork *D_800D1714_main;
+void HmfAnimHide(HmfData *);
+void HmfAnimShow(HmfData *);
+extern MotionLinkWork *HmfAnimTbl;
 extern u8 D_801092F8_mgresultduel;
 void func_80107B04_mgresultduel(s32);
 void func_80107CA4_mgresultduel(omObjData *);
@@ -60,7 +60,7 @@ void func_80107244_mgresultduel();
 void func_80106B70_mgresultduel();
 void func_80107178_mgresultduel();
 void func_80107654_mgresultduel();
-void func_8001C624_main(s16, s16, s16, s16, s16);
+void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 extern s32 D_800A178C_main[][6];
 extern s8 D_80109310_mgresultduel[];
 extern UnkOmData D_80109340_mgresultduel;
@@ -78,10 +78,10 @@ typedef struct MrdAnimBank {
     /* 0x14 */ char unk14[4];
 } MrdAnimBank; // sizeof 0x18
 
-extern MrdAnimBank *D_800D408C_main;
+extern MrdAnimBank *HuAnimDataTbl;
 extern s32 D_80108E98_mgresultduel;
 extern s8 D_80108E9C_mgresultduel;
-void func_80014714_main(s16, s32);
+void HmfSprFrameSet(s16, s32);
 void func_80106560_mgresultduel(void);
 void func_80107AF4_mgresultduel(void);
 void func_8010751C_mgresultduel(s8);
@@ -93,19 +93,19 @@ void func_80106930_mgresultduel(void) {
     obj = omAddObj(0x14, 5, 8, -1, NULL);
     D_80109340_mgresultduel.unk_00 = obj;
     chr = GwPlayer[D_80109310_mgresultduel[0]].chr;
-    obj->model[1] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
-    func_8001C814_main(obj->model[1], 2, 2);
+    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], -460.0f, 0.0f, 2300.0f);
-    obj->model[2] = func_8000B108_main(9, 0x2B9);
+    obj->model[2] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[2], -460.0f, -5.0f, 2300.0f);
     Hu3DModelScaleSet(obj->model[2], 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x36));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x25));
-    func_8001C5B4_main(obj->model[1], obj->motion[0]);
-    func_8001C814_main(obj->model[1], 2, 2);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 0x36));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0x25));
+    Hu3DMotionCopy(obj->model[1], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -122,22 +122,22 @@ void func_80106B68_mgresultduel(void) {
 }
 
 void func_80106B70_mgresultduel(omObjData *obj) {
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
     D_80109344_mgresultduel = func_80106B68_mgresultduel;
 }
 
 void func_80106BD8_mgresultduel(omObjData *obj) {
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
     D_80109344_mgresultduel = func_80107654_mgresultduel;
 }
 
 void func_80106C3C_mgresultduel(omObjData *obj) {
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
     D_80109344_mgresultduel = func_80106B68_mgresultduel;
 }
 
 void func_80106CA0_mgresultduel(omObjData *obj) {
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
     D_80109344_mgresultduel = func_80107654_mgresultduel;
 }
 
@@ -153,8 +153,8 @@ void func_80106D0C_mgresultduel(omObjData *obj) {
     f32 r;
 
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
-    func_8001C5B4_main(obj->model[1], obj->motion[1]);
-    func_8001C814_main(obj->model[1], 2, 2);
+    Hu3DMotionCopy(obj->model[1], obj->motion[1]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     for (x = 0.0f; x < 240.0f; x += 16.0f) {
         Hu3DModelPosSet(obj->model[1], x + -460.0f, 0.0f, 2300.0f);
         Hu3DModelPosSet(obj->model[2], x + -460.0f, -5.0f, 2300.0f);
@@ -167,7 +167,7 @@ void func_80106D0C_mgresultduel(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
     D_80109344_mgresultduel = func_80106B68_mgresultduel;
     if (D_80109318_mgresultduel != 2) {
         func_80108E04_mgresultduel();
@@ -189,19 +189,19 @@ void func_80106F38_mgresultduel(void) {
     obj = omAddObj(0x14, 5, 8, -1, NULL);
     D_8010932C_mgresultduel.unk_00 = obj;
     chr = GwPlayer[D_80109311_mgresultduel].chr;
-    obj->model[1] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
-    func_8001C814_main(obj->model[1], 2, 2);
+    obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], 460.0f, 0.0f, 2300.0f);
-    obj->model[2] = func_8000B108_main(9, 0x2B9);
+    obj->model[2] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[2], 460.0f, -5.0f, 2300.0f);
     Hu3DModelScaleSet(obj->model[2], 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x36));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x25));
-    func_8001C5B4_main(obj->model[1], obj->motion[0]);
-    func_8001C814_main(obj->model[1], 2, 2);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 0x36));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0x25));
+    Hu3DMotionCopy(obj->model[1], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -218,17 +218,17 @@ void func_80107170_mgresultduel(void) {
 }
 
 void func_80107178_mgresultduel(omObjData *obj) {
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
     D_80109330_mgresultduel = func_80107170_mgresultduel;
 }
 
 void func_801071E0_mgresultduel(omObjData *obj) {
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
     D_80109330_mgresultduel = func_80107654_mgresultduel;
 }
 
 void func_80107244_mgresultduel(omObjData *obj) {
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
     D_80109330_mgresultduel = func_80107170_mgresultduel;
 }
 
@@ -237,8 +237,8 @@ void func_801072A8_mgresultduel(omObjData *obj) {
     f32 r;
 
     Hu3DModelRotSet(obj->model[1], 0.0f, -90.0f, 0.0f);
-    func_8001C5B4_main(obj->model[1], obj->motion[1]);
-    func_8001C814_main(obj->model[1], 2, 2);
+    Hu3DMotionCopy(obj->model[1], obj->motion[1]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     for (x = 0.0f; x < 240.0f; x += 16.0f) {
         Hu3DModelPosSet(obj->model[1], 460.0f - x, 0.0f, 2300.0f);
         Hu3DModelPosSet(obj->model[2], 460.0f - x, -5.0f, 2300.0f);
@@ -251,7 +251,7 @@ void func_801072A8_mgresultduel(omObjData *obj) {
         HuPrcVSleep();
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
     D_80109330_mgresultduel = func_80107170_mgresultduel;
 }
 
@@ -271,18 +271,18 @@ void func_801074DC_mgresultduel(s8 arg0) {
     }
 }
 
-void func_8004AE00_main(s16, s32);
+void HuAudFXPanSet(s16, s32);
 
 void func_8010751C_mgresultduel(s8 who) {
     HuPrcSleep(2);
     if (who == -1) {
-        func_8004AE00_main(func_8004ACE0_main(0x28F, D_80109310_mgresultduel[0]), 0x20);
-        func_8004AE00_main(func_8004ACE0_main(0x26B, D_80109310_mgresultduel[1]), 0x60);
+        HuAudFXPanSet(CharFXPlayPlayer(0x28F, D_80109310_mgresultduel[0]), 0x20);
+        HuAudFXPanSet(CharFXPlayPlayer(0x26B, D_80109310_mgresultduel[1]), 0x60);
         D_80109344_mgresultduel = func_80106BD8_mgresultduel;
         D_80109330_mgresultduel = func_80107244_mgresultduel;
     } else {
-        func_8004AE00_main(func_8004ACE0_main(0x26B, D_80109310_mgresultduel[0]), 0x20);
-        func_8004AE00_main(func_8004ACE0_main(0x28F, D_80109310_mgresultduel[1]), 0x60);
+        HuAudFXPanSet(CharFXPlayPlayer(0x26B, D_80109310_mgresultduel[0]), 0x20);
+        HuAudFXPanSet(CharFXPlayPlayer(0x28F, D_80109310_mgresultduel[1]), 0x60);
         D_80109344_mgresultduel = func_80106C3C_mgresultduel;
         D_80109330_mgresultduel = func_801071E0_mgresultduel;
     }
@@ -338,8 +338,8 @@ extern u16 D_80108F32_mgresultduel;
 extern MrdCoin D_80108F38_mgresultduel[];
 extern MrdCoin D_80109118_mgresultduel[];
 extern omObjData *D_8010931C_mgresultduel;
-s16 func_80014618_main(s16, s32);
-void func_8001C2FC_main(s16, s32, s32);
+s16 HmfSprModelLink(s16, s32);
+void Hu3DModelObjAllAttrChange(s16, s32, s32);
 void func_80107AF4_mgresultduel(void);
 void func_80107AFC_mgresultduel(void);
 
@@ -353,30 +353,30 @@ void func_80107710_mgresultduel(void) {
     data = DataRead(0x210026);
     D_80108F30_mgresultduel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    func_8001C2FC_main(D_800CBB60_main[D_80108F30_mgresultduel].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[D_80108F30_mgresultduel].model, 0x70000000, 0x70000000);
     for (i = 0; i < 20; i++) {
         D_80108F38_mgresultduel[i].active = 0;
-        D_80108F38_mgresultduel[i].spr = func_80014618_main(D_80108F30_mgresultduel, 8);
+        D_80108F38_mgresultduel[i].spr = HmfSprModelLink(D_80108F30_mgresultduel, 8);
         D_80108F38_mgresultduel[i].timer = 0;
         obj->model[i + 1] = D_800CBB60_main[D_80108F38_mgresultduel[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
-        func_8001C8A8_main(obj->model[i + 1], 1);
-        func_8001C92C_main(obj->model[i + 1], 2.0f);
+        Hu3DModelCameraSet(obj->model[i + 1], 1);
+        Hu3DMotionSpeedSet(obj->model[i + 1], 2.0f);
         Hu3DModelScaleSet(D_800CBB60_main[i + 1].model, 1.5f, 1.5f, 1.5f);
     }
     data = DataRead(0xC);
     D_80108F32_mgresultduel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    func_8001C2FC_main(D_800CBB60_main[D_80108F32_mgresultduel].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[D_80108F32_mgresultduel].model, 0x70000000, 0x70000000);
     Hu3DModelScaleSet(D_800CBB60_main[D_80108F32_mgresultduel].model, 1.0f, 1.0f, 1.0f);
     for (i = 0; i < 20; i++) {
         D_80109118_mgresultduel[i].active = 0;
-        D_80109118_mgresultduel[i].spr = func_80014618_main(D_80108F32_mgresultduel, 8);
+        D_80109118_mgresultduel[i].spr = HmfSprModelLink(D_80108F32_mgresultduel, 8);
         D_80109118_mgresultduel[i].timer = 0;
         obj->model[i + 21] = D_800CBB60_main[D_80109118_mgresultduel[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 21], 0.0f, 400.0f, 0.0f);
-        func_8001C8A8_main(obj->model[i + 21], 1);
-        func_8001C92C_main(obj->model[i + 21], 1.0f);
+        Hu3DModelCameraSet(obj->model[i + 21], 1);
+        Hu3DMotionSpeedSet(obj->model[i + 21], 1.0f);
         Hu3DModelScaleSet(D_800CBB60_main[i + 21].model, 3.0f, 3.0f, 3.0f);
     }
     obj->trans.x = 0.0f;
@@ -429,7 +429,7 @@ void func_80107B04_mgresultduel(s32 n) {
         D_80108F38_mgresultduel[i].timer = 0;
         D_80108F38_mgresultduel[i].unk8 = D_80108F38_mgresultduel[i].unkC = D_80108F38_mgresultduel[i].unk10 = 0.0f;
         D_80108F38_mgresultduel[i].vel = -10.0f;
-        func_8001C258_main(obj->model[i + 1], 4, 4);
+        Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
     }
 }
@@ -458,9 +458,9 @@ void func_80107CA4_mgresultduel(omObjData *obj) {
         for (i = 0; i < 20; i++) {
             if (D_80108F38_mgresultduel[i].active != 1 && D_80108E80_mgresultduel % D_80108E94_mgresultduel == 0) {
                 spr = &D_800CBB60_main[D_80108F38_mgresultduel[i].spr];
-                bank = &D_800D408C_main[spr->unk2];
+                bank = &HuAnimDataTbl[spr->unk2];
                 anim = &bank->anims[spr->unk6];
-                func_8001C258_main(obj->model[i + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 if (D_80108E84_mgresultduel >= 20) {
                     max = (rand8() & 1) + 1;
                 } else {
@@ -495,14 +495,14 @@ void func_80107CA4_mgresultduel(omObjData *obj) {
                 D_80108E8C_mgresultduel++;
                 D_80108F38_mgresultduel[i].active = 0;
                 mdl = obj->model[i + 1];
-                func_8001C258_main(mdl, 4, 4);
+                Hu3DModelAttrChange(mdl, 4, 4);
                 mdl = obj->model[i + 21];
-                func_8001C258_main(mdl, 4, 0);
+                Hu3DModelAttrChange(mdl, 4, 0);
                 mdl = obj->model[i + 21];
                 Hu3DModelPosSet(mdl, x * (s8)D_801092F8_mgresultduel, y + 170.0f, z + 2300.0f);
                 mdl = obj->model[i + 21];
-                func_8001C6A8_main(mdl, 0.0f);
-                func_80014714_main(D_80109118_mgresultduel[i].spr, 0);
+                Hu3DMotionTimeSet(mdl, 0.0f);
+                HmfSprFrameSet(D_80109118_mgresultduel[i].spr, 0);
                 HuAudFXPlay(9);
                 if (D_80108E98_mgresultduel == 0) {
                     if (D_80109318_mgresultduel == -1) {
@@ -576,8 +576,8 @@ extern UnkOmData D_80109324_mgresultduel;
 extern s32 D_80109300_mgresultduel[3];
 extern s16 D_8010930C_mgresultduel;
 extern s16 D_80109302_mgresultduel;
-void func_80032FC0_main(s16, s32, s32);
-s16 func_800329B4_main(void *);
+void HmfAnimFlagSet(s16, s32, s32);
+s16 HuAnimDataRead(void *);
 void func_80108818_mgresultduel(void);
 void func_80108D28_mgresultduel(void);
 void func_80108D30_mgresultduel(s16 model, s16 index, s16 motion);
@@ -588,34 +588,34 @@ void func_801084B0_mgresultduel(void) {
 
     obj = omAddObj(20, 5, 6, -1, NULL);
     D_80109324_mgresultduel.unk_00 = obj;
-    obj->model[1] = func_8000B108_main(0xA0075, 0x2A9);
-    func_8001C814_main(obj->model[1], 2, 2);
+    obj->model[1] = ModelRead3(0xA0075, 0x2A9);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     data = DataRead(0xA007E);
     D_80109300_mgresultduel[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
     HuMemMemoryFreePerm(data);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80032FC0_main(D_80109302_mgresultduel, 1, 0);
-    func_80032FF8_main(D_80109302_mgresultduel, 0);
-    D_8010930C_mgresultduel = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_80109302_mgresultduel, 0, "c204n_0_DEF");
-    D_80109300_mgresultduel[0] = D_800D1714_main[D_80109300_mgresultduel[0]].unk_00;
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HmfAnimFlagSet(D_80109302_mgresultduel, 1, 0);
+    HmfAnimBankSet(D_80109302_mgresultduel, 0);
+    D_8010930C_mgresultduel = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80109302_mgresultduel, 0, "c204n_0_DEF");
+    D_80109300_mgresultduel[0] = HmfAnimTbl[D_80109300_mgresultduel[0]].unk_00;
     data = DataRead(0xA0081);
-    D_80109300_mgresultduel[1] = func_800329B4_main(data);
+    D_80109300_mgresultduel[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0084);
-    D_80109300_mgresultduel[2] = func_800329B4_main(data);
+    D_80109300_mgresultduel[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     func_80108D30_mgresultduel(obj->model[1], D_8010930C_mgresultduel, D_80109302_mgresultduel);
-    obj->model[2] = func_8000B108_main(9, 0x2B9);
+    obj->model[2] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[2], 0.0f, -5.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[2], 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0xA0076);
-    func_8000B460_main(obj, 1, 0xA0077);
-    func_8000B460_main(obj, 2, 0xA0078);
-    func_8000B460_main(obj, 3, 0xA007A);
-    func_8000B460_main(obj, 4, 0xA007B);
-    func_8001C5B4_main(obj->model[1], obj->motion[0]);
-    func_8001C814_main(obj->model[1], 2, 2);
+    MotionRead(obj, 0, 0xA0076);
+    MotionRead(obj, 1, 0xA0077);
+    MotionRead(obj, 2, 0xA0078);
+    MotionRead(obj, 3, 0xA007A);
+    MotionRead(obj, 4, 0xA007B);
+    Hu3DMotionCopy(obj->model[1], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -637,7 +637,7 @@ extern const f32 D_80108ED4_mgresultduel[5][3];
 extern const f32 D_80108F10_mgresultduel[];
 extern const f32 D_80108F18_mgresultduel[];
 extern s16 D_80109306_mgresultduel;
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 void func_8010654C_mgresultduel(void);
 
 void func_80108820_mgresultduel(omObjData *obj) {
@@ -667,7 +667,7 @@ void func_80108820_mgresultduel(omObjData *obj) {
             for (j = 0; j < 4; j++) {
                 pts[j] = D_80108ED4_mgresultduel[j + seg][i];
             }
-            pos[i] = func_80018ACC_main(pts, &D_80108F10_mgresultduel[seg], t);
+            pos[i] = HuCurveInterp(pts, &D_80108F10_mgresultduel[seg], t);
         }
         t += 1.0f;
         if (D_80108F18_mgresultduel[seg] <= t) {
@@ -686,7 +686,7 @@ void func_80108820_mgresultduel(omObjData *obj) {
     Hu3DModelPosSet(obj->model[2], x, -0.5f, z);
     func_80108D30_mgresultduel(obj->model[1], D_8010930C_mgresultduel, D_80109306_mgresultduel);
     HuPrcSleep(12);
-    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
     for (i = 0; i < 6; i++) {
         d = sindf(i * 15.0f) * 120.0f;
         Hu3DModelPosSet(obj->model[1], x, pos[1] - d, z);
@@ -697,7 +697,7 @@ void func_80108820_mgresultduel(omObjData *obj) {
         HuPrcVSleep();
     }
     HuPrcSleep(2);
-    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
     for (i = 0; i < 12; i++) {
         d = cosdf(i * 7.5f) * 120.0f;
         Hu3DModelPosSet(obj->model[1], x, pos[1] - d, z);
@@ -724,10 +724,10 @@ void func_80108D30_mgresultduel(s16 model, s16 index, s16 motion) {
 
     if (index >= 0) {
         if (motion == -1) {
-            func_80033910_main(HmfModelData[model].hmf);
+            HmfAnimHide(HmfModelData[model].hmf);
         } else {
-            func_80033970_main(HmfModelData[model].hmf);
-            work = &D_800D1714_main[index];
+            HmfAnimShow(HmfModelData[model].hmf);
+            work = &HmfAnimTbl[index];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;

@@ -137,7 +137,7 @@ void EventBroadcast(s32 event) {
 }
 
 extern void HuProfRecordAwaitRsp(void);
-extern void func_8007EC00_main(void);
+extern void osAfterPreNMI(void);
 extern void PRENMICallbackVibrator();
 
 void EventHandler(void) {
@@ -153,7 +153,7 @@ void EventHandler(void) {
                 if (D_800CCF2C_main != 0) {
                     D_800CE210_main++;
                     if (D_800CE210_main >= 10 / D_800CE2C8_main) {
-                        func_8007EC00_main();
+                        osAfterPreNMI();
                     }
                 }
                 break;
@@ -216,9 +216,9 @@ void ScExecuteAudio(void) {
     }
 }
 
-extern s16 func_8004D710_main(s32, s32, s32);
-extern void func_8004D788_main(s16);
-extern void func_8004D888_main(void);
+extern s16 HuProfIntSampleStart(s32, s32, s32);
+extern void HuProfIntSampleEnd(s16);
+extern void HuProfDraw(void);
 
 void ScExecuteGraphics(void) {
     ScTask *task = NULL;
@@ -241,19 +241,19 @@ void ScExecuteGraphics(void) {
         osSpTaskLoad(&task->list);
         osSpTaskStartGo(&task->list);
         osSetIntMask(mask);
-        id1 = func_8004D710_main(0, 0, 0xFF);
-        id2 = func_8004D710_main(0, 0xFF, 0);
+        id1 = HuProfIntSampleStart(0, 0, 0xFF);
+        id2 = HuProfIntSampleStart(0, 0xFF, 0);
         osRecvMesg(&D_800BBB00_main, (OSMesg *)&D_800BCC88_main, OS_MESG_BLOCK);
-        func_8004D788_main(id1);
+        HuProfIntSampleEnd(id1);
         mask = osSetIntMask(OS_IM_NONE);
         D_800BCC84_main = NULL;
         D_800BCC88_main = 0;
         osSetIntMask(mask);
         osRecvMesg(&D_800BBB38_main, NULL, OS_MESG_BLOCK);
-        func_8004D788_main(id2);
+        HuProfIntSampleEnd(id2);
         osSendMesg(task->msgQ, task->msg, OS_MESG_BLOCK);
         if ((s32)task->msg & 1) {
-            func_8004D888_main();
+            HuProfDraw();
         }
     }
 }

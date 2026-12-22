@@ -23,10 +23,10 @@
 // mushroom.
 //
 // Shared functions without names that this board uses a lot:
-// - func_800E210C_shared_board opens a button help window
-// - func_800D771C_shared_board and func_800D7790_shared_board add map icons
-// - func_80055024_main and the calls around it set up and move sprites
-// - func_8005E1D8_main waits for a choice in a text window
+// - MBHelpWinCreate opens a button help window
+// - MBMapFullIconObjAdd and MBMapFullIconPosAdd add map icons
+// - HuSprResSet and the calls around it set up and move sprites
+// - HuWinChoiceWait waits for a choice in a text window
 // - func_800EF0D8_shared_board picks a player for a computer or a random choice (unconfirmed)
 
 #include "common.h"

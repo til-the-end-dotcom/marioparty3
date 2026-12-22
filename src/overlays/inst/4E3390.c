@@ -49,8 +49,8 @@ extern s32 D_8010D58C_inst[];
 extern const s32 D_8010D9C8_inst[];
 extern const s32 D_8010D9E8_inst[];
 void func_8010B040_inst(void);
-u16 func_8000B0D4_main(s32, s32);
-void func_80017358_main(s16, s32, s16, s32);
+u16 ModelRead2(s32, s32);
+void Hu3DModelObjReplace(s16, s32, s16, s32);
 void func_8010A750_inst(omObjData *);
 
 void func_8010A1D0_inst(void) {
@@ -64,19 +64,19 @@ void func_8010A1D0_inst(void) {
     func_8010B040_inst();
     count = D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < *count; i++) {
-        obj->model[i + 1] = func_8000B0D4_main(D_8010D57C_inst[D_8010D554_inst[i]], 0x1AB9);
+        obj->model[i + 1] = ModelRead2(D_8010D57C_inst[D_8010D554_inst[i]], 0x1AB9);
     }
-    obj->model[5] = func_8000B0D4_main(0x170036, 0x16B9);
+    obj->model[5] = ModelRead2(0x170036, 0x16B9);
     for (i = 1; i < *count; i++) {
         obj->model[i + 5] = Hu3DModelLink(obj->model[5]);
     }
     for (i = 0; i < *count; i++) {
         player = D_8010D400_inst[i];
-        D_8010DC98_inst[i] = func_8000B0D4_main(D_8010D9C8_inst[GwPlayer[player].chr], 0x1AB9);
-        func_80017358_main(D_8010DC98_inst[i], D_8010D55C_inst[GwPlayer[player].chr], obj->model[i + 1], D_8010D58C_inst[D_8010D554_inst[i]]);
-        func_8001C258_main(D_8010DC98_inst[i], 4, 4);
-        func_8001C6A8_main(obj->model[i + 1], 0.0f);
-        func_8001C814_main(obj->model[i + 1], 2, 0);
+        D_8010DC98_inst[i] = ModelRead2(D_8010D9C8_inst[GwPlayer[player].chr], 0x1AB9);
+        Hu3DModelObjReplace(D_8010DC98_inst[i], D_8010D55C_inst[GwPlayer[player].chr], obj->model[i + 1], D_8010D58C_inst[D_8010D554_inst[i]]);
+        Hu3DModelAttrChange(D_8010DC98_inst[i], 4, 4);
+        Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
+        Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
     }
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
@@ -84,19 +84,19 @@ void func_8010A1D0_inst(void) {
     for (i = 0; i < *count; i++) {
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 0.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i + 1], 0.5f, 0.5f, 0.5f);
-        func_8001C258_main(obj->model[i + 1], 4, 0);
-        func_8001C814_main(obj->model[i + 1], 1, 1);
+        Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
+        Hu3DMotionAttrChange(obj->model[i + 1], 1, 1);
         Hu3DModelPosSet(obj->model[i + 5], 0.0f, 0.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i + 5], 0.5f, 0.5f, 0.5f);
-        func_8001C258_main(obj->model[i + 5], 4, 4);
-        func_8001C814_main(obj->model[i + 5], 1, 1);
+        Hu3DModelAttrChange(obj->model[i + 5], 4, 4);
+        Hu3DMotionAttrChange(obj->model[i + 5], 1, 1);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].b;
     for (i = 0; i < *count; i++) {
-        obj->model[i + 10] = func_8000B0D4_main(D_8010D9E8_inst[D_8010D40C_inst[i]], 0x1AB9);
+        obj->model[i + 10] = ModelRead2(D_8010D9E8_inst[D_8010D40C_inst[i]], 0x1AB9);
     }
     if (*count > 0) {
-        obj->model[15] = func_8000B0D4_main(0x170037, 0x16B9);
+        obj->model[15] = ModelRead2(0x170037, 0x16B9);
         for (i = 1; i < *count; i++) {
             obj->model[i + 15] = Hu3DModelLink(obj->model[15]);
         }
@@ -104,12 +104,12 @@ void func_8010A1D0_inst(void) {
     for (i = 0; i < *count; i++) {
         Hu3DModelPosSet(obj->model[i + 10], 0.0f, 0.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i + 10], 0.5f, 0.5f, 0.5f);
-        func_8001C258_main(obj->model[i + 10], 4, 0);
-        func_8001C814_main(obj->model[i + 10], 1, 1);
+        Hu3DModelAttrChange(obj->model[i + 10], 4, 0);
+        Hu3DMotionAttrChange(obj->model[i + 10], 1, 1);
         Hu3DModelPosSet(obj->model[i + 15], 0.0f, 0.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i + 15], 0.5f, 0.5f, 0.5f);
-        func_8001C258_main(obj->model[i + 15], 4, 4);
-        func_8001C814_main(obj->model[i + 15], 1, 1);
+        Hu3DModelAttrChange(obj->model[i + 15], 4, 4);
+        Hu3DMotionAttrChange(obj->model[i + 15], 1, 1);
     }
     D_8010DC94_inst = (void *)func_8010A750_inst;
     while (TRUE) {
@@ -126,7 +126,7 @@ typedef struct InstNameList {
 extern s32 D_8010D558_inst;
 extern f32 D_8010DC50_inst[16];
 extern omObjData *D_8010DDD8_inst;
-void func_80016B00_main(s16, s16, char *, f32 *);
+void Hu3DMotionObjMtxGet(s16, s16, char *, f32 *);
 s32 func_80107E20_inst(void);
 void func_8010AC04_inst(void);
 void func_8010B038_inst(void);
@@ -143,28 +143,28 @@ void func_8010A750_inst(omObjData *obj) {
     list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < list->count; i++) {
         model = &HmfModelData[obj->model[i + 1]];
-        func_80016B00_main(scene->model[0], frame, list->names[i], model->mtx);
+        Hu3DMotionObjMtxGet(scene->model[0], frame, list->names[i], model->mtx);
     }
     list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].b;
     for (i = 0; i < list->count; i++) {
         model = &HmfModelData[obj->model[i + 10]];
-        func_80016B00_main(scene->model[0], frame, list->names[i], model->mtx);
+        Hu3DMotionObjMtxGet(scene->model[0], frame, list->names[i], model->mtx);
     }
     if (func_80107E20_inst() == 1) {
         list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].a;
         for (i = 0; i < list->count; i++) {
-            func_8001C6A8_main(obj->model[i + 1], 0.0f);
-            func_8001C814_main(obj->model[i + 1], 1, 0);
+            Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
+            Hu3DMotionAttrChange(obj->model[i + 1], 1, 0);
             HmfModelData[obj->model[i + 1]].rot.x = 0.0f;
-            func_80016B00_main(scene->model[0], last, list->names[i], D_8010DC50_inst);
+            Hu3DMotionObjMtxGet(scene->model[0], last, list->names[i], D_8010DC50_inst);
             Hu3DModelPosSet(obj->model[i + 5], D_8010DC50_inst[12] * 0.5f, D_8010DC50_inst[13] * 0.5f, D_8010DC50_inst[14] * 0.5f);
         }
         list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].b;
         for (i = 0; i < list->count; i++) {
-            func_8001C6A8_main(obj->model[i + 10], 0.0f);
-            func_8001C814_main(obj->model[i + 10], 1, 0);
+            Hu3DMotionTimeSet(obj->model[i + 10], 0.0f);
+            Hu3DMotionAttrChange(obj->model[i + 10], 1, 0);
             HmfModelData[obj->model[i + 10]].rot.x = 0.0f;
-            func_80016B00_main(scene->model[0], last, list->names[i], D_8010DC50_inst);
+            Hu3DMotionObjMtxGet(scene->model[0], last, list->names[i], D_8010DC50_inst);
             Hu3DModelPosSet(obj->model[i + 15], D_8010DC50_inst[12] * 0.5f, D_8010DC50_inst[13] * 0.5f, D_8010DC50_inst[14] * 0.5f);
         }
         if (D_8010D558_inst == 0) {
@@ -193,15 +193,15 @@ void func_8010AC30_inst(omObjData *obj) {
 
     count = D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < *count; i++) {
-        func_8001C258_main(obj->model[i + 5], 4, 0);
-        func_8001C6A8_main(obj->model[i + 5], 0);
-        func_8001C814_main(obj->model[i + 5], 1, 0);
+        Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
+        Hu3DMotionTimeSet(obj->model[i + 5], 0);
+        Hu3DMotionAttrChange(obj->model[i + 5], 1, 0);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].b;
     for (i = 0; i < *count; i++) {
-        func_8001C258_main(obj->model[i + 15], 4, 0);
-        func_8001C6A8_main(obj->model[i + 15], 0);
-        func_8001C814_main(obj->model[i + 15], 1, 0);
+        Hu3DModelAttrChange(obj->model[i + 15], 4, 0);
+        Hu3DMotionTimeSet(obj->model[i + 15], 0);
+        Hu3DMotionAttrChange(obj->model[i + 15], 1, 0);
     }
     D_8010DC94_inst = (void *)func_8010AD78_inst;
 }
@@ -209,9 +209,9 @@ void func_8010AC30_inst(omObjData *obj) {
 void func_8010B038_inst(void);
 extern f32 D_8010D414_inst;
 extern s32 D_8010D59C_inst;
-void func_8008A120_main(f32 *, f32);
-void func_8002367C_main(f32 *, f32 *);
-void func_80018044_main(f32 *, f32 *, f32 *);
+void HuMtxRotXF(f32 *, f32);
+void Hu3DMtxCopy(f32 *, f32 *);
+void Hu3DMtxCat(f32 *, f32 *, f32 *);
 
 void func_8010AD78_inst(omObjData *obj) {
     f32 rot[16];
@@ -223,15 +223,15 @@ void func_8010AD78_inst(omObjData *obj) {
     len = D_800CCF58_main[HmfModelData[obj->model[5]].unk02].unk02 - 20.0f;
     count = D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < *count; i++) {
-        func_8008A120_main(rot, 1.0f / len * D_8010D414_inst);
-        func_8002367C_main(tmp, HmfModelData[obj->model[i + 1]].mtx);
-        func_80018044_main(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
+        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 1]].mtx);
+        Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].b;
     for (i = 0; i < *count; i++) {
-        func_8008A120_main(rot, 1.0f / len * D_8010D414_inst);
-        func_8002367C_main(tmp, HmfModelData[obj->model[i + 10]].mtx);
-        func_80018044_main(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
+        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 10]].mtx);
+        Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
     }
     D_8010D59C_inst++;
     if (len <= D_8010D59C_inst) {
@@ -336,15 +336,15 @@ void func_8010B124_inst(void) {
     D_8010D558_inst = 1;
     count = D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < *count; i++) {
-        func_8001C814_main(obj->model[i + 5], 1, 0);
-        func_8001C814_main(obj->model[i + 5], 4, 4);
-        func_8001C258_main(obj->model[i + 5], 4, 0);
+        Hu3DMotionAttrChange(obj->model[i + 5], 1, 0);
+        Hu3DMotionAttrChange(obj->model[i + 5], 4, 4);
+        Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].b;
     for (i = 0; i < *count; i++) {
-        func_8001C814_main(obj->model[i + 15], 1, 0);
-        func_8001C814_main(obj->model[i + 15], 4, 4);
-        func_8001C258_main(obj->model[i + 15], 4, 0);
+        Hu3DMotionAttrChange(obj->model[i + 15], 1, 0);
+        Hu3DMotionAttrChange(obj->model[i + 15], 4, 4);
+        Hu3DModelAttrChange(obj->model[i + 15], 4, 0);
     }
     D_8010DC94_inst = (void *)func_8010B2A4_inst;
 }
@@ -363,25 +363,25 @@ void func_8010B2A4_inst(omObjData *obj) {
     len = D_800CCF58_main[HmfModelData[obj->model[5]].unk02].unk02 - 20.0f;
     count = D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < *count; i++) {
-        func_8008A120_main(rot, 1.0f / len * D_8010D414_inst);
-        func_8002367C_main(tmp, HmfModelData[obj->model[i + 1]].mtx);
-        func_80018044_main(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
+        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 1]].mtx);
+        Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].b;
     for (i = 0; i < *count; i++) {
-        func_8008A120_main(rot, 1.0f / len * D_8010D414_inst);
-        func_8002367C_main(tmp, HmfModelData[obj->model[i + 10]].mtx);
-        func_80018044_main(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
+        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 10]].mtx);
+        Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
     }
     D_8010D5A0_inst++;
     if (D_8010D5A0_inst == len) {
         count = D_8010D4C0_inst[D_8010D40A_inst].a;
         for (i = 0; i < *count; i++) {
-            func_8001C258_main(obj->model[i + 5], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 5], 4, 4);
         }
         count = D_8010D4C0_inst[D_8010D40A_inst].b;
         for (i = 0; i < *count; i++) {
-            func_8001C258_main(obj->model[i + 15], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 15], 4, 4);
         }
         func_801080FC_inst();
         D_8010DC94_inst = (void *)func_8010A750_inst;
@@ -399,28 +399,28 @@ void func_8010B628_inst(omObjData *obj) {
     len = D_800CCF58_main[HmfModelData[obj->model[5]].unk02].unk02;
     count = D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < *count; i++) {
-        func_8001C258_main(obj->model[i + 5], 4, 0);
-        func_8001C6A8_main(obj->model[i + 5], len);
-        func_8001C814_main(obj->model[i + 5], 1, 0);
+        Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
+        Hu3DMotionTimeSet(obj->model[i + 5], len);
+        Hu3DMotionAttrChange(obj->model[i + 5], 1, 0);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].b;
     len = D_800CCF58_main[HmfModelData[obj->model[15]].unk02].unk02;
     for (i = 0; i < *count; i++) {
-        func_8001C258_main(obj->model[i + 15], 4, 0);
-        func_8001C6A8_main(obj->model[i + 15], len);
-        func_8001C814_main(obj->model[i + 15], 1, 0);
+        Hu3DModelAttrChange(obj->model[i + 15], 4, 0);
+        Hu3DMotionTimeSet(obj->model[i + 15], len);
+        Hu3DMotionAttrChange(obj->model[i + 15], 1, 0);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].a;
     for (i = 0; i < *count; i++) {
-        func_8008A120_main(rot, D_8010D414_inst);
-        func_8002367C_main(tmp, HmfModelData[obj->model[i + 1]].mtx);
-        func_80018044_main(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
+        HuMtxRotXF(rot, D_8010D414_inst);
+        Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 1]].mtx);
+        Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
     }
     count = D_8010D4C0_inst[D_8010D40A_inst].b;
     for (i = 0; i < *count; i++) {
-        func_8008A120_main(rot, D_8010D414_inst);
-        func_8002367C_main(tmp, HmfModelData[obj->model[i + 10]].mtx);
-        func_80018044_main(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
+        HuMtxRotXF(rot, D_8010D414_inst);
+        Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 10]].mtx);
+        Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
     }
     D_8010DC94_inst = (void *)func_8010B038_inst;
 }

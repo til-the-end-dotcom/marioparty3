@@ -1,12 +1,12 @@
 #include "common.h"
 
-u32 func_80077D6C_main(ALCSeq *seq, u32 track);
-u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event);
+u32 __alCSeqReadVarLen(ALCSeq *seq, u32 track);
+u32 alCSeqGetTrackEvent(ALCSeq *seq, u32 track, ALEvent *event);
 
-u8 func_80077CB4_main(ALCSeq *seq, u32 track);
+u8 __getTrackByte(ALCSeq *seq, u32 track);
 
 // libultra alCSeqNew: set up a compressed sequence.
-void func_80077320_main(ALCSeq *seq, u8 *ptr) {
+void alCSeqNew(ALCSeq *seq, u8 *ptr) {
     u32 i;
     u32 tmpOff;
     u32 flagTmp;
@@ -25,7 +25,7 @@ void func_80077320_main(ALCSeq *seq, u8 *ptr) {
             flagTmp = 1 << i;
             seq->validTracks |= flagTmp;
             seq->curLoc[i] = ptr + tmpOff;
-            seq->evtDeltaTicks[i] = func_80077D6C_main(seq, i);
+            seq->evtDeltaTicks[i] = __alCSeqReadVarLen(seq, i);
         } else {
             seq->curLoc[i] = 0;
         }
@@ -34,7 +34,7 @@ void func_80077320_main(ALCSeq *seq, u8 *ptr) {
 }
 
 // libultra alCSeqNextEvent: the earliest event of all tracks.
-void func_8007742C_main(ALCSeq *seq, ALEvent *evt) {
+void alCSeqNextEvent(ALCSeq *seq, ALEvent *evt) {
     u32 i;
     u32 firstTime = 0xFFFFFFFF;
     u32 firstTrack;
@@ -51,18 +51,18 @@ void func_8007742C_main(ALCSeq *seq, ALEvent *evt) {
             }
         }
     }
-    func_800775A0_main(seq, firstTrack, evt);
+    alCSeqGetTrackEvent(seq, firstTrack, evt);
     evt->msg.midi.ticks = firstTime;
     seq->lastTicks += firstTime;
     seq->lastDeltaTicks = firstTime;
     if (evt->type != AL_TRACK_END) {
-        seq->evtDeltaTicks[firstTrack] += func_80077D6C_main(seq, firstTrack);
+        seq->evtDeltaTicks[firstTrack] += __alCSeqReadVarLen(seq, firstTrack);
     }
     seq->deltaFlag = 1;
 }
 
 // libultra __alCSeqNextDelta: ticks until the next event, or 0 if no track is left.
-char func_80077520_main(ALCSeq *seq, s32 *pDeltaTicks) {
+char __alCSeqNextDelta(ALCSeq *seq, s32 *pDeltaTicks) {
     u32 i;
     u32 firstTime = 0xFFFFFFFF;
     u32 lastTicks = seq->lastDeltaTicks;
@@ -86,21 +86,21 @@ char func_80077520_main(ALCSeq *seq, s32 *pDeltaTicks) {
 }
 
 // libultra alCSeqGetTrackEvent: read one event of a track, handling loops.
-u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event) {
+u32 alCSeqGetTrackEvent(ALCSeq *seq, u32 track, ALEvent *event) {
     u32 offset;
     u8 status, loopCt, curLpCt, *tmpPtr;
 
-    status = func_80077CB4_main(seq, track);
+    status = __getTrackByte(seq, track);
     if (status == AL_MIDI_Meta) {
-        u8 type = func_80077CB4_main(seq, track);
+        u8 type = __getTrackByte(seq, track);
 
         if (type == AL_MIDI_META_TEMPO) {
             event->type = AL_TEMPO_EVT;
             event->msg.tempo.status = status;
             event->msg.tempo.type = type;
-            event->msg.tempo.byte1 = func_80077CB4_main(seq, track);
-            event->msg.tempo.byte2 = func_80077CB4_main(seq, track);
-            event->msg.tempo.byte3 = func_80077CB4_main(seq, track);
+            event->msg.tempo.byte1 = __getTrackByte(seq, track);
+            event->msg.tempo.byte2 = __getTrackByte(seq, track);
+            event->msg.tempo.byte3 = __getTrackByte(seq, track);
             seq->lastStatus[track] = 0;
         } else if (type == AL_MIDI_META_EOT) {
             u32 flagMask;
@@ -114,8 +114,8 @@ u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event) {
                 event->type = AL_SEQ_END_EVT;
             }
         } else if (type == AL_CMIDI_LOOPSTART_CODE) {
-            status = func_80077CB4_main(seq, track);
-            status = func_80077CB4_main(seq, track);
+            status = __getTrackByte(seq, track);
+            status = __getTrackByte(seq, track);
             seq->lastStatus[track] = 0;
             event->type = AL_CSP_LOOPSTART;
         } else if (type == AL_CMIDI_LOOPEND_CODE) {
@@ -143,7 +143,7 @@ u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event) {
         event->type = AL_SEQ_MIDI_EVT;
         if (status & 0x80) {
             event->msg.midi.status = status;
-            event->msg.midi.byte1 = func_80077CB4_main(seq, track);
+            event->msg.midi.byte1 = __getTrackByte(seq, track);
             seq->lastStatus[track] = status;
         } else {
             event->msg.midi.status = seq->lastStatus[track];
@@ -152,9 +152,9 @@ u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event) {
 
         if (((event->msg.midi.status & 0xf0) != AL_MIDI_ProgramChange) &&
             ((event->msg.midi.status & 0xf0) != AL_MIDI_ChannelPressure)) {
-            event->msg.midi.byte2 = func_80077CB4_main(seq, track);
+            event->msg.midi.byte2 = __getTrackByte(seq, track);
             if ((event->msg.midi.status & 0xf0) == AL_MIDI_NoteOn) {
-                event->msg.midi.duration = func_80077D6C_main(seq, track);
+                event->msg.midi.duration = __alCSeqReadVarLen(seq, track);
             }
         } else {
             event->msg.midi.byte2 = 0;
@@ -164,12 +164,12 @@ u32 func_800775A0_main(ALCSeq *seq, u32 track, ALEvent *event) {
 }
 
 // libultra alCSeqTicksToSec: ticks to seconds.
-f32 func_80077810_main(ALCSeq *seq, s32 ticks, u32 tempo) {
+f32 alCSeqTicksToSec(ALCSeq *seq, s32 ticks, u32 tempo) {
     return (f32)(((f32)ticks * (f32)tempo) / ((f32)seq->base->division * 1000000.0));
 }
 
 // libultra alCSeqSecToTicks: seconds to ticks.
-u32 func_8007788C_main(ALCSeq *seq, f32 sec, u32 tempo) {
+u32 alCSeqSecToTicks(ALCSeq *seq, f32 sec, u32 tempo) {
     return (u32)(((sec * 1000000.0) * seq->base->division) / tempo);
 }
 
@@ -179,12 +179,12 @@ s32 alCSeqGetTicks(ALCSeq *seq) {
 }
 
 // libultra alCSeqNewMarker: make a marker at a time in the sequence.
-void func_80077934_main(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
+void alCSeqNewMarker(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
     ALEvent evt;
     ALCSeq tempSeq;
     s32 i;
 
-    func_80077320_main(&tempSeq, (u8 *)seq->base);
+    alCSeqNew(&tempSeq, (u8 *)seq->base);
     do {
         m->validTracks = tempSeq.validTracks;
         m->lastTicks = tempSeq.lastTicks;
@@ -196,7 +196,7 @@ void func_80077934_main(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
             m->lastStatus[i] = tempSeq.lastStatus[i];
             m->evtDeltaTicks[i] = tempSeq.evtDeltaTicks[i];
         }
-        func_8007742C_main(&tempSeq, &evt);
+        alCSeqNextEvent(&tempSeq, &evt);
         if (evt.type == AL_SEQ_END_EVT) {
             break;
         }
@@ -204,7 +204,7 @@ void func_80077934_main(ALCSeq *seq, ALCSeqMarker *m, u32 ticks) {
 }
 
 // libultra alCSeqSetLoc: go back to a marker.
-void func_80077BCC_main(ALCSeq *seq, ALCSeqMarker *m) {
+void alCSeqSetLoc(ALCSeq *seq, ALCSeqMarker *m) {
     s32 i;
 
     seq->validTracks = m->validTracks;
@@ -220,7 +220,7 @@ void func_80077BCC_main(ALCSeq *seq, ALCSeqMarker *m) {
 }
 
 // libultra alCSeqGetLoc: save the position in a marker.
-void func_80077C40_main(ALCSeq *seq, ALCSeqMarker *m) {
+void alCSeqGetLoc(ALCSeq *seq, ALCSeqMarker *m) {
     s32 i;
 
     m->validTracks = seq->validTracks;
@@ -236,7 +236,7 @@ void func_80077C40_main(ALCSeq *seq, ALCSeqMarker *m) {
 }
 
 // libultra __getTrackByte: next byte of a track, expanding back references.
-u8 func_80077CB4_main(ALCSeq *seq, u32 track) {
+u8 __getTrackByte(ALCSeq *seq, u32 track) {
     u8 theByte;
 
     if (seq->curBULen[track]) {
@@ -276,15 +276,15 @@ u8 func_80077CB4_main(ALCSeq *seq, u32 track) {
 }
 
 // libultra __readVarLen: read a variable length number.
-u32 func_80077D6C_main(ALCSeq *seq, u32 track) {
+u32 __alCSeqReadVarLen(ALCSeq *seq, u32 track) {
     u32 value;
     u32 c;
 
-    value = (u32)func_80077CB4_main(seq, track);
+    value = (u32)__getTrackByte(seq, track);
     if (value & 0x00000080) {
         value &= 0x7F;
         do {
-            c = (u32)func_80077CB4_main(seq, track);
+            c = (u32)__getTrackByte(seq, track);
             value = (value << 7) + (c & 0x7F);
         } while (c & 0x80);
     }

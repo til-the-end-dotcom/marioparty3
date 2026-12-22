@@ -2,12 +2,12 @@
 #include "PR/synthInternals.h"
 
 // libultra alSynSetPitch.
-void func_80078820_main(ALSynth *synth, ALVoice *v, f32 pitch) {
+void alSynSetPitch(ALSynth *synth, ALVoice *v, f32 pitch) {
     ALParam *update;
     ALFilter *f;
 
     if (v->pvoice != NULL) {
-        update = func_8007825C_main();
+        update = __allocParam();
         if (update != NULL) {
             update->delta = synth->paramSamples + v->pvoice->offset;
             update->type = AL_FILTER_SET_PITCH;

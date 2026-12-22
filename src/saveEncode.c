@@ -1,109 +1,109 @@
 #include "common.h"
 
-void func_8004F83C_main(s32);
+void SaveBitWrite(s32);
 
 extern u8 gEncodedSaveBuffer[220];
 extern s32 D_800BBAA0_main;
 extern s32 D_800BBAA4_main;
-extern u8 D_800A1DF8_main[];
-extern u8 D_800A1D9C_main[];
-extern u8 D_800A1DC8_main[];
-extern u8 D_800A1D70_main[];
-extern u8 D_800A1E58_main[];
-void func_8004FA4C_main(u8 *, u8 *, u8 *);
+extern u8 SaveLayoutPlayer[];
+extern u8 SaveLayoutSystem[];
+extern u8 SaveLayoutSystem2[];
+extern u8 SaveLayoutCommon[];
+extern u8 SaveLayoutStory[];
+void SaveFileDecode(u8 *, u8 *, u8 *);
 s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme);
 // extern char D_800A7B40_main[];
 
-extern u16 D_800C9944_main;
-extern u16 D_800CBB64_main;
-extern u16 D_800CCF54_main;
-extern u16 D_800CD6A4_main;
-extern u16 D_800CE2C0_main;
-extern u16 D_800D04B0_main;
+extern u16 SaveSizeSystem2;
+extern u16 SaveSizeSystem;
+extern u16 SaveSizePlayer;
+extern u16 SaveSizeStory;
+extern u16 SaveSizeTotal;
+extern u16 SaveSizeCommon;
 
 // Works out the packed size of each save structure and of the whole save.
-void func_8004F290_main(void) {
+void SaveEncodedSizesCalc(void) {
     u8 *p;
     s16 bits;
     s32 q;
 
     bits = 0;
-    for (p = D_800A1D70_main; *p != 0; p += 3) {
+    for (p = SaveLayoutCommon; *p != 0; p += 3) {
         bits += p[0] * p[1];
     }
     q = bits / 8;
     if (bits & 7) {
-        D_800D04B0_main = q + 1;
+        SaveSizeCommon = q + 1;
     } else {
-        D_800D04B0_main = q;
+        SaveSizeCommon = q;
     }
     bits = 0;
-    for (p = D_800A1D9C_main; *p != 0; p += 3) {
+    for (p = SaveLayoutSystem; *p != 0; p += 3) {
         bits += p[0] * p[1];
     }
     q = bits / 8;
     if (bits & 7) {
-        D_800CBB64_main = q + 1;
+        SaveSizeSystem = q + 1;
     } else {
-        D_800CBB64_main = q;
+        SaveSizeSystem = q;
     }
     bits = 0;
-    for (p = D_800A1DC8_main; *p != 0; p += 3) {
+    for (p = SaveLayoutSystem2; *p != 0; p += 3) {
         bits += p[0] * p[1];
     }
     q = bits / 8;
     if (bits & 7) {
-        D_800C9944_main = q + 1;
+        SaveSizeSystem2 = q + 1;
     } else {
-        D_800C9944_main = q;
+        SaveSizeSystem2 = q;
     }
     bits = 0;
-    for (p = D_800A1DF8_main; *p != 0; p += 3) {
+    for (p = SaveLayoutPlayer; *p != 0; p += 3) {
         bits += p[0] * p[1];
     }
     q = bits / 8;
     if (bits & 7) {
-        D_800CCF54_main = q + 1;
+        SaveSizePlayer = q + 1;
     } else {
-        D_800CCF54_main = q;
+        SaveSizePlayer = q;
     }
     bits = 0;
-    for (p = D_800A1E58_main; *p != 0; p += 3) {
+    for (p = SaveLayoutStory; *p != 0; p += 3) {
         bits += p[0] * p[1];
     }
     q = bits / 8;
     if (bits & 7) {
-        D_800CD6A4_main = q + 1;
+        SaveSizeStory = q + 1;
     } else {
-        D_800CD6A4_main = q;
+        SaveSizeStory = q;
     }
-    D_800CE2C0_main = D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) +
-                      (D_800CD6A4_main + D_800C9944_main + D_800CCF54_main * 4);
+    SaveSizeTotal = SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) +
+                      (SaveSizeStory + SaveSizeSystem2 + SaveSizePlayer * 4);
 }
 
-// Packs a structure with the layout table D_800A1D9C_main.
-s32 func_8004F504_main(u8 *sourceData) {
-    return SaveFileEncode(sourceData, D_800A1D9C_main);
+// Packs a structure with the layout table SaveLayoutSystem.
+s32 SaveSystemStruct(u8 *sourceData) {
+    return SaveFileEncode(sourceData, SaveLayoutSystem);
 }
 
-// Packs a structure with the layout table D_800A1DC8_main.
-s32 func_8004F524_main(u8 *sourceData) {
-    return SaveFileEncode(sourceData, D_800A1DC8_main);
+// Packs a structure with the layout table SaveLayoutSystem2.
+s32 SaveSystemStruct2(u8 *sourceData) {
+    return SaveFileEncode(sourceData, SaveLayoutSystem2);
 }
 
 // Packs a player structure.
 s32 SavePlayerStruct(u8 *sourceData) {
-    return SaveFileEncode(sourceData, D_800A1DF8_main);
+    return SaveFileEncode(sourceData, SaveLayoutPlayer);
 }
 
-// Packs a structure with the layout table D_800A1D70_main.
-s32 func_8004F564_main(u8 *sourceData) {
-    return SaveFileEncode(sourceData, D_800A1D70_main);
+// Packs a structure with the layout table SaveLayoutCommon.
+s32 SaveCommonStruct(u8 *sourceData) {
+    return SaveFileEncode(sourceData, SaveLayoutCommon);
 }
 
-// Packs a structure with the layout table D_800A1E58_main.
-s32 func_8004F584_main(u8 *sourceData) {
-    return SaveFileEncode(sourceData, D_800A1E58_main);
+// Packs a structure with the layout table SaveLayoutStory.
+s32 SaveStoryStruct(u8 *sourceData) {
+    return SaveFileEncode(sourceData, SaveLayoutStory);
 }
 
 // Bit-packs a structure. Each table entry gives bits per field, field count and offset.
@@ -127,7 +127,7 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
                 for (byteIndex = 0; byteIndex < (encodingScheme[0] >> 3); byteIndex++, currentDataPtr++) {
                     phi_s0 = *currentDataPtr;
                     for (bitIndex = 0; bitIndex < 8; bitIndex++, phi_s0 *= 2) {
-                        func_8004F83C_main(phi_s0 & 0x80);
+                        SaveBitWrite(phi_s0 & 0x80);
                     }
                 }
                 continue;
@@ -136,7 +136,7 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
                     phi_s0 = *currentDataPtr << (16 - encodingScheme[0]);
                     phi_v1_2 = encodingScheme[0] - 8;
                     for (bitIndex = 0; bitIndex < phi_v1_2; bitIndex++, phi_s0 *= 2) {
-                        func_8004F83C_main(phi_s0 & 0x80);
+                        SaveBitWrite(phi_s0 & 0x80);
                     }
                     currentDataPtr++;
                     phi_s0 = *currentDataPtr;
@@ -146,7 +146,7 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
                     phi_v1_2 = encodingScheme[0];
                 }
                 for (bitIndex = 0; bitIndex < phi_v1_2; bitIndex++, phi_s0 *= 2) {
-                    func_8004F83C_main(phi_s0 & 0x80);
+                    SaveBitWrite(phi_s0 & 0x80);
                 }
             }
             currentDataPtr++;
@@ -165,7 +165,7 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
 }
 
 // Appends one bit to the packed buffer.
-void func_8004F83C_main(s32 arg0) {
+void SaveBitWrite(s32 arg0) {
     gEncodedSaveBuffer[D_800BBAA0_main] *= 2;
     gEncodedSaveBuffer[D_800BBAA0_main] |= arg0 ? 1 : 0;
 
@@ -175,40 +175,40 @@ void func_8004F83C_main(s32 arg0) {
     }
 }
 
-// Unpacks a structure with the layout table D_800A1D9C_main.
-void func_8004F8BC_main(u8 *encoded, u8 *decoded) {
+// Unpacks a structure with the layout table SaveLayoutSystem.
+void LoadSystemStruct(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x62);
-    func_8004FA4C_main(encoded, decoded, D_800A1D9C_main);
+    SaveFileDecode(encoded, decoded, SaveLayoutSystem);
 }
 
-// Unpacks a structure with the layout table D_800A1DC8_main.
-void func_8004F90C_main(u8 *encoded, u8 *decoded) {
+// Unpacks a structure with the layout table SaveLayoutSystem2.
+void LoadSystemStruct2(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x62);
-    func_8004FA4C_main(encoded, decoded, D_800A1DC8_main);
+    SaveFileDecode(encoded, decoded, SaveLayoutSystem2);
 }
 
 // Unpacks a player structure.
-void func_8004F95C_main(u8 *encoded, u8 *decoded) {
+void LoadPlayerStruct(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x38);
-    func_8004FA4C_main(encoded, decoded, D_800A1DF8_main);
+    SaveFileDecode(encoded, decoded, SaveLayoutPlayer);
 }
 
-// Unpacks a structure with the layout table D_800A1D70_main.
-void func_8004F9AC_main(u8 *encoded, u8 *decoded) {
+// Unpacks a structure with the layout table SaveLayoutCommon.
+void LoadCommonStruct(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0xA4);
-    func_8004FA4C_main(encoded, decoded, D_800A1D70_main);
+    SaveFileDecode(encoded, decoded, SaveLayoutCommon);
 }
 
-// Unpacks a structure with the layout table D_800A1E58_main.
-void func_8004F9FC_main(u8 *encoded, u8 *decoded) {
+// Unpacks a structure with the layout table SaveLayoutStory.
+void LoadStoryStruct(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x74);
-    func_8004FA4C_main(encoded, decoded, D_800A1E58_main);
+    SaveFileDecode(encoded, decoded, SaveLayoutStory);
 }
 
-s32 func_8004FC84_main(void);
+s32 SaveBitRead(void);
 
 // Unpacks bit-packed data back into a structure using a layout table.
-void func_8004FA4C_main(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
+void SaveFileDecode(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
     u8 *currentDataPtr;
     s16 fieldIndex, byteIndex, bitIndex, schemeIndex;
     s16 n;
@@ -228,7 +228,7 @@ void func_8004FA4C_main(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
                 for (byteIndex = 0; byteIndex < (encodingScheme[0] >> 3); byteIndex++, currentDataPtr++) {
                     val = 0;
                     for (bitIndex = 0; bitIndex < 8; bitIndex++) {
-                        val = val * 2 | (func_8004FC84_main() ? 1 : 0);
+                        val = val * 2 | (SaveBitRead() ? 1 : 0);
                     }
                     *currentDataPtr = val;
                 }
@@ -238,7 +238,7 @@ void func_8004FA4C_main(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
             if (encodingScheme[0] > 8) {
                 n = encodingScheme[0] - 8;
                 for (bitIndex = 0; bitIndex < n; bitIndex++) {
-                    val = val * 2 | (func_8004FC84_main() ? 1 : 0);
+                    val = val * 2 | (SaveBitRead() ? 1 : 0);
                 }
                 *currentDataPtr++ = val;
                 n = 8;
@@ -247,7 +247,7 @@ void func_8004FA4C_main(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
             }
             val = 0;
             for (bitIndex = 0; bitIndex < n; bitIndex++) {
-                val = val * 2 | (func_8004FC84_main() ? 1 : 0);
+                val = val * 2 | (SaveBitRead() ? 1 : 0);
             }
             *currentDataPtr++ = val;
         }
@@ -256,7 +256,7 @@ void func_8004FA4C_main(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
 }
 
 // Returns the next bit of the packed buffer.
-s32 func_8004FC84_main(void) {
+s32 SaveBitRead(void) {
     s32 bit = gEncodedSaveBuffer[D_800BBAA0_main] & 0x80;
 
     gEncodedSaveBuffer[D_800BBAA0_main] <<= 1;

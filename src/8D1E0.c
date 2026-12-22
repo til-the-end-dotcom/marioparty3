@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Rotate a fixed-point matrix about the Z axis: out = RotZ(angle) * m (row vectors, so the rotation applies first)
-void func_8008C5E0_main(Mtx *m, f32 angle, Mtx *out) {
+void HuMtxRotZCat(Mtx *m, f32 angle, Mtx *out) {
     f32 src[4][4];
     f32 dst[4][4];
     f32 sc[2];

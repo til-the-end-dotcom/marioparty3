@@ -1,9 +1,9 @@
 #include "common.h"
 
-void func_80013390_main(s16, s32, s32, void (*)(s16));
-void func_800138EC_main(s16, s32, s32);
-s32 func_80013928_main(s16);
-void func_80013954_main(s16, s32);
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
+void HuParticleFlagSet(s16, s32, s32);
+s32 HuParticleFlagGet(s16);
+void HuParticleCountSet(s16, s32);
 void func_8010BDA4_duelresult(s16, u32);
 struct DuelResultParticle *func_8010C13C_duelresult(s16, f32, f32, f32, f32, f32, f32, u8, u8, u8);
 void func_8010C21C_duelresult(s16);
@@ -153,8 +153,8 @@ void func_8010ACC4_duelresult(void) {
     angle = 0.0f;
     work = HuPrcCurrentGet()->user_data;
     rot = 0;
-    model = func_8000B108_main(0xB0034, 0x2A8);
-    func_8001C2FC_main(model, 0x20000, 0x20000);
+    model = ModelRead3(0xB0034, 0x2A8);
+    Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     hmf = HmfModelData[model].hmf;
     for (i = 0; i < hmf->unk10; i++) {
         n = hmf->unk60[i].unk22;
@@ -163,17 +163,17 @@ void func_8010ACC4_duelresult(void) {
             p->unk00 |= 0x80;
         }
     }
-    func_8001C448_main(model);
-    func_8001C954_main(model);
-    func_8001C514_main(model);
-    func_80013390_main(model, -1, 0, func_8010C21C_duelresult);
-    func_800138EC_main(model, 8, 8);
+    Hu3DModelRemakeStatic(model);
+    Hu3DModelVtxBufferCopy(model);
+    Hu3DModelDynamicFree(model);
+    HuParticleSetup(model, -1, 0, func_8010C21C_duelresult);
+    HuParticleFlagSet(model, 8, 8);
     bc = (DuelResultBC *)HmfModelData[model].unkBC;
-    func_8001C258_main(model, 4, 4);
-    model2 = func_8000B108_main(0xB0035, 0x2B9);
-    func_8001C258_main(model2, 4, 4);
+    Hu3DModelAttrChange(model, 4, 4);
+    model2 = ModelRead3(0xB0035, 0x2B9);
+    Hu3DModelAttrChange(model2, 4, 4);
     Hu3DModelScaleSet(model2, 2.0f, 2.0f, 2.0f);
-    func_8001C92C_main(model2, 2.0f);
+    Hu3DMotionSpeedSet(model2, 2.0f);
     while (TRUE) {
         work->unk_04 &= ~1;
         work->unk_30 = work->unk_18;
@@ -190,10 +190,10 @@ void func_8010ACC4_duelresult(void) {
         pos = work->unk_30;
         prev = pos;
         HuAudFXPlay(0x16F);
-        func_8001C258_main(model, 4, 0);
-        func_80013954_main(model, 0);
+        Hu3DModelAttrChange(model, 4, 0);
+        HuParticleCountSet(model, 0);
         bc->unk18 = func_8010C72C_duelresult;
-        func_800138EC_main(model, 2, 0);
+        HuParticleFlagSet(model, 2, 0);
         for (frame = 0; frame <= work->unk_08; frame++) {
             HuPrcVSleep();
             prev = pos;
@@ -248,23 +248,23 @@ void func_8010ACC4_duelresult(void) {
             }
         }
         HuPrcSleep(15);
-        func_8001C258_main(model, 4, 4);
-        func_8001C6A8_main(model2, 0.0f);
-        func_8001C258_main(model2, 4, 0);
+        Hu3DModelAttrChange(model, 4, 4);
+        Hu3DMotionTimeSet(model2, 0.0f);
+        Hu3DModelAttrChange(model2, 4, 0);
         Hu3DModelPosSet(model2, pos.x, pos.y, pos.z);
         HuPrcVSleep();
         HuAudFXPlay(0x170);
         func_8010BDA4_duelresult(model, work->unk_00);
         bc->unk18 = func_8010C21C_duelresult;
-        func_80013954_main(model, 0);
-        func_8001C258_main(model, 4, 0);
+        HuParticleCountSet(model, 0);
+        Hu3DModelAttrChange(model, 4, 0);
         Hu3DModelPosSet(model, pos.x, pos.y, pos.z);
-        func_800138EC_main(model, 2, 0);
-        while (!(func_80013928_main(model) & 2)) {
+        HuParticleFlagSet(model, 2, 0);
+        while (!(HuParticleFlagGet(model) & 2)) {
             HuPrcVSleep();
         }
-        func_8001C258_main(model2, 4, 4);
-        func_8001C258_main(model, 4, 4);
+        Hu3DModelAttrChange(model2, 4, 4);
+        Hu3DModelAttrChange(model, 4, 4);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
         work->unk_04 |= 1;
         if (!(work->unk_04 & 2)) {
@@ -299,9 +299,9 @@ void func_8010BDA4_duelresult(s16 model, u32 file) {
     f32 spd;
     DuelResultBC *bc;
 
-    spr = func_8000B838_main(file);
+    spr = espFileLoad(file);
     grp = HuSprGrpCreate(1, 0);
-    func_80055024_main(grp, 0, spr, 0);
+    HuSprResSet(grp, 0, spr, 0);
     sp = HuSprGet(grp, 0);
     pix = ((DuelResultTex *)sp->unk_84->unk00)->data;
     w = ((DuelResultTex *)sp->unk_84->unk00)->w;
@@ -618,8 +618,8 @@ void func_8010C8E0_duelresult(void) {
     f32 oz;
 
     work = HuPrcCurrentGet()->user_data;
-    model = func_8000B108_main(0xB0034, 0x6A8);
-    func_8001C2FC_main(model, 0x20000, 0x20000);
+    model = ModelRead3(0xB0034, 0x6A8);
+    Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     hmf = HmfModelData[model].hmf;
     for (i = 0; i < hmf->unk10; i++) {
         n = hmf->unk60[i].unk22;
@@ -628,17 +628,17 @@ void func_8010C8E0_duelresult(void) {
             p->unk00 |= 0x80;
         }
     }
-    func_8001C448_main(model);
-    func_8001C954_main(model);
-    func_8001C514_main(model);
-    func_80013390_main(model, -1, 0, func_8010C21C_duelresult);
-    func_800138EC_main(model, 8, 8);
+    Hu3DModelRemakeStatic(model);
+    Hu3DModelVtxBufferCopy(model);
+    Hu3DModelDynamicFree(model);
+    HuParticleSetup(model, -1, 0, func_8010C21C_duelresult);
+    HuParticleFlagSet(model, 8, 8);
     bc = (StaffResultBC *)HmfModelData[model].unkBC;
-    func_8001C258_main(model, 4, 4);
-    func_8001C258_main(model, 4, 0);
-    func_80013954_main(model, 0);
+    Hu3DModelAttrChange(model, 4, 4);
+    Hu3DModelAttrChange(model, 4, 0);
+    HuParticleCountSet(model, 0);
     bc->unk18 = func_8010C72C_duelresult;
-    func_800138EC_main(model, 2, 0);
+    HuParticleFlagSet(model, 2, 0);
     work->unk_30 = work->unk_18;
     pos[0].x = sindf(0.0f) * 150.0f + work->unk_30.x;
     pos[0].y = work->unk_30.y;

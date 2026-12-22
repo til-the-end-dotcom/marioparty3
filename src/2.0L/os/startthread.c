@@ -5,7 +5,7 @@
 extern OSThread *__osRunningThread;
 extern OSThread *D_800A2DB8_main;
 extern OSThread *D_800A2DBC_main;
-void func_8007CC00_main(OSThread **queue, OSThread *t);
+void __osDequeueThread(OSThread **queue, OSThread *t);
 void __osEnqueueThread(OSThread **queue, OSThread *t);
 void __osEnqueueAndYield(OSThread **queue);
 OSThread *__osPopThread(OSThread **queue);

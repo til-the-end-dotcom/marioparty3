@@ -64,7 +64,7 @@ void func_800E7930_minigame(s16, s16, s16, s16, s16, s16);
 s16 func_800E7E08_minigame(s16, MgBoardWork *);
 extern s32 D_800EBABC_minigame[];
 s16 func_800E905C_minigame(s16 player);
-void func_8005BF70_main(s16, s16);
+void HuWinMesTPLvlSet(s16, s16);
 
 typedef struct {
     /* 0x00 */ char unk00[4];
@@ -82,14 +82,14 @@ typedef struct MinigameE8F78Data {
 } MinigameE8F78Data;
 
 void func_800E7930_minigame(s16 group, s16 index, s16 spr, s16 prio, s16 x, s16 y) {
-    func_80055458_main(group, index, 0x100);
+    HuSprAlphaSet(group, index, 0x100);
     HuSprAttrReset(group, index, 0xFFFF);
     HuSprAttrSet(group, index, 0x9000);
     HuSprScaleSet(group, index, 1.0f, 1.0f);
-    func_800550F4_main(group, index, 0);
-    func_80055024_main(group, index, spr, 0);
+    HuSprAnmModeSet(group, index, 0);
+    HuSprResSet(group, index, spr, 0);
     HuSprPriSet(group, index, prio);
-    func_80054904_main(group, index, x, y);
+    HuSprPosSet(group, index, x, y);
 }
 
 extern u8 D_800EBAD4_minigame[];
@@ -173,8 +173,8 @@ s16 func_800E7BCC_minigame(MgBoardWork *w) {
         x = x0;
         c = cnt[k];
         for (i = 0; i < c; i++, x += 12) {
-            func_80054904_main(grp, n, x, y);
-            func_80055458_main(grp, n, 0);
+            HuSprPosSet(grp, n, x, y);
+            HuSprAlphaSet(grp, n, 0);
             HuSprAttrReset(grp, n, 0x8000);
             n++;
         }
@@ -193,8 +193,8 @@ s16 func_800E7E08_minigame(s16 page, MgBoardWork *w) {
     MgBoardSpr *rankSpr;
     u8 *marks;
 
-    func_8005D294_main(w->win[4]);
-    func_8005B43C_main(w->win[4], D_800EBABC_minigame[page], -2, -1);
+    HuWinMesClear(w->win[4]);
+    HuWinMesSet(w->win[4], D_800EBABC_minigame[page], -2, -1);
     w->winFade[4] = 1;
     if (page < 2) {
         second = 0;
@@ -318,7 +318,7 @@ void func_800E7F60_minigame(void) {
     grp = HuSprGrpCreate(23, 0);
     for (j = 0, def = D_800EB950_minigame, e = work->spr, i = 0; i < 15U; i++, j++, def++, e++) {
         prio = 0x4B0;
-        spr = func_8000B838_main(def->file);
+        spr = espFileLoad(def->file);
         e->spr = spr;
         e->pos = def->pos;
         x = e->pos.x + param->x;
@@ -329,11 +329,11 @@ void func_800E7F60_minigame(void) {
         func_800E7930_minigame(grp, j, spr, prio, x, y);
     }
     HuSprScaleSet(grp, 1, 1.0f, 1.02f);
-    func_80055420_main(grp, 1, 0, 0, 0);
-    func_80055458_main(grp, 1, 0xFF);
+    HuSprColorSet(grp, 1, 0, 0, 0);
+    HuSprAlphaSet(grp, 1, 0xFF);
     work->spr[1].maxAlpha = 0xFF;
     work->grp = grp;
-    spr = func_8000B838_main(D_800EB9E4_minigame[param->index]);
+    spr = espFileLoad(D_800EB9E4_minigame[param->index]);
     work->spr[15].spr = spr;
     work->spr[15].pos.x = -96;
     work->spr[15].pos.y = -74;
@@ -341,10 +341,10 @@ void func_800E7F60_minigame(void) {
     y = param->y - 74;
     func_800E7930_minigame(grp, 15, spr, 0x4B0, x, y);
     for (p = work->spr2, i = 0; i < 4; i++, p++) {
-        *p = func_8000B838_main(D_800EB9C8_minigame[i]);
+        *p = espFileLoad(D_800EB9C8_minigame[i]);
     }
     work->grp2 = HuSprGrpCreate(13, 0);
-    work->spr3 = func_8000B838_main(0x15001D);
+    work->spr3 = espFileLoad(0x15001D);
     y = param->y - 28;
     for (i = 0; i < 13; i++) {
         tx = param->x + (s16)(i * 12 - 24);
@@ -356,31 +356,31 @@ void func_800E7F60_minigame(void) {
     x = param->x;
     y = param->y;
     for (i = 0; i < 6U; i++, win++, p++) {
-        *win = func_8005A968_main(x + D_800EBA70_minigame[i].x, y + D_800EBA70_minigame[i].y,
+        *win = HuWinCreate(x + D_800EBA70_minigame[i].x, y + D_800EBA70_minigame[i].y,
                                   D_800EBA70_minigame[i].w, D_800EBA70_minigame[i].h, 0, 12);
-        func_8005BDFC_main(*win, 0);
-        func_8005BEE0_main(*win, 0);
-        func_8005C060_main(*win, 2, 0xFF, 0, 0);
-        func_8005C060_main(*win, 4, 0, 0x90, 0);
-        func_8005C060_main(*win, 5, 0, 0xB0, 0xC0);
-        func_8005C060_main(*win, 6, 0xFF, 0xAD, 0);
-        func_8005C154_main(*win, 0x40, 0x40, 0x40);
-        func_8005FBF8_main(*win, 0, 0, 0);
-        func_8005C02C_main(*win, 7);
-        func_8005BF70_main(*win, 0);
+        HuWinMesSpeedSet(*win, 0);
+        HuWinBGTPLvlSet(*win, 0);
+        HuWinMesPalSet(*win, 2, 0xFF, 0, 0);
+        HuWinMesPalSet(*win, 4, 0, 0x90, 0);
+        HuWinMesPalSet(*win, 5, 0, 0xB0, 0xC0);
+        HuWinMesPalSet(*win, 6, 0xFF, 0xAD, 0);
+        HuWinMesPalFirstSet(*win, 0x40, 0x40, 0x40);
+        HuWinBGColSet(*win, 0, 0, 0);
+        HuWinMesColSet(*win, 7);
+        HuWinMesTPLvlSet(*win, 0);
         *p = 0;
     }
     win = work->win;
-    func_8005B43C_main(win[0], mess[0], -1, -1);
-    func_8005B43C_main(win[1], mess[1], -1, -1);
-    func_8005B43C_main(win[2], mess[2], -1, -1);
+    HuWinMesSet(win[0], mess[0], -1, -1);
+    HuWinMesSet(win[1], mess[1], -1, -1);
+    HuWinMesSet(win[2], mess[2], -1, -1);
     work->winFade[0] = work->winFade[1] = work->winFade[2] = 1;
     if (hasKind) {
-        func_8005B43C_main(win[3], mess[3], -1, -1);
+        HuWinMesSet(win[3], mess[3], -1, -1);
         work->winFade[3] = 1;
-        func_8005C060_main(win[3], 7, D_800EBA58_minigame[kind][0], D_800EBA58_minigame[kind][1], D_800EBA58_minigame[kind][2]);
+        HuWinMesPalSet(win[3], 7, D_800EBA58_minigame[kind][0], D_800EBA58_minigame[kind][1], D_800EBA58_minigame[kind][2]);
     }
-    func_8005B43C_main(win[5], 0x6111, -1, -1);
+    HuWinMesSet(win[5], 0x6111, -1, -1);
     func_800E7E08_minigame(page, work);
     prevState = 0;
     work->grp2Fade = 0;
@@ -510,12 +510,12 @@ void func_800E7F60_minigame(void) {
                 col[0] -= step[0];
                 col[1] -= step[1];
                 col[2] -= step[2];
-                func_8005C060_main(*colWin, 7, (u8)col[0], (u8)col[1], (u8)col[2]);
+                HuWinMesPalSet(*colWin, 7, (u8)col[0], (u8)col[1], (u8)col[2]);
             } else {
                 col[0] = tbl[0];
                 col[1] = tbl[1];
                 col[2] = tbl[2];
-                func_8005C060_main(*colWin, 7, (u8)col[0], (u8)col[1], (u8)col[2]);
+                HuWinMesPalSet(*colWin, 7, (u8)col[0], (u8)col[1], (u8)col[2]);
                 tbl += 3;
                 if (tbl[0] == 0 && tbl[1] == 0 && tbl[2] == 0) {
                     tbl = tblStart;
@@ -552,9 +552,9 @@ void func_800E7F60_minigame(void) {
                         HuSprAttrSet(grp, i, 0x8000);
                     }
                     if (alpha1 >= e->maxAlpha) {
-                        func_80055458_main(grp, i, e->maxAlpha);
+                        HuSprAlphaSet(grp, i, e->maxAlpha);
                     } else {
-                        func_80055458_main(grp, i, alpha1);
+                        HuSprAlphaSet(grp, i, alpha1);
                     }
                 }
             }
@@ -567,7 +567,7 @@ void func_800E7F60_minigame(void) {
                     if (alpha1 == 0) {
                         HuSprAttrSet(x, i, 0x8000);
                     }
-                    func_80055458_main(x, i, alpha1);
+                    HuSprAlphaSet(x, i, alpha1);
                 }
             }
         }
@@ -588,7 +588,7 @@ void func_800E7F60_minigame(void) {
                     if ((s16)done) {
                         *p = 0;
                     }
-                    func_8005BF70_main(*win, alpha2);
+                    HuWinMesTPLvlSet(*win, alpha2);
                 }
             }
         }
@@ -608,7 +608,7 @@ void func_800E7F60_minigame(void) {
         }
     }
     for (win = work->win, i = 0; i < 6U; i++, win++) {
-        func_8005F364_main(*win);
+        HuWinKill(*win);
     }
     HuMemFree(work);
     param->state = 0;
@@ -721,10 +721,10 @@ s16 func_800E905C_minigame(s16 player) {
 }
 
 extern s16 D_800EBAF0_minigame;
-void func_8000BBFC_main(u16, s32);
-void func_8000BC48_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000BEAC_main(u16, s32, s32, s32);
+void espTPLvlSet(u16, s32);
+void espAttrSet(u16, s32);
+void espScaleSet(u16, f32, f32);
+void espColorSet(u16, s32, s32, s32);
 
 void func_800E9170_minigame(void) {
     s16 arrow[2];
@@ -745,44 +745,44 @@ void func_800E9170_minigame(void) {
     f32 offset;
 
     result = HuPrcCurrentGet()->user_data;
-    backAnim = func_8000B838_main(0x140064);
+    backAnim = espFileLoad(0x140064);
     back = InitEspriteSlot(backAnim, 0, 1);
-    func_8000BCC8_main(back, 0x4BA);
-    func_8000BE5C_main(back, 10.0f, 8.0f);
-    func_8000BBD4_main(back, 160, 120);
-    func_8000BEAC_main(back, 0, 0, 0);
-    func_8000BBFC_main(back, 0);
-    func_8000BB94_main(back);
-    barAnim = func_8000B838_main(0x150001);
+    espPriSet(back, 0x4BA);
+    espScaleSet(back, 10.0f, 8.0f);
+    espPosSet(back, 160, 120);
+    espColorSet(back, 0, 0, 0);
+    espTPLvlSet(back, 0);
+    espDispOff(back);
+    barAnim = espFileLoad(0x150001);
     bar = InitEspriteSlot(barAnim, 0, 1);
-    func_8000BCC8_main(bar, 0x258);
-    func_8000BBD4_main(bar, 160, 204);
-    func_8000BBFC_main(bar, 0);
-    func_8000BB94_main(bar);
-    win = func_8005A968_main(48, 187, 224, 42, 0, 12);
-    func_8005BDFC_main(win, 0);
-    func_8005BEE0_main(win, 0);
-    func_8005BE30_main(win, 1);
-    func_8005C060_main(win, 2, 0xFF, 0, 0);
-    func_8005C060_main(win, 4, 0, 0x90, 0);
-    func_8005C060_main(win, 5, 0, 0xB0, 0xC0);
-    func_8005C060_main(win, 6, 0xFF, 0xAD, 0);
-    func_8005C154_main(win, 0x40, 0x40, 0x40);
-    func_8005FBF8_main(win, 0, 0, 0);
-    func_8005C02C_main(win, 7);
-    func_8005BF70_main(win, 0xFF);
+    espPriSet(bar, 0x258);
+    espPosSet(bar, 160, 204);
+    espTPLvlSet(bar, 0);
+    espDispOff(bar);
+    win = HuWinCreate(48, 187, 224, 42, 0, 12);
+    HuWinMesSpeedSet(win, 0);
+    HuWinBGTPLvlSet(win, 0);
+    HuWinPriSet(win, 1);
+    HuWinMesPalSet(win, 2, 0xFF, 0, 0);
+    HuWinMesPalSet(win, 4, 0, 0x90, 0);
+    HuWinMesPalSet(win, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(win, 6, 0xFF, 0xAD, 0);
+    HuWinMesPalFirstSet(win, 0x40, 0x40, 0x40);
+    HuWinBGColSet(win, 0, 0, 0);
+    HuWinMesColSet(win, 7);
+    HuWinMesTPLvlSet(win, 0xFF);
     pos[0].x = 25;
     pos[1].x = 295;
     pos[0].y = pos[1].y = 130;
-    arrowAnim = func_8000B838_main(0x150003);
+    arrowAnim = espFileLoad(0x150003);
     for (i = 0; i < 2; i++) {
         arrow[i] = InitEspriteSlot(arrowAnim, 0, 1);
-        func_8000BCC8_main(arrow[i], 0x64);
-        func_8000BBD4_main(arrow[i], pos[i].x, pos[i].y);
-        func_8000BBFC_main(arrow[i], 0);
-        func_8000BB94_main(arrow[i]);
+        espPriSet(arrow[i], 0x64);
+        espPosSet(arrow[i], pos[i].x, pos[i].y);
+        espTPLvlSet(arrow[i], 0);
+        espDispOff(arrow[i]);
     }
-    func_8000BC48_main(arrow[1], 1);
+    espAttrSet(arrow[1], 1);
     if (*result < 0) {
         index = GwStory.unk1;
     } else {
@@ -791,20 +791,20 @@ void func_800E9170_minigame(void) {
     process = func_800E8EC4_minigame(0, index);
     HuPrcVSleep();
     func_800E8FE4_minigame(process, 1);
-    func_8000BB54_main(bar);
-    func_8000BB54_main(arrow[0]);
-    func_8000BB54_main(arrow[1]);
-    func_8000BB54_main(back);
+    espDispOn(bar);
+    espDispOn(arrow[0]);
+    espDispOn(arrow[1]);
+    espDispOn(back);
     for (i = 0; i <= 256; i += 36) {
-        func_8000BBFC_main(bar, i);
-        func_8000BBFC_main(arrow[0], i);
-        func_8000BBFC_main(arrow[1], i);
+        espTPLvlSet(bar, i);
+        espTPLvlSet(arrow[0], i);
+        espTPLvlSet(arrow[1], i);
         if (i <= 128) {
-            func_8000BBFC_main(back, i);
+            espTPLvlSet(back, i);
         }
         HuPrcVSleep();
     }
-    func_8005B43C_main(win, 0x6125, -1, -1);
+    HuWinMesSet(win, 0x6125, -1, -1);
     HuPrcVSleep();
     side = 0;
     angle = 0;
@@ -839,40 +839,40 @@ void func_800E9170_minigame(void) {
             angle += speed;
             if (angle < 0 || angle > 360) {
                 speed = 0;
-                func_8000BBD4_main(arrow[0], pos[0].x, pos[0].y);
-                func_8000BBD4_main(arrow[1], pos[1].x, pos[1].y);
+                espPosSet(arrow[0], pos[0].x, pos[0].y);
+                espPosSet(arrow[1], pos[1].x, pos[1].y);
             } else {
                 offset = sindf(angle) * 8.0f;
-                func_8000BBD4_main(arrow[side], pos[side].x + offset, pos[side].y);
+                espPosSet(arrow[side], pos[side].x + offset, pos[side].y);
             }
         }
         HuPrcVSleep();
     }
     func_800E8FE4_minigame(process, 2);
-    func_8005D294_main(win);
+    HuWinMesClear(win);
     for (i = 256; i >= 0; i -= 36) {
-        func_8000BBFC_main(bar, i);
-        func_8000BBFC_main(arrow[0], i);
-        func_8000BBFC_main(arrow[1], i);
+        espTPLvlSet(bar, i);
+        espTPLvlSet(arrow[0], i);
+        espTPLvlSet(arrow[1], i);
         if (i <= 128) {
-            func_8000BBFC_main(back, i);
+            espTPLvlSet(back, i);
         }
         HuPrcVSleep();
     }
-    func_8000BB94_main(bar);
-    func_8000BB94_main(arrow[0]);
-    func_8000BB94_main(arrow[1]);
-    func_8000BB94_main(back);
+    espDispOff(bar);
+    espDispOff(arrow[0]);
+    espDispOff(arrow[1]);
+    espDispOff(back);
     func_800E9004_minigame(process, 0);
     func_800E8F78_minigame(process);
-    func_8000C184_main(back);
-    func_8000C184_main(bar);
-    func_8000C184_main(arrow[0]);
-    func_8000C184_main(arrow[1]);
+    espKill(back);
+    espKill(bar);
+    espKill(arrow[0]);
+    espKill(arrow[1]);
     HuSprKill(backAnim);
     HuSprKill(barAnim);
     HuSprKill(arrowAnim);
-    func_8005F364_main(win);
+    HuWinKill(win);
     omDelPrcObj(NULL);
     *result = -3;
     while (1) {

@@ -34,6 +34,6 @@ void BoardCall_ReturnProc(void) {
 // Entry 2: sets up the standard objects and leaves right away.
 void BoardCall_Leave(void) {
     omInitObjMan(0xA, 0xA);
-    func_8004A208_main();
+    omSysObjInit();
     omAddPrcObj(BoardCall_ReturnProc, 0x1005, 0, 0);
 }

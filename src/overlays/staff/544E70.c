@@ -1,10 +1,10 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
 
-void func_80013390_main(s16, s32, s32, void (*)(s16));
-void func_800138EC_main(s16, s32, s32);
-s32 func_80013928_main(s16);
-void func_80013954_main(s16, s32);
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
+void HuParticleFlagSet(s16, s32, s32);
+s32 HuParticleFlagGet(s16);
+void HuParticleCountSet(s16, s32);
 void func_8010F04C_staff(s16, u32);
 typedef struct Particle30 {
     /* 0x00 */ u8 r;
@@ -43,7 +43,7 @@ typedef struct SplinePath {
     Vec *pos;
     f32 (*time)[2];
 } SplinePath;
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 typedef struct UnkStaff {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec rot;
@@ -263,7 +263,7 @@ void func_801088F4_staff(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].x;
         }
-        out->x = func_80018ACC_main(p, k, t);
+        out->x = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[sp->n - 1].y;
         } else {
@@ -280,7 +280,7 @@ void func_801088F4_staff(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].y;
         }
-        out->y = func_80018ACC_main(p, k, t);
+        out->y = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[sp->n - 1].z;
         } else {
@@ -331,7 +331,7 @@ void func_801088F4_staff(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].x;
         }
-        out->x = func_80018ACC_main(p, k, t);
+        out->x = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[0].y;
         } else {
@@ -348,7 +348,7 @@ void func_801088F4_staff(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].y;
         }
-        out->y = func_80018ACC_main(p, k, t);
+        out->y = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[0].z;
         } else {
@@ -366,7 +366,7 @@ void func_801088F4_staff(SplinePath *sp, f32 t, Vec *out) {
             p[3] = pos[i + 2].z;
         }
     }
-    out->z = func_80018ACC_main(p, k, t);
+    out->z = HuCurveInterp(p, k, t);
 }
 
 void func_8010919C_staff(UnkBufferHeader *arg0) {
@@ -401,14 +401,14 @@ void func_80109264_staff(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        m = func_8000B108_main(D_801105F0_staff[i], 0x2A9);
+        m = ModelRead3(D_801105F0_staff[i], 0x2A9);
         model[i] = m;
-        func_8001C814_main(m, -1, 2);
+        Hu3DMotionAttrChange(m, -1, 2);
         angle[i] = 270.0f;
         func_801091CC_staff(&pos, &D_801105F8_staff[i], angle[i]);
         Hu3DModelPosSet(m, pos.x, pos.y, pos.z);
     }
-    func_800461B4_main(m);
+    HuAuraCreateDefault(m);
     cur = 0;
     speed[0] = speed[1] = 0.0f;
     while (cur >= 0) {
@@ -460,9 +460,9 @@ void func_80109264_staff(void) {
         }
         HuPrcVSleep();
     }
-    func_80046558_main(model[1]);
-    func_8001ACDC_main(model[0]);
-    func_8001ACDC_main(model[1]);
+    HuAuraKill(model[1]);
+    Hu3DModelKill(model[0]);
+    Hu3DModelKill(model[1]);
     HuPrcVSleep();
     *state = -1;
     omDelPrcObj(NULL);
@@ -490,8 +490,8 @@ void func_801095E4_staff(void) {
     f32 rot;
     s32 done;
 
-    model = func_8000B108_main(0xA015F, 0x2A9);
-    func_8001C814_main(model, -1, 2);
+    model = ModelRead3(0xA015F, 0x2A9);
+    Hu3DMotionAttrChange(model, -1, 2);
     path = func_801085F0_staff(D_80110618_staff, 0);
     path2 = func_801085F0_staff(D_80110648_staff, 0);
     func_801088F4_staff(path, 0.0f, &pos);
@@ -569,7 +569,7 @@ void func_801095E4_staff(void) {
         }
         HuPrcVSleep();
     }
-    func_8001ACDC_main(model);
+    Hu3DModelKill(model);
     *state = 0;
     omDelPrcObj(NULL);
     while (1) {
@@ -664,35 +664,35 @@ s16 func_8010998C_staff(Process *proc, s16 *model, s16 *mot, Vec *pos) {
     switch ((s16)actor->unk34) {
         case 4:
             Hu3DModelPosSet(actor->model, x - actor->unk36, y, z);
-            func_8001C258_main(actor->model, 4, 0);
+            Hu3DModelAttrChange(actor->model, 4, 0);
             Hu3DModelPosSet(actor->unk28[0], x + actor->unk36, y, z);
-            func_8001C258_main(actor->unk28[0], 4, 0);
+            Hu3DModelAttrChange(actor->unk28[0], 4, 0);
             break;
         case 7:
             Hu3DModelPosSet(actor->model, x, y, z);
-            func_8001C258_main(actor->model, 4, 0);
+            Hu3DModelAttrChange(actor->model, 4, 0);
             for (i = 0; i < 4; i++) {
                 part = actor->unk28[i];
                 Hu3DModelPosSet(part, x + D_8011066C_staff[i], y, z);
-                func_8001C258_main(part, 4, 0);
+                Hu3DModelAttrChange(part, 4, 0);
             }
             break;
         case 8:
             Hu3DModelPosSet(actor->model, x - actor->unk36, y, z);
-            func_8001C258_main(actor->model, 4, 0);
+            Hu3DModelAttrChange(actor->model, 4, 0);
             Hu3DModelPosSet(actor->unk28[0], x + actor->unk36, y, z);
-            func_8001C258_main(actor->unk28[0], 4, 0);
+            Hu3DModelAttrChange(actor->unk28[0], 4, 0);
             break;
         case 10:
             Hu3DModelPosSet(actor->model, x - actor->unk36, y, z);
-            func_8001C258_main(actor->model, 4, 0);
+            Hu3DModelAttrChange(actor->model, 4, 0);
             Hu3DModelPosSet(actor->unk28[0], x + actor->unk36, y, z);
-            func_8001C258_main(actor->unk28[0], 4, 0);
+            Hu3DModelAttrChange(actor->unk28[0], 4, 0);
             break;
         case 0:
         default:
             Hu3DModelPosSet(actor->model, x, y, z);
-            func_8001C258_main(actor->model, 4, 0);
+            Hu3DModelAttrChange(actor->model, 4, 0);
             break;
     }
     if (++work->next >= 3) {
@@ -720,7 +720,7 @@ typedef struct StaffAnimDef {
     /* 0x04 */ char *name;
 } StaffAnimDef;
 extern StaffAnimDef D_80110674_staff[];
-u16 func_8000B13C_main(s32 file);
+u16 MotionModelRead(s32 file);
 
 StaffActorDef *func_80109D74_staff(StaffActor *actor, StaffActorDef *def) {
     void *data;
@@ -734,8 +734,8 @@ StaffActorDef *func_80109D74_staff(StaffActor *actor, StaffActorDef *def) {
         actor->unk3A = 1;
         actor->unk34 = def->unk12;
         actor->pos = def->pos;
-        model = func_8000B108_main(def->file, 0x2AD);
-        func_8001C814_main(model, -1, 2);
+        model = ModelRead3(def->file, 0x2AD);
+        Hu3DMotionAttrChange(model, -1, 2);
         Hu3DModelScaleSet(model, def->scale, def->scale, def->scale);
         actor->anim = -1;
         if (def->anim != 0) {
@@ -746,18 +746,18 @@ StaffActorDef *func_80109D74_staff(StaffActor *actor, StaffActorDef *def) {
             HuMemMemoryFreePerm(data);
         }
         if (def->motFile != 0) {
-            mot = func_8000B13C_main(def->motFile);
-            func_8001C5B4_main(model, mot);
-            func_8001C814_main(model, -1, 2);
+            mot = MotionModelRead(def->motFile);
+            Hu3DMotionCopy(model, mot);
+            Hu3DMotionAttrChange(model, -1, 2);
         } else {
             mot = -1;
         }
         actor->model = model;
         actor->mot = mot;
         if (hasAnim) {
-            func_8001C448_main(model);
+            Hu3DModelRemakeStatic(model);
         }
-        func_8001C514_main(model);
+        Hu3DModelDynamicFree(model);
     }
     return def;
 }
@@ -778,28 +778,28 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
     switch ((s16)actor->unk34) {
         case 7:
             for (i = 0; i < 4; i++) {
-                func_8001ACDC_main(actor->unk28[i]);
+                Hu3DModelKill(actor->unk28[i]);
             }
-            func_80033354_main(actor->unk20);
-            func_80033354_main(actor->unk30);
+            HmfAnimKill(actor->unk20);
+            HmfAnimKill(actor->unk30);
             break;
         case 4:
         case 8:
         case 10:
-            func_8001ACDC_main(actor->unk28[0]);
+            Hu3DModelKill(actor->unk28[0]);
             break;
         case 12:
-            func_80046558_main(actor->model);
+            HuAuraKill(actor->model);
             break;
     }
     if (actor->anim >= 0) {
-        func_80033354_main(actor->anim);
+        HmfAnimKill(actor->anim);
     }
     if (actor->model >= 0) {
-        func_8001ACDC_main(actor->model);
+        Hu3DModelKill(actor->model);
     }
     if (actor->mot >= 0) {
-        func_8001ACDC_main(actor->mot);
+        Hu3DModelKill(actor->mot);
     }
     actor->mot = actor->model = -1;
     HuPrcVSleep();
@@ -813,7 +813,7 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
     HuPrcVSleep();
     model = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0x2AD);
     actor->model = model;
-    func_8001C814_main(model, -1, 2);
+    Hu3DMotionAttrChange(model, -1, 2);
     Hu3DModelScaleSet(model, def->scale, def->scale, def->scale);
     actor->pos = def->pos;
     HuPrcVSleep();
@@ -836,8 +836,8 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
         id = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0x1D);
         mot = id;
         HuPrcVSleep();
-        func_8001C5B4_main(model, id);
-        func_8001C814_main(model, -1, 2);
+        Hu3DMotionCopy(model, id);
+        Hu3DMotionAttrChange(model, -1, 2);
         actor->mot = mot;
     }
     switch ((s16)actor->unk34) {
@@ -857,8 +857,8 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
             actor->unk18 = 0.0f;
             actor->unk36 = 30;
             actor->unkC = 0.0f;
-            func_8001FA68_main(model);
-            func_8001F9E4_main(model, 255);
+            Hu3DModelColorChangeInit(model);
+            Hu3DModelTPLvlSet(model, 255);
             break;
         case 4:
             actor->unk36 = def->unk14;
@@ -868,10 +868,10 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
             part = ((s32(*)(void *, u32))Hu3DModelCreate)(data, 0x2AD);
             actor->unk28[0] = part;
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
-            func_8001C5B4_main(part, mot);
-            func_8001C814_main(part, -1, 2);
+            Hu3DMotionCopy(part, mot);
+            Hu3DMotionAttrChange(part, -1, 2);
             HuPrcVSleep();
-            func_8001C514_main(part);
+            Hu3DModelDynamicFree(part);
             HuPrcVSleep();
             break;
         case 5:
@@ -889,7 +889,7 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
             HuPrcVSleep();
             hasAnim = TRUE;
             actor->unk20 = HmfAnimCreate(HmfModelData[model].hmf, data, 0, "c201n_00_DEF");
-            func_80034048_main(actor->unk20, 5);
+            HmfAnimTimeSet(actor->unk20, 5);
             HuMemMemoryFreePerm(data);
             HuPrcVSleep();
             for (i = 0; i < 4; i++) {
@@ -906,9 +906,9 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
                         actor->unk30 = HmfAnimCreate(HmfModelData[(s16)child].hmf, data, 0, "c201n_00_DEF");
                         HuMemMemoryFreePerm(data);
                         HuPrcVSleep();
-                        func_80034048_main(actor->unk30, 8);
-                        func_8001C448_main(child);
-                        func_8001C514_main(child);
+                        HmfAnimTimeSet(actor->unk30, 8);
+                        Hu3DModelRemakeStatic(child);
+                        Hu3DModelDynamicFree(child);
                         break;
                     case 1:
                         data = DataRead(def->file);
@@ -922,8 +922,8 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
                         actor->anim = HmfAnimCreate(HmfModelData[(s16)child].hmf, data, 0, "c201n_00_DEF");
                         HuMemMemoryFreePerm(data);
                         HuPrcVSleep();
-                        func_8001C448_main(child);
-                        func_8001C514_main(child);
+                        Hu3DModelRemakeStatic(child);
+                        Hu3DModelDynamicFree(child);
                         break;
                     case 2:
                         link = actor->unk28[1];
@@ -935,7 +935,7 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
                         break;
                 }
                 actor->unk28[i] = link;
-                func_8001C814_main(link, -1, 2);
+                Hu3DMotionAttrChange(link, -1, 2);
                 Hu3DModelScaleSet(link, def->scale, def->scale, def->scale);
                 HuPrcVSleep();
             }
@@ -946,8 +946,8 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
             part = Hu3DModelLink(model);
             actor->unk28[0] = part;
             actor->unk36 = def->unk14;
-            func_8001C814_main(part, -1, 2);
-            func_8001C6A8_main(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
+            Hu3DMotionAttrChange(part, -1, 2);
+            Hu3DMotionTimeSet(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
             Hu3DModelRotSet(model, -15.0f, 80.0f, 0.0f);
             Hu3DModelRotSet(part, -15.0f, -80.0f, 0.0f);
@@ -956,14 +956,14 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
             part = Hu3DModelLink(model);
             actor->unk28[0] = part;
             actor->unk36 = def->unk14;
-            func_8001C814_main(part, -1, 2);
-            func_8001C6A8_main(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
+            Hu3DMotionAttrChange(part, -1, 2);
+            Hu3DMotionTimeSet(part, D_800CCF58_main[HmfModelData[part].unk02].unk02 * 0.5f);
             Hu3DModelScaleSet(part, def->scale, def->scale, def->scale);
             Hu3DModelRotSet(model, 0.0f, -30.0f, 0.0f);
             Hu3DModelRotSet(part, 0.0f, 30.0f, 0.0f);
             break;
         case 12:
-            func_800461B4_main(model);
+            HuAuraCreateDefault(model);
             break;
         case 9:
             Hu3DModelRotSet(model, -30.0f, def->unk14, 0.0f);
@@ -976,9 +976,9 @@ StaffActorDef *func_80109F34_staff(StaffActor *actor, StaffActorDef *def) {
             break;
     }
     if (hasAnim) {
-        func_8001C448_main(model);
+        Hu3DModelRemakeStatic(model);
     }
-    func_8001C514_main(model);
+    Hu3DModelDynamicFree(model);
     actor->unk3A = 1;
     def++;
     HuPrcVSleep();
@@ -1171,9 +1171,9 @@ void func_8010A848_staff(void) {
                             a->unk36 = 30;
                         }
                         f = (cosdf(a->unkC) + 1.0f) * 127.0f;
-                        func_8001F9E4_main(model, f);
+                        Hu3DModelTPLvlSet(model, f);
                     } else {
-                        func_8001F9E4_main(model, 0xFF);
+                        Hu3DModelTPLvlSet(model, 0xFF);
                         a->unk36--;
                     }
                     a->unk18 += 3.0f;
@@ -1242,28 +1242,28 @@ void func_8010B1E0_staff(void) {
         switch ((s16)actor->unk34) {
             case 7:
                 for (i = 0; i < 4; i++) {
-                    func_8001ACDC_main(actor->unk28[i]);
+                    Hu3DModelKill(actor->unk28[i]);
                 }
-                func_80033354_main(actor->unk20);
-                func_80033354_main(actor->unk30);
+                HmfAnimKill(actor->unk20);
+                HmfAnimKill(actor->unk30);
                 break;
             case 4:
             case 8:
             case 10:
-                func_8001ACDC_main(actor->unk28[0]);
+                Hu3DModelKill(actor->unk28[0]);
                 break;
             case 12:
-                func_80046558_main(actor->model);
+                HuAuraKill(actor->model);
                 break;
         }
         if (actor->anim >= 0) {
-            func_80033354_main(actor->anim);
+            HmfAnimKill(actor->anim);
         }
         if (actor->model >= 0) {
-            func_8001ACDC_main(actor->model);
+            Hu3DModelKill(actor->model);
         }
         if (actor->mot >= 0) {
-            func_8001ACDC_main(actor->mot);
+            Hu3DModelKill(actor->mot);
         }
         actor->model = -1;
         actor->mot = -1;
@@ -1342,7 +1342,7 @@ void func_8010B514_staff(s16 type, s16 count) {
     }
     p = sprites;
     for (i = 0; i < num; i++) {
-        *p++ = func_8000B838_main(*files++);
+        *p++ = espFileLoad(*files++);
     }
     slots = HuMemAllocTag(count * sizeof(StaffSprSlot), 0x7918);
     for (i = 0, slot = slots; i < count; i++, slot++) {
@@ -1351,17 +1351,17 @@ void func_8010B514_staff(s16 type, s16 count) {
         slot->count = 0;
         slot->group = grp = HuSprGrpCreate(members, 2);
         for (j = 0; j < members; j++) {
-            func_80055458_main(grp, j, 0x100);
+            HuSprAlphaSet(grp, j, 0x100);
             HuSprAttrReset(grp, j, 0xFFFF);
             HuSprAttrSet(grp, j, 0x9000);
             HuSprScaleSet(grp, j, 1.0f, 1.0f);
-            func_800550F4_main(grp, j, 0);
+            HuSprAnmModeSet(grp, j, 0);
             HuSprPriSet(grp, j, 400);
-            func_80055420_main(grp, j, 0xFF, 0xFF, 0xFF);
+            HuSprColorSet(grp, j, 0xFF, 0xFF, 0xFF);
             if (j != 0) {
-                func_800554C4_main(grp, j, 0);
+                HuSprParentSet(grp, j, 0);
             } else {
-                func_800554C4_main(grp, 0, -1);
+                HuSprParentSet(grp, 0, -1);
             }
         }
     }
@@ -1465,7 +1465,7 @@ void func_8010B9BC_staff(s16 type, s16 index, s16 x, s16 y) {
             break;
     }
     if (entry->count != 0) {
-        func_80054904_main(entry->group, 0, x, y);
+        HuSprPosSet(entry->group, 0, x, y);
     }
 }
 
@@ -1518,7 +1518,7 @@ void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y) {
     if ((u32)id > 0x80000000) {
         text = (u8 *)id;
     } else {
-        mess = text = func_800364DC_main(id);
+        mess = text = HuStrRead(id);
     }
     str = text;
     width = 0;
@@ -1535,9 +1535,9 @@ void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y) {
             width += space;
         } else if ((u8)(c - 'A') < 26) {
             c -= 'A';
-            func_80055024_main(group, member, sprites[c], 0);
+            HuSprResSet(group, member, sprites[c], 0);
             if (member != 0) {
-                func_800554C4_main(group, member, 0);
+                HuSprParentSet(group, member, 0);
             }
             pos[member] = width;
             width += space;
@@ -1546,18 +1546,18 @@ void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y) {
             }
             member++;
         } else if (c == 0x33) {
-            func_80055024_main(group, member, sprites[26], 0);
+            HuSprResSet(group, member, sprites[26], 0);
             if (member != 0) {
-                func_800554C4_main(group, member, 0);
+                HuSprParentSet(group, member, 0);
             }
             pos[member] = width;
             width += space;
             member++;
         } else if ((u8)(c - 0x5B) < 2) {
             c -= 'A';
-            func_80055024_main(group, member, sprites[c], 0);
+            HuSprResSet(group, member, sprites[c], 0);
             if (member != 0) {
-                func_800554C4_main(group, member, 0);
+                HuSprParentSet(group, member, 0);
             }
             pos[member] = width;
             width += space;
@@ -1570,15 +1570,15 @@ void func_8010BA30_staff(s16 type, s16 index, s32 id, s16 x, s16 y) {
     }
     dx = -(width >> 1);
     dy = 0;
-    func_80054904_main(group, 0, entry->x, entry->y);
+    HuSprPosSet(group, 0, entry->x, entry->y);
     for (i = 1; i < member; i++) {
         px = dx + pos[i];
-        func_80054904_main(group, i, px, dy);
+        HuSprPosSet(group, i, px, dy);
         HuSprAttrReset(group, i, 0x8000);
     }
     entry->count = member;
     if (mess != NULL) {
-        func_800365E8_main(mess);
+        HuStrFree(mess);
     }
 }
 

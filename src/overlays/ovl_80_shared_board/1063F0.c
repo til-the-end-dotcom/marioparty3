@@ -39,7 +39,7 @@ static void sMBScissorWipeOutProc(void) {
     omDelPrcObj(NULL);
 }
 
-void func_800F292C_shared_board(void) {
+void MBScissorWipeOut(void) {
     omAddPrcObj(sMBScissorWipeOutProc, 0x1002, 0, 0);
 }
 
@@ -59,7 +59,7 @@ static void sMBScissorWipeInProc(void) {
     omDelPrcObj(NULL);
 }
 
-void func_800F29EC_shared_board(void) {
+void MBScissorWipeIn(void) {
     omAddPrcObj(sMBScissorWipeInProc, 0x1002, 0, 0);
 }
 

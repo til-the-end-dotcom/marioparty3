@@ -7,7 +7,7 @@ void MBMgCallHisInit(void);
 void MBMgCallInit(void);
 void MBMgCallClose(void);
 void MBMgCallListCreate(s32 arg0);
-void func_800E00EC_shared_board(void);
+void MBMgCallListStart(void);
 void MBArrayShuffle(u8 *output, s32 count);
 Process *MBMgCallCreate(void);
 Process *MBMgCallBattleCreate(void);

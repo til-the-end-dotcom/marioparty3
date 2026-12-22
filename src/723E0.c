@@ -1,33 +1,33 @@
 #include "common.h"
 
-u8 func_80071A5C_main(ALSeq *seq);
-u32 func_80071A70_main(ALSeq *seq);
+u8 n_getByte(ALSeq *seq);
+u32 n_seqReadVarLen(ALSeq *seq);
 
 // libultra alSeqNextEvent: read the next MIDI or meta event.
-void func_800717E0_main(ALSeq *seq, ALEvent *event) {
+void n_alSeqNextEvent(ALSeq *seq, ALEvent *event) {
     u8 status;
     s32 deltaTicks;
 
-    deltaTicks = func_80071A70_main(seq);
+    deltaTicks = n_seqReadVarLen(seq);
     seq->lastTicks += deltaTicks;
-    status = func_80071A5C_main(seq);
+    status = n_getByte(seq);
     if (status == AL_MIDI_Meta) {
-        u8 type = func_80071A5C_main(seq);
+        u8 type = n_getByte(seq);
         if (type == AL_MIDI_META_TEMPO) {
             event->type = AL_TEMPO_EVT;
             event->msg.tempo.ticks = deltaTicks;
             event->msg.tempo.status = status;
             event->msg.tempo.type = type;
-            event->msg.tempo.len = func_80071A5C_main(seq);
-            event->msg.tempo.byte1 = func_80071A5C_main(seq);
-            event->msg.tempo.byte2 = func_80071A5C_main(seq);
-            event->msg.tempo.byte3 = func_80071A5C_main(seq);
+            event->msg.tempo.len = n_getByte(seq);
+            event->msg.tempo.byte1 = n_getByte(seq);
+            event->msg.tempo.byte2 = n_getByte(seq);
+            event->msg.tempo.byte3 = n_getByte(seq);
         } else if (type == AL_MIDI_META_EOT) {
             event->type = AL_SEQ_END_EVT;
             event->msg.end.ticks = deltaTicks;
             event->msg.end.status = status;
             event->msg.end.type = type;
-            event->msg.end.len = func_80071A5C_main(seq);
+            event->msg.end.len = n_getByte(seq);
         }
         seq->lastStatus = 0;
     } else {
@@ -35,7 +35,7 @@ void func_800717E0_main(ALSeq *seq, ALEvent *event) {
         event->msg.midi.ticks = deltaTicks;
         if (status & 0x80) {
             event->msg.midi.status = status;
-            event->msg.midi.byte1 = func_80071A5C_main(seq);
+            event->msg.midi.byte1 = n_getByte(seq);
             seq->lastStatus = status;
         } else {
             event->msg.midi.status = seq->lastStatus;
@@ -43,7 +43,7 @@ void func_800717E0_main(ALSeq *seq, ALEvent *event) {
         }
         if (((event->msg.midi.status & 0xF0) != AL_MIDI_ProgramChange) &&
             ((event->msg.midi.status & 0xF0) != AL_MIDI_ChannelPressure)) {
-            event->msg.midi.byte2 = func_80071A5C_main(seq);
+            event->msg.midi.byte2 = n_getByte(seq);
         } else {
             event->msg.midi.byte2 = 0;
         }
@@ -51,7 +51,7 @@ void func_800717E0_main(ALSeq *seq, ALEvent *event) {
 }
 
 // libultra alSeqNewMarker: make a marker at a time in the sequence.
-void func_80071948_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
+void n_alSeqNewMarker(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
     ALEvent evt;
     u8 *savePtr;
     u8 *lastPtr;
@@ -77,7 +77,7 @@ void func_80071948_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
         lastPtr = seq->curPtr;
         lastStatus = seq->lastStatus;
         lastTicks = seq->lastTicks;
-        func_800717E0_main(seq, &evt);
+        n_alSeqNextEvent(seq, &evt);
         if (evt.type == AL_SEQ_END_EVT) {
             lastPtr = seq->curPtr;
             lastStatus = seq->lastStatus;
@@ -95,12 +95,12 @@ void func_80071948_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
 }
 
 // libultra __getByte: next byte of the sequence.
-u8 func_80071A5C_main(ALSeq *seq) {
+u8 n_getByte(ALSeq *seq) {
     return *seq->curPtr++;
 }
 
 // libultra __readVarLen: read a variable length number.
-u32 func_80071A70_main(ALSeq *seq) {
+u32 n_seqReadVarLen(ALSeq *seq) {
     u32 value;
     u32 c;
 
@@ -128,7 +128,7 @@ typedef struct UnkSynth723E0 {
 extern UnkSynth723E0 *D_800A2884_main;
 
 // libultra alMainBusPull: mix the effect buses into the output.
-Acmd *func_80071AC0_main(s32 sampleOffset, Acmd *p) {
+Acmd *n_alMainBusPull(s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
 
     aClearBuffer(ptr++, 0x4E0, 0x2E0);

@@ -28,7 +28,7 @@ typedef struct UnkBowser2 {
     s32 unk_20;
 } UnkBowser2; // sizeof 0x24
 
-void func_8005A6B0_main(void);
+void HuWinInit(void);
 void func_80108D2C_koopa(void);
 void func_80109220_koopa(omObjData *);
 void func_8010926C_koopa(void);
@@ -144,14 +144,14 @@ s16 D_80109464_koopa[][2] = {
 //.text
 void func_801092A0_koopa(void);
 
-void func_800F2A34_shared_board(void);
-void func_800EE740_shared_board(void);
+void MBSprSetCloseAll(void);
+void MBMotionEndShiftClose(void);
 void func_800F27C4_shared_board(void);
 void MBModelClose(void);
 
 void MBModelInit(void);
-void func_800F26E8_shared_board(void);
-void func_800F2A20_shared_board(void);
+void MBPlayerModelInit(void);
+void MBSprSetInit(void);
 
 void func_80108360_koopa(s32);
 
@@ -165,17 +165,17 @@ void func_801059A0_koopa(void) {
     omInitObjMan(0x32, 0x32);
     func_801092D4_koopa();
     func_8010926C_koopa();
-    func_800D95C4_shared_board(1000.0f);
-    func_8005A6B0_main();
-    func_800F453C_shared_board();
+    MBModelShadowHeightSet(1000.0f);
+    HuWinInit();
+    MBStatusInit();
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         MBStatusPosSet(i, 0x1E, -0x32);
     }
     omAddPrcObj(func_80108D2C_koopa, 0x300, 0x2000, 0);
     omAddObj(0x1000, 0, 0, -1, func_80109220_koopa);
-    func_800EA60C_shared_board();
+    MBMasuInit();
     MBMasuCreate(0x13, 0x23A);
-    func_8004A208_main();
+    omSysObjInit();
 }
 
 void func_80105A8C_koopa(void) {
@@ -199,17 +199,17 @@ void func_80105AD8_koopa(omObjData *obj) {
             obj->trans.y += 16.0f;
             for (i = 0; i < 5; i++) {
                 p = D_80109518_koopa[i];
-                func_8005BA90_main(p[0], p[1] + p[3] / 2, p[2] + p[4] / 2 + (s16)obj->trans.y);
+                HuWinPosSet(p[0], p[1] + p[3] / 2, p[2] + p[4] / 2 + (s16)obj->trans.y);
             }
             if (D_8010955E_koopa != -1) {
-                func_80054904_main(D_8010955E_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] + 0x32);
+                HuSprPosSet(D_8010955E_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] + 0x32);
             }
             if (D_8010955A_koopa != -1) {
-                func_80054904_main(D_8010955A_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x1E);
+                HuSprPosSet(D_8010955A_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x1E);
             }
             for (i = 0; i < 2; i++) {
                 if (D_80109554_koopa[i] != -1) {
-                    func_80054904_main(D_80109554_koopa[i], 0, D_8010951A_koopa[0] + i * 200, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x28);
+                    HuSprPosSet(D_80109554_koopa[i], 0, D_8010951A_koopa[0] + i * 200, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x28);
                 }
             }
             if (obj->trans.y >= 288.0f) {
@@ -300,13 +300,13 @@ void func_80105AD8_koopa(omObjData *obj) {
             for (i = 0; i < 5; i++) {
                 p = D_80109518_koopa[i];
                 if (i == obj->work[1]) {
-                    func_8005FBF8_main(p[0], 0, 0xC8, 0);
-                    func_8005BEE0_main(p[0], 0x100);
-                    func_8005BE30_main(p[0], 0x2328);
+                    HuWinBGColSet(p[0], 0, 0xC8, 0);
+                    HuWinBGTPLvlSet(p[0], 0x100);
+                    HuWinPriSet(p[0], 0x2328);
                 } else {
-                    func_8005FBF8_main(p[0], 0x40, 0x40, 0x80);
-                    func_8005BEE0_main(p[0], 0);
-                    func_8005BE30_main(p[0], 0x2710);
+                    HuWinBGColSet(p[0], 0x40, 0x40, 0x80);
+                    HuWinBGTPLvlSet(p[0], 0);
+                    HuWinPriSet(p[0], 0x2710);
                 }
             }
             if (obj->trans.z != 0.0f) {
@@ -359,16 +359,16 @@ void func_80105AD8_koopa(omObjData *obj) {
                         }
                         obj->work[0] = 2;
                         obj->work[3] = 0x3C;
-                        func_8005D294_main(D_80109518_koopa[obj->work[1]][0]);
+                        HuWinMesClear(D_80109518_koopa[obj->work[1]][0]);
                         if (D_8010954A_koopa[obj->work[1]] == 0) {
-                            func_8005B6BC_main(D_80109518_koopa[obj->work[1]][0], (u32)D_80109508_koopa, 0);
-                            func_8006022C_main((u32)D_80109508_koopa, 0);
+                            HuWinInsertMesSet(D_80109518_koopa[obj->work[1]][0], (u32)D_80109508_koopa, 0);
+                            HuWinInsertMesSizeSet((u32)D_80109508_koopa, 0);
                         }
-                        func_8005B43C_main(D_80109518_koopa[obj->work[1]][0], D_80109354_koopa[D_8010954A_koopa[obj->work[1]]], -2, 4);
-                        func_8005C02C_main(D_80109518_koopa[obj->work[1]][0], 1);
-                        func_8005C154_main(D_80109518_koopa[obj->work[1]][0], 0xA0, 0xA0, 0xA0);
-                        func_8005FBF8_main(D_80109518_koopa[obj->work[1]][0], 0xFE, 0xFF, 0xD0);
-                        func_8005BDFC_main(D_80109518_koopa[obj->work[1]][0], 0);
+                        HuWinMesSet(D_80109518_koopa[obj->work[1]][0], D_80109354_koopa[D_8010954A_koopa[obj->work[1]]], -2, 4);
+                        HuWinMesColSet(D_80109518_koopa[obj->work[1]][0], 1);
+                        HuWinMesPalFirstSet(D_80109518_koopa[obj->work[1]][0], 0xA0, 0xA0, 0xA0);
+                        HuWinBGColSet(D_80109518_koopa[obj->work[1]][0], 0xFE, 0xFF, 0xD0);
+                        HuWinMesSpeedSet(D_80109518_koopa[obj->work[1]][0], 0);
                     } else {
                         obj->mtncnt = 1;
                         if (obj->rot.y >= 0.5f) {
@@ -404,17 +404,17 @@ void func_80105AD8_koopa(omObjData *obj) {
             obj->trans.y -= 32.0f;
             for (i = 0; i < 5; i++) {
                 p = D_80109518_koopa[i];
-                func_8005BA90_main(p[0], p[1] + p[3] / 2, p[2] + p[4] / 2 + (s16)obj->trans.y);
+                HuWinPosSet(p[0], p[1] + p[3] / 2, p[2] + p[4] / 2 + (s16)obj->trans.y);
             }
             if (D_8010955E_koopa != -1) {
-                func_80054904_main(D_8010955E_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] + 0x32);
+                HuSprPosSet(D_8010955E_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] + 0x32);
             }
             if (D_8010955A_koopa != -1) {
-                func_80054904_main(D_8010955A_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x1E);
+                HuSprPosSet(D_8010955A_koopa, 0, D_8010951A_koopa[0] + 0x64, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x1E);
             }
             for (i = 0; i < 2; i++) {
                 if (D_80109554_koopa[i] != -1) {
-                    func_80054904_main(D_80109554_koopa[i], 0, D_8010951A_koopa[0] + i * 200, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x28);
+                    HuSprPosSet(D_80109554_koopa[i], 0, D_8010951A_koopa[0] + i * 200, (s32)obj->trans.y + D_8010951A_koopa[1] - 0x28);
                 }
             }
             if (obj->trans.y <= 0.0f) {
@@ -426,7 +426,7 @@ void func_80105AD8_koopa(omObjData *obj) {
     if (D_80109562_koopa != -1) {
         for (i = 0; !(obj->rot.z < *(s8 *)D_801093A8_koopa[i]); i++) {
         }
-        func_80054904_main(D_80109562_koopa, 0, (s8)D_801093A8_koopa[i][1] + 0x32, D_801093A4_koopa + obj->work[1] * 20);
+        HuSprPosSet(D_80109562_koopa, 0, (s8)D_801093A8_koopa[i][1] + 0x32, D_801093A4_koopa + obj->work[1] * 20);
     }
 }
 
@@ -486,7 +486,7 @@ void func_80106AB8_koopa(void) {
     for (i = 0; i < ARRAY_COUNT(D_80109518_koopa); i++) {
         s16 *temp = D_80109518_koopa[i];
         if (temp[0] != -1) {
-            func_8005F364_main(temp[0]);
+            HuWinKill(temp[0]);
             temp[0] = -1;
         }
     }
@@ -545,47 +545,47 @@ void func_80106C78_koopa(void) {
     if (D_8010955E_koopa == -1) {
         D_8010955E_koopa = HuSprGrpCreate(1, 5);
         temp_v0 = DataRead(0x1301EB);
-        D_80109560_koopa = func_80055810_main(temp_v0);
+        D_80109560_koopa = HuSprResRead(temp_v0);
         DataClose(temp_v0);
-        func_80055024_main(D_8010955E_koopa, 0, D_80109560_koopa, 0);
+        HuSprResSet(D_8010955E_koopa, 0, D_80109560_koopa, 0);
         HuSprPriSet(D_8010955E_koopa, 0, 0x4770);
         HuSprAttrSet(D_8010955E_koopa, 0, 0x1000);
-        func_80054904_main(D_8010955E_koopa, 0, D_8010951A_koopa[0] + 0x64, D_8010951A_koopa[1] + 0x32);
-        func_80055420_main(D_8010955E_koopa, 0, 0, 0, 0);
+        HuSprPosSet(D_8010955E_koopa, 0, D_8010951A_koopa[0] + 0x64, D_8010951A_koopa[1] + 0x32);
+        HuSprColorSet(D_8010955E_koopa, 0, 0, 0, 0);
         D_8010955A_koopa = HuSprGrpCreate(1, 5);
         temp_v0 = DataRead(0x1301E9);
-        D_8010955C_koopa = func_80055810_main(temp_v0);
+        D_8010955C_koopa = HuSprResRead(temp_v0);
         DataClose(temp_v0);
-        func_80055024_main(D_8010955A_koopa, 0, D_8010955C_koopa, 0);
+        HuSprResSet(D_8010955A_koopa, 0, D_8010955C_koopa, 0);
         HuSprPriSet(D_8010955A_koopa, 0, 0x4770);
         HuSprAttrSet(D_8010955A_koopa, 0, 0x1000);
-        func_80054904_main(D_8010955A_koopa, 0, D_8010951A_koopa[0] + 0x64, D_8010951A_koopa[1] - 0x1E);
+        HuSprPosSet(D_8010955A_koopa, 0, D_8010951A_koopa[0] + 0x64, D_8010951A_koopa[1] - 0x1E);
         temp_v0 = DataRead(0x130260);
-        D_80109558_koopa = func_80055810_main(temp_v0);
+        D_80109558_koopa = HuSprResRead(temp_v0);
         DataClose(temp_v0);
         randVal = MBRand(5.0f);
         for (i = 0; i < ARRAY_COUNT(D_80109554_koopa); i++) {
             D_80109554_koopa[i] = HuSprGrpCreate(1, 5);
-            func_80055024_main(D_80109554_koopa[i], 0, D_80109558_koopa, 1);
+            HuSprResSet(D_80109554_koopa[i], 0, D_80109558_koopa, 1);
             HuSprPriSet(D_80109554_koopa[i], 0, 0x4770);
             HuSprAttrSet(D_80109554_koopa[i], 0, 0x1000);
-            func_80054904_main(D_80109554_koopa[i], 0, D_8010951A_koopa[0] + (i * 0xC8), (D_8010951A_koopa[1] - 0x28));
+            HuSprPosSet(D_80109554_koopa[i], 0, D_8010951A_koopa[0] + (i * 0xC8), (D_8010951A_koopa[1] - 0x28));
             if ((randVal == 0) && (D_80109504_koopa == 0)) {
                 var_v0_2 = D_80109500_koopa;
                 if (var_v0_2 == 0) {
-                    func_80055420_main(D_80109554_koopa[i], 0, 0, 0, 0xFF);
+                    HuSprColorSet(D_80109554_koopa[i], 0, 0, 0, 0xFF);
                 } else {
                     if (var_v0_2 < 0) {
                         var_v0_2 = -var_v0_2;
                     }
                     if (var_v0_2 < 2) {
-                        func_80055420_main(D_80109554_koopa[i], 0, 0xFF, 0xFF, 0);
+                        HuSprColorSet(D_80109554_koopa[i], 0, 0xFF, 0xFF, 0);
                     } else {
-                        func_80055420_main(D_80109554_koopa[i], 0, 0xFF, 0, 0);
+                        HuSprColorSet(D_80109554_koopa[i], 0, 0xFF, 0, 0);
                     }
                 }
             } else {
-                func_80055420_main(D_80109554_koopa[i], 0, 0xFF, 0, 0);
+                HuSprColorSet(D_80109554_koopa[i], 0, 0xFF, 0, 0);
             }
         }
     }
@@ -597,12 +597,12 @@ void func_80106FC8_koopa(void) {
     if (D_80109562_koopa == -1) {
         D_80109562_koopa = HuSprGrpCreate(1, 5);
         temp_v0 = DataRead(0x1301EA);
-        D_80109564_koopa = func_80055810_main(temp_v0);
+        D_80109564_koopa = HuSprResRead(temp_v0);
         DataClose(temp_v0);
-        func_80055024_main(D_80109562_koopa, 0, D_80109564_koopa, 0);
+        HuSprResSet(D_80109562_koopa, 0, D_80109564_koopa, 0);
         HuSprPriSet(D_80109562_koopa, 0, 0x100);
         HuSprAttrSet(D_80109562_koopa, 0, 0x1000);
-        func_80054904_main(D_80109562_koopa, 0, 0x32, D_801093A4_koopa);
+        HuSprPosSet(D_80109562_koopa, 0, 0x32, D_801093A4_koopa);
     }
 }
 
@@ -674,10 +674,10 @@ void func_80107190_koopa(void) {
         box[2] = src[i].unk_02;
         box[3] = src[i].unk_04;
         box[4] = src[i].unk_06;
-        box[0] = func_8005A968_main(box[1] + box[3] / 2, box[2] + box[4] / 2, box[3], box[4], 0, 4);
-        func_80060144_main(box[0]);
-        func_8005BCA4_main(box[0], box[3] / 2, box[4] / 2);
-        func_8005BEE0_main(box[0], 0);
+        box[0] = HuWinCreate(box[1] + box[3] / 2, box[2] + box[4] / 2, box[3], box[4], 0, 4);
+        HuWinStub(box[0]);
+        HuWinCenterPointSet(box[0], box[3] / 2, box[4] / 2);
+        HuWinBGTPLvlSet(box[0], 0);
         switch (i) {
             case 0:
             case 1:
@@ -725,11 +725,11 @@ void func_80107190_koopa(void) {
         box = D_80109518_koopa[i];
         if (D_8010954A_koopa[i] == 0) {
             sprintf(D_80109508_koopa, D_801094C0_koopa, func_80107658_koopa(0, D_801094F4_koopa));
-            func_8005B6BC_main(box[0], (u32)D_80109508_koopa, 0);
-            func_8006022C_main((u32)D_80109508_koopa, 0);
+            HuWinInsertMesSet(box[0], (u32)D_80109508_koopa, 0);
+            HuWinInsertMesSizeSet((u32)D_80109508_koopa, 0);
         }
-        func_8005B43C_main(box[0], D_80109354_koopa[D_8010954A_koopa[i]], -2, 4);
-        func_8005BDFC_main(box[0], 0);
+        HuWinMesSet(box[0], D_80109354_koopa[D_8010954A_koopa[i]], -2, 4);
+        HuWinMesSpeedSet(box[0], 0);
     }
     D_80109550_koopa = omAddObj(0x8000, 0, 0, -1, func_80105AD8_koopa);
     D_80109550_koopa->work[0] = 3;
@@ -761,16 +761,16 @@ s32 func_801076CC_koopa(s32 playerIndex) {
 }
 
 void func_80107724_koopa(void) {
-    func_800F5E24_shared_board(D_801094F4_koopa);
+    MBStatusDuelRivalSet(D_801094F4_koopa);
     MBStatusDispMoveSet(0x18);
-    func_800F5E24_shared_board(-1);
+    MBStatusDuelRivalSet(-1);
     HuPrcSleep(20);
 }
 
 void func_8010775C_koopa(void) {
-    func_800F5E24_shared_board(D_801094F4_koopa);
+    MBStatusDuelRivalSet(D_801094F4_koopa);
     MBStatusDispMoveSet(0x18);
-    func_800F5E24_shared_board(-1);
+    MBStatusDuelRivalSet(-1);
 }
 
 s32 func_8010778C_koopa(void) {
@@ -784,19 +784,19 @@ s32 func_8010778C_koopa(void) {
         MBWinInsertOpen(0x420E, D_80109508_koopa, 0, 0, 0, 0);
     }
 
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     func_80107724_koopa();
     MBMotionShiftSet(D_801094F8_koopa, 2, 0, 5, 0);
-    func_800EE884_shared_board(D_801094F8_koopa, -1, 2);
+    MBMotionEndShiftSet(D_801094F8_koopa, -1, 2);
     HuPrcSleep(14);
     HuAudFXPlay(0x29F);
     MBCoinTakeCreate(D_801094F4_koopa, -temp_v0);
     MBPlayerVibrate(D_801094F6_koopa, 3);
     HuPrcSleep(30);
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     return 0;
 }
 
@@ -823,12 +823,12 @@ s32 func_801078CC_koopa(void) {
         MBWinInsertOpen(0x4211, D_80109508_koopa, 0, 0, 0, 0);
     }
 
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     MBStatusDispMoveSet(0);
     HuPrcSleep(20);
     MBMotionShiftSet(D_801094F8_koopa, 2, 0, 5, 0);
-    func_800EE884_shared_board(D_801094F8_koopa, -1, 2);
+    MBMotionEndShiftSet(D_801094F8_koopa, -1, 2);
     HuPrcSleep(14);
     HuAudFXPlay(0x29F);
     var_a0_2 = -10000;
@@ -847,13 +847,13 @@ s32 func_801078CC_koopa(void) {
 
     HuPrcSleep(30);
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     return 0;
 }
 
-UnkBoard8 *func_800F2C48_shared_board(s16 arg0, s16 arg1);
-void func_800F2CA4_shared_board(UnkBoard8 *arg0);
+UnkBoard8 *MBSprSetCreate(s16 arg0, s16 arg1);
+void MBSprSetKill(UnkBoard8 *arg0);
 s32 MBItemFindEmpty(s32 arg0);
 void func_8010775C_koopa(void);
 
@@ -864,13 +864,13 @@ s32 func_80107A9C_koopa(void) {
     f32 scale;
 
     MBWinOpen(0x4212);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     if (MBItemFindEmpty(D_801094F4_koopa) == -1) {
         func_80107724_koopa();
         MBWinOpen(0x4213);
-        func_800EC3C0_shared_board(D_801094F4_koopa);
-        func_800EC3E4_shared_board();
+        MBWinWaitForPlayer(D_801094F4_koopa);
+        MBWinCloseKill();
         HuAudFXPlay(0x29E);
         MBMotionShiftSet(D_801094F8_koopa, 4, 0, 20, 0);
         MBModelMotionWait(D_801094F8_koopa);
@@ -878,35 +878,35 @@ s32 func_80107A9C_koopa(void) {
         HuPrcSleep(10);
         return 1;
     }
-    spr = func_800F2C48_shared_board(1, 0);
+    spr = MBSprSetCreate(1, 0);
     data = DataRead(0x21003A);
-    spr->model[0] = func_80055810_main(data);
+    spr->model[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(spr->spriteGroup, 0, spr->model[0], 0);
+    HuSprResSet(spr->spriteGroup, 0, spr->model[0], 0);
     HuSprAttrReset(spr->spriteGroup, 0, 0xFFFF);
     HuSprAttrSet(spr->spriteGroup, 0, 0x1000);
     HuSprPriSet(spr->spriteGroup, 0, 0x1000);
-    func_80054904_main(spr->spriteGroup, 0, 160, -32);
+    HuSprPosSet(spr->spriteGroup, 0, 160, -32);
     func_8010775C_koopa();
     for (i = 0; i <= 120; i += 4) {
-        func_80054904_main(spr->spriteGroup, 0, 160, i - 32);
+        HuSprPosSet(spr->spriteGroup, 0, 160, i - 32);
         HuPrcVSleep();
     }
     HuPrcSleep(15);
     for (i = 0; i < 70; i += 5) {
-        func_80054904_main(spr->spriteGroup, 0, sindf(i) * 90.0f + 160.0f, sindf(i + 90) * 50.0f + 38.0f);
-        func_80055458_main(spr->spriteGroup, 0, 256 - i * 2);
+        HuSprPosSet(spr->spriteGroup, 0, sindf(i) * 90.0f + 160.0f, sindf(i + 90) * 50.0f + 38.0f);
+        HuSprAlphaSet(spr->spriteGroup, 0, 256 - i * 2);
         scale = 1.0f - i / 140.0f;
         HuSprScaleSet(spr->spriteGroup, 0, scale, scale);
         HuPrcVSleep();
     }
-    func_800F2CA4_shared_board(spr);
+    MBSprSetKill(spr);
     HuAudFXPlay(0x10);
     GwPlayer[D_801094F4_koopa].itemNo[MBItemFindEmpty(D_801094F4_koopa)] = 13;
     MBStatusItemIconSprReinit(D_801094F4_koopa);
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     return 0;
 }
 
@@ -917,13 +917,13 @@ s32 func_80107DDC_koopa(void) {
     f32 scale;
 
     MBWinOpen(0x4214);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     if (MBItemFindEmpty(D_801094F4_koopa) == -1) {
         func_80107724_koopa();
         MBWinOpen(0x4215);
-        func_800EC3C0_shared_board(D_801094F4_koopa);
-        func_800EC3E4_shared_board();
+        MBWinWaitForPlayer(D_801094F4_koopa);
+        MBWinCloseKill();
         HuAudFXPlay(0x29E);
         MBMotionShiftSet(D_801094F8_koopa, 4, 0, 20, 0);
         MBModelMotionWait(D_801094F8_koopa);
@@ -931,24 +931,24 @@ s32 func_80107DDC_koopa(void) {
         HuPrcSleep(10);
         return 1;
     }
-    spr = func_800F2C48_shared_board(1, 0);
+    spr = MBSprSetCreate(1, 0);
     data = DataRead(0x210034);
-    spr->model[0] = func_80055810_main(data);
+    spr->model[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(spr->spriteGroup, 0, spr->model[0], 0);
+    HuSprResSet(spr->spriteGroup, 0, spr->model[0], 0);
     HuSprAttrReset(spr->spriteGroup, 0, 0xFFFF);
     HuSprAttrSet(spr->spriteGroup, 0, 0x1000);
     HuSprPriSet(spr->spriteGroup, 0, 0x1000);
-    func_80054904_main(spr->spriteGroup, 0, 160, -32);
+    HuSprPosSet(spr->spriteGroup, 0, 160, -32);
     func_8010775C_koopa();
     for (i = 0; i <= 120; i += 4) {
-        func_80054904_main(spr->spriteGroup, 0, 160, i - 32);
+        HuSprPosSet(spr->spriteGroup, 0, 160, i - 32);
         HuPrcVSleep();
     }
     HuPrcSleep(15);
     for (i = 0; i < 70; i += 5) {
-        func_80054904_main(spr->spriteGroup, 0, sindf(i) * 90.0f + 160.0f, sindf(i + 90) * 50.0f + 38.0f);
-        func_80055458_main(spr->spriteGroup, 0, 256 - i * 2);
+        HuSprPosSet(spr->spriteGroup, 0, sindf(i) * 90.0f + 160.0f, sindf(i + 90) * 50.0f + 38.0f);
+        HuSprAlphaSet(spr->spriteGroup, 0, 256 - i * 2);
         scale = 1.0f - i / 140.0f;
         HuSprScaleSet(spr->spriteGroup, 0, scale, scale);
         HuPrcVSleep();
@@ -959,20 +959,20 @@ s32 func_80107DDC_koopa(void) {
     MBStatusItemIconSprReinit(D_801094F4_koopa);
     if (MBItemFindEmpty(D_801094F4_koopa) != -1 && MBRand(10.0f) == 0) {
         MBWinOpen(0x4216);
-        func_800EC3C0_shared_board(D_801094F4_koopa);
-        func_800EC3E4_shared_board();
+        MBWinWaitForPlayer(D_801094F4_koopa);
+        MBWinCloseKill();
         HuSprAttrReset(spr->spriteGroup, 0, 0x8000);
-        func_80055458_main(spr->spriteGroup, 0, 256);
+        HuSprAlphaSet(spr->spriteGroup, 0, 256);
         for (i = 0; i <= 10; i++) {
-            func_80054904_main(spr->spriteGroup, 0, 160, 88);
+            HuSprPosSet(spr->spriteGroup, 0, 160, 88);
             scale = i / 10.0f;
             HuSprScaleSet(spr->spriteGroup, 0, scale, scale);
             HuPrcVSleep();
         }
         HuPrcSleep(15);
         for (i = 0; i < 70; i += 5) {
-            func_80054904_main(spr->spriteGroup, 0, sindf(i) * 90.0f + 160.0f, sindf(i + 90) * 50.0f + 38.0f);
-            func_80055458_main(spr->spriteGroup, 0, 256 - i * 2);
+            HuSprPosSet(spr->spriteGroup, 0, sindf(i) * 90.0f + 160.0f, sindf(i + 90) * 50.0f + 38.0f);
+            HuSprAlphaSet(spr->spriteGroup, 0, 256 - i * 2);
             scale = 1.0f - i / 140.0f;
             HuSprScaleSet(spr->spriteGroup, 0, scale, scale);
             HuPrcVSleep();
@@ -982,10 +982,10 @@ s32 func_80107DDC_koopa(void) {
         GwPlayer[D_801094F4_koopa].itemNo[MBItemFindEmpty(D_801094F4_koopa)] = 7;
         MBStatusItemIconSprReinit(D_801094F4_koopa);
     }
-    func_800F2CA4_shared_board(spr);
+    MBSprSetKill(spr);
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     return 0;
 }
 
@@ -997,14 +997,14 @@ void func_80108360_koopa(s32 file) {
 
     MBMotionShiftSet(D_801094F8_koopa, 5, 0, 5, 0);
     model = MBModelFileCreate(file, -1, 1.0f, 0.0f, NULL);
-    func_8001C258_main(model->omObj1->model[0], 0x180, 0);
-    func_8001C8E4_main(model->omObj1->model[0], 0);
+    Hu3DModelAttrChange(model->omObj1->model[0], 0x180, 0);
+    Hu3DModelTaskModeSet(model->omObj1->model[0], 0);
     HuVecCopy3F(&model->coords, &D_801094F8_koopa->coords);
     model->coords.y += 200.0f;
     rot = 0.0f;
     for (scale = 1.0f, i = 0; scale < 12.0f; scale += 0.25, i++) {
         HuVecCopyXYZ(&model->scale, scale, scale, scale);
-        func_8008A430_main(HmfModelData[model->omObj1->model[0]].mtx, rot);
+        HuMtxRotZF(HmfModelData[model->omObj1->model[0]].mtx, rot);
         rot += 20.0f;
         if (i == 5) {
             HuAudFXPlay(0x12D);
@@ -1013,7 +1013,7 @@ void func_80108360_koopa(s32 file) {
     }
     for (i = 0; scale >= 1.0f; scale -= 0.25, i++) {
         HuVecCopyXYZ(&model->scale, scale, scale, scale);
-        func_8008A430_main(HmfModelData[model->omObj1->model[0]].mtx, rot);
+        HuMtxRotZF(HmfModelData[model->omObj1->model[0]].mtx, rot);
         rot += 20.0f;
         if (i == 32) {
             HuAudFXPlay(0x13E);
@@ -1027,30 +1027,30 @@ void func_80108360_koopa(s32 file) {
 
 s32 func_801085E4_koopa(void) {
     MBWinOpen(0x4217);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     func_80108360_koopa(0xB0036);
     MBWinOpen(0x4218);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     func_800E4A94_shared_board();
     return 0;
 }
 
 s32 func_80108664_koopa(void) {
     MBWinOpen(0x421A);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     func_80108360_koopa(0xB0037);
     MBWinOpen(0x421B);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     func_800E4B18_shared_board();
     return 0;
 }
@@ -1063,9 +1063,9 @@ s32 func_801086E4_koopa(void) {
     s32 i;
 
     MBWinOpen(0x421D);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
+    MBWinWaitForPlayer(D_801094F4_koopa);
     first = 0;
-    func_800EC3E4_shared_board();
+    MBWinCloseKill();
     func_80108360_koopa(0xB0038);
     second = MBRand(3.0f) + 1;
     MBPlayerMasuSwap(first, second);
@@ -1082,11 +1082,11 @@ s32 func_801086E4_koopa(void) {
     }
     MBPlayerMasuSwap(a, b);
     MBWinOpen(0x421E);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     return 0;
 }
 
@@ -1106,7 +1106,7 @@ void func_801087F0_koopa(void) {
     maxGain = 0;
     maxPlayer = 0;
     for (i = 0; i < 4; i++) {
-        func_800F5828_shared_board(i);
+        MBStatusPulseStart(i);
         if (maxGain < avg - GwPlayer[i].coin) {
             maxGain = avg - GwPlayer[i].coin;
             maxPlayer = i;
@@ -1132,7 +1132,7 @@ void func_801087F0_koopa(void) {
     }
     for (i = 0; i < 4; i++) {
         MBStatusColorSet(i, GwPlayer[i].color);
-        func_800F591C_shared_board(i);
+        MBStatusPulseStop(i);
     }
     omDelPrcObj(0);
 }
@@ -1148,8 +1148,8 @@ s32 func_80108A2C_koopa(void) {
     }
     if (total < 4) {
         MBWinOpen(0x4220);
-        func_800EC3C0_shared_board(D_801094F4_koopa);
-        func_800EC3E4_shared_board();
+        MBWinWaitForPlayer(D_801094F4_koopa);
+        MBWinCloseKill();
         HuAudFXPlay(0x29E);
         MBMotionShiftSet(D_801094F8_koopa, 4, 0, 20, 0);
         MBModelMotionWait(D_801094F8_koopa);
@@ -1158,25 +1158,25 @@ s32 func_80108A2C_koopa(void) {
         return 1;
     }
     MBWinOpen(0x421F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     MBStatusDispMoveSet(0);
     HuPrcSleep(20);
     HuPrcChildLink(HuPrcCurrentGet(), omAddPrcObj(func_801087F0_koopa, 0x300, 0x2000, 0));
     func_80108360_koopa(0xB0039);
     HuPrcChildWait();
     MBWinOpen(0x4221);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     MBWinOpen(0x420F);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     return 0;
 }
 
 void MBVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
 Process *MBPlayerPosMoveCreate(Vec *arg0, Vec *arg1, Vec *outVec, s32 interpolationTime);
-Process *func_800ED128_shared_board(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3);
+Process *MBVecTurnCreate(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3);
 
 s32 func_80108BB0_koopa(void) {
     Vec dir;
@@ -1185,9 +1185,9 @@ s32 func_80108BB0_koopa(void) {
 
     HuPrcSleep(15);
     MBMotionSet(D_801094F8_koopa, 6, 2);
-    func_8001C92C_main(D_801094F8_koopa->omObj1->model[0], 2.0f);
+    Hu3DMotionSpeedSet(D_801094F8_koopa->omObj1->model[0], 2.0f);
     MBVecDirGet(&D_801094F8_koopa->coords, &D_801093BC_koopa, &dir);
-    HuPrcChildLink(HuPrcCurrentGet(), func_800ED128_shared_board(&D_801094F8_koopa->rot, &dir, &D_801094F8_koopa->rot, 10));
+    HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&D_801094F8_koopa->rot, &dir, &D_801094F8_koopa->rot, 10));
     HuPrcChildWait();
     HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&D_801094F8_koopa->coords, &D_801093BC_koopa, &D_801094F8_koopa->coords, 30));
     for (i = 0; i < 30; i++) {
@@ -1196,8 +1196,8 @@ s32 func_80108BB0_koopa(void) {
     }
     MBModelDispOff(D_801094F8_koopa);
     MBWinOpen(0x4222);
-    func_800EC3C0_shared_board(D_801094F4_koopa);
-    func_800EC3E4_shared_board();
+    MBWinWaitForPlayer(D_801094F4_koopa);
+    MBWinCloseKill();
     return 1;
 }
 
@@ -1206,7 +1206,7 @@ extern s32 D_801094FC_koopa;
 void func_80108D2C_koopa(void) {
     s32 ret = 0;
 
-    func_8001EF24_main(0x3CA, 1000, 0, 0, 0);
+    Hu3DFogSet(0x3CA, 1000, 0, 0, 0);
     D_801094F8_koopa = MBModelFileCreate(0xA002F, 9, 0.7f, 1.4f, (u32 *)&D_801093C8_koopa);
     HuVecCopy3F(&D_801094F8_koopa->coords, &D_801093B0_koopa);
     HuVecCopyXYZ(&D_801094F8_koopa->scale, 2.0f, 2.0f, 2.0f);
@@ -1230,8 +1230,8 @@ void func_80108D2C_koopa(void) {
     } else {
         HuPrcSleep(20);
         MBMotionSet(D_801094F8_koopa, 4, 4);
-        func_8001C6A8_main(D_801094F8_koopa->omObj1->model[0], 1024.0f);
-        while (!func_800D9E80_shared_board(D_801094F8_koopa)) {
+        Hu3DMotionTimeSet(D_801094F8_koopa->omObj1->model[0], 1024.0f);
+        while (!MBMotionStartCheck(D_801094F8_koopa)) {
             HuPrcVSleep();
         }
         MBMotionShiftSet(D_801094F8_koopa, -1, 0, 10, 2);
@@ -1245,23 +1245,23 @@ void func_80108D2C_koopa(void) {
     if (GwPlayer[D_801094F4_koopa].coin == 0) {
         sprintf(D_80109508_koopa, D_801094C0_koopa, func_801076CC_koopa(D_801094F4_koopa));
         MBWinInsertOpen(0x420B, (s8 *)mbCharNameMesTbl[GwPlayer[D_801094F4_koopa].chr], (u32)D_80109508_koopa, 0, 0, 0);
-        func_800EC3C0_shared_board(D_801094F4_koopa);
-        func_800EC3E4_shared_board();
+        MBWinWaitForPlayer(D_801094F4_koopa);
+        MBWinCloseKill();
         func_80107724_koopa();
         MBMotionShiftSet(D_801094F8_koopa, 2, 0, 5, 0);
-        func_800EE884_shared_board(D_801094F8_koopa, -1, 2);
+        MBMotionEndShiftSet(D_801094F8_koopa, -1, 2);
         HuPrcSleep(14);
         MBCoinTakeCreate(D_801094F4_koopa, func_801076CC_koopa(D_801094F4_koopa));
         HuPrcSleep(30);
         MBWinOpen(0x420C);
-        func_800EC3C0_shared_board(D_801094F4_koopa);
-        func_800EC3E4_shared_board();
+        MBWinWaitForPlayer(D_801094F4_koopa);
+        MBWinCloseKill();
     } else {
         MBWinInsertOpen(0x420A, (s8 *)mbCharNameMesTbl[GwPlayer[D_801094F4_koopa].chr], 0, 0, 0, 0);
-        func_800EC3C0_shared_board(D_801094F4_koopa);
-        func_800EC3E4_shared_board();
+        MBWinWaitForPlayer(D_801094F4_koopa);
+        MBWinCloseKill();
         MBMotionShiftSet(D_801094F8_koopa, 2, 0, 5, 0);
-        func_800EE884_shared_board(D_801094F8_koopa, -1, 2);
+        MBMotionEndShiftSet(D_801094F8_koopa, -1, 2);
         HuPrcSleep(14);
         func_80107648_koopa();
         while (D_80109550_koopa != NULL) {
@@ -1284,10 +1284,10 @@ void func_801091C4_koopa(void) {
     if (WipeStatGet() == 0) {
         func_80109320_koopa();
         func_801092A0_koopa();
-        func_800F4730_shared_board();
-        func_8005F524_main();
-        func_800EB09C_shared_board();
-        func_800EA694_shared_board();
+        MBStatusClose();
+        HuWinAllKill();
+        MBMasuKill();
+        MBMasuClose();
         omOvlReturnEx(1);
     }
 }
@@ -1302,23 +1302,23 @@ void func_80109220_koopa(omObjData *obj) {
 
 void func_8010926C_koopa(void) {
     MBModelInit();
-    func_800F26E8_shared_board();
-    func_800EE700_shared_board();
-    func_800F2A20_shared_board();
+    MBPlayerModelInit();
+    MBMotionEndShiftInit();
+    MBSprSetInit();
 }
 
 void func_801092A0_koopa(void) {
-    func_800F2A34_shared_board();
-    func_800EE740_shared_board();
+    MBSprSetCloseAll();
+    MBMotionEndShiftClose();
     func_800F27C4_shared_board();
     MBModelClose();
 }
 
 void func_801092D4_koopa(void) {
     Hu3DCamInit(1);
-    func_800E6630_shared_board((u32)hvq_data_ROM_START);
+    MBBackDataInit((u32)hvq_data_ROM_START);
     MBBackLoad(2);
-    func_800E9344_shared_board(100.0f, 10000.0f);
+    MBCameraNearFarSet(100.0f, 10000.0f);
 }
 
 void func_80109320_koopa(void) {

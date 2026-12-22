@@ -9,15 +9,15 @@ struct N_PVoice_s {
 };
 
 extern N_ALSynth *D_800A2884_main;
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 
 // libultra audio: queues a pitch change for a voice.
-void func_8006FDE0_main(N_ALVoice *v, f32 pitch) {
+void n_alSynSetPitch(N_ALVoice *v, f32 pitch) {
     ALParam *update;
 
     if (v->pvoice) {
-        update = func_8006BBBC_main();
+        update = n_allocParam();
         if (!update) {
             return;
         }
@@ -25,6 +25,6 @@ void func_8006FDE0_main(N_ALVoice *v, f32 pitch) {
         update->type = AL_FILTER_SET_PITCH;
         update->data.f = pitch;
         update->next = 0;
-        func_8006A9C8_main(v->pvoice, AL_FILTER_ADD_UPDATE, update);
+        n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);
     }
 }

@@ -100,7 +100,7 @@ void func_8010B51C_game_guys_sweet_surprise(void) {
     func_8010C500_game_guys_sweet_surprise();
     D_8010D0FC_game_guys_sweet_surprise = 0;
     D_8010D0E8_game_guys_sweet_surprise.unk_12 = 0;
-    func_80055458_main(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, 0);
+    HuSprAlphaSet(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, 0);
     HuSprAttrReset(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, 0xFFFF);
     HuSprAttrSet(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, 0x1000);
     *D_8010D0E8_game_guys_sweet_surprise.win->unk_84[0] = D_8010D0E8_game_guys_sweet_surprise.values[D_8010D0FC_game_guys_sweet_surprise];
@@ -176,7 +176,7 @@ s32 func_8010B5A8_game_guys_sweet_surprise(void) {
         HuAudFXPlay(0x537);
     }
     if (D_8010CC60_game_guys_sweet_surprise == 90) {
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
         HuAudSeqPlay(0x43);
     }
     if (D_8010CC60_game_guys_sweet_surprise == 115) {
@@ -185,11 +185,11 @@ s32 func_8010B5A8_game_guys_sweet_surprise(void) {
     if (D_8010D0E8_game_guys_sweet_surprise.unk_12 <= 0) {
         D_8010D0E8_game_guys_sweet_surprise.unk_12 = 0;
     }
-    func_80055458_main(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, D_8010D0E8_game_guys_sweet_surprise.unk_12);
+    HuSprAlphaSet(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, D_8010D0E8_game_guys_sweet_surprise.unk_12);
     if (D_8010D0D0_game_guys_sweet_surprise.unk_12 <= 0) {
         D_8010D0D0_game_guys_sweet_surprise.unk_12 = 0;
     }
-    func_80055458_main(D_8010D0D0_game_guys_sweet_surprise.sprite, 0, D_8010D0D0_game_guys_sweet_surprise.unk_12);
+    HuSprAlphaSet(D_8010D0D0_game_guys_sweet_surprise.sprite, 0, D_8010D0D0_game_guys_sweet_surprise.unk_12);
     if (D_8010CC60_game_guys_sweet_surprise < 90) {
         for (i = 0; i < 3; i++) {
             func_8010C590_game_guys_sweet_surprise(D_8010D068_game_guys_sweet_surprise[D_8010D0FC_game_guys_sweet_surprise].unk00[i],
@@ -237,7 +237,7 @@ s32 func_8010C090_game_guys_sweet_surprise(s16 x) {
         D_8010D0E8_game_guys_sweet_surprise.unk_12 = 0;
     } else if (D_8010CC64_game_guys_sweet_surprise < 30) {
         D_8010D0E8_game_guys_sweet_surprise.unk_12 = sindf((D_8010CC64_game_guys_sweet_surprise - 10) * 4.5f) * 128.0f;
-        func_80055458_main(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, D_8010D0E8_game_guys_sweet_surprise.unk_12);
+        HuSprAlphaSet(D_8010D0E8_game_guys_sweet_surprise.sprite, 0, D_8010D0E8_game_guys_sweet_surprise.unk_12);
     } else if (D_8010CC64_game_guys_sweet_surprise >= 40) {
         if (D_8010CC64_game_guys_sweet_surprise < 90) {
             for (i = 0; i < 5; i++) {
@@ -263,14 +263,14 @@ s16 func_8010C2C8_game_guys_sweet_surprise(s32 arg0, s32 arg1, s32 arg2, s32 arg
     s16 temp_s1;
     s16 temp_v0;
 
-    temp_s1 = func_8000B838_main(arg0);
+    temp_s1 = espFileLoad(arg0);
     temp_v0 = HuSprGrpCreate(1U, 0U);
-    func_80055024_main(temp_v0, 0, temp_s1, 0U);
+    HuSprResSet(temp_v0, 0, temp_s1, 0U);
     HuSprAttrReset(temp_v0, 0, 0xFFFF);
     HuSprAttrSet(temp_v0, 0, arg1 | 0x1000);
     HuSprPriSet(temp_v0, 0, arg2 & 0xFFFF);
-    func_80054904_main(temp_v0, 0, 0xA0, 0x78);
-    func_80055458_main(temp_v0, 0, arg3 & 0xFFFF);
+    HuSprPosSet(temp_v0, 0, 0xA0, 0x78);
+    HuSprAlphaSet(temp_v0, 0, arg3 & 0xFFFF);
     return temp_v0;
 }
 

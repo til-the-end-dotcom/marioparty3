@@ -13,10 +13,10 @@ typedef struct RmonThread_ {
     u32 pc;
 } RmonThread_;
 
-RmonThread_ *func_80086C30_main(void);
+RmonThread_ *__osGetActiveQueue(void);
 
 void __rmonMaskIdleThreadInts(void) {
-    register RmonThread_ *tptr = func_80086C30_main();
+    register RmonThread_ *tptr = __osGetActiveQueue();
 
     while (tptr->priority != -1) {
         if (tptr->priority == 0) {
@@ -29,7 +29,7 @@ void __rmonMaskIdleThreadInts(void) {
 }
 
 RmonThread_ *__rmonGetTCB(int threadNumber) {
-    register RmonThread_ *tptr = func_80086C30_main();
+    register RmonThread_ *tptr = __osGetActiveQueue();
 
     if (threadNumber < 1) {
         return NULL;
@@ -45,7 +45,7 @@ RmonThread_ *__rmonGetTCB(int threadNumber) {
 
 int __rmonStopUserThreads(int whichThread) {
     register int whichMasks = 0;
-    register RmonThread_ *tptr = func_80086C30_main();
+    register RmonThread_ *tptr = __osGetActiveQueue();
 
     if (whichThread != 0) {
         while (tptr->priority != -1) {
@@ -108,7 +108,7 @@ int __rmonListThreads(KKHdrLT_ *req) {
         reply->number = 1;
         reply->objects[0] = 1000;
     } else {
-        register RmonThread_ *tptr = func_80086C30_main();
+        register RmonThread_ *tptr = __osGetActiveQueue();
 
         reply->number = 0;
         while (tptr->priority != -1) {
@@ -198,7 +198,7 @@ int __rmonGetThreadStatus(int method, int id, KKStatusEventTS_ *reply) {
             reply->status.instr = inst;
         }
     } else {
-        tptr = func_80086C30_main();
+        tptr = __osGetActiveQueue();
         while (tptr->priority != -1) {
             if (tptr->id == id) {
                 break;
@@ -262,7 +262,7 @@ int __rmonStopThread(KKHdrTS_ *req) {
     switch (request->header.method) {
         case 0:
             id = request->object;
-            tptr = func_80086C30_main();
+            tptr = __osGetActiveQueue();
             if (id != 0) {
                 while (tptr->priority != -1) {
                     if (tptr->id == id) {
@@ -338,7 +338,7 @@ int __rmonRunThread(KKHdrTS_ *req) {
 
     switch (req->method) {
         case 0:
-            for (tptr = func_80086C30_main(); tptr->priority != -1; tptr = tptr->tlnext) {
+            for (tptr = __osGetActiveQueue(); tptr->priority != -1; tptr = tptr->tlnext) {
                 if (tptr->id == request->tid) {
                     break;
                 }

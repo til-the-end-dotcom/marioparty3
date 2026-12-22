@@ -9,26 +9,26 @@ struct N_PVoice_s {
 };
 
 extern N_ALSynth *D_800A2884_main;
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
-void func_8006BC60_main(struct N_PVoice_s *pvoice);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
+void n_freePVoice(struct N_PVoice_s *pvoice);
 
 // Give a voice's physical voice back, at once or through a queued free update.
-void func_8006FBB0_main(N_ALVoice *voice) {
+void n_alSynFreeVoice(N_ALVoice *voice) {
     ALFreeParam *update;
 
     if (voice->pvoice) {
         if (voice->pvoice->offset) {
-            update = (ALFreeParam *)func_8006BBBC_main();
+            update = (ALFreeParam *)n_allocParam();
             if (!update) {
                 return;
             }
             update->delta = D_800A2884_main->paramSamples + voice->pvoice->offset;
             update->type = AL_FILTER_FREE_VOICE;
             update->pvoice = (struct PVoice_s *)voice->pvoice;
-            func_8006A9C8_main(voice->pvoice, AL_FILTER_ADD_UPDATE, update);
+            n_alEnvmixerParam(voice->pvoice, AL_FILTER_ADD_UPDATE, update);
         } else {
-            func_8006BC60_main(voice->pvoice);
+            n_freePVoice(voice->pvoice);
         }
         voice->pvoice = 0;
     }

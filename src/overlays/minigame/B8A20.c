@@ -123,20 +123,20 @@ void func_800E6268_minigame(void) {
     void *temp_v0;
 
     temp_v0 = DataRead(0x31);
-    D_800EBDE4_minigame = func_80055810_main(temp_v0);
+    D_800EBDE4_minigame = HuSprResRead(temp_v0);
     DataClose(temp_v0);
 }
 
 extern s16 D_800EBDE6_minigame;
-void func_8000B880_main(s16 id, f32 r, f32 g, f32 b);
+void espFilePaletteScale(s16 id, f32 r, f32 g, f32 b);
 
 void func_800E62A8_minigame(void) {
     void *data;
 
     data = DataRead(0x31);
-    D_800EBDE6_minigame = func_80055810_main(data);
+    D_800EBDE6_minigame = HuSprResRead(data);
     DataClose(data);
-    func_8000B880_main(D_800EBDE6_minigame, 0.0f, 1.0f, 0.0f);
+    espFilePaletteScale(D_800EBDE6_minigame, 0.0f, 1.0f, 0.0f);
 }
 
 s16 func_800E6300_minigame(s32 x, s32 y) {
@@ -145,16 +145,16 @@ s16 func_800E6300_minigame(s32 x, s32 y) {
     s16 i;
 
     grp = D_800EBDE8_minigame[0] = HuSprGrpCreate(7, 5);
-    func_80055024_main(grp, 0, D_800EBDE4_minigame, 0);
+    HuSprResSet(grp, 0, D_800EBDE4_minigame, 0);
     HuSprAttrReset(grp, 0, 0xFFFF);
     HuSprAttrSet(grp, 0, 0x8000);
-    func_80054904_main(grp, 0, x - 16, y);
+    HuSprPosSet(grp, 0, x - 16, y);
     HuSprPriSet(grp, 0, D_800EB926_minigame);
     pos = 4;
     for (i = 1; i < 7; i++) {
         HuSprPriSet(grp, i, D_800EB926_minigame);
-        func_80055024_main(grp, i, D_800EBDE4_minigame, 0);
-        func_80054904_main(grp, i, pos, 0);
+        HuSprResSet(grp, i, D_800EBDE4_minigame, 0);
+        HuSprPosSet(grp, i, pos, 0);
         HuSprAttrReset(grp, i, 0xFFFF);
         HuSprAttrSet(grp, i, 0x8000);
         if (i == 3) {
@@ -162,7 +162,7 @@ s16 func_800E6300_minigame(s32 x, s32 y) {
         } else {
             pos += 12;
         }
-        func_800554C4_main(grp, i, 0);
+        HuSprParentSet(grp, i, 0);
     }
     HuSprAttrReset(grp, 2, 0x8000);
     return grp;
@@ -174,16 +174,16 @@ s16 func_800E64B8_minigame(s32 x, s32 y) {
     s16 i;
 
     grp = D_800EBDE8_minigame[1] = HuSprGrpCreate(7, 5);
-    func_80055024_main(grp, 0, D_800EBDE6_minigame, 0);
+    HuSprResSet(grp, 0, D_800EBDE6_minigame, 0);
     HuSprAttrReset(grp, 0, 0xFFFF);
     HuSprAttrSet(grp, 0, 0x8000);
-    func_80054904_main(grp, 0, x - 16, y);
+    HuSprPosSet(grp, 0, x - 16, y);
     HuSprPriSet(grp, 0, D_800EB926_minigame);
     pos = 4;
     for (i = 1; i < 7; i++) {
         HuSprPriSet(grp, i, D_800EB926_minigame);
-        func_80055024_main(grp, i, D_800EBDE6_minigame, 0);
-        func_80054904_main(grp, i, pos, 0);
+        HuSprResSet(grp, i, D_800EBDE6_minigame, 0);
+        HuSprPosSet(grp, i, pos, 0);
         HuSprAttrReset(grp, i, 0xFFFF);
         HuSprAttrSet(grp, i, 0x8000);
         if (i == 3) {
@@ -191,7 +191,7 @@ s16 func_800E64B8_minigame(s32 x, s32 y) {
         } else {
             pos += 12;
         }
-        func_800554C4_main(grp, i, 0);
+        HuSprParentSet(grp, i, 0);
     }
     HuSprAttrReset(grp, 2, 0x8000);
     return grp;
@@ -204,34 +204,34 @@ void func_800E6670_minigame(s16 index, s16 time) {
 
     HuSprAttrReset(grp, 0, 0x8000);
     digit = time / 3600;
-    func_80055140_main(grp, 0, digit, 0);
-    func_800550F4_main(grp, 0, 1);
+    HuSprAnmSet(grp, 0, digit, 0);
+    HuSprAnmModeSet(grp, 0, 1);
     time = time - digit * 3600;
     HuSprAttrReset(grp, 1, 0x8000);
-    func_80055140_main(grp, 1, 10, 0);
-    func_800550F4_main(grp, 1, 1);
+    HuSprAnmSet(grp, 1, 10, 0);
+    HuSprAnmModeSet(grp, 1, 1);
     HuSprAttrReset(grp, 2, 0x8000);
     digit = time / 600;
-    func_80055140_main(grp, 2, digit, 0);
-    func_800550F4_main(grp, 2, 1);
+    HuSprAnmSet(grp, 2, digit, 0);
+    HuSprAnmModeSet(grp, 2, 1);
     time -= digit * 600;
     digit = time / 60;
     rem = digit;
     HuSprAttrReset(grp, 3, 0x8000);
-    func_80055140_main(grp, 3, rem, 0);
-    func_800550F4_main(grp, 3, 1);
+    HuSprAnmSet(grp, 3, rem, 0);
+    HuSprAnmModeSet(grp, 3, 1);
     rem = time * 100 / 60 - digit * 100;
     HuSprAttrReset(grp, 4, 0x8000);
-    func_80055140_main(grp, 4, 11, 0);
-    func_800550F4_main(grp, 4, 1);
+    HuSprAnmSet(grp, 4, 11, 0);
+    HuSprAnmModeSet(grp, 4, 1);
     HuSprAttrReset(grp, 5, 0x8000);
     digit = rem / 10;
-    func_80055140_main(grp, 5, digit, 0);
-    func_800550F4_main(grp, 5, 1);
+    HuSprAnmSet(grp, 5, digit, 0);
+    HuSprAnmModeSet(grp, 5, 1);
     digit = rem % 10;
     HuSprAttrReset(grp, 6, 0x8000);
-    func_80055140_main(grp, 6, digit, 0);
-    func_800550F4_main(grp, 6, 1);
+    HuSprAnmSet(grp, 6, digit, 0);
+    HuSprAnmModeSet(grp, 6, 1);
 }
 
 extern f32 D_800EB938_minigame;
@@ -255,34 +255,34 @@ void func_800E6968_minigame(s16 index, s16 time) {
     HuSprScaleSet(grp, 6, sindf(D_800EB938_minigame) + 1.0f, sindf(D_800EB938_minigame) + 1.0f);
     HuSprAttrReset(grp, 0, 0x8000);
     digit = time / 3600;
-    func_80055140_main(grp, 0, digit, 0);
-    func_800550F4_main(grp, 0, 1);
+    HuSprAnmSet(grp, 0, digit, 0);
+    HuSprAnmModeSet(grp, 0, 1);
     rem = time - digit * 3600;
     HuSprAttrReset(grp, 1, 0x8000);
-    func_80055140_main(grp, 1, 10, 0);
-    func_800550F4_main(grp, 1, 1);
+    HuSprAnmSet(grp, 1, 10, 0);
+    HuSprAnmModeSet(grp, 1, 1);
     HuSprAttrReset(grp, 2, 0x8000);
     digit = rem / 600;
-    func_80055140_main(grp, 2, digit, 0);
-    func_800550F4_main(grp, 2, 1);
+    HuSprAnmSet(grp, 2, digit, 0);
+    HuSprAnmModeSet(grp, 2, 1);
     rem -= digit * 600;
     sec = rem / 60;
     digit = sec;
     HuSprAttrReset(grp, 3, 0x8000);
-    func_80055140_main(grp, 3, digit, 0);
-    func_800550F4_main(grp, 3, 1);
+    HuSprAnmSet(grp, 3, digit, 0);
+    HuSprAnmModeSet(grp, 3, 1);
     digit = rem * 100 / 60 - sec * 100;
     HuSprAttrReset(grp, 4, 0x8000);
-    func_80055140_main(grp, 4, 11, 0);
-    func_800550F4_main(grp, 4, 1);
+    HuSprAnmSet(grp, 4, 11, 0);
+    HuSprAnmModeSet(grp, 4, 1);
     HuSprAttrReset(grp, 5, 0x8000);
     sec = digit / 10;
-    func_80055140_main(grp, 5, sec, 0);
-    func_800550F4_main(grp, 5, 1);
+    HuSprAnmSet(grp, 5, sec, 0);
+    HuSprAnmModeSet(grp, 5, 1);
     rem = digit % 10;
     HuSprAttrReset(grp, 6, 0x8000);
-    func_80055140_main(grp, 6, rem, 0);
-    func_800550F4_main(grp, 6, 1);
+    HuSprAnmSet(grp, 6, rem, 0);
+    HuSprAnmModeSet(grp, 6, 1);
 }
 
 void func_800E6E4C_minigame(s16 arg0) {
@@ -409,7 +409,7 @@ u8 func_800E6F40_minigame(void) {
                     }
                     break;
                 case 2:
-                    func_8003F578_main(D_800EBDE0_minigame->unk1E / 30 + 1);
+                    GMesTimerValueSet(D_800EBDE0_minigame->unk1E / 30 + 1);
                     break;
             }
             if (D_800EBDE0_minigame->unk20 != -1) {
@@ -417,7 +417,7 @@ u8 func_800E6F40_minigame(void) {
                     GMesCreate(0x1A, 30, 160, 24);
                     D_800EB93C_minigame = 1;
                 } else if (D_800EBDE0_minigame->unk20 - 900 < D_800EB914_minigame) {
-                    func_8003F578_main((D_800EBDE0_minigame->unk20 - D_800EB914_minigame) / 30 + 1);
+                    GMesTimerValueSet((D_800EBDE0_minigame->unk20 - D_800EB914_minigame) / 30 + 1);
                 }
             }
             if (D_800EBDE0_minigame->unk1E != -1) {
@@ -434,7 +434,7 @@ u8 func_800E6F40_minigame(void) {
                     case 1:
                         if (D_800EBDE0_minigame->unk1E == 0) {
                             func_800E6F0C_minigame(3);
-                            func_8003F578_main(0);
+                            GMesTimerValueSet(0);
                         } else {
                             D_800EBDE0_minigame->unk1E--;
                         }
@@ -453,7 +453,7 @@ u8 func_800E6F40_minigame(void) {
                     D_800EB940_minigame = 1;
                 }
                 if ((u8)D_800EBDE0_minigame->unk03 == 2 || D_800EB93C_minigame != 0) {
-                    func_8003F5C0_main();
+                    GMesTimerEnd();
                 }
                 switch ((u8)D_800EBDE0_minigame->unk01) {
                     case 0:

@@ -13,7 +13,7 @@
 // UnkBoard2* MBArrowCreate(s32);
 // UnkEA790Struct* MBArrowSelCreate(void);
 // void MBArrowSelAdd(void*, UnkBoard2*, s32);
-// s32 func_800D7250_shared_board(UnkEA790Struct*, s32);
+// s32 MBArrowSelMesgSend(UnkEA790Struct*, s32);
 // UnkBoard2* MBArrowSelArrowGet(UnkEA790Struct*, s16);
 // f32 MBVecAngleBetweenGet(Vec*, Vec*);
 // s16 MBPadStickTiltCheck(s16, f32);
@@ -136,7 +136,7 @@ static void sMBArrowSelProc(void) {
     omDelPrcObj(NULL);
 }
 
-s32 func_800D7250_shared_board(UnkEA790Struct* sel, s32 mesg) {
+s32 MBArrowSelMesgSend(UnkEA790Struct* sel, s32 mesg) {
     if (sel->proc != NULL) {
         return osSendMesg(&sel->unk10, (void* ) mesg, 0);
     }
@@ -175,7 +175,7 @@ static void sMBArrowSelPadProc(void) {
                 if (MBVecAngleBetweenGet(&stick, &diff) <= 38.0f) {
                     if (sel != i) {
                         sel = i;
-                        func_800D7250_shared_board(work, sel);
+                        MBArrowSelMesgSend(work, sel);
                     }
                     break;
                 }
@@ -184,7 +184,7 @@ static void sMBArrowSelPadProc(void) {
 
         if ((D_800C9520_main[work->unkE] & 0x8000) && (sel >= 0)) {
             sel = -4;
-            func_800D7250_shared_board(work, sel);
+            MBArrowSelMesgSend(work, sel);
             run = 0;
         }
     }
@@ -194,7 +194,7 @@ static void sMBArrowSelPadProc(void) {
 
 // Start the selector for a player. Returns 1 if that player is computer controlled,
 // in which case the caller has to send the choice itself.
-s32 func_800D742C_shared_board(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
+s32 MBArrowSelStart(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
     GW_PLAYER* player;
     Process* proc;
 
@@ -207,7 +207,7 @@ s32 func_800D742C_shared_board(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
         player = MBPlayerGet(playerNo);
         if (player->stat & 1) {
             sel->unk_00 |= 1;
-            func_800D7250_shared_board(sel, -1);
+            MBArrowSelMesgSend(sel, -1);
         } else {
             sel->unkE = player->pad;
             omAddPrcObj(sMBArrowSelPadProc, 0xEFFF, 0x1000, 0)->user_data = sel;
@@ -218,7 +218,7 @@ s32 func_800D742C_shared_board(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
 }
 
 // Wait until the choice is made and return the arrow's index (-1 if cancelled).
-s32 func_800D7518_shared_board(UnkEA790Struct* sel) {
+s32 MBArrowSelWait(UnkEA790Struct* sel) {
     if (sel->proc != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), sel->proc);
         HuPrcChildWait();
@@ -256,6 +256,6 @@ static UnkEA790Struct* sMBArrowSelSpacesCreate(s16 arg0, s16* arg1, s32 arg2) {
     return sel;
 }
 
-UnkEA790Struct* func_800D76A0_shared_board(s16 arg0, s16* arg1) {
+UnkEA790Struct* MBArrowSelSpacesCreate(s16 arg0, s16* arg1) {
     return sMBArrowSelSpacesCreate(arg0, arg1, 0);
 }

@@ -23,12 +23,12 @@ void MBPlayerPosFixSet(s32 playerNo, s32 arg1);
 void MBKettouResultExec(void);
 void MBKettouComResultSet(void);
 s32 MBKettouPlayerBitGet(s32 arg0);
-s32 func_800F9A68_shared_board(s32 arg0);
+s32 MBPlayerJumpCheck(s32 arg0);
 // Parameters unspecified to preserve F5E80.c's original one-argument call to this two-argument function.
 s32 MBKettouExec();
 s32 BoardGetTurnTier(s32 turn);
 void MBHelpBoardCreate(void);
-void func_800FC8A4_shared_board(void);
+void MBHelpBoardKill(void);
 void MBGameModeWarpSet(void);
 void MBGameModeKettouSet(void);
 void func_800FC998_shared_board(void);
@@ -36,11 +36,11 @@ void func_800FC9E0_shared_board(void);
 void func_800FCA14_shared_board(void);
 void func_800FCA4C_shared_board(void);
 void MBStart(u32 arg0);
-void func_800FF794_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void MBExitOvlDataSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void MBExitOvlSet(s32 arg0, s16 arg1, s16 arg2);
 void func_800FF7F0_shared_board(s32 arg0);
 void func_800FF800_shared_board(s16 arg0, s16 arg1); //unused
 s16 func_800FF834_shared_board(void);
-void func_800FF840_shared_board(Vec *arg0);
+void MBCameraViewSnap(Vec *arg0);
 
 #endif //_ovl_80_10C230

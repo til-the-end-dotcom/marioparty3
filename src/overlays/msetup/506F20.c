@@ -23,8 +23,8 @@ extern u16 D_80119ACC_msetup;
 extern u8 D_8011AA34_msetup[];
 extern u8 D_8011AA38_msetup[];
 extern u8 D_8011AA3C_msetup[];
-s16 func_8000B13C_main(s32);
-void func_80012B14_main(s32, Vec *, f32 *);
+s16 MotionModelRead(s32);
+void Hu3DCam3DToViewport(s32, Vec *, f32 *);
 void func_8010CD14_msetup(s16, f32, f32, f32);
 s16 func_8010CAF0_msetup(s32, s32);
 
@@ -78,19 +78,19 @@ typedef struct MotionLinkWork {
     /* 0x0A */ u8 unk_0A;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
-extern MotionLinkWork *D_800D1714_main;
+extern MotionLinkWork *HmfAnimTbl;
 
 typedef s16 Array2D[2][18];
 
-void func_8000BBFC_main(u16, s16);
-void func_8000BC48_main(u16, s32);
-void func_8000BCC8_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000C184_main(u16);
-void func_8001ACDC_main(s16);
+void espTPLvlSet(u16, s16);
+void espAttrSet(u16, s32);
+void espPriSet(u16, s32);
+void espScaleSet(u16, f32, f32);
+void espKill(u16);
+void Hu3DModelKill(s16);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 void HuSprKill(s16);
 void func_8010B82C_msetup(s32);
 s32 func_8010B858_msetup();
@@ -117,7 +117,7 @@ typedef struct UnkStarLift {
 } UnkStarLift;
 
 s32 _CheckFlag(s32);            /* extern */
-s16 func_80055810_main(void *); /* extern */
+s16 HuSprResRead(void *); /* extern */
 
 s32 func_80113ED4_msetup(UnkStarLift *arg0);
 
@@ -125,7 +125,7 @@ void func_8010BA6C_msetup(s16, s16);
 
 void func_8010BC18_msetup(s16, s16);
 
-s32 func_800329B4_main(void *);
+s32 HuAnimDataRead(void *);
 
 extern s32 D_8011A8B0_msetup[];
 void func_8010EB94_msetup(void);
@@ -157,7 +157,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_8010CE8C_msetup(s16);
 
 typedef struct MsetupSlotWork {
@@ -189,7 +189,7 @@ typedef struct MsetupPosWork {
     /* 0x3A */ s16 count;
 } MsetupPosWork;
 
-s32 func_8005B68C_main(s16);
+s32 HuWinAttrGet(s16);
 
 typedef struct MSetupE00CWork {
     /* 0x00 */ char unk00[0x3A];
@@ -271,16 +271,16 @@ void func_8010AF40_msetup(MsetupMdlSlot *slots, MsetupAnimSlot *anim, s16 *motio
     D_80119AF0_msetup->work[0] = 1;
     D_80119AF0_msetup->work[1] = 1;
     func_8010E00C_msetup(D_80119AF0_msetup, 2);
-    func_8001C258_main(m0, 4, 0);
-    func_8001C258_main(m3, 4, 0);
+    Hu3DModelAttrChange(m0, 4, 0);
+    Hu3DModelAttrChange(m3, 4, 0);
     func_8010ACC0_msetup(m0, m3);
     D_80119AF0_msetup->work[0] = 0;
     HuAudFXPlay(0x135);
-    func_8001C814_main(m0, 2, 0);
+    Hu3DMotionAttrChange(m0, 2, 0);
     while (HmfModelData[(s16)m0].unk40 < 40.0) {
         HuPrcVSleep();
     }
-    func_8001C5B4_main(m0, slots[2].mdl);
+    Hu3DMotionCopy(m0, slots[2].mdl);
     while (HmfModelData[(s16)m0].unk40 < 45.0) {
         HuPrcVSleep();
     }
@@ -289,15 +289,15 @@ void func_8010AF40_msetup(MsetupMdlSlot *slots, MsetupAnimSlot *anim, s16 *motio
     while (HmfModelData[(s16)m0].unk40 < 80.0) {
         HuPrcVSleep();
     }
-    func_8001F304_main(m0, slots[0].attr);
-    func_8001C814_main(m0, 2, 2);
+    Hu3DMotionSet(m0, slots[0].attr);
+    Hu3DMotionAttrChange(m0, 2, 2);
 }
 
 extern s32 D_801198C4_msetup[];
 void func_80106030_msetup(void *, MsetupMdlSlot *, s32);
 void func_8010AF40_msetup(MsetupMdlSlot *, MsetupAnimSlot *, s16 *);
 void func_8010B5D0_msetup(void);
-void func_8001F304_main(s16, s16);
+void Hu3DMotionSet(s16, s16);
 s16 func_8010B388_msetup(s16 model, MsetupAnimSlot *slot, s32 dataNum, char *name);
 
 void func_8010B1F4_msetup(void) {
@@ -314,8 +314,8 @@ void func_8010B1F4_msetup(void) {
     m0 = slots[0].mdl;
     m3 = slots[3].mdl;
     Hu3DModelScaleSet(m3, 0.6f, 1.0f, 0.6f);
-    func_8001F304_main(m0, slots[1].attr);
-    func_8001C814_main(m0, 2, 2);
+    Hu3DMotionSet(m0, slots[1].attr);
+    Hu3DMotionAttrChange(m0, 2, 2);
     anim.link = -1;
     motion = func_8010B388_msetup(m0, &anim, 0xA007E, "c204n_0_DEF");
     func_8010B4B8_msetup(m0, &anim.link, -1);
@@ -334,8 +334,8 @@ void func_8010B1F4_msetup(void) {
                 break;
 
             case 2:
-                func_8001C258_main(m0, 4, 4);
-                func_8001C258_main(m3, 4, 4);
+                Hu3DModelAttrChange(m0, 4, 4);
+                Hu3DModelAttrChange(m3, 4, 4);
                 *state = 0;
                 break;
         }
@@ -351,19 +351,19 @@ s16 func_8010B388_msetup(s16 model, MsetupAnimSlot *slot, s32 dataNum, char *nam
     s16 idx;
 
     if (slot->link >= 0) {
-        func_80033354_main(slot->link);
-        func_80033354_main(slot->anim);
+        HmfAnimKill(slot->link);
+        HmfAnimKill(slot->anim);
     }
     data = DataRead(dataNum);
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, name);
     slot->anim = anim;
     idx = anim;
-    func_80032FC0_main(idx, 1, 1);
+    HmfAnimFlagSet(idx, 1, 1);
     DataClose(data);
-    motion = D_800D1714_main[idx].unk_00;
+    motion = HmfAnimTbl[idx].unk_00;
     slot->motion = motion;
-    slot->link = func_80032694_main(HmfModelData[model].hmf, anim, 0, name);
-    func_8001C448_main(model);
+    slot->link = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
+    Hu3DModelRemakeStatic(model);
     return motion;
 }
 
@@ -372,10 +372,10 @@ void func_8010B4B8_msetup(s16 model, s16 *index, s16 motion) {
 
     if (*index >= 0) {
         if (motion == -1) {
-            func_80033910_main(HmfModelData[model].hmf);
+            HmfAnimHide(HmfModelData[model].hmf);
         } else {
-            func_80033970_main(HmfModelData[model].hmf);
-            work = &D_800D1714_main[*index];
+            HmfAnimShow(HmfModelData[model].hmf);
+            work = &HmfAnimTbl[*index];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -387,7 +387,7 @@ void func_8010B4B8_msetup(s16 model, s16 *index, s16 motion) {
 
 s16 func_8010B588_msetup(s32 dirAndFile) {
     void *data = DataRead(dirAndFile);
-    s16 result = func_800329B4_main(data);
+    s16 result = HuAnimDataRead(data);
 
     DataClose(data);
     return result;
@@ -395,25 +395,25 @@ s16 func_8010B588_msetup(s32 dirAndFile) {
 
 extern s16 D_8011A892_msetup[2];
 extern s16 D_8011A990_msetup;
-void func_8006105C_main(s16, s32);
+void HuWinStyledTPLvlSet(s16, s32);
 
 void func_8010B5D0_msetup(void) {
     s16 win;
     s16 prev;
 
-    win = func_80060880_main(0xFA, 0xCC, 8);
-    func_8005FE54_main(win, 1 << D_8011A948_msetup);
-    func_8006105C_main(win, 0xE0);
-    func_8005C060_main(win, 2, 0xFF, 0x40, 0x40);
-    func_8005C060_main(win, 4, 0x60, 0xFF, 0x40);
-    func_8005C060_main(win, 6, 0xFF, 0xFF, 0x40);
+    win = HuWinStyledCreate(0xFA, 0xCC, 8);
+    HuWinPadMaskSet(win, 1 << D_8011A948_msetup);
+    HuWinStyledTPLvlSet(win, 0xE0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
     D_8011A890_msetup = D_8011A892_msetup[0] = win;
-    win = func_80060880_main(0xFA, 0xCC, 0x12);
-    func_8005FE54_main(win, 1 << D_8011A948_msetup);
-    func_8006105C_main(win, 0xE0);
-    func_8005C060_main(win, 2, 0xFF, 0x40, 0x40);
-    func_8005C060_main(win, 4, 0x60, 0xFF, 0x40);
-    func_8005C060_main(win, 6, 0xFF, 0xFF, 0x40);
+    win = HuWinStyledCreate(0xFA, 0xCC, 0x12);
+    HuWinPadMaskSet(win, 1 << D_8011A948_msetup);
+    HuWinStyledTPLvlSet(win, 0xE0);
+    HuWinMesPalSet(win, 2, 0xFF, 0x40, 0x40);
+    HuWinMesPalSet(win, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(win, 6, 0xFF, 0xFF, 0x40);
     D_8011A892_msetup[1] = win;
     D_8011A990_msetup = 0;
     prev = 0;
@@ -421,7 +421,7 @@ loop: {
     if (prev != D_8011A990_msetup) {
         switch (D_8011A990_msetup) {
             case 0:
-                func_80060EA8_main(D_8011A890_msetup, 1);
+                HuWinStyledClose(D_8011A890_msetup, 1);
                 break;
             case 1:
                 win = D_8011A890_msetup;
@@ -432,10 +432,10 @@ loop: {
                 D_8011A890_msetup = D_8011A892_msetup[1];
             show:
                 if (prev != 0) {
-                    func_80060EA8_main(win, 1);
+                    HuWinStyledClose(win, 1);
                 }
-                func_8005D294_main(D_8011A890_msetup);
-                func_80060C14_main(D_8011A890_msetup, 1);
+                HuWinMesClear(D_8011A890_msetup);
+                HuWinStyledOpen(D_8011A890_msetup, 1);
                 break;
         }
         prev = D_8011A990_msetup;
@@ -446,45 +446,45 @@ loop: {
 }
 
 void func_8010B82C_msetup(s32 arg0) {
-    func_8005B43C_main(D_8011A890_msetup, arg0, -1, -1);
+    HuWinMesSet(D_8011A890_msetup, arg0, -1, -1);
 }
 
 s32 func_8010B858_msetup(void) {
-    while (func_8005E0C0_main(D_8011A890_msetup) != 0) {
+    while (HuWinStatGet(D_8011A890_msetup) != 0) {
         HuPrcVSleep();
     }
     if (D_800CC69C_main[D_8011A890_msetup].unk_30 != 0) {
-        return func_8005E1D8_main(D_8011A890_msetup, 0, 0);
+        return HuWinChoiceWait(D_8011A890_msetup, 0, 0);
     }
     return 0;
 }
 
 s32 func_8010B8E0_msetup(void) {
-    while (func_8005E0C0_main(D_8011A890_msetup) != 0) {
+    while (HuWinStatGet(D_8011A890_msetup) != 0) {
         HuPrcVSleep();
     }
     if (D_800CC69C_main[D_8011A890_msetup].unk_30 != 0) {
-        return func_8005E1D8_main(D_8011A890_msetup, 1, 0);
+        return HuWinChoiceWait(D_8011A890_msetup, 1, 0);
     }
     return 0;
 }
 
 void func_8010B968_msetup(u32 arg0, s8 arg1) {
-    func_8005B6BC_main(D_8011A890_msetup, arg0, arg1);
+    HuWinInsertMesSet(D_8011A890_msetup, arg0, arg1);
 }
 
 void func_8010B998_msetup(void) {
-    func_8005D294_main(D_8011A890_msetup);
+    HuWinMesClear(D_8011A890_msetup);
 }
 
 void func_8010B9B8_msetup(s32 mask, s32 value) {
-    while ((~func_8005B68C_main(D_8011A890_msetup) & mask) == value) {
+    while ((~HuWinAttrGet(D_8011A890_msetup) & mask) == value) {
         HuPrcVSleep();
     }
 }
 
 void func_8010BA10_msetup(s32 arg0, s32 arg1) {
-    func_8005B63C_main(D_8011A890_msetup, arg0, arg1);
+    HuWinAttrChange(D_8011A890_msetup, arg0, arg1);
 }
 
 s16 func_8010BA3C_msetup(void) {
@@ -629,29 +629,29 @@ void func_8010BEF8_msetup(void) {
     motion[0] = -1;
     motion[1] = -1;
     chr = D_8011AA34_msetup[w->player];
-    model = func_8000B108_main(D_80119964_msetup[chr], 0x2A9);
+    model = ModelRead3(D_80119964_msetup[chr], 0x2A9);
     no = model;
-    func_8001C814_main(no, 2, 2);
-    func_8001C258_main(no, 4, 4);
+    Hu3DMotionAttrChange(no, 2, 2);
+    Hu3DModelAttrChange(no, 4, 4);
     pos = &w->pos;
     Hu3DModelPosSet(no, w->pos.x, w->pos.y, w->pos.z);
     Hu3DModelRotSet(no, 0.0f, w->rotY, 0.0f);
     motion[3] = HmfModelData[no].unk02;
     HuPrcVSleep();
     if (D_80119984_msetup[chr]) {
-        func_80017790_main(no, 1, chr, func_80017BB8_main(chr, 0xA4));
+        HuCharTexAnimLoad(no, 1, chr, HuCharDataIdGet(chr, 0xA4));
     } else {
-        func_80017790_main(no, 0, chr, func_80017BB8_main(chr, 0xA3));
+        HuCharTexAnimLoad(no, 0, chr, HuCharDataIdGet(chr, 0xA3));
     }
-    func_8001C514_main(no);
+    Hu3DModelDynamicFree(no);
     HuPrcVSleep();
     if (D_801198C0_msetup < 0) {
-        no = D_801198C0_msetup = func_8000B108_main(9, 0x299);
+        no = D_801198C0_msetup = ModelRead3(9, 0x299);
     } else {
         no = Hu3DModelLink(D_801198C0_msetup);
     }
     link = no;
-    func_8001C258_main(no, 4, 4);
+    Hu3DModelAttrChange(no, 4, 4);
     Hu3DModelPosSet(no, pos->x, 0.0f, pos->z);
     HuPrcVSleep();
     useAlt = 0;
@@ -662,9 +662,9 @@ void func_8010BEF8_msetup(void) {
         id = D_8011998C_msetup[chr];
     }
     cmd = 0;
-    motion[0] = func_8000B13C_main(id);
+    motion[0] = MotionModelRead(id);
     HuPrcVSleep();
-    motion[1] = func_8000B13C_main(D_801199EC_msetup[chr]);
+    motion[1] = MotionModelRead(D_801199EC_msetup[chr]);
     HuPrcVSleep();
     sprite = func_8010CAF0_msetup(0x110012, 0x289);
     scale = 0.0f;
@@ -684,10 +684,10 @@ void func_8010BEF8_msetup(void) {
                 w->cmd = 3;
                 break;
             case 3:
-                func_8001C258_main(model, 4, 0);
-                func_8001C258_main(link, 4, 0);
+                Hu3DModelAttrChange(model, 4, 0);
+                Hu3DModelAttrChange(link, 4, 0);
                 if (motion[0] >= 0 && (!useAlt || w->player != 0)) {
-                    func_8001C5B4_main(model, motion[0]);
+                    Hu3DMotionCopy(model, motion[0]);
                     playing = 1;
                 }
                 scale = 0.0f;
@@ -709,8 +709,8 @@ void func_8010BEF8_msetup(void) {
                 scale -= step;
                 if (scale <= 0.0f) {
                     scale = 0.0f;
-                    func_8001C258_main(model, 4, 4);
-                    func_8001C258_main(link, 4, 4);
+                    Hu3DModelAttrChange(model, 4, 4);
+                    Hu3DModelAttrChange(link, 4, 4);
                     w->cmd = 0;
                 }
                 Hu3DModelScaleSet(model, scale, 1.0f, scale);
@@ -720,7 +720,7 @@ void func_8010BEF8_msetup(void) {
             case 11:
                 for (i = 0; i < 4; i++) {
                     if (espr[i] >= 0) {
-                        func_8000BB54_main(espr[i]);
+                        espDispOn(espr[i]);
                         target[i] = D_80119AC8_msetup[i];
                         speed[i] = (u8)(D_80119AC8_msetup[i] / 5);
                     }
@@ -767,19 +767,19 @@ void func_8010BEF8_msetup(void) {
                 ofs[1] = -30;
             show:
                 if (espr[no] >= 0) {
-                    func_8000C184_main(espr[no]);
+                    espKill(espr[no]);
                 }
                 if (spr[no] >= 0) {
                     HuSprKill(spr[no]);
                 }
                 flag[no] = 0;
-                spr[no] = func_8000B838_main(file);
+                spr[no] = espFileLoad(file);
                 espr[no] = InitEspriteSlot(spr[no], 0, 1);
-                func_8000BCC8_main(espr[no], 1);
-                func_80012B14_main(0, pos, scr);
-                func_8000BBD4_main(espr[no], ofs[0] + scr[0], ofs[1] + scr[1]);
-                func_8000BBFC_main(espr[no], 0);
-                func_8000BB54_main(espr[no]);
+                espPriSet(espr[no], 1);
+                Hu3DCam3DToViewport(0, pos, scr);
+                espPosSet(espr[no], ofs[0] + scr[0], ofs[1] + scr[1]);
+                espTPLvlSet(espr[no], 0);
+                espDispOn(espr[no]);
                 target[no] = D_80119AC8_msetup[no];
                 speed[no] = (u8)(D_80119AC8_msetup[no] / 7);
                 w->cmd = 0;
@@ -795,7 +795,7 @@ void func_8010BEF8_msetup(void) {
                 if (alpha[no] == 0 && flag[no] != 0) {
                     flag[no] = 0;
                     if (espr[no] >= 0) {
-                        func_8000C184_main(espr[no]);
+                        espKill(espr[no]);
                         espr[no] = -1;
                     }
                     if (spr[no] >= 0) {
@@ -806,13 +806,13 @@ void func_8010BEF8_msetup(void) {
                 break;
             case 16:
                 if (motion[1] >= 0) {
-                    func_8001C5B4_main(model, motion[1]);
+                    Hu3DMotionCopy(model, motion[1]);
                 }
                 w->cmd = 0;
                 break;
             case 17:
                 if (motion[0] >= 0) {
-                    func_8001C624_main(model, HmfModelData[motion[0]].unk02, 0, 6, 0);
+                    Hu3DMotionShiftSet(model, HmfModelData[motion[0]].unk02, 0, 6, 0);
                 }
                 w->cmd = 0;
                 playing = 1;
@@ -825,7 +825,7 @@ void func_8010BEF8_msetup(void) {
         }
         if (playing) {
             if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
-                func_8001C624_main(model, motion[3], 0, 30, 2);
+                Hu3DMotionShiftSet(model, motion[3], 0, 30, 2);
                 playing = 0;
             }
         }
@@ -843,13 +843,13 @@ void func_8010BEF8_msetup(void) {
                         speed[i] = 0;
                     }
                 }
-                func_8000BBFC_main(espr[i], alpha[i]);
+                espTPLvlSet(espr[i], alpha[i]);
                 if (alpha[i] == 0) {
-                    func_8000BB94_main(espr[i]);
+                    espDispOff(espr[i]);
                     if (flag[i]) {
                         flag[i] = 0;
                         if (espr[i] >= 0) {
-                            func_8000C184_main(espr[i]);
+                            espKill(espr[i]);
                             espr[i] = -1;
                         }
                         if (spr[i] >= 0) {
@@ -863,28 +863,28 @@ void func_8010BEF8_msetup(void) {
     } while (cmd >= 0);
     for (i = 0; i < 4; i++) {
         if (espr[i] >= 0) {
-            func_8000C184_main(espr[i]);
+            espKill(espr[i]);
         }
         if (spr[i] >= 0) {
             HuSprKill(spr[i]);
         }
     }
     if (D_800D20B8_main[chr][1] != 0xFF) {
-        func_80033354_main(D_800D20B8_main[chr][1]);
-        func_80033354_main(D_800D5570_main[chr][1]);
+        HmfAnimKill(D_800D20B8_main[chr][1]);
+        HmfAnimKill(D_800D5570_main[chr][1]);
         D_800D20B8_main[chr][1] = 0xFF;
     }
-    func_8001ACDC_main(model);
-    func_8001ACDC_main(link);
+    Hu3DModelKill(model);
+    Hu3DModelKill(link);
     if (D_801198C0_msetup == link) {
         D_801198C0_msetup = -1;
     }
     for (i = 0; i < 2; i++) {
         if (motion[i] >= 0) {
-            func_8001ACDC_main(motion[i]);
+            Hu3DModelKill(motion[i]);
         }
     }
-    func_8001ACDC_main(sprite);
+    Hu3DModelKill(sprite);
     w->cmd = 0;
     while (1) {
         HuPrcVSleep();

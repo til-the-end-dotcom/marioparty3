@@ -46,7 +46,7 @@ extern s16 D_8011B66E_mgmode;
 extern s16 D_8011A3F8_mgmode[];
 extern u8 D_8011B630_mgmode[];
 
-void func_80050064_main(s32);
+void SLSaveCommon(s32);
 
 typedef struct MgmodePair {
     /* 0x00 */ u16 unk00;
@@ -60,7 +60,7 @@ s16 func_80116B20_mgmode(void) {
     s16 sprGrp;
     s16 i;
 
-    D_8011A3E0_mgmode = func_8000B838_main(0x12000E);
+    D_8011A3E0_mgmode = espFileLoad(0x12000E);
     sprGrp = InitEspriteSlot(D_8011A3E0_mgmode, 0, 1);
     D_8011B650_mgmode = sprGrp;
     for (i = 0; i < ARRAY_COUNT(D_8011B654_mgmode); i++) {
@@ -68,7 +68,7 @@ s16 func_80116B20_mgmode(void) {
     }
     D_8011B660_mgmode = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
     D_8011B652_mgmode = 0;
-    func_8000BB94_main(sprGrp);
+    espDispOff(sprGrp);
     return sprGrp;
 }
 
@@ -92,7 +92,7 @@ void func_80116C18_mgmode(s16 arg0) {
     if (D_8011B652_mgmode >= ARRAY_COUNT(D_8011B654_mgmode)) {
         D_8011B652_mgmode = 0;
     }
-    func_8000BB54_main(D_8011B650_mgmode);
+    espDispOn(D_8011B650_mgmode);
 }
 
 void func_80116D4C_mgmode(void) {
@@ -101,7 +101,7 @@ void func_80116D4C_mgmode(void) {
     if (D_8011A3E0_mgmode != -1) {
         HuSprGet(D_800CD1DC_main[D_8011B650_mgmode].unk04, 0)->unk_84->unk00->unk00 =
             D_8011B660_mgmode;
-        func_8000C184_main(D_8011B650_mgmode);
+        espKill(D_8011B650_mgmode);
         HuSprKill(D_8011A3E0_mgmode);
         for (i = 0; i < ARRAY_COUNT(D_8011B654_mgmode); i++) {
             HuMemFree(D_8011B654_mgmode[i]);
@@ -324,10 +324,10 @@ void func_80117DD0_mgmode(void) {
 
     prev = -1;
     D_8011B66E_mgmode = 0;
-    D_8011B66C_mgmode = InitEspriteSlot(func_8000B838_main(0x11000E), 0, 1);
-    func_8000BCC8_main(D_8011B66C_mgmode, 1);
-    func_8000BBD4_main(D_8011B66C_mgmode, 0xA0, 0x78);
-    func_8000BB94_main(D_8011B66C_mgmode);
+    D_8011B66C_mgmode = InitEspriteSlot(espFileLoad(0x11000E), 0, 1);
+    espPriSet(D_8011B66C_mgmode, 1);
+    espPosSet(D_8011B66C_mgmode, 0xA0, 0x78);
+    espDispOff(D_8011B66C_mgmode);
     D_8011B664_mgmode = 0xA0;
     D_8011B666_mgmode = 0x78;
     D_8011B668_mgmode = 10;
@@ -345,7 +345,7 @@ void func_80117DD0_mgmode(void) {
                         s = sindf(90.0f / D_8011B668_mgmode * i);
                         D_8011B664_mgmode = (s16)(x0 + dx * s);
                         D_8011B666_mgmode = (s16)(y0 + dy * s);
-                        func_8000BBD4_main(D_8011B66C_mgmode, D_8011B664_mgmode, D_8011B666_mgmode);
+                        espPosSet(D_8011B66C_mgmode, D_8011B664_mgmode, D_8011B666_mgmode);
                         HuPrcVSleep();
                     }
                 }
@@ -354,11 +354,11 @@ void func_80117DD0_mgmode(void) {
         } else {
             prev = D_8011B66A_mgmode;
         }
-        func_8000BBD4_main(D_8011B66C_mgmode, D_8011B664_mgmode, D_8011B666_mgmode);
+        espPosSet(D_8011B66C_mgmode, D_8011B664_mgmode, D_8011B666_mgmode);
     }
 }
 
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 
 void func_801180A4_mgmode(void) {
     s16 prev;
@@ -371,17 +371,17 @@ void func_801180A4_mgmode(void) {
             continue;
         }
         if (D_8011B66E_mgmode != 0) {
-            func_8000BB54_main(D_8011B66C_mgmode);
+            espDispOn(D_8011B66C_mgmode);
             for (i = 0; i < 5; i++) {
-                func_8000BBFC_main(D_8011B66C_mgmode, i * 63.75f);
+                espTPLvlSet(D_8011B66C_mgmode, i * 63.75f);
                 HuPrcVSleep();
             }
         } else {
             for (i = 0; i < 5; i++) {
-                func_8000BBFC_main(D_8011B66C_mgmode, 255.0f - i * 63.75f);
+                espTPLvlSet(D_8011B66C_mgmode, 255.0f - i * 63.75f);
                 HuPrcVSleep();
             }
-            func_8000BB94_main(D_8011B66C_mgmode);
+            espDispOff(D_8011B66C_mgmode);
         }
         prev = D_8011B66E_mgmode;
     }
@@ -483,7 +483,7 @@ extern s32 D_8011A3E4_mgmode[];
 extern s16 D_8011A3F4_mgmode;
 extern s16 D_8011B678_mgmode[][4];
 s16 HmfAnimRead(HmfData *, s32, char *);
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_801188BC_mgmode(omObjData *);
 void func_80118B8C_mgmode(s16);
 
@@ -495,23 +495,23 @@ s16 func_80118678_mgmode(f32 x, f32 y, f32 z, f32 w) {
     omObjData *obj;
 
     for (i = 0; i < 4; i++) {
-        model = func_8000B108_main(D_8011A3E4_mgmode[i], 0x2A9);
+        model = ModelRead3(D_8011A3E4_mgmode[i], 0x2A9);
         D_8011B678_mgmode[D_8011A3F4_mgmode][i] = model;
         anim = HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8");
-        func_8001C8A8_main(model, 2);
-        func_8003302C_main(anim, i * 2);
+        Hu3DModelCameraSet(model, 2);
+        HmfAnimFrameSet(anim, i * 2);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-        func_8001C2FC_main(model, 0x20000, 0x20000);
-        func_8001C448_main(model);
-        func_8001C954_main(model);
-        func_8001C514_main(model);
-        func_80013390_main(model, -1, 0, func_80118B8C_mgmode);
+        Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
+        Hu3DModelRemakeStatic(model);
+        Hu3DModelVtxBufferCopy(model);
+        Hu3DModelDynamicFree(model);
+        HuParticleSetup(model, -1, 0, func_80118B8C_mgmode);
         work = (MgModeFxWork *)HmfModelData[model].unkBC;
         work->unk1C = x;
         work->unk20 = y;
         work->unk24 = z;
         work->unk08 = w;
-        func_8001C258_main(model, 4, 4);
+        Hu3DModelAttrChange(model, 4, 4);
     }
     obj = omAddObj(10, 10, 10, -1, func_801188BC_mgmode);
     obj->work[0] = D_8011A3F4_mgmode;
@@ -537,7 +537,7 @@ void func_801188BC_mgmode(omObjData *obj) {
     id = obj->work[0];
     if (D_8011A3F8_mgmode[id] != 0) {
         for (i = 0; i < 4; i++) {
-            func_8001C258_main(D_8011B678_mgmode[id][i], 4, 0);
+            Hu3DModelAttrChange(D_8011B678_mgmode[id][i], 4, 0);
             if (((D_8011B698_mgmode[id] + i) & 3) == 0) {
                 func_801189C4_mgmode(D_8011B678_mgmode[id][i]);
             }
@@ -623,7 +623,7 @@ void func_80118B8C_mgmode(s16 modelId) {
 
 void func_80118CD8_mgmode(void) {
     _ClearFlag(0x1C);
-    func_80050064_main(1);
+    SLSaveCommon(1);
     _ClearFlag(0xD);
     _SetFlag(0x1C);
 }

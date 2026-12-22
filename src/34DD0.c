@@ -7,7 +7,7 @@ extern u32 D_800A1220_main[4]; // = { 3, 1, 0, 0 }; //sSizIncr
 extern u32 D_800A1230_main[4]; // = { 2, 1, 0, 0 }; //sSizShift
 
 // Appends commands that load a rectangle of a texture and set up the render tile.
-void func_800341D0_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
+void HuGfxLoadTile(Gfx **gdl, void *timg, s32 fmt, s32 siz,
                         s32 width, s32 height,
                         s32 uls, s32 ult, s32 lrs, s32 lrt,
                         s32 pal, s32 cms, s32 cmt,
@@ -29,7 +29,7 @@ void func_800341D0_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
 }
 
 // Same, with a chosen render tile and texture memory address.
-void func_800343FC_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
+void HuGfxLoadTileEx(Gfx **gdl, void *timg, s32 fmt, s32 siz,
                         s32 width, s32 height,
                         s32 uls, s32 ult, s32 lrs, s32 lrt,
                         s32 pal, s32 cms, s32 cmt,
@@ -52,7 +52,7 @@ void func_800343FC_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
 }
 
 // Loads rows of a texture with a block load, starting at row ult.
-void func_8003465C_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
+void HuGfxLoadBlock(Gfx **gdl, void *timg, s32 fmt, s32 siz,
                         s32 width, s32 height,
                         s32 uls, s32 ult, s32 lrs, s32 lrt,
                         s32 pal, s32 cms, s32 cmt,
@@ -77,7 +77,7 @@ void func_8003465C_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
 }
 
 // Block load for 4-bit textures.
-void func_80034998_main(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height,
+void HuGfxLoadBlock4b(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height,
                         s32 uls, s32 ult, s32 lrs, s32 lrt,
                         s32 pal, s32 cms, s32 cmt,
                         s32 masks, s32 maskt, s32 shifts, s32 shiftt) {
@@ -97,7 +97,7 @@ void func_80034998_main(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height,
 }
 
 // Block load with a chosen render tile and texture memory address.
-void func_80034C08_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
+void HuGfxLoadBlockEx(Gfx **gdl, void *timg, s32 fmt, s32 siz,
                         s32 width, s32 height,
                         s32 uls, s32 ult, s32 lrs, s32 lrt,
                         s32 pal, s32 cms, s32 cmt,
@@ -122,7 +122,7 @@ void func_80034C08_main(Gfx **gdl, void *timg, s32 fmt, s32 siz,
 }
 
 // 4-bit block load with a chosen render tile and texture memory address.
-void func_80034F70_main(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height,
+void HuGfxLoadBlock4bEx(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height,
                         s32 uls, s32 ult, s32 lrs, s32 lrt,
                         s32 pal, s32 cms, s32 cmt,
                         s32 masks, s32 maskt, s32 shifts, s32 shiftt,
@@ -143,7 +143,7 @@ void func_80034F70_main(Gfx **gdl, u8 *timg, s32 fmt, u32 width, u32 height,
 }
 
 // Sets the rotation and translation parts of a matrix for 2D use (angle in degrees).
-void func_8003521C_main(f32 (*m)[4], f64 x, f64 y, f64 angle) {
+void HuMtx2DSet(f32 (*m)[4], f64 x, f64 y, f64 angle) {
     f32 rad;
 
     angle -= (s32)(angle / 360.0) * 360;
@@ -162,7 +162,7 @@ typedef struct {
 } UnkVec2_34DD0;
 
 // Offsets the matrix by a point and writes the result as a fixed-point matrix.
-void func_80035300_main(UnkVec2_34DD0 *v, f32 (*m)[4], s16 *out) {
+void HuMtx2DApply(UnkVec2_34DD0 *v, f32 (*m)[4], s16 *out) {
     m[3][0] = v->x * m[0][0] + m[3][0] + v->y * m[1][0];
     m[3][1] = v->x * m[0][1] + m[3][1] + v->y * m[1][1];
     out[0] = (s32)(m[0][0] * 65536.0f) >> 16;

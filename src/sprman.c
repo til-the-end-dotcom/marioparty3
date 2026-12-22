@@ -45,20 +45,20 @@ typedef struct {
 
 void *HuMemAlloc(s32 size);
 void *HuMemMemoryReallocPerm(void *mem, u32 new_size);
-HuSprite *func_800530AC_main(void);
+HuSprite *HuSprDrawListBuild(void);
 
-void func_80052E68_main(HuSprGrp *group, u16 count);
-void func_8008A0D0_main(Mtx *);
-void func_80052518_main(HuSprite *arg0);
-void func_80056F80_main(s16 arg0);
-s16 func_8005630C_main(HuSprAnm *arg0);
-void func_800563A4_main(HuSprAnm *arg0);
-void func_800571C8_main(HuSprAnmDesc **arg0);
-void func_80054218_main(Gfx **, s32, s32);
-void func_80054658_main(Gfx **, Mtx *, HuCamera *);
-void func_80055628_main(void);
-void func_80056CD0_main(void);
-void func_80057158_main(void);
+void HuSprMemberInit(HuSprGrp *group, u16 count);
+void HuMtxIdent(Mtx *);
+void HuSprMemberFree(HuSprite *arg0);
+void HuSprPalAnmKill(s16 arg0);
+s16 HuSprAnmRefresh(HuSprAnm *arg0);
+void HuSprAnmUpdate(HuSprAnm *arg0);
+void HuSprPalAnmUpdate(HuSprAnmDesc **arg0);
+void HuSprDraw(Gfx **, s32, s32);
+void HuSprDrawReplay(Gfx **, Mtx *, HuCamera *);
+void HuSprResInit(void);
+void HuSprPalAnmInit(void);
+void HuSprPalAnmKillAll(void);
 
 extern s32 D_800A1EA0_main; // redraw?
 extern Mtx D_800BD7C0_main;
@@ -81,12 +81,12 @@ HuSprGrp *HuSprGrpData[HUSPR_GRP_MAX] BSS;
 extern u16 HuSprGrpNum;
 extern f32 D_800BD808_main;
 extern s16 D_800D418E_main;
-f32 func_80054B1C_main(s16, s16, s16, f32, f32, f32);
+f32 HuSprPos3DSet(s16, s16, s16, f32, f32, f32);
 f64 fmod(f64, f64);
 void func_8007DFE0_main(f32 mf[4][4], f32, f32, f32);
 
 // Sets up the sprite system: clears all groups and resource tables, builds the 2D projection and registers the two draw callbacks.
-void func_80052330_main(void) {
+void HuSprInit(void) {
     s16 i;
     void **p;
 
@@ -103,16 +103,16 @@ void func_80052330_main(void) {
                 D_800D59F4_main = NULL;
     D_800D1FDC_main = NULL;
     guOrtho(&D_800BD7C0_main, -160.0f, 160.0f, -120.0f, 120.0f, 0.0f, 8000.0f, 2.0f);
-    D_800D0468_main = func_8001AC8C_main(0, func_80054218_main, 0);
-    func_8001C8A8_main(D_800D0468_main, 1);
-    D_800D10F2_main = func_8001AC8C_main(0, func_80054658_main, 6);
-    func_80055628_main();
-    func_80056CD0_main();
+    D_800D0468_main = Hu3DHookFuncCreate(0, HuSprDraw, 0);
+    Hu3DModelCameraSet(D_800D0468_main, 1);
+    D_800D10F2_main = Hu3DHookFuncCreate(0, HuSprDrawReplay, 6);
+    HuSprResInit();
+    HuSprPalAnmInit();
     D_800A1EA0_main = 1;
 }
 
 // Allocates a group with room for arg0 members (arg1 is the hierarchy type) and puts it at the head of the group list.
-HuSprGrp *func_80052468_main(s16 arg0, u16 arg1) {
+HuSprGrp *HuSprGrpAlloc(s16 arg0, u16 arg1) {
     HuSprGrp *temp_v0;
 
     // Allocation assumes 'members' is the last member of HuSprGrp.
@@ -137,21 +137,21 @@ HuSprGrp *func_80052468_main(s16 arg0, u16 arg1) {
 }
 
 // Frees one member sprite and the buffers it owns.
-void func_80052518_main(HuSprite *arg0) {
+void HuSprMemberFree(HuSprite *arg0) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
         if (arg0->unk_128[i] != NULL) {
-            func_80019C00_main(arg0->unk_128[i]);
+            HuMemDelayedFree(arg0->unk_128[i]);
         }
         if (arg0->unk_134[i] != NULL) {
-            func_80019C00_main(arg0->unk_134[i]);
+            HuMemDelayedFree(arg0->unk_134[i]);
         }
         if (arg0->unk_108[i] != NULL) {
-            func_80019C00_main(arg0->unk_108[i]);
+            HuMemDelayedFree(arg0->unk_108[i]);
         }
     }
-    func_80019C00_main(arg0);
+    HuMemDelayedFree(arg0);
 }
 
 // Frees a group and all of its members.
@@ -165,7 +165,7 @@ void HuSprGrpKill(s16 arg0) {
         HuSprite **mp = group->members;
 
         for (i = 0; i < group->unk_0A; i++) {
-            func_80052518_main(*mp++);
+            HuSprMemberFree(*mp++);
         }
     }
     if (next != NULL) {
@@ -193,7 +193,7 @@ void HuSprGrpKill(s16 arg0) {
 }
 
 // Frees every sprite group.
-void func_80052700_main(void) {
+void HuSprGrpKillAll(void) {
     s16 i;
 
     HuSprGrpNum = 0;
@@ -208,7 +208,7 @@ void func_80052700_main(void) {
     D_800A1EA0_main = 1;
 }
 
-// Creates a group of arg0 sprites in the first free slot. arg1 is the hierarchy type (see func_80053558_main).
+// Creates a group of arg0 sprites in the first free slot. arg1 is the hierarchy type (see HuSprUpdateAll).
 // Returns the group id, or -1.
 s16 HuSprGrpCreate(u16 arg0, u16 arg1) {
     HuSprGrp *temp_v0_2;
@@ -226,7 +226,7 @@ s16 HuSprGrpCreate(u16 arg0, u16 arg1) {
         return -1;
     }
     var_s4 = i;
-    temp_v0_2 = func_80052468_main(arg0, arg1);
+    temp_v0_2 = HuSprGrpAlloc(arg0, arg1);
     if (temp_v0_2 == NULL) {
         return -1;
     }
@@ -242,19 +242,19 @@ s16 HuSprGrpCreate(u16 arg0, u16 arg1) {
         }
         temp_v0_2->unk_0A++;
     }
-    func_80052E68_main(temp_v0_2, arg0);
+    HuSprMemberInit(temp_v0_2, arg0);
     return var_s4;
 }
 
 // Removes `count` members starting at `member` and shrinks the group. An emptied group is killed.
-s32 func_800528EC_main(s16 group, s16 member, u16 count) {
+s32 HuSprGrpMemberKill(s16 group, s16 member, u16 count) {
     HuSprGrp *groupPtr = HuSprGrpData[group];
     HuSprite **mp = &groupPtr->members[member];
     HuSprite *sprite;
     s16 i;
 
     for (i = 0; i < count; i++) {
-        func_80052518_main(*mp++);
+        HuSprMemberFree(*mp++);
     }
     groupPtr->unk_0A -= count;
     if (groupPtr->unk_0A == 0) {
@@ -278,7 +278,7 @@ s32 func_800528EC_main(s16 group, s16 member, u16 count) {
 
 // Inserts `count` new sprites after `member` (-1 puts them at the front). The group keeps its id.
 // The first new sprite gets member 0 as its parent.
-s32 func_80052A90_main(s16 group, s16 member, u16 count) {
+s32 HuSprGrpMemberAdd(s16 group, s16 member, u16 count) {
     HuSprGrp *oldGroup = HuSprGrpData[group];
     HuSprGrp *newGroup;
     HuSprite **mp;
@@ -295,7 +295,7 @@ s32 func_80052A90_main(s16 group, s16 member, u16 count) {
         return -1;
     }
     newSlot = i;
-    newGroup = func_80052468_main(count + oldGroup->unk_0A, oldGroup->unk_08);
+    newGroup = HuSprGrpAlloc(count + oldGroup->unk_0A, oldGroup->unk_08);
     if (newGroup == NULL) {
         return -1;
     }
@@ -311,7 +311,7 @@ s32 func_80052A90_main(s16 group, s16 member, u16 count) {
         }
         newGroup->unk_0A++;
     }
-    func_80052E68_main(newGroup, count);
+    HuSprMemberInit(newGroup, count);
     newGroup->members[0]->unk_2E = 0;
     if (member >= 0) {
         mp = newGroup->members + count - 1;
@@ -343,7 +343,7 @@ s32 func_80052A90_main(s16 group, s16 member, u16 count) {
 }
 
 // Resets animation playback state: no image resource, normal speed.
-void func_80052DD8_main(HuSprAnm *arg0) {
+void HuSprAnmReset(HuSprAnm *arg0) {
     arg0->unk00 = NULL;
     arg0->unk04 = 0;
     arg0->unk06 = 0;
@@ -358,7 +358,7 @@ void func_80052DD8_main(HuSprAnm *arg0) {
 }
 
 // Copies a sprite's saved animation fields into its HuSprAnm before the animation code runs.
-void func_80052E14_main(HuSprite *arg0) {
+void HuSprAnmLoad(HuSprite *arg0) {
     arg0->unk_68.unk00 = arg0->unk_84;
     arg0->unk_68.unk04 = arg0->unk_88;
     arg0->unk_68.unk06 = arg0->unk_0E;
@@ -373,7 +373,7 @@ void func_80052E14_main(HuSprite *arg0) {
 }
 
 // Gives `count` new members their default values.
-void func_80052E68_main(HuSprGrp *group, u16 count) {
+void HuSprMemberInit(HuSprGrp *group, u16 count) {
     HuSprite *sprite;
     s16 i;
     s16 j;
@@ -404,7 +404,7 @@ void func_80052E68_main(HuSprGrp *group, u16 count) {
         sprite->unk_58 = 0.0f;
         sprite->unk_5C = 0;
         sprite->unk_60 = sprite->unk_64 = 1.0f;
-        func_80052DD8_main(&sprite->unk_68);
+        HuSprAnmReset(&sprite->unk_68);
         sprite->unk_84 = sprite->unk_68.unk00;
         sprite->unk_88 = sprite->unk_68.unk04;
         sprite->unk_0E = (u16)sprite->unk_68.unk06;
@@ -429,9 +429,9 @@ void func_80052E68_main(HuSprGrp *group, u16 count) {
         sprite->unk_118 = sprite->unk_11C = NULL;
         sprite->unk_128[0] = sprite->unk_128[1] = sprite->unk_128[2] = NULL;
         sprite->unk_134[0] = sprite->unk_134[1] = sprite->unk_134[2] = NULL;
-        func_8008A0D0_main(&sprite->unk_140[0]);
-        func_8008A0D0_main(&sprite->unk_140[1]);
-        func_8008A0D0_main(&sprite->unk_140[2]);
+        HuMtxIdent(&sprite->unk_140[0]);
+        HuMtxIdent(&sprite->unk_140[1]);
+        HuMtxIdent(&sprite->unk_140[2]);
         sprite->unk_120 = 0;
         sprite->unk_124 = NULL;
         sprite->unk_204 = sprite->unk_206 = 0;
@@ -442,7 +442,7 @@ void func_80052E68_main(HuSprGrp *group, u16 count) {
 
 // Links all visible sprites into one list, highest priority first, so they are drawn back to front.
 // The old list is returned unchanged if nothing affecting the order has changed.
-HuSprite *func_800530AC_main(void) {
+HuSprite *HuSprDrawListBuild(void) {
     HuSprPrioBucket buckets[0x100];
     HuSprGrp *group;
     HuSprite *sprite;
@@ -538,7 +538,7 @@ HuSprite *func_800530AC_main(void) {
 }
 
 // Turns each member's parent index into first-child and next-sibling links. Returns the index of the root.
-s16 func_8005338C_main(HuSprGrp *arg0) {
+s16 HuSprGrpTreeBuild(HuSprGrp *arg0) {
     HuSprite *sprite;
     s16 result = 0;
     s16 i;
@@ -575,7 +575,7 @@ s16 func_8005338C_main(HuSprGrp *arg0) {
 }
 
 // Multiplies two 3x2 2D matrices: a2 = a0 * a1.
-void func_800534C8_main(f32 a0[][2], f32 a1[][2], f32 a2[][2]) {
+void HuSprMtxMul(f32 a0[][2], f32 a1[][2], f32 a2[][2]) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
@@ -591,7 +591,7 @@ void func_800534C8_main(f32 a0[][2], f32 a1[][2], f32 a2[][2]) {
 // Updates every sprite before drawing. A dirty group also recomputes screen positions according to its type:
 // 0 no parents, 1 rotation follows the parent, 2 position follows the parent (scaled offset), 3 both,
 // 4 full 2D matrix (parent rotation moves the child), 5 same as 4 and rotation is added too.
-void func_80053558_main(void) {
+void HuSprUpdateAll(void) {
     f32 mtx[SPRITE_STACK_MAX][3][2];
     f32 a[3][2];
     f32 b[3][2];
@@ -612,18 +612,18 @@ void func_80053558_main(void) {
                 case 0:
                     for (cur = 0; cur < grp->unk_0A; cur++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
+                        HuSprMemberUpdate(sprite);
                         sprite->unk_04 = sprite->unk_93 + sprite->unk_48;
                         sprite->unk_08 = sprite->unk_94 + sprite->unk_4C;
                         sprite->unk_20 = sprite->unk_58;
-                        func_80056758_main(sprite);
+                        HuSprDrawPrepare(sprite);
                     }
                     break;
                 case 1:
-                    cur = func_8005338C_main(grp);
+                    cur = HuSprGrpTreeBuild(grp);
                     for (i = 0; i < grp->unk_0A; i++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
+                        HuSprMemberUpdate(sprite);
                         if (sprite->unk_2E < 0) {
                             sprite->unk_04 = sprite->unk_93 + sprite->unk_48;
                             sprite->unk_08 = sprite->unk_94 + sprite->unk_4C;
@@ -634,7 +634,7 @@ void func_80053558_main(void) {
                             sprite->unk_08 = sprite->unk_94 + sprite->unk_4C;
                             sprite->unk_20 = parent->unk_20 + sprite->unk_58;
                         }
-                        func_80056758_main(sprite);
+                        HuSprDrawPrepare(sprite);
                         if (sprite->unk_116 >= 0) {
                             stack[depth++] = cur;
                             cur = sprite->unk_116;
@@ -650,10 +650,10 @@ void func_80053558_main(void) {
                     }
                     break;
                 case 2:
-                    cur = func_8005338C_main(grp);
+                    cur = HuSprGrpTreeBuild(grp);
                     for (i = 0; i < grp->unk_0A; i++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
+                        HuSprMemberUpdate(sprite);
                         if (sprite->unk_2E < 0) {
                             sprite->unk_04 = sprite->unk_93 + sprite->unk_48;
                             sprite->unk_08 = sprite->unk_94 + sprite->unk_4C;
@@ -663,7 +663,7 @@ void func_80053558_main(void) {
                             sprite->unk_08 = (sprite->unk_94 + sprite->unk_4C) * sprite->unk_1C + parent->unk_08;
                         }
                         sprite->unk_20 = sprite->unk_58;
-                        func_80056758_main(sprite);
+                        HuSprDrawPrepare(sprite);
                         if (sprite->unk_116 >= 0) {
                             stack[depth++] = cur;
                             cur = sprite->unk_116;
@@ -679,10 +679,10 @@ void func_80053558_main(void) {
                     }
                     break;
                 case 3:
-                    cur = func_8005338C_main(grp);
+                    cur = HuSprGrpTreeBuild(grp);
                     for (i = 0; i < grp->unk_0A; i++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
+                        HuSprMemberUpdate(sprite);
                         if (sprite->unk_2E < 0) {
                             sprite->unk_04 = sprite->unk_93 + sprite->unk_48;
                             sprite->unk_08 = sprite->unk_94 + sprite->unk_4C;
@@ -693,7 +693,7 @@ void func_80053558_main(void) {
                             sprite->unk_08 = (sprite->unk_94 + sprite->unk_4C) * sprite->unk_1C + parent->unk_08;
                             sprite->unk_20 = parent->unk_20 + sprite->unk_58;
                         }
-                        func_80056758_main(sprite);
+                        HuSprDrawPrepare(sprite);
                         if (sprite->unk_116 >= 0) {
                             stack[depth++] = cur;
                             cur = sprite->unk_116;
@@ -709,10 +709,10 @@ void func_80053558_main(void) {
                     }
                     break;
                 case 4:
-                    cur = func_8005338C_main(grp);
+                    cur = HuSprGrpTreeBuild(grp);
                     for (i = 0; i < grp->unk_0A; i++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
+                        HuSprMemberUpdate(sprite);
                         if (sprite->unk_2E < 0) {
                             a[0][0] = a[1][1] = 1.0f;
                             a[0][1] = a[1][0] = 0.0f;
@@ -725,7 +725,7 @@ void func_80053558_main(void) {
                             b[0][1] = b[1][0] = 0.0f;
                             b[2][0] = (sprite->unk_93 + sprite->unk_48) * sprite->unk_18;
                             b[2][1] = (sprite->unk_94 + sprite->unk_4C) * sprite->unk_1C;
-                            func_800534C8_main(b, mtx[sprite->unk_2E], a);
+                            HuSprMtxMul(b, mtx[sprite->unk_2E], a);
                             sprite->unk_04 = (s16)a[2][0];
                             sprite->unk_08 = (s16)a[2][1];
                         }
@@ -735,8 +735,8 @@ void func_80053558_main(void) {
                         b[0][1] = sinf(angle);
                         b[1][0] = -b[0][1];
                         b[2][0] = b[2][1] = 0.0f;
-                        func_800534C8_main(b, a, mtx[sprite->unk_00]);
-                        func_80056758_main(sprite);
+                        HuSprMtxMul(b, a, mtx[sprite->unk_00]);
+                        HuSprDrawPrepare(sprite);
                         if (sprite->unk_116 >= 0) {
                             stack[depth++] = cur;
                             cur = sprite->unk_116;
@@ -752,10 +752,10 @@ void func_80053558_main(void) {
                     }
                     break;
                 case 5:
-                    cur = func_8005338C_main(grp);
+                    cur = HuSprGrpTreeBuild(grp);
                     for (i = 0; i < grp->unk_0A; i++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
+                        HuSprMemberUpdate(sprite);
                         if (sprite->unk_2E < 0) {
                             a[0][0] = a[1][1] = 1.0f;
                             a[0][1] = a[1][0] = 0.0f;
@@ -770,7 +770,7 @@ void func_80053558_main(void) {
                             b[0][1] = b[1][0] = 0.0f;
                             b[2][0] = (sprite->unk_93 + sprite->unk_48) * sprite->unk_18;
                             b[2][1] = (sprite->unk_94 + sprite->unk_4C) * sprite->unk_1C;
-                            func_800534C8_main(b, mtx[sprite->unk_2E], a);
+                            HuSprMtxMul(b, mtx[sprite->unk_2E], a);
                             sprite->unk_04 = (s16)a[2][0];
                             sprite->unk_08 = (s16)a[2][1];
                             sprite->unk_20 = parent->unk_20 + sprite->unk_58;
@@ -780,8 +780,8 @@ void func_80053558_main(void) {
                         b[0][1] = sinf(angle);
                         b[1][0] = -b[0][1];
                         b[2][0] = b[2][1] = 0.0f;
-                        func_800534C8_main(b, a, mtx[sprite->unk_00]);
-                        func_80056758_main(sprite);
+                        HuSprMtxMul(b, a, mtx[sprite->unk_00]);
+                        HuSprDrawPrepare(sprite);
                         if (sprite->unk_116 >= 0) {
                             stack[depth++] = cur;
                             cur = sprite->unk_116;
@@ -802,8 +802,8 @@ void func_80053558_main(void) {
                 case 0:
                     for (cur = 0; cur < grp->unk_0A; cur++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
-                        func_80056758_main(sprite);
+                        HuSprMemberUpdate(sprite);
+                        HuSprDrawPrepare(sprite);
                     }
                     break;
                 case 1:
@@ -811,11 +811,11 @@ void func_80053558_main(void) {
                 case 3:
                 case 4:
                 case 5:
-                    cur = func_8005338C_main(grp);
+                    cur = HuSprGrpTreeBuild(grp);
                     for (i = 0; i < grp->unk_0A; i++) {
                         sprite = grp->members[cur];
-                        func_80056650_main(sprite);
-                        func_80056758_main(sprite);
+                        HuSprMemberUpdate(sprite);
+                        HuSprDrawPrepare(sprite);
                         if (sprite->unk_116 >= 0) {
                             stack[depth++] = cur;
                             cur = sprite->unk_116;
@@ -836,7 +836,7 @@ void func_80053558_main(void) {
 }
 
 // Replaces this frame buffer's sprite work memory with a block of the size counted during the update.
-void func_80054170_main(void) {
+void HuSprWorkAlloc(void) {
     if (D_800CE1B8_main[D_800D2008_main] != NULL) {
         HuMemFree(D_800CE1B8_main[D_800D2008_main]);
     }
@@ -851,15 +851,15 @@ void func_80054170_main(void) {
 extern Gfx *D_800BD800_main;
 extern Vp D_800A1E90_main;
 extern void *D_800CCF30_main;
-void func_80053558_main(void);
-void func_800579E4_main(Gfx **, HuSprite *, s32);
+void HuSprUpdateAll(void);
+void HuSprDisp(Gfx **, HuSprite *, s32);
 void HuMemFree(void *);
-s16 func_8004D6AC_main(u8, u8, u8);
-void func_8004D6E8_main(s16 sampleIdx);
+s16 HuProfGfxSampleStart(u8, u8, u8);
+void HuProfGfxSampleEnd(s16 sampleIdx);
 
 // Draw callback for all sprites. Sprites without attribute 0x4000 are also chained into a display list
-// that func_80054658_main draws again in a later pass.
-void func_80054218_main(Gfx **gfx, s32 arg1, s32 arg2) {
+// that HuSprDrawReplay draws again in a later pass.
+void HuSprDraw(Gfx **gfx, s32 arg1, s32 arg2) {
     HuSprite *sprite;
     s8 flag;
     Gfx *dlA;
@@ -870,13 +870,13 @@ void func_80054218_main(Gfx **gfx, s32 arg1, s32 arg2) {
     dlA = NULL;
     dlB = NULL;
     D_800D1FDC_main = NULL;
-    prev = func_8004D6AC_main(0, 200, 0);
-    func_80053558_main();
-    func_8004D6E8_main(prev);
-    sprite = func_800530AC_main();
-    func_80054170_main();
+    prev = HuProfGfxSampleStart(0, 200, 0);
+    HuSprUpdateAll();
+    HuProfGfxSampleEnd(prev);
+    sprite = HuSprDrawListBuild();
+    HuSprWorkAlloc();
     D_800CCF30_main = HuMemAlloc(0x4000);
-    prev = func_8004D6AC_main(0, 0, 200);
+    prev = HuProfGfxSampleStart(0, 0, 200);
     gSPViewport((*gfx)++, &D_800A1E90_main);
     gSPPerspNormalize((*gfx)++, 0x8000);
     gSPMatrix((*gfx)++, osVirtualToPhysical(&D_800BD7C0_main), G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
@@ -910,7 +910,7 @@ void func_80054218_main(Gfx **gfx, s32 arg1, s32 arg2) {
             }
             flag = 1;
         }
-        func_800579E4_main(gfx, sprite, arg2);
+        HuSprDisp(gfx, sprite, arg2);
     }
     if (flag) {
         gSPEndDisplayList((*gfx)++);
@@ -926,14 +926,14 @@ void func_80054218_main(Gfx **gfx, s32 arg1, s32 arg2) {
     gSPMatrix((*gfx)++, (Mtx *)arg1 + 1, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     gDPSetScissor((*gfx)++, G_SC_NON_INTERLACE, ((HuCamera *)arg2)->screenLeft, ((HuCamera *)arg2)->screenTop,
                   ((HuCamera *)arg2)->screenRight, ((HuCamera *)arg2)->screenBottom);
-    func_8004D6E8_main(prev);
+    HuProfGfxSampleEnd(prev);
 }
 
 extern Gfx *D_800BD800_main;
 extern Vp D_800A1E90_main;
 
-// Second draw callback: replays the display list saved by func_80054218_main.
-void func_80054658_main(Gfx **gfx, Mtx *mtx, HuCamera *cam) {
+// Second draw callback: replays the display list saved by HuSprDraw.
+void HuSprDrawReplay(Gfx **gfx, Mtx *mtx, HuCamera *cam) {
     if (D_800BD800_main != NULL) {
         gSPViewport((*gfx)++, &D_800A1E90_main);
         gSPPerspNormalize((*gfx)++, 0x8000);
@@ -955,7 +955,7 @@ void func_80054658_main(Gfx **gfx, Mtx *mtx, HuCamera *cam) {
 }
 
 // Sets a sprite's position. The group is only marked dirty if it changed.
-void func_80054904_main(s16 group, s16 member, s16 arg2, s16 arg3) {
+void HuSprPosSet(s16 group, s16 member, s16 arg2, s16 arg3) {
     HuSprGrp *group_ptr = HuSprGrpData[group];
     HuSprite *sprite_ptr = group_ptr->members[member];
 
@@ -966,20 +966,20 @@ void func_80054904_main(s16 group, s16 member, s16 arg2, s16 arg3) {
     }
 }
 
-// Sets the sprite's depth value (the one func_80054B1C_main computes).
-void func_800549C0_main(s16 group, s16 member, s16 arg2) {
+// Sets the sprite's depth value (the one HuSprPos3DSet computes).
+void HuSprDepthSet(s16 group, s16 member, s16 arg2) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
 
     sprite->unk_44 = arg2;
 }
 
-void func_80089980_main(Mtx *, Mtx *);
+void HuMtxL2F(Mtx *, Mtx *);
 
 // Transforms the vector (x, y, z, w) by a fixed-point matrix.
-void func_800549F4_main(Mtx *m, f32 x, f32 y, f32 z, f32 w, f32 *ox, f32 *oy, f32 *oz, f32 *ow) {
+void HuSprVecXform(Mtx *m, f32 x, f32 y, f32 z, f32 w, f32 *ox, f32 *oy, f32 *oz, f32 *ow) {
     f32 mf[4][4];
 
-    func_80089980_main((Mtx *)mf, m);
+    HuMtxL2F((Mtx *)mf, m);
     *ox = x * mf[0][0] + y * mf[1][0] + z * mf[2][0] + mf[3][0];
     *oy = x * mf[0][1] + y * mf[1][1] + z * mf[2][1] + mf[3][1];
     *oz = x * mf[0][2] + y * mf[1][2] + z * mf[2][2] + mf[3][2];
@@ -988,7 +988,7 @@ void func_800549F4_main(Mtx *m, f32 x, f32 y, f32 z, f32 w, f32 *ox, f32 *oy, f3
 
 // Places a sprite on screen over a 3D point seen by camera `cam`, and sets its depth.
 // Returns half the height of the view at that distance.
-f32 func_80054B1C_main(s16 group, s16 member, s16 cam, f32 x, f32 y, f32 z) {
+f32 HuSprPos3DSet(s16 group, s16 member, s16 cam, f32 x, f32 y, f32 z) {
     HuSprGrp *grp = HuSprGrpData[group];
     HuSprite *sprite = grp->members[member];
     HuCamera *c = &gCameraList[cam];
@@ -1002,8 +1002,8 @@ f32 func_80054B1C_main(s16 group, s16 member, s16 cam, f32 x, f32 y, f32 z) {
 
     guPerspective(&persp, &perspNorm, c->fov[0], 4.0f / 3.0f, c->fov[1], c->fov[2], 1.0f);
     guLookAt(&lookat, c->pos.x, c->pos.y, c->pos.z, c->at.x, c->at.y, c->at.z, c->up.x, c->up.y, c->up.z);
-    func_800549F4_main(&lookat, x, y, z, 1.0f, &x1, &y1, &z1, &w1);
-    func_800549F4_main(&persp, x1, y1, z1, w1, &x2, &y2, &z2, &w2);
+    HuSprVecXform(&lookat, x, y, z, 1.0f, &x1, &y1, &z1, &w1);
+    HuSprVecXform(&persp, x1, y1, z1, w1, &x2, &y2, &z2, &w2);
     if (w2 != 0.0f) {
         depth = (c->viewports[D_800D418E_main].vp.vscale[2] << 5) * z2 / w2 + (c->viewports[D_800D418E_main].vp.vtrans[2] << 5);
     } else {
@@ -1025,12 +1025,12 @@ f32 func_80054B1C_main(s16 group, s16 member, s16 cam, f32 x, f32 y, f32 z) {
     return D_800BD808_main;
 }
 
-// Same as func_80054B1C_main, and also scales the sprite with distance.
-void func_80054EE0_main(s16 group, s16 member, s16 cam, f32 arg3, f32 arg4, f32 arg5) {
+// Same as HuSprPos3DSet, and also scales the sprite with distance.
+void HuSprPosScale3DSet(s16 group, s16 member, s16 cam, f32 arg3, f32 arg4, f32 arg5) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
     HuCamera *camera = &gCameraList[cam];
 
-    func_80054B1C_main(group, member, cam, arg3, arg4, arg5);
+    HuSprPos3DSet(group, member, cam, arg3, arg4, arg5);
     if (D_800BD808_main != 0.0) {
         sprite->unk_60 = camera->viewports[D_800D418E_main].vp.vscale[0] / 4.0 / D_800BD808_main / 1.33333337306976318;
         sprite->unk_64 = camera->viewports[D_800D418E_main].vp.vscale[1] / 4.0 / D_800BD808_main;
@@ -1038,12 +1038,12 @@ void func_80054EE0_main(s16 group, s16 member, s16 cam, f32 arg3, f32 arg4, f32 
 }
 
 // Sets which image of the resource the sprite shows.
-void func_80054FF8_main(s16 group, s16 member, s32 arg2) {
+void HuSprImageSet(s16 group, s16 member, s32 arg2) {
     HuSprGrpData[group]->members[member]->unk_90 = arg2;
 }
 
 // Gives a sprite a loaded resource (slot arg2) and restarts it on animation arg3.
-void func_80055024_main(s16 group, s16 member, s16 arg2, u16 arg3) {
+void HuSprResSet(s16 group, s16 member, s16 arg2, u16 arg3) {
     HuSprite *sprite_ptr = HuSprGrpData[group]->members[member];
 
     sprite_ptr->unk_84 = D_800C9530_main[arg2];
@@ -1056,45 +1056,45 @@ void func_80055024_main(s16 group, s16 member, s16 arg2, u16 arg3) {
     sprite_ptr->unk_8A = 0;
     sprite_ptr->unk_88 = 0;
     sprite_ptr->unk_90 = 0;
-    func_80052E14_main(sprite_ptr);
+    HuSprAnmLoad(sprite_ptr);
 }
 
 // Sets the animation speed (time added per update).
-void func_800550B4_main(s16 group, s16 member, f32 arg2) {
+void HuSprAnmSpeedSet(s16 group, s16 member, f32 arg2) {
     HuSprite *sprite_ptr = HuSprGrpData[group]->members[member];
 
     sprite_ptr->unk_10 = arg2;
-    func_80052E14_main(sprite_ptr);
+    HuSprAnmLoad(sprite_ptr);
 }
 
 // Sets the playback mode: 0 stopped, 1 frame list, 2 cycle images, 3 ping-pong images.
-void func_800550F4_main(s16 group, s16 member, s32 arg2) {
+void HuSprAnmModeSet(s16 group, s16 member, s32 arg2) {
     HuSprite *sprite_ptr = HuSprGrpData[group]->members[member];
 
     sprite_ptr->unk_88 &= 0x7F;
     sprite_ptr->unk_0E = arg2;
-    func_80052E14_main(sprite_ptr);
+    HuSprAnmLoad(sprite_ptr);
 }
 
 // Selects animation arg2 and starts it at frame arg3.
-void func_80055140_main(s16 group, s16 member, u16 arg2, s32 arg3) {
+void HuSprAnmSet(s16 group, s16 member, u16 arg2, s32 arg3) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
 
     sprite->unk_88 &= 0x7F;
     sprite->unk_0C = arg2;
     sprite->unk_8A = arg3;
     sprite->unk_8C = 0;
-    func_80052E14_main(sprite);
+    HuSprAnmLoad(sprite);
 }
 
 // Returns the loaded sprite resource in slot arg0.
-HuSprite_Unk84_Struct *func_80055194_main(s16 arg0) {
+HuSprite_Unk84_Struct *HuSprResGet(s16 arg0) {
     return D_800C9530_main[arg0];
 }
 
 // Returns the animation flags: 1 updated, 2 finished, 4 frame changed, 8 looped or bounced.
 // Ping-pong playback sets 8, not 4, on every frame change.
-u8 func_800551AC_main(s16 group, s16 member) {
+u8 HuSprAnmFlagsGet(s16 group, s16 member) {
     return HuSprGrpData[group]->members[member]->unk_88;
 }
 
@@ -1123,7 +1123,7 @@ void HuSprPriSet(s16 group, s16 member, u16 prio) {
 }
 
 // Sets the sprite's rotation in degrees.
-void func_800552DC_main(s16 group, s16 member, f32 arg2) {
+void HuSprZRotSet(s16 group, s16 member, f32 arg2) {
     HuSprGrp *group_ptr = HuSprGrpData[group];
     HuSprite *sprite_ptr = group_ptr->members[member];
 
@@ -1162,7 +1162,7 @@ void HuSprAttrSet(s16 group, s16 member, s32 attr) {
 }
 
 // Sets the sprite's primitive color.
-void func_80055420_main(s16 group, s16 member, u8 r, u8 g, u8 b) {
+void HuSprColorSet(s16 group, s16 member, u8 r, u8 g, u8 b) {
     HuSprite *sprite_ptr = HuSprGrpData[group]->members[member];
 
     sprite_ptr->unk_28[0] = r;
@@ -1171,14 +1171,14 @@ void func_80055420_main(s16 group, s16 member, u8 r, u8 g, u8 b) {
 }
 
 // Sets the sprite's opacity. 0x100, the default, selects the opaque drawing path.
-void func_80055458_main(s16 group, s16 member, u16 arg2) {
+void HuSprAlphaSet(s16 group, s16 member, u16 arg2) {
     HuSprite *sprite_ptr = HuSprGrpData[group]->members[member];
 
     sprite_ptr->unk_2C = arg2;
 }
 
 // Sets color and transparency together.
-void func_80055484_main(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5) {
+void HuSprColorAlphaSet(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5) {
     HuSprite *sprite_ptr = HuSprGrpData[group]->members[member];
 
     sprite_ptr->unk_28[0] = arg2;
@@ -1188,12 +1188,12 @@ void func_80055484_main(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 ar
 }
 
 // Sets the parent member used by grouped transforms (-1 for none).
-void func_800554C4_main(s16 group, s16 member, s16 arg2) {
+void HuSprParentSet(s16 group, s16 member, s16 arg2) {
     HuSprGrpData[group]->members[member]->unk_2E = arg2;
 }
 
 // Sets the sprite's frame offset. The next animation update overwrites it.
-void func_800554F0_main(s16 group, s16 member, u8 arg2, u8 arg3) {
+void HuSprOffsetSet(s16 group, s16 member, u8 arg2, u8 arg3) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
 
     sprite->unk_93 = arg2;
@@ -1206,7 +1206,7 @@ HuSprite *HuSprGet(s16 group, s16 member) {
 }
 
 // Sets the rectangle (x0, y0, x1, y1) the image is stretched or tiled over.
-void func_80055548_main(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16 arg5) {
+void HuSprRectSet(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16 arg5) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
 
     sprite->unk_3C = arg2;
@@ -1216,7 +1216,7 @@ void func_80055548_main(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16
 }
 
 // Sets the texture scale. Callers pass floats through these integer arguments.
-void func_80055588_main(s16 group, s16 member, s32 arg2, s32 arg3) {
+void HuSprTexScaleSet(s16 group, s16 member, s32 arg2, s32 arg3) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
 
     sprite->unk_30.i = arg2;
@@ -1224,7 +1224,7 @@ void func_80055588_main(s16 group, s16 member, s32 arg2, s32 arg3) {
 }
 
 // Sets the texture wrap masks (power of two of the repeat size).
-void func_800555B8_main(s16 group, s16 member, u16 arg2, u16 arg3) {
+void HuSprTexMaskSet(s16 group, s16 member, u16 arg2, u16 arg3) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
 
     sprite->unk_38 = arg2;
@@ -1232,7 +1232,7 @@ void func_800555B8_main(s16 group, s16 member, u16 arg2, u16 arg3) {
 }
 
 // Sets the sprite's scissor rectangle (default is the whole 320x240 screen).
-void func_800555E8_main(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16 arg5) {
+void HuSprScissorSet(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16 arg5) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
 
     sprite->unk_204 = arg2;
@@ -1242,7 +1242,7 @@ void func_800555E8_main(s16 group, s16 member, u16 arg2, u16 arg3, u16 arg4, u16
 }
 
 // Empties the sprite resource table.
-void func_80055628_main(void) {
+void HuSprResInit(void) {
     s16 i;
 
     D_800CC3E6_main = 0;
@@ -1267,11 +1267,11 @@ void HuSprKill(s16 arg0) {
         HuMemFree(*desc->unk04);
         HuMemFree(desc->unk04);
     }
-    func_80019C00_main(desc->unk0C);
+    HuMemDelayedFree(desc->unk0C);
     {
         HuSprite_Unk84_Unk00_Struct *cel = desc->unk00;
         for (i = 0; i < desc->unk10; i++) {
-            func_80019C00_main(cel->unk00);
+            HuMemDelayedFree(cel->unk00);
             cel++;
         }
     }
@@ -1282,7 +1282,7 @@ void HuSprKill(s16 arg0) {
 }
 
 // Frees every sprite resource.
-void func_800557A0_main(void) {
+void HuSprResKillAll(void) {
     s16 i;
 
     for (i = 0; i < 0x100; i++) {
@@ -1293,7 +1293,7 @@ void func_800557A0_main(void) {
 }
 
 // Loads a sprite resource from file data (images, palette, animations). Returns its slot, or -1.
-s16 func_80055810_main(void *arg0) {
+s16 HuSprResRead(void *arg0) {
     HuSprCelFrame *frames[0x100];
     HuSprite_Unk84_Struct *desc;
     HuSprite_Unk84_Unk00_Struct *image;
@@ -1430,7 +1430,7 @@ s16 func_80055810_main(void *arg0) {
 }
 
 // Creates a blank resource with arg4 images of arg0 x arg1, arg2 bits per pixel and arg3 palette colors.
-s32 func_80055DBC_main(u16 arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
+s32 HuSprResCreate(u16 arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
     HuSprite_Unk84_Struct *desc;
     HuSprite_Unk84_Unk00_Struct *cel;
     s16 i;
@@ -1498,97 +1498,97 @@ s32 func_80055DBC_main(u16 arg0, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
 }
 
 // Sets up a stand-alone animation on resource arg1, with animation arg2 and playback mode arg3.
-void func_80055FF4_main(HuSprAnm *arg0, s16 arg1, u16 arg2, u16 arg3) {
-    func_80052DD8_main(arg0);
+void HuSprAnmInit(HuSprAnm *arg0, s16 arg1, u16 arg2, u16 arg3) {
+    HuSprAnmReset(arg0);
     arg0->unk06 = arg3;
     arg0->unk08 = arg2;
-    arg0->unk00 = func_80055194_main(arg1);
+    arg0->unk00 = HuSprResGet(arg1);
 }
 
 // Loads a resource and sets up an animation on it.
-s16 func_80056054_main(void *arg0, HuSprAnm *arg1, u16 arg2, u16 arg3) {
-    s16 temp = func_80055810_main(arg0);
+s16 HuSprAnmRead(void *arg0, HuSprAnm *arg1, u16 arg2, u16 arg3) {
+    s16 temp = HuSprResRead(arg0);
 
-    func_80055FF4_main(arg1, temp, arg2, arg3);
+    HuSprAnmInit(arg1, temp, arg2, arg3);
     return temp;
 }
 
 // Returns image entry arg1 of a resource.
-HuSprite_Unk84_Unk00_Struct *func_800560B8_main(HuSprite_Unk84_Struct **arg0, u16 arg1) {
+HuSprite_Unk84_Unk00_Struct *HuSprResImageGet(HuSprite_Unk84_Struct **arg0, u16 arg1) {
     return &(*arg0)->unk00[arg1];
 }
 
 // Returns image entry arg1 of the resource in slot arg0.
-HuSprite_Unk84_Unk00_Struct *func_800560D8_main(s16 arg0, u16 arg1) {
+HuSprite_Unk84_Unk00_Struct *HuSprImageGet(s16 arg0, u16 arg1) {
     return &D_800C9530_main[arg0]->unk00[arg1];
 }
 
 // Returns the image entry the animation is showing.
-HuSprite_Unk84_Unk00_Struct *func_80056108_main(HuSprAnm *arg0) {
+HuSprite_Unk84_Unk00_Struct *HuSprAnmImageGet(HuSprAnm *arg0) {
     return &arg0->unk00->unk00[arg0->unk14];
 }
 
 // Returns the pixel data of image arg1.
-void *func_80056128_main(HuSprite_Unk84_Struct **arg0, u16 arg1) {
+void *HuSprResPixelsGet(HuSprite_Unk84_Struct **arg0, u16 arg1) {
     HuSprite_Unk84_Unk00_Struct *entry = &(*arg0)->unk00[arg1];
 
     return entry->unk00;
 }
 
 // Returns the pixel data of image arg1 in slot arg0.
-void *func_8005614C_main(s16 arg0, u16 arg1) {
+void *HuSprPixelsGet(s16 arg0, u16 arg1) {
     HuSprite_Unk84_Unk00_Struct *entry = &D_800C9530_main[arg0]->unk00[arg1];
 
     return entry->unk00;
 }
 
 // Frees image arg1's pixel data and replaces it with arg2.
-void func_80056180_main(HuSprite_Unk84_Struct **arg0, u16 arg1, void *arg2) {
+void HuSprResPixelsSet(HuSprite_Unk84_Struct **arg0, u16 arg1, void *arg2) {
     HuSprite_Unk84_Unk00_Struct *entry = &(*arg0)->unk00[arg1];
 
-    func_80019C00_main(entry->unk00);
+    HuMemDelayedFree(entry->unk00);
     entry->unk00 = arg2;
 }
 
-// Same as func_80056180_main, by resource slot.
-void func_800561D0_main(s16 arg0, u16 arg1, void *arg2) {
+// Same as HuSprResPixelsSet, by resource slot.
+void HuSprPixelsSet(s16 arg0, u16 arg1, void *arg2) {
     HuSprite_Unk84_Unk00_Struct *entry = &D_800C9530_main[arg0]->unk00[arg1];
 
-    func_80019C00_main(entry->unk00);
+    HuMemDelayedFree(entry->unk00);
     entry->unk00 = arg2;
 }
 
 // Returns the pixel data of the image the animation is showing.
-void *func_80056230_main(HuSprAnm *arg0) {
+void *HuSprAnmPixelsGet(HuSprAnm *arg0) {
     HuSprite_Unk84_Unk00_Struct *entry = &arg0->unk00->unk00[arg0->unk14];
 
     return entry->unk00;
 }
 
 // Returns a resource's palette.
-void *func_80056254_main(HuSprite_Unk84_Struct **arg0) {
+void *HuSprResPaletteGet(HuSprite_Unk84_Struct **arg0) {
     return (*arg0)->unk0C;
 }
 
 // Returns the palette of the resource in slot arg0.
-void *func_80056260_main(s16 arg0) {
+void *HuSprPaletteGet(s16 arg0) {
     return D_800C9530_main[arg0]->unk0C;
 }
 
 // Frees a resource's palette and replaces it.
-void func_8005627C_main(HuSprite_Unk84_Struct **arg0, void *arg1) {
-    func_80019C00_main((*arg0)->unk0C);
+void HuSprResPaletteSet(HuSprite_Unk84_Struct **arg0, void *arg1) {
+    HuMemDelayedFree((*arg0)->unk0C);
     (*arg0)->unk0C = arg1;
 }
 
-// Same as func_8005627C_main, by resource slot.
-void func_800562BC_main(s16 arg0, void *arg1) {
-    func_80019C00_main(D_800C9530_main[arg0]->unk0C);
+// Same as HuSprResPaletteSet, by resource slot.
+void HuSprPaletteSet(s16 arg0, void *arg1) {
+    HuMemDelayedFree(D_800C9530_main[arg0]->unk0C);
     D_800C9530_main[arg0]->unk0C = arg1;
 }
 
 // Fills in the image and offsets for the current frame without advancing time. Returns -1 if there is no resource.
-s16 func_8005630C_main(HuSprAnm *arg0) {
+s16 HuSprAnmRefresh(HuSprAnm *arg0) {
     HuSprite_Unk84_Struct *desc = arg0->unk00;
 
     if (desc == NULL) {
@@ -1616,7 +1616,7 @@ s16 func_8005630C_main(HuSprAnm *arg0) {
 }
 
 // Advances an animation by one update according to its playback mode.
-void func_800563A4_main(HuSprAnm *anm) {
+void HuSprAnmUpdate(HuSprAnm *anm) {
     HuSprite_Unk84_Struct *desc = anm->unk00;
     HuSprCelAnm *cel;
     HuSprCelFrame *frame;
@@ -1690,17 +1690,17 @@ void func_800563A4_main(HuSprAnm *anm) {
 
 // Runs a sprite's animation (held while paused unless attribute 0x1000000 is set), then copies the
 // result back and combines the two scale factors.
-void func_80056650_main(HuSprite *sprite) {
+void HuSprMemberUpdate(HuSprite *sprite) {
     HuSprAnm *anm = &sprite->unk_68;
 
-    func_80052E14_main(sprite);
+    HuSprAnmLoad(sprite);
     if (!(sprite->unk_68.unk04 & 0x80)) {
-        if (func_8005630C_main(anm) == 0) {
+        if (HuSprAnmRefresh(anm) == 0) {
             sprite->unk_68.unk04 |= 0x80;
         }
     } else {
         if (HmfPauseF == 0 || (sprite->unk_24 & 0x1000000)) {
-            func_800563A4_main(anm);
+            HuSprAnmUpdate(anm);
         }
     }
     sprite->unk_88 = anm->unk04;
@@ -1715,13 +1715,13 @@ void func_80056650_main(HuSprite *sprite) {
     sprite->unk_18 = sprite->unk_50 * sprite->unk_60;
     sprite->unk_1C = sprite->unk_54 * sprite->unk_64;
     if (sprite->unk_98 != NULL) {
-        func_800571C8_main(&sprite->unk_98);
+        HuSprPalAnmUpdate(&sprite->unk_98);
     }
 }
 
 // Works out the draw attributes. A rotated sprite, or one with certain attributes, is drawn in
 // strips that fit in texture memory, and the work memory those need is counted or allocated.
-void func_80056758_main(HuSprite *sprite) {
+void HuSprDrawPrepare(HuSprite *sprite) {
     HuSprite_Unk84_Unk00_Struct *tex;
     s32 shift;
     s32 siz;
@@ -1820,12 +1820,12 @@ void func_80056758_main(HuSprite *sprite) {
 }
 
 // Frees all groups, resources, palette animations and frame work memory.
-void func_80056BAC_main(void) {
+void HuSprClose(void) {
     s16 i;
 
-    func_80052700_main();
-    func_800557A0_main();
-    func_80057158_main();
+    HuSprGrpKillAll();
+    HuSprResKillAll();
+    HuSprPalAnmKillAll();
     for (i = 0; i < 3; i++) {
         if (D_800CE1B8_main[i] != NULL) {
             HuMemFree(D_800CE1B8_main[i]);
@@ -1840,11 +1840,11 @@ void func_80056C28_main(void) {
 
     fmod(0.0, 0.0);
     func_8007DFE0_main(sp10, 0.0f, 0.0f, 0.0f);
-    func_8007E040_main((Mtx *)sp50, (Mtx *)sp90, (Mtx *)sp50);
+    guMtxCatL((Mtx *)sp50, (Mtx *)sp90, (Mtx *)sp50);
 }
 
 // Reads a big-endian u16 and advances the pointer.
-u16 func_80056C74_main(u8 **arg0) {
+u16 HuSprRead16(u8 **arg0) {
     u8 *p = *arg0;
     u16 val = (p[0] << 8) + p[1];
 
@@ -1853,7 +1853,7 @@ u16 func_80056C74_main(u8 **arg0) {
 }
 
 // Reads a big-endian u32 and advances the pointer.
-u32 func_80056C98_main(u8 **arg0) {
+u32 HuSprRead32(u8 **arg0) {
     u8 *p = *arg0;
     u32 val = (p[0] << 24) + (p[1] << 16) + (p[2] << 8) + p[3];
 
@@ -1862,7 +1862,7 @@ u32 func_80056C98_main(u8 **arg0) {
 }
 
 // Empties the palette animation table.
-void func_80056CD0_main(void) {
+void HuSprPalAnmInit(void) {
     s16 i;
 
     D_800D554E_main = 0;
@@ -1882,7 +1882,7 @@ typedef struct UnkSprAnmSub {
 } UnkSprAnmSub;
 
 // Parses palette animation data into a free table slot. Returns the slot, or -1.
-s16 func_80056D18_main(u8 *data) {
+s16 HuSprPalAnmRead(u8 *data) {
     u8 *base = data;
     u8 *p;
     HuSprAnmDesc *desc;
@@ -1902,33 +1902,33 @@ s16 func_80056D18_main(u8 *data) {
     }
     slot = k;
     desc = HuMemAlloc(sizeof(HuSprAnmDesc));
-    desc->unk00 = func_80056C74_main(&data);
-    desc->unk02 = func_80056C74_main(&data);
+    desc->unk00 = HuSprRead16(&data);
+    desc->unk02 = HuSprRead16(&data);
     desc->unk04 = HuMemAlloc(desc->unk02 * 4);
     for (i = 0; i < desc->unk02; i++) {
         desc->unk04[i] = grp = HuMemAlloc(sizeof(HuSprAnmEntry));
-        p = base + func_80056C98_main(&data);
-        grp->unk00 = func_80056C74_main(&p);
+        p = base + HuSprRead32(&data);
+        grp->unk00 = HuSprRead16(&p);
         if (grp->unk00 != 0) {
-            grp->unk02 = func_80056C74_main(&p);
+            grp->unk02 = HuSprRead16(&p);
             grp->unk04 = HuMemAlloc(grp->unk02 * 4);
             for (j = 0; j < grp->unk02; j++) {
                 sub = HuMemAlloc(sizeof(UnkSprAnmSub));
                 grp->unk04[j] = (HuSprAnmEntry *)sub;
-                sub->unk00 = func_80056C74_main(&p);
+                sub->unk00 = HuSprRead16(&p);
                 key = HuMemAlloc(grp->unk00 * 4);
                 sub->unk04 = key;
                 for (k = 0; k < grp->unk00; k++, key++) {
-                    key->unk00 = func_80056C74_main(&p);
-                    key->unk02 = func_80056C74_main(&p);
+                    key->unk00 = HuSprRead16(&p);
+                    key->unk02 = HuSprRead16(&p);
                 }
             }
         }
     }
-    desc->unk08 = func_80056C74_main(&data);
+    desc->unk08 = HuSprRead16(&data);
     desc->unk0C = HuMemAlloc(desc->unk08 * 2);
     for (k = 0; k < desc->unk08; k++) {
-        ((u16 *)desc->unk0C)[k] = func_80056C74_main(&data);
+        ((u16 *)desc->unk0C)[k] = HuSprRead16(&data);
     }
     D_800D0A50_main[slot] = desc;
     D_800D554E_main++;
@@ -1936,7 +1936,7 @@ s16 func_80056D18_main(u8 *data) {
 }
 
 // Frees the palette animation in slot arg0.
-void func_80056F80_main(s16 arg0) {
+void HuSprPalAnmKill(s16 arg0) {
     HuSprAnmDesc *desc = D_800D0A50_main[arg0];
     s32 i;
 
@@ -1964,7 +1964,7 @@ void func_80056F80_main(s16 arg0) {
 }
 
 // Attaches a palette animation to a sprite and rewinds it.
-void func_800570A8_main(s16 group, s16 member, s16 arg2) {
+void HuSprPalAnmSet(s16 group, s16 member, s16 arg2) {
     HuSprite *sprite = HuSprGrpData[group]->members[member];
     s32 i;
 
@@ -1978,17 +1978,17 @@ void func_800570A8_main(s16 group, s16 member, s16 arg2) {
 }
 
 // Sets the palette animation speed. The argument holds a float.
-void func_8005712C_main(s16 group, s16 member, s32 arg2) {
+void HuSprPalAnmSpeedSet(s16 group, s16 member, s32 arg2) {
     HuSprGrpData[group]->members[member]->unk_FC.i = arg2;
 }
 
 // Frees every palette animation.
-void func_80057158_main(void) {
+void HuSprPalAnmKillAll(void) {
     s16 i;
 
     for (i = 0; i < 0x100; i++) {
         if (D_800D0A50_main[i] != NULL) {
-            func_80056F80_main(i);
+            HuSprPalAnmKill(i);
         }
     }
 }
@@ -2023,7 +2023,7 @@ typedef struct UnkSprPalWork {
 } UnkSprPalWork;
 
 // Steps each palette color track. If any changed, builds a new palette in the next of three buffers.
-void func_800571C8_main(HuSprAnmDesc **arg0) {
+void HuSprPalAnmUpdate(HuSprAnmDesc **arg0) {
     UnkSprPalWork *work = (UnkSprPalWork *)arg0;
     UnkSprPalDesc *desc;
     UnkSprPalGrp *grp;

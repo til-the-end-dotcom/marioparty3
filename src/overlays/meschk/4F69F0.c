@@ -5,7 +5,7 @@ typedef struct MesChkEntry {
     /* 0x08 */ u32 end;
 } MesChkEntry;
 extern MesChkEntry D_80106518_meschk[];
-void func_80060858_main(s16, s32);
+void HuWinAdvanceButtonSet(s16, s32);
 
 extern u16 omdispinfo;
 extern s16 D_800A1786_main;
@@ -13,8 +13,8 @@ extern u8 D_800CD280_main;
 extern u16 D_800D530C_main;
 extern u16 D_80106500_meschk;
 
-extern void func_800142A0_main(s32);
-extern void func_8004DEC8_main(s16);
+extern void HmfSprInit(s32);
+extern void pfWinClose(s16);
 extern void func_80105B50_meschk(void);
 extern void func_80105B8C_meschk(void);
 extern void func_80106334_meschk(omObjData *data);
@@ -26,9 +26,9 @@ void func_801059A0_meschk() {
 
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
-    func_800142A0_main(0x19);
+    HmfSprInit(0x19);
     omInitObjMan(0x33, 10);
-    func_8005A6B0_main();
+    HuWinInit();
     temp_v0 = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     Center.y = 100.0f;
     CZoom = 600.0f;
@@ -36,7 +36,7 @@ void func_801059A0_meschk() {
     omSetStatBit(temp_v0, 0xA0);
     if (omdispinfo != 0) {
         omdispinfo = 0;
-        func_8004DEC8_main(D_800A1786_main);
+        pfWinClose(D_800A1786_main);
         D_800A1786_main = -1;
     }
     omAddObj(0x2710, 0, 0, -1, func_80106334_meschk);
@@ -50,13 +50,13 @@ void func_801059A0_meschk() {
     omAddPrcObj(func_801063BC_meschk, 0x3F00, 0x800, 0);
     WipeCreateIn(0, 0);
     D_800CD280_main = 1;
-    func_8001F38C_main(0xFF, 0xFF, 0xFF);
+    Hu3DBGColorSet(0xFF, 0xFF, 0xFF);
 }
 
 void func_80105B50_meschk() {
     func_80105B8C_meschk();
     D_80106500_meschk = 1;
-    func_8005F524_main();
+    HuWinAllKill();
     while (1) {
         HuPrcVSleep();
     }
@@ -79,8 +79,8 @@ void func_80105B8C_meschk(void) {
 
     for (count = 0; D_80106518_meschk[count].start != 0xFFFF; count++) {
     }
-    win = func_80061188_main(-1, 60, 20, 200, 20, 0);
-    func_80061388_main(win);
+    win = HuWinPortraitCreate(-1, 60, 20, 200, 20, 0);
+    HuWinPortraitOpen(win);
     idx = 0;
     done = 0;
     do {
@@ -96,13 +96,13 @@ void func_80105B8C_meschk(void) {
                 e->name[i] = '=';
             }
         }
-        func_8005D294_main(win);
-        func_8005B43C_main(win, (s32)e->name, -1, -1);
+        HuWinMesClear(win);
+        HuWinMesSet(win, (s32)e->name, -1, -1);
         if (e->end == 0) {
             e->end = e->start;
         }
-        func_800604A8_main(pos, e->start, e->end);
-        mes = func_800364DC_main((void *)e->start);
+        HuWinMesRangeSizeGet(pos, e->start, e->end);
+        mes = HuStrRead((void *)e->start);
         for (i = 0, p = mes; i < 5; i++, p++) {
             if ((p[0] == 0x10 || p[0] == 0x20 || p[0] == 0x1A) &&
                 (p[1] == 0x10 || p[1] == 0x20 || p[1] == 0x1A) &&
@@ -110,21 +110,21 @@ void func_80105B8C_meschk(void) {
                 break;
             }
         }
-        func_800365E8_main(mes);
+        HuStrFree(mes);
         if (i == 5) {
-            win2 = func_80061188_main(0, 50, 44, pos[0], pos[1], 0);
+            win2 = HuWinPortraitCreate(0, 50, 44, pos[0], pos[1], 0);
             big = 0;
         } else {
-            win2 = func_80061188_main(7, 50, 44, pos[0], pos[1], 0);
+            win2 = HuWinPortraitCreate(7, 50, 44, pos[0], pos[1], 0);
             big = 1;
         }
-        func_80060858_main(win2, 0x3F);
-        func_8005FBF8_main(win2, 0xC0, 0x20, 0xC0);
-        func_80061388_main(win2);
+        HuWinAdvanceButtonSet(win2, 0x3F);
+        HuWinBGColSet(win2, 0xC0, 0x20, 0xC0);
+        HuWinPortraitOpen(win2);
         msg = e->start;
         while (msg <= e->end) {
-            func_8005D294_main(win2);
-            mes = func_800364DC_main((void *)msg);
+            HuWinMesClear(win2);
+            mes = HuStrRead((void *)msg);
             p = mes;
             noWait = 0;
             while (*p != 0) {
@@ -144,19 +144,19 @@ void func_80105B8C_meschk(void) {
                 }
             }
             if ((big == 1) & (i == 5)) {
-                func_80061934_main(win2, 0);
+                HuWinPortraitChange(win2, 0);
                 big = 0;
             } else if ((i != 5) & (big != 1)) {
-                func_80061934_main(win2, 7);
+                HuWinPortraitChange(win2, 7);
                 big = 1;
             }
-            func_800365E8_main(mes);
-            func_8005B43C_main(win2, msg, -1, -1);
-            while (func_8005E0C0_main(win2) != 0) {
+            HuStrFree(mes);
+            HuWinMesSet(win2, msg, -1, -1);
+            while (HuWinStatGet(win2) != 0) {
                 HuPrcVSleep();
             }
             if (D_800CC69C_main[win2].unk_30 != 0) {
-                func_8005E1D8_main(win2, 0, 0);
+                HuWinChoiceWait(win2, 0, 0);
             } else if (noWait == 0) {
                 while (!(D_800D5558_main[0] & 0xC03F)) {
                     HuPrcVSleep();
@@ -202,7 +202,7 @@ void func_80105B8C_meschk(void) {
             }
             msg++;
         }
-        func_8005F364_main(win2);
+        HuWinKill(win2);
         D_800CC69C_main[win2].unkA8 = 0;
         idx++;
         if (idx >= count) {
@@ -225,9 +225,9 @@ void func_80106390_meschk(omObjData *arg0) {
     }
 }
 
-void *func_80016784_main(s16, s16);
-void func_80016FB4_main(s16, void *, s16);
-void func_80017320_main(void *);
+void *Hu3DMotionBake(s16, s16);
+void Hu3DMotionBakeSet(s16, void *, s16);
+void Hu3DMotionBakeKill(void *);
 
 void func_801063BC_meschk(void) {
     s16 model;
@@ -235,24 +235,24 @@ void func_801063BC_meschk(void) {
     void *mot;
     s16 frame;
 
-    model = func_8000B108_main(0x700A0, 0x2A9);
-    tex = func_8000B108_main(0x70001, 8);
-    func_8001C5B4_main(model, tex);
+    model = ModelRead3(0x700A0, 0x2A9);
+    tex = ModelRead3(0x70001, 8);
+    Hu3DMotionCopy(model, tex);
     Hu3DModelPosSet(model, 0.0f, 0.0f, 100.0f);
-    mot = func_80016784_main(model, 2);
+    mot = Hu3DMotionBake(model, 2);
     frame = 0;
     while (1) {
         HuPrcVSleep();
         if (D_80106500_meschk != 0) {
             break;
         }
-        func_80016FB4_main(model, mot, frame);
+        Hu3DMotionBakeSet(model, mot, frame);
         if (frame >= D_800CCF58_main[HmfModelData[tex].unk02].unk02) {
             frame = 0;
         }
         frame += 2;
     }
-    func_80017320_main(mot);
+    Hu3DMotionBakeKill(mot);
     while (1) {
         HuPrcVSleep();
     }

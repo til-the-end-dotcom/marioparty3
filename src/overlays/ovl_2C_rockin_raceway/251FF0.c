@@ -291,7 +291,7 @@ extern s32 D_80111AE8_rockin_raceway;
 extern s32 D_80111AEC_rockin_raceway;
 extern s16 D_80111B36_rockin_raceway;
 extern s16 D_80111B38_rockin_raceway;
-s32 func_8000B638_main(void);
+s32 omCameraViewAdd(void);
 void func_80105C24_rockin_raceway(omObjData *obj);
 extern s16 D_800EC280_minigame;
 extern s16 D_800EC1B8_minigame;
@@ -382,8 +382,8 @@ typedef union RacewayMtx {
 } RacewayMtx;
 #define RR_FIX(m, r, c) ((s32)(((m).s.i[r][c] << 16) | (m).s.f[r][c]) >> 16)
 extern s16 D_800D418E_main;
-void func_80088850_main(Mtx *m, f32 x, f32 y, f32 z);
-void func_8007E040_main(Mtx *m, Mtx *n, Mtx *res);
+void HuMtxTrans(Mtx *m, f32 x, f32 y, f32 z);
+void guMtxCatL(Mtx *m, Mtx *n, Mtx *res);
 
 f32 func_8010E840_rockin_raceway(f32 arg0, f32 arg1, f32 arg2, f32 arg3);
 
@@ -401,8 +401,8 @@ void func_801059A0_rockin_raceway(void) {
 
     Hu3DAnimInit(0x32);
     omInitObjMan(0x32, 0);
-    func_8004A208_main();
-    func_800142A0_main(0x40);
+    omSysObjInit();
+    HmfSprInit(0x40);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
@@ -410,8 +410,8 @@ void func_801059A0_rockin_raceway(void) {
     HmfLightColorSet(2, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(2, 1.0f, 50.0f, -108.0f);
     HmfLightMaxSet(2);
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 6000.0f);
@@ -438,8 +438,8 @@ void func_801059A0_rockin_raceway(void) {
     D_80111C30_rockin_raceway = NULL;
     D_80111B68_rockin_raceway = HuMemAllocTag(0x40, 0x7918);
     D_80111AC4_rockin_raceway = omAddObj(0x20, 0, 0, -1, func_80105C24_rockin_raceway);
-    func_80045010_main(D_80111740_rockin_raceway, 1);
-    func_80045010_main(D_8011174C_rockin_raceway, 1);
+    GMesPreload(D_80111740_rockin_raceway, 1);
+    GMesPreload(D_8011174C_rockin_raceway, 1);
 }
 
 void func_80105C24_rockin_raceway(omObjData *obj) {
@@ -554,7 +554,7 @@ void func_80105CB0_rockin_raceway(omObjData *obj) {
     func_8010E39C_rockin_raceway();
     if (D_80111BD6_rockin_raceway >= 0 && --D_80111BD6_rockin_raceway == 0) {
         D_80111BD4_rockin_raceway = HuAudFXPlay(0x470);
-        func_8004AAD0_main(D_80111BD4_rockin_raceway, 0x40);
+        HuAudFXVolSet(D_80111BD4_rockin_raceway, 0x40);
         HuAudFXPitchSet(D_80111BD4_rockin_raceway, 0);
         D_80111BD6_rockin_raceway = -1;
     }
@@ -641,9 +641,9 @@ void func_80105CB0_rockin_raceway(omObjData *obj) {
                 D_800CD360_main[mes].x = 156.0f;
                 D_800CD360_main[mes].y = 56.0f;
             } else if (D_80111AEC_rockin_raceway < 900) {
-                func_8003F578_main((D_80111AEC_rockin_raceway + 29) / 30);
+                GMesTimerValueSet((D_80111AEC_rockin_raceway + 29) / 30);
                 if (D_80111AEC_rockin_raceway == 0) {
-                    func_8003F5C0_main();
+                    GMesTimerEnd();
                 }
             }
             D_80111B34_rockin_raceway = func_80108464_rockin_raceway();
@@ -694,7 +694,7 @@ void func_80105CB0_rockin_raceway(omObjData *obj) {
             break;
         case 3:
             if (D_80111AD0_rockin_raceway == 3 && D_80111BD4_rockin_raceway != -1) {
-                func_8004AAD0_main(D_80111BD4_rockin_raceway, 110);
+                HuAudFXVolSet(D_80111BD4_rockin_raceway, 110);
                 HuAudFXPitchSet(D_80111BD4_rockin_raceway, 200);
             }
             if (GMesStatGet() == 0) {
@@ -742,13 +742,13 @@ void func_80105CB0_rockin_raceway(omObjData *obj) {
                 func_8010D9C4_rockin_raceway(D_80111ADC_rockin_raceway);
                 if (D_80111BD4_rockin_raceway != -1) {
                     t = D_80111ADC_rockin_raceway / 30.0f;
-                    func_8004AAD0_main(D_80111BD4_rockin_raceway, func_8010E7C8_rockin_raceway(t, 64.0f, 110.0f));
+                    HuAudFXVolSet(D_80111BD4_rockin_raceway, func_8010E7C8_rockin_raceway(t, 64.0f, 110.0f));
                     HuAudFXPitchSet(D_80111BD4_rockin_raceway, (s16)func_8010E7C8_rockin_raceway(t, 0.0f, 200.0f));
                 }
                 RR_CAM(D_801113F8_rockin_raceway, 1);
             } else if (D_80111ADC_rockin_raceway < 34) {
                 if (D_80111BD4_rockin_raceway != -1) {
-                    func_8004AAD0_main(D_80111BD4_rockin_raceway, 110);
+                    HuAudFXVolSet(D_80111BD4_rockin_raceway, 110);
                     HuAudFXPitchSet(D_80111BD4_rockin_raceway, 200);
                 }
                 func_8010D9C4_rockin_raceway(29);
@@ -800,7 +800,7 @@ void func_80105CB0_rockin_raceway(omObjData *obj) {
                         } else {
                             HuAudSeqPlay(0x6A);
                         }
-                        func_8004ACE0_main(0x28F, p1->unk0A);
+                        CharFXPlayPlayer(0x28F, p1->unk0A);
                         func_8010C9BC_rockin_raceway();
                         func_8010D114_rockin_raceway();
                     } else {
@@ -823,7 +823,7 @@ void func_80105CB0_rockin_raceway(omObjData *obj) {
                     if (D_80111AD0_rockin_raceway >= 15) {
                         WipeCreateOut(0, 16);
                         HuAudSeqFadeOut(16);
-                        func_8004AB0C_main(16);
+                        HuAudFXFadeOutAll(16);
                         D_80111AD0_rockin_raceway = 0;
                         D_80111ADC_rockin_raceway++;
                     }
@@ -847,7 +847,7 @@ void func_80105CB0_rockin_raceway(omObjData *obj) {
 }
 
 void func_80106A5C_rockin_raceway(void) {
-    func_8004A950_main();
+    HuAudSeqStop();
     omOvlReturnEx(1);
 }
 
@@ -863,7 +863,7 @@ void func_80106A80_rockin_raceway(omObjData *obj) {
         D_8011155C_rockin_raceway = 16;
         WipeCreateOut(0, D_8011155C_rockin_raceway);
         HuAudSeqFadeOut(D_8011155C_rockin_raceway);
-        func_8004AB0C_main(D_8011155C_rockin_raceway);
+        HuAudFXFadeOutAll(D_8011155C_rockin_raceway);
     }
 }
 
@@ -926,18 +926,18 @@ void func_80106DC8_rockin_raceway(omObjData *obj) {
 
     obj->func = func_801071D8_rockin_raceway;
     no = racer->unk0E;
-    obj->model[0] = func_8000B108_main(D_80111580_rockin_raceway[no] | 0x4D0000, 0x299);
-    obj->model[1] = func_8000B108_main(9, 0x299);
+    obj->model[0] = ModelRead3(D_80111580_rockin_raceway[no] | 0x4D0000, 0x299);
+    obj->model[1] = ModelRead3(9, 0x299);
     for (i = 0; i < 2; i++) {
         if (i == 0) {
-            obj->model[3] = func_8000B108_main(D_80111580_rockin_raceway[no] | 0x4D0000, 0x28D);
-            func_8001FA68_main(obj->model[3]);
-            func_8001F9E4_main(obj->model[3], 0x40);
-            func_8001C514_main(obj->model[3]);
+            obj->model[3] = ModelRead3(D_80111580_rockin_raceway[no] | 0x4D0000, 0x28D);
+            Hu3DModelColorChangeInit(obj->model[3]);
+            Hu3DModelTPLvlSet(obj->model[3], 0x40);
+            Hu3DModelDynamicFree(obj->model[3]);
         } else {
             obj->model[i + 3] = Hu3DModelLink(obj->model[3]);
         }
-        func_8001C8E4_main(obj->model[i + 3], D_80111590_rockin_raceway[i % 3]);
+        Hu3DModelTaskModeSet(obj->model[i + 3], D_80111590_rockin_raceway[i % 3]);
     }
     switch (racer->unk12) {
         case 0:
@@ -975,9 +975,9 @@ void func_80106DC8_rockin_raceway(omObjData *obj) {
     racer->unk58.x = racer->unk58.y = racer->unk58.z = 0.0f;
     racer->unk64.x = racer->unk64.y = racer->unk64.z = 0.0f;
     racer->unk44 = func_8010A258_rockin_raceway(racer->unk2E, racer->unk30, racer->unk44, 0.0f, (s16 *)&racer->unk4C, &racer->unk50, &racer->unk58, &racer->unk64.x);
-    obj->model[2] = model = func_8000B108_main(0x4D0009, 0x99);
+    obj->model[2] = model = ModelRead3(0x4D0009, 0x99);
     Hu3DModelPosSet(model, racer->unk58.x - 100.0 * 0.7f, racer->unk58.y, racer->unk58.z);
-    func_8001C92C_main(model, 0.0f);
+    Hu3DMotionSpeedSet(model, 0.0f);
     obj->trans.x = racer->unk58.x;
     obj->trans.y = racer->unk58.y;
     obj->trans.z = racer->unk58.z;
@@ -999,14 +999,14 @@ void func_801071D8_rockin_raceway(omObjData *obj) {
     if (D_80111B3A_rockin_raceway != 0) {
         for (i = 0; i < 2; i++) {
             if (D_80111B3C_rockin_raceway[i].entry[racer->unk0A].unk02 != 0) {
-                func_8001C258_main(obj->model[i + 3], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 3], 4, 0);
             } else {
-                func_8001C258_main(obj->model[i + 3], 4, 4);
+                Hu3DModelAttrChange(obj->model[i + 3], 4, 4);
             }
         }
     } else {
         for (i = 0; i < 2; i++) {
-            func_8001C258_main(obj->model[i + 3], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 3], 4, 4);
         }
     }
     for (i = 1; i >= 0; i--) {
@@ -1028,7 +1028,7 @@ void func_801071D8_rockin_raceway(omObjData *obj) {
     }
     switch (D_80111AD8_rockin_raceway) {
         case 2:
-            func_8001C92C_main(obj->model[2], 1.0f);
+            Hu3DMotionSpeedSet(obj->model[2], 1.0f);
             if (racer->unk10 != 0) {
                 func_8010769C_rockin_raceway(obj);
             }
@@ -1047,7 +1047,7 @@ void func_801071D8_rockin_raceway(omObjData *obj) {
                 racer->unk24 += 20.0f;
                 if (racer->unk24 >= 360.0f) {
                     racer->unk24 -= 360.0f;
-                    func_8004ACE0_main((racer->unk08 & 1) == 0 ? 0x45A : 0x463, racer->unk0A);
+                    CharFXPlayPlayer((racer->unk08 & 1) == 0 ? 0x45A : 0x463, racer->unk0A);
                     racer->unk08++;
                 }
             }
@@ -1200,8 +1200,8 @@ void func_80107958_rockin_raceway(RacewayPlayer *player) {
 void func_80107A38_rockin_raceway(RrRacer70 *racer) {
     if (racer->unk28 <= 0.0f && D_80111AD8_rockin_raceway == 2) {
         racer->unk02 = 1;
-        func_8004AC98_main(0x458, racer->unk0A);
-        func_8004AC98_main(0x459, racer->unk0A);
+        HuAudFXPlayPlayerChecked(0x458, racer->unk0A);
+        HuAudFXPlayPlayerChecked(0x459, racer->unk0A);
         func_8010E344_rockin_raceway(0x286, 3, 3, (s16)racer->unk0A);
         if (D_80111AD8_rockin_raceway == 2) {
             omVibrate(racer->unk0A, 2, 2, 20);
@@ -1255,7 +1255,7 @@ void func_80107BFC_rockin_raceway(RacewaySpinState *state) {
     }
 }
 
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 extern f32 D_801112F0_rockin_raceway[];
 
 void func_80107D04_rockin_raceway(omObjData *obj) {
@@ -1267,9 +1267,9 @@ void func_80107D04_rockin_raceway(omObjData *obj) {
     racer->unk3C = sindf(racer->unk24) * racer->unk38 * 30.0f;
     racer->unk44 = func_8010A258_rockin_raceway(racer->unk2E, racer->unk30, racer->unk44, speed, (s16 *)&racer->unk4C, &racer->unk50, &racer->unk58, &racer->unk64.x);
     if (racer->unk3C > 0.0f) {
-        func_8008A070_main(mtx);
-        func_80017D24_main(mtx, racer->unk3C, 0.0f, 0.0f);
-        func_80017C10_main(mtx, 0.0f, 0.0f, 47.0f);
+        HuMtxIdentF(mtx);
+        Hu3DMtxRotApply(mtx, racer->unk3C, 0.0f, 0.0f);
+        Hu3DMtxTransApply(mtx, 0.0f, 0.0f, 47.0f);
         racer->unk54 = mtx[3][2];
     } else {
         racer->unk54 = 47.0f;
@@ -1410,14 +1410,14 @@ void func_80108578_rockin_raceway(void) {
     for (i = 0; i < 8; i++, pickup++) {
         memset(pickup, 0, sizeof(RockinPickup));
         if (i == 0) {
-            pickup->model0 = func_8000B108_main(0x4D0007, 0x99);
-            pickup->model1 = func_8000B108_main(0x4D0008, 0x99);
+            pickup->model0 = ModelRead3(0x4D0007, 0x99);
+            pickup->model1 = ModelRead3(0x4D0008, 0x99);
         } else {
             pickup->model0 = Hu3DModelLink(D_80111B48_rockin_raceway->model0);
             pickup->model1 = Hu3DModelLink(D_80111B48_rockin_raceway->model1);
         }
-        func_8001C258_main(pickup->model0, 4, 4);
-        func_8001C258_main(pickup->model1, 4, 4);
+        Hu3DModelAttrChange(pickup->model0, 4, 4);
+        Hu3DModelAttrChange(pickup->model1, 4, 4);
         pickup->item = 0;
         pickup->unk06 = 0;
         pickup->active = 0;
@@ -1474,12 +1474,12 @@ void func_80108864_rockin_raceway(omObjData *obj) {
     s16 hide;
     s32 i;
 
-    if (func_80049F98_main() + D_800D6A90_main == 0 && D_80111AD8_rockin_raceway == 2) {
+    if (omPauseChk() + D_800D6A90_main == 0 && D_80111AD8_rockin_raceway == 2) {
         func_80108BAC_rockin_raceway();
     }
     for (i = 0, pickup = D_80111B48_rockin_raceway; i < 8; i++, pickup++) {
         if (pickup->active != 0) {
-            if (func_80049F98_main() + D_800D6A90_main == 0 && D_80111AD8_rockin_raceway == 2) {
+            if (omPauseChk() + D_800D6A90_main == 0 && D_80111AD8_rockin_raceway == 2) {
                 if (++pickup->unk06 >= pickup->type) {
                     pickup->unk06 = 0;
                     pickup->item ^= 1;
@@ -1492,8 +1492,8 @@ void func_80108864_rockin_raceway(omObjData *obj) {
                 show = pickup->model0;
                 hide = pickup->model1;
             }
-            func_8001C258_main(show, 4, 0);
-            func_8001C258_main(hide, 4, 4);
+            Hu3DModelAttrChange(show, 4, 0);
+            Hu3DModelAttrChange(hide, 4, 4);
             pickup->pos.x += pickup->vel.x;
             pickup->pos.y += pickup->vel.y;
             pickup->pos.z += pickup->vel.z;
@@ -1503,8 +1503,8 @@ void func_80108864_rockin_raceway(omObjData *obj) {
             Hu3DModelScaleSet(hide, 1.0f, 1.0f, 1.0f);
             if (D_80111AD8_rockin_raceway >= 3) {
                 pickup->active = 0;
-                func_8001C258_main(show, 4, 4);
-                func_8001C258_main(hide, 4, 4);
+                Hu3DModelAttrChange(show, 4, 4);
+                Hu3DModelAttrChange(hide, 4, 4);
             }
         }
     }
@@ -1525,8 +1525,8 @@ s32 func_80108A80_rockin_raceway(Vec *pos) {
             dy = p->pos.y - pos->y;
             dz = p->pos.z - pos->z;
             if (dx * dx + dy * dy + dz * dz < 3600.0002861023004) {
-                func_8001C258_main(p->model0, 4, 4);
-                func_8001C258_main(p->model1, 4, 4);
+                Hu3DModelAttrChange(p->model0, 4, 4);
+                Hu3DModelAttrChange(p->model1, 4, 4);
                 p->active = 0;
                 if (D_80111BD4_rockin_raceway == -1 && D_80111BD6_rockin_raceway == D_80111BD4_rockin_raceway && p->type == 30) {
                     D_80111BD6_rockin_raceway = 4;
@@ -1566,8 +1566,8 @@ void func_80108BAC_rockin_raceway(void) {
                         }
                     }
                 }
-                racer->unk04 = func_8004AC98_main(0x46D, racer->unk0A);
-                racer->unk06 = func_8004AC98_main(0x46E, racer->unk0A);
+                racer->unk04 = HuAudFXPlayPlayerChecked(0x46D, racer->unk0A);
+                racer->unk06 = HuAudFXPlayPlayerChecked(0x46E, racer->unk0A);
                 break;
             case 1:
                 racer->unk02 = 1;
@@ -1582,8 +1582,8 @@ void func_80108BAC_rockin_raceway(void) {
                         racer->unk06 = -1;
                     }
                 }
-                func_8004AC98_main(0x458, racer->unk0A);
-                func_8004AC98_main(0x459, racer->unk0A);
+                HuAudFXPlayPlayerChecked(0x458, racer->unk0A);
+                HuAudFXPlayPlayerChecked(0x459, racer->unk0A);
                 func_8010E344_rockin_raceway(0x286, 3, 3, (s16)racer->unk0A);
                 if (D_80111AD8_rockin_raceway == 2) {
                     omVibrate(racer->unk0A, 2, 2, 20);
@@ -1601,13 +1601,13 @@ void func_80108D84_rockin_raceway(void) {
     D_80111B4C_rockin_raceway = obj = omAddObj(29, 13, 0, -1, func_80108ED4_rockin_raceway);
     obj->model[0] = -1;
     for (i = 1; i < 13; i++) {
-        obj->model[i] = func_8000B108_main(0x1001F, 0x899);
-        func_8001C2FC_main(obj->model[i], 0x600, 0x400);
+        obj->model[i] = ModelRead3(0x1001F, 0x899);
+        Hu3DModelObjAllAttrChange(obj->model[i], 0x600, 0x400);
         Hu3DModelScaleSet(obj->model[i], 1.0f, 1.0f, 1.0f);
         hmf = &HmfModelData[obj->model[i]];
         hmf->unk40 = 0.0f;
         hmf->unk44 = 1.0f;
-        func_8001C258_main(obj->model[i], 4, 4);
+        Hu3DModelAttrChange(obj->model[i], 4, 4);
     }
     D_80111B50_rockin_raceway = HuMemAllocTag(0x240, 31000);
     memset(D_80111B50_rockin_raceway, 0, 0x240);
@@ -1735,7 +1735,7 @@ void func_80109208_rockin_raceway(void) {
 
     sprite = func_8010A4C0_rockin_raceway(11);
     D_80111B68_rockin_raceway->unk04 = sprite;
-    spr = func_80055194_main(sprite);
+    spr = HuSprResGet(sprite);
     D_80111B58_rockin_raceway = omAddObj(28, 0, 0, -1, func_80109384_rockin_raceway);
     D_80111B5C_rockin_raceway = spark = HuMemAllocTag(0x300, 31000);
     for (i = 0; i < 16; i++, spark++) {
@@ -1749,7 +1749,7 @@ void func_80109208_rockin_raceway(void) {
         spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
         spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
-        func_8001C258_main(spark->model, 4, 4);
+        Hu3DModelAttrChange(spark->model, 4, 4);
         hmf = &HmfModelData[spark->model];
         hmf->unk40 = 0.0f;
     }
@@ -1767,7 +1767,7 @@ void func_80109384_rockin_raceway(omObjData *obj) {
     if (D_80111B64_rockin_raceway != 0) {
         return;
     }
-    spr = func_80055194_main(D_80111B68_rockin_raceway->unk04);
+    spr = HuSprResGet(D_80111B68_rockin_raceway->unk04);
     spark = D_80111B5C_rockin_raceway;
     for (i = 0; i < 16; i++, spark++) {
         if (spark->unk0 == 0) {
@@ -1797,7 +1797,7 @@ void func_80109384_rockin_raceway(omObjData *obj) {
 }
 
 s32 func_801094EC_rockin_raceway(Vec *pos, Vec *vel, Vec *scale, f32 speed) {
-    HuSprite_Unk84_Struct *spr = func_80055194_main(D_80111B68_rockin_raceway->unk04);
+    HuSprite_Unk84_Struct *spr = HuSprResGet(D_80111B68_rockin_raceway->unk04);
     RacewayModelRef *spark;
     HmfModel *model;
     s32 i;
@@ -1832,7 +1832,7 @@ s32 func_801094EC_rockin_raceway(Vec *pos, Vec *vel, Vec *scale, f32 speed) {
         spark->unk8 = speed;
         spark->unk4 = 0.0f;
         func_8010FA78_rockin_raceway(spark->model, spr, 0, &D_801114D4_rockin_raceway);
-        func_8001C258_main(spark->model, 4, 0);
+        Hu3DModelAttrChange(spark->model, 4, 0);
         model->unk40 = 0.0f;
         model->pos.x = spark->pos.x;
         model->pos.y = spark->pos.y;
@@ -1940,37 +1940,37 @@ void func_80109A04_rockin_raceway(omObjData *obj) {
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-    obj->model[0] = func_8000B0A0_main(0x4D0000, 0x99);
-    obj->model[1] = func_8000B0A0_main(0x4D000A, 0xB9);
-    obj->model[2] = func_8000B0A0_main(0x4D000B, 0xB9);
+    obj->model[0] = ModelRead(0x4D0000, 0x99);
+    obj->model[1] = ModelRead(0x4D000A, 0xB9);
+    obj->model[2] = ModelRead(0x4D000B, 0xB9);
     D_80111B68_rockin_raceway->unk06 = func_8010A4C0_rockin_raceway(0x4D0010);
     D_80111B68_rockin_raceway->unk08 = func_8010A4C0_rockin_raceway(0x4D0011);
     for (i = 0; i < 4; i++) {
         if (i == 0) {
-            obj->model[3] = func_8010FFB8_rockin_raceway(func_80055194_main(D_80111B68_rockin_raceway->unk06), &D_801114D8_rockin_raceway);
+            obj->model[3] = func_8010FFB8_rockin_raceway(HuSprResGet(D_80111B68_rockin_raceway->unk06), &D_801114D8_rockin_raceway);
         } else {
-            obj->model[i + 3] = func_8010F874_rockin_raceway(func_80055194_main(D_80111B68_rockin_raceway->unk06), obj->model[3], &D_801115B4_rockin_raceway);
+            obj->model[i + 3] = func_8010F874_rockin_raceway(HuSprResGet(D_80111B68_rockin_raceway->unk06), obj->model[3], &D_801115B4_rockin_raceway);
         }
     }
     for (i = 0; i < 12; i++) {
         if (i == 0) {
-            obj->model[7] = func_8010FFB8_rockin_raceway(func_80055194_main(D_80111B68_rockin_raceway->unk08), &D_80111518_rockin_raceway);
+            obj->model[7] = func_8010FFB8_rockin_raceway(HuSprResGet(D_80111B68_rockin_raceway->unk08), &D_80111518_rockin_raceway);
         } else {
-            obj->model[i + 7] = func_8010F874_rockin_raceway(func_80055194_main(D_80111B68_rockin_raceway->unk08), obj->model[7], &D_801115B4_rockin_raceway);
+            obj->model[i + 7] = func_8010F874_rockin_raceway(HuSprResGet(D_80111B68_rockin_raceway->unk08), obj->model[7], &D_801115B4_rockin_raceway);
         }
     }
-    func_80110C38_rockin_raceway(&obj->model[3], func_80055194_main(D_80111B68_rockin_raceway->unk06), (s32)D_8011159C_rockin_raceway);
+    func_80110C38_rockin_raceway(&obj->model[3], HuSprResGet(D_80111B68_rockin_raceway->unk06), (s32)D_8011159C_rockin_raceway);
     D_8011159C_rockin_raceway[5] = D_80111AE8_rockin_raceway;
     func_8010B5DC_rockin_raceway(&D_8011159C_rockin_raceway[4]);
-    func_80110D90_rockin_raceway(&obj->model[7], func_80055194_main(D_80111B68_rockin_raceway->unk08), (s32)&D_8011159C_rockin_raceway[4]);
+    func_80110D90_rockin_raceway(&obj->model[7], HuSprResGet(D_80111B68_rockin_raceway->unk08), (s32)&D_8011159C_rockin_raceway[4]);
     D_80111B68_rockin_raceway->unk00 = func_8010A4C0_rockin_raceway(0x4D000E);
     group = HuSprGrpCreate(1, 0);
-    func_80055024_main(group, 0, D_80111B68_rockin_raceway->unk00, 0);
+    HuSprResSet(group, 0, D_80111B68_rockin_raceway->unk00, 0);
     HuSprAttrSet(group, 0, 0x4000);
     HuSprScaleSet(group, 0, 1.0f, 1.0f);
-    func_80054904_main(group, 0, 160, 120);
+    HuSprPosSet(group, 0, 160, 120);
     HuSprPriSet(group, 0, 0xFFFF);
-    func_800550F4_main(group, 0, 0);
+    HuSprAnmModeSet(group, 0, 0);
     WipeCreateIn(0xFF, 0x10);
 }
 
@@ -1980,13 +1980,13 @@ void func_80109CF8_rockin_raceway(void) {
 void func_80109D00_rockin_raceway(s32 arg0) {
     omObjData *obj = D_800EC1C0_minigame[0];
 
-    func_80110C38_rockin_raceway(&obj->model[3], func_80055194_main(D_80111B68_rockin_raceway->unk06), arg0);
+    func_80110C38_rockin_raceway(&obj->model[3], HuSprResGet(D_80111B68_rockin_raceway->unk06), arg0);
 }
 
 void func_80109D54_rockin_raceway(s32 arg0) {
     omObjData *obj = D_800EC1C0_minigame[0];
 
-    func_80110D90_rockin_raceway(&obj->model[7], func_80055194_main(D_80111B68_rockin_raceway->unk08), arg0);
+    func_80110D90_rockin_raceway(&obj->model[7], HuSprResGet(D_80111B68_rockin_raceway->unk08), arg0);
 }
 
 void func_8010E994_rockin_raceway(f32, f32 *, f32 *, f32 *, f32 *);
@@ -2118,7 +2118,7 @@ s32 func_8010A4C0_rockin_raceway(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s1 = func_80055810_main(temp_v0);
+    temp_s1 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s1 & 0xFFFF;
 }
@@ -2131,10 +2131,10 @@ void func_8010A504_rockin_raceway(void) {
     D_80111B68_rockin_raceway->unk10 = func_8010A4C0_rockin_raceway(0x4D0013);
     group = HuSprGrpCreate(1, 0);
     D_80111B74_rockin_raceway = group;
-    func_80054904_main(group, 0, 160, 60);
-    func_80055024_main(group, 0, D_80111B68_rockin_raceway->unk0A, 0);
-    func_800550F4_main(group, 0, 0);
-    func_80054FF8_main(group, 0, 0);
+    HuSprPosSet(group, 0, 160, 60);
+    HuSprResSet(group, 0, D_80111B68_rockin_raceway->unk0A, 0);
+    HuSprAnmModeSet(group, 0, 0);
+    HuSprImageSet(group, 0, 0);
     HuSprAttrSet(group, 0, 0x9000);
 }
 
@@ -2183,30 +2183,30 @@ void func_8010A5E4_rockin_raceway(s16 index, s16 chr) {
     for (i = 0; i < 7; i++) {
         if (i == 0) {
             if (index & 1) {
-                func_80054904_main(group, i, x - 42, y);
+                HuSprPosSet(group, i, x - 42, y);
             } else {
-                func_80054904_main(group, i, x + 8, y);
+                HuSprPosSet(group, i, x + 8, y);
             }
-            func_80055024_main(group, i, face, 0);
+            HuSprResSet(group, i, face, 0);
         } else if (i == 6) {
             if (index & 1) {
-                func_80054904_main(group, i, x - 55, y);
+                HuSprPosSet(group, i, x - 55, y);
             } else {
-                func_80054904_main(group, i, x - 5, y);
+                HuSprPosSet(group, i, x - 5, y);
             }
-            func_80055024_main(group, i, D_80111B68_rockin_raceway->unk10, 0);
-            func_80055484_main(group, i, 0, 0, 0, 160);
+            HuSprResSet(group, i, D_80111B68_rockin_raceway->unk10, 0);
+            HuSprColorAlphaSet(group, i, 0, 0, 0, 160);
         } else {
             if (index & 1) {
-                func_80054904_main(group, i, x - 20, y);
+                HuSprPosSet(group, i, x - 20, y);
             } else {
-                func_80054904_main(group, i, x + 30, y);
+                HuSprPosSet(group, i, x + 30, y);
             }
-            func_80055024_main(group, i, D_80111B68_rockin_raceway->unk02, 0);
+            HuSprResSet(group, i, D_80111B68_rockin_raceway->unk02, 0);
             x += 8;
         }
-        func_800550F4_main(group, i, 0);
-        func_80054FF8_main(group, i, 0);
+        HuSprAnmModeSet(group, i, 0);
+        HuSprImageSet(group, i, 0);
         HuSprAttrSet(group, i, 0x1000);
         if (i != 6) {
             HuSprPriSet(group, i, 0xFFF0 - i);
@@ -2265,7 +2265,7 @@ void func_8010AAAC_rockin_raceway(s16 index, s16 gauge, u16 state) {
             f32 x = D_80111B80_rockin_raceway[index].x + D_80111B80_rockin_raceway[index].offset[i] * scale;
 
             HuSprScaleSet(group, i + 1, scale, scale);
-            func_80054904_main(group, i + 1, x, D_80111B80_rockin_raceway[index].y);
+            HuSprPosSet(group, i + 1, x, D_80111B80_rockin_raceway[index].y);
             if (state == 2) {
                 HuSprAttrSet(group, i + 1, 0x838);
             } else {
@@ -2276,7 +2276,7 @@ void func_8010AAAC_rockin_raceway(s16 index, s16 gauge, u16 state) {
     }
     switch (state) {
         case 1:
-            if ((D_80111AD0_rockin_raceway & 1) && func_80049F98_main() + D_800D6A90_main == 0) {
+            if ((D_80111AD0_rockin_raceway & 1) && omPauseChk() + D_800D6A90_main == 0) {
                 HuSprAttrSet(group, 0, 0x8000);
             } else {
                 HuSprAttrReset(group, 0, 0x8000);
@@ -2287,14 +2287,14 @@ void func_8010AAAC_rockin_raceway(s16 index, s16 gauge, u16 state) {
             if (!(D_80111AD0_rockin_raceway & 3)) {
                 for (i = 0; i < 5; i++) {
                     HuSprAttrReset(group, i + 1, 0x8000);
-                    func_80054FF8_main(group, i + 1, 1);
-                    func_80055458_main(group, i + 1, 0x100);
+                    HuSprImageSet(group, i + 1, 1);
+                    HuSprAlphaSet(group, i + 1, 0x100);
                 }
             } else {
                 for (i = 0; i < 5; i++) {
                     HuSprAttrReset(group, i + 1, 0x8000);
-                    func_80054FF8_main(group, i + 1, 0);
-                    func_80055458_main(group, i + 1, 0x100);
+                    HuSprImageSet(group, i + 1, 0);
+                    HuSprAlphaSet(group, i + 1, 0x100);
                 }
             }
             return;
@@ -2311,12 +2311,12 @@ void func_8010AAAC_rockin_raceway(s16 index, s16 gauge, u16 state) {
         if (i * 20 < gauge) {
             HuSprAttrReset(group, i + 1, 0x8000);
             if (gauge >= (i + 1) * 20) {
-                func_80055458_main(group, i + 1, 0x100);
-                func_80054FF8_main(group, i + 1, 0);
+                HuSprAlphaSet(group, i + 1, 0x100);
+                HuSprImageSet(group, i + 1, 0);
             } else {
                 rest = gauge % 20;
-                func_80055458_main(group, i + 1, rest * 0.05f * 256.0f);
-                func_80054FF8_main(group, i + 1, 0);
+                HuSprAlphaSet(group, i + 1, rest * 0.05f * 256.0f);
+                HuSprImageSet(group, i + 1, 0);
             }
         } else {
             HuSprAttrSet(group, i + 1, 0x8000);
@@ -2335,14 +2335,14 @@ void func_8010B124_rockin_raceway(void) {
     for (i = 0; i < 2; i++) {
         D_80111B76_rockin_raceway[i] = group = HuSprGrpCreate(8, 0);
         for (j = 0; j < 8; j++) {
-            func_80054904_main(group, j, D_80111340_rockin_raceway[j], i * 12 + 28);
-            func_80055024_main(group, j, D_80111B68_rockin_raceway->unk0C[i], 0);
-            func_80054FF8_main(group, j, 0);
+            HuSprPosSet(group, j, D_80111340_rockin_raceway[j], i * 12 + 28);
+            HuSprResSet(group, j, D_80111B68_rockin_raceway->unk0C[i], 0);
+            HuSprImageSet(group, j, 0);
             HuSprAttrSet(group, j, 0x1000);
-            func_800550F4_main(group, j, 0);
+            HuSprAnmModeSet(group, j, 0);
         }
-        func_80054FF8_main(group, 2, 10);
-        func_80054FF8_main(group, 5, 11);
+        HuSprImageSet(group, 2, 10);
+        HuSprImageSet(group, 5, 11);
     }
 }
 
@@ -2383,11 +2383,11 @@ void func_8010B2B8_rockin_raceway(void) {
             } else if (digits[i * 6 + j] < 0) {
                 digits[i * 6 + j] = 0;
             }
-            func_80054FF8_main(group, D_801115D8_rockin_raceway[j], (s16)digits[i * 6 + j]);
+            HuSprImageSet(group, D_801115D8_rockin_raceway[j], (s16)digits[i * 6 + j]);
         }
         if (D_80111B7A_rockin_raceway != 0 && i == 1) {
             for (j = 0; j < 8; j++) {
-                func_80054904_main(group, j, (D_80111340_rockin_raceway[j] - 156) * scale + 156.0f, i * 12 + 28);
+                HuSprPosSet(group, j, (D_80111340_rockin_raceway[j] - 156) * scale + 156.0f, i * 12 + 28);
                 HuSprScaleSet(group, j, scale, scale);
             }
         }
@@ -2906,8 +2906,8 @@ void func_8010D288_rockin_raceway(s32 cam, Vec *pos, f32 *screen, f32 *ratio) {
     f32 sy;
 
     guLookAt(&view.m, camera->pos.x, camera->pos.y, camera->pos.z, camera->at.x, camera->at.y, camera->at.z, camera->up.x, camera->up.y, camera->up.z);
-    func_80088850_main(m, pos->x, pos->y, pos->z);
-    func_8007E040_main(m, &view.m, m);
+    HuMtxTrans(m, pos->x, pos->y, pos->z);
+    guMtxCatL(m, &view.m, m);
     x = RR_FIX(mtx, 3, 0);
     y = RR_FIX(mtx, 3, 1);
     z = RR_FIX(mtx, 3, 2);
@@ -3160,7 +3160,7 @@ void func_8010D9C4_rockin_raceway(s32 no) {
             model->unk18 = save->unk4;
             spark->unk4 = save->unk8;
             spark->unk8 = save->unkC;
-            func_8010FA78_rockin_raceway(spark->model, func_80055194_main(D_80111B68_rockin_raceway->unk04), spark->unk4, &D_801114D4_rockin_raceway);
+            func_8010FA78_rockin_raceway(spark->model, HuSprResGet(D_80111B68_rockin_raceway->unk04), spark->unk4, &D_801114D4_rockin_raceway);
             if (prevSave->unk0 != 0) {
                 model->pos.x = func_8010E7C8_rockin_raceway(t, prevSave->pos.x, save->pos.x);
                 model->pos.y = func_8010E7C8_rockin_raceway(t, prevSave->pos.y, save->pos.y);
@@ -3265,13 +3265,13 @@ void func_8010E39C_rockin_raceway(void) {
                     HuAudFXPlay(entry->unk00);
                     break;
                 case 1:
-                    func_8004AC98_main(entry->unk00, entry->unk06);
+                    HuAudFXPlayPlayerChecked(entry->unk00, entry->unk06);
                     break;
                 case 2:
                     CharFXPlay(entry->unk00, GwPlayer[(s16)(entry->unk06 % 4)].chr);
                     break;
                 default:
-                    func_8004AC98_main(GwPlayer[(s16)(entry->unk06 % 4)].chr + entry->unk00 + 1, entry->unk06);
+                    HuAudFXPlayPlayerChecked(GwPlayer[(s16)(entry->unk06 % 4)].chr + entry->unk00 + 1, entry->unk06);
                     break;
             }
             entry->unk00 = -1;
@@ -3437,7 +3437,7 @@ s32 func_8010EC8C_rockin_raceway(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     s32 var_s1;
 
     temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = func_8001A894_main(0x18C1, temp_v0_0, 4);
+    temp_v0 = Hu3DDisplayListModelCreate(0x18C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0].hmf;
     temp_s4->unk60->unk50 |= 0x71010000;
     HuMemFree(temp_s4->unk3C);
@@ -3541,7 +3541,7 @@ s32 func_8010F874_rockin_raceway(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA 
     s32 id;
     s32 i;
 
-    id = func_8001A894_main(model->unk18, NULL, 4);
+    id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);
@@ -3672,7 +3672,7 @@ s32 func_8010FFB8_rockin_raceway(HuSprite_Unk84_Struct *arg0, RacewayVtxQuad *ar
     s32 i;
 
     buf = gfx = (Gfx *)HuMemAlloc(0x10000);
-    model = func_8001A894_main(0x4C1, buf, 4);
+    model = Hu3DDisplayListModelCreate(0x4C1, buf, 4);
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01000000;
     HuMemFree(hmf->unk3C);

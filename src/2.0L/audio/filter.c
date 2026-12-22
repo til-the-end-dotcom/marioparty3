@@ -11,7 +11,7 @@ typedef struct ALFilter_s {
     /* 0x10 */ s32 type;
 } ALFilter;
 
-void func_80075B00_main(void *filter, void *handler, void *setParam, s32 type) {
+void alFilterNew(void *filter, void *handler, void *setParam, s32 type) {
     ALFilter *f = (ALFilter *)filter;
 
     f->source = NULL;

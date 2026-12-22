@@ -182,8 +182,8 @@ void func_8010F5E0_stardust_battle(void);
 void func_8010FA60_stardust_battle(void);
 void func_80106D0C_stardust_battle(void);
 void func_80106EB0_stardust_battle(omObjData *);
-void func_8001ED54_main(s16);
-void func_80017CD0_main(f32 *, f32, f32, f32);
+void Hu3DModelFaceReverse(s16);
+void Hu3DMtxScaleApply(f32 *, f32, f32, f32);
 extern s32 D_800A178C_main[][6];
 extern Vec D_80113CB0_stardust_battle[];
 extern s32 D_80113DEC_stardust_battle[];
@@ -220,7 +220,7 @@ void func_8010A74C_stardust_battle(void);
 void func_8010CB34_stardust_battle(void);
 void func_801107E4_stardust_battle(void);
 void func_8010EE7C_stardust_battle(void);
-s16 func_8000D658_main(s32, s32);
+s16 HuParticleBurstCreate(s32, s32);
 extern s16 D_80114B54_stardust_battle;
 extern s32 D_80114A9C_stardust_battle;
 
@@ -256,7 +256,7 @@ typedef struct StardustWorkG {
     /* 0x4C */ Vec unk_4C;
 } StardustWorkG;
 
-s16 func_8002C834_main(HmfData *, char *);
+s16 Hu3DObjIndexGet(HmfData *, char *);
 void func_8010A690_stardust_battle(omObjData *obj);
 
 void func_80108EC4_stardust_battle(s16, f32, f32, s32, s32, s32);
@@ -288,7 +288,7 @@ typedef struct StardustFx {
 extern s16 *D_80114AC8_stardust_battle;
 void func_8010C44C_stardust_battle(void);
 
-s16 func_8000D550_main(s16, f32, f32, f32);
+s16 HuParticleBurstStart(s16, f32, f32, f32);
 void func_8010DF70_stardust_battle(s16 index);
 
 typedef struct StardustCam38 {
@@ -422,7 +422,7 @@ extern s32 D_80114AB4_stardust_battle;
 extern s32 D_80114AC0_stardust_battle;
 extern omObjData *D_80114B34_stardust_battle;
 
-void func_80017D24_main(f32 *, f32, f32, f32);
+void Hu3DMtxRotApply(f32 *, f32, f32, f32);
 void func_8010CE5C_stardust_battle(omObjData *);
 
 extern s32 D_80113ED8_stardust_battle[];
@@ -490,7 +490,7 @@ extern StardustShipWork *D_80114B1C_stardust_battle;
 extern s32 D_80114B24_stardust_battle;
 extern s16 *D_80114B28_stardust_battle;
 extern StardustResult D_80114BB8_stardust_battle;
-s32 func_8000B638_main(void);
+s32 omCameraViewAdd(void);
 void func_80105D18_stardust_battle(omObjData *);
 
 void func_8010A418_stardust_battle(omObjData *obj);
@@ -513,15 +513,15 @@ void func_8010E4C8_stardust_battle(s16 index, f32 x, f32 y, f32 z);
 f32 func_80111DF8_stardust_battle(f32, f32, f32);
 void func_80111E70_stardust_battle(f32 *from, f32 *to, f32 *out, f32 t);
 void func_80112220_stardust_battle(omObjData *obj, char *part, f32 *out);
-void func_8001EED8_main(s16, s16, s32);
-void func_8002367C_main(f32 (*dst)[4], f32 (*src)[4]);
+void Hu3DMotionOverlaySet(s16, s16, s32);
+void Hu3DMtxCopy(f32 (*dst)[4], f32 (*src)[4]);
 
 extern f32 D_80113F14_stardust_battle[];
 void func_801119D4_stardust_battle(s32 camIndex);
 f32 func_80111E10_stardust_battle(f32, f32, f32);
 f32 func_80111DF8_stardust_battle(f32, f32, f32);
 
-void func_8001EFEC_main(s16, char *);
+void Hu3DModelExtraTexSet(s16, char *);
 void func_80109FE4_stardust_battle(omObjData *obj);
 void func_80109B18_stardust_battle(omObjData *obj);
 
@@ -562,14 +562,14 @@ void func_801059A0_stardust_battle(void) {
 
     Hu3DAnimInit(50);
     omInitObjMan(50, 10);
-    func_8004A208_main();
-    func_800142A0_main(0x40);
+    omSysObjInit();
+    HmfSprInit(0x40);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
@@ -625,8 +625,8 @@ void func_801059A0_stardust_battle(void) {
     memset(&D_80114BB8_stardust_battle, 0, sizeof(StardustResult));
     D_80114BB8_stardust_battle.unk01 = 4;
     func_800E5EA0_minigame(&D_80114BB8_stardust_battle);
-    func_80045010_main(D_80114100_stardust_battle, 1);
-    func_80045010_main(D_8011410C_stardust_battle, 1);
+    GMesPreload(D_80114100_stardust_battle, 1);
+    GMesPreload(D_8011410C_stardust_battle, 1);
 }
 
 void func_80105D18_stardust_battle(omObjData *obj) {
@@ -639,7 +639,7 @@ void func_80105D18_stardust_battle(omObjData *obj) {
     func_8010CB34_stardust_battle();
     func_801107E4_stardust_battle();
     func_8010EE7C_stardust_battle();
-    D_80114B54_stardust_battle = func_8000D658_main(0x1CA9, 10);
+    D_80114B54_stardust_battle = HuParticleBurstCreate(0x1CA9, 10);
     if (_CheckFlag(10)) {
         D_80114A9C_stardust_battle = 1;
     }
@@ -728,7 +728,7 @@ void func_80105DA0_stardust_battle(omObjData *obj) {
                                               D_80113CF8_stardust_battle[4].rot.y, D_80113CF8_stardust_battle[4].rot.z,
                                               D_80113CF8_stardust_battle[4].zoom, 0x16);
                 if (D_80113DE0_stardust_battle != -1) {
-                    func_8004AEF0_main(D_80113DE0_stardust_battle, 0x16);
+                    HuAudFXFadeOut(D_80113DE0_stardust_battle, 0x16);
                     D_80113DE0_stardust_battle = -1;
                 }
                 D_80114AA4_stardust_battle = 0;
@@ -760,10 +760,10 @@ void func_80105DA0_stardust_battle(omObjData *obj) {
                 GMesCreate(0x1A, 0x1F, 0x9C, 0x20);
             } else if (D_80114AB0_stardust_battle >= 4500) {
                 sec = 5400 - D_80114AB0_stardust_battle + 29;
-                func_8003F578_main(sec / 30);
+                GMesTimerValueSet(sec / 30);
             }
             if (D_80114AB0_stardust_battle >= 5400 || D_80114ACE_stardust_battle != 0 || ship->unk06 <= 0) {
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 GMesCreate(0x14);
                 func_800E6F0C_minigame(3);
                 func_8010C06C_stardust_battle();
@@ -825,7 +825,7 @@ void func_80105DA0_stardust_battle(omObjData *obj) {
             WipeColorSet(0xFF, 0xFF, 0xFF);
             WipeCreateOut(0xB, 0x10);
             HuAudSeqFadeOut(0x10);
-            func_8004AB0C_main(0x10);
+            HuAudFXFadeOutAll(0x10);
             HuAudFXPlay(0x509);
             D_80114AB8_stardust_battle = 99;
             D_80114AA4_stardust_battle = 0;
@@ -842,7 +842,7 @@ void func_80105DA0_stardust_battle(omObjData *obj) {
 }
 
 void func_801065B4_stardust_battle(void) {
-    func_8004A950_main();
+    HuAudSeqStop();
     omOvlReturnEx(1);
 }
 
@@ -862,7 +862,7 @@ void func_801065D8_stardust_battle(omObjData *obj) {
         time = &D_80113DE6_stardust_battle;
         WipeCreateOut(0, *time);
         HuAudSeqFadeOut(*time);
-        func_8004AB0C_main(*time);
+        HuAudFXFadeOutAll(*time);
     }
 }
 
@@ -1148,38 +1148,38 @@ void func_80106EB0_stardust_battle(omObjData *obj) {
     chara = obj->data;
     chara->flags &= ~1;
     chara->unkEC = 0;
-    obj->model[3] = func_8000B108_main(3, 0x1E8D);
-    obj->model[4] = func_8000B108_main(4, 0x1E8D);
+    obj->model[3] = ModelRead3(3, 0x1E8D);
+    obj->model[4] = ModelRead3(4, 0x1E8D);
     obj->model[10] = -1;
-    obj->model[9] = func_8000B108_main(body | high, 0x6BD);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x11, func_80017BB8_main(chr, 0xE), 1, 0xF);
-    func_800E5A00_minigame(obj, 0x12, func_80017BB8_main(chr, 0xF), 2, 0);
-    func_800E5A00_minigame(obj, 0x15, func_80017BB8_main(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0x14, func_80017BB8_main(chr, 0x1D), 0, 0);
-    func_800E5A00_minigame(obj, 4, func_80017BB8_main(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x20, func_80017BB8_main(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 9, func_80017BB8_main(chr, 7), 1, 0x27);
-    func_800E5978_minigame(obj, 0x21, func_80017BB8_main(chr, 0x23), 2, 0);
-    func_800E5A00_minigame(obj, 0x22, func_80017BB8_main(chr, 0x24), 2, 0);
+    obj->model[9] = ModelRead3(body | high, 0x6BD);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
+    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    func_800E5A00_minigame(obj, 0x14, HuCharDataIdGet(chr, 0x1D), 0, 0);
+    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, 7), 1, 0x27);
+    func_800E5978_minigame(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
+    func_800E5A00_minigame(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
     if (chr != 5) {
-        func_800E5A00_minigame(obj, 5, func_80017BB8_main(chr, 0x8E), 0, 0);
-        func_800E5A00_minigame(obj, 0x26, func_80017BB8_main(chr, 0x12), 0, 0);
-        func_800E5A00_minigame(obj, 0x27, func_80017BB8_main(chr, 0x1C), 0, 0);
+        func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 0x8E), 0, 0);
+        func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x12), 0, 0);
+        func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x1C), 0, 0);
     } else {
         func_800E5A00_minigame(obj, 5, 0xA015C, 0, 0);
         func_800E5A00_minigame(obj, 0x26, 0xA015B, 0, 0);
         func_800E5A00_minigame(obj, 0x27, 0xA015A, 0, 0);
     }
-    func_800E5A00_minigame(obj, 0x28, func_80017BB8_main(chr, 0x6C), 0, 0);
-    func_800E5A00_minigame(obj, 0x29, func_80017BB8_main(chr, 0x9B), 0, 0);
+    func_800E5A00_minigame(obj, 0x28, HuCharDataIdGet(chr, 0x6C), 0, 0);
+    func_800E5A00_minigame(obj, 0x29, HuCharDataIdGet(chr, 0x9B), 0, 0);
     pick = rand8() & 1;
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, D_80113E1C_stardust_battle[pick]), 1, 0x78);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, D_80113E1C_stardust_battle[pick]), 1, 0x78);
     work->winMotion = D_80113DFC_stardust_battle[chr] | D_80113E1C_stardust_battle[pick];
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, 0x39), 1, 0x3C);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x39), 1, 0x3C);
     work->loseMotion = D_80113DFC_stardust_battle[chr] | 0x39;
     func_800E5690_minigame(obj, 0);
     func_800E149C_minigame(obj, 0, 2);
@@ -1208,8 +1208,8 @@ void func_801073F4_stardust_battle(omObjData *obj) {
     s16 stickX;
     s16 stickY;
 
-    if ((u16)func_80049F98_main() + D_800D6A90_main != 0) {
-        func_8001C258_main(obj->model[0], 4, 0);
+    if ((u16)omPauseChk() + D_800D6A90_main != 0) {
+        Hu3DModelAttrChange(obj->model[0], 4, 0);
         return;
     }
     if (work->func[0] != NULL) {
@@ -1254,20 +1254,20 @@ void func_801073F4_stardust_battle(omObjData *obj) {
     }
     func_801092F0_stardust_battle(obj);
     if (func_8010929C_stardust_battle() == 1) {
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
     }
     work->pos.x = obj->trans.x;
     work->pos.y = obj->trans.y;
     work->pos.z = obj->trans.z;
     if (work->unk14 != 0) {
         if (work->frame & 1) {
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
         } else {
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
         }
         work->unk14--;
         if (work->unk14 == 0) {
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
         }
     }
     work->frame++;
@@ -1339,7 +1339,7 @@ void func_80107760_stardust_battle(omObjData *obj, s16 busy) {
                     p = func_8010E300_stardust_battle(work->unk66);
                     if (p != NULL) {
                         mtx[3][0] = mtx[3][1] = mtx[3][2] = 0.0f;
-                        func_8002367C_main((f32(*)[4])HmfModelData[p->model[p->curModel]].mtx, mtx);
+                        Hu3DMtxCopy((f32(*)[4])HmfModelData[p->model[p->curModel]].mtx, mtx);
                         func_8010E4C8_stardust_battle(work->unk66, 0.0f, 0.0f, 0.0f);
                     } else {
                         func_8010E4C8_stardust_battle(work->unk66, 0.0f, chara->rotY, 0.0f);
@@ -1348,17 +1348,17 @@ void func_80107760_stardust_battle(omObjData *obj, s16 busy) {
                 if (work->unk68 == 0 && model->unk06 != obj->motion[0x26]) {
                     if (chara->unk5C == 0x40) {
                         if ((s16)HmfModelData[obj->model[0]].unk40 >= 28) {
-                            func_8001EED8_main(obj->model[0], obj->motion[0x26], 0);
+                            Hu3DMotionOverlaySet(obj->model[0], obj->motion[0x26], 0);
                             work->unk68 = 1;
                         }
                     } else {
-                        func_8001EED8_main(obj->model[0], obj->motion[0x26], 0);
+                        Hu3DMotionOverlaySet(obj->model[0], obj->motion[0x26], 0);
                         work->unk68 = 1;
                     }
                 }
                 if (model->unk06 == obj->motion[0x26] && (D_800D5558_main[work->pad] & 0x4000)) {
                     if (chara->unk5C != 0x40) {
-                        func_8001EED8_main(obj->model[0], obj->motion[0x27], 0);
+                        Hu3DMotionOverlaySet(obj->model[0], obj->motion[0x27], 0);
                         model->unk5C = 2.0f;
                     }
                 } else if (model->unk06 == obj->motion[0x27]) {
@@ -1374,7 +1374,7 @@ void func_80107760_stardust_battle(omObjData *obj, s16 busy) {
         if (work->unk66 >= 0) {
             p = func_8010E300_stardust_battle(work->unk66);
             if (p != NULL) {
-                Hu3DModelScaleSet(func_8000D550_main(D_80114B54_stardust_battle, p->pos.x, p->pos.y, p->pos.z), 2.0f, 2.0f, 2.0f);
+                Hu3DModelScaleSet(HuParticleBurstStart(D_80114B54_stardust_battle, p->pos.x, p->pos.y, p->pos.z), 2.0f, 2.0f, 2.0f);
                 func_8010DF70_stardust_battle(work->unk66);
             }
             work->unk66 = -1;
@@ -1538,7 +1538,7 @@ void func_801082C4_stardust_battle(omObjData *obj) {
         }
         HmfModelData[obj->model[0]].unk06 = 0xFF;
         func_800E5798_minigame(obj, unk->unk_04);
-        func_80045F1C_main((unk->unk_04 == 13) ? unk->unk18 : unk->unk1C, -1, unk->unk20);
+        CharVoicePlayPanPlayer((unk->unk_04 == 13) ? unk->unk18 : unk->unk1C, -1, unk->unk20);
         unk->unk_04 = -1;
     }
 }
@@ -1650,10 +1650,10 @@ void func_8010882C_stardust_battle(omObjData *obj) {
     D_800EB744_minigame = 1.47f;
     D_800EB748_minigame = 0.15f;
     D_800EB774_minigame = 1.7f;
-    obj->model[10] = func_8000B108_main(D_800A178C_main[work->unk_24][0] | D_800A178C_main[work->unk_24][1], 0x689);
-    func_8001ED54_main(obj->model[10]);
-    func_8001C448_main(obj->model[10]);
-    func_8001C514_main(obj->model[10]);
+    obj->model[10] = ModelRead3(D_800A178C_main[work->unk_24][0] | D_800A178C_main[work->unk_24][1], 0x689);
+    Hu3DModelFaceReverse(obj->model[10]);
+    Hu3DModelRemakeStatic(obj->model[10]);
+    Hu3DModelDynamicFree(obj->model[10]);
     dst = &HmfModelData[obj->model[10]];
     work->unk_38 = dst->unk02;
     dst->unk02 = src->unk02;
@@ -1668,7 +1668,7 @@ void func_8010882C_stardust_battle(omObjData *obj) {
     dst->unk0C = src->unk0C;
     dst->unk0E = src->unk0E;
     guMtxIdentF((void *)dst->mtx);
-    func_80017CD0_main(dst->mtx, 1.0f, -1.0f, 1.0f);
+    Hu3DMtxScaleApply(dst->mtx, 1.0f, -1.0f, 1.0f);
 }
 
 void func_801089B4_stardust_battle(void) {
@@ -1707,7 +1707,7 @@ void func_80108AC4_stardust_battle(omObjData *obj) {
     model->unk02 = work->unk_39;
     model->unk04 = 0xFF;
     model->unk06 = 0xFF;
-    func_8001ACDC_main(obj->model[10]);
+    Hu3DModelKill(obj->model[10]);
     obj->model[10] = -1;
 }
 
@@ -1750,13 +1750,13 @@ void func_80108C14_stardust_battle(omObjData *obj) {
     func_800E1310_minigame(obj, 10.0f);
     func_800E1370_minigame(obj, 2, 0);
     func_80109128_stardust_battle(0);
-    obj->model[2] = func_8000B108_main(0x62000A, 0x19);
+    obj->model[2] = ModelRead3(0x62000A, 0x19);
     Hu3DModelScaleSet(obj->model[2], 1.75f, 1.5f, 1.5f);
     Hu3DModelPosSet(obj->model[2], 0.0f, -200.0f, 0.0f);
-    func_8001C954_main(obj->model[2]);
+    Hu3DModelVtxBufferCopy(obj->model[2]);
     hmf = HmfModelData[obj->model[2]].hmf;
-    work->tex0 = func_8002C834_main(hmf, "stardast-cyl10");
-    work->tex1 = func_8002C834_main(hmf, "stardast-cyl5_1");
+    work->tex0 = Hu3DObjIndexGet(hmf, "stardast-cyl10");
+    work->tex1 = Hu3DObjIndexGet(hmf, "stardast-cyl5_1");
     work->u0 = work->v0 = 0.0f;
     work->u1 = work->v1 = 0.0f;
     work->unk18 = work->unk1C = 0.0f;
@@ -1766,7 +1766,7 @@ void func_80108C14_stardust_battle(omObjData *obj) {
 void func_80108D84_stardust_battle(omObjData *obj) {
     StardustScroll *work = (StardustScroll *)func_80111FEC_stardust_battle(obj);
 
-    if ((u16)func_80049F98_main() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
         work->v0 += 2.0f;
         if (work->v0 >= 64.0f) {
             work->v0 -= 128.0f;
@@ -1860,13 +1860,13 @@ void func_80109128_stardust_battle(s16 mode) {
         work->func = D_80113E78_stardust_battle[mode];
         work->exit = D_80113E84_stardust_battle[mode];
         if (obj->model[0] != -1) {
-            func_8001ACDC_main(obj->model[0]);
+            Hu3DModelKill(obj->model[0]);
         }
         if (obj->model[1] != -1) {
-            func_8001ACDC_main(obj->model[1]);
+            Hu3DModelKill(obj->model[1]);
         }
-        obj->model[0] = func_8000B108_main(D_80113E60_stardust_battle[mode] | 0x620000, 0x699);
-        obj->model[1] = func_8000B108_main(D_80113E54_stardust_battle[mode] | 0x620000, D_80113E6C_stardust_battle[mode] | 0x299);
+        obj->model[0] = ModelRead3(D_80113E60_stardust_battle[mode] | 0x620000, 0x699);
+        obj->model[1] = ModelRead3(D_80113E54_stardust_battle[mode] | 0x620000, D_80113E6C_stardust_battle[mode] | 0x299);
         if (work->func != NULL) {
             work->func(obj);
         }
@@ -1932,8 +1932,8 @@ void func_80109424_stardust_battle(omObjData *obj) {
     func_800E131C_minigame(obj, 20.0f);
     func_800E1304_minigame(obj, 1.5f);
     func_800E1310_minigame(obj, 8.0f);
-    func_8001C954_main(obj->model[1]);
-    func_8001EFEC_main(obj->model[1], "co_y02_DEF");
+    Hu3DModelVtxBufferCopy(obj->model[1]);
+    Hu3DModelExtraTexSet(obj->model[1], "co_y02_DEF");
     hmf->unk60->unk50 |= 0x08000000;
     points = HuMemAlloc(hmf->unk18 * sizeof(StardustPoint));
     memset(points, 0, hmf->unk18 * sizeof(StardustPoint));
@@ -2033,7 +2033,7 @@ void func_80109B18_stardust_battle(omObjData *obj) {
     f32 ny;
     f32 nz;
 
-    if ((u16)func_80049F98_main() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
         func_8010A418_stardust_battle(obj);
     }
     if (work->unk_24 == NULL) {
@@ -2272,8 +2272,8 @@ void func_8010A5E0_stardust_battle(omObjData *obj) {
     func_800E131C_minigame(obj, 20.0f);
     func_800E1304_minigame(obj, 0.1f);
     func_800E1310_minigame(obj, 5.0f);
-    func_8001C954_main(obj->model[0]);
-    *(s16 *)work->unk_2C = func_8002C834_main(hmf, "comet-nagare");
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    *(s16 *)work->unk_2C = Hu3DObjIndexGet(hmf, "comet-nagare");
     work->unk_30 = (s32)func_8010A690_stardust_battle;
 }
 
@@ -2281,7 +2281,7 @@ void func_8010A690_stardust_battle(omObjData *obj) {
     StardustUnk *work = func_80111FEC_stardust_battle(obj);
     f32 *scroll;
 
-    if ((u16)func_80049F98_main() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
         scroll = (f32 *)&work->unk_0C[0x10];
         *scroll += 2.0f;
         if (*scroll >= 64.0f) {
@@ -2291,8 +2291,8 @@ void func_8010A690_stardust_battle(omObjData *obj) {
     func_80108EC4_stardust_battle(obj->model[0], *(f32 *)&work->unk_0C[0xC], *(f32 *)&work->unk_0C[0x10], 0x40, 0x40, *(s16 *)work->unk_2C);
 }
 
-void func_8008A070_main(f32 *);
-void func_800465A8_main(s16, f32, f32, f32);
+void HuMtxIdentF(f32 *);
+void HuAuraColorScaleSet(s16, f32, f32, f32);
 void func_8010AAC4_stardust_battle(omObjData *);
 void func_8010C538_stardust_battle(void);
 void func_8010FE74_stardust_battle(s32);
@@ -2306,20 +2306,20 @@ void func_8010A74C_stardust_battle(void) {
     D_80114B1C_stardust_battle = work = HuMemAllocTag(sizeof(StardustShipWork), 0x7918);
     memset(work, 0, sizeof(StardustShipWork));
     func_80111FC0_stardust_battle(obj, (u32)work);
-    obj->model[0] = func_8000B108_main(0xA0122, 0x1AA8);
-    func_8008A070_main(HmfModelData[obj->model[0]].mtx);
-    func_80017C10_main((Mtx *)HmfModelData[obj->model[0]].mtx, 0.0f, 90.0f, 0.0f);
-    func_800461B4_main(obj->model[0]);
-    func_800465A8_main(obj->model[0], 0.0f, 0.0f, 1.0f);
-    obj->model[1] = func_8000B108_main(0, 0x149D);
-    obj->model[2] = func_8000B108_main(0xA0122, 0x688);
-    func_8001C258_main(obj->model[2], 4, 4);
-    func_800461B4_main(obj->model[2]);
-    func_80017D24_main(HmfModelData[obj->model[2]].mtx, 180.0f, 0.0f, 0.0f);
-    func_80017D24_main(HmfModelData[obj->model[2]].mtx, 0.0f, 180.0f, 0.0f);
-    func_80017C10_main((Mtx *)HmfModelData[obj->model[2]].mtx, 0.0f, 90.0f, 0.0f);
-    obj->motion[0] = func_8000B108_main(0xA012C, 0x18);
-    obj->motion[1] = func_8000B108_main(0xA0128, 0x18);
+    obj->model[0] = ModelRead3(0xA0122, 0x1AA8);
+    HuMtxIdentF(HmfModelData[obj->model[0]].mtx);
+    Hu3DMtxTransApply((Mtx *)HmfModelData[obj->model[0]].mtx, 0.0f, 90.0f, 0.0f);
+    HuAuraCreateDefault(obj->model[0]);
+    HuAuraColorScaleSet(obj->model[0], 0.0f, 0.0f, 1.0f);
+    obj->model[1] = ModelRead3(0, 0x149D);
+    obj->model[2] = ModelRead3(0xA0122, 0x688);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
+    HuAuraCreateDefault(obj->model[2]);
+    Hu3DMtxRotApply(HmfModelData[obj->model[2]].mtx, 180.0f, 0.0f, 0.0f);
+    Hu3DMtxRotApply(HmfModelData[obj->model[2]].mtx, 0.0f, 180.0f, 0.0f);
+    Hu3DMtxTransApply((Mtx *)HmfModelData[obj->model[2]].mtx, 0.0f, 90.0f, 0.0f);
+    obj->motion[0] = ModelRead3(0xA012C, 0x18);
+    obj->motion[1] = ModelRead3(0xA0128, 0x18);
     func_8010FE74_stardust_battle(0x10);
     func_8010C538_stardust_battle();
     work->unk00 = 0;
@@ -2660,7 +2660,7 @@ void func_8010AAC4_stardust_battle(omObjData *obj) {
                 pos.x = work->unk4C.x + (0.5 - SHIP_RANDF()) * 100.0 * 2.0;
                 pos.z = work->unk4C.z + (0.5 - SHIP_RANDF()) * 100.0 * 2.0;
                 pos.y = work->unk4C.y + SHIP_RANDF() * 150.0;
-                Hu3DModelScaleSet(func_8000D550_main(D_80114B54_stardust_battle, pos.x, pos.y, pos.z), 2.0f, 2.0f, 2.0f);
+                Hu3DModelScaleSet(HuParticleBurstStart(D_80114B54_stardust_battle, pos.x, pos.y, pos.z), 2.0f, 2.0f, 2.0f);
             }
             break;
     }
@@ -2681,7 +2681,7 @@ void func_8010AAC4_stardust_battle(omObjData *obj) {
             work->unk00 = 0;
         }
     }
-    func_800465A8_main(obj->model[0], work->unk68, work->unk6C, work->unk70);
+    HuAuraColorScaleSet(obj->model[0], work->unk68, work->unk6C, work->unk70);
     x = obj->trans.x;
     z = obj->trans.z;
     if ((x - work->unk5C.x) * (x - work->unk5C.x) + (z - work->unk5C.y) * (z - work->unk5C.y) > (0.1f * 100.0) * (0.1f * 100.0)) {
@@ -2705,20 +2705,20 @@ void func_8010AAC4_stardust_battle(omObjData *obj) {
         if (z < 0.2f) {
             z = 0.2f;
         }
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
         Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
         Hu3DModelScaleSet(obj->model[1], z * 1.5f, 1.0f, z * 1.5f);
     } else {
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
     }
     if (func_8010929C_stardust_battle() == 2) {
-        func_8001C258_main(obj->model[2], 4, 0);
+        Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, -obj->trans.y, obj->trans.z);
         Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
         HmfModelData[obj->model[2]].unk02 = HmfModelData[obj->model[0]].unk02;
         HmfModelData[obj->model[2]].unk40 = HmfModelData[obj->model[0]].unk40;
     } else {
-        func_8001C258_main(obj->model[2], 4, 4);
+        Hu3DModelAttrChange(obj->model[2], 4, 4);
     }
     work->unk00++;
     work->unk02++;
@@ -2784,7 +2784,7 @@ void func_8010C1F8_stardust_battle(s32 motion, s32 start, s32 end, s32 attr) {
     if (obj != NULL) {
         func_80111FEC_stardust_battle(obj);
         model = &HmfModelData[obj->model[0]];
-        func_8001C5B4_main(obj->model[0], obj->motion[(s16)motion]);
+        Hu3DMotionCopy(obj->model[0], obj->motion[(s16)motion]);
         model->unk40 = (s16)start;
         model->unk48 = (s16)end;
         model->unk03 = attr;
@@ -2995,10 +2995,10 @@ void func_8010CB34_stardust_battle(void) {
 
     D_80114B2C_stardust_battle = list = HuMemAllocTag(0x10, 0x7918);
     memset(list, 0, 0x10);
-    list->unk00 = func_8000B108_main(0x620005, 0x49D);
-    list->unk02 = func_8000B108_main(0x620006, 0x49D);
-    list->unk04 = func_8000B108_main(0, 0x149D);
-    list->unk06 = func_8000B108_main(0x620008, 0x189D);
+    list->unk00 = ModelRead3(0x620005, 0x49D);
+    list->unk02 = ModelRead3(0x620006, 0x49D);
+    list->unk04 = ModelRead3(0, 0x149D);
+    list->unk06 = ModelRead3(0x620008, 0x189D);
     list->count = 10;
     list->entries = effect = HuMemAllocTag(0x4D8, 0x7918);
     memset(effect, 0, list->count * sizeof(StardustEffect));
@@ -3017,18 +3017,18 @@ void func_8010CB34_stardust_battle(void) {
             effect->shadow[1] = Hu3DModelLink(list->unk02);
             effect->unk0A = Hu3DModelLink(list->unk04);
         }
-        func_8001C258_main(effect->model[0], 4, 4);
-        func_8001C258_main(effect->shadow[0], 4, 4);
-        func_8001C258_main(effect->model[1], 4, 4);
-        func_8001C258_main(effect->shadow[1], 4, 4);
-        func_8001C258_main(effect->unk0A, 4, 4);
-        func_80017D24_main(HmfModelData[effect->shadow[0]].mtx, 180.0f, 0.0f, 0.0f);
-        func_80017D24_main(HmfModelData[effect->shadow[0]].mtx, 0.0f, 180.0f, 0.0f);
-        func_80017D24_main(HmfModelData[effect->shadow[1]].mtx, 180.0f, 0.0f, 0.0f);
-        func_80017D24_main(HmfModelData[effect->shadow[1]].mtx, 0.0f, 180.0f, 0.0f);
-        effect->unk0C = func_8000B108_main(0x620007, 0x189D);
+        Hu3DModelAttrChange(effect->model[0], 4, 4);
+        Hu3DModelAttrChange(effect->shadow[0], 4, 4);
+        Hu3DModelAttrChange(effect->model[1], 4, 4);
+        Hu3DModelAttrChange(effect->shadow[1], 4, 4);
+        Hu3DModelAttrChange(effect->unk0A, 4, 4);
+        Hu3DMtxRotApply(HmfModelData[effect->shadow[0]].mtx, 180.0f, 0.0f, 0.0f);
+        Hu3DMtxRotApply(HmfModelData[effect->shadow[0]].mtx, 0.0f, 180.0f, 0.0f);
+        Hu3DMtxRotApply(HmfModelData[effect->shadow[1]].mtx, 180.0f, 0.0f, 0.0f);
+        Hu3DMtxRotApply(HmfModelData[effect->shadow[1]].mtx, 0.0f, 180.0f, 0.0f);
+        effect->unk0C = ModelRead3(0x620007, 0x189D);
         Hu3DModelScaleSet(effect->unk0C, 0.75f, 0.75f, 0.75f);
-        func_8001C954_main(effect->unk0C);
+        Hu3DModelVtxBufferCopy(effect->unk0C);
         effect->unk0E = 0;
         effect->curModel = 0;
         effect->unk12 = 0;
@@ -3042,9 +3042,9 @@ void func_8010CB34_stardust_battle(void) {
 }
 
 extern s32 D_80113EC4_stardust_battle[];
-void func_8001CAA4_main(s16, s16, f32);
-void func_8008A070_main(f32 *);
-void func_80017D24_main(f32 *, f32, f32, f32);
+void Hu3DModelVtxBlend(s16, s16, f32);
+void HuMtxIdentF(f32 *);
+void Hu3DMtxRotApply(f32 *, f32, f32, f32);
 s32 func_8010F890_stardust_battle(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color);
 s32 func_8010FCBC_stardust_battle(Vec *, Vec *, f32, s16);
 
@@ -3072,12 +3072,12 @@ void func_8010CE5C_stardust_battle(omObjData *obj) {
         if (p->active == 0) {
             continue;
         }
-        if (func_80049F98_main() + D_800D6A90_main != 0) {
+        if (omPauseChk() + D_800D6A90_main != 0) {
             if (p->unk18 != 0) {
-                func_8001CAA4_main(p->unk0C, list->unk06, p->unk68);
+                Hu3DModelVtxBlend(p->unk0C, list->unk06, p->unk68);
             }
             if (p->state == 3) {
-                func_8001C258_main(p->model[p->curModel], 4, 0);
+                Hu3DModelAttrChange(p->model[p->curModel], 4, 0);
             }
             continue;
         }
@@ -3129,7 +3129,7 @@ void func_8010CE5C_stardust_battle(omObjData *obj) {
                 break;
             case 2:
                 if (p->timer >= 30) {
-                    func_8001C258_main(p->model[1], 4, 0);
+                    Hu3DModelAttrChange(p->model[1], 4, 0);
                     p->curModel = 1;
                     p->unk18 = 0;
                     p->state = 3;
@@ -3149,10 +3149,10 @@ void func_8010CE5C_stardust_battle(omObjData *obj) {
                 }
                 if (p->timer >= 15.0f) {
                     if (p->timer & 1) {
-                        func_8001C258_main(p->model[0], 4, 0);
+                        Hu3DModelAttrChange(p->model[0], 4, 0);
                         p->curModel = 0;
                     } else {
-                        func_8001C258_main(p->model[1], 4, 0);
+                        Hu3DModelAttrChange(p->model[1], 4, 0);
                         p->curModel = 1;
                     }
                 }
@@ -3160,9 +3160,9 @@ void func_8010CE5C_stardust_battle(omObjData *obj) {
             case 3:
                 if (p->timer >= 60.0f) {
                     if (p->timer & 1) {
-                        func_8001C258_main(p->model[p->curModel], 4, 4);
+                        Hu3DModelAttrChange(p->model[p->curModel], 4, 4);
                     } else {
-                        func_8001C258_main(p->model[p->curModel], 4, 0);
+                        Hu3DModelAttrChange(p->model[p->curModel], 4, 0);
                     }
                     if (p->timer >= 90.0f) {
                         func_8010DF70_stardust_battle(i);
@@ -3192,49 +3192,49 @@ void func_8010CE5C_stardust_battle(omObjData *obj) {
         if (done) {
             continue;
         }
-        func_8001C258_main(p->model[p->curModel ^ 1], 4, 4);
-        func_8001C258_main(p->shadow[p->curModel ^ 1], 4, 4);
+        Hu3DModelAttrChange(p->model[p->curModel ^ 1], 4, 4);
+        Hu3DModelAttrChange(p->shadow[p->curModel ^ 1], 4, 4);
         Hu3DModelPosSet(p->model[p->curModel], p->pos.x, p->pos.y, p->pos.z);
         Hu3DModelRotSet(p->model[p->curModel], p->vel.x, p->vel.y, p->vel.z);
         if (mode != 2 || p->pos.y <= -50.0 || p->pos.x * p->pos.x + p->pos.z * p->pos.z > 275625.0) {
-            func_8001C258_main(p->shadow[p->curModel], 4, 4);
+            Hu3DModelAttrChange(p->shadow[p->curModel], 4, 4);
         } else {
-            func_8001C258_main(p->shadow[p->curModel], 4, 0);
+            Hu3DModelAttrChange(p->shadow[p->curModel], 4, 0);
             Hu3DModelPosSet(p->shadow[p->curModel], p->pos.x, -p->pos.y, p->pos.z);
             Hu3DModelRotSet(p->shadow[p->curModel], p->vel.x, p->vel.y, p->vel.z);
         }
         if (p->unk18 != 0) {
-            func_8001C258_main(p->unk0C, 4, 0);
+            Hu3DModelAttrChange(p->unk0C, 4, 0);
             Hu3DModelPosSet(p->unk0C, p->pos.x, p->pos.y + 34.99999940395355224609375, p->pos.z);
             p->unk78 += 20.0f;
             if (p->unk78 >= 360.0f) {
                 p->unk74 -= 360.0f;
             }
             Hu3DModelRotSet(p->unk0C, p->unk70 + 180.0f, p->unk74, 0.0f);
-            func_8008A070_main(HmfModelData[p->unk0C].mtx);
-            func_80017D24_main(HmfModelData[p->unk0C].mtx, 0.0f, p->unk78, 0.0f);
+            HuMtxIdentF(HmfModelData[p->unk0C].mtx);
+            Hu3DMtxRotApply(HmfModelData[p->unk0C].mtx, 0.0f, p->unk78, 0.0f);
             if (p->unk68 > 1.0f) {
                 p->unk68 = 1.0f;
             } else if (p->unk68 < 0.0f) {
                 p->unk68 = 0.0f;
             }
             if (p->unk68 != p->unk6C) {
-                func_8001CAA4_main(p->unk0C, list->unk06, p->unk68);
+                Hu3DModelVtxBlend(p->unk0C, list->unk06, p->unk68);
             }
             p->unk6C = p->unk68;
         } else {
-            func_8001C258_main(p->unk0C, 4, 4);
+            Hu3DModelAttrChange(p->unk0C, 4, 4);
         }
         if (mode != 1 && p->pos.x * p->pos.x + p->pos.z * p->pos.z < 275625.0) {
             scale = 1.0 - p->pos.y * 0.001;
             if (scale < 0.2f) {
                 scale = 0.2f;
             }
-            func_8001C258_main(p->unk0A, 4, 0);
+            Hu3DModelAttrChange(p->unk0A, 4, 0);
             Hu3DModelPosSet(p->unk0A, p->pos.x, 0.0f, p->pos.z);
             Hu3DModelScaleSet(p->unk0A, scale * 0.8f, 1.0f, scale * 0.8f);
         } else {
-            func_8001C258_main(p->unk0A, 4, 4);
+            Hu3DModelAttrChange(p->unk0A, 4, 4);
         }
         if (p->pos.y < -1000.0) {
             func_8010DF70_stardust_battle(i);
@@ -3261,8 +3261,8 @@ s16 func_8010DADC_stardust_battle(Vec *pos, Vec *target, f32 speed) {
             continue;
         }
         p->active = 1;
-        func_8001C258_main(p->model[0], 4, 0);
-        func_8001C258_main(p->unk0C, 4, 0);
+        Hu3DModelAttrChange(p->model[0], 4, 0);
+        Hu3DModelAttrChange(p->unk0C, 4, 0);
         p->state = 0;
         p->timer = 0;
         p->unk18 = 1;
@@ -3303,14 +3303,14 @@ s16 func_8010DADC_stardust_battle(Vec *pos, Vec *target, f32 speed) {
         Hu3DModelPosSet(p->model[0], p->pos.x, p->pos.y, p->pos.z);
         Hu3DModelPosSet(p->shadow[0], p->pos.x, -p->pos.y, p->pos.z);
         Hu3DModelPosSet(p->unk0A, p->pos.x, 0.0f, p->pos.z);
-        func_8008A070_main(HmfModelData[p->model[0]].mtx);
-        func_8008A070_main(HmfModelData[p->model[1]].mtx);
+        HuMtxIdentF(HmfModelData[p->model[0]].mtx);
+        HuMtxIdentF(HmfModelData[p->model[1]].mtx);
         Hu3DModelPosSet(p->unk0C, p->pos.x, p->pos.y + 34.99999940395355224609375, p->pos.z);
         Hu3DModelScaleSet(p->unk0C, 0.75f, 0.75f, 0.75f);
-        func_8001CAA4_main(p->unk0C, list->unk06, p->unk68);
+        Hu3DModelVtxBlend(p->unk0C, list->unk06, p->unk68);
         Hu3DModelRotSet(p->unk0C, p->unk70 + 180.0f, p->unk74, 0.0f);
-        func_8008A070_main(HmfModelData[p->unk0C].mtx);
-        func_80017D24_main(HmfModelData[p->unk0C].mtx, 0.0f, p->unk78, 0.0f);
+        HuMtxIdentF(HmfModelData[p->unk0C].mtx);
+        Hu3DMtxRotApply(HmfModelData[p->unk0C].mtx, 0.0f, p->unk78, 0.0f);
         return i;
     }
     return -1;
@@ -3333,12 +3333,12 @@ void func_8010DF70_stardust_battle(s16 index) {
         if (e->active != 0) {
             e->active = 0;
             e->pos.x = e->vel.x = e->unk40 = 0.0f;
-            func_8001C258_main(e->model[0], 4, 4);
-            func_8001C258_main(e->model[1], 4, 4);
-            func_8001C258_main(e->model[2], 4, 4);
-            func_8001C258_main(e->model[3], 4, 4);
-            func_8001C258_main(e->model[4], 4, 4);
-            func_8001C258_main(e->model[5], 4, 4);
+            Hu3DModelAttrChange(e->model[0], 4, 4);
+            Hu3DModelAttrChange(e->model[1], 4, 4);
+            Hu3DModelAttrChange(e->model[2], 4, 4);
+            Hu3DModelAttrChange(e->model[3], 4, 4);
+            Hu3DModelAttrChange(e->model[4], 4, 4);
+            Hu3DModelAttrChange(e->model[5], 4, 4);
         }
     }
 }
@@ -3397,7 +3397,7 @@ s16 func_8010E03C_stardust_battle(omObjData *obj) {
         effect = &list->entries[D_80114A40_stardust_battle[0].index];
     }
     if (effect->active != 0) {
-        func_8001C258_main(effect->model[effect->curModel], 4, 0);
+        Hu3DModelAttrChange(effect->model[effect->curModel], 4, 0);
         effect->unk58.x = effect->pos.x;
         effect->unk58.y = effect->pos.y;
         effect->unk58.z = effect->pos.z;
@@ -3429,7 +3429,7 @@ void func_8010E35C_stardust_battle(s16 index) {
                 effect->state = 5;
                 effect->timer = 0;
                 guMtxIdentF((void *)HmfModelData[effect->model[effect->curModel]].mtx);
-                func_8004ACE0_main(0xAF, 0);
+                CharFXPlayPlayer(0xAF, 0);
                 effect->spin.x = sindf(effect->vel.y) * 31.9999992847442627;
                 effect->spin.z = cosdf(effect->vel.y) * 31.9999992847442627;
                 effect->spin.y = 10.0f;
@@ -3668,7 +3668,7 @@ void func_8010ED7C_stardust_battle(void) {
         new_var2 = list;
         for (e = list->entries, new_var = 0; new_var < new_var2->count; new_var++, e++) {
             if (e->active != 0) {
-                Hu3DModelScaleSet(func_8000D550_main(D_80114B54_stardust_battle, e->pos.x, e->pos.y, e->pos.z), 2.0f, 2.0f, 2.0f);
+                Hu3DModelScaleSet(HuParticleBurstStart(D_80114B54_stardust_battle, e->pos.x, e->pos.y, e->pos.z), 2.0f, 2.0f, 2.0f);
                 func_8010DF70_stardust_battle(new_var);
             }
         }
@@ -3680,7 +3680,7 @@ s32 func_8010EE38_stardust_battle(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s1 = func_80055810_main(temp_v0);
+    temp_s1 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s1 & 0xFFFF;
 }
@@ -3710,15 +3710,15 @@ void func_8010EE7C_stardust_battle(void) {
         group = HuSprGrpCreate(8, 0);
         work->group = group;
         for (j = 0; j < 8; j++) {
-            func_80054904_main(group, j, D_80113CE0_stardust_battle[j], D_80113CF0_stardust_battle[i]);
-            func_80055024_main(group, j, D_80114B30_stardust_battle->sprites[i], 0);
-            func_80054FF8_main(group, j, 0);
+            HuSprPosSet(group, j, D_80113CE0_stardust_battle[j], D_80113CF0_stardust_battle[i]);
+            HuSprResSet(group, j, D_80114B30_stardust_battle->sprites[i], 0);
+            HuSprImageSet(group, j, 0);
             HuSprAttrSet(group, j, 0x1000);
-            func_800550F4_main(group, j, 0);
+            HuSprAnmModeSet(group, j, 0);
         }
         HuSprAttrSet(group, 0, 0x8000);
-        func_80054FF8_main(group, 2, 10);
-        func_80054FF8_main(group, 5, 11);
+        HuSprImageSet(group, 2, 10);
+        HuSprImageSet(group, 5, 11);
     }
     func_8010F400_stardust_battle(0, D_80114AB0_stardust_battle);
     if (D_80114AC0_stardust_battle != 0) {
@@ -3754,14 +3754,14 @@ void func_8010F0E8_stardust_battle(omObjData *obj) {
                     scale = work->unk_10;
                     center = work->unk_08 + D_80113CE0_stardust_battle[3] + 6;
                     for (j = 0; j < 8; j++) {
-                        func_80054904_main(group, j, work->unk_08 + (center + (D_80113CE0_stardust_battle[j] - center) * scale), work->unk_0A + D_80113CF0_stardust_battle[i]);
+                        HuSprPosSet(group, j, work->unk_08 + (center + (D_80113CE0_stardust_battle[j] - center) * scale), work->unk_0A + D_80113CF0_stardust_battle[i]);
                         HuSprScaleSet(group, j, scale, scale);
                     }
                     break;
                 case 2:
                     work->unk_08 -= 3;
                     for (j = 0; j < 8; j++) {
-                        func_80054904_main(group, j, work->unk_08 + D_80113CE0_stardust_battle[j], work->unk_0A + D_80113CF0_stardust_battle[i]);
+                        HuSprPosSet(group, j, work->unk_08 + D_80113CE0_stardust_battle[j], work->unk_0A + D_80113CF0_stardust_battle[i]);
                     }
                     if (work->unk_08 < -74) {
                         work->unk_04 = 0;
@@ -3772,7 +3772,7 @@ void func_8010F0E8_stardust_battle(omObjData *obj) {
                 if (digits[j] >= 10) {
                     digits[j] = 9;
                 }
-                func_80054FF8_main(group, D_80113ED8_stardust_battle[j], digits[j]);
+                HuSprImageSet(group, D_80113ED8_stardust_battle[j], digits[j]);
             }
             work->unk_06++;
         }
@@ -3830,7 +3830,7 @@ void func_8010F5E0_stardust_battle(void) {
 
     sprite = func_8010EE38_stardust_battle(11);
     D_80114B30_stardust_battle->sprite = sprite;
-    spr = func_80055194_main(sprite);
+    spr = HuSprResGet(sprite);
     D_80114B48_stardust_battle = omAddObj(30, 0, 0, -1, func_8010F73C_stardust_battle);
     D_80114B4C_stardust_battle = spark = HuMemAllocTag(0xD0, 31000);
     for (i = 0; i < 4; i++, spark++) {
@@ -3845,7 +3845,7 @@ void func_8010F5E0_stardust_battle(void) {
         spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
         spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
-        func_8001C258_main(spark->model, 4, 4);
+        Hu3DModelAttrChange(spark->model, 4, 4);
         hmf = &HmfModelData[spark->model];
         hmf->unk40 = 0.0f;
     }
@@ -3857,7 +3857,7 @@ void func_8010F73C_stardust_battle(omObjData *obj) {
     HmfModel *hmf;
     s32 i;
 
-    spr = func_80055194_main(D_80114B30_stardust_battle->sprite);
+    spr = HuSprResGet(D_80114B30_stardust_battle->sprite);
     spark = D_80114B4C_stardust_battle;
     for (i = 0; i < 4; i++, spark++) {
         if (spark->active == 0) {
@@ -3892,7 +3892,7 @@ s32 func_8010F890_stardust_battle(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGB
     HmfModel *model;
     s32 i;
 
-    spr = func_80055194_main(D_80114B30_stardust_battle->sprite);
+    spr = HuSprResGet(D_80114B30_stardust_battle->sprite);
     for (i = 0, spark = D_80114B4C_stardust_battle; i < 4; i++, spark++) {
         if (spark->active != 0) {
             continue;
@@ -3924,7 +3924,7 @@ s32 func_8010F890_stardust_battle(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGB
         spark->speed = speed;
         spark->frame = 0.0f;
         func_8011376C_stardust_battle(spark->model, spr, 0, &spark->color);
-        func_8001C258_main(spark->model, 4, 0);
+        Hu3DModelAttrChange(spark->model, 4, 0);
         model->unk40 = 0.0f;
         model->pos.x = spark->pos.x;
         model->pos.y = spark->pos.y;
@@ -3953,8 +3953,8 @@ void func_8010FA60_stardust_battle(void) {
         if (i >= obj->work[type + 1]) {
             type++;
         }
-        obj->model[i] = func_8000B0A0_main(D_80113EF0_stardust_battle[type], D_80113EFC_stardust_battle[i / 16] | 0x99);
-        func_8001C258_main(obj->model[i], 4, 4);
+        obj->model[i] = ModelRead(D_80113EF0_stardust_battle[type], D_80113EFC_stardust_battle[i / 16] | 0x99);
+        Hu3DModelAttrChange(obj->model[i], 4, 4);
         model = &HmfModelData[obj->model[i]];
         model->unk40 = 0.0f;
         model->unk44 = 0.0f;
@@ -3973,7 +3973,7 @@ void func_8010FBCC_stardust_battle(omObjData *obj) {
 
         if (!(model->unk18 & 4)) {
             if (D_800CCF58_main[model->unk02].unk02 <= model->unk40) {
-                func_8001C258_main(obj->model[i], 4, 4);
+                Hu3DModelAttrChange(obj->model[i], 4, 4);
                 model->unk40 = 0;
                 model->unk44 = 0;
                 if (model->hmf->unk98 != NULL) {
@@ -3993,7 +3993,7 @@ s32 func_8010FCBC_stardust_battle(Vec *pos, Vec *rot, f32 scale, s16 index) {
     for (i = obj->work[index]; i < max && i < obj->work[index + 1]; i++) {
         model = &HmfModelData[obj->model[i]];
         if (model->unk18 & 4) {
-            func_8001C258_main(obj->model[i], 4, 0);
+            Hu3DModelAttrChange(obj->model[i], 4, 0);
             if (pos != NULL) {
                 model->pos.x = pos->x;
                 model->pos.y = pos->y;
@@ -4068,7 +4068,7 @@ void func_8010FE74_stardust_battle(s32 arg0) {
     }
     for (i = 0; i < 16; i++, ray++) {
         ray->model = func_801122D0_stardust_battle();
-        func_8001C258_main(ray->model, 4, 4);
+        Hu3DModelAttrChange(ray->model, 4, 4);
         Hu3DModelScaleSet(ray->model, (f32)(u8)(rand8() % 100) * 0.01 * 1.5 + 1.0 - 0.5, 1.0f, 1.0f);
         ray->unk04 = (u8)(rand8() % 180);
         ray->unk06 = (u8)(rand8() % 180);
@@ -4080,18 +4080,18 @@ void func_8010FE74_stardust_battle(s32 arg0) {
         ray->rot.z = angle[i] + ((f32)(u8)(rand8() % 100) * 0.01 * 10.0 - 5.0);
         ray->unk1C.x = ray->unk1C.y = ray->unk1C.z = 0.0f;
     }
-    obj->model[0] = func_8000B0A0_main(0x620009, 0x1839);
-    func_8001C258_main(obj->model[0], 4, 4);
+    obj->model[0] = ModelRead(0x620009, 0x1839);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->scale.x = obj->scale.y = obj->scale.z = 10.0f;
     D_80114B30_stardust_battle->unk04 = func_8010EE38_stardust_battle(0x62000B);
     group = HuSprGrpCreate(1, 0);
     obj->work[3] = group;
-    func_80055024_main(group, 0, D_80114B30_stardust_battle->unk04, 0);
-    func_800550F4_main(group, 0, 0);
-    func_80054FF8_main(group, 0, 0);
-    func_80054904_main(group, 0, 160, 120);
+    HuSprResSet(group, 0, D_80114B30_stardust_battle->unk04, 0);
+    HuSprAnmModeSet(group, 0, 0);
+    HuSprImageSet(group, 0, 0);
+    HuSprPosSet(group, 0, 160, 120);
     HuSprScaleSet(group, 0, 4.0f, 4.0f);
-    func_80055484_main(group, 0, 0xFF, 0xFF, 0xFF, 0);
+    HuSprColorAlphaSet(group, 0, 0xFF, 0xFF, 0xFF, 0);
     HuSprAttrSet(group, 0, 0x20009800);
     HuSprPriSet(group, 0, 0xFFFF);
 }
@@ -4119,7 +4119,7 @@ void func_80110364_stardust_battle(omObjData *obj) {
         ray->unk1C.x = sindf(ray->unk04) * ray->unk14 + ray->rot.x;
         ray->unk1C.y = sindf(ray->unk04) * ray->unk18 + ray->rot.y;
         ray->unk1C.z = ray->rot.z;
-        func_8001C258_main(ray->model, 4, 0);
+        Hu3DModelAttrChange(ray->model, 4, 0);
         Hu3DModelPosSet(ray->model, obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelRotSet(ray->model, ray->unk1C.x, ray->unk1C.y, ray->unk1C.z);
     }
@@ -4129,7 +4129,7 @@ void func_80110364_stardust_battle(omObjData *obj) {
                 obj->work[0]++;
                 obj->work[1] = 0;
                 obj->work[2] = 0;
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
                 obj->scale.x = obj->scale.y = obj->scale.z = 0.1f;
             }
             break;
@@ -4150,10 +4150,10 @@ void func_80110364_stardust_battle(omObjData *obj) {
 
         alpha = obj->work[2];
         HuSprAttrReset(obj->work[3], 0, 0x8000);
-        func_80055484_main(obj->work[3], 0, 0xFF, 0xFF, 0xFF, rate * 255.0f);
+        HuSprColorAlphaSet(obj->work[3], 0, 0xFF, 0xFF, 0xFF, rate * 255.0f);
         alpha += 10;
         if (alpha >= 255) {
-            func_80055484_main(obj->work[3], 0, 0xFF, 0xFF, 0xFF, 0x100);
+            HuSprColorAlphaSet(obj->work[3], 0, 0xFF, 0xFF, 0xFF, 0x100);
             obj->work[2] = 1;
         } else {
             obj->work[2] = alpha;
@@ -4649,14 +4649,14 @@ extern void *D_800D04B4_main;
 extern s16 D_800CD1B0_main;
 extern f32 D_800D5A00_main[][4][4];
 extern s16 D_800D138A_main;
-void func_8002DFF8_main(HmfData *, f32, D_800CCF58_main_Struct *, s32);
-void func_8002EAC0_main(HmfData *, f32, f32);
-void func_80016C2C_main(HmfData *, s16, s16);
+void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
+void Hu3DMotionBlendExec(HmfData *, f32, f32);
+void Hu3DNodeMtxWalk(HmfData *, s16, s16);
 
 void func_80112040_stardust_battle(s16 index, char *name, Mtx *mtx) {
     HmfModel *model = &HmfModelData[index];
     HmfData *hmf = model->hmf;
-    s16 part = func_8002C834_main(hmf, name);
+    s16 part = Hu3DObjIndexGet(hmf, name);
     D_800CCF58_main_Struct *s = &D_800CCF58_main[HmfModelData[index].unk02];
     s16 buf[4];
 
@@ -4677,34 +4677,34 @@ void func_80112040_stardust_battle(s16 index, char *name, Mtx *mtx) {
         hmf->unk90 = NULL;
     }
     guMtxIdentF(D_800D5A00_main[0]);
-    func_8002DFF8_main(hmf, model->unk40, s, 1);
+    Hu3DMotionExec(hmf, model->unk40, s, 1);
     if (hmf->unk90 != NULL) {
-        func_8002EAC0_main(hmf, hmf->unkA4, hmf->unkA8);
+        Hu3DMotionBlendExec(hmf, hmf->unkA4, hmf->unkA8);
     }
     if (hmf->unk94 != NULL) {
-        func_8002DFF8_main(hmf, hmf->unkAC, (D_800CCF58_main_Struct *)hmf->unk94, 0);
+        Hu3DMotionExec(hmf, hmf->unkAC, (D_800CCF58_main_Struct *)hmf->unk94, 0);
     }
     D_800D138A_main = 0;
-    func_80016C2C_main(hmf, 0, part);
+    Hu3DNodeMtxWalk(hmf, 0, part);
     if (D_800CD1B0_main >= 2) {
         osSyncPrintf("Mtx Made Over\n");
     }
 }
 
-void func_80017CD0_main(f32 *, f32, f32, f32);
-void func_80018044_main(f32 *, f32 *, f32 *);
+void Hu3DMtxScaleApply(f32 *, f32, f32, f32);
+void Hu3DMtxCat(f32 *, f32 *, f32 *);
 
 void func_80112220_stardust_battle(omObjData *obj, char *part, f32 *out) {
     StardustUnk *work = obj->data;
     f32 mtx[16];
     f32 base[16];
 
-    func_8008A070_main(mtx);
-    func_80017C10_main((Mtx *)mtx, obj->trans.x, obj->trans.y, obj->trans.z);
-    func_80017D24_main(mtx, 0.0f, work->unk_3C, 0.0f);
-    func_80017CD0_main(mtx, obj->scale.x, obj->scale.y, obj->scale.z);
+    HuMtxIdentF(mtx);
+    Hu3DMtxTransApply((Mtx *)mtx, obj->trans.x, obj->trans.y, obj->trans.z);
+    Hu3DMtxRotApply(mtx, 0.0f, work->unk_3C, 0.0f);
+    Hu3DMtxScaleApply(mtx, obj->scale.x, obj->scale.y, obj->scale.z);
     func_80112040_stardust_battle(obj->model[0], part, (Mtx *)base);
-    func_80018044_main(base, mtx, out);
+    Hu3DMtxCat(base, mtx, out);
 }
 
 extern Vtx_t D_80114060_stardust_battle[];
@@ -4729,7 +4729,7 @@ s32 func_801122D0_stardust_battle(void) {
     s32 j;
 
     top = gfx = HuMemAlloc(0x10000);
-    model = func_8001A894_main(0x1CC1, top, 4);
+    model = Hu3DDisplayListModelCreate(0x1CC1, top, 4);
     hmf = HmfModelData[model].hmf;
     hmf->unk60->unk50 |= 0x01010000;
     HuMemFree(hmf->unk3C);
@@ -4827,7 +4827,7 @@ s32 func_80112980_stardust_battle(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     s32 var_s1;
 
     temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = func_8001A894_main(0x1CC1, temp_v0_0, 4);
+    temp_v0 = Hu3DDisplayListModelCreate(0x1CC1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
@@ -4931,7 +4931,7 @@ s32 func_80113568_stardust_battle(HuSprite_Unk84_Struct *arg0, u16 modelId, RGBA
     s32 id;
     s32 i;
 
-    id = func_8001A894_main(model->unk18, NULL, 4);
+    id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
     dst = HmfModelData[id].hmf;
     dst->unk60->unk50 = src->unk60->unk50;
     HuMemFree(dst->unk3C);

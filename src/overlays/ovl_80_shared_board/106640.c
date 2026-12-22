@@ -9,14 +9,14 @@
 extern UnkBoard8 *mbSprSetHead;
 extern u16 mbSprSetNum;
 
-void func_800F2A20_shared_board(void) {
+void MBSprSetInit(void) {
     mbSprSetHead = NULL;
     mbSprSetNum = 0;
 }
 
-void func_800F2A34_shared_board(void) {
+void MBSprSetCloseAll(void) {
     while (mbSprSetHead != NULL) {
-        func_800F2CA4_shared_board(mbSprSetHead);
+        MBSprSetKill(mbSprSetHead);
     }
 }
 
@@ -66,7 +66,7 @@ static UnkBoard8 *sMBSprSetAlloc(s16 amount) {
     return temp_v0;
 }
 
-UnkBoard8 *func_800F2C48_shared_board(s16 amount, s16 arg1) {
+UnkBoard8 *MBSprSetCreate(s16 amount, s16 arg1) {
     UnkBoard8 *temp_v0;
 
     temp_v0 = sMBSprSetAlloc(amount);
@@ -77,7 +77,7 @@ UnkBoard8 *func_800F2C48_shared_board(s16 amount, s16 arg1) {
 }
 
 // Unlink a set and free its sprites, group and memory.
-void func_800F2CA4_shared_board(UnkBoard8* set) {
+void MBSprSetKill(UnkBoard8* set) {
     s16 model;
     s32 i;
 
@@ -113,7 +113,7 @@ void func_800F2CA4_shared_board(UnkBoard8* set) {
 void MBSprSetPosSet(UnkBoard8* set, s16 member, s16 x, s16 y) {
     set->xPositions[member] = x;
     set->yPositions[member] = y;
-    func_80054904_main(set->spriteGroup, member, x, y);
+    HuSprPosSet(set->spriteGroup, member, x, y);
 }
 
 //unused

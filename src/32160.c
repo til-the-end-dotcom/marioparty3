@@ -3,10 +3,10 @@
 
 // Model textures and texture animation. (The minigame info table in the middle of the file is separate.)
 // Four tables:
-// - D_800D1FCC_main: 128 textures, loaded from the "BMP1" chunks of a model file and shared by name,
-// - D_800CD2F8_main: 128 palettes, from the "PAL1" chunks,
-// - D_800D408C_main: 32 animation data sets (images plus banks of timed frames),
-// - D_800D1714_main: 128 animation players. A model texture whose slot number has no 0x80 bit shows
+// - HuTexTbl: 128 textures, loaded from the "BMP1" chunks of a model file and shared by name,
+// - HuPalTbl: 128 palettes, from the "PAL1" chunks,
+// - HuAnimDataTbl: 32 animation data sets (images plus banks of timed frames),
+// - HmfAnimTbl: 128 animation players. A model texture whose slot number has no 0x80 bit shows
 //   the current frame of that player instead of its own image.
 // Player fields: unk0 data set (-1 = free), unk2 frame, unk4 bank, unk6 time and unkB speed (both in
 // sixteenths of a frame), unkA flags (1 = paused, 2 = no looping, 4 = set from a motion, not ticked).
@@ -59,8 +59,8 @@ typedef struct UnkStruct_800D408C {
     /* 0x14 */ void *unk14;
 } UnkStruct_800D408C; // size: 0x18
 
-extern UnkStruct_800D1714 *D_800D1714_main;
-extern UnkStruct_800D408C *D_800D408C_main;
+extern UnkStruct_800D1714 *HmfAnimTbl;
+extern UnkStruct_800D408C *HuAnimDataTbl;
 
 typedef struct {
     /* 0x00 */ char unk00[0x1C];
@@ -73,7 +73,7 @@ typedef struct {
     /* 0x28 */ u16 *unk28;
 } UnkStruct_800CD2F8;
 
-extern UnkStruct_800CD2F8 *D_800CD2F8_main;
+extern UnkStruct_800CD2F8 *HuPalTbl;
 
 typedef struct {
     /* 0x00 */ char unk00[0x1C];
@@ -90,31 +90,31 @@ typedef struct {
     /* 0x30 */ UnkStruct_800CD2F8 *unk30;
 } UnkStruct_800D1FCC;
 
-extern UnkStruct_800D1FCC *D_800D1FCC_main;
+extern UnkStruct_800D1FCC *HuTexTbl;
 
-extern HmfData_Unk84_Entry2 D_800A1190_main;
+extern HmfData_Unk84_Entry2 HuTexDefault;
 extern u8 D_800CCF85_main;
-s32 func_80011460_main(char *arg0);
-void func_8003235C_main(void);
-s32 func_80011334_main(char *arg0, char *arg1, s16 arg2);
-void func_80032950_main(void);
+s32 HmfStringHash(char *arg0);
+void HuTexAnimInit(void);
+s32 HmfStringGet(char *arg0, char *arg1, s16 arg2);
+void HuAnimDataInit(void);
 
-UnkStruct_800D1FCC *func_80031A60_main(s32 arg0, char *name);
+UnkStruct_800D1FCC *HuTexSearch(s32 arg0, char *name);
 
 // Allocate the texture and palette tables and set up the animation tables.
-void func_80031560_main(void) {
+void HuTexInit(void) {
     s16 i;
 
-    D_800D1FCC_main = HuMemAlloc(0x1A00);
-    D_800CD2F8_main = HuMemAlloc(0x1600);
+    HuTexTbl = HuMemAlloc(0x1A00);
+    HuPalTbl = HuMemAlloc(0x1600);
     for (i = 0; i < 128; i++) {
-        D_800D1FCC_main[i].unk22 = 0;
+        HuTexTbl[i].unk22 = 0;
     }
     for (i = 0; i < 128; i++) {
-        D_800CD2F8_main[i].unk20 = 0;
+        HuPalTbl[i].unk20 = 0;
     }
     D_800CCF85_main = 0;
-    func_8003235C_main();
+    HuTexAnimInit();
 }
 
 typedef struct {
@@ -123,36 +123,36 @@ typedef struct {
     /* 0x34 */ u8 *unk34;
 } UnkTexLoad32160;
 
-u8 *func_80010A38_main(s32, void *, void *);
-u8 *func_80010AC8_main(void *);
-void func_80031B30_main(u8 *chunk, UnkTexLoad32160 *load, UnkStruct_800D1FCC *entry);
-void func_80031DF4_main(UnkTexLoad32160 *load);
-void func_80019C00_main(void *data);
+u8 *HmfChunkFind(s32, void *, void *);
+u8 *HmfChunkNext(void *);
+void HuTexSetup(u8 *chunk, UnkTexLoad32160 *load, UnkStruct_800D1FCC *entry);
+void HuTexLoadPal(UnkTexLoad32160 *load);
+void HuMemDelayedFree(void *data);
 
 // Register every "BMP1" chunk of a model file (after its palettes). A texture with the same name and id
 // is shared, and is only converted again if D_800CCF85_main bit 2 is set.
-void func_80031630_main(UnkTexLoad32160 *file) {
+void HuTexLoadBmp(UnkTexLoad32160 *file) {
     char name[32];
     u8 *chunk;
     s16 id;
     s16 i;
     UnkStruct_800D1FCC *tex;
 
-    func_80031DF4_main(file);
-    for (chunk = file->unk34; chunk < file->unk30; chunk = func_80010AC8_main(chunk + 4)) {
-        chunk = func_80010A38_main(0x424D5031, chunk, file->unk30);
+    HuTexLoadPal(file);
+    for (chunk = file->unk34; chunk < file->unk30; chunk = HmfChunkNext(chunk + 4)) {
+        chunk = HmfChunkFind(0x424D5031, chunk, file->unk30);
         if (chunk == NULL) {
             break;
         }
-        id = func_80011334_main((char *)file, name, (chunk[8] << 8) + chunk[9]);
+        id = HmfStringGet((char *)file, name, (chunk[8] << 8) + chunk[9]);
         for (i = 0; i < 128; i++) {
-            if ((u16)D_800D1FCC_main[i].unk22 == id && strcmp(D_800D1FCC_main[i].unk00, name) == 0) {
+            if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
                 break;
             }
         }
         if (i == 128) {
             for (i = 0; i < 128; i++) {
-                if ((u16)D_800D1FCC_main[i].unk22 == 0) {
+                if ((u16)HuTexTbl[i].unk22 == 0) {
                     break;
                 }
             }
@@ -160,24 +160,24 @@ void func_80031630_main(UnkTexLoad32160 *file) {
                 osSyncPrintf("TEXTURE OVER!\n");
                 return;
             }
-            tex = &D_800D1FCC_main[i];
+            tex = &HuTexTbl[i];
             tex->unk22 = id;
             strcpy(tex->unk00, name);
             tex->unk2C = file;
-            func_80031B30_main(chunk, file, tex);
+            HuTexSetup(chunk, file, tex);
         } else {
-            tex = &D_800D1FCC_main[i];
+            tex = &HuTexTbl[i];
             if (D_800CCF85_main & 2) {
-                func_80019C00_main(tex->unk28);
+                HuMemDelayedFree(tex->unk28);
                 tex->unk2C = file;
-                func_80031B30_main(chunk, file, tex);
+                HuTexSetup(chunk, file, tex);
             }
         }
     }
 }
 
 // Free the textures (and their palettes) of a model that no other loaded model refers to.
-void func_8003186C_main(HmfData *hmf) {
+void HuTexRelease(HmfData *hmf) {
     HmfData_Unk84_Entry2 *texEntry;
     HmfData *other;
     s16 i;
@@ -213,50 +213,50 @@ void func_8003186C_main(HmfData *hmf) {
             texEntry->unk_22 = 0;
             texEntry->unk_2C = 0;
             if (texEntry->unk_1C == 2) {
-                func_80032194_main((UnkStruct_800CD2F8 *)texEntry->unk_30);
+                HuPalFree((UnkStruct_800CD2F8 *)texEntry->unk_30);
             }
-            func_80019C00_main(texEntry->unk_28);
+            HuMemDelayedFree(texEntry->unk_28);
         }
     }
 }
 
-UnkStruct_800D1FCC *func_80031A60_main(s32 arg0, char *name);
+UnkStruct_800D1FCC *HuTexSearch(s32 arg0, char *name);
 
 // Find the texture with name number nameNum of a file.
-UnkStruct_800D1FCC *func_80031A08_main(s32 file, s16 nameNum) {
+UnkStruct_800D1FCC *HuTexSearchByNum(s32 file, s16 nameNum) {
     char name[0x20];
 
-    func_80011334_main((char *)file, name, nameNum);
-    return func_80031A60_main(file, name);
+    HmfStringGet((char *)file, name, nameNum);
+    return HuTexSearch(file, name);
 }
 
 // Find a texture by name.
-void func_80031A44_main(s32 file, char *name) {
-    func_80031A60_main(file, name);
+void HuTexSearchByName(s32 file, char *name) {
+    HuTexSearch(file, name);
 }
 
 // Return the loaded texture with this name, or NULL.
-UnkStruct_800D1FCC *func_80031A60_main(s32 file, char *name) {
+UnkStruct_800D1FCC *HuTexSearch(s32 file, char *name) {
     u16 id;
     u16 i;
 
-    id = func_80011460_main(name);
+    id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
-        if ((u16)D_800D1FCC_main[i].unk22 != 0 && (u16)D_800D1FCC_main[i].unk22 == id && strcmp(D_800D1FCC_main[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].unk22 != 0 && (u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
             break;
         }
     }
     if (i == 128) {
         return NULL;
     }
-    return &D_800D1FCC_main[i];
+    return &HuTexTbl[i];
 }
 
-UnkStruct_800CD2F8 *func_80032038_main(char *arg0, s16 arg1);
+UnkStruct_800CD2F8 *HuPalSearch(char *arg0, s16 arg1);
 
 // Fill a texture entry from a "BMP1" chunk: size, format and pixel data. 24 bit images are converted to
 // RGBA16 using only their red byte, so they come out gray. Entry flag 1 marks an image too big for the texture memory to load in one go.
-void func_80031B30_main(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *tex) {
+void HuTexSetup(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *tex) {
     u8 *out;
     s32 size;
     u16 nibblesPerTexel;
@@ -269,7 +269,7 @@ void func_80031B30_main(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *te
     tex->unk26 = (chunk[4] << 8) + chunk[5];
     if (chunk[0] == 0x28) {
         tex->unk1C = 2;
-        tex->unk30 = func_80032038_main((char *)file, (chunk[6] << 8) + chunk[7]);
+        tex->unk30 = HuPalSearch((char *)file, (chunk[6] << 8) + chunk[7]);
         tex->unk20 = (chunk[8] << 8) + chunk[9];
         tex->unk1D = 1;
         if (tex->unk30->unk1E <= 16) {
@@ -343,51 +343,51 @@ void func_80031B30_main(u8 *chunk, UnkTexLoad32160 *file, UnkStruct_800D1FCC *te
     }
 }
 
-u8 *func_80010A38_main(s32, void *, void *);
-u8 *func_80010AC8_main(void *);
-void func_800321B8_main(u8 *p, s32 arg1, UnkStruct_800CD2F8 *out);
-void func_80019C00_main(void *data);
+u8 *HmfChunkFind(s32, void *, void *);
+u8 *HmfChunkNext(void *);
+void HuPalSetup(u8 *p, s32 arg1, UnkStruct_800CD2F8 *out);
+void HuMemDelayedFree(void *data);
 
 // Register every "PAL1" chunk of a model file, counting how often each palette is used.
-void func_80031DF4_main(UnkTexLoad32160 *file) {
+void HuTexLoadPal(UnkTexLoad32160 *file) {
     char name[32];
     u8 *chunk;
     s16 id;
     s16 i;
     UnkStruct_800CD2F8 *pal;
 
-    for (chunk = file->unk34; chunk < file->unk30; chunk = func_80010AC8_main(chunk + 4)) {
-        chunk = func_80010A38_main(0x50414C31, chunk, file->unk30);
+    for (chunk = file->unk34; chunk < file->unk30; chunk = HmfChunkNext(chunk + 4)) {
+        chunk = HmfChunkFind(0x50414C31, chunk, file->unk30);
         if (chunk == NULL) {
             break;
         }
-        id = func_80011334_main((char *)file, name, (chunk[8] << 8) + chunk[9]);
+        id = HmfStringGet((char *)file, name, (chunk[8] << 8) + chunk[9]);
         for (i = 0; i < 128; i++) {
-            if (D_800CD2F8_main[i].unk20 == id && strcmp(D_800CD2F8_main[i].unk00, name) == 0) {
+            if (HuPalTbl[i].unk20 == id && strcmp(HuPalTbl[i].unk00, name) == 0) {
                 break;
             }
         }
         if (i == 128) {
             for (i = 0; i < 128; i++) {
-                if (D_800CD2F8_main[i].unk20 == 0) {
+                if (HuPalTbl[i].unk20 == 0) {
                     break;
                 }
             }
             if (i == 128) {
                 return;
             }
-            pal = &D_800CD2F8_main[i];
+            pal = &HuPalTbl[i];
             pal->unk20 = id;
             strcpy(pal->unk00, name);
             pal->unk24 = (s32)file;
             pal->unk1C = 1;
-            func_800321B8_main(chunk, (s32)file, pal);
+            HuPalSetup(chunk, (s32)file, pal);
         } else {
-            pal = &D_800CD2F8_main[i];
+            pal = &HuPalTbl[i];
             if (D_800CCF85_main & 2) {
-                func_80019C00_main(pal->unk28);
+                HuMemDelayedFree(pal->unk28);
                 pal->unk24 = (s32)file;
-                func_800321B8_main(chunk, (s32)file, pal);
+                HuPalSetup(chunk, (s32)file, pal);
             }
             pal->unk1C++;
         }
@@ -395,45 +395,45 @@ void func_80031DF4_main(UnkTexLoad32160 *file) {
 }
 
 // Return the palette with name number nameNum of a file, or NULL.
-UnkStruct_800CD2F8 *func_80032038_main(char *file, s16 nameNum) {
+UnkStruct_800CD2F8 *HuPalSearch(char *file, s16 nameNum) {
     char name[0x20];
     u16 id;
     u16 i;
 
-    id = func_80011334_main(file, name, nameNum);
+    id = HmfStringGet(file, name, nameNum);
     for (i = 0; i < 128; i++) {
-        if ((u16)D_800CD2F8_main[i].unk20 != 0 && (u16)D_800CD2F8_main[i].unk20 == id && strcmp(D_800CD2F8_main[i].unk00, name) == 0) {
+        if ((u16)HuPalTbl[i].unk20 != 0 && (u16)HuPalTbl[i].unk20 == id && strcmp(HuPalTbl[i].unk00, name) == 0) {
             break;
         }
     }
     if (i == 128) {
         return NULL;
     }
-    return &D_800CD2F8_main[i];
+    return &HuPalTbl[i];
 }
 
-void func_80032194_main(UnkStruct_800CD2F8 *);
+void HuPalFree(UnkStruct_800CD2F8 *);
 
 // Free all palettes that belong to a file.
-void func_80032104_main(s32 file) {
+void HuPalFreeFile(s32 file) {
     s16 i;
 
     for (i = 0; i < 128; i++) {
-        if (D_800CD2F8_main[i].unk20 != 0 && D_800CD2F8_main[i].unk24 == file) {
-            func_80032194_main(&D_800CD2F8_main[i]);
+        if (HuPalTbl[i].unk20 != 0 && HuPalTbl[i].unk24 == file) {
+            HuPalFree(&HuPalTbl[i]);
         }
     }
 }
 
 // Free one palette entry.
-void func_80032194_main(UnkStruct_800CD2F8 *pal) {
+void HuPalFree(UnkStruct_800CD2F8 *pal) {
     pal->unk20 = 0;
     pal->unk24 = 0;
-    func_80019C00_main(pal->unk28);
+    HuMemDelayedFree(pal->unk28);
 }
 
 // Convert a "PAL1" chunk of 32 bit colors to an RGBA16 palette. Alpha below 0x80 becomes transparent.
-void func_800321B8_main(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry) {
+void HuPalSetup(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry) {
     s16 count;
     u16 *pal;
     s16 i;
@@ -449,8 +449,8 @@ void func_800321B8_main(u8 *chunk, s32 file, UnkStruct_800CD2F8 *palEntry) {
     }
 }
 
-// Make every model that uses the given texture use the default entry D_800A1190_main instead.
-void func_800322AC_main(HmfData_Unk84_Entry2 *tex) {
+// Make every model that uses the given texture use the default entry HuTexDefault instead.
+void HuTexReplaceDefault(HmfData_Unk84_Entry2 *tex) {
     HmfData *hmf;
     s16 i;
     s16 j;
@@ -460,7 +460,7 @@ void func_800322AC_main(HmfData_Unk84_Entry2 *tex) {
             hmf = HmfModelData[i].hmf;
             for (j = 0; j < hmf->unk12; j++) {
                 if (hmf->unk84[j].unkC == tex) {
-                    hmf->unk84[j].unkC = &D_800A1190_main;
+                    hmf->unk84[j].unkC = &HuTexDefault;
                 }
             }
         }
@@ -468,17 +468,17 @@ void func_800322AC_main(HmfData_Unk84_Entry2 *tex) {
 }
 
 // Allocate and clear the animation players and the animation data table.
-void func_8003235C_main(void) {
+void HuTexAnimInit(void) {
     s16 i;
 
-    D_800D1714_main = HuMemAlloc(0x600);
+    HmfAnimTbl = HuMemAlloc(0x600);
     for (i = 0; i < 0x80; i++) {
-        D_800D1714_main[i].unk0 = -1;
+        HmfAnimTbl[i].unk0 = -1;
     }
-    func_80032950_main();
+    HuAnimDataInit();
 }
 
-s16 func_800329B4_main(void *);
+s16 HuAnimDataRead(void *);
 
 // Create an animation player from the animation data and attach it to the named texture of one model,
 // or of every model if hmf is -1. Returns the player number, or -1.
@@ -491,9 +491,9 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 arg2, char *name) {
     s16 k;
     UnkStruct_800D1FCC *tex;
 
-    id = func_80011460_main(name);
+    id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
-        if ((u16)D_800D1FCC_main[i].unk22 == id && strcmp(D_800D1FCC_main[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
             break;
         }
     }
@@ -502,20 +502,20 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 arg2, char *name) {
         return -1;
     }
     for (j = 0; j < 128; j++) {
-        if (D_800D1714_main[j].unk0 == -1) {
+        if (HmfAnimTbl[j].unk0 == -1) {
             break;
         }
     }
     if (j == 128) {
         return -1;
     }
-    D_800D1714_main[j].unk0 = func_800329B4_main(data);
-    D_800D1714_main[j].unk4 = bank;
-    D_800D1714_main[j].unk2 = 0;
-    D_800D1714_main[j].unk6 = 0;
-    D_800D1714_main[j].unkB = 0x10;
-    D_800D1714_main[j].unkA = 0;
-    tex = &D_800D1FCC_main[i];
+    HmfAnimTbl[j].unk0 = HuAnimDataRead(data);
+    HmfAnimTbl[j].unk4 = bank;
+    HmfAnimTbl[j].unk2 = 0;
+    HmfAnimTbl[j].unk6 = 0;
+    HmfAnimTbl[j].unkB = 0x10;
+    HmfAnimTbl[j].unkA = 0;
+    tex = &HuTexTbl[i];
     if (hmf != (HmfData *)-1) {
         for (i = 0; i < hmf->unk12; i++) {
             if ((void *)hmf->unk84[i].unkC == tex) {
@@ -537,10 +537,10 @@ s32 HmfAnimCreate(HmfData *hmf, void *data, s32 arg2, char *name) {
     return j;
 }
 
-s16 func_80033F8C_main(void);
+s16 HmfAnimAlloc(void);
 
 // Like HmfAnimCreate, but the new player shares the animation data of the existing player srcPlayer.
-s16 func_80032694_main(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
+s16 HmfAnimLink(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
     s16 i;
     s16 j;
     s16 id;
@@ -548,9 +548,9 @@ s16 func_80032694_main(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
     UnkStruct_800D1FCC *entry;
     UnkStruct_800D1714 *p;
 
-    id = func_80011460_main(name);
+    id = HmfStringHash(name);
     for (i = 0; i < 128; i++) {
-        if ((u16)D_800D1FCC_main[i].unk22 == id && strcmp(D_800D1FCC_main[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
             break;
         }
     }
@@ -558,19 +558,19 @@ s16 func_80032694_main(HmfData *hmf, u16 srcPlayer, s16 bank, char *name) {
         osSyncPrintf("Can't Find TextureName! LinkAnimMAn\n");
         return -1;
     }
-    idx = func_80033F8C_main();
+    idx = HmfAnimAlloc();
     if (idx == -1) {
         return -1;
     }
-    p = &D_800D1714_main[idx];
-    p->unk0 = D_800D1714_main[srcPlayer].unk0;
+    p = &HmfAnimTbl[idx];
+    p->unk0 = HmfAnimTbl[srcPlayer].unk0;
     p->unk4 = bank;
     p->unkA = 0;
     p->unk6 = 0;
     p->unk2 = 0;
     p->unkB = 16;
-    D_800D408C_main[p->unk0].unk08++;
-    entry = &D_800D1FCC_main[i];
+    HuAnimDataTbl[p->unk0].unk08++;
+    entry = &HuTexTbl[i];
     if (hmf != (HmfData *)-1) {
         for (i = 0; i < hmf->unk12; i++) {
             if (hmf->unk84[i].unkC == (HmfData_Unk84_Entry2 *)entry) {
@@ -600,7 +600,7 @@ typedef struct MinigameInfo {
 } MinigameInfo; // sizeof 0x14
 
 // Other files also refer to the fields at 0x04 (D_800A6D44_main) and 0x06 (D_800A6D46_main).
-const MinigameInfo D_800A6D40_main[] = {
+const MinigameInfo minigameInfoTbl[] = {
     { 1, 2, 0x0048, { 0x3200, 0x3201, 0x3202, -1, -1, 0x3203 } },
     { 2, 2, 0x804A, { 0x3204, 0x3205, 0x3206, -1, -1, 0x3207 } },
     { 3, 2, 0x804C, { 0x3208, 0x3209, 0x320A, -1, -1, 0x320B } },
@@ -680,18 +680,18 @@ const MinigameInfo D_800A6D40_main[] = {
 const s32 D_800A72F4_main[3] = { 0, 0, 0 };
 
 // Allocate the animation data table and mark all 32 sets free.
-void func_80032950_main(void) {
+void HuAnimDataInit(void) {
     s16 i;
 
-    D_800D408C_main = HuMemAlloc(0x300);
+    HuAnimDataTbl = HuMemAlloc(0x300);
     for (i = 0; i < 0x20; i++) {
-        D_800D408C_main[i].unk0C = NULL;
+        HuAnimDataTbl[i].unk0C = NULL;
     }
 }
 
 // Unpack an animation file (palette, images and frame banks) into a free data set. A file without banks
 // gets one bank that shows each image for one frame. Returns the set number, or -1 if all are used.
-s16 func_800329B4_main(void *fileData) {
+s16 HuAnimDataRead(void *fileData) {
     u8 *data = fileData;
     UnkStruct_800D408C *anim;
     UnkStruct_800D408C_Tex *tex;
@@ -713,14 +713,14 @@ s16 func_800329B4_main(void *fileData) {
     s32 npal;
 
     for (id = 0; id < 32; id++) {
-        if (D_800D408C_main[id].unk0C == NULL) {
+        if (HuAnimDataTbl[id].unk0C == NULL) {
             break;
         }
     }
     if (id == 32) {
         return -1;
     }
-    anim = &D_800D408C_main[id];
+    anim = &HuAnimDataTbl[id];
     anim->unk06 = (data[0x18] << 8) + data[0x19];
     bpp = anim->unk06 & 0xFF;
     anim->unk04 = npal = data[0x1A];
@@ -791,21 +791,21 @@ s16 func_800329B4_main(void *fileData) {
         }
         anim->unk10->unk2 = v;
     }
-    D_800D408C_main[id].unk08 = 1;
+    HuAnimDataTbl[id].unk08 = 1;
     return id;
 }
 
 
 // Clear the player flags in clearBits, then set those in setBits.
-void func_80032FC0_main(s16 player, s32 clearBits, s32 setBits) {
-    UnkStruct_800D1714 *p = &D_800D1714_main[player];
+void HmfAnimFlagSet(s16 player, s32 clearBits, s32 setBits) {
+    UnkStruct_800D1714 *p = &HmfAnimTbl[player];
 
     p->unkA = setBits | (p->unkA & ~clearBits);
 }
 
 // Switch the player to another frame bank, from its first frame.
-void func_80032FF8_main(s32 player, u8 bank) {
-    UnkStruct_800D1714 *p = &D_800D1714_main[(s16)player];
+void HmfAnimBankSet(s32 player, u8 bank) {
+    UnkStruct_800D1714 *p = &HmfAnimTbl[(s16)player];
 
     p->unk4 = bank;
     p->unk2 = 0;
@@ -813,12 +813,12 @@ void func_80032FF8_main(s32 player, u8 bank) {
 }
 
 // Jump to a frame of the current bank and reset the speed to normal.
-void func_8003302C_main(s32 player, u8 frame) {
-    UnkStruct_800D1714 *p = &D_800D1714_main[(s16)player];
+void HmfAnimFrameSet(s32 player, u8 frame) {
+    UnkStruct_800D1714 *p = &HmfAnimTbl[(s16)player];
     UnkStruct_800D408C_Entry *e;
 
     p->unk2 = frame;
-    e = &D_800D408C_main[p->unk0].unk10[p->unk4];
+    e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
     if (e->unk0 <= frame) {
         p->unk2 = frame % e->unk0;
     }
@@ -827,15 +827,15 @@ void func_8003302C_main(s32 player, u8 frame) {
 }
 
 // Return the number of frames in the player's current bank.
-u8 func_800330D4_main(s16 player) {
-    UnkStruct_800D1714 *p = &D_800D1714_main[player];
-    UnkStruct_800D408C_Entry *e = &D_800D408C_main[p->unk0].unk10[p->unk4];
+u8 HmfAnimFrameCountGet(s16 player) {
+    UnkStruct_800D1714 *p = &HmfAnimTbl[player];
+    UnkStruct_800D408C_Entry *e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
 
     return e->unk0;
 }
 
 // Advance every running player by a number of ticks, stopping or looping at the end of its bank.
-void func_80033128_main(u16 ticks) {
+void HmfAnimExec(u16 ticks) {
     s16 i;
     s16 j;
     UnkStruct_800D1714 *p;
@@ -843,14 +843,14 @@ void func_80033128_main(u16 ticks) {
     UnkStruct_800D408C_Entry *e;
 
     for (i = 0; i < 0x80; i++) {
-        if (D_800D1714_main[i].unk0 == -1 || (D_800D1714_main[i].unkA & 4)) {
+        if (HmfAnimTbl[i].unk0 == -1 || (HmfAnimTbl[i].unkA & 4)) {
             continue;
         }
-        p = &D_800D1714_main[i];
+        p = &HmfAnimTbl[i];
         if (p->unkA & 1) {
             continue;
         }
-        e = &D_800D408C_main[p->unk0].unk10[p->unk4];
+        e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
         for (j = 0; j < ticks; j++) {
             p->unk6 += p->unkB;
             while (p->unk6 >= e->unk4[p->unk2].unk2 * 16) {
@@ -870,81 +870,81 @@ void func_80033128_main(u16 ticks) {
 }
 
 // Set a player's speed (1.0 is normal).
-void func_800332D4_main(s16 player, f32 speed) {
-    D_800D1714_main[player].unkB = speed * 16.0f;
+void HmfAnimSpeedSet(s16 player, f32 speed) {
+    HmfAnimTbl[player].unkB = speed * 16.0f;
 }
 
 // Free a player and release its animation data.
-void func_80033354_main(s16 player) {
-    UnkStruct_800D1714 *p = &D_800D1714_main[player];
+void HmfAnimKill(s16 player) {
+    UnkStruct_800D1714 *p = &HmfAnimTbl[player];
 
     if (p->unk0 != -1) {
-        func_800333B0_main(p->unk0);
+        HuAnimDataRelease(p->unk0);
         p->unk0 = -1;
     }
 }
 
 // Drop one reference to a data set and free it when none are left.
-void func_800333B0_main(s16 set) {
-    if (D_800D408C_main[set].unk0C != NULL) {
-        D_800D408C_main[set].unk08--;
-        if (D_800D408C_main[set].unk08 == 0) {
-            func_80019C68_main(set + 20000);
-            D_800D408C_main[set].unk0C = NULL;
+void HuAnimDataRelease(s16 set) {
+    if (HuAnimDataTbl[set].unk0C != NULL) {
+        HuAnimDataTbl[set].unk08--;
+        if (HuAnimDataTbl[set].unk08 == 0) {
+            HuMemDelayedFreeAllWithTag(set + 20000);
+            HuAnimDataTbl[set].unk0C = NULL;
         }
     }
 }
 
-// Same as func_80033354_main.
-void func_80033430_main(s16 player) {
-    func_80033354_main(player);
+// Same as HmfAnimKill.
+void HmfAnimKill2(s16 player) {
+    HmfAnimKill(player);
 }
 
-void func_80019C68_main(s16 arg0);
+void HuMemDelayedFreeAllWithTag(s16 arg0);
 
 // Free all animation data and mark all players free.
-void func_80033450_main(void) {
+void HmfAnimKillAll(void) {
     s16 i;
 
     for (i = 0; i < 32; i++) {
-        if (D_800D408C_main[i].unk0C != NULL) {
-            D_800D408C_main[i].unk0C = NULL;
-            func_80019C68_main(i + 20000);
+        if (HuAnimDataTbl[i].unk0C != NULL) {
+            HuAnimDataTbl[i].unk0C = NULL;
+            HuMemDelayedFreeAllWithTag(i + 20000);
         }
     }
     for (i = 0; i < 128; i++) {
-        D_800D1714_main[i].unk0 = -1;
+        HmfAnimTbl[i].unk0 = -1;
     }
 }
 
-void func_80019C68_main(s16 arg0);
+void HuMemDelayedFreeAllWithTag(s16 arg0);
 
 // Forget all textures and palettes and free their memory.
-void func_80033510_main(void) {
+void HuTexKillAll(void) {
     s16 i;
 
     for (i = 0; i < 128; i++) {
-        D_800D1FCC_main[i].unk22 = 0;
+        HuTexTbl[i].unk22 = 0;
     }
     for (i = 0; i < 128; i++) {
-        D_800CD2F8_main[i].unk20 = 0;
+        HuPalTbl[i].unk20 = 0;
     }
-    func_80019C68_main(15000);
+    HuMemDelayedFreeAllWithTag(15000);
 }
 
 // Write the width and height of the named texture to out[0] and out[1]; unchanged if not found.
-void func_800335BC_main(char *name, u16 *out) {
-    u16 id = func_80011460_main(name);
+void HuTexSizeGet(char *name, u16 *out) {
+    u16 id = HmfStringHash(name);
     u16 i;
     UnkStruct_800D1FCC *entry;
 
     for (i = 0; i < 128; i++) {
-        if ((u16)D_800D1FCC_main[i].unk22 == id && strcmp(D_800D1FCC_main[i].unk00, name) == 0) {
+        if ((u16)HuTexTbl[i].unk22 == id && strcmp(HuTexTbl[i].unk00, name) == 0) {
             break;
         }
     }
     if (i != 128) {
-        entry = D_800D1FCC_main;
+        entry = HuTexTbl;
         out[0] = entry[i].unk24;
         out[1] = entry[i].unk26;
     }
@@ -978,7 +978,7 @@ typedef struct UnkStruct_80033694 {
 
 // Before drawing a model: point each texture segment (and its palette segment) at the current animation
 // frame, or at the model's own texture if it has no active player.
-void func_80033694_main(UnkStruct_80033694 *hmf) {
+void HmfAnimSetSegments(UnkStruct_80033694 *hmf) {
     UnkStruct_800D1714 *p;
     UnkStruct_800D408C *anim;
     UnkStruct_80033694_Tex *tex;
@@ -994,16 +994,16 @@ void func_80033694_main(UnkStruct_80033694 *hmf) {
         }
         no = hmf->unk84[i].unk9;
         if (!(no & 0x80)) {
-            if (D_800D1714_main[no].unk0 != -1) {
-                p = &D_800D1714_main[no];
-                set = D_800D1714_main[no].unk0;
-                e = &D_800D408C_main[set].unk10[p->unk4];
+            if (HmfAnimTbl[no].unk0 != -1) {
+                p = &HmfAnimTbl[no];
+                set = HmfAnimTbl[no].unk0;
+                e = &HuAnimDataTbl[set].unk10[p->unk4];
                 frame = e->unk4[p->unk2].unk0;
-                anim = &D_800D408C_main[set];
+                anim = &HuAnimDataTbl[set];
                 set = frame;
                 if (set != -1) {
                     gSPSegment(gMainGfxPos++, hmf->unk84[i].unk3, osVirtualToPhysical(anim->unk0C[set].unk10));
-                    if (D_800D408C_main[p->unk0].unk14 != 0) {
+                    if (HuAnimDataTbl[p->unk0].unk14 != 0) {
                         gSPSegment(gMainGfxPos++, hmf->unk84[i].unk4, osVirtualToPhysical(anim->unk0C[set].unkC));
                     }
                     continue;
@@ -1036,7 +1036,7 @@ typedef struct UnkStruct_80033910 {
 } UnkStruct_80033910;
 
 // Show the model's own textures instead of its animations.
-void func_80033910_main(UnkStruct_80033910 *hmf) {
+void HmfAnimHide(UnkStruct_80033910 *hmf) {
     s16 i;
 
     for (i = 0; i < hmf->unk12; i++) {
@@ -1047,7 +1047,7 @@ void func_80033910_main(UnkStruct_80033910 *hmf) {
 }
 
 // Turn the model's texture animations back on.
-void func_80033970_main(UnkStruct_80033910 *hmf) {
+void HmfAnimShow(UnkStruct_80033910 *hmf) {
     s16 i;
 
     for (i = 0; i < hmf->unk12; i++) {
@@ -1080,11 +1080,11 @@ typedef struct UnkMtnHmf {
     /* 0xC8 */ u8 *unkC8;
 } UnkMtnHmf;
 
-s16 func_80033D0C_main(s32 arg0, u8 *data);
+s16 HuAnimDataFromTrack(s32 arg0, u8 *data);
 
 // Create a player for each "VX" (texture swap) track in the file's "MTN1" chunks and attach it to the
 // texture it replaces. Returns 0 if there are none.
-s32 func_800339D0_main(UnkMtnHmf *hmf) {
+s32 HmfMotionTexSetup(UnkMtnHmf *hmf) {
     u8 players[32];
     u8 *chunk;
     u8 *p;
@@ -1101,7 +1101,7 @@ s32 func_800339D0_main(UnkMtnHmf *hmf) {
     count = 0;
     chunk = hmf->unk34;
     while (1) {
-        chunk = func_80010A38_main(0x4D544E31, chunk, hmf->unk30);
+        chunk = HmfChunkFind(0x4D544E31, chunk, hmf->unk30);
         if (chunk == NULL) {
             break;
         }
@@ -1112,26 +1112,26 @@ s32 func_800339D0_main(UnkMtnHmf *hmf) {
             p += (p[0] << 8) + p[1] + 2;
             if (track[2] == 'V' && track[3] == 'X') {
                 track += 4;
-                player = func_80033F8C_main();
+                player = HmfAnimAlloc();
                 if (player == -1) {
                     break;
                 }
                 players[count] = player;
-                D_800D1714_main[player].unk0 = func_80033D0C_main((s32)hmf, track);
-                D_800D1714_main[player].unk4 = 0;
-                D_800D1714_main[player].unk2 = 0;
-                D_800D1714_main[player].unk6 = 0;
-                D_800D1714_main[player].unkB = 0x10;
-                D_800D1714_main[player].unkA = 4;
-                D_800D408C_main[D_800D1714_main[player].unk0].unk08 = 1;
+                HmfAnimTbl[player].unk0 = HuAnimDataFromTrack((s32)hmf, track);
+                HmfAnimTbl[player].unk4 = 0;
+                HmfAnimTbl[player].unk2 = 0;
+                HmfAnimTbl[player].unk6 = 0;
+                HmfAnimTbl[player].unkB = 0x10;
+                HmfAnimTbl[player].unkA = 4;
+                HuAnimDataTbl[HmfAnimTbl[player].unk0].unk08 = 1;
                 ref = &hmf->unk84[(track[2] << 8) + track[3]];
                 id = ref->unkC->unk22;
                 for (k = 0; k < 128; k++) {
-                    if ((u16)D_800D1FCC_main[k].unk22 == id && strcmp(D_800D1FCC_main[k].unk00, ref->unkC->unk00) == 0) {
+                    if ((u16)HuTexTbl[k].unk22 == id && strcmp(HuTexTbl[k].unk00, ref->unkC->unk00) == 0) {
                         break;
                     }
                 }
-                tex = &D_800D1FCC_main[k];
+                tex = &HuTexTbl[k];
                 for (k = 0; k < hmf->unk12; k++) {
                     if (hmf->unk84[k].unkC == tex) {
                         hmf->unk84[k].unk9 = player;
@@ -1140,7 +1140,7 @@ s32 func_800339D0_main(UnkMtnHmf *hmf) {
                 count++;
             }
         }
-        chunk = func_80010AC8_main(chunk + 4);
+        chunk = HmfChunkNext(chunk + 4);
     }
     if (count == 0) {
         hmf->unkC8 = NULL;
@@ -1154,10 +1154,10 @@ s32 func_800339D0_main(UnkMtnHmf *hmf) {
     return 1;
 }
 
-s16 func_80033FEC_main(void);
+s16 HuAnimDataAlloc(void);
 
 // Build a data set from a motion's list of textures and durations, ending with a loop-back frame.
-s16 func_80033D0C_main(s32 file, u8 *track) {
+s16 HuAnimDataFromTrack(s32 file, u8 *track) {
     UnkStruct_800D408C *anim;
     UnkStruct_800D408C_Frame *f = NULL;
     UnkStruct_800D408C_Tex *t;
@@ -1169,11 +1169,11 @@ s16 func_80033D0C_main(s32 file, u8 *track) {
     s16 i;
     s16 total;
 
-    id = func_80033FEC_main();
+    id = HuAnimDataAlloc();
     if (id == -1) {
         return -1;
     }
-    anim = &D_800D408C_main[id];
+    anim = &HuAnimDataTbl[id];
     anim->unk00 = count = (track[4] << 8) + track[5];
     anim->unk0C = HuMemAllocTag(count * sizeof(UnkStruct_800D408C_Tex), tag = id + 20000);
     p = track + 6;
@@ -1186,7 +1186,7 @@ s16 func_80033D0C_main(s32 file, u8 *track) {
     for (i = 0; i < count; i++, p += 4) {
         t = &anim->unk0C[i];
         f = &anim->unk10->unk4[i];
-        tex = func_80031A08_main(file, (p[0] << 8) + p[1]);
+        tex = HuTexSearchByNum(file, (p[0] << 8) + p[1]);
         t->unk0 = tex->unk24;
         t->unk2 = tex->unk26;
         t->unk6 = 0;
@@ -1216,11 +1216,11 @@ s16 func_80033D0C_main(s32 file, u8 *track) {
 }
 
 // Return a free player number, or -1.
-s16 func_80033F8C_main(void) {
+s16 HmfAnimAlloc(void) {
     s16 i;
 
     for (i = 0; i < 0x80; i++) {
-        if (D_800D1714_main[i].unk0 == -1) {
+        if (HmfAnimTbl[i].unk0 == -1) {
             return i;
         }
     }
@@ -1228,11 +1228,11 @@ s16 func_80033F8C_main(void) {
 }
 
 // Return a free animation data set number, or -1.
-s16 func_80033FEC_main(void) {
+s16 HuAnimDataAlloc(void) {
     s16 i;
 
     for (i = 0; i < 0x20; i++) {
-        if (D_800D408C_main[i].unk0C == NULL) {
+        if (HuAnimDataTbl[i].unk0C == NULL) {
             return i;
         }
     }
@@ -1240,16 +1240,16 @@ s16 func_80033FEC_main(void) {
 }
 
 // Restart the player's bank and step it forward by count frames.
-void func_80034048_main(s16 player, s16 count) {
+void HmfAnimTimeSet(s16 player, s16 count) {
     UnkStruct_800D1714 *p;
     UnkStruct_800D408C_Entry *e;
     s16 j;
 
-    if (D_800D1714_main[player].unk0 == -1) {
+    if (HmfAnimTbl[player].unk0 == -1) {
         return;
     }
-    p = &D_800D1714_main[player];
-    e = &D_800D408C_main[p->unk0].unk10[p->unk4];
+    p = &HmfAnimTbl[player];
+    e = &HuAnimDataTbl[p->unk0].unk10[p->unk4];
     p->unk2 = 0;
     p->unk6 = 0;
     for (j = 0; j < count; j++) {

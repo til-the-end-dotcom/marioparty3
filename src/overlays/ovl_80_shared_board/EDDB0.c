@@ -272,6 +272,6 @@ s32 MBComItemDecide(void) {
 }
 
 // Set the player that tree condition 15 looks at.
-void func_800DA778_shared_board(s32 arg0) {
+void MBComTargetPlayerSet(s32 arg0) {
     D_80102BC0_shared_board = arg0;
 }

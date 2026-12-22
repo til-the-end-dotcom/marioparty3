@@ -88,17 +88,17 @@ extern void *D_800AB7D8_main[2];
 extern MP3AudioCommandEntry *D_800AB7E0_main[3];
 extern u32 D_800ABA80_main;
 extern OSThread D_800AB7F0_main;
-void func_8006B764_main(ALGlobals *);
+void n_alClose(ALGlobals *);
 
-void *func_800010B8_main(s32 size);
-void func_8006B720_main(ALGlobals *globals, ALSynConfig *config);
+void *HuSndAlloc(s32 size);
+void n_alInit(ALGlobals *globals, ALSynConfig *config);
 
-void *func_80008B94_main(void **arg0);
+void *HuAudDmaNew(void **arg0);
 void RemoveSchedulerClient(unkSchedStruct *client);
 
 // Set up the synthesizer, the sample buffers and the audio frames.
 // Returns 0 on success, or the number of the allocation step that failed.
-s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
+s32 HuAudMgrInit(MP3AudioInitConfig *config, ALHeap *heap) {
     ALSynConfig synthConfig;
     MP3DmaNode *dmaNodes;
     MP3AudioCommandEntry *audioEntry;
@@ -131,10 +131,10 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
 
     synthConfig.maxVVoices = synthConfig.maxPVoices = config->maxVoices;
     synthConfig.maxUpdates = config->maxUpdates;
-    synthConfig.dmaproc = (void *)func_80008B94_main;
+    synthConfig.dmaproc = (void *)HuAudDmaNew;
     synthConfig.heap = heap;
     synthConfig.maxFXbusses = 0;
-    func_8006B720_main(&D_800ABA10_main, &synthConfig);
+    n_alInit(&D_800ABA10_main, &synthConfig);
 
     D_800ABA88_main = 0;
     D_800ABA7C_main = 0;
@@ -142,7 +142,7 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
     D_800ABA80_main = config->dmaBufferSize;
     D_800ABA84_main = config->bufferLifetime;
 
-    dmaNodes = func_800010B8_main(
+    dmaNodes = HuSndAlloc(
         config->numDmaBuffers * sizeof(MP3DmaNode));
     if (dmaNodes == NULL) {
         return 1;
@@ -156,7 +156,7 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
         alLink(&dmaNodes[i + 1].link, &dmaNodes[i].link);
 
         dmaNodes[i].ramAddress =
-            (u32)func_800010B8_main(D_800ABA80_main);
+            (u32)HuSndAlloc(D_800ABA80_main);
 
         if (dmaNodes[i].ramAddress == 0) {
             return 1;
@@ -164,7 +164,7 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
     }
 
     dmaNodes[i].ramAddress =
-        (u32)func_800010B8_main(D_800ABA80_main);
+        (u32)HuSndAlloc(D_800ABA80_main);
 
     if (dmaNodes[i].ramAddress == 0) {
         return 1;
@@ -176,7 +176,7 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
 
     for (i = 0; i < 2; i++) {
         D_800AB7D8_main[i] =
-            func_800010B8_main(config->numAiBuffers * 8);
+            HuSndAlloc(config->numAiBuffers * 8);
 
         if (D_800AB7D8_main[i] == NULL) {
             return 2;
@@ -184,7 +184,7 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
     }
 
     for (i = 0; i < 3; i++) {
-        D_800AB7E0_main[i] = func_800010B8_main(
+        D_800AB7E0_main[i] = HuSndAlloc(
             sizeof(MP3AudioCommandEntry));
 
         if (D_800AB7E0_main[i] == NULL) {
@@ -195,7 +195,7 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
         D_800AB7E0_main[i]->self = D_800AB7E0_main[i];
 
         D_800AB7E0_main[i]->outBuffer =
-            func_800010B8_main(D_800ABA90_main * 4);
+            HuSndAlloc(D_800ABA90_main * 4);
 
         if (D_800AB7E0_main[i]->outBuffer == NULL) {
             return 4;
@@ -205,29 +205,29 @@ s32 func_80008320_main(MP3AudioInitConfig *config, ALHeap *heap) {
     return 0;
 }
 
-void func_80008750_main(void *arg);
+void HuAudThreadProc(void *arg);
 
 // Create the queues and start the audio thread.
-void func_80008678_main(str800D5298 *config) {
+void HuAudMgrStart(str800D5298 *config) {
     osCreateMesgQueue((OSMesgQueue *)D_800AB9D8_main, (OSMesg *)(D_800AB9D8_main + 0x18), 8);
     osCreateMesgQueue(&D_800ABDA0_main, D_800ABDB8_main, 0x20);
-    func_80008CC0_main((void *)config->unk64, 0);
-    osCreateThread(&D_800AB7F0_main, config->unk60, func_80008750_main, NULL, &D_800AB7D0_main, config->unk5C);
+    HuAudSchedClientSet((void *)config->unk64, 0);
+    osCreateThread(&D_800AB7F0_main, config->unk60, HuAudThreadProc, NULL, &D_800AB7D0_main, config->unk5C);
     osStartThread(&D_800AB7F0_main);
 }
 
 // Stop the audio thread and unregister it.
-void func_8000870C_main(str800D5298 *config) {
+void HuAudMgrStop(str800D5298 *config) {
     osDestroyThread(&D_800AB7F0_main);
-    func_8006B764_main(&D_800ABA10_main);
-    func_80008CC0_main((void *)config->unk64, 1);
+    n_alClose(&D_800ABA10_main);
+    HuAudSchedClientSet((void *)config->unk64, 1);
 }
 
-s32 func_8000889C_main(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev);
-void func_800023B4_main(void);
-void func_80002528_main(void);
-void func_80006E30_main(void);
-void func_80006FC4_main(void);
+s32 HuAudFrameBuild(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev);
+void HuSndMusUpdate(void);
+void HuSndMusPlayersKill(void);
+void HuSndSeUpdate(void);
+void HuSndSeVoicesStop(void);
 
 typedef struct MP3AudioFrameMsg {
     s32 unk0;
@@ -235,7 +235,7 @@ typedef struct MP3AudioFrameMsg {
 } MP3AudioFrameMsg;
 
 // Audio thread. Message 1 is a retrace, 2 the reset button, 10 quit.
-void func_80008750_main(void *arg) {
+void HuAudThreadProc(void *arg) {
     OSMesg msg;
     MP3AudioFrameMsg *frameMsg;
     s32 done = 0;
@@ -245,43 +245,43 @@ void func_80008750_main(void *arg) {
         osRecvMesg(&D_800AB9A0_main.queue, &msg, OS_MESG_BLOCK);
         switch ((u32)msg) {
             case 1:
-                if (func_8000889C_main(D_800AB7E0_main[D_800ABA78_main % 3], frame)) {
+                if (HuAudFrameBuild(D_800AB7E0_main[D_800ABA78_main % 3], frame)) {
                     osRecvMesg((OSMesgQueue *)((u8 *)D_800AB7E0_main + 0x1F8), (OSMesg *)&frameMsg, OS_MESG_BLOCK);
-                    func_800089D8_main(frameMsg->frame);
+                    HuAudFrameDone(frameMsg->frame);
                     frame = frameMsg->frame;
-                    func_800023B4_main();
-                    func_80006E30_main();
+                    HuSndMusUpdate();
+                    HuSndSeUpdate();
                 }
                 break;
             case 2:
-                func_80002528_main();
+                HuSndMusPlayersKill();
                 done = 1;
-                func_80006FC4_main();
+                HuSndSeVoicesStop();
                 break;
             case 10:
                 done = 1;
                 break;
         }
     }
-    func_8006B764_main(&D_800ABA10_main);
+    n_alClose(&D_800ABA10_main);
 }
 
 extern u16 D_800ABA8E_main;
 extern u16 D_800ABA96_main;
-void func_80008BAC_main(void);
-void func_80008D28_main(MP3AudioTask *audioTask, OSMesg message, u32 commandEnd);
-Acmd *func_8006BA3C_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen);
+void HuAudDmaClean(void);
+void HuAudTaskBuild(MP3AudioTask *audioTask, OSMesg message, u32 commandEnd);
+Acmd *n_alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen);
 
 // Build and send one audio frame and queue the previous one for playback.
 // A slightly shorter frame is made when the audio output is running ahead.
-s32 func_8000889C_main(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev) {
+s32 HuAudFrameBuild(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev) {
     s32 cmdLen;
     s32 remaining;
     s16 *outBuf;
     Acmd *cmdEnd;
 
     remaining = osAiGetLength() >> 2;
-    func_80008BAC_main();
+    HuAudDmaClean();
     outBuf = (s16 *)osVirtualToPhysical(entry->outBuffer);
     if (prev != NULL) {
         osAiSetNextBuffer(prev->outBuffer, prev->samples << 2);
@@ -293,22 +293,22 @@ s32 func_8000889C_main(MP3AudioCommandEntry *entry, MP3AudioCommandEntry *prev) 
         entry->samples = D_800ABA96_main;
         D_800ABE3C_main = 1;
     }
-    cmdEnd = func_8006BA3C_main(D_800AB7D8_main[D_800ABA88_main], &cmdLen, outBuf, entry->samples);
+    cmdEnd = n_alAudioFrame(D_800AB7D8_main[D_800ABA88_main], &cmdLen, outBuf, entry->samples);
     if (cmdLen == 0) {
         return 0;
     }
-    func_80008D28_main(&entry->task, &entry->pendingCount, (u32)cmdEnd);
+    HuAudTaskBuild(&entry->task, &entry->pendingCount, (u32)cmdEnd);
     osSendMesg(D_800AB7D0_main, &entry->task, OS_MESG_BLOCK);
     D_800ABA88_main ^= 1;
     return 1;
 }
 
 // Called when a frame is done. Does nothing.
-void func_800089D8_main(MP3AudioCommandEntry *frame) {
+void HuAudFrameDone(MP3AudioCommandEntry *frame) {
 }
 
 // Sample read callback: the address of the data in RAM, loading it from ROM if needed.
-s32 func_800089E0_main(s32 addr, s32 len, void *state) {
+s32 HuAudDmaCallback(s32 addr, s32 len, void *state) {
     void *foundBuffer;
     s32 delta, addrEnd, buffEnd;
     MP3DmaNode *dmaPtr, *lastDmaPtr;
@@ -371,13 +371,13 @@ s32 func_800089E0_main(s32 addr, s32 len, void *state) {
 }
 
 // Gives the synthesizer the sample read callback and its state.
-void *func_80008B94_main(void **state) {
+void *HuAudDmaNew(void **state) {
     *state = &D_800ABA70_main;
-    return (void *)func_800089E0_main;
+    return (void *)HuAudDmaCallback;
 }
 
 // Clear finished ROM reads and free sample buffers that have gone unused.
-void func_80008BAC_main(void) {
+void HuAudDmaClean(void) {
     s32 i;
     OSMesg message;
     MP3DmaNode *node;
@@ -421,7 +421,7 @@ void func_80008BAC_main(void) {
 }
 
 // Register the audio thread with the scheduler (retrace and reset), or remove it.
-void func_80008CC0_main(void *unused, s32 removeClient) {
+void HuAudSchedClientSet(void *unused, s32 removeClient) {
     if (removeClient != 0) {
         RemoveSchedulerClient(&D_800A97C0_main);
     } else {
@@ -432,7 +432,7 @@ void func_80008CC0_main(void *unused, s32 removeClient) {
 }
 
 // Fill in the RSP task for a finished command list.
-void func_80008D28_main(
+void HuAudTaskBuild(
     MP3AudioTask *audioTask,
     OSMesg message,
     u32 commandEnd) {

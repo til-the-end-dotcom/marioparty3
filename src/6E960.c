@@ -2,7 +2,7 @@
 #include "PR/n_libaudio.h"
 
 // libultra alEvtqNew: set up an event queue.
-void func_8006DD60_main(ALEventQueue *evtq, N_ALEventListItem *items, s32 itemCount) {
+void n_alEvtqNew(ALEventQueue *evtq, N_ALEventListItem *items, s32 itemCount) {
     s32 i;
 
     evtq->eventCount = 0;
@@ -16,7 +16,7 @@ void func_8006DD60_main(ALEventQueue *evtq, N_ALEventListItem *items, s32 itemCo
 }
 
 // libultra alEvtqNextEvent: take the next event and return its delay.
-ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, N_ALEvent *evt) {
+ALMicroTime n_alEvtqNextEvent(ALEventQueue *evtq, N_ALEvent *evt) {
     N_ALEventListItem *item;
     ALMicroTime delta;
     OSIntMask mask;
@@ -79,7 +79,7 @@ void alEvtqPostEvent(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
 }
 
 // libultra alEvtqFlushType: drop all queued events of one type.
-void func_8006DF80_main(ALEventQueue *evtq, s16 type) {
+void n_alEvtqFlushType(ALEventQueue *evtq, s16 type) {
     ALLink *thisNode;
     ALLink *nextNode;
     N_ALEventListItem *thisItem;

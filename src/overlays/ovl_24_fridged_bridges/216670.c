@@ -64,7 +64,7 @@ typedef struct FridgedIceWork {
     /* 0x0A */ s16 se;
 } FridgedIceWork;
 extern f32 D_8010D1D4_fridged_bridges[][2];
-void func_80012B14_main(s16, Vec *, f32 *);
+void Hu3DCam3DToViewport(s16, Vec *, f32 *);
 void func_801068F4_fridged_bridges(omObjData *obj);
 void func_801075A4_fridged_bridges(void);
 extern omObjData *D_8010DA78_fridged_bridges[];
@@ -83,7 +83,7 @@ typedef struct FridgedBridgesStateWork {
 } FridgedBridgesStateWork;
 extern omObjData **D_8010DA64_fridged_bridges;
 
-s32 *func_80047DBC_main(s32);
+s32 *omGetGroupMemberList(s32);
 void func_80108FBC_fridged_bridges(omObjData *);
 
 typedef struct FridgedCamPos {
@@ -121,7 +121,7 @@ typedef struct FbNode {
     char pad0[0x40];
     Vec scale;
 } FbNode;
-FbNode *func_8001D33C_main(s16, char *);
+FbNode *Hu3DModelObjGroupGet(s16, char *);
 extern const char D_8010D2D8_fridged_bridges[];
 
 typedef struct FbScroll {
@@ -132,13 +132,13 @@ typedef struct FbScrollStep {
     u16 a;
     u16 b;
 } FbScrollStep;
-void func_8001E888_main(s16, f32, f32, u16, s32, s32, s32);
+void Hu3DModelObjTexScrollSet(s16, f32, f32, u16, s32, s32, s32);
 extern u8 D_800D6A90_main;
 extern s32 D_8010CF94_fridged_bridges[];
 extern FbScrollStep D_8010D368_fridged_bridges[];
 extern FbScroll D_8010D378_fridged_bridges[];
 
-void func_800335BC_main(void *, void *);
+void HuTexSizeGet(void *, void *);
 void func_8010B164_fridged_bridges(void);
 void func_801062F8_fridged_bridges(omObjData *obj);
 extern s16 D_8010CF48_fridged_bridges[];
@@ -162,11 +162,11 @@ extern u8 D_8010CF20_fridged_bridges[];
 extern omObjData *D_8010DA6C_fridged_bridges;
 extern FBCamBuf D_8010DA90_fridged_bridges[];
 void HmfLightStatSet(s32, s32, s32);
-void func_8000B710_main(s32);
-void func_80020E94_main(void *, struct HmfModel *);
-void func_80021BE0_main(void *, s32);
-void func_80045C2C_main(void);
-void func_80047C0C_main(s32, s32);
+void omCameraViewAddMulti(s32);
+void Hu3DGridDrawView(void *, struct HmfModel *);
+void Hu3DGridHitListInit(void *, s32);
+void CharVoiceInit(void);
+void omMakeGroup(s32, s32);
 void func_800E5EA0_minigame(void *);
 void func_801061C4_fridged_bridges(omObjData *obj);
 void func_80107870_fridged_bridges(void);
@@ -223,9 +223,9 @@ extern u16 D_8010D1F4_fridged_bridges[];
 void *HuMemAllocTag(s32, s16);
 void func_8010A360_fridged_bridges(omObjData *);
 
-f32 func_800204F4_main(f32, f32, f32, MinigameVtx16 *, u16 *);
-void func_80021C14_main(s16, u8 *, void *, Vec *);
-u16 *func_80022198_main(u8 *);
+f32 HuFaceHeightGet(f32, f32, f32, MinigameVtx16 *, u16 *);
+void Hu3DGridHitCheck(s16, u8 *, void *, Vec *);
+u16 *Hu3DGridHitListNext(u8 *);
 void func_80109D4C_fridged_bridges(s32, s32, s32, s32);
 
 extern FridgedCamPos D_8010D17C_fridged_bridges[3];
@@ -236,7 +236,7 @@ void func_80108BEC_fridged_bridges(omObjData *);
 s16 func_80108050_fridged_bridges(omObjData *);
 extern s32 D_800A178C_main[][6];
 extern f32 D_8010CFD4_fridged_bridges[];
-s16 func_80017AD8_main(s32);
+s16 HuSprAnimDataLoad(s32);
 void func_8010BE0C_fridged_bridges(omObjData *);
 
 extern s32 D_800A178C_main[][6];
@@ -252,12 +252,12 @@ void func_801059A0_fridged_bridges(void) {
     s32 i;
 
     omInitObjMan(60, 0);
-    func_8004A208_main();
+    omSysObjInit();
     Hu3DAnimInit(16);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
-    func_80045C2C_main();
-    func_8000B690_main(4);
-    func_8000B710_main(4);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    CharVoiceInit();
+    omCameraInitMulti(4);
+    omCameraViewAddMulti(4);
     for (i = 0; i < 4; i++) {
         CZoomM[i] = 1340.0f;
         CRotM[i].x = -60.0f;
@@ -268,7 +268,7 @@ void func_801059A0_fridged_bridges(void) {
         CenterM[i].z = -420.0f;
         D_800CCF98_main[i] = 5000.0f;
         D_800D4198_main[i] = 1000.0f;
-        func_80012888_main(i, func_80020E94_main, &D_8010DA90_fridged_bridges[i]);
+        Hu3DCamModelHookSet(i, Hu3DGridDrawView, &D_8010DA90_fridged_bridges[i]);
     }
     obj = omAddObj(0x7FDA, 0, 0, -1, func_8010C1D8_fridged_bridges);
     obj->work[0] = 4;
@@ -285,7 +285,7 @@ void func_801059A0_fridged_bridges(void) {
     Hu3DCamSetPerspective(1, 45.0f, 80.0f, 3000.0f);
     Hu3DCamSetPerspective(2, 45.0f, 80.0f, 3000.0f);
     Hu3DCamSetPerspective(3, 45.0f, 80.0f, 3000.0f);
-    func_8001F38C_main(0, 0, 0);
+    Hu3DBGColorSet(0, 0, 0);
     HmfLightMaxSet(3);
     HmfLightColorSet(1, 0x40, 0x40, 0x60);
     HmfLightDirSet(1, 3.0f, 89.0f, 80.0f);
@@ -303,8 +303,8 @@ void func_801059A0_fridged_bridges(void) {
     func_800E5EA0_minigame(D_8010CF20_fridged_bridges);
     D_800EB930_minigame = 46;
     D_800EB932_minigame = 30;
-    func_80047C0C_main(0, 4);
-    D_8010DA64_fridged_bridges = func_80047DBC_main(0);
+    omMakeGroup(0, 4);
+    D_8010DA64_fridged_bridges = omGetGroupMemberList(0);
     omAddObj(20, 6, 9, 0, (void (*)(omObjData *))func_8010641C_fridged_bridges);
     omAddObj(20, 6, 9, 0, (void (*)(omObjData *))func_80106438_fridged_bridges);
     omAddObj(20, 6, 9, 0, (void (*)(omObjData *))func_80106454_fridged_bridges);
@@ -380,7 +380,7 @@ void func_80105F34_fridged_bridges(omObjData *obj) {
             case 5:
                 WipeCreateOut(0, 20);
                 HuAudSeqFadeOut(30);
-                func_8004AB0C_main(30);
+                HuAudFXFadeOutAll(30);
                 D_8010CF50_fridged_bridges = 1;
                 break;
         }
@@ -401,14 +401,14 @@ void func_801061C4_fridged_bridges(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        obj->model[i] = func_8000B108_main(D_8010CF54_fridged_bridges[i], 0x699);
-        obj->model[i + 4] = func_8000B108_main(D_8010CF64_fridged_bridges[i], 0x689);
-        func_8001C8A8_main(obj->model[i], D_8010CF48_fridged_bridges[i]);
-        func_8001C8A8_main(obj->model[i + 4], D_8010CF48_fridged_bridges[i]);
+        obj->model[i] = ModelRead3(D_8010CF54_fridged_bridges[i], 0x699);
+        obj->model[i + 4] = ModelRead3(D_8010CF64_fridged_bridges[i], 0x689);
+        Hu3DModelCameraSet(obj->model[i], D_8010CF48_fridged_bridges[i]);
+        Hu3DModelCameraSet(obj->model[i + 4], D_8010CF48_fridged_bridges[i]);
         D_8010D378_fridged_bridges[i].u = 0.0f;
         D_8010D378_fridged_bridges[i].v = 0.0f;
-        func_800335BC_main("sea_01_DEF", &D_8010D368_fridged_bridges[i]);
-        func_8001C954_main(obj->model[i + 4]);
+        HuTexSizeGet("sea_01_DEF", &D_8010D368_fridged_bridges[i]);
+        Hu3DModelVtxBufferCopy(obj->model[i + 4]);
     }
     func_8010B164_fridged_bridges();
     obj->func = func_801062F8_fridged_bridges;
@@ -418,11 +418,11 @@ void func_801062F8_fridged_bridges(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if ((u16)func_80049F98_main() + D_800D6A90_main == 0) {
+        if ((u16)omPauseChk() + D_800D6A90_main == 0) {
             D_8010D378_fridged_bridges[i].u += 0.1f;
             D_8010D378_fridged_bridges[i].v += 0.1f;
         }
-        func_8001E888_main(obj->model[i + 4], D_8010D378_fridged_bridges[i].u, D_8010D378_fridged_bridges[i].v,
+        Hu3DModelObjTexScrollSet(obj->model[i + 4], D_8010D378_fridged_bridges[i].u, D_8010D378_fridged_bridges[i].v,
                            D_8010D368_fridged_bridges[i].a, D_8010D368_fridged_bridges[i].b, D_8010CF94_fridged_bridges[i], 0);
     }
 }
@@ -469,41 +469,41 @@ void func_8010648C_fridged_bridges(omObjData *obj, s16 player) {
     data->unk6A = 0;
     chr = GwPlayer[player].chr;
     dir = D_800A178C_main[chr][0];
-    obj->model[0] = func_8000B108_main(dir | D_800A178C_main[chr][1], 0x20699);
+    obj->model[0] = ModelRead3(dir | D_800A178C_main[chr][1], 0x20699);
     omSetTra(obj, D_8010CFA4_fridged_bridges[player].x, D_8010CFA4_fridged_bridges[player].y, D_8010CFA4_fridged_bridges[player].z);
-    obj->model[1] = func_8000B0D4_main(9, 0xA89);
+    obj->model[1] = ModelRead2(9, 0xA89);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    obj->model[2] = func_8000B108_main(0x450011, 0xA9D);
-    obj->model[3] = func_8000B108_main(0x450012, 0x69D);
-    obj->model[4] = func_8000B108_main(dir | D_800A178C_main[chr][2], 0x2068D);
-    func_80017790_main(obj->model[4], 2, chr, func_80017B6C_main(chr, 2, 0));
-    func_8001C514_main(obj->model[4]);
-    obj->model[5] = func_80017AD8_main(func_80017B6C_main(chr, 2, 1));
-    func_8001C8A8_main(obj->model[0], D_8010CF48_fridged_bridges[player]);
-    func_8001C8A8_main(obj->model[1], D_8010CF48_fridged_bridges[player]);
-    func_8001C8A8_main(obj->model[2], D_8010CF48_fridged_bridges[player]);
-    func_8001C8A8_main(obj->model[3], D_8010CF48_fridged_bridges[player]);
-    func_8001C8A8_main(obj->model[4], D_8010CF48_fridged_bridges[player]);
+    obj->model[2] = ModelRead3(0x450011, 0xA9D);
+    obj->model[3] = ModelRead3(0x450012, 0x69D);
+    obj->model[4] = ModelRead3(dir | D_800A178C_main[chr][2], 0x2068D);
+    HuCharTexAnimLoad(obj->model[4], 2, chr, HuCharDataIdTableGet(chr, 2, 0));
+    Hu3DModelDynamicFree(obj->model[4]);
+    obj->model[5] = HuSprAnimDataLoad(HuCharDataIdTableGet(chr, 2, 1));
+    Hu3DModelCameraSet(obj->model[0], D_8010CF48_fridged_bridges[player]);
+    Hu3DModelCameraSet(obj->model[1], D_8010CF48_fridged_bridges[player]);
+    Hu3DModelCameraSet(obj->model[2], D_8010CF48_fridged_bridges[player]);
+    Hu3DModelCameraSet(obj->model[3], D_8010CF48_fridged_bridges[player]);
+    Hu3DModelCameraSet(obj->model[4], D_8010CF48_fridged_bridges[player]);
     if (player < 2) {
         omSetRot(obj, 0.0f, 0.0f, 0.0f);
     } else {
         omSetRot(obj, 0.0f, 180.0f, 0.0f);
     }
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 2));
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 2));
     if (chr == 5) {
-        func_8000B460_main(obj, 3, 0x45000D);
-        func_8000B460_main(obj, 7, 0x45000E);
-        func_8000B460_main(obj, 8, 0x45000F);
+        MotionRead(obj, 3, 0x45000D);
+        MotionRead(obj, 7, 0x45000E);
+        MotionRead(obj, 8, 0x45000F);
     } else {
-        func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x12));
+        MotionRead(obj, 3, HuCharDataIdGet(chr, 0x12));
     }
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0xD));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 6, func_80017BB8_main(chr, 0x36));
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 3, 2);
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0xD));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 6, HuCharDataIdGet(chr, 0x36));
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 3, 2);
     omSetSca(obj, D_8010CFD4_fridged_bridges[chr], D_8010CFD4_fridged_bridges[chr], D_8010CFD4_fridged_bridges[chr]);
     func_8010BE0C_fridged_bridges(obj);
     data->unk5C = obj->trans.x;
@@ -569,15 +569,15 @@ void func_801068F4_fridged_bridges(omObjData *obj) {
         if (mag > 2.5f) {
             if (d->unk04 != 2) {
                 if (GwPlayer[d->player].chr == 5 && d->unk28 == 1) {
-                    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[8]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[8]].unk02, 0, 6, 2);
                 } else {
-                    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 6, 2);
                 }
                 d->unk04 = 2;
                 d->unk48 = 0;
             }
             if (d->unk48 == 0) {
-                func_8004ACE0_main(0x28, d->player);
+                CharFXPlayPlayer(0x28, d->player);
                 d->unk48 = 12;
             } else {
                 d->unk48--;
@@ -585,15 +585,15 @@ void func_801068F4_fridged_bridges(omObjData *obj) {
         } else {
             if (d->unk04 != 1) {
                 if (GwPlayer[d->player].chr == 5 && d->unk28 == 1) {
-                    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 6, 2);
                 } else {
-                    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
+                    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
                 }
                 d->unk04 = 1;
                 d->unk48 = 0;
             }
             if (d->unk48 == 0) {
-                func_8004ACE0_main(0x1F, d->player);
+                CharFXPlayPlayer(0x1F, d->player);
                 d->unk48 = 22;
             } else {
                 d->unk48--;
@@ -604,15 +604,15 @@ void func_801068F4_fridged_bridges(omObjData *obj) {
         d->unk10 = d->unk14 = 0.0f;
         if (d->unk04 != 0) {
             if (GwPlayer[d->player].chr == 5 && d->unk28 == 1) {
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[7]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[7]].unk02, 0, 6, 2);
             } else {
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
             }
             d->unk04 = 0;
         }
         if (d->unk08 != 0.0f || d->unk0C != 0.0f) {
             if (d->unk4A == 0) {
-                func_8004ACE0_main(0xD3, d->player);
+                CharFXPlayPlayer(0xD3, d->player);
                 d->unk4A = 11;
             } else {
                 d->unk4A--;
@@ -647,7 +647,7 @@ void func_801068F4_fridged_bridges(omObjData *obj) {
     if (func_8010A0F4_fridged_bridges(obj, obj->trans.x + d->unk08, obj->trans.y, obj->trans.z + d->unk0C) == 1) {
         if (d->unk28 == 0) {
             func_801082D0_fridged_bridges(obj);
-            func_8004AC98_main(0x42D, d->player);
+            HuAudFXPlayPlayerChecked(0x42D, d->player);
             d->unk1E = func_80108050_fridged_bridges(obj);
             d->unk20 = 1;
             d->unk22 = 1;
@@ -675,7 +675,7 @@ void func_801068F4_fridged_bridges(omObjData *obj) {
         d->unk48 = 0;
         obj->func = func_80107164_fridged_bridges;
         d->unk2C->work[0] = 0;
-        func_8001C814_main(obj->model[0], 1, 1);
+        Hu3DMotionAttrChange(obj->model[0], 1, 1);
     }
     if (d->unk1C == D_8010CFF4_fridged_bridges[d->unk24] && d->unk28 == 1) {
         func_801084E0_fridged_bridges(obj);
@@ -709,15 +709,15 @@ void func_80107164_fridged_bridges(omObjData *obj) {
     if (obj->trans.y <= -150.0f) {
         obj->trans.y = -150.0f;
         omVibrate(data->player, 2, 2, 20);
-        func_8004ACE0_main(0x70, data->player);
+        CharFXPlayPlayer(0x70, data->player);
         func_8010BFD0_fridged_bridges(0, data->player, obj->trans.x, -150.0f, obj->trans.z);
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
         data->unk54 = 29;
         data->unk50 = 0.1f;
         data->state = 3;
         Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelScaleSet(obj->model[3], data->unk50, data->unk50, data->unk50);
-        func_8004AC98_main(0x42F, data->player);
+        HuAudFXPlayPlayerChecked(0x42F, data->player);
         obj->func = func_8010733C_fridged_bridges;
         data->bumped = 0;
         data->bumpTimer = 0;
@@ -734,24 +734,24 @@ void func_8010733C_fridged_bridges(omObjData *obj) {
 
     if (--data->unk54 != 0) {
         if (data->unk54 & 1) {
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001C258_main(obj->model[3], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[3], 4, 4);
             if (data->unk28 == 1) {
-                func_8001C258_main(D_8010DA70_fridged_bridges->model[data->player * 5], 4, 0);
+                Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[data->player * 5], 4, 0);
             }
         } else {
-            func_8001C258_main(obj->model[3], 4, 0);
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[3], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             if (data->unk28 == 1) {
-                func_8001C258_main(D_8010DA70_fridged_bridges->model[data->player * 5], 4, 4);
+                Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[data->player * 5], 4, 4);
             }
         }
         data->unk50 += 0.03f;
         Hu3DModelScaleSet(obj->model[3], data->unk50, data->unk50, data->unk50);
     } else {
-        func_8001C258_main(obj->model[0], 4, 4);
-        func_8001C258_main(D_8010DA70_fridged_bridges->model[data->player * 5], 4, 4);
-        func_8001C258_main(obj->model[3], 4, 0);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[data->player * 5], 4, 4);
+        Hu3DModelAttrChange(obj->model[3], 4, 0);
         data->unk40 = 0.0f;
         Hu3DModelScaleSet(obj->model[3], 1.0f, 1.0f, 1.0f);
         obj->func = func_80107510_fridged_bridges;
@@ -800,7 +800,7 @@ void func_801075AC_fridged_bridges(omObjData *obj) {
     }
     if (obj->rot.y < 0.0001f) {
         obj->work[0] = 1;
-        func_8001C624_main(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 6, 2);
         obj->func = NULL;
     }
 }
@@ -810,7 +810,7 @@ void func_8010775C_fridged_bridges(omObjData *obj) {
     FbNode *node;
 
     if (work->state == 1) {
-        node = func_8001D33C_main(obj->model[0], D_8010D2D8_fridged_bridges);
+        node = Hu3DModelObjGroupGet(obj->model[0], D_8010D2D8_fridged_bridges);
         work->scale -= 0.1f;
         node->scale.x = work->scale;
         node->scale.y = work->scale;
@@ -818,10 +818,10 @@ void func_8010775C_fridged_bridges(omObjData *obj) {
         if (!(work->scale <= 0.0f)) {
             return;
         }
-        func_8001C258_main(D_8010DA70_fridged_bridges->model[work->player * 5], 0x4004, 4);
+        Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[work->player * 5], 0x4004, 4);
         func_80108648_fridged_bridges(obj);
     }
-    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[6]].unk02, 0, 6, 0);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[6]].unk02, 0, 6, 0);
     obj->func = NULL;
 }
 
@@ -1016,10 +1016,10 @@ void func_801082D0_fridged_bridges(omObjData *obj) {
     data->unk28 = 1;
     data->unk26++;
     D_8010DA70_fridged_bridges->work[2] &= ~(1 << data->player);
-    func_8001C258_main(D_8010DA70_fridged_bridges->model[data->player * 5 + 4], 4, 4);
+    Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[data->player * 5 + 4], 4, 4);
     Hu3DModelScaleSet(D_8010DA70_fridged_bridges->model[player * 5], 1.0f, 1.0f, 1.0f);
-    func_8001EF6C_main(D_8010DA70_fridged_bridges->model[player * 5], obj->model[0], D_8010D2D8_fridged_bridges);
-    func_8001C258_main(D_8010DA70_fridged_bridges->model[player * 5], 0x4004, 0x4000);
+    Hu3DModelHookSet(D_8010DA70_fridged_bridges->model[player * 5], obj->model[0], D_8010D2D8_fridged_bridges);
+    Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[player * 5], 0x4004, 0x4000);
     if (GwPlayer[data->player].chr == 5) {
         switch (data->unk04) {
             case 0:
@@ -1032,10 +1032,10 @@ void func_801082D0_fridged_bridges(omObjData *obj) {
                 motion = obj->motion[8];
                 break;
         }
-        func_8001C5B4_main(obj->model[0], motion);
-        func_8001C814_main(obj->model[0], 2, 2);
+        Hu3DMotionCopy(obj->model[0], motion);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
     } else {
-        func_8001EED8_main(obj->model[0], HmfModelData[obj->motion[3]].unk02, 2);
+        Hu3DMotionOverlaySet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 2);
     }
 }
 
@@ -1046,7 +1046,7 @@ void func_801084E0_fridged_bridges(omObjData *obj) {
     FridgedChildWork *work;
 
     data->unk28 = 0;
-    func_8001C258_main(D_8010DA70_fridged_bridges->model[player * 5], 0x4000, 0);
+    Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[player * 5], 0x4000, 0);
     func_80108648_fridged_bridges(obj);
     data->state = 0;
     child = omAddObj(10, 0, 0, -1, func_80108C60_fridged_bridges);
@@ -1079,7 +1079,7 @@ void func_80108648_fridged_bridges(omObjData *obj) {
                 motion = obj->motion[2];
                 break;
         }
-        func_8001C5B4_main(obj->model[0], motion);
+        Hu3DMotionCopy(obj->model[0], motion);
     } else {
         HmfModelData[obj->model[0]].unk06 = 0xFF;
     }
@@ -1108,27 +1108,27 @@ void func_80108720_fridged_bridges(omObjData *obj) {
         D_8010DA00_fridged_bridges[i][1] = D_8010D194_fridged_bridges.z * sign[1][i];
     }
     for (i = 0; i < 4; i++) {
-        obj->model[i * 5] = func_8000B108_main(0x450000, 0x20699);
-        obj->model[i * 5 + 1] = func_8000B108_main(0x450001, 0x699);
-        obj->model[i * 5 + 2] = func_8000B108_main(0x450002, 0x699);
-        obj->model[i * 5 + 3] = func_8000B108_main(0x450003, 0x699);
-        obj->model[i * 5 + 4] = func_8000B108_main(0x450000, 0x20699);
-        func_8001C258_main(obj->model[i * 5], 4, 4);
-        func_8001C258_main(obj->model[i * 5 + 1], 4, 4);
-        func_8001C258_main(obj->model[i * 5 + 2], 4, 4);
-        func_8001C258_main(obj->model[i * 5 + 3], 4, 4);
-        func_8001C258_main(obj->model[i * 5 + 4], 4, 4);
-        func_8001C8A8_main(obj->model[i * 5], D_8010CF48_fridged_bridges[i]);
-        func_8001C8A8_main(obj->model[i * 5 + 1], D_8010CF48_fridged_bridges[i]);
-        func_8001C8A8_main(obj->model[i * 5 + 2], D_8010CF48_fridged_bridges[i]);
-        func_8001C8A8_main(obj->model[i * 5 + 3], D_8010CF48_fridged_bridges[i]);
-        func_8001C8A8_main(obj->model[i * 5 + 4], D_8010CF48_fridged_bridges[i]);
+        obj->model[i * 5] = ModelRead3(0x450000, 0x20699);
+        obj->model[i * 5 + 1] = ModelRead3(0x450001, 0x699);
+        obj->model[i * 5 + 2] = ModelRead3(0x450002, 0x699);
+        obj->model[i * 5 + 3] = ModelRead3(0x450003, 0x699);
+        obj->model[i * 5 + 4] = ModelRead3(0x450000, 0x20699);
+        Hu3DModelAttrChange(obj->model[i * 5], 4, 4);
+        Hu3DModelAttrChange(obj->model[i * 5 + 1], 4, 4);
+        Hu3DModelAttrChange(obj->model[i * 5 + 2], 4, 4);
+        Hu3DModelAttrChange(obj->model[i * 5 + 3], 4, 4);
+        Hu3DModelAttrChange(obj->model[i * 5 + 4], 4, 4);
+        Hu3DModelCameraSet(obj->model[i * 5], D_8010CF48_fridged_bridges[i]);
+        Hu3DModelCameraSet(obj->model[i * 5 + 1], D_8010CF48_fridged_bridges[i]);
+        Hu3DModelCameraSet(obj->model[i * 5 + 2], D_8010CF48_fridged_bridges[i]);
+        Hu3DModelCameraSet(obj->model[i * 5 + 3], D_8010CF48_fridged_bridges[i]);
+        Hu3DModelCameraSet(obj->model[i * 5 + 4], D_8010CF48_fridged_bridges[i]);
     }
     obj->work[2] = 0;
-    func_80047C0C_main(1, 12);
+    omMakeGroup(1, 12);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
-            func_8001C258_main(obj->model[i * 5 + 1 + j], 4, 0);
+            Hu3DModelAttrChange(obj->model[i * 5 + 1 + j], 4, 0);
             child = omAddObj(10, 1, 0, 1, func_80108B08_fridged_bridges);
             child->model[0] = obj->model[i * 5 + 1 + j];
             omSetTra(child, D_8010D9A0_fridged_bridges[i][j].x, 0.0f, D_8010D9A0_fridged_bridges[i][j].z);
@@ -1152,7 +1152,7 @@ void func_80108B08_fridged_bridges(omObjData *obj) {
             }
         }
         if (obj->trans.y < -120.0f) {
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             omDelObj(obj);
             return;
         }
@@ -1163,7 +1163,7 @@ void func_80108B08_fridged_bridges(omObjData *obj) {
 }
 
 void func_80108BEC_fridged_bridges(omObjData *obj) {
-    s32 *flags = func_80047DBC_main(1);
+    s32 *flags = omGetGroupMemberList(1);
     s32 count = 0;
     s32 i;
 
@@ -1188,10 +1188,10 @@ void func_80108C60_fridged_bridges(omObjData *obj) {
         if (obj->trans.y < -100.0f) {
             work->timer = 1;
             func_8010BFD0_fridged_bridges(0, data->player, obj->trans.x, -160.0f, obj->trans.z);
-            func_8001C258_main(model, 4, 4);
+            Hu3DModelAttrChange(model, 4, 4);
             model = D_8010DA70_fridged_bridges->model[data->player * 5 + 1 + data->unk24];
-            func_8001C258_main(model, 4, 0);
-            func_8004AC98_main(0x42B, data->player);
+            Hu3DModelAttrChange(model, 4, 0);
+            HuAudFXPlayPlayerChecked(0x42B, data->player);
         }
         Hu3DModelPosSet(model, obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelRotSet(model, obj->rot.x, obj->rot.y, obj->rot.z);
@@ -1221,7 +1221,7 @@ void func_80108EBC_fridged_bridges(omObjData *obj) {
     scale = (f32 *)&obj->work[2];
     *scale -= 0.04f;
     if (*scale <= 0.0f) {
-        func_8001C258_main(model, 4, 4);
+        Hu3DModelAttrChange(model, 4, 4);
         omDelObj(obj);
     } else {
         Hu3DModelScaleSet(model, *scale, *scale, *scale);
@@ -1247,7 +1247,7 @@ void func_80108FBC_fridged_bridges(omObjData *obj) {
             omSetRot(child, 0.0f, 0.0f, 0.0f);
             Hu3DModelPosSet(child->model[0], child->trans.x, child->trans.y, child->trans.z);
             Hu3DModelScaleSet(child->model[0], 1.0f, 0.0f, 1.0f);
-            func_8001C258_main(child->model[0], 4, 0);
+            Hu3DModelAttrChange(child->model[0], 4, 0);
             obj->work[2] |= bit;
         }
     }
@@ -1333,12 +1333,12 @@ void func_80109390_fridged_bridges(omObjData *obj) {
     switch ((u16)D_8010D366_fridged_bridges) {
         case 0:
             winner = D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges];
-            func_8001C258_main(winner->model[0], 4, 4);
-            func_8001C258_main(winner->model[4], 4, 0);
+            Hu3DModelAttrChange(winner->model[0], 4, 4);
+            Hu3DModelAttrChange(winner->model[4], 4, 0);
             model = winner->model[0];
             winner->model[0] = winner->model[4];
             winner->model[4] = model;
-            func_8001C624_main(winner->model[0], HmfModelData[winner->motion[1]].unk02, 0, 6, 2);
+            Hu3DMotionShiftSet(winner->model[0], HmfModelData[winner->motion[1]].unk02, 0, 6, 2);
             winner->rot.y = atan2df(D_8010D1A4_fridged_bridges[D_8010DA60_fridged_bridges].x - winner->trans.x,
                                     D_8010D1A4_fridged_bridges[D_8010DA60_fridged_bridges].z - winner->trans.z);
             D_8010D366_fridged_bridges = 1;
@@ -1384,12 +1384,12 @@ void func_80109390_fridged_bridges(omObjData *obj) {
         case 4:
             if (D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->work[0] == 1 && (func_800E6E8C_minigame() & 0xFF) == 4) {
                 data = D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->data;
-                func_80017954_main(D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->model[0], 2,
+                HuCharTexAnimStart(D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->model[0], 2,
                                    GwPlayer[data->player].chr,
                                    D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->model[5]);
-                func_8001C624_main(D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->model[0],
+                Hu3DMotionShiftSet(D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->model[0],
                                    HmfModelData[D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->motion[5]].unk02, 0, 6, 0);
-                func_80045ED0_main(D_800A178C_main[GwPlayer[D_8010DA60_fridged_bridges].chr][0] | 0x2F);
+                CharVoicePlay(D_800A178C_main[GwPlayer[D_8010DA60_fridged_bridges].chr][0] | 0x2F);
                 D_8010D366_fridged_bridges = 5;
                 for (i = 0; i < 4; i++) {
                     winner = D_8010DA64_fridged_bridges[i];
@@ -1455,10 +1455,10 @@ s32 func_80109988_fridged_bridges(omObjData *obj, FridgedHit *hit) {
         hit->type[i] = 0xFFFF;
         model = D_8010DA6C_fridged_bridges->model[data->player];
         verts = HmfModelData[model].hmf->unk50;
-        func_80021C14_main(model, D_800EBEB0_minigame, func_80109D4C_fridged_bridges, &pos);
-        face = func_80022198_main(D_800EBEB0_minigame);
+        Hu3DGridHitCheck(model, D_800EBEB0_minigame, func_80109D4C_fridged_bridges, &pos);
+        face = Hu3DGridHitListNext(D_800EBEB0_minigame);
         while (face != NULL) {
-            height = func_800204F4_main(x, y, z, verts, face);
+            height = HuFaceHeightGet(x, y, z, verts, face);
             if (height > best) {
                 best = height;
                 hit->dist[i] = height;
@@ -1467,17 +1467,17 @@ s32 func_80109988_fridged_bridges(omObjData *obj, FridgedHit *hit) {
                     data->unk1C = hit->type[8];
                 }
             }
-            face = func_80022198_main(D_800EBEB0_minigame);
+            face = Hu3DGridHitListNext(D_800EBEB0_minigame);
         }
         for (j = 0; j < data->unk24; j++) {
             pos.x = x - D_8010D9A0_fridged_bridges[data->player][j].x;
             pos.z = z - D_8010D9A0_fridged_bridges[data->player][j].z;
             model = D_8010DA70_fridged_bridges->model[data->player * 5 + 1 + j];
             verts = HmfModelData[model].hmf->unk50;
-            func_80021C14_main(model, D_800EBEB0_minigame, func_80109D4C_fridged_bridges, &pos);
-            face = func_80022198_main(D_800EBEB0_minigame);
+            Hu3DGridHitCheck(model, D_800EBEB0_minigame, func_80109D4C_fridged_bridges, &pos);
+            face = Hu3DGridHitListNext(D_800EBEB0_minigame);
             while (face != NULL) {
-                height = func_800204F4_main(x, y, z, verts, face);
+                height = HuFaceHeightGet(x, y, z, verts, face);
                 if (height > best) {
                     best = height;
                     hit->dist[i] = height;
@@ -1486,7 +1486,7 @@ s32 func_80109988_fridged_bridges(omObjData *obj, FridgedHit *hit) {
                         data->unk1C = hit->type[8];
                     }
                 }
-                face = func_80022198_main(D_800EBEB0_minigame);
+                face = Hu3DGridHitListNext(D_800EBEB0_minigame);
             }
         }
         if (best == -10000.0f) {
@@ -1500,7 +1500,7 @@ void func_80109D4C_fridged_bridges(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_80109D6C_fridged_bridges(arg3, arg1 - 2, arg2);
 }
 
-f32 func_8002048C_main(f32, f32, MinigameVtx16 *, MinigameVtx16 *);
+f32 HuTriSideXZ(f32, f32, MinigameVtx16 *, MinigameVtx16 *);
 
 s32 func_80109D6C_fridged_bridges(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
     f32 x = pos->x;
@@ -1513,12 +1513,12 @@ s32 func_80109D6C_fridged_bridges(Vec *pos, s16 *indices, MinigameVtx16 *verts) 
 
     indices++;
 
-    if (func_8002048C_main(x, z, &verts[indices[0]], &verts[indices[1]]) > 0.0f) {
+    if (HuTriSideXZ(x, z, &verts[indices[0]], &verts[indices[1]]) > 0.0f) {
         for (i = 1; i < count; i++) {
             next = (i + 1) % count;
             a = &verts[indices[i]];
             b = &verts[indices[next]];
-            if (func_8002048C_main(x, z, a, b) < 0.0f) {
+            if (HuTriSideXZ(x, z, a, b) < 0.0f) {
                 return 0;
             }
         }
@@ -1527,7 +1527,7 @@ s32 func_80109D6C_fridged_bridges(Vec *pos, s16 *indices, MinigameVtx16 *verts) 
             next = (i + 1) % count;
             a = &verts[indices[i]];
             b = &verts[indices[next]];
-            if (func_8002048C_main(x, z, a, b) > 0.0f) {
+            if (HuTriSideXZ(x, z, a, b) > 0.0f) {
                 return 0;
             }
         }
@@ -1602,7 +1602,7 @@ void func_8010A1A4_fridged_bridges(omObjData *obj) {
     ice->data = work = HuMemAllocTag(sizeof(FridgedIceWork), 0x7918);
     work->player = obj;
     ice->model[0] = obj->model[2];
-    func_8001C258_main(ice->model[0], 4, 0);
+    Hu3DModelAttrChange(ice->model[0], 4, 0);
     angle = (rand8() * rand8()) % 3600 / 10.0f;
     x = sindf(angle) * 600.0f + obj->trans.x;
     z = cosdf(angle) * 600.0f + obj->trans.z;
@@ -1638,11 +1638,11 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
             pos.x = obj->trans.x;
             pos.y = obj->trans.y;
             pos.z = obj->trans.z;
-            func_80012B14_main(pd->player, &pos, out);
+            Hu3DCam3DToViewport(pd->player, &pos, out);
             out[0] -= D_8010D1D4_fridged_bridges[pd->player][0];
             out[1] -= D_8010D1D4_fridged_bridges[pd->player][1];
             if (out[0] >= 0.0f && out[0] < 160.0 && out[1] >= 0.0f && out[1] < 120.0f && work->se == -1) {
-                work->se = func_8004AC98_main(0x431, pd->player);
+                work->se = HuAudFXPlayPlayerChecked(0x431, pd->player);
             }
             if (dist > 18.0f) {
                 obj->trans.x = (work->player->trans.x - obj->trans.x) / dist * 18.0f + obj->trans.x;
@@ -1663,7 +1663,7 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
                 obj->trans.y = 10.0f;
                 work->player->func = func_801075A4_fridged_bridges;
                 work->state = 2;
-                func_8001C814_main(work->player->model[0], 1, 1);
+                Hu3DMotionAttrChange(work->player->model[0], 1, 1);
             }
             break;
         case 2:
@@ -1676,8 +1676,8 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
             Hu3DModelPosSet(work->player->model[3], work->player->trans.x, obj->trans.y - 160.0f, work->player->trans.z);
             if (obj->trans.y > 900.0f) {
                 work->state = 3;
-                func_8001C258_main(obj->model[0], 4, 4);
-                func_8001C258_main(work->player->model[3], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(work->player->model[3], 4, 4);
             }
             break;
         case 3:
@@ -1697,8 +1697,8 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
                 omSetTra(work->player, pd->unk5C, 740.0f, pd->unk64);
                 Hu3DModelPosSet(work->player->model[0], work->player->trans.x, work->player->trans.y, work->player->trans.z);
                 Hu3DModelPosSet(work->player->model[3], work->player->trans.x, work->player->trans.y, work->player->trans.z);
-                func_8001C258_main(obj->model[0], 4, 0);
-                func_8001C258_main(work->player->model[3], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(work->player->model[3], 4, 0);
             }
             break;
         case 4:
@@ -1712,19 +1712,19 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
             if (obj->trans.y < 160.0f) {
                 obj->trans.y = 160.0f;
                 work->state = 5;
-                func_8001C5B4_main(work->player->model[0], work->player->motion[0]);
-                func_8001C814_main(work->player->model[0], 2, 2);
+                Hu3DMotionCopy(work->player->model[0], work->player->motion[0]);
+                Hu3DMotionAttrChange(work->player->model[0], 2, 2);
                 Hu3DModelPosSet(work->player->model[1], work->player->trans.x, 0.0f, work->player->trans.z);
-                func_8001C258_main(work->player->model[1], 4, 0);
+                Hu3DModelAttrChange(work->player->model[1], 4, 0);
                 work->timer = 0;
                 pd->unk50 = 1.0f;
-                func_8004AC98_main(0x430, pd->player);
+                HuAudFXPlayPlayerChecked(0x430, pd->player);
             }
             break;
         case 5:
             if (D_8010DA68_fridged_bridges == 1 && work->unk08 == D_8010DA68_fridged_bridges) {
                 work->state = 6;
-                func_8001C258_main(work->player->model[0], 4, 0);
+                Hu3DModelAttrChange(work->player->model[0], 4, 0);
                 pd->state = 1;
                 break;
             }
@@ -1736,11 +1736,11 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
             if (work->timer >= 30) {
                 if (work->unk08 == 0) {
                     work->unk08 = 1;
-                    func_8001C258_main(work->player->model[0], 4, 0);
+                    Hu3DModelAttrChange(work->player->model[0], 4, 0);
                     if (pd->unk28 == 1) {
-                        func_8001C258_main(D_8010DA70_fridged_bridges->model[pd->player * 5], 4, 0);
+                        Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[pd->player * 5], 4, 0);
                     }
-                    func_8001C258_main(work->player->model[3], 4, 4);
+                    Hu3DModelAttrChange(work->player->model[3], 4, 4);
                     pd->state = 1;
                     pd->unk08 = pd->unk0C = 0.0f;
                     pd->unk2C->work[0] = 1;
@@ -1759,17 +1759,17 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
                 }
             } else {
                 if (work->timer & 1) {
-                    func_8001C258_main(work->player->model[0], 4, 4);
+                    Hu3DModelAttrChange(work->player->model[0], 4, 4);
                     if (pd->unk28 == 1) {
-                        func_8001C258_main(D_8010DA70_fridged_bridges->model[pd->player * 5], 4, 4);
+                        Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[pd->player * 5], 4, 4);
                     }
-                    func_8001C258_main(work->player->model[3], 4, 0);
+                    Hu3DModelAttrChange(work->player->model[3], 4, 0);
                 } else {
-                    func_8001C258_main(work->player->model[0], 4, 0);
+                    Hu3DModelAttrChange(work->player->model[0], 4, 0);
                     if (pd->unk28 == 1) {
-                        func_8001C258_main(D_8010DA70_fridged_bridges->model[pd->player * 5], 4, 0);
+                        Hu3DModelAttrChange(D_8010DA70_fridged_bridges->model[pd->player * 5], 4, 0);
                     }
-                    func_8001C258_main(work->player->model[3], 4, 4);
+                    Hu3DModelAttrChange(work->player->model[3], 4, 4);
                 }
                 pd->unk50 -= 0.03f;
                 Hu3DModelScaleSet(work->player->model[3], pd->unk50, pd->unk50, pd->unk50);
@@ -1778,7 +1778,7 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
         case 6:
             obj->trans.y += 40.0f;
             if (obj->trans.y > 1500.0f) {
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 if (work->se != -1) {
                     HuAudFXStop(work->se);
                 }
@@ -1790,9 +1790,9 @@ void func_8010A360_fridged_bridges(omObjData *obj) {
             omSetTra(work->player, obj->trans.x, obj->trans.y - 160.0f, obj->trans.z + 30.0f);
             Hu3DModelPosSet(work->player->model[3], work->player->trans.x, obj->trans.y - 160.0f, work->player->trans.z);
             if (obj->trans.y > 1500.0f) {
-                func_8001C258_main(work->player->model[0], 4, 4);
+                Hu3DModelAttrChange(work->player->model[0], 4, 4);
             del:
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 if (work->se != -1) {
                     HuAudFXStop(work->se);
                 }
@@ -1897,7 +1897,7 @@ void func_8010B164_fridged_bridges(void) {
     for (i = 0; i < 4; i++) {
         obj = D_8010DA78_fridged_bridges[i] = omAddObj(30, 1, 0, -1, func_8010B3EC_fridged_bridges);
         if (i == 0) {
-            obj->model[0] = func_8000B108_main(0x450010, 0x20699);
+            obj->model[0] = ModelRead3(0x450010, 0x20699);
         } else {
             obj->model[0] = Hu3DModelLink(D_8010DA78_fridged_bridges[0]->model[0]);
         }
@@ -1908,13 +1908,13 @@ void func_8010B164_fridged_bridges(void) {
         work->index = i;
         omSetTra(obj, D_8010D1FC_fridged_bridges[i].pos[0].x, -150.0f, D_8010D1FC_fridged_bridges[i].pos[0].z);
         omSetSca(obj, 0.5f, 0.5f, 0.5f);
-        func_8001C8A8_main(obj->model[0], D_8010CF48_fridged_bridges[i]);
+        Hu3DModelCameraSet(obj->model[0], D_8010CF48_fridged_bridges[i]);
         angle = atan2df(-(obj->trans.x - D_8010D1FC_fridged_bridges[i].pos[1].x), -(obj->trans.z - D_8010D1FC_fridged_bridges[i].pos[1].z));
         if (angle < 0.0f) {
             angle += 360.0f;
         }
         omSetRot(obj, 0.0f, angle, 0.0f);
-        func_8001C814_main(obj->model[0], 2, 2);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
         dx = D_8010D1FC_fridged_bridges[i].pos[0].x - D_8010D1FC_fridged_bridges[i].pos[1].x;
         dx *= dx;
         dz = D_8010D1FC_fridged_bridges[i].pos[0].z - D_8010D1FC_fridged_bridges[i].pos[1].z;

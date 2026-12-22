@@ -92,34 +92,34 @@ typedef struct TextWindow {
     /* 0x278 */ char pad278[4];                     /* maybe part of unk276[3]? */
 } TextWindow;                                       /* size = 0x27C */
 
-void func_8005A6B0_main(void);
-s16 func_8005A968_main(s16, s16, s16, s16, s32, s16);
-void func_8005B43C_main(s16, s32, s16, s16);
-void func_8005B6BC_main(s16 win_id, u32 arg1, s8 arg2);
-void func_8005BDFC_main(s16, s32);
-void func_8005BE30_main(s16, s32);
-void func_8005BEE0_main(s16, s16);
-void func_8005C02C_main(s16, s32);
-void func_8005C060_main(s16, u8, u8, u8, u8);
-void func_8005D294_main(s16);
-void func_8005E1A8_main(s16, s16);
-void func_8005F364_main(s16);
-void func_8005F524_main(void);
-void func_8005FBF8_main(s16, u8, u8, u8);
-void func_8005FE90_main(s16);
-void func_8005FFA8_main(s16);
-void func_8006022C_main(u32 mesg, s16);
-void func_80060394_main(s16, s16*, ...);
-void func_80061388_main(s16);
-void func_80060144_main(s16 obj);
-void *func_800364DC_main(s32 arg0);
-void func_800365E8_main(void *ptr);
-s16 func_8005B7B8_main(s16 win_id, u32 spriteMainFsPair, s16 arg2, s16 arg3, s16 arg4);
-void func_8005BA90_main(s16, s16, s16);
-void func_8005BCA4_main(s16, s16, s16);
-void func_8005DDDC_main(void);
-void func_8005F904_main(void);
-void func_800605A4_main(u32);
+void HuWinInit(void);
+s16 HuWinCreate(s16, s16, s16, s16, s32, s16);
+void HuWinMesSet(s16, s32, s16, s16);
+void HuWinInsertMesSet(s16 win_id, u32 arg1, s8 arg2);
+void HuWinMesSpeedSet(s16, s32);
+void HuWinPriSet(s16, s32);
+void HuWinBGTPLvlSet(s16, s16);
+void HuWinMesColSet(s16, s32);
+void HuWinMesPalSet(s16, u8, u8, u8, u8);
+void HuWinMesClear(s16);
+void HuWinTabSet(s16, s16);
+void HuWinKill(s16);
+void HuWinAllKill(void);
+void HuWinBGColSet(s16, u8, u8, u8);
+void HuWinDispOff(s16);
+void HuWinDispOn(s16);
+void HuWinInsertMesSizeSet(u32 mesg, s16);
+void HuWinMesMaxSizeGet(s16, s16*, ...);
+void HuWinPortraitOpen(s16);
+void HuWinStub(s16 obj);
+void *HuStrRead(s32 arg0);
+void HuStrFree(void *ptr);
+s16 HuWinSprAdd(s16 win_id, u32 spriteMainFsPair, s16 arg2, s16 arg3, s16 arg4);
+void HuWinPosSet(s16, s16, s16);
+void HuWinCenterPointSet(s16, s16, s16);
+void HuWinProc(void);
+void HuWinComKeyReset(void);
+void HuWinMesSizeCalc(u32);
 
 extern TextWindow* D_800CC69C_main;
 

@@ -1,9 +1,9 @@
 #include "common.h"
 
-void func_800772E0_main(void *src, void *dst, s32 len);
+void alCopy(void *src, void *dst, s32 len);
 
 // libultra alEvtqNew.
-void func_800757B0_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount) {
+void alEvtqNew(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount) {
     s32 i;
 
     evtq->eventCount = 0;
@@ -17,7 +17,7 @@ void func_800757B0_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCoun
 }
 
 // libultra alEvtqNextEvent.
-ALMicroTime func_8007582C_main(ALEventQueue *evtq, ALEvent *evt) {
+ALMicroTime alEvtqNextEvent(ALEventQueue *evtq, ALEvent *evt) {
     ALEventListItem *item;
     ALMicroTime delta;
     OSIntMask mask;
@@ -26,7 +26,7 @@ ALMicroTime func_8007582C_main(ALEventQueue *evtq, ALEvent *evt) {
     item = (ALEventListItem *)evtq->allocList.next;
     if (item) {
         alUnlink((ALLink *)item);
-        func_800772E0_main(&item->evt, evt, sizeof(*evt));
+        alCopy(&item->evt, evt, sizeof(*evt));
         alLink((ALLink *)item, &evtq->freeList);
         delta = item->delta;
     } else {
@@ -52,7 +52,7 @@ void func_800758C4_main(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
         return;
     }
     alUnlink((ALLink *)item);
-    func_800772E0_main(evt, &item->evt, sizeof(*evt));
+    alCopy(evt, &item->evt, sizeof(*evt));
     if (delta == AL_EVTQ_END) {
         postAtEnd = -1;
     }
@@ -80,7 +80,7 @@ void func_800758C4_main(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
 }
 
 // libultra alEvtqFlush.
-void func_800759D0_main(ALEventQueue *evtq) {
+void alEvtqFlush(ALEventQueue *evtq) {
     ALLink *thisNode;
     ALLink *nextNode;
     OSIntMask mask;
@@ -97,7 +97,7 @@ void func_800759D0_main(ALEventQueue *evtq) {
 }
 
 // libultra alEvtqFlushType.
-void func_80075A48_main(ALEventQueue *evtq, s16 type) {
+void alEvtqFlushType(ALEventQueue *evtq, s16 type) {
     ALLink *thisNode;
     ALLink *nextNode;
     ALEventListItem *thisItem;

@@ -17,9 +17,9 @@ UnkBoard2 *MBArrowCreate(s32 arg0) {
     arrow = HuMemMemoryAllocTemp(sizeof(UnkBoard2));
     arrow->unk_00 = 0;
     arrow->obj = MBModelCreate(models[arg0], NULL);
-    func_8001C258_main(arrow->obj->omObj1->model[0], 0x180, 0);
-    func_8001C8E4_main(arrow->obj->omObj1->model[0], 0x1400);
-    func_8001C448_main(arrow->obj->omObj1->model[0]);
+    Hu3DModelAttrChange(arrow->obj->omObj1->model[0], 0x180, 0);
+    Hu3DModelTaskModeSet(arrow->obj->omObj1->model[0], 0x1400);
+    Hu3DModelRemakeStatic(arrow->obj->omObj1->model[0]);
     MBModelTempAllocFree(arrow->obj);
     return arrow;
 }
@@ -44,7 +44,7 @@ UnkEA790Struct* MBArrowSelCreate(void) {
 }
 
 // Remove the selector with all of its arrows.
-void func_800D6CA0_shared_board(UnkEA790Struct* sel) {
+void MBArrowSelKill(UnkEA790Struct* sel) {
     UnkBoard2** arrows;
     s32 i;
 

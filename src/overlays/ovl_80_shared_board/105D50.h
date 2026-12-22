@@ -15,7 +15,7 @@ s32 MBPlayerCoinCheck(s32 playerNo, s32 requiredCoins);
 void MBPlayerSpeedSet(s32 playerNo, f32 arg1);
 void MBPlayerMotionWait(s32 playerNo);
 void MBPlayerMotionSet(s32 playerNo, s16 arg1, u16 arg2) ;
-void func_800F2388_shared_board(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 arg4) ;
+void MBPlayerMotionShiftSet(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 arg4) ;
 void MBPlayerComLevelSet(s32 playerNo, u8 arg1);
 void func_800F2484_shared_board(s32 arg0);
 void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
@@ -23,7 +23,7 @@ void MBPlayerModelMotCreate(s16 arg0, u32 *arg1); //unused
 void MBPlayerModelDefaultCreate(s16 playerNo);
 void MBPlayerModelNoMotCreate(s16 playerNo); //unused
 void MBPlayerModelKill(s16 playerNo); //unused
-void func_800F26E8_shared_board(void);
+void MBPlayerModelInit(void);
 void func_800F27C4_shared_board(void);
 
 #endif //_ovl_80_105D50

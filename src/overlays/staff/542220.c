@@ -1,9 +1,9 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
-void func_80013390_main(s16, s32, s32, void (*)(s16));
-void func_800138EC_main(s16, s32, s32);
-s32 func_80013928_main(s16);
-void func_80013954_main(s16, s32);
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
+void HuParticleFlagSet(s16, s32, s32);
+s32 HuParticleFlagGet(s16);
+void HuParticleCountSet(s16, s32);
 void func_8010F04C_staff(s16, u32);
 void func_8010F3E4_staff(s16, f32, f32, f32, f32, f32, f32, s32, s32, s32);
 void func_8010F4C4_staff(s16);
@@ -16,7 +16,7 @@ typedef struct SplinePath {
     Vec *pos;
     f32 (*time)[2];
 } SplinePath;
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 
 typedef struct UnkStaff {
     char unk_00[0x18];
@@ -125,10 +125,10 @@ void func_80106E20_staff(void);
 void func_801059A0_staff(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
-    func_800142A0_main(25);
+    HmfSprInit(25);
     omInitObjMan(51, 25);
-    func_8005A6B0_main();
-    func_8004A208_main();
+    HuWinInit();
+    omSysObjInit();
     D_800CD280_main = 0;
     D_80111564_staff = 80.0f;
     D_80111560_staff = 6000.0f;
@@ -148,7 +148,7 @@ void func_801059A0_staff(void) {
     HmfLightColorSet(3, 0xF0, 0xF0, 0xF0);
     HmfLightDirSet(3, 0.0f, 100.0f, 0.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
-    func_8001F38C_main(0, 0, 0);
+    Hu3DBGColorSet(0, 0, 0);
     omPrcSetStatBit(omAddPrcObj(func_80106720_staff, 0x1100, 0x400, 0), 0xA0);
     D_8011155C_staff = 0;
     func_80106C50_staff();
@@ -202,7 +202,7 @@ void func_80105CB4_staff(omObjData *obj) {
     if (WipeStatGet() != 0) {
         return;
     }
-    func_8005F524_main();
+    HuWinAllKill();
     stat = 0x14;
     switch (D_8011155C_staff) {
         case 0:
@@ -259,11 +259,11 @@ void func_80105E6C_staff(StaffModelDef *def, s16 *slot, s32 count) {
         return;
     }
     for (i = 0; i < count; def++, i++, slot += 2) {
-        model = slot[0] = func_8000B108_main(def->dir, def->file);
+        model = slot[0] = ModelRead3(def->dir, def->file);
         func_80105DB8_staff(def, model);
         slot[1] = HmfModelData[model].unk02;
         if (slot[1] >= 0) {
-            func_8001C814_main(model, -1, def->motion);
+            Hu3DMotionAttrChange(model, -1, def->motion);
         }
     }
 }
@@ -462,7 +462,7 @@ void func_8010674C_staff(StaffCamKey *keys, f32 speed, void (*cb)(s16, s16, s16)
             p[1] = *b++;
             p[2] = *c++;
             p[3] = *d++;
-            *o++ = func_80018ACC_main(p, k, i);
+            *o++ = HuCurveInterp(p, k, i);
         }
         Center.x = out[3];
         Center.y = out[4];

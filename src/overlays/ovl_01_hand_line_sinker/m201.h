@@ -20,9 +20,9 @@
 #define FISH_Y -240.0f
 #define ROD_TIP_Y 240.0f
 
-// Model attributes, for func_8001C258_main(model, mask, value).
+// Model attributes, for Hu3DModelAttrChange(model, mask, value).
 #define MODEL_HIDDEN 4
-#define MODEL_ATTACHED 0x4000 // Follows the model it was attached to with func_8001EF6C_main.
+#define MODEL_ATTACHED 0x4000 // Follows the model it was attached to with Hu3DModelHookSet.
 
 // Stages of a minigame, as returned by func_800E6E8C_minigame.
 enum {
@@ -190,14 +190,14 @@ typedef struct M201EffectWork {
 } M201EffectWork; // size 0x1C
 
 // Shared functions used here that have no names yet:
-//   func_8000B108_main(file, flags)            load a model
-//   func_8000B460_main(obj, slot, file)        load a motion into obj->motion[slot]
-//   func_8001C5B4_main(model, motion)          switch to a motion at once
-//   func_8001C624_main(model, motion, ...)     blend into a motion over a number of frames
-//   func_8001C258_main(model, mask, value)     change model attributes
-//   func_8001EF6C_main(model, parent, name)    attach a model to a named part of another
-//   func_80047E90_main(obj, flags)             set flags in obj->unk10
-//   func_8004AC98_main, func_8004ACE0_main     play a sound for a player
+//   ModelRead3(file, flags)            load a model
+//   MotionRead(obj, slot, file)        load a motion into obj->motion[slot]
+//   Hu3DMotionCopy(model, motion)          switch to a motion at once
+//   Hu3DMotionShiftSet(model, motion, ...)     blend into a motion over a number of frames
+//   Hu3DModelAttrChange(model, mask, value)     change model attributes
+//   Hu3DModelHookSet(model, parent, name)    attach a model to a named part of another
+//   omSetObjFlagBit(obj, flags)             set flags in obj->unk10
+//   HuAudFXPlayPlayerChecked, CharFXPlayPlayer     play a sound for a player
 //   func_800E6E8C_minigame, func_800E6F0C_minigame   get and set the minigame stage
 
 // Data

@@ -50,7 +50,7 @@ void HmfLightInit(void) {
         D_800CE1D4_main->unk02[var_a1].unk06 = 100;
     }
     D_800CE1D4_main->unk00 = 1;
-    func_80019968_main(1);
+    HmfHiliteLightSet(1);
 }
 
 // Does nothing.
@@ -145,7 +145,7 @@ void HmfLightDirSet(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
 }
 
 // The same direction and color setup for one light that belongs to a model.
-void func_80019668_main(HmfData_UnkD0 *arg0) {
+void HmfLightLocalExec(HmfData_UnkD0 *arg0) {
     Light *temp_s0 = &arg0->unk08[D_800D2008_main];
 
     temp_s0->l.col[0] = temp_s0->l.colc[0] = arg0->unk00;
@@ -178,7 +178,7 @@ void func_80019668_main(HmfData_UnkD0 *arg0) {
 }
 
 // Copies a model's lights into the global lights starting at arg1. Returns how many.
-s16 func_80019828_main(s16 arg0, s16 arg1) {
+s16 HmfModelLightSet(s16 arg0, s16 arg1) {
     HmfData *temp_v0_2 = HmfModelData[arg0].hmf;
     UnkLightData_unk02 *temp_s5 = temp_v0_2->unkC0;
     s16 temp_v0 = temp_v0_2->unk20;
@@ -193,6 +193,6 @@ s16 func_80019828_main(s16 arg0, s16 arg1) {
 }
 
 // Stores a value in D_800CC0B4_main. Its use is not worked out.
-void func_80019968_main(s16 arg0) {
+void HmfHiliteLightSet(s16 arg0) {
     D_800CC0B4_main = arg0;
 }

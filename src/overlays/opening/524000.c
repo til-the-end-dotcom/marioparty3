@@ -79,37 +79,37 @@ void opWipeKill(s32);
 void opEspKill(void);
 void opAnimKill(s32);
 
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
-void func_8000BC88_main(u16, u16);
+void espAttrReset(u16, u16);
 
-void func_8000BCC8_main(u16, s32);
+void espPriSet(u16, s32);
 
-void func_8001C814_main(s16, s16, s16);
+void Hu3DMotionAttrChange(s16, s16, s16);
 
-void func_8005FFA8_main(s16);
+void HuWinDispOn(s16);
 
-void func_8005FE90_main(s16);
+void HuWinDispOff(s16);
 
-void func_8000BBD4_main(u16, s16, s16);
+void espPosSet(u16, s16, s16);
 
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
-u16 func_8000B108_main(s32, s32);
+u16 ModelRead3(s32, s32);
 void Hu3DModelPosSet(s16, f32, f32, f32);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 
-void func_8001C624_main(s16, s16, s16, s16, s16);
+void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
-void func_8001C92C_main(s16, f32);
+void Hu3DMotionSpeedSet(s16, f32);
 
-void func_8000BDDC_main(u16, s32);
-void func_8000BD94_main(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
+void espAnimFrameSet(u16, s32, s32);
 
 void func_80107140_opening(s32, s32, s32, s32, s32, s32, s32);
 
@@ -174,7 +174,7 @@ typedef struct OpSwirlWork {
 
 void func_80107A90_opening(s32);
 
-s32 func_800452A0_main(void *, void *);
+s32 GMesStrConvertCall(void *, void *);
 
 typedef struct OpeningSprSlot {
     /* 0x00 */ u8 unk00;
@@ -191,7 +191,7 @@ extern Vec D_80114C40_opening;
 extern Vec D_80114C4C_opening;
 extern Vec D_80114C58_opening;
 extern s8 D_800D2132_main;
-void func_80030030_main(f32);
+void Hu3DFrameStepSet(f32);
 
 void opObjectInit(void) {
     Vec pos;
@@ -199,9 +199,9 @@ void opObjectInit(void) {
     Vec up;
 
     omInitObjMan(0x20, 8);
-    func_800142A0_main(8);
-    func_8004A208_main();
-    func_8000B5F0_main(1);
+    HmfSprInit(8);
+    omSysObjInit();
+    omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     pos = D_80114C40_opening;
@@ -211,10 +211,10 @@ void opObjectInit(void) {
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 41.0f, 80.0f, 8000.0f);
     Hu3DCamSetPositionOrientation(0, &pos, &target, &up);
-    func_80030030_main(1.0f);
-    func_8004A950_main();
+    Hu3DFrameStepSet(1.0f);
+    HuAudSeqStop();
     pfInit();
-    func_8005A6B0_main();
+    HuWinInit();
     HmfLightMaxSet(2);
     HmfLightColorSet(0, 0x80, 0x80, 0x80);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);

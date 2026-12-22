@@ -2,40 +2,40 @@
 #include "game/gamework_data.h"
 #include "game/gamework_data.h"
 
-// Saving and loading. The game's structures are packed into bit-compact form (func_8004F504_main and
+// Saving and loading. The game's structures are packed into bit-compact form (SaveSystemStruct and
 // related) and copied into the save file buffer, which carries a checksum at the end.
-// The offsets (D_800D04B0_main and so on) lay the file out as: common settings, then separate areas for
+// The offsets (SaveSizeCommon and so on) lay the file out as: common settings, then separate areas for
 // the kinds of suspended game, each with its own system data and player data.
 
 extern u8 D_800A1E81_main;
 extern u8 D_800D09A8_main[];
 extern u8 D_800D0E50_main[];
-extern u16 D_800CE2C0_main;
+extern u16 SaveSizeTotal;
 extern u8 D_800BBAB0_main;
 extern u8 gEncodedSaveBuffer[220];
-extern u16 D_800D04B0_main;
-extern u16 D_800CBB64_main;
-extern u16 D_800CCF54_main;
-void func_8004F8BC_main(u8 *encoded, u8 *decoded);
-void func_8004F95C_main(u8 *encoded, u8 *decoded);
-s32 func_8004F564_main(u8 *sourceData);
-void func_80050D38_main(void);
+extern u16 SaveSizeCommon;
+extern u16 SaveSizeSystem;
+extern u16 SaveSizePlayer;
+void LoadSystemStruct(u8 *encoded, u8 *decoded);
+void LoadPlayerStruct(u8 *encoded, u8 *decoded);
+s32 SaveCommonStruct(u8 *sourceData);
+void SLBoxSetChecksum(void);
 s32 WriteEepromBox(s8 saveFileIndex);
-void func_8004F9AC_main(u8 *encoded, u8 *decoded);
+void LoadCommonStruct(u8 *encoded, u8 *decoded);
 s32 ReadEepromBox(s8, u16, void *, u16);
 u16 CalcChecksumEeprom(u8 *data, u16 startIndex, u16 size);
-void func_8000C6C0_main(s8, u16, void *, u16);
+void WriteEepromBoxBuf(s8, u16, void *, u16);
 s32 ReadEepromCommonBuf(u8 *buf);
 
-s32 func_80050064_main(s32 arg0);
-s32 func_8004F504_main(u8 *sourceData);
+s32 SLSaveCommon(s32 arg0);
+s32 SaveSystemStruct(u8 *sourceData);
 s32 SavePlayerStruct(u8 *sourceData);
 void ClearBoxBuf(s8 saveFileIndex);
 
 // Set the game data to its defaults and, if the EEPROM works, write a fresh save file.
-void func_8004FCF0_main(void) {
+void SLInitData(void) {
     GWInit();
-    func_8000E978_main();
+    GWInitSaveData();
     GwCommon.languageIndex = 2;
     GwCommon.unk9F = 3;
     GwCommon.unkA2 = 3;
@@ -48,19 +48,19 @@ void func_8004FCF0_main(void) {
         ClearBoxBuf(D_800A1E81_main);
         _SetFlag(0x2E);
         _SetFlag(0x2F);
-        func_80050064_main(0);
-        memset(D_800D0E50_main + D_800D04B0_main, 0, 0x2A0 - D_800D04B0_main);
-        func_80050D38_main();
+        SLSaveCommon(0);
+        memset(D_800D0E50_main + SaveSizeCommon, 0, 0x2A0 - SaveSizeCommon);
+        SLBoxSetChecksum();
         WriteEepromBox(D_800A1E81_main);
     }
 }
 
-s32 func_80050CDC_main(void);
-s32 func_80050D84_main(void);
-void func_80050CFC_main(void);
+s32 SLReadCommonBlock(void);
+s32 SLBoxChecksumOk(void);
+void SLWriteCommonBlock(void);
 void SLCurBoxNoSet(u32 arg0);
 s32 InitEeprom(u8 *type);
-s32 func_8000C9C8_main(s8);
+s32 ClearEepromBox(s8);
 extern s8 D_800A1E80_main;
 extern s16 D_800A1E82_main;
 extern u8 D_800D20EC_main;
@@ -69,7 +69,7 @@ extern u8 D_800D0450_main[];
 
 // Boot check: find the EEPROM, repair a bad common block and clear corrupt save files. Returns bits that
 // say what was reset (bits 0-2 the files, bit 3 the common block, 0x1F or 0xFF for larger problems).
-s32 func_8004FDC0_main(void) {
+s32 SLInit(void) {
     u8 eepType;
     s32 i;
     s32 ret;
@@ -96,7 +96,7 @@ s32 func_8004FDC0_main(void) {
         } else {
             D_800D20EC_main = 0;
         }
-        ret = func_80050CDC_main();
+        ret = SLReadCommonBlock();
         if (D_800D09BE_main != CalcChecksumEeprom(D_800D0450_main, 0, 0x16)) {
             ret = 1;
         }
@@ -104,34 +104,34 @@ s32 func_8004FDC0_main(void) {
             memset(D_800D09A8_main, 0, 0x18);
             D_800D09A8_main[1] = 0xFF;
             D_800D09A8_main[0] &= ~1;
-            func_80050CFC_main();
+            SLWriteCommonBlock();
             D_800D20EC_main |= 8;
         }
         for (i = 0; i < 3; i++) {
             SLCurBoxNoSet(i);
-            ret = func_80050800_main();
-            if (ret == 0 && func_80050D84_main() == 0) {
+            ret = SLLoadCommon();
+            if (ret == 0 && SLBoxChecksumOk() == 0) {
                 ret = 1;
             }
             if (GwCommon.unk_00 == 0) {
                 if (D_800D09A8_main[1] == i) {
                     D_800D09A8_main[1] = 0xFF;
-                    func_80050CFC_main();
+                    SLWriteCommonBlock();
                 }
             }
             if (GwCommon.unk_00 != 0 && ((GwCommon.unk_00 != 0x91) | (ret != 0))) {
-                func_8000C9C8_main(i);
+                ClearEepromBox(i);
                 D_800D20EC_main |= 1 << i;
             }
         }
         if (D_800D09A8_main[0] & 1) {
-            func_80000F30_main(1);
+            HuSndMonoSet(1);
         } else {
-            func_80000F30_main(0);
+            HuSndMonoSet(0);
         }
     } else {
-        func_8004FCF0_main();
-        func_80000F30_main(0);
+        SLInitData();
+        HuSndMonoSet(0);
         D_800D20EC_main = 0xFF;
     }
     GwSystem.minigame_index = 0;
@@ -155,13 +155,13 @@ void func_8005005C_main(void) {
 }
 
 // Pack the common settings into the file buffer; write the file if flush is not 0.
-s32 func_80050064_main(s32 flush) {
+s32 SLSaveCommon(s32 flush) {
     if (D_800BBAB0_main == 0) {
         return 0;
     }
-    func_8000C6C0_main(D_800A1E81_main, 0, gEncodedSaveBuffer, func_8004F564_main((u8 *)&GwCommon));
+    WriteEepromBoxBuf(D_800A1E81_main, 0, gEncodedSaveBuffer, SaveCommonStruct((u8 *)&GwCommon));
     if (flush != 0) {
-        func_80050D38_main();
+        SLBoxSetChecksum();
         WriteEepromBox(D_800A1E81_main);
     } else {
         return 0;
@@ -169,20 +169,20 @@ s32 func_80050064_main(s32 flush) {
 }
 
 // Save the game in progress to its first area (system data and 4 players).
-s32 func_800500E0_main(s32 flush) {
+s32 SLSaveBoard(s32 flush) {
     s16 i;
     u16 offset;
 
     if (D_800BBAB0_main != 0) {
-        func_80050064_main(0);
-        func_8000C6C0_main(D_800A1E81_main, D_800D04B0_main, gEncodedSaveBuffer, func_8004F504_main((u8 *)&GwSystem));
-        offset = D_800D04B0_main + D_800CBB64_main;
+        SLSaveCommon(0);
+        WriteEepromBoxBuf(D_800A1E81_main, SaveSizeCommon, gEncodedSaveBuffer, SaveSystemStruct((u8 *)&GwSystem));
+        offset = SaveSizeCommon + SaveSizeSystem;
         for (i = 0; i < 4; i++) {
-            func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
-            offset += D_800CCF54_main;
+            WriteEepromBoxBuf(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
+            offset += SaveSizePlayer;
         }
         if (flush != 0) {
-            func_80050D38_main();
+            SLBoxSetChecksum();
             WriteEepromBox(D_800A1E81_main);
         } else {
             return 0;
@@ -192,24 +192,24 @@ s32 func_800500E0_main(s32 flush) {
     }
 }
 
-extern u16 D_800C9944_main;
-s32 func_8004F524_main(u8 *sourceData);
+extern u16 SaveSizeSystem2;
+s32 SaveSystemStruct2(u8 *sourceData);
 
 // Save the game in progress to the two player area.
-s32 func_80050200_main(s32 flush) {
+s32 SLSaveDuel(s32 flush) {
     s16 i;
     u16 offset;
 
     if (D_800BBAB0_main != 0) {
-        func_80050064_main(0);
-        func_8000C6C0_main(D_800A1E81_main, D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4), gEncodedSaveBuffer, func_8004F524_main((u8 *)&GwSystem));
-        offset = D_800C9944_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4));
+        SLSaveCommon(0);
+        WriteEepromBoxBuf(D_800A1E81_main, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4), gEncodedSaveBuffer, SaveSystemStruct2((u8 *)&GwSystem));
+        offset = SaveSizeSystem2 + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4));
         for (i = 0; i < 2; i++) {
-            func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
-            offset += D_800CCF54_main;
+            WriteEepromBoxBuf(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
+            offset += SaveSizePlayer;
         }
         if (flush != 0) {
-            func_80050D38_main();
+            SLBoxSetChecksum();
             WriteEepromBox(D_800A1E81_main);
         } else {
             return 0;
@@ -219,11 +219,11 @@ s32 func_80050200_main(s32 flush) {
     }
 }
 
-extern u16 D_800CD6A4_main;
-s32 func_8004F584_main(GW_STORY *);
+extern u16 SaveSizeStory;
+s32 SaveStoryStruct(GW_STORY *);
 
 // Save a story game: story data, system data and 4 players.
-s32 func_8005035C_main(s32 flush) {
+s32 SLSaveStory(s32 flush) {
     s16 i;
     u16 offset;
 
@@ -235,17 +235,17 @@ s32 func_8005035C_main(s32 flush) {
         for (i = 0; i < 12; i++) {
             GwStory.unk_64[3 + i] = GwStory.unk3[i];
         }
-        func_8000C6C0_main(D_800A1E81_main, D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) + D_800C9944_main, gEncodedSaveBuffer, func_8004F584_main(&GwStory));
-        func_80050064_main(0);
-        func_8000C6C0_main(D_800A1E81_main, D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2), gEncodedSaveBuffer, func_8004F524_main((u8 *)&GwSystem));
-        func_8000C6C0_main(D_800A1E81_main, D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) + D_800C9944_main, gEncodedSaveBuffer, func_8004F584_main(&GwStory));
-        offset = D_800CD6A4_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) + D_800C9944_main);
+        WriteEepromBoxBuf(D_800A1E81_main, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2, gEncodedSaveBuffer, SaveStoryStruct(&GwStory));
+        SLSaveCommon(0);
+        WriteEepromBoxBuf(D_800A1E81_main, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2), gEncodedSaveBuffer, SaveSystemStruct2((u8 *)&GwSystem));
+        WriteEepromBoxBuf(D_800A1E81_main, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2, gEncodedSaveBuffer, SaveStoryStruct(&GwStory));
+        offset = SaveSizeStory + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2);
         for (i = 0; i < 4; i++) {
-            func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
-            offset += D_800CCF54_main;
+            WriteEepromBoxBuf(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
+            offset += SaveSizePlayer;
         }
         if (flush != 0) {
-            func_80050D38_main();
+            SLBoxSetChecksum();
             return WriteEepromBox(D_800A1E81_main);
         }
         return 0;
@@ -254,22 +254,22 @@ s32 func_8005035C_main(s32 flush) {
 }
 
 
-// Like func_8005035C_main, but does not refresh the copy of the story fields first.
-s32 func_80050614_main(s32 flush) {
+// Like SLSaveStory, but does not refresh the copy of the story fields first.
+s32 SLSaveStoryNoCopy(s32 flush) {
     s16 i;
     u16 offset;
 
     if (D_800BBAB0_main != 0) {
-        func_80050064_main(0);
-        func_8000C6C0_main(D_800A1E81_main, D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2), gEncodedSaveBuffer, func_8004F524_main((u8 *)&GwSystem));
-        func_8000C6C0_main(D_800A1E81_main, D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) + D_800C9944_main, gEncodedSaveBuffer, func_8004F584_main(&GwStory));
-        offset = D_800CD6A4_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) + D_800C9944_main);
+        SLSaveCommon(0);
+        WriteEepromBoxBuf(D_800A1E81_main, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2), gEncodedSaveBuffer, SaveSystemStruct2((u8 *)&GwSystem));
+        WriteEepromBoxBuf(D_800A1E81_main, SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2, gEncodedSaveBuffer, SaveStoryStruct(&GwStory));
+        offset = SaveSizeStory + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2);
         for (i = 0; i < 4; i++) {
-            func_8000C6C0_main(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
-            offset += D_800CCF54_main;
+            WriteEepromBoxBuf(D_800A1E81_main, offset, gEncodedSaveBuffer, SavePlayerStruct((u8 *)&GwPlayer[i]));
+            offset += SaveSizePlayer;
         }
         if (flush != 0) {
-            func_80050D38_main();
+            SLBoxSetChecksum();
             return WriteEepromBox(D_800A1E81_main);
         }
         return 0;
@@ -278,19 +278,19 @@ s32 func_80050614_main(s32 flush) {
 }
 
 // Load the current file and unpack the common settings. Returns 1 on a read error.
-s32 func_80050800_main(void) {
+s32 SLLoadCommon(void) {
     if (D_800BBAB0_main == 0) {
         return 0;
     }
     if (ReadEepromBox(D_800A1E81_main | 0x80, 0, NULL, 0x2A0) != 0) {
         return 1;
     }
-    func_8004F9AC_main(D_800D0E50_main, (u8 *)&GwCommon);
+    LoadCommonStruct(D_800D0E50_main, (u8 *)&GwCommon);
     return 0;
 }
 
-// Load what func_800500E0_main saved.
-s32 func_8005086C_main(void) {
+// Load what SLSaveBoard saved.
+s32 SLLoadBoard(void) {
     s16 offset;
     s16 i;
 
@@ -298,21 +298,21 @@ s32 func_8005086C_main(void) {
         if (ReadEepromBox(D_800A1E81_main | 0x80, 0, NULL, 0x2A0) != 0) {
             return 1;
         }
-        func_8004F8BC_main(D_800D0E50_main + D_800D04B0_main, (u8 *)&GwSystem);
-        offset = D_800D04B0_main + D_800CBB64_main;
+        LoadSystemStruct(D_800D0E50_main + SaveSizeCommon, (u8 *)&GwSystem);
+        offset = SaveSizeCommon + SaveSizeSystem;
         for (i = 0; i < 4; i++) {
-            func_8004F95C_main(D_800D0E50_main + offset, (u8 *)&GwPlayer[i]);
-            offset += D_800CCF54_main;
+            LoadPlayerStruct(D_800D0E50_main + offset, (u8 *)&GwPlayer[i]);
+            offset += SaveSizePlayer;
         }
     }
     return 0;
 }
 
-void func_8004F90C_main(u8 *encoded, u8 *decoded);
-void func_80050E84_main(void);
+void LoadSystemStruct2(u8 *encoded, u8 *decoded);
+void SLAssignSparePads(void);
 
 // Load the two player area, then give players 3 and 4 the unused controllers.
-s32 func_80050974_main(void) {
+s32 SLLoadDuel(void) {
     s16 offset;
     s16 i;
 
@@ -320,21 +320,21 @@ s32 func_80050974_main(void) {
         if (ReadEepromBox(D_800A1E81_main | 0x80, 0, NULL, 0x2A0) != 0) {
             return 1;
         }
-        func_8004F90C_main(D_800D0E50_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4)), (u8 *)&GwSystem);
-        offset = D_800C9944_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4));
+        LoadSystemStruct2(D_800D0E50_main + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4)), (u8 *)&GwSystem);
+        offset = SaveSizeSystem2 + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4));
         for (i = 0; i < 4; i++) {
-            func_8004F95C_main(D_800D0E50_main + offset, (u8 *)&GwPlayer[i]);
-            offset += D_800CCF54_main;
+            LoadPlayerStruct(D_800D0E50_main + offset, (u8 *)&GwPlayer[i]);
+            offset += SaveSizePlayer;
         }
-        func_80050E84_main();
+        SLAssignSparePads();
     }
     return 0;
 }
 
-void func_8004F9FC_main(u8 *encoded, u8 *decoded);
+void LoadStoryStruct(u8 *encoded, u8 *decoded);
 
 // Load a story game.
-s32 func_80050ABC_main(void) {
+s32 SLLoadStory(void) {
     s16 i;
     s16 offset;
 
@@ -342,8 +342,8 @@ s32 func_80050ABC_main(void) {
         if (ReadEepromBox(D_800A1E81_main | 0x80, 0, NULL, 0x2A0) != 0) {
             return 1;
         }
-        func_8004F90C_main(D_800D0E50_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2)), (u8 *)&GwSystem);
-        func_8004F9FC_main(D_800D0E50_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) + D_800C9944_main), (u8 *)&GwStory);
+        LoadSystemStruct2(D_800D0E50_main + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2)), (u8 *)&GwSystem);
+        LoadStoryStruct(D_800D0E50_main + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2), (u8 *)&GwStory);
         GwStory.unk0 = GwStory.unk_64[0];
         GwStory.unk1 = GwStory.unk_64[1];
         GwStory.unk2 = GwStory.unk_64[2];
@@ -351,43 +351,43 @@ s32 func_80050ABC_main(void) {
         for (i = 0; i < 12; i++) {
             GwStory.unk3[i] = GwStory.unk_64[i + 3];
         }
-        offset = D_800CD6A4_main + (D_800D04B0_main + (D_800CBB64_main + D_800CCF54_main * 4) + (D_800C9944_main + D_800CCF54_main * 2) + D_800C9944_main);
+        offset = SaveSizeStory + (SaveSizeCommon + (SaveSizeSystem + SaveSizePlayer * 4) + (SaveSizeSystem2 + SaveSizePlayer * 2) + SaveSizeSystem2);
         for (i = 0; i < 4; i++) {
-            func_8004F95C_main(D_800D0E50_main + offset, (u8 *)&GwPlayer[i]);
-            offset += D_800CCF54_main;
+            LoadPlayerStruct(D_800D0E50_main + offset, (u8 *)&GwPlayer[i]);
+            offset += SaveSizePlayer;
         }
     }
     return 0;
 }
 
 // Read the 0x18 byte common block.
-s32 func_80050CDC_main(void) {
+s32 SLReadCommonBlock(void) {
     return ReadEepromCommonBuf(D_800D09A8_main);
 }
 
 // Checksum and write the common block.
-void func_80050CFC_main(void) {
+void SLWriteCommonBlock(void) {
     *(u16 *)&D_800D09A8_main[0x16] = CalcChecksumEeprom(D_800D09A8_main, 0, 0x16);
     WriteEepromCommonBuf(D_800D09A8_main);
 }
 
 // Put the checksum of the file buffer at its end.
-void func_80050D38_main(void) {
-    u16 sp10 = CalcChecksumEeprom(D_800D0E50_main, 0, D_800CE2C0_main);
+void SLBoxSetChecksum(void) {
+    u16 sp10 = CalcChecksumEeprom(D_800D0E50_main, 0, SaveSizeTotal);
 
-    func_8000C6C0_main(D_800A1E81_main, D_800CE2C0_main, &sp10, 2);
+    WriteEepromBoxBuf(D_800A1E81_main, SaveSizeTotal, &sp10, 2);
 }
 
 // True if the current file's checksum is right.
-s32 func_80050D84_main(void) {
+s32 SLBoxChecksumOk(void) {
     u16 sp10;
 
-    ReadEepromBox(D_800A1E81_main, D_800CE2C0_main, &sp10, 2);
-    return sp10 == CalcChecksumEeprom(D_800D0E50_main, 0, D_800CE2C0_main);
+    ReadEepromBox(D_800A1E81_main, SaveSizeTotal, &sp10, 2);
+    return sp10 == CalcChecksumEeprom(D_800D0E50_main, 0, SaveSizeTotal);
 }
 
 // Copy save file src to dst. Returns 1 on an error.
-s32 func_80050DDC_main(s16 src, s16 dst) {
+s32 SLBoxCopy(s16 src, s16 dst) {
     s32 prev = D_800A1E81_main;
 
     SLCurBoxNoSet(src);
@@ -409,7 +409,7 @@ void SLCurBoxNoSet(u32 box) {
 }
 
 // Give players 3 and 4 the controller numbers that players 1 and 2 do not use.
-void func_80050E84_main(void) {
+void SLAssignSparePads(void) {
     s8 used[4];
     s16 i;
     s16 j;

@@ -6,13 +6,13 @@ void boulderBall_OverlayMain(void) {
     u8 cam;
 
     Hu3DAnimInit(50);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
-    func_800142A0_main(32);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    HmfSprInit(32);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_800E1804_minigame();
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 32.0f, 80.0f, 5000.0f);
@@ -133,7 +133,7 @@ void boulderBall_UpdateIntro(void) {
             boulderBall_soloObj->rot.y = -26.0f;
         }
         if (boulderBall_soloObj->rot.y == -26.0f) {
-            func_8001C6A8_main(boulderBall_soloObj->model[1], 0.0f);
+            Hu3DMotionTimeSet(boulderBall_soloObj->model[1], 0.0f);
             solo->state = SOLO_WAIT;
             boulderBall_boulderReady = 0;
             boulderBall_heldBoulder->rot.y = boulder->angle = boulderBall_soloObj->rot.y;
@@ -141,7 +141,7 @@ void boulderBall_UpdateIntro(void) {
             boulder->timer = 0;
             boulder->fallSpeed = -0.75f; // A small hop.
             boulderBall_introThrowDone = 1;
-            func_8004AC98_main(SFX_BOULDER_THROW, boulderBall_soloPlayerNoLow);
+            HuAudFXPlayPlayerChecked(SFX_BOULDER_THROW, boulderBall_soloPlayerNoLow);
         }
         boulderBall_heldBoulder->trans.x =
             sindf(boulderBall_soloObj->rot.y) * BOULDER_HOLD_DIST + 0.0f;
@@ -176,7 +176,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
     s32 count;
     s32 i;
 
-    if (func_80049F98_main() + D_800D6A90_main != 0) {
+    if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     func_800E6E9C_minigame();
@@ -195,8 +195,8 @@ void boulderBall_UpdateSystem(omObjData *obj) {
                 boulderBall_soloObj->func = boulderBall_UpdateSoloResult;
                 func_800E131C_minigame(D_800EC1C0_minigame[0], 0.0f);
                 for (i = 0; i < (u16)D_800EC1B8_minigame; i++) {
-                    func_8001C258_main(D_800EBE70_minigame[i]->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
-                    func_8001C258_main(D_800EBE70_minigame[i]->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DModelAttrChange(D_800EBE70_minigame[i]->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DModelAttrChange(D_800EBE70_minigame[i]->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
                     if (boulderBall_rollSounds[i] != -1) {
                         HuAudFXStop((s16)boulderBall_rollSounds[i]);
                         boulderBall_rollSounds[i] = -1;
@@ -205,8 +205,8 @@ void boulderBall_UpdateSystem(omObjData *obj) {
                 if (boulderBall_runnersWon == 0) {
                     boulderBall_minigameState[MGSTATE_RESULT_TYPE] = 0;
                     boulderBall_minigameState[MGSTATE_WINNERS] = boulderBall_soloPlayerNo;
-                    func_8001C258_main(boulderBall_soloObj->model[0], MODEL_HIDDEN, 0);
-                    func_8001C258_main(boulderBall_soloObj->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
+                    Hu3DModelAttrChange(boulderBall_soloObj->model[0], MODEL_HIDDEN, 0);
+                    Hu3DModelAttrChange(boulderBall_soloObj->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
                     func_800E5798_minigame(boulderBall_soloObj, PLAYER_MOTION_JUMP);
                     ((PlayerWork *)boulderBall_soloObj->data)->fallSpeed = -D_800EB744_minigame;
                 } else {
@@ -255,7 +255,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
                         runner = D_800EC598_minigame[i];
                         work = runner->data;
                         func_800E5798_minigame(runner, PLAYER_MOTION_WIN);
-                        func_80045ED0_main(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
+                        CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
                         GwPlayer[work->player].bonusCoin += 10;
                     }
                 } else {
@@ -264,7 +264,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
                         func_800E5798_minigame(D_800EC598_minigame[i], PLAYER_MOTION_LOSE);
                     }
                     func_800E5798_minigame(boulderBall_soloObj, PLAYER_MOTION_WIN);
-                    func_80045ED0_main(
+                    CharVoicePlay(
                         D_800A178C_main[GwPlayer[boulderBall_soloPlayerNo].chr][0] | 0x2F);
                 }
             }
@@ -280,7 +280,7 @@ void boulderBall_UpdateSystem(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
         obj->func = (void (*)(omObjData *))boulderBall_ExitAfterFade;
     }
     // Bounce the stage's second model after a boulder lands on the ledge.
@@ -310,8 +310,8 @@ void boulderBall_InitStage(omObjData *obj) {
     StageWork *work;
 
     D_800EB73C_minigame = 15.0f;
-    obj->model[0] = func_8000B0A0_main(0x250000, 0x6B9);
-    obj->model[1] = func_8000B0A0_main(0x250003, 0xAB9);
+    obj->model[0] = ModelRead(0x250000, 0x6B9);
+    obj->model[1] = ModelRead(0x250003, 0xAB9);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -337,7 +337,7 @@ void boulderBall_InitStagePart2(omObjData *obj) {
     StageWork *work;
 
     D_800EB73C_minigame = 15.0f;
-    obj->model[0] = func_8000B0A0_main(0x250001, 0x29D);
+    obj->model[0] = ModelRead(0x250001, 0x29D);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -371,21 +371,21 @@ void boulderBall_InitRunner(omObjData *obj, s32 modelDir, s32 modelFile, u16 pla
     work = obj->data;
     chr = GwPlayer[work->player].chr;
     // Effect models. Model 7 is the one shown when the runner is flattened.
-    obj->model[3] = func_8000B108_main(3, 0x88D);
-    obj->model[4] = func_8000B108_main(4, 0x88D);
-    obj->model[5] = func_8000B108_main(6, 0x88D);
-    obj->model[7] = func_8000B108_main(8, 0x88D);
-    func_800E5A00_minigame(obj, PLAYER_MOTION_IDLE, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 0x11, func_80017BB8_main(chr, 0xE), 1, 0xF);
-    func_800E5A00_minigame(obj, 3, func_80017BB8_main(chr, 0x1D), 1, 0);
-    func_800E5A00_minigame(obj, 4, func_80017BB8_main(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x1E, func_80017BB8_main(chr, 0x20), 2, 0);
-    func_800E5A00_minigame(obj, 0x1F, func_80017BB8_main(chr, 0x21), 2, 0);
-    func_800E5A00_minigame(obj, 0x20, func_80017BB8_main(chr, 0x22), 0, 0);
-    func_800E5978_minigame(obj, PLAYER_MOTION_WIN, func_80017BB8_main(chr, 0x2F), 1, 0x78);
-    func_800E5978_minigame(obj, PLAYER_MOTION_LOSE, func_80017BB8_main(chr, 0x36), 1, 0x78);
+    obj->model[3] = ModelRead3(3, 0x88D);
+    obj->model[4] = ModelRead3(4, 0x88D);
+    obj->model[5] = ModelRead3(6, 0x88D);
+    obj->model[7] = ModelRead3(8, 0x88D);
+    func_800E5A00_minigame(obj, PLAYER_MOTION_IDLE, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
+    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
+    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    func_800E5A00_minigame(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
+    func_800E5A00_minigame(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
+    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    func_800E5978_minigame(obj, PLAYER_MOTION_WIN, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    func_800E5978_minigame(obj, PLAYER_MOTION_LOSE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
     work->airSpeedScale = 0.05f;
     work->moveSpeedScale = 0.8f;
     work->hitFunc = boulderBall_OnRunnerTouched;
@@ -411,8 +411,8 @@ s32 boulderBall_OnRunnerTouched(omObjData *obj) {
             x = obj->trans.x;
             y = obj->trans.y;
             z = obj->trans.z;
-            func_8004AC98_main(GwPlayer[work->player].chr + SFX_SQUASH_VOICE, work->player);
-            func_8004AC98_main(SFX_SQUASH, work->player);
+            HuAudFXPlayPlayerChecked(GwPlayer[work->player].chr + SFX_SQUASH_VOICE, work->player);
+            HuAudFXPlayPlayerChecked(SFX_SQUASH, work->player);
             func_800E561C_minigame(obj, 1);
             func_800E5690_minigame(obj, PLAYER_MOTION_IDLE);
             func_800E4C88_minigame(obj, 7, x, y, z, 0, 0);
@@ -519,7 +519,7 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
         dir.x = obj->trans.x - x;
         dir.z = obj->trans.z - z;
         dir.y = 0.0f;
-        func_800202FC_main(&dir);
+        HuVecNormalizeCheck(&dir);
     }
     switch (boulderBall_runnerComStates[player]) {
         case RUNNER_COM_CLIMB:
@@ -537,7 +537,7 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
             dir.x = obj->trans.x - x;
             dir.z = obj->trans.z - z;
             dir.y = 0.0f;
-            func_800202FC_main(&dir);
+            HuVecNormalizeCheck(&dir);
             D_800CBB6E_main[pad] = dir.x * 60.0f * steer[level];
             D_800D20A1_main[pad] = 60;
             x = obj->trans.x - x;
@@ -554,7 +554,7 @@ s32 boulderBall_GetRunnerComInput(omObjData *obj) {
             dir.x = obj->trans.x - boulderBall_laneX[player];
             dir.z = 0.0f;
             dir.y = 0.0f;
-            func_800202FC_main(&dir);
+            HuVecNormalizeCheck(&dir);
             D_800CBB6E_main[pad] = -dir.x * 60.0f * steer[level];
             if (boulderBall_laneX[player] - 50.0f < obj->trans.x &&
                 obj->trans.x < boulderBall_laneX[player] + 50.0f) {
@@ -650,19 +650,19 @@ void boulderBall_InitSolo(omObjData *obj) {
     // Model 0 is the character. Model 1 depends on the character, turns with the aim and
     // restarts its animation on each throw. Model 5 is loaded like the shadows elsewhere.
     // Models 2 to 4 are effects.
-    obj->model[0] = func_8000B108_main(modelDir | modelFile, attr | 4);
+    obj->model[0] = ModelRead3(modelDir | modelFile, attr | 4);
     obj->model[1] =
-        func_8000B108_main((GwPlayer[boulderBall_soloPlayerNo].chr + 4) | 0x250000, attr);
-    obj->model[5] = func_8000B0D4_main(9, attr);
-    obj->model[2] = func_8000B108_main(4, shadowAttr);
-    obj->model[3] = func_8000B108_main(4, shadowAttr);
-    obj->model[4] = func_8000B108_main(4, shadowAttr);
+        ModelRead3((GwPlayer[boulderBall_soloPlayerNo].chr + 4) | 0x250000, attr);
+    obj->model[5] = ModelRead2(9, attr);
+    obj->model[2] = ModelRead3(4, shadowAttr);
+    obj->model[3] = ModelRead3(4, shadowAttr);
+    obj->model[4] = ModelRead3(4, shadowAttr);
     Hu3DModelScaleSet(obj->model[2], 2.1f, 2.1f, 2.1f);
     Hu3DModelScaleSet(obj->model[3], 2.0f, 2.0f, 2.0f);
     Hu3DModelScaleSet(obj->model[4], 2.2f, 2.2f, 2.2f);
-    func_800E5978_minigame(obj, PLAYER_MOTION_JUMP, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5978_minigame(obj, PLAYER_MOTION_IDLE, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5978_minigame(obj, PLAYER_MOTION_WIN, func_80017BB8_main(chr, 0x2F), 1, 0x78);
+    func_800E5978_minigame(obj, PLAYER_MOTION_JUMP, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5978_minigame(obj, PLAYER_MOTION_IDLE, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5978_minigame(obj, PLAYER_MOTION_WIN, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
     work->pad = GwPlayer[boulderBall_soloPlayerNo].pad;
     work->player = boulderBall_soloPlayerNo;
     work->state = SOLO_WAIT;
@@ -673,7 +673,7 @@ void boulderBall_InitSolo(omObjData *obj) {
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], 1.5f, 1.5f, 1.5f);
-    func_8001C92C_main(obj->model[1], 1.5f);
+    Hu3DMotionSpeedSet(obj->model[1], 1.5f);
     Hu3DModelPosSet(obj->model[5], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
@@ -810,14 +810,14 @@ void boulderBall_UpdateSolo(omObjData *obj) {
                     work->angle = -SOLO_AIM_MAX;
                 }
                 if (boulderBall_inputPressed & A_BUTTON) {
-                    func_8001C6A8_main(obj->model[1], 0.0f);
+                    Hu3DMotionTimeSet(obj->model[1], 0.0f);
                     work->state = SOLO_WAIT;
                     boulderBall_boulderReady = 0;
                     boulder->angle = work->angle;
                     boulder->speed = (u8)rand8() / 64.0f + 7.0f; // 7 to just under 11.
                     boulder->timer = 0;
                     boulder->fallSpeed = -0.75f; // A small hop.
-                    func_8004AC98_main(SFX_BOULDER_THROW, player);
+                    HuAudFXPlayPlayerChecked(SFX_BOULDER_THROW, player);
                 }
                 boulderBall_heldBoulder->trans.x = sindf(work->angle) * BOULDER_HOLD_DIST + 0.0f;
                 boulderBall_heldBoulder->trans.y = SOLO_LEDGE_Y;
@@ -865,20 +865,20 @@ void boulderBall_UpdateSoloResult(omObjData *obj) {
         case 1:
             Hu3DModelPosSet(obj->model[2], obj->trans.x - 10.0f, obj->trans.y + 20.0f,
                             obj->trans.z + 30.0f);
-            func_8001C6A8_main(obj->model[2], 0.0f);
-            func_8001C258_main(obj->model[2], MODEL_HIDDEN, 0);
+            Hu3DMotionTimeSet(obj->model[2], 0.0f);
+            Hu3DModelAttrChange(obj->model[2], MODEL_HIDDEN, 0);
             break;
         case 4:
             Hu3DModelPosSet(obj->model[3], obj->trans.x + 10.0f, obj->trans.y + 40.0f,
                             obj->trans.z + 30.0f);
-            func_8001C6A8_main(obj->model[3], 0.0f);
-            func_8001C258_main(obj->model[3], MODEL_HIDDEN, 0);
+            Hu3DMotionTimeSet(obj->model[3], 0.0f);
+            Hu3DModelAttrChange(obj->model[3], MODEL_HIDDEN, 0);
             break;
         case 6:
             Hu3DModelPosSet(obj->model[4], obj->trans.x, obj->trans.y + 30.0f,
                             obj->trans.z + 30.0f);
-            func_8001C6A8_main(obj->model[4], 0.0f);
-            func_8001C258_main(obj->model[4], MODEL_HIDDEN, 0);
+            Hu3DMotionTimeSet(obj->model[4], 0.0f);
+            Hu3DModelAttrChange(obj->model[4], MODEL_HIDDEN, 0);
             break;
     }
     func_800E4E30_minigame(obj);
@@ -895,13 +895,13 @@ void boulderBall_InitBoulder(omObjData *obj) {
     work = obj->data;
     // Model 0 is the boulder, 1 its shadow. 2 to 5 are copies of an effect shown when it lands
     // (called dust here, from how it is used).
-    obj->model[0] = func_8000B0A0_main(0x250002, 0xAD9);
-    obj->model[1] = func_8000B0D4_main(9, 0xAD9);
+    obj->model[0] = ModelRead(0x250002, 0xAD9);
+    obj->model[1] = ModelRead2(9, 0xAD9);
     func_800E3584_minigame(obj->model[1]);
-    obj->model[2] = func_8000B108_main(4, 0x89D);
-    obj->model[3] = func_8000B108_main(4, 0x89D);
-    obj->model[4] = func_8000B108_main(4, 0x89D);
-    obj->model[5] = func_8000B108_main(4, 0x89D);
+    obj->model[2] = ModelRead3(4, 0x89D);
+    obj->model[3] = ModelRead3(4, 0x89D);
+    obj->model[4] = ModelRead3(4, 0x89D);
+    obj->model[5] = ModelRead3(4, 0x89D);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 2.0f, 2.0f);
     Hu3DModelScaleSet(obj->model[3], 2.0f, 2.0f, 2.0f);
     Hu3DModelScaleSet(obj->model[4], 2.0f, 2.0f, 2.0f);
@@ -928,7 +928,7 @@ void boulderBall_InitBoulder(omObjData *obj) {
     obj->trans.y = SOLO_LEDGE_Y;
     obj->trans.z = -600.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-    func_80088700_main(HmfModelData[obj->model[1]].mtx, 2.0f, 2.0f, 2.0f);
+    HuMtxScaleF(HmfModelData[obj->model[1]].mtx, 2.0f, 2.0f, 2.0f);
     boulderBall_boulderInitCount++;
     // Callback numbers: 0 update, 1 after moving, 2 friction, 4 landing, 5 wall hit.
     func_800D861C_minigame(work, 2, boulderBall_IgnoreFloorFriction);
@@ -975,8 +975,8 @@ void boulderBall_ShowResultDust(omObjData *obj) {
                 }
                 Hu3DModelPosSet(obj->model[slot + 2], obj->trans.x, frame * 10.0f + obj->trans.y,
                                 obj->trans.z);
-                func_8001C6A8_main(obj->model[slot + 2], 0.0f);
-                func_8001C258_main(obj->model[slot + 2], MODEL_HIDDEN, 0);
+                Hu3DMotionTimeSet(obj->model[slot + 2], 0.0f);
+                Hu3DModelAttrChange(obj->model[slot + 2], MODEL_HIDDEN, 0);
                 break;
         }
     }
@@ -1005,8 +1005,8 @@ s32 boulderBall_UpdateBoulder(omObjData *obj) {
     work = obj->data;
     slot = work->slot;
     // Rebuild the model's matrix: raised by 90, then rolled.
-    func_80088800_main(HmfModelData[obj->model[0]].mtx, 0.0f, 90.0f, 0.0f);
-    func_80017D24_main(HmfModelData[obj->model[0]].mtx, boulderBall_rollAngles[slot], 0.0f, 0.0f);
+    HuMtxTransF(HmfModelData[obj->model[0]].mtx, 0.0f, 90.0f, 0.0f);
+    Hu3DMtxRotApply(HmfModelData[obj->model[0]].mtx, boulderBall_rollAngles[slot], 0.0f, 0.0f);
     obj->rot.y = work->angle;
     switch (boulderBall_boulderStates[slot]) {
         case BOULDER_WAITING:
@@ -1017,14 +1017,14 @@ s32 boulderBall_UpdateBoulder(omObjData *obj) {
             work->speed = 0.0f;
             work->angle = 0.0f;
             boulderBall_rollAngles[slot] = 0.0f;
-            func_8001C258_main(obj->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
-            func_8001C258_main(obj->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
+            Hu3DModelAttrChange(obj->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
+            Hu3DModelAttrChange(obj->model[1], MODEL_HIDDEN, MODEL_HIDDEN);
             if (boulderBall_nextBoulder == slot) {
                 if (++work->timer > 25) {
                     boulderBall_boulderStates[slot] = BOULDER_DROPPING;
                     work->timer = 0;
-                    func_8001C258_main(obj->model[0], MODEL_HIDDEN, 0);
-                    func_8001C258_main(obj->model[1], MODEL_HIDDEN, 0);
+                    Hu3DModelAttrChange(obj->model[0], MODEL_HIDDEN, 0);
+                    Hu3DModelAttrChange(obj->model[1], MODEL_HIDDEN, 0);
                 }
             }
             result = 1;
@@ -1056,9 +1056,9 @@ s32 boulderBall_UpdateBoulder(omObjData *obj) {
             if (boulderBall_rollSounds[slot] != -1) {
                 // Quieter while the boulder is moving upward in a hop.
                 if (work->fallSpeed > 0.0f) {
-                    func_8004AAD0_main(boulderBall_rollSounds[slot], 0x7F);
+                    HuAudFXVolSet(boulderBall_rollSounds[slot], 0x7F);
                 } else {
-                    func_8004AAD0_main(boulderBall_rollSounds[slot], 0x60);
+                    HuAudFXVolSet(boulderBall_rollSounds[slot], 0x60);
                 }
                 // Pan the sound with the boulder's X position.
                 pan = obj->trans.x / 400.0f;
@@ -1068,16 +1068,16 @@ s32 boulderBall_UpdateBoulder(omObjData *obj) {
                     pan = -1.0f;
                 }
                 panValue = pan * 32.0f + 64.0f;
-                func_8004AE00_main(boulderBall_rollSounds[slot], (s16)panValue);
+                HuAudFXPanSet(boulderBall_rollSounds[slot], (s16)panValue);
             }
             if (obj->trans.z > 1400.0f) { // Off the bottom of the slope.
                 boulderBall_boulderStates[slot] = BOULDER_GONE;
                 work->speed = 0.0f;
                 boulderBall_rollAngles[slot] = 0.0f;
-                func_8001C258_main(obj->model[2], MODEL_HIDDEN, MODEL_HIDDEN);
-                func_8001C258_main(obj->model[3], MODEL_HIDDEN, MODEL_HIDDEN);
-                func_8001C258_main(obj->model[4], MODEL_HIDDEN, MODEL_HIDDEN);
-                func_8001C258_main(obj->model[5], MODEL_HIDDEN, MODEL_HIDDEN);
+                Hu3DModelAttrChange(obj->model[2], MODEL_HIDDEN, MODEL_HIDDEN);
+                Hu3DModelAttrChange(obj->model[3], MODEL_HIDDEN, MODEL_HIDDEN);
+                Hu3DModelAttrChange(obj->model[4], MODEL_HIDDEN, MODEL_HIDDEN);
+                Hu3DModelAttrChange(obj->model[5], MODEL_HIDDEN, MODEL_HIDDEN);
                 HuAudFXStop((s16)boulderBall_rollSounds[slot]);
                 boulderBall_rollSounds[slot] = -1;
             }
@@ -1129,8 +1129,8 @@ s32 boulderBall_LandBoulder(omObjData *obj) {
             }
         }
         Hu3DModelPosSet(obj->model[slot + 2], obj->trans.x, obj->trans.y + 10.0f, obj->trans.z);
-        func_8001C6A8_main(obj->model[slot + 2], 0.0f);
-        func_8001C258_main(obj->model[slot + 2], MODEL_HIDDEN, 0);
+        Hu3DMotionTimeSet(obj->model[slot + 2], 0.0f);
+        Hu3DModelAttrChange(obj->model[slot + 2], MODEL_HIDDEN, 0);
     }
     // A small random fall speed, so it keeps landing and now and then raises more dust.
     work->fallSpeed = (u8)rand8() / 500.0f + 0.0f;
@@ -1162,6 +1162,6 @@ s32 boulderBall_BounceBoulderOffWall(omObjData *obj) {
         omVibrate(i, 2, 3, 10);
     }
     // Pan the sound toward the side that was hit.
-    func_8004AE00_main(HuAudFXPlay(SFX_BOULDER_WALL), normal.x > 0.0f ? 0x20 : 0x60);
+    HuAudFXPanSet(HuAudFXPlay(SFX_BOULDER_WALL), normal.x > 0.0f ? 0x20 : 0x60);
     return 1;
 }

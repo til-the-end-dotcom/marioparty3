@@ -34,7 +34,7 @@
 #define SOLO_AIM_MAX 60.0f       // Degrees either side of straight down the slope.
 #define SQUASH_BLINK_FRAMES 105  // A flattened runner blinks, and cannot be hit again, this long.
 
-// Model attribute, for func_8001C258_main(model, MODEL_HIDDEN, value).
+// Model attribute, for Hu3DModelAttrChange(model, MODEL_HIDDEN, value).
 #define MODEL_HIDDEN 4
 
 // Sound effects.
@@ -162,18 +162,18 @@ typedef struct StageWork {
 } StageWork; // size 0xB4
 
 // Shared functions used here that have no names yet:
-//   func_8000B0A0_main, func_8000B0D4_main, func_8000B108_main   load a model
-//   func_8001C258_main(model, mask, value)     change model attributes
-//   func_8001C6A8_main(model, frame)           set a model's animation frame
-//   func_8001C92C_main(model, speed)           set a model's animation speed (presumed)
-//   func_80017BB8_main(character, n)           data number of a character's motion n
-//   func_80017D24_main(matrix, x, y, z)        rotate a matrix by angles in degrees
-//   func_80088700_main, func_80088800_main     make a scaling or a translation matrix
-//   func_800202FC_main(vec)                    normalize a vector
-//   func_80045ED0_main(file)                   play the character voice that goes with a motion
-//   func_8004AC98_main(sound, player)          play a sound for a player
-//   func_8004AAD0_main, func_8004AE00_main     set a playing sound's volume, pan
-//   func_80049F98_main                         pause check (presumed)
+//   ModelRead, ModelRead2, ModelRead3   load a model
+//   Hu3DModelAttrChange(model, mask, value)     change model attributes
+//   Hu3DMotionTimeSet(model, frame)           set a model's animation frame
+//   Hu3DMotionSpeedSet(model, speed)           set a model's animation speed (presumed)
+//   HuCharDataIdGet(character, n)           data number of a character's motion n
+//   Hu3DMtxRotApply(matrix, x, y, z)        rotate a matrix by angles in degrees
+//   HuMtxScaleF, HuMtxTransF     make a scaling or a translation matrix
+//   HuVecNormalizeCheck(vec)                    normalize a vector
+//   CharVoicePlay(file)                   play the character voice that goes with a motion
+//   HuAudFXPlayPlayerChecked(sound, player)          play a sound for a player
+//   HuAudFXVolSet, HuAudFXPanSet     set a playing sound's volume, pan
+//   omPauseChk                         pause check (presumed)
 //   func_800E6E8C_minigame, func_800E6F0C_minigame   get and set the minigame stage
 //   func_800E6E9C_minigame                     frames spent in the current stage
 //   func_800E6F40_minigame                     run the stage logic and return the stage
@@ -262,17 +262,17 @@ void func_800E6F0C_minigame(s32);
 u16 func_800E6E9C_minigame(void);
 u8 func_800E6F40_minigame(void);
 void *HuMemAllocTag(s32 size, s16 tag);
-s32 func_8000B638_main(void);
-s16 func_8000B0D4_main(s32, s32);
-void func_80017D24_main(f32 *, f32, f32, f32);
-void func_8001C6A8_main(s16, f32);
-void func_800202FC_main(Vec *);
-void func_80021BE0_main(void *, s32);
-void func_80045ED0_main(s32);
-u16 func_80049F98_main(void);
-void func_8004AE00_main(s16, s32);
-void func_80088700_main(f32 *, f32, f32, f32);
-void func_80088800_main(f32 *, f32, f32, f32);
+s32 omCameraViewAdd(void);
+s16 ModelRead2(s32, s32);
+void Hu3DMtxRotApply(f32 *, f32, f32, f32);
+void Hu3DMotionTimeSet(s16, f32);
+void HuVecNormalizeCheck(Vec *);
+void Hu3DGridHitListInit(void *, s32);
+void CharVoicePlay(s32);
+u16 omPauseChk(void);
+void HuAudFXPanSet(s16, s32);
+void HuMtxScaleF(f32 *, f32, f32, f32);
+void HuMtxTransF(f32 *, f32, f32, f32);
 f32 HuVecDot3F(Vec *, Vec *);
 void func_800D6B70_minigame(omObjData *);
 void func_800D861C_minigame(void *, s32, void *);

@@ -7,12 +7,12 @@
 // Text windows (message boxes).
 // D_800CC69C_main holds 16 TextWindow slots. Slots 0 and 1 are the head and tail of a linked
 // list (unk62 previous, unk64 next), so callers get ids 2 to 15. unk5E == -1 means free.
-// func_8005DDDC_main is the process that prints and updates every window each frame.
+// HuWinProc is the process that prints and updates every window each frame.
 //
 // State (unk20): 0 done, 1 printing, 2 waiting for a button at a 0xFF code, 5 choosing,
 // 6 page full, waiting for a button (the page is cleared when it is pressed).
 //
-// Text control codes read by func_8005C190_main:
+// Text control codes read by HuWinMesProc:
 //   0 end, 1-8 color, 10 new line, 11 new page, 12/13 start and end of a choice, 14 tab,
 //   15/0x16 outline on and off, 0x10/0x1A/0x20 spaces, 0x11-0x15 insert string 0 to 4,
 //   0x17 short line, 0x18 skip the next byte, 0x19 default color, 0x21-0x2F icons, 0xFF wait for a button.
@@ -52,28 +52,28 @@ extern u16 D_800BDA6C_main;
 extern u16 D_800BDA6E_main;
 extern u8 D_800D5206_main[5];
 extern u8 D_800D5540_main;
-s32 func_8005CC3C_main(TextWindow *, s32);
+s32 HuWinCursorMove(TextWindow *, s32);
 extern s32 D_800D209C_main;
 extern u8 D_800A2194_main[];
-s32 func_8005CCF0_main(TextWindow *window);
-void *func_8005DAA4_main(s16);
-void func_8005CE10_main(TextWindow *);
-void func_80060174_main(u8 *src, u8 *dst);
-void func_8005F784_main(s16, s16, s16, s16, s16);
-void func_8005DD54_main(TextWindow *);
-void func_8005CD84_main(TextWindow *);
-s32 func_8005CC18_main(TextWindow *);
-s32 func_8005CD38_main(TextWindow *);
-void func_8005CEB0_main(s16);
-s32 func_8005CFE0_main(s16, s16);
-void func_8005D30C_main(s16, u8, u8, s16, s16);
+s32 HuWinNewLine(TextWindow *window);
+void *HuWinBufferGet(s16);
+void HuWinCursorReset(TextWindow *);
+void HuWinStrStripBreaks(u8 *src, u8 *dst);
+void HuWinComKeyAdd(s16, s16, s16, s16, s16);
+void HuWinBufferCopy(TextWindow *);
+void HuWinPageClear(TextWindow *);
+s32 HuWinCursorAdvance(TextWindow *);
+s32 HuWinNewLineHalf(TextWindow *);
+void HuWinArrowDispOn(s16);
+s32 HuWinIconAdd(s16, s16);
+void HuWinCharDraw(s16, u8, u8, s16, s16);
 
-s16 func_8005BA54_main(s16, s16);
-void func_8005BB18_main(s16, f32, f32);
-void func_800615B8_main(s16, s32);
+s16 HuWinSprIdGet(s16, s16);
+void HuWinScaleSet(s16, f32, f32);
+void HuWinPortraitWipe(s16, s32);
 
 // Start the window system: slot table, language strings, fonts and the update process.
-void func_8005A6B0_main(void) {
+void HuWinInit(void) {
     Process *process;
     void *data;
     s16 i;
@@ -101,29 +101,29 @@ void func_8005A6B0_main(void) {
         }
         if (gLanguageIndex == LANGUAGE_JAPANESE) {
             D_800D1FE4_main = DataReadTemp(0x0000002B);
-            func_80036414_main((u32)strings_japanese_ROM_START);
+            HuStrReload((u32)strings_japanese_ROM_START);
         } else {
             D_800D1FE4_main = DataReadTemp(0x0000002C);
             switch (gLanguageIndex) {
                 case LANGUAGE_ENGLISH:
-                    func_80036414_main((u32)strings_english_ROM_START);
+                    HuStrReload((u32)strings_english_ROM_START);
                     break;
                 case LANGUAGE_FRENCH:
-                    func_80036414_main((u32)strings_french_ROM_START);
+                    HuStrReload((u32)strings_french_ROM_START);
                     break;
                 case LANGUAGE_GERMAN:
-                    func_80036414_main((u32)strings_german_ROM_START);
+                    HuStrReload((u32)strings_german_ROM_START);
                     break;
                 case LANGUAGE_SPANISH:
-                    func_80036414_main((u32)strings_spanish_ROM_START);
+                    HuStrReload((u32)strings_spanish_ROM_START);
                     break;
                 case LANGUAGE_ITALIAN:
-                    func_80036414_main((u32)strings_italian_ROM_START);
+                    HuStrReload((u32)strings_italian_ROM_START);
                     break;
             }
         }
 
-        process = omAddPrcObj(func_8005DDDC_main, 0x1001, 0x800, 0);
+        process = omAddPrcObj(HuWinProc, 0x1001, 0x800, 0);
         D_800D040C_main = process;
         omPrcSetStatBit(process, 0xA0);
 
@@ -137,7 +137,7 @@ void func_8005A6B0_main(void) {
         }
 
         data = DataRead(0x00000033);
-        D_800BDA68_main = func_80055810_main(data);
+        D_800BDA68_main = HuSprResRead(data);
         DataClose(data);
 
         for (i = 0; i < ARRAY_COUNT(D_800D5206_main); i++) {
@@ -151,13 +151,13 @@ void func_8005A6B0_main(void) {
 
 extern u8 D_800A2154_main[];
 extern u8 D_800A2174_main[];
-void func_8005B238_main(u8 *buf, s32 w, s32 h);
-void func_8005B040_main(u8 *buf, s16 w, s16 h);
+void HuWinFrameRound(u8 *buf, s32 w, s32 h);
+void HuWinFrameDraw(u8 *buf, s16 w, s16 h);
 
 // Open a window and return its id, or -1 if all slots are in use.
 // flags: 1 no border, 2 center on screen, 4 do not clamp to the screen, 8 no background,
 // 0x10 rounded corners.
-s16 func_8005A968_main(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
+s16 HuWinCreate(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
     TextWindow *window;
     HuSprite *sprite;
     s16 winId;
@@ -243,17 +243,17 @@ s16 func_8005A968_main(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
         window->unk_6E[i] = (i < 3) ? 0 : -1;
     }
     window->unk_6E[0x16] = 0;
-    window->unk66 = func_80055810_main(D_800D4084_main);
-    window->unk68 = func_80055810_main(D_800CE2C4_main);
+    window->unk66 = HuSprResRead(D_800D4084_main);
+    window->unk68 = HuSprResRead(D_800CE2C4_main);
     window->unk_6C = grp = HuSprGrpCreate(0x16, 5);
-    func_80055458_main(grp, 0, 0x100);
+    HuSprAlphaSet(grp, 0, 0x100);
     HuSprAttrReset(grp, 0, 0xFFFF);
     HuSprAttrSet(grp, 0, 0x1009000);
-    func_80055024_main(grp, 0, window->unk66, 0);
-    func_800550F4_main(grp, 0, 0);
-    func_800554C4_main(grp, 0, -1);
-    func_80054904_main(grp, 0, window->unk3C, window->unk3E);
-    func_80055420_main(window->unk_6C, 0, 0x40, 0x20, 0xB0);
+    HuSprResSet(grp, 0, window->unk66, 0);
+    HuSprAnmModeSet(grp, 0, 0);
+    HuSprParentSet(grp, 0, -1);
+    HuSprPosSet(grp, 0, window->unk3C, window->unk3E);
+    HuSprColorSet(window->unk_6C, 0, 0x40, 0x20, 0xB0);
     sprite = HuSprGet(grp, 0);
     if (!(flags & 8)) {
         sprite->unk_84->unk00[0].unk04 = w;
@@ -266,26 +266,26 @@ s16 func_8005A968_main(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
         memset(window->unkDC, 0xFF, size);
         if (!(flags & 1)) {
             if (flags & 0x10) {
-                func_8005B238_main(window->unkDC, ww, hh);
+                HuWinFrameRound(window->unkDC, ww, hh);
             } else {
-                func_8005B040_main(window->unkDC, w, h);
+                HuWinFrameDraw(window->unkDC, w, h);
             }
         }
-        func_80055458_main(grp, 0, 100);
+        HuSprAlphaSet(grp, 0, 100);
         HuSprAttrReset(grp, 0, 0x8000);
-        func_800550F4_main(grp, 0, 0);
+        HuSprAnmModeSet(grp, 0, 0);
     } else {
-        func_80055458_main(grp, 0, 0);
+        HuSprAlphaSet(grp, 0, 0);
         HuSprAttrSet(grp, 0, 0x8000);
-        func_800550F4_main(grp, 0, 0);
+        HuSprAnmModeSet(grp, 0, 0);
     }
-    func_80055458_main(grp, 1, 0x100);
+    HuSprAlphaSet(grp, 1, 0x100);
     HuSprAttrReset(grp, 1, 0xFFFF);
     HuSprAttrSet(grp, 1, 0x1009000);
-    func_80055024_main(grp, 1, window->unk68, 0);
-    func_800550F4_main(grp, 1, 0);
-    func_80054904_main(grp, 1, 0, 0);
-    func_800554C4_main(grp, 1, 0);
+    HuSprResSet(grp, 1, window->unk68, 0);
+    HuSprAnmModeSet(grp, 1, 0);
+    HuSprPosSet(grp, 1, 0, 0);
+    HuSprParentSet(grp, 1, 0);
     bcopy(D_800A2174_main, window, 0x20);
     for (i = 0; i < 0x16; i++) {
         HuSprPriSet(grp, i, D_800D6B62_main);
@@ -301,7 +301,7 @@ s16 func_8005A968_main(s16 x, s16 y, s16 w, s16 h, s32 arg4, s16 flags) {
 extern u8 D_800A2324_main[];
 
 // Draw the border and corners into a 4-bit background image.
-void func_8005B040_main(u8 *buf, s16 w, s16 h) {
+void HuWinFrameDraw(u8 *buf, s16 w, s16 h) {
     s16 stride = w / 2;
     s16 i;
     s16 j;
@@ -335,7 +335,7 @@ void func_8005B040_main(u8 *buf, s16 w, s16 h) {
 }
 
 // Round the corners of a 4-bit background image.
-void func_8005B238_main(u8 *buf, s32 width, s32 height) {
+void HuWinFrameRound(u8 *buf, s32 width, s32 height) {
     s16 w = width;
     s16 h = height;
     s16 radius;
@@ -371,20 +371,20 @@ void func_8005B238_main(u8 *buf, s32 width, s32 height) {
     }
 }
 
-s16 func_8005B614_main(s32 arg0);
-void func_8005CF94_main(s16 win);
+s16 HuWinMesWidthGet(s32 arg0);
+void HuWinArrowDispOff(s16 win);
 
 // Start printing a message (an id or a pointer) in a window.
 // x or y of -2 centers the text on that axis, other negative values keep the current start.
-void func_8005B43C_main(s16 win, s32 mess, s16 x, s16 y) {
+void HuWinMesSet(s16 win, s32 mess, s16 x, s16 y) {
     TextWindow *window = &D_800CC69C_main[win];
     s16 width;
 
     if (window->unkD0 != NULL && window->unkD4 != 0) {
-        func_800365E8_main(window->unkD0);
+        HuStrFree(window->unkD0);
     }
     if (window->unk20 == 2) {
-        func_8005CF94_main(win);
+        HuWinArrowDispOff(win);
     }
     window->unk5C = 1;
     if ((u32)mess > 0x80000000) {
@@ -392,15 +392,15 @@ void func_8005B43C_main(s16 win, s32 mess, s16 x, s16 y) {
         window->unkCC = (u8 *)mess;
     } else {
         window->unkD4 = 1;
-        window->unkCC = window->unkD0 = func_800364DC_main(mess);
+        window->unkCC = window->unkD0 = HuStrRead(mess);
     }
     if (x >= 0) {
         window->unk54 = x;
     } else if (x == -2) {
         if (window->unk_38 & 0x40000) {
-            func_80060848_main();
+            HuWinSizeIgnoreBreaks2();
         }
-        width = func_8005B614_main((s32)window->unkCC);
+        width = HuWinMesWidthGet((s32)window->unkCC);
         D_800CD2A4_main = 0;
         window->unk54 = (window->unk40 - width) / 2;
         window->unk_38 |= 0x800;
@@ -416,7 +416,7 @@ void func_8005B43C_main(s16 win, s32 mess, s16 x, s16 y) {
 }
 
 // Length of a string.
-s16 func_8005B5EC_main(u8 *str) {
+s16 HuWinStrLen(u8 *str) {
     s32 len;
 
     for (len = 0; *str != 0; len++) {
@@ -426,15 +426,15 @@ s16 func_8005B5EC_main(u8 *str) {
 }
 
 // Pixel width of a message.
-s16 func_8005B614_main(s32 mess) {
+s16 HuWinMesWidthGet(s32 mess) {
     s16 size[4];
 
-    func_80060394_main(1, size, mess);
+    HuWinMesMaxSizeGet(1, size, mess);
     return size[0];
 }
 
 // Clear then set window flags. Setting 0x20 also sets the advance sound to 0.
-void func_8005B63C_main(s16 winId, s32 clearBits, s32 setBits) {
+void HuWinAttrChange(s16 winId, s32 clearBits, s32 setBits) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     window->unk_38 = setBits | (window->unk_38 & ~clearBits);
@@ -444,17 +444,17 @@ void func_8005B63C_main(s16 winId, s32 clearBits, s32 setBits) {
 }
 
 // Read the window flags.
-s32 func_8005B68C_main(s16 winId) {
+s32 HuWinAttrGet(s16 winId) {
     return (s32)D_800CC69C_main[winId].unk_38;
 }
 
 // Set one of the five strings that codes 0x11 to 0x15 insert.
-void func_8005B6BC_main(s16 winId, u32 mess, s8 slot) {
+void HuWinInsertMesSet(s16 winId, u32 mess, s8 slot) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     if (window->unk_B8[slot] != 0) {
         if (window->usingStringIDBool[slot] != 0) {
-            func_800365E8_main(window->unk_B8[slot]);
+            HuStrFree(window->unk_B8[slot]);
         }
     }
     // pointer check
@@ -463,13 +463,13 @@ void func_8005B6BC_main(s16 winId, u32 mess, s8 slot) {
         window->unk_B8[slot] = (char *)mess;
     } else {
         window->usingStringIDBool[slot] = 1;
-        window->unk_B8[slot] = func_800364DC_main(mess);
+        window->unk_B8[slot] = HuStrRead(mess);
     }
     window->unk_B2[slot] = -1;
 }
 
 // Add an image to a window at x, y. Returns its sprite slot (4 to 11), or -1.
-s16 func_8005B7B8_main(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
+s16 HuWinSprAdd(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 fileId;
     void *data;
@@ -486,25 +486,25 @@ s16 func_8005B7B8_main(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
     }
 
     data = DataRead(dataId);
-    fileId = func_80055810_main(data);
+    fileId = HuSprResRead(data);
     window->unk_6E[i] = fileId;
     HuMemMemoryFreePerm(data);
-    func_80055024_main(window->unk_6C, i, fileId, bank);
-    func_80054904_main(window->unk_6C, i, x, y);
-    func_800554C4_main(window->unk_6C, i, 0);
+    HuSprResSet(window->unk_6C, i, fileId, bank);
+    HuSprPosSet(window->unk_6C, i, x, y);
+    HuSprParentSet(window->unk_6C, i, 0);
     return i;
 }
 
 // Remove an added image.
-void func_8005B8F8_main(s16 winId, s16 slot) {
-    HuSprKill(func_8005BA54_main(winId, slot));
+void HuWinSprKill(s16 winId, s16 slot) {
+    HuSprKill(HuWinSprIdGet(winId, slot));
     D_800CC69C_main[winId].unk_6E[slot] = -1;
 }
 
 // Add an image that is also a choice.
-s16 func_8005B974_main(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
+s16 HuWinChoiceSprAdd(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
     TextWindow *window = &D_800CC69C_main[winId];
-    s16 slot = func_8005B7B8_main(winId, dataId, x, y, bank);
+    s16 slot = HuWinSprAdd(winId, dataId, x, y, bank);
     TextWindowUnkF4 *choice = &window->unkF4[window->unk_30];
 
     choice->unk02 = x;
@@ -517,30 +517,30 @@ s16 func_8005B974_main(s16 winId, u32 dataId, s16 x, s16 y, s16 bank) {
 }
 
 // Get the window structure for an id.
-TextWindow *func_8005BA28_main(s16 winId) {
+TextWindow *HuWinGet(s16 winId) {
     return &D_800CC69C_main[winId];
 }
 
 // Sprite file id held in a slot of the window.
-s16 func_8005BA54_main(s16 winId, s16 slot) {
+s16 HuWinSprIdGet(s16 winId, s16 slot) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     return window->unk_6E[slot];
 }
 
 // Move a window.
-void func_8005BA90_main(s16 winId, s16 x, s16 y) {
+void HuWinPosSet(s16 winId, s16 x, s16 y) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
 
-    func_80054904_main(window->unk_6C, 0, x, y);
+    HuSprPosSet(window->unk_6C, 0, x, y);
     window->unk3C = x;
     window->unk3E = y;
 }
 
 // Scale the whole window.
-void func_8005BB18_main(s16 winId, f32 x, f32 y) {
+void HuWinScaleSet(s16 winId, f32 x, f32 y) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
@@ -552,7 +552,7 @@ void func_8005BB18_main(s16 winId, f32 x, f32 y) {
 }
 
 // Scale the window but not the added images (slots 4 to 11).
-void func_8005BBC0_main(s16 winId, f32 x, f32 y) {
+void HuWinFrameScaleSet(s16 winId, f32 x, f32 y) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
@@ -567,7 +567,7 @@ void func_8005BBC0_main(s16 winId, f32 x, f32 y) {
 }
 
 // Set the center point that the window scales and turns around.
-void func_8005BCA4_main(s16 winId, s16 x, s16 y) {
+void HuWinCenterPointSet(s16 winId, s16 x, s16 y) {
     TextWindow *window = &D_800CC69C_main[winId];
     HuSprite *sprite;
     s16 i;
@@ -585,15 +585,15 @@ void func_8005BCA4_main(s16 winId, s16 x, s16 y) {
 }
 
 // Rotate the window background.
-void func_8005BDA8_main(s16 winId, f32 degrees) {
+void HuWinZRotSet(s16 winId, f32 degrees) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
-    func_800552DC_main(window->unk_6C, 0, degrees);
+    HuSprZRotSet(window->unk_6C, 0, degrees);
 }
 
 // Set the text speed: frames per character. 0 prints at once.
-void func_8005BDFC_main(s16 winId, s32 speed) {
+void HuWinMesSpeedSet(s16 winId, s32 speed) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     window->unk25 = speed;
@@ -601,7 +601,7 @@ void func_8005BDFC_main(s16 winId, s32 speed) {
 }
 
 // Set the draw priority of the window.
-void func_8005BE30_main(s16 winId, s32 priority) {
+void HuWinPriSet(s16 winId, s32 priority) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
@@ -615,7 +615,7 @@ void func_8005BE30_main(s16 winId, s32 priority) {
 }
 
 // Set the background opacity. 0 hides it.
-void func_8005BEE0_main(s16 winId, s16 alpha) {
+void HuWinBGTPLvlSet(s16 winId, s16 alpha) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
@@ -625,24 +625,24 @@ void func_8005BEE0_main(s16 winId, s16 alpha) {
     } else {
         HuSprAttrReset(window->unk_6C, 0, 0x8000);
     }
-    func_80055458_main(window->unk_6C, 0, alpha & 0xFFFF);
+    HuSprAlphaSet(window->unk_6C, 0, alpha & 0xFFFF);
 }
 
 // Set the opacity of the text and its icons.
-void func_8005BF70_main(s16 winId, s32 alpha) {
+void HuWinMesTPLvlSet(s16 winId, s32 alpha) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
-    func_80055458_main(window->unk_6C, 1, alpha);
+    HuSprAlphaSet(window->unk_6C, 1, alpha);
     for (i = 12; i < 22; i++) {
         if (window->unk_6E[i] != -1) {
-            func_80055458_main(window->unk_6C, i, alpha);
+            HuSprAlphaSet(window->unk_6C, i, alpha);
         }
     }
 }
 
 // Set the text color, current and default.
-void func_8005C02C_main(s16 winId, s32 color) {
+void HuWinMesColSet(s16 winId, s32 color) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     window->unk22 = color;
@@ -650,7 +650,7 @@ void func_8005C02C_main(s16 winId, s32 color) {
 }
 
 // Change one text palette color (palette entry color + 1).
-void func_8005C060_main(s16 winId, u8 color, u8 r, u8 g, u8 b) {
+void HuWinMesPalSet(s16 winId, u8 color, u8 r, u8 g, u8 b) {
     TextWindow *window = &D_800CC69C_main[winId];
     HuSprite *sprite = HuSprGet(window->unk_6C, 1);
     void *buf;
@@ -658,18 +658,18 @@ void func_8005C060_main(s16 winId, u8 color, u8 r, u8 g, u8 b) {
     window->unk_00[color + 1] = ((r << 8) & 0xF800) | ((g << 3) & 0x7C0) | ((b >> 2) & 0x3E) | 1;
     buf = HuMemAlloc(0x20);
     bcopy(window->unk_00, buf, 0x20);
-    func_80019C00_main(sprite->unk_84->unk0C);
+    HuMemDelayedFree(sprite->unk_84->unk0C);
     sprite->unk_84->unk0C = buf;
 }
 
 // Change the first text palette color.
-void func_8005C154_main(s16 winId, s32 r, s32 g, s32 b) {
-    func_8005C060_main(winId, 0, r & 0xFF, g & 0xFF, b & 0xFF);
+void HuWinMesPalFirstSet(s16 winId, s32 r, s32 g, s32 b) {
+    HuWinMesPalSet(winId, 0, r & 0xFF, g & 0xFF, b & 0xFF);
 }
 
 // Print as much of the message as the text speed allows this frame.
 // Returns 0 once the message has ended.
-s32 func_8005C190_main(s16 winId) {
+s32 HuWinMesProc(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     TextWindowUnkF4 *choice;
     u8 *p;
@@ -693,7 +693,7 @@ s32 func_8005C190_main(s16 winId) {
                     continue;
                 }
                 if (window->unkD4 != 0) {
-                    func_800365E8_main(window->unkD0);
+                    HuStrFree(window->unkD0);
                 }
                 window->unkD0 = NULL;
                 window->unk20 = 0;
@@ -745,31 +745,31 @@ s32 func_8005C190_main(s16 winId) {
                     window->unk_34 = 4;
                 }
                 window->unkCC++;
-                if (func_8005CC18_main(window) == 0) {
+                if (HuWinCursorAdvance(window) == 0) {
                     window->unk20 = 6;
-                    func_8005CEB0_main(winId);
+                    HuWinArrowDispOn(winId);
                     return 1;
                 }
                 continue;
             case 10:
-                if (!(window->unk_38 & 0x40000) && func_8005CCF0_main(window) == 0 && window->unkCC[1] != 0) {
+                if (!(window->unk_38 & 0x40000) && HuWinNewLine(window) == 0 && window->unkCC[1] != 0) {
                     window->unk20 = 6;
-                    func_8005CEB0_main(winId);
+                    HuWinArrowDispOn(winId);
                     window->unkCC++;
                     return 1;
                 }
                 break;
             case 0x17:
-                if (!(window->unk_38 & 0x40000) && func_8005CD38_main(window) == 0) {
+                if (!(window->unk_38 & 0x40000) && HuWinNewLineHalf(window) == 0) {
                     window->unkCC++;
                     return 1;
                 }
                 break;
             case 11:
                 if (window->unk_38 & 4) {
-                    func_8005CE10_main(window);
+                    HuWinCursorReset(window);
                 } else if (window->unkAC < 0 && !(window->unk_38 & 0x1800)) {
-                    func_8005CD84_main(window);
+                    HuWinPageClear(window);
                 }
                 break;
             case 12:
@@ -818,25 +818,25 @@ s32 func_8005C190_main(s16 winId) {
             window->unkCC++;
         }
         if (*window->unkCC >= 0x21 && *window->unkCC < 0x30) {
-            x = window->unk_29 + func_8005CFE0_main(winId, *window->unkCC - 0x21);
+            x = window->unk_29 + HuWinIconAdd(winId, *window->unkCC - 0x21);
             window->unkCC++;
-            if (func_8005CC3C_main(window, x) == 0) {
+            if (HuWinCursorMove(window, x) == 0) {
                 window->unk20 = 6;
-                func_8005CEB0_main(winId);
+                HuWinArrowDispOn(winId);
                 return 1;
             }
             continue;
         }
         if (*window->unkCC == 0xFF) {
             window->unk20 = 2;
-            func_8005CEB0_main(winId);
+            HuWinArrowDispOn(winId);
             window->unkCC++;
             return 1;
         }
         window->unk5C -= (u8)window->unk26;
         if (window->unk56 + window->unk28 > window->unk4E + window->unk52) {
             window->unk20 = 6;
-            func_8005CEB0_main(winId);
+            HuWinArrowDispOn(winId);
             return 1;
         }
         if (*window->unkCC >= 0x30) {
@@ -845,37 +845,37 @@ s32 func_8005C190_main(s16 winId) {
             }
             if (window->unk_38 & 0x80) {
                 if ((u8)window->unk22 != 0) {
-                    func_8005D30C_main(winId, *window->unkCC, 0, window->unk54 + 2, window->unk56 + 1);
+                    HuWinCharDraw(winId, *window->unkCC, 0, window->unk54 + 2, window->unk56 + 1);
                 }
-                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
-                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54 + 1, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54 + 1, window->unk56);
             } else if (window->unk_38 & 0x20000) {
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 - 1);
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 + 1);
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54 + 1, window->unk56);
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk54 - 1, window->unk56);
-                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 - 1);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54, window->unk56 + 1);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54 + 1, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk54 - 1, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
             } else {
                 if ((u8)window->unk22 != 0) {
-                    func_8005D30C_main(winId, *window->unkCC, 0, window->unk54 + 1, window->unk56 + 1);
+                    HuWinCharDraw(winId, *window->unkCC, 0, window->unk54 + 1, window->unk56 + 1);
                 }
-                func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk54, window->unk56);
             }
         }
         window->unkCC++;
         if (*window->unkCC >= 0x80 && *window->unkCC <= 0x81) {
             if (window->unk_38 & 0x20000) {
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56 - 2);
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56);
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 4, window->unk56 - 1);
-                func_8005D30C_main(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 2, window->unk56 - 1);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56 - 2);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 3, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 4, window->unk56 - 1);
+                HuWinCharDraw(winId, *window->unkCC, window->unk_33, window->unk27 + window->unk54 - 2, window->unk56 - 1);
             } else if ((u8)window->unk22 != 0) {
-                func_8005D30C_main(winId, *window->unkCC, 0, window->unk27 + window->unk54 - 2, window->unk56);
+                HuWinCharDraw(winId, *window->unkCC, 0, window->unk27 + window->unk54 - 2, window->unk56);
             }
-            func_8005D30C_main(winId, *window->unkCC, window->unk22, window->unk27 + window->unk54 - 3, window->unk56 - 1);
+            HuWinCharDraw(winId, *window->unkCC, window->unk22, window->unk27 + window->unk54 - 3, window->unk56 - 1);
             window->unkCC++;
         }
-        if (func_8005CC18_main(window) == 0) {
+        if (HuWinCursorAdvance(window) == 0) {
             return 1;
         }
     }
@@ -884,12 +884,12 @@ s32 func_8005C190_main(s16 winId) {
 }
 
 // Move the cursor past the last character, wrapping if needed.
-s32 func_8005CC18_main(TextWindow *window) {
-    return func_8005CC3C_main(window, window->unk_34 + window->unk_29);
+s32 HuWinCursorAdvance(TextWindow *window) {
+    return HuWinCursorMove(window, window->unk_34 + window->unk_29);
 }
 
 // Move the cursor right, then start a new line if the next character does not fit.
-s32 func_8005CC3C_main(TextWindow *window, s32 advance) {
+s32 HuWinCursorMove(TextWindow *window, s32 advance) {
     s32 nextWidth;
 
     D_800D209C_main = (s16)advance;
@@ -902,39 +902,39 @@ s32 func_8005CC3C_main(TextWindow *window, s32 advance) {
         nextWidth = D_800A2194_main[*window->unkCC];
     }
     if (nextWidth + window->unk54 > window->unk4C + window->unk50 && *window->unkCC >= 0x20) {
-        return func_8005CCF0_main(window);
+        return HuWinNewLine(window);
     }
     return 1;
 }
 
 // Start a new line. Returns false if the page is full.
-s32 func_8005CCF0_main(TextWindow *window) {
+s32 HuWinNewLine(TextWindow *window) {
     window->unk54 = window->unk4C;
     window->unk56 += window->unk28 + window->unk_2A;
     return window->unk56 + window->unk28 <= window->unk4E + window->unk52;
 }
 
 // Start a new short line. Returns false if the page is full.
-s32 func_8005CD38_main(TextWindow *window) {
+s32 HuWinNewLineHalf(TextWindow *window) {
     window->unk54 = window->unk4C;
     window->unk56 += (window->unk28 >> 2) + window->unk_2A;
     return window->unk56 + window->unk28 <= window->unk4E + window->unk52;
 }
 
 // Clear the text of the current page.
-void func_8005CD84_main(TextWindow *window) {
+void HuWinPageClear(TextWindow *window) {
     void *buf;
 
-    func_8005DD54_main(window);
-    buf = func_8005DAA4_main(((u32)window - (u32)D_800CC69C_main) / sizeof(TextWindow));
+    HuWinBufferCopy(window);
+    buf = HuWinBufferGet(((u32)window - (u32)D_800CC69C_main) / sizeof(TextWindow));
     if (window->unkE0[0] != NULL) {
         memset(buf, 0, window->unk44 * window->unk46 / 2);
     }
-    func_8005CE10_main(window);
+    HuWinCursorReset(window);
 }
 
 // Put the cursor back at the top and remove choices and icons.
-void func_8005CE10_main(TextWindow *window) {
+void HuWinCursorReset(TextWindow *window) {
     s16 i;
 
     window->unk54 = window->unk4C;
@@ -950,21 +950,21 @@ void func_8005CE10_main(TextWindow *window) {
 }
 
 // Show the "next" arrow.
-void func_8005CEB0_main(s16 winId) {
+void HuWinArrowDispOn(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
 
-    func_80055024_main(window->unk_6C, 3, D_800BDA68_main, 0);
+    HuSprResSet(window->unk_6C, 3, D_800BDA68_main, 0);
     HuSprAttrReset(window->unk_6C, 3, 0xFFFF);
     HuSprAttrSet(window->unk_6C, 3, 0x1000000);
     HuSprPriSet(window->unk_6C, 3, window->unk60 - 1);
-    func_80054904_main(window->unk_6C, 3, window->unk58 - window->unk48, window->unk5A - window->unk4A);
+    HuSprPosSet(window->unk_6C, 3, window->unk58 - window->unk48, window->unk5A - window->unk4A);
     if (window->unk_38 & 8) {
         HuSprAttrSet(window->unk_6C, 3, 0x8000);
     }
 }
 
 // Hide the "next" arrow.
-void func_8005CF94_main(s16 winId) {
+void HuWinArrowDispOff(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     HuSprAttrSet(window->unk_6C, 3, 0x8000);
@@ -981,7 +981,7 @@ typedef struct UnkWinIconTbl {
 extern UnkWinIconTbl D_800A2294_main[];
 
 // Place an icon in the text at the cursor. Returns its width.
-s32 func_8005CFE0_main(s16 winId, s16 icon) {
+s32 HuWinIconAdd(s16 winId, s16 icon) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 fileId;
     void *data;
@@ -995,7 +995,7 @@ s32 func_8005CFE0_main(s16 winId, s16 icon) {
         } else {
             data = DataRead(D_800A2294_main[icon].fileAlt);
         }
-        D_800BDA50_main[icon] = fileId = func_80055810_main(data);
+        D_800BDA50_main[icon] = fileId = HuSprResRead(data);
         HuMemMemoryFreePerm(data);
     }
     for (i = 0xC; i < 0x16; i++) {
@@ -1009,15 +1009,15 @@ s32 func_8005CFE0_main(s16 winId, s16 icon) {
     }
     window->unk_6E[i] = fileId;
     HuSprAttrSet(window->unk_6C, i, 0x1000);
-    func_80055024_main(window->unk_6C, i, fileId, D_800A2294_main[icon].unk8);
-    func_80054904_main(window->unk_6C, i, window->unk54 - window->unk48, window->unk56 - window->unk4A);
-    func_800554C4_main(window->unk_6C, i, 0);
+    HuSprResSet(window->unk_6C, i, fileId, D_800A2294_main[icon].unk8);
+    HuSprPosSet(window->unk_6C, i, window->unk54 - window->unk48, window->unk56 - window->unk4A);
+    HuSprParentSet(window->unk_6C, i, 0);
     if ((u8)window->unk22 == 0) {
-        func_80055420_main(window->unk_6C, i, 0, 0, 0);
+        HuSprColorSet(window->unk_6C, i, 0, 0, 0);
     } else if (window->unk_38 & 0x2000) {
-        func_80055420_main(window->unk_6C, i, 0x61, 0x61, 0xF8);
+        HuSprColorSet(window->unk_6C, i, 0x61, 0x61, 0xF8);
     } else {
-        func_80055420_main(window->unk_6C, i, 0x38, 0xF8, 0x25);
+        HuSprColorSet(window->unk_6C, i, 0x38, 0xF8, 0x25);
     }
     if (window->unk_38 & 8) {
         HuSprAttrSet(window->unk_6C, i, 0x8000);
@@ -1028,26 +1028,26 @@ s32 func_8005CFE0_main(s16 winId, s16 icon) {
 }
 
 // Clear the text of a window.
-void func_8005D294_main(s16 winId) {
-    func_8005CD84_main(&D_800CC69C_main[winId]);
+void HuWinMesClear(s16 winId) {
+    HuWinPageClear(&D_800CC69C_main[winId]);
 }
 
 // Do not wait when a line break fills the page.
-void func_8005D2D4_main(s16 winId) {
-    func_8005B63C_main(winId, 0x40000, 0x40000);
+void HuWinNoWaitSet(s16 winId) {
+    HuWinAttrChange(winId, 0x40000, 0x40000);
 }
 
 // Ignore line breaks in the next message measurement.
-void func_8005D2FC_main(void) {
+void HuWinSizeIgnoreBreaks(void) {
     D_800CD2A4_main = 1;
 }
 
-void func_8005D83C_main(s16 id, s16 x, s16 y, s16 w, s16 h);
+void HuWinCharErase(s16 id, s16 x, s16 y, s16 w, s16 h);
 
 #define PIXELS(addr) (*(u8 *)(addr))
 
 // Draw one character into the text buffer at x, y.
-void func_8005D30C_main(s16 winId, u8 ch, u8 color, s16 x, s16 y) {
+void HuWinCharDraw(s16 winId, u8 ch, u8 color, s16 x, s16 y) {
     TextWindow *window = &D_800CC69C_main[winId];
     u8 *buf;
     u8 *src;
@@ -1062,14 +1062,14 @@ void func_8005D30C_main(s16 winId, u8 ch, u8 color, s16 x, s16 y) {
     s32 rows;
     s32 rowBytes;
 
-    func_8005DD14_main(winId);
+    HuWinBufferSync(winId);
     if (y < 0) {
         y = 0;
     }
     if (x < 0) {
         x = 0;
     }
-    buf = func_8005DAA4_main(winId);
+    buf = HuWinBufferGet(winId);
     src = (u8 *)D_800D1FE4_main + ((s32 *)D_800D1FE4_main)[2];
     temp = ch;
     glyph = temp - 0x30;
@@ -1082,7 +1082,7 @@ void func_8005D30C_main(s16 winId, u8 ch, u8 color, s16 x, s16 y) {
     }
     window->unk_34 = width;
     if (((window->unk_38 >> 2) & 1) && ch != 0x80 && ch != 0x81 && color == 0) {
-        func_8005D83C_main(winId, x - 1, y - 2, width + (window->unk_29 + 3), 14);
+        HuWinCharErase(winId, x - 1, y - 2, width + (window->unk_29 + 3), 14);
     }
     temp = (s32)buf + (x + y * window->unk44) / 2;
     stride = window->unk44 / 2;
@@ -1129,12 +1129,12 @@ void func_8005D30C_main(s16 winId, u8 ch, u8 color, s16 x, s16 y) {
 }
 
 // Erase a rectangle of the text buffer.
-void func_8005D83C_main(s16 winId, s16 x, s16 y, s16 w, s16 h) {
+void HuWinCharErase(s16 winId, s16 x, s16 y, s16 w, s16 h) {
     TextWindow *window = &D_800CC69C_main[winId];
     u8 *p;
     s16 i, j;
 
-    func_8005DD14_main(winId);
+    HuWinBufferSync(winId);
     if (y < 0) {
         y = 0;
     }
@@ -1142,7 +1142,7 @@ void func_8005D83C_main(s16 winId, s16 x, s16 y, s16 w, s16 h) {
         x = 0;
     }
     if (window->unkE0[0] != NULL) {
-        p = (u8 *)func_8005DAA4_main(winId) + (x + y * window->unk44) / 2;
+        p = (u8 *)HuWinBufferGet(winId) + (x + y * window->unk44) / 2;
         if (x & 1) {
             for (i = 0; i < h; i++) {
                 for (j = 0; j < w / 2; j++) {
@@ -1163,7 +1163,7 @@ void func_8005D83C_main(s16 winId, s16 x, s16 y, s16 w, s16 h) {
 }
 
 // Get the text buffer being drawn. The three buffers are allocated on first use.
-void *func_8005DAA4_main(s16 winId) {
+void *HuWinBufferGet(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 sprId = window->unk_6C;
     HuSprite *sprite;
@@ -1195,10 +1195,10 @@ void *func_8005DAA4_main(s16 winId) {
 }
 
 // Show the buffer just drawn and move on to the next one.
-void func_8005DC94_main(s16 winId) {
+void HuWinBufferFlip(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
 
-    func_80054FF8_main(window->unk_6C, 1, window->unk24);
+    HuSprImageSet(window->unk_6C, 1, window->unk24);
     window->unk24++;
     if (window->unk24 >= 3) {
         window->unk24 = 0;
@@ -1207,12 +1207,12 @@ void func_8005DC94_main(s16 winId) {
 }
 
 // Carry the previous text into the current buffer before drawing.
-void func_8005DD14_main(s16 winId) {
-    func_8005DD54_main(&D_800CC69C_main[winId]);
+void HuWinBufferSync(s16 winId) {
+    HuWinBufferCopy(&D_800CC69C_main[winId]);
 }
 
 // Copy the previous buffer to the current one, once per frame.
-void func_8005DD54_main(TextWindow *window) {
+void HuWinBufferCopy(TextWindow *window) {
     u8 prevBuf;
 
     if (window->unk24 != 0) {
@@ -1229,13 +1229,13 @@ void func_8005DD54_main(TextWindow *window) {
 }
 
 extern u8 D_800D6A90_main;
-s32 func_8005C190_main(s16);
-s32 func_8005E348_main(s16);
-void func_8005EEE4_main(TextWindow *, TextWindowUnkF4 *);
-s16 func_8005F918_main(TextWindow *);
+s32 HuWinMesProc(s16);
+s32 HuWinChoiceProc(s16);
+void HuWinCursorProc(TextWindow *, TextWindowUnkF4 *);
+s16 HuWinPadButtonGet(TextWindow *);
 
 // Window process: every frame, print, take input and animate each open window.
-void func_8005DDDC_main(void) {
+void HuWinProc(void) {
     TextWindow *window;
     s16 winId;
     s16 btn;
@@ -1245,9 +1245,9 @@ void func_8005DDDC_main(void) {
         winId = D_800CC69C_main[0].unk64;
         while (D_800CC69C_main[winId].unk64 != -1) {
             window = &D_800CC69C_main[winId];
-            if ((window->unk_38 & 0x400) || ((D_800CB99C_main == 0 || (window->unk_38 & 0x40)) && func_80049F98_main() + D_800D6A90_main != 0)) {
+            if ((window->unk_38 & 0x400) || ((D_800CB99C_main == 0 || (window->unk_38 & 0x40)) && omPauseChk() + D_800D6A90_main != 0)) {
                 if (window->unk_38 & 0x100) {
-                    func_8005DC94_main(winId);
+                    HuWinBufferFlip(winId);
                 }
                 winId = D_800CC69C_main[winId].unk64;
                 continue;
@@ -1255,43 +1255,43 @@ void func_8005DDDC_main(void) {
             window->unk_38 &= ~0x200;
             switch (window->unk20) {
                 case 1:
-                    func_8005C190_main(winId);
+                    HuWinMesProc(winId);
                     break;
                 case 2:
                 case 6:
                     if (!(window->unk_38 & 0x10) || window->unk20 == 6) {
-                        btn = func_8005F918_main(window);
+                        btn = HuWinPadButtonGet(window);
                         if ((btn & 0xC000) || (btn & window->unkA6)) {
                             if (window->unkAA != -1) {
                                 HuAudFXPlay(window->unkAA);
                             }
                             if (window->unk20 == 6) {
-                                func_8005D294_main(winId);
+                                HuWinMesClear(winId);
                             }
                             window->unk20 = 1;
                             window->unk_38 |= 0x200;
                             window->unkA8 = btn;
-                            func_8005CF94_main(winId);
+                            HuWinArrowDispOff(winId);
                         }
                     }
                     break;
                 case 5:
-                    if (func_8005E348_main(winId) == 0) {
+                    if (HuWinChoiceProc(winId) == 0) {
                         window->unk20 = 0;
                     }
                     break;
             }
             if (window->unk_38 & 0x100) {
-                func_8005DC94_main(winId);
+                HuWinBufferFlip(winId);
             }
-            func_8005EEE4_main(window, &window->unkF4[window->unk_31]);
+            HuWinCursorProc(window, &window->unkF4[window->unk_31]);
             winId = D_800CC69C_main[winId].unk64;
         }
     }
 }
 
 // State of one window, or all states combined when winId is -1.
-s16 func_8005E0C0_main(s16 winId) {
+s16 HuWinStatGet(s16 winId) {
     s16 other;
     s16 flags = 0;
 
@@ -1307,13 +1307,13 @@ s16 func_8005E0C0_main(s16 winId) {
 }
 
 // Set the tab width of a window.
-void func_8005E1A8_main(s16 winId, s16 width) {
+void HuWinTabSet(s16 winId, s16 width) {
     D_800CC69C_main[winId].unk_35 = width;
 }
 
 // Let the player pick a choice and wait. Returns its number, -1 if cancelled or if
 // there are none. noCancel stops B from cancelling.
-s32 func_8005E1D8_main(s16 winId, s16 initial, s32 noCancel) {
+s32 HuWinChoiceWait(s16 winId, s16 initial, s32 noCancel) {
     TextWindow *window = &D_800CC69C_main[winId];
     void *data;
 
@@ -1322,10 +1322,10 @@ s32 func_8005E1D8_main(s16 winId, s16 initial, s32 noCancel) {
     }
     if (window->unk6A == -1) {
         data = DataRead(0x30);
-        window->unk6A = func_80055810_main(data);
+        window->unk6A = HuSprResRead(data);
         HuMemMemoryFreePerm(data);
-        func_80055024_main(window->unk_6C, 2, window->unk6A, 0);
-        func_80055458_main(window->unk_6C, 2, 0x100);
+        HuSprResSet(window->unk_6C, 2, window->unk6A, 0);
+        HuSprAlphaSet(window->unk_6C, 2, 0x100);
         HuSprAttrReset(window->unk_6C, 2, 0xFFFF);
         HuSprAttrSet(window->unk_6C, 2, 0x1009000);
         HuSprPriSet(window->unk_6C, 2, window->unk60 - 1);
@@ -1337,7 +1337,7 @@ s32 func_8005E1D8_main(s16 winId, s16 initial, s32 noCancel) {
     window->unk20 = 5;
     window->unk_6E[22] = 1;
     window->unk_6E[27] = 0;
-    while (func_8005E0C0_main(winId) == 5) {
+    while (HuWinStatGet(winId) == 5) {
         HuPrcVSleep();
     }
     return window->unk_31;
@@ -1350,7 +1350,7 @@ s32 func_8005E1D8_main(s16 winId, s16 initial, s32 noCancel) {
 
 // Handle input while choosing: move to the nearest choice in the pressed direction,
 // confirm or cancel. Returns 0 when finished.
-s32 func_8005E348_main(s16 winId) {
+s32 HuWinChoiceProc(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 cur;
     s16 sel;
@@ -1372,7 +1372,7 @@ s32 func_8005E348_main(s16 winId) {
     sel = cur;
     dir = -1;
     if (window->unk_6E[22] != 3) {
-        btn = func_8005F918_main(window);
+        btn = HuWinPadButtonGet(window);
     } else {
         btn = 0;
     }
@@ -1599,7 +1599,7 @@ s32 func_8005E348_main(s16 winId) {
 }
 
 // Animate the choice cursor.
-void func_8005EEE4_main(TextWindow *window, TextWindowUnkF4 *choice) {
+void HuWinCursorProc(TextWindow *window, TextWindowUnkF4 *choice) {
     f32 dx;
     f32 dy;
     f32 len;
@@ -1685,23 +1685,23 @@ void func_8005EEE4_main(TextWindow *window, TextWindowUnkF4 *choice) {
     dy = 0.8f;
     dx = sx * dy;
     HuSprScaleSet(window->unk_6C, 2, dx * window->unkEC, (dy = sy * dy) * window->unkF0);
-    func_80054904_main(window->unk_6C, 2, dx = x / dx * window->unkEC, dy = y / dy * window->unkF0);
+    HuSprPosSet(window->unk_6C, 2, dx = x / dx * window->unkEC, dy = y / dy * window->unkF0);
     if (!(window->unk_38 & 8)) {
         HuSprAttrReset(window->unk_6C, 2, 0x8000);
     }
 }
 
 // Close a window and free everything it holds.
-void func_8005F364_main(s16 winId) {
+void HuWinKill(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
     if (window->unkD0 != NULL && window->unkD4 != 0) {
-        func_800365E8_main(window->unkD0);
+        HuStrFree(window->unkD0);
     }
     for (i = 0; i < 5; i++) {
         if (window->unk_B8[i] != NULL && window->usingStringIDBool[i] != 0) {
-            func_800365E8_main(window->unk_B8[i]);
+            HuStrFree(window->unk_B8[i]);
         }
     }
     HuSprGrpKill(window->unk_6C);
@@ -1709,7 +1709,7 @@ void func_8005F364_main(s16 winId) {
     HuSprKill(window->unk68);
     for (i = 4; i < 12; i++) {
         if (window->unk_6E[i] != -1) {
-            HuSprKill(func_8005BA54_main(winId, i));
+            HuSprKill(HuWinSprIdGet(winId, i));
         }
     }
     if (window->unk6A != -1) {
@@ -1722,12 +1722,12 @@ void func_8005F364_main(s16 winId) {
 }
 
 // Close all windows and shut the window system down.
-void func_8005F524_main(void) {
+void HuWinAllKill(void) {
     s16 i;
 
     if (D_800A2150_main != 0) {
         for (i = D_800CC69C_main[0].unk64; D_800CC69C_main[i].unk64 != -1; i = D_800CC69C_main[i].unk64) {
-            func_8005F364_main(i);
+            HuWinKill(i);
         }
         DataCloseTemp(D_800D1FE4_main);
         DataCloseTemp(D_800D4084_main);
@@ -1746,14 +1746,14 @@ void func_8005F524_main(void) {
 
 // Queue scripted input: nothing for delay frames, then the buttons for one frame.
 // A value of -1 means that controller is read normally.
-void func_8005F698_main(s16 pad0, s16 pad1, s16 pad2, s16 pad3, u8 delay) {
-    func_8005F784_main(-(pad0 == -1), -(pad1 == -1), -(pad2 == -1), -(pad3 == -1), delay);
-    func_8005F784_main(pad0, pad1, pad2, pad3, 1);
+void HuWinComKeyWait(s16 pad0, s16 pad1, s16 pad2, s16 pad3, u8 delay) {
+    HuWinComKeyAdd(-(pad0 == -1), -(pad1 == -1), -(pad2 == -1), -(pad3 == -1), delay);
+    HuWinComKeyAdd(pad0, pad1, pad2, pad3, 1);
 }
 
 // Queue scripted input for one frame.
-void func_8005F744_main(s16 pad0, s16 pad1, s16 pad2, s16 pad3) {
-    func_8005F784_main(pad0, pad1, pad2, pad3, 1);
+void HuWinComKeyGet(s16 pad0, s16 pad1, s16 pad2, s16 pad3) {
+    HuWinComKeyAdd(pad0, pad1, pad2, pad3, 1);
 }
 
 typedef struct UnkStruct_800CDA88 {
@@ -1764,7 +1764,7 @@ typedef struct UnkStruct_800CDA88 {
 extern UnkStruct_800CDA88 D_800CDA88_main[];
 
 // Add one entry to the scripted input queue.
-void func_8005F784_main(s16 pad0, s16 pad1, s16 pad2, s16 pad3, s16 frames) {
+void HuWinComKeyAdd(s16 pad0, s16 pad1, s16 pad2, s16 pad3, s16 frames) {
     D_800CDA88_main[D_800D1F34_main].unk0[0] = pad0;
     D_800CDA88_main[D_800D1F34_main].unk0[1] = pad1;
     D_800CDA88_main[D_800D1F34_main].unk0[2] = pad2;
@@ -1774,7 +1774,7 @@ void func_8005F784_main(s16 pad0, s16 pad1, s16 pad2, s16 pad3, s16 frames) {
 }
 
 // Read the buttons at the front of the scripted input queue.
-void func_8005F7F4_main(u16 *buf) {
+void HuWinComKeyRead(u16 *buf) {
     UnkStruct_800CDA88 *queue;
     UnkStruct_800CDA88 *entry;
     s32 head;
@@ -1801,20 +1801,20 @@ void func_8005F7F4_main(u16 *buf) {
 }
 
 // Empty the scripted input queue.
-void func_8005F904_main(void) {
+void HuWinComKeyReset(void) {
     D_800D1F34_main = 0;
     D_800D6A26_main = 0;
 }
 
-void func_8005F7F4_main(u16 *buf);
+void HuWinComKeyRead(u16 *buf);
 
 // Buttons pressed by the controllers that this window listens to.
-s16 func_8005F918_main(TextWindow *window) {
+s16 HuWinPadButtonGet(TextWindow *window) {
     u16 buf[4];
     s16 btns = 0;
 
     if (window->unk_38 & 2) {
-        func_8005F7F4_main(buf);
+        HuWinComKeyRead(buf);
     }
     if (window->unk21 & 1) {
         if (window->unk_38 & 2) {
@@ -1848,7 +1848,7 @@ s16 func_8005F918_main(TextWindow *window) {
 }
 
 // Turn a two-byte character into its index in the character tables, or 16 if unknown.
-u8 func_8005FA90_main(u8 *ch) {
+u8 HuWinCharIndexGet(u8 *ch) {
     s16 i, j;
 
     for (i = 0; i < 10; i += 2) {
@@ -1867,11 +1867,11 @@ u8 func_8005FA90_main(u8 *ch) {
 }
 
 // Convert a two-byte string into character indices.
-void func_8005FBA4_main(u8 *dst, s32 srcAddr) {
+void HuWinStrConvert(u8 *dst, s32 srcAddr) {
     u8 *src = (u8 *)srcAddr;
 
     while (*src != 0) {
-        *dst = func_8005FA90_main(src);
+        *dst = HuWinCharIndexGet(src);
         src += 2;
         dst++;
     }
@@ -1881,7 +1881,7 @@ void func_8005FBA4_main(u8 *dst, s32 srcAddr) {
 extern u16 D_800A2186_main[];
 
 // Set the background color and derive the text shading colors from it.
-void func_8005FBF8_main(s16 winId, u8 r, u8 g, u8 b) {
+void HuWinBGColSet(s16 winId, u8 r, u8 g, u8 b) {
     TextWindow *window = &D_800CC69C_main[winId];
     HuSprite *sprite;
     void *buf;
@@ -1894,7 +1894,7 @@ void func_8005FBF8_main(s16 winId, u8 r, u8 g, u8 b) {
     window->unk2D = r;
     window->unk2E = g;
     window->unk2F = b;
-    func_80055420_main(window->unk_6C, 0, r, g, b);
+    HuSprColorSet(window->unk_6C, 0, r, g, b);
     sprite = HuSprGet(window->unk_6C, 1);
     for (i = 0; i < 7; i++) {
         c = D_800A2186_main[i];
@@ -1914,19 +1914,19 @@ void func_8005FBF8_main(s16 winId, u8 r, u8 g, u8 b) {
     }
     buf = HuMemAlloc(0x20);
     bcopy(window->unk_00, buf, 0x20);
-    func_80019C00_main(sprite->unk_84->unk0C);
+    HuMemDelayedFree(sprite->unk_84->unk0C);
     sprite->unk_84->unk0C = buf;
 }
 
 // Choose which controllers can answer a window (bit per port).
-void func_8005FE54_main(s16 winId, s16 padMask) {
+void HuWinPadMaskSet(s16 winId, s16 padMask) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     window->unk21 = (window->unk21 & 0xF0) | padMask;
 }
 
 // Hide a window.
-void func_8005FE90_main(s16 winId) {
+void HuWinDispOff(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
@@ -1943,11 +1943,11 @@ void func_8005FE90_main(s16 winId) {
     if (window->unk20 & 2) {
         HuSprAttrSet(window->unk_6C, 3, 0x8000);
     }
-    func_8005B63C_main(winId, 0x4008, 8);
+    HuWinAttrChange(winId, 0x4008, 8);
 }
 
 // Show a hidden window.
-void func_8005FFA8_main(s16 winId) {
+void HuWinDispOn(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
@@ -1964,12 +1964,12 @@ void func_8005FFA8_main(s16 winId) {
     if (window->unk20 & 2) {
         HuSprAttrReset(window->unk_6C, 3, 0x8000);
     }
-    func_8005B63C_main(winId, 0x4008, 0x4000);
+    HuWinAttrChange(winId, 0x4008, 0x4000);
 }
 
 // Stop or allow the window taking a button in state 2 (a 0xFF code). Full pages and choices
 // still read buttons.
-void func_800600C0_main(s16 winId, s32 lock) {
+void HuWinInputLockSet(s16 winId, s32 lock) {
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
@@ -1981,26 +1981,26 @@ void func_800600C0_main(s16 winId, s32 lock) {
 }
 
 // Disable a choice.
-void func_8006010C_main(s32 winId, s16 choice) {
+void HuWinChoiceDisable(s32 winId, s16 choice) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     window->unkF4[choice].unk00 = 2;
 }
 
 // Does nothing.
-void func_80060144_main(s16 obj) {
+void HuWinStub(s16 obj) {
 #ifdef DEBUG
 
 #endif
 }
 
 // Number of the selected choice.
-s16 func_8006014C_main(s32 winId) {
+s16 HuWinChoiceNoGet(s32 winId) {
     return D_800CC69C_main[winId].unk_31;
 }
 
 // Copy a string without its line breaks.
-void func_80060174_main(u8 *src, u8 *dst) {
+void HuWinStrStripBreaks(u8 *src, u8 *dst) {
     while (*src != 0) {
         if (*src == '\n') {
             src++;
@@ -2012,25 +2012,25 @@ void func_80060174_main(u8 *src, u8 *dst) {
 }
 
 // Set an insert string and remove its line breaks.
-void func_800601BC_main(s16 winId, u32 mess, s8 slot) {
+void HuWinInsertMesSetStrip(s16 winId, u32 mess, s8 slot) {
     TextWindow *window = &D_800CC69C_main[winId];
 
-    func_8005B6BC_main(winId, mess, slot);
-    func_80060174_main(window->unk_B8[slot], window->unk_B8[slot]);
+    HuWinInsertMesSet(winId, mess, slot);
+    HuWinStrStripBreaks(window->unk_B8[slot], window->unk_B8[slot]);
 }
 
 // Record the width of an insert string for later measuring.
-void func_8006022C_main(u32 mess, s16 slot) {
+void HuWinInsertMesSizeSet(u32 mess, s16 slot) {
     D_800BDA6A_main = 1;
     D_800BDA6E_main = 0;
     D_800BDA6C_main = 0;
-    func_800605A4_main(mess);
+    HuWinMesSizeCalc(mess);
     D_800CD2A4_main = 0;
     D_800D5206_main[slot] = D_800BDA6D_main;
 }
 
-// As func_8006022C_main, with line breaks removed first.
-void func_80060290_main(u8 *mess, s16 slot) {
+// As HuWinInsertMesSizeSet, with line breaks removed first.
+void HuWinInsertMesSizeSetStrip(u8 *mess, s16 slot) {
     u8 *str;
     u8 allocated;
 
@@ -2042,29 +2042,29 @@ void func_80060290_main(u8 *mess, s16 slot) {
         str = mess;
     } else {
         allocated = TRUE;
-        str = func_800364DC_main((s32)mess);
+        str = HuStrRead((s32)mess);
     }
-    func_80060174_main(str, str);
-    func_800605A4_main((u32)str);
+    HuWinStrStripBreaks(str, str);
+    HuWinMesSizeCalc((u32)str);
     D_800CD2A4_main = 0;
     if (allocated) {
-        func_800365E8_main(str);
+        HuStrFree(str);
     }
     D_800D5206_main[slot] = D_800BDA6D_main;
 }
 
 // Give an insert string its own text color.
-void func_8006034C_main(s16 winId, s16 slot, s8 color) {
+void HuWinInsertMesColSet(s16 winId, s16 slot, s8 color) {
     D_800CC69C_main[winId].unk_B2[slot] = color;
 }
 
 // Set the tab width used when measuring.
-void func_80060388_main(s8 width) {
+void HuWinSizeTabSet(s8 width) {
     D_800D5540_main = width;
 }
 
 // Size of a window that fits the given messages. out[0] is width, out[1] height.
-void func_80060394_main(s16 count, s16 *out, ...) {
+void HuWinMesMaxSizeGet(s16 count, s16 *out, ...) {
     va_list ap;
     s16 i;
 
@@ -2073,7 +2073,7 @@ void func_80060394_main(s16 count, s16 *out, ...) {
     D_800BDA6E_main = 0;
     D_800BDA6C_main = 0;
     for (i = 0; i < count; i++) {
-        func_800605A4_main(va_arg(ap, u32));
+        HuWinMesSizeCalc(va_arg(ap, u32));
     }
     for (i = 0; i < 5; i++) {
         D_800D5206_main[i] = 0;
@@ -2085,7 +2085,7 @@ void func_80060394_main(s16 count, s16 *out, ...) {
 }
 
 // Window size that fits every message id from first to last.
-void func_800604A8_main(s16 *out, s16 first, s16 last) {
+void HuWinMesRangeSizeGet(s16 *out, s16 first, s16 last) {
     u32 i;
 
     if (last < first) {
@@ -2099,7 +2099,7 @@ void func_800604A8_main(s16 *out, s16 first, s16 last) {
     D_800BDA6C_main = 0;
 
     for (i = first; last >= i; i++) {
-        func_800605A4_main(i);
+        HuWinMesSizeCalc(i);
     }
 
     for (i = 0; i < ARRAY_COUNT(D_800D5206_main); i++) {
@@ -2178,7 +2178,7 @@ const u32 D_800A7ECC_main[] = {
 extern u8 D_800D51F5_main[];
 
 // Measure one message, keeping the widest width and tallest height seen.
-void func_800605A4_main(u32 mess) {
+void HuWinMesSizeCalc(u32 mess) {
     void *buf = NULL;
     u8 alloc;
     u8 *str;
@@ -2192,7 +2192,7 @@ void func_800605A4_main(u32 mess) {
         alloc = FALSE;
     } else {
         alloc = TRUE;
-        buf = func_800364DC_main(mess);
+        buf = HuStrRead(mess);
         mess = (u32)buf;
     }
     str = (u8 *)mess;
@@ -2286,17 +2286,17 @@ void func_800605A4_main(u32 mess) {
         D_800BDA6E_main = height;
     }
     if (alloc) {
-        func_800365E8_main(buf);
+        HuStrFree(buf);
     }
 }
 
 // Ignore line breaks in the next measurement.
-void func_80060848_main() {
+void HuWinSizeIgnoreBreaks2() {
     D_800CD2A4_main = 1;
 }
 
 // Set extra buttons that advance the window.
-void func_80060858_main(s32 winId, s16 buttons) {
+void HuWinAdvanceButtonSet(s32 winId, s16 buttons) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     window->unkA6 = buttons;
@@ -2320,7 +2320,7 @@ typedef struct UnkWinStyle {
 extern UnkWinStyle D_800A2384_main[];
 
 // Create a hidden window in one of the preset styles (background image and layout).
-s32 func_80060880_main(s32 x, s32 y, s32 type) {
+s32 HuWinStyledCreate(s32 x, s32 y, s32 type) {
     UnkWinStyle *style;
     TextWindow *window;
     HuSprite *sprite;
@@ -2328,42 +2328,42 @@ s32 func_80060880_main(s32 x, s32 y, s32 type) {
     s32 slot;
 
     style = &D_800A2384_main[type];
-    winId = func_8005A968_main(x, y, style->w, style->h, 0, 12);
-    func_8005BDFC_main(winId, 0);
-    func_8005C060_main(winId, 2, 0xFF, 0, 0);
-    func_8005C060_main(winId, 4, 0x46, 0xE0, 0x46);
-    func_8005C060_main(winId, 5, 0, 0xB0, 0xC0);
-    func_8005C060_main(winId, 6, 0xFF, 0xAD, 0);
+    winId = HuWinCreate(x, y, style->w, style->h, 0, 12);
+    HuWinMesSpeedSet(winId, 0);
+    HuWinMesPalSet(winId, 2, 0xFF, 0, 0);
+    HuWinMesPalSet(winId, 4, 0x46, 0xE0, 0x46);
+    HuWinMesPalSet(winId, 5, 0, 0xB0, 0xC0);
+    HuWinMesPalSet(winId, 6, 0xFF, 0xAD, 0);
     window = &D_800CC69C_main[winId];
     window->unk54 = window->unk4C = style->unk0C;
     window->unk56 = window->unk4E = style->unk0E;
     window->unk50 = style->unk10;
     window->unk52 = style->unk12;
-    func_8005BCA4_main(winId, style->unk14, style->unk16);
+    HuWinCenterPointSet(winId, style->unk14, style->unk16);
     window->unk58 = window->unk54 + style->unk10 - window->unk27;
     window->unk5A = window->unk56 + style->unk12 - window->unk28;
     window->unk_33 = 7;
-    func_8005C060_main(winId, 7, 0x40, 0x40, 0x40);
+    HuWinMesPalSet(winId, 7, 0x40, 0x40, 0x40);
     if (type == 5) {
         window->unk_29 = 0;
     }
-    slot = func_8005B7B8_main(winId, style->img0, 0, 0, 0);
+    slot = HuWinSprAdd(winId, style->img0, 0, 0, 0);
     window->unk274 = slot;
     HuSprPriSet(window->unk_6C, slot, 15000);
-    func_80054904_main(window->unk_6C, slot, 0, 0);
+    HuSprPosSet(window->unk_6C, slot, 0, 0);
     HuSprScaleSet(window->unk_6C, slot, 0.0f, 0.0f);
     HuSprAttrSet(window->unk_6C, slot, style->unk19);
     sprite = HuSprGet(window->unk_6C, slot);
     sprite->unk_84->unk00->unk08 = style->unk14;
     sprite->unk_84->unk00->unk0A = style->unk16;
     if (style->img1 != 0) {
-        slot = func_8005B7B8_main(winId, style->img1, 0, 0, 0);
+        slot = HuWinSprAdd(winId, style->img1, 0, 0, 0);
         window->unk276 = slot;
-        func_80055458_main(window->unk_6C, slot, 0xFF);
+        HuSprAlphaSet(window->unk_6C, slot, 0xFF);
         HuSprPriSet(window->unk_6C, slot, 15001);
-        func_80054904_main(window->unk_6C, slot, 0, 0);
+        HuSprPosSet(window->unk_6C, slot, 0, 0);
         HuSprScaleSet(window->unk_6C, slot, 0.0f, 0.0f);
-        func_80055420_main(window->unk_6C, slot, 0x1B, 0x1B, 0xFF);
+        HuSprColorSet(window->unk_6C, slot, 0x1B, 0x1B, 0xFF);
         HuSprAttrSet(window->unk_6C, slot, style->unk19 | 0x1000);
         sprite = HuSprGet(window->unk_6C, slot);
         sprite->unk_84->unk00->unk08 = style->unk14;
@@ -2372,24 +2372,24 @@ s32 func_80060880_main(s32 x, s32 y, s32 type) {
         window->unk276 = 0;
     }
     window->unk_38 |= 0x2000;
-    func_8005BEE0_main(winId, 0);
-    func_8005C154_main(winId, 0xC0, 0xC0, 0xC0);
-    func_8005C02C_main(winId, style->unk18);
-    func_8005FBF8_main(winId, 0xFF, 0xFF, 0xFF);
-    func_8005BB18_main(winId, 0.0f, 0.0f);
+    HuWinBGTPLvlSet(winId, 0);
+    HuWinMesPalFirstSet(winId, 0xC0, 0xC0, 0xC0);
+    HuWinMesColSet(winId, style->unk18);
+    HuWinBGColSet(winId, 0xFF, 0xFF, 0xFF);
+    HuWinScaleSet(winId, 0.0f, 0.0f);
     return winId;
 }
 
 f32 sindf(f32 angle);
 
 // Open a styled window by growing it from nothing. Does nothing if it is already shown.
-void func_80060C14_main(s32 winId, s32 playSe) {
+void HuWinStyledOpen(s32 winId, s32 playSe) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
     f32 scale;
 
     if (!(window->unk_38 & 0x4000)) {
-        func_800600C0_main(winId, 1);
+        HuWinInputLockSet(winId, 1);
         if (playSe) {
             if (window->unk_38 & 0x20) {
                 HuAudFXPlay(0);
@@ -2400,7 +2400,7 @@ void func_80060C14_main(s32 winId, s32 playSe) {
         for (i = 0; i < 10; i++) {
             scale = sindf(i * 10.0f) * ((f32)(window->unk40 + 4) / window->unk40);
             HuSprScaleSet(window->unk_6C, window->unk274, scale, scale);
-            func_8005BB18_main(winId, scale, scale);
+            HuWinScaleSet(winId, scale, scale);
             if (window->unk276 != 0) {
                 HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
             }
@@ -2410,34 +2410,34 @@ void func_80060C14_main(s32 winId, s32 playSe) {
         if (window->unk276 != 0) {
             HuSprScaleSet(window->unk_6C, window->unk276, 1.0f, 1.0f);
         }
-        func_8005BB18_main(winId, 1.0f, 1.0f);
-        func_800600C0_main(winId, 0);
-        func_8005B63C_main(winId, 0x4000, 0x4000);
+        HuWinScaleSet(winId, 1.0f, 1.0f);
+        HuWinInputLockSet(winId, 0);
+        HuWinAttrChange(winId, 0x4000, 0x4000);
         HuPrcVSleep();
     }
 }
 
 // Open a styled window at once.
-void func_80060DEC_main(s32 winId) {
+void HuWinStyledDispOn(s32 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
 
-    func_800600C0_main(winId, 1);
+    HuWinInputLockSet(winId, 1);
     HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
     if (window->unk276 != 0) {
         HuSprScaleSet(window->unk_6C, window->unk276, 1.0f, 1.0f);
     }
-    func_8005BB18_main(winId, 1.0f, 1.0f);
-    func_800600C0_main(winId, 0);
-    func_8005B63C_main(winId, 0x4000, 0x4000);
+    HuWinScaleSet(winId, 1.0f, 1.0f);
+    HuWinInputLockSet(winId, 0);
+    HuWinAttrChange(winId, 0x4000, 0x4000);
 }
 
 // Close a styled window by shrinking it. Does nothing unless it is shown.
-void func_80060EA8_main(s32 winId, s32 playSe) {
+void HuWinStyledClose(s32 winId, s32 playSe) {
     TextWindow *window = &D_800CC69C_main[winId];
     f32 scale = 1.0f;
 
     if (window->unk_38 & 0x4000) {
-        func_800600C0_main(winId, 1);
+        HuWinInputLockSet(winId, 1);
         if (playSe) {
             if (window->unk_38 & 0x20) {
                 HuAudFXPlay(0);
@@ -2450,7 +2450,7 @@ void func_80060EA8_main(s32 winId, s32 playSe) {
             if (window->unk276 != 0) {
                 HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
             }
-            func_8005BB18_main(winId, scale, scale);
+            HuWinScaleSet(winId, scale, scale);
             scale -= 0.1f;
             HuPrcVSleep();
         }
@@ -2458,33 +2458,33 @@ void func_80060EA8_main(s32 winId, s32 playSe) {
         if (window->unk276 != 0) {
             HuSprScaleSet(window->unk_6C, window->unk276, scale, scale);
         }
-        func_8005BB18_main(winId, scale, scale);
-        func_800600C0_main(winId, 0);
-        func_8005B63C_main(winId, 0x4000, 0);
+        HuWinScaleSet(winId, scale, scale);
+        HuWinInputLockSet(winId, 0);
+        HuWinAttrChange(winId, 0x4000, 0);
     }
 }
 
 // Set the opacity of a styled window's background images.
-void func_8006105C_main(s32 winId, u8 alpha) {
+void HuWinStyledTPLvlSet(s32 winId, u8 alpha) {
     TextWindow *window = &D_800CC69C_main[winId];
 
     HuSprAttrSet(window->unk_6C, window->unk274, 0x1000);
-    func_80055458_main(window->unk_6C, window->unk274, alpha);
+    HuSprAlphaSet(window->unk_6C, window->unk274, alpha);
     if (window->unk276 != 0) {
-        func_80055458_main(window->unk_6C, window->unk276, alpha);
+        HuSprAlphaSet(window->unk_6C, window->unk276, alpha);
     }
 }
 
 // Delete a styled window.
-void func_800610E0_main(s16 winId) {
-    func_8005F364_main(winId);
+void HuWinStyledKill(s16 winId) {
+    HuWinKill(winId);
 }
 
 // Set the draw priority of a styled window.
-void func_80061100_main(s16 winId, s32 priority) {
+void HuWinStyledPriSet(s16 winId, s32 priority) {
     TextWindow *window = &D_800CC69C_main[winId];
 
-    func_8005BE30_main(winId, (s16)priority);
+    HuWinPriSet(winId, (s16)priority);
     HuSprPriSet(window->unk_6C, window->unk274, priority + 1);
     if (window->unk276 != 0) {
         HuSprPriSet(window->unk_6C, window->unk276, priority + 2);
@@ -2492,7 +2492,7 @@ void func_80061100_main(s16 winId, s32 priority) {
 }
 
 // Create a hidden message window with an optional portrait (-1 for none).
-s32 func_80061188_main(s16 portrait, s32 x, s32 y, s32 width, s32 height, u16 flags) {
+s32 HuWinPortraitCreate(s16 portrait, s32 x, s32 y, s32 width, s32 height, u16 flags) {
     TextWindow *window;
     s32 winId;
     s32 temp_s0_2;
@@ -2503,59 +2503,59 @@ s32 func_80061188_main(s16 portrait, s32 x, s32 y, s32 width, s32 height, u16 fl
         height = 0x30;
     }
 
-    winId = func_8005A968_main(x, y, fullWidth, height, 0, flags);
-    func_8005BDFC_main(winId, 0);
+    winId = HuWinCreate(x, y, fullWidth, height, 0, flags);
+    HuWinMesSpeedSet(winId, 0);
     window = &D_800CC69C_main[winId];
-    func_8005BCA4_main(winId, fullWidth / 2, height / 2);
-    func_8005BA90_main(winId, (window->unk3C + fullWidth / 2), (window->unk3E + height / 2));
+    HuWinCenterPointSet(winId, fullWidth / 2, height / 2);
+    HuWinPosSet(winId, (window->unk3C + fullWidth / 2), (window->unk3E + height / 2));
     window->unk276 = portrait;
 
     if (portrait != -1) {
-        window->unk274 = func_8005B7B8_main(winId, D_800A25D0_main[portrait], (0x18 - window->unk48), (0x18 - window->unk4A), 0);
+        window->unk274 = HuWinSprAdd(winId, D_800A25D0_main[portrait], (0x18 - window->unk48), (0x18 - window->unk4A), 0);
     }
 
     window->unk54 = 6;
     window->unk4C = 6;
-    func_8005BEE0_main(winId, 0xD0);
-    func_8005C060_main(winId, 1, 0x40, 0xF0, 0xFF);
-    func_8005FBF8_main(winId, 0x40, 0x20, 0xB0);
-    func_8005D294_main(winId);
-    func_8005FE90_main(winId);
-    func_8005F904_main();
+    HuWinBGTPLvlSet(winId, 0xD0);
+    HuWinMesPalSet(winId, 1, 0x40, 0xF0, 0xFF);
+    HuWinBGColSet(winId, 0x40, 0x20, 0xB0);
+    HuWinMesClear(winId);
+    HuWinDispOff(winId);
+    HuWinComKeyReset();
     return winId;
 }
 
 // Open a message window: widen it, then stretch it, then reveal the portrait if it has one.
-void func_80061388_main(s16 winId) {
+void HuWinPortraitOpen(s16 winId) {
     TextWindow *window = &D_800CC69C_main[winId];
     s16 i;
 
-    func_800600C0_main(winId, 1);
+    HuWinInputLockSet(winId, 1);
     if (window->unk276 != -1) {
         HuSprScaleSet(window->unk_6C, window->unk274, 0.0f, 0.0f);
     }
-    func_8005FFA8_main(winId);
+    HuWinDispOn(winId);
     for (i = 1; i < 6; i++) {
-        func_8005BBC0_main(winId, 1.0f - cosdf(i * 18.0f), 2.0f / window->unk42);
+        HuWinFrameScaleSet(winId, 1.0f - cosdf(i * 18.0f), 2.0f / window->unk42);
         HuPrcVSleep();
     }
     for (i = 1; i < 4; i++) {
-        func_8005BBC0_main(winId, 1.0f, sindf(i * 30.0f) * 1.05f);
+        HuWinFrameScaleSet(winId, 1.0f, sindf(i * 30.0f) * 1.05f);
         HuPrcVSleep();
     }
-    func_8005BBC0_main(winId, 1.0f, 1.0f);
+    HuWinFrameScaleSet(winId, 1.0f, 1.0f);
     if (window->unk276 != -1) {
-        func_80054904_main(window->unk_6C, window->unk274, 0x18 - window->unk48, 0x18 - window->unk4A);
+        HuSprPosSet(window->unk_6C, window->unk274, 0x18 - window->unk48, 0x18 - window->unk4A);
         HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
-        func_800615B8_main(winId, 1);
+        HuWinPortraitWipe(winId, 1);
     }
-    func_800600C0_main(winId, 0);
+    HuWinInputLockSet(winId, 0);
 }
 
 extern u8 D_800D2008_main;
 
 // Reveal or wipe away the portrait with a growing circle.
-void func_800615B8_main(s16 winId, s32 open) {
+void HuWinPortraitWipe(s16 winId, s32 open) {
     u8 *bufs[3];
     HuSprite *sprite;
     TextWindow *window;
@@ -2621,43 +2621,43 @@ void func_800615B8_main(s16 winId, s32 open) {
         HuPrcVSleep();
     }
     for (i = 0; i < 3; i++) {
-        func_80019C00_main(bufs[i]);
+        HuMemDelayedFree(bufs[i]);
     }
     sprite->unk_84->unk00->unk00 = src;
 }
 
 // Change the portrait, wiping the old one out and the new one in.
-void func_80061934_main(s16 winId, s16 portrait) {
+void HuWinPortraitChange(s16 winId, s16 portrait) {
     s16 slot;
     TextWindow *window;
 
     window = &D_800CC69C_main[winId];
-    func_800600C0_main(winId, 1);
-    func_800615B8_main(winId, 0);
-    func_8005B8F8_main(winId, window->unk274);
-    slot = func_8005B7B8_main(winId, D_800A25D0_main[portrait], 0x18 - window->unk48, 0x18 - window->unk4A, 0);
+    HuWinInputLockSet(winId, 1);
+    HuWinPortraitWipe(winId, 0);
+    HuWinSprKill(winId, window->unk274);
+    slot = HuWinSprAdd(winId, D_800A25D0_main[portrait], 0x18 - window->unk48, 0x18 - window->unk4A, 0);
     window->unk274 = slot;
-    func_80054904_main(window->unk_6C, slot, 0x18 - window->unk48, 0x18 - window->unk4A);
+    HuSprPosSet(window->unk_6C, slot, 0x18 - window->unk48, 0x18 - window->unk4A);
     HuSprScaleSet(window->unk_6C, window->unk274, 1.0f, 1.0f);
-    func_800615B8_main(winId, 1);
-    func_800600C0_main(winId, 0);
+    HuWinPortraitWipe(winId, 1);
+    HuWinInputLockSet(winId, 0);
 }
 
 // Close a message window. A non-zero second argument hides it without animation.
-void func_80061A5C_main(s16 winId, s16 instant) {
+void HuWinPortraitClose(s16 winId, s16 instant) {
     s16 i;
 
     if (instant == 0) {
-        func_8005D294_main(winId);
+        HuWinMesClear(winId);
 
         for (i = 0; i < 5; i++) {
-            func_8005BB18_main(winId, 1.0f, 1.0f - sindf(i * 18.0f));
+            HuWinScaleSet(winId, 1.0f, 1.0f - sindf(i * 18.0f));
             HuPrcVSleep();
         }
 
-        func_8005FE90_main(winId);
+        HuWinDispOff(winId);
         HuPrcVSleep();
         return;
     }
-    func_8005FE90_main(winId);
+    HuWinDispOff(winId);
 }

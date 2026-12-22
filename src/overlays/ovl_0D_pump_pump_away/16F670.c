@@ -311,8 +311,8 @@ void func_80109E98_pump_pump_away(omObjData *);
 void func_8010A150_pump_pump_away(omObjData *);
 void func_8010AF70_pump_pump_away(omObjData *);
 
-void func_800335BC_main(char *, void *);
-void func_8004AE00_main(s16, s32);
+void HuTexSizeGet(char *, void *);
+void HuAudFXPanSet(s16, s32);
 typedef struct PumpSkyScroll {
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
@@ -323,7 +323,7 @@ extern f32 D_801116E4_pump_pump_away;
 extern s32 D_801135E4_pump_pump_away;
 void func_80106A6C_pump_pump_away(omObjData *obj);
 
-void func_80034048_main(s16, s16);
+void HmfAnimTimeSet(s16, s16);
 
 extern s16 D_800EC1B8_minigame;
 extern u16 D_800EC280_minigame;
@@ -364,9 +364,9 @@ Gfx **func_80105B6C_pump_pump_away(Gfx **gfxp, u8 alpha);
 extern u16 D_80110FDC_pump_pump_away[][2];
 extern u16 D_80110FE4_pump_pump_away[][2];
 
-void func_8001F974_main(s16, s16);
-s16 func_8000B5BC_main(s32);
-void func_80032FC0_main(s16, s32, s32);
+void Hu3DMotionCopyAll(s16, s16);
+s16 ModelReadTemp(s32);
+void HmfAnimFlagSet(s16, s32, s32);
 extern Vec D_80110EA0_pump_pump_away[];
 void func_8010B274_pump_pump_away(omObjData *obj);
 
@@ -385,8 +385,8 @@ typedef struct PumpPumpAwayTimer {
 } PumpPumpAwayTimer; // sizeof 0x28
 
 extern PumpPumpAwayTimer D_801135B0_pump_pump_away;
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000BC48_main(u16, s32);
+void espScaleSet(u16, f32, f32);
+void espAttrSet(u16, s32);
 s32 func_8010CCBC_pump_pump_away(void);
 void func_8010CDF4_pump_pump_away(omObjData *obj);
 extern s16 D_801135CC_pump_pump_away;
@@ -400,7 +400,7 @@ void func_80107A8C_pump_pump_away(omObjData *obj);
 extern Vec D_80110FC4_pump_pump_away[];
 void func_8010628C_pump_pump_away(omObjData *);
 void func_801082AC_pump_pump_away(omObjData *);
-void func_80088800_main(f32 *, f32, f32, f32);
+void HuMtxTransF(f32 *, f32, f32, f32);
 typedef struct PumpCloud {
     /* 0x00 */ s32 state;
     /* 0x04 */ u16 height;
@@ -411,14 +411,14 @@ Gfx **func_80105B6C_pump_pump_away(Gfx **gfxp, u8 alpha);
 extern u16 D_80110FDC_pump_pump_away[][2];
 extern u16 D_80110FE4_pump_pump_away[][2];
 
-void func_8001F974_main(s16, s16);
-s16 func_8000B5BC_main(s32);
-void func_80032FC0_main(s16, s32, s32);
+void Hu3DMotionCopyAll(s16, s16);
+s16 ModelReadTemp(s32);
+void HmfAnimFlagSet(s16, s32, s32);
 extern Vec D_80110EA0_pump_pump_away[];
 void func_8010B274_pump_pump_away(omObjData *obj);
 
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000BC48_main(u16, s32);
+void espScaleSet(u16, f32, f32);
+void espAttrSet(u16, s32);
 s32 func_8010CCBC_pump_pump_away(void);
 void func_8010CDF4_pump_pump_away(omObjData *obj);
 void func_8010CEE8_pump_pump_away(omObjData *obj);
@@ -430,7 +430,7 @@ extern Vec D_80110F6C_pump_pump_away[];
 void func_80107A8C_pump_pump_away(omObjData *obj);
 
 extern Vec D_80110E70_pump_pump_away[];
-void func_80088800_main(f32 *, f32, f32, f32);
+void HuMtxTransF(f32 *, f32, f32, f32);
 
 void func_801059A0_pump_pump_away(void) {
     func_80110D28_pump_pump_away();
@@ -673,9 +673,9 @@ void func_8010628C_pump_pump_away(omObjData *obj) {
         slot = &D_80111978_pump_pump_away[i];
         dist = slot[-1].unk_28->trans.y - obj->trans.y - 200.0f;
         if ((dist > 1000.0f) | (dist < -100.0f)) {
-            func_8001C258_main(obj->model[i], 4, 4);
+            Hu3DModelAttrChange(obj->model[i], 4, 4);
         } else {
-            func_8001C258_main(obj->model[i], 4, 0);
+            Hu3DModelAttrChange(obj->model[i], 4, 0);
             dist = 3.0 - dist * 0.003;
             if (dist >= 3.0) {
                 dist = 3.0f;
@@ -689,14 +689,14 @@ void func_8010628C_pump_pump_away(omObjData *obj) {
 void func_8010654C_pump_pump_away(omObjData *obj) {
     s32 i;
 
-    obj->model[0] = func_8000B108_main(0x2E0000, 0x289);
+    obj->model[0] = ModelRead3(0x2E0000, 0x289);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     for (i = 1; i < 3; i++) {
-        obj->model[i] = func_8000B0A0_main(0, 0xC9);
-        func_8001C2FC_main(obj->model[i], 0x80000000, 0);
-        func_8001C448_main(obj->model[i]);
-        func_8001C514_main(obj->model[i]);
-        func_80088800_main(HmfModelData[obj->model[i]].mtx, 0.0f, 1.0f, 0.0f);
+        obj->model[i] = ModelRead(0, 0xC9);
+        Hu3DModelObjAllAttrChange(obj->model[i], 0x80000000, 0);
+        Hu3DModelRemakeStatic(obj->model[i]);
+        Hu3DModelDynamicFree(obj->model[i]);
+        HuMtxTransF(HmfModelData[obj->model[i]].mtx, 0.0f, 1.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i], 3.0f, 3.0f, 3.0f);
         Hu3DModelPosSet(obj->model[i], D_80110EA0_pump_pump_away[i - 1].x, obj->trans.y + 1.0, D_80110EA0_pump_pump_away[i - 1].z + 0.0f);
     }
@@ -747,7 +747,7 @@ void func_80106724_pump_pump_away(omObjData *obj) {
 }
 
 void func_8010682C_pump_pump_away(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x2E0003, 0x289);
+    obj->model[0] = ModelRead3(0x2E0003, 0x289);
     obj->trans.x = obj->trans.y = 0.0f;
     obj->trans.z = -1100.0f;
     obj->func = func_80106724_pump_pump_away;
@@ -797,7 +797,7 @@ void func_801068C8_pump_pump_away(omObjData *obj) {
 }
 
 void func_801069D0_pump_pump_away(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x2E0004, 0x289);
+    obj->model[0] = ModelRead3(0x2E0004, 0x289);
     obj->trans.x = obj->trans.y = 0.0f;
     obj->trans.z = -1290.0f;
     obj->func = func_801068C8_pump_pump_away;
@@ -816,9 +816,9 @@ extern PumpSkyColor D_80110EB8_pump_pump_away[];
 extern f32 D_80111990_pump_pump_away;
 extern u8 D_800D2008_main;
 extern s32 D_800A178C_main[][6];
-omObjData *func_80045EF4_main(u32, s16);
+omObjData *CharVoicePlayPan(u32, s16);
 extern u8 D_800D6A90_main;
-void func_8001E888_main(s16, f32, f32, s32, s32, char *, s32);
+void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 
 void func_80106A6C_pump_pump_away(omObjData *obj) {
     Vtx *v;
@@ -858,8 +858,8 @@ void func_80106A6C_pump_pump_away(omObjData *obj) {
             }
             break;
         case 4:
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001C258_main(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
             first = &D_80111978_pump_pump_away[0];
             second = &D_80111978_pump_pump_away[1];
             if (D_80111990_pump_pump_away > second->unk_18) {
@@ -869,7 +869,7 @@ void func_80106A6C_pump_pump_away(omObjData *obj) {
             }
             lvl = h * 0.01;
             D_801135E4_pump_pump_away = lvl * 0.01;
-            if ((func_80049F98_main() & 0xFFFF) + D_800D6A90_main == 0) {
+            if ((omPauseChk() & 0xFFFF) + D_800D6A90_main == 0) {
                 if (first->unk_18 - second->unk_18 > 0.0f) {
                     D_801116E0_pump_pump_away = first->unk_18 * 1.25e-05;
                     D_801116E4_pump_pump_away -= first->unk_20 * 0.08;
@@ -908,28 +908,28 @@ void func_80106A6C_pump_pump_away(omObjData *obj) {
                 }
             }
         case 5:
-            func_8001E888_main(obj->model[0], D_801116E4_pump_pump_away, D_801116E4_pump_pump_away, D_80113548_pump_pump_away.unk0, D_80113548_pump_pump_away.unk2, "dammy_0-sky_b_2", 0);
+            Hu3DModelObjTexScrollSet(obj->model[0], D_801116E4_pump_pump_away, D_801116E4_pump_pump_away, D_80113548_pump_pump_away.unk0, D_80113548_pump_pump_away.unk2, "dammy_0-sky_b_2", 0);
             break;
         case 6:
             if (D_80113530_pump_pump_away < 2) {
                 break;
             }
         case 7:
-            func_8001C258_main(obj->model[0], 4, 4);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
             break;
     }
 }
 
 void func_80107338_pump_pump_away(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x2E0001, 0x289);
-    obj->model[1] = func_8000B108_main(0x2E0002, 0x289);
-    func_8001C2FC_main(obj->model[0], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[0]);
-    func_8001C954_main(obj->model[0]);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C258_main(obj->model[1], 4, 0);
-    func_800335BC_main("m213_back_DEF", (u8 *)&D_80113548_pump_pump_away);
+    obj->model[0] = ModelRead3(0x2E0001, 0x289);
+    obj->model[1] = ModelRead3(0x2E0002, 0x289);
+    Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 0);
+    HuTexSizeGet("m213_back_DEF", (u8 *)&D_80113548_pump_pump_away);
     obj->trans.x = obj->trans.y = 0.0f;
     obj->trans.z = -1300.0f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -1011,10 +1011,10 @@ void func_8010775C_pump_pump_away(void) {
 void func_8010780C_pump_pump_away(omObjData *obj) {
     PumpFade *f = (PumpFade *)&D_80113530_pump_pump_away;
 
-    f->sprite = func_8000B838_main(0x2E001E);
-    f->tex = (PumpPumpAwayTexture *)func_80055194_main(f->sprite);
-    f->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))func_8001AC8C_main)(0, func_8010749C_pump_pump_away, 6);
-    func_8001C8A8_main(f->model, 1);
+    f->sprite = espFileLoad(0x2E001E);
+    f->tex = (PumpPumpAwayTexture *)HuSprResGet(f->sprite);
+    f->model = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, func_8010749C_pump_pump_away, 6);
+    Hu3DModelCameraSet(f->model, 1);
     f->alpha = 0;
     f->state = -1;
     f->wait = 30;
@@ -1046,7 +1046,7 @@ void func_80107964_pump_pump_away(omObjData *obj) {
     PumpPumpAwaySlot10 *slot = &D_80113570_pump_pump_away[obj->work[0]];
     PumpPumpAwaySlot38 *player = &D_80113438_pump_pump_away[slot->player];
 
-    func_8001C6A8_main(obj->model[0], HmfModelData[player->unk_04->model[0]].unk40);
+    Hu3DMotionTimeSet(obj->model[0], HmfModelData[player->unk_04->model[0]].unk40);
     if (player->unk_18 != 0 && HmfModelData[obj->model[0]].unk40 <= 6.0f) {
         if (slot->timer != 0) {
             slot->timer--;
@@ -1054,10 +1054,10 @@ void func_80107964_pump_pump_away(omObjData *obj) {
         }
         slot->toggle ^= 1;
         slot->timer = 1;
-        func_80034048_main(obj->work[1], slot->toggle);
+        HmfAnimTimeSet(obj->work[1], slot->toggle);
     } else {
         slot->timer = 0;
-        func_80034048_main(obj->work[1], 0);
+        HmfAnimTimeSet(obj->work[1], 0);
     }
 }
 
@@ -1078,7 +1078,7 @@ void func_80107A8C_pump_pump_away(omObjData *obj) {
                     func_801078EC_pump_pump_away(obj);
                     slot->unk_00 = 1;
                 }
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 break;
         }
     }
@@ -1090,8 +1090,8 @@ void func_80107B40_pump_pump_away(omObjData *obj) {
     void *data;
     s32 i;
 
-    obj->model[0] = func_8000B108_main(0x2E0005, 0x2A9);
-    func_8000B460_main(obj, 0, 0x2E0006);
+    obj->model[0] = ModelRead3(0x2E0005, 0x2A9);
+    MotionRead(obj, 0, 0x2E0006);
     switch (obj->work[0]) {
         case 0:
         case 1:
@@ -1100,7 +1100,7 @@ void func_80107B40_pump_pump_away(omObjData *obj) {
                 obj->work[1] = D_8011352C_pump_pump_away = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_p1_DEF");
                 HuMemMemoryFreePerm(data);
             } else {
-                obj->work[1] = func_80032694_main(HmfModelData[obj->model[0]].hmf, D_8011352C_pump_pump_away, 0, "m213_p1_DEF");
+                obj->work[1] = HmfAnimLink(HmfModelData[obj->model[0]].hmf, D_8011352C_pump_pump_away, 0, "m213_p1_DEF");
             }
         case 2:
         case 3:
@@ -1109,16 +1109,16 @@ void func_80107B40_pump_pump_away(omObjData *obj) {
                 obj->work[1] = D_80113528_pump_pump_away = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_p1_DEF");
                 HuMemMemoryFreePerm(data);
             } else {
-                obj->work[1] = func_80032694_main(HmfModelData[obj->model[0]].hmf, D_80113528_pump_pump_away, 0, "m213_p1_DEF");
+                obj->work[1] = HmfAnimLink(HmfModelData[obj->model[0]].hmf, D_80113528_pump_pump_away, 0, "m213_p1_DEF");
             }
             break;
     }
-    func_80034048_main(obj->work[1], 0);
-    func_80032FC0_main(obj->work[1], 1, 1);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 1, 1);
+    HmfAnimTimeSet(obj->work[1], 0);
+    HmfAnimFlagSet(obj->work[1], 1, 1);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
     obj->trans.x = D_80110F6C_pump_pump_away[obj->work[0]].x;
     obj->trans.y = D_80110F6C_pump_pump_away[obj->work[0]].y;
     obj->trans.z = D_80110F6C_pump_pump_away[obj->work[0]].z;
@@ -1161,21 +1161,21 @@ void func_80107EB8_pump_pump_away(omObjData *obj) {
     switch (slot->unk_04) {
         case 0:
             if (slot->unk_0C < team[0]->unk_10 + team[1]->unk_10) {
-                func_8001C5B4_main(obj->model[0], obj->motion[0]);
+                Hu3DMotionCopy(obj->model[0], obj->motion[0]);
                 level = (team[0]->unk_10 + team[1]->unk_10 - slot->unk_0C) / 3;
                 slot->unk_0C = team[0]->unk_10 + team[1]->unk_10;
                 slot->unk_08 = MIN(level, 9);
-                func_8001C92C_main(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_08]);
-                func_8001C814_main(obj->model[0], 1, 0);
+                Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_08]);
+                Hu3DMotionAttrChange(obj->model[0], 1, 0);
                 slot->unk_04 = 1;
             } else {
-                func_8001C6A8_main(obj->model[0], 0.0f);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
             }
             break;
         case 1:
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
-                func_8001C5B4_main(obj->model[0], obj->motion[0]);
-                func_8001C6A8_main(obj->model[0], 0.0f);
+                Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 slot->unk_04 = 0;
                 rocket = &D_80111978_pump_pump_away[obj->work[0]];
                 rocket->unk_0C = 1;
@@ -1190,19 +1190,19 @@ void func_8010811C_pump_pump_away(omObjData *obj) {
 
     if (count->unk_04 == 2) {
         if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             count->unk_04 = 3;
         }
     } else if (count->unk_04 != 3) {
         if (HmfModelData[obj->model[0]].unk40 != 0.0f) {
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
-                func_8001C5B4_main(obj->model[0], obj->motion[1]);
-                func_8001C814_main(obj->model[0], 2, 0);
+                Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+                Hu3DMotionAttrChange(obj->model[0], 2, 0);
                 count->unk_04 = 2;
             }
         } else {
-            func_8001C5B4_main(obj->model[0], obj->motion[1]);
-            func_8001C814_main(obj->model[0], 2, 0);
+            Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+            Hu3DMotionAttrChange(obj->model[0], 2, 0);
             count->unk_04 = 2;
         }
     }
@@ -1213,8 +1213,8 @@ void func_801082AC_pump_pump_away(omObjData *obj) {
         switch (D_801116F4_pump_pump_away) {
             case 0:
             case 1:
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C814_main(obj->model[0], 1, 1);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 break;
             case 2:
                 func_80107EB8_pump_pump_away(obj);
@@ -1232,19 +1232,19 @@ void func_80108358_pump_pump_away(omObjData *obj) {
     PumpPumpAwayCount *count;
     void *data;
 
-    obj->model[0] = func_8000B108_main(0x2E0009, 0x289);
-    func_8000B460_main(obj, 0, 0x2E000A);
-    func_8000B460_main(obj, 1, 0x2E000B);
+    obj->model[0] = ModelRead3(0x2E0009, 0x289);
+    MotionRead(obj, 0, 0x2E000A);
+    MotionRead(obj, 1, 0x2E000B);
     if (obj->work[0] != 0) {
         data = DataRead(0x2E000C);
         obj->work[1] = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_hose_r_DEF");
-        func_80032FC0_main(obj->work[1], 1, 1);
+        HmfAnimFlagSet(obj->work[1], 1, 1);
         HuMemMemoryFreePerm(data);
-        func_8001C448_main(obj->model[0]);
-        func_8001C514_main(obj->model[0]);
+        Hu3DModelRemakeStatic(obj->model[0]);
+        Hu3DModelDynamicFree(obj->model[0]);
     }
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     obj->trans.x = D_80110FC4_pump_pump_away[obj->work[0]].x;
     obj->trans.y = D_80110FC4_pump_pump_away[obj->work[0]].y;
     obj->trans.z = D_80110FC4_pump_pump_away[obj->work[0]].z;
@@ -1409,17 +1409,17 @@ void func_80108E74_pump_pump_away(omObjData *obj) {
     PumpPumpAwayMeter *meter = &D_80111758_pump_pump_away[0];
     s32 i;
 
-    meter->unk04 = func_8000B838_main(0x2E0015);
-    meter->unk0C = (PumpPumpAwayTexture *)func_80055194_main(meter->unk04);
-    meter->unk08 = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))func_8001AC8C_main)(0, func_80108560_pump_pump_away, 2);
-    func_8001C8A8_main(meter->unk08, 1);
+    meter->unk04 = espFileLoad(0x2E0015);
+    meter->unk0C = (PumpPumpAwayTexture *)HuSprResGet(meter->unk04);
+    meter->unk08 = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, func_80108560_pump_pump_away, 2);
+    Hu3DModelCameraSet(meter->unk08, 1);
     meter->unk30 = 0;
     meter->unk00 = 0;
     meter++;
-    meter->unk04 = func_8000B838_main(0x2E0016);
-    meter->unk0C = (PumpPumpAwayTexture *)func_80055194_main(meter->unk04);
-    meter->unk08 = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))func_8001AC8C_main)(0, func_80108810_pump_pump_away, 2);
-    func_8001C8A8_main(meter->unk08, 1);
+    meter->unk04 = espFileLoad(0x2E0016);
+    meter->unk0C = (PumpPumpAwayTexture *)HuSprResGet(meter->unk04);
+    meter->unk08 = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, func_80108810_pump_pump_away, 2);
+    Hu3DModelCameraSet(meter->unk08, 1);
     meter->unk30 = 0;
     meter->unk00 = 0;
     obj->func = func_80108CFC_pump_pump_away;
@@ -1441,18 +1441,18 @@ void func_80108FE0_pump_pump_away(omObjData *obj) {
         case 0:
             break;
         case 1:
-            func_8001C5B4_main(obj->model[0], obj->motion[0]);
-            func_8001C6A8_main(obj->model[0], 0.0f);
-            func_8001C814_main(obj->model[0], 1, 0);
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
+            Hu3DMotionAttrChange(obj->model[0], 1, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             slot->unk_00 = 3;
             break;
         case 2:
-            func_8001C5B4_main(obj->model[1], obj->motion[1]);
-            func_8001C6A8_main(obj->model[1], 0.0f);
-            func_8001C92C_main(obj->model[1], 0.5f);
-            func_8001C814_main(obj->model[1], 1, 0);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DMotionCopy(obj->model[1], obj->motion[1]);
+            Hu3DMotionTimeSet(obj->model[1], 0.0f);
+            Hu3DMotionSpeedSet(obj->model[1], 0.5f);
+            Hu3DMotionAttrChange(obj->model[1], 1, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
             slot->unk_00 = 4;
             break;
         case 3:
@@ -1468,10 +1468,10 @@ void func_80108FE0_pump_pump_away(omObjData *obj) {
             }
             slot->unk_04 -= 8;
             if (slot->unk_04 > 0) {
-                func_8001F9E4_main(obj->model[0], slot->unk_04);
+                Hu3DModelTPLvlSet(obj->model[0], slot->unk_04);
             } else {
-                func_8001C814_main(obj->model[0], 1, 1);
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DMotionAttrChange(obj->model[0], 1, 1);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 slot->unk_04 = 0xFF;
                 slot->unk_00 = 0;
             }
@@ -1479,10 +1479,10 @@ void func_80108FE0_pump_pump_away(omObjData *obj) {
         case 4:
             slot->unk_04 -= 5;
             if (slot->unk_04 > 0) {
-                func_8001F9E4_main(obj->model[1], slot->unk_04);
+                Hu3DModelTPLvlSet(obj->model[1], slot->unk_04);
             } else {
-                func_8001C814_main(obj->model[1], 1, 1);
-                func_8001C258_main(obj->model[1], 4, 4);
+                Hu3DMotionAttrChange(obj->model[1], 1, 1);
+                Hu3DModelAttrChange(obj->model[1], 4, 4);
                 slot->unk_04 = 0xFF;
                 slot->unk_00 = 0;
             }
@@ -1511,22 +1511,22 @@ void func_8010921C_pump_pump_away(omObjData *obj) {
 void func_80109280_pump_pump_away(omObjData *obj) {
     PumpPumpAwaySlot8 *slot;
 
-    obj->model[0] = func_8000B108_main(0x2E0017, 0x289);
-    obj->model[1] = func_8000B108_main(0x2E0019, 0x289);
-    func_8000B460_main(obj, 0, 0x2E0018);
-    func_8000B460_main(obj, 1, 0x2E001A);
-    func_8001FA68_main(obj->model[0]);
-    func_8001F9E4_main(obj->model[0], 0xFF);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C6A8_main(obj->model[0], 0.0f);
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001FA68_main(obj->model[1]);
-    func_8001F9E4_main(obj->model[1], 0xFF);
-    func_8001C5B4_main(obj->model[1], obj->motion[1]);
-    func_8001C6A8_main(obj->model[1], 0.0f);
-    func_8001C814_main(obj->model[1], 1, 1);
-    func_8001C258_main(obj->model[1], 4, 4);
+    obj->model[0] = ModelRead3(0x2E0017, 0x289);
+    obj->model[1] = ModelRead3(0x2E0019, 0x289);
+    MotionRead(obj, 0, 0x2E0018);
+    MotionRead(obj, 1, 0x2E001A);
+    Hu3DModelColorChangeInit(obj->model[0]);
+    Hu3DModelTPLvlSet(obj->model[0], 0xFF);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DModelColorChangeInit(obj->model[1]);
+    Hu3DModelTPLvlSet(obj->model[1], 0xFF);
+    Hu3DMotionCopy(obj->model[1], obj->motion[1]);
+    Hu3DMotionTimeSet(obj->model[1], 0.0f);
+    Hu3DMotionAttrChange(obj->model[1], 1, 1);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     obj->trans.x = D_80111004_pump_pump_away[obj->work[0]].x;
     obj->trans.y = D_80111004_pump_pump_away[obj->work[0]].y;
     obj->trans.z = D_80111004_pump_pump_away[obj->work[0]].z;
@@ -1557,20 +1557,20 @@ void func_801094CC_pump_pump_away(omObjData *obj) {
         case 0:
             break;
         case 1:
-            func_8001C5B4_main(obj->model[0], obj->motion[0]);
-            func_8001C6A8_main(obj->model[0], 0.0f);
-            func_8001C814_main(obj->model[0], 1, 0);
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
+            Hu3DMotionAttrChange(obj->model[0], 1, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             obj->trans.x = slot->unk_28->trans.x;
             obj->trans.y = slot->unk_28->trans.y + 200.0f;
             obj->trans.z = slot->unk_28->trans.z;
             result->state = 3;
             break;
         case 2:
-            func_8001C5B4_main(obj->model[0], obj->motion[1]);
-            func_8001C6A8_main(obj->model[0], 0.0f);
-            func_8001C814_main(obj->model[0], 1, 0);
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
+            Hu3DMotionAttrChange(obj->model[0], 1, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             obj->trans.x = slot->unk_28->trans.x;
             obj->trans.y = slot->unk_28->trans.y + 200.0f;
             obj->trans.z = slot->unk_28->trans.z;
@@ -1580,9 +1580,9 @@ void func_801094CC_pump_pump_away(omObjData *obj) {
             if (HmfModelData[obj->model[0]].unk40 >= 16.0f && D_8011110A_pump_pump_away == 0) {
                 snd = HuAudFXPlay(0x363);
                 if (slot->unk_28->work[0] != 0) {
-                    func_8004AE00_main(snd, 0x60);
+                    HuAudFXPanSet(snd, 0x60);
                 } else {
-                    func_8004AE00_main(snd, 0x20);
+                    HuAudFXPanSet(snd, 0x20);
                 }
                 D_8011110A_pump_pump_away = 1;
             }
@@ -1619,10 +1619,10 @@ void func_801098E0_pump_pump_away(omObjData *obj) {
     slot = &D_80111978_pump_pump_away[result->side];
 
     if (result->state == 4) {
-        func_8001C5B4_main(obj->model[0], obj->motion[1]);
-        func_8001C6A8_main(obj->model[0], 0.0f);
-        func_8001C814_main(obj->model[0], 1, 0);
-        func_8001C258_main(obj->model[0], 4, 0);
+        Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
+        Hu3DMotionAttrChange(obj->model[0], 1, 0);
+        Hu3DModelAttrChange(obj->model[0], 4, 0);
         obj->trans.x = slot->unk_28->trans.x;
         obj->trans.y = slot->unk_28->trans.y + 200.0f;
         obj->trans.z = slot->unk_28->trans.z;
@@ -1661,13 +1661,13 @@ void func_801099D4_pump_pump_away(omObjData *obj) {
 void func_80109A50_pump_pump_away(omObjData *obj) {
     PumpPumpAwayResult *result = &D_80113518_pump_pump_away;
 
-    obj->model[0] = func_8000B108_main(0x2E001B, 0x1689);
-    func_8000B460_main(obj, 0, 0x2E001C);
-    func_8000B460_main(obj, 1, 0x2E001D);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C6A8_main(obj->model[0], 0.0f);
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C258_main(obj->model[0], 4, 4);
+    obj->model[0] = ModelRead3(0x2E001B, 0x1689);
+    MotionRead(obj, 0, 0x2E001C);
+    MotionRead(obj, 1, 0x2E001D);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->func = func_801099D4_pump_pump_away;
     result->state = 0;
@@ -1709,19 +1709,19 @@ void func_80109C30_pump_pump_away(omObjData *obj) {
         case 0:
             break;
         case 1:
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             slot->unk_00 = 2;
             break;
         case 2:
             slot->unk_04 -= 25;
             if (slot->unk_04 > 0) {
-                func_8001F9E4_main(obj->model[0], slot->unk_04);
+                Hu3DModelTPLvlSet(obj->model[0], slot->unk_04);
                 obj->trans.y -= slot->unk_08 * slot->unk_08;
                 obj->scale.x += 0.1;
                 obj->scale.y += 0.1;
                 obj->scale.z += 0.1;
             } else {
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 slot->unk_04 = 0xFF;
                 slot->unk_08 = 0.0f;
                 slot->unk_00 = 0;
@@ -1734,10 +1734,10 @@ void func_80109C30_pump_pump_away(omObjData *obj) {
 void func_80109D74_pump_pump_away(omObjData *obj) {
     PumpPumpAwaySlot *slot;
 
-    obj->model[0] = func_8000B108_main(0x2E0013, 0x289);
-    func_8001FA68_main(obj->model[0]);
-    func_8001F9E4_main(obj->model[0], 0xFF);
-    func_8001C258_main(obj->model[0], 4, 4);
+    obj->model[0] = ModelRead3(0x2E0013, 0x289);
+    Hu3DModelColorChangeInit(obj->model[0]);
+    Hu3DModelTPLvlSet(obj->model[0], 0xFF);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     obj->func = func_80109C30_pump_pump_away;
@@ -1762,34 +1762,34 @@ void func_80109E98_pump_pump_away(omObjData *obj) {
 
     switch (slot->unk_0C) {
         case 0:
-            func_8001C6A8_main(obj->model[0], 0.0f);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
             break;
         case 1:
-            func_8001C5B4_main(obj->model[0], obj->motion[0]);
-            func_8001C92C_main(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
-            func_8001C814_main(obj->model[0], 1, 0);
-            func_8001C814_main(obj->model[0], 4, 0);
+            Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+            Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
+            Hu3DMotionAttrChange(obj->model[0], 1, 0);
+            Hu3DMotionAttrChange(obj->model[0], 4, 0);
             slot->unk_0C = 2;
             snd = HuAudFXPlay(0x362);
             if (obj->work[0] != 0) {
-                func_8004AE00_main(snd, 0x60);
+                HuAudFXPanSet(snd, 0x60);
             } else {
-                func_8004AE00_main(snd, 0x20);
+                HuAudFXPanSet(snd, 0x20);
             }
             break;
         case 2:
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
-                func_8001C5B4_main(obj->model[0], obj->motion[0]);
-                func_8001C6A8_main(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
-                func_8001C92C_main(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
-                func_8001C814_main(obj->model[0], 4, 4);
+                Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+                Hu3DMotionTimeSet(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
+                Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
+                Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 slot->unk_0C = 3;
             }
             break;
         case 3:
             if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
-                func_8001C5B4_main(obj->model[0], obj->motion[0]);
-                func_8001C6A8_main(obj->model[0], 0.0f);
+                Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
                 slot->unk_0C = 0;
             }
             break;
@@ -1802,26 +1802,26 @@ void func_8010A150_pump_pump_away(omObjData *obj) {
     switch (slot->unk_0C) {
         case 2:
             if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
-                func_8001C5B4_main(obj->model[0], obj->motion[0]);
-                func_8001C6A8_main(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
-                func_8001C92C_main(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
-                func_8001C814_main(obj->model[0], 4, 4);
+                Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+                Hu3DMotionTimeSet(obj->model[0], D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2);
+                Hu3DMotionSpeedSet(obj->model[0], D_80110F9C_pump_pump_away[slot->unk_10]);
+                Hu3DMotionAttrChange(obj->model[0], 4, 4);
                 slot->unk_0C = 3;
             }
             break;
         case 3:
             if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
-                func_8001C5B4_main(obj->model[0], obj->motion[0]);
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C814_main(obj->model[0], 4, 0);
-                func_8001C814_main(obj->model[0], 1, 1);
+                Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionAttrChange(obj->model[0], 4, 0);
+                Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 slot->unk_0C = 0;
             }
             break;
         default:
-            func_8001C5B4_main(obj->model[0], obj->motion[0]);
-            func_8001C6A8_main(obj->model[0], 0.0f);
-            func_8001C814_main(obj->model[0], 1, 1);
+            Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
+            Hu3DMotionAttrChange(obj->model[0], 1, 1);
             slot->unk_0C = 3;
             break;
     }
@@ -1936,9 +1936,9 @@ void func_8010A570_pump_pump_away(omObjData *obj) {
             if (D_80111110_pump_pump_away == 0 && slot->unk_20 < -1.2) {
                 snd = HuAudFXPlay(0x360);
                 if (obj->work[0] != 0) {
-                    func_8004AE00_main(snd, 0x60);
+                    HuAudFXPanSet(snd, 0x60);
                 } else {
-                    func_8004AE00_main(snd, 0x20);
+                    HuAudFXPanSet(snd, 0x20);
                 }
                 D_80111110_pump_pump_away = 1;
             }
@@ -2083,9 +2083,9 @@ void func_8010AF70_pump_pump_away(omObjData *obj) {
                 slot->unk_08 = 22;
                 sfx = HuAudFXPlay(0x361);
                 if (obj->work[0] != 0) {
-                    func_8004AE00_main(sfx, 0x60);
+                    HuAudFXPanSet(sfx, 0x60);
                 } else {
-                    func_8004AE00_main(sfx, 0x20);
+                    HuAudFXPanSet(sfx, 0x20);
                 }
                 for (i = 0; i < 4; i++) {
                     p = &((PumpPlayer38 *)D_80113438_pump_pump_away)[i];
@@ -2119,8 +2119,8 @@ void func_8010B274_pump_pump_away(omObjData *obj) {
         switch (D_801116F4_pump_pump_away) {
             case 0:
             case 1:
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C814_main(obj->model[0], 1, 1);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 break;
             case 2:
                 func_80109E98_pump_pump_away(obj);
@@ -2148,25 +2148,25 @@ void func_8010B370_pump_pump_away(omObjData *obj) {
     void *data;
     PumpPumpAwaySlot34 *slot;
 
-    obj->model[0] = func_8000B108_main(0x2E000D, 0x4022A9);
-    obj->motion[0] = func_8000B5BC_main(0x2E000E);
-    func_8001C954_main(obj->model[0]);
-    func_8001F974_main(obj->model[0], obj->motion[0]);
-    func_8001C514_main(obj->motion[0]);
+    obj->model[0] = ModelRead3(0x2E000D, 0x4022A9);
+    obj->motion[0] = ModelReadTemp(0x2E000E);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    Hu3DMotionCopyAll(obj->model[0], obj->motion[0]);
+    Hu3DModelDynamicFree(obj->motion[0]);
     if (obj->work[0] != 0) {
         data = DataRead(0x2E000F);
         obj->work[1] = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_roket_r00_DEF");
-        func_80032FC0_main(obj->work[1], 1, 1);
+        HmfAnimFlagSet(obj->work[1], 1, 1);
         HuMemMemoryFreePerm(data);
         data = DataRead(0x2E0010);
         obj->work[2] = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "m213_roket_r01_DEF");
-        func_80032FC0_main(obj->work[2], 1, 1);
+        HmfAnimFlagSet(obj->work[2], 1, 1);
         HuMemMemoryFreePerm(data);
-        func_8001C448_main(obj->model[0]);
-        func_8001C514_main(obj->model[0]);
+        Hu3DModelRemakeStatic(obj->model[0]);
+        Hu3DModelDynamicFree(obj->model[0]);
     }
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 0);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 0);
     obj->trans.x = D_80110EA0_pump_pump_away[obj->work[0]].x;
     obj->trans.y = D_80110EA0_pump_pump_away[obj->work[0]].y;
     obj->trans.z = D_80110EA0_pump_pump_away[obj->work[0]].z;
@@ -2239,11 +2239,11 @@ void func_8010B898_pump_pump_away(omObjData *obj) {
         }
         player->unk_10 += (s32)player->unk_14;
         if (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x8000) {
-            snd = func_8004AC98_main(0x35D, obj->work[0]);
+            snd = HuAudFXPlayPlayerChecked(0x35D, obj->work[0]);
             if (obj->work[1] != 0) {
-                func_8004AE00_main(snd, 0x60);
+                HuAudFXPanSet(snd, 0x60);
             } else {
-                func_8004AE00_main(snd, 0x20);
+                HuAudFXPanSet(snd, 0x20);
             }
             if (frame < 2.0f) {
                 player->unk_14 = (player->unk_2C - frame) * 0.17;
@@ -2263,11 +2263,11 @@ void func_8010B898_pump_pump_away(omObjData *obj) {
         }
         player->unk_10 += (s32)player->unk_14;
         if ((D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x4000) || (D_800D5558_main[GwPlayer[obj->work[0]].pad] & 0x2000)) {
-            snd = func_8004AC98_main(0x35E, obj->work[0]);
+            snd = HuAudFXPlayPlayerChecked(0x35E, obj->work[0]);
             if (obj->work[1] != 0) {
-                func_8004AE00_main(snd, 0x60);
+                HuAudFXPanSet(snd, 0x60);
             } else {
-                func_8004AE00_main(snd, 0x20);
+                HuAudFXPanSet(snd, 0x20);
             }
             if (frame >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
                 player->unk_14 = (frame - player->unk_2C) * 0.17;
@@ -2286,21 +2286,21 @@ void func_8010BC14_pump_pump_away(omObjData *obj) {
 
     if (player->unk_28 != 0) {
         if (player->unk_18 != 0) {
-            func_8001C814_main(obj->model[0], 1, 0);
-            func_8001C814_main(obj->model[0], 4, 4);
+            Hu3DMotionAttrChange(obj->model[0], 1, 0);
+            Hu3DMotionAttrChange(obj->model[0], 4, 4);
         } else {
-            func_8001C814_main(obj->model[0], 1, 0);
-            func_8001C814_main(obj->model[0], 4, 0);
+            Hu3DMotionAttrChange(obj->model[0], 1, 0);
+            Hu3DMotionAttrChange(obj->model[0], 4, 0);
         }
     } else if (player->unk_18 != 0) {
         if (HmfModelData[obj->model[0]].unk40 <= 2.0f) {
-            func_8001C814_main(obj->model[0], 1, 1);
+            Hu3DMotionAttrChange(obj->model[0], 1, 1);
         }
     } else {
         s16 model = obj->model[0];
 
         if (D_800CCF58_main[HmfModelData[model].unk02].unk02 - 2 <= HmfModelData[model].unk40) {
-            func_8001C814_main(model, 1, 1);
+            Hu3DMotionAttrChange(model, 1, 1);
         }
     }
 }
@@ -2319,9 +2319,9 @@ void func_8010BD80_pump_pump_away(omObjData *obj) {
             if (D_80111708_pump_pump_away != 0) {
                 break;
             }
-            func_8001C5B4_main(obj->model[0], obj->motion[3]);
-            func_8001C6A8_main(obj->model[0], 0.0f);
-            func_8001C814_main(obj->model[0], 2, 2);
+            Hu3DMotionCopy(obj->model[0], obj->motion[3]);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
+            Hu3DMotionAttrChange(obj->model[0], 2, 2);
             slot->unk_08 = 3;
             break;
         case 3:
@@ -2331,7 +2331,7 @@ void func_8010BD80_pump_pump_away(omObjData *obj) {
             }
             obj->rot.y = 180.0f;
         case 1:
-            func_8001C624_main(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
             slot->unk_08 = 0;
             slot->unk_0C = 0;
             break;
@@ -2344,7 +2344,7 @@ void func_8010BF14_pump_pump_away(omObjData *obj) {
     PumpPumpAwaySlot34 *second;
 
     if (D_80111978_pump_pump_away[obj->work[1]].unk_00 == 99 && player->unk_0C == 0) {
-        func_8001C624_main(obj->model[0], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
         player->unk_08 = 4;
         player->unk_0C = 1;
     }
@@ -2370,16 +2370,16 @@ void func_8010C060_pump_pump_away(omObjData *obj) {
         case 0:
             obj->trans.y = D_80110E70_pump_pump_away[0].y;
             if (D_80111978_pump_pump_away[obj->work[1]].unk_24 == 2) {
-                func_8001C5B4_main(obj->model[0], obj->motion[6]);
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C814_main(obj->model[0], 2, 0);
-                func_8001C814_main(obj->model[0], 1, 0);
+                Hu3DMotionCopy(obj->model[0], obj->motion[6]);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionAttrChange(obj->model[0], 2, 0);
+                Hu3DMotionAttrChange(obj->model[0], 1, 0);
                 player->unk_08 = 6;
-                snd = func_8004ACE0_main(0x286, obj->work[0]);
+                snd = CharFXPlayPlayer(0x286, obj->work[0]);
                 if (obj->work[1] != 0) {
-                    func_8004AE00_main(snd, 0x60);
+                    HuAudFXPanSet(snd, 0x60);
                 } else {
-                    func_8004AE00_main(snd, 0x20);
+                    HuAudFXPanSet(snd, 0x20);
                 }
             }
             break;
@@ -2401,9 +2401,9 @@ void func_8010C1C8_pump_pump_away(omObjData *obj) {
     switch (player->unk_08) {
         case 0:
             if (player->unk_0C != 9) {
-                func_8001C5B4_main(obj->model[0], obj->motion[3]);
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C814_main(obj->model[0], 2, 2);
+                Hu3DMotionCopy(obj->model[0], obj->motion[3]);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionAttrChange(obj->model[0], 2, 2);
                 player->unk_08 = 3;
             }
             break;
@@ -2412,7 +2412,7 @@ void func_8010C1C8_pump_pump_away(omObjData *obj) {
             angle = PP_WRAP360(obj->rot.y + 180.0f);
             if (angle >= 180.0f) {
                 obj->rot.y = 0.0f;
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
                 player->unk_08 = 0;
                 player->unk_0C = 9;
             }
@@ -2425,15 +2425,15 @@ void func_8010C3E0_pump_pump_away(omObjData *obj) {
     s32 dir = D_800A178C_main[GwPlayer[obj->work[0]].chr][0];
 
     if (slot->unk_08 == 0) {
-        func_8001C5B4_main(obj->model[0], obj->motion[5]);
-        func_8001C6A8_main(obj->model[0], 0.0f);
-        func_8001C814_main(obj->model[0], 1, 0);
-        func_8001C814_main(obj->model[0], 2, 0);
+        Hu3DMotionCopy(obj->model[0], obj->motion[5]);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
+        Hu3DMotionAttrChange(obj->model[0], 1, 0);
+        Hu3DMotionAttrChange(obj->model[0], 2, 0);
         slot->unk_08 = 5;
         if (obj->work[0] != 0) {
-            func_80045EF4_main(dir | 0x2F, 0x60);
+            CharVoicePlayPan(dir | 0x2F, 0x60);
         } else {
-            func_80045EF4_main(dir | 0x2F, 0x20);
+            CharVoicePlayPan(dir | 0x2F, 0x20);
         }
     }
 }
@@ -2447,9 +2447,9 @@ void func_8010C4D0_pump_pump_away(omObjData *obj) {
             case 1:
                 func_80105D1C_pump_pump_away(obj->work[0]);
                 if (player->unk_0C == 0) {
-                    func_8001C5B4_main(obj->model[0], obj->motion[1]);
-                    func_8001C6A8_main(obj->model[0], 0.0f);
-                    func_8001C814_main(obj->model[0], 1, 1);
+                    Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+                    Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                    Hu3DMotionAttrChange(obj->model[0], 1, 1);
                     player->unk_08 = 1;
                     player->unk_0C = 0;
                 }
@@ -2501,20 +2501,20 @@ void func_8010C6E4_pump_pump_away(omObjData *obj) {
     PumpPumpAwaySlot38 *slot;
     u16 chr = GwPlayer[obj->work[0]].chr;
 
-    obj->model[0] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 0x14));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x13));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 6, func_80017BB8_main(chr, 0x37));
-    func_8001C5B4_main(obj->model[0], obj->motion[1]);
-    func_8001C814_main(obj->model[0], 2, 2);
-    obj->model[1] = func_8000B0A0_main(0, 0xC9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 5.0f, 0.0f);
+    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 0x14));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0x13));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 6, HuCharDataIdGet(chr, 0x37));
+    Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    obj->model[1] = ModelRead(0, 0xC9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 5.0f, 0.0f);
     if (obj->work[1] == 0) {
         obj->trans.x = D_80110E70_pump_pump_away[obj->work[1] + D_80111700_pump_pump_away].x;
         obj->trans.y = D_80110E70_pump_pump_away[obj->work[1] + D_80111700_pump_pump_away].y;
@@ -2678,23 +2678,23 @@ void func_8010CEE8_pump_pump_away(omObjData *obj) {
             timer->size -= 2;
         }
         HuSprScaleSet(timer->group, 0, timer->size / 12.0f + 1.0f, timer->size / 12.0f + 1.0f);
-        func_80054904_main(timer->group, 0, timer->size / 4 + 0x20, timer->size / 4 + 0x16);
-        func_80055024_main(timer->group, 0, timer->digitSprite, 0);
-        func_800550F4_main(timer->group, 0, 0);
-        func_80054FF8_main(timer->group, 0, (s16)timer->digit[0]);
+        HuSprPosSet(timer->group, 0, timer->size / 4 + 0x20, timer->size / 4 + 0x16);
+        HuSprResSet(timer->group, 0, timer->digitSprite, 0);
+        HuSprAnmModeSet(timer->group, 0, 0);
+        HuSprImageSet(timer->group, 0, (s16)timer->digit[0]);
         HuSprAttrSet(timer->group, 0, 0x1000);
         HuSprAttrSet(timer->group, 0, 0);
         for (i = 1; i < 3; i++) {
             HuSprScaleSet(timer->group, i, timer->size / 12.0f + 1.0f, timer->size / 12.0f + 1.0f);
-            func_80054904_main(timer->group, i, i * 12, 0);
-            func_80055024_main(timer->group, i, timer->digitSprite, 0);
-            func_800550F4_main(timer->group, i, 0);
-            func_80054FF8_main(timer->group, i, (s16)timer->digit[i]);
+            HuSprPosSet(timer->group, i, i * 12, 0);
+            HuSprResSet(timer->group, i, timer->digitSprite, 0);
+            HuSprAnmModeSet(timer->group, i, 0);
+            HuSprImageSet(timer->group, i, (s16)timer->digit[i]);
             HuSprAttrSet(timer->group, i, 0x1000);
             HuSprAttrSet(timer->group, i, 0);
         }
-        func_8000BE5C_main(timer->icon, timer->size / 12.0f + 1.0f, timer->size / 12.0f + 1.0f);
-        func_8000BBD4_main(timer->icon, timer->size * 4 + 0x4E, timer->size / 4 + 0x16);
+        espScaleSet(timer->icon, timer->size / 12.0f + 1.0f, timer->size / 12.0f + 1.0f);
+        espPosSet(timer->icon, timer->size * 4 + 0x4E, timer->size / 4 + 0x16);
     }
 }
 
@@ -2704,38 +2704,38 @@ void func_8010D1B8_pump_pump_away(omObjData *obj) {
 
     func_8010CDF4_pump_pump_away(obj);
     timer = &D_801135B0_pump_pump_away;
-    timer->digitSprite = func_8000B838_main(0x32);
+    timer->digitSprite = espFileLoad(0x32);
     timer->group = HuSprGrpCreate(4, 5);
-    func_80054904_main(timer->group, 0, 0x20, 0x16);
-    func_80055024_main(timer->group, 0, timer->digitSprite, 0);
-    func_800550F4_main(timer->group, 0, 0);
-    func_80054FF8_main(timer->group, 0, (s16)timer->digit[0]);
+    HuSprPosSet(timer->group, 0, 0x20, 0x16);
+    HuSprResSet(timer->group, 0, timer->digitSprite, 0);
+    HuSprAnmModeSet(timer->group, 0, 0);
+    HuSprImageSet(timer->group, 0, (s16)timer->digit[0]);
     HuSprAttrSet(timer->group, 0, 0x1000);
     HuSprAttrSet(timer->group, 0, 0);
     for (i = 1; i < 3; i++) {
-        func_800554C4_main(timer->group, i, 0);
-        func_80055024_main(timer->group, i, timer->digitSprite, 0);
+        HuSprParentSet(timer->group, i, 0);
+        HuSprResSet(timer->group, i, timer->digitSprite, 0);
         if (timer->digit[i] != -1) {
-            func_80054904_main(timer->group, i, i * 12, 0);
-            func_80055024_main(timer->group, i, timer->digitSprite, 0);
-            func_800550F4_main(timer->group, i, 0);
-            func_80054FF8_main(timer->group, i, (s16)timer->digit[i]);
+            HuSprPosSet(timer->group, i, i * 12, 0);
+            HuSprResSet(timer->group, i, timer->digitSprite, 0);
+            HuSprAnmModeSet(timer->group, i, 0);
+            HuSprImageSet(timer->group, i, (s16)timer->digit[i]);
             HuSprAttrSet(timer->group, i, 0x1000);
             HuSprAttrSet(timer->group, i, 0);
         } else {
-            func_80054904_main(timer->group, i, i * 12, 0);
-            func_80055024_main(timer->group, i, timer->digitSprite, 0);
-            func_800550F4_main(timer->group, i, 0);
-            func_80054FF8_main(timer->group, i, 0);
+            HuSprPosSet(timer->group, i, i * 12, 0);
+            HuSprResSet(timer->group, i, timer->digitSprite, 0);
+            HuSprAnmModeSet(timer->group, i, 0);
+            HuSprImageSet(timer->group, i, 0);
             HuSprAttrSet(timer->group, i, 0x1000);
             HuSprAttrSet(timer->group, i, 0x8000);
         }
     }
-    timer->iconSprite = func_8000B838_main(0x2E0023);
+    timer->iconSprite = espFileLoad(0x2E0023);
     timer->icon = InitEspriteSlot(timer->iconSprite, 0, 0);
-    func_8000BC48_main(timer->icon, 0x1000);
-    func_8000BBD4_main(timer->icon, 0x4E, 0x16);
-    func_8000BB54_main(timer->icon);
+    espAttrSet(timer->icon, 0x1000);
+    espPosSet(timer->icon, 0x4E, 0x16);
+    espDispOn(timer->icon);
     timer->size = 0;
     timer->shrink = 0;
     obj->func = func_8010CEE8_pump_pump_away;
@@ -2763,16 +2763,16 @@ void func_8010D48C_pump_pump_away(omObjData *obj) {
         }
         offset = height;
         if (cloud->height * 10 - offset * 0.1 + 400.0 < 2000.0) {
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             obj->trans.y = cloud->height * 10 - offset * 0.1 + 350.0;
             if (obj->trans.y < -1000.0f) {
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 cloud->hidden = 1;
             }
         }
     }
     if (D_80113530_pump_pump_away >= 2 && cloud->state < 10) {
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
         cloud->state = 10;
     }
 }
@@ -2780,8 +2780,8 @@ void func_8010D48C_pump_pump_away(omObjData *obj) {
 void func_8010D48C_pump_pump_away(omObjData *obj);
 
 void func_8010D620_pump_pump_away(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x2E001F, 0x1689);
-    func_8001C258_main(obj->model[0], 4, 4);
+    obj->model[0] = ModelRead3(0x2E001F, 0x1689);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = 0.0f;
     obj->trans.y = 1000.0f;
     obj->trans.z = 550.0f;
@@ -2823,9 +2823,9 @@ void func_8010D6F4_pump_pump_away(omObjData *obj) {
                 break;
         }
     }
-    func_80034048_main(obj->work[1], sign->unk_04);
-    func_80034048_main(obj->work[2], 0);
-    func_80034048_main(obj->work[3], 0);
+    HmfAnimTimeSet(obj->work[1], sign->unk_04);
+    HmfAnimTimeSet(obj->work[2], 0);
+    HmfAnimTimeSet(obj->work[3], 0);
     sign->unk_08 = PP_WRAP360(sign->unk_08 + 6.0f);
     obj->trans.y += sindf(sign->unk_08) * 1.0;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -2864,9 +2864,9 @@ void func_8010D95C_pump_pump_away(omObjData *obj) {
                 break;
         }
     }
-    func_80034048_main(obj->work[1], sign->unk_04);
-    func_80034048_main(obj->work[2], 0);
-    func_80034048_main(obj->work[3], 0);
+    HmfAnimTimeSet(obj->work[1], sign->unk_04);
+    HmfAnimTimeSet(obj->work[2], 0);
+    HmfAnimTimeSet(obj->work[3], 0);
     sign->unk_08 = PP_WRAP360(sign->unk_08 + 6.0f);
     obj->trans.y += sindf(sign->unk_08) * 1.0;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -2883,8 +2883,8 @@ void func_8010DC68_pump_pump_away(omObjData *obj) {
             func_8010D95C_pump_pump_away(obj);
         }
         if (D_80113530_pump_pump_away >= 2 && slot->unk_00 < 10) {
-            func_8001C258_main(obj->model[0], 4, 4);
-            func_8001C258_main(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
             slot->unk_00 = 10;
         }
     }
@@ -2898,27 +2898,27 @@ void func_8010DD24_pump_pump_away(omObjData *obj) {
     PumpPumpAwaySign *sign;
 
     if (obj->work[0] == 0) {
-        D_801116EA_pump_pump_away = obj->model[0] = func_8000B108_main(0xA0089, 0x289);
-        obj->model[1] = func_8000B108_main(0x2E0020, 0x289);
+        D_801116EA_pump_pump_away = obj->model[0] = ModelRead3(0xA0089, 0x289);
+        obj->model[1] = ModelRead3(0x2E0020, 0x289);
         data = DataRead(0x2E0021);
         obj->work[1] = D_801116E8_pump_pump_away = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "m213_plart2_DEF");
-        obj->work[2] = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart1_DEF");
-        obj->work[3] = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart0_DEF");
+        obj->work[2] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart1_DEF");
+        obj->work[3] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart0_DEF");
         HuMemMemoryFreePerm(data);
     } else {
         obj->model[0] = Hu3DModelLink(D_801116EA_pump_pump_away);
-        obj->model[1] = func_8000B108_main(0x2E0020, 0x289);
-        obj->work[1] = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart2_DEF");
-        obj->work[2] = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart1_DEF");
-        obj->work[3] = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart0_DEF");
+        obj->model[1] = ModelRead3(0x2E0020, 0x289);
+        obj->work[1] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart2_DEF");
+        obj->work[2] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart1_DEF");
+        obj->work[3] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_801116E8_pump_pump_away, 0, "m213_plart0_DEF");
     }
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
     for (i = 1; i < 4; i++) {
-        func_80034048_main(obj->work[i], 0);
-        func_80032FC0_main(obj->work[i], 1, 1);
+        HmfAnimTimeSet(obj->work[i], 0);
+        HmfAnimFlagSet(obj->work[i], 1, 1);
     }
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     obj->trans.x = 43.5f;
     obj->trans.y = 1000.0f;
     obj->trans.z = -17.5f;
@@ -2952,10 +2952,10 @@ void func_8010E0F4_pump_pump_away(omObjData *obj) {
     if (slot->unk_04 == 0) {
         height = first->unk_18 > second->unk_18 ? first->unk_18 : second->unk_18;
         if (D_8011101C_pump_pump_away[obj->work[0]] - height * 0.1 + 400.0 < 1000.0) {
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             obj->trans.y = D_8011101C_pump_pump_away[obj->work[0]] - height * 0.1 + 400.0;
             if (obj->trans.y < -1000.0f) {
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 slot->unk_04 = 1;
             }
         }
@@ -2978,7 +2978,7 @@ void func_8010E0F4_pump_pump_away(omObjData *obj) {
     slot->unk_10 = PP_WRAP360(slot->unk_10 + 6.0f);
     obj->trans.y += sindf(slot->unk_10) * 2.0;
     if (D_80113530_pump_pump_away >= 2 && slot->unk_00 < 10) {
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
         slot->unk_00 = 10;
     }
 }
@@ -2987,12 +2987,12 @@ void func_8010E45C_pump_pump_away(omObjData *obj) {
     PumpPumpAwaySlot14 *slot;
 
     if (D_801116EC_pump_pump_away == 0) {
-        D_801116EC_pump_pump_away = obj->model[0] = func_8000B108_main(0x2E0011, 0x299);
+        D_801116EC_pump_pump_away = obj->model[0] = ModelRead3(0x2E0011, 0x299);
     } else {
         obj->model[0] = Hu3DModelLink(D_801116EC_pump_pump_away);
     }
-    func_8001C814_main(obj->model[0], 2, 2);
-    func_8001C258_main(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = (rand8() & 1) ? (u8)(rand8() % 10) * 50 : -((u8)(rand8() % 10) * 50);
     obj->trans.y = 1000.0f;
     obj->trans.z = -150.0f;
@@ -3029,10 +3029,10 @@ void func_8010E6B8_pump_pump_away(omObjData *obj) {
             }
             offset = height;
             if (D_8011102C_pump_pump_away[obj->work[0]] - offset * 0.1 + 400.0 < 1000.0) {
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
                 obj->trans.y = D_8011102C_pump_pump_away[obj->work[0]] - offset * 0.1 + 400.0;
                 if (obj->trans.y < -1000.0f) {
-                    func_8001C258_main(obj->model[0], 4, 4);
+                    Hu3DModelAttrChange(obj->model[0], 4, 4);
                     drop->unk_04 = 1;
                 }
             }
@@ -3053,7 +3053,7 @@ void func_8010E6B8_pump_pump_away(omObjData *obj) {
             drop->unk_08 ^= 1;
         }
         if (D_80113530_pump_pump_away >= 2 && drop->unk_00 < 10) {
-            func_8001C258_main(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
             drop->unk_00 = 10;
         }
     }
@@ -3063,12 +3063,12 @@ void func_8010E98C_pump_pump_away(omObjData *obj) {
     PumpPumpAwayDrop *slot;
 
     if (D_801116EE_pump_pump_away == 0) {
-        D_801116EE_pump_pump_away = obj->model[0] = func_8000B108_main(0xA0062, 0x299);
+        D_801116EE_pump_pump_away = obj->model[0] = ModelRead3(0xA0062, 0x299);
     } else {
         obj->model[0] = Hu3DModelLink(D_801116EE_pump_pump_away);
     }
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C258_main(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = (rand8() & 1) ? (u8)(rand8() % 10) * 50 : -((u8)(rand8() % 10) * 50);
     obj->trans.y = 1000.0f;
     obj->trans.z = -150.0f;
@@ -3109,7 +3109,7 @@ void func_8010EBC4_pump_pump_away(omObjData *obj) {
         switch (gauge->unk_00) {
             case 0:
                 if (D_8011103C_pump_pump_away[D_80111970_pump_pump_away] - height * 0.1 + 400.0 < 1000.0) {
-                    func_8001C258_main(obj->model[0], 4, 0);
+                    Hu3DModelAttrChange(obj->model[0], 4, 0);
                     obj->trans.y = D_8011103C_pump_pump_away[obj->work[0]] + height * 0.1 + 400.0;
                     gauge->unk_00 = 1;
                     obj->work[1] = D_80111970_pump_pump_away;
@@ -3119,7 +3119,7 @@ void func_8010EBC4_pump_pump_away(omObjData *obj) {
             case 1:
                 obj->trans.y = D_8011103C_pump_pump_away[obj->work[1]] - height * 0.1 + 400.0;
                 if (obj->trans.y < -500.0f) {
-                    func_8001C258_main(obj->model[0], 4, 4);
+                    Hu3DModelAttrChange(obj->model[0], 4, 4);
                     if (obj->work[0] & 1) {
                         obj->trans.x = ((rand8() << 8) | rand8()) % 501 + 100;
                     } else {
@@ -3133,7 +3133,7 @@ void func_8010EBC4_pump_pump_away(omObjData *obj) {
     gauge->unk_08 = PP_WRAP360(gauge->unk_08 + 3.0f);
     obj->rot.z = PP_WRAP360(sindf(gauge->unk_08) * 15.0f + 0.0f);
     if (D_80113530_pump_pump_away >= 2 && gauge->unk_00 < 10) {
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
         gauge->unk_00 = 10;
     }
 }
@@ -3142,12 +3142,12 @@ void func_8010F024_pump_pump_away(omObjData *obj) {
     PumpPumpAwayGauge *gauge;
 
     if (D_801116F0_pump_pump_away == 0) {
-        D_801116F0_pump_pump_away = obj->model[0] = func_8000B108_main(0x2E0022, 0x289);
+        D_801116F0_pump_pump_away = obj->model[0] = ModelRead3(0x2E0022, 0x289);
     } else {
         obj->model[0] = Hu3DModelLink(D_801116F0_pump_pump_away);
     }
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C258_main(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     if (obj->work[0] & 1) {
         obj->trans.x = ((rand8() << 8) | rand8()) % 501 + 100;
     } else {
@@ -3189,7 +3189,7 @@ void func_8010F268_pump_pump_away(omObjData *obj) {
         switch (gauge->unk_00) {
             case 0:
                 if (D_8011109C_pump_pump_away[D_801133F8_pump_pump_away] - height * 0.1 + 400.0 < 1000.0) {
-                    func_8001C258_main(obj->model[0], 4, 0);
+                    Hu3DModelAttrChange(obj->model[0], 4, 0);
                     obj->trans.y = D_8011109C_pump_pump_away[obj->work[0]] + height * 0.1 + 400.0;
                     gauge->unk_00 = 1;
                     obj->work[1] = D_801133F8_pump_pump_away;
@@ -3199,7 +3199,7 @@ void func_8010F268_pump_pump_away(omObjData *obj) {
             case 1:
                 obj->trans.y = D_8011109C_pump_pump_away[obj->work[1]] - height * 0.1 + 400.0;
                 if (obj->trans.y < -1000.0f) {
-                    func_8001C258_main(obj->model[0], 4, 4);
+                    Hu3DModelAttrChange(obj->model[0], 4, 4);
                     if (obj->work[0] & 1) {
                         obj->trans.x = ((rand8() << 8) | rand8()) % 301 + 100;
                     } else {
@@ -3214,7 +3214,7 @@ void func_8010F268_pump_pump_away(omObjData *obj) {
     gauge->unk_08 = PP_WRAP360(gauge->unk_08 + 6.0f);
     obj->scale.y = obj->scale.z = obj->scale.x = sindf(gauge->unk_08) * 0.03 + 0.5;
     if ((D_80113530_pump_pump_away >= 2 && gauge->unk_00 < 10) || (level > 350 && gauge->unk_00 == 0)) {
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
         gauge->unk_00 = 10;
         gauge->unk_04 = 1;
     }
@@ -3224,12 +3224,12 @@ void func_8010F688_pump_pump_away(omObjData *obj) {
     PumpPumpAwayGauge *gauge;
 
     if (D_801116F2_pump_pump_away == 0) {
-        D_801116F2_pump_pump_away = obj->model[0] = func_8000B108_main(0x230005, 0x299);
+        D_801116F2_pump_pump_away = obj->model[0] = ModelRead3(0x230005, 0x299);
     } else {
         obj->model[0] = Hu3DModelLink(D_801116F2_pump_pump_away);
     }
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C258_main(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     if (obj->work[0] & 1) {
         obj->trans.x = ((rand8() << 8) | rand8()) % 301 + 100;
     } else {
@@ -3523,9 +3523,9 @@ void func_80110290_pump_pump_away(omObjData *obj) {
 
 void func_801102E4_pump_pump_away(omObjData *obj) {
     if (D_801116FC_pump_pump_away != 0) {
-        func_8003F578_main((D_801116FC_pump_pump_away-- + 28) / 30);
+        GMesTimerValueSet((D_801116FC_pump_pump_away-- + 28) / 30);
     } else {
-        func_8003F5C0_main();
+        GMesTimerEnd();
         D_801116FC_pump_pump_away = 90;
         obj->func = func_80110290_pump_pump_away;
         D_801116F8_pump_pump_away = 1;
@@ -3571,7 +3571,7 @@ void func_801104F4_pump_pump_away(omObjData *obj) {
         WipeCreateOut(0, 20);
         obj->func = func_801104BC_pump_pump_away;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -3865,8 +3865,8 @@ void func_80110BB8_pump_pump_away(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 1;
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(1);
-    func_8000B710_main(1);
+    omCameraInit(1);
+    omCameraViewAddMulti(1);
     for (i = 0; i < 1; i++) {
         ScissorSet(i, D_8011111C_pump_pump_away[i].scissor[0], D_8011111C_pump_pump_away[i].scissor[1], D_8011111C_pump_pump_away[i].scissor[2], D_8011111C_pump_pump_away[i].scissor[3]);
         ViewportSet(i, D_8011111C_pump_pump_away[i].viewport[0], D_8011111C_pump_pump_away[i].viewport[1], D_8011111C_pump_pump_away[i].viewport[2], D_8011111C_pump_pump_away[i].viewport[3], D_8011111C_pump_pump_away[i].viewport[4], D_8011111C_pump_pump_away[i].viewport[5]);
@@ -3876,9 +3876,9 @@ void func_80110BB8_pump_pump_away(void) {
 
 void func_80110D28_pump_pump_away(void) {
     Hu3DAnimInit(50);
-    func_800142A0_main(100);
+    HmfSprInit(100);
     omInitObjMan(100, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_80110BB8_pump_pump_away();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
@@ -3891,8 +3891,8 @@ void func_80110D28_pump_pump_away(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_80045010_main(D_801116D8_pump_pump_away, 0);
-    func_80045010_main(D_801116D8_pump_pump_away, 1);
+    GMesPreload(D_801116D8_pump_pump_away, 0);
+    GMesPreload(D_801116D8_pump_pump_away, 1);
     omAddObj(1000, 0, 0, -1, func_80110B34_pump_pump_away);
     omAddObj(1000, 0, 0, -1, func_801104F4_pump_pump_away);
     func_80105C54_pump_pump_away();

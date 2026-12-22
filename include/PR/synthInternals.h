@@ -128,8 +128,8 @@ typedef struct PVoice_s {
     /* 0xD8 */ s32 offset;
 } PVoice;
 
-ALParam *func_8007825C_main(void);
-void func_800782F4_main(ALSynth *drvr, PVoice *pvoice);
-s32 func_8007837C_main(ALSynth *synth, s32 micros);
+ALParam *__allocParam(void);
+void _freePVoice(ALSynth *drvr, PVoice *pvoice);
+s32 _timeToSamples(ALSynth *synth, s32 micros);
 
 #endif

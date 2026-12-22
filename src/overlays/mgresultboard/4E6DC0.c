@@ -15,9 +15,9 @@ extern PlayerResult D_8010B018_mgresultboard[4];
 extern PlayerResult D_8010B048_mgresultboard[4];
 extern s8 D_8010AAFC_mgresultboard;
 
-void func_8000BBFC_main(u16, u8);
-void func_8000BC48_main(u16, u16);
-void func_8000BEAC_main(u16, u8, u8, u8);
+void espTPLvlSet(u16, u8);
+void espAttrSet(u16, u16);
+void espColorSet(u16, u8, u8, u8);
 void func_8010705C_mgresultboard(Gfx **, s32, s32);
 void func_80107B40_mgresultboard(void);
 void func_80107D00_mgresultboard(void);
@@ -31,7 +31,7 @@ void func_80106F40_mgresultboard(omObjData *);
 void func_80106FC8_mgresultboard(void);
 void func_80107188_mgresultboard(void);
 void func_80107234_mgresultboard(void);
-void func_800E6630_shared_board(u32);
+void MBBackDataInit(u32);
 void MBBackCreate(s32, s32);
 void func_80107024_mgresultboard(void);
 extern const s32 D_8010AD0C_mgresultboard[];
@@ -68,7 +68,7 @@ void func_801059A0_mgresultboard(void) {
     s8 i;
 
     omInitObjMan(0x1E, 0x1E);
-    func_8000B690_main(2);
+    omCameraInitMulti(2);
     for (i = 0; i < 2; i++) {
         ScissorSet(i, 0.0f, 0.0f, 320.0f, 240.0f);
         ViewportSet(i, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
@@ -424,7 +424,7 @@ void func_80105CE8_mgresultboard(omObjData *arg0) {
             break;
         case 18:
             if (WipeStatGet() == 0) {
-                func_80037258_main();
+                GMesGlyphKill();
                 MBBackKill();
                 MBBackClose();
                 omOvlReturnEx(1);
@@ -536,7 +536,7 @@ void func_80106F40_mgresultboard(omObjData *arg0) {
         }
         if (WipeStatGet() == 0) {
             HuAudSeqFadeOut(30);
-            func_80037258_main();
+            GMesGlyphKill();
             MBBackKill();
             MBBackClose();
             omOvlReturnEx(1);
@@ -547,7 +547,7 @@ void func_80106F40_mgresultboard(omObjData *arg0) {
 void func_80106FC8_mgresultboard(void) {
     GW_SYSTEM *system = &GwSystem;
 
-    func_800E6630_shared_board((u32)hvq_data_ROM_START);
+    MBBackDataInit((u32)hvq_data_ROM_START);
 
     if (!(system->playMode & 2)) {
         MBBackCreate(D_8010AD0C_mgresultboard[system->current_board_index], 0);
@@ -558,7 +558,7 @@ void func_80106FC8_mgresultboard(void) {
 }
 
 void func_80107024_mgresultboard(void) {
-    func_8001C8A8_main(func_8001AC8C_main(0, func_8010705C_mgresultboard, 2), 1);
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_8010705C_mgresultboard, 2), 1);
 }
 
 void func_8010705C_mgresultboard(Gfx **dl, s32 arg1, s32 arg2) {
@@ -581,12 +581,12 @@ void func_8010705C_mgresultboard(Gfx **dl, s32 arg1, s32 arg2) {
 void func_80107188_mgresultboard(void) {
     u16 temp_s0;
 
-    temp_s0 = InitEspriteSlot(func_8000B838_main(0x18000A), 0, 0);
-    func_8000BBD4_main(temp_s0, 0xA0, 0x20);
-    func_8000BC48_main(temp_s0, 0x1000);
-    func_8000BBFC_main(temp_s0, 0xFF);
-    func_8000BEAC_main(temp_s0, 0xFF, 0xFF, 0xFF);
-    func_8000BBD4_main(InitEspriteSlot(func_8000B838_main(0x180009), 0, 0), 0xA0, 0x20);
+    temp_s0 = InitEspriteSlot(espFileLoad(0x18000A), 0, 0);
+    espPosSet(temp_s0, 0xA0, 0x20);
+    espAttrSet(temp_s0, 0x1000);
+    espTPLvlSet(temp_s0, 0xFF);
+    espColorSet(temp_s0, 0xFF, 0xFF, 0xFF);
+    espPosSet(InitEspriteSlot(espFileLoad(0x180009), 0, 0), 0xA0, 0x20);
 }
 
 extern const u8 D_8010AD24_mgresultboard[];
@@ -661,52 +661,52 @@ void func_80107650_mgresultboard(s32 i) {
     omObjData *obj;
 
     obj = D_8010AFE0_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 1);
-    func_8001C8A8_main(obj->model[i + 5], 1);
+    Hu3DModelCameraSet(obj->model[i + 1], 1);
+    Hu3DModelCameraSet(obj->model[i + 5], 1);
     obj = (omObjData *)D_8010AFA8_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 1);
-    func_8001C8A8_main(obj->model[i + 5], 1);
+    Hu3DModelCameraSet(obj->model[i + 1], 1);
+    Hu3DModelCameraSet(obj->model[i + 5], 1);
     obj = D_8010AFA0_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 1);
+    Hu3DModelCameraSet(obj->model[i + 1], 1);
     obj = D_8010AF98_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 1);
+    Hu3DModelCameraSet(obj->model[i + 1], 1);
     obj = (omObjData *)D_8010AEA0_mgresultboard.unk_00;
-    func_8001C8A8_main(obj->model[i * 2 + 1], 1);
-    func_8001C8A8_main(obj->model[i * 2 + 2], 1);
-    func_8001C8A8_main(obj->model[i * 2 + 21], 1);
-    func_8001C8A8_main(obj->model[i * 2 + 22], 1);
-    func_8001C8A8_main(obj->model[i * 3 + 9], 1);
-    func_8001C8A8_main(obj->model[i * 3 + 10], 1);
-    func_8001C8A8_main(obj->model[i * 3 + 11], 1);
-    func_8001C8A8_main(obj->model[i * 3 + 29], 1);
-    func_8001C8A8_main(obj->model[i * 3 + 30], 1);
-    func_8001C8A8_main(obj->model[i * 3 + 31], 1);
+    Hu3DModelCameraSet(obj->model[i * 2 + 1], 1);
+    Hu3DModelCameraSet(obj->model[i * 2 + 2], 1);
+    Hu3DModelCameraSet(obj->model[i * 2 + 21], 1);
+    Hu3DModelCameraSet(obj->model[i * 2 + 22], 1);
+    Hu3DModelCameraSet(obj->model[i * 3 + 9], 1);
+    Hu3DModelCameraSet(obj->model[i * 3 + 10], 1);
+    Hu3DModelCameraSet(obj->model[i * 3 + 11], 1);
+    Hu3DModelCameraSet(obj->model[i * 3 + 29], 1);
+    Hu3DModelCameraSet(obj->model[i * 3 + 30], 1);
+    Hu3DModelCameraSet(obj->model[i * 3 + 31], 1);
 }
 
 void func_80107800_mgresultboard(s32 i) {
     omObjData *obj;
 
     obj = D_8010AFE0_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 2);
-    func_8001C8A8_main(obj->model[i + 5], 2);
+    Hu3DModelCameraSet(obj->model[i + 1], 2);
+    Hu3DModelCameraSet(obj->model[i + 5], 2);
     obj = (omObjData *)D_8010AFA8_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 2);
-    func_8001C8A8_main(obj->model[i + 5], 2);
+    Hu3DModelCameraSet(obj->model[i + 1], 2);
+    Hu3DModelCameraSet(obj->model[i + 5], 2);
     obj = D_8010AFA0_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 2);
+    Hu3DModelCameraSet(obj->model[i + 1], 2);
     obj = D_8010AF98_mgresultboard;
-    func_8001C8A8_main(obj->model[i + 1], 2);
+    Hu3DModelCameraSet(obj->model[i + 1], 2);
     obj = (omObjData *)D_8010AEA0_mgresultboard.unk_00;
-    func_8001C8A8_main(obj->model[i * 2 + 1], 2);
-    func_8001C8A8_main(obj->model[i * 2 + 2], 2);
-    func_8001C8A8_main(obj->model[i * 2 + 21], 2);
-    func_8001C8A8_main(obj->model[i * 2 + 22], 2);
-    func_8001C8A8_main(obj->model[i * 3 + 9], 2);
-    func_8001C8A8_main(obj->model[i * 3 + 10], 2);
-    func_8001C8A8_main(obj->model[i * 3 + 11], 2);
-    func_8001C8A8_main(obj->model[i * 3 + 29], 2);
-    func_8001C8A8_main(obj->model[i * 3 + 30], 2);
-    func_8001C8A8_main(obj->model[i * 3 + 31], 2);
+    Hu3DModelCameraSet(obj->model[i * 2 + 1], 2);
+    Hu3DModelCameraSet(obj->model[i * 2 + 2], 2);
+    Hu3DModelCameraSet(obj->model[i * 2 + 21], 2);
+    Hu3DModelCameraSet(obj->model[i * 2 + 22], 2);
+    Hu3DModelCameraSet(obj->model[i * 3 + 9], 2);
+    Hu3DModelCameraSet(obj->model[i * 3 + 10], 2);
+    Hu3DModelCameraSet(obj->model[i * 3 + 11], 2);
+    Hu3DModelCameraSet(obj->model[i * 3 + 29], 2);
+    Hu3DModelCameraSet(obj->model[i * 3 + 30], 2);
+    Hu3DModelCameraSet(obj->model[i * 3 + 31], 2);
 }
 
 extern s32 D_8010AB00_mgresultboard;

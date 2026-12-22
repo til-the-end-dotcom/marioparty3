@@ -43,7 +43,7 @@ extern Vec D_800EBDD0_minigame;
 
 extern s16 D_800EB736_minigame;
 extern Vec D_800EC298_minigame[];
-void func_800202FC_main(Vec *);
+void HuVecNormalizeCheck(Vec *);
 
 typedef struct MinigameD9F10Work {
     /* 0x00 */ u8 flags[0x53];
@@ -137,7 +137,7 @@ void func_800E2C68_minigame(f32 *, Vec *);
 extern omObjData *D_800EBE70_minigame[];
 extern u16 D_800EC1B8_minigame;
 extern u16 D_800EC288_minigame;
-f32 func_8001C7D0_main(s16);
+f32 Hu3DMotionShiftTimeGet(s16);
 void func_800E2DA4_minigame(omObjData *, omObjData *);
 s32 func_800E4510_minigame(omObjData *, omObjData *);
 void func_800E454C_minigame(omObjData *, omObjData *, f32, f32, u16);
@@ -193,10 +193,10 @@ extern f32 D_800EBE30_minigame[];
 extern s32 D_800EBEB0_minigame[];
 extern omObjData *D_800EC1C0_minigame[];
 extern f32 D_800EC240_minigame[];
-void func_8002038C_main(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
-f32 func_800204F4_main(f32, f32, f32, MinigameVtx16 *, s16 *);
-void func_80021C14_main(s16, void *, void *, f32 *);
-s16 *func_80022198_main(s32 *);
+void HuVecFaceNormal(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
+f32 HuFaceHeightGet(f32, f32, f32, MinigameVtx16 *, s16 *);
+void Hu3DGridHitCheck(s16, void *, void *, f32 *);
+s16 *Hu3DGridHitListNext(s32 *);
 s32 func_800DA768_minigame(omObjData *, f32, f32, f32);
 void func_800DB628_minigame(omObjData *);
 void func_800DB704_minigame(s32, s32, s32, s32);
@@ -243,7 +243,7 @@ f32 func_800D8818_minigame(f32 x, f32 y, f32 z, MinigameVtx16 *verts, s16 *indic
     f32 ny;
     f32 nz;
 
-    func_8002038C_main(vtx, &verts[indices[2]], &verts[indices[3]], &normal);
+    HuVecFaceNormal(vtx, &verts[indices[2]], &verts[indices[3]], &normal);
     nx = normal.x;
     ny = normal.y;
     nz = normal.z;
@@ -309,7 +309,7 @@ f32 func_800D89CC_minigame(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
                         normal->z = normal->x = 0.0f;
                         normal->y = 1.0f;
                         func_800E2B58_minigame(D_800EC240_minigame, normal);
-                        func_800202FC_main(normal);
+                        HuVecNormalizeCheck(normal);
                     }
                 }
             } else {
@@ -326,8 +326,8 @@ f32 func_800D89CC_minigame(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
             }
         } else {
             verts = HmfModelData[target->model[0]].hmf->unk50;
-            func_80021C14_main(target->model[0], D_800EBEB0_minigame, func_800DB704_minigame, local);
-            for (face = func_80022198_main(D_800EBEB0_minigame); face != NULL; face = func_80022198_main(D_800EBEB0_minigame)) {
+            Hu3DGridHitCheck(target->model[0], D_800EBEB0_minigame, func_800DB704_minigame, local);
+            for (face = Hu3DGridHitListNext(D_800EBEB0_minigame); face != NULL; face = Hu3DGridHitListNext(D_800EBEB0_minigame)) {
                 rotated = 0;
                 if (target->trans.x != 0.0f || target->trans.y != 0.0f || target->trans.z != 0.0f || target->rot.x != 0.0f || target->rot.y != 0.0f || target->rot.z != 0.0f) {
                     v.x = x;
@@ -337,22 +337,22 @@ f32 func_800D89CC_minigame(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
                     dir.x = v.x - local[0];
                     dir.y = v.y - local[1];
                     dir.z = v.z - local[2];
-                    func_800202FC_main(&dir);
+                    HuVecNormalizeCheck(&dir);
                     func_800D8818_minigame(local[0], local[1], local[2], verts, face, &dir, local);
                     func_800E2C68_minigame(D_800EC240_minigame, (Vec *)local);
-                    func_8002038C_main(&verts[face[1]], &verts[face[2]], &verts[face[3]], &dir);
+                    HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], &dir);
                     func_800E2B58_minigame(D_800EC240_minigame, &dir);
                     height = func_800D8778_minigame(target, work, local[1], y, &dir);
                     rotated = 1;
                 } else {
-                    height = func_800204F4_main(local[0], local[1], local[2], verts, face);
+                    height = HuFaceHeightGet(local[0], local[1], local[2], verts, face);
                 }
                 if (height >= top && height < y + 150.0f) {
                     top = height;
                     D_800EB738_minigame = i;
                     work->target = i;
                     if (normal != NULL) {
-                        func_8002038C_main(&verts[face[1]], &verts[face[2]], &verts[face[3]], normal);
+                        HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], normal);
                         if (rotated == 1) {
                             v.x = normal->x;
                             v.y = normal->y;
@@ -361,7 +361,7 @@ f32 func_800D89CC_minigame(omObjData *obj, f32 x, f32 y, f32 z, Vec *normal) {
                             normal->x = v.x;
                             normal->y = v.y;
                             normal->z = v.z;
-                            func_800202FC_main(normal);
+                            HuVecNormalizeCheck(normal);
                         }
                     }
                 }
@@ -453,20 +453,20 @@ f32 func_800D9028_minigame(omObjData *obj, f32 x, f32 y, f32 z, f32 oldY) {
             } else {
                 model = D_800EC1C0_minigame[D_800EB734_minigame]->model[0];
                 verts = HmfModelData[model].hmf->unk50;
-                func_80021C14_main(model, D_800EBEB0_minigame, func_800DB704_minigame, pos);
-                face = func_80022198_main(D_800EBEB0_minigame);
+                Hu3DGridHitCheck(model, D_800EBEB0_minigame, func_800DB704_minigame, pos);
+                face = Hu3DGridHitListNext(D_800EBEB0_minigame);
                 while (face != NULL) {
-                    height = func_800204F4_main(nx + D_800EBE2C_minigame, y, nz + D_800EC5D8_minigame, verts, face);
+                    height = HuFaceHeightGet(nx + D_800EBE2C_minigame, y, nz + D_800EC5D8_minigame, verts, face);
                     if (height > top && height < y + 150.0f) {
                         top = height;
                         D_800EB738_minigame = D_800EB734_minigame;
                     }
                     if (height > ceiling && ceiling < y + 35.0f) {
                         ceiling = height;
-                        func_8002038C_main(&verts[face[1]], &verts[face[2]], &verts[face[3]], &faceNormal);
+                        HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], &faceNormal);
                         normal = &faceNormal;
                     }
-                    face = func_80022198_main(D_800EBEB0_minigame);
+                    face = Hu3DGridHitListNext(D_800EBEB0_minigame);
                 }
                 if (top == -65536.0f) {
                     top = -65536.0f;
@@ -613,20 +613,20 @@ f32 func_800D972C_minigame(omObjData *obj, f32 angle, f32 x, f32 y, f32 z) {
             } else {
                 model = D_800EC1C0_minigame[D_800EB734_minigame]->model[0];
                 verts = HmfModelData[model].hmf->unk50;
-                func_80021C14_main(model, D_800EBEB0_minigame, func_800DB704_minigame, pos);
-                face = func_80022198_main(D_800EBEB0_minigame);
+                Hu3DGridHitCheck(model, D_800EBEB0_minigame, func_800DB704_minigame, pos);
+                face = Hu3DGridHitListNext(D_800EBEB0_minigame);
                 while (face != NULL) {
-                    height = func_800204F4_main(nx, y, nz, verts, face);
+                    height = HuFaceHeightGet(nx, y, nz, verts, face);
                     if (height > top) {
                         top = height;
                         index = D_800EB734_minigame;
                     }
                     if (height > ceiling && ceiling < y + 35.0f) {
                         ceiling = height;
-                        func_8002038C_main(&verts[face[1]], &verts[face[2]], &verts[face[3]], &faceNormal);
+                        HuVecFaceNormal(&verts[face[1]], &verts[face[2]], &verts[face[3]], &faceNormal);
                         normal = &faceNormal;
                     }
-                    face = func_80022198_main(D_800EBEB0_minigame);
+                    face = Hu3DGridHitListNext(D_800EBEB0_minigame);
                 }
                 if (top == -65536.0f) {
                     top = -65536.0f;
@@ -707,7 +707,7 @@ s32 func_800D9F3C_minigame(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
     f32 x, y, z;
     MinigameVtx16 *v;
 
-    func_8002038C_main(&verts[indices[1]], &verts[indices[2]], &verts[indices[3]], &normal);
+    HuVecFaceNormal(&verts[indices[1]], &verts[indices[2]], &verts[indices[3]], &normal);
     v = &verts[indices[1]];
     x = v->x;
     y = v->y;
@@ -738,7 +738,7 @@ MinigameVtx16 *verts;
 
     type = (u16)indices[0] & 0x3F00;
     if (type > 0x200) {
-        func_8002038C_main(&verts[indices[1]], &verts[indices[2]], &verts[indices[3]], &normal);
+        HuVecFaceNormal(&verts[indices[1]], &verts[indices[2]], &verts[indices[3]], &normal);
         vtx = &verts[indices[1]];
         px = vtx->x;
         py = vtx->y;
@@ -808,7 +808,7 @@ s32 func_800DA2E0_minigame(Vec *pos, s16 *indices, MinigameVtx16 *verts, Vec *no
     return 1;
 }
 
-f32 func_8002048C_main(f32, f32, MinigameVtx16 *, MinigameVtx16 *);
+f32 HuTriSideXZ(f32, f32, MinigameVtx16 *, MinigameVtx16 *);
 
 s32 func_800DA540_minigame(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
     f32 x;
@@ -827,12 +827,12 @@ s32 func_800DA540_minigame(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
     count = ((u16)*indices >> 14) + 2;
     indices++;
 
-    if (func_8002048C_main(x, z, &verts[indices[0]], &verts[indices[1]]) > 0.0f) {
+    if (HuTriSideXZ(x, z, &verts[indices[0]], &verts[indices[1]]) > 0.0f) {
         for (i = 1; i < count; i++) {
             next = (i + 1) % count;
             a = &verts[indices[i]];
             b = &verts[indices[next]];
-            if (func_8002048C_main(x, z, a, b) < 0.0f) {
+            if (HuTriSideXZ(x, z, a, b) < 0.0f) {
                 return 0;
             }
         }
@@ -841,7 +841,7 @@ s32 func_800DA540_minigame(Vec *pos, s16 *indices, MinigameVtx16 *verts) {
             next = (i + 1) % count;
             a = &verts[indices[i]];
             b = &verts[indices[next]];
-            if (func_8002048C_main(x, z, a, b) > 0.0f) {
+            if (HuTriSideXZ(x, z, a, b) > 0.0f) {
                 return 0;
             }
         }
@@ -1127,9 +1127,9 @@ void func_800DB704_minigame(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_800DA540_minigame((Vec *)arg3, (s16 *)(arg1 - 2), (MinigameVtx16 *)arg2);
 }
 
-s32 func_8000DC24_main(Vec *, Vec *, f32, Vec *);
-s32 func_8000E19C_main(Vec *, Vec *, f32, Vec *);
-void func_8002038C_main(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
+s32 ColTriangleNearest(Vec *, Vec *, f32, Vec *);
+s32 ColQuadNearest(Vec *, Vec *, f32, Vec *);
+void HuVecFaceNormal(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
 s32 func_800D9F3C_minigame(Vec *, s16 *, MinigameVtx16 *);
 void func_800DFCDC_minigame(f32 x, f32 z, f32 speed);
 void func_800E048C_minigame(f32 x, f32 y, f32 z);
@@ -1170,7 +1170,7 @@ s32 func_800DB724_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
         quad[3].x = verts[indices[3]].x;
         quad[3].y = verts[indices[3]].y;
         quad[3].z = verts[indices[3]].z;
-        result = func_8000E19C_main(quad, &center.pos, start.radius, &hit);
+        result = ColQuadNearest(quad, &center.pos, start.radius, &hit);
     } else {
         tri[0].x = verts[indices[0]].x;
         tri[0].y = verts[indices[0]].y;
@@ -1181,11 +1181,11 @@ s32 func_800DB724_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
         tri[2].x = verts[indices[2]].x;
         tri[2].y = verts[indices[2]].y;
         tri[2].z = verts[indices[2]].z;
-        result = func_8000DC24_main(tri, &center.pos, start.radius, &hit);
+        result = ColTriangleNearest(tri, &center.pos, start.radius, &hit);
     }
     if (result == 1) {
         func_800E048C_minigame(hit.x, hit.y, hit.z);
-        func_8002038C_main(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &D_800EC298_minigame[D_800EB736_minigame]);
+        HuVecFaceNormal(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &D_800EC298_minigame[D_800EB736_minigame]);
         D_800EB736_minigame++;
         dx = hit.x - center.pos.x;
         dz = hit.z - center.pos.z;
@@ -1195,7 +1195,7 @@ s32 func_800DB724_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
                 dir.x = D_800EBDD0_minigame.x - center.pos.x;
                 dir.y = D_800EBDD0_minigame.y - center.pos.y;
                 dir.z = D_800EBDD0_minigame.z - center.pos.z;
-                func_800202FC_main(&dir);
+                HuVecNormalizeCheck(&dir);
                 if (func_800DA2E0_minigame(&center.pos, indices - 1, verts, &dir) == result) {
                     speed = HuSqrtf(dx * dx + dz * dz) + start.radius;
                 }
@@ -1208,9 +1208,9 @@ s32 func_800DB724_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
     return result;
 }
 
-s32 func_8000DC24_main(Vec *, Vec *, f32, Vec *);
-s32 func_8000E19C_main(Vec *, Vec *, f32, Vec *);
-void func_8002038C_main(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
+s32 ColTriangleNearest(Vec *, Vec *, f32, Vec *);
+s32 ColQuadNearest(Vec *, Vec *, f32, Vec *);
+void HuVecFaceNormal(MinigameVtx16 *, MinigameVtx16 *, MinigameVtx16 *, Vec *);
 s32 func_800D9F3C_minigame(Vec *, s16 *, MinigameVtx16 *);
 void func_800DFCDC_minigame(f32 x, f32 z, f32 speed);
 void func_800E048C_minigame(f32 x, f32 y, f32 z);
@@ -1255,7 +1255,7 @@ s32 func_800DBCF4_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
         quad[3].x = verts[indices[3]].x;
         quad[3].y = verts[indices[3]].y;
         quad[3].z = verts[indices[3]].z;
-        result = func_8000E19C_main(quad, &center.pos, start.radius, &hit);
+        result = ColQuadNearest(quad, &center.pos, start.radius, &hit);
     } else {
         tri[0].x = verts[indices[0]].x;
         tri[0].y = verts[indices[0]].y;
@@ -1266,7 +1266,7 @@ s32 func_800DBCF4_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
         tri[2].x = verts[indices[2]].x;
         tri[2].y = verts[indices[2]].y;
         tri[2].z = verts[indices[2]].z;
-        result = func_8000DC24_main(tri, &center.pos, start.radius, &hit);
+        result = ColTriangleNearest(tri, &center.pos, start.radius, &hit);
     }
     if (result == 1) {
         center.pos.x = path[1].pos.x + D_800EBE2C_minigame;
@@ -1274,7 +1274,7 @@ s32 func_800DBCF4_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
         center.pos.z = path[1].pos.z + D_800EC5D8_minigame;
         func_800E2BD4_minigame(D_800EC240_minigame, &hit);
         func_800E048C_minigame(hit.x, hit.y, hit.z);
-        func_8002038C_main(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &D_800EC298_minigame[D_800EB736_minigame]);
+        HuVecFaceNormal(&verts[indices[0]], &verts[indices[1]], &verts[indices[2]], &D_800EC298_minigame[D_800EB736_minigame]);
         D_800EB736_minigame++;
         dx = hit.x - center.pos.x;
         dz = hit.z - center.pos.z;
@@ -1288,7 +1288,7 @@ s32 func_800DBCF4_minigame(omObjData *obj, s16 *indices, MinigameVtx16 *verts, M
                 dir.x = start.pos.x - center.pos.x;
                 dir.y = start.pos.y - center.pos.y;
                 dir.z = start.pos.z - center.pos.z;
-                func_800202FC_main(&dir);
+                HuVecNormalizeCheck(&dir);
                 if (func_800DA2E0_minigame(&center.pos, indices - 1, verts, &dir) == result) {
                     speed = HuSqrtf(dx * dx + dz * dz) + start.radius;
                 }
@@ -1395,7 +1395,7 @@ void func_800DC7D8_minigame(omObjData *obj, f32 *pos) {
         dir.x = x;
         dir.y = 0.0f;
         dir.z = z;
-        func_800202FC_main(&dir);
+        HuVecNormalizeCheck(&dir);
         func_800E048C_minigame(pos[0] * dir.x, pos[1], pos[2] * dir.z);
         func_800E0430_minigame(-pos[0], 0.0f, -pos[2]);
         D_800EB736_minigame++;
@@ -1416,7 +1416,7 @@ void func_800DC8E4_minigame(omObjData *obj, f32 *pos, f32 half) {
             dir.x = x;
             dir.y = 0.0f;
             dir.z = z;
-            func_800202FC_main(&dir);
+            HuVecNormalizeCheck(&dir);
             func_800E048C_minigame(-pos[0] * dir.x, pos[1], -pos[2] * dir.z);
             func_800E0430_minigame(pos[0], 0.0f, pos[2]);
             D_800EB736_minigame++;
@@ -1662,7 +1662,7 @@ s8 func_800DD530_minigame(omObjData *obj, f32 *pos, f32 speed) {
             center[1] += D_800EC5D8_minigame;
             func_800DC8E4_minigame(target, center, work->height / 2.0f);
         } else if (!(wall->flags & 2)) {
-            func_80021C14_main(D_800EC1C0_minigame[D_800EB734_minigame]->model[0], D_800EBEB0_minigame, func_800DB724_minigame, center);
+            Hu3DGridHitCheck(D_800EC1C0_minigame[D_800EB734_minigame]->model[0], D_800EBEB0_minigame, func_800DB724_minigame, center);
         }
         if (count != D_800EB736_minigame) {
             D_800EC286_minigame = wall->unk04;
@@ -1700,7 +1700,7 @@ s8 func_800DD530_minigame(omObjData *obj, f32 *pos, f32 speed) {
             local[1] += D_800EC5D8_minigame;
             func_800DC8E4_minigame(target, local, work->height / 2.0f);
         } else {
-            func_80021C14_main(D_800EC1C0_minigame[i]->model[0], D_800EBEB0_minigame, func_800DBCF4_minigame, local);
+            Hu3DGridHitCheck(D_800EC1C0_minigame[i]->model[0], D_800EBEB0_minigame, func_800DBCF4_minigame, local);
         }
         if (count != D_800EB736_minigame) {
             D_800EC286_minigame = wall->unk04;
@@ -1774,8 +1774,8 @@ extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
 extern f32 D_800EB770_minigame;
 extern f32 D_800EB774_minigame;
-f32 func_800202A8_main(f32);
-void func_80088910_main(f32 *, f32, f32, f32);
+f32 HuAngleWrap(f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 f32 func_800DFD48_minigame(f32);
 void func_800DFD9C_minigame(omObjData *, f32, f32, f32);
 void func_800E17D4_minigame(omObjData *, f32, f32, f32);
@@ -1915,7 +1915,7 @@ void func_800DDD94_minigame(omObjData *obj) {
             work->speed = D_800EB770_minigame;
             obj->rot.y = 0.0f;
         } else {
-            obj->rot.y = func_800202A8_main(work->unkC0 * 45.0f);
+            obj->rot.y = HuAngleWrap(work->unkC0 * 45.0f);
             if (work->speed < D_800EB770_minigame) {
                 work->speed += D_800EB740_minigame * 0.2f;
                 if (work->speed >= D_800EB770_minigame) {
@@ -2003,7 +2003,7 @@ void func_800DDD94_minigame(omObjData *obj) {
         f32 step;
 
         func_800E2250_minigame(obj, stickX, stickY);
-        frame = func_8001C7D0_main(model);
+        frame = Hu3DMotionShiftTimeGet(model);
         if (frame == -1.0f) {
             frame = HmfModelData[model].unk40;
         }
@@ -2068,7 +2068,7 @@ void func_800DDD94_minigame(omObjData *obj) {
         f32 frame;
         f32 fall;
 
-        frame = func_8001C7D0_main(model);
+        frame = Hu3DMotionShiftTimeGet(model);
         if (frame == -1.0f) {
             frame = HmfModelData[model].unk40;
         }
@@ -2161,7 +2161,7 @@ void func_800DDD94_minigame(omObjData *obj) {
             if (fall > D_800EB774_minigame) {
                 fall = D_800EB774_minigame;
             }
-            frame = func_8001C7D0_main(model);
+            frame = Hu3DMotionShiftTimeGet(model);
             if (frame == -1.0f) {
                 frame = HmfModelData[model].unk40;
             }
@@ -2293,7 +2293,7 @@ void func_800DDD94_minigame(omObjData *obj) {
                         if (func_800E5690_minigame(obj, state) == 1) {
                             func_800E1A9C_minigame(work, 1);
                         } else {
-                            f32 frame = func_8001C7D0_main(model);
+                            f32 frame = Hu3DMotionShiftTimeGet(model);
                             if (frame == -1.0f) {
                                 frame = HmfModelData[model].unk40;
                             }
@@ -2320,7 +2320,7 @@ void func_800DDD94_minigame(omObjData *obj) {
                         if (func_800E5690_minigame(obj, 1) == 1) {
                             func_800E1A9C_minigame(work, 0);
                         } else {
-                            f32 frame = func_8001C7D0_main(model);
+                            f32 frame = Hu3DMotionShiftTimeGet(model);
                             if (frame == -1.0f) {
                                 frame = HmfModelData[model].unk40;
                             }
@@ -2395,7 +2395,7 @@ void func_800DDD94_minigame(omObjData *obj) {
     }
     x += sindf(work->angle) * speed + D_800EBE2C_minigame;
     z += cosdf(work->angle) * speed + D_800EC5D8_minigame;
-    func_80088910_main(HmfModelData[obj->model[0]].mtx, 0.0f, work->angle, 0.0f);
+    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, work->angle, 0.0f);
     func_800E17D4_minigame(obj, x, y, z);
     if (work->endFunc != NULL) {
         work->endFunc(obj);
@@ -2410,7 +2410,7 @@ void func_800DFCDC_minigame(f32 x, f32 z, f32 speed) {
     dir.x = x;
     dir.y = 0.0f;
     dir.z = z;
-    func_800202FC_main(&dir);
+    HuVecNormalizeCheck(&dir);
     D_800EBE2C_minigame += speed * dir.x;
     D_800EC5D8_minigame += speed * dir.z;
 }
@@ -2430,8 +2430,8 @@ f32 func_800DFD48_minigame(f32 arg0) {
 
 extern f32 D_800EB770_minigame;
 s32 func_800E5690_minigame(omObjData *, u16);
-void func_80014850_main(s16);
-void func_800146DC_main(s16, s32, s32);
+void HmfSprRestart(s16);
+void HmfSprAttrChange(s16, s32, s32);
 void func_800E1810_minigame(void);
 
 void func_800DFD9C_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
@@ -2440,8 +2440,8 @@ void func_800DFD9C_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
 
     func_800E5690_minigame(obj, 0x10);
     spr = work->unk23;
-    func_80014850_main(spr);
-    func_800146DC_main(spr, 4, 4);
+    HmfSprRestart(spr);
+    HmfSprAttrChange(spr, 4, 4);
     Hu3DModelPosSet(obj->model[2], x, y, z);
     work->unk40 = D_800EB770_minigame;
     func_800E1810_minigame();
@@ -2451,7 +2451,7 @@ void func_800E2CA4_minigame(omObjData *, f32);
 
 void func_800DFE44_minigame(omObjData *obj) {
     MinigameE04C8Work *work = obj->data;
-    f32 frame = func_8001C7D0_main(obj->model[0]);
+    f32 frame = Hu3DMotionShiftTimeGet(obj->model[0]);
 
     if (frame == -1.0f) {
         frame = HmfModelData[obj->model[0]].unk40;
@@ -2477,7 +2477,7 @@ void func_800DFF3C_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
     f32 dz;
     u16 i;
 
-    frame = func_8001C7D0_main(obj->model[0]);
+    frame = Hu3DMotionShiftTimeGet(obj->model[0]);
     if (frame == -1.0f) {
         frame = HmfModelData[obj->model[0]].unk40;
     }
@@ -2568,7 +2568,7 @@ void func_800E0430_minigame(f32 x, f32 y, f32 z) {
     D_800EC298_minigame[D_800EB736_minigame].x = x;
     D_800EC298_minigame[D_800EB736_minigame].y = y;
     D_800EC298_minigame[D_800EB736_minigame].z = z;
-    func_800202FC_main(&D_800EC298_minigame[D_800EB736_minigame]);
+    HuVecNormalizeCheck(&D_800EC298_minigame[D_800EB736_minigame]);
 }
 
 void func_800E048C_minigame(f32 x, f32 y, f32 z) {

@@ -32,15 +32,15 @@ s32 func_800EDD50_name_81(Vec *pos) {
     D_801011F0_name_81 = obj;
     HuVecCopy3F(&obj->coords, pos);
     D_801011F0_name_81->flags |= 1;
-    func_800461B4_main(D_801011F0_name_81->omObj1->model[0]);
+    HuAuraCreateDefault(D_801011F0_name_81->omObj1->model[0]);
     return (s32)D_801011F0_name_81;
 }
 
 void func_800EDDBC_name_81(void) {
-    func_80046558_main(D_801011F0_name_81->omObj1->model[0]);
+    HuAuraKill(D_801011F0_name_81->omObj1->model[0]);
     MBDModelKill(D_801011F0_name_81);
     if (D_801011F8_name_81 != -1) {
-        func_8000D044_main(D_801011F8_name_81);
+        HuParticleEmitterKill(D_801011F8_name_81);
         D_801011F8_name_81 = -1;
     }
 }
@@ -219,14 +219,14 @@ void func_800EE74C_name_81(s32 arg0) {
 
     switch (arg0) {
         case 0:
-            D_801011F8_name_81 = func_8000CED8_main(0xB0004, 0xAA9);
-            func_8001C8A8_main(D_801011F8_name_81, 1);
-            func_8000CD00_main(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
-            func_8000D018_main(D_801011F8_name_81, 10.0f);
+            D_801011F8_name_81 = HuParticleEmitterCreate(0xB0004, 0xAA9);
+            Hu3DModelCameraSet(D_801011F8_name_81, 1);
+            HuParticleEmitterParamSet(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
             HuVecCopy3F(&pos, &D_801011F0_name_81->coords);
             base = MBDVecAngleGet(&D_801011F0_name_81->rot);
             for (i = 0; i <= 720; i += 15) {
-                func_8000CFA4_main(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
+                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
                 HuVecCopyXYZ(&D_801011F0_name_81->coords, sindf(i) * 12.0f + pos.x, pos.y, cosdf(i) * 2.0f + pos.z);
                 angle = i * 3;
                 angle += base;
@@ -236,13 +236,13 @@ void func_800EE74C_name_81(s32 arg0) {
             }
             break;
         case 1:
-            D_801011F8_name_81 = func_8000CED8_main(0xB0004, 0xAA9);
-            func_8001C8A8_main(D_801011F8_name_81, 1);
-            func_8000CD00_main(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
-            func_8000D018_main(D_801011F8_name_81, 10.0f);
+            D_801011F8_name_81 = HuParticleEmitterCreate(0xB0004, 0xAA9);
+            Hu3DModelCameraSet(D_801011F8_name_81, 1);
+            HuParticleEmitterParamSet(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
             base = MBDVecAngleGet(&D_801011F0_name_81->rot);
             for (i = 0; i <= 720; i += 15) {
-                func_8000CFA4_main(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
+                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
                 angle = i * 3;
                 angle += base;
                 D_801011F0_name_81->rot.z = cosdf(angle);
@@ -261,13 +261,13 @@ void func_800EE74C_name_81(s32 arg0) {
             }
             break;
         case 3:
-            D_801011F8_name_81 = func_8000CED8_main(0xB000C, 0xAA9);
-            func_8001C8A8_main(D_801011F8_name_81, 1);
-            func_8000CD00_main(D_801011F8_name_81, 0.3f, 30.0f, 1.0f);
-            func_8000D018_main(D_801011F8_name_81, 10.0f);
+            D_801011F8_name_81 = HuParticleEmitterCreate(0xB000C, 0xAA9);
+            Hu3DModelCameraSet(D_801011F8_name_81, 1);
+            HuParticleEmitterParamSet(D_801011F8_name_81, 0.3f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
             base = MBDVecAngleGet(&D_801011F0_name_81->rot);
             for (i = 0; i <= 720; i += 15) {
-                func_8000CFA4_main(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
+                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
                 angle = i * 3;
                 angle += base;
                 D_801011F0_name_81->rot.z = cosdf(angle);
@@ -276,13 +276,13 @@ void func_800EE74C_name_81(s32 arg0) {
             }
             break;
         case 4:
-            D_801011F8_name_81 = func_8000CED8_main(0xB0005, 0xAA9);
-            func_8001C8A8_main(D_801011F8_name_81, 1);
-            func_8000CD00_main(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
-            func_8000D018_main(D_801011F8_name_81, 10.0f);
+            D_801011F8_name_81 = HuParticleEmitterCreate(0xB0005, 0xAA9);
+            Hu3DModelCameraSet(D_801011F8_name_81, 1);
+            HuParticleEmitterParamSet(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
             base = MBDVecAngleGet(&D_801011F0_name_81->rot);
             for (i = 0; i <= 720; i += 15) {
-                func_8000CFA4_main(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
+                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
                 angle = i * 3;
                 angle += base;
                 D_801011F0_name_81->rot.z = cosdf(angle);
@@ -292,7 +292,7 @@ void func_800EE74C_name_81(s32 arg0) {
             break;
     }
     if (D_801011F8_name_81 != -1) {
-        func_8000D044_main(D_801011F8_name_81);
+        HuParticleEmitterKill(D_801011F8_name_81);
         D_801011F8_name_81 = -1;
     }
 }

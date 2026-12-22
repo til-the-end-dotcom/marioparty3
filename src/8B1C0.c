@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Float scale matrix.
-void func_8008A5C0_main(f32 mf[4][4], Vec *s) {
+void HuMtxScaleVecF(f32 mf[4][4], Vec *s) {
     f32 x = s->x;
     f32 y = s->y;
     f32 z = s->z;
@@ -16,7 +16,7 @@ void func_8008A5C0_main(f32 mf[4][4], Vec *s) {
 }
 
 // Fixed-point scale matrix.
-void func_8008A620_main(Mtx *m, Vec *scale) {
+void HuMtxScaleVec(Mtx *m, Vec *scale) {
     u32 *p = (u32 *)m;
     u32 x = (s32)(scale->x * 65536.0f);
     u32 y = (s32)(scale->y * 65536.0f);
@@ -41,7 +41,7 @@ void func_8008A620_main(Mtx *m, Vec *scale) {
 }
 
 // Float translation matrix.
-void func_8008A6D0_main(f32 mf[4][4], Vec *t) {
+void HuMtxTransVecF(f32 mf[4][4], Vec *t) {
     f32 x = t->x;
     f32 y = t->y;
     f32 z = t->z;
@@ -55,7 +55,7 @@ void func_8008A6D0_main(f32 mf[4][4], Vec *t) {
 }
 
 // Fixed-point translation matrix.
-void func_8008A730_main(Mtx *m, const Vec *t) {
+void HuMtxTransVec(Mtx *m, const Vec *t) {
     u32 *p = (u32 *)m;
     u32 x = (s32)(t->x * 65536.0f);
     u32 y = (s32)(t->y * 65536.0f);

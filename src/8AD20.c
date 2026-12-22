@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Float rotation matrix about the X axis (degrees).
-void func_8008A120_main(f32 m[4][4], f32 angle) {
+void HuMtxRotXF(f32 m[4][4], f32 angle) {
     sincosdf(angle, &m[1][2], &m[1][1]);
     m[2][1] = -m[1][2];
     m[2][2] = m[1][1];

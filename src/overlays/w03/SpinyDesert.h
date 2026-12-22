@@ -28,13 +28,13 @@
 #define MB3_STAR_NUM 8
 
 // Shared functions without names that this board relies on (meanings inferred from use):
-//   func_800ED20C_shared_board  walks a player to a space
-//   func_800D771C_shared_board  adds a map icon that follows a model
-//   func_800D7790_shared_board  adds a map icon at a fixed position
-//   func_800D76A0_shared_board  opens the path choice arrows
-//   func_800D7518_shared_board  returns the path chosen
+//   MBPlayerTurnMasu  walks a player to a space
+//   MBMapFullIconObjAdd  adds a map icon that follows a model
+//   MBMapFullIconPosAdd  adds a map icon at a fixed position
+//   MBArrowSelSpacesCreate  opens the path choice arrows
+//   MBArrowSelWait  returns the path chosen
 //   func_800EF0D8_shared_board  picks a random player, weighted by rank
-//   func_800DBEC0_shared_board / func_800DB884_shared_board  hide / show a player's turn display
+//   MBDiceNumberKill / MBDiceNumberDisp  hide / show a player's turn display
 
 // Work data of MB3_GambleGuyEffect.
 typedef struct {
@@ -292,7 +292,7 @@ void MB3Ev_StarGuideIn(void);
 void MB3Ev_StarGuideJump(UnkMBGuideData *guide);
 void MB3_GateClose(s32 gateNo);
 s32 MB3_ComTeresaChoice(u8 *enabled, s32 menuType, s32 noCancel);
-void func_800EC3E4_shared_board(void);
+void MBWinCloseKill(void);
 void MB3Ev_TeresaCoin(void);
 void MB3_BankCoinFly(void);
 void MB3_GateCloseProc(void);
@@ -330,25 +330,25 @@ void MBStatusItemSprKill(s32 playerIndex);
 void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2);
 void MBWinInsertOpen(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
 void func_800E2260_shared_board(s32 arg0, char *arg1);
-void func_800EC3C0_shared_board(s32 arg0);
+void MBWinWaitForPlayer(s32 arg0);
 s32 func_800EF0D8_shared_board(s32 arg0);
 s32 MBCameraStopCheck(void);
-Unk3 *func_800E210C_shared_board(s16 arg0, s16 arg1, u8 arg2);
+Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
 void MBHelpWinKill(Unk3 *arg0);
 SpaceData *MBMasuGet(s16 arg0);
 void MBModelDispOff(Object *arg0);
 Object *MBModelLinkCreate(Object *src);
-s32 func_800D771C_shared_board(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
+s32 MBMapFullIconObjAdd(s8 arg0, Object *arg1, s16 arg2, s16 arg3);
 void MBModelTempAllocFree(Object *arg0);
-s32 func_800EDC40_shared_board(void);
+s32 MBWinComWaitGet(void);
 s32 MBMasuEventCall(s16 arg0, s16 arg1);
 s16 func_800FF834_shared_board(void);
 void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
-void func_800F6848_shared_board(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3);
+void MBStatusItemSprPosGet(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3);
 s32 BoardPlayerRankCalc(s32 player);
 s16 MBPlayerTurnGet(void);
-void func_800DA778_shared_board(s32 arg0);
+void MBComTargetPlayerSet(s32 arg0);
 void MB3Ev_ItemPhoneMove(void);
 void MB3Ev_ShopMasu(void);
 void MB3_BooRepellentUse(void);
@@ -359,18 +359,18 @@ Process *MBCameraZoomMotStart(f32 arg0);
 s32 MB1Ev_YesNoChoiceGet(DecisionTreeNonLeafNode *arg0, s32 arg1);
 void MB3_GambleGuyFly(void);
 s32 MB3_ComShopEnterCalc(void);
-void func_8001ED54_main(s16 arg0);
+void Hu3DModelFaceReverse(s16 arg0);
 void func_800D9F5C_name_81(Object *arg0, Vec *arg1, s32 arg2);
 void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
 void MBModelDispOn(Object *);
 void MB3_StarGuideCreate(s16 place);
-void func_8001E888_main(s16, f32, f32, s32, s32, char *, s32);
+void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 void MB3Ev_StarShuffle(void);
 void MB3Ev_Jump(void);
-Process *func_800ED75C_shared_board(Vec *, Vec *, Vec *, f32);
-Process *func_800ED5E0_shared_board(Vec *, Vec *, Vec *, f32);
-void func_800EE688_shared_board(Object *, f32, f32);
-s32 func_800EE694_shared_board(Object *);
+Process *MBPosStepEndCreate(Vec *, Vec *, Vec *, f32);
+Process *MBPosStepCreate(Vec *, Vec *, Vec *, f32);
+void MBModelJumpSet(Object *, f32, f32);
+s32 MBModelJumpCheck(Object *);
 void MBPlayerSpeedSet(s32, f32);
 
 #endif

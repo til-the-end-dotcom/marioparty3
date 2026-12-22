@@ -77,11 +77,11 @@ typedef struct MrbSprModelEntry {
 extern MrbSprModelEntry *D_800CBB60_main;
 extern omObjData *D_80108F74_mgresultbattle;
 extern void (*D_80108F78_mgresultbattle)(omObjData *);
-s16 func_80014618_main(s16, s32);
-void func_8001C2FC_main(s16, s32, s32);
+s16 HmfSprModelLink(s16, s32);
+void Hu3DModelObjAllAttrChange(s16, s32, s32);
 void func_80106E98_mgresultbattle(void);
 void func_80106ED0_mgresultbattle(omObjData *);
-void func_80014714_main(s16, s32);
+void HmfSprFrameSet(s16, s32);
 
 void func_80106BA0_mgresultbattle(void) {
     omObjData *obj;
@@ -95,22 +95,22 @@ void func_80106BA0_mgresultbattle(void) {
     data = DataRead(0x210026);
     sprA = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    func_8001C2FC_main(D_800CBB60_main[sprA].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[sprA].model, 0x70000000, 0x70000000);
     data = DataRead(0xC);
     sprB = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    func_8001C2FC_main(D_800CBB60_main[sprB].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[sprB].model, 0x70000000, 0x70000000);
     for (i = 0; i < 40; i++) {
         D_80108A30_mgresultbattle[i].state = 1;
-        D_80108A30_mgresultbattle[i].sprA = func_80014618_main(sprA, 8);
-        D_80108A30_mgresultbattle[i].sprB = func_80014618_main(sprB, 8);
+        D_80108A30_mgresultbattle[i].sprA = HmfSprModelLink(sprA, 8);
+        D_80108A30_mgresultbattle[i].sprB = HmfSprModelLink(sprB, 8);
         D_80108A30_mgresultbattle[i].delay = 0;
         D_80108A30_mgresultbattle[i].unk18 = 0.0f;
         D_80108A30_mgresultbattle[i].speed = 0.0f;
         obj->model[i + 1] = D_800CBB60_main[D_80108A30_mgresultbattle[i].sprA].model;
-        func_8001C92C_main(obj->model[i + 1], 2.0f);
+        Hu3DMotionSpeedSet(obj->model[i + 1], 2.0f);
         Hu3DModelScaleSet(D_800CBB60_main[i + 1].model, 3.0f, 3.0f, 3.0f);
-        func_8001C258_main(obj->model[i + 1], 4, 4);
+        Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
         obj->model[i + 41] = D_800CBB60_main[D_80108A30_mgresultbattle[i].sprB].model;
         Hu3DModelScaleSet(D_800CBB60_main[i + 41].model, 3.0f, 3.0f, 3.0f);
     }
@@ -152,7 +152,7 @@ void func_80106ED0_mgresultbattle(omObjData *obj) {
                 D_80108A30_mgresultbattle[i].state = 2;
             case 2:
                 Hu3DModelScaleSet(obj->model[i + 1], 1.5f, 1.5f, 1.5f);
-                func_8001C258_main(obj->model[i + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 Hu3DModelPosSet(obj->model[i + 1], D_80108A30_mgresultbattle[i].pos.x, D_80108A30_mgresultbattle[i].pos.y, D_80108A30_mgresultbattle[i].pos.z);
                 D_80108A30_mgresultbattle[i].pos.y -= D_80108A30_mgresultbattle[i].unk18;
                 D_80108A30_mgresultbattle[i].unk18 += 4.0f;
@@ -170,10 +170,10 @@ void func_80106ED0_mgresultbattle(omObjData *obj) {
                         }
                     }
                     D_80108A30_mgresultbattle[i].state = 1;
-                    func_8001C258_main(obj->model[i + 1], 4, 4);
-                    func_80014714_main(D_80108A30_mgresultbattle[i].sprB, 0);
+                    Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
+                    HmfSprFrameSet(D_80108A30_mgresultbattle[i].sprB, 0);
                     Hu3DModelPosSet(obj->model[i + 41], D_80108A30_mgresultbattle[i].pos.x, D_80108A30_mgresultbattle[i].speed, D_80108A30_mgresultbattle[i].pos.z);
-                    func_8001C258_main(obj->model[i + 41], 4, 0);
+                    Hu3DModelAttrChange(obj->model[i + 41], 4, 0);
                 }
                 break;
         }
@@ -210,21 +210,21 @@ void func_80107400_mgresultbattle(void) {
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
     D_80108F90_mgresultbattle.obj = obj;
-    obj->model[1] = func_8000B108_main(0xA00A5, 0x2B9);
-    func_8001C814_main(obj->model[1], 2, 2);
-    func_8001C258_main(obj->model[1], 4, 4);
-    obj->model[2] = func_8000B108_main(0x1B0000, 0x2B9);
-    func_8001C258_main(obj->model[2], 0x4000, 0x4000);
-    func_8001C814_main(obj->model[2], 2, 2);
-    func_8001C258_main(obj->model[2], 4, 4);
-    func_8001EF6C_main(obj->model[2], obj->model[1], D_801089B4_mgresultbattle);
-    obj->model[3] = func_8000B108_main(0x130200, 0x2B9);
-    func_8001C814_main(obj->model[3], 2, 2);
-    func_8001C258_main(obj->model[3], 4, 4);
-    func_8000B460_main(obj, 0, 0xA00A6);
-    func_8000B460_main(obj, 1, 0xA00B6);
-    func_8001C5B4_main(obj->model[1], obj->motion[1]);
-    func_8001C814_main(obj->model[1], 2, 2);
+    obj->model[1] = ModelRead3(0xA00A5, 0x2B9);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    obj->model[2] = ModelRead3(0x1B0000, 0x2B9);
+    Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
+    Hu3DMotionAttrChange(obj->model[2], 2, 2);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
+    Hu3DModelHookSet(obj->model[2], obj->model[1], D_801089B4_mgresultbattle);
+    obj->model[3] = ModelRead3(0x130200, 0x2B9);
+    Hu3DMotionAttrChange(obj->model[3], 2, 2);
+    Hu3DModelAttrChange(obj->model[3], 4, 4);
+    MotionRead(obj, 0, 0xA00A6);
+    MotionRead(obj, 1, 0xA00B6);
+    Hu3DMotionCopy(obj->model[1], obj->motion[1]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     func_80107CA4_mgresultbattle();
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
@@ -359,15 +359,15 @@ void func_80107BDC_mgresultbattle(f32 rotZ) {
 void func_80107C44_mgresultbattle(void) {
     omObjData *obj = D_80108F90_mgresultbattle.obj;
 
-    func_8001C258_main(obj->model[1], 4, 0);
-    func_8001C258_main(obj->model[2], 4, 0);
-    func_8001C258_main(obj->model[3], 4, 0);
+    Hu3DModelAttrChange(obj->model[1], 4, 0);
+    Hu3DModelAttrChange(obj->model[2], 4, 0);
+    Hu3DModelAttrChange(obj->model[3], 4, 0);
 }
 
 void func_80107CA4_mgresultbattle(void) {
     omObjData *obj = D_80108F90_mgresultbattle.obj;
 
-    func_8001C258_main(obj->model[1], 4, 4);
-    func_8001C258_main(obj->model[2], 4, 4);
-    func_8001C258_main(obj->model[3], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
+    Hu3DModelAttrChange(obj->model[3], 4, 4);
 }

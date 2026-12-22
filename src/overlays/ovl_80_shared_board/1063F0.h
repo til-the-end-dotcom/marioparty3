@@ -6,7 +6,7 @@
 
 void MBScissorFullSet(void);
 void MBScissorClosedSet(void);
-Process *func_800F292C_shared_board(void);
-Process *func_800F29EC_shared_board(void);
+Process *MBScissorWipeOut(void);
+Process *MBScissorWipeIn(void);
 
 #endif //_ovl_80_1063F0

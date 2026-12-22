@@ -10,34 +10,34 @@
 //very closely resembles UnkBoard5, but member at offset 0x08 must be s16 here instead of s32?
 //this needs to be removed, already exist in 106640.h
 
-// void func_80055484_main(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
+// void HuSprColorAlphaSet(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
 // u16 MBCameraPos3DSet(Vec *arg0);
 // Process *MBPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
-// void func_800035E8_main(s16);
-// void func_800DB56C_shared_board(void);
+// void HuSndMusStop(s16);
+// void MBDiceValInit(void);
 // void MBMgCallHisInit(void);
 // void func_800F2484_shared_board(s32);
-// void func_8004A950_main(void);
+// void HuAudSeqStop(void);
 // void MBNextPlayerTurn(void);
 // s32 MBLast5Check(void);
 // s16 MBMasuKakusiBlockGet(u8);
 // void MBDlgWinExecYAny(s16 arg0, s32 arg1, s16 arg2);
 // extern s16 D_800D4080_main;
 // s16 MBRandCheck100(s8 arg0);
-// void func_800500E0_main(s32);
-// s16 func_8005E0C0_main(s16);
-// void func_800600C0_main(s16, s32);
-// s32 func_80061188_main(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5);
-// void func_80061A5C_main(s16, s16);
-// void func_800DBFBC_shared_board(s32);
-// s32 func_800DCD9C_shared_board(s32);
-// Process *func_800DD6C4_shared_board(s32);
-// Process *func_800DDDD4_shared_board(s32);
-// Process *func_800DE414_shared_board(s32, s32);
-// Process *func_800DE7E4_shared_board(s32);
-// u8 func_800DE84C_shared_board(void);
-// void func_800DE858_shared_board(void);
-// void func_800DE868_shared_board(void);
+// void SLSaveBoard(s32);
+// s16 HuWinStatGet(s16);
+// void HuWinInputLockSet(s16, s32);
+// s32 HuWinPortraitCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5);
+// void HuWinPortraitClose(s16, s16);
+// void MBDiceNumberDec(s32);
+// s32 MBDiceValGet(s32);
+// Process *MBDiceRollCreate(s32);
+// Process *MBKakusiStarCreate(s32);
+// Process *MBKakusiItemCreate(s32, s32);
+// Process *MBKakusiCoinCreate(s32);
+// u8 MBHitBlockWaitGet(void);
+// void MBHitBlockWaitSet(void);
+// void MBHitBlockWaitReset(void);
 // Process *MBMgCallCreate(void);
 // Process *MBMgCallBattleCreate(void);
 // Process *MBMgCallItemCreate(void);
@@ -49,7 +49,7 @@
 // void MBKSuitMasuPut(void);
 // s16 MBOvlReturnCheck(void);
 // void MBDiceBlockDispOff(s32);
-// void func_800EB97C_shared_board(s16);
+// void MBMasuPopStart(s16);
 // void MBCameraZoomSet(f32);
 // Process *MBCameraZoomMotStart(f32);
 // s32 MBMasuEventCall(s16 arg0, s16 arg1);
@@ -58,14 +58,14 @@
 // void MBMasuDispOn(void);
 // void MBPlayerForwardSet(short);
 // void MBPlayerMasuColorSet(s16 playerNo, s16 spaceType);
-// Process* func_800ED1E4_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3);
+// Process* MBVecSpinCreate(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3);
 // void MBPlayerPosMoveSet(s16 playerNo, s32 interpolationTime);
-// Process *func_800EDB98_shared_board(Object *, f32, f32);
-// void func_800EE688_shared_board(Object *, f32, f32);
+// Process *MBModelFloatCreate(Object *, f32, f32);
+// void MBModelJumpSet(Object *, f32, f32);
 // void MBPlayerMotionWait(s32);
-// void func_800F2388_shared_board(s32 playerIndex, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
-// Process *func_800F292C_shared_board(void);
-// Process *func_800F29EC_shared_board(void);
+// void MBPlayerMotionShiftSet(s32 playerIndex, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
+// Process *MBScissorWipeOut(void);
+// Process *MBScissorWipeIn(void);
 // s32 MBStatusColorGet(s32);
 // void func_800F70F8_shared_board(void);
 // void func_800F7108_shared_board(void);
@@ -91,26 +91,26 @@
 // void sMBBattlePrizeExec(void);
 // void sMBCoinPrizeExec(void);
 // void MBHelpBoardCreate(void);
-// void func_800FF794_shared_board(s32, s32, s32, s32);
-// void func_800FF840_shared_board(Vec *);
-// void func_8004A670_main(s32);
+// void MBExitOvlDataSet(s32, s32, s32, s32);
+// void MBCameraViewSnap(Vec *);
+// void HuAudSeqVolFadeOut(s32);
 // Process *MBMgCallDuelCreate(s32, s32);
 // void func_800E2260_shared_board(s32, char *);
-// Unk3 *func_800E210C_shared_board(s16 arg0, s16 arg1, u8 arg2);
+// Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
 // void MBExitOvlSet(s32 arg0, s16 arg1, s16 arg2);
 // void MBExit(void);
-// void func_800E6FBC_shared_board(void);
+// void MBBackDecodeFast(void);
 // void MBBackDecodeStart(void);
 // void MBBackDecodeStop(void);
-// void func_800E9730_shared_board(f32);
+// void MBCameraScrollDivSet(f32);
 // f32 MBCameraScrollDivGet(void);
 // void MBCameraSpeedSet(f32);
 // f32 MBCameraSpeedGet(void);
-// void func_800DE874_shared_board(s32);
+// void MBDiceSoundStop(s32);
 // s32 MBComItemDecide(void);
 // void MBPauseCreate(s32);
 // void ResetVibrator(s16);
-// void func_800DE8D8_shared_board(s32);
+// void MBDiceSoundResume(s32);
 // void MBItemSelExec(s32, s32);
 // void MBItemViewExec(s32);
 // void MBMasuSprDispOn(void);               /* extern */
@@ -121,8 +121,8 @@
 // void MBModelMotionWait(Object* arg0);
 // void MBStatusItemSprKill(s32 playerIndex);
 // void MBCamera3Dto2D(Vec*, f32*);
-// UnkBoard8* func_800F2C48_shared_board(s16 arg0, s16 arg1);
-// void func_800F2CA4_shared_board(UnkBoard8*);
+// UnkBoard8* MBSprSetCreate(s16 arg0, s16 arg1);
+// void MBSprSetKill(UnkBoard8*);
 // void MBStatusItemDispSetAll(s32);
 // void MBStatusShrink(s32);
 // void MBStatusGrow(s32);
@@ -141,21 +141,21 @@
 // void MBBackClose(void); 
 // void MBBackKill(void); 
 // void MBBoardSprKillAll(void);
-// void func_800EA694_shared_board(void);
-// void func_800EB09C_shared_board(void);
+// void MBMasuClose(void);
+// void MBMasuKill(void);
 // void func_800F27C4_shared_board(void);
-// void func_800F2A34_shared_board(void);
-// void func_800F4730_shared_board(void);
-// void func_800FC8A4_shared_board(void);
-// void func_80012640_main(s16, Gfx**);
-// void func_800127C4_main(s16, Gfx**);
-// void func_80017C10_main(Mtx*, f32, f32, f32);
-// void func_80017CD0_main(Mtx*, f32, f32, f32);
-// void func_800185A4_main(Mtx*, f32);
-// u16 func_8004D6AC_main(s32, s32, s32);
-// void func_8004D6E8_main(s16);
-// void func_800898F0_main(Mtx*, Mtx*);
-// void func_80089980_main(Mtx*, Mtx*);
+// void MBSprSetCloseAll(void);
+// void MBStatusClose(void);
+// void MBHelpBoardKill(void);
+// void Hu3DCamDisplayListSet(s16, Gfx**);
+// void Hu3DCamScissorApply(s16, Gfx**);
+// void Hu3DMtxTransApply(Mtx*, f32, f32, f32);
+// void Hu3DMtxScaleApply(Mtx*, f32, f32, f32);
+// void Hu3DMtxRotYApply(Mtx*, f32);
+// u16 HuProfGfxSampleStart(s32, s32, s32);
+// void HuProfGfxSampleEnd(s16);
+// void HuMtxF2L(Mtx*, Mtx*);
+// void HuMtxL2F(Mtx*, Mtx*);
 // void MBCameraPos3DGet(Vec2f*);
 // s16 MBMasuBlockGet(u16, u8);
 // void sMBDebugPrint(u16 arg0, u16 arg1, char* arg2, u8 arg3, u8 arg4);
@@ -192,10 +192,10 @@
 // void MBStatusComSprCreate(s32);
 // void sMBCoinTakeMain(omObjData*);
 // s32 MBPlayerComCheck(s16);
-// s16 func_800DC128_shared_board(s32 arg0);
-// void func_800DCA64_shared_board(s32);
+// s16 MBDiceBlockCreate(s32 arg0);
+// void MBDiceBlockKill(s32);
 // void MBStatusItemScaleSet(s32, s32, f32, f32);
-// s32 func_800DEB2C_shared_board(s32);
+// s32 MBDiceTypeGet(s32);
 // void MBDiceNumSet(s32, s32);
 // void sMBItemMasuItemGive(s32 arg0);
 // s16 MBMasuLinkMasuIdGet(u16 arg0, u16 arg1);
@@ -209,8 +209,8 @@
 // void sMBItemMasuItemGive(s32);
 // void sMBItemMasuRarePick(void);
 // void MBCoinChangeCreate(s32 player, s32 coins);
-// void func_800DB884_shared_board(s32);
-// s32 func_800DBEC0_shared_board(s32);
+// void MBDiceNumberDisp(s32);
+// s32 MBDiceNumberKill(s32);
 // void MBCoinChangeStatusCreate(s32, s32);
 // void MBItemKSuitEnd(void);
 // void MBDlgWinClose(void);
@@ -222,32 +222,32 @@
 // void MBDlgWinKill(void);
 // void MBGuideFaceSet(Object*, s32);
 // void MBVecForwardSet(Vec*);
-// Process* func_800ED128_shared_board(Vec*, Vec*, Vec*, s32);
+// Process* MBVecTurnCreate(Vec*, Vec*, Vec*, s32);
 // void MBCoinTakeCreate(s32, s32);
 // void sMBBackLzDecode(u8* input, u8* output, s32 compressedSize);
 // s32 BoardGetTurnTier(s32);
-// void func_800F5E24_shared_board(s32);
-// void func_800D95C4_shared_board(f32);
-// void func_800EA60C_shared_board(void);
+// void MBStatusDuelRivalSet(s32);
+// void MBModelShadowHeightSet(f32);
+// void MBMasuInit(void);
 // s32 MBMasuCreate(s32, s32);
-// void func_800F453C_shared_board(void);
+// void MBStatusInit(void);
 // void MBStatusPosSet(s32, s16, s16);
 // void MBBackKill(void);
 // void MBBackClose(void);
 // void MBHelpWinKill(Unk3*);
 // void MBWinOpen(s32);
 // void MBWinInsertOpen(s32 arg0, char* arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5);
-// void func_800EC3C0_shared_board(s32);
-// void func_800EC3E4_shared_board(void);
-// u32 func_800EE884_shared_board(Object* arg0, s16 arg1, s16 arg2);
+// void MBWinWaitForPlayer(s32);
+// void MBWinCloseKill(void);
+// u32 MBMotionEndShiftSet(Object* arg0, s16 arg1, s16 arg2);
 // void MBBackLoad(s32);
-// void func_800E9344_shared_board(f32, f32);
-// void func_800E6630_shared_board(u32);
+// void MBCameraNearFarSet(f32, f32);
+// void MBBackDataInit(u32);
 // void MBMapFullInit(s32);
 // void MBModelInit(void);
 // void MBModelDispOn(Object*);
 // void MBModelDispOff(Object*);
-// void func_800DB5DC_shared_board(void);
+// void MBDiceInit(void);
 // void MBMgCallInit(void);
 // void MBCoinChangeInit(void);
 // void MBTelopInit(void);
@@ -256,9 +256,9 @@
 // void MBBoardSprInit(void);
 // void MBDlgWinFlagInit(void);
 // void MBPlayerModelDefaultCreate(s16);
-// void func_800F26E8_shared_board(void);
+// void MBPlayerModelInit(void);
 // void MBScissorFullSet(void);
-// void func_800F2A20_shared_board(void);
+// void MBSprSetInit(void);
 // void sMBPlayerVoiceProc(void);
 // void MBStatusItemTPLvlSet(s32 arg0, s32 arg1, s16 arg2);
 // void MBStatusShrink(s32 arg0);
@@ -278,12 +278,12 @@
 // void func_800ECF9C_shared_board(s16);
 // void MBSaveInit(void);
 // void MBWinComWaitSet(s32);
-// s32 func_800EDC40_shared_board(void);
+// s32 MBWinComWaitGet(void);
 // void MBDlgWinExecY(s16, s32, s32);
 // void MBWinInputWait(s32, s32);
 // void MBWinAnyInputWait(s32);
 // void MBWinInputTextWait(s32 arg0, s32 arg1);
-// void func_800EE2C0_shared_board(s32);
+// void MBWinAnyInputTextWait(s32);
 // void MBPlayerMotionSet(s32 playerIndex, s16 arg1, u16 arg2);
 // void MBStatusItemOfsApply(s32, s32, f32, f32);
 // Process* MB1Ev_ItemMoveCreate(s32, s16, s16, s16, s16, s16);
@@ -294,17 +294,17 @@
 // void MBItemScaleEffCreate(void);
 // void MBItemDescExec(s32);
 // s32 MBStatusItemDispGet(s32);
-// void func_800F6848_shared_board(s32, s32, f32*, f32*);
+// void MBStatusItemSprPosGet(s32, s32, f32*, f32*);
 // void MBStatusItemPriSet(s32, s32, u16);
 // void MBMapScrollExec(s32);
 // void sMBCoinChangeMain(omObjData* arg0);
 // f32 MBBackMdlScaleGet(void);
 // void MBModelAttrSetDispOn(Object*);
 // void MBMasuBlockTblExtSet(s16*);
-// s32 func_800037C4_main(s16);                        /* extern */
+// s32 HuSndMusVolGet(s16);                        /* extern */
 // void MBMusicFadeUp(void);               /* extern */
-// void func_800E6FBC_shared_board(void);               /* extern */
-// void func_800E9730_shared_board(f32);              /* extern */
+// void MBBackDecodeFast(void);               /* extern */
+// void MBCameraScrollDivSet(f32);              /* extern */
 // void MBCameraSpeedSet(f32);              /* extern */
 // void MBPlayerPosMasuSet(s16, s16);      /* extern */
 // void MBScissorClosedSet(void);              /* extern */
@@ -314,8 +314,8 @@
 // void func_800FF0F8_shared_board(void);           /* extern */
 // void sMBPadProc(void);           /* extern */
 // void MBGuidePosSet(UnkMBGuideData*, s16, s16);
-// Unk3 *func_800E210C_shared_board(s16 arg0, s16 arg1, u8 arg2);
-// void func_800ECC54_shared_board(Object* arg0);
+// Unk3 *MBHelpWinCreate(s16 arg0, s16 arg1, u8 arg2);
+// void MBModelCameraFace(Object* arg0);
 // void MBVecDirGet(Vec*, Vec*, Vec*);
 // GW_PLAYER* MBPlayerGet(s32 playerIndex);
 // void MBPlayerCoinAdd(s32 arg0, s32 arg1);
@@ -323,10 +323,10 @@
 // void MBItemRemoveEmpty(s32 arg0);
 // void MBMasuTypeSet(s16, s32);
 // SpaceData* MBMasuGet(s16 arg0);
-// void func_800FFF44_shared_board(void);
-// void func_800E6FCC_shared_board(void);
+// void MBPlayerMapModelSet(void);
+// void MBBackDecodeSlow(void);
 // s32 MBCameraStopCheck(void);
-// void func_80100130_shared_board(void);
+// void MBPlayerMapModelReset(void);
 // UnkMBGuideData* MBGuideCreate(u32* arg0, s32 arg1);
 // void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3);
 // void MBGuideKill(UnkMBGuideData* arg0);

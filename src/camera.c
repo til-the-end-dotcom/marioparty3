@@ -15,7 +15,7 @@ typedef struct Vec2f {
 // EXTERN
 f32 cosdf(f32);
 f32 sindf(f32);
-void func_8008A0D0_main(Mtx *);
+void HuMtxIdent(Mtx *);
 
 extern HuCamera *gCameraList;
 extern Vec D_800A0554_main;
@@ -51,8 +51,8 @@ void Hu3DCamInit(u32 mode) {
         gCameraList[cam].unkA8 = NULL;
         gCameraList[cam].unkAC = NULL;
         for (buf = 0; buf < D_800D1FF0_main; buf++) {
-            func_8008A0D0_main(&gCameraList[cam].mtxs[buf].perspMtx);
-            func_8008A0D0_main(&gCameraList[cam].mtxs[buf].lookAtMtx);
+            HuMtxIdent(&gCameraList[cam].mtxs[buf].perspMtx);
+            HuMtxIdent(&gCameraList[cam].mtxs[buf].lookAtMtx);
         }
     }
     D_800D10F4_main = gCameraList;
@@ -60,7 +60,7 @@ void Hu3DCamInit(u32 mode) {
 }
 
 // Use the matrix set of the current frame buffer.
-void func_800123F4_main(void) {
+void Hu3DCamBufSync(void) {
     D_800D418E_main = D_800D2008_main;
 }
 
@@ -110,7 +110,7 @@ void Hu3DCamUpdateMtx(s16 camIndex) {
 }
 
 // Load a camera's viewport and matrices into the display list.
-void func_80012640_main(s16 camIndex, Gfx **dispList) {
+void Hu3DCamDisplayListSet(s16 camIndex, Gfx **dispList) {
     HuCamMtxs *camMtx;
     HuCamera *camera;
 
@@ -130,25 +130,25 @@ void func_80012640_main(s16 camIndex, Gfx **dispList) {
 }
 
 // Load a camera's scissor box into the display list.
-void func_800127C4_main(s16 camIndex, Gfx **dispList) {
+void Hu3DCamScissorApply(s16 camIndex, Gfx **dispList) {
     HuCamera *camera = &gCameraList[camIndex];
     gDPSetScissor((*dispList)++, G_SC_NON_INTERLACE, camera->screenLeft, camera->screenTop, camera->screenRight, camera->screenBottom);
 }
 
 // Store a callback, taking a model, and its argument in the camera.
-void func_80012888_main(s16 camIndex, void (*func)(void *, struct HmfModel *), void *data) {
+void Hu3DCamModelHookSet(s16 camIndex, void (*func)(void *, struct HmfModel *), void *data) {
     HuCamera *camera = &gCameraList[camIndex];
     camera->unkA0 = func;
     camera->unkA4 = data;
 }
 
 // Store a callback in the camera's unkA8 slot.
-void func_800128BC_main(s16 camIndex, void (*func)(s32)) {
+void Hu3DCamHookA8Set(s16 camIndex, void (*func)(s32)) {
     gCameraList[camIndex].unkA8 = func;
 }
 
 // Store a callback in the camera's unkAC slot.
-void func_800128EC_main(s16 camIndex, void (*func)(s32)) {
+void Hu3DCamHookACSet(s16 camIndex, void (*func)(s32)) {
     gCameraList[camIndex].unkAC = func;
 }
 
@@ -164,7 +164,7 @@ void Hu3DCam3DToScreen(s16 camIndex, Vec *worldPos, Vec2f *outPos) {
     HuMtx4F viewMtx;
 
     camera = &gCameraList[camIndex];
-    guLookAtF(
+    HuMtxLookAtF(
         viewMtx,
         camera->pos.x,
         camera->pos.y,
@@ -192,7 +192,7 @@ void Hu3DCam3DToScreen(s16 camIndex, Vec *worldPos, Vec2f *outPos) {
 }
 
 // Like Hu3DCam3DToScreen, but for the camera's own viewport size and position.
-void func_80012B14_main(s16 camIndex, Vec *worldPos, Vec *outPos) {
+void Hu3DCam3DToViewport(s16 camIndex, Vec *worldPos, Vec *outPos) {
     f32 x;
     f32 y;
     f32 z;
@@ -205,7 +205,7 @@ void func_80012B14_main(s16 camIndex, Vec *worldPos, Vec *outPos) {
     f32 halfH;
 
     camera = &gCameraList[camIndex];
-    guLookAtF(
+    HuMtxLookAtF(
         viewMtx,
         camera->pos.x,
         camera->pos.y,
@@ -235,7 +235,7 @@ void func_80012B14_main(s16 camIndex, Vec *worldPos, Vec *outPos) {
 }
 
 // Screen point to x and y in camera space at distance dist in front of the camera.
-void func_80012D0C_main(s16 camIndex, f32 dist, Vec2f *screen, Vec2f *out) {
+void Hu3DCamScreenTo3D(s16 camIndex, f32 dist, Vec2f *screen, Vec2f *out) {
     HuCamera *camera;
     HuMtx4F viewMtx;
     f32 x;
@@ -244,7 +244,7 @@ void func_80012D0C_main(s16 camIndex, f32 dist, Vec2f *screen, Vec2f *out) {
     f32 sy;
 
     camera = &gCameraList[camIndex];
-    guLookAtF(
+    HuMtxLookAtF(
         viewMtx,
         camera->pos.x,
         camera->pos.y,
@@ -272,7 +272,7 @@ typedef struct UnkCamObj {
 
 // If the camera follows a model, take position and target from that model's camera data, work out the
 // up vector and rebuild the matrices.
-void func_80012E54_main(s16 cam) {
+void Hu3DCamMotionApply(s16 cam) {
     HuCamera *camera;
     HmfData *hmf;
     UnkCamObj *obj;
@@ -317,11 +317,11 @@ void func_80012E54_main(s16 cam) {
 
 
 // Make a camera follow the camera inside a model.
-void func_80013320_main(s16 model, s16 cam) {
+void Hu3DCamAttach(s16 model, s16 cam) {
     gCameraList[cam].unk4 = model;
 }
 
 // Stop a camera following a model.
-void func_80013350_main(s16 cam) {
+void Hu3DCamDetach(s16 cam) {
     gCameraList[cam].unk4 = -1;
 }

@@ -243,24 +243,24 @@ void theBeatGoesOn_FlowDataInit(BeatGoesOnFlowData *player) {
 
 // The opening camera, on the drummer.
 void theBeatGoesOn_CameraSet(void) {
-    f32 temp_f20;
-    s16 temp_v0;
-    u8 temp_s1;
+    f32 zero;
+    s16 cameraNo;
+    u8 viewNo;
 
     Center.x = 0.0f;
     Center.y = 110.0f;
     Center.z = 140.0f;
     CRot.x = -40.0f;
-    temp_f20 = Center.x;
-    CRot.z = temp_f20;
-    CRot.y = temp_f20;
+    zero = Center.x;
+    CRot.z = zero;
+    CRot.y = zero;
     CZoom = 1060.0f;
     omCameraInit(1U);
-    temp_v0 = omCameraViewAdd();
-    temp_s1 = temp_v0 & 0xFF;
-    ScissorSet(temp_s1, temp_f20, temp_f20, 320.0f, 240.0f);
-    ViewportSet(temp_s1, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
-    Hu3DCamSetPerspective(temp_v0, 30.0f, 80.0f, 8000.0f);
+    cameraNo = omCameraViewAdd();
+    viewNo = cameraNo & 0xFF;
+    ScissorSet(viewNo, zero, zero, 320.0f, 240.0f);
+    ViewportSet(viewNo, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
+    Hu3DCamSetPerspective(cameraNo, 30.0f, 80.0f, 8000.0f);
 }
 
 // Move the camera out to the wide view.

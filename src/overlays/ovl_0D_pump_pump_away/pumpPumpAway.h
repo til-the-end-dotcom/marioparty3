@@ -6,11 +6,12 @@
 
 // Pump, Pump and Away (overlay pump_pump_away).
 //
-// Two teams of two. For 10 seconds each player works a pump by pressing A and B in turn; each
-// stroke adds to the team's fuel. When the two totals are equal and not zero, one team picked at
-// random gets 40 more; a difference of more than 40 is cut down to 40. Then both rockets fly.
-// The team whose rocket climbs higher wins and each of its players gets 10 coins; equal heights
-// are a draw. The best height is kept as the minigame record.
+// Two teams of two. For 10 seconds each player works a pump by pressing A and B (or Z) in turn;
+// each stroke adds to the team's fuel, and a full stroke adds far more than a short one. When the
+// two totals are equal and not zero, one team picked at random gets 40 more. When they differ by
+// less than 40, the team ahead is raised to 40 more than the other. Then both rockets fly. The
+// team whose rocket climbs higher wins and each of its players gets 10 coins; equal heights, as
+// when neither team has any fuel, are a draw. The best height is kept as the minigame record.
 //
 // pumpPumpAway_State: 0 "start" message, 1 wait for it, 2 pumping, 3 count the fuel, 4 flight,
 // 5 one rocket is coming down, 6 fade to the landing, 7 landing, 8 "finish" message, 9 record

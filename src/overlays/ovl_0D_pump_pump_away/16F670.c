@@ -3400,7 +3400,7 @@ void pumpPumpAway_MainLaunch(omObjData *obj) {
     }
 }
 
-// Add up each team's fuel and even out ties and large gaps.
+// Add up each team's fuel, break a tie at random and make sure the gap is at least 40.
 void pumpPumpAway_TeamFuelSet(void) {
     PumpPumpAwayRocket *first;
     PumpPumpAwayRocket *second;

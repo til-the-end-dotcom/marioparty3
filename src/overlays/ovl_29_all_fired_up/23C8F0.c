@@ -1,11 +1,12 @@
 #include "common.h"
+#include "allFiredUp.h"
 
 extern f32 D_800EB76C_minigame;
-extern s8 D_801099C8_all_fired_up;
-extern f32 D_801099CC_all_fired_up;
-extern s8 D_80109C54_all_fired_up;
-extern s16 D_80109C56_all_fired_up;
-extern s8 D_80109C59_all_fired_up;
+extern s8 allFiredUp_Phase;
+extern f32 allFiredUp_RingRadius;
+extern s8 allFiredUp_Formation;
+extern s16 allFiredUp_PhaseTimer;
+extern s8 allFiredUp_ReverseF;
 
 typedef struct AllFiredUpData {
     /* 0x00 */ char unk00[0x3C];
@@ -17,12 +18,12 @@ void MgPlayerMotionUpdate(omObjData *);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
 typedef struct AllFiredUpWork {
-    /* 0x00 */ s8 count;
+    /* 0x00 */ s8 index;
     /* 0x01 */ char unk01[0x1F];
     /* 0x20 */ Vec pos;
 } AllFiredUpWork;
-extern s8 D_801099C9_all_fired_up;
-extern omObjData *D_80109B00_all_fired_up[];
+extern s8 allFiredUp_FireballCount;
+extern omObjData *allFiredUp_Fireballs[];
 
 typedef struct MinigameSetupInfo {
     /* 0x00 */ u8 unk_00;
@@ -49,10 +50,10 @@ typedef struct AllFiredUpPlayerData {
     /* 0x3C */ char unk3C[0x1D];
     /* 0x59 */ s8 player;
 } AllFiredUpPlayerData;
-extern s16 D_801099C0_all_fired_up[];
+extern s16 allFiredUp_KnockOutTime[];
 extern omObjData *D_800EC598_minigame[];
 
-extern s8 D_80109C54_all_fired_up;
+extern s8 allFiredUp_Formation;
 
 typedef struct AllFiredUpFacing {
     /* 0x00 */ char unk00[0xC];
@@ -62,65 +63,66 @@ typedef struct AllFiredUpPlayerView {
     /* 0x000 */ char unk00[0x158];
     /* 0x158 */ AllFiredUpFacing *facing;
 } AllFiredUpPlayerView;
-extern s8 D_80109C59_all_fired_up;
+extern s8 allFiredUp_ReverseF;
 
 typedef struct AllFiredUpFlame {
-    /* 0x00 */ s8 count;
-    /* 0x04 */ f32 speed;
-    /* 0x08 */ f32 scale;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x00 */ s8 index;
+    /* 0x04 */ f32 fallSpeed;
+    /* 0x08 */ f32 shadowScale;
+    /* 0x0C */ f32 angle;
+    /* 0x10 */ f32 archAngle;
+    /* 0x14 */ f32 radius;
+    /* 0x18 */ f32 speedRate;
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ char unk1E[0x1A];
     /* 0x38 */ u8 landed;
 } AllFiredUpFlame; // sizeof 0x3C
 
-void func_801067CC_all_fired_up(omObjData *);
-void func_801068F8_all_fired_up(void);
-void func_80106CDC_all_fired_up(omObjData *);
-void func_80106F04_all_fired_up(omObjData *);
-void func_80107440_all_fired_up(omObjData *);
-void func_80107578_all_fired_up(omObjData *);
-void func_80107BD4_all_fired_up(omObjData *);
+void allFiredUp_FireballDrop(omObjData *);
+void allFiredUp_PhaseUpdate(void);
+void allFiredUp_FireballWander(omObjData *);
+void allFiredUp_FireballGather(omObjData *);
+void allFiredUp_FireballSpread(omObjData *);
+void allFiredUp_FireballFormationMove(omObjData *);
+void allFiredUp_FireballHitCheck(omObjData *);
 u8 MgFlowStateGet(void);
 
-void func_80106584_all_fired_up(omObjData *);
-extern s32 D_80109AC0_all_fired_up;
+void allFiredUp_FireballUpdate(omObjData *);
+extern s32 allFiredUp_FireballNo;
 
-void func_80106B7C_all_fired_up(void);
-void func_80106C68_all_fired_up(void);
-void func_80106FAC_all_fired_up(void);
-extern s8 D_801099D0_all_fired_up;
-extern s8 D_801099D4_all_fired_up[][6];
-extern s8 D_80109AC4_all_fired_up;
-extern s8 D_80109C58_all_fired_up;
+void allFiredUp_FireballAdd(void);
+void allFiredUp_FireballPosSave(void);
+void allFiredUp_FormationSet(void);
+extern s8 allFiredUp_RingFullF;
+extern s8 allFiredUp_FormationOrders[][6];
+extern s8 allFiredUp_FormationStep;
+extern s8 allFiredUp_FormationOrderNo;
 
 void Hu3DGridHitListInit(void *, s32);
 void MgStageObjSet(u16);
 void func_800E1804_minigame(void);
 void MgFlowInit(void *);
-void func_80105C54_all_fired_up(MinigameSetupInfo *);
-void func_80105CE8_all_fired_up(void);
-void func_80105E1C_all_fired_up(void);
-void func_80105F5C_all_fired_up(void);
-void func_80106348_all_fired_up(omObjData *);
-void func_80107DA4_all_fired_up(omObjData *);
-void func_801097B0_all_fired_up(omObjData *);
+void allFiredUp_FlowDataInit(MinigameSetupInfo *);
+void allFiredUp_CameraSet(void);
+void allFiredUp_GameUpdate(void);
+void allFiredUp_FireballStartsSet(void);
+void allFiredUp_FireballInit(omObjData *);
+void allFiredUp_PlayerInit(omObjData *);
+void allFiredUp_StageCreate(omObjData *);
 extern u16 D_800EBE28_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern s16 D_800EC1B8_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 extern u16 D_800EC280_minigame;
-extern MinigameSetupInfo D_80109AC8_all_fired_up;
-extern s16 D_80109AF2_all_fired_up[];
-extern u8 D_80109AF0_all_fired_up;
-extern s8 D_80109C58_all_fired_up;
+extern MinigameSetupInfo allFiredUp_FlowData;
+extern s16 allFiredUp_HitFxModels[];
+extern u8 allFiredUp_StartOrderNo;
+extern s8 allFiredUp_FormationOrderNo;
 
 #define AFU_ABS(x) ((0.0f < (x)) ? (x) : 0.0f - (x))
 
-void func_801059A0_all_fired_up(void) {
+// Entry point: set up the stage, four players and 21 fireballs.
+void allFiredUp_OvlEntry(void) {
     omObjData *obj;
     s32 i;
 
@@ -134,56 +136,58 @@ void func_801059A0_all_fired_up(void) {
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
     func_800E1804_minigame();
-    func_80105CE8_all_fired_up();
-    func_80105C54_all_fired_up(&D_80109AC8_all_fired_up);
-    MgFlowInit(&D_80109AC8_all_fired_up);
+    allFiredUp_CameraSet();
+    allFiredUp_FlowDataInit(&allFiredUp_FlowData);
+    MgFlowInit(&allFiredUp_FlowData);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
-    omSetStatBit(omAddObj(0, 0, 0, -1, (void (*)(omObjData *))func_80105E1C_all_fired_up), 0xA0);
+    omSetStatBit(omAddObj(0, 0, 0, -1, (void (*)(omObjData *))allFiredUp_GameUpdate), 0xA0);
     MgStageObjSet(D_800EBE28_minigame);
-    omSetStatBit(D_800EC1C0_minigame[D_800EBE28_minigame++] = omAddObj(0, 1, 0, -1, func_801097B0_all_fired_up), 0xA0);
-    D_80109AF0_all_fired_up = ((u8)rand8() * 24) >> 8;
+    omSetStatBit(D_800EC1C0_minigame[D_800EBE28_minigame++] = omAddObj(0, 1, 0, -1, allFiredUp_StageCreate), 0xA0);
+    allFiredUp_StartOrderNo = ((u8)rand8() * 24) >> 8;
     for (; i < 4; i++) {
-        obj = omAddObj(1, 2, 60, -1, func_80107DA4_all_fired_up);
+        obj = omAddObj(1, 2, 60, -1, allFiredUp_PlayerInit);
         D_800EC598_minigame[D_800EC280_minigame++] = obj;
     }
     for (i = 0; i < 4; i++) {
-        D_80109AF2_all_fired_up[i] = ModelRead3(0x4A0003, 0x819);
-        Hu3DModelAttrChange(D_80109AF2_all_fired_up[i], 4, 4);
+        allFiredUp_HitFxModels[i] = ModelRead3(0x4A0003, 0x819);
+        Hu3DModelAttrChange(allFiredUp_HitFxModels[i], 4, 4);
     }
     i = 0;
-    func_80105F5C_all_fired_up();
-    D_80109C58_all_fired_up = ((u8)rand8() * 6) >> 8;
+    allFiredUp_FireballStartsSet();
+    allFiredUp_FormationOrderNo = ((u8)rand8() * 6) >> 8;
     for (; i < 21; i++) {
-        D_80109B00_all_fired_up[i] = omAddObj(1, 2, 0, -1, func_80106348_all_fired_up);
+        allFiredUp_Fireballs[i] = omAddObj(1, 2, 0, -1, allFiredUp_FireballInit);
     }
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     WipeCreateIn(0xFF, 16);
 }
 
-void func_80105C54_all_fired_up(MinigameSetupInfo *info) {
+// Fill the game flow data: type 0, a clock counting down 30 seconds.
+void allFiredUp_FlowDataInit(MinigameSetupInfo *info) {
     s32 i;
 
     D_800EB932_minigame = 15;
-    info->unk_00 = 0;
+    info->unk_00 = 0; // type: which start and finish messages
     info->unk_01 = 5;
-    info->unk_02 = 1;
-    info->unk_03 = 2;
+    info->unk_02 = 1; // timerMode: counts down
+    info->unk_03 = 2; // timeDisplay: seconds
     info->unk_04 = 0;
     info->unk_05 = 0;
-    info->unk_06 = 9;
-    info->unk_1C = 90;
-    info->unk_1E = 1800;
-    info->unk_20 = -1;
-    info->unk_22 = 75;
-    info->unk_24 = 150;
+    info->unk_06 = 9; // resultType
+    info->unk_1C = 90; // openDelay
+    info->unk_1E = 1800; // timer
+    info->unk_20 = -1; // timeLimit: off
+    info->unk_22 = 75; // finishDelay
+    info->unk_24 = 150; // closeDelay
     for (i = 0; i < 4; i++) {
         info->unk_08[i] = 0;
         info->unk_18[i] = 0xFF;
     }
 }
 
-void func_80105CE8_all_fired_up(void) {
+// Look down on the arena from above.
+void allFiredUp_CameraSet(void) {
     f32 temp_f20;
     s16 temp_v0;
     u8 temp_s1;
@@ -204,8 +208,8 @@ void func_80105CE8_all_fired_up(void) {
     Hu3DCamSetPerspective(temp_v0, 30.0f, 80.0f, 8000.0f);
 }
 
-extern s32 D_801099F8_all_fired_up;
-extern s8 D_801099FC_all_fired_up;
+extern s32 allFiredUp_ExitTimer;
+extern s8 allFiredUp_QuitF;
 extern s16 D_800EB930_minigame;
 extern u8 D_800D6A90_main;
 extern u16 D_800A1906_main;
@@ -214,9 +218,10 @@ void func_800E1840_minigame(void);
 void MgFlowStateSet(s32);
 u8 MgFlowUpdate(void);
 
-void func_80105E1C_all_fired_up(void) {
+// Handle quitting from the pause menu and leave the overlay when the game flow ends.
+void allFiredUp_GameUpdate(void) {
     if (omPauseChk() + D_800D6A90_main == 0) {
-        if (D_801099FC_all_fired_up == 0 && D_800D530C_main == 1) {
+        if (allFiredUp_QuitF == 0 && D_800D530C_main == 1) {
             HuAudFXStopAll();
             if (!(D_800A1906_main & 4)) {
                 HuAudSeqFadeOut(30);
@@ -224,7 +229,7 @@ void func_80105E1C_all_fired_up(void) {
                 HuAudSeqStop();
             }
             MgFlowStateSet(5);
-            D_801099FC_all_fired_up = 1;
+            allFiredUp_QuitF = 1;
         }
         func_800E1840_minigame();
         switch (MgFlowUpdate()) {
@@ -232,12 +237,12 @@ void func_80105E1C_all_fired_up(void) {
                 D_800EB930_minigame = 0x35;
                 break;
             case 5:
-                if (D_801099F8_all_fired_up == 0) {
+                if (allFiredUp_ExitTimer == 0) {
                     WipeCreateOut(0, 20);
                 } else if (WipeStatGet() == 0 && !(D_800A1906_main & 4)) {
                     omOvlReturnEx(1);
                 }
-                D_801099F8_all_fired_up++;
+                allFiredUp_ExitTimer++;
                 break;
             case 1:
                 break;
@@ -251,70 +256,72 @@ void func_80105E1C_all_fired_up(void) {
     }
 }
 
-extern Vec D_80109B58_all_fired_up[21];
+extern Vec allFiredUp_FireballStarts[21];
 
-void func_80105F5C_all_fired_up(void) {
+// Where the first 15 fireballs drop: the center and two rings, at random heights.
+void allFiredUp_FireballStartsSet(void) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
-        D_80109B58_all_fired_up[i].y = (u8)(rand8() % 200) * 3 + 1200.0f;
+        allFiredUp_FireballStarts[i].y = (u8)(rand8() % 200) * 3 + 1200.0f;
     }
-    D_80109B58_all_fired_up[0].x = D_80109B58_all_fired_up[0].z = 0.0f;
-    D_80109B58_all_fired_up[1].x = sindf(0.0f) * 80.0f;
-    D_80109B58_all_fired_up[1].z = cosdf(0.0f) * 80.0f;
-    D_80109B58_all_fired_up[2].x = sindf(60.0f) * 80.0f;
-    D_80109B58_all_fired_up[2].z = cosdf(60.0f) * 80.0f;
-    D_80109B58_all_fired_up[3].x = sindf(120.0f) * 80.0f;
-    D_80109B58_all_fired_up[3].z = cosdf(120.0f) * 80.0f;
-    D_80109B58_all_fired_up[4].x = sindf(180.0f) * 80.0f;
-    D_80109B58_all_fired_up[4].z = cosdf(180.0f) * 80.0f;
-    D_80109B58_all_fired_up[5].x = sindf(240.0f) * 80.0f;
-    D_80109B58_all_fired_up[5].z = cosdf(240.0f) * 80.0f;
-    D_80109B58_all_fired_up[6].x = sindf(300.0f) * 80.0f;
-    D_80109B58_all_fired_up[6].z = cosdf(300.0f) * 80.0f;
-    D_80109B58_all_fired_up[7].x = sindf(0.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[7].z = cosdf(0.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[8].x = sindf(45.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[8].z = cosdf(45.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[9].x = sindf(90.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[9].z = cosdf(90.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[10].x = sindf(135.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[10].z = cosdf(135.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[11].x = sindf(180.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[11].z = cosdf(180.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[12].x = sindf(225.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[12].z = cosdf(225.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[13].x = sindf(270.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[13].z = cosdf(270.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[14].x = sindf(315.0f) * 80.0f * 2.0f;
-    D_80109B58_all_fired_up[14].z = cosdf(315.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[0].x = allFiredUp_FireballStarts[0].z = 0.0f;
+    allFiredUp_FireballStarts[1].x = sindf(0.0f) * 80.0f;
+    allFiredUp_FireballStarts[1].z = cosdf(0.0f) * 80.0f;
+    allFiredUp_FireballStarts[2].x = sindf(60.0f) * 80.0f;
+    allFiredUp_FireballStarts[2].z = cosdf(60.0f) * 80.0f;
+    allFiredUp_FireballStarts[3].x = sindf(120.0f) * 80.0f;
+    allFiredUp_FireballStarts[3].z = cosdf(120.0f) * 80.0f;
+    allFiredUp_FireballStarts[4].x = sindf(180.0f) * 80.0f;
+    allFiredUp_FireballStarts[4].z = cosdf(180.0f) * 80.0f;
+    allFiredUp_FireballStarts[5].x = sindf(240.0f) * 80.0f;
+    allFiredUp_FireballStarts[5].z = cosdf(240.0f) * 80.0f;
+    allFiredUp_FireballStarts[6].x = sindf(300.0f) * 80.0f;
+    allFiredUp_FireballStarts[6].z = cosdf(300.0f) * 80.0f;
+    allFiredUp_FireballStarts[7].x = sindf(0.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[7].z = cosdf(0.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[8].x = sindf(45.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[8].z = cosdf(45.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[9].x = sindf(90.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[9].z = cosdf(90.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[10].x = sindf(135.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[10].z = cosdf(135.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[11].x = sindf(180.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[11].z = cosdf(180.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[12].x = sindf(225.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[12].z = cosdf(225.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[13].x = sindf(270.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[13].z = cosdf(270.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[14].x = sindf(315.0f) * 80.0f * 2.0f;
+    allFiredUp_FireballStarts[14].z = cosdf(315.0f) * 80.0f * 2.0f;
     for (i = 15; i < 21; i++) {
-        D_80109B58_all_fired_up[i].x = D_80109B58_all_fired_up[i].y = D_80109B58_all_fired_up[i].z = 0.0f;
+        allFiredUp_FireballStarts[i].x = allFiredUp_FireballStarts[i].y = allFiredUp_FireballStarts[i].z = 0.0f;
     }
 }
 
-void func_80106348_all_fired_up(omObjData *obj) {
+// Create a fireball and its shadow. Fireballs from the 16th on start hidden.
+void allFiredUp_FireballInit(omObjData *obj) {
     AllFiredUpFlame *work;
     s16 model;
 
-    obj->func = func_80106584_all_fired_up;
+    obj->func = allFiredUp_FireballUpdate;
     work = obj->data = HuMemAllocTag(sizeof(AllFiredUpFlame), 0x7918);
     memset(work, 0, sizeof(AllFiredUpFlame));
-    work->count = D_80109AC0_all_fired_up;
-    work->speed = 0.0f;
-    work->scale = 0.0f;
+    work->index = allFiredUp_FireballNo;
+    work->fallSpeed = 0.0f;
+    work->shadowScale = 0.0f;
     work->unk1C = 0;
-    work->unk0C = 0.0f;
-    work->unk14 = 0.0f;
-    work->unk10 = 0.0f;
-    work->unk18 = 1.0f;
+    work->angle = 0.0f;
+    work->radius = 0.0f;
+    work->archAngle = 0.0f;
+    work->speedRate = 1.0f;
     work->landed = 0;
-    obj->trans.x = D_80109B58_all_fired_up[work->count].x;
-    obj->trans.y = D_80109B58_all_fired_up[work->count].y;
-    obj->trans.z = D_80109B58_all_fired_up[work->count].z;
+    obj->trans.x = allFiredUp_FireballStarts[work->index].x;
+    obj->trans.y = allFiredUp_FireballStarts[work->index].y;
+    obj->trans.z = allFiredUp_FireballStarts[work->index].z;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.2f;
     model = obj->model[0] = ModelRead3(0xA008A, 0xAA9);
-    if (work->count == 0) {
+    if (work->index == 0) {
         HmfAnimRead(HmfModelData[model].hmf, 0xA008C, "c201n_00_DEF");
     } else {
         HmfAnimLink(HmfModelData[model].hmf, 0, 0, "c201n_00_DEF");
@@ -323,41 +330,42 @@ void func_80106348_all_fired_up(omObjData *obj) {
     Hu3DModelDynamicFree(model);
     obj->model[1] = ModelRead3(0x4A0004, 0x2D9);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    if (work->count >= 15) {
+    if (work->index >= 15) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
         Hu3DModelAttrChange(obj->model[1], 4, 4);
     }
-    D_80109AC0_all_fired_up++;
+    allFiredUp_FireballNo++;
 }
 
-void func_80106584_all_fired_up(omObjData *obj) {
+// Per frame: drop in, then follow the phase, and shrink away when the game ends.
+void allFiredUp_FireballUpdate(omObjData *obj) {
     AllFiredUpFlame *work;
 
     if (omPauseChk() + D_800D6A90_main == 0) {
         work = obj->data;
         switch (MgFlowStateGet()) {
             case 0:
-                func_801067CC_all_fired_up(obj);
+                allFiredUp_FireballDrop(obj);
                 break;
             case 2:
-                if (D_801099C9_all_fired_up - 1 >= work->count) {
-                    func_80107BD4_all_fired_up(obj);
+                if (allFiredUp_FireballCount - 1 >= work->index) {
+                    allFiredUp_FireballHitCheck(obj);
                 }
-                if (work->count == 0) {
-                    func_801068F8_all_fired_up();
+                if (work->index == 0) {
+                    allFiredUp_PhaseUpdate();
                 }
-                switch (D_801099C8_all_fired_up) {
-                    case 0:
-                        func_80106CDC_all_fired_up(obj);
+                switch (allFiredUp_Phase) {
+                    case PHASE_WANDER:
+                        allFiredUp_FireballWander(obj);
                         break;
-                    case 1:
-                        func_80106F04_all_fired_up(obj);
+                    case PHASE_GATHER:
+                        allFiredUp_FireballGather(obj);
                         break;
-                    case 2:
-                        func_80107440_all_fired_up(obj);
+                    case PHASE_SPREAD:
+                        allFiredUp_FireballSpread(obj);
                         break;
-                    case 3:
-                        func_80107578_all_fired_up(obj);
+                    case PHASE_FORMATION:
+                        allFiredUp_FireballFormationMove(obj);
                         break;
                 }
                 break;
@@ -374,170 +382,175 @@ void func_80106584_all_fired_up(omObjData *obj) {
                 if (obj->scale.z < 0.0f) {
                     obj->scale.z = 0.0f;
                 }
-                work->scale -= 0.05f;
-                if (work->scale < 0.0f) {
-                    work->scale = 0.0f;
+                work->shadowScale -= 0.05f;
+                if (work->shadowScale < 0.0f) {
+                    work->shadowScale = 0.0f;
                 }
-                Hu3DModelScaleSet(obj->model[1], work->scale, work->scale, work->scale);
+                Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
                 break;
         }
     }
 }
 
-void func_801067CC_all_fired_up(omObjData *obj) {
+// Intro: fall to the floor while the shadow grows.
+void allFiredUp_FireballDrop(omObjData *obj) {
     AllFiredUpFlame *work = obj->data;
 
-    if (work->count < 15) {
+    if (work->index < 15) {
         if (MgFlowTimeGet() >= 16) {
-            obj->trans.y -= work->speed + 15.0f;
-            work->speed += 3.0f;
+            obj->trans.y -= work->fallSpeed + 15.0f;
+            work->fallSpeed += 3.0f;
             if (obj->trans.y < 0.0f) {
                 obj->trans.y = 0.0f;
                 if (work->landed == 0) {
-                    if (!(work->count & 1)) {
+                    if (!(work->index & 1)) {
                         HuAudFXPlay(0x441);
                     }
                     work->landed = 1;
                 }
             }
-            work->scale += 0.05f;
-            if (work->scale > 1.0f) {
-                work->scale = 1.0f;
+            work->shadowScale += 0.05f;
+            if (work->shadowScale > 1.0f) {
+                work->shadowScale = 1.0f;
             }
         }
-        Hu3DModelScaleSet(obj->model[1], work->scale, work->scale, work->scale);
+        Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
     }
 }
 
-void func_801068F8_all_fired_up(void) {
+// Cycle the phases: wander, gather in the middle, spread into a formation, move in it.
+void allFiredUp_PhaseUpdate(void) {
     s32 i;
 
-    switch (D_801099C8_all_fired_up) {
-        case 0:
-            if (D_80109C56_all_fired_up == 0) {
-                if (D_80109AC4_all_fired_up > 0 && D_801099C9_all_fired_up < 21) {
-                    func_80106B7C_all_fired_up();
+    switch (allFiredUp_Phase) {
+        case PHASE_WANDER:
+            if (allFiredUp_PhaseTimer == 0) {
+                if (allFiredUp_FormationStep > 0 && allFiredUp_FireballCount < 21) {
+                    allFiredUp_FireballAdd();
                     for (i = 0; i < 21; i++) {
-                        ((AllFiredUpFlame *)D_80109B00_all_fired_up[i]->data)->unk18 += 0.1f;
+                        ((AllFiredUpFlame *)allFiredUp_Fireballs[i]->data)->speedRate += 0.1f;
                     }
                 }
-                if (D_80109C56_all_fired_up == 0) {
+                if (allFiredUp_PhaseTimer == 0) {
                     HuAudFXPlay(0x444);
                 }
             }
-            if (D_80109C56_all_fired_up != 90) {
-                D_80109C56_all_fired_up++;
+            if (allFiredUp_PhaseTimer != 90) {
+                allFiredUp_PhaseTimer++;
             } else {
-                D_801099C8_all_fired_up = 1;
-                D_80109C56_all_fired_up = 0;
-                func_80106C68_all_fired_up();
+                allFiredUp_Phase = PHASE_GATHER;
+                allFiredUp_PhaseTimer = 0;
+                allFiredUp_FireballPosSave();
             }
             break;
-        case 1:
-            if (D_80109C56_all_fired_up == 0) {
+        case PHASE_GATHER:
+            if (allFiredUp_PhaseTimer == 0) {
                 HuAudFXPlay(0x443);
             }
-            if (D_80109C56_all_fired_up != 30) {
-                D_80109C56_all_fired_up++;
+            if (allFiredUp_PhaseTimer != 30) {
+                allFiredUp_PhaseTimer++;
             } else {
-                D_801099C8_all_fired_up = 2;
-                D_80109C56_all_fired_up = 0;
-                func_80106C68_all_fired_up();
+                allFiredUp_Phase = PHASE_SPREAD;
+                allFiredUp_PhaseTimer = 0;
+                allFiredUp_FireballPosSave();
             }
             break;
-        case 2:
-            if (D_80109C56_all_fired_up == 0) {
-                D_80109C54_all_fired_up = D_801099D4_all_fired_up[D_80109C58_all_fired_up][D_80109AC4_all_fired_up++];
-                if (D_80109AC4_all_fired_up >= 7) {
-                    D_80109AC4_all_fired_up = 0;
+        case PHASE_SPREAD:
+            if (allFiredUp_PhaseTimer == 0) {
+                allFiredUp_Formation = allFiredUp_FormationOrders[allFiredUp_FormationOrderNo][allFiredUp_FormationStep++];
+                if (allFiredUp_FormationStep >= 7) {
+                    allFiredUp_FormationStep = 0;
                 }
-                func_80106FAC_all_fired_up();
+                allFiredUp_FormationSet();
                 HuAudFXPlay(0x442);
             }
-            if (D_80109C56_all_fired_up != 30) {
-                D_80109C56_all_fired_up++;
+            if (allFiredUp_PhaseTimer != 30) {
+                allFiredUp_PhaseTimer++;
             } else {
-                D_801099C8_all_fired_up = 3;
-                D_80109C56_all_fired_up = 0;
-                D_801099CC_all_fired_up = 400.0f;
-                D_801099D0_all_fired_up = 0;
+                allFiredUp_Phase = PHASE_FORMATION;
+                allFiredUp_PhaseTimer = 0;
+                allFiredUp_RingRadius = 400.0f;
+                allFiredUp_RingFullF = 0;
             }
             break;
-        case 3:
-            if (D_80109C56_all_fired_up == 0) {
+        case PHASE_FORMATION:
+            if (allFiredUp_PhaseTimer == 0) {
                 HuAudFXPlay(0x442);
-                D_80109C56_all_fired_up++;
-            } else if (D_80109C56_all_fired_up != 150) {
-                D_80109C56_all_fired_up++;
+                allFiredUp_PhaseTimer++;
+            } else if (allFiredUp_PhaseTimer != 150) {
+                allFiredUp_PhaseTimer++;
             } else {
-                D_801099C8_all_fired_up = 0;
-                D_80109C56_all_fired_up = 0;
+                allFiredUp_Phase = PHASE_WANDER;
+                allFiredUp_PhaseTimer = 0;
             }
             break;
     }
 }
 
-void func_80106B7C_all_fired_up(void) {
+// Bring one more fireball into play, where the first one is.
+void allFiredUp_FireballAdd(void) {
     omObjData *first;
     omObjData *obj;
     AllFiredUpFlame *src;
     AllFiredUpFlame *work;
 
-    D_801099C9_all_fired_up++;
-    first = D_80109B00_all_fired_up[0];
-    obj = D_80109B00_all_fired_up[D_801099C9_all_fired_up - 1];
+    allFiredUp_FireballCount++;
+    first = allFiredUp_Fireballs[0];
+    obj = allFiredUp_Fireballs[allFiredUp_FireballCount - 1];
     src = first->data;
     work = obj->data;
     obj->trans.x = first->trans.x;
     obj->trans.y = first->trans.y;
     obj->trans.z = first->trans.z;
-    work->scale = src->scale;
-    work->unk0C = src->unk0C;
-    work->unk14 = src->unk14;
-    work->unk10 = src->unk10;
+    work->shadowScale = src->shadowScale;
+    work->angle = src->angle;
+    work->radius = src->radius;
+    work->archAngle = src->archAngle;
     Hu3DModelAttrChange(obj->model[0], 4, 0);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[1], work->scale, work->scale, work->scale);
+    Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
 }
 
-void func_80106C68_all_fired_up(void) {
+// Remember where each fireball is at the start of a phase.
+void allFiredUp_FireballPosSave(void) {
     AllFiredUpWork *work;
     s32 i;
 
-    for (i = 0; i < D_801099C9_all_fired_up; i++) {
-        work = D_80109B00_all_fired_up[i]->data;
-        work->pos.x = D_80109B00_all_fired_up[i]->trans.x;
-        work->pos.y = D_80109B00_all_fired_up[i]->trans.y;
-        work->pos.z = D_80109B00_all_fired_up[i]->trans.z;
+    for (i = 0; i < allFiredUp_FireballCount; i++) {
+        work = allFiredUp_Fireballs[i]->data;
+        work->pos.x = allFiredUp_Fireballs[i]->trans.x;
+        work->pos.y = allFiredUp_Fireballs[i]->trans.y;
+        work->pos.z = allFiredUp_Fireballs[i]->trans.z;
     }
 }
 
 typedef struct AllFiredUpWander {
-    /* 0x00 */ s8 count;
+    /* 0x00 */ s8 index;
     /* 0x01 */ char unk01[7];
-    /* 0x08 */ f32 scale;
+    /* 0x08 */ f32 shadowScale;
     /* 0x0C */ f32 angle;
-    /* 0x10 */ s32 unk10;
+    /* 0x10 */ s32 archAngle;
     /* 0x14 */ char unk14[4];
-    /* 0x18 */ f32 speed;
+    /* 0x18 */ f32 speedRate;
 } AllFiredUpWander;
 
-void func_80106CDC_all_fired_up(omObjData *obj) {
+// Move in a random direction, turning back at the edge of the arena.
+void allFiredUp_FireballWander(omObjData *obj) {
     AllFiredUpWander *work = obj->data;
 
-    if (D_801099C9_all_fired_up >= work->count) {
+    if (allFiredUp_FireballCount >= work->index) {
         if (obj->trans.y > 0.0f) {
             obj->trans.y -= 10.0f;
             if (obj->trans.y < 0.0f) {
                 obj->trans.y = 0.0f;
             }
-            work->unk10 = 0;
-            work->scale += 0.1f;
-            if (work->scale > 1.0f) {
-                work->scale = 1.0f;
+            work->archAngle = 0;
+            work->shadowScale += 0.1f;
+            if (work->shadowScale > 1.0f) {
+                work->shadowScale = 1.0f;
             }
-            Hu3DModelScaleSet(obj->model[1], work->scale, work->scale, work->scale);
+            Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
         }
         if (MgFlowTimeGet() % 15 == 0) {
             work->angle = (u8)(rand8() % 180) * 2;
@@ -545,16 +558,17 @@ void func_80106CDC_all_fired_up(omObjData *obj) {
         if (HuSqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z) >= 700.0f) {
             work->angle = atan2df(-obj->trans.x, -obj->trans.z);
         }
-        obj->trans.x += sindf(work->angle) * 5.0f * work->speed;
-        obj->trans.z += cosdf(work->angle) * 5.0f * work->speed;
+        obj->trans.x += sindf(work->angle) * 5.0f * work->speedRate;
+        obj->trans.z += cosdf(work->angle) * 5.0f * work->speedRate;
         Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     }
 }
 
-void func_80106F04_all_fired_up(omObjData *obj) {
+// Move toward the center.
+void allFiredUp_FireballGather(omObjData *obj) {
     AllFiredUpWork *work = obj->data;
 
-    if (D_801099C9_all_fired_up >= work->count) {
+    if (allFiredUp_FireballCount >= work->index) {
         obj->trans.x += (0.0f - work->pos.x) / 30.0f;
         obj->trans.y += (0.0f - work->pos.y) / 30.0f;
         obj->trans.z += (0.0f - work->pos.z) / 30.0f;
@@ -565,41 +579,42 @@ void func_80106F04_all_fired_up(omObjData *obj) {
 typedef struct AllFiredUpFormation {
     /* 0x00 */ s8 index;
     /* 0x01 */ char unk01[7];
-    /* 0x08 */ f32 scale;
+    /* 0x08 */ f32 shadowScale;
     /* 0x0C */ f32 angle;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
+    /* 0x10 */ f32 archAngle;
+    /* 0x14 */ f32 radius;
     /* 0x18 */ char unk18[0x14];
     /* 0x2C */ Vec target;
 } AllFiredUpFormation;
 
-void func_80106FAC_all_fired_up(void) {
+// Work out each fireball's place in the ring, cross or arch.
+void allFiredUp_FormationSet(void) {
     AllFiredUpFormation *work;
     f32 step;
     s32 half;
     s32 i;
 
-    switch (D_80109C54_all_fired_up) {
-        case 0:
-            step = 360.0f / D_801099C9_all_fired_up;
-            for (i = 0; i < D_801099C9_all_fired_up; i++) {
-                work = D_80109B00_all_fired_up[i]->data;
+    switch (allFiredUp_Formation) {
+        case FORMATION_RING:
+            step = 360.0f / allFiredUp_FireballCount;
+            for (i = 0; i < allFiredUp_FireballCount; i++) {
+                work = allFiredUp_Fireballs[i]->data;
                 work->angle = step * work->index;
                 work->target.x = sindf(work->angle) * 400.0f;
                 work->target.y = 0.0f;
                 work->target.z = cosdf(work->angle) * 400.0f;
             }
             break;
-        case 1:
-            half = D_801099C9_all_fired_up / 2;
-            if (D_801099C9_all_fired_up % 2 != 0) {
+        case FORMATION_CROSS:
+            half = allFiredUp_FireballCount / 2;
+            if (allFiredUp_FireballCount % 2 != 0) {
                 step = 1400.0f / half;
             } else {
                 step = 1400.0f / (half - 1);
             }
             for (i = 0; i < half; i++) {
-                work = D_80109B00_all_fired_up[i]->data;
-                if (D_801099C9_all_fired_up & 1) {
+                work = allFiredUp_Fireballs[i]->data;
+                if (allFiredUp_FireballCount & 1) {
                     work->target.x = step * work->index + -700.0f + step / 2.0f;
                 } else {
                     work->target.x = step * work->index + -700.0f;
@@ -607,170 +622,173 @@ void func_80106FAC_all_fired_up(void) {
                 work->target.y = 0.0f;
                 work->target.z = 0.0f;
                 work->angle = atan2df(work->target.x, work->target.z);
-                work->unk14 = work->target.x > 0.0f ? work->target.x : 0.0f - work->target.x;
+                work->radius = work->target.x > 0.0f ? work->target.x : 0.0f - work->target.x;
             }
-            for (i = half; i < D_801099C9_all_fired_up; i++) {
-                work = D_80109B00_all_fired_up[i]->data;
+            for (i = half; i < allFiredUp_FireballCount; i++) {
+                work = allFiredUp_Fireballs[i]->data;
                 work->target.x = 0.0f;
                 work->target.y = 0.0f;
                 work->target.z = step * (work->index - half) + -700.0f;
                 work->angle = atan2df(work->target.x, work->target.z);
-                work->unk14 = work->target.z > 0.0f ? work->target.z : 0.0f - work->target.z;
+                work->radius = work->target.z > 0.0f ? work->target.z : 0.0f - work->target.z;
             }
             break;
-        case 2:
-            step = 1400.0f / (D_801099C9_all_fired_up - 1);
-            for (i = 0; i < D_801099C9_all_fired_up; i++) {
-                work = D_80109B00_all_fired_up[i]->data;
+        case FORMATION_ARCH:
+            step = 1400.0f / (allFiredUp_FireballCount - 1);
+            for (i = 0; i < allFiredUp_FireballCount; i++) {
+                work = allFiredUp_Fireballs[i]->data;
                 work->target.x = step * work->index + -700.0f;
-                work->unk10 = 360.0f / (D_801099C9_all_fired_up - 1) * work->index;
-                if (work->unk10 >= 180.0f) {
-                    work->unk10 -= 180.0f;
+                work->archAngle = 360.0f / (allFiredUp_FireballCount - 1) * work->index;
+                if (work->archAngle >= 180.0f) {
+                    work->archAngle -= 180.0f;
                 }
-                work->target.y = sindf(work->unk10) * 350.0f + 0.0f;
+                work->target.y = sindf(work->archAngle) * 350.0f + 0.0f;
                 work->target.z = 0.0f;
                 work->angle = atan2df(work->target.x, work->target.z);
-                work->unk14 = work->target.x > 0.0f ? work->target.x : 0.0f - work->target.x;
-                work->scale = 1.0f - sindf(work->unk10) * 0.4f;
+                work->radius = work->target.x > 0.0f ? work->target.x : 0.0f - work->target.x;
+                work->shadowScale = 1.0f - sindf(work->archAngle) * 0.4f;
             }
             break;
     }
 }
 
 typedef struct AllFiredUpDrift {
-    /* 0x00 */ s8 count;
+    /* 0x00 */ s8 index;
     /* 0x01 */ char unk01[0x7];
-    /* 0x08 */ f32 scale;
+    /* 0x08 */ f32 shadowScale;
     /* 0x0C */ char unk0C[0x20];
     /* 0x2C */ Vec target;
 } AllFiredUpDrift;
 
-void func_80107440_all_fired_up(omObjData *obj) {
+// Move from the center to the place in the formation.
+void allFiredUp_FireballSpread(omObjData *obj) {
     AllFiredUpDrift *work = obj->data;
 
-    if (D_801099C9_all_fired_up >= work->count) {
-        switch (D_80109C54_all_fired_up) {
-            case 0:
-            case 1:
+    if (allFiredUp_FireballCount >= work->index) {
+        switch (allFiredUp_Formation) {
+            case FORMATION_RING:
+            case FORMATION_CROSS:
                 obj->trans.x += (work->target.x - 0.0f) / 30.0f;
                 obj->trans.z += (work->target.z - 0.0f) / 30.0f;
                 break;
-            case 2:
+            case FORMATION_ARCH:
                 obj->trans.x += (work->target.x - 0.0f) / 30.0f;
                 obj->trans.y += (work->target.y - 0.0f) / 30.0f;
                 obj->trans.z += (work->target.z - 0.0f) / 30.0f;
-                Hu3DModelScaleSet(obj->model[1], work->scale, work->scale, work->scale);
+                Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
                 break;
         }
         Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     }
 }
 
-extern f32 D_80109A00_all_fired_up;
-extern s8 D_80109A04_all_fired_up;
+extern f32 allFiredUp_SpinSpeed;
+extern s8 allFiredUp_RandomTurnF;
 
-void func_80107578_all_fired_up(omObjData *obj) {
+// Move the formation: the ring grows and shrinks, the cross turns, the arch rolls.
+void allFiredUp_FireballFormationMove(omObjData *obj) {
     AllFiredUpFormation *work = obj->data;
     AllFiredUpPlayerData *player;
     s32 i;
 
-    if (D_801099C9_all_fired_up >= work->index) {
+    if (allFiredUp_FireballCount >= work->index) {
         if (work->index == 0) {
-            switch (D_80109C54_all_fired_up) {
-                case 0:
+            switch (allFiredUp_Formation) {
+                case FORMATION_RING:
                     for (i = 0; i < 4; i++) {
                         player = D_800EC598_minigame[i]->data;
                         if ((GwPlayer[player->player].stat & 1) && player->unk38 != 1000.0f) {
-                            D_80109A04_all_fired_up = 1;
+                            allFiredUp_RandomTurnF = 1;
                             break;
                         }
                     }
-                    if (D_801099CC_all_fired_up == 0.0f || D_801099CC_all_fired_up == 700.0f) {
-                        D_80109C59_all_fired_up ^= 1;
-                    } else if (D_80109A04_all_fired_up != 0) {
+                    if (allFiredUp_RingRadius == 0.0f || allFiredUp_RingRadius == 700.0f) {
+                        allFiredUp_ReverseF ^= 1;
+                    } else if (allFiredUp_RandomTurnF != 0) {
                         if (MgFlowTimeGet() % 15 == 0 && ((u8)rand8() * 2) >> 8) {
-                            D_80109C59_all_fired_up ^= 1;
+                            allFiredUp_ReverseF ^= 1;
                         }
                     }
                     break;
-                case 2:
-                    D_80109C59_all_fired_up = 0;
+                case FORMATION_ARCH:
+                    allFiredUp_ReverseF = 0;
                     break;
                 default:
                     if (MgFlowTimeGet() % 15 == 0 && ((u8)rand8() * 2) >> 8) {
-                        D_80109C59_all_fired_up ^= 1;
+                        allFiredUp_ReverseF ^= 1;
                     }
                     break;
             }
         }
-        switch (D_80109C54_all_fired_up) {
-            case 0:
-                if (D_80109C59_all_fired_up == 0) {
-                    if (D_801099D0_all_fired_up == 0 && (rand8() & 1)) {
-                        D_80109C59_all_fired_up = 1;
+        switch (allFiredUp_Formation) {
+            case FORMATION_RING:
+                if (allFiredUp_ReverseF == 0) {
+                    if (allFiredUp_RingFullF == 0 && (rand8() & 1)) {
+                        allFiredUp_ReverseF = 1;
                     }
                 }
-                if (D_80109C59_all_fired_up != 0) {
-                    D_801099CC_all_fired_up += 0.5f;
-                    if (D_801099CC_all_fired_up > 700.0f) {
-                        D_801099CC_all_fired_up = 700.0f;
-                        D_801099D0_all_fired_up = 1;
+                if (allFiredUp_ReverseF != 0) {
+                    allFiredUp_RingRadius += 0.5f;
+                    if (allFiredUp_RingRadius > 700.0f) {
+                        allFiredUp_RingRadius = 700.0f;
+                        allFiredUp_RingFullF = 1;
                     }
                 } else {
-                    D_801099CC_all_fired_up -= 0.5f;
-                    if (D_801099CC_all_fired_up < 0.0f) {
-                        D_801099CC_all_fired_up = 0.0f;
+                    allFiredUp_RingRadius -= 0.5f;
+                    if (allFiredUp_RingRadius < 0.0f) {
+                        allFiredUp_RingRadius = 0.0f;
                     }
                 }
                 work->angle += 1.5f;
                 if (work->angle >= 360.0f) {
                     work->angle -= 360.0f;
                 }
-                obj->trans.x = sindf(work->angle) * D_801099CC_all_fired_up;
-                obj->trans.z = cosdf(work->angle) * D_801099CC_all_fired_up;
+                obj->trans.x = sindf(work->angle) * allFiredUp_RingRadius;
+                obj->trans.z = cosdf(work->angle) * allFiredUp_RingRadius;
                 break;
-            case 1:
+            case FORMATION_CROSS:
                 if (work->index == 0 && MgFlowTimeGet() % 15 == 0) {
-                    D_80109A00_all_fired_up = (u8)(rand8() % 15) / 10.0f + 1.0f;
+                    allFiredUp_SpinSpeed = (u8)(rand8() % 15) / 10.0f + 1.0f;
                 }
-                if (D_80109C59_all_fired_up != 0) {
-                    work->angle += D_80109A00_all_fired_up;
+                if (allFiredUp_ReverseF != 0) {
+                    work->angle += allFiredUp_SpinSpeed;
                     if (work->angle >= 360.0f) {
                         work->angle -= 360.0f;
                     }
                 } else {
-                    work->angle -= D_80109A00_all_fired_up;
+                    work->angle -= allFiredUp_SpinSpeed;
                     if (work->angle < 0.0f) {
                         work->angle += 360.0f;
                     }
                 }
-                obj->trans.x = sindf(work->angle) * work->unk14;
-                obj->trans.z = cosdf(work->angle) * work->unk14;
+                obj->trans.x = sindf(work->angle) * work->radius;
+                obj->trans.z = cosdf(work->angle) * work->radius;
                 break;
-            case 2:
+            case FORMATION_ARCH:
                 if (work->index == 0 && MgFlowTimeGet() % 5 == 0) {
-                    D_80109A00_all_fired_up = (u8)(rand8() % 15) / 10.0f + 1.0f;
+                    allFiredUp_SpinSpeed = (u8)(rand8() % 15) / 10.0f + 1.0f;
                 }
-                work->angle -= D_80109A00_all_fired_up;
+                work->angle -= allFiredUp_SpinSpeed;
                 if (work->angle < 0.0f) {
                     work->angle += 360.0f;
                 }
-                obj->trans.x = sindf(work->angle) * work->unk14;
-                obj->trans.z = cosdf(work->angle) * work->unk14;
-                work->unk10 += 2.0f;
-                if (work->unk10 >= 180.0f) {
-                    work->unk10 -= 180.0f;
+                obj->trans.x = sindf(work->angle) * work->radius;
+                obj->trans.z = cosdf(work->angle) * work->radius;
+                work->archAngle += 2.0f;
+                if (work->archAngle >= 180.0f) {
+                    work->archAngle -= 180.0f;
                 }
-                obj->trans.y = sindf(work->unk10) * 350.0f;
-                work->scale = 1.0f - sindf(work->unk10) * 0.6f;
-                Hu3DModelScaleSet(obj->model[1], work->scale, work->scale, work->scale);
+                obj->trans.y = sindf(work->archAngle) * 350.0f;
+                work->shadowScale = 1.0f - sindf(work->archAngle) * 0.6f;
+                Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
                 break;
         }
         Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     }
 }
 
-void func_80107BD4_all_fired_up(omObjData *obj) {
+// Knock out any player this fireball touches, and note the time.
+void allFiredUp_FireballHitCheck(omObjData *obj) {
     s32 i;
     omObjData *other;
     AllFiredUpPlayerData *data;
@@ -781,15 +799,15 @@ void func_80107BD4_all_fired_up(omObjData *obj) {
     for (i = 0; i < 4; i++) {
         other = D_800EC598_minigame[i];
         data = other->data;
-        if (other->work[0] != 0) {
+        if (other->work[0] != PLAYER_IN) {
             continue;
         }
         dx = (0.0f < other->trans.x - obj->trans.x) ? other->trans.x - obj->trans.x : 0.0f - (other->trans.x - obj->trans.x);
         dz = (0.0f < other->trans.z - obj->trans.z) ? other->trans.z - obj->trans.z : 0.0f - (other->trans.z - obj->trans.z);
         if ((dx < range) & (dz < range)) {
             if (other->trans.y < obj->trans.y + 36.0f && other->trans.y + 150.0f > obj->trans.y - 36.0f) {
-                other->work[0] = 1;
-                D_801099C0_all_fired_up[data->player] = MgFlowTimeGet();
+                other->work[0] = PLAYER_HIT;
+                allFiredUp_KnockOutTime[data->player] = MgFlowTimeGet();
                 HuAudFXPlayPlayerChecked(0x440, data->player);
                 CharFXPlayPlayer(0x286, data->player);
                 omVibrate(data->player, 2, 2, 20);
@@ -799,8 +817,8 @@ void func_80107BD4_all_fired_up(omObjData *obj) {
 }
 
 typedef struct AfuSetupWork {
-    /* 0x00 */ f32 unk00;
-    /* 0x04 */ f32 unk04;
+    /* 0x00 */ f32 shadowScale;
+    /* 0x04 */ f32 flyAngle;
     /* 0x08 */ s16 unk08;
     /* 0x0C */ f32 unk0C;
 } AfuSetupWork;
@@ -811,16 +829,17 @@ typedef struct AfuSetupData {
 } AfuSetupData;
 
 extern s32 D_800A178C_main[][6];
-extern u8 D_80109930_all_fired_up[][4];
-extern Vec D_80109990_all_fired_up[];
-extern s8 D_80109A05_all_fired_up;
-extern s8 D_80109AC5_all_fired_up;
-extern u8 D_80109AF0_all_fired_up;
+extern u8 allFiredUp_StartSpotOrders[][4];
+extern Vec allFiredUp_StartSpots[];
+extern s8 allFiredUp_PlayerNo;
+extern s8 allFiredUp_StartSpot;
+extern u8 allFiredUp_StartOrderNo;
 void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void MgPlayerRadiusSet(omObjData *, f32);
-void func_801080C8_all_fired_up(omObjData *);
+void allFiredUp_PlayerUpdate(omObjData *);
 
-void func_80107DA4_all_fired_up(omObjData *obj) {
+// Create a player at one of the four starting spots.
+void allFiredUp_PlayerInit(omObjData *obj) {
     AfuSetupData *data;
     AfuSetupWork *w;
     s32 m0;
@@ -828,27 +847,27 @@ void func_80107DA4_all_fired_up(omObjData *obj) {
     s8 chr;
     f32 f;
 
-    chr = GwPlayer[D_80109A05_all_fired_up].chr;
+    chr = GwPlayer[allFiredUp_PlayerNo].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
     MgShadowTypeSet(1);
-    MgPlayerCreate(obj, m0, m1, (u16)D_80109A05_all_fired_up, 0x2C9, 0x2D9);
+    MgPlayerCreate(obj, m0, m1, (u16)allFiredUp_PlayerNo, 0x2C9, 0x2D9);
     data = obj->data;
     data->work = HuMemAllocTag(0x10, 0x7918);
     memset(data->work, 0, 0x10);
     w = data->work;
-    w->unk04 = 0.0f;
-    w->unk00 = 1.0f;
+    w->flyAngle = 0.0f;
+    w->shadowScale = 1.0f;
     w->unk08 = 0;
     w->unk0C = 0.0f;
     f = w->unk0C;
     obj->rot.x = obj->rot.y = obj->rot.z = f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.2f;
-    obj->work[0] = 0;
-    D_80109AC5_all_fired_up = D_80109930_all_fired_up[D_80109AF0_all_fired_up][D_80109A05_all_fired_up];
-    obj->trans.x = D_80109990_all_fired_up[D_80109AC5_all_fired_up].x;
-    obj->trans.y = D_80109990_all_fired_up[D_80109AC5_all_fired_up].y;
-    obj->trans.z = D_80109990_all_fired_up[D_80109AC5_all_fired_up].z;
+    obj->work[0] = PLAYER_IN;
+    allFiredUp_StartSpot = allFiredUp_StartSpotOrders[allFiredUp_StartOrderNo][allFiredUp_PlayerNo];
+    obj->trans.x = allFiredUp_StartSpots[allFiredUp_StartSpot].x;
+    obj->trans.y = allFiredUp_StartSpots[allFiredUp_StartSpot].y;
+    obj->trans.z = allFiredUp_StartSpots[allFiredUp_StartSpot].z;
     MgPlayerHitFlagSet(obj, 0, 2);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
@@ -861,8 +880,8 @@ void func_80107DA4_all_fired_up(omObjData *obj) {
     MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
     MgPlayerMotionSet(obj, 0);
     MgPlayerRadiusSet(obj, 60.0f);
-    obj->func = func_801080C8_all_fired_up;
-    D_80109A05_all_fired_up++;
+    obj->func = allFiredUp_PlayerUpdate;
+    allFiredUp_PlayerNo++;
 }
 
 typedef struct AllFiredUpPlayer {
@@ -873,15 +892,16 @@ typedef struct AllFiredUpPlayer {
     /* 0x52 */ char unk52[7];
     /* 0x59 */ s8 player;
 } AllFiredUpPlayer;
-extern s8 D_80109A06_all_fired_up;
-extern s32 D_80109A08_all_fired_up[];
+extern s8 allFiredUp_ResultJingle;
+extern s32 allFiredUp_PlaceSetF[];
 void MgPlayerMain(omObjData *);
 u8 MgFlowStateGet(void);
-void func_801085A4_all_fired_up(omObjData *);
-void func_80108710_all_fired_up(omObjData *);
-void func_80108AA0_all_fired_up(omObjData *);
+void allFiredUp_PlayerIntroWalk(omObjData *);
+void allFiredUp_PlayerFlyOut(omObjData *);
+void allFiredUp_CpuPlay(omObjData *);
 
-void func_801080C8_all_fired_up(omObjData *obj) {
+// Play, knock out, then give places: the longer a player lasted, the better.
+void allFiredUp_PlayerUpdate(omObjData *obj) {
     AllFiredUpPlayer *player = obj->data;
     s32 i;
     s32 count;
@@ -892,24 +912,24 @@ void func_801080C8_all_fired_up(omObjData *obj) {
     if (omPauseChk() + D_800D6A90_main == 0) {
         switch (MgFlowStateGet()) {
             case 0:
-                func_801085A4_all_fired_up(obj);
+                allFiredUp_PlayerIntroWalk(obj);
                 break;
             case 2:
                 if (GwPlayer[player->player].stat & 1) {
-                    func_80108AA0_all_fired_up(obj);
+                    allFiredUp_CpuPlay(obj);
                 }
                 MgPlayerMain(obj);
-                if (obj->work[0] == 1) {
+                if (obj->work[0] == PLAYER_HIT) {
                     MgPlayerMotionSet(obj, 14);
-                    func_80108710_all_fired_up(obj);
-                    obj->work[0] = 2;
-                } else if (obj->work[0] == 2) {
-                    func_80108710_all_fired_up(obj);
+                    allFiredUp_PlayerFlyOut(obj);
+                    obj->work[0] = PLAYER_FLYING;
+                } else if (obj->work[0] == PLAYER_FLYING) {
+                    allFiredUp_PlayerFlyOut(obj);
                 }
                 if (player->player == 3) {
                     count = 0;
                     for (i = 0; i < 4; i++) {
-                        count += D_800EC598_minigame[i]->work[0] != 0;
+                        count += D_800EC598_minigame[i]->work[0] != PLAYER_IN;
                     }
                     if (count >= 3) {
                         MgFlowStateSet(3);
@@ -918,26 +938,26 @@ void func_801080C8_all_fired_up(omObjData *obj) {
                 break;
             case 3:
                 rank = 0;
-                if (D_80109A08_all_fired_up[player->player] == 0) {
+                if (allFiredUp_PlaceSetF[player->player] == 0) {
                     for (i = 0; i < 4; i++) {
                         if (i != player->player) {
-                            rank += (u16)D_801099C0_all_fired_up[player->player] < (u16)D_801099C0_all_fired_up[i];
+                            rank += (u16)allFiredUp_KnockOutTime[player->player] < (u16)allFiredUp_KnockOutTime[i];
                         }
                     }
                     GwPlayer[player->player].bonusCoin = rank;
-                    D_80109A08_all_fired_up[player->player] = 1;
+                    allFiredUp_PlaceSetF[player->player] = 1;
                 }
-                if (obj->work[0] == 0) {
+                if (obj->work[0] == PLAYER_IN) {
                     player->angle *= 0.9f;
                 }
                 MgPlayerMain(obj);
-                if (obj->work[0] == 2) {
-                    func_80108710_all_fired_up(obj);
+                if (obj->work[0] == PLAYER_FLYING) {
+                    allFiredUp_PlayerFlyOut(obj);
                 }
                 break;
             case 4:
                 if (MgFlowTimeGet() == 0) {
-                    if (obj->work[0] == 0) {
+                    if (obj->work[0] == PLAYER_IN) {
                         switch (GwPlayer[player->player].chr) {
                             case 0:
                             default:
@@ -967,12 +987,12 @@ void func_801080C8_all_fired_up(omObjData *obj) {
                         }
                         CharVoicePlay((dir << 16) | 0x2F);
                         MgPlayerMotionSet(obj, 13);
-                        D_80109A06_all_fired_up = 0;
+                        allFiredUp_ResultJingle = 0;
                     }
-                    if (player->player == 3 && D_80109A06_all_fired_up == -1) {
-                        D_80109A06_all_fired_up = 1;
+                    if (player->player == 3 && allFiredUp_ResultJingle == -1) {
+                        allFiredUp_ResultJingle = 1;
                     }
-                    switch (D_80109A06_all_fired_up) {
+                    switch (allFiredUp_ResultJingle) {
                         case 0:
                             winners = 0;
                             for (i = 0; i < 4; i++) {
@@ -986,7 +1006,7 @@ void func_801080C8_all_fired_up(omObjData *obj) {
                             break;
                         case 1:
                             for (i = 0; i < 3; i++) {
-                                if ((u16)D_801099C0_all_fired_up[i] != (u16)D_801099C0_all_fired_up[i + 1]) {
+                                if ((u16)allFiredUp_KnockOutTime[i] != (u16)allFiredUp_KnockOutTime[i + 1]) {
                                     break;
                                 }
                             }
@@ -996,18 +1016,18 @@ void func_801080C8_all_fired_up(omObjData *obj) {
                                 }
                             }
                             HuAudSeqPlay(0x6C);
-                            D_80109A06_all_fired_up = 1;
+                            allFiredUp_ResultJingle = 1;
                             break;
                     }
-                } else if ((D_80109A06_all_fired_up == 0 && MgFlowTimeGet() >= 100) || (D_80109A06_all_fired_up == 1 && MgFlowTimeGet() >= 145)) {
+                } else if ((allFiredUp_ResultJingle == 0 && MgFlowTimeGet() >= 100) || (allFiredUp_ResultJingle == 1 && MgFlowTimeGet() >= 145)) {
                     MgFlowStateSet(5);
                 }
                 MgPlayerMain(obj);
                 break;
             default:
                 MgPlayerMain(obj);
-                if (obj->work[0] == 2) {
-                    func_80108710_all_fired_up(obj);
+                if (obj->work[0] == PLAYER_FLYING) {
+                    allFiredUp_PlayerFlyOut(obj);
                 }
                 break;
         }
@@ -1018,7 +1038,8 @@ void func_801080C8_all_fired_up(omObjData *obj) {
     }
 }
 
-void func_801085A4_all_fired_up(omObjData *obj) {
+// Intro: walk outwards from the middle, then turn to face it.
+void allFiredUp_PlayerIntroWalk(omObjData *obj) {
     AllFiredUpData *data = obj->data;
 
     if (MgFlowTimeGet() == 20) {
@@ -1038,10 +1059,11 @@ void func_801085A4_all_fired_up(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
 }
 
-void func_80108710_all_fired_up(omObjData *obj) {
+// A knocked out player flies off the arena.
+void allFiredUp_PlayerFlyOut(omObjData *obj) {
     AfuSetupWork *work;
 
-    func_80108958_all_fired_up(obj);
+    allFiredUp_HitFxUpdate(obj);
     if (obj->trans.x > 0.0f) {
         obj->trans.x += 28.0f;
     } else {
@@ -1056,18 +1078,18 @@ void func_80108710_all_fired_up(omObjData *obj) {
         MgPlayerHitFlagSet(obj, 0, 1);
         Hu3DModelAttrChange(obj->model[1], 4, 4);
         if (obj->trans.y < -2000.0f) {
-            obj->work[0] = 3;
+            obj->work[0] = PLAYER_GONE;
         }
     }
     work = ((AfuSetupData *)obj->data)->work;
-    if (work->unk04 < 270.0f) {
-        obj->trans.y = sindf(work->unk04) * 400.0f;
-        work->unk04 += 6.0f;
+    if (work->flyAngle < 270.0f) {
+        obj->trans.y = sindf(work->flyAngle) * 400.0f;
+        work->flyAngle += 6.0f;
     } else {
         obj->trans.y -= 50.0f;
     }
-    work->unk00 = 1.0f - sindf(work->unk04) * 0.8f;
-    Hu3DModelScaleSet(obj->model[1], work->unk00, work->unk00, work->unk00);
+    work->shadowScale = 1.0f - sindf(work->flyAngle) * 0.8f;
+    Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
 }
 
@@ -1075,11 +1097,12 @@ typedef struct AfuObjData59 {
     /* 0x00 */ char unk00[0x59];
     /* 0x59 */ s8 unk59;
 } AfuObjData59;
-extern s16 D_80109AF2_all_fired_up[];
-extern s32 D_80109A18_all_fired_up[][4];
-extern f32 D_80109A58_all_fired_up[];
+extern s16 allFiredUp_HitFxModels[];
+extern s32 allFiredUp_HitFxTimer[][4];
+extern f32 allFiredUp_HitFxScales[];
 
-void func_80108958_all_fired_up(omObjData *obj) {
+// Show the burst that follows a knocked out player for a few frames.
+void allFiredUp_HitFxUpdate(omObjData *obj) {
     s32 k;
     s16 *m;
     s32 i;
@@ -1087,21 +1110,21 @@ void func_80108958_all_fired_up(omObjData *obj) {
 
     k = ((AfuObjData59 *)obj->data)->unk59;
     for (i = 0; i < 4; i++) {
-        if (D_80109A18_all_fired_up[k][i] >= 0) {
-            if (D_80109A18_all_fired_up[k][i] == 0) {
-                m = &D_80109AF2_all_fired_up[i];
+        if (allFiredUp_HitFxTimer[k][i] >= 0) {
+            if (allFiredUp_HitFxTimer[k][i] == 0) {
+                m = &allFiredUp_HitFxModels[i];
                 Hu3DModelPosSet(*m, obj->trans.x, obj->trans.y, obj->trans.z);
                 Hu3DModelAttrChange(*m, 4, 0);
             }
-            if (D_80109A18_all_fired_up[k][i] < 8) {
-                sc = D_80109A58_all_fired_up[D_80109A18_all_fired_up[k][i] / 2];
-                Hu3DModelScaleSet(D_80109AF2_all_fired_up[i], sc, sc, 1.0f);
+            if (allFiredUp_HitFxTimer[k][i] < 8) {
+                sc = allFiredUp_HitFxScales[allFiredUp_HitFxTimer[k][i] / 2];
+                Hu3DModelScaleSet(allFiredUp_HitFxModels[i], sc, sc, 1.0f);
             }
-            if (D_80109A18_all_fired_up[k][i] >= 8) {
-                D_80109A18_all_fired_up[k][i] = -1;
+            if (allFiredUp_HitFxTimer[k][i] >= 8) {
+                allFiredUp_HitFxTimer[k][i] = -1;
             }
         }
-        D_80109A18_all_fired_up[k][i]++;
+        allFiredUp_HitFxTimer[k][i]++;
     }
 }
 
@@ -1126,9 +1149,10 @@ typedef struct AllFiredUpAIData {
 
 #define AFU_ABS(x) ((0.0f < (x)) ? (x) : 0.0f - (x))
 
-void func_80109660_all_fired_up(omObjData *, f32, s8);
+void allFiredUp_CpuAimAroundRing(omObjData *, f32, s8);
 
-void func_80108AA0_all_fired_up(omObjData *arg0) {
+// CPU: move away from the fireballs and jump over them.
+void allFiredUp_CpuPlay(omObjData *arg0) {
     AllFiredUpAIData *data;
     AllFiredUpAIWork *ai;
     omObjData *other;
@@ -1153,7 +1177,7 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
     nearX = nearZ = 0.0f;
     hit = 0;
     jump = 0;
-    if (arg0->work[0] == 0) {
+    if (arg0->work[0] == PLAYER_IN) {
         data = arg0->data;
         ai = data->ai;
         switch (GwPlayer[data->player].cpu_difficulty) {
@@ -1183,8 +1207,8 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
             }
         }
         best = 1960000.0f;
-        for (i = 0; i < D_801099C9_all_fired_up; i++) {
-            other = D_80109B00_all_fired_up[i];
+        for (i = 0; i < allFiredUp_FireballCount; i++) {
+            other = allFiredUp_Fireballs[i];
             dx = other->trans.x - arg0->trans.x;
             dz = other->trans.z - arg0->trans.z;
             d = dx * dx + dz * dz;
@@ -1202,25 +1226,25 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
             }
             s = sindf(ai->angle);
             c = cosdf(ai->angle);
-            for (i = 0; i < D_801099C9_all_fired_up; i++) {
-                other = D_80109B00_all_fired_up[i];
+            for (i = 0; i < allFiredUp_FireballCount; i++) {
+                other = allFiredUp_Fireballs[i];
                 hit = 0;
-                if (D_80109C54_all_fired_up == 0 && D_801099C8_all_fired_up == 3) {
-                    if (D_80109C59_all_fired_up != 0) {
-                        if (AFU_ABS(D_801099CC_all_fired_up - len) < 120.0f) {
+                if (allFiredUp_Formation == FORMATION_RING && allFiredUp_Phase == PHASE_FORMATION) {
+                    if (allFiredUp_ReverseF != 0) {
+                        if (AFU_ABS(allFiredUp_RingRadius - len) < 120.0f) {
                             jump = 1;
                         }
                     } else {
-                        if (AFU_ABS(D_801099CC_all_fired_up - len) < 140.0f) {
+                        if (AFU_ABS(allFiredUp_RingRadius - len) < 140.0f) {
                             jump = 1;
                         }
                     }
                 } else {
-                    if (D_801099C8_all_fired_up == 2) {
+                    if (allFiredUp_Phase == PHASE_SPREAD) {
                         range = 250.0f;
-                    } else if (D_801099C8_all_fired_up == 1) {
+                    } else if (allFiredUp_Phase == PHASE_GATHER) {
                         range = 200.0f;
-                    } else if (D_801099C8_all_fired_up == 3) {
+                    } else if (allFiredUp_Phase == PHASE_FORMATION) {
                         range = 150.0f;
                     } else {
                         range = 100.0f;
@@ -1237,9 +1261,9 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
                         }
                     }
                 }
-                if (D_801099C8_all_fired_up == 3) {
+                if (allFiredUp_Phase == PHASE_FORMATION) {
                     range = 400.0f;
-                } else if (D_801099C8_all_fired_up == 2) {
+                } else if (allFiredUp_Phase == PHASE_SPREAD) {
                     range = 400.0f;
                 } else {
                     range = 200.0f;
@@ -1264,15 +1288,15 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
             ai->angle += 0.022222222222222223;
         } while (tries < 8);
         d = HuSqrtf(2.0f * (arg0->trans.x * arg0->trans.x));
-        if (D_801099C8_all_fired_up == 1) {
-            if (D_80109C56_all_fired_up < 21) {
+        if (allFiredUp_Phase == PHASE_GATHER) {
+            if (allFiredUp_PhaseTimer < 21) {
                 ai->angle = atan2df(arg0->trans.x, arg0->trans.z);
             } else {
                 ai->angle = atan2df(arg0->trans.x - nearX, arg0->trans.z - nearZ);
             }
-        } else if (D_80109C54_all_fired_up == 0 && D_801099C8_all_fired_up == 3) {
-            if (D_80109C59_all_fired_up != 0) {
-                if (D_801099CC_all_fired_up > 350.0f) {
+        } else if (allFiredUp_Formation == FORMATION_RING && allFiredUp_Phase == PHASE_FORMATION) {
+            if (allFiredUp_ReverseF != 0) {
+                if (allFiredUp_RingRadius > 350.0f) {
                     if (AFU_ABS(arg0->trans.x) < 150.0f && AFU_ABS(arg0->trans.z) < 150.0f) {
                         speed = 0;
                         data->angle = atan2df(arg0->trans.x, arg0->trans.z);
@@ -1282,7 +1306,7 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
                 } else {
                     data->angle = ai->angle = atan2df(arg0->trans.x, arg0->trans.z);
                 }
-            } else if (D_801099CC_all_fired_up < 350.0f) {
+            } else if (allFiredUp_RingRadius < 350.0f) {
                 data->angle = ai->angle = atan2df(arg0->trans.x, arg0->trans.z);
             } else if (AFU_ABS(arg0->trans.x) < 150.0f && AFU_ABS(arg0->trans.z) < 150.0f) {
                 speed = 0;
@@ -1290,8 +1314,8 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
             } else {
                 data->angle = ai->angle = atan2df(-arg0->trans.x, -arg0->trans.z);
             }
-        } else if (D_801099C8_all_fired_up == 2) {
-            if (D_80109C54_all_fired_up == 1 || D_80109C54_all_fired_up == 2) {
+        } else if (allFiredUp_Phase == PHASE_SPREAD) {
+            if (allFiredUp_Formation == FORMATION_CROSS || allFiredUp_Formation == FORMATION_ARCH) {
                 if (AFU_ABS(arg0->trans.z) < 200.0f) {
                     if (arg0->trans.z < 0.0f) {
                         ai->angle = 180.0f;
@@ -1308,9 +1332,9 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
                     ai->angle = atan2df(arg0->trans.x - nearX, arg0->trans.z - nearZ);
                 }
             }
-        } else if (D_801099C8_all_fired_up == 3) {
-            if (D_80109C54_all_fired_up == 1 || D_80109C54_all_fired_up == 2) {
-                func_80109660_all_fired_up(arg0, d, jump);
+        } else if (allFiredUp_Phase == PHASE_FORMATION) {
+            if (allFiredUp_Formation == FORMATION_CROSS || allFiredUp_Formation == FORMATION_ARCH) {
+                allFiredUp_CpuAimAroundRing(arg0, d, jump);
                 if (D_800EB76C_minigame <= data->unk40) {
                     px = arg0->trans.x + sindf(data->angle) * 200.0f - nearX;
                     pz = arg0->trans.z + cosdf(data->angle) * 200.0f - nearZ;
@@ -1335,10 +1359,11 @@ void func_80108AA0_all_fired_up(omObjData *arg0) {
     }
 }
 
-void func_80109660_all_fired_up(omObjData *obj, f32 dist, s8 near) {
+// CPU: pick a direction that goes around the ring of fireballs.
+void allFiredUp_CpuAimAroundRing(omObjData *obj, f32 dist, s8 near) {
     AllFiredUpFacing *facing = ((AllFiredUpPlayerView *)obj->data)->facing;
 
-    if (D_80109C59_all_fired_up != 0) {
+    if (allFiredUp_ReverseF != 0) {
         if (near == 0) {
             if (dist > 600.0f) {
                 facing->rotY = atan2df(-obj->trans.x, -obj->trans.z) - 60.0f;
@@ -1368,7 +1393,8 @@ typedef struct AllFiredUpGauge {
     /* 0x0C */ char unk0C[0xA8];
 } AllFiredUpGauge; // sizeof 0xB4
 
-void func_801097B0_all_fired_up(omObjData *obj) {
+// Create the background pictures and the stage model.
+void allFiredUp_StageCreate(omObjData *obj) {
     AllFiredUpGauge *gauge;
     s16 file1;
     s16 group1;

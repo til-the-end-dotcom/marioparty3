@@ -31,34 +31,37 @@ typedef struct MgmodeSprDef {
     /* 0x08 */ s16 y;
 } MgmodeSprDef; // sizeof 0xC
 
-extern s16 D_8011B8A8_mgmode[];
-extern s16 D_8011B780_mgmode[];
+extern s16 mgmode_Models[];
+extern s16 mgmode_Motions[];
 
-void func_80116610_mgmode(MgmodeModelPose *poses, s16 index, s16 model) {
+// Set a model's place and rotation from the table.
+void mgmode_ModelPoseSet(MgmodeModelPose *poses, s16 index, s16 model) {
     MgmodeModelPose *pose = &poses[index];
 
     Hu3DModelPosSet(model, pose->pos.x, pose->pos.y, pose->pos.z);
     Hu3DModelRotSet(model, pose->rot.x, pose->rot.y, pose->rot.z);
 }
 
-void func_8011667C_mgmode(MgmodeModelPose *poses) {
+// Create the models listed in a table.
+void mgmode_ModelsCreate(MgmodeModelPose *poses) {
     MgmodeModelPose *pose = poses;
     s16 motion;
     s16 model;
     s16 i;
 
     for (i = 0; pose->file != -1; i++, pose++) {
-        model = D_8011B8A8_mgmode[i] = ModelRead3(pose->file, pose->attr | 0x288);
+        model = mgmode_Models[i] = ModelRead3(pose->file, pose->attr | 0x288);
         Hu3DModelCameraSet(model, 1);
-        func_80116610_mgmode(poses, i, model);
-        motion = D_8011B780_mgmode[i] = HmfModelData[model].unk02;
+        mgmode_ModelPoseSet(poses, i, model);
+        motion = mgmode_Motions[i] = HmfModelData[model].unk02;
         if (motion != -1) {
             Hu3DMotionAttrChange(model, -1, pose->motionAttr);
         }
     }
 }
 
-MgmodeSprEntry *func_80116794_mgmode(MgmodeSprDef *defs) {
+// Create the sprites listed in a table.
+MgmodeSprEntry *mgmode_SprSetCreate(MgmodeSprDef *defs) {
     MgmodeSprEntry *entries;
     s16 count;
     s16 i;
@@ -81,7 +84,8 @@ MgmodeSprEntry *func_80116794_mgmode(MgmodeSprDef *defs) {
     return entries;
 }
 
-void func_801168E0_mgmode(MgmodeSprEntry *entries) {
+// Delete a set of sprites.
+void mgmode_SprSetKill(MgmodeSprEntry *entries) {
     MgmodeSprEntry *entry = entries;
     s16 i;
 
@@ -96,39 +100,48 @@ void func_801168E0_mgmode(MgmodeSprEntry *entries) {
     HuMemFree(entries);
 }
 
-void func_80116968_mgmode(MgmodeSprEntry *entries, s16 index, s16 x, s16 y) {
+// Move one sprite of a set.
+void mgmode_SprSetPos(MgmodeSprEntry *entries, s16 index, s16 x, s16 y) {
     espPosSet(entries[index].unk_02, x, y);
 }
 
-void func_801169A0_mgmode(UnkMgMode4 *arg0, s16 arg1) {
+// Show one sprite of a set.
+void mgmode_SprSetDispOn(UnkMgMode4 *arg0, s16 arg1) {
     espDispOn(arg0[arg1].unk_02);
 }
 
-void func_801169C8_mgmode(UnkMgMode4 *arg0, s16 arg1) {
+// Hide one sprite of a set.
+void mgmode_SprSetDispOff(UnkMgMode4 *arg0, s16 arg1) {
     espDispOff(arg0[arg1].unk_02);
 }
 
-void func_801169F0_mgmode(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
+// Set an attribute of one sprite of a set.
+void mgmode_SprSetAttrSet(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
     espAttrSet(arg0[arg1].unk_02, arg2);
 }
 
-void func_80116A1C_mgmode(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
+// Clear an attribute of one sprite of a set.
+void mgmode_SprSetAttrReset(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
     espAttrReset(arg0[arg1].unk_02, arg2);
 }
 
-void func_80116A48_mgmode(MgmodeSprEntry *entries, s16 index, f32 x, f32 y) {
+// Scale one sprite of a set.
+void mgmode_SprSetScale(MgmodeSprEntry *entries, s16 index, f32 x, f32 y) {
     espScaleSet(entries[index].unk_02, x, y);
 }
 
-void func_80116A78_mgmode(MgmodeSprEntry *entries, s16 index, s16 arg2) {
+// Set how solid one sprite of a set is.
+void mgmode_SprSetTPLvl(MgmodeSprEntry *entries, s16 index, s16 arg2) {
     espTPLvlSet(entries[index].unk_02, arg2);
 }
 
-void func_80116AA8_mgmode(MgmodeSprEntry *entries, s16 index, s16 arg2) {
+// Choose the picture of one sprite of a set.
+void mgmode_SprSetBank(MgmodeSprEntry *entries, s16 index, s16 arg2) {
     espImageSet(entries[index].unk_02, arg2);
     espAnimTypeSet(entries[index].unk_02, 0);
 }
 
-void func_80116AEC_mgmode(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
+// Set the drawing priority of one sprite of a set.
+void mgmode_SprSetPri(UnkMgMode4 *arg0, s16 arg1, u16 arg2) {
     espPriSet(arg0[arg1].unk_02, arg2);
 }

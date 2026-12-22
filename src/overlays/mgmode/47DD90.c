@@ -35,16 +35,16 @@ typedef struct {
 } D_800CD1DC_main_Struct; // Size 0x24
 
 extern D_800CD1DC_main_Struct *D_800CD1DC_main;
-extern s16 D_8011B650_mgmode;
-extern s16 D_8011B652_mgmode;
-extern u16 *D_8011B654_mgmode[3];
-extern void *D_8011B660_mgmode;
-extern s16 D_8011A3E0_mgmode;
-extern s16 D_8011B668_mgmode;
-extern s16 D_8011B66A_mgmode;
-extern s16 D_8011B66E_mgmode;
-extern s16 D_8011A3F8_mgmode[];
-extern u8 D_8011B630_mgmode[];
+extern s16 mgmode_PictureCreateData2;
+extern s16 mgmode_PictureCreateData3;
+extern u16 *mgmode_PictureCreateData4[3];
+extern void *mgmode_PictureCreateData5;
+extern s16 mgmode_PictureCreateData1;
+extern s16 mgmode_CursorProcData3;
+extern s16 mgmode_CursorProcData4;
+extern s16 mgmode_CursorProcData6;
+extern s16 mgmode_SparklesOnData1[];
+extern u8 mgmode_CursorPlacesSetData1[];
 
 void SLSaveCommon(s32);
 
@@ -52,27 +52,29 @@ typedef struct MgmodePair {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
 } MgmodePair;
-extern MgmodePair *D_8011B670_mgmode;
-extern u16 D_8011B664_mgmode;
-extern u16 D_8011B666_mgmode;
+extern MgmodePair *mgmode_CursorProcData7;
+extern u16 mgmode_CursorProcData1;
+extern u16 mgmode_CursorProcData2;
 
-s16 func_80116B20_mgmode(void) {
+// Create the sprite that shows a mini-game picture.
+s16 mgmode_PictureCreate(void) {
     s16 sprGrp;
     s16 i;
 
-    D_8011A3E0_mgmode = espFileLoad(0x12000E);
-    sprGrp = InitEspriteSlot(D_8011A3E0_mgmode, 0, 1);
-    D_8011B650_mgmode = sprGrp;
-    for (i = 0; i < ARRAY_COUNT(D_8011B654_mgmode); i++) {
-        D_8011B654_mgmode[i] = HuMemAllocTag(0x6000, 0x7918);
+    mgmode_PictureCreateData1 = espFileLoad(0x12000E);
+    sprGrp = InitEspriteSlot(mgmode_PictureCreateData1, 0, 1);
+    mgmode_PictureCreateData2 = sprGrp;
+    for (i = 0; i < ARRAY_COUNT(mgmode_PictureCreateData4); i++) {
+        mgmode_PictureCreateData4[i] = HuMemAllocTag(0x6000, 0x7918);
     }
-    D_8011B660_mgmode = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
-    D_8011B652_mgmode = 0;
+    mgmode_PictureCreateData5 = HuSprGet(D_800CD1DC_main[sprGrp].unk04, 0)->unk_84->unk00->unk00;
+    mgmode_PictureCreateData3 = 0;
     espDispOff(sprGrp);
     return sprGrp;
 }
 
-void func_80116C18_mgmode(s16 arg0) {
+// Load and decode a mini-game picture.
+void mgmode_PictureLoad(s16 arg0) {
     HvqImageHeader *imageData;
     HvqFileHeader *decodeData;
     u8 *workBuffer;
@@ -82,31 +84,32 @@ void func_80116C18_mgmode(s16 arg0) {
     hvqMpsInit1(0xFF);
     hvqMpsDecodeStart1(decodeData);
     workBuffer = HuMemMemoryAllocPerm(0xC00);
-    hvqMpsDecode1(imageData, D_8011B654_mgmode[D_8011B652_mgmode], 0x80, workBuffer);
+    hvqMpsDecode1(imageData, mgmode_PictureCreateData4[mgmode_PictureCreateData3], 0x80, workBuffer);
     HuMemMemoryFreePerm(workBuffer);
     DataClose(imageData);
     DataClose(decodeData);
-    HuSprGet(D_800CD1DC_main[D_8011B650_mgmode].unk04, 0)->unk_84->unk00->unk00 =
-        D_8011B654_mgmode[D_8011B652_mgmode];
-    D_8011B652_mgmode++;
-    if (D_8011B652_mgmode >= ARRAY_COUNT(D_8011B654_mgmode)) {
-        D_8011B652_mgmode = 0;
+    HuSprGet(D_800CD1DC_main[mgmode_PictureCreateData2].unk04, 0)->unk_84->unk00->unk00 =
+        mgmode_PictureCreateData4[mgmode_PictureCreateData3];
+    mgmode_PictureCreateData3++;
+    if (mgmode_PictureCreateData3 >= ARRAY_COUNT(mgmode_PictureCreateData4)) {
+        mgmode_PictureCreateData3 = 0;
     }
-    espDispOn(D_8011B650_mgmode);
+    espDispOn(mgmode_PictureCreateData2);
 }
 
-void func_80116D4C_mgmode(void) {
+// Delete the picture sprite.
+void mgmode_PictureKill(void) {
     s16 i;
 
-    if (D_8011A3E0_mgmode != -1) {
-        HuSprGet(D_800CD1DC_main[D_8011B650_mgmode].unk04, 0)->unk_84->unk00->unk00 =
-            D_8011B660_mgmode;
-        espKill(D_8011B650_mgmode);
-        HuSprKill(D_8011A3E0_mgmode);
-        for (i = 0; i < ARRAY_COUNT(D_8011B654_mgmode); i++) {
-            HuMemFree(D_8011B654_mgmode[i]);
+    if (mgmode_PictureCreateData1 != -1) {
+        HuSprGet(D_800CD1DC_main[mgmode_PictureCreateData2].unk04, 0)->unk_84->unk00->unk00 =
+            mgmode_PictureCreateData5;
+        espKill(mgmode_PictureCreateData2);
+        HuSprKill(mgmode_PictureCreateData1);
+        for (i = 0; i < ARRAY_COUNT(mgmode_PictureCreateData4); i++) {
+            HuMemFree(mgmode_PictureCreateData4[i]);
         }
-        D_8011A3E0_mgmode = -1;
+        mgmode_PictureCreateData1 = -1;
     }
 }
 
@@ -117,23 +120,25 @@ typedef struct CamData {
     f32 unk_1C;
 } CamData;
 
-extern f32 D_8011B6A4_mgmode;
-extern Vec D_8011B898_mgmode;
-extern CamData *D_8011B954_mgmode;
-extern s8 D_8011B958_mgmode;
+extern f32 mgmode_SceneSetupData1;
+extern Vec mgmode_PrevRot;
+extern CamData *mgmode_Views;
+extern s8 mgmode_ViewNo;
 
-void func_80116E24_mgmode(s16 arg0) {
-    CRot = D_8011B954_mgmode[arg0].rot;
-    D_8011B898_mgmode = CRot;
+// Jump the camera to a stored view.
+void mgmode_ViewSet(s16 arg0) {
+    CRot = mgmode_Views[arg0].rot;
+    mgmode_PrevRot = CRot;
 
-    Center = D_8011B954_mgmode[arg0].center;
-    CZoom = D_8011B954_mgmode[arg0].zoom;
+    Center = mgmode_Views[arg0].center;
+    CZoom = mgmode_Views[arg0].zoom;
 
-    D_8011B6A4_mgmode = D_8011B954_mgmode[arg0].unk_1C;
-    D_8011B958_mgmode = arg0;
+    mgmode_SceneSetupData1 = mgmode_Views[arg0].unk_1C;
+    mgmode_ViewNo = arg0;
 }
 
-void func_80116ED4_mgmode(s16 presetIdx, s16 duration, s16 easeType, void (*callback)(s16 *)) {
+// Move the camera to a stored view.
+void mgmode_ViewMove(s16 presetIdx, s16 duration, s16 easeType, void (*callback)(s16 *)) {
     Vec rotDelta;      /* sp10 */
     Vec centerDelta;   /* sp20 */
     Vec rotStart;      /* sp30 */
@@ -152,9 +157,9 @@ void func_80116ED4_mgmode(s16 presetIdx, s16 duration, s16 easeType, void (*call
     s16 i;
 
     cb = callback;
-    rot = D_8011B954_mgmode[presetIdx].rot;
-    center = D_8011B954_mgmode[presetIdx].center;
-    zoom = D_8011B954_mgmode[presetIdx].zoom;
+    rot = mgmode_Views[presetIdx].rot;
+    center = mgmode_Views[presetIdx].center;
+    zoom = mgmode_Views[presetIdx].zoom;
 
     eye.x = sindf(rot.y) * cosdf(rot.x) * zoom + center.x;
     eye.y = -sindf(rot.x) * zoom + center.y;
@@ -176,9 +181,9 @@ void func_80116ED4_mgmode(s16 presetIdx, s16 duration, s16 easeType, void (*call
     centerDelta.y = center.y - Center.y;
     centerDelta.z = center.z - Center.z;
     zoomDelta = zoom - CZoom;
-    unkDelta = D_8011B954_mgmode[presetIdx].unk_1C - D_8011B6A4_mgmode;
+    unkDelta = mgmode_Views[presetIdx].unk_1C - mgmode_SceneSetupData1;
     cbArg[1] = duration;
-    unkStart = D_8011B6A4_mgmode;
+    unkStart = mgmode_SceneSetupData1;
     centerStart = Center;
     rotStart = CRot;
     zoomStart = CZoom;
@@ -192,14 +197,14 @@ void func_80116ED4_mgmode(s16 presetIdx, s16 duration, s16 easeType, void (*call
             } else {
                 d = -cosdf(i * 180.0f / duration) * 0.5f + 0.5f;
             }
-            D_8011B898_mgmode.x = CRot.x = d * rotDelta.x + rotStart.x;
-            D_8011B898_mgmode.y = CRot.y = d * rotDelta.y + rotStart.y;
-            D_8011B898_mgmode.z = CRot.z = d * rotDelta.z + rotStart.z;
+            mgmode_PrevRot.x = CRot.x = d * rotDelta.x + rotStart.x;
+            mgmode_PrevRot.y = CRot.y = d * rotDelta.y + rotStart.y;
+            mgmode_PrevRot.z = CRot.z = d * rotDelta.z + rotStart.z;
             Center.x = d * centerDelta.x + centerStart.x;
             Center.y = d * centerDelta.y + centerStart.y;
             Center.z = d * centerDelta.z + centerStart.z;
             CZoom = d * zoomDelta + zoomStart;
-            D_8011B6A4_mgmode = d * unkDelta + unkStart;
+            mgmode_SceneSetupData1 = d * unkDelta + unkStart;
             if (callback != (void (*)(s16 *))-1) {
                 cbArg[0] = i;
                 cb(cbArg);
@@ -209,9 +214,9 @@ void func_80116ED4_mgmode(s16 presetIdx, s16 duration, s16 easeType, void (*call
     } else {
         for (i = 0; i <= duration; i++) {
             d = (1.0f / duration) * i;
-            D_8011B898_mgmode.x = CRot.x = d * rotDelta.x + rotStart.x;
-            D_8011B898_mgmode.y = CRot.y = d * rotDelta.y + rotStart.y;
-            D_8011B898_mgmode.z = CRot.z = d * rotDelta.z + rotStart.z;
+            mgmode_PrevRot.x = CRot.x = d * rotDelta.x + rotStart.x;
+            mgmode_PrevRot.y = CRot.y = d * rotDelta.y + rotStart.y;
+            mgmode_PrevRot.z = CRot.z = d * rotDelta.z + rotStart.z;
             Center.x = d * centerDelta.x + centerStart.x;
             Center.y = d * centerDelta.y + centerStart.y;
             Center.z = d * centerDelta.z + centerStart.z;
@@ -223,12 +228,13 @@ void func_80116ED4_mgmode(s16 presetIdx, s16 duration, s16 easeType, void (*call
             HuPrcVSleep();
         }
     }
-    func_80116E24_mgmode(presetIdx);
+    mgmode_ViewSet(presetIdx);
 }
 
 #ifdef NON_MATCHING
 f32 atan2df(f32, f32);
-void func_801177BC_mgmode(Vec *arg0, Vec *arg1) {
+// Work out the view values from an eye and a target point.
+void mgmode_CameraFromPoints(Vec *arg0, Vec *arg1) {
     f32 temp_f0;
     f32 temp_f22;
     f32 temp_f24;
@@ -247,7 +253,8 @@ void func_801177BC_mgmode(Vec *arg0, Vec *arg1) {
     Center = *arg1;
 }
 #else
-void func_801177BC_mgmode(Vec *eye, Vec *at) {
+// Work out the view values from an eye and a target point.
+void mgmode_CameraFromPoints(Vec *eye, Vec *at) {
     f32 dx;
     f32 dz;
     f32 dy;
@@ -275,7 +282,8 @@ void func_801177BC_mgmode(Vec *eye, Vec *at) {
 #define MM_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-void func_801178E0_mgmode(Vec *center, Vec *rot, f32 zoom, Vec *pos, Vec *at, Vec *up) {
+// Work out eye, target and up from view values.
+void mgmode_CameraToPoints(Vec *center, Vec *rot, f32 zoom, Vec *pos, Vec *at, Vec *up) {
     f32 rx;
     f32 ry;
     f32 rz;
@@ -310,10 +318,11 @@ void func_801178E0_mgmode(Vec *center, Vec *rot, f32 zoom, Vec *pos, Vec *at, Ve
     up->z = MM_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
 }
 
-extern s16 D_8011B66C_mgmode;
-void func_801180A4_mgmode(void);
+extern s16 mgmode_CursorProcData5;
+void mgmode_CursorFadeProc(void);
 
-void func_80117DD0_mgmode(void) {
+// Move the hand cursor between the places.
+void mgmode_CursorProc(void) {
     s16 prev;
     s16 i;
     s16 x0;
@@ -323,102 +332,110 @@ void func_80117DD0_mgmode(void) {
     f32 s;
 
     prev = -1;
-    D_8011B66E_mgmode = 0;
-    D_8011B66C_mgmode = InitEspriteSlot(espFileLoad(0x11000E), 0, 1);
-    espPriSet(D_8011B66C_mgmode, 1);
-    espPosSet(D_8011B66C_mgmode, 0xA0, 0x78);
-    espDispOff(D_8011B66C_mgmode);
-    D_8011B664_mgmode = 0xA0;
-    D_8011B666_mgmode = 0x78;
-    D_8011B668_mgmode = 10;
-    omAddPrcObj(func_801180A4_mgmode, 0x3F00, 0x800, 0);
+    mgmode_CursorProcData6 = 0;
+    mgmode_CursorProcData5 = InitEspriteSlot(espFileLoad(0x11000E), 0, 1);
+    espPriSet(mgmode_CursorProcData5, 1);
+    espPosSet(mgmode_CursorProcData5, 0xA0, 0x78);
+    espDispOff(mgmode_CursorProcData5);
+    mgmode_CursorProcData1 = 0xA0;
+    mgmode_CursorProcData2 = 0x78;
+    mgmode_CursorProcData3 = 10;
+    omAddPrcObj(mgmode_CursorFadeProc, 0x3F00, 0x800, 0);
     while (TRUE) {
         HuPrcVSleep();
-        if (D_8011B66E_mgmode != 0) {
-            if (prev != D_8011B66A_mgmode && D_8011B66A_mgmode != -1) {
-                if ((s16)D_8011B670_mgmode[D_8011B66A_mgmode].unk00 != (s16)D_8011B664_mgmode || (s16)D_8011B670_mgmode[D_8011B66A_mgmode].unk02 != (s16)D_8011B666_mgmode) {
-                    x0 = D_8011B664_mgmode;
-                    y0 = D_8011B666_mgmode;
-                    dx = D_8011B670_mgmode[D_8011B66A_mgmode].unk00 - D_8011B664_mgmode;
-                    dy = D_8011B670_mgmode[D_8011B66A_mgmode].unk02 - D_8011B666_mgmode;
-                    for (i = 1; i <= D_8011B668_mgmode; i++) {
-                        s = sindf(90.0f / D_8011B668_mgmode * i);
-                        D_8011B664_mgmode = (s16)(x0 + dx * s);
-                        D_8011B666_mgmode = (s16)(y0 + dy * s);
-                        espPosSet(D_8011B66C_mgmode, D_8011B664_mgmode, D_8011B666_mgmode);
+        if (mgmode_CursorProcData6 != 0) {
+            if (prev != mgmode_CursorProcData4 && mgmode_CursorProcData4 != -1) {
+                if ((s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk00 != (s16)mgmode_CursorProcData1 || (s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk02 != (s16)mgmode_CursorProcData2) {
+                    x0 = mgmode_CursorProcData1;
+                    y0 = mgmode_CursorProcData2;
+                    dx = mgmode_CursorProcData7[mgmode_CursorProcData4].unk00 - mgmode_CursorProcData1;
+                    dy = mgmode_CursorProcData7[mgmode_CursorProcData4].unk02 - mgmode_CursorProcData2;
+                    for (i = 1; i <= mgmode_CursorProcData3; i++) {
+                        s = sindf(90.0f / mgmode_CursorProcData3 * i);
+                        mgmode_CursorProcData1 = (s16)(x0 + dx * s);
+                        mgmode_CursorProcData2 = (s16)(y0 + dy * s);
+                        espPosSet(mgmode_CursorProcData5, mgmode_CursorProcData1, mgmode_CursorProcData2);
                         HuPrcVSleep();
                     }
                 }
-                prev = D_8011B66A_mgmode;
+                prev = mgmode_CursorProcData4;
             }
         } else {
-            prev = D_8011B66A_mgmode;
+            prev = mgmode_CursorProcData4;
         }
-        espPosSet(D_8011B66C_mgmode, D_8011B664_mgmode, D_8011B666_mgmode);
+        espPosSet(mgmode_CursorProcData5, mgmode_CursorProcData1, mgmode_CursorProcData2);
     }
 }
 
 void espTPLvlSet(u16, s16);
 
-void func_801180A4_mgmode(void) {
+// Fade the cursor in and out.
+void mgmode_CursorFadeProc(void) {
     s16 prev;
     s16 i;
 
     prev = 0;
     while (TRUE) {
         HuPrcVSleep();
-        if (prev == D_8011B66E_mgmode) {
+        if (prev == mgmode_CursorProcData6) {
             continue;
         }
-        if (D_8011B66E_mgmode != 0) {
-            espDispOn(D_8011B66C_mgmode);
+        if (mgmode_CursorProcData6 != 0) {
+            espDispOn(mgmode_CursorProcData5);
             for (i = 0; i < 5; i++) {
-                espTPLvlSet(D_8011B66C_mgmode, i * 63.75f);
+                espTPLvlSet(mgmode_CursorProcData5, i * 63.75f);
                 HuPrcVSleep();
             }
         } else {
             for (i = 0; i < 5; i++) {
-                espTPLvlSet(D_8011B66C_mgmode, 255.0f - i * 63.75f);
+                espTPLvlSet(mgmode_CursorProcData5, 255.0f - i * 63.75f);
                 HuPrcVSleep();
             }
-            espDispOff(D_8011B66C_mgmode);
+            espDispOff(mgmode_CursorProcData5);
         }
-        prev = D_8011B66E_mgmode;
+        prev = mgmode_CursorProcData6;
     }
 }
 
-void func_801181F4_mgmode(s16 index) {
-    D_8011B664_mgmode = D_8011B670_mgmode[index].unk00;
-    D_8011B666_mgmode = D_8011B670_mgmode[index].unk02;
-    D_8011B66A_mgmode = index;
+// Put the cursor on a place.
+void mgmode_CursorJump(s16 index) {
+    mgmode_CursorProcData1 = mgmode_CursorProcData7[index].unk00;
+    mgmode_CursorProcData2 = mgmode_CursorProcData7[index].unk02;
+    mgmode_CursorProcData4 = index;
 }
 
-void func_8011822C_mgmode(MgmodePair *pairs) {
+// Set the list of places for the cursor.
+void mgmode_CursorPlacesSet(MgmodePair *pairs) {
     s16 i;
 
-    D_8011B670_mgmode = pairs;
+    mgmode_CursorProcData7 = pairs;
     for (i = 0; (s16)pairs[i].unk00 != -1 || (s16)pairs[i].unk02 != -1; i++) {
-        D_8011B630_mgmode[i] = 0;
+        mgmode_CursorPlacesSetData1[i] = 0;
     }
 }
 
-void func_8011829C_mgmode(s16 arg0) {
-    D_8011B668_mgmode = arg0;
+// Set the cursor speed.
+void mgmode_CursorSpeedSet(s16 arg0) {
+    mgmode_CursorProcData3 = arg0;
 }
 
-void func_801182A8_mgmode(s16 arg0) {
-    D_8011B66A_mgmode = arg0;
+// Choose the place the cursor goes to.
+void mgmode_CursorPlaceSet(s16 arg0) {
+    mgmode_CursorProcData4 = arg0;
 }
 
-void func_801182B4_mgmode(s16 arg0) {
-    D_8011B66E_mgmode = arg0;
+// Show or hide the cursor.
+void mgmode_CursorDispSet(s16 arg0) {
+    mgmode_CursorProcData6 = arg0;
 }
 
-void func_801182C0_mgmode(s16 arg0) {
-    D_8011B630_mgmode[arg0] = 1;
+// Stop the cursor from using a place.
+void mgmode_CursorPlaceBlock(s16 arg0) {
+    mgmode_CursorPlacesSetData1[arg0] = 1;
 }
 
-s16 func_801182DC_mgmode(s16 dx, s16 dy) {
+// Find the nearest place in the pushed direction.
+s16 mgmode_CursorNeighborFind(s16 dx, s16 dy) {
     f32 dir[32][2];
     f32 dist[32];
     s16 i;
@@ -430,12 +447,12 @@ s16 func_801182DC_mgmode(s16 dx, s16 dy) {
     f32 ny;
     f32 min;
 
-    for (i = 0; (s16)D_8011B670_mgmode[i].unk00 != -1 || (s16)D_8011B670_mgmode[i].unk02 != -1; i++) {
-        if (i == D_8011B66A_mgmode || D_8011B630_mgmode[i] != 0) {
+    for (i = 0; (s16)mgmode_CursorProcData7[i].unk00 != -1 || (s16)mgmode_CursorProcData7[i].unk02 != -1; i++) {
+        if (i == mgmode_CursorProcData4 || mgmode_CursorPlacesSetData1[i] != 0) {
             dist[i] = -1.0f;
         } else {
-            x = (s16)D_8011B670_mgmode[D_8011B66A_mgmode].unk00 - (s16)D_8011B670_mgmode[i].unk00;
-            y = (s16)D_8011B670_mgmode[D_8011B66A_mgmode].unk02 - (s16)D_8011B670_mgmode[i].unk02;
+            x = (s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk00 - (s16)mgmode_CursorProcData7[i].unk00;
+            y = (s16)mgmode_CursorProcData7[mgmode_CursorProcData4].unk02 - (s16)mgmode_CursorProcData7[i].unk02;
             dist[i] = HuSqrtf(x * x + y * y);
             d = dist[i];
             dir[i][0] = x / d;
@@ -445,7 +462,7 @@ s16 func_801182DC_mgmode(s16 dx, s16 dy) {
     d = HuSqrtf(dx * dx + dy * dy);
     nx = dx / d;
     ny = dy / d;
-    for (i = 0; (s16)D_8011B670_mgmode[i].unk00 != -1 || (s16)D_8011B670_mgmode[i].unk02 != -1; i++) {
+    for (i = 0; (s16)mgmode_CursorProcData7[i].unk00 != -1 || (s16)mgmode_CursorProcData7[i].unk02 != -1; i++) {
         if (!(dist[i] < 0.0f)) {
             x = nx - dir[i][0];
             y = ny - dir[i][1];
@@ -456,7 +473,7 @@ s16 func_801182DC_mgmode(s16 dx, s16 dy) {
     }
     min = 100000.0f;
     best = -1;
-    for (i = 0; (s16)D_8011B670_mgmode[i].unk00 != -1 || (s16)D_8011B670_mgmode[i].unk02 != -1; i++) {
+    for (i = 0; (s16)mgmode_CursorProcData7[i].unk00 != -1 || (s16)mgmode_CursorProcData7[i].unk02 != -1; i++) {
         if (!(dist[i] < 0.0f) && dist[i] < min) {
             min = dist[i];
             best = i;
@@ -465,7 +482,8 @@ s16 func_801182DC_mgmode(s16 dx, s16 dy) {
     return best;
 }
 
-void func_80118624_mgmode(s16 dst, s16 src) {
+// Copy the position of one model to another.
+void mgmode_ModelPosCopy(s16 dst, s16 src) {
     HmfModelData[dst].pos.x = HmfModelData[src].pos.x;
     HmfModelData[dst].pos.y = HmfModelData[src].pos.y;
     HmfModelData[dst].pos.z = HmfModelData[src].pos.z;
@@ -479,15 +497,16 @@ typedef struct MgModeFxWork {
     /* 0x20 */ f32 unk20;
     /* 0x24 */ f32 unk24;
 } MgModeFxWork;
-extern s32 D_8011A3E4_mgmode[];
-extern s16 D_8011A3F4_mgmode;
-extern s16 D_8011B678_mgmode[][4];
+extern s32 mgmode_SparklesCreateData1[];
+extern s16 mgmode_SparklesCreateData2;
+extern s16 mgmode_SparklesCreateData3[][4];
 s16 HmfAnimRead(HmfData *, s32, char *);
 void HuParticleSetup(s16, s32, s32, void (*)(s16));
-void func_801188BC_mgmode(omObjData *);
-void func_80118B8C_mgmode(s16);
+void mgmode_SparklesUpdate(omObjData *);
+void mgmode_SparklesMove(s16);
 
-s16 func_80118678_mgmode(f32 x, f32 y, f32 z, f32 w) {
+// Create the sparkle models of the four players.
+s16 mgmode_SparklesCreate(f32 x, f32 y, f32 z, f32 w) {
     s16 i;
     s16 model;
     s16 anim;
@@ -495,8 +514,8 @@ s16 func_80118678_mgmode(f32 x, f32 y, f32 z, f32 w) {
     omObjData *obj;
 
     for (i = 0; i < 4; i++) {
-        model = ModelRead3(D_8011A3E4_mgmode[i], 0x2A9);
-        D_8011B678_mgmode[D_8011A3F4_mgmode][i] = model;
+        model = ModelRead3(mgmode_SparklesCreateData1[i], 0x2A9);
+        mgmode_SparklesCreateData3[mgmode_SparklesCreateData2][i] = model;
         anim = HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8");
         Hu3DModelCameraSet(model, 2);
         HmfAnimFrameSet(anim, i * 2);
@@ -505,7 +524,7 @@ s16 func_80118678_mgmode(f32 x, f32 y, f32 z, f32 w) {
         Hu3DModelRemakeStatic(model);
         Hu3DModelVtxBufferCopy(model);
         Hu3DModelDynamicFree(model);
-        HuParticleSetup(model, -1, 0, func_80118B8C_mgmode);
+        HuParticleSetup(model, -1, 0, mgmode_SparklesMove);
         work = (MgModeFxWork *)HmfModelData[model].unkBC;
         work->unk1C = x;
         work->unk20 = y;
@@ -513,36 +532,39 @@ s16 func_80118678_mgmode(f32 x, f32 y, f32 z, f32 w) {
         work->unk08 = w;
         Hu3DModelAttrChange(model, 4, 4);
     }
-    obj = omAddObj(10, 10, 10, -1, func_801188BC_mgmode);
-    obj->work[0] = D_8011A3F4_mgmode;
-    D_8011A3F4_mgmode++;
+    obj = omAddObj(10, 10, 10, -1, mgmode_SparklesUpdate);
+    obj->work[0] = mgmode_SparklesCreateData2;
+    mgmode_SparklesCreateData2++;
     return obj->work[0];
 }
 
-void func_80118888_mgmode(s16 arg0) {
-    D_8011A3F8_mgmode[arg0] = 1;
+// Turn on one player's sparkles.
+void mgmode_SparklesOn(s16 arg0) {
+    mgmode_SparklesOnData1[arg0] = 1;
 }
 
-void func_801188A4_mgmode(s16 arg0) {
-    D_8011A3F8_mgmode[arg0] = 0;
+// Turn off one player's sparkles.
+void mgmode_SparklesOff(s16 arg0) {
+    mgmode_SparklesOnData1[arg0] = 0;
 }
 
-extern s16 D_8011B698_mgmode[];
-void func_801189C4_mgmode(s16);
+extern s16 mgmode_SparklesUpdateData1[];
+void mgmode_SparklesSpawn(s16);
 
-void func_801188BC_mgmode(omObjData *obj) {
+// Keep a player's sparkles going.
+void mgmode_SparklesUpdate(omObjData *obj) {
     s16 id;
     s16 i;
 
     id = obj->work[0];
-    if (D_8011A3F8_mgmode[id] != 0) {
+    if (mgmode_SparklesOnData1[id] != 0) {
         for (i = 0; i < 4; i++) {
-            Hu3DModelAttrChange(D_8011B678_mgmode[id][i], 4, 0);
-            if (((D_8011B698_mgmode[id] + i) & 3) == 0) {
-                func_801189C4_mgmode(D_8011B678_mgmode[id][i]);
+            Hu3DModelAttrChange(mgmode_SparklesCreateData3[id][i], 4, 0);
+            if (((mgmode_SparklesUpdateData1[id] + i) & 3) == 0) {
+                mgmode_SparklesSpawn(mgmode_SparklesCreateData3[id][i]);
             }
         }
-        D_8011B698_mgmode[id]++;
+        mgmode_SparklesUpdateData1[id]++;
     }
 }
 
@@ -563,7 +585,8 @@ typedef struct MgModeSparkState {
     /* 0x58 */ MgModeSpark *sparks;
 } MgModeSparkState;
 
-void func_801189C4_mgmode(s16 model) {
+// Start new sparkle particles.
+void mgmode_SparklesSpawn(s16 model) {
     HmfData *hmf;
     MgModeFxWork *w;
     MgModeSpark *p;
@@ -590,7 +613,8 @@ void func_801189C4_mgmode(s16 model) {
     }
 }
 
-void func_80118B8C_mgmode(s16 modelId) {
+// Draw callback: move the sparkle particles.
+void mgmode_SparklesMove(s16 modelId) {
     MgModeSparkState *st;
     u16 n;
     HmfData *hmf;
@@ -621,32 +645,34 @@ void func_80118B8C_mgmode(s16 modelId) {
     }
 }
 
-void func_80118CD8_mgmode(void) {
+// Reset the game flags when leaving.
+void mgmode_FlagsRestore(void) {
     _ClearFlag(0x1C);
     SLSaveCommon(1);
     _ClearFlag(0xD);
     _SetFlag(0x1C);
 }
 
-extern s16 D_8011B808_mgmode;
+extern s16 mgmode_ControllerNo;
 
-void func_80118D0C_mgmode(void) {
+// Treat the control pad as the stick.
+void mgmode_DpadToStick(void) {
     f32 x;
     f32 y;
     f32 len;
 
     y = 0.0f;
     x = 0.0f;
-    if (D_800CDA7C_main[D_8011B808_mgmode] & 0x200) {
+    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x200) {
         x = -1.0f;
     }
-    if (D_800CDA7C_main[D_8011B808_mgmode] & 0x100) {
+    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x100) {
         x += 1.0f;
     }
-    if (D_800CDA7C_main[D_8011B808_mgmode] & 0x800) {
+    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x800) {
         y += 1.0f;
     }
-    if (D_800CDA7C_main[D_8011B808_mgmode] & 0x400) {
+    if (D_800CDA7C_main[mgmode_ControllerNo] & 0x400) {
         y += -1.0f;
     }
     if ((x == 0.0f) & (y == 0.0f)) {
@@ -654,7 +680,7 @@ void func_80118D0C_mgmode(void) {
     }
     {
         len = HuSqrtf(x * x + y * y);
-        D_800CBB6E_main[D_8011B808_mgmode] = x / len * 50.0f;
-        D_800D20A1_main[D_8011B808_mgmode] = y / len * 50.0f;
+        D_800CBB6E_main[mgmode_ControllerNo] = x / len * 50.0f;
+        D_800D20A1_main[mgmode_ControllerNo] = y / len * 50.0f;
     }
 }

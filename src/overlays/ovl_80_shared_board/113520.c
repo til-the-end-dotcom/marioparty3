@@ -3,11 +3,11 @@
 #include "malloc.h"
 #include "mallocblock.h"
 
-// // Controller rumble for board events.
+// Controller rumble for board events.
 
 extern s8 D_80101E80_shared_board[];
 
-// // Rumble a player's controller with one of six preset patterns.
+// Rumble a player's controller with one of six preset patterns.
 void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength) {
     if (playerIndex == CUR_PLAYER) {
         playerIndex = MBPlayerTurnGet();
@@ -36,7 +36,7 @@ void MBPlayerVibrate(s16 playerIndex, s16 vibrationStrength) {
     }
 }
 
-// // Repeat the pattern with a pause in between.
+// Repeat the pattern with a pause in between.
 static void sMBPlayerVibrateProc(void) {
     UnkVibrateProcess* temp_s0;
 

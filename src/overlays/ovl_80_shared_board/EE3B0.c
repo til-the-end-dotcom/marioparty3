@@ -1,7 +1,7 @@
 #include "common.h"
 #include "ovl_80.h"
 
-// // Debug helpers: a button-combination watcher and a readout of the hidden block spaces.
+// Debug helpers: a button-combination watcher and a readout of the hidden block spaces.
 
 extern s32 fontcolor;
 
@@ -11,7 +11,7 @@ typedef struct UnkData {
     s16 unk_08;
 } UnkData;
 
-// // Print text with a one-pixel drop shadow (debug font).
+// Print text with a one-pixel drop shadow (debug font).
 static void sMBDebugPrint(u16 arg0, u16 arg1, char *arg2, u8 arg3, u8 arg4) {
     fontcolor = arg4;
     print8((arg0 + 1), (arg1 + 1), arg2);
@@ -19,8 +19,8 @@ static void sMBDebugPrint(u16 arg0, u16 arg1, char *arg2, u8 arg3, u8 arg4) {
     print8(arg0, arg1, arg2);
 }
 
-// // Follow the buttons as they are pressed. A wrong press starts the combination over;
-// // once every entry of the 0-terminated list has been pressed, progress is set to -1.
+// Follow the buttons as they are pressed. A wrong press starts the combination over;
+// once every entry of the 0-terminated list has been pressed, progress is set to -1.
 static void sMBDebugComboProc(void) {
     s16 temp_v0;
     s16 temp_v0_2;
@@ -45,7 +45,7 @@ static void sMBDebugComboProc(void) {
     }
 }
 
-// // Start watching for the given 0-terminated button combination.
+// Start watching for the given 0-terminated button combination.
 void MBDebugComboCreate(u16 *buttons) {
     Process *process;
     UnkData *work;
@@ -62,7 +62,7 @@ void MBDebugComboKill(Process* arg0) {
     omDelPrcObj(arg0->next);
 }
 
-// // 1 if the whole combination has been entered.
+// 1 if the whole combination has been entered.
 s32 MBDebugComboDoneCheck(UnkData* arg0) {
     if (~arg0->unk_08) {
         return 0;
@@ -75,7 +75,7 @@ void func_800DA948_shared_board(void) {
 }
 
 // this needs a \0 due to rodata splitting problems
-// // Print which spaces hold the hidden star block (KMS) and hidden coin block (KMC).
+// Print which spaces hold the hidden star block (KMS) and hidden coin block (KMC).
 void MBDebugKakusiMasuPrint(s32 x, s16 y) {
 
     sprintf(D_800D5218_main, "KMS: %d", kakusiMasuStar);

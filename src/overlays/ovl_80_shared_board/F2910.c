@@ -8,8 +8,8 @@
 #include "10C230.h"
 #include "ECA50.h"
 
-// // The minigame roulette shown at the end of a turn and for duel, item and battle games:
-// // a list of minigame names with a highlight that runs down it and slows to a stop.
+// The minigame roulette shown at the end of a turn and for duel, item and battle games:
+// a list of minigame names with a highlight that runs down it and slows to a stop.
 
 extern u32 D_800D2094_main;
 extern u32 D_80100EE8_shared_board;
@@ -107,7 +107,7 @@ extern s16 D_80102C12_shared_board;
 static void MBMgCallCursorSprCreate(void);
 
 
-// // Tick sound, at most once every 4 frames.
+// Tick sound, at most once every 4 frames.
 static void MBMgCallCursorFXPlay(void) {
     if (D_800D2094_main >= (D_80100EE8_shared_board + 4)) {
         HuAudFXPlay(0x104);
@@ -115,8 +115,8 @@ static void MBMgCallCursorFXPlay(void) {
     }
 }
 
-// // State in work[0]: 0 unfold the list, 4 open it sideways, 1 run the highlight until it
-// // stops on the chosen entry, 2 remember the result and close, 3 wait.
+// State in work[0]: 0 unfold the list, 4 open it sideways, 1 run the highlight until it
+// stops on the chosen entry, 2 remember the result and close, 3 wait.
 static void MBMgCallListExec(omObjData *arg0) {
     ItemSlotEntry *entry = NULL;
     s32 i;
@@ -287,7 +287,7 @@ static void MBMgCallListExec(omObjData *arg0) {
     }
 }
 
-// // Forget which minigames were played recently.
+// Forget which minigames were played recently.
 void MBMgCallHisInit(void) {
     s32 category;
     s32 minigameCategoryIndex;
@@ -383,8 +383,8 @@ static void MBMgCallCursorSprCreate(void) {
 }
 
 // TODO: this function is a confusing mess. BUG_FIX macros should work to make it act correctly?
-// // Build the list: pick different minigames of the wanted type, skipping recent ones,
-// // and write their names (hidden names for ones not unlocked yet).
+// Build the list: pick different minigames of the wanted type, skipping recent ones,
+// and write their names (hidden names for ones not unlocked yet).
 void MBMgCallListCreate(s32 arg0) {
     Sp18Struct sp18;
     ItemSlotEntry *entry;
@@ -534,7 +534,7 @@ void func_800E00EC_shared_board(void) {
 }
 
 // Fisher–Yates shuffle via selection with removal
-// // Write the numbers 0..count in random order.
+// Write the numbers 0..count in random order.
 void MBArrayShuffle(u8 *output, s32 count) {
     s8 pool[256];
     s32 i;
@@ -556,8 +556,8 @@ void MBArrayShuffle(u8 *output, s32 count) {
     }
 }
 
-// // Decide each player's final panel colour: green ones are turned into blue or red,
-// // with odds that depend on how the others are split.
+// Decide each player's final panel colour: green ones are turned into blue or red,
+// with odds that depend on how the others are split.
 static void MBMgCallColorGet(u8 *outSpaceTypes) {
     s32 redAssignmentFlags[MB_MAX_PLAYERS];
     u8 shuffledOrder[MB_MAX_PLAYERS];
@@ -739,7 +739,7 @@ DefinitelyNotItemRectTable const D_801020E0_shared_board = {
       (DefinitelyNotItemRect *)D_80100E10_shared_board }
 };
 
-// // The whole end-of-turn sequence: colours, roulette and the VS screen.
+// The whole end-of-turn sequence: colours, roulette and the VS screen.
 static void MBMgCallExec(void) {
     u8 sp10[MB_MAX_PLAYERS];
     u8 spaceTypes[MB_MAX_PLAYERS];
@@ -1010,7 +1010,7 @@ Process *MBMgCallBattleCreate(void) {
     return temp_v0;
 }
 
-// // Roulette for an item minigame.
+// Roulette for an item minigame.
 static void sMBMgCallItemExec(void) {
     u32 sp20[2];
     Object *temp_v0;
@@ -1119,7 +1119,7 @@ typedef struct UnkSize10_2 {
     char unk_0C[4];
 } UnkSize10_2;
 
-// // Roulette for a duel between two players.
+// Roulette for a duel between two players.
 static void sMBMgCallDuelExec(void) {
     s32 temp_v1;
     s32 temp_v1_2;

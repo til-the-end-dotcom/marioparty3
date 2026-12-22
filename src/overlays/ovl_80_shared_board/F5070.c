@@ -1,7 +1,7 @@
 #include "common.h"
 #include "FA250.h"
 
-// // The floating "+3" / "-3" coin change display above a player or status box.
+// The floating "+3" / "-3" coin change display above a player or status box.
 
 #define UNK_SIZE 4
 #define UNK_SIZE2 2
@@ -14,7 +14,7 @@ extern omObjData *D_80102C38_shared_board[UNK_SIZE];
 
 static void MBCoinChangeKill(s32 arg0);
 
-// // Bob the number up or down, then squash it flat and remove it after 30 frames.
+// Bob the number up or down, then squash it flat and remove it after 30 frames.
 static void sMBCoinChangeMain(omObjData *arg0) {
     Vec sp10;
     f32 sp20[2];
@@ -110,7 +110,7 @@ void MBCoinChangeKillAll(void) {
     }
 }
 
-// // Build the sprites: coin icon, sign and up to three digits (amount limited to +-999).
+// Build the sprites: coin icon, sign and up to three digits (amount limited to +-999).
 static void sMBCoinChangeExec(s32 player, s32 amount) {
     Vec sp18;
     f32 sp28[2];
@@ -223,13 +223,13 @@ static void sMBCoinChangeExec(s32 player, s32 amount) {
     }
 }
 
-// // Show it over the player's status box.
+// Show it over the player's status box.
 void MBCoinChangeStatusCreate(s32 arg0, s32 arg1) {
     D_80102C48_shared_board = 0;
     sMBCoinChangeExec(arg0, arg1);
 }
 
-// // Show it over the player on the board.
+// Show it over the player on the board.
 void MBCoinChangeCreate(s32 player, s32 coins) {
     D_80102C48_shared_board = 1;
     sMBCoinChangeExec(player, coins);

@@ -11,8 +11,8 @@
 #include "FA250.h"
 #include "10C230.h"
 
-// // Message window input, jumping and face animation for models, player ranking, and the
-// // pause menu.
+// Message window input, jumping and face animation for models, player ranking, and the
+// pause menu.
 
 typedef struct UnkPauseMesWork {
     /* 0x00 */ s32 *mes;
@@ -71,7 +71,7 @@ static void sMBWinInputExec(s32, s32, s32);
 static void sMBWinPairInputExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 static void sMBWinAnyInputExec(s32 arg0, s32 arg1);
 
-// // Set how long the computer player looks at a message.
+// Set how long the computer player looks at a message.
 void MBWinComWaitSet(s32 arg0) {
     D_800A12C4_main = arg0;
     sMBWinComWaitNextSet(arg0);
@@ -93,7 +93,7 @@ void MBWinInputTextWait(s32 arg0, s32 arg1) {
     sMBWinInputExec(arg0, arg1, 1);
 }
 
-// // Let one player (or the computer) answer a window.
+// Let one player (or the computer) answer a window.
 static void sMBWinInputExec(s32 arg0, s32 arg1, s32 arg2) {
     s16 sp18[MB_MAX_PLAYERS];
     s32 hasCom = 0;
@@ -151,7 +151,7 @@ void MBWinPairInputTextWait(s32 arg0, s32 arg1, s32 arg2) {
     sMBWinPairInputExec(arg0, arg1, arg2, 1);
 }
 
-// // The same for either of two players.
+// The same for either of two players.
 static void sMBWinPairInputExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS] = {1, 2, 4, 8};
@@ -208,7 +208,7 @@ void func_800EE2C0_shared_board(s32 arg0) {
     sMBWinAnyInputExec(arg0, 1);
 }
 
-// // The same for any human player.
+// The same for any human player.
 static void sMBWinAnyInputExec(s32 arg0, s32 arg1) {
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS] = {1, 2, 4, 8};
@@ -278,7 +278,7 @@ void func_800EE614_shared_board(s32 arg0) {
     func_8005F904_main();
 }
 
-// // Start a jump with the given speed and gravity.
+// Start a jump with the given speed and gravity.
 void func_800EE688_shared_board(Object* arg0, f32 arg1, f32 arg2) {
     arg0->velocity.y = arg1;
     arg0->velocity.z = arg2;
@@ -322,7 +322,7 @@ void func_800EE740_shared_board(void) {
     }
 }
 
-// // When the current motion ends, blend to the stored next motion.
+// When the current motion ends, blend to the stored next motion.
 static void sMBMotionEndShiftMain(omObjData *func) {
     UnkBoard *temp_s0;
 
@@ -374,7 +374,7 @@ void MBModelMotionWait(Object *arg0) {
     }
 }
 
-// // Rank by stars then coins; 0 is first place.
+// Rank by stars then coins; 0 is first place.
 s32 BoardPlayerRankCalc(s32 player) {
     s32 rank;
     s32 i;
@@ -462,7 +462,7 @@ s32 MBPlayerScoreGet(s32 arg0) {
 }
 
 //unused
-// // Final score, including the bonus stars when board flag 0xF is set.
+// Final score, including the bonus stars when board flag 0xF is set.
 s32 MBPlayerResultScoreGet(s32 arg0) {
     s32 var_a0_2;
     s32 i;
@@ -507,7 +507,7 @@ s32 MBPlayerResultScoreGet(s32 arg0) {
 }
 
 //unused
-// // Wait for a human to press A or B (half a second if all are computers).
+// Wait for a human to press A or B (half a second if all are computers).
 void MBPlayerButtonWait(void) {
     s32 i;
 
@@ -539,7 +539,7 @@ void MBPlayerButtonWait(void) {
     }
 }
 
-// // Random number from 0 to one less than arg0.
+// Random number from 0 to one less than arg0.
 s32 MBRand(f32 arg0) { // 800EFE20 in duel mode,
     // rand8 returns an unsigned byte
     u8 randomByte1 = rand8();
@@ -559,7 +559,7 @@ void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
     arg0->omObj1->work[2] = (u8)arg2;
 }
 
-// // Empty.
+// Empty.
 void func_800EF068_shared_board(void) {
 }
 
@@ -569,7 +569,7 @@ void MBGuideFaceSet(Object* arg0, s32 arg1) {
     func_80017954_main(arg0->omObj1->model[0], arg0->omObj1->work[1], arg0->omObj1->work[2], arg0->omObj1->work[0]);
 }
 
-// // Pick a player index at random, weighted by rank.
+// Pick a player index at random, weighted by rank.
 s32 func_800EF0D8_shared_board(s32 arg0) {
     s32 randVal;
     s32 scoreIndex;
@@ -688,7 +688,7 @@ static void sMBPauseTurnNumKill(UnkBoard8* arg0) {
     func_800F2CA4_shared_board(arg0);
 }
 
-// // First page of the pause menu.
+// First page of the pause menu.
 static s16 MBPauseMainScrExec(s32 arg0) {
     Unk3* temp_s2;
     Unk3* temp_s3;
@@ -953,7 +953,7 @@ static s16 sMBPauseWinInputGet(void) {
     return var_t0;
 }
 
-// // Show the current value of one option.
+// Show the current value of one option.
 static void sMBPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1) {
     void *data;
     s32 dataNum;
@@ -1268,7 +1268,7 @@ static s32 MBPauseQuitWinExec(s32 arg0) {
     return 4;
 }
 
-// // 1 if a human player is on this controller port.
+// 1 if a human player is on this controller port.
 static s32 sMBPausePadHumanCheck(s16 arg0) {
     GW_PLAYER* player;
     s32 i;
@@ -1387,7 +1387,7 @@ static void sMBPausePadFlashMain(void) {
     }
 }
 
-// // Change which controller each player uses and whether it is a computer.
+// Change which controller each player uses and whether it is a computer.
 static s32 MBPausePadCfgExec(s32 arg0) {
     s16 sel;
     UnkBoard8* panel;

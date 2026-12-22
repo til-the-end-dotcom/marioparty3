@@ -2,14 +2,14 @@
 #include "game/board.h"
 #include "101840.h"
 
-// // Board message windows: opening them, waiting for input and closing them.
-// // The versions that set the "any player" flag first let any human player
-// // advance the message instead of only the current one.
+// Board message windows: opening them, waiting for input and closing them.
+// The versions that set the "any player" flag first let any human player
+// advance the message instead of only the current one.
 
 extern s16 D_80101480_shared_board;
 extern s16 mbWinAnyPlayerF;
 
-// // Wait for the window to be dismissed.
+// Wait for the window to be dismissed.
 static void sMBDlgWinWait(s16 arg0) {
     if ((GwSystem.current_player_index == 4) || (mbWinAnyPlayerF != 0)) {
         MBWinAnyInputWait(arg0);
@@ -18,7 +18,7 @@ static void sMBDlgWinWait(s16 arg0) {
     MBWinInputWait(arg0, GwSystem.current_player_index);
 }
 
-// // Wait for the text to finish, leaving the window up.
+// Wait for the text to finish, leaving the window up.
 static void sMBDlgWinTextWait(s16 arg0, s32 arg1) {
     if ((GwSystem.current_player_index == 4) || (mbWinAnyPlayerF != 0)) {
         func_800EE2C0_shared_board(arg0);
@@ -35,7 +35,7 @@ void func_800EBF98_shared_board(s16 arg0, s32 arg1) {
     MBWinInputWait(arg0, arg1);
 }
 
-// // Make a window for the message size in arg1, centred when a y position is given.
+// Make a window for the message size in arg1, centred when a y position is given.
 s16 MBWinCreate(s16 arg0, s16 *arg1, s16 arg2) {
     s32 result;
 
@@ -76,7 +76,7 @@ void MBWinOpen(s32 arg0) {
     func_80061388_main(temp_v0);
 }
 
-// // Open a window with up to five pieces of text inserted into the message.
+// Open a window with up to five pieces of text inserted into the message.
 void MBWinInsertOpen(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
     s16 sp18[2];
     s16 temp_v0;
@@ -156,7 +156,7 @@ void MBDlgResultWinExec(s32 arg0) {
     func_8005F364_main(temp_v0);
 }
 
-// // Show a message at height y, wait for it to be dismissed and remove it.
+// Show a message at height y, wait for it to be dismissed and remove it.
 void MBDlgWinExecY(s16 arg0, s32 arg1, s32 arg2) {
     s16 sp10[2];
     s16 temp_v0;
@@ -187,7 +187,7 @@ void MBDlgWinExecYAny(s16 arg0, s32 arg1, s16 arg2) {
     mbWinAnyPlayerF = 0;
 }
 
-// // Open a message window and return at once.
+// Open a message window and return at once.
 void MBDlgWinCreate(s32 arg0, s32 arg1) {
     s16 sp10[2];
     s16 temp_v0;
@@ -211,7 +211,7 @@ void MBDlgWinKill(void) {
     func_8005F364_main(mbDlgWinId);
 }
 
-// // Like MBDlgWinCreate with up to five inserted texts; waits for the text to finish.
+// Like MBDlgWinCreate with up to five inserted texts; waits for the text to finish.
 void MBDlgWinInsertCreateY(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
     s16 sp10[2];
     s16 temp_v0;
@@ -296,7 +296,7 @@ void func_800ECA38_shared_board(void) {
     mbWinAnyPlayerF = 0;
 }
 
-// // Sets a value applied to later windows (window field unk_35, meaning unknown).
+// Sets a value applied to later windows (window field unk_35, meaning unknown).
 void func_800ECAA8_shared_board(s32 arg0) {
     D_80101480_shared_board = arg0;
 }

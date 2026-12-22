@@ -5,10 +5,10 @@
 #include "1006F0.h"
 #include "EC3B0.h"
 
-// // Running the arrow selector: a process that animates the choice, fed by
-// // messages from the player's controller or from the computer player's logic.
-// // Messages: 0 and up = select that arrow, -2 next, -3 previous, -4 confirm,
-// // -5 cancel, -6 clear the selection.
+// Running the arrow selector: a process that animates the choice, fed by
+// messages from the player's controller or from the computer player's logic.
+// Messages: 0 and up = select that arrow, -2 next, -3 previous, -4 confirm,
+// -5 cancel, -6 clear the selection.
 
 // UnkBoard2* MBArrowCreate(s32);
 // UnkEA790Struct* MBArrowSelCreate(void);
@@ -18,8 +18,8 @@
 // f32 MBVecAngleBetweenGet(Vec*, Vec*);
 // s16 MBPadStickTiltCheck(s16, f32);
 
-// // Apply selector messages and make the selected arrow pulse. After a confirm,
-// // the other arrows shrink away over 30 frames and the process ends.
+// Apply selector messages and make the selected arrow pulse. After a confirm,
+// the other arrows shrink away over 30 frames and the process ends.
 static void sMBArrowSelProc(void) {
     s32 mesg;
     s32 ret;
@@ -143,7 +143,7 @@ s32 func_800D7250_shared_board(UnkEA790Struct* sel, s32 mesg) {
     return - 1;
 }
 
-// // Read the player's stick and pick the arrow within 38 degrees of it. A confirms.
+// Read the player's stick and pick the arrow within 38 degrees of it. A confirms.
 static void sMBArrowSelPadProc(void) {
     Vec stick;
     Vec diff;
@@ -192,8 +192,8 @@ static void sMBArrowSelPadProc(void) {
 }
 
 
-// // Start the selector for a player. Returns 1 if that player is computer controlled,
-// // in which case the caller has to send the choice itself.
+// Start the selector for a player. Returns 1 if that player is computer controlled,
+// in which case the caller has to send the choice itself.
 s32 func_800D742C_shared_board(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
     GW_PLAYER* player;
     Process* proc;
@@ -217,7 +217,7 @@ s32 func_800D742C_shared_board(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
     return -1;
 }
 
-// // Wait until the choice is made and return the arrow's index (-1 if cancelled).
+// Wait until the choice is made and return the arrow's index (-1 if cancelled).
 s32 func_800D7518_shared_board(UnkEA790Struct* sel) {
     if (sel->proc != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), sel->proc);
@@ -227,7 +227,7 @@ s32 func_800D7518_shared_board(UnkEA790Struct* sel) {
     return sel->unk_0C;
 }
 
-// // Put the arrow a set distance from one point towards another, facing that way.
+// Put the arrow a set distance from one point towards another, facing that way.
 void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist) {
     Vec dir;
 
@@ -237,8 +237,8 @@ void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist) {
     HuVecAdd(&arrow->obj->coords, &dir, from);
 }
 
-// // Make a selector with one arrow around the player for each space in the list
-// // (a negative entry ends the list).
+// Make a selector with one arrow around the player for each space in the list
+// (a negative entry ends the list).
 static UnkEA790Struct* sMBArrowSelSpacesCreate(s16 arg0, s16* arg1, s32 arg2) {
     GW_PLAYER* player;
     UnkBoard2* arrow;

@@ -7,8 +7,8 @@
 #include "EC3B0.h"
 #include "1006F0.h"
 
-// // Board models: creation, per-frame placement, drop shadows and motion (animation) data.
-// // Motion data is shared between models and freed when its use count drops to zero.
+// Board models: creation, per-frame placement, drop shadows and motion (animation) data.
+// Motion data is shared between models and freed when its use count drops to zero.
 
 typedef struct UnkObj {
     Object *unk_00;
@@ -44,14 +44,14 @@ static s16 MBMotionLock(s16 arg0) {
     return arg0;
 }
 
-// // Load a motion file and count one use of it.
+// Load a motion file and count one use of it.
 s16 MBMotionFileCreate(s32 arg0) {
     s16 res = func_8001F1FC_main(DataRead(arg0), 8);
     mbMotionUseTbl[res]++;
     return res;
 }
 
-// // Drop one use of a motion, freeing it at zero.
+// Drop one use of a motion, freeing it at zero.
 void MBMotionKill(s16 arg0) {
     if (arg0 != -1) {
         if (mbMotionUseTbl[arg0] != 0) {
@@ -63,7 +63,7 @@ void MBMotionKill(s16 arg0) {
     }
 }
 
-// // Count another use of an already loaded motion.
+// Count another use of an already loaded motion.
 static s16 sMBMotionLink(s16 arg0) {
     if (mbMotionUseTbl[arg0] != 0){
         mbMotionUseTbl[arg0]++;
@@ -86,7 +86,7 @@ void MBModelClose(void) {
     }
 }
 
-// // Allocate a model entry with default values and link it into the list.
+// Allocate a model entry with default values and link it into the list.
 static Object *sMBModelAlloc(void) {
     Object *temp_v0;
 
@@ -112,7 +112,7 @@ static Object *sMBModelAlloc(void) {
     return temp_v0;
 }
 
-// // Make a model from the model table.
+// Make a model from the model table.
 Object* MBModelCreate(u8 arg0, u32* arg1) {
     Object* temp_v0;
 
@@ -125,8 +125,8 @@ Object* MBModelCreate(u8 arg0, u32* arg1) {
     return temp_v0;
 }
 
-// // Make a model and its shadow from data files, with an optional motion list
-// // (the first word of the list is the count).
+// Make a model and its shadow from data files, with an optional motion list
+// (the first word of the list is the count).
 Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
     Object *object;
     omObjData *objData;
@@ -192,8 +192,8 @@ Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
     return object;
 }
 
-// // Per-frame update: apply the jump height (velocity.x/y/z are height, speed and
-// // gravity), copy position and scale to the object and hide it when off screen.
+// Per-frame update: apply the jump height (velocity.x/y/z are height, speed and
+// gravity), copy position and scale to the object and hide it when off screen.
 static void sMBModelMain(omObjData *playerObj) {
     f32 sp10[2];
     Object *temp_s0;
@@ -253,12 +253,12 @@ static void sMBModelMain(omObjData *playerObj) {
 
 extern f32 mbShadowHeightMax;
 
-// // Set the height at which the shadow disappears.
+// Set the height at which the shadow disappears.
 void func_800D95C4_shared_board(f32 arg0) {
     mbShadowHeightMax = arg0;
 }
 
-// // Keep the shadow under its model, shrinking it as the model rises.
+// Keep the shadow under its model, shrinking it as the model rises.
 static void sMBModelShadowMain(omObjData* arg0) {
     f32 var_f20;
     Object* temp_s0;
@@ -297,7 +297,7 @@ void MBModelTempAllocFree(Object* arg0) {
     }
 }
 
-// // Make a second model that shares the data of an existing one.
+// Make a second model that shares the data of an existing one.
 Object *MBModelLinkCreate(Object *src) {
     Object *object;
     omObjData *objData;
@@ -446,7 +446,7 @@ s32 MBModelCheck(Object* arg0) {
 }
 
 
-// // Switch motion at once. -1 selects the model's own motion.
+// Switch motion at once. -1 selects the model's own motion.
 void MBMotionSet(Object *arg0, s16 arg1, u16 arg2) {
     u16 var_v1;
 
@@ -461,7 +461,7 @@ void MBMotionSet(Object *arg0, s16 arg1, u16 arg2) {
     func_8001C814_main(arg0->omObj1->model[0], -1, arg2);
 }
 
-// // Switch motion with a blend.
+// Switch motion with a blend.
 void MBMotionShiftSet(Object* arg0, s16 arg1, s32 arg2, s32 arg3, u16 arg4) {
     s16 var;
     
@@ -475,7 +475,7 @@ void MBMotionShiftSet(Object* arg0, s16 arg1, s32 arg2, s32 arg3, u16 arg4) {
     func_8001C624_main(arg0->omObj1->model[0], var, arg2, arg3, arg4);
 }
 
-// // 1 when the current motion has reached its end.
+// 1 when the current motion has reached its end.
 u16 MBMotionCheck(Object* arg0) {
     u16 ret = 0;
     
@@ -485,7 +485,7 @@ u16 MBMotionCheck(Object* arg0) {
     return ret;
 }
 
-// // 1 when the current motion is at its first frame.
+// 1 when the current motion is at its first frame.
 u16 func_800D9E80_shared_board(Object* arg0) {
     u16 ret;
 
@@ -517,7 +517,7 @@ static void sMBModelTurnMain(omObjData* arg0) {
 }
 
 //unused
-// // Turn a model to face a point over a number of frames. Nothing calls this.
+// Turn a model to face a point over a number of frames. Nothing calls this.
 omObjData* func_800D9F5C_shared_board(Object* model, Vec* target, s32 frames) {
     Vec sp18;
     f32 var_f20;

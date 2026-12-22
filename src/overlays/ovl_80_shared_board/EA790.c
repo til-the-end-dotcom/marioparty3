@@ -3,12 +3,12 @@
 #include "ECA50.h"
 #include "malloc.h"
 
-// // Direction arrows the player picks from (for example where paths branch):
-// // creating the arrows and the list that holds them.
+// Direction arrows the player picks from (for example where paths branch):
+// creating the arrows and the list that holds them.
 
 //this file matches BE940.c in ovl_81
 
-// // Make one arrow model. arg0 picks the model (all three entries are the same one).
+// Make one arrow model. arg0 picks the model (all three entries are the same one).
 UnkBoard2 *MBArrowCreate(s32 arg0) {
     s32 models[3] = { 0x00000016, 0x00000016, 0x00000016 };
     UnkBoard2 *arrow;
@@ -29,7 +29,7 @@ static void sMBArrowKill(UnkBoard2* arg0) {
     HuMemMemoryFreeTemp(arg0);
 }
 
-// // Make an empty arrow selector.
+// Make an empty arrow selector.
 UnkEA790Struct* MBArrowSelCreate(void) {
     UnkEA790Struct* sel;
 
@@ -43,7 +43,7 @@ UnkEA790Struct* MBArrowSelCreate(void) {
     return sel;
 }
 
-// // Remove the selector with all of its arrows.
+// Remove the selector with all of its arrows.
 void func_800D6CA0_shared_board(UnkEA790Struct* sel) {
     UnkBoard2** arrows;
     s32 i;
@@ -63,7 +63,7 @@ void func_800D6CA0_shared_board(UnkEA790Struct* sel) {
     HuMemMemoryFreeTemp(sel);
 }
 
-// // Add an arrow to the selector. Flag 1 makes it the one selected at the start.
+// Add an arrow to the selector. Flag 1 makes it the one selected at the start.
 void MBArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
     UnkBoard2 **newList;
     UnkBoard2 **dst;
@@ -98,7 +98,7 @@ void MBArrowSelAdd(UnkEA790Struct *sel, UnkBoard2 *arrow, u16 flags) {
 }
 
 //unused
-// // Take one arrow out of the selector. Nothing calls this.
+// Take one arrow out of the selector. Nothing calls this.
 void MBArrowSelRemove(UnkEA790Struct *sel, UnkBoard2* arrow) {
     UnkBoard2 **newList;
     UnkBoard2 **dst;

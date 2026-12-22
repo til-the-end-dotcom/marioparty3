@@ -8,8 +8,8 @@
 #include "EE660.h"
 #include "F5B90.h"
 
-// // The full board map screen: the background picture, an icon for each thing registered
-// // by the board, a line from each player's box to their position, and the character icons.
+// The full board map screen: the background picture, an icon for each thing registered
+// by the board, a line from each player's box to their position, and the character icons.
 
 typedef struct UnkBoard6 {
     /* 0x00 */ s8 unk_00;
@@ -41,7 +41,7 @@ extern s32 D_80100804_shared_board[];
 extern s32 D_80100824_shared_board[];
 extern s32 D_80105990_shared_board;
 
-// // Set the board's map picture and empty the icon list.
+// Set the board's map picture and empty the icon list.
 void MBMapFullInit(s32 arg0) {
     s32 i;
 
@@ -53,11 +53,11 @@ void MBMapFullInit(s32 arg0) {
     mbMapFullIconNum = 0;
 }
 
-// // Empty.
+// Empty.
 void MBMapFullClose(void) {
 }
 
-// // Register a map icon that follows an object, with a screen offset. Returns its index.
+// Register a map icon that follows an object, with a screen offset. Returns its index.
 s32 func_800D771C_shared_board(s8 type, Object* obj, s16 ofsX, s16 ofsY) {
     UnkBoard6* temp_v0;
 
@@ -73,7 +73,7 @@ void func_800D7770_shared_board(s32 arg0) {
     mbMapFullIconTbl[arg0].unk_00 = -1;
 }
 
-// // Register a map icon at a fixed board position.
+// Register a map icon at a fixed board position.
 void func_800D7790_shared_board(s8 type, Vec* pos, s16 ofsX, s16 ofsY) {
     UnkBoard6* temp_v1;
 
@@ -100,7 +100,7 @@ static void MBMapFullStarGlowKill(void) {
     }
 }
 
-// // Flash and pulse the star icon's glow.
+// Flash and pulse the star icon's glow.
 static void MBMapFullStarGrow(void) {
     f32 temp_f0;
     f32 var_f20;
@@ -149,7 +149,7 @@ static Process* MBMapFullStarGlowCreate(s16 xPos, s16 yPos) {
     return starGlowProc;
 }
 
-// // Stretch and turn a line so it runs from the player's box to their position.
+// Stretch and turn a line so it runs from the player's box to their position.
 static void MBMapFullLinePosFix(UnkBoard8* arg0, s16 arg1) {
     Vec sp10;
     f32 vecAngle;
@@ -199,7 +199,7 @@ void MBMapFullLineKill(void) {
     }
 }
 
-// // Flash the selected player's line and draw the others behind it.
+// Flash the selected player's line and draw the others behind it.
 static void MBMapFullLineFlash(void) {
     UnkBoard8 *entry;
     s16 sel;
@@ -251,8 +251,8 @@ static void MBMapFullLineFlash(void) {
     }
 }
 
-// // Show the map until a button is pressed, letting the stick pick a player, then
-// // restore the board view.
+// Show the map until a button is pressed, letting the stick pick a player, then
+// restore the board view.
 static void MBMapFullMain(void) {
     Vec2f sp10;
     f32 sp18[2];            /* MBCamera3Dto2D target (sp18/sp1C) */
@@ -425,7 +425,7 @@ static void MBMapFullMain(void) {
     omDelPrcObj(NULL);
 }
 
-// // Open the map for the given controller and wait until it is closed.
+// Open the map for the given controller and wait until it is closed.
 void MBMapFullExec(s32 playerPadNo) {
     Process* temp_s1;
     Process* temp_v0;

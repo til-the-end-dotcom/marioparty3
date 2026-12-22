@@ -5,8 +5,8 @@
 #include "10C230.h"
 #include "101840.h"
 
-// // Players on the board: positions on spaces, facing, walking between spaces and
-// // other small turn helpers.
+// Players on the board: positions on spaces, facing, walking between spaces and
+// other small turn helpers.
 
 typedef struct UnkProcess {
     /* 0x00 */ Vec vec1;
@@ -29,13 +29,13 @@ void MBPlayerPosMasuSet(s16 playerNo, s16 spaceIdx) {
     MBMasuPosGet(playerNo, spaceIdx, &GwPlayer[playerNo].player_obj->coords);
 }
 
-// // Unit vector pointing from the first point to the second.
+// Unit vector pointing from the first point to the second.
 void MBVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2) {
     HuVecSubtract(arg2, arg1, arg0);
     MBVecNormalize(arg2);
 }
 
-// // Make a player face a point.
+// Make a player face a point.
 void MBPlayerDirPosSet(s16 playerIdx, Vec* arg1) {
     Object* playerObj;
 
@@ -43,7 +43,7 @@ void MBPlayerDirPosSet(s16 playerIdx, Vec* arg1) {
     MBVecDirGet(&playerObj->coords, arg1, &playerObj->rot);
 }
 
-// // Make a model face a space.
+// Make a model face a space.
 void MBModelDirMasuSet(Object* arg0, s16 arg1) {
     MBVecDirGet(&arg0->coords, &MBMasuGet(arg1)->coords, &arg0->rot);
 }
@@ -58,7 +58,7 @@ void MBPlayerForwardSet(s16 playerNo) {
     MBVecForwardSet(&MBPlayerGet(playerNo)->player_obj->rot);
 }
 
-// // Tilt and turn a model towards the camera.
+// Tilt and turn a model towards the camera.
 void func_800ECC54_shared_board(Object* obj) {
     Vec sp10;
     Vec sp20;
@@ -71,7 +71,7 @@ void func_800ECC54_shared_board(Object* obj) {
     obj->omObj1->rot.z = 0;
 }
 
-// // Swap the board positions of two players.
+// Swap the board positions of two players.
 void MBPlayerMasuSwap(s16 playerNoOne, s16 playerNoTwo) {
     GW_PLAYER* playerOne = MBPlayerGet(playerNoOne);
     GW_PLAYER* playerTwo = MBPlayerGet(playerNoTwo);
@@ -107,7 +107,7 @@ void MBPlayerMasuSwap(s16 playerNoOne, s16 playerNoTwo) {
     playerTwo->rev = (playerTwo->rev & ~1) | (prevRev & 1);
 }
 
-// // Set the colour the player's box shows for the kind of space landed on.
+// Set the colour the player's box shows for the kind of space landed on.
 void MBPlayerMasuColorSet(s16 playerNo, s16 spaceType) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
     u8 newColor;
@@ -146,7 +146,7 @@ s16 MBTotalStarGet(void) {
     return starTotal;
 }
 
-// // True with roughly the given percent chance.
+// True with roughly the given percent chance.
 s16 MBRandCheck100(s8 arg0) {
     u8 randByte = rand8();
     s32 chance = arg0;
@@ -159,7 +159,7 @@ s16 MBTurnRemain(void) {
     return system->total_turns - system->current_turn + 1;
 }
 
-// // 1 if the stick is pushed at least this far.
+// 1 if the stick is pushed at least this far.
 s32 MBPadStickTiltCheck(s16 arg0, f32 arg1) {
     Vec sp10;
     s32 var_v0;
@@ -195,8 +195,8 @@ typedef struct UnkVecStruct2 {
     f32 unk_1C;
 } UnkVecStruct2; //sizeof 0x20
 
-// // Rotate a direction from one heading to another over a number of frames, optionally
-// // with two extra full turns.
+// Rotate a direction from one heading to another over a number of frames, optionally
+// with two extra full turns.
 static void sMBVecTurnProc(void) {
     UnkVecStruct* temp_s0 = HuPrcCurrentGet()->user_data;
     s32 temp_s1 = temp_s0->unk_1C;
@@ -246,14 +246,14 @@ Process* func_800ED128_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
     return temp_v0;
 }
 
-// // Like the turn above, with the extra spins.
+// Like the turn above, with the extra spins.
 Process* func_800ED1E4_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, s32 arg3) {
     Process* proc = func_800ED128_shared_board(arg0, arg1, arg2, arg3);
     ((UnkVecStruct*)(proc->user_data))->unk_20 = 1;
     return proc;
 }
 
-// // Turn a player towards a space over a number of frames.
+// Turn a player towards a space over a number of frames.
 void func_800ED20C_shared_board(s16 playerNo, s32 arg1, s16 masuAbsIndex) {
     GW_PLAYER* player = MBPlayerGet(playerNo);
     Vec sp10;
@@ -263,7 +263,7 @@ void func_800ED20C_shared_board(s16 playerNo, s32 arg1, s16 masuAbsIndex) {
     func_800ED128_shared_board(&player->player_obj->rot, &sp10, &player->player_obj->rot, arg1);
 }
 
-// // Move a position in a straight line over a fixed number of frames.
+// Move a position in a straight line over a fixed number of frames.
 void MBPosMoveProc(omObjData *obj) {
     UnkProcess *temp_s0 = HuPrcCurrentGet()->user_data;
     s32 interpolationTime = temp_s0->interpolationTime;
@@ -306,7 +306,7 @@ void MBPlayerPosMoveSet(s16 playerNo, s32 interpolationFrameTotal) {
     HuPrcChildWait();
 }
 
-// // Move a position towards a target at a fixed speed, ending exactly on it.
+// Move a position towards a target at a fixed speed, ending exactly on it.
 static void sMBPosStepProc(void) {
     UnkVecStruct2* temp_s0 = HuPrcCurrentGet()->user_data;
     f32 temp_f20 = temp_s0->unk_1C;
@@ -363,7 +363,7 @@ static void sMBPosStepEndProc(void) {
     omDelPrcObj(NULL);
 }
 
-// // Like MBPosStepCreate, but the last move is a full step instead of stopping on the target.
+// Like MBPosStepCreate, but the last move is a full step instead of stopping on the target.
 Process* func_800ED75C_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
     Process* temp_v0 = omAddPrcObj(sMBPosStepEndProc, 0x4002, 0, 0x50);
     UnkVecStruct2* temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct2));
@@ -376,7 +376,7 @@ Process* func_800ED75C_shared_board(Vec* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
     return temp_v0;
 }
 
-// // Walk a player to the next space at a fixed speed and wait.
+// Walk a player to the next space at a fixed speed and wait.
 void MBPlayerPosStepSet(s16 arg0, f32 arg1) {
     Vec sp10;
     Vec sp20;
@@ -392,7 +392,7 @@ void MBPlayerPosStepSet(s16 arg0, f32 arg1) {
     HuPrcChildWait();
 }
 
-// // Set the player's position on the space links (current, next and previous).
+// Set the player's position on the space links (current, next and previous).
 void MBMoveMasuSet(s16 playerNo, s16 link, s16 idx) {
     GW_PLAYER* player;
 
@@ -432,7 +432,7 @@ void MBMoveBackMasuSet(s16 playerNo, s16 arg1, s16 arg2) {
     }
 }
 
-// // Sets two board flags; if flag 3 is set, leaves for another overlay and returns 1.
+// Sets two board flags; if flag 3 is set, leaves for another overlay and returns 1.
 s32 func_800EDA58_shared_board(void) {
     s32 ret = 0;
 
@@ -457,7 +457,7 @@ typedef struct UnkUserData {
     f32 velocity;
 } UnkUserData;
 
-// // Bob a model up and down.
+// Bob a model up and down.
 static void sMBModelFloatProc(void) {
     UnkUserData* temp_v0 = HuPrcCurrentGet()->user_data;
     Object* temp_s0 = temp_v0->obj;

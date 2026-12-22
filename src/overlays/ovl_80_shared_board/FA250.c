@@ -7,9 +7,9 @@
 #include "EC3B0.h"
 #include "101840.h"
 
-// // The board's pre-rendered background (HVQ-compressed tiles decoded on their own threads),
-// // the board camera, sprites placed at board positions, and the board spaces themselves.
-// // Spaces are grouped into chains ("links"); a position is a chain number and an index in it.
+// The board's pre-rendered background (HVQ-compressed tiles decoded on their own threads),
+// the board camera, sprites placed at board positions, and the board spaces themselves.
+// Spaces are grouped into chains ("links"); a position is a chain number and an index in it.
 
 #define BG_TEXEL(entry, off) (*(u16 *)((u8 *)(entry)->pixels + (off)))
 #define BG_TEX_SIZE (64 * 48 * 2)
@@ -167,7 +167,7 @@ void MBBackClose(void) {
     }
 }
 
-// // Load a background's header and set up its tile tables.
+// Load a background's header and set up its tile tables.
 void MBBackCreate(s32 arg0, s32 arg1) {
     UnkModelStruct* temp_v0_3;
     s32 temp_s2;
@@ -249,7 +249,7 @@ static f32 MBBackMaxYGet(void) {
     return ((D_80102DC8_shared_board - 120.0f) / D_8010341C_shared_board) + 120.0f;
 }
 
-// // Keep a view position inside the picture. Returns which edges it hit.
+// Keep a view position inside the picture. Returns which edges it hit.
 static u16 MBBackPosClamp(Vec2f* arg0, f32 arg1) {
     s32 var_v1;
 
@@ -281,7 +281,7 @@ void MBBackDispSet(u16 arg0) {
     }
 }
 
-// // Thread: copy compressed tiles from ROM and pass them to the decoder.
+// Thread: copy compressed tiles from ROM and pass them to the decoder.
 static void sMBBackDmaThread(void) {
     OverlayBgEntry* sp10;
 
@@ -367,7 +367,7 @@ static void sMBBackLzDecode(u8 *input, u8 *output, s32 compressedSize) {
 }
 
 // Decode a board image tile into RGBA5551 pixels.
-// // Thread: decompress HVQ tiles into pixels.
+// Thread: decompress HVQ tiles into pixels.
 static void sMBBackDecodeThread(void) {
     OverlayBgEntry *sp10;
     HvqHeader *temp_a0;
@@ -536,7 +536,7 @@ static s32 sMBBackTileRomGet(u16 arg0) {
     return D_80102DB8_shared_board + D_80101244_shared_board[(arg0)];
 }
 
-// // Find a tile in the cache or queue it for loading.
+// Find a tile in the cache or queue it for loading.
 static OverlayBgEntry *sMBBackTileGet(u16 arg0) {
     OverlayBgEntry *entry;
     OverlayBgEntry *slot;
@@ -580,7 +580,7 @@ static OverlayBgEntry *sMBBackTileGet(u16 arg0) {
     return slot;
 }
 
-// // Request the 8 x 6 tiles around the view.
+// Request the 8 x 6 tiles around the view.
 static void sMBBackTileUpdate(void) {
     s32 tileX;
     s32 tileY;
@@ -947,7 +947,7 @@ void func_800E9344_shared_board(f32 nearZ, f32 farZ) {
     D_80101254_shared_board = farZ;
 }
 
-// // Every frame: set up the camera and scroll the view towards its target.
+// Every frame: set up the camera and scroll the view towards its target.
 static void sMBCameraProc(void) {
     Vec sp10;
     s16 sp20[2];
@@ -1018,7 +1018,7 @@ f32 MBCameraScrollDivGet(void) {
     return D_80103418_shared_board;
 }
 
-// // Aim the view at a board position.
+// Aim the view at a board position.
 u16 MBCameraPos3DSet(Vec *arg0) {
     Vec sp10;
     f32 scale;
@@ -1060,7 +1060,7 @@ void MBCameraPos2DGet(Vec2f *arg0) {
     arg0->y = -((D_801049F8_shared_board[1] / 4.0f) - 120.0f);
 }
 
-// // Screen position of a board position.
+// Screen position of a board position.
 void MBCamera3Dto2D(Vec* arg0, f32* arg1) {
     UnkCam3DStruct sp10;
     f32 temp_f0;
@@ -1113,7 +1113,7 @@ s32 MBCameraStopCheck(void) {
     return D_80102DC0_shared_board & 2;
 }
 
-// // Restart the tile loader and jump straight to a position.
+// Restart the tile loader and jump straight to a position.
 void func_800E9AF0_shared_board(Vec* arg0, s32 arg1) {
     f32 temp_f20;
     f32 temp_f22;
@@ -1160,7 +1160,7 @@ void MBCameraScrPosSet(s16 arg0, s16 arg1) {
 }
 
 
-// // Draw each board sprite at its position, moving it and wrapping at the edges.
+// Draw each board sprite at its position, moving it and wrapping at the edges.
 static void sMBBoardSprMain(void) {
     UnkBoard7 *obj;
     f32 pos[2];
@@ -1232,7 +1232,7 @@ void MBBoardSprInit(void) {
     D_80105200_shared_board = 0;
 }
 
-// // Make a sprite from a data file at a board position. Returns its index.
+// Make a sprite from a data file at a board position. Returns its index.
 s32 MBBoardSprCreate(s32 file, Vec *pos) {
     UnkBoard7 *obj;
     Process *proc;
@@ -1358,7 +1358,7 @@ void MBMasuSprDispOff(void) {
     D_801012BC_shared_board = 0;
 }
 
-// // 0 reloads the background, 1 turns the loaded tiles grey.
+// 0 reloads the background, 1 turns the loaded tiles grey.
 void MBBackColorModeSet(s16 arg0) {
     OverlayBgEntry *entry;
     u16 color;
@@ -1481,7 +1481,7 @@ extern u8 D_80101308_shared_board[]; //u8 array that links space type to render 
 void func_80017CD0_main(Mtx*, f32, f32, f32);
 void func_80089980_main(Mtx*, Mtx*);
 
-// // Draw the space pictures on the ground.
+// Draw the space pictures on the ground.
 static void MBMasuDraw(Gfx **arg0, Mtx *arg1, s32 arg2) {
     Gfx **gfxPos = arg0;
     Mtx sp10;
@@ -1574,7 +1574,7 @@ u16 *func_800EAE00_shared_board(u16 *base, s32 offset) {
     return (u16 *)((u8 *)base + *(u16 *)((u8 *)base + offset));
 }
 
-// // Read a board's space and chain data.
+// Read a board's space and chain data.
 s32 MBMasuCreate(s32 arg0, s32 arg1) {
     f32 sp10[3];
     LinkData* var_s1_2;
@@ -1685,7 +1685,7 @@ static s16 sMBMasuLinkIdxFind(s16 arg0, s16 arg1) {
     return -1;
 }
 
-// // Find the chain and index holding a space.
+// Find the chain and index holding a space.
 void func_800EB24C_shared_board(s16 arg0, s8 *chainOut, s8 *linkOut) {
     s32 chain;
     s32 link;
@@ -1701,7 +1701,7 @@ void func_800EB24C_shared_board(s16 arg0, s8 *chainOut, s8 *linkOut) {
     }
 }
 
-// // Like the above, skipping the chain given in arg1.
+// Like the above, skipping the chain given in arg1.
 s32 MBMasuLinkFindOther(s16 arg0, s8 *arg1, s8 *arg2) {
     s16 link;
     s32 i;
@@ -1750,7 +1750,7 @@ void MBPlayerStartMasuSet(void) {
     }
 }
 
-// // Pick a space of the wanted types in a chain, at random.
+// Pick a space of the wanted types in a chain, at random.
 s16 MBMasuLinkRandomGet(u16 arg0, u16 arg1) {
     s32 linkNum;
     s32 i;
@@ -1774,7 +1774,7 @@ s16 MBMasuLinkRandomGet(u16 arg0, u16 arg1) {
     return i;
 }
 
-// // Pick a random space for a hidden block, avoiding the excluded lists.
+// Pick a random space for a hidden block, avoiding the excluded lists.
 static s16 MBMasuBlockGet(u16 arg0, u8 arg1) {
     u8 var_s1;
     SpaceData *space;
@@ -1881,7 +1881,7 @@ static void sMBMasuPopProc(void) {
     omDelPrcObj(NULL);
 }
 
-// // Make a space swell briefly.
+// Make a space swell briefly.
 void func_800EB97C_shared_board(s16 arg0) {
     omAddPrcObj(sMBMasuPopProc, 0xEF00, 0, 0)->user_data = (void *)(s32)arg0;
 }
@@ -1914,7 +1914,7 @@ void MBMasuEventTblAdd(event_table_entry *arg0) {
     }
 }
 
-// // Run the events of the given kind attached to a space.
+// Run the events of the given kind attached to a space.
 s32 MBMasuEventCall(s16 arg0, s16 arg1) {
     event_list_entry *entry;
     Process *proc;
@@ -1997,7 +1997,7 @@ void MBMasuBlockTblSet(s16 *arg0) {
     D_801054F8_shared_board = i;
 }
 
-// // Make a list of the spaces of each type.
+// Make a list of the spaces of each type.
 void func_800EBDAC_shared_board(void) {
     s32 var_s0;
     s32 i, j;

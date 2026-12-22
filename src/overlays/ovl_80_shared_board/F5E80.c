@@ -19,8 +19,8 @@
 #include "mallocblock.h"
 #include "malloc.h"
 
-// // Using items on the board, the turn and minigame banners ("telop"), and the guide
-// // character shown in the corner during messages.
+// Using items on the board, the turn and minigame banners ("telop"), and the guide
+// character shown in the corner during messages.
 
 typedef struct TelopData {
     s32 unk_00;
@@ -115,7 +115,7 @@ extern SomeStruct2 D_8010225C_shared_board;
 // s32 D_80101040_shared_board[] = {0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x70, 0x71};
 
 // TODO: fix (u8*)arg1 hack
-// // Passes text to func_8005FBA4 with a value from a per-character table (purpose unknown).
+// Passes text to func_8005FBA4 with a value from a per-character table (purpose unknown).
 void func_800E2260_shared_board(s32 arg0, char *arg1) {
     if (arg0 == CUR_PLAYER) {
         arg0 = GwSystem.current_player_index;
@@ -128,12 +128,12 @@ void MBItemWarpBlockSwapInit(void) {
     mbWarpSwapPlayer2 = -1;
 }
 
-// // Nonzero if the two values differ in their low 16 bits.
+// Nonzero if the two values differ in their low 16 bits.
 s16 MBPlayerNoDiffCheck(s32 arg0, s32 arg1) {
     return ((arg1 ^ arg0) << 0x10) != 0;
 }
 
-// // Remember the two players to swap, putting the current player first.
+// Remember the two players to swap, putting the current player first.
 static void sMBItemWarpBlockSwapSet(s16 arg0, s16 arg1) {
     if (arg1 == MBPlayerTurnGet()) {
         mbWarpSwapPlayer1 = arg1;
@@ -149,7 +149,7 @@ s32 MBItemWarpBlockSwapPlayerSet(s16 arg0) {
     return 1;
 }
 
-// // The two players shrink into warp blocks and come out at each other's spaces.
+// The two players shrink into warp blocks and come out at each other's spaces.
 static void MBItemWarpBlockSwap(void) {
     GW_PLAYER *temp_s4;
     GW_PLAYER *temp_s5;
@@ -294,7 +294,7 @@ s16 MBItemWarpBlockSwapPlayerGet(void) {
     return mbWarpSwapPlayer1;
 }
 
-// // Set one of the board-supplied functions that items call.
+// Set one of the board-supplied functions that items call.
 void MBItemHookSet(s32 idx, void (*func)()) {
     MBItemSubFunctions[idx] = func;
 }
@@ -306,8 +306,8 @@ s32 MBItemNullExec(void) {
     return 0;
 }
 
-// // The item functions below run when an item is used. Most remove the item and then
-// // call a function the board supplied. Returning 0 goes back to the item menu.
+// The item functions below run when an item is used. Most remove the item and then
+// call a function the board supplied. Returning 0 goes back to the item menu.
 s32 MBItemKinokoExec(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
@@ -379,7 +379,7 @@ s32 MBItemRobBoxExec(void) {
     return 1;
 }
 
-// // Duel Glove: run a duel against another player.
+// Duel Glove: run a duel against another player.
 s32 MBItemKettouExec(void) {
     s32 temp_v0;
 
@@ -596,7 +596,7 @@ static void sMBItemHelpKill(void) {
 }
 
 // does pulsing effect of item when hovering over it as an item to use
-// // Pulse the icon of the highlighted item.
+// Pulse the icon of the highlighted item.
 static void MBItemScaleEff(void) {
     f32 temp_f0;
     f32 var_f20;
@@ -632,8 +632,8 @@ static void MBItemScaleEffCreate(void) {
 }
 
 // function that runs immediately when pressing "B" to use an item
-// // The item menu: move the cursor, A uses the item, B leaves, and C buttons open
-// // item descriptions or the map.
+// The item menu: move the cursor, A uses the item, B leaves, and C buttons open
+// item descriptions or the map.
 static void MBItemSel(void) {
     f32 sp10[2];
     s32 sp1C;
@@ -861,7 +861,7 @@ void MBItemViewExec(s32 playerNo) {
     D_800CB99C_main = 0;
 }
 
-// // Item description window; C left and right page through all items.
+// Item description window; C left and right page through all items.
 static void MBItemDesc(void) {
     s16 sp18[2];
     s16 temp_v0_2;
@@ -951,7 +951,7 @@ const u32 D_801021D0_shared_board[] = { 0x826B8274, 0x82688266, 0x82680000 };
 
 const u32 D_801021DC_shared_board[] = { 0x826C8260, 0x82718268, 0x826E0000 };
 
-// // With the Koopa suit on, take up to 20 coins from each player on the same space.
+// With the Koopa suit on, take up to 20 coins from each player on the same space.
 void MBItemKSuitWalkExec(void) {
     s8 sp20[4];
     Vec sp28;
@@ -1041,7 +1041,7 @@ void MBItemMajinLampStarExec(void) {
     MBItemSubFunctions[IFUNC_9]();
 }
 
-// // Slot holding the item, or -1.
+// Slot holding the item, or -1.
 s32 MBItemFind(s32 playerNo, s32 itemID) {
     s32 i;
 
@@ -1070,7 +1070,7 @@ s32 MBItemFindEmpty(s32 arg0) {
     return MBItemFind(arg0, -1);
 }
 
-// // Move items down so empty slots are at the end.
+// Move items down so empty slots are at the end.
 void MBItemRemoveEmpty(s32 arg0) {
     s8 *playerItems;
     s32 i;
@@ -1101,7 +1101,7 @@ void MBItemSelNoSet(s32 arg0) {
     mbItemSelNo = arg0;
 }
 
-// // For every player, clear rev flags 0x46 and set 0x28, and set the slow dice bit.
+// For every player, clear rev flags 0x46 and set 0x28, and set the slow dice bit.
 void func_800E4A94_shared_board(void) {
     GW_PLAYER* temp_v0;
     GW_PLAYER* temp_v0_2;
@@ -1116,7 +1116,7 @@ void func_800E4A94_shared_board(void) {
     }
 }
 
-// // For every player, clear rev flags 0x26 and set 0xD0.
+// For every player, clear rev flags 0x26 and set 0xD0.
 void func_800E4B18_shared_board(void) {
     GW_PLAYER* temp_v0;
     s32 i;
@@ -1190,7 +1190,7 @@ static void MBTelopLast5Main(omObjData *obj) {
     }
 }
 
-// // Grow the "player's turn" banner, hold it until a button (or a time limit), then fade it.
+// Grow the "player's turn" banner, hold it until a button (or a time limit), then fade it.
 static void MBTelopPlayerMain(omObjData* arg0) {
     GW_PLAYER* player;
     s32 i;
@@ -1303,7 +1303,7 @@ static void MBTelopMgTypeMain(omObjData *obj) {
     }
 }
 
-// // Extra banner for the last turns.
+// Extra banner for the last turns.
 static void MBTelopLast5Create(void) {
     omObjData *obj;
     void *data;
@@ -1397,7 +1397,7 @@ void MBTelopPlayerKill(void) {
     D_80102D36_shared_board &= ~(0x20 | 0x10 | 0x08 | 0x04);
 }
 
-// // Show the minigame type banner and build the matching roulette list.
+// Show the minigame type banner and build the matching roulette list.
 void MBTelopMgTypeCreate(s32 arg0, u32 arg1) {
     f32 sp18[2];
     Object* modelObj;
@@ -1520,7 +1520,7 @@ static void MBGuideMain(void) {
     }
 }
 
-// // Make the guide model on its own camera, with a message window beside it.
+// Make the guide model on its own camera, with a message window beside it.
 UnkMBGuideData* MBGuideCreate(u32* arg0, s32 arg1) {
     s32 var_a0;
     s32 var_a2;

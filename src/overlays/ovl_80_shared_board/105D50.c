@@ -4,7 +4,7 @@
 #include "ECA50.h"
 #include "F9DE0.h"
 
-// // Player helpers for the board: lookups, coins, motions and the player models.
+// Player helpers for the board: lookups, coins, motions and the player models.
 
 u8 D_80101630_shared_board[] = { 0, 1, 2, 3 };
 
@@ -115,12 +115,12 @@ u8 D_8010175C_shared_board[] = {
     14, 15, 16, 17, 18, 19, 20, 21
 };
 
-// // Index of the player whose turn it is.
+// Index of the player whose turn it is.
 s16 MBPlayerTurnGet(void) {
     return GwSystem.current_player_index;
 }
 
-// // Player data by index; a negative index means the current player.
+// Player data by index; a negative index means the current player.
 GW_PLAYER *MBPlayerGet(s32 playerNo) {
     if (playerNo < 0) {
         playerNo = MBPlayerTurnGet();
@@ -136,12 +136,12 @@ s32 MBPlayerCurrentCheck(s16 playerNo) {
     }
 }
 
-// // Nonzero if the player is computer controlled.
+// Nonzero if the player is computer controlled.
 s32 MBPlayerComCheck(s16 playerNo) {
     return MBPlayerGet(playerNo)->stat & PLAYER_IS_CPU;
 }
 
-// // Change coins, kept within 0..999, and record the most ever held.
+// Change coins, kept within 0..999, and record the most ever held.
 void MBPlayerCoinAdd(s32 playerNo, s32 amount) {
     GW_PLAYER *player;
 
@@ -158,7 +158,7 @@ void MBPlayerCoinAdd(s32 playerNo, s32 amount) {
     }
 }
 
-// // TRUE if the player has at least this many coins.
+// TRUE if the player has at least this many coins.
 s32 MBPlayerCoinCheck(s32 playerNo, s32 requiredCoins) {
     if (MBPlayerGet(playerNo)->coin >= requiredCoins) {
         return TRUE;
@@ -167,7 +167,7 @@ s32 MBPlayerCoinCheck(s32 playerNo, s32 requiredCoins) {
     }
 }
 
-// // Set the animation speed of the player's model (or of the Koopa suit).
+// Set the animation speed of the player's model (or of the Koopa suit).
 void MBPlayerSpeedSet(s32 playerNo, f32 arg1) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
@@ -214,11 +214,11 @@ void MBPlayerComLevelSet(s32 playerNo, u8 arg1) {
     MBPlayerGet(playerNo)->cpu_difficulty = D_80101630_shared_board[arg1];
 }
 
-// // Empty.
+// Empty.
 void func_800F2484_shared_board(s32 arg0) {
 }
 
-// // Hold the player model at normal size unless flag 0x04 is set.
+// Hold the player model at normal size unless flag 0x04 is set.
 static void sMBPlayerScaleProc(void) {
     GW_PLAYER *player = HuPrcCurrentGet()->user_data;
 
@@ -232,8 +232,8 @@ static void sMBPlayerScaleProc(void) {
 }
 
 // create player sprite
-// // Make a player's board model and its helper process. arg1 is the motion list,
-// // arg2 picks which of the two model tables to use.
+// Make a player's board model and its helper process. arg1 is the motion list,
+// arg2 picks which of the two model tables to use.
 void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
     Process *proc;
@@ -261,7 +261,7 @@ void MBPlayerModelMotCreate(s16 arg0, u32 *arg1) {
     MBPlayerModelCreate(arg0, arg1, 0);
 }
 
-// // Make the model with the character's usual motion list.
+// Make the model with the character's usual motion list.
 void MBPlayerModelDefaultCreate(s16 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
@@ -290,8 +290,8 @@ void MBPlayerModelKill(s16 playerNo) {
     }
 }
 
-// // Clear the player model pointers and fill in each character's motion list
-// // from the first list.
+// Clear the player model pointers and fill in each character's motion list
+// from the first list.
 void func_800F26E8_shared_board(void) {
     s32 i, j;
 
@@ -306,6 +306,6 @@ void func_800F26E8_shared_board(void) {
     }
 }
 
-// // Empty.
+// Empty.
 void func_800F27C4_shared_board(void) {
 }

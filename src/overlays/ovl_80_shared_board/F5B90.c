@@ -1,7 +1,7 @@
 #include "common.h"
 #include "malloc.h"
 
-// // The small centred help window that can be shown under board menus.
+// The small centred help window that can be shown under board menus.
 
 extern u8 D_800D6A90_main;
 extern char D_80102180_shared_board[];
@@ -36,7 +36,7 @@ s32 mbHelpWinMesTbl[] = {
     0x0000301B
 };
 
-// // Open the window, sized to fit its message.
+// Open the window, sized to fit its message.
 static void sMBHelpWinOpen(Unk3 *arg0) {
     s16 sp18[2];
 
@@ -68,8 +68,8 @@ static void sMBHelpWinClose(Unk3 *arg0) {
     arg0->winID = -1;
 }
 
-// // Object update: keep the window open, but close it while D_800D6A90 is set
-// // for windows that ask to be hidden then.
+// Object update: keep the window open, but close it while D_800D6A90 is set
+// for windows that ask to be hidden then.
 static void sMBHelpWinMain(omObjData *arg0) {
     Unk3 *temp_a0;
 
@@ -83,8 +83,8 @@ static void sMBHelpWinMain(omObjData *arg0) {
     }
 }
 
-// // Make a help window. Type picks the message, y its height on screen.
-// // Type 6 also shows the number in D_800D41C2.
+// Make a help window. Type picks the message, y its height on screen.
+// Type 6 also shows the number in D_800D41C2.
 Unk3 *func_800E210C_shared_board(s16 type, s16 y, u8 hideable) {
     Unk3 *temp_v0;
     char *temp_v0_3;

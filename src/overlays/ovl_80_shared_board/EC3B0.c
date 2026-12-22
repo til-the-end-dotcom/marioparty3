@@ -1,13 +1,13 @@
 #include "common.h"
 
-// // Small vector maths helpers for the board.
+// Small vector maths helpers for the board.
 
 f32 atan2df(f32, f32);
 void HuVecNormalize3F(Vec *);
 f32 acosdf(f32);
 f32 HuVecDot3F(Vec *, Vec *);
 
-// // Heading of a vector on the ground plane in degrees (0 is +z), or -1 if it has no length there.
+// Heading of a vector on the ground plane in degrees (0 is +z), or -1 if it has no length there.
 f32 MBVecAngleGet(Vec *arg0) {
     f32 temp_f16;
 
@@ -81,7 +81,7 @@ void MBVecRotateZ(Vec *arg0, f32 arg1) {
 }
 
 
-// // Rotate a vector by an angle around an axis (the axis gets normalized).
+// Rotate a vector by an angle around an axis (the axis gets normalized).
 void MBVecRotateAxis(Vec* vec, Vec* arg1, f32 angle) {
     Vec origPos;
     f32 temp_f2; //should be fs4
@@ -111,7 +111,7 @@ void MBVecRotateAxis(Vec* vec, Vec* arg1, f32 angle) {
               ((arg1->z * arg1->z + (1.0f - arg1->z * arg1->z) * cosdf(angle)) * origPos.z);
 }
 
-// // Angle between two vectors in degrees.
+// Angle between two vectors in degrees.
 f32 MBVecAngleBetweenGet(Vec *vec_1, Vec *vec_2) {
     f32 length;
     f32 dot;

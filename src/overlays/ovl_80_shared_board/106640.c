@@ -3,8 +3,8 @@
 #include "malloc.h"
 #include "mallocblock.h"
 
-// // Sprite sets: a sprite group together with its members' sprite ids, scales and
-// // positions, kept in a list so they can all be removed at once.
+// Sprite sets: a sprite group together with its members' sprite ids, scales and
+// positions, kept in a list so they can all be removed at once.
 
 extern UnkBoard8 *mbSprSetHead;
 extern u16 mbSprSetNum;
@@ -20,7 +20,7 @@ void func_800F2A34_shared_board(void) {
     }
 }
 
-// // Allocate a set for this many members and link it into the list.
+// Allocate a set for this many members and link it into the list.
 static UnkBoard8 *sMBSprSetAlloc(s16 amount) {
     UnkBoard8 *temp_v0;
     s32 i;
@@ -76,7 +76,7 @@ UnkBoard8 *func_800F2C48_shared_board(s16 amount, s16 arg1) {
     return temp_v0;
 }
 
-// // Unlink a set and free its sprites, group and memory.
+// Unlink a set and free its sprites, group and memory.
 void func_800F2CA4_shared_board(UnkBoard8* set) {
     s16 model;
     s32 i;
@@ -109,7 +109,7 @@ void func_800F2CA4_shared_board(UnkBoard8* set) {
 }
 
 //unused
-// // Set one member's position. Nothing calls this.
+// Set one member's position. Nothing calls this.
 void MBSprSetPosSet(UnkBoard8* set, s16 member, s16 x, s16 y) {
     set->xPositions[member] = x;
     set->yPositions[member] = y;
@@ -117,7 +117,7 @@ void MBSprSetPosSet(UnkBoard8* set, s16 member, s16 x, s16 y) {
 }
 
 //unused
-// // Set one member's scale.
+// Set one member's scale.
 void MBSprSetScaleSet(UnkBoard8 *set, s16 member, f32 scaleX, f32 scaleY) {
     set->unk_10[member] = scaleX; //rot?
     set->unk_14[member] = scaleY; //scale?

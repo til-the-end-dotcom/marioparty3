@@ -24,8 +24,8 @@
 #include "10AD50.h"
 #include "EDDB0.h"
 
-// // The main board loop: turn order, movement, what each space does, duels, battle games,
-// // and leaving the board for another overlay (minigames, events) and coming back.
+// The main board loop: turn order, movement, what each space does, duels, battle games,
+// and leaving the board for another overlay (minigames, events) and coming back.
 
 enum DIFFICULTIES {
     EASY = 0,
@@ -375,7 +375,7 @@ u8 D_80101E80_shared_board[] = {
     5, 10, 10, 20, 20, 30
 };
 
-// // Remember an overlay to go to; MBOvlCallExec takes it off the stack and goes there.
+// Remember an overlay to go to; MBOvlCallExec takes it off the stack and goes there.
 void MBOvlCall(s32 id, s16 event, u16 stat) {
     omOvlHisData *overlay = &mbovlhis[mbovlhisidx++];
 
@@ -462,7 +462,7 @@ static void sMBOvlEventCall(s16 arg0) {
     omOvlReturnEx(1);
 }
 
-// // If board flag 0x17 is set, set flag 0x10 (the next dice block rolls 1 to 3).
+// If board flag 0x17 is set, set flag 0x10 (the next dice block rolls 1 to 3).
 void func_800F88D0_shared_board(void) {
     if (GWBoardFlagCheck(0x17)) {
         GWBoardFlagSet(0x10);
@@ -473,7 +473,7 @@ s32 MBGameModeGet(void) {
     return mbGameMode;
 }
 
-// // Let a human player who is not busy play their character's voice with the R button.
+// Let a human player who is not busy play their character's voice with the R button.
 void sMBPlayerVoiceProc(void) {
     s32 *temp_s0 = HuPrcCurrentGet()->user_data;
 
@@ -562,7 +562,7 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
     }
 }
 
-// // Shut down everything the board created.
+// Shut down everything the board created.
 void MBExit(void) {
     MBDiceKillAll();
     func_800F4730_shared_board();
@@ -610,7 +610,7 @@ s16 func_800F8D78_shared_board(void) {
     return D_800CC0B8_main;
 }
 
-// // Reset the saved board state for a new game.
+// Reset the saved board state for a new game.
 static void MBSaveInit(void) {
     GW_PLAYER *player;
     s32 i, j;
@@ -754,7 +754,7 @@ static void MBSaveInit(void) {
     }
 }
 
-// // 1 follow the current player, 2 a fixed position, 4 a given vector, 3 stay put.
+// 1 follow the current player, 2 a fixed position, 4 a given vector, 3 stay put.
 void MBCameraFocusModeSet(s16 arg0) {
     D_8010566E_shared_board = arg0;
 }
@@ -834,7 +834,7 @@ static s32 MBLast5Check(void) {
     return 0;
 }
 
-// // Wait for a request to leave the board, fade out and go.
+// Wait for a request to leave the board, fade out and go.
 static void sMBExitProc(void) {
     s32 i;
 
@@ -959,7 +959,7 @@ static void sMBMasuStopSoundPlay(s16 arg0) {
     }
 }
 
-// // Put players sharing a space side by side.
+// Put players sharing a space side by side.
 void MBPlayerPosFixSet(s32 playerNo, s32 arg1) {
     GW_PLAYER *player;
     GW_PLAYER *playerCur;
@@ -1088,7 +1088,7 @@ static void MBBattleKuriboObjMain(omObjData *arg0) {
 }
 
 // related to how CPUs decide who to duel?
-// // Computer player: pick whom to duel.
+// Computer player: pick whom to duel.
 static s32 sMBKettouComRivalGet(void) {
     s32 i;
     s32 var_s1;
@@ -1140,7 +1140,7 @@ static s32 sMBKettouComRivalGet(void) {
     return i;
 }
 
-// // Computer player: pick how many coins to wager, by rank and star difference.
+// Computer player: pick how many coins to wager, by rank and star difference.
 static s32 sMBKettouComCoinGet(s32 playerNo) {
     s32 randRange;
     s32 minCoinAmount;
@@ -1399,7 +1399,7 @@ void MBKettouComResultSet(void) {
     HuPrcSleep(17);
 }
 
-// // Set up a duel: choose the rival and the wager. Returns 0 if no duel happens.
+// Set up a duel: choose the rival and the wager. Returns 0 if no duel happens.
 s32 MBKettouExec(GW_PLAYER *arg0, s32 arg1) {
     char sp20[MB_MAX_PLAYERS][16];
     u8 sp60[MB_MAX_PLAYERS + 2]; //+2?
@@ -1706,7 +1706,7 @@ s32 MBKettouExec(GW_PLAYER *arg0, s32 arg1) {
  *         - 1: Mid game
  *         - 2: Late game
  */
-// // Early, middle or late game.
+// Early, middle or late game.
 s32 BoardGetTurnTier(s32 turn) {
     u32 turnTierIndex;
     s32 i;
@@ -1735,8 +1735,8 @@ s32 BoardGetTurnTier(s32 turn) {
     return i;
 }
 
-// // The battle space: decide the fee and collect it from everyone. Returns 0 if no
-// // battle game is played.
+// The battle space: decide the fee and collect it from everyone. Returns 0 if no
+// battle game is played.
 static s32 sMBBattleExec(GW_PLAYER* arg0) {
     char sp20[16];
     omObjData* sp34;
@@ -2092,7 +2092,7 @@ static void sMBBattlePrizeExec(void) {
     MBBattleKuriboEnd();
 }
 
-// // Pay the recorded player gameCoin x bonusCoin coins.
+// Pay the recorded player gameCoin x bonusCoin coins.
 static void sMBCoinPrizeExec(void) {
     if (GwPlayer[GwSystem.playerIndexVisitingBowser].gameCoin != 0) {
         if (GwPlayer[GwSystem.playerIndexVisitingBowser].bonusCoin != 0) {
@@ -2103,7 +2103,7 @@ static void sMBCoinPrizeExec(void) {
     HuPrcSleep(30);
 }
 
-// // Give the hidden blocks new spaces.
+// Give the hidden blocks new spaces.
 static void MBBlockMasuUpdate(void) {
     s32 i;
 
@@ -2226,7 +2226,7 @@ void func_800FCA4C_shared_board(void) {
     func_800FC8A4_shared_board();
 }
 
-// // The turn loop.
+// The turn loop.
 static void MBMain(void) {
     Process *telopProc;
     s32 i;
@@ -3417,7 +3417,7 @@ static void func_800FF0F8_shared_board(void) {
     HuPrcVSleep();
 }
 
-// // Watch the buttons for the pause menu and the other controls usable during a turn.
+// Watch the buttons for the pause menu and the other controls usable during a turn.
 static void sMBPadProc(void) {
     Vec2f sp10;
     s32 curPlayerNo;
@@ -3494,7 +3494,7 @@ static void sMBPadProc(void) {
     }
 }
 
-// // Entry point: set the board up and start the loop.
+// Entry point: set the board up and start the loop.
 void MBStart(u32 arg0) {
     GW_PLAYER *player;
     s32 i;
@@ -3580,7 +3580,7 @@ void func_800FF788_shared_board(s32 arg0) {
     D_800A12C8_main = arg0;
 }
 
-// // Ask to leave the board for another overlay.
+// Ask to leave the board for another overlay.
 void func_800FF794_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_80105668_shared_board = arg0;
     D_8010566C_shared_board = arg1;

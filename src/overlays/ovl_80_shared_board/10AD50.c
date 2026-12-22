@@ -8,8 +8,8 @@
 #include "106640.h"
 #include "FFB10.h"
 
-// // The item space: Toad or Baby Bowser comes down, the player answers a question and
-// // is given up to three items.
+// The item space: Toad or Baby Bowser comes down, the player answers a question and
+// is given up to three items.
 
 extern Object *D_80105620_shared_board;
 extern Object *D_80105624_shared_board;
@@ -124,7 +124,7 @@ static void sMBItemMasuSpinMain(omObjData *obj) {
     func_8008A430_main(&HmfModelData[D_80105628_shared_board->omObj1->model[0]].mtx, D_80105650_shared_board);
 }
 
-// // Let the player (or the computer) pick an entry of the open choice window.
+// Let the player (or the computer) pick an entry of the open choice window.
 static s32 sMBItemMasuChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS] = { 1, 2, 4, 8 };
@@ -186,7 +186,7 @@ static s32 sMBItemMasuChoiceExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 // All items you can carry from item space
-// // Fill the give list with random items, no two the same in a row.
+// Fill the give list with random items, no two the same in a row.
 void sMBItemMasuItemPick(void) {
     s32 prev;
     s32 i;
@@ -207,7 +207,7 @@ void sMBItemMasuItemPick(void) {
 
 #ifdef NON_MATCHING
 // more readable version of the function as the matching version is very jank
-// // Pick one rare item. The Wacky Watch is only handed out once.
+// Pick one rare item. The Wacky Watch is only handed out once.
 void sMBItemMasuRarePick(void) {
     s32 *temp2 = mbItemMasuRareTbl;
     s32 itemID;
@@ -258,7 +258,7 @@ void sMBItemMasuRarePick(void) {
 #endif
 
 // All items you can carry from item space
-// // Fill the give list from Baby Bowser's items.
+// Fill the give list from Baby Bowser's items.
 void sMBItemMasuKoopaPick(void) {
     s32 prev;
     s32 i;
@@ -277,7 +277,7 @@ void sMBItemMasuKoopaPick(void) {
     }
 }
 
-// // Show each item in the give list flying to the player's box and put it in an empty slot.
+// Show each item in the give list flying to the player's box and put it in an empty slot.
 void sMBItemMasuItemGive(s32 rareF) {
     f32 sp20[2];
     GW_PLAYER *player;
@@ -470,8 +470,8 @@ static void sMBItemMasuKoopaNone(void) {
     MBDlgWinExec(CHAR_BABY_BOWSER, 0x3C1B);
 }
 
-// // Run the whole visit: fly in, ask the question, pick a result by chance according
-// // to the answer, hand it out and fly away.
+// Run the whole visit: fly in, ask the question, pick a result by chance according
+// to the answer, hand it out and fly away.
 static void sMBItemMasuProc(void) {
     GW_PLAYER *temp_s1;
     Object *temp_a0;

@@ -12,10 +12,10 @@
 #include "ECA50.h"
 #include "F5E80.h"
 
-// // The dice block and its number, the hidden blocks (star, item, coins) that are hit the
-// // same way, and music volume fades.
-// // Dice types: 0 normal (1..10), 3 rolls 1..3, 5 rolls nothing. Mode 1 is the turn order
-// // roll, where no two players may get the same number.
+// The dice block and its number, the hidden blocks (star, item, coins) that are hit the
+// same way, and music volume fades.
+// Dice types: 0 normal (1..10), 3 rolls 1..3, 5 rolls nothing. Mode 1 is the turn order
+// roll, where no two players may get the same number.
 
 typedef struct UnkDice2 {
     s32 unk0;
@@ -64,7 +64,7 @@ void func_800DAA40_shared_board(s32 arg0) {
     }
 }
 
-// // Block states in work[0]: 0 appear and spin, 1 bob while waiting, 2 break apart.
+// Block states in work[0]: 0 appear and spin, 1 bob while waiting, 2 break apart.
 static void sMBDiceBlockMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     f32 base;
@@ -155,7 +155,7 @@ static void sMBDiceBlockMain(omObjData *arg0) {
     }
 }
 
-// // Keep the rolled number above the player and move it towards its place on screen.
+// Keep the rolled number above the player and move it towards its place on screen.
 static void sMBDiceNumberMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     Vec pos;
@@ -323,7 +323,7 @@ void func_800DB6A8_shared_board(s32 arg0) {
     entry->unk_0B = 1;
 }
 
-// // Show the player's current rolled number.
+// Show the player's current rolled number.
 void func_800DB884_shared_board(s32 arg0) {
     UnkDiceRelated *entry;
     omObjData *obj;
@@ -385,7 +385,7 @@ void func_800DB884_shared_board(s32 arg0) {
     }
 }
 
-// // Choose the number: a forced value if one was set, otherwise random for the dice type.
+// Choose the number: a forced value if one was set, otherwise random for the dice type.
 static void sMBDiceValDecide(s32 arg0) {
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
     s8 forcedRoll;
@@ -454,7 +454,7 @@ void func_800DBE6C_shared_board(s32 arg0) {
     }
 }
 
-// // Remove the number sprites. Returns how many things were removed.
+// Remove the number sprites. Returns how many things were removed.
 s32 func_800DBEC0_shared_board(s32 arg0) {
     s32 count = 0;
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
@@ -488,7 +488,7 @@ s32 func_800DBEC0_shared_board(s32 arg0) {
     return count;
 }
 
-// // Count the number down by one (one step of movement), removing it at zero.
+// Count the number down by one (one step of movement), removing it at zero.
 void func_800DBFBC_shared_board(s32 arg0) {
     UnkDiceRelated* dice = &D_800CDBD0_main[arg0];
 
@@ -526,7 +526,7 @@ void func_800DC104_shared_board(s32 arg0, s8 arg1) {
     D_800CDBD0_main[arg0].unk_09 = arg1;
 }
 
-// // Make the player's dice block with the texture for its type. Returns the sound handle.
+// Make the player's dice block with the texture for its type. Returns the sound handle.
 s16 func_800DC128_shared_board(s32 arg0) {
     UnkDiceRelated *entry;
     omObjData *dice;
@@ -810,7 +810,7 @@ void MBDiceKillAll(void) {
     }
 }
 
-// // The player hits the block: roll the number and break the block.
+// The player hits the block: roll the number and break the block.
 void func_800DCBCC_shared_board(s32 arg0) {
     UnkDiceRelated *entry;
     s16 sound;
@@ -870,7 +870,7 @@ void func_800DCD2C_shared_board(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
 }
 
-// // Decide what the next roll will be.
+// Decide what the next roll will be.
 void func_800DCD64_shared_board(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].predecidedRollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
 }
@@ -879,8 +879,8 @@ s32 func_800DCD9C_shared_board(s32 arg0) {
     return D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx];
 }
 
-// // Run the rolls for a turn, including the doubles and triples coin bonuses when more
-// // than one block is used.
+// Run the rolls for a turn, including the doubles and triples coin bonuses when more
+// than one block is used.
 static void sMBDiceRollProc(void) {
     f32 temp_f20;
     f32 temp_f20_2;
@@ -1086,7 +1086,7 @@ Process* func_800DD6C4_shared_board(s32 playerNo) {
     return proc;
 }
 
-// // The star comes out of the hidden block and goes to the player.
+// The star comes out of the hidden block and goes to the player.
 static void sMBKakusiStarGetProc(void) {
     Vec sp10;
     GW_PLAYER* temp_s4;
@@ -1248,7 +1248,7 @@ static void sMBKakusiStarProc(void) {
     }
 }
 
-// // Hidden star block.
+// Hidden star block.
 Process* func_800DDDD4_shared_board(s32 arg0) {
     Process* temp_v0;
     UnkCoinProc* temp_v0_2;
@@ -1262,7 +1262,7 @@ Process* func_800DDDD4_shared_board(s32 arg0) {
     return temp_v0;
 }
 
-// // Hidden item block: show the item and give it if there is a free slot.
+// Hidden item block: show the item and give it if there is a free slot.
 static void sMBKakusiItemProc(void) {
     UnkCoinProc *work;
     f32 scale, amp, angle;
@@ -1420,7 +1420,7 @@ static void sMBCoinPopCreate(void* arg0) {
     omAddPrcObj(sMBCoinPopMain, 0x4800, 0, 0)->user_data = arg0;
 }
 
-// // Hidden coin block: 20 coins, one at a time.
+// Hidden coin block: 20 coins, one at a time.
 static void sMBKakusiCoinProc(void) {
     UnkCoinProc *work;
     s32 i;
@@ -1530,12 +1530,12 @@ void MBDiceValIdxSet(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].rollValueIdx = arg1;
 }
 
-// // Set how many dice blocks the next roll uses.
+// Set how many dice blocks the next roll uses.
 void MBDiceNumSet(s32 arg0, s32 arg1) {
     mbDiceNum = arg1;
 }
 
-// // Place a number, showing the second digit when it is 10 or more.
+// Place a number, showing the second digit when it is 10 or more.
 static void sMBDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     UnkDiceRelated *entry;
 

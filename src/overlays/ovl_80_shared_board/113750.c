@@ -8,7 +8,7 @@
 #include "ECA50.h"
 #include "EE660.h"
 
-// // Scrolling around the board with the camera ("view map").
+// Scrolling around the board with the camera ("view map").
 
 extern omObjData* D_801056C0_shared_board;
 extern UnkBoard8* D_801056C4_shared_board;
@@ -70,7 +70,7 @@ s32 D_80101F10_shared_board[] = {
 extern s16 D_801056C8_shared_board[][2];
 extern Vec2f D_801056EC_shared_board;
 
-// // Slide the four arrows out to their places near the screen edges.
+// Slide the four arrows out to their places near the screen edges.
 static void sMBMapScrollArrowMain(omObjData* arg0) {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -135,7 +135,7 @@ static void sMBMapScrollArrowKill(UnkBoard8* arg0) {
     func_800F2CA4_shared_board(arg0);
 }
 
-// // Hide the arrows whose bit is set (directions the camera cannot move).
+// Hide the arrows whose bit is set (directions the camera cannot move).
 static void sMBMapScrollArrowDispSet(UnkBoard8* arg0, u16 arg1) {
     s32 i;
 
@@ -148,7 +148,7 @@ static void sMBMapScrollArrowDispSet(UnkBoard8* arg0, u16 arg1) {
     }
 }
 
-// // Swap each player's model for the one used while viewing the map.
+// Swap each player's model for the one used while viewing the map.
 void func_800FFF44_shared_board(void) {
     GW_PLAYER* temp_a1;
     s32 i;
@@ -189,7 +189,7 @@ void func_800FFF44_shared_board(void) {
     }
 }
 
-// // Swap the normal player models back.
+// Swap the normal player models back.
 void func_80100130_shared_board(void) {
     GW_PLAYER* player;
     Object* temp_a0;
@@ -224,7 +224,7 @@ static void sMBMapScrollEnd(void) {
     MBStatusShowAll();
 }
 
-// // Move the view with the D-pad/stick until the player leaves, then restore the camera.
+// Move the view with the D-pad/stick until the player leaves, then restore the camera.
 static void sMBMapScrollProc(void) {
     Vec2f sp10;
     Unk3* temp_s6;
@@ -347,7 +347,7 @@ static void sMBMapScrollProc(void) {
 }
 
 
-// // Keep the camera on the current player while zooming out.
+// Keep the camera on the current player while zooming out.
 static void sMBMapScrollFollowProc(void) {
     while (1) {
         MBCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);

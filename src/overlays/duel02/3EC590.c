@@ -2985,12 +2985,12 @@ void duel02_MapCharBounce0(void) {
 }
 
 // Play the first map character's action.
-void duel02_MapCharAAction0(void) {
+void duel02_MapCharAAction(void) {
     omAddPrcObj(duel02_MapCharBounce0, 10, 0, 0);
 }
 
 // Put the first map character back to idle.
-void duel02_MapCharAIdle0(void) {
+void duel02_MapCharAIdle(void) {
     Hu3DMotionAttrChange(duel02_MapChar0->omObj1->model[0], 1, 4);
     Hu3DMotionSpeedSet(duel02_MapChar0->omObj1->model[0], 1.0f);
 }
@@ -3100,13 +3100,13 @@ void duel02_MapCharBounce1(void) {
     omDelPrcObj(NULL);
 }
 
-// Play the first map character's action.
-void duel02_MapCharAAction1(void) {
+// Play the second map character's action.
+void duel02_MapCharBAction(void) {
     omAddPrcObj(duel02_MapCharBounce1, 10, 0, 0);
 }
 
-// Put the first map character back to idle.
-void duel02_MapCharAIdle1(void) {
+// Put the second map character back to idle.
+void duel02_MapCharBIdle(void) {
     Hu3DMotionAttrChange(duel02_MapChar1->omObj1->model[0], 1, 4);
     Hu3DMotionSpeedSet(duel02_MapChar1->omObj1->model[0], 1.0f);
 }
@@ -3552,9 +3552,9 @@ s32 duel02_StartWalkExec(s32 arg0) {
     MBDModelDispOff(partner);
     HuAudFXPlay(0x1CA);
     if (arg0 == 0) {
-        duel02_MapCharAAction0();
+        duel02_MapCharAAction();
     } else {
-        duel02_MapCharAAction1();
+        duel02_MapCharBAction();
     }
     HuPrcSleep(20);
     offs = duel02_PartnerOfsTbl;
@@ -3589,9 +3589,9 @@ s32 duel02_StartWalkExec(s32 arg0) {
     HuPrcChildWait();
     MBDObjJumpWait(partner);
     if (arg0 == 0) {
-        duel02_MapCharAIdle0();
+        duel02_MapCharAIdle();
     } else {
-        duel02_MapCharAIdle1();
+        duel02_MapCharBIdle();
     }
     MBDCameraFocusModeSet(4);
     MBDCameraFocusVecSet(&cam);

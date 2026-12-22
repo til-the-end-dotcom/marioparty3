@@ -69,7 +69,7 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_SpotActorPeach;
+} mstory2_StampActorPeach;
 
 // Start the last scene, with a question for the player.
 void mstory2_SceneEnd(void) {

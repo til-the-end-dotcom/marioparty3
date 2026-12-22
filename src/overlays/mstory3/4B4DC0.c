@@ -13,7 +13,7 @@ void mstory3_RivalProcMario(void);
 void mstory3_TumbleProcMario(void);
 void mstory3_StarProcMario(void);
 void mstory3_StarFloatMario(void);
-void mstory3_SpotProcMario(void);
+void mstory3_StampProcMario(void);
 void mstory3_MesWinCreate(void);
 
 typedef struct MStoryVec4 {
@@ -50,8 +50,8 @@ typedef struct MStory2Cast {
     /* 0x0C */ s32 motionSoundOn;
     /* 0x10 */ s32 motionSound;
 } MStory2Cast; // sizeof 0x14
-extern Vec mstory3_SpotPathMario[];
-extern Vec mstory3_SpotReturnPathMario[];
+extern Vec mstory3_StampPathMario[];
+extern Vec mstory3_StampReturnPathMario[];
 extern Vec mstory3_StarTurnRotMario;
 extern Vec mstory3_RivalTurnRotMario;
 extern Vec mstory3_TumbleTurnRotMario;
@@ -66,8 +66,8 @@ extern u8 mstory3_RivalChrLowMario;
 struct UnkBufferHeader *mstory3_PathCreate(Vec *, s16);
 void mstory3_PathEval(struct UnkBufferHeader *, f32, Vec *);
 void mstory3_PathFree(struct UnkBufferHeader *);
-void mstory3_PlayerHoldItemMario();
-void mstory3_PlayerActAMario();
+void mstory3_PlayerHoldCardMario();
+void mstory3_PlayerPutCardAwayMario();
 void mstory3_TumbleHopMario();
 void mstory3_StarFaceRivalMario();
 void mstory3_RivalStepUpMario();
@@ -432,7 +432,7 @@ void mstory3_SceneMario(void) {
     omAddPrcObj(mstory3_RivalProcMario, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory3_TumbleProcMario, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory3_StarProcMario, 0x1001, 0x1000, 0);
-    omAddPrcObj(mstory3_SpotProcMario, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory3_StampProcMario, 0x1001, 0x1000, 0);
     HuPrcVSleep();
     omAddPrcObj(mstory3_ScriptProcMario, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory3_StarFloatMario, 0x1001, 0x1000, 0);
@@ -511,7 +511,7 @@ const Vec mstory3_TumbleStartPosMario = { 238.0f, 100.0f, 214.0f };
 
 const Vec mstory3_StarStartPosMario = { 0.0f, 200.0f, 150.0f };
 
-const Vec mstory3_SpotStartPosMario = { 0.0f, 200.0f, 100.0f };
+const Vec mstory3_StampStartPosMario = { 0.0f, 200.0f, 100.0f };
 const Vec D_80115584_mstory3 = { 0.0f, 0.0f, 0.0f };
 
 // First lines of the scene.
@@ -559,7 +559,7 @@ void mstory3_ScriptMainMario(void) {
     Hu3DModelAttrChange(mstory3_ActorsMario[4].obj->model[2], 4, 0);
     HuParticleFlagSet(mstory3_ActorsMario[4].obj->model[2], 1, 1);
     HuAudFXPlay(0x215);
-    path[0] = mstory3_PathCreate(mstory3_SpotPathMario, 0);
+    path[0] = mstory3_PathCreate(mstory3_StampPathMario, 0);
     for (i = 0; i < 40.0f; i++) {
         if (i == 30) {
             Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[9]].unk02, 0, 10, 2);
@@ -571,7 +571,7 @@ void mstory3_ScriptMainMario(void) {
         HuPrcVSleep();
     }
     mstory3_PathFree(path[0]);
-    mstory3_ActorsMario[0].func = mstory3_PlayerHoldItemMario;
+    mstory3_ActorsMario[0].func = mstory3_PlayerHoldCardMario;
     while (TRUE) {
         if (mstory3_ActorsMario[0].signal == 1) {
             pos.x -= 0.19999999f;
@@ -592,7 +592,7 @@ void mstory3_ScriptMainMario(void) {
     Hu3DModelAttrChange(mstory3_ActorsMario[1].obj->model[2], 4, 0);
     mstory3_TransitionStart();
     HuPrcSleep(10);
-    mstory3_ActorsMario[0].func = mstory3_PlayerActAMario;
+    mstory3_ActorsMario[0].func = mstory3_PlayerPutCardAwayMario;
     mstory3_ActorsMario[2].func = mstory3_TumbleHopMario;
     while (TRUE) {
         pos.x += 1.0f;
@@ -605,9 +605,9 @@ void mstory3_ScriptMainMario(void) {
         }
         HuPrcVSleep();
     }
-    mstory3_SpotReturnPathMario[0].x = pos.x;
-    mstory3_SpotReturnPathMario[0].y = pos.y;
-    mstory3_SpotReturnPathMario[0].z = pos.z;
+    mstory3_StampReturnPathMario[0].x = pos.x;
+    mstory3_StampReturnPathMario[0].y = pos.y;
+    mstory3_StampReturnPathMario[0].z = pos.z;
     mstory3_ObjRotTo(mstory3_ActorsMario[3].obj, &mstory3_StarTurnRotMario, 5);
     mstory3_ActorsMario[3].func = mstory3_StarFaceRivalMario;
     while (TRUE) {
@@ -699,7 +699,7 @@ void mstory3_ScriptMainMario(void) {
     mstory3_ActorsMario[1].func = mstory3_RivalStepUpMario;
     mstory3_ActorsMario[2].func = mstory3_TumbleDescendMario;
     mstory3_ActorsMario[3].func = mstory3_StarTurnAMario;
-    path[1] = mstory3_PathCreate(mstory3_SpotReturnPathMario, 0);
+    path[1] = mstory3_PathCreate(mstory3_StampReturnPathMario, 0);
     for (i = 0; i < 50.0f; i++) {
         t = i * 0.02f;
         mstory3_PathEval(path[1], t * t, &pos);
@@ -865,8 +865,8 @@ const char D_801156B0_mstory3[] = "c001l_0_DEF";
 
 const char D_801156BC_mstory3[] = "c000l_0_DEF";
 
-// Take out the item and show it.
-void mstory3_PlayerHoldItemMario(omObjData *obj) {
+// Take out the stamp card and show it.
+void mstory3_PlayerHoldCardMario(omObjData *obj) {
     s16 model = obj->model[1];
 
     HuPrcSleep(20);
@@ -882,8 +882,8 @@ void mstory3_PlayerHoldItemMario(omObjData *obj) {
 }
 
 void mstory3_PlayerFaceRivalMario(s32);
-// Play the item motions backward to put it away.
-void mstory3_PlayerActAMario(omObjData *obj) {
+// Play the card motions backward to put it away.
+void mstory3_PlayerPutCardAwayMario(omObjData *obj) {
     s16 model = obj->model[1];
     f32 frame;
 
@@ -1369,38 +1369,38 @@ extern struct {
     void (*func)();
     s32 signal;
     s32 motionSoundOn;
-} mstory3_SpotActorMario;
-extern Vec mstory3_SpotPosMario;
-extern const Vec mstory3_SpotStartPosMario;
-void mstory3_SpotKillMario();
+} mstory3_StampActorMario;
+extern Vec mstory3_StampPosMario;
+extern const Vec mstory3_StampStartPosMario;
+void mstory3_StampKillMario();
 
-// Create the spotlight models and run their steps.
-void mstory3_SpotProcMario(void) {
+// Create the Star Stamp model and its glow, and run their steps.
+void mstory3_StampProcMario(void) {
     omObjData *obj;
 
     obj = omAddObj(0xA, 0x14, 0x14, -1, NULL);
-    mstory3_SpotActorMario.obj = obj;
-    mstory3_SpotActorMario.signal = 0;
-    mstory3_SpotActorMario.func = mstory3_IdleStepMario;
+    mstory3_StampActorMario.obj = obj;
+    mstory3_StampActorMario.signal = 0;
+    mstory3_StampActorMario.func = mstory3_IdleStepMario;
     obj->model[1] = ModelRead3(0x1D0007, 0x20299);
     obj->model[2] = HuParticleEmitterCreate(0xB0004, 0x6A9);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    mstory3_SpotPosMario = mstory3_SpotStartPosMario;
-    Hu3DModelPosSet(obj->model[1], mstory3_SpotPosMario.x, mstory3_SpotPosMario.y, mstory3_SpotPosMario.z);
+    mstory3_StampPosMario = mstory3_StampStartPosMario;
+    Hu3DModelPosSet(obj->model[1], mstory3_StampPosMario.x, mstory3_StampPosMario.y, mstory3_StampPosMario.z);
     HuParticleEmitterParamSet(obj->model[2], 4.0f, 20.0f, 4.0f);
     HuParticleEmitterWidthSet(obj->model[2], 60.0f);
     HuParticleFlagSet(obj->model[2], 1, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    omPrcSetDestructor(0, mstory3_SpotKillMario);
+    omPrcSetDestructor(0, mstory3_StampKillMario);
     while (1) {
-        mstory3_SpotActorMario.func(obj);
+        mstory3_StampActorMario.func(obj);
         HuPrcVSleep();
     }
 }
 
-// Destructor of the spotlight process; does nothing.
-void mstory3_SpotKillMario(void) {
+// Destructor of the stamp process; does nothing.
+void mstory3_StampKillMario(void) {
 }
 
 const Vec mstory3_StarTurnBRotMario = { 0.0f, -53.390015f, 0.0f };

@@ -2,7 +2,7 @@
 u8 HuSprAnimDataLoad(s32);
 
 void mstory5_ScriptStepMario11();
-extern Vec mstory5_EffectStepMarioPathPoints;
+extern Vec mstory5_StampStepMarioPathPoints;
 extern Vec mstory5_ScriptStepMario6Rot;
 extern const Vec mstory5_TumbleStepPeach2Dest;
 extern const Vec mstory5_TumbleStepPeach2Dest2;
@@ -38,7 +38,7 @@ void mstory5_BabyBowserProcPeach(void);
 void mstory5_BabyBowserCopyProcPeach(void);
 void mstory5_StarProcPeach(void);
 void mstory5_StarFloatPeach1(void);
-void mstory5_EffectProcPeach(void);
+void mstory5_StampProcPeach(void);
 void mstory5_VoiceProcPeach(void);
 void mstory5_MesWinCreate(void);
 typedef struct MStory5Motion {
@@ -189,7 +189,7 @@ void mstory5_BabyBowserCopyProcMario();
 void mstory5_StarProcMario();
 void mstory5_ScriptProcAMario();
 void mstory5_ScriptProcBMario();
-void mstory5_EffectProcMario();
+void mstory5_StampProcMario();
 void mstory5_StarFloatMario1();
 void mstory5_VoiceProcMario();
 extern s32 D_800A178C_main[][6];
@@ -219,7 +219,7 @@ void mstory5_BabyBowserCopyStepMario1(omObjData *obj);
 void mstory5_ScriptStepMario6(omObjData *obj);
 void mstory5_VoiceStartMario(s32, s32);
 void mstory5_VoiceStopMario(s32);
-void mstory5_EffectFaceMario1(s32 arg0);
+void mstory5_StampFaceMario1(s32 arg0);
 extern s16 D_80115386_mstory5[];
 extern struct {
     omObjData *obj;
@@ -236,7 +236,7 @@ s16 HuAnimDataRead(void *);
 void HmfAnimFlagSet(s16, s32, s32);
 void mstory5_TumbleIdleMario1(void);
 extern s16 D_80115376_mstory5;
-void mstory5_EffectStepMario1(omObjData *);
+void mstory5_StampStepMario1(omObjData *);
 extern Vec mstory5_TumbleStepMario1Dest;
 extern Vec mstory5_TumbleStepMario1Rot2;
 extern Vec mstory5_TumbleStepMario1Dest2;
@@ -264,7 +264,7 @@ extern Vec mstory5_TumbleStepMario4Dest2;
 extern Vec mstory5_TumbleStepMario4Dest3;
 extern Vec mstory5_TumbleStepMario4Dest4;
 extern s16 D_8011537E_mstory5;
-void mstory5_EffectStepMario2();
+void mstory5_StampStepMario2();
 void mstory5_ScriptStepMario2();
 void mstory5_ScriptStepMario7(void);
 void mstory5_ScriptStepMario8();
@@ -339,14 +339,14 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory5_EffectActorMario;
-extern Vec mstory5_EffectPosMario;
-extern Vec mstory5_EffectStartPosMario;
-extern s32 mstory5_EffectModelFilesMario[];
+} mstory5_StampActorMario;
+extern Vec mstory5_StampPosMario;
+extern Vec mstory5_StampStartPosMario;
+extern s32 mstory5_StampFilesMario[];
 extern s16 D_80115366_mstory5;
-void mstory5_EffectIdleMario1();
-extern Vec mstory5_EffectStepMarioPathPoints2[];
-extern Vec mstory5_EffectStepMarioPathPoints3[];
+void mstory5_StampIdleMario1();
+extern Vec mstory5_StampStepMarioPathPoints2[];
+extern Vec mstory5_StampStepMarioPathPoints3[];
 void mstory5_ObjJump(omObjData *, f32, s32);
 void mstory5_ScriptStepMario5(void);
 extern s16 D_80115384_mstory5;
@@ -618,7 +618,7 @@ void mstory5_ScenePeach(void) {
     omAddPrcObj(mstory5_BabyBowserCopyProcPeach, 0x1001, 0x800, 0);
     omAddPrcObj(mstory5_StarProcPeach, 0x1001, 0x800, 0);
     omAddPrcObj(mstory5_StarFloatPeach1, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory5_EffectProcPeach, 0x384, 0x800, 0);
+    omAddPrcObj(mstory5_StampProcPeach, 0x384, 0x800, 0);
     omAddPrcObj(mstory5_SparkProcPeach, 0x384, 0x800, 0);
     omAddPrcObj(mstory5_VoiceProcPeach, 0x1001, 0x800, 0);
     HuPrcVSleep();
@@ -711,7 +711,7 @@ const Vec mstory5_BabyBowserCopyStartPosPeach = { -800.0f, 0.0f, 500.0f };
 
 const Vec mstory5_StarStartPosPeach = { 0.0f, 200.0f, 150.0f };
 
-const Vec mstory5_EffectStartPosPeach = { 0.0f, 200.0f, 100.0f };
+const Vec mstory5_StampStartPosPeach = { 0.0f, 200.0f, 100.0f };
 
 const s32 mstory5_PlayerMotionFiles5Peach[] = { 0x1D003E, 0x1D0048, 0x1D0052, 0x1D005B, 0x1D0065, 0x1D006E, 0x1D003E, 0x1D003E };
 
@@ -1014,7 +1014,7 @@ extern const Vec mstory5_TumbleStepPeach1Rot7;
 extern const Vec mstory5_TumbleStepPeach1Rot8;
 extern s16 D_801154EA_mstory5;
 void mstory5_StarStepPeach2();
-void mstory5_EffectStepPeach1();
+void mstory5_StampStepPeach1();
 const Vec mstory5_TumbleStepPeach1Rot9 = { 10.0f, 378.9f, 0.0f };
 
 // A step of Tumble: moves, turns, changes motion, shows messages.
@@ -1044,7 +1044,7 @@ void mstory5_TumbleStepPeach1(omObjData *obj) {
     mstory5_MesWinHide();
     Hu3DMotionShiftSet(mstory5_ActorsPeach[6].obj->model[1], HmfModelData[mstory5_ActorsPeach[6].obj->motion[0]].unk02, 0, 10, 2);
     mstory5_ObjRotTo(mstory5_ActorsPeach[6].obj, &mstory5_TumbleStepPeach1Rot8, 10);
-    mstory5_ActorsPeach[7].func = (void (*)(void))mstory5_EffectStepPeach1;
+    mstory5_ActorsPeach[7].func = (void (*)(void))mstory5_StampStepPeach1;
     mstory5_ObjRotTo(obj, &mstory5_TumbleStepPeach1Rot, 20);
     Hu3DMotionShiftSet(mstory5_ActorsPeach[0].obj->model[1], HmfModelData[mstory5_ActorsPeach[0].obj->motion[10]].unk02, 0, 10, 2);
     while (!(mstory5_ActorsPeach[7].flags & 2)) {
@@ -1788,22 +1788,22 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory5_EffectActorPeach;
-extern Vec mstory5_EffectPosPeach;
-extern const Vec mstory5_EffectStartPosPeach;
-extern const s32 mstory5_EffectModelFilesPeach[];
-void mstory5_EffectIdlePeach1();
+} mstory5_StampActorPeach;
+extern Vec mstory5_StampPosPeach;
+extern const Vec mstory5_StampStartPosPeach;
+extern const s32 mstory5_StampFilesPeach[];
+void mstory5_StampIdlePeach1();
 
-// Create the effect models and run its steps.
-void mstory5_EffectProcPeach(void) {
+// Create the stamp models and run its steps.
+void mstory5_StampProcPeach(void) {
     omObjData *obj;
     s16 obj_2;
 
     obj = omAddObj(0x14, 8, 0, -1, NULL);
-    mstory5_EffectActorPeach.obj = obj;
-    mstory5_EffectActorPeach.unk8 = 0;
-    mstory5_EffectActorPeach.unkC = 0;
-    obj->model[1] = ModelRead3(mstory5_EffectModelFilesPeach[0], 0x20299);
+    mstory5_StampActorPeach.obj = obj;
+    mstory5_StampActorPeach.unk8 = 0;
+    mstory5_StampActorPeach.unkC = 0;
+    obj->model[1] = ModelRead3(mstory5_StampFilesPeach[0], 0x20299);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     obj->trans.x = 0.0f;
@@ -1811,24 +1811,24 @@ void mstory5_EffectProcPeach(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
-    mstory5_EffectPosPeach = mstory5_EffectStartPosPeach;
-    Hu3DModelPosSet(obj->model[1], mstory5_EffectPosPeach.x, mstory5_EffectPosPeach.y, mstory5_EffectPosPeach.z);
+    mstory5_StampPosPeach = mstory5_StampStartPosPeach;
+    Hu3DModelPosSet(obj->model[1], mstory5_StampPosPeach.x, mstory5_StampPosPeach.y, mstory5_StampPosPeach.z);
     obj_2 = HuParticleEmitterCreate(0xB0004, 0x6A9);
     D_801154DA_mstory5 = obj_2;
     HuParticleEmitterParamSet(obj_2, 4.0f, 20.0f, 4.0f);
     HuParticleEmitterWidthSet(D_801154DA_mstory5, 60.0f);
     HuParticleFlagSet(D_801154DA_mstory5, 1, 0);
     Hu3DModelAttrChange(D_801154DA_mstory5, 4, 4);
-    omPrcSetDestructor(0, mstory5_EffectIdlePeach1);
-    mstory5_EffectActorPeach.func = mstory5_IdleStepPeach;
+    omPrcSetDestructor(0, mstory5_StampIdlePeach1);
+    mstory5_StampActorPeach.func = mstory5_IdleStepPeach;
     while (1) {
-        mstory5_EffectActorPeach.func(obj);
+        mstory5_StampActorPeach.func(obj);
         HuPrcVSleep();
     }
 }
 
-// Step of the effect models that does nothing.
-void mstory5_EffectIdlePeach1(void) {
+// Step of the stamp models that does nothing.
+void mstory5_StampIdlePeach1(void) {
 }
 
 typedef struct MsObjSlot {
@@ -1839,10 +1839,10 @@ typedef struct MsObjSlot {
     s32 unk10;
     s32 unk14;
 } MsObjSlot;
-extern Vec mstory5_EffectStepPeachPathPoints[];
-extern Vec mstory5_EffectStepPeachPathPoints2[];
-// A step of the effect models: changes motion, plays sound, shows or hides models, places models.
-void mstory5_EffectStepPeach1(omObjData *obj) {
+extern Vec mstory5_StampStepPeachPathPoints[];
+extern Vec mstory5_StampStepPeachPathPoints2[];
+// A step of the stamp models: changes motion, plays sound, shows or hides models, places models.
+void mstory5_StampStepPeach1(omObjData *obj) {
     Vec pos;
     SplinePath *path[2];
     f32 t;
@@ -1850,8 +1850,8 @@ void mstory5_EffectStepPeach1(omObjData *obj) {
     omObjData *bank;
     s32 i;
 
-    path[0] = (SplinePath *)mstory5_ScriptPathCreateMario1(mstory5_EffectStepPeachPathPoints, 0);
-    path[1] = (SplinePath *)mstory5_ScriptPathCreateMario1(mstory5_EffectStepPeachPathPoints2, 0);
+    path[0] = (SplinePath *)mstory5_ScriptPathCreateMario1(mstory5_StampStepPeachPathPoints, 0);
+    path[1] = (SplinePath *)mstory5_ScriptPathCreateMario1(mstory5_StampStepPeachPathPoints2, 0);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(D_801154DA_mstory5, 4, 0);
     HuParticleFlagSet(D_801154DA_mstory5, 1, 1);
@@ -1885,8 +1885,8 @@ void mstory5_EffectStepPeach1(omObjData *obj) {
     HuAudFXPlay(0x21A);
     mstory5_ScriptPathFreeMario1((UnkBufferHeader *)path[0]);
     mstory5_ScriptPathFreeMario1((UnkBufferHeader *)path[1]);
-    mstory5_EffectActorPeach.unk8 = 1;
-    mstory5_EffectActorPeach.func = mstory5_IdleStepPeach;
+    mstory5_StampActorPeach.unk8 = 1;
+    mstory5_StampActorPeach.func = mstory5_IdleStepPeach;
 }
 
 // Turn one character toward another.
@@ -1930,7 +1930,7 @@ const Vec mstory5_StarStepPeach1Rot4 = { 0.0f, 135.0f, 0.0f };
 const Vec mstory5_StarStepPeach2Rot = { 0.0f, 10.0f, 0.0f };
 const u32 D_80115140_mstory5[] = { 0x1d0003, 0x1d0004, 0x1d0005 };
 
-const s32 mstory5_EffectModelFilesPeach[] = { 0x1D0006, 0x1D0007, 0x1D0008, 0x1D0009, 0 };
+const s32 mstory5_StampFilesPeach[] = { 0x1D0006, 0x1D0007, 0x1D0008, 0x1D0009, 0 };
 
 // Start a character voice.
 void mstory5_VoiceStartPeach(s32 idx, s32 se) {

@@ -84,12 +84,12 @@ extern Vec opBoard_PlatformPos;
 extern omObjData *opBoard_SkipObj;
 extern s32 D_80100D90_shared_board;
 extern s32 mbCharNameMesTbl[];
-extern Object *opBoard_FlyingModel;
+extern Object *opBoard_StampModel;
 extern Vec opBoard_MillenniumStarPos;
 extern Vec opBoard_PlayerFrontPos[4];
 extern Vec opBoard_PlayerSidePos[4];
 extern u32 opBoard_MillenniumStarMotions;
-extern Vec opBoard_FlightPath[];
+extern Vec opBoard_StampPath[];
 
 f32 HuCurveInterp(f32 *, f32 *, f32);
 void MBModelInit(void);

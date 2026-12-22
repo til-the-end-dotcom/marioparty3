@@ -835,8 +835,8 @@ void opBoard_ExecExplanation(void) {
                 Vec pos;
                 s32 k;
 
-                opBoard_FlyingModel = MBModelFileCreate(mdl[GwSystem.current_board_index], -1, 1.0f, 0, 0);
-                path = opBoard_CreateSplinePath(opBoard_FlightPath, 0);
+                opBoard_StampModel = MBModelFileCreate(mdl[GwSystem.current_board_index], -1, 1.0f, 0, 0);
+                path = opBoard_CreateSplinePath(opBoard_StampPath, 0);
                 cam = HuParticleEmitterCreate(0xB0004, 0x6A9);
                 HuParticleEmitterParamSet(cam, 4.0f, 20.0f, 4.0f);
                 HuParticleEmitterWidthSet(cam, 60.0f);
@@ -846,7 +846,7 @@ void opBoard_ExecExplanation(void) {
                 for (k = 0; k < 50; k++) {
                     t = k * 0.02f;
                     opBoard_GetSplinePoint(path, t * t, &pos);
-                    HuVecCopy3F(&opBoard_FlyingModel->coords, &pos);
+                    HuVecCopy3F(&opBoard_StampModel->coords, &pos);
                     HuParticleEmitterPosSet(cam, pos.x, pos.y - 50.0f, pos.z);
                     HuPrcVSleep();
                 }

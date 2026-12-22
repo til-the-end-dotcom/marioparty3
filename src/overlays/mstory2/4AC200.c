@@ -38,7 +38,7 @@ void mstory2_RivalProcPeach(void);
 void mstory2_TumbleProcPeach(void);
 void mstory2_StarProcPeach(void);
 void mstory2_StarFloatPeach(void);
-void mstory2_SpotProcPeach(void);
+void mstory2_StampProcPeach(void);
 void mstory2_MesWinCreate(void);
 
 s16 mstory2_MesChoiceGet(void);
@@ -88,7 +88,7 @@ void mstory2_MesWinHide(void);
 void mstory2_MesSay(s32);
 void mstory2_TransitionStart(void);
 void mstory2_ExitSetA(void);
-void mstory2_PlayerHoldItemDK();
+void mstory2_PlayerHoldCardDK();
 void mstory2_PlayerActADK();
 void mstory2_TumbleMoveToDK();
 void mstory2_StarFaceRivalDK();
@@ -140,7 +140,7 @@ void mstory2_MesWinHide(void);
 void mstory2_MesSay(s32);
 void mstory2_TransitionStart(void);
 void mstory2_ExitSetA(void);
-void mstory2_PlayerHoldItemPeach();
+void mstory2_PlayerHoldCardPeach();
 void mstory2_PlayerActAPeach();
 void mstory2_TumbleMoveToPeach();
 void mstory2_StarFaceRivalPeach();
@@ -545,7 +545,7 @@ void mstory2_ScenePeach(void) {
     omAddPrcObj(mstory2_RivalProcPeach, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory2_TumbleProcPeach, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory2_StarProcPeach, 0x1001, 0x1000, 0);
-    omAddPrcObj(mstory2_SpotProcPeach, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory2_StampProcPeach, 0x1001, 0x1000, 0);
     HuPrcVSleep();
     omAddPrcObj(mstory2_ScriptProcPeach, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory2_StarFloatPeach, 0x1001, 0x1000, 0);
@@ -611,7 +611,7 @@ const Vec mstory2_TumbleStartPosPeach = { 238.0f, 100.0f, 214.0f };
 
 const Vec mstory2_StarStartPosPeach = { 0.0f, 200.0f, 150.0f };
 
-const Vec mstory2_SpotStartPosPeach = { 0.0f, 200.0f, 100.0f };
+const Vec mstory2_StampStartPosPeach = { 0.0f, 200.0f, 100.0f };
 const Vec D_8011C45C_mstory2 = { 0.0f, 0.0f, 0.0f };
 
 // First lines of the scene.
@@ -670,7 +670,7 @@ void mstory2_ScriptMainPeach(void) {
         HuPrcVSleep();
     }
     mstory2_PathFreeSceneDK(path[0]);
-    mstory2_ActorsPeach[0].func = mstory2_PlayerHoldItemPeach;
+    mstory2_ActorsPeach[0].func = mstory2_PlayerHoldCardPeach;
     while (TRUE) {
         if (mstory2_ActorsPeach[0].state == 1) {
             pos.x -= 0.19999999f;
@@ -964,8 +964,8 @@ const char D_8011C588_mstory2[] = "c001l_0_DEF";
 
 const char D_8011C594_mstory2[] = "c000l_0_DEF";
 
-// Take out the item and show it.
-void mstory2_PlayerHoldItemPeach(omObjData *obj) {
+// Take out the stamp card and show it.
+void mstory2_PlayerHoldCardPeach(omObjData *obj) {
     s16 model = obj->model[1];
 
     HuPrcSleep(20);
@@ -1478,38 +1478,38 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_SpotActorPeach;
-extern Vec mstory2_SpotPosPeach;
-extern const Vec mstory2_SpotStartPosPeach;
-void mstory2_SpotKillPeach();
+} mstory2_StampActorPeach;
+extern Vec mstory2_StampPosPeach;
+extern const Vec mstory2_StampStartPosPeach;
+void mstory2_StampKillPeach();
 
-// Create the stand model and its effect.
-void mstory2_SpotProcPeach(void) {
+// Create the Star Stamp model and its glow.
+void mstory2_StampProcPeach(void) {
     omObjData *obj;
 
     obj = omAddObj(0xA, 0x14, 0x14, -1, NULL);
-    mstory2_SpotActorPeach.obj = obj;
-    mstory2_SpotActorPeach.unk8 = 0;
-    mstory2_SpotActorPeach.func = mstory2_IdleStepPeach;
+    mstory2_StampActorPeach.obj = obj;
+    mstory2_StampActorPeach.unk8 = 0;
+    mstory2_StampActorPeach.func = mstory2_IdleStepPeach;
     obj->model[1] = ModelRead3(0x1D0006, 0x20299);
     obj->model[2] = HuParticleEmitterCreate(0xB0004, 0x6A9);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    mstory2_SpotPosPeach = mstory2_SpotStartPosPeach;
-    Hu3DModelPosSet(obj->model[1], mstory2_SpotPosPeach.x, mstory2_SpotPosPeach.y, mstory2_SpotPosPeach.z);
+    mstory2_StampPosPeach = mstory2_StampStartPosPeach;
+    Hu3DModelPosSet(obj->model[1], mstory2_StampPosPeach.x, mstory2_StampPosPeach.y, mstory2_StampPosPeach.z);
     HuParticleEmitterParamSet(obj->model[2], 4.0f, 20.0f, 4.0f);
     HuParticleEmitterWidthSet(obj->model[2], 60.0f);
     HuParticleFlagSet(obj->model[2], 1, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    omPrcSetDestructor(0, &mstory2_SpotKillPeach);
+    omPrcSetDestructor(0, &mstory2_StampKillPeach);
     while (1) {
-        mstory2_SpotActorPeach.func(obj);
+        mstory2_StampActorPeach.func(obj);
         HuPrcVSleep();
     }
 }
 
-// Destructor for the stand.
-void mstory2_SpotKillPeach(void) {
+// Destructor of the stamp process; does nothing.
+void mstory2_StampKillPeach(void) {
 }
 
 const Vec mstory2_TumbleMoveToPeachDest = { 0.0f, 167.0f, 0.0f };

@@ -10,7 +10,7 @@ void mstory2_RivalProcWario(void);
 void mstory2_TumbleProcWario(void);
 void mstory2_StarProcWario(void);
 void mstory2_StarFloatWario(void);
-void mstory2_SpotProcWario(void);
+void mstory2_StampProcWario(void);
 void mstory2_MesWinCreate(void);
 extern s16 mstory2_ModelRootYoshi;
 extern s16 mstory2_PlayerChrYoshi;
@@ -22,7 +22,7 @@ void mstory2_RivalProcYoshi(void);
 void mstory2_TumbleProcYoshi(void);
 void mstory2_StarProcYoshi(void);
 void mstory2_StarFloatYoshi(void);
-void mstory2_SpotProcYoshi(void);
+void mstory2_StampProcYoshi(void);
 extern s16 mstory2_ModelRootDK;
 extern s16 mstory2_PlayerChrDK;
 extern u16 mstory2_RivalChrDK;
@@ -33,7 +33,7 @@ void mstory2_RivalProcDK(void);
 void mstory2_TumbleProcDK(void);
 void mstory2_StarProcDK(void);
 void mstory2_StarFloatDK(void);
-void mstory2_SpotProcDK(void);
+void mstory2_StampProcDK(void);
 typedef struct MStoryVec4 {
     Vec v[4];
 } MStoryVec4;
@@ -77,7 +77,7 @@ void mstory2_ObjMoveTo(omObjData *, Vec *, s32);
 void mstory2_MotionEndWait(s16);
 void mstory2_TransitionStart(void);
 void mstory2_ExitSetA(void);
-void mstory2_PlayerHoldItemDK();
+void mstory2_PlayerHoldCardDK();
 void mstory2_PlayerActADK();
 void mstory2_TumbleMoveToDK();
 void mstory2_StarFaceRivalDK();
@@ -115,7 +115,7 @@ extern u8 mstory2_RivalVoiceChrYoshi;
 struct UnkBufferHeader *mstory2_PathCreateSceneWario(Vec *, s16);
 void mstory2_PathEvalSceneWario(struct UnkBufferHeader *, f32, Vec *);
 void mstory2_PathFreeSceneWario(struct UnkBufferHeader *);
-void mstory2_PlayerHoldItemYoshi();
+void mstory2_PlayerHoldCardYoshi();
 void mstory2_PlayerActAYoshi();
 void mstory2_TumbleMoveToYoshi();
 void mstory2_StarFaceRivalYoshi();
@@ -335,7 +335,7 @@ extern s16 mstory2_ScriptFaceAnimWario[];
 extern s16 D_8011C744_mstory2;
 extern s16 mstory2_ScriptFaceSlotWario;
 struct SplinePath *mstory2_PathCreate(Vec *, s16);
-void mstory2_PlayerHoldItemWario();
+void mstory2_PlayerHoldCardWario();
 void mstory2_PlayerActAWario();
 void mstory2_TumbleMoveToWario();
 void mstory2_StarFaceRivalWario(s32);
@@ -397,10 +397,10 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_SpotActorWario;
-extern Vec mstory2_SpotPosWario;
-extern Vec mstory2_SpotStartPosWario;
-void mstory2_SpotKillWario();
+} mstory2_StampActorWario;
+extern Vec mstory2_StampPosWario;
+extern Vec mstory2_StampStartPosWario;
+void mstory2_StampKillWario();
 extern u8 mstory2_PlayerVoiceChrYoshi;
 extern MStoryVec4 D_8011C090_mstory2;
 void mstory2_ScriptMainYoshi(void);
@@ -439,10 +439,10 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_SpotActorYoshi;
-extern Vec mstory2_SpotPosYoshi;
-extern Vec mstory2_SpotStartPosYoshi;
-void mstory2_SpotKillYoshi();
+} mstory2_StampActorYoshi;
+extern Vec mstory2_StampPosYoshi;
+extern Vec mstory2_StampStartPosYoshi;
+void mstory2_StampKillYoshi();
 
 // Build a smooth path through a list of points.
 struct UnkBufferHeader *mstory2_PathCreateSceneYoshi(Vec *pts, s16 flags) {
@@ -704,7 +704,7 @@ void mstory2_SceneDK(void) {
     omAddPrcObj(mstory2_RivalProcDK, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory2_TumbleProcDK, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory2_StarProcDK, 0x1001, 0x1000, 0);
-    omAddPrcObj(mstory2_SpotProcDK, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory2_StampProcDK, 0x1001, 0x1000, 0);
     HuPrcVSleep();
     omAddPrcObj(mstory2_ScriptProcDK, 0x1001, 0x1000, 0);
     omAddPrcObj(mstory2_StarFloatDK, 0x1001, 0x1000, 0);
@@ -760,7 +760,7 @@ const Vec mstory2_TumbleStartPosDK = { 238.0f, 100.0f, 214.0f };
 
 const Vec mstory2_StarStartPosDK = { 0.0f, 200.0f, 150.0f };
 
-const Vec mstory2_SpotStartPosDK = { 0.0f, 200.0f, 100.0f };
+const Vec mstory2_StampStartPosDK = { 0.0f, 200.0f, 100.0f };
 const Vec D_8011C270_mstory2 = { 0.0f, 0.0f, 0.0f };
 
 void mstory2_ScriptMainDK(void);
@@ -821,7 +821,7 @@ void mstory2_ScriptMainDK(void) {
         HuPrcVSleep();
     }
     mstory2_PathFreeSceneYoshi(path[0]);
-    mstory2_ActorsDK[0].func = mstory2_PlayerHoldItemDK;
+    mstory2_ActorsDK[0].func = mstory2_PlayerHoldCardDK;
     while (TRUE) {
         if (mstory2_ActorsDK[0].state == 1) {
             pos.x -= 0.19999999f;
@@ -1111,8 +1111,8 @@ const char D_8011C39C_mstory2[] = "c001l_0_DEF";
 
 const char D_8011C3A8_mstory2[] = "c000l_0_DEF";
 
-// Take out the item and show it.
-void mstory2_PlayerHoldItemDK(omObjData *obj) {
+// Take out the stamp card and show it.
+void mstory2_PlayerHoldCardDK(omObjData *obj) {
     static const char hook[] = "item_hook";
     s16 model = obj->model[1];
 
@@ -1619,36 +1619,36 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_SpotActorDK;
-extern Vec mstory2_SpotPosDK;
-extern const Vec mstory2_SpotStartPosDK;
-void mstory2_SpotKillDK();
+} mstory2_StampActorDK;
+extern Vec mstory2_StampPosDK;
+extern const Vec mstory2_StampStartPosDK;
+void mstory2_StampKillDK();
 
-// Create the stand model and its effect.
-void mstory2_SpotProcDK(void) {
+// Create the Star Stamp model and its glow.
+void mstory2_StampProcDK(void) {
     omObjData *obj;
 
     obj = omAddObj(0xA, 0x14, 0x14, -1, NULL);
-    mstory2_SpotActorDK.obj = obj;
-    mstory2_SpotActorDK.unk8 = 0;
-    mstory2_SpotActorDK.func = mstory2_IdleStepDK;
+    mstory2_StampActorDK.obj = obj;
+    mstory2_StampActorDK.unk8 = 0;
+    mstory2_StampActorDK.func = mstory2_IdleStepDK;
     obj->model[1] = ModelRead3(0x1D0005, 0x20299);
     obj->model[2] = HuParticleEmitterCreate(0xB0004, 0x6A9);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    mstory2_SpotPosDK = mstory2_SpotStartPosDK;
-    Hu3DModelPosSet(obj->model[1], mstory2_SpotPosDK.x, mstory2_SpotPosDK.y, mstory2_SpotPosDK.z);
+    mstory2_StampPosDK = mstory2_StampStartPosDK;
+    Hu3DModelPosSet(obj->model[1], mstory2_StampPosDK.x, mstory2_StampPosDK.y, mstory2_StampPosDK.z);
     HuParticleEmitterParamSet(obj->model[2], 4.0f, 20.0f, 4.0f);
     HuParticleEmitterWidthSet(obj->model[2], 60.0f);
     HuParticleFlagSet(obj->model[2], 1, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    omPrcSetDestructor(0, mstory2_SpotKillDK);
+    omPrcSetDestructor(0, mstory2_StampKillDK);
     while (1) {
-        mstory2_SpotActorDK.func(obj);
+        mstory2_StampActorDK.func(obj);
         HuPrcVSleep();
     }
 }
 
-// Destructor for the stand.
-void mstory2_SpotKillDK(void) {
+// Destructor of the stamp process; does nothing.
+void mstory2_StampKillDK(void) {
 }

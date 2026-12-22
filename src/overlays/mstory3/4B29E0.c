@@ -30,8 +30,8 @@ typedef struct MStory2Cast {
     /* 0x0C */ s32 motionSoundOn;
     /* 0x10 */ s32 motionSound;
 } MStory2Cast; // sizeof 0x14
-extern Vec mstory3_SpotPathMario[];
-extern Vec mstory3_SpotReturnPathMario[];
+extern Vec mstory3_StampPathMario[];
+extern Vec mstory3_StampReturnPathMario[];
 extern Vec mstory3_StarTurnRotMario;
 extern Vec mstory3_RivalTurnRotMario;
 extern Vec mstory3_TumbleTurnRotMario;
@@ -48,8 +48,8 @@ extern u8 mstory3_RivalChrLowMario;
 struct UnkBufferHeader *mstory3_PathCreate(Vec *, s32);
 void mstory3_PathEval(struct UnkBufferHeader *, f32, Vec *);
 void mstory3_PathFree(struct UnkBufferHeader *);
-void mstory3_PlayerHoldItemMario();
-void mstory3_PlayerActAMario();
+void mstory3_PlayerHoldCardMario();
+void mstory3_PlayerPutCardAwayMario();
 void mstory3_TumbleHopMario();
 void mstory3_StarFaceRivalMario();
 void mstory3_RivalStepUpMario();

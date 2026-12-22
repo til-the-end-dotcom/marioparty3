@@ -12,7 +12,7 @@ void mstory2_RivalProcWario(void);
 void mstory2_TumbleProcWario(void);
 void mstory2_StarProcWario(void);
 void mstory2_StarFloatWario(void);
-void mstory2_SpotProcWario(void);
+void mstory2_StampProcWario(void);
 void mstory2_MesWinCreate(void);
 
 extern s16 mstory2_ModelRootYoshi;
@@ -25,7 +25,7 @@ void mstory2_RivalProcYoshi(void);
 void mstory2_TumbleProcYoshi(void);
 void mstory2_StarProcYoshi(void);
 void mstory2_StarFloatYoshi(void);
-void mstory2_SpotProcYoshi(void);
+void mstory2_StampProcYoshi(void);
 
 extern s16 mstory2_ModelRootDK;
 extern s16 mstory2_PlayerChrDK;
@@ -37,7 +37,7 @@ void mstory2_RivalProcDK(void);
 void mstory2_TumbleProcDK(void);
 void mstory2_StarProcDK(void);
 void mstory2_StarFloatDK(void);
-void mstory2_SpotProcDK(void);
+void mstory2_StampProcDK(void);
 
 typedef struct MStoryVec4 {
     Vec v[4];
@@ -90,7 +90,7 @@ void mstory2_ObjMoveTo(omObjData *, Vec *, s32);
 void mstory2_MotionEndWait(s16);
 void mstory2_TransitionStart(void);
 void mstory2_ExitSetA(void);
-void mstory2_PlayerHoldItemDK();
+void mstory2_PlayerHoldCardDK();
 void mstory2_PlayerActADK();
 void mstory2_TumbleMoveToDK();
 void mstory2_StarFaceRivalDK();
@@ -130,7 +130,7 @@ extern u8 mstory2_RivalVoiceChrYoshi;
 struct UnkBufferHeader *mstory2_PathCreateSceneWario(Vec *, s16);
 void mstory2_PathEvalSceneWario(struct UnkBufferHeader *, f32, Vec *);
 void mstory2_PathFreeSceneWario(struct UnkBufferHeader *);
-void mstory2_PlayerHoldItemYoshi();
+void mstory2_PlayerHoldCardYoshi();
 void mstory2_PlayerActAYoshi();
 void mstory2_TumbleMoveToYoshi();
 void mstory2_StarFaceRivalYoshi();

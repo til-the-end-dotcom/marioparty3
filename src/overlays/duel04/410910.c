@@ -4234,7 +4234,7 @@ void duel04_CoinLossEventExec(void) {
     HuPrcSleep(30);
 }
 
-// The player gets 10 coins.
+// Space event: the player gets 10 coins.
 void duel04_CoinGain10EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 
@@ -4546,7 +4546,7 @@ void duel04_PipeModelExec(void) {
     MBDModelMotionWait(player->player_obj);
 }
 
-// The player gets 20 coins.
+// Space event: the player gets 20 coins.
 void duel04_CoinGain20EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 
@@ -5434,7 +5434,7 @@ extern u8 duel04_CpuReachTbl6[];
 extern u8 duel04_CpuReachTbl8[];
 extern u8 duel04_CpuReachTbl19[];
 
-// DECLS_END
+// Computer player: decide at a junction from where the opponent stands.
 s32 duel04_CpuBranchCheck24(void) {
     s32 cur = MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -5645,7 +5645,7 @@ extern u8 duel04_CpuReachTbl6[];
 extern u8 duel04_CpuReachTbl8[];
 extern u8 duel04_CpuReachTbl19[];
 
-// DECLS_END
+// Computer player: decide at a junction from where the opponent stands.
 s32 duel04_CpuBranchCheck26(void) {
     s32 cur = MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -5856,7 +5856,7 @@ extern u8 duel04_CpuReachTbl6[];
 extern u8 duel04_CpuReachTbl8[];
 extern u8 duel04_CpuReachTbl19[];
 
-// DECLS_END
+// Computer player: decide at a junction from where the opponent stands.
 s32 duel04_CpuBranchCheck28(void) {
     s32 cur = MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);
@@ -6060,7 +6060,7 @@ extern u8 duel04_CpuReachTbl6[];
 extern u8 duel04_CpuReachTbl8[];
 extern u8 duel04_CpuReachTbl19[];
 
-// DECLS_END
+// Computer player: decide at a junction from where the opponent stands.
 s32 duel04_CpuBranchCheck30(void) {
     s32 cur = MBDGetCurrentPlayerIndex();
     s32 other = (s16)(MBDGetCurrentPlayerIndex() ^ 1);

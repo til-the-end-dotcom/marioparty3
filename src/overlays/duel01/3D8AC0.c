@@ -4227,7 +4227,7 @@ void duel01_CoinLossEventExec(void) {
     HuPrcSleep(30);
 }
 
-// The player gets 10 coins.
+// Space event: the player gets 10 coins.
 void duel01_CoinGain10EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 
@@ -4539,7 +4539,7 @@ void duel01_PipeModelExec(void) {
     MBDModelMotionWait(player->player_obj);
 }
 
-// The player gets 20 coins.
+// Space event: the player gets 20 coins.
 void duel01_CoinGain20EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 

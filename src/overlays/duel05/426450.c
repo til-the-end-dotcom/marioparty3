@@ -346,8 +346,8 @@ void MBDObjectSetup(s32, s16, s32);
 void MBDMasuItemTypeApply(void);
 void MBDMasuTypeListInit(void);
 void duel05_BankObjCreate(void);
-void duel05_MapCharACreate0(void);
-void duel05_MapCharACreate1(void);
+void duel05_MapCharACreate(void);
+void duel05_MapCharBCreate(void);
 void duel05_MapObjCreate(void);
 void duel05_PartnerAttackSet(void);
 
@@ -2807,8 +2807,8 @@ void duel05_ObjectSetup(void) {
     MBDMasuItemTypeApply();
     MBDMasuTypeListInit();
     duel05_BankObjCreate();
-    duel05_MapCharACreate0();
-    duel05_MapCharACreate1();
+    duel05_MapCharACreate();
+    duel05_MapCharBCreate();
     duel05_MapObjCreate();
     duel05_PartnerAttackSet();
 }
@@ -2876,7 +2876,7 @@ void duel05_BankObjCreate(void) {
 }
 
 // Create the first map character.
-void duel05_MapCharACreate0(void) {
+void duel05_MapCharACreate(void) {
     Object *obj;
     SpaceData *start;
     SpaceData *end;
@@ -2993,8 +2993,8 @@ void duel05_MapCharAIdle0(void) {
     Hu3DMotionSpeedSet(duel05_MapChar0->omObj1->model[0], 1.0f);
 }
 
-// Create the first map character.
-void duel05_MapCharACreate1(void) {
+// Create the second map character.
+void duel05_MapCharBCreate(void) {
     Object *obj;
     SpaceData *start;
     SpaceData *end;
@@ -4231,8 +4231,8 @@ void duel05_CoinLossEventExec(void) {
     HuPrcSleep(30);
 }
 
-// Space event: gain 10 coins.
-void duel05_CoinGain10EventExec0(void) {
+// Space event: the player gets 10 coins.
+void duel05_CoinGain10EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 
     MBDCoinChangeCreate(sys->current_player_index, 10);
@@ -4543,8 +4543,8 @@ void duel05_PipeModelExec(void) {
     MBDModelMotionWait(player->player_obj);
 }
 
-// Space event: gain 10 coins.
-void duel05_CoinGain10EventExec1(void) {
+// Space event: the player gets 20 coins.
+void duel05_CoinGain20EventExec(void) {
     GW_SYSTEM *sys = &GwSystem;
 
     MBDCoinChangeCreate(sys->current_player_index, 20);

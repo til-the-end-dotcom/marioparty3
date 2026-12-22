@@ -2937,3 +2937,11 @@ mb5ev_statusMarkModel = 0x80120870; //segment:w05
 mb5ev_statusMarkObj = 0x80120880; //segment:w05
 mb5_comRKinokoTarget = 0x80120890; //segment:w05
 mb5_comNKinokoTarget = 0x80120894; //segment:w05
+
+// boardcall (names from reading the code; see src/overlays/boardcall/boardcall.h)
+BoardCall_OverlayMain = 0x801059A0; //type:func segment:boardcall
+BoardCall_Start = 0x801059D0; //type:func segment:boardcall
+BoardCall_Next = 0x80105A44; //type:func segment:boardcall
+BoardCall_ReturnProc = 0x80105A6C; //type:func segment:boardcall
+BoardCall_Leave = 0x80105A98; //type:func segment:boardcall
+boardcall_ovlEntryTable = 0x80105AE0; //segment:boardcall

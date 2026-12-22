@@ -1,148 +1,75 @@
 #include "common.h"
 #include "mallocblock.h"
+#include "mariosPuzzleParty.h"
 
-extern s32 D_80116100_marios_puzzle_party;
-extern s32 D_80116168_marios_puzzle_party[];
-extern Process *D_801163D8_marios_puzzle_party[];
+extern s32 mariosPuzzleParty_BoardCount;
+extern s32 mariosPuzzleParty_Out[];
+extern Process *mariosPuzzleParty_BoardProcess[];
 
-typedef struct MarioPuzzlePiece {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 type;
-} MarioPuzzlePiece;
-extern s32 D_801163E8_marios_puzzle_party;
-extern MarioPuzzlePiece D_801163F0_marios_puzzle_party[];
+extern s32 mariosPuzzleParty_BreakCount;
+extern MariosPuzzlePartyBreakCell mariosPuzzleParty_BreakList[];
 
-typedef struct MarioPuzzleCell {
-    /* 0x00 */ s32 sprite;
-    /* 0x04 */ s32 x;
-    /* 0x08 */ s32 y;
-    /* 0x0c */ s32 unk0C;
-    /* 0x10 */ s32 state;
-} MarioPuzzleCell; // sizeof 0x14
-extern MarioPuzzleCell D_801102E0_marios_puzzle_party[][6][40];
+extern MariosPuzzlePartyCell mariosPuzzleParty_Cell[][6][40];
 
-extern s32 D_801160E8_marios_puzzle_party;
+extern s32 mariosPuzzleParty_Ending;
 
-typedef struct MpEffect {
-    /* 0x00 */ s32 sprite;
-    /* 0x04 */ s32 used;
-    /* 0x08 */ f32 x;
-    /* 0x0C */ f32 y;
-    /* 0x10 */ f32 velX;
-    /* 0x14 */ f32 scale;
-    /* 0x18 */ f32 velY;
-} MpEffect; // sizeof 0x1C
-typedef struct MpNextPiece {
-    /* 0x00 */ s32 sprite;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 state;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ f32 x;
-    /* 0x30 */ f32 y;
-} MpNextPiece; // sizeof 0x34
 extern u8 D_800D6A90_main;
-extern MpEffect D_80114EF0_marios_puzzle_party[160];
-extern s32 D_80116160_marios_puzzle_party;
-extern s32 D_80116228_marios_puzzle_party[4];
-extern MpNextPiece D_80116238_marios_puzzle_party[4];
-extern MpNextPiece D_80116308_marios_puzzle_party[4];
+extern MariosPuzzlePartyBreakEffect mariosPuzzleParty_BreakEffect[160];
+extern s32 mariosPuzzleParty_TimeLeft;
+extern s32 mariosPuzzleParty_ThwompGroup[4];
+extern MariosPuzzlePartyPiece mariosPuzzleParty_CurrentPiece[4];
+extern MariosPuzzlePartyPiece mariosPuzzleParty_NextPiece[4];
 u8 MgFlowStateGet(void);
-s32 func_80107000_marios_puzzle_party(s32, s32);
-s32 func_80107070_marios_puzzle_party(s32, s32);
-s32 func_80107108_marios_puzzle_party(s32, s32);
-void func_80108568_marios_puzzle_party(s32, s32);
-void func_80109160_marios_puzzle_party(void);
-void func_8010CFF8_marios_puzzle_party(omObjData *);
-void func_8010D290_marios_puzzle_party(s32, s32, s32);
-void func_8010D8E8_marios_puzzle_party(void);
-void func_8010E868_marios_puzzle_party(s32, s32);
-s16 func_8010FEDC_marios_puzzle_party(s32, f32, f32);
-void func_8010FF78_marios_puzzle_party(s16, f32, f32);
-void func_80110000_marios_puzzle_party(s16);
+s32 mariosPuzzleParty_ColumnTop(s32, s32);
+s32 mariosPuzzleParty_ColumnBlockCount(s32, s32);
+s32 mariosPuzzleParty_ColumnFullBlockCount(s32, s32);
+void mariosPuzzleParty_MatchResolve(s32, s32);
+void mariosPuzzleParty_ColumnSquash(void);
+void mariosPuzzleParty_BreakEffectUpdate(omObjData *);
+void mariosPuzzleParty_BreakEffectSpawn(s32, s32, s32);
+void mariosPuzzleParty_BoardShake(void);
+void mariosPuzzleParty_TimeDigitsSet(s32, s32);
+s16 mariosPuzzleParty_BatchSpriteAdd(s32, f32, f32);
+void mariosPuzzleParty_BatchSpritePosSet(s16, f32, f32);
+void mariosPuzzleParty_BatchSpriteRemove(s16);
 
-extern s32 D_801161B8_marios_puzzle_party[];
+extern s32 mariosPuzzleParty_ShakeOffsetY[];
 
-typedef struct MpCellView {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 state;
-} MpCellView;
-typedef struct MpPieceArgs {
-    s32 board;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 state;
-    s32 unk18;
-} MpPieceArgs;
-void func_80105D50_marios_puzzle_party(s32 board, s32 type, s32 kind, s32 row, s32 col);
-void func_80108C80_marios_puzzle_party();
+void mariosPuzzleParty_BlockPlace(s32 board, s32 type, s32 kind, s32 row, s32 col);
+void mariosPuzzleParty_BlockFall();
 
-s32 func_80106A44_marios_puzzle_party(s32, s32, s32, s32, s32);
+s32 mariosPuzzleParty_BlockSpriteCreate(s32, s32, s32, s32, s32);
 
-void func_80107224_marios_puzzle_party(s32, s32, s32);
-void func_80107880_marios_puzzle_party(s32, s32, s32, s32, s32);
-extern s32 D_80116108_marios_puzzle_party[];
-extern s32 D_80116138_marios_puzzle_party[];
-extern s32 D_80116148_marios_puzzle_party[];
+void mariosPuzzleParty_BlockRemove(s32, s32, s32);
+void mariosPuzzleParty_HardBlocksRemove(s32, s32, s32, s32, s32);
+extern s32 mariosPuzzleParty_Chain[];
+extern s32 mariosPuzzleParty_TurnScore[];
+extern s32 mariosPuzzleParty_ChainScore[];
 
 extern s16 D_800CDA7C_main[];
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
-typedef struct PuzzleCpuInput {
-    /* 0x00 */ u16 btn;
-    /* 0x02 */ char unk02[0x42];
-} PuzzleCpuInput; // sizeof 0x44
-extern PuzzleCpuInput D_80114E20_marios_puzzle_party[];
+extern MariosPuzzlePartyComInput mariosPuzzleParty_ComInput[];
 
-typedef struct PuzzleCursorInit {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ f32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-} PuzzleCursorInit;
-typedef struct PuzzleCursorWork {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ f32 unk0C;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ char unk14[4];
-    /* 0x18 */ f32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ char unk20[4];
-} PuzzleCursorWork;
 extern s16 D_800EB930_minigame;
 extern u8 D_800EBEB0_minigame[];
-extern u8 D_80110140_marios_puzzle_party[];
-extern PuzzleCursorInit D_80110168_marios_puzzle_party[];
+extern u8 mariosPuzzleParty_FlowData[];
+extern MariosPuzzlePartySparkInit mariosPuzzleParty_SparkInit[];
 s32 omCameraViewAdd();
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
 void MgFlowInit(void *);
-void func_80105C98_marios_puzzle_party(void);
-void func_8010AD20_marios_puzzle_party(void);
-void func_8010D490_marios_puzzle_party(void);
-void func_8010D9AC_marios_puzzle_party(void);
-void func_8010DB98_marios_puzzle_party(void);
-void func_8010EF30_marios_puzzle_party(void);
+void mariosPuzzleParty_ExitWatch(void);
+void mariosPuzzleParty_BoardMain(void);
+void mariosPuzzleParty_SparkMain(void);
+void mariosPuzzleParty_PauseWatch(void);
+void mariosPuzzleParty_BoardSway(void);
+void mariosPuzzleParty_MatchFlow(void);
 
-void func_801059A0_marios_puzzle_party(void) {
+// Set up objects, the view, the players and the processes.
+void mariosPuzzleParty_Init(void) {
     Process *prc;
-    PuzzleCursorWork *work;
+    MariosPuzzlePartySparkNew *work;
     u8 cam;
     s32 i;
 
@@ -166,32 +93,33 @@ void func_801059A0_marios_puzzle_party(void) {
     Center.x = 0.0f;
     Center.y = 0.0f;
     Center.z = 0.0f;
-    omAddPrcObj(func_8010EF30_marios_puzzle_party, 0x4001, 0x800, 0);
+    omAddPrcObj(mariosPuzzleParty_MatchFlow, 0x4001, 0x800, 0);
     for (i = 0; i < 4; i++) {
-        D_801163D8_marios_puzzle_party[i] = prc = omAddPrcObj(func_8010AD20_marios_puzzle_party, 0x4001, 0x3000, 0);
+        mariosPuzzleParty_BoardProcess[i] = prc = omAddPrcObj(mariosPuzzleParty_BoardMain, 0x4001, 0x3000, 0);
         prc->user_data = (void *)i;
     }
-    D_80116100_marios_puzzle_party = i;
-    omAddPrcObj(func_8010DB98_marios_puzzle_party, 0x4001, 0x800, 0);
+    mariosPuzzleParty_BoardCount = i;
+    omAddPrcObj(mariosPuzzleParty_BoardSway, 0x4001, 0x800, 0);
     for (i = 0; i < 8; i++) {
-        prc = omAddPrcObj(func_8010D490_marios_puzzle_party, 0x4001, 0x800, 0);
-        prc->user_data = work = HuMemAlloc(sizeof(PuzzleCursorWork));
-        work->unk0C = D_80110168_marios_puzzle_party[i].unk08;
-        work->unk10 = D_80110168_marios_puzzle_party[i].unk0C;
-        work->unk18 = D_80110168_marios_puzzle_party[i].unk10;
-        work->unk1C = D_80110168_marios_puzzle_party[i].unk14;
-        work->unk04 = D_80110168_marios_puzzle_party[i].unk00;
-        work->unk08 = D_80110168_marios_puzzle_party[i].unk04;
+        prc = omAddPrcObj(mariosPuzzleParty_SparkMain, 0x4001, 0x800, 0);
+        prc->user_data = work = HuMemAlloc(sizeof(MariosPuzzlePartySparkNew));
+        work->x = mariosPuzzleParty_SparkInit[i].x;
+        work->y = mariosPuzzleParty_SparkInit[i].y;
+        work->velX = mariosPuzzleParty_SparkInit[i].velX;
+        work->velY = mariosPuzzleParty_SparkInit[i].velY;
+        work->spread = mariosPuzzleParty_SparkInit[i].spread;
+        work->dir = mariosPuzzleParty_SparkInit[i].dir;
     }
-    func_8010604C_marios_puzzle_party();
-    omAddPrcObj(func_80105C98_marios_puzzle_party, 0x4001, 0x800, 0);
-    omPrcSetStatBit(omAddPrcObj(func_8010D9AC_marios_puzzle_party, 0x4001, 0x800, 0), 0xA0);
-    MgFlowInit(D_80110140_marios_puzzle_party);
+    mariosPuzzleParty_GameInit();
+    omAddPrcObj(mariosPuzzleParty_ExitWatch, 0x4001, 0x800, 0);
+    omPrcSetStatBit(omAddPrcObj(mariosPuzzleParty_PauseWatch, 0x4001, 0x800, 0), 0xA0);
+    MgFlowInit(mariosPuzzleParty_FlowData);
     D_800EB930_minigame = 56;
     WipeCreateIn(0xFF, 16);
 }
 
-void func_80105C98_marios_puzzle_party(void) {
+// Leave the overlay when asked to.
+void mariosPuzzleParty_ExitWatch(void) {
     s32 exit = 0;
 
     while (TRUE) {
@@ -199,7 +127,7 @@ void func_80105C98_marios_puzzle_party(void) {
             exit = 1;
         }
         if (exit) {
-            D_801160E8_marios_puzzle_party = 1;
+            mariosPuzzleParty_Ending = 1;
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
             HuAudFXFadeOutAll(30);
@@ -215,33 +143,35 @@ void func_80105C98_marios_puzzle_party(void) {
     }
 }
 
-typedef struct MpBoardOrigin {
+typedef struct MariosPuzzlePartyOrigin {
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
-} MpBoardOrigin;
-extern s32 D_80110080_marios_puzzle_party[4][2];
+} MariosPuzzlePartyOrigin;
+extern s32 mariosPuzzleParty_BoardOrigin[4][2];
 
-void func_80105D50_marios_puzzle_party(s32 board, s32 type, s32 kind, s32 row, s32 col) {
-    MpCellView *cell;
-    MpCellView *next;
+// Put a block into a well.
+void mariosPuzzleParty_BlockPlace(s32 board, s32 type, s32 kind, s32 row, s32 col) {
+    MariosPuzzlePartyCellView *cell;
+    MariosPuzzlePartyCellView *next;
 
-    cell = (MpCellView *)&D_801102E0_marios_puzzle_party[board][row][col];
-    cell->unkC = type;
-    cell->unk4 = D_80110080_marios_puzzle_party[board][0] + row * 14;
-    cell->unk8 = D_80110080_marios_puzzle_party[board][1] - col * 7;
+    cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][row][col];
+    cell->color = type;
+    cell->x = mariosPuzzleParty_BoardOrigin[board][0] + row * 14;
+    cell->y = mariosPuzzleParty_BoardOrigin[board][1] - col * 7;
     cell->state = kind;
-    cell->unk0 = func_80106A44_marios_puzzle_party(board, cell->unkC, cell->state, cell->unk4, cell->unk8);
+    cell->sprite = mariosPuzzleParty_BlockSpriteCreate(board, cell->color, cell->state, cell->x, cell->y);
     if (kind == 1) {
-        next = (MpCellView *)&D_801102E0_marios_puzzle_party[board][row][col + 1];
-        next->unkC = type;
-        next->unk4 = cell->unk4;
-        next->unk8 = cell->unk8 - 7;
+        next = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][row][col + 1];
+        next->color = type;
+        next->x = cell->x;
+        next->y = cell->y - 7;
         next->state = 2;
-        next->unk0 = cell->unk0;
+        next->sprite = cell->sprite;
     }
 }
 
-u16 func_80105E88_marios_puzzle_party(s32 player) {
+// Directions and buttons held by a player or computer player.
+u16 mariosPuzzleParty_PadHeld(s32 player) {
     u16 btn;
 
     if (!(GwPlayer[player].stat & 1)) {
@@ -257,32 +187,33 @@ u16 func_80105E88_marios_puzzle_party(s32 player) {
             btn |= 0x400;
         }
     } else {
-        btn = D_80114E20_marios_puzzle_party[player].btn;
+        btn = mariosPuzzleParty_ComInput[player].btn;
     }
     return btn;
 }
 
-typedef struct PuzzleCpuWork {
+typedef struct MariosPuzzlePartyCom {
     /* 0x00 */ s32 height[4];
     /* 0x10 */ s32 match[2][4];
     /* 0x30 */ s32 mode;
-    /* 0x34 */ s32 row;
+    /* 0x34 */ s32 column;
     /* 0x38 */ s32 swap;
     /* 0x3C */ s32 wait;
     /* 0x40 */ u16 btn;
     /* 0x42 */ u16 btnDown;
-} PuzzleCpuWork; // sizeof 0x44
-extern PuzzleCpuWork D_80114DE0_marios_puzzle_party[];
+} MariosPuzzlePartyCom; // sizeof 0x44
+extern MariosPuzzlePartyCom mariosPuzzleParty_Com[];
 
-u16 func_80105FCC_marios_puzzle_party(s32 player, u16 mask) {
-    PuzzleCpuWork *cpu;
+// Buttons newly pressed by a player or computer player.
+u16 mariosPuzzleParty_PadPressed(s32 player, u16 mask) {
+    MariosPuzzlePartyCom *cpu;
     u16 btn;
 
     if (!(GwPlayer[player].stat & 1)) {
         btn = D_800D5558_main[GwPlayer[player].pad];
         btn &= mask;
     } else {
-        cpu = &D_80114DE0_marios_puzzle_party[player];
+        cpu = &mariosPuzzleParty_Com[player];
         btn = cpu->btnDown;
         btn &= mask;
         cpu->btnDown &= ~mask;
@@ -290,172 +221,173 @@ u16 func_80105FCC_marios_puzzle_party(s32 player, u16 mask) {
     return btn;
 }
 
-typedef struct MarioPuzzlePair {
-    /* 0x00 */ s32 a;
-    /* 0x04 */ s32 b;
-} MarioPuzzlePair;
+typedef struct MariosPuzzlePartyColorPair {
+    /* 0x00 */ s32 colorA;
+    /* 0x04 */ s32 colorB;
+} MariosPuzzlePartyColorPair;
 extern u8 D_800CE20A_main;
 extern s16 D_800CB890_main[];
-extern s32 D_80116070_marios_puzzle_party[];
-extern s32 D_8011608C_marios_puzzle_party;
-extern s32 D_80116090_marios_puzzle_party;
-extern s32 D_80116094_marios_puzzle_party;
-extern s32 D_80116098_marios_puzzle_party;
-extern s32 D_8011609C_marios_puzzle_party;
-extern s32 D_801160A0_marios_puzzle_party;
-extern s32 D_801160A4_marios_puzzle_party;
-extern s32 D_801160A8_marios_puzzle_party;
-extern s32 D_801160AC_marios_puzzle_party;
-extern s32 D_801160B0_marios_puzzle_party;
-extern s32 D_801160B4_marios_puzzle_party;
-extern s32 D_801160B8_marios_puzzle_party;
-extern s32 D_801160C0_marios_puzzle_party[];
-extern s32 D_801160D0_marios_puzzle_party;
-extern s32 D_801160D4_marios_puzzle_party;
-extern s32 D_801160D8_marios_puzzle_party;
-extern s32 D_801160DC_marios_puzzle_party;
-extern s32 D_801160E0_marios_puzzle_party;
-extern s32 D_80116118_marios_puzzle_party[];
-extern s32 D_80116158_marios_puzzle_party;
-extern s32 D_8011615C_marios_puzzle_party;
-extern s32 D_80116178_marios_puzzle_party[];
-extern s32 D_80116188_marios_puzzle_party[];
-extern s32 D_80116198_marios_puzzle_party[];
-extern s32 D_801161A8_marios_puzzle_party[];
-extern s32 D_801161C8_marios_puzzle_party[];
-extern s32 D_801168A0_marios_puzzle_party[];
-extern MarioPuzzlePair D_801167B0_marios_puzzle_party[];
-extern s32 D_801100A0_marios_puzzle_party[4][2];
+extern s32 mariosPuzzleParty_BlockSprite[];
+extern s32 mariosPuzzleParty_SparkSprite;
+extern s32 mariosPuzzleParty_BoardBackSprite;
+extern s32 mariosPuzzleParty_OutSprite0;
+extern s32 mariosPuzzleParty_BoardFrameSprite;
+extern s32 mariosPuzzleParty_BoardShadeSprite;
+extern s32 mariosPuzzleParty_RecordDigitSprite;
+extern s32 mariosPuzzleParty_RecordLabelSprite;
+extern s32 mariosPuzzleParty_TimeDigitSprite;
+extern s32 mariosPuzzleParty_ThwompSprite;
+extern s32 mariosPuzzleParty_BannerSprite;
+extern s32 mariosPuzzleParty_ThrowerSprite;
+extern s32 mariosPuzzleParty_ThrowerThwompSprite;
+extern s32 mariosPuzzleParty_FaceSprite[];
+extern s32 mariosPuzzleParty_ScoreDigitSprite;
+extern s32 mariosPuzzleParty_ScoreLabelSprite;
+extern s32 mariosPuzzleParty_ChainDigitSprite;
+extern s32 mariosPuzzleParty_ChainSignSprite;
+extern s32 mariosPuzzleParty_ChainLabelSprite;
+extern s32 mariosPuzzleParty_Garbage[];
+extern s32 mariosPuzzleParty_Mode;
+extern s32 mariosPuzzleParty_TargetScore;
+extern s32 mariosPuzzleParty_Stopped[];
+extern s32 mariosPuzzleParty_HardBlocksBroken[];
+extern s32 mariosPuzzleParty_Unused[];
+extern s32 mariosPuzzleParty_BoardOffsetY[];
+extern s32 mariosPuzzleParty_SlideOffset[];
+extern s32 mariosPuzzleParty_PieceOrderIndex[];
+extern MariosPuzzlePartyColorPair mariosPuzzleParty_PieceOrder[];
+extern s32 mariosPuzzleParty_SoloBoardOrigin[4][2];
 void espAttrSet(u16, s32);
 void espFilePaletteScale(s16, f32, f32, f32);
-void func_8010E12C_marios_puzzle_party(void);
-void func_8010EAA0_marios_puzzle_party(void);
-void func_8010ECD8_marios_puzzle_party(void);
-void func_8010F570_marios_puzzle_party(s32);
-void func_8010F678_marios_puzzle_party(s32, s32);
+void mariosPuzzleParty_RecordDisplay(void);
+void mariosPuzzleParty_TimerMain(void);
+void mariosPuzzleParty_ThwompRain(void);
+void mariosPuzzleParty_BatchInit(s32);
+void mariosPuzzleParty_BatchGroupAdd(s32, s32);
 
-void func_8010604C_marios_puzzle_party(void) {
+// Load the sprites, clear the wells and choose the piece order.
+void mariosPuzzleParty_GameInit(void) {
     s32 v;
     u16 spr;
     void *file;
     s32 i;
     s32 j;
     s32 k;
-    MarioPuzzleCell *cell;
-    MarioPuzzlePair *p;
+    MariosPuzzlePartyCell *cell;
+    MariosPuzzlePartyColorPair *p;
     s32 a;
     s32 tmp;
 
     switch (D_800CE20A_main) {
         case 1:
-            D_80116158_marios_puzzle_party = 1;
+            mariosPuzzleParty_Mode = 1;
             v = D_800CB890_main[2];
             break;
         case 2:
-            D_80116158_marios_puzzle_party = 2;
+            mariosPuzzleParty_Mode = 2;
             v = 9999;
             break;
         default:
-            D_80116158_marios_puzzle_party = 0;
+            mariosPuzzleParty_Mode = 0;
             v = 100;
             break;
     }
-    D_8011615C_marios_puzzle_party = v;
+    mariosPuzzleParty_TargetScore = v;
     spr = InitEspriteSlot(espFileLoad(0x400000), 0, 1);
     espAttrSet(spr, 0x4000);
     espPosSet(spr, 160, 120);
     espPriSet(spr, 0xFFFF);
     file = DataRead(0x210028);
-    D_8011608C_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_SparkSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x400001);
-    D_80116090_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_BoardBackSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x400002);
-    D_80116094_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_OutSprite0 = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x400003);
-    D_80116098_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_BoardFrameSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x400004);
-    D_8011609C_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_BoardShadeSprite = HuSprResRead(file);
     DataClose(file);
     for (i = 0; i < 4; i++) {
         file = DataRead((GwPlayer[i].chr + 5) | 0x400000);
-        D_801160C0_marios_puzzle_party[i] = HuSprResRead(file);
+        mariosPuzzleParty_FaceSprite[i] = HuSprResRead(file);
         DataClose(file);
     }
     file = DataRead(0x400014);
-    D_801160AC_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_ThwompSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x400015);
-    D_801160B0_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_BannerSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x400016);
-    D_801160B4_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_ThrowerSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x400017);
-    D_801160B8_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_ThrowerThwompSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x40001A);
-    D_801160D0_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_ScoreDigitSprite = HuSprResRead(file);
     DataClose(file);
-    if (D_80116158_marios_puzzle_party == 0) {
+    if (mariosPuzzleParty_Mode == 0) {
         file = DataRead(0x400019);
-        D_801160D4_marios_puzzle_party = HuSprResRead(file);
+        mariosPuzzleParty_ScoreLabelSprite = HuSprResRead(file);
         DataClose(file);
     } else {
         file = DataRead(0x400018);
-        D_801160D4_marios_puzzle_party = HuSprResRead(file);
+        mariosPuzzleParty_ScoreLabelSprite = HuSprResRead(file);
         DataClose(file);
     }
     file = DataRead(0x40001B);
-    D_801160D8_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_ChainDigitSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x40001C);
-    D_801160DC_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_ChainSignSprite = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x40001D);
-    D_801160E0_marios_puzzle_party = HuSprResRead(file);
+    mariosPuzzleParty_ChainLabelSprite = HuSprResRead(file);
     DataClose(file);
-    func_8010F570_marios_puzzle_party(0x1D);
+    mariosPuzzleParty_BatchInit(0x1D);
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 7; i++) {
-            func_8010F678_marios_puzzle_party((i + 13) | 0x400000, 50);
+            mariosPuzzleParty_BatchGroupAdd((i + 13) | 0x400000, 50);
         }
     }
-    func_8010F678_marios_puzzle_party(0x40001E, 160);
+    mariosPuzzleParty_BatchGroupAdd(0x40001E, 160);
     for (i = 0; i < 7; i++) {
         file = DataRead((i + 13) | 0x400000);
-        D_80116070_marios_puzzle_party[i] = HuSprResRead(file);
+        mariosPuzzleParty_BlockSprite[i] = HuSprResRead(file);
         DataClose(file);
     }
-    if (D_80116158_marios_puzzle_party == 2) {
+    if (mariosPuzzleParty_Mode == 2) {
         file = DataRead(0x31);
-        D_801160A0_marios_puzzle_party = HuSprResRead(file);
+        mariosPuzzleParty_RecordDigitSprite = HuSprResRead(file);
         DataClose(file);
-        espFilePaletteScale(D_801160A0_marios_puzzle_party, 0.0f, 1.0f, 0.0f);
+        espFilePaletteScale(mariosPuzzleParty_RecordDigitSprite, 0.0f, 1.0f, 0.0f);
         file = DataRead(0x40001F);
-        D_801160A4_marios_puzzle_party = HuSprResRead(file);
+        mariosPuzzleParty_RecordLabelSprite = HuSprResRead(file);
         DataClose(file);
-        espFilePaletteScale(D_801160A4_marios_puzzle_party, 0.0f, 1.0f, 0.0f);
-        omAddPrcObj(func_8010E12C_marios_puzzle_party, 0x4001, 0, 0);
+        espFilePaletteScale(mariosPuzzleParty_RecordLabelSprite, 0.0f, 1.0f, 0.0f);
+        omAddPrcObj(mariosPuzzleParty_RecordDisplay, 0x4001, 0, 0);
         file = DataRead(0x31);
-        D_801160A8_marios_puzzle_party = HuSprResRead(file);
+        mariosPuzzleParty_TimeDigitSprite = HuSprResRead(file);
         DataClose(file);
-        omAddPrcObj(func_8010EAA0_marios_puzzle_party, 0x4001, 0, 0);
-        omAddPrcObj(func_8010ECD8_marios_puzzle_party, 0x4001, 0, 0)->user_data = (void *)30;
-        omAddPrcObj(func_8010ECD8_marios_puzzle_party, 0x4001, 0, 0)->user_data = (void *)70;
-        omAddPrcObj(func_8010ECD8_marios_puzzle_party, 0x4001, 0, 0)->user_data = (void *)100;
-        omAddPrcObj(func_8010ECD8_marios_puzzle_party, 0x4001, 0, 0)->user_data = (void *)220;
-        omAddPrcObj(func_8010ECD8_marios_puzzle_party, 0x4001, 0, 0)->user_data = (void *)270;
-        omAddPrcObj(func_8010ECD8_marios_puzzle_party, 0x4001, 0, 0)->user_data = (void *)300;
+        omAddPrcObj(mariosPuzzleParty_TimerMain, 0x4001, 0, 0);
+        omAddPrcObj(mariosPuzzleParty_ThwompRain, 0x4001, 0, 0)->user_data = (void *)30;
+        omAddPrcObj(mariosPuzzleParty_ThwompRain, 0x4001, 0, 0)->user_data = (void *)70;
+        omAddPrcObj(mariosPuzzleParty_ThwompRain, 0x4001, 0, 0)->user_data = (void *)100;
+        omAddPrcObj(mariosPuzzleParty_ThwompRain, 0x4001, 0, 0)->user_data = (void *)220;
+        omAddPrcObj(mariosPuzzleParty_ThwompRain, 0x4001, 0, 0)->user_data = (void *)270;
+        omAddPrcObj(mariosPuzzleParty_ThwompRain, 0x4001, 0, 0)->user_data = (void *)300;
     }
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 6; j++) {
             for (k = 0; k < 40; k++) {
-                cell = &D_801102E0_marios_puzzle_party[i][j][k];
-                cell->unk0C = -1;
+                cell = &mariosPuzzleParty_Cell[i][j][k];
+                cell->color = -1;
                 if (j == 0 || j == 5 || k == 0) {
                     cell->state = -1;
                 } else {
@@ -464,136 +396,140 @@ void func_8010604C_marios_puzzle_party(void) {
             }
         }
     }
-    D_801160E8_marios_puzzle_party = 0;
+    mariosPuzzleParty_Ending = 0;
     for (i = 0; i < 4; i++) {
-        D_80116118_marios_puzzle_party[i] = 0;
-        D_80116168_marios_puzzle_party[i] = 0;
-        D_80116178_marios_puzzle_party[i] = 0;
-        D_80116188_marios_puzzle_party[i] = 0;
-        D_80116198_marios_puzzle_party[i] = D_801161A8_marios_puzzle_party[i] = 0;
-        D_801168A0_marios_puzzle_party[i] = 0;
-        D_801161C8_marios_puzzle_party[i] = 0;
+        mariosPuzzleParty_Garbage[i] = 0;
+        mariosPuzzleParty_Out[i] = 0;
+        mariosPuzzleParty_Stopped[i] = 0;
+        mariosPuzzleParty_HardBlocksBroken[i] = 0;
+        mariosPuzzleParty_Unused[i] = mariosPuzzleParty_BoardOffsetY[i] = 0;
+        mariosPuzzleParty_PieceOrderIndex[i] = 0;
+        mariosPuzzleParty_SlideOffset[i] = 0;
     }
     for (i = 0; i < 30; i++) {
-        p = &D_801167B0_marios_puzzle_party[i];
-        p->a = (u8)(rand8() % 6);
+        p = &mariosPuzzleParty_PieceOrder[i];
+        p->colorA = (u8)(rand8() % 6);
         do {
-            p->b = (u8)(rand8() % 6);
-        } while (p->a == p->b);
+            p->colorB = (u8)(rand8() % 6);
+        } while (p->colorA == p->colorB);
     }
     for (i = 0; i < 8; i++) {
         j = rand8() & 3;
         do {
             k = rand8() & 3;
         } while (j == k);
-        tmp = D_80110080_marios_puzzle_party[j][0];
-        D_80110080_marios_puzzle_party[j][0] = D_80110080_marios_puzzle_party[k][0];
-        D_80110080_marios_puzzle_party[k][0] = tmp;
+        tmp = mariosPuzzleParty_BoardOrigin[j][0];
+        mariosPuzzleParty_BoardOrigin[j][0] = mariosPuzzleParty_BoardOrigin[k][0];
+        mariosPuzzleParty_BoardOrigin[k][0] = tmp;
     }
-    if (D_80116158_marios_puzzle_party == 2) {
+    if (mariosPuzzleParty_Mode == 2) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 2; j++) {
-                D_80110080_marios_puzzle_party[i][j] = D_801100A0_marios_puzzle_party[i][j];
+                mariosPuzzleParty_BoardOrigin[i][j] = mariosPuzzleParty_SoloBoardOrigin[i][j];
             }
         }
-        for (i = 1; i < D_80116100_marios_puzzle_party; i++) {
+        for (i = 1; i < mariosPuzzleParty_BoardCount; i++) {
             for (j = 1; j < 20; j += 2) {
-                func_80105D50_marios_puzzle_party(i, 1, 3, 1, j);
-                func_80105D50_marios_puzzle_party(i, 0, 3, 2, j);
-                func_80105D50_marios_puzzle_party(i, 1, 3, 3, j);
-                func_80105D50_marios_puzzle_party(i, 0, 3, 4, j);
-                func_80105D50_marios_puzzle_party(i, 0, 3, 1, j + 1);
-                func_80105D50_marios_puzzle_party(i, 1, 3, 2, j + 1);
-                func_80105D50_marios_puzzle_party(i, 0, 3, 3, j + 1);
-                func_80105D50_marios_puzzle_party(i, 1, 3, 4, j + 1);
+                mariosPuzzleParty_BlockPlace(i, 1, 3, 1, j);
+                mariosPuzzleParty_BlockPlace(i, 0, 3, 2, j);
+                mariosPuzzleParty_BlockPlace(i, 1, 3, 3, j);
+                mariosPuzzleParty_BlockPlace(i, 0, 3, 4, j);
+                mariosPuzzleParty_BlockPlace(i, 0, 3, 1, j + 1);
+                mariosPuzzleParty_BlockPlace(i, 1, 3, 2, j + 1);
+                mariosPuzzleParty_BlockPlace(i, 0, 3, 3, j + 1);
+                mariosPuzzleParty_BlockPlace(i, 1, 3, 4, j + 1);
             }
         }
     }
 }
 
-void func_8010FFBC_marios_puzzle_party(s32 id, f32 scaleX, f32 scaleY);
+void mariosPuzzleParty_BatchSpriteScaleSet(s32 id, f32 scaleX, f32 scaleY);
 
-s32 func_80106A44_marios_puzzle_party(s32 board, s32 col, s32 state, s32 x, s32 y) {
-    s32 sprite = func_8010FEDC_marios_puzzle_party((s16)(board * 7 + col), x, y);
+// Create the sprite of one block.
+s32 mariosPuzzleParty_BlockSpriteCreate(s32 board, s32 col, s32 state, s32 x, s32 y) {
+    s32 sprite = mariosPuzzleParty_BatchSpriteAdd((s16)(board * 7 + col), x, y);
 
     if (state != 1) {
-        func_8010FFBC_marios_puzzle_party(sprite, 1.0f, 0.5f);
+        mariosPuzzleParty_BatchSpriteScaleSet(sprite, 1.0f, 0.5f);
     }
     return sprite;
 }
 
-typedef struct MpDropPair {
+typedef struct MariosPuzzlePartyPieceView {
     /* 0x00 */ char unk00[8];
-    /* 0x08 */ s32 typeA;
-    /* 0x0C */ s32 typeB;
+    /* 0x08 */ s32 spriteA;
+    /* 0x0C */ s32 spriteB;
     /* 0x10 */ char unk10[4];
-    /* 0x14 */ s32 row;
-    /* 0x18 */ s32 col;
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 dir;
+    /* 0x14 */ s32 column;
+    /* 0x18 */ s32 height;
+    /* 0x1C */ s32 colorA;
+    /* 0x20 */ s32 colorB;
+    /* 0x24 */ s32 moveDir;
     /* 0x28 */ char unk28[4];
     /* 0x2C */ f32 x;
     /* 0x30 */ f32 y;
-} MpDropPair;
+} MariosPuzzlePartyPieceView;
 
-s32 func_80106ACC_marios_puzzle_party(s32 board, MpDropPair *pair, s32 dir) {
-    MarioPuzzleCell *cell;
+// 1 when a piece cannot move to the side.
+s32 mariosPuzzleParty_PieceSideCheck(s32 board, MariosPuzzlePartyPieceView *pair, s32 dir) {
+    MariosPuzzlePartyCell *cell;
     s32 hit = TRUE;
     s32 off = (dir > 0) ? 14 : -14;
-    s32 row = (off + pair->x - D_80110080_marios_puzzle_party[board][0]) / 14.0f;
-    s32 col = (D_80110080_marios_puzzle_party[board][1] - pair->y) / 7.0f;
+    s32 row = (off + pair->x - mariosPuzzleParty_BoardOrigin[board][0]) / 14.0f;
+    s32 col = (mariosPuzzleParty_BoardOrigin[board][1] - pair->y) / 7.0f;
 
-    cell = &D_801102E0_marios_puzzle_party[board][row][col];
+    cell = &mariosPuzzleParty_Cell[board][row][col];
     if (cell->state == 0) {
         hit = FALSE;
     }
     return hit;
 }
 
-s32 func_80106BB0_marios_puzzle_party(s32 board, MpDropPair *pair, s32 dir) {
-    MarioPuzzleCell *cell;
+// 1 when a Thwomp cannot move to the side.
+s32 mariosPuzzleParty_ThwompSideCheck(s32 board, MariosPuzzlePartyPieceView *pair, s32 dir) {
+    MariosPuzzlePartyCell *cell;
     s32 hit = TRUE;
     s32 off = (dir > 0) ? 14 : -28;
-    s32 row = (off + pair->x - D_80110080_marios_puzzle_party[board][0]) / 14.0f;
-    s32 col = (D_80110080_marios_puzzle_party[board][1] - (pair->y + 14.0f)) / 7.0f;
+    s32 row = (off + pair->x - mariosPuzzleParty_BoardOrigin[board][0]) / 14.0f;
+    s32 col = (mariosPuzzleParty_BoardOrigin[board][1] - (pair->y + 14.0f)) / 7.0f;
 
-    cell = &D_801102E0_marios_puzzle_party[board][row][col];
+    cell = &mariosPuzzleParty_Cell[board][row][col];
     if (cell->state == 0) {
         hit = FALSE;
     }
     return hit;
 }
 
-s32 func_80106C98_marios_puzzle_party(s32 board, MpNextPiece *piece, s32 speed) {
+// Move a piece down unless blocks are in the way.
+s32 mariosPuzzleParty_PieceFall(s32 board, MariosPuzzlePartyPiece *piece, s32 speed) {
     s32 row;
     s32 col;
     s32 side;
     s32 free;
-    MarioPuzzleCell *cell;
-    MarioPuzzleCell *next;
+    MariosPuzzlePartyCell *cell;
+    MariosPuzzlePartyCell *next;
 
     piece->y += speed;
-    row = (piece->x - D_80110080_marios_puzzle_party[board][0]) / 14.0f;
-    col = (D_80110080_marios_puzzle_party[board][1] - piece->y) / 7.0f;
-    cell = &D_801102E0_marios_puzzle_party[board][row][col];
+    row = (piece->x - mariosPuzzleParty_BoardOrigin[board][0]) / 14.0f;
+    col = (mariosPuzzleParty_BoardOrigin[board][1] - piece->y) / 7.0f;
+    cell = &mariosPuzzleParty_Cell[board][row][col];
     free = 1;
-    if (piece->unk24 != 0) {
+    if (piece->moveDir != 0) {
         if (row * 14 - piece->x > 0.0f) {
             side = row - 1;
         } else {
             side = row + 1;
         }
-        next = &D_801102E0_marios_puzzle_party[board][side][col];
+        next = &mariosPuzzleParty_Cell[board][side][col];
         if (cell->state == 0 && next->state == 0) {
-            piece->unk14 = row;
-            piece->unk18 = col;
+            piece->column = row;
+            piece->height = col;
             free = 0;
         }
     } else {
         if (cell->state == 0) {
-            piece->unk14 = row;
-            piece->unk18 = col;
+            piece->column = row;
+            piece->height = col;
             free = 0;
         }
     }
@@ -603,26 +539,27 @@ s32 func_80106C98_marios_puzzle_party(s32 board, MpNextPiece *piece, s32 speed) 
     return free;
 }
 
-s32 func_80106E40_marios_puzzle_party(s32 board, MpDropPair *pair, s32 step) {
-    MarioPuzzleCell *cell;
-    MarioPuzzleCell *below;
+// Move a Thwomp down unless blocks are in the way.
+s32 mariosPuzzleParty_ThwompFall(s32 board, MariosPuzzlePartyPieceView *pair, s32 step) {
+    MariosPuzzlePartyCell *cell;
+    MariosPuzzlePartyCell *below;
     s32 hit = TRUE;
     s32 col;
     s32 row;
     s32 side;
-    MarioPuzzleCell *next;
+    MariosPuzzlePartyCell *next;
 
     pair->y += step;
-    col = (D_80110080_marios_puzzle_party[board][1] - pair->y - 14.0f) / 7.0f;
-    row = (pair->x - (D_80110080_marios_puzzle_party[board][0] + 22)) / 14.0f + 1.0f;
-    cell = &D_801102E0_marios_puzzle_party[board][row][col];
-    below = &D_801102E0_marios_puzzle_party[board][row + 1][col];
-    if (pair->dir != 0) {
+    col = (mariosPuzzleParty_BoardOrigin[board][1] - pair->y - 14.0f) / 7.0f;
+    row = (pair->x - (mariosPuzzleParty_BoardOrigin[board][0] + 22)) / 14.0f + 1.0f;
+    cell = &mariosPuzzleParty_Cell[board][row][col];
+    below = &mariosPuzzleParty_Cell[board][row + 1][col];
+    if (pair->moveDir != 0) {
         side = row + 2;
-        if (pair->dir < 0) {
+        if (pair->moveDir < 0) {
             side = row - 1;
         }
-        next = &D_801102E0_marios_puzzle_party[board][side][col];
+        next = &mariosPuzzleParty_Cell[board][side][col];
         if (cell->state == 0 && below->state == 0 && next->state == 0) {
             hit = FALSE;
         }
@@ -635,10 +572,11 @@ s32 func_80106E40_marios_puzzle_party(s32 board, MpDropPair *pair, s32 step) {
     return hit;
 }
 
-s32 func_80107000_marios_puzzle_party(s32 board, s32 row) {
+// Height of the first empty cell of a column.
+s32 mariosPuzzleParty_ColumnTop(s32 board, s32 row) {
     s32 i = 1;
-    MarioPuzzleCell *cells = D_801102E0_marios_puzzle_party[board][row];
-    MarioPuzzleCell *cell;
+    MariosPuzzlePartyCell *cells = mariosPuzzleParty_Cell[board][row];
+    MariosPuzzlePartyCell *cell;
 
     for (; i < 40; i++) {
         cell = &cells[i];
@@ -649,13 +587,14 @@ s32 func_80107000_marios_puzzle_party(s32 board, s32 row) {
     return i;
 }
 
-s32 func_80107070_marios_puzzle_party(s32 board, s32 row) {
+// Number of blocks in a column.
+s32 mariosPuzzleParty_ColumnBlockCount(s32 board, s32 row) {
     s32 i;
     s32 count;
-    MarioPuzzleCell *cell;
+    MariosPuzzlePartyCell *cell;
 
     for (i = 1, count = 0; i < 40; i++) {
-        cell = &D_801102E0_marios_puzzle_party[board][row][i];
+        cell = &mariosPuzzleParty_Cell[board][row][i];
         if (cell->state == 0) {
             break;
         }
@@ -670,13 +609,14 @@ s32 func_80107070_marios_puzzle_party(s32 board, s32 row) {
     return count;
 }
 
-s32 func_80107108_marios_puzzle_party(s32 board, s32 row) {
+// Number of blocks in a column that are not flattened.
+s32 mariosPuzzleParty_ColumnFullBlockCount(s32 board, s32 row) {
     s32 i;
     s32 count;
-    MarioPuzzleCell *cell;
+    MariosPuzzlePartyCell *cell;
 
     for (i = 1, count = 0; i < 40; i++) {
-        cell = &D_801102E0_marios_puzzle_party[board][row][i];
+        cell = &mariosPuzzleParty_Cell[board][row][i];
         if (cell->state == 0) {
             break;
         }
@@ -688,174 +628,180 @@ s32 func_80107108_marios_puzzle_party(s32 board, s32 row) {
     return count;
 }
 
-s32 func_8010718C_marios_puzzle_party(s32 x, s32 y) {
+// 1 when a cell is already in the list of blocks to break.
+s32 mariosPuzzleParty_BreakListFind(s32 x, s32 y) {
     s32 i;
-    MarioPuzzlePiece *piece;
+    MariosPuzzlePartyBreakCell *piece;
 
-    for (i = 0; i < D_801163E8_marios_puzzle_party; i++) {
-        piece = &D_801163F0_marios_puzzle_party[i];
-        if (x == piece->x && y == piece->y) {
+    for (i = 0; i < mariosPuzzleParty_BreakCount; i++) {
+        piece = &mariosPuzzleParty_BreakList[i];
+        if (x == piece->column && y == piece->height) {
             return 1;
         }
-        if (piece->type == 1 && x == piece->x && y == piece->y + 1) {
+        if (piece->state == 1 && x == piece->column && y == piece->height + 1) {
             return 1;
         }
     }
     return 0;
 }
 
-void func_80107224_marios_puzzle_party(s32 board, s32 row, s32 col) {
-    MarioPuzzleCell *cell = &D_801102E0_marios_puzzle_party[board][row][col];
+// Break one block.
+void mariosPuzzleParty_BlockRemove(s32 board, s32 row, s32 col) {
+    MariosPuzzlePartyCell *cell = &mariosPuzzleParty_Cell[board][row][col];
 
-    if (cell->unk0C != 6) {
-        D_80116188_marios_puzzle_party[board]++;
+    if (cell->color != 6) {
+        mariosPuzzleParty_HardBlocksBroken[board]++;
     }
-    func_8010D290_marios_puzzle_party(board, row, col);
+    mariosPuzzleParty_BreakEffectSpawn(board, row, col);
     if (cell->state == 2) {
         col--;
-        cell = &D_801102E0_marios_puzzle_party[board][row][col];
+        cell = &mariosPuzzleParty_Cell[board][row][col];
     }
-    func_80110000_marios_puzzle_party(cell->sprite);
+    mariosPuzzleParty_BatchSpriteRemove(cell->sprite);
     cell->sprite = -1;
     if (cell->state == 1) {
-        cell = &D_801102E0_marios_puzzle_party[board][row][col + 1];
-        cell->unk0C = -1;
+        cell = &mariosPuzzleParty_Cell[board][row][col + 1];
+        cell->color = -1;
         cell->state = 0;
     }
-    cell = &D_801102E0_marios_puzzle_party[board][row][col];
-    cell->unk0C = -1;
+    cell = &mariosPuzzleParty_Cell[board][row][col];
+    cell->color = -1;
     cell->state = 0;
 }
 
-void func_80107400_marios_puzzle_party(s32 board, s32 x, s32 y, s32 color, s32 type) {
-    MarioPuzzleCell *cell;
+// List a block and the same coloured blocks connected to it.
+void mariosPuzzleParty_MatchCollect(s32 board, s32 x, s32 y, s32 color, s32 type) {
+    MariosPuzzlePartyCell *cell;
 
     if (type == 2) {
         y--;
         type = 1;
     }
-    D_801163F0_marios_puzzle_party[D_801163E8_marios_puzzle_party].x = x;
-    D_801163F0_marios_puzzle_party[D_801163E8_marios_puzzle_party].y = y;
-    D_801163F0_marios_puzzle_party[D_801163E8_marios_puzzle_party].type = type;
-    D_801163E8_marios_puzzle_party++;
-    if (D_801163E8_marios_puzzle_party >= 80) {
+    mariosPuzzleParty_BreakList[mariosPuzzleParty_BreakCount].column = x;
+    mariosPuzzleParty_BreakList[mariosPuzzleParty_BreakCount].height = y;
+    mariosPuzzleParty_BreakList[mariosPuzzleParty_BreakCount].state = type;
+    mariosPuzzleParty_BreakCount++;
+    if (mariosPuzzleParty_BreakCount >= 80) {
         osSyncPrintf("BlockDelete Over\n");
         while (1) {
             HuPrcVSleep();
         }
     }
     if (color != 6) {
-        if (func_8010718C_marios_puzzle_party(x - 1, y) == 0) {
-            cell = &D_801102E0_marios_puzzle_party[board][x - 1][y];
-            if (cell->unk0C == color) {
-                func_80107400_marios_puzzle_party(board, x - 1, y, color, cell->state);
+        if (mariosPuzzleParty_BreakListFind(x - 1, y) == 0) {
+            cell = &mariosPuzzleParty_Cell[board][x - 1][y];
+            if (cell->color == color) {
+                mariosPuzzleParty_MatchCollect(board, x - 1, y, color, cell->state);
             }
         }
-        if (func_8010718C_marios_puzzle_party(x + 1, y) == 0) {
-            cell = &D_801102E0_marios_puzzle_party[board][x + 1][y];
-            if (cell->unk0C == color) {
-                func_80107400_marios_puzzle_party(board, x + 1, y, color, cell->state);
+        if (mariosPuzzleParty_BreakListFind(x + 1, y) == 0) {
+            cell = &mariosPuzzleParty_Cell[board][x + 1][y];
+            if (cell->color == color) {
+                mariosPuzzleParty_MatchCollect(board, x + 1, y, color, cell->state);
             }
         }
-        if (func_8010718C_marios_puzzle_party(x, y - 1) == 0) {
-            cell = &D_801102E0_marios_puzzle_party[board][x][y - 1];
-            if (cell->unk0C == color) {
-                func_80107400_marios_puzzle_party(board, x, y - 1, color, cell->state);
+        if (mariosPuzzleParty_BreakListFind(x, y - 1) == 0) {
+            cell = &mariosPuzzleParty_Cell[board][x][y - 1];
+            if (cell->color == color) {
+                mariosPuzzleParty_MatchCollect(board, x, y - 1, color, cell->state);
             }
         }
         if (type == 1) {
-            if (func_8010718C_marios_puzzle_party(x - 1, y + 1) == 0) {
-                cell = &D_801102E0_marios_puzzle_party[board][x - 1][y + 1];
-                if (cell->unk0C == color) {
-                    func_80107400_marios_puzzle_party(board, x - 1, y + 1, color, cell->state);
+            if (mariosPuzzleParty_BreakListFind(x - 1, y + 1) == 0) {
+                cell = &mariosPuzzleParty_Cell[board][x - 1][y + 1];
+                if (cell->color == color) {
+                    mariosPuzzleParty_MatchCollect(board, x - 1, y + 1, color, cell->state);
                 }
             }
-            if (func_8010718C_marios_puzzle_party(x + 1, y + 1) == 0) {
-                cell = &D_801102E0_marios_puzzle_party[board][x + 1][y + 1];
-                if (cell->unk0C == color) {
-                    func_80107400_marios_puzzle_party(board, x + 1, y + 1, color, cell->state);
+            if (mariosPuzzleParty_BreakListFind(x + 1, y + 1) == 0) {
+                cell = &mariosPuzzleParty_Cell[board][x + 1][y + 1];
+                if (cell->color == color) {
+                    mariosPuzzleParty_MatchCollect(board, x + 1, y + 1, color, cell->state);
                 }
             }
-            if (func_8010718C_marios_puzzle_party(x, y + 2) == 0) {
-                cell = &D_801102E0_marios_puzzle_party[board][x][y + 2];
-                if (cell->unk0C == color) {
-                    func_80107400_marios_puzzle_party(board, x, y + 2, color, cell->state);
+            if (mariosPuzzleParty_BreakListFind(x, y + 2) == 0) {
+                cell = &mariosPuzzleParty_Cell[board][x][y + 2];
+                if (cell->color == color) {
+                    mariosPuzzleParty_MatchCollect(board, x, y + 2, color, cell->state);
                 }
             }
         } else {
-            if (func_8010718C_marios_puzzle_party(x, y + 1) == 0) {
-                cell = &D_801102E0_marios_puzzle_party[board][x][y + 1];
-                if (cell->unk0C == color) {
-                    func_80107400_marios_puzzle_party(board, x, y + 1, color, cell->state);
+            if (mariosPuzzleParty_BreakListFind(x, y + 1) == 0) {
+                cell = &mariosPuzzleParty_Cell[board][x][y + 1];
+                if (cell->color == color) {
+                    mariosPuzzleParty_MatchCollect(board, x, y + 1, color, cell->state);
                 }
             }
         }
     }
 }
 
-void func_80107880_marios_puzzle_party(s32 board, s32 row, s32 col, s32 type, s32 kind) {
-    MarioPuzzleCell *cell;
+// Break the hard blocks next to a block.
+void mariosPuzzleParty_HardBlocksRemove(s32 board, s32 row, s32 col, s32 type, s32 kind) {
+    MariosPuzzlePartyCell *cell;
 
     if (kind == 2) {
         col--;
         kind = 1;
     }
-    cell = &D_801102E0_marios_puzzle_party[board][row - 1][col];
-    if (cell->unk0C == type) {
-        func_80107224_marios_puzzle_party(board, row - 1, col);
+    cell = &mariosPuzzleParty_Cell[board][row - 1][col];
+    if (cell->color == type) {
+        mariosPuzzleParty_BlockRemove(board, row - 1, col);
     }
-    cell = &D_801102E0_marios_puzzle_party[board][row + 1][col];
-    if (cell->unk0C == type) {
-        func_80107224_marios_puzzle_party(board, row + 1, col);
+    cell = &mariosPuzzleParty_Cell[board][row + 1][col];
+    if (cell->color == type) {
+        mariosPuzzleParty_BlockRemove(board, row + 1, col);
     }
-    cell = &D_801102E0_marios_puzzle_party[board][row][col - 1];
-    if (cell->unk0C == type) {
-        func_80107224_marios_puzzle_party(board, row, col - 1);
+    cell = &mariosPuzzleParty_Cell[board][row][col - 1];
+    if (cell->color == type) {
+        mariosPuzzleParty_BlockRemove(board, row, col - 1);
     }
     if (kind == 1) {
-        cell = &D_801102E0_marios_puzzle_party[board][row - 1][col + 1];
-        if (cell->unk0C == type) {
-            func_80107224_marios_puzzle_party(board, row - 1, col + 1);
+        cell = &mariosPuzzleParty_Cell[board][row - 1][col + 1];
+        if (cell->color == type) {
+            mariosPuzzleParty_BlockRemove(board, row - 1, col + 1);
         }
-        cell = &D_801102E0_marios_puzzle_party[board][row + 1][col + 1];
-        if (cell->unk0C == type) {
-            func_80107224_marios_puzzle_party(board, row + 1, col + 1);
+        cell = &mariosPuzzleParty_Cell[board][row + 1][col + 1];
+        if (cell->color == type) {
+            mariosPuzzleParty_BlockRemove(board, row + 1, col + 1);
         }
-        cell = &D_801102E0_marios_puzzle_party[board][row][col + 2];
-        if (cell->unk0C == type) {
-            func_80107224_marios_puzzle_party(board, row, col + 2);
+        cell = &mariosPuzzleParty_Cell[board][row][col + 2];
+        if (cell->color == type) {
+            mariosPuzzleParty_BlockRemove(board, row, col + 2);
         }
     } else {
-        cell = &D_801102E0_marios_puzzle_party[board][row][col + 1];
-        if (cell->unk0C == type) {
-            func_80107224_marios_puzzle_party(board, row, col + 1);
+        cell = &mariosPuzzleParty_Cell[board][row][col + 1];
+        if (cell->color == type) {
+            mariosPuzzleParty_BlockRemove(board, row, col + 1);
         }
     }
 }
 
-void func_80107BB0_marios_puzzle_party(s32 player) {
-    MarioPuzzlePiece *piece;
+// Break the listed blocks and add to the score.
+void mariosPuzzleParty_MatchRemove(s32 player) {
+    MariosPuzzlePartyBreakCell *piece;
     s32 i;
 
-    for (i = 0; i < D_801163E8_marios_puzzle_party; i++) {
-        piece = &D_801163F0_marios_puzzle_party[i];
-        func_80107224_marios_puzzle_party(player, piece->x, piece->y);
-        D_80116148_marios_puzzle_party[player] += 1 + D_80116108_marios_puzzle_party[player];
-        D_80116138_marios_puzzle_party[player] += 1 + D_80116108_marios_puzzle_party[player];
-        func_80107880_marios_puzzle_party(player, piece->x, piece->y, 6, piece->type);
+    for (i = 0; i < mariosPuzzleParty_BreakCount; i++) {
+        piece = &mariosPuzzleParty_BreakList[i];
+        mariosPuzzleParty_BlockRemove(player, piece->column, piece->height);
+        mariosPuzzleParty_ChainScore[player] += 1 + mariosPuzzleParty_Chain[player];
+        mariosPuzzleParty_TurnScore[player] += 1 + mariosPuzzleParty_Chain[player];
+        mariosPuzzleParty_HardBlocksRemove(player, piece->column, piece->height, 6, piece->state);
     }
 }
 
-typedef struct PuzzleChainColor {
+typedef struct MariosPuzzlePartyChainColor {
     /* 0x00 */ s32 red;
     /* 0x04 */ s32 green;
     /* 0x08 */ s32 blue;
     /* 0x0C */ f32 scale;
-} PuzzleChainColor; // sizeof 0x10
-extern PuzzleChainColor D_801100B0_marios_puzzle_party[];
-extern s32 D_80116128_marios_puzzle_party[];
+} MariosPuzzlePartyChainColor; // sizeof 0x10
+extern MariosPuzzlePartyChainColor mariosPuzzleParty_ChainColor[];
+extern s32 mariosPuzzleParty_Score[];
 
-void func_80107CBC_marios_puzzle_party(void) {
+// Show the points of the current chain.
+void mariosPuzzleParty_ChainDisplay(void) {
     s32 board;
     s32 chain = -1;
     s32 group;
@@ -863,7 +809,7 @@ void func_80107CBC_marios_puzzle_party(void) {
     s32 green = 0;
     s32 blue = 0;
     f32 scale = 0.0f;
-    PuzzleChainColor *color = NULL;
+    MariosPuzzlePartyChainColor *color = NULL;
     s32 blink;
     s32 level;
     s32 digits;
@@ -875,7 +821,7 @@ void func_80107CBC_marios_puzzle_party(void) {
 
     board = (s32)HuPrcCurrentGet()->user_data;
     group = HuSprGrpCreate(6, 5);
-    HuSprResSet(group, 1, D_801160DC_marios_puzzle_party, 0);
+    HuSprResSet(group, 1, mariosPuzzleParty_ChainSignSprite, 0);
     HuSprAnmModeSet(group, 1, 0);
     HuSprPosSet(group, 1, 0, 0);
     HuSprAttrReset(group, 1, 0xFFFF);
@@ -885,7 +831,7 @@ void func_80107CBC_marios_puzzle_party(void) {
     HuSprAlphaSet(group, 1, 255);
     HuSprParentSet(group, 1, 0);
     for (i = 2; i < 5; i++) {
-        HuSprResSet(group, i, D_801160D8_marios_puzzle_party, 0);
+        HuSprResSet(group, i, mariosPuzzleParty_ChainDigitSprite, 0);
         HuSprAnmModeSet(group, i, 0);
         HuSprPosSet(group, i, 0, 0);
         HuSprAttrReset(group, i, 0xFFFF);
@@ -895,7 +841,7 @@ void func_80107CBC_marios_puzzle_party(void) {
         HuSprAlphaSet(group, i, 255);
         HuSprParentSet(group, i, 0);
     }
-    HuSprResSet(group, 5, D_801160E0_marios_puzzle_party, 0);
+    HuSprResSet(group, 5, mariosPuzzleParty_ChainLabelSprite, 0);
     HuSprAnmModeSet(group, 5, 0);
     HuSprPosSet(group, 5, 0, 0);
     HuSprAttrReset(group, 5, 0xFFFF);
@@ -904,21 +850,21 @@ void func_80107CBC_marios_puzzle_party(void) {
     HuSprColorSet(group, 5, 255, 255, 255);
     HuSprAlphaSet(group, 5, 255);
     HuSprParentSet(group, 5, 0);
-    HuSprResSet(group, 0, D_801160DC_marios_puzzle_party, 0);
+    HuSprResSet(group, 0, mariosPuzzleParty_ChainSignSprite, 0);
     HuSprAttrSet(group, 0, 0x8000);
     HuSprParentSet(group, 0, -1);
-    HuSprPosSet(group, 0, D_80110080_marios_puzzle_party[board][0] + 42, D_80110080_marios_puzzle_party[board][1] - 70);
+    HuSprPosSet(group, 0, mariosPuzzleParty_BoardOrigin[board][0] + 42, mariosPuzzleParty_BoardOrigin[board][1] - 70);
     HuSprScaleSet(group, 0, scale, scale);
     blink = 1;
     while (TRUE) {
-        if (D_80116138_marios_puzzle_party[board] == 0 || D_80116178_marios_puzzle_party[board] == 1) {
+        if (mariosPuzzleParty_TurnScore[board] == 0 || mariosPuzzleParty_Stopped[board] == 1) {
             break;
         }
-        level = D_80116108_marios_puzzle_party[board];
+        level = mariosPuzzleParty_Chain[board];
         if (level > 8) {
             level = 8;
         }
-        color = &D_801100B0_marios_puzzle_party[level];
+        color = &mariosPuzzleParty_ChainColor[level];
         red = color->red;
         green = color->green;
         blue = color->blue;
@@ -929,7 +875,7 @@ void func_80107CBC_marios_puzzle_party(void) {
             blue = GwPlayer[3].coin;
         }
         for (i = 10, digits = 1; i <= 1000; i *= 10) {
-            digits += i < D_80116148_marios_puzzle_party[board];
+            digits += i < mariosPuzzleParty_ChainScore[board];
         }
         x = -(digits * 18 + 54) / 2 + 9;
         HuSprPosSet(group, 1, x, 0);
@@ -944,11 +890,11 @@ void func_80107CBC_marios_puzzle_party(void) {
             HuSprAttrSet(group, i, 0x8000);
         }
         for (i = 4, alpha = 100, started = FALSE; i >= 2; i--, alpha /= 10) {
-            digit = D_80116148_marios_puzzle_party[board] / alpha % 10;
+            digit = mariosPuzzleParty_ChainScore[board] / alpha % 10;
             if (digit > 0 || alpha == 1 || started) {
                 started = TRUE;
                 HuSprAttrReset(group, i, 0x8000);
-                HuSprResSet(group, i, D_801160D8_marios_puzzle_party, digit);
+                HuSprResSet(group, i, mariosPuzzleParty_ChainDigitSprite, digit);
                 x += 18;
                 HuSprPosSet(group, i, x, 0);
                 HuSprScaleSet(group, i, scale, scale);
@@ -971,9 +917,9 @@ void func_80107CBC_marios_puzzle_party(void) {
         }
         blink++;
         blink &= 1;
-        if (chain != D_80116108_marios_puzzle_party[board]) {
-            chain = D_80116108_marios_puzzle_party[board];
-            D_80116128_marios_puzzle_party[board] += D_80116148_marios_puzzle_party[board];
+        if (chain != mariosPuzzleParty_Chain[board]) {
+            chain = mariosPuzzleParty_Chain[board];
+            mariosPuzzleParty_Score[board] += mariosPuzzleParty_ChainScore[board];
         }
         HuPrcVSleep();
     }
@@ -1001,12 +947,13 @@ void func_80107CBC_marios_puzzle_party(void) {
     }
 }
 
-void func_80107400_marios_puzzle_party(s32, s32, s32, s32, s32);
-void func_80107CBC_marios_puzzle_party();
+void mariosPuzzleParty_MatchCollect(s32, s32, s32, s32, s32);
+void mariosPuzzleParty_ChainDisplay();
 
-void func_80108568_marios_puzzle_party(s32 board, s32 arg1) {
-    MpCellView *cell;
-    MpPieceArgs *args;
+// Break matches and let blocks fall until none are left.
+void mariosPuzzleParty_MatchResolve(s32 board, s32 arg1) {
+    MariosPuzzlePartyCellView *cell;
+    MariosPuzzlePartyFallArgs *args;
     Process *process;
     s32 first = 1;
     s32 found;
@@ -1016,20 +963,20 @@ void func_80108568_marios_puzzle_party(s32 board, s32 arg1) {
     s32 col;
 
     while (TRUE) {
-        saved = D_80116148_marios_puzzle_party[board];
-        D_80116148_marios_puzzle_party[board] = 0;
+        saved = mariosPuzzleParty_ChainScore[board];
+        mariosPuzzleParty_ChainScore[board] = 0;
         for (row = 1, found = 0; row < 5; row++) {
             for (col = 1; col < 40; col++) {
-                cell = (MpCellView *)&D_801102E0_marios_puzzle_party[board][row][col];
+                cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][row][col];
                 if (cell->state == 1 || cell->state == 3) {
-                    D_801163E8_marios_puzzle_party = 0;
-                    func_80107400_marios_puzzle_party(board, row, col, cell->unkC, cell->state);
-                    if (D_801163E8_marios_puzzle_party >= 2) {
-                        func_80107BB0_marios_puzzle_party(board);
+                    mariosPuzzleParty_BreakCount = 0;
+                    mariosPuzzleParty_MatchCollect(board, row, col, cell->color, cell->state);
+                    if (mariosPuzzleParty_BreakCount >= 2) {
+                        mariosPuzzleParty_MatchRemove(board);
                         found = 1;
                         if (first && arg1) {
                             first = 0;
-                            process = omAddPrcObj(func_80107CBC_marios_puzzle_party, 0x4001, 0x800, 0);
+                            process = omAddPrcObj(mariosPuzzleParty_ChainDisplay, 0x4001, 0x800, 0);
                             process->user_data = (void *)board;
                         }
                     }
@@ -1037,9 +984,9 @@ void func_80108568_marios_puzzle_party(s32 board, s32 arg1) {
             }
         }
         if (found) {
-            D_80116108_marios_puzzle_party[board]++;
+            mariosPuzzleParty_Chain[board]++;
             HuAudFXPlayPlayerChecked(0x3F8, board);
-            chain = D_80116108_marios_puzzle_party[board] - 1;
+            chain = mariosPuzzleParty_Chain[board] - 1;
             if (chain >= 5) {
                 chain = 4;
             }
@@ -1047,105 +994,109 @@ void func_80108568_marios_puzzle_party(s32 board, s32 arg1) {
             omVibrate(board, 2, 3, 10);
             for (row = 1; row < 5; row++) {
                 for (col = 1; col < 40; col++) {
-                    cell = (MpCellView *)&D_801102E0_marios_puzzle_party[board][row][col];
+                    cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][row][col];
                     if (cell->state == 0) {
                         break;
                     }
                 }
                 for (; col < 40; col++) {
-                    cell = (MpCellView *)&D_801102E0_marios_puzzle_party[board][row][col];
+                    cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][row][col];
                     if (cell->state == 1 || cell->state == 3) {
-                        process = omAddPrcObj(func_80108C80_marios_puzzle_party, 0x4001, 0x800, 0);
+                        process = omAddPrcObj(mariosPuzzleParty_BlockFall, 0x4001, 0x800, 0);
                         HuPrcChildLink(HuPrcCurrentGet(), process);
-                        process->user_data = args = HuMemAlloc(sizeof(MpPieceArgs));
+                        process->user_data = args = HuMemAlloc(sizeof(MariosPuzzlePartyFallArgs));
                         args->board = board;
-                        args->unk4 = cell->unk0;
-                        args->unk8 = D_80110080_marios_puzzle_party[board][0] + row * 14;
-                        args->unkC = D_80110080_marios_puzzle_party[board][1] - col * 7;
-                        args->unk10 = cell->unkC;
+                        args->sprite = cell->sprite;
+                        args->x = mariosPuzzleParty_BoardOrigin[board][0] + row * 14;
+                        args->y = mariosPuzzleParty_BoardOrigin[board][1] - col * 7;
+                        args->color = cell->color;
                         args->state = cell->state;
-                        args->unk18 = 0;
+                        args->playSound = 0;
                     }
                 }
             }
             HuPrcChildWait();
         } else {
-            D_80116148_marios_puzzle_party[board] = saved;
+            mariosPuzzleParty_ChainScore[board] = saved;
             break;
         }
     }
 }
 
-void func_80108568_marios_puzzle_party(s32 board, s32 arg1);
+void mariosPuzzleParty_MatchResolve(s32 board, s32 arg1);
 
-void func_801088F4_marios_puzzle_party(s32 board, MpDropPair *pair) {
-    MpCellView *cell;
+// Put a landed piece into the well.
+void mariosPuzzleParty_PieceLand(s32 board, MariosPuzzlePartyPieceView *pair) {
+    MariosPuzzlePartyCellView *cell;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        cell = (MpCellView *)&D_801102E0_marios_puzzle_party[board][pair->row][i + pair->col];
-        cell->unk0 = pair->typeA;
-        cell->unk4 = pair->x;
-        cell->unk8 = pair->y;
-        cell->unkC = pair->unk1C;
+        cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][pair->column][i + pair->height];
+        cell->sprite = pair->spriteA;
+        cell->x = pair->x;
+        cell->y = pair->y;
+        cell->color = pair->colorA;
         cell->state = i + 1;
     }
     for (i = 0; i < 2; i++) {
-        cell = (MpCellView *)&D_801102E0_marios_puzzle_party[board][pair->row][i + (pair->col + 2)];
-        cell->unk0 = pair->typeB;
-        cell->unk4 = pair->x;
-        cell->unk8 = pair->y - 14.0f;
-        cell->unkC = pair->unk20;
+        cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][pair->column][i + (pair->height + 2)];
+        cell->sprite = pair->spriteB;
+        cell->x = pair->x;
+        cell->y = pair->y - 14.0f;
+        cell->color = pair->colorB;
         cell->state = i + 1;
     }
-    func_80108568_marios_puzzle_party(board, 1);
+    mariosPuzzleParty_MatchResolve(board, 1);
 }
 
-s32 func_80108A50_marios_puzzle_party(s32 board, s32 vertical, s32 type, s32 row, s32 col) {
+// Count the neighbours of a cell that have a colour.
+s32 mariosPuzzleParty_MatchCount(s32 board, s32 vertical, s32 type, s32 row, s32 col) {
     s32 count = 0;
-    MarioPuzzleCell *cell;
+    MariosPuzzlePartyCell *cell;
 
     if (type != 6) {
-        cell = &D_801102E0_marios_puzzle_party[board][row - 1][col];
-        count = cell->unk0C == type;
-        cell = &D_801102E0_marios_puzzle_party[board][row + 1][col];
-        count += cell->unk0C == type;
-        cell = &D_801102E0_marios_puzzle_party[board][row][col - 1];
-        count += cell->unk0C == type;
+        cell = &mariosPuzzleParty_Cell[board][row - 1][col];
+        count = cell->color == type;
+        cell = &mariosPuzzleParty_Cell[board][row + 1][col];
+        count += cell->color == type;
+        cell = &mariosPuzzleParty_Cell[board][row][col - 1];
+        count += cell->color == type;
         if (vertical == 1) {
-            cell = &D_801102E0_marios_puzzle_party[board][row - 1][col + 1];
-            count += cell->unk0C == type;
-            cell = &D_801102E0_marios_puzzle_party[board][row + 1][col + 1];
-            count += cell->unk0C == type;
-            cell = &D_801102E0_marios_puzzle_party[board][row][col + 2];
-            count += cell->unk0C == type;
+            cell = &mariosPuzzleParty_Cell[board][row - 1][col + 1];
+            count += cell->color == type;
+            cell = &mariosPuzzleParty_Cell[board][row + 1][col + 1];
+            count += cell->color == type;
+            cell = &mariosPuzzleParty_Cell[board][row][col + 2];
+            count += cell->color == type;
         } else {
-            cell = &D_801102E0_marios_puzzle_party[board][row][col + 1];
-            count += cell->unk0C == type;
+            cell = &mariosPuzzleParty_Cell[board][row][col + 1];
+            count += cell->color == type;
         }
     }
     return count;
 }
 
-extern s32 D_801160E4_marios_puzzle_party;
-void func_8010D290_marios_puzzle_party(s32 board, s32 x, s32 y);
+extern s32 mariosPuzzleParty_Winner;
+void mariosPuzzleParty_BreakEffectSpawn(s32 board, s32 x, s32 y);
 
-void func_80108BB0_marios_puzzle_party(void) {
-    MpPieceArgs *args = HuPrcCurrentGet()->user_data;
+// Remove a falling block when the game ends.
+void mariosPuzzleParty_BlockFallDestructor(void) {
+    MariosPuzzlePartyFallArgs *args = HuPrcCurrentGet()->user_data;
 
-    if (D_801160E4_marios_puzzle_party == args->board && D_80116178_marios_puzzle_party[D_801160E4_marios_puzzle_party] != 0) {
-        func_8010D290_marios_puzzle_party(D_801160E4_marios_puzzle_party,
-                                          (args->unk8 - D_80110080_marios_puzzle_party[D_801160E4_marios_puzzle_party][0]) / 14,
-                                          (D_80110080_marios_puzzle_party[D_801160E4_marios_puzzle_party][1] - args->unkC) / 7);
-        func_80110000_marios_puzzle_party((s16)args->unk4);
+    if (mariosPuzzleParty_Winner == args->board && mariosPuzzleParty_Stopped[mariosPuzzleParty_Winner] != 0) {
+        mariosPuzzleParty_BreakEffectSpawn(mariosPuzzleParty_Winner,
+                                          (args->x - mariosPuzzleParty_BoardOrigin[mariosPuzzleParty_Winner][0]) / 14,
+                                          (mariosPuzzleParty_BoardOrigin[mariosPuzzleParty_Winner][1] - args->y) / 7);
+        mariosPuzzleParty_BatchSpriteRemove((s16)args->sprite);
     }
     HuMemDelayedFree(HuPrcCurrentGet()->user_data);
 }
 
-void func_80108C80_marios_puzzle_party(void) {
-    MarioPuzzleCell *cell;
-    MarioPuzzleCell *below;
-    MpPieceArgs *args;
+// Drop one block until it lands.
+void mariosPuzzleParty_BlockFall(void) {
+    MariosPuzzlePartyCell *cell;
+    MariosPuzzlePartyCell *below;
+    MariosPuzzlePartyFallArgs *args;
     s32 row;
     s32 col;
     s32 state;
@@ -1155,50 +1106,50 @@ void func_80108C80_marios_puzzle_party(void) {
     f32 speed;
 
     args = HuPrcCurrentGet()->user_data;
-    omPrcSetDestructor(HuPrcCurrentGet(), func_80108BB0_marios_puzzle_party);
-    row = (args->unk8 - D_80110080_marios_puzzle_party[args->board][0]) / 14;
-    col = (D_80110080_marios_puzzle_party[args->board][1] - args->unkC) / 7;
-    cell = &D_801102E0_marios_puzzle_party[args->board][row][col];
+    omPrcSetDestructor(HuPrcCurrentGet(), mariosPuzzleParty_BlockFallDestructor);
+    row = (args->x - mariosPuzzleParty_BoardOrigin[args->board][0]) / 14;
+    col = (mariosPuzzleParty_BoardOrigin[args->board][1] - args->y) / 7;
+    cell = &mariosPuzzleParty_Cell[args->board][row][col];
     state = cell->state;
-    type = cell->unk0C;
-    cell->unk0C = -1;
+    type = cell->color;
+    cell->color = -1;
     cell->state = 0;
     if (state == 1) {
-        below = &D_801102E0_marios_puzzle_party[args->board][row][col + 1];
-        below->unk0C = -1;
+        below = &mariosPuzzleParty_Cell[args->board][row][col + 1];
+        below->color = -1;
         below->state = 0;
     }
     landed = FALSE;
     while (!landed) {
-        row = (args->unk8 - D_80110080_marios_puzzle_party[args->board][0]) / 14;
-        col = (D_80110080_marios_puzzle_party[args->board][1] - args->unkC) / 7;
-        below = &D_801102E0_marios_puzzle_party[args->board][row][col - 1];
+        row = (args->x - mariosPuzzleParty_BoardOrigin[args->board][0]) / 14;
+        col = (mariosPuzzleParty_BoardOrigin[args->board][1] - args->y) / 7;
+        below = &mariosPuzzleParty_Cell[args->board][row][col - 1];
         if (below->state == 0) {
             speed = 1.0f;
             while (TRUE) {
-                args->unkC += speed;
+                args->y += speed;
                 speed += 0.5f;
                 if (speed > 6.0f) {
                     speed = 6.0f;
                 }
-                dest = (D_80110080_marios_puzzle_party[args->board][1] - args->unkC) / 7;
-                below = &D_801102E0_marios_puzzle_party[args->board][row][dest];
+                dest = (mariosPuzzleParty_BoardOrigin[args->board][1] - args->y) / 7;
+                below = &mariosPuzzleParty_Cell[args->board][row][dest];
                 if (below->state != 0) {
-                    cell = &D_801102E0_marios_puzzle_party[args->board][row][dest + 1];
-                    cell->y = args->unkC = D_80110080_marios_puzzle_party[args->board][1] - (dest + 1) * 7;
-                    func_8010FF78_marios_puzzle_party(args->unk4, args->unk8, args->unkC);
-                    cell->sprite = args->unk4;
-                    cell->unk0C = type;
+                    cell = &mariosPuzzleParty_Cell[args->board][row][dest + 1];
+                    cell->y = args->y = mariosPuzzleParty_BoardOrigin[args->board][1] - (dest + 1) * 7;
+                    mariosPuzzleParty_BatchSpritePosSet(args->sprite, args->x, args->y);
+                    cell->sprite = args->sprite;
+                    cell->color = type;
                     cell->state = state;
                     if (state == 1) {
-                        cell = &D_801102E0_marios_puzzle_party[args->board][row][dest + 2];
-                        cell->sprite = args->unk4;
-                        cell->unk0C = type;
+                        cell = &mariosPuzzleParty_Cell[args->board][row][dest + 2];
+                        cell->sprite = args->sprite;
+                        cell->color = type;
                         cell->state = 2;
                     }
                     break;
                 }
-                func_8010FF78_marios_puzzle_party(args->unk4, args->unk8, args->unkC);
+                mariosPuzzleParty_BatchSpritePosSet(args->sprite, args->x, args->y);
                 HuPrcVSleep();
             }
         } else {
@@ -1206,11 +1157,11 @@ void func_80108C80_marios_puzzle_party(void) {
         }
         HuPrcVSleep();
     }
-    row = (args->unk8 - D_80110080_marios_puzzle_party[args->board][0]) / 14;
-    col = (D_80110080_marios_puzzle_party[args->board][1] - args->unkC) / 7;
+    row = (args->x - mariosPuzzleParty_BoardOrigin[args->board][0]) / 14;
+    col = (mariosPuzzleParty_BoardOrigin[args->board][1] - args->y) / 7;
     if ((col >= 20 && state == 1) || (col >= 21 && state == 3)) {
-        func_80107224_marios_puzzle_party(args->board, row, col);
-    } else if (args->unk18 != 0) {
+        mariosPuzzleParty_BlockRemove(args->board, row, col);
+    } else if (args->playSound != 0) {
         HuAudFXPlayPlayerChecked(0x3F9, args->board);
     }
     omDelPrcObj(NULL);
@@ -1219,14 +1170,16 @@ void func_80108C80_marios_puzzle_party(void) {
     }
 }
 
-void func_8010913C_marios_puzzle_party(void) {
+// Free the data of a squash process.
+void mariosPuzzleParty_SquashDestructor(void) {
     HuMemDelayedFree(HuPrcCurrentGet()->user_data);
 }
 
-void func_80109160_marios_puzzle_party(void) {
-    MarioPuzzleCell *cell;
-    MarioPuzzleCell *next;
-    MpPieceArgs *args;
+// Flatten the top block of a column under the Thwomp.
+void mariosPuzzleParty_ColumnSquash(void) {
+    MariosPuzzlePartyCell *cell;
+    MariosPuzzlePartyCell *next;
+    MariosPuzzlePartySquashArgs *args;
     s32 col = 1;
     s32 i;
     s32 more;
@@ -1234,9 +1187,9 @@ void func_80109160_marios_puzzle_party(void) {
     f32 scale;
 
     args = HuPrcCurrentGet()->user_data;
-    omPrcSetDestructor(HuPrcCurrentGet(), func_8010913C_marios_puzzle_party);
+    omPrcSetDestructor(HuPrcCurrentGet(), mariosPuzzleParty_SquashDestructor);
     while (TRUE) {
-        cell = &D_801102E0_marios_puzzle_party[args->board][args->unk4][col];
+        cell = &mariosPuzzleParty_Cell[args->board][args->column][col];
         if (cell->state == 0 || cell->state == 1) {
             break;
         }
@@ -1251,20 +1204,20 @@ void func_80109160_marios_puzzle_party(void) {
                 scale = 0.5f;
                 shrinking = FALSE;
             }
-            func_8010FFBC_marios_puzzle_party((s16)cell->sprite, 1.0f, scale);
+            mariosPuzzleParty_BatchSpriteScaleSet((s16)cell->sprite, 1.0f, scale);
             i = col + 2;
             more = TRUE;
             while (more) {
-                next = &D_801102E0_marios_puzzle_party[args->board][args->unk4][i];
+                next = &mariosPuzzleParty_Cell[args->board][args->column][i];
                 switch (next->state) {
                     case 1:
                         next->y = cell->y - 2.0f * (scale * 7.0f) - (i - (col + 2)) * 7;
-                        func_8010FF78_marios_puzzle_party(next->sprite, D_80110080_marios_puzzle_party[args->board][0] + args->unk4 * 14, next->y);
+                        mariosPuzzleParty_BatchSpritePosSet(next->sprite, mariosPuzzleParty_BoardOrigin[args->board][0] + args->column * 14, next->y);
                         i++;
                         break;
                     case 3:
                         next->y = cell->y - 2.0f * (scale * 7.0f) - (i - (col + 2)) * 7;
-                        func_8010FF78_marios_puzzle_party(next->sprite, D_80110080_marios_puzzle_party[args->board][0] + args->unk4 * 14, next->y);
+                        mariosPuzzleParty_BatchSpritePosSet(next->sprite, mariosPuzzleParty_BoardOrigin[args->board][0] + args->column * 14, next->y);
                         break;
                     case 0:
                         more = FALSE;
@@ -1272,21 +1225,21 @@ void func_80109160_marios_puzzle_party(void) {
                 }
                 i++;
             }
-            ((MpNextPiece *)args->unk10)->y = cell->y - 2.0f * (scale * 7.0f) - (i - (col + 2)) * 7 - 7.0f;
-            HuSprPosSet(args->unk8, 0, args->unkC, ((MpNextPiece *)args->unk10)->y + D_801161A8_marios_puzzle_party[args->board]);
+            ((MariosPuzzlePartyPiece *)args->piece)->y = cell->y - 2.0f * (scale * 7.0f) - (i - (col + 2)) * 7 - 7.0f;
+            HuSprPosSet(args->y, 0, args->x, ((MariosPuzzlePartyPiece *)args->piece)->y + mariosPuzzleParty_BoardOffsetY[args->board]);
             HuPrcVSleep();
         }
-        cell = &D_801102E0_marios_puzzle_party[args->board][args->unk4][col];
+        cell = &mariosPuzzleParty_Cell[args->board][args->column][col];
         col++;
         cell->state = 3;
         i = col + 1;
         while (TRUE) {
-            cell = &D_801102E0_marios_puzzle_party[args->board][args->unk4][col];
-            next = &D_801102E0_marios_puzzle_party[args->board][args->unk4][i];
+            cell = &mariosPuzzleParty_Cell[args->board][args->column][col];
+            next = &mariosPuzzleParty_Cell[args->board][args->column][i];
             cell->sprite = next->sprite;
             cell->x = next->x;
             cell->y = next->y;
-            cell->unk0C = next->unk0C;
+            cell->color = next->color;
             cell->state = next->state;
             if (next->state == 0) {
                 break;
@@ -1301,70 +1254,72 @@ void func_80109160_marios_puzzle_party(void) {
     }
 }
 
-s32 func_8010961C_marios_puzzle_party(s32 board, s32 x, s32 y, s32 arg3, s32 arg4) {
+// Flatten the columns under a landed Thwomp.
+s32 mariosPuzzleParty_ThwompSquash(s32 board, s32 x, s32 y, s32 arg3, s32 arg4) {
     s32 counts[2];
     s32 tops[2];
     s32 row;
     s32 side;
     s32 score;
     Process *process;
-    MpPieceArgs *args;
+    MariosPuzzlePartySquashArgs *args;
 
     row = x - 22;
-    row -= D_80110080_marios_puzzle_party[board][0];
+    row -= mariosPuzzleParty_BoardOrigin[board][0];
     row = row / 14 + 1;
-    omAddPrcObj(func_8010D8E8_marios_puzzle_party, 0x4001, 0x800, 0)->user_data = (void *)board;
+    omAddPrcObj(mariosPuzzleParty_BoardShake, 0x4001, 0x800, 0)->user_data = (void *)board;
     HuAudFXPlayPlayerChecked(0x3FA, board);
     omVibrate(board, 20, 0, 20);
     while (TRUE) {
-        counts[0] = func_80107070_marios_puzzle_party(board, row);
-        counts[1] = func_80107070_marios_puzzle_party(board, row + 1);
+        counts[0] = mariosPuzzleParty_ColumnBlockCount(board, row);
+        counts[1] = mariosPuzzleParty_ColumnBlockCount(board, row + 1);
         side = counts[0] <= counts[1];
-        if (func_80107108_marios_puzzle_party(board, row + side) == 0) {
-            counts[0] = func_80107000_marios_puzzle_party(board, row);
-            counts[1] = func_80107000_marios_puzzle_party(board, row + 1);
+        if (mariosPuzzleParty_ColumnFullBlockCount(board, row + side) == 0) {
+            counts[0] = mariosPuzzleParty_ColumnTop(board, row);
+            counts[1] = mariosPuzzleParty_ColumnTop(board, row + 1);
             if (!(side == 0 ? counts[0] < counts[1] : counts[0] > counts[1])) {
                 break;
             }
         }
-        tops[0] = func_80107000_marios_puzzle_party(board, row) - 1;
-        tops[1] = func_80107000_marios_puzzle_party(board, row + 1) - 1;
+        tops[0] = mariosPuzzleParty_ColumnTop(board, row) - 1;
+        tops[1] = mariosPuzzleParty_ColumnTop(board, row + 1) - 1;
         if (tops[0] >= tops[1]) {
-            process = omAddPrcObj(func_80109160_marios_puzzle_party, 0x4001, 0x800, 0);
+            process = omAddPrcObj(mariosPuzzleParty_ColumnSquash, 0x4001, 0x800, 0);
             HuPrcChildLink(HuPrcCurrentGet(), process);
-            args = process->user_data = HuMemAlloc(sizeof(MpPieceArgs));
+            args = process->user_data = HuMemAlloc(sizeof(MariosPuzzlePartySquashArgs));
             args->board = board;
-            args->unk8 = y;
-            args->unk4 = row;
-            args->unkC = x;
-            args->unk10 = arg3;
+            args->y = y;
+            args->column = row;
+            args->x = x;
+            args->piece = arg3;
         }
         if (tops[0] <= tops[1]) {
             HuAudFXPlayPlayerChecked(0x3FB, board);
-            process = omAddPrcObj(func_80109160_marios_puzzle_party, 0x4001, 0x800, 0);
+            process = omAddPrcObj(mariosPuzzleParty_ColumnSquash, 0x4001, 0x800, 0);
             HuPrcChildLink(HuPrcCurrentGet(), process);
-            args = process->user_data = HuMemAlloc(sizeof(MpPieceArgs));
+            args = process->user_data = HuMemAlloc(sizeof(MariosPuzzlePartySquashArgs));
             args->board = board;
-            args->unk8 = y;
-            args->unk4 = row + 1;
-            args->unkC = x;
-            args->unk10 = arg3;
+            args->y = y;
+            args->column = row + 1;
+            args->x = x;
+            args->piece = arg3;
         }
         HuPrcChildWait();
     }
-    score = D_80116138_marios_puzzle_party[board];
-    func_80108568_marios_puzzle_party(board, arg4);
-    return score < D_80116138_marios_puzzle_party[board];
+    score = mariosPuzzleParty_TurnScore[board];
+    mariosPuzzleParty_MatchResolve(board, arg4);
+    return score < mariosPuzzleParty_TurnScore[board];
 }
 
-typedef struct MpScoreArgs {
+typedef struct MariosPuzzlePartyScoreArgs {
     /* 0x00 */ s32 board;
     /* 0x04 */ s32 group;
-} MpScoreArgs;
-extern s32 D_80116128_marios_puzzle_party[];
+} MariosPuzzlePartyScoreArgs;
+extern s32 mariosPuzzleParty_Score[];
 
-void func_801098A0_marios_puzzle_party(void) {
-    MpScoreArgs *args = HuPrcCurrentGet()->user_data;
+// Show a player's score.
+void mariosPuzzleParty_ScoreDisplay(void) {
+    MariosPuzzlePartyScoreArgs *args = HuPrcCurrentGet()->user_data;
     s32 board = args->board;
     s32 group = args->group;
     s32 i;
@@ -1372,10 +1327,10 @@ void func_801098A0_marios_puzzle_party(void) {
     s32 digit;
     s32 shown;
 
-    D_80116128_marios_puzzle_party[board] = 0;
+    mariosPuzzleParty_Score[board] = 0;
     for (i = 1; i < 6; i++) {
-        HuSprResSet(group, i, D_801160D0_marios_puzzle_party, 0);
-        if (D_80116158_marios_puzzle_party == 0) {
+        HuSprResSet(group, i, mariosPuzzleParty_ScoreDigitSprite, 0);
+        if (mariosPuzzleParty_Mode == 0) {
             HuSprPosSet(group, i, -(i * 8) + 16, 12);
         } else {
             HuSprPosSet(group, i, -(i * 8) + 24, 12);
@@ -1385,101 +1340,103 @@ void func_801098A0_marios_puzzle_party(void) {
         HuSprPriSet(group, i, 0x1FE);
         HuSprParentSet(group, i, 0);
     }
-    HuSprResSet(group, 8, D_801160D4_marios_puzzle_party, 0);
+    HuSprResSet(group, 8, mariosPuzzleParty_ScoreLabelSprite, 0);
     HuSprPosSet(group, 8, 0, 12);
     HuSprAttrReset(group, 8, 0xFFFF);
     HuSprAttrSet(group, 8, 0x4000);
     HuSprPriSet(group, 8, 0x1FF);
     HuSprParentSet(group, 8, 0);
     while (TRUE) {
-        if (D_80116128_marios_puzzle_party[board] < 0) {
-            D_80116128_marios_puzzle_party[board] = 0;
+        if (mariosPuzzleParty_Score[board] < 0) {
+            mariosPuzzleParty_Score[board] = 0;
         }
-        if (D_80116128_marios_puzzle_party[board] > 99999) {
-            D_80116128_marios_puzzle_party[board] = 99999;
+        if (mariosPuzzleParty_Score[board] > 99999) {
+            mariosPuzzleParty_Score[board] = 99999;
         }
-        HuSprResSet(group, 1, D_801160D0_marios_puzzle_party, D_80116128_marios_puzzle_party[board] % 10);
+        HuSprResSet(group, 1, mariosPuzzleParty_ScoreDigitSprite, mariosPuzzleParty_Score[board] % 10);
         for (i = 5; i >= 2; i--) {
             HuSprAttrSet(group, i, 0x8000);
         }
         for (i = 5, div = 10000, shown = 0; i >= 2; i--, div /= 10) {
-            digit = D_80116128_marios_puzzle_party[board] / div % 10;
+            digit = mariosPuzzleParty_Score[board] / div % 10;
             if ((digit > 0) | (div == 1) || shown) {
                 shown = 1;
                 HuSprAttrReset(group, i, 0x8000);
-                HuSprResSet(group, i, D_801160D0_marios_puzzle_party, digit);
+                HuSprResSet(group, i, mariosPuzzleParty_ScoreDigitSprite, digit);
             }
         }
         HuPrcVSleep();
     }
 }
 
-void func_80109C04_marios_puzzle_party(s32 board, s32 arg1, s32 arg2, s32 row, s32 col, s32 arg5) {
-    MpCellView *cell;
+// Put a block into a well and let it fall.
+void mariosPuzzleParty_BlockDrop(s32 board, s32 arg1, s32 arg2, s32 row, s32 col, s32 arg5) {
+    MariosPuzzlePartyCellView *cell;
     Process *process;
-    MpPieceArgs *args;
+    MariosPuzzlePartyFallArgs *args;
 
-    func_80105D50_marios_puzzle_party(board, arg1, arg2, row, col);
-    cell = (MpCellView *)&D_801102E0_marios_puzzle_party[board][row][col];
+    mariosPuzzleParty_BlockPlace(board, arg1, arg2, row, col);
+    cell = (MariosPuzzlePartyCellView *)&mariosPuzzleParty_Cell[board][row][col];
     if ((cell->state == 1) | (cell->state == 3)) {
-        process = omAddPrcObj(func_80108C80_marios_puzzle_party, 0x4001, 0x800, 0);
+        process = omAddPrcObj(mariosPuzzleParty_BlockFall, 0x4001, 0x800, 0);
         HuPrcChildLink(HuPrcCurrentGet(), process);
-        args = HuMemAlloc(sizeof(MpPieceArgs));
+        args = HuMemAlloc(sizeof(MariosPuzzlePartyFallArgs));
         process->user_data = args;
         args->board = board;
-        args->unk4 = cell->unk0;
-        args->unk8 = cell->unk4;
-        args->unkC = cell->unk8;
-        args->unk10 = cell->unkC;
+        args->sprite = cell->sprite;
+        args->x = cell->x;
+        args->y = cell->y;
+        args->color = cell->color;
         args->state = cell->state;
-        args->unk18 = arg5;
+        args->playSound = arg5;
     }
 }
 
-extern s16 D_801160AE_marios_puzzle_party;
+extern s16 mariosPuzzleParty_ThwompSpriteLo;
 
-void func_80109D24_marios_puzzle_party(void) {
-    MpNextPiece *piece = HuPrcCurrentGet()->user_data;
-    s32 board = piece->unk04;
+// Make the next piece and slide it in.
+void mariosPuzzleParty_NextPieceEnter(void) {
+    MariosPuzzlePartyPiece *piece = HuPrcCurrentGet()->user_data;
+    s32 board = piece->board;
     s32 moving;
 
-    if (D_80116188_marios_puzzle_party[board] < 10) {
-        piece->state = D_801167B0_marios_puzzle_party[D_801168A0_marios_puzzle_party[board]].a;
-        piece->unk20 = D_801167B0_marios_puzzle_party[D_801168A0_marios_puzzle_party[board]].b;
-        D_801168A0_marios_puzzle_party[board]++;
-        if (D_801168A0_marios_puzzle_party[board] >= 30) {
-            D_801168A0_marios_puzzle_party[board] = 0;
+    if (mariosPuzzleParty_HardBlocksBroken[board] < 10) {
+        piece->colorA = mariosPuzzleParty_PieceOrder[mariosPuzzleParty_PieceOrderIndex[board]].colorA;
+        piece->colorB = mariosPuzzleParty_PieceOrder[mariosPuzzleParty_PieceOrderIndex[board]].colorB;
+        mariosPuzzleParty_PieceOrderIndex[board]++;
+        if (mariosPuzzleParty_PieceOrderIndex[board] >= 30) {
+            mariosPuzzleParty_PieceOrderIndex[board] = 0;
         }
-        piece->x = D_80110080_marios_puzzle_party[board][0] + 35;
-        piece->y = D_80110080_marios_puzzle_party[board][1] - 231;
-        piece->unk08 = func_80106A44_marios_puzzle_party(board, piece->state, 1, piece->x, piece->y);
-        piece->unk0C = func_80106A44_marios_puzzle_party(board, piece->unk20, 1, piece->x, piece->y - 14.0f);
+        piece->x = mariosPuzzleParty_BoardOrigin[board][0] + 35;
+        piece->y = mariosPuzzleParty_BoardOrigin[board][1] - 231;
+        piece->spriteA = mariosPuzzleParty_BlockSpriteCreate(board, piece->colorA, 1, piece->x, piece->y);
+        piece->spriteB = mariosPuzzleParty_BlockSpriteCreate(board, piece->colorB, 1, piece->x, piece->y - 14.0f);
     } else {
-        piece->x = D_80110080_marios_puzzle_party[board][0] + 42;
-        piece->y = D_80110080_marios_puzzle_party[board][1] - 231;
-        piece->state = 7;
-        piece->unk08 = HuSprGrpCreate(1, 5);
-        HuSprResSet(piece->unk08, 0, D_801160AE_marios_puzzle_party, 0);
-        HuSprPosSet(piece->unk08, 0, piece->x, D_801161A8_marios_puzzle_party[board] + piece->y);
-        HuSprAttrReset(piece->unk08, 0, 0xFFFF);
-        HuSprAttrSet(piece->unk08, 0, 8);
+        piece->x = mariosPuzzleParty_BoardOrigin[board][0] + 42;
+        piece->y = mariosPuzzleParty_BoardOrigin[board][1] - 231;
+        piece->colorA = 7;
+        piece->spriteA = HuSprGrpCreate(1, 5);
+        HuSprResSet(piece->spriteA, 0, mariosPuzzleParty_ThwompSpriteLo, 0);
+        HuSprPosSet(piece->spriteA, 0, piece->x, mariosPuzzleParty_BoardOffsetY[board] + piece->y);
+        HuSprAttrReset(piece->spriteA, 0, 0xFFFF);
+        HuSprAttrSet(piece->spriteA, 0, 8);
     }
     moving = 1;
     while (moving) {
         piece->y += 5.0f;
-        if (piece->state != 7) {
-            if (piece->y > D_80110080_marios_puzzle_party[board][1] - 182) {
-                piece->y = D_80110080_marios_puzzle_party[board][1] - 182;
+        if (piece->colorA != 7) {
+            if (piece->y > mariosPuzzleParty_BoardOrigin[board][1] - 182) {
+                piece->y = mariosPuzzleParty_BoardOrigin[board][1] - 182;
                 moving = 0;
             }
-            func_8010FF78_marios_puzzle_party(piece->unk08, piece->x, piece->y);
-            func_8010FF78_marios_puzzle_party(piece->unk0C, piece->x, piece->y - 14.0f);
+            mariosPuzzleParty_BatchSpritePosSet(piece->spriteA, piece->x, piece->y);
+            mariosPuzzleParty_BatchSpritePosSet(piece->spriteB, piece->x, piece->y - 14.0f);
         } else {
-            if (piece->y > D_80110080_marios_puzzle_party[board][1] - 196) {
-                piece->y = D_80110080_marios_puzzle_party[board][1] - 196;
+            if (piece->y > mariosPuzzleParty_BoardOrigin[board][1] - 196) {
+                piece->y = mariosPuzzleParty_BoardOrigin[board][1] - 196;
                 moving = 0;
             }
-            HuSprPosSet(piece->unk08, 0, piece->x, D_801161A8_marios_puzzle_party[board] + piece->y);
+            HuSprPosSet(piece->spriteA, 0, piece->x, mariosPuzzleParty_BoardOffsetY[board] + piece->y);
         }
         HuPrcVSleep();
     }
@@ -1491,11 +1448,12 @@ void func_80109D24_marios_puzzle_party(void) {
 
 f32 HuSprPos3DSet(s16, s16, s16, f32, f32, f32);
 f32 HuSprPosScale3DSet(s16, s16, s16, f32, f32, f32);
-extern s16 D_801160B2_marios_puzzle_party;
-extern s16 D_801160D2_marios_puzzle_party;
-extern s16 D_801160D6_marios_puzzle_party;
+extern s16 mariosPuzzleParty_BannerSpriteLo;
+extern s16 mariosPuzzleParty_ScoreDigitSpriteLo;
+extern s16 mariosPuzzleParty_ScoreLabelSpriteLo;
 
-void func_8010A0D8_marios_puzzle_party(void) {
+// Fly the opening banner towards the screen.
+void mariosPuzzleParty_BannerFly(void) {
     f32 xs[5] = { -95.0f, -30.0f, 30.0f, 95.0f, 0.0f };
     s32 player = (s32)HuPrcCurrentGet()->user_data;
     s32 text;
@@ -1512,17 +1470,17 @@ void func_8010A0D8_marios_puzzle_party(void) {
         HuAudFXPlayPlayerChecked(0x3FE, player);
     }
     text = HuSprGrpCreate(1, 5);
-    HuSprResSet(text, 0, D_801160B2_marios_puzzle_party, 0);
+    HuSprResSet(text, 0, mariosPuzzleParty_BannerSpriteLo, 0);
     HuSprAttrReset(text, 0, 0xFFFF);
     HuSprPriSet(text, 0, 0x200);
     HuSprAttrSet(text, 0, 0x4000);
     left = HuSprGrpCreate(1, 5);
-    HuSprResSet(left, 0, D_801160D2_marios_puzzle_party, 0);
+    HuSprResSet(left, 0, mariosPuzzleParty_ScoreDigitSpriteLo, 0);
     HuSprAttrReset(left, 0, 0xFFFF);
     HuSprPriSet(left, 0, 0x1FE);
     HuSprAttrSet(left, 0, 0x4000);
     right = HuSprGrpCreate(1, 5);
-    HuSprResSet(right, 0, D_801160D6_marios_puzzle_party, 0);
+    HuSprResSet(right, 0, mariosPuzzleParty_ScoreLabelSpriteLo, 0);
     HuSprAttrReset(right, 0, 0xFFFF);
     HuSprPriSet(right, 0, 0x1FF);
     HuSprAttrSet(right, 0, 0x4000);
@@ -1534,7 +1492,7 @@ void func_8010A0D8_marios_puzzle_party(void) {
         z += 111.111115f;
         HuSprPos3DSet(text, 0, 0, xs[player], y, z);
         HuSprPosScale3DSet(text, 0, 0, xs[player], y, z);
-        if (D_80116158_marios_puzzle_party == 0) {
+        if (mariosPuzzleParty_Mode == 0) {
             HuSprPos3DSet(left, 0, 0, xs[player] + 8.0f, y - 12.0f, z);
             HuSprPosScale3DSet(left, 0, 0, xs[player] + 8.0f, y - 12.0f, z);
         } else {
@@ -1552,13 +1510,14 @@ void func_8010A0D8_marios_puzzle_party(void) {
     }
 }
 
-s32 func_8010A4B4_marios_puzzle_party(s32 board, s32 x, s32 y) {
-    s32 row = (x - D_80110080_marios_puzzle_party[board][0]) / 14;
-    s32 col = (D_80110080_marios_puzzle_party[board][1] - y) / 7;
+// 1 when a column has no room for a new piece.
+s32 mariosPuzzleParty_ColumnRoomCheck(s32 board, s32 x, s32 y) {
+    s32 row = (x - mariosPuzzleParty_BoardOrigin[board][0]) / 14;
+    s32 col = (mariosPuzzleParty_BoardOrigin[board][1] - y) / 7;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        MarioPuzzleCell *cell = &D_801102E0_marios_puzzle_party[board][row][col + i];
+        MariosPuzzlePartyCell *cell = &mariosPuzzleParty_Cell[board][row][col + i];
 
         if (cell->state != 0) {
             break;
@@ -1567,25 +1526,26 @@ s32 func_8010A4B4_marios_puzzle_party(s32 board, s32 x, s32 y) {
     return i >= 4;
 }
 
-void func_8010CF4C_marios_puzzle_party(void);
-extern s16 D_80116096_marios_puzzle_party;
-extern s32 D_801161D8_marios_puzzle_party[];
-extern s32 D_801161E8_marios_puzzle_party[];
+void mariosPuzzleParty_OutSlide(void);
+extern s16 mariosPuzzleParty_OutSprite;
+extern s32 mariosPuzzleParty_ThrowerGroup[];
+extern s32 mariosPuzzleParty_BackGroup[];
 
-void func_8010A588_marios_puzzle_party(void) {
+// Play the animation of a player who is out.
+void mariosPuzzleParty_BoardOutAnim(void) {
     s32 board = (s32)HuPrcCurrentGet()->user_data;
-    MpNextPiece *piece = &D_80116308_marios_puzzle_party[board];
+    MariosPuzzlePartyPiece *piece = &mariosPuzzleParty_NextPiece[board];
     f32 angle;
     s32 group;
     s32 x;
     s32 y;
 
-    if (piece->state != 7) {
-        func_8010D290_marios_puzzle_party(board, (piece->x - D_80110080_marios_puzzle_party[board][0]) / 14.0f, (D_80110080_marios_puzzle_party[board][1] - piece->y) / 7.0f);
-        func_80110000_marios_puzzle_party(piece->unk08);
-        func_80110000_marios_puzzle_party(piece->unk0C);
+    if (piece->colorA != 7) {
+        mariosPuzzleParty_BreakEffectSpawn(board, (piece->x - mariosPuzzleParty_BoardOrigin[board][0]) / 14.0f, (mariosPuzzleParty_BoardOrigin[board][1] - piece->y) / 7.0f);
+        mariosPuzzleParty_BatchSpriteRemove(piece->spriteA);
+        mariosPuzzleParty_BatchSpriteRemove(piece->spriteB);
     } else {
-        HuSprAttrSet(piece->unk08, 0, 0x8000);
+        HuSprAttrSet(piece->spriteA, 0, 0x8000);
     }
     angle = 0.0f;
     while (angle != 360.0f) {
@@ -1593,116 +1553,118 @@ void func_8010A588_marios_puzzle_party(void) {
         if (angle > 360.0f) {
             angle = 360.0f;
         }
-        HuSprZRotSet(D_801161D8_marios_puzzle_party[board], 0, sindf(angle) * 45.0f);
+        HuSprZRotSet(mariosPuzzleParty_ThrowerGroup[board], 0, sindf(angle) * 45.0f);
         HuPrcVSleep();
     }
-    HuSprGrpKill(D_801161E8_marios_puzzle_party[board]);
+    HuSprGrpKill(mariosPuzzleParty_BackGroup[board]);
     group = HuSprGrpCreate(1, 5);
-    D_801161E8_marios_puzzle_party[board] = group;
-    HuSprResSet(group, 0, D_80116096_marios_puzzle_party, 0);
-    HuSprPosSet(group, 0, D_80110080_marios_puzzle_party[board][0] + 42, D_80110080_marios_puzzle_party[board][1] - 161 + D_801161A8_marios_puzzle_party[board]);
+    mariosPuzzleParty_BackGroup[board] = group;
+    HuSprResSet(group, 0, mariosPuzzleParty_OutSprite, 0);
+    HuSprPosSet(group, 0, mariosPuzzleParty_BoardOrigin[board][0] + 42, mariosPuzzleParty_BoardOrigin[board][1] - 161 + mariosPuzzleParty_BoardOffsetY[board]);
     HuSprAttrReset(group, 0, 0xFFFF);
     HuSprAttrSet(group, 0, 0x4008);
     HuSprPriSet(group, 0, 0x300);
-    omAddPrcObj(func_8010CF4C_marios_puzzle_party, 0x4001, 0x800, 0)->user_data = (void *)board;
+    omAddPrcObj(mariosPuzzleParty_OutSlide, 0x4001, 0x800, 0)->user_data = (void *)board;
     HuPrcSleep(10);
-    x = D_80110080_marios_puzzle_party[board][0] + 42;
-    y = D_80110080_marios_puzzle_party[board][1] - 181;
+    x = mariosPuzzleParty_BoardOrigin[board][0] + 42;
+    y = mariosPuzzleParty_BoardOrigin[board][1] - 181;
     while (y < 130) {
         /* y += 3 written as single steps, which is needed to match. */
         y++;
         y++;
         y++;
-        HuSprPosSet(D_801161D8_marios_puzzle_party[board], 0, x, y);
+        HuSprPosSet(mariosPuzzleParty_ThrowerGroup[board], 0, x, y);
         HuPrcVSleep();
     }
     y = 130;
-    HuSprPosSet(D_801161D8_marios_puzzle_party[board], 0, x, y);
+    HuSprPosSet(mariosPuzzleParty_ThrowerGroup[board], 0, x, y);
     angle = 0.0f;
     while (1) {
         angle += 8.0f;
         if (angle > 360.0f) {
             angle -= 360.0f;
         }
-        HuSprPosSet(D_801161D8_marios_puzzle_party[board], 0, x, y + sindf(angle) * 3.0f);
+        HuSprPosSet(mariosPuzzleParty_ThrowerGroup[board], 0, x, y + sindf(angle) * 3.0f);
         HuPrcVSleep();
     }
 }
 
-extern s32 D_801161D8_marios_puzzle_party[];
-void func_8010A588_marios_puzzle_party();
+extern s32 mariosPuzzleParty_ThrowerGroup[];
+void mariosPuzzleParty_BoardOutAnim();
 
-void func_8010A958_marios_puzzle_party(void) {
+// Clean up a well when its process ends.
+void mariosPuzzleParty_BoardDestructor(void) {
     s32 id = (s32)HuPrcCurrentGet()->user_data;
-    MpNextPiece *piece = &D_80116238_marios_puzzle_party[id];
-    MpNextPiece *next = &D_80116308_marios_puzzle_party[id];
-    MarioPuzzleCell *cell;
+    MariosPuzzlePartyPiece *piece = &mariosPuzzleParty_CurrentPiece[id];
+    MariosPuzzlePartyPiece *next = &mariosPuzzleParty_NextPiece[id];
+    MariosPuzzlePartyCell *cell;
     Process *process;
     s32 row;
     s32 col;
 
-    if (D_801160E4_marios_puzzle_party != id && D_801160E8_marios_puzzle_party == 0) {
-        if (D_80116158_marios_puzzle_party != 2) {
+    if (mariosPuzzleParty_Winner != id && mariosPuzzleParty_Ending == 0) {
+        if (mariosPuzzleParty_Mode != 2) {
             omVibrate(id, 10, 0, 10);
         } else if (id == 0) {
             omVibrate(0, 10, 0, 10);
         }
-        D_80116168_marios_puzzle_party[id] = 1;
-        process = omAddPrcObj(func_8010A588_marios_puzzle_party, 0x4001, 0x1000, 0);
+        mariosPuzzleParty_Out[id] = 1;
+        process = omAddPrcObj(mariosPuzzleParty_BoardOutAnim, 0x4001, 0x1000, 0);
         process->user_data = HuPrcCurrentGet()->user_data;
     }
-    if (D_801160E8_marios_puzzle_party == 0) {
-        HuSprAnmSet(D_801161D8_marios_puzzle_party[id], 0, 0, 2);
-        HuSprAnmModeSet(D_801161D8_marios_puzzle_party[id], 0, 1);
-        HuSprAttrReset(D_801161D8_marios_puzzle_party[id], 0, 0x8000);
-        HuSprAttrSet(D_801161D8_marios_puzzle_party[id], 9, 0x8000);
-        if (D_801160E8_marios_puzzle_party == 0) {
-            if (next->state != 7) {
-                func_8010D290_marios_puzzle_party(id, (next->x - D_80110080_marios_puzzle_party[id][0]) / 14.0f, (D_80110080_marios_puzzle_party[id][1] - next->y) / 7.0f);
-                func_80110000_marios_puzzle_party(next->unk08);
-                func_80110000_marios_puzzle_party(next->unk0C);
+    if (mariosPuzzleParty_Ending == 0) {
+        HuSprAnmSet(mariosPuzzleParty_ThrowerGroup[id], 0, 0, 2);
+        HuSprAnmModeSet(mariosPuzzleParty_ThrowerGroup[id], 0, 1);
+        HuSprAttrReset(mariosPuzzleParty_ThrowerGroup[id], 0, 0x8000);
+        HuSprAttrSet(mariosPuzzleParty_ThrowerGroup[id], 9, 0x8000);
+        if (mariosPuzzleParty_Ending == 0) {
+            if (next->colorA != 7) {
+                mariosPuzzleParty_BreakEffectSpawn(id, (next->x - mariosPuzzleParty_BoardOrigin[id][0]) / 14.0f, (mariosPuzzleParty_BoardOrigin[id][1] - next->y) / 7.0f);
+                mariosPuzzleParty_BatchSpriteRemove(next->spriteA);
+                mariosPuzzleParty_BatchSpriteRemove(next->spriteB);
             } else {
-                HuSprAttrSet(next->unk08, 0, 0x8000);
+                HuSprAttrSet(next->spriteA, 0, 0x8000);
             }
         }
     }
-    D_80116178_marios_puzzle_party[id] = 1;
-    if (D_801160E4_marios_puzzle_party == id) {
+    mariosPuzzleParty_Stopped[id] = 1;
+    if (mariosPuzzleParty_Winner == id) {
         HuAudFXPlay(0x3FF);
         for (col = 1; col < 40; col++) {
             for (row = 1; row < 5; row++) {
-                cell = &D_801102E0_marios_puzzle_party[id][row][col];
+                cell = &mariosPuzzleParty_Cell[id][row][col];
                 if (cell->state == 3 || cell->state == 1) {
-                    func_80107224_marios_puzzle_party(id, row, col);
+                    mariosPuzzleParty_BlockRemove(id, row, col);
                 }
             }
         }
-        if (D_801160E8_marios_puzzle_party == 0) {
-            if (piece->state != 7) {
-                func_8010D290_marios_puzzle_party(id, (piece->x - D_80110080_marios_puzzle_party[id][0]) / 14.0f, (D_80110080_marios_puzzle_party[id][1] - piece->y) / 7.0f);
-                func_80110000_marios_puzzle_party(piece->unk08);
-                func_80110000_marios_puzzle_party(piece->unk0C);
-            } else if (D_80116228_marios_puzzle_party[id] != -1) {
-                HuSprAttrSet(D_80116228_marios_puzzle_party[id], 0, 0x8000);
+        if (mariosPuzzleParty_Ending == 0) {
+            if (piece->colorA != 7) {
+                mariosPuzzleParty_BreakEffectSpawn(id, (piece->x - mariosPuzzleParty_BoardOrigin[id][0]) / 14.0f, (mariosPuzzleParty_BoardOrigin[id][1] - piece->y) / 7.0f);
+                mariosPuzzleParty_BatchSpriteRemove(piece->spriteA);
+                mariosPuzzleParty_BatchSpriteRemove(piece->spriteB);
+            } else if (mariosPuzzleParty_ThwompGroup[id] != -1) {
+                HuSprAttrSet(mariosPuzzleParty_ThwompGroup[id], 0, 0x8000);
             }
         }
     }
 }
 
-extern s32 D_801160F0_marios_puzzle_party[];
-extern s32 D_801161D8_marios_puzzle_party[];
-extern s32 D_801161E8_marios_puzzle_party[];
-extern s32 D_801161F8_marios_puzzle_party[];
-extern s32 D_80116208_marios_puzzle_party[];
-extern s32 D_80116218_marios_puzzle_party[];
+extern s32 mariosPuzzleParty_ThwompFalling[];
+extern s32 mariosPuzzleParty_ThrowerGroup[];
+extern s32 mariosPuzzleParty_BackGroup[];
+extern s32 mariosPuzzleParty_FrameGroup[];
+extern s32 mariosPuzzleParty_ShadeGroup[];
+extern s32 mariosPuzzleParty_FaceGroup[];
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
-s32 func_80108A50_marios_puzzle_party(s32, s32, s32, s32, s32);
-s32 func_8010A4B4_marios_puzzle_party(s32, s32, s32);
-void func_8010A958_marios_puzzle_party(void);
+s32 mariosPuzzleParty_MatchCount(s32, s32, s32, s32, s32);
+s32 mariosPuzzleParty_ColumnRoomCheck(s32, s32, s32);
+void mariosPuzzleParty_BoardDestructor(void);
 
-void func_8010AD20_marios_puzzle_party(void) {
-    MpScoreArgs args;
+// Run one player's well.
+void mariosPuzzleParty_BoardMain(void) {
+    MariosPuzzlePartyScoreArgs args;
     s32 space[4];
     s32 open[4];
     s32 i;
@@ -1717,11 +1679,11 @@ void func_8010AD20_marios_puzzle_party(void) {
     s32 sprB;
     s32 speed;
     s32 level = 1;
-    MpNextPiece *cur;
-    MpNextPiece *next;
-    PuzzleCpuWork *cpu = NULL;
+    MariosPuzzlePartyPiece *cur;
+    MariosPuzzlePartyPiece *next;
+    MariosPuzzlePartyCom *cpu = NULL;
     Process *process;
-    MarioPuzzleCell *cell;
+    MariosPuzzlePartyCell *cell;
     s32 col;
     f32 dx;
     f32 dy;
@@ -1729,58 +1691,58 @@ void func_8010AD20_marios_puzzle_party(void) {
     f32 dy2;
 
     board = (s32)HuPrcCurrentGet()->user_data;
-    omPrcSetDestructor(HuPrcCurrentGet(), func_8010A958_marios_puzzle_party);
-    D_801161D8_marios_puzzle_party[board] = args.group = HuSprGrpCreate(10, 5);
-    HuSprResSet(args.group, 0, D_801160B4_marios_puzzle_party, 0);
+    omPrcSetDestructor(HuPrcCurrentGet(), mariosPuzzleParty_BoardDestructor);
+    mariosPuzzleParty_ThrowerGroup[board] = args.group = HuSprGrpCreate(10, 5);
+    HuSprResSet(args.group, 0, mariosPuzzleParty_ThrowerSprite, 0);
     HuSprAnmModeSet(args.group, 0, 0);
-    HuSprPosSet(args.group, 0, D_80110080_marios_puzzle_party[board][0] + 42, D_80110080_marios_puzzle_party[board][1] - 182 + D_801161A8_marios_puzzle_party[board]);
+    HuSprPosSet(args.group, 0, mariosPuzzleParty_BoardOrigin[board][0] + 42, mariosPuzzleParty_BoardOrigin[board][1] - 182 + mariosPuzzleParty_BoardOffsetY[board]);
     HuSprAttrReset(args.group, 0, 0xFFFF);
     HuSprAttrSet(args.group, 0, 0x4000);
     HuSprPriSet(args.group, 0, 0x200);
-    HuSprResSet(args.group, 9, D_801160B8_marios_puzzle_party, 0);
+    HuSprResSet(args.group, 9, mariosPuzzleParty_ThrowerThwompSprite, 0);
     HuSprAnmModeSet(args.group, 9, 0);
     HuSprPosSet(args.group, 9, 0, 0);
     HuSprAttrReset(args.group, 9, 0xFFFF);
     HuSprAttrSet(args.group, 9, 0xC000);
     HuSprPriSet(args.group, 9, 0x200);
     HuSprParentSet(args.group, 9, 0);
-    process = omAddPrcObj(func_801098A0_marios_puzzle_party, 0x4001, 0x800, 0);
+    process = omAddPrcObj(mariosPuzzleParty_ScoreDisplay, 0x4001, 0x800, 0);
     args.board = board;
     process->user_data = &args;
-    D_801161E8_marios_puzzle_party[board] = sprA = HuSprGrpCreate(1, 5);
-    HuSprResSet(sprA, 0, D_80116090_marios_puzzle_party, 0);
-    HuSprPosSet(sprA, 0, D_80110080_marios_puzzle_party[board][0] + 42, D_80110080_marios_puzzle_party[board][1] - 161 + D_801161A8_marios_puzzle_party[board]);
+    mariosPuzzleParty_BackGroup[board] = sprA = HuSprGrpCreate(1, 5);
+    HuSprResSet(sprA, 0, mariosPuzzleParty_BoardBackSprite, 0);
+    HuSprPosSet(sprA, 0, mariosPuzzleParty_BoardOrigin[board][0] + 42, mariosPuzzleParty_BoardOrigin[board][1] - 161 + mariosPuzzleParty_BoardOffsetY[board]);
     HuSprAttrReset(sprA, 0, 0xFFFF);
     HuSprAttrSet(sprA, 0, 0x4008);
     HuSprPriSet(sprA, 0, 0x300);
-    D_801161F8_marios_puzzle_party[board] = sprA = HuSprGrpCreate(1, 5);
-    HuSprResSet(sprA, 0, D_80116098_marios_puzzle_party, 0);
-    HuSprPosSet(sprA, 0, D_80110080_marios_puzzle_party[board][0] + 42, D_80110080_marios_puzzle_party[board][1] - 78 + D_801161A8_marios_puzzle_party[board]);
+    mariosPuzzleParty_FrameGroup[board] = sprA = HuSprGrpCreate(1, 5);
+    HuSprResSet(sprA, 0, mariosPuzzleParty_BoardFrameSprite, 0);
+    HuSprPosSet(sprA, 0, mariosPuzzleParty_BoardOrigin[board][0] + 42, mariosPuzzleParty_BoardOrigin[board][1] - 78 + mariosPuzzleParty_BoardOffsetY[board]);
     HuSprAttrReset(sprA, 0, 0xFFFF);
     HuSprAttrSet(sprA, 0, 0x4008);
     HuSprPriSet(sprA, 0, 0x600);
-    D_80116208_marios_puzzle_party[board] = sprA = HuSprGrpCreate(1, 5);
-    HuSprResSet(sprA, 0, D_8011609C_marios_puzzle_party, 0);
-    HuSprPosSet(sprA, 0, D_80110080_marios_puzzle_party[board][0] + 42, D_80110080_marios_puzzle_party[board][1] - 78 + D_801161A8_marios_puzzle_party[board]);
+    mariosPuzzleParty_ShadeGroup[board] = sprA = HuSprGrpCreate(1, 5);
+    HuSprResSet(sprA, 0, mariosPuzzleParty_BoardShadeSprite, 0);
+    HuSprPosSet(sprA, 0, mariosPuzzleParty_BoardOrigin[board][0] + 42, mariosPuzzleParty_BoardOrigin[board][1] - 78 + mariosPuzzleParty_BoardOffsetY[board]);
     HuSprAttrReset(sprA, 0, 0xFFFF);
     HuSprAttrSet(sprA, 0, 0x5008);
     HuSprPriSet(sprA, 0, 0x600);
     HuSprAlphaSet(sprA, 0, 0x80);
-    D_80116218_marios_puzzle_party[board] = sprA = HuSprGrpCreate(1, 5);
-    HuSprResSet(sprA, 0, D_801160C0_marios_puzzle_party[board], 0);
-    HuSprPosSet(sprA, 0, D_80110080_marios_puzzle_party[board][0] + 42, D_80110080_marios_puzzle_party[board][1] - 105 + D_801161A8_marios_puzzle_party[board]);
+    mariosPuzzleParty_FaceGroup[board] = sprA = HuSprGrpCreate(1, 5);
+    HuSprResSet(sprA, 0, mariosPuzzleParty_FaceSprite[board], 0);
+    HuSprPosSet(sprA, 0, mariosPuzzleParty_BoardOrigin[board][0] + 42, mariosPuzzleParty_BoardOrigin[board][1] - 105 + mariosPuzzleParty_BoardOffsetY[board]);
     HuSprAttrReset(sprA, 0, 0xFFFF);
     HuSprAttrSet(sprA, 0, 0x5008);
     HuSprPriSet(sprA, 0, 0x500);
     HuSprAlphaSet(sprA, 0, 0x9A);
-    cur = &D_80116238_marios_puzzle_party[board];
+    cur = &mariosPuzzleParty_CurrentPiece[board];
     cur->sprite = InitEspriteSlot(espFileLoad(GwPlayer[board].chr + 0x6A), 0, 1);
-    cur->x = cur->unk10 = D_80110080_marios_puzzle_party[board][0] + 28;
-    cur->y = D_80110080_marios_puzzle_party[board][1] - 70;
-    cur->unk14 = 2;
-    cur->unk18 = 10;
-    cur->unk24 = 0;
-    espPosSet(cur->sprite, cur->x + 7.0f, D_801161A8_marios_puzzle_party[board] + cur->y);
+    cur->x = cur->columnX = mariosPuzzleParty_BoardOrigin[board][0] + 28;
+    cur->y = mariosPuzzleParty_BoardOrigin[board][1] - 70;
+    cur->column = 2;
+    cur->height = 10;
+    cur->moveDir = 0;
+    espPosSet(cur->sprite, cur->x + 7.0f, mariosPuzzleParty_BoardOffsetY[board] + cur->y);
     espPriSet(cur->sprite, 0x200);
     espDispOn(cur->sprite);
     HuSprAnmSet(args.group, 0, 0, 2);
@@ -1790,12 +1752,12 @@ void func_8010AD20_marios_puzzle_party(void) {
     while (MgFlowStateGet() != 2) {
         HuPrcVSleep();
     }
-    process = omAddPrcObj(func_80109D24_marios_puzzle_party, 0x4001, 0x800, 0);
+    process = omAddPrcObj(mariosPuzzleParty_NextPieceEnter, 0x4001, 0x800, 0);
     HuPrcChildLink(HuPrcCurrentGet(), process);
-    process->user_data = next = &D_80116308_marios_puzzle_party[board];
-    next->unk04 = board;
+    process->user_data = next = &mariosPuzzleParty_NextPiece[board];
+    next->board = board;
     HuPrcVSleep();
-    if (next->state != 7) {
+    if (next->colorA != 7) {
         HuSprAnmSet(args.group, 0, 0, 0);
         HuSprAnmModeSet(args.group, 0, 1);
         HuSprAttrReset(args.group, 0, 0x8000);
@@ -1812,28 +1774,28 @@ void func_8010AD20_marios_puzzle_party(void) {
     }
     HuPrcChildWait();
     while (TRUE) {
-        if (D_80116108_marios_puzzle_party[board] >= 2) {
+        if (mariosPuzzleParty_Chain[board] >= 2) {
             for (j = 0; j < 4; j++) {
                 if (j != board) {
-                    D_80116118_marios_puzzle_party[j] += D_80116108_marios_puzzle_party[board];
+                    mariosPuzzleParty_Garbage[j] += mariosPuzzleParty_Chain[board];
                 }
             }
         }
-        D_80116108_marios_puzzle_party[board] = 0;
-        D_80116138_marios_puzzle_party[board] = 0;
-        if (D_80116158_marios_puzzle_party == 2 && level * 100 <= D_80116128_marios_puzzle_party[board]) {
+        mariosPuzzleParty_Chain[board] = 0;
+        mariosPuzzleParty_TurnScore[board] = 0;
+        if (mariosPuzzleParty_Mode == 2 && level * 100 <= mariosPuzzleParty_Score[board]) {
             HuAudFXPlay(0x3FC);
             level++;
-            D_80116118_marios_puzzle_party[board] = level + 3;
-            if (D_80116118_marios_puzzle_party[board] >= 10) {
-                D_80116118_marios_puzzle_party[board] = 9;
+            mariosPuzzleParty_Garbage[board] = level + 3;
+            if (mariosPuzzleParty_Garbage[board] >= 10) {
+                mariosPuzzleParty_Garbage[board] = 9;
             }
         }
-        m = D_80116118_marios_puzzle_party[board];
-        D_80116118_marios_puzzle_party[board] = 0;
+        m = mariosPuzzleParty_Garbage[board];
+        mariosPuzzleParty_Garbage[board] = 0;
         if (m >= 2) {
             for (i = 0; i < 4; i++) {
-                space[i] = 21 - func_80107000_marios_puzzle_party(board, i + 1);
+                space[i] = 21 - mariosPuzzleParty_ColumnTop(board, i + 1);
             }
             for (i = 0, j = 0; i < 4; i++) {
                 if (space[i] >= 2) {
@@ -1854,7 +1816,7 @@ void func_8010AD20_marios_puzzle_party(void) {
                         if (pick == m) {
                             s32 first = n == 0;
 
-                            func_80109C04_marios_puzzle_party(board, 6, 1, i + 1, n + 29, first);
+                            mariosPuzzleParty_BlockDrop(board, 6, 1, i + 1, n + 29, first);
                             space[i] -= 2;
                             open[i] = 0;
                         }
@@ -1883,16 +1845,16 @@ void func_8010AD20_marios_puzzle_party(void) {
         HuPrcChildWait();
         speed = 2;
         HuPrcChildWait();
-        if (next->state != 7) {
-            i = D_80110080_marios_puzzle_party[board][0] + 28;
-            j = D_80110080_marios_puzzle_party[board][1] - 119;
-            if (func_8010A4B4_marios_puzzle_party(board, i, j) == 0) {
-                i = D_80110080_marios_puzzle_party[board][0] + 42;
-                if (func_8010A4B4_marios_puzzle_party(board, i, j) == 0) {
-                    i = D_80110080_marios_puzzle_party[board][0] + 14;
-                    if (func_8010A4B4_marios_puzzle_party(board, i, j) == 0) {
-                        i = D_80110080_marios_puzzle_party[board][0] + 56;
-                        if (func_8010A4B4_marios_puzzle_party(board, i, j) == 0) {
+        if (next->colorA != 7) {
+            i = mariosPuzzleParty_BoardOrigin[board][0] + 28;
+            j = mariosPuzzleParty_BoardOrigin[board][1] - 119;
+            if (mariosPuzzleParty_ColumnRoomCheck(board, i, j) == 0) {
+                i = mariosPuzzleParty_BoardOrigin[board][0] + 42;
+                if (mariosPuzzleParty_ColumnRoomCheck(board, i, j) == 0) {
+                    i = mariosPuzzleParty_BoardOrigin[board][0] + 14;
+                    if (mariosPuzzleParty_ColumnRoomCheck(board, i, j) == 0) {
+                        i = mariosPuzzleParty_BoardOrigin[board][0] + 56;
+                        if (mariosPuzzleParty_ColumnRoomCheck(board, i, j) == 0) {
                             break;
                         }
                     }
@@ -1901,28 +1863,28 @@ void func_8010AD20_marios_puzzle_party(void) {
         } else {
             s32 top;
 
-            D_80116188_marios_puzzle_party[board] = 0;
+            mariosPuzzleParty_HardBlocksBroken[board] = 0;
             for (m = 0; m < 4; m++) {
-                cell = &D_801102E0_marios_puzzle_party[board][2][m + 17];
+                cell = &mariosPuzzleParty_Cell[board][2][m + 17];
                 if (cell->state == 0) {
                     break;
                 }
             }
             for (k = 0; k < 4; k++) {
-                cell = &D_801102E0_marios_puzzle_party[board][3][k + 17];
+                cell = &mariosPuzzleParty_Cell[board][3][k + 17];
                 if (cell->state == 0) {
                     break;
                 }
             }
             top = (m > k) ? m + 19 : k + 19;
-            i = D_80110080_marios_puzzle_party[board][0] + 42;
-            j = D_80110080_marios_puzzle_party[board][1] - top * 7;
+            i = mariosPuzzleParty_BoardOrigin[board][0] + 42;
+            j = mariosPuzzleParty_BoardOrigin[board][1] - top * 7;
         }
         dx = (i - next->x) / 10.0f;
         dy = (j - next->y) / 10.0f;
         dx2 = (i - cur->x) / 10.0f;
         dy2 = (j - cur->y) / 10.0f;
-        if (next->state != 7) {
+        if (next->colorA != 7) {
             HuSprAnmModeSet(args.group, 0, 1);
         } else {
             HuSprAnmModeSet(args.group, 9, 1);
@@ -1933,37 +1895,37 @@ void func_8010AD20_marios_puzzle_party(void) {
             cur->x += dx2;
             cur->y += dy2;
             if (next->y >= j) {
-                cur->unk10 = i;
+                cur->columnX = i;
                 next->x = cur->x = i;
                 next->y = cur->y = j;
             }
-            if (next->state != 7) {
-                func_8010FF78_marios_puzzle_party(next->unk08, next->x, next->y);
-                func_8010FF78_marios_puzzle_party(next->unk0C, next->x, next->y - 14.0f);
+            if (next->colorA != 7) {
+                mariosPuzzleParty_BatchSpritePosSet(next->spriteA, next->x, next->y);
+                mariosPuzzleParty_BatchSpritePosSet(next->spriteB, next->x, next->y - 14.0f);
             } else {
-                HuSprPosSet(next->unk08, 0, next->x, D_801161A8_marios_puzzle_party[board] + next->y);
+                HuSprPosSet(next->spriteA, 0, next->x, mariosPuzzleParty_BoardOffsetY[board] + next->y);
             }
-            espPosSet(cur->sprite, cur->x + 7.0f, D_801161A8_marios_puzzle_party[board] + cur->y);
-            cur->unk14 = (cur->x - D_80110080_marios_puzzle_party[board][0]) / 14.0f;
+            espPosSet(cur->sprite, cur->x + 7.0f, mariosPuzzleParty_BoardOffsetY[board] + cur->y);
+            cur->column = (cur->x - mariosPuzzleParty_BoardOrigin[board][0]) / 14.0f;
             HuPrcVSleep();
         } while (next->y != j);
-        if (D_80116158_marios_puzzle_party == 2) {
+        if (mariosPuzzleParty_Mode == 2) {
             HuAudFXPlayPlayerChecked(0x3FD, board);
         }
         espAnimFrameSet(cur->sprite, 1, 0);
         espAnimTypeSet(cur->sprite, 1);
-        sprA = cur->unk08 = next->unk08;
-        sprB = cur->unk0C = next->unk0C;
-        cur->state = next->state;
-        cur->unk20 = next->unk20;
-        cur->unk24 = 0;
-        D_80116228_marios_puzzle_party[board] = sprA;
-        process = omAddPrcObj(func_80109D24_marios_puzzle_party, 0x4001, 0x800, 0);
+        sprA = cur->spriteA = next->spriteA;
+        sprB = cur->spriteB = next->spriteB;
+        cur->colorA = next->colorA;
+        cur->colorB = next->colorB;
+        cur->moveDir = 0;
+        mariosPuzzleParty_ThwompGroup[board] = sprA;
+        process = omAddPrcObj(mariosPuzzleParty_NextPieceEnter, 0x4001, 0x800, 0);
         HuPrcChildLink(HuPrcCurrentGet(), process);
-        process->user_data = next = &D_80116308_marios_puzzle_party[board];
-        next->unk04 = board;
+        process->user_data = next = &mariosPuzzleParty_NextPiece[board];
+        next->board = board;
         HuPrcVSleep();
-        if (next->state != 7) {
+        if (next->colorA != 7) {
             HuSprAnmSet(args.group, 0, 0, 0);
             HuSprAnmModeSet(args.group, 0, 1);
             HuPrcVSleep();
@@ -1979,14 +1941,14 @@ void func_8010AD20_marios_puzzle_party(void) {
             HuSprAttrSet(args.group, 0, 0x8000);
         }
         if (GwPlayer[board].stat & 1) {
-            cpu = &D_80114DE0_marios_puzzle_party[board];
+            cpu = &mariosPuzzleParty_Com[board];
             cpu->btn = 0;
             cpu->btnDown = 0;
-            if (cur->state != 7) {
+            if (cur->colorA != 7) {
                 for (i = 1; i < 5; i++) {
                     j = 1;
                     while (TRUE) {
-                        cell = &D_801102E0_marios_puzzle_party[board][i][j];
+                        cell = &mariosPuzzleParty_Cell[board][i][j];
                         if (cell->state != 0) {
                             j++;
                         } else {
@@ -1994,15 +1956,15 @@ void func_8010AD20_marios_puzzle_party(void) {
                         }
                     }
                     cpu->height[i - 1] = j;
-                    cpu->match[0][i - 1] = func_80108A50_marios_puzzle_party(board, 1, cur->state, i, j);
-                    cpu->match[1][i - 1] = func_80108A50_marios_puzzle_party(board, 1, cur->unk20, i, cpu->height[i - 1]);
+                    cpu->match[0][i - 1] = mariosPuzzleParty_MatchCount(board, 1, cur->colorA, i, j);
+                    cpu->match[1][i - 1] = mariosPuzzleParty_MatchCount(board, 1, cur->colorB, i, cpu->height[i - 1]);
                 }
                 for (i = 0, j = 0; i < 4; i++) {
-                    j += func_80107070_marios_puzzle_party(board, i + 1);
+                    j += mariosPuzzleParty_ColumnBlockCount(board, i + 1);
                 }
-                if (D_8011615C_marios_puzzle_party - 10 < D_80116128_marios_puzzle_party[board]) {
+                if (mariosPuzzleParty_TargetScore - 10 < mariosPuzzleParty_Score[board]) {
                     m = 5;
-                } else if (D_8011615C_marios_puzzle_party - 20 < D_80116128_marios_puzzle_party[board]) {
+                } else if (mariosPuzzleParty_TargetScore - 20 < mariosPuzzleParty_Score[board]) {
                     m = 10;
                 } else {
                     m = 25;
@@ -2017,25 +1979,25 @@ void func_8010AD20_marios_puzzle_party(void) {
                         for (i = 0, m = 999, k = 0; i < 2; i++) {
                             for (j = 0; j < 4; j++) {
                                 if (cpu->match[i][j] > 0) {
-                                    k = func_80107000_marios_puzzle_party(board, j + 1);
+                                    k = mariosPuzzleParty_ColumnTop(board, j + 1);
                                     if (k < m) {
                                         m = k;
                                         cpu->swap = i;
-                                        cpu->row = j + 1;
+                                        cpu->column = j + 1;
                                     }
                                 }
                             }
                         }
                         if (m == 999) {
                             for (i = 1, j = 0, k = 0; i < 5; i++) {
-                                m = func_80107000_marios_puzzle_party(board, i);
+                                m = mariosPuzzleParty_ColumnTop(board, i);
                                 if (m > j) {
                                     j = m;
                                     k = i;
                                 }
                             }
                             cpu->swap = 0;
-                            cpu->row = k;
+                            cpu->column = k;
                         }
                         break;
                     case 1:
@@ -2043,18 +2005,18 @@ void func_8010AD20_marios_puzzle_party(void) {
                             for (j = 0; j < 4; j++) {
                                 if (cpu->match[i][j] < m) {
                                     m = cpu->match[i][j];
-                                    n = func_80107000_marios_puzzle_party(board, j + 1);
+                                    n = mariosPuzzleParty_ColumnTop(board, j + 1);
                                     cpu->swap = i;
-                                    cpu->row = j + 1;
+                                    cpu->column = j + 1;
                                     if ((n > k) & (n < 18)) {
                                         k = n;
                                     }
                                 } else if (cpu->match[i][j] == m) {
-                                    n = func_80107000_marios_puzzle_party(board, j + 1);
+                                    n = mariosPuzzleParty_ColumnTop(board, j + 1);
                                     if ((n > k) & (n < 18)) {
                                         k = n;
                                         cpu->swap = i;
-                                        cpu->row = j + 1;
+                                        cpu->column = j + 1;
                                     }
                                 }
                             }
@@ -2066,27 +2028,27 @@ void func_8010AD20_marios_puzzle_party(void) {
                                 if (cpu->match[i][j] > m) {
                                     m = cpu->match[i][j];
                                     cpu->swap = i;
-                                    cpu->row = j + 1;
+                                    cpu->column = j + 1;
                                 }
                             }
                         }
                         if (m == 0) {
                             for (i = 1, j = 0; i < 5; i++) {
-                                m = func_80107000_marios_puzzle_party(board, i);
+                                m = mariosPuzzleParty_ColumnTop(board, i);
                                 if (m > j) {
                                     j = m;
                                     k = i;
                                 }
                             }
                             cpu->swap = 0;
-                            cpu->row = k;
+                            cpu->column = k;
                         }
                         break;
                 }
             } else {
                 for (i = 0; i < 3; i++) {
-                    cpu->match[0][i] = func_80107108_marios_puzzle_party(board, i + 1);
-                    cpu->match[0][i] += func_80107108_marios_puzzle_party(board, i + 2);
+                    cpu->match[0][i] = mariosPuzzleParty_ColumnFullBlockCount(board, i + 1);
+                    cpu->match[0][i] += mariosPuzzleParty_ColumnFullBlockCount(board, i + 2);
                 }
                 for (i = 0, j = -1, m = 0; i < 3; i++) {
                     if (cpu->match[0][i] > m) {
@@ -2094,7 +2056,7 @@ void func_8010AD20_marios_puzzle_party(void) {
                         j = i;
                     }
                 }
-                cpu->row = (j != -1) ? j + 2 : rand8() % 3 + 2;
+                cpu->column = (j != -1) ? j + 2 : rand8() % 3 + 2;
             }
             switch (GwPlayer[board].cpu_difficulty) {
                 case 0:
@@ -2115,31 +2077,31 @@ void func_8010AD20_marios_puzzle_party(void) {
                     break;
             }
             if (i == 0) {
-                cpu->row += rand8() % 3 - 1;
+                cpu->column += rand8() % 3 - 1;
             }
         }
-        cur->unk28 = 0;
+        cur->fastDrop = 0;
         landed = 0;
-        if (cur->state != 7) {
+        if (cur->colorA != 7) {
             while (TRUE) {
-                cur->unk14 = (cur->x - D_80110080_marios_puzzle_party[board][0]) / 14.0f;
-                cur->unk18 = (D_80110080_marios_puzzle_party[board][1] - cur->y) / 7.0f;
+                cur->column = (cur->x - mariosPuzzleParty_BoardOrigin[board][0]) / 14.0f;
+                cur->height = (mariosPuzzleParty_BoardOrigin[board][1] - cur->y) / 7.0f;
                 if (GwPlayer[board].stat & 1) {
                     cpu->btn = 0;
                     cpu->btnDown = 0;
-                    if (cur->unk14 > cpu->row) {
+                    if (cur->column > cpu->column) {
                         cpu->btn |= 0x200;
                     }
-                    if (cur->unk14 < cpu->row) {
+                    if (cur->column < cpu->column) {
                         cpu->btn |= 0x100;
                     }
                     if (cpu->swap != 0) {
                         cpu->swap = 0;
                         cpu->btnDown |= 0x8000;
                     }
-                    n = func_80107000_marios_puzzle_party(board, cpu->row);
+                    n = mariosPuzzleParty_ColumnTop(board, cpu->column);
                     if (cpu->wait-- <= 0) {
-                        if ((cur->unk14 == cpu->row && cpu->btnDown == 0) || cur->unk18 < n) {
+                        if ((cur->column == cpu->column && cpu->btnDown == 0) || cur->height < n) {
                             cpu->btnDown |= 0x2000;
                         }
                         switch (GwPlayer[board].cpu_difficulty) {
@@ -2157,88 +2119,88 @@ void func_8010AD20_marios_puzzle_party(void) {
                     }
                 }
                 for (i = speed, j = 0; i >= 8; i -= 7) {
-                    j |= func_80106C98_marios_puzzle_party(board, cur, 7);
+                    j |= mariosPuzzleParty_PieceFall(board, cur, 7);
                 }
-                j |= func_80106C98_marios_puzzle_party(board, cur, i);
+                j |= mariosPuzzleParty_PieceFall(board, cur, i);
                 if (j != 0) {
-                    col = (D_80110080_marios_puzzle_party[board][1] - cur->y) / 7.0f;
-                    cur->y = D_80110080_marios_puzzle_party[board][1] - col * 7;
-                    if (cur->unk24 == 0) {
-                        func_8010FF78_marios_puzzle_party(sprA, cur->x, cur->y);
-                        func_8010FF78_marios_puzzle_party(sprB, cur->x, cur->y - 14.0f);
+                    col = (mariosPuzzleParty_BoardOrigin[board][1] - cur->y) / 7.0f;
+                    cur->y = mariosPuzzleParty_BoardOrigin[board][1] - col * 7;
+                    if (cur->moveDir == 0) {
+                        mariosPuzzleParty_BatchSpritePosSet(sprA, cur->x, cur->y);
+                        mariosPuzzleParty_BatchSpritePosSet(sprB, cur->x, cur->y - 14.0f);
                         if (landed++ >= 6 || speed != 2) {
-                            func_801088F4_marios_puzzle_party(board, (MpDropPair *)cur);
+                            mariosPuzzleParty_PieceLand(board, (MariosPuzzlePartyPieceView *)cur);
                             break;
                         }
                     }
                 }
-                if ((cur->unk24 == 0) & (speed != 7) && cur->unk28 == 0) {
-                    if (func_80105E88_marios_puzzle_party(board) & 0x200) {
-                        if (func_80106ACC_marios_puzzle_party(board, (MpDropPair *)cur, -1) == 0) {
-                            cur->unk24 = -1;
+                if ((cur->moveDir == 0) & (speed != 7) && cur->fastDrop == 0) {
+                    if (mariosPuzzleParty_PadHeld(board) & 0x200) {
+                        if (mariosPuzzleParty_PieceSideCheck(board, (MariosPuzzlePartyPieceView *)cur, -1) == 0) {
+                            cur->moveDir = -1;
                         }
                     }
-                    if (func_80105E88_marios_puzzle_party(board) & 0x100) {
-                        if (func_80106ACC_marios_puzzle_party(board, (MpDropPair *)cur, 1) == 0) {
-                            cur->unk24 = 1;
+                    if (mariosPuzzleParty_PadHeld(board) & 0x100) {
+                        if (mariosPuzzleParty_PieceSideCheck(board, (MariosPuzzlePartyPieceView *)cur, 1) == 0) {
+                            cur->moveDir = 1;
                         }
                     }
                 }
-                if (cur->unk24 > 0) {
+                if (cur->moveDir > 0) {
                     cur->x += 5.0f;
-                    if (cur->x > cur->unk10 + 14) {
-                        cur->unk10 += 14;
-                        cur->x = cur->unk10;
-                        cur->unk24 = 0;
+                    if (cur->x > cur->columnX + 14) {
+                        cur->columnX += 14;
+                        cur->x = cur->columnX;
+                        cur->moveDir = 0;
                     }
                 }
-                if (cur->unk24 < 0) {
+                if (cur->moveDir < 0) {
                     cur->x -= 5.0f;
-                    if (cur->x < cur->unk10 - 14) {
-                        cur->unk10 -= 14;
-                        cur->x = cur->unk10;
-                        cur->unk24 = 0;
+                    if (cur->x < cur->columnX - 14) {
+                        cur->columnX -= 14;
+                        cur->x = cur->columnX;
+                        cur->moveDir = 0;
                     }
                 }
-                if (cur->unk28 == 0) {
-                    speed = (func_80105E88_marios_puzzle_party(board) & 0x400) ? 7 : 2;
+                if (cur->fastDrop == 0) {
+                    speed = (mariosPuzzleParty_PadHeld(board) & 0x400) ? 7 : 2;
                 }
-                if (func_80105FCC_marios_puzzle_party(board, 0x2000)) {
+                if (mariosPuzzleParty_PadPressed(board, 0x2000)) {
                     landed = 5;
-                    cur->unk28 = 1;
+                    cur->fastDrop = 1;
                     speed = 14;
                 }
-                if (func_80105FCC_marios_puzzle_party(board, 0x8000) && cur->unk28 == 0) {
-                    i = cur->state;
-                    cur->state = cur->unk20;
-                    cur->unk20 = i;
+                if (mariosPuzzleParty_PadPressed(board, 0x8000) && cur->fastDrop == 0) {
+                    i = cur->colorA;
+                    cur->colorA = cur->colorB;
+                    cur->colorB = i;
                     i = sprA;
-                    cur->unk08 = sprA = sprB;
-                    cur->unk0C = sprB = i;
+                    cur->spriteA = sprA = sprB;
+                    cur->spriteB = sprB = i;
                 }
-                espPosSet(cur->sprite, cur->x + 7.0f, D_801161A8_marios_puzzle_party[board] + cur->y);
-                func_8010FF78_marios_puzzle_party(sprA, cur->x, cur->y);
-                func_8010FF78_marios_puzzle_party(sprB, cur->x, cur->y - 14.0f);
+                espPosSet(cur->sprite, cur->x + 7.0f, mariosPuzzleParty_BoardOffsetY[board] + cur->y);
+                mariosPuzzleParty_BatchSpritePosSet(sprA, cur->x, cur->y);
+                mariosPuzzleParty_BatchSpritePosSet(sprB, cur->x, cur->y - 14.0f);
                 HuPrcVSleep();
             }
         } else {
             locked = 0;
-            D_80116228_marios_puzzle_party[board] = sprA;
-            D_801160F0_marios_puzzle_party[board] = 1;
+            mariosPuzzleParty_ThwompGroup[board] = sprA;
+            mariosPuzzleParty_ThwompFalling[board] = 1;
             while (TRUE) {
                 if (GwPlayer[board].stat & 1) {
                     cpu->btn = 0;
                     cpu->btnDown = 0;
-                    cur->unk14 = (cur->x - D_80110080_marios_puzzle_party[board][0]) / 14.0f;
-                    if (cur->unk14 > cpu->row) {
+                    cur->column = (cur->x - mariosPuzzleParty_BoardOrigin[board][0]) / 14.0f;
+                    if (cur->column > cpu->column) {
                         cpu->btn |= 0x200;
                     }
-                    if (cur->unk14 < cpu->row) {
+                    if (cur->column < cpu->column) {
                         cpu->btn |= 0x100;
                     }
-                    func_80107000_marios_puzzle_party(board, cpu->row);
+                    mariosPuzzleParty_ColumnTop(board, cpu->column);
                     if (cpu->wait-- <= 0) {
-                        if (cur->unk14 == cpu->row) {
+                        if (cur->column == cpu->column) {
                             cpu->btnDown |= 0x2000;
                         }
                         switch (GwPlayer[board].cpu_difficulty) {
@@ -2255,84 +2217,85 @@ void func_8010AD20_marios_puzzle_party(void) {
                         }
                     }
                 }
-                if ((cur->unk24 == 0) & (speed != 7) && locked == 0 && cur->unk28 == 0) {
-                    if (func_80105E88_marios_puzzle_party(board) & 0x200) {
-                        if (func_80106BB0_marios_puzzle_party(board, (MpDropPair *)cur, -1) == 0) {
-                            cur->unk24 = -1;
+                if ((cur->moveDir == 0) & (speed != 7) && locked == 0 && cur->fastDrop == 0) {
+                    if (mariosPuzzleParty_PadHeld(board) & 0x200) {
+                        if (mariosPuzzleParty_ThwompSideCheck(board, (MariosPuzzlePartyPieceView *)cur, -1) == 0) {
+                            cur->moveDir = -1;
                         }
                     }
-                    if (func_80105E88_marios_puzzle_party(board) & 0x100) {
-                        if (func_80106BB0_marios_puzzle_party(board, (MpDropPair *)cur, 1) == 0) {
-                            cur->unk24 = 1;
+                    if (mariosPuzzleParty_PadHeld(board) & 0x100) {
+                        if (mariosPuzzleParty_ThwompSideCheck(board, (MariosPuzzlePartyPieceView *)cur, 1) == 0) {
+                            cur->moveDir = 1;
                         }
                     }
                 }
-                if (cur->unk24 > 0) {
+                if (cur->moveDir > 0) {
                     cur->x += 5.0f;
-                    if (cur->x > cur->unk10 + 14) {
-                        cur->unk10 += 14;
-                        cur->x = cur->unk10;
-                        cur->unk24 = 0;
+                    if (cur->x > cur->columnX + 14) {
+                        cur->columnX += 14;
+                        cur->x = cur->columnX;
+                        cur->moveDir = 0;
                     }
                 }
-                if (cur->unk24 < 0) {
+                if (cur->moveDir < 0) {
                     cur->x -= 5.0f;
-                    if (cur->x < cur->unk10 - 14) {
-                        cur->unk10 -= 14;
-                        cur->x = cur->unk10;
-                        cur->unk24 = 0;
+                    if (cur->x < cur->columnX - 14) {
+                        cur->columnX -= 14;
+                        cur->x = cur->columnX;
+                        cur->moveDir = 0;
                     }
                 }
                 for (i = speed, j = 0; i >= 8; i -= 7) {
-                    j |= func_80106E40_marios_puzzle_party(board, (MpDropPair *)cur, 7);
+                    j |= mariosPuzzleParty_ThwompFall(board, (MariosPuzzlePartyPieceView *)cur, 7);
                 }
-                j |= func_80106E40_marios_puzzle_party(board, (MpDropPair *)cur, i);
+                j |= mariosPuzzleParty_ThwompFall(board, (MariosPuzzlePartyPieceView *)cur, i);
                 if (j != 0) {
-                    col = (D_80110080_marios_puzzle_party[board][1] - cur->y) / 7.0f;
-                    cur->y = D_80110080_marios_puzzle_party[board][1] - col * 7;
-                    if (cur->unk24 == 0) {
+                    col = (mariosPuzzleParty_BoardOrigin[board][1] - cur->y) / 7.0f;
+                    cur->y = mariosPuzzleParty_BoardOrigin[board][1] - col * 7;
+                    if (cur->moveDir == 0) {
                         if (landed++ >= 6 || speed != 2) {
-                            if (func_8010961C_marios_puzzle_party(board, cur->x, sprA, (s32)cur, D_801160F0_marios_puzzle_party[board]) == 0) {
-                                D_80116228_marios_puzzle_party[board] = -1;
+                            if (mariosPuzzleParty_ThwompSquash(board, cur->x, sprA, (s32)cur, mariosPuzzleParty_ThwompFalling[board]) == 0) {
+                                mariosPuzzleParty_ThwompGroup[board] = -1;
                                 HuSprGrpKill(sprA);
                                 break;
                             }
                             locked = 1;
-                            D_801160F0_marios_puzzle_party[board] = 0;
+                            mariosPuzzleParty_ThwompFalling[board] = 0;
                             speed = 7;
                         }
                     }
                 }
-                if (cur->unk28 == 0) {
-                    speed = (func_80105E88_marios_puzzle_party(board) & 0x400) ? 7 : 2;
+                if (cur->fastDrop == 0) {
+                    speed = (mariosPuzzleParty_PadHeld(board) & 0x400) ? 7 : 2;
                 }
-                if ((func_80105E88_marios_puzzle_party(board) & 0x2000) || locked != 0) {
+                if ((mariosPuzzleParty_PadHeld(board) & 0x2000) || locked != 0) {
                     landed = 5;
-                    cur->unk28 = 1;
+                    cur->fastDrop = 1;
                     speed = 14;
                 }
-                espPosSet(cur->sprite, cur->x + 7.0f, cur->y + 7.0f + D_801161A8_marios_puzzle_party[board]);
-                HuSprPosSet(sprA, 0, cur->x, D_801161A8_marios_puzzle_party[board] + cur->y);
+                espPosSet(cur->sprite, cur->x + 7.0f, cur->y + 7.0f + mariosPuzzleParty_BoardOffsetY[board]);
+                HuSprPosSet(sprA, 0, cur->x, mariosPuzzleParty_BoardOffsetY[board] + cur->y);
                 HuPrcVSleep();
             }
         }
         HuPrcVSleep();
     }
-    D_80116168_marios_puzzle_party[board] = 1;
+    mariosPuzzleParty_Out[board] = 1;
     omDelPrcObj(NULL);
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_8010CF4C_marios_puzzle_party(void) {
+// Slide in the picture of a player who is out.
+void mariosPuzzleParty_OutSlide(void) {
     s32 i = (s32)HuPrcCurrentGet()->user_data;
     f32 speed = 0.0f;
 
-    D_801161C8_marios_puzzle_party[i] = 0;
-    while (D_801161C8_marios_puzzle_party[i] < 300) {
+    mariosPuzzleParty_SlideOffset[i] = 0;
+    while (mariosPuzzleParty_SlideOffset[i] < 300) {
         speed += 0.5f;
-        D_801161C8_marios_puzzle_party[i] += speed;
+        mariosPuzzleParty_SlideOffset[i] += speed;
         HuPrcVSleep();
     }
     while (TRUE) {
@@ -2340,8 +2303,9 @@ void func_8010CF4C_marios_puzzle_party(void) {
     }
 }
 
-void func_8010CFF8_marios_puzzle_party(omObjData *obj) {
-    MpEffect *effect = &D_80114EF0_marios_puzzle_party[obj->work[0]];
+// Move one piece of a broken block.
+void mariosPuzzleParty_BreakEffectUpdate(omObjData *obj) {
+    MariosPuzzlePartyBreakEffect *effect = &mariosPuzzleParty_BreakEffect[obj->work[0]];
 
     switch (obj->work[1]) {
         case 0:
@@ -2368,13 +2332,13 @@ void func_8010CFF8_marios_puzzle_party(omObjData *obj) {
             effect->velY += 1.0f;
             effect->y += effect->velY;
             effect->x += effect->velX;
-            func_8010FF78_marios_puzzle_party(effect->sprite, effect->x, effect->y);
+            mariosPuzzleParty_BatchSpritePosSet(effect->sprite, effect->x, effect->y);
             if (effect->y > 250.0f) {
                 obj->work[1] = 2;
             }
             break;
         case 2:
-            func_80110000_marios_puzzle_party(effect->sprite);
+            mariosPuzzleParty_BatchSpriteRemove(effect->sprite);
             effect->used = 0;
             obj->work[1] = 100;
             omDelObj(obj);
@@ -2382,9 +2346,10 @@ void func_8010CFF8_marios_puzzle_party(omObjData *obj) {
     }
 }
 
-void func_8010D290_marios_puzzle_party(s32 board, s32 row, s32 col) {
+// Throw the four pieces of a broken block.
+void mariosPuzzleParty_BreakEffectSpawn(s32 board, s32 row, s32 col) {
     s32 slots[4];
-    MpEffect *effect;
+    MariosPuzzlePartyBreakEffect *effect;
     omObjData *obj;
     s32 count;
     s32 i;
@@ -2393,7 +2358,7 @@ void func_8010D290_marios_puzzle_party(s32 board, s32 row, s32 col) {
     s32 dx;
     s32 dy;
 
-    for (effect = D_80114EF0_marios_puzzle_party, count = 0, i = 0; i < 160; i++, effect++) {
+    for (effect = mariosPuzzleParty_BreakEffect, count = 0, i = 0; i < 160; i++, effect++) {
         if (effect->used == 0) {
             slots[count] = i;
             count++;
@@ -2403,17 +2368,17 @@ void func_8010D290_marios_puzzle_party(s32 board, s32 row, s32 col) {
         }
     }
     if (i < 160) {
-        x = D_80110080_marios_puzzle_party[board][0] + row * 14;
-        y = D_80110080_marios_puzzle_party[board][1] - col * 7;
+        x = mariosPuzzleParty_BoardOrigin[board][0] + row * 14;
+        y = mariosPuzzleParty_BoardOrigin[board][1] - col * 7;
         for (i = 0, dx = 0; dx < 8; dx += 7) {
             for (dy = 0; dy >= -7; dy -= 7, i++) {
-                effect = &D_80114EF0_marios_puzzle_party[slots[i]];
+                effect = &mariosPuzzleParty_BreakEffect[slots[i]];
                 effect->used = 1;
                 effect->x = x + dx;
                 effect->y = y + dy;
                 effect->scale = 1.0f;
-                effect->sprite = func_8010FEDC_marios_puzzle_party(0x1C, effect->x, effect->y);
-                obj = omAddObj(100, 0, 0, -1, func_8010CFF8_marios_puzzle_party);
+                effect->sprite = mariosPuzzleParty_BatchSpriteAdd(0x1C, effect->x, effect->y);
+                obj = omAddObj(100, 0, 0, -1, mariosPuzzleParty_BreakEffectUpdate);
                 obj->work[0] = slots[i];
                 obj->work[1] = 0;
                 obj->work[2] = i;
@@ -2422,11 +2387,12 @@ void func_8010D290_marios_puzzle_party(s32 board, s32 row, s32 col) {
     }
 }
 
-void func_8010D46C_marios_puzzle_party(void) {
+// Free the data of a twinkle process.
+void mariosPuzzleParty_SparkDestructor(void) {
     HuMemDelayedFree(HuPrcCurrentGet()->user_data);
 }
 
-typedef struct MpSparkWork {
+typedef struct MariosPuzzlePartySpark {
     /* 0x00 */ s32 group;
     /* 0x04 */ s32 spread;
     /* 0x08 */ s32 dir;
@@ -2436,20 +2402,21 @@ typedef struct MpSparkWork {
     /* 0x18 */ f32 velX;
     /* 0x1C */ f32 velY;
     /* 0x20 */ f32 scale;
-} MpSparkWork;
-extern s16 D_8011608E_marios_puzzle_party;
+} MariosPuzzlePartySpark;
+extern s16 mariosPuzzleParty_SparkSpriteLo;
 
-void func_8010D490_marios_puzzle_party(void) {
-    MpSparkWork *work = HuPrcCurrentGet()->user_data;
+// Show a repeating background twinkle.
+void mariosPuzzleParty_SparkMain(void) {
+    MariosPuzzlePartySpark *work = HuPrcCurrentGet()->user_data;
     f32 baseX;
     f32 baseY;
     f32 velX;
     f32 velY;
     f32 scale;
 
-    omPrcSetDestructor(HuPrcCurrentGet(), func_8010D46C_marios_puzzle_party);
+    omPrcSetDestructor(HuPrcCurrentGet(), mariosPuzzleParty_SparkDestructor);
     work->group = HuSprGrpCreate(1, 5);
-    HuSprResSet(work->group, 0, D_8011608E_marios_puzzle_party, 0);
+    HuSprResSet(work->group, 0, mariosPuzzleParty_SparkSpriteLo, 0);
     HuSprAttrReset(work->group, 0, 0xFFFF);
     HuSprAttrSet(work->group, 0, 0xC008);
     HuSprPriSet(work->group, 0, 0x1000);
@@ -2520,7 +2487,8 @@ void func_8010D490_marios_puzzle_party(void) {
     }
 }
 
-void func_8010D8E8_marios_puzzle_party(void) {
+// Shake a well after a Thwomp lands.
+void mariosPuzzleParty_BoardShake(void) {
     s32 index = HuPrcCurrentGet()->user_data;
     f32 angle = 0.0f;
 
@@ -2529,40 +2497,41 @@ void func_8010D8E8_marios_puzzle_party(void) {
         if (angle > 1080.0f) {
             break;
         }
-        D_801161B8_marios_puzzle_party[index] = 2.0f * sindf(angle);
+        mariosPuzzleParty_ShakeOffsetY[index] = 2.0f * sindf(angle);
         HuPrcVSleep();
     }
-    D_801161B8_marios_puzzle_party[index] = 0;
+    mariosPuzzleParty_ShakeOffsetY[index] = 0;
     omDelPrcObj(NULL);
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_8010D9AC_marios_puzzle_party(void) {
-    MpNextPiece *next;
-    MpNextPiece *held;
+// Hide sprites while the game is paused.
+void mariosPuzzleParty_PauseWatch(void) {
+    MariosPuzzlePartyPiece *next;
+    MariosPuzzlePartyPiece *held;
     s32 i;
 
     while (TRUE) {
         for (i = 0; i < 4; i++) {
-            next = &D_80116238_marios_puzzle_party[i];
-            if (next->state == 7 && D_80116228_marios_puzzle_party[i] != -1) {
-                if (omPauseChk() + D_800D6A90_main != 0 || D_80116178_marios_puzzle_party[i] != 0) {
-                    HuSprAttrSet(D_80116228_marios_puzzle_party[i], 0, 0x8000);
+            next = &mariosPuzzleParty_CurrentPiece[i];
+            if (next->colorA == 7 && mariosPuzzleParty_ThwompGroup[i] != -1) {
+                if (omPauseChk() + D_800D6A90_main != 0 || mariosPuzzleParty_Stopped[i] != 0) {
+                    HuSprAttrSet(mariosPuzzleParty_ThwompGroup[i], 0, 0x8000);
                 } else {
-                    HuSprAttrReset(D_80116228_marios_puzzle_party[i], 0, 0x8000);
+                    HuSprAttrReset(mariosPuzzleParty_ThwompGroup[i], 0, 0x8000);
                 }
             }
-            held = &D_80116308_marios_puzzle_party[i];
-            if (held->state == 7) {
-                if (omPauseChk() + D_800D6A90_main != 0 || D_80116178_marios_puzzle_party[i] != 0) {
-                    HuSprAttrSet(held->unk08, 0, 0x8000);
+            held = &mariosPuzzleParty_NextPiece[i];
+            if (held->colorA == 7) {
+                if (omPauseChk() + D_800D6A90_main != 0 || mariosPuzzleParty_Stopped[i] != 0) {
+                    HuSprAttrSet(held->spriteA, 0, 0x8000);
                 } else {
-                    HuSprAttrReset(held->unk08, 0, 0x8000);
+                    HuSprAttrReset(held->spriteA, 0, 0x8000);
                 }
             }
-            if (omPauseChk() + D_800D6A90_main != 0 || D_80116178_marios_puzzle_party[i] != 0) {
+            if (omPauseChk() + D_800D6A90_main != 0 || mariosPuzzleParty_Stopped[i] != 0) {
                 espDispOff(next->sprite);
             } else {
                 espDispOn(next->sprite);
@@ -2572,26 +2541,27 @@ void func_8010D9AC_marios_puzzle_party(void) {
     }
 }
 
-typedef struct PuzzleSwayWork {
+typedef struct MariosPuzzlePartySway {
     /* 0x00 */ s32 done[4];
     /* 0x10 */ f32 angle[4];
-    /* 0x20 */ f32 ofs[4];
-} PuzzleSwayWork; // sizeof 0x30
-extern s32 D_801161D8_marios_puzzle_party[];
-extern s32 D_801161E8_marios_puzzle_party[];
-extern s32 D_801161F8_marios_puzzle_party[];
-extern s32 D_80116208_marios_puzzle_party[];
-extern s32 D_80116218_marios_puzzle_party[];
-void func_8011006C_marios_puzzle_party(s32, s32);
+    /* 0x20 */ f32 offset[4];
+} MariosPuzzlePartySway; // sizeof 0x30
+extern s32 mariosPuzzleParty_ThrowerGroup[];
+extern s32 mariosPuzzleParty_BackGroup[];
+extern s32 mariosPuzzleParty_FrameGroup[];
+extern s32 mariosPuzzleParty_ShadeGroup[];
+extern s32 mariosPuzzleParty_FaceGroup[];
+void mariosPuzzleParty_BatchOffsetSet(s32, s32);
 
-void func_8010DB98_marios_puzzle_party(void) {
-    PuzzleSwayWork work;
-    MpNextPiece *next;
-    MpNextPiece *held;
+// Sway the wells and place their sprites.
+void mariosPuzzleParty_BoardSway(void) {
+    MariosPuzzlePartySway work;
+    MariosPuzzlePartyPiece *next;
+    MariosPuzzlePartyPiece *held;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        work.ofs[i] = 0.0f;
+        work.offset[i] = 0.0f;
         work.angle[i] = 0.0f;
         work.done[i] = 0;
     }
@@ -2599,45 +2569,45 @@ void func_8010DB98_marios_puzzle_party(void) {
         for (i = 0; i < 4; i++) {
             if (work.done[i] == 0 && MgFlowStateGet() != 0) {
                 work.angle[i] += 8.0f;
-                work.ofs[i] = sindf(i * 45.0f + work.angle[i]) * 3.0f;
+                work.offset[i] = sindf(i * 45.0f + work.angle[i]) * 3.0f;
                 if (work.angle[i] > 360.0f) {
                     work.angle[i] -= 360.0f;
                 }
-                if ((work.angle[i] > 360.0f || work.angle[i] > 180.0f) && D_80116168_marios_puzzle_party[i] != 0) {
+                if ((work.angle[i] > 360.0f || work.angle[i] > 180.0f) && mariosPuzzleParty_Out[i] != 0) {
                     work.done[i] = 1;
-                    work.ofs[i] = 0.0f;
+                    work.offset[i] = 0.0f;
                 }
             }
-            D_801161A8_marios_puzzle_party[i] = (s32)work.ofs[i] + D_801161B8_marios_puzzle_party[i] + D_801161C8_marios_puzzle_party[i];
-            func_8011006C_marios_puzzle_party(i, D_801161A8_marios_puzzle_party[i]);
+            mariosPuzzleParty_BoardOffsetY[i] = (s32)work.offset[i] + mariosPuzzleParty_ShakeOffsetY[i] + mariosPuzzleParty_SlideOffset[i];
+            mariosPuzzleParty_BatchOffsetSet(i, mariosPuzzleParty_BoardOffsetY[i]);
             if (work.done[i] == 0) {
-                HuSprPosSet(D_801161D8_marios_puzzle_party[i], 0, D_80110080_marios_puzzle_party[i][0] + 42, D_801161A8_marios_puzzle_party[i] + D_80110080_marios_puzzle_party[i][1] - 181);
+                HuSprPosSet(mariosPuzzleParty_ThrowerGroup[i], 0, mariosPuzzleParty_BoardOrigin[i][0] + 42, mariosPuzzleParty_BoardOffsetY[i] + mariosPuzzleParty_BoardOrigin[i][1] - 181);
             }
-            HuSprPosSet(D_801161E8_marios_puzzle_party[i], 0, D_80110080_marios_puzzle_party[i][0] + 42, D_801161A8_marios_puzzle_party[i] + D_80110080_marios_puzzle_party[i][1] - 160);
-            HuSprPosSet(D_801161F8_marios_puzzle_party[i], 0, D_80110080_marios_puzzle_party[i][0] + 42, D_801161A8_marios_puzzle_party[i] + D_80110080_marios_puzzle_party[i][1] - 76);
-            HuSprPosSet(D_80116208_marios_puzzle_party[i], 0, D_80110080_marios_puzzle_party[i][0] + 42, D_801161A8_marios_puzzle_party[i] + D_80110080_marios_puzzle_party[i][1] - 76);
-            HuSprPosSet(D_80116218_marios_puzzle_party[i], 0, D_80110080_marios_puzzle_party[i][0] + 42, D_801161A8_marios_puzzle_party[i] + D_80110080_marios_puzzle_party[i][1] - 104);
-            next = &D_80116238_marios_puzzle_party[i];
-            if (next->state != 7) {
-                espPosSet(next->sprite, next->x + 7.0f, D_801161A8_marios_puzzle_party[i] + next->y);
+            HuSprPosSet(mariosPuzzleParty_BackGroup[i], 0, mariosPuzzleParty_BoardOrigin[i][0] + 42, mariosPuzzleParty_BoardOffsetY[i] + mariosPuzzleParty_BoardOrigin[i][1] - 160);
+            HuSprPosSet(mariosPuzzleParty_FrameGroup[i], 0, mariosPuzzleParty_BoardOrigin[i][0] + 42, mariosPuzzleParty_BoardOffsetY[i] + mariosPuzzleParty_BoardOrigin[i][1] - 76);
+            HuSprPosSet(mariosPuzzleParty_ShadeGroup[i], 0, mariosPuzzleParty_BoardOrigin[i][0] + 42, mariosPuzzleParty_BoardOffsetY[i] + mariosPuzzleParty_BoardOrigin[i][1] - 76);
+            HuSprPosSet(mariosPuzzleParty_FaceGroup[i], 0, mariosPuzzleParty_BoardOrigin[i][0] + 42, mariosPuzzleParty_BoardOffsetY[i] + mariosPuzzleParty_BoardOrigin[i][1] - 104);
+            next = &mariosPuzzleParty_CurrentPiece[i];
+            if (next->colorA != 7) {
+                espPosSet(next->sprite, next->x + 7.0f, mariosPuzzleParty_BoardOffsetY[i] + next->y);
             } else {
-                if (D_80116228_marios_puzzle_party[i] != -1) {
-                    HuSprPosSet(next->unk08, 0, next->x, D_801161A8_marios_puzzle_party[i] + next->y);
+                if (mariosPuzzleParty_ThwompGroup[i] != -1) {
+                    HuSprPosSet(next->spriteA, 0, next->x, mariosPuzzleParty_BoardOffsetY[i] + next->y);
                     if (omPauseChk() + D_800D6A90_main != 0) {
-                        HuSprAttrSet(next->unk08, 0, 0x8000);
+                        HuSprAttrSet(next->spriteA, 0, 0x8000);
                     } else {
-                        HuSprAttrReset(next->unk08, 0, 0x8000);
+                        HuSprAttrReset(next->spriteA, 0, 0x8000);
                     }
                 }
-                espPosSet(next->sprite, next->x + 7.0f, next->y + 7.0f + D_801161A8_marios_puzzle_party[i]);
+                espPosSet(next->sprite, next->x + 7.0f, next->y + 7.0f + mariosPuzzleParty_BoardOffsetY[i]);
             }
-            held = &D_80116308_marios_puzzle_party[i];
-            if (held->state == 7) {
-                HuSprPosSet(held->unk08, 0, held->x, D_801161A8_marios_puzzle_party[i] + held->y);
+            held = &mariosPuzzleParty_NextPiece[i];
+            if (held->colorA == 7) {
+                HuSprPosSet(held->spriteA, 0, held->x, mariosPuzzleParty_BoardOffsetY[i] + held->y);
                 if (omPauseChk() + D_800D6A90_main != 0) {
-                    HuSprAttrSet(held->unk08, 0, 0x8000);
+                    HuSprAttrSet(held->spriteA, 0, 0x8000);
                 } else {
-                    HuSprAttrReset(held->unk08, 0, 0x8000);
+                    HuSprAttrReset(held->spriteA, 0, 0x8000);
                 }
             }
         }
@@ -2647,7 +2617,8 @@ void func_8010DB98_marios_puzzle_party(void) {
 
 u16 GWMgRecordGet(s16);
 
-void func_8010E12C_marios_puzzle_party(void) {
+// Show the record and replace it when beaten.
+void mariosPuzzleParty_RecordDisplay(void) {
     s32 group = HuSprGrpCreate(6, 5);
     s32 record;
     s32 started;
@@ -2661,14 +2632,14 @@ void func_8010E12C_marios_puzzle_party(void) {
     s32 width;
     s32 unused[8];
 
-    HuSprResSet(group, 0, D_801160A0_marios_puzzle_party, 0);
+    HuSprResSet(group, 0, mariosPuzzleParty_RecordDigitSprite, 0);
     HuSprAttrReset(group, 0, 0xFFFF);
     HuSprAttrSet(group, 0, 0x8000);
     HuSprParentSet(group, 0, -1);
     HuSprPriSet(group, 0, 0x100);
     record = GWMgRecordGet(8);
     for (i = 1, num = 1000, started = FALSE; i < 5; i++, num /= 10) {
-        HuSprResSet(group, i, D_801160A0_marios_puzzle_party, digit = record / num - record / num / 10 * 10);
+        HuSprResSet(group, i, mariosPuzzleParty_RecordDigitSprite, digit = record / num - record / num / 10 * 10);
         HuSprAnmModeSet(group, i, 1);
         HuSprAttrReset(group, i, 0xFFFF);
         HuSprAttrSet(group, i, 8);
@@ -2694,19 +2665,19 @@ void func_8010E12C_marios_puzzle_party(void) {
     }
     HuSprPosSet(group, 5, 65 - ofs + (num >> 1), 0);
     HuSprPosSet(group, 0, 90 - (num >> 1), 30);
-    HuSprResSet(group, 5, D_801160A4_marios_puzzle_party, 0);
+    HuSprResSet(group, 5, mariosPuzzleParty_RecordLabelSprite, 0);
     HuSprAnmModeSet(group, 5, 0);
     HuSprAttrReset(group, 5, 0xFFFF);
     HuSprAttrSet(group, 5, 8);
     HuSprPriSet(group, 5, 0x100);
     HuSprParentSet(group, 5, 0);
-    while (D_80110140_marios_puzzle_party[0] != 4) {
+    while (mariosPuzzleParty_FlowData[0] != 4) {
         HuPrcVSleep();
     }
-    if (D_801160E4_marios_puzzle_party != -1 && record < D_80116128_marios_puzzle_party[0]) {
-        record = D_80116128_marios_puzzle_party[0];
+    if (mariosPuzzleParty_Winner != -1 && record < mariosPuzzleParty_Score[0]) {
+        record = mariosPuzzleParty_Score[0];
         for (i = 1, num = 1000, started = FALSE; i < 5; i++, num /= 10) {
-            HuSprResSet(group, i, D_801160A0_marios_puzzle_party, newDigit = record / num - record / num / 10 * 10);
+            HuSprResSet(group, i, mariosPuzzleParty_RecordDigitSprite, newDigit = record / num - record / num / 10 * 10);
             HuSprAnmModeSet(group, i, 1);
             HuSprAttrReset(group, i, 0xFFFF);
             HuSprAttrSet(group, i, 8);
@@ -2749,7 +2720,8 @@ void func_8010E12C_marios_puzzle_party(void) {
     }
 }
 
-void func_8010E868_marios_puzzle_party(s32 group, s32 time) {
+// Show a time on the digit sprites.
+void mariosPuzzleParty_TimeDigitsSet(s32 group, s32 time) {
     s32 minutes;
     s32 tensSec;
     s32 seconds;
@@ -2777,21 +2749,22 @@ void func_8010E868_marios_puzzle_party(s32 group, s32 time) {
     HuSprAnmModeSet(group, 7, 1);
 }
 
-void func_8010EAA0_marios_puzzle_party(void) {
+// Run the time limit of the one player game.
+void mariosPuzzleParty_TimerMain(void) {
     s32 group = HuSprGrpCreate(8, 5);
     s32 i;
     s32 x;
 
-    HuSprResSet(group, 0, D_801160A8_marios_puzzle_party, 0);
+    HuSprResSet(group, 0, mariosPuzzleParty_TimeDigitSprite, 0);
     HuSprAttrReset(group, 0, 0xFFFF);
     HuSprAttrSet(group, 0, 0x8000);
     HuSprParentSet(group, 0, -1);
     HuSprPriSet(group, 0, 0x100);
     HuSprPosSet(group, 0, 215, 30);
-    D_80116160_marios_puzzle_party = 5400;
+    mariosPuzzleParty_TimeLeft = 5400;
     for (i = 1, x = 0; i < 8; i++) {
         HuSprAnmModeSet(group, i, 1);
-        HuSprResSet(group, i, D_801160A8_marios_puzzle_party, 0);
+        HuSprResSet(group, i, mariosPuzzleParty_TimeDigitSprite, 0);
         HuSprAttrReset(group, i, 0xFFFF);
         HuSprAttrSet(group, i, 8);
         HuSprPriSet(group, i, 0x100);
@@ -2809,34 +2782,35 @@ void func_8010EAA0_marios_puzzle_party(void) {
                 break;
         }
     }
-    func_8010E868_marios_puzzle_party(group, D_80116160_marios_puzzle_party * 2);
+    mariosPuzzleParty_TimeDigitsSet(group, mariosPuzzleParty_TimeLeft * 2);
     while (MgFlowStateGet() != 2) {
         HuPrcVSleep();
     }
-    while (D_80116160_marios_puzzle_party != 0 && D_80116168_marios_puzzle_party[0] == 0) {
-        func_8010E868_marios_puzzle_party(group, D_80116160_marios_puzzle_party * 2);
+    while (mariosPuzzleParty_TimeLeft != 0 && mariosPuzzleParty_Out[0] == 0) {
+        mariosPuzzleParty_TimeDigitsSet(group, mariosPuzzleParty_TimeLeft * 2);
         HuPrcVSleep();
-        D_80116160_marios_puzzle_party--;
+        mariosPuzzleParty_TimeLeft--;
     }
-    func_8010E868_marios_puzzle_party(group, D_80116160_marios_puzzle_party * 2);
+    mariosPuzzleParty_TimeDigitsSet(group, mariosPuzzleParty_TimeLeft * 2);
     omDelPrcObj(NULL);
 }
 
-void func_8010ECD8_marios_puzzle_party(void) {
+// Drop small Thwomps in the background.
+void mariosPuzzleParty_ThwompRain(void) {
     s32 x = (s32)HuPrcCurrentGet()->user_data;
     s32 group = HuSprGrpCreate(1, 5);
     f32 posX;
     f32 y;
     f32 vel;
 
-    HuSprResSet(group, 0, D_801160AC_marios_puzzle_party, 0);
+    HuSprResSet(group, 0, mariosPuzzleParty_ThwompSprite, 0);
     HuSprAttrReset(group, 0, 0xFFFF);
     HuSprAttrSet(group, 0, 8);
     HuSprScaleSet(group, 0, 0.8f, 0.8f);
     posX = x;
     while (TRUE) {
         HuPrcSleep((u8)(rand8() % 30) + 300);
-        if (D_80116160_marios_puzzle_party < 300 || D_80116168_marios_puzzle_party[0] != 0) {
+        if (mariosPuzzleParty_TimeLeft < 300 || mariosPuzzleParty_Out[0] != 0) {
             break;
         }
         y = -30.0f;
@@ -2854,26 +2828,28 @@ void func_8010ECD8_marios_puzzle_party(void) {
     omDelPrcObj(NULL);
 }
 
-void func_8010EEB0_marios_puzzle_party(void) {
+// Stop the wells that are still playing.
+void mariosPuzzleParty_BoardsStop(void) {
     s32 i;
 
-    for (i = 0; i < D_80116100_marios_puzzle_party; i++) {
-        if (D_80116168_marios_puzzle_party[i] == 0) {
-            omDelPrcObj(D_801163D8_marios_puzzle_party[i]);
+    for (i = 0; i < mariosPuzzleParty_BoardCount; i++) {
+        if (mariosPuzzleParty_Out[i] == 0) {
+            omDelPrcObj(mariosPuzzleParty_BoardProcess[i]);
         }
     }
 }
 
 extern s16 D_800EB932_minigame;
 extern u16 D_800D530C_main;
-extern s16 D_80110164_marios_puzzle_party;
+extern s16 mariosPuzzleParty_FinishTimer;
 void MgFlowOpenDelaySet(s32);
 u16 MgFlowTimeGet(void);
 void MgFlowStateNext(void);
 u8 MgFlowUpdate(void);
 u16 GWMgRecordGet(s16);
 
-void func_8010EF30_marios_puzzle_party(void) {
+// Run the start, the winner check and the result.
+void mariosPuzzleParty_MatchFlow(void) {
     s32 tie = FALSE;
     s32 timer = 0;
     u8 *result;
@@ -2885,34 +2861,34 @@ void func_8010EF30_marios_puzzle_party(void) {
     s32 pick;
     s32 i;
 
-    D_801160E4_marios_puzzle_party = -1;
-    result = D_80110140_marios_puzzle_party;
+    mariosPuzzleParty_Winner = -1;
+    result = mariosPuzzleParty_FlowData;
     MgFlowOpenDelaySet(0);
     D_800EB932_minigame = 60;
     for (count = 0; count < 4; count++) {
-        D_801161C8_marios_puzzle_party[count] = 240;
+        mariosPuzzleParty_SlideOffset[count] = 240;
     }
-    if (D_80116158_marios_puzzle_party == 2) {
+    if (mariosPuzzleParty_Mode == 2) {
         count = 4;
-        process = omAddPrcObj(func_8010A0D8_marios_puzzle_party, 0x4001, 0x800, 0);
+        process = omAddPrcObj(mariosPuzzleParty_BannerFly, 0x4001, 0x800, 0);
         HuPrcChildLink(HuPrcCurrentGet(), process);
         process->user_data = (void *)count;
     } else {
         for (count = 0; count < 4; count++) {
-            process = omAddPrcObj(func_8010A0D8_marios_puzzle_party, 0x4001, 0x800, 0);
+            process = omAddPrcObj(mariosPuzzleParty_BannerFly, 0x4001, 0x800, 0);
             HuPrcChildLink(HuPrcCurrentGet(), process);
             process->user_data = (void *)count;
         }
     }
     HuPrcChildWait();
-    while (D_801161C8_marios_puzzle_party[0] > 0) {
+    while (mariosPuzzleParty_SlideOffset[0] > 0) {
         for (count = 0; count < 4; count++) {
-            D_801161C8_marios_puzzle_party[count] -= 5;
+            mariosPuzzleParty_SlideOffset[count] -= 5;
         }
         HuPrcVSleep();
     }
     for (count = 0; count < 4; count++) {
-        D_801161C8_marios_puzzle_party[count] = 0;
+        mariosPuzzleParty_SlideOffset[count] = 0;
     }
     running = TRUE;
     while (running) {
@@ -2923,32 +2899,32 @@ void func_8010EF30_marios_puzzle_party(void) {
             case 1:
                 break;
             case 2:
-                for (i = 0, best = 0, winner = 0, tie = FALSE; i < D_80116100_marios_puzzle_party; i++) {
-                    if (D_80116128_marios_puzzle_party[i] >= D_8011615C_marios_puzzle_party) {
-                        if (best < D_80116128_marios_puzzle_party[i]) {
-                            best = D_80116128_marios_puzzle_party[i];
+                for (i = 0, best = 0, winner = 0, tie = FALSE; i < mariosPuzzleParty_BoardCount; i++) {
+                    if (mariosPuzzleParty_Score[i] >= mariosPuzzleParty_TargetScore) {
+                        if (best < mariosPuzzleParty_Score[i]) {
+                            best = mariosPuzzleParty_Score[i];
                             winner = i;
                             tie = FALSE;
-                        } else if (best == D_80116128_marios_puzzle_party[i]) {
+                        } else if (best == mariosPuzzleParty_Score[i]) {
                             tie = TRUE;
                         }
                     }
                 }
                 if (best != 0) {
                     if (!tie) {
-                        D_801160E4_marios_puzzle_party = winner;
-                        func_8010EEB0_marios_puzzle_party();
+                        mariosPuzzleParty_Winner = winner;
+                        mariosPuzzleParty_BoardsStop();
                         MgFlowStateNext();
                     } else {
                         for (i = 0, count = 0; i < 4; i++) {
-                            count += D_80116128_marios_puzzle_party[i] == best;
+                            count += mariosPuzzleParty_Score[i] == best;
                         }
                         pick = rand8() * (1.0f / 256.0f) * count;
                         for (i = 0, count = 0; i < 4; i++) {
-                            if (D_80116128_marios_puzzle_party[i] == best) {
+                            if (mariosPuzzleParty_Score[i] == best) {
                                 if (pick == count) {
-                                    D_801160E4_marios_puzzle_party = i;
-                                    func_8010EEB0_marios_puzzle_party();
+                                    mariosPuzzleParty_Winner = i;
+                                    mariosPuzzleParty_BoardsStop();
                                     MgFlowStateNext();
                                     break;
                                 }
@@ -2957,71 +2933,71 @@ void func_8010EF30_marios_puzzle_party(void) {
                         }
                     }
                 }
-                if (D_80116158_marios_puzzle_party != 2) {
-                    for (i = 0, count = 0; i < D_80116100_marios_puzzle_party; i++) {
-                        if (D_80116168_marios_puzzle_party[i] == 0) {
+                if (mariosPuzzleParty_Mode != 2) {
+                    for (i = 0, count = 0; i < mariosPuzzleParty_BoardCount; i++) {
+                        if (mariosPuzzleParty_Out[i] == 0) {
                             winner = i;
                             count++;
                         }
                     }
                     if (count == 1) {
-                        D_801160E4_marios_puzzle_party = winner;
-                        func_8010EEB0_marios_puzzle_party();
+                        mariosPuzzleParty_Winner = winner;
+                        mariosPuzzleParty_BoardsStop();
                         MgFlowStateNext();
                     }
                 }
-                for (i = 0; i < D_80116100_marios_puzzle_party; i++) {
-                    if (D_80116168_marios_puzzle_party[i] == 0) {
+                for (i = 0; i < mariosPuzzleParty_BoardCount; i++) {
+                    if (mariosPuzzleParty_Out[i] == 0) {
                         break;
                     }
                 }
-                if (i >= D_80116100_marios_puzzle_party) {
-                    func_8010EEB0_marios_puzzle_party();
+                if (i >= mariosPuzzleParty_BoardCount) {
+                    mariosPuzzleParty_BoardsStop();
                     MgFlowStateNext();
                 }
-                if (D_80116158_marios_puzzle_party == 2 && D_80116160_marios_puzzle_party == 0) {
-                    D_801160E4_marios_puzzle_party = 0;
-                    func_8010EEB0_marios_puzzle_party();
+                if (mariosPuzzleParty_Mode == 2 && mariosPuzzleParty_TimeLeft == 0) {
+                    mariosPuzzleParty_Winner = 0;
+                    mariosPuzzleParty_BoardsStop();
                     MgFlowStateNext();
                 }
                 break;
             case 3:
                 if (MgFlowTimeGet() == 1) {
-                    if (D_80116158_marios_puzzle_party == 2) {
-                        if (D_80116128_marios_puzzle_party[0] > D_8011615C_marios_puzzle_party) {
-                            D_80116128_marios_puzzle_party[0] = D_8011615C_marios_puzzle_party;
+                    if (mariosPuzzleParty_Mode == 2) {
+                        if (mariosPuzzleParty_Score[0] > mariosPuzzleParty_TargetScore) {
+                            mariosPuzzleParty_Score[0] = mariosPuzzleParty_TargetScore;
                         }
-                        if (D_801160E4_marios_puzzle_party != -1) {
-                            if (GWMgRecordGet(8) < D_80116128_marios_puzzle_party[0]) {
+                        if (mariosPuzzleParty_Winner != -1) {
+                            if (GWMgRecordGet(8) < mariosPuzzleParty_Score[0]) {
                                 tie = TRUE;
                                 result[4] = 1;
-                                GWMgRecordSet(8, D_80116128_marios_puzzle_party[0]);
+                                GWMgRecordSet(8, mariosPuzzleParty_Score[0]);
                                 timer = 0;
-                                D_80110164_marios_puzzle_party = 0x73;
+                                mariosPuzzleParty_FinishTimer = 0x73;
                             } else {
                                 tie = FALSE;
                                 timer = 0;
-                                D_80110164_marios_puzzle_party = 0x64;
+                                mariosPuzzleParty_FinishTimer = 0x64;
                             }
                         } else {
                             timer = 0;
-                            D_80110164_marios_puzzle_party = 0x6B;
+                            mariosPuzzleParty_FinishTimer = 0x6B;
                         }
                         result[6] = 9;
-                    } else if (D_801160E4_marios_puzzle_party != -1) {
-                        D_80110164_marios_puzzle_party = 0x96;
+                    } else if (mariosPuzzleParty_Winner != -1) {
+                        mariosPuzzleParty_FinishTimer = 0x96;
                         result[6] = 0;
-                        result[0x18] = D_801160E4_marios_puzzle_party;
-                        GwPlayer[D_801160E4_marios_puzzle_party].bonusCoin += 10;
+                        result[0x18] = mariosPuzzleParty_Winner;
+                        GwPlayer[mariosPuzzleParty_Winner].bonusCoin += 10;
                     } else {
-                        D_80110164_marios_puzzle_party = 0xA0;
+                        mariosPuzzleParty_FinishTimer = 0xA0;
                         result[6] = 4;
                     }
                 }
                 break;
             case 4:
-                if (D_80116158_marios_puzzle_party == 2 && --timer == -1) {
-                    if (D_801160E4_marios_puzzle_party != -1) {
+                if (mariosPuzzleParty_Mode == 2 && --timer == -1) {
+                    if (mariosPuzzleParty_Winner != -1) {
                         if (tie) {
                             HuAudSeqPlay(0x6A);
                         } else {

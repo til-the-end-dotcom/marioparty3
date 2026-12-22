@@ -1,4 +1,5 @@
 #include "common.h"
+void guLookAtF(f32 (*)[4], f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void HuGfxLoadBlock4b(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void HuGfxLoadTile(Gfx **, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);

@@ -1,4 +1,5 @@
 #include "common.h"
+void guLookAtF(f32 (*)[4], f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void MgPhysicsInit(void);
 extern u16 D_800EC280_minigame;

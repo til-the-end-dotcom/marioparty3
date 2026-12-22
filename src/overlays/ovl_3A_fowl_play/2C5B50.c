@@ -1,5 +1,6 @@
 #include "common.h"
 #include "overlays/minigame.h"
+void guLookAtF(f32 (*)[4], f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 typedef struct FowlPlayerWork {
     /* 0x00 */ char pad00[0x23];

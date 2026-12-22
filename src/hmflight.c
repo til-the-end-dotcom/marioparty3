@@ -33,6 +33,7 @@ extern s16 D_800CC0B4_main;
 extern UnkLightData *D_800CE1D4_main;
 extern u8 D_800D2008_main;
 
+// Allocates the light work and sets eight gray default lights.
 void HmfLightInit(void) {
     s16 var_a1;
 
@@ -52,9 +53,11 @@ void HmfLightInit(void) {
     func_80019968_main(1);
 }
 
+// Does nothing.
 void HmfLightClose(void) {
 }
 
+// Fills a camera's light list. Lights with stat bit 1 have their direction turned into view space.
 void HmfLightExec(s16 arg0) {
     s16 var_s1;
 
@@ -92,6 +95,7 @@ void HmfLightExec(s16 arg0) {
     }
 }
 
+// Writes the light colors into camera 0's list.
 void HmfLightReset(void) {
     s16 var_a3;
 
@@ -103,6 +107,7 @@ void HmfLightReset(void) {
     }
 }
 
+// Sets the number of directional lights (7 at most).
 void HmfLightMaxSet(s16 arg0) {
     if (arg0 >= 8) {
         arg0 = 7;
@@ -110,6 +115,7 @@ void HmfLightMaxSet(s16 arg0) {
     D_800CE1D4_main->unk00 = arg0;
 }
 
+// Clears then sets status bits of a light.
 void HmfLightStatSet(s16 arg0, u8 arg1, u8 arg2) {
     if (D_800CE1D4_main->unk00 >= arg0) {
         D_800CE1D4_main->unk02[arg0].stat &= ~arg1;
@@ -117,6 +123,7 @@ void HmfLightStatSet(s16 arg0, u8 arg1, u8 arg2) {
     }
 }
 
+// Sets a light's color.
 void HmfLightColorSet(s16 arg0, u8 arg1, u8 arg2, u8 arg3) {
     if (D_800CE1D4_main->unk00 >= arg0) {
         D_800CE1D4_main->unk02[arg0].r = arg1;
@@ -125,6 +132,7 @@ void HmfLightColorSet(s16 arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
 }
 
+// Sets a light's direction, scaled to length 120.
 void HmfLightDirSet(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
     if (D_800CE1D4_main->unk00 >= arg0) {
         f32 temp_f0 = arg1 * arg1 + arg2 * arg2 + arg3 * arg3;
@@ -136,6 +144,7 @@ void HmfLightDirSet(s16 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 
+// The same direction and color setup for one light that belongs to a model.
 void func_80019668_main(HmfData_UnkD0 *arg0) {
     Light *temp_s0 = &arg0->unk08[D_800D2008_main];
 
@@ -168,6 +177,7 @@ void func_80019668_main(HmfData_UnkD0 *arg0) {
     }
 }
 
+// Copies a model's lights into the global lights starting at arg1. Returns how many.
 s16 func_80019828_main(s16 arg0, s16 arg1) {
     HmfData *temp_v0_2 = HmfModelData[arg0].hmf;
     UnkLightData_unk02 *temp_s5 = temp_v0_2->unkC0;
@@ -182,6 +192,7 @@ s16 func_80019828_main(s16 arg0, s16 arg1) {
     return temp_v0;
 }
 
+// Stores a value in D_800CC0B4_main. Its use is not worked out.
 void func_80019968_main(s16 arg0) {
     D_800CC0B4_main = arg0;
 }

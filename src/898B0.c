@@ -1,5 +1,6 @@
 #include "common.h"
 
+// Float matrix from rotation (degrees), one scale for all axes and translation.
 void func_80088CB0_main(f32 mf[4][4], f32 rx, f32 ry, f32 rz, f32 scale, f32 tx, f32 ty, f32 tz) {
     f32 sx, cx, sy, cy, sz, cz;
 
@@ -24,6 +25,7 @@ void func_80088CB0_main(f32 mf[4][4], f32 rx, f32 ry, f32 rz, f32 scale, f32 tx,
     mf[3][3] = 1.0f;
 }
 
+// Fixed-point version of func_80088CB0_main.
 void func_80088E50_main(Mtx *m, f32 rx, f32 ry, f32 rz, f32 scale, f32 tx, f32 ty, f32 tz) {
     f32 sx, cx, sy, cy, sz, cz;
     u32 e[12];
@@ -61,6 +63,7 @@ void func_80088E50_main(Mtx *m, f32 rx, f32 ry, f32 rz, f32 scale, f32 tx, f32 t
     m->m[3][3] = ((e[11] << 16) & 0xFFFF0000);
 }
 
+// Matrix that points the Z axis opposite to (x, y, z), rolled by angle a.
 void func_80089190_main(f32 mf[4][4], f32 a, f32 x, f32 y, f32 z) {
     f32 s, c, r, h, invh;
 

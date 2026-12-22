@@ -128,6 +128,7 @@ Acmd *func_8006F540_main(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, 
         _a->words.w1 = (unsigned int)(s);                                                   \
     }
 
+// libultra audio: mixes every source into the main bus.
 Acmd *func_8006E870_main(s32 arg0, Acmd *cmdList) {
     Acmd *ptr = cmdList;
     ALMainBus *m = D_800A2884_main->mainBus;
@@ -141,6 +142,7 @@ Acmd *func_8006E870_main(s32 arg0, Acmd *cmdList) {
     return ptr;
 }
 
+// libultra audio: creates a reverb or chorus effect from a parameter table.
 void func_8006E910_main(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
     u16 i, j, k;
     s32 *param = 0;
@@ -221,6 +223,7 @@ void func_8006E910_main(UnkReverb6F470 **fx_ar, ALSynConfig *c, ALHeap *hp) {
     }
 }
 
+// libultra audio: initializes one physical voice's filters and state.
 void func_8006ECFC_main(UnkVoice6F470 *e, s32 (*initFunc)(void *), ALHeap *hp) {
     e->unk0C = func_80077290_main(0, 0, hp, 1, 0x20);
     e->unk10 = func_80077290_main(0, 0, hp, 1, 0x20);

@@ -27,6 +27,7 @@ typedef struct {
 
 extern UnkSyn6E *D_800A2884_main;
 
+// libultra audio: stops the current sound.
 void func_8006DCE0_main(void) {
     UnkSndEvt6E evt;
     UnkSndp6E *sndp = D_800A2884_main->sndp;

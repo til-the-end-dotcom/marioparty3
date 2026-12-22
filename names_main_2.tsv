@@ -266,3 +266,86 @@ func_80007F24_main	HuSndSePauseAll	Pauses all sound effects.	likely
 func_80007FD4_main	HuSndSeResumeAll	Resumes paused sound effects, fading in over arg0 frames.	likely
 func_8000801C_main	HuSndSe3DConfigSet	Sets the listener angle and distance limits used for positioned sounds.	likely
 func_8000810C_main	HuSndSe3DApply	Turns a sound's distance into volume and its angle into pan.	likely
+func_80030040_main	HuVtxAnmInit	Allocates the table of 16 vertex animations.	likely
+func_800300A4_main	HuVtxAnmCreate	Registers vertex animation data: total frames, key count and frames per key. Returns its id, or -1.	likely
+func_80030178_main	HuVtxAnmKill	Frees one table entry.	likely
+func_80030198_main	HuVtxAnmKillAll	Frees every entry.	likely
+func_80030208_main	HuVtxAnmWorkCreate	Gives a model work buffers holding two decoded key frames, starting from its current vertices.	likely
+func_800303C8_main	HuVtxAnmExec	Applies a model's vertex animation at `frame`, using whichever of the two formats it has.	likely
+func_80030414_main	HuVtxAnmInterp	Decodes the key frames around `frame` if needed and blends positions and colors between them.	likely
+func_800308C0_main	HuVtxAnmKeyDecode	Builds key `frame` from the other buffer plus packed per-vertex differences (4, 8 or 16 bits).	likely
+func_80031324_main	HuVtxAnmShapeExec	The other format: copies the listed vertices of the shape chosen for this frame over the model's.	likely
+func_800341D0_main	HuGfxLoadTile	Appends commands that load a rectangle of a texture and set up the render tile.	likely
+func_800343FC_main	HuGfxLoadTileEx	Same, with a chosen render tile and texture memory address.	likely
+func_8003465C_main	HuGfxLoadBlock	Loads rows of a texture with a block load, starting at row ult.	likely
+func_80034998_main	HuGfxLoadBlock4b	Block load for 4-bit textures.	likely
+func_80034C08_main	HuGfxLoadBlockEx	Block load with a chosen render tile and texture memory address.	likely
+func_80034F70_main	HuGfxLoadBlock4bEx	4-bit block load with a chosen render tile and texture memory address.	likely
+func_8003521C_main	HuMtx2DSet	Sets the rotation and translation parts of a matrix for 2D use (angle in degrees).	likely
+func_80035300_main	HuMtx2DApply	Offsets the matrix by a point and writes the result as a fixed-point matrix.	likely
+func_80066400_main	alSynSetPan	Matches libultra alSynSetPan	sure
+func_8006B540_main	alResamplePull	Matches libultra resampler pull	likely
+func_8006B7C0_main	alSynNew	Matches libultra alSynNew	sure
+func_8006BA3C_main	alAudioFrame	Matches libultra alAudioFrame	sure
+func_8006BBBC_main	__allocParam	libultra name	sure
+func_8006BBE8_main	__freeParam	libultra name	sure
+func_8006BC00_main	_collectPVoices	libultra name	sure
+func_8006BC60_main	_freePVoice	libultra name	sure
+func_8006BC98_main	_timeToSamplesNoRound	libultra name	sure
+func_8006BCE8_main	_timeToSamples	libultra name	sure
+func_8006BD3C_main	__nextSampleTime	libultra name	sure
+func_8006D370_main	alSndpDelete	libultra name	sure
+func_8006DAB0_main	alSndpPlay	libultra name	sure
+func_8006DBE0_main	alSndpSetPitch	libultra name	sure
+func_8006DCE0_main	alSndpStop	libultra name	sure
+func_8006E870_main	alMainBusPull	libultra name	sure
+func_8006E910_main	alFxNew	libultra name	sure
+func_8006ECFC_main	__initPVoice	libultra voice setup	likely
+func_8006F870_main	alSynAddPlayer	libultra name	sure
+func_8006F8BC_main	alSynAddSndPlayer	libultra audio	likely
+func_8006F914_main	alSynAddSeqPlayer	libultra audio	likely
+func_8006F980_main	alSynAllocFX	libultra name	sure
+func_8006F9D0_main	alSynAllocVoice	libultra name	sure
+func_8006FAE8_main	_allocatePVoice	libultra name	sure
+func_8006FDE0_main	alSynSetPitch	libultra name	sure
+func_8006FFB0_main	alSynStopVoice	libultra name	sure
+func_80071B40_main	alSynSetPriority	libultra name	sure
+func_80088520_main	HuMtxPerspective	Builds a fixed-point perspective matrix (the argument types here are not the real ones).	likely
+func_80088CB0_main	HuMtxSRTF	Float matrix from rotation (degrees), one scale for all axes and translation.	likely
+func_80088E50_main	HuMtxSRT	Fixed-point version of func_80088CB0_main.	likely
+func_80089190_main	HuMtxLookDirF	Matrix that points the Z axis opposite to (x, y, z), rolled by angle a.	likely
+func_800897D0_main	HuSignF	Returns -1, 0 or 1, treating values near zero as 0.	likely
+func_800898A0_main	HuNearF	True if arg0 and arg1 differ by no more than arg2.	likely
+func_80089980_main	HuMtxL2F	Converts a fixed-point matrix to float.	sure
+func_8008A030_main	HuMtxPerspectiveParams	Builds a perspective matrix from a parameter block and converts it to fixed point.	guess
+func_8008A120_main	HuMtxRotXF	Float rotation matrix about the X axis (degrees).	sure
+func_8008A5C0_main	HuMtxScaleF	Float scale matrix.	sure
+func_8008A620_main	HuMtxScale	Fixed-point scale matrix.	sure
+func_8008A6D0_main	HuMtxTransF	Float translation matrix.	sure
+func_8008A730_main	HuMtxTrans	Fixed-point translation matrix.	sure
+func_8008CB30_main	HuMtxScaleApplyF	Scales the columns of a float matrix: dst = src * Scale.	likely
+func_8008CC60_main	HuMtxTransApply	Translates a fixed-point matrix (despite the argument's name): dst = src * Translate.	likely
+func_8008D450_main	HuMtxLookAtF	Float view matrix from a camera position, target and up vector. The three axes are also returned.	likely
+func_8000E3C0_main	GameBootProc	Boot process: sets the default cameras, starts the engine systems and main processes, enters the first overlay and configures sound.	likely
+func_8000E740_main	GameFrameDrawProc	Process run every frame for drawing setup and the debug font.	likely
+func_8000E78C_main	GameObjProc	Process that runs the object manager every frame.	likely
+func_8000E7B8_main	GameAnimProc	Process that each frame stirs the random seed and updates sprites and models.	likely
+func_8000E804_main	GWPlayerInit	Resets all four players. A player without a controller is made a CPU.	likely
+func_8000E978_main	GWInitSaveData	Resets the players and sets the default minigame records.	guess
+func_80019668_main	HmfLightLocalExec	The same direction and color setup for one light that belongs to a model.	likely
+func_80019828_main	HmfModelLightSet	Copies a model's lights into the global lights starting at arg1. Returns how many.	likely
+func_8004D638_main	HuProfSampleEnd	Ends a sample and returns how long it took.	likely
+func_8004D6AC_main	HuProfGfxSampleStart	Starts a sample in the first buffer.	likely
+func_8004D6E8_main	HuProfGfxSampleEnd	Ends a sample in the first buffer.	likely
+func_8004D710_main	HuProfIntSampleStart	Starts a sample in the second buffer with interrupts off.	likely
+func_8004D788_main	HuProfIntSampleEnd	Ends a sample in the second buffer with interrupts off.	likely
+func_8004D7D8_main	HuProfGfxReset	Empties the first buffer and stamps the frame time.	likely
+func_8004D814_main	HuProfGfxCopy	Copies the first buffer for display.	likely
+func_8004D85C_main	HuProfIntReset	Empties the second buffer and stamps the frame time.	likely
+func_8004D880_main	HuProfBarsDraw	Stubbed out: the bar drawing code is not in the game.	likely
+func_8004D888_main	HuProfDraw	Builds the profiler's display list and hands it to the scheduler.	likely
+func_8004F290_main	SaveEncodedSizesCalc	Works out the packed size of each save structure and of the whole save.	likely
+func_8004F83C_main	SaveBitWrite	Appends one bit to the packed buffer.	sure
+func_8004F95C_main	SavePlayerStructDecode	Unpacks a player structure.	likely
+func_8004FA4C_main	SaveFileDecode	Unpacks bit-packed data back into a structure using a layout table.	sure
+func_8004FC84_main	SaveBitRead	Returns the next bit of the packed buffer.	sure

@@ -5,6 +5,7 @@
 static u8 readBuffer[1024]; // src copy
 static u8 textBuffer[1024]; // window
 
+// Copies data that is not compressed.
 void HuDecodeNone(DecodeStruct *decode) {
     s32 copyLen;
 
@@ -22,6 +23,7 @@ void HuDecodeNone(DecodeStruct *decode) {
     }
 }
 
+// Decompresses LZ data.
 void HuDecodeLZ(DecodeStruct *decode) {
     u16 flag = 0;
     u16 windowPos = 958;
@@ -87,6 +89,7 @@ void HuDecodeLZ(DecodeStruct *decode) {
     }
 }
 
+// Decompresses "slide" data.
 void HuDecodeSlide(DecodeStruct *decode) {
     s32 codeWordBitsRemaining;
     s32 curCodeWord;
@@ -233,6 +236,7 @@ void HuDecodeSlide(DecodeStruct *decode) {
     }
 }
 
+// Decompresses "fslide" data, a faster variant of slide.
 void HuDecodeFslide(DecodeStruct *decode) {
     s32 codeWordBitsRemaining;
     s32 curCodeWord;
@@ -373,6 +377,7 @@ void HuDecodeFslide(DecodeStruct *decode) {
     }
 }
 
+// Decompresses run-length data.
 void HuDecodeRLE(DecodeStruct *decode) {
     s32 curCodeByte;
     s32 i;
@@ -419,6 +424,7 @@ void HuDecodeRLE(DecodeStruct *decode) {
     }
 }
 
+// Decompresses from ROM with the method given by decodeType.
 void DecodeData(u32 src, void *dest, s32 len, EDecodeType decodeType) {
     DecodeStruct decodeStruct;
     DecodeStruct *decodePtr = &decodeStruct;

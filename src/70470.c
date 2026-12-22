@@ -1,6 +1,7 @@
 #include "common.h"
 #include "PR/sndp.h"
 
+// libultra audio: adds a client to the synthesizer's player list.
 void func_8006F870_main(ALPlayer *client) {
     OSIntMask mask = osSetIntMask(OS_IM_NONE);
 
@@ -10,6 +11,7 @@ void func_8006F870_main(ALPlayer *client) {
     osSetIntMask(mask);
 }
 
+// libultra audio: adds a player and remembers it as the sound player.
 void func_8006F8BC_main(ALPlayer *client) {
     OSIntMask mask = osSetIntMask(OS_IM_NONE);
 
@@ -22,6 +24,7 @@ void func_8006F8BC_main(ALPlayer *client) {
     osSetIntMask(mask);
 }
 
+// libultra audio: adds a player and remembers it as one of the two sequence players.
 void func_8006F914_main(ALPlayer *client) {
     OSIntMask mask = osSetIntMask(OS_IM_NONE);
 
@@ -43,6 +46,7 @@ typedef struct UnkFxBus70470 {
 
 void func_8006E910_main(void **fx_ar, ALSynConfig *c, ALHeap *hp);
 
+// libultra audio: creates an effect on a bus.
 void *func_8006F980_main(s16 bus, ALSynConfig *c, ALHeap *hp) {
     func_8006E910_main(&((UnkFxBus70470 *)D_800A2884_main->mainBus)->fx[bus], c, hp);
     return ((UnkFxBus70470 *)D_800A2884_main->mainBus)->fx[bus];
@@ -76,6 +80,7 @@ typedef struct UnkParam70470 {
 UnkParam70470 *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *e, s32 paramID, void *param);
 
+// libultra audio: allocates a voice, taking one over if none is free.
 s32 func_8006F9D0_main(ALVoice *voice, ALVoiceConfig *vc) {
     UnkPVoice70470 *pvoice = NULL;
     UnkParam70470 *update;
@@ -119,6 +124,7 @@ s32 func_8006F9D0_main(ALVoice *voice, ALVoiceConfig *vc) {
     return (pvoice != NULL);
 }
 
+// libultra audio: picks a physical voice. Returns 1 if it was taken from a lower priority sound.
 s32 func_8006FAE8_main(UnkPVoice70470 **pvoice, s16 priority) {
     UnkSynthLists70470 *drvr = (UnkSynthLists70470 *)D_800A2884_main;
     ALLink *dl;

@@ -2,6 +2,7 @@
 
 void func_8008D2C0_main(Mtx *mf, f32 a, f32 b, f32 c, f32 x, f32 y, f32 z);
 
+// Builds a fixed-point perspective matrix (the argument types here are not the real ones).
 void func_80088520_main(Mtx *m, f32 a, f32 b, f32 c, f32 x, f32 y, f32 z) {
     Mtx mf;
 

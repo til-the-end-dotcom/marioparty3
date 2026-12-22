@@ -1,5 +1,6 @@
 #include "common.h"
 
+// Converts a fixed-point matrix to float.
 void func_80089980_main(Mtx *arg0, Mtx *m) {
     f32(*mf)[4] = (f32(*)[4])arg0;
     s32 i, j;

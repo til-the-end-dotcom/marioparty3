@@ -56,6 +56,7 @@ void func_8006ECFC_main(void *pv, void *dma, ALHeap *hp);
 Acmd *func_8006E870_main(s32 arg0, Acmd *cmdList);
 Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p);
 
+// libultra audio: initializes the synthesizer, its buses, voices and parameter list.
 void func_8006B7C0_main(ALSynConfig *c) {
     s32 i;
     UnkPVoice6C3C0 *pv;
@@ -122,6 +123,7 @@ s32 func_8006BC98_main(s32 micros);
 void func_8006BC00_main(void);
 Acmd *func_8006F820_main(s32 sampleOffset, Acmd *cmdList);
 
+// libultra audio: builds one audio frame's command list, running players that are due.
 Acmd *func_8006BA3C_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     ALPlayer *client;
     Acmd *cmdlEnd = cmdList;
@@ -157,6 +159,7 @@ Acmd *func_8006BA3C_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     return cmdlEnd;
 }
 
+// libultra audio: takes a parameter block from the free list.
 ALLink *func_8006BBBC_main(void) {
     ALLink *p = NULL;
 
@@ -168,11 +171,13 @@ ALLink *func_8006BBBC_main(void) {
     return p;
 }
 
+// libultra audio: returns a parameter block to the free list.
 void func_8006BBE8_main(ALLink *p) {
     p->next = D_800A2884_main->unk_38;
     D_800A2884_main->unk_38 = p;
 }
 
+// libultra audio: moves finished voices back to the free list.
 void func_8006BC00_main(void) {
     ALLink *dl;
 
@@ -182,21 +187,25 @@ void func_8006BC00_main(void) {
     }
 }
 
+// libultra audio: queues a voice to be collected.
 void func_8006BC60_main(ALLink *pvoice) {
     alUnlink(pvoice);
     alLink(pvoice, &D_800A2884_main->unk_20);
 }
 
+// libultra audio: converts microseconds to samples.
 inline s32 func_8006BC98_main(s32 micros) {
     f32 tmp = ((f32)micros) * D_800A2884_main->outputRate / 1000000.0 + 0.5;
 
     return (s32)tmp;
 }
 
+// libultra audio: converts microseconds to samples, rounded down to 16.
 s32 func_8006BCE8_main(s32 micros) {
     return func_8006BC98_main(micros) & ~0xF;
 }
 
+// libultra audio: finds the player that needs to run next.
 s32 func_8006BD3C_main(ALPlayer **client) {
     s32 pDelta = 0x7FFFFFFF;
     s32 d;

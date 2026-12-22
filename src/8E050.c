@@ -7,6 +7,7 @@ typedef struct {
     Vec up;
 } LookAtCam;
 
+// Float view matrix from a camera position, target and up vector. The three axes are also returned.
 void func_8008D450_main(f32 m[4][4], LookAtCam *cam, Vec *axes) {
     const Vec *eye;
     const Vec *ax;

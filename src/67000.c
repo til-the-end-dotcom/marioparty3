@@ -13,6 +13,7 @@ extern u8 D_800CB8AC_main;
 ALParam *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
 
+// libultra audio: queues a pan change for a voice. Always centered in mono.
 void func_80066400_main(N_ALVoice *v, u8 pan) {
     ALParam *update;
 

@@ -13,6 +13,7 @@ typedef struct ResampleVoice {
 
 Acmd *func_8006AE20_main(ResampleVoice *e, s16 *inp, s32 count, Acmd *p);
 
+// libultra audio: builds the commands that resample one voice to the output rate.
 Acmd *func_8006B540_main(ResampleVoice *e, s16 *outp, Acmd *p) {
     Acmd *ptr = p;
     s16 inp;
@@ -49,6 +50,7 @@ Acmd *func_8006B540_main(ResampleVoice *e, s16 *outp, Acmd *p) {
     return ptr;
 }
 
+// Calls func_8006B268_main and returns 0.
 s32 func_8006B6FC_main(void) {
     func_8006B268_main();
     return 0;

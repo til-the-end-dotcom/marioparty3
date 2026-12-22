@@ -41,6 +41,7 @@ u32 HuMemHeapAllocTempSizeGet(void) {
     return HuMemUsedMemorySizeGet(temp_heap_addr);
 }
 
+// Returns the number of blocks in use in the temporary heap.
 u32 HuMemUsedMemoryBlockGetTemp(void) {
     return HuMemUsedMemoryBlockGet(temp_heap_addr);
 }

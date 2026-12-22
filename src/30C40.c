@@ -14,6 +14,7 @@ extern UnkStruct_800D59F8 *D_800D59F8_main;
 void func_80030178_main(s32);
 void *HuMemAlloc(s32 size);
 
+// Allocates the table of 16 vertex animations.
 void func_80030040_main(void) {
     s16 i;
 
@@ -23,6 +24,7 @@ void func_80030040_main(void) {
     }
 }
 
+// Registers vertex animation data: total frames, key count and frames per key. Returns its id, or -1.
 s32 func_800300A4_main(void *arg0, u8 *data) {
     UnkStruct_800D59F8 *entry;
     s16 i;
@@ -45,10 +47,12 @@ s32 func_800300A4_main(void *arg0, u8 *data) {
     return i;
 }
 
+// Frees one table entry.
 void func_80030178_main(s32 arg0) {
     D_800D59F8_main[arg0].unk08 = 0;
 }
 
+// Frees every entry.
 void func_80030198_main(void) {
     s16 i;
 
@@ -82,6 +86,7 @@ typedef struct UnkStruct_80030208 {
 
 extern s16 D_800CDD6A_main;
 
+// Gives a model work buffers holding two decoded key frames, starting from its current vertices.
 void func_80030208_main(UnkStruct_80030208 *arg0) {
     UnkStruct_80030208_Unk58 *work;
     Vtx *vtx;
@@ -166,6 +171,7 @@ typedef struct UnkStruct_800303C8 {
 void func_80030414_main(UnkStruct_80031324 *, s16, f32);
 void func_80031324_main(UnkStruct_80031324 *hmf, f32 frame);
 
+// Applies a model's vertex animation at `frame`, using whichever of the two formats it has.
 void func_800303C8_main(UnkStruct_800303C8 *arg0, f32 frame) {
     if (arg0->hmf->shape != NULL) {
         func_80031324_main(arg0->hmf, frame);
@@ -177,6 +183,7 @@ void func_800303C8_main(UnkStruct_800303C8 *arg0, f32 frame) {
 extern u8 D_800D2008_main;
 void func_800308C0_main(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame);
 
+// Decodes the key frames around `frame` if needed and blends positions and colors between them.
 void func_80030414_main(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     UnkStruct_800D59F8 *entry;
     UnkStruct_80030208_Unk58 *work;
@@ -326,6 +333,7 @@ void func_80030414_main(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     READ_DELTA8(val);               \
     col[n] = val + col[n];
 
+// Builds key `frame` from the other buffer plus packed per-vertex differences (4, 8 or 16 bits).
 void func_800308C0_main(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame) {
     u8 *p;
     u8 *stream;
@@ -466,6 +474,7 @@ void func_800308C0_main(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkS
 
 extern u8 D_800D2008_main;
 
+// The other format: copies the listed vertices of the shape chosen for this frame over the model's.
 void func_80031324_main(UnkStruct_80031324 *hmf, f32 frame) {
     UnkStruct_80031324_Shape *shape;
     Vtx_t *src;

@@ -25,6 +25,8 @@ extern Vec CRotM[];
 extern u16 D_800A190C_main;
 extern u16 D_800A190E_main;
 
+// Boot process: sets the default cameras, starts the engine systems and main processes,
+// enters the first overlay and configures sound.
 void func_8000E3C0_main(void) {
     s32 i;
 
@@ -123,6 +125,7 @@ void func_8000E3C0_main(void) {
     }
 }
 
+// Process run every frame for drawing setup and the debug font.
 void func_8000E740_main(void) {
     while (TRUE) {
         HuPrcVSleep();
@@ -133,6 +136,7 @@ void func_8000E740_main(void) {
     }
 }
 
+// Process that runs the object manager every frame.
 void func_8000E78C_main(void) {
     while (TRUE) {
         HuPrcVSleep();
@@ -140,6 +144,7 @@ void func_8000E78C_main(void) {
     }
 }
 
+// Process that each frame stirs the random seed and updates sprites and models.
 void func_8000E7B8_main(void) {
     while (TRUE) {
         HuPrcVSleep();
@@ -151,6 +156,7 @@ void func_8000E7B8_main(void) {
 }
 
 /* Initialize Players */
+// Resets all four players. A player without a controller is made a CPU.
 void func_8000E804_main(void) {
     s32 i;
 
@@ -178,6 +184,7 @@ void func_8000E804_main(void) {
 }
 
 /* Initialize Game Save Data */
+// Resets the players and sets the default minigame records.
 void func_8000E978_main(void) {
     func_8000E804_main();
     GWMgRecordSet(0, 0x64);

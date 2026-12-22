@@ -1,6 +1,7 @@
 #include "common.h"
 #include "input.h"
 
+// Clears the button state of every controller.
 void ContDataInit(void) {
     s16 i;
     for (i = 0; i < MAXCONTROLLERS; ++i) {
@@ -12,6 +13,8 @@ void ContDataInit(void) {
     }
 }
 
+// Reads each controller, treats the stick as d-pad presses, and works out new presses
+// and the auto-repeat presses.
 void ContDataUpdate(void) {
     s16 i;
     s32 temp_v0_3;

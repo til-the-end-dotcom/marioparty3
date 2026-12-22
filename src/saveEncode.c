@@ -21,6 +21,7 @@ extern u16 D_800CD6A4_main;
 extern u16 D_800CE2C0_main;
 extern u16 D_800D04B0_main;
 
+// Works out the packed size of each save structure and of the whole save.
 void func_8004F290_main(void) {
     u8 *p;
     s16 bits;
@@ -80,26 +81,32 @@ void func_8004F290_main(void) {
                       (D_800CD6A4_main + D_800C9944_main + D_800CCF54_main * 4);
 }
 
+// Packs a structure with the layout table D_800A1D9C_main.
 s32 func_8004F504_main(u8 *sourceData) {
     return SaveFileEncode(sourceData, D_800A1D9C_main);
 }
 
+// Packs a structure with the layout table D_800A1DC8_main.
 s32 func_8004F524_main(u8 *sourceData) {
     return SaveFileEncode(sourceData, D_800A1DC8_main);
 }
 
+// Packs a player structure.
 s32 SavePlayerStruct(u8 *sourceData) {
     return SaveFileEncode(sourceData, D_800A1DF8_main);
 }
 
+// Packs a structure with the layout table D_800A1D70_main.
 s32 func_8004F564_main(u8 *sourceData) {
     return SaveFileEncode(sourceData, D_800A1D70_main);
 }
 
+// Packs a structure with the layout table D_800A1E58_main.
 s32 func_8004F584_main(u8 *sourceData) {
     return SaveFileEncode(sourceData, D_800A1E58_main);
 }
 
+// Bit-packs a structure. Each table entry gives bits per field, field count and offset.
 s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
     s32 phi_s0;
     s16 phi_v1_2;
@@ -157,6 +164,7 @@ s32 SaveFileEncode(u8 *sourceData, u8 *encodingScheme) {
     return D_800BBAA0_main + 1;
 }
 
+// Appends one bit to the packed buffer.
 void func_8004F83C_main(s32 arg0) {
     gEncodedSaveBuffer[D_800BBAA0_main] *= 2;
     gEncodedSaveBuffer[D_800BBAA0_main] |= arg0 ? 1 : 0;
@@ -167,26 +175,31 @@ void func_8004F83C_main(s32 arg0) {
     }
 }
 
+// Unpacks a structure with the layout table D_800A1D9C_main.
 void func_8004F8BC_main(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x62);
     func_8004FA4C_main(encoded, decoded, D_800A1D9C_main);
 }
 
+// Unpacks a structure with the layout table D_800A1DC8_main.
 void func_8004F90C_main(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x62);
     func_8004FA4C_main(encoded, decoded, D_800A1DC8_main);
 }
 
+// Unpacks a player structure.
 void func_8004F95C_main(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x38);
     func_8004FA4C_main(encoded, decoded, D_800A1DF8_main);
 }
 
+// Unpacks a structure with the layout table D_800A1D70_main.
 void func_8004F9AC_main(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0xA4);
     func_8004FA4C_main(encoded, decoded, D_800A1D70_main);
 }
 
+// Unpacks a structure with the layout table D_800A1E58_main.
 void func_8004F9FC_main(u8 *encoded, u8 *decoded) {
     memset(decoded, 0, 0x74);
     func_8004FA4C_main(encoded, decoded, D_800A1E58_main);
@@ -194,6 +207,7 @@ void func_8004F9FC_main(u8 *encoded, u8 *decoded) {
 
 s32 func_8004FC84_main(void);
 
+// Unpacks bit-packed data back into a structure using a layout table.
 void func_8004FA4C_main(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
     u8 *currentDataPtr;
     s16 fieldIndex, byteIndex, bitIndex, schemeIndex;
@@ -241,6 +255,7 @@ void func_8004FA4C_main(u8 *encoded, u8 *decoded, u8 *encodingScheme) {
     }
 }
 
+// Returns the next bit of the packed buffer.
 s32 func_8004FC84_main(void) {
     s32 bit = gEncodedSaveBuffer[D_800BBAA0_main] & 0x80;
 

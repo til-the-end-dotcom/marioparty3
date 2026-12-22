@@ -16,6 +16,7 @@ typedef struct UnkVoice70BB0 {
 ALParam *func_8006BBBC_main(void);
 s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
 
+// libultra audio: queues a stop for a voice.
 void func_8006FFB0_main(UnkVoice70BB0 *v) {
     ALParam *update;
 

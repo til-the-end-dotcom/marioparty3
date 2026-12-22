@@ -403,7 +403,7 @@ void MBMgCallListCreate(s32 arg0) {
 
     switch (arg0) {
         case -1:
-            category = func_800F52C4_shared_board();
+            category = MBStatusMgTypeGet();
             if (category == -1) {
                 category = 3;
             }
@@ -576,10 +576,10 @@ static void MBMgCallColorGet(u8 *outSpaceTypes) {
     greenCount = 0;
     blueCount = 0;
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        if (func_800F482C_shared_board(i) == SPACE_BLUE) {
+        if (MBStatusColorGet(i) == SPACE_BLUE) {
             blueCount++;
-        } else if (func_800F482C_shared_board(i) != SPACE_RED) {
-            greenCount += func_800F482C_shared_board(i) == SPACE_GREEN;
+        } else if (MBStatusColorGet(i) != SPACE_RED) {
+            greenCount += MBStatusColorGet(i) == SPACE_GREEN;
         }
     }
 
@@ -694,7 +694,7 @@ static void MBMgCallColorGet(u8 *outSpaceTypes) {
 
     greenIndex = 0;
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        switch (func_800F482C_shared_board(i)) {
+        switch (MBStatusColorGet(i)) {
             case SPACE_RED:
                 outSpaceTypes[i] = SPACE_RED;
                 break;
@@ -823,7 +823,7 @@ static void MBMgCallExec(void) {
                 break;
             case 11:
                 for (var_s1 = 0, j = 0; j < MB_MAX_PLAYERS; j++) {
-                    if (func_800F482C_shared_board(j) == SPACE_HAPPENING) {
+                    if (MBStatusColorGet(j) == SPACE_HAPPENING) {
                         var_s1 = 1;
                         sp10[j] = 1;
                     } else {
@@ -852,7 +852,7 @@ static void MBMgCallExec(void) {
                 }
 
                 for (j = 0; j < MB_MAX_PLAYERS; j++) {
-                    if (func_800F482C_shared_board(j) != spaceTypes[j]) {
+                    if (MBStatusColorGet(j) != spaceTypes[j]) {
                         MBStatusColorSet(j, spaceTypes[j]);
                     }
                 }
@@ -891,7 +891,7 @@ static void MBMgCallExec(void) {
                             break;
                         }
                     }
-                    if (func_800F52C4_shared_board() != -1) {
+                    if (MBStatusMgTypeGet() != -1) {
                         func_800E00EC_shared_board();
                         MBStatusDispMoveSet(5);
                     } else {
@@ -902,7 +902,7 @@ static void MBMgCallExec(void) {
                 }
                 break;
             case 4:
-                if ((func_800F52C4_shared_board() == -1) || (MBTelopMgTypeStatGet() == 0)) {
+                if ((MBStatusMgTypeGet() == -1) || (MBTelopMgTypeStatGet() == 0)) {
                     MBVsSprKill();
                     MBModelKill(temp_v0);
                     omDelPrcObj(NULL);
@@ -1131,7 +1131,7 @@ static void sMBMgCallDuelExec(void) {
         switch (temp_s0->unk_00) {
             case 0:
                 MBTelopMgTypeCreate(3, 7);
-                func_800F7114_shared_board(temp_s0->curPlayerNo, temp_s0->unk_08);
+                MBStatusVsPlayerSet(temp_s0->curPlayerNo, temp_s0->unk_08);
                 MBStatusDispMoveSet(0x1B);
                 MBVsSprCreate();
                 temp_s0->unk_00++;
@@ -1187,7 +1187,7 @@ static void MBMgCallTutorialExec(void) {
                 break;
             case 11:
                 for (j = 0, i = 0; i < MB_MAX_PLAYERS; i++) {
-                    if (func_800F482C_shared_board(i) == SPACE_HAPPENING) {
+                    if (MBStatusColorGet(i) == SPACE_HAPPENING) {
                         j = 1;
                         happeningPlayers[i] = 1;
                     } else {
@@ -1212,7 +1212,7 @@ static void MBMgCallTutorialExec(void) {
                     HuPrcVSleep();
                 }
                 for (i = 0; i < MB_MAX_PLAYERS; i++) {
-                    if (func_800F482C_shared_board(i) != spaceTypes[i]) {
+                    if (MBStatusColorGet(i) != spaceTypes[i]) {
                         MBStatusColorSet(i, spaceTypes[i]);
                     }
                 }

@@ -10,15 +10,15 @@ extern s16 mbItemCursorGrpId;
 void func_800F453C_shared_board(void); //start MBStatusMain process
 void func_800F4730_shared_board(void);
 void MBStatusColorSet(u32 playerNo, s32 turnStatus);
-s32 func_800F482C_shared_board(s32 playerNo);
-void func_800F4850_shared_board(s32 playerNo, s32 arg1);
+s32 MBStatusColorGet(s32 playerNo);
+void MBStatusRankSet(s32 playerNo, s32 arg1);
 void MBStatusPosSet(s32 playerIndex, s16 arg1, s16 arg2);
 void MBStatusDispSideSet(s32 playerNo, s32 arg1);
 void MBStatusSideSet(s32 playerNo, s32 arg1);
 s32 MBStatusDispMoveSet(s32 arg0);
 s32 MBStatusItemDispGet(s32 playerNo);
 s32 func_800F5278_shared_board(void);
-s32 func_800F52C4_shared_board(void);
+s32 MBStatusMgTypeGet(void);
 void MBVsSprCreate(void);
 void MBVsSprCreateY(f32 arg0, f32 arg1);
 void MBVsSprKill(void);
@@ -51,6 +51,6 @@ void MBStatusItemPosGet(s32 playerIndex, s32 itemIndex, s32 *xPos, s32 *yPos);
 void MBStatusGrow(s32 playerNo);
 void func_800F70F8_shared_board(void);
 void func_800F7108_shared_board(void);
-void func_800F7114_shared_board(s32 arg0, s32 arg1);
+void MBStatusVsPlayerSet(s32 arg0, s32 arg1);
 
 #endif //_ovl_80_106A50

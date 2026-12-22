@@ -177,7 +177,7 @@ s32 MBPadStickTiltCheck(s16 arg0, f32 arg1) {
 }
 
 void func_800ECF9C_shared_board(s16 arg0) {
-    func_800EDC20_shared_board(D_80101490_shared_board[arg0]);
+    MBWinComWaitSet(D_80101490_shared_board[arg0]);
 }
 
 typedef struct UnkVecStruct {

@@ -11,6 +11,9 @@
 #include "FA250.h"
 #include "10C230.h"
 
+// // Message window input, jumping and face animation for models, player ranking, and the
+// // pause menu.
+
 typedef struct UnkPauseMesWork {
     /* 0x00 */ s32 *mes;
     /* 0x04 */ u16 unk_04;
@@ -63,33 +66,35 @@ extern UnkBoard D_80105718_shared_board[16];
 extern u8 D_801014C0_shared_board[];
 
 u8 func_80017AD8_main(s32); //TODO: mismatches signature in 276470.c in vine with me
-static void func_800EDC4C_shared_board(s32 arg0);
-static void func_800EDC90_shared_board(s32, s32, s32);
-static void func_800EDFC8_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-static void func_800EE2DC_shared_board(s32 arg0, s32 arg1);
+static void sMBWinComWaitNextSet(s32 arg0);
+static void sMBWinInputExec(s32, s32, s32);
+static void sMBWinPairInputExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void sMBWinAnyInputExec(s32 arg0, s32 arg1);
 
-void func_800EDC20_shared_board(s32 arg0) {
+// // Set how long the computer player looks at a message.
+void MBWinComWaitSet(s32 arg0) {
     D_800A12C4_main = arg0;
-    func_800EDC4C_shared_board(arg0);
+    sMBWinComWaitNextSet(arg0);
 }
 
 s32 func_800EDC40_shared_board(void) {
     return D_800A12C4_main;
 }
 
-static void func_800EDC4C_shared_board(s32 arg0) {
+static void sMBWinComWaitNextSet(s32 arg0) {
     D_800A12C0_main = arg0;
 }
 
-void func_800EDC58_shared_board(s32 arg0, s32 arg1) {
-    func_800EDC90_shared_board(arg0, arg1, 0);
+void MBWinInputWait(s32 arg0, s32 arg1) {
+    sMBWinInputExec(arg0, arg1, 0);
 }
 
-void func_800EDC74_shared_board(s32 arg0, s32 arg1) {
-    func_800EDC90_shared_board(arg0, arg1, 1);
+void MBWinInputTextWait(s32 arg0, s32 arg1) {
+    sMBWinInputExec(arg0, arg1, 1);
 }
 
-static void func_800EDC90_shared_board(s32 arg0, s32 arg1, s32 arg2) {
+// // Let one player (or the computer) answer a window.
+static void sMBWinInputExec(s32 arg0, s32 arg1, s32 arg2) {
     s16 sp18[MB_MAX_PLAYERS];
     s32 hasCom = 0;
     u8 sp20[MB_MAX_PLAYERS] = {1, 2, 4, 8};
@@ -138,15 +143,16 @@ static void func_800EDC90_shared_board(s32 arg0, s32 arg1, s32 arg2) {
     func_8005F904_main();
 }
 
-void func_800EDF90_shared_board(s32 arg0, s32 arg1, s32 arg2) {
-    func_800EDFC8_shared_board(arg0, arg1, arg2, 0);
+void MBWinPairInputWait(s32 arg0, s32 arg1, s32 arg2) {
+    sMBWinPairInputExec(arg0, arg1, arg2, 0);
 }
 
-void func_800EDFAC_shared_board(s32 arg0, s32 arg1, s32 arg2) {
-    func_800EDFC8_shared_board(arg0, arg1, arg2, 1);
+void MBWinPairInputTextWait(s32 arg0, s32 arg1, s32 arg2) {
+    sMBWinPairInputExec(arg0, arg1, arg2, 1);
 }
 
-static void func_800EDFC8_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+// // The same for either of two players.
+static void sMBWinPairInputExec(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS] = {1, 2, 4, 8};
     u8 mask;
@@ -194,15 +200,16 @@ static void func_800EDFC8_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_8005F904_main();
 }
 
-void func_800EE2A4_shared_board(s32 arg0) {
-    func_800EE2DC_shared_board(arg0, 0);
+void MBWinAnyInputWait(s32 arg0) {
+    sMBWinAnyInputExec(arg0, 0);
 }
 
 void func_800EE2C0_shared_board(s32 arg0) {
-    func_800EE2DC_shared_board(arg0, 1);
+    sMBWinAnyInputExec(arg0, 1);
 }
 
-static void func_800EE2DC_shared_board(s32 arg0, s32 arg1) {
+// // The same for any human player.
+static void sMBWinAnyInputExec(s32 arg0, s32 arg1) {
     s16 sp18[MB_MAX_PLAYERS];
     u8 sp20[MB_MAX_PLAYERS] = {1, 2, 4, 8};
     u8 mask;
@@ -271,6 +278,7 @@ void func_800EE614_shared_board(s32 arg0) {
     func_8005F904_main();
 }
 
+// // Start a jump with the given speed and gravity.
 void func_800EE688_shared_board(Object* arg0, f32 arg1, f32 arg2) {
     arg0->velocity.y = arg1;
     arg0->velocity.z = arg2;
@@ -314,7 +322,8 @@ void func_800EE740_shared_board(void) {
     }
 }
 
-static void func_800EE7AC_shared_board(omObjData *func) {
+// // When the current motion ends, blend to the stored next motion.
+static void sMBMotionEndShiftMain(omObjData *func) {
     UnkBoard *temp_s0;
 
     temp_s0 = &D_80105718_shared_board[func->work[0]];
@@ -341,7 +350,7 @@ u32 func_800EE884_shared_board(Object *arg0, s16 arg1, s16 arg2) {
     }
 
     if (i != ARRAY_COUNT(D_80105718_shared_board)) {
-        obj = omAddObj(0x2000, 0, 0, -1, func_800EE7AC_shared_board);
+        obj = omAddObj(0x2000, 0, 0, -1, sMBMotionEndShiftMain);
         temp_s1->unk_08 = obj;
         obj->work[0] = i;
         temp_s1->unk_04 = arg0;
@@ -365,6 +374,7 @@ void MBModelMotionWait(Object *arg0) {
     }
 }
 
+// // Rank by stars then coins; 0 is first place.
 s32 BoardPlayerRankCalc(s32 player) {
     s32 rank;
     s32 i;
@@ -452,7 +462,8 @@ s32 MBPlayerScoreGet(s32 arg0) {
 }
 
 //unused
-s32 func_800EECF0_shared_board(s32 arg0) {
+// // Final score, including the bonus stars when board flag 0xF is set.
+s32 MBPlayerResultScoreGet(s32 arg0) {
     s32 var_a0_2;
     s32 i;
     s32 playerBaseScore;
@@ -496,7 +507,8 @@ s32 func_800EECF0_shared_board(s32 arg0) {
 }
 
 //unused
-void func_800EEE84_shared_board(void) {
+// // Wait for a human to press A or B (half a second if all are computers).
+void MBPlayerButtonWait(void) {
     s32 i;
 
     HuPrcSleep(2);
@@ -527,6 +539,7 @@ void func_800EEE84_shared_board(void) {
     }
 }
 
+// // Random number from 0 to one less than arg0.
 s32 MBRand(f32 arg0) { // 800EFE20 in duel mode,
     // rand8 returns an unsigned byte
     u8 randomByte1 = rand8();
@@ -546,6 +559,7 @@ void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
     arg0->omObj1->work[2] = (u8)arg2;
 }
 
+// // Empty.
 void func_800EF068_shared_board(void) {
 }
 
@@ -555,6 +569,7 @@ void MBGuideFaceSet(Object* arg0, s32 arg1) {
     func_80017954_main(arg0->omObj1->model[0], arg0->omObj1->work[1], arg0->omObj1->work[2], arg0->omObj1->work[0]);
 }
 
+// // Pick a player index at random, weighted by rank.
 s32 func_800EF0D8_shared_board(s32 arg0) {
     s32 randVal;
     s32 scoreIndex;
@@ -601,7 +616,7 @@ s32 MBPauseMesNumGet(s32 arg0) {
     return arg0;
 }
 
-static void func_800EF208_shared_board(UnkBoard8* arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
+static void sMBPauseNumSprSet(UnkBoard8* arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
     u8 temp_s0;
     void* temp_s5;
     s32 i;
@@ -657,8 +672,8 @@ static UnkBoard8* MBPauseTurnNumCreate(void) {
     func_80054904_main(temp_s2->spriteGroup, 1, 0xA0, 0x90);
     func_80055420_main(temp_s2->spriteGroup, 1, D_801014F4_shared_board[D_801014F0_shared_board][0], D_801014F4_shared_board[D_801014F0_shared_board][1], D_801014F4_shared_board[D_801014F0_shared_board][2]);
     DataClose(temp_v0_2);
-    func_800EF208_shared_board(temp_s2, 2, GwSystem.total_turns, 0xCB, 0x90);
-    func_800EF208_shared_board(temp_s2, 4, GwSystem.current_turn, 0xA1, 0x90);
+    sMBPauseNumSprSet(temp_s2, 2, GwSystem.total_turns, 0xCB, 0x90);
+    sMBPauseNumSprSet(temp_s2, 4, GwSystem.current_turn, 0xA1, 0x90);
     temp_v0_4 = DataRead(D_801014D0_shared_board[GwSystem.current_board_index]);
     temp_s2->model[6] = func_80055810_main(temp_v0_4);
     func_80055024_main(temp_s2->spriteGroup, 6, temp_s2->model[6], 0);
@@ -669,10 +684,11 @@ static UnkBoard8* MBPauseTurnNumCreate(void) {
     return temp_s2;
 }
 
-static void func_800EF67C_shared_board(UnkBoard8* arg0) {
+static void sMBPauseTurnNumKill(UnkBoard8* arg0) {
     func_800F2CA4_shared_board(arg0);
 }
 
+// // First page of the pause menu.
 static s16 MBPauseMainScrExec(s32 arg0) {
     Unk3* temp_s2;
     Unk3* temp_s3;
@@ -695,13 +711,13 @@ static s16 MBPauseMainScrExec(s32 arg0) {
         }       
     }
 
-    func_800EF67C_shared_board(temp_s1);
+    sMBPauseTurnNumKill(temp_s1);
     MBHelpWinKill(temp_s3);
     MBHelpWinKill(temp_s2);
     return var_s0;
 }
 
-static void func_800EF768_shared_board(UnkMBGuideData* arg0, s16 arg1) {
+static void sMBPauseGuideMove(UnkMBGuideData* arg0, s16 arg1) {
     s32 i;
     Object* obj;
     s16 temp_s2;
@@ -900,7 +916,7 @@ static Process* MBPauseMesCreate(s32* arg0, s32 arg1, s16 arg2) {
     return proc;
 }
 
-static void func_800EFE0C_shared_board(Process* arg0) {
+static void sMBPauseMesKill(Process* arg0) {
     if (D_801014EC_shared_board != 0) {
         func_8005F364_main(D_8010555A_shared_board);
         func_8005F364_main(D_8010555E_shared_board);
@@ -918,7 +934,7 @@ static s16 MBPauseQuitMesCreate(s32 arg0, s16 arg1) {
     return temp_v0;
 }
 
-static s16 func_800EFEF4_shared_board(void) {
+static s16 sMBPauseWinInputGet(void) {
     s16 var_t0;
     s16 var_a1;
 
@@ -937,7 +953,8 @@ static s16 func_800EFEF4_shared_board(void) {
     return var_t0;
 }
 
-static void func_800EFFE8_shared_board(UnkBoard8 *arg0, s32 arg1) {
+// // Show the current value of one option.
+static void sMBPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1) {
     void *data;
     s32 dataNum;
     GW_SYSTEM* system = &GwSystem;
@@ -1015,7 +1032,7 @@ static s32 MBPauseOptionExec(s32 arg0) {
         for (i = 0; i < 8; i++) {
             switch (i) {
             case 0:
-                if ((func_800EFEF4_shared_board()) != 0) {
+                if ((sMBPauseWinInputGet()) != 0) {
                     dataNum = D_8010159C_shared_board;
                 } else {
                     dataNum = D_80101540_shared_board[0];
@@ -1067,7 +1084,7 @@ static s32 MBPauseOptionExec(s32 arg0) {
             func_8001C258_main(D_80105550_shared_board->obj->omObj1->model[0], 0x8000, 0x8000);
             D_80105550_shared_board->obj->flags |= 0x10;
             MBGuidePosSet(D_80105550_shared_board, 0x104, 8);
-            func_800EF768_shared_board(D_80105550_shared_board, 0x69);
+            sMBPauseGuideMove(D_80105550_shared_board, 0x69);
             func_80061100_main(D_80105550_shared_board->amount, 5);
             func_80060C14_main(D_80105550_shared_board->amount, 1);
         }
@@ -1138,32 +1155,32 @@ static s32 MBPauseOptionExec(s32 arg0) {
     
         switch (sel) {
         case 0:
-            if ((func_800EFEF4_shared_board()) == 0) {
+            if ((sMBPauseWinInputGet()) == 0) {
                 ret = 2;
             }
             break;
         case 1:
             system->show_minigame_explanations ^= 1;
-            func_800EFFE8_shared_board(icons, 1);
+            sMBPauseOptionSprSet(icons, 1);
             break;
         case 2:
             system->show_com_minigames ^= 1;
-            func_800EFFE8_shared_board(icons, 2);
+            sMBPauseOptionSprSet(icons, 2);
             break;
         case 5:
             temp = (system->message_speed + 1);
             system->message_speed = temp % 3;
-            func_800EFFE8_shared_board(icons, 5);
+            sMBPauseOptionSprSet(icons, 5);
             break;
         case 4:
             temp = (system->walk_speed + 1);
             system->walk_speed = temp % 3;
-            func_800EFFE8_shared_board(icons, 4);
+            sMBPauseOptionSprSet(icons, 4);
             break;
         case 6:
             temp = (system->save_mode + 1);
             system->save_mode = temp % 3;
-            func_800EFFE8_shared_board(icons, 6);
+            sMBPauseOptionSprSet(icons, 6);
             break;
         case 3:
             if (_CheckFlag(0x20) != 0) {
@@ -1171,7 +1188,7 @@ static s32 MBPauseOptionExec(s32 arg0) {
             } else {
                 _SetFlag(0x20);
             }
-            func_800EFFE8_shared_board(icons, 3);
+            sMBPauseOptionSprSet(icons, 3);
             break;
         case 7:
             ret = 9;
@@ -1202,7 +1219,7 @@ static s32 MBPauseOptionExec(s32 arg0) {
     case 1:
         if (D_80105550_shared_board != NULL) {
             func_80060EA8_main(D_80105550_shared_board->amount, 1);
-            func_800EF768_shared_board(D_80105550_shared_board, 0x104);
+            sMBPauseGuideMove(D_80105550_shared_board, 0x104);
             MBGuideKill(D_80105550_shared_board);
             D_80105550_shared_board = NULL;
             if (icons != NULL) {
@@ -1217,7 +1234,7 @@ static s32 MBPauseOptionExec(s32 arg0) {
     }
 
     if (mesProc != NULL) {
-        func_800EFE0C_shared_board(mesProc);
+        sMBPauseMesKill(mesProc);
     }
     if (sleepFlag != 0) {
         HuPrcSleep(5);
@@ -1251,7 +1268,8 @@ static s32 MBPauseQuitWinExec(s32 arg0) {
     return 4;
 }
 
-static s32 func_800F0BF8_shared_board(s16 arg0) {
+// // 1 if a human player is on this controller port.
+static s32 sMBPausePadHumanCheck(s16 arg0) {
     GW_PLAYER* player;
     s32 i;
 
@@ -1266,7 +1284,7 @@ static s32 func_800F0BF8_shared_board(s16 arg0) {
     return 0;
 }
 
-static void func_800F0C64_shared_board(GW_PLAYER* arg0, s16 arg1) {
+static void sMBPausePadSwap(GW_PLAYER* arg0, s16 arg1) {
     GW_PLAYER* player;
     s32 i;
     u8 pad;
@@ -1288,7 +1306,7 @@ static void func_800F0C64_shared_board(GW_PLAYER* arg0, s16 arg1) {
     }
 }
 
-static s32 func_800F0D14_shared_board(GW_PLAYER *arg0, s16 arg1) {
+static s32 sMBPausePadNextGet(GW_PLAYER *arg0, s16 arg1) {
     s32 count;
     s32 port;
     u32 i;
@@ -1301,7 +1319,7 @@ static s32 func_800F0D14_shared_board(GW_PLAYER *arg0, s16 arg1) {
             port = 3;
         }
         for (; count != 0; count--) {
-            if ((func_800F0BF8_shared_board(port) == 0) &&
+            if ((sMBPausePadHumanCheck(port) == 0) &&
                 (CheckControllerRead(port) != 0)) {
                 return port;
             }
@@ -1319,7 +1337,7 @@ static s32 func_800F0D14_shared_board(GW_PLAYER *arg0, s16 arg1) {
     }
     
     for (; i < 4; i += arg1) {
-        if ((func_800F0BF8_shared_board(i) == 0)) {
+        if ((sMBPausePadHumanCheck(i) == 0)) {
             if (CheckControllerRead(i) != 0) {
                 return i;
             }
@@ -1329,17 +1347,17 @@ static s32 func_800F0D14_shared_board(GW_PLAYER *arg0, s16 arg1) {
     return 4;
 }
 
-static void func_800F0E28_shared_board(s16 arg0) {
+static void sMBPausePadFlashSet(s16 arg0) {
     D_80105564_shared_board = arg0;
 }
 
-static void func_800F0E34_shared_board(UnkBoard8* arg0, s16 arg1) {
+static void sMBPausePadCursorPosSet(UnkBoard8* arg0, s16 arg1) {
     func_80054904_main(arg0->spriteGroup, 0, (D_801015FC_shared_board[arg1] - 55), (D_80101604_shared_board[arg1] - 8));
     func_80054904_main(arg0->spriteGroup, 1, (D_801015FC_shared_board[arg1] + 50), D_80101604_shared_board[arg1]);
     func_80054904_main(arg0->spriteGroup, 2, (D_801015FC_shared_board[arg1] - 50), D_80101604_shared_board[arg1]);
 }
 
-static void func_800F0EF0_shared_board(void) {
+static void sMBPausePadFlashMain(void) {
     f32 var_f20;
     s32 var_v0;
     UnkBoard8* temp_s1;
@@ -1369,6 +1387,7 @@ static void func_800F0EF0_shared_board(void) {
     }
 }
 
+// // Change which controller each player uses and whether it is a computer.
 static s32 MBPausePadCfgExec(s32 arg0) {
     s16 sel;
     UnkBoard8* panel;
@@ -1493,9 +1512,9 @@ static s32 MBPausePadCfgExec(s32 arg0) {
     func_80055420_main(cursor->spriteGroup, 2, 0xFF, 0, 0);
     DataClose(data);
 
-    func_800F0E34_shared_board(cursor, sel);
-    func_800F0E28_shared_board(0);
-    proc = omAddPrcObj(func_800F0EF0_shared_board, 0x1005, 0, 0);
+    sMBPausePadCursorPosSet(cursor, sel);
+    sMBPausePadFlashSet(0);
+    proc = omAddPrcObj(sMBPausePadFlashMain, 0x1005, 0, 0);
     proc->user_data = cursor;
 
     do {
@@ -1513,12 +1532,12 @@ static s32 MBPausePadCfgExec(s32 arg0) {
 
         if (dir != -1) {
             sel += D_8010160C_shared_board[sel][dir];
-            func_800F0E34_shared_board(cursor, sel);
+            sMBPausePadCursorPosSet(cursor, sel);
             HuAudFXPlay(1);
         } else if (D_800D5558_main[arg0] & 0x8000) {
             HuAudFXPlay(2);
             player = MBPlayerGet(sel);
-            func_800F0E28_shared_board(1);
+            sMBPausePadFlashSet(1);
             diff = player->cpu_difficulty;
             i = (MBPlayerComCheck(sel) != 0) ? 4 : -1;
 
@@ -1531,7 +1550,7 @@ static s32 MBPausePadCfgExec(s32 arg0) {
 
                 if (D_800C9520_main[arg0] & 0x200) {
                     if ((i != 4) || (diff == 0)) {
-                        i = func_800F0D14_shared_board(player, -1);
+                        i = sMBPausePadNextGet(player, -1);
                         if (i == 4) {
                             diff = _CheckFlag(0x2D) ? 3 : 2;
                         }
@@ -1543,14 +1562,14 @@ static s32 MBPausePadCfgExec(s32 arg0) {
                 } else if (D_800C9520_main[arg0] & 0x100) {
                     if (_CheckFlag(0x2D) != 0) {
                         if ((i != 4) || (diff == 3)) {
-                            i = func_800F0D14_shared_board(player, 1);
+                            i = sMBPausePadNextGet(player, 1);
                             diff = -(i != 4) & diff;
                         } else {
                             diff++;
                         }
                         
                     } else if ((i != 4) || (diff == 2)) {
-                        i = func_800F0D14_shared_board(player, 1);
+                        i = sMBPausePadNextGet(player, 1);
                         diff = -(i != 4) & diff;
                     } else {
                         diff++;
@@ -1560,7 +1579,7 @@ static s32 MBPausePadCfgExec(s32 arg0) {
                 }
 
                 if (i >= 0) {
-                    func_800F0C64_shared_board(player, i);
+                    sMBPausePadSwap(player, i);
                     if (MBPlayerComCheck(sel) != 0) {
                         func_80055024_main(icon->spriteGroup, sel,
                             icon->model[D_801015F4_shared_board[GwPlayer[sel].cpu_difficulty * 2 + 0]], 0);
@@ -1591,7 +1610,7 @@ static s32 MBPausePadCfgExec(s32 arg0) {
                 }
             }
 
-            func_800F0E28_shared_board(0);
+            sMBPausePadFlashSet(0);
             HuPrcVSleep();
         }
     } while (!(D_800D5558_main[arg0] & 0x4000));

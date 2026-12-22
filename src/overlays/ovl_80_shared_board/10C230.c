@@ -2735,7 +2735,7 @@ static void MBMain(void) {
                     HuPrcChildWait();
 
                     func_800600C0_main(temp_v0_9, 0);
-                    func_800EDC58_shared_board(temp_v0_9, temp_v0_4->turn);
+                    MBWinInputWait(temp_v0_9, temp_v0_4->turn);
                     func_80061A5C_main(temp_v0_9, 0);
                     func_8005F364_main(temp_v0_9);
                     func_800DE868_shared_board();
@@ -2750,7 +2750,7 @@ static void MBMain(void) {
                     temp_v0_9 = func_80061188_main(-1, 0xA0 - (sp30[0] / 2), 0x96, sp30[0], sp30[1], 0);
                     func_8005B43C_main(temp_v0_9, 0x3F01, -1, -1);
                     func_80061388_main(temp_v0_9);
-                    func_800EDC58_shared_board(temp_v0_9, temp_v0_4->turn);
+                    MBWinInputWait(temp_v0_9, temp_v0_4->turn);
                     func_80061A5C_main(temp_v0_9, 0);
                     func_8005F364_main(temp_v0_9);
                     func_800DE868_shared_board();
@@ -2781,7 +2781,7 @@ static void MBMain(void) {
                     func_800600C0_main(temp_v0_9, 1);
                     HuPrcChildWait();
                     func_800600C0_main(temp_v0_9, 0);
-                    func_800EDC58_shared_board(temp_v0_9, temp_v0_4->turn);
+                    MBWinInputWait(temp_v0_9, temp_v0_4->turn);
                     func_80061A5C_main(temp_v0_9, 0);
                     func_8005F364_main(temp_v0_9);
                     func_800DE868_shared_board();
@@ -2796,7 +2796,7 @@ static void MBMain(void) {
                     temp_v0_9 = func_80061188_main(-1, 0xA0 - (sp38[0] / 2), 0x96, sp38[0], sp38[1], 0);
                     func_8005B43C_main(temp_v0_9, 0x3F02, -1, -1);
                     func_80061388_main(temp_v0_9);
-                    func_800EDC58_shared_board(temp_v0_9, temp_v0_4->turn);
+                    MBWinInputWait(temp_v0_9, temp_v0_4->turn);
                     func_80061A5C_main(temp_v0_9, 0);
                     func_8005F364_main(temp_v0_9);
                     HuPrcChildLink(telopProc, MBCameraZoomMotStart(1.3f));
@@ -2841,7 +2841,7 @@ static void MBMain(void) {
                     HuPrcChildWait();
 
                     func_800600C0_main(temp_v0_9, 0);
-                    func_800EDC58_shared_board(temp_v0_9, temp_v0_4->turn);
+                    MBWinInputWait(temp_v0_9, temp_v0_4->turn);
                     func_80061A5C_main(temp_v0_9, 0);
                     func_8005F364_main(temp_v0_9);
                     func_800DE868_shared_board();
@@ -2860,7 +2860,7 @@ static void MBMain(void) {
                     func_8005B6BC_main(temp_v0_9, var_s1 + 0x3F04, 0);
                     func_8005B43C_main(temp_v0_9, 0x3F03, -1, -1);
                     func_80061388_main(temp_v0_9);
-                    func_800EDC58_shared_board(temp_v0_9, temp_v0_4->turn);
+                    MBWinInputWait(temp_v0_9, temp_v0_4->turn);
                     func_80061A5C_main(temp_v0_9, 0);
                     func_8005F364_main(temp_v0_9);
 
@@ -3348,7 +3348,7 @@ static void MBMain(void) {
                         D_800D1360.unk_20 = 0xA;
 
                         for (var_s0_2 = 0; var_s0_2 < 4; var_s0_2++) {
-                            func_800F482C_shared_board(var_s0_2);
+                            MBStatusColorGet(var_s0_2);
                         }
 
                         HuPrcSleep(-1);

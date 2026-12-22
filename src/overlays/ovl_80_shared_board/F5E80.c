@@ -54,7 +54,7 @@ typedef struct TelopData {
 // void func_800FC7C8_shared_board(void);
 // static void MBItemKSuitEnd(void);
 // s16 func_8003A308_main(char* arg0, char* arg1, s32 arg2, s16 arg3, u16 arg4);
-// s32 func_800F52C4_shared_board(void);
+// s32 MBStatusMgTypeGet(void);
 
 extern char* D_80101170_shared_board[];
 extern Vec D_8010125C_shared_board;
@@ -1406,7 +1406,7 @@ void MBTelopMgTypeCreate(s32 arg0, u32 arg1) {
     s32 var_a0;
     s32 var_s1;
 
-    if (!(D_80102D36_shared_board & 4) && ((var_s1 = func_800F52C4_shared_board(), (((~var_s1 == 0) | (arg0 != 0)) == 0)) || (var_s1 = arg0 + 2, (arg0 != 0)))) {
+    if (!(D_80102D36_shared_board & 4) && ((var_s1 = MBStatusMgTypeGet(), (((~var_s1 == 0) | (arg0 != 0)) == 0)) || (var_s1 = arg0 + 2, (arg0 != 0)))) {
         modelObj = MBModelFileCreate(0x130204, -1, 1.8f, 0, 0);
         D_80102D54_shared_board = modelObj;
         func_8001C258_main(modelObj->omObj1->model[0], 0x180, 0);

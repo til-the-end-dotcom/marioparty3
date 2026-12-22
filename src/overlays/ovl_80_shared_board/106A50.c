@@ -4,6 +4,9 @@
 #include "106A50.h"
 #include "105D50.h"
 
+// // The four player status boxes: character, coins, stars, rank, items and panel colour,
+// // plus the VS screen and the coin counter that runs coins up and down.
+
 #define HUNDREDS 0
 #define TENS 1
 #define ONES 2
@@ -216,6 +219,7 @@ extern Process* D_80105580_shared_board;
 extern s16 D_801055FC_shared_board[SHARED_BOARD_UNK_SIZE_0];
 extern s16 D_80105608_shared_board[SHARED_BOARD_UNK_SIZE_0][3];
 
+// // Redraw coin and star digits when they changed.
 static void MBStatusNumUpdate(s32 playerIndex) {
     UnkCoinThing coinDigits;
     BoardStatus *playerBoardStatus;
@@ -305,7 +309,7 @@ static void MBStatusNumUpdate(s32 playerIndex) {
     }
 }
 
-void func_800F3370_shared_board(void) {
+void MBStatusAllSprHide(void) {
     s32 i, j;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
@@ -316,6 +320,7 @@ void func_800F3370_shared_board(void) {
     }
 }
 
+// // Per-frame update of the boxes: visibility, numbers and rank.
 static void MBStatusMain(omObjData *obj) {
     BoardStatus *temp_s2;
     s32 var_v1;
@@ -625,7 +630,7 @@ static void MBStatusAnimKill(void) {
     }
 }
 
-static void func_800F43FC_shared_board(s32 playerNo) {
+static void sMBStatusCreate(s32 playerNo) {
     BoardStatus *temp_s2 = &mbStatusData[playerNo];
     s32 i;
 
@@ -655,13 +660,14 @@ static void func_800F43FC_shared_board(s32 playerNo) {
     temp_s2->unk30 = 0;
 }
 
+// // Create the boxes for all four players.
 void func_800F453C_shared_board(void) {
     s32 i, j;
 
     MBStatusAnimCreate();
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        func_800F43FC_shared_board(i);
+        sMBStatusCreate(i);
     }
 
     D_80105580_shared_board = omAddPrcObj(MBStatusMain, 0, 0x2000, 0);
@@ -680,7 +686,7 @@ void func_800F453C_shared_board(void) {
     }
 }
 
-static void func_800F462C_shared_board(s32 playerNo) {
+static void sMBStatusKill(s32 playerNo) {
     BoardStatus *temp_s2 = &mbStatusData[playerNo];
     s32 i;
 
@@ -714,7 +720,7 @@ void func_800F4730_shared_board(void) {
     s32 i;
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        func_800F462C_shared_board(i);
+        sMBStatusKill(i);
     }
 
     MBStatusAnimKill();
@@ -724,6 +730,7 @@ void func_800F4730_shared_board(void) {
     D_80101784_shared_board = -1;
 }
 
+// // Tint a box and remember the colour as the player's space type.
 void MBStatusColorSet(u32 playerNo, s32 turnStatus) {
     if (playerNo < MB_MAX_PLAYERS) {
         func_80055420_main(mbStatusData[playerNo].playerIndex, 0, D_8010188C_shared_board[turnStatus].r, D_8010188C_shared_board[turnStatus].g, D_8010188C_shared_board[turnStatus].b);
@@ -731,11 +738,11 @@ void MBStatusColorSet(u32 playerNo, s32 turnStatus) {
     }
 }
 
-s32 func_800F482C_shared_board(s32 playerNo) {
+s32 MBStatusColorGet(s32 playerNo) {
     return mbStatusData[playerNo].spaceType;
 }
 
-void func_800F4850_shared_board(s32 playerNo, s32 arg1) {
+void MBStatusRankSet(s32 playerNo, s32 arg1) {
     mbStatusData[playerNo].unk1 = arg1;
 }
 
@@ -763,6 +770,7 @@ void MBStatusSideSet(s32 playerNo, s32 arg1) {
     MBStatusPosSet(playerNo, PlayerBoardStatusRootPosition[arg1][0], PlayerBoardStatusRootPosition[arg1][1]);
 }
 
+// // Start a sliding move of the boxes between layouts.
 s32 MBStatusDispMoveSet(s32 arg0) {
     u8 slot[8];
     u8 group1[8];
@@ -969,6 +977,7 @@ s32 MBStatusDispMoveSet(s32 arg0) {
 }
 
 
+// // TRUE while any box is still moving.
 s32 func_800F5278_shared_board(void) {
     s32 var_a0 = FALSE;
     s32 i;
@@ -982,7 +991,8 @@ s32 func_800F5278_shared_board(void) {
 }
 
 // decide what type of minigame will be played
-s32 func_800F52C4_shared_board(void) {
+// // Work out the minigame type from the box colours, or -1 if a box is neither blue nor red.
+s32 MBStatusMgTypeGet(void) {
     u8 type1Indices[4];
     u8 type2Indices[4];
     u8 otherCount = 0;
@@ -1079,7 +1089,7 @@ void MBVsSprKill(void) {
     }
 }
 
-static void func_800F56A8_shared_board(omObjData *arg0) {
+static void sMBStatusPulseMain(omObjData *arg0) {
     BoardStatus *temp_s2 = &mbStatusData[arg0->work[0]];
     f32 var_f0;
     f32 var_f0_2;
@@ -1112,7 +1122,7 @@ void func_800F5828_shared_board(s32 arg0) {
     s32 i, j;
 
     if (temp_s1->unk30 == NULL) {
-        temp_v0 = omAddObj(-0x8000, 0, 0, -1, func_800F56A8_shared_board);
+        temp_v0 = omAddObj(-0x8000, 0, 0, -1, sMBStatusPulseMain);
         temp_s1->unk30 = temp_v0;
         temp_v0->rot.x = 0;
         temp_v0->work[0] = arg0;
@@ -1137,7 +1147,8 @@ void func_800F591C_shared_board(s32 arg0) {
     }
 }
 
-static void func_800F59B4_shared_board(omObjData *obj) {
+// // Move coins to or from the player one at a time, with sounds.
+static void sMBCoinTakeMain(omObjData *obj) {
     s32 var_s1 = 0;
 
     while (obj->scale.y <= 0.0f) {
@@ -1188,7 +1199,7 @@ void MBCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2) {
             return;
         }
 
-        D_801055E8_shared_board[playerIndex] = omAddObj(-0x8000, 0, 0, -1, func_800F59B4_shared_board);
+        D_801055E8_shared_board[playerIndex] = omAddObj(-0x8000, 0, 0, -1, sMBCoinTakeMain);
         D_801055E8_shared_board[playerIndex]->work[0] = playerIndex;
         D_801055E8_shared_board[playerIndex]->trans.x = coinAmount;
 
@@ -1242,12 +1253,13 @@ void func_800F5E24_shared_board(s32 arg0) {
     D_80101784_shared_board = arg0;
 }
 
+// // Create the boxes in the second layout, keeping each player's colour.
 void func_800F5E30_shared_board(void) {
     s32 i;
 
     MBStatusAnimCreate();
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        func_800F43FC_shared_board(i);
+        sMBStatusCreate(i);
         MBStatusPosSet(i, PlayerBoardStatusRootPosition[i + 4][0], PlayerBoardStatusRootPosition[i + 4][1]);
         MBStatusColorSet(i, GwPlayer[i].color);
     }
@@ -1258,9 +1270,10 @@ void func_800F5E30_shared_board(void) {
     D_801055C2_shared_board = -1;
 }
 
+// // Remove the two boxes set below.
 void func_800F5EF0_shared_board(void) {
-    func_800F462C_shared_board(D_80101780_shared_board);
-    func_800F462C_shared_board(D_80101784_shared_board);
+    sMBStatusKill(D_80101780_shared_board);
+    sMBStatusKill(D_80101784_shared_board);
     MBStatusAnimKill();
     HuPrcKill(D_80105580_shared_board);
     MBVsSprKill();
@@ -1383,6 +1396,7 @@ void MBStatusItemSprKill(s32 playerIndex) {
     MBStatusItemSprCreate(playerIndex, 1);
 }
 
+// // Switch a box between its normal face and its item list.
 void MBStatusItemDispSet(s32 playerNo, s32 arg1) {
     BoardStatus *temp_s2;
     s32 i;
@@ -1643,7 +1657,7 @@ void func_800F7108_shared_board(void) {
     D_80101790_shared_board = 0;
 }
 
-void func_800F7114_shared_board(s32 arg0, s32 arg1) {
+void MBStatusVsPlayerSet(s32 arg0, s32 arg1) {
     D_80101788_shared_board = arg0;
     D_8010178C_shared_board = arg1;
 }

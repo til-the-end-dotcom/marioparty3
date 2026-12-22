@@ -12,10 +12,10 @@ extern s16 mbWinAnyPlayerF;
 // // Wait for the window to be dismissed.
 static void sMBDlgWinWait(s16 arg0) {
     if ((GwSystem.current_player_index == 4) || (mbWinAnyPlayerF != 0)) {
-        func_800EE2A4_shared_board(arg0);
+        MBWinAnyInputWait(arg0);
         return;
     }
-    func_800EDC58_shared_board(arg0, GwSystem.current_player_index);
+    MBWinInputWait(arg0, GwSystem.current_player_index);
 }
 
 // // Wait for the text to finish, leaving the window up.
@@ -24,15 +24,15 @@ static void sMBDlgWinTextWait(s16 arg0, s32 arg1) {
         func_800EE2C0_shared_board(arg0);
         return;
     }
-    func_800EDC74_shared_board(arg0, arg1);
+    MBWinInputTextWait(arg0, arg1);
 }
 
 void func_800EBF98_shared_board(s16 arg0, s32 arg1) {
     if ((GwSystem.current_player_index == MB_MAX_PLAYERS) || (mbWinAnyPlayerF != 0)) {
-        func_800EE2A4_shared_board(arg0);
+        MBWinAnyInputWait(arg0);
         return;
     }
-    func_800EDC58_shared_board(arg0, arg1);
+    MBWinInputWait(arg0, arg1);
 }
 
 // // Make a window for the message size in arg1, centred when a y position is given.

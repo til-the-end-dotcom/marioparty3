@@ -1229,10 +1229,10 @@ u16 lockedOut_CpuPlay(omObjData *obj) {
 
 // Return a player object's data and its Locked Out data.
 void lockedOut_PlayerDataGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2) {
-    func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
+    func_800E1BA8_minigame_ObjData *data = arg0->data;
 
-    *arg1 = temp_data;
-    *arg2 = temp_data->unk158;
+    *arg1 = data;
+    *arg2 = data->unk158;
 }
 
 extern u8 lockedOut_KeySpotOrder[];
@@ -1493,11 +1493,11 @@ void lockedOut_KeysDestroy(void) {
 
 // Random number from 0 to 0xFFFF.
 u32 lockedOut_Rand(void) {
-    u32 temp_v0;
+    u32 seed;
 
-    temp_v0 = (((rand8() & 0xFF) + lockedOut_RandSeed) * 0x41C64E6D) + 0x3039;
-    lockedOut_RandSeed = temp_v0;
-    return temp_v0 >> 0x10;
+    seed = (((rand8() & 0xFF) + lockedOut_RandSeed) * 0x41C64E6D) + 0x3039;
+    lockedOut_RandSeed = seed;
+    return seed >> 0x10;
 }
 
 // Angle of a direction, from -180 to 180.
@@ -1544,13 +1544,13 @@ void lockedOut_HookPosGet(s16 model, char *name, s32 arg2, Vec *out) {
 
 // Load a sprite from a file.
 s16 lockedOut_SprFileRead(s32 arg0) {
-    s16 temp_s0;
-    void *temp_v0;
+    s16 sprite;
+    void *data;
 
-    temp_v0 = DataRead(arg0);
-    temp_s0 = HuSprResRead(temp_v0);
-    DataClose(temp_v0);
-    return temp_s0;
+    data = DataRead(arg0);
+    sprite = HuSprResRead(data);
+    DataClose(data);
+    return sprite;
 }
 
 // Make a sprite group with copies of one sprite.

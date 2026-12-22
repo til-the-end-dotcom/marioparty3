@@ -4,10 +4,15 @@
 // Locked Out (4 player minigame).
 //
 // The players are in a room with doors and keys in three colors. All doors take the same color of
-// key. Pick up a key of that color and carry it to a door to get out. There is one door fewer than
-// there are players, so one player is locked out each round and is out of the game. Keys can be
-// thrown, and hitting a player makes them drop theirs. The last player to get through the final
-// door wins; if time runs out with more than one player left, the round ends without them.
+// key. Pick up a key of that color and carry it to a door to get out. Keys can be thrown, and
+// hitting a player makes them drop theirs.
+//
+// A round ends when all players but one are out, or after 10 seconds. Everyone still in the room is
+// then out of the game. The first round has three doors and the later ones two. When only one player
+// got out of a round, that player wins. If nobody got out, there is no winner: the players who were
+// left share first place, or all four share last place if it was the first round.
+//
+// bonusCoin holds the final place, 0 for first.
 //
 // Names and comments come from reading the code. The original names are not known.
 

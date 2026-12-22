@@ -2167,7 +2167,7 @@ void mstory3_BabyBowser2ActAWaluigi(omObjData *obj) {
 void mstory3_StampKillWaluigi(void) {
 }
 
-// Create the Star Stamp of beauty, the Star Stamp of mischief and their glows, and run their steps.
+// Create the Star Stamp of beauty, the Star Stamp of mischief, its cage and the glows, and run their steps.
 void mstory3_StampProcWaluigi(void) {
     omObjData *obj;
 
@@ -2267,7 +2267,7 @@ void mstory3_FaceKoopaWaluigi(void) {
     mstory3_ObjFace((s32)CAST(3).obj, (s32)CAST(5).obj);
 }
 
-// Fly the stamp of beauty back along a path.
+// Fly the stamp of mischief in along a path.
 void mstory3_StampFlyBWaluigi(omObjData *obj) {
     Vec pos;
     PathInfo *path;
@@ -2294,7 +2294,7 @@ void mstory3_StampFlyBWaluigi(omObjData *obj) {
     CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-// Fly the stamp of beauty away, then turn on StampFollow.
+// Fly the stamp of mischief into its cage as Waluigi appears, then turn on StampFollow.
 void mstory3_StampFlyCWaluigi(omObjData *obj) {
     Vec pos;
     PathInfo *path;
@@ -2331,7 +2331,7 @@ void mstory3_StampFlyCWaluigi(omObjData *obj) {
     CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-// Move two of the effect models forward and up.
+// Move the caged stamp of mischief forward and up.
 void mstory3_StampMoveOutWaluigi(omObjData *obj) {
     Vec pos;
     s16 i;
@@ -2351,7 +2351,7 @@ void mstory3_StampMoveOutWaluigi(omObjData *obj) {
     CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-// Slide the same two effect models to the right.
+// Slide the caged stamp of mischief to the right.
 void mstory3_StampSlideWaluigi(omObjData *obj) {
     s16 i;
 
@@ -2362,7 +2362,7 @@ void mstory3_StampSlideWaluigi(omObjData *obj) {
     CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-// While the flag is set, turn one effect model and keep a model on the floor under another.
+// While the flag is set, spin the stamp of mischief and keep the shadow under its cage.
 void mstory3_StampFollowWaluigi(void) {
     while (TRUE) {
         if (mstory3_StampFollowFWaluigi == 1) {

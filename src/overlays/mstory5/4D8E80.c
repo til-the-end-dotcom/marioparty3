@@ -16,8 +16,8 @@ extern const Vec mstory5_BowserStepPeach1Rot2;
 extern const Vec mstory5_BowserStepPeach1Rot3;
 extern const Vec mstory5_BowserStepPeach1Dest4;
 void mstory5_SparkStepPeach1(void);
-void mstory5_GuestStepPeach1(omObjData *obj);
-void mstory5_GuestCopyStepPeach1(omObjData *obj);
+void mstory5_BabyBowserStepPeach1(omObjData *obj);
+void mstory5_BabyBowserCopyStepPeach1(omObjData *obj);
 extern void (*mstory5_ActorStepFuncPeach)(void);
 typedef struct MsObjSlot5 {
     omObjData *obj;
@@ -34,8 +34,8 @@ void mstory5_TumbleProcPeach(void);
 void mstory5_RivalProcPeach(void);
 void mstory5_SparkProcPeach(void);
 void mstory5_BowserProcPeach(void);
-void mstory5_GuestProcPeach(void);
-void mstory5_GuestCopyProcPeach(void);
+void mstory5_BabyBowserProcPeach(void);
+void mstory5_BabyBowserCopyProcPeach(void);
 void mstory5_StarProcPeach(void);
 void mstory5_StarFloatPeach1(void);
 void mstory5_EffectProcPeach(void);
@@ -184,8 +184,8 @@ void mstory5_TumbleProcMario();
 void mstory5_RivalProcMario();
 void mstory5_DaisyProcMario();
 void mstory5_BowserProcMario();
-void mstory5_GuestProcMario();
-void mstory5_GuestCopyProcMario();
+void mstory5_BabyBowserProcMario();
+void mstory5_BabyBowserCopyProcMario();
 void mstory5_StarProcMario();
 void mstory5_ScriptProcAMario();
 void mstory5_ScriptProcBMario();
@@ -214,8 +214,8 @@ void mstory5_DaisyStepMario1(omObjData *obj);
 void mstory5_StarStepMario5(omObjData *obj);
 void mstory5_DaisyStepMario2(omObjData *obj);
 void mstory5_BowserStepMario1(omObjData *obj);
-void mstory5_GuestStepMario1(omObjData *obj);
-void mstory5_GuestCopyStepMario1(omObjData *obj);
+void mstory5_BabyBowserStepMario1(omObjData *obj);
+void mstory5_BabyBowserCopyStepMario1(omObjData *obj);
 void mstory5_ScriptStepMario6(omObjData *obj);
 void mstory5_VoiceStartMario(s32, s32);
 void mstory5_VoiceStopMario(s32);
@@ -309,10 +309,10 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory5_GuestActorMario;
-extern Vec mstory5_GuestPosMario;
-extern Vec mstory5_GuestStartPosMario;
-void mstory5_GuestIdleMario1();
+} mstory5_BabyBowserActorMario;
+extern Vec mstory5_BabyBowserPosMario;
+extern Vec mstory5_BabyBowserStartPosMario;
+void mstory5_BabyBowserIdleMario1();
 extern struct {
     omObjData *obj;
     void (*func)();
@@ -320,10 +320,10 @@ extern struct {
     s32 unkC;
     s32 unk10;
     s32 unk14;
-} mstory5_GuestCopyActorMario;
-extern Vec mstory5_GuestCopyPosMario;
-extern Vec mstory5_GuestCopyStartPosMario;
-void mstory5_GuestCopyIdleMario1();
+} mstory5_BabyBowserCopyActorMario;
+extern Vec mstory5_BabyBowserCopyPosMario;
+extern Vec mstory5_BabyBowserCopyStartPosMario;
+void mstory5_BabyBowserCopyIdleMario1();
 extern Vec mstory5_StarPosMario;
 extern Vec mstory5_StarStartPosMario;
 extern s32 D_80114774_mstory5;
@@ -614,8 +614,8 @@ void mstory5_ScenePeach(void) {
     omAddPrcObj(mstory5_TumbleProcPeach, 0x1001, 0x800, 0);
     omAddPrcObj(mstory5_RivalProcPeach, 0x1001, 0x800, 0);
     omAddPrcObj(mstory5_BowserProcPeach, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory5_GuestProcPeach, 0x1001, 0x800, 0);
-    omAddPrcObj(mstory5_GuestCopyProcPeach, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory5_BabyBowserProcPeach, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory5_BabyBowserCopyProcPeach, 0x1001, 0x800, 0);
     omAddPrcObj(mstory5_StarProcPeach, 0x1001, 0x800, 0);
     omAddPrcObj(mstory5_StarFloatPeach1, 0x1001, 0x800, 0);
     omAddPrcObj(mstory5_EffectProcPeach, 0x384, 0x800, 0);
@@ -705,9 +705,9 @@ const Vec mstory5_RivalStartPosPeach = { 150.0f, 0.0f, 384.0f };
 
 const Vec mstory5_BowserStartPosPeach = { 800.0f, 0.0f, 380.0f };
 
-const Vec mstory5_GuestStartPosPeach = { -700.0f, 0.0f, 300.0f };
+const Vec mstory5_BabyBowserStartPosPeach = { -700.0f, 0.0f, 300.0f };
 
-const Vec mstory5_GuestCopyStartPosPeach = { -800.0f, 0.0f, 500.0f };
+const Vec mstory5_BabyBowserCopyStartPosPeach = { -800.0f, 0.0f, 500.0f };
 
 const Vec mstory5_StarStartPosPeach = { 0.0f, 200.0f, 150.0f };
 
@@ -1388,8 +1388,8 @@ void mstory5_BowserStepPeach1(omObjData *obj) {
     mstory5_MesWinShow();
     mstory5_MesSay(mstory5_IsPlayerChr(2) == 0 ? 0x5A40 : 0x5B33);
     mstory5_MesWinHide();
-    mstory5_ActorsPeach[4].func = (void (*)(void))mstory5_GuestStepPeach1;
-    mstory5_ActorsPeach[5].func = (void (*)(void))mstory5_GuestCopyStepPeach1;
+    mstory5_ActorsPeach[4].func = (void (*)(void))mstory5_BabyBowserStepPeach1;
+    mstory5_ActorsPeach[5].func = (void (*)(void))mstory5_BabyBowserCopyStepPeach1;
     mstory5_ActorsPeach[3].flags |= 2;
     mstory5_ObjMoveTo(obj, &mstory5_BowserStepPeach1Dest, 40);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
@@ -1451,19 +1451,19 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory5_GuestActorPeach;
-extern Vec mstory5_GuestPosPeach;
-extern const Vec mstory5_GuestStartPosPeach;
-void mstory5_GuestIdlePeach1();
+} mstory5_BabyBowserActorPeach;
+extern Vec mstory5_BabyBowserPosPeach;
+extern const Vec mstory5_BabyBowserStartPosPeach;
+void mstory5_BabyBowserIdlePeach1();
 
-// Create the second guest model and run its steps.
-void mstory5_GuestProcPeach(void) {
+// Create Baby Bowser and run its steps.
+void mstory5_BabyBowserProcPeach(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory5_GuestActorPeach.obj = obj;
-    mstory5_GuestActorPeach.unk8 = 0;
-    mstory5_GuestActorPeach.unkC = 0;
+    mstory5_BabyBowserActorPeach.obj = obj;
+    mstory5_BabyBowserActorPeach.unk8 = 0;
+    mstory5_BabyBowserActorPeach.unkC = 0;
     obj->model[1] = ModelRead3(0xA00EE, 0x2B9);
     obj->model[2] = Hu3DModelLink(mstory5_ModelRootPeach);
     MotionRead(obj, 0, 0xA00EF);
@@ -1479,33 +1479,33 @@ void mstory5_GuestProcPeach(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
-    mstory5_GuestPosPeach = mstory5_GuestStartPosPeach;
-    Hu3DModelPosSet(obj->model[1], mstory5_GuestPosPeach.x, mstory5_GuestPosPeach.y, mstory5_GuestPosPeach.z);
-    Hu3DModelPosSet(obj->model[2], mstory5_GuestPosPeach.x, -5.0f, mstory5_GuestPosPeach.z);
-    omPrcSetDestructor(0, mstory5_GuestIdlePeach1);
-    mstory5_GuestActorPeach.func = mstory5_IdleStepPeach;
+    mstory5_BabyBowserPosPeach = mstory5_BabyBowserStartPosPeach;
+    Hu3DModelPosSet(obj->model[1], mstory5_BabyBowserPosPeach.x, mstory5_BabyBowserPosPeach.y, mstory5_BabyBowserPosPeach.z);
+    Hu3DModelPosSet(obj->model[2], mstory5_BabyBowserPosPeach.x, -5.0f, mstory5_BabyBowserPosPeach.z);
+    omPrcSetDestructor(0, mstory5_BabyBowserIdlePeach1);
+    mstory5_BabyBowserActorPeach.func = mstory5_IdleStepPeach;
     while (1) {
-        mstory5_GuestActorPeach.func(obj);
+        mstory5_BabyBowserActorPeach.func(obj);
         HuPrcVSleep();
     }
 }
 
-// Step of the second guest model that does nothing.
-void mstory5_GuestIdlePeach1(void) {
+// Step of Baby Bowser that does nothing.
+void mstory5_BabyBowserIdlePeach1(void) {
 }
 
-extern const Vec mstory5_GuestStepPeach1Dest;
-extern const Vec mstory5_GuestStepPeach1Dest2;
-extern const Vec mstory5_GuestStepPeach1Rot;
-extern const Vec mstory5_GuestStepPeach1Rot2;
+extern const Vec mstory5_BabyBowserStepPeach1Dest;
+extern const Vec mstory5_BabyBowserStepPeach1Dest2;
+extern const Vec mstory5_BabyBowserStepPeach1Rot;
+extern const Vec mstory5_BabyBowserStepPeach1Rot2;
 
-// A step of the second guest model: moves, turns, changes motion, shows or hides models.
-void mstory5_GuestStepPeach1(omObjData *obj) {
+// A step of Baby Bowser: moves, turns, changes motion, shows or hides models.
+void mstory5_BabyBowserStepPeach1(omObjData *obj) {
     s16 model = obj->model[1];
 
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    mstory5_ObjMoveTo(obj, &mstory5_GuestStepPeach1Dest, 40);
+    mstory5_ObjMoveTo(obj, &mstory5_BabyBowserStepPeach1Dest, 40);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     while (!(mstory5_ActorsPeach[3].flags & 8)) {
         HuPrcVSleep();
@@ -1517,22 +1517,22 @@ void mstory5_GuestStepPeach1(omObjData *obj) {
         HuPrcVSleep();
     }
     HuPrcSleep(10);
-    mstory5_ObjRotTo(obj, &mstory5_GuestStepPeach1Rot2, 40);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserStepPeach1Rot2, 40);
     while (!(mstory5_ActorsPeach[3].flags & 1)) {
         HuPrcVSleep();
     }
     HuPrcSleep(50);
-    mstory5_ObjRotTo(obj, &mstory5_GuestStepPeach1Rot, 10);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserStepPeach1Rot, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    mstory5_ObjMoveTo(obj, &mstory5_GuestStepPeach1Dest2, 10);
+    mstory5_ObjMoveTo(obj, &mstory5_BabyBowserStepPeach1Dest2, 10);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(40);
-    mstory5_ObjRotTo(obj, &mstory5_GuestStepPeach1Rot2, 10);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserStepPeach1Rot2, 10);
     while (!(mstory5_ActorsPeach[3].flags & 4)) {
         HuPrcVSleep();
     }
     HuPrcSleep(20);
-    mstory5_ObjRotTo(obj, &mstory5_GuestStepPeach1Rot, 30);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserStepPeach1Rot, 30);
     while (!(mstory5_ActorsPeach[3].flags & 0x20)) {
         HuPrcVSleep();
     }
@@ -1549,21 +1549,21 @@ extern struct {
     s32 unkC;
     s32 unk10;
     s32 unk14;
-} mstory5_GuestCopyActorPeach;
-extern Vec mstory5_GuestCopyPosPeach;
-extern const Vec mstory5_GuestCopyStartPosPeach;
-void mstory5_GuestCopyIdlePeach1();
+} mstory5_BabyBowserCopyActorPeach;
+extern Vec mstory5_BabyBowserCopyPosPeach;
+extern const Vec mstory5_BabyBowserCopyStartPosPeach;
+void mstory5_BabyBowserCopyIdlePeach1();
 
-// Create the copy of the guest model and run its steps.
-void mstory5_GuestCopyProcPeach(void) {
+// Create the copy of Baby Bowser and run its steps.
+void mstory5_BabyBowserCopyProcPeach(void) {
     omObjData *obj;
     omObjData *temp_s0;
 
     obj = omAddObj(0x14, 4, 8, -1, NULL);
-    mstory5_GuestCopyActorPeach.obj = obj;
-    mstory5_GuestCopyActorPeach.unk8 = 0;
-    mstory5_GuestCopyActorPeach.unkC = 0;
-    temp_s0 = (&mstory5_GuestCopyActorPeach)[-1].obj;
+    mstory5_BabyBowserCopyActorPeach.obj = obj;
+    mstory5_BabyBowserCopyActorPeach.unk8 = 0;
+    mstory5_BabyBowserCopyActorPeach.unkC = 0;
+    temp_s0 = (&mstory5_BabyBowserCopyActorPeach)[-1].obj;
     obj->model[1] = Hu3DModelLink(temp_s0->model[1]);
     obj->model[2] = Hu3DModelLink(mstory5_ModelRootPeach);
     Hu3DMotionCopy(obj->model[1], temp_s0->motion[1]);
@@ -1575,30 +1575,30 @@ void mstory5_GuestCopyProcPeach(void) {
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
-    mstory5_GuestCopyPosPeach = mstory5_GuestCopyStartPosPeach;
-    Hu3DModelPosSet(obj->model[1], mstory5_GuestCopyPosPeach.x, mstory5_GuestCopyPosPeach.y, mstory5_GuestCopyPosPeach.z);
-    Hu3DModelPosSet(obj->model[2], mstory5_GuestCopyPosPeach.x, -5.0f, mstory5_GuestCopyPosPeach.z);
-    omPrcSetDestructor(0, mstory5_GuestCopyIdlePeach1);
-    mstory5_GuestCopyActorPeach.func = mstory5_IdleStepPeach;
+    mstory5_BabyBowserCopyPosPeach = mstory5_BabyBowserCopyStartPosPeach;
+    Hu3DModelPosSet(obj->model[1], mstory5_BabyBowserCopyPosPeach.x, mstory5_BabyBowserCopyPosPeach.y, mstory5_BabyBowserCopyPosPeach.z);
+    Hu3DModelPosSet(obj->model[2], mstory5_BabyBowserCopyPosPeach.x, -5.0f, mstory5_BabyBowserCopyPosPeach.z);
+    omPrcSetDestructor(0, mstory5_BabyBowserCopyIdlePeach1);
+    mstory5_BabyBowserCopyActorPeach.func = mstory5_IdleStepPeach;
     while (1) {
-        mstory5_GuestCopyActorPeach.func(obj);
+        mstory5_BabyBowserCopyActorPeach.func(obj);
         HuPrcVSleep();
     }
 }
 
-extern const Vec mstory5_GuestCopyStepPeach1Dest;
-extern const Vec mstory5_GuestCopyStepPeach1Dest2;
-extern const Vec mstory5_GuestCopyStepPeach1Rot;
-extern const Vec mstory5_GuestCopyStepPeach1Rot2;
+extern const Vec mstory5_BabyBowserCopyStepPeach1Dest;
+extern const Vec mstory5_BabyBowserCopyStepPeach1Dest2;
+extern const Vec mstory5_BabyBowserCopyStepPeach1Rot;
+extern const Vec mstory5_BabyBowserCopyStepPeach1Rot2;
 
-// A step of the copy of the guest model: moves, turns, changes motion, shows or hides models.
-void mstory5_GuestCopyStepPeach1(omObjData *obj) {
+// A step of the copy of Baby Bowser: moves, turns, changes motion, shows or hides models.
+void mstory5_BabyBowserCopyStepPeach1(omObjData *obj) {
     omObjData *other = mstory5_ActorsPeach[4].obj;
     s16 model = obj->model[1];
 
     Hu3DModelAttrChange(model, 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    mstory5_ObjMoveTo(obj, &mstory5_GuestCopyStepPeach1Dest, 40);
+    mstory5_ObjMoveTo(obj, &mstory5_BabyBowserCopyStepPeach1Dest, 40);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
     while (!(mstory5_ActorsPeach[3].flags & 8)) {
         HuPrcVSleep();
@@ -1610,22 +1610,22 @@ void mstory5_GuestCopyStepPeach1(omObjData *obj) {
         HuPrcVSleep();
     }
     HuPrcSleep(10);
-    mstory5_ObjRotTo(obj, &mstory5_GuestCopyStepPeach1Rot2, 40);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserCopyStepPeach1Rot2, 40);
     while (!(mstory5_ActorsPeach[3].flags & 1)) {
         HuPrcVSleep();
     }
     HuPrcSleep(50);
-    mstory5_ObjRotTo(obj, &mstory5_GuestCopyStepPeach1Rot, 10);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserCopyStepPeach1Rot, 10);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[1]].unk02, 0, 10, 2);
-    mstory5_ObjMoveTo(obj, &mstory5_GuestCopyStepPeach1Dest2, 10);
+    mstory5_ObjMoveTo(obj, &mstory5_BabyBowserCopyStepPeach1Dest2, 10);
     Hu3DMotionShiftSet(model, HmfModelData[other->motion[0]].unk02, 0, 10, 2);
     HuPrcSleep(40);
-    mstory5_ObjRotTo(obj, &mstory5_GuestCopyStepPeach1Rot2, 10);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserCopyStepPeach1Rot2, 10);
     while (!(mstory5_ActorsPeach[3].flags & 4)) {
         HuPrcVSleep();
     }
     HuPrcSleep(20);
-    mstory5_ObjRotTo(obj, &mstory5_GuestCopyStepPeach1Rot, 30);
+    mstory5_ObjRotTo(obj, &mstory5_BabyBowserCopyStepPeach1Rot, 30);
     while (!(mstory5_ActorsPeach[3].flags & 0x20)) {
         HuPrcVSleep();
     }
@@ -1635,8 +1635,8 @@ void mstory5_GuestCopyStepPeach1(omObjData *obj) {
     }
 }
 
-// Step of the copy of the guest model that does nothing.
-void mstory5_GuestCopyIdlePeach1(void) {
+// Step of the copy of Baby Bowser that does nothing.
+void mstory5_BabyBowserCopyIdlePeach1(void) {
 }
 
 extern Vec mstory5_StarPosPeach;
@@ -1698,25 +1698,25 @@ const Vec mstory5_BowserStepPeach1Rot3 = { 0.0f, 20.0f, 0.0f };
 
 const Vec mstory5_BowserStepPeach1Dest4 = { 68.0f, 100.0f, 214.0f };
 
-const Vec mstory5_GuestStepPeach1Dest = { -280.0f, 0.0f, 300.0f };
+const Vec mstory5_BabyBowserStepPeach1Dest = { -280.0f, 0.0f, 300.0f };
 const Vec D_80115044_mstory5 = { 820.0f, 0.0f, 300.0f };
 
-const Vec mstory5_GuestStepPeach1Dest2 = { -180.0f, 0.0f, 300.0f };
+const Vec mstory5_BabyBowserStepPeach1Dest2 = { -180.0f, 0.0f, 300.0f };
 const Vec D_8011505C_mstory5 = { 0.0f, 0.0f, 0.0f };
 
-const Vec mstory5_GuestStepPeach1Rot = { 0.0f, 90.0f, 0.0f };
+const Vec mstory5_BabyBowserStepPeach1Rot = { 0.0f, 90.0f, 0.0f };
 
-const Vec mstory5_GuestStepPeach1Rot2 = { 0.0f, 135.0f, 0.0f };
+const Vec mstory5_BabyBowserStepPeach1Rot2 = { 0.0f, 135.0f, 0.0f };
 
-const Vec mstory5_GuestCopyStepPeach1Dest = { -300.0f, 0.0f, 500.0f };
+const Vec mstory5_BabyBowserCopyStepPeach1Dest = { -300.0f, 0.0f, 500.0f };
 const Vec D_8011508C_mstory5 = { 800.0f, 0.0f, 500.0f };
 
-const Vec mstory5_GuestCopyStepPeach1Dest2 = { -200.0f, 0.0f, 500.0f };
+const Vec mstory5_BabyBowserCopyStepPeach1Dest2 = { -200.0f, 0.0f, 500.0f };
 const Vec D_801150A4_mstory5 = { 0.0f, 0.0f, 0.0f };
 
-const Vec mstory5_GuestCopyStepPeach1Rot = { 0.0f, 90.0f, 0.0f };
+const Vec mstory5_BabyBowserCopyStepPeach1Rot = { 0.0f, 90.0f, 0.0f };
 
-const Vec mstory5_GuestCopyStepPeach1Rot2 = { 0.0f, 125.0f, 0.0f };
+const Vec mstory5_BabyBowserCopyStepPeach1Rot2 = { 0.0f, 125.0f, 0.0f };
 
 extern const Vec mstory5_StarStepPeach1Dest;
 extern const Vec mstory5_StarStepPeach1Dest2;

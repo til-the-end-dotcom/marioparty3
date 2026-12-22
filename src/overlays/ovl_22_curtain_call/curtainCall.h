@@ -6,7 +6,7 @@
 
 // Curtain Call (overlay curtain_call).
 //
-// A memory game for four players. Toads, Koopas and Goombas parade across the stage behind the
+// A memory game for four players. Koopas, Goombas and Boos parade across the stage behind the
 // curtain, then a question asks which kind was in a given place, counted from one end. Each
 // player scrolls through the three kinds with the stick, presses A to lock the choice in and B
 // to change it. A player who answers wrongly is out. There are up to three rounds with longer
@@ -15,7 +15,7 @@
 //
 // curtainCall_State: 0 "start" message, 1 wait for it, 2 rounds, 3 "finish" message, 4 count the
 // winners, 5 draw, 6 winners, 7 leave.
-// curtainCall_Phase (within a round): 0 set up, 1 parade, 2 host comes in, 3 answering,
+// curtainCall_Phase (within a round): 0 set up, 1 parade, 2 Toad, the host, comes in, 3 answering,
 // 4 host leaves, 5 curtain opens, 6 show the answer.
 
 typedef struct CurtainCallEntry {

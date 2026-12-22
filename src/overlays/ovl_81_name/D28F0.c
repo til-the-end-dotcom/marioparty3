@@ -208,7 +208,7 @@ void MBDDlgWinKill(void) {
     HuWinKill(mbdDlgWinId);
 }
 
-// Like MBDlgWinCreate with up to five inserted texts; waits for the text to finish.
+// Like MBDDlgWinCreate with up to five inserted texts; waits for the text to finish.
 void MBDDlgWinInsertCreateSpeaker(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
     s16 sp10[2];
     s16 temp_v0;

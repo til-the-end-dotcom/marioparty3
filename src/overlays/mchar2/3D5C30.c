@@ -5,6 +5,7 @@ void CharVoiceInit(void);
 extern u16 omdispinfo;
 extern s16 D_800A1786_main;
 
+// Load a character model from its file number.
 static inline u16 LoadCharModel(s32 *file, s32 tag) {
     return ModelRead3(*file, tag);
 }
@@ -271,6 +272,7 @@ void MChar2_CameraControl(omObjData *obj) {
     }
 }
 
+// Put the camera back to its starting position.
 void MChar2_CameraReset(void) {
     mchar2_CameraRot.x = mchar2_CameraRot.y = mchar2_CameraRot.z = 0.0f;
     CRot.x = CRot.y = CRot.z = 0.0f;
@@ -289,6 +291,7 @@ void MChar2_ExitCheck(omObjData *obj) {
     }
 }
 
+// Leave once the wipe is done.
 void MChar2_ExitWait(void) {
     if (WipeStatGet() == 0) {
         omOvlReturnEx(1);

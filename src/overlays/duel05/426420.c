@@ -1,7 +1,8 @@
 #include "common.h"
 
-extern OvlEntrypoint D_80115680_duel05;
+extern OvlEntrypoint duel05_OvlEntryTbl;
 
-void func_801059A0_duel05(void) {
-    ovlEventCall(&D_80115680_duel05, omovlevtno);
+// Entry point: run the handler for the event this overlay was called with.
+void duel05_OvlMain(void) {
+    ovlEventCall(&duel05_OvlEntryTbl, omovlevtno);
 }

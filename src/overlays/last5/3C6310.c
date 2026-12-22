@@ -60,6 +60,7 @@ s16 Last5_WinCreate(Last5Size *size, s16 x, s16 y) {
     return HuWinPortraitCreate(-1, x, y, size->w, size->h, 0);
 }
 
+// Wait for the current player to answer the window.
 void Last5_WinPromptWait(s16 window) {
     D_800CC69C_main[window].unk20 = 1;
     HuPrcVSleep();
@@ -109,6 +110,7 @@ s16 Last5_MesCreate(s32 mess, u32 ins0, u32 ins1, u32 ins2, u32 ins3, u32 ins4, 
     return window;
 }
 
+// Close and remove a window.
 void Last5_WinClose(s16 arg0) {
     HuWinPortraitClose(arg0, 0);
     HuWinKill(arg0);
@@ -134,6 +136,7 @@ void Last5_TitlePulse(omObjData *obj) {
 L5Spr *MBSprSetCreate(s16, s16);
 void MBSprSetKill(L5Spr *);
 
+// Show the two-part title at the top of the screen.
 void Last5_TitleShow(void) {
     void *data;
     omObjData *obj;
@@ -174,6 +177,7 @@ void Last5_StatusSlideProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start the process that slides the status panels.
 Process *Last5_StatusSlideCreate(s32 arg0) {
     Process *process;
     s32 *work;
@@ -491,6 +495,7 @@ void Last5_MainProc(void) {
     }
 }
 
+// Once the wipe is done, shut everything down and return to the board.
 void Last5_ExitWait(void) {
     if (WipeStatGet() == 0) {
         Last5_BackClose();
@@ -501,6 +506,7 @@ void Last5_ExitWait(void) {
     }
 }
 
+// Start the fade to white when practice is quit.
 void Last5_ExitCheck(omObjData *obj) {
     if (D_800D530C_main != 0) {
         WipeColorSet(255, 255, 255);
@@ -510,12 +516,14 @@ void Last5_ExitCheck(omObjData *obj) {
     }
 }
 
+// Set up the model and player systems.
 void Last5_ModelInit(void) {
     MBModelInit();
     MBPlayerModelInit();
     MBMotionEndShiftInit();
 }
 
+// Shut the model and player systems down.
 void Last5_ModelClose(void) {
     MBMotionEndShiftClose();
     func_800F27C4_shared_board();
@@ -524,14 +532,15 @@ void Last5_ModelClose(void) {
 
 // Loads the background of the current board.
 void Last5_BackInit(void) {
-    s32 sp10[] = { 4, 7, 0xA, 0xD, 0x10, 0x13 };
+    s32 last5_BoardBackTbl[] = { 4, 7, 0xA, 0xD, 0x10, 0x13 };
 
     Hu3DCamInit(1);
     MBBackDataInit((u32)hvq_data_ROM_START);
-    MBBackLoad(sp10[GwSystem.current_board_index]);
+    MBBackLoad(last5_BoardBackTbl[GwSystem.current_board_index]);
     MBCameraNearFarSet(1000.0f, 10000.0f);
 }
 
+// Free the background.
 void Last5_BackClose(void) {
     MBBackKill();
     MBBackClose();

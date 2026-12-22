@@ -222,3 +222,9 @@ func_80050D38_main	SLBoxSetChecksum	stores the checksum in the buffer	sure
 func_80050D84_main	SLBoxChecksumOk	compares the checksum	sure
 func_80050DDC_main	SLBoxCopy	reads one file and writes it as another	likely
 func_80050E84_main	SLAssignSparePads	gives players 3 and 4 the free controllers	likely
+func_80057400_main	HuSprOnScreenCheck	builds the rotated corners and tests them	likely
+func_800575D8_main	HuSprQuadOnScreen	quad against the 320x240 screen	sure
+func_800579E4_main	HuSprDisp	draws one sprite	likely
+func_800589F4_main	HuSprDispTiled	builds the cell from several texture loads	guess
+func_8005988C_main	HuSprTexLoad	loads one piece of the cell into texture memory	likely
+func_80059CDC_main	HuSprTexLoad2	same into the second tile	likely

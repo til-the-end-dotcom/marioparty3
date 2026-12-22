@@ -1,6 +1,8 @@
 #include "common.h"
 #include "rom.h"
 
+// ROM access: DMA reads from the cartridge.
+
 OSPiHandle *osCartRomInit(void);
 extern OSPiHandle *D_800CDD50_main;
 extern OSMesgQueue D_800B29F0_main;
@@ -8,12 +10,14 @@ extern void *D_800B2A08_main;
 extern void *D_800CCFA8_main;
 extern OSMesgQueue D_800D6B28_main;
 
+// Start the PI manager and get the cartridge handle.
 void dmaInit(void) {
     osCreatePiManager(OS_PRIORITY_PIMGR, &D_800D6B28_main, &D_800CCFA8_main, 0x2A);
     D_800CDD50_main = osCartRomInit();
     osCreateMesgQueue(&D_800B29F0_main, &D_800B2A08_main, 0xA);
 }
 
+// Start one DMA transfer.
 s32 dmaStart(OSIoMesg *msg, u8 pri, s32 direction, u8 *src, u8 *dest, u32 size, OSMesgQueue *retQueue) {
     msg->hdr.pri = pri;
     msg->hdr.retQueue = retQueue;
@@ -23,6 +27,7 @@ s32 dmaStart(OSIoMesg *msg, u8 pri, s32 direction, u8 *src, u8 *dest, u32 size, 
     return osEPiStartDma(D_800CDD50_main, msg, direction);
 }
 
+// Read from ROM into RAM in blocks of up to 16 KB, and wait for it.
 s32 dmaRead(u32 src, u8 *dest, s32 size) {
     OSIoMesg msg;
     s32 curBlockOffset;
@@ -50,6 +55,7 @@ s32 dmaRead(u32 src, u8 *dest, s32 size) {
     return err;
 }
 
+// Like dmaRead, for code: the instruction cache is invalidated too.
 s32 dmaReadOvl(u32 src, u8 *dest, s32 size) {
     OSIoMesg msg;
     s32 curBlockOffset;

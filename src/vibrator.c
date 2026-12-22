@@ -2,12 +2,16 @@
 #include "siman.h"
 #include "game/vibrator.h"
 
+// Rumble Pak control. Requests are run on the controller (SI) thread; each retrace the motors are switched
+// according to the mode: 1 stopping, 2 starting, 3 pulsing.
+
 static OSPfs D_800BD860_main[4];
 static VibratorState D_800BDA00_main[4];
 static functionListEntry D_800BDA30_main;
 static functionListEntry D_800BDA3C_main;
 static s16 D_800BDA48_main;
 
+// Per retrace update of the four motors.
 void RetraceCallbackVibrator(void) {
     s16 i;
     VibratorState *state;
@@ -84,6 +88,7 @@ void RetraceCallbackVibrator(void) {
     }
 }
 
+// Stop all motors when the reset button is pressed.
 void PRENMICallbackVibrator(void) {
     s16 i;
     s16 id;
@@ -96,6 +101,7 @@ void PRENMICallbackVibrator(void) {
     }
 }
 
+// Detect a Rumble Pak on each controller.
 s32 _InitVibrator(void) {
     s16 i;
 
@@ -106,6 +112,7 @@ s32 _InitVibrator(void) {
     return 0;
 }
 
+// Initialise the motors and register the retrace and reset callbacks.
 void InitVibrator(void) {
     unkMesg siMesg;
 
@@ -115,6 +122,7 @@ void InitVibrator(void) {
     AddSIClient(&D_800BDA3C_main, 1, &PRENMICallbackVibrator);
 }
 
+// Set up one controller's motor and stop it; state 0 means no Rumble Pak.
 s32 _ResetVibrator(s16 *contId) {
     s16 id;
     s32 result;
@@ -165,6 +173,7 @@ void StopVibrator(s16 contId) {
     RequestSIFunction(&siMesg, _StopVibrator, &contId, 1);
 }
 
+// Start pulsing: onTime frames on, offTime frames off, for duration frames (0 = until stopped).
 void _RepeatVibrator(VibratorSetting *setting) {
     VibratorState *state;
 

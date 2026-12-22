@@ -1,9 +1,13 @@
 #include "common.h"
 
+// The thread scheduler: one thread handles the video, SP and DP interrupts, one runs audio tasks and one
+// graphics tasks. Clients get a message on each retrace.
+
 extern OSMesgQueue D_800BBAC8_main;
 extern OSMesg D_800BBAE0_main[];
 extern s32 D_800CCF2C_main;
 
+// Create the queue for the reset button event.
 void InitSchedulerEvent(void) {
     osCreateMesgQueue(&D_800BBAC8_main, D_800BBAE0_main, 8);
     osSetEventMesg(OS_EVENT_PRENMI, &D_800BBAC8_main, (OSMesg)0x29D);
@@ -49,6 +53,7 @@ void EventHandler(void);
 void ScExecuteAudio(void);
 void ScExecuteGraphics(void);
 
+// Set up the video mode, message queues and the three scheduler threads.
 void InitScheduler(u8 mode, u8 retrace) {
     D_800CE2C8_main = retrace;
     D_800CCF2C_main = 0;
@@ -82,6 +87,7 @@ void InitScheduler(u8 mode, u8 retrace) {
 }
 
 
+// Add a client that wants messages of the types in mask.
 void AddSchedulerClient(SchedClient *c, OSMesgQueue *mq, s32 mask) {
     OSIntMask prevMask = osSetIntMask(1);
 
@@ -97,6 +103,7 @@ void AddSchedulerClient(SchedClient *c, OSMesgQueue *mq, s32 mask) {
     }
 }
 
+// Take a client off the list.
 void RemoveSchedulerClient(SchedClient *c) {
     SchedClient *client;
     SchedClient *prev;

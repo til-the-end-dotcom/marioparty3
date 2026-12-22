@@ -334,10 +334,10 @@ void eyeSore_ScheduleHazards(EyeSoreObjView *owner) {
 
 #define ABS(x) ((x) > 0 ? (x) : -(x))
 
-// Moves a COM player around the core, avoiding creatures.
+// Moves a COM player around the eye, avoiding creatures.
 void eyeSore_UpdateCom(omObjData *obj) {
     EyeSoreRunnerCom *com;
-    EyeSoreCore *core;
+    EyeSoreEye *eye;
     EyeSoreHazardView *hazard;
     s16 idx;
     s16 pair;
@@ -360,7 +360,7 @@ void eyeSore_UpdateCom(omObjData *obj) {
     pair = idx * 2;
     turn = -20.0f;
     com = &eyeSore_Runners[idx];
-    core = &eyeSore_Cores[idx];
+    eye = &eyeSore_Eyes[idx];
     hit = 0;
     switch (com->difficulty) {
         case 0:
@@ -389,7 +389,7 @@ void eyeSore_UpdateCom(omObjData *obj) {
                 a = eyeSore_WrapAngle(com->angle, -hazard->angle);
                 b = eyeSore_WrapAngle(hazard->angle, -com->angle);
                 if ((a < 90.0f) | (b < 45.0f)) {
-                    com->comAction = !(hazard->dist < core->radius + (280.0f - core->radius) * 0.5) ? 3 : 4;
+                    com->comAction = !(hazard->dist < eye->radius + (280.0f - eye->radius) * 0.5) ? 3 : 4;
                     hit = 1;
                 }
                 b = (com->middleDist < 120.0f) ? 50.0f : 25.0f;
@@ -397,7 +397,7 @@ void eyeSore_UpdateCom(omObjData *obj) {
                     diff = com->middleDist - hazard->dist;
                     adiff = (diff < 0.0f) ? 0.0f - diff : diff;
                     if (adiff < hazard->radius + 60.0f) {
-                        com->comAction = !(hazard->dist < (core->radius + hazard->radius) + (280.0f - core->radius) * 0.5) ? 7 : 6;
+                        com->comAction = !(hazard->dist < (eye->radius + hazard->radius) + (280.0f - eye->radius) * 0.5) ? 7 : 6;
                         com->dodgeNo = pair + i;
                         break;
                     }
@@ -458,7 +458,7 @@ void eyeSore_UpdateCom(omObjData *obj) {
             }
             break;
         case 3:
-            tgt = core->radius + 60.0f;
+            tgt = eye->radius + 60.0f;
             if (tgt < com->comDistance) {
                 com->comDistance -= 20.0f;
             } else {
@@ -489,7 +489,7 @@ void eyeSore_UpdateCom(omObjData *obj) {
             turn = 15.0f;
             break;
         case 7:
-            com->comDistance = core->radius + 60.0f;
+            com->comDistance = eye->radius + 60.0f;
             if (++com->frame >= 5) {
                 com->comAction = 8;
                 com->frame = 0;
@@ -499,12 +499,12 @@ void eyeSore_UpdateCom(omObjData *obj) {
         case 8:
             speed = 0.0f;
             hazard = &eyeSore_Hazards[com->dodgeNo];
-            if (280.0f - hazard->dist >= 120.0f || hazard->dist - core->radius >= 220.0f || hazard->activeF == 0) {
+            if (280.0f - hazard->dist >= 120.0f || hazard->dist - eye->radius >= 220.0f || hazard->activeF == 0) {
                 com->comAction = 0;
             }
             break;
     }
-    tgt = core->radius + com->comDistance;
+    tgt = eye->radius + com->comDistance;
     a = eyeSore_WrapAngle(atan2df(obj->trans.x, obj->trans.z), turn);
     x = sindf(a) * tgt;
     z = cosdf(a) * tgt;
@@ -520,7 +520,7 @@ void eyeSore_UpdateCom(omObjData *obj) {
     }
 }
 
-// Slides a player back after touching the core.
+// Slides a player back after touching the eye.
 void eyeSore_UpdateKnockback(omObjData *obj) {
     s8 pad = obj->work[3];
     EyeSoreRunner *runner = &eyeSore_Runners[obj->work[0]];
@@ -637,12 +637,12 @@ void eyeSore_UpdateDizzy(omObjData *obj) {
     }
 }
 
-// Checks the arena edge, the core and the creatures.
+// Checks the arena edge, the eye and the creatures.
 void eyeSore_CheckCollisions(omObjData *obj) {
     s8 no = obj->work[0];
     s8 pair = no * 2;
     EyeSoreRunner *runner = &eyeSore_Runners[no];
-    EyeSoreCore *core = &eyeSore_Cores[no];
+    EyeSoreEye *eye = &eyeSore_Eyes[no];
     EyeSoreHazard *hazard;
     f32 limit;
     f32 dx;
@@ -653,16 +653,16 @@ void eyeSore_CheckCollisions(omObjData *obj) {
     s8 end;
 
     runner->middleDist = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
-    limit = core->radius + 60.0f;
+    limit = eye->radius + 60.0f;
     if (runner->middleDist > 280.0f) {
         obj->trans.x = sindf(runner->angle) * 279.0f;
         obj->trans.z = cosdf(runner->angle) * 279.0f;
     }
     if (runner->middleDist < limit) {
-        runner->knockX = core->obj->trans.x + sindf(runner->angle) * (core->radius + 115.0f + runner->lapsLeft * 6);
-        runner->knockZ = core->obj->trans.z + cosdf(runner->angle) * (core->radius + 115.0f + runner->lapsLeft * 6);
+        runner->knockX = eye->obj->trans.x + sindf(runner->angle) * (eye->radius + 115.0f + runner->lapsLeft * 6);
+        runner->knockZ = eye->obj->trans.z + cosdf(runner->angle) * (eye->radius + 115.0f + runner->lapsLeft * 6);
         runner->reaction = 1;
-        core->knockState = 1;
+        eye->knockState = 1;
         runner->frame = 0;
         eyeSore_ChangeMotion(obj, 5);
         Hu3DMotionSpeedSet(obj->model[0], 2.0f);
@@ -708,7 +708,7 @@ void eyeSore_UpdatePlayer(omObjData *obj) {
     s8 no = obj->work[0];
     EyeSorePlayerSlot *slot = &eyeSore_PlayerSlots[no];
     EyeSoreRunner *runner = &eyeSore_Runners[no];
-    EyeSoreCore *core = &eyeSore_Cores[no];
+    EyeSoreEye *eye = &eyeSore_Eyes[no];
     f32 angle;
 
     if (eyeSore_GamePhase != 2) {
@@ -793,12 +793,12 @@ void eyeSore_UpdatePlayer(omObjData *obj) {
                     return;
                 }
                 HuAudFXPlayPlayerChecked(0x48F, obj->work[0]);
-                core->radius = eyeSore_CoreSizes[runner->lapsLeft] * 75.0f;
+                eye->radius = eyeSore_EyeSizes[runner->lapsLeft] * 75.0f;
             }
         }
         if ((angle > runner->angle && angle - runner->angle < 300.0f) || (angle < 30.0f && runner->angle > 330.0f)) {
             runner->wrongWayF = 1;
-        } else if ((angle <= core->facing && runner->angle >= core->facing) || (angle > 330.0f && core->facing < 30.0f && runner->angle < 30.0f) || (angle > 330.0f && core->facing > 330.0f && angle <= core->facing)) {
+        } else if ((angle <= eye->facing && runner->angle >= eye->facing) || (angle > 330.0f && eye->facing < 30.0f && runner->angle < 30.0f) || (angle > 330.0f && eye->facing > 330.0f && angle <= eye->facing)) {
             runner->wrongWayF = 0;
         }
         runner->angle = angle;
@@ -1008,18 +1008,18 @@ void eyeSore_BreakTies(void) {
     } while (changed);
 }
 
-// Turns, shrinks and finally bursts one core.
-void eyeSore_UpdateCore(omObjData *obj) {
+// Turns, shrinks and finally bursts one eye.
+void eyeSore_UpdateEye(omObjData *obj) {
     u8 no = obj->work[0];
-    EyeSoreModelSlot *slot = &eyeSore_CoreSlots[no];
+    EyeSoreModelSlot *slot = &eyeSore_EyeSlots[no];
     EyeSoreRunner *runner = &eyeSore_Runners[no];
-    EyeSoreCore *core = &eyeSore_Cores[no];
+    EyeSoreEye *eye = &eyeSore_Eyes[no];
     omObjData *player = runner->obj;
     f32 angle;
     f32 scale;
     f32 size;
 
-    switch (core->phase) {
+    switch (eye->phase) {
         case 1:
             if (runner->burstDelay == 0 || ++slot->delayTimer >= runner->burstDelay) {
                 slot->spinSpeed -= 2.0f;
@@ -1034,7 +1034,7 @@ void eyeSore_UpdateCore(omObjData *obj) {
                     Hu3DModelAttrChange(obj->model[2], 4, 4);
                     Hu3DModelAttrChange(obj->model[3], 4, 0);
                     Hu3DModelPosSet(obj->model[3], 0.0f, 90.0f, 70.0f);
-                    core->phase++;
+                    eye->phase++;
                 }
             }
             break;
@@ -1044,13 +1044,13 @@ void eyeSore_UpdateCore(omObjData *obj) {
             if (slot->burstFrame >= 17) {
                 slot->alpha = 0;
                 Hu3DModelAttrChange(obj->model[3], 4, 4);
-                core->phase++;
+                eye->phase++;
             } else {
                 slot->alpha -= 15;
                 slot->burstFrame++;
-                if (core->soundF == 0) {
+                if (eye->soundF == 0) {
                     HuAudFXPlayPlayerChecked(0x48A, player->work[0]);
-                    core->soundF = 1;
+                    eye->soundF = 1;
                 }
                 Hu3DModelTPLvlSet(obj->model[3], slot->alpha);
             }
@@ -1062,8 +1062,8 @@ void eyeSore_UpdateCore(omObjData *obj) {
             if (runner->wrongWayF == 0) {
                 obj->rot.y = eyeSore_WrapAngle(atan2df(player->trans.x, player->trans.z), 0.0f);
             }
-            core->facing = obj->rot.y;
-            switch (core->knockState) {
+            eye->facing = obj->rot.y;
+            switch (eye->knockState) {
                 case 0:
                     break;
                 case 1:
@@ -1074,33 +1074,33 @@ void eyeSore_UpdateCore(omObjData *obj) {
                     Hu3DMotionSpeedSet(obj->model[2], 1.0f);
                     Hu3DMotionTimeSet(obj->model[2], 5.0f);
                     Hu3DModelRotSet(obj->model[2], 0.0f, runner->angle, 0.0f);
-                    Hu3DModelPosSet(obj->model[2], sindf(runner->angle) * core->radius, obj->scale.y * 50.0f, cosdf(runner->angle) * core->radius);
-                    scale = eyeSore_CoreSizes[runner->lapsLeft] * 1.4f;
+                    Hu3DModelPosSet(obj->model[2], sindf(runner->angle) * eye->radius, obj->scale.y * 50.0f, cosdf(runner->angle) * eye->radius);
+                    scale = eyeSore_EyeSizes[runner->lapsLeft] * 1.4f;
                     Hu3DModelScaleSet(obj->model[2], scale, scale, scale);
                     slot->effectTimer = 1;
-                    core->knockState++;
+                    eye->knockState++;
                     break;
                 case 2:
                     eyeSore_StepToward(0.0f, 0.0f, obj->trans.x, obj->trans.z, &slot->moveX, &slot->moveZ, &angle, 30.0f);
                     obj->trans.x += slot->moveX;
                     obj->trans.z += slot->moveZ;
                     if (slot->moveX + slot->moveZ == 0.0f) {
-                        core->knockState = 0;
+                        eye->knockState = 0;
                     }
                     break;
             }
             if (runner->lapsLeft < 0) {
-                core->phase = 1;
-                slot->shrink = eyeSore_CoreSizes[0];
+                eye->phase = 1;
+                slot->shrink = eyeSore_EyeSizes[0];
             } else {
-                scale = eyeSore_CoreSizes[runner->lapsLeft] * 0.7f;
+                scale = eyeSore_EyeSizes[runner->lapsLeft] * 0.7f;
                 if (obj->scale.z > scale) {
                     obj->scale.z -= 0.03;
                 } else {
                     obj->scale.z = scale;
                 }
                 obj->scale.x = obj->scale.y = obj->scale.z;
-                scale = eyeSore_CoreSizes[runner->lapsLeft] * 2.4f;
+                scale = eyeSore_EyeSizes[runner->lapsLeft] * 2.4f;
                 Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
             }
             if (slot->effectTimer != 0) {
@@ -1113,18 +1113,18 @@ void eyeSore_UpdateCore(omObjData *obj) {
     }
 }
 
-// Creates one core and its size table.
-void eyeSore_InitCore(omObjData *obj) {
+// Creates one eye and its size table.
+void eyeSore_InitEye(omObjData *obj) {
     u16 i = obj->work[0];
-    EyeSoreModelSlot *slot = &eyeSore_CoreSlots[i];
-    EyeSoreCore *core = &eyeSore_Cores[i];
+    EyeSoreModelSlot *slot = &eyeSore_EyeSlots[i];
+    EyeSoreEye *eye = &eyeSore_Eyes[i];
     f32 step;
 
     if (i == 0) {
         obj->model[0] = ModelRead3(0xA015D, 0x2B9);
-        eyeSore_CoreModel = obj->model[0];
+        eyeSore_EyeModel = obj->model[0];
     } else {
-        obj->model[0] = Hu3DModelLink(eyeSore_CoreModel);
+        obj->model[0] = Hu3DModelLink(eyeSore_EyeModel);
     }
     obj->model[1] = Hu3DModelLink(eyeSore_ShadowModel);
     obj->model[2] = ModelRead3(0x510002, 0x2B9);
@@ -1164,28 +1164,28 @@ void eyeSore_InitCore(omObjData *obj) {
             }
             break;
     }
-    core->radius = 75.0f;
-    core->facing = 0.0f;
-    core->soundF = 0;
-    core->obj = obj;
+    eye->radius = 75.0f;
+    eye->facing = 0.0f;
+    eye->soundF = 0;
+    eye->obj = obj;
     slot->alpha = 0xFF;
     slot->unused20 = 0.3f;
     step = 0.7f / 15.0f;
     for (i = 0; i < 15; i++) {
-        eyeSore_CoreSizes[i] = step * (i + 1) + 0.3f;
+        eyeSore_EyeSizes[i] = step * (i + 1) + 0.3f;
     }
-    obj->func = eyeSore_UpdateCore;
+    obj->func = eyeSore_UpdateEye;
 }
 
-// Adds the four cores.
-void eyeSore_CreateCores(void) {
+// Adds the four eyes.
+void eyeSore_CreateEyes(void) {
     s8 i;
     EyeSoreModelSlot *slot;
     omObjData *obj;
 
     for (i = 0; i < 4; i++) {
-        slot = &eyeSore_CoreSlots[i];
-        obj = omAddObj(0x2BC, 4, 1, -1, eyeSore_InitCore);
+        slot = &eyeSore_EyeSlots[i];
+        obj = omAddObj(0x2BC, 4, 1, -1, eyeSore_InitEye);
         obj->work[0] = i;
         slot->obj = obj;
     }
@@ -1195,7 +1195,7 @@ void eyeSore_CreateCores(void) {
 void eyeSore_UpdateHazard(omObjData *obj) {
     EyeSoreHazardSlot *hazardSlot;
     EyeSoreRunnerCom *runner;
-    EyeSoreCore *core;
+    EyeSoreEye *eye;
     EyeSoreHazardView *hazard;
     u8 id;
     u8 odd;
@@ -1211,7 +1211,7 @@ void eyeSore_UpdateHazard(omObjData *obj) {
     r = 0.0f;
     hazardSlot = (EyeSoreHazardSlot *)&eyeSore_HazardSlots[id];
     runner = &eyeSore_Runners[obj->work[1]];
-    core = &eyeSore_Cores[obj->work[1]];
+    eye = &eyeSore_Eyes[obj->work[1]];
     hazard = &eyeSore_Hazards[id];
     if (runner->lapsLeft < 0 || eyeSore_GamePhase >= 3) {
         if (hazard->state == 0) {
@@ -1234,10 +1234,10 @@ void eyeSore_UpdateHazard(omObjData *obj) {
                 v = (eyeSore_Hazards[id - 1].side + 1) % 2;
             }
             if (v == 0) {
-                r = core->radius + hazard->radius + eyeSore_Random((s16)(180.0f - (core->radius + hazard->radius + hazard->radius))) + 20.0f;
+                r = eye->radius + hazard->radius + eyeSore_Random((s16)(180.0f - (eye->radius + hazard->radius + hazard->radius))) + 20.0f;
                 hazard->side = 0;
             } else {
-                v = 280.0f - (core->radius + 200.0f + hazard->radius);
+                v = 280.0f - (eye->radius + 200.0f + hazard->radius);
                 if (v == 0) {
                     r = 280.0f;
                 }
@@ -1330,7 +1330,7 @@ void eyeSore_UpdateHazard(omObjData *obj) {
         obj->trans.z = 260.0f;
     }
     hazard->dist = dist = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
-    if (dist < core->radius + hazard->radius) {
+    if (dist < eye->radius + hazard->radius) {
         obj->trans.x = sindf(hazard->angle) * (hazard->dist + 1.0f);
         obj->trans.z = cosdf(hazard->angle) * (hazard->dist + 1.0f);
     }
@@ -1541,7 +1541,7 @@ void eyeSore_InitGame(omObjData *obj) {
     eyeSore_InitCameraViews();
     eyeSore_CreateScenery();
     eyeSore_CreatePlayers();
-    eyeSore_CreateCores();
+    eyeSore_CreateEyes();
     eyeSore_CreateHazards();
     WipeCreateIn(0xFF, 16);
     obj->func = eyeSore_UpdateGame;

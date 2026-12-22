@@ -3,10 +3,11 @@
 
 // Eye Sore (overlay eye_sore).
 //
-// Split screen race. Each player runs laps around their own object in the middle of the
-// view, the "core". Each lap makes it smaller, and after 15 laps it bursts.
+// Split screen race. Each player runs laps around their own Mr. I, the giant eyeball in the
+// middle of the view, called the "eye" here. Each lap makes it smaller, and after 15 laps
+// it bursts.
 //
-// Touching the core knocks the player back. Creatures (model c201) drop from above and make
+// Touching the eye knocks the player back. Creatures (model c201) drop from above and make
 // a player dizzy on contact: one at a time after 3 laps, up to two after 8.
 //
 // The game lasts 1800 frames or until three players finish. Each player's place, 0 for
@@ -14,7 +15,7 @@
 // nobody finished everyone gets 3. Players who finish on the same frame are ordered at random.
 //
 // comAction values: 0 hold the usual distance, 1 move in, 2 move out, 3 and 4 avoid a
-// creature ahead, 5 drift into the core, 6 and 7 sidestep, 8 wait.
+// creature ahead, 5 drift into the eye, 6 and 7 sidestep, 8 wait.
 //
 // reaction values: 0 running, 1 knocked back, 2 dizzy, 99 winner camera.
 //
@@ -190,14 +191,14 @@ typedef struct EyeSoreRunnerCom {
     /* 0x4D */ char unk4D[7];
 } EyeSoreRunnerCom; // sizeof 0x54
 
-typedef struct EyeSoreCore {
+typedef struct EyeSoreEye {
     /* 0x00 */ s8 knockState;
     /* 0x04 */ f32 radius;
     /* 0x08 */ f32 facing;
     /* 0x0C */ s8 phase;
     /* 0x0D */ s8 soundF;
     /* 0x10 */ omObjData *obj;
-} EyeSoreCore; // sizeof 0x14
+} EyeSoreEye; // sizeof 0x14
 
 typedef struct EyeSoreHazardView {
     /* 0x00 */ f32 angle;
@@ -239,7 +240,7 @@ extern s8 eyeSore_NewFinishers;
 extern s8 eyeSore_FinisherTotal;
 extern s8 eyeSore_FinishedCount;
 extern s8 eyeSore_NobodyFinishedF;
-extern EyeSoreModelSlot eyeSore_CoreSlots[];
+extern EyeSoreModelSlot eyeSore_EyeSlots[];
 extern EyeSoreModelSlot eyeSore_HazardSlots[];
 extern EyeSorePlayerSlot eyeSore_PlayerSlots[];
 extern s16 eyeSore_StepSounds[];
@@ -260,8 +261,8 @@ extern s16 eyeSore_SpriteData;
 extern u16 eyeSore_Sprite;
 extern f32 eyeSore_SpriteX;
 extern f32 eyeSore_SpriteY;
-extern f32 eyeSore_CoreSizes[15];
-extern s16 eyeSore_CoreModel;
+extern f32 eyeSore_EyeSizes[15];
+extern s16 eyeSore_EyeModel;
 extern s16 eyeSore_ShadowModel;
 extern f32 eyeSore_BurstScales[];
 extern u8 eyeSore_RingOffsets[];
@@ -270,7 +271,7 @@ extern s32 D_800A178C_main[][6];
 extern u16 eyeSore_FaceFiles[][2];
 extern s16 eyeSore_RingModel[];
 extern s32 eyeSore_FacePartNames[];
-extern EyeSoreCore eyeSore_Cores[];
+extern EyeSoreEye eyeSore_Eyes[];
 extern u8 eyeSore_ComDistances[];
 extern s8 eyeSore_ComDriftChances[];
 extern s8 eyeSore_ComBlindChances[];
@@ -280,10 +281,10 @@ void eyeSore_WaitExitFade(omObjData *obj);
 void eyeSore_InitScenery(omObjData *obj);
 void eyeSore_InitCameraViews(void);
 void eyeSore_CreatePlayers(void);
-void eyeSore_CreateCores(void);
+void eyeSore_CreateEyes(void);
 void eyeSore_CreateHazards(void);
 void eyeSore_UpdateGame(omObjData *obj);
-void eyeSore_InitCore(omObjData *obj);
+void eyeSore_InitEye(omObjData *obj);
 void eyeSore_InitHazard(omObjData *obj);
 f32 eyeSore_WrapAngle(f32 angle, f32 delta);
 void eyeSore_InitViewports(void);
@@ -293,7 +294,7 @@ void eyeSore_BreakTies(void);
 void eyeSore_UpdateHazard(omObjData *obj);
 void eyeSore_ChangeMotion(omObjData *obj, s8 motion);
 void eyeSore_PlayStepSound(omObjData *obj, s8 type);
-void eyeSore_UpdateCore(omObjData *obj);
+void eyeSore_UpdateEye(omObjData *obj);
 void eyeSore_StepToward(f32 x0, f32 z0, f32 x1, f32 z1, f32 *outX, f32 *outZ, f32 *outAngle, f32 maxSpeed);
 void eyeSore_UpdateKnockback(omObjData *obj);
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);

@@ -2006,7 +2006,7 @@ s32 logJam_PuffStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
 extern omObjData *logJam_MissFxObj;
 void logJam_MissFxUpdate(void);
 
-// Create the pool of the second effect.
+// Create the pool of the effect shown over a tosser who pressed the wrong button.
 void logJam_MissFxInit(void) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
@@ -2034,7 +2034,7 @@ void logJam_MissFxInit(void) {
     }
 }
 
-// Animate the second effect.
+// Animate the wrong button effect.
 void logJam_MissFxUpdate(void) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;
@@ -2069,7 +2069,7 @@ void logJam_MissFxUpdate(void) {
     }
 }
 
-// Start the second effect, used over a tosser who pressed the wrong button.
+// Start the wrong button effect at a position.
 s32 logJam_MissFxStart(Vec *pos, Vec *vel, Vec *scale, f32 speed, RGBA *color) {
     HuSprite_Unk84_Struct *spr;
     LogJamFx34 *fx;

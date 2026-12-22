@@ -9,8 +9,8 @@
 // Two teams of two, 30 seconds. One player of each team tosses logs onto the team's stump. There
 // are three kinds of log, and the other player has to press the matching button (A, B or Z) to
 // chop it. The right button splits the log and scores it; the wrong one costs a short delay. The
-// team with more chopped logs wins, and each of its two players gets 10 coins. The score is shown
-// as tally marks.
+// team with more chopped logs wins, and each of its two players gets 10 coins. On a
+// tie nobody does. The score is shown as tally marks and stops at 29.
 //
 // logJam_State: -1 wait, 0 fade in, 1 "start" message, 2 play, 3 "finish" message, 4 show the
 // winners, 5 wait for the message, 6 fade out, 7 leave.

@@ -59,7 +59,7 @@ void duel03_GameStart(void) {
 }
 
 // Set up the board and place both players for a new game.
-void duel03_BoardStart0(void) {
+void duel03_GameInit(void) {
     s8 link;
     s8 idx;
 
@@ -2417,7 +2417,7 @@ void duel03_ObjectSetup(void) {
 }
 
 // Start the music, set up the objects and register the space events.
-void duel03_BoardStart1(void) {
+void duel03_BoardStart(void) {
     if (GwSystem.playMode & 4) {
         HuAudSeqPlay(0x1F);
     } else {
@@ -3437,7 +3437,8 @@ const char duel03_MesStrD[] = {
     HuWinPortraitClose(win, 0);                                                                  \
     HuWinKill(win)
 
-// Start of a turn: partner choice on turn 1, partner 6 coins and partner wages.
+// Start of a turn: choose the partners on turn 1, let partner 6 give coins at random, and pay the
+// partners' wages. A player who can't pay loses the partners.
 void duel03_TurnStartPartnerCheck(void) {
     char buf[0x200];
     DuelSelB tbl;
@@ -3707,7 +3708,7 @@ void duel03_BankEventExec(void) {
         MBDDlgWinPromptWait();
         MBDDlgWinClose();
         MBDDlgWinKill();
-        duel03_OpponentSendToStart();
+        duel03_OpponentWarpExec();
         mbdMgCallModel = duel03_BankMapModel;
         MBDCurPlayerTurnProc();
         HuPrcSleep(-1);
@@ -5438,7 +5439,7 @@ s32 duel03_OpponentAheadCheck(void) {
 }
 
 // Send the other player to space 0x26 and show it with the camera.
-void duel03_OpponentSendToStart(void) {
+void duel03_OpponentWarpExec(void) {
     s8 link[2];
     s8 player = GwSystem.current_player_index ^ 1;
     GW_PLAYER *gwPlayer = MBDGetPlayerStruct(player);

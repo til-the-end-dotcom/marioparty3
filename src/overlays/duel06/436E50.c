@@ -48,7 +48,7 @@ void duel06_GameStart(void) {
 }
 
 // Set up the board and place both players for a new game.
-void duel06_BoardStart0(void) {
+void duel06_GameInit(void) {
     s8 link;
     s8 idx;
 
@@ -2407,7 +2407,7 @@ void duel06_ObjectSetup(void) {
 }
 
 // Start the music, set up the objects and register the space events.
-void duel06_BoardStart1(void) {
+void duel06_BoardStart(void) {
     if (GwSystem.playMode & 4) {
         HuAudSeqPlay(0x20);
     } else {
@@ -3501,7 +3501,8 @@ const char duel06_MesStrD[] = {
     HuWinPortraitClose(win, 0);                                                                  \
     HuWinKill(win)
 
-// Start of a turn: partner choice on turn 1, partner 6 coins and partner wages.
+// Start of a turn: choose the partners on turn 1, let partner 6 give coins at random, and pay the
+// partners' wages. A player who can't pay loses the partners.
 void duel06_TurnStartPartnerCheck(void) {
     char buf[0x200];
     DuelSelB tbl;
@@ -3771,7 +3772,7 @@ void duel06_BankEventExec(void) {
         MBDDlgWinPromptWait();
         MBDDlgWinClose();
         MBDDlgWinKill();
-        duel06_OpponentSendToStart();
+        duel06_OpponentWarpExec();
         mbdMgCallModel = duel06_BankMapModel;
         MBDCurPlayerTurnProc();
         HuPrcSleep(-1);
@@ -3838,7 +3839,7 @@ void duel06_CoinGain10EventExec(void) {
     HuPrcSleep(30);
 }
 
-// Warp the player to the other side of the board.
+// Warp the player back to their own starting space and run the landing event there.
 void duel06_WarpEventExec(void) {
     s8 link;
     s8 idx;
@@ -4334,8 +4335,9 @@ void duel06_DirEventExec(void) {
     MBDDlgWinExecCenter(0x2300);
 }
 
-// Send the opponent back to the start, facing the way the signs point.
-void duel06_OpponentSendToStart(void) {
+// Send the other player to space 0x17 and show it with the camera. They face the way the signs
+// point.
+void duel06_OpponentWarpExec(void) {
     s8 link[2];
     s32 player = GwSystem.current_player_index ^ 1;
     GW_PLAYER *gwPlayer = MBDGetPlayerStruct(player);

@@ -186,8 +186,8 @@ extern s16 duel03_PipeEntryMasu[];
 extern s16 duel03_PipeExitMasu[];
 
 void duel03_GameStart(void);
-void duel03_BoardStart0(void);
-void duel03_BoardStart1(void);
+void duel03_GameInit(void);
+void duel03_BoardStart(void);
 void duel03_BoardResume(void);
 void MBDCameraFocusVecSet(Vec *);
 void MBDStart(s32);
@@ -435,7 +435,7 @@ void duel03_PipeEventExec3(void);
 void duel03_LinkRule0(void);
 void duel03_LinkRule1(void);
 void duel03_LinkRule2(void);
-void duel03_OpponentSendToStart(void);
+void duel03_OpponentWarpExec(void);
 void duel03_EventStub1(void);
 
 #endif

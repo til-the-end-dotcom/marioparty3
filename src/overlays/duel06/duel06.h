@@ -350,7 +350,7 @@ void duel06_MapViewExec(void);
 void duel06_BranchHelpCreate(void);
 void duel06_BranchHelpKill(void);
 void duel06_GameStart(void);
-void duel06_BoardStart0(void);
+void duel06_GameInit(void);
 void duel06_VecSideDirGet(s32 arg0, s32 arg1, Vec *arg2);
 Process *duel06_CoinSprCreate(Object *arg0);
 Process *duel06_PartnerHopCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -366,7 +366,7 @@ s32 duel06_PieceActiveCheck(void);
 void duel06_PieceKill(void);
 void duel06_PieceDispOn(void);
 void duel06_PieceDispOff(void);
-void duel06_BoardStart1(void);
+void duel06_BoardStart(void);
 void duel06_BoardResume(void);
 void duel06_BankCoinUpdate(void);
 void duel06_MapCharAAction(void);
@@ -397,7 +397,7 @@ void duel06_LinkRule1(void);
 void duel06_LinkRule2(void);
 void duel06_LinkRule3(void);
 void duel06_DirEventExec(void);
-void duel06_OpponentSendToStart(void);
+void duel06_OpponentWarpExec(void);
 void duel06_EventStub1(void);
 
 #endif

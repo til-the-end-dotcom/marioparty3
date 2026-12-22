@@ -559,6 +559,7 @@ void duel01_CameraStop(void) {
     MBDCameraFocusVecSet(&mbdSavedPlayerPos);
 }
 
+// Speed up and move the saved position toward the target.
 // TODO: arg0 is a pointer
 void duel01_PosMoveFaster(s32 arg0, unkStruct05 *arg1, s32 arg2, f32 arg3) {
     arg3 = arg3 + 0.5f;
@@ -569,6 +570,7 @@ void duel01_PosMoveFaster(s32 arg0, unkStruct05 *arg1, s32 arg2, f32 arg3) {
     }
 }
 
+// Move the saved position toward the target.
 // TODO: arg0 is a pointer
 void duel01_PosTurnMove(s32 arg0, unkStruct05 *arg1, s32 arg2, f32 arg3) {
     if (arg2 & 9) {
@@ -737,8 +739,7 @@ void duel01_ModelShow(Object *arg0, Vec *arg1) {
                     HmfModelData[(o)->omObj1->model[0]].mtx[13] = HmfModelData[(o)->omObj1->model[0]].mtx[14] = 0.0f; \
     HmfModelData[(o)->omObj1->model[0]].mtx[5] = HmfModelData[(o)->omObj1->model[0]].mtx[15] = 1.0f
 
-// Koopa's attack. The partner attack functions are picked by partner number (see
-// the table registered below).
+// Koopa partner's attack.
 void duel01_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
     Vec target;
     Vec start;
@@ -2791,7 +2792,7 @@ void duel01_ObjectSetup(void) {
     duel01_PartnerAttackSet();
 }
 
-// Set up the board and both players for a new game.
+// Start the music, set up the objects and register the space events.
 void duel01_BoardStart(void) {
     if (GwSystem.playMode & 4) {
         HuAudSeqPlay(0x1F);
@@ -2873,7 +2874,7 @@ void duel01_MapCharACreate(void) {
 }
 
 extern f32 duel01_MapCharSpinAmount0;
-// Spin the map character's model.
+// Spin the first map character's model.
 void duel01_MapCharSpinProc0(void) {
     s32 angle = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 a;
@@ -2993,7 +2994,7 @@ void duel01_MapCharBCreate(void) {
 }
 
 extern f32 duel01_MapCharSpinAmount1;
-// Spin the map character's model.
+// Spin the second map character's model.
 void duel01_MapCharSpinProc1(void) {
     s32 angle = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 a;
@@ -3781,7 +3782,7 @@ void duel01_LandEventExec(s32 arg0) {
     HuPrcChildWait();
 }
 
-// Run the player's pass event if walking forward as the first player.
+// Run the first player's pass event if walking forward.
 void duel01_StartPassCheck0(void) {
     GW_PLAYER *temp_s0;
 
@@ -3792,7 +3793,7 @@ void duel01_StartPassCheck0(void) {
     }
 }
 
-// Run the player's pass event if walking forward as the first player.
+// Run the second player's pass event if walking forward.
 void duel01_StartPassCheck1(void) {
     GW_PLAYER *temp_s0;
 
@@ -3899,7 +3900,8 @@ const char duel01_MesStrD[] = {
     HuWinPortraitClose(win, 0);                                                                  \
     HuWinKill(win)
 
-// Let a player with no partner get one at the start of the first turn.
+// Start of a turn: choose the partners on turn 1, let partner 6 give coins at random, and pay the
+// partners' wages. A player who can't pay loses the partners.
 void duel01_TurnStartPartnerCheck(void) {
     char buf[0x200];
     DuelSelB tbl;
@@ -4169,7 +4171,7 @@ void duel01_BankEventExec(void) {
         MBDDlgWinPromptWait();
         MBDDlgWinClose();
         MBDDlgWinKill();
-        duel01_OpponentSendToStart();
+        duel01_OpponentWarpExec();
         mbdMgCallModel = duel01_BankMapModel;
         MBDCurPlayerTurnProc();
         HuPrcSleep(-1);
@@ -4236,7 +4238,7 @@ void duel01_CoinGain10EventExec(void) {
     HuPrcSleep(30);
 }
 
-// Warp the player to the other side of the board.
+// Warp the player back to their own starting space and run the landing event there.
 void duel01_WarpEventExec(void) {
     s8 link;
     s8 idx;
@@ -6269,8 +6271,8 @@ GW_PLAYER *MBDGetPlayerStruct(s32);
 void MBDWarpInCreate(s32, Vec *, Vec *, Vec *);
 SpaceData *MBDMasuGet(s16);
 
-// Moves the other player back to space 0x1E and shows it with the camera.
-void duel01_OpponentSendToStart(void) {
+// Send the other player to space 0x1E and show it with the camera.
+void duel01_OpponentWarpExec(void) {
     s8 link[2];
     s8 player = GwSystem.current_player_index ^ 1;
     GW_PLAYER *gwPlayer = MBDGetPlayerStruct(player);

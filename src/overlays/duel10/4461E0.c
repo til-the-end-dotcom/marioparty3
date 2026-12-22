@@ -424,7 +424,7 @@ void duel10_GameStart(void) {
 }
 
 // Set up the board and place both players for a new game.
-void duel10_BoardStart(void) {
+void duel10_GameInit(void) {
     s8 sp10;
     s8 sp11;
 
@@ -779,8 +779,7 @@ void duel10_ModelShow(Object *arg0, Vec *arg1) {
                     HmfModelData[(o)->omObj1->model[0]].mtx[13] = HmfModelData[(o)->omObj1->model[0]].mtx[14] = 0.0f; \
     HmfModelData[(o)->omObj1->model[0]].mtx[5] = HmfModelData[(o)->omObj1->model[0]].mtx[15] = 1.0f
 
-// Koopa's attack. The partner attack functions are picked by partner number (see
-// the table registered below).
+// Koopa partner's attack.
 void duel10_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
     Vec target;
     Vec start;
@@ -3462,7 +3461,7 @@ void duel10_MapCharACreate(void) {
 }
 
 extern f32 duel10_MapCharSpinAmount0;
-// Spin the map character's model.
+// Spin the first map character's model.
 void duel10_MapCharSpinProc0(void) {
     s32 angle = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 a;
@@ -3580,7 +3579,7 @@ void duel10_MapCharBCreate(void) {
 }
 
 extern f32 duel10_MapCharSpinAmount1;
-// Spin the map character's model.
+// Spin the second map character's model.
 void duel10_MapCharSpinProc1(void) {
     s32 angle = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 a;

@@ -761,8 +761,7 @@ void duel04_ModelShow(Object *arg0, Vec *arg1) {
                     HmfModelData[(o)->omObj1->model[0]].mtx[13] = HmfModelData[(o)->omObj1->model[0]].mtx[14] = 0.0f; \
     HmfModelData[(o)->omObj1->model[0]].mtx[5] = HmfModelData[(o)->omObj1->model[0]].mtx[15] = 1.0f
 
-// Koopa's attack. The partner attack functions are picked by partner number (see
-// the table registered below).
+// Koopa partner's attack.
 void duel04_KoopaAttackExec(s32 arg0, s32 arg1, Object *arg2, Object *arg3, s32 arg4, s32 arg5) {
     Vec target;
     Vec start;
@@ -2817,7 +2816,7 @@ void duel04_ObjectSetup(void) {
     duel04_PartnerAttackSet();
 }
 
-// Set up the board and both players for a new game.
+// Start the music, set up the objects and register the space events.
 void duel04_BoardStart(void) {
     if (GwSystem.playMode & 4) {
         HuAudSeqPlay(0x1F);
@@ -2898,7 +2897,7 @@ void duel04_MapCharACreate(void) {
 }
 
 extern f32 duel04_MapCharSpinAmount0;
-// Spin the map character's model.
+// Spin the first map character's model.
 void duel04_MapCharSpinProc0(void) {
     s32 angle = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 a;
@@ -3016,7 +3015,7 @@ void duel04_MapCharBCreate(void) {
 }
 
 extern f32 duel04_MapCharSpinAmount1;
-// Spin the map character's model.
+// Spin the second map character's model.
 void duel04_MapCharSpinProc1(void) {
     s32 angle = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 a;
@@ -3788,7 +3787,7 @@ void duel04_LandEventExec(s32 arg0) {
     HuPrcChildWait();
 }
 
-// Run the player's pass event if walking forward as the first player.
+// Run the first player's pass event if walking forward.
 void duel04_StartPassCheck0(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3798,7 +3797,7 @@ void duel04_StartPassCheck0(void) {
     }
 }
 
-// Run the player's pass event if walking forward as the first player.
+// Run the second player's pass event if walking forward.
 void duel04_StartPassCheck1(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
 
@@ -3904,7 +3903,8 @@ const char duel04_MesStrD[] = {
     HuWinPortraitClose(win, 0);                                                                  \
     HuWinKill(win)
 
-// Let a player with no partner get one at the start of the first turn.
+// Start of a turn: choose the partners on turn 1, let partner 6 give coins at random, and pay the
+// partners' wages. A player who can't pay loses the partners.
 void duel04_TurnStartPartnerCheck(void) {
     char buf[0x200];
     DuelSelB tbl;
@@ -4175,7 +4175,7 @@ void duel04_BankEventExec(void) {
         MBDDlgWinPromptWait();
         MBDDlgWinClose();
         MBDDlgWinKill();
-        duel04_OpponentSendToStart();
+        duel04_OpponentWarpExec();
         mbdMgCallModel = duel04_BankMapModel;
         MBDCurPlayerTurnProc();
         HuPrcSleep(-1);
@@ -4243,7 +4243,7 @@ void duel04_CoinGain10EventExec(void) {
     HuPrcSleep(30);
 }
 
-// Warp the player to the other side of the board.
+// Warp the player back to their own starting space and run the landing event there.
 void duel04_WarpEventExec(void) {
     s8 link;
     s8 idx;
@@ -7200,8 +7200,8 @@ typedef struct DuelCameraPoints {
 } DuelCameraPoints;
 void MBDWarpInCreate(s32, Vec *, Vec *, Vec *);
 
-// Moves the other player back to space 0x1E and shows it with the camera.
-void duel04_OpponentSendToStart(void) {
+// Send the other player to space 0x20 and show it with the camera.
+void duel04_OpponentWarpExec(void) {
     s8 player = GwSystem.current_player_index ^ 1;
     GW_PLAYER *gwPlayer = MBDGetPlayerStruct(player);
     SpaceData *spaceA;

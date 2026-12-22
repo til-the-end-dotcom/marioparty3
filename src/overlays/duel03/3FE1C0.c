@@ -4,8 +4,8 @@
 
 OvlEntrypoint duel03_OvlEntryTbl[] = {
     { 0, duel03_GameStart },
-    { 1, duel03_BoardStart0 },
-    { 2, duel03_BoardStart1 },
+    { 1, duel03_GameInit },
+    { 2, duel03_BoardStart },
     { 3, duel03_BoardResume },
     { -1, NULL }
 };

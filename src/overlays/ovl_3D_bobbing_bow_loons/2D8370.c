@@ -1,177 +1,90 @@
 #include "common.h"
+#include "bobbingBowLoons.h"
 
-extern s16 D_80109B18_bobbing_bow_loons;
+extern s16 bobbingBowLoons_CameraNo;
 
-void func_80107C74_bobbing_bow_loons(void);
+void bobbingBowLoons_CameraOutProc(void);
 
-void func_80107D78_bobbing_bow_loons(void);
+void bobbingBowLoons_CameraInProc(void);
 
-void func_80107E94_bobbing_bow_loons(void);
+void bobbingBowLoons_CameraFallProc(void);
 
-void func_80107F94_bobbing_bow_loons(void);
+void bobbingBowLoons_TimerProc(void);
 
-void func_80108354_bobbing_bow_loons(void);
+void bobbingBowLoons_MissProc(void);
 
-void func_801088C0_bobbing_bow_loons(void);
+void bobbingBowLoons_ThrowWaitProc(void);
 
-void func_80109594_bobbing_bow_loons(void);
+void bobbingBowLoons_ToadReactProc(void);
 
-extern omObjData *D_80109B58_bobbing_bow_loons;
+extern omObjData *bobbingBowLoons_ExclaimObj;
 
-typedef struct BobbingBowLoonsWork {
-    /* 0x00 */ u32 flags[5];
-    /* 0x14 */ f32 x[5];
-    /* 0x28 */ f32 y[5];
-    /* 0x3C */ char unk3C[0x3C];
-    /* 0x78 */ s32 unk78;
-} BobbingBowLoonsWork;
-extern omObjData *D_80109B2C_bobbing_bow_loons;
+extern omObjData *bobbingBowLoons_BalloonObj;
 
-typedef struct BobbingBowLoonsTarget {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ f32 x;
-    /* 0x08 */ f32 y;
-} BobbingBowLoonsTarget;
-extern omObjData *D_80109B30_bobbing_bow_loons;
-extern omObjData *D_80109B1C_bobbing_bow_loons;
+extern omObjData *bobbingBowLoons_HookObj;
+extern omObjData *bobbingBowLoons_PlayerObj;
 
-typedef struct BobbingBowLoonsPlayerWork {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ Vec pos;
-    /* 0x10 */ f32 scale;
-    /* 0x14 */ f32 angle;
-} BobbingBowLoonsPlayerWork;
-typedef struct BobbingBowLoonsCamWork {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ char unk04[0x10];
-    /* 0x14 */ f32 y;
-    /* 0x18 */ char unk18[0x10];
-    /* 0x28 */ f32 z;
-} BobbingBowLoonsCamWork;
-extern omObjData *D_80109B60_bobbing_bow_loons;
+extern omObjData *bobbingBowLoons_BurstObj;
 
-typedef struct BobbingBowLoonsShotWork {
-    /* 0x00 */ f32 x[5];
-    /* 0x14 */ f32 y[5];
-    /* 0x28 */ f32 z[5];
-    /* 0x3C */ u32 flags[5];
-    /* 0x50 */ f32 angle;
-    /* 0x54 */ f32 ropeX;
-    /* 0x58 */ f32 ropeY;
-} BobbingBowLoonsShotWork;
-extern omObjData *D_80109B38_bobbing_bow_loons;
-extern s32 D_80109B54_bobbing_bow_loons;
-extern s32 D_80109B40_bobbing_bow_loons[];
-extern s32 D_80109B10_bobbing_bow_loons;
-extern s16 D_80109B08_bobbing_bow_loons;
-void func_80107A7C_bobbing_bow_loons(void);
+extern omObjData *bobbingBowLoons_PrizeObj;
+extern s32 bobbingBowLoons_CaughtBalloon;
+extern s32 bobbingBowLoons_PrizeItem[];
+extern s32 bobbingBowLoons_Prize;
+extern s16 bobbingBowLoons_PullEffect;
+void bobbingBowLoons_PrizePullProc(void);
 s16 HuParticleEmitterCreate(s32, s32);
 
 void *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DMotionTrackOff(s16, u8, char *, s32, s32);
 
 void GMesPosSet(s16, f32, f32);
-extern u8 D_80109B04_bobbing_bow_loons;
+extern u8 bobbingBowLoons_HookState;
 
 void CharVoicePlay(s32);
-extern s32 D_80109B0C_bobbing_bow_loons;
-extern s16 D_80109B22_bobbing_bow_loons;
-extern s16 D_801097AA_bobbing_bow_loons[];
-extern s32 D_80109768_bobbing_bow_loons[];
+extern s32 bobbingBowLoons_PlayerNo;
+extern s16 bobbingBowLoons_WinMotionNo;
+extern s16 bobbingBowLoons_WinMotionIds[];
+extern s32 bobbingBowLoons_CharDirs[];
 
-typedef struct BowLoonPop {
-    Vec pos;
-    s32 flags;
-    f32 scale;
-    s32 timer;
-} BowLoonPop;
-extern omObjData *D_80109B5C_bobbing_bow_loons;
+extern omObjData *bobbingBowLoons_PopObj;
 
-void func_80107368_bobbing_bow_loons(omObjData *);
-extern omObjData *D_80109B34_bobbing_bow_loons;
+void bobbingBowLoons_StringMain(omObjData *);
+extern omObjData *bobbingBowLoons_StringObj;
 
-typedef struct BobOfs {
-    f32 x;
-    f32 y;
-} BobOfs;
-extern omObjData *D_80109B64_bobbing_bow_loons;
+extern omObjData *bobbingBowLoons_ToadObj;
 
 void Hu3DModelObjReplace(s16, s32, s16, s32);
-extern s32 D_80109788_bobbing_bow_loons[];
+extern s32 bobbingBowLoons_BoneNames[];
 
-typedef struct BbHookWork {
-    u32 flags;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 rot;
-} BbHookWork;
 void *HuMemAllocTag(s32 size, s16 tag);
 void Hu3DModelHookSet(s16, s16, char *);
-void func_8010817C_bobbing_bow_loons(omObjData *);
+void bobbingBowLoons_HookMain(omObjData *);
 
 void MgFlowStateSet(s32);
-s32 func_80107174_bobbing_bow_loons(void);
-extern s16 D_80109B0E_bobbing_bow_loons;
+s32 bobbingBowLoons_HitCheck(void);
+extern s16 bobbingBowLoons_PlayerPad;
 
-typedef struct BowLoonsPartPos {
-    /* 0x00 */ f32 x[5];
-    /* 0x14 */ f32 y[5];
-    /* 0x28 */ f32 z[5];
-} BowLoonsPartPos;
-
-void func_80105B64_bobbing_bow_loons(void);
-void func_80105D04_bobbing_bow_loons(void);
-void func_801065C8_bobbing_bow_loons(void);
-void func_80106A34_bobbing_bow_loons(omObjData *);
-void func_80106CC0_bobbing_bow_loons(void);
-void func_801074CC_bobbing_bow_loons(void);
-void func_80109044_bobbing_bow_loons(void);
-void func_801093DC_bobbing_bow_loons(void);
-void func_8010728C_bobbing_bow_loons(void);
-void func_8010805C_bobbing_bow_loons(void);
-void func_80109680_bobbing_bow_loons(void);
-void func_80105AE8_bobbing_bow_loons(void);
+void bobbingBowLoons_BackCreate(void);
+void bobbingBowLoons_PlayerCreate(void);
+void bobbingBowLoons_CloudCreate(void);
+void bobbingBowLoons_Main(omObjData *);
+void bobbingBowLoons_BalloonCreate(void);
+void bobbingBowLoons_PrizeCreate(void);
+void bobbingBowLoons_BurstCreate(void);
+void bobbingBowLoons_ToadCreate(void);
+void bobbingBowLoons_StringCreate(void);
+void bobbingBowLoons_HookCreate(void);
+void bobbingBowLoons_ExclaimCreate(void);
+void bobbingBowLoons_CameraInit(void);
 void Hu3DGridHitListInit(void *, s32);
 void MgFlowInit(void *);
 extern u8 D_800EBEB0_minigame[];
 extern s32 D_800EBE24_minigame;
-extern u8 D_80109720_bobbing_bow_loons[];
-extern s16 D_80109B06_bobbing_bow_loons;
+extern u8 bobbingBowLoons_FlowData[];
+extern s16 bobbingBowLoons_UnusedB06;
 
-typedef struct BblBalloons {
-    /* 0x00 */ u32 flags[5];
-    /* 0x14 */ f32 x[5];
-    /* 0x28 */ f32 y[5];
-    /* 0x3C */ f32 z[5];
-    /* 0x50 */ f32 angle[5];
-    /* 0x64 */ f32 speed[5];
-    /* 0x78 */ f32 riseSpeed;
-} BblBalloons;
-typedef struct BblBalloonFx {
-    /* 0x00 */ f32 x[5];
-    /* 0x14 */ f32 y[5];
-    /* 0x28 */ f32 z[5];
-} BblBalloonFx;
+extern f32 bobbingBowLoons_BalloonOfsX[];
 
-typedef struct BblClouds {
-    /* 0x00 */ f32 x[8];
-    /* 0x20 */ f32 y[8];
-    /* 0x40 */ f32 z[8];
-} BblClouds;
-
-typedef struct BblShadows {
-    /* 0x00 */ f32 x[7];
-    /* 0x1C */ f32 y[7];
-    /* 0x38 */ f32 z[7];
-} BblShadows;
-extern f32 D_80109748_bobbing_bow_loons[];
-
-typedef struct BblEsprite {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ char unk06[0x1E];
-} BblEsprite; // sizeof 0x24
 extern BblEsprite *D_800CD1DC_main;
 void HuScrollBgDraw(void);
 void HuScrollBgCreate(s32, s16, void *, f32, Vec *, Vec *);
@@ -179,20 +92,20 @@ s16 espFileLoad(s32);
 
 void HuAudFXPanSet(s16, s16);
 
-void func_80108C18_bobbing_bow_loons(s32);
-void func_801068B0_bobbing_bow_loons(omObjData *);
-void func_80106F44_bobbing_bow_loons(omObjData *);
-void func_80108E5C_bobbing_bow_loons(omObjData *);
-void func_80106A00_bobbing_bow_loons(void);
-void func_80107130_bobbing_bow_loons(void);
-void func_80107C48_bobbing_bow_loons(void);
-void func_80107D4C_bobbing_bow_loons(void);
-void func_80107F68_bobbing_bow_loons(void);
-void func_8010829C_bobbing_bow_loons(void);
-void func_80108894_bobbing_bow_loons(void);
-void func_80108F2C_bobbing_bow_loons(f32, f32);
-void func_801091FC_bobbing_bow_loons(void);
-extern omObjData *D_80109B28_bobbing_bow_loons;
+void bobbingBowLoons_PopCreate(s32);
+void bobbingBowLoons_CloudMain(omObjData *);
+void bobbingBowLoons_BalloonMain(omObjData *);
+void bobbingBowLoons_PopMain(omObjData *);
+void bobbingBowLoons_ExitMain(void);
+void bobbingBowLoons_BalloonRelease(void);
+void bobbingBowLoons_CameraOutStart(void);
+void bobbingBowLoons_CameraInStart(void);
+void bobbingBowLoons_TimerStart(void);
+void bobbingBowLoons_HookThrow(void);
+void bobbingBowLoons_ThrowWaitStart(void);
+void bobbingBowLoons_PopStart(f32, f32);
+void bobbingBowLoons_BalloonBurstAll(void);
+extern omObjData *bobbingBowLoons_CloudObj;
 extern u16 D_800D530C_main;
 void Hu3DModelObjAllAttrChange(s16, s32, s32);
 void Hu3DModelTexReplace(s16, char *, char *);
@@ -200,43 +113,45 @@ void HuAudFXStopAll(void);
 u16 MgFlowTimeGet(void);
 u8 MgFlowUpdate(omObjData *);
 
-void func_801059A0_bobbing_bow_loons(void) {
+// Set up the screen and create all objects.
+void bobbingBowLoons_Init(void) {
     omInitObjMan(30, 10);
     Hu3DAnimInit(16);
     Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
     HmfSprInit(64);
-    func_80105AE8_bobbing_bow_loons();
+    bobbingBowLoons_CameraInit();
     omSysObjInit();
     Hu3DBGColorSet(0, 0, 0);
-    MgFlowInit(D_80109720_bobbing_bow_loons);
+    MgFlowInit(bobbingBowLoons_FlowData);
     WipeCreateIn(0xFF, 16);
-    func_80105B64_bobbing_bow_loons();
-    func_80105D04_bobbing_bow_loons();
-    func_801065C8_bobbing_bow_loons();
-    func_80106CC0_bobbing_bow_loons();
-    func_801074CC_bobbing_bow_loons();
-    func_801093DC_bobbing_bow_loons();
-    D_80109B06_bobbing_bow_loons = 0;
+    bobbingBowLoons_BackCreate();
+    bobbingBowLoons_PlayerCreate();
+    bobbingBowLoons_CloudCreate();
+    bobbingBowLoons_BalloonCreate();
+    bobbingBowLoons_PrizeCreate();
+    bobbingBowLoons_ToadCreate();
+    bobbingBowLoons_UnusedB06 = 0;
     D_800EBE24_minigame = 0;
-    D_80109B04_bobbing_bow_loons = 0;
-    D_80109B10_bobbing_bow_loons = -1;
-    omAddObj(80, 0, 0, -1, func_80106A34_bobbing_bow_loons);
-    func_8010728C_bobbing_bow_loons();
-    func_8010805C_bobbing_bow_loons();
-    func_80109044_bobbing_bow_loons();
-    func_80109680_bobbing_bow_loons();
+    bobbingBowLoons_HookState = 0;
+    bobbingBowLoons_Prize = -1;
+    omAddObj(80, 0, 0, -1, bobbingBowLoons_Main);
+    bobbingBowLoons_StringCreate();
+    bobbingBowLoons_HookCreate();
+    bobbingBowLoons_BurstCreate();
+    bobbingBowLoons_ExclaimCreate();
     CZoom = 1000.0f;
     Center.x = 200.0f;
     Center.y = 80.0f;
     Center.z = 0.0f;
 }
 
-void func_80105AE8_bobbing_bow_loons(void) {
+// Set up the camera.
+void bobbingBowLoons_CameraInit(void) {
     s16 temp_v0;
 
     omCameraInit(1U);
     temp_v0 = omCameraViewAdd();
-    D_80109B18_bobbing_bow_loons = temp_v0;
+    bobbingBowLoons_CameraNo = temp_v0;
     Hu3DCamSetPerspective(temp_v0, 30.0f, 80.0f, 8000.0f);
     CZoom = 500.0f;
     CRot.x = 0.0f;
@@ -247,7 +162,8 @@ void func_80105AE8_bobbing_bow_loons(void) {
     Center.z = 0.0f;
 }
 
-void func_80105B64_bobbing_bow_loons(void) {
+// Create the background and scenery.
+void bobbingBowLoons_BackCreate(void) {
     Vec vecA;
     Vec vecB;
     omObjData *obj;
@@ -273,23 +189,24 @@ void func_80105B64_bobbing_bow_loons(void) {
     Hu3DModelScaleSet(obj->model[2], 1.0f, 2.0f, 1.0f);
 }
 
-const char D_801097D0_bobbing_bow_loons[] = "c005_000-bmerge6";
+const char bobbingBowLoons_BoneName5[] = "c005_000-bmerge6";
 
-const char D_801097E4_bobbing_bow_loons[] = "Luigi1-migi-te1_1";
+const char bobbingBowLoons_BoneName4[] = "Luigi1-migi-te1_1";
 
-const char D_801097F8_bobbing_bow_loons[] = "c003_000-bmerge1_8";
+const char bobbingBowLoons_BoneName3[] = "c003_000-bmerge1_8";
 
-const char D_8010980C_bobbing_bow_loons[] = "C002_000b-bmerge16";
+const char bobbingBowLoons_BoneName2[] = "C002_000b-bmerge16";
 
-const char D_80109820_bobbing_bow_loons[] = "c001_000-migi-te2_3";
+const char bobbingBowLoons_BoneName1[] = "c001_000-migi-te2_3";
 
-const char D_80109834_bobbing_bow_loons[] = "migi-te3_2_1";
+const char bobbingBowLoons_BoneName0[] = "migi-te3_2_1";
 
 s16 HuSprAnimDataLoad(s32);
-void func_80106260_bobbing_bow_loons(omObjData *);
-extern s16 D_80109B20_bobbing_bow_loons[2];
+void bobbingBowLoons_PlayerDraw(omObjData *);
+extern s16 bobbingBowLoons_WinMotion[2];
 
-void func_80105D04_bobbing_bow_loons(void) {
+// Load the player, the balloon and the basket.
+void bobbingBowLoons_PlayerCreate(void) {
     s32 altFiles[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0x03 };
     s32 bodyFiles[8] = { 0xA0, 0xA0, 0xA0, 0xA0, 0xA0, 0xA0, 0xA0, 0x00 };
     s32 motions[8][3] = {
@@ -315,19 +232,19 @@ void func_80105D04_bobbing_bow_loons(void) {
 
     for (i = 0; i < 4; i++) {
         if (GwPlayer[i].group == 0) {
-            D_80109B0C_bobbing_bow_loons = i;
+            bobbingBowLoons_PlayerNo = i;
             break;
         }
     }
-    obj = omAddObj(80, 4, 10, -1, func_80106260_bobbing_bow_loons);
+    obj = omAddObj(80, 4, 10, -1, bobbingBowLoons_PlayerDraw);
     obj->data = HuMemAllocTag(sizeof(BobbingBowLoonsPlayerWork), 0x7918);
-    D_80109B1C_bobbing_bow_loons = obj;
+    bobbingBowLoons_PlayerObj = obj;
     player = obj->data;
     player->flags = 1;
     player->scale = 1.0f;
     player->flags = 1;
-    chr = GwPlayer[D_80109B0C_bobbing_bow_loons].chr;
-    dir = D_80109768_bobbing_bow_loons[chr] << 16;
+    chr = GwPlayer[bobbingBowLoons_PlayerNo].chr;
+    dir = bobbingBowLoons_CharDirs[chr] << 16;
     file = dir | bodyFiles[chr];
     obj->model[0] = ModelRead3(file, 0x6A9);
     obj->model[2] = ModelRead3(basketFiles[chr] | 0x5E0000, 0x6BD);
@@ -340,26 +257,27 @@ void func_80105D04_bobbing_bow_loons(void) {
     omSetRot(obj, 0.0f, 270.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
     Hu3DModelRotSet(obj->model[3], 0.0f, 270.0f, 0.0f);
-    D_80109B20_bobbing_bow_loons[0] = HuCharTexAnimLoad(obj->model[0], 1, D_801097AA_bobbing_bow_loons[chr * 2], dir | sprFiles[chr]);
-    D_80109B20_bobbing_bow_loons[1] = HuSprAnimDataLoad(dir | animFiles[chr]);
+    bobbingBowLoons_WinMotion[0] = HuCharTexAnimLoad(obj->model[0], 1, bobbingBowLoons_WinMotionIds[chr * 2], dir | sprFiles[chr]);
+    bobbingBowLoons_WinMotion[1] = HuSprAnimDataLoad(dir | animFiles[chr]);
     Hu3DModelDynamicFree(obj->model[0]);
     for (i = 0; i < 4; i++) {
         MotionRead(obj, i, HuCharDataIdGet(chr, motions[chr][i]));
     }
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
-    Hu3DModelObjReplace(obj->model[2], D_80109788_bobbing_bow_loons[chr], obj->model[0], D_80109788_bobbing_bow_loons[chr]);
+    Hu3DModelObjReplace(obj->model[2], bobbingBowLoons_BoneNames[chr], obj->model[0], bobbingBowLoons_BoneNames[chr]);
     obj->model[1] = ModelRead3(balloonFiles[chr] | 0x5E0000, 0x6B9);
-    Hu3DModelPosSet(obj->model[1], player->pos.x + D_80109748_bobbing_bow_loons[GwPlayer[D_80109B0C_bobbing_bow_loons].chr], player->pos.y + 150.0f, player->pos.z + 0.0f);
+    Hu3DModelPosSet(obj->model[1], player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr], player->pos.y + 150.0f, player->pos.z + 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.5f, 1.5f, 1.5f);
 }
 
-void func_80106260_bobbing_bow_loons(omObjData *obj) {
+// Place the player's models and bob the player up and down.
+void bobbingBowLoons_PlayerDraw(omObjData *obj) {
     BobbingBowLoonsPlayerWork *player = obj->data;
     f32 scale;
 
     omSetSca(obj, player->scale, player->scale, player->scale);
     omSetTra(obj, player->pos.x, player->pos.y - 50.0f, player->pos.z);
-    Hu3DModelPosSet(obj->model[1], player->pos.x + D_80109748_bobbing_bow_loons[GwPlayer[D_80109B0C_bobbing_bow_loons].chr], player->pos.y + 150.0f, player->pos.z + 0.0f);
+    Hu3DModelPosSet(obj->model[1], player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr], player->pos.y + 150.0f, player->pos.z + 0.0f);
     Hu3DModelPosSet(obj->model[3], player->pos.x, player->pos.y - 50.0f, player->pos.z + 2.0f);
     scale = player->scale * 1.5f;
     Hu3DModelScaleSet(obj->model[1], scale, scale, scale);
@@ -372,26 +290,29 @@ void func_80106260_bobbing_bow_loons(omObjData *obj) {
     }
 }
 
-void func_801063F8_bobbing_bow_loons(void) {
-    u8 chr = GwPlayer[D_80109B0C_bobbing_bow_loons].chr;
+// Play the player's winning motion.
+void bobbingBowLoons_PlayerCheerStart(void) {
+    u8 chr = GwPlayer[bobbingBowLoons_PlayerNo].chr;
 
-    Hu3DMotionShiftSet(D_80109B1C_bobbing_bow_loons->model[0], HmfModelData[D_80109B1C_bobbing_bow_loons->motion[1]].unk02, 0, 10, 0);
-    HuCharTexAnimStart(D_80109B1C_bobbing_bow_loons->model[0], 1, D_801097AA_bobbing_bow_loons[chr * 2], D_80109B22_bobbing_bow_loons);
-    CharVoicePlay((D_80109768_bobbing_bow_loons[chr] << 16) | 0x6F);
+    Hu3DMotionShiftSet(bobbingBowLoons_PlayerObj->model[0], HmfModelData[bobbingBowLoons_PlayerObj->motion[1]].unk02, 0, 10, 0);
+    HuCharTexAnimStart(bobbingBowLoons_PlayerObj->model[0], 1, bobbingBowLoons_WinMotionIds[chr * 2], bobbingBowLoons_WinMotionNo);
+    CharVoicePlay((bobbingBowLoons_CharDirs[chr] << 16) | 0x6F);
 }
 
-void func_801064C0_bobbing_bow_loons(void) {
-    u8 chr = GwPlayer[D_80109B0C_bobbing_bow_loons].chr;
+// Switch to the falling pose.
+void bobbingBowLoons_PlayerFallStart(void) {
+    u8 chr = GwPlayer[bobbingBowLoons_PlayerNo].chr;
 
-    Hu3DModelAttrChange(D_80109B1C_bobbing_bow_loons->model[0], 4, 4);
-    Hu3DModelAttrChange(D_80109B1C_bobbing_bow_loons->model[3], 4, 0);
-    Hu3DMotionShiftSet(D_80109B1C_bobbing_bow_loons->model[3], HmfModelData[D_80109B1C_bobbing_bow_loons->motion[2]].unk02, 0, 10, 0);
-    Hu3DMotionAttrChange(D_80109B1C_bobbing_bow_loons->model[3], 2, 2);
-    Hu3DModelObjReplace(D_80109B1C_bobbing_bow_loons->model[3], D_80109788_bobbing_bow_loons[chr], D_80109B1C_bobbing_bow_loons->model[0], D_80109788_bobbing_bow_loons[chr]);
-    func_8010934C_bobbing_bow_loons();
+    Hu3DModelAttrChange(bobbingBowLoons_PlayerObj->model[0], 4, 4);
+    Hu3DModelAttrChange(bobbingBowLoons_PlayerObj->model[3], 4, 0);
+    Hu3DMotionShiftSet(bobbingBowLoons_PlayerObj->model[3], HmfModelData[bobbingBowLoons_PlayerObj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionAttrChange(bobbingBowLoons_PlayerObj->model[3], 2, 2);
+    Hu3DModelObjReplace(bobbingBowLoons_PlayerObj->model[3], bobbingBowLoons_BoneNames[chr], bobbingBowLoons_PlayerObj->model[0], bobbingBowLoons_BoneNames[chr]);
+    bobbingBowLoons_FallEffectStart();
 }
 
-void func_801065C8_bobbing_bow_loons(void) {
+// Create the scrolling cloud layers.
+void bobbingBowLoons_CloudCreate(void) {
     s32 loadFlags[2];
     s32 files[2] = { 0x13, 0x14 };
     s32 alpha[2] = { 0x40, 0xB3 };
@@ -402,8 +323,8 @@ void func_801065C8_bobbing_bow_loons(void) {
 
     loadFlags[0] = 0xAC9;
     loadFlags[1] = 0x2C9;
-    obj = omAddObj(0xFF, 8, 0, -1, func_801068B0_bobbing_bow_loons);
-    D_80109B28_bobbing_bow_loons = obj;
+    obj = omAddObj(0xFF, 8, 0, -1, bobbingBowLoons_CloudMain);
+    bobbingBowLoons_CloudObj = obj;
     clouds = obj->data = HuMemAllocTag(sizeof(BblClouds), 0x7918);
     clouds->x[0] = 0.0f;
     clouds->x[1] = 1000.0f;
@@ -449,7 +370,8 @@ void func_801065C8_bobbing_bow_loons(void) {
     }
 }
 
-void func_801068B0_bobbing_bow_loons(omObjData *obj) {
+// Scroll the clouds.
+void bobbingBowLoons_CloudMain(omObjData *obj) {
     BblClouds *clouds = obj->data;
     s32 i;
 
@@ -475,14 +397,16 @@ void func_801068B0_bobbing_bow_loons(omObjData *obj) {
     }
 }
 
-void func_80106A00_bobbing_bow_loons(void) {
+// Leave once the screen has faded out.
+void bobbingBowLoons_ExitMain(void) {
     if (WipeStatGet() == 0) {
         HuWinAllKill();
         omOvlReturnEx(1);
     }
 }
 
-void func_80106A34_bobbing_bow_loons(omObjData *obj) {
+// Follow the minigame flow and set the prize at the end.
+void bobbingBowLoons_Main(omObjData *obj) {
     f32 hitFrames[8] = { 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f };
 
     if (D_800D530C_main != 0) {
@@ -495,11 +419,11 @@ void func_80106A34_bobbing_bow_loons(omObjData *obj) {
             if (MgFlowTimeGet() == 1) {
                 HuAudSeqPlay(0x44);
             }
-            if (HmfModelData[D_80109B1C_bobbing_bow_loons->model[0]].unk40 == hitFrames[GwPlayer[D_80109B0C_bobbing_bow_loons].chr]) {
+            if (HmfModelData[bobbingBowLoons_PlayerObj->model[0]].unk40 == hitFrames[GwPlayer[bobbingBowLoons_PlayerNo].chr]) {
                 HuAudFXPlay(0x4DA);
             }
             if (MgFlowTimeGet() == 15) {
-                func_80107C48_bobbing_bow_loons();
+                bobbingBowLoons_CameraOutStart();
                 HuAudFXPlay(0x4E0);
             }
             break;
@@ -507,49 +431,50 @@ void func_80106A34_bobbing_bow_loons(omObjData *obj) {
             break;
         case 2:
             if (MgFlowTimeGet() == 0) {
-                func_80107F68_bobbing_bow_loons();
-                func_80108894_bobbing_bow_loons();
+                bobbingBowLoons_TimerStart();
+                bobbingBowLoons_ThrowWaitStart();
             }
-            if (D_80109B04_bobbing_bow_loons == 2 || D_80109B04_bobbing_bow_loons == 3) {
-                if (D_80109B04_bobbing_bow_loons == 2) {
-                    func_801091FC_bobbing_bow_loons();
+            if (bobbingBowLoons_HookState == 2 || bobbingBowLoons_HookState == 3) {
+                if (bobbingBowLoons_HookState == 2) {
+                    bobbingBowLoons_BalloonBurstAll();
                 }
-                func_8010829C_bobbing_bow_loons();
-                D_80109B04_bobbing_bow_loons = 4;
+                bobbingBowLoons_HookThrow();
+                bobbingBowLoons_HookState = 4;
             }
             break;
         case 3:
             break;
         case 4:
-            if (D_80109B10_bobbing_bow_loons != -1) {
-                D_80109720_bobbing_bow_loons[6] = 5;
+            if (bobbingBowLoons_Prize != -1) {
+                bobbingBowLoons_FlowData[6] = 5;
             } else {
-                D_80109720_bobbing_bow_loons[6] = 7;
+                bobbingBowLoons_FlowData[6] = 7;
             }
             break;
         case 5:
-            if (D_80109B10_bobbing_bow_loons != -1) {
-                GwPlayer[D_80109B0C_bobbing_bow_loons].bonusCoin = D_80109B10_bobbing_bow_loons;
+            if (bobbingBowLoons_Prize != -1) {
+                GwPlayer[bobbingBowLoons_PlayerNo].bonusCoin = bobbingBowLoons_Prize;
             } else {
-                GwPlayer[D_80109B0C_bobbing_bow_loons].bonusCoin = -1;
+                GwPlayer[bobbingBowLoons_PlayerNo].bonusCoin = -1;
             }
             WipeCreateOut(0, 20);
-            obj->func = (void *)func_80106A00_bobbing_bow_loons;
+            obj->func = (void *)bobbingBowLoons_ExitMain;
             break;
     }
 }
 
-void func_80106CC0_bobbing_bow_loons(void) {
+// Create the five balloons.
+void bobbingBowLoons_BalloonCreate(void) {
     s32 loadFlags = 0x699;
     omObjData *obj;
     BblBalloons *balloons;
     BobbingBowLoonsPlayerWork *player;
     s32 i;
 
-    obj = omAddObj(0xFF, 10, 0, -1, func_80106F44_bobbing_bow_loons);
-    D_80109B2C_bobbing_bow_loons = obj;
+    obj = omAddObj(0xFF, 10, 0, -1, bobbingBowLoons_BalloonMain);
+    bobbingBowLoons_BalloonObj = obj;
     balloons = obj->data = HuMemAllocTag(sizeof(BblBalloons), 0x7918);
-    player = D_80109B1C_bobbing_bow_loons->data;
+    player = bobbingBowLoons_PlayerObj->data;
     for (i = 0; i < 5; i++) {
         balloons->flags[i] = 1;
         balloons->x[i] = i * 120.0f - 280.0f;
@@ -581,7 +506,8 @@ void func_80106CC0_bobbing_bow_loons(void) {
     balloons->riseSpeed = 0.0f;
 }
 
-void func_80106F44_bobbing_bow_loons(omObjData *obj) {
+// Bob the balloons, or let them float away.
+void bobbingBowLoons_BalloonMain(omObjData *obj) {
     BblBalloons *balloons = obj->data;
     s32 i;
 
@@ -612,8 +538,9 @@ void func_80106F44_bobbing_bow_loons(omObjData *obj) {
     }
 }
 
-void func_80107130_bobbing_bow_loons(void) {
-    BobbingBowLoonsWork *work = D_80109B2C_bobbing_bow_loons->data;
+// Let all balloons float away.
+void bobbingBowLoons_BalloonRelease(void) {
+    BobbingBowLoonsWork *work = bobbingBowLoons_BalloonObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -622,10 +549,11 @@ void func_80107130_bobbing_bow_loons(void) {
     work->unk78 = 0;
 }
 
-s32 func_80107174_bobbing_bow_loons(void) {
+// Return the balloon the hook touches, or -1.
+s32 bobbingBowLoons_HitCheck(void) {
     s32 hit = -1;
-    BobbingBowLoonsWork *work = D_80109B2C_bobbing_bow_loons->data;
-    BobbingBowLoonsTarget *target = D_80109B30_bobbing_bow_loons->data;
+    BobbingBowLoonsWork *work = bobbingBowLoons_BalloonObj->data;
+    BobbingBowLoonsTarget *target = bobbingBowLoons_HookObj->data;
     f32 x = target->x - 25.0f;
     f32 y = target->y - 100.0f;
     s32 i;
@@ -647,13 +575,14 @@ s32 func_80107174_bobbing_bow_loons(void) {
     return hit;
 }
 
-void func_8010728C_bobbing_bow_loons(void) {
+// Create the objects drawn under the balloons.
+void bobbingBowLoons_StringCreate(void) {
     omObjData *obj;
     s32 i;
 
-    obj = omAddObj(80, 7, 0, -1, func_80107368_bobbing_bow_loons);
+    obj = omAddObj(80, 7, 0, -1, bobbingBowLoons_StringMain);
     obj->data = HuMemAllocTag(0x54, 0x7918);
-    D_80109B34_bobbing_bow_loons = obj;
+    bobbingBowLoons_StringObj = obj;
     obj->model[0] = ModelRead3(0x5E0006, 0x4B9);
     for (i = 1; i < 7; i++) {
         obj->model[i] = Hu3DModelLink(obj->model[0]);
@@ -661,10 +590,11 @@ void func_8010728C_bobbing_bow_loons(void) {
     HmfModelData[obj->model[5]].scale.y = 1.2f;
 }
 
-void func_80107368_bobbing_bow_loons(omObjData *obj) {
+// Keep them under the balloons and the player.
+void bobbingBowLoons_StringMain(omObjData *obj) {
     BblShadows *shadows = obj->data;
-    BblBalloons *balloons = D_80109B2C_bobbing_bow_loons->data;
-    BobbingBowLoonsPlayerWork *player = D_80109B1C_bobbing_bow_loons->data;
+    BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
+    BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -672,7 +602,7 @@ void func_80107368_bobbing_bow_loons(omObjData *obj) {
         shadows->y[i] = balloons->y[i] - 100.0f;
         shadows->z[i] = balloons->z[i] - 2.0f;
     }
-    shadows->x[5] = player->pos.x + D_80109748_bobbing_bow_loons[GwPlayer[D_80109B0C_bobbing_bow_loons].chr];
+    shadows->x[5] = player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr];
     shadows->y[5] = player->pos.y + 42.0f;
     shadows->z[5] = player->pos.z - 2.0f;
     omSetTra(obj, shadows->x[0], shadows->y[0], shadows->z[0]);
@@ -689,10 +619,11 @@ typedef struct BblSprSlot {
 extern BblSprSlot *D_800CBB60_main;
 extern u16 D_800A11D0_main[];
 extern u16 D_800A11DC_main[];
-extern s32 D_80109B14_bobbing_bow_loons;
-void func_80107830_bobbing_bow_loons(omObjData *);
+extern s32 bobbingBowLoons_ComTarget;
+void bobbingBowLoons_PrizeMain(omObjData *);
 
-void func_801074CC_bobbing_bow_loons(void) {
+// Put a random prize on each balloon and pick the computer's target.
+void bobbingBowLoons_PrizeCreate(void) {
     s32 count[16];
     s32 files[16] = {
         0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C
@@ -707,18 +638,18 @@ void func_801074CC_bobbing_bow_loons(void) {
     s32 i;
     s32 j;
 
-    obj = omAddObj(0xFE, 5, 0, -1, func_80107830_bobbing_bow_loons);
+    obj = omAddObj(0xFE, 5, 0, -1, bobbingBowLoons_PrizeMain);
     obj->data = HuMemAllocTag(sizeof(BobbingBowLoonsShotWork), 0x7918);
-    D_80109B38_bobbing_bow_loons = obj;
+    bobbingBowLoons_PrizeObj = obj;
     shot = obj->data;
-    balloons = D_80109B2C_bobbing_bow_loons->data;
+    balloons = bobbingBowLoons_BalloonObj->data;
     for (i = 0; i < 16; i++) {
         count[i] = 0;
     }
     for (i = 0; i < 5; i++) {
         item = D_800A11D0_main[4 - i];
         count[item]++;
-        D_80109B40_bobbing_bow_loons[i] = item;
+        bobbingBowLoons_PrizeItem[i] = item;
         data = DataRead(files[item] | 0x210000);
         spr = HmfSprModelCreate(data, 0x699, 8);
         DataClose(data);
@@ -738,7 +669,7 @@ void func_801074CC_bobbing_bow_loons(void) {
     shot->angle = 0.0f;
     shot->ropeX = 0.0f;
     shot->ropeY = 0.0f;
-    if (GwPlayer[D_80109B0C_bobbing_bow_loons].stat & 1) {
+    if (GwPlayer[bobbingBowLoons_PlayerNo].stat & 1) {
         item = (u8)(rand8() % 100);
         for (j = 0, total = 0; j < 5; j++) {
             if (item >= total && item < total + D_800A11DC_main[j]) {
@@ -749,14 +680,15 @@ void func_801074CC_bobbing_bow_loons(void) {
         if (j == 5) {
             j = 4;
         }
-        D_80109B14_bobbing_bow_loons = j;
+        bobbingBowLoons_ComTarget = j;
     }
 }
 
-void func_80107830_bobbing_bow_loons(omObjData *obj) {
+// Move the prizes with their balloons, or with the hook.
+void bobbingBowLoons_PrizeMain(omObjData *obj) {
     BobbingBowLoonsShotWork *shot = obj->data;
-    BblBalloons *balloons = D_80109B2C_bobbing_bow_loons->data;
-    BobbingBowLoonsPlayerWork *player = D_80109B1C_bobbing_bow_loons->data;
+    BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
+    BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -771,7 +703,7 @@ void func_80107830_bobbing_bow_loons(omObjData *obj) {
             if (shot->angle >= 360.0f) {
                 shot->angle -= 360.0f;
             }
-            HuParticleEmitterPosSet(D_80109B08_bobbing_bow_loons, shot->x[i], shot->y[i], shot->z[i]);
+            HuParticleEmitterPosSet(bobbingBowLoons_PullEffect, shot->x[i], shot->y[i], shot->z[i]);
         }
         if (i == 0) {
             omSetTra(obj, shot->x[i], shot->y[i], shot->z[i]);
@@ -781,52 +713,56 @@ void func_80107830_bobbing_bow_loons(omObjData *obj) {
     }
 }
 
-void func_801079E8_bobbing_bow_loons(s32 index) {
-    BobbingBowLoonsShotWork *work = D_80109B38_bobbing_bow_loons->data;
+// A balloon was caught: remember its prize and start pulling it.
+void bobbingBowLoons_PrizeCatch(s32 index) {
+    BobbingBowLoonsShotWork *work = bobbingBowLoons_PrizeObj->data;
 
     work->flags[index] |= 2;
     work->angle = 0.0f;
     work->ropeX = 0.0f;
     work->ropeY = 0.0f;
-    D_80109B54_bobbing_bow_loons = index;
-    D_80109B10_bobbing_bow_loons = D_80109B40_bobbing_bow_loons[index];
-    D_80109B08_bobbing_bow_loons = HuParticleEmitterCreate(0xB0004, 0x6A9);
-    omAddPrcObj(func_80107A7C_bobbing_bow_loons, 0x50, 0, 0);
+    bobbingBowLoons_CaughtBalloon = index;
+    bobbingBowLoons_Prize = bobbingBowLoons_PrizeItem[index];
+    bobbingBowLoons_PullEffect = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    omAddPrcObj(bobbingBowLoons_PrizePullProc, 0x50, 0, 0);
     HuAudFXPlay(0x4DD);
 }
 
-void func_80107A7C_bobbing_bow_loons(void) {
-    BblBalloons *balloons = D_80109B2C_bobbing_bow_loons->data;
-    BobbingBowLoonsShotWork *shot = D_80109B38_bobbing_bow_loons->data;
-    BobbingBowLoonsPlayerWork *player = D_80109B1C_bobbing_bow_loons->data;
+// Pull the caught prize back to the player.
+void bobbingBowLoons_PrizePullProc(void) {
+    BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
+    BobbingBowLoonsShotWork *shot = bobbingBowLoons_PrizeObj->data;
+    BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
     f32 stepX;
     f32 stepY;
     s32 i;
 
-    func_80107130_bobbing_bow_loons();
-    Hu3DModelAttrChange(D_80109B2C_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons], 4, 4);
-    Hu3DModelAttrChange(D_80109B2C_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons + 5], 4, 4);
-    Hu3DModelAttrChange(D_80109B34_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons], 4, 4);
-    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 4, 4);
-    func_80108F2C_bobbing_bow_loons(balloons->x[D_80109B54_bobbing_bow_loons], balloons->y[D_80109B54_bobbing_bow_loons] + 50.0f);
-    shot->ropeX = shot->x[D_80109B54_bobbing_bow_loons];
-    shot->ropeY = shot->y[D_80109B54_bobbing_bow_loons] + 50.0f;
-    stepX = (player->pos.x - shot->x[D_80109B54_bobbing_bow_loons]) / 30.0f;
-    stepY = (player->pos.y + 150.0f - shot->y[D_80109B54_bobbing_bow_loons]) / 30.0f;
+    bobbingBowLoons_BalloonRelease();
+    Hu3DModelAttrChange(bobbingBowLoons_BalloonObj->model[bobbingBowLoons_CaughtBalloon], 4, 4);
+    Hu3DModelAttrChange(bobbingBowLoons_BalloonObj->model[bobbingBowLoons_CaughtBalloon + 5], 4, 4);
+    Hu3DModelAttrChange(bobbingBowLoons_StringObj->model[bobbingBowLoons_CaughtBalloon], 4, 4);
+    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 4, 4);
+    bobbingBowLoons_PopStart(balloons->x[bobbingBowLoons_CaughtBalloon], balloons->y[bobbingBowLoons_CaughtBalloon] + 50.0f);
+    shot->ropeX = shot->x[bobbingBowLoons_CaughtBalloon];
+    shot->ropeY = shot->y[bobbingBowLoons_CaughtBalloon] + 50.0f;
+    stepX = (player->pos.x - shot->x[bobbingBowLoons_CaughtBalloon]) / 30.0f;
+    stepY = (player->pos.y + 150.0f - shot->y[bobbingBowLoons_CaughtBalloon]) / 30.0f;
     for (i = 0; i < 30; i++) {
         shot->ropeX += stepX;
         shot->ropeY += stepY;
         HuPrcVSleep();
     }
-    func_80107D4C_bobbing_bow_loons();
+    bobbingBowLoons_CameraInStart();
     omDelPrcObj(NULL);
 }
 
-void func_80107C48_bobbing_bow_loons(void) {
-    omAddPrcObj(func_80107C74_bobbing_bow_loons, 80, 0, 0);
+// Start zooming the camera out.
+void bobbingBowLoons_CameraOutStart(void) {
+    omAddPrcObj(bobbingBowLoons_CameraOutProc, 80, 0, 0);
 }
 
-void func_80107C74_bobbing_bow_loons(void) {
+// Zoom out over 30 frames.
+void bobbingBowLoons_CameraOutProc(void) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
@@ -841,11 +777,13 @@ void func_80107C74_bobbing_bow_loons(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80107D4C_bobbing_bow_loons(void) {
-    omAddPrcObj(func_80107D78_bobbing_bow_loons, 80, 0, 0);
+// Start zooming the camera in.
+void bobbingBowLoons_CameraInStart(void) {
+    omAddPrcObj(bobbingBowLoons_CameraInProc, 80, 0, 0);
 }
 
-void func_80107D78_bobbing_bow_loons(void) {
+// Zoom in over 30 frames, then cheer.
+void bobbingBowLoons_CameraInProc(void) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
@@ -857,15 +795,17 @@ void func_80107D78_bobbing_bow_loons(void) {
     CZoom = 1000.0f;
     Center.x = 200.0f;
     Center.y = 80.0f;
-    func_801063F8_bobbing_bow_loons();
+    bobbingBowLoons_PlayerCheerStart();
     omDelPrcObj(NULL);
 }
 
-void func_80107E68_bobbing_bow_loons(void) {
-    omAddPrcObj(func_80107E94_bobbing_bow_loons, 80, 0, 0);
+// Start the camera move for a fall.
+void bobbingBowLoons_CameraFallStart(void) {
+    omAddPrcObj(bobbingBowLoons_CameraFallProc, 80, 0, 0);
 }
 
-void func_80107E94_bobbing_bow_loons(void) {
+// Move the camera over 20 frames.
+void bobbingBowLoons_CameraFallProc(void) {
     s32 i;
 
     for (i = 0; i < 20; i++) {
@@ -880,11 +820,13 @@ void func_80107E94_bobbing_bow_loons(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80107F68_bobbing_bow_loons(void) {
-    omAddPrcObj(func_80107F94_bobbing_bow_loons, 80, 0, 0);
+// Start the time limit.
+void bobbingBowLoons_TimerStart(void) {
+    omAddPrcObj(bobbingBowLoons_TimerProc, 80, 0, 0);
 }
 
-void func_80107F94_bobbing_bow_loons(void) {
+// Count down 10 seconds.
+void bobbingBowLoons_TimerProc(void) {
     s32 seconds = 10;
     s32 frames = 30;
 
@@ -896,28 +838,29 @@ void func_80107F94_bobbing_bow_loons(void) {
         }
         GMesTimerValueSet(seconds);
         HuPrcVSleep();
-        if (D_80109B04_bobbing_bow_loons == 4) {
+        if (bobbingBowLoons_HookState == 4) {
             break;
         }
         if (seconds <= 0) {
             break;
         }
     }
-    if (D_80109B04_bobbing_bow_loons == 0) {
-        D_80109B04_bobbing_bow_loons = 2;
+    if (bobbingBowLoons_HookState == 0) {
+        bobbingBowLoons_HookState = 2;
     }
     GMesTimerEnd();
     omDelPrcObj(NULL);
 }
 
-void func_8010805C_bobbing_bow_loons(void) {
+// Create the hook in the player's hand.
+void bobbingBowLoons_HookCreate(void) {
     omObjData *obj;
     BbHookWork *work;
     BobbingBowLoonsPlayerWork *player;
 
-    obj = D_80109B30_bobbing_bow_loons = omAddObj(0xFF, 1, 0, -1, func_8010817C_bobbing_bow_loons);
+    obj = bobbingBowLoons_HookObj = omAddObj(0xFF, 1, 0, -1, bobbingBowLoons_HookMain);
     obj->data = work = HuMemAllocTag(sizeof(BbHookWork), 0x7918);
-    player = D_80109B1C_bobbing_bow_loons->data;
+    player = bobbingBowLoons_PlayerObj->data;
     obj->model[0] = ModelRead3(0x5E0005, 0x699);
     work->flags = 0;
     work->x = 0.0f;
@@ -926,11 +869,12 @@ void func_8010805C_bobbing_bow_loons(void) {
     work->rot = 270.0f;
     omSetTra(obj, work->x, work->y, work->z);
     omSetRot(obj, 0.0f, 0.0f, work->rot);
-    Hu3DModelHookSet(obj->model[0], D_80109B1C_bobbing_bow_loons->model[0], "item_hook");
+    Hu3DModelHookSet(obj->model[0], bobbingBowLoons_PlayerObj->model[0], "item_hook");
     Hu3DModelAttrChange(obj->model[0], 0x4000, 0x4000);
 }
 
-void func_8010817C_bobbing_bow_loons(omObjData *obj) {
+// Fly the hook and check for a hit or a miss.
+void bobbingBowLoons_HookMain(omObjData *obj) {
     BbHookWork *work = obj->data;
     s32 hit;
 
@@ -938,58 +882,61 @@ void func_8010817C_bobbing_bow_loons(omObjData *obj) {
     omSetRot(obj, 0.0f, 0.0f, work->rot);
     if (work->flags & 1) {
         work->x -= 23.0f;
-        hit = func_80107174_bobbing_bow_loons();
+        hit = bobbingBowLoons_HitCheck();
         if (hit != -1) {
             MgFlowStateSet(3);
-            func_801079E8_bobbing_bow_loons(hit);
+            bobbingBowLoons_PrizeCatch(hit);
             work->flags &= ~1;
-            omVibrate(D_80109B0E_bobbing_bow_loons, 2, 2, 20);
+            omVibrate(bobbingBowLoons_PlayerPad, 2, 2, 20);
         } else if (work->x <= -290.0f) {
-            D_80109B04_bobbing_bow_loons = 0;
+            bobbingBowLoons_HookState = 0;
             MgFlowStateSet(3);
-            func_80108328_bobbing_bow_loons();
+            bobbingBowLoons_MissStart();
             work->flags &= ~1;
-            omVibrate(D_80109B0E_bobbing_bow_loons, 20, 0, 20);
+            omVibrate(bobbingBowLoons_PlayerPad, 20, 0, 20);
         }
     }
 }
 
-void func_8010829C_bobbing_bow_loons(void) {
-    BobbingBowLoonsTarget *target = D_80109B30_bobbing_bow_loons->data;
+// Throw the hook from the player.
+void bobbingBowLoons_HookThrow(void) {
+    BobbingBowLoonsTarget *target = bobbingBowLoons_HookObj->data;
 
-    target->x = D_80109B1C_bobbing_bow_loons->trans.x;
-    target->y = D_80109B1C_bobbing_bow_loons->trans.y + 100.0f;
+    target->x = bobbingBowLoons_PlayerObj->trans.x;
+    target->y = bobbingBowLoons_PlayerObj->trans.y + 100.0f;
     target->flags |= 1;
-    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 4, 0);
-    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 0x4000, 0);
+    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 4, 0);
+    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 0x4000, 0);
     HuAudFXPlay(0x4DB);
 }
 
-void func_80108328_bobbing_bow_loons(void) {
-    omAddPrcObj(func_80108354_bobbing_bow_loons, 80, 0, 0);
+// Start the miss sequence.
+void bobbingBowLoons_MissStart(void) {
+    omAddPrcObj(bobbingBowLoons_MissProc, 80, 0, 0);
 }
 
-void func_80109568_bobbing_bow_loons(void);
-void func_801096E8_bobbing_bow_loons(void);
+void bobbingBowLoons_ToadReactStart(void);
+void bobbingBowLoons_ExclaimShow(void);
 
-void func_80108354_bobbing_bow_loons(void) {
+// The hook comes back, breaks the balloon and the player falls.
+void bobbingBowLoons_MissProc(void) {
     f32 ofsX[8] = { -20.0f, 0.0f, -15.0f, 31.5f, 5.0f, 19.2f, -15.0f, 0.0f };
     f32 ofsY[8] = { 100.0f, -19.0f, 70.0f, -106.2f, -18.0f, -107.1f, 70.0f, -16.0f };
     f32 ofsZ[8] = { 15.0f, -2.5f, 0.0f, 20.5f, 0.0f, 36.2f, 0.0f, 3.0f };
-    BbHookWork *hook = D_80109B30_bobbing_bow_loons->data;
-    BobbingBowLoonsPlayerWork *player = D_80109B1C_bobbing_bow_loons->data;
-    BblBalloons *balloons = D_80109B2C_bobbing_bow_loons->data;
+    BbHookWork *hook = bobbingBowLoons_HookObj->data;
+    BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
+    BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
     f32 speed;
     s32 i;
 
-    if (D_80109B04_bobbing_bow_loons != 2) {
-        func_801091FC_bobbing_bow_loons();
+    if (bobbingBowLoons_HookState != 2) {
+        bobbingBowLoons_BalloonBurstAll();
     }
     for (i = 0; i < 5; i++) {
         balloons->flags[i] &= ~1;
     }
-    omSetTra(D_80109B58_bobbing_bow_loons, hook->x + 30.0f, hook->y - 30.0f, hook->z);
-    func_801096E8_bobbing_bow_loons();
+    omSetTra(bobbingBowLoons_ExclaimObj, hook->x + 30.0f, hook->y - 30.0f, hook->z);
+    bobbingBowLoons_ExclaimShow();
     HuAudFXPlay(0x4DE);
     hook->rot = 150.0f;
     while (hook->y < 400.0f) {
@@ -999,50 +946,52 @@ void func_80108354_bobbing_bow_loons(void) {
     }
     HuPrcSleep(15);
     hook->rot = 180.0f;
-    hook->x = D_80109B1C_bobbing_bow_loons->trans.x;
-    while (hook->y >= D_80109B1C_bobbing_bow_loons->trans.y + 300.0f) {
+    hook->x = bobbingBowLoons_PlayerObj->trans.x;
+    while (hook->y >= bobbingBowLoons_PlayerObj->trans.y + 300.0f) {
         hook->y -= 23.0f;
         HuPrcVSleep();
     }
-    hook->y = D_80109B1C_bobbing_bow_loons->trans.y - 200.0f;
-    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 4, 4);
-    Hu3DModelAttrChange(D_80109B34_bobbing_bow_loons->model[5], 4, 4);
-    Hu3DModelAttrChange(D_80109B1C_bobbing_bow_loons->model[1], 4, 4);
-    func_80108F2C_bobbing_bow_loons(player->pos.x + D_80109748_bobbing_bow_loons[GwPlayer[D_80109B0C_bobbing_bow_loons].chr], player->pos.y + 230.0f);
+    hook->y = bobbingBowLoons_PlayerObj->trans.y - 200.0f;
+    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 4, 4);
+    Hu3DModelAttrChange(bobbingBowLoons_StringObj->model[5], 4, 4);
+    Hu3DModelAttrChange(bobbingBowLoons_PlayerObj->model[1], 4, 4);
+    bobbingBowLoons_PopStart(player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr], player->pos.y + 230.0f);
     HuAudFXPlay(0x4DF);
-    HuAudFXPlay(GwPlayer[D_80109B0C_bobbing_bow_loons].chr + 0x2AC);
+    HuAudFXPlay(GwPlayer[bobbingBowLoons_PlayerNo].chr + 0x2AC);
     player->flags &= ~1;
-    player->pos.x -= ofsX[GwPlayer[D_80109B0C_bobbing_bow_loons].chr];
-    player->pos.y -= ofsY[GwPlayer[D_80109B0C_bobbing_bow_loons].chr];
-    player->pos.z -= ofsZ[GwPlayer[D_80109B0C_bobbing_bow_loons].chr];
-    func_801064C0_bobbing_bow_loons();
+    player->pos.x -= ofsX[GwPlayer[bobbingBowLoons_PlayerNo].chr];
+    player->pos.y -= ofsY[GwPlayer[bobbingBowLoons_PlayerNo].chr];
+    player->pos.z -= ofsZ[GwPlayer[bobbingBowLoons_PlayerNo].chr];
+    bobbingBowLoons_PlayerFallStart();
     HuPrcSleep(30);
-    HuAudFXPlayPlayerChecked(GwPlayer[D_80109B0C_bobbing_bow_loons].chr + 0x287, D_80109B0E_bobbing_bow_loons);
-    Hu3DMotionAttrChange(D_80109B1C_bobbing_bow_loons->model[3], 1, 1);
+    HuAudFXPlayPlayerChecked(GwPlayer[bobbingBowLoons_PlayerNo].chr + 0x287, bobbingBowLoons_PlayerPad);
+    Hu3DMotionAttrChange(bobbingBowLoons_PlayerObj->model[3], 1, 1);
     speed = -20.0f;
     while (player->pos.y >= -500.0f) {
         player->pos.y += speed;
         speed -= 5.0f;
         HuPrcVSleep();
     }
-    func_80109568_bobbing_bow_loons();
+    bobbingBowLoons_ToadReactStart();
     MgFlowStateSet(3);
     omDelPrcObj(NULL);
 }
 
-void func_80108894_bobbing_bow_loons(void) {
-    omAddPrcObj(func_801088C0_bobbing_bow_loons, 80, 0, 0);
+// Start waiting for the throw.
+void bobbingBowLoons_ThrowWaitStart(void) {
+    omAddPrcObj(bobbingBowLoons_ThrowWaitProc, 80, 0, 0);
 }
 
-extern s32 D_80109B14_bobbing_bow_loons;
+extern s32 bobbingBowLoons_ComTarget;
 
-void func_801088C0_bobbing_bow_loons(void) {
+// Wait for A, or for the computer's aim.
+void bobbingBowLoons_ThrowWaitProc(void) {
     f32 angle[5];
     f32 low[5] = { 120.0f, 300.0f, 120.0f, 320.0f, 160.0f };
     f32 high[5] = { 140.0f, 320.0f, 140.0f, 340.0f, 180.0f };
     f32 aim[5];
     s32 done = FALSE;
-    BblBalloons *balloons = D_80109B2C_bobbing_bow_loons->data;
+    BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
     s32 range;
     s32 hit;
     s32 blocked;
@@ -1050,38 +999,38 @@ void func_801088C0_bobbing_bow_loons(void) {
     s32 i;
 
     while (!done) {
-        if (GwPlayer[D_80109B0C_bobbing_bow_loons].stat & 1) {
-            range = (4 - GwPlayer[D_80109B0C_bobbing_bow_loons].cpu_difficulty) * 5;
+        if (GwPlayer[bobbingBowLoons_PlayerNo].stat & 1) {
+            range = (4 - GwPlayer[bobbingBowLoons_PlayerNo].cpu_difficulty) * 5;
             for (i = 0; i < 5; i++) {
                 aim[i] = rand8() % (range * 2) - range + low[i];
             }
             hit = 0;
-            angle[D_80109B14_bobbing_bow_loons] = balloons->angle[D_80109B14_bobbing_bow_loons];
-            if (high[D_80109B14_bobbing_bow_loons] < 360.0f) {
-                if (angle[D_80109B14_bobbing_bow_loons] >= aim[D_80109B14_bobbing_bow_loons] && angle[D_80109B14_bobbing_bow_loons] < high[D_80109B14_bobbing_bow_loons]) {
+            angle[bobbingBowLoons_ComTarget] = balloons->angle[bobbingBowLoons_ComTarget];
+            if (high[bobbingBowLoons_ComTarget] < 360.0f) {
+                if (angle[bobbingBowLoons_ComTarget] >= aim[bobbingBowLoons_ComTarget] && angle[bobbingBowLoons_ComTarget] < high[bobbingBowLoons_ComTarget]) {
                     hit = 1;
                 }
             } else {
-                if ((angle[D_80109B14_bobbing_bow_loons] >= 0.0f && angle[D_80109B14_bobbing_bow_loons] < high[D_80109B14_bobbing_bow_loons] - 360.0f) || (angle[D_80109B14_bobbing_bow_loons] >= low[D_80109B14_bobbing_bow_loons] && angle[D_80109B14_bobbing_bow_loons] < 360.0f)) {
+                if ((angle[bobbingBowLoons_ComTarget] >= 0.0f && angle[bobbingBowLoons_ComTarget] < high[bobbingBowLoons_ComTarget] - 360.0f) || (angle[bobbingBowLoons_ComTarget] >= low[bobbingBowLoons_ComTarget] && angle[bobbingBowLoons_ComTarget] < 360.0f)) {
                     hit++;
                 }
             }
             if (hit != 0) {
                 blocked = 0;
-                y = balloons->y[D_80109B14_bobbing_bow_loons];
-                for (i = D_80109B14_bobbing_bow_loons + 1; i < 5; i++) {
+                y = balloons->y[bobbingBowLoons_ComTarget];
+                for (i = bobbingBowLoons_ComTarget + 1; i < 5; i++) {
                     if (balloons->y[i] >= y - 20.0f && balloons->y[i] < y + 20.0f) {
                         blocked++;
                         break;
                     }
                 }
                 if (blocked == 0) {
-                    D_80109B04_bobbing_bow_loons = 3;
+                    bobbingBowLoons_HookState = 3;
                     break;
                 }
             }
-        } else if (D_800D5558_main[GwPlayer[D_80109B0C_bobbing_bow_loons].pad] & 0x8000) {
-            D_80109B04_bobbing_bow_loons = 3;
+        } else if (D_800D5558_main[GwPlayer[bobbingBowLoons_PlayerNo].pad] & 0x8000) {
+            bobbingBowLoons_HookState = 3;
             break;
         }
         HuPrcVSleep();
@@ -1089,18 +1038,19 @@ void func_801088C0_bobbing_bow_loons(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80108C18_bobbing_bow_loons(s32 big) {
-    omObjData *obj = omAddObj(0xFF, 2, 0, -1, func_80108E5C_bobbing_bow_loons);
+// Create the pop effect.
+void bobbingBowLoons_PopCreate(s32 big) {
+    omObjData *obj = omAddObj(0xFF, 2, 0, -1, bobbingBowLoons_PopMain);
     BowLoonPop *pop;
 
-    D_80109B5C_bobbing_bow_loons = obj;
+    bobbingBowLoons_PopObj = obj;
     pop = obj->data = HuMemAllocTag(0x1C, 0x7918);
     obj->model[0] = ModelRead3(0x5E0011, 0x6CD);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
     Hu3DModelVtxBufferCopy(obj->model[0]);
     obj->model[1] = ModelRead3(0x5E0012, 0x6DD);
     if (big != 0) {
-        switch (GwPlayer[D_80109B0C_bobbing_bow_loons].chr) {
+        switch (GwPlayer[bobbingBowLoons_PlayerNo].chr) {
             case 0:
                 Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c1_DEF");
                 break;
@@ -1139,7 +1089,8 @@ void func_80108C18_bobbing_bow_loons(s32 big) {
     pop->scale = 0.1f;
 }
 
-void func_80108E5C_bobbing_bow_loons(omObjData *obj) {
+// Grow the pop effect and remove it.
+void bobbingBowLoons_PopMain(omObjData *obj) {
     BowLoonPop *work = obj->data;
 
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
@@ -1147,42 +1098,44 @@ void func_80108E5C_bobbing_bow_loons(omObjData *obj) {
         work->scale += 0.03f;
         Hu3DModelExplodeSet(obj->model[0], work->scale, work->scale * 25.0f, 2);
         if (++work->timer == 30) {
-            Hu3DModelAttrChange(D_80109B5C_bobbing_bow_loons->model[0], 4, 4);
+            Hu3DModelAttrChange(bobbingBowLoons_PopObj->model[0], 4, 4);
             work->flags &= ~1;
         }
     }
 }
 
-void func_80108F2C_bobbing_bow_loons(f32 x, f32 y) {
-    BobbingBowLoonsPlayerWork *player = D_80109B1C_bobbing_bow_loons->data;
+// Show a pop at a position.
+void bobbingBowLoons_PopStart(f32 x, f32 y) {
+    BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
     BowLoonPop *pop;
     f32 scale;
     s32 big;
 
-    if (x == player->pos.x + D_80109748_bobbing_bow_loons[GwPlayer[D_80109B0C_bobbing_bow_loons].chr]) {
+    if (x == player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr]) {
         scale = 1.5f;
         big = 1;
     } else {
         big = 0;
         scale = 1.0f;
     }
-    func_80108C18_bobbing_bow_loons(big);
-    pop = D_80109B5C_bobbing_bow_loons->data;
+    bobbingBowLoons_PopCreate(big);
+    pop = bobbingBowLoons_PopObj->data;
     pop->flags |= 1;
-    Hu3DModelAttrChange(D_80109B5C_bobbing_bow_loons->model[0], 4, 0);
+    Hu3DModelAttrChange(bobbingBowLoons_PopObj->model[0], 4, 0);
     pop->pos.x = x;
     pop->pos.y = y;
     pop->pos.z = 16.0f;
-    omSetSca(D_80109B5C_bobbing_bow_loons, scale, scale, scale);
+    omSetSca(bobbingBowLoons_PopObj, scale, scale, scale);
 }
 
-void func_801090EC_bobbing_bow_loons(omObjData *);
+void bobbingBowLoons_BurstMain(omObjData *);
 
-void func_80109044_bobbing_bow_loons(void) {
-    omObjData *obj = omAddObj(255, 2, 0, -1, func_801090EC_bobbing_bow_loons);
+// Create the burst effects.
+void bobbingBowLoons_BurstCreate(void) {
+    omObjData *obj = omAddObj(255, 2, 0, -1, bobbingBowLoons_BurstMain);
     s32 i;
 
-    D_80109B60_bobbing_bow_loons = obj;
+    bobbingBowLoons_BurstObj = obj;
     obj->data = HuMemAllocTag(0x3C, 31000);
     obj->model[0] = ModelRead3(0x5D0008, 0xA3D);
     for (i = 1; i < 5; i++) {
@@ -1190,7 +1143,8 @@ void func_80109044_bobbing_bow_loons(void) {
     }
 }
 
-void func_801090EC_bobbing_bow_loons(omObjData *obj) {
+// Hide the bursts when they finish.
+void bobbingBowLoons_BurstMain(omObjData *obj) {
     BowLoonsPartPos *pos = obj->data;
     s32 i;
 
@@ -1205,46 +1159,49 @@ void func_801090EC_bobbing_bow_loons(omObjData *obj) {
     }
 }
 
-void func_801091FC_bobbing_bow_loons(void) {
-    BblBalloonFx *fx = D_80109B60_bobbing_bow_loons->data;
-    BblBalloons *balloons = D_80109B2C_bobbing_bow_loons->data;
+// Burst every balloon.
+void bobbingBowLoons_BalloonBurstAll(void) {
+    BblBalloonFx *fx = bobbingBowLoons_BurstObj->data;
+    BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        Hu3DModelAttrChange(D_80109B2C_bobbing_bow_loons->model[i], 4, 4);
-        Hu3DModelAttrChange(D_80109B34_bobbing_bow_loons->model[i], 4, 4);
-        Hu3DModelAttrChange(D_80109B38_bobbing_bow_loons->model[i], 4, 4);
+        Hu3DModelAttrChange(bobbingBowLoons_BalloonObj->model[i], 4, 4);
+        Hu3DModelAttrChange(bobbingBowLoons_StringObj->model[i], 4, 4);
+        Hu3DModelAttrChange(bobbingBowLoons_PrizeObj->model[i], 4, 4);
         fx->x[i] = balloons->x[i];
         fx->y[i] = balloons->y[i] + 50.0f;
         fx->z[i] = balloons->z[i] + 2.0f;
         balloons->flags[i] &= ~1;
         balloons->y[i] = -1000.0f;
-        Hu3DModelAttrChange(D_80109B60_bobbing_bow_loons->model[i], 4, 0);
+        Hu3DModelAttrChange(bobbingBowLoons_BurstObj->model[i], 4, 0);
     }
 }
 
-void func_8010934C_bobbing_bow_loons(void) {
-    BobbingBowLoonsCamWork *cam = D_80109B60_bobbing_bow_loons->data;
-    BobbingBowLoonsPlayerWork *player = D_80109B1C_bobbing_bow_loons->data;
+// Show a burst at the player.
+void bobbingBowLoons_FallEffectStart(void) {
+    BobbingBowLoonsCamWork *cam = bobbingBowLoons_BurstObj->data;
+    BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
 
     cam->x = player->pos.x;
     cam->y = player->pos.y + 50.0f;
     cam->z = player->pos.z + 2.0f;
-    Hu3DModelAttrChange(D_80109B60_bobbing_bow_loons->model[0], 4, 0);
-    Hu3DMotionTimeSet(D_80109B60_bobbing_bow_loons->model[0], 0);
+    Hu3DModelAttrChange(bobbingBowLoons_BurstObj->model[0], 4, 0);
+    Hu3DMotionTimeSet(bobbingBowLoons_BurstObj->model[0], 0);
 }
 
-void func_801094B0_bobbing_bow_loons(omObjData *);
+void bobbingBowLoons_ToadDraw(omObjData *);
 typedef struct BobbingBowLoons93DCWork {
     /* 0x00 */ f32 unk0;
     /* 0x04 */ s32 unk4;
 } BobbingBowLoons93DCWork;
 
-void func_801093DC_bobbing_bow_loons(void) {
-    omObjData *obj = omAddObj(255, 2, 0, -1, func_801094B0_bobbing_bow_loons);
+// Create the character who watches from the side.
+void bobbingBowLoons_ToadCreate(void) {
+    omObjData *obj = omAddObj(255, 2, 0, -1, bobbingBowLoons_ToadDraw);
     BobbingBowLoons93DCWork *work;
 
-    D_80109B64_bobbing_bow_loons = obj;
+    bobbingBowLoons_ToadObj = obj;
     work = obj->data = HuMemAllocTag(sizeof(BobbingBowLoons93DCWork), 31000);
     obj->model[0] = ModelRead3(0xA00EE, 0x6D9);
     omSetSca(obj, 0.7f, 0.7f, 0.7f);
@@ -1254,7 +1211,8 @@ void func_801093DC_bobbing_bow_loons(void) {
     work->unk4 = 0;
 }
 
-void func_801094B0_bobbing_bow_loons(omObjData *obj) {
+// Place the watcher and its head.
+void bobbingBowLoons_ToadDraw(omObjData *obj) {
     f32 *work = obj->data;
     s16 model;
     f32 *part;
@@ -1268,12 +1226,14 @@ void func_801094B0_bobbing_bow_loons(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
 }
 
-void func_80109568_bobbing_bow_loons(void) {
-    omAddPrcObj(func_80109594_bobbing_bow_loons, 80, 0, 0);
+// Start the watcher's reaction.
+void bobbingBowLoons_ToadReactStart(void) {
+    omAddPrcObj(bobbingBowLoons_ToadReactProc, 80, 0, 0);
 }
 
-void func_80109594_bobbing_bow_loons(void) {
-    BobOfs *ofs = D_80109B64_bobbing_bow_loons->data;
+// The watcher moves and hops.
+void bobbingBowLoons_ToadReactProc(void) {
+    BobOfs *ofs = bobbingBowLoons_ToadObj->data;
     s32 i;
     s32 j;
 
@@ -1281,7 +1241,7 @@ void func_80109594_bobbing_bow_loons(void) {
         ofs->x += 10.0f;
         HuPrcVSleep();
     }
-    func_80107E68_bobbing_bow_loons();
+    bobbingBowLoons_CameraFallStart();
     HuPrcSleep(20);
     HuAudFXPlay(0x2A0);
     for (i = 0; i < 30; i++) {
@@ -1297,14 +1257,16 @@ void func_80109594_bobbing_bow_loons(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80109680_bobbing_bow_loons(void) {
+// Create the effect shown at the hook when it misses.
+void bobbingBowLoons_ExclaimCreate(void) {
     omObjData *obj = omAddObj(255, 1, 0, -1, NULL);
 
-    D_80109B58_bobbing_bow_loons = obj;
+    bobbingBowLoons_ExclaimObj = obj;
     obj->data = HuMemAllocTag(8, 31000);
     obj->model[0] = ModelRead3(0xB0003, 0x6DD);
 }
 
-void func_801096E8_bobbing_bow_loons(void) {
-    Hu3DModelAttrChange(D_80109B58_bobbing_bow_loons->model[0], 4, 0);
+// Show that effect.
+void bobbingBowLoons_ExclaimShow(void) {
+    Hu3DModelAttrChange(bobbingBowLoons_ExclaimObj->model[0], 4, 0);
 }

@@ -1,26 +1,28 @@
 #include "common.h"
+#include "ovl_08_thwomp_pull.h"
 typedef struct {
-    /* 0x00 */ s8 unk00;
-    /* 0x01 */ s8 unk01;
-    /* 0x02 */ s8 unk02;
-    /* 0x03 */ s8 unk03;
-    /* 0x04 */ s8 unk04;
+    /* 0x00 */ s8 playerNo;  // Index into GwPlayer.
+    /* 0x01 */ s8 slot;      // 0 plays alone, 1 to 3 are the team.
+    /* 0x02 */ s8 pad;       // Controller number.
+    /* 0x03 */ s8 chr;
+    /* 0x04 */ s8 cpuLevel;  // -1 for a human.
     /* 0x05 */ char unk05[1];
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0C */ s32 unk0C;
+    /* 0x06 */ s16 eyeAnim;
+    /* 0x08 */ s16 mouthAnim;
+    /* 0x0C */ s32 winVoice; // Sound played when this player wins.
 } ThwompPlayer; // Size 0x10
 
+// The result part of thwomp_pull_FlowData, from its offset 0x06 on.
 typedef struct {
-    /* 0x00 */ u8 unk00;
+    /* 0x00 */ u8 resultType;
     /* 0x01 */ char unk01[0x11];
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-    /* 0x14 */ u8 unk14;
+    /* 0x12 */ u8 winner;
+    /* 0x13 */ u8 otherWinner1;
+    /* 0x14 */ u8 otherWinner2;
     /* 0x15 */ char unk15[7];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-} ThwompHud;
+    /* 0x1C */ s16 finishDelay; // Frames.
+    /* 0x1E */ s16 closeDelay;  // Frames.
+} ThwompResult;
 
 #include "overlays/minigame.h"
 #include "game/pause.h"
@@ -43,35 +45,35 @@ typedef struct ThwompHookMot {
 } ThwompHookMot;
 ThwompHookMot *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DModelHookSet(s16, s16, char *);
-extern u32 D_8010EE24_thwomp_pull;
-extern f32 D_8010EE28_thwomp_pull[2];
-extern u8 D_8010EE30_thwomp_pull[2];
-extern u8 D_8010EE34_thwomp_pull[2][3];
-extern u16 D_8010EE3C_thwomp_pull[2];
-extern u8 D_8010EE40_thwomp_pull[2];
-extern u8 D_8010EE44_thwomp_pull[2];
-extern u8 D_8010EE48_thwomp_pull[2][3];
-extern u8 D_8010EE50_thwomp_pull[2];
-extern f32 D_8010EE54_thwomp_pull[2][2];
-extern u8 D_8010EE64_thwomp_pull[2][2];
-extern f32 D_8010EE68_thwomp_pull[2][4];
-extern f32 D_8010EE88_thwomp_pull[2][4];
-extern f32 D_8010EEA8_thwomp_pull[2][4];
-extern f32 D_8010EEC8_thwomp_pull[2][4];
-extern f32 D_8010EEE8_thwomp_pull[2][4];
-extern f32 D_8010EF08_thwomp_pull[2][4];
-extern u8 D_8010EF28_thwomp_pull[2];
-extern f32 D_8010EF2C_thwomp_pull[2];
-extern u8 D_8010EF34_thwomp_pull[2];
-extern s8 D_8010EF38_thwomp_pull[4];
-extern u8 D_8010EF3C_thwomp_pull[4];
-extern u8 D_8010EF40_thwomp_pull[4];
-extern u8 D_8010EF44_thwomp_pull[4];
-extern u16 D_8010EF48_thwomp_pull[2];
-extern u8 D_8010EF4C_thwomp_pull[2][3];
-extern f32 D_8010EF54_thwomp_pull[2][3];
-extern u8 D_8010EF6C_thwomp_pull[2];
-extern f32 D_8010EF70_thwomp_pull[];
+extern u32 thwomp_pull_FrameCount;
+extern f32 thwomp_pull_PullZ[2];
+extern u8 thwomp_pull_StepTimer[2];
+extern u8 thwomp_pull_MissTimer[2][3];
+extern u16 thwomp_pull_PressTimer[2];
+extern u8 thwomp_pull_PressF[2];
+extern u8 thwomp_pull_OrderStep[2];
+extern u8 thwomp_pull_ButtonOrder[2][3];
+extern u8 thwomp_pull_CrackNo[2];
+extern f32 thwomp_pull_CrackZ[2][2];
+extern u8 thwomp_pull_CrackFrame[2][2];
+extern f32 thwomp_pull_BallX[2][4];
+extern f32 thwomp_pull_BallY[2][4];
+extern f32 thwomp_pull_BallZ[2][4];
+extern f32 thwomp_pull_BallVelX[2][4];
+extern f32 thwomp_pull_BallVelY[2][4];
+extern f32 thwomp_pull_BallVelZ[2][4];
+extern u8 thwomp_pull_BallState[2];
+extern f32 thwomp_pull_BallBreakTime[2];
+extern u8 thwomp_pull_ThrowTimer[2];
+extern s8 thwomp_pull_CpuTimer[4];
+extern u8 thwomp_pull_CpuMissF[4];
+extern u8 thwomp_pull_StunTimer[4];
+extern u8 thwomp_pull_ReachTimer[4];
+extern u16 thwomp_pull_ThrowFrame[2];
+extern u8 thwomp_pull_DustTimer[2][3];
+extern f32 thwomp_pull_DustZ[2][3];
+extern u8 thwomp_pull_BreakModelTimer[2];
+extern f32 thwomp_pull_HopHeights[];
 
 void Hu3DModelLightDirSet(s16, f32, f32, f32);
 void Hu3DModelLightColorSet(s16, s32, s32, s32);
@@ -80,51 +82,51 @@ s32 Hu3DMotionBake(s32, s32);
 void Hu3DMotionBakeSet(s32, s32, s16);
 void HmfAnimHide(HmfData *);
 
-// Local initializers whose rodata gcc shares with func_801097AC_thwomp_pull; copied as structs until that function is C.
+// Local initializers whose rodata gcc shares with thwomp_pull_SideCreate; copied as structs until that function is C.
 typedef struct {
     f32 v[4];
 } ThwompF4;
 typedef struct {
     s32 v[8];
 } ThwompS8;
-extern const ThwompF4 D_8010F008_thwomp_pull;
-extern const ThwompF4 D_8010F018_thwomp_pull;
-extern const ThwompS8 D_8010F028_thwomp_pull;
+extern const ThwompF4 thwomp_pull_WinJumpShiftX;
+extern const ThwompF4 thwomp_pull_WinJumpShiftZ;
+extern const ThwompS8 thwomp_pull_ChrIndexTbl;
 
 void Hu3DMotionBakeKill(s32);
 extern s16 D_800EB934_minigame;
-extern ThwompHud D_8010ED66_thwomp_pull;
-extern u32 D_8010ED88_thwomp_pull;
-extern f32 D_8010F470_thwomp_pull[3];
-extern f32 D_8010F47C_thwomp_pull[3];
-extern f32 D_8010F488_thwomp_pull[3];
-extern f32 D_8010F494_thwomp_pull[3];
-extern f32 D_8010F4A0_thwomp_pull[3];
-extern f32 D_8010F4AC_thwomp_pull[3];
-extern ThwompPlayer *D_8010F4F8_thwomp_pull[4];
-extern f32 D_8010F510_thwomp_pull[];
-extern s32 D_8010F528_thwomp_pull;
-extern s16 D_8010F530_thwomp_pull;
-extern f32 D_8010F540_thwomp_pull[];
-extern omObjData *D_8010F56C_thwomp_pull;
-extern u16 D_8010F570_thwomp_pull;
-extern f32 D_8010F578_thwomp_pull[];
-extern s32 D_8010F5A4_thwomp_pull;
-extern u8 D_8010F5A8_thwomp_pull;
-extern s32 D_8010F5AC_thwomp_pull[2];
+extern ThwompResult thwomp_pull_Result;
+extern u32 thwomp_pull_WinJumpTimer;
+extern f32 thwomp_pull_WinX[3];
+extern f32 thwomp_pull_WinY[3];
+extern f32 thwomp_pull_WinZ[3];
+extern f32 thwomp_pull_WinVelX[3];
+extern f32 thwomp_pull_WinVelY[3];
+extern f32 thwomp_pull_WinVelZ[3];
+extern ThwompPlayer *thwomp_pull_Players[4];
+extern f32 thwomp_pull_PlayerY[];
+extern s32 thwomp_pull_RopeAnim;
+extern s16 thwomp_pull_State;
+extern f32 thwomp_pull_PlayerZ[];
+extern omObjData *thwomp_pull_TeamObj;
+extern u16 thwomp_pull_ExitF;
+extern f32 thwomp_pull_PlayerX[];
+extern s32 thwomp_pull_StateTimer;
+extern u8 thwomp_pull_QuitTimer;
+extern s32 thwomp_pull_SnowmanAnims[2];
 
-extern f32 D_8010F534_thwomp_pull[2];
-extern s32 D_8010F53C_thwomp_pull;
-extern u8 D_8010F564_thwomp_pull[];
-extern u8 D_8010F565_thwomp_pull;
-extern s8 D_8010F566_thwomp_pull;
-extern omObjData *D_8010F568_thwomp_pull[];
-extern f32 D_8010F588_thwomp_pull;
-void func_80107FF4_thwomp_pull(s16 *, s16 *, s16 *, s16 *);
+extern f32 thwomp_pull_ShakeY[2];
+extern s32 thwomp_pull_IntroTimer;
+extern u8 thwomp_pull_ShakeFrames[];
+extern u8 thwomp_pull_ShakeFramesTeam;
+extern s8 thwomp_pull_WinSide;
+extern omObjData *thwomp_pull_SideObjs[];
+extern f32 thwomp_pull_ZoomRate;
+void thwomp_pull_ViewDraw(s16 *, s16 *, s16 *, s16 *);
 
-void func_801097AC_thwomp_pull(omObjData *, s32);
+void thwomp_pull_SideCreate(omObjData *, s32);
 
-void func_8010AF88_thwomp_pull(omObjData *);
+void thwomp_pull_SideUpdate(omObjData *);
 
 typedef struct ThwompPullUnk98 {
     /* 0x00 */ char unk00[8];
@@ -134,24 +136,25 @@ typedef struct ThwompPullUnk98 {
 typedef struct ThwompFileList {
     /* 0x00 */ s32 file[10];
 } ThwompFileList;
-extern const ThwompFileList D_8010F080_thwomp_pull;
-extern s16 D_8010F550_thwomp_pull[];
-extern s16 D_8010F590_thwomp_pull[];
-void func_80106E78_thwomp_pull(void);
+extern const ThwompFileList thwomp_pull_SprFiles;
+extern s16 thwomp_pull_SprData[];
+extern s16 thwomp_pull_Sprites[];
+void thwomp_pull_ViewUpdate(void);
 
-void func_80105D3C_thwomp_pull(omObjData *);
-void func_80106D5C_thwomp_pull(omObjData *);
-void func_8010974C_thwomp_pull(omObjData *);
-void func_80109780_thwomp_pull(omObjData *);
-extern omObjData *D_8010F52C_thwomp_pull;
-extern omObjData *D_8010F568_thwomp_pull[2];
-extern const s16 D_8010EFD0_thwomp_pull[];
-extern MgFlowData D_8010ED60_thwomp_pull;
+void thwomp_pull_GameInit(omObjData *);
+void thwomp_pull_SprCreate(omObjData *);
+void thwomp_pull_SoloSideInit(omObjData *);
+void thwomp_pull_TeamSideInit(omObjData *);
+extern omObjData *thwomp_pull_CameraObj;
+extern omObjData *thwomp_pull_SideObjs[2];
+extern const s16 thwomp_pull_PreloadChars[];
+extern MgFlowData thwomp_pull_FlowData;
 void Hu3DBGColorSet(s32, s32, s32);
 
-extern u8 D_8010EE20_thwomp_pull;
+extern u8 thwomp_pull_ProgressDrawSkipF;
 
-void func_801059A0_thwomp_pull(void) {
+// Entry point: set up the split screen, the objects and the game flow data.
+void thwomp_pull_OvlEntry(void) {
     omObjData *temp_v0;
     omObjData *temp_v0_2;
     s16 n;
@@ -189,81 +192,83 @@ void func_801059A0_thwomp_pull(void) {
     CRotM[1].y = 0.0f;
     CRotM[1].z = 0.0f;
     CZoomM[1] = 1260.0f;
-    omAddObj(0, 0, 0, -1, func_80105D3C_thwomp_pull);
-    temp_v0 = omAddObj(8, 1, 1, -1, func_80106D5C_thwomp_pull);
-    D_8010F52C_thwomp_pull = temp_v0;
+    omAddObj(0, 0, 0, -1, thwomp_pull_GameInit);
+    temp_v0 = omAddObj(8, 1, 1, -1, thwomp_pull_SprCreate);
+    thwomp_pull_CameraObj = temp_v0;
     omSetStatBit(temp_v0, 0xA0);
-    D_8010F568_thwomp_pull[0] = omAddObj(3, 52, 21, -1, func_8010974C_thwomp_pull);
-    D_8010F568_thwomp_pull[1] = omAddObj(3, 52, 21, -1, func_80109780_thwomp_pull);
+    thwomp_pull_SideObjs[0] = omAddObj(3, 52, 21, -1, thwomp_pull_SoloSideInit);
+    thwomp_pull_SideObjs[1] = omAddObj(3, 52, 21, -1, thwomp_pull_TeamSideInit);
     temp_v0_2 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     temp_v0_2->work[0] = 2;
     omSetStatBit(temp_v0_2, 0xA0);
-    GMesPreload(D_8010EFD0_thwomp_pull, 1);
+    GMesPreload(thwomp_pull_PreloadChars, 1);
     WipeCreateIn(0xFF, 0x10);
-    D_8010ED60_thwomp_pull.type = 2;
+    thwomp_pull_FlowData.type = 2; // type: which start and finish messages
     n = -1;
-    D_8010ED60_thwomp_pull.openDelay = 75;
-    D_8010ED60_thwomp_pull.timer = 1800;
-    D_8010ED60_thwomp_pull.timeDisplay = 2;
-    D_8010ED60_thwomp_pull.timerMode = 1;
-    D_8010ED60_thwomp_pull.finishDelay = 45;
-    D_8010ED60_thwomp_pull.closeDelay = 165;
-    D_8010ED60_thwomp_pull.unk04 = 0;
-    D_8010ED60_thwomp_pull.unk05 = 0;
-    D_8010ED60_thwomp_pull.timeLimit = n;
-    MgFlowInit(&D_8010ED60_thwomp_pull);
+    thwomp_pull_FlowData.openDelay = 75; // openDelay
+    thwomp_pull_FlowData.timer = 1800; // timer: 1800 frames
+    thwomp_pull_FlowData.timeDisplay = 2; // timeDisplay: seconds
+    thwomp_pull_FlowData.timerMode = 1; // timerMode: counts down
+    thwomp_pull_FlowData.finishDelay = 45; // finishDelay
+    thwomp_pull_FlowData.closeDelay = 165; // closeDelay
+    thwomp_pull_FlowData.unk04 = 0;
+    thwomp_pull_FlowData.unk05 = 0;
+    thwomp_pull_FlowData.timeLimit = n; // timeLimit: off (-1)
+    MgFlowInit(&thwomp_pull_FlowData);
 }
 
-extern f32 D_8010F520_thwomp_pull[4];
-extern ThwompPlayer D_8010F4B8_thwomp_pull[4];
-extern u8 D_8010F5B4_thwomp_pull[];
-void func_801089B4_thwomp_pull(Gfx **, s32, s32);
-void func_80105F14_thwomp_pull(void);
+extern f32 thwomp_pull_Progress[4];
+extern ThwompPlayer thwomp_pull_PlayerData[4];
+extern u8 thwomp_pull_SlotOfPlayer[];
+void thwomp_pull_ProgressDraw(Gfx **, s32, s32);
+void thwomp_pull_GameUpdate(void);
 
-void func_80105D3C_thwomp_pull(omObjData *obj) {
+// Reset the game and put each player in a slot: slot 0 is alone, slots 1 to 3 are the team.
+void thwomp_pull_GameInit(omObjData *obj) {
     s32 i;
     s32 group;
 
-    D_8010F570_thwomp_pull = 0;
-    D_8010F530_thwomp_pull = 0;
-    D_8010F5A4_thwomp_pull = 0;
-    D_8010F53C_thwomp_pull = 0;
-    D_8010F566_thwomp_pull = 5;
-    D_8010F5A8_thwomp_pull = 0;
-    D_8010F588_thwomp_pull = D_8010F520_thwomp_pull[0] = D_8010F520_thwomp_pull[1] = D_8010F520_thwomp_pull[2] =
-        D_8010F520_thwomp_pull[3] = 0.0f;
-    D_8010F564_thwomp_pull[0] = D_8010F564_thwomp_pull[1] = 0;
+    thwomp_pull_ExitF = 0;
+    thwomp_pull_State = THWOMP_INTRO;
+    thwomp_pull_StateTimer = 0;
+    thwomp_pull_IntroTimer = 0;
+    thwomp_pull_WinSide = SIDE_NONE;
+    thwomp_pull_QuitTimer = 0;
+    thwomp_pull_ZoomRate = thwomp_pull_Progress[0] = thwomp_pull_Progress[1] = thwomp_pull_Progress[2] =
+        thwomp_pull_Progress[3] = 0.0f;
+    thwomp_pull_ShakeFrames[0] = thwomp_pull_ShakeFrames[1] = 0;
     for (i = 0; i < 4; i++) {
-        D_8010F4F8_thwomp_pull[i] = &D_8010F4B8_thwomp_pull[i];
-        bzero(D_8010F4F8_thwomp_pull[i], sizeof(ThwompPlayer));
+        thwomp_pull_Players[i] = &thwomp_pull_PlayerData[i];
+        bzero(thwomp_pull_Players[i], sizeof(ThwompPlayer));
     }
     for (i = 0; i < 4; i++) {
         group = GwPlayer[i].group;
         group = (group == 3) ? 1 : ((group == 1) ? 3 : group);
-        D_8010F5B4_thwomp_pull[i] = group;
-        D_8010F4F8_thwomp_pull[group]->unk00 = i;
-        D_8010F4F8_thwomp_pull[group]->unk02 = GwPlayer[i].pad;
-        D_8010F4F8_thwomp_pull[group]->unk03 = GwPlayer[i].chr;
-        D_8010F4F8_thwomp_pull[group]->unk01 = group;
-        D_8010F4F8_thwomp_pull[group]->unk04 = (GwPlayer[i].stat & 1) ? GwPlayer[i].cpu_difficulty : -1;
+        thwomp_pull_SlotOfPlayer[i] = group;
+        thwomp_pull_Players[group]->playerNo = i;
+        thwomp_pull_Players[group]->pad = GwPlayer[i].pad;
+        thwomp_pull_Players[group]->chr = GwPlayer[i].chr;
+        thwomp_pull_Players[group]->slot = group;
+        thwomp_pull_Players[group]->cpuLevel = (GwPlayer[i].stat & 1) ? GwPlayer[i].cpu_difficulty : -1;
     }
-    Hu3DHookFuncCreate(0, func_801089B4_thwomp_pull, 2);
-    obj->func = (void (*)(omObjData *))func_80105F14_thwomp_pull;
+    Hu3DHookFuncCreate(0, thwomp_pull_ProgressDraw, 2);
+    obj->func = (void (*)(omObjData *))thwomp_pull_GameUpdate;
 }
 
-const s16 D_8010EFD0_thwomp_pull[] = {
+const s16 thwomp_pull_PreloadChars[] = {
     -32160, -32159, -32158, -32157, -32156, -32155, -32154, -32153, -32152, -32151, -32150, -32149,
     -32148, -32147, -32146, -32145, -32144, -32143, -32142, -32141, -32140, -32139, -32138, -32137,
     -32136, -32135, 0, 0,
 };
 
-const ThwompF4 D_8010F008_thwomp_pull = { { -23.0f, -98.0f, -86.0f, -98.0f } };
+const ThwompF4 thwomp_pull_WinJumpShiftX = { { -23.0f, -98.0f, -86.0f, -98.0f } };
 
-const ThwompF4 D_8010F018_thwomp_pull = { { -46.0f, -3.0f, -35.0f, -3.0f } };
+const ThwompF4 thwomp_pull_WinJumpShiftZ = { { -46.0f, -3.0f, -35.0f, -3.0f } };
 
-const ThwompS8 D_8010F028_thwomp_pull = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
+const ThwompS8 thwomp_pull_ChrIndexTbl = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
 
-void func_80105F14_thwomp_pull(void) {
+// Run the stages of the game, give the coins to the winners and leave the overlay.
+void thwomp_pull_GameUpdate(void) {
     s32 k;
     ThwompF4 dx;
     ThwompF4 dz;
@@ -273,236 +278,238 @@ void func_80105F14_thwomp_pull(void) {
     s8 n;
     u8 j;
 
-    D_8010F5A4_thwomp_pull++;
-    D_8010F53C_thwomp_pull++;
+    thwomp_pull_StateTimer++;
+    thwomp_pull_IntroTimer++;
     MgFlowUpdate();
-    switch (D_8010F530_thwomp_pull) {
-        case 0:
-            if (D_8010F5A4_thwomp_pull == 1 && D_8010F570_thwomp_pull == 0 && D_800D530C_main == 0) {
+    switch (thwomp_pull_State) {
+        case THWOMP_INTRO:
+            if (thwomp_pull_StateTimer == 1 && thwomp_pull_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudFXPlay(0x335);
             }
             if (MgFlowStateGet() == 1) {
-                D_8010F530_thwomp_pull = 1;
-                D_8010F5A4_thwomp_pull = 0;
+                thwomp_pull_State = THWOMP_START;
+                thwomp_pull_StateTimer = 0;
             }
             break;
-        case 1:
-            if (D_8010F5A4_thwomp_pull == 31 && D_8010F570_thwomp_pull == 0 && D_800D530C_main == 0) {
+        case THWOMP_START:
+            if (thwomp_pull_StateTimer == 31 && thwomp_pull_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudSeqPlay(0x2E);
             }
             if (MgFlowStateGet() == 2) {
-                D_8010F530_thwomp_pull = 2;
-                D_8010F5A4_thwomp_pull = 0;
+                thwomp_pull_State = THWOMP_PLAY;
+                thwomp_pull_StateTimer = 0;
             }
             break;
-        case 2:
-            if (D_8010F566_thwomp_pull != 5 || MgFlowStateGet() == 3) {
-                if (D_8010F566_thwomp_pull == 5) {
-                    D_8010F530_thwomp_pull = 5;
-                    D_8010F566_thwomp_pull = 4;
+        case THWOMP_PLAY:
+            if (thwomp_pull_WinSide != SIDE_NONE || MgFlowStateGet() == 3) {
+                if (thwomp_pull_WinSide == SIDE_NONE) {
+                    thwomp_pull_State = THWOMP_DRAW;
+                    thwomp_pull_WinSide = SIDE_DRAW;
                 } else {
-                    D_8010F530_thwomp_pull = 3;
+                    thwomp_pull_State = THWOMP_WIN;
                 }
-                D_8010F5A4_thwomp_pull = 0;
+                thwomp_pull_StateTimer = 0;
             }
-            if (D_8010F530_thwomp_pull != 3) {
+            if (thwomp_pull_State != THWOMP_WIN) {
                 break;
             }
             /* fallthrough */
-        case 3:
-        case 4:
-            if (D_8010F5A4_thwomp_pull == 0) {
+        case THWOMP_WIN:
+        case THWOMP_WIN_POSE:
+            if (thwomp_pull_StateTimer == 0) {
                 if (MgFlowStateGet() != 3) {
                     MgFlowStateNext();
                 }
-                if (D_8010F566_thwomp_pull == 0) {
-                    D_8010ED66_thwomp_pull.unk00 = 0;
-                    D_8010ED66_thwomp_pull.unk12 = D_8010F4F8_thwomp_pull[0]->unk00;
-                    GwPlayer[D_8010F4F8_thwomp_pull[0]->unk00].bonusCoin = 10;
+                if (thwomp_pull_WinSide == SIDE_SOLO) {
+                    thwomp_pull_Result.resultType = 0;
+                    thwomp_pull_Result.winner = thwomp_pull_Players[0]->playerNo;
+                    GwPlayer[thwomp_pull_Players[0]->playerNo].bonusCoin = 10;
                 } else {
-                    D_8010ED66_thwomp_pull.unk00 = 2;
-                    D_8010ED66_thwomp_pull.unk12 = D_8010F4F8_thwomp_pull[1]->unk00;
-                    D_8010ED66_thwomp_pull.unk13 = D_8010F4F8_thwomp_pull[3]->unk00;
-                    D_8010ED66_thwomp_pull.unk14 = D_8010F4F8_thwomp_pull[2]->unk00;
-                    GwPlayer[D_8010F4F8_thwomp_pull[1]->unk00].bonusCoin = 10;
-                    GwPlayer[D_8010F4F8_thwomp_pull[2]->unk00].bonusCoin = 10;
-                    GwPlayer[D_8010F4F8_thwomp_pull[3]->unk00].bonusCoin = 10;
+                    thwomp_pull_Result.resultType = 2;
+                    thwomp_pull_Result.winner = thwomp_pull_Players[1]->playerNo;
+                    thwomp_pull_Result.otherWinner1 = thwomp_pull_Players[3]->playerNo;
+                    thwomp_pull_Result.otherWinner2 = thwomp_pull_Players[2]->playerNo;
+                    GwPlayer[thwomp_pull_Players[1]->playerNo].bonusCoin = 10;
+                    GwPlayer[thwomp_pull_Players[2]->playerNo].bonusCoin = 10;
+                    GwPlayer[thwomp_pull_Players[3]->playerNo].bonusCoin = 10;
                 }
             }
-            if (D_8010F5A4_thwomp_pull == 2) {
+            if (thwomp_pull_StateTimer == 2) {
                 MgFlowResultDelaySet(30);
             }
-            if (D_8010F5A4_thwomp_pull >= 31 && D_8010F5A4_thwomp_pull < 62) {
-                D_8010F588_thwomp_pull = (D_8010F5A4_thwomp_pull - 31) / 30.0;
+            if (thwomp_pull_StateTimer >= 31 && thwomp_pull_StateTimer < 62) {
+                thwomp_pull_ZoomRate = (thwomp_pull_StateTimer - 31) / 30.0;
             }
-            if (D_8010F5A4_thwomp_pull >= 32 && D_8010F5A4_thwomp_pull < 80) {
-                n = D_8010F566_thwomp_pull;
+            if (thwomp_pull_StateTimer >= 32 && thwomp_pull_StateTimer < 80) {
+                n = thwomp_pull_WinSide;
                 if (n < 2) {
-                    obj = D_8010F568_thwomp_pull[n];
-                    if (D_8010ED88_thwomp_pull == 0) {
-                        for (i = 0; i < D_8010F566_thwomp_pull * 2 + 1; i++) {
-                            D_8010F470_thwomp_pull[i] = D_8010F578_thwomp_pull[D_8010F566_thwomp_pull + i];
-                            D_8010F47C_thwomp_pull[i] = D_8010F510_thwomp_pull[D_8010F566_thwomp_pull + i];
-                            D_8010F488_thwomp_pull[i] = D_8010F540_thwomp_pull[D_8010F566_thwomp_pull + i];
-                            D_8010F494_thwomp_pull[i] = (D_8010F566_thwomp_pull != 0) ? (1 - i) * 1.5 : 0.0f;
-                            D_8010F4A0_thwomp_pull[i] = 38.0f;
-                            D_8010F4AC_thwomp_pull[i] = 20.0f;
+                    obj = thwomp_pull_SideObjs[n];
+                    if (thwomp_pull_WinJumpTimer == 0) {
+                        for (i = 0; i < thwomp_pull_WinSide * 2 + 1; i++) {
+                            thwomp_pull_WinX[i] = thwomp_pull_PlayerX[thwomp_pull_WinSide + i];
+                            thwomp_pull_WinY[i] = thwomp_pull_PlayerY[thwomp_pull_WinSide + i];
+                            thwomp_pull_WinZ[i] = thwomp_pull_PlayerZ[thwomp_pull_WinSide + i];
+                            thwomp_pull_WinVelX[i] = (thwomp_pull_WinSide != SIDE_SOLO) ? (1 - i) * 1.5 : 0.0f;
+                            thwomp_pull_WinVelY[i] = 38.0f;
+                            thwomp_pull_WinVelZ[i] = 20.0f;
                             Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
                             Hu3DModelAttrChange(obj->model[i + 39], 4, 0);
-                            Hu3DModelPosSet(obj->model[i + 39], D_8010F470_thwomp_pull[i], D_8010F47C_thwomp_pull[i],
-                                            D_8010F488_thwomp_pull[i]);
+                            Hu3DModelPosSet(obj->model[i + 39], thwomp_pull_WinX[i], thwomp_pull_WinY[i],
+                                            thwomp_pull_WinZ[i]);
                             Hu3DModelRotSet(obj->model[i + 39], 0.0f, 0.0f, 0.0f);
                             Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 15]].unk02, 8, 4, 1);
                         }
-                    } else if (D_8010ED88_thwomp_pull > 0 && D_8010ED88_thwomp_pull < 100) {
-                        for (i = 0; i < D_8010F566_thwomp_pull * 2 + 1; i++) {
-                            if (D_8010ED88_thwomp_pull < 5) {
-                                dx = D_8010F008_thwomp_pull;
-                                dz = D_8010F018_thwomp_pull;
+                    } else if (thwomp_pull_WinJumpTimer > 0 && thwomp_pull_WinJumpTimer < 100) {
+                        for (i = 0; i < thwomp_pull_WinSide * 2 + 1; i++) {
+                            if (thwomp_pull_WinJumpTimer < 5) {
+                                dx = thwomp_pull_WinJumpShiftX;
+                                dz = thwomp_pull_WinJumpShiftZ;
 
-                                D_8010F510_thwomp_pull[D_8010F566_thwomp_pull + i] += dx.v[D_8010F566_thwomp_pull + i] / 4.0;
-                                D_8010F540_thwomp_pull[D_8010F566_thwomp_pull + i] += dz.v[D_8010F566_thwomp_pull + i] / 4.0;
-                                if (D_8010F566_thwomp_pull == 1 && i == 0) {
-                                    D_8010F540_thwomp_pull[D_8010F566_thwomp_pull + i] = dz.v[D_8010F566_thwomp_pull + i];
+                                thwomp_pull_PlayerY[thwomp_pull_WinSide + i] += dx.v[thwomp_pull_WinSide + i] / 4.0;
+                                thwomp_pull_PlayerZ[thwomp_pull_WinSide + i] += dz.v[thwomp_pull_WinSide + i] / 4.0;
+                                if (thwomp_pull_WinSide == SIDE_TEAM && i == 0) {
+                                    thwomp_pull_PlayerZ[thwomp_pull_WinSide + i] = dz.v[thwomp_pull_WinSide + i];
                                 }
                             }
-                            D_8010F470_thwomp_pull[i] += D_8010F494_thwomp_pull[i];
-                            D_8010F47C_thwomp_pull[i] += D_8010F4A0_thwomp_pull[i];
-                            D_8010F488_thwomp_pull[i] += D_8010F4AC_thwomp_pull[i];
-                            D_8010F4A0_thwomp_pull[i] -= 4.0f;
-                            Hu3DModelPosSet(obj->model[i + 39], D_8010F470_thwomp_pull[i], D_8010F47C_thwomp_pull[i],
-                                            D_8010F488_thwomp_pull[i]);
-                            Hu3DModelPosSet(obj->model[i + 42], D_8010F470_thwomp_pull[i],
-                                            (D_8010ED88_thwomp_pull == 1) ? 30.0f : 0.0f, D_8010F488_thwomp_pull[i]);
-                            if (D_8010ED88_thwomp_pull == 2) {
+                            thwomp_pull_WinX[i] += thwomp_pull_WinVelX[i];
+                            thwomp_pull_WinY[i] += thwomp_pull_WinVelY[i];
+                            thwomp_pull_WinZ[i] += thwomp_pull_WinVelZ[i];
+                            thwomp_pull_WinVelY[i] -= 4.0f;
+                            Hu3DModelPosSet(obj->model[i + 39], thwomp_pull_WinX[i], thwomp_pull_WinY[i],
+                                            thwomp_pull_WinZ[i]);
+                            Hu3DModelPosSet(obj->model[i + 42], thwomp_pull_WinX[i],
+                                            (thwomp_pull_WinJumpTimer == 1) ? 30.0f : 0.0f, thwomp_pull_WinZ[i]);
+                            if (thwomp_pull_WinJumpTimer == 2) {
                                 Hu3DModelTaskModeSet(obj->model[i + 42], 0x400);
                             }
-                            if (D_8010ED88_thwomp_pull == 1) {
+                            if (thwomp_pull_WinJumpTimer == 1) {
                                 Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 12]].unk02, 14, 4, 0);
                             }
                         }
-                        if (D_8010F47C_thwomp_pull[0] <= 0.0f) {
-                            D_8010ED88_thwomp_pull = 100;
-                            D_8010F47C_thwomp_pull[0] = 0.0f;
-                            D_8010F47C_thwomp_pull[1] = 0.0f;
-                            D_8010F47C_thwomp_pull[2] = 0.0f;
-                            for (i = 0; i < D_8010F566_thwomp_pull * 2 + 1; i++) {
+                        if (thwomp_pull_WinY[0] <= 0.0f) {
+                            thwomp_pull_WinJumpTimer = 100;
+                            thwomp_pull_WinY[0] = 0.0f;
+                            thwomp_pull_WinY[1] = 0.0f;
+                            thwomp_pull_WinY[2] = 0.0f;
+                            for (i = 0; i < thwomp_pull_WinSide * 2 + 1; i++) {
                                 Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i + 15]].unk02, 10, 4, 0);
-                                Hu3DModelPosSet(obj->model[i + 39], D_8010F470_thwomp_pull[i], 0.0f, D_8010F488_thwomp_pull[i]);
-                                Hu3DModelPosSet(obj->model[i + 42], D_8010F470_thwomp_pull[i], 0.0f, D_8010F488_thwomp_pull[i]);
+                                Hu3DModelPosSet(obj->model[i + 39], thwomp_pull_WinX[i], 0.0f, thwomp_pull_WinZ[i]);
+                                Hu3DModelPosSet(obj->model[i + 42], thwomp_pull_WinX[i], 0.0f, thwomp_pull_WinZ[i]);
                             }
                         }
-                    } else if (D_8010ED88_thwomp_pull == 102) {
-                        for (i = 0; i < D_8010F566_thwomp_pull * 2 + 1; i++) {
+                    } else if (thwomp_pull_WinJumpTimer == 102) {
+                        for (i = 0; i < thwomp_pull_WinSide * 2 + 1; i++) {
                             Hu3DMotionShiftSet(obj->model[i + 39], HmfModelData[obj->motion[i]].unk02, 0, 30, 2);
                         }
                     }
-                    D_8010ED88_thwomp_pull += (D_8010ED88_thwomp_pull != 99);
+                    thwomp_pull_WinJumpTimer += (thwomp_pull_WinJumpTimer != 99);
                 }
             }
             if (D_800EB934_minigame != 0) {
-                sp38 = D_8010F028_thwomp_pull;
+                sp38 = thwomp_pull_ChrIndexTbl;
 
-                if (D_8010F566_thwomp_pull == 0) {
-                    HuCharTexAnimStart(D_8010F568_thwomp_pull[0]->model[39], 1, sp38.v[D_8010F4F8_thwomp_pull[0]->unk03],
-                                       D_8010F4F8_thwomp_pull[0]->unk08);
-                    Hu3DMotionCopy(D_8010F568_thwomp_pull[0]->model[39], D_8010F568_thwomp_pull[0]->motion[9]);
-                    Hu3DMotionAttrChange(D_8010F568_thwomp_pull[0]->model[39], 3, 0);
-                    CharVoicePlay(D_8010F4F8_thwomp_pull[0]->unk0C);
-                } else if (D_8010F566_thwomp_pull == 1) {
+                if (thwomp_pull_WinSide == SIDE_SOLO) {
+                    HuCharTexAnimStart(thwomp_pull_SideObjs[0]->model[39], 1, sp38.v[thwomp_pull_Players[0]->chr],
+                                       thwomp_pull_Players[0]->mouthAnim);
+                    Hu3DMotionCopy(thwomp_pull_SideObjs[0]->model[39], thwomp_pull_SideObjs[0]->motion[9]);
+                    Hu3DMotionAttrChange(thwomp_pull_SideObjs[0]->model[39], 3, 0);
+                    CharVoicePlay(thwomp_pull_Players[0]->winVoice);
+                } else if (thwomp_pull_WinSide == SIDE_TEAM) {
                     for (k = 0; k < 3; k++) {
-                        HuCharTexAnimStart(D_8010F56C_thwomp_pull->model[k + 39], 1,
-                                           sp38.v[D_8010F4F8_thwomp_pull[k + 1]->unk03], D_8010F4F8_thwomp_pull[k + 1]->unk08);
-                        Hu3DMotionCopy(D_8010F56C_thwomp_pull->model[k + 39], D_8010F56C_thwomp_pull->motion[k + 9]);
-                        Hu3DMotionAttrChange(D_8010F56C_thwomp_pull->model[k + 39], 3, 0);
-                        CharVoicePlayPanPlayer(D_8010F4F8_thwomp_pull[k + 1]->unk0C, -1, D_8010F4F8_thwomp_pull[k + 1]->unk00);
+                        HuCharTexAnimStart(thwomp_pull_TeamObj->model[k + 39], 1,
+                                           sp38.v[thwomp_pull_Players[k + 1]->chr], thwomp_pull_Players[k + 1]->mouthAnim);
+                        Hu3DMotionCopy(thwomp_pull_TeamObj->model[k + 39], thwomp_pull_TeamObj->motion[k + 9]);
+                        Hu3DMotionAttrChange(thwomp_pull_TeamObj->model[k + 39], 3, 0);
+                        CharVoicePlayPanPlayer(thwomp_pull_Players[k + 1]->winVoice, -1, thwomp_pull_Players[k + 1]->playerNo);
                     }
                 }
             }
-            if (D_8010F530_thwomp_pull == 3 && MgFlowStateGet() == 4) {
-                D_8010F530_thwomp_pull = 4;
+            if (thwomp_pull_State == THWOMP_WIN && MgFlowStateGet() == 4) {
+                thwomp_pull_State = THWOMP_WIN_POSE;
             }
             if (MgFlowStateGet() == 5) {
-                D_8010F530_thwomp_pull = 7;
-                D_8010F5A4_thwomp_pull = 0;
+                thwomp_pull_State = THWOMP_EXIT;
+                thwomp_pull_StateTimer = 0;
             }
             break;
-        case 5:
-            if (D_8010F5A4_thwomp_pull == 1) {
-                D_8010ED66_thwomp_pull.unk00 = 4;
-                D_8010ED66_thwomp_pull.unk1C = 75;
-                D_8010ED66_thwomp_pull.unk1E = 144;
+        case THWOMP_DRAW:
+            if (thwomp_pull_StateTimer == 1) {
+                thwomp_pull_Result.resultType = 4;
+                thwomp_pull_Result.finishDelay = 75;
+                thwomp_pull_Result.closeDelay = 144;
             }
             if (MgFlowStateGet() == 4) {
-                D_8010F530_thwomp_pull = 6;
-                D_8010F5A4_thwomp_pull = 0;
+                thwomp_pull_State = THWOMP_DRAW_END;
+                thwomp_pull_StateTimer = 0;
             }
             break;
-        case 6:
+        case THWOMP_DRAW_END:
             if (MgFlowStateGet() == 5) {
-                D_8010F530_thwomp_pull = 7;
-                D_8010F5A4_thwomp_pull = 0;
+                thwomp_pull_State = THWOMP_EXIT;
+                thwomp_pull_StateTimer = 0;
             }
             break;
-        case 7:
-            if (D_8010F5A4_thwomp_pull == 1) {
+        case THWOMP_EXIT:
+            if (thwomp_pull_StateTimer == 1) {
                 WipeCreateOut(0, 20);
-            } else if (D_8010F5A4_thwomp_pull >= 32) {
-                D_8010F570_thwomp_pull = 1;
+            } else if (thwomp_pull_StateTimer >= 32) {
+                thwomp_pull_ExitF = 1;
             }
             break;
     }
-    if (_CheckFlag(0xF) && D_800D530C_main == 0 && D_8010F5A8_thwomp_pull == 0 && D_8010F530_thwomp_pull == 2U) {
+    if (_CheckFlag(0xF) && D_800D530C_main == 0 && thwomp_pull_QuitTimer == 0 && thwomp_pull_State == 2U) {
         for (j = 0; j < 2; j++) {
-            if (D_8010F4F8_thwomp_pull[j]->unk04 == -1 && (D_800D5558_main[D_8010F4F8_thwomp_pull[j]->unk02] & 0x10)) {
-                D_8010F5A8_thwomp_pull = 1;
+            if (thwomp_pull_Players[j]->cpuLevel == -1 && (D_800D5558_main[thwomp_pull_Players[j]->pad] & 0x10)) {
+                thwomp_pull_QuitTimer = 1;
             }
         }
     }
-    if (D_8010F570_thwomp_pull == 0 && D_800D530C_main == 0 && D_8010F5A8_thwomp_pull == 0) {
+    if (thwomp_pull_ExitF == 0 && D_800D530C_main == 0 && thwomp_pull_QuitTimer == 0) {
         return;
     }
-    if (D_800D530C_main != 0 && D_8010F5A8_thwomp_pull == 0) {
-        D_8010F5A8_thwomp_pull = 1;
+    if (D_800D530C_main != 0 && thwomp_pull_QuitTimer == 0) {
+        thwomp_pull_QuitTimer = 1;
     }
-    if (D_8010F5A8_thwomp_pull != 0) {
-        if (D_8010F5A8_thwomp_pull == 1) {
+    if (thwomp_pull_QuitTimer != 0) {
+        if (thwomp_pull_QuitTimer == 1) {
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(20);
             HuAudFXFadeOutAll(20);
         }
-        D_8010F5A8_thwomp_pull++;
-        if (D_8010F5A8_thwomp_pull < 25) {
+        thwomp_pull_QuitTimer++;
+        if (thwomp_pull_QuitTimer < 25) {
             return;
         }
     }
     HuAudSeqFadeOut(30);
-    Hu3DMotionBakeKill(D_8010F528_thwomp_pull);
-    Hu3DMotionBakeKill(D_8010F5AC_thwomp_pull[0]);
-    Hu3DMotionBakeKill(D_8010F5AC_thwomp_pull[1]);
+    Hu3DMotionBakeKill(thwomp_pull_RopeAnim);
+    Hu3DMotionBakeKill(thwomp_pull_SnowmanAnims[0]);
+    Hu3DMotionBakeKill(thwomp_pull_SnowmanAnims[1]);
     omOvlReturnEx(1);
 }
 
-void func_80106D5C_thwomp_pull(omObjData *obj) {
-    ThwompFileList files = D_8010F080_thwomp_pull;
+// Load the sprites used to draw the screen.
+void thwomp_pull_SprCreate(omObjData *obj) {
+    ThwompFileList files = thwomp_pull_SprFiles;
     s16 i;
 
     for (i = 0; i < 10; i++) {
-        D_8010F550_thwomp_pull[i] = espFileLoad(files.file[i]);
-        D_8010F590_thwomp_pull[i] = InitEspriteSlot(D_8010F550_thwomp_pull[i], 0, 0);
-        espDispOff(D_8010F590_thwomp_pull[i]);
+        thwomp_pull_SprData[i] = espFileLoad(files.file[i]);
+        thwomp_pull_Sprites[i] = InitEspriteSlot(thwomp_pull_SprData[i], 0, 0);
+        espDispOff(thwomp_pull_Sprites[i]);
     }
-    obj->func = func_80106E78_thwomp_pull;
+    obj->func = thwomp_pull_ViewUpdate;
 }
 
-const ThwompFileList D_8010F080_thwomp_pull = {
+const ThwompFileList thwomp_pull_SprFiles = {
     {
         0x29001F, 0x290020, 0x210008, 0x210009, 0x21000A, 0x21000B, 0x21000C, 0x21000D, 0x21000E,
         0x21000F,
     },
 };
 
-void func_80106E78_thwomp_pull(void) {
+// Move the two cameras and split screen views: intro, start, play and the winner's close-up.
+void thwomp_pull_ViewUpdate(void) {
     s16 x0[2];
     s16 y0[2];
     s16 x1[2];
@@ -534,7 +541,7 @@ void func_80106E78_thwomp_pull(void) {
     x1[1] = 320;
     y1[0] = 240;
     y1[1] = 240;
-    if (D_8010F53C_thwomp_pull == 100) {
+    if (thwomp_pull_IntroTimer == 100) {
         CenterM[0].x = CenterM[1].x = 0.0f;
         CenterM[0].y = CenterM[1].y = 115.0f;
         CenterM[0].z = CenterM[1].z = -500.0f;
@@ -546,8 +553,8 @@ void func_80106E78_thwomp_pull(void) {
         Hu3DCamSetPerspective(1, 65.0f, 500.0f, 3000.0f);
     }
     // reading the side index through D_8010F564 keeps gcc from reusing this load below
-    if (D_8010F588_thwomp_pull > 0.0f && ((s8 *)&D_8010F564_thwomp_pull)[2] < 2) {
-        p = D_8010F588_thwomp_pull;
+    if (thwomp_pull_ZoomRate > 0.0f && ((s8 *)&thwomp_pull_ShakeFrames)[2] < 2) {
+        p = thwomp_pull_ZoomRate;
         inv = 1.0f - p;
         sciL[0] = 0.0f;
         sciL[1] = 180.0f;
@@ -559,23 +566,23 @@ void func_80106E78_thwomp_pull(void) {
         vpX[1] = 960.0f;
         vpY[0] = 480.0f;
         vpY[1] = 480.0f;
-        CenterM[D_8010F566_thwomp_pull].y = inv * 115.0f - p * 80.0f;
-        CRotM[D_8010F566_thwomp_pull].x = inv * -16.0f - p * 6.0f;
-        CZoomM[D_8010F566_thwomp_pull] =
-            inv * 1260.0f + (D_8010F566_thwomp_pull * 150 + 1600) * p;
-        scale[D_8010F566_thwomp_pull] = p + 1.0f;
-        sciL[D_8010F566_thwomp_pull] = inv * sciL[D_8010F566_thwomp_pull] + p * 0.0f;
-        sciR[D_8010F566_thwomp_pull] = inv * sciR[D_8010F566_thwomp_pull] + p * 320.0f;
-        vpX[D_8010F566_thwomp_pull] = inv * vpX[D_8010F566_thwomp_pull] + p * 640.0f;
-        vpY[D_8010F566_thwomp_pull] =
-            inv * vpY[D_8010F566_thwomp_pull] + p * (D_8010F566_thwomp_pull != 0 ? 780.0 : 720.0);
-        x0[D_8010F566_thwomp_pull] = x0[D_8010F566_thwomp_pull] * inv + p * 0.0f;
-        x1[D_8010F566_thwomp_pull] = x1[D_8010F566_thwomp_pull] * inv + p * 320.0f;
-        y0[D_8010F566_thwomp_pull] =
-            y0[D_8010F566_thwomp_pull] * inv + p * (D_8010F566_thwomp_pull != 0 ? -30.0f : -60.0f);
-        y1[D_8010F566_thwomp_pull] =
-            y1[D_8010F566_thwomp_pull] * inv + p * (D_8010F566_thwomp_pull != 0 ? 450.0f : 420.0f);
-        if (D_8010F566_thwomp_pull == 0) {
+        CenterM[thwomp_pull_WinSide].y = inv * 115.0f - p * 80.0f;
+        CRotM[thwomp_pull_WinSide].x = inv * -16.0f - p * 6.0f;
+        CZoomM[thwomp_pull_WinSide] =
+            inv * 1260.0f + (thwomp_pull_WinSide * 150 + 1600) * p;
+        scale[thwomp_pull_WinSide] = p + 1.0f;
+        sciL[thwomp_pull_WinSide] = inv * sciL[thwomp_pull_WinSide] + p * 0.0f;
+        sciR[thwomp_pull_WinSide] = inv * sciR[thwomp_pull_WinSide] + p * 320.0f;
+        vpX[thwomp_pull_WinSide] = inv * vpX[thwomp_pull_WinSide] + p * 640.0f;
+        vpY[thwomp_pull_WinSide] =
+            inv * vpY[thwomp_pull_WinSide] + p * (thwomp_pull_WinSide != SIDE_SOLO ? 780.0 : 720.0);
+        x0[thwomp_pull_WinSide] = x0[thwomp_pull_WinSide] * inv + p * 0.0f;
+        x1[thwomp_pull_WinSide] = x1[thwomp_pull_WinSide] * inv + p * 320.0f;
+        y0[thwomp_pull_WinSide] =
+            y0[thwomp_pull_WinSide] * inv + p * (thwomp_pull_WinSide != SIDE_SOLO ? -30.0f : -60.0f);
+        y1[thwomp_pull_WinSide] =
+            y1[thwomp_pull_WinSide] * inv + p * (thwomp_pull_WinSide != SIDE_SOLO ? 450.0f : 420.0f);
+        if (thwomp_pull_WinSide == SIDE_SOLO) {
             sciL[1] = inv * sciL[1] + p * 318.0f;
             sciR[1] = inv * sciR[1] + p * 320.0f;
             vpX[1] += p * 712.0f;
@@ -594,10 +601,10 @@ void func_80106E78_thwomp_pull(void) {
         ScissorSet(1, sciL[1], 0.0f, sciR[1], 240.0f);
         ViewportSet(0, scale[0] * 640.0f, scale[0] * 480.0f, 511.0f, vpX[0], vpY[0], 511.0f);
         ViewportSet(1, scale[1] * 640.0f, scale[1] * 480.0f, 511.0f, vpX[1], vpY[1], 511.0f);
-        func_80107FF4_thwomp_pull(x0, y0, x1, y1);
-        if (D_8010F588_thwomp_pull == 1.0f) {
-            obj = D_8010F568_thwomp_pull[1 - D_8010F566_thwomp_pull];
-            other = 1 - D_8010F566_thwomp_pull;
+        thwomp_pull_ViewDraw(x0, y0, x1, y1);
+        if (thwomp_pull_ZoomRate == 1.0f) {
+            obj = thwomp_pull_SideObjs[1 - thwomp_pull_WinSide];
+            other = 1 - thwomp_pull_WinSide;
             Hu3DModelAttrChange(obj->model[7], 4, 4);
             for (i = 0; i < other * 2 + 1; i++) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
@@ -610,9 +617,9 @@ void func_80106E78_thwomp_pull(void) {
                 Hu3DModelAttrChange(obj->model[i + 18], 4, 4);
             }
         }
-    } else if (D_8010F53C_thwomp_pull < 100) {
-        if (D_8010F53C_thwomp_pull < 80) {
-            t = D_8010F53C_thwomp_pull / 80.0;
+    } else if (thwomp_pull_IntroTimer < 100) {
+        if (thwomp_pull_IntroTimer < 80) {
+            t = thwomp_pull_IntroTimer / 80.0;
         } else {
             t = 1.0f;
         }
@@ -628,18 +635,18 @@ void func_80106E78_thwomp_pull(void) {
         CRotM[1].y = -CRotM[0].y;
         Hu3DCamSetPerspective(0, 65.0f, 50.0f, 4000.0f);
         Hu3DCamSetPerspective(1, 65.0f, 50.0f, 4000.0f);
-        y0[0] += D_8010F534_thwomp_pull[0];
-        y1[0] += D_8010F534_thwomp_pull[0];
-        y0[1] += D_8010F534_thwomp_pull[1];
-        y1[1] += D_8010F534_thwomp_pull[1];
-        func_80107FF4_thwomp_pull(x0, y0, x1, y1);
-        ViewportSet(0, 640.0f, 480.0f, 511.0f, 320.0f, D_8010F534_thwomp_pull[0] * 4.0f + 480.0f, 511.0f);
-        ViewportSet(1, 640.0f, 480.0f, 511.0f, 960.0f, D_8010F534_thwomp_pull[1] * 4.0f + 480.0f, 511.0f);
+        y0[0] += thwomp_pull_ShakeY[0];
+        y1[0] += thwomp_pull_ShakeY[0];
+        y0[1] += thwomp_pull_ShakeY[1];
+        y1[1] += thwomp_pull_ShakeY[1];
+        thwomp_pull_ViewDraw(x0, y0, x1, y1);
+        ViewportSet(0, 640.0f, 480.0f, 511.0f, 320.0f, thwomp_pull_ShakeY[0] * 4.0f + 480.0f, 511.0f);
+        ViewportSet(1, 640.0f, 480.0f, 511.0f, 960.0f, thwomp_pull_ShakeY[1] * 4.0f + 480.0f, 511.0f);
     } else {
-        if (D_8010F53C_thwomp_pull < 150) {
-            if (D_8010F53C_thwomp_pull >= 100) {
-                if (D_8010F53C_thwomp_pull < 115) {
-                    k = (D_8010F53C_thwomp_pull - 100) / 15.0;
+        if (thwomp_pull_IntroTimer < 150) {
+            if (thwomp_pull_IntroTimer >= 100) {
+                if (thwomp_pull_IntroTimer < 115) {
+                    k = (thwomp_pull_IntroTimer - 100) / 15.0;
                 } else {
                     k = 1.0f;
                 }
@@ -660,17 +667,17 @@ void func_80106E78_thwomp_pull(void) {
             Hu3DCamSetPerspective(0, 65.0f, 500.0f, 3000.0f);
             Hu3DCamSetPerspective(1, 65.0f, 500.0f, 3000.0f);
         } else {
-            if (D_8010F53C_thwomp_pull >= 90) {
-                if (D_8010F53C_thwomp_pull < 120) {
-                    m = 2.5 - (D_8010F53C_thwomp_pull - 90) / 30.0 * 1.5;
+            if (thwomp_pull_IntroTimer >= 90) {
+                if (thwomp_pull_IntroTimer < 120) {
+                    m = 2.5 - (thwomp_pull_IntroTimer - 90) / 30.0 * 1.5;
                 } else {
                     m = 1.0f;
                 }
             } else {
                 m = 2.5f;
             }
-            ViewportSet(0, m * 640.0f, m * 480.0f, 511.0f, 320.0f, D_8010F534_thwomp_pull[0] * 4.0f + 480.0f, 511.0f);
-            ViewportSet(1, m * 640.0f, m * 480.0f, 511.0f, 960.0f, D_8010F534_thwomp_pull[1] * 4.0f + 480.0f, 511.0f);
+            ViewportSet(0, m * 640.0f, m * 480.0f, 511.0f, 320.0f, thwomp_pull_ShakeY[0] * 4.0f + 480.0f, 511.0f);
+            ViewportSet(1, m * 640.0f, m * 480.0f, 511.0f, 960.0f, thwomp_pull_ShakeY[1] * 4.0f + 480.0f, 511.0f);
             x0[0] = (x0[0] - 80) * m + 80.0f;
             y0[0] = (y0[0] - 120) * m + 120.0f;
             x1[0] = (x1[0] - 80) * m + 80.0f;
@@ -679,25 +686,25 @@ void func_80106E78_thwomp_pull(void) {
             y0[1] = (y0[1] - 120) * m + 120.0f;
             x1[1] = (x1[1] - 240) * m + 240.0f;
             y1[1] = (y1[1] - 120) * m + 120.0f;
-            y0[0] += D_8010F534_thwomp_pull[0];
-            y1[0] += D_8010F534_thwomp_pull[0];
-            y0[1] += D_8010F534_thwomp_pull[1];
-            y1[1] += D_8010F534_thwomp_pull[1];
+            y0[0] += thwomp_pull_ShakeY[0];
+            y1[0] += thwomp_pull_ShakeY[0];
+            y0[1] += thwomp_pull_ShakeY[1];
+            y1[1] += thwomp_pull_ShakeY[1];
         }
-        func_80107FF4_thwomp_pull(x0, y0, x1, y1);
+        thwomp_pull_ViewDraw(x0, y0, x1, y1);
     }
     if (!omPauseChk()) {
-        n = D_8010F564_thwomp_pull[0];
-        D_8010F534_thwomp_pull[0] = ((n & 1) ? -n : n) * 0.5;
-        q = &D_8010F564_thwomp_pull[0];
+        n = thwomp_pull_ShakeFrames[0];
+        thwomp_pull_ShakeY[0] = ((n & 1) ? -n : n) * 0.5;
+        q = &thwomp_pull_ShakeFrames[0];
         c = *q;
         if (c != 0) {
             c--;
         }
         *q = c;
-        n = D_8010F565_thwomp_pull;
-        D_8010F534_thwomp_pull[1] = ((n & 1) ? -n : n) * 0.5;
-        q = &D_8010F565_thwomp_pull;
+        n = thwomp_pull_ShakeFramesTeam;
+        thwomp_pull_ShakeY[1] = ((n & 1) ? -n : n) * 0.5;
+        q = &thwomp_pull_ShakeFramesTeam;
         c = *q;
         if (c != 0) {
             c--;
@@ -712,7 +719,7 @@ typedef struct ThwompSprSlot {
     /* 0x06 */ char unk06[0x1E];
 } ThwompSprSlot; // sizeof 0x24
 extern ThwompSprSlot *D_800CD1DC_main;
-extern Gfx D_8010ED90_thwomp_pull[];
+extern Gfx thwomp_pull_SprSetupDl[];
 extern Gfx *gMainGfxPos;
 
 typedef struct ThwompWipeView {
@@ -726,7 +733,8 @@ typedef struct ThwompWipeView {
     /* 0x38 */ s32 dtdy[2];
 } ThwompWipeView;
 
-void func_80107FF4_thwomp_pull(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
+// Draw each half's picture stretched to the current view rectangle.
+void thwomp_pull_ViewDraw(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
     ThwompWipeView view;
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
@@ -744,11 +752,11 @@ void func_80107FF4_thwomp_pull(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
         view.left[i] = i != 0 ? 180 : 0;
         view.right[i] = i != 0 ? 320 : 140;
     }
-    if (D_8010F588_thwomp_pull > 0.0f && D_8010F566_thwomp_pull < 2) {
-        f32 rate = D_8010F588_thwomp_pull;
+    if (thwomp_pull_ZoomRate > 0.0f && thwomp_pull_WinSide < 2) {
+        f32 rate = thwomp_pull_ZoomRate;
         f32 inv = 1.0f - rate;
 
-        i = D_8010F566_thwomp_pull;
+        i = thwomp_pull_WinSide;
         view.left[i] = view.left[i] * inv + rate * 0.0f;
         view.right[i] = view.right[i] * inv + rate * 320.0f;
         if (i == 0) {
@@ -759,9 +767,9 @@ void func_80107FF4_thwomp_pull(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
             view.right[0] = view.right[0] * inv + rate * 2.0f;
         }
     }
-    gSPDisplayList(gMainGfxPos++, D_8010ED90_thwomp_pull);
+    gSPDisplayList(gMainGfxPos++, thwomp_pull_SprSetupDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
-    spr = HuSprGet(D_800CD1DC_main[D_8010F590_thwomp_pull[0]].unk04, 0);
+    spr = HuSprGet(D_800CD1DC_main[thwomp_pull_Sprites[0]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
     for (row = 0; row < 3; row++) {
@@ -779,7 +787,7 @@ void func_80107FF4_thwomp_pull(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
                 s32 xh;
                 s32 yh;
 
-                if (D_8010F588_thwomp_pull == 1.0f && i != D_8010F566_thwomp_pull) {
+                if (thwomp_pull_ZoomRate == 1.0f && i != thwomp_pull_WinSide) {
                     continue;
                 }
                 xl = (left * view.scaleX[i] + view.posX[i]) * 4.0f;
@@ -799,7 +807,8 @@ void func_80107FF4_thwomp_pull(s16 *x0, s16 *y0, s16 *x1, s16 *y1) {
     }
 }
 
-void func_801089B4_thwomp_pull(Gfx **gfx, s32 arg1, s32 arg2) {
+// Draw callback: the middle bar with a head icon for how far each side has come.
+void thwomp_pull_ProgressDraw(Gfx **gfx, s32 arg1, s32 arg2) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
     s32 offset = 0;
@@ -808,18 +817,18 @@ void func_801089B4_thwomp_pull(Gfx **gfx, s32 arg1, s32 arg2) {
     f32 y;
     f32 bottom;
 
-    D_8010EE20_thwomp_pull = (D_8010EE20_thwomp_pull == 0);
-    if (D_8010EE20_thwomp_pull != 0) {
+    thwomp_pull_ProgressDrawSkipF = (thwomp_pull_ProgressDrawSkipF == 0);
+    if (thwomp_pull_ProgressDrawSkipF != 0) {
         return;
     }
-    if (D_8010F588_thwomp_pull > 0.0f) {
-        f32 shift = D_8010F588_thwomp_pull * 178.0f;
+    if (thwomp_pull_ZoomRate > 0.0f) {
+        f32 shift = thwomp_pull_ZoomRate * 178.0f;
 
-        offset = D_8010F566_thwomp_pull != 0 ? -shift * 4.0f : shift * 4.0f;
+        offset = thwomp_pull_WinSide != SIDE_SOLO ? -shift * 4.0f : shift * 4.0f;
     }
-    gSPDisplayList(gMainGfxPos++, D_8010ED90_thwomp_pull);
+    gSPDisplayList(gMainGfxPos++, thwomp_pull_SprSetupDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
-    spr = HuSprGet(D_800CD1DC_main[D_8010F590_thwomp_pull[1]].unk04, 0);
+    spr = HuSprGet(D_800CD1DC_main[thwomp_pull_Sprites[1]].unk04, 0);
     tex = &spr->unk_84->unk00[spr->unk_90];
     gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
     gDPSetRenderMode(gMainGfxPos++, G_RM_AA_OPA_SURF, G_RM_AA_OPA_SURF2);
@@ -846,14 +855,14 @@ void func_801089B4_thwomp_pull(Gfx **gfx, s32 arg1, s32 arg2) {
         f32 right;
         f32 step;
 
-        spr = HuSprGet(D_800CD1DC_main[D_8010F590_thwomp_pull[D_8010F4F8_thwomp_pull[index]->unk03 + 2]].unk04, 0);
+        spr = HuSprGet(D_800CD1DC_main[thwomp_pull_Sprites[thwomp_pull_Players[index]->chr + 2]].unk04, 0);
         tex = &spr->unk_84->unk00[spr->unk_90];
-        if (D_8010F4F8_thwomp_pull[index]->unk03 == 7) {
+        if (thwomp_pull_Players[index]->chr == 7) {
             gDPLoadTLUT_pal256(gMainGfxPos++, spr->unk_84->unk0C);
         } else {
             gDPLoadTLUT_pal16(gMainGfxPos++, 0, spr->unk_84->unk0C);
         }
-        if (D_8010F4F8_thwomp_pull[index]->unk03 == 7) {
+        if (thwomp_pull_Players[index]->chr == 7) {
             gDPLoadTextureTile(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 18, 0, 0, 18, 18, 0, 0, 0, 0, 0, 0, 0);
         } else {
             gDPLoadTextureTile_4b(gMainGfxPos++, tex->unk00, G_IM_FMT_CI, 18, 18, 0, 0, 18, 18, 0, 0, 0, 0, 0, 0, 0);
@@ -863,7 +872,7 @@ void func_801089B4_thwomp_pull(Gfx **gfx, s32 arg1, s32 arg2) {
         } else {
             x = 136.0f;
         }
-        y = *(index != 0 ? &D_8010F520_thwomp_pull[1] : &D_8010F520_thwomp_pull[0]) * 165.0f + 35.0f;
+        y = *(index != 0 ? &thwomp_pull_Progress[1] : &thwomp_pull_Progress[0]) * 165.0f + 35.0f;
         switch (index) {
             case 0:
                 y = (s32)y;
@@ -886,22 +895,25 @@ void func_801089B4_thwomp_pull(Gfx **gfx, s32 arg1, s32 arg2) {
     gDPPipeSync(gMainGfxPos++);
 }
 
-void func_8010974C_thwomp_pull(omObjData *obj) {
-    func_801097AC_thwomp_pull(obj, 0);
-    obj->func = func_8010AF88_thwomp_pull;
+// Build the lane of the single player, then start updating both lanes.
+void thwomp_pull_SoloSideInit(omObjData *obj) {
+    thwomp_pull_SideCreate(obj, 0);
+    obj->func = thwomp_pull_SideUpdate;
 }
 
-void func_80109780_thwomp_pull(omObjData *arg0) {
-    func_801097AC_thwomp_pull(arg0, 1);
+// Build the lane of the team.
+void thwomp_pull_TeamSideInit(omObjData *arg0) {
+    thwomp_pull_SideCreate(arg0, 1);
     arg0->func = NULL;
 }
 
-void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
+// Create the players, Thwomps, ropes, road and snowman of one lane.
+void thwomp_pull_SideCreate(omObjData *obj, s32 arg1) {
     s8 side = arg1;
     s32 dirTbl[8] = { 2, 3, 7, 4, 5, 6, 8, 9 };
     s32 bodyTbl[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 3 };
     s32 handTbl[8] = { 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 0xA1, 1 };
-    ThwompS8 motTbl = D_8010F028_thwomp_pull;
+    ThwompS8 motTbl = thwomp_pull_ChrIndexTbl;
     s32 animTbl[2][8] = {
         { 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0x1B },
         { 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0x1C },
@@ -912,27 +924,27 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
 
     attr = 0x8B9;
     for (i = 0; i < ((side != 0) ? 3 : 1); i++) {
-        chr = D_8010F4F8_thwomp_pull[side + i]->unk03;
+        chr = thwomp_pull_Players[side + i]->chr;
         obj->model[i + 1] = ModelRead3((dirTbl[chr] << 16) | bodyTbl[chr], attr);
         Hu3DModelCameraSet(obj->model[i + 1], (side != 0) ? 2 : 1);
         obj->model[i + 39] = ModelRead3((dirTbl[chr] << 16) | handTbl[chr], 0x8AD);
         Hu3DModelCameraSet(obj->model[i + 39], (side != 0) ? 2 : 1);
-        D_8010F4F8_thwomp_pull[side + i]->unk06 = HuCharTexAnimLoad(obj->model[i + 39], 1, motTbl.v[chr], (dirTbl[chr] << 16) | animTbl[0][chr]);
-        D_8010F4F8_thwomp_pull[side + i]->unk08 = ((s16(*)(s32))HuSprAnimDataLoad)((dirTbl[chr] << 16) | animTbl[1][chr]);
+        thwomp_pull_Players[side + i]->eyeAnim = HuCharTexAnimLoad(obj->model[i + 39], 1, motTbl.v[chr], (dirTbl[chr] << 16) | animTbl[0][chr]);
+        thwomp_pull_Players[side + i]->mouthAnim = ((s16(*)(s32))HuSprAnimDataLoad)((dirTbl[chr] << 16) | animTbl[1][chr]);
         HmfAnimHide(HmfModelData[obj->model[i + 39]].hmf);
         Hu3DModelDynamicFree(obj->model[i + 39]);
-        D_8010F4F8_thwomp_pull[side + i]->unk0C = (rand8() & 1) ? 0x2F : 0x30;
+        thwomp_pull_Players[side + i]->winVoice = (rand8() & 1) ? 0x2F : 0x30;
         MotionRead(obj, i, HuCharDataIdGet(chr, 0));
         MotionRead(obj, i + 3, HuCharDataIdGet(chr, 0x84));
         MotionRead(obj, i + 6, HuCharDataIdGet(chr, 0x21));
         MotionRead(obj, i + 12, HuCharDataIdGet(chr, 4));
         MotionRead(obj, i + 15, HuCharDataIdGet(chr, 0x1F));
-        MotionRead(obj, i + 9, HuCharDataIdGet(chr, D_8010F4F8_thwomp_pull[side + i]->unk0C));
-        D_8010F4F8_thwomp_pull[side + i]->unk0C |= dirTbl[chr] << 16;
-        D_8010F578_thwomp_pull[side + i] = (side != 0) ? (1 - i) * 125 : 0.0f;
-        D_8010F510_thwomp_pull[side + i] = 25.0f;
-        D_8010F540_thwomp_pull[side + i] = (side != 0) ? -((i % 2) * 20) : 0.0f;
-        Hu3DModelPosSet(obj->model[i + 1], D_8010F578_thwomp_pull[side + i], D_8010F510_thwomp_pull[side + i], D_8010F540_thwomp_pull[side + i]);
+        MotionRead(obj, i + 9, HuCharDataIdGet(chr, thwomp_pull_Players[side + i]->winVoice));
+        thwomp_pull_Players[side + i]->winVoice |= dirTbl[chr] << 16;
+        thwomp_pull_PlayerX[side + i] = (side != 0) ? (1 - i) * 125 : 0.0f;
+        thwomp_pull_PlayerY[side + i] = 25.0f;
+        thwomp_pull_PlayerZ[side + i] = (side != 0) ? -((i % 2) * 20) : 0.0f;
+        Hu3DModelPosSet(obj->model[i + 1], thwomp_pull_PlayerX[side + i], thwomp_pull_PlayerY[side + i], thwomp_pull_PlayerZ[side + i]);
         Hu3DModelRotSet(obj->model[i + 1], 0.0f, 180.0f, 0.0f);
         Hu3DMotionCopy(obj->model[i + 1], obj->motion[i + 3]);
         Hu3DMotionAttrChange(obj->model[i + 1], 3, 1);
@@ -954,18 +966,18 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
     if (side == 0) {
         MotionRead(obj, 20, 0x290008);
         Hu3DMotionCopy(obj->model[8], obj->motion[20]);
-        D_8010F528_thwomp_pull = Hu3DMotionBake(obj->model[8], 1);
+        thwomp_pull_RopeAnim = Hu3DMotionBake(obj->model[8], 1);
         Hu3DModelKill(obj->motion[20]);
     }
     for (i = 0; i < 3; i++) {
-        Hu3DMotionCopy(obj->model[i + 8], D_8010F568_thwomp_pull[0]->motion[20]);
+        Hu3DMotionCopy(obj->model[i + 8], thwomp_pull_SideObjs[0]->motion[20]);
     }
     attr = 0x8B9;
     for (i = 0; i < 3; i++) {
         if (side == 0 && i == 0) {
             obj->model[4] = ModelRead3(0x290012, attr);
         } else {
-            obj->model[i + 4] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[4]);
+            obj->model[i + 4] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[4]);
         }
         Hu3DModelPosSet(obj->model[i + 4], (1 - i) * (side * 60 + 200), 0.0f, -300.0f);
         Hu3DModelRotSet(obj->model[i + 4], 0.0f, 180.0f, 0.0f);
@@ -995,7 +1007,7 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
                                                                                    : 0x29000D,
                                                     attr);
         } else {
-            obj->model[i + 30] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[i + 30]);
+            obj->model[i + 30] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[i + 30]);
         }
         Hu3DModelPosSet(obj->model[i + 30], (1 - i) * 175 + 50 - (i == 2) * ((side == 0) ? 10 : 60), 300.0f, -300.0f);
         Hu3DModelScaleSet(obj->model[i + 30], 1.6820346f, 1.6820346f, 1.6820346f);
@@ -1005,7 +1017,7 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
     if (side >= 0) {
         obj->model[33] = ModelRead3(0x29001C, 0x4DD);
     } else {
-        obj->model[33] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[33]);
+        obj->model[33] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[33]);
     }
     Hu3DModelCameraSet(obj->model[33], (side != 0) ? 2 : 1);
     Hu3DModelScaleSet(obj->model[33], 4.0f, 4.0f, 4.0f);
@@ -1014,15 +1026,15 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
     if (side == 0) {
         MotionRead(obj, 18, 0x29001D);
         Hu3DMotionCopy(obj->model[33], obj->motion[18]);
-        D_8010F5AC_thwomp_pull[0] = Hu3DMotionBake(obj->model[33], 2);
+        thwomp_pull_SnowmanAnims[0] = Hu3DMotionBake(obj->model[33], 2);
         Hu3DModelKill(obj->motion[18]);
         MotionRead(obj, 19, 0x29001E);
         Hu3DMotionCopy(obj->model[33], obj->motion[19]);
-        D_8010F5AC_thwomp_pull[1] = Hu3DMotionBake(obj->model[33], 2);
+        thwomp_pull_SnowmanAnims[1] = Hu3DMotionBake(obj->model[33], 2);
         Hu3DModelKill(obj->motion[19]);
     }
-    Hu3DMotionCopy(obj->model[33], D_8010F568_thwomp_pull[0]->motion[18]);
-    Hu3DMotionBakeSet(obj->model[33], D_8010F5AC_thwomp_pull[0], 0);
+    Hu3DMotionCopy(obj->model[33], thwomp_pull_SideObjs[0]->motion[18]);
+    Hu3DMotionBakeSet(obj->model[33], thwomp_pull_SnowmanAnims[0], 0);
     obj->model[34] = ModelRead3(0x29001A, 0x8DD);
     Hu3DModelCameraSet(obj->model[34], (side != 0) ? 2 : 1);
     Hu3DModelScaleSet(obj->model[34], 1.0f, 1.0f, 1.0f);
@@ -1055,13 +1067,13 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
         } else {
             obj->model[i + 42] = Hu3DModelLink(obj->model[42]);
         }
-        Hu3DModelPosSet(obj->model[i + 42], D_8010F578_thwomp_pull[side + i], 28.0f, D_8010F540_thwomp_pull[side + i]);
+        Hu3DModelPosSet(obj->model[i + 42], thwomp_pull_PlayerX[side + i], 28.0f, thwomp_pull_PlayerZ[side + i]);
         Hu3DModelCameraSet(obj->model[i + 42], (side != 0) ? 2 : 1);
     }
     if (side == 0) {
         obj->model[22] = ModelRead3(0x290003, 0x4BD);
     } else {
-        obj->model[22] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[22]);
+        obj->model[22] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[22]);
     }
     Hu3DModelCameraSet(obj->model[22], (side != 0) ? 2 : 1);
     Hu3DModelLightCreate(obj->model[22], 1);
@@ -1071,7 +1083,7 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
         if (side == 0 && i == 0) {
             obj->model[18] = ModelRead3(0x290004, 0x4BD);
         } else {
-            obj->model[i + 18] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[18]);
+            obj->model[i + 18] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[18]);
         }
         Hu3DModelCameraSet(obj->model[i + 18], (side != 0) ? 2 : 1);
         Hu3DModelObjAllAttrChange(obj->model[i + 18], 0x600, 0);
@@ -1082,7 +1094,7 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
     if (side == 0) {
         obj->model[23] = ModelRead3(0x290005, 0x4DD);
     } else {
-        obj->model[23] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[23]);
+        obj->model[23] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[23]);
     }
     Hu3DModelCameraSet(obj->model[23], (side != 0) ? 2 : 1);
     Hu3DModelLightCreate(obj->model[23], 1);
@@ -1109,7 +1121,7 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
     if (side == 0) {
         obj->model[16] = ModelRead3(0x290000, 0x45D);
     } else {
-        obj->model[16] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[16]);
+        obj->model[16] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[16]);
     }
     Hu3DModelCameraSet(obj->model[16], (side != 0) ? 2 : 1);
     Hu3DModelObjAllAttrChange(obj->model[16], 0x600, 0);
@@ -1117,7 +1129,7 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
         if (side == 0 && i == 0) {
             obj->model[12] = ModelRead3(0x290001, 0x41D);
         } else {
-            obj->model[i + 12] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[12]);
+            obj->model[i + 12] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[12]);
         }
         Hu3DModelCameraSet(obj->model[i + 12], (side != 0) ? 2 : 1);
         Hu3DModelObjAllAttrChange(obj->model[i + 12], 0x600, 0);
@@ -1126,13 +1138,14 @@ void func_801097AC_thwomp_pull(omObjData *obj, s32 arg1) {
     if (side == 0) {
         obj->model[17] = ModelRead3(0x290002, 0x45D);
     } else {
-        obj->model[17] = Hu3DModelLink(D_8010F568_thwomp_pull[0]->model[17]);
+        obj->model[17] = Hu3DModelLink(thwomp_pull_SideObjs[0]->model[17]);
     }
     Hu3DModelCameraSet(obj->model[17], (side != 0) ? 2 : 1);
     Hu3DModelObjAllAttrChange(obj->model[17], 0x600, 0);
 }
 
-void func_8010AF18_thwomp_pull(s16 model, s16 frame) {
+// Jump a model's animation to a frame.
+void thwomp_pull_ModelTimeSet(s16 model, s16 frame) {
     HmfModel *m = &HmfModelData[model];
     f32 time = frame;
 
@@ -1143,9 +1156,10 @@ void func_8010AF18_thwomp_pull(s16 model, s16 frame) {
 #define TP_SE(side, base) HuAudFXPlay(((side) == 0) ? (base) : (base) + 1)
 #define TP_DEC(x) ((x) -= ((x) != 0) ? 1 : 0)
 #define TP_INC(x) ((x) += ((x) != 0) ? 1 : 0)
-#define TP_CUR(side) D_8010EE48_thwomp_pull[side][D_8010EE44_thwomp_pull[side]]
+#define TP_CUR(side) thwomp_pull_ButtonOrder[side][thwomp_pull_OrderStep[side]]
 
-void func_8010AF88_thwomp_pull(omObjData *arg0) {
+// One frame of both lanes: button presses, movement, snowballs, Thwomps and road.
+void thwomp_pull_SideUpdate(omObjData *arg0) {
     s32 press[4][3];
     s32 btn[3] = { 0x8000, 0x4000, 0x2000 };
     s16 ai[5][4] = {
@@ -1191,68 +1205,68 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
     f32 vy;
     f32 vz;
 
-    if (D_8010EE24_thwomp_pull == 0) {
+    if (thwomp_pull_FrameCount == 0) {
         for (k = 0; k < 2; k++) {
-            D_8010EE48_thwomp_pull[k][0] = rand8() % 3;
-            D_8010EE48_thwomp_pull[k][1] = (D_8010EE48_thwomp_pull[k][0] + (rand8() & 1) + 1) % 3;
-            D_8010EE48_thwomp_pull[k][2] = 3 - (D_8010EE48_thwomp_pull[k][0] + D_8010EE48_thwomp_pull[k][1]);
+            thwomp_pull_ButtonOrder[k][0] = rand8() % 3;
+            thwomp_pull_ButtonOrder[k][1] = (thwomp_pull_ButtonOrder[k][0] + (rand8() & 1) + 1) % 3;
+            thwomp_pull_ButtonOrder[k][2] = 3 - (thwomp_pull_ButtonOrder[k][0] + thwomp_pull_ButtonOrder[k][1]);
         }
         for (k = 0; k < 4; k++) {
-            D_8010EF38_thwomp_pull[k] = ai[0][D_8010F4F8_thwomp_pull[k]->unk04] + rand8() % ai[1][D_8010F4F8_thwomp_pull[k]->unk04];
+            thwomp_pull_CpuTimer[k] = ai[0][thwomp_pull_Players[k]->cpuLevel] + rand8() % ai[1][thwomp_pull_Players[k]->cpuLevel];
         }
     }
-    D_800CD280_main = (D_8010F530_thwomp_pull < 2 || D_8010F588_thwomp_pull > 0.0f);
+    D_800CD280_main = (thwomp_pull_State < 2 || thwomp_pull_ZoomRate > 0.0f);
     for (side = 0; side < 2; side++) {
-        obj = D_8010F568_thwomp_pull[side];
+        obj = thwomp_pull_SideObjs[side];
         for (k = 0; k < 3; k++) {
             for (i = side; i < side * 3 + 1; i++) {
-                press[i][k] = D_8010EF40_thwomp_pull[i] == 0 && D_8010F530_thwomp_pull == 2 &&
-                              ((D_8010F4F8_thwomp_pull[i]->unk04 == -1)
-                                   ? (D_800D5558_main[D_8010F4F8_thwomp_pull[i]->unk02] & btn[k]) != 0
-                                   : (D_8010EF3C_thwomp_pull[i] != 0 && k == TP_CUR(side) && D_8010EE40_thwomp_pull[side] == 1 &&
-                                      D_8010EE3C_thwomp_pull[side] == 18));
+                press[i][k] = thwomp_pull_StunTimer[i] == 0 && thwomp_pull_State == THWOMP_PLAY &&
+                              ((thwomp_pull_Players[i]->cpuLevel == -1)
+                                   ? (D_800D5558_main[thwomp_pull_Players[i]->pad] & btn[k]) != 0
+                                   : (thwomp_pull_CpuMissF[i] != 0 && k == TP_CUR(side) && thwomp_pull_PressF[side] == 1 &&
+                                      thwomp_pull_PressTimer[side] == 18));
             }
             lit[k] = (HmfModelData[obj->model[TP_CUR(side) + 30]].unk18 & 4) != 0;
             Hu3DModelAttrChange(obj->model[k + 30], 4, 4);
         }
-        D_8010EE3C_thwomp_pull[side]++;
-        if (D_8010EE40_thwomp_pull[side] == 1 && D_8010EE3C_thwomp_pull[side] >= 20) {
-            D_8010EE40_thwomp_pull[side] = 0;
-            D_8010EE3C_thwomp_pull[side] = 0;
+        thwomp_pull_PressTimer[side]++;
+        if (thwomp_pull_PressF[side] == 1 && thwomp_pull_PressTimer[side] >= 20) {
+            thwomp_pull_PressF[side] = 0;
+            thwomp_pull_PressTimer[side] = 0;
         }
-        if (D_8010EE40_thwomp_pull[side] == 0 &&
-            D_8010EE34_thwomp_pull[side][0] + D_8010EE34_thwomp_pull[side][1] + D_8010EE34_thwomp_pull[side][2] == 0) {
-            if (D_8010F530_thwomp_pull == 2 && D_8010EF40_thwomp_pull[(side == 0) ? 0 : TP_CUR(side) + 1] == 0) {
+        if (thwomp_pull_PressF[side] == 0 &&
+            thwomp_pull_MissTimer[side][0] + thwomp_pull_MissTimer[side][1] + thwomp_pull_MissTimer[side][2] == 0) {
+            if (thwomp_pull_State == THWOMP_PLAY && thwomp_pull_StunTimer[(side == 0) ? 0 : TP_CUR(side) + 1] == 0) {
                 if (lit[TP_CUR(side)] != 0) {
                     TP_SE(side, 0x33E);
                 }
                 Hu3DModelAttrChange(obj->model[TP_CUR(side) + 30], 4, 0);
             }
             i = side + TP_CUR(side) * side;
-            if (D_8010F4F8_thwomp_pull[i]->unk04 == 3 && D_8010EE44_thwomp_pull[side] == 2 && D_8010EF38_thwomp_pull[i] >= 3) {
-                D_8010EF38_thwomp_pull[i] = (rand8() & 1) + 1;
+            if (thwomp_pull_Players[i]->cpuLevel == 3 && thwomp_pull_OrderStep[side] == 2 && thwomp_pull_CpuTimer[i] >= 3) {
+                thwomp_pull_CpuTimer[i] = (rand8() & 1) + 1;
             }
-            D_8010EF38_thwomp_pull[i] -= (D_8010EF38_thwomp_pull[i] > 0 && D_8010EF40_thwomp_pull[i] == 0 && D_8010F530_thwomp_pull == 2);
-            if ((D_8010F4F8_thwomp_pull[i]->unk04 == -1) ? (press[i][TP_CUR(side)] != 0) : (D_8010EF38_thwomp_pull[i] <= 0)) {
+            thwomp_pull_CpuTimer[i] -= (thwomp_pull_CpuTimer[i] > 0 && thwomp_pull_StunTimer[i] == 0 && thwomp_pull_State == THWOMP_PLAY);
+            if ((thwomp_pull_Players[i]->cpuLevel == -1) ? (press[i][TP_CUR(side)] != 0) : (thwomp_pull_CpuTimer[i] <= 0)) {
                 press[i][TP_CUR(side)] = 0;
-                D_8010EF38_thwomp_pull[i] = ai[0][D_8010F4F8_thwomp_pull[i]->unk04] + rand8() % ai[1][D_8010F4F8_thwomp_pull[i]->unk04];
-                D_8010EF3C_thwomp_pull[i] = (rand8() % ai[2][D_8010F4F8_thwomp_pull[i]->unk04]) == 1;
-                D_8010EE40_thwomp_pull[side] = 1;
-                D_8010EE3C_thwomp_pull[side] = 0;
-                D_8010EE30_thwomp_pull[side] = 1;
-                D_8010EE50_thwomp_pull[side] = (D_8010EE50_thwomp_pull[side]++, D_8010EE50_thwomp_pull[side]) & 1;
-                D_8010EF44_thwomp_pull[i] = 20;
+                thwomp_pull_CpuTimer[i] = ai[0][thwomp_pull_Players[i]->cpuLevel] + rand8() % ai[1][thwomp_pull_Players[i]->cpuLevel];
+                thwomp_pull_CpuMissF[i] = (rand8() % ai[2][thwomp_pull_Players[i]->cpuLevel]) == 1;
+                thwomp_pull_PressF[side] = 1;
+                thwomp_pull_PressTimer[side] = 0;
+                thwomp_pull_StepTimer[side] = 1;
+                thwomp_pull_CrackNo[side] = (thwomp_pull_CrackNo[side]++, thwomp_pull_CrackNo[side]) & 1;
+                thwomp_pull_ReachTimer[i] = 20;
                 TP_SE(side, 0x33A);
-                D_8010EE44_thwomp_pull[side]++;
-                D_8010EE44_thwomp_pull[side] %= 3;
-                if (D_8010EE44_thwomp_pull[side] == 0) {
-                    D_8010EE48_thwomp_pull[side][0] = rand8() % 3;
-                    D_8010EE48_thwomp_pull[side][1] = (D_8010EE48_thwomp_pull[side][0] + (rand8() & 1) + 1) % 3;
-                    D_8010EE48_thwomp_pull[side][2] = 3 - (D_8010EE48_thwomp_pull[side][0] + D_8010EE48_thwomp_pull[side][1]);
+                thwomp_pull_OrderStep[side]++;
+                thwomp_pull_OrderStep[side] %= 3;
+                if (thwomp_pull_OrderStep[side] == 0) {
+                    thwomp_pull_ButtonOrder[side][0] = rand8() % 3;
+                    thwomp_pull_ButtonOrder[side][1] = (thwomp_pull_ButtonOrder[side][0] + (rand8() & 1) + 1) % 3;
+                    thwomp_pull_ButtonOrder[side][2] = 3 - (thwomp_pull_ButtonOrder[side][0] + thwomp_pull_ButtonOrder[side][1]);
                 }
             }
-            if (D_8010EE40_thwomp_pull[side] == 0 && D_8010F530_thwomp_pull == 2 &&
-                D_8010EF40_thwomp_pull[(side == 0) ? 0 : TP_CUR(side) + 1] == 0) {
+            if (thwomp_pull_PressF[side] == 0 && thwomp_pull_State == THWOMP_PLAY &&
+                thwomp_pull_StunTimer[(side == 0) ? 0 : TP_CUR(side) + 1] == 0) {
                 if (lit[TP_CUR(side)] != 0) {
                     TP_SE(side, 0x33E);
                 }
@@ -1260,206 +1274,206 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
             }
         }
         for (i = side; i < side * 3 + 1; i++) {
-            TP_DEC(D_8010EF44_thwomp_pull[i]);
-            if (D_8010EF44_thwomp_pull[i] == 19) {
+            TP_DEC(thwomp_pull_ReachTimer[i]);
+            if (thwomp_pull_ReachTimer[i] == 19) {
                 Hu3DMotionShiftSet(obj->model[i + 1 - side], HmfModelData[obj->motion[i + 3 - side]].unk02, 2, 1, 0);
             }
         }
-        if (D_8010EE34_thwomp_pull[side][0] + D_8010EE34_thwomp_pull[side][1] + D_8010EE34_thwomp_pull[side][2] == 0) {
+        if (thwomp_pull_MissTimer[side][0] + thwomp_pull_MissTimer[side][1] + thwomp_pull_MissTimer[side][2] == 0) {
             for (k = 0; k < 3; k++) {
                 for (i = side; i < side * 3 + 1; i++) {
                     if (press[i][k] != 0) {
-                        D_8010EE34_thwomp_pull[side][(side != 0) ? i - 1 : k] = 15;
+                        thwomp_pull_MissTimer[side][(side != 0) ? i - 1 : k] = 15;
                         TP_SE(side, 0x338);
-                        if (D_8010F4F8_thwomp_pull[i]->unk04 != -1) {
-                            D_8010EF3C_thwomp_pull[i] = 0;
-                            D_8010EF38_thwomp_pull[i] = ai[3][D_8010F4F8_thwomp_pull[i]->unk04] + rand8() % ai[4][D_8010F4F8_thwomp_pull[i]->unk04];
+                        if (thwomp_pull_Players[i]->cpuLevel != -1) {
+                            thwomp_pull_CpuMissF[i] = 0;
+                            thwomp_pull_CpuTimer[i] = ai[3][thwomp_pull_Players[i]->cpuLevel] + rand8() % ai[4][thwomp_pull_Players[i]->cpuLevel];
                         }
                     }
                 }
             }
         }
-        d = -D_8010EE28_thwomp_pull[side];
+        d = -thwomp_pull_PullZ[side];
         if (d <= 1500.0f || ((s32)d - 1000) % 3000 < 500) {
-            f32 g = D_8010EE28_thwomp_pull[side];
+            f32 g = thwomp_pull_PullZ[side];
 
             k = ((s32)-g - 1000) / 3000;
-            k = (k != 0 && !(D_8010EE28_thwomp_pull[1 - side] < g)) ? ((k == 1) ? 17 : 7) : 80;
-            D_8010EF48_thwomp_pull[side] = (k + D_8010EE24_thwomp_pull + (u8)(rand8() % 10) - 5) % 90;
+            k = (k != 0 && !(thwomp_pull_PullZ[1 - side] < g)) ? ((k == 1) ? 17 : 7) : 80;
+            thwomp_pull_ThrowFrame[side] = (k + thwomp_pull_FrameCount + (u8)(rand8() % 10) - 5) % 90;
         }
-        if (D_8010EE24_thwomp_pull % 90 == D_8010EF48_thwomp_pull[side] && D_8010EF28_thwomp_pull[side] == 0 &&
-            D_8010F530_thwomp_pull == 2 && !(HmfModelData[obj->model[33]].unk18 & 4)) {
-            d = -D_8010EE28_thwomp_pull[side];
+        if (thwomp_pull_FrameCount % 90 == thwomp_pull_ThrowFrame[side] && thwomp_pull_BallState[side] == BALL_NONE &&
+            thwomp_pull_State == THWOMP_PLAY && !(HmfModelData[obj->model[33]].unk18 & 4)) {
+            d = -thwomp_pull_PullZ[side];
             if (d >= 1500.0f && ((s32)d - 1000) % 3000 >= 500 && ((s32)d - 1000) % 3000 <= 2900) {
-                D_8010EF34_thwomp_pull[side] = 1;
-                D_8010EF28_thwomp_pull[side] = 1;
-                Hu3DMotionCopy(obj->model[33], D_8010F568_thwomp_pull[0]->motion[18]);
+                thwomp_pull_ThrowTimer[side] = 1;
+                thwomp_pull_BallState[side] = BALL_HELD;
+                Hu3DMotionCopy(obj->model[33], thwomp_pull_SideObjs[0]->motion[18]);
                 Hu3DModelAttrChange(obj->model[35], 4, 0);
                 Hu3DModelAttrChange(obj->model[35], 0x4000, 0);
                 Hu3DModelTPLvlSet(obj->model[35], 0xFF);
             }
         }
-        if (D_8010EF34_thwomp_pull[side] != 0) {
-            if (D_8010EF34_thwomp_pull[side] < 16) {
-                Hu3DMotionBakeSet(obj->model[33], D_8010F5AC_thwomp_pull[0], D_8010EF34_thwomp_pull[side] * 2 - 2);
+        if (thwomp_pull_ThrowTimer[side] != 0) {
+            if (thwomp_pull_ThrowTimer[side] < 16) {
+                Hu3DMotionBakeSet(obj->model[33], thwomp_pull_SnowmanAnims[0], thwomp_pull_ThrowTimer[side] * 2 - 2);
             }
-            if (D_8010EF34_thwomp_pull[side] >= 8 && D_8010EF34_thwomp_pull[side] < 16) {
-                f32 c = (D_8010EF34_thwomp_pull[side] - 8) / 8.0;
+            if (thwomp_pull_ThrowTimer[side] >= 8 && thwomp_pull_ThrowTimer[side] < 16) {
+                f32 c = (thwomp_pull_ThrowTimer[side] - 8) / 8.0;
                 f32 c2;
                 c = (c > 1.0f) ? 1.0f : c;
                 a = 1.0f - c;
-                D_8010EE68_thwomp_pull[side][0] = (a *= a) * -35.0f - (a = 1.0f - a) * 176.0f;
+                thwomp_pull_BallX[side][0] = (a *= a) * -35.0f - (a = 1.0f - a) * 176.0f;
                 c2 = c * c;
-                D_8010EE88_thwomp_pull[side][0] = (1.0f - c2) * 140.0f + c2 * 190.0f;
-                D_8010EEA8_thwomp_pull[side][0] = (1.0f - c2) * -130.0f;
+                thwomp_pull_BallY[side][0] = (1.0f - c2) * 140.0f + c2 * 190.0f;
+                thwomp_pull_BallZ[side][0] = (1.0f - c2) * -130.0f;
                 Hu3DModelScaleSet(obj->model[35], a * 0.5 + 0.5, a * 0.5 + 0.5, a * 0.5 + 0.5);
                 Hu3DModelTPLvlSet(obj->model[35], (s32)(a * 191.0f) + 64);
-            } else if (D_8010EF34_thwomp_pull[side] < 16) {
-                D_8010EE68_thwomp_pull[side][0] = D_8010EE88_thwomp_pull[side][0] = D_8010EEA8_thwomp_pull[side][0] = 0.0f;
+            } else if (thwomp_pull_ThrowTimer[side] < 16) {
+                thwomp_pull_BallX[side][0] = thwomp_pull_BallY[side][0] = thwomp_pull_BallZ[side][0] = 0.0f;
                 Hu3DModelScaleSet(obj->model[35], 0.0f, 0.0f, 0.0f);
                 Hu3DModelTPLvlSet(obj->model[35], 16);
             }
-            if (D_8010EF34_thwomp_pull[side] == 16) {
-                Hu3DMotionCopy(obj->model[33], D_8010F568_thwomp_pull[0]->motion[19]);
+            if (thwomp_pull_ThrowTimer[side] == 16) {
+                Hu3DMotionCopy(obj->model[33], thwomp_pull_SideObjs[0]->motion[19]);
                 Hu3DModelAttrChange(obj->model[35], 4, 0);
                 Hu3DModelHookSet(obj->model[35], obj->model[33], "srowman-item_fook");
                 Hu3DModelAttrChange(obj->model[35], 0x4000, 0x4000);
                 Hu3DModelTPLvlSet(obj->model[35], 0xFF);
             }
-            if (D_8010EF34_thwomp_pull[side] >= 16 && D_8010EF34_thwomp_pull[side] < 46) {
-                Hu3DMotionBakeSet(obj->model[33], D_8010F5AC_thwomp_pull[1], (D_8010EF34_thwomp_pull[side] - 16) * 2);
+            if (thwomp_pull_ThrowTimer[side] >= 16 && thwomp_pull_ThrowTimer[side] < 46) {
+                Hu3DMotionBakeSet(obj->model[33], thwomp_pull_SnowmanAnims[1], (thwomp_pull_ThrowTimer[side] - 16) * 2);
             }
-            if (D_8010EF34_thwomp_pull[side] < 26) {
+            if (thwomp_pull_ThrowTimer[side] < 26) {
                 mot = Hu3DModelObjGroupGet(obj->model[33], "srowman-item_fook");
                 mot->unk24 = mot->unk20 = mot->unk1C = 0.25f;
                 mot->unk4 = 300.0f;
                 mot->unkC = mot->unk8 = 150.0f;
                 mot->unk4C = 0;
             }
-            if (D_8010EF34_thwomp_pull[side] == 26) {
-                D_8010EF28_thwomp_pull[side] = 2;
+            if (thwomp_pull_ThrowTimer[side] == 26) {
+                thwomp_pull_BallState[side] = BALL_FLYING;
                 Hu3DModelAttrChange(obj->model[35], 0x4000, 0);
                 Hu3DModelAttrChange(obj->model[35], 4, 4);
                 Hu3DModelAttrChange(obj->model[34], 4, 0);
                 Hu3DModelAttrChange(obj->model[38], 4, 0);
-                D_8010EE68_thwomp_pull[side][0] = HmfModelData[obj->model[33]].pos.x + -105.0f;
-                D_8010EE88_thwomp_pull[side][0] = HmfModelData[obj->model[33]].pos.y + 219.0f;
-                D_8010EEA8_thwomp_pull[side][0] = HmfModelData[obj->model[33]].pos.z + -18.0f + D_8010EE28_thwomp_pull[side];
-                D_8010EEC8_thwomp_pull[side][0] = 20.0f;
-                D_8010EEE8_thwomp_pull[side][0] = 50.0f;
-                D_8010EF08_thwomp_pull[side][0] = 0.0f;
+                thwomp_pull_BallX[side][0] = HmfModelData[obj->model[33]].pos.x + -105.0f;
+                thwomp_pull_BallY[side][0] = HmfModelData[obj->model[33]].pos.y + 219.0f;
+                thwomp_pull_BallZ[side][0] = HmfModelData[obj->model[33]].pos.z + -18.0f + thwomp_pull_PullZ[side];
+                thwomp_pull_BallVelX[side][0] = 20.0f;
+                thwomp_pull_BallVelY[side][0] = 50.0f;
+                thwomp_pull_BallVelZ[side][0] = 0.0f;
             }
-            if (D_8010EF34_thwomp_pull[side] >= 27 && D_8010EF34_thwomp_pull[side] < 76) {
-                for (r = 0; (D_8010EF28_thwomp_pull[side] == 3) ? (r < 3) : (r < 1); r++) {
-                    if (D_8010EE88_thwomp_pull[side][r] > 0.0f) {
-                        D_8010EE68_thwomp_pull[side][r] += D_8010EEC8_thwomp_pull[side][r];
-                        D_8010EE88_thwomp_pull[side][r] += D_8010EEE8_thwomp_pull[side][r];
-                        D_8010EEA8_thwomp_pull[side][r] += D_8010EF08_thwomp_pull[side][r];
-                        D_8010EEE8_thwomp_pull[side][r] -= (D_8010EF28_thwomp_pull[side] != 3) ? 4.0f : 0.0f;
+            if (thwomp_pull_ThrowTimer[side] >= 27 && thwomp_pull_ThrowTimer[side] < 76) {
+                for (r = 0; (thwomp_pull_BallState[side] == BALL_BROKEN) ? (r < 3) : (r < 1); r++) {
+                    if (thwomp_pull_BallY[side][r] > 0.0f) {
+                        thwomp_pull_BallX[side][r] += thwomp_pull_BallVelX[side][r];
+                        thwomp_pull_BallY[side][r] += thwomp_pull_BallVelY[side][r];
+                        thwomp_pull_BallZ[side][r] += thwomp_pull_BallVelZ[side][r];
+                        thwomp_pull_BallVelY[side][r] -= (thwomp_pull_BallState[side] != BALL_BROKEN) ? 4.0f : 0.0f;
                     } else {
-                        D_8010EE88_thwomp_pull[side][r] = 0.0f;
+                        thwomp_pull_BallY[side][r] = 0.0f;
                     }
                 }
-                if (D_8010EF28_thwomp_pull[side] == 2) {
-                    w = D_8010EEA8_thwomp_pull[side][0] - D_8010EE28_thwomp_pull[side];
+                if (thwomp_pull_BallState[side] == BALL_FLYING) {
+                    w = thwomp_pull_BallZ[side][0] - thwomp_pull_PullZ[side];
                     if (w > -550 && w < -250) {
                         w = 1;
-                        k = D_8010EE88_thwomp_pull[side][0] <= HmfModelData[obj->model[5]].pos.y + 90.0f + side * 55;
+                        k = thwomp_pull_BallY[side][0] <= HmfModelData[obj->model[5]].pos.y + 90.0f + side * 55;
                     } else if (w > -250 && w < 100) {
                         w = 2;
-                        k = D_8010EE88_thwomp_pull[side][0] <= 100.0f;
+                        k = thwomp_pull_BallY[side][0] <= 100.0f;
                     } else {
                         w = 0;
-                        k = D_8010EE88_thwomp_pull[side][0] <= 0.0f;
+                        k = thwomp_pull_BallY[side][0] <= 0.0f;
                     }
                     if (k) {
-                        D_8010EF28_thwomp_pull[side] = 3;
+                        thwomp_pull_BallState[side] = BALL_BROKEN;
                         if (w == 2) {
                             TP_SE(side, 0x33C);
                         } else {
                             se = TP_SE(side, 0x33C);
                             if (se != -1) {
-                                f32 p = D_8010EEA8_thwomp_pull[side][0] - D_8010EE28_thwomp_pull[side] - 200.0f;
+                                f32 p = thwomp_pull_BallZ[side][0] - thwomp_pull_PullZ[side] - 200.0f;
                                 p = (p > 0.0f) ? 0.0f : p / 2000.0 * 26.0;
                                 HuAudFXVolSet(se, (s32)p + 127);
                             }
                         }
                         Hu3DModelAttrChange(obj->model[34], 4, 4);
                         Hu3DModelAttrChange(obj->model[38], 4, 4);
-                        D_8010EE68_thwomp_pull[side][3] = D_8010EE68_thwomp_pull[side][0];
-                        D_8010EE88_thwomp_pull[side][3] = D_8010EE88_thwomp_pull[side][0];
-                        D_8010EEA8_thwomp_pull[side][3] = D_8010EEA8_thwomp_pull[side][0];
+                        thwomp_pull_BallX[side][3] = thwomp_pull_BallX[side][0];
+                        thwomp_pull_BallY[side][3] = thwomp_pull_BallY[side][0];
+                        thwomp_pull_BallZ[side][3] = thwomp_pull_BallZ[side][0];
                         if (w == 2) {
-                            D_8010EEA8_thwomp_pull[side][0] = (D_8010EEA8_thwomp_pull[side][0] < D_8010EE28_thwomp_pull[side] + 35.0f)
-                                                                  ? D_8010EE28_thwomp_pull[side] + 35.0f
-                                                                  : D_8010EEA8_thwomp_pull[side][0];
+                            thwomp_pull_BallZ[side][0] = (thwomp_pull_BallZ[side][0] < thwomp_pull_PullZ[side] + 35.0f)
+                                                                  ? thwomp_pull_PullZ[side] + 35.0f
+                                                                  : thwomp_pull_BallZ[side][0];
                         }
-                        if (w == 2 && D_8010F530_thwomp_pull == 2) {
+                        if (w == 2 && thwomp_pull_State == THWOMP_PLAY) {
                             for (k = 0; k < side * 2 + 1; k++) {
-                                D_8010EF40_thwomp_pull[k + side] = 31;
+                                thwomp_pull_StunTimer[k + side] = 31;
                                 Hu3DMotionShiftSet(obj->model[k + 1], HmfModelData[obj->motion[k + 6]].unk02, 0, 14, 0);
-                                omVibrate(D_8010F4F8_thwomp_pull[k + side]->unk00, 20, 0, 20);
+                                omVibrate(thwomp_pull_Players[k + side]->playerNo, 20, 0, 20);
                             }
                         }
                         k = rand8() / 255.0 * 360.0;
                         for (r = 0; r < 1; r++) {
-                            D_8010EF2C_thwomp_pull[side] = 0.0f;
+                            thwomp_pull_BallBreakTime[side] = 0.0f;
                             w = (u8)(rand8() / 3) - 42;
                             f = k + r * 120 + w;
-                            D_8010EEC8_thwomp_pull[side][r] = sindf(f) * 20.0f;
-                            D_8010EF08_thwomp_pull[side][r] = cosdf(f) * 20.0f;
-                            D_8010EEE8_thwomp_pull[side][r] = rand8() / 255.0 * 30.0 + 20.0;
-                            D_8010EEC8_thwomp_pull[side][r] = D_8010EEE8_thwomp_pull[side][r] = D_8010EF08_thwomp_pull[side][r] = 0.0f;
-                            D_8010EE68_thwomp_pull[side][r] = 2.0f * D_8010EEC8_thwomp_pull[side][r] + D_8010EE68_thwomp_pull[side][0];
-                            D_8010EE88_thwomp_pull[side][r] = 2.0f * D_8010EEE8_thwomp_pull[side][r] + D_8010EE88_thwomp_pull[side][0];
-                            D_8010EEA8_thwomp_pull[side][r] = 2.0f * D_8010EF08_thwomp_pull[side][r] + D_8010EEA8_thwomp_pull[side][0];
+                            thwomp_pull_BallVelX[side][r] = sindf(f) * 20.0f;
+                            thwomp_pull_BallVelZ[side][r] = cosdf(f) * 20.0f;
+                            thwomp_pull_BallVelY[side][r] = rand8() / 255.0 * 30.0 + 20.0;
+                            thwomp_pull_BallVelX[side][r] = thwomp_pull_BallVelY[side][r] = thwomp_pull_BallVelZ[side][r] = 0.0f;
+                            thwomp_pull_BallX[side][r] = 2.0f * thwomp_pull_BallVelX[side][r] + thwomp_pull_BallX[side][0];
+                            thwomp_pull_BallY[side][r] = 2.0f * thwomp_pull_BallVelY[side][r] + thwomp_pull_BallY[side][0];
+                            thwomp_pull_BallZ[side][r] = 2.0f * thwomp_pull_BallVelZ[side][r] + thwomp_pull_BallZ[side][0];
                             Hu3DModelAttrChange(obj->model[34], 4, 4);
                             Hu3DModelAttrChange(obj->model[35], 4, 4);
                             Hu3DModelAttrChange(obj->model[36], 4, 0);
-                            Hu3DModelPosSet(obj->model[36], D_8010EE68_thwomp_pull[side][0], D_8010EE88_thwomp_pull[side][0] + 100.0f,
-                                            D_8010EEA8_thwomp_pull[side][0] - D_8010EE28_thwomp_pull[side]);
+                            Hu3DModelPosSet(obj->model[36], thwomp_pull_BallX[side][0], thwomp_pull_BallY[side][0] + 100.0f,
+                                            thwomp_pull_BallZ[side][0] - thwomp_pull_PullZ[side]);
                             Hu3DModelRotSet(obj->model[36], 0.0f, rand8() / 256.0 * 360.0, 0.0f);
-                            func_8010AF18_thwomp_pull(obj->model[36], 4);
-                            D_8010EF6C_thwomp_pull[side] = 20;
+                            thwomp_pull_ModelTimeSet(obj->model[36], 4);
+                            thwomp_pull_BreakModelTimer[side] = 20;
                         }
                     }
                 }
             }
-            if (D_8010EF34_thwomp_pull[side] == 76) {
-                D_8010EF34_thwomp_pull[side] = 0;
-                D_8010EF28_thwomp_pull[side] = 0;
+            if (thwomp_pull_ThrowTimer[side] == 76) {
+                thwomp_pull_ThrowTimer[side] = 0;
+                thwomp_pull_BallState[side] = BALL_NONE;
                 Hu3DModelAttrChange(obj->model[34], 4, 4);
                 Hu3DModelAttrChange(obj->model[35], 4, 4);
             }
-            if (D_8010EF28_thwomp_pull[side] >= 2 &&
-                D_8010EEA8_thwomp_pull[side][0] - D_8010EE28_thwomp_pull[side] + 35.0f >= 378.0f) {
-                D_8010EF34_thwomp_pull[side] = 0;
-                D_8010EF28_thwomp_pull[side] = 0;
+            if (thwomp_pull_BallState[side] >= BALL_FLYING &&
+                thwomp_pull_BallZ[side][0] - thwomp_pull_PullZ[side] + 35.0f >= 378.0f) {
+                thwomp_pull_ThrowTimer[side] = 0;
+                thwomp_pull_BallState[side] = BALL_NONE;
                 Hu3DModelAttrChange(obj->model[34], 4, 4);
                 Hu3DModelAttrChange(obj->model[35], 4, 4);
                 Hu3DModelAttrChange(obj->model[38], 4, 4);
                 Hu3DModelAttrChange(obj->model[36], 4, 4);
             }
-            TP_INC(D_8010EF34_thwomp_pull[side]);
+            TP_INC(thwomp_pull_ThrowTimer[side]);
         }
-        TP_INC(D_8010EF6C_thwomp_pull[side]);
-        Hu3DModelAttrChange(obj->model[36], 4, (D_8010EF6C_thwomp_pull[side] == 0) * 4);
-        TP_INC(D_8010EE30_thwomp_pull[side]);
-        if (D_8010EE30_thwomp_pull[side] >= 21) {
-            D_8010EE30_thwomp_pull[side] = 0;
-            omVibrate(D_8010F4F8_thwomp_pull[side]->unk00, 10, 0, 10);
+        TP_INC(thwomp_pull_BreakModelTimer[side]);
+        Hu3DModelAttrChange(obj->model[36], 4, (thwomp_pull_BreakModelTimer[side] == 0) * 4);
+        TP_INC(thwomp_pull_StepTimer[side]);
+        if (thwomp_pull_StepTimer[side] >= 21) {
+            thwomp_pull_StepTimer[side] = 0;
+            omVibrate(thwomp_pull_Players[side]->playerNo, 10, 0, 10);
             if (side == 1) {
-                omVibrate(D_8010F4F8_thwomp_pull[2]->unk00, 10, 0, 10);
-                omVibrate(D_8010F4F8_thwomp_pull[3]->unk00, 10, 0, 10);
+                omVibrate(thwomp_pull_Players[2]->playerNo, 10, 0, 10);
+                omVibrate(thwomp_pull_Players[3]->playerNo, 10, 0, 10);
             }
         }
-        D_8010EE28_thwomp_pull[side] -= (D_8010EE30_thwomp_pull[side] != 0 &&
-                                         D_8010EE34_thwomp_pull[side][0] + D_8010EE34_thwomp_pull[side][1] + D_8010EE34_thwomp_pull[side][2] == 0) *
+        thwomp_pull_PullZ[side] -= (thwomp_pull_StepTimer[side] != 0 &&
+                                         thwomp_pull_MissTimer[side][0] + thwomp_pull_MissTimer[side][1] + thwomp_pull_MissTimer[side][2] == 0) *
                                         450 / 20.0;
         for (k = 0; k < 3; k++) {
-            TP_DEC(D_8010EE34_thwomp_pull[side][k]);
-            if (D_8010F530_thwomp_pull == 0) {
-                f32 g = (side == 0) ? D_8010F5A4_thwomp_pull - (2 - k) * 20 : D_8010F5A4_thwomp_pull - k * 20;
+            TP_DEC(thwomp_pull_MissTimer[side][k]);
+            if (thwomp_pull_State == THWOMP_INTRO) {
+                f32 g = (side == 0) ? thwomp_pull_StateTimer - (2 - k) * 20 : thwomp_pull_StateTimer - k * 20;
                 q = (g >= 28.0f && g < 34.0f) ? (g - 28.0f) / 6.0 : 0.0f;
                 if (g < 0.0f) {
                     h = 0.0f;
@@ -1474,48 +1488,48 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
                     h = 0.0f;
                 }
                 if (HmfModelData[obj->model[k + 4]].pos.y > 0.0f && h <= 0.0f) {
-                    D_8010F564_thwomp_pull[side] = 4;
+                    thwomp_pull_ShakeFrames[side] = 4;
                     TP_SE(side, 0x336);
                     Hu3DModelAttrChange(obj->model[k + 49], 4, 0);
-                    func_8010AF18_thwomp_pull(obj->model[k + 49], 6);
-                    D_8010EF4C_thwomp_pull[side][k] = 27;
-                    D_8010EF54_thwomp_pull[side][k] = D_8010EE28_thwomp_pull[side];
+                    thwomp_pull_ModelTimeSet(obj->model[k + 49], 6);
+                    thwomp_pull_DustTimer[side][k] = 27;
+                    thwomp_pull_DustZ[side][k] = thwomp_pull_PullZ[side];
                 }
                 HmfModelData[obj->model[k + 4]].pos.y = h;
-                D_8010EE54_thwomp_pull[side][0] = D_8010EE28_thwomp_pull[side] - 300.0f;
+                thwomp_pull_CrackZ[side][0] = thwomp_pull_PullZ[side] - 300.0f;
             } else {
-                s32 m = D_8010EE30_thwomp_pull[side];
+                s32 m = thwomp_pull_StepTimer[side];
 
-                if (D_8010EF70_thwomp_pull[m] == 0.0f && D_8010EE30_thwomp_pull[side] != 0 && D_8010EE30_thwomp_pull[side] < 20) {
-                    D_8010EF70_thwomp_pull[D_8010EE30_thwomp_pull[side]] = sindf(m / 20.0 * 180.0);
+                if (thwomp_pull_HopHeights[m] == 0.0f && thwomp_pull_StepTimer[side] != 0 && thwomp_pull_StepTimer[side] < 20) {
+                    thwomp_pull_HopHeights[thwomp_pull_StepTimer[side]] = sindf(m / 20.0 * 180.0);
                 }
                 HmfModelData[obj->model[k + 4]].pos.y =
-                    (D_8010EE30_thwomp_pull[side] != 0) ? D_8010EF70_thwomp_pull[D_8010EE30_thwomp_pull[side]] * 100.0f : 0.0f;
-                if (D_8010EE30_thwomp_pull[side] == 20) {
+                    (thwomp_pull_StepTimer[side] != 0) ? thwomp_pull_HopHeights[thwomp_pull_StepTimer[side]] * 100.0f : 0.0f;
+                if (thwomp_pull_StepTimer[side] == 20) {
                     if (k == 0) {
-                        D_8010F564_thwomp_pull[side] = 2;
+                        thwomp_pull_ShakeFrames[side] = 2;
                         TP_SE(side, 0x336);
                     }
                     Hu3DModelAttrChange(obj->model[k + 49], 4, 0);
-                    func_8010AF18_thwomp_pull(obj->model[k + 49], 0);
-                    D_8010EE54_thwomp_pull[side][D_8010EE50_thwomp_pull[side]] = D_8010EE28_thwomp_pull[side] - 300.0f;
-                    D_8010EE64_thwomp_pull[side][D_8010EE50_thwomp_pull[side]] = 0;
-                    D_8010EE64_thwomp_pull[side][(D_8010EE50_thwomp_pull[side] + 1) % 2] = 1;
-                    Hu3DModelAttrChange(obj->model[D_8010EE50_thwomp_pull[side] + 24], 4, 0);
-                    func_8010AF18_thwomp_pull(obj->model[D_8010EE50_thwomp_pull[side] + 24], 0);
-                    D_8010EF4C_thwomp_pull[side][k] = 22;
-                    D_8010EF54_thwomp_pull[side][k] = D_8010EE28_thwomp_pull[side];
+                    thwomp_pull_ModelTimeSet(obj->model[k + 49], 0);
+                    thwomp_pull_CrackZ[side][thwomp_pull_CrackNo[side]] = thwomp_pull_PullZ[side] - 300.0f;
+                    thwomp_pull_CrackFrame[side][thwomp_pull_CrackNo[side]] = 0;
+                    thwomp_pull_CrackFrame[side][(thwomp_pull_CrackNo[side] + 1) % 2] = 1;
+                    Hu3DModelAttrChange(obj->model[thwomp_pull_CrackNo[side] + 24], 4, 0);
+                    thwomp_pull_ModelTimeSet(obj->model[thwomp_pull_CrackNo[side] + 24], 0);
+                    thwomp_pull_DustTimer[side][k] = 22;
+                    thwomp_pull_DustZ[side][k] = thwomp_pull_PullZ[side];
                 }
             }
-            if (D_8010EE34_thwomp_pull[side][k] != 0) {
-                if ((D_8010EE24_thwomp_pull & 1) == side % 2) {
+            if (thwomp_pull_MissTimer[side][k] != 0) {
+                if ((thwomp_pull_FrameCount & 1) == side % 2) {
                     f64 v;
 
-                    f = D_8010EE34_thwomp_pull[side][k] / 15.0;
+                    f = thwomp_pull_MissTimer[side][k] / 15.0;
                     f = 1.0f - (1.0f - f) * (1.0f - f);
                     f = f * 0.5 + 0.5;
                     v = rand8() / 256.0 * 10.0 * f;
-                    f = ((D_8010EE24_thwomp_pull & 3) >= 2) ? -v : v;
+                    f = ((thwomp_pull_FrameCount & 3) >= 2) ? -v : v;
                     HmfModelData[obj->model[k + 4]].rot.z = f;
                 } else {
                     HmfModelData[obj->model[k + 4]].rot.z *= 0.5;
@@ -1526,51 +1540,51 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
         }
         for (k = 0; k < 3; k++) {
             Hu3DModelPosSet(obj->model[k + 49], HmfModelData[obj->model[k + 4]].pos.x, 0.0f,
-                            HmfModelData[obj->model[k + 4]].pos.z + D_8010EF54_thwomp_pull[side][k] - D_8010EE28_thwomp_pull[side]);
-            if (D_8010EF4C_thwomp_pull[side][k] == 1) {
+                            HmfModelData[obj->model[k + 4]].pos.z + thwomp_pull_DustZ[side][k] - thwomp_pull_PullZ[side]);
+            if (thwomp_pull_DustTimer[side][k] == 1) {
                 Hu3DModelAttrChange(obj->model[k + 49], 4, 4);
             }
-            TP_DEC(D_8010EF4C_thwomp_pull[side][k]);
+            TP_DEC(thwomp_pull_DustTimer[side][k]);
         }
         for (k = 0; k < side * 2 + 1; k++) {
-            if (D_8010EF40_thwomp_pull[k + side] == 11) {
+            if (thwomp_pull_StunTimer[k + side] == 11) {
                 Hu3DMotionShiftSet(obj->model[k + 1], HmfModelData[obj->motion[k + 3]].unk02, 0, 20, 1);
             }
-            TP_DEC(D_8010EF40_thwomp_pull[k + side]);
+            TP_DEC(thwomp_pull_StunTimer[k + side]);
             Hu3DModelAttrChange(obj->model[k + 1], 4,
-                               ((D_8010EF40_thwomp_pull[k + side] & 1) || (D_8010F566_thwomp_pull == side && D_8010F588_thwomp_pull > 0.0f)) ? 4 : 0);
+                               ((thwomp_pull_StunTimer[k + side] & 1) || (thwomp_pull_WinSide == side && thwomp_pull_ZoomRate > 0.0f)) ? 4 : 0);
             Hu3DModelAttrChange(obj->model[k + 42], 4,
-                               ((D_8010EF40_thwomp_pull[k + side] & 1) && !(D_8010F566_thwomp_pull == side && D_8010F588_thwomp_pull != 0.0f)) ? 4 : 0);
+                               ((thwomp_pull_StunTimer[k + side] & 1) && !(thwomp_pull_WinSide == side && thwomp_pull_ZoomRate != 0.0f)) ? 4 : 0);
         }
         if (side == 1) {
             k = rand8() & 1;
-            if (D_8010EE28_thwomp_pull[k] <= -10210.0f) {
+            if (thwomp_pull_PullZ[k] <= -10210.0f) {
                 w = k;
-            } else if (D_8010EE28_thwomp_pull[1 - k] <= -10210.0f) {
+            } else if (thwomp_pull_PullZ[1 - k] <= -10210.0f) {
                 w = 1 - k;
             } else {
                 w = -1;
             }
-            if (w != -1 && D_8010F566_thwomp_pull == 5) {
-                D_8010F566_thwomp_pull = w;
+            if (w != -1 && thwomp_pull_WinSide == SIDE_NONE) {
+                thwomp_pull_WinSide = w;
             }
         }
-        D_8010EE28_thwomp_pull[side] = (D_8010EE28_thwomp_pull[side] < -10950.0f) ? -10950.0f : D_8010EE28_thwomp_pull[side];
-        D_8010F520_thwomp_pull[side] = D_8010EE28_thwomp_pull[side] / 10280.0f + 1.0f;
-        D_8010F520_thwomp_pull[side] = (D_8010F520_thwomp_pull[side] < 0.0f) ? 0.0f : D_8010F520_thwomp_pull[side];
+        thwomp_pull_PullZ[side] = (thwomp_pull_PullZ[side] < -10950.0f) ? -10950.0f : thwomp_pull_PullZ[side];
+        thwomp_pull_Progress[side] = thwomp_pull_PullZ[side] / 10280.0f + 1.0f;
+        thwomp_pull_Progress[side] = (thwomp_pull_Progress[side] < 0.0f) ? 0.0f : thwomp_pull_Progress[side];
         for (k = 0; k < 1; k++) {
             for (i = 0; i < 2; i++) {
-                Hu3DModelPosSet(obj->model[i + 24], 0.0f, 0.0f, D_8010EE54_thwomp_pull[side][i] - D_8010EE28_thwomp_pull[side] - 0.0f);
-                if (D_8010EE64_thwomp_pull[side][i] < 60 && D_8010EE64_thwomp_pull[side][i] + 1 >= 60) {
+                Hu3DModelPosSet(obj->model[i + 24], 0.0f, 0.0f, thwomp_pull_CrackZ[side][i] - thwomp_pull_PullZ[side] - 0.0f);
+                if (thwomp_pull_CrackFrame[side][i] < 60 && thwomp_pull_CrackFrame[side][i] + 1 >= 60) {
                     Hu3DModelAttrChange(obj->model[i + 24], 4, 4);
                     Hu3DMotionTimeSet(obj->model[i + 24], 0.0f);
                 }
-                D_8010EE64_thwomp_pull[side][i] +=
-                    (D_8010EE64_thwomp_pull[side][i] != 0 && D_8010EE64_thwomp_pull[side][i] < 60 &&
-                     (D_8010EE30_thwomp_pull[side] != 0 && D_8010EE30_thwomp_pull[side] < 20)) *
+                thwomp_pull_CrackFrame[side][i] +=
+                    (thwomp_pull_CrackFrame[side][i] != 0 && thwomp_pull_CrackFrame[side][i] < 60 &&
+                     (thwomp_pull_StepTimer[side] != 0 && thwomp_pull_StepTimer[side] < 20)) *
                     3;
-                if (D_8010EE64_thwomp_pull[side][i] < 60) {
-                    Hu3DMotionTimeSet(obj->model[i + 24], D_8010EE64_thwomp_pull[side][i]);
+                if (thwomp_pull_CrackFrame[side][i] < 60) {
+                    Hu3DMotionTimeSet(obj->model[i + 24], thwomp_pull_CrackFrame[side][i]);
                 }
             }
         }
@@ -1583,33 +1597,33 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
             f32 ofsB[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -40.0f, 0.0f, 0.0f };
 
             if (hm->unk02 == HmfModelData[obj->motion[3]].unk02) {
-                a2 = ofsA[D_8010F4F8_thwomp_pull[side + k]->unk03];
+                a2 = ofsA[thwomp_pull_Players[side + k]->chr];
             } else if (hm->unk02 == HmfModelData[obj->motion[6]].unk02) {
-                a2 = ofsB[D_8010F4F8_thwomp_pull[side + k]->unk03];
+                a2 = ofsB[thwomp_pull_Players[side + k]->chr];
             } else {
                 a2 = 0.0f;
             }
             b2 = a2;
             if (hm->unk04 != 0xFF) {
                 if (hm->unk04 == HmfModelData[obj->motion[3]].unk02) {
-                    b2 = ofsA[D_8010F4F8_thwomp_pull[side + k]->unk03];
+                    b2 = ofsA[thwomp_pull_Players[side + k]->chr];
                 } else if (hm->unk04 == HmfModelData[obj->motion[6]].unk02) {
-                    b2 = ofsB[D_8010F4F8_thwomp_pull[side + k]->unk03];
+                    b2 = ofsB[thwomp_pull_Players[side + k]->chr];
                 } else {
                     b2 = 0.0f;
                 }
             }
             g = (hm->unk0E < hm->unk0C && hm->unk0C > 0) ? (f32)hm->unk0E / (f32)hm->unk0C : 1.0f;
             g = a2 * (1.0f - g) + b2 * g;
-            Hu3DModelPosSet(obj->model[k + 1], D_8010F578_thwomp_pull[side + k], D_8010F510_thwomp_pull[side + k],
-                            g + D_8010F540_thwomp_pull[side + k]);
+            Hu3DModelPosSet(obj->model[k + 1], thwomp_pull_PlayerX[side + k], thwomp_pull_PlayerY[side + k],
+                            g + thwomp_pull_PlayerZ[side + k]);
         }
         for (k = 0; k < 3; k++) {
             f32 g2;
 
-            x = D_8010F578_thwomp_pull[side + side * k];
-            y = D_8010F510_thwomp_pull[side + side * k] + 75.0f - ((D_8010F566_thwomp_pull == 0) ? D_8010F588_thwomp_pull * 105.0f : 0.0f);
-            z = D_8010F540_thwomp_pull[side + side * k] - 50.0f;
+            x = thwomp_pull_PlayerX[side + side * k];
+            y = thwomp_pull_PlayerY[side + side * k] + 75.0f - ((thwomp_pull_WinSide == SIDE_SOLO) ? thwomp_pull_ZoomRate * 105.0f : 0.0f);
+            z = thwomp_pull_PlayerZ[side + side * k] - 50.0f;
             dx = (HmfModelData[obj->model[k + 4]].rot.z != 0.0f) ? sindf(HmfModelData[obj->model[k + 4]].rot.z) * 20.6426 * 5.0 : 0.0;
             px = HmfModelData[obj->model[k + 4]].pos.x - ((side != 0) ? dx * 1.5 : dx);
             dy = (HmfModelData[obj->model[k + 4]].rot.z != 0.0f) ? cosdf(HmfModelData[obj->model[k + 4]].rot.z) * 20.6426 * 5.0 : 20.6426 * 5.0;
@@ -1640,7 +1654,7 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
                 }
             }
             Hu3DModelScaleSet(obj->model[k + 8], 1.0f, len / 500.0, 1.0f);
-            Hu3DMotionBakeSet(obj->model[k + 8], D_8010F528_thwomp_pull, f * 60.0f);
+            Hu3DMotionBakeSet(obj->model[k + 8], thwomp_pull_RopeAnim, f * 60.0f);
         }
         Hu3DModelAttrChange(obj->model[16], 4, 4);
         Hu3DModelAttrChange(obj->model[22], 4, 4);
@@ -1648,7 +1662,7 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
         Hu3DModelAttrChange(obj->model[23], 4, 4);
         Hu3DModelAttrChange(obj->model[33], 4, 4);
         for (k = 0; k < 4; k++) {
-            f32 dd = D_8010EE28_thwomp_pull[side] - 3000.0f;
+            f32 dd = thwomp_pull_PullZ[side] - 3000.0f;
             f32 ff = dd / 1000.0f;
 
             rem = dd - (s32)ff * 1000;
@@ -1659,22 +1673,22 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
                     if (zz + 750.0f > -3000.0f) {
                         Hu3DModelAttrChange(obj->model[33], 4, 0);
                         Hu3DModelPosSet(obj->model[33], -515.0f, 85.0f, zz - 250.0f);
-                        switch (D_8010EF28_thwomp_pull[side]) {
+                        switch (thwomp_pull_BallState[side]) {
                             case 1: {
                                 f32 e1;
                                 f32 e2;
 
-                                Hu3DModelPosSet(obj->model[35], (e1 = D_8010EE68_thwomp_pull[side][0]) + -515.0f, (e2 = D_8010EE88_thwomp_pull[side][0]) + 85.0f, (f32)(500 - k * 1000) - rem - 250.0f + D_8010EEA8_thwomp_pull[side][0]);
+                                Hu3DModelPosSet(obj->model[35], (e1 = thwomp_pull_BallX[side][0]) + -515.0f, (e2 = thwomp_pull_BallY[side][0]) + 85.0f, (f32)(500 - k * 1000) - rem - 250.0f + thwomp_pull_BallZ[side][0]);
                             } break;
                             case 2:
-                                Hu3DModelPosSet(obj->model[34], D_8010EE68_thwomp_pull[side][0], D_8010EE88_thwomp_pull[side][0],
-                                                D_8010EEA8_thwomp_pull[side][0] - D_8010EE28_thwomp_pull[side]);
-                                Hu3DModelPosSet(obj->model[38], D_8010EE68_thwomp_pull[side][0], 0.0f,
-                                                D_8010EEA8_thwomp_pull[side][0] - D_8010EE28_thwomp_pull[side]);
+                                Hu3DModelPosSet(obj->model[34], thwomp_pull_BallX[side][0], thwomp_pull_BallY[side][0],
+                                                thwomp_pull_BallZ[side][0] - thwomp_pull_PullZ[side]);
+                                Hu3DModelPosSet(obj->model[38], thwomp_pull_BallX[side][0], 0.0f,
+                                                thwomp_pull_BallZ[side][0] - thwomp_pull_PullZ[side]);
                                 break;
                             case 3:
-                                Hu3DModelPosSet(obj->model[36], 0.0f, 0.0f, D_8010EEA8_thwomp_pull[side][0] - D_8010EE28_thwomp_pull[side] + 35.0f);
-                                D_8010EF2C_thwomp_pull[side] += 1.0f;
+                                Hu3DModelPosSet(obj->model[36], 0.0f, 0.0f, thwomp_pull_BallZ[side][0] - thwomp_pull_PullZ[side] + 35.0f);
+                                thwomp_pull_BallBreakTime[side] += 1.0f;
                                 break;
                         }
                     }
@@ -1683,12 +1697,12 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
                 Hu3DModelAttrChange(obj->model[k + 18], 4, 4);
                 w = (w == 0) ? 16 : (w == -11) ? 17
                                                : k + 12;
-                if (D_8010F588_thwomp_pull < 1.0f || D_8010F566_thwomp_pull == side) {
+                if (thwomp_pull_ZoomRate < 1.0f || thwomp_pull_WinSide == side) {
                     Hu3DModelAttrChange(obj->model[w], 4, 0);
                 }
                 Hu3DModelPosSet(obj->model[w], 0.0f, 0.0f, (f32)(500 - k * 1000) - rem);
                 w = (w != 45) ? w + 6 : k + 18;
-                if (D_8010F588_thwomp_pull < 1.0f || D_8010F566_thwomp_pull == side) {
+                if (thwomp_pull_ZoomRate < 1.0f || thwomp_pull_WinSide == side) {
                     Hu3DModelAttrChange(obj->model[w], 4, 0);
                 }
                 Hu3DModelPosSet(obj->model[w], 0.0f, 0.0f, (f32)(500 - k * 1000) - rem);
@@ -1701,14 +1715,14 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
         f32 scx[2][3] = { { 0.813f, 0.781f, 0.828f }, { 0.008f, -0.188f, -0.117f } };
         f32 scy[2][3] = { { 0.883f, 0.773f, 0.906f }, { -0.117f, -0.141f, -0.117f } };
 
-        obj = D_8010F568_thwomp_pull[side];
+        obj = thwomp_pull_SideObjs[side];
         for (k = 0; k < 3; k++) {
             Hu3DModelPosSet(obj->model[k + 46], HmfModelData[obj->model[k + 4]].pos.x + ofx[side][k],
                             HmfModelData[obj->model[k + 4]].pos.y + ofy[side][k], HmfModelData[obj->model[k + 4]].pos.z);
             Hu3DModelScaleSet(obj->model[k + 46], HmfModelData[obj->model[k + 4]].scale.x + scx[side][k],
                               HmfModelData[obj->model[k + 4]].scale.y + scy[side][k],
                               HmfModelData[obj->model[k + 4]].scale.z + scx[side][k]);
-            if (D_8010F588_thwomp_pull == 0.0f && CRotM[side].x == -16.0f && HmfModelData[obj->model[k + 4]].rot.z == 0.0f) {
+            if (thwomp_pull_ZoomRate == 0.0f && CRotM[side].x == -16.0f && HmfModelData[obj->model[k + 4]].rot.z == 0.0f) {
                 Hu3DModelAttrChange(obj->model[k + 46], 4, 0);
                 Hu3DModelAttrChange(obj->model[k + 4], 4, 4);
             } else {
@@ -1717,5 +1731,5 @@ void func_8010AF88_thwomp_pull(omObjData *arg0) {
             }
         }
     }
-    D_8010EE24_thwomp_pull++;
+    thwomp_pull_FrameCount++;
 }

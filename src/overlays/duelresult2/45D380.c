@@ -1,10 +1,12 @@
 #include "common.h"
+#include "game/board.h"
+#include "duelResult2.h"
 
 extern u16 D_800D530C_main;
 
-void func_80108B38_duelresult2(omObjData *);
+void duelResult2_ExitAfterFade(omObjData *);
 
-void func_80108BCC_duelresult2(void);
+void duelResult2_BoardSystemsClose(void);
 
 void MBDModelInit(void);
 void MBDPlayerModelInit(void);
@@ -16,80 +18,69 @@ void MBDSprSetKillAll(void);
 
 s32 HuAnimDataRead(void *);
 
-typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ char unk_0B;
-} MotionLinkWork; // sizeof 0xC
-extern s16 D_80108E3E_duelresult2;
+extern s16 duelResult2_GuideFaceLink;
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
 extern MotionLinkWork *HmfAnimTbl;
 
-extern s16 D_80108E3C_duelresult2;
+extern s16 duelResult2_GuideFaceAnim;
 void HmfAnimFlagSet(s16, s32, s32);
 
 #include "game/board.h"
 
-typedef struct BoardResultSprites {
-    /* 0x00 */ char unk00[0xA];
-    /* 0x0A */ s16 group;
-    /* 0x0C */ s16 *sprites;
-} BoardResultSprites;
-extern BoardResultSprites *D_80108DB4_duelresult2[3];
-extern BoardResultSprites *D_80108C30_duelresult2;
+extern BoardResultSprites *duelResult2_PlaceRow[3];
+extern BoardResultSprites *duelResult2_HeadingSprite;
 
-void func_80108BF8_duelresult2(void);
-void func_80108BA0_duelresult2(void);
-void func_80108B7C_duelresult2(omObjData *);
+void duelResult2_InitView(void);
+void duelResult2_BoardSystemsInit(void);
+void duelResult2_WatchEnd(omObjData *);
 s32 MBDRand(f32);
-void func_801084F4_duelresult2(void);
-extern s32 D_80108DE8_duelresult2[16];
+void duelResult2_Main(void);
+extern s32 duelResult2_GuideReaction[16];
 
-void func_801059A0_duelresult2(void) {
+// Overlay entry point.
+void duelResult2_OverlayMain(void) {
     u32 i;
 
     omInitObjMan(80, 80);
-    func_80108BF8_duelresult2();
-    func_80108BA0_duelresult2();
+    duelResult2_InitView();
+    duelResult2_BoardSystemsInit();
     HuWinInit();
-    omAddPrcObj(func_801084F4_duelresult2, 0x300, 0x4000, 0);
-    omAddObj(0x1000, 0, 0, -1, func_80108B7C_duelresult2);
+    omAddPrcObj(duelResult2_Main, 0x300, 0x4000, 0);
+    omAddObj(0x1000, 0, 0, -1, duelResult2_WatchEnd);
     for (i = 0; i < 16; i++) {
         do {
-            D_80108DE8_duelresult2[i] = MBDRand(7.0f);
-        } while (i != 0 && D_80108DE8_duelresult2[i - 1] == D_80108DE8_duelresult2[i]);
+            duelResult2_GuideReaction[i] = MBDRand(7.0f);
+        } while (i != 0 && duelResult2_GuideReaction[i - 1] == duelResult2_GuideReaction[i]);
     }
 }
 
-s16 func_80105A8C_duelresult2(s16 model, s32 dataNum, char *name) {
+// Creates the guide's face animation and returns its motion.
+s16 duelResult2_CreateGuideFaceAnim(s16 model, s32 dataNum, char *name) {
     void *data = DataRead(dataNum);
     s32 anim;
     s16 motion;
 
     anim = HmfAnimCreate(HmfModelData[model].hmf, data, 0, name);
-    D_80108E3C_duelresult2 = anim;
+    duelResult2_GuideFaceAnim = anim;
     HmfAnimFlagSet(anim, 1, 1);
     DataClose(data);
     motion = HmfAnimTbl[(s16)anim].unk_00;
-    D_80108E3E_duelresult2 = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
+    duelResult2_GuideFaceLink = HmfAnimLink(HmfModelData[model].hmf, anim, 0, name);
     Hu3DModelRemakeStatic(model);
     return motion;
 }
 
-void func_80105B98_duelresult2(s16 model, s16 motion) {
+// Changes the guide's face motion, or stops it with -1.
+void duelResult2_SetGuideFace(s16 model, s16 motion) {
     MotionLinkWork *work;
 
-    if (D_80108E3E_duelresult2 != 0xFF) {
+    if (duelResult2_GuideFaceLink != 0xFF) {
         if (motion == -1) {
             HmfAnimHide(HmfModelData[model].hmf);
         } else {
             HmfAnimShow(HmfModelData[model].hmf);
-            work = &HmfAnimTbl[D_80108E3E_duelresult2];
+            work = &HmfAnimTbl[duelResult2_GuideFaceLink];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -99,7 +90,8 @@ void func_80105B98_duelresult2(s16 model, s16 motion) {
     }
 }
 
-s16 func_80105C68_duelresult2(s32 dirAndFile) {
+// Loads a face motion file.
+s16 duelResult2_LoadFaceMotion(s32 dirAndFile) {
     void *data = DataRead(dirAndFile);
     s16 result = HuAnimDataRead(data);
 
@@ -116,14 +108,15 @@ typedef struct DuelResult2Files {
 typedef struct DuelResult2Chars {
     s32 v[8];
 } DuelResult2Chars;
-extern DuelResult2Files D_80108C40_duelresult2;
-extern DuelResult2Files D_80108C58_duelresult2;
-extern DuelResult2Chars D_80108C70_duelresult2;
-extern DuelResult2Arr4 D_80108C90_duelresult2;
+extern DuelResult2Files duelResult2_NameFiles;
+extern DuelResult2Files duelResult2_RankFiles;
+extern DuelResult2Chars duelResult2_PlaceChrFiles;
+extern DuelResult2Arr4 duelResult2_PlaceRowX;
 extern s16 kakusiMasuItemHis[];
 BoardResultSprites *MBDSprSetCreate(s16, s16);
 
-void func_80105CB0_duelresult2(void) {
+// Create the sprites of the places screen.
+void duelResult2_PlaceSpritesCreate(void) {
     DuelResult2Files files;
     DuelResult2Files files2;
     DuelResult2Chars chars;
@@ -132,83 +125,83 @@ void func_80105CB0_duelresult2(void) {
     s32 i;
     s32 j;
 
-    files = D_80108C40_duelresult2;
-    files2 = D_80108C58_duelresult2;
-    chars = D_80108C70_duelresult2;
-    xs2 = D_80108C90_duelresult2;
+    files = duelResult2_NameFiles;
+    files2 = duelResult2_RankFiles;
+    chars = duelResult2_PlaceChrFiles;
+    xs2 = duelResult2_PlaceRowX;
     for (i = 0; i < 2; i++) {
-        D_80108DB4_duelresult2[i] = MBDSprSetCreate(11, 2);
+        duelResult2_PlaceRow[i] = MBDSprSetCreate(11, 2);
         for (j = 0; j < 3; j++) {
             data = DataRead(files.v[i][j]);
-            D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+            duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
             DataClose(data);
-            HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], 0);
-            HuSprPriSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x62 - j);
-            HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x4000);
-            HuSprPosSet(D_80108DB4_duelresult2[i]->group, j + 1, xs2.v[j], 0);
+            HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], 0);
+            HuSprPriSet(duelResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
+            HuSprAttrSet(duelResult2_PlaceRow[i]->group, j + 1, 0x4000);
+            HuSprPosSet(duelResult2_PlaceRow[i]->group, j + 1, xs2.v[j], 0);
         }
         data = DataRead(chars.v[GwPlayer[i].chr]);
         j = 4;
-        D_80108DB4_duelresult2[i]->sprites[4] = HuSprResRead(data);
+        duelResult2_PlaceRow[i]->sprites[4] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DB4_duelresult2[i]->group, 4, D_80108DB4_duelresult2[i]->sprites[4], 0);
-        HuSprPriSet(D_80108DB4_duelresult2[i]->group, 4, 0x5F);
-        HuSprAttrSet(D_80108DB4_duelresult2[i]->group, 4, 0x4000);
-        HuSprPosSet(D_80108DB4_duelresult2[i]->group, 4, xs2.v[3], 1);
+        HuSprResSet(duelResult2_PlaceRow[i]->group, 4, duelResult2_PlaceRow[i]->sprites[4], 0);
+        HuSprPriSet(duelResult2_PlaceRow[i]->group, 4, 0x5F);
+        HuSprAttrSet(duelResult2_PlaceRow[i]->group, 4, 0x4000);
+        HuSprPosSet(duelResult2_PlaceRow[i]->group, 4, xs2.v[3], 1);
         if (GwPlayer[i].star >= 10) {
             data = DataRead(0xC0086);
-            D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+            duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
         } else {
             data = DataRead(0xC003C);
-            D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+            duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
         }
         DataClose(data);
-        HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], (s8)(GwPlayer[i].star / 10));
-        HuSprPriSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x62 - j);
-        HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x4000);
-        HuSprPosSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x44, 4);
+        HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], (s8)(GwPlayer[i].star / 10));
+        HuSprPriSet(duelResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
+        HuSprAttrSet(duelResult2_PlaceRow[i]->group, j + 1, 0x4000);
+        HuSprPosSet(duelResult2_PlaceRow[i]->group, j + 1, 0x44, 4);
         j = 5;
         data = DataRead(0xC0086);
-        D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+        duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], (s8)(GwPlayer[i].star % 10));
-        HuSprPriSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x62 - j);
-        HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x4000);
-        HuSprPosSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x54, 4);
+        HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], (s8)(GwPlayer[i].star % 10));
+        HuSprPriSet(duelResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
+        HuSprAttrSet(duelResult2_PlaceRow[i]->group, j + 1, 0x4000);
+        HuSprPosSet(duelResult2_PlaceRow[i]->group, j + 1, 0x54, 4);
         j = 6;
         if (GwPlayer[i].coin >= 100) {
             data = DataRead(0xC0086);
-            D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+            duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
         } else {
             data = DataRead(0xC003C);
-            D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+            duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
         }
         DataClose(data);
-        HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], GwPlayer[i].coin / 100);
-        HuSprPriSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x62 - j);
-        HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x4000);
-        HuSprPosSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x8E, 4);
+        HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], GwPlayer[i].coin / 100);
+        HuSprPriSet(duelResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
+        HuSprAttrSet(duelResult2_PlaceRow[i]->group, j + 1, 0x4000);
+        HuSprPosSet(duelResult2_PlaceRow[i]->group, j + 1, 0x8E, 4);
         j = 7;
         data = DataRead(0xC0086);
-        D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+        duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
         DataClose(data);
         if (GwPlayer[i].coin >= 10) {
-            HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], (s16)(GwPlayer[i].coin / 10) % 10);
+            HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], (s16)(GwPlayer[i].coin / 10) % 10);
         } else {
-            HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], GwPlayer[i].coin);
+            HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], GwPlayer[i].coin);
         }
-        HuSprPriSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x62 - j);
-        HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x4000);
-        HuSprPosSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x9E, 4);
+        HuSprPriSet(duelResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
+        HuSprAttrSet(duelResult2_PlaceRow[i]->group, j + 1, 0x4000);
+        HuSprPosSet(duelResult2_PlaceRow[i]->group, j + 1, 0x9E, 4);
         if (GwPlayer[i].coin >= 10) {
             j = 8;
             data = DataRead(0xC0086);
-            D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+            duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
             DataClose(data);
-            HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], GwPlayer[i].coin % 10);
-            HuSprPriSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x62 - j);
-            HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x4000);
-            HuSprPosSet(D_80108DB4_duelresult2[i]->group, j + 1, 0xAE, 4);
+            HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], GwPlayer[i].coin % 10);
+            HuSprPriSet(duelResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
+            HuSprAttrSet(duelResult2_PlaceRow[i]->group, j + 1, 0x4000);
+            HuSprPosSet(duelResult2_PlaceRow[i]->group, j + 1, 0xAE, 4);
         }
         j = 9;
         if (kakusiMasuItemHis[2] == -1) {
@@ -218,87 +211,91 @@ void func_80105CB0_duelresult2(void) {
         } else {
             data = DataRead(files2.v[i][1]);
         }
-        D_80108DB4_duelresult2[i]->sprites[j + 1] = HuSprResRead(data);
+        duelResult2_PlaceRow[i]->sprites[j + 1] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DB4_duelresult2[i]->group, j + 1, D_80108DB4_duelresult2[i]->sprites[j + 1], 0);
-        HuSprPriSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x62 - j);
-        HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j + 1, 0x4000);
-        HuSprPosSet(D_80108DB4_duelresult2[i]->group, j + 1, -0x38, 0);
+        HuSprResSet(duelResult2_PlaceRow[i]->group, j + 1, duelResult2_PlaceRow[i]->sprites[j + 1], 0);
+        HuSprPriSet(duelResult2_PlaceRow[i]->group, j + 1, 0x62 - j);
+        HuSprAttrSet(duelResult2_PlaceRow[i]->group, j + 1, 0x4000);
+        HuSprPosSet(duelResult2_PlaceRow[i]->group, j + 1, -0x38, 0);
     }
     for (j = 0; j < 2; j++) {
-        HuSprPosSet(D_80108DB4_duelresult2[j]->group, 0, 0x6F, j * 62 + 0x5B);
+        HuSprPosSet(duelResult2_PlaceRow[j]->group, 0, 0x6F, j * 62 + 0x5B);
     }
-    D_80108DB4_duelresult2[2] = MBDSprSetCreate(1, 0);
+    duelResult2_PlaceRow[2] = MBDSprSetCreate(1, 0);
     data = DataRead(0x130046);
-    D_80108DB4_duelresult2[2]->sprites[0] = HuSprResRead(data);
+    duelResult2_PlaceRow[2]->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80108DB4_duelresult2[2]->group, 0, D_80108DB4_duelresult2[2]->sprites[0], 0);
-    HuSprPriSet(D_80108DB4_duelresult2[2]->group, 0, 0x5A);
-    HuSprAttrSet(D_80108DB4_duelresult2[2]->group, 0, 0x4000);
-    HuSprPosSet(D_80108DB4_duelresult2[2]->group, 0, 0xA0, 0x21);
+    HuSprResSet(duelResult2_PlaceRow[2]->group, 0, duelResult2_PlaceRow[2]->sprites[0], 0);
+    HuSprPriSet(duelResult2_PlaceRow[2]->group, 0, 0x5A);
+    HuSprAttrSet(duelResult2_PlaceRow[2]->group, 0, 0x4000);
+    HuSprPosSet(duelResult2_PlaceRow[2]->group, 0, 0xA0, 0x21);
     if (kakusiMasuItemHis[2] != -1) {
-        D_80108C30_duelresult2 = MBDSprSetCreate(1, 0);
+        duelResult2_HeadingSprite = MBDSprSetCreate(1, 0);
         data = DataRead(0x130062);
-        D_80108C30_duelresult2->sprites[0] = HuSprResRead(data);
+        duelResult2_HeadingSprite->sprites[0] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108C30_duelresult2->group, 0, D_80108C30_duelresult2->sprites[0], 0);
-        HuSprPriSet(D_80108C30_duelresult2->group, 0, 0x59);
-        HuSprAttrSet(D_80108C30_duelresult2->group, 0, 0x4000);
+        HuSprResSet(duelResult2_HeadingSprite->group, 0, duelResult2_HeadingSprite->sprites[0], 0);
+        HuSprPriSet(duelResult2_HeadingSprite->group, 0, 0x59);
+        HuSprAttrSet(duelResult2_HeadingSprite->group, 0, 0x4000);
         if (kakusiMasuItemHis[0] == 0) {
-            HuSprPosSet(D_80108C30_duelresult2->group, 0, 0x37, 0x40);
+            HuSprPosSet(duelResult2_HeadingSprite->group, 0, 0x37, 0x40);
         } else {
-            HuSprPosSet(D_80108C30_duelresult2->group, 0, 0x37, 0x7E);
+            HuSprPosSet(duelResult2_HeadingSprite->group, 0, 0x37, 0x7E);
         }
     } else {
-        D_80108C30_duelresult2 = NULL;
+        duelResult2_HeadingSprite = NULL;
     }
 }
 
-void func_80106848_duelresult2(void) {
+// Free the places screen.
+void duelResult2_PlaceSpritesKill(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        MBDSprSetKill(D_80108DB4_duelresult2[i]);
+        MBDSprSetKill(duelResult2_PlaceRow[i]);
     }
-    MBDSprSetKill(D_80108DB4_duelresult2[2]);
-    if (D_80108C30_duelresult2 != NULL) {
-        MBDSprSetKill(D_80108C30_duelresult2);
+    MBDSprSetKill(duelResult2_PlaceRow[2]);
+    if (duelResult2_HeadingSprite != NULL) {
+        MBDSprSetKill(duelResult2_HeadingSprite);
     }
 }
 
 extern BoardResultSprites *D_80108DBC_duelresult2;
 
-void func_801068BC_duelresult2(void) {
+// Hide the places screen.
+void duelResult2_PlaceHide(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 11; j++) {
-            HuSprAttrSet(D_80108DB4_duelresult2[i]->group, j, 0x8000);
+            HuSprAttrSet(duelResult2_PlaceRow[i]->group, j, 0x8000);
         }
     }
     HuSprAttrSet(D_80108DBC_duelresult2->group, 0, 0x8000);
-    if (D_80108C30_duelresult2 != NULL) {
-        HuSprAttrSet(D_80108C30_duelresult2->group, 0, 0x8000);
+    if (duelResult2_HeadingSprite != NULL) {
+        HuSprAttrSet(duelResult2_HeadingSprite->group, 0, 0x8000);
     }
 }
 
-void func_80106974_duelresult2(void) {
+// Show the places screen.
+void duelResult2_PlaceShow(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 11; j++) {
-            HuSprAttrReset(D_80108DB4_duelresult2[i]->group, j, 0x8000);
+            HuSprAttrReset(duelResult2_PlaceRow[i]->group, j, 0x8000);
         }
     }
     HuSprAttrReset(D_80108DBC_duelresult2->group, 0, 0x8000);
-    if (D_80108C30_duelresult2 != NULL) {
-        HuSprAttrReset(D_80108C30_duelresult2->group, 0, 0x8000);
+    if (duelResult2_HeadingSprite != NULL) {
+        HuSprAttrReset(duelResult2_HeadingSprite->group, 0, 0x8000);
     }
 }
 
-s32 func_80106A2C_duelresult2(s32 kind) {
+// Bit for each player with the highest value of a statistic.
+s32 duelResult2_StatBestMaskGet(s32 kind) {
     s32 mask;
     s32 i;
     s32 best;
@@ -432,14 +429,15 @@ s32 func_80106A2C_duelresult2(s32 kind) {
     return mask;
 }
 
-extern BoardResultSprites *D_80108DDC_duelresult2;
-extern BoardResultSprites *D_80108DE0_duelresult2;
-extern BoardResultSprites *D_80108DE4_duelresult2;
-extern s32 D_80108C34_duelresult2;
-extern s32 D_80108C38_duelresult2;
-s32 func_80106A2C_duelresult2(s32);
+extern BoardResultSprites *duelResult2_StatLabelSprite;
+extern BoardResultSprites *duelResult2_DigitSprite;
+extern BoardResultSprites *duelResult2_CursorSprite;
+extern s32 duelResult2_StatsTop;
+extern s32 duelResult2_StatsCursor;
+s32 duelResult2_StatBestMaskGet(s32);
 
-void func_80106F7C_duelresult2(void) {
+// Draw the statistics on screen and the cursor.
+void duelResult2_StatsPageDraw(void) {
     u8 buf[8];
     s32 offs[5] = { 0, -30, -25, -20, -15 };
     GW_PLAYER *pl;
@@ -452,19 +450,19 @@ void func_80106F7C_duelresult2(void) {
     s32 mask;
 
     for (i = 0; i < 10; i++) {
-        HuSprAttrSet(D_80108DDC_duelresult2->group, i, 0x8000);
+        HuSprAttrSet(duelResult2_StatLabelSprite->group, i, 0x8000);
     }
-    for (i = D_80108C34_duelresult2, k = 0; i < D_80108C34_duelresult2 + 4; i++, k++) {
-        HuSprAttrReset(D_80108DDC_duelresult2->group, i, 0x8000);
-        HuSprPosSet(D_80108DDC_duelresult2->group, i, k * 44 + 145, 73);
+    for (i = duelResult2_StatsTop, k = 0; i < duelResult2_StatsTop + 4; i++, k++) {
+        HuSprAttrReset(duelResult2_StatLabelSprite->group, i, 0x8000);
+        HuSprPosSet(duelResult2_StatLabelSprite->group, i, k * 44 + 145, 73);
     }
     for (i = 0; i < 64; i++) {
-        HuSprAttrSet(D_80108DE0_duelresult2->group, i, 0x8000);
+        HuSprAttrSet(duelResult2_DigitSprite->group, i, 0x8000);
     }
-    for (i = D_80108C34_duelresult2, k = 0; i < D_80108C34_duelresult2 + 4; i++, k++) {
+    for (i = duelResult2_StatsTop, k = 0; i < duelResult2_StatsTop + 4; i++, k++) {
         for (p = 0; p < 2; p++) {
             pl = MBDGetPlayerStruct(p);
-            mask = func_80106A2C_duelresult2(i);
+            mask = duelResult2_StatBestMaskGet(i);
             digits = 1;
             val = 1;
             switch (i) {
@@ -536,22 +534,22 @@ void func_80106F7C_duelresult2(void) {
             sprintf((char *)buf, "%4d", val);
             for (j = 0; j < 4; j++) {
                 if (buf[j] == ' ') {
-                    HuSprAttrSet(D_80108DE0_duelresult2->group, k * 16 + p * 4 + j, 0x8000);
+                    HuSprAttrSet(duelResult2_DigitSprite->group, k * 16 + p * 4 + j, 0x8000);
                 } else {
                     if (mask & (1 << p)) {
-                        HuSprResSet(D_80108DE0_duelresult2->group, k * 16 + p * 4 + j, D_80108DE0_duelresult2->sprites[1], 0);
+                        HuSprResSet(duelResult2_DigitSprite->group, k * 16 + p * 4 + j, duelResult2_DigitSprite->sprites[1], 0);
                     } else {
-                        HuSprResSet(D_80108DE0_duelresult2->group, k * 16 + p * 4 + j, D_80108DE0_duelresult2->sprites[0], 0);
+                        HuSprResSet(duelResult2_DigitSprite->group, k * 16 + p * 4 + j, duelResult2_DigitSprite->sprites[0], 0);
                     }
-                    HuSprAttrReset(D_80108DE0_duelresult2->group, k * 16 + p * 4 + j, 0x8000);
-                    HuSprPosSet(D_80108DE0_duelresult2->group, k * 16 + p * 4 + j, k * 44 + (s16)(j * 10 + 145) + offs[digits], p * 26 + 99);
-                    HuSprAnmSet(D_80108DE0_duelresult2->group, k * 16 + p * 4 + j, buf[j] - '0', 0);
-                    HuSprAnmModeSet(D_80108DE0_duelresult2->group, k * 16 + p * 4 + j, 1);
+                    HuSprAttrReset(duelResult2_DigitSprite->group, k * 16 + p * 4 + j, 0x8000);
+                    HuSprPosSet(duelResult2_DigitSprite->group, k * 16 + p * 4 + j, k * 44 + (s16)(j * 10 + 145) + offs[digits], p * 26 + 99);
+                    HuSprAnmSet(duelResult2_DigitSprite->group, k * 16 + p * 4 + j, buf[j] - '0', 0);
+                    HuSprAnmModeSet(duelResult2_DigitSprite->group, k * 16 + p * 4 + j, 1);
                 }
             }
         }
     }
-    HuSprPosSet(D_80108DE4_duelresult2->group, 0, D_80108C38_duelresult2 * 44 + 146, 100);
+    HuSprPosSet(duelResult2_CursorSprite->group, 0, duelResult2_StatsCursor * 44 + 146, 100);
 }
 
 typedef struct DuelResult2Arr8 {
@@ -563,17 +561,18 @@ typedef struct DuelResult2Arr11 {
 typedef struct DuelResult2Ani {
     s16 v[7];
 } DuelResult2Ani;
-extern UnkMBGuideData *D_80108DC0_duelresult2;
-extern BoardResultSprites *D_80108DC4_duelresult2;
-extern BoardResultSprites *D_80108DC8_duelresult2;
-extern BoardResultSprites *D_80108DCC_duelresult2;
-extern BoardResultSprites *D_80108DD0_duelresult2[2];
-extern BoardResultSprites *D_80108DD8_duelresult2;
-extern DuelResult2Ani D_80108E28_duelresult2;
+extern UnkMBGuideData *duelResult2_Guide;
+extern BoardResultSprites *duelResult2_BoardNameSprite;
+extern BoardResultSprites *duelResult2_LengthSprite;
+extern BoardResultSprites *duelResult2_HeaderSprite;
+extern BoardResultSprites *duelResult2_StatsRow[2];
+extern BoardResultSprites *duelResult2_ArrowSprite;
+extern DuelResult2Ani duelResult2_GuideMotion;
 UnkMBGuideData *MBDGuideCreate(u32 *, s32);
 void MBDGuidePosSet(UnkMBGuideData *, s16, s16);
 
-void func_80107454_duelresult2(void) {
+// Create the sprites and the host of the statistics pages.
+void duelResult2_StatsSpritesCreate(void) {
     s32 names[2] = { 0x13004A, 0x130047 };
     DuelResult2Arr8 chars = { { 0x210008, 0x210009, 0x21000A, 0x21000B, 0x21000C, 0x21000D, 0x21000E, 0x21000F } };
     DuelResult2Arr8 chars2 = { { 0x1301D5, 0x1301D6, 0x1301D7, 0x1301D8, 0x1301D9, 0x1301DA, 0x1301DB, 0x1301DC } };
@@ -587,22 +586,22 @@ void func_80107454_duelresult2(void) {
     void *data;
     s32 i;
 
-    D_80108DC4_duelresult2 = MBDSprSetCreate(1, 0);
+    duelResult2_BoardNameSprite = MBDSprSetCreate(1, 0);
     data = DataRead(0x13006F);
-    D_80108DC4_duelresult2->sprites[0] = HuSprResRead(data);
+    duelResult2_BoardNameSprite->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80108DC4_duelresult2->group, 0, D_80108DC4_duelresult2->sprites[0], 0);
-    HuSprPriSet(D_80108DC4_duelresult2->group, 0, 0x6E);
-    HuSprAttrSet(D_80108DC4_duelresult2->group, 0, 0x4000);
-    HuSprPosSet(D_80108DC4_duelresult2->group, 0, 0x4A, 0x27);
-    D_80108DC8_duelresult2 = MBDSprSetCreate(2, 0);
+    HuSprResSet(duelResult2_BoardNameSprite->group, 0, duelResult2_BoardNameSprite->sprites[0], 0);
+    HuSprPriSet(duelResult2_BoardNameSprite->group, 0, 0x6E);
+    HuSprAttrSet(duelResult2_BoardNameSprite->group, 0, 0x4000);
+    HuSprPosSet(duelResult2_BoardNameSprite->group, 0, 0x4A, 0x27);
+    duelResult2_LengthSprite = MBDSprSetCreate(2, 0);
     data = DataRead(0x13004B);
-    D_80108DC8_duelresult2->sprites[0] = HuSprResRead(data);
+    duelResult2_LengthSprite->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80108DC8_duelresult2->group, 0, D_80108DC8_duelresult2->sprites[0], 0);
-    HuSprPriSet(D_80108DC8_duelresult2->group, 0, 0x64);
-    HuSprAttrSet(D_80108DC8_duelresult2->group, 0, 0x4000);
-    HuSprPosSet(D_80108DC8_duelresult2->group, 0, 0xD2, 0x24);
+    HuSprResSet(duelResult2_LengthSprite->group, 0, duelResult2_LengthSprite->sprites[0], 0);
+    HuSprPriSet(duelResult2_LengthSprite->group, 0, 0x64);
+    HuSprAttrSet(duelResult2_LengthSprite->group, 0, 0x4000);
+    HuSprPosSet(duelResult2_LengthSprite->group, 0, 0xD2, 0x24);
     if (GwSystem.playMode & 4) {
         data = DataRead(0x13007C);
     } else {
@@ -612,210 +611,215 @@ void func_80107454_duelresult2(void) {
             data = DataRead(lengths[1]);
         }
     }
-    D_80108DC8_duelresult2->sprites[1] = HuSprResRead(data);
+    duelResult2_LengthSprite->sprites[1] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80108DC8_duelresult2->group, 1, D_80108DC8_duelresult2->sprites[1], 0);
-    HuSprPriSet(D_80108DC8_duelresult2->group, 1, 0x63);
-    HuSprAttrSet(D_80108DC8_duelresult2->group, 1, 0x4000);
-    HuSprPosSet(D_80108DC8_duelresult2->group, 1, 0xD2, 0x24);
-    D_80108DCC_duelresult2 = MBDSprSetCreate(1, 0);
+    HuSprResSet(duelResult2_LengthSprite->group, 1, duelResult2_LengthSprite->sprites[1], 0);
+    HuSprPriSet(duelResult2_LengthSprite->group, 1, 0x63);
+    HuSprAttrSet(duelResult2_LengthSprite->group, 1, 0x4000);
+    HuSprPosSet(duelResult2_LengthSprite->group, 1, 0xD2, 0x24);
+    duelResult2_HeaderSprite = MBDSprSetCreate(1, 0);
     data = DataRead(0x13004C);
-    D_80108DCC_duelresult2->sprites[0] = HuSprResRead(data);
+    duelResult2_HeaderSprite->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80108DCC_duelresult2->group, 0, D_80108DCC_duelresult2->sprites[0], 0);
-    HuSprPriSet(D_80108DCC_duelresult2->group, 0, 0x63);
-    HuSprAttrSet(D_80108DCC_duelresult2->group, 0, 0x4000);
-    HuSprPosSet(D_80108DCC_duelresult2->group, 0, 0xDA, 0x49);
+    HuSprResSet(duelResult2_HeaderSprite->group, 0, duelResult2_HeaderSprite->sprites[0], 0);
+    HuSprPriSet(duelResult2_HeaderSprite->group, 0, 0x63);
+    HuSprAttrSet(duelResult2_HeaderSprite->group, 0, 0x4000);
+    HuSprPosSet(duelResult2_HeaderSprite->group, 0, 0xDA, 0x49);
     for (i = 0; i < 2; i++) {
-        D_80108DD0_duelresult2[i] = MBDSprSetCreate(10, 2);
+        duelResult2_StatsRow[i] = MBDSprSetCreate(10, 2);
         data = DataRead(names[i]);
-        D_80108DD0_duelresult2[i]->sprites[1] = HuSprResRead(data);
+        duelResult2_StatsRow[i]->sprites[1] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DD0_duelresult2[i]->group, 1, D_80108DD0_duelresult2[i]->sprites[1], 0);
-        HuSprPriSet(D_80108DD0_duelresult2[i]->group, 1, 0x62);
-        HuSprAttrSet(D_80108DD0_duelresult2[i]->group, 1, 0x4000);
-        HuSprPosSet(D_80108DD0_duelresult2[i]->group, 1, 0xAC, 0);
+        HuSprResSet(duelResult2_StatsRow[i]->group, 1, duelResult2_StatsRow[i]->sprites[1], 0);
+        HuSprPriSet(duelResult2_StatsRow[i]->group, 1, 0x62);
+        HuSprAttrSet(duelResult2_StatsRow[i]->group, 1, 0x4000);
+        HuSprPosSet(duelResult2_StatsRow[i]->group, 1, 0xAC, 0);
         data = DataRead(chars.v[GwPlayer[i].chr]);
-        D_80108DD0_duelresult2[i]->sprites[2] = HuSprResRead(data);
+        duelResult2_StatsRow[i]->sprites[2] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DD0_duelresult2[i]->group, 2, D_80108DD0_duelresult2[i]->sprites[2], 0);
-        HuSprPriSet(D_80108DD0_duelresult2[i]->group, 2, 0x61);
-        HuSprAttrSet(D_80108DD0_duelresult2[i]->group, 2, 0x4000);
-        HuSprPosSet(D_80108DD0_duelresult2[i]->group, 2, 0x24, 1);
+        HuSprResSet(duelResult2_StatsRow[i]->group, 2, duelResult2_StatsRow[i]->sprites[2], 0);
+        HuSprPriSet(duelResult2_StatsRow[i]->group, 2, 0x61);
+        HuSprAttrSet(duelResult2_StatsRow[i]->group, 2, 0x4000);
+        HuSprPosSet(duelResult2_StatsRow[i]->group, 2, 0x24, 1);
         data = DataRead(chars2.v[GwPlayer[i].chr]);
-        D_80108DD0_duelresult2[i]->sprites[3] = HuSprResRead(data);
+        duelResult2_StatsRow[i]->sprites[3] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DD0_duelresult2[i]->group, 3, D_80108DD0_duelresult2[i]->sprites[3], 0);
-        HuSprPriSet(D_80108DD0_duelresult2[i]->group, 3, 0x60);
-        HuSprAttrSet(D_80108DD0_duelresult2[i]->group, 3, 0x4000);
-        HuSprPosSet(D_80108DD0_duelresult2[i]->group, 3, 0x4D, 1);
+        HuSprResSet(duelResult2_StatsRow[i]->group, 3, duelResult2_StatsRow[i]->sprites[3], 0);
+        HuSprPriSet(duelResult2_StatsRow[i]->group, 3, 0x60);
+        HuSprAttrSet(duelResult2_StatsRow[i]->group, 3, 0x4000);
+        HuSprPosSet(duelResult2_StatsRow[i]->group, 3, 0x4D, 1);
     }
     for (i = 0; i < 2; i++) {
-        HuSprPosSet(D_80108DD0_duelresult2[i]->group, 0, 0, i * 26 + 0x63);
+        HuSprPosSet(duelResult2_StatsRow[i]->group, 0, 0, i * 26 + 0x63);
     }
-    D_80108DD8_duelresult2 = MBDSprSetCreate(2, 0);
+    duelResult2_ArrowSprite = MBDSprSetCreate(2, 0);
     for (i = 0; i < 2; i++) {
         data = DataRead(0x13002E);
-        D_80108DD8_duelresult2->sprites[i] = HuSprResRead(data);
+        duelResult2_ArrowSprite->sprites[i] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DD8_duelresult2->group, i, D_80108DD8_duelresult2->sprites[i], 0);
-        HuSprPriSet(D_80108DD8_duelresult2->group, i, 0x5A);
-        HuSprAttrSet(D_80108DD8_duelresult2->group, i, 0x4000);
-        HuSprPosSet(D_80108DD8_duelresult2->group, i, i * 154 + 0x85, 0xA1);
+        HuSprResSet(duelResult2_ArrowSprite->group, i, duelResult2_ArrowSprite->sprites[i], 0);
+        HuSprPriSet(duelResult2_ArrowSprite->group, i, 0x5A);
+        HuSprAttrSet(duelResult2_ArrowSprite->group, i, 0x4000);
+        HuSprPosSet(duelResult2_ArrowSprite->group, i, i * 154 + 0x85, 0xA1);
     }
-    HuSprAttrSet(D_80108DD8_duelresult2->group, 0, 1);
-    D_80108DDC_duelresult2 = MBDSprSetCreate(10, 0);
+    HuSprAttrSet(duelResult2_ArrowSprite->group, 0, 1);
+    duelResult2_StatLabelSprite = MBDSprSetCreate(10, 0);
     for (i = 0; i < 10; i++) {
         if (i == 9 && GwSystem.current_board_index == 5) {
             data = DataRead(nums.v[10]);
         } else {
             data = DataRead(nums.v[i]);
         }
-        D_80108DDC_duelresult2->sprites[i] = HuSprResRead(data);
+        duelResult2_StatLabelSprite->sprites[i] = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80108DDC_duelresult2->group, i, D_80108DDC_duelresult2->sprites[i], 0);
-        HuSprPriSet(D_80108DDC_duelresult2->group, i, 0x50);
-        HuSprAttrSet(D_80108DDC_duelresult2->group, i, 0xC000);
+        HuSprResSet(duelResult2_StatLabelSprite->group, i, duelResult2_StatLabelSprite->sprites[i], 0);
+        HuSprPriSet(duelResult2_StatLabelSprite->group, i, 0x50);
+        HuSprAttrSet(duelResult2_StatLabelSprite->group, i, 0xC000);
     }
-    D_80108DE0_duelresult2 = MBDSprSetCreate(64, 0);
+    duelResult2_DigitSprite = MBDSprSetCreate(64, 0);
     data = DataRead(0x130077);
-    D_80108DE0_duelresult2->sprites[0] = HuSprResRead(data);
+    duelResult2_DigitSprite->sprites[0] = HuSprResRead(data);
     DataClose(data);
     data = DataRead(0x130078);
-    D_80108DE0_duelresult2->sprites[1] = HuSprResRead(data);
+    duelResult2_DigitSprite->sprites[1] = HuSprResRead(data);
     DataClose(data);
     for (i = 0; i < 64; i++) {
-        HuSprResSet(D_80108DE0_duelresult2->group, i, D_80108DE0_duelresult2->sprites[0], 0);
-        HuSprPriSet(D_80108DE0_duelresult2->group, i, 0x46);
-        HuSprAttrSet(D_80108DE0_duelresult2->group, i, 0xC000);
+        HuSprResSet(duelResult2_DigitSprite->group, i, duelResult2_DigitSprite->sprites[0], 0);
+        HuSprPriSet(duelResult2_DigitSprite->group, i, 0x46);
+        HuSprAttrSet(duelResult2_DigitSprite->group, i, 0xC000);
     }
-    D_80108DE4_duelresult2 = MBDSprSetCreate(1, 0);
+    duelResult2_CursorSprite = MBDSprSetCreate(1, 0);
     data = DataRead(0x13007B);
-    D_80108DE4_duelresult2->sprites[0] = HuSprResRead(data);
+    duelResult2_CursorSprite->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80108DE4_duelresult2->group, 0, D_80108DE4_duelresult2->sprites[0], 0);
-    HuSprPriSet(D_80108DE4_duelresult2->group, 0, 0x3C);
-    HuSprAttrSet(D_80108DE4_duelresult2->group, 0, 0x4000);
-    D_80108DC0_duelresult2 = MBDGuideCreate(0, 8);
-    MBDGuidePosSet(D_80108DC0_duelresult2, 0x69, 8);
-    HuVecCopyXYZ(&D_80108DC0_duelresult2->obj->scale, 0.1f, 0.1f, 0.1f);
-    HuWinScaleSet(D_80108DC0_duelresult2->amount, 1.0f, 1.0f);
-    HuWinAttrChange(D_80108DC0_duelresult2->amount, 0x4000, 0x4000);
-    HuWinMesPalSet(D_80108DC0_duelresult2->amount, 2, 0xFF, 0x60, 0x60);
-    HuWinMesPalSet(D_80108DC0_duelresult2->amount, 4, 0x60, 0xFF, 0x40);
-    HuWinMesPalSet(D_80108DC0_duelresult2->amount, 6, 0x40, 0xFF, 0xFF);
-    MBDGuidePosSet(D_80108DC0_duelresult2, 0x71, 8);
-    D_80108E28_duelresult2.v[0] = func_80105A8C_duelresult2(*D_80108DC0_duelresult2->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
-    D_80108E28_duelresult2.v[1] = func_80105C68_duelresult2(0xA007F);
-    D_80108E28_duelresult2.v[2] = func_80105C68_duelresult2(0xA0080);
-    D_80108E28_duelresult2.v[3] = func_80105C68_duelresult2(0xA0081);
-    D_80108E28_duelresult2.v[4] = func_80105C68_duelresult2(0xA0082);
-    D_80108E28_duelresult2.v[5] = func_80105C68_duelresult2(0xA0083);
-    D_80108E28_duelresult2.v[6] = func_80105C68_duelresult2(0xA0084);
-    func_80105B98_duelresult2(*D_80108DC0_duelresult2->obj->omObj1->model, D_80108E28_duelresult2.v[0]);
+    HuSprResSet(duelResult2_CursorSprite->group, 0, duelResult2_CursorSprite->sprites[0], 0);
+    HuSprPriSet(duelResult2_CursorSprite->group, 0, 0x3C);
+    HuSprAttrSet(duelResult2_CursorSprite->group, 0, 0x4000);
+    duelResult2_Guide = MBDGuideCreate(0, 8);
+    MBDGuidePosSet(duelResult2_Guide, 0x69, 8);
+    HuVecCopyXYZ(&duelResult2_Guide->obj->scale, 0.1f, 0.1f, 0.1f);
+    HuWinScaleSet(duelResult2_Guide->amount, 1.0f, 1.0f);
+    HuWinAttrChange(duelResult2_Guide->amount, 0x4000, 0x4000);
+    HuWinMesPalSet(duelResult2_Guide->amount, 2, 0xFF, 0x60, 0x60);
+    HuWinMesPalSet(duelResult2_Guide->amount, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(duelResult2_Guide->amount, 6, 0x40, 0xFF, 0xFF);
+    MBDGuidePosSet(duelResult2_Guide, 0x71, 8);
+    duelResult2_GuideMotion.v[0] = duelResult2_CreateGuideFaceAnim(*duelResult2_Guide->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
+    duelResult2_GuideMotion.v[1] = duelResult2_LoadFaceMotion(0xA007F);
+    duelResult2_GuideMotion.v[2] = duelResult2_LoadFaceMotion(0xA0080);
+    duelResult2_GuideMotion.v[3] = duelResult2_LoadFaceMotion(0xA0081);
+    duelResult2_GuideMotion.v[4] = duelResult2_LoadFaceMotion(0xA0082);
+    duelResult2_GuideMotion.v[5] = duelResult2_LoadFaceMotion(0xA0083);
+    duelResult2_GuideMotion.v[6] = duelResult2_LoadFaceMotion(0xA0084);
+    duelResult2_SetGuideFace(*duelResult2_Guide->obj->omObj1->model, duelResult2_GuideMotion.v[0]);
 }
 
-void func_80107FEC_duelresult2(void) {
+// Free the statistics pages.
+void duelResult2_StatsSpritesKill(void) {
     s32 i;
 
-    MBDSprSetKill(D_80108DC4_duelresult2);
-    MBDSprSetKill(D_80108DC8_duelresult2);
-    MBDSprSetKill(D_80108DCC_duelresult2);
+    MBDSprSetKill(duelResult2_BoardNameSprite);
+    MBDSprSetKill(duelResult2_LengthSprite);
+    MBDSprSetKill(duelResult2_HeaderSprite);
     for (i = 0; i < 2; i++) {
-        MBDSprSetKill(D_80108DD0_duelresult2[i]);
+        MBDSprSetKill(duelResult2_StatsRow[i]);
     }
-    MBDSprSetKill(D_80108DD8_duelresult2);
-    MBDSprSetKill(D_80108DDC_duelresult2);
-    MBDSprSetKill(D_80108DE0_duelresult2);
-    MBDSprSetKill(D_80108DE4_duelresult2);
-    MBDGuideKill(D_80108DC0_duelresult2);
+    MBDSprSetKill(duelResult2_ArrowSprite);
+    MBDSprSetKill(duelResult2_StatLabelSprite);
+    MBDSprSetKill(duelResult2_DigitSprite);
+    MBDSprSetKill(duelResult2_CursorSprite);
+    MBDGuideKill(duelResult2_Guide);
 }
 
-void func_8010809C_duelresult2(void) {
+// Hide the statistics pages.
+void duelResult2_StatsHide(void) {
     s32 i;
     s32 j;
 
-    HuSprAttrSet(D_80108DC4_duelresult2->group, 0, 0x8000);
-    HuSprAttrSet(D_80108DC8_duelresult2->group, 0, 0x8000);
-    HuSprAttrSet(D_80108DC8_duelresult2->group, 1, 0x8000);
-    HuSprAttrSet(D_80108DCC_duelresult2->group, 0, 0x8000);
+    HuSprAttrSet(duelResult2_BoardNameSprite->group, 0, 0x8000);
+    HuSprAttrSet(duelResult2_LengthSprite->group, 0, 0x8000);
+    HuSprAttrSet(duelResult2_LengthSprite->group, 1, 0x8000);
+    HuSprAttrSet(duelResult2_HeaderSprite->group, 0, 0x8000);
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 10; i++) {
-            HuSprAttrSet(D_80108DD0_duelresult2[j]->group, i, 0x8000);
+            HuSprAttrSet(duelResult2_StatsRow[j]->group, i, 0x8000);
         }
     }
     for (i = 0; i < 2; i++) {
-        HuSprAttrSet(D_80108DD8_duelresult2->group, i, 0x8000);
+        HuSprAttrSet(duelResult2_ArrowSprite->group, i, 0x8000);
     }
     for (i = 0; i < 10; i++) {
-        HuSprAttrSet(D_80108DDC_duelresult2->group, i, 0x8000);
+        HuSprAttrSet(duelResult2_StatLabelSprite->group, i, 0x8000);
     }
     for (i = 0; i < 64; i++) {
-        HuSprAttrSet(D_80108DE0_duelresult2->group, i, 0x8000);
+        HuSprAttrSet(duelResult2_DigitSprite->group, i, 0x8000);
     }
-    HuSprAttrSet(D_80108DE4_duelresult2->group, 0, 0x8000);
-    MBDModelDispOff(D_80108DC0_duelresult2->obj);
-    HuWinDispOff(D_80108DC0_duelresult2->amount);
+    HuSprAttrSet(duelResult2_CursorSprite->group, 0, 0x8000);
+    MBDModelDispOff(duelResult2_Guide->obj);
+    HuWinDispOff(duelResult2_Guide->amount);
 }
 
-void func_80106F7C_duelresult2(void);
-void func_80108240_duelresult2(void) {
+void duelResult2_StatsPageDraw(void);
+// Show the statistics pages.
+void duelResult2_StatsShow(void) {
     s32 j;
     s32 i;
 
-    HuSprAttrReset(D_80108DC4_duelresult2->group, 0, 0x8000);
-    HuSprAttrReset(D_80108DC8_duelresult2->group, 0, 0x8000);
-    HuSprAttrReset(D_80108DC8_duelresult2->group, 1, 0x8000);
-    HuSprAttrReset(D_80108DCC_duelresult2->group, 0, 0x8000);
+    HuSprAttrReset(duelResult2_BoardNameSprite->group, 0, 0x8000);
+    HuSprAttrReset(duelResult2_LengthSprite->group, 0, 0x8000);
+    HuSprAttrReset(duelResult2_LengthSprite->group, 1, 0x8000);
+    HuSprAttrReset(duelResult2_HeaderSprite->group, 0, 0x8000);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 10; j++) {
-            HuSprAttrReset(D_80108DD0_duelresult2[i]->group, j, 0x8000);
+            HuSprAttrReset(duelResult2_StatsRow[i]->group, j, 0x8000);
         }
     }
     for (j = 0; j < 2; j++) {
-        HuSprAttrReset(D_80108DD8_duelresult2->group, j, 0x8000);
+        HuSprAttrReset(duelResult2_ArrowSprite->group, j, 0x8000);
     }
-    func_80106F7C_duelresult2();
-    HuSprAttrReset(D_80108DE4_duelresult2->group, 0, 0x8000);
-    MBDModelDispOn(D_80108DC0_duelresult2->obj);
-    HuWinDispOn(D_80108DC0_duelresult2->amount);
-    if (D_80108C34_duelresult2 == 0 && D_80108C38_duelresult2 == 0) {
-        HuSprAttrSet(D_80108DD8_duelresult2->group, 0, 0x8000);
+    duelResult2_StatsPageDraw();
+    HuSprAttrReset(duelResult2_CursorSprite->group, 0, 0x8000);
+    MBDModelDispOn(duelResult2_Guide->obj);
+    HuWinDispOn(duelResult2_Guide->amount);
+    if (duelResult2_StatsTop == 0 && duelResult2_StatsCursor == 0) {
+        HuSprAttrSet(duelResult2_ArrowSprite->group, 0, 0x8000);
     }
-    if (D_80108C34_duelresult2 == 6 && D_80108C38_duelresult2 == 3) {
-        HuSprAttrSet(D_80108DD8_duelresult2->group, 1, 0x8000);
+    if (duelResult2_StatsTop == 6 && duelResult2_StatsCursor == 3) {
+        HuSprAttrSet(duelResult2_ArrowSprite->group, 1, 0x8000);
     }
 }
 
 typedef struct DuelResult2MsgTbl {
     s32 v[10];
 } DuelResult2MsgTbl;
-extern const DuelResult2MsgTbl D_80108D80_duelresult2;
-void func_801083FC_duelresult2(void) {
+extern const DuelResult2MsgTbl duelResult2_StatMessages;
+// Let the host comment on the statistic under the cursor.
+void duelResult2_StatsMessageShow(void) {
     DuelResult2MsgTbl msg;
 
-    msg = D_80108D80_duelresult2;
-    HuWinMesClear(D_80108DC0_duelresult2->amount);
-    HuWinMesSet(D_80108DC0_duelresult2->amount, msg.v[D_80108C34_duelresult2 + D_80108C38_duelresult2], -1, -1);
-    func_80105B98_boardresult2(*D_80108DC0_duelresult2->obj->omObj1->model,
-                               D_80108E28_duelresult2.v[D_80108DE8_duelresult2[D_80108C34_duelresult2 + D_80108C38_duelresult2]]);
+    msg = duelResult2_StatMessages;
+    HuWinMesClear(duelResult2_Guide->amount);
+    HuWinMesSet(duelResult2_Guide->amount, msg.v[duelResult2_StatsTop + duelResult2_StatsCursor], -1, -1);
+    duelResult2_SetGuideFace(*duelResult2_Guide->obj->omObj1->model,
+                               duelResult2_GuideMotion.v[duelResult2_GuideReaction[duelResult2_StatsTop + duelResult2_StatsCursor]]);
 }
 
-extern BoardResultSprites *D_80108DB0_duelresult2;
+extern BoardResultSprites *duelResult2_BackSprite;
 s32 MBDPlayerComCheck(s16);
 s32 MBDHelpWinCreate(s32, s32, s32, s32);
 void MgPlayerIndexGet(s32);
 void MBDSprSetKill(BoardResultSprites *);
-void func_80108240_duelresult2(void);
-void func_801083FC_duelresult2(void);
-void func_80105CB0_duelresult2(void);
-void func_80107454_duelresult2(void);
-void func_8010809C_duelresult2(void);
-void func_80106974_duelresult2(void);
-void func_801068BC_duelresult2(void);
-void func_80106848_duelresult2(void);
-void func_80107FEC_duelresult2(void);
-void func_801084F4_duelresult2(void) {
+void duelResult2_StatsShow(void);
+void duelResult2_StatsMessageShow(void);
+void duelResult2_PlaceSpritesCreate(void);
+void duelResult2_StatsSpritesCreate(void);
+void duelResult2_StatsHide(void);
+void duelResult2_PlaceShow(void);
+void duelResult2_PlaceHide(void);
+void duelResult2_PlaceSpritesKill(void);
+void duelResult2_StatsSpritesKill(void);
+// Process: show the places and the statistics until A is pressed.
+void duelResult2_Main(void) {
     void *data;
     s32 i;
     s32 allCom;
@@ -828,22 +832,22 @@ void func_801084F4_duelresult2(void) {
 
     win1 = 0;
     win2 = 0;
-    D_80108DB0_duelresult2 = MBDSprSetCreate(6, 0);
+    duelResult2_BackSprite = MBDSprSetCreate(6, 0);
     data = DataRead(0x13002F);
-    D_80108DB0_duelresult2->sprites[0] = HuSprResRead(data);
+    duelResult2_BackSprite->sprites[0] = HuSprResRead(data);
     DataClose(data);
     for (i = 0; i < 6; i++) {
-        HuSprResSet(D_80108DB0_duelresult2->group, i, D_80108DB0_duelresult2->sprites[0], 0);
-        HuSprPriSet(D_80108DB0_duelresult2->group, i, 200);
-        HuSprAttrSet(D_80108DB0_duelresult2->group, i, 0x4000);
-        HuSprPosSet(D_80108DB0_duelresult2->group, i, (i / 2) * 128 + 64, (i & 1) * 128 + 64);
+        HuSprResSet(duelResult2_BackSprite->group, i, duelResult2_BackSprite->sprites[0], 0);
+        HuSprPriSet(duelResult2_BackSprite->group, i, 200);
+        HuSprAttrSet(duelResult2_BackSprite->group, i, 0x4000);
+        HuSprPosSet(duelResult2_BackSprite->group, i, (i / 2) * 128 + 64, (i & 1) * 128 + 64);
     }
     mode = 0;
-    func_80105CB0_duelresult2();
-    func_80107454_duelresult2();
-    func_801083FC_duelresult2();
-    func_8010809C_duelresult2();
-    func_80106974_duelresult2();
+    duelResult2_PlaceSpritesCreate();
+    duelResult2_StatsSpritesCreate();
+    duelResult2_StatsMessageShow();
+    duelResult2_StatsHide();
+    duelResult2_PlaceShow();
     WipeCreateIn(2, 16);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
@@ -883,8 +887,8 @@ void func_801084F4_duelresult2(void) {
                     }
                     if (D_800C9520_main[GwPlayer[i].pad] & 0x1000) {
                         mode = 1;
-                        func_801068BC_duelresult2();
-                        func_80108240_duelresult2();
+                        duelResult2_PlaceHide();
+                        duelResult2_StatsShow();
                         if (win1 != 0) {
                             MgPlayerIndexGet(win1);
                             win1 = 0;
@@ -897,43 +901,43 @@ void func_801084F4_duelresult2(void) {
                         goto end;
                     }
                 } else {
-                    oldRow = D_80108C38_duelresult2;
-                    oldPage = D_80108C34_duelresult2;
+                    oldRow = duelResult2_StatsCursor;
+                    oldPage = duelResult2_StatsTop;
                     if (D_800C9520_main[GwPlayer[i].pad] & 0x1000) {
                         mode = 0;
-                        func_8010809C_duelresult2();
-                        func_80106974_duelresult2();
+                        duelResult2_StatsHide();
+                        duelResult2_PlaceShow();
                     } else if (D_800D0590_main[GwPlayer[i].pad] & 0x100) {
-                        if (++D_80108C38_duelresult2 >= 4) {
-                            D_80108C38_duelresult2 = 3;
-                            if (++D_80108C34_duelresult2 >= 7) {
-                                D_80108C34_duelresult2 = 6;
+                        if (++duelResult2_StatsCursor >= 4) {
+                            duelResult2_StatsCursor = 3;
+                            if (++duelResult2_StatsTop >= 7) {
+                                duelResult2_StatsTop = 6;
                             }
                         }
                     } else if (D_800D0590_main[GwPlayer[i].pad] & 0x200) {
-                        if (--D_80108C38_duelresult2 < 0) {
-                            D_80108C38_duelresult2 = 0;
-                            if (--D_80108C34_duelresult2 < 0) {
-                                D_80108C34_duelresult2 = 0;
+                        if (--duelResult2_StatsCursor < 0) {
+                            duelResult2_StatsCursor = 0;
+                            if (--duelResult2_StatsTop < 0) {
+                                duelResult2_StatsTop = 0;
                             }
                         }
                     }
-                    if (D_80108C38_duelresult2 != oldRow || D_80108C34_duelresult2 != oldPage) {
-                        func_801083FC_duelresult2();
-                        func_80106F7C_duelresult2();
+                    if (duelResult2_StatsCursor != oldRow || duelResult2_StatsTop != oldPage) {
+                        duelResult2_StatsMessageShow();
+                        duelResult2_StatsPageDraw();
                     }
                 }
             }
             if (mode == 1) {
-                if (D_80108C34_duelresult2 == 0 && D_80108C38_duelresult2 == 0) {
-                    HuSprAttrSet(D_80108DD8_duelresult2->group, 0, 0x8000);
+                if (duelResult2_StatsTop == 0 && duelResult2_StatsCursor == 0) {
+                    HuSprAttrSet(duelResult2_ArrowSprite->group, 0, 0x8000);
                 } else {
-                    HuSprAttrReset(D_80108DD8_duelresult2->group, 0, 0x8000);
+                    HuSprAttrReset(duelResult2_ArrowSprite->group, 0, 0x8000);
                 }
-                if (D_80108C34_duelresult2 == 6 && D_80108C38_duelresult2 == 3) {
-                    HuSprAttrSet(D_80108DD8_duelresult2->group, 1, 0x8000);
+                if (duelResult2_StatsTop == 6 && duelResult2_StatsCursor == 3) {
+                    HuSprAttrSet(duelResult2_ArrowSprite->group, 1, 0x8000);
                 } else {
-                    HuSprAttrReset(D_80108DD8_duelresult2->group, 1, 0x8000);
+                    HuSprAttrReset(duelResult2_ArrowSprite->group, 1, 0x8000);
                 }
             }
         }
@@ -951,49 +955,55 @@ end:
     }
     WipeCreateOut(0, 20);
     HuPrcSleep(20);
-    func_80106848_duelresult2();
-    func_80107FEC_duelresult2();
-    MBDSprSetKill(D_80108DB0_duelresult2);
+    duelResult2_PlaceSpritesKill();
+    duelResult2_StatsSpritesKill();
+    MBDSprSetKill(duelResult2_BackSprite);
     D_800D530C_main = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_80108B38_duelresult2(omObjData *arg0) {
+// Free everything and leave once the fade has finished.
+void duelResult2_ExitAfterFade(omObjData *arg0) {
     if (WipeStatGet() == 0) {
-        func_80108C28_duelresult2();
-        func_80108BCC_duelresult2();
+        duelResult2_CloseView();
+        duelResult2_BoardSystemsClose();
         HuWinAllKill();
         omOvlReturnEx(1);
     }
 }
 
-void func_80108B7C_duelresult2(omObjData *arg0) {
+// Start the exit when the main process asks for it.
+void duelResult2_WatchEnd(omObjData *arg0) {
     if (D_800D530C_main != 0) {
-        arg0->func = func_80108B38_duelresult2;
+        arg0->func = duelResult2_ExitAfterFade;
     }
 }
 
-void func_80108BA0_duelresult2(void) {
+// Start the shared board systems.
+void duelResult2_BoardSystemsInit(void) {
     MBDModelInit();
     MBDPlayerModelInit();
     MBDSprSetInit();
 }
 
-void func_80108BCC_duelresult2(void) {
+// Close the shared board systems.
+void duelResult2_BoardSystemsClose(void) {
     MBDPlayerModelKillAll();
     MBDWaitModelKill();
     MBDSprSetKillAll();
 }
 
-void func_80108BF8_duelresult2(void) {
+// Set up the camera and light.
+void duelResult2_InitView(void) {
     Hu3DCamInit(2U);
     HmfLightColorSet(1, 0xFFU, 0xFFU, 0xFFU);
 }
 
-void func_80108C28_duelresult2(void) {
+// Does the view's clean up.
+void duelResult2_CloseView(void) {
 }
 
-const DuelResult2MsgTbl D_80108D80_duelresult2 = { { 10240, 10241, 10242, 10243, 10244, 10245, 10246, 10247, 10248, 10249 } };
-const u32 D_80108DA8_duelresult2[] = { 0, 0 };
+const DuelResult2MsgTbl duelResult2_StatMessages = { { 10240, 10241, 10242, 10243, 10244, 10245, 10246, 10247, 10248, 10249 } };
+const u32 duelResult2_Unused[] = { 0, 0 };

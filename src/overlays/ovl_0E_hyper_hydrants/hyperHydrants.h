@@ -11,7 +11,7 @@
 //
 // Names and comments come from reading the code. The original names are not known.
 
-// A pumper's current stroke.
+// A pumper's current stroke. A plays the pumping motion forward, B or Z plays it backward.
 enum {
     PUMP_STILL = 0,
     PUMP_STROKE_A = 1,

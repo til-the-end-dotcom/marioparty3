@@ -5,7 +5,7 @@
 //
 // Opening: the Millennium Star gathers the four players and brings them above the clouds,
 // where the guide hosts. Each player's stars and then coins are shown. If board flag 0xF
-// is set (read here as "bonus stars on"), three bonus stars are given: Minigame, Coin and
+// is set (the bonus setting, which also places the hidden blocks), three bonus stars are given: Minigame, Coin and
 // Happening. A bonus star goes to everyone tied for the most, and to nobody if all four
 // tie. Places are by stars, then coins; players still tied roll dice. The places are then
 // revealed from last to second, and the winner rises with fireworks.
@@ -99,9 +99,8 @@ typedef struct BoardResultFireworkSetup {
     /* 0x48 */ f32 wobblePhase;
 } BoardResultFireworkSetup; // sizeof 0x4C
 
-// Work area allocated by func_8010BD30 (HuMemAllocTag 0x4C bytes) and stored at
-// the process object's user_data (offset 0x8C). Total size is 0x4C; fields are
-// added as functions are decompiled.
+// The same work area as BoardResultFireworkSetup, as the setter functions see it. It is stored in
+// the firework process's user_data.
 typedef struct BoardResultFirework {
     /* 0x00 */ s32 pictureFile;
     /* 0x04 */ s16 flags;

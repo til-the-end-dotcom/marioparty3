@@ -379,7 +379,7 @@ func_8006FF20_main	alSynStartVoice	Matches the library routine	sure
 func_800717E0_main	alSeqNextEvent	Matches the library routine	sure
 func_80071948_main	alSeqNewMarker	Matches the library routine	sure
 func_80071A5C_main	__getByte	Matches the library routine	sure
-func_80071A70_main	__readVarLen	Matches the library routine	sure
+func_80071A70_main	__alSeqReadVarLen	Matches the library routine	sure
 func_80071AC0_main	alMainBusPull	Matches the library routine	sure
 func_80077320_main	alCSeqNew	Matches the library routine	sure
 func_8007742C_main	alCSeqNextEvent	Matches the library routine	sure

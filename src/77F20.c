@@ -173,6 +173,7 @@ u32 func_8007788C_main(ALCSeq *seq, f32 sec, u32 tempo) {
     return (u32)(((sec * 1000000.0) * seq->base->division) / tempo);
 }
 
+// libultra alCSeqGetTicks.
 s32 alCSeqGetTicks(ALCSeq *seq) {
     return seq->lastTicks;
 }

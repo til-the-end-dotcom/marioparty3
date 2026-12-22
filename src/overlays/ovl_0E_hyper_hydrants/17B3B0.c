@@ -1,67 +1,69 @@
 #include "common.h"
+#include "hyperHydrants.h"
 
-void func_80105EB0_hyper_hydrants(s32);
+void hyperHydrants_CameraSet(s32);
 
 typedef struct MinigameSetupInfo {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
+    /* 0x00 */ u8 unk_00; // state
+    /* 0x01 */ u8 unk_01; // type: which start and finish messages
+    /* 0x02 */ u8 unk_02; // timerMode: 1 counts down
+    /* 0x03 */ u8 unk_03; // timeDisplay: 2 shows seconds
     /* 0x04 */ u8 unk_04;
     /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;
+    /* 0x06 */ u8 unk_06; // resultType: 1 a team wins, 4 draw
     /* 0x07 */ char unk_07;
     /* 0x08 */ s32 unk_08[4];
-    /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ s16 unk_1E;
-    /* 0x20 */ s16 unk_20;
-    /* 0x22 */ s16 unk_22;
-    /* 0x24 */ s16 unk_24;
+    /* 0x18 */ u8 unk_18[4]; // winners
+    /* 0x1C */ s16 unk_1C; // openDelay
+    /* 0x1E */ s16 unk_1E; // timer, in frames
+    /* 0x20 */ s16 unk_20; // timeLimit
+    /* 0x22 */ s16 unk_22; // finishDelay
+    /* 0x24 */ s16 unk_24; // closeDelay
 } MinigameSetupInfo;
 extern s16 D_800EB932_minigame;
 
 u8 MgFlowStateGet(void);
-extern omObjData *D_8010BFE0_hyper_hydrants;
-extern s32 D_8010BF9C_hyper_hydrants;
-void func_8010B38C_hyper_hydrants(void);
+extern omObjData *hyperHydrants_BigFlames;
+extern s32 hyperHydrants_MaskRadius;
+void hyperHydrants_SpotlightDraw(void);
 
 void HuAudFXPanSet(s16, s16);
 
-typedef struct HhSpray18 {
+typedef struct HyperHydrantsBounce {
     char pad0[3];
     s8 state;
     char pad4[0x10];
-    f32 angle;
-} HhSpray18;
+    f32 jumpAngle;
+} HyperHydrantsBounce;
 
-extern f32 D_8010BE28_hyper_hydrants;
-extern f32 D_8010BE2C_hyper_hydrants;
+extern f32 hyperHydrants_CameraZ;
+extern f32 hyperHydrants_CameraLookZ;
 
 extern s16 D_800EBE28_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern s16 D_800EC1B8_minigame;
 extern s16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
-extern MinigameSetupInfo D_8010BF60_hyper_hydrants;
-extern omObjData *D_8010BFE8_hyper_hydrants[2][5];
-extern s8 D_8010C010_hyper_hydrants;
+extern MinigameSetupInfo hyperHydrants_FlowData;
+extern omObjData *hyperHydrants_Flames[2][5];
+extern s8 hyperHydrants_FlameLayout;
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
 void MgFlowInit(void *);
-void func_80105FC8_hyper_hydrants(void);
-void func_80105CB4_hyper_hydrants(MinigameSetupInfo *);
-void func_80105D44_hyper_hydrants(void);
-void func_801060F8_hyper_hydrants(void);
-void func_80106238_hyper_hydrants(omObjData *);
-void func_801078B8_hyper_hydrants(omObjData *);
-void func_80108F34_hyper_hydrants(omObjData *);
-void func_80109588_hyper_hydrants(omObjData *);
-void func_8010A68C_hyper_hydrants(omObjData *);
-void func_8010AE08_hyper_hydrants(omObjData *);
-void func_8010B658_hyper_hydrants(omObjData *);
+void hyperHydrants_ScreenSplitSet(void);
+void hyperHydrants_FlowDataSet(MinigameSetupInfo *);
+void hyperHydrants_CamerasUpdate(void);
+void hyperHydrants_FlowUpdate(void);
+void hyperHydrants_PlayerInit(omObjData *);
+void hyperHydrants_SprayInit(omObjData *);
+void hyperHydrants_BigFlameInit(omObjData *);
+void hyperHydrants_FlameInit(omObjData *);
+void hyperHydrants_HoseInit(omObjData *);
+void hyperHydrants_SpotlightCreate(omObjData *);
+void hyperHydrants_ScoreCreate(omObjData *);
 
-void func_801059A0_hyper_hydrants(void) {
+// Entry point: split the screen and create the flames, sprays, players and hoses.
+void hyperHydrants_OvlEntry(void) {
     omObjData *obj;
     s32 i;
     s32 j;
@@ -75,40 +77,41 @@ void func_801059A0_hyper_hydrants(void) {
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
     func_800E1804_minigame();
-    func_80105FC8_hyper_hydrants();
-    func_80105CB4_hyper_hydrants(&D_8010BF60_hyper_hydrants);
-    MgFlowInit(&D_8010BF60_hyper_hydrants);
+    hyperHydrants_ScreenSplitSet();
+    hyperHydrants_FlowDataSet(&hyperHydrants_FlowData);
+    MgFlowInit(&hyperHydrants_FlowData);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
-    obj = omAddObj(0x7FDA, 0, 0, -1, (void (*)(omObjData *))func_80105D44_hyper_hydrants);
+    obj = omAddObj(0x7FDA, 0, 0, -1, (void (*)(omObjData *))hyperHydrants_CamerasUpdate);
     omSetStatBit(obj, 0xA0);
-    ((void (*)(omObjData *))func_80105D44_hyper_hydrants)(obj);
-    omSetStatBit(omAddObj(0, 0, 0, -1, (void (*)(omObjData *))func_801060F8_hyper_hydrants), 0xA0);
+    ((void (*)(omObjData *))hyperHydrants_CamerasUpdate)(obj);
+    omSetStatBit(omAddObj(0, 0, 0, -1, (void (*)(omObjData *))hyperHydrants_FlowUpdate), 0xA0);
     for (j = 0; j < 2; j++) {
-        (&D_8010BFE0_hyper_hydrants)[j] = omAddObj(0, 2, 0, -1, func_80108F34_hyper_hydrants);
+        (&hyperHydrants_BigFlames)[j] = omAddObj(0, 2, 0, -1, hyperHydrants_BigFlameInit);
     }
     i = 0;
-    D_8010C010_hyper_hydrants = (rand8() & 0xFF) * 3 >> 8;
+    hyperHydrants_FlameLayout = (rand8() & 0xFF) * 3 >> 8;
     for (; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            D_8010BFE8_hyper_hydrants[i][j] = omAddObj(0, 3, 0, -1, func_80109588_hyper_hydrants);
+            hyperHydrants_Flames[i][j] = omAddObj(0, 3, 0, -1, hyperHydrants_FlameInit);
         }
     }
     for (j = 0; j < 2; j++) {
-        omAddObj(1, 10, 0, -1, func_801078B8_hyper_hydrants);
+        omAddObj(1, 10, 0, -1, hyperHydrants_SprayInit);
     }
-    omAddObj(1, 0, 0, -1, func_8010AE08_hyper_hydrants);
+    omAddObj(1, 0, 0, -1, hyperHydrants_SpotlightCreate);
     for (j = 0; j < 4; j++) {
-        D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(2, 3, 5, -1, func_80106238_hyper_hydrants);
+        D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(2, 3, 5, -1, hyperHydrants_PlayerInit);
     }
     for (j = 0; j < 2; j++) {
-        omAddObj(3, 6, 0, -1, func_8010A68C_hyper_hydrants);
+        omAddObj(3, 6, 0, -1, hyperHydrants_HoseInit);
     }
-    omAddObj(3, 0, 0, -1, func_8010B658_hyper_hydrants);
+    omAddObj(3, 0, 0, -1, hyperHydrants_ScoreCreate);
     WipeCreateIn(0xFF, 16);
 }
 
-void func_80105CB4_hyper_hydrants(MinigameSetupInfo *info) {
+// Settings for the shared minigame flow: a 30 second countdown.
+void hyperHydrants_FlowDataSet(MinigameSetupInfo *info) {
     s32 i;
 
     D_800EB932_minigame = 10;
@@ -130,12 +133,14 @@ void func_80105CB4_hyper_hydrants(MinigameSetupInfo *info) {
     }
 }
 
-void func_80105D44_hyper_hydrants(void) {
-    func_80105EB0_hyper_hydrants(0);
-    func_80105EB0_hyper_hydrants(1);
+// Set both halves' cameras.
+void hyperHydrants_CamerasUpdate(void) {
+    hyperHydrants_CameraSet(0);
+    hyperHydrants_CameraSet(1);
 }
 
-void func_80105D68_hyper_hydrants(s32 arg0) {
+// Set one camera while easing where it looks.
+void hyperHydrants_CameraMoveSet(s32 arg0) {
     s8 cam = arg0;
     Vec pos;
     Vec target;
@@ -147,18 +152,18 @@ void func_80105D68_hyper_hydrants(s32 arg0) {
         pos.x = 850.0f;
     }
     pos.y = 1046.895f;
-    pos.z = D_8010BE28_hyper_hydrants;
+    pos.z = hyperHydrants_CameraZ;
     if (cam == 0) {
         target.x = -850.0f;
     } else {
         target.x = 850.0f;
     }
     target.y = 0.0f;
-    D_8010BE2C_hyper_hydrants += 2.0f;
-    if (D_8010BE2C_hyper_hydrants > 0.0f) {
-        D_8010BE2C_hyper_hydrants = 0.0f;
+    hyperHydrants_CameraLookZ += 2.0f;
+    if (hyperHydrants_CameraLookZ > 0.0f) {
+        hyperHydrants_CameraLookZ = 0.0f;
     }
-    target.z = D_8010BE2C_hyper_hydrants;
+    target.z = hyperHydrants_CameraLookZ;
     up.x = 0.0f;
     up.y = 1050.25f;
     up.z = 566.575f;
@@ -166,7 +171,8 @@ void func_80105D68_hyper_hydrants(s32 arg0) {
     Hu3DCamUpdateMtx(cam);
 }
 
-void func_80105EB0_hyper_hydrants(s32 arg0) {
+// Point one half's camera at its team.
+void hyperHydrants_CameraSet(s32 arg0) {
     s8 cam = arg0;
     Vec pos;
     Vec target;
@@ -193,7 +199,8 @@ void func_80105EB0_hyper_hydrants(s32 arg0) {
     Hu3DCamUpdateMtx(cam);
 }
 
-void func_80105FC8_hyper_hydrants(void) {
+// Left and right halves of the screen, one camera each.
+void hyperHydrants_ScreenSplitSet(void) {
     omCameraInit(2);
     omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 160.0f, 240.0f);
@@ -204,8 +211,8 @@ void func_80105FC8_hyper_hydrants(void) {
     Hu3DCamSetPerspective(1, 35.883f, 80.0f, 8000.0f);
 }
 
-extern s32 D_8010BE30_hyper_hydrants;
-extern s8 D_8010BE34_hyper_hydrants;
+extern s32 hyperHydrants_ExitFrames;
+extern s8 hyperHydrants_QuitF;
 extern s16 D_800EB930_minigame;
 extern u8 D_800D6A90_main;
 extern u16 D_800A1906_main;
@@ -214,9 +221,10 @@ void func_800E1840_minigame(void);
 void MgFlowStateSet(s32);
 u8 MgFlowUpdate(void);
 
-void func_801060F8_hyper_hydrants(void) {
+// Handle quitting, run the minigame flow and leave when it ends.
+void hyperHydrants_FlowUpdate(void) {
     if (omPauseChk() + D_800D6A90_main == 0) {
-        if (D_8010BE34_hyper_hydrants == 0 && D_800D530C_main == 1) {
+        if (hyperHydrants_QuitF == 0 && D_800D530C_main == 1) {
             HuAudFXStopAll();
             if (!(D_800A1906_main & 4)) {
                 HuAudSeqFadeOut(30);
@@ -224,7 +232,7 @@ void func_801060F8_hyper_hydrants(void) {
                 HuAudSeqStop();
             }
             MgFlowStateSet(5);
-            D_8010BE34_hyper_hydrants = 1;
+            hyperHydrants_QuitF = 1;
         }
         func_800E1840_minigame();
         switch (MgFlowUpdate()) {
@@ -232,12 +240,12 @@ void func_801060F8_hyper_hydrants(void) {
                 D_800EB930_minigame = 0x34;
                 break;
             case 5:
-                if (D_8010BE30_hyper_hydrants == 0) {
+                if (hyperHydrants_ExitFrames == 0) {
                     WipeCreateOut(0, 20);
                 } else if (WipeStatGet() == 0 && !(D_800A1906_main & 4)) {
                     omOvlReturnEx(1);
                 }
-                D_8010BE30_hyper_hydrants++;
+                hyperHydrants_ExitFrames++;
                 break;
             case 1:
                 break;
@@ -251,87 +259,88 @@ void func_801060F8_hyper_hydrants(void) {
     }
 }
 
-typedef struct HydrantSetupEnt {
-    /* 0x00 */ f32 sin1;
-    /* 0x04 */ f32 cos1;
-    /* 0x08 */ f32 sin2;
-    /* 0x0C */ f32 cos2;
-    /* 0x10 */ u8 unk10;
+typedef struct HyperHydrantsPlayer {
+    /* 0x00 */ f32 nozzleSin;
+    /* 0x04 */ f32 nozzleCos;
+    /* 0x08 */ f32 hoseSin;
+    /* 0x0C */ f32 hoseCos;
+    /* 0x10 */ u8 stroke;
     /* 0x11 */ char unk11;
-    /* 0x12 */ u16 unk12;
+    /* 0x12 */ u16 lastButton;
     /* 0x14 */ char unk14[4];
-    /* 0x18 */ s16 unk18;
-    /* 0x1A */ s16 unk1A;
-    /* 0x1C */ u8 unk1C;
+    /* 0x18 */ s16 pumpCount;
+    /* 0x1A */ s16 pumpTimer;
+    /* 0x1C */ u8 blink;
     /* 0x1D */ char unk1D;
     /* 0x1E */ s16 unk1E;
-} HydrantSetupEnt;
+} HyperHydrantsPlayer;
 
-typedef struct HydrantSetupWork {
+typedef struct HyperHydrantsPlayerObj {
     /* 0x000 */ char unk000[0x57];
-    /* 0x057 */ s8 unk57;
+    /* 0x057 */ s8 pad;
     /* 0x058 */ char unk058;
     /* 0x059 */ s8 player;
     /* 0x05A */ char unk05A[0xFE];
-    /* 0x158 */ HydrantSetupEnt *unk158;
-} HydrantSetupWork;
+    /* 0x158 */ HyperHydrantsPlayer *hydrant;
+} HyperHydrantsPlayerObj;
 
 extern s32 D_800A178C_main[][6];
-extern Vec D_8010BDE0_hyper_hydrants;
-extern Vec D_8010BDEC_hyper_hydrants;
-extern Vec D_8010BDF8_hyper_hydrants;
-extern Vec D_8010BE04_hyper_hydrants;
-extern s8 D_8010BE35_hyper_hydrants;
-extern u8 D_8010BF40_hyper_hydrants;
-extern s8 D_8010BFA8_hyper_hydrants;
-extern s8 D_8010BFA9_hyper_hydrants;
-extern s8 D_8010BFAA_hyper_hydrants;
-extern s8 D_8010BFAB_hyper_hydrants;
-extern s16 D_8010C022_hyper_hydrants;
-extern s16 D_8010C024_hyper_hydrants;
-void func_80106A50_hyper_hydrants(omObjData *);
-s16 func_8010BC80_hyper_hydrants(s16 fx, s16 right, s8 positional, s16 player);
+extern Vec hyperHydrants_LeftAimerPos;
+extern Vec hyperHydrants_LeftPumperPos;
+extern Vec hyperHydrants_RightAimerPos;
+extern Vec hyperHydrants_RightPumperPos;
+extern s8 hyperHydrants_PlayerNo;
+extern u8 hyperHydrants_UnusedRandom;
+extern s8 hyperHydrants_LeftPumper;
+extern s8 hyperHydrants_RightPumper;
+extern s8 hyperHydrants_LeftAimer;
+extern s8 hyperHydrants_RightAimer;
+extern s16 hyperHydrants_LeftHoseSound;
+extern s16 hyperHydrants_RightHoseSound;
+void hyperHydrants_PlayerUpdate(omObjData *);
+s16 hyperHydrants_SoundPlay(s16 fx, s16 right, s8 positional, s16 player);
 void Hu3DModelPrimColorSet(s16, s32, s32, s32, s32);
 void Hu3DModelEnvColorSet(s16, s32, s32, s32, s32);
 
-void func_80106238_hyper_hydrants(omObjData *obj) {
-    HydrantSetupWork *data;
-    HydrantSetupEnt *e;
+// Create a player as a hose aimer or a pumper, by their place in the team.
+void hyperHydrants_PlayerInit(omObjData *obj) {
+    HyperHydrantsPlayerObj *data;
+    HyperHydrantsPlayer *e;
     s8 chr;
     u32 m0;
     s32 m1;
 
-    chr = GwPlayer[D_8010BE35_hyper_hydrants].chr;
+    chr = GwPlayer[hyperHydrants_PlayerNo].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
     MgShadowTypeSet(1);
-    MgPlayerCreate(obj, m0, m1, (u16)D_8010BE35_hyper_hydrants, 0xAC9, 0xAD9);
+    MgPlayerCreate(obj, m0, m1, (u16)hyperHydrants_PlayerNo, 0xAC9, 0xAD9);
     data = obj->data;
     obj->rot.x = obj->rot.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-    data->unk158 = HuMemAllocTag(0x20, 0x7918);
+    data->hydrant = HuMemAllocTag(0x20, 0x7918);
     memset(obj->data, 0, 0x20);
-    e = data->unk158;
-    e->unk18 = 0;
-    e->unk1A = 0;
-    e->unk10 = 0;
-    e->unk12 = 0x4000;
+    e = data->hydrant;
+    e->pumpCount = 0;
+    e->pumpTimer = 0;
+    e->stroke = PUMP_STILL;
+    e->lastButton = 0x4000;
     e->unk1E = 0;
-    e->unk1C = 0;
+    e->blink = 0;
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 0x14));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 0x7B));
     MotionRead(obj, 3, HuCharDataIdGet(chr, 0x2F));
     MotionRead(obj, 4, HuCharDataIdGet(chr, 0x36));
-    if (D_8010BE35_hyper_hydrants == 0) {
-        D_8010BF40_hyper_hydrants = (rand8() & 0xFF) * 5U >> 7;
+    if (hyperHydrants_PlayerNo == 0) {
+        hyperHydrants_UnusedRandom = (rand8() & 0xFF) * 5U >> 7;
     }
     switch (GwPlayer[data->player].group) {
         case 0:
-            obj->trans.x = D_8010BDE0_hyper_hydrants.x;
-            obj->trans.y = D_8010BDE0_hyper_hydrants.y;
-            obj->trans.z = D_8010BDE0_hyper_hydrants.z;
-            D_8010BFAA_hyper_hydrants = data->player;
+            obj->trans.x = hyperHydrants_LeftAimerPos.x;
+            obj->trans.y = hyperHydrants_LeftAimerPos.y;
+            obj->trans.z = hyperHydrants_LeftAimerPos.z;
+            hyperHydrants_LeftAimer = data->player;
             obj->rot.y = 180.0f;
             obj->model[2] = ModelRead3(0x2F0004, 0xA99);
             Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
@@ -340,13 +349,13 @@ void func_80106238_hyper_hydrants(omObjData *obj) {
             Hu3DModelCameraSet(obj->model[0], 1);
             Hu3DModelCameraSet(obj->model[1], 1);
             Hu3DModelCameraSet(obj->model[2], 1);
-            HuAudFXVolSet(D_8010C022_hyper_hydrants = func_8010BC80_hyper_hydrants(0x369, 0, 1, data->player), 0);
+            HuAudFXVolSet(hyperHydrants_LeftHoseSound = hyperHydrants_SoundPlay(0x369, 0, 1, data->player), 0);
             break;
         case 1:
-            obj->trans.x = D_8010BDEC_hyper_hydrants.x;
-            obj->trans.y = D_8010BDEC_hyper_hydrants.y;
-            obj->trans.z = D_8010BDEC_hyper_hydrants.z;
-            D_8010BFA8_hyper_hydrants = data->player;
+            obj->trans.x = hyperHydrants_LeftPumperPos.x;
+            obj->trans.y = hyperHydrants_LeftPumperPos.y;
+            obj->trans.z = hyperHydrants_LeftPumperPos.z;
+            hyperHydrants_LeftPumper = data->player;
             obj->rot.y = 0.0f;
             obj->model[2] = ModelRead3(0x2F0005, 0xA89);
             Hu3DModelAttrChange(obj->model[2], 0x10000, 0x10000);
@@ -364,10 +373,10 @@ void func_80106238_hyper_hydrants(omObjData *obj) {
             Hu3DModelCameraSet(obj->model[2], 1);
             break;
         case 2:
-            obj->trans.x = D_8010BDF8_hyper_hydrants.x;
-            obj->trans.y = D_8010BDF8_hyper_hydrants.y;
-            obj->trans.z = D_8010BDF8_hyper_hydrants.z;
-            D_8010BFAB_hyper_hydrants = data->player;
+            obj->trans.x = hyperHydrants_RightAimerPos.x;
+            obj->trans.y = hyperHydrants_RightAimerPos.y;
+            obj->trans.z = hyperHydrants_RightAimerPos.z;
+            hyperHydrants_RightAimer = data->player;
             obj->rot.y = 180.0f;
             obj->model[2] = ModelRead3(0x2F0006, 0xA99);
             Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
@@ -376,13 +385,13 @@ void func_80106238_hyper_hydrants(omObjData *obj) {
             Hu3DModelCameraSet(obj->model[0], 2);
             Hu3DModelCameraSet(obj->model[1], 2);
             Hu3DModelCameraSet(obj->model[2], 2);
-            HuAudFXVolSet(D_8010C024_hyper_hydrants = func_8010BC80_hyper_hydrants(0x369, 1, 1, data->player), 0);
+            HuAudFXVolSet(hyperHydrants_RightHoseSound = hyperHydrants_SoundPlay(0x369, 1, 1, data->player), 0);
             break;
         case 3:
-            obj->trans.x = D_8010BE04_hyper_hydrants.x;
-            obj->trans.y = D_8010BE04_hyper_hydrants.y;
-            obj->trans.z = D_8010BE04_hyper_hydrants.z;
-            D_8010BFA9_hyper_hydrants = data->player;
+            obj->trans.x = hyperHydrants_RightPumperPos.x;
+            obj->trans.y = hyperHydrants_RightPumperPos.y;
+            obj->trans.z = hyperHydrants_RightPumperPos.z;
+            hyperHydrants_RightPumper = data->player;
             obj->rot.y = 0.0f;
             obj->model[2] = ModelRead3(0x2F0007, 0xA89);
             Hu3DModelAttrChange(obj->model[2], 0x10000, 0x10000);
@@ -400,28 +409,29 @@ void func_80106238_hyper_hydrants(omObjData *obj) {
             Hu3DModelCameraSet(obj->model[2], 2);
             break;
     }
-    e->sin1 = sindf(obj->rot.y - 40.0f);
-    e->cos1 = cosdf(obj->rot.y - 40.0f);
-    e->sin2 = sindf(obj->rot.y - 140.0f);
-    e->cos2 = cosdf(obj->rot.y - 140.0f);
+    e->nozzleSin = sindf(obj->rot.y - 40.0f);
+    e->nozzleCos = cosdf(obj->rot.y - 40.0f);
+    e->hoseSin = sindf(obj->rot.y - 140.0f);
+    e->hoseCos = cosdf(obj->rot.y - 140.0f);
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
     Hu3DMotionTimeSet(obj->model[2], 0);
-    obj->func = func_80106A50_hyper_hydrants;
+    obj->func = hyperHydrants_PlayerUpdate;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    D_8010BE35_hyper_hydrants++;
+    hyperHydrants_PlayerNo++;
 }
 
-extern s8 D_8010BFAC_hyper_hydrants[];
-extern u8 D_8010BE24_hyper_hydrants;
-extern u8 D_8010BE25_hyper_hydrants;
+extern s8 hyperHydrants_Pressure[];
+extern u8 hyperHydrants_LeftScore;
+extern u8 hyperHydrants_RightScore;
 extern s16 D_800EB934_minigame;
 s32 MgFlowTimeGet();
-void func_80107238_hyper_hydrants(omObjData *obj);
+void hyperHydrants_PumpUpdate(omObjData *obj);
 
-void func_80106A50_hyper_hydrants(omObjData *obj) {
-    HydrantSetupWork *data;
-    HydrantSetupEnt *e;
+// Per frame: pump or aim, choose the winners and play the reactions.
+void hyperHydrants_PlayerUpdate(omObjData *obj) {
+    HyperHydrantsPlayerObj *data;
+    HyperHydrantsPlayer *e;
     s16 side;
     s32 n;
 
@@ -432,50 +442,50 @@ void func_80106A50_hyper_hydrants(omObjData *obj) {
             break;
         case 2:
             data = obj->data;
-            e = data->unk158;
-            if (data->player == D_8010BFA8_hyper_hydrants || data->player == D_8010BFA9_hyper_hydrants) {
-                func_80107238_hyper_hydrants(obj);
+            e = data->hydrant;
+            if (data->player == hyperHydrants_LeftPumper || data->player == hyperHydrants_RightPumper) {
+                hyperHydrants_PumpUpdate(obj);
                 break;
             }
             if (!(GwPlayer[data->player].stat & 1)) {
-                if (((D_800CBB6E_main[data->unk57] < 0) ? -D_800CBB6E_main[data->unk57] : D_800CBB6E_main[data->unk57]) > 0 && obj->rot.y > 120.0f && obj->rot.y < 240.0f) {
+                if (((D_800CBB6E_main[data->pad] < 0) ? -D_800CBB6E_main[data->pad] : D_800CBB6E_main[data->pad]) > 0 && obj->rot.y > 120.0f && obj->rot.y < 240.0f) {
                     Hu3DMotionAttrChange(obj->model[0], 1, 2);
                 } else {
                     Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 }
             }
-            e->sin1 = sindf(obj->rot.y - 40.0f);
-            e->cos1 = cosdf(obj->rot.y - 40.0f);
-            e->sin2 = sindf(obj->rot.y - 140.0f);
-            e->cos2 = cosdf(obj->rot.y - 140.0f);
-            side = data->player != D_8010BFAA_hyper_hydrants;
-            switch (D_8010BFAC_hyper_hydrants[side]) {
+            e->nozzleSin = sindf(obj->rot.y - 40.0f);
+            e->nozzleCos = cosdf(obj->rot.y - 40.0f);
+            e->hoseSin = sindf(obj->rot.y - 140.0f);
+            e->hoseCos = cosdf(obj->rot.y - 140.0f);
+            side = data->player != hyperHydrants_LeftAimer;
+            switch (hyperHydrants_Pressure[side]) {
                 case 0:
-                    HuAudFXVolSet((&D_8010C022_hyper_hydrants)[side], 0);
+                    HuAudFXVolSet((&hyperHydrants_LeftHoseSound)[side], 0);
                     break;
                 case 1:
-                    HuAudFXVolSet((&D_8010C022_hyper_hydrants)[side], 0x54);
-                    HuAudFXPitchSet((&D_8010C022_hyper_hydrants)[side], -300);
+                    HuAudFXVolSet((&hyperHydrants_LeftHoseSound)[side], 0x54);
+                    HuAudFXPitchSet((&hyperHydrants_LeftHoseSound)[side], -300);
                     break;
                 case 2:
-                    HuAudFXVolSet((&D_8010C022_hyper_hydrants)[side], 0x5B);
-                    HuAudFXPitchSet((&D_8010C022_hyper_hydrants)[side], -200);
+                    HuAudFXVolSet((&hyperHydrants_LeftHoseSound)[side], 0x5B);
+                    HuAudFXPitchSet((&hyperHydrants_LeftHoseSound)[side], -200);
                     break;
                 case 3:
-                    HuAudFXVolSet((&D_8010C022_hyper_hydrants)[side], 0x62);
-                    HuAudFXPitchSet((&D_8010C022_hyper_hydrants)[side], -100);
+                    HuAudFXVolSet((&hyperHydrants_LeftHoseSound)[side], 0x62);
+                    HuAudFXPitchSet((&hyperHydrants_LeftHoseSound)[side], -100);
                     break;
                 case 4:
-                    HuAudFXVolSet((&D_8010C022_hyper_hydrants)[side], 0x70);
-                    HuAudFXPitchSet((&D_8010C022_hyper_hydrants)[side], 100);
+                    HuAudFXVolSet((&hyperHydrants_LeftHoseSound)[side], 0x70);
+                    HuAudFXPitchSet((&hyperHydrants_LeftHoseSound)[side], 100);
                     break;
                 case 5:
-                    HuAudFXVolSet((&D_8010C022_hyper_hydrants)[side], 0x77);
-                    HuAudFXPitchSet((&D_8010C022_hyper_hydrants)[side], 200);
+                    HuAudFXVolSet((&hyperHydrants_LeftHoseSound)[side], 0x77);
+                    HuAudFXPitchSet((&hyperHydrants_LeftHoseSound)[side], 200);
                     break;
                 default:
-                    HuAudFXVolSet((&D_8010C022_hyper_hydrants)[side], 0x7F);
-                    HuAudFXPitchSet((&D_8010C022_hyper_hydrants)[side], 300);
+                    HuAudFXVolSet((&hyperHydrants_LeftHoseSound)[side], 0x7F);
+                    HuAudFXPitchSet((&hyperHydrants_LeftHoseSound)[side], 300);
                     break;
             }
             break;
@@ -483,36 +493,36 @@ void func_80106A50_hyper_hydrants(omObjData *obj) {
             data = obj->data;
             if ((u16)MgFlowTimeGet() == 0) {
                 side = 0;
-                HuAudFXStop((&D_8010C022_hyper_hydrants)[side]);
-                HuAudFXStop((&D_8010C022_hyper_hydrants)[side + 1]);
+                HuAudFXStop((&hyperHydrants_LeftHoseSound)[side]);
+                HuAudFXStop((&hyperHydrants_LeftHoseSound)[side + 1]);
                 HuAudFXPlay(0x36B);
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 0x1E, 2);
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
                 switch (GwPlayer[data->player].group) {
                     case 0:
                     case 1:
-                        if ((s8)D_8010BE24_hyper_hydrants > (s8)D_8010BE25_hyper_hydrants) {
-                            D_8010BF60_hyper_hydrants.unk_06 = 1;
-                            if (D_8010BF60_hyper_hydrants.unk_18[0] == 0xFF) {
-                                D_8010BF60_hyper_hydrants.unk_18[0] = data->player;
+                        if ((s8)hyperHydrants_LeftScore > (s8)hyperHydrants_RightScore) {
+                            hyperHydrants_FlowData.unk_06 = 1;
+                            if (hyperHydrants_FlowData.unk_18[0] == 0xFF) {
+                                hyperHydrants_FlowData.unk_18[0] = data->player;
                             } else {
-                                D_8010BF60_hyper_hydrants.unk_18[1] = data->player;
+                                hyperHydrants_FlowData.unk_18[1] = data->player;
                             }
-                        } else if ((s8)D_8010BE24_hyper_hydrants == (s8)D_8010BE25_hyper_hydrants) {
-                            D_8010BF60_hyper_hydrants.unk_06 = 4;
+                        } else if ((s8)hyperHydrants_LeftScore == (s8)hyperHydrants_RightScore) {
+                            hyperHydrants_FlowData.unk_06 = 4;
                         }
                         break;
                     case 2:
                     case 3:
-                        if ((s8)D_8010BE24_hyper_hydrants < (s8)D_8010BE25_hyper_hydrants) {
-                            D_8010BF60_hyper_hydrants.unk_06 = 1;
-                            if (D_8010BF60_hyper_hydrants.unk_18[0] == 0xFF) {
-                                D_8010BF60_hyper_hydrants.unk_18[0] = data->player;
+                        if ((s8)hyperHydrants_LeftScore < (s8)hyperHydrants_RightScore) {
+                            hyperHydrants_FlowData.unk_06 = 1;
+                            if (hyperHydrants_FlowData.unk_18[0] == 0xFF) {
+                                hyperHydrants_FlowData.unk_18[0] = data->player;
                             } else {
-                                D_8010BF60_hyper_hydrants.unk_18[1] = data->player;
+                                hyperHydrants_FlowData.unk_18[1] = data->player;
                             }
-                        } else if ((s8)D_8010BE24_hyper_hydrants == (s8)D_8010BE25_hyper_hydrants) {
-                            D_8010BF60_hyper_hydrants.unk_06 = 4;
+                        } else if ((s8)hyperHydrants_LeftScore == (s8)hyperHydrants_RightScore) {
+                            hyperHydrants_FlowData.unk_06 = 4;
                         }
                         break;
                 }
@@ -522,7 +532,7 @@ void func_80106A50_hyper_hydrants(omObjData *obj) {
             } else {
                 obj->rot.y = 0.0f;
             }
-            if (((u32)D_800A178C_main[GwPlayer[data->player].chr][0] >> 16) == 6 && (D_8010BFA8_hyper_hydrants == data->player || D_8010BFA9_hyper_hydrants == data->player)) {
+            if (((u32)D_800A178C_main[GwPlayer[data->player].chr][0] >> 16) == 6 && (hyperHydrants_LeftPumper == data->player || hyperHydrants_RightPumper == data->player)) {
                 obj->trans.z += 5.0f;
                 if (obj->trans.z > 18.7f) {
                     obj->trans.z = 18.7f;
@@ -533,7 +543,7 @@ void func_80106A50_hyper_hydrants(omObjData *obj) {
         case 4:
             if (D_800EB934_minigame != 0) {
                 data = obj->data;
-                if (data->player == D_8010BF60_hyper_hydrants.unk_18[0] || data->player == D_8010BF60_hyper_hydrants.unk_18[1]) {
+                if (data->player == hyperHydrants_FlowData.unk_18[0] || data->player == hyperHydrants_FlowData.unk_18[1]) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 0x1E, 2);
                     switch (GwPlayer[data->player].chr) {
                         case 0:
@@ -576,11 +586,12 @@ void func_80106A50_hyper_hydrants(omObjData *obj) {
     }
 }
 
-extern s16 D_8010BF42_hyper_hydrants[];
+extern s16 hyperHydrants_PumpIdleFrames[];
 
-void func_80107238_hyper_hydrants(omObjData *obj) {
-    HydrantSetupWork *data;
-    HydrantSetupEnt *e;
+// A pumper alternates two buttons to build up water pressure.
+void hyperHydrants_PumpUpdate(omObjData *obj) {
+    HyperHydrantsPlayerObj *data;
+    HyperHydrantsPlayer *e;
     f32 frame;
     f32 end;
     s16 side;
@@ -591,7 +602,7 @@ void func_80107238_hyper_hydrants(omObjData *obj) {
 
     b = 0;
     data = obj->data;
-    e = data->unk158;
+    e = data->hydrant;
     frame = HmfModelData[obj->model[0]].unk40;
     end = D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02;
     side = (GwPlayer[data->player].group < 2) ^ 1;
@@ -614,8 +625,8 @@ void func_80107238_hyper_hydrants(omObjData *obj) {
                     fire = r < 30;
                     break;
             }
-            if (D_8010BFAC_hyper_hydrants[side] == 0) {
-                D_8010BFAC_hyper_hydrants[side] = 1;
+            if (hyperHydrants_Pressure[side] == 0) {
+                hyperHydrants_Pressure[side] = 1;
                 fire = 1;
             }
         } else {
@@ -629,127 +640,128 @@ void func_80107238_hyper_hydrants(omObjData *obj) {
             }
         }
     } else {
-        b = D_800D5558_main[data->unk57] >> 15;
-        a = (D_800D5558_main[data->unk57] & 0x6000) != 0;
+        b = D_800D5558_main[data->pad] >> 15;
+        a = (D_800D5558_main[data->pad] & 0x6000) != 0;
     }
     if (b && a) {
-        if (e->unk12 == 0x8000) {
+        if (e->lastButton == 0x8000) {
             b = 0;
-        } else if (e->unk12 == 0x4000) {
+        } else if (e->lastButton == 0x4000) {
             a = 0;
         }
     } else if (b) {
-        if (e->unk12 == 0x8000) {
+        if (e->lastButton == 0x8000) {
             b = 0;
         }
     } else if (a) {
-        if (e->unk12 == 0x4000) {
+        if (e->lastButton == 0x4000) {
             a = 0;
         }
     }
     if (b) {
         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, frame, 1, 2);
-        e->unk10 = 1;
-        func_8010BC80_hyper_hydrants(0x368, side, 1, data->player);
-        e->unk12 = 0x8000;
+        e->stroke = PUMP_STROKE_A;
+        hyperHydrants_SoundPlay(0x368, side, 1, data->player);
+        e->lastButton = 0x8000;
     } else if (a) {
         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, frame, 1, 4);
-        e->unk10 = 2;
-        func_8010BC80_hyper_hydrants(0x367, side, 1, data->player);
-        e->unk12 = 0x4000;
+        e->stroke = PUMP_STROKE_B;
+        hyperHydrants_SoundPlay(0x367, side, 1, data->player);
+        e->lastButton = 0x4000;
     }
-    if ((s8)e->unk10 == 1) {
-        if (e->unk18 < 9) {
-            e->unk18++;
+    if ((s8)e->stroke == PUMP_STROKE_A) {
+        if (e->pumpCount < 9) {
+            e->pumpCount++;
         }
         if (frame >= end - 2.0f) {
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
             Hu3DMotionAttrChange(obj->model[2], 1, 1);
             frame = end;
-            e->unk10 = 0;
+            e->stroke = PUMP_STILL;
         }
-        D_8010BF42_hyper_hydrants[side] = 0;
-    } else if ((s8)e->unk10 == 2) {
+        hyperHydrants_PumpIdleFrames[side] = 0;
+    } else if ((s8)e->stroke == PUMP_STROKE_B) {
         end = 0.0f;
         if (frame == end) {
             Hu3DMotionAttrChange(obj->model[0], 1, 1);
             Hu3DMotionAttrChange(obj->model[2], 1, 1);
             frame = end;
-            e->unk10 = 0;
+            e->stroke = PUMP_STILL;
         } else {
-            e->unk1C = 0;
+            e->blink = 0;
         }
-        D_8010BF42_hyper_hydrants[side] = 0;
+        hyperHydrants_PumpIdleFrames[side] = 0;
     } else {
-        if (e->unk18 == 0) {
-            D_8010BFAC_hyper_hydrants[side] = 0;
-        } else if (e->unk18 < 2) {
-            D_8010BFAC_hyper_hydrants[side] = 1;
-        } else if (e->unk18 < 3) {
-            D_8010BFAC_hyper_hydrants[side] = 2;
-        } else if (e->unk18 < 4) {
-            D_8010BFAC_hyper_hydrants[side] = 3;
-        } else if (e->unk18 < 6) {
-            D_8010BFAC_hyper_hydrants[side] = 4;
-        } else if (e->unk18 < 8) {
-            D_8010BFAC_hyper_hydrants[side] = 5;
+        if (e->pumpCount == 0) {
+            hyperHydrants_Pressure[side] = 0;
+        } else if (e->pumpCount < 2) {
+            hyperHydrants_Pressure[side] = 1;
+        } else if (e->pumpCount < 3) {
+            hyperHydrants_Pressure[side] = 2;
+        } else if (e->pumpCount < 4) {
+            hyperHydrants_Pressure[side] = 3;
+        } else if (e->pumpCount < 6) {
+            hyperHydrants_Pressure[side] = 4;
+        } else if (e->pumpCount < 8) {
+            hyperHydrants_Pressure[side] = 5;
         } else {
-            D_8010BFAC_hyper_hydrants[side] = 6;
+            hyperHydrants_Pressure[side] = 6;
         }
-        if (D_8010BF42_hyper_hydrants[side] >= 2 && e->unk18 > 0) {
-            e->unk18--;
+        if (hyperHydrants_PumpIdleFrames[side] >= 2 && e->pumpCount > 0) {
+            e->pumpCount--;
         }
-        D_8010BF42_hyper_hydrants[side]++;
+        hyperHydrants_PumpIdleFrames[side]++;
     }
     Hu3DMotionTimeSet(obj->model[0], frame);
     Hu3DMotionTimeSet(obj->model[2], frame);
     if (frame == 0.0f) {
-        e->unk1C ^= 1;
+        e->blink ^= 1;
     } else {
-        e->unk1C = 0;
+        e->blink = 0;
     }
-    if ((s8)e->unk1C != 0) {
+    if ((s8)e->blink != 0) {
         Hu3DModelPrimColorSet(obj->model[2], 0x40, 0x40, 0x40, 0);
         Hu3DModelEnvColorSet(obj->model[2], 0, 0, 0, 0);
     } else {
         Hu3DModelPrimColorSet(obj->model[2], 0, 0, 0, 0);
         Hu3DModelEnvColorSet(obj->model[2], 0x10, 0x10, 0x10, 0);
     }
-    if (e->unk1A >= 31) {
-        D_8010BFAC_hyper_hydrants[side] = ((u8 *)&e->unk18)[1];
-        e->unk1A = 0;
-        e->unk18 = 0;
+    if (e->pumpTimer >= 31) {
+        hyperHydrants_Pressure[side] = ((u8 *)&e->pumpCount)[1];
+        e->pumpTimer = 0;
+        e->pumpCount = 0;
     } else {
-        e->unk1A++;
+        e->pumpTimer++;
     }
 }
 
-typedef struct HhSprayWork {
+typedef struct HyperHydrantsNozzle {
     /* 0x00 */ s16 unk0;
     /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
-} HhSprayWork;
-typedef struct HhModelUnkBC {
+} HyperHydrantsNozzle;
+typedef struct HyperHydrantsSprayData {
     /* 0x00 */ char unk00[8];
     /* 0x08 */ f32 unk8;
-} HhModelUnkBC;
-extern s8 D_8010BF46_hyper_hydrants;
-void func_80107A90_hyper_hydrants(omObjData *);
-void func_80108788_hyper_hydrants(s16 model);
+} HyperHydrantsSprayData;
+extern s8 hyperHydrants_SprayNo;
+void hyperHydrants_AimUpdate(omObjData *);
+void hyperHydrants_SprayDraw(s16 model);
 void HuParticleSetup(s16, s32, s32, void (*)(void));
 
-void func_801078B8_hyper_hydrants(omObjData *obj) {
+// Create one team's water spray.
+void hyperHydrants_SprayInit(omObjData *obj) {
     omObjData *player;
-    HhSprayWork *work;
+    HyperHydrantsNozzle *work;
 
-    obj->work[0] = D_8010BF46_hyper_hydrants;
-    obj->func = func_80107A90_hyper_hydrants;
+    obj->work[0] = hyperHydrants_SprayNo;
+    obj->func = hyperHydrants_AimUpdate;
     obj->model[0] = ModelRead3(0x2F000B, 0x689);
-    if (D_8010BF46_hyper_hydrants == 0) {
-        player = D_800EC598_minigame[(s8)D_8010BFAA_hyper_hydrants];
+    if (hyperHydrants_SprayNo == 0) {
+        player = D_800EC598_minigame[(s8)hyperHydrants_LeftAimer];
         Hu3DModelCameraSet(obj->model[0], 1);
     } else {
-        player = D_800EC598_minigame[(s8)D_8010BFAB_hyper_hydrants];
+        player = D_800EC598_minigame[(s8)hyperHydrants_RightAimer];
         Hu3DModelCameraSet(obj->model[0], 2);
     }
     obj->trans.x = player->trans.x;
@@ -760,35 +772,36 @@ void func_801078B8_hyper_hydrants(omObjData *obj) {
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelVtxBufferCopy(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
-    HuParticleSetup(obj->model[0], -1, 0, func_80108788_hyper_hydrants);
-    work = HuMemAllocTag(sizeof(HhSprayWork), 0x7918);
+    HuParticleSetup(obj->model[0], -1, 0, hyperHydrants_SprayDraw);
+    work = HuMemAllocTag(sizeof(HyperHydrantsNozzle), 0x7918);
     obj->data = work;
-    memset(work, 0, sizeof(HhSprayWork));
+    memset(work, 0, sizeof(HyperHydrantsNozzle));
     work->unk0 = 5;
     work->unk4 = 180.0f;
     work->unk8 = 50.0f;
-    ((HhModelUnkBC *)HmfModelData[obj->model[0]].unkBC)->unk8 = D_8010BF46_hyper_hydrants;
-    D_8010BF46_hyper_hydrants++;
+    ((HyperHydrantsSprayData *)HmfModelData[obj->model[0]].unkBC)->unk8 = hyperHydrants_SprayNo;
+    hyperHydrants_SprayNo++;
 }
 
-extern s8 D_8010BFAE_hyper_hydrants[];
+extern s8 hyperHydrants_SprayWidth[];
 f32 atan2df(f32, f32);
-typedef struct HhAimParam {
+typedef struct HyperHydrantsAim {
     /* 0x00 */ s16 spread;
     /* 0x04 */ f32 angle;
     /* 0x08 */ f32 speed;
-} HhAimParam;
-struct HhEmitParam;
-void func_801083A8_hyper_hydrants(s16 model, Vec *pos, struct HhEmitParam *param, s8 n);
+} HyperHydrantsAim;
+struct HyperHydrantsEmit;
+void hyperHydrants_SprayEmit(s16 model, Vec *pos, struct HyperHydrantsEmit *param, s8 n);
 
-#define HH_ABS(x) (((x) < 0) ? -(x) : (x))
+#define HYDRANTS_ABS(x) (((x) < 0) ? -(x) : (x))
 
-void func_80107A90_hyper_hydrants(omObjData *obj) {
+// An aimer turns the hose and sprays; holding A widens the spray.
+void hyperHydrants_AimUpdate(omObjData *obj) {
     omObjData *player;
     omObjData *target;
-    HydrantSetupWork *pw;
-    HydrantSetupEnt *e;
-    HhAimParam *p;
+    HyperHydrantsPlayerObj *pw;
+    HyperHydrantsPlayer *e;
+    HyperHydrantsAim *p;
     Vec pos;
     f32 ang;
     f32 max;
@@ -807,36 +820,36 @@ void func_80107A90_hyper_hydrants(omObjData *obj) {
     }
     if (obj->work[0] == 0) {
         side = 0;
-        if (D_8010BFAC_hyper_hydrants[0] == 0) {
+        if (hyperHydrants_Pressure[0] == 0) {
             return;
         }
-        pl = D_8010BFAA_hyper_hydrants;
+        pl = hyperHydrants_LeftAimer;
     } else {
         side = 1;
-        if (D_8010BFAC_hyper_hydrants[1] == 0) {
+        if (hyperHydrants_Pressure[1] == 0) {
             return;
         }
-        pl = D_8010BFAB_hyper_hydrants;
+        pl = hyperHydrants_RightAimer;
     }
     player = D_800EC598_minigame[(s8)pl];
     pw = player->data;
-    e = pw->unk158;
-    pad = pw->unk57;
+    e = pw->hydrant;
+    pad = pw->pad;
     p = obj->data;
     cnt = 0;
     if (GwPlayer[(s8)pl].stat & 1) {
         max = -1000.0f;
         best = 4;
         for (i = 0; i < 5; i++) {
-            if (max < D_8010BFE8_hyper_hydrants[side][i]->trans.z) {
-                max = D_8010BFE8_hyper_hydrants[side][i]->trans.z;
+            if (max < hyperHydrants_Flames[side][i]->trans.z) {
+                max = hyperHydrants_Flames[side][i]->trans.z;
                 best = i;
             }
-            if (D_8010BFE8_hyper_hydrants[side][i]->trans.z >= -250.0f) {
+            if (hyperHydrants_Flames[side][i]->trans.z >= -250.0f) {
                 cnt++;
             }
         }
-        target = D_8010BFE8_hyper_hydrants[side][best];
+        target = hyperHydrants_Flames[side][best];
         ang = atan2df(target->trans.x - D_800EC598_minigame[(s8)pl]->trans.x,
                       target->trans.z - D_800EC598_minigame[(s8)pl]->trans.z);
         while (ang >= 360.0f) {
@@ -845,7 +858,7 @@ void func_80107A90_hyper_hydrants(omObjData *obj) {
         while (ang < 0.0f) {
             ang += 360.0f;
         }
-        if (HH_ABS((s32)ang - p->angle) > 5.0f) {
+        if (HYDRANTS_ABS((s32)ang - p->angle) > 5.0f) {
             Hu3DMotionAttrChange(D_800EC598_minigame[(s8)pl]->model[0], 1, 2);
             switch (GwPlayer[(s8)pl].cpu_difficulty) {
                 case 3:
@@ -898,7 +911,7 @@ void func_80107A90_hyper_hydrants(omObjData *obj) {
         } else {
             D_800CDA7C_main[(s8)pad] &= 0x7FFF;
         }
-    } else if (HH_ABS(D_800CBB6E_main[(s8)pad]) > 40) {
+    } else if (HYDRANTS_ABS(D_800CBB6E_main[(s8)pad]) > 40) {
         if (D_800CBB6E_main[(s8)pad] < 0) {
             p->angle += 5.0f;
             if (p->angle > 240.0f) {
@@ -910,7 +923,7 @@ void func_80107A90_hyper_hydrants(omObjData *obj) {
                 p->angle = 120.0f;
             }
         }
-    } else if (HH_ABS(D_800CBB6E_main[(s8)pad]) > 20) {
+    } else if (HYDRANTS_ABS(D_800CBB6E_main[(s8)pad]) > 20) {
         if (D_800CBB6E_main[(s8)pad] < 0) {
             p->angle += 2.0f;
             if (p->angle > 240.0f) {
@@ -927,7 +940,7 @@ void func_80107A90_hyper_hydrants(omObjData *obj) {
     Hu3DModelRotSet(player->model[2], player->rot.x, player->rot.y, player->rot.z);
     if ((u16)D_800CDA7C_main[(s8)pad] & 0x8000) {
         p->spread += 3;
-        lim = D_8010BFAC_hyper_hydrants[side] * 15;
+        lim = hyperHydrants_Pressure[side] * 15;
         if (lim < p->spread) {
             p->spread = lim;
         }
@@ -937,50 +950,51 @@ void func_80107A90_hyper_hydrants(omObjData *obj) {
             p->spread = 5;
         }
     }
-    D_8010BFAE_hyper_hydrants[side] = p->spread;
+    hyperHydrants_SprayWidth[side] = p->spread;
     if (p->spread > 50) {
-        pos.x = e->sin1 * 110.0f + player->trans.x;
-        pos.z = e->cos1 * 110.0f + player->trans.z;
+        pos.x = e->nozzleSin * 110.0f + player->trans.x;
+        pos.z = e->nozzleCos * 110.0f + player->trans.z;
     } else {
-        pos.x = e->sin1 * 55.0f + player->trans.x;
-        pos.z = e->cos1 * 55.0f + player->trans.z;
+        pos.x = e->nozzleSin * 55.0f + player->trans.x;
+        pos.z = e->nozzleCos * 55.0f + player->trans.z;
     }
     pos.y = 40.0f;
     n = 10;
     if (p->spread > 20) {
         n = 28;
     }
-    func_801083A8_hyper_hydrants(obj->model[0], &pos, (struct HhEmitParam *)p, n);
+    hyperHydrants_SprayEmit(obj->model[0], &pos, (struct HyperHydrantsEmit *)p, n);
 }
 
 #define RANDF(n) (rf = (rand8() * (n)) >> 8)
-typedef struct HhEmitParam {
+typedef struct HyperHydrantsEmit {
     /* 0x00 */ s16 spread;
     /* 0x04 */ f32 angle;
     /* 0x08 */ f32 speed;
-} HhEmitParam;
-typedef struct HhParticle {
+} HyperHydrantsEmit;
+typedef struct HyperHydrantsDrop {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ f32 unk04;
     /* 0x08 */ f32 size;
     /* 0x0C */ Vec pos;
     /* 0x18 */ char unk18[0xC];
     /* 0x24 */ Vec vel;
-} HhParticle;
-typedef struct HhParticleSys {
+} HyperHydrantsDrop;
+typedef struct HyperHydrantsSpray {
     /* 0x00 */ char unk00[2];
     /* 0x02 */ s16 unk02;
     /* 0x04 */ u16 flags;
     /* 0x06 */ char unk06[2];
     /* 0x08 */ f32 side;
     /* 0x0C */ char unk0C[0x4C];
-    /* 0x58 */ HhParticle *particles;
-} HhParticleSys;
+    /* 0x58 */ HyperHydrantsDrop *particles;
+} HyperHydrantsSpray;
 
-void func_801083A8_hyper_hydrants(s16 model, Vec *pos, HhEmitParam *param, s8 n) {
+// Launch some water drops from the nozzle.
+void hyperHydrants_SprayEmit(s16 model, Vec *pos, HyperHydrantsEmit *param, s8 n) {
     HmfData *hmf;
-    HhParticleSys *sys;
-    HhParticle *p;
+    HyperHydrantsSpray *sys;
+    HyperHydrantsDrop *p;
     Vec dir;
     s16 count;
     s16 half;
@@ -1027,36 +1041,37 @@ void func_801083A8_hyper_hydrants(s16 model, Vec *pos, HhEmitParam *param, s8 n)
     }
 }
 
-typedef struct HhPlayerWork {
-    /* 0x00 */ s8 unk0;
-    /* 0x01 */ s8 unk1;
-    /* 0x02 */ s8 player;
-    /* 0x03 */ s8 unk3;
-    /* 0x04 */ s8 unk4;
-    /* 0x05 */ s8 unk5;
-    /* 0x06 */ s8 unk6;
+typedef struct HyperHydrantsFlame {
+    /* 0x00 */ s8 slot;
+    /* 0x01 */ s8 size;
+    /* 0x02 */ s8 side;
+    /* 0x03 */ s8 leftward;
+    /* 0x04 */ s8 shrinkF;
+    /* 0x05 */ s8 growF;
+    /* 0x06 */ s8 heading;
     /* 0x07 */ char pad7;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
-    /* 0x0C */ f32 size;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ s8 unk18;
-    /* 0x19 */ s8 unk19;
-    /* 0x1A */ s8 unk1A;
+    /* 0x08 */ s16 sideTimer;
+    /* 0x0A */ s16 depthTimer;
+    /* 0x0C */ f32 shadowScale;
+    /* 0x10 */ f32 radius;
+    /* 0x14 */ f32 jumpAngle;
+    /* 0x18 */ s8 hitFrames;
+    /* 0x19 */ s8 hitF;
+    /* 0x1A */ s8 soundF;
     /* 0x1B */ char pad1B;
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-} HhPlayerWork;
+    /* 0x1C */ s16 soundId;
+    /* 0x1E */ s16 soundTimer;
+} HyperHydrantsFlame;
 
 void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, s32);
 
-void func_80108788_hyper_hydrants(s16 model) {
+// Move the drops, count hits on the flames and shrink the pressure's reach.
+void hyperHydrants_SprayDraw(s16 model) {
     HmfData *hmf;
-    HhParticleSys *sys;
-    HhParticle *p;
+    HyperHydrantsSpray *sys;
+    HyperHydrantsDrop *p;
     omObjData *o;
-    HhPlayerWork *w;
+    HyperHydrantsFlame *w;
     s16 count;
     s16 i;
     s16 j;
@@ -1086,9 +1101,9 @@ void func_80108788_hyper_hydrants(s16 model) {
     }
     p = sys->particles;
     if (side == 0) {
-        pad = ((HydrantSetupWork *)D_800EC598_minigame[D_8010BFAA_hyper_hydrants]->data)->unk57;
+        pad = ((HyperHydrantsPlayerObj *)D_800EC598_minigame[hyperHydrants_LeftAimer]->data)->pad;
     } else {
-        pad = ((HydrantSetupWork *)D_800EC598_minigame[D_8010BFAB_hyper_hydrants]->data)->unk57;
+        pad = ((HyperHydrantsPlayerObj *)D_800EC598_minigame[hyperHydrants_RightAimer]->data)->pad;
     }
     floor = ((u16)D_800CDA7C_main[pad] & 0x8000) ? -250.0f : -500.0f;
     for (i = 0; i < count; i++, p++) {
@@ -1099,9 +1114,9 @@ void func_80108788_hyper_hydrants(s16 model) {
                 z0 = p->pos.z;
                 z1 = z0 + p->vel.z;
                 for (j = 0; j < 5; j++) {
-                    o = D_8010BFE8_hyper_hydrants[side][j];
+                    o = hyperHydrants_Flames[side][j];
                     w = o->data;
-                    if (w->unk10 == 0.0f) {
+                    if (w->radius == 0.0f) {
                         continue;
                     }
                     oz = o->trans.z;
@@ -1109,21 +1124,21 @@ void func_80108788_hyper_hydrants(s16 model) {
                     if (z1 < z0) {
                         a = z1 < oz;
                         b = oz < z0;
-                        if ((a & b) && dx < w->unk10 * o->scale.x) {
+                        if ((a & b) && dx < w->radius * o->scale.x) {
                             if ((u16)D_800CDA7C_main[pad] & 0x8000) {
                                 p->pos.y = p->size = 0.0f;
                             }
-                            w->unk19 = 1;
+                            w->hitF = 1;
                             break;
                         }
                     } else {
                         a = z0 < oz;
                         b = oz < z1;
-                        if ((a & b) && dx < w->unk10 * o->scale.x) {
+                        if ((a & b) && dx < w->radius * o->scale.x) {
                             if ((u16)D_800CDA7C_main[pad] & 0x8000) {
                                 p->pos.y = p->size = 0.0f;
                             }
-                            w->unk19 = 1;
+                            w->hitF = 1;
                             break;
                         }
                     }
@@ -1132,7 +1147,7 @@ void func_80108788_hyper_hydrants(s16 model) {
             p->pos.x += p->vel.x;
             p->pos.y += p->vel.y - 1.0f;
             p->pos.z += p->vel.z;
-            switch (D_8010BFAC_hyper_hydrants[side]) {
+            switch (hyperHydrants_Pressure[side]) {
                 case 0:
                     p->vel.x = p->vel.y = p->vel.z = p->pos.y = p->size = 0.0f;
                     break;
@@ -1140,7 +1155,7 @@ void func_80108788_hyper_hydrants(s16 model) {
                     p->vel.x *= 0.6f;
                     p->vel.y *= 0.6f;
                     p->vel.z *= 0.6f;
-                    if (D_8010BFAE_hyper_hydrants[side] >= 6) {
+                    if (hyperHydrants_SprayWidth[side] >= 6) {
                         p->vel.y -= 75.0f;
                     } else {
                         p->vel.y -= 2.5f;
@@ -1150,7 +1165,7 @@ void func_80108788_hyper_hydrants(s16 model) {
                     p->vel.x *= 0.7f;
                     p->vel.y *= 0.7f;
                     p->vel.z *= 0.7f;
-                    if (D_8010BFAE_hyper_hydrants[side] >= 6) {
+                    if (hyperHydrants_SprayWidth[side] >= 6) {
                         p->vel.y -= 52.5f;
                     } else {
                         p->vel.y -= 1.75f;
@@ -1160,7 +1175,7 @@ void func_80108788_hyper_hydrants(s16 model) {
                     p->vel.x *= 0.8f;
                     p->vel.y *= 0.8f;
                     p->vel.z *= 0.8f;
-                    if (D_8010BFAE_hyper_hydrants[side] >= 6) {
+                    if (hyperHydrants_SprayWidth[side] >= 6) {
                         p->vel.y -= 45.0f;
                     } else {
                         p->vel.y -= 1.5f;
@@ -1170,7 +1185,7 @@ void func_80108788_hyper_hydrants(s16 model) {
                     p->vel.x *= 0.8f;
                     p->vel.y *= 0.8f;
                     p->vel.z *= 0.8f;
-                    if (D_8010BFAE_hyper_hydrants[side] >= 6) {
+                    if (hyperHydrants_SprayWidth[side] >= 6) {
                         p->vel.y -= 30.0f;
                     } else {
                         p->vel.y -= 1.0f;
@@ -1180,7 +1195,7 @@ void func_80108788_hyper_hydrants(s16 model) {
                     p->vel.x *= 0.9f;
                     p->vel.y *= 0.9f;
                     p->vel.z *= 0.9f;
-                    if (D_8010BFAE_hyper_hydrants[side] >= 6) {
+                    if (hyperHydrants_SprayWidth[side] >= 6) {
                         p->vel.y -= 15.0f;
                     } else {
                         p->vel.y -= 0.5f;
@@ -1190,7 +1205,7 @@ void func_80108788_hyper_hydrants(s16 model) {
                     p->vel.x *= 0.99f;
                     p->vel.y *= 0.99f;
                     p->vel.z *= 0.99f;
-                    if (D_8010BFAE_hyper_hydrants[side] >= 6) {
+                    if (hyperHydrants_SprayWidth[side] >= 6) {
                         p->vel.y -= 15.0f;
                     } else {
                         p->vel.y -= 0.5f;
@@ -1202,62 +1217,63 @@ void func_80108788_hyper_hydrants(s16 model) {
         }
     }
     for (j = 0; j < 5; j++) {
-        o = D_8010BFE8_hyper_hydrants[side][j];
+        o = hyperHydrants_Flames[side][j];
         w = o->data;
-        if (w->unk19 == 1) {
-            if (D_8010BFAC_hyper_hydrants[side] > 0) {
+        if (w->hitF == 1) {
+            if (hyperHydrants_Pressure[side] > 0) {
                 MgPlayerEffectPlay(o, 2, o->trans.x, 100.0f, o->trans.z + 50.0f, 0, 0);
-                if (w->unk18 == 1) {
-                    w->unk1A = 1;
+                if (w->hitFrames == 1) {
+                    w->soundF = 1;
                 }
-                w->unk18++;
+                w->hitFrames++;
             }
             lim = 15;
             if ((u16)D_800CDA7C_main[pad] & 0x8000) {
                 lim = 30;
             }
-            if (w->unk4 == 0 && w->unk18 >= lim) {
-                w->unk4 = 1;
-                w->unk18 = 0;
+            if (w->shrinkF == 0 && w->hitFrames >= lim) {
+                w->shrinkF = 1;
+                w->hitFrames = 0;
             }
-            w->unk19 = 0;
+            w->hitF = 0;
         } else {
-            w->unk18 = 0;
+            w->hitFrames = 0;
         }
     }
 }
 
-typedef struct HhTankWork {
+typedef struct HyperHydrantsBigFlame {
     /* 0x00 */ s8 side;
     /* 0x01 */ char unk01[2];
-    /* 0x03 */ s8 unk3;
+    /* 0x03 */ s8 state;
     /* 0x04 */ char unk04[8];
-    /* 0x0C */ f32 unkC;
+    /* 0x0C */ f32 shadowScale;
     /* 0x10 */ char unk10[4];
-    /* 0x14 */ s32 unk14;
+    /* 0x14 */ s32 jumpAngle;
     /* 0x18 */ char unk18[8];
-} HhTankWork;
-extern const char D_8010BEF0_hyper_hydrants[];
-extern s32 D_8010BF48_hyper_hydrants;
-extern u8 D_8010BF4B_hyper_hydrants;
-extern s32 D_8010BFA0_hyper_hydrants;
-extern s32 D_8010BFA4_hyper_hydrants;
-void func_801091B0_hyper_hydrants(omObjData *);
+} HyperHydrantsBigFlame;
+extern const char hyperHydrants_FlameTexName[];
+extern s32 hyperHydrants_BigFlameNo;
+extern u8 hyperHydrants_BigFlameSide;
+extern s32 hyperHydrants_MaskX;
+extern s32 hyperHydrants_MaskY;
+void hyperHydrants_BigFlameUpdate(omObjData *);
 void Hu3DCam3DToViewport(s16 camIndex, Vec *worldPos, Vec *outPos);
 s16 HmfAnimRead(HmfData *, s32, char *);
 
-void func_80108F34_hyper_hydrants(omObjData *obj) {
+// Create the big flame that drops in above one team.
+void hyperHydrants_BigFlameInit(omObjData *obj) {
     Vec pos;
     f32 out[2];
-    HhTankWork *work;
+    HyperHydrantsBigFlame *work;
     s16 model;
 
-    obj->func = func_801091B0_hyper_hydrants;
-    work = obj->data = HuMemAllocTag(sizeof(HhTankWork), 0x7918);
-    memset(work, 0, sizeof(HhTankWork));
-    work->side = D_8010BF4B_hyper_hydrants;
-    work->unk3 = 0;
-    work->unk14 = 0;
+    obj->func = hyperHydrants_BigFlameUpdate;
+    work = obj->data = HuMemAllocTag(sizeof(HyperHydrantsBigFlame), 0x7918);
+    memset(work, 0, sizeof(HyperHydrantsBigFlame));
+    work->side = hyperHydrants_BigFlameSide;
+    work->state = BIG_FLAME_DROP;
+    work->jumpAngle = 0;
     if (work->side == 0) {
         obj->trans.x = -800.0f;
     } else {
@@ -1274,32 +1290,33 @@ void func_80108F34_hyper_hydrants(omObjData *obj) {
     } else {
         Hu3DCam3DToViewport(1, &pos, (Vec *)out);
     }
-    D_8010BFA0_hyper_hydrants = out[0];
-    D_8010BFA4_hyper_hydrants = out[1];
+    hyperHydrants_MaskX = out[0];
+    hyperHydrants_MaskY = out[1];
     model = obj->model[0] = ModelRead3(0xA008A, 0x289);
     if (work->side == 0) {
-        HmfAnimRead(HmfModelData[model].hmf, 0xA008C, D_8010BEF0_hyper_hydrants);
+        HmfAnimRead(HmfModelData[model].hmf, 0xA008C, hyperHydrants_FlameTexName);
         Hu3DModelCameraSet(obj->model[0], 1);
     } else {
-        HmfAnimLink(HmfModelData[model].hmf, 0, 0, D_8010BEF0_hyper_hydrants);
+        HmfAnimLink(HmfModelData[model].hmf, 0, 0, hyperHydrants_FlameTexName);
         Hu3DModelCameraSet(obj->model[0], 2);
     }
     Hu3DModelRemakeStatic(model);
     Hu3DModelDynamicFree(model);
     obj->model[1] = ModelRead3(0x2F0003, 0x99);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    work->unkC = 0.1f;
-    Hu3DModelScaleSet(obj->model[1], work->unkC, work->unkC, work->unkC);
-    D_8010BF48_hyper_hydrants++;
+    work->shadowScale = 0.1f;
+    Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
+    hyperHydrants_BigFlameNo++;
 }
 
-const char D_8010BEF0_hyper_hydrants[] = "c201n_00_DEF";
+const char hyperHydrants_FlameTexName[] = "c201n_00_DEF";
 
-void func_80109484_hyper_hydrants(omObjData *obj);
+void hyperHydrants_BigFlameBounce(omObjData *obj);
 
-void func_801091B0_hyper_hydrants(omObjData *obj) {
-    HhTankWork *work = obj->data;
-    HhTankWork *other;
+// The big flame drops, bounces and shrinks away at the end.
+void hyperHydrants_BigFlameUpdate(omObjData *obj) {
+    HyperHydrantsBigFlame *work = obj->data;
+    HyperHydrantsBigFlame *other;
     Vec pos;
     f32 out[2];
 
@@ -1310,42 +1327,42 @@ void func_801091B0_hyper_hydrants(omObjData *obj) {
                 pos.y = obj->trans.y + 120.0f;
                 pos.z = obj->trans.z;
                 Hu3DCam3DToViewport(0, &pos, (Vec *)out);
-                D_8010BFA0_hyper_hydrants = out[0];
-                D_8010BFA4_hyper_hydrants = out[1];
-                if (work->unk3 == 0) {
+                hyperHydrants_MaskX = out[0];
+                hyperHydrants_MaskY = out[1];
+                if (work->state == BIG_FLAME_DROP) {
                     obj->trans.y -= 40.0f;
                     if (obj->trans.y < 0.0f) {
-                        func_8010BC80_hyper_hydrants(0x366, 0, 1, 0);
-                        work->unk3 = 1;
+                        hyperHydrants_SoundPlay(0x366, 0, 1, 0);
+                        work->state = BIG_FLAME_BOUNCE;
                         omVibrate(0, 10, 0, 10);
                         omVibrate(1, 10, 0, 10);
                         omVibrate(2, 10, 0, 10);
                         omVibrate(3, 10, 0, 10);
                     }
-                } else if (work->unk3 == 1) {
-                    func_80109484_hyper_hydrants(obj);
+                } else if (work->state == BIG_FLAME_BOUNCE) {
+                    hyperHydrants_BigFlameBounce(obj);
                 }
-                work->unkC += 0.5f;
-                if (work->unkC > obj->scale.x / 2.0f) {
-                    work->unkC = obj->scale.x / 2.0f;
+                work->shadowScale += 0.5f;
+                if (work->shadowScale > obj->scale.x / 2.0f) {
+                    work->shadowScale = obj->scale.x / 2.0f;
                 }
             } else {
-                other = D_8010BFE0_hyper_hydrants->data;
-                obj->trans.y = D_8010BFE0_hyper_hydrants->trans.y;
-                work->unkC = other->unkC;
-                work->unk3 = other->unk3;
-                if (work->unk3 == 0 && obj->trans.y < 0.0f) {
-                    func_8010BC80_hyper_hydrants(0x366, 1, 1, 1);
+                other = hyperHydrants_BigFlames->data;
+                obj->trans.y = hyperHydrants_BigFlames->trans.y;
+                work->shadowScale = other->shadowScale;
+                work->state = other->state;
+                if (work->state == BIG_FLAME_DROP && obj->trans.y < 0.0f) {
+                    hyperHydrants_SoundPlay(0x366, 1, 1, 1);
                 }
             }
-            Hu3DModelScaleSet(obj->model[1], work->unkC, work->unkC, work->unkC);
+            Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
             break;
         case 1:
             obj->trans.y = 0.0f;
-            work->unk3 = 0;
+            work->state = BIG_FLAME_DROP;
             break;
         case 2:
-            func_80109484_hyper_hydrants(obj);
+            hyperHydrants_BigFlameBounce(obj);
             break;
         case 3:
         case 4:
@@ -1355,97 +1372,99 @@ void func_801091B0_hyper_hydrants(omObjData *obj) {
                 obj->scale.x = 0.0f;
             }
             obj->scale.y = obj->scale.z = obj->scale.x;
-            work->unkC = obj->scale.x / 2.0f;
-            Hu3DModelScaleSet(obj->model[1], work->unkC, work->unkC, work->unkC);
+            work->shadowScale = obj->scale.x / 2.0f;
+            Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
             break;
     }
 }
 
-void func_80109484_hyper_hydrants(omObjData *obj) {
-    HhSpray18 *work = obj->data;
+// Bounce the big flame a few times after it lands.
+void hyperHydrants_BigFlameBounce(omObjData *obj) {
+    HyperHydrantsBounce *work = obj->data;
 
-    if (work->state == 1) {
-        if (work->angle < 1080.0f) {
-            obj->trans.y = sindf(work->angle) * 50.0f + 0.0f;
-            work->angle += 45.0f;
-            if ((s32)work->angle == (s32)work->angle / 180 * 180) {
-                work->angle += 180.0f;
+    if (work->state == BIG_FLAME_BOUNCE) {
+        if (work->jumpAngle < 1080.0f) {
+            obj->trans.y = sindf(work->jumpAngle) * 50.0f + 0.0f;
+            work->jumpAngle += 45.0f;
+            if ((s32)work->jumpAngle == (s32)work->jumpAngle / 180 * 180) {
+                work->jumpAngle += 180.0f;
             }
         } else {
             obj->trans.y = 0.0f;
-            work->angle = 0.0f;
-            work->state = 2;
+            work->jumpAngle = 0.0f;
+            work->state = BIG_FLAME_STILL;
         }
     }
 }
 
-extern s32 D_8010BF4C_hyper_hydrants;
-extern s8 D_8010BE38_hyper_hydrants[][16];
-void func_801099A0_hyper_hydrants(omObjData *);
+extern s32 hyperHydrants_FlameNo;
+extern s8 hyperHydrants_FlameSizeTbl[][16];
+void hyperHydrants_FlameUpdate(omObjData *);
 
-void func_80109588_hyper_hydrants(omObjData *obj) {
-    HhPlayerWork *work;
+// Create one small flame.
+void hyperHydrants_FlameInit(omObjData *obj) {
+    HyperHydrantsFlame *work;
     s16 model;
 
-    obj->func = func_801099A0_hyper_hydrants;
-    work = obj->data = HuMemAllocTag(sizeof(HhPlayerWork), 0x7918);
-    memset(work, 0, sizeof(HhPlayerWork));
-    if (D_8010BF4C_hyper_hydrants < 5) {
-        work->player = 0;
+    obj->func = hyperHydrants_FlameUpdate;
+    work = obj->data = HuMemAllocTag(sizeof(HyperHydrantsFlame), 0x7918);
+    memset(work, 0, sizeof(HyperHydrantsFlame));
+    if (hyperHydrants_FlameNo < 5) {
+        work->side = 0;
     } else {
-        work->player = 1;
+        work->side = 1;
     }
-    work->unk0 = D_8010BF4C_hyper_hydrants % 5;
-    work->unk10 = 50.0f;
-    work->unk3 = rand8() >> 7;
-    work->unk4 = 0;
-    work->unk8 = (rand8() >> 5) * 15;
-    work->unk18 = 0;
-    work->unk19 = 0;
-    work->unk14 = 0.0f;
-    work->unk5 = 0;
-    work->unk6 = 2;
-    work->unkA = (rand8() >> 5) * 15;
-    work->unk1A = 0;
-    work->unk1E = 0;
-    obj->trans.x = (&D_8010BFE0_hyper_hydrants)[work->player]->trans.x;
-    obj->trans.z = (&D_8010BFE0_hyper_hydrants)[work->player]->trans.z;
+    work->slot = hyperHydrants_FlameNo % 5;
+    work->radius = 50.0f;
+    work->leftward = rand8() >> 7;
+    work->shrinkF = 0;
+    work->sideTimer = (rand8() >> 5) * 15;
+    work->hitFrames = 0;
+    work->hitF = 0;
+    work->jumpAngle = 0.0f;
+    work->growF = 0;
+    work->heading = FLAME_ENTERING;
+    work->depthTimer = (rand8() >> 5) * 15;
+    work->soundF = 0;
+    work->soundTimer = 0;
+    obj->trans.x = (&hyperHydrants_BigFlames)[work->side]->trans.x;
+    obj->trans.z = (&hyperHydrants_BigFlames)[work->side]->trans.z;
     obj->trans.y = 0.0f;
     obj->rot.x = obj->rot.y = obj->rot.z = obj->trans.y;
-    switch (D_8010BE38_hyper_hydrants[D_8010C010_hyper_hydrants][work->unk0]) {
+    switch (hyperHydrants_FlameSizeTbl[hyperHydrants_FlameLayout][work->slot]) {
         case 0:
             obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-            work->size = 0.5f;
-            work->unk1 = 1;
+            work->shadowScale = 0.5f;
+            work->size = 1;
             break;
         case 1:
             obj->scale.x = obj->scale.y = obj->scale.z = 1.25f;
-            work->size = 0.625f;
-            work->unk1 = 2;
+            work->shadowScale = 0.625f;
+            work->size = 2;
             break;
         case 2:
         default:
             obj->scale.x = obj->scale.y = obj->scale.z = 1.5f;
-            work->size = 0.75f;
-            work->unk1 = 3;
+            work->shadowScale = 0.75f;
+            work->size = 3;
             break;
     }
     model = obj->model[0] = ModelRead3(0x2F0002, 9);
-    if (D_8010BF4C_hyper_hydrants == 0) {
-        HmfAnimRead(HmfModelData[model].hmf, 0xA008C, D_8010BEF0_hyper_hydrants);
+    if (hyperHydrants_FlameNo == 0) {
+        HmfAnimRead(HmfModelData[model].hmf, 0xA008C, hyperHydrants_FlameTexName);
     } else {
-        HmfAnimLink(HmfModelData[model].hmf, 0, 0, D_8010BEF0_hyper_hydrants);
+        HmfAnimLink(HmfModelData[model].hmf, 0, 0, hyperHydrants_FlameTexName);
     }
     Hu3DModelRemakeStatic(model);
     Hu3DModelDynamicFree(model);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->model[1] = ModelRead3(0x2F0003, 0x99);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[1], work->size, work->size, work->size);
+    Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     obj->model[2] = ModelRead3(0x2F000C, 0xA59);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 2.0f, 2.0f);
-    if (work->player == 0) {
+    if (work->side == 0) {
         Hu3DModelCameraSet(obj->model[0], 1);
         Hu3DModelCameraSet(obj->model[1], 1);
         Hu3DModelCameraSet(obj->model[2], 1);
@@ -1454,37 +1473,38 @@ void func_80109588_hyper_hydrants(omObjData *obj) {
         Hu3DModelCameraSet(obj->model[1], 2);
         Hu3DModelCameraSet(obj->model[2], 2);
     }
-    D_8010BF4C_hyper_hydrants++;
+    hyperHydrants_FlameNo++;
 }
 
-void func_80109B30_hyper_hydrants(omObjData *);
-void func_80109E44_hyper_hydrants(omObjData *);
-void func_8010A458_hyper_hydrants(omObjData *);
+void hyperHydrants_FlameJumpOut(omObjData *);
+void hyperHydrants_FlameRoam(omObjData *);
+void hyperHydrants_FlameShrink(omObjData *);
 
-void func_801099A0_hyper_hydrants(omObjData *obj) {
-    HhPlayerWork *work = obj->data;
+// Per frame: a small flame jumps out, roams or is put out.
+void hyperHydrants_FlameUpdate(omObjData *obj) {
+    HyperHydrantsFlame *work = obj->data;
 
     switch (MgFlowStateGet()) {
         case 0:
-            func_80109B30_hyper_hydrants(obj);
+            hyperHydrants_FlameJumpOut(obj);
             break;
         case 1:
             obj->trans.y = 0;
             break;
         case 2:
-            func_80109E44_hyper_hydrants(obj);
-            if (work->unk4 == 1) {
-                func_8010A458_hyper_hydrants(obj);
+            hyperHydrants_FlameRoam(obj);
+            if (work->shrinkF == 1) {
+                hyperHydrants_FlameShrink(obj);
             }
-            if (work->unk1A == 1) {
-                if (work->unk1E >= 2) {
-                    work->unk1E = 0;
-                    work->unk1A = 0;
+            if (work->soundF == 1) {
+                if (work->soundTimer >= 2) {
+                    work->soundTimer = 0;
+                    work->soundF = 0;
                 } else {
-                    if (work->unk1E == 0) {
-                        work->unk1C = func_8010BC80_hyper_hydrants(0x365, work->player, 0, 0);
+                    if (work->soundTimer == 0) {
+                        work->soundId = hyperHydrants_SoundPlay(0x365, work->side, 0, 0);
                     }
-                    work->unk1E++;
+                    work->soundTimer++;
                 }
             }
             break;
@@ -1494,287 +1514,292 @@ void func_801099A0_hyper_hydrants(omObjData *obj) {
                 obj->scale.x = 0.0f;
             }
             obj->scale.y = obj->scale.z = obj->scale.x;
-            work->size = obj->scale.x / 2.0f;
+            work->shadowScale = obj->scale.x / 2.0f;
             break;
     }
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 0.0f, obj->trans.z);
-    Hu3DModelScaleSet(obj->model[1], work->size, work->size, work->size);
+    Hu3DModelScaleSet(obj->model[1], work->shadowScale, work->shadowScale, work->shadowScale);
 }
 
-void func_80109B30_hyper_hydrants(omObjData *obj) {
-    HhPlayerWork *work = obj->data;
+// The flames hop out of the big flame before the start.
+void hyperHydrants_FlameJumpOut(omObjData *obj) {
+    HyperHydrantsFlame *work = obj->data;
     s32 angle = 0;
 
-    if ((&D_8010BFE0_hyper_hydrants)[work->player]->trans.y > 0.0f) {
+    if ((&hyperHydrants_BigFlames)[work->side]->trans.y > 0.0f) {
         return;
     }
-    if (work->unk14 == 0.0f) {
+    if (work->jumpAngle == 0.0f) {
         Hu3DModelAttrChange(obj->model[0], 4, 0);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
-    } else if (work->unk14 < 720.0f) {
-        angle = (s32)work->unk14 % 360;
-        obj->trans.y = sindf(work->unk14) * 200.0f;
+    } else if (work->jumpAngle < 720.0f) {
+        angle = (s32)work->jumpAngle % 360;
+        obj->trans.y = sindf(work->jumpAngle) * 200.0f;
     } else {
         obj->trans.y = 0.0f;
     }
-    switch (work->unk0) {
+    switch (work->slot) {
         case 0:
             obj->trans.z += 6.0f;
-            if (work->unk14 < 720.0f) {
-                work->unk14 += 8.0f;
+            if (work->jumpAngle < 720.0f) {
+                work->jumpAngle += 8.0f;
                 if (angle >= 180) {
-                    work->unk14 += 180.0f;
+                    work->jumpAngle += 180.0f;
                 }
             }
             break;
         case 1:
             obj->trans.x -= 1.5f;
             obj->trans.z += 8.0f;
-            if (work->unk14 < 720.0f) {
-                work->unk14 += 10.0f;
+            if (work->jumpAngle < 720.0f) {
+                work->jumpAngle += 10.0f;
                 if (angle >= 180) {
-                    work->unk14 += 180.0f;
+                    work->jumpAngle += 180.0f;
                 }
             }
             break;
         case 2:
             obj->trans.x += 1.5f;
             obj->trans.z += 8.0f;
-            if (work->unk14 < 720.0f) {
-                work->unk14 += 10.0f;
+            if (work->jumpAngle < 720.0f) {
+                work->jumpAngle += 10.0f;
                 if (angle >= 180) {
-                    work->unk14 += 180.0f;
+                    work->jumpAngle += 180.0f;
                 }
             }
             break;
         case 3:
             obj->trans.x -= 1.5f;
             obj->trans.z += 5.0f;
-            if (work->unk14 < 720.0f) {
-                work->unk14 += 6.0f;
+            if (work->jumpAngle < 720.0f) {
+                work->jumpAngle += 6.0f;
                 if (angle >= 180) {
-                    work->unk14 += 180.0f;
+                    work->jumpAngle += 180.0f;
                 }
             }
             break;
         default:
             obj->trans.x += 1.5f;
             obj->trans.z += 5.0f;
-            if (work->unk14 < 720.0f) {
-                work->unk14 += 6.0f;
+            if (work->jumpAngle < 720.0f) {
+                work->jumpAngle += 6.0f;
                 if (angle >= 180) {
-                    work->unk14 += 180.0f;
+                    work->jumpAngle += 180.0f;
                 }
             }
             break;
     }
 }
 
-extern s8 D_8010BE68_hyper_hydrants[];
-void func_8010A2D4_hyper_hydrants(omObjData *);
+extern s8 hyperHydrants_FlameSpawnedF[];
+void hyperHydrants_FlameRespawn(omObjData *);
 
-void func_80109E44_hyper_hydrants(omObjData *obj) {
-    HhPlayerWork *work = obj->data;
+// A flame drifts around its half; an empty slot gets a new flame once a second.
+void hyperHydrants_FlameRoam(omObjData *obj) {
+    HyperHydrantsFlame *work = obj->data;
     Vec pos;
     Vec2f scr;
 
-    if (work->unk1 == 0) {
+    if (work->size == 0) {
         if ((u16)MgFlowTimeGet() % 60 == 0) {
-            if (D_8010BE68_hyper_hydrants[work->player] == 0) {
-                func_8010A2D4_hyper_hydrants(obj);
-                func_8010BC80_hyper_hydrants(0x365, work->player, 0, 0);
-                D_8010BE68_hyper_hydrants[work->player] = 1;
-                ((HhPlayerWork *)(&D_8010BFE0_hyper_hydrants)[work->player]->data)->unk3 = 1;
+            if (hyperHydrants_FlameSpawnedF[work->side] == 0) {
+                hyperHydrants_FlameRespawn(obj);
+                hyperHydrants_SoundPlay(0x365, work->side, 0, 0);
+                hyperHydrants_FlameSpawnedF[work->side] = 1;
+                ((HyperHydrantsBigFlame *)(&hyperHydrants_BigFlames)[work->side]->data)->state = BIG_FLAME_BOUNCE;
             } else {
                 return;
             }
         } else {
-            D_8010BE68_hyper_hydrants[work->player] = 0;
+            hyperHydrants_FlameSpawnedF[work->side] = 0;
             return;
         }
-    } else if (work->unk5 == 1) {
+    } else if (work->growF == 1) {
         obj->scale.x += 0.05f;
-        switch (work->unk1) {
+        switch (work->size) {
             case 1:
                 if (obj->scale.x > 1.0f) {
                     obj->scale.x = 1.0f;
-                    work->unk5 = 0;
+                    work->growF = 0;
                 }
                 break;
             case 2:
                 if (obj->scale.x > 1.25f) {
                     obj->scale.x = 1.25f;
-                    work->unk5 = 0;
+                    work->growF = 0;
                 }
                 break;
             case 3:
                 if (obj->scale.x > 1.5f) {
                     obj->scale.x = 1.5f;
-                    work->unk5 = 0;
+                    work->growF = 0;
                 }
                 break;
         }
         obj->scale.y = obj->scale.z = obj->scale.x;
-        work->size = obj->scale.x / 2.0f;
+        work->shadowScale = obj->scale.x / 2.0f;
     }
-    if (work->unk6 == 2) {
+    if (work->heading == FLAME_ENTERING) {
         obj->trans.z += 2.0f;
         if (obj->trans.z > -500.0f) {
-            work->unk6 = 0;
+            work->heading = FLAME_NEARER;
         }
-    } else if (work->unkA == 0) {
-        work->unkA = (rand8() >> 5) * 15;
+    } else if (work->depthTimer == 0) {
+        work->depthTimer = (rand8() >> 5) * 15;
         if ((rand8() >> 7) == 0) {
-            work->unk6 ^= 1;
+            work->heading ^= FLAME_AWAY;
         }
     } else {
-        work->unkA--;
-        if (work->unk6 == 0) {
+        work->depthTimer--;
+        if (work->heading == FLAME_NEARER) {
             if (obj->trans.z > -200.0f) {
-                work->unk6 ^= 1;
+                work->heading ^= FLAME_AWAY;
             }
-        } else if (work->unk6 == 1) {
+        } else if (work->heading == FLAME_AWAY) {
             if (obj->trans.z < -500.0f) {
-                work->unk6 ^= 1;
+                work->heading ^= FLAME_AWAY;
             }
         }
     }
-    if (work->unk6 == 0) {
+    if (work->heading == FLAME_NEARER) {
         obj->trans.z += 3.0f;
-    } else if (work->unk6 == 1) {
+    } else if (work->heading == FLAME_AWAY) {
         obj->trans.z -= 3.0f;
     }
-    if (work->unk8 == 0) {
-        work->unk3 ^= 1;
-        work->unk8 = (rand8() >> 5) * 15;
+    if (work->sideTimer == 0) {
+        work->leftward ^= 1;
+        work->sideTimer = (rand8() >> 5) * 15;
     } else {
-        work->unk8--;
+        work->sideTimer--;
         pos.x = obj->trans.x;
         pos.y = obj->trans.y;
         pos.z = obj->trans.z;
-        if (work->player == 0) {
+        if (work->side == 0) {
             Hu3DCam3DToScreen(0, &pos, &scr);
-            if (work->unk3 == 0 && scr.x < 119.0f) {
-                work->unk3 ^= 1;
-            } else if (work->unk3 == 1 && scr.x > 225.0f) {
-                work->unk3 ^= 1;
+            if (work->leftward == 0 && scr.x < 119.0f) {
+                work->leftward ^= 1;
+            } else if (work->leftward == 1 && scr.x > 225.0f) {
+                work->leftward ^= 1;
             }
         } else {
             Hu3DCam3DToScreen(1, &pos, &scr);
-            if (work->unk3 == 0 && scr.x < 95.0f) {
-                work->unk3 ^= 1;
-            } else if (work->unk3 == 1 && scr.x > 201.0f) {
-                work->unk3 ^= 1;
+            if (work->leftward == 0 && scr.x < 95.0f) {
+                work->leftward ^= 1;
+            } else if (work->leftward == 1 && scr.x > 201.0f) {
+                work->leftward ^= 1;
             }
         }
     }
-    if (work->unk3 != 0) {
+    if (work->leftward != 0) {
         obj->trans.x += 4.0f;
     } else {
         obj->trans.x -= 4.0f;
     }
 }
 
-extern s8 D_8010BE10_hyper_hydrants[];
+extern s8 hyperHydrants_FlameSpawnNo[];
 
-void func_8010A2D4_hyper_hydrants(omObjData *obj) {
-    HhPlayerWork *work;
+// Bring a flame back with the next size in the list.
+void hyperHydrants_FlameRespawn(omObjData *obj) {
+    HyperHydrantsFlame *work;
     s8 n;
     s8 kind;
 
     work = obj->data;
-    n = D_8010BE10_hyper_hydrants[work->player]++;
+    n = hyperHydrants_FlameSpawnNo[work->side]++;
     if (n >= 16) {
         n %= 16;
     }
-    kind = D_8010BE38_hyper_hydrants[D_8010C010_hyper_hydrants][n];
-    work->unk10 = 50.0f;
-    work->unk18 = 0;
-    work->unk1A = 0;
-    work->unk5 = 1;
-    work->unk6 = 2;
-    obj->trans.x = (&D_8010BFE0_hyper_hydrants)[work->player]->trans.x;
-    obj->trans.z = (&D_8010BFE0_hyper_hydrants)[work->player]->trans.z;
+    kind = hyperHydrants_FlameSizeTbl[hyperHydrants_FlameLayout][n];
+    work->radius = 50.0f;
+    work->hitFrames = 0;
+    work->soundF = 0;
+    work->growF = 1;
+    work->heading = FLAME_ENTERING;
+    obj->trans.x = (&hyperHydrants_BigFlames)[work->side]->trans.x;
+    obj->trans.z = (&hyperHydrants_BigFlames)[work->side]->trans.z;
     obj->trans.y = 0;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.1f;
     switch (kind) {
         case 0:
-            work->size = obj->scale.x / 2.0f;
-            work->unk1 = 1;
+            work->shadowScale = obj->scale.x / 2.0f;
+            work->size = 1;
             break;
         case 1:
-            work->size = obj->scale.x / 2.0f;
-            work->unk1 = 2;
+            work->shadowScale = obj->scale.x / 2.0f;
+            work->size = 2;
             break;
         default:
         case 2:
-            work->size = obj->scale.x / 2.0f;
-            work->unk1 = 3;
+            work->shadowScale = obj->scale.x / 2.0f;
+            work->size = 3;
             break;
     }
 }
 
 
-void func_8010A458_hyper_hydrants(omObjData *obj) {
-    HhPlayerWork *work = obj->data;
+// A flame that took enough water shrinks a size; at zero it scores.
+void hyperHydrants_FlameShrink(omObjData *obj) {
+    HyperHydrantsFlame *work = obj->data;
 
-    switch (work->unk1) {
+    switch (work->size) {
         case 3:
             if (obj->scale.x <= 1.25f) {
-                obj->scale.x = obj->scale.y = obj->scale.z = work->size = 1.25f;
-                work->unk4 = 0;
-                work->unk1--;
+                obj->scale.x = obj->scale.y = obj->scale.z = work->shadowScale = 1.25f;
+                work->shrinkF = 0;
+                work->size--;
             } else {
                 obj->scale.x -= 0.05f;
-                obj->scale.y = obj->scale.z = work->size = obj->scale.x;
+                obj->scale.y = obj->scale.z = work->shadowScale = obj->scale.x;
             }
             break;
         case 2:
             if (obj->scale.x <= 1.0f) {
-                obj->scale.x = obj->scale.y = obj->scale.z = work->size = 1.0f;
-                work->unk4 = 0;
-                work->unk1--;
+                obj->scale.x = obj->scale.y = obj->scale.z = work->shadowScale = 1.0f;
+                work->shrinkF = 0;
+                work->size--;
             } else {
                 obj->scale.x -= 0.05f;
-                obj->scale.y = obj->scale.z = work->size = obj->scale.x;
+                obj->scale.y = obj->scale.z = work->shadowScale = obj->scale.x;
             }
             break;
         case 1:
             if (obj->scale.x <= 0.0f) {
-                obj->trans.z = (&D_8010BFE0_hyper_hydrants)[work->player]->trans.z;
-                obj->scale.x = obj->scale.y = obj->scale.z = work->size = work->unk10 = 0.0f;
-                work->unk4 = 0;
-                work->unk1--;
-                if (work->player == 0) {
-                    D_8010BE24_hyper_hydrants++;
-                    func_8010BC80_hyper_hydrants(0x364, work->player, 1, D_8010BFAA_hyper_hydrants);
+                obj->trans.z = (&hyperHydrants_BigFlames)[work->side]->trans.z;
+                obj->scale.x = obj->scale.y = obj->scale.z = work->shadowScale = work->radius = 0.0f;
+                work->shrinkF = 0;
+                work->size--;
+                if (work->side == 0) {
+                    hyperHydrants_LeftScore++;
+                    hyperHydrants_SoundPlay(0x364, work->side, 1, hyperHydrants_LeftAimer);
                 } else {
-                    D_8010BE25_hyper_hydrants++;
-                    func_8010BC80_hyper_hydrants(0x364, work->player, 1, D_8010BFAB_hyper_hydrants);
+                    hyperHydrants_RightScore++;
+                    hyperHydrants_SoundPlay(0x364, work->side, 1, hyperHydrants_RightAimer);
                 }
-                if (work->player == 0) {
-                    omVibrate(D_8010BFA8_hyper_hydrants, 2, 3, 10);
-                    omVibrate(D_8010BFAA_hyper_hydrants, 2, 3, 10);
+                if (work->side == 0) {
+                    omVibrate(hyperHydrants_LeftPumper, 2, 3, 10);
+                    omVibrate(hyperHydrants_LeftAimer, 2, 3, 10);
                 } else {
-                    omVibrate(D_8010BFA9_hyper_hydrants, 2, 3, 10);
-                    omVibrate(D_8010BFAB_hyper_hydrants, 2, 3, 10);
+                    omVibrate(hyperHydrants_RightPumper, 2, 3, 10);
+                    omVibrate(hyperHydrants_RightAimer, 2, 3, 10);
                 }
             } else {
                 obj->scale.x -= 0.1f;
-                obj->scale.y = obj->scale.z = work->size = obj->scale.x;
+                obj->scale.y = obj->scale.z = work->shadowScale = obj->scale.x;
             }
             break;
     }
 }
 
-extern Vec *D_8010BFB0_hyper_hydrants[2][6];
-extern Vec D_8010C028_hyper_hydrants[2];
-extern s8 D_8010BF50_hyper_hydrants;
-void func_8010AB34_hyper_hydrants(omObjData *obj);
+extern Vec *hyperHydrants_HosePoints[2][6];
+extern Vec hyperHydrants_PumpOutlets[2];
+extern s8 hyperHydrants_HoseNo;
+void hyperHydrants_HoseUpdate(omObjData *obj);
 
-void func_8010A68C_hyper_hydrants(omObjData *obj) {
+// Create the hose between one team's pumper and aimer.
+void hyperHydrants_HoseInit(omObjData *obj) {
     omObjData *player;
-    HydrantSetupEnt *ent;
+    HyperHydrantsPlayer *ent;
     Vec **list;
     Vec *(*tbl)[6];
     Vec step;
@@ -1784,39 +1809,39 @@ void func_8010A68C_hyper_hydrants(omObjData *obj) {
     s32 i;
     s32 idx;
 
-    obj->func = func_8010AB34_hyper_hydrants;
+    obj->func = hyperHydrants_HoseUpdate;
     side = 1;
-    if (D_8010BF50_hyper_hydrants == 0) {
+    if (hyperHydrants_HoseNo == 0) {
         obj->work[0] = 0;
-        idx = D_8010BFA8_hyper_hydrants;
+        idx = hyperHydrants_LeftPumper;
         side = 0;
     } else {
         obj->work[0] = side;
-        idx = D_8010BFA9_hyper_hydrants;
+        idx = hyperHydrants_RightPumper;
     }
     player = D_800EC598_minigame[idx];
-    D_8010C028_hyper_hydrants[side].x = player->trans.x - 25.0f - 18.75f;
-    D_8010C028_hyper_hydrants[side].y = 37.5f;
-    if (*(u16 *)D_800A178C_main[GwPlayer[((HydrantSetupWork *)player->data)->player].chr] == 6) {
-        D_8010C028_hyper_hydrants[side].z = player->trans.z + 50.0f + 18.75f + 48.7f;
+    hyperHydrants_PumpOutlets[side].x = player->trans.x - 25.0f - 18.75f;
+    hyperHydrants_PumpOutlets[side].y = 37.5f;
+    if (*(u16 *)D_800A178C_main[GwPlayer[((HyperHydrantsPlayerObj *)player->data)->player].chr] == 6) {
+        hyperHydrants_PumpOutlets[side].z = player->trans.z + 50.0f + 18.75f + 48.7f;
     } else {
-        D_8010C028_hyper_hydrants[side].z = player->trans.z + 50.0f + 18.75f;
+        hyperHydrants_PumpOutlets[side].z = player->trans.z + 50.0f + 18.75f;
     }
     obj->scale.x = obj->scale.y = obj->scale.z = 1.6f;
     if (obj->work[0] == 0) {
-        idx = D_8010BFAA_hyper_hydrants;
+        idx = hyperHydrants_LeftAimer;
     } else {
-        idx = D_8010BFAB_hyper_hydrants;
+        idx = hyperHydrants_RightAimer;
     }
     player = D_800EC598_minigame[idx];
-    ent = ((HydrantSetupWork *)player->data)->unk158;
-    px = player->trans.x + ent->sin2 * 60.0f;
-    pz = player->trans.z + ent->cos2 * 60.0f;
-    step.x = ((D_8010C028_hyper_hydrants[side].x - px > 0.0f) ? D_8010C028_hyper_hydrants[side].x - px : 0.0f - (D_8010C028_hyper_hydrants[side].x - px)) / 5.0f;
+    ent = ((HyperHydrantsPlayerObj *)player->data)->hydrant;
+    px = player->trans.x + ent->hoseSin * 60.0f;
+    pz = player->trans.z + ent->hoseCos * 60.0f;
+    step.x = ((hyperHydrants_PumpOutlets[side].x - px > 0.0f) ? hyperHydrants_PumpOutlets[side].x - px : 0.0f - (hyperHydrants_PumpOutlets[side].x - px)) / 5.0f;
     step.y = -8.5f;
-    step.z = ((D_8010C028_hyper_hydrants[side].z - pz > 0.0f) ? D_8010C028_hyper_hydrants[side].z - pz : 0.0f - (D_8010C028_hyper_hydrants[side].z - pz)) / 5.0f;
+    step.z = ((hyperHydrants_PumpOutlets[side].z - pz > 0.0f) ? hyperHydrants_PumpOutlets[side].z - pz : 0.0f - (hyperHydrants_PumpOutlets[side].z - pz)) / 5.0f;
     for (i = 0; i < 6; i++) {
-        tbl = D_8010BFB0_hyper_hydrants;
+        tbl = hyperHydrants_HosePoints;
         list = tbl[side];
         obj->model[i] = ModelRead3(0x2F0008, 0x899);
         Hu3DModelScaleSet(obj->model[i], obj->scale.x, obj->scale.y, obj->scale.z);
@@ -1834,14 +1859,15 @@ void func_8010A68C_hyper_hydrants(omObjData *obj) {
             obj->trans.y = list[0]->y;
             obj->trans.z = list[0]->z;
         }
-        Hu3DModelPosSet(obj->model[i], D_8010BFB0_hyper_hydrants[side][i]->x, D_8010BFB0_hyper_hydrants[side][i]->y, D_8010BFB0_hyper_hydrants[side][i]->z);
+        Hu3DModelPosSet(obj->model[i], hyperHydrants_HosePoints[side][i]->x, hyperHydrants_HosePoints[side][i]->y, hyperHydrants_HosePoints[side][i]->z);
     }
-    D_8010BF50_hyper_hydrants++;
+    hyperHydrants_HoseNo++;
 }
 
-void func_8010AB34_hyper_hydrants(omObjData *obj) {
+// Keep the hose attached while the aimer turns.
+void hyperHydrants_HoseUpdate(omObjData *obj) {
     omObjData *player;
-    HydrantSetupEnt *ent;
+    HyperHydrantsPlayer *ent;
     Vec step;
     f32 px;
     f32 pz;
@@ -1856,28 +1882,28 @@ void func_8010AB34_hyper_hydrants(omObjData *obj) {
         case 2:
             side = 1;
             if (obj->work[0] == 0) {
-                idx = D_8010BFAA_hyper_hydrants;
+                idx = hyperHydrants_LeftAimer;
                 side = 0;
             } else {
-                idx = D_8010BFAB_hyper_hydrants;
+                idx = hyperHydrants_RightAimer;
             }
             player = D_800EC598_minigame[idx];
-            ent = ((HydrantSetupWork *)player->data)->unk158;
-            px = player->trans.x + ent->sin2 * 60.0f;
-            pz = player->trans.z + ent->cos2 * 60.0f;
-            step.x = ((D_8010C028_hyper_hydrants[side].x - px > 0.0f) ? D_8010C028_hyper_hydrants[side].x - px : 0.0f - (D_8010C028_hyper_hydrants[side].x - px)) / 5.0f;
+            ent = ((HyperHydrantsPlayerObj *)player->data)->hydrant;
+            px = player->trans.x + ent->hoseSin * 60.0f;
+            pz = player->trans.z + ent->hoseCos * 60.0f;
+            step.x = ((hyperHydrants_PumpOutlets[side].x - px > 0.0f) ? hyperHydrants_PumpOutlets[side].x - px : 0.0f - (hyperHydrants_PumpOutlets[side].x - px)) / 5.0f;
             step.y = -8.5f;
-            step.z = ((D_8010C028_hyper_hydrants[side].z - pz > 0.0f) ? D_8010C028_hyper_hydrants[side].z - pz : 0.0f - (D_8010C028_hyper_hydrants[side].z - pz)) / 5.0f;
+            step.z = ((hyperHydrants_PumpOutlets[side].z - pz > 0.0f) ? hyperHydrants_PumpOutlets[side].z - pz : 0.0f - (hyperHydrants_PumpOutlets[side].z - pz)) / 5.0f;
             for (i = 0; i < 6; i++) {
-                D_8010BFB0_hyper_hydrants[side][i]->x = px + i * step.x;
-                D_8010BFB0_hyper_hydrants[side][i]->y = i * step.y + 80.0f;
-                D_8010BFB0_hyper_hydrants[side][i]->z = pz + i * step.z;
+                hyperHydrants_HosePoints[side][i]->x = px + i * step.x;
+                hyperHydrants_HosePoints[side][i]->y = i * step.y + 80.0f;
+                hyperHydrants_HosePoints[side][i]->z = pz + i * step.z;
                 if (i == 0) {
-                    obj->trans.x = D_8010BFB0_hyper_hydrants[side][i]->x;
-                    obj->trans.y = D_8010BFB0_hyper_hydrants[side][i]->y;
-                    obj->trans.z = D_8010BFB0_hyper_hydrants[side][i]->z;
+                    obj->trans.x = hyperHydrants_HosePoints[side][i]->x;
+                    obj->trans.y = hyperHydrants_HosePoints[side][i]->y;
+                    obj->trans.z = hyperHydrants_HosePoints[side][i]->z;
                 }
-                Hu3DModelPosSet(obj->model[i], D_8010BFB0_hyper_hydrants[side][i]->x, D_8010BFB0_hyper_hydrants[side][i]->y, D_8010BFB0_hyper_hydrants[side][i]->z);
+                Hu3DModelPosSet(obj->model[i], hyperHydrants_HosePoints[side][i]->x, hyperHydrants_HosePoints[side][i]->y, hyperHydrants_HosePoints[side][i]->z);
             }
             break;
         case 3:
@@ -1890,29 +1916,30 @@ void func_8010AB34_hyper_hydrants(omObjData *obj) {
     }
 }
 
-typedef struct HhUiWork {
+typedef struct HyperHydrantsSpotlight {
     /* 0x00 */ char unk00[3];
     /* 0x03 */ s8 unk3;
     /* 0x04 */ s8 unk4;
     /* 0x05 */ char unk05[3];
     /* 0x08 */ f32 unk8;
     /* 0x0C */ char unk0C[0xA8];
-} HhUiWork;
-extern s16 D_8010BF52_hyper_hydrants;
-extern s16 D_8010BF54_hyper_hydrants;
-extern s16 D_8010BF56_hyper_hydrants;
-extern s16 D_8010BF58_hyper_hydrants;
-extern s16 D_8010BF88_hyper_hydrants;
-extern s16 D_8010BF8A_hyper_hydrants[2];
-extern s16 D_8010BF8E_hyper_hydrants;
-extern s16 D_8010BF90_hyper_hydrants;
-extern u8 *D_8010BF94_hyper_hydrants[2];
-void func_8010B2FC_hyper_hydrants(void);
+} HyperHydrantsSpotlight;
+extern s16 hyperHydrants_HalfFrameSpr;
+extern s16 hyperHydrants_MaskSpr;
+extern s16 hyperHydrants_ScreenFrameSpr;
+extern s16 hyperHydrants_ScreenFrameGrp;
+extern s16 hyperHydrants_HalfFrameGrp;
+extern s16 hyperHydrants_MaskGrps[2];
+extern s16 hyperHydrants_MaskWidth;
+extern s16 hyperHydrants_MaskHeight;
+extern u8 *hyperHydrants_MaskPixels[2];
+void hyperHydrants_SpotlightUpdate(void);
 void MgObjFlagSet(omObjData *, s32, f32);
 
-void func_8010AE08_hyper_hydrants(omObjData *obj) {
+// Make the screen frame and the dark mask with a hole over the big flames.
+void hyperHydrants_SpotlightCreate(omObjData *obj) {
     HuSprite *spr[2];
-    HhUiWork *work;
+    HyperHydrantsSpotlight *work;
     u8 *src;
     u8 *dst;
     f32 x;
@@ -1923,86 +1950,88 @@ void func_8010AE08_hyper_hydrants(omObjData *obj) {
     f32 scale;
     s32 i;
 
-    obj->func = (void (*)(omObjData *))func_8010B2FC_hyper_hydrants;
+    obj->func = (void (*)(omObjData *))hyperHydrants_SpotlightUpdate;
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
-    D_8010BF56_hyper_hydrants = espFileLoad(0x2F0009);
-    HuSprResSet(D_8010BF58_hyper_hydrants = HuSprGrpCreate(1, 0), 0, D_8010BF56_hyper_hydrants, 0);
-    HuSprPriSet(D_8010BF58_hyper_hydrants, 0, 0x10);
-    HuSprAttrReset(D_8010BF58_hyper_hydrants, 0, 0xFFFF);
-    HuSprAttrSet(D_8010BF58_hyper_hydrants, 0, 0x1000);
-    HuSprPosSet(D_8010BF58_hyper_hydrants, 0, 160, 120);
+    hyperHydrants_ScreenFrameSpr = espFileLoad(0x2F0009);
+    HuSprResSet(hyperHydrants_ScreenFrameGrp = HuSprGrpCreate(1, 0), 0, hyperHydrants_ScreenFrameSpr, 0);
+    HuSprPriSet(hyperHydrants_ScreenFrameGrp, 0, 0x10);
+    HuSprAttrReset(hyperHydrants_ScreenFrameGrp, 0, 0xFFFF);
+    HuSprAttrSet(hyperHydrants_ScreenFrameGrp, 0, 0x1000);
+    HuSprPosSet(hyperHydrants_ScreenFrameGrp, 0, 160, 120);
     for (i = 0; i < 2; i++) {
-        D_8010BF52_hyper_hydrants = espFileLoad(0x2F0000);
-        HuSprResSet(D_8010BF88_hyper_hydrants = HuSprGrpCreate(1, 0), 0, D_8010BF52_hyper_hydrants, 0);
-        HuSprAttrReset(D_8010BF88_hyper_hydrants, 0, 0xFFFF);
+        hyperHydrants_HalfFrameSpr = espFileLoad(0x2F0000);
+        HuSprResSet(hyperHydrants_HalfFrameGrp = HuSprGrpCreate(1, 0), 0, hyperHydrants_HalfFrameSpr, 0);
+        HuSprAttrReset(hyperHydrants_HalfFrameGrp, 0, 0xFFFF);
         if (i == 0) {
-            HuSprAttrSet(D_8010BF88_hyper_hydrants, 0, 0x5000);
-            HuSprPosSet(D_8010BF88_hyper_hydrants, 0, 80, 120);
+            HuSprAttrSet(hyperHydrants_HalfFrameGrp, 0, 0x5000);
+            HuSprPosSet(hyperHydrants_HalfFrameGrp, 0, 80, 120);
         } else {
-            HuSprAttrSet(D_8010BF88_hyper_hydrants, 0, 0x5001);
-            HuSprPosSet(D_8010BF88_hyper_hydrants, 0, 240, 120);
+            HuSprAttrSet(hyperHydrants_HalfFrameGrp, 0, 0x5001);
+            HuSprPosSet(hyperHydrants_HalfFrameGrp, 0, 240, 120);
         }
     }
-    obj->data = work = HuMemAllocTag(sizeof(HhUiWork), 0x7918);
-    memset(work, 0, sizeof(HhUiWork));
+    obj->data = work = HuMemAllocTag(sizeof(HyperHydrantsSpotlight), 0x7918);
+    memset(work, 0, sizeof(HyperHydrantsSpotlight));
     work->unk3 = 1;
     work->unk4 = 0;
     work->unk8 = 0.5f;
     MgObjFlagSet(obj, 2, 0.0f);
     for (i = 0; i < 2; i++) {
-        D_8010BF54_hyper_hydrants = espFileLoad(0x2F0001);
-        HuSprResSet(D_8010BF8A_hyper_hydrants[i] = HuSprGrpCreate(1, 0), 0, D_8010BF54_hyper_hydrants, 0);
-        HuSprPriSet(D_8010BF58_hyper_hydrants, 0, 0x20);
-        HuSprAttrReset(D_8010BF8A_hyper_hydrants[i], 0, 0xFFFF);
+        hyperHydrants_MaskSpr = espFileLoad(0x2F0001);
+        HuSprResSet(hyperHydrants_MaskGrps[i] = HuSprGrpCreate(1, 0), 0, hyperHydrants_MaskSpr, 0);
+        HuSprPriSet(hyperHydrants_ScreenFrameGrp, 0, 0x20);
+        HuSprAttrReset(hyperHydrants_MaskGrps[i], 0, 0xFFFF);
         if (i == 0) {
-            HuSprAttrSet(D_8010BF8A_hyper_hydrants[0], 0, 0x1000);
-            HuSprPosSet(D_8010BF8A_hyper_hydrants[0], 0, 80, 120);
+            HuSprAttrSet(hyperHydrants_MaskGrps[0], 0, 0x1000);
+            HuSprPosSet(hyperHydrants_MaskGrps[0], 0, 80, 120);
         } else {
-            HuSprAttrSet(D_8010BF8A_hyper_hydrants[i], 0, 0x1001);
-            HuSprPosSet(D_8010BF8A_hyper_hydrants[i], 0, 240, 120);
+            HuSprAttrSet(hyperHydrants_MaskGrps[i], 0, 0x1001);
+            HuSprPosSet(hyperHydrants_MaskGrps[i], 0, 240, 120);
         }
-        spr[i] = HuSprGet(D_8010BF8A_hyper_hydrants[i], 0);
-        D_8010BF94_hyper_hydrants[i] = spr[i]->unk_84->unk00->unk00;
+        spr[i] = HuSprGet(hyperHydrants_MaskGrps[i], 0);
+        hyperHydrants_MaskPixels[i] = spr[i]->unk_84->unk00->unk00;
     }
-    D_8010BF8E_hyper_hydrants = spr[0]->unk_84->unk14;
-    D_8010BF90_hyper_hydrants = spr[0]->unk_84->unk16;
-    D_8010BF9C_hyper_hydrants = 35;
+    hyperHydrants_MaskWidth = spr[0]->unk_84->unk14;
+    hyperHydrants_MaskHeight = spr[0]->unk_84->unk16;
+    hyperHydrants_MaskRadius = 35;
     scale = 35.0f / 255.0f;
-    src = D_8010BF94_hyper_hydrants[0];
-    dst = D_8010BF94_hyper_hydrants[1];
-    for (y = 0.0f; y < D_8010BF90_hyper_hydrants; y += 1.0f) {
-        for (x = 0.0f; x < D_8010BF8E_hyper_hydrants; x += 1.0f, src++, dst++) {
-            dx = x - D_8010BFA0_hyper_hydrants;
-            dy = y - D_8010BFA4_hyper_hydrants;
+    src = hyperHydrants_MaskPixels[0];
+    dst = hyperHydrants_MaskPixels[1];
+    for (y = 0.0f; y < hyperHydrants_MaskHeight; y += 1.0f) {
+        for (x = 0.0f; x < hyperHydrants_MaskWidth; x += 1.0f, src++, dst++) {
+            dx = x - hyperHydrants_MaskX;
+            dy = y - hyperHydrants_MaskY;
             dist = HuSqrtf(dx * dx + dy * dy);
-            if (dist > D_8010BF9C_hyper_hydrants) {
+            if (dist > hyperHydrants_MaskRadius) {
                 *src = *dst = 0xFF;
             } else {
                 *src = *dst = dist / scale;
             }
         }
     }
-    HuSprAlphaSet(D_8010BF8A_hyper_hydrants[0], 0, 0xF0);
-    HuSprAlphaSet(D_8010BF8A_hyper_hydrants[1], 0, 0xF0);
+    HuSprAlphaSet(hyperHydrants_MaskGrps[0], 0, 0xF0);
+    HuSprAlphaSet(hyperHydrants_MaskGrps[1], 0, 0xF0);
 }
 
-void func_8010B2FC_hyper_hydrants(void) {
+// Open the hole wider once the big flames have landed.
+void hyperHydrants_SpotlightUpdate(void) {
     if (MgFlowStateGet() == 0) {
-        if (D_8010BFE0_hyper_hydrants->trans.y > 0.0f) {
-            func_8010B38C_hyper_hydrants();
-        } else if (D_8010BF9C_hyper_hydrants < 240) {
-            D_8010BF9C_hyper_hydrants += 3;
-            func_8010B38C_hyper_hydrants();
+        if (hyperHydrants_BigFlames->trans.y > 0.0f) {
+            hyperHydrants_SpotlightDraw();
+        } else if (hyperHydrants_MaskRadius < 240) {
+            hyperHydrants_MaskRadius += 3;
+            hyperHydrants_SpotlightDraw();
         } else {
-            D_8010BF9C_hyper_hydrants = 240;
+            hyperHydrants_MaskRadius = 240;
         }
     }
 }
 
-extern s8 D_8010BE6A_hyper_hydrants;
+extern s8 hyperHydrants_MaskDrawnF;
 
-void func_8010B38C_hyper_hydrants(void) {
-    HhTankWork *work = D_8010BFE0_hyper_hydrants->data;
+// Redraw the mask's pixels for the current radius.
+void hyperHydrants_SpotlightDraw(void) {
+    HyperHydrantsBigFlame *work = hyperHydrants_BigFlames->data;
     f32 inner;
     f32 scale;
     s32 limit;
@@ -2015,32 +2044,32 @@ void func_8010B38C_hyper_hydrants(void) {
     f32 dy;
     u8 v;
 
-    if (work->unk3 == 2) {
-        D_8010BE6A_hyper_hydrants = 1;
+    if (work->state == 2) {
+        hyperHydrants_MaskDrawnF = 1;
     }
-    inner = D_8010BF9C_hyper_hydrants * 0.8f;
-    scale = (D_8010BF9C_hyper_hydrants * 0.2f) / 255.0f;
-    limit = D_8010BFA4_hyper_hydrants + D_8010BF9C_hyper_hydrants;
-    src = D_8010BF94_hyper_hydrants[0];
-    dst = D_8010BF94_hyper_hydrants[1];
-    for (y = 0; y < D_8010BF90_hyper_hydrants; y++) {
-        if (work->unk3 == 1) {
-            if (y > D_8010BF90_hyper_hydrants / 2) {
+    inner = hyperHydrants_MaskRadius * 0.8f;
+    scale = (hyperHydrants_MaskRadius * 0.2f) / 255.0f;
+    limit = hyperHydrants_MaskY + hyperHydrants_MaskRadius;
+    src = hyperHydrants_MaskPixels[0];
+    dst = hyperHydrants_MaskPixels[1];
+    for (y = 0; y < hyperHydrants_MaskHeight; y++) {
+        if (work->state == 1) {
+            if (y > hyperHydrants_MaskHeight / 2) {
                 break;
             }
         } else if (y > limit) {
             break;
         }
-        for (x = 0; x < D_8010BF8E_hyper_hydrants; x++, src++, dst++) {
-            if (D_8010BE6A_hyper_hydrants == 0 || *src != 0) {
-                dx = x - D_8010BFA0_hyper_hydrants;
-                dy = y - D_8010BFA4_hyper_hydrants;
+        for (x = 0; x < hyperHydrants_MaskWidth; x++, src++, dst++) {
+            if (hyperHydrants_MaskDrawnF == 0 || *src != 0) {
+                dx = x - hyperHydrants_MaskX;
+                dy = y - hyperHydrants_MaskY;
                 dist = HuSqrtf(dx * dx + dy * dy);
                 if (dist <= inner) {
                     if (*src != 0) {
                         *src = *dst = 0;
                     }
-                } else if (dist > D_8010BF9C_hyper_hydrants) {
+                } else if (dist > hyperHydrants_MaskRadius) {
                     if (~*src & 0xFF) {
                         *src = *dst = 0xFF;
                     }
@@ -2055,48 +2084,50 @@ void func_8010B38C_hyper_hydrants(void) {
     }
 }
 
-typedef struct HhSprPos {
+typedef struct HyperHydrantsSprPos {
     s16 x;
     s16 y;
-} HhSprPos;
-extern s16 D_8010C012_hyper_hydrants[2];
-extern s16 D_8010C016_hyper_hydrants[2];
-extern s16 D_8010C01A_hyper_hydrants[2][2];
-extern HhSprPos D_8010BE14_hyper_hydrants[2][2];
-void func_8010B8B0_hyper_hydrants(omObjData *);
+} HyperHydrantsSprPos;
+extern s16 hyperHydrants_CounterSprites[2];
+extern s16 hyperHydrants_CounterMarkSprites[2];
+extern s16 hyperHydrants_DigitSprites[2][2];
+extern HyperHydrantsSprPos hyperHydrants_DigitPos[2][2];
+void hyperHydrants_ScoreUpdate(omObjData *);
 
-void func_8010B658_hyper_hydrants(omObjData *obj) {
-    HhSprPos pos[2] = { { 0x23, 0x20 }, { 0xFC, 0x20 } };
+// Create each team's counter of flames put out.
+void hyperHydrants_ScoreCreate(omObjData *obj) {
+    HyperHydrantsSprPos pos[2] = { { 0x23, 0x20 }, { 0xFC, 0x20 } };
     s16 sprite;
     s16 i;
     s16 j;
 
     sprite = espFileLoad(0x2F000A);
     for (i = 0; i < 2; i++) {
-        D_8010C012_hyper_hydrants[i] = InitEspriteSlot(sprite, 0, 1);
-        espPosSet(D_8010C012_hyper_hydrants[i], pos[i].x, pos[i].y);
-        espDispOff(D_8010C012_hyper_hydrants[i]);
+        hyperHydrants_CounterSprites[i] = InitEspriteSlot(sprite, 0, 1);
+        espPosSet(hyperHydrants_CounterSprites[i], pos[i].x, pos[i].y);
+        espDispOff(hyperHydrants_CounterSprites[i]);
     }
     sprite = espFileLoad(0x21001B);
     for (i = 0; i < 2; i++) {
-        D_8010C016_hyper_hydrants[i] = InitEspriteSlot(sprite, 0, 1);
-        espPosSet(D_8010C016_hyper_hydrants[i], pos[i].x + 12, pos[i].y);
-        espDispOff(D_8010C016_hyper_hydrants[i]);
+        hyperHydrants_CounterMarkSprites[i] = InitEspriteSlot(sprite, 0, 1);
+        espPosSet(hyperHydrants_CounterMarkSprites[i], pos[i].x + 12, pos[i].y);
+        espDispOff(hyperHydrants_CounterMarkSprites[i]);
     }
     sprite = espFileLoad(0x31);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            D_8010C01A_hyper_hydrants[i][j] = InitEspriteSlot(sprite, 0, 1);
-            espPosSet(D_8010C01A_hyper_hydrants[i][j], D_8010BE14_hyper_hydrants[i][j].x, D_8010BE14_hyper_hydrants[i][j].y);
-            espDispOff(D_8010C01A_hyper_hydrants[i][j]);
+            hyperHydrants_DigitSprites[i][j] = InitEspriteSlot(sprite, 0, 1);
+            espPosSet(hyperHydrants_DigitSprites[i][j], hyperHydrants_DigitPos[i][j].x, hyperHydrants_DigitPos[i][j].y);
+            espDispOff(hyperHydrants_DigitSprites[i][j]);
         }
     }
-    obj->func = func_8010B8B0_hyper_hydrants;
+    obj->func = hyperHydrants_ScoreUpdate;
 }
 
 void espImageSet(u16, s16);
 
-void func_8010B8B0_hyper_hydrants(omObjData *obj) {
+// Show the two counters during play.
+void hyperHydrants_ScoreUpdate(omObjData *obj) {
     s32 state = MgFlowStateGet();
     s32 i;
     s32 j;
@@ -2104,50 +2135,51 @@ void func_8010B8B0_hyper_hydrants(omObjData *obj) {
     switch (state) {
         case 2:
         case 3:
-            if ((s8)D_8010BE24_hyper_hydrants < 10) {
-                espDispOn(D_8010C01A_hyper_hydrants[0][0]);
-                espImageSet(D_8010C01A_hyper_hydrants[0][0], (s8)((s8)D_8010BE24_hyper_hydrants % 10));
-                espPosSet(D_8010C01A_hyper_hydrants[0][0], D_8010BE14_hyper_hydrants[0][0].x, D_8010BE14_hyper_hydrants[0][0].y);
-                espDispOff(D_8010C01A_hyper_hydrants[0][1]);
+            if ((s8)hyperHydrants_LeftScore < 10) {
+                espDispOn(hyperHydrants_DigitSprites[0][0]);
+                espImageSet(hyperHydrants_DigitSprites[0][0], (s8)((s8)hyperHydrants_LeftScore % 10));
+                espPosSet(hyperHydrants_DigitSprites[0][0], hyperHydrants_DigitPos[0][0].x, hyperHydrants_DigitPos[0][0].y);
+                espDispOff(hyperHydrants_DigitSprites[0][1]);
             } else {
-                espDispOn(D_8010C01A_hyper_hydrants[0][0]);
-                espImageSet(D_8010C01A_hyper_hydrants[0][0], (s8)((s8)D_8010BE24_hyper_hydrants / 10));
-                espPosSet(D_8010C01A_hyper_hydrants[0][0], D_8010BE14_hyper_hydrants[0][0].x, D_8010BE14_hyper_hydrants[0][0].y);
-                espDispOn(D_8010C01A_hyper_hydrants[0][1]);
-                espImageSet(D_8010C01A_hyper_hydrants[0][1], (s8)((s8)D_8010BE24_hyper_hydrants % 10));
-                espPosSet(D_8010C01A_hyper_hydrants[0][1], D_8010BE14_hyper_hydrants[0][1].x, D_8010BE14_hyper_hydrants[0][1].y);
+                espDispOn(hyperHydrants_DigitSprites[0][0]);
+                espImageSet(hyperHydrants_DigitSprites[0][0], (s8)((s8)hyperHydrants_LeftScore / 10));
+                espPosSet(hyperHydrants_DigitSprites[0][0], hyperHydrants_DigitPos[0][0].x, hyperHydrants_DigitPos[0][0].y);
+                espDispOn(hyperHydrants_DigitSprites[0][1]);
+                espImageSet(hyperHydrants_DigitSprites[0][1], (s8)((s8)hyperHydrants_LeftScore % 10));
+                espPosSet(hyperHydrants_DigitSprites[0][1], hyperHydrants_DigitPos[0][1].x, hyperHydrants_DigitPos[0][1].y);
             }
-            if ((s8)D_8010BE25_hyper_hydrants < 10) {
-                espDispOn(D_8010C01A_hyper_hydrants[1][0]);
-                espImageSet(D_8010C01A_hyper_hydrants[1][0], (s8)((s8)D_8010BE25_hyper_hydrants % 10));
-                espPosSet(D_8010C01A_hyper_hydrants[1][0], D_8010BE14_hyper_hydrants[1][0].x, D_8010BE14_hyper_hydrants[1][0].y);
-                espDispOff(D_8010C01A_hyper_hydrants[1][1]);
+            if ((s8)hyperHydrants_RightScore < 10) {
+                espDispOn(hyperHydrants_DigitSprites[1][0]);
+                espImageSet(hyperHydrants_DigitSprites[1][0], (s8)((s8)hyperHydrants_RightScore % 10));
+                espPosSet(hyperHydrants_DigitSprites[1][0], hyperHydrants_DigitPos[1][0].x, hyperHydrants_DigitPos[1][0].y);
+                espDispOff(hyperHydrants_DigitSprites[1][1]);
             } else {
-                espDispOn(D_8010C01A_hyper_hydrants[1][0]);
-                espImageSet(D_8010C01A_hyper_hydrants[1][0], (s8)((s8)D_8010BE25_hyper_hydrants / 10));
-                espPosSet(D_8010C01A_hyper_hydrants[1][0], D_8010BE14_hyper_hydrants[1][0].x, D_8010BE14_hyper_hydrants[1][0].y);
-                espDispOn(D_8010C01A_hyper_hydrants[1][1]);
-                espImageSet(D_8010C01A_hyper_hydrants[1][1], (s8)((s8)D_8010BE25_hyper_hydrants % 10));
-                espPosSet(D_8010C01A_hyper_hydrants[1][1], D_8010BE14_hyper_hydrants[1][1].x, D_8010BE14_hyper_hydrants[1][1].y);
+                espDispOn(hyperHydrants_DigitSprites[1][0]);
+                espImageSet(hyperHydrants_DigitSprites[1][0], (s8)((s8)hyperHydrants_RightScore / 10));
+                espPosSet(hyperHydrants_DigitSprites[1][0], hyperHydrants_DigitPos[1][0].x, hyperHydrants_DigitPos[1][0].y);
+                espDispOn(hyperHydrants_DigitSprites[1][1]);
+                espImageSet(hyperHydrants_DigitSprites[1][1], (s8)((s8)hyperHydrants_RightScore % 10));
+                espPosSet(hyperHydrants_DigitSprites[1][1], hyperHydrants_DigitPos[1][1].x, hyperHydrants_DigitPos[1][1].y);
             }
             for (i = 0; i < 2; i++) {
-                espDispOn(D_8010C012_hyper_hydrants[i]);
-                espDispOn(D_8010C016_hyper_hydrants[i]);
+                espDispOn(hyperHydrants_CounterSprites[i]);
+                espDispOn(hyperHydrants_CounterMarkSprites[i]);
             }
             break;
         default:
             for (i = 0; i < 2; i++) {
-                espDispOff(D_8010C012_hyper_hydrants[i]);
-                espDispOff(D_8010C016_hyper_hydrants[i]);
+                espDispOff(hyperHydrants_CounterSprites[i]);
+                espDispOff(hyperHydrants_CounterMarkSprites[i]);
                 for (j = 0; j < 2; j++) {
-                    espDispOff(D_8010C01A_hyper_hydrants[i][j]);
+                    espDispOff(hyperHydrants_DigitSprites[i][j]);
                 }
             }
             break;
     }
 }
 
-s16 func_8010BC80_hyper_hydrants(s16 fx, s16 right, s8 positional, s16 player) {
+// Play a sound on the left or right side.
+s16 hyperHydrants_SoundPlay(s16 fx, s16 right, s8 positional, s16 player) {
     s16 id;
 
     if (positional) {
@@ -2163,7 +2195,8 @@ s16 func_8010BC80_hyper_hydrants(s16 fx, s16 right, s8 positional, s16 player) {
     return id;
 }
 
-void func_8010BD14_hyper_hydrants(Vec *out, Vec *from, Vec *to) {
+// Unit vector from one point to another.
+void hyperHydrants_VecDirGet(Vec *out, Vec *from, Vec *to) {
     f32 len;
     float new_var;
     if (from) {

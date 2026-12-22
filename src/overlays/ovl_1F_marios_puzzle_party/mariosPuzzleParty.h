@@ -8,8 +8,8 @@
 //
 // A falling block puzzle. Each player has a well four columns wide. A piece is two blocks, one
 // above the other; A swaps them. Touching blocks of the same colour break, which can start a
-// chain. A chain of two or more sends blocks onto the other wells. After every 10 hard blocks
-// broken the next piece is a Thwomp, two columns wide, which flattens the blocks under it.
+// chain. A chain of two or more sends blocks onto the other wells. After every 10 coloured
+// blocks broken the next piece is a Thwomp, two columns wide, which flattens the blocks under it.
 // A player is out when the pile reaches the top. In the four player game the first to reach the
 // target score (100), or the last one left, wins and gets 10 coins (bonusCoin). With
 // mariosPuzzleParty_Mode 2 one player plays for 90 seconds for a record score; with mode 1 the
@@ -81,7 +81,7 @@ typedef struct MariosPuzzlePartyFallArgs {
 typedef struct MariosPuzzlePartySquashArgs {
     s32 board;
     s32 column;
-    s32 y;
+    s32 thwompGroup;
     s32 x;
     s32 piece;
     s32 state;

@@ -11,7 +11,7 @@
 //
 // Names and comments come from reading the code. The original names are not known.
 
-// thwomp_pull_State
+// thwompPull_State
 enum {
     THWOMP_INTRO = 0,    // The Thwomps drop in.
     THWOMP_START = 1,    // Start message.
@@ -23,13 +23,13 @@ enum {
     THWOMP_EXIT = 7
 };
 
-// thwomp_pull_WinSide
+// thwompPull_WinSide
 #define SIDE_SOLO 0
 #define SIDE_TEAM 1
 #define SIDE_DRAW 4
 #define SIDE_NONE 5 // Nobody has reached the goal yet.
 
-// thwomp_pull_BallState: the snowball of a lane.
+// thwompPull_BallState: the snowball of a lane.
 enum {
     BALL_NONE = 0,
     BALL_HELD = 1,  // The snowman is winding up.

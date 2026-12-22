@@ -250,7 +250,7 @@ extern s32 mariosPuzzleParty_Garbage[];
 extern s32 mariosPuzzleParty_Mode;
 extern s32 mariosPuzzleParty_TargetScore;
 extern s32 mariosPuzzleParty_Stopped[];
-extern s32 mariosPuzzleParty_HardBlocksBroken[];
+extern s32 mariosPuzzleParty_BlocksBroken[];
 extern s32 mariosPuzzleParty_Unused[];
 extern s32 mariosPuzzleParty_BoardOffsetY[];
 extern s32 mariosPuzzleParty_SlideOffset[];
@@ -401,7 +401,7 @@ void mariosPuzzleParty_GameInit(void) {
         mariosPuzzleParty_Garbage[i] = 0;
         mariosPuzzleParty_Out[i] = 0;
         mariosPuzzleParty_Stopped[i] = 0;
-        mariosPuzzleParty_HardBlocksBroken[i] = 0;
+        mariosPuzzleParty_BlocksBroken[i] = 0;
         mariosPuzzleParty_Unused[i] = mariosPuzzleParty_BoardOffsetY[i] = 0;
         mariosPuzzleParty_PieceOrderIndex[i] = 0;
         mariosPuzzleParty_SlideOffset[i] = 0;
@@ -650,7 +650,7 @@ void mariosPuzzleParty_BlockRemove(s32 board, s32 row, s32 col) {
     MariosPuzzlePartyCell *cell = &mariosPuzzleParty_Cell[board][row][col];
 
     if (cell->color != 6) {
-        mariosPuzzleParty_HardBlocksBroken[board]++;
+        mariosPuzzleParty_BlocksBroken[board]++;
     }
     mariosPuzzleParty_BreakEffectSpawn(board, row, col);
     if (cell->state == 2) {
@@ -1226,7 +1226,7 @@ void mariosPuzzleParty_ColumnSquash(void) {
                 i++;
             }
             ((MariosPuzzlePartyPiece *)args->piece)->y = cell->y - 2.0f * (scale * 7.0f) - (i - (col + 2)) * 7 - 7.0f;
-            HuSprPosSet(args->y, 0, args->x, ((MariosPuzzlePartyPiece *)args->piece)->y + mariosPuzzleParty_BoardOffsetY[args->board]);
+            HuSprPosSet(args->thwompGroup, 0, args->x, ((MariosPuzzlePartyPiece *)args->piece)->y + mariosPuzzleParty_BoardOffsetY[args->board]);
             HuPrcVSleep();
         }
         cell = &mariosPuzzleParty_Cell[args->board][args->column][col];
@@ -1255,7 +1255,7 @@ void mariosPuzzleParty_ColumnSquash(void) {
 }
 
 // Flatten the columns under a landed Thwomp.
-s32 mariosPuzzleParty_ThwompSquash(s32 board, s32 x, s32 y, s32 arg3, s32 arg4) {
+s32 mariosPuzzleParty_ThwompSquash(s32 board, s32 x, s32 thwompGroup, s32 piece, s32 useChain) {
     s32 counts[2];
     s32 tops[2];
     s32 row;
@@ -1288,10 +1288,10 @@ s32 mariosPuzzleParty_ThwompSquash(s32 board, s32 x, s32 y, s32 arg3, s32 arg4) 
             HuPrcChildLink(HuPrcCurrentGet(), process);
             args = process->user_data = HuMemAlloc(sizeof(MariosPuzzlePartySquashArgs));
             args->board = board;
-            args->y = y;
+            args->thwompGroup = thwompGroup;
             args->column = row;
             args->x = x;
-            args->piece = arg3;
+            args->piece = piece;
         }
         if (tops[0] <= tops[1]) {
             HuAudFXPlayPlayerChecked(0x3FB, board);
@@ -1299,15 +1299,15 @@ s32 mariosPuzzleParty_ThwompSquash(s32 board, s32 x, s32 y, s32 arg3, s32 arg4) 
             HuPrcChildLink(HuPrcCurrentGet(), process);
             args = process->user_data = HuMemAlloc(sizeof(MariosPuzzlePartySquashArgs));
             args->board = board;
-            args->y = y;
+            args->thwompGroup = thwompGroup;
             args->column = row + 1;
             args->x = x;
-            args->piece = arg3;
+            args->piece = piece;
         }
         HuPrcChildWait();
     }
     score = mariosPuzzleParty_TurnScore[board];
-    mariosPuzzleParty_MatchResolve(board, arg4);
+    mariosPuzzleParty_MatchResolve(board, useChain);
     return score < mariosPuzzleParty_TurnScore[board];
 }
 
@@ -1400,7 +1400,7 @@ void mariosPuzzleParty_NextPieceEnter(void) {
     s32 board = piece->board;
     s32 moving;
 
-    if (mariosPuzzleParty_HardBlocksBroken[board] < 10) {
+    if (mariosPuzzleParty_BlocksBroken[board] < 10) {
         piece->colorA = mariosPuzzleParty_PieceOrder[mariosPuzzleParty_PieceOrderIndex[board]].colorA;
         piece->colorB = mariosPuzzleParty_PieceOrder[mariosPuzzleParty_PieceOrderIndex[board]].colorB;
         mariosPuzzleParty_PieceOrderIndex[board]++;
@@ -1863,7 +1863,7 @@ void mariosPuzzleParty_BoardMain(void) {
         } else {
             s32 top;
 
-            mariosPuzzleParty_HardBlocksBroken[board] = 0;
+            mariosPuzzleParty_BlocksBroken[board] = 0;
             for (m = 0; m < 4; m++) {
                 cell = &mariosPuzzleParty_Cell[board][2][m + 17];
                 if (cell->state == 0) {

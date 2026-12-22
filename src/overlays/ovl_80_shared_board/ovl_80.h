@@ -80,9 +80,9 @@
 // void MBCameraZoomSet(f32);
 // void MBStatusShowAll(void);
 // void MBDiceBlockDispOn(s32);
-// void func_800EA348_shared_board(void);
-// void func_800EA358_shared_board(void);
-// void func_800EA6B0_shared_board(s16 arg0);
+// void MBMasuSprDispOn(void);
+// void MBMasuSprDispOff(void);
+// void MBMasuBmpChange(s16 arg0);
 // s32 func_800FB624_shared_board(GW_PLAYER *);
 // void func_800FC3D0_shared_board(void);
 // void func_800FC4E0_shared_board(void);
@@ -96,10 +96,10 @@
 // void func_800FF7C4_shared_board(s32 arg0, s16 arg1, s16 arg2);
 // void MBExit(void);
 // void func_800E6FBC_shared_board(void);
-// void func_800E7254_shared_board(void);
-// void func_800E728C_shared_board(void);
+// void MBBackDecodeStart(void);
+// void MBBackDecodeStop(void);
 // void func_800E9730_shared_board(f32);
-// f32 func_800E973C_shared_board(void);
+// f32 MBCameraScrollDivGet(void);
 // void MBCameraSpeedSet(f32);
 // f32 MBCameraSpeedGet(void);
 // void func_800DE874_shared_board(s32);
@@ -109,8 +109,8 @@
 // void func_800DE8D8_shared_board(s32);
 // void MBItemSelExec(s32, s32);
 // void MBItemViewExec(s32);
-// void func_800EA348_shared_board(void);               /* extern */
-// void func_800EA358_shared_board(void);               /* extern */
+// void MBMasuSprDispOn(void);               /* extern */
+// void MBMasuSprDispOff(void);               /* extern */
 // void func_800F884C_shared_board(void);              /* extern */
 // UnkBoard2 *MBArrowCreate(s32 arg0);
 // void MBModelAttrSetDispOff(Object*);
@@ -133,10 +133,10 @@
 // void MBCoinChangeKillAll(void);
 // void MBTelopClose(void); 
 // void MBKSuitClose(void); 
-// void func_800E66D4_shared_board(void);
+// void MBBackStateInit(void);
 // void MBBackClose(void); 
 // void MBBackKill(void); 
-// void func_800EA284_shared_board(void);
+// void MBBoardSprKillAll(void);
 // void func_800EA694_shared_board(void);
 // void func_800EB09C_shared_board(void);
 // void func_800F27C4_shared_board(void);
@@ -220,7 +220,7 @@
 // void MBVecForwardSet(Vec*);
 // Process* func_800ED128_shared_board(Vec*, Vec*, Vec*, s32);
 // void MBCoinTakeCreate(s32, s32);
-// void func_800E6CF8_shared_board(u8* input, u8* output, s32 compressedSize);
+// void sMBBackLzDecode(u8* input, u8* output, s32 compressedSize);
 // s32 BoardGetTurnTier(s32);
 // void func_800F5E24_shared_board(s32);
 // void func_800D95C4_shared_board(f32);
@@ -249,7 +249,7 @@
 // void MBTelopInit(void);
 // Object* MBKSuitCreate(void);
 // void MBKSuitInit(void);
-// void func_800E9EF4_shared_board(void);
+// void MBBoardSprInit(void);
 // void MBDlgWinFlagInit(void);
 // void MBPlayerModelDefaultCreate(s16);
 // void func_800F26E8_shared_board(void);
@@ -382,8 +382,8 @@
 // extern s32 mbItemMasuGiveTbl[3];
 // extern s32 D_80105634_shared_board;
 // extern s32 D_80105638_shared_board;
-// extern LinkData* D_80105218_shared_board;
-// extern SpaceData* D_80105214_shared_board;
+// extern LinkData* mbMasuLinkData;
+// extern SpaceData* mbMasuData;
 // extern u8 D_80105268_shared_board[];
 // extern s32 D_801055F8_shared_board;
 // extern s32 mbItemMasuKoopaTbl[]; //randomly generated items
@@ -423,7 +423,7 @@
 // extern s32 D_80101F30_shared_board[3];
 // extern s32 D_80101944_shared_board[]; //mainFS ids for character images
 // extern s32 D_801019D0_shared_board[];
-// extern SpaceData* D_80105214_shared_board;
+// extern SpaceData* mbMasuData;
 // void MBVecRotateY(Vec *arg0, f32 arg1);
 // typedef struct Vec2s {
 //     s16 x;

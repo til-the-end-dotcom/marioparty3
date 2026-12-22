@@ -491,7 +491,7 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
     s32 i;
     GW_SYSTEM *system;
 
-    func_800E9EF4_shared_board();
+    MBBoardSprInit();
     func_800E6630_shared_board((u32)hvq_data_ROM_START);
 
     if (arg0 >= 0) {
@@ -572,8 +572,8 @@ void MBExit(void) {
     func_800EA694_shared_board();
     MBBackKill();
     MBBackClose();
-    func_800E66D4_shared_board();
-    func_800EA284_shared_board();
+    MBBackStateInit();
+    MBBoardSprKillAll();
     if (D_80101B64_shared_board != NULL) {
         D_80101B64_shared_board();
     }
@@ -3589,11 +3589,11 @@ void func_800FF840_shared_board(Vec *arg0) {
     f32 temp_f20;
     f32 temp_f22;
 
-    func_800E728C_shared_board();
-    func_800E7254_shared_board();
+    MBBackDecodeStop();
+    MBBackDecodeStart();
     temp_f22 = MBCameraSpeedGet();
     MBCameraSpeedSet(-1.0f);
-    temp_f20 = func_800E973C_shared_board();
+    temp_f20 = MBCameraScrollDivGet();
     func_800E9730_shared_board(1.0f);
     func_800E6FBC_shared_board();
 

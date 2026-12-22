@@ -313,10 +313,10 @@ static void sMBMapScrollProc(void) {
     WipeCreateOut(0, 4);
     HuPrcSleep(4);
     if ((func_800F8858_shared_board()) == 0) {
-        func_800E728C_shared_board();
-        func_800E7254_shared_board();
+        MBBackDecodeStop();
+        MBBackDecodeStart();
         MBCameraSpeedSet(-1.0f);
-        temp_f20 = func_800E973C_shared_board();
+        temp_f20 = MBCameraScrollDivGet();
         func_800E9730_shared_board(1.0f);
         func_800E6FBC_shared_board();
         MBCameraZoomSet(D_801056E8_shared_board);

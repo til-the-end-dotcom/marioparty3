@@ -291,7 +291,7 @@ static void MBMapFullMain(void) {
     MBCameraPos2DGet(&sp10);
     WipeCreateOut(0, 8);
     HuPrcSleep(8);
-    func_800EA358_shared_board();
+    MBMasuSprDispOff();
     MBStatusHideAll();
     MBDiceBlockDispOff(userData);
     HuPrcVSleep();
@@ -299,7 +299,7 @@ static void MBMapFullMain(void) {
     D_80105706_shared_board &= ~1;
     func_800DBEC0_shared_board(GwSystem.current_player_index);
     MBDiceBlockDispOff(GwSystem.current_player_index);
-    func_800EA6B0_shared_board(1);
+    MBMasuBmpChange(1);
     MBBackKill();
     MBBackLoad(mbMapFullBackNo);
     iconGrp = func_800F2C48_shared_board(0x20, 0);
@@ -415,10 +415,10 @@ static void MBMapFullMain(void) {
     func_800F2CA4_shared_board(iconGrp);
     MBMapFullLineKill();
     MBMapFullStarGlowKill();
-    func_800EA348_shared_board();
+    MBMasuSprDispOn();
     MBDiceBlockDispOn(userData);
     MBStatusShowAll();
-    func_800EA6B0_shared_board(0);
+    MBMasuBmpChange(0);
     func_8004A9DC_main(0x7F);
     WipeCreateIn(0, 8);
     HuPrcSleep(8);

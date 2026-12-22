@@ -435,3 +435,16 @@ func_800EE700_shared_board	MBMotionEndShiftInit	src/overlays/ovl_80_shared_board
 func_800EE740_shared_board	MBMotionEndShiftClose	src/overlays/ovl_80_shared_board/101840.c, used outside its folder	likely
 func_800EE884_shared_board	MBMotionEndShiftSet	src/overlays/ovl_80_shared_board/101840.c, used outside its folder	likely
 func_800EE94C_shared_board	MBMotionShiftSetQuick	src/overlays/ovl_80_shared_board/101840.c, used outside its folder	guess
+func_800E6630_shared_board	MBBackDataInit	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800E6FBC_shared_board	MBBackDecodeFast	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	guess
+func_800E6FCC_shared_board	MBBackDecodeSlow	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	guess
+func_800E92D4_shared_board	MBCameraProcKill	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800E9344_shared_board	MBCameraNearFarSet	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800E9730_shared_board	MBCameraScrollDivSet	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	guess
+func_800E9AF0_shared_board	MBCameraPosWarp	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800EA60C_shared_board	MBMasuInit	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800EA694_shared_board	MBMasuClose	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	guess
+func_800EB09C_shared_board	MBMasuKill	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800EB24C_shared_board	MBMasuLinkFind	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely
+func_800EB97C_shared_board	MBMasuPopStart	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	guess
+func_800EBDAC_shared_board	MBMasuTypeListCreate	src/overlays/ovl_80_shared_board/FA250.c, used outside its folder	likely

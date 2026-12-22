@@ -1695,7 +1695,7 @@ void MBPauseCreate(s32 arg0) {
     s32 var_v0;
     s32 i;
 
-    func_800EA358_shared_board();
+    MBMasuSprDispOff();
     D_800CB99C_main = 1;
     func_80049FB8_main();
     temp_s2 = _CheckFlag(0x20) != 0;
@@ -1755,5 +1755,5 @@ void MBPauseCreate(s32 arg0) {
     }
     func_8004A0E0_main();
     D_800CB99C_main = 0;
-    func_800EA348_shared_board();
+    MBMasuSprDispOn();
 }

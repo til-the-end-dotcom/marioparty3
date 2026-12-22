@@ -7,6 +7,10 @@
 #include "EC3B0.h"
 #include "101840.h"
 
+// // The board's pre-rendered background (HVQ-compressed tiles decoded on their own threads),
+// // the board camera, sprites placed at board positions, and the board spaces themselves.
+// // Spaces are grouped into chains ("links"); a position is a chain number and an index in it.
+
 #define BG_TEXEL(entry, off) (*(u16 *)((u8 *)(entry)->pixels + (off)))
 #define BG_TEX_SIZE (64 * 48 * 2)
 
@@ -49,7 +53,7 @@ extern OverlayBgEntry *D_801030A8_shared_board[6][6];
 extern OverlayBgEntry D_80102DD8_shared_board[36];
 extern OverlayBgEntry D_80103140_shared_board[];
 extern OSMesgQueue D_80103468_shared_board;
-extern u16 D_80105212_shared_board;
+extern u16 mbMasuLinkNum;
 extern u8 D_8010124C_shared_board;
 extern s32 D_801012C8_shared_board[];
 extern s32 D_80101318_shared_board[];
@@ -59,7 +63,7 @@ extern s32 D_80102DB4_shared_board;
 extern u32* D_80101244_shared_board;
 extern f32 D_8010341C_shared_board;
 extern Vec2f D_801049F0_shared_board;
-extern f32 D_80101250_shared_board;
+extern f32 mbCameraZoom;
 extern f32 D_801049F8_shared_board[];
 extern void* D_80103480_shared_board;
 extern OSThread D_80103510_shared_board;
@@ -123,15 +127,15 @@ extern f32 D_80105290_shared_board[];
 extern s16 MTXBufNum;
 extern Mtx* MTXBuf;
 extern u16 gTotalSpaces;
-extern SpaceData* D_80105214_shared_board;
-extern LinkData* D_80105218_shared_board;
+extern SpaceData* mbMasuData;
+extern LinkData* mbMasuLinkData;
 extern u8 D_80105268_shared_board[];
 
-static void func_800E86CC_shared_board(Gfx** arg0, s32 arg1, u8 arg2);
-static s32 func_800E7330_shared_board(u16 arg0);
-static void func_800E90BC_shared_board(void);
-static void func_800E9328_shared_board(void);
-static void func_800E9358_shared_board(void);
+static void sMBBackDraw(Gfx** arg0, s32 arg1, u8 arg2);
+static s32 sMBBackTileSizeGet(u16 arg0);
+static void sMBBackScaleInit(void);
+static void sMBCameraProcKill(void);
+static void sMBCameraProc(void);
 
 void func_800E6630_shared_board(u32 arg0) {
     HuArchive* temp_v0;
@@ -151,7 +155,7 @@ void func_800E6630_shared_board(u32 arg0) {
     D_80101248_shared_board = NULL;
 }
 
-void func_800E66D4_shared_board(void) {
+void MBBackStateInit(void) {
     D_80101248_shared_board = NULL;
 }
 
@@ -163,6 +167,7 @@ void MBBackClose(void) {
     }
 }
 
+// // Load a background's header and set up its tile tables.
 void MBBackCreate(s32 arg0, s32 arg1) {
     UnkModelStruct* temp_v0_3;
     s32 temp_s2;
@@ -193,18 +198,18 @@ void MBBackCreate(s32 arg0, s32 arg1) {
     D_80101248_shared_board->unk24 *= 5.0f;
     D_80101248_shared_board->unk28 *= 5.0f;
     D_80101248_shared_board->unk2C *= 5.0f;
-    D_80103138_shared_board = HuMemMemoryAllocTemp(func_800E7330_shared_board(0));
-    dmaRead(D_80102DB8_shared_board + D_80101244_shared_board[1], (u8 *)D_80103138_shared_board, func_800E7330_shared_board(0));
+    D_80103138_shared_board = HuMemMemoryAllocTemp(sMBBackTileSizeGet(0));
+    dmaRead(D_80102DB8_shared_board + D_80101244_shared_board[1], (u8 *)D_80103138_shared_board, sMBBackTileSizeGet(0));
     D_80102DC4_shared_board = 0;
     D_80102DC2_shared_board = 0;
     D_80102DC6_shared_board = D_80101248_shared_board->unk0 * D_80101248_shared_board->unk8 / 2;
     D_80102DC8_shared_board = D_80101248_shared_board->unk4 * D_80101248_shared_board->unkC / 2;
     D_80102DC0_shared_board = 1;
-    func_8001F95C_main(0, func_800E86CC_shared_board);
-    func_800E7254_shared_board();
+    func_8001F95C_main(0, sMBBackDraw);
+    MBBackDecodeStart();
     func_800E6FBC_shared_board();
     if (arg1 != 0) {
-        func_800E90BC_shared_board();
+        sMBBackScaleInit();
     }
     func_800E9730_shared_board(1.0f);
     MBBackTPLvlSet(0xFF);
@@ -225,8 +230,8 @@ void MBBackKill(void) {
         HuMemMemoryFreeTemp(D_80101248_shared_board);
         HuMemMemoryFreeTemp(D_80103138_shared_board);
         func_8001F95C_main(0, 0);
-        func_800E728C_shared_board();
-        func_800E9328_shared_board();
+        MBBackDecodeStop();
+        sMBCameraProcKill();
     }
 }
 
@@ -244,6 +249,7 @@ static f32 MBBackMaxYGet(void) {
     return ((D_80102DC8_shared_board - 120.0f) / D_8010341C_shared_board) + 120.0f;
 }
 
+// // Keep a view position inside the picture. Returns which edges it hit.
 static u16 MBBackPosClamp(Vec2f* arg0, f32 arg1) {
     s32 var_v1;
 
@@ -252,16 +258,16 @@ static u16 MBBackPosClamp(Vec2f* arg0, f32 arg1) {
         arg0->x = ((-D_80102DC6_shared_board + 160.0f) / arg1) + 160.0f;
         var_v1 = 1;
     }
-    if (((D_80102DC6_shared_board - 160.0f) / arg1) + 160.0f + ((320.0f / arg1) - (320.0f / (arg1 * D_80101250_shared_board))) <= arg0->x) {
-        arg0->x = ((D_80102DC6_shared_board - 160.0f) / arg1) + 160.0f + ((320.0f / arg1) - (320.0f / (arg1 * D_80101250_shared_board)));
+    if (((D_80102DC6_shared_board - 160.0f) / arg1) + 160.0f + ((320.0f / arg1) - (320.0f / (arg1 * mbCameraZoom))) <= arg0->x) {
+        arg0->x = ((D_80102DC6_shared_board - 160.0f) / arg1) + 160.0f + ((320.0f / arg1) - (320.0f / (arg1 * mbCameraZoom)));
         var_v1 |= 2;
     }
     if (arg0->y <= ((-D_80102DC8_shared_board + 120.0f) / arg1) + 120.0f) {
         arg0->y = ((-D_80102DC8_shared_board + 120.0f) / arg1) + 120.0f;
         var_v1 |= 4;
     }
-    if (((D_80102DC8_shared_board - 120.0f) / arg1) + 120.0f + ((240.0f / arg1) - (240.0f / (arg1 * D_80101250_shared_board))) <= arg0->y) {
-        arg0->y = ((D_80102DC8_shared_board - 120.0f) / arg1) + 120.0f + ((240.0f / arg1) - (240.0f / (arg1 * D_80101250_shared_board)));
+    if (((D_80102DC8_shared_board - 120.0f) / arg1) + 120.0f + ((240.0f / arg1) - (240.0f / (arg1 * mbCameraZoom))) <= arg0->y) {
+        arg0->y = ((D_80102DC8_shared_board - 120.0f) / arg1) + 120.0f + ((240.0f / arg1) - (240.0f / (arg1 * mbCameraZoom)));
         var_v1 |= 8;
     }
     return var_v1;
@@ -275,7 +281,8 @@ void MBBackDispSet(u16 arg0) {
     }
 }
 
-static void func_800E6C80_shared_board(void) {
+// // Thread: copy compressed tiles from ROM and pass them to the decoder.
+static void sMBBackDmaThread(void) {
     OverlayBgEntry* sp10;
 
     while (1) {
@@ -299,7 +306,7 @@ static void func_800E6C80_shared_board(void) {
         (buffer) += (*src++);         \
     } while (0)
 
-static void func_800E6CF8_shared_board(u8 *input, u8 *output, s32 compressedSize) {
+static void sMBBackLzDecode(u8 *input, u8 *output, s32 compressedSize) {
     u8 *src = input + 4;       // Skip metadata
     s32 flagLen = 0;           // Remaining bits in the bit buffer
     s32 flag = 0;              // Buffer holding bits for control decisions
@@ -360,7 +367,8 @@ static void func_800E6CF8_shared_board(u8 *input, u8 *output, s32 compressedSize
 }
 
 // Decode a board image tile into RGBA5551 pixels.
-static void func_800E6DEC_shared_board(void) {
+// // Thread: decompress HVQ tiles into pixels.
+static void sMBBackDecodeThread(void) {
     OverlayBgEntry *sp10;
     HvqHeader *temp_a0;
 
@@ -375,7 +383,7 @@ static void func_800E6DEC_shared_board(void) {
                 hvqMpsDecode1(&temp_a0->data.image, sp10->pixels, 0x40, D_80102DCC_shared_board);
             } else {
                 // 0x1800 size for decoded tile
-                func_800E6CF8_shared_board(D_80102DD0_shared_board->data.slide, (u8 *)sp10->pixels, 0x1800);
+                sMBBackLzDecode(D_80102DD0_shared_board->data.slide, (u8 *)sp10->pixels, 0x1800);
             }
             osSendMesg(&D_80104928_shared_board, sp10, 0);
         } else {
@@ -387,15 +395,15 @@ static void func_800E6DEC_shared_board(void) {
     osDestroyThread(NULL);
 }
 
-static void func_800E6EC8_shared_board(void) {
+static void sMBBackThreadCreate(void) {
     osCreateMesgQueue(&D_80103468_shared_board, &D_80103480_shared_board, 0x24);
     osCreateMesgQueue(&D_80104880_shared_board, &D_80104898_shared_board, 0x24);
     osCreateMesgQueue(&D_80104928_shared_board, &D_80104940_shared_board, 0x24);
     osCreateMesgQueue(&D_801049D0_shared_board, &D_801049E8_shared_board, 2);
     D_80104070_shared_board = 1;
-    osCreateThread(&D_80103EC0_shared_board, 0x64, (void (*)(void*)) func_800E6DEC_shared_board, NULL, &D_80104880_shared_board, 1);
+    osCreateThread(&D_80103EC0_shared_board, 0x64, (void (*)(void*)) sMBBackDecodeThread, NULL, &D_80104880_shared_board, 1);
     osStartThread(&D_80103EC0_shared_board);
-    osCreateThread(&D_80103510_shared_board, 0x65, (void*)func_800E6C80_shared_board, NULL, &D_80103EC0_shared_board, 4);
+    osCreateThread(&D_80103510_shared_board, 0x65, (void*)sMBBackDmaThread, NULL, &D_80103EC0_shared_board, 4);
     osStartThread(&D_80103510_shared_board);
 }
 
@@ -407,13 +415,13 @@ void func_800E6FCC_shared_board(void) {
     D_80104070_shared_board = 1;
 }
 
-static void func_800E6FDC_shared_board(void) {
+static void sMBBackDecodePriUpdate(void) {
     if (osGetThreadPri(&D_80103EC0_shared_board) != D_80104070_shared_board) {
         osSetThreadPri(&D_80103EC0_shared_board, D_80104070_shared_board);
     }
 }
 
-static void func_800E7018_shared_board(void) {
+static void sMBBackTileDataFree(void) {
     OverlayBgEntry* sp10;
 
     while (1) {
@@ -427,14 +435,14 @@ static void func_800E7018_shared_board(void) {
     }
 }
 
-static void func_800E7068_shared_board(void) {
+static void sMBBackThreadKill(void) {
     s32 i;
 
     osJamMesg(&D_80103468_shared_board, NULL, OS_MESG_NOBLOCK);
     osJamMesg(&D_80104880_shared_board, NULL, OS_MESG_NOBLOCK);
 
     func_800E6FBC_shared_board();
-    func_800E6FDC_shared_board();
+    sMBBackDecodePriUpdate();
 
     osRecvMesg(&D_801049D0_shared_board, NULL, OS_MESG_BLOCK);
     osRecvMesg(&D_801049D0_shared_board, NULL, OS_MESG_BLOCK);
@@ -448,7 +456,7 @@ static void func_800E7068_shared_board(void) {
     }
 }
 
-static void func_800E7130_shared_board(void) {
+static void sMBBackTileInit(void) {
     OverlayBgEntry* var_s0 = D_80102DD8_shared_board;
     s32 i;
 
@@ -463,7 +471,7 @@ static void func_800E7130_shared_board(void) {
     bzero(D_801030A8_shared_board, sizeof(D_801030A8_shared_board));
 }
 
-static void func_800E71A8_shared_board(void) {
+static void sMBBackTileUseReset(void) {
     OverlayBgEntry* var_v1 = D_80102DD8_shared_board;
     s32 i;
 
@@ -475,7 +483,7 @@ static void func_800E71A8_shared_board(void) {
     }
 }
 
-static void func_800E71EC_shared_board(void) {
+static void sMBBackTileClose(void) {
     OverlayBgEntry* var_s0 = D_80102DD8_shared_board;
     s32 i;
 
@@ -490,19 +498,19 @@ static void func_800E71EC_shared_board(void) {
     }
 }
 
-void func_800E7254_shared_board(void) {
-    func_800E7130_shared_board();
-    func_800E6EC8_shared_board();
+void MBBackDecodeStart(void) {
+    sMBBackTileInit();
+    sMBBackThreadCreate();
     D_80102DC0_shared_board |= 4;
 }
 
-void func_800E728C_shared_board(void) {
-    func_800E7068_shared_board();
-    func_800E71EC_shared_board();
+void MBBackDecodeStop(void) {
+    sMBBackThreadKill();
+    sMBBackTileClose();
     D_80102DC0_shared_board &= ~4;
 }
 
-void func_800E72C4_shared_board(void) {
+void MBBackDecodeOff(void) {
     D_80102DC0_shared_board &= ~4;
 }
 
@@ -514,21 +522,22 @@ f32 MBBackMdlScaleGet(void) {
     }
 }
 
-static u16 func_800E7300_shared_board(s32 arg0, s32 arg1) {
+static u16 sMBBackTileNoGet(s32 arg0, s32 arg1) {
     return ((((D_80101248_shared_board->unkC - arg1) - 1) * D_80101248_shared_board->unk8) + arg0 + 1);
 }
 
-static s32 func_800E7330_shared_board(u16 arg0) {
+static s32 sMBBackTileSizeGet(u16 arg0) {
     arg0++;
     return D_80101244_shared_board[(arg0 + 1)] - D_80101244_shared_board[(arg0 + 0)];
 }
 
-static s32 func_800E7358_shared_board(u16 arg0) {
+static s32 sMBBackTileRomGet(u16 arg0) {
     arg0++;
     return D_80102DB8_shared_board + D_80101244_shared_board[(arg0)];
 }
 
-static OverlayBgEntry *func_800E7384_shared_board(u16 arg0) {
+// // Find a tile in the cache or queue it for loading.
+static OverlayBgEntry *sMBBackTileGet(u16 arg0) {
     OverlayBgEntry *entry;
     OverlayBgEntry *slot;
     u16 bank;
@@ -562,8 +571,8 @@ static OverlayBgEntry *func_800E7384_shared_board(u16 arg0) {
         slot->unk0 = 1;
         slot->unk2 = arg0;
         slot->unk1 = bank;
-        slot->romAddr = func_800E7358_shared_board(arg0);
-        size = func_800E7330_shared_board(arg0);
+        slot->romAddr = sMBBackTileRomGet(arg0);
+        size = sMBBackTileSizeGet(arg0);
         slot->compressedSize = size;
         slot->compressedData = HuMemMemoryAllocPerm(size);
         osSendMesg(&D_80103468_shared_board, slot, OS_MESG_NOBLOCK);
@@ -571,18 +580,19 @@ static OverlayBgEntry *func_800E7384_shared_board(u16 arg0) {
     return slot;
 }
 
-static void func_800E7514_shared_board(void) {
+// // Request the 8 x 6 tiles around the view.
+static void sMBBackTileUpdate(void) {
     s32 tileX;
     s32 tileY;
     s32 x;
     s32 y;
 
     tileY = (s32)(((f32)((D_80102DC8_shared_board + D_80102DC4_shared_board) - 0x78) -
-                   ((240.0f - (240.0f / D_80101250_shared_board)) / 2.0f)) / 48.0f);
+                   ((240.0f - (240.0f / mbCameraZoom)) / 2.0f)) / 48.0f);
 
     for (y = 0; y < 6; y++, tileY++) {
         tileX = (s32)(((f32)((D_80102DC6_shared_board + D_80102DC2_shared_board) - 0xA0) -
-                       ((320.0f - (320.0f / D_80101250_shared_board)) / 2.0f)) / 64.0f);
+                       ((320.0f - (320.0f / mbCameraZoom)) / 2.0f)) / 64.0f);
 
         for (x = 0; x < 6; x++, tileX++) {
             if ((tileX < 0) || (tileY < 0) ||
@@ -591,7 +601,7 @@ static void func_800E7514_shared_board(void) {
                 D_801030A8_shared_board[x][y] = NULL;
             } else {
                 D_801030A8_shared_board[x][y] =
-                    func_800E7384_shared_board(func_800E7300_shared_board(tileX, tileY));
+                    sMBBackTileGet(sMBBackTileNoGet(tileX, tileY));
             }
         }
     }
@@ -611,7 +621,7 @@ static void func_800E7514_shared_board(void) {
     gImmp1(pkt, G_RDPHALF_2, (_SHIFTL((s16)(dsdx), 16, 16) | _SHIFTL((s16)(dtdy), 0, 16))); \
 }
 
-static void func_800E76EC_shared_board(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3, s16 arg4) {
+static void sMBBackTileDraw(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3, s16 arg4) {
     f32 temp_f0;
     f32 temp_f20;
     f32 temp_f22;
@@ -621,58 +631,58 @@ static void func_800E76EC_shared_board(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3
     func_8003465C_main(arg0, arg1, 0, 2, 0x40, 0x20, 0, 0, 0x40, 0x20, 0, 1, 1, 6, 5, 0, 0);
     if (!(D_80102DC0_shared_board & 0x10)) {
         gSPScisTextureRectangle_MP((*arg0)++,
-            /*xl*/(temp_f20 * D_80101250_shared_board * 4.0f),
-            /*yl*/((temp_f22 * D_80101250_shared_board * 4.0f) - (f32) arg4),
-            /*xh*/(temp_f20 + 64.0f) * D_80101250_shared_board * 4.0f,
-            /*yh*/(temp_f22 + 32.0f) * D_80101250_shared_board * 4.0f,
+            /*xl*/(temp_f20 * mbCameraZoom * 4.0f),
+            /*yl*/((temp_f22 * mbCameraZoom * 4.0f) - (f32) arg4),
+            /*xh*/(temp_f20 + 64.0f) * mbCameraZoom * 4.0f,
+            /*yh*/(temp_f22 + 32.0f) * mbCameraZoom * 4.0f,
             /*tile*/0,
             /*s*/0,
             /*t*/0,
-            /*dsdx*/(1024.0f / D_80101250_shared_board),
-            /*dtdy*/(1024.0f / D_80101250_shared_board)
+            /*dsdx*/(1024.0f / mbCameraZoom),
+            /*dtdy*/(1024.0f / mbCameraZoom)
         );
     } else {
         gSPScisTextureRectangle_MP((*arg0)++,
-            /*xl*/((256.0f - temp_f20) * D_80101250_shared_board * 4.0f),
-            /*yl*/((temp_f22 * D_80101250_shared_board * 4.0f)),
-            /*xh*/((320.0f - temp_f20) * D_80101250_shared_board * 4.0f),
-            /*yh*/((temp_f22 + 32.0f) * D_80101250_shared_board * 4.0f),
+            /*xl*/((256.0f - temp_f20) * mbCameraZoom * 4.0f),
+            /*yl*/((temp_f22 * mbCameraZoom * 4.0f)),
+            /*xh*/((320.0f - temp_f20) * mbCameraZoom * 4.0f),
+            /*yh*/((temp_f22 + 32.0f) * mbCameraZoom * 4.0f),
             /*tile*/0,
             /*s*/0x7e0,
             /*t*/0,
-            /*dsdx*/-(s16)(1024.0f / D_80101250_shared_board),
-            /*dtdy*/(1024.0f / D_80101250_shared_board)
+            /*dsdx*/-(s16)(1024.0f / mbCameraZoom),
+            /*dtdy*/(1024.0f / mbCameraZoom)
         );
     }
     func_8003465C_main(arg0, arg1 + (64 * 32), 0, 2, 0x40, 0x10, 0, 0, 0x40, 0x10, 0, 1, 1, 6, 4, 0, 0);
     if (!(D_80102DC0_shared_board & 0x10)) {
         gSPScisTextureRectangle_MP((*arg0)++,
-            /*xl*/(temp_f20 * D_80101250_shared_board * 4.0f),
-            /*yl*/((temp_f22 + 32.0f) * D_80101250_shared_board * 4.0f),
-            /*xh*/((temp_f20 + 64.0f) * D_80101250_shared_board * 4.0f),
-            /*yh*/((temp_f22 + 48.0f) * D_80101250_shared_board * 4.0f),
+            /*xl*/(temp_f20 * mbCameraZoom * 4.0f),
+            /*yl*/((temp_f22 + 32.0f) * mbCameraZoom * 4.0f),
+            /*xh*/((temp_f20 + 64.0f) * mbCameraZoom * 4.0f),
+            /*yh*/((temp_f22 + 48.0f) * mbCameraZoom * 4.0f),
             /*tile*/0,
             /*s*/0,
             /*t*/0,
-            /*dsdx*/(1024.0f / D_80101250_shared_board),
-            /*dtdy*/(1024.0f / D_80101250_shared_board)
+            /*dsdx*/(1024.0f / mbCameraZoom),
+            /*dtdy*/(1024.0f / mbCameraZoom)
         );
     } else {
         gSPScisTextureRectangle_MP((*arg0)++,
-            /*xl*/((256.0f - temp_f20) * D_80101250_shared_board * 4.0f),
-            /*yl*/((temp_f22 + 32.0f) * D_80101250_shared_board * 4.0f),
-            /*xh*/((320.0f - temp_f20) * D_80101250_shared_board * 4.0f),
-            /*yh*/((temp_f22 + 48.0f) * D_80101250_shared_board * 4.0f),
+            /*xl*/((256.0f - temp_f20) * mbCameraZoom * 4.0f),
+            /*yl*/((temp_f22 + 32.0f) * mbCameraZoom * 4.0f),
+            /*xh*/((320.0f - temp_f20) * mbCameraZoom * 4.0f),
+            /*yh*/((temp_f22 + 48.0f) * mbCameraZoom * 4.0f),
             /*tile*/0,
             /*s*/0x7e0,
             /*t*/0,
-            /*dsdx*/-(s16)(1024.0f / D_80101250_shared_board),
-            /*dtdy*/(1024.0f / D_80101250_shared_board)
+            /*dsdx*/-(s16)(1024.0f / mbCameraZoom),
+            /*dtdy*/(1024.0f / mbCameraZoom)
         );
     }
 }
 
-static void func_800E86CC_shared_board(Gfx** arg0, s32 arg1, u8 arg2) {
+static void sMBBackDraw(Gfx** arg0, s32 arg1, u8 arg2) {
     u16 sp1E;
     u16 sp26;
     s16 spY; // sp34
@@ -687,21 +697,21 @@ static void func_800E86CC_shared_board(Gfx** arg0, s32 arg1, u8 arg2) {
         return;
     }
 
-    func_800E7018_shared_board();
+    sMBBackTileDataFree();
     if (!(D_80102DC0_shared_board & 1)) {
         return;
     }
 
-    func_800E71A8_shared_board();
+    sMBBackTileUseReset();
     temp_s0 = func_8004D6AC_main(0xC8, 0, 0);
-    func_800E7514_shared_board();
+    sMBBackTileUpdate();
     func_8004D6E8_main(temp_s0);
 
     sp26 = ((D_80102DC8_shared_board + D_80102DC4_shared_board) - 120) % 48;
     sp1E = ((D_80102DC6_shared_board + D_80102DC2_shared_board) - 160) % 64;
 
-    spY = (s32)(((f32)(((D_80102DC8_shared_board + D_80102DC4_shared_board)) - 120) - ((240.0f - (240.0f / D_80101250_shared_board)) / 2.0f)) / 48.0f) - ((((D_80102DC8_shared_board + D_80102DC4_shared_board)) - 120) / 48);
-    spX = (s32)(((f32)(((D_80102DC6_shared_board + D_80102DC2_shared_board)) - 160) - ((320.0f - (320.0f / D_80101250_shared_board)) / 2.0f)) / 64.0f) - ((((D_80102DC6_shared_board + D_80102DC2_shared_board)) - 160) / 64);
+    spY = (s32)(((f32)(((D_80102DC8_shared_board + D_80102DC4_shared_board)) - 120) - ((240.0f - (240.0f / mbCameraZoom)) / 2.0f)) / 48.0f) - ((((D_80102DC8_shared_board + D_80102DC4_shared_board)) - 120) / 48);
+    spX = (s32)(((f32)(((D_80102DC6_shared_board + D_80102DC2_shared_board)) - 160) - ((320.0f - (320.0f / mbCameraZoom)) / 2.0f)) / 64.0f) - ((((D_80102DC6_shared_board + D_80102DC2_shared_board)) - 160) / 64);
 
     gSPDisplayList((*arg0)++, D_80101270_shared_board);
     gDPSetEnvColor((*arg0)++, 0xFF, 0xFF, 0xFF, D_8010124C_shared_board);
@@ -739,7 +749,7 @@ static void func_800E86CC_shared_board(Gfx** arg0, s32 arg1, u8 arg2) {
                 }
             }
 
-            func_800E76EC_shared_board(
+            sMBBackTileDraw(
                 arg0,
                 bgEntry->pixels,
                 ((col + spX) * 64) - sp1E,
@@ -759,7 +769,7 @@ static void func_800E86CC_shared_board(Gfx** arg0, s32 arg1, u8 arg2) {
                     gDPSetCombineLERP((*arg0)++, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT, 0, 0, 0, TEXEL0, 0, 0, 0, ENVIRONMENT);
                     gDPSetRenderMode((*arg0)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
 
-                    func_800E76EC_shared_board(
+                    sMBBackTileDraw(
                         arg0,
                         bgEntry->pixels,
                         ((col + spX) * 64) - sp1E,
@@ -775,18 +785,18 @@ static void func_800E86CC_shared_board(Gfx** arg0, s32 arg1, u8 arg2) {
         }
     }
 
-    func_800E6FDC_shared_board();
+    sMBBackDecodePriUpdate();
 }
 
 f32 MBCameraZoomGet(void) {
-    return D_80101250_shared_board;
+    return mbCameraZoom;
 }
 
 void MBCameraZoomSet(f32 zoom) {
-    D_80101250_shared_board = zoom;
+    mbCameraZoom = zoom;
 }
 
-static void func_800E8DE0_shared_board(void) {
+static void sMBCameraZoomProc(void) {
     f32 target;
     f32 diff;
     f32 step;
@@ -796,8 +806,8 @@ static void func_800E8DE0_shared_board(void) {
     target = *(f32 *)HuPrcCurrentGet()->user_data;
 
     while (1) {
-        diff = D_80101250_shared_board - target;
-        step = (0.0f < diff) ? diff : 0.0f - (D_80101250_shared_board - target);
+        diff = mbCameraZoom - target;
+        step = (0.0f < diff) ? diff : 0.0f - (mbCameraZoom - target);
         
         if (step <= 0.005f) {
             break;
@@ -807,16 +817,16 @@ static void func_800E8DE0_shared_board(void) {
         if (step < 0.005f) {
             step = 0.005f;
         }
-        if (target < D_80101250_shared_board) {
-            next = D_80101250_shared_board - step;
+        if (target < mbCameraZoom) {
+            next = mbCameraZoom - step;
         } else {
-            next = step + D_80101250_shared_board;
+            next = step + mbCameraZoom;
         }
-        D_80101250_shared_board = next;
+        mbCameraZoom = next;
         HuPrcVSleep();
     }
 
-    D_80101250_shared_board = target;
+    mbCameraZoom = target;
     D_80103414_shared_board = NULL;
     omDelPrcObj(NULL);
 }
@@ -828,7 +838,7 @@ Process* MBCameraZoomMotStart(f32 arg0) {
     if (D_80103414_shared_board != NULL) {
         omDelPrcObj(D_80103414_shared_board);
     }
-    D_80103414_shared_board = omAddPrcObj(func_800E8DE0_shared_board, 1U, 0, 0x40);
+    D_80103414_shared_board = omAddPrcObj(sMBCameraZoomProc, 1U, 0, 0x40);
 
     temp_v0_2 = HuMemMemoryAlloc(D_80103414_shared_board->heap, 0x10);
     D_80103414_shared_board->user_data = temp_v0_2;
@@ -836,7 +846,7 @@ Process* MBCameraZoomMotStart(f32 arg0) {
     return D_80103414_shared_board;
 }
 
-static void func_800E8F54_shared_board(void) {
+static void sMBCameraZoomEaseProc(void) {
     f32 temp_f22;
     f32 temp_f2;
     f32 var_f0;
@@ -845,26 +855,26 @@ static void func_800E8F54_shared_board(void) {
     s32 i;
 
     temp_f22 = *(f32*)HuPrcCurrentGet()->user_data;
-    temp_f2 = D_80101250_shared_board - temp_f22;
+    temp_f2 = mbCameraZoom - temp_f22;
     if (temp_f2 > 0.0f) {
         var_f20 = temp_f2 / 5.0f;
     } else {
-        var_f20 = (0.0f - (D_80101250_shared_board - temp_f22)) / 5.0f;
+        var_f20 = (0.0f - (mbCameraZoom - temp_f22)) / 5.0f;
     }
     for (i = 0; i < 5; i++, HuPrcVSleep()) {
-        if (temp_f22 < D_80101250_shared_board) {
-            D_80101250_shared_board = D_80101250_shared_board - var_f20;
+        if (temp_f22 < mbCameraZoom) {
+            mbCameraZoom = mbCameraZoom - var_f20;
         } else {
-            D_80101250_shared_board = var_f20 + D_80101250_shared_board;
+            mbCameraZoom = var_f20 + mbCameraZoom;
         }
     }
 
-    D_80101250_shared_board = temp_f22;
+    mbCameraZoom = temp_f22;
     D_80103414_shared_board = NULL;
     omDelPrcObj(NULL);
 }
 
-Process* func_800E9044_shared_board(f32 arg0) {
+Process* MBCameraZoomEaseStart(f32 arg0) {
     Process* proc;
     f32* temp_v0_2;
 
@@ -872,7 +882,7 @@ Process* func_800E9044_shared_board(f32 arg0) {
         omDelPrcObj(D_80103414_shared_board);
     }
 
-    proc = omAddPrcObj(func_800E8F54_shared_board, 1, 0, 0x40);
+    proc = omAddPrcObj(sMBCameraZoomEaseProc, 1, 0, 0x40);
     D_80103414_shared_board = proc;
     temp_v0_2 = HuMemMemoryAlloc(proc->heap, 0x10);
     D_80103414_shared_board->user_data = temp_v0_2;
@@ -880,7 +890,7 @@ Process* func_800E9044_shared_board(f32 arg0) {
     return D_80103414_shared_board;
 }
 
-static void func_800E90BC_shared_board(void) {
+static void sMBBackScaleInit(void) {
     Process* temp_v0;
     f32 temp_f2;
     f32 temp_f4;
@@ -908,7 +918,7 @@ static void func_800E90BC_shared_board(void) {
     D_801049F0_shared_board.x = 159.5f;
     D_801049F0_shared_board.y = 119.5f;
     D_80103418_shared_board = 1.0f;
-    temp_v0 = omAddPrcObj(func_800E9358_shared_board, 0x1001, 0, 0);
+    temp_v0 = omAddPrcObj(sMBCameraProc, 0x1001, 0, 0);
     D_80103410_shared_board = temp_v0;
     omPrcSetStatBit(temp_v0, 0x80);
     D_80103414_shared_board = 0;
@@ -928,16 +938,17 @@ void func_800E92D4_shared_board(void) {
     }
 }
 
-static void func_800E9328_shared_board(void) {
+static void sMBCameraProcKill(void) {
     func_800E92D4_shared_board();
 }
 
-void func_800E9344_shared_board(f32 arg0, f32 arg1) {
-    D_80101258_shared_board = arg0;
-    D_80101254_shared_board = arg1;
+void func_800E9344_shared_board(f32 nearZ, f32 farZ) {
+    D_80101258_shared_board = nearZ;
+    D_80101254_shared_board = farZ;
 }
 
-static void func_800E9358_shared_board(void) {
+// // Every frame: set up the camera and scroll the view towards its target.
+static void sMBCameraProc(void) {
     Vec sp10;
     s16 sp20[2];
     Vec sp28;
@@ -985,12 +996,12 @@ static void func_800E9358_shared_board(void) {
         sp20[0] = D_801049F8_shared_board[0] / 4.0f;
         sp20[1] = D_801049F8_shared_board[1] / 4.0f;
 
-        sp10.x = D_801049F8_shared_board[0] * D_80101250_shared_board;
-        sp10.y = D_801049F8_shared_board[1] * D_80101250_shared_board;
+        sp10.x = D_801049F8_shared_board[0] * mbCameraZoom;
+        sp10.y = D_801049F8_shared_board[1] * mbCameraZoom;
         sp10.z = 511.5f;
 
-        sp28.x = D_8010341C_shared_board * 640.0f * D_80101250_shared_board;
-        sp28.y = D_8010341C_shared_board * 480.0f * D_80101250_shared_board;
+        sp28.x = D_8010341C_shared_board * 640.0f * mbCameraZoom;
+        sp28.y = D_8010341C_shared_board * 480.0f * mbCameraZoom;
         sp28.z = 511.0f;
 
         CameraViewportSet(0, &sp28, &sp10);
@@ -1003,10 +1014,11 @@ void func_800E9730_shared_board(f32 arg0) {
     D_80103418_shared_board = arg0;
 }
 
-f32 func_800E973C_shared_board(void) {
+f32 MBCameraScrollDivGet(void) {
     return D_80103418_shared_board;
 }
 
+// // Aim the view at a board position.
 u16 MBCameraPos3DSet(Vec *arg0) {
     Vec sp10;
     f32 scale;
@@ -1024,10 +1036,10 @@ u16 MBCameraPos3DSet(Vec *arg0) {
     temp = &D_801049F0_shared_board;
 
     halfW = 320.0f / (2.0f * D_8010341C_shared_board);
-    temp->x += halfW - (halfW / D_80101250_shared_board);
+    temp->x += halfW - (halfW / mbCameraZoom);
 
     halfH = 240.0f / (2.0f * D_8010341C_shared_board);
-    D_801049F0_shared_board.y += halfH - (halfH / D_80101250_shared_board);
+    D_801049F0_shared_board.y += halfH - (halfH / mbCameraZoom);
 
     return MBBackPosClamp(&D_801049F0_shared_board, D_8010341C_shared_board);
 }
@@ -1048,6 +1060,7 @@ void MBCameraPos2DGet(Vec2f *arg0) {
     arg0->y = -((D_801049F8_shared_board[1] / 4.0f) - 120.0f);
 }
 
+// // Screen position of a board position.
 void MBCamera3Dto2D(Vec* arg0, f32* arg1) {
     UnkCam3DStruct sp10;
     f32 temp_f0;
@@ -1057,9 +1070,9 @@ void MBCamera3Dto2D(Vec* arg0, f32* arg1) {
     Hu3DCam3DToScreen(0, arg0, &sp10.unk_00);
     temp_f6 = 2.0f * D_8010341C_shared_board;
     temp_f2 = 320.0f / temp_f6;
-    sp10.unk_00.x = (temp_f2 - (temp_f2 / D_80101250_shared_board)) + sp10.unk_00.x;
+    sp10.unk_00.x = (temp_f2 - (temp_f2 / mbCameraZoom)) + sp10.unk_00.x;
     temp_f0 = 240.0f / temp_f6;
-    sp10.unk_00.y =  (temp_f0 - (temp_f0 / D_80101250_shared_board)) + sp10.unk_00.y;
+    sp10.unk_00.y =  (temp_f0 - (temp_f0 / mbCameraZoom)) + sp10.unk_00.y;
     sp10.unk_00.x = ((sp10.unk_00.x - 160.0f) * D_8010341C_shared_board) + 160.0f;
     sp10.unk_00.y = ((sp10.unk_00.y - 120.0f) * D_8010341C_shared_board) + 120.0f;
     sp10.unk_08 = (D_801049F8_shared_board[0] / 4.0f) - 160.0f;
@@ -1100,15 +1113,16 @@ s32 MBCameraStopCheck(void) {
     return D_80102DC0_shared_board & 2;
 }
 
+// // Restart the tile loader and jump straight to a position.
 void func_800E9AF0_shared_board(Vec* arg0, s32 arg1) {
     f32 temp_f20;
     f32 temp_f22;
 
-    func_800E728C_shared_board();
-    func_800E7254_shared_board();
+    MBBackDecodeStop();
+    MBBackDecodeStart();
     temp_f22 = MBCameraSpeedGet();
     MBCameraSpeedSet(-1.0f);
-    temp_f20 = func_800E973C_shared_board();
+    temp_f20 = MBCameraScrollDivGet();
     func_800E9730_shared_board(1.0f);
     func_800E6FBC_shared_board();
     
@@ -1126,11 +1140,11 @@ void func_800E9AF0_shared_board(Vec* arg0, s32 arg1) {
 }
 
 
-void func_800E9BB0_shared_board(void) {
+void MBBackHvqDataInit(void) {
     func_800E6630_shared_board((u32)hvq_data_ROM_START);
 }
 
-void func_800E9BD0_shared_board(s32 arg0) {
+void MBBackChange(s32 arg0) {
     MBBackCreate(arg0, 1);
     omDelPrcObj(D_80103410_shared_board);
     D_80103410_shared_board = NULL;
@@ -1140,13 +1154,14 @@ void MBCameraOffsetSet(s16 arg0, s16 arg1) {
     MBBackOffsetSet(arg0, arg1);
 }
 
-void func_800E9C28_shared_board(s16 arg0, s16 arg1) {
+void MBCameraScrPosSet(s16 arg0, s16 arg1) {
     D_801049F0_shared_board.x = (arg0 / D_8010341C_shared_board) + 160.0f;
     D_801049F0_shared_board.y = (arg1 / D_8010341C_shared_board) + 120.0f;
 }
 
 
-static void func_800E9C94_shared_board(void) {
+// // Draw each board sprite at its position, moving it and wrapping at the edges.
+static void sMBBoardSprMain(void) {
     UnkBoard7 *obj;
     f32 pos[2];
     f32 maxX, maxY;
@@ -1207,7 +1222,7 @@ static void func_800E9C94_shared_board(void) {
     }
 }
 
-void func_800E9EF4_shared_board(void) {
+void MBBoardSprInit(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(D_80104A00_shared_board); i++) {
@@ -1217,7 +1232,8 @@ void func_800E9EF4_shared_board(void) {
     D_80105200_shared_board = 0;
 }
 
-s32 func_800E9F24_shared_board(s32 arg0, Vec *arg1) {
+// // Make a sprite from a data file at a board position. Returns its index.
+s32 MBBoardSprCreate(s32 file, Vec *pos) {
     UnkBoard7 *obj;
     Process *proc;
     void *data;
@@ -1234,12 +1250,12 @@ s32 func_800E9F24_shared_board(s32 arg0, Vec *arg1) {
         obj->unk_06 = 0x100;
         obj->unk_01 = 0;
     
-        HuVecCopy3F(&obj->pos, arg1);
+        HuVecCopy3F(&obj->pos, pos);
         HuVecCopyXYZ(&obj->vel, 0, 0, 0);
     
         obj->unk_02 = HuSprGrpCreate(1, 0);
     
-        data = DataRead(arg0);
+        data = DataRead(file);
         obj->unk_04 = func_80055810_main(data);
         DataClose(data);
     
@@ -1250,7 +1266,7 @@ s32 func_800E9F24_shared_board(s32 arg0, Vec *arg1) {
         func_800555E8_main(obj->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
     
         if (D_80105200_shared_board == 0) {
-            proc = omAddPrcObj(func_800E9C94_shared_board, 0x1001, 0, 0);
+            proc = omAddPrcObj(sMBBoardSprMain, 0x1001, 0, 0);
             D_801012B8_shared_board = proc;
             omPrcSetStatBit(proc, 0x80);
         }
@@ -1261,7 +1277,7 @@ s32 func_800E9F24_shared_board(s32 arg0, Vec *arg1) {
     return -1;
 }
 
-s32 func_800EA0B8_shared_board(s32 arg0, Vec *arg1) {
+s32 MBBoardSprLinkCreate(s32 arg0, Vec *arg1) {
     UnkBoard7 *unkBoard7;
     s32 i;
 
@@ -1293,7 +1309,7 @@ s32 func_800EA0B8_shared_board(s32 arg0, Vec *arg1) {
     return -1;
 }
 
-static void func_800EA200_shared_board(s32 arg0) {
+static void sMBBoardSprKill(s32 arg0) {
     UnkBoard7* temp_s0 = &D_80104A00_shared_board[arg0];
 
     if (temp_s0->unk_00 & 1) {
@@ -1310,39 +1326,40 @@ static void func_800EA200_shared_board(s32 arg0) {
     }
 }
 
-void func_800EA284_shared_board(void) {
+void MBBoardSprKillAll(void) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(D_80104A00_shared_board); i++) {
-        func_800EA200_shared_board(i);
+        sMBBoardSprKill(i);
     }
 }
 
-void func_800EA2BC_shared_board(s32 arg0, s8 arg1) {
+void MBBoardSprParallaxSet(s32 arg0, s8 arg1) {
     D_80104A00_shared_board[arg0].unk_01 = arg1;
 }
 
-void func_800EA2D0_shared_board(s32 arg0, s16 arg1) {
+void MBBoardSprTPLvlSet(s32 arg0, s16 arg1) {
     D_80104A00_shared_board[arg0].unk_06 = arg1;
 }
 
-void func_800EA2E4_shared_board(s32 arg0, RGB* arg1) {
+void MBBoardSprColorSet(s32 arg0, RGB* arg1) {
     func_80055420_main(D_80104A00_shared_board[arg0].unk_02, 0, arg1->r, arg1->g, arg1->b);
 }
 
-void func_800EA320_shared_board(s32 arg0, Vec* arg1) {
+void MBBoardSprVelSet(s32 arg0, Vec* arg1) {
     HuVecCopy3F(&D_80104A00_shared_board[arg0].vel, arg1);
 }
 
-void func_800EA348_shared_board(void) {
+void MBMasuSprDispOn(void) {
     D_801012BC_shared_board = 1;
 }
 
-void func_800EA358_shared_board(void) {
+void MBMasuSprDispOff(void) {
     D_801012BC_shared_board = 0;
 }
 
-void func_800EA364_shared_board(s16 arg0) {
+// // 0 reloads the background, 1 turns the loaded tiles grey.
+void MBBackColorModeSet(s16 arg0) {
     OverlayBgEntry *entry;
     u16 color;
     u8 r, g, b;
@@ -1446,7 +1463,7 @@ void func_800EA694_shared_board(void) {
     MBMasuBmpKill();
 }
 
-void func_800EA6B0_shared_board(s16 arg0) {
+void MBMasuBmpChange(s16 arg0) {
     MBMasuBmpKill();
     MBMasuBmpCreate(arg0);
 }
@@ -1464,6 +1481,7 @@ extern u8 D_80101308_shared_board[]; //u8 array that links space type to render 
 void func_80017CD0_main(Mtx*, f32, f32, f32);
 void func_80089980_main(Mtx*, Mtx*);
 
+// // Draw the space pictures on the ground.
 static void MBMasuDraw(Gfx **arg0, Mtx *arg1, s32 arg2) {
     Gfx **gfxPos = arg0;
     Mtx sp10;
@@ -1556,6 +1574,7 @@ u16 *func_800EAE00_shared_board(u16 *base, s32 offset) {
     return (u16 *)((u8 *)base + *(u16 *)((u8 *)base + offset));
 }
 
+// // Read a board's space and chain data.
 s32 MBMasuCreate(s32 arg0, s32 arg1) {
     f32 sp10[3];
     LinkData* var_s1_2;
@@ -1576,10 +1595,10 @@ s32 MBMasuCreate(s32 arg0, s32 arg1) {
         D_80105284_shared_board = 0;
         var_s0_2 = D_801012C0_shared_board;
         gTotalSpaces = var_s0_2[0];
-        D_80105212_shared_board = var_s0_2[1];
-        D_80105214_shared_board = HuMemMemoryAllocTemp(gTotalSpaces * 0x24);
+        mbMasuLinkNum = var_s0_2[1];
+        mbMasuData = HuMemMemoryAllocTemp(gTotalSpaces * 0x24);
         var_s0_2 = func_800EAE00_shared_board(D_801012C0_shared_board, 4);
-        var_s1 = D_80105214_shared_board;
+        var_s1 = mbMasuData;
         for (var_s2 = 0; var_s2 < gTotalSpaces; var_s2++) {
             var_s1->unk_00 = 1;
             var_s1->unk_02 = *var_s0_2++;
@@ -1595,10 +1614,10 @@ s32 MBMasuCreate(s32 arg0, s32 arg1) {
             var_s1 += 1;
         }
         (void)sp10; // Suppress unused variable warning
-        D_80105218_shared_board = HuMemMemoryAllocTemp(D_80105212_shared_board * 8);
+        mbMasuLinkData = HuMemMemoryAllocTemp(mbMasuLinkNum * 8);
         temp_s3 = func_800EAE00_shared_board(D_801012C0_shared_board, 6);
-        var_s1_2 = D_80105218_shared_board;
-        for (var_s2 = 0; var_s2 < D_80105212_shared_board; var_s2++) {
+        var_s1_2 = mbMasuLinkData;
+        for (var_s2 = 0; var_s2 < mbMasuLinkNum; var_s2++) {
             var_s0_2 = func_800EAE00_shared_board(temp_s3, var_s2 * 2);
             var_s1_2->chainIndicies = *var_s0_2++;
             var_s1_2->spaces = HuMemMemoryAllocTemp(((var_s1_2->chainIndicies << 1)));
@@ -1625,14 +1644,14 @@ void func_800EB09C_shared_board(void) {
     if (D_801012C0_shared_board != NULL) {
         D_801012C0_shared_board = NULL;
         D_80105262_shared_board = 0;
-        HuMemMemoryFreeTemp(D_80105214_shared_board);
+        HuMemMemoryFreeTemp(mbMasuData);
         
-        var_s1 = D_80105218_shared_board;
-        for (i = 0; i < D_80105212_shared_board; i++, var_s1++) {
+        var_s1 = mbMasuLinkData;
+        for (i = 0; i < mbMasuLinkNum; i++, var_s1++) {
             HuMemMemoryFreeTemp(var_s1->spaces);
         }
         
-        HuMemMemoryFreeTemp(D_80105218_shared_board);
+        HuMemMemoryFreeTemp(mbMasuLinkData);
         func_8001F95C_main(1, NULL);
     }
     if (D_801012C4_shared_board != NULL) {
@@ -1644,18 +1663,18 @@ void func_800EB09C_shared_board(void) {
 //file split?
 
 SpaceData *MBMasuGet(s16 arg0) {
-    return &D_80105214_shared_board[arg0];
+    return &mbMasuData[arg0];
 }
 
 s16 MBMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx) {
-    return D_80105218_shared_board[linkIdx].spaces[spaceIdx];
+    return mbMasuLinkData[linkIdx].spaces[spaceIdx];
 }
 
 s16 MBMasuLinkNumGet(u16 arg0) {
-    return D_80105218_shared_board[arg0].chainIndicies;
+    return mbMasuLinkData[arg0].chainIndicies;
 }
 
-static s16 func_800EB1CC_shared_board(s16 arg0, s16 arg1) {
+static s16 sMBMasuLinkIdxFind(s16 arg0, s16 arg1) {
     s32 i;
 
     for (i = 0; i < MBMasuLinkNumGet(arg1); i++) {
@@ -1666,11 +1685,12 @@ static s16 func_800EB1CC_shared_board(s16 arg0, s16 arg1) {
     return -1;
 }
 
+// // Find the chain and index holding a space.
 void func_800EB24C_shared_board(s16 arg0, s8 *chainOut, s8 *linkOut) {
     s32 chain;
     s32 link;
 
-    for (chain = 0; chain < D_80105212_shared_board; chain++) {
+    for (chain = 0; chain < mbMasuLinkNum; chain++) {
         for (link = 0; link < MBMasuLinkNumGet(chain); link++) {
             if (MBMasuLinkMasuIdGet(chain, link) == arg0) {
                 *chainOut = chain;
@@ -1681,16 +1701,17 @@ void func_800EB24C_shared_board(s16 arg0, s8 *chainOut, s8 *linkOut) {
     }
 }
 
-s32 func_800EB310_shared_board(s16 arg0, s8 *arg1, s8 *arg2) {
+// // Like the above, skipping the chain given in arg1.
+s32 MBMasuLinkFindOther(s16 arg0, s8 *arg1, s8 *arg2) {
     s16 link;
     s32 i;
 
-    for (i = 0; i < D_80105212_shared_board; i++) {
+    for (i = 0; i < mbMasuLinkNum; i++) {
         if (*arg1 == i) {
             continue;
         }
 
-        link = func_800EB1CC_shared_board(arg0, i);
+        link = sMBMasuLinkIdxFind(arg0, i);
         if (link != -1) {
             *arg1 = i;
             *arg2 = link;
@@ -1700,16 +1721,16 @@ s32 func_800EB310_shared_board(s16 arg0, s8 *arg1, s8 *arg2) {
     return -1;
 }
 
-void func_800EB3C0_shared_board(void) {
+void MBPlayerStartMasuSet(void) {
     LinkData *chain;
     s16 *space;
     s16 i;
     s16 j;
     s16 k;
 
-    chain = D_80105218_shared_board;
+    chain = mbMasuLinkData;
 
-    for (i = 0; i < D_80105212_shared_board; i++) {
+    for (i = 0; i < mbMasuLinkNum; i++) {
         space = chain->spaces;
 
         for (j = 0; j < chain->chainIndicies; j++) {
@@ -1729,7 +1750,8 @@ void func_800EB3C0_shared_board(void) {
     }
 }
 
-s16 func_800EB4F0_shared_board(u16 arg0, u16 arg1) {
+// // Pick a space of the wanted types in a chain, at random.
+s16 MBMasuLinkRandomGet(u16 arg0, u16 arg1) {
     s32 linkNum;
     s32 i;
     u8 count;
@@ -1752,6 +1774,7 @@ s16 func_800EB4F0_shared_board(u16 arg0, u16 arg1) {
     return i;
 }
 
+// // Pick a random space for a hidden block, avoiding the excluded lists.
 static s16 MBMasuBlockGet(u16 arg0, u8 arg1) {
     u8 var_s1;
     SpaceData *space;
@@ -1814,7 +1837,7 @@ void MBMasuTypeSet(s16 spaceIdx, s32 newSpaceType) {
 }
 
 // unused, sets all space types in a link to a new type
-void func_800EB820_shared_board(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
+void MBMasuLinkTypeReplace(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
     s32 linkSpaceCount;
     SpaceData *space;
     s32 i;
@@ -1829,7 +1852,7 @@ void func_800EB820_shared_board(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
     }
 }
 
-static void func_800EB8BC_shared_board(void) {
+static void sMBMasuPopProc(void) {
     SpaceData* temp_v0;
     f32 temp_f22;
     f32 var_f20;
@@ -1858,8 +1881,9 @@ static void func_800EB8BC_shared_board(void) {
     omDelPrcObj(NULL);
 }
 
+// // Make a space swell briefly.
 void func_800EB97C_shared_board(s16 arg0) {
-    omAddPrcObj(func_800EB8BC_shared_board, 0xEF00, 0, 0)->user_data = (void *)(s32)arg0;
+    omAddPrcObj(sMBMasuPopProc, 0xEF00, 0, 0)->user_data = (void *)(s32)arg0;
 }
 
 static void MBMasuEventSet(s16 arg0, void *arg1) {
@@ -1890,6 +1914,7 @@ void MBMasuEventTblAdd(event_table_entry *arg0) {
     }
 }
 
+// // Run the events of the given kind attached to a space.
 s32 MBMasuEventCall(s16 arg0, s16 arg1) {
     event_list_entry *entry;
     Process *proc;
@@ -1972,6 +1997,7 @@ void MBMasuBlockTblSet(s16 *arg0) {
     D_801054F8_shared_board = i;
 }
 
+// // Make a list of the spaces of each type.
 void func_800EBDAC_shared_board(void) {
     s32 var_s0;
     s32 i, j;
@@ -1997,7 +2023,7 @@ void func_800EBDAC_shared_board(void) {
     }
 }
 
-u8 func_800EBEAC_shared_board(s32 arg0, s32 arg1) {
+u8 MBMasuTypeListGet(s32 arg0, s32 arg1) {
     return D_801012C4_shared_board[arg0][arg1];
 }
 

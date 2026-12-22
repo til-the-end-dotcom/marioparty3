@@ -96,3 +96,26 @@ D_800D408C_main	HuAnimDataTbl	animation data table	likely
 D_800D1714_main	HmfAnimTbl	animation player table	likely
 D_800A6D40_main	minigameInfoTbl	0x14 byte entry per minigame: overlay, type, name message, message ids	likely
 D_800A1190_main	HuTexDefault	entry put in place of a removed texture	guess
+D_800D1104_main	Hu3DGridTbl	table of loaded grids	likely
+func_8001FED0_main	Hu3DGridIsSquare	columns equal rows	guess
+func_8001FF04_main	Hu3DGridCreate	reads a model's grid chunk into a free slot	likely
+func_800202A8_main	HuAngleWrap	brings an angle back into 0 to 360	sure
+func_800202FC_main	HuVecNormalizeCheck	normalise, report zero length	sure
+func_8002038C_main	HuVecFaceNormal	unit normal of three s16 points	sure
+func_8002048C_main	HuTriSideXZ	2D cross product sign test	sure
+func_800204F4_main	HuFaceHeightGet	solves the face plane for y	likely
+func_80020604_main	HuFaceContainsXZ	point in polygon seen from above	likely
+func_8002087C_main	Hu3DGridMtxMake	builds the map's model-view matrix	likely
+func_80020B48_main	Hu3DGridDrawRange	draws cells around a point ahead	likely
+func_80020E94_main	Hu3DGridDrawView	draws cells inside a view triangle	likely
+func_80021550_main	HuPointInTriXZ	point in triangle seen from above	sure
+func_800216F8_main	Hu3DGridDrawCircle	draws cells within a radius	likely
+func_80021AF4_main	Hu3DGridKillAll	frees every grid	sure
+func_80021B20_main	Hu3DGridKill	frees one grid and returns its slot	sure
+func_80021BE0_main	Hu3DGridHitListInit	allocates the result list	likely
+func_80021C14_main	Hu3DGridHitCheck	collects faces near a point that pass a test	likely
+func_80021E64_main	Hu3DGridHitCircle	face test against a circle	likely
+func_80021F98_main	HuTriBoundCircle	centre and radius of a triangle's circle	sure
+func_80022198_main	Hu3DGridHitListNext	returns entries in order	sure
+func_800221CC_main	Hu3DGridHitListSeek	like fseek: from start, current or end	likely
+func_80022288_main	Hu3DGridHitListKill	frees the list's array	sure

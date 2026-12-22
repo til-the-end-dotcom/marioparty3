@@ -3,7 +3,7 @@
 void modesel_StarPosSet(s32, f32, f32, f32, f32);
 void modesel_MillenniumStarFaceCamera(void);
 extern Vec modesel_MillenniumStarHopPos[2];
-extern f32 modesel_GuideRot;
+extern f32 modesel_MillenniumStarRot;
 extern ModeselCam modesel_CameraShake;
 extern ModeselCamMove modesel_CameraMove;
 
@@ -897,9 +897,9 @@ void modesel_MainProc(void) {
     if (GwStory.unk0 == 12 && func_800465D0_main() == 0) {
         omDelPrcObj(modesel_CameraModelProc);
         modesel_CameraModelProc = modesel_CameraHoldStart();
-        modesel_GuideObj = modesel_MillenniumStarHoverStart(10);
+        modesel_MillenniumStarObj = modesel_MillenniumStarHoverStart(10);
     } else {
-        modesel_GuideObj = modesel_MillenniumStarArriveStart(10);
+        modesel_MillenniumStarObj = modesel_MillenniumStarArriveStart(10);
     }
     modesel_ModelDispOff(10);
     HuPrcSleep(40);
@@ -1796,13 +1796,13 @@ void modesel_MillenniumStarHoverUpdate(omObjData *obj) {
     t = obj->work[1];
     d = t;
     s = sindf(d * 1.4117647f);
-    HuVecCopy3F(&base, &modesel_GuideFrom);
+    HuVecCopy3F(&base, &modesel_MillenniumStarFrom);
     HuVecCopyXYZ(&cur, base.x, s * 5.0f * 5.0f + base.y, base.z);
     modesel_ModelPosSet(idx, cur.x, cur.y, cur.z);
     t++;
     modesel_CameraPosSet(&pos, &target, &up);
     modesel_ModelPosGet(10, &px, &py, &pz);
-    rot = modesel_GuideRot;
+    rot = modesel_MillenniumStarRot;
     d = modesel_AngleOfVec(pos.x - px, pos.z - pz);
     d -= rot;
     if (d < -2.0f) {
@@ -1813,7 +1813,7 @@ void modesel_MillenniumStarHoverUpdate(omObjData *obj) {
         rot += 2.0f;
     }
     rot = (rot > 360.0f) ? rot - 360.0f : rot;
-    modesel_GuideRot = rot;
+    modesel_MillenniumStarRot = rot;
     modesel_ModelRotSet(10, 0.0f, rot, 0.0f);
     obj->work[1] = t;
 }
@@ -1834,13 +1834,13 @@ void modesel_MillenniumStarArriveUpdate(omObjData *obj) {
     s = (t > 1.0f) ? 1.0f : t * t;
     t = -3.0f;
     t = s * t * (s - 4.0f / 3.0f);
-    HuVecCopy3F(&from, &modesel_GuideFrom);
-    HuVecCopy3F(&to, &modesel_GuideTo);
+    HuVecCopy3F(&from, &modesel_MillenniumStarFrom);
+    HuVecCopy3F(&to, &modesel_MillenniumStarTo);
     HuVecCopyXYZ(&cur, (to.x - from.x) * s + from.x, (to.y - from.y) * t + from.y, (to.z - from.z) * s + from.z);
     modesel_ModelPosSet(idx, cur.x, cur.y, cur.z);
     if (cnt > 20) {
         obj->func = modesel_MillenniumStarHoverUpdate;
-        HuVecCopy3F(&modesel_GuideFrom, &cur);
+        HuVecCopy3F(&modesel_MillenniumStarFrom, &cur);
         cnt = 0;
     } else {
         cnt++;
@@ -1854,9 +1854,9 @@ omObjData *modesel_MillenniumStarArriveStart(s32 index) {
 
     obj->work[0] = index;
     obj->work[1] = 0;
-    modesel_ModelPosGet(index, &modesel_GuideFrom.x, &modesel_GuideFrom.y, &modesel_GuideFrom.z);
-    HuVecCopyXYZ(&modesel_GuideTo, 0.0f, 25.0f, 300.0f);
-    modesel_GuideRot = 0;
+    modesel_ModelPosGet(index, &modesel_MillenniumStarFrom.x, &modesel_MillenniumStarFrom.y, &modesel_MillenniumStarFrom.z);
+    HuVecCopyXYZ(&modesel_MillenniumStarTo, 0.0f, 25.0f, 300.0f);
+    modesel_MillenniumStarRot = 0;
     return obj;
 }
 
@@ -1866,8 +1866,8 @@ omObjData *modesel_MillenniumStarHoverStart(s32 index) {
 
     obj->work[0] = index;
     obj->work[1] = 0;
-    modesel_ModelPosGet(index, &modesel_GuideFrom.x, &modesel_GuideFrom.y, &modesel_GuideFrom.z);
-    modesel_GuideRot = 0;
+    modesel_ModelPosGet(index, &modesel_MillenniumStarFrom.x, &modesel_MillenniumStarFrom.y, &modesel_MillenniumStarFrom.z);
+    modesel_MillenniumStarRot = 0;
     return obj;
 }
 
@@ -1883,8 +1883,8 @@ void modesel_MillenniumStarLeaveUpdate(omObjData *obj) {
     idx = obj->work[0];
     t = obj->work[1];
     f = t * 0.05f;
-    HuVecCopy3F(&from, &modesel_GuideFrom);
-    HuVecCopy3F(&to, &modesel_GuideTo);
+    HuVecCopy3F(&from, &modesel_MillenniumStarFrom);
+    HuVecCopy3F(&to, &modesel_MillenniumStarTo);
     HuVecCopyXYZ(&pos, (to.x - from.x) * f + from.x, (to.y - from.y) * f + from.y, (to.z - from.z) * f + from.z);
     modesel_ModelPosSet(idx, pos.x, pos.y, pos.z);
     if (t < 21) {
@@ -1899,8 +1899,8 @@ omObjData *modesel_MillenniumStarLeaveStart(s32 index) {
 
     obj->work[0] = index;
     obj->work[1] = 0;
-    modesel_ModelPosGet(index, &modesel_GuideFrom.x, &modesel_GuideFrom.y, &modesel_GuideFrom.z);
-    HuVecCopyXYZ(&modesel_GuideTo, 0.0f, -400.0f, 300.0f);
+    modesel_ModelPosGet(index, &modesel_MillenniumStarFrom.x, &modesel_MillenniumStarFrom.y, &modesel_MillenniumStarFrom.z);
+    HuVecCopyXYZ(&modesel_MillenniumStarTo, 0.0f, -400.0f, 300.0f);
     return obj;
 }
 
@@ -2119,7 +2119,7 @@ void modesel_ModelsKill(void) {
     modesel_ModelKill(9);
     HuAuraKill(modesel_ModelIdGet(10));
     modesel_ModelKill(10);
-    omDelObj(modesel_GuideObj);
+    omDelObj(modesel_MillenniumStarObj);
     modesel_CameraMoveStop();
     modesel_ModelKill(11);
     modesel_ModelKill(12);
@@ -2308,9 +2308,9 @@ u32 modesel_ModeHelpShow(void) {
             HuAudFXPlay(0x2E0);
             modesel_StarFlyStart(sel);
             modesel_CameraMoveStart(-1, 20);
-            omDelObj(modesel_GuideObj);
+            omDelObj(modesel_MillenniumStarObj);
             if (GwStory.unk0 != 12 || func_800465D0_main() != 0) {
-                modesel_GuideObj = modesel_MillenniumStarLeaveStart(10);
+                modesel_MillenniumStarObj = modesel_MillenniumStarLeaveStart(10);
             }
             HuPrcSleep(20);
             mdl = modesel_ModelIdGet(11);
@@ -2346,7 +2346,7 @@ u32 modesel_ModeHelpShow(void) {
             modesel_WinDispOff(0);
             modesel_PanelSprDispOff();
             modesel_PulseStop(sel);
-            omDelObj(modesel_GuideObj);
+            omDelObj(modesel_MillenniumStarObj);
             modesel_MillenniumStarHopStart();
             modesel_CameraMoveStart(-1, 20);
             HuPrcSleep(20);

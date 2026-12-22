@@ -1,25 +1,25 @@
 #include "common.h"
 
-void func_801080EC_chancetime();
-void func_80108738_chancetime(omObjData *);
-extern s32 D_8010FB68_chancetime;
-extern s16 D_8010FE8A_chancetime;
-extern s16 D_8010FE8E_chancetime;
+void chancetime_PairTurnOut();
+void chancetime_TrumpetBurst(omObjData *);
+extern s32 chancetime_burstShown;
+extern s16 chancetime_faceAnim1Low;
+extern s16 chancetime_faceLinkLow;
 
-void func_80107F58_chancetime(omObjData *);
+void chancetime_PairBlowAgain(omObjData *);
 
-extern s32 D_8010FB04_chancetime;
-extern s32 D_8010FB60_chancetime;
-void func_80107A98_chancetime(omObjData *);
-extern void (*D_801100D8_chancetime)();
-extern s32 D_8010FB00_chancetime;
+extern s32 chancetime_hopDone;
+extern s32 chancetime_introDone;
+void chancetime_PairRaiseStart(omObjData *);
+extern void (*chancetime_pairFunc)();
+extern s32 chancetime_hopping;
 
-void func_80108414_chancetime(omObjData *);
+void chancetime_PairHop(omObjData *);
 
-void func_8010B834_chancetime(omObjData *, Vec *, s32, s32);
-void func_80107E40_chancetime(omObjData *obj);
+void chancetime_MoveOverTime(omObjData *, Vec *, s32, s32);
+void chancetime_PairBlowAgainStart(omObjData *obj);
 
-void func_8010BA68_chancetime(omObjData *, Vec *, s32);
+void chancetime_RotateOverTime(omObjData *, Vec *, s32);
 
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
@@ -59,48 +59,49 @@ typedef struct ChanceCast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
 } ChanceCast;
-extern ChanceCast D_801100D4_chancetime;
+extern ChanceCast chancetime_pair;
 
-s32 func_8010B6F4_chancetime(s16 model);
-void func_80107B18_chancetime(omObjData *obj);
+s32 chancetime_MotionEndedCheck(s16 model);
+void chancetime_PairTurnIn(omObjData *obj);
 
 void espTPLvlSet(u16, s16);
 void espScaleSet(u16, f32, f32);
 
-extern ChanceCast D_80110088_chancetime[];
-extern Vec D_8010FB0C_chancetime;
-extern const char D_8010FC80_chancetime[];
-extern void (*D_8011008C_chancetime)(void);
+extern ChanceCast chancetime_trumpeters[];
+extern Vec chancetime_trumpeter0Pos;
+extern const char chancetime_faceAnimName[];
+extern void (*chancetime_trumpeter0Func)(void);
 void HmfAnimFlagSet(s16, s32, s32);
-void func_80108EDC_chancetime(omObjData *);
+void chancetime_Trumpeter0Intro(omObjData *);
 
-extern f32 D_8010FB74_chancetime;
-void func_80106B18_chancetime(void);
-void func_80107A88_chancetime(void);
+extern f32 chancetime_slideX;
+void chancetime_PlayerEnter(void);
+void chancetime_PairIdle(void);
 
-extern f32 D_8010FB6C_chancetime;
-extern f32 D_8010FB70_chancetime;
-void func_8010827C_chancetime(omObjData *);
+extern f32 chancetime_turnBackAngleLeft;
+extern f32 chancetime_turnBackAngleRight;
+void chancetime_PairSlideOut(omObjData *);
 
 typedef struct SprModelEntry {
     /* 0x00 */ s16 model;
     /* 0x02 */ char unk_02[0x22];
 } SprModelEntry; // sizeof 0x24
 extern SprModelEntry *D_800CBB60_main;
-void func_80107A90_chancetime(void);
-extern s32 D_8010FE84_chancetime[2];
-extern s32 D_8010FE8C_chancetime;
-extern s16 D_8010FE80_chancetime[];
+void chancetime_PairDestroy(void);
+extern s32 chancetime_faceAnims[2];
+extern s32 chancetime_faceLink;
+extern s16 chancetime_burstSprites[];
 s16 HuAnimDataRead(void *);
 
-void func_80107300_chancetime(void) {
+// Process: load the two trumpeters at the sides, their trumpets and burst effects.
+void chancetime_PairProc(void) {
     omObjData *obj;
     void *data;
     s32 anim;
     u16 sprite;
     s8 i;
 
-    D_801100D4_chancetime.obj = obj = omAddObj(20, 10, 16, -1, NULL);
+    chancetime_pair.obj = obj = omAddObj(20, 10, 16, -1, NULL);
 
     obj->model[1] = ModelRead3(0xA0000, 0x2A9);
     Hu3DModelPosSet(obj->model[1], -200.0f, 0.0f, -50.0f);
@@ -110,23 +111,23 @@ void func_80107300_chancetime(void) {
     Hu3DModelCameraSet(obj->model[2], 2);
 
     data = DataRead(0xA002A);
-    D_8010FE84_chancetime[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8010FC80_chancetime);
+    chancetime_faceAnims[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, chancetime_faceAnimName);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_8010FE84_chancetime[0], 1, 0);
-    HmfAnimBankSet((s16)D_8010FE84_chancetime[0], 0);
-    D_8010FE8C_chancetime =
-        HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_8010FE84_chancetime[0], 0, D_8010FC80_chancetime);
+    HmfAnimFlagSet(chancetime_faceAnims[0], 1, 0);
+    HmfAnimBankSet((s16)chancetime_faceAnims[0], 0);
+    chancetime_faceLink =
+        HmfAnimLink(HmfModelData[obj->model[1]].hmf, chancetime_faceAnims[0], 0, chancetime_faceAnimName);
     data = DataRead(0xA002B);
-    D_8010FE84_chancetime[1] = HuAnimDataRead(data);
+    chancetime_faceAnims[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
 
     obj->model[3] = ModelRead3(0xA0000, 0x2A9);
     Hu3DModelPosSet(obj->model[3], 200.0f, 0.0f, -50.0f);
     Hu3DModelCameraSet(obj->model[3], 2);
     data = DataRead(0xA002A);
-    anim = (s16)HmfAnimCreate(HmfModelData[obj->model[3]].hmf, data, 0, D_8010FC80_chancetime);
+    anim = (s16)HmfAnimCreate(HmfModelData[obj->model[3]].hmf, data, 0, chancetime_faceAnimName);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[3]);
     Hu3DModelDynamicFree(obj->model[3]);
@@ -160,7 +161,7 @@ void func_80107300_chancetime(void) {
         Hu3DModelObjAllAttrChange(D_800CBB60_main[sprite].model, 0x70000000, 0x70000000);
         Hu3DModelCameraSet(D_800CBB60_main[sprite].model, 2);
         obj->model[i + 7] = D_800CBB60_main[sprite].model;
-        D_8010FE80_chancetime[i] = sprite;
+        chancetime_burstSprites[i] = sprite;
     }
 
     MotionRead(obj, 0, 0xA0001);
@@ -182,77 +183,85 @@ void func_80107300_chancetime(void) {
     Hu3DMotionAttrChange(obj->model[3], 2, 0);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(obj->model[3], 0.0f, 0.0f, 0.0f);
-    omPrcSetDestructor(0, func_80107A90_chancetime);
+    omPrcSetDestructor(0, chancetime_PairDestroy);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
     Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
-    D_801100D8_chancetime = func_80107A88_chancetime;
+    chancetime_pairFunc = chancetime_PairIdle;
     while (TRUE) {
-        D_801100D8_chancetime(obj);
+        chancetime_pairFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80107A80_chancetime(void) {
+// Do nothing.
+void chancetime_ActorIdle(void) {
 }
 
-void func_80107A88_chancetime(void) {
+// Do nothing.
+void chancetime_PairIdle(void) {
 }
 
-void func_80107A90_chancetime(void) {
+// Do nothing.
+void chancetime_PairDestroy(void) {
 }
 
-void func_80107A98_chancetime(omObjData *obj) {
+// Play the two trumpeters' next motion. Only PairRaise selects it.
+void chancetime_PairRaiseStart(omObjData *obj) {
     Hu3DMotionCopy(obj->model[1], obj->motion[2]);
     Hu3DMotionAttrChange(obj->model[1], 2, 0);
     Hu3DMotionCopy(obj->model[3], obj->motion[2]);
     Hu3DMotionAttrChange(obj->model[3], 2, 0);
-    D_801100D8_chancetime = func_80107B18_chancetime;
+    chancetime_pairFunc = chancetime_PairTurnIn;
 }
 
-void func_80107C84_chancetime();
-extern f32 D_8010FB64_chancetime;
+void chancetime_PairGetTrumpets();
+extern f32 chancetime_turnAngle;
 
-void func_80107B18_chancetime(omObjData *obj) {
-    D_8010FB64_chancetime += 8.0f;
-    Hu3DModelRotSet(obj->model[1], 0.0f, D_8010FB64_chancetime, 0.0f);
-    Hu3DModelRotSet(obj->model[3], 0.0f, -D_8010FB64_chancetime, 0.0f);
-    if (D_8010FB64_chancetime >= 45.0f) {
-        D_8010FB64_chancetime = 45.0f;
+// Turn the two toward each other. Part of the trumpet routine that nothing starts.
+void chancetime_PairTurnIn(omObjData *obj) {
+    chancetime_turnAngle += 8.0f;
+    Hu3DModelRotSet(obj->model[1], 0.0f, chancetime_turnAngle, 0.0f);
+    Hu3DModelRotSet(obj->model[3], 0.0f, -chancetime_turnAngle, 0.0f);
+    if (chancetime_turnAngle >= 45.0f) {
+        chancetime_turnAngle = 45.0f;
         Hu3DModelRotSet(obj->model[1], 0.0f, 45.0f, 0.0f);
-        Hu3DModelRotSet(obj->model[3], 0.0f, -D_8010FB64_chancetime, 0.0f);
+        Hu3DModelRotSet(obj->model[3], 0.0f, -chancetime_turnAngle, 0.0f);
         if (D_800CCF58_main[HmfModelData[obj->model[1]].unk02].unk02 <= HmfModelData[obj->model[1]].unk40) {
-            D_801100D8_chancetime = func_80107C84_chancetime;
-            D_8010FB64_chancetime = 0.0f;
+            chancetime_pairFunc = chancetime_PairGetTrumpets;
+            chancetime_turnAngle = 0.0f;
         }
     }
 }
-void func_80107D60_chancetime(omObjData *obj);
+void chancetime_PairBlow(omObjData *obj);
 
-void func_80107C84_chancetime(omObjData *obj) {
+// Show the trumpets. Part of the trumpet routine that nothing starts.
+void chancetime_PairGetTrumpets(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
     Hu3DMotionAttrChange(obj->model[5], 1, 0);
     Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
     Hu3DMotionAttrChange(obj->model[6], 1, 0);
-    D_801100D8_chancetime = func_80107D60_chancetime;
+    chancetime_pairFunc = chancetime_PairBlow;
 }
 
 void Hu3DModelHookSet(s16, s16, char *);
-extern const char D_8010FC8C_chancetime[];
+extern const char chancetime_itemHookName[];
 
-void func_80107D60_chancetime(omObjData *obj) {
+// Attach the trumpets to their hands and blow. Part of the trumpet routine that nothing starts.
+void chancetime_PairBlow(omObjData *obj) {
     if (Hu3DMotionShiftTimeGet(obj->model[1]) >= 5.0f) {
-        Hu3DModelHookSet(obj->model[5], obj->model[1], D_8010FC8C_chancetime);
+        Hu3DModelHookSet(obj->model[5], obj->model[1], chancetime_itemHookName);
         Hu3DModelAttrChange(obj->model[5], 4, 0);
         Hu3DMotionAttrChange(obj->model[5], 1, 0);
-        Hu3DModelHookSet(obj->model[6], obj->model[3], D_8010FC8C_chancetime);
+        Hu3DModelHookSet(obj->model[6], obj->model[3], chancetime_itemHookName);
         Hu3DModelAttrChange(obj->model[6], 4, 0);
         Hu3DMotionAttrChange(obj->model[6], 1, 0);
-        func_80108738_chancetime(obj);
-        D_801100D8_chancetime = func_80107A80_chancetime;
+        chancetime_TrumpetBurst(obj);
+        chancetime_pairFunc = chancetime_ActorIdle;
     }
 }
 
-void func_80107E40_chancetime(omObjData *obj) {
+// Blow the trumpets again. Only PairBlowAgain selects it.
+void chancetime_PairBlowAgainStart(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[5], 1, 1);
     Hu3DMotionAttrChange(obj->model[6], 1, 1);
     Hu3DMotionTimeSet(obj->model[5], 0.0f);
@@ -261,140 +270,150 @@ void func_80107E40_chancetime(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[6], 2, 0);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
     Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
-    D_801100D8_chancetime = (void (*)())func_80107F58_chancetime;
+    chancetime_pairFunc = (void (*)())chancetime_PairBlowAgain;
 }
 
-void func_80107F58_chancetime(omObjData *obj) {
+// Put the trumpets away after the burst. Part of the trumpet routine that nothing starts.
+void chancetime_PairBlowAgain(omObjData *obj) {
     f32 frame = Hu3DMotionShiftTimeGet(obj->model[1]);
 
-    if (D_8010FB68_chancetime == 0)
+    if (chancetime_burstShown == 0)
         if (frame >= 20.0f) {
             Hu3DModelAttrChange(obj->model[5], 0x4000, 0);
             Hu3DModelAttrChange(obj->model[5], 4, 4);
             Hu3DModelAttrChange(obj->model[6], 0x4000, 0);
             Hu3DModelAttrChange(obj->model[6], 4, 4);
-            func_80108738_chancetime(obj);
-            D_8010FB68_chancetime = 1;
+            chancetime_TrumpetBurst(obj);
+            chancetime_burstShown = 1;
         }
     if (frame < 0.0f) {
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
         Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
-        D_8010FB68_chancetime = 0;
-        func_80108C08_chancetime(obj->model[1], D_8010FE8E_chancetime, D_8010FE8A_chancetime);
-        D_801100D8_chancetime = func_801080EC_chancetime;
+        chancetime_burstShown = 0;
+        chancetime_FaceAnimSet(obj->model[1], chancetime_faceLinkLow, chancetime_faceAnim1Low);
+        chancetime_pairFunc = chancetime_PairTurnOut;
     }
 }
 
-void func_801080EC_chancetime(omObjData *obj) {
+// Turn the two back. Part of the trumpet routine that nothing starts.
+void chancetime_PairTurnOut(omObjData *obj) {
     s8 done = 0;
 
-    D_8010FB6C_chancetime += 8.0f;
-    if (D_8010FB6C_chancetime >= 45.0f) {
-        D_8010FB6C_chancetime = 45.0f;
+    chancetime_turnBackAngleLeft += 8.0f;
+    if (chancetime_turnBackAngleLeft >= 45.0f) {
+        chancetime_turnBackAngleLeft = 45.0f;
         done = 1;
     }
-    Hu3DModelRotSet(obj->model[1], 0.0f, 45.0f - D_8010FB6C_chancetime, 0.0f);
-    D_8010FB70_chancetime += 8.0f;
-    if (D_8010FB70_chancetime >= 135.0f) {
-        D_8010FB70_chancetime = 135.0f;
+    Hu3DModelRotSet(obj->model[1], 0.0f, 45.0f - chancetime_turnBackAngleLeft, 0.0f);
+    chancetime_turnBackAngleRight += 8.0f;
+    if (chancetime_turnBackAngleRight >= 135.0f) {
+        chancetime_turnBackAngleRight = 135.0f;
         done++;
     }
-    Hu3DModelRotSet(obj->model[3], 0.0f, D_8010FB70_chancetime + -45.0f, 0.0f);
+    Hu3DModelRotSet(obj->model[3], 0.0f, chancetime_turnBackAngleRight + -45.0f, 0.0f);
     if (done >= 2) {
         Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
-        D_8010FB6C_chancetime = D_8010FB70_chancetime = 0.0f;
-        D_801100D8_chancetime = func_8010827C_chancetime;
+        chancetime_turnBackAngleLeft = chancetime_turnBackAngleRight = 0.0f;
+        chancetime_pairFunc = chancetime_PairSlideOut;
     }
 }
 
-void func_8010827C_chancetime(omObjData *obj) {
+// Slide the right one off and start the player's entrance. Nothing starts this routine.
+void chancetime_PairSlideOut(omObjData *obj) {
     s8 done = 0;
 
-    D_8010FB74_chancetime += 30.0f;
-    if (D_8010FB74_chancetime >= 250.0f) {
-        D_8010FB74_chancetime = 250.0f;
+    chancetime_slideX += 30.0f;
+    if (chancetime_slideX >= 250.0f) {
+        chancetime_slideX = 250.0f;
         done = 1;
     }
-    Hu3DModelPosSet(obj->model[3], D_8010FB74_chancetime + 200.0f, 0.0f, -50.0f);
-    Hu3DModelPosSet(obj->model[4], D_8010FB74_chancetime + 200.0f, -5.0f, -50.0f);
+    Hu3DModelPosSet(obj->model[3], chancetime_slideX + 200.0f, 0.0f, -50.0f);
+    Hu3DModelPosSet(obj->model[4], chancetime_slideX + 200.0f, -5.0f, -50.0f);
     if (done == 1) {
-        D_8010FB74_chancetime = 0.0f;
+        chancetime_slideX = 0.0f;
         Hu3DModelAttrChange(obj->model[3], 4, 4);
         Hu3DModelAttrChange(obj->model[4], 4, 4);
-        func_80106B18_chancetime();
+        chancetime_PlayerEnter();
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
         Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
-        D_801100D8_chancetime = func_80107A88_chancetime;
+        chancetime_pairFunc = chancetime_PairIdle;
     }
 }
 
-extern f32 D_8010FB78_chancetime;
+extern f32 chancetime_hopFrame;
 
-void func_80108414_chancetime(omObjData *obj) {
-    Hu3DModelPosSet(obj->model[1], -200.0f, sindf(D_8010FB78_chancetime * 18.0f) * 50.0f, -50.0f);
-    Hu3DModelPosSet(obj->model[3], 200.0f, sindf(D_8010FB78_chancetime * 18.0f) * 50.0f, -50.0f);
-    D_8010FB78_chancetime += 1.0f;
-    if (D_8010FB78_chancetime >= 10.0f) {
-        D_8010FB78_chancetime = 0.0f;
+// Hop once, 50 units high.
+void chancetime_PairHop(omObjData *obj) {
+    Hu3DModelPosSet(obj->model[1], -200.0f, sindf(chancetime_hopFrame * 18.0f) * 50.0f, -50.0f);
+    Hu3DModelPosSet(obj->model[3], 200.0f, sindf(chancetime_hopFrame * 18.0f) * 50.0f, -50.0f);
+    chancetime_hopFrame += 1.0f;
+    if (chancetime_hopFrame >= 10.0f) {
+        chancetime_hopFrame = 0.0f;
         Hu3DModelPosSet(obj->model[1], -200.0f, 0.0f, -50.0f);
         Hu3DModelPosSet(obj->model[3], 200.0f, 0.0f, -50.0f);
         Hu3DModelPosSet(obj->model[2], -200.0f, 0.0f, -50.0f);
         Hu3DModelPosSet(obj->model[4], 200.0f, 0.0f, -50.0f);
-        D_8010FB00_chancetime = 0;
-        D_8010FB04_chancetime = 1;
-        D_801100D8_chancetime = func_80107A80_chancetime;
+        chancetime_hopping = 0;
+        chancetime_hopDone = 1;
+        chancetime_pairFunc = chancetime_ActorIdle;
     }
 }
 
-extern f32 D_8010FB7C_chancetime;
+extern f32 chancetime_smallHopFrame;
 
-void func_80108578_chancetime(omObjData *obj) {
-    Hu3DModelPosSet(obj->model[1], -200.0f, sindf(D_8010FB7C_chancetime * 36.0f) * 20.0f, -50.0f);
-    Hu3DModelPosSet(obj->model[3], 200.0f, sindf(D_8010FB7C_chancetime * 36.0f) * 20.0f, -50.0f);
-    D_8010FB7C_chancetime += 1.0f;
-    if (D_8010FB7C_chancetime >= 5.0f) {
-        D_8010FB7C_chancetime = 0.0f;
+// Hop once, 20 units high. Nothing in this overlay selects it.
+void chancetime_PairSmallHop(omObjData *obj) {
+    Hu3DModelPosSet(obj->model[1], -200.0f, sindf(chancetime_smallHopFrame * 36.0f) * 20.0f, -50.0f);
+    Hu3DModelPosSet(obj->model[3], 200.0f, sindf(chancetime_smallHopFrame * 36.0f) * 20.0f, -50.0f);
+    chancetime_smallHopFrame += 1.0f;
+    if (chancetime_smallHopFrame >= 5.0f) {
+        chancetime_smallHopFrame = 0.0f;
         Hu3DModelPosSet(obj->model[1], -200.0f, 0.0f, -50.0f);
         Hu3DModelPosSet(obj->model[3], 200.0f, 0.0f, -50.0f);
         Hu3DModelPosSet(obj->model[2], -200.0f, 0.0f, -50.0f);
         Hu3DModelPosSet(obj->model[4], 200.0f, 0.0f, -50.0f);
-        D_8010FB00_chancetime = 0;
-        D_8010FB04_chancetime = 1;
-        D_801100D8_chancetime = func_80107A80_chancetime;
+        chancetime_hopping = 0;
+        chancetime_hopDone = 1;
+        chancetime_pairFunc = chancetime_ActorIdle;
     }
 }
 
-void func_801086DC_chancetime(void) {
-    D_801100D8_chancetime = func_80107A98_chancetime;
+// Start the trumpet routine. Nothing in this overlay calls it.
+void chancetime_PairRaise(void) {
+    chancetime_pairFunc = chancetime_PairRaiseStart;
 }
 
-void func_801086F0_chancetime(void) {
-    D_801100D8_chancetime = (void (*)(void))func_80107E40_chancetime;
+// Select the second blow. Nothing in this overlay calls it.
+void chancetime_PairBlowAgainSet(void) {
+    chancetime_pairFunc = (void (*)(void))chancetime_PairBlowAgainStart;
 }
 
-void func_80108704_chancetime(void) {
-    D_8010FB00_chancetime = 1;
-    D_8010FB04_chancetime = 0;
-    D_801100D8_chancetime = (void (*)(void))func_80108414_chancetime;
+// Start the hop.
+void chancetime_PairHopStart(void) {
+    chancetime_hopping = 1;
+    chancetime_hopDone = 0;
+    chancetime_pairFunc = (void (*)(void))chancetime_PairHop;
 }
 
-s32 func_8010872C_chancetime(void) {
-    return D_8010FB04_chancetime;
+// Returns 1 once the hop is over.
+s32 chancetime_PairHopDoneCheck(void) {
+    return chancetime_hopDone;
 }
 
 void HmfSprFrameSet(s16, s32);
 void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
-extern const char D_8010FC8C_chancetime[];
-extern s16 D_8010FE80_chancetime[];
+extern const char chancetime_itemHookName[];
+extern s16 chancetime_burstSprites[];
 
-void func_80108738_chancetime(omObjData *obj) {
+// Show a burst effect at each trumpet.
+void chancetime_TrumpetBurst(omObjData *obj) {
     f32 mtx[4][4];
     Vec pos;
     f32 angle;
     f32 time;
 
     time = HmfModelData[obj->model[1]].unk40;
-    Hu3DMotionObjMtxGet(obj->model[1], time, D_8010FC8C_chancetime, mtx);
+    Hu3DMotionObjMtxGet(obj->model[1], time, chancetime_itemHookName, mtx);
     angle = -HmfModelData[obj->model[1]].rot.y;
     pos.x = cosdf(angle) * mtx[3][0] - sindf(angle) * mtx[3][2];
     pos.y = mtx[3][1];
@@ -403,9 +422,9 @@ void func_80108738_chancetime(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[7], 4, 0);
     Hu3DMotionAttrChange(obj->model[7], 2, 0);
     Hu3DMotionAttrChange(obj->model[7], 1, 0);
-    HmfSprFrameSet(D_8010FE80_chancetime[0], 0);
+    HmfSprFrameSet(chancetime_burstSprites[0], 0);
     time = HmfModelData[obj->model[3]].unk40;
-    Hu3DMotionObjMtxGet(obj->model[3], time, D_8010FC8C_chancetime, mtx);
+    Hu3DMotionObjMtxGet(obj->model[3], time, chancetime_itemHookName, mtx);
     angle = -HmfModelData[obj->model[3]].rot.y;
     pos.x = cosdf(angle) * mtx[3][0] - sindf(angle) * mtx[3][2];
     pos.y = mtx[3][1];
@@ -414,31 +433,34 @@ void func_80108738_chancetime(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[8], 4, 0);
     Hu3DMotionAttrChange(obj->model[8], 2, 0);
     Hu3DMotionAttrChange(obj->model[8], 1, 0);
-    HmfSprFrameSet(D_8010FE80_chancetime[1], 0);
+    HmfSprFrameSet(chancetime_burstSprites[1], 0);
 }
 
-extern s32 D_8010FB08_chancetime;
+extern s32 chancetime_unusedFB08;
 
-void func_80108A88_chancetime(void) {
-    omObjData *obj = D_801100D4_chancetime.obj;
+// Return the two to their resting motion.
+void chancetime_PairRest(void) {
+    omObjData *obj = chancetime_pair.obj;
 
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
     Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[5]].unk02, 0, 30, 2);
-    D_8010FB08_chancetime = 0;
-    D_801100D4_chancetime.func = func_80107A88_chancetime;
+    chancetime_unusedFB08 = 0;
+    chancetime_pair.func = chancetime_PairIdle;
 }
 
-void func_80107A80_chancetime(void);
+void chancetime_ActorIdle(void);
 
-void func_80108B50_chancetime(void) {
-    omObjData *obj = D_801100D4_chancetime.obj;
+// Play the two trumpeters' motion for while a message is shown.
+void chancetime_PairTalk(void) {
+    omObjData *obj = chancetime_pair.obj;
 
-    D_801100D4_chancetime.func = func_80107A80_chancetime;
+    chancetime_pair.func = chancetime_ActorIdle;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
     Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
 }
 
-void func_80108C08_chancetime(s16 model, s16 index, s16 motion) {
+// Restart a face animation on a model, or remove it.
+void chancetime_FaceAnimSet(s16 model, s16 index, s16 motion) {
     MotionLinkWork *work;
 
     if (index >= 0) {
@@ -456,41 +478,43 @@ void func_80108C08_chancetime(s16 model, s16 index, s16 motion) {
     }
 }
 
-void func_80108CDC_chancetime(void) {
+// Process: the first of the trumpeters that run in at the start.
+void chancetime_Trumpeter0Proc(void) {
     omObjData *obj;
     omObjData *cast;
     void *data;
     s32 anim;
 
     obj = omAddObj(20, 4, 0, -1, NULL);
-    D_80110088_chancetime[0].obj = obj;
-    cast = D_801100D4_chancetime.obj;
+    chancetime_trumpeters[0].obj = obj;
+    cast = chancetime_pair.obj;
     obj->model[1] = ModelRead3(0xA0000, 0x2A9);
-    Hu3DModelPosSet(obj->model[1], D_8010FB0C_chancetime.x, D_8010FB0C_chancetime.y, D_8010FB0C_chancetime.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter0Pos.x, chancetime_trumpeter0Pos.y, chancetime_trumpeter0Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     data = DataRead(0xA002A);
-    anim = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8010FC80_chancetime);
+    anim = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, chancetime_faceAnimName);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
     HmfAnimFlagSet(anim, 1, 0);
     HmfAnimBankSet(anim, 0);
     obj->model[2] = ModelRead3(9, 0x2B9);
-    Hu3DModelPosSet(obj->model[2], D_8010FB0C_chancetime.x, D_8010FB0C_chancetime.y, D_8010FB0C_chancetime.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter0Pos.x, chancetime_trumpeter0Pos.y, chancetime_trumpeter0Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 30, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_80110088_chancetime[0].func = (void (*)(void))func_80108EDC_chancetime;
+    chancetime_trumpeters[0].func = (void (*)(void))chancetime_Trumpeter0Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))D_8011008C_chancetime)(obj);
+        ((void (*)(omObjData *))chancetime_trumpeter0Func)(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010BC88_chancetime(omObjData *obj, f32 x, f32 y, f32 z, s32 time);
-void func_8010BD40_chancetime(void);
-extern void (*D_8011008C_chancetime)(void);
-void func_80108EDC_chancetime(omObjData *obj) {
+void chancetime_TurnAndWalk(omObjData *obj, f32 x, f32 y, f32 z, s32 time);
+void chancetime_TitleProc(void);
+extern void (*chancetime_trumpeter0Func)(void);
+// Hop, play the motions, bring up the title, jump forward and leave.
+void chancetime_Trumpeter0Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     Vec pos;
@@ -500,7 +524,7 @@ void func_80108EDC_chancetime(omObjData *obj) {
     s32 j;
 
     model = obj->model[1];
-    cast = D_801100D4_chancetime.obj;
+    cast = chancetime_pair.obj;
     HuPrcSleep(5);
     HuPrcSleep(2);
     y = HmfModelData[model].pos.y;
@@ -518,19 +542,19 @@ void func_80108EDC_chancetime(omObjData *obj) {
         for (i = 0; i < 2; i++) {
             Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
-            func_8010B7A0_chancetime(model);
+            chancetime_WaitMotionEnd(model);
         }
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[8]].unk02, 0, 10, 0);
     HuPrcSleep(20);
-    omAddPrcObj(func_8010BD40_chancetime, 0x1001, 0x2000, 0);
+    omAddPrcObj(chancetime_TitleProc, 0x1001, 0x2000, 0);
     HuPrcSleep(10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[12]].unk02, 0, 10, 0);
     pos.x = HmfModelData[model].pos.x;
@@ -557,44 +581,46 @@ void func_80108EDC_chancetime(omObjData *obj) {
     HmfModelData[obj->model[2]].pos.y = 0.0f;
     HmfModelData[obj->model[2]].pos.z = HmfModelData[model].pos.z;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
-    func_8010BC88_chancetime(obj, 0.0f, 0.0f, 500.0f, 5);
+    chancetime_TurnAndWalk(obj, 0.0f, 0.0f, 500.0f, 5);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_8011008C_chancetime = func_80107A80_chancetime;
+    chancetime_trumpeter0Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast D_80110088_chancetime[];
-extern Vec D_8010FB18_chancetime;
-extern void (*D_80110094_chancetime)(void);
-void func_8010963C_chancetime(omObjData *obj);
+extern ChanceCast chancetime_trumpeters[];
+extern Vec chancetime_trumpeter1Pos;
+extern void (*chancetime_trumpeter1Func)(void);
+void chancetime_Trumpeter1Intro(omObjData *obj);
 
-void func_801094CC_chancetime(void) {
+// Process: the second trumpeter.
+void chancetime_Trumpeter1Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    D_80110088_chancetime[1].obj = obj;
-    cast = D_801100D4_chancetime.obj;
-    src = D_80110088_chancetime[0].obj;
+    chancetime_trumpeters[1].obj = obj;
+    cast = chancetime_pair.obj;
+    src = chancetime_trumpeters[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], D_8010FB18_chancetime.x, D_8010FB18_chancetime.y, D_8010FB18_chancetime.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter1Pos.x, chancetime_trumpeter1Pos.y, chancetime_trumpeter1Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], D_8010FB18_chancetime.x, D_8010FB18_chancetime.y, D_8010FB18_chancetime.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter1Pos.x, chancetime_trumpeter1Pos.y, chancetime_trumpeter1Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    D_80110088_chancetime[1].func = (void (*)(void))func_8010963C_chancetime;
+    chancetime_trumpeters[1].func = (void (*)(void))chancetime_Trumpeter1Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))D_80110094_chancetime)(obj);
+        ((void (*)(omObjData *))chancetime_trumpeter1Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*D_80110094_chancetime)(void);
-void func_8010BC88_chancetime(omObjData *obj, f32 x, f32 y, f32 z, s32 time);
-void func_8010963C_chancetime(omObjData *obj) {
+extern void (*chancetime_trumpeter1Func)(void);
+void chancetime_TurnAndWalk(omObjData *obj, f32 x, f32 y, f32 z, s32 time);
+// Hop, play the motions, walk to the left and disappear.
+void chancetime_Trumpeter1Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -602,7 +628,7 @@ void func_8010963C_chancetime(omObjData *obj) {
     s32 j;
 
     model = obj->model[1];
-    cast = D_801100D4_chancetime.obj;
+    cast = chancetime_pair.obj;
     HuPrcSleep(5);
     HuPrcSleep(4);
     y = HmfModelData[model].pos.y;
@@ -620,56 +646,58 @@ void func_8010963C_chancetime(omObjData *obj) {
         for (i = 0; i < 2; i++) {
             Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
-            func_8010B7A0_chancetime(model);
+            chancetime_WaitMotionEnd(model);
         }
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].unk02, 0, 10, 0);
     HuPrcSleep(50);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
-    func_8010BC88_chancetime(obj, -400.0f, 0.0f, 300.0f, 10);
+    chancetime_TurnAndWalk(obj, -400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_80110094_chancetime = func_80107A80_chancetime;
+    chancetime_trumpeter1Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast D_80110088_chancetime[];
-extern Vec D_8010FB24_chancetime;
-extern void (*D_8011009C_chancetime)(void);
-void func_80109B70_chancetime(omObjData *obj);
+extern ChanceCast chancetime_trumpeters[];
+extern Vec chancetime_trumpeter2Pos;
+extern void (*chancetime_trumpeter2Func)(void);
+void chancetime_Trumpeter2Intro(omObjData *obj);
 
-void func_80109A00_chancetime(void) {
+// Process: the third trumpeter.
+void chancetime_Trumpeter2Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    D_80110088_chancetime[2].obj = obj;
-    cast = D_801100D4_chancetime.obj;
-    src = D_80110088_chancetime[0].obj;
+    chancetime_trumpeters[2].obj = obj;
+    cast = chancetime_pair.obj;
+    src = chancetime_trumpeters[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], D_8010FB24_chancetime.x, D_8010FB24_chancetime.y, D_8010FB24_chancetime.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter2Pos.x, chancetime_trumpeter2Pos.y, chancetime_trumpeter2Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], D_8010FB24_chancetime.x, D_8010FB24_chancetime.y, D_8010FB24_chancetime.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter2Pos.x, chancetime_trumpeter2Pos.y, chancetime_trumpeter2Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    D_80110088_chancetime[2].func = (void (*)(void))func_80109B70_chancetime;
+    chancetime_trumpeters[2].func = (void (*)(void))chancetime_Trumpeter2Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))D_8011009C_chancetime)(obj);
+        ((void (*)(omObjData *))chancetime_trumpeter2Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*D_8011009C_chancetime)(void);
-void func_80109B70_chancetime(omObjData *obj) {
+extern void (*chancetime_trumpeter2Func)(void);
+// Hop, play the motions, walk to the left and disappear.
+void chancetime_Trumpeter2Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -677,7 +705,7 @@ void func_80109B70_chancetime(omObjData *obj) {
     s32 j;
 
     model = obj->model[1];
-    cast = D_801100D4_chancetime.obj;
+    cast = chancetime_pair.obj;
     HuPrcSleep(5);
     HuPrcSleep(1);
     y = HmfModelData[model].pos.y;
@@ -695,56 +723,58 @@ void func_80109B70_chancetime(omObjData *obj) {
         for (i = 0; i < 2; i++) {
             Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
-            func_8010B7A0_chancetime(model);
+            chancetime_WaitMotionEnd(model);
         }
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].unk02, 0, 10, 0);
     HuPrcSleep(50);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
-    func_8010BC88_chancetime(obj, -200.0f, 0.0f, 300.0f, 10);
+    chancetime_TurnAndWalk(obj, -200.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_8011009C_chancetime = func_80107A80_chancetime;
+    chancetime_trumpeter2Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast D_80110088_chancetime[];
-extern Vec D_8010FB30_chancetime;
-extern void (*D_801100A4_chancetime)(void);
-void func_8010A0A4_chancetime(omObjData *obj);
+extern ChanceCast chancetime_trumpeters[];
+extern Vec chancetime_trumpeter3Pos;
+extern void (*chancetime_trumpeter3Func)(void);
+void chancetime_Trumpeter3Intro(omObjData *obj);
 
-void func_80109F34_chancetime(void) {
+// Process: the fourth trumpeter.
+void chancetime_Trumpeter3Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    D_80110088_chancetime[3].obj = obj;
-    cast = D_801100D4_chancetime.obj;
-    src = D_80110088_chancetime[0].obj;
+    chancetime_trumpeters[3].obj = obj;
+    cast = chancetime_pair.obj;
+    src = chancetime_trumpeters[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], D_8010FB30_chancetime.x, D_8010FB30_chancetime.y, D_8010FB30_chancetime.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter3Pos.x, chancetime_trumpeter3Pos.y, chancetime_trumpeter3Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], D_8010FB30_chancetime.x, D_8010FB30_chancetime.y, D_8010FB30_chancetime.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter3Pos.x, chancetime_trumpeter3Pos.y, chancetime_trumpeter3Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    D_80110088_chancetime[3].func = (void (*)(void))func_8010A0A4_chancetime;
+    chancetime_trumpeters[3].func = (void (*)(void))chancetime_Trumpeter3Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))D_801100A4_chancetime)(obj);
+        ((void (*)(omObjData *))chancetime_trumpeter3Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*D_801100A4_chancetime)(void);
-void func_8010A0A4_chancetime(omObjData *obj) {
+extern void (*chancetime_trumpeter3Func)(void);
+// Hop, play the motions, walk to the right and disappear.
+void chancetime_Trumpeter3Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -752,7 +782,7 @@ void func_8010A0A4_chancetime(omObjData *obj) {
     s32 j;
 
     model = obj->model[1];
-    cast = D_801100D4_chancetime.obj;
+    cast = chancetime_pair.obj;
     HuPrcSleep(5);
     HuPrcSleep(3);
     y = HmfModelData[model].pos.y;
@@ -770,56 +800,58 @@ void func_8010A0A4_chancetime(omObjData *obj) {
         for (i = 0; i < 2; i++) {
             Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
-            func_8010B7A0_chancetime(model);
+            chancetime_WaitMotionEnd(model);
         }
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].unk02, 0, 10, 0);
     HuPrcSleep(50);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
-    func_8010BC88_chancetime(obj, 200.0f, 0.0f, 300.0f, 10);
+    chancetime_TurnAndWalk(obj, 200.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_801100A4_chancetime = func_80107A80_chancetime;
+    chancetime_trumpeter3Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast D_80110088_chancetime[];
-extern Vec D_8010FB3C_chancetime;
-extern void (*D_801100AC_chancetime)(void);
-void func_8010A5D8_chancetime(omObjData *obj);
+extern ChanceCast chancetime_trumpeters[];
+extern Vec chancetime_trumpeter4Pos;
+extern void (*chancetime_trumpeter4Func)(void);
+void chancetime_Trumpeter4Intro(omObjData *obj);
 
-void func_8010A468_chancetime(void) {
+// Process: the fifth trumpeter.
+void chancetime_Trumpeter4Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    D_80110088_chancetime[4].obj = obj;
-    cast = D_801100D4_chancetime.obj;
-    src = D_80110088_chancetime[0].obj;
+    chancetime_trumpeters[4].obj = obj;
+    cast = chancetime_pair.obj;
+    src = chancetime_trumpeters[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], D_8010FB3C_chancetime.x, D_8010FB3C_chancetime.y, D_8010FB3C_chancetime.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter4Pos.x, chancetime_trumpeter4Pos.y, chancetime_trumpeter4Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], D_8010FB3C_chancetime.x, D_8010FB3C_chancetime.y, D_8010FB3C_chancetime.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter4Pos.x, chancetime_trumpeter4Pos.y, chancetime_trumpeter4Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    D_80110088_chancetime[4].func = (void (*)(void))func_8010A5D8_chancetime;
+    chancetime_trumpeters[4].func = (void (*)(void))chancetime_Trumpeter4Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))D_801100AC_chancetime)(obj);
+        ((void (*)(omObjData *))chancetime_trumpeter4Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*D_801100AC_chancetime)(void);
-void func_8010A5D8_chancetime(omObjData *obj) {
+extern void (*chancetime_trumpeter4Func)(void);
+// Hop, play the motions, walk to the right and disappear.
+void chancetime_Trumpeter4Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -827,7 +859,7 @@ void func_8010A5D8_chancetime(omObjData *obj) {
     s32 j;
 
     model = obj->model[1];
-    cast = D_801100D4_chancetime.obj;
+    cast = chancetime_pair.obj;
     HuPrcSleep(5);
     HuPrcSleep(4);
     y = HmfModelData[model].pos.y;
@@ -845,49 +877,51 @@ void func_8010A5D8_chancetime(omObjData *obj) {
         for (i = 0; i < 2; i++) {
             Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
-            func_8010B7A0_chancetime(model);
+            chancetime_WaitMotionEnd(model);
         }
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].unk02, 0, 10, 0);
     HuPrcSleep(50);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
-    func_8010BC88_chancetime(obj, 400.0f, 0.0f, 300.0f, 10);
+    chancetime_TurnAndWalk(obj, 400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_801100AC_chancetime = func_80107A80_chancetime;
+    chancetime_trumpeter4Func = chancetime_ActorIdle;
 }
 
-extern Vec D_8010FB48_chancetime;
-void func_8010AA90_chancetime(omObjData *obj);
+extern Vec chancetime_trumpeter5Pos;
+void chancetime_Trumpeter5Intro(omObjData *obj);
 
-void func_8010A99C_chancetime(void) {
-    omObjData *cast = D_801100D4_chancetime.obj;
+// Process: the sixth, using the left model of the pair.
+void chancetime_Trumpeter5Proc(void) {
+    omObjData *cast = chancetime_pair.obj;
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    D_80110088_chancetime[5].obj = obj;
+    chancetime_trumpeters[5].obj = obj;
     obj->model[1] = cast->model[1];
     obj->model[2] = cast->model[2];
-    Hu3DModelPosSet(obj->model[1], D_8010FB48_chancetime.x, D_8010FB48_chancetime.y, D_8010FB48_chancetime.z);
-    Hu3DModelPosSet(obj->model[2], D_8010FB48_chancetime.x, D_8010FB48_chancetime.y, D_8010FB48_chancetime.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter5Pos.x, chancetime_trumpeter5Pos.y, chancetime_trumpeter5Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter5Pos.x, chancetime_trumpeter5Pos.y, chancetime_trumpeter5Pos.z);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_80110088_chancetime[5].func = (void (*)(void))func_8010AA90_chancetime;
+    chancetime_trumpeters[5].func = (void (*)(void))chancetime_Trumpeter5Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))D_80110088_chancetime[5].func)(obj);
+        ((void (*)(omObjData *))chancetime_trumpeters[5].func)(obj);
         HuPrcVSleep();
     }
 }
 
 
-extern void (*D_801100B4_chancetime)(void);
-void func_8010AA90_chancetime(omObjData *obj) {
+extern void (*chancetime_trumpeter5Func)(void);
+// Hop, play the motions, jump forward and end the introduction.
+void chancetime_Trumpeter5Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     Vec pos;
@@ -896,8 +930,8 @@ void func_8010AA90_chancetime(omObjData *obj) {
     s32 i;
     s32 j;
 
-    model = D_801100D4_chancetime.obj->model[1];
-    cast = D_801100D4_chancetime.obj;
+    model = chancetime_pair.obj->model[1];
+    cast = chancetime_pair.obj;
     HuPrcSleep(5);
     HuPrcSleep(3);
     y = HmfModelData[model].pos.y;
@@ -915,14 +949,14 @@ void func_8010AA90_chancetime(omObjData *obj) {
         for (i = 0; i < 2; i++) {
             Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
-            func_8010B7A0_chancetime(model);
+            chancetime_WaitMotionEnd(model);
         }
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[9]].unk02, 0, 10, 0);
@@ -952,34 +986,36 @@ void func_8010AA90_chancetime(omObjData *obj) {
     HmfModelData[obj->model[2]].pos.y = 0.0f;
     HmfModelData[obj->model[2]].pos.z = HmfModelData[model].pos.z;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[5]].unk02, 0, 10, 2);
-    D_8010FB60_chancetime = 1;
-    D_801100B4_chancetime = func_80107A80_chancetime;
+    chancetime_introDone = 1;
+    chancetime_trumpeter5Func = chancetime_ActorIdle;
 }
 
-extern Vec D_8010FB54_chancetime;
-void func_8010B124_chancetime(omObjData *obj);
+extern Vec chancetime_trumpeter6Pos;
+void chancetime_Trumpeter6Intro(omObjData *obj);
 
-void func_8010B030_chancetime(void) {
-    omObjData *cast = D_801100D4_chancetime.obj;
+// Process: the seventh, using the right model of the pair.
+void chancetime_Trumpeter6Proc(void) {
+    omObjData *cast = chancetime_pair.obj;
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    D_80110088_chancetime[6].obj = obj;
+    chancetime_trumpeters[6].obj = obj;
     obj->model[1] = cast->model[3];
     obj->model[2] = cast->model[4];
-    Hu3DModelPosSet(obj->model[1], D_8010FB54_chancetime.x, D_8010FB54_chancetime.y, D_8010FB54_chancetime.z);
-    Hu3DModelPosSet(obj->model[2], D_8010FB54_chancetime.x, D_8010FB54_chancetime.y, D_8010FB54_chancetime.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter6Pos.x, chancetime_trumpeter6Pos.y, chancetime_trumpeter6Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter6Pos.x, chancetime_trumpeter6Pos.y, chancetime_trumpeter6Pos.z);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_80110088_chancetime[6].func = (void (*)(void))func_8010B124_chancetime;
+    chancetime_trumpeters[6].func = (void (*)(void))chancetime_Trumpeter6Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))D_80110088_chancetime[6].func)(obj);
+        ((void (*)(omObjData *))chancetime_trumpeters[6].func)(obj);
         HuPrcVSleep();
     }
 }
 
 
-extern void (*D_801100BC_chancetime)(void);
-void func_8010B124_chancetime(omObjData *obj) {
+extern void (*chancetime_trumpeter6Func)(void);
+// Hop, play the motions, jump forward, walk to the right and disappear.
+void chancetime_Trumpeter6Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     Vec pos;
@@ -988,8 +1024,8 @@ void func_8010B124_chancetime(omObjData *obj) {
     s32 i;
     s32 j;
 
-    model = D_801100D4_chancetime.obj->model[3];
-    cast = D_801100D4_chancetime.obj;
+    model = chancetime_pair.obj->model[3];
+    cast = chancetime_pair.obj;
     HuPrcSleep(5);
     HuPrcSleep(4);
     y = HmfModelData[model].pos.y;
@@ -1007,14 +1043,14 @@ void func_8010B124_chancetime(omObjData *obj) {
         for (i = 0; i < 2; i++) {
             Hu3DMotionShiftSet(model, HmfModelData[cast->motion[5]].unk02, 0, 10, 0);
             Hu3DMotionSpeedSet(model, 1.5f);
-            func_8010B7A0_chancetime(model);
+            chancetime_WaitMotionEnd(model);
         }
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[6]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
         Hu3DMotionShiftSet(model, HmfModelData[cast->motion[7]].unk02, 0, 10, 0);
         Hu3DMotionSpeedSet(model, 1.5f);
-        func_8010B7A0_chancetime(model);
+        chancetime_WaitMotionEnd(model);
     }
     HuPrcSleep(1);
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[10]].unk02, 0, 10, 0);
@@ -1044,13 +1080,14 @@ void func_8010B124_chancetime(omObjData *obj) {
     HmfModelData[obj->model[2]].pos.y = 0.0f;
     HmfModelData[obj->model[2]].pos.z = HmfModelData[model].pos.z;
     Hu3DMotionShiftSet(model, HmfModelData[cast->motion[1]].unk02, 0, 10, 2);
-    func_8010BC88_chancetime(obj, 400.0f, 0.0f, 300.0f, 10);
+    chancetime_TurnAndWalk(obj, 400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    D_801100BC_chancetime = func_80107A80_chancetime;
+    chancetime_trumpeter6Func = chancetime_ActorIdle;
 }
 
-s32 func_8010B6F4_chancetime(s16 model) {
+// Returns -1 when the model's motion has ended.
+s32 chancetime_MotionEndedCheck(s16 model) {
     f32 frame = Hu3DMotionShiftTimeGet(model);
     s32 ret = 0;
 
@@ -1062,27 +1099,31 @@ s32 func_8010B6F4_chancetime(s16 model) {
     return ret;
 }
 
-void func_8010B7A0_chancetime(s16 model) {
+// Wait at least 15 frames, then until the motion ends.
+void chancetime_WaitMotionEnd(s16 model) {
     HuPrcSleep(15);
-    while (func_8010B6F4_chancetime(model) == 0) {
+    while (chancetime_MotionEndedCheck(model) == 0) {
         HuPrcVSleep();
     }
 }
 
-void func_8010B7EC_chancetime(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+// MoveTo with the target as three numbers. Nothing in this overlay calls it.
+void chancetime_MoveToXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    func_8010B818_chancetime(arg0, &pos, arg4);
+    chancetime_MoveTo(obj, &pos, frames);
 }
 
-void func_8010B818_chancetime(omObjData *arg0, Vec *arg1, s32 arg2) {
-    func_8010B834_chancetime(arg0, arg1, arg2, 1);
+// Walk to a point, turning to face it.
+void chancetime_MoveTo(omObjData *obj, Vec *dest, s32 frames) {
+    chancetime_MoveOverTime(obj, dest, frames, 1);
 }
 
-void func_8010B834_chancetime(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
+// Move in a straight line over some frames, optionally turning to face the way.
+void chancetime_MoveOverTime(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     Vec start;
     Vec diff;
     Vec step;
@@ -1121,7 +1162,8 @@ void func_8010B834_chancetime(omObjData *obj, Vec *dest, s32 frames, s32 turn) {
     HuPrcVSleep();
 }
 
-void func_8010BA68_chancetime(omObjData *obj, Vec *rot, s32 frames) {
+// Ease the model to a rotation over some frames.
+void chancetime_RotateOverTime(omObjData *obj, Vec *rot, s32 frames) {
     s16 model = obj->model[1];
     Vec start;
     Vec diff;
@@ -1147,16 +1189,18 @@ void func_8010BA68_chancetime(omObjData *obj, Vec *rot, s32 frames) {
     HuPrcVSleep();
 }
 
-void func_8010BC10_chancetime(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4) {
+// RotateOverTime with the angles as three numbers.
+void chancetime_RotateOverTimeXYZ(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     Vec pos;
 
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    func_8010BA68_chancetime(arg0, &pos, arg4);
+    chancetime_RotateOverTime(obj, &pos, frames);
 }
 
-f32 func_8010BC3C_chancetime(Vec *from, Vec *to) {
+// Heading from one point to another.
+f32 chancetime_CalcYaw(Vec *from, Vec *to) {
     Vec diff;
 
     diff.x = to->x - from->x;
@@ -1164,7 +1208,8 @@ f32 func_8010BC3C_chancetime(Vec *from, Vec *to) {
     return -(atan2df(diff.z, diff.x) - 90.0f);
 }
 
-void func_8010BC88_chancetime(omObjData *obj, f32 x, f32 y, f32 z, s32 time) {
+// Turn toward a point, then walk there.
+void chancetime_TurnAndWalk(omObjData *obj, f32 x, f32 y, f32 z, s32 frames) {
     s16 id = obj->model[1];
     Vec from;
     Vec to;
@@ -1175,11 +1220,12 @@ void func_8010BC88_chancetime(omObjData *obj, f32 x, f32 y, f32 z, s32 time) {
     to.x = x;
     to.y = y;
     to.z = z;
-    func_8010BC10_chancetime(obj, 0.0f, func_8010BC3C_chancetime(&from, &to), 0.0f, 10);
-    func_8010B818_chancetime(obj, &to, time);
+    chancetime_RotateOverTimeXYZ(obj, 0.0f, chancetime_CalcYaw(&from, &to), 0.0f, 10);
+    chancetime_MoveTo(obj, &to, frames);
 }
 
-void func_8010BD40_chancetime(void) {
+// Process: pop up the title sprite, then grow and fade it.
+void chancetime_TitleProc(void) {
     f32 scale = 0.0f;
     s16 file = espFileLoad(0x1C0006);
     s16 sprite = InitEspriteSlot(file, 0, 0);
@@ -1214,16 +1260,18 @@ void func_8010BD40_chancetime(void) {
     }
 }
 
-s32 func_8010BF3C_chancetime(void) {
-    return D_8010FB60_chancetime;
+// Returns 1 once the introduction is over.
+s32 chancetime_IntroDoneCheck(void) {
+    return chancetime_introDone;
 }
 
-void func_8010BF48_chancetime(void) {
-    omObjData *obj = D_801100D4_chancetime.obj;
+// Turn the left one of the pair to 45 degrees.
+void chancetime_PairFaceCentre(void) {
+    omObjData *obj = chancetime_pair.obj;
 
-    func_8010BC10_chancetime(obj, 0.0f, 45.0f, 0.0f, 10);
+    chancetime_RotateOverTimeXYZ(obj, 0.0f, 45.0f, 0.0f, 10);
 }
 
-const char D_8010FC80_chancetime[] = "c160n_0_DEF";
+const char chancetime_faceAnimName[] = "c160n_0_DEF";
 
-const char D_8010FC8C_chancetime[] = "item_hook";
+const char chancetime_itemHookName[] = "item_hook";

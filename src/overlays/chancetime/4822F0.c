@@ -1,46 +1,47 @@
 #include "common.h"
 
-extern s32 D_8010FE74_chancetime;
-extern s32 D_8010FAF0_chancetime;
-extern s8 D_8010FE78_chancetime;
-extern void (*D_801100C4_chancetime)();
+extern s32 chancetime_playerReady;
+extern s32 chancetime_hitDone;
+extern s8 chancetime_hitReel;
+extern void (*chancetime_playerFunc)();
 
-void func_80106BEC_chancetime();
+void chancetime_PlayerHitBlock();
 
-void func_80106770_chancetime();
+void chancetime_PlayerWalkIn();
 typedef struct ChancetimeActor {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
 } ChancetimeActor;
-extern ChancetimeActor D_801100C0_chancetime;
-extern s32 D_8010FE70_chancetime;
+extern ChancetimeActor chancetime_playerActor;
+extern s32 chancetime_entering;
 
-void func_8010684C_chancetime();
-extern f32 D_8010FAF4_chancetime;
+void chancetime_PlayerTurnToCamera();
+extern f32 chancetime_playerX;
 
-extern f32 D_8010FAFC_chancetime;
+extern f32 chancetime_blockScale;
 
-extern s8 D_801100D0_chancetime[];
-extern s16 D_8010FE7C_chancetime;
+extern s8 chancetime_playerOrder[];
+extern s16 chancetime_happyFaceAnim;
 
-extern s16 D_8010FE7E_chancetime;
+extern s16 chancetime_otherFaceAnim;
 
-extern f32 D_8010FAF8_chancetime;
-void func_80106A2C_chancetime(omObjData *);
+extern f32 chancetime_playerYaw;
+void chancetime_BlockAppear(omObjData *);
 
 s16 HuSprAnimDataLoad(s32);
-void func_80106760_chancetime(void);
-void func_80106768_chancetime(void);
+void chancetime_PlayerIdle(void);
+void chancetime_PlayerDestroy(void);
 extern s32 D_800A178C_main[][6];
-extern s16 D_8010FE7A_chancetime[];
+extern s16 chancetime_playerFaceAnims[];
 
-void func_80106320_chancetime(void) {
+// Process: load the player who hits the blocks, the block and its effect.
+void chancetime_PlayerProc(void) {
     omObjData *obj;
     s32 chr;
 
     obj = omAddObj(20, 6, 10, -1, NULL);
-    D_801100C0_chancetime.obj = obj;
-    chr = GwPlayer[D_801100D0_chancetime[0]].chr;
+    chancetime_playerActor.obj = obj;
+    chr = GwPlayer[chancetime_playerOrder[0]].chr;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], 360.0f, 0.0f, -50.0f);
@@ -61,11 +62,11 @@ void func_80106320_chancetime(void) {
     obj->model[4] = ModelRead3(0x5D0008, 0x2B9);
     Hu3DModelPosSet(obj->model[4], 180.0f, 220.0f, 0.0f);
     Hu3DModelAttrChange(obj->model[4], 4, 4);
-    D_8010FE7A_chancetime[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
-    D_8010FE7A_chancetime[1] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA5));
-    D_8010FE7A_chancetime[2] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA6));
+    chancetime_playerFaceAnims[0] = HuCharTexAnimLoad(obj->model[1], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    chancetime_playerFaceAnims[1] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA5));
+    chancetime_playerFaceAnims[2] = HuSprAnimDataLoad(HuCharDataIdGet(chr, 0xA6));
     Hu3DModelDynamicFree(obj->model[1]);
-    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[D_801100D0_chancetime[0]].chr, D_8010FE7A_chancetime[0]);
+    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[chancetime_playerOrder[0]].chr, chancetime_playerFaceAnims[0]);
     MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
     MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
     MotionRead(obj, 2, HuCharDataIdGet(chr, 47));
@@ -79,52 +80,56 @@ void func_80106320_chancetime(void) {
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    omPrcSetDestructor(0, func_80106768_chancetime);
-    D_801100C0_chancetime.func = func_80106760_chancetime;
+    omPrcSetDestructor(0, chancetime_PlayerDestroy);
+    chancetime_playerActor.func = chancetime_PlayerIdle;
     while (1) {
-        D_801100C4_chancetime(obj);
+        chancetime_playerFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80106760_chancetime(void) {
+// Do nothing.
+void chancetime_PlayerIdle(void) {
 }
 
-void func_80106768_chancetime(void) {
+// Do nothing.
+void chancetime_PlayerDestroy(void) {
 }
 
-void func_80106770_chancetime(omObjData *obj) {
+// Move the player in from the right.
+void chancetime_PlayerWalkIn(omObjData *obj) {
     char done = 0;
-    s16 new_var;
+    s16 shadow;
     if (1) {
-        D_8010FAF4_chancetime -= 25.0f;
-        if (D_8010FAF4_chancetime <= 180.0f) {
-            D_8010FAF4_chancetime = 180.0f;
+        chancetime_playerX -= 25.0f;
+        if (chancetime_playerX <= 180.0f) {
+            chancetime_playerX = 180.0f;
             done = 1;
         }
-        Hu3DModelPosSet(obj->model[1], D_8010FAF4_chancetime, 0.0f, -50.0f);
-        new_var = obj->model[2];
-        Hu3DModelPosSet(new_var, D_8010FAF4_chancetime, -10.0f, -((double)50.0f));
+        Hu3DModelPosSet(obj->model[1], chancetime_playerX, 0.0f, -50.0f);
+        shadow = obj->model[2];
+        Hu3DModelPosSet(shadow, chancetime_playerX, -10.0f, -((double)50.0f));
         if (done == 1) {
-            D_8010FAF4_chancetime = 360.0f;
-            D_801100C4_chancetime = func_8010684C_chancetime;
+            chancetime_playerX = 360.0f;
+            chancetime_playerFunc = chancetime_PlayerTurnToCamera;
         }
     }
 }
 
-void func_8010684C_chancetime(omObjData *obj) {
+// Turn the player to face the front.
+void chancetime_PlayerTurnToCamera(omObjData *obj) {
     s16 done = 0;
 
-    D_8010FAF8_chancetime += 8.0f;
-    if (D_8010FAF8_chancetime >= 90.0f) {
-        D_8010FAF8_chancetime = 90.0f;
+    chancetime_playerYaw += 8.0f;
+    if (chancetime_playerYaw >= 90.0f) {
+        chancetime_playerYaw = 90.0f;
         done = 1;
     }
-    Hu3DModelRotSet(obj->model[1], 0.0f, D_8010FAF8_chancetime + -90.0f, 0.0f);
+    Hu3DModelRotSet(obj->model[1], 0.0f, chancetime_playerYaw + -90.0f, 0.0f);
     if (done == 1) {
-        D_8010FAF8_chancetime = 0.0f;
-        D_8010FE70_chancetime = 0;
-        D_8010FE74_chancetime = done;
+        chancetime_playerYaw = 0.0f;
+        chancetime_entering = 0;
+        chancetime_playerReady = done;
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
         Hu3DModelScaleSet(obj->model[3], 0.2f, 0.2f, 0.2f);
         Hu3DMotionAttrChange(obj->model[3], 2, 0);
@@ -134,64 +139,70 @@ void func_8010684C_chancetime(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[4], 4, 0);
         Hu3DMotionAttrChange(obj->model[4], 2, 0);
         Hu3DMotionAttrChange(obj->model[4], 1, 0);
-        D_801100C4_chancetime = func_80106A2C_chancetime;
+        chancetime_playerFunc = chancetime_BlockAppear;
     }
 }
 
-void func_80106A2C_chancetime(omObjData *obj) {
+// Grow the block above the player.
+void chancetime_BlockAppear(omObjData *obj) {
     s32 done = 0;
 
     HuPrcSleep(2);
     HuAudFXPlay(0x501);
     do {
-        D_8010FAFC_chancetime += 0.14f;
-        if (D_8010FAFC_chancetime >= 0.7f) {
-            D_8010FAFC_chancetime = 0.7f;
+        chancetime_blockScale += 0.14f;
+        if (chancetime_blockScale >= 0.7f) {
+            chancetime_blockScale = 0.7f;
             done = 1;
         }
-        Hu3DModelScaleSet(obj->model[3], D_8010FAFC_chancetime, D_8010FAFC_chancetime, D_8010FAFC_chancetime);
+        Hu3DModelScaleSet(obj->model[3], chancetime_blockScale, chancetime_blockScale, chancetime_blockScale);
         HuPrcVSleep();
     } while (done != 1);
-    D_8010FAFC_chancetime = 0.0f;
-    D_801100C4_chancetime = func_80106760_chancetime;
+    chancetime_blockScale = 0.0f;
+    chancetime_playerFunc = chancetime_PlayerIdle;
 }
 
-void func_80106B18_chancetime(void) {
-    omObjData *obj = D_801100C0_chancetime.obj;
+// Start the player's entrance.
+void chancetime_PlayerEnter(void) {
+    omObjData *obj = chancetime_playerActor.obj;
 
-    D_8010FE70_chancetime = 1;
-    D_8010FE74_chancetime = 0;
+    chancetime_entering = 1;
+    chancetime_playerReady = 0;
     Hu3DMotionCopy(obj->model[1], obj->motion[1]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    D_801100C0_chancetime.func = func_80106770_chancetime;
+    chancetime_playerActor.func = chancetime_PlayerWalkIn;
 }
 
-s32 func_80106BB8_chancetime(void) {
-    return D_8010FE74_chancetime;
+// Returns 1 once the player has walked in and turned to the front.
+s32 chancetime_PlayerReadyCheck(void) {
+    return chancetime_playerReady;
 }
 
-void func_80106BC4_chancetime(s8 arg0) {
-    D_8010FE78_chancetime = arg0;
-    D_801100C4_chancetime = func_80106BEC_chancetime;
+// Have the player hit the block to stop the given reel.
+void chancetime_PlayerHitStart(s8 reel) {
+    chancetime_hitReel = reel;
+    chancetime_playerFunc = chancetime_PlayerHitBlock;
 }
 
-s32 func_80106BE0_chancetime(void) {
-    return D_8010FAF0_chancetime;
+// Returns 1 once the hit is over.
+s32 chancetime_PlayerHitDoneCheck(void) {
+    return chancetime_hitDone;
 }
 
-void func_80106760_chancetime(void);
-void func_8010D92C_chancetime(s8);
+void chancetime_PlayerIdle(void);
+void chancetime_ReelStop(s8);
 
-void func_80106BEC_chancetime(omObjData *obj) {
-    s16 player = D_801100D0_chancetime[0];
+// Wait for A (a computer player waits 15 to 29 frames), jump, and stop the reel.
+void chancetime_PlayerHitBlock(omObjData *obj) {
+    s16 player = chancetime_playerOrder[0];
     f32 frame;
     f32 zero;
     s16 hit;
     u8 pad;
 
-    D_8010FAF0_chancetime = 0;
+    chancetime_hitDone = 0;
     do {
         if (GwPlayer[player].stat & 1) {
             HuPrcSleep((u8)(rand8() % 15) + 15);
@@ -216,7 +227,7 @@ void func_80106BEC_chancetime(omObjData *obj) {
         if (hit == 0) {
             if (frame >= 5.0f) {
                 hit = 1;
-                func_8010D92C_chancetime(D_8010FE78_chancetime);
+                chancetime_ReelStop(chancetime_hitReel);
                 Hu3DMotionAttrChange(obj->model[3], 2, 0);
                 Hu3DMotionAttrChange(obj->model[3], 1, 0);
                 Hu3DMotionTimeSet(obj->model[3], 0.0f);
@@ -237,18 +248,19 @@ void func_80106BEC_chancetime(omObjData *obj) {
     Hu3DModelPosSet(obj->model[3], 180.0f, 220.0f, zero);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 20, 2);
     Hu3DMotionSpeedSet(obj->model[1], 1.0f);
-    D_8010FAF0_chancetime = 1;
-    D_801100C4_chancetime = func_80106760_chancetime;
+    chancetime_hitDone = 1;
+    chancetime_playerFunc = chancetime_PlayerIdle;
 }
 
-void func_80106F10_chancetime(void) {
-    omObjData *obj = D_801100C0_chancetime.obj;
+// Play the player's happy reaction.
+void chancetime_PlayerCheer(void) {
+    omObjData *obj = chancetime_playerActor.obj;
     f32 frame;
     f32 end;
 
     HuAudFXPlay(0x502);
-    CharFXPlay(0x274, GwPlayer[D_801100D0_chancetime[0]].chr);
-    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[D_801100D0_chancetime[0]].chr, D_8010FE7C_chancetime);
+    CharFXPlay(0x274, GwPlayer[chancetime_playerOrder[0]].chr);
+    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[chancetime_playerOrder[0]].chr, chancetime_happyFaceAnim);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
     HuPrcSleep(30);
     do {
@@ -258,14 +270,15 @@ void func_80106F10_chancetime(void) {
     } while (frame < end);
 }
 
-void func_8010705C_chancetime(void) {
-    omObjData *obj = D_801100C0_chancetime.obj;
+// Play the player's reaction to getting one coin or no change.
+void chancetime_PlayerNeutralReact(void) {
+    omObjData *obj = chancetime_playerActor.obj;
     f32 frame;
     f32 end;
 
     HuAudFXPlay(0x503);
-    CharFXPlay(0x26B, GwPlayer[D_801100D0_chancetime[0]].chr);
-    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[D_801100D0_chancetime[0]].chr, D_8010FE7E_chancetime);
+    CharFXPlay(0x26B, GwPlayer[chancetime_playerOrder[0]].chr);
+    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[chancetime_playerOrder[0]].chr, chancetime_otherFaceAnim);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
     HuPrcSleep(30);
     do {
@@ -275,14 +288,15 @@ void func_8010705C_chancetime(void) {
     } while (frame < end);
 }
 
-void func_801071A8_chancetime(void) {
-    omObjData *obj = D_801100C0_chancetime.obj;
+// Play the player's reaction to losing something.
+void chancetime_PlayerSad(void) {
+    omObjData *obj = chancetime_playerActor.obj;
     f32 frame;
     f32 end;
 
     HuAudFXPlay(0x503);
-    CharFXPlay(0x26B, GwPlayer[D_801100D0_chancetime[0]].chr);
-    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[D_801100D0_chancetime[0]].chr, D_8010FE7E_chancetime);
+    CharFXPlay(0x26B, GwPlayer[chancetime_playerOrder[0]].chr);
+    HuCharTexAnimStart(obj->model[1], 2, GwPlayer[chancetime_playerOrder[0]].chr, chancetime_otherFaceAnim);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 0);
     HuPrcSleep(30);
     do {

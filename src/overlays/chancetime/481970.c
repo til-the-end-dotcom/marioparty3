@@ -1,36 +1,38 @@
 #include "common.h"
+#include "chancetime.h"
 
-extern s32 D_8010FAE4_chancetime;
+extern s32 chancetime_panelsShown;
 
-extern s8 D_8010FAE8_chancetime;
-void func_801062DC_chancetime(void);
+extern s8 chancetime_exitStarted;
+void chancetime_Cleanup(void);
 
 void espAttrSet(u16, s32);
 
 typedef struct {
-    s8 a, b, c;
+    s8 first, second, third;
 } CtmPick;
-extern CtmPick D_8010FE64_chancetime;
-extern u8 D_8010FE65_chancetime[];
-extern s8 D_801100D0_chancetime[];
-extern s8 D_801100DC_chancetime;
-void func_80105E08_chancetime(omObjData *);
-void func_80106320_chancetime(void);
-void func_80107300_chancetime(void);
-void func_80108CDC_chancetime(void);
-void func_801094CC_chancetime(void);
-void func_80109A00_chancetime(void);
-void func_80109F34_chancetime(void);
-void func_8010A468_chancetime(void);
-void func_8010A99C_chancetime(void);
-void func_8010B030_chancetime(void);
-void func_8010BF80_chancetime(void);
-void func_8010DBB0_chancetime(void);
-void func_80106154_chancetime(void);
-void func_801061B8_chancetime(void);
-void func_80106240_chancetime(void);
+extern CtmPick chancetime_reelOrder;
+extern u8 chancetime_reelOrderLastTwo[];
+extern s8 chancetime_playerOrder[];
+extern s8 chancetime_turnTier;
+void chancetime_UpdateScene(omObjData *);
+void chancetime_PlayerProc(void);
+void chancetime_PairProc(void);
+void chancetime_Trumpeter0Proc(void);
+void chancetime_Trumpeter1Proc(void);
+void chancetime_Trumpeter2Proc(void);
+void chancetime_Trumpeter3Proc(void);
+void chancetime_Trumpeter4Proc(void);
+void chancetime_Trumpeter5Proc(void);
+void chancetime_Trumpeter6Proc(void);
+void chancetime_ReelsProc(void);
+void chancetime_TradeProc(void);
+void chancetime_CameraInit(void);
+void chancetime_CheckExitRequest(void);
+void chancetime_CreateBackground(void);
 
-void func_801059A0_chancetime(void) {
+// Entry point: order the players, draw the block order and create every process.
+void chancetime_Main(void) {
     omObjData *obj;
     s16 n;
     s16 p;
@@ -43,7 +45,7 @@ void func_801059A0_chancetime(void) {
     for (i = 0; i < 4; i++) {
         for (p = 0; p < 4; p++) {
             if (i == GwPlayer[p].group) {
-                D_801100D0_chancetime[n] = p;
+                chancetime_playerOrder[n] = p;
                 n++;
                 if (n >= 4) {
                     goto done;
@@ -55,26 +57,26 @@ void func_801059A0_chancetime(void) {
         }
     }
 done:
-    D_801100DC_chancetime = BoardGetTurnTier(-1);
+    chancetime_turnTier = BoardGetTurnTier(-1);
     r = (u8)(rand8() % 10) + 1;
     if (r < 8) {
-        D_8010FE64_chancetime.a = 2;
-        D_8010FE64_chancetime.b = 0;
-        D_8010FE64_chancetime.c = 1;
+        chancetime_reelOrder.first = 2;
+        chancetime_reelOrder.second = 0;
+        chancetime_reelOrder.third = 1;
     } else if (r < 10) {
-        D_8010FE64_chancetime.a = 0;
-        D_8010FE64_chancetime.b = 1;
-        D_8010FE64_chancetime.c = 2;
+        chancetime_reelOrder.first = 0;
+        chancetime_reelOrder.second = 1;
+        chancetime_reelOrder.third = 2;
     } else {
-        D_8010FE64_chancetime.a = 1;
-        D_8010FE64_chancetime.b = 0;
-        D_8010FE64_chancetime.c = 2;
+        chancetime_reelOrder.first = 1;
+        chancetime_reelOrder.second = 0;
+        chancetime_reelOrder.third = 2;
     }
     for (i = 0; i < 5; i++) {
         if (rand8() & 1) {
-            t = D_8010FE65_chancetime[0];
-            D_8010FE65_chancetime[0] = D_8010FE65_chancetime[1];
-            D_8010FE65_chancetime[1] = t;
+            t = chancetime_reelOrderLastTwo[0];
+            chancetime_reelOrderLastTwo[0] = chancetime_reelOrderLastTwo[1];
+            chancetime_reelOrderLastTwo[1] = t;
         }
     }
     omInitObjMan(30, 20);
@@ -91,151 +93,152 @@ done:
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     omSetStatBit(obj, 0xA0);
     obj->work[0] = 3;
-    omAddPrcObj(func_80106320_chancetime, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80107300_chancetime, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80108CDC_chancetime, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_801094CC_chancetime, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_80109A00_chancetime, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_80109F34_chancetime, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010A468_chancetime, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010A99C_chancetime, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010B030_chancetime, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010BF80_chancetime, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_8010DBB0_chancetime, 0x1001, 0x2000, 0);
-    omAddObj(0, 0, 0, -1, func_80105E08_chancetime);
-    omAddObj(0, 0, 0, -1, (void (*)(omObjData *))func_801061B8_chancetime);
-    func_80106154_chancetime();
-    func_80106240_chancetime();
+    omAddPrcObj(chancetime_PlayerProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(chancetime_PairProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(chancetime_Trumpeter0Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Trumpeter1Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Trumpeter2Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Trumpeter3Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Trumpeter4Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Trumpeter5Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Trumpeter6Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_ReelsProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(chancetime_TradeProc, 0x1001, 0x2000, 0);
+    omAddObj(0, 0, 0, -1, chancetime_UpdateScene);
+    omAddObj(0, 0, 0, -1, (void (*)(omObjData *))chancetime_CheckExitRequest);
+    chancetime_CameraInit();
+    chancetime_CreateBackground();
     WipeCreateIn(0xFF, 16);
 }
 
-void func_80106B18_chancetime(void);
-s32 func_80106BB8_chancetime(void);
-void func_80106BC4_chancetime(s8);
-s32 func_80106BE0_chancetime(void);
-s32 func_8010BF3C_chancetime(void);
-void func_8010DA24_chancetime(void);
-s32 func_8010DAA4_chancetime(void);
-void func_8010DF78_chancetime(s8);
-s32 func_8010E258_chancetime(void);
-void func_8010E264_chancetime(void);
-s32 func_8010E4C4_chancetime(void);
-void func_8010F1DC_chancetime(void);
-s32 func_8010F420_chancetime(void);
-extern s8 D_8010FAE0_chancetime;
-extern s32 D_8010FE60_chancetime;
+void chancetime_PlayerEnter(void);
+s32 chancetime_PlayerReadyCheck(void);
+void chancetime_PlayerHitStart(s8);
+s32 chancetime_PlayerHitDoneCheck(void);
+s32 chancetime_IntroDoneCheck(void);
+void chancetime_MachineDropStart(void);
+s32 chancetime_MachineReadyCheck(void);
+void chancetime_ReelPromptStart(s8);
+s32 chancetime_ReelSpinningCheck(void);
+void chancetime_TradeStart(void);
+s32 chancetime_TradeDoneCheck(void);
+void chancetime_OpeningMessageStart(void);
+s32 chancetime_OpeningDoneCheck(void);
+extern s8 chancetime_sceneState;
+extern s32 chancetime_sceneTimer;
 
-void func_80105E08_chancetime(omObjData *obj) {
+// Run the whole event: the fanfare, the reel machine, the three blocks, then the trade.
+void chancetime_UpdateScene(omObjData *obj) {
     f32 fov = 30.0f;
-    s32 state = D_8010FAE0_chancetime;
+    s32 state = chancetime_sceneState;
     s8 i;
 
     switch (state) {
         case 0:
-            D_8010FE60_chancetime = 0;
+            chancetime_sceneTimer = 0;
             state++;
             break;
         case 1:
-            if (D_8010FE60_chancetime++ >= 7) {
+            if (chancetime_sceneTimer++ >= 7) {
                 HuAudSeqPlay(0x42);
                 HuAudFXPlay(0x4FF);
-                D_8010FE60_chancetime = 0;
+                chancetime_sceneTimer = 0;
                 state++;
             }
             break;
         case 2:
-            state += func_8010BF3C_chancetime() != 0;
+            state += chancetime_IntroDoneCheck() != 0;
             break;
         case 3:
-            if (++D_8010FE60_chancetime >= 0) {
-                func_8010DA24_chancetime();
+            if (++chancetime_sceneTimer >= 0) {
+                chancetime_MachineDropStart();
                 HuAudFXPlay(0x500);
                 state++;
             }
             break;
         case 4:
-            if (func_8010DAA4_chancetime() == 1) {
-                D_8010FE60_chancetime = 0;
+            if (chancetime_MachineReadyCheck() == 1) {
+                chancetime_sceneTimer = 0;
                 state++;
             }
             break;
         case 5:
-            func_80106B18_chancetime();
-            D_8010FE60_chancetime = 0;
+            chancetime_PlayerEnter();
+            chancetime_sceneTimer = 0;
             state++;
             break;
         case 6:
-            if (func_80106BB8_chancetime() == 1) {
-                func_8010F1DC_chancetime();
+            if (chancetime_PlayerReadyCheck() == 1) {
+                chancetime_OpeningMessageStart();
                 state++;
             }
             break;
         case 7:
-            state += func_8010F420_chancetime() != 0;
+            state += chancetime_OpeningDoneCheck() != 0;
             break;
         case 8:
-            func_8010DF78_chancetime(D_8010FE64_chancetime.a);
+            chancetime_ReelPromptStart(chancetime_reelOrder.first);
             state++;
             break;
         case 9:
-            if (func_8010E258_chancetime() == 1) {
-                D_8010FE60_chancetime = 0;
+            if (chancetime_ReelSpinningCheck() == 1) {
+                chancetime_sceneTimer = 0;
                 state++;
             }
             break;
         case 10:
-            if (++D_8010FE60_chancetime > 0) {
-                func_80106BC4_chancetime(D_8010FE64_chancetime.a);
+            if (++chancetime_sceneTimer > 0) {
+                chancetime_PlayerHitStart(chancetime_reelOrder.first);
                 state++;
             }
             break;
         case 11:
-            state += func_80106BE0_chancetime() == 1;
+            state += chancetime_PlayerHitDoneCheck() == 1;
             break;
         case 12:
-            func_8010DF78_chancetime(D_8010FE64_chancetime.b);
+            chancetime_ReelPromptStart(chancetime_reelOrder.second);
             state++;
             break;
         case 13:
-            if (func_8010E258_chancetime() == 1) {
-                D_8010FE60_chancetime = 0;
+            if (chancetime_ReelSpinningCheck() == 1) {
+                chancetime_sceneTimer = 0;
                 state++;
             }
             break;
         case 14:
-            if (++D_8010FE60_chancetime > 0) {
-                func_80106BC4_chancetime(D_8010FE64_chancetime.b);
+            if (++chancetime_sceneTimer > 0) {
+                chancetime_PlayerHitStart(chancetime_reelOrder.second);
                 state++;
             }
             break;
         case 15:
-            state += func_80106BE0_chancetime() == 1;
+            state += chancetime_PlayerHitDoneCheck() == 1;
             break;
         case 16:
-            func_8010DF78_chancetime(D_8010FE64_chancetime.c);
+            chancetime_ReelPromptStart(chancetime_reelOrder.third);
             state++;
             break;
         case 17:
-            if (func_8010E258_chancetime() == 1) {
-                D_8010FE60_chancetime = 0;
+            if (chancetime_ReelSpinningCheck() == 1) {
+                chancetime_sceneTimer = 0;
                 state++;
             }
             break;
         case 18:
-            if (++D_8010FE60_chancetime > 0) {
-                func_80106BC4_chancetime(D_8010FE64_chancetime.c);
+            if (++chancetime_sceneTimer > 0) {
+                chancetime_PlayerHitStart(chancetime_reelOrder.third);
                 state++;
             }
             break;
         case 19:
-            state += func_80106BE0_chancetime() == 1;
+            state += chancetime_PlayerHitDoneCheck() == 1;
             break;
         case 20:
-            func_8010E264_chancetime();
+            chancetime_TradeStart();
             state++;
             break;
         case 21:
-            state += func_8010E4C4_chancetime() != 0;
+            state += chancetime_TradeDoneCheck() != 0;
             break;
         case 22:
             WipeCreateOut(0, 20);
@@ -246,12 +249,12 @@ void func_80105E08_chancetime(omObjData *obj) {
         case 23:
             if (WipeStatGet() == 0) {
                 GMesClose();
-                func_801062DC_chancetime();
+                chancetime_Cleanup();
                 omOvlReturnEx(1);
             }
             break;
     }
-    D_8010FAE0_chancetime = state;
+    chancetime_sceneState = state;
     for (i = 0; i < 4; i++) {
         CRotM[i] = CRot;
         CenterM[i] = Center;
@@ -260,7 +263,8 @@ void func_80105E08_chancetime(omObjData *obj) {
     }
 }
 
-void func_80106154_chancetime(void) {
+// Set the camera.
+void chancetime_CameraInit(void) {
     CRot.x = 0.1f;
     CRot.y = 0.0f;
     CRot.z = 0.0f;
@@ -270,22 +274,24 @@ void func_80106154_chancetime(void) {
     CZoom = 100.0f;
 }
 
-void func_801061B8_chancetime(void) {
+// When D_800D530C_main is set, wipe out and leave.
+void chancetime_CheckExitRequest(void) {
     if (D_800D530C_main == 1) {
-        if (D_8010FAE8_chancetime == 0) {
+        if (chancetime_exitStarted == 0) {
             WipeCreateOut(0, 20);
-            D_8010FAE8_chancetime = 1;
+            chancetime_exitStarted = 1;
         } else if (WipeStatGet() == 0) {
             HuAudSeqFadeOut(30);
             HuAudFXFadeOutAll(30);
             GMesClose();
-            func_801062DC_chancetime();
+            chancetime_Cleanup();
             omOvlReturnEx(1);
         }
     }
 }
 
-void func_80106240_chancetime(void) {
+// Show the two background sprites.
+void chancetime_CreateBackground(void) {
     u16 sprite;
 
     sprite = InitEspriteSlot(espFileLoad(0x1C0001), 0, 0);
@@ -296,9 +302,10 @@ void func_80106240_chancetime(void) {
     espAttrSet(sprite, 0x4000);
 }
 
-void func_801062DC_chancetime(void) {
+// Close down shared things before leaving.
+void chancetime_Cleanup(void) {
     HuWinAllKill();
-    if (D_8010FAE4_chancetime == 1) {
+    if (chancetime_panelsShown == 1) {
         MBStatusDuelClose();
     }
 }

@@ -1,126 +1,126 @@
 #include "common.h"
 
-extern s8 D_8010FB81_chancetime;
-extern s32 D_8010FC14_chancetime;
-extern s32 D_8010FC18_chancetime;
-extern s32 D_8010FC10_chancetime;
-extern s8 D_8010FEC8_chancetime;
-extern s8 D_8010FEC9_chancetime;
-extern s32 D_8010FEC4_chancetime;
-extern void (*D_80110084_chancetime)();
-extern s32 D_8010FC1C_chancetime;
-extern s32 D_80110008_chancetime;
+extern s8 chancetime_machineReady;
+extern s32 chancetime_reelSpinning;
+extern s32 chancetime_tradeDone;
+extern s32 chancetime_openingDone;
+extern s8 chancetime_unusedFEC8;
+extern s8 chancetime_unusedFEC9;
+extern s32 chancetime_unusedFEC4;
+extern void (*chancetime_tradeFunc)();
+extern s32 chancetime_spinWaitFrames;
+extern s32 chancetime_promptReelArg;
 
-void func_8010DFA4_chancetime();
+void chancetime_ReelPrompt();
 
-void func_8010D320_chancetime(omObjData *);
-void func_8010E280_chancetime();
-void func_8010F1F8_chancetime();
+void chancetime_UpdateReels(omObjData *);
+void chancetime_TradeRun();
+void chancetime_OpeningMessage();
 
-extern s8 D_80110000_chancetime;
-void func_8010D6A4_chancetime(s8);
-void func_8010E210_chancetime(void);
+extern s8 chancetime_promptReel;
+void chancetime_ReelSpin(s8);
+void chancetime_ReelSpinWait(void);
 
-extern omObjData *D_801100C8_chancetime;
-extern u16 D_8010FE94_chancetime[];
+extern omObjData *chancetime_reelsObj;
+extern u16 chancetime_slotCovers[];
 
-extern s8 D_8010FB80_chancetime;
-extern void (*D_801100CC_chancetime)();
-void func_8010C610_chancetime(void);
+extern s8 chancetime_machineFalling;
+extern void (*chancetime_reelsFunc)();
+void chancetime_MachineDrop(void);
 
 typedef struct ChFlag28 {
-    /* 0x00 */ s8 flag;
+    /* 0x00 */ s8 state; // 0 idle, 1 stop asked, 2 stopping, 3 stopped, 4 spinning
     /* 0x04 */ f32 speed;
     /* 0x08 */ f32 pos;
     /* 0x0C */ f32 stopPos;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14[3];
+    /* 0x10 */ s16 shownItem;
+    /* 0x12 */ s16 nextItem;
+    /* 0x14 */ s16 faceAnim[3];
     /* 0x1A */ s8 count;
     /* 0x1B */ s8 item[13];
 } ChFlag28; // sizeof 0x28
-extern s32 D_8010FBF0_chancetime;
-extern s32 D_8010FBF4_chancetime[];
-extern ChFlag28 D_8010FED0_chancetime[];
-extern s32 D_8010FF48_chancetime[3];
+extern s32 chancetime_reelsStarted;
+extern s32 chancetime_reelSoundOn[];
+extern ChFlag28 chancetime_reels[];
+extern s32 chancetime_reelSounds[3];
 
 typedef struct ChanceTimePos {
     /* 0x00 */ u16 x;
     /* 0x02 */ u16 y;
 } ChanceTimePos;
-extern ChanceTimePos D_8010FB84_chancetime;
-extern f32 D_8010FB88_chancetime;
-extern f32 D_8010FB8C_chancetime;
-extern u16 D_8010FE9A_chancetime;
-s32 func_8010872C_chancetime(void);
+extern ChanceTimePos chancetime_machinePos;
+extern f32 chancetime_machineHeight;
+extern f32 chancetime_machineSpeed;
+extern u16 chancetime_machineBaseSprite;
+s32 chancetime_PairHopDoneCheck(void);
 
 s32 MBWinComWaitGet(void);
-void func_80108A88_chancetime(void);
-void func_80108B50_chancetime(void);
-void func_8010BF48_chancetime(void);
-void func_8010F42C_chancetime(void);
-extern s32 D_80110004_chancetime;
+void chancetime_PairRest(void);
+void chancetime_PairTalk(void);
+void chancetime_PairFaceCentre(void);
+void chancetime_OpeningDone(void);
+extern s32 chancetime_window;
 
-extern const s32 D_8010FD5C_chancetime[];
+extern const s32 chancetime_promptMes[];
 s32 MBWinComWaitGet(void);
-void func_80108A88_chancetime(void);
-void func_80108B50_chancetime(void);
-void func_8010E1E0_chancetime(void);
-extern s32 D_80110004_chancetime;
+void chancetime_PairRest(void);
+void chancetime_PairTalk(void);
+void chancetime_ReelSpinStart(void);
+extern s32 chancetime_window;
 
-void func_80108704_chancetime(void);
-void func_8010C870_chancetime(void);
-extern f32 D_8010FB94_chancetime[];
-extern s32 D_8010FC00_chancetime;
+void chancetime_PairHopStart(void);
+void chancetime_MachineWaitHop(void);
+extern f32 chancetime_machineAnchor[];
+extern s32 chancetime_impactSeen;
 
-void func_8010DB1C_chancetime(s8);
+void chancetime_ShowReelBlock(s8);
 
 void MBStatusDuelMapInit(s32, s32);
 void MBStatusDuelPlayerSet(s32, s32);
 void func_800F5F60_shared_board(void);
 void func_800F5F7C_shared_board(void);
 void func_800F7108_shared_board(void);
-void func_80106F10_chancetime(void);
-void func_8010705C_chancetime(void);
-void func_801071A8_chancetime(void);
-void func_8010DF70_chancetime(void);
-void func_8010E4D0_chancetime(omObjData *);
-void func_8010F984_chancetime(omObjData *);
-extern s32 D_8010FAE4_chancetime;
-extern const Vec D_8010FD38_chancetime[];
-extern const s32 D_8010FE1C_chancetime[];
-extern const s32 D_8010FDF8_chancetime[];
-extern const s32 D_8010FDD4_chancetime[];
-extern const s32 D_8010FDB0_chancetime[];
-extern const s32 D_8010FD8C_chancetime[];
+void chancetime_PlayerCheer(void);
+void chancetime_PlayerNeutralReact(void);
+void chancetime_PlayerSad(void);
+void chancetime_TradeIdle(void);
+void chancetime_Transfer(omObjData *);
+void chancetime_AnnounceTrade(omObjData *);
+extern s32 chancetime_panelsShown;
+extern const Vec chancetime_blockPos[];
+extern const s32 chancetime_charNameMes[];
+extern const s32 chancetime_amountMes[];
+extern const s32 chancetime_nothingMes[];
+extern const s32 chancetime_notEnoughMes[];
+extern const s32 chancetime_resultMes[];
 
 typedef struct ChanceReelSpeed {
     /* 0x00 */ f32 accel;
     /* 0x04 */ f32 max;
 } ChanceReelSpeed;
 
-extern s8 D_801100DF_chancetime;
+extern s8 chancetime_prizeResult;
 
 typedef struct ChanceTimeSize {
     /* 0x00 */ s16 w;
     /* 0x02 */ s16 h;
 } ChanceTimeSize;
-extern char *D_8010FBD8_chancetime[];
-extern s16 D_8010FE90_chancetime;
-extern s16 D_8010FE92_chancetime;
-extern HuSprite *D_8010FE9C_chancetime;
-extern void *D_8010FEA0_chancetime;
-extern void *D_8010FEA4_chancetime;
-extern ChanceTimeSize D_8010FEA8_chancetime;
-extern s16 D_8010FEB0_chancetime[][3];
-extern s8 D_801100DC_chancetime;
+extern char *chancetime_blockFaceNames[];
+extern s16 chancetime_frameDrawModel;
+extern s16 chancetime_frameAnim;
+extern HuSprite *chancetime_frameSprite;
+extern void *chancetime_frameImage;
+extern void *chancetime_framePalette;
+extern ChanceTimeSize chancetime_frameSize;
+extern s16 chancetime_blockFaceAnims[][3];
+extern s8 chancetime_turnTier;
 void HmfAnimFlagSet(s16, s32, s32);
 s16 espFileLoad(s32);
-void func_8010C994_chancetime(Gfx **, s32, s32);
-void func_8010C98C_chancetime(void);
-void func_8010CF78_chancetime(s8);
-void func_8010DAB0_chancetime(void);
-void func_8010C5F4_chancetime(omObjData *);
+void chancetime_DrawMachineFrame(Gfx **, s32, s32);
+void chancetime_ReelsDestroy(void);
+void chancetime_InitReels(s8);
+void chancetime_HideReelBlocks(void);
+void chancetime_ReelsRun(omObjData *);
 
 typedef struct ChancePrize {
     /* 0x00 */ s16 coin;
@@ -135,12 +135,12 @@ typedef struct ChanceFly {
     /* 0x00 */ s32 state;
     /* 0x04 */ s32 timer;
 } ChanceFly;
-extern const ChancePrize D_8010FD68_chancetime[];
-extern ChanceFly D_8010FF60_chancetime[];
-extern s16 D_80110010_chancetime[];
-extern s16 D_80110028_chancetime[];
-extern s8 D_801100D0_chancetime[];
-extern s8 D_801100DD_chancetime[];
+extern const ChancePrize chancetime_prizeAmounts[];
+extern ChanceFly chancetime_flyers[];
+extern s16 chancetime_starShadows[];
+extern s16 chancetime_coinSprites[];
+extern s8 chancetime_playerOrder[];
+extern s8 chancetime_reelResults[];
 void espAnimFrameSet(u16, s32, s32);
 void espAnimTypeSet(u16, s32);
 void espScaleSet(u16, f32, f32);
@@ -148,7 +148,8 @@ void HuParticleEmitterParamSet(s16, f32, f32, f32);
 void HuParticleEmitterPosSet(s16, f32, f32, f32);
 void HuParticleFlagSet(s16, s32, s32);
 
-void func_8010BF80_chancetime(void) {
+// Process: load the three spinning blocks and the machine around them.
+void chancetime_ReelsProc(void) {
     omObjData *obj;
     void *data;
     HuSprite *sprite;
@@ -156,20 +157,20 @@ void func_8010BF80_chancetime(void) {
     s16 group;
     s8 i;
 
-    D_801100C8_chancetime = obj = omAddObj(20, 16, 0, -1, NULL);
+    chancetime_reelsObj = obj = omAddObj(20, 16, 0, -1, NULL);
 
     obj->model[1] = ModelRead3(0x1C0009, 0x229);
     data = DataRead(0x1C0002);
-    D_8010FEB0_chancetime[0][0] =
-        HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8010FBD8_chancetime[0]);
-    HmfAnimFlagSet(D_8010FEB0_chancetime[0][0], 1, 1);
-    HmfAnimBankSet(D_8010FEB0_chancetime[0][0], 0);
+    chancetime_blockFaceAnims[0][0] =
+        HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, chancetime_blockFaceNames[0]);
+    HmfAnimFlagSet(chancetime_blockFaceAnims[0][0], 1, 1);
+    HmfAnimBankSet(chancetime_blockFaceAnims[0][0], 0);
     HuMemMemoryFreePerm(data);
     for (i = 1; i < 3; i++) {
-        D_8010FEB0_chancetime[0][i] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_8010FEB0_chancetime[0][0],
-                                                         0, D_8010FBD8_chancetime[i]);
-        HmfAnimFlagSet(D_8010FEB0_chancetime[0][i], 1, 1);
-        HmfAnimBankSet(D_8010FEB0_chancetime[0][i], 0);
+        chancetime_blockFaceAnims[0][i] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, chancetime_blockFaceAnims[0][0],
+                                                         0, chancetime_blockFaceNames[i]);
+        HmfAnimFlagSet(chancetime_blockFaceAnims[0][i], 1, 1);
+        HmfAnimBankSet(chancetime_blockFaceAnims[0][i], 0);
     }
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
@@ -178,10 +179,10 @@ void func_8010BF80_chancetime(void) {
 
     obj->model[2] = ModelRead3(0x1C0009, 0x229);
     for (i = 0; i < 3; i++) {
-        D_8010FEB0_chancetime[1][i] = HmfAnimLink(HmfModelData[obj->model[2]].hmf, D_8010FEB0_chancetime[0][0],
-                                                         0, D_8010FBD8_chancetime[i]);
-        HmfAnimFlagSet(D_8010FEB0_chancetime[1][i], 1, 1);
-        HmfAnimBankSet(D_8010FEB0_chancetime[1][i], 0);
+        chancetime_blockFaceAnims[1][i] = HmfAnimLink(HmfModelData[obj->model[2]].hmf, chancetime_blockFaceAnims[0][0],
+                                                         0, chancetime_blockFaceNames[i]);
+        HmfAnimFlagSet(chancetime_blockFaceAnims[1][i], 1, 1);
+        HmfAnimBankSet(chancetime_blockFaceAnims[1][i], 0);
     }
     Hu3DModelRemakeStatic(obj->model[2]);
     Hu3DModelDynamicFree(obj->model[2]);
@@ -190,116 +191,121 @@ void func_8010BF80_chancetime(void) {
 
     obj->model[3] = ModelRead3(0x1C0009, 0x229);
     data = DataRead(0x1C0003);
-    D_8010FEB0_chancetime[2][0] =
-        HmfAnimCreate(HmfModelData[obj->model[3]].hmf, data, 0, D_8010FBD8_chancetime[0]);
-    HmfAnimFlagSet(D_8010FEB0_chancetime[2][0], 1, 1);
-    HmfAnimBankSet(D_8010FEB0_chancetime[2][0], 0);
+    chancetime_blockFaceAnims[2][0] =
+        HmfAnimCreate(HmfModelData[obj->model[3]].hmf, data, 0, chancetime_blockFaceNames[0]);
+    HmfAnimFlagSet(chancetime_blockFaceAnims[2][0], 1, 1);
+    HmfAnimBankSet(chancetime_blockFaceAnims[2][0], 0);
     HuMemMemoryFreePerm(data);
     for (i = 1; i < 3; i++) {
-        D_8010FEB0_chancetime[2][i] = HmfAnimLink(HmfModelData[obj->model[3]].hmf, D_8010FEB0_chancetime[2][0],
-                                                         0, D_8010FBD8_chancetime[i]);
-        HmfAnimFlagSet(D_8010FEB0_chancetime[2][i], 1, 1);
-        HmfAnimBankSet(D_8010FEB0_chancetime[2][i], 0);
+        chancetime_blockFaceAnims[2][i] = HmfAnimLink(HmfModelData[obj->model[3]].hmf, chancetime_blockFaceAnims[2][0],
+                                                         0, chancetime_blockFaceNames[i]);
+        HmfAnimFlagSet(chancetime_blockFaceAnims[2][i], 1, 1);
+        HmfAnimBankSet(chancetime_blockFaceAnims[2][i], 0);
     }
     Hu3DModelRemakeStatic(obj->model[3]);
     Hu3DModelDynamicFree(obj->model[3]);
     Hu3DMotionAttrChange(obj->model[3], 2, 0);
     Hu3DModelCameraSet(obj->model[3], 1);
 
-    D_8010FE92_chancetime = anim = espFileLoad(0x1C0000);
+    chancetime_frameAnim = anim = espFileLoad(0x1C0000);
     group = HuSprGrpCreate(1, 0);
     HuSprAttrSet(group, 0, 0x8000);
     HuSprResSet(group, 0, anim, 0);
-    D_8010FE9C_chancetime = sprite = HuSprGet(group, 0);
-    D_8010FEA0_chancetime = sprite->unk_84->unk08;
-    D_8010FEA4_chancetime = sprite->unk_84->unk0C;
-    D_8010FEA8_chancetime.w = sprite->unk_84->unk14;
-    D_8010FEA8_chancetime.h = sprite->unk_84->unk16;
-    D_8010FE90_chancetime = Hu3DHookFuncCreate(0, func_8010C994_chancetime, 2);
-    Hu3DModelCameraSet(D_8010FE90_chancetime, 1);
+    chancetime_frameSprite = sprite = HuSprGet(group, 0);
+    chancetime_frameImage = sprite->unk_84->unk08;
+    chancetime_framePalette = sprite->unk_84->unk0C;
+    chancetime_frameSize.w = sprite->unk_84->unk14;
+    chancetime_frameSize.h = sprite->unk_84->unk16;
+    chancetime_frameDrawModel = Hu3DHookFuncCreate(0, chancetime_DrawMachineFrame, 2);
+    Hu3DModelCameraSet(chancetime_frameDrawModel, 1);
 
     data = DataRead(0x1C0007);
     for (i = 0; i < 3; i++) {
-        D_8010FE94_chancetime[i] = InitEspriteSlot(HuSprResRead(data), 0, 0);
-        espDispOff(D_8010FE94_chancetime[i]);
+        chancetime_slotCovers[i] = InitEspriteSlot(HuSprResRead(data), 0, 0);
+        espDispOff(chancetime_slotCovers[i]);
     }
     HuMemMemoryFreePerm(data);
     anim = espFileLoad(0x1C0004);
-    D_8010FE9A_chancetime = InitEspriteSlot(anim, 0, 0);
-    espDispOff(D_8010FE9A_chancetime);
+    chancetime_machineBaseSprite = InitEspriteSlot(anim, 0, 0);
+    espDispOff(chancetime_machineBaseSprite);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[1], -111.0f, 486.0f, -541.0f);
     Hu3DModelPosSet(obj->model[2], 119.0f, 486.0f, -541.0f);
     Hu3DModelPosSet(obj->model[3], 3.0f, 265.0f, -541.0f);
-    func_8010CF78_chancetime(D_801100DC_chancetime);
-    func_8010DAB0_chancetime();
-    omPrcSetDestructor(0, func_8010C98C_chancetime);
-    D_801100CC_chancetime = func_8010C5F4_chancetime;
+    chancetime_InitReels(chancetime_turnTier);
+    chancetime_HideReelBlocks();
+    omPrcSetDestructor(0, chancetime_ReelsDestroy);
+    chancetime_reelsFunc = chancetime_ReelsRun;
     while (TRUE) {
-        D_801100CC_chancetime(obj);
+        chancetime_reelsFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010C5F4_chancetime(omObjData *obj) {
-    func_8010D320_chancetime(obj);
+// Update the spinning blocks.
+void chancetime_ReelsRun(omObjData *obj) {
+    chancetime_UpdateReels(obj);
 }
 
-void func_8010C610_chancetime(void) {
+// Drop the machine in with a bounce; the pair hops on impact.
+void chancetime_MachineDrop(void) {
     Vec pos;
     Vec2f screen;
 
-    D_8010FB8C_chancetime += 1.2f;
-    D_8010FB8C_chancetime = D_8010FB8C_chancetime > 30.0f ? 30.0f : D_8010FB8C_chancetime;
-    D_8010FB88_chancetime -= D_8010FB8C_chancetime;
-    if (D_8010FB88_chancetime < 0.0f) {
-        D_8010FB8C_chancetime *= -0.1f;
-        D_8010FB88_chancetime = 0.0f;
-        if (D_8010FC00_chancetime == 0) {
-            func_80108704_chancetime();
-            D_8010FC00_chancetime = 1;
+    chancetime_machineSpeed += 1.2f;
+    chancetime_machineSpeed = chancetime_machineSpeed > 30.0f ? 30.0f : chancetime_machineSpeed;
+    chancetime_machineHeight -= chancetime_machineSpeed;
+    if (chancetime_machineHeight < 0.0f) {
+        chancetime_machineSpeed *= -0.1f;
+        chancetime_machineHeight = 0.0f;
+        if (chancetime_impactSeen == 0) {
+            chancetime_PairHopStart();
+            chancetime_impactSeen = 1;
         }
-        if (D_8010FB8C_chancetime >= -0.24000001f) {
-            D_8010FC00_chancetime = 0;
-            D_801100CC_chancetime = func_8010C870_chancetime;
-            D_8010FB88_chancetime = 0.0f;
+        if (chancetime_machineSpeed >= -0.24000001f) {
+            chancetime_impactSeen = 0;
+            chancetime_reelsFunc = chancetime_MachineWaitHop;
+            chancetime_machineHeight = 0.0f;
             return;
         }
     }
     pos.x = 0.0f;
-    pos.y = D_8010FB94_chancetime[0] + D_8010FB88_chancetime - 168.0f;
-    pos.z = D_8010FB94_chancetime[1];
+    pos.y = chancetime_machineAnchor[0] + chancetime_machineHeight - 168.0f;
+    pos.z = chancetime_machineAnchor[1];
     Hu3DCam3DToScreen(0, &pos, &screen);
-    D_8010FB84_chancetime.x = 74;
-    D_8010FB84_chancetime.y = (s32)(screen.y - 120.0f + 25.0f);
-    espPosSet(D_8010FE9A_chancetime, 161, D_8010FB84_chancetime.y + 46);
-    espPosSet(D_8010FE94_chancetime[0], D_8010FB84_chancetime.x + 51, D_8010FB84_chancetime.y + 46);
-    espPosSet(D_8010FE94_chancetime[1], D_8010FB84_chancetime.x + 124, D_8010FB84_chancetime.y + 46);
-    espPosSet(D_8010FE94_chancetime[2], D_8010FB84_chancetime.x + 87, D_8010FB84_chancetime.y + 116);
+    chancetime_machinePos.x = 74;
+    chancetime_machinePos.y = (s32)(screen.y - 120.0f + 25.0f);
+    espPosSet(chancetime_machineBaseSprite, 161, chancetime_machinePos.y + 46);
+    espPosSet(chancetime_slotCovers[0], chancetime_machinePos.x + 51, chancetime_machinePos.y + 46);
+    espPosSet(chancetime_slotCovers[1], chancetime_machinePos.x + 124, chancetime_machinePos.y + 46);
+    espPosSet(chancetime_slotCovers[2], chancetime_machinePos.x + 87, chancetime_machinePos.y + 116);
 }
 
-void func_8010C870_chancetime(void) {
-    D_8010FB84_chancetime.x = 74;
-    D_8010FB84_chancetime.y = 25;
-    espPosSet(D_8010FE9A_chancetime, 161, 71);
-    espPosSet(D_8010FE94_chancetime[0], D_8010FB84_chancetime.x + 51, D_8010FB84_chancetime.y + 46);
-    espPosSet(D_8010FE94_chancetime[1], D_8010FB84_chancetime.x + 124, D_8010FB84_chancetime.y + 46);
-    espPosSet(D_8010FE94_chancetime[2], D_8010FB84_chancetime.x + 87, D_8010FB84_chancetime.y + 116);
-    if (func_8010872C_chancetime() == 1) {
-        D_8010FB88_chancetime = 600.0f;
-        D_8010FB8C_chancetime = 0.0f;
-        D_8010FB80_chancetime = 0;
-        D_8010FB81_chancetime = 1;
-        D_801100CC_chancetime = func_8010C5F4_chancetime;
+// Hold the machine until the pair's hop is over.
+void chancetime_MachineWaitHop(void) {
+    chancetime_machinePos.x = 74;
+    chancetime_machinePos.y = 25;
+    espPosSet(chancetime_machineBaseSprite, 161, 71);
+    espPosSet(chancetime_slotCovers[0], chancetime_machinePos.x + 51, chancetime_machinePos.y + 46);
+    espPosSet(chancetime_slotCovers[1], chancetime_machinePos.x + 124, chancetime_machinePos.y + 46);
+    espPosSet(chancetime_slotCovers[2], chancetime_machinePos.x + 87, chancetime_machinePos.y + 116);
+    if (chancetime_PairHopDoneCheck() == 1) {
+        chancetime_machineHeight = 600.0f;
+        chancetime_machineSpeed = 0.0f;
+        chancetime_machineFalling = 0;
+        chancetime_machineReady = 1;
+        chancetime_reelsFunc = chancetime_ReelsRun;
     }
 }
 
-void func_8010C98C_chancetime(void) {
+// Do nothing.
+void chancetime_ReelsDestroy(void) {
 }
 
-void func_8010C994_chancetime(Gfx **gfxPtr, s32 arg1, s32 arg2) {
+// Draw the machine's picture, clipped to the screen, as a set of thin strips.
+void chancetime_DrawMachineFrame(Gfx **gfxPtr, s32 unused1, s32 unused2) {
     Gfx *gfx;
     s16 spanX[2];
     s16 spanY[2];
@@ -314,10 +320,10 @@ void func_8010C994_chancetime(Gfx **gfxPtr, s32 arg1, s32 arg2) {
     s16 rows;
     s16 drawn;
 
-    w = D_8010FEA8_chancetime.w;
-    h = D_8010FEA8_chancetime.h;
-    x = D_8010FB84_chancetime.x;
-    y = D_8010FB84_chancetime.y;
+    w = chancetime_frameSize.w;
+    h = chancetime_frameSize.h;
+    x = chancetime_machinePos.x;
+    y = chancetime_machinePos.y;
     if (x + w < 0 || x >= 320) {
         return;
     }
@@ -357,7 +363,7 @@ void func_8010C994_chancetime(Gfx **gfxPtr, s32 arg1, s32 arg2) {
     gDPSetRenderMode(gfx++, G_RM_TEX_EDGE, G_RM_TEX_EDGE2);
     gDPSetCombineMode(gfx++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
     gDPSetTextureLUT(gfx++, G_TT_RGBA16);
-    gDPLoadTLUT_pal256(gfx++, D_8010FEA4_chancetime);
+    gDPLoadTLUT_pal256(gfx++, chancetime_framePalette);
 
     rows = 4;
     drawn = 0;
@@ -365,7 +371,7 @@ void func_8010C994_chancetime(Gfx **gfxPtr, s32 arg1, s32 arg2) {
         if (row + rows > spanY[1]) {
             rows = spanY[1] - row;
         }
-        gDPLoadTextureTile(gfx++, D_8010FEA0_chancetime, G_IM_FMT_CI, G_IM_SIZ_8b, w, h, spanX[0], row, spanX[1] - 1,
+        gDPLoadTextureTile(gfx++, chancetime_frameImage, G_IM_FMT_CI, G_IM_SIZ_8b, w, h, spanX[0], row, spanX[1] - 1,
                            row + rows - 1, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK,
                            G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         gDPSetTileSize(gfx++, G_TX_RENDERTILE, 0, 0, drawW << 2, rows << 2);
@@ -378,77 +384,79 @@ void func_8010C994_chancetime(Gfx **gfxPtr, s32 arg1, s32 arg2) {
 }
 
 void HmfAnimFrameSet(s32, u8);
-extern const s8 D_8010FC98_chancetime[][13];
-extern s16 D_8010FEB0_chancetime[][3];
-extern s8 D_801100D0_chancetime[];
-extern s8 D_801100DD_chancetime[];
+extern const s8 chancetime_prizeStrips[][13];
+extern s16 chancetime_blockFaceAnims[][3];
+extern s8 chancetime_playerOrder[];
+extern s8 chancetime_reelResults[];
 
-void func_8010CF78_chancetime(s8 type) {
+// Fill the two character reels and the prize reel for this turn tier.
+void chancetime_InitReels(s8 tier) {
     s8 i;
     s8 j;
     s8 pos;
 
-    D_8010FBF0_chancetime = 0;
+    chancetime_reelsStarted = 0;
     for (i = 0; i < 3; i++) {
-        D_8010FBF4_chancetime[i] = 0;
-        D_801100DD_chancetime[i] = -1;
-        D_8010FED0_chancetime[i].flag = 0;
-        D_8010FED0_chancetime[i].unk10 = 2;
-        D_8010FED0_chancetime[i].unk12 = 4;
-        D_8010FED0_chancetime[i].speed = 0.0f;
-        D_8010FED0_chancetime[i].stopPos = -1.0f;
+        chancetime_reelSoundOn[i] = 0;
+        chancetime_reelResults[i] = -1;
+        chancetime_reels[i].state = 0;
+        chancetime_reels[i].shownItem = 2;
+        chancetime_reels[i].nextItem = 4;
+        chancetime_reels[i].speed = 0.0f;
+        chancetime_reels[i].stopPos = -1.0f;
     }
     for (i = 0; i < 2; i++) {
         pos = rand8() & 3;
         for (j = 0; j < 4; j++) {
-            D_8010FED0_chancetime[i].item[pos] = GwPlayer[D_801100D0_chancetime[j]].chr;
+            chancetime_reels[i].item[pos] = GwPlayer[chancetime_playerOrder[j]].chr;
             if (++pos >= 4) {
                 pos = 0;
             }
         }
-        D_8010FED0_chancetime[i].count = 4;
+        chancetime_reels[i].count = 4;
     }
     pos = rand8() % 13;
     for (j = 0; j < 13; j++) {
-        D_8010FED0_chancetime[2].item[pos] = D_8010FC98_chancetime[type][j];
+        chancetime_reels[2].item[pos] = chancetime_prizeStrips[tier][j];
         if (++pos >= 13) {
             pos = 0;
         }
     }
-    D_8010FED0_chancetime[2].count = 13;
+    chancetime_reels[2].count = 13;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            D_8010FED0_chancetime[i].unk14[j] = D_8010FEB0_chancetime[i][j];
+            chancetime_reels[i].faceAnim[j] = chancetime_blockFaceAnims[i][j];
         }
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            HmfAnimFrameSet(D_8010FED0_chancetime[i].unk14[j], D_8010FED0_chancetime[i].item[2 - j]);
+            HmfAnimFrameSet(chancetime_reels[i].faceAnim[j], chancetime_reels[i].item[2 - j]);
         }
     }
 }
 
-const s8 D_8010FC98_chancetime[][13] = {
+const s8 chancetime_prizeStrips[][13] = {
     { 4, 2, 8, 3, 7, 4, 8, 2, 3, 0, 3, 5, 8 },
     { 0, 3, 6, 1, 8, 7, 2, 8, 4, 5, 0, 7, 2 },
     { 1, 7, 5, 4, 7, 1, 0, 6, 2, 0, 7, 8, 6 },
 };
 
-const char D_8010FCC0_chancetime[] = "pie_DEF";
+const char chancetime_nodePie[] = "pie_DEF";
 
-const char D_8010FCC8_chancetime[] = "rui_DEF";
+const char chancetime_nodeRui[] = "rui_DEF";
 
-const char D_8010FCD0_chancetime[] = "mar_DEF";
+const char chancetime_nodeMar[] = "mar_DEF";
 
-const char D_8010FCD8_chancetime[] = "coin_x20_DEF";
+const char chancetime_nameCoin20[] = "coin_x20_DEF";
 
-const char D_8010FCE8_chancetime[] = "coin_x30_DEF";
+const char chancetime_nameCoin30[] = "coin_x30_DEF";
 
-const char D_8010FCF8_chancetime[] = "coin_all_DEF";
+const char chancetime_nameCoinAll[] = "coin_all_DEF";
 
-const ChanceReelSpeed D_8010FD08_chancetime[3] = { { 10.0f, 10.0f }, { 20.0f, 20.0f }, { 40.0f, 40.0f } };
+const ChanceReelSpeed chancetime_reelSpeeds[3] = { { 10.0f, 10.0f }, { 20.0f, 20.0f }, { 40.0f, 40.0f } };
 
-void func_8010D320_chancetime(omObjData *obj) {
+// Spin, stop and read out the three reels.
+void chancetime_UpdateReels(omObjData *obj) {
     ChFlag28 *reel;
     s16 pos;
     s16 next;
@@ -456,132 +464,137 @@ void func_8010D320_chancetime(omObjData *obj) {
     s8 j;
 
     for (i = 0; i < 3; i++) {
-        reel = &D_8010FED0_chancetime[i];
-        if (reel->flag == 4) {
-            reel->speed += D_8010FD08_chancetime[D_8010FBF0_chancetime - 1].accel;
-            reel->speed = reel->speed > D_8010FD08_chancetime[D_8010FBF0_chancetime - 1].max
-                              ? D_8010FD08_chancetime[D_8010FBF0_chancetime - 1].max
+        reel = &chancetime_reels[i];
+        if (reel->state == 4) {
+            reel->speed += chancetime_reelSpeeds[chancetime_reelsStarted - 1].accel;
+            reel->speed = reel->speed > chancetime_reelSpeeds[chancetime_reelsStarted - 1].max
+                              ? chancetime_reelSpeeds[chancetime_reelsStarted - 1].max
                               : reel->speed;
         }
-        if (reel->flag == 1) {
+        if (reel->state == 1) {
             reel->stopPos = ((s32)(reel->pos / 100.0f) + 1) * 100.0f;
-            reel->flag = 2;
+            reel->state = 2;
         }
         reel->pos += reel->speed;
         reel->speed *= 0.98f;
-        if (reel->flag == 2) {
+        if (reel->state == 2) {
             if (reel->pos >= reel->stopPos) {
                 reel->pos = reel->stopPos;
                 reel->speed = 0.0f;
-                reel->flag = 3;
+                reel->state = 3;
             }
         }
         if (reel->pos >= 200.0f) {
             reel->pos -= 200.0f;
-            reel->unk12 = reel->unk12 >= reel->count ? reel->unk12 - reel->count : reel->unk12;
-            pos = reel->unk12;
-            reel->unk10 = pos;
+            reel->nextItem = reel->nextItem >= reel->count ? reel->nextItem - reel->count : reel->nextItem;
+            pos = reel->nextItem;
+            reel->shownItem = pos;
             for (j = 0; j < 3; j++) {
-                HmfAnimFrameSet(reel->unk14[j], reel->item[pos]);
+                HmfAnimFrameSet(reel->faceAnim[j], reel->item[pos]);
                 next = pos - 1;
                 next = next < 0 ? reel->count + next : next;
                 pos = next;
             }
-            reel->unk12 += 2;
-            reel->unk12 = reel->unk12 >= reel->count ? reel->unk12 - reel->count : reel->unk12;
+            reel->nextItem += 2;
+            reel->nextItem = reel->nextItem >= reel->count ? reel->nextItem - reel->count : reel->nextItem;
         }
-        if (reel->flag == 3) {
-            next = reel->unk10 + (s32)(reel->pos / 100.0f) - 2;
+        if (reel->state == 3) {
+            next = reel->shownItem + (s32)(reel->pos / 100.0f) - 2;
             next = next < 0 ? reel->count + next : next;
             next = next >= reel->count ? next - reel->count : next;
-            D_801100DD_chancetime[i] = reel->item[next];
-            reel->flag = 0;
+            chancetime_reelResults[i] = reel->item[next];
+            reel->state = 0;
         }
-        Hu3DModelPosSet(obj->model[i + 1], D_8010FD38_chancetime[i].x, D_8010FD38_chancetime[i].y - reel->pos,
-                        D_8010FD38_chancetime[i].z);
+        Hu3DModelPosSet(obj->model[i + 1], chancetime_blockPos[i].x, chancetime_blockPos[i].y - reel->pos,
+                        chancetime_blockPos[i].z);
     }
 }
 
-void func_8010D6A4_chancetime(s8 index) {
+// Start one reel. A second character reel leaves out the character already picked.
+void chancetime_ReelSpin(s8 reel) {
     s8 i;
     s8 count;
 
-    D_8010FBF0_chancetime += 1;
-    switch (D_8010FBF0_chancetime) {
+    chancetime_reelsStarted += 1;
+    switch (chancetime_reelsStarted) {
         case 1:
-            D_8010FF48_chancetime[0] = HuAudFXPlay(0x4F9);
-            D_8010FBF4_chancetime[0] = 1;
+            chancetime_reelSounds[0] = HuAudFXPlay(0x4F9);
+            chancetime_reelSoundOn[0] = 1;
             break;
         case 2:
-            D_8010FF48_chancetime[1] = HuAudFXPlay(0x4FA);
-            D_8010FBF4_chancetime[1] = 1;
+            chancetime_reelSounds[1] = HuAudFXPlay(0x4FA);
+            chancetime_reelSoundOn[1] = 1;
             break;
         case 3:
-            D_8010FF48_chancetime[2] = HuAudFXPlay(0x4FB);
-            D_8010FBF4_chancetime[2] = 1;
+            chancetime_reelSounds[2] = HuAudFXPlay(0x4FB);
+            chancetime_reelSoundOn[2] = 1;
             break;
     }
-    D_8010FED0_chancetime[index].flag = 4;
-    if (index < 2) {
-        if (D_801100DD_chancetime[1 - index] != -1) {
+    chancetime_reels[reel].state = 4;
+    if (reel < 2) {
+        if (chancetime_reelResults[1 - reel] != -1) {
             count = 0;
             for (i = 0; i < 4; i++) {
-                if (D_801100DD_chancetime[1 - index] != GwPlayer[D_801100D0_chancetime[i]].chr) {
-                    D_8010FED0_chancetime[index].item[count] = GwPlayer[D_801100D0_chancetime[i]].chr;
+                if (chancetime_reelResults[1 - reel] != GwPlayer[chancetime_playerOrder[i]].chr) {
+                    chancetime_reels[reel].item[count] = GwPlayer[chancetime_playerOrder[i]].chr;
                     count++;
                 }
             }
-            D_8010FED0_chancetime[index].count = 3;
+            chancetime_reels[reel].count = 3;
             for (i = 0; i < 3; i++) {
-                HmfAnimFrameSet(D_8010FED0_chancetime[index].unk14[i], D_8010FED0_chancetime[index].item[2 - i]);
+                HmfAnimFrameSet(chancetime_reels[reel].faceAnim[i], chancetime_reels[reel].item[2 - i]);
             }
         }
     }
-    func_8010DB1C_chancetime(index);
+    chancetime_ShowReelBlock(reel);
 }
 
-void func_8010D92C_chancetime(s8 index) {
-    switch (D_8010FBF0_chancetime) {
+// Ask one reel to stop.
+void chancetime_ReelStop(s8 reel) {
+    switch (chancetime_reelsStarted) {
         case 1:
-            if (D_8010FBF4_chancetime[0] == 1) {
-                HuAudFXStop((s16)D_8010FF48_chancetime[0]);
+            if (chancetime_reelSoundOn[0] == 1) {
+                HuAudFXStop((s16)chancetime_reelSounds[0]);
             }
             HuAudFXPlay(0x4FC);
             break;
         case 2:
-            if (D_8010FBF4_chancetime[1] == 1) {
-                HuAudFXStop((s16)D_8010FF48_chancetime[1]);
+            if (chancetime_reelSoundOn[1] == 1) {
+                HuAudFXStop((s16)chancetime_reelSounds[1]);
             }
             HuAudFXPlay(0x4FD);
             break;
         case 3:
-            if (D_8010FBF4_chancetime[2] == 1) {
-                HuAudFXStop((s16)D_8010FF48_chancetime[2]);
+            if (chancetime_reelSoundOn[2] == 1) {
+                HuAudFXStop((s16)chancetime_reelSounds[2]);
             }
             HuAudFXPlay(0x4FE);
             break;
     }
-    D_8010FED0_chancetime[index].flag = 1;
+    chancetime_reels[reel].state = 1;
 }
 
-void func_8010DA24_chancetime(void) {
+// Start the machine falling in.
+void chancetime_MachineDropStart(void) {
     s32 i;
 
-    D_8010FB80_chancetime = 1;
-    D_8010FB81_chancetime = 0;
+    chancetime_machineFalling = 1;
+    chancetime_machineReady = 0;
     for (i = 0; i < 3; i++) {
-        espDispOn(D_8010FE94_chancetime[i]);
+        espDispOn(chancetime_slotCovers[i]);
     }
-    espDispOn(D_8010FE94_chancetime[3]);
-    D_801100CC_chancetime = func_8010C610_chancetime;
+    espDispOn(chancetime_slotCovers[3]);
+    chancetime_reelsFunc = chancetime_MachineDrop;
 }
 
-s8 func_8010DAA4_chancetime(void) {
-    return D_8010FB81_chancetime;
+// Returns 1 once the machine is in place.
+s8 chancetime_MachineReadyCheck(void) {
+    return chancetime_machineReady;
 }
 
-void func_8010DAB0_chancetime(void) {
-    omObjData *obj = D_801100C8_chancetime;
+// Hide the three blocks.
+void chancetime_HideReelBlocks(void) {
+    omObjData *obj = chancetime_reelsObj;
     s8 i;
 
     for (i = 0; i < 3; i++) {
@@ -589,22 +602,25 @@ void func_8010DAB0_chancetime(void) {
     }
 }
 
-void func_8010DB1C_chancetime(s8 index) {
-    omObjData *obj = D_801100C8_chancetime;
+// Swap one slot's cover picture for its spinning block.
+void chancetime_ShowReelBlock(s8 reel) {
+    omObjData *obj = chancetime_reelsObj;
 
-    espDispOff(D_8010FE94_chancetime[index]);
-    Hu3DModelAttrChange(obj->model[index + 1], 4, 0);
+    espDispOff(chancetime_slotCovers[reel]);
+    Hu3DModelAttrChange(obj->model[reel + 1], 4, 0);
 }
 
-void func_8010DB78_chancetime(void) {
-    D_8010FEC4_chancetime = 0;
-    D_8010FEC8_chancetime = 1;
-    D_8010FEC9_chancetime = 0;
+// Set flags nothing else reads. Nothing in this overlay calls it.
+void chancetime_UnusedFlagsSet(void) {
+    chancetime_unusedFEC4 = 0;
+    chancetime_unusedFEC8 = 1;
+    chancetime_unusedFEC9 = 0;
 }
 
-void func_8010DB98_chancetime(void) {
-    D_8010FEC8_chancetime = 0;
-    D_8010FEC9_chancetime = 1;
+// Change two of those flags. Nothing in this overlay calls it.
+void chancetime_UnusedFlagsClear(void) {
+    chancetime_unusedFEC8 = 0;
+    chancetime_unusedFEC9 = 1;
 }
 
 s16 ModelRead2(s32, s32);
@@ -618,34 +634,35 @@ void HuParticleEmitterWidthSet(s16, f32);
 void HuParticleFlagSet(s16, s32, s32);
 void HuWinPadMaskSet(s16, s16);
 void HuWinStyledPriSet(s16, s32);
-void func_8010DF68_chancetime(void);
-void func_8010DF70_chancetime(void);
+void chancetime_TradeDestroy(void);
+void chancetime_TradeIdle(void);
 extern s16 D_800D10F2_main;
-extern s32 D_80110004_chancetime;
-extern s16 D_80110010_chancetime[];
-extern s16 D_80110028_chancetime[];
-extern omObjData *D_80110080_chancetime;
-extern s8 D_801100D0_chancetime[];
+extern s32 chancetime_window;
+extern s16 chancetime_starShadows[];
+extern s16 chancetime_coinSprites[];
+extern omObjData *chancetime_tradeObj;
+extern s8 chancetime_playerOrder[];
 
-void func_8010DBB0_chancetime(void) {
+// Process: create the message window and the coins and stars used in the trade.
+void chancetime_TradeProc(void) {
     omObjData *obj;
     HmfModel *model;
     s16 sprite;
     s8 i;
 
     obj = omAddObj(20, 21, 0, -1, NULL);
-    D_80110080_chancetime = obj;
+    chancetime_tradeObj = obj;
     model = &HmfModelData[D_800D10F2_main];
     model->unk00 = (model->unk00 & 0xF9) | 3;
     Hu3DModelCameraSet(D_800D10F2_main, 2);
     sprite = espFileLoad(0x210026);
     for (i = 0; i < 20; i++) {
-        D_80110028_chancetime[i] = InitEspriteSlot(sprite, 0, 1);
-        espPriSet(D_80110028_chancetime[i], 0);
-        espDispOff(D_80110028_chancetime[i]);
-        espAnimFrameSet(D_80110028_chancetime[i], 0, 0);
-        espAnimTypeSet(D_80110028_chancetime[i], 1);
-        espScaleSet(D_80110028_chancetime[i], 0.5f, 0.5f);
+        chancetime_coinSprites[i] = InitEspriteSlot(sprite, 0, 1);
+        espPriSet(chancetime_coinSprites[i], 0);
+        espDispOff(chancetime_coinSprites[i]);
+        espAnimFrameSet(chancetime_coinSprites[i], 0, 0);
+        espAnimTypeSet(chancetime_coinSprites[i], 1);
+        espScaleSet(chancetime_coinSprites[i], 0.5f, 0.5f);
     }
     obj->model[1] = ModelRead2(0x1301CC, 0x2B9);
     Hu3DModelScaleSet(obj->model[1], 0.5f, 0.5f, 0.5f);
@@ -660,44 +677,48 @@ void func_8010DBB0_chancetime(void) {
         Hu3DMotionAttrChange(obj->model[i + 1], 2, 2);
     }
     for (i = 0; i < 10; i++) {
-        D_80110010_chancetime[i] = HuParticleEmitterCreate(0xB0004, 0x6A9);
-        HuParticleEmitterParamSet(D_80110010_chancetime[i], 4.0f, 20.0f, 4.0f);
-        HuParticleEmitterWidthSet(D_80110010_chancetime[i], 60.0f);
-        Hu3DModelCameraSet(D_80110010_chancetime[i], 4);
-        HuParticleFlagSet(D_80110010_chancetime[i], 1, 0);
-        Hu3DModelAttrChange(D_80110010_chancetime[i], 4, 4);
+        chancetime_starShadows[i] = HuParticleEmitterCreate(0xB0004, 0x6A9);
+        HuParticleEmitterParamSet(chancetime_starShadows[i], 4.0f, 20.0f, 4.0f);
+        HuParticleEmitterWidthSet(chancetime_starShadows[i], 60.0f);
+        Hu3DModelCameraSet(chancetime_starShadows[i], 4);
+        HuParticleFlagSet(chancetime_starShadows[i], 1, 0);
+        Hu3DModelAttrChange(chancetime_starShadows[i], 4, 4);
     }
-    D_80110004_chancetime = HuWinStyledCreate(100, 160, 14);
-    HuWinStyledPriSet(D_80110004_chancetime, 5);
-    if (!(GwPlayer[D_801100D0_chancetime[0]].stat & 1)) {
-        HuWinPadMaskSet(D_80110004_chancetime, 1 << GwPlayer[D_801100D0_chancetime[0]].pad);
+    chancetime_window = HuWinStyledCreate(100, 160, 14);
+    HuWinStyledPriSet(chancetime_window, 5);
+    if (!(GwPlayer[chancetime_playerOrder[0]].stat & 1)) {
+        HuWinPadMaskSet(chancetime_window, 1 << GwPlayer[chancetime_playerOrder[0]].pad);
     }
-    omPrcSetDestructor(0, func_8010DF68_chancetime);
-    D_80110084_chancetime = func_8010DF70_chancetime;
+    omPrcSetDestructor(0, chancetime_TradeDestroy);
+    chancetime_tradeFunc = chancetime_TradeIdle;
     while (TRUE) {
-        D_80110084_chancetime(obj);
+        chancetime_tradeFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010DF68_chancetime(void) {
+// Do nothing.
+void chancetime_TradeDestroy(void) {
 }
 
-void func_8010DF70_chancetime(void) {
+// Do nothing.
+void chancetime_TradeIdle(void) {
 }
 
-void func_8010DF78_chancetime(s8 arg0) {
-    D_8010FC14_chancetime = 0;
-    D_80110008_chancetime = arg0;
-    D_80110084_chancetime = func_8010DFA4_chancetime;
+// Prompt for one reel and start it spinning.
+void chancetime_ReelPromptStart(s8 reel) {
+    chancetime_reelSpinning = 0;
+    chancetime_promptReelArg = reel;
+    chancetime_tradeFunc = chancetime_ReelPrompt;
 }
 
-void func_8010DFA4_chancetime(void) {
-    s32 slot = D_80110008_chancetime;
+// Show the prompt for the reel.
+void chancetime_ReelPrompt(void) {
+    s32 slot = chancetime_promptReelArg;
 
-    HuWinMesClear(D_80110004_chancetime);
-    if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+    HuWinMesClear(chancetime_window);
+    if (GwPlayer[chancetime_playerOrder[0]].stat & 1) {
+        HuWinAttrChange(chancetime_window, 2, 2);
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
@@ -706,97 +727,104 @@ void func_8010DFA4_chancetime(void) {
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
-    func_80108B50_chancetime();
-    HuWinMesSet(D_80110004_chancetime, D_8010FD5C_chancetime[slot], -1, -1);
-    HuWinStyledOpen(D_80110004_chancetime, 1);
-    while (HuWinStatGet(D_80110004_chancetime) != 0) {
+    chancetime_PairTalk();
+    HuWinMesSet(chancetime_window, chancetime_promptMes[slot], -1, -1);
+    HuWinStyledOpen(chancetime_window, 1);
+    while (HuWinStatGet(chancetime_window) != 0) {
         HuPrcVSleep();
     }
-    HuWinStyledClose(D_80110004_chancetime, 1);
-    func_80108A88_chancetime();
-    if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
+    HuWinStyledClose(chancetime_window, 1);
+    chancetime_PairRest();
+    if (GwPlayer[chancetime_playerOrder[0]].stat & 1) {
         HuWinComKeyReset();
     }
-    D_80110000_chancetime = slot;
-    D_80110084_chancetime = func_8010E1E0_chancetime;
+    chancetime_promptReel = slot;
+    chancetime_tradeFunc = chancetime_ReelSpinStart;
 }
 
-void func_8010E1E0_chancetime(void) {
-    func_8010D6A4_chancetime(D_80110000_chancetime);
-    D_80110084_chancetime = func_8010E210_chancetime;
+// Start the reel spinning.
+void chancetime_ReelSpinStart(void) {
+    chancetime_ReelSpin(chancetime_promptReel);
+    chancetime_tradeFunc = chancetime_ReelSpinWait;
 }
 
-void func_8010E210_chancetime(void) {
-    s32 temp_v0;
+// Wait 10 frames before the player may hit.
+void chancetime_ReelSpinWait(void) {
+    s32 frames;
 
-    temp_v0 = D_8010FC1C_chancetime + 1;
-    D_8010FC1C_chancetime = temp_v0;
-    if (temp_v0 >= 0xA) {
-        D_8010FC14_chancetime = 1;
-        D_8010FC1C_chancetime = 0;
-        D_80110084_chancetime = func_8010DF70_chancetime;
+    frames = chancetime_spinWaitFrames + 1;
+    chancetime_spinWaitFrames = frames;
+    if (frames >= 0xA) {
+        chancetime_reelSpinning = 1;
+        chancetime_spinWaitFrames = 0;
+        chancetime_tradeFunc = chancetime_TradeIdle;
     }
 }
 
-s32 func_8010E258_chancetime(void) {
-    return D_8010FC14_chancetime;
+// Returns 1 once the reel is spinning.
+s32 chancetime_ReelSpinningCheck(void) {
+    return chancetime_reelSpinning;
 }
 
-void func_8010E264_chancetime(void) {
-    D_8010FC18_chancetime = 0;
-    D_80110084_chancetime = func_8010E280_chancetime;
+// Start the trade.
+void chancetime_TradeStart(void) {
+    chancetime_tradeDone = 0;
+    chancetime_tradeFunc = chancetime_TradeRun;
 }
 
-void func_8010E280_chancetime(omObjData *obj) {
+// Show the result, move the coins or stars, and have the player react.
+void chancetime_TradeRun(omObjData *obj) {
     s32 players[2];
-    s32 coin = GwPlayer[D_801100D0_chancetime[0]].coin;
-    s32 star = GwPlayer[D_801100D0_chancetime[0]].star;
+    s32 coin = GwPlayer[chancetime_playerOrder[0]].coin;
+    s32 star = GwPlayer[chancetime_playerOrder[0]].star;
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            if (D_801100DD_chancetime[i] == GwPlayer[j].chr) {
+            if (chancetime_reelResults[i] == GwPlayer[j].chr) {
                 players[i] = j;
                 break;
             }
         }
     }
-    func_8010F984_chancetime(obj);
+    chancetime_AnnounceTrade(obj);
     HuPrcSleep(10);
-    D_8010FAE4_chancetime = 1;
+    chancetime_panelsShown = 1;
     MBStatusDuelMapInit(players[0], players[1]);
     func_800F7108_shared_board();
     MBStatusDuelPlayerSet(players[0], players[1]);
     func_800F5F60_shared_board();
     func_800F5F7C_shared_board();
     HuPrcSleep(40);
-    func_8010E4D0_chancetime(obj);
-    if (coin + 1 == GwPlayer[D_801100D0_chancetime[0]].coin) {
-        func_8010705C_chancetime();
-    } else if (coin < GwPlayer[D_801100D0_chancetime[0]].coin) {
-        func_80106F10_chancetime();
+    chancetime_Transfer(obj);
+    if (coin + 1 == GwPlayer[chancetime_playerOrder[0]].coin) {
+        chancetime_PlayerNeutralReact();
+    } else if (coin < GwPlayer[chancetime_playerOrder[0]].coin) {
+        chancetime_PlayerCheer();
     } else {
-        if (star < GwPlayer[D_801100D0_chancetime[0]].star) {
-            func_80106F10_chancetime();
-        } else if (GwPlayer[D_801100D0_chancetime[0]].coin < coin) {
-            func_801071A8_chancetime();
-        } else if (GwPlayer[D_801100D0_chancetime[0]].star < star) {
-            func_801071A8_chancetime();
+        if (star < GwPlayer[chancetime_playerOrder[0]].star) {
+            chancetime_PlayerCheer();
+        } else if (GwPlayer[chancetime_playerOrder[0]].coin < coin) {
+            chancetime_PlayerSad();
+        } else if (GwPlayer[chancetime_playerOrder[0]].star < star) {
+            chancetime_PlayerSad();
         } else {
-            func_8010705C_chancetime();
+            chancetime_PlayerNeutralReact();
         }
     }
     HuPrcSleep(30);
-    D_8010FC18_chancetime = 1;
-    D_80110084_chancetime = func_8010DF70_chancetime;
+    chancetime_tradeDone = 1;
+    chancetime_tradeFunc = chancetime_TradeIdle;
 }
 
-s32 func_8010E4C4_chancetime(void) {
-    return D_8010FC18_chancetime;
+// Returns 1 once the trade is over.
+s32 chancetime_TradeDoneCheck(void) {
+    return chancetime_tradeDone;
 }
 
-void func_8010E4D0_chancetime(omObjData *obj) {
+// Fly coins or stars from the giver to the receiver.
+void chancetime_Transfer(omObjData *obj) {
     ChanceTrade trade;
     f32 offsetY;
     u16 isStar;
@@ -821,8 +849,8 @@ void func_8010E4D0_chancetime(omObjData *obj) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            if (D_801100DD_chancetime[i] == GwPlayer[D_801100D0_chancetime[j]].chr) {
-                trade.player[i] = D_801100D0_chancetime[j];
+            if (chancetime_reelResults[i] == GwPlayer[chancetime_playerOrder[j]].chr) {
+                trade.player[i] = chancetime_playerOrder[j];
                 break;
             }
         }
@@ -832,8 +860,8 @@ void func_8010E4D0_chancetime(omObjData *obj) {
         trade.star[i] = GwPlayer[trade.player[i]].star;
     }
     // The first two values of count are never used. They have no visible effect, but are needed to match.
-    count = coins = D_8010FD68_chancetime[D_801100DF_chancetime].coin;
-    count = stars = D_8010FD68_chancetime[D_801100DF_chancetime].star;
+    count = coins = chancetime_prizeAmounts[chancetime_prizeResult].coin;
+    count = stars = chancetime_prizeAmounts[chancetime_prizeResult].star;
     if (coins > 0) {
         if (GwPlayer[trade.player[0]].coin < coins) {
             coins = GwPlayer[trade.player[0]].coin;
@@ -873,19 +901,19 @@ void func_8010E4D0_chancetime(omObjData *obj) {
     interval = 20 / count;
     interval = interval < 5 ? 5 : interval;
     for (i = 0; i < 20; i++) {
-        D_8010FF60_chancetime[i].state = 0;
-        D_8010FF60_chancetime[i].timer = 0;
+        chancetime_flyers[i].state = 0;
+        chancetime_flyers[i].timer = 0;
     }
     timer = 0;
     started = 0;
     finished = 0;
     while (finished < count) {
         for (i = 0; i < 20; i++) {
-            switch (D_8010FF60_chancetime[i].state) {
+            switch (chancetime_flyers[i].state) {
                 case 0:
                     if (timer > interval) {
                         if (started < count) {
-                            D_8010FF60_chancetime[i].state = 1;
+                            chancetime_flyers[i].state = 1;
                             timer = 0;
                             started++;
                             if (isStar == 0) {
@@ -911,24 +939,24 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                     break;
                 case 1:
                     if (isStar == 0) {
-                        espDispOn(D_80110028_chancetime[i]);
-                        espAnimTypeSet(D_80110028_chancetime[i], 1);
-                        espAnimFrameSet(D_80110028_chancetime[i], 0, 0);
-                        espPosSet(D_80110028_chancetime[i], 80, 74.0f - offsetY);
+                        espDispOn(chancetime_coinSprites[i]);
+                        espAnimTypeSet(chancetime_coinSprites[i], 1);
+                        espAnimFrameSet(chancetime_coinSprites[i], 0, 0);
+                        espPosSet(chancetime_coinSprites[i], 80, 74.0f - offsetY);
                     } else {
                         Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-                        Hu3DModelAttrChange(D_80110010_chancetime[i], 4, 0);
-                        HuParticleFlagSet(D_80110010_chancetime[i], 1, 1);
+                        Hu3DModelAttrChange(chancetime_starShadows[i], 4, 0);
+                        HuParticleFlagSet(chancetime_starShadows[i], 1, 1);
                         Hu3DModelPosSet(obj->model[i + 1], -170.0f, 375.0f, 0.0f);
-                        HuParticleEmitterPosSet(D_80110010_chancetime[i], -170.0f, 375.0f, 0.0f);
+                        HuParticleEmitterPosSet(chancetime_starShadows[i], -170.0f, 375.0f, 0.0f);
                     }
-                    D_8010FF60_chancetime[i].timer = 0;
-                    D_8010FF60_chancetime[i].state = 3;
+                    chancetime_flyers[i].timer = 0;
+                    chancetime_flyers[i].state = 3;
                     break;
                 case 2:
-                    D_8010FF60_chancetime[i].state = 0;
+                    chancetime_flyers[i].state = 0;
                     if (isStar == 0) {
-                        espDispOff(D_80110028_chancetime[i]);
+                        espDispOff(chancetime_coinSprites[i]);
                         gained += step;
                         value = gained + trade.coin[1];
                         if (value <= 999.0f) {
@@ -939,7 +967,7 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                         HuAudFXPlay(0x106);
                     } else {
                         Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
-                        HuParticleFlagSet(D_80110010_chancetime[i], 1, 0);
+                        HuParticleFlagSet(chancetime_starShadows[i], 1, 0);
                         gained += step;
                         value = gained + trade.star[1];
                         if (value <= 99.0f) {
@@ -952,32 +980,32 @@ void func_8010E4D0_chancetime(omObjData *obj) {
                     finished++;
                     break;
                 case 3:
-                    time = D_8010FF60_chancetime[i].timer;
+                    time = chancetime_flyers[i].timer;
                     if (isStar == 0) {
                         x = time * 8.5f;
                         wave = sindf(time * 9.0f);
                         y = wave * 32.0f;
-                        espPosSet(D_80110028_chancetime[i], x + 80.0f, 74.0f - y - offsetY);
+                        espPosSet(chancetime_coinSprites[i], x + 80.0f, 74.0f - y - offsetY);
                         scale = wave * 0.5f + 0.5f;
-                        espScaleSet(D_80110028_chancetime[i], scale, scale);
-                        D_8010FF60_chancetime[i].timer++;
+                        espScaleSet(chancetime_coinSprites[i], scale, scale);
+                        chancetime_flyers[i].timer++;
                         if (time >= 20) {
-                            D_8010FF60_chancetime[i].state = 2;
+                            chancetime_flyers[i].state = 2;
                         }
                     } else {
                         x = time * 9.25f;
                         wave = sindf(time * 4.5f);
                         y = wave * 88.0f;
                         Hu3DModelPosSet(obj->model[i + 1], x + -170.0f, y + 375.0f, 0.0f);
-                        HuParticleEmitterPosSet(D_80110010_chancetime[i], x + -170.0f, y + 375.0f, 0.0f);
+                        HuParticleEmitterPosSet(chancetime_starShadows[i], x + -170.0f, y + 375.0f, 0.0f);
                         scale = wave * 0.5f + 0.5f;
                         Hu3DModelScaleSet(obj->model[i + 1], scale, scale, scale);
                         Hu3DModelRotSet(obj->model[i + 1], 0.0f, time * 15.0f, 0.0f);
                         scale = wave * 2.0f + 4.0f;
-                        HuParticleEmitterParamSet(D_80110010_chancetime[i], scale, 20.0f, scale);
-                        D_8010FF60_chancetime[i].timer++;
+                        HuParticleEmitterParamSet(chancetime_starShadows[i], scale, 20.0f, scale);
+                        chancetime_flyers[i].timer++;
                         if (time >= 40) {
-                            D_8010FF60_chancetime[i].state = 2;
+                            chancetime_flyers[i].state = 2;
                         }
                     }
                     break;
@@ -1017,15 +1045,17 @@ void func_8010E4D0_chancetime(omObjData *obj) {
     HuPrcSleep(30);
 }
 
-void func_8010F1DC_chancetime(void) {
-    D_8010FC10_chancetime = 0;
-    D_80110084_chancetime = func_8010F1F8_chancetime;
+// Start the opening message.
+void chancetime_OpeningMessageStart(void) {
+    chancetime_openingDone = 0;
+    chancetime_tradeFunc = chancetime_OpeningMessage;
 }
 
-void func_8010F1F8_chancetime(void) {
-    HuWinMesClear(D_80110004_chancetime);
-    if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+// Show the opening message.
+void chancetime_OpeningMessage(void) {
+    HuWinMesClear(chancetime_window);
+    if (GwPlayer[chancetime_playerOrder[0]].stat & 1) {
+        HuWinAttrChange(chancetime_window, 2, 2);
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
@@ -1034,50 +1064,53 @@ void func_8010F1F8_chancetime(void) {
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
-    func_80108B50_chancetime();
-    func_8010BF48_chancetime();
+    chancetime_PairTalk();
+    chancetime_PairFaceCentre();
     HuAudFXPlay(0x298);
-    HuWinMesSet(D_80110004_chancetime, 0x1B00, -1, -1);
-    HuWinStyledOpen(D_80110004_chancetime, 1);
-    while (HuWinStatGet(D_80110004_chancetime) != 0) {
+    HuWinMesSet(chancetime_window, 0x1B00, -1, -1);
+    HuWinStyledOpen(chancetime_window, 1);
+    while (HuWinStatGet(chancetime_window) != 0) {
         HuPrcVSleep();
     }
-    HuWinStyledClose(D_80110004_chancetime, 1);
-    func_80108A88_chancetime();
-    if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
+    HuWinStyledClose(chancetime_window, 1);
+    chancetime_PairRest();
+    if (GwPlayer[chancetime_playerOrder[0]].stat & 1) {
         HuWinComKeyReset();
     }
-    D_80110084_chancetime = func_8010F42C_chancetime;
+    chancetime_tradeFunc = chancetime_OpeningDone;
 }
 
-s32 func_8010F420_chancetime(void) {
-    return D_8010FC10_chancetime;
+// Returns 1 once the opening message is closed.
+s32 chancetime_OpeningDoneCheck(void) {
+    return chancetime_openingDone;
 }
 
-void func_8010F42C_chancetime(void) {
-    D_8010FC10_chancetime = 1;
-    D_80110084_chancetime = func_8010DF70_chancetime;
+// Mark the opening message as done.
+void chancetime_OpeningDone(void) {
+    chancetime_openingDone = 1;
+    chancetime_tradeFunc = chancetime_TradeIdle;
 }
 
-void func_8010F44C_chancetime(s32 result, s32 total, s32 taken) {
+// Say what was rolled, and whether the giver had enough.
+void chancetime_ShowResult(s32 result, s32 total, s32 taken) {
     s32 i;
     s32 mess;
 
     for (i = 0; i < 2; i++) {
-        HuWinInsertMesSet(D_80110004_chancetime, D_8010FE1C_chancetime[D_801100DD_chancetime[i]], i);
+        HuWinInsertMesSet(chancetime_window, chancetime_charNameMes[chancetime_reelResults[i]], i);
     }
-    if (D_801100DF_chancetime < 5) {
-        if (D_8010FDF8_chancetime[D_801100DF_chancetime] != 0) {
-            HuWinInsertMesSet(D_80110004_chancetime, D_8010FDF8_chancetime[D_801100DF_chancetime], 2);
+    if (chancetime_prizeResult < 5) {
+        if (chancetime_amountMes[chancetime_prizeResult] != 0) {
+            HuWinInsertMesSet(chancetime_window, chancetime_amountMes[chancetime_prizeResult], 2);
         }
     } else {
-        if (D_8010FDF8_chancetime[D_801100DF_chancetime] != 0) {
-            HuWinInsertMesSet(D_80110004_chancetime, D_8010FDF8_chancetime[D_801100DF_chancetime], 3);
+        if (chancetime_amountMes[chancetime_prizeResult] != 0) {
+            HuWinInsertMesSet(chancetime_window, chancetime_amountMes[chancetime_prizeResult], 3);
         }
     }
-    HuWinMesClear(D_80110004_chancetime);
-    if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+    HuWinMesClear(chancetime_window);
+    if (GwPlayer[chancetime_playerOrder[0]].stat & 1) {
+        HuWinAttrChange(chancetime_window, 2, 2);
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
@@ -1086,14 +1119,14 @@ void func_8010F44C_chancetime(s32 result, s32 total, s32 taken) {
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
     }
-    func_80108B50_chancetime();
-    HuWinMesSet(D_80110004_chancetime, D_8010FD8C_chancetime[result], -1, -1);
-    HuWinStyledOpen(D_80110004_chancetime, 1);
-    while (HuWinStatGet(D_80110004_chancetime) != 0) {
+    chancetime_PairTalk();
+    HuWinMesSet(chancetime_window, chancetime_resultMes[result], -1, -1);
+    HuWinStyledOpen(chancetime_window, 1);
+    while (HuWinStatGet(chancetime_window) != 0) {
         HuPrcVSleep();
     }
-    if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
-        HuWinAttrChange(D_80110004_chancetime, 2, 2);
+    if (GwPlayer[chancetime_playerOrder[0]].stat & 1) {
+        HuWinAttrChange(chancetime_window, 2, 2);
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
         HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, MBWinComWaitGet());
@@ -1104,32 +1137,32 @@ void func_8010F44C_chancetime(s32 result, s32 total, s32 taken) {
     }
     if (taken < total) {
         if (taken > 0) {
-            mess = D_8010FDB0_chancetime[result];
+            mess = chancetime_notEnoughMes[result];
             if (mess != 0) {
-                HuWinStyledClose(D_80110004_chancetime, 1);
-                HuWinMesSet(D_80110004_chancetime, mess, -1, -1);
+                HuWinStyledClose(chancetime_window, 1);
+                HuWinMesSet(chancetime_window, mess, -1, -1);
                 HuAudFXPlay(0x29A);
-                HuWinStyledOpen(D_80110004_chancetime, 1);
-                while (HuWinStatGet(D_80110004_chancetime) != 0) {
+                HuWinStyledOpen(chancetime_window, 1);
+                while (HuWinStatGet(chancetime_window) != 0) {
                     HuPrcVSleep();
                 }
             }
         } else {
-            HuWinStyledClose(D_80110004_chancetime, 1);
-            HuWinMesSet(D_80110004_chancetime, D_8010FDD4_chancetime[result], -1, -1);
+            HuWinStyledClose(chancetime_window, 1);
+            HuWinMesSet(chancetime_window, chancetime_nothingMes[result], -1, -1);
             HuAudFXPlay(0x29A);
-            HuWinStyledOpen(D_80110004_chancetime, 1);
-            while (HuWinStatGet(D_80110004_chancetime) != 0) {
+            HuWinStyledOpen(chancetime_window, 1);
+            while (HuWinStatGet(chancetime_window) != 0) {
                 HuPrcVSleep();
             }
         }
     }
-    HuWinStyledClose(D_80110004_chancetime, 1);
-    func_80108A88_chancetime();
-    if (GwPlayer[D_801100D0_chancetime[0]].stat & 1) {
+    HuWinStyledClose(chancetime_window, 1);
+    chancetime_PairRest();
+    if (GwPlayer[chancetime_playerOrder[0]].stat & 1) {
         HuWinComKeyReset();
     }
-    D_80110084_chancetime = func_8010E1E0_chancetime;
+    chancetime_tradeFunc = chancetime_ReelSpinStart;
 }
 
 typedef struct ChanceTimeTrade {
@@ -1137,8 +1170,9 @@ typedef struct ChanceTimeTrade {
     /* 0x02 */ s16 stars;
 } ChanceTimeTrade;
 
-extern const ChanceTimeTrade D_8010FE3C_chancetime[];
-void func_8010F984_chancetime(omObjData *obj) {
+extern const ChanceTimeTrade chancetime_prizeCosts[];
+// Work out how much the giver can pay and announce it.
+void chancetime_AnnounceTrade(omObjData *obj) {
     s32 players[4];
     s32 i;
     s32 j;
@@ -1150,15 +1184,15 @@ void func_8010F984_chancetime(omObjData *obj) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
-            if (D_801100DD_chancetime[i] == GwPlayer[D_801100D0_chancetime[j]].chr) {
-                players[i] = D_801100D0_chancetime[j];
+            if (chancetime_reelResults[i] == GwPlayer[chancetime_playerOrder[j]].chr) {
+                players[i] = chancetime_playerOrder[j];
                 break;
             }
         }
     }
-    coins = D_8010FE3C_chancetime[D_801100DF_chancetime].coins;
-    needCoins = D_8010FE3C_chancetime[D_801100DF_chancetime].coins;
-    needStars = D_8010FE3C_chancetime[D_801100DF_chancetime].stars;
+    coins = chancetime_prizeCosts[chancetime_prizeResult].coins;
+    needCoins = chancetime_prizeCosts[chancetime_prizeResult].coins;
+    needStars = chancetime_prizeCosts[chancetime_prizeResult].stars;
     stars = needStars;
     if (needCoins > 0) {
         if (GwPlayer[players[0]].coin < needCoins) {
@@ -1172,23 +1206,23 @@ void func_8010F984_chancetime(omObjData *obj) {
         useStars = TRUE;
     }
     if (!useStars) {
-        func_8010F44C_chancetime(D_801100DF_chancetime, needCoins, coins);
+        chancetime_ShowResult(chancetime_prizeResult, needCoins, coins);
     } else {
-        func_8010F44C_chancetime(D_801100DF_chancetime, needStars, stars);
+        chancetime_ShowResult(chancetime_prizeResult, needStars, stars);
     }
 }
 
 const u32 D_8010FD20_chancetime[] = { 125, 71, 198, 71, 161, 141 };
 
-const Vec D_8010FD38_chancetime[3] = {
+const Vec chancetime_blockPos[3] = {
     { -111.0f, 486.0f, -541.0f },
     { 119.0f, 486.0f, -541.0f },
     { 3.0f, 265.0f, -541.0f },
 };
 
-const s32 D_8010FD5C_chancetime[3] = { 0x1B01, 0x1B02, 0x1B03 };
+const s32 chancetime_promptMes[3] = { 0x1B01, 0x1B02, 0x1B03 };
 
-const ChancePrize D_8010FD68_chancetime[] = {
+const ChancePrize chancetime_prizeAmounts[] = {
     { 1000, 0 },
     { 30, 0 },
     { 20, 0 },
@@ -1200,17 +1234,17 @@ const ChancePrize D_8010FD68_chancetime[] = {
     { 0, 1 },
 };
 
-const s32 D_8010FD8C_chancetime[] = { 6924, 6918, 6918, 6918, 6916, 6926, 6921, 6921, 6921 };
+const s32 chancetime_resultMes[] = { 6924, 6918, 6918, 6918, 6916, 6926, 6921, 6921, 6921 };
 
-const s32 D_8010FDB0_chancetime[] = { 0, 6919, 6919, 6919, 0, 0, 6922, 6922, 6922 };
+const s32 chancetime_notEnoughMes[] = { 0, 6919, 6919, 6919, 0, 0, 6922, 6922, 6922 };
 
-const s32 D_8010FDD4_chancetime[] = { 6925, 6920, 6920, 6920, 6917, 6927, 6923, 6923, 6923 };
+const s32 chancetime_nothingMes[] = { 6925, 6920, 6920, 6920, 6917, 6927, 6923, 6923, 6923 };
 
-const s32 D_8010FDF8_chancetime[] = { 0, 6938, 6937, 6936, 0, 0, 6941, 6940, 6939 };
+const s32 chancetime_amountMes[] = { 0, 6938, 6937, 6936, 0, 0, 6941, 6940, 6939 };
 
-const s32 D_8010FE1C_chancetime[] = { 6928, 6929, 6930, 6931, 6932, 6933, 6934, 6935 };
+const s32 chancetime_charNameMes[] = { 6928, 6929, 6930, 6931, 6932, 6933, 6934, 6935 };
 
-const ChanceTimeTrade D_8010FE3C_chancetime[] = {
+const ChanceTimeTrade chancetime_prizeCosts[] = {
     { 1000, 0 },
     { 30, 0 },
     { 20, 0 },

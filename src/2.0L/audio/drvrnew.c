@@ -43,7 +43,6 @@ void func_80074B00_main(void);
 void func_80075000_main(void);
 
 void func_80075B00_main(void *filter, void *pull, void *param, s32 type);
-void *func_80077290_main(s32, s32, void *, s32, s32);
 
 typedef struct {
     /* 0x00 */ s16 fc;

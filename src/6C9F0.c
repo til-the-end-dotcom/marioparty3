@@ -1,4 +1,5 @@
 #include "common.h"
+#include "PR/n_libaudio.h"
 
 typedef struct UnkStruct_8006CF20_18 {
     /* 0x00 */ char unk00[8];
@@ -15,12 +16,11 @@ typedef struct UnkStruct_8006CF20 {
 extern ALSynth *D_800A2884_main;
 void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 void func_800714E4_main(ALSeqPlayer *seqp);
-void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount);
 void func_8006F914_main(ALPlayer *client);
 ALMicroTime func_8006BF60_main(void *node);
 
 // Set up a sequence player and add it to the synthesizer.
-void func_8006BDF0_main(ALSeqPlayer *seqp, ALSeqpConfig *c) {
+void func_8006BDF0_main(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
     s32 i;
     ALEventListItem *items;
     ALVoiceState *vs;
@@ -77,11 +77,9 @@ s16 func_80071368_main(N_ALVoiceState *vs, N_ALCSPlayer *seqp);
 ALMicroTime func_800713D8_main(N_ALVoiceState *vs, ALMicroTime t);
 void func_8006FE70_main(N_ALVoice *voice, s16 vol, ALMicroTime delta);
 void func_8006FDE0_main(N_ALVoice *voice, f32 pitch);
-void func_8006DF80_main(ALEventQueue *evtq, s16 type);
 char func_8007110C_main(N_ALCSPlayer *seqp, N_ALVoice *voice, ALMicroTime t);
 void func_80070FF0_main(N_ALCSPlayer *seqp, N_ALVoice *voice, ALMicroTime t);
 void func_80071438_main(N_ALCSPlayer *seqp, ALBank *bank);
-ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, N_ALEvent *evt);
 
 // Player callback: handle the events that are due and return the time until the next one.
 ALMicroTime func_8006BF60_main(void *node) {
@@ -240,7 +238,6 @@ ALMicroTime func_8006BF60_main(void *node) {
 
 #include "PR/n_libaudio.h"
 
-void func_8006E13C_main(void *seq, void *evt);
 
 // Read and act on the next event of the sequence.
 void func_8006C408_main(N_ALCSPlayer *seqp) {
@@ -249,7 +246,7 @@ void func_8006C408_main(N_ALCSPlayer *seqp) {
     if (seqp->target == NULL) {
         return;
     }
-    func_8006E13C_main(seqp->target, &evt);
+    func_8006E13C_main(seqp->target, (ALEvent *)&evt);
     switch (evt.type) {
         case AL_SEQ_MIDI_EVT:
             func_8006C4C8_main(seqp, &evt);
@@ -280,7 +277,6 @@ void func_80066270_main(N_ALVoice *voice, ALWaveTable *w, f32 pitch, s16 vol, u8
 void func_800715C8_main(N_ALCSPlayer *seqp, ALInstrument *inst, u8 chan);
 void func_8006FD40_main(N_ALVoice *voice, u8 fxmix);
 void func_80066400_main(N_ALVoice *voice, u8 pan);
-void func_8006F9D0_main(N_ALVoice *voice, ALVoiceConfig *vc);
 
 // Act on one MIDI message (notes, controllers, program and pitch bend changes).
 void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {

@@ -5,7 +5,6 @@ void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
 void func_80073BC8_main(void *f);
 void func_80073B10_main(void *m, void *sources, s32 maxSources);
 void func_80073B6C_main(void *m, void *sources, s32 maxSources);
-ALFxRef func_80078AA0_main(ALSynth *s, s16 bus, ALSynConfig *c, ALHeap *hp);
 s32 func_80075C60_main(void *filter, s32 paramID, void *param);
 void func_800739D4_main(void *f, ALDMANew dmaNew, ALHeap *hp);
 void func_800743F0_main(void *filter, s32 paramID, void *param);

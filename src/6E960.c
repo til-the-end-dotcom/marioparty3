@@ -1,7 +1,8 @@
 #include "common.h"
+#include "PR/n_libaudio.h"
 
 // libultra alEvtqNew: set up an event queue.
-void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount) {
+void func_8006DD60_main(ALEventQueue *evtq, N_ALEventListItem *items, s32 itemCount) {
     s32 i;
 
     evtq->eventCount = 0;
@@ -15,13 +16,13 @@ void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCoun
 }
 
 // libultra alEvtqNextEvent: take the next event and return its delay.
-ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, ALEvent *evt) {
-    ALEventListItem *item;
+ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, N_ALEvent *evt) {
+    N_ALEventListItem *item;
     ALMicroTime delta;
     OSIntMask mask;
 
     mask = osSetIntMask(OS_IM_NONE);
-    item = (ALEventListItem *)evtq->allocList.next;
+    item = (N_ALEventListItem *)evtq->allocList.next;
     if (item) {
         alUnlink((ALLink *)item);
         bcopy(&item->evt, evt, sizeof(*evt));
@@ -37,14 +38,14 @@ ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, ALEvent *evt) {
 
 // Add an event, kept in time order. Each delta is relative to the one before.
 void alEvtqPostEvent(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
-    ALEventListItem *item;
-    ALEventListItem *nextItem;
+    N_ALEventListItem *item;
+    N_ALEventListItem *nextItem;
     ALLink *node;
     s32 postAtEnd = 0;
     OSIntMask mask;
 
     mask = osSetIntMask(OS_IM_NONE);
-    item = (ALEventListItem *)evtq->freeList.next;
+    item = (N_ALEventListItem *)evtq->freeList.next;
     if (!item) {
         osSetIntMask(mask);
         return;
@@ -64,7 +65,7 @@ void alEvtqPostEvent(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
             alLink((ALLink *)item, node);
             break;
         } else {
-            nextItem = (ALEventListItem *)node->next;
+            nextItem = (N_ALEventListItem *)node->next;
             if (delta < nextItem->delta) {
                 item->delta = delta;
                 nextItem->delta -= delta;
@@ -81,16 +82,16 @@ void alEvtqPostEvent(ALEventQueue *evtq, ALEvent *evt, ALMicroTime delta) {
 void func_8006DF80_main(ALEventQueue *evtq, s16 type) {
     ALLink *thisNode;
     ALLink *nextNode;
-    ALEventListItem *thisItem;
-    ALEventListItem *nextItem;
+    N_ALEventListItem *thisItem;
+    N_ALEventListItem *nextItem;
     OSIntMask mask;
 
     mask = osSetIntMask(OS_IM_NONE);
     thisNode = evtq->allocList.next;
     while (thisNode != 0) {
         nextNode = thisNode->next;
-        thisItem = (ALEventListItem *)thisNode;
-        nextItem = (ALEventListItem *)nextNode;
+        thisItem = (N_ALEventListItem *)thisNode;
+        nextItem = (N_ALEventListItem *)nextNode;
         if (thisItem->evt.type == type) {
             if (nextItem) {
                 nextItem->delta += thisItem->delta;

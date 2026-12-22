@@ -2897,7 +2897,6 @@ typedef struct FowlPlayDrawNode {
 
 extern FowlPlayDrawNode *D_8010F370_fowl_play;
 extern FowlPlayDrawNode *D_8010F3D8_fowl_play;
-void func_80079480_main(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_8010AAB8_fowl_play(Vec *dir, f32 *out);
 void func_8010D81C_fowl_play(void);
 void func_8010D970_fowl_play(FowlPlayDrawCam *, void *);

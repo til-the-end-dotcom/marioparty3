@@ -60,8 +60,6 @@ typedef struct {
     /* 0x0C */ UnkSndpEvent evt;
 } UnkSndpEventListItem;
 
-void func_800758C4_main(ALEventQueue *, void *, s32);
-s32 func_8007582C_main(ALEventQueue *, void *);
 void func_80051DB4_main(UnkSndPlayer *, UnkSndpEvent *);
 void func_8005222C_main(ALEventQueue *evtq, void *state);
 s32 func_800522D4_main(s32 a, f32 b);
@@ -76,7 +74,6 @@ void func_80078A10_main(ALSynth *synth, ALVoice *v, u8 pan);
 
 s32 func_80051D20_main(UnkSndPlayer *sndp);
 void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
-void func_800757B0_main(ALEventQueue *evtq, UnkSndpEventListItem *items, s32 itemCount);
 
 // Allocate the sound states and event queue, and add the player to the synthesizer.
 void func_80051BE0_main(UnkSndPlayer *sndp, UnkSndpConfig *c) {
@@ -94,7 +91,7 @@ void func_80051BE0_main(UnkSndPlayer *sndp, UnkSndpConfig *c) {
     }
 
     ptr = func_80077290_main(0, 0, c->heap, 1, c->maxEvents * sizeof(UnkSndpEventListItem));
-    func_800757B0_main(&sndp->evtq, (UnkSndpEventListItem *)ptr, c->maxEvents);
+    func_800757B0_main(&sndp->evtq, (ALEventListItem *)ptr, c->maxEvents);
 
     sndp->drvr = &alGlobals->drvr;
     sndp->node.next = NULL;
@@ -103,8 +100,8 @@ void func_80051BE0_main(UnkSndPlayer *sndp, UnkSndpConfig *c) {
     alSynAddPlayer(sndp->drvr, &sndp->node);
 
     evt.type = 5;
-    func_800758C4_main(&sndp->evtq, &evt, sndp->frameTime);
-    sndp->nextDelta = func_8007582C_main(&sndp->evtq, &sndp->nextEvent);
+    func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
+    sndp->nextDelta = func_8007582C_main(&sndp->evtq, (ALEvent *)&sndp->nextEvent);
 }
 
 // Player callback: handle all events that are due and return the time until the next one.
@@ -116,13 +113,13 @@ s32 func_80051D20_main(UnkSndPlayer *sndp) {
             case 5:
                 evt.type = 5;
                 evt.state = (void *)-1;
-                func_800758C4_main(&sndp->evtq, &evt, sndp->frameTime);
+                func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
                 break;
             default:
                 func_80051DB4_main(sndp, &sndp->nextEvent);
                 break;
         }
-        sndp->nextDelta = func_8007582C_main(&sndp->evtq, &sndp->nextEvent);
+        sndp->nextDelta = func_8007582C_main(&sndp->evtq, (ALEvent *)&sndp->nextEvent);
     } while (sndp->nextDelta == 0);
     sndp->curTime += sndp->nextDelta;
     return sndp->nextDelta;
@@ -169,7 +166,7 @@ void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
             evt.type = AL_SNDP_DECAY_EVT;
             evt.state = state;
             delta = func_800522D4_main(sound->envelope->attackTime, state->pitch);
-            func_800758C4_main(&sndp->evtq, &evt, delta);
+            func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
             break;
         case AL_SNDP_STOP_EVT:
             if (state->state != 1 || sound == NULL) {
@@ -180,7 +177,7 @@ void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
             if (delta != 0) {
                 evt.type = AL_SNDP_END_EVT;
                 evt.state = state;
-                func_800758C4_main(&sndp->evtq, &evt, delta);
+                func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
                 state->state = 2;
             } else {
                 func_80078700_main(sndp->drvr, &state->voice);
@@ -227,7 +224,7 @@ void func_80051DB4_main(UnkSndPlayer *sndp, UnkSndpEvent *event) {
                 func_800788B0_main(sndp->drvr, &state->voice, decayVol, delta);
                 evt.type = AL_SNDP_STOP_EVT;
                 evt.state = state;
-                func_800758C4_main(&sndp->evtq, &evt, delta);
+                func_800758C4_main(&sndp->evtq, (ALEvent *)&evt, delta);
             }
             break;
         case AL_SNDP_END_EVT:

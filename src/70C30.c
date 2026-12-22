@@ -13,7 +13,6 @@ void func_8006FE70_main(N_ALVoice *voice, s16 vol, ALMicroTime t);
 
 extern N_ALSynth *D_800A2884_main;
 void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
-void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount);
 ALMicroTime func_800701AC_main(void *node);
 void func_8006F914_main(ALPlayer *client);
 void func_800714E4_main(N_ALSeqPlayer *seqp);
@@ -57,7 +56,7 @@ void func_80070030_main(N_ALSeqPlayer *seqp, ALSeqpConfig *c) {
     seqp->vAllocHead = 0;
     seqp->vAllocTail = 0;
     items = func_80077290_main(0, 0, hp, c->maxEvents, sizeof(N_ALEventListItem));
-    func_8006DD60_main(&seqp->evtq, (ALEventListItem *)items, c->maxEvents);
+    func_8006DD60_main(&seqp->evtq, items, c->maxEvents);
     seqp->node.next = NULL;
     seqp->node.handler = func_800701AC_main;
     seqp->node.clientData = seqp;
@@ -78,8 +77,6 @@ void func_80071438_main(N_ALSeqPlayer *seqp, ALBank *b);
 void func_8006FFB0_main(N_ALVoice *voice);
 void func_8006FBB0_main(N_ALVoice *voice);
 void func_8006FDE0_main(N_ALVoice *voice, f32 pitch);
-void func_8006DF80_main(ALEventQueue *evtq, s16 type);
-ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, N_ALEvent *evt);
 
 // Player callback: handle the events that are due and return the time until the next one.
 ALMicroTime func_800701AC_main(void *node) {
@@ -253,7 +250,6 @@ N_ALVoiceState *func_80071240_main(N_ALSeqPlayer *seqp, u8 key, u8 channel);
 ALSound *func_80071294_main(N_ALSeqPlayer *seqp, u8 key, u8 vel, u8 chan);
 ALPan func_800713F4_main(N_ALVoiceState *vs, N_ALSeqPlayer *seqp);
 void func_800715C8_main(N_ALSeqPlayer *seqp, ALInstrument *inst, s32 chan);
-s32 func_8006F9D0_main(N_ALVoice *voice, ALVoiceConfig *vc);
 void func_80066270_main(N_ALVoice *voice, ALWaveTable *w, f32 pitch, s16 vol, ALPan pan, u8 fxmix, ALMicroTime t);
 void func_80066400_main(N_ALVoice *voice, u8 pan);
 void func_8006FD40_main(N_ALVoice *voice, u8 fxmix);

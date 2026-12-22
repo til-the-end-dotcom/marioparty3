@@ -140,7 +140,6 @@ void func_8006CFD0_main(ALSeqPlayer *);
 void func_8006D370_main(void);
 s32 func_8006D3A0_main(void);
 s32 func_8000086C_main(str800D5298 *);
-void *func_80077290_main(s32, s32, void *, s32, s32);
 s32 func_80001134_main(s32 arg0, s32 arg1);
 void func_80002300_main(s32, s32, s32);
 
@@ -312,7 +311,6 @@ s32 func_80006A8C_main(void *arg0, void *heap, s32 count, s8 arg3);
 s32 func_80000650_main(void);
 s32 func_80008320_main(void *config, ALHeap *heap);
 void func_80008678_main(str800D5298 *arg0);
-void func_80077250_main(void *heap, void *base, s32 len);
 
 // Merges the caller's configuration (only the fields its flags name), reads the MBF0 (music) and
 // SBF0 (sound effect) headers and initializes the drivers. Returns 0 or an error code.
@@ -3060,7 +3058,6 @@ typedef struct UnkSndLfo {
     /* 0x82 */ s8 active;
 } UnkSndLfo;
 
-s32 func_8007B1E0_main(void);
 
 // Returns the next value of a channel's low frequency oscillator.
 f32 func_80005850_main(UnkSndLfo *lfo) {

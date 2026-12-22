@@ -2229,7 +2229,6 @@ typedef struct CrowdCoverDrawNode {
 
 extern CrowdCoverDrawNode *D_8010D928_crowd_cover;
 extern CrowdCoverDrawNode *D_8010D990_crowd_cover;
-void func_80079480_main(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_80109044_crowd_cover(Vec *, f32 *);
 void func_8010B754_crowd_cover(void);
 void func_8010B8A8_crowd_cover(CrowdCoverDrawCam *, void *);

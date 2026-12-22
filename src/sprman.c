@@ -84,7 +84,6 @@ extern s16 D_800D418E_main;
 f32 func_80054B1C_main(s16, s16, s16, f32, f32, f32);
 f64 fmod(f64, f64);
 void func_8007DFE0_main(f32 mf[4][4], f32, f32, f32);
-void func_8007E040_main(f32 a[4][4], f32 b[4][4], f32 c[4][4]);
 
 // Sets up the sprite system: clears all groups and resource tables, builds the 2D projection and registers the two draw callbacks.
 void func_80052330_main(void) {
@@ -1841,7 +1840,7 @@ void func_80056C28_main(void) {
 
     fmod(0.0, 0.0);
     func_8007DFE0_main(sp10, 0.0f, 0.0f, 0.0f);
-    func_8007E040_main(sp50, sp90, sp50);
+    func_8007E040_main((Mtx *)sp50, (Mtx *)sp90, (Mtx *)sp50);
 }
 
 // Reads a big-endian u16 and advances the pointer.

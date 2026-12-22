@@ -2225,7 +2225,6 @@ typedef struct PopgunPickoffDrawNode {
 
 extern PopgunPickoffDrawNode *D_8010DE10_popgun_pickoff;
 extern PopgunPickoffDrawNode *D_8010DE78_popgun_pickoff;
-void func_80079480_main(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_80108F5C_popgun_pickoff(Vec *, f32 *);
 void func_8010B64C_popgun_pickoff(void);
 void func_8010B7A0_popgun_pickoff(PopgunPickoffDrawCam *, void *);

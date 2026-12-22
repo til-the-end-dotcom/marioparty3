@@ -1,22 +1,26 @@
 #include "common.h"
 #include "game/board.h"
 
-extern s16 D_8010B8FC_w10;
-extern s16 D_8010BA4C_w10;
-extern s16 D_8010BA4E_w10;
-extern s32 D_8010BA24_w10;
-extern Object *D_8010BA2C_w10;
+// w10: the rules tutorial board. A guide character walks the four players through dice,
+// spaces, items, hidden blocks and turn order with scripted demonstrations.
+// The script is w10_TutorialProc; most other functions are steps it uses.
 
-void func_80105AB8_w10(void);
-void func_80105B90_w10(void);
+extern s16 w10_GuideMotionReq;
+extern s16 w10_ImageGrpId;
+extern s16 w10_ImageSprId;
+extern s32 w10_Masu25Model;
+extern Object *w10_Masu24Model;
+
+void w10_Masu25ModelCreate(void);
+void w10_Masu24ModelCreate(void);
 
 void func_800FF840_shared_board(Vec *);
 
-extern Object *D_8010BA68_w10;
-extern Object *D_8010BA6C_w10;
+extern Object *w10_ItemModel;
+extern Object *w10_ItemSubModel;
 
-extern Object *D_8010BA70_w10;
-extern Object *D_8010BA74_w10;
+extern Object *w10_KuriboModel;
+extern Object *w10_KuriboSubModel;
 
 GW_PLAYER *MBPlayerGet(s32 playerIndex);
 
@@ -31,8 +35,8 @@ typedef struct W10SprWork {
 s32 MBCameraStopCheck(void);
 void MBCameraSpeedSet(f32);
 
-extern s32 D_8010BA38_w10[2];
-void func_80105C48_w10(s16);
+extern s32 w10_Masu2FModel[2];
+void w10_Masu2FModelCreate(s16);
 
 extern s16 D_8010BA54_w10;
 
@@ -60,16 +64,16 @@ Process *MBCameraZoomMotStart(f32);
 void func_800DCD64_shared_board(s8, s16);
 Process *func_800DD6C4_shared_board(s8);
 
-extern s32 D_8010B8E8_w10[];
+extern s32 w10_ImageFileTbl[];
 
 Object *MBModelLinkCreate(Object *src);
 void MBModelTempAllocFree(Object *arg0);
-extern Object *D_8010BA30_w10;
+extern Object *w10_Masu2FModelBase;
 extern Vec D_8010B818_w10[];
 extern Vec D_8010B854_w10[];
 
-extern Object *D_8010BA90_w10;
-extern s32 D_8010BA94_w10;
+extern Object *w10_SpinModel;
+extern s32 w10_SpinF;
 
 void MBMoveNextMasuSet(s16 playerNo, s16 arg1, s16 arg2);
 s32 MBPlayerComCheck(s16 playerNo);
@@ -79,21 +83,22 @@ s32 func_800D7250_shared_board(void *arg0, s32 arg1);
 s32 func_800D742C_shared_board(void *arg0, s16 playerNo, s32 arg2);
 s32 func_800D7518_shared_board(void *arg0);
 void *func_800D76A0_shared_board(s16 arg0, s16 *arg1);
-extern s16 D_8010B890_w10[];
-extern s16 D_8010B898_w10[];
+extern s16 w10_BranchArrowData[];
+extern s16 w10_BranchComCountTbl[];
 
 UnkBoard8 *func_800F2C48_shared_board(s16 arg0, s16 arg1);
 void func_800F2CA4_shared_board(UnkBoard8 *arg0);
 
-void func_801059D0_w10(void) {
+void w10_GameStart(void) {
     GwSystem.current_board_index = 6;
     omInitObjMan(0xA, 0);
     omOvlGotoEx(0x47, 0, 0x192U);
 }
 
-extern u8 D_8010B7F0_w10[][2];
+extern u8 w10_CharTbl[][2];
 
-void func_80105A0C_w10(void) {
+// Put all players on the start space with the tutorial's characters.
+void w10_PlayerSetup(void) {
     s32 i;
     u8 *tbl;
 
@@ -102,44 +107,44 @@ void func_80105A0C_w10(void) {
     MBMoveMasuSet(1, 0, 0);
     MBMoveMasuSet(2, 0, 0);
     MBMoveMasuSet(3, 0, 0);
-    for (i = 0, tbl = D_8010B7F0_w10[0]; i < 4; i++) {
+    for (i = 0, tbl = w10_CharTbl[0]; i < 4; i++) {
         MBPlayerGet(i)->chr = tbl[i * 2 + 1];
     }
     omOvlReturnEx(1);
 }
 
-extern s32 D_8010BA28_w10;
+extern s32 w10_Masu25ModelProc;
 s32 func_800EDB98_shared_board(Object *, f32, f32);
 
-void func_80105AB8_w10(void) {
+void w10_Masu25ModelCreate(void) {
     Object *obj;
 
-    if (D_8010BA24_w10 == 0) {
+    if (w10_Masu25Model == 0) {
         obj = MBModelCreate(0x3A, NULL);
         func_800461B4_main(obj->omObj1->model[0]);
         MBModelTempAllocFree(obj);
-        D_8010BA24_w10 = (s32)obj;
+        w10_Masu25Model = (s32)obj;
         obj->flags |= 2;
         HuVecCopyXYZ(&obj->scale, 0.6f, 0.6f, 0.6f);
         obj->velocity.x = 10.0f;
-        D_8010BA28_w10 = func_800EDB98_shared_board(obj, 6.0f, 2.0f);
+        w10_Masu25ModelProc = func_800EDB98_shared_board(obj, 6.0f, 2.0f);
         HuVecCopy3F(&obj->coords, &MBMasuGet(0x25)->coords);
     }
 }
 
-void func_80105B70_w10(void) {
-    D_8010BA24_w10 = 0;
-    func_80105AB8_w10();
+void w10_Masu25ModelInit(void) {
+    w10_Masu25Model = 0;
+    w10_Masu25ModelCreate();
 }
 
-void func_80105B90_w10(void) {
+void w10_Masu24ModelCreate(void) {
     Object *obj;
 
-    if (D_8010BA2C_w10 == NULL) {
+    if (w10_Masu24Model == NULL) {
         obj = MBModelCreate(10, NULL);
         func_8001FA68_main(obj->omObj1->model[0]);
         func_8001FA68_main(obj->omObj2->model[0]);
-        D_8010BA2C_w10 = obj;
+        w10_Masu24Model = obj;
         obj->flags |= 2;
         obj->velocity.x = 15.0f;
         HuVecCopy3F(&obj->coords, &MBMasuGet(0x24)->coords);
@@ -147,25 +152,25 @@ void func_80105B90_w10(void) {
     }
 }
 
-void func_80105C28_w10(void) {
-    D_8010BA2C_w10 = 0;
-    func_80105B90_w10();
+void w10_Masu24ModelInit(void) {
+    w10_Masu24Model = 0;
+    w10_Masu24ModelCreate();
 }
 
-void func_80105C48_w10(s16 index) {
+void w10_Masu2FModelCreate(s16 index) {
     Object *obj;
 
-    if (D_8010BA38_w10[index] != 0) {
+    if (w10_Masu2FModel[index] != 0) {
         return;
     }
-    if (D_8010BA30_w10 == NULL) {
+    if (w10_Masu2FModelBase == NULL) {
         obj = MBModelCreate(0x1E, NULL);
         MBModelTempAllocFree(obj);
-        D_8010BA30_w10 = obj;
+        w10_Masu2FModelBase = obj;
     } else {
-        obj = MBModelLinkCreate(D_8010BA30_w10);
+        obj = MBModelLinkCreate(w10_Masu2FModelBase);
     }
-    D_8010BA38_w10[index] = (s32)obj;
+    w10_Masu2FModel[index] = (s32)obj;
     obj->flags |= 2;
     HuVecCopy3F(&obj->coords, &MBMasuGet(0x2F)->coords);
     HuVecAdd(&obj->coords, &D_8010B818_w10[index], &obj->coords);
@@ -173,16 +178,16 @@ void func_80105C48_w10(s16 index) {
     obj->omObj1->rot.z = D_8010B854_w10[index].z;
 }
 
-void func_80105D6C_w10(void) {
+void w10_Masu2FModelInit(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        D_8010BA38_w10[i] = 0;
-        func_80105C48_w10(i);
+        w10_Masu2FModel[i] = 0;
+        w10_Masu2FModelCreate(i);
     }
 }
 
-void func_80105DC4_w10(void) {
+void w10_CameraStopWait(void) {
     while (MBCameraStopCheck() != 0) {
         HuPrcVSleep();
     }
@@ -193,27 +198,28 @@ void func_80105DC4_w10(void) {
 void func_80105E08_w10(void) {
 }
 
-void func_80105E10_w10(void) {
-    void *win;
-    s32 sel;
+// Junction: show the arrows (computer players follow a fixed list) and take the path.
+void w10_BranchProc(void) {
+    void *arrow;
+    s32 choice;
     s32 i;
     s32 count;
 
     MBPlayerMotionSet(-1, -1, 2);
-    func_80105DC4_w10();
-    win = func_800D76A0_shared_board(-1, D_8010B890_w10);
-    func_800D742C_shared_board(win, -1, 0);
+    w10_CameraStopWait();
+    arrow = func_800D76A0_shared_board(-1, w10_BranchArrowData);
+    func_800D742C_shared_board(arrow, -1, 0);
     if (MBPlayerComCheck(-1)) {
-        count = D_8010B898_w10[GwSystem.boardData.halfWordBytes[0]++];
+        count = w10_BranchComCountTbl[GwSystem.boardData.halfWordBytes[0]++];
         for (i = 0; i < count; i++) {
-            func_800D7250_shared_board(win, -2);
+            func_800D7250_shared_board(arrow, -2);
         }
-        func_800D7250_shared_board(win, -4);
+        func_800D7250_shared_board(arrow, -4);
     }
-    sel = func_800D7518_shared_board(win);
-    func_800D6CA0_shared_board(win);
+    choice = func_800D7518_shared_board(arrow);
+    func_800D6CA0_shared_board(arrow);
     func_80105E08_w10();
-    if (sel == 0) {
+    if (choice == 0) {
         MBMoveNextMasuSet(-1, 1, 0);
     } else {
         MBMoveNextMasuSet(-1, 2, 0);
@@ -221,7 +227,7 @@ void func_80105E10_w10(void) {
     omDelPrcObj(NULL);
 }
 
-void func_80105F20_w10(void) {
+void w10_PlayerComSet(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -229,7 +235,7 @@ void func_80105F20_w10(void) {
     }
 }
 
-void func_80105F64_w10(void) {
+void w10_ScissorWipeOutExec(void) {
     Process *temp_s0;
 
     temp_s0 = HuPrcCurrentGet();
@@ -237,7 +243,7 @@ void func_80105F64_w10(void) {
     HuPrcChildWait();
 }
 
-void func_80105FA0_w10(void) {
+void w10_ScissorWipeInExec(void) {
     Process *temp_s0;
 
     temp_s0 = HuPrcCurrentGet();
@@ -247,7 +253,8 @@ void func_80105FA0_w10(void) {
 
 extern s32 D_8010B8C0_w10[];
 
-W10SprWork *func_80105FDC_w10(s16 index, s16 x, s16 y) {
+// Show a framed picture from w10_PictureFileTbl.
+W10SprWork *w10_PictureCreate(s16 index, s16 x, s16 y) {
     W10SprWork *work = HuMemMemoryAllocTemp(sizeof(W10SprWork));
     void *data;
 
@@ -278,7 +285,7 @@ W10SprWork *func_80105FDC_w10(s16 index, s16 x, s16 y) {
     return work;
 }
 
-void func_801061E8_w10(W10SprWork *work) {
+void w10_PictureKill(W10SprWork *work) {
     HuSprKill(work->sprId[0]);
     HuSprKill(work->sprId[1]);
     HuSprKill(work->sprId[2]);
@@ -286,68 +293,70 @@ void func_801061E8_w10(W10SprWork *work) {
     HuMemMemoryFreeTemp(work);
 }
 
-void func_80106230_w10(s16 index, s16 x, s16 y) {
+void w10_ImageCreate(s16 index, s16 x, s16 y) {
     void *data;
 
-    D_8010BA4C_w10 = HuSprGrpCreate(1, 0);
-    data = DataRead(D_8010B8E8_w10[index]);
-    D_8010BA4E_w10 = func_80055810_main(data);
-    func_80055024_main(D_8010BA4C_w10, 0, D_8010BA4E_w10, 0);
-    HuSprPriSet(D_8010BA4C_w10, 0, 11);
-    HuSprAttrSet(D_8010BA4C_w10, 0, 0x1000);
-    func_80054904_main(D_8010BA4C_w10, 0, x, y);
+    w10_ImageGrpId = HuSprGrpCreate(1, 0);
+    data = DataRead(w10_ImageFileTbl[index]);
+    w10_ImageSprId = func_80055810_main(data);
+    func_80055024_main(w10_ImageGrpId, 0, w10_ImageSprId, 0);
+    HuSprPriSet(w10_ImageGrpId, 0, 11);
+    HuSprAttrSet(w10_ImageGrpId, 0, 0x1000);
+    func_80054904_main(w10_ImageGrpId, 0, x, y);
     DataClose(data);
 }
 
-extern s16 D_8010BA50_w10;
-extern s16 D_8010BA52_w10;
+extern s16 w10_PanelGrpId;
+extern s16 w10_PanelSprId;
 
-void func_80106314_w10(s16 x, s16 y) {
+// Open a green panel from a thin line over 6 frames.
+void w10_PanelOpen(s16 x, s16 y) {
     void *data;
     f32 scale;
 
-    D_8010BA50_w10 = HuSprGrpCreate(1, 0);
+    w10_PanelGrpId = HuSprGrpCreate(1, 0);
     data = DataRead(0x130015);
-    D_8010BA52_w10 = func_80055810_main(data);
-    func_80055024_main(D_8010BA50_w10, 0, D_8010BA52_w10, 0);
-    HuSprPriSet(D_8010BA50_w10, 0, 12);
-    HuSprAttrSet(D_8010BA50_w10, 0, 0x1000);
-    func_80055420_main(D_8010BA50_w10, 0, 0, 0xFF, 0);
-    func_80054904_main(D_8010BA50_w10, 0, x, y);
-    HuSprScaleSet(D_8010BA50_w10, 0, 1.0f, 0.0f);
+    w10_PanelSprId = func_80055810_main(data);
+    func_80055024_main(w10_PanelGrpId, 0, w10_PanelSprId, 0);
+    HuSprPriSet(w10_PanelGrpId, 0, 12);
+    HuSprAttrSet(w10_PanelGrpId, 0, 0x1000);
+    func_80055420_main(w10_PanelGrpId, 0, 0, 0xFF, 0);
+    func_80054904_main(w10_PanelGrpId, 0, x, y);
+    HuSprScaleSet(w10_PanelGrpId, 0, 1.0f, 0.0f);
     DataClose(data);
     for (scale = 0.0f; scale < 1.0f; scale += 1.0f / 6.0f) {
-        HuSprScaleSet(D_8010BA50_w10, 0, 1.0f, scale);
+        HuSprScaleSet(w10_PanelGrpId, 0, 1.0f, scale);
         HuPrcVSleep();
     }
-    HuSprScaleSet(D_8010BA50_w10, 0, 1.0f, 1.0f);
+    HuSprScaleSet(w10_PanelGrpId, 0, 1.0f, 1.0f);
 }
 
-void func_8010649C_w10(void) {
-    HuSprKill(D_8010BA4E_w10);
-    HuSprGrpKill(D_8010BA4C_w10);
+void w10_ImageKill(void) {
+    HuSprKill(w10_ImageSprId);
+    HuSprGrpKill(w10_ImageGrpId);
 }
 
-extern s16 D_8010BA50_w10;
-extern s16 D_8010BA52_w10;
+extern s16 w10_PanelGrpId;
+extern s16 w10_PanelSprId;
 
-void func_801064C8_w10(void) {
+void w10_PanelClose(void) {
     f32 scale;
 
     for (scale = 1.0f; scale > 0.0f; scale -= 1.0f / 6.0f) {
-        HuSprScaleSet(D_8010BA50_w10, 0, 1.0f, scale);
+        HuSprScaleSet(w10_PanelGrpId, 0, 1.0f, scale);
         HuPrcVSleep();
     }
-    HuSprScaleSet(D_8010BA50_w10, 0, 1.0f, 0.0f);
-    HuSprKill(D_8010BA52_w10);
-    HuSprGrpKill(D_8010BA50_w10);
+    HuSprScaleSet(w10_PanelGrpId, 0, 1.0f, 0.0f);
+    HuSprKill(w10_PanelSprId);
+    HuSprGrpKill(w10_PanelGrpId);
 }
 
 extern Vec D_8010BA58_w10;
 void MBCameraPos3DSet(Vec *pos);
 void func_800E6FCC_shared_board(void);
 
-void func_80106574_w10(void) {
+// Follow the current player, or w10_CameraMasu (-2 means w10_CameraPos).
+void w10_CameraProc(void) {
     D_8010BA54_w10 = -1;
     MBPlayerPosFixSet(0, 1);
     MBPlayerPosFixSet(1, 1);
@@ -373,12 +382,12 @@ void func_80106574_w10(void) {
     }
 }
 
-void func_80106670_w10(s16 arg0) {
-    D_8010BA54_w10 = arg0;
+void w10_CameraMasuSet(s16 masuId) {
+    D_8010BA54_w10 = masuId;
     MBCameraSpeedSet(4.0f);
 }
 
-void func_8010669C_w10(void) {
+void w10_CameraMoveWait(void) {
     HuPrcSleep(3);
     while (MBCameraStopCheck() != 0) {
         HuPrcVSleep();
@@ -386,7 +395,7 @@ void func_8010669C_w10(void) {
     MBCameraSpeedSet(-1.0f);
 }
 
-void func_801066E8_w10(void) {
+void w10_PlayerColorReset(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -397,7 +406,7 @@ void func_801066E8_w10(void) {
     }
 }
 
-void func_80106730_w10(void) {
+void w10_StatusColorUpdate(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -409,7 +418,8 @@ void MBPlayerForwardSet(s16 playerNo);
 void MBPlayerPosFixSet(s32 playerNo, s32 arg1);
 void MBCameraZoomSet(f32 zoom);
 
-void func_80106774_w10(void) {
+// Pass the turn to the next player.
+void w10_PlayerNext(void) {
     GW_PLAYER *player;
     s32 i;
     s8 next;
@@ -433,11 +443,11 @@ void func_80106774_w10(void) {
     MBCameraZoomSet(1.0f);
 }
 
-void func_8010681C_w10(Vec *arg0) {
+void w10_CameraSnap(Vec *arg0) {
     func_800FF840_shared_board(arg0);
 }
 
-void func_80106838_w10(void) {
+void w10_TurnTelopExec(void) {
     Process *temp_s0;
 
     temp_s0 = HuPrcCurrentGet();
@@ -445,16 +455,17 @@ void func_80106838_w10(void) {
     HuPrcChildWait();
 }
 
-void func_8010687C_w10(s16 arg0) {
+// Zoom in and roll a dice block that gives the number passed in.
+void w10_DiceExec(s16 number) {
     Process *new_var;
     Process *self;
     Process *child;
     if (self || GwSystem.current_player_index) {
-        func_800DCD64_shared_board(GwSystem.current_player_index, arg0);
+        func_800DCD64_shared_board(GwSystem.current_player_index, number);
         new_var = HuPrcCurrentGet();
         self = new_var;
     } else {
-        func_800DCD64_shared_board(GwSystem.current_player_index, arg0);
+        func_800DCD64_shared_board(GwSystem.current_player_index, number);
         new_var = HuPrcCurrentGet();
         self = new_var;
     }
@@ -475,7 +486,8 @@ void func_800EB97C_shared_board(s16 arg0);
 Process *func_800ED1E4_shared_board(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3);
 void func_800F591C_shared_board(s32 arg0);
 
-void func_80106908_w10(void) {
+// Move the current player space by space until the roll is used up.
+void w10_PlayerWalk(void) {
     Vec dir;
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player;
@@ -622,7 +634,8 @@ void func_80106908_w10(void) {
 
 s16 MBMasuLinkMasuIdGet(u16, u16);
 
-void func_80106DEC_w10(void) {
+// Colour the space and give or take 3 coins for blue and red spaces.
+void w10_MasuEffectExec(void) {
     GW_SYSTEM *sys = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(-1);
     SpaceData *space = MBMasuGet(MBMasuLinkMasuIdGet(player->clink, player->cidx));
@@ -643,7 +656,8 @@ void func_80106DEC_w10(void) {
     }
 }
 
-void func_80106ED8_w10(W10Window *win, s32 mesNo) {
+// Show a message and wait for it to be read.
+void w10_MesExec(W10Window *win, s32 mesNo) {
     func_8005B43C_main(win->window, mesNo, -1, -1);
     func_80060C14_main(win->window, 1);
     func_800EE614_shared_board(win->window);
@@ -652,12 +666,12 @@ void func_80106ED8_w10(W10Window *win, s32 mesNo) {
     HuPrcVSleep();
 }
 
-void func_80106F40_w10(W10Window *win, s32 mesNo) {
+void w10_MesSet(W10Window *win, s32 mesNo) {
     func_8005B43C_main(win->window, mesNo, -1, -1);
     func_80060C14_main(win->window, 1);
 }
 
-void func_80106F7C_w10(W10WindowArgs *args, s32 mesNo) {
+void w10_MesDrawWait(W10WindowArgs *args, s32 mesNo) {
     func_8005B43C_main(args->window, mesNo, -1, -1);
     func_80060C14_main(args->window, 1);
     while (func_8005E0C0_main(args->window) != 0) {
@@ -665,14 +679,14 @@ void func_80106F7C_w10(W10WindowArgs *args, s32 mesNo) {
     }
 }
 
-void func_80106FE0_w10(W10WindowArgs *args) {
+void w10_MesWait(W10WindowArgs *args) {
     func_800EE614_shared_board(args->window);
     func_80060EA8_main(args->window, 1);
     func_8005D294_main(args->window);
     HuPrcVSleep();
 }
 
-void func_80107028_w10(W10WindowArgs *args, s32 mesNo) {
+void w10_MesExecAllPad(W10WindowArgs *args, s32 mesNo) {
     func_8005FE54_main(args->window, 15);
     func_8005F744_main(-1, -1, -1, -1);
     func_8005B43C_main(args->window, mesNo, -1, -1);
@@ -682,7 +696,7 @@ void func_80107028_w10(W10WindowArgs *args, s32 mesNo) {
     func_8005F904_main();
 }
 
-void func_801070B8_w10(Object **objp) {
+void w10_ModelJump(Object **objp) {
     Object *obj = *objp;
 
     obj->velocity.y = 4.0f;
@@ -695,7 +709,8 @@ void func_801070B8_w10(Object **objp) {
     MBMotionSet(*objp, -1, 2);
 }
 
-void func_8010714C_w10(UnkMBGuideData *arg0, s16 arg1) {
+// Hop the guide to a new screen x position.
+void w10_GuideMove(UnkMBGuideData *arg0, s16 arg1) {
     s32 i;
     Object *obj;
     s16 temp_s2;
@@ -714,24 +729,24 @@ void func_8010714C_w10(UnkMBGuideData *arg0, s16 arg1) {
     MBGuidePosSet(arg0, arg1, 0);
 }
 
-void func_80107228_w10(void) {
+void w10_GuideMotionProc(void) {
     Object **objp = HuPrcCurrentGet()->user_data;
     s16 request;
 
     while (TRUE) {
         HuPrcVSleep();
-        if (D_8010B8FC_w10 == -1) {
+        if (w10_GuideMotionReq == -1) {
             continue;
         }
-        if (D_8010B8FC_w10 == -2) {
-            D_8010B8FC_w10 = -1;
+        if (w10_GuideMotionReq == -2) {
+            w10_GuideMotionReq = -1;
             MBMotionShiftSet(*objp, -1, 0, 10, 0);
         } else {
-            MBMotionShiftSet(*objp, D_8010B8FC_w10, 0, 10, 0);
+            MBMotionShiftSet(*objp, w10_GuideMotionReq, 0, 10, 0);
         }
-        request = D_8010B8FC_w10;
-        D_8010B8FC_w10 = -1;
-        while (!MBMotionCheck(*objp) && D_8010B8FC_w10 == -1) {
+        request = w10_GuideMotionReq;
+        w10_GuideMotionReq = -1;
+        while (!MBMotionCheck(*objp) && w10_GuideMotionReq == -1) {
             HuPrcVSleep();
         }
         switch (request) {
@@ -748,26 +763,28 @@ void func_80107228_w10(void) {
     }
 }
 
-void func_80107344_w10(s16 arg0) {
-    D_8010B8FC_w10 = arg0;
+void w10_GuideMotionSet(s16 arg0) {
+    w10_GuideMotionReq = arg0;
 }
 
-void func_80107350_w10(omObjData *arg0) {
-    D_8010BA68_w10->coords.y = -sindf(arg0->rot.x) * 3.0f;
-    D_8010BA6C_w10->coords.y = -sindf(arg0->rot.x) * 3.0f;
+void w10_ItemBobMain(omObjData *arg0) {
+    w10_ItemModel->coords.y = -sindf(arg0->rot.x) * 3.0f;
+    w10_ItemSubModel->coords.y = -sindf(arg0->rot.x) * 3.0f;
     arg0->rot.x += 3.0f;
 }
 
-void func_801073C8_w10(omObjData *arg0) {
-    D_8010BA70_w10->coords.y = sindf(arg0->rot.x) * 3.0f;
-    D_8010BA74_w10->coords.y = sindf(arg0->rot.x) * 3.0f;
+void w10_KuriboBobMain(omObjData *arg0) {
+    w10_KuriboModel->coords.y = sindf(arg0->rot.x) * 3.0f;
+    w10_KuriboSubModel->coords.y = sindf(arg0->rot.x) * 3.0f;
     arg0->rot.x += 10.0f;
 }
 
 void MBModelKill(Object *arg0);
 Object *MBModelFileCreate(s32, s32, f32, f32, u32 *);
 
-void func_80107444_w10(void) {
+// Lower a character model onto the player, wait for the script, then lift it away.
+// The user_data flag steps 0 -> 1 (arrived) -> 2 (leave) -> 3 (gone).
+void w10_Model09DescendProc(void) {
     s32 *state;
     GW_PLAYER *player;
     s32 eff;
@@ -776,28 +793,28 @@ void func_80107444_w10(void) {
 
     state = HuPrcCurrentGet()->user_data;
     player = MBPlayerGet(-1);
-    D_8010BA68_w10 = MBModelCreate(9, NULL);
-    D_8010BA6C_w10 = MBModelFileCreate(0x1301C8, -1, 1.0f, 0.0f, NULL);
+    w10_ItemModel = MBModelCreate(9, NULL);
+    w10_ItemSubModel = MBModelFileCreate(0x1301C8, -1, 1.0f, 0.0f, NULL);
     eff = (s16)func_8000CED8_main(0xB0004, 0xAA9);
     HuAudFXPlay(0x119);
     func_8001C8A8_main(eff, 1);
     func_8000CD00_main(eff, 1.0f, 20.0f, 1.0f);
     func_8000D018_main(eff, 15.0f);
-    MBModelTempAllocFree(D_8010BA68_w10);
-    D_8010BA68_w10->flags |= 1;
-    MBModelTempAllocFree(D_8010BA6C_w10);
-    HuVecCopy3F(&D_8010BA68_w10->coords, &player->player_obj->coords);
-    HuVecCopy3F(&D_8010BA6C_w10->coords, &player->player_obj->coords);
-    D_8010BA68_w10->velocity.x = 120.0f;
-    D_8010BA6C_w10->velocity.x = 120.0f;
+    MBModelTempAllocFree(w10_ItemModel);
+    w10_ItemModel->flags |= 1;
+    MBModelTempAllocFree(w10_ItemSubModel);
+    HuVecCopy3F(&w10_ItemModel->coords, &player->player_obj->coords);
+    HuVecCopy3F(&w10_ItemSubModel->coords, &player->player_obj->coords);
+    w10_ItemModel->velocity.x = 120.0f;
+    w10_ItemSubModel->velocity.x = 120.0f;
 
-    while (D_8010BA68_w10->velocity.x > 50.0f) {
-        func_8000CFA4_main(eff, D_8010BA68_w10->coords.x, D_8010BA68_w10->velocity.x - 10.0f, D_8010BA68_w10->coords.z);
+    while (w10_ItemModel->velocity.x > 50.0f) {
+        func_8000CFA4_main(eff, w10_ItemModel->coords.x, w10_ItemModel->velocity.x - 10.0f, w10_ItemModel->coords.z);
         HuPrcVSleep();
-        D_8010BA68_w10->velocity.x -= 4.0f;
-        D_8010BA6C_w10->velocity.x -= 4.0f;
+        w10_ItemModel->velocity.x -= 4.0f;
+        w10_ItemSubModel->velocity.x -= 4.0f;
     }
-    obj = omAddObj(0x1F4, 0, 0, -1, func_80107350_w10);
+    obj = omAddObj(0x1F4, 0, 0, -1, w10_ItemBobMain);
     obj->rot.x = 180.0f;
 
     wait = 1;
@@ -809,21 +826,21 @@ void func_80107444_w10(void) {
     do {
         HuPrcVSleep();
     } while (*state == wait);
-    while (D_8010BA68_w10->velocity.x < 120.0f) {
-        func_8000CFA4_main(eff, D_8010BA68_w10->coords.x, D_8010BA68_w10->velocity.x - 10.0f, D_8010BA68_w10->coords.z);
+    while (w10_ItemModel->velocity.x < 120.0f) {
+        func_8000CFA4_main(eff, w10_ItemModel->coords.x, w10_ItemModel->velocity.x - 10.0f, w10_ItemModel->coords.z);
         HuPrcVSleep();
-        D_8010BA68_w10->velocity.x += 4.0f;
-        D_8010BA6C_w10->velocity.x += 4.0f;
+        w10_ItemModel->velocity.x += 4.0f;
+        w10_ItemSubModel->velocity.x += 4.0f;
     }
     *state = 3;
     func_8000D044_main(eff);
-    MBModelKill(D_8010BA68_w10);
-    MBModelKill(D_8010BA6C_w10);
+    MBModelKill(w10_ItemModel);
+    MBModelKill(w10_ItemSubModel);
     omDelObj(obj);
     omDelPrcObj(NULL);
 }
 
-void func_80107780_w10(void) {
+void w10_Model39DescendProc(void) {
     s32 *state;
     GW_PLAYER *player;
     s32 eff;
@@ -832,28 +849,28 @@ void func_80107780_w10(void) {
 
     state = HuPrcCurrentGet()->user_data;
     player = MBPlayerGet(-1);
-    D_8010BA68_w10 = MBModelCreate(0x39, NULL);
-    D_8010BA6C_w10 = MBModelFileCreate(0x130203, -1, 1.0f, 0.0f, NULL);
+    w10_ItemModel = MBModelCreate(0x39, NULL);
+    w10_ItemSubModel = MBModelFileCreate(0x130203, -1, 1.0f, 0.0f, NULL);
     eff = (s16)func_8000CED8_main(0xB0005, 0xAA9);
     HuAudFXPlay(0x11A);
     func_8001C8A8_main(eff, 1);
     func_8000CD00_main(eff, 1.0f, 20.0f, 1.0f);
     func_8000D018_main(eff, 15.0f);
-    MBModelTempAllocFree(D_8010BA68_w10);
-    D_8010BA68_w10->flags |= 1;
-    MBModelTempAllocFree(D_8010BA6C_w10);
-    HuVecCopy3F(&D_8010BA68_w10->coords, &player->player_obj->coords);
-    HuVecCopy3F(&D_8010BA6C_w10->coords, &player->player_obj->coords);
-    D_8010BA68_w10->velocity.x = 120.0f;
-    D_8010BA6C_w10->velocity.x = 120.0f;
+    MBModelTempAllocFree(w10_ItemModel);
+    w10_ItemModel->flags |= 1;
+    MBModelTempAllocFree(w10_ItemSubModel);
+    HuVecCopy3F(&w10_ItemModel->coords, &player->player_obj->coords);
+    HuVecCopy3F(&w10_ItemSubModel->coords, &player->player_obj->coords);
+    w10_ItemModel->velocity.x = 120.0f;
+    w10_ItemSubModel->velocity.x = 120.0f;
 
-    while (D_8010BA68_w10->velocity.x > 50.0f) {
-        func_8000CFA4_main(eff, D_8010BA68_w10->coords.x, D_8010BA68_w10->velocity.x - 10.0f, D_8010BA68_w10->coords.z);
+    while (w10_ItemModel->velocity.x > 50.0f) {
+        func_8000CFA4_main(eff, w10_ItemModel->coords.x, w10_ItemModel->velocity.x - 10.0f, w10_ItemModel->coords.z);
         HuPrcVSleep();
-        D_8010BA68_w10->velocity.x -= 4.0f;
-        D_8010BA6C_w10->velocity.x -= 4.0f;
+        w10_ItemModel->velocity.x -= 4.0f;
+        w10_ItemSubModel->velocity.x -= 4.0f;
     }
-    obj = omAddObj(0x1F4, 0, 0, -1, func_80107350_w10);
+    obj = omAddObj(0x1F4, 0, 0, -1, w10_ItemBobMain);
     obj->rot.x = 180.0f;
 
     wait = 1;
@@ -865,21 +882,22 @@ void func_80107780_w10(void) {
     do {
         HuPrcVSleep();
     } while (*state == wait);
-    while (D_8010BA68_w10->velocity.x < 120.0f) {
-        func_8000CFA4_main(eff, D_8010BA68_w10->coords.x, D_8010BA68_w10->velocity.x - 10.0f, D_8010BA68_w10->coords.z);
+    while (w10_ItemModel->velocity.x < 120.0f) {
+        func_8000CFA4_main(eff, w10_ItemModel->coords.x, w10_ItemModel->velocity.x - 10.0f, w10_ItemModel->coords.z);
         HuPrcVSleep();
-        D_8010BA68_w10->velocity.x += 4.0f;
-        D_8010BA6C_w10->velocity.x += 4.0f;
+        w10_ItemModel->velocity.x += 4.0f;
+        w10_ItemSubModel->velocity.x += 4.0f;
     }
     *state = 3;
     func_8000D044_main(eff);
-    MBModelKill(D_8010BA68_w10);
-    MBModelKill(D_8010BA6C_w10);
+    MBModelKill(w10_ItemModel);
+    MBModelKill(w10_ItemSubModel);
     omDelObj(obj);
     omDelPrcObj(NULL);
 }
 
-void func_80107ABC_w10(void) {
+// Same as above with the model the board uses for the battle Goomba.
+void w10_KuriboDescendProc(void) {
     s32 *state;
     GW_PLAYER *player;
     omObjData *obj;
@@ -887,26 +905,26 @@ void func_80107ABC_w10(void) {
 
     state = HuPrcCurrentGet()->user_data;
     player = MBPlayerGet(-1);
-    D_8010BA70_w10 = MBModelCreate(0xC, NULL);
-    Hu3DModelScaleSet(D_8010BA70_w10->omObj1->model[0], 0.0f, 0.0f, 0.0f);
-    func_8001FDE8_main(D_8010BA70_w10->omObj1->model[0]);
+    w10_KuriboModel = MBModelCreate(0xC, NULL);
+    Hu3DModelScaleSet(w10_KuriboModel->omObj1->model[0], 0.0f, 0.0f, 0.0f);
+    func_8001FDE8_main(w10_KuriboModel->omObj1->model[0]);
 
-    D_8010BA70_w10->flags |= 1;
-    D_8010BA74_w10 = MBModelCreate(0x1F, NULL);
+    w10_KuriboModel->flags |= 1;
+    w10_KuriboSubModel = MBModelCreate(0x1F, NULL);
 
-    Hu3DModelScaleSet(D_8010BA74_w10->omObj1->model[0], 0.0f, 0.0f, 0.0f);
-    HuVecCopy3F(&D_8010BA70_w10->coords, &player->player_obj->coords);
-    HuVecCopy3F(&D_8010BA74_w10->coords, &player->player_obj->coords);
+    Hu3DModelScaleSet(w10_KuriboSubModel->omObj1->model[0], 0.0f, 0.0f, 0.0f);
+    HuVecCopy3F(&w10_KuriboModel->coords, &player->player_obj->coords);
+    HuVecCopy3F(&w10_KuriboSubModel->coords, &player->player_obj->coords);
 
-    D_8010BA70_w10->velocity.x = 120.0f;
-    D_8010BA74_w10->velocity.x = 122.0f;
+    w10_KuriboModel->velocity.x = 120.0f;
+    w10_KuriboSubModel->velocity.x = 122.0f;
 
-    while (D_8010BA70_w10->velocity.x > 30.0f) {
+    while (w10_KuriboModel->velocity.x > 30.0f) {
         HuPrcVSleep();
-        D_8010BA70_w10->velocity.x -= 2.0f;
-        D_8010BA74_w10->velocity.x -= 2.0f;
+        w10_KuriboModel->velocity.x -= 2.0f;
+        w10_KuriboSubModel->velocity.x -= 2.0f;
     }
-    obj = omAddObj(0x1F4, 0, 0, -1, func_801073C8_w10);
+    obj = omAddObj(0x1F4, 0, 0, -1, w10_KuriboBobMain);
     obj->rot.x = 180.0f;
 
     wait = 1;
@@ -918,55 +936,56 @@ void func_80107ABC_w10(void) {
     do {
         HuPrcVSleep();
     } while (*state == wait);
-    while (D_8010BA70_w10->velocity.x < 120.0f) {
+    while (w10_KuriboModel->velocity.x < 120.0f) {
         HuPrcVSleep();
-        D_8010BA70_w10->velocity.x += 2.0f;
-        D_8010BA74_w10->velocity.x += 2.0f;
+        w10_KuriboModel->velocity.x += 2.0f;
+        w10_KuriboSubModel->velocity.x += 2.0f;
     }
     *state = 3;
-    MBModelKill(D_8010BA70_w10);
-    MBModelKill(D_8010BA74_w10);
+    MBModelKill(w10_KuriboModel);
+    MBModelKill(w10_KuriboSubModel);
     omDelObj(obj);
     omDelPrcObj(NULL);
 }
 
-void func_80107D64_w10(void) {
+void w10_Model3EDescendProc(void) {
     s32 *state = HuPrcCurrentGet()->user_data;
     s32 waiting;
     GW_PLAYER *player = MBPlayerGet(-1);
     Process *proc;
 
-    D_8010BA68_w10 = MBModelCreate(0x3E, 0);
-    MBModelTempAllocFree(D_8010BA68_w10);
-    HuVecCopy3F(&D_8010BA68_w10->coords, &player->player_obj->coords);
-    D_8010BA68_w10->velocity.x = 100.0f;
+    w10_ItemModel = MBModelCreate(0x3E, 0);
+    MBModelTempAllocFree(w10_ItemModel);
+    HuVecCopy3F(&w10_ItemModel->coords, &player->player_obj->coords);
+    w10_ItemModel->velocity.x = 100.0f;
     do {
-        D_8010BA68_w10->velocity.x -= 2.0f;
+        w10_ItemModel->velocity.x -= 2.0f;
         HuPrcVSleep();
-    } while (D_8010BA68_w10->velocity.x >= 30.0f);
+    } while (w10_ItemModel->velocity.x >= 30.0f);
     waiting = 1;
-    proc = func_800EDB98_shared_board(D_8010BA68_w10, 5.0f, 2.0f);
+    proc = func_800EDB98_shared_board(w10_ItemModel, 5.0f, 2.0f);
     *state = waiting;
     do {
         HuPrcVSleep();
     } while (*state == 1);
     omDelPrcObj(proc);
-    while (D_8010BA68_w10->velocity.x < 100.0f) {
-        D_8010BA68_w10->velocity.x += 2.0f;
+    while (w10_ItemModel->velocity.x < 100.0f) {
+        w10_ItemModel->velocity.x += 2.0f;
         HuPrcVSleep();
     }
     *state = 3;
-    MBModelKill(D_8010BA68_w10);
+    MBModelKill(w10_ItemModel);
     omDelPrcObj(0);
 }
 
-extern s32 D_8010B918_w10;
+extern s32 w10_PopupType;
 void func_800D9A40_shared_board(Object *arg0);
 u16 func_800D9E80_shared_board(Object *arg0);
 extern u32 D_8010B900_w10;
 extern u32 D_8010B908_w10;
 
-void func_80107F0C_w10(void) {
+// Pop a model up at a space, show a character in it, then shrink it away.
+void w10_PopupProc(void) {
     s32 *state;
     Object *m1;
     Object *m2;
@@ -976,7 +995,7 @@ void func_80107F0C_w10(void) {
     s32 num;
 
     state = HuPrcCurrentGet()->user_data;
-    num = D_8010B918_w10;
+    num = w10_PopupType;
     id = num ? 0x31 : 0x30;
     HuAudFXPlay(0x114);
     m1 = MBModelCreate(id, NULL);
@@ -986,7 +1005,7 @@ void func_80107F0C_w10(void) {
     MBMotionSet(m1, -1, 1);
     func_800D9A40_shared_board(m1);
     HuVecCopy3F(&m1->coords, &MBMasuGet(0x2B)->coords);
-    if (D_8010B918_w10) {
+    if (w10_PopupType) {
         m2 = MBModelCreate(0x39, &D_8010B908_w10);
     } else {
         m2 = MBModelCreate(0x1B, &D_8010B900_w10);
@@ -1017,7 +1036,7 @@ void func_80107F0C_w10(void) {
         HuPrcVSleep();
     }
     MBMotionSet(m2, 0, 0);
-    HuAudFXPlay(D_8010B918_w10 ? 0x2A0 : 0x298);
+    HuAudFXPlay(w10_PopupType ? 0x2A0 : 0x298);
     while (!MBMotionCheck(m2)) {
         HuPrcVSleep();
     }
@@ -1057,9 +1076,10 @@ void func_80107F0C_w10(void) {
     omDelPrcObj(NULL);
 }
 
-extern s32 D_8010BA80_w10[4];
+extern s32 w10_DemoPanelState[4];
 
-void func_801084CC_w10(void) {
+// Panel with a face and a state icon for each player during the demonstration.
+void w10_DemoPanelProc(void) {
     s32 spr[3][4];
     s32 base;
     s32 num;
@@ -1150,7 +1170,7 @@ void func_801084CC_w10(void) {
         func_80055024_main(cgrp, 0, num, 0);
         func_800550F4_main(cgrp, 0, 0);
         HuSprAttrReset(cgrp, 0, 0xFFFF);
-        if (D_8010BA80_w10[i] != 0) {
+        if (w10_DemoPanelState[i] != 0) {
             HuSprAttrSet(cgrp, 0, 8);
         } else {
             HuSprAttrSet(cgrp, 0, 0x8000);
@@ -1160,7 +1180,7 @@ void func_801084CC_w10(void) {
         func_80055024_main(cgrp, 1, spr[1][i], 0);
         func_800550F4_main(cgrp, 1, 0);
         HuSprAttrReset(cgrp, 1, 0xFFFF);
-        if (D_8010BA80_w10[i] != 0) {
+        if (w10_DemoPanelState[i] != 0) {
             HuSprAttrSet(cgrp, 1, 8);
         } else {
             HuSprAttrSet(cgrp, 1, 0x8000);
@@ -1172,7 +1192,7 @@ void func_801084CC_w10(void) {
             func_80055024_main(cgrp, j + 2, spr[0][j], 0);
             func_800550F4_main(cgrp, j + 2, 1);
             HuSprAttrReset(cgrp, j + 2, 0xFFFF);
-            if (D_8010BA80_w10[i] == j + 1) {
+            if (w10_DemoPanelState[i] == j + 1) {
                 HuSprAttrSet(cgrp, j + 2, 8);
             } else {
                 HuSprAttrSet(cgrp, j + 2, 0x8000);
@@ -1224,7 +1244,7 @@ void func_801084CC_w10(void) {
 
     i = 0;
     while (TRUE) {
-        switch (D_8010BA80_w10[i]) {
+        switch (w10_DemoPanelState[i]) {
             case 0:
                 for (j = 0; j < 6; j++) {
                     HuSprAttrSet(spr[2][i], j, 0x8000);
@@ -1286,20 +1306,20 @@ end:
     omDelPrcObj(NULL);
 }
 
-void func_80108F28_w10(void) {
+void w10_SpinModelProc(void) {
     Object *obj;
 
-    D_8010BA94_w10 = 0;
+    w10_SpinF = 0;
     obj = MBModelCreate(0x4E, NULL);
-    D_8010BA90_w10 = obj;
+    w10_SpinModel = obj;
     MBModelTempAllocFree(obj);
     HuVecCopy3F(&obj->coords, &MBMasuGet(0x2E)->coords);
     HuVecCopyXYZ(&obj->rot, 0.0f, 0.0f, -1.0f);
     obj->velocity.x = 15.0f;
-    while (D_8010BA94_w10 == 0) {
+    while (w10_SpinF == 0) {
         HuPrcVSleep();
     }
-    while (D_8010BA94_w10 != 0) {
+    while (w10_SpinF != 0) {
         obj->omObj1->rot.z -= 15.0f;
         if (obj->omObj1->rot.z < 0.0f) {
             obj->omObj1->rot.z += 360.0f;
@@ -1328,7 +1348,8 @@ void func_800EE688_shared_board(Object *arg0, f32 arg1, f32 arg2);
 void func_800EE6C0_shared_board(Object *);
 void func_800F2388_shared_board(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
 
-void func_80109050_w10(void) {
+// Demonstration run: react as the spinning model gets close (player 2 jumps it).
+void w10_DemoRunProc(void) {
     Vec pos;
     W10RunWork *work;
     Object *target;
@@ -1340,7 +1361,7 @@ void func_80109050_w10(void) {
     s32 place;
 
     work = HuPrcCurrentGet()->user_data;
-    target = D_8010BA90_w10;
+    target = w10_SpinModel;
     player = MBPlayerGet(work->player);
     obj = player->player_obj;
     place = work->place;
@@ -1349,12 +1370,12 @@ void func_80109050_w10(void) {
     while (HuVecDistance(&obj->coords, &target->coords) > place * 20.0f + 30.0f + 20.0f) {
         HuPrcVSleep();
     }
-    D_8010BA80_w10[work->player] = 2;
+    w10_DemoPanelState[work->player] = 2;
     while (HuVecDistance(&obj->coords, &target->coords) > place * 20.0f + 30.0f) {
         HuPrcVSleep();
     }
     if (work->player == 1) {
-        D_8010BA80_w10[1] = 3;
+        w10_DemoPanelState[1] = 3;
         func_8004ACE0_main(0x274, work->player);
         func_8004ACE0_main(0x3A, work->player);
         if (work->player == GwSystem.current_player_index) {
@@ -1372,7 +1393,7 @@ void func_80109050_w10(void) {
             MBMotionSet(obj, -1, 2);
         }
     } else {
-        D_8010BA80_w10[work->player] = 4;
+        w10_DemoPanelState[work->player] = 4;
         func_8004ACE0_main(0x286, work->player);
         if (work->player == GwSystem.current_player_index) {
             MBPlayerMotionSet(-1, 1, 2);
@@ -1406,10 +1427,10 @@ void func_80109050_w10(void) {
 extern s32 D_8010B7F8_w10;
 extern s32 D_8010B810_w10;
 extern u32 D_8010B910_w10;
-extern s32 D_8010B918_w10;
-extern s32 D_8010BA20_w10;
-extern UnkMBGuideData *D_8010BA64_w10;
-extern Process *D_8010BA78_w10;
+extern s32 w10_PopupType;
+extern s32 w10_PauseOffF;
+extern UnkMBGuideData *w10_Guide;
+extern Process *w10_DemoPanelProcess;
 void MBCameraFocusVecSet(Vec *arg0);
 void MBExit(void);
 UnkMBGuideData *MBGuideCreate(u32 *arg0, s32 arg1);
@@ -1432,28 +1453,29 @@ Process *func_800ED5E0_shared_board(Vec *arg0, Vec *arg1, Vec *arg2, f32 arg3);
 s32 func_800F5278_shared_board(void);
 void func_800F7108_shared_board(void);
 void func_800F884C_shared_board(void);
-void func_80106774_w10(void);
-void func_80106908_w10(void);
-void func_80107D64_w10(void);
-void func_80107F0C_w10(void);
-void func_80109050_w10(void);
-void func_8010AF68_w10(W10Window *win);
-#define W10_MES(n) func_80106ED8_w10((W10Window *)D_8010BA64_w10, n)
+void w10_PlayerNext(void);
+void w10_PlayerWalk(void);
+void w10_Model3EDescendProc(void);
+void w10_PopupProc(void);
+void w10_DemoRunProc(void);
+void w10_KakusiExplainExec(W10Window *win);
+#define W10_MES(n) w10_MesExec((W10Window *)w10_Guide, n)
 #define W10_STEP(n)          \
-    func_801061E8_w10(spr);  \
-    func_80106DEC_w10();     \
-    func_80105F64_w10();     \
-    func_80106774_w10();     \
-    func_8010681C_w10(NULL); \
-    func_80105FA0_w10();     \
-    func_80106730_w10();     \
-    func_80106838_w10();     \
-    func_8010687C_w10(n);    \
-    func_80106908_w10();     \
+    w10_PictureKill(spr);  \
+    w10_MasuEffectExec();     \
+    w10_ScissorWipeOutExec();     \
+    w10_PlayerNext();     \
+    w10_CameraSnap(NULL); \
+    w10_ScissorWipeInExec();     \
+    w10_StatusColorUpdate();     \
+    w10_TurnTelopExec();     \
+    w10_DiceExec(n);    \
+    w10_PlayerWalk();     \
     HuPrcVSleep()
 
 void MBGuidePosSet(UnkMBGuideData *arg0, s16 arg1, s16 arg2);
 
+// The tutorial script.
 void func_80109444_w10(void) {
     s32 flag;
     Vec *pp;
@@ -1479,63 +1501,63 @@ void func_80109444_w10(void) {
 
     prc = HuPrcCurrentGet();
     GwSystem.boardData.halfWordBytes[0] = 0;
-    func_80105F20_w10();
-    D_8010BA64_w10 = MBGuideCreate(0, 0);
-    func_8005C060_main(D_8010BA64_w10->amount, 4, 0, 0xB0, 0xC0);
-    HuVecCopyXYZ(&D_8010BA64_w10->obj->scale, 1.1f, 1.1f, 1.1f);
-    D_8010BA64_w10->obj->coords.x -= 1.0f;
-    D_8010BA64_w10->obj->coords.y -= 2.0f;
-    MBGuideFaceCreate(D_8010BA64_w10->obj, 2, 0xF, D_8010B7F8_w10);
-    MBGuidePosSet(D_8010BA64_w10, 0x42, 0);
-    func_8005B63C_main(D_8010BA64_w10->amount, 0x40, 0x40);
-    func_801066E8_w10();
-    func_80106730_w10();
+    w10_PlayerComSet();
+    w10_Guide = MBGuideCreate(0, 0);
+    func_8005C060_main(w10_Guide->amount, 4, 0, 0xB0, 0xC0);
+    HuVecCopyXYZ(&w10_Guide->obj->scale, 1.1f, 1.1f, 1.1f);
+    w10_Guide->obj->coords.x -= 1.0f;
+    w10_Guide->obj->coords.y -= 2.0f;
+    MBGuideFaceCreate(w10_Guide->obj, 2, 0xF, D_8010B7F8_w10);
+    MBGuidePosSet(w10_Guide, 0x42, 0);
+    func_8005B63C_main(w10_Guide->amount, 0x40, 0x40);
+    w10_PlayerColorReset();
+    w10_StatusColorUpdate();
     HuPrcSleep(3);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
     HuPrcSleep(3);
     W10_MES(0x1608);
-    func_80106838_w10();
+    w10_TurnTelopExec();
     W10_MES(0x1609);
-    func_8010687C_w10(1);
+    w10_DiceExec(1);
     W10_MES(0x160A);
-    func_80106908_w10();
+    w10_PlayerWalk();
     HuPrcVSleep();
     W10_MES(0x160B);
-    spr = func_80105FDC_w10(0, 0x64, 0x5A);
+    spr = w10_PictureCreate(0, 0x64, 0x5A);
     W10_MES(0x160C);
     W10_STEP(2);
-    spr = func_80105FDC_w10(1, 0x64, 0x5A);
+    spr = w10_PictureCreate(1, 0x64, 0x5A);
     W10_MES(0x160D);
-    func_80107344_w10(-2);
+    w10_GuideMotionSet(-2);
     W10_STEP(3);
-    spr = func_80105FDC_w10(2, 0x64, 0x5A);
+    spr = w10_PictureCreate(2, 0x64, 0x5A);
     W10_MES(0x160E);
     W10_STEP(5);
-    spr = func_80105FDC_w10(3, 0x64, 0x5A);
+    spr = w10_PictureCreate(3, 0x64, 0x5A);
     W10_MES(0x160F);
-    func_801061E8_w10(spr);
-    func_80106DEC_w10();
+    w10_PictureKill(spr);
+    w10_MasuEffectExec();
     HuPrcSleep(0xA);
     W10_MES(0x1610);
-    func_80105F64_w10();
-    func_80106774_w10();
-    func_8010681C_w10(NULL);
-    func_80105FA0_w10();
-    func_801066E8_w10();
-    func_80106730_w10();
-    func_80106838_w10();
-    func_8010687C_w10(4);
-    func_80106908_w10();
+    w10_ScissorWipeOutExec();
+    w10_PlayerNext();
+    w10_CameraSnap(NULL);
+    w10_ScissorWipeInExec();
+    w10_PlayerColorReset();
+    w10_StatusColorUpdate();
+    w10_TurnTelopExec();
+    w10_DiceExec(4);
+    w10_PlayerWalk();
     HuPrcVSleep();
-    spr = func_80105FDC_w10(4, 0x64, 0x5A);
+    spr = w10_PictureCreate(4, 0x64, 0x5A);
     W10_MES(0x1611);
     W10_STEP(5);
-    spr = func_80105FDC_w10(5, 0x64, 0x5A);
+    spr = w10_PictureCreate(5, 0x64, 0x5A);
     W10_MES(0x1612);
     flag = 0;
-    omAddPrcObj(func_80107444_w10, 0x4800, 0, 0)->user_data = &flag;
+    omAddPrcObj(w10_Model09DescendProc, 0x4800, 0, 0)->user_data = &flag;
     do {
         HuPrcVSleep();
     } while (flag == 0);
@@ -1546,7 +1568,7 @@ void func_80109444_w10(void) {
     } while (flag == 2);
     HuPrcSleep(4);
     flag = 0;
-    omAddPrcObj(func_80107780_w10, 0x4800, 0, 0)->user_data = &flag;
+    omAddPrcObj(w10_Model39DescendProc, 0x4800, 0, 0)->user_data = &flag;
     do {
         HuPrcVSleep();
     } while (flag == 0);
@@ -1556,9 +1578,9 @@ void func_80109444_w10(void) {
         HuPrcVSleep();
     } while (flag == 2);
     W10_STEP(1);
-    spr = func_80105FDC_w10(9, 0x64, 0x5A);
+    spr = w10_PictureCreate(9, 0x64, 0x5A);
     flag = 0;
-    omAddPrcObj(func_80107ABC_w10, 0x4800, 0, 0)->user_data = &flag;
+    omAddPrcObj(w10_KuriboDescendProc, 0x4800, 0, 0)->user_data = &flag;
     while (flag == 0) {
         HuPrcVSleep();
     }
@@ -1568,9 +1590,9 @@ void func_80109444_w10(void) {
         HuPrcVSleep();
     } while (flag == 2);
     W10_STEP(1);
-    spr = func_80105FDC_w10(6, 0x64, 0x5A);
+    spr = w10_PictureCreate(6, 0x64, 0x5A);
     flag = 0;
-    omAddPrcObj(func_80107D64_w10, 0x4800, 0, 0)->user_data = &flag;
+    omAddPrcObj(w10_Model3EDescendProc, 0x4800, 0, 0)->user_data = &flag;
     while (flag == 0) {
         HuPrcVSleep();
     }
@@ -1579,22 +1601,22 @@ void func_80109444_w10(void) {
     do {
         HuPrcVSleep();
     } while (flag == 2);
-    func_801061E8_w10(spr);
-    func_80106DEC_w10();
-    func_80105F64_w10();
-    func_80106774_w10();
-    func_8010681C_w10(NULL);
-    func_80105FA0_w10();
-    func_80106730_w10();
-    func_80106838_w10();
-    func_8010687C_w10(1);
-    func_80106908_w10();
-    func_8010AF68_w10(D_8010BA64_w10);
-    func_80106DEC_w10();
+    w10_PictureKill(spr);
+    w10_MasuEffectExec();
+    w10_ScissorWipeOutExec();
+    w10_PlayerNext();
+    w10_CameraSnap(NULL);
+    w10_ScissorWipeInExec();
+    w10_StatusColorUpdate();
+    w10_TurnTelopExec();
+    w10_DiceExec(1);
+    w10_PlayerWalk();
+    w10_KakusiExplainExec(w10_Guide);
+    w10_MasuEffectExec();
     func_800F7108_shared_board();
     W10_MES(0x161A);
     MBStatusDispMoveSet(4);
-    func_8010714C_w10(D_8010BA64_w10, -30);
+    w10_GuideMove(w10_Guide, -30);
     while (func_800F5278_shared_board() != 0) {
         HuPrcVSleep();
     }
@@ -1658,10 +1680,10 @@ void func_80109444_w10(void) {
     func_8001FDE8_main(MBPlayerGet(1)->player_obj->omObj1->model[0]);
     func_8001FDE8_main(MBPlayerGet(2)->player_obj->omObj1->model[0]);
     func_8001FDE8_main(MBPlayerGet(3)->player_obj->omObj1->model[0]);
-    func_8010714C_w10(D_8010BA64_w10, 105);
+    w10_GuideMove(w10_Guide, 105);
     W10_MES(0x1622);
-    func_80106670_w10(0x2D);
-    func_8010669C_w10();
+    w10_CameraMasuSet(0x2D);
+    w10_CameraMoveWait();
     {
         Vec dir;
         Vec pos;
@@ -1739,41 +1761,41 @@ void func_80109444_w10(void) {
         m1->scale.z = 0.0f;
         MBModelKill(m1);
         MBModelKill(m2);
-        func_80106670_w10(0x2A);
-        func_8010669C_w10();
+        w10_CameraMasuSet(0x2A);
+        w10_CameraMoveWait();
         W10_MES(0x1624);
         HuPrcSleep(0xA);
         flag = 0;
-        D_8010B918_w10 = 0;
-        omAddPrcObj(func_80107F0C_w10, 0x4800, 0, 0)->user_data = &flag;
+        w10_PopupType = 0;
+        omAddPrcObj(w10_PopupProc, 0x4800, 0, 0)->user_data = &flag;
         while (flag == 0) {
             HuPrcVSleep();
         }
-        func_80106F7C_w10((W10WindowArgs *)D_8010BA64_w10, 0x1625);
+        w10_MesDrawWait((W10WindowArgs *)w10_Guide, 0x1625);
         flag = 2;
         do {
             HuPrcVSleep();
         } while (flag != 3);
         flag = 0;
-        D_8010B918_w10 = 1;
-        omAddPrcObj(func_80107F0C_w10, 0x4800, 0, 0)->user_data = &flag;
+        w10_PopupType = 1;
+        omAddPrcObj(w10_PopupProc, 0x4800, 0, 0)->user_data = &flag;
         while (flag == 0) {
             HuPrcVSleep();
         }
-        func_80107028_w10((W10WindowArgs *)D_8010BA64_w10, 0x1626);
+        w10_MesExecAllPad((W10WindowArgs *)w10_Guide, 0x1626);
         flag = 2;
         do {
             HuPrcVSleep();
         } while (flag != 3);
         W10_MES(0x1627);
         W10_MES(0x1628);
-        func_80106670_w10(0x25);
-        func_8010669C_w10();
+        w10_CameraMasuSet(0x25);
+        w10_CameraMoveWait();
         HuAudFXPlay(0x159);
         W10_MES(0x1629);
         HuPrcSleep(0xA);
-        func_80106670_w10(0x24);
-        func_8010669C_w10();
+        w10_CameraMasuSet(0x24);
+        w10_CameraMoveWait();
         HuAudFXPlay(0x125);
         m2 = MBModelCreate(0x33, NULL);
         func_8001C448_main(m2->omObj1->model[0]);
@@ -1804,23 +1826,23 @@ void func_80109444_w10(void) {
         }
         HuAudFXPlay(0x257);
         i = 0;
-        MBModelDispOn(D_8010BA2C_w10);
+        MBModelDispOn(w10_Masu24Model);
         for (; i < 256; i += 12) {
-            func_8001F9E4_main(D_8010BA2C_w10->omObj1->model[0], i);
-            func_8001F9E4_main(D_8010BA2C_w10->omObj2->model[0], i);
+            func_8001F9E4_main(w10_Masu24Model->omObj1->model[0], i);
+            func_8001F9E4_main(w10_Masu24Model->omObj2->model[0], i);
             HuPrcVSleep();
         }
-        func_8001F9E4_main(D_8010BA2C_w10->omObj1->model[0], 255);
-        func_8001F9E4_main(D_8010BA2C_w10->omObj2->model[0], 255);
+        func_8001F9E4_main(w10_Masu24Model->omObj1->model[0], 255);
+        func_8001F9E4_main(w10_Masu24Model->omObj2->model[0], 255);
         W10_MES(0x162A);
         for (i = 255; i >= 0; i -= 12) {
-            func_8001F9E4_main(D_8010BA2C_w10->omObj1->model[0], i);
-            func_8001F9E4_main(D_8010BA2C_w10->omObj2->model[0], i);
+            func_8001F9E4_main(w10_Masu24Model->omObj1->model[0], i);
+            func_8001F9E4_main(w10_Masu24Model->omObj2->model[0], i);
             HuPrcVSleep();
         }
-        func_8001F9E4_main(D_8010BA2C_w10->omObj1->model[0], 0);
-        func_8001F9E4_main(D_8010BA2C_w10->omObj2->model[0], 0);
-        MBModelDispOff(D_8010BA2C_w10);
+        func_8001F9E4_main(w10_Masu24Model->omObj1->model[0], 0);
+        func_8001F9E4_main(w10_Masu24Model->omObj2->model[0], 0);
+        MBModelDispOff(w10_Masu24Model);
         HuAudFXPlay(0x126);
         MBMotionSet(m2, -1, 4);
         func_8001C92C_main(m2->omObj1->model[0], 1.2f);
@@ -1845,37 +1867,37 @@ void func_80109444_w10(void) {
         m2->scale.x = 0.0f;
         m2->scale.z = 0.0f;
         MBModelKill(m2);
-        func_8010714C_w10(D_8010BA64_w10, -30);
-        func_80106670_w10(0x22);
-        func_8010669C_w10();
-        D_8010BA20_w10 = 1;
+        w10_GuideMove(w10_Guide, -30);
+        w10_CameraMasuSet(0x22);
+        w10_CameraMoveWait();
+        w10_PauseOffF = 1;
         for (j = 0; j < 4; j++) {
-            D_8010BA80_w10[j] = 0;
+            w10_DemoPanelState[j] = 0;
         }
-        D_8010BA78_w10 = omAddPrcObj(func_801084CC_w10, 0x4800, 0, 0);
-        while (D_8010BA78_w10->user_data == NULL) {
+        w10_DemoPanelProcess = omAddPrcObj(w10_DemoPanelProc, 0x4800, 0, 0);
+        while (w10_DemoPanelProcess->user_data == NULL) {
             HuPrcVSleep();
         }
         W10_MES(0x162B);
         W10_MES(0x162C);
-        D_8010BA80_w10[0] = 1;
-        D_8010BA80_w10[1] = 1;
-        D_8010BA80_w10[2] = 1;
-        p = omAddPrcObj(func_80109050_w10, 0x4800, 0, 0x40);
+        w10_DemoPanelState[0] = 1;
+        w10_DemoPanelState[1] = 1;
+        w10_DemoPanelState[2] = 1;
+        p = omAddPrcObj(w10_DemoRunProc, 0x4800, 0, 0x40);
         w1 = HuMemMemoryAlloc(p->heap, 0x20);
         p->user_data = w1;
         w1[0] = 0;
         w1[1] = 0;
         w1[2] = 0;
         w1[3] = 0;
-        p = omAddPrcObj(func_80109050_w10, 0x4800, 0, 0x40);
+        p = omAddPrcObj(w10_DemoRunProc, 0x4800, 0, 0x40);
         w2 = HuMemMemoryAlloc(p->heap, 0x20);
         p->user_data = w2;
         w2[0] = 1;
         w2[1] = 0;
         w2[2] = 0;
         w2[3] = 0;
-        p = omAddPrcObj(func_80109050_w10, 0x4800, 0, 0x40);
+        p = omAddPrcObj(w10_DemoRunProc, 0x4800, 0, 0x40);
         w3 = HuMemMemoryAlloc(p->heap, 0x20);
         p->user_data = w3;
         w3[0] = 2;
@@ -1883,47 +1905,47 @@ void func_80109444_w10(void) {
         w3[2] = 1;
         w3[3] = 0;
         se = HuAudFXPlay(0x185);
-        D_8010BA94_w10 = 1;
+        w10_SpinF = 1;
         masu = MBMasuGet(0x26);
         pp = &pos;
         src = &masu->coords;
         HuVecCopy3F(pp, src);
         pos.x += 100.0f;
-        v = &D_8010BA90_w10->coords;
+        v = &w10_SpinModel->coords;
         HuPrcChildLink(HuPrcCurrentGet(), func_800ED5E0_shared_board(v, pp, v, 2.0f));
-        func_80106670_w10(-2);
+        w10_CameraMasuSet(-2);
         HuVecCopy3F(&D_8010BA58_w10, &MBMasuGet(0x22)->coords);
         MBCameraFocusVecSet(&D_8010BA58_w10);
         HuPrcChildLink(HuPrcCurrentGet(), func_800ED5E0_shared_board(&D_8010BA58_w10, src, &D_8010BA58_w10, 2.0f));
         HuPrcChildWait();
         func_8004AEF0_main(se, 0x1E);
-        D_8010BA80_w10[0] = -1;
-        D_8010BA20_w10 = 0;
-        func_8010714C_w10(D_8010BA64_w10, 105);
+        w10_DemoPanelState[0] = -1;
+        w10_PauseOffF = 0;
+        w10_GuideMove(w10_Guide, 105);
         W10_MES(0x162D);
-        func_80106314_w10(0xA0, 0x4C);
+        w10_PanelOpen(0xA0, 0x4C);
         HuPrcSleep(0xA);
-        func_80106230_w10(0, 0xA0, 0x4C);
+        w10_ImageCreate(0, 0xA0, 0x4C);
         W10_MES(0x162E);
-        func_8010649C_w10();
-        func_80106230_w10(1, 0xA0, 0x4C);
+        w10_ImageKill();
+        w10_ImageCreate(1, 0xA0, 0x4C);
         W10_MES(0x162F);
-        func_8010649C_w10();
-        func_80106230_w10(2, 0xA0, 0x4C);
+        w10_ImageKill();
+        w10_ImageCreate(2, 0xA0, 0x4C);
         W10_MES(0x1630);
-        func_8010649C_w10();
+        w10_ImageKill();
         HuPrcSleep(0xA);
-        func_801064C8_w10();
+        w10_PanelClose();
         HuPrcSleep(0xA);
         W10_MES(0x1631);
         W10_MES(0x1632);
-        MBGuideFaceSet(D_8010BA64_w10->obj, D_8010B810_w10);
+        MBGuideFaceSet(w10_Guide->obj, D_8010B810_w10);
         HuPrcSleep(0x1E);
         HuAudSeqFadeOut(0x3C);
         WipeCreateOut(2, 0x10);
         WipeColorSet(0xFF, 0xFF, 0xFF);
         HuPrcSleep(0x10);
-        MBGuideKill(D_8010BA64_w10);
+        MBGuideKill(w10_Guide);
         MBExit();
         func_800F884C_shared_board();
         omOvlReturnEx(1);
@@ -1939,7 +1961,8 @@ u8 func_800DE84C_shared_board(void);
 void func_800DE858_shared_board(void);
 void func_800DE868_shared_board(void);
 
-void func_8010AF68_w10(W10Window *win) {
+// Show the hidden star, item and coin blocks one after another.
+void w10_KakusiExplainExec(W10Window *win) {
     GW_SYSTEM *sys = &GwSystem;
     Process *self = HuPrcCurrentGet();
     Process *proc;
@@ -1948,12 +1971,12 @@ void func_8010AF68_w10(W10Window *win) {
     proc = func_800DDDD4_shared_board(sys->current_player_index);
     func_800DE858_shared_board();
     HuPrcChildWait();
-    func_80106F40_w10(win, 0x1617);
+    w10_MesSet(win, 0x1617);
     func_800DE868_shared_board();
     while (!func_800DE84C_shared_board()) {
         HuPrcVSleep();
     }
-    func_80106FE0_w10((W10WindowArgs *)win);
+    w10_MesWait((W10WindowArgs *)win);
     func_800DE868_shared_board();
     HuPrcChildLink(self, proc);
     HuPrcChildWait();
@@ -1965,7 +1988,7 @@ void func_8010AF68_w10(W10Window *win) {
     }
     HuPrcChildLink(self, proc);
     HuPrcChildWait();
-    func_80106ED8_w10(win, 0x1618);
+    w10_MesExec(win, 0x1618);
     proc = func_800DE414_shared_board(sys->current_player_index, 0);
     func_800DE858_shared_board();
     func_800DE868_shared_board();
@@ -1974,13 +1997,14 @@ void func_8010AF68_w10(W10Window *win) {
     }
     HuPrcChildLink(self, proc);
     HuPrcChildWait();
-    func_80106ED8_w10(win, 0x1619);
+    w10_MesExec(win, 0x1619);
     HuPrcChildLink(self, MBCameraZoomMotStart(1.3f));
     HuPrcChildWait();
     HuPrcSleep(1);
 }
 
-s16 func_8010B12C_w10(s32 player) {
+// Ask whether to quit the tutorial. Returns 1 for yes.
+s16 w10_QuitConfirmExec(s32 player) {
     UnkBoard8 *back;
     UnkBoard8 *frame;
     void *data;
@@ -2035,18 +2059,19 @@ s16 MBPlayerTurnGet(void);
 void func_800DE874_shared_board(s32);
 void func_800DE8D8_shared_board(s32);
 void func_800F884C_shared_board(void);
-s16 func_8010B12C_w10(s32 player);
-extern s32 D_8010BA20_w10;
+s16 w10_QuitConfirmExec(s32 player);
+extern s32 w10_PauseOffF;
 
 extern u8 D_800CC0BA_main;
 extern s8 HmfPauseF;
 
-void func_8010B434_w10(void) {
+// START opens the quit window.
+void w10_PauseProc(void) {
     Vec2f pos;
     s32 turn;
     s32 i;
 
-    D_8010BA20_w10 = 0;
+    w10_PauseOffF = 0;
     while (1) {
         HuPrcVSleep();
         if (WipeStatGet() != 0 || D_800CC0BA_main == 3) {
@@ -2054,7 +2079,7 @@ void func_8010B434_w10(void) {
         }
         turn = MBPlayerTurnGet();
         for (i = 0; i < 4; i++) {
-            if (!(D_800C9520_main[i] & 0x1000) || D_8010BA20_w10 != 0) {
+            if (!(D_800C9520_main[i] & 0x1000) || w10_PauseOffF != 0) {
                 continue;
             }
             func_800DE874_shared_board(turn);
@@ -2063,11 +2088,11 @@ void func_8010B434_w10(void) {
             D_800CB99C_main = 1;
             func_80049FB8_main();
             HmfPauseF = 1;
-            if (func_8010B12C_w10(i)) {
+            if (w10_QuitConfirmExec(i)) {
                 HuAudSeqFadeOut(90);
                 WipeCreateOut(0, 16);
                 HuPrcSleep(17);
-                omDelPrcObj(D_8010BA28_w10);
+                omDelPrcObj(w10_Masu25ModelProc);
                 MBExit();
                 func_800F884C_shared_board();
                 omOvlReturnEx(1);
@@ -2096,10 +2121,10 @@ void func_800E6FBC_shared_board(void);
 void func_800E9730_shared_board(f32 arg0);
 void MBCameraSpeedSet(f32 arg0);
 void func_80109444_w10(void);
-void func_8010B434_w10(void);
+void w10_PauseProc(void);
 extern s32 D_8010B8B0_w10[];
 
-void func_8010B5A4_w10(void) {
+void w10_BoardStart(void) {
     Vec dir;
     SpaceData *space;
     GW_PLAYER *player;
@@ -2120,9 +2145,9 @@ void func_8010B5A4_w10(void) {
     for (i = 0; i < 4; i++) {
         MBPlayerGet(i)->coin = 10;
     }
-    func_80105B70_w10();
-    func_80105C28_w10();
-    func_80105D6C_w10();
+    w10_Masu25ModelInit();
+    w10_Masu24ModelInit();
+    w10_Masu2FModelInit();
     MBMasuEventTblAdd(D_8010B8B0_w10);
     for (i = 0; i < 4; i++) {
         player = MBPlayerGet(i);
@@ -2136,7 +2161,7 @@ void func_8010B5A4_w10(void) {
     MBCameraSpeedSet(-1.0f);
     MBCameraPos3DSet(&MBPlayerGet(-1)->player_obj->coords);
     omAddPrcObj(func_80109444_w10, 0xEFFF, 0, 0);
-    omAddPrcObj(func_80106574_w10, 0x1005, 0, 0);
-    omPrcSetStatBit(omAddPrcObj(func_8010B434_w10, 0x1005, 0, 0), 0x80);
-    omAddPrcObj(func_80108F28_w10, 0x4800, 0, 0);
+    omAddPrcObj(w10_CameraProc, 0x1005, 0, 0);
+    omPrcSetStatBit(omAddPrcObj(w10_PauseProc, 0x1005, 0, 0), 0x80);
+    omAddPrcObj(w10_SpinModelProc, 0x4800, 0, 0);
 }

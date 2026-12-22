@@ -360,6 +360,7 @@ typedef struct RrSprModelEntry {
 extern RrSprModelEntry *D_800CBB60_main;
 s16 HuAnimDataRead(void *);
 
+// Load a sprite file and make a 3D sprite model from it.
 s16 ridiculousRelay_SprModelCreate(s32 file, s16 *out, s32 attr) {
     void *data = DataRead(file);
     s16 n = HuAnimDataRead(data);
@@ -377,6 +378,7 @@ extern s16 ridiculousRelay_SprFileIds[];
 extern s16 ridiculousRelay_SprIds[];
 void ridiculousRelay_DrawMain(void);
 
+// Load the backgrounds, sprites and props of both lanes.
 void ridiculousRelay_ModelCreate(omObjData *obj) {
     s32 files[31] = {
         0x0028001B,
@@ -483,7 +485,7 @@ void ridiculousRelay_ModelCreate(omObjData *obj) {
     obj->func = (void (*)(omObjData *))ridiculousRelay_DrawMain;
 }
 
-// Draws the background every frame.
+// Per-frame step of the stage object: draws the background and checks for a pause.
 void ridiculousRelay_DrawMain(void) {
     ridiculousRelay_BackDraw();
     omPauseChk();
@@ -720,7 +722,9 @@ void ridiculousRelay_BackDraw(void) {
     }
 }
 
-// Draws the see-through strip of the lower half on top of the models, once per frame.
+// Draws what lies on top of the models, once per frame: a see-through strip of ground, the
+// markers of the lower half, the strip between the two halves, and the progress bar, where
+// each runner's face moves along by ridiculousRelay_Progress.
 void ridiculousRelay_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;
@@ -903,21 +907,25 @@ void ridiculousRelay_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
     gDPPipeSync(gMainGfxPos++);
 }
 
+// Create the solo racer; its object also runs the race.
 void ridiculousRelay_Runner0Init(omObjData *obj) {
     ridiculousRelay_RunnerCreate(obj, 0);
     obj->func = ridiculousRelay_RaceMain;
 }
 
+// Create the team's first runner.
 void ridiculousRelay_Runner1Init(omObjData *arg0) {
     ridiculousRelay_RunnerCreate(arg0, 1);
     arg0->func = NULL;
 }
 
+// Create the team's second runner.
 void ridiculousRelay_Runner2Init(omObjData *arg0) {
     ridiculousRelay_RunnerCreate(arg0, 2);
     arg0->func = NULL;
 }
 
+// Create the team's third runner.
 void ridiculousRelay_Runner3Init(omObjData *arg0) {
     ridiculousRelay_RunnerCreate(arg0, 3);
     arg0->func = NULL;
@@ -983,6 +991,7 @@ void ridiculousRelay_RunnerCreate(omObjData *obj, s8 type) {
     }
 }
 
+// Screen X of a world X position in the lower view.
 f32 ridiculousRelay_ScreenXGet(f32 x) {
     Vec in;
     f32 out[2];
@@ -1833,6 +1842,7 @@ void ridiculousRelay_RaceMain(omObjData *obj) {
     ridiculousRelay_PrevCamX[1] = cam[1];
 }
 
+// Play a sound if sound effects are on.
 s16 ridiculousRelay_SePlay(s16 seNo) {
     if (D_800A1902_main == 0) {
         return 0;

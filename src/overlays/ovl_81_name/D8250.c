@@ -11,92 +11,94 @@ typedef struct NamePauseMesWork {
     /* 0x04 */ u16 unk_04;
 } NamePauseMesWork;
 
-extern u32 D_80101374_name_81[];
-extern u8 D_801014B4_name_81[];
-extern s16 D_801053F0_name_81[];
-extern s32 D_801012EC_name_81;
+extern u32 mbdPlayerMotionFileTbl[];
+extern u8 mbdPlayerModelTbl[];
+extern s16 mbdPauseWinSize[];
+extern s32 mbdPauseMesConfirm;
 extern s8 D_800A176D_main;
-extern s16 D_801053E4_name_81;
+extern s16 mbdGuideFlag;
 extern s16 D_800D10F2_main;
-extern s16 D_801053E6_name_81;
-extern UnkMBGuideData *D_801053E0_name_81;
-extern s32 D_801012F4_name_81[];
-extern s32 D_80101314_name_81[];
-extern s8 D_80101338_name_81[];
-extern s8 D_80101340_name_81[];
-extern s16 D_80101348_name_81[];
-extern s16 D_8010134C_name_81[];
-extern s16 D_80101350_name_81[][4];
+extern s16 mbdGuideShownF;
+extern UnkMBGuideData *mbdGuideData;
+extern s32 mbdPauseCharSprTbl[];
+extern s32 mbdPauseIconSprTbl[];
+extern s8 mbdPausePadIconTbl[];
+extern s8 mbdPauseComIconTbl[];
+extern s16 mbdPauseCursorXTbl[];
+extern s16 mbdPauseCursorYTbl[];
+extern s16 mbdPauseCursorMoveTbl[][4];
 extern u16 D_800C9520_main[];
-extern s16 D_801053F4_name_81;
-extern s32 D_8010124C_name_81;
-extern s16 D_801053EA_name_81;
-extern s16 D_801053EE_name_81;
+extern s16 mbdPauseArg;
+extern s32 mbdPauseTurnNumF;
+extern s16 mbdPauseWinId1;
+extern s16 mbdPauseWinId2;
 extern u16 D_800D5558_main[];
-extern u8 D_80101254_name_81[][3];
-extern s32 D_80101250_name_81;
-extern s32 D_801012AC_name_81[];
-extern s32 D_801012B4_name_81[];
-extern s32 D_801012BC_name_81[];
-extern s32 D_801012C8_name_81[];
-extern s32 D_801012D4_name_81[];
-extern s32 D_801012E4_name_81;
-extern s32 D_801012E0_name_81;
-extern s16 D_8010124A_name_81;
-extern u32 *D_80101494_name_81[];
-extern u8 D_801014BC_name_81[];
-extern u8 D_80101370_name_81[];
-extern s32 D_80101260_name_81[];
-extern s32 D_80101230_name_81[];
-extern s32 D_801053E8_name_81;
-extern s32 D_801053EC_name_81;
-extern s16 D_80101248_name_81;
-extern s32 D_8010126C_name_81[];
-extern s32 D_8010128C_name_81[];
-extern s32 D_801012E8_name_81;
+extern u8 mbdPauseColorTbl[][3];
+extern s32 mbdPauseColorNo;
+extern s32 mbdPauseMesExplainTbl[];
+extern s32 mbdPauseMesComMgTbl[];
+extern s32 mbdPauseMesSpeedTbl[];
+extern s32 mbdPauseMesWalkTbl[];
+extern s32 mbdPauseMesSaveTbl[];
+extern s32 mbdPauseMesQuit2;
+extern s32 mbdPauseMesQuit1;
+extern s16 mbdPauseCursorRedraw;
+extern u32 *mbdPlayerMotionTbl[];
+extern u8 mbdPlayerModelNoMotTbl[];
+extern u8 mbdPauseComLevelTbl[];
+extern s32 mbdPauseHelpMesTbl[];
+extern s32 mbdPauseMapFileTbl[];
+extern s32 mbdPauseHelpWin1;
+extern s32 mbdPauseHelpWin2;
+extern s16 mbdPauseCursorSel;
+extern s32 mbdPauseQuitMes[];
+extern s32 mbdPauseMesTurnTbl[];
+extern s32 mbdPauseMesQuit3;
 
 s32 HuCharDataIdTableGet(s16, s16, s16);
 void Duel_ClearPartnerObjects(void);
-s32 func_800F73AC_name_81(void);
-void func_800F2408_name_81(UnkBoard4 *, s16);
-void func_800F23FC_name_81(s16 arg0);
-void func_800F24DC_name_81(void);
-void func_800F0DF8_name_81(s16 arg0, s32 arg1);
-void func_800F2238_name_81(GW_PLAYER *arg0, s16 arg1);
-s32 func_800F22E8_name_81(GW_PLAYER *arg0, s16 arg1);
-void func_800F3B54_name_81(s32 player, u8 difficulty);
-void func_800F3C98_name_81(s16 playerNo, u32 *arg1, s32 arg2);
-UnkBoard8 *func_800F08BC_name_81(void);
-void func_800E4EAC_name_81(UnkMBGuideData *arg0, s16 arg1, s16 arg2);
-static s32 func_800F21CC_name_81(s16 arg0);
-static s16 func_800F0C4C_name_81(s32 arg0);
-static s32 func_800F2618_name_81(s32 arg0);
-static s32 func_800F1784_name_81(s32 arg0);
-static s32 func_800F2090_name_81(s32 arg0);
+s32 MBDStatusHideCheck(void);
+void sMBDPausePadCursorPosSet(UnkBoard4 *, s16);
+void sMBDPausePadFlashSet(s16 arg0);
+void sMBDPausePadFlashMain(void);
+void MBDPauseDlgMesSet(s16 arg0, s32 arg1);
+void sMBDPausePadSwap(GW_PLAYER *arg0, s16 arg1);
+s32 sMBDPausePadNextGet(GW_PLAYER *arg0, s16 arg1);
+void MBDPlayerComLevelSet(s32 player, u8 difficulty);
+void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
+UnkBoard8 *MBDPauseTurnNumCreate(void);
+void MBDGuidePosSet(UnkMBGuideData *arg0, s16 arg1, s16 arg2);
+static s32 sMBDPausePadHumanCheck(s16 arg0);
+static s16 MBDPauseMainScrExec(s32 arg0);
+static s32 MBDPausePadCfgExec(s32 arg0);
+static s32 MBDPauseOptionExec(s32 arg0);
+static s32 MBDPauseQuitWinExec(s32 arg0);
 GW_PLAYER *MBDGetPlayerStruct(s32);
-void func_800D898C_name_81(Object *, u8);
-void func_800F8CD8_name_81(s32, f32);
-void func_800F7FDC_name_81(void);
+void MBDModelChange(Object *, u8);
+void MBDPartnerMotionSpeedSet(s32, f32);
+void MBDPartnerModelKillAll(void);
 void Hu3DModelAttrChange(s16, s32, s32);
 void HuCharTexAnimAttrChange(s16, s16, s32, s32);
 u8 HuSprAnimDataLoad(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
-void func_800F0FE8_name_81(void);
-UnkMBGuideData *func_800E4B64_name_81(u32 *arg0, s32 arg1);
-void func_800E4E64_name_81(UnkMBGuideData *arg0);
-void func_800F0D1C_name_81(UnkMBGuideData *arg0, s16 arg1);
-Process *func_800F1340_name_81(s32 arg0, s32 arg1, s32 arg2);
-void func_800F13C0_name_81(Process *arg0);
-s16 func_800F14A8_name_81(void);
-void func_800F159C_name_81(UnkBoard8 *arg0, s32 arg1);
+void MBDPauseMesMain(void);
+UnkMBGuideData *MBDGuideCreate(u32 *arg0, s32 arg1);
+void MBDGuideKill(UnkMBGuideData *arg0);
+void sMBDPauseGuideMove(UnkMBGuideData *arg0, s16 arg1);
+Process *MBDPauseMesCreate(s32 arg0, s32 arg1, s32 arg2);
+void sMBDPauseMesKill(Process *arg0);
+s16 sMBDPauseWinInputGet(void);
+void sMBDPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1);
 
-void func_800F0480_name_81(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
+// is there some kind of macro at play here? the cast to u8 is weird because `work` used to be u8[] in mp1/mp2
+void MBDGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
     arg0->omObj1->work[0] = (u8)HuCharTexAnimLoad(arg0->omObj1->model[0], arg1, arg2, arg3);
     arg0->omObj1->work[1] = (u8)arg1;
     arg0->omObj1->work[2] = (u8)arg2;
 }
 
-void func_800F04FC_name_81(GW_PLAYER *player, s16 arg1, s16 arg2) {
+// Create a player's eye animation.
+void MBDPlayerEyeMotionCreate(GW_PLAYER *player, s16 arg1, s16 arg2) {
     s16 chr = player->chr;
     Object *obj = player->player_obj;
     s32 r = HuCharDataIdTableGet(chr, arg1, arg2);
@@ -108,16 +110,19 @@ void func_800F04FC_name_81(GW_PLAYER *player, s16 arg1, s16 arg2) {
     }
 }
 
-void func_800F05AC_name_81(void) {
+// Empty.
+void MBDStub2(void) {
 }
 
-void func_800F05B4_name_81(Object *obj, s32 arg) {
+// Set the guide's face.
+void MBDGuideFaceSet(Object *obj, s32 arg) {
     HuAnimDataRelease(obj->omObj1->work[0]);
     obj->omObj1->work[0] = HuSprAnimDataLoad(arg);
     HuCharTexAnimStart(obj->omObj1->model[0], obj->omObj1->work[1], obj->omObj1->work[2], obj->omObj1->work[0]);
 }
 
-void func_800F061C_name_81(GW_PLAYER *player, s16 arg1) {
+// Change a player's eye animation.
+void MBDPlayerEyeMotionSet(GW_PLAYER *player, s16 arg1) {
     Object *obj = player->player_obj;
     s32 r = HuCharDataIdTableGet((s16)obj->omObj1->work[2], (s16)obj->omObj1->work[1], arg1);
 
@@ -128,19 +133,23 @@ void func_800F061C_name_81(GW_PLAYER *player, s16 arg1) {
     }
 }
 
-void func_800F06A8_name_81(Object *obj) {
+// Turn the eye animation on.
+void MBDPlayerEyeOn(Object *obj) {
     HuCharTexAnimAttrChange((s16)obj->omObj1->work[1], (s16)obj->omObj1->work[2], 1, 1);
 }
 
-void func_800F06D4_name_81(Object *obj) {
+// Turn the eye animation off.
+void MBDPlayerEyeOff(Object *obj) {
     HuCharTexAnimAttrChange((s16)obj->omObj1->work[1], (s16)obj->omObj1->work[2], 1, 0);
 }
 
-s32 func_800F0700_name_81(s32 arg0) {
+// Get the text number used by the pause menu.
+s32 MBDPauseMesNumGet(s32 arg0) {
     return arg0;
 }
 
-void func_800F0708_name_81(UnkBoard8 *arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
+// Show a number with digit sprites.
+void sMBDPauseNumSprSet(UnkBoard8 *arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
     u8 temp_s0;
     void *temp_s5;
     s32 i;
@@ -160,25 +169,26 @@ void func_800F0708_name_81(UnkBoard8 *arg0, s16 arg1, s16 arg2, s16 arg3, u16 ar
         HuSprPriSet(arg0->spriteGroup, arg1, 7);
         HuSprAttrSet(arg0->spriteGroup, arg1, 0x01001000);
         HuSprPosSet(arg0->spriteGroup, arg1, arg3, arg4);
-        HuSprColorSet(arg0->spriteGroup, arg1, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
+        HuSprColorSet(arg0->spriteGroup, arg1, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
         arg1 += 1;
         arg3 += 0xE;
     }
     DataClose(temp_s5);
 }
 
-UnkBoard8 *func_800F08BC_name_81(void) {
-    UnkBoard8 *board = (UnkBoard8 *)func_800F4528_name_81(0x10, 0);
+// Create the turn counter of the pause menu.
+UnkBoard8 *MBDPauseTurnNumCreate(void) {
+    UnkBoard8 *board = (UnkBoard8 *)MBDSprSetCreate(0x10, 0);
     void *data;
 
     if (GwSystem.playMode & 4) {
         data = DataRead(0x13008B);
-        D_80101250_name_81 = 2;
+        mbdPauseColorNo = 2;
     } else if (GwSystem.total_turns == 20) {
-        D_80101250_name_81 = 0;
+        mbdPauseColorNo = 0;
         data = DataRead(0x130084);
     } else {
-        D_80101250_name_81 = 1;
+        mbdPauseColorNo = 1;
         data = DataRead(0x130086);
     }
     board->model[0] = HuSprResRead(data);
@@ -186,7 +196,7 @@ UnkBoard8 *func_800F08BC_name_81(void) {
     HuSprPriSet(board->spriteGroup, 0, 7);
     HuSprAttrSet(board->spriteGroup, 0, 0x1000);
     HuSprPosSet(board->spriteGroup, 0, 0xA0, 0x73);
-    HuSprColorSet(board->spriteGroup, 0, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
+    HuSprColorSet(board->spriteGroup, 0, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
     DataClose(data);
     if (GwSystem.total_turns == 20) {
         data = DataRead(0x130088);
@@ -198,11 +208,11 @@ UnkBoard8 *func_800F08BC_name_81(void) {
     HuSprPriSet(board->spriteGroup, 1, 7);
     HuSprAttrSet(board->spriteGroup, 1, 0x1000);
     HuSprPosSet(board->spriteGroup, 1, 0xA0, 0x90);
-    HuSprColorSet(board->spriteGroup, 1, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
+    HuSprColorSet(board->spriteGroup, 1, mbdPauseColorTbl[mbdPauseColorNo][0], mbdPauseColorTbl[mbdPauseColorNo][1], mbdPauseColorTbl[mbdPauseColorNo][2]);
     DataClose(data);
     if (GwSystem.total_turns == 20) {
-        func_800F0708_name_81(board, 2, 20, 0xCB, 0x90);
-        func_800F0708_name_81(board, 4, GwSystem.current_turn, 0xA1, 0x90);
+        sMBDPauseNumSprSet(board, 2, 20, 0xCB, 0x90);
+        sMBDPauseNumSprSet(board, 4, GwSystem.current_turn, 0xA1, 0x90);
     }
     data = DataRead(0x130083);
     board->model[6] = HuSprResRead(data);
@@ -211,7 +221,7 @@ UnkBoard8 *func_800F08BC_name_81(void) {
     HuSprAttrSet(board->spriteGroup, 6, 0x1000);
     HuSprPosSet(board->spriteGroup, 6, 0xA0, 0x3C);
     DataClose(data);
-    data = DataRead(D_80101230_name_81[GwSystem.current_board_index]);
+    data = DataRead(mbdPauseMapFileTbl[GwSystem.current_board_index]);
     board->model[7] = HuSprResRead(data);
     HuSprResSet(board->spriteGroup, 7, board->model[7], 0);
     HuSprPriSet(board->spriteGroup, 7, 6);
@@ -221,19 +231,21 @@ UnkBoard8 *func_800F08BC_name_81(void) {
     return board;
 }
 
-void func_800F0C30_name_81(UnkBoard4 *arg0) {
-    func_800F4584_name_81(arg0);
+// Remove the turn counter.
+void sMBDPauseTurnNumKill(UnkBoard4 *arg0) {
+    MBDSprSetKill(arg0);
 }
 
-s16 func_800F0C4C_name_81(s32 arg0) {
+// First page of the pause menu.
+s16 MBDPauseMainScrExec(s32 arg0) {
     Unk3 *temp_s2;
     Unk3 *temp_s3;
     s16 var_s0;
     UnkBoard8 *temp_s1;
 
-    temp_s3 = func_800E1824_name_81(0xA, 0xAE, 0);
-    temp_s2 = func_800E1824_name_81(5, 0xBC, 0);
-    temp_s1 = func_800F08BC_name_81();
+    temp_s3 = MBDHelpWinPosCreate(0xA, 0xAE, 0);
+    temp_s2 = MBDHelpWinPosCreate(5, 0xBC, 0);
+    temp_s1 = MBDPauseTurnNumCreate();
     HuPrcVSleep();
 
     while (1) {
@@ -247,13 +259,14 @@ s16 func_800F0C4C_name_81(s32 arg0) {
         }
     }
 
-    func_800F0C30_name_81(temp_s1);
-    func_800E1854_name_81(temp_s3);
-    func_800E1854_name_81(temp_s2);
+    sMBDPauseTurnNumKill(temp_s1);
+    MBDHelpWinKill(temp_s3);
+    MBDHelpWinKill(temp_s2);
     return var_s0;
 }
 
-void func_800F0D1C_name_81(UnkMBGuideData *arg0, s16 arg1) {
+// Move the guide in the pause menu.
+void sMBDPauseGuideMove(UnkMBGuideData *arg0, s16 arg1) {
     s32 i;
     Object *obj;
     s16 temp_s2;
@@ -266,48 +279,52 @@ void func_800F0D1C_name_81(UnkMBGuideData *arg0, s16 arg1) {
 
     for (i = 0; i < 14; i++) {
         temp = arg0->spriteGroup;
-        func_800E4EAC_name_81(arg0, (temp + temp_s2), 8);
+        MBDGuidePosSet(arg0, (temp + temp_s2), 8);
         HuPrcVSleep();
     }
-    func_800E4EAC_name_81(arg0, arg1, 8);
+    MBDGuidePosSet(arg0, arg1, 8);
 }
 
-void func_800F0DF8_name_81(s16 arg0, s32 arg1) {
+// Set the message of the pause window.
+void MBDPauseDlgMesSet(s16 arg0, s32 arg1) {
     HuWinMesClear(arg0);
-    HuWinMesSet(arg0, func_800F0700_name_81(arg1), -1, -1);
+    HuWinMesSet(arg0, MBDPauseMesNumGet(arg1), -1, -1);
 }
 
-void func_800F0E4C_name_81(s32 window, s16 index) {
+// Set the help message.
+void MBDPauseHelpMesSet(s32 window, s16 index) {
     HuWinMesClear(window);
-    HuWinMesSet(window, D_80101260_name_81[index], -2, -2);
+    HuWinMesSet(window, mbdPauseHelpMesTbl[index], -2, -2);
 }
 
-s32 func_800F0EA8_name_81(s16 arg0, s16 arg1, s16 arg2) {
+// Create a help message window.
+s32 MBDPauseHelpMesCreate(s16 arg0, s16 arg1, s16 arg2) {
     s16 sp18[2];
     s16 sp20[2];
     s32 win;
 
-    HuWinMesMaxSizeGet(1, sp18, D_80101260_name_81[0]);
-    HuWinMesMaxSizeGet(1, sp20, D_80101260_name_81[1]);
+    HuWinMesMaxSizeGet(1, sp18, mbdPauseHelpMesTbl[0]);
+    HuWinMesMaxSizeGet(1, sp20, mbdPauseHelpMesTbl[1]);
 
     if (sp20[0] > sp18[0]) {
-        D_801053F0_name_81[0] = sp20[0];
+        mbdPauseWinSize[0] = sp20[0];
     } else {
-        D_801053F0_name_81[0] = sp18[0];
+        mbdPauseWinSize[0] = sp18[0];
     }
-    D_801053F0_name_81[1] = sp18[1];
+    mbdPauseWinSize[1] = sp18[1];
     arg1 += 0xA0;
-    win = HuWinCreate(arg1 - (D_801053F0_name_81[0] / 2), arg2,
-                             D_801053F0_name_81[0], D_801053F0_name_81[1], 0, 4);
+    win = HuWinCreate(arg1 - (mbdPauseWinSize[0] / 2), arg2,
+                             mbdPauseWinSize[0], mbdPauseWinSize[1], 0, 4);
     HuWinPriSet(win, 9);
     HuWinBGTPLvlSet(win, 0);
     HuWinMesSpeedSet(win, 0);
     HuWinAttrChange(win, 0, 0x20000);
-    func_800F0E4C_name_81(win, arg0);
+    MBDPauseHelpMesSet(win, arg0);
     return win;
 }
 
-void func_800F0FE8_name_81(void) {
+// Run a pause menu message window.
+void MBDPauseMesMain(void) {
     NamePauseMesWork *work;
     s32 *mes;
     s16 sel;
@@ -324,62 +341,62 @@ void func_800F0FE8_name_81(void) {
     system = &GwSystem;
     prev = -1;
 
-    if (D_8010124C_name_81 != 0) {
-        D_801053E8_name_81 = func_800F0EA8_name_81(0, 0, 0x92);
-        D_801053EC_name_81 = func_800F0EA8_name_81(2, 0x64, 0x92);
+    if (mbdPauseTurnNumF != 0) {
+        mbdPauseHelpWin1 = MBDPauseHelpMesCreate(0, 0, 0x92);
+        mbdPauseHelpWin2 = MBDPauseHelpMesCreate(2, 0x64, 0x92);
     }
 
     while (1) {
-        if (D_8010124C_name_81 != 0) {
-            sel2 = D_80101248_name_81;
+        if (mbdPauseTurnNumF != 0) {
+            sel2 = mbdPauseCursorSel;
         } else {
             sel2 = HuWinChoiceNoGet(sel);
         }
 
-        if (((sel2 != prev) && (sel2 != -1)) || (D_8010124A_name_81 != 0)) {
-            if ((D_8010124A_name_81 == 0) && (D_8010124C_name_81 != 0)) {
+        if (((sel2 != prev) && (sel2 != -1)) || (mbdPauseCursorRedraw != 0)) {
+            if ((mbdPauseCursorRedraw == 0) && (mbdPauseTurnNumF != 0)) {
                 switch (sel2) {
                     case 0:
                     case 7:
-                        func_800F0E4C_name_81(D_801053E8_name_81, 0);
+                        MBDPauseHelpMesSet(mbdPauseHelpWin1, 0);
                         break;
                     default:
-                        func_800F0E4C_name_81(D_801053E8_name_81, 1);
+                        MBDPauseHelpMesSet(mbdPauseHelpWin1, 1);
                 }
             }
 
             prev = sel2;
-            D_8010124A_name_81 = 0;
+            mbdPauseCursorRedraw = 0;
 
             switch (mes[prev]) {
                 case 0x5102:
                     for (i = 0; i < 2; i++) {
                         if (GwPlayer[i].stat & 1) {
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5104), i);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5104), i);
                         } else {
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5103), i);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5103), i);
                         }
                     }
                     break;
 
                 case 0x5105:
                     if (system->show_minigame_explanations == 0) {
-                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5106), 0);
+                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5106), 0);
                     } else {
-                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5107), 0);
+                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5107), 0);
                     }
                     break;
 
                 case 0x5108:
                     switch (system->message_speed) {
                         case 0:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5109), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5109), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510A), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510A), 0);
                             break;
                         case 2:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510B), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510B), 0);
                             break;
                     }
                     break;
@@ -387,13 +404,13 @@ void func_800F0FE8_name_81(void) {
                 case 0x510C:
                     switch (system->save_mode) {
                         case 0:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510D), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510D), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510E), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510E), 0);
                             break;
                         case 2:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510F), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x510F), 0);
                             break;
                     }
                     break;
@@ -401,13 +418,13 @@ void func_800F0FE8_name_81(void) {
                 case 0x5121:
                     switch (system->walk_speed) {
                         case 0:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5122), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5122), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5123), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5123), 0);
                             break;
                         case 2:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5124), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5124), 0);
                             break;
                     }
                     break;
@@ -415,49 +432,52 @@ void func_800F0FE8_name_81(void) {
                 case 0x5127:
                     switch (system->show_com_minigames) {
                         case 0:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5128), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5128), 0);
                             break;
                         case 1:
-                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5129), 0);
+                            HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x5129), 0);
                             break;
                     }
                     break;
 
                 case 0x512C:
                     if (_CheckFlag(0x20) != 0) {
-                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x512B), 0);
+                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x512B), 0);
                     } else {
-                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x512A), 0);
+                        HuWinInsertMesSet(mbdGuideData->amount, MBDPauseMesNumGet(0x512A), 0);
                     }
                     break;
             }
 
-            func_800F0DF8_name_81(D_801053E0_name_81->amount, mes[prev]);
+            MBDPauseDlgMesSet(mbdGuideData->amount, mes[prev]);
         }
         HuPrcVSleep();
     }
 }
 
-Process *func_800F1340_name_81(s32 arg0, s32 arg1, s32 arg2) {
-    Process *process = omAddPrcObj(func_800F0FE8_name_81, 0x1005, 0, 0x40);
+// draws a message?
+Process *MBDPauseMesCreate(s32 arg0, s32 arg1, s32 arg2) {
+    Process *process = omAddPrcObj(MBDPauseMesMain, 0x1005, 0, 0x40);
     NameF1340Args *args = HuMemMemoryAlloc(process->heap, sizeof(NameF1340Args));
 
     process->user_data = args;
     args->arg0 = arg0;
     args->arg2 = arg2;
-    D_8010124C_name_81 = arg1;
+    mbdPauseTurnNumF = arg1;
     return process;
 }
 
-void func_800F13C0_name_81(Process *arg0) {
-    if (D_8010124C_name_81 != 0) {
-        HuWinKill(D_801053EA_name_81);
-        HuWinKill(D_801053EE_name_81);
+// Remove a pause message.
+void sMBDPauseMesKill(Process *arg0) {
+    if (mbdPauseTurnNumF != 0) {
+        HuWinKill(mbdPauseWinId1);
+        HuWinKill(mbdPauseWinId2);
     }
     omDelPrcObj(arg0);
 }
 
-s16 func_800F140C_name_81(s32 mess, s16 y) {
+// Create the quit question window.
+s16 MBDPauseQuitMesCreate(s32 mess, s16 y) {
     s16 size[2];
     s16 window;
 
@@ -467,7 +487,8 @@ s16 func_800F140C_name_81(s32 mess, s16 y) {
     return window;
 }
 
-s16 func_800F14A8_name_81(void) {
+// Read the input for a pause window.
+s16 sMBDPauseWinInputGet(void) {
     s16 var_t0;
     s16 var_a1;
 
@@ -486,32 +507,33 @@ s16 func_800F14A8_name_81(void) {
     return var_t0;
 }
 
-void func_800F159C_name_81(UnkBoard8 *arg0, s32 arg1) {
+// Show the current value of one option.
+void sMBDPauseOptionSprSet(UnkBoard8 *arg0, s32 arg1) {
     void *data;
     s32 dataNum;
     GW_SYSTEM *system = &GwSystem;
 
     switch (arg1) {
         case 1:
-            dataNum = D_801012AC_name_81[system->show_minigame_explanations];
+            dataNum = mbdPauseMesExplainTbl[system->show_minigame_explanations];
             break;
         case 2:
-            dataNum = D_801012B4_name_81[system->show_com_minigames];
+            dataNum = mbdPauseMesComMgTbl[system->show_com_minigames];
             break;
         case 5:
-            dataNum = D_801012BC_name_81[system->message_speed];
+            dataNum = mbdPauseMesSpeedTbl[system->message_speed];
             break;
         case 4:
-            dataNum = D_801012C8_name_81[system->walk_speed];
+            dataNum = mbdPauseMesWalkTbl[system->walk_speed];
             break;
         case 6:
-            dataNum = D_801012D4_name_81[system->save_mode];
+            dataNum = mbdPauseMesSaveTbl[system->save_mode];
             break;
         case 3:
             if (_CheckFlag(0x20) != 0) {
-                dataNum = D_801012E4_name_81;
+                dataNum = mbdPauseMesQuit2;
             } else {
-                dataNum = D_801012E0_name_81;
+                dataNum = mbdPauseMesQuit1;
             }
             break;
         default:
@@ -528,10 +550,11 @@ void func_800F159C_name_81(UnkBoard8 *arg0, s32 arg1) {
     HuSprPosSet(arg0->spriteGroup, arg1,
                        ((arg1 % 4) << 6) + 0x46,
                        ((arg1 / 4) * 0x3C) + 0x3C);
-    D_8010124A_name_81 = 1;
+    mbdPauseCursorRedraw = 1;
 }
 
-static s32 func_800F1784_name_81(s32 arg0) {
+// Run the options page of the pause menu.
+static s32 MBDPauseOptionExec(s32 arg0) {
     void *data;
     Process *mesProc;
     UnkBoard4 *icons;
@@ -555,44 +578,44 @@ static s32 func_800F1784_name_81(s32 arg0) {
     sleepFlag = 0;
     system = &GwSystem;
 
-    if (!D_801053E6_name_81) {
-        sel = D_80101248_name_81;
+    if (!mbdGuideShownF) {
+        sel = mbdPauseCursorSel;
         prevSel = sel;
-        icons = func_800F4528_name_81(8, 0);
+        icons = MBDSprSetCreate(8, 0);
 
         for (i = 0; i < 8; i++) {
             switch (i) {
                 case 0:
-                    if ((func_800F14A8_name_81()) != 0) {
-                        dataNum = D_801012E8_name_81;
+                    if ((sMBDPauseWinInputGet()) != 0) {
+                        dataNum = mbdPauseMesQuit3;
                     } else {
-                        dataNum = D_8010128C_name_81[0];
+                        dataNum = mbdPauseMesTurnTbl[0];
                     }
                     break;
                 case 1:
-                    dataNum = D_801012AC_name_81[system->show_minigame_explanations];
+                    dataNum = mbdPauseMesExplainTbl[system->show_minigame_explanations];
                     break;
                 case 2:
-                    dataNum = D_801012B4_name_81[system->show_com_minigames];
+                    dataNum = mbdPauseMesComMgTbl[system->show_com_minigames];
                     break;
                 case 5:
-                    dataNum = D_801012BC_name_81[system->message_speed];
+                    dataNum = mbdPauseMesSpeedTbl[system->message_speed];
                     break;
                 case 4:
-                    dataNum = D_801012C8_name_81[system->walk_speed];
+                    dataNum = mbdPauseMesWalkTbl[system->walk_speed];
                     break;
                 case 6:
-                    dataNum = D_801012D4_name_81[system->save_mode];
+                    dataNum = mbdPauseMesSaveTbl[system->save_mode];
                     break;
                 case 3:
                     if (_CheckFlag(0x20) != 0) {
-                        dataNum = D_801012E4_name_81;
+                        dataNum = mbdPauseMesQuit2;
                     } else {
-                        dataNum = D_801012E0_name_81;
+                        dataNum = mbdPauseMesQuit1;
                     }
                     break;
                 default:
-                    dataNum = D_8010128C_name_81[i];
+                    dataNum = mbdPauseMesTurnTbl[i];
                     break;
             }
 
@@ -607,21 +630,21 @@ static s32 func_800F1784_name_81(s32 arg0) {
                                ((i / 4) * 0x3C) + 0x3C);
         }
 
-        if (D_801053E0_name_81 == NULL) {
+        if (mbdGuideData == NULL) {
             HuPrcVSleep();
-            D_801053E0_name_81 = func_800E4B64_name_81(0, 8);
-            HuVecCopyXYZ(&D_801053E0_name_81->obj->scale, 1.0f, 1.0f, 1.0f);
-            HuWinTabSet(D_801053E0_name_81->amount, 0x2C);
-            MBDModelTempAllocFree(D_801053E0_name_81->obj);
-            Hu3DModelAttrChange(D_801053E0_name_81->obj->omObj1->model[0], 0x8000, 0x8000);
-            D_801053E0_name_81->obj->flags |= 0x10;
-            func_800E4EAC_name_81(D_801053E0_name_81, 0x104, 8);
-            func_800F0D1C_name_81(D_801053E0_name_81, 0x69);
-            HuWinStyledPriSet(D_801053E0_name_81->amount, 5);
-            HuWinStyledOpen(D_801053E0_name_81->amount, 1);
+            mbdGuideData = MBDGuideCreate(0, 8);
+            HuVecCopyXYZ(&mbdGuideData->obj->scale, 1.0f, 1.0f, 1.0f);
+            HuWinTabSet(mbdGuideData->amount, 0x2C);
+            MBDModelTempAllocFree(mbdGuideData->obj);
+            Hu3DModelAttrChange(mbdGuideData->obj->omObj1->model[0], 0x8000, 0x8000);
+            mbdGuideData->obj->flags |= 0x10;
+            MBDGuidePosSet(mbdGuideData, 0x104, 8);
+            sMBDPauseGuideMove(mbdGuideData, 0x69);
+            HuWinStyledPriSet(mbdGuideData->amount, 5);
+            HuWinStyledOpen(mbdGuideData->amount, 1);
         }
 
-        cursor = func_800F4528_name_81(1, 0);
+        cursor = MBDSprSetCreate(1, 0);
         data = DataRead(0x13009C);
         cursor->unk_0C[0] = HuSprResRead(data);
         DataClose(data);
@@ -629,10 +652,10 @@ static s32 func_800F1784_name_81(s32 arg0) {
         HuSprPriSet(cursor->unk_0A, 0, 7);
         HuSprAttrSet(cursor->unk_0A, 0, 0x1000);
         HuSprPosSet(cursor->unk_0A, 0,
-                           ((D_80101248_name_81 % 4) * 64) + 0x2A,
-                           ((D_80101248_name_81 / 4) * 60) + 0x20);
+                           ((mbdPauseCursorSel % 4) * 64) + 0x2A,
+                           ((mbdPauseCursorSel / 4) * 60) + 0x20);
 
-        mesProc = func_800F1340_name_81((s32)D_8010126C_name_81, 1, -1);
+        mesProc = MBDPauseMesCreate((s32)mbdPauseQuitMes, 1, -1);
 
     restart:
         while (1) {
@@ -674,45 +697,45 @@ static s32 func_800F1784_name_81(s32 arg0) {
             }
 
             if (sel != -1) {
-                D_80101248_name_81 = sel;
+                mbdPauseCursorSel = sel;
             }
             if (prevSel != sel) {
                 prevSel = sel;
                 HuAudFXPlay(1);
             }
             HuSprPosSet(cursor->unk_0A, 0,
-                               ((D_80101248_name_81 % 4) * 64) + 0x2A,
-                               ((D_80101248_name_81 / 4) * 0x3C) + 0x20);
+                               ((mbdPauseCursorSel % 4) * 64) + 0x2A,
+                               ((mbdPauseCursorSel / 4) * 0x3C) + 0x20);
         }
 
         switch (sel) {
             case 0:
-                if ((func_800F14A8_name_81()) == 0) {
+                if ((sMBDPauseWinInputGet()) == 0) {
                     ret = 2;
                 }
                 break;
             case 1:
                 system->show_minigame_explanations ^= 1;
-                func_800F159C_name_81((UnkBoard8 *)icons, 1);
+                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 1);
                 break;
             case 2:
                 system->show_com_minigames ^= 1;
-                func_800F159C_name_81((UnkBoard8 *)icons, 2);
+                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 2);
                 break;
             case 5:
                 temp = (system->message_speed + 1);
                 system->message_speed = temp % 3;
-                func_800F159C_name_81((UnkBoard8 *)icons, 5);
+                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 5);
                 break;
             case 4:
                 temp = (system->walk_speed + 1);
                 system->walk_speed = temp % 3;
-                func_800F159C_name_81((UnkBoard8 *)icons, 4);
+                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 4);
                 break;
             case 6:
                 temp = (system->save_mode + 1);
                 system->save_mode = temp % 3;
-                func_800F159C_name_81((UnkBoard8 *)icons, 6);
+                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 6);
                 break;
             case 3:
                 if (_CheckFlag(0x20) != 0) {
@@ -720,7 +743,7 @@ static s32 func_800F1784_name_81(s32 arg0) {
                 } else {
                     _SetFlag(0x20);
                 }
-                func_800F159C_name_81((UnkBoard8 *)icons, 3);
+                sMBDPauseOptionSprSet((UnkBoard8 *)icons, 3);
                 break;
             case 7:
                 ret = 9;
@@ -735,10 +758,10 @@ static s32 func_800F1784_name_81(s32 arg0) {
         common->unkA0 = system->message_speed;
         common->unkA1 = system->walk_speed;
         common->unkA2 = system->show_com_minigames;
-        func_800EBAD4_name_81(common->unkA0);
+        MBDMesSpeedLevelSet(common->unkA0);
         if ((ret == 2) || (ret == 9)) {
-            func_800F4584_name_81(icons);
-            func_800F4584_name_81(cursor);
+            MBDSprSetKill(icons);
+            MBDSprSetKill(cursor);
             icons = NULL;
             cursor = NULL;
         }
@@ -749,14 +772,14 @@ static s32 func_800F1784_name_81(s32 arg0) {
     switch (ret) {
         case 0:
         case 1:
-            if (D_801053E0_name_81 != NULL) {
-                HuWinStyledClose(D_801053E0_name_81->amount, 1);
-                func_800F0D1C_name_81(D_801053E0_name_81, 0x104);
-                func_800E4E64_name_81(D_801053E0_name_81);
-                D_801053E0_name_81 = NULL;
+            if (mbdGuideData != NULL) {
+                HuWinStyledClose(mbdGuideData->amount, 1);
+                sMBDPauseGuideMove(mbdGuideData, 0x104);
+                MBDGuideKill(mbdGuideData);
+                mbdGuideData = NULL;
                 if (icons != NULL) {
-                    func_800F4584_name_81(icons);
-                    func_800F4584_name_81(cursor);
+                    MBDSprSetKill(icons);
+                    MBDSprSetKill(cursor);
                 }
                 sleepFlag = 1;
             }
@@ -766,7 +789,7 @@ static s32 func_800F1784_name_81(s32 arg0) {
     }
 
     if (mesProc != NULL) {
-        func_800F13C0_name_81(mesProc);
+        sMBDPauseMesKill(mesProc);
     }
     if (sleepFlag != 0) {
         HuPrcSleep(5);
@@ -774,33 +797,35 @@ static s32 func_800F1784_name_81(s32 arg0) {
     return ret;
 }
 
-s32 func_800F2090_name_81(s32 arg0) {
+// Ask whether to quit.
+s32 MBDPauseQuitWinExec(s32 arg0) {
     Process *temp_s3;
     s16 temp_v0;
     s16 temp;
 
-    temp_v0 = func_800F140C_name_81(func_800F0700_name_81(0x511E), 0x36);
+    temp_v0 = MBDPauseQuitMesCreate(MBDPauseMesNumGet(0x511E), 0x36);
     HuWinPriSet(temp_v0, 5);
     HuWinBGTPLvlSet(temp_v0, 0xFF);
-    HuWinMesSet(temp_v0, func_800F0700_name_81(0x511E), -1, -1);
+    HuWinMesSet(temp_v0, MBDPauseMesNumGet(0x511E), -1, -1);
     HuWinMesSpeedSet(temp_v0, 0);
 
     while ((HuWinStatGet(temp_v0)) != 0) {
         HuPrcVSleep();
     }
 
-    temp_s3 = func_800F1340_name_81(&D_801012EC_name_81, 0, temp_v0);
+    temp_s3 = MBDPauseMesCreate(&mbdPauseMesConfirm, 0, temp_v0);
     HuWinPadMaskSet(temp_v0, 1 << arg0);
     temp = HuWinChoiceWait(temp_v0, 0, 0);
     if (temp == 1) {
-        D_801053E6_name_81 = 1;
+        mbdGuideShownF = 1;
     }
-    func_800F13C0_name_81(temp_s3);
+    sMBDPauseMesKill(temp_s3);
     HuWinKill(temp_v0);
     return 4;
 }
 
-s32 func_800F21CC_name_81(s16 arg0) {
+// 1 if a human player is on this controller port.
+s32 sMBDPausePadHumanCheck(s16 arg0) {
     GW_PLAYER *player;
     s32 i;
 
@@ -815,7 +840,8 @@ s32 func_800F21CC_name_81(s16 arg0) {
     return 0;
 }
 
-void func_800F2238_name_81(GW_PLAYER *arg0, s16 arg1) {
+// Swap the controllers of two players.
+void sMBDPausePadSwap(GW_PLAYER *arg0, s16 arg1) {
     GW_PLAYER *player;
     s32 i;
     u8 pad;
@@ -837,12 +863,13 @@ void func_800F2238_name_81(GW_PLAYER *arg0, s16 arg1) {
     }
 }
 
-s32 func_800F22E8_name_81(GW_PLAYER *arg0, s16 arg1) {
+// Get the next free controller number.
+s32 sMBDPausePadNextGet(GW_PLAYER *arg0, s16 arg1) {
     s32 count;
     s32 port;
     u32 i;
 
-    if (func_800F37B8_name_81(arg0->turn) != 0) {
+    if (MBDPlayerComCheck(arg0->turn) != 0) {
         count = 4;
         if (arg1 > 0) {
             port = 0;
@@ -850,7 +877,7 @@ s32 func_800F22E8_name_81(GW_PLAYER *arg0, s16 arg1) {
             port = 3;
         }
         for (; count != 0; count--) {
-            if ((func_800F21CC_name_81(port) == 0) &&
+            if ((sMBDPausePadHumanCheck(port) == 0) &&
                 (CheckControllerRead(port) != 0)) {
                 return port;
             }
@@ -868,7 +895,7 @@ s32 func_800F22E8_name_81(GW_PLAYER *arg0, s16 arg1) {
     }
 
     for (; i < 4; i += arg1) {
-        if ((func_800F21CC_name_81(i) == 0)) {
+        if ((sMBDPausePadHumanCheck(i) == 0)) {
             if (CheckControllerRead(i) != 0) {
                 return i;
             }
@@ -877,17 +904,20 @@ s32 func_800F22E8_name_81(GW_PLAYER *arg0, s16 arg1) {
     return 4;
 }
 
-void func_800F23FC_name_81(s16 arg0) {
-    D_801053F4_name_81 = arg0;
+// Start flashing a controller icon.
+void sMBDPausePadFlashSet(s16 arg0) {
+    mbdPauseArg = arg0;
 }
 
-void func_800F2408_name_81(UnkBoard4 *arg0, s16 i) {
-    HuSprPosSet(arg0->unk_0A, 0, D_80101348_name_81[i] - 50, D_8010134C_name_81[i] - 8);
-    HuSprPosSet(arg0->unk_0A, 1, D_80101348_name_81[i] + 50, D_8010134C_name_81[i] + 4);
-    HuSprPosSet(arg0->unk_0A, 2, D_80101348_name_81[i] - 50, D_8010134C_name_81[i] + 4);
+// Place the cursor arrows on the controller page.
+void sMBDPausePadCursorPosSet(UnkBoard4 *arg0, s16 i) {
+    HuSprPosSet(arg0->unk_0A, 0, mbdPauseCursorXTbl[i] - 50, mbdPauseCursorYTbl[i] - 8);
+    HuSprPosSet(arg0->unk_0A, 1, mbdPauseCursorXTbl[i] + 50, mbdPauseCursorYTbl[i] + 4);
+    HuSprPosSet(arg0->unk_0A, 2, mbdPauseCursorXTbl[i] - 50, mbdPauseCursorYTbl[i] + 4);
 }
 
-void func_800F24DC_name_81(void) {
+// Flash the controller icon.
+void sMBDPausePadFlashMain(void) {
     f32 var_f20;
     s32 var_v0;
     UnkBoard8 *temp_s1;
@@ -896,7 +926,7 @@ void func_800F24DC_name_81(void) {
     var_f20 = 0.0f;
     while (1) {
         HuPrcVSleep();
-        if (D_801053F4_name_81 != 0) {
+        if (mbdPauseArg != 0) {
             var_v0 = (s16)(sindf(var_f20) * 255.0f); // TODO: s16 cast
             if (var_v0 < 0) {
                 var_v0 = -var_v0;
@@ -917,7 +947,8 @@ void func_800F24DC_name_81(void) {
     }
 }
 
-static s32 func_800F2618_name_81(s32 arg0) {
+// Change which controller each player uses and whether it is a computer.
+static s32 MBDPausePadCfgExec(s32 arg0) {
     s16 sel;
     UnkBoard4 *panel;
     UnkBoard4 *chr;
@@ -935,22 +966,22 @@ static s32 func_800F2618_name_81(s32 arg0) {
     mess = 0;
     sel = 0;
     for (i = 0; i < 2; i++) {
-        if ((func_800F37B8_name_81(i) == 0) && (GwPlayer[i].pad == arg0)) {
+        if ((MBDPlayerComCheck(i) == 0) && (GwPlayer[i].pad == arg0)) {
             sel = i;
             break;
         }
     }
 
-    bg = func_800F4528_name_81(1, 0);
+    bg = MBDSprSetCreate(1, 0);
     data = DataRead(0x1300AA);
     bg->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
     HuSprResSet(bg->unk_0A, 0, bg->unk_0C[0], 0);
     HuSprPriSet(bg->unk_0A, 0, 8);
     HuSprAttrSet(bg->unk_0A, 0, 0x1000);
-    HuSprPosSet(bg->unk_0A, 0, 0xA0, (D_8010134C_name_81[0] + D_8010134C_name_81[1]) / 2);
+    HuSprPosSet(bg->unk_0A, 0, 0xA0, (mbdPauseCursorYTbl[0] + mbdPauseCursorYTbl[1]) / 2);
 
-    panel = func_800F4528_name_81(4, 0);
+    panel = MBDSprSetCreate(4, 0);
     for (i = 0; i < 2; i++) {
         if (i == 0) {
             data = DataRead(0x1300A7);
@@ -960,46 +991,46 @@ static s32 func_800F2618_name_81(s32 arg0) {
         HuSprResSet(panel->unk_0A, i + 2, panel->unk_0C[2], 0);
         HuSprPriSet(panel->unk_0A, i + 2, 8);
         HuSprAttrSet(panel->unk_0A, i + 2, 0x1000);
-        HuSprPosSet(panel->unk_0A, i + 2, D_80101348_name_81[i], D_8010134C_name_81[i]);
+        HuSprPosSet(panel->unk_0A, i + 2, mbdPauseCursorXTbl[i], mbdPauseCursorYTbl[i]);
     }
 
-    chr = func_800F4528_name_81(2, 0);
+    chr = MBDSprSetCreate(2, 0);
     for (i = 0; i < 2; i++) {
-        data = DataRead(D_801012F4_name_81[MBDGetPlayerStruct(i)->chr]);
+        data = DataRead(mbdPauseCharSprTbl[MBDGetPlayerStruct(i)->chr]);
         chr->unk_0C[i] = HuSprResRead(data);
         HuSprResSet(chr->unk_0A, i, chr->unk_0C[i], 0);
         HuSprPriSet(chr->unk_0A, i, 7);
         HuSprAttrSet(chr->unk_0A, i, 0x1000);
-        HuSprPosSet(chr->unk_0A, i, D_80101348_name_81[i] - 0x14, D_8010134C_name_81[i] + 4);
+        HuSprPosSet(chr->unk_0A, i, mbdPauseCursorXTbl[i] - 0x14, mbdPauseCursorYTbl[i] + 4);
         DataClose(data);
         if (i != 0) {
             HuSprAttrSet(chr->unk_0A, i, 1);
         }
     }
 
-    icon = func_800F4528_name_81(9, 0);
+    icon = MBDSprSetCreate(9, 0);
     for (i = 0; i < 9; i++) {
-        data = DataRead(D_80101314_name_81[i]);
+        data = DataRead(mbdPauseIconSprTbl[i]);
         icon->unk_0C[i] = HuSprResRead(data);
         DataClose(data);
     }
     for (i = 0; i < 2; i++) {
-        if (func_800F37B8_name_81(i) != 0) {
+        if (MBDPlayerComCheck(i) != 0) {
             HuSprResSet(icon->unk_0A, i,
-                               icon->unk_0C[D_80101340_name_81[GwPlayer[i].cpu_difficulty * 2 + 0]], 0);
+                               icon->unk_0C[mbdPauseComIconTbl[GwPlayer[i].cpu_difficulty * 2 + 0]], 0);
             HuSprResSet(icon->unk_0A, i + 2,
-                               icon->unk_0C[D_80101340_name_81[GwPlayer[i].cpu_difficulty * 2 + 1]], 0);
+                               icon->unk_0C[mbdPauseComIconTbl[GwPlayer[i].cpu_difficulty * 2 + 1]], 0);
             HuSprPosSet(icon->unk_0A, i,
-                               D_80101348_name_81[i] + 0x10,
-                               D_8010134C_name_81[i] - 6);
+                               mbdPauseCursorXTbl[i] + 0x10,
+                               mbdPauseCursorYTbl[i] - 6);
         } else {
             HuSprResSet(icon->unk_0A, i,
-                               icon->unk_0C[D_80101338_name_81[GwPlayer[i].pad * 2]], 0);
+                               icon->unk_0C[mbdPausePadIconTbl[GwPlayer[i].pad * 2]], 0);
             HuSprResSet(icon->unk_0A, i + 2,
-                               icon->unk_0C[D_80101338_name_81[GwPlayer[i].pad * 2]], 0);
+                               icon->unk_0C[mbdPausePadIconTbl[GwPlayer[i].pad * 2]], 0);
             HuSprPosSet(icon->unk_0A, i,
-                               D_80101348_name_81[i] + 0x10,
-                               D_8010134C_name_81[i] + 2);
+                               mbdPauseCursorXTbl[i] + 0x10,
+                               mbdPauseCursorYTbl[i] + 2);
             HuSprAttrSet(icon->unk_0A, i + 2, 0x8000);
         }
         HuSprPriSet(icon->unk_0A, i, 7);
@@ -1007,11 +1038,11 @@ static s32 func_800F2618_name_81(s32 arg0) {
         HuSprPriSet(icon->unk_0A, i + 2, 7);
         HuSprAttrSet(icon->unk_0A, i + 2, 0x01001000);
         HuSprPosSet(icon->unk_0A, i + 2,
-                           D_80101348_name_81[i] + 0x10,
-                           D_8010134C_name_81[i] + 0xA);
+                           mbdPauseCursorXTbl[i] + 0x10,
+                           mbdPauseCursorYTbl[i] + 0xA);
     }
 
-    cursor = func_800F4528_name_81(3, 0);
+    cursor = MBDSprSetCreate(3, 0);
     data = DataRead(0x13009C);
     cursor->unk_0C[0] = HuSprResRead(data);
     HuSprResSet(cursor->unk_0A, 0, cursor->unk_0C[0], 0);
@@ -1036,15 +1067,15 @@ static s32 func_800F2618_name_81(s32 arg0) {
     HuSprColorSet(cursor->unk_0A, 2, 0xFF, 0, 0);
     DataClose(data);
 
-    func_800F2408_name_81(cursor, sel);
-    func_800F23FC_name_81(0);
-    proc = omAddPrcObj(func_800F24DC_name_81, 0x1005, 0, 0);
+    sMBDPausePadCursorPosSet(cursor, sel);
+    sMBDPausePadFlashSet(0);
+    proc = omAddPrcObj(sMBDPausePadFlashMain, 0x1005, 0, 0);
     proc->user_data = cursor;
 
     do {
         if (mess != 0x5112) {
             mess = 0x5112;
-            func_800F0DF8_name_81(D_801053E0_name_81->amount, 0x5112);
+            MBDPauseDlgMesSet(mbdGuideData->amount, 0x5112);
         }
         HuPrcVSleep();
 
@@ -1059,77 +1090,77 @@ static s32 func_800F2618_name_81(s32 arg0) {
             dir = 3;
 
         if (dir != -1) {
-            sel += D_80101350_name_81[sel][dir];
-            func_800F2408_name_81(cursor, sel);
+            sel += mbdPauseCursorMoveTbl[sel][dir];
+            sMBDPausePadCursorPosSet(cursor, sel);
             HuAudFXPlay(1);
         } else if (D_800D5558_main[arg0] & 0x8000) {
             HuAudFXPlay(2);
             player = MBDGetPlayerStruct(sel);
-            func_800F23FC_name_81(1);
+            sMBDPausePadFlashSet(1);
             diff = player->cpu_difficulty;
-            i = (func_800F37B8_name_81(sel) != 0) ? 4 : -1;
+            i = (MBDPlayerComCheck(sel) != 0) ? 4 : -1;
 
             while (1) {
                 HuPrcVSleep();
                 if (mess != 0x5113) {
                     mess = 0x5113;
-                    func_800F0DF8_name_81(D_801053E0_name_81->amount, 0x5113);
+                    MBDPauseDlgMesSet(mbdGuideData->amount, 0x5113);
                 }
 
                 if (D_800C9520_main[arg0] & 0x200) {
                     if ((i != 4) || (diff == 0)) {
-                        i = func_800F22E8_name_81(player, -1);
+                        i = sMBDPausePadNextGet(player, -1);
                         if (i == 4) {
                             diff = _CheckFlag(0x2D) ? 3 : 2;
                         }
                     } else {
                         diff--;
                     }
-                    func_800F3B54_name_81(sel, diff);
+                    MBDPlayerComLevelSet(sel, diff);
                     HuAudFXPlay(1);
                 } else if (D_800C9520_main[arg0] & 0x100) {
                     if (_CheckFlag(0x2D) != 0) {
                         if ((i != 4) || (diff == 3)) {
-                            i = func_800F22E8_name_81(player, 1);
+                            i = sMBDPausePadNextGet(player, 1);
                             diff = -(i != 4) & diff;
                         } else {
                             diff++;
                         }
 
                     } else if ((i != 4) || (diff == 2)) {
-                        i = func_800F22E8_name_81(player, 1);
+                        i = sMBDPausePadNextGet(player, 1);
                         diff = -(i != 4) & diff;
                     } else {
                         diff++;
                     }
-                    func_800F3B54_name_81(sel, diff);
+                    MBDPlayerComLevelSet(sel, diff);
                     HuAudFXPlay(1);
                 }
 
                 if (i >= 0) {
-                    func_800F2238_name_81(player, i);
-                    if (func_800F37B8_name_81(sel) != 0) {
+                    sMBDPausePadSwap(player, i);
+                    if (MBDPlayerComCheck(sel) != 0) {
                         HuSprResSet(icon->unk_0A, sel,
-                                           icon->unk_0C[D_80101340_name_81[GwPlayer[sel].cpu_difficulty * 2 + 0]], 0);
+                                           icon->unk_0C[mbdPauseComIconTbl[GwPlayer[sel].cpu_difficulty * 2 + 0]], 0);
                         HuSprResSet(icon->unk_0A, sel + 2,
-                                           icon->unk_0C[D_80101340_name_81[GwPlayer[sel].cpu_difficulty * 2 + 1]], 0);
+                                           icon->unk_0C[mbdPauseComIconTbl[GwPlayer[sel].cpu_difficulty * 2 + 1]], 0);
                         HuSprPosSet(icon->unk_0A, sel,
-                                           D_80101348_name_81[sel] + 0x10,
-                                           D_8010134C_name_81[sel] - 6);
+                                           mbdPauseCursorXTbl[sel] + 0x10,
+                                           mbdPauseCursorYTbl[sel] - 6);
                         HuSprAttrReset(icon->unk_0A, sel + 2, 0x8000);
                     } else {
                         HuSprResSet(icon->unk_0A, sel,
-                                           icon->unk_0C[D_80101338_name_81[GwPlayer[sel].pad * 2]], 0);
+                                           icon->unk_0C[mbdPausePadIconTbl[GwPlayer[sel].pad * 2]], 0);
                         HuSprPosSet(icon->unk_0A, sel,
-                                           D_80101348_name_81[sel] + 0x10,
-                                           D_8010134C_name_81[sel] + 2);
+                                           mbdPauseCursorXTbl[sel] + 0x10,
+                                           mbdPauseCursorYTbl[sel] + 2);
                         HuSprAttrSet(icon->unk_0A, sel + 2, 0x8000);
                     }
                 }
 
                 if (D_800C9520_main[arg0] & 0x8000) {
                     HuAudFXPlay(2);
-                    func_800F3B54_name_81(sel, diff);
+                    MBDPlayerComLevelSet(sel, diff);
                     break;
                 }
                 if (D_800C9520_main[arg0] & 0x4000) {
@@ -1138,37 +1169,39 @@ static s32 func_800F2618_name_81(s32 arg0) {
                 }
             }
 
-            func_800F23FC_name_81(0);
+            sMBDPausePadFlashSet(0);
             HuPrcVSleep();
         }
     } while (!(D_800D5558_main[arg0] & 0x4000));
 
     HuAudFXPlay(4);
     omDelPrcObj(proc);
-    func_800F4584_name_81(cursor);
-    func_800F4584_name_81(icon);
-    func_800F4584_name_81(chr);
-    func_800F4584_name_81(panel);
-    func_800F4584_name_81(bg);
+    MBDSprSetKill(cursor);
+    MBDSprSetKill(icon);
+    MBDSprSetKill(chr);
+    MBDSprSetKill(panel);
+    MBDSprSetKill(bg);
     return 4;
 }
 
-s16 func_800F32CC_name_81(s16 arg0, s32 arg1) {
+// Run one page of the pause menu.
+s16 MBDPauseModeExec(s16 arg0, s32 arg1) {
     switch (arg0) {
         case 1:
-            return func_800F0C4C_name_81(arg1);
+            return MBDPauseMainScrExec(arg1);
         case 2:
-            return func_800F2618_name_81(arg1);
+            return MBDPausePadCfgExec(arg1);
         case 4:
-            return func_800F1784_name_81(arg1);
+            return MBDPauseOptionExec(arg1);
         case 9:
-            return func_800F2090_name_81(arg1);
+            return MBDPauseQuitWinExec(arg1);
         default:
             return 0;
     }
 }
 
-void func_800F336C_name_81(void) {
+// Run the pause menu.
+void MBDPauseMain(void) {
     UnkBoard8 *temp_s1;
     s16 var_s2;
     s16 temp_v0;
@@ -1177,15 +1210,15 @@ void func_800F336C_name_81(void) {
 
     temp_s3 = (s32)HuPrcCurrentGet()->user_data;
     var_s2 = 1;
-    temp_v0 = func_800F73AC_name_81();
+    temp_v0 = MBDStatusHideCheck();
 
     if (temp_v0 != 0) {
-        func_800F73C0_name_81();
+        MBDStatusHideAll();
     }
 
     HuPrcVSleep();
     HmfPauseF = 1;
-    temp_s1 = func_800F4528_name_81(1, 0);
+    temp_s1 = MBDSprSetCreate(1, 0);
     temp_v0_2 = DataRead(0x13025D);
     temp_s1->model[0] = HuSprResRead(temp_v0_2);
     HuSprResSet(temp_s1->spriteGroup, 0, temp_s1->model[0], 0U);
@@ -1198,23 +1231,24 @@ void func_800F336C_name_81(void) {
 
     do {
         HuPrcVSleep();
-        var_s2 = func_800F32CC_name_81(var_s2, temp_s3);
+        var_s2 = MBDPauseModeExec(var_s2, temp_s3);
     } while (var_s2 != 0);
 
-    if (D_801053E6_name_81 == 0) {
+    if (mbdGuideShownF == 0) {
         HmfPauseF = 0;
     }
 
-    func_800F4584_name_81(temp_s1);
+    MBDSprSetKill(temp_s1);
 
     if (temp_v0 != 0) {
-        func_800F740C_name_81();
+        MBDStatusShowAll();
     }
 
     omDelPrcObj(NULL);
 }
 
-void func_800F3500_name_81(s32 arg0) {
+// Open the pause menu.
+void MBDPauseCreate(s32 arg0) {
     Process *temp_s1_2;
     Process *temp_v0;
     s16 var_a0;
@@ -1223,7 +1257,7 @@ void func_800F3500_name_81(s32 arg0) {
     s32 var_v0;
     s32 i;
 
-    func_800E9190_name_81();
+    MBDMasuSprDispOff();
     D_800CB99C_main = 1;
     omAllPause();
     temp_s2 = _CheckFlag(0x20) != 0;
@@ -1241,11 +1275,11 @@ void func_800F3500_name_81(s32 arg0) {
 
     Hu3DModelLayerSet(D_800D10F2_main, 2);
     Hu3DModelCameraSet(D_800D10F2_main, 1);
-    D_801053E0_name_81 = 0;
-    D_801053E4_name_81 = 0;
-    D_801053E6_name_81 = 0;
+    mbdGuideData = 0;
+    mbdGuideFlag = 0;
+    mbdGuideShownF = 0;
     temp_s1_2 = HuPrcCurrentGet();
-    temp_v0 = omAddPrcObj(func_800F336C_name_81, 0xEFFFU, 0x1000, 0);
+    temp_v0 = omAddPrcObj(MBDPauseMain, 0xEFFFU, 0x1000, 0);
     temp_v0->user_data = (void *)arg0;
     omPrcSetStatBit(temp_v0, 0x80);
     HuPrcChildLink(temp_s1_2, temp_v0);
@@ -1256,9 +1290,9 @@ void func_800F3500_name_81(s32 arg0) {
         HuSndMusVolSet(D_800C9930_main, 0x7F);
     }
     if (((_CheckFlag(0x20) != 0) && (temp_s2 == 0)) || ((_CheckFlag(0x20) == 0) && (temp_s2 != 0))) {
-        func_800DF154_name_81();
+        MBDMgCallHisInit();
     }
-    if (D_801053E6_name_81 != 0) {
+    if (mbdGuideShownF != 0) {
         D_800A176D_main = 0;
         HuAudSeqFadeOut(0x5A);
         if (D_800C9930_main != -1) {
@@ -1268,8 +1302,8 @@ void func_800F3500_name_81(s32 arg0) {
         }
         WipeCreateOut(0, 0x10);
         HuPrcSleep(0x11);
-        func_800FC4E4_name_81();
-        func_800FC108_name_81();
+        MBDExit();
+        MBDOvlCallClose();
         if (GwSystem.playMode & 4) {
             omOvlReturnEx(3);
         } else {
@@ -1281,13 +1315,15 @@ void func_800F3500_name_81(s32 arg0) {
     }
     omAllResume();
     D_800CB99C_main = 0;
-    func_800E9180_name_81();
+    MBDMasuSprDispOn();
 }
 
+// Get the number of the player whose turn it is.
 s16 MBDGetCurrentPlayerIndex(void) {
     return GwSystem.current_player_index;
 }
 
+// Get a player's data; -1 means the current player.
 GW_PLAYER *MBDGetPlayerStruct(s32 player) {
     if (player < 0) {
         player = MBDGetCurrentPlayerIndex();
@@ -1295,15 +1331,18 @@ GW_PLAYER *MBDGetPlayerStruct(s32 player) {
     return &GwPlayer[player];
 }
 
-s32 func_800F379C_name_81(s16 arg0) {
+// Return 1 if it is this player's turn.
+s32 MBDPlayerCurrentCheck(s16 arg0) {
     return arg0 == GwSystem.current_player_index;
 }
 
-s32 func_800F37B8_name_81(s16 playerIndex) {
+// Nonzero if the player is computer controlled.
+s32 MBDPlayerComCheck(s16 playerIndex) {
     return MBDGetPlayerStruct((s32)playerIndex)->stat & 1;
 }
 
-void func_800F37E0_name_81(s32 playerNo, s32 amount) {
+// Change coins, kept within 0..999, and record the most ever held.
+void MBDPlayerCoinAdd(s32 playerNo, s32 amount) {
     GW_PLAYER *player;
 
     player = MBDGetPlayerStruct(playerNo);
@@ -1319,11 +1358,13 @@ void func_800F37E0_name_81(s32 playerNo, s32 amount) {
     }
 }
 
-s32 func_800F3850_name_81(s32 arg0, s32 arg1) {
+// Return 1 if the player has at least this many coins.
+s32 MBDPlayerCoinEnoughCheck(s32 arg0, s32 arg1) {
     return (MBDGetPlayerStruct(arg0)->coin < arg1) ^ 1;
 }
 
-void func_800F3880_name_81(s32 arg0, s16 arg1, s32 arg2) {
+// Set the motion only if this is the current player.
+void MBDPlayerMotionSetCur(s32 arg0, s16 arg1, s32 arg2) {
     GW_PLAYER *temp_s0;
 
     temp_s0 = MBDGetPlayerStruct(arg0);
@@ -1332,19 +1373,21 @@ void func_800F3880_name_81(s32 arg0, s16 arg1, s32 arg2) {
     }
 }
 
-void func_800F38DC_name_81(s32 playerNo, s32 motion, s32 arg2) {
+// Set the motion of the current player and partners.
+void MBDPlayerMotionSet(s32 playerNo, s32 motion, s32 arg2) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
     if (player == MBDGetPlayerStruct(-1)) {
         MBDMotionSet(player->player_obj, motion, arg2);
         if ((s16)motion < 4) {
-            func_800F89D0_name_81(playerNo, 0, motion, arg2);
-            func_800F89D0_name_81(playerNo, 1, motion, arg2);
+            MBDPartnerMotionSet(playerNo, 0, motion, arg2);
+            MBDPartnerMotionSet(playerNo, 1, motion, arg2);
         }
     }
 }
 
-void func_800F397C_name_81(s32 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
+// Blend to a motion only if this is the current player.
+void MBDPlayerMotionShiftCur(s32 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
     GW_PLAYER *temp_s0;
 
     temp_s0 = MBDGetPlayerStruct(arg0);
@@ -1353,31 +1396,36 @@ void func_800F397C_name_81(s32 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
     }
 }
 
-void func_800F3A04_name_81(s32 playerNo, s16 motion, s16 arg2, s16 arg3, u16 arg4) {
+// Blend the current player and partners to a motion.
+void MBDPlayerMotionShiftAll(s32 playerNo, s16 motion, s16 arg2, s16 arg3, u16 arg4) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
     if (player == MBDGetPlayerStruct(-1)) {
         MBDMotionShiftSet(player->player_obj, motion, arg2, arg3, arg4);
         if (motion < 4) {
-            func_800F8AEC_name_81(playerNo, 0, motion, arg2, arg3, arg4);
-            func_800F8AEC_name_81(playerNo, 1, motion, arg2, arg3, arg4);
+            MBDPartnerMotionShiftSet(playerNo, 0, motion, arg2, arg3, arg4);
+            MBDPartnerMotionShiftSet(playerNo, 1, motion, arg2, arg3, arg4);
         }
     }
 }
 
-void func_800F3AF4_name_81(s32 playerIndex, f32 arg1) {
+// Set the motion speed of a player and partners.
+void MBDPlayerMotionSpeedSet(s32 playerIndex, f32 arg1) {
     Hu3DMotionSpeedSet(MBDGetPlayerStruct(playerIndex)->player_obj->omObj1->model[0], arg1);
-    func_800F8CD8_name_81(playerIndex, arg1);
+    MBDPartnerMotionSpeedSet(playerIndex, arg1);
 }
 
-void func_800F3B54_name_81(s32 player, u8 difficulty) {
-    MBDGetPlayerStruct(player)->cpu_difficulty = D_80101370_name_81[difficulty];
+// Set a computer player's difficulty.
+void MBDPlayerComLevelSet(s32 player, u8 difficulty) {
+    MBDGetPlayerStruct(player)->cpu_difficulty = mbdPauseComLevelTbl[difficulty];
 }
 
-void func_800F3B8C_name_81(void) {
+// Does nothing.
+void MBDStub3(void) {
 }
 
-void func_800F3B94_name_81(s32 player, Vec *pos) {
+// Set the size of a player and partners.
+void MBDPlayerScaleSet(s32 player, Vec *pos) {
     GW_PLAYER *playerData = MBDGetPlayerStruct(player);
 
     HuVecCopy3F(&playerData->player_obj->scale, pos);
@@ -1389,7 +1437,8 @@ void func_800F3B94_name_81(s32 player, Vec *pos) {
     }
 }
 
-void func_800F3C28_name_81(void) {
+// Hold the player model at normal size unless flag 0x04 is set.
+void sMBDPlayerScaleProc(void) {
     GW_PLAYER *player = HuPrcCurrentGet()->user_data;
 
     while (1) {
@@ -1401,7 +1450,10 @@ void func_800F3C28_name_81(void) {
     }
 }
 
-void func_800F3C98_name_81(s16 playerNo, u32 *arg1, s32 arg2) {
+// create player sprite
+// Make a player's board model and its helper process. arg1 is the motion list,
+// arg2 picks which of the two model tables to use.
+void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
     Process *proc;
     u8 chr;
@@ -1411,52 +1463,59 @@ void func_800F3C98_name_81(s16 playerNo, u32 *arg1, s32 arg2) {
 
     switch (arg2) {
         case 0:
-            player->player_obj = func_800D8010_name_81(D_801014B4_name_81[chr], arg1);
+            player->player_obj = MBDModelCreate(mbdPlayerModelTbl[chr], arg1);
             break;
         case 1:
         case 2:
-            player->player_obj = func_800D8010_name_81(D_801014BC_name_81[chr], arg1);
+            player->player_obj = MBDModelCreate(mbdPlayerModelNoMotTbl[chr], arg1);
             break;
     }
 
-    proc = omAddPrcObj(func_800F3C28_name_81, 0x5000, 0, 0);
+    proc = omAddPrcObj(sMBDPlayerScaleProc, 0x5000, 0, 0);
     player->unk_20 = proc;
     proc->user_data = player;
 }
 
-void func_800F3D50_name_81(s16 arg0, s32 arg1) {
-    func_800F3C98_name_81((s32)arg0, arg1, 0);
+// Create a player's model with motions.
+void MBDPlayerModelMotCreate(s16 arg0, s32 arg1) {
+    MBDPlayerModelCreate((s32)arg0, arg1, 0);
 }
 
-void func_800F3D74_name_81(s16 playerNo) {
+// Make the model with the character's usual motion list.
+void MBDPlayerModelDefaultCreate(s16 playerNo) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
-    func_800F3C98_name_81(playerNo, D_80101494_name_81[player->chr], 0);
+    MBDPlayerModelCreate(playerNo, mbdPlayerMotionTbl[player->chr], 0);
 }
 
-void func_800F3DC0_name_81(s16 arg0) {
+// Create a player's model without motions.
+void MBDPlayerModelNoMotCreate(s16 arg0) {
     MBDGetPlayerStruct((s32)arg0);
-    func_800F3C98_name_81(arg0, 0, 0);
+    MBDPlayerModelCreate(arg0, 0, 0);
 }
 
-void func_800F3DFC_name_81(s32 arg0) {
+// Make a player's model and partners again.
+void MBDPlayerModelRebuild(s32 arg0) {
     s16 playerNo = arg0;
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
-    func_800F3C98_name_81(playerNo, D_80101494_name_81[player->chr], 0);
-    func_800F8108_name_81(playerNo);
-    func_800ED214_name_81(playerNo);
+    MBDPlayerModelCreate(playerNo, mbdPlayerMotionTbl[player->chr], 0);
+    MBDPartnerModelInit(playerNo);
+    MBDPartnerPosSet(playerNo);
 }
 
-u8 func_800F3E58_name_81(s16 player) {
-    return D_801014BC_name_81[MBDGetPlayerStruct(player)->chr];
+// Get the model number of a player.
+u8 MBDPlayerModelIdGet(s16 player) {
+    return mbdPlayerModelNoMotTbl[MBDGetPlayerStruct(player)->chr];
 }
 
-void func_800F3E88_name_81(s16 player, u8 arg1) {
-    func_800D898C_name_81(MBDGetPlayerStruct(player)->player_obj, arg1);
+// Change a player's model.
+void MBDPlayerModelChange(s16 player, u8 arg1) {
+    MBDModelChange(MBDGetPlayerStruct(player)->player_obj, arg1);
 }
 
-void func_800F3EC0_name_81(s16 arg0) {
+// Remove a player's model.
+void MBDPlayerModelKill(s16 arg0) {
     GW_PLAYER *temp_v0;
     void *temp_a0;
 
@@ -1471,12 +1530,15 @@ void func_800F3EC0_name_81(s16 arg0) {
     }
 }
 
-void func_800F3F18_name_81(s16 arg0) {
-    func_800F3EC0_name_81(arg0);
-    func_800F82EC_name_81((s32)arg0);
+// Remove a player's model and partner models.
+void MBDPlayerPartnerModelKill(s16 arg0) {
+    MBDPlayerModelKill(arg0);
+    MBDPartnerModelKill((s32)arg0);
 }
 
-void func_800F3F4C_name_81(void) {
+// Clear the player model pointers and fill in each character's motion list
+// from the first list.
+void MBDPlayerModelInit(void) {
     s32 i, j;
 
     for (j = 0; j < 3; j++) {
@@ -1486,17 +1548,18 @@ void func_800F3F4C_name_81(void) {
     Duel_ClearPartnerObjects();
 
     for (i = 1; i < 8; i++) {
-        for (j = 0; j < D_80101374_name_81[0]; j++) {
-            D_80101494_name_81[i][j + 1] = HuCharDataIdGet(i, D_80101374_name_81[j + 1]);
+        for (j = 0; j < mbdPlayerMotionFileTbl[0]; j++) {
+            mbdPlayerMotionTbl[i][j + 1] = HuCharDataIdGet(i, mbdPlayerMotionFileTbl[j + 1]);
         }
     }
 }
 
-void func_800F4030_name_81(void) {
+// Remove all player models.
+void MBDPlayerModelKillAll(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        func_800F3EC0_name_81(i);
+        MBDPlayerModelKill(i);
     }
-    func_800F7FDC_name_81();
+    MBDPartnerModelKillAll();
 }

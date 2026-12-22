@@ -1854,7 +1854,7 @@ void espKill(u16);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 ;
 void Hu3DModelRotSet(s16, f32, f32, f32);                    /* extern */
-void func_800E4F50_name_81(Addr *);                          /* extern */
+void MBDBackArchiveInit(Addr *);                          /* extern */
 void MBDBackCreate(s32, s32);                                /* extern */
 void func_80106C78_mstory4(void);                            /* extern */
 void func_80106CA8_mstory4(void);                            /* extern */
@@ -1906,7 +1906,7 @@ void func_8010FC98_mstory4(void) {
     D_80111ADC_mstory4.z = 450.0f;
     D_80111AC4_mstory4 = 1;
     k = 0;
-    func_800E4F50_name_81(&D_128CC60);
+    MBDBackArchiveInit(&D_128CC60);
     MBDBackCreate(0x20, 0);
     func_8010EF28_mstory4(7);
     for (i = 0; i < 6; i++) {

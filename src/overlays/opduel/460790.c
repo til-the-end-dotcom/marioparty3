@@ -33,21 +33,21 @@ void func_80106CB4_opduel(omObjData *obj);
 void HuParticleFlagSet(s16, s32, s32);
 OpDuelPart *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
-void func_800EB164_name_81(s16 arg0, s32 arg1);
-void func_800EB4DC_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
-void func_800EB5E8_name_81(void);
+void MBDDlgWinExecQuiet(s16 arg0, s32 arg1);
+void MBDDlgWinInsertCreateQuiet(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6);
+void MBDDlgWinPromptWaitQuiet(void);
 void MBDVecDirGet(Vec *, Vec *, Vec *);
-void func_800EB7BC_name_81(Vec *out);
-Process *func_800EBC60_name_81(Vec *, Vec *, Vec *, s32);
-Process *func_800EBF2C_name_81(Vec *, Vec *, Vec *, s32);
-s32 func_800EFE8C_name_81(Object *, Vec *, f32);
-void func_800F6550_name_81(s32, s16, s16);
-void func_800F7228_name_81(s32, s32, s32);
-void func_800F7458_name_81(s32, f32, f32);
-void func_800F76F8_name_81(s32, s32, s16, s32);
-void func_800F79DC_name_81(s32);
-void func_800F79E8_name_81(s32);
-void func_800F8418_name_81(s32, s32, s32);
+void MBDVecForwardSet(Vec *out);
+Process *MBDVecTurnCreate(Vec *, Vec *, Vec *, s32);
+Process *MBDPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
+s32 MBDObjMoveStepKeep(Object *, Vec *, f32);
+void MBDStatusPosSet(s32, s16, s16);
+void MBDCoinTakeCreateSound(s32, s32, s32);
+void MBDStatusScaleSet(s32, f32, f32);
+void MBDStatusPartnerPosSet(s32, s32, s16, s32);
+void MBDStatusFlagSet(s32);
+void MBDStatusBounceIn(s32);
+void MBDPartnerSet(s32, s32, s32);
 
 extern Process *D_80109204_opduel;
 extern s32 D_80109200_opduel;
@@ -102,8 +102,8 @@ void func_801059A0_opduel(void) {
     HmfLightColorSet(2, 0xC8, 0xC8, 0xC8);
     func_80109158_opduel();
     func_801090F8_opduel();
-    func_800D87DC_name_81(700.0f);
-    func_800D85A8_name_81(1.6f);
+    MBDModelShadowScaleBaseSet(700.0f);
+    MBDModelScaleBaseSet(1.6f);
     HuWinInit();
     omAddPrcObj(func_80108FDC_opduel, 0x300, 0x2000, 0);
     omAddObj(0x1000, 0, 0, -1, func_801090AC_opduel);
@@ -171,9 +171,9 @@ s32 func_80105CBC_opduel(s16 model, f32 x, f32 y, f32 z) {
     work->center.z = z;
     for (i = 0; i < hmf->unk1A; i++, particle++) {
         if (particle->riseAngle >= 180.0f) {
-            particle->angle = func_800EFE20_name_81(360.0f);
+            particle->angle = MBDRand(360.0f);
             particle->radius = work->maxRadius / 10.0f;
-            a = func_800EFE20_name_81(150.0f);
+            a = MBDRand(150.0f);
             a -= 75.0f;
             if (a < 0.0f) {
                 a += 360.0f;
@@ -264,11 +264,11 @@ void func_80106070_opduel(omObjData *obj) {
             D_80109218_opduel = NULL;
         }
         if (D_8010921C_opduel != NULL) {
-            func_800F4584_name_81(D_8010921C_opduel);
+            MBDSprSetKill(D_8010921C_opduel);
             D_8010921C_opduel = NULL;
         }
         if (D_80109220_opduel != NULL) {
-            func_800F4584_name_81(D_80109220_opduel);
+            MBDSprSetKill(D_80109220_opduel);
             D_80109220_opduel = NULL;
         }
         for (i = 0; i < 2; i++) {
@@ -323,7 +323,7 @@ void func_80106350_opduel(void) {
     f32 angle;
 
     HuPrcSleep(10);
-    D_8010921C_opduel = func_800F4528_name_81(1, 0);
+    D_8010921C_opduel = MBDSprSetCreate(1, 0);
     data = DataRead(logos.v[D_80109570_opduel]);
     D_8010921C_opduel->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
@@ -343,7 +343,7 @@ void func_80106350_opduel(void) {
     }
     HuPrcSleep(20);
     HuSprScaleSet(D_8010921C_opduel->unk_0A, 0, 1.0f, 1.0f);
-    D_80109220_opduel = func_800F4528_name_81(1, 0);
+    D_80109220_opduel = MBDSprSetCreate(1, 0);
     data = DataRead(names.v[D_80109570_opduel]);
     D_80109220_opduel->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
@@ -352,8 +352,8 @@ void func_80106350_opduel(void) {
     HuSprAttrSet(D_80109220_opduel->unk_0A, 0, 0);
     HuSprPosSet(D_80109220_opduel->unk_0A, 0, 160, 130);
     HuPrcSleep(75);
-    func_800F4584_name_81(D_80109220_opduel);
-    func_800F4584_name_81(D_8010921C_opduel);
+    MBDSprSetKill(D_80109220_opduel);
+    MBDSprSetKill(D_8010921C_opduel);
     D_80109220_opduel = NULL;
     D_8010921C_opduel = NULL;
 }
@@ -361,7 +361,7 @@ void func_80106350_opduel(void) {
 extern Vec D_8010925C_opduel[2];
 extern Vec D_8010922C_opduel;
 extern omObjData *D_80109224_opduel;
-void func_800F3C98_name_81(s16 playerNo, u32 *arg1, s32 arg2);
+void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
 void func_801061C4_opduel(omObjData *obj);
 void func_80106294_opduel(omObjData *obj);
 void func_80106350_opduel(void);
@@ -373,7 +373,7 @@ void func_801066B8_opduel(void) {
 
     for (i = 0; i < 2; i++) {
         D_80109574_opduel[i] = MBDGetPlayerStruct(i);
-        func_800F3C98_name_81(i, D_8010940C_opduel[GwPlayer[i].chr], 2);
+        MBDPlayerModelCreate(i, D_8010940C_opduel[GwPlayer[i].chr], 2);
         HuVecCopy3F(&D_80109574_opduel[i]->player_obj->coords, &D_8010925C_opduel[i]);
         MBDModelTempAllocFree(D_80109574_opduel[i]->player_obj);
         D_80109574_opduel[i]->stat |= 4;
@@ -482,8 +482,8 @@ void func_80106D18_opduel(void) {
     backs = D_801094C0_opduel;
     MBDBackKill();
     MBDBackLoad(backs.v[GwSystem.current_board_index]);
-    func_800E8180_name_81(1000.0f, 10000.0f);
-    D_80109208_opduel = func_800D8010_name_81(0x3B, &D_80109484_opduel);
+    MBDCameraRangeSet(1000.0f, 10000.0f);
+    D_80109208_opduel = MBDModelCreate(0x3B, &D_80109484_opduel);
     HuAuraCreateDefault(D_80109208_opduel->omObj1->model[0]);
     HuVecCopy3F(&D_80109208_opduel->coords, &D_80109250_opduel);
     D_80109208_opduel->velocity.x = 900.0f;
@@ -505,7 +505,7 @@ void func_80106D18_opduel(void) {
         for (i = 0; i < 2; i++) {
             func_80105CBC_opduel(swirl[i], D_80109574_opduel[i]->player_obj->coords.x, D_80109574_opduel[i]->player_obj->coords.y + 50.0f, D_80109574_opduel[i]->player_obj->coords.z);
             if (j == 0) {
-                func_800FFAE0_name_81(i, 1);
+                MBDPlayerVibrate(i, 1);
             }
         }
         HuPrcVSleep();
@@ -539,14 +539,14 @@ void func_80106D18_opduel(void) {
         if (j == 40) {
             for (i = 0; i < 2; i++) {
                 MBDVecDirGet(&D_80109574_opduel[i]->player_obj->coords, &D_8010928C_opduel[i], &D_80109574_opduel[i]->player_obj->rot);
-                func_800EBF2C_name_81(&D_80109574_opduel[i]->player_obj->coords, &D_8010928C_opduel[i], &D_80109574_opduel[i]->player_obj->coords, 20);
+                MBDPlayerPosMoveCreate(&D_80109574_opduel[i]->player_obj->coords, &D_8010928C_opduel[i], &D_80109574_opduel[i]->player_obj->coords, 20);
                 MBDMotionSet(D_80109574_opduel[i]->player_obj, 2, 2);
             }
         }
         if (j == 60) {
             for (i = 0; i < 2; i++) {
                 MBDVecDirGet(&D_80109574_opduel[i]->player_obj->coords, &D_80109250_opduel, &rot[i]);
-                func_800EBC60_name_81(&D_80109574_opduel[i]->player_obj->rot, &rot[i], &D_80109574_opduel[i]->player_obj->rot, 10);
+                MBDVecTurnCreate(&D_80109574_opduel[i]->player_obj->rot, &rot[i], &D_80109574_opduel[i]->player_obj->rot, 10);
                 MBDMotionShiftSet(D_80109574_opduel[i]->player_obj, -1, 0, 5, 2);
             }
         }
@@ -555,7 +555,7 @@ void func_80106D18_opduel(void) {
     omAddObj(0x1000, 0, 0, -1, func_80106CB4_opduel)->trans.y = D_80109208_opduel->velocity.x;
     HuParticleFlagSet(D_80109214_opduel, 1, 0);
     for (i = 0; i < 2; i++) {
-        HuPrcChildLink(HuPrcCurrentGet(), func_800EBF2C_name_81(&D_80109574_opduel[i]->player_obj->coords, &D_801092A4_opduel[i], &D_80109574_opduel[i]->player_obj->coords, 20));
+        HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&D_80109574_opduel[i]->player_obj->coords, &D_801092A4_opduel[i], &D_80109574_opduel[i]->player_obj->coords, 20));
         MBDMotionSet(D_80109574_opduel[i]->player_obj, 2, 2);
     }
     HuPrcChildWait();
@@ -566,11 +566,11 @@ void func_80106D18_opduel(void) {
     HuAudFXPlay(0x159);
     names = D_801094D8_opduel;
     MBDMotionSet(D_80109208_opduel, 0, 2);
-    func_800EB4DC_name_81(-1, 0x2700, names.v[D_80109570_opduel], 0, 0, 0, 0);
-    func_800EB5E8_name_81();
-    func_800EB5E8_name_81();
-    func_800EB278_name_81();
-    func_800EB29C_name_81();
+    MBDDlgWinInsertCreateQuiet(-1, 0x2700, names.v[D_80109570_opduel], 0, 0, 0, 0);
+    MBDDlgWinPromptWaitQuiet();
+    MBDDlgWinPromptWaitQuiet();
+    MBDDlgWinClose();
+    MBDDlgWinKill();
     MBDMotionSet(D_80109208_opduel, -1, 2);
     HuParticleFlagSet(D_80109214_opduel, 0, 1);
     for (ang = 0.0f; ang <= 360.0f; ang += 20.0f) {
@@ -579,15 +579,15 @@ void func_80106D18_opduel(void) {
         HuPrcVSleep();
     }
     HuParticleFlagSet(D_80109214_opduel, 1, 0);
-    func_800EB7BC_name_81(&rot[0]);
-    func_800EBC60_name_81(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 10);
+    MBDVecForwardSet(&rot[0]);
+    MBDVecTurnCreate(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 10);
     MBDMotionSet(D_80109208_opduel, 0, 2);
-    func_800EB4DC_name_81(-1, 0x2707, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
-    func_800EB278_name_81();
-    func_800EB29C_name_81();
+    MBDDlgWinInsertCreateQuiet(-1, 0x2707, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
+    MBDDlgWinClose();
+    MBDDlgWinKill();
     MBDMotionSet(D_80109208_opduel, -1, 2);
     MBDVecDirGet(&D_80109574_opduel[0]->player_obj->coords, &D_80109208_opduel->coords, &rot[0]);
-    func_800EBC60_name_81(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 10);
+    MBDVecTurnCreate(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 10);
     HuPrcSleep(10);
     HuParticleFlagSet(D_80109214_opduel, 0, 1);
     for (ang = 0.0f; ang <= 180.0f; ang += 20.0f) {
@@ -596,15 +596,15 @@ void func_80106D18_opduel(void) {
         HuPrcVSleep();
     }
     HuParticleFlagSet(D_80109214_opduel, 1, 0);
-    func_800EB7BC_name_81(&rot[1]);
-    func_800EBC60_name_81(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 10);
+    MBDVecForwardSet(&rot[1]);
+    MBDVecTurnCreate(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 10);
     MBDMotionSet(D_80109208_opduel, 0, 2);
-    func_800EB4DC_name_81(-1, 0x2708, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
-    func_800EB278_name_81();
-    func_800EB29C_name_81();
+    MBDDlgWinInsertCreateQuiet(-1, 0x2708, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+    MBDDlgWinClose();
+    MBDDlgWinKill();
     MBDMotionSet(D_80109208_opduel, -1, 2);
     MBDVecDirGet(&D_80109574_opduel[1]->player_obj->coords, &D_80109208_opduel->coords, &rot[1]);
-    func_800EBC60_name_81(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 10);
+    MBDVecTurnCreate(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 10);
     HuPrcSleep(10);
     HuParticleFlagSet(D_80109214_opduel, 0, 1);
     for (; ang <= 360.0f; ang += 30.0f) {
@@ -617,9 +617,9 @@ void func_80106D18_opduel(void) {
     D_80109208_opduel->rot.z = cosdf(0.0f);
     HuParticleFlagSet(D_80109214_opduel, 1, 0);
     MBDMotionSet(D_80109208_opduel, 0, 2);
-    func_800EB164_name_81(-1, 0x2709);
+    MBDDlgWinExecQuiet(-1, 0x2709);
     MBDMotionSet(D_80109208_opduel, -1, 2);
-    first = func_800EFE20_name_81(2.0f);
+    first = MBDRand(2.0f);
 spin:
     HuAudFXPlay(0x2DE);
     HuParticleFlagSet(D_80109214_opduel, 0, 1);
@@ -641,7 +641,7 @@ spin:
         D_80109208_opduel->rot.z = cosdf(ang);
         HuPrcVSleep();
     }
-    switch (func_800EFE20_name_81(20.0f)) {
+    switch (MBDRand(20.0f)) {
         case 0:
             if (again == 0) {
                 again = 1;
@@ -666,7 +666,7 @@ spin:
                 HuParticleFlagSet(D_80109214_opduel, 1, 0);
                 HuPrcSleep(30);
                 MBDMotionSet(D_80109208_opduel, 0, 2);
-                func_800EB164_name_81(-1, 0x270A);
+                MBDDlgWinExecQuiet(-1, 0x270A);
                 MBDMotionSet(D_80109208_opduel, -1, 2);
                 goto spin;
             }
@@ -768,87 +768,87 @@ spin:
             break;
     }
     HuParticleFlagSet(D_80109214_opduel, 1, 0);
-    func_800FFAE0_name_81(first, 2);
+    MBDPlayerVibrate(first, 2);
     HuPrcSleep(20);
     MBDMotionSet(D_80109208_opduel, 0, 2);
-    func_800EB164_name_81(-1, 0x270B);
+    MBDDlgWinExecQuiet(-1, 0x270B);
     MBDMotionSet(D_80109208_opduel, -1, 2);
     if (first == 0) {
         MBDMotionSet(D_80109208_opduel, 0, 2);
-        func_800EB4DC_name_81(-1, 0x270C, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
-        func_800EB278_name_81();
-        func_800EB29C_name_81();
+        MBDDlgWinInsertCreateQuiet(-1, 0x270C, D_80101200_shared_board[GwPlayer[0].chr], 0, 0, 0, 0);
+        MBDDlgWinClose();
+        MBDDlgWinKill();
         MBDMotionSet(D_80109208_opduel, -1, 2);
     } else {
         MBDMotionSet(D_80109208_opduel, 0, 2);
-        func_800EB4DC_name_81(-1, 0x270C, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
-        func_800EB278_name_81();
-        func_800EB29C_name_81();
+        MBDDlgWinInsertCreateQuiet(-1, 0x270C, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+        MBDDlgWinClose();
+        MBDDlgWinKill();
         MBDMotionSet(D_80109208_opduel, -1, 2);
         MBDVecDirGet(&D_80109574_opduel[0]->player_obj->coords, &D_80109574_opduel[1]->player_obj->coords, &D_80109574_opduel[0]->player_obj->rot);
         MBDVecDirGet(&D_80109574_opduel[1]->player_obj->coords, &D_80109574_opduel[0]->player_obj->coords, &D_80109574_opduel[1]->player_obj->rot);
         MBDMotionSet(D_80109574_opduel[0]->player_obj, 2, 2);
         MBDMotionSet(D_80109574_opduel[1]->player_obj, 2, 2);
         while (TRUE) {
-            first = func_800EFE8C_name_81(D_80109574_opduel[0]->player_obj, &D_801092BC_opduel[0], 10.0f);
-            if (func_800EFE8C_name_81(D_80109574_opduel[1]->player_obj, &D_801092BC_opduel[1], 10.0f) != 0 && first != 0) {
+            first = MBDObjMoveStepKeep(D_80109574_opduel[0]->player_obj, &D_801092BC_opduel[0], 10.0f);
+            if (MBDObjMoveStepKeep(D_80109574_opduel[1]->player_obj, &D_801092BC_opduel[1], 10.0f) != 0 && first != 0) {
                 break;
             }
             HuPrcVSleep();
         }
         while (TRUE) {
-            first = func_800EFE8C_name_81(D_80109574_opduel[0]->player_obj, &D_801092A4_opduel[1], 10.0f);
-            if (func_800EFE8C_name_81(D_80109574_opduel[1]->player_obj, &D_801092A4_opduel[0], 10.0f) != 0 && first != 0) {
+            first = MBDObjMoveStepKeep(D_80109574_opduel[0]->player_obj, &D_801092A4_opduel[1], 10.0f);
+            if (MBDObjMoveStepKeep(D_80109574_opduel[1]->player_obj, &D_801092A4_opduel[0], 10.0f) != 0 && first != 0) {
                 break;
             }
             HuPrcVSleep();
         }
         func_80105FE8_opduel(0, 1);
         MBDVecDirGet(&D_80109574_opduel[1]->player_obj->coords, &D_80109208_opduel->coords, &rot[1]);
-        func_800EBC60_name_81(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 5);
+        MBDVecTurnCreate(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 5);
         MBDMotionSet(D_80109574_opduel[0]->player_obj, 0, 2);
         MBDMotionSet(D_80109574_opduel[1]->player_obj, 0, 2);
     }
-    func_800EB7BC_name_81(&D_80109574_opduel[0]->player_obj->rot);
+    MBDVecForwardSet(&D_80109574_opduel[0]->player_obj->rot);
     MBDMotionSet(D_80109574_opduel[0]->player_obj, 3, 0);
     CharFXPlayPlayer(0x274, 0);
-    func_800F6390_name_81();
+    MBDStatusInit();
     {
         s16 pos[] = { 30, 40, 194, 40 };
 
-        func_800F6550_name_81(0, pos[0], pos[1]);
-        func_800F6550_name_81(1, pos[2], pos[3]);
+        MBDStatusPosSet(0, pos[0], pos[1]);
+        MBDStatusPosSet(1, pos[2], pos[3]);
     }
-    func_800F7458_name_81(0, 0.0f, 0.0f);
-    func_800F7458_name_81(1, 0.0f, 0.0f);
+    MBDStatusScaleSet(0, 0.0f, 0.0f);
+    MBDStatusScaleSet(1, 0.0f, 0.0f);
     D_80109200_opduel = 1;
-    func_800F79E8_name_81(0);
-    func_800FFAE0_name_81(0, 3);
-    func_800EFABC_name_81(D_80109574_opduel[0]->player_obj);
+    MBDStatusBounceIn(0);
+    MBDPlayerVibrate(0, 3);
+    MBDModelMotionWait(D_80109574_opduel[0]->player_obj);
     HuPrcSleep(10);
     MBDMotionSet(D_80109574_opduel[0]->player_obj, 0, 2);
     MBDMotionSet(D_80109208_opduel, 0, 2);
-    func_800EB4DC_name_81(-1, 0x270D, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
-    func_800EB278_name_81();
-    func_800EB29C_name_81();
+    MBDDlgWinInsertCreateQuiet(-1, 0x270D, D_80101200_shared_board[GwPlayer[1].chr], 0, 0, 0, 0);
+    MBDDlgWinClose();
+    MBDDlgWinKill();
     MBDMotionSet(D_80109208_opduel, -1, 2);
-    func_800EB7BC_name_81(&D_80109574_opduel[1]->player_obj->rot);
+    MBDVecForwardSet(&D_80109574_opduel[1]->player_obj->rot);
     MBDMotionSet(D_80109574_opduel[1]->player_obj, 3, 0);
     CharFXPlayPlayer(0x274, 1);
-    func_800F79E8_name_81(1);
-    func_800FFAE0_name_81(1, 3);
-    func_800EFABC_name_81(D_80109574_opduel[1]->player_obj);
+    MBDStatusBounceIn(1);
+    MBDPlayerVibrate(1, 3);
+    MBDModelMotionWait(D_80109574_opduel[1]->player_obj);
     HuPrcSleep(10);
     MBDMotionSet(D_80109574_opduel[1]->player_obj, 0, 2);
     if (first != 0) {
         HuParticleFlagSet(D_80109214_opduel, 0, 1);
-        func_800EB7BC_name_81(&rot[0]);
-        func_800EBC60_name_81(&D_80109208_opduel->rot, &rot[0], &D_80109208_opduel->rot, 5);
+        MBDVecForwardSet(&rot[0]);
+        MBDVecTurnCreate(&D_80109208_opduel->rot, &rot[0], &D_80109208_opduel->rot, 5);
         HuPrcSleep(6);
         HuParticleFlagSet(D_80109214_opduel, 1, 0);
     }
     MBDMotionSet(D_80109208_opduel, 0, 2);
-    func_800EB164_name_81(-1, 0x270E);
+    MBDDlgWinExecQuiet(-1, 0x270E);
     MBDMotionSet(D_80109208_opduel, -1, 2);
     model = D_80109208_opduel->omObj1->model[0];
     Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "l_mayu", 0x4C, 0x47);
@@ -874,7 +874,7 @@ spin:
         s32 fx[] = { 0x25A, 0x25B, 0x298, 0x257, 0x256, 0x25D, 0x2A4, 0x2A3 };
 
         for (i = 0; i < 2; i++) {
-            D_8010957C_opduel[i] = func_800D8010_name_81(ids[GwPlayer[i].chr], D_80109464_opduel[GwPlayer[i].chr]);
+            D_8010957C_opduel[i] = MBDModelCreate(ids[GwPlayer[i].chr], D_80109464_opduel[GwPlayer[i].chr]);
             HuVecCopy3F(&D_8010957C_opduel[i]->coords, &D_801092EC_opduel[i]);
             HuAudFXPlay(fx[GwPlayer[i].chr]);
         }
@@ -882,39 +882,39 @@ spin:
     MBDMotionSet(D_8010957C_opduel[0], 0, 2);
     MBDMotionSet(D_8010957C_opduel[1], 0, 2);
     while (TRUE) {
-        first = func_800EFE8C_name_81(D_8010957C_opduel[0], &D_80109304_opduel[0], 20.0f);
-        if (func_800EFE8C_name_81(D_8010957C_opduel[1], &D_80109304_opduel[1], 20.0f) != 0 && first != 0) {
+        first = MBDObjMoveStepKeep(D_8010957C_opduel[0], &D_80109304_opduel[0], 20.0f);
+        if (MBDObjMoveStepKeep(D_8010957C_opduel[1], &D_80109304_opduel[1], 20.0f) != 0 && first != 0) {
             break;
         }
         HuPrcVSleep();
     }
-    func_800EB7BC_name_81(&rot[0]);
-    func_800EB7BC_name_81(&rot[1]);
-    func_800EBC60_name_81(&D_8010957C_opduel[0]->rot, &rot[0], &D_8010957C_opduel[0]->rot, 10);
-    func_800EBC60_name_81(&D_8010957C_opduel[1]->rot, &rot[1], &D_8010957C_opduel[1]->rot, 10);
+    MBDVecForwardSet(&rot[0]);
+    MBDVecForwardSet(&rot[1]);
+    MBDVecTurnCreate(&D_8010957C_opduel[0]->rot, &rot[0], &D_8010957C_opduel[0]->rot, 10);
+    MBDVecTurnCreate(&D_8010957C_opduel[1]->rot, &rot[1], &D_8010957C_opduel[1]->rot, 10);
     HuPrcSleep(10);
     MBDMotionSet(D_8010957C_opduel[0], -1, 2);
     MBDMotionSet(D_8010957C_opduel[1], -1, 2);
     MBDVecDirGet(&D_80109574_opduel[0]->player_obj->coords, &D_80109574_opduel[1]->player_obj->coords, &rot[0]);
     MBDVecDirGet(&D_80109574_opduel[1]->player_obj->coords, &D_80109574_opduel[0]->player_obj->coords, &rot[1]);
-    func_800EBC60_name_81(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 5);
-    func_800EBC60_name_81(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 5);
+    MBDVecTurnCreate(&D_80109574_opduel[0]->player_obj->rot, &rot[0], &D_80109574_opduel[0]->player_obj->rot, 5);
+    MBDVecTurnCreate(&D_80109574_opduel[1]->player_obj->rot, &rot[1], &D_80109574_opduel[1]->player_obj->rot, 5);
     MBDMotionShiftSet(D_80109208_opduel, 0, 0, 5, 2);
-    func_800EB164_name_81(-1, 0x270F);
+    MBDDlgWinExecQuiet(-1, 0x270F);
     MBDMotionShiftSet(D_80109208_opduel, -1, 0, 5, 2);
     {
         s32 choice[2];
 
         choice[0] = 0;
         choice[1] = 0;
-        w0 = func_800E1824_name_81(0x14, 0xAE, 1);
-        w1 = func_800E1824_name_81(0x15, 0xBC, 1);
+        w0 = MBDHelpWinPosCreate(0x14, 0xAE, 1);
+        w1 = MBDHelpWinPosCreate(0x15, 0xBC, 1);
         while (choice[0] == 0 || choice[1] == 0) {
             for (i = 0; i < 2; i++) {
                 if (choice[i] != 0) {
                     continue;
                 }
-                if (func_800F37B8_name_81(i) == 0) {
+                if (MBDPlayerComCheck(i) == 0) {
                     if (D_800C9520_main[GwPlayer[i].pad] & 0x8000) {
                         choice[i] = 1;
                     } else if (D_800C9520_main[GwPlayer[i].pad] & 0x4000) {
@@ -927,12 +927,12 @@ spin:
                             choice[i] = 2;
                             break;
                         case 2:
-                            if (func_800EFE20_name_81(100.0f) < 50) {
+                            if (MBDRand(100.0f) < 50) {
                                 choice[i] = 2;
                             }
                             break;
                         case 0:
-                            if (func_800EFE20_name_81(100.0f) < 20) {
+                            if (MBDRand(100.0f) < 20) {
                                 choice[i] = 2;
                             }
                             break;
@@ -947,62 +947,62 @@ spin:
         MBDMotionSet(D_8010957C_opduel[1], 0, 2);
         MBDVecDirGet(&D_8010957C_opduel[0]->coords, &D_8010931C_opduel[(choice[0] - 1) * 2], &D_8010957C_opduel[0]->rot);
         MBDVecDirGet(&D_8010957C_opduel[1]->coords, &D_8010931C_opduel[(choice[1] - 1) * 2 + 1], &D_8010957C_opduel[1]->rot);
-        func_800EBF2C_name_81(&D_8010957C_opduel[0]->coords, &D_8010931C_opduel[(choice[0] - 1) * 2], &D_8010957C_opduel[0]->coords, 20);
-        func_800EBF2C_name_81(&D_8010957C_opduel[1]->coords, &D_8010931C_opduel[(choice[1] - 1) * 2 + 1], &D_8010957C_opduel[1]->coords, 20);
+        MBDPlayerPosMoveCreate(&D_8010957C_opduel[0]->coords, &D_8010931C_opduel[(choice[0] - 1) * 2], &D_8010957C_opduel[0]->coords, 20);
+        MBDPlayerPosMoveCreate(&D_8010957C_opduel[1]->coords, &D_8010931C_opduel[(choice[1] - 1) * 2 + 1], &D_8010957C_opduel[1]->coords, 20);
         HuPrcSleep(20);
         MBDVecDirGet(&D_8010957C_opduel[0]->coords, &D_80109574_opduel[1]->player_obj->coords, &rot[0]);
         MBDVecDirGet(&D_8010957C_opduel[1]->coords, &D_80109574_opduel[0]->player_obj->coords, &rot[1]);
-        func_800EBC60_name_81(&D_8010957C_opduel[0]->rot, &rot[0], &D_8010957C_opduel[0]->rot, 10);
-        func_800EBC60_name_81(&D_8010957C_opduel[1]->rot, &rot[1], &D_8010957C_opduel[1]->rot, 10);
+        MBDVecTurnCreate(&D_8010957C_opduel[0]->rot, &rot[0], &D_8010957C_opduel[0]->rot, 10);
+        MBDVecTurnCreate(&D_8010957C_opduel[1]->rot, &rot[1], &D_8010957C_opduel[1]->rot, 10);
         HuPrcSleep(10);
         MBDMotionSet(D_8010957C_opduel[0], -1, 2);
         MBDMotionSet(D_8010957C_opduel[1], -1, 2);
-        func_800F8418_name_81(0, D_80101960[GwPlayer[0].chr], choice[0] - 1);
-        func_800F79DC_name_81(0);
+        MBDPartnerSet(0, D_80101960[GwPlayer[0].chr], choice[0] - 1);
+        MBDStatusFlagSet(0);
         if (choice[0] == 1) {
-            func_800F5BB4_name_81(0);
-            func_800F76F8_name_81(0, 0, 28, 0);
+            MBDStatusPartnerFrontSet(0);
+            MBDStatusPartnerPosSet(0, 0, 28, 0);
         } else {
-            func_800F5EB0_name_81(0);
-            func_800F76F8_name_81(0, 0, -28, 1);
+            MBDStatusPartnerBackSet(0);
+            MBDStatusPartnerPosSet(0, 0, -28, 1);
         }
-        func_800F8418_name_81(1, D_80101960[GwPlayer[1].chr], choice[1] - 1);
+        MBDPartnerSet(1, D_80101960[GwPlayer[1].chr], choice[1] - 1);
         if (choice[1] == 1) {
-            func_800F5BB4_name_81(1);
-            func_800F76F8_name_81(1, 0, 28, 0);
+            MBDStatusPartnerFrontSet(1);
+            MBDStatusPartnerPosSet(1, 0, 28, 0);
         } else {
-            func_800F5EB0_name_81(1);
-            func_800F76F8_name_81(1, 0, -28, 1);
+            MBDStatusPartnerBackSet(1);
+            MBDStatusPartnerPosSet(1, 0, -28, 1);
         }
         for (i = 28; i >= 0; i--) {
             if (choice[0] == 1) {
-                func_800F76F8_name_81(0, 0, i, 0);
+                MBDStatusPartnerPosSet(0, 0, i, 0);
             } else {
-                func_800F76F8_name_81(0, 0, -i, 1);
+                MBDStatusPartnerPosSet(0, 0, -i, 1);
             }
             if (choice[1] == 1) {
-                func_800F76F8_name_81(1, 0, i, 0);
+                MBDStatusPartnerPosSet(1, 0, i, 0);
             } else {
-                func_800F76F8_name_81(1, 0, -i, 1);
+                MBDStatusPartnerPosSet(1, 0, -i, 1);
             }
             HuPrcVSleep();
         }
     }
-    func_800F79DC_name_81(1);
+    MBDStatusFlagSet(1);
     MBDMotionShiftSet(D_80109208_opduel, 0, 0, 5, 2);
-    func_800EB164_name_81(-1, 0x2710);
+    MBDDlgWinExecQuiet(-1, 0x2710);
     MBDMotionShiftSet(D_80109208_opduel, -1, 0, 5, 2);
-    func_800F7228_name_81(0, 10, 1);
-    func_800F7228_name_81(1, 10, 0);
-    func_800EB7BC_name_81(&D_80109574_opduel[0]->player_obj->rot);
-    func_800EB7BC_name_81(&D_80109574_opduel[1]->player_obj->rot);
+    MBDCoinTakeCreateSound(0, 10, 1);
+    MBDCoinTakeCreateSound(1, 10, 0);
+    MBDVecForwardSet(&D_80109574_opduel[0]->player_obj->rot);
+    MBDVecForwardSet(&D_80109574_opduel[1]->player_obj->rot);
     MBDMotionSet(D_80109574_opduel[0]->player_obj, 4, 0);
     MBDMotionSet(D_80109574_opduel[1]->player_obj, 4, 0);
     HuPrcSleep(60);
     MBDMotionShiftSet(D_80109574_opduel[0]->player_obj, 0, 0, 5, 2);
     MBDMotionShiftSet(D_80109574_opduel[1]->player_obj, 0, 0, 5, 2);
     MBDMotionShiftSet(D_80109208_opduel, 0, 0, 5, 2);
-    func_800EB164_name_81(-1, 0x2711);
+    MBDDlgWinExecQuiet(-1, 0x2711);
     MBDMotionShiftSet(D_80109208_opduel, -1, 0, 5, 2);
 }
 
@@ -1025,7 +1025,7 @@ void func_80109050_opduel(void) {
         func_8010911C_opduel();
         HuWinAllKill();
         if (D_80109200_opduel != 0) {
-            func_800F64FC_name_81();
+            MBDStatusKillAll();
         }
         omOvlReturnEx(1);
     }
@@ -1040,13 +1040,13 @@ void func_801090AC_opduel(omObjData *obj) {
 }
 
 void func_801090F8_opduel(void) {
-    func_800D7EB8_name_81();
-    func_800F3F4C_name_81();
+    MBDModelInit();
+    MBDPlayerModelInit();
 }
 
 void func_8010911C_opduel(void) {
-    func_800F4030_name_81();
-    func_800D7F0C_name_81();
+    MBDPlayerModelKillAll();
+    MBDWaitModelKill();
     if (D_80109204_opduel != NULL) {
         omDelPrcObj(D_80109204_opduel);
     }
@@ -1056,7 +1056,7 @@ void func_80109158_opduel(void) {
     s32 sp10[] = { 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D };
 
     Hu3DCamInit(1);
-    func_800E4F50_name_81(hvq_data_ROM_START);
+    MBDBackArchiveInit(hvq_data_ROM_START);
     MBDBackLoad(sp10[GwSystem.current_board_index]);
 }
 

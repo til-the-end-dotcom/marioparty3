@@ -1,11 +1,12 @@
 #include "common.h"
 #include "ovl_81.h"
 
-static void func_800DC700_name_81(void);
+static void sMBDMusicFadeDownProc(void);
 
-static void func_800DC660_name_81(void);
+static void sMBDMusicFadeUpProc(void);
 
-void func_800DC660_name_81(void) {
+// Raise the music volume over time.
+void sMBDMusicFadeUpProc(void) {
     f32 var_f20 = 96.0f;
 
     HuAudSeqVolSet(0x60);
@@ -21,7 +22,8 @@ void func_800DC660_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-void func_800DC700_name_81(void) {
+// Lower the music volume over time.
+void sMBDMusicFadeDownProc(void) {
     f32 var_f20 = 127.0f;
 
     HuAudSeqVolSet(0x7F);
@@ -36,10 +38,12 @@ void func_800DC700_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-void func_800DC7A0_name_81(void) {
-    omAddPrcObj(func_800DC700_name_81, 0xEFFF, 0, 0);
+// Start lowering the music volume.
+void MBDMusicFadeDown(void) {
+    omAddPrcObj(sMBDMusicFadeDownProc, 0xEFFF, 0, 0);
 }
 
-void func_800DC7CC_name_81(void) {
-    omAddPrcObj(func_800DC660_name_81, 0xEFFF, 0, 0);
+// Start raising the music volume.
+void MBDMusicFadeUp(void) {
+    omAddPrcObj(sMBDMusicFadeUpProc, 0xEFFF, 0, 0);
 }

@@ -1,15 +1,14 @@
 #include "common.h"
-
-void func_80105AAC_ovl_boot(void);
-void func_80105ACC_ovl_boot(void);
+#include "boot.h"
 
 /* .data */
-OvlEntrypoint D_80105EE0_ovl_boot[] = {
-    { 0, func_80105AAC_ovl_boot },
-    { 1, func_80105ACC_ovl_boot },
+OvlEntrypoint boot_OvlEntryTable[] = {
+    { 0, Boot_Entry0 },
+    { 1, Boot_Entry1 },
     { -1, NULL },
 };
 
-void func_801059A0_ovl_boot(void) {
-    ovlEventCall(D_80105EE0_ovl_boot, omovlevtno);
+// Runs the entry of boot_OvlEntryTable picked by omovlevtno.
+void Boot_OverlayMain(void) {
+    ovlEventCall(boot_OvlEntryTable, omovlevtno);
 }

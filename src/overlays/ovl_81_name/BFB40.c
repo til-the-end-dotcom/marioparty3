@@ -6,9 +6,9 @@ typedef struct NameModelWork {
     /* 0x04 */ f32 unk_04;
 } NameModelWork;
 
-Object *func_800D7F4C_name_81(void);
-void func_800D85B4_name_81(omObjData *);
-void func_800D87E8_name_81(omObjData *);
+Object *sMBDModelAlloc(void);
+void sMBDModelMain(omObjData *);
+void sMBDModelShadowMain(omObjData *);
 s16 MBDMotionLock(s16);
 
 /* name_81's board objects are 0x4C bytes: the two s16 fields sit 2 bytes later than in Object */
@@ -19,19 +19,19 @@ typedef struct NameObjectTail {
     /* 0x48 */ s16 unk48;
 } NameObjectTail; // sizeof 0x4C
 
-extern f32 D_80100E10_name_81;
-extern f32 D_80100E14_name_81;
-extern Object *D_801029C0_name_81;
+extern f32 mbdShadowHeightMax;
+extern f32 mbdModelShadowScaleBase;
+extern Object *mbdModelHead;
 
-extern s16 D_801029C8_name_81[128];
+extern s16 mbdMotionUseTbl[128];
 
-void func_800D96F4_name_81(void);
+void sMBDModelFadeKillProc(void);
 
 void MBDVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
 f32 MBDVecAngleGet(Vec *arg0);
 
-extern s16 D_801029C4_name_81;
-extern s16 D_80105624_name_81;
+extern s16 mbdModelNum;
+extern s16 mbdModelDispFlags;
 
 typedef struct NamePrcData {
     /* 0x00 */ Object *obj;
@@ -47,77 +47,85 @@ typedef struct NameMovePrcData {
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ s32 unk_0C;
 } NameMovePrcData;
-void func_800D94C4_name_81(void);
+void sMBDModelMtxSpinProc(void);
 
 extern u8 D_800D6A90_main;
 f32 MBDBackMdlScaleGet(void);
 void MBDModelAttrSetDispOn(Object *);
 void MBDModelAttrSetDispOff(Object *);
 
-void func_800D7D70_name_81(void) {
+// Clear the motion use counts.
+void sMBDMotionUseInit(void) {
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(D_801029C8_name_81); i++) {
-        D_801029C8_name_81[i] = 0;
+    for (i = 0; i < ARRAY_COUNT(mbdMotionUseTbl); i++) {
+        mbdMotionUseTbl[i] = 0;
     }
 }
 
+// Count one more user of a motion.
 s16 MBDMotionLock(s16 arg0) {
-    D_801029C8_name_81[arg0]++;
+    mbdMotionUseTbl[arg0]++;
     return arg0;
 }
 
-s16 func_800D7DC8_name_81(s32 arg0) {
+// Load a motion file and count one use of it.
+s16 MBDMotionFileCreate(s32 arg0) {
     s16 res = Hu3DMotionCreate(DataRead(arg0), 8);
-    D_801029C8_name_81[res]++;
+    mbdMotionUseTbl[res]++;
     return res;
 }
 
+// Drop one use of a motion, freeing it at zero.
 void MBDMotionKill(s16 index) {
-    if (D_801029C8_name_81[index] != 0) {
-        if (--D_801029C8_name_81[index] == 0) {
+    if (mbdMotionUseTbl[index] != 0) {
+        if (--mbdMotionUseTbl[index] == 0) {
             Hu3DMotionKill(index);
         }
     }
 }
 
-s16 func_800D7E68_name_81(s16 arg0) {
-    if (D_801029C8_name_81[arg0] != 0) {
-        D_801029C8_name_81[arg0]++;
+// Count another use of an already loaded motion.
+s16 sMBDMotionLink(s16 arg0) {
+    if (mbdMotionUseTbl[arg0] != 0) {
+        mbdMotionUseTbl[arg0]++;
         return arg0;
     }
     return -1;
 }
 
-void func_800D7EB8_name_81(void) {
-    D_801029C0_name_81 = NULL;
-    D_801029C4_name_81 = 0;
-    D_80105624_name_81 = 1;
-    func_800D7D70_name_81();
-    func_800D87DC_name_81(100.0f);
-    func_800D85A8_name_81(1.0f);
+// Set up the model object system.
+void MBDModelInit(void) {
+    mbdModelHead = NULL;
+    mbdModelNum = 0;
+    mbdModelDispFlags = 1;
+    sMBDMotionUseInit();
+    MBDModelShadowScaleBaseSet(100.0f);
+    MBDModelScaleBaseSet(1.0f);
 }
 
-void func_800D7F0C_name_81(void) {
-    if (D_801029C0_name_81 != NULL) {
+// Kills the model in D_801029C0 until the pointer is cleared.
+void MBDWaitModelKill(void) {
+    if (mbdModelHead != NULL) {
         do {
-            MBDModelKill(D_801029C0_name_81);
-        } while (D_801029C0_name_81 != NULL);
+            MBDModelKill(mbdModelHead);
+        } while (mbdModelHead != NULL);
     }
 }
 
-Object *func_800D7F4C_name_81(void) {
+// Allocate a model entry with default values and link it into the list.
+Object *sMBDModelAlloc(void) {
     Object *temp_v0;
 
     temp_v0 = HuMemMemoryAllocTemp(sizeof(NameObjectTail));
     if (temp_v0 != NULL) {
-        D_801029C4_name_81++;
-        temp_v0->prev = D_801029C0_name_81;
+        mbdModelNum++;
+        temp_v0->prev = mbdModelHead;
         temp_v0->next = NULL;
-        if (D_801029C0_name_81 != NULL) {
-            D_801029C0_name_81->next = temp_v0;
+        if (mbdModelHead != NULL) {
+            mbdModelHead->next = temp_v0;
         }
-        D_801029C0_name_81 = temp_v0;
+        mbdModelHead = temp_v0;
         temp_v0->flags = 8;
         HuVecCopyXYZ(&temp_v0->coords, 0.0f, 0.0f, 0.0f);
         HuVecCopyXYZ(&temp_v0->rot, 0.0f, 0.0f, 1.0f);
@@ -138,9 +146,10 @@ typedef struct NameObjModel {
     /* 0x0C */ f32 shadowScale;
 } NameObjModel; // sizeof 0x10
 
-extern const NameObjModel D_80101C48_name_81[];
+extern const NameObjModel mbdModelFileTbl[];
 
-Object *func_800D8010_name_81(u8 type, s32 *dataPtr) {
+// Creates an object from the model table.
+Object *MBDModelCreate(u8 type, s32 *dataPtr) {
     Object *object;
     omObjData *objData;
     NameModelWork *work;
@@ -150,7 +159,7 @@ Object *func_800D8010_name_81(u8 type, s32 *dataPtr) {
 
     motionCnt = 0;
 
-    object = func_800D7F4C_name_81();
+    object = sMBDModelAlloc();
     if (object != NULL) {
         object->unk8 = type;
 
@@ -162,9 +171,9 @@ Object *func_800D8010_name_81(u8 type, s32 *dataPtr) {
             ((NameObjectTail *)object)->unk44 = -1;
         }
 
-        objData = object->omObj1 = omAddObj(0x4000, 1, motionCnt, -1, func_800D85B4_name_81);
+        objData = object->omObj1 = omAddObj(0x4000, 1, motionCnt, -1, sMBDModelMain);
 
-        mdlIdx = ModelRead3(D_80101C48_name_81[object->unk8].modelFile, 0x6A9);
+        mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].modelFile, 0x6A9);
         omSetStatBit(objData, 0x80);
         objData->model[0] = mdlIdx;
         omSetRot(objData, 0.0f, 0.0f, 0.0f);
@@ -178,15 +187,15 @@ Object *func_800D8010_name_81(u8 type, s32 *dataPtr) {
         work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
         objData->data = work;
         work->unk_00 = object;
-        work->unk_04 = D_80101C48_name_81[object->unk8].scale * 0.6f;
+        work->unk_04 = mbdModelFileTbl[object->unk8].scale * 0.6f;
 
         for (i = 0; i < (s16)motionCnt; i++) {
-            objData->motion[i] = func_800D7DC8_name_81(*dataPtr++);
+            objData->motion[i] = MBDMotionFileCreate(*dataPtr++);
         }
 
-        if (D_80101C48_name_81[object->unk8].shadowScale > 0.0f) {
-            objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, func_800D87E8_name_81);
-            mdlIdx = ModelRead3(D_80101C48_name_81[object->unk8].shadowFile, 0x229);
+        if (mbdModelFileTbl[object->unk8].shadowScale > 0.0f) {
+            objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, sMBDModelShadowMain);
+            mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].shadowFile, 0x229);
             omSetStatBit(objData, 0x80);
             objData->model[0] = mdlIdx;
             omSetRot(objData, 0.0f, 0.0f, 0.0f);
@@ -196,7 +205,7 @@ Object *func_800D8010_name_81(u8 type, s32 *dataPtr) {
             work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
             objData->data = work;
             work->unk_00 = object;
-            work->unk_04 = D_80101C48_name_81[object->unk8].shadowScale * 0.6f;
+            work->unk_04 = mbdModelFileTbl[object->unk8].shadowScale * 0.6f;
         } else {
             object->omObj2 = NULL;
         }
@@ -204,6 +213,8 @@ Object *func_800D8010_name_81(u8 type, s32 *dataPtr) {
     return object;
 }
 
+// Make a model and its shadow from data files, with an optional motion list
+// (the first word of the list is the count).
 Object *MBDModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
     Object *object;
     omObjData *objData;
@@ -218,7 +229,7 @@ Object *MBDModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
     dataPtr = arg4;
     motionCnt = 0;
 
-    object = func_800D7F4C_name_81();
+    object = sMBDModelAlloc();
     if (object != NULL) {
         object->unk8 = 0xFF;
 
@@ -227,7 +238,7 @@ Object *MBDModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
             dataPtr++;
         }
 
-        objData = object->omObj1 = omAddObj(0x4000, 1, motionCnt, -1, func_800D85B4_name_81);
+        objData = object->omObj1 = omAddObj(0x4000, 1, motionCnt, -1, sMBDModelMain);
 
         mdlIdx = ModelRead3(arg0, 0x6A9);
         omSetStatBit(objData, 0x80);
@@ -246,11 +257,11 @@ Object *MBDModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
         work->unk_04 = arg2;
 
         for (i = 0; i < motionCnt; i++) {
-            objData->motion[i] = func_800D7DC8_name_81(*dataPtr++);
+            objData->motion[i] = MBDMotionFileCreate(*dataPtr++);
         }
 
         if ((arg1 >= 0) && (arg3 > 0.0f)) {
-            objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, func_800D87E8_name_81);
+            objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, sMBDModelShadowMain);
             mdlIdx = ModelRead3(arg1, 0x229);
             omSetStatBit(objData, 0x80);
             objData->model[0] = mdlIdx;
@@ -269,11 +280,13 @@ Object *MBDModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
     return object;
 }
 
-void func_800D85A8_name_81(f32 arg0) {
-    D_80100E10_name_81 = arg0;
+// Sets a multiplier applied to every model's scale.
+void MBDModelScaleBaseSet(f32 arg0) {
+    mbdShadowHeightMax = arg0;
 }
 
-void func_800D85B4_name_81(omObjData *omObj) {
+// Per-frame update of a model object.
+void sMBDModelMain(omObjData *omObj) {
     NameModelWork *work = omObj->data;
     Object *obj = work->unk_00;
     Vec2f pos;
@@ -289,7 +302,7 @@ void func_800D85B4_name_81(omObjData *omObj) {
             }
         }
     }
-    if (!(D_80105624_name_81 & 1) || !(obj->flags & 8)) {
+    if (!(mbdModelDispFlags & 1) || !(obj->flags & 8)) {
         MBDModelAttrSetDispOff(obj);
         return;
     }
@@ -307,18 +320,20 @@ void func_800D85B4_name_81(omObjData *omObj) {
     omObj->trans.x = obj->coords.x;
     omObj->trans.y = obj->coords.y + obj->velocity.x;
     omObj->trans.z = obj->coords.z;
-    omObj->scale.x = obj->scale.x * work->unk_04 * MBDBackMdlScaleGet() * D_80100E10_name_81;
-    omObj->scale.y = obj->scale.y * work->unk_04 * MBDBackMdlScaleGet() * D_80100E10_name_81;
-    omObj->scale.z = obj->scale.z * work->unk_04 * MBDBackMdlScaleGet() * D_80100E10_name_81;
+    omObj->scale.x = obj->scale.x * work->unk_04 * MBDBackMdlScaleGet() * mbdShadowHeightMax;
+    omObj->scale.y = obj->scale.y * work->unk_04 * MBDBackMdlScaleGet() * mbdShadowHeightMax;
+    omObj->scale.z = obj->scale.z * work->unk_04 * MBDBackMdlScaleGet() * mbdShadowHeightMax;
 }
 
-void func_800D87DC_name_81(f32 arg0) {
-    D_80100E14_name_81 = arg0;
+// Sets a second model scale multiplier.
+void MBDModelShadowScaleBaseSet(f32 arg0) {
+    mbdModelShadowScaleBase = arg0;
 }
 
 f32 MBDBackMdlScaleGet(void);
 
-void func_800D87E8_name_81(omObjData *arg0) {
+// Keep the shadow under its model, shrinking it as the model rises.
+void sMBDModelShadowMain(omObjData *arg0) {
     f32 var_f20;
     Object *temp_s0;
     NameModelWork *temp_s2;
@@ -331,7 +346,7 @@ void func_800D87E8_name_81(omObjData *arg0) {
         var_f20 = 0.0f;
     } else {
         if (temp_s0->velocity.x != 0.0f) {
-            var_f20 = 1.0f - (temp_s0->velocity.x / D_80100E14_name_81);
+            var_f20 = 1.0f - (temp_s0->velocity.x / mbdModelShadowScaleBase);
             if (var_f20 <= 0.0f) {
                 var_f20 = 0.0f;
             }
@@ -340,14 +355,15 @@ void func_800D87E8_name_81(omObjData *arg0) {
             }
         }
     }
-    arg0->scale.x = var_f20 * temp_s0->scale.x * temp_s2->unk_04 * MBDBackMdlScaleGet() * D_80100E10_name_81;
+    arg0->scale.x = var_f20 * temp_s0->scale.x * temp_s2->unk_04 * MBDBackMdlScaleGet() * mbdShadowHeightMax;
     arg0->scale.y = MBDBackMdlScaleGet();
-    arg0->scale.z = var_f20 * temp_s0->scale.z * temp_s2->unk_04 * MBDBackMdlScaleGet() * D_80100E10_name_81;
+    arg0->scale.z = var_f20 * temp_s0->scale.z * temp_s2->unk_04 * MBDBackMdlScaleGet() * mbdShadowHeightMax;
     arg0->trans.x = temp_s0->coords.x;
     arg0->trans.y = temp_s0->coords.y;
     arg0->trans.z = temp_s0->coords.z;
 }
 
+// Free the temporary loading data of a model.
 void MBDModelTempAllocFree(Object *arg0) {
     omObjData *temp_v0;
 
@@ -358,7 +374,8 @@ void MBDModelTempAllocFree(Object *arg0) {
     }
 }
 
-void func_800D898C_name_81(Object *object, u8 type) {
+// Swaps the model of an existing object.
+void MBDModelChange(Object *object, u8 type) {
     NameModelWork *work;
     s16 mdlIdx;
 
@@ -368,12 +385,12 @@ void func_800D898C_name_81(Object *object, u8 type) {
     if (object->unk46 != -1) {
         MBDMotionKill(object->unk46);
     }
-    mdlIdx = ModelRead3(D_80101C48_name_81[object->unk8].modelFile, 0x6A9);
+    mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].modelFile, 0x6A9);
     object->omObj1->model[0] = mdlIdx;
     Hu3DMotionAttrChange(mdlIdx, 2, 2);
     Hu3DModelCameraSet(mdlIdx, 1);
     work = object->omObj1->data;
-    work->unk_04 = D_80101C48_name_81[object->unk8].scale;
+    work->unk_04 = mbdModelFileTbl[object->unk8].scale;
     if (HmfModelData[mdlIdx].unk02 != 0xFF) {
         object->unk46 = MBDMotionLock(HmfModelData[mdlIdx].unk02);
     } else {
@@ -381,29 +398,30 @@ void func_800D898C_name_81(Object *object, u8 type) {
     }
     if (object->omObj2 != NULL) {
         Hu3DModelKill(object->omObj2->model[0]);
-        mdlIdx = ModelRead3(D_80101C48_name_81[object->unk8].shadowFile, 0x229);
+        mdlIdx = ModelRead3(mbdModelFileTbl[object->unk8].shadowFile, 0x229);
         object->omObj2->model[0] = mdlIdx;
         Hu3DModelCameraSet(mdlIdx, 1);
         work = object->omObj2->data;
-        work->unk_04 = D_80101C48_name_81[object->unk8].shadowScale;
+        work->unk_04 = mbdModelFileTbl[object->unk8].shadowScale;
     }
 }
 
 
-s16 func_800D7E68_name_81(s16 arg0);
+s16 sMBDMotionLink(s16 arg0);
 
-Object *func_800D8B18_name_81(Object *src) {
+// Make a second model that shares the data of an existing one.
+Object *MBDModelLinkCreate(Object *src) {
     Object *object;
     omObjData *objData;
     NameModelWork *work;
     s16 mdlIdx;
     s16 i;
 
-    object = func_800D7F4C_name_81();
+    object = sMBDModelAlloc();
     if (object != NULL) {
         object->unk8 = src->unk8;
 
-        objData = object->omObj1 = omAddObj(0x4000, 1, src->omObj1->mtncnt, -1, func_800D85B4_name_81);
+        objData = object->omObj1 = omAddObj(0x4000, 1, src->omObj1->mtncnt, -1, sMBDModelMain);
 
         mdlIdx = Hu3DModelLink(src->omObj1->model[0]);
         omSetStatBit(objData, 0x80);
@@ -414,7 +432,7 @@ Object *func_800D8B18_name_81(Object *src) {
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
         if (HmfModelData[mdlIdx].unk02 != 0xFF) {
-            ((NameObjectTail *)object)->unk46 = func_800D7E68_name_81(HmfModelData[mdlIdx].unk02);
+            ((NameObjectTail *)object)->unk46 = sMBDMotionLink(HmfModelData[mdlIdx].unk02);
         } else {
             ((NameObjectTail *)object)->unk46 = ((NameObjectTail *)src)->unk46;
         }
@@ -423,19 +441,19 @@ Object *func_800D8B18_name_81(Object *src) {
         objData->data = work;
         work->unk_00 = object;
         if (object->unk8 != 0xFF) {
-            work->unk_04 = D_80101C48_name_81[object->unk8].scale * 0.6f;
+            work->unk_04 = mbdModelFileTbl[object->unk8].scale * 0.6f;
         } else {
             work->unk_04 = 1.0f;
         }
 
         for (i = 0; i < src->omObj1->mtncnt; i++) {
-            objData->motion[i] = func_800D7E68_name_81(src->omObj1->motion[i]);
+            objData->motion[i] = sMBDMotionLink(src->omObj1->motion[i]);
         }
         ((NameObjectTail *)object)->unk44 = ((NameObjectTail *)src)->unk44;
 
         if ((src->omObj2 != NULL) && (object->unk8 != 0xFF) &&
-            (D_80101C48_name_81[object->unk8].shadowScale > 0.0f)) {
-            objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, func_800D87E8_name_81);
+            (mbdModelFileTbl[object->unk8].shadowScale > 0.0f)) {
+            objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, sMBDModelShadowMain);
 
             mdlIdx = Hu3DModelLink(src->omObj2->model[0]);
             omSetStatBit(objData, 0x80);
@@ -447,7 +465,7 @@ Object *func_800D8B18_name_81(Object *src) {
             work = HuMemMemoryAllocTemp(sizeof(NameModelWork));
             objData->data = work;
             work->unk_00 = object;
-            work->unk_04 = D_80101C48_name_81[object->unk8].shadowScale * 0.6f;
+            work->unk_04 = mbdModelFileTbl[object->unk8].shadowScale * 0.6f;
         } else {
             object->omObj2 = NULL;
         }
@@ -455,6 +473,7 @@ Object *func_800D8B18_name_81(Object *src) {
     return object;
 }
 
+// Show the 3D model without changing the object's own display flag.
 void MBDModelAttrSetDispOn(Object *arg0) {
     Hu3DModelAttrChange(arg0->omObj1->model[0], 4, 0);
     if (arg0->omObj2 != NULL) {
@@ -462,11 +481,13 @@ void MBDModelAttrSetDispOn(Object *arg0) {
     }
 }
 
+// Show a model object.
 void MBDModelDispOn(Object *arg0) {
     MBDModelAttrSetDispOn(arg0);
     arg0->flags |= 8;
 }
 
+// Hide the 3D model without changing the object's own display flag.
 void MBDModelAttrSetDispOff(Object *arg0) {
     Hu3DModelAttrChange(arg0->omObj1->model[0], 4, 4);
     if (arg0->omObj2 != NULL) {
@@ -474,22 +495,24 @@ void MBDModelAttrSetDispOff(Object *arg0) {
     }
 }
 
+// Hide a model object.
 void MBDModelDispOff(Object *arg0) {
     MBDModelAttrSetDispOff(arg0);
     arg0->flags &= ~8;
 }
 
+// Remove a model object and free its models.
 void MBDModelKill(Object *arg0) {
     s32 i;
 
-    if (D_801029C0_name_81 != NULL) {
+    if (mbdModelHead != NULL) {
         if (arg0->prev != NULL) {
             arg0->prev->next = arg0->next;
         }
         if (arg0->next != NULL) {
             arg0->next->prev = arg0->prev;
         } else {
-            D_801029C0_name_81 = arg0->prev;
+            mbdModelHead = arg0->prev;
         }
         Hu3DMotionSet(arg0->omObj1->model[0], -1);
         Hu3DModelKill(arg0->omObj1->model[0]);
@@ -516,14 +539,16 @@ void MBDModelKill(Object *arg0) {
             omDelObj(arg0->omObj2);
         }
         HuMemMemoryFreeTemp(arg0);
-        D_801029C4_name_81 -= 1;
+        mbdModelNum -= 1;
     }
 }
 
-s32 func_800D9098_name_81(Object *arg0) {
+//return 1 if object is found in linked list, 0 if we step the whole linked list and never find it
+//unused
+s32 MBDModelCheck(Object *arg0) {
     Object *var_v0;
 
-    var_v0 = D_801029C0_name_81;
+    var_v0 = mbdModelHead;
 
     while (var_v0 != NULL) {
         if (var_v0 == arg0) {
@@ -535,6 +560,7 @@ s32 func_800D9098_name_81(Object *arg0) {
     return 0;
 }
 
+// Switch motion at once. -1 selects the model's own motion.
 void MBDMotionSet(Object *obj, s16 motion, u16 arg2) {
     u16 t;
     u16 id;
@@ -561,6 +587,7 @@ void MBDMotionSet(Object *obj, s16 motion, u16 arg2) {
     Hu3DMotionAttrChange(obj->omObj1->model[t], -1, arg2);
 }
 
+// Switch motion with a blend.
 void MBDMotionShiftSet(Object *obj, s16 motion, s16 arg2, s16 arg3, u16 arg4) {
     u16 t;
     u16 id;
@@ -585,6 +612,7 @@ void MBDMotionShiftSet(Object *obj, s16 motion, s16 arg2, s16 arg3, u16 arg4) {
     Hu3DMotionShiftSet(obj->omObj1->model[0], id, arg2, arg3, arg4);
 }
 
+// 1 when the current motion has reached its end.
 u16 MBDMotionCheck(Object *obj) {
     s16 model = obj->omObj1->model[0];
     u16 done = 0;
@@ -595,7 +623,8 @@ u16 MBDMotionCheck(Object *obj) {
     return done;
 }
 
-u16 func_800D92A8_name_81(Object *arg0) {
+// Returns 1 while the motion time is 0.
+u16 MBDModelMotionStartCheck(Object *arg0) {
     u16 ret;
 
     ret = 0;
@@ -605,7 +634,8 @@ u16 func_800D92A8_name_81(Object *arg0) {
     return ret;
 }
 
-void func_800D92F8_name_81(omObjData *arg0) {
+// Per-frame update of a turning model.
+void sMBDModelTurnMain(omObjData *arg0) {
     Object *temp_s1;
 
     temp_s1 = arg0->data;
@@ -625,14 +655,15 @@ void func_800D92F8_name_81(omObjData *arg0) {
     temp_s1->rot.z = cosdf(arg0->scale.y);
 }
 
-omObjData *func_800D9384_name_81(Object *arg0, Vec *arg1, s32 arg2) {
+// Turns an object toward a point over a number of frames.
+omObjData *MBDModelTurnStart(Object *arg0, Vec *arg1, s32 arg2) {
     Vec sp18;
     f32 var_f20;
     f32 var_f4;
     omObjData *temp_v0;
 
     MBDVecDirGet(&arg0->coords, arg1, &sp18);
-    temp_v0 = omAddObj(0x1000, 0, 0, -1, func_800D92F8_name_81);
+    temp_v0 = omAddObj(0x1000, 0, 0, -1, sMBDModelTurnMain);
     temp_v0->work[1] = arg2;
     temp_v0->rot.x = sp18.x;
     temp_v0->rot.y = sp18.y;
@@ -652,7 +683,8 @@ omObjData *func_800D9384_name_81(Object *arg0, Vec *arg1, s32 arg2) {
     return temp_v0;
 }
 
-void func_800D94C4_name_81(void) {
+// Writes a rotation into the model matrix for a number of frames.
+void sMBDModelMtxSpinProc(void) {
     NameMovePrcData *data = HuPrcCurrentGet()->user_data;
     Object *obj = data->obj;
     f32 angle = data->unk_04;
@@ -677,8 +709,9 @@ void func_800D94C4_name_81(void) {
     omDelPrcObj(0);
 }
 
-Process *func_800D9668_name_81(Object *obj, f32 arg1, f32 arg2, s32 arg3) {
-    Process *process = omAddPrcObj(func_800D94C4_name_81, 0, 0, 0x40);
+// Start the process that spins a model through its matrix.
+Process *MBDModelMtxSpinCreate(Object *obj, f32 arg1, f32 arg2, s32 arg3) {
+    Process *process = omAddPrcObj(sMBDModelMtxSpinProc, 0, 0, 0x40);
     NameMovePrcData *data = HuMemMemoryAlloc(process->heap, sizeof(NameMovePrcData));
 
     process->user_data = data;
@@ -689,24 +722,26 @@ Process *func_800D9668_name_81(Object *obj, f32 arg1, f32 arg2, s32 arg3) {
     return process;
 }
 
-void func_800D96F4_name_81(void) {
+// Fade a model out, then remove it.
+void sMBDModelFadeKillProc(void) {
     Object *obj = ((NamePrcData *)HuPrcCurrentGet()->user_data)->obj;
 
     Hu3DMotionAttrChange(obj->omObj1->model[0], 3, 0);
-    func_800EFABC_name_81(obj);
+    MBDModelMotionWait(obj);
     MBDModelKill(obj);
     omDelPrcObj(NULL);
 }
 
-void func_800D974C_name_81(Object *arg) {
-    Process *temp = omAddPrcObj(func_800D96F4_name_81, 0, 0, 0x40);
+// Start the fade-out-and-remove process.
+void MBDModelFadeKillCreate(Object *arg) {
+    Process *temp = omAddPrcObj(sMBDModelFadeKillProc, 0, 0, 0x40);
     s32 *data = HuMemMemoryAlloc(temp->heap, 0x10);
 
     temp->user_data = data;
     *data = (s32)arg;
 }
 
-const NameObjModel D_80101C48_name_81[] = {
+const NameObjModel mbdModelFileTbl[] = {
     { 0x0200A2, 9, 1.0f, 0.9f },
     { 0x0300A2, 9, 1.0f, 0.9f },
     { 0x0700A2, 9, 1.0f, 1.2f },

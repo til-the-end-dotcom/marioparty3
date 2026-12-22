@@ -16,48 +16,48 @@ typedef struct NameRecentMg {
     s8 recent[4][10];
 } NameRecentMg;
 extern NameRecentMg D_800CC4A0_main;
-void func_800E3868_name_81(void);
+void MBDTelopMgTypeKill(void);
 
-extern u8 D_80100E84_name_81[];
-extern u8 D_80100E88_name_81[];
-extern u8 D_80100ECC_name_81[];
-extern u8 D_80100ED0_name_81[];
-extern u8 D_80100ED4_name_81[];
-extern u8 D_80100ED8_name_81[];
-extern s8 D_80100EDC_name_81[];
-extern s32 D_80100EE4_name_81[];
-extern s32 D_80100F3C_name_81;
-extern s32 D_80100F40_name_81;
-extern u16 D_80102B74_name_81;
-extern s8 D_80102BA8_name_81[];
-extern s8 D_80102BAD_name_81;
-extern s8 D_80102BAE_name_81;
+extern u8 mbdMgCallListNumTbl[];
+extern u8 mbdMgCallListRandMax[];
+extern u8 mbdMgCallListCursorOfs[];
+extern u8 mbdMgCallListNameOfsY[];
+extern u8 mbdMgCallListRowH[];
+extern u8 mbdMgCallListRowY[];
+extern s8 mbdMgCallListSpinTbl[];
+extern s32 mbdMgCallListMgOfs[];
+extern s32 mbdMgCallHelpWin1;
+extern s32 mbdMgCallHelpWin2;
+extern u16 mbdMgCallListY;
+extern s8 mbdMgCallMgTbl[];
+extern s8 mbdMgCallType;
+extern s8 mbdMgCallListGroup;
 extern s8 D_800CC3E0_main[];
-s32 func_800E1824_name_81(s32, s32, s32);
-void func_800E1854_name_81(s32);
-s32 func_800F37B8_name_81(s32);
-void func_800FFAE0_name_81(s16, s16);
-void func_800DF210_name_81(void);
-void func_800DF49C_name_81(void);
+s32 MBDHelpWinPosCreate(s32, s32, s32);
+void MBDHelpWinKill(s32);
+s32 MBDPlayerComCheck(s32);
+void MBDPlayerVibrate(s16, s16);
+void MBDMgCallClose(void);
+void MBDMgCallCursorSprCreate(void);
 
-extern omObjData *D_80102BA4_name_81;
+extern omObjData *mbdShopListObj;
 extern u32 D_800D2094_main;
-extern u32 D_80100F38_name_81;
+extern u32 mbdMgCallListTick;
 
-void func_800E02B4_name_81(s32);
+void MBDShopListOpen(s32);
 
-s32 func_800EFE20_name_81(f32 arg0);
+s32 MBDRand(f32 arg0);
 
-void func_800E0D64_name_81(s32);
+void MBDCoinChangeKill(s32);
 
-extern s32 D_80102BB8_name_81;
-void func_800DFBF4_name_81(void);
-void func_800DF594_name_81(s32);
+extern s32 mbdMgCallListMode;
+void sMBDMgCallListProc(void);
+void MBDMgCallListShow(s32);
 
-void func_800E03F0_name_81(void);
+void sMBDShopListModelProc(void);
 
-extern u8 D_80102BD4_name_81;
-void func_800E0E70_name_81(s32, s32, s32, s32);
+extern u8 mbdCoinChangeMode;
+void sMBDCoinChangeExec(s32, s32, s32, s32);
 
 typedef struct NameDF1B0Entry {
     /* 0x00 */ s16 id;
@@ -66,28 +66,28 @@ typedef struct NameDF1B0Entry {
     /* 0x06 */ s16 w;
     /* 0x08 */ s16 h;
 } NameDF1B0Entry; // sizeof 0xA
-extern NameDF1B0Entry D_80102B70_name_81[5];
-extern s16 D_80102BB0_name_81;
-extern s16 D_80102BB2_name_81;
-extern s16 D_80102BB4_name_81;
-extern s16 D_80102BB6_name_81;
+extern NameDF1B0Entry mbdMgCallWinTbl[5];
+extern s16 mbdMgCallListCursorSpr;
+extern s16 mbdMgCallListSpr1;
+extern s16 mbdMgCallListSpr2;
+extern s16 mbdMgCallListSpr3;
 
-extern s16 D_80102BC0_name_81[2];
-extern s16 D_80102BC4_name_81[2][2];
-extern s32 D_80102BCC_name_81[2];
+extern s16 mbdCoinChangeSpr[2];
+extern s16 mbdCoinChangeDigitSpr[2][2];
+extern s32 mbdCoinChangeState[2];
 
 Object *MBDModelFileCreate(s32, s32, f32, f32, u32 *);
 void MBDModelTempAllocFree(Object *);
 void MBDModelDispOff(Object *);
 void MBDModelKill(Object *);
-void func_800E363C_name_81(s32, Vec *);
-s32 func_800E3858_name_81(void);
-Object *func_800EED24_name_81(void);
-s32 func_800F66BC_name_81(s32);
-s32 func_800F6CA0_name_81(void);
-void func_800F6CEC_name_81(void);
-void func_800F6F84_name_81(void);
-void func_800E0300_name_81(void);
+void MBDMapIconCreate(s32, Vec *);
+s32 MBDTelopMgTypeStatGet(void);
+Object *MBDWarpPipeObjGet(void);
+s32 MBDStatusMoveStart(s32);
+s32 MBDStatusMoveCheck(void);
+void MBDVsSprCreate(void);
+void MBDVsSprKill(void);
+void MBDShopListCloseReq(void);
 
 typedef struct NameWinPos {
     /* 0x00 */ s16 x;
@@ -95,26 +95,29 @@ typedef struct NameWinPos {
     /* 0x04 */ s16 w;
     /* 0x06 */ s16 h;
 } NameWinPos; // sizeof 8
-extern NameWinPos D_80100E8C_name_81[];
-extern NameWinPos D_80100EB4_name_81[];
-extern u8 D_80100E50_name_81[];
-extern u8 D_80100E5C_name_81[];
-extern u8 D_80100E64_name_81[];
-extern u8 D_80100EEB_name_81[];
-extern Object *D_80100F44_name_81;
-s32 func_800EAA7C_name_81(s32);
+extern NameWinPos mbdMgCallListPos1[];
+extern NameWinPos mbdMgCallListPos2[];
+extern u8 mbdMgCallListTbl1vs1[];
+extern u8 mbdMgCallListTblBattle[];
+extern u8 mbdMgCallListTblDuel[];
+extern u8 mbdMgCallListColorTbl[];
+extern Object *mbdMgCallModel;
+s32 MBDMasuTypeCountGet(s32);
 GW_PLAYER *MBDGetPlayerStruct(s32);
-void func_800DE4D0_name_81(omObjData *);
-void func_800DD9EC_name_81(omObjData *);
+void sMBDMgCallListMain(omObjData *);
+void MBDMgCallListExec(omObjData *);
 
-void func_800DD9A0_name_81(void) {
-    if ((u32)D_800D2094_main >= (u32)(D_80100F38_name_81 + 4)) {
+// Tick sound, at most once every 4 frames.
+void MBDMgCallCursorFXPlay(void) {
+    if ((u32)D_800D2094_main >= (u32)(mbdMgCallListTick + 4)) {
         HuAudFXPlay(0x104);
-        D_80100F38_name_81 = D_800D2094_main;
+        mbdMgCallListTick = D_800D2094_main;
     }
 }
 
-void func_800DD9EC_name_81(omObjData *arg0) {
+// State in work[0]: 0 unfold the list, 4 open it sideways, 1 run the highlight until it
+// stops on the chosen entry, 2 remember the result and close, 3 wait.
+void MBDMgCallListExec(omObjData *arg0) {
     NameDF1B0Entry *entry;
     s32 i;
     s16 new_var;
@@ -129,15 +132,15 @@ void func_800DD9EC_name_81(omObjData *arg0) {
                 if (arg0->scale.y > 1.0f) {
                     arg0->scale.y = 1.0f;
                 }
-                for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
+                for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
                     new_var = 0xE0;
-                    entry = &D_80102B70_name_81[i];
+                    entry = &mbdMgCallWinTbl[i];
                     HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
                     HuWinScaleSet(entry->id, 0.0f, arg0->scale.y);
                 }
                 new_var = 0xE0;
-                HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
-                HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
+                HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
+                HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
                 if (arg0->scale.y >= 1.0f) {
                     arg0->work[0] = 4;
                     arg0->work[1] = 5;
@@ -155,25 +158,25 @@ void func_800DD9EC_name_81(omObjData *arg0) {
             if (arg0->scale.x > 90.0f) {
                 arg0->scale.x = 90.0f;
             }
-            for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
+            for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
                 new_var = 0xE0;
-                entry = &D_80102B70_name_81[i];
+                entry = &mbdMgCallWinTbl[i];
                 HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
                 HuWinScaleSet(entry->id, sindf(arg0->scale.x), arg0->scale.y);
             }
             new_var = 0xE0;
-            HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
-            HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
+            HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
+            HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
             if (arg0->scale.x >= 90.0f) {
-                func_800DD9A0_name_81();
+                MBDMgCallCursorFXPlay();
                 arg0->work[0] = 1;
                 arg0->scale.x = 1.0f;
                 arg0->scale.z = -1.0f;
                 arg0->scale.y = 0.0f;
                 arg0->work[1] = 0;
-                arg0->work[2] = func_800EFE20_name_81((f32)D_80100E84_name_81[D_80102BAD_name_81]);
+                arg0->work[2] = MBDRand((f32)mbdMgCallListNumTbl[mbdMgCallType]);
                 arg0->work[3] = 0;
-                func_800DF49C_name_81();
+                MBDMgCallCursorSprCreate();
             }
             break;
         case 1:
@@ -185,17 +188,17 @@ void func_800DD9EC_name_81(omObjData *arg0) {
                 arg0->scale.z -= 1.0f;
                 if (arg0->scale.y == 0.0f) {
                     arg0->work[1]++;
-                    arg0->work[1] = arg0->work[1] % D_80100E84_name_81[D_80102BAD_name_81];
+                    arg0->work[1] = arg0->work[1] % mbdMgCallListNumTbl[mbdMgCallType];
                 } else {
                     arg0->work[1]--;
                     if (arg0->work[1] >= 0x80U) {
-                        arg0->work[1] = D_80100E84_name_81[D_80102BAD_name_81] - 1;
+                        arg0->work[1] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                     }
                 }
-                func_800DD9A0_name_81();
+                MBDMgCallCursorFXPlay();
             }
-            for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
-                entry = &D_80102B70_name_81[i];
+            for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
+                entry = &mbdMgCallWinTbl[i];
                 if (i == arg0->work[1]) {
                     HuWinBGColSet(entry->id, 0, 0xC8, 0);
                     HuWinBGTPLvlSet(entry->id, 0x100);
@@ -221,19 +224,19 @@ void func_800DD9EC_name_81(omObjData *arg0) {
                         HuAudFXPlay(se);
                         arg0->work[0] = 2;
                         arg0->work[3] = 0x3C;
-                        HuWinNoWaitSet(D_80102B70_name_81[arg0->work[1]].id);
-                        HuWinMesClear(D_80102B70_name_81[arg0->work[1]].id);
-                        HuWinMesSet(D_80102B70_name_81[arg0->work[1]].id,
-                                           D_80100EE4_name_81[D_80102BAD_name_81] + D_80102BA8_name_81[arg0->work[1]] - 1, -2, 4);
-                        HuWinMesColSet(D_80102B70_name_81[arg0->work[1]].id, 1);
-                        HuWinMesPalFirstSet(D_80102B70_name_81[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
-                        HuWinBGColSet(D_80102B70_name_81[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
-                        HuWinMesSpeedSet(D_80102B70_name_81[arg0->work[1]].id, 0);
+                        HuWinNoWaitSet(mbdMgCallWinTbl[arg0->work[1]].id);
+                        HuWinMesClear(mbdMgCallWinTbl[arg0->work[1]].id);
+                        HuWinMesSet(mbdMgCallWinTbl[arg0->work[1]].id,
+                                           mbdMgCallListMgOfs[mbdMgCallType] + mbdMgCallMgTbl[arg0->work[1]] - 1, -2, 4);
+                        HuWinMesColSet(mbdMgCallWinTbl[arg0->work[1]].id, 1);
+                        HuWinMesPalFirstSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
+                        HuWinBGColSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
+                        HuWinMesSpeedSet(mbdMgCallWinTbl[arg0->work[1]].id, 0);
                     } else {
                         arg0->scale.y = 1.0f;
                         arg0->work[2]--;
                         if (arg0->work[2] >= 0x80U) {
-                            arg0->work[2] = D_80100E84_name_81[D_80102BAD_name_81] - 1;
+                            arg0->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                         }
                     }
                 }
@@ -243,13 +246,13 @@ void func_800DD9EC_name_81(omObjData *arg0) {
             if (arg0->work[3] != 0) {
                 arg0->work[3]--;
             } else {
-                D_800CC4A0_main.recent[D_80102BAD_name_81][D_800CC3E0_main[D_80102BAD_name_81]] = D_80102BA8_name_81[arg0->work[2]];
-                D_800CC3E0_main[D_80102BAD_name_81]++;
-                D_800CC3E0_main[D_80102BAD_name_81] = D_800CC3E0_main[D_80102BAD_name_81] % (s32)D_80100E88_name_81[D_80102BAD_name_81 + D_80102BAE_name_81];
-                GWMgNoSet(D_80102BA8_name_81[arg0->work[2]]);
-                if ((GwSystem.current_board_index != 6) || (D_80102BAD_name_81 == 1)) {
-                    func_800E3868_name_81();
-                    func_800DF210_name_81();
+                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[arg0->work[2]];
+                D_800CC3E0_main[mbdMgCallType]++;
+                D_800CC3E0_main[mbdMgCallType] = D_800CC3E0_main[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
+                GWMgNoSet(mbdMgCallMgTbl[arg0->work[2]]);
+                if ((GwSystem.current_board_index != 6) || (mbdMgCallType == 1)) {
+                    MBDTelopMgTypeKill();
+                    MBDMgCallClose();
                 }
             }
             arg0->rot.z += 1.0f;
@@ -258,15 +261,16 @@ void func_800DD9EC_name_81(omObjData *arg0) {
             }
             break;
     }
-    if (D_80102BB4_name_81 != -1) {
-        for (i = 0; !(arg0->rot.z < (f32)D_80100EDC_name_81[i * 2]); i++) {}
-        HuSprPosSet(D_80102BB4_name_81, 0,
-                           (D_80100ED0_name_81[D_80102BAD_name_81] + D_80100EDC_name_81[i * 2 + 1]),
-                           (D_80100ED8_name_81[D_80102BAD_name_81] + (D_80100ED4_name_81[D_80102BAD_name_81] * arg0->work[1])));
+    if (mbdMgCallListSpr2 != -1) {
+        for (i = 0; !(arg0->rot.z < (f32)mbdMgCallListSpinTbl[i * 2]); i++) {}
+        HuSprPosSet(mbdMgCallListSpr2, 0,
+                           (mbdMgCallListNameOfsY[mbdMgCallType] + mbdMgCallListSpinTbl[i * 2 + 1]),
+                           (mbdMgCallListRowY[mbdMgCallType] + (mbdMgCallListRowH[mbdMgCallType] * arg0->work[1])));
     }
 }
 
-void func_800DE4D0_name_81(omObjData *arg0) {
+// Animate the minigame roulette list.
+void sMBDMgCallListMain(omObjData *arg0) {
     NameDF1B0Entry *entry;
     s32 i;
     s32 r;
@@ -281,15 +285,15 @@ void func_800DE4D0_name_81(omObjData *arg0) {
                 if (arg0->scale.y > 1.0f) {
                     arg0->scale.y = 1.0f;
                 }
-                for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
+                for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
                     new_var = 0xE0;
-                    entry = &D_80102B70_name_81[i];
+                    entry = &mbdMgCallWinTbl[i];
                     HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
                     HuWinScaleSet(entry->id, 0.0f, arg0->scale.y);
                 }
                 new_var = 0xE0;
-                HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
-                HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
+                HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
+                HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
                 if (arg0->scale.y >= 1.0f) {
                     arg0->work[0] = 4;
                     arg0->work[1] = 0;
@@ -307,27 +311,27 @@ void func_800DE4D0_name_81(omObjData *arg0) {
             if (arg0->scale.x > 90.0f) {
                 arg0->scale.x = 90.0f;
             }
-            for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
+            for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
                 new_var = 0xE0;
-                entry = &D_80102B70_name_81[i];
+                entry = &mbdMgCallWinTbl[i];
                 HuWinPosSet(entry->id, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
                 HuWinScaleSet(entry->id, sindf(arg0->scale.x), arg0->scale.y);
             }
             new_var = 0xE0;
-            HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, (D_80102B74_name_81 + (D_80100ECC_name_81[D_80102BAD_name_81] - new_var)));
-            HuSprScaleSet(D_80102BB0_name_81, 0, sindf(arg0->scale.x), arg0->scale.y);
+            HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, (mbdMgCallListY + (mbdMgCallListCursorOfs[mbdMgCallType] - new_var)));
+            HuSprScaleSet(mbdMgCallListCursorSpr, 0, sindf(arg0->scale.x), arg0->scale.y);
             if (arg0->scale.x >= 90.0f) {
-                func_800DD9A0_name_81();
+                MBDMgCallCursorFXPlay();
                 arg0->work[0] = 1;
                 arg0->scale.x = 1.0f;
                 arg0->scale.z = -1.0f;
                 arg0->scale.y = 0.0f;
                 arg0->work[1] = 0;
-                arg0->work[2] = func_800EFE20_name_81((f32)D_80100E84_name_81[D_80102BAD_name_81]);
+                arg0->work[2] = MBDRand((f32)mbdMgCallListNumTbl[mbdMgCallType]);
                 arg0->work[3] = 0;
-                func_800DF49C_name_81();
-                D_80100F40_name_81 = func_800E1824_name_81(1, 0xC0, 1);
-                D_80100F3C_name_81 = 0;
+                MBDMgCallCursorSprCreate();
+                mbdMgCallHelpWin2 = MBDHelpWinPosCreate(1, 0xC0, 1);
+                mbdMgCallHelpWin1 = 0;
             }
             break;
         case 1:
@@ -339,17 +343,17 @@ void func_800DE4D0_name_81(omObjData *arg0) {
                 arg0->scale.z -= 1.0f;
                 if (arg0->scale.y >= 0.0f) {
                     arg0->work[1]++;
-                    arg0->work[1] = arg0->work[1] % D_80100E84_name_81[D_80102BAD_name_81];
+                    arg0->work[1] = arg0->work[1] % mbdMgCallListNumTbl[mbdMgCallType];
                 } else {
                     arg0->work[1]--;
                     if (arg0->work[1] >= 0x80U) {
-                        arg0->work[1] = D_80100E84_name_81[D_80102BAD_name_81] - 1;
+                        arg0->work[1] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                     }
                 }
-                func_800DD9A0_name_81();
+                MBDMgCallCursorFXPlay();
             }
-            for (i = 0; i < D_80100E84_name_81[D_80102BAD_name_81]; i++) {
-                entry = &D_80102B70_name_81[i];
+            for (i = 0; i < mbdMgCallListNumTbl[mbdMgCallType]; i++) {
+                entry = &mbdMgCallWinTbl[i];
                 if (i == arg0->work[1]) {
                     HuWinBGColSet(entry->id, 0, 0xC8, 0);
                     HuWinBGTPLvlSet(entry->id, 0x100);
@@ -360,11 +364,11 @@ void func_800DE4D0_name_81(omObjData *arg0) {
                     HuWinPriSet(entry->id, 0x2710);
                 }
             }
-            if (D_80100F3C_name_81 == 0) {
-                if (func_800F37B8_name_81(GwSystem.current_player_index) != 0) {
-                    D_80100F3C_name_81 = 1;
+            if (mbdMgCallHelpWin1 == 0) {
+                if (MBDPlayerComCheck(GwSystem.current_player_index) != 0) {
+                    mbdMgCallHelpWin1 = 1;
                 } else if (D_800C9520_main[GwPlayer[GwSystem.current_player_index].pad] & 0x8000) {
-                    D_80100F3C_name_81 = 1;
+                    mbdMgCallHelpWin1 = 1;
                 }
             } else {
                 if ((arg0->work[1] == arg0->work[2]) || (arg0->scale.x < 1.0f)) {
@@ -376,47 +380,47 @@ void func_800DE4D0_name_81(omObjData *arg0) {
                         if (arg0->scale.y != 0.0f) {
                         stop:
                             HuAudFXPlay(0x105);
-                            switch (D_80102BA8_name_81[arg0->work[2]]) {
+                            switch (mbdMgCallMgTbl[arg0->work[2]]) {
                                 case 1:
                                 case 6:
-                                    func_800FFAE0_name_81(-1, 4);
+                                    MBDPlayerVibrate(-1, 4);
                                     break;
                                 case 2:
                                 case 5:
                                 case 7:
                                 case 8:
-                                    func_800FFAE0_name_81(-1, 2);
+                                    MBDPlayerVibrate(-1, 2);
                                     break;
                                 case 9:
-                                    func_800FFAE0_name_81(-1, 1);
+                                    MBDPlayerVibrate(-1, 1);
                                     break;
                                 case 10:
-                                    func_800FFAE0_name_81(-1, 3);
+                                    MBDPlayerVibrate(-1, 3);
                                     break;
                             }
                             arg0->work[0] = 2;
                             arg0->work[3] = 0x3C;
-                            HuWinNoWaitSet(D_80102B70_name_81[arg0->work[1]].id);
-                            HuWinMesClear(D_80102B70_name_81[arg0->work[1]].id);
-                            HuWinMesSet(D_80102B70_name_81[arg0->work[1]].id,
-                                               D_80100EE4_name_81[D_80102BAD_name_81] + D_80102BA8_name_81[arg0->work[1]] - 1, -2, 4);
-                            HuWinMesColSet(D_80102B70_name_81[arg0->work[1]].id, 1);
-                            HuWinMesPalFirstSet(D_80102B70_name_81[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
-                            HuWinBGColSet(D_80102B70_name_81[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
-                            HuWinMesSpeedSet(D_80102B70_name_81[arg0->work[1]].id, 0);
+                            HuWinNoWaitSet(mbdMgCallWinTbl[arg0->work[1]].id);
+                            HuWinMesClear(mbdMgCallWinTbl[arg0->work[1]].id);
+                            HuWinMesSet(mbdMgCallWinTbl[arg0->work[1]].id,
+                                               mbdMgCallListMgOfs[mbdMgCallType] + mbdMgCallMgTbl[arg0->work[1]] - 1, -2, 4);
+                            HuWinMesColSet(mbdMgCallWinTbl[arg0->work[1]].id, 1);
+                            HuWinMesPalFirstSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xA0, 0xA0, 0xA0);
+                            HuWinBGColSet(mbdMgCallWinTbl[arg0->work[1]].id, 0xFE, 0xFF, 0xD0);
+                            HuWinMesSpeedSet(mbdMgCallWinTbl[arg0->work[1]].id, 0);
                         } else {
-                            r = func_800EFE20_name_81(100.0f);
+                            r = MBDRand(100.0f);
                             if (r < 15) {
                                 goto stop;
                             }
                             if (r < 65) {
                                 arg0->scale.y = 1.0f;
                                 arg0->work[2]++;
-                                arg0->work[2] = arg0->work[2] % D_80100E84_name_81[D_80102BAD_name_81];
+                                arg0->work[2] = arg0->work[2] % mbdMgCallListNumTbl[mbdMgCallType];
                             } else if (r < 85) {
                                 arg0->scale.y = 1.0f;
                                 arg0->work[2] += 2;
-                                arg0->work[2] = arg0->work[2] % D_80100E84_name_81[D_80102BAD_name_81];
+                                arg0->work[2] = arg0->work[2] % mbdMgCallListNumTbl[mbdMgCallType];
                             } else {
                                 if (r < 95) {
                                     arg0->scale.y = -1.0f;
@@ -424,12 +428,12 @@ void func_800DE4D0_name_81(omObjData *arg0) {
                                     arg0->scale.y = -1.0f;
                                     arg0->work[2]--;
                                     if (arg0->work[2] >= 0x80U) {
-                                        arg0->work[2] = D_80100E84_name_81[D_80102BAD_name_81] - 1;
+                                        arg0->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                                     }
                                 }
                                 arg0->work[2]--;
                                 if (arg0->work[2] >= 0x80U) {
-                                    arg0->work[2] = D_80100E84_name_81[D_80102BAD_name_81] - 1;
+                                    arg0->work[2] = mbdMgCallListNumTbl[mbdMgCallType] - 1;
                                 }
                             }
                         }
@@ -441,13 +445,13 @@ void func_800DE4D0_name_81(omObjData *arg0) {
             if (arg0->work[3] != 0) {
                 arg0->work[3]--;
             } else {
-                D_800CC4A0_main.recent[D_80102BAD_name_81][D_800CC3E0_main[D_80102BAD_name_81]] = D_80102BA8_name_81[arg0->work[2]];
-                D_800CC3E0_main[D_80102BAD_name_81]++;
-                D_800CC3E0_main[D_80102BAD_name_81] = D_800CC3E0_main[D_80102BAD_name_81] % (s32)D_80100E88_name_81[D_80102BAD_name_81 + D_80102BAE_name_81];
-                GWMgNoSet(D_80102BA8_name_81[arg0->work[2]]);
-                if ((GwSystem.current_board_index != 6) || (D_80102BAD_name_81 == 1)) {
-                    func_800E1854_name_81(D_80100F40_name_81);
-                    func_800DF210_name_81();
+                D_800CC4A0_main.recent[mbdMgCallType][D_800CC3E0_main[mbdMgCallType]] = mbdMgCallMgTbl[arg0->work[2]];
+                D_800CC3E0_main[mbdMgCallType]++;
+                D_800CC3E0_main[mbdMgCallType] = D_800CC3E0_main[mbdMgCallType] % (s32)mbdMgCallListRandMax[mbdMgCallType + mbdMgCallListGroup];
+                GWMgNoSet(mbdMgCallMgTbl[arg0->work[2]]);
+                if ((GwSystem.current_board_index != 6) || (mbdMgCallType == 1)) {
+                    MBDHelpWinKill(mbdMgCallHelpWin2);
+                    MBDMgCallClose();
                 }
             }
             arg0->rot.z += 1.0f;
@@ -456,15 +460,16 @@ void func_800DE4D0_name_81(omObjData *arg0) {
             }
             break;
     }
-    if (D_80102BB4_name_81 != -1) {
-        for (i = 0; !(arg0->rot.z < (f32)D_80100EDC_name_81[i * 2]); i++) {}
-        HuSprPosSet(D_80102BB4_name_81, 0,
-                           (D_80100ED0_name_81[D_80102BAD_name_81] + D_80100EDC_name_81[i * 2 + 1]),
-                           (D_80100ED8_name_81[D_80102BAD_name_81] + (D_80100ED4_name_81[D_80102BAD_name_81] * arg0->work[1])));
+    if (mbdMgCallListSpr2 != -1) {
+        for (i = 0; !(arg0->rot.z < (f32)mbdMgCallListSpinTbl[i * 2]); i++) {}
+        HuSprPosSet(mbdMgCallListSpr2, 0,
+                           (mbdMgCallListNameOfsY[mbdMgCallType] + mbdMgCallListSpinTbl[i * 2 + 1]),
+                           (mbdMgCallListRowY[mbdMgCallType] + (mbdMgCallListRowH[mbdMgCallType] * arg0->work[1])));
     }
 }
 
-void func_800DF154_name_81(void) {
+// Forget which minigames were played recently.
+void MBDMgCallHisInit(void) {
     s32 category;
     s32 i;
 
@@ -476,101 +481,106 @@ void func_800DF154_name_81(void) {
     }
 }
 
-void func_800DF1B0_name_81(void) {
+// Reset the minigame roulette.
+void MBDMgCallInit(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        D_80102B70_name_81[i].id = -1;
+        mbdMgCallWinTbl[i].id = -1;
     }
-    D_80102BA4_name_81 = 0;
-    D_80102BB2_name_81 = -1;
-    D_80102BB0_name_81 = -1;
-    D_80102BB6_name_81 = -1;
-    D_80102BB4_name_81 = -1;
+    mbdShopListObj = 0;
+    mbdMgCallListSpr1 = -1;
+    mbdMgCallListCursorSpr = -1;
+    mbdMgCallListSpr3 = -1;
+    mbdMgCallListSpr2 = -1;
 }
 
-void func_800DF210_name_81(void) {
+// Remove the minigame roulette.
+void MBDMgCallClose(void) {
     ItemSlotEntry *entry;
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(D_80102B70_name_81); i++) {
-        entry = &D_80102B70_name_81[i];
+    for (i = 0; i < ARRAY_COUNT(mbdMgCallWinTbl); i++) {
+        entry = &mbdMgCallWinTbl[i];
         if (entry->obj != -1) {
             HuWinKill(entry->obj);
             entry->obj = -1;
         }
     }
 
-    if (D_80102BA4_name_81 != NULL) {
-        omDelObj(D_80102BA4_name_81);
-        D_80102BA4_name_81 = NULL;
+    if (mbdShopListObj != NULL) {
+        omDelObj(mbdShopListObj);
+        mbdShopListObj = NULL;
     }
 
-    if (D_80102BB0_name_81 != -1) {
-        HuSprGrpKill(D_80102BB0_name_81);
-        D_80102BB0_name_81 = -1;
+    if (mbdMgCallListCursorSpr != -1) {
+        HuSprGrpKill(mbdMgCallListCursorSpr);
+        mbdMgCallListCursorSpr = -1;
     }
 
-    if (D_80102BB2_name_81 != -1) {
-        HuSprKill(D_80102BB2_name_81);
-        D_80102BB2_name_81 = -1;
+    if (mbdMgCallListSpr1 != -1) {
+        HuSprKill(mbdMgCallListSpr1);
+        mbdMgCallListSpr1 = -1;
     }
 
-    if (D_80102BB4_name_81 != -1) {
-        HuSprGrpKill(D_80102BB4_name_81);
-        D_80102BB4_name_81 = -1;
+    if (mbdMgCallListSpr2 != -1) {
+        HuSprGrpKill(mbdMgCallListSpr2);
+        mbdMgCallListSpr2 = -1;
     }
 
-    if (D_80102BB6_name_81 != -1) {
-        HuSprKill(D_80102BB6_name_81);
-        D_80102BB6_name_81 = -1;
+    if (mbdMgCallListSpr3 != -1) {
+        HuSprKill(mbdMgCallListSpr3);
+        mbdMgCallListSpr3 = -1;
     }
 }
 
-void func_800DF348_name_81(void) {
+// Create the background sprite of the list.
+void MBDMgCallListBgSprCreate(void) {
     void *data;
 
-    if (D_80102BB0_name_81 == -1) {
-        D_80102BB0_name_81 = HuSprGrpCreate(1, 0);
-        if (D_80102BAD_name_81 == 1) {
+    if (mbdMgCallListCursorSpr == -1) {
+        mbdMgCallListCursorSpr = HuSprGrpCreate(1, 0);
+        if (mbdMgCallType == 1) {
             data = DataRead(0x130106);
         } else {
             data = DataRead(0x130116);
         }
-        D_80102BB2_name_81 = HuSprResRead(data);
+        mbdMgCallListSpr1 = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80102BB0_name_81, 0, D_80102BB2_name_81, 0);
-        HuSprPriSet(D_80102BB0_name_81, 0, 0x4770);
-        HuSprAttrSet(D_80102BB0_name_81, 0, 0x1000);
-        HuSprPosSet(D_80102BB0_name_81, 0, 0xA0, D_80100ECC_name_81[D_80102BAD_name_81] + D_80102B74_name_81);
-        if (D_80102BAD_name_81 != 1) {
-            HuSprColorSet(D_80102BB0_name_81, 0, 0xD7, 0x3D, 0xBE);
+        HuSprResSet(mbdMgCallListCursorSpr, 0, mbdMgCallListSpr1, 0);
+        HuSprPriSet(mbdMgCallListCursorSpr, 0, 0x4770);
+        HuSprAttrSet(mbdMgCallListCursorSpr, 0, 0x1000);
+        HuSprPosSet(mbdMgCallListCursorSpr, 0, 0xA0, mbdMgCallListCursorOfs[mbdMgCallType] + mbdMgCallListY);
+        if (mbdMgCallType != 1) {
+            HuSprColorSet(mbdMgCallListCursorSpr, 0, 0xD7, 0x3D, 0xBE);
         } else {
-            HuSprColorSet(D_80102BB0_name_81, 0, 0, 0x64, 0);
+            HuSprColorSet(mbdMgCallListCursorSpr, 0, 0, 0x64, 0);
         }
     }
 }
 
-void func_800DF49C_name_81(void) {
+// Create the list cursor sprite.
+void MBDMgCallCursorSprCreate(void) {
     s32 files[2] = { 0x130210, 0x130105 };
     void *data;
 
-    if (D_80102BB4_name_81 == -1) {
-        D_80102BB4_name_81 = HuSprGrpCreate(1, 4);
-        data = DataRead(files[D_80102BAD_name_81]);
-        D_80102BB6_name_81 = HuSprResRead(data);
+    if (mbdMgCallListSpr2 == -1) {
+        mbdMgCallListSpr2 = HuSprGrpCreate(1, 4);
+        data = DataRead(files[mbdMgCallType]);
+        mbdMgCallListSpr3 = HuSprResRead(data);
         DataClose(data);
-        HuSprResSet(D_80102BB4_name_81, 0, D_80102BB6_name_81, 0);
-        HuSprPriSet(D_80102BB4_name_81, 0, 0x100);
-        HuSprAttrSet(D_80102BB4_name_81, 0, 0);
-        HuSprPosSet(D_80102BB4_name_81, 0, D_80100ED0_name_81[D_80102BAD_name_81], 0x9A);
+        HuSprResSet(mbdMgCallListSpr2, 0, mbdMgCallListSpr3, 0);
+        HuSprPriSet(mbdMgCallListSpr2, 0, 0x100);
+        HuSprAttrSet(mbdMgCallListSpr2, 0, 0);
+        HuSprPosSet(mbdMgCallListSpr2, 0, mbdMgCallListNameOfsY[mbdMgCallType], 0x9A);
     }
 }
 
-void func_800DF594_name_81(s32 arg0) {
+// Build the list of minigames for one type.
+void MBDMgCallListShow(s32 arg0) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
-    NameWinPos *pos[2] = { D_80100E8C_name_81, D_80100EB4_name_81 };
-    u8 *lists[4] = { D_80100E50_name_81, D_80100E64_name_81, D_80100E5C_name_81, D_80100E64_name_81 };
+    NameWinPos *pos[2] = { mbdMgCallListPos1, mbdMgCallListPos2 };
+    u8 *lists[4] = { mbdMgCallListTbl1vs1, mbdMgCallListTblDuel, mbdMgCallListTblBattle, mbdMgCallListTblDuel };
     u8 counts[4] = { 10, 30, 7, 30 };
     s32 palettes[2] = { 5, 20 };
     ItemSlotEntry *entry;
@@ -582,11 +592,11 @@ void func_800DF594_name_81(s32 arg0) {
     s32 k;
 
     mode = arg0;
-    D_80102BAD_name_81 = mode;
+    mbdMgCallType = mode;
     ofs = (_CheckFlag(0x20) != 0) * 2;
-    D_80102BAE_name_81 = ofs;
-    for (i = 0; i < D_80100E84_name_81[mode]; i++) {
-        entry = &D_80102B70_name_81[i];
+    mbdMgCallListGroup = ofs;
+    for (i = 0; i < mbdMgCallListNumTbl[mode]; i++) {
+        entry = &mbdMgCallWinTbl[i];
         entry->x = pos[mode][i].x;
         entry->y = pos[mode][i].y;
         entry->w = pos[mode][i].w;
@@ -598,9 +608,9 @@ void func_800DF594_name_81(s32 arg0) {
         HuWinCenterPointSet(entry->obj, entry->w / 2, entry->h / 2);
         HuWinBGTPLvlSet(entry->obj, 0);
         while (1) {
-            D_80102BA8_name_81[i] = lists[mode + ofs][func_800EFE20_name_81(counts[mode + ofs])];
+            mbdMgCallMgTbl[i] = lists[mode + ofs][MBDRand(counts[mode + ofs])];
             for (j = 0; j < i; j++) {
-                if (j != i && D_80102BA8_name_81[j] == D_80102BA8_name_81[i]) {
+                if (j != i && mbdMgCallMgTbl[j] == mbdMgCallMgTbl[i]) {
                     break;
                 }
             }
@@ -608,16 +618,16 @@ void func_800DF594_name_81(s32 arg0) {
                 continue;
             }
             if (mode != 1) {
-                for (k = 0; k < D_80100E88_name_81[mode + ofs]; k++) {
-                    if (D_80102BA8_name_81[i] == D_800CC4A0_main.recent[mode][k]) {
+                for (k = 0; k < mbdMgCallListRandMax[mode + ofs]; k++) {
+                    if (mbdMgCallMgTbl[i] == D_800CC4A0_main.recent[mode][k]) {
                         break;
                     }
                 }
-                if (k != D_80100E88_name_81[mode + ofs]) {
+                if (k != mbdMgCallListRandMax[mode + ofs]) {
                     continue;
                 }
             } else {
-                switch ((s8)(D_80102BA8_name_81[i] - 1)) {
+                switch ((s8)(mbdMgCallMgTbl[i] - 1)) {
                     case 0:
                         if (player->star == 5) {
                             continue;
@@ -658,37 +668,37 @@ void func_800DF594_name_81(s32 arg0) {
                         }
                         break;
                     case 9:
-                        if (func_800EAA7C_name_81(GwPlayer[GwSystem.current_player_index].chr + 11) != 0) {
+                        if (MBDMasuTypeCountGet(GwPlayer[GwSystem.current_player_index].chr + 11) != 0) {
                             break;
                         }
                         /* fallthrough */
                     case 5:
-                        if (func_800EAA7C_name_81(GwPlayer[(s8)(GwSystem.current_player_index ^ 1)].chr + 11) == 0) {
+                        if (MBDMasuTypeCountGet(GwPlayer[(s8)(GwSystem.current_player_index ^ 1)].chr + 11) == 0) {
                             continue;
                         }
                         break;
                 }
             }
             HuWinNoWaitSet(entry->obj);
-            if (D_80102BAD_name_81 != 1) {
-                if (GWMgUnlockCheck(D_80102BA8_name_81[i] - 1) == 0) {
+            if (mbdMgCallType != 1) {
+                if (GWMgUnlockCheck(mbdMgCallMgTbl[i] - 1) == 0) {
                     HuWinMesSet(entry->obj, 0x4748, -2, 4);
                 } else {
-                    HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                    HuWinMesSet(entry->obj, mbdMgCallMgTbl[i] + mbdMgCallListMgOfs[mode] - 1, -2, 4);
                 }
             } else {
-                HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                HuWinMesSet(entry->obj, mbdMgCallMgTbl[i] + mbdMgCallListMgOfs[mode] - 1, -2, 4);
             }
-            HuWinMesColSet(entry->obj, D_80100EEB_name_81[D_80102BA8_name_81[i]]);
+            HuWinMesColSet(entry->obj, mbdMgCallListColorTbl[mbdMgCallMgTbl[i]]);
             HuWinMesSpeedSet(entry->obj, 0);
             break;
         }
     }
-    if (D_80102BAD_name_81 != 1) {
-        D_80102BA4_name_81 = obj = omAddObj(-0x8000, 0, 0, -1, func_800DD9EC_name_81);
+    if (mbdMgCallType != 1) {
+        mbdShopListObj = obj = omAddObj(-0x8000, 0, 0, -1, MBDMgCallListExec);
         obj->work[1] = 5;
     } else {
-        D_80102BA4_name_81 = obj = omAddObj(-0x8000, 0, 0, -1, func_800DE4D0_name_81);
+        mbdShopListObj = obj = omAddObj(-0x8000, 0, 0, -1, sMBDMgCallListMain);
         obj->work[1] = 0;
     }
     obj->work[0] = 3;
@@ -696,13 +706,14 @@ void func_800DF594_name_81(s32 arg0) {
     obj->rot.z = 0.0f;
     obj->scale.x = 10.0f;
     obj->scale.y = 0.0f;
-    func_800DF348_name_81();
+    MBDMgCallListBgSprCreate();
 }
 
-void func_800DFBF4_name_81(void) {
+// Run the roulette and pick a minigame.
+void sMBDMgCallListProc(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
-    NameWinPos *pos[2] = { D_80100E8C_name_81, D_80100EB4_name_81 };
-    u8 *lists[4] = { D_80100E50_name_81, D_80100E64_name_81, D_80100E5C_name_81, D_80100E64_name_81 };
+    NameWinPos *pos[2] = { mbdMgCallListPos1, mbdMgCallListPos2 };
+    u8 *lists[4] = { mbdMgCallListTbl1vs1, mbdMgCallListTblDuel, mbdMgCallListTblBattle, mbdMgCallListTblDuel };
     u8 counts[4] = { 10, 30, 7, 30 };
     s32 palettes[2] = { 5, 20 };
     ItemSlotEntry *entry;
@@ -713,15 +724,15 @@ void func_800DFBF4_name_81(void) {
     s32 j;
     s32 k;
 
-    mode = D_80102BB8_name_81;
-    D_80102BAD_name_81 = mode;
+    mode = mbdMgCallListMode;
+    mbdMgCallType = mode;
     ofs = (_CheckFlag(0x20) != 0) * 2;
-    D_80102BAE_name_81 = ofs;
-    if (D_80100F44_name_81 != NULL) {
-        Hu3DMotionSpeedSet(D_80100F44_name_81->omObj1->model[0], 2.0f);
+    mbdMgCallListGroup = ofs;
+    if (mbdMgCallModel != NULL) {
+        Hu3DMotionSpeedSet(mbdMgCallModel->omObj1->model[0], 2.0f);
     }
-    for (i = 0; i < D_80100E84_name_81[mode]; i++) {
-        entry = &D_80102B70_name_81[i];
+    for (i = 0; i < mbdMgCallListNumTbl[mode]; i++) {
+        entry = &mbdMgCallWinTbl[i];
         entry->x = pos[mode][i].x;
         entry->y = pos[mode][i].y;
         entry->w = pos[mode][i].w;
@@ -734,9 +745,9 @@ void func_800DFBF4_name_81(void) {
         HuWinBGTPLvlSet(entry->obj, 0);
         HuPrcVSleep();
         while (1) {
-            D_80102BA8_name_81[i] = lists[mode + ofs][func_800EFE20_name_81(counts[mode + ofs])];
+            mbdMgCallMgTbl[i] = lists[mode + ofs][MBDRand(counts[mode + ofs])];
             for (j = 0; j < i; j++) {
-                if (j != i && D_80102BA8_name_81[j] == D_80102BA8_name_81[i]) {
+                if (j != i && mbdMgCallMgTbl[j] == mbdMgCallMgTbl[i]) {
                     break;
                 }
             }
@@ -744,16 +755,16 @@ void func_800DFBF4_name_81(void) {
                 continue;
             }
             if (mode != 1) {
-                for (k = 0; k < D_80100E88_name_81[mode + ofs]; k++) {
-                    if (D_80102BA8_name_81[i] == D_800CC4A0_main.recent[mode][k]) {
+                for (k = 0; k < mbdMgCallListRandMax[mode + ofs]; k++) {
+                    if (mbdMgCallMgTbl[i] == D_800CC4A0_main.recent[mode][k]) {
                         break;
                     }
                 }
-                if (k != D_80100E88_name_81[mode + ofs]) {
+                if (k != mbdMgCallListRandMax[mode + ofs]) {
                     continue;
                 }
             } else {
-                switch ((s8)(D_80102BA8_name_81[i] - 1)) {
+                switch ((s8)(mbdMgCallMgTbl[i] - 1)) {
                     case 0:
                         if (player->star == 5) {
                             continue;
@@ -794,38 +805,38 @@ void func_800DFBF4_name_81(void) {
                         }
                         break;
                     case 9:
-                        if (func_800EAA7C_name_81(GwPlayer[GwSystem.current_player_index].chr + 11) != 0) {
+                        if (MBDMasuTypeCountGet(GwPlayer[GwSystem.current_player_index].chr + 11) != 0) {
                             break;
                         }
                         /* fallthrough */
                     case 5:
-                        if (func_800EAA7C_name_81(GwPlayer[(s8)(GwSystem.current_player_index ^ 1)].chr + 11) == 0) {
+                        if (MBDMasuTypeCountGet(GwPlayer[(s8)(GwSystem.current_player_index ^ 1)].chr + 11) == 0) {
                             continue;
                         }
                         break;
                 }
             }
             HuWinNoWaitSet(entry->obj);
-            if (D_80102BAD_name_81 != 1) {
-                if (GWMgUnlockCheck(D_80102BA8_name_81[i] - 1) == 0) {
+            if (mbdMgCallType != 1) {
+                if (GWMgUnlockCheck(mbdMgCallMgTbl[i] - 1) == 0) {
                     HuWinMesSet(entry->obj, 0x4748, -2, 4);
                 } else {
-                    HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                    HuWinMesSet(entry->obj, mbdMgCallMgTbl[i] + mbdMgCallListMgOfs[mode] - 1, -2, 4);
                 }
             } else {
-                HuWinMesSet(entry->obj, D_80102BA8_name_81[i] + D_80100EE4_name_81[mode] - 1, -2, 4);
+                HuWinMesSet(entry->obj, mbdMgCallMgTbl[i] + mbdMgCallListMgOfs[mode] - 1, -2, 4);
             }
-            HuWinMesColSet(entry->obj, D_80100EEB_name_81[D_80102BA8_name_81[i]]);
+            HuWinMesColSet(entry->obj, mbdMgCallListColorTbl[mbdMgCallMgTbl[i]]);
             HuWinMesSpeedSet(entry->obj, 0);
             HuPrcVSleep();
             break;
         }
     }
-    if (D_80102BAD_name_81 != 1) {
-        D_80102BA4_name_81 = obj = omAddObj(-0x8000, 0, 0, -1, func_800DD9EC_name_81);
+    if (mbdMgCallType != 1) {
+        mbdShopListObj = obj = omAddObj(-0x8000, 0, 0, -1, MBDMgCallListExec);
         obj->work[1] = 5;
     } else {
-        D_80102BA4_name_81 = obj = omAddObj(-0x8000, 0, 0, -1, func_800DE4D0_name_81);
+        mbdShopListObj = obj = omAddObj(-0x8000, 0, 0, -1, sMBDMgCallListMain);
         obj->work[1] = 0;
     }
     obj->work[0] = 3;
@@ -833,27 +844,31 @@ void func_800DFBF4_name_81(void) {
     obj->rot.z = 0.0f;
     obj->scale.x = 10.0f;
     obj->scale.y = 0.0f;
-    func_800DF348_name_81();
-    if (D_80100F44_name_81 != NULL) {
-        Hu3DMotionSpeedSet(D_80100F44_name_81->omObj1->model[0], 1.0f);
+    MBDMgCallListBgSprCreate();
+    if (mbdMgCallModel != NULL) {
+        Hu3DMotionSpeedSet(mbdMgCallModel->omObj1->model[0], 1.0f);
     }
     omDelPrcObj(NULL);
 }
 
-void func_800E02B4_name_81(s32 mode) {
-    D_80102BB8_name_81 = mode;
+// Show the list right away or through its process.
+void MBDShopListOpen(s32 mode) {
+    mbdMgCallListMode = mode;
     if (mode != 1) {
-        omAddPrcObj(func_800DFBF4_name_81, 0, 0, 0);
+        omAddPrcObj(sMBDMgCallListProc, 0, 0, 0);
     } else {
-        func_800DF594_name_81(mode);
+        MBDMgCallListShow(mode);
     }
 }
 
-void func_800E0300_name_81(void) {
-    D_80102BA4_name_81->work[0] = 0;
+// Ask the list to close.
+void MBDShopListCloseReq(void) {
+    mbdShopListObj->work[0] = 0;
 }
 
-void func_800E0310_name_81(u8 *output, s32 count) {
+// Fisher–Yates shuffle via selection with removal
+// Write the numbers 0..count in random order.
+void MBDArrayShuffle(u8 *output, s32 count) {
     s8 pool[256];
     s32 i;
     s32 j;
@@ -864,7 +879,7 @@ void func_800E0310_name_81(u8 *output, s32 count) {
     }
 
     for (i = 0; i <= count; i++) {
-        randIndex = func_800EFE20_name_81((f32)(count - i + 1));
+        randIndex = MBDRand((f32)(count - i + 1));
         output[i] = pool[randIndex];
 
         /* Remove picked element by shifting the rest down */
@@ -888,9 +903,10 @@ void func_800E0310_name_81(u8 *output, s32 count) {
     NAME_OBJ_MTX(o)                                                                            \
     [5] = NAME_OBJ_MTX(o)[15] = 1.0f
 
-void func_800E03F0_name_81(void) {
+// Animate the model shown with the list.
+void sMBDShopListModelProc(void) {
     Process *process = HuPrcCurrentGet();
-    Object *player = func_800EED24_name_81();
+    Object *player = MBDWarpPipeObjGet();
     Object *shadow;
     s32 *state;
     s32 i;
@@ -938,13 +954,13 @@ void func_800E03F0_name_81(void) {
                 break;
             case 1:
                 HuPrcSleep(1);
-                func_800E363C_name_81(0, &shadow->coords);
+                MBDMapIconCreate(0, &shadow->coords);
                 HuPrcSleep(15);
                 (*state)++;
                 break;
             case 2:
-                func_800F66BC_name_81(2);
-                func_800F6CEC_name_81();
+                MBDStatusMoveStart(2);
+                MBDVsSprCreate();
                 (*state)++;
                 timer = 0;
                 break;
@@ -956,7 +972,7 @@ void func_800E03F0_name_81(void) {
                         HuAudFXPlay(0x206);
                     }
                 }
-                if (func_800F6CA0_name_81() == 0) {
+                if (MBDStatusMoveCheck() == 0) {
                     for (i = 0; i < 2; i++) {
                         if (!(GwPlayer[i].stat & 1)) {
                             break;
@@ -972,14 +988,14 @@ void func_800E03F0_name_81(void) {
                             break;
                         }
                     }
-                    func_800E0300_name_81();
-                    func_800F66BC_name_81(5);
+                    MBDShopListCloseReq();
+                    MBDStatusMoveStart(5);
                     (*state)++;
                 }
                 break;
             case 4:
-                if (func_800E3858_name_81() == 0) {
-                    func_800F6F84_name_81();
+                if (MBDTelopMgTypeStatGet() == 0) {
+                    MBDVsSprKill();
                     MBDModelKill(shadow);
                     omDelPrcObj(NULL);
                 }
@@ -989,40 +1005,44 @@ void func_800E03F0_name_81(void) {
     }
 }
 
-Process *func_800E0888_name_81(void) {
+// TODO: this and MBDMgCallBattleCreate might potentially use different structs that happen to be the same size. unsure
+Process *MBDMgCallCreate(void) {
     Process *process;
     s32 *work;
 
-    process = omAddPrcObj(func_800E03F0_name_81, 0, 0x2000, 0x40);
+    process = omAddPrcObj(sMBDShopListModelProc, 0, 0x2000, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = work;
     *work = 0;
     return process;
 }
 
-void func_800E08D8_name_81(void) {
-    func_800E02B4_name_81(1);
+// Show the list and wait until it has closed.
+void sMBDShopListViewProc(void) {
+    MBDShopListOpen(1);
     HuPrcVSleep();
-    func_800E0300_name_81();
+    MBDShopListCloseReq();
     do {
         HuPrcVSleep();
-    } while (D_80102BA4_name_81 != NULL);
+    } while (mbdShopListObj != NULL);
     omDelPrcObj(NULL);
 }
 
-Process *func_800E0924_name_81(void) {
-    return omAddPrcObj(func_800E08D8_name_81, 0, 0x2000, 0);
+// Start the list view process.
+Process *MBDShopListViewCreate(void) {
+    return omAddPrcObj(sMBDShopListViewProc, 0, 0x2000, 0);
 }
 
-extern f32 D_80102BD8_name_81[][2];
-extern f32 D_80100F50_name_81[][2];
+extern f32 mbdCoinChangePos[][2];
+extern f32 mbdCoinChangePosTbl[][2];
 
-void func_800E0950_name_81(omObjData *arg0) {
+// Bob the number up or down, then squash it flat and remove it after 30 frames.
+void sMBDCoinChangeMain(omObjData *arg0) {
     Vec sp10;
     f32 sp20[2];
     s32 i;
 
-    switch (D_80102BD4_name_81) {
+    switch (mbdCoinChangeMode) {
         case 1:
             sp10.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
             sp10.y = GwPlayer[arg0->work[3]].player_obj->coords.y + 30.0f;
@@ -1030,12 +1050,12 @@ void func_800E0950_name_81(omObjData *arg0) {
             MBDCamera3Dto2D(&sp10, sp20);
             break;
         case 0:
-            sp20[0] = D_80100F50_name_81[arg0->work[3]][0];
-            sp20[1] = D_80100F50_name_81[arg0->work[3]][1];
+            sp20[0] = mbdCoinChangePosTbl[arg0->work[3]][0];
+            sp20[1] = mbdCoinChangePosTbl[arg0->work[3]][1];
             break;
         default:
-            sp20[0] = D_80102BD8_name_81[arg0->work[3]][0];
-            sp20[1] = D_80102BD8_name_81[arg0->work[3]][1];
+            sp20[0] = mbdCoinChangePos[arg0->work[3]][0];
+            sp20[1] = mbdCoinChangePos[arg0->work[3]][1];
             break;
     }
 
@@ -1045,7 +1065,7 @@ void func_800E0950_name_81(omObjData *arg0) {
         } else {
             arg0->trans.y += 1.5f;
         }
-        HuSprPosSet(D_80102BC0_name_81[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
+        HuSprPosSet(mbdCoinChangeSpr[arg0->work[3]], 0, sp20[0], (sp20[1] + arg0->trans.y));
     } else if (arg0->work[0] >= 0x18U) {
         arg0->scale.x += 0.4f;
         arg0->scale.y -= 0.3f;
@@ -1058,7 +1078,7 @@ void func_800E0950_name_81(omObjData *arg0) {
         }
 
         for (i = 1; i < arg0->work[1]; i++) {
-            HuSprScaleSet(D_80102BC0_name_81[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
+            HuSprScaleSet(mbdCoinChangeSpr[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
         }
     } else if (arg0->work[0] >= 22) {
         arg0->scale.y -= 0.3f;
@@ -1067,63 +1087,67 @@ void func_800E0950_name_81(omObjData *arg0) {
         }
 
         for (i = 1; i < arg0->work[1]; i++) {
-            HuSprScaleSet(D_80102BC0_name_81[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
+            HuSprScaleSet(mbdCoinChangeSpr[arg0->work[3]], i, arg0->scale.x, arg0->scale.y);
         }
     }
 
     if (arg0->work[0] >= 30) {
-        func_800E0D64_name_81(arg0->work[3]);
+        MBDCoinChangeKill(arg0->work[3]);
         return;
     }
 
     arg0->work[0]++;
 }
 
-void func_800E0CEC_name_81(void) {
+// Reset the coin change pop-ups.
+void MBDCoinChangeInit(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
-        D_80102BC0_name_81[i] = -1;
-        D_80102BCC_name_81[i] = 0;
+        mbdCoinChangeSpr[i] = -1;
+        mbdCoinChangeState[i] = 0;
         for (j = 0; j < 2; j++) {
-            D_80102BC4_name_81[i][j] = -1;
+            mbdCoinChangeDigitSpr[i][j] = -1;
         }
     }
 }
 
-void func_800E0D64_name_81(s32 arg0) {
+// Remove one player's coin change pop-up.
+void MBDCoinChangeKill(s32 arg0) {
     s32 i;
 
-    if (D_80102BC0_name_81[arg0] != -1) {
-        HuSprGrpKill(D_80102BC0_name_81[arg0]);
-        D_80102BC0_name_81[arg0] = -1;
+    if (mbdCoinChangeSpr[arg0] != -1) {
+        HuSprGrpKill(mbdCoinChangeSpr[arg0]);
+        mbdCoinChangeSpr[arg0] = -1;
     }
-    if (D_80102BCC_name_81[arg0] != 0) {
-        omDelObj(D_80102BCC_name_81[arg0]);
-        D_80102BCC_name_81[arg0] = 0;
+    if (mbdCoinChangeState[arg0] != 0) {
+        omDelObj(mbdCoinChangeState[arg0]);
+        mbdCoinChangeState[arg0] = 0;
     }
 
     for (i = 0; i < UNK_SIZE2; i++) {
-        if (D_80102BC4_name_81[arg0][i] != -1) {
-            HuSprKill(D_80102BC4_name_81[arg0][i]);
-            D_80102BC4_name_81[arg0][i] = -1;
+        if (mbdCoinChangeDigitSpr[arg0][i] != -1) {
+            HuSprKill(mbdCoinChangeDigitSpr[arg0][i]);
+            mbdCoinChangeDigitSpr[arg0][i] = -1;
         }
     }
 }
 
-void func_800E0E38_name_81(void) {
+// Remove all coin change pop-ups.
+void MBDCoinChangeKillAll(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        func_800E0D64_name_81(i);
+        MBDCoinChangeKill(i);
     }
 }
 
-#define N81_OBJ ((omObjData **)D_80102BCC_name_81)
-extern f32 D_80100F50_name_81[][2];
-void func_800E0950_name_81(omObjData *);
-void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
+#define N81_OBJ ((omObjData **)mbdCoinChangeState)
+extern f32 mbdCoinChangePosTbl[][2];
+void sMBDCoinChangeMain(omObjData *);
+// Build the sprites: coin icon, sign and up to three digits (amount limited to +-999).
+void sMBDCoinChangeExec(s32 arg0, s32 arg1, s32 x, s32 y) {
     Vec sp18;
     f32 sp28[2];
     omObjData *temp_v0;
@@ -1134,7 +1158,7 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
     void *temp_v0_3;
     s32 i;
 
-    if (D_80102BC0_name_81[arg0] == -1) {
+    if (mbdCoinChangeSpr[arg0] == -1) {
         if (arg1 < -999) {
             arg1 = -999;
         }
@@ -1144,7 +1168,7 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
         if (arg1 == 0) {
             HuAudFXPlay(0x203);
         }
-        N81_OBJ[arg0] = omAddObj(-0x8000, 0, 0, -1, func_800E0950_name_81);
+        N81_OBJ[arg0] = omAddObj(-0x8000, 0, 0, -1, sMBDCoinChangeMain);
         N81_OBJ[arg0]->work[0] = 0;
         N81_OBJ[arg0]->rot.x = arg1;
         N81_OBJ[arg0]->trans.y = 0.0f;
@@ -1152,9 +1176,9 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
         N81_OBJ[arg0]->scale.y = 2.0f;
         N81_OBJ[arg0]->work[3] = arg0;
         N81_OBJ[arg0]->work[1] = 6;
-        D_80102BC0_name_81[arg0] = temp_v0_2 = HuSprGrpCreate(6, 5);
+        mbdCoinChangeSpr[arg0] = temp_v0_2 = HuSprGrpCreate(6, 5);
         temp_v0_3 = DataRead(0x00130112);
-        D_80102BC4_name_81[arg0][0] = HuSprResRead(temp_v0_3);
+        mbdCoinChangeDigitSpr[arg0][0] = HuSprResRead(temp_v0_3);
         DataClose(temp_v0_3);
 
         if (arg1 > 0) {
@@ -1163,14 +1187,14 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
             temp_v0_3 = DataRead(0x00130214);
         }
 
-        D_80102BC4_name_81[arg0][1] = HuSprResRead(temp_v0_3);
+        mbdCoinChangeDigitSpr[arg0][1] = HuSprResRead(temp_v0_3);
         DataClose(temp_v0_3);
-        HuSprResSet(temp_v0_2, 1, D_80102BC4_name_81[arg0][0], 0);
+        HuSprResSet(temp_v0_2, 1, mbdCoinChangeDigitSpr[arg0][0], 0);
         HuSprPriSet(temp_v0_2, 1, 0x2010U);
         HuSprAttrSet(temp_v0_2, 1, 0x1000);
 
         var_s2 = 2;
-        HuSprResSet(temp_v0_2, 2, D_80102BC4_name_81[arg0][1], 0);
+        HuSprResSet(temp_v0_2, 2, mbdCoinChangeDigitSpr[arg0][1], 0);
         HuSprAnmModeSet(temp_v0_2, 2, 1);
 
         if (arg1 > 0) {
@@ -1186,7 +1210,7 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
         arg1 = (arg1 < 0) ? -arg1 : arg1;
 
         if (arg1 >= 100) {
-            HuSprResSet(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
+            HuSprResSet(temp_v0_2, var_s2, mbdCoinChangeDigitSpr[arg0][1], 0);
             HuSprAnmModeSet(temp_v0_2, var_s2, 1);
             HuSprAnmSet(temp_v0_2, var_s2, (arg1 / 100), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010);
@@ -1195,7 +1219,7 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
         }
 
         if (arg1 >= 10) {
-            HuSprResSet(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
+            HuSprResSet(temp_v0_2, var_s2, mbdCoinChangeDigitSpr[arg0][1], 0);
             HuSprAnmModeSet(temp_v0_2, var_s2, 1);
             HuSprAnmSet(temp_v0_2, var_s2, ((arg1 / 10) % 10), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
@@ -1205,7 +1229,7 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
 
         arg1 = arg1 % 10;
 
-        HuSprResSet(temp_v0_2, var_s2, D_80102BC4_name_81[arg0][1], 0);
+        HuSprResSet(temp_v0_2, var_s2, mbdCoinChangeDigitSpr[arg0][1], 0);
         HuSprAnmModeSet(temp_v0_2, var_s2, 1);
         HuSprAnmSet(temp_v0_2, var_s2, arg1, 0);
         HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
@@ -1213,14 +1237,14 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
         var_s2++;
 
         if (x == -1 && y == -1) {
-            if (D_80102BD4_name_81 != 0) {
+            if (mbdCoinChangeMode != 0) {
                 sp18.x = GwPlayer[arg0].player_obj->coords.x;
                 sp18.y = GwPlayer[arg0].player_obj->coords.y + 30.0f;
                 sp18.z = GwPlayer[arg0].player_obj->coords.z;
                 MBDCamera3Dto2D(&sp18, sp28);
                 HuSprPosSet(temp_v0_2, 0, sp28[0], sp28[1]);
             } else {
-                HuSprPosSet(temp_v0_2, 0, D_80100F50_name_81[arg0][0], D_80100F50_name_81[arg0][1]);
+                HuSprPosSet(temp_v0_2, 0, mbdCoinChangePosTbl[arg0][0], mbdCoinChangePosTbl[arg0][1]);
             }
         } else {
             HuSprPosSet(temp_v0_2, 0, x, y);
@@ -1240,19 +1264,22 @@ void func_800E0E70_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
     }
 }
 
-void func_800E14B0_name_81(s32 arg0, s32 arg1) {
-    D_80102BD4_name_81 = 0;
-    func_800E0E70_name_81(arg0, arg1, -1, -1);
+// Show it over the player's status box.
+void MBDCoinChangeStatusCreate(s32 arg0, s32 arg1) {
+    mbdCoinChangeMode = 0;
+    sMBDCoinChangeExec(arg0, arg1, -1, -1);
 }
 
-void func_800E14D8_name_81(s32 arg0, s32 arg1) {
-    D_80102BD4_name_81 = 1;
-    func_800E0E70_name_81(arg0, arg1, -1, -1);
+// Show it over the player on the board.
+void MBDCoinChangeCreate(s32 arg0, s32 arg1) {
+    mbdCoinChangeMode = 1;
+    sMBDCoinChangeExec(arg0, arg1, -1, -1);
 }
 
-void func_800E1504_name_81(s32 arg0, s32 arg1, s32 x, s32 y) {
-    D_80102BD4_name_81 = 2;
-    D_80102BD8_name_81[arg0][0] = x;
-    D_80102BD8_name_81[arg0][1] = y;
-    func_800E0E70_name_81(arg0, arg1, x, y);
+// Show a coin change at a given screen position.
+void MBDCoinChangePosCreate(s32 arg0, s32 arg1, s32 x, s32 y) {
+    mbdCoinChangeMode = 2;
+    mbdCoinChangePos[arg0][0] = x;
+    mbdCoinChangePos[arg0][1] = y;
+    sMBDCoinChangeExec(arg0, arg1, x, y);
 }

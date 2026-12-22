@@ -9,14 +9,17 @@ typedef struct UnkData {
 
 extern s32 fontcolor;
 
-void func_800D9DD0_name_81(u16 x, u16 y, char *str, u8 color, u8 shadow) {
+// Print debug text with a drop shadow.
+void sMBDDebugPrint(u16 x, u16 y, char *str, u8 color, u8 shadow) {
     fontcolor = shadow;
     print8(x + 1, y + 1, str);
     fontcolor = color;
     print8(x, y, str);
 }
 
-void func_800D9E50_name_81(void) {
+// Follow the buttons as they are pressed. A wrong press starts the combination over;
+// once every entry of the 0-terminated list has been pressed, progress is set to -1.
+void sMBDDebugComboProc(void) {
     s16 temp_v0;
     s16 temp_v0_2;
     UnkData *temp_s0;
@@ -40,11 +43,12 @@ void func_800D9E50_name_81(void) {
     }
 }
 
-void func_800D9EFC_name_81(u16 *arg0) {
+// Start watching for the given 0-terminated button combination.
+void MBDDebugComboCreate(u16 *arg0) {
     Process *process;
     UnkData *temp_v0_2;
 
-    process = omAddPrcObj(func_800D9E50_name_81, 0xEFFF, 0, 0x40);
+    process = omAddPrcObj(sMBDDebugComboProc, 0xEFFF, 0, 0x40);
     temp_v0_2 = HuMemMemoryAlloc(process->heap, sizeof(UnkData));
     process->user_data = temp_v0_2;
     temp_v0_2->unk_04 = arg0;
@@ -52,11 +56,13 @@ void func_800D9EFC_name_81(u16 *arg0) {
     temp_v0_2->unk_00 = process;
 }
 
-void func_800D9F5C_name_81(Process **arg0) {
+// Delete the debug combination process.
+void MBDDebugComboKill(Process **arg0) {
     omDelPrcObj(*arg0);
 }
 
-s32 func_800D9F78_name_81(UnkData *arg0) {
+// 1 if the whole combination has been entered.
+s32 MBDDebugComboDoneCheck(UnkData *arg0) {
     if (~arg0->unk_08) {
         return 0;
     } else {

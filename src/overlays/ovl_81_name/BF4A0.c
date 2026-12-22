@@ -1,17 +1,17 @@
 #include "common.h"
 #include "ovl_81.h"
 SpaceData *MBDMasuGet(s16 spaceIdx);
-UnkBoard2 *func_800D6B70_name_81(s32 arg0);
-UnkEA790Struct *func_800D6C6C_name_81(void);
-void func_800D6D2C_name_81(UnkEA790Struct *arg0, UnkBoard2 *arg1, u16 arg2);
+UnkBoard2 *MBDArrowCreate(s32 arg0);
+UnkEA790Struct *MBDArrowSelCreate(void);
+void MBDArrowSelAdd(UnkEA790Struct *arg0, UnkBoard2 *arg1, u16 arg2);
 
-UnkBoard2 *func_800D6EC8_name_81(UnkEA790Struct *arg0, s16 arg1);
+UnkBoard2 *MBDArrowSelArrowGet(UnkEA790Struct *arg0, s16 arg1);
 
-s16 func_800EBA50_name_81(s16 arg0, f32 arg1);
-f32 func_800D7CEC_name_81(Vec *vec_1, Vec *vec_2);
+s16 MBDPadStickTiltCheck(s16 arg0, f32 arg1);
+f32 MBDVecAngleBetweenGet(Vec *vec_1, Vec *vec_2);
 
-static void func_800D6EE0_name_81(void);
-static void func_800D7280_name_81(void);
+static void sMBDArrowSelProc(void);
+static void sMBDArrowSelPadProc(void);
 GW_PLAYER *MBDGetPlayerStruct(s32 playerNo);
 
 void MBDVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
@@ -19,6 +19,7 @@ void MBDVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
 f32 HuVecDot3F(Vec *, Vec *);
 
 
+// Heading of a vector on the ground plane in degrees (0 is +z), or -1 if it has no length there.
 f32 MBDVecAngleGet(Vec *arg0) {
     f32 temp_f16;
 
@@ -53,6 +54,7 @@ f32 MBDVecAngleGet(Vec *arg0) {
     return -1.0f;
 }
 
+// Make a vector length 1.
 void MBDVecNormalize(Vec *vec) {
     if ((vec->x == 0.0f) && (vec->y == 0.0f) && (vec->z == 0.0f)) {
         vec->z = 1.0f;
@@ -61,6 +63,7 @@ void MBDVecNormalize(Vec *vec) {
     HuVecNormalize3F(vec);
 }
 
+// Rotate a vector around the X axis.
 void MBDVecRotateX(Vec *arg0, f32 arg1) {
     Vec sp10;
 
@@ -71,6 +74,7 @@ void MBDVecRotateX(Vec *arg0, f32 arg1) {
     arg0->z = ((cosdf(arg1) * sp10.z) + (sindf(arg1) * sp10.y));
 }
 
+// Rotate a vector around the Y axis.
 void MBDVecRotateY(Vec *arg0, f32 arg1) {
     Vec sp10;
 
@@ -81,6 +85,7 @@ void MBDVecRotateY(Vec *arg0, f32 arg1) {
     arg0->z = ((cosdf(arg1) * sp10.z) - (sindf(arg1) * sp10.x));
 }
 
+// Rotate a vector around the Z axis.
 void MBDVecRotateZ(Vec *arg0, f32 arg1) {
     Vec sp10;
 
@@ -91,7 +96,8 @@ void MBDVecRotateZ(Vec *arg0, f32 arg1) {
     arg0->y = ((cosdf(arg1) * sp10.y) + (sindf(arg1) * sp10.x));
 }
 
-void func_800D7A6C_name_81(Vec *arg0, Vec *arg1, f32 arg2) {
+// Rotate a vector by an angle around an axis (the axis gets normalized).
+void MBDVecRotateAxis(Vec *arg0, Vec *arg1, f32 arg2) {
     Vec origPos;
     f32 temp_f2; // should be fs4
     f32 temp_f3; // should be fs1
@@ -120,7 +126,8 @@ void func_800D7A6C_name_81(Vec *arg0, Vec *arg1, f32 arg2) {
               ((arg1->z * arg1->z + (1.0f - arg1->z * arg1->z) * cosdf(arg2)) * origPos.z);
 }
 
-f32 func_800D7CEC_name_81(Vec *a, Vec *b) {
+// Angle between two vectors in degrees.
+f32 MBDVecAngleBetweenGet(Vec *a, Vec *b) {
     f32 dot = HuVecDot3F(a, b);
     f32 lengths = HuVecGetLength3F(a) * HuVecGetLength3F(b);
 

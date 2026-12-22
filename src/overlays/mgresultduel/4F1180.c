@@ -466,8 +466,8 @@ void mgResultDuel_StartPayout(void) {
     mgResultDuel_CoinState = mgResultDuel_UpdatePayout;
 }
 
-void func_800E1504_name_81(s32 playerNo, s32 amount, s32 x, s32 y);
-void func_800F37E0_name_81(s32 playerNo, s32 amount);
+void MBDCoinChangePosCreate(s32 playerNo, s32 amount, s32 x, s32 y);
+void MBDPlayerCoinAdd(s32 playerNo, s32 amount);
 
 // Adds the prize to the winner's status display.
 void mgResultDuel_UpdatePayout(void) {
@@ -476,7 +476,7 @@ void mgResultDuel_UpdatePayout(void) {
     omObjData *obj;
     s16 p;
 
-    func_800F79E8_name_81(-1);
+    MBDStatusBounceIn(-1);
     if (mgResultDuel_WinSide != 2) {
         if (mgResultDuel_WinSide == -1) {
             obj = mgResultDuel_Left.unk_00;
@@ -487,18 +487,18 @@ void mgResultDuel_UpdatePayout(void) {
         pos.y = HmfModelData[obj->model[1]].pos.y + 120.0f;
         pos.z = HmfModelData[obj->model[1]].pos.z;
         Hu3DCam3DToScreen(0, &pos, &scr);
-        func_800E0CEC_name_81();
+        MBDCoinChangeInit();
         if (mgResultDuel_WinSide == -1) {
             p = mgResultDuel_PlayerNo[0];
-            func_800E1504_name_81(mgResultDuel_PlayerNo[0], mgResultDuel_PrizeCoins, scr.x, scr.y);
+            MBDCoinChangePosCreate(mgResultDuel_PlayerNo[0], mgResultDuel_PrizeCoins, scr.x, scr.y);
         } else {
             p = mgResultDuel_RightPlayerNo;
-            func_800E1504_name_81(mgResultDuel_RightPlayerNo, mgResultDuel_PrizeCoins, scr.x, scr.y);
+            MBDCoinChangePosCreate(mgResultDuel_RightPlayerNo, mgResultDuel_PrizeCoins, scr.x, scr.y);
         }
         HuPrcSleep(20);
-        func_800F37E0_name_81(p, mgResultDuel_PrizeCoins);
+        MBDPlayerCoinAdd(p, mgResultDuel_PrizeCoins);
         HuPrcSleep(20);
-        func_800E0E38_name_81();
+        MBDCoinChangeKillAll();
     } else {
         HuPrcSleep(40);
     }

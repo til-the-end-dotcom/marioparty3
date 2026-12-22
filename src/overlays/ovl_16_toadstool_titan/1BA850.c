@@ -24,12 +24,12 @@ extern f32 D_800EB764_minigame;
 extern f32 D_800EB768_minigame;
 extern f32 D_800EB76C_minigame;
 extern u8 D_800EBEB0_minigame[];
-extern const s16 D_8010EE80_toadstool_titan[];
+extern const s16 toadstoolTitan_PreloadChars[];
 extern u8 D_8010F591_toadstool_titan[];
-extern MgFlowData D_8010F590_toadstool_titan;
+extern MgFlowData toadstoolTitan_FlowData;
 extern omObjData *D_8010F5D0_toadstool_titan[];
 extern omObjData *D_8010F5F8_toadstool_titan;
-extern omObjData *D_8010F640_toadstool_titan[];
+extern omObjData *toadstoolTitan_PlayerObj[];
 
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
@@ -86,26 +86,27 @@ void toadstoolTitan_Init(void) {
     for (i = 0; i < 9; i++) {
         D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = D_8010F5D0_toadstool_titan[i] = omAddObj(2, 2, 2, -1, toadstoolTitan_ModelCreate);
     }
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010F640_toadstool_titan[0] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player0Init);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010F640_toadstool_titan[1] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player1Init);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010F640_toadstool_titan[2] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player2Init);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010F640_toadstool_titan[3] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player3Init);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[0] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player0Init);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[1] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player1Init);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[2] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player2Init);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = toadstoolTitan_PlayerObj[3] = omAddObj(3, 12, 60, -1, toadstoolTitan_Player3Init);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, toadstoolTitan_CameraMain), 0xA0);
     WipeCreateIn(0xFF, 30);
-    GMesPreload(D_8010EE80_toadstool_titan, 1);
-    D_8010F590_toadstool_titan.type = 0;
-    D_8010F590_toadstool_titan.openDelay = 45;
-    D_8010F590_toadstool_titan.timer = 1800;
-    D_8010F590_toadstool_titan.timeDisplay = 2;
-    D_8010F590_toadstool_titan.timerMode = 1;
-    D_8010F590_toadstool_titan.finishDelay = 60;
-    D_8010F590_toadstool_titan.closeDelay = 165;
-    D_8010F590_toadstool_titan.unk04 = 0;
-    D_8010F590_toadstool_titan.unk05 = 0;
-    D_8010F590_toadstool_titan.timeLimit = -1;
-    MgFlowInit(&D_8010F590_toadstool_titan);
+    GMesPreload(toadstoolTitan_PreloadChars, 1);
+    toadstoolTitan_FlowData.type = 0;
+    toadstoolTitan_FlowData.openDelay = 45;
+    toadstoolTitan_FlowData.timer = 1800;
+    toadstoolTitan_FlowData.timeDisplay = 2;
+    toadstoolTitan_FlowData.timerMode = 1;
+    toadstoolTitan_FlowData.finishDelay = 60;
+    toadstoolTitan_FlowData.closeDelay = 165;
+    toadstoolTitan_FlowData.unk04 = 0;
+    toadstoolTitan_FlowData.unk05 = 0;
+    toadstoolTitan_FlowData.timeLimit = -1;
+    MgFlowInit(&toadstoolTitan_FlowData);
 }
 
+// Empty function.
 void func_80105E48_toadstool_titan(void) {
 }
 
@@ -125,58 +126,59 @@ typedef struct TitanMusic {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
 } TitanMusic;
-extern u32 D_8010F580_toadstool_titan;
-extern u8 D_8010F584_toadstool_titan;
+extern u32 toadstoolTitan_StateTime;
+extern u8 toadstoolTitan_ExitTime;
 extern s16 D_8010F586_toadstool_titan;
-extern s8 D_8010F58A_toadstool_titan;
-extern u16 D_8010F5BC_toadstool_titan;
-extern s16 D_8010F5FC_toadstool_titan;
+extern s8 toadstoolTitan_Winner;
+extern u16 toadstoolTitan_ExitF;
+extern s16 toadstoolTitan_State;
 extern u32 D_8010F61C_toadstool_titan;
-extern TitanPlayerEntry *D_8010F568_toadstool_titan[];
-extern TitanPlayerEntry D_8010F528_toadstool_titan[4];
+extern TitanPlayerEntry *toadstoolTitan_Player[];
+extern TitanPlayerEntry toadstoolTitan_PlayerData[4];
 extern s8 D_8010F60E_toadstool_titan;
-extern u8 D_8010F616_toadstool_titan[4];
+extern u8 toadstoolTitan_PlayerStateTbl[4];
 extern u8 D_8010F5F4_toadstool_titan;
-extern u8 D_8010F66C_toadstool_titan;
+extern u8 toadstoolTitan_HumanCount;
 extern TitanMusic D_8010F614_toadstool_titan;
-extern u8 D_8010F65D_toadstool_titan[4];
-extern u8 D_8010F668_toadstool_titan[4];
+extern u8 toadstoolTitan_PlayerGroup[4];
+extern u8 toadstoolTitan_StartPos[4];
 void toadstoolTitan_Main(void);
 
+// Reset the game state and give each player a random starting side.
 void toadstoolTitan_Setup(omObjData *obj) {
     s32 i;
     s32 group;
 
-    D_8010F5BC_toadstool_titan = 0;
-    D_8010F5FC_toadstool_titan = 0;
-    D_8010F580_toadstool_titan = 0;
-    D_8010F58A_toadstool_titan = 5;
-    D_8010F584_toadstool_titan = 0;
+    toadstoolTitan_ExitF = 0;
+    toadstoolTitan_State = 0;
+    toadstoolTitan_StateTime = 0;
+    toadstoolTitan_Winner = 5;
+    toadstoolTitan_ExitTime = 0;
     D_8010F586_toadstool_titan = 0;
     D_8010F61C_toadstool_titan = 0;
     D_8010F60E_toadstool_titan = -1;
-    D_8010F616_toadstool_titan[0] = D_8010F616_toadstool_titan[1] = D_8010F616_toadstool_titan[2] = D_8010F616_toadstool_titan[3] = 0;
+    toadstoolTitan_PlayerStateTbl[0] = toadstoolTitan_PlayerStateTbl[1] = toadstoolTitan_PlayerStateTbl[2] = toadstoolTitan_PlayerStateTbl[3] = 0;
     D_8010F5F4_toadstool_titan = 0;
-    D_8010F66C_toadstool_titan = 0;
+    toadstoolTitan_HumanCount = 0;
     D_8010F614_toadstool_titan.unk00 = D_8010F614_toadstool_titan.unk01 = 0;
     D_8010F600_toadstool_titan = -1.0f;
     for (i = 0; i < 4; i++) {
-        D_8010F568_toadstool_titan[i] = &D_8010F528_toadstool_titan[i];
-        bzero(D_8010F568_toadstool_titan[i], sizeof(TitanPlayerEntry));
+        toadstoolTitan_Player[i] = &toadstoolTitan_PlayerData[i];
+        bzero(toadstoolTitan_Player[i], sizeof(TitanPlayerEntry));
     }
     for (i = 0; i < 4; i++) {
-        group = D_8010F65D_toadstool_titan[i] = GwPlayer[i].group;
-        D_8010F568_toadstool_titan[group]->player = i;
-        D_8010F568_toadstool_titan[group]->pad = GwPlayer[i].pad;
-        D_8010F568_toadstool_titan[group]->chr = GwPlayer[i].chr;
-        D_8010F568_toadstool_titan[group]->group = group;
-        D_8010F568_toadstool_titan[group]->difficulty = (GwPlayer[i].stat & 1) ? GwPlayer[i].cpu_difficulty : -1;
-        D_8010F66C_toadstool_titan += (D_8010F568_toadstool_titan[group]->difficulty == -1);
+        group = toadstoolTitan_PlayerGroup[i] = GwPlayer[i].group;
+        toadstoolTitan_Player[group]->player = i;
+        toadstoolTitan_Player[group]->pad = GwPlayer[i].pad;
+        toadstoolTitan_Player[group]->chr = GwPlayer[i].chr;
+        toadstoolTitan_Player[group]->group = group;
+        toadstoolTitan_Player[group]->difficulty = (GwPlayer[i].stat & 1) ? GwPlayer[i].cpu_difficulty : -1;
+        toadstoolTitan_HumanCount += (toadstoolTitan_Player[group]->difficulty == -1);
     }
     for (i = 0; i < 4; i++) {
-        D_8010F668_toadstool_titan[i] = rand8() & 3;
+        toadstoolTitan_StartPos[i] = rand8() & 3;
         for (group = 0; group < i; group++) {
-            if (D_8010F668_toadstool_titan[i] == D_8010F668_toadstool_titan[group]) {
+            if (toadstoolTitan_StartPos[i] == toadstoolTitan_StartPos[group]) {
                 i--;
                 break;
             }
@@ -185,7 +187,7 @@ void toadstoolTitan_Setup(omObjData *obj) {
     obj->func = (void (*)(omObjData *))toadstoolTitan_Main;
 }
 
-const s16 D_8010EE80_toadstool_titan[] = {
+const s16 toadstoolTitan_PreloadChars[] = {
     -32160, -32159, -32158, -32157, -32156, -32155, -32154, -32153, -32152, -32151, -32150, -32149,
     -32148, -32147, -32146, -32145, -32144, -32143, -32142, -32141, -32140, -32139, -32138, -32137,
     -32136, -32135, -32177, -32176, -32175, -32174, -32173, -32172, -32171, -32170, -32169, -32168, 0, 0,
@@ -212,7 +214,7 @@ typedef struct TitanPlayerWork {
     /* 0x5C */ s32 unk5C;
 } TitanPlayerWork;
 
-extern TitanHud D_8010F596_toadstool_titan;
+extern TitanHud toadstoolTitan_Result;
 extern s16 D_8010F5B2_toadstool_titan;
 typedef struct TitanChrTbl {
     s32 v[8];
@@ -223,167 +225,180 @@ void toadstoolTitan_BgmTimeSet(void);
 void CharVoicePlay(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 
+// States of toadstoolTitan_Main.
+enum {
+    TT_STATE_INTRO,
+    TT_STATE_START,
+    TT_STATE_PLAY,
+    TT_STATE_FINISH,
+    TT_STATE_CELEBRATE,
+    TT_STATE_DRAW_WAIT,
+    TT_STATE_TIME_UP,
+    TT_STATE_EXIT,
+};
+
+// Runs the states; see the enum above.
 void toadstoolTitan_Main(void) {
     s16 i;
     TitanPlayerWork *work;
 
-    D_8010F580_toadstool_titan++;
+    toadstoolTitan_StateTime++;
     MgFlowUpdate();
-    switch (D_8010F5FC_toadstool_titan) {
-        case 0:
+    switch (toadstoolTitan_State) {
+        case TT_STATE_INTRO:
             if (MgFlowStateGet() == 1) {
-                D_8010F5FC_toadstool_titan = 1;
-                D_8010F580_toadstool_titan = 0;
+                toadstoolTitan_State = TT_STATE_START;
+                toadstoolTitan_StateTime = 0;
             }
             break;
-        case 1:
-            if (D_8010F580_toadstool_titan == 0x3D && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+        case TT_STATE_START:
+            if (toadstoolTitan_StateTime == 0x3D && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudSeqPlay(0x38);
                 D_8010F614_toadstool_titan.unk00 = 1;
             }
             if (MgFlowStateGet() == 2) {
-                D_8010F5FC_toadstool_titan = 2;
-                D_8010F580_toadstool_titan = 0;
+                toadstoolTitan_State = TT_STATE_PLAY;
+                toadstoolTitan_StateTime = 0;
             }
             break;
-        case 2:
-            if (D_8010F580_toadstool_titan == 1) {
+        case TT_STATE_PLAY:
+            if (toadstoolTitan_StateTime == 1) {
                 toadstoolTitan_BgmTimeSet();
             }
-            if (D_8010F58A_toadstool_titan == 5) {
+            if (toadstoolTitan_Winner == 5) {
                 if (MgFlowStateGet() == 3) {
-                    if (D_8010F58A_toadstool_titan == 5) {
-                        D_8010F5FC_toadstool_titan = 6;
-                        D_8010F58A_toadstool_titan = 4;
+                    if (toadstoolTitan_Winner == 5) {
+                        toadstoolTitan_State = TT_STATE_TIME_UP;
+                        toadstoolTitan_Winner = 4;
                         if (D_8010F586_toadstool_titan == 5) {
                             D_8010F61C_toadstool_titan = 0x96;
                         }
                     } else {
-                        D_8010F5FC_toadstool_titan = 3;
+                        toadstoolTitan_State = TT_STATE_FINISH;
                     }
-                    D_8010F580_toadstool_titan = 0;
+                    toadstoolTitan_StateTime = 0;
                 }
             } else {
-                D_8010F5FC_toadstool_titan = 3;
-                D_8010F580_toadstool_titan = 0;
+                toadstoolTitan_State = TT_STATE_FINISH;
+                toadstoolTitan_StateTime = 0;
             }
-            if (D_8010F5FC_toadstool_titan != 3) {
+            if (toadstoolTitan_State != TT_STATE_FINISH) {
                 break;
             }
-        case 3:
-            if (D_8010F580_toadstool_titan == 0) {
+        case TT_STATE_FINISH:
+            if (toadstoolTitan_StateTime == 0) {
                 if (MgFlowStateGet() != 3) {
                     MgFlowStateNext();
                 }
-                D_8010F596_toadstool_titan.unk00 = 0;
-                D_8010F596_toadstool_titan.unk12 = D_8010F568_toadstool_titan[D_8010F58A_toadstool_titan]->player;
-                GwPlayer[D_8010F568_toadstool_titan[D_8010F58A_toadstool_titan]->player].bonusCoin = 10;
+                toadstoolTitan_Result.unk00 = 0;
+                toadstoolTitan_Result.unk12 = toadstoolTitan_Player[toadstoolTitan_Winner]->player;
+                GwPlayer[toadstoolTitan_Player[toadstoolTitan_Winner]->player].bonusCoin = 10;
                 D_8010F614_toadstool_titan.unk00 = 0;
-                if (D_8010F614_toadstool_titan.unk01 != 0 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+                if (D_8010F614_toadstool_titan.unk01 != 0 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                     HuAudSubSeqVolFadeOut(0x3C);
                     D_8010F614_toadstool_titan.unk01 = 0;
                 }
             }
-            if (D_8010F580_toadstool_titan == 2) {
+            if (toadstoolTitan_StateTime == 2) {
                 MgFlowResultDelaySet(0x1E);
                 D_8010F5B2_toadstool_titan = 0x3C;
             }
             if (MgFlowStateGet() == 4) {
-                D_8010F5FC_toadstool_titan = 4;
-                D_8010F580_toadstool_titan = 0;
+                toadstoolTitan_State = TT_STATE_CELEBRATE;
+                toadstoolTitan_StateTime = 0;
             }
             break;
-        case 6:
-            if (D_8010F580_toadstool_titan == 1) {
-                D_8010F596_toadstool_titan.unk00 = 4;
-                D_8010F596_toadstool_titan.unk1C = 0x5A;
-                D_8010F596_toadstool_titan.unk1E = 0x90;
+        case TT_STATE_TIME_UP:
+            if (toadstoolTitan_StateTime == 1) {
+                toadstoolTitan_Result.unk00 = 4;
+                toadstoolTitan_Result.unk1C = 0x5A;
+                toadstoolTitan_Result.unk1E = 0x90;
                 D_8010F614_toadstool_titan.unk00 = 0;
-                if (D_8010F614_toadstool_titan.unk01 != 0 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+                if (D_8010F614_toadstool_titan.unk01 != 0 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                     HuAudSubSeqVolFadeOut(0x3C);
                     D_8010F614_toadstool_titan.unk01 = 0;
                 }
             }
-            if (D_8010F580_toadstool_titan == 0x40 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x40 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudSeqStop();
             }
-            if (D_8010F580_toadstool_titan == 0x43 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x43 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudSeqVolFadeIn(3);
             }
             if (MgFlowStateGet() == 4) {
-                D_8010F5FC_toadstool_titan = 5;
-                D_8010F580_toadstool_titan = 0;
+                toadstoolTitan_State = TT_STATE_DRAW_WAIT;
+                toadstoolTitan_StateTime = 0;
             }
             break;
-        case 4:
-            if (D_8010F580_toadstool_titan == 0x18 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+        case TT_STATE_CELEBRATE:
+            if (toadstoolTitan_StateTime == 0x18 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudSeqStop();
             }
-            if (D_8010F580_toadstool_titan == 0x1B && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+            if (toadstoolTitan_StateTime == 0x1B && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                 HuAudSeqVolFadeIn(3);
             }
-            if (D_8010F580_toadstool_titan == 0x1D && D_8010F586_toadstool_titan == 9) {
+            if (toadstoolTitan_StateTime == 0x1D && D_8010F586_toadstool_titan == 9) {
                 TitanChrTbl tbl = D_8010EECC_toadstool_titan;
 
-                HuCharTexAnimStart(D_8010F640_toadstool_titan[D_8010F58A_toadstool_titan]->model[0], 1,
-                                   tbl.v[D_8010F568_toadstool_titan[D_8010F58A_toadstool_titan]->chr],
-                                   D_8010F568_toadstool_titan[D_8010F58A_toadstool_titan]->unk08);
-                MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[D_8010F58A_toadstool_titan], 0xD,
-                                       HuCharDataIdGet(D_8010F568_toadstool_titan[D_8010F58A_toadstool_titan]->chr, (rand8() & 1) ? 0x2F : 0x30), 1, 0x78);
-                CharVoicePlay(D_8010F568_toadstool_titan[D_8010F58A_toadstool_titan]->unk0C);
+                HuCharTexAnimStart(toadstoolTitan_PlayerObj[toadstoolTitan_Winner]->model[0], 1,
+                                   tbl.v[toadstoolTitan_Player[toadstoolTitan_Winner]->chr],
+                                   toadstoolTitan_Player[toadstoolTitan_Winner]->unk08);
+                MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[toadstoolTitan_Winner], 0xD,
+                                       HuCharDataIdGet(toadstoolTitan_Player[toadstoolTitan_Winner]->chr, (rand8() & 1) ? 0x2F : 0x30), 1, 0x78);
+                CharVoicePlay(toadstoolTitan_Player[toadstoolTitan_Winner]->unk0C);
                 HuSndMusStop(D_800D037E_main);
             }
-            if (D_8010F580_toadstool_titan == 0x1E && D_8010F586_toadstool_titan == 9) {
-                MgPlayerMotionSet(D_8010F640_toadstool_titan[D_8010F58A_toadstool_titan], 0xD);
+            if (toadstoolTitan_StateTime == 0x1E && D_8010F586_toadstool_titan == 9) {
+                MgPlayerMotionSet(toadstoolTitan_PlayerObj[toadstoolTitan_Winner], 0xD);
             }
-        case 5:
-            if (D_8010F5FC_toadstool_titan == 5) {
-                if (D_8010F580_toadstool_titan == 1) {
+        case TT_STATE_DRAW_WAIT:
+            if (toadstoolTitan_State == TT_STATE_DRAW_WAIT) {
+                if (toadstoolTitan_StateTime == 1) {
                     for (i = 0; i < 4; i++) {
-                        MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[i], 0xE, HuCharDataIdGet(D_8010F568_toadstool_titan[i]->chr, 0x3A), 1, 0x78);
+                        MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[i], 0xE, HuCharDataIdGet(toadstoolTitan_Player[i]->chr, 0x3A), 1, 0x78);
                     }
                     HuSndMusStop(D_800D037E_main);
                 }
-                if (D_8010F5FC_toadstool_titan == 5 && D_8010F580_toadstool_titan >= 2) {
+                if (toadstoolTitan_State == TT_STATE_DRAW_WAIT && toadstoolTitan_StateTime >= 2) {
                     for (i = 0; i < 4; i++) {
-                        work = D_8010F640_toadstool_titan[i]->data;
+                        work = toadstoolTitan_PlayerObj[i]->data;
                         if (work->unk5C != 0x1000 && work->unk38 == 1000.0f) {
                             work->unk3C = 0;
-                            MgPlayerMotionSet(D_8010F640_toadstool_titan[i], 0xE);
+                            MgPlayerMotionSet(toadstoolTitan_PlayerObj[i], 0xE);
                         }
                     }
                 }
             }
             if (MgFlowStateGet() == 5) {
-                D_8010F5FC_toadstool_titan = 7;
-                D_8010F580_toadstool_titan = 0;
+                toadstoolTitan_State = TT_STATE_EXIT;
+                toadstoolTitan_StateTime = 0;
             }
             break;
-        case 7:
-            if (D_8010F580_toadstool_titan == 1) {
+        case TT_STATE_EXIT:
+            if (toadstoolTitan_StateTime == 1) {
                 WipeCreateOut(0, 0x14);
-            } else if (D_8010F580_toadstool_titan >= 0x20) {
-                D_8010F5BC_toadstool_titan = 1;
+            } else if (toadstoolTitan_StateTime >= 0x20) {
+                toadstoolTitan_ExitF = 1;
             }
             break;
     }
-    if (D_8010F5BC_toadstool_titan != 0 || D_800D530C_main != 0) {
+    if (toadstoolTitan_ExitF != 0 || D_800D530C_main != 0) {
         if (D_800D530C_main != 0) {
-            if (D_8010F584_toadstool_titan == 0) {
+            if (toadstoolTitan_ExitTime == 0) {
                 WipeCreateOut(0, 0x14);
                 HuAudSeqFadeOut(0x14);
                 HuAudSubSeqVolFadeOut(0x14);
                 HuAudFXFadeOutAll(0x14);
             }
-            D_8010F584_toadstool_titan++;
-            if (D_8010F584_toadstool_titan == 0x15 && D_800D6A40_main != NULL) {
+            toadstoolTitan_ExitTime++;
+            if (toadstoolTitan_ExitTime == 0x15 && D_800D6A40_main != NULL) {
                 HuSndMusStop(D_800CDBC8_main);
                 HuSndMusStop(D_800D037E_main);
             }
-            if (D_8010F584_toadstool_titan == 0x17 && D_800D6A40_main != NULL && D_8010F600_toadstool_titan != -1.0f) {
+            if (toadstoolTitan_ExitTime == 0x17 && D_800D6A40_main != NULL && D_8010F600_toadstool_titan != -1.0f) {
                 HuSndMusVolSet(D_800CDBC8_main, D_8010F600_toadstool_titan);
             }
-            if (D_8010F584_toadstool_titan >= 0x19) {
+            if (toadstoolTitan_ExitTime >= 0x19) {
                 HuSndMusStop(D_800CDBC8_main);
                 HuSndMusStop(D_800D037E_main);
                 omOvlReturnEx(1);
@@ -396,6 +411,7 @@ void toadstoolTitan_Main(void) {
     }
 }
 
+// Remember the music position when play starts.
 void toadstoolTitan_BgmTimeSet(void) {
     ToadstoolTitanWork *work;
 
@@ -417,6 +433,7 @@ void MgObjBoxWallSet(omObjData *, f32, f32, f32, f32, f32, f32);
 void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
 
+// Load the stage models.
 void toadstoolTitan_ModelCreate(omObjData *obj) {
     f32 posX[9] = { 0.0f, 110.0f, 250.0f, 250.0f, 110.0f, -110.0f, -250.0f, -250.0f, -110.0f };
     f32 posZ[9] = { 0.0f, -230.0f, -110.0f, 110.0f, 240.0f, 240.0f, 110.0f, -110.0f, -230.0f };
@@ -455,10 +472,12 @@ void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
 void func_800E1468_minigame(omObjData *);
 void toadstoolTitan_PlayMain(omObjData *);
 
+// Model data of a model number.
 static inline HmfModel *TitanHmf(s16 mdl) {
     return &HmfModelData[mdl];
 }
 
+// Create the mushroom and the objects around it.
 void toadstoolTitan_ObjectCreate(omObjData *obj) {
     s32 files[1] = { 0x37000C };
     TitanBoardWork *work;
@@ -593,6 +612,7 @@ void MgPlayerSquashUpdate(omObjData *);
 void MgPlayerHitFlagSet(omObjData *, u8, s32);
 void toadstoolTitan_BackDraw(s16 x0, s16 y0, s16 x1, s16 y1);
 void toadstoolTitan_MotionTimeSet(s16 arg0, s16 arg1);
+// Per-frame update of the mushroom and the round.
 void toadstoolTitan_PlayMain(omObjData *obj) {
     TitanPlWork *work;
     omObjData *pl;
@@ -622,7 +642,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
     s16 q;
 
     i = 0;
-    if (D_8010F5FC_toadstool_titan == 4 && D_8010F580_toadstool_titan - 30 < 20) {
+    if (toadstoolTitan_State == 4 && toadstoolTitan_StateTime - 30 < 20) {
         f32 scr[4];
         f32 ctr[2];
         Vec a;
@@ -630,7 +650,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
         Vec t;
 
         {
-            omObjData *o = D_8010F640_toadstool_titan[D_8010F58A_toadstool_titan];
+            omObjData *o = toadstoolTitan_PlayerObj[toadstoolTitan_Winner];
 
             b.x = o->trans.x;
             b.y = o->trans.y + 75.0f;
@@ -653,7 +673,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
         scr[1] -= (scr[2] - scr[0]) * 0.75 * 0.5;
         scr[3] += (scr[2] - scr[0]) * 0.75 * 0.5;
         {
-            f32 p = 1.0f - (D_8010F580_toadstool_titan - 30) / 20.0f;
+            f32 p = 1.0f - (toadstoolTitan_StateTime - 30) / 20.0f;
             f32 q;
 
             p = 1.0f - p * p * p * p;
@@ -749,21 +769,21 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 D_8010F586_toadstool_titan = 7;
                 D_8010F61C_toadstool_titan = 0;
                 for (n = 0; n < 4; n++) {
-                    s16 chr = D_8010F568_toadstool_titan[n]->chr;
+                    s16 chr = toadstoolTitan_Player[n]->chr;
 
-                    D_8010F640_toadstool_titan[n]->model[6] = ModelRead3(5, 0x88D);
-                    D_8010F640_toadstool_titan[n]->model[7] = ModelRead3(8, 0x88D);
-                    D_8010F640_toadstool_titan[n]->model[8] = ModelRead3(7, 0x88D);
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[n], 1, HuCharDataIdGet(chr, 1), 1, 0);
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[n], 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[n], 2, HuCharDataIdGet(chr, 2), 1, 0);
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[n], 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
-                    MgPlayerMotionRegister(D_8010F640_toadstool_titan[n], 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
-                    MgPlayerMotionRegister(D_8010F640_toadstool_titan[n], 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
-                    MgPlayerMotionRegister(D_8010F640_toadstool_titan[n], 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[n], 5, HuCharDataIdGet(chr, 3), 0, 0);
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[n], 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[n], 0xC, HuCharDataIdGet(chr, 0x25), 1, 0x78);
+                    toadstoolTitan_PlayerObj[n]->model[6] = ModelRead3(5, 0x88D);
+                    toadstoolTitan_PlayerObj[n]->model[7] = ModelRead3(8, 0x88D);
+                    toadstoolTitan_PlayerObj[n]->model[8] = ModelRead3(7, 0x88D);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[n], 1, HuCharDataIdGet(chr, 1), 1, 0);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[n], 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[n], 2, HuCharDataIdGet(chr, 2), 1, 0);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[n], 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
+                    MgPlayerMotionRegister(toadstoolTitan_PlayerObj[n], 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
+                    MgPlayerMotionRegister(toadstoolTitan_PlayerObj[n], 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
+                    MgPlayerMotionRegister(toadstoolTitan_PlayerObj[n], 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[n], 5, HuCharDataIdGet(chr, 3), 0, 0);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[n], 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[n], 0xC, HuCharDataIdGet(chr, 0x25), 1, 0x78);
                 }
             }
             break;
@@ -774,7 +794,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             for (; loops < 4; loops++) {
                 i++;
                 i %= 4;
-                work = D_8010F640_toadstool_titan[i]->data;
+                work = toadstoolTitan_PlayerObj[i]->data;
                 if (D_8010F586_toadstool_titan == 1 && D_8010F61C_toadstool_titan < 4) {
                     slot = work->unk56;
                     if (slot < 1 || slot > 9) {
@@ -800,7 +820,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                     n = (s8)slot - 1;
                     if (D_8010F650_toadstool_titan[n] == 2) {
                         work->unk38 += 0.5;
-                        HmfModelData[D_8010F640_toadstool_titan[i]->model[0]].unk0E = HmfModelData[D_8010F640_toadstool_titan[i]->model[0]].unk0C;
+                        HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0E = HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0C;
                         D_8010F620_toadstool_titan = n;
                         for (j = 0; j < 9; j++) {
                             D_8010F650_toadstool_titan[j] = D_8010F650_toadstool_titan[j] != 0;
@@ -814,7 +834,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                         work->unkC5 = HuAudFXPlayPlayerChecked(0x3A5, work->unk59);
                         work->unkC4 = -1;
                         for (j = 0; j < 4; j++) {
-                            MgPlayerHitFlagSet(D_8010F640_toadstool_titan[j], n + 1, 1);
+                            MgPlayerHitFlagSet(toadstoolTitan_PlayerObj[j], n + 1, 1);
                         }
                         Hu3DModelAttrChange(D_8010F5D0_toadstool_titan[n]->model[0], 4, 4);
                         Hu3DModelAttrChange(D_8010F5D0_toadstool_titan[n]->model[1], 4, 4);
@@ -873,7 +893,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 for (n = 0; n < 9; n++) {
                     D_8010F650_toadstool_titan[n] = 0;
                     for (j = 0; j < 4; j++) {
-                        MgPlayerHitFlagSet(D_8010F640_toadstool_titan[j], n + 1, 1);
+                        MgPlayerHitFlagSet(toadstoolTitan_PlayerObj[j], n + 1, 1);
                     }
                 }
             } else if (D_8010F61C_toadstool_titan == 45) {
@@ -902,7 +922,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                         s32 jj;
 
                         for (jj = 0; jj < 4; jj++) {
-                            TitanPlWork *w2 = D_8010F640_toadstool_titan[i]->data;
+                            TitanPlWork *w2 = toadstoolTitan_PlayerObj[i]->data;
 
                             w2->unkC4 = -1;
                             w2->unkC5 = -1;
@@ -953,9 +973,9 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                     f32 ey;
                     f32 ez;
 
-                    ex = D_8010F640_toadstool_titan[n]->trans.x - D_8010F610_toadstool_titan;
-                    ey = (D_8010F640_toadstool_titan[n]->trans.y + 75.0f - D_8010F664_toadstool_titan) / 1.75;
-                    ez = D_8010F640_toadstool_titan[n]->trans.z - D_8010F604_toadstool_titan;
+                    ex = toadstoolTitan_PlayerObj[n]->trans.x - D_8010F610_toadstool_titan;
+                    ey = (toadstoolTitan_PlayerObj[n]->trans.y + 75.0f - D_8010F664_toadstool_titan) / 1.75;
+                    ez = toadstoolTitan_PlayerObj[n]->trans.z - D_8010F604_toadstool_titan;
                     {
                         f32 dist = HuSqrtf(ex * ex + ey * ey + ez * ez);
 
@@ -971,7 +991,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 } else {
                     D_8010F61C_toadstool_titan = 46;
                 }
-                if ((u16)D_8010F5FC_toadstool_titan - 5 < 2u) {
+                if ((u16)toadstoolTitan_State - 5 < 2u) {
                     D_8010F586_toadstool_titan = 9;
                     D_8010F61C_toadstool_titan = 0;
                     Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -983,29 +1003,29 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             }
             break;
         case 3:
-            if ((u16)D_8010F5FC_toadstool_titan - 5 < 2u && D_8010F61C_toadstool_titan >= 2 && D_8010EDD0_toadstool_titan == 0) {
+            if ((u16)toadstoolTitan_State - 5 < 2u && D_8010F61C_toadstool_titan >= 2 && D_8010EDD0_toadstool_titan == 0) {
                 D_8010F586_toadstool_titan = 9;
                 D_8010F61C_toadstool_titan = 0;
-                MgPlayerMotionSet(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 0);
+                MgPlayerMotionSet(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 0);
                 D_8010EDD0_toadstool_titan = 1;
             }
             if (D_8010F61C_toadstool_titan == 1) {
                 D_8010EDCE_toadstool_titan = 1;
-                if (D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+                if (toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                     HuAudSeqVolFadeOut(0x5A);
                     D_8010F614_toadstool_titan.unk00 = 0;
                 }
                 HuAudFXPlay(0x3AB);
-                omSetSca(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 1.0f, 1.0f, 1.0f);
-                if ((u16)D_8010F5FC_toadstool_titan - 5 >= 2u) {
-                    MgPlayerMotionSet(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 0xC);
+                omSetSca(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 1.0f, 1.0f, 1.0f);
+                if ((u16)toadstoolTitan_State - 5 >= 2u) {
+                    MgPlayerMotionSet(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 0xC);
                 }
-                Hu3DModelTaskModeSet(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->model[0], 0x800);
+                Hu3DModelTaskModeSet(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->model[0], 0x800);
                 for (n = 0; n < 5; n++) {
                     Hu3DModelTaskModeSet(D_8010F5F8_toadstool_titan->model[n + 3], 0x800);
                 }
             } else if (D_8010F61C_toadstool_titan == 46) {
-                MgPlayerMotionSet(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 0);
+                MgPlayerMotionSet(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 0);
             } else if (D_8010F61C_toadstool_titan >= 55) {
                 D_8010F586_toadstool_titan = 4;
                 D_8010F61C_toadstool_titan = 0;
@@ -1016,32 +1036,32 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             break;
         case 4:
             if (D_8010F61C_toadstool_titan == 3) {
-                TitanPlWork *w4 = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data;
+                TitanPlWork *w4 = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data;
 
                 w4->unkC5 = HuAudFXPlayPlayerChecked(0x3A7, w4->unk59);
                 w4->unkC4 = -1;
-                omVibrate(D_8010F568_toadstool_titan[D_8010F60E_toadstool_titan]->player, 10, 0, 10);
+                omVibrate(toadstoolTitan_Player[D_8010F60E_toadstool_titan]->player, 10, 0, 10);
             }
-            Hu3DModelScaleSet(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->model[1], D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->scale.x, D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->scale.y, D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->scale.z);
+            Hu3DModelScaleSet(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->model[1], toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->scale.x, toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->scale.y, toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->scale.z);
             if (D_8010F61C_toadstool_titan < 24) {
                 TitanBytes8 tbl = { { 0, 0, 1, 0, 1, 1, 0, 1 } };
 
                 kb = tbl.v[D_8010F61C_toadstool_titan & 7];
                 kb = (D_8010F61C_toadstool_titan < 12) ? kb * 0.5 + 1.0 : 2.0 - kb * 0.5;
-                omSetSca(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], kb, kb, kb);
+                omSetSca(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], kb, kb, kb);
             } else {
-                omSetSca(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 2.0f, 2.0f, 2.0f);
+                omSetSca(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 2.0f, 2.0f, 2.0f);
             }
             if (D_8010F61C_toadstool_titan >= 35) {
-                TitanPlWork *w3 = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data;
+                TitanPlWork *w3 = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data;
 
-                if (D_8010F5FC_toadstool_titan == 2) {
+                if (toadstoolTitan_State == 2) {
                     w3->unk50 |= 0x400;
                 }
                 D_8010F586_toadstool_titan = 5;
-                D_8010F61C_toadstool_titan = (D_8010F5FC_toadstool_titan != 2) ? 150 : 0;
-                Hu3DModelTaskModeSet(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->model[0], 0x400);
-                if (D_8010F5FC_toadstool_titan == 2 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+                D_8010F61C_toadstool_titan = (toadstoolTitan_State != 2) ? 150 : 0;
+                Hu3DModelTaskModeSet(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->model[0], 0x400);
+                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                     HuSndMusPause(D_800CDBC8_main);
                     HuAudSubSeqPlay(0x45);
                     D_8010F615_toadstool_titan = 1;
@@ -1049,24 +1069,24 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             }
             break;
         case 5:
-            omSetSca(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 2.0f, 2.0f, 2.0f);
+            omSetSca(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 2.0f, 2.0f, 2.0f);
             if (D_8010F61C_toadstool_titan >= 150) {
-                ((TitanPlWork *)D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data)->unk50 &= ~0x400;
+                ((TitanPlWork *)toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data)->unk50 &= ~0x400;
                 D_8010F586_toadstool_titan = 6;
                 D_8010F61C_toadstool_titan = 0;
-                if (D_8010F5FC_toadstool_titan == 2 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0) {
+                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0) {
                     HuAudSubSeqVolFadeOut(0x28);
                     D_8010F615_toadstool_titan = 0;
                 }
             } else {
                 for (i = 0; i < 4; i++) {
-                    if (D_8010F616_toadstool_titan[i] != 0) {
+                    if (toadstoolTitan_PlayerStateTbl[i] != 0) {
                         continue;
                     }
                     if (D_8010F60E_toadstool_titan == i) {
                         continue;
                     }
-                    if (D_8010F5FC_toadstool_titan != 2) {
+                    if (toadstoolTitan_State != 2) {
                         continue;
                     }
                     {
@@ -1074,13 +1094,13 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                         f32 dy;
                         f32 dz;
 
-                        pl = D_8010F640_toadstool_titan[i];
-                        dx = pl->trans.x - D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x;
+                        pl = toadstoolTitan_PlayerObj[i];
+                        dx = pl->trans.x - toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x;
                         dx = dx * dx;
-                        dy = pl->trans.y - D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.y;
+                        dy = pl->trans.y - toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.y;
                         dy = dy * 0.5;
                         dy = dy * dy;
-                        dz = pl->trans.z - D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z;
+                        dz = pl->trans.z - toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z;
                         dz = dz * dz;
                         if (dx + dy + dz < 22500.0f && pl->trans.y < 270.0f) {
                             TitanPlWork *w5 = pl->data;
@@ -1088,19 +1108,19 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                             w5->unk50 |= 0x400;
                             w5->unkC5 = HuAudFXPlayPlayerChecked(0x3A6, w5->unk59);
                             w5->unkC4 = -1;
-                            omVibrate(D_8010F568_toadstool_titan[i]->player, 20, 0, 20);
-                            D_8010F616_toadstool_titan[i] = 1;
-                            D_8010F659_toadstool_titan[i] = (D_8010F640_toadstool_titan[i]->trans.x < D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x) ? 0 : 1;
+                            omVibrate(toadstoolTitan_Player[i]->player, 20, 0, 20);
+                            toadstoolTitan_PlayerStateTbl[i] = 1;
+                            D_8010F659_toadstool_titan[i] = (toadstoolTitan_PlayerObj[i]->trans.x < toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x) ? 0 : 1;
                             {
-                                u8 v5 = D_8010F66C_toadstool_titan;
+                                u8 v5 = toadstoolTitan_HumanCount;
 
-                                D_8010F66C_toadstool_titan = (D_8010F568_toadstool_titan[i]->difficulty == -1) ? v5 - 1 : v5;
+                                toadstoolTitan_HumanCount = (toadstoolTitan_Player[i]->difficulty == -1) ? v5 - 1 : v5;
                             }
                             for (n = 0, j = 0; n < 4; n++) {
-                                j += D_8010F616_toadstool_titan[n] != 0;
+                                j += toadstoolTitan_PlayerStateTbl[n] != 0;
                             }
                             if (j == 3) {
-                                D_8010F58A_toadstool_titan = D_8010F60E_toadstool_titan;
+                                toadstoolTitan_Winner = D_8010F60E_toadstool_titan;
                                 D_8010F61C_toadstool_titan = 120;
                             }
                         }
@@ -1115,26 +1135,26 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
 
                 kc = tbl2.v[D_8010F61C_toadstool_titan & 7];
                 kc = (D_8010F61C_toadstool_titan < 6) ? kc * 0.5 + 1.5 : 1.5 - kc * 0.5;
-                omSetSca(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], kc, kc, kc);
+                omSetSca(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], kc, kc, kc);
                 if (D_8010F61C_toadstool_titan == 1) {
-                    TitanPlWork *w6 = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data;
+                    TitanPlWork *w6 = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data;
 
                     w6->unkC5 = HuAudFXPlayPlayerChecked(0x3A4, w6->unk59);
                     w6->unkC4 = -1;
                 }
             } else {
-                omSetSca(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 1.0f, 1.0f, 1.0f);
+                omSetSca(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 1.0f, 1.0f, 1.0f);
             }
-            Hu3DModelScaleSet(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->model[1], D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->scale.x, D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->scale.y, D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->scale.z);
+            Hu3DModelScaleSet(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->model[1], toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->scale.x, toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->scale.y, toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->scale.z);
             if (D_8010F61C_toadstool_titan == 13) {
-                if (D_8010F5FC_toadstool_titan == 2) {
+                if (toadstoolTitan_State == 2) {
                     D_8010F586_toadstool_titan = 7;
                     D_8010F61C_toadstool_titan = 0;
                 } else {
                     D_8010F586_toadstool_titan = 9;
                     D_8010F61C_toadstool_titan = 0;
-                    MgPlayerMotionRegisterData(D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan], 0xD,
-                                           HuCharDataIdGet(D_8010F568_toadstool_titan[D_8010F60E_toadstool_titan]->chr, D_8010F568_toadstool_titan[i]->unk0C), 1, 0x78);
+                    MgPlayerMotionRegisterData(toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan], 0xD,
+                                           HuCharDataIdGet(toadstoolTitan_Player[D_8010F60E_toadstool_titan]->chr, toadstoolTitan_Player[i]->unk0C), 1, 0x78);
                 }
             }
             break;
@@ -1146,7 +1166,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                 }
                 D_8010EDCD_toadstool_titan = 1;
                 HuAudFXPlay(0x3A9);
-                if (D_8010F5FC_toadstool_titan == 2 && D_8010F5BC_toadstool_titan == 0 && D_800D530C_main == 0 && D_8010F614_toadstool_titan.unk00 == 0) {
+                if (toadstoolTitan_State == 2 && toadstoolTitan_ExitF == 0 && D_800D530C_main == 0 && D_8010F614_toadstool_titan.unk00 == 0) {
                     HuSndMusStop(D_800D037E_main);
                     HuSndMusResume(D_800CDBC8_main, 0);
                     HuAudSeqVolFadeIn(0x23);
@@ -1161,7 +1181,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                     Hu3DModelAttrChange(D_8010F5D0_toadstool_titan[n]->model[0], 4, 0);
                     Hu3DModelAttrChange(D_8010F5D0_toadstool_titan[n]->model[1], 4, 0);
                     for (j = 0; j < 4; j++) {
-                        MgPlayerHitFlagSet(D_8010F640_toadstool_titan[j], n + 1, 2);
+                        MgPlayerHitFlagSet(toadstoolTitan_PlayerObj[j], n + 1, 2);
                     }
                 }
                 n = rand8() % 9;
@@ -1174,8 +1194,8 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             }
             break;
         case 9:
-            if (D_8010F5FC_toadstool_titan >= 3 && D_8010F58A_toadstool_titan < 4 && D_8010F61C_toadstool_titan >= 7) {
-                TitanPlWork *w9 = D_8010F640_toadstool_titan[D_8010F58A_toadstool_titan]->data;
+            if (toadstoolTitan_State >= 3 && toadstoolTitan_Winner < 4 && D_8010F61C_toadstool_titan >= 7) {
+                TitanPlWork *w9 = toadstoolTitan_PlayerObj[toadstoolTitan_Winner]->data;
 
                 w9->unk3C = (w9->unk3C < -10.0f)  ? w9->unk3C + 9.0f - w9->unk3C * 0.1
                             : (w9->unk3C > 10.0f) ? w9->unk3C - 9.0f - w9->unk3C * 0.1
@@ -1184,26 +1204,26 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             break;
     }
     for (i = 0; i < 4; i++) {
-        work = D_8010F640_toadstool_titan[i]->data;
+        work = toadstoolTitan_PlayerObj[i]->data;
         work->unk56 = 0;
-        if (D_8010F616_toadstool_titan[i] != 0 && D_8010F616_toadstool_titan[i] < 60) {
-            MgPlayerMotionSet(D_8010F640_toadstool_titan[i], 0x12);
-            HmfModelData[D_8010F640_toadstool_titan[i]->model[0]].unk40 = 0.0f;
-            HmfModelData[D_8010F640_toadstool_titan[i]->model[0]].unk44 = 0.0f;
-            MgPlayerMotionUpdate(D_8010F640_toadstool_titan[i]);
-            HmfModelData[D_8010F640_toadstool_titan[i]->model[0]].unk0E = HmfModelData[D_8010F640_toadstool_titan[i]->model[0]].unk0C;
-            MgPlayerSquashUpdate(D_8010F640_toadstool_titan[i]);
-            D_8010F640_toadstool_titan[i]->trans.x += sindf(D_8010F640_toadstool_titan[i]->rot.z) * -50.0f;
-            D_8010F640_toadstool_titan[i]->trans.y += cosdf(D_8010F640_toadstool_titan[i]->rot.z) * 50.0f;
-            D_8010F640_toadstool_titan[i]->rot.y += 33.0f;
-            D_8010F640_toadstool_titan[i]->rot.z += 33.0f;
-            D_8010F640_toadstool_titan[i]->rot.x = 0.0f;
-            D_8010F640_toadstool_titan[i]->trans.x += D_8010F659_toadstool_titan[i] ? 30.0f : -30.0f;
-            D_8010F640_toadstool_titan[i]->trans.y += (D_8010F616_toadstool_titan[i] < 14) ? (1.0 - D_8010F616_toadstool_titan[i] / 13.0) * 65.0 + 15.0 : 15.0;
-            D_8010F640_toadstool_titan[i]->trans.x -= sindf(D_8010F640_toadstool_titan[i]->rot.z) * -50.0f;
-            D_8010F640_toadstool_titan[i]->trans.y -= cosdf(D_8010F640_toadstool_titan[i]->rot.z) * 50.0f;
-            D_8010F616_toadstool_titan[i]++;
-            if (D_8010F616_toadstool_titan[i] == 15) {
+        if (toadstoolTitan_PlayerStateTbl[i] != 0 && toadstoolTitan_PlayerStateTbl[i] < 60) {
+            MgPlayerMotionSet(toadstoolTitan_PlayerObj[i], 0x12);
+            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk40 = 0.0f;
+            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk44 = 0.0f;
+            MgPlayerMotionUpdate(toadstoolTitan_PlayerObj[i]);
+            HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0E = HmfModelData[toadstoolTitan_PlayerObj[i]->model[0]].unk0C;
+            MgPlayerSquashUpdate(toadstoolTitan_PlayerObj[i]);
+            toadstoolTitan_PlayerObj[i]->trans.x += sindf(toadstoolTitan_PlayerObj[i]->rot.z) * -50.0f;
+            toadstoolTitan_PlayerObj[i]->trans.y += cosdf(toadstoolTitan_PlayerObj[i]->rot.z) * 50.0f;
+            toadstoolTitan_PlayerObj[i]->rot.y += 33.0f;
+            toadstoolTitan_PlayerObj[i]->rot.z += 33.0f;
+            toadstoolTitan_PlayerObj[i]->rot.x = 0.0f;
+            toadstoolTitan_PlayerObj[i]->trans.x += D_8010F659_toadstool_titan[i] ? 30.0f : -30.0f;
+            toadstoolTitan_PlayerObj[i]->trans.y += (toadstoolTitan_PlayerStateTbl[i] < 14) ? (1.0 - toadstoolTitan_PlayerStateTbl[i] / 13.0) * 65.0 + 15.0 : 15.0;
+            toadstoolTitan_PlayerObj[i]->trans.x -= sindf(toadstoolTitan_PlayerObj[i]->rot.z) * -50.0f;
+            toadstoolTitan_PlayerObj[i]->trans.y -= cosdf(toadstoolTitan_PlayerObj[i]->rot.z) * 50.0f;
+            toadstoolTitan_PlayerStateTbl[i]++;
+            if (toadstoolTitan_PlayerStateTbl[i] == 15) {
                 work->unkC5 = CharFXPlayPlayer(0x286, work->unk59);
                 work->unkC4 = -1;
             }
@@ -1323,9 +1343,9 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
                     w = 0.0f;
                 }
                 iw = 1.0f - w;
-                cx = w * D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x + iw * HmfModelData[obj->model[1]].pos.x;
-                cy = (D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.y + 175.0f) * w + iw * HmfModelData[obj->model[1]].pos.y;
-                cz = (D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z + 85.0f) * w + iw * HmfModelData[obj->model[1]].pos.z;
+                cx = w * toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x + iw * HmfModelData[obj->model[1]].pos.x;
+                cy = (toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.y + 175.0f) * w + iw * HmfModelData[obj->model[1]].pos.y;
+                cz = (toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z + 85.0f) * w + iw * HmfModelData[obj->model[1]].pos.z;
                 guMtxL2F(mtx, &cam->lookAtMtx);
                 an = n * 72;
                 Hu3DMtxTransApply((Mtx *)mtx, cosdf(an + D_8010EDD8_toadstool_titan) * D_8010EDD4_toadstool_titan + cx,
@@ -1343,9 +1363,9 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             }
         }
         if (D_8010EDDC_toadstool_titan > 0.0f) {
-            cx = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x;
-            cy = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.y + 175.0f;
-            cz = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z + 85.0f;
+            cx = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x;
+            cy = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.y + 175.0f;
+            cz = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z + 85.0f;
             guMtxL2F(mtx, &cam->lookAtMtx);
             Hu3DMtxTransApply((Mtx *)mtx, cx, cy, cz);
             mtx[0][0] = -sindf(D_8010EDD8_toadstool_titan) * D_8010EDDC_toadstool_titan;
@@ -1381,7 +1401,7 @@ void toadstoolTitan_PlayMain(omObjData *obj) {
             D_8010EDE8_toadstool_titan[q] = 0;
             toadstoolTitan_MotionTimeSet(obj->model[q + 26], 0);
             Hu3DModelAttrChange(obj->model[q + 26], 4, 0);
-            Hu3DModelPosSet(obj->model[q + 26], D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x * 0.9, 300.0f, D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z - 15.0f);
+            Hu3DModelPosSet(obj->model[q + 26], toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x * 0.9, 300.0f, toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z - 15.0f);
         }
     } else {
         D_8010EDE4_toadstool_titan = 0;
@@ -1404,6 +1424,7 @@ extern TitanSprGrp *D_800CD1DC_main;
 extern Gfx *gMainGfxPos;
 extern Gfx D_8010EDF0_toadstool_titan[];
 
+// Draw the background.
 void toadstoolTitan_BackDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *img;
@@ -1458,10 +1479,12 @@ void toadstoolTitan_BackDraw(s16 x0, s16 y0, s16 x1, s16 y1) {
     }
 }
 
+// Set a model's motion time.
 void toadstoolTitan_MotionTimeSet(s16 arg0, s16 arg1) {
     Hu3DMotionTimeSet((s32)arg0, (f32)arg1);
 }
 
+// Per-frame camera update.
 void toadstoolTitan_CameraMain(omObjData *obj) {
     Vec up;
 
@@ -1516,17 +1539,17 @@ void toadstoolTitan_PlayerCreate(omObjData *obj, s32 a, s32 b, u16 n, f32 x, f32
 
     k1 = 0x4A9;
     k2 = 0x99;
-    chr = D_8010F568_toadstool_titan[n]->chr;
+    chr = toadstoolTitan_Player[n]->chr;
     MgPhysicsInit();
-    MgPlayerCreate(obj, a, b, (u16)D_8010F568_toadstool_titan[n]->player, k1, k2);
+    MgPlayerCreate(obj, a, b, (u16)toadstoolTitan_Player[n]->player, k1, k2);
     omSetTra(obj, x, y, z);
     Hu3DModelPosSet(obj->model[1], x, 0.0f, z);
-    ((TitanSetupWork *)obj->data)->player = D_8010F568_toadstool_titan[n]->player;
-    e = D_8010F568_toadstool_titan[n];
+    ((TitanSetupWork *)obj->data)->player = toadstoolTitan_Player[n]->player;
+    e = toadstoolTitan_Player[n];
     e->unk0C = (rand8() & 1) ? 0x2F : 0x30;
-    D_8010F568_toadstool_titan[n]->unk0C |= t0.v[chr] << 16;
-    D_8010F568_toadstool_titan[n]->unk06 = HuCharTexAnimLoad(obj->model[0], 1, t1.v[chr], (t0.v[chr] << 16) | t2.v[0][chr]);
-    D_8010F568_toadstool_titan[n]->unk08 = ((s16(*)(s32))HuSprAnimDataLoad)((t0.v[chr] << 16) | t2.v[1][chr]);
+    toadstoolTitan_Player[n]->unk0C |= t0.v[chr] << 16;
+    toadstoolTitan_Player[n]->unk06 = HuCharTexAnimLoad(obj->model[0], 1, t1.v[chr], (t0.v[chr] << 16) | t2.v[0][chr]);
+    toadstoolTitan_Player[n]->unk08 = ((s16(*)(s32))HuSprAnimDataLoad)((t0.v[chr] << 16) | t2.v[1][chr]);
     HmfAnimHide(HmfModelData[obj->model[0]].hmf);
     Hu3DModelDynamicFree(obj->model[0]);
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
@@ -1536,23 +1559,25 @@ void toadstoolTitan_PlayerCreate(omObjData *obj, s32 a, s32 b, u16 n, f32 x, f32
 }
 
 extern s32 D_800A178C_main[][6];
-/* D_8010F668_toadstool_titan is declared above toadstoolTitan_Setup */
+/* toadstoolTitan_StartPos is declared above toadstoolTitan_Setup */
 void toadstoolTitan_PlayerCreate(omObjData *, s32, s32, u16, f32, f32, f32);
 void toadstoolTitan_PlayerMain(omObjData *);
 
+// Create player 0.
 void toadstoolTitan_Player0Init(omObjData *obj) {
     s32 a;
     s32 b;
 
-    b = D_800A178C_main[D_8010F568_toadstool_titan[0]->chr][3];
-    a = D_800A178C_main[D_8010F568_toadstool_titan[0]->chr][0];
-    toadstoolTitan_PlayerCreate(obj, a, b, 0, (D_8010F668_toadstool_titan[0] >> 1) ? -400.0f : 400.0f, 800.0f, (D_8010F668_toadstool_titan[0] & 1) ? -350.0f : 350.0f);
+    b = D_800A178C_main[toadstoolTitan_Player[0]->chr][3];
+    a = D_800A178C_main[toadstoolTitan_Player[0]->chr][0];
+    toadstoolTitan_PlayerCreate(obj, a, b, 0, (toadstoolTitan_StartPos[0] >> 1) ? -400.0f : 400.0f, 800.0f, (toadstoolTitan_StartPos[0] & 1) ? -350.0f : 350.0f);
     obj->func = toadstoolTitan_PlayerMain;
 }
 
 extern s8 *D_8010F56C_toadstool_titan;
 extern u8 D_8010F669_toadstool_titan;
 
+// Create player 1.
 void toadstoolTitan_Player1Init(omObjData *obj) {
     s32 a;
     s32 b;
@@ -1563,6 +1588,7 @@ void toadstoolTitan_Player1Init(omObjData *obj) {
     obj->func = toadstoolTitan_PlayerMain;
 }
 
+// Create player 2.
 void toadstoolTitan_Player2Init(omObjData *obj) {
     s32 a;
     s32 b;
@@ -1573,6 +1599,7 @@ void toadstoolTitan_Player2Init(omObjData *obj) {
     obj->func = toadstoolTitan_PlayerMain;
 }
 
+// Create player 3.
 void toadstoolTitan_Player3Init(omObjData *obj) {
     s32 a;
     s32 b;
@@ -1683,11 +1710,11 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
     s16 savE;
 
     work = obj->data;
-    idx = D_8010F65D_toadstool_titan[work->unk59];
-    pl = D_8010F568_toadstool_titan[idx];
+    idx = toadstoolTitan_PlayerGroup[work->unk59];
+    pl = toadstoolTitan_Player[idx];
     if (idx == 0) {
         for (i = 0; i < 4; i++) {
-            status[i] = (D_8010F640_toadstool_titan[i]->trans.y <= 0.0f) ? 1 : (D_8010F616_toadstool_titan[i] != 0) * 2;
+            status[i] = (toadstoolTitan_PlayerObj[i]->trans.y <= 0.0f) ? 1 : (toadstoolTitan_PlayerStateTbl[i] != 0) * 2;
         }
     }
     savA = D_800CDA7C_main[pl->pad];
@@ -1706,7 +1733,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
         D_800D20A1_main[pl->pad] = 0;
         D_800D056A_main[pl->pad] = 0;
         D_800D1382_main[pl->pad] = 0;
-        if (D_8010F616_toadstool_titan[idx] != 0) {
+        if (toadstoolTitan_PlayerStateTbl[idx] != 0) {
             D_8010EE40_toadstool_titan[idx] = 13;
         }
         if (D_8010F586_toadstool_titan == 2) {
@@ -1797,7 +1824,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
             case 4:
                 TITAN_DEC(D_8010EE44_toadstool_titan);
                 {
-                    TitanCtlWork *w = D_8010F640_toadstool_titan[idx]->data;
+                    TitanCtlWork *w = toadstoolTitan_PlayerObj[idx]->data;
                     if (D_8010EE44_toadstool_titan[idx] > 0) {
                         break;
                     }
@@ -1809,9 +1836,9 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                 bestDist = 16777216.0f;
                 best = -1;
                 for (; i < 4; i++) {
-                    if (i != idx && D_8010F616_toadstool_titan[i] == 0) {
-                        dx = obj->trans.x - D_8010F640_toadstool_titan[i]->trans.x;
-                        dz = obj->trans.z - D_8010F640_toadstool_titan[i]->trans.z;
+                    if (i != idx && toadstoolTitan_PlayerStateTbl[i] == 0) {
+                        dx = obj->trans.x - toadstoolTitan_PlayerObj[i]->trans.x;
+                        dz = obj->trans.z - toadstoolTitan_PlayerObj[i]->trans.z;
                         len = dx * dx + dz * dz + TITAN_TBL(6) + (u8)rand8() % TITAN_TBL(7);
                         if (len < bestDist) {
                             bestDist = len;
@@ -1827,23 +1854,23 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                 D_8010EE40_toadstool_titan[idx] = 5;
                 D_8010EE44_toadstool_titan[idx] = best;
                 if (TITAN_RAND(14) >= 8) {
-                    dx = TITAN_ABS(D_8010F640_toadstool_titan[best]->trans.x) - 350.0f;
-                    dz = TITAN_ABS(D_8010F640_toadstool_titan[best]->trans.z) - 350.0f;
+                    dx = TITAN_ABS(toadstoolTitan_PlayerObj[best]->trans.x) - 350.0f;
+                    dz = TITAN_ABS(toadstoolTitan_PlayerObj[best]->trans.z) - 350.0f;
                     if (dx * dx + dz * dz < 62500.0f) {
                         D_8010EE44_toadstool_titan[idx] += 4;
                         D_8010EE54_toadstool_titan[idx] = D_8010EE64_toadstool_titan[idx] = 0.0f;
-                        if (TITAN_ABS(D_8010F640_toadstool_titan[best]->trans.x - obj->trans.x) < TITAN_ABS(D_8010F640_toadstool_titan[best]->trans.z - obj->trans.z)) {
-                            D_8010EE54_toadstool_titan[idx] = (u8)rand8() / 255.0 * 200.0 * ((D_8010F640_toadstool_titan[best]->trans.x < 0.0f) ? 1 : -1);
+                        if (TITAN_ABS(toadstoolTitan_PlayerObj[best]->trans.x - obj->trans.x) < TITAN_ABS(toadstoolTitan_PlayerObj[best]->trans.z - obj->trans.z)) {
+                            D_8010EE54_toadstool_titan[idx] = (u8)rand8() / 255.0 * 200.0 * ((toadstoolTitan_PlayerObj[best]->trans.x < 0.0f) ? 1 : -1);
                         } else {
-                            D_8010EE64_toadstool_titan[idx] = (u8)rand8() / 255.0 * 200.0 * ((D_8010F640_toadstool_titan[best]->trans.z < 0.0f) ? 1 : -1);
+                            D_8010EE64_toadstool_titan[idx] = (u8)rand8() / 255.0 * 200.0 * ((toadstoolTitan_PlayerObj[best]->trans.z < 0.0f) ? 1 : -1);
                         }
                     }
                 }
                 break;
             case 5:
             case 6:
-                dx = D_8010F640_toadstool_titan[(s16)(D_8010EE44_toadstool_titan[idx] % 4)]->trans.x - obj->trans.x + ((D_8010EE44_toadstool_titan[idx] >= 4) ? D_8010EE54_toadstool_titan[idx] : 0.0f);
-                dz = D_8010F640_toadstool_titan[(s16)(D_8010EE44_toadstool_titan[idx] % 4)]->trans.z - obj->trans.z + ((D_8010EE44_toadstool_titan[idx] >= 4) ? D_8010EE64_toadstool_titan[idx] : 0.0f);
+                dx = toadstoolTitan_PlayerObj[(s16)(D_8010EE44_toadstool_titan[idx] % 4)]->trans.x - obj->trans.x + ((D_8010EE44_toadstool_titan[idx] >= 4) ? D_8010EE54_toadstool_titan[idx] : 0.0f);
+                dz = toadstoolTitan_PlayerObj[(s16)(D_8010EE44_toadstool_titan[idx] % 4)]->trans.z - obj->trans.z + ((D_8010EE44_toadstool_titan[idx] >= 4) ? D_8010EE64_toadstool_titan[idx] : 0.0f);
                 len = TITAN_LEN(dx, dz, 16777216.0f);
                 D_800CBB6E_main[pl->pad] = dx / len * ((len > 33.0f) ? 66.0f : 2.0f * len);
                 D_800D20A1_main[pl->pad] = -(dz / len * ((len > 33.0f) ? 66.0f : 2.0f * len));
@@ -1873,8 +1900,8 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                     f32 nz;
 
                     bestScore = 100.0f;
-                    dx = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x - obj->trans.x;
-                    dz = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z - obj->trans.z;
+                    dx = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x - obj->trans.x;
+                    dz = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z - obj->trans.z;
                     len = ((dx != 0.0f) | (dz != 0.0f)) ? 1.0f / HuSqrtf(dx * dx + dz * dz) : 0.000001f;
                     nx = dx * len;
                     nz = dz * len;
@@ -1905,7 +1932,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                         }
                         score = score * score + near * near * 4.0f;
                         if (D_8010EE40_toadstool_titan[idx] == 9) {
-                            TitanCtlWork *ow = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data;
+                            TitanCtlWork *ow = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data;
                             f32 s;
                             f32 c;
                             f32 sx;
@@ -1923,12 +1950,12 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                             sz = (c < 0.0f) ? -1.0f : 1.0f;
                             hz = 1000.0f;
                             if (dz < dx) {
-                                hz = (401.0f - sx * D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x) / dx * dz + sz * D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z;
+                                hz = (401.0f - sx * toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x) / dx * dz + sz * toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z;
                             }
                             if (hz > 351.0f) {
-                                hx = (351.0f - sz * D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z) / dz * dx + sx * D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x;
+                                hx = (351.0f - sz * toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z) / dz * dx + sx * toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x;
                                 if (hx > 401.0f) {
-                                    hz = (401.0f - sx * D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x) / dx * dz + sz * D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z;
+                                    hz = (401.0f - sx * toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x) / dx * dz + sz * toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z;
                                     hx = 401.0f;
                                 } else {
                                     hz = 351.0f;
@@ -1968,7 +1995,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                             s32 r = (u8)rand8();
                             s32 a = TITAN_TBL(18);
 
-                            *p = (D_8010F66C_toadstool_titan == 0) ? (a += 5) + r % (b + 12) : a + r % b;
+                            *p = (toadstoolTitan_HumanCount == 0) ? (a += 5) + r % (b + 12) : a + r % b;
                         }
                     }
                 } else {
@@ -1981,7 +2008,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
                 }
                 if (work->unk38 != 1000.0f) {
                     D_800CDA7C_main[pl->pad] |= 0x8000U;
-                } else if (D_8010F66C_toadstool_titan != 0 && TITAN_RAND(16) >= 32) {
+                } else if (toadstoolTitan_HumanCount != 0 && TITAN_RAND(16) >= 32) {
                     TitanCtlWork *ow;
                     f32 x0;
                     f32 z0;
@@ -1995,9 +2022,9 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
 
                     x0 = obj->trans.x;
                     z0 = obj->trans.z;
-                    x1 = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.x;
-                    z1 = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->trans.z;
-                    ow = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data;
+                    x1 = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.x;
+                    z1 = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->trans.z;
+                    ow = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data;
                     n = 0;
                     vx0 = sindf(work->unk3C) * work->unk40;
                     vz0 = cosdf(work->unk3C) * work->unk40;
@@ -2111,12 +2138,12 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
         D_8010EE3C_toadstool_titan = 0;
     }
     if ((D_8010F586_toadstool_titan == 3 || D_8010F586_toadstool_titan == 4 || D_8010F586_toadstool_titan == 6) && idx != D_8010F60E_toadstool_titan) {
-        TitanCtlWork *ow = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data;
+        TitanCtlWork *ow = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data;
 
         ow->unkBE = 1;
         ow->unk50 |= 0x200;
     }
-    if (D_8010F5FC_toadstool_titan >= 3 && work->unk53 == -1) {
+    if (toadstoolTitan_State >= 3 && work->unk53 == -1) {
         D_800CBB6E_main[pl->pad] = (u8)rand8() % 40;
         D_800D20A1_main[pl->pad] = (u8)rand8() % 40;
         D_800D056A_main[pl->pad] = D_800CBB6E_main[pl->pad] * 2;
@@ -2128,7 +2155,7 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
     if (obj->trans.y >= 425.0f && obj->trans.z > 345.0f) {
         obj->trans.z = 345.0f;
     }
-    if ((D_8010F5FC_toadstool_titan != 0 || !(D_8010F580_toadstool_titan >= 46 && D_8010F580_toadstool_titan <= 54)) && ((D_8010F586_toadstool_titan != 4 && D_8010F586_toadstool_titan != 6) || D_8010F60E_toadstool_titan != idx) && D_8010F616_toadstool_titan[idx] == 0) {
+    if ((toadstoolTitan_State != 0 || !(toadstoolTitan_StateTime >= 46 && toadstoolTitan_StateTime <= 54)) && ((D_8010F586_toadstool_titan != 4 && D_8010F586_toadstool_titan != 6) || D_8010F60E_toadstool_titan != idx) && toadstoolTitan_PlayerStateTbl[idx] == 0) {
         MgPlayerMain(obj);
         D_8010F634_toadstool_titan[idx] = -1;
     } else if (D_8010F634_toadstool_titan[idx] == -1 || D_8010F634_toadstool_titan[idx] > HmfModelData[obj->model[0]].unk40) {
@@ -2136,16 +2163,16 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
     } else {
         Hu3DMotionTimeSet(obj->model[0], D_8010F634_toadstool_titan[idx]);
     }
-    if (D_8010F5FC_toadstool_titan == 0 && (D_8010F580_toadstool_titan < 10 || idx != 0)) {
+    if (toadstoolTitan_State == 0 && (toadstoolTitan_StateTime < 10 || idx != 0)) {
         HuAudFXStop(work->unkC5);
     }
     if ((D_8010F586_toadstool_titan == 3 || D_8010F586_toadstool_titan == 4 || D_8010F586_toadstool_titan == 6) && idx != D_8010F60E_toadstool_titan) {
-        TitanCtlWork *ow = D_8010F640_toadstool_titan[D_8010F60E_toadstool_titan]->data;
+        TitanCtlWork *ow = toadstoolTitan_PlayerObj[D_8010F60E_toadstool_titan]->data;
 
         ow->unkBE = 0;
         ow->unk50 &= ~0x200;
     }
-    if (D_8010F5FC_toadstool_titan == 0 && D_8010F580_toadstool_titan < 10) {
+    if (toadstoolTitan_State == 0 && toadstoolTitan_StateTime < 10) {
         work->unk38 = 0.0f;
     }
     if (D_8010F60E_toadstool_titan == idx && D_8010F586_toadstool_titan == 5) {
@@ -2159,8 +2186,8 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
             MgPlayerMotionSet(obj, 0x1E);
             omVibrate(work->unk59, 20, 0, 20);
             for (i = 0; i < 4; i++) {
-                if (D_8010F616_toadstool_titan[i] == 0 && D_8010F568_toadstool_titan[i]->player != work->unk59) {
-                    omVibrate(D_8010F568_toadstool_titan[i]->player, 10, 0, 10);
+                if (toadstoolTitan_PlayerStateTbl[i] == 0 && toadstoolTitan_Player[i]->player != work->unk59) {
+                    omVibrate(toadstoolTitan_Player[i]->player, 10, 0, 10);
                 }
             }
             D_8010EE3C_toadstool_titan = 0;
@@ -2182,10 +2209,10 @@ void toadstoolTitan_PlayerMain(omObjData *obj) {
     D_800D20A1_main[pl->pad] = savY;
     D_800D056A_main[pl->pad] = savD;
     D_800D1382_main[pl->pad] = savE;
-    if (D_8010F616_toadstool_titan[idx] >= 60) {
+    if (toadstoolTitan_PlayerStateTbl[idx] >= 60) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
     }
-    if (D_8010F616_toadstool_titan[idx] != 0) {
+    if (toadstoolTitan_PlayerStateTbl[idx] != 0) {
         Hu3DModelAttrChange(obj->model[1], 4, 4);
     } else {
         Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);

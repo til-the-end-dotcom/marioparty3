@@ -1,13 +1,13 @@
 #include "common.h"
 #include "ovl_81.h"
 
-extern s32 D_80100E40_name_81;
-extern s16 D_80102B50_name_81;
-extern omObjData *D_80102B54_name_81;
+extern s32 mbdPtclRiseOnF;
+extern s16 mbdPtclRiseModel;
+extern omObjData *mbdPtclRiseObj;
 
-void func_800DD5CC_name_81(s16);
+void sMBDPtclRiseAdd(s16);
 
-Process *func_800DCC8C_name_81(s32, Vec *, Vec *, f32, s32, f32);
+Process *MBDModelAnimCreateSpeed(s32, Vec *, Vec *, f32, s32, f32);
 
 extern D_800CCF58_main_Struct *D_800CCF58_main;
 void HuParticleFlagSet(s16, s32, s32);
@@ -19,7 +19,7 @@ typedef struct NameModelWork {
     /* 0x0C */ f32 unk0C;
 } NameModelWork;
 
-extern Vec D_80102B58_name_81;
+extern Vec mbdPtclRisePos;
 
 typedef struct NameEffectArgs {
     /* 0x00 */ s32 unk00;
@@ -31,9 +31,10 @@ typedef struct NameEffectArgs {
     /* 0x18 */ char unk18[8];
 } NameEffectArgs; // sizeof 0x20
 
-extern Object *D_80102AD0_name_81[];
+extern Object *mbdBurstModels[];
 
-void func_800DC800_name_81(void) {
+// Creates several copies of a model around a point.
+void sMBDModelBurstProc(void) {
     NameEffectArgs *work = HuPrcCurrentGet()->user_data;
     s32 modelNo = work->unk00;
     s32 count = work->unk04;
@@ -54,31 +55,32 @@ void func_800DC800_name_81(void) {
 
     HuVecCopy3F(&pos, src);
     for (i = 0; i < count; i++) {
-        D_80102AD0_name_81[i] = func_800D8010_name_81(modelNo, NULL);
+        mbdBurstModels[i] = MBDModelCreate(modelNo, NULL);
         if (mode == 0) {
-            Hu3DModelTaskModeSet(D_80102AD0_name_81[i]->omObj1->model[0], 0x800);
-            Hu3DModelAttrChange(D_80102AD0_name_81[i]->omObj1->model[0], 0x180, 0);
-            Hu3DModelRemakeStatic(D_80102AD0_name_81[i]->omObj1->model[0]);
+            Hu3DModelTaskModeSet(mbdBurstModels[i]->omObj1->model[0], 0x800);
+            Hu3DModelAttrChange(mbdBurstModels[i]->omObj1->model[0], 0x180, 0);
+            Hu3DModelRemakeStatic(mbdBurstModels[i]->omObj1->model[0]);
         }
-        MBDModelTempAllocFree(D_80102AD0_name_81[i]);
-        Hu3DMotionAttrChange(D_80102AD0_name_81[i]->omObj1->model[0], 2, 0);
-        HuVecCopy3F(&D_80102AD0_name_81[i]->coords, &pos);
-        D_80102AD0_name_81[i]->coords.x += scale * ofs[i % 6].x;
-        D_80102AD0_name_81[i]->coords.y += scale * ofs[i % 6].y;
-        D_80102AD0_name_81[i]->coords.z += scale * ofs[i % 6].z;
+        MBDModelTempAllocFree(mbdBurstModels[i]);
+        Hu3DMotionAttrChange(mbdBurstModels[i]->omObj1->model[0], 2, 0);
+        HuVecCopy3F(&mbdBurstModels[i]->coords, &pos);
+        mbdBurstModels[i]->coords.x += scale * ofs[i % 6].x;
+        mbdBurstModels[i]->coords.y += scale * ofs[i % 6].y;
+        mbdBurstModels[i]->coords.z += scale * ofs[i % 6].z;
         HuPrcSleep(delay);
     }
-    func_800EFABC_name_81(D_80102AD0_name_81[i - 1]);
+    MBDModelMotionWait(mbdBurstModels[i - 1]);
     for (i = 0; i < count; i++) {
-        MBDModelKill(D_80102AD0_name_81[i]);
+        MBDModelKill(mbdBurstModels[i]);
     }
     omDelPrcObj(NULL);
 }
 
-void func_800DC800_name_81(void);
+void sMBDModelBurstProc(void);
 
-Process *func_800DCA64_name_81(s32 arg0, s32 arg1, Vec *pos, f32 scale, s32 arg4) {
-    Process *process = omAddPrcObj(func_800DC800_name_81, 0, 0, 0x40);
+// Start a burst of copies of a model around a point.
+Process *MBDModelBurstCreate(s32 arg0, s32 arg1, Vec *pos, f32 scale, s32 arg4) {
+    Process *process = omAddPrcObj(sMBDModelBurstProc, 0, 0, 0x40);
     NameEffectArgs *work = HuMemMemoryAlloc(process->heap, sizeof(NameEffectArgs));
 
     process->user_data = work;
@@ -91,8 +93,9 @@ Process *func_800DCA64_name_81(s32 arg0, s32 arg1, Vec *pos, f32 scale, s32 arg4
     return process;
 }
 
-Process *func_800DCB04_name_81(s32 arg0, s32 arg1, Vec *pos, f32 scale, s32 arg4) {
-    Process *process = omAddPrcObj(func_800DC800_name_81, 0, 0, 0x40);
+// Same burst without the see-through render settings.
+Process *MBDModelBurstPlainCreate(s32 arg0, s32 arg1, Vec *pos, f32 scale, s32 arg4) {
+    Process *process = omAddPrcObj(sMBDModelBurstProc, 0, 0, 0x40);
     NameEffectArgs *work = HuMemMemoryAlloc(process->heap, sizeof(NameEffectArgs));
 
     process->user_data = work;
@@ -115,7 +118,8 @@ typedef struct NameMoveArgs {
     /* 0x18 */ char unk18[8];
 } NameMoveArgs; // sizeof 0x20
 
-void func_800DCBA8_name_81(void) {
+// Move an animated model until its motion ends, then remove it.
+void sMBDModelAnimMoveProc(void) {
     NameMoveArgs *args = HuPrcCurrentGet()->user_data;
     Vec *src = args->end;
     Vec vel = { 0.0f, 0.0f, 0.0f };
@@ -138,8 +142,9 @@ void func_800DCBA8_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-Process *func_800DCC8C_name_81(s32 type, Vec *start, Vec *end, f32 scale, s32 flag, f32 speed) {
-    Object *object = func_800D8010_name_81(type, NULL);
+// Create a one-shot animated model with a motion speed.
+Process *MBDModelAnimCreateSpeed(s32 type, Vec *start, Vec *end, f32 scale, s32 flag, f32 speed) {
+    Object *object = MBDModelCreate(type, NULL);
     Process *process;
     NameMoveArgs *work;
 
@@ -156,7 +161,7 @@ Process *func_800DCC8C_name_81(s32 type, Vec *start, Vec *end, f32 scale, s32 fl
     }
     HuVecCopy3F(&object->coords, start);
     HuVecCopyXYZ(&object->scale, scale, scale, scale);
-    process = omAddPrcObj(func_800DCBA8_name_81, 0, 0, 0x40);
+    process = omAddPrcObj(sMBDModelAnimMoveProc, 0, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, sizeof(NameMoveArgs));
     process->user_data = work;
     work->type = type;
@@ -168,15 +173,18 @@ Process *func_800DCC8C_name_81(s32 type, Vec *start, Vec *end, f32 scale, s32 fl
     return process;
 }
 
-void func_800DCE10_name_81(s32 arg0, Vec *arg1, Vec *arg2, f32 arg3, s32 arg4) {
-    func_800DCC8C_name_81(arg0, arg1, arg2, arg3, arg4, 1.0f);
+// Create a one-shot animated model that can wait before starting.
+void MBDModelAnimCreateDelay(s32 arg0, Vec *arg1, Vec *arg2, f32 arg3, s32 arg4) {
+    MBDModelAnimCreateSpeed(arg0, arg1, arg2, arg3, arg4, 1.0f);
 }
 
-void func_800DCE40_name_81(s32 arg0, Vec *arg1, Vec *arg2, f32 arg3) {
-    func_800DCC8C_name_81(arg0, arg1, arg2, arg3, 0, 1.0f);
+// Create a one-shot animated model.
+void MBDModelAnimCreate(s32 arg0, Vec *arg1, Vec *arg2, f32 arg3) {
+    MBDModelAnimCreateSpeed(arg0, arg1, arg2, arg3, 0, 1.0f);
 }
 
-void func_800DCE6C_name_81(s16 modelId) {
+// Particle hook: pieces fly out from a ball shape and slow down.
+void sMBDPtclBurstHook(s16 modelId) {
     HmfModelData_UnkBC_Struct *st;
     HmfData *hmf;
     HmfModelData_UnkBC_Unk58_Struct *p;
@@ -219,7 +227,8 @@ void func_800DCE6C_name_81(s16 modelId) {
     }
 }
 
-s32 func_800DD1E0_name_81(s32 file, s32 arg1) {
+// Create a particle model with a hook.
+s32 MBDPtclModelCreate(s32 file, s32 arg1) {
     s32 model = (u16)(s16)ModelRead3(file, 0xAA9);
 
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
@@ -231,19 +240,22 @@ s32 func_800DD1E0_name_81(s32 file, s32 arg1) {
     Hu3DModelCameraSet(model, 1);
     Hu3DMotionSpeedSet(model, 0.5f);
     Hu3DModelScaleSet(model, 0.1f, 0.1f, 0.1f);
-    HuParticleSetup((s16)model, -1, arg1, func_800DCE6C_name_81);
+    HuParticleSetup((s16)model, -1, arg1, sMBDPtclBurstHook);
     return model;
 }
 
-void func_800DD2BC_name_81(s16 arg0) {
+// Remove a particle model.
+void MBDPtclModelKill(s16 arg0) {
     Hu3DModelKill(arg0);
 }
 
-void func_800DD2DC_name_81(s16 model, Vec *pos) {
+// Set the position of a particle model.
+void MBDPtclModelPosSet(s16 model, Vec *pos) {
     Hu3DModelPosSet(model, pos->x, pos->y, pos->z);
 }
 
-void func_800DD30C_name_81(s32 mdl) {
+// Restart a motion once it reaches its end.
+void MBDModelMotionLoopReset(s32 mdl) {
     if (HmfModelData[mdl].unk40 >= D_800CCF58_main[HmfModelData[mdl].unk02].unk02) {
         Hu3DMotionTimeSet((s16)mdl, 0.0f);
         HuParticleFlagSet((s16)mdl, 4, 0);
@@ -251,7 +263,8 @@ void func_800DD30C_name_81(s32 mdl) {
     }
 }
 
-s32 func_800DD3B4_name_81(s32 model) {
+// Return 1 when the motion has reached its end.
+s32 MBDModelMotionDoneCheck(s32 model) {
     if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40) {
         return 1;
     }
@@ -259,56 +272,63 @@ s32 func_800DD3B4_name_81(s32 model) {
 }
 
 void HuParticleSetup(s16, s32, s32, void *);
-void func_800DD518_name_81(void);
-void func_800DD59C_name_81(s16 model, f32 a, f32 b);
-void func_800DD75C_name_81(s16 modelId);
+void sMBDPtclRiseMain(void);
+void MBDPtclRiseParamSet(s16 model, f32 a, f32 b);
+void sMBDPtclRiseHook(s16 modelId);
 
-void func_800DD41C_name_81(Vec *pos) {
+// Create the rising particle effect.
+void MBDPtclRiseCreate(Vec *pos) {
     s16 model;
 
     model = ModelRead3(0xB0032, 0xAA9);
-    D_80102B50_name_81 = model;
+    mbdPtclRiseModel = model;
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     Hu3DModelCameraSet(model, 1);
     Hu3DModelRemakeStatic(model);
     Hu3DModelVtxBufferCopy(model);
     Hu3DModelDynamicFree(model);
-    HuParticleSetup(model, -1, 0, func_800DD75C_name_81);
-    func_800DD59C_name_81(model, 5.0f, 1.0f);
-    D_80100E40_name_81 = 0;
-    D_80102B54_name_81 = omAddObj(2000, 10, 10, -1, (omObjFunc)func_800DD518_name_81);
-    HuVecCopy3F(&D_80102B58_name_81, pos);
+    HuParticleSetup(model, -1, 0, sMBDPtclRiseHook);
+    MBDPtclRiseParamSet(model, 5.0f, 1.0f);
+    mbdPtclRiseOnF = 0;
+    mbdPtclRiseObj = omAddObj(2000, 10, 10, -1, (omObjFunc)sMBDPtclRiseMain);
+    HuVecCopy3F(&mbdPtclRisePos, pos);
 }
 
-void func_800DD518_name_81(void) {
-    if (D_80100E40_name_81 != 0) {
-        func_800DD5CC_name_81(D_80102B50_name_81);
-        func_800DD5CC_name_81(D_80102B50_name_81);
+// Add new rising particles while the effect is on.
+void sMBDPtclRiseMain(void) {
+    if (mbdPtclRiseOnF != 0) {
+        sMBDPtclRiseAdd(mbdPtclRiseModel);
+        sMBDPtclRiseAdd(mbdPtclRiseModel);
     }
 }
 
-void func_800DD554_name_81(void) {
-    D_80100E40_name_81 = 1;
+// Turn the rising effect on.
+void MBDPtclRiseStart(void) {
+    mbdPtclRiseOnF = 1;
 }
 
-void func_800DD564_name_81(void) {
-    D_80100E40_name_81 = 0;
+// Turn the rising effect off.
+void MBDPtclRiseStop(void) {
+    mbdPtclRiseOnF = 0;
 }
 
-void func_800DD570_name_81(void) {
-    Hu3DModelKill(D_80102B50_name_81);
-    omDelObj(D_80102B54_name_81);
+// Remove the rising effect.
+void MBDPtclRiseKill(void) {
+    Hu3DModelKill(mbdPtclRiseModel);
+    omDelObj(mbdPtclRiseObj);
 }
 
-void func_800DD59C_name_81(s16 model, f32 a, f32 b) {
+// Set the rise and turn speeds.
+void MBDPtclRiseParamSet(s16 model, f32 a, f32 b) {
     NameModelWork *work = (NameModelWork *)HmfModelData[model].unkBC;
 
     work->unk08 = a;
     work->unk0C = b;
 }
 
-void func_800DD5CC_name_81(s16 modelId) {
+// Start one unused particle at a random place on the ring.
+void sMBDPtclRiseAdd(s16 modelId) {
     HmfModelData_UnkBC_Struct *st;
     u16 n;
     HmfData *hmf;
@@ -324,16 +344,17 @@ void func_800DD5CC_name_81(s16 modelId) {
             p->unk18 = (rand8() * 75 >> 6) + 100;
             p->unk1C = st->unk08;
             p->unk20 = rand8() * 45 >> 5;
-            p->unk0C = sindf(p->unk20) * p->unk18 / 20.0f + D_80102B58_name_81.x + 142.0f;
-            p->unk10 = D_80102B58_name_81.y;
-            p->unk14 = cosdf(p->unk20) * p->unk18 / 20.0f + D_80102B58_name_81.z;
+            p->unk0C = sindf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.x + 142.0f;
+            p->unk10 = mbdPtclRisePos.y;
+            p->unk14 = cosdf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.z;
             p->unk08 = 0.3f;
             break;
         }
     }
 }
 
-void func_800DD75C_name_81(s16 modelId) {
+// Particle hook: particles circle upward and fade.
+void sMBDPtclRiseHook(s16 modelId) {
     HmfModelData_UnkBC_Struct *st;
     u16 n;
     HmfData *hmf;
@@ -355,9 +376,9 @@ void func_800DD75C_name_81(s16 modelId) {
     p = st->unk58;
     for (i = 0; i < (s16)n; i++, p++) {
         if (p->unk08 > 0.0f) {
-            p->unk0C = sindf(p->unk20) * p->unk18 / 20.0f + D_80102B58_name_81.x + 142.0f;
+            p->unk0C = sindf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.x + 142.0f;
             p->unk10 += p->unk1C;
-            p->unk14 = cosdf(p->unk20) * p->unk18 / 20.0f + D_80102B58_name_81.z;
+            p->unk14 = cosdf(p->unk20) * p->unk18 / 20.0f + mbdPtclRisePos.z;
             p->unk20 = (400.0f - p->unk18) / 20.0f * st->unk0C + p->unk20;
             if (p->unk20 > 360.0f) {
                 p->unk20 -= 360.0f;

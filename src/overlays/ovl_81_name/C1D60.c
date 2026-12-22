@@ -1,30 +1,30 @@
 #include "common.h"
 #include "ovl_81.h"
 
-extern u8 D_80105555_name_81;
+extern u8 mbdDiceDispF;
 
-extern u8 D_80105555_name_81;
+extern u8 mbdDiceDispF;
 
-extern u8 D_80105555_name_81;
+extern u8 mbdDiceDispF;
 
-extern s8 D_80105710_name_81;
+extern s8 mbdDiceWork;
 
-extern u8 D_80105555_name_81;
+extern u8 mbdDiceDispF;
 extern f32 D_800A0A7C_main;
-void func_800DBD88_name_81(s32 arg0);
+void MBDDiceBlockKill(s32 arg0);
 
-void func_800DC4E4_name_81(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void sMBDDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_800DC4E4_name_81(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void sMBDDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_800DA460_name_81(omObjData *);
-void func_800DA85C_name_81(omObjData *);
-void func_800DABE0_name_81(s32);
-void func_800DC4E4_name_81(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void sMBDDiceNumberMain(omObjData *);
+void sMBDDiceNumberFollowMain(omObjData *);
+void MBDDiceNumberSprCreate(s32);
+void sMBDDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-extern u8 D_8010562C_name_81;
-extern u8 D_80105554_name_81;
-extern f32 D_80105708_name_81;
+extern u8 mbdHitBlockWaitF;
+extern u8 mbdDiceMode;
+extern f32 mbdDiceHeight;
 
 typedef struct UnkDice2 {
     s32 unk0;
@@ -36,12 +36,13 @@ typedef struct UnkSharedBoard {
     s32 unk_04;
     char unk_08[8];
 } UnkSharedBoard; // sizeof 0x10
-static void func_800DC0EC_name_81(void);
+static void sMBDKakusiStarProc(void);
 
-extern s32 D_80100E24_name_81[];
-extern s32 D_80100E30_name_81[];
+extern s32 mbdDiceBlockModelTbl[];
+extern s32 mbdDiceBlockAnimTbl[];
 
-void func_800D9F90_name_81(s32 player) {
+// Starts the dice rolling sound once.
+void MBDDiceRollSfxPlay(s32 player) {
     UnkDiceRelated *dice = &D_800CDBD0_main[player];
 
     if (dice->unk28 == -1 && dice->dice->work[0] == 1) {
@@ -53,7 +54,8 @@ void func_800D9F90_name_81(s32 player) {
     }
 }
 
-void func_800DA00C_name_81(omObjData *arg0) {
+// Block states in work[0]: 0 appear and spin, 1 bob while waiting, 2 break apart.
+void sMBDDiceBlockMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     f32 base;
     f32 scale;
@@ -61,7 +63,7 @@ void func_800DA00C_name_81(omObjData *arg0) {
     s32 i;
 
     entry = &D_800CDBD0_main[arg0->work[3]];
-    if (D_80105554_name_81 == 1) {
+    if (mbdDiceMode == 1) {
         base = 1.0f;
     } else {
         base = 0.1f;
@@ -72,7 +74,7 @@ void func_800DA00C_name_81(omObjData *arg0) {
             if (HmfPauseF != 0) {
                 return;
             }
-            arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_name_81;
+            arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbdDiceHeight;
 
             scale = (sindf(arg0->work[1] * 2) * entry->unk48 * base) + base;
             arg0->scale.x = arg0->scale.y = arg0->scale.z = scale;
@@ -88,7 +90,7 @@ void func_800DA00C_name_81(omObjData *arg0) {
                 arg0->work[1] = 0;
                 arg0->work[0] = 1;
 
-                if (D_80105554_name_81 == 1) {
+                if (mbdDiceMode == 1) {
                     for (i = 0; i < 4; i++) {
                         if (D_800CDBD0_main[i].unk28 != -1) {
                             break;
@@ -106,8 +108,8 @@ void func_800DA00C_name_81(omObjData *arg0) {
                         entry->unk28 = D_800CDBD0_main[i].unk28;
                         return;
                     }
-                } else if ((entry->unk2A != 0) || (D_80105554_name_81 == 2) ||
-                           (entry->unk_0A == 2) || (D_80105555_name_81 == 0)) {
+                } else if ((entry->unk2A != 0) || (mbdDiceMode == 2) ||
+                           (entry->unk_0A == 2) || (mbdDiceDispF == 0)) {
                     return;
                 } else if (entry->unk_0A == 1) {
                     entry->unk28 = HuAudFXPlay(0x1D5);
@@ -119,7 +121,7 @@ void func_800DA00C_name_81(omObjData *arg0) {
 
         case 1:
             if (HmfPauseF == 0) {
-                arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_name_81 + (sindf(arg0->work[1] * 2) * 10.0f * base);
+                arg0->trans.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbdDiceHeight + (sindf(arg0->work[1] * 2) * 10.0f * base);
                 arg0->work[1] = (arg0->work[1] + 5) % 180;
                 return;
             }
@@ -134,14 +136,15 @@ void func_800DA00C_name_81(omObjData *arg0) {
                 entry->unk40 += 0.05f;
                 entry->unk44 = ((10.0f - entry->unk44) / 30.0f) + entry->unk44;
                 if (entry->unk40 > 1.0f) {
-                    func_800DBD88_name_81(arg0->work[3]);
+                    MBDDiceBlockKill(arg0->work[3]);
                 }
             }
             break;
     }
 }
 
-void func_800DA460_name_81(omObjData *arg0) {
+// Keep the rolled number above the player and move it towards its place on screen.
+void sMBDDiceNumberMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     Vec pos;
     Vec2f pos2d;
@@ -176,7 +179,7 @@ void func_800DA460_name_81(omObjData *arg0) {
     HuSprAnmModeSet(entry->sprites[arg0->work[1]], 1, 1);
 
     pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_name_81 + arg0->trans.y;
+    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbdDiceHeight + arg0->trans.y;
     pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
     MBDCamera3Dto2D(&pos, &pos2d);
 
@@ -184,12 +187,13 @@ void func_800DA460_name_81(omObjData *arg0) {
 
     if ((pos2d.x >= 0.0f) && (pos2d.x <= 320.0f) &&
         (pos2d.y >= 0.0f) && (pos2d.y <= 240.0f)) {
-        func_800DC4E4_name_81(arg0->work[3], arg0->work[1], 160,
+        sMBDDiceNumberPosSet(arg0->work[3], arg0->work[1], 160,
                               120 - (s32)(MBDCameraZoomGet() * 24.0f));
     }
 }
 
-void func_800DA85C_name_81(omObjData *arg0) {
+// Keep the dice number above the player.
+void sMBDDiceNumberFollowMain(omObjData *arg0) {
     UnkDiceRelated *entry;
     Vec pos;
     Vec2f pos2d;
@@ -220,14 +224,15 @@ void func_800DA85C_name_81(omObjData *arg0) {
     HuSprAnmModeSet(entry->sprites[entry->rollValueIdx], 0, 1);
 
     pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
-    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_name_81 + arg0->trans.y;
+    pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + mbdDiceHeight + arg0->trans.y;
     pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
     MBDCamera3Dto2D(&pos, &pos2d);
 
     HuSprPosSet(entry->sprites[entry->rollValueIdx], 0, pos2d.x, pos2d.y);
 }
 
-void func_800DAAB0_name_81(void) {
+// Clear every player's rolled numbers.
+void MBDDiceValueClearAll(void) {
     s32 i;
     s32 j;
 
@@ -239,7 +244,8 @@ void func_800DAAB0_name_81(void) {
     }
 }
 
-void func_800DAB1C_name_81(void) {
+// Reset the dice state of all players.
+void MBDDiceInit(void) {
     UnkDiceRelated *entry;
     s32 i;
     s32 j;
@@ -268,14 +274,15 @@ void func_800DAB1C_name_81(void) {
         entry->unk_09 = -1;
     }
 
-    D_80105554_name_81 = 0;
-    D_80105710_name_81 = 1;
-    D_80105708_name_81 = 25.0f;
-    D_80105555_name_81 = 1;
-    D_80105555_name_81 = 1;
+    mbdDiceMode = 0;
+    mbdDiceWork = 1;
+    mbdDiceHeight = 25.0f;
+    mbdDiceDispF = 1;
+    mbdDiceDispF = 1;
 }
 
-void func_800DABE0_name_81(s32 arg0) {
+// Create the sprites for one digit of the roll.
+void MBDDiceNumberSprCreate(s32 arg0) {
     UnkDiceRelated *entry;
     void *data;
     s32 i;
@@ -307,7 +314,8 @@ void func_800DABE0_name_81(s32 arg0) {
     entry->unk_0B = 1;
 }
 
-void func_800DADA0_name_81(s32 arg0) {
+// Show the player's current rolled number.
+void MBDDiceNumberDraw(s32 arg0) {
     UnkDiceRelated *entry;
     omObjData *obj;
     Vec pos;
@@ -319,12 +327,12 @@ void func_800DADA0_name_81(s32 arg0) {
     if (entry->rollValue[entry->rollValueIdx] != 0) {
         if ((entry->dice == NULL) || (entry->dice->work[0] == 2)) {
             pos.x = GwPlayer[arg0].player_obj->coords.x;
-            pos.y = GwPlayer[arg0].player_obj->coords.y + D_80105708_name_81;
+            pos.y = GwPlayer[arg0].player_obj->coords.y + mbdDiceHeight;
             pos.z = GwPlayer[arg0].player_obj->coords.z;
             MBDCamera3Dto2D(&pos, &pos2d);
 
             if (entry->sprites[entry->rollValueIdx] == -1) {
-                func_800DABE0_name_81(arg0);
+                MBDDiceNumberSprCreate(arg0);
                 entry->unk_0B = 0;
             } else {
                 roll = entry->rollValueIdx;
@@ -333,8 +341,8 @@ void func_800DADA0_name_81(s32 arg0) {
                 HuSprAnmModeSet(entry->sprites[entry->rollValueIdx], 0, 1);
             }
 
-            if ((func_800FC114_name_81() == 0) && (D_80105554_name_81 == 0)) {
-                func_800DC4E4_name_81(arg0, entry->rollValueIdx, pos2d.x, pos2d.y - 8.0f);
+            if ((MBDOvlReturnCheck() == 0) && (mbdDiceMode == 0)) {
+                sMBDDiceNumberPosSet(arg0, entry->rollValueIdx, pos2d.x, pos2d.y - 8.0f);
             } else {
                 HuSprPosSet(entry->sprites[entry->rollValueIdx], 0, pos2d.x, pos2d.y);
             }
@@ -348,13 +356,13 @@ void func_800DADA0_name_81(s32 arg0) {
             HuSprAttrReset(entry->sprites[entry->rollValueIdx], 0, 0x8000);
 
             if (entry->omObj == NULL) {
-                if ((func_800FC114_name_81() == 0) && (D_80105554_name_81 == 0)) {
-                    obj = omAddObj(-0x8000, 0, 0, -1, func_800DA460_name_81);
+                if ((MBDOvlReturnCheck() == 0) && (mbdDiceMode == 0)) {
+                    obj = omAddObj(-0x8000, 0, 0, -1, sMBDDiceNumberMain);
                     entry->omObj = obj;
                     obj->scale.z = 3.0f;
                     obj->work[1] = entry->rollValueIdx;
                 } else {
-                    obj = omAddObj(-0x8000, 0, 0, -1, func_800DA85C_name_81);
+                    obj = omAddObj(-0x8000, 0, 0, -1, sMBDDiceNumberFollowMain);
                     entry->omObj = obj;
                     obj->scale.z = 1.0f;
                 }
@@ -368,21 +376,22 @@ void func_800DADA0_name_81(s32 arg0) {
     }
 }
 
-s32 func_800DB3E0_name_81(s32);
+s32 MBDDiceNumberKill(s32);
 
-void func_800DB148_name_81(s32 arg0) {
+// Choose the number: a forced value if one was set, otherwise random for the dice type.
+void sMBDDiceValDecide(s32 arg0) {
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
     s32 i;
 
     if ((entry->unk_0B == 0)) {
         if ((entry->rollValueIdx == 0)) {
-            func_800DB3E0_name_81(arg0);
+            MBDDiceNumberKill(arg0);
         }
     }
 
     entry->unk_0B = 0;
 
-    if (D_80105554_name_81 == 1) {
+    if (mbdDiceMode == 1) {
         do {
             if (entry->predecidedRollValue[entry->rollValueIdx] != 0) {
                 entry->rollValue[entry->rollValueIdx] = entry->predecidedRollValue[entry->rollValueIdx];
@@ -422,10 +431,11 @@ void func_800DB148_name_81(s32 arg0) {
         }
     }
 
-    func_800DADA0_name_81(arg0);
+    MBDDiceNumberDraw(arg0);
 }
 
-void func_800DB38C_name_81(s32 arg0) {
+// Stop the number following the player.
+void MBDDiceNumberFollowKill(s32 arg0) {
     UnkDiceRelated *temp_s0;
     omObjData *temp_a0;
     temp_s0 = &D_800CDBD0_main[arg0];
@@ -436,7 +446,8 @@ void func_800DB38C_name_81(s32 arg0) {
     }
 }
 
-s32 func_800DB3E0_name_81(s32 arg0) {
+// Remove the number sprites. Returns how many things were removed.
+s32 MBDDiceNumberKill(s32 arg0) {
     s32 count = 0;
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
     s32 i;
@@ -469,44 +480,51 @@ s32 func_800DB3E0_name_81(s32 arg0) {
     return count;
 }
 
-void func_800DB4DC_name_81(s32 player) {
+// Count the number down by one (one step of movement), removing it at zero.
+void MBDDiceNumberDecrement(s32 player) {
     UnkDiceRelated *dice = &D_800CDBD0_main[player];
 
     dice->rollValue[dice->rollValueIdx]--;
     if (dice->rollValue[dice->rollValueIdx] <= 0) {
-        func_800DB3E0_name_81(player);
+        MBDDiceNumberKill(player);
     }
 }
 
-void func_800DB544_name_81(s32 player) {
+// Hide the dice block.
+void MBDDiceBlockDispOff(s32 player) {
     if (D_800CDBD0_main[player].unk_16 != -1) {
         Hu3DModelAttrChange(D_800CDBD0_main[player].unk_16, 4, 4);
     }
 }
 
-void func_800DB58C_name_81(s32 arg0) {
-    D_80105555_name_81 = 0;
-    func_800DB544_name_81(arg0);
+// Remove the dice number drawn over the block.
+void MBDDiceBlockNumberKill(s32 arg0) {
+    mbdDiceDispF = 0;
+    MBDDiceBlockDispOff(arg0);
 }
 
-void func_800DB5AC_name_81(s32 arg0) {
-    if (D_80105555_name_81 != 0) {
+// Show the dice block.
+void MBDDiceBlockDispOn(s32 arg0) {
+    if (mbdDiceDispF != 0) {
         if (D_800CDBD0_main[arg0].unk_16 != -1) {
             Hu3DModelAttrChange(D_800CDBD0_main[arg0].unk_16, 4, 0);
         }
     }
 }
 
-void func_800DB600_name_81(s32 arg0) {
-    D_80105555_name_81 = 1;
-    func_800DB5AC_name_81(arg0);
+// Make the dice block visible again.
+void MBDDiceBlockShow(s32 arg0) {
+    mbdDiceDispF = 1;
+    MBDDiceBlockDispOn(arg0);
 }
 
-void func_800DB624_name_81(s32 arg0, s8 arg1) {
+// Choose which kind of dice block is made next.
+void MBDDiceTypeNextSet(s32 arg0, s8 arg1) {
     D_800CDBD0_main[arg0].unk_09 = arg1;
 }
 
-s16 func_800DB648_name_81(s32 player) {
+// Create a player's dice block.
+s16 MBDDiceBlockCreate(s32 player) {
     UnkDiceRelated *dice = &D_800CDBD0_main[player];
     omObjData *obj;
     u8 color;
@@ -518,7 +536,7 @@ s16 func_800DB648_name_81(s32 player) {
         return -1;
     }
     if (dice->rollValueIdx == 0) {
-        func_800DB3E0_name_81(player);
+        MBDDiceNumberKill(player);
     }
     if (dice->unk_09 != -1) {
         dice->unk_0A = dice->unk_09;
@@ -526,11 +544,11 @@ s16 func_800DB648_name_81(s32 player) {
     } else {
         dice->unk_0A = 0;
     }
-    dice->unk_16 = Hu3DModelCreate(DataRead(D_80100E24_name_81[dice->unk_0A]), 0x6A9);
+    dice->unk_16 = Hu3DModelCreate(DataRead(mbdDiceBlockModelTbl[dice->unk_0A]), 0x6A9);
     Hu3DModelCameraSet(dice->unk_16, 1);
     Hu3DModelScaleSet(dice->unk_16, 0.0f, 0.0f, 0.0f);
     Hu3DModelObjAllAttrChange(dice->unk_16, 0x20000, 0x20000);
-    dice->unk_2C = DataRead(D_80100E30_name_81[dice->unk_0A]);
+    dice->unk_2C = DataRead(mbdDiceBlockAnimTbl[dice->unk_0A]);
     dice->unk_1A[0] = HmfAnimCreate(HmfModelData[dice->unk_16].hmf, dice->unk_2C, 0, "tile01_DEF");
     dice->unk_1A[1] = HmfAnimLink(HmfModelData[dice->unk_16].hmf, dice->unk_1A[0], 0, "tile02_DEF");
     dice->unk_1A[2] = HmfAnimLink(HmfModelData[dice->unk_16].hmf, dice->unk_1A[0], 0, "tile03_DEF");
@@ -550,11 +568,11 @@ s16 func_800DB648_name_81(s32 player) {
     }
     Hu3DModelRemakeStatic(dice->unk_16);
     Hu3DModelVtxBufferCopy(dice->unk_16);
-    dice->dice = obj = omAddObj(-0x8000, 1, 1, -1, func_800DA00C_name_81);
+    dice->dice = obj = omAddObj(-0x8000, 1, 1, -1, sMBDDiceBlockMain);
     obj->model[0] = dice->unk_16;
     omSetStatBit(obj, 0xA0);
     obj->trans.x = GwPlayer[player].player_obj->coords.x;
-    obj->trans.y = GwPlayer[player].player_obj->coords.y + D_80105708_name_81;
+    obj->trans.y = GwPlayer[player].player_obj->coords.y + mbdDiceHeight;
     obj->trans.z = GwPlayer[player].player_obj->coords.z;
     obj->rot.y = -90.0f;
     obj->rot.x = obj->rot.z = 0.0f;
@@ -568,11 +586,11 @@ s16 func_800DB648_name_81(s32 player) {
     dice->unk48 = 1.0f;
     dice->unk40 = 0.0f;
     dice->unk44 = 1.0f;
-    D_80105554_name_81 = 0;
+    mbdDiceMode = 0;
     sound = -1;
     switch (dice->unk_0A) {
         case 0:
-            if (D_80105554_name_81 != 2) {
+            if (mbdDiceMode != 2) {
                 sound = HuAudFXPlay(0x102);
             } else {
                 HuAudFXPlay(0x10E);
@@ -591,20 +609,21 @@ s16 func_800DB648_name_81(s32 player) {
     return sound;
 }
 
-void func_800DBAB0_name_81(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
+// Load the dice block model.
+void sMBDDiceBlockFileCreate(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
     omObjData *dice;
     f32 height;
     s32 i;
 
     if (entry->unk_16 == -1) {
-        if (D_80105554_name_81 == 1) {
-            D_80105708_name_81 = 250.0f;
+        if (mbdDiceMode == 1) {
+            mbdDiceHeight = 250.0f;
         } else {
-            D_80105708_name_81 = 25.0f;
+            mbdDiceHeight = 25.0f;
         }
 
-        func_800DB3E0_name_81(arg0);
+        MBDDiceNumberKill(arg0);
         entry->unk_0A = 0;
 
         entry->unk_16 = Hu3DModelCreate(DataRead(arg1), 0x6A9);
@@ -633,12 +652,12 @@ void func_800DBAB0_name_81(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
         Hu3DModelRemakeStatic(entry->unk_16);
         Hu3DModelVtxBufferCopy(entry->unk_16);
 
-        dice = omAddObj(-0x8000, 1, 1, -1, func_800DA00C_name_81);
+        dice = omAddObj(-0x8000, 1, 1, -1, sMBDDiceBlockMain);
         entry->dice = dice;
         dice->model[0] = entry->unk_16;
         omSetStatBit(dice, 0xA0);
         dice->trans.x = GwPlayer[arg0].player_obj->coords.x;
-        dice->trans.y = GwPlayer[arg0].player_obj->coords.y + D_80105708_name_81;
+        dice->trans.y = GwPlayer[arg0].player_obj->coords.y + mbdDiceHeight;
         dice->trans.z = GwPlayer[arg0].player_obj->coords.z;
         dice->rot.y = -90.0f;
         dice->scale.z =
@@ -659,7 +678,8 @@ void func_800DBAB0_name_81(s32 arg0, s32 arg1, s32 arg2, char *arg3[]) {
     }
 }
 
-void func_800DBD88_name_81(s32 arg0) {
+// Remove a player's dice block.
+void MBDDiceBlockKill(s32 arg0) {
     UnkDiceRelated *entry = &D_800CDBD0_main[arg0];
     s16 id;
     s32 i;
@@ -699,16 +719,18 @@ void func_800DBD88_name_81(s32 arg0) {
     }
 }
 
-void func_800DBEB0_name_81(void) {
+// Remove every dice block and number.
+void MBDDiceKillAll(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        func_800DBD88_name_81(i);
-        func_800DB3E0_name_81(i);
+        MBDDiceBlockKill(i);
+        MBDDiceNumberKill(i);
     }
 }
 
-void func_800DBEF0_name_81(s32 arg0) {
+// The player hits the block: roll the number and break the block.
+void MBDDiceBlockHit(s32 arg0) {
     UnkDiceRelated *entry;
     s32 count;
     s32 i;
@@ -718,11 +740,11 @@ void func_800DBEF0_name_81(s32 arg0) {
     if (entry->unk_16 != -1) {
         entry->dice->work[0] = 2;
 
-        if (D_80105554_name_81 != 2) {
-            func_800DB148_name_81(arg0);
+        if (mbdDiceMode != 2) {
+            sMBDDiceValDecide(arg0);
         }
 
-        if (D_80105554_name_81 == 1) {
+        if (mbdDiceMode == 1) {
             count = 0;
             for (i = 0; i < 4; i++) {
                 if (D_800CDBD0_main[i].unk28 != -1) {
@@ -739,7 +761,7 @@ void func_800DBEF0_name_81(s32 arg0) {
         entry->unk28 = -1;
         entry->unk2A = 0;
 
-        if (D_80105554_name_81 == 2) {
+        if (mbdDiceMode == 2) {
             HuAudFXPlay(0x10D);
         } else {
             HuAudFXPlay(0x103);
@@ -747,12 +769,14 @@ void func_800DBEF0_name_81(s32 arg0) {
     }
 }
 
-void func_800DBFF8_name_81(void) {
-    D_80105554_name_81 = 1;
-    D_80105708_name_81 = 250.0f;
+// Switch the dice to show-only mode, drawn high above.
+void MBDDiceModeShowSet(void) {
+    mbdDiceMode = 1;
+    mbdDiceHeight = 250.0f;
 }
 
-s32 func_800DC018_name_81(s32 arg0) {
+// Check whether a player has a dice block.
+s32 MBDDiceBlockCheck(s32 arg0) {
     if (~D_800CDBD0_main[arg0].unk_16) {
         return 1;
     } else {
@@ -760,15 +784,18 @@ s32 func_800DC018_name_81(s32 arg0) {
     }
 }
 
-void func_800DC044_name_81(s32 arg0, s32 arg1) {
+// Set the rolled number.
+void MBDDiceRollValueSet(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
 }
 
-void func_800DC07C_name_81(s32 arg0, s32 arg1) {
+// Decide what the next roll will be.
+void MBDDiceRollPredecidedSet(s32 arg0, s32 arg1) {
     D_800CDBD0_main[arg0].predecidedRollValue[D_800CDBD0_main[arg0].rollValueIdx] = arg1;
 }
 
-s32 func_800DC0B4_name_81(s32 arg0) {
+// Get the rolled number.
+s32 MBDDiceRollValueGet(s32 arg0) {
     return D_800CDBD0_main[arg0].rollValue[D_800CDBD0_main[arg0].rollValueIdx];
 }
 
@@ -776,13 +803,14 @@ typedef struct Name81DiceProc {
     /* 0x00 */ s32 playerNo;
     /* 0x04 */ s32 state;
 } Name81DiceProc;
-extern u8 D_80100E20_name_81;
-s16 func_800DB648_name_81(s32);
-void func_800EF7C8_name_81(Object *, f32, f32);
-void func_800F3880_name_81(s32 arg0, s16 arg1, s32 arg2);
-void func_800F397C_name_81(s32 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
+extern u8 mbdKakusiStarFlag;
+s16 MBDDiceBlockCreate(s32);
+void MBDObjJumpStart(Object *, f32, f32);
+void MBDPlayerMotionSetCur(s32 arg0, s16 arg1, s32 arg2);
+void MBDPlayerMotionShiftCur(s32 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
 
-void func_800DC0EC_name_81(void) {
+// Process that handles the hidden star found in a block.
+void sMBDKakusiStarProc(void) {
     Name81DiceProc *work;
     s32 timer;
 
@@ -792,18 +820,18 @@ void func_800DC0EC_name_81(void) {
     while (TRUE) {
         switch (work->state) {
             case 0:
-                D_80105710_name_81 = 0;
-                func_800DB648_name_81(work->playerNo);
-                D_80105710_name_81 = 1;
+                mbdDiceWork = 0;
+                MBDDiceBlockCreate(work->playerNo);
+                mbdDiceWork = 1;
                 work->state++;
                 HuPrcSleep(20);
                 break;
 
             case 1:
-                if (((GwPlayer[work->playerNo].stat & 1) || (D_800D5558_main[GwPlayer[work->playerNo].pad] & A_BUTTON)) && !(HmfModelData[D_800CDBD0_main[work->playerNo].unk_16].unk18 & 4) && GWBoardFlagCheck(0x11) == 0 && D_80100E20_name_81 == 0) {
+                if (((GwPlayer[work->playerNo].stat & 1) || (D_800D5558_main[GwPlayer[work->playerNo].pad] & A_BUTTON)) && !(HmfModelData[D_800CDBD0_main[work->playerNo].unk_16].unk18 & 4) && GWBoardFlagCheck(0x11) == 0 && mbdKakusiStarFlag == 0) {
                     work->state++;
-                    func_800F3880_name_81(work->playerNo, 1, 0);
-                    func_800EF7C8_name_81(GwPlayer[work->playerNo].player_obj, 2.0f, -0.3f);
+                    MBDPlayerMotionSetCur(work->playerNo, 1, 0);
+                    MBDObjJumpStart(GwPlayer[work->playerNo].player_obj, 2.0f, -0.3f);
                     mbCameraBtnF = 0;
                     D_800D51F8_main = 0;
                 }
@@ -812,8 +840,8 @@ void func_800DC0EC_name_81(void) {
             case 2:
                 timer++;
                 if (timer >= 5) {
-                    func_800DBEF0_name_81(work->playerNo);
-                    func_800F397C_name_81(work->playerNo, -1, 0, 10, 2);
+                    MBDDiceBlockHit(work->playerNo);
+                    MBDPlayerMotionShiftCur(work->playerNo, -1, 0, 10, 2);
                     work->state++;
                 }
                 break;
@@ -827,8 +855,9 @@ void func_800DC0EC_name_81(void) {
     }
 }
 
-Process *func_800DC324_name_81(s32 playerNo) {
-    Process *proc = omAddPrcObj(func_800DC0EC_name_81, 0, 0, 0x40);
+// Start the hidden star process.
+Process *MBDKakusiStarCreate(s32 playerNo) {
+    Process *proc = omAddPrcObj(sMBDKakusiStarProc, 0, 0, 0x40);
     UnkSharedBoard *temp_v0_2 = HuMemMemoryAlloc(proc->heap, sizeof(UnkSharedBoard));
 
     proc->user_data = temp_v0_2;
@@ -837,19 +866,23 @@ Process *func_800DC324_name_81(s32 playerNo) {
     return proc;
 }
 
-u8 func_800DC384_name_81(void) {
-    return D_8010562C_name_81;
+// Read the hidden star block flag.
+u8 MBDKakusiStarFlagGet(void) {
+    return mbdHitBlockWaitF;
 }
 
-void func_800DC390_name_81(void) {
-    D_8010562C_name_81 = 1;
+// Set the hidden star block flag.
+void MBDKakusiStarFlagSet(void) {
+    mbdHitBlockWaitF = 1;
 }
 
-void func_800DC3A0_name_81(void) {
-    D_8010562C_name_81 = 0;
+// Clear the hidden star block flag.
+void MBDKakusiStarFlagClear(void) {
+    mbdHitBlockWaitF = 0;
 }
 
-void func_800DC3AC_name_81(s32 arg0) {
+// Stop the rolling sound and remember to restart it.
+void MBDDiceRollSfxPause(s32 arg0) {
     UnkDiceRelated *temp_s0 = &D_800CDBD0_main[arg0];
 
     if (temp_s0->unk28 != -1) {
@@ -859,12 +892,13 @@ void func_800DC3AC_name_81(s32 arg0) {
     temp_s0->unk2A = 1;
 }
 
-void func_800DC410_name_81(s32 arg0) {
+// Restart the rolling sound after a pause.
+void MBDDiceRollSfxResume(s32 arg0) {
     UnkDiceRelated *temp_s0;
 
     temp_s0 = &D_800CDBD0_main[arg0];
     if ((temp_s0->unk2A == 1) && (temp_s0->unk_16 != -1)) {
-        if ((temp_s0->dice != NULL) && (temp_s0->dice->work[0] != 2) && (D_80105554_name_81 != 2)) {
+        if ((temp_s0->dice != NULL) && (temp_s0->dice->work[0] != 2) && (mbdDiceMode != 2)) {
             if (temp_s0->unk_0A == 1) {
                 temp_s0->unk28 = HuAudFXPlay(0x1D5);
             } else {
@@ -875,15 +909,18 @@ void func_800DC410_name_81(s32 arg0) {
     temp_s0->unk2A = 0;
 }
 
-void func_800DC4B4_name_81(u8 arg0) {
-    D_80105554_name_81 = arg0;
+// Set the dice mode.
+void MBDDiceModeSet(u8 arg0) {
+    mbdDiceMode = arg0;
 }
 
-void func_800DC4C0_name_81(s32 arg0, s8 arg1) {
+//unused
+void MBDDiceValIdxSet(s32 arg0, s8 arg1) {
     D_800CDBD0_main[arg0].rollValueIdx = arg1;
 }
 
-void func_800DC4E4_name_81(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+// Place a number, showing the second digit when it is 10 or more.
+void sMBDDiceNumberPosSet(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     UnkDiceRelated *entry;
 
     entry = &D_800CDBD0_main[arg0];
@@ -898,12 +935,13 @@ void func_800DC4E4_name_81(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void func_800DC5CC_name_81(s32 player) {
+// Put the dice block back over the player.
+void MBDDiceBlockPosReset(s32 player) {
     UnkDiceRelated *dice = &D_800CDBD0_main[player];
 
     if (dice->dice != NULL) {
         dice->dice->trans.x = GwPlayer[player].player_obj->coords.x;
-        dice->dice->trans.y = GwPlayer[player].player_obj->coords.y + D_80105708_name_81;
+        dice->dice->trans.y = GwPlayer[player].player_obj->coords.y + mbdDiceHeight;
         dice->dice->trans.z = GwPlayer[player].player_obj->coords.z;
     }
 }

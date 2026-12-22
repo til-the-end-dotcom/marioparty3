@@ -1,53 +1,57 @@
 #include "common.h"
 #include "ovl_81.h"
 
-extern s16 D_80102BF0_name_81;
-extern s16 D_80102BF2_name_81;
-extern s16 D_80102BF4_name_81;
-extern s16 D_80102BF6_name_81;
-extern s16 D_80102BF8_name_81;
-extern s16 D_80102BFA_name_81;
+extern s16 mbdWarpSwapPlayer1;
+extern s16 mbdWarpSwapPlayer2;
+extern s16 mbdWarpLink;
+extern s16 mbdWarpLinkIdx;
+extern s16 mbdWarpPrevLink;
+extern s16 mbdWarpPrevIdx;
 
-void func_800EE74C_name_81(s32);
+void MBDWarpPipeLightAnim(s32);
 
-static void func_800E1A24_name_81(void);
+static void MBDItemWarpBlockSwap(void);
 
-extern Vec D_80102C00_name_81;
-extern Vec D_80102C0C_name_81;
-extern Vec D_80102C18_name_81;
-void func_800E2550_name_81(void);
+extern Vec mbdWarpPos;
+extern Vec mbdWarpPartnerFrontPos;
+extern Vec mbdWarpPartnerBackPos;
+void sMBDWarpInProc(void);
 
-void func_800EB7BC_name_81(Vec *);
+void MBDVecForwardSet(Vec *);
 
-s32 func_800EDD50_name_81(Vec *);
-void func_800EDDBC_name_81(void);
-void func_800EDF48_name_81(void);
-void func_800EDF78_name_81(void);
-void func_800EE0F4_name_81(s32);
-void func_800E1F94_name_81(void);
-void func_800E1FB8_name_81(void);
-void func_800FCF50_name_81(s32, s32);
+s32 MBDWarpPipeCreate(Vec *);
+void MBDWarpPipeKill(void);
+void MBDWarpPipeBobStart(void);
+void MBDWarpPipeBobStop(void);
+void MBDWarpPipeLowerQuiet(s32);
+void sMBDWarpCameraProc(void);
+void sMBDWarpLightProc(void);
+void MBDPlayerMakeWay(s32, s32);
 
-void func_800E18C0_name_81(void) {
-    D_80102BF0_name_81 = -1;
-    D_80102BF2_name_81 = -1;
+// Reset the warp block's player swap state.
+void MBDItemWarpBlockSwapInit(void) {
+    mbdWarpSwapPlayer1 = -1;
+    mbdWarpSwapPlayer2 = -1;
 }
 
-s32 func_800E18D8_name_81(s16 arg0, s16 arg1) {
+// Nonzero if the two values differ in their low 16 bits.
+s32 MBDPlayerNoDiffCheck(s16 arg0, s16 arg1) {
     return arg0 != arg1;
 }
 
-void func_800E18E8_name_81(s16 arg0, s16 arg1) {
+// Remember the two players to swap, putting the current player first.
+void sMBDItemWarpBlockSwapSet(s16 arg0, s16 arg1) {
     if (arg1 == MBDGetCurrentPlayerIndex()) {
-        D_80102BF0_name_81 = arg1;
-        D_80102BF2_name_81 = arg0;
+        mbdWarpSwapPlayer1 = arg1;
+        mbdWarpSwapPlayer2 = arg0;
         return;
     }
-    D_80102BF0_name_81 = arg0;
-    D_80102BF2_name_81 = arg1;
+    mbdWarpSwapPlayer1 = arg0;
+    mbdWarpSwapPlayer2 = arg1;
 }
 
-s32 func_800E1960_name_81(void) {
+// Swap the turn order with the other player, if there is one.
+s32 MBDPlayerTurnSwapOther(void) {
     s16 order[2];
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s32 i;
@@ -58,25 +62,26 @@ s32 func_800E1960_name_81(void) {
     }
     for (i = 0; i < 2; i++) {
         other = order[i];
-        if (player->turn != other && func_800E18D8_name_81(player->turn, other) != 0) {
+        if (player->turn != other && MBDPlayerNoDiffCheck(player->turn, other) != 0) {
             break;
         }
     }
     if (i == 2) {
         return 0;
     }
-    func_800E18E8_name_81(player->turn, other);
+    sMBDItemWarpBlockSwapSet(player->turn, other);
     return 1;
 }
 
-void func_800F3B94_name_81(s16, Vec *);
-void func_800E890C_name_81(Vec *, s32);
-void func_800EB8B0_name_81(s16, s16);
-void func_800EB6C4_name_81(s16, s16);
+void MBDPlayerScaleSet(s16, Vec *);
+void MBDCameraSnap(Vec *, s32);
+void MBDPlayerMasuSwap(s16, s16);
+void MBDPlayerPosMasuSet(s16, s16);
 extern s16 D_800CE1D0_main;
 s16 MBDMasuLinkMasuIdGet(u16, u16);
 
-static void func_800E1A24_name_81(void) {
+// The two players shrink into warp blocks and come out at each other's spaces.
+static void MBDItemWarpBlockSwap(void) {
     GW_PLAYER *temp_s4;
     GW_PLAYER *temp_s5;
     GW_PLAYER *playerCopy;
@@ -87,18 +92,18 @@ static void func_800E1A24_name_81(void) {
     f32 temp_f2;
     s32 i;
 
-    func_800FC888_name_81(0);
-    temp_s4 = MBDGetPlayerStruct(D_80102BF0_name_81);
-    temp_s5 = MBDGetPlayerStruct(D_80102BF2_name_81);
+    MBDCameraFocusModeSet(0);
+    temp_s4 = MBDGetPlayerStruct(mbdWarpSwapPlayer1);
+    temp_s5 = MBDGetPlayerStruct(mbdWarpSwapPlayer2);
     temp_s4->stat |= 4;
     temp_s5->stat |= 4;
     playerObj = temp_s4->player_obj;
     playerObjSecond = temp_s5->player_obj;
     HuAudFXPlay(0x1F5);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     HuVecCopy3F(&model->coords, &playerObj->coords);
-    func_800FFAE0_name_81(D_80102BF0_name_81, 1);
+    MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 0; i < 15; i++) {
         temp_f0 = (f32)i / 15.0f;
@@ -107,24 +112,24 @@ static void func_800E1A24_name_81(void) {
         playerObj->scale.x = temp_f2;
         playerObj->scale.y = temp_f0;
         playerObj->scale.z = temp_f2;
-        func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
 
     playerObj->scale.x = 0.0f;
     playerObj->scale.y = 0.0f;
     playerObj->scale.z = 0.0f;
-    func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+    MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
 
     HuPrcVSleep();
     playerObj->flags &= ~2;
     MBDModelDispOff(playerObj);
     MBDModelKill(model);
     HuAudFXPlay(0x1F5);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     HuVecCopy3F(&model->coords, &playerObjSecond->coords);
-    func_800FFAE0_name_81(D_80102BF2_name_81, 1);
+    MBDPlayerVibrate(mbdWarpSwapPlayer2, 1);
 
     for (i = 0; i < 15; i++) {
         temp_f0 = (f32)i / 15.0f;
@@ -133,23 +138,23 @@ static void func_800E1A24_name_81(void) {
         playerObjSecond->scale.x = temp_f2;
         playerObjSecond->scale.y = temp_f0;
         playerObjSecond->scale.z = temp_f2;
-        func_800F3B94_name_81(D_80102BF2_name_81, &playerObjSecond->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer2, &playerObjSecond->scale);
         HuPrcVSleep();
     }
 
     playerCopy = temp_s4;
     MBDModelKill(model);
     D_800CE1D0_main = 0;
-    func_800EB8B0_name_81(D_80102BF0_name_81, D_80102BF2_name_81);
-    func_800EB6C4_name_81(D_80102BF0_name_81, MBDMasuLinkMasuIdGet(playerCopy->clink, temp_s4->cidx));
-    func_800EB6C4_name_81(D_80102BF2_name_81, MBDMasuLinkMasuIdGet(temp_s5->clink, temp_s5->cidx));
-    func_800ED214_name_81(D_80102BF0_name_81);
-    func_800ED214_name_81(D_80102BF2_name_81);
+    MBDPlayerMasuSwap(mbdWarpSwapPlayer1, mbdWarpSwapPlayer2);
+    MBDPlayerPosMasuSet(mbdWarpSwapPlayer1, MBDMasuLinkMasuIdGet(playerCopy->clink, temp_s4->cidx));
+    MBDPlayerPosMasuSet(mbdWarpSwapPlayer2, MBDMasuLinkMasuIdGet(temp_s5->clink, temp_s5->cidx));
+    MBDPartnerPosSet(mbdWarpSwapPlayer1);
+    MBDPartnerPosSet(mbdWarpSwapPlayer2);
     HuAudFXPlay(0x1F5);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     HuVecCopy3F(&model->coords, &playerObjSecond->coords);
-    func_800FFAE0_name_81(D_80102BF2_name_81, 1);
+    MBDPlayerVibrate(mbdWarpSwapPlayer2, 1);
 
     for (i = 14; i >= 0; i--) {
         temp_f0 = (f32)i / 15.0f;
@@ -158,25 +163,25 @@ static void func_800E1A24_name_81(void) {
         playerObjSecond->scale.x = temp_f2;
         playerObjSecond->scale.y = temp_f0;
         playerObjSecond->scale.z = temp_f2;
-        func_800F3B94_name_81(D_80102BF2_name_81, &playerObjSecond->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer2, &playerObjSecond->scale);
         HuPrcVSleep();
     }
 
     MBDModelKill(model);
     WipeCreateOut(0, 0x10);
     HuPrcSleep(0x10);
-    func_800E890C_name_81(&playerObj->coords, 1);
-    func_800FCF50_name_81(0, 1);
-    func_800FCF50_name_81(1, 1);
+    MBDCameraSnap(&playerObj->coords, 1);
+    MBDPlayerMakeWay(0, 1);
+    MBDPlayerMakeWay(1, 1);
     WipeCreateIn(0, 0x10);
     HuPrcSleep(0x10);
     HuAudFXPlay(0x1F5);
     playerObj->flags |= 2;
     MBDModelDispOn(playerObj);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     HuVecCopy3F(&model->coords, &playerObj->coords);
-    func_800FFAE0_name_81(D_80102BF0_name_81, 1);
+    MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 14; i >= 0; i--) {
         temp_f0 = (f32)i / 15.0f;
@@ -185,46 +190,50 @@ static void func_800E1A24_name_81(void) {
         playerObj->scale.x = temp_f2;
         playerObj->scale.y = temp_f0;
         playerObj->scale.z = temp_f2;
-        func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
 
     MBDModelKill(model);
     playerCopy->stat &= ~4;
     temp_s5->stat &= ~4;
-    if (D_80102BF0_name_81 != MBDGetCurrentPlayerIndex()) {
+    if (mbdWarpSwapPlayer1 != MBDGetCurrentPlayerIndex()) {
         HuPrcSleep(15);
         WipeCreateOut(0, 0x10);
         HuPrcSleep(0x10);
-        func_800E890C_name_81(&MBDGetPlayerStruct(-1)->player_obj->coords, 1);
+        MBDCameraSnap(&MBDGetPlayerStruct(-1)->player_obj->coords, 1);
         WipeCreateIn(0, 0x10);
         HuPrcSleep(0x10);
     }
     HuPrcSleep(15);
-    func_800EAFC4_name_81(0x1F2E);
-    func_800FC888_name_81(1);
-    func_800E18C0_name_81();
+    MBDDlgWinExecCenter(0x1F2E);
+    MBDCameraFocusModeSet(1);
+    MBDItemWarpBlockSwapInit();
     omDelPrcObj(NULL);
 }
 
-void func_800E1F38_name_81(void) {
+// Start the warp block swap.
+void MBDItemWarpBlockSwapCreate(void) {
     Process *proc;
 
     proc = HuPrcCurrentGet();
-    HuPrcChildLink(proc, omAddPrcObj(func_800E1A24_name_81, 0x1003, 0, 0));
+    HuPrcChildLink(proc, omAddPrcObj(MBDItemWarpBlockSwap, 0x1003, 0, 0));
     HuPrcChildWait();
 }
 
-s16 func_800E1F88_name_81(void) {
-    return D_80102BF0_name_81;
+// Get the player chosen by the warp block.
+s16 MBDItemWarpBlockSwapPlayerGet(void) {
+    return mbdWarpSwapPlayer1;
 }
 
-void func_800E1F94_name_81(void) {
-    func_800EE74C_name_81(1);
+// Move the camera during the warp.
+void sMBDWarpCameraProc(void) {
+    MBDWarpPipeLightAnim(1);
     HuPrcSleep(-1);
 }
 
-void func_800E1FB8_name_81(void) {
+// Show the warp light effect above the player.
+void sMBDWarpLightProc(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s16 spr = HuParticleEmitterCreate(0x110012, 0x2A9);
     s32 i;
@@ -240,7 +249,8 @@ void func_800E1FB8_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-void func_800E209C_name_81(void) {
+// Animate the player leaving by warp.
+void sMBDWarpOutProc(void) {
     GW_PLAYER *player;
     Object *playerObj;
     Object *model;
@@ -251,20 +261,20 @@ void func_800E209C_name_81(void) {
     s32 link;
     s32 idx;
 
-    func_800FC888_name_81(0);
-    player = MBDGetPlayerStruct(D_80102BF0_name_81);
+    MBDCameraFocusModeSet(0);
+    player = MBDGetPlayerStruct(mbdWarpSwapPlayer1);
     player->stat |= 4;
     playerObj = player->player_obj;
-    func_800EDD50_name_81(&playerObj->coords);
-    func_800EE0F4_name_81(1);
-    func_800EDF48_name_81();
-    process = omAddPrcObj(func_800E1F94_name_81, 10, 0, 0);
+    MBDWarpPipeCreate(&playerObj->coords);
+    MBDWarpPipeLowerQuiet(1);
+    MBDWarpPipeBobStart();
+    process = omAddPrcObj(sMBDWarpCameraProc, 10, 0, 0);
     HuPrcSleep(10);
     HuAudFXPlay(0x1F7);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     HuVecCopy3F(&model->coords, &playerObj->coords);
-    func_800FFAE0_name_81(D_80102BF0_name_81, 1);
+    MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 0; i < 15; i++) {
         temp_f0 = (f32)i / 15.0f;
@@ -273,33 +283,33 @@ void func_800E209C_name_81(void) {
         playerObj->scale.x = temp_f2;
         playerObj->scale.y = temp_f0;
         playerObj->scale.z = temp_f2;
-        func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
 
     playerObj->scale.x = 0.0f;
     playerObj->scale.y = 0.0f;
     playerObj->scale.z = 0.0f;
-    func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+    MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
     HuPrcVSleep();
     playerObj->flags &= ~2;
     MBDModelDispOff(playerObj);
     MBDModelKill(model);
-    player->clink = player->nlink = player->blink = D_80102BF4_name_81;
-    player->cidx = D_80102BF6_name_81;
-    player->nidx = D_80102BF6_name_81 + 1;
-    player->bidx = D_80102BF6_name_81 - 1;
+    player->clink = player->nlink = player->blink = mbdWarpLink;
+    player->cidx = mbdWarpLinkIdx;
+    player->nidx = mbdWarpLinkIdx + 1;
+    player->bidx = mbdWarpLinkIdx - 1;
     player->nnlink = -1;
     player->nnidx = -1;
-    if (D_80102BF8_name_81 != -1) {
-        player->blink = D_80102BF8_name_81;
+    if (mbdWarpPrevLink != -1) {
+        player->blink = mbdWarpPrevLink;
     }
-    if (D_80102BFA_name_81 != -1) {
-        player->bidx = D_80102BFA_name_81;
+    if (mbdWarpPrevIdx != -1) {
+        player->bidx = mbdWarpPrevIdx;
     }
     player->rev = 0;
     D_800CE1D0_main = 0;
-    func_800EB6C4_name_81(D_80102BF0_name_81, MBDMasuLinkMasuIdGet(player->clink, player->cidx));
+    MBDPlayerPosMasuSet(mbdWarpSwapPlayer1, MBDMasuLinkMasuIdGet(player->clink, player->cidx));
     if (GwSystem.current_board_index == 5 && GwSystem.boardData.halfWordBytes[0] != 0) {
         player->rev = 1;
         link = player->nlink;
@@ -312,22 +322,22 @@ void func_800E209C_name_81(void) {
     WipeCreateOut(0, 0x10);
     HuPrcSleep(0x10);
     omDelPrcObj(process);
-    func_800EDF78_name_81();
-    func_800EDDBC_name_81();
-    func_800E890C_name_81(&playerObj->coords, 1);
-    func_800FCF50_name_81(0, 1);
-    func_800FCF50_name_81(1, 1);
+    MBDWarpPipeBobStop();
+    MBDWarpPipeKill();
+    MBDCameraSnap(&playerObj->coords, 1);
+    MBDPlayerMakeWay(0, 1);
+    MBDPlayerMakeWay(1, 1);
     WipeCreateIn(0, 0x10);
     HuPrcSleep(0x10);
-    omAddPrcObj(func_800E1FB8_name_81, 10, 0, 0);
+    omAddPrcObj(sMBDWarpLightProc, 10, 0, 0);
     HuPrcSleep(10);
     HuAudFXPlay(0x1F8);
     playerObj->flags |= 2;
     MBDModelDispOn(playerObj);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     HuVecCopy3F(&model->coords, &playerObj->coords);
-    func_800FFAE0_name_81(D_80102BF0_name_81, 1);
+    MBDPlayerVibrate(mbdWarpSwapPlayer1, 1);
 
     for (i = 14; i >= 0; i--) {
         temp_f0 = (f32)i / 15.0f;
@@ -336,34 +346,36 @@ void func_800E209C_name_81(void) {
         playerObj->scale.x = temp_f2;
         playerObj->scale.y = temp_f0;
         playerObj->scale.z = temp_f2;
-        func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
 
     MBDModelKill(model);
     player->stat &= ~4;
     HuPrcSleep(15);
-    func_800FC888_name_81(1);
-    func_800E18C0_name_81();
+    MBDCameraFocusModeSet(1);
+    MBDItemWarpBlockSwapInit();
     omDelPrcObj(NULL);
 }
-void func_800E209C_name_81(void);
+void sMBDWarpOutProc(void);
 
-void func_800E24AC_name_81(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+// Warp the player out to another space and wait.
+void MBDWarpOutCreate(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     Process *cur;
 
-    D_80102BF0_name_81 = MBDGetCurrentPlayerIndex();
-    D_80102BF4_name_81 = arg0;
-    D_80102BF6_name_81 = arg1;
-    D_80102BF8_name_81 = arg2;
-    D_80102BFA_name_81 = arg3;
+    mbdWarpSwapPlayer1 = MBDGetCurrentPlayerIndex();
+    mbdWarpLink = arg0;
+    mbdWarpLinkIdx = arg1;
+    mbdWarpPrevLink = arg2;
+    mbdWarpPrevIdx = arg3;
     cur = HuPrcCurrentGet();
-    HuPrcChildLink(cur, omAddPrcObj(func_800E209C_name_81, 0x1003, 0, 0));
+    HuPrcChildLink(cur, omAddPrcObj(sMBDWarpOutProc, 0x1003, 0, 0));
     HuPrcChildWait();
 }
 
-void func_800E2550_name_81(void) {
-    GW_PLAYER *player = MBDGetPlayerStruct(D_80102BF0_name_81);
+// Animate the player arriving by warp.
+void sMBDWarpInProc(void) {
+    GW_PLAYER *player = MBDGetPlayerStruct(mbdWarpSwapPlayer1);
     Object *playerObj;
     Object *model;
     Object *partner;
@@ -375,7 +387,7 @@ void func_800E2550_name_81(void) {
     player->stat |= 4;
     playerObj = player->player_obj;
     HuAudFXPlay(0x1F7);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     playerObj->flags &= ~2;
     HuVecCopy3F(&model->coords, &playerObj->coords);
@@ -386,33 +398,33 @@ void func_800E2550_name_81(void) {
         playerObj->scale.x = width;
         playerObj->scale.y = height;
         playerObj->scale.z = width;
-        func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
     playerObj->scale.x = 0.0f;
     playerObj->scale.y = 0.0f;
     playerObj->scale.z = 0.0f;
-    func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+    MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
     HuPrcVSleep();
     MBDModelDispOff(playerObj);
     MBDModelKill(model);
-    HuVecCopy3F(&playerObj->coords, &D_80102C00_name_81);
-    func_800EB7BC_name_81(&playerObj->rot);
-    partner = MBDGetPlayerPartnerRef(D_80102BF0_name_81, 0);
+    HuVecCopy3F(&playerObj->coords, &mbdWarpPos);
+    MBDVecForwardSet(&playerObj->rot);
+    partner = MBDGetPlayerPartnerRef(mbdWarpSwapPlayer1, 0);
     if (partner != NULL) {
-        HuVecCopy3F(&partner->coords, &D_80102C0C_name_81);
-        func_800EB7BC_name_81(&partner->rot);
+        HuVecCopy3F(&partner->coords, &mbdWarpPartnerFrontPos);
+        MBDVecForwardSet(&partner->rot);
     }
-    partner = MBDGetPlayerPartnerRef(D_80102BF0_name_81, 1);
+    partner = MBDGetPlayerPartnerRef(mbdWarpSwapPlayer1, 1);
     if (partner != NULL) {
-        HuVecCopy3F(&partner->coords, &D_80102C18_name_81);
-        func_800EB7BC_name_81(&partner->rot);
+        HuVecCopy3F(&partner->coords, &mbdWarpPartnerBackPos);
+        MBDVecForwardSet(&partner->rot);
     }
     HuPrcVSleep();
     HuAudFXPlay(0x1F8);
     playerObj->flags |= 2;
     MBDModelDispOn(playerObj);
-    model = func_800D8010_name_81(0x1F, NULL);
+    model = MBDModelCreate(0x1F, NULL);
     MBDMotionSet(model, -1, 0);
     HuVecCopy3F(&model->coords, &playerObj->coords);
     for (i = 14; i >= 0; i--) {
@@ -422,24 +434,25 @@ void func_800E2550_name_81(void) {
         playerObj->scale.x = width;
         playerObj->scale.y = height;
         playerObj->scale.z = width;
-        func_800F3B94_name_81(D_80102BF0_name_81, &playerObj->scale);
+        MBDPlayerScaleSet(mbdWarpSwapPlayer1, &playerObj->scale);
         HuPrcVSleep();
     }
     MBDModelKill(model);
     player->stat &= ~4;
     HuPrcSleep(15);
-    func_800E18C0_name_81();
+    MBDItemWarpBlockSwapInit();
     omDelPrcObj(NULL);
 }
 
-void func_800E27D4_name_81(s16 mode, Vec *pos, Vec *target, Vec *up) {
+// Warp the player in and wait.
+void MBDWarpInCreate(s16 mode, Vec *pos, Vec *target, Vec *up) {
     Process *current;
 
-    D_80102BF0_name_81 = mode;
-    HuVecCopy3F(&D_80102C00_name_81, pos);
-    HuVecCopy3F(&D_80102C0C_name_81, target);
-    HuVecCopy3F(&D_80102C18_name_81, up);
+    mbdWarpSwapPlayer1 = mode;
+    HuVecCopy3F(&mbdWarpPos, pos);
+    HuVecCopy3F(&mbdWarpPartnerFrontPos, target);
+    HuVecCopy3F(&mbdWarpPartnerBackPos, up);
     current = HuPrcCurrentGet();
-    HuPrcChildLink(current, omAddPrcObj(func_800E2550_name_81, 0x1003, 0, 0));
+    HuPrcChildLink(current, omAddPrcObj(sMBDWarpInProc, 0x1003, 0, 0));
     HuPrcChildWait();
 }

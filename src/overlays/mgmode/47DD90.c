@@ -13,8 +13,8 @@
         out = d;                      \
     }
 
-extern u8 D_80105630_name_81;
-extern s32 D_80105444_name_81[];
+extern u8 mbdStatusData;
+extern s32 mbdStatusMoveObj[];
 
 typedef struct {
     /* 0x00 */ s16 unk00;

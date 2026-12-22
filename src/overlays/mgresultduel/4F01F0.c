@@ -35,8 +35,8 @@ void mgResultDuel_WaitMotionThenPay(void);
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
 #define MRD_ORD mgResultDuel_PlayerNo
-void func_800F6550_name_81(s32, s16, s16);
-void func_800F7458_name_81(s32, f32, f32);
+void MBDStatusPosSet(s32, s16, s16);
+void MBDStatusScaleSet(s32, f32, f32);
 void mgResultDuel_UpdateSystem(omObjData *);
 void mgResultDuel_CheckExit(void);
 void mgResultDuel_BankProc(void);
@@ -73,15 +73,15 @@ void mgResultDuel_OverlayMain(void) {
 done:
     omInitObjMan(50, 20);
     HmfSprInit(0x78);
-    func_800F6390_name_81();
-    func_800F6550_name_81(0, mgResultDuel_StatusPos[0], mgResultDuel_StatusPos[1]);
-    func_800F6550_name_81(1, mgResultDuel_StatusPos[2], mgResultDuel_StatusPos[3]);
-    func_800F7458_name_81(0, 0.0f, 0.0f);
-    func_800F7458_name_81(1, 0.0f, 0.0f);
+    MBDStatusInit();
+    MBDStatusPosSet(0, mgResultDuel_StatusPos[0], mgResultDuel_StatusPos[1]);
+    MBDStatusPosSet(1, mgResultDuel_StatusPos[2], mgResultDuel_StatusPos[3]);
+    MBDStatusScaleSet(0, 0.0f, 0.0f);
+    MBDStatusScaleSet(1, 0.0f, 0.0f);
     Hu3DCamInit(1);
-    func_800E4F50_name_81(D_128CC60);
+    MBDBackArchiveInit(D_128CC60);
     MBDBackLoad(0x17);
-    func_800E8180_name_81(1000.0f, 10000.0f);
+    MBDCameraRangeSet(1000.0f, 10000.0f);
     coins[0] = GwPlayer[MRD_ORD[0]].gameCoin + GwPlayer[MRD_ORD[0]].bonusCoin;
     coins[1] = GwPlayer[MRD_ORD[1]].gameCoin + GwPlayer[MRD_ORD[1]].bonusCoin;
     if (coins[0] >= coins[1]) {
@@ -208,7 +208,7 @@ void mgResultDuel_CheckExit(void) {
 void mgResultDuel_Close(void) {
     MBDBackKill();
     MBDBackClose();
-    func_800F64FC_name_81();
+    MBDStatusKillAll();
 }
 
 // Creates the bank and runs its state.

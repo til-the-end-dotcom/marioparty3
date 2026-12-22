@@ -11,10 +11,6 @@ void func_800F27C4_shared_board(void);
 
 void MBStatusClose(void);
 
-void func_80105F9C_last5(void);
-
-extern s32 D_801074F0_last5[];
-extern s32 D_80107568_last5[];
 void MBStatusPosSet(s32, s16, s16);
 
 typedef struct Last5Size {
@@ -27,45 +23,27 @@ typedef struct Last5Size {
 #include "../ovl_80_shared_board/106A50.h"
 #include "../ovl_80_shared_board/113520.h"
 #include "../ovl_80_shared_board/ECA50.h"
+#include "last5.h"
 void MBWinAnyInputTextWait(s16);
 
-extern omObjData *D_8010757C_last5;
-
-void func_801072FC_last5(omObjData *);
 void MBModelShadowHeightSet(f32);
 void MBStatusInit(void);
 void func_800F7108_shared_board(void);
-void func_80107178_last5(void);
-extern u8 D_80107550_last5;
 
-typedef struct L5Spr {
-    char pad0[0xA];
-    s16 group;
-    s16 *sprites;
-} L5Spr;
-extern L5Spr *D_80107578_last5;
 
-void func_80106100_last5(void);
-void func_80106768_last5(void);
-extern s32 D_80107558_last5[];
 s32 MBRand(f32);
 s32 BoardPlayerRankCalc(s32 player);
 
-extern Vec D_80107480_last5;
-extern Vec D_8010748C_last5;
-extern Vec D_801074B0_last5;
-extern u32 D_801074C4_last5[];
-extern u32 D_801074D4_last5[];
-extern u8 D_801074EC_last5[];
 void MBDlgWinExecAny(s32, s32);
 
-void func_801059A0_last5(void) {
+// Sets up the "last five turns" scene on the current board's background.
+void Last5_OverlayMain(void) {
     s32 i;
 
-    D_80107550_last5 = GwSystem.current_board_index;
+    last5_BoardIndex = GwSystem.current_board_index;
     omInitObjMan(50, 50);
-    func_801073B0_last5();
-    func_80107358_last5();
+    Last5_BackInit();
+    Last5_ModelInit();
     MBModelShadowHeightSet(1000.0f);
     HuWinInit();
     MBStatusInit();
@@ -73,21 +51,23 @@ void func_801059A0_last5(void) {
     for (i = 0; i < 4; i++) {
         MBStatusPosSet(i, 30, -50);
     }
-    omAddPrcObj(func_80107178_last5, 0x300, 0x2000, 0);
-    omAddObj(0x1000, 0, 0, -1, func_801072FC_last5);
+    omAddPrcObj(Last5_MainProc, 0x300, 0x2000, 0);
+    omAddObj(0x1000, 0, 0, -1, Last5_ExitCheck);
 }
 
-s16 func_80105A68_last5(Last5Size *size, s16 x, s16 y) {
+// Creates a message window of a given size.
+s16 Last5_WinCreate(Last5Size *size, s16 x, s16 y) {
     return HuWinPortraitCreate(-1, x, y, size->w, size->h, 0);
 }
 
-void func_80105AAC_last5(s16 window) {
+void Last5_WinPromptWait(s16 window) {
     D_800CC69C_main[window].unk20 = 1;
     HuPrcVSleep();
     MBWinAnyInputTextWait(window);
 }
 
-s16 func_80105B04_last5(s32 mess, u32 ins0, u32 ins1, u32 ins2, u32 ins3, u32 ins4, s16 x, s16 y) {
+// Opens a window showing a message with up to five inserted strings.
+s16 Last5_MesCreate(s32 mess, u32 ins0, u32 ins1, u32 ins2, u32 ins3, u32 ins4, s16 x, s16 y) {
     Last5Size size;
     s16 window;
 
@@ -107,7 +87,7 @@ s16 func_80105B04_last5(s32 mess, u32 ins0, u32 ins1, u32 ins2, u32 ins3, u32 in
         HuWinInsertMesSizeSet(ins4, 4);
     }
     HuWinMesMaxSizeGet(1, &size.w, mess);
-    window = func_80105A68_last5(&size, x, y);
+    window = Last5_WinCreate(&size, x, y);
     if (ins0 != 0) {
         HuWinInsertMesSet(window, ins0, 0);
     }
@@ -129,81 +109,84 @@ s16 func_80105B04_last5(s32 mess, u32 ins0, u32 ins1, u32 ins2, u32 ins3, u32 in
     return window;
 }
 
-void func_80105C9C_last5(s16 arg0) {
+void Last5_WinClose(s16 arg0) {
     HuWinPortraitClose(arg0, 0);
     HuWinKill(arg0);
 }
 
-void func_80105CD4_last5(omObjData *obj) {
+// Pulses the title picture, then fades both pictures out.
+void Last5_TitlePulse(omObjData *obj) {
     f32 scale;
 
     obj->work[0]++;
     obj->rot.x += 30.0f;
     obj->scale.x = scale = sindf(obj->rot.x) + 1.0f;
-    HuSprScaleSet(D_80107578_last5->group, 1, scale, scale);
+    HuSprScaleSet(last5_TitleSprites->group, 1, scale, scale);
     if (obj->rot.x >= 360.0f) {
         obj->rot.x -= 360.0f;
     }
     if (obj->work[0] >= 21) {
-        HuSprAlphaSet(D_80107578_last5->group, 0, (31 - obj->work[0]) * 25);
-        HuSprAlphaSet(D_80107578_last5->group, 1, (31 - obj->work[0]) * 25);
+        HuSprAlphaSet(last5_TitleSprites->group, 0, (31 - obj->work[0]) * 25);
+        HuSprAlphaSet(last5_TitleSprites->group, 1, (31 - obj->work[0]) * 25);
     }
 }
 
 L5Spr *MBSprSetCreate(s16, s16);
 void MBSprSetKill(L5Spr *);
 
-void func_80105DEC_last5(void) {
+void Last5_TitleShow(void) {
     void *data;
     omObjData *obj;
 
-    D_80107578_last5 = MBSprSetCreate(2, 0);
+    last5_TitleSprites = MBSprSetCreate(2, 0);
     data = DataRead(0x1301DE);
-    D_80107578_last5->sprites[0] = HuSprResRead(data);
+    last5_TitleSprites->sprites[0] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80107578_last5->group, 0, D_80107578_last5->sprites[0], 0);
-    HuSprPriSet(D_80107578_last5->group, 0, 0x11);
-    HuSprAttrSet(D_80107578_last5->group, 0, 0x1000);
-    HuSprPosSet(D_80107578_last5->group, 0, 160, 100);
+    HuSprResSet(last5_TitleSprites->group, 0, last5_TitleSprites->sprites[0], 0);
+    HuSprPriSet(last5_TitleSprites->group, 0, 0x11);
+    HuSprAttrSet(last5_TitleSprites->group, 0, 0x1000);
+    HuSprPosSet(last5_TitleSprites->group, 0, 160, 100);
     data = DataRead(0x1301DF);
-    D_80107578_last5->sprites[1] = HuSprResRead(data);
+    last5_TitleSprites->sprites[1] = HuSprResRead(data);
     DataClose(data);
-    HuSprResSet(D_80107578_last5->group, 1, D_80107578_last5->sprites[1], 3);
-    HuSprPriSet(D_80107578_last5->group, 1, 0x10);
-    HuSprAttrSet(D_80107578_last5->group, 1, 0x1000);
-    HuSprPosSet(D_80107578_last5->group, 1, 160, 100);
-    obj = omAddObj(0x1000, 0, 0, -1, func_80105CD4_last5);
+    HuSprResSet(last5_TitleSprites->group, 1, last5_TitleSprites->sprites[1], 3);
+    HuSprPriSet(last5_TitleSprites->group, 1, 0x10);
+    HuSprAttrSet(last5_TitleSprites->group, 1, 0x1000);
+    HuSprPosSet(last5_TitleSprites->group, 1, 160, 100);
+    obj = omAddObj(0x1000, 0, 0, -1, Last5_TitlePulse);
     HuPrcSleep(30);
     omDelObj(obj);
-    MBSprSetKill(D_80107578_last5);
+    MBSprSetKill(last5_TitleSprites);
     HuPrcSleep(10);
 }
 
-void func_80105F9C_last5(void) {
+// Process: slides one player's status panel up into its place.
+void Last5_StatusSlideProc(void) {
     s32 angle = 0;
     s32 player = *(s32 *)HuPrcCurrentGet()->user_data;
 
     do {
-        MBStatusPosSet(D_80107568_last5[player], 30, sindf(angle) * 250.0f - (241 - D_801074F0_last5[player]));
+        MBStatusPosSet(last5_RankPlayer[player], 30, sindf(angle) * 250.0f - (241 - last5_StatusPosY[player]));
         angle += 5;
         HuPrcVSleep();
     } while (angle < 110);
-    MBStatusPosSet(D_80107568_last5[player], 30, D_801074F0_last5[player]);
+    MBStatusPosSet(last5_RankPlayer[player], 30, last5_StatusPosY[player]);
     omDelPrcObj(NULL);
 }
 
-Process *func_801060A4_last5(s32 arg0) {
+Process *Last5_StatusSlideCreate(s32 arg0) {
     Process *process;
     s32 *work;
 
-    process = omAddPrcObj(func_80105F9C_last5, 0xA, 0, 0x40);
+    process = omAddPrcObj(Last5_StatusSlideProc, 0xA, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = work;
     *work = arg0;
     return process;
 }
 
-void func_80106100_last5(void) {
+// Announces the standings, then a randomly chosen player loses 10 coins.
+void Last5_CoinLossEvent(void) {
     Object *obj;
     Object *face;
     s16 win;
@@ -213,34 +196,34 @@ void func_80106100_last5(void) {
     s32 k;
     Vec dir;
 
-    obj = MBModelFileCreate(0xA002F, 9, 0.7f, 1.4f, D_801074D4_last5);
-    HuVecCopy3F(&obj->coords, &D_80107480_last5);
-    MBVecDirGet(&obj->coords, &D_8010748C_last5, &obj->rot);
+    obj = MBModelFileCreate(0xA002F, 9, 0.7f, 1.4f, last5_LossHostMotionTbl);
+    HuVecCopy3F(&obj->coords, &last5_HostStartPos);
+    MBVecDirGet(&obj->coords, &last5_HostPos, &obj->rot);
     HuVecCopyXYZ(&obj->scale, 2.0f, 2.0f, 2.0f);
-    face = MBModelCreate(0x39, D_801074C4_last5);
-    HuVecCopy3F(&face->coords, &D_801074B0_last5);
+    face = MBModelCreate(0x39, last5_LossGuideMotionTbl);
+    HuVecCopy3F(&face->coords, &last5_GuidePos);
     HuAudSeqPlay(0x13);
     WipeColorSet(255, 255, 255);
     WipeCreateIn(2, 16);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
-    func_80105DEC_last5();
+    Last5_TitleShow();
     HuAudFXPlay(0x2A0);
     MBDlgWinExecAny(-1, 0x430A);
     for (i = 0; i < 4; i++) {
-        HuPrcChildLink(HuPrcCurrentGet(), func_801060A4_last5(i));
+        HuPrcChildLink(HuPrcCurrentGet(), Last5_StatusSlideCreate(i));
         {
             s32 mes[] = { 0x430B, 0x430C, 0x430D, 0x430E };
 
-            func_80105C9C_last5(func_80105B04_last5(mes[BoardPlayerRankCalc(D_80107568_last5[i])],
-                                                    mbCharNameMesTbl[GwPlayer[D_80107568_last5[i]].chr], 0, 0, 0, 0, 0x8C, 0x6E));
+            Last5_WinClose(Last5_MesCreate(mes[BoardPlayerRankCalc(last5_RankPlayer[i])],
+                                                    mbCharNameMesTbl[GwPlayer[last5_RankPlayer[i]].chr], 0, 0, 0, 0, 0x8C, 0x6E));
         }
         HuPrcChildWait();
     }
     MBDlgWinExecAny(-1, 0x430F);
     MBMotionSet(obj, 0, 2);
-    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &D_8010748C_last5, &obj->coords, 60));
+    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostPos, &obj->coords, 60));
     HuPrcChildWait();
     MBVecForwardSet(&dir);
     HuPrcChildLink(HuPrcCurrentGet(), MBVecTurnCreate(&obj->rot, &dir, &obj->rot, 10));
@@ -249,45 +232,45 @@ void func_80106100_last5(void) {
     i = MBRand(100.0f);
     winner = 0;
     for (j = 0; j < 4; j++) {
-        if (i < D_801074EC_last5[j]) {
+        if (i < last5_LossOddsTbl[j]) {
             winner = j;
             break;
         }
     }
     HuAudFXPlay(0x29D);
-    win = func_80105B04_last5(0x4310, mbCharNameMesTbl[GwPlayer[D_80107568_last5[winner]].chr], 0, 0, 0, 0, 0xA0, 0x50);
-    func_80105AAC_last5(win);
-    func_80105C9C_last5(win);
+    win = Last5_MesCreate(0x4310, mbCharNameMesTbl[GwPlayer[last5_RankPlayer[winner]].chr], 0, 0, 0, 0, 0xA0, 0x50);
+    Last5_WinPromptWait(win);
+    Last5_WinClose(win);
     i = 30;
     j = 10;
     do {
         for (k = 0; k < 4; k++) {
             if (winner != k) {
-                MBStatusPosSet(D_80107568_last5[k], i, D_801074F0_last5[k]);
+                MBStatusPosSet(last5_RankPlayer[k], i, last5_StatusPosY[k]);
             }
         }
         i -= j;
         j += 2;
         HuPrcVSleep();
     } while (i >= -160);
-    i = D_801074F0_last5[winner];
-    while (D_801074F0_last5[0] < i) {
-        MBStatusPosSet(D_80107568_last5[winner], 30, i);
+    i = last5_StatusPosY[winner];
+    while (last5_StatusPosY[0] < i) {
+        MBStatusPosSet(last5_RankPlayer[winner], 30, i);
         i -= 10;
         HuPrcVSleep();
     }
-    MBStatusPosSet(D_80107568_last5[winner], 30, D_801074F0_last5[0]);
-    MBPlayerVibrate(D_80107568_last5[winner], 2);
-    func_80105C9C_last5(func_80105B04_last5(0x4311, mbCharNameMesTbl[GwPlayer[D_80107568_last5[winner]].chr], 0, 0, 0, 0, 0x50, 0x64));
-    MBCoinTakeCreate(D_80107568_last5[winner], -10);
+    MBStatusPosSet(last5_RankPlayer[winner], 30, last5_StatusPosY[0]);
+    MBPlayerVibrate(last5_RankPlayer[winner], 2);
+    Last5_WinClose(Last5_MesCreate(0x4311, mbCharNameMesTbl[GwPlayer[last5_RankPlayer[winner]].chr], 0, 0, 0, 0, 0x50, 0x64));
+    MBCoinTakeCreate(last5_RankPlayer[winner], -10);
     HuPrcSleep(30);
     MBMotionSet(obj, 1, 2);
-    MBVecDirGet(&obj->coords, &D_80107480_last5, &obj->rot);
+    MBVecDirGet(&obj->coords, &last5_HostStartPos, &obj->rot);
     i = 30;
-    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &D_80107480_last5, &obj->coords, 30));
+    HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostStartPos, &obj->coords, 30));
     j = 10;
     do {
-        MBStatusPosSet(D_80107568_last5[winner], i, D_801074F0_last5[0]);
+        MBStatusPosSet(last5_RankPlayer[winner], i, last5_StatusPosY[0]);
         i -= j;
         j += 2;
         HuPrcVSleep();
@@ -298,8 +281,9 @@ void func_80106100_last5(void) {
     HuPrcSleep(20);
 }
 
-void func_801066E0_last5(omObjData *obj) {
-    D_8010757C_last5->scale.x = sindf(obj->rot.x) * 20.0f + obj->rot.y;
+// Bobs the hovering model up and down.
+void Last5_GuideHover(omObjData *obj) {
+    last5_HoverModel->scale.x = sindf(obj->rot.x) * 20.0f + obj->rot.y;
     obj->rot.x += 5.0f;
     if (obj->rot.x >= 360.0f) {
         obj->rot.x -= 360.0f;
@@ -308,21 +292,12 @@ void func_801066E0_last5(omObjData *obj) {
 
 void MBGuideFaceCreate(Object *arg0, s16 arg1, s16 arg2, s32 arg3);
 void MBGuideFaceSet(Object *arg0, s32 arg1);
-extern Vec D_80107480_last5;
-extern Vec D_8010748C_last5;
-extern Vec D_80107498_last5;
-extern Vec D_801074B0_last5;
-extern u32 D_801074BC_last5[];
-extern u32 D_801074CC_last5[];
-extern u32 D_801074E0_last5[];
-extern u8 D_801074E8_last5[];
-extern s32 D_80107500_last5;
-extern s32 D_80107504_last5;
 void HuParticleFlagSet(s16, s32, s32);
 void MBDlgWinExecAny(s32, s32);
-#define L5GUIDE ((Object *)D_8010757C_last5)
+#define L5GUIDE ((Object *)last5_HoverModel)
 
-void func_80106768_last5(void) {
+// Announces the standings, then one player is given 10 coins.
+void Last5_CoinGiftEvent(void) {
     Object *face;
     s32 flag = 0;
     omObjData *spin = NULL;
@@ -335,37 +310,37 @@ void func_80106768_last5(void) {
     s32 k;
     Vec dir;
 
-    obj = MBModelCreate(0xB, D_801074CC_last5);
-    HuVecCopy3F(&obj->coords, &D_80107480_last5);
-    MBVecDirGet(&obj->coords, &D_8010748C_last5, &obj->rot);
+    obj = MBModelCreate(0xB, last5_GiftHostMotionTbl);
+    HuVecCopy3F(&obj->coords, &last5_HostStartPos);
+    MBVecDirGet(&obj->coords, &last5_HostPos, &obj->rot);
     HuVecCopyXYZ(&obj->scale, 1.5f, 1.5f, 1.5f);
-    D_8010757C_last5 = (omObjData *)MBModelCreate(0x3A, D_801074E0_last5);
+    last5_HoverModel = (omObjData *)MBModelCreate(0x3A, last5_HoverMotionTbl);
     HuAuraCreateDefault(L5GUIDE->omObj1->model[0]);
-    HuVecCopy3F(&L5GUIDE->coords, &D_80107498_last5);
-    D_8010757C_last5->scale.x = 1000.0f;
+    HuVecCopy3F(&L5GUIDE->coords, &last5_HoverStartPos);
+    last5_HoverModel->scale.x = 1000.0f;
     sfx = HuParticleEmitterCreate(0xB0004, 0x6A9);
     HuParticleEmitterParamSet(sfx, 10.0f, 20.0f, 10.0f);
     HuParticleFlagSet(sfx, 1, 0);
     HuParticleEmitterWidthSet(sfx, 300.0f);
-    face = MBModelCreate(9, D_801074BC_last5);
-    HuVecCopy3F(&face->coords, &D_801074B0_last5);
-    MBGuideFaceCreate(face, 2, 10, D_80107500_last5);
+    face = MBModelCreate(9, last5_GuideMotionTbl);
+    HuVecCopy3F(&face->coords, &last5_GuidePos);
+    MBGuideFaceCreate(face, 2, 10, last5_GuideFace1);
     HuAudSeqPlay(0x13);
     WipeColorSet(255, 255, 255);
     WipeCreateIn(2, 16);
     while (WipeStatGet() != 0) {
         HuPrcVSleep();
     }
-    func_80105DEC_last5();
+    Last5_TitleShow();
     HuAudFXPlay(0x298);
     MBDlgWinExecAny(-1, 0x4300);
     for (i = 0; i < 4; i++) {
-        HuPrcChildLink(HuPrcCurrentGet(), func_801060A4_last5(i));
+        HuPrcChildLink(HuPrcCurrentGet(), Last5_StatusSlideCreate(i));
         {
             s32 mes[] = { 0x4301, 0x4302, 0x4303, 0x4304 };
 
-            func_80105C9C_last5(func_80105B04_last5(mes[BoardPlayerRankCalc(D_80107568_last5[i])],
-                                                    mbCharNameMesTbl[GwPlayer[D_80107568_last5[i]].chr], 0, 0, 0, 0, 0x8C, 0x6E));
+            Last5_WinClose(Last5_MesCreate(mes[BoardPlayerRankCalc(last5_RankPlayer[i])],
+                                                    mbCharNameMesTbl[GwPlayer[last5_RankPlayer[i]].chr], 0, 0, 0, 0, 0x8C, 0x6E));
         }
         HuPrcChildWait();
     }
@@ -373,7 +348,7 @@ void func_80106768_last5(void) {
     winner = 3;
     for (i = 0; i < 4; i++) {
         if (GwPlayer[i].chr == 0) {
-            winner = D_80107558_last5[i];
+            winner = last5_PlayerRank[i];
             break;
         }
     }
@@ -383,7 +358,7 @@ void func_80106768_last5(void) {
     if (flag == 1) {
         MBMotionSet(obj, 0, 2);
         i = 30;
-        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &D_8010748C_last5, &obj->coords, 30));
+        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostPos, &obj->coords, 30));
         j = 10;
         HuPrcChildWait();
         MBVecForwardSet(&dir);
@@ -391,34 +366,34 @@ void func_80106768_last5(void) {
         HuPrcChildWait();
         MBMotionSet(obj, -1, 2);
         HuAudFXPlay(0x25D);
-        win = func_80105B04_last5(0x4307, 0, 0, 0, 0, 0, 0xA0, 0x50);
-        func_80105AAC_last5(win);
-        func_80105C9C_last5(win);
+        win = Last5_MesCreate(0x4307, 0, 0, 0, 0, 0, 0xA0, 0x50);
+        Last5_WinPromptWait(win);
+        Last5_WinClose(win);
     } else {
         HuParticleFlagSet(sfx, 0, 1);
         HuAudFXPlay(0x157);
-        while (D_8010757C_last5->scale.x >= 400.0f) {
-            D_8010757C_last5->scale.x -= 20.0f;
-            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, D_8010757C_last5->scale.x - 100.0f, L5GUIDE->coords.z);
+        while (last5_HoverModel->scale.x >= 400.0f) {
+            last5_HoverModel->scale.x -= 20.0f;
+            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, last5_HoverModel->scale.x - 100.0f, L5GUIDE->coords.z);
             HuPrcVSleep();
         }
-        spin = omAddObj(0x1000, 0, 0, -1, func_801066E0_last5);
-        spin->rot.y = D_8010757C_last5->scale.x;
+        spin = omAddObj(0x1000, 0, 0, -1, Last5_GuideHover);
+        spin->rot.y = last5_HoverModel->scale.x;
         spin->rot.x = 180.0f;
         winner = 3;
         i = MBRand(100.0f);
         for (j = 0; j < 4; j++) {
-            if (i < D_801074E8_last5[j]) {
+            if (i < last5_GiftOddsTbl[j]) {
                 winner = j;
                 break;
             }
         }
         HuAudFXPlay(0x159);
         MBMotionShiftSet(L5GUIDE, 0, 0, 5, 2);
-        win = func_80105B04_last5(0x4306, mbCharNameMesTbl[GwPlayer[D_80107568_last5[winner]].chr], 0, 0, 0, 0, 0xA0, 0x50);
-        func_80105AAC_last5(win);
-        func_80105AAC_last5(win);
-        func_80105C9C_last5(win);
+        win = Last5_MesCreate(0x4306, mbCharNameMesTbl[GwPlayer[last5_RankPlayer[winner]].chr], 0, 0, 0, 0, 0xA0, 0x50);
+        Last5_WinPromptWait(win);
+        Last5_WinPromptWait(win);
+        Last5_WinClose(win);
         MBMotionShiftSet(L5GUIDE, -1, 0, 5, 2);
         i = 30;
         j = 10;
@@ -426,32 +401,32 @@ void func_80106768_last5(void) {
     do {
         for (k = 0; k < 4; k++) {
             if (winner != k) {
-                MBStatusPosSet(D_80107568_last5[k], i, D_801074F0_last5[k]);
+                MBStatusPosSet(last5_RankPlayer[k], i, last5_StatusPosY[k]);
             }
         }
         i -= j;
         j += 2;
         HuPrcVSleep();
     } while (i >= -160);
-    i = D_801074F0_last5[winner];
-    while (D_801074F0_last5[0] < i) {
-        MBStatusPosSet(D_80107568_last5[winner], 30, i);
+    i = last5_StatusPosY[winner];
+    while (last5_StatusPosY[0] < i) {
+        MBStatusPosSet(last5_RankPlayer[winner], 30, i);
         i -= 10;
         HuPrcVSleep();
     }
-    MBStatusPosSet(D_80107568_last5[winner], 30, D_801074F0_last5[0]);
-    MBPlayerVibrate(D_80107568_last5[winner], 2);
-    func_80105C9C_last5(func_80105B04_last5(0x4308, mbCharNameMesTbl[GwPlayer[D_80107568_last5[winner]].chr], 0, 0, 0, 0, 0x50, 0x64));
-    MBCoinTakeCreate(D_80107568_last5[winner], 10);
+    MBStatusPosSet(last5_RankPlayer[winner], 30, last5_StatusPosY[0]);
+    MBPlayerVibrate(last5_RankPlayer[winner], 2);
+    Last5_WinClose(Last5_MesCreate(0x4308, mbCharNameMesTbl[GwPlayer[last5_RankPlayer[winner]].chr], 0, 0, 0, 0, 0x50, 0x64));
+    MBCoinTakeCreate(last5_RankPlayer[winner], 10);
     HuPrcSleep(30);
     if (flag != 0) {
         MBMotionSet(obj, 0, 2);
-        MBVecDirGet(&obj->coords, &D_80107480_last5, &obj->rot);
+        MBVecDirGet(&obj->coords, &last5_HostStartPos, &obj->rot);
         j = 10;
-        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &D_80107480_last5, &obj->coords, 30));
+        HuPrcChildLink(HuPrcCurrentGet(), MBPlayerPosMoveCreate(&obj->coords, &last5_HostStartPos, &obj->coords, 30));
         i = 30;
         do {
-            MBStatusPosSet(D_80107568_last5[winner], i, D_801074F0_last5[0]);
+            MBStatusPosSet(last5_RankPlayer[winner], i, last5_StatusPosY[0]);
             i -= j;
             j += 2;
             HuPrcVSleep();
@@ -462,52 +437,53 @@ void func_80106768_last5(void) {
         omDelObj(spin);
         j = 10;
         do {
-            MBStatusPosSet(D_80107568_last5[winner], i, D_801074F0_last5[0]);
+            MBStatusPosSet(last5_RankPlayer[winner], i, last5_StatusPosY[0]);
             i -= j;
             j += 2;
-            D_8010757C_last5->scale.x += 20.0f;
-            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, D_8010757C_last5->scale.x - 100.0f, L5GUIDE->coords.z);
+            last5_HoverModel->scale.x += 20.0f;
+            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, last5_HoverModel->scale.x - 100.0f, L5GUIDE->coords.z);
             HuPrcVSleep();
         } while (i >= -160);
-        while (D_8010757C_last5->scale.x <= 1000.0f) {
-            D_8010757C_last5->scale.x += 20.0f;
-            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, D_8010757C_last5->scale.x - 100.0f, L5GUIDE->coords.z);
+        while (last5_HoverModel->scale.x <= 1000.0f) {
+            last5_HoverModel->scale.x += 20.0f;
+            HuParticleEmitterPosSet(sfx, L5GUIDE->coords.x, last5_HoverModel->scale.x - 100.0f, L5GUIDE->coords.z);
             HuPrcVSleep();
         }
         HuParticleFlagSet(sfx, 1, 0);
     }
     HuParticleEmitterKill(sfx);
     MBDlgWinExecAny(-1, 0x4309);
-    MBGuideFaceSet(face, D_80107504_last5);
+    MBGuideFaceSet(face, last5_GuideFace2);
     MBMotionShiftSet(face, 0, 0, 5, 2);
     HuPrcSleep(20);
 }
 
-void func_80107178_last5(void) {
+// Process: ranks the players, then runs one of the two events (the coin loss one time in three).
+void Last5_MainProc(void) {
     s32 i;
     s32 rank;
     s32 count;
 
     for (i = 0; i < 4; i++) {
-        D_80107558_last5[i] = BoardPlayerRankCalc(i);
+        last5_PlayerRank[i] = BoardPlayerRankCalc(i);
     }
     for (rank = 0; rank < 4; rank++) {
         for (count = 0, i = 0; i < 4; i++) {
-            if (D_80107558_last5[i] == rank) {
+            if (last5_PlayerRank[i] == rank) {
                 count++;
                 if (count >= 2) {
-                    D_80107558_last5[i] = rank + count - 1;
+                    last5_PlayerRank[i] = rank + count - 1;
                 }
             }
         }
     }
     for (i = 0; i < 4; i++) {
-        D_80107568_last5[D_80107558_last5[i]] = i;
+        last5_RankPlayer[last5_PlayerRank[i]] = i;
     }
     if (MBRand(3.0f) == 0) {
-        func_80106100_last5();
+        Last5_CoinLossEvent();
     } else {
-        func_80106768_last5();
+        Last5_CoinGiftEvent();
     }
     D_800D530C_main = 1;
     while (TRUE) {
@@ -515,38 +491,39 @@ void func_80107178_last5(void) {
     }
 }
 
-void func_801072B0_last5(void) {
+void Last5_ExitWait(void) {
     if (WipeStatGet() == 0) {
-        func_80107450_last5();
-        func_80107384_last5();
+        Last5_BackClose();
+        Last5_ModelClose();
         MBStatusClose();
         HuWinAllKill();
         omOvlReturnEx(1);
     }
 }
 
-void func_801072FC_last5(omObjData *obj) {
+void Last5_ExitCheck(omObjData *obj) {
     if (D_800D530C_main != 0) {
         WipeColorSet(255, 255, 255);
         WipeCreateOut(2, 20);
         HuAudSeqFadeOut(60);
-        obj->func = (void *)func_801072B0_last5;
+        obj->func = (void *)Last5_ExitWait;
     }
 }
 
-void func_80107358_last5(void) {
+void Last5_ModelInit(void) {
     MBModelInit();
     MBPlayerModelInit();
     MBMotionEndShiftInit();
 }
 
-void func_80107384_last5(void) {
+void Last5_ModelClose(void) {
     MBMotionEndShiftClose();
     func_800F27C4_shared_board();
     MBModelClose();
 }
 
-void func_801073B0_last5(void) {
+// Loads the background of the current board.
+void Last5_BackInit(void) {
     s32 sp10[] = { 4, 7, 0xA, 0xD, 0x10, 0x13 };
 
     Hu3DCamInit(1);
@@ -555,7 +532,7 @@ void func_801073B0_last5(void) {
     MBCameraNearFarSet(1000.0f, 10000.0f);
 }
 
-void func_80107450_last5(void) {
+void Last5_BackClose(void) {
     MBBackKill();
     MBBackClose();
 }

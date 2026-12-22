@@ -18,13 +18,14 @@ typedef struct BoardAiEntry {
     } next;
 } BoardAiEntry; // sizeof 0x0C
 
-s16 func_800EB9D4_name_81(s8);
-s16 func_800EBA1C_name_81(void);
-s32 func_800EFB3C_name_81(s32);
-s32 func_800F3850_name_81(s32, s32);
-s32 func_800F8980_name_81(s32);
+s16 MBDRandCheck100(s8);
+s16 MBDTurnLeftGet(void);
+s32 MBDPlayerRankGet(s32);
+s32 MBDPlayerCoinEnoughCheck(s32, s32);
+s32 MBDPartnerCostTotalGet(s32);
 
-s16 func_800D97B0_name_81(BoardAiEntry *entry) {
+// Walk a list of computer-player rules and return the choice of the first one that applies.
+s16 MBDAiChoiceEval(BoardAiEntry *entry) {
     GW_PLAYER *player;
     s16 link;
     s16 min;
@@ -40,7 +41,7 @@ s16 func_800D97B0_name_81(BoardAiEntry *entry) {
             case 0:
                 break;
             case 1:
-                if (func_800F3850_name_81(-1, entry->arg.value) != 0) {
+                if (MBDPlayerCoinEnoughCheck(-1, entry->arg.value) != 0) {
                     break;
                 }
                 continue;
@@ -86,7 +87,7 @@ s16 func_800D97B0_name_81(BoardAiEntry *entry) {
                 }
                 break;
             case 4:
-                if ((1 << func_800EFB3C_name_81(MBDGetCurrentPlayerIndex())) & entry->arg.mask) {
+                if ((1 << MBDPlayerRankGet(MBDGetCurrentPlayerIndex())) & entry->arg.mask) {
                     break;
                 }
                 continue;
@@ -96,7 +97,7 @@ s16 func_800D97B0_name_81(BoardAiEntry *entry) {
                 }
                 continue;
             case 6:
-                if (func_800EBA1C_name_81() >= entry->arg.mask) {
+                if (MBDTurnLeftGet() >= entry->arg.mask) {
                     break;
                 }
                 continue;
@@ -140,7 +141,7 @@ s16 func_800D97B0_name_81(BoardAiEntry *entry) {
                 }
                 continue;
             case 12:
-                if (func_800F3850_name_81(-1, entry->arg.value) == 0) {
+                if (MBDPlayerCoinEnoughCheck(-1, entry->arg.value) == 0) {
                     break;
                 }
                 continue;
@@ -160,13 +161,13 @@ s16 func_800D97B0_name_81(BoardAiEntry *entry) {
                 continue;
             case 15:
                 index = MBDGetCurrentPlayerIndex();
-                if (func_800F8980_name_81(index) == 0 || GwPlayer[index].coin / func_800F8980_name_81(index) >= entry->arg.value) {
+                if (MBDPartnerCostTotalGet(index) == 0 || GwPlayer[index].coin / MBDPartnerCostTotalGet(index) >= entry->arg.value) {
                     break;
                 }
                 continue;
             case 16:
                 index = MBDGetCurrentPlayerIndex() ^ 1;
-                if (func_800F8980_name_81(index) == 0 || GwPlayer[index].coin / func_800F8980_name_81(index) >= entry->arg.value) {
+                if (MBDPartnerCostTotalGet(index) == 0 || GwPlayer[index].coin / MBDPartnerCostTotalGet(index) >= entry->arg.value) {
                     break;
                 }
                 continue;
@@ -242,7 +243,7 @@ s16 func_800D97B0_name_81(BoardAiEntry *entry) {
                 chance = 0;
                 break;
         }
-        if (func_800EB9D4_name_81(chance)) {
+        if (MBDRandCheck100(chance)) {
             value = (entry->next.chance >> 28) & 1;
         } else {
             value = ((entry->next.chance >> 28) ^ 1) & 1;

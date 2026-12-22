@@ -9,136 +9,145 @@ typedef struct MasuImage {
     /* 0x08 */ char unk08[8];
     /* 0x10 */ u8 data[1];
 } MasuImage;
-extern MasuImage *D_801050B0_name_81[];
+extern MasuImage *mbdMasuImages[];
 
-extern u8 D_80105100_name_81[];
+extern u8 mbdMasuTypeListNum[];
 
-void func_800ECD0C_name_81(s16 playerNo, s16 link, s16 idx);
+void MBDMoveMasuSet(s16 playerNo, s16 link, s16 idx);
 
-void func_800E95C4_name_81(Gfx **gfx, Mtx *mtx, u8 arg2);
-u16 *func_800E9B00_name_81(u16 *base, s32 offset);
-extern void *D_80105114_name_81;
-extern void *D_80105118_name_81;
-extern void *D_8010511C_name_81;
-extern void *D_80105120_name_81;
+void sMBDMasuDraw(Gfx **gfx, Mtx *mtx, u8 arg2);
+u16 *sMBDDataOfsPtrGet(u16 *base, s32 offset);
+extern void *mbdMasuPtr1;
+extern void *mbdMasuPtr2;
+extern void *mbdMasuPtr3;
+extern void *mbdMasuPtr4;
 f32 MBDBackMdlScaleGet(void);
 
-extern SpaceData *D_801050A4_name_81;
-extern LinkData *D_801050A8_name_81;
-extern s32 D_80105148_name_81;
-extern s32 D_80105124_name_81;
-extern s16 D_801053C8_name_81[];
+extern SpaceData *mbdMasuData;
+extern LinkData *mbdMasuLinkData;
+extern s32 mbdMasuValueNum;
+extern s32 mbdMasuEventArg;
+extern s16 mbdMasuArgTbl[];
 
-void func_800E9468_name_81(void);
+void MBDMasuBmpKill(void);
 
-void func_800E93C0_name_81(s32);
+void MBDMasuBmpCreate(s32);
 
-extern void *D_80101060_name_81;
-extern u16 D_801050FE_name_81;
-extern u16 D_801050A2_name_81;
-extern u8 (*D_80101064_name_81)[SPACES_MAX];
+extern void *mbdMasuDataPtr;
+extern u16 mbdMasuDispF;
+extern u16 mbdMasuLinkNum;
+extern u8 (*mbdMasuTypeList)[SPACES_MAX];
 
-extern u16 D_801050A2_name_81;
-static s16 func_800E9ECC_name_81(s16 arg0, s16 arg1);
+extern u16 mbdMasuLinkNum;
+static s16 sMBDMasuLinkIdxFind(s16 arg0, s16 arg1);
 
-static void func_800EA2C8_name_81(void);
+static void sMBDMasuPopProc(void);
 
-static void func_800EA3CC_name_81(s16 arg0, void *arg1);
+static void MBDMasuEventSet(s16 arg0, void *arg1);
 
-extern f32 D_80105128_name_81[8];
+extern f32 mbdMasuValueStack[8];
 
-extern s32 D_80105378_name_81[19];
+extern s32 mbdMasuUseTbl[19];
 
-extern s16 D_80105150_name_81[];
-extern s16 D_8010534E_name_81;
+extern s16 mbdMasuFindList1[];
+extern s16 mbdMasuFindNum1;
 
-extern s16 D_80105350_name_81[];
-extern s16 D_80105370_name_81;
+extern s16 mbdMasuFindList2[];
+extern s16 mbdMasuFindNum2;
 
-extern u16 D_801050A0_name_81;
+extern u16 mbdMasuNum;
 
-extern s16 D_801050FC_name_81;
-extern s32 D_80101068_name_81[];
-extern s32 D_801010B4_name_81[];
+extern s16 mbdMasuDrawArg;
+extern s32 mbdMasuImageFiles1[];
+extern s32 mbdMasuImageFiles2[];
 
 extern Mtx *MTXBuf;
 extern u16 MTXBufNum;
-extern Gfx D_80101140_name_81[];
-extern Vtx D_80101100_name_81[];
+extern Gfx mbdMasuDL[];
+extern Vtx mbdMasuVtx[];
 void HuMtxL2F(Mtx *, Mtx *);
 void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
 
-void func_800E93C0_name_81(s32 arg0) {
+// Load the space pictures.
+void MBDMasuBmpCreate(s32 arg0) {
     s32 *files;
     s32 i;
 
-    D_801050FC_name_81 = arg0;
+    mbdMasuDrawArg = arg0;
     switch (GwSystem.current_board_index) {
         case 5:
-            files = D_801010B4_name_81;
+            files = mbdMasuImageFiles2;
             break;
         default:
-            files = D_80101068_name_81;
+            files = mbdMasuImageFiles1;
             break;
     }
     for (i = 0; i < 19; i++) {
         if (files[i] != 0) {
-            D_801050B0_name_81[i] = DataRead(files[i]);
+            mbdMasuImages[i] = DataRead(files[i]);
         } else {
-            D_801050B0_name_81[i] = 0;
+            mbdMasuImages[i] = 0;
         }
     }
 }
 
-void func_800E9468_name_81(void) {
+// Free the space pictures.
+void MBDMasuBmpKill(void) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
-        if (D_801050B0_name_81[i] != 0) {
-            DataClose(D_801050B0_name_81[i]);
+        if (mbdMasuImages[i] != 0) {
+            DataClose(mbdMasuImages[i]);
         }
-        D_801050B0_name_81[i] = 0;
+        mbdMasuImages[i] = 0;
     }
 }
 
-void func_800E94D0_name_81(void) {
+// Reset the space system.
+void MBDMasuInit(void) {
     s32 i;
 
-    func_800E93C0_name_81(0);
-    D_80101060_name_81 = NULL;
-    D_80105148_name_81 = 0;
+    MBDMasuBmpCreate(0);
+    mbdMasuDataPtr = NULL;
+    mbdMasuValueNum = 0;
     for (i = 0; i < 19; i++) {
-        D_80105378_name_81[i] = 0;
+        mbdMasuUseTbl[i] = 0;
     }
 }
 
-void func_800E9524_name_81(void) {
-    D_80105148_name_81 = 0;
+// Clear the space value stack.
+void MBDMasuDispReset(void) {
+    mbdMasuValueNum = 0;
 }
 
-void func_800E9530_name_81(f32 value) {
-    if (D_80105148_name_81 != 8) {
-        D_80105128_name_81[D_80105148_name_81++] = value;
+// Add an arrow angle to the list.
+void MBDMasuArrowAngleAdd(f32 value) {
+    if (mbdMasuValueNum != 8) {
+        mbdMasuValueStack[mbdMasuValueNum++] = value;
     }
 }
 
-void func_800E9564_name_81(void) {
-    func_800E9468_name_81();
+// Free the space pictures on exit.
+void MBDMasuBmpClose(void) {
+    MBDMasuBmpKill();
 }
 
-void func_800E9580_name_81(s16 arg0) {
-    func_800E9468_name_81();
-    func_800E93C0_name_81(arg0);
+// Swap one space picture.
+void MBDMasuBmpChange(s16 arg0) {
+    MBDMasuBmpKill();
+    MBDMasuBmpCreate(arg0);
 }
 
-void func_800E95B0_name_81(s32 arg0, s16 arg1) {
-    D_801053C8_name_81[arg0] = arg1;
+// Turn a space into the star space.
+void MBDMasuStarSet(s32 arg0, s16 arg1) {
+    mbdMasuArgTbl[arg0] = arg1;
 }
 
-void func_800E95C4_name_81(Gfx **gfx, Mtx *mtx, u8 arg2) {
+// Draw all the spaces on the map.
+void sMBDMasuDraw(Gfx **gfx, Mtx *mtx, u8 arg2) {
     f32 mf[4][4];
     Vec2f camPos;
-    Vtx *vtx = (Vtx *)OS_K0_TO_PHYSICAL(D_80101100_name_81);
+    Vtx *vtx = (Vtx *)OS_K0_TO_PHYSICAL(mbdMasuVtx);
     s16 light;
     SpaceData *space;
     Mtx *buf;
@@ -146,29 +155,29 @@ void func_800E95C4_name_81(Gfx **gfx, Mtx *mtx, u8 arg2) {
     s32 i;
     s32 j;
 
-    if (arg2 != 0 || D_801050FE_name_81 == 0 || D_80101064_name_81 == NULL) {
+    if (arg2 != 0 || mbdMasuDispF == 0 || mbdMasuTypeList == NULL) {
         return;
     }
     light = HuProfGfxSampleStart(200, 200, 200);
-    gSPDisplayList((*gfx)++, D_80101140_name_81);
+    gSPDisplayList((*gfx)++, mbdMasuDL);
     Hu3DCamDisplayListSet(0, gfx);
     Hu3DCamScissorApply(0, gfx);
     MBDCameraPos3DGet(&camPos);
     for (i = 0; i < 19; i++) {
-        if (D_801050B0_name_81[i] == NULL) {
+        if (mbdMasuImages[i] == NULL) {
             continue;
         }
-        if (D_801050B0_name_81[i]->numColors <= 16) {
-            gDPLoadTLUT_pal16((*gfx)++, 0, D_801050B0_name_81[i]->data);
-            gDPLoadTextureBlock_4b((*gfx)++, (D_801050B0_name_81[i]->numColors + 3) / 4 * 8 + (u32)D_801050B0_name_81[i]->data, G_IM_FMT_CI, 32, 32, 0,
+        if (mbdMasuImages[i]->numColors <= 16) {
+            gDPLoadTLUT_pal16((*gfx)++, 0, mbdMasuImages[i]->data);
+            gDPLoadTextureBlock_4b((*gfx)++, (mbdMasuImages[i]->numColors + 3) / 4 * 8 + (u32)mbdMasuImages[i]->data, G_IM_FMT_CI, 32, 32, 0,
                                    G_TX_WRAP, G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         } else {
-            gDPLoadTLUT_pal256((*gfx)++, D_801050B0_name_81[i]->data);
-            gDPLoadTextureBlock((*gfx)++, (D_801050B0_name_81[i]->numColors + 3) / 4 * 8 + (u32)D_801050B0_name_81[i]->data, G_IM_FMT_CI, G_IM_SIZ_8b, 32,
+            gDPLoadTLUT_pal256((*gfx)++, mbdMasuImages[i]->data);
+            gDPLoadTextureBlock((*gfx)++, (mbdMasuImages[i]->numColors + 3) / 4 * 8 + (u32)mbdMasuImages[i]->data, G_IM_FMT_CI, G_IM_SIZ_8b, 32,
                                 32, 0, G_TX_WRAP, G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
         }
-        for (j = 0; j < D_801050A0_name_81; j++) {
-            id = D_80101064_name_81[i][j];
+        for (j = 0; j < mbdMasuNum; j++) {
+            id = mbdMasuTypeList[i][j];
             if (id == 0xFF) {
                 break;
             }
@@ -186,11 +195,13 @@ void func_800E95C4_name_81(Gfx **gfx, Mtx *mtx, u8 arg2) {
     HuProfGfxSampleEnd(light);
 }
 
-u16 *func_800E9B00_name_81(u16 *base, s32 offset) {
+//TODO: how is this meant to be written?
+u16 *sMBDDataOfsPtrGet(u16 *base, s32 offset) {
     return (u16 *)((u8 *)base + *(u16 *)((u8 *)base + offset));
 }
 
-s32 func_800E9B10_name_81(s32 arg0, s32 arg1) {
+// Load the board's space and path data.
+s32 MBDMasuDataRead(s32 arg0, s32 arg1) {
     f32 sp10[3];
     LinkData *var_s1_2;
     SpaceData *var_s1;
@@ -202,19 +213,19 @@ s32 func_800E9B10_name_81(s32 arg0, s32 arg1) {
     u16 *temp_v0_2;
     struct var_s0 *var_s0;
 
-    D_80101060_name_81 = DataRead((arg0 << 0x10) | (arg1 << 0x10 >> 0x10));
-    if (D_80101060_name_81 != NULL) {
-        D_80105114_name_81 = 0;
-        D_80105118_name_81 = 0;
-        D_8010511C_name_81 = 0;
-        D_80105120_name_81 = 0;
-        var_s0_2 = D_80101060_name_81;
-        D_801050A0_name_81 = var_s0_2[0];
-        D_801050A2_name_81 = var_s0_2[1];
-        D_801050A4_name_81 = HuMemMemoryAllocTemp(D_801050A0_name_81 * 0x24);
-        var_s0_2 = func_800E9B00_name_81(D_80101060_name_81, 4);
-        var_s1 = D_801050A4_name_81;
-        for (var_s2 = 0; var_s2 < D_801050A0_name_81; var_s2++) {
+    mbdMasuDataPtr = DataRead((arg0 << 0x10) | (arg1 << 0x10 >> 0x10));
+    if (mbdMasuDataPtr != NULL) {
+        mbdMasuPtr1 = 0;
+        mbdMasuPtr2 = 0;
+        mbdMasuPtr3 = 0;
+        mbdMasuPtr4 = 0;
+        var_s0_2 = mbdMasuDataPtr;
+        mbdMasuNum = var_s0_2[0];
+        mbdMasuLinkNum = var_s0_2[1];
+        mbdMasuData = HuMemMemoryAllocTemp(mbdMasuNum * 0x24);
+        var_s0_2 = sMBDDataOfsPtrGet(mbdMasuDataPtr, 4);
+        var_s1 = mbdMasuData;
+        for (var_s2 = 0; var_s2 < mbdMasuNum; var_s2++) {
             var_s1->unk_00 = 1;
             var_s1->unk_02 = *var_s0_2++;
             var_s1->space_type = *var_s0_2++;
@@ -229,11 +240,11 @@ s32 func_800E9B10_name_81(s32 arg0, s32 arg1) {
             var_s1 += 1;
         }
         (void)sp10; // Suppress unused variable warning
-        D_801050A8_name_81 = HuMemMemoryAllocTemp(D_801050A2_name_81 * 8);
-        temp_s3 = func_800E9B00_name_81(D_80101060_name_81, 6);
-        var_s1_2 = D_801050A8_name_81;
-        for (var_s2 = 0; var_s2 < D_801050A2_name_81; var_s2++) {
-            var_s0_2 = func_800E9B00_name_81(temp_s3, var_s2 * 2);
+        mbdMasuLinkData = HuMemMemoryAllocTemp(mbdMasuLinkNum * 8);
+        temp_s3 = sMBDDataOfsPtrGet(mbdMasuDataPtr, 6);
+        var_s1_2 = mbdMasuLinkData;
+        for (var_s2 = 0; var_s2 < mbdMasuLinkNum; var_s2++) {
+            var_s0_2 = sMBDDataOfsPtrGet(temp_s3, var_s2 * 2);
             var_s1_2->chainIndicies = *var_s0_2++;
             var_s1_2->spaces = HuMemMemoryAllocTemp(((var_s1_2->chainIndicies << 1)));
             temp_v0_3 = var_s1_2->spaces;
@@ -242,52 +253,57 @@ s32 func_800E9B10_name_81(s32 arg0, s32 arg1) {
             }
             var_s1_2 += 1;
         }
-        DataClose(D_80101060_name_81);
-        Hu3DLayerHookSet(1, &func_800E95C4_name_81);
-        D_801050FE_name_81 = 1;
+        DataClose(mbdMasuDataPtr);
+        Hu3DLayerHookSet(1, &sMBDMasuDraw);
+        mbdMasuDispF = 1;
     }
-    D_8010534E_name_81 = 0;
-    D_80105370_name_81 = 0;
+    mbdMasuFindNum1 = 0;
+    mbdMasuFindNum2 = 0;
 
     return 0;
 }
 
-void func_800E9D9C_name_81(void) {
+// Free the space and path data.
+void MBDMasuDataKill(void) {
     LinkData *var_s1;
     s32 i;
 
-    if (D_80101060_name_81 != NULL) {
-        D_80101060_name_81 = NULL;
-        D_801050FE_name_81 = 0;
-        HuMemMemoryFreeTemp(D_801050A4_name_81);
+    if (mbdMasuDataPtr != NULL) {
+        mbdMasuDataPtr = NULL;
+        mbdMasuDispF = 0;
+        HuMemMemoryFreeTemp(mbdMasuData);
 
-        var_s1 = D_801050A8_name_81;
-        for (i = 0; i < D_801050A2_name_81; i++, var_s1++) {
+        var_s1 = mbdMasuLinkData;
+        for (i = 0; i < mbdMasuLinkNum; i++, var_s1++) {
             HuMemMemoryFreeTemp(var_s1->spaces);
         }
 
-        HuMemMemoryFreeTemp(D_801050A8_name_81);
+        HuMemMemoryFreeTemp(mbdMasuLinkData);
         Hu3DLayerHookSet(1, NULL);
     }
-    if (D_80101064_name_81 != NULL) {
-        HuMemMemoryFreeTemp(D_80101064_name_81);
-        D_80101064_name_81 = NULL;
+    if (mbdMasuTypeList != NULL) {
+        HuMemMemoryFreeTemp(mbdMasuTypeList);
+        mbdMasuTypeList = NULL;
     }
 }
 
+// Get a space by number.
 SpaceData *MBDMasuGet(s16 spaceIdx) {
-    return &D_801050A4_name_81[spaceIdx];
+    return &mbdMasuData[spaceIdx];
 }
 
+// Get the space number at a step of a path chain.
 s16 MBDMasuLinkMasuIdGet(u16 linkIdx, u16 spaceIdx) {
-    return D_801050A8_name_81[linkIdx].spaces[spaceIdx];
+    return mbdMasuLinkData[linkIdx].spaces[spaceIdx];
 }
 
+// Get the length of a path chain.
 s16 MBDMasuLinkNumGet(u16 linkIdx) {
-    return D_801050A8_name_81[linkIdx].chainIndicies;
+    return mbdMasuLinkData[linkIdx].chainIndicies;
 }
 
-s16 func_800E9ECC_name_81(s16 arg0, s16 arg1) {
+// Find where a space sits inside a chain.
+s16 sMBDMasuLinkIdxFind(s16 arg0, s16 arg1) {
     s32 i;
 
     for (i = 0; i < MBDMasuLinkNumGet(arg1); i++) {
@@ -298,11 +314,12 @@ s16 func_800E9ECC_name_81(s16 arg0, s16 arg1) {
     return -1;
 }
 
-void func_800E9F4C_name_81(s16 arg0, s8 *chainOut, s8 *linkOut) {
+// Find the chain and index holding a space.
+void MBDMasuLinkFind(s16 arg0, s8 *chainOut, s8 *linkOut) {
     s32 chain;
     s32 link;
 
-    for (chain = 0; chain < D_801050A2_name_81; chain++) {
+    for (chain = 0; chain < mbdMasuLinkNum; chain++) {
         for (link = 0; link < MBDMasuLinkNumGet(chain); link++) {
             if (MBDMasuLinkMasuIdGet(chain, link) == arg0) {
                 *chainOut = chain;
@@ -313,16 +330,17 @@ void func_800E9F4C_name_81(s16 arg0, s8 *chainOut, s8 *linkOut) {
     }
 }
 
-s32 func_800EA010_name_81(s16 arg0, s8 *arg1, s8 *arg2) {
+// Like the above, skipping the chain given in arg1.
+s32 MBDMasuLinkFindOther(s16 arg0, s8 *arg1, s8 *arg2) {
     s16 link;
     s32 i;
 
-    for (i = 0; i < D_801050A2_name_81; i++) {
+    for (i = 0; i < mbdMasuLinkNum; i++) {
         if (*arg1 == i) {
             continue;
         }
 
-        link = func_800E9ECC_name_81(arg0, i);
+        link = sMBDMasuLinkIdxFind(arg0, i);
         if (link != -1) {
             *arg1 = i;
             *arg2 = link;
@@ -332,22 +350,23 @@ s32 func_800EA010_name_81(s16 arg0, s8 *arg1, s8 *arg2) {
     return -1;
 }
 
-void func_800EA0C0_name_81(void) {
+// Put a player on a starting space.
+void MBDPlayerStartMasuSet(void) {
     LinkData *chain;
     s16 *space;
     s16 i;
     s16 j;
     s16 k;
 
-    chain = D_801050A8_name_81;
+    chain = mbdMasuLinkData;
 
-    for (i = 0; i < D_801050A2_name_81; i++) {
+    for (i = 0; i < mbdMasuLinkNum; i++) {
         space = chain->spaces;
 
         for (j = 0; j < chain->chainIndicies; j++) {
             if (MBDMasuGet(*space)->space_type == 9) {
                 for (k = 0; k < 2; k++) {
-                    func_800ECD0C_name_81(k, i, j);
+                    MBDMoveMasuSet(k, i, j);
                 }
                 return;
             }
@@ -357,15 +376,17 @@ void func_800EA0C0_name_81(void) {
     }
 
     for (k = 0; k < 2; k++) {
-        func_800ECD0C_name_81(k, 0, 0);
+        MBDMoveMasuSet(k, 0, 0);
     }
 }
 
-void func_800EA1FC_name_81(s16 arg0, u16 arg1) {
+// Set a space's type.
+void MBDMasuTypeSet(s16 arg0, u16 arg1) {
     MBDMasuGet(arg0)->space_type = arg1;
 }
 
-void func_800EA22C_name_81(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
+// unused, sets all space types in a link to a new type
+void MBDMasuLinkTypeReplace(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
     s32 linkSpaceCount;
     SpaceData *space;
     s32 i;
@@ -380,7 +401,8 @@ void func_800EA22C_name_81(u16 linkNo, u16 curSpaceType, u8 newSpaceType) {
     }
 }
 
-void func_800EA2C8_name_81(void) {
+// Make a space picture pop.
+void sMBDMasuPopProc(void) {
     SpaceData *temp_v0;
     f32 temp_f22;
     f32 var_f20;
@@ -389,7 +411,7 @@ void func_800EA2C8_name_81(void) {
     temp_v0 = MBDMasuGet((s16)(s32)proc->user_data);
     temp_f22 = temp_v0->rot.x;
     var_f20 = temp_f22 + 0.03f;
-    if (D_80101060_name_81 != 0) {
+    if (mbdMasuDataPtr != 0) {
         while (1) {
             HuPrcVSleep();
 
@@ -400,7 +422,7 @@ void func_800EA2C8_name_81(void) {
 
             temp_v0->rot.x = var_f20;
             temp_v0->rot.z = var_f20;
-            if ((var_f20 <= temp_f22) || (D_80101060_name_81 == 0)) {
+            if ((var_f20 <= temp_f22) || (mbdMasuDataPtr == 0)) {
                 break;
             }
         }
@@ -408,23 +430,25 @@ void func_800EA2C8_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-void func_800EA388_name_81(s16 arg0) {
-    omAddPrcObj(func_800EA2C8_name_81, 0xEF00, 0, 0)->user_data = (void *)(s32)arg0;
+// Make a space swell briefly.
+void MBDMasuPopCreate(s16 arg0) {
+    omAddPrcObj(sMBDMasuPopProc, 0xEF00, 0, 0)->user_data = (void *)(s32)arg0;
 }
 
-void func_800EA3CC_name_81(s16 arg0, void *arg1) {
+// Attach events to a space.
+void MBDMasuEventSet(s16 arg0, void *arg1) {
     switch (arg0) {
         case -2:
-            D_80105114_name_81 = arg1;
+            mbdMasuPtr1 = arg1;
             break;
         case -3:
-            D_80105118_name_81 = arg1;
+            mbdMasuPtr2 = arg1;
             break;
         case -4:
-            D_8010511C_name_81 = arg1;
+            mbdMasuPtr3 = arg1;
             break;
         case -5:
-            D_80105120_name_81 = arg1;
+            mbdMasuPtr4 = arg1;
             break;
         default:
             MBDMasuGet(arg0)->event_list = arg1;
@@ -432,18 +456,20 @@ void func_800EA3CC_name_81(s16 arg0, void *arg1) {
     }
 }
 
-void func_800EA46C_name_81(event_table_entry *arg0) {
+// Attach a table of events to spaces.
+void MBDMasuEventTblAdd(event_table_entry *arg0) {
     event_table_entry *entry;
 
     for (entry = arg0; entry->space_index != -1; entry++) {
-        func_800EA3CC_name_81(entry->space_index, entry->event_list);
+        MBDMasuEventSet(entry->space_index, entry->event_list);
     }
 }
 
-void func_800EA698_name_81(s16 arg0);
-s32 func_800EA6A4_name_81(void);
+void MBDMasuCurSet(s16 arg0);
+s32 MBDMasuCurGet(void);
 
-s32 func_800EA4D4_name_81(s16 arg0, s16 arg1) {
+// Run the events of the given kind attached to a space.
+s32 MBDMasuEventCall(s16 arg0, s16 arg1) {
     event_list_entry *entry;
     Process *proc;
     s32 prevSpace;
@@ -451,16 +477,16 @@ s32 func_800EA4D4_name_81(s16 arg0, s16 arg1) {
 
     switch (arg0) {
         case -2:
-            entry = D_80105114_name_81;
+            entry = mbdMasuPtr1;
             break;
         case -3:
-            entry = D_80105118_name_81;
+            entry = mbdMasuPtr2;
             break;
         case -4:
-            entry = D_8010511C_name_81;
+            entry = mbdMasuPtr3;
             break;
         case -5:
-            entry = D_80105120_name_81;
+            entry = mbdMasuPtr4;
             break;
         default:
             entry = MBDMasuGet(arg0)->event_list;
@@ -468,13 +494,13 @@ s32 func_800EA4D4_name_81(s16 arg0, s16 arg1) {
     }
 
     ret = 0;
-    prevSpace = func_800EA6A4_name_81();
-    func_800EA698_name_81(arg0);
+    prevSpace = MBDMasuCurGet();
+    MBDMasuCurSet(arg0);
 
     if (entry != NULL) {
         while (entry->activation_type != 0) {
             if (entry->activation_type == arg1) {
-                D_80105124_name_81 = 0;
+                mbdMasuEventArg = 0;
                 switch (entry->execution_type) {
                     case 1:
                         entry->event_fn();
@@ -485,47 +511,53 @@ s32 func_800EA4D4_name_81(s16 arg0, s16 arg1) {
                         HuPrcChildWait();
                         break;
                 }
-                ret |= D_80105124_name_81;
+                ret |= mbdMasuEventArg;
             }
             entry++;
         }
     }
 
-    func_800EA698_name_81(prevSpace);
+    MBDMasuCurSet(prevSpace);
     return ret;
 }
 
-void func_800EA68C_name_81(s32 arg0) {
-    D_80105124_name_81 = arg0;
+// Set the argument passed to space events.
+void MBDMasuEventArgSet(s32 arg0) {
+    mbdMasuEventArg = arg0;
 }
 
-void func_800EA698_name_81(s16 arg0) {
+// Set the current space.
+void MBDMasuCurSet(s16 arg0) {
     GwSystem.current_space_index = arg0;
 }
 
-s32 func_800EA6A4_name_81(void) {
+// Get the current space.
+s32 MBDMasuCurGet(void) {
     return GwSystem.current_space_index;
 }
 
-void func_800EA6B0_name_81(s16 *list) {
+// Set the second list of blocked spaces.
+void MBDMasuBlockTblExtSet(s16 *list) {
     s32 count;
 
     for (count = 0; *list != -1; list++, count++) {
-        D_80105150_name_81[count] = *list;
+        mbdMasuFindList1[count] = *list;
     }
-    D_8010534E_name_81 = count;
+    mbdMasuFindNum1 = count;
 }
 
-void func_800EA708_name_81(s16 *list) {
+// Set the list of blocked spaces.
+void MBDMasuBlockTblSet(s16 *list) {
     s32 count;
 
     for (count = 0; *list != -1; list++, count++) {
-        D_80105350_name_81[count] = *list;
+        mbdMasuFindList2[count] = *list;
     }
-    D_80105370_name_81 = count;
+    mbdMasuFindNum2 = count;
 }
 
-void func_800EA760_name_81(void) {
+// Empty the list of items on spaces.
+void MBDMasuItemClearAll(void) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
@@ -533,7 +565,8 @@ void func_800EA760_name_81(void) {
     }
 }
 
-void func_800EA788_name_81(s32 id, s32 value) {
+// Record an item on a space and its owner.
+void MBDMasuItemAdd(s32 id, s32 value) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
@@ -545,17 +578,19 @@ void func_800EA788_name_81(s32 id, s32 value) {
     }
 }
 
-void func_800EA7D4_name_81(void) {
+// Give each item space the type for its owner.
+void MBDMasuItemTypeApply(void) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
         if (GwSystem.unk_17[i + 0x13] != 0) {
-            func_800EA1FC_name_81((u8)GwSystem.unk_17[i], (u16)(GwPlayer[GwSystem.unk_17[i + 0x13] - 1].chr + 11));
+            MBDMasuTypeSet((u8)GwSystem.unk_17[i], (u16)(GwPlayer[GwSystem.unk_17[i + 0x13] - 1].chr + 11));
         }
     }
 }
 
-s32 func_800EA848_name_81(s16 id) {
+// Get the owner of the item on a space, or -1.
+s32 MBDMasuItemOwnerGet(s16 id) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
@@ -566,7 +601,8 @@ s32 func_800EA848_name_81(s16 id) {
     return -1;
 }
 
-void func_800EA898_name_81(s32 from, s32 to) {
+// Move one player's items to another.
+void MBDMasuItemOwnerChange(s32 from, s32 to) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
@@ -576,18 +612,20 @@ void func_800EA898_name_81(s32 from, s32 to) {
     }
 }
 
-void func_800EA8DC_name_81(void) {
+// Remove all items and restore the spaces.
+void MBDMasuItemReset(void) {
     s32 i;
 
     for (i = 0; i < 19; i++) {
         if (GwSystem.unk_17[i + 0x13] != 0) {
-            func_800EA1FC_name_81((u8)GwSystem.unk_17[i], 6);
+            MBDMasuTypeSet((u8)GwSystem.unk_17[i], 6);
             GwSystem.unk_17[i + 0x13] = 0;
         }
     }
 }
 
-s32 func_800EA940_name_81(s32 value) {
+// Count one player's items.
+s32 MBDMasuItemCountGet(s32 value) {
     s32 count = 0;
     s32 i;
 
@@ -597,36 +635,38 @@ s32 func_800EA940_name_81(s32 value) {
     return count;
 }
 
-void func_800EA97C_name_81(void) {
+// Make a list of the spaces of each type.
+void MBDMasuTypeListInit(void) {
     s32 var_s0;
     s32 i, j;
 
-    if (D_80101064_name_81 != NULL) {
-        HuMemMemoryFreeTemp(D_80101064_name_81);
+    if (mbdMasuTypeList != NULL) {
+        HuMemMemoryFreeTemp(mbdMasuTypeList);
     }
 
-    D_80101064_name_81 = HuMemMemoryAllocTemp(19 * SPACES_MAX);
+    mbdMasuTypeList = HuMemMemoryAllocTemp(19 * SPACES_MAX);
 
     for (i = 0; i < 19; i++) {
         var_s0 = 0;
 
-        for (j = 0; j < D_801050A0_name_81; j++) {
+        for (j = 0; j < mbdMasuNum; j++) {
             if (MBDMasuGet(j)->space_type == i) {
-                D_80101064_name_81[i][var_s0] = j;
+                mbdMasuTypeList[i][var_s0] = j;
                 var_s0++;
             }
         }
 
-        D_80101064_name_81[i][var_s0] = 0xFF;
-        D_80105100_name_81[i] = var_s0;
+        mbdMasuTypeList[i][var_s0] = 0xFF;
+        mbdMasuTypeListNum[i] = var_s0;
     }
 }
 
-s32 func_800EAA7C_name_81(s32 type) {
+// Count the spaces of one type.
+s32 MBDMasuTypeCountGet(s32 type) {
     s32 i;
     s32 count = 0;
 
-    for (i = 0; i < D_801050A0_name_81; i++) {
+    for (i = 0; i < mbdMasuNum; i++) {
         if (MBDMasuGet(i)->space_type == type) {
             count++;
         }
@@ -634,6 +674,7 @@ s32 func_800EAA7C_name_81(s32 type) {
     return count;
 }
 
-u8 func_800EAAF8_name_81(s32 arg0, s32 arg1) {
-    return D_80101064_name_81[arg0][arg1];
+// Get the list of spaces of one type.
+u8 MBDMasuTypeListGet(s32 arg0, s32 arg1) {
+    return mbdMasuTypeList[arg0][arg1];
 }

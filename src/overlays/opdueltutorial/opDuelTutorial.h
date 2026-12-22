@@ -7,11 +7,11 @@
 // The messages are 0x2500 to 0x250C. It ends by setting D_800D530C_main.
 //
 // Shared functions used (meanings inferred from use):
-//   func_800EF754_name_81  waits until the player closes the message
-//   func_800EBC60_name_81 / func_800EBF2C_name_81  processes that turn / move something
-//   func_800EB7BC_name_81  gives the direction that faces the camera
+//   MBDDlgWinChoiceWait  waits until the player closes the message
+//   MBDVecTurnCreate / MBDPlayerPosMoveCreate  processes that turn / move something
+//   MBDVecForwardSet  gives the direction that faces the camera
 //   HuParticleEmitterCreate and related  create, place and show or hide a sparkle effect
-//   func_800F6390_name_81 and func_800F6xxx-800F8xxx  the duel status display
+//   MBDStatusInit and func_800F6xxx-800F8xxx  the duel status display
 
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;
@@ -84,18 +84,18 @@ void opDuelTutorial_UpdateHeadHeight(omObjData *bob);
 void opDuelTutorial_SitagocoroProc(void);
 void HuParticleFlagSet(s16, s32, s32);
 void MBDVecDirGet(Vec *, Vec *, Vec *);
-void func_800EB7BC_name_81(Vec *out);
-Process *func_800EBC60_name_81(Vec *, Vec *, Vec *, s32);
-Process *func_800EBF2C_name_81(Vec *, Vec *, Vec *, s32);
-void func_800EF754_name_81(s16);
-s32 func_800EFE8C_name_81(Object *, Vec *, f32);
-void func_800F6550_name_81(s32, s16, s16);
-void func_800F7228_name_81(s32, s32, s32);
-void func_800F7458_name_81(s32, f32, f32);
-void func_800F76F8_name_81(s32, s32, s16, s32);
-void func_800F79DC_name_81(s32);
-void func_800F79E8_name_81(s32);
-void func_800F8418_name_81(s32, s32, s32);
+void MBDVecForwardSet(Vec *out);
+Process *MBDVecTurnCreate(Vec *, Vec *, Vec *, s32);
+Process *MBDPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
+void MBDDlgWinChoiceWait(s16);
+s32 MBDObjMoveStepKeep(Object *, Vec *, f32);
+void MBDStatusPosSet(s32, s16, s16);
+void MBDCoinTakeCreateSound(s32, s32, s32);
+void MBDStatusScaleSet(s32, f32, f32);
+void MBDStatusPartnerPosSet(s32, s32, s16, s32);
+void MBDStatusFlagSet(s32);
+void MBDStatusBounceIn(s32);
+void MBDPartnerSet(s32, s32, s32);
 s32 HuAnimDataRead(void *);
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
@@ -108,7 +108,7 @@ void opDuelTutorial_MainProc(void);
 void opDuelTutorial_CheckExit(omObjData *exitObj);
 void opDuelTutorial_InitBoard(void);
 void opDuelTutorial_InitView(void);
-void func_800F3C98_name_81(s16 playerNo, u32 *arg1, s32 arg2);
+void MBDPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
 void opDuelTutorial_UpdatePlatformBob(omObjData *bob);
 void opDuelTutorial_OverlayMain(void);
 s16 opDuelTutorial_CreateSwirl(s32 dir, s32 file);

@@ -18,7 +18,7 @@
 //
 // Unnamed shared functions used (meanings inferred from use):
 //   func_8001Cxxx_main  model flags and motions (flag 4 hides a model)
-//   func_800E0CEC_name_81 to func_800F7xxx_name_81  the duel status display
+//   MBDCoinChangeInit to func_800F7xxx_name_81  the duel status display
 
 typedef struct MgResultDuelMotion {
     char unk_00[0x14];

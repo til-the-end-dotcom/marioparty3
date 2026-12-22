@@ -1,30 +1,33 @@
 #include "common.h"
 #include "ovl_81.h"
 
-extern s16 D_801011D2_name_81;
-extern s16 D_80105712_name_81;
+extern s16 mbdWinAnyPlayerF;
+extern s16 mbdWinId;
 
-void func_800EB094_name_81(s16 arg0, s32 arg1, s32 arg2);
+void MBDDlgWinExecSpeaker(s16 arg0, s32 arg1, s32 arg2);
 
-extern s16 D_8010555C_name_81;
+extern s16 mbdDlgWinId;
 
-void func_800EAB20_name_81(s16 arg0) {
-    if (D_801011D2_name_81 != 0) {
-        func_800EF3B4_name_81(arg0);
+// Wait for the window to be dismissed.
+void sMBDDlgWinWait(s16 arg0) {
+    if (mbdWinAnyPlayerF != 0) {
+        MBDWinAnyInputWait(arg0);
         return;
     }
-    func_800EED68_name_81(arg0, (s32)GwSystem.current_player_index);
+    MBDWinInputWait(arg0, (s32)GwSystem.current_player_index);
 }
 
-void func_800EAB6C_name_81(s32 arg0, s32 arg1) {
-    if (GwSystem.current_player_index == 4 || D_801011D2_name_81 != 0) {
-        func_800EF3D0_name_81((s16)arg0);
+// Wait for the text to finish, leaving the window up.
+void sMBDDlgWinTextWait(s32 arg0, s32 arg1) {
+    if (GwSystem.current_player_index == 4 || mbdWinAnyPlayerF != 0) {
+        MBDPlayerChoiceExec((s16)arg0);
     } else {
-        func_800EED84_name_81((s16)arg0, arg1);
+        MBDWinInputTextWait((s16)arg0, arg1);
     }
 }
 
-s16 func_800EABBC_name_81(s16 arg0, s16 *arg1, s16 arg2) {
+// Make a window for the message size in arg1, centred when a y position is given.
+s16 MBDWinCreate(s16 arg0, s16 *arg1, s16 arg2) {
     s32 result;
 
     if (arg2 == -1) {
@@ -48,13 +51,14 @@ s16 func_800EABBC_name_81(s16 arg0, s16 *arg1, s16 arg2) {
     return result;
 }
 
-void func_800EAD08_name_81(s32 arg0) {
+// Open a message window.
+void MBDWinOpen(s32 arg0) {
     s16 sp18[2];
     s16 temp_v0;
 
     HuWinMesMaxSizeGet(1, sp18, arg0);
     temp_v0 = HuWinPortraitCreate(-1, 0, 0, sp18[0], sp18[1], 2);
-    D_80105712_name_81 = temp_v0;
+    mbdWinId = temp_v0;
 
     if (D_800CB99C_main == 0) {
         HuWinAttrChange(temp_v0, 0x40, 0x40);
@@ -64,7 +68,8 @@ void func_800EAD08_name_81(s32 arg0) {
     HuWinPortraitOpen(temp_v0);
 }
 
-void func_800EADBC_name_81(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
+// Open a window with up to five pieces of text inserted into the message.
+void MBDWinInsertOpen(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
     s16 sp18[2];
     s16 temp_v0;
 
@@ -87,7 +92,7 @@ void func_800EADBC_name_81(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u
 
     HuWinMesMaxSizeGet(1, sp18, arg0);
     temp_v0 = HuWinPortraitCreate(-1, 0, 0, sp18[0], sp18[1], 2);
-    D_80105712_name_81 = temp_v0;
+    mbdWinId = temp_v0;
 
     if (D_800CB99C_main == 0) {
         HuWinAttrChange(temp_v0, 0x40, 0x40);
@@ -111,22 +116,25 @@ void func_800EADBC_name_81(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u
     HuWinPortraitOpen(temp_v0);
 }
 
-void func_800EAF70_name_81(s32 arg0) {
-    func_800EAB6C_name_81((s32)D_80105712_name_81, arg0);
+// Wait for the text of the current window.
+void MBDDlgWinTextWaitCur(s32 arg0) {
+    sMBDDlgWinTextWait((s32)mbdWinId, arg0);
 }
 
-void func_800EAF94_name_81(void) {
-    HuWinPortraitClose(D_80105712_name_81, 0);
-    HuWinKill(D_80105712_name_81);
+// Close and remove the current window.
+void MBDDlgWinCloseCur(void) {
+    HuWinPortraitClose(mbdWinId, 0);
+    HuWinKill(mbdWinId);
 }
 
-void func_800EAFC4_name_81(s32 arg0) {
+// Show a centered message and wait.
+void MBDDlgWinExecCenter(s32 arg0) {
     s16 sp18[2];
     s16 temp_v0;
 
     HuWinMesMaxSizeGet(1, sp18, arg0);
     temp_v0 = HuWinPortraitCreate(-1, 0, 0, sp18[0], sp18[1], 2);
-    D_8010555C_name_81 = temp_v0;
+    mbdDlgWinId = temp_v0;
 
     if (D_800CB99C_main == 0) {
         HuWinAttrChange(temp_v0, 0x40, 0x40);
@@ -134,65 +142,74 @@ void func_800EAFC4_name_81(s32 arg0) {
 
     HuWinMesSet(temp_v0, arg0, -1, -1);
     HuWinPortraitOpen(temp_v0);
-    func_800EAB20_name_81(temp_v0);
+    sMBDDlgWinWait(temp_v0);
     HuWinPortraitClose(temp_v0, 0);
     HuWinKill(temp_v0);
 }
 
-void func_800EB094_name_81(s16 arg0, s32 arg1, s32 arg2) {
+// Show a message at height y, wait for it to be dismissed and remove it.
+void MBDDlgWinExecSpeaker(s16 arg0, s32 arg1, s32 arg2) {
     s16 sp10[2];
     s16 temp_v0;
 
     HuWinMesMaxSizeGet(1, sp10, arg1);
-    temp_v0 = func_800EABBC_name_81(arg0, sp10, arg2);
-    D_8010555C_name_81 = temp_v0;
+    temp_v0 = MBDWinCreate(arg0, sp10, arg2);
+    mbdDlgWinId = temp_v0;
     HuWinMesSet(temp_v0, arg1, -1, -1);
     HuWinPortraitOpen(temp_v0);
-    func_800EAB20_name_81(temp_v0);
+    sMBDDlgWinWait(temp_v0);
     HuWinPortraitClose(temp_v0, 0);
     HuWinKill(temp_v0);
 }
 
-void func_800EB140_name_81(s16 arg0, s32 arg1) {
-    func_800EB094_name_81(arg0, arg1, -1);
+// Show a speaker message and wait.
+void MBDDlgWinExec(s16 arg0, s32 arg1) {
+    MBDDlgWinExecSpeaker(arg0, arg1, -1);
 }
 
-void func_800EB164_name_81(s16 arg0, s32 arg1) {
-    D_801011D2_name_81 = 1;
-    func_800EB094_name_81(arg0, arg1, -1);
-    D_801011D2_name_81 = 0;
+// Same, with the speaker's voice off.
+void MBDDlgWinExecQuiet(s16 arg0, s32 arg1) {
+    mbdWinAnyPlayerF = 1;
+    MBDDlgWinExecSpeaker(arg0, arg1, -1);
+    mbdWinAnyPlayerF = 0;
 }
 
-void func_800EB19C_name_81(s16 arg0, s32 arg1, s16 arg2) {
-    D_801011D2_name_81 = 1;
-    func_800EB094_name_81(arg0, arg1, arg2);
-    D_801011D2_name_81 = 0;
+// Show a message any player can close.
+void MBDDlgWinExecYAny(s16 arg0, s32 arg1, s16 arg2) {
+    mbdWinAnyPlayerF = 1;
+    MBDDlgWinExecSpeaker(arg0, arg1, arg2);
+    mbdWinAnyPlayerF = 0;
 }
 
-void func_800EB1D8_name_81(s16 portrait, s32 mess) {
+// Open a speaker message without waiting.
+void MBDDlgWinSpeakerCreate(s16 portrait, s32 mess) {
     s16 size[4];
     s16 window;
 
     HuWinMesMaxSizeGet(1, size, mess);
-    window = func_800EABBC_name_81(portrait, size, -1);
-    D_8010555C_name_81 = window;
+    window = MBDWinCreate(portrait, size, -1);
+    mbdDlgWinId = window;
     HuWinMesSet(window, mess, -1, -1);
     HuWinPortraitOpen(window);
 }
 
-void func_800EB258_name_81(void) {
-    HuWinPortraitOpen(D_8010555C_name_81);
+// Finish opening the current window.
+void MBDDlgWinOpen(void) {
+    HuWinPortraitOpen(mbdDlgWinId);
 }
 
-void func_800EB278_name_81(void) {
-    HuWinPortraitClose(D_8010555C_name_81, 0);
+// Close the current window.
+void MBDDlgWinClose(void) {
+    HuWinPortraitClose(mbdDlgWinId, 0);
 }
 
-void func_800EB29C_name_81(void) {
-    HuWinKill(D_8010555C_name_81);
+// Remove the current window.
+void MBDDlgWinKill(void) {
+    HuWinKill(mbdDlgWinId);
 }
 
-void func_800EB2BC_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
+// Like MBDlgWinCreate with up to five inserted texts; waits for the text to finish.
+void MBDDlgWinInsertCreateSpeaker(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
     s16 sp10[2];
     s16 temp_v0;
 
@@ -212,8 +229,8 @@ void func_800EB2BC_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32
         HuWinInsertMesSizeSet(arg6, 4);
     }
     HuWinMesMaxSizeGet(1, sp10, arg1);
-    temp_v0 = func_800EABBC_name_81(arg0, sp10, arg7);
-    D_8010555C_name_81 = temp_v0;
+    temp_v0 = MBDWinCreate(arg0, sp10, arg7);
+    mbdDlgWinId = temp_v0;
     if (arg2 != 0) {
         HuWinInsertMesSet(temp_v0, arg2, 0);
     }
@@ -229,8 +246,8 @@ void func_800EB2BC_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32
     if (arg6 != 0) {
         HuWinInsertMesSet(temp_v0, arg6, 4);
     }
-    if (D_801011D0_name_81 != 0) {
-        HuWinTabSet(temp_v0, D_801011D0_name_81);
+    if (mbdDlgWinSpeakerVoice != 0) {
+        HuWinTabSet(temp_v0, mbdDlgWinSpeakerVoice);
     }
     HuWinMesSet(temp_v0, arg1, -1, -1);
     if (arg0 == -1) {
@@ -239,44 +256,51 @@ void func_800EB2BC_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32
         HuWinPortraitOpen(temp_v0);
     }
 
-    func_800EAB6C_name_81(temp_v0, GwSystem.current_player_index);
+    sMBDDlgWinTextWait(temp_v0, GwSystem.current_player_index);
 }
 
-void func_800EB49C_name_81(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    func_800EB2BC_name_81(arg0, arg1, arg2, arg3, arg4, arg5, arg6, -1);
+// Open a message with words filled in.
+void MBDDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    MBDDlgWinInsertCreateSpeaker(arg0, arg1, arg2, arg3, arg4, arg5, arg6, -1);
 }
 
-void func_800EB4DC_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6) {
-    D_801011D2_name_81 = 1;
-    func_800EB2BC_name_81(arg0, arg1, arg2, arg3, arg4, arg5, arg6, (s16)-1);
-    D_801011D2_name_81 = 0;
+// Same, with the speaker's voice off.
+void MBDDlgWinInsertCreateQuiet(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6) {
+    mbdWinAnyPlayerF = 1;
+    MBDDlgWinInsertCreateSpeaker(arg0, arg1, arg2, arg3, arg4, arg5, arg6, (s16)-1);
+    mbdWinAnyPlayerF = 0;
 }
 
-void func_800EB530_name_81(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
-    D_801011D2_name_81 = 1;
-    func_800EB2BC_name_81(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
-    D_801011D2_name_81 = 0;
+// Same, for a window any player can close.
+void MBDDlgWinInsertCreateYAny(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
+    mbdWinAnyPlayerF = 1;
+    MBDDlgWinInsertCreateSpeaker(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    mbdWinAnyPlayerF = 0;
 }
 
-void func_800EB58C_name_81(void) {
-    D_800CC69C_main[D_8010555C_name_81].unk20 = 1;
+// Wait for the current player to answer.
+void MBDDlgWinPromptWait(void) {
+    D_800CC69C_main[mbdDlgWinId].unk20 = 1;
     HuPrcVSleep();
-    func_800EAB6C_name_81(D_8010555C_name_81, GwSystem.current_player_index);
+    sMBDDlgWinTextWait(mbdDlgWinId, GwSystem.current_player_index);
 }
 
-void func_800EB5E8_name_81(void) {
-    D_801011D2_name_81 = 1;
-    D_800CC69C_main[D_8010555C_name_81].unk20 = 1;
+// Same, with the speaker's voice off.
+void MBDDlgWinPromptWaitQuiet(void) {
+    mbdWinAnyPlayerF = 1;
+    D_800CC69C_main[mbdDlgWinId].unk20 = 1;
     HuPrcVSleep();
-    func_800EAB6C_name_81(D_8010555C_name_81, GwSystem.current_player_index);
-    D_801011D2_name_81 = 0;
+    sMBDDlgWinTextWait(mbdDlgWinId, GwSystem.current_player_index);
+    mbdWinAnyPlayerF = 0;
 }
 
-void func_800EB658_name_81(s16 arg0) {
-    D_801011D0_name_81 = arg0;
+// Sets a value applied to later windows (window field unk_35, meaning unknown).
+void MBDDlgWinSpeakerSet(s16 arg0) {
+    mbdDlgWinSpeakerVoice = arg0;
 }
 
-void func_800EB664_name_81(void) {
-    D_801011D0_name_81 = 0;
-    D_801011D2_name_81 = 0;
+// Set the window flags.
+void MBDDlgWinFlagInit(void) {
+    mbdDlgWinSpeakerVoice = 0;
+    mbdWinAnyPlayerF = 0;
 }

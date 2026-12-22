@@ -10,40 +10,41 @@ typedef struct UnkE3CD0 {
 } UnkE3CD0;
 
 void HuAudSeqStop(void);
-extern s32 D_80101AF8_name_81;
-extern s32 D_80101AFC_name_81;
-extern s32 D_80101B00_name_81;
-extern s32 D_80101B04_name_81;
-extern UnkE3CD0 *D_801054B0_name_81;
-extern Vec *D_801054AC_name_81;
-extern Vec D_801054A0_name_81;
-extern s16 D_8010549E_name_81;
+extern s32 mbdHelpBarWin1;
+extern s32 mbdHelpBarWin2;
+extern s32 mbdHelpBarWin3;
+extern s32 mbdHelpBarWin4;
+extern UnkE3CD0 *mbdFocusObj;
+extern Vec *mbdFocusPos;
+extern Vec mbdFocusPosCopy;
+extern s16 mbdExitWork;
 extern s16 D_800A12C8_main;
 extern f32 D_800C9938_main;
 extern s16 D_800CE1D0_main;
 extern s16 D_800CE206;
 extern s16 D_800D124C_main;
-extern s16 D_80101A50_name_81;
-extern s32 D_80101A98_name_81;
-extern void (*D_80101A8C_name_81)(void);
-extern s32 D_80101A70_name_81[];
-extern s32 D_80101A54_name_81[];
+extern s16 mbdTurnStartDoneF;
+extern s32 mbdMgPickCnt;
+extern void (*mbdFocusProc)(void);
+extern s32 mbdBoardOvlTbl[];
+extern s32 mbdBoardNameMesTbl[];
 extern s16 D_800CE204;
 extern s16 D_800CE206;
-extern s32 D_80105498_name_81;
-extern s16 D_8010549C_name_81;
-extern u8 D_80101AF4_name_81[];
+extern s32 mbdExitOvl;
+extern s16 mbdExitEvent;
+extern u8 mbdTurnPhaseValueTbl[];
 
 s16 MBDMasuLinkMasuIdGet(u16, u16);
-void func_800EB680_name_81(s16, s16, Vec *);
+void MBDMasuPosGet(s16, s16, Vec *);
 void MBDVecDirGet(Vec *, Vec *, Vec *);
 
 SpaceData *MBDMasuGet(s16 spaceIdx);
-Process *func_800EBF2C_name_81(Vec *, Vec *, Vec *, s32);
-extern Vec D_801054B8_name_81[2];
-extern Vec D_801054D0_name_81[2][2];
+Process *MBDPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
+extern Vec mbdMakeWayPos[2];
+extern Vec mbdMakeWayPath[2][2];
 
-void func_800FBF00_name_81(s32 id, s16 event, u16 stat) {
+// Remember an overlay to go to; MBDOvlCallExec takes it off the stack and goes there.
+void MBDOvlCall(s32 id, s16 event, u16 stat) {
     omOvlHisData *overlay = &mbovlhis[mbovlhisidx++];
 
     if (id != -2) {
@@ -54,7 +55,7 @@ void func_800FBF00_name_81(s32 id, s16 event, u16 stat) {
             overlay->overlayID = id;
         }
     } else {
-        id = D_80101A54_name_81[GwSystem.current_board_index];
+        id = mbdBoardNameMesTbl[GwSystem.current_board_index];
         overlay->overlayID = id;
     }
 
@@ -66,21 +67,23 @@ void func_800FBF00_name_81(s32 id, s16 event, u16 stat) {
     }
 }
 
-void func_800FBFA4_name_81(void) {
+// Set up the board overlay and its history.
+void MBDOvlCallInit(void) {
     D_800CD2A0_main.unk_02 = 1;
     mbovlhisidx = 0;
 
     if (GWBoardFlagCheck(1) == 0) {
-        func_800FBF00_name_81(-2, 1, 0x4190);
-        func_800FBF00_name_81(D_80101A70_name_81[GwSystem.current_board_index], 0, 0x4190);
+        MBDOvlCall(-2, 1, 0x4190);
+        MBDOvlCall(mbdBoardOvlTbl[GwSystem.current_board_index], 0, 0x4190);
     }
-    func_800FC5D8_name_81();
-    func_800EBAD4_name_81(GwSystem.message_speed);
+    MBDSaveInit();
+    MBDMesSpeedLevelSet(GwSystem.message_speed);
     _ClearFlag(0xC);
     D_800D6A48_main = 0;
 }
 
-void func_800FC030_name_81(void) {
+// Switch to another overlay.
+void MBDOvlCallExec(void) {
     omOvlHisData *overlay;
 
     D_800D4190_main.stat = 1;
@@ -92,7 +95,7 @@ void func_800FC030_name_81(void) {
     }
     if (D_800CD2A0_main.unk_02 != 0) {
         D_800D4190_main.stat = 0;
-        omOvlCallEx(D_80101A54_name_81[GwSystem.current_board_index], 2, 0x4190);
+        omOvlCallEx(mbdBoardNameMesTbl[GwSystem.current_board_index], 2, 0x4190);
         return;
     }
     if (D_800D6A48_main != 0) {
@@ -103,15 +106,18 @@ void func_800FC030_name_81(void) {
     omOvlReturnEx(1);
 }
 
-void func_800FC108_name_81(void) {
+// Mark the overlay call as finished.
+void MBDOvlCallClose(void) {
     D_800CD2A0_main.unk_02 = 0;
 }
 
-s16 func_800FC114_name_81(void) {
+// Check whether we returned from another overlay.
+s16 MBDOvlReturnCheck(void) {
     return D_800D4190_main.stat;
 }
 
-void func_800FC120_name_81(s16 arg0) {
+// Remember an overlay to call.
+void sMBDOvlEventCall(s16 arg0) {
     s16 temp_v0 = mbovlhisidx;
 
     mbovlhis[mbovlhisidx].event = arg0;
@@ -119,20 +125,22 @@ void func_800FC120_name_81(s16 arg0) {
     if (mbovlhisidx >= 5) {
         mbovlhisidx = 4;
     }
-    func_800FBF00_name_81(-2, 3, 0x4190);
+    MBDOvlCall(-2, 3, 0x4190);
     omOvlReturnEx(1);
 }
 
-s32 func_800FC18C_name_81(void) {
+// Get the board game mode.
+s32 MBDGameModeGet(void) {
     return mbGameMode;
 }
 
-void func_800FC198_name_81(omObjData *obj) {
+// Let a human player who is not busy play their character's voice with the R button.
+void sMBDPlayerVoiceProc(omObjData *obj) {
     s32 *temp_s0 = HuPrcCurrentGet()->user_data;
 
     while (1) {
         if (
-            (func_800F37B8_name_81(temp_s0[0]) == 0) &&
+            (MBDPlayerComCheck(temp_s0[0]) == 0) &&
             (D_800A12D8_main == 0) &&
             ((GwSystem.current_player_index != temp_s0[0]) || (D_800A12D4_main == 0)) &&
             (D_800C9520_main[GwPlayer[temp_s0[0]].pad] & 0x20)) {
@@ -142,7 +150,8 @@ void func_800FC198_name_81(omObjData *obj) {
     }
 }
 
-void func_800FC260_name_81(s32 arg0, s16 arg1) {
+// Create the board's players, partners and systems.
+void MBDObjectSetup(s32 arg0, s16 arg1) {
     Process *temp_v0_2;
     UnkOvl81_1 *temp_v0_3;
     s32 frontPartnerID;
@@ -150,23 +159,23 @@ void func_800FC260_name_81(s32 arg0, s16 arg1) {
     Object *playerObj;
     s32 i;
 
-    func_800E8D10_name_81();
-    func_800E4F50_name_81(hvq_data_ROM_START);
+    MBDBoardSprInit();
+    MBDBackArchiveInit(hvq_data_ROM_START);
 
     if (arg0 >= 0) {
         MBDBackLoad(arg0);
     }
 
-    func_800E94D0_name_81();
+    MBDMasuInit();
 
     if (arg1 >= 0) {
-        func_800E9B10_name_81(0x13, arg1);
+        MBDMasuDataRead(0x13, arg1);
     }
 
-    func_800D7EB8_name_81();
-    func_800F3F4C_name_81();
-    func_800F3DFC_name_81(0);
-    func_800F3DFC_name_81(1);
+    MBDModelInit();
+    MBDPlayerModelInit();
+    MBDPlayerModelRebuild(0);
+    MBDPlayerModelRebuild(1);
 
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
         MBDModelTempAllocFree(MBDGetPlayerStruct(i)->player_obj);
@@ -177,41 +186,41 @@ void func_800FC260_name_81(s32 arg0, s16 arg1) {
 
     Hu3DMotionClear(MBDGetPlayerStruct(0)->player_obj->omObj1->model[0]);
     Hu3DMotionClear(MBDGetPlayerStruct(1)->player_obj->omObj1->model[0]);
-    func_800F8C68_name_81(0);
-    func_800F8C68_name_81(1);
-    func_800F4300_name_81();
-    func_800DF1B0_name_81();
-    func_800E0CEC_name_81();
-    func_800E2870_name_81();
-    func_800F6390_name_81();
+    MBDPartnerMotionReset(0);
+    MBDPartnerMotionReset(1);
+    MBDSprSetInit();
+    MBDMgCallInit();
+    MBDCoinChangeInit();
+    MBDTelopInit();
+    MBDStatusInit();
 
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
         frontPartnerID = GwPlayer[i].stats.partners.frontID;
         backPartnerID = GwPlayer[i].stats.partners.backID;
         GwPlayer[i].stats.partners.frontID = PARTNER_KOOPA; //?
         GwPlayer[i].stats.partners.backID = PARTNER_KOOPA;  //?
-        func_800F5BB4_name_81(i);
-        func_800F5EB0_name_81(i);
+        MBDStatusPartnerFrontSet(i);
+        MBDStatusPartnerBackSet(i);
         GwPlayer[i].stats.partners.frontID = frontPartnerID;
         GwPlayer[i].stats.partners.backID = backPartnerID;
-        func_800F5BB4_name_81(i);
-        func_800F5EB0_name_81(i);
+        MBDStatusPartnerFrontSet(i);
+        MBDStatusPartnerBackSet(i);
     }
 
-    func_800DAB1C_name_81();
+    MBDDiceInit();
     HuWinInit();
-    func_800EB664_name_81();
+    MBDDlgWinFlagInit();
 
-    D_80105494_name_81 = -1;
+    mbdExitType = -1;
     D_800D1360.unk_20 = 0;
-    D_80105496_name_81 = 0;
-    func_800F4080_name_81();
-    D_80101A8C_name_81 = NULL;
-    D_80101A90_name_81 = 0;
-    D_80101A94_name_81 = 0;
-    D_80101A98_name_81 = 0;
+    mbdExitArg = 0;
+    MBDScissorFullSet();
+    mbdFocusProc = NULL;
+    mbdHatenaFunc = 0;
+    mbdTurnStartArg = 0;
+    mbdMgPickCnt = 0;
     for (i = 0; i < 2; i++) {
-        temp_v0_2 = omAddPrcObj(func_800FC198_name_81, 0, 0, 0x40);
+        temp_v0_2 = omAddPrcObj(sMBDPlayerVoiceProc, 0, 0, 0x40);
         temp_v0_3 = HuMemMemoryAlloc(temp_v0_2->heap, sizeof(UnkOvl81_1));
         temp_v0_2->user_data = temp_v0_3;
         temp_v0_3->unk_00 = i;
@@ -219,56 +228,63 @@ void func_800FC260_name_81(s32 arg0, s16 arg1) {
     }
 }
 
-void func_800FC4E4_name_81(void) {
-    func_800DBEB0_name_81();
-    func_800F64FC_name_81();
-    func_800E28B0_name_81();
-    func_800E0E38_name_81();
-    func_800DF210_name_81();
-    func_800F4314_name_81();
+// Shut down everything the board created.
+void MBDExit(void) {
+    MBDDiceKillAll();
+    MBDStatusKillAll();
+    MBDTelopClose();
+    MBDCoinChangeKillAll();
+    MBDMgCallClose();
+    MBDSprSetKillAll();
     HuWinAllKill();
-    func_800F4030_name_81();
-    func_800D7F0C_name_81();
-    func_800E9D9C_name_81();
-    func_800E9564_name_81();
+    MBDPlayerModelKillAll();
+    MBDWaitModelKill();
+    MBDMasuDataKill();
+    MBDMasuBmpClose();
     MBDBackKill();
     MBDBackClose();
-    func_800E4FF4_name_81();
-    func_800E90B4_name_81();
+    MBDBackStateInit();
+    MBDBoardSprKillAll();
 
-    if (D_80101A8C_name_81 != NULL) {
-        D_80101A8C_name_81();
+    if (mbdFocusProc != NULL) {
+        mbdFocusProc();
     }
 
-    func_800FD55C_name_81();
+    MBDHelpBarClose();
 }
 
 // file split? many setters here
-void func_800FC590_name_81(s32 arg0) {
-    D_80101A98_name_81 = arg0;
+void MBDMgPickCntSet(s32 arg0) {
+    mbdMgPickCnt = arg0;
 }
 
-void func_800FC59C_name_81(s32 arg0) {
-    D_80101A94_name_81 = arg0;
+// Set the turn start argument.
+void MBDTurnStartArgSet(s32 arg0) {
+    mbdTurnStartArg = arg0;
 }
 
-void func_800FC5A8_name_81(process_func arg0) {
-    D_80101A90_name_81 = arg0;
+// Set the function run on the ? space.
+void MBDHatenaSpaceFuncSet(process_func arg0) {
+    mbdHatenaFunc = arg0;
 }
 
-void func_800FC5B4_name_81(void (*arg0)(void)) {
-    D_80101A8C_name_81 = arg0;
+// Set the hook run when the mushroom effect ends.
+void MBDKinokoEffKillHookSet(void (*arg0)(void)) {
+    mbdFocusProc = arg0;
 }
 
-void func_800FC5C0_name_81(s32 arg0) {
+// Set the overlay flag.
+void MBDOvlFlagSet(s32 arg0) {
     D_800CC0B8_main = arg0;
 }
 
-s16 func_800FC5CC_name_81(void) {
+// Get the overlay flag.
+s16 MBDOvlFlagGet(void) {
     return D_800CC0B8_main;
 }
 
-void func_800FC5D8_name_81(void) {
+// Reset the saved board state for a new game.
+void MBDSaveInit(void) {
     GW_PLAYER *player;
     GW_SYSTEM *system = &GwSystem;
     GW_COMMON *common = &GwCommon;
@@ -278,10 +294,10 @@ void func_800FC5D8_name_81(void) {
     mbWalkNum = 0;
     D_800CE1D0_main = 0;
     D_800D124C_main = 0;
-    D_80101A50_name_81 = 0;
+    mbdTurnStartDoneF = 0;
     D_800C9938_main = 1.4f;
-    func_800DF154_name_81();
-    func_800DAAB0_name_81();
+    MBDMgCallHisInit();
+    MBDDiceValueClearAll();
     D_800A12C8_main = -1;
     D_800C9930_main = -1;
     D_800CE206 = 0;
@@ -387,48 +403,55 @@ void func_800FC5D8_name_81(void) {
     }
 }
 
-void func_800FC888_name_81(s32 arg0) {
-    D_8010549E_name_81 = arg0;
+// 1 follow the current player, 2 a fixed position, 4 a given vector, 3 stay put.
+void MBDCameraFocusModeSet(s32 arg0) {
+    mbdExitWork = arg0;
 }
 
-s16 func_800FC894_name_81(void) {
-    return D_8010549E_name_81;
+// Get what the camera follows.
+s16 MBDCameraFocusModeGet(void) {
+    return mbdExitWork;
 }
 
-void func_800FC8A0_name_81(Vec *arg0) {
-    D_801054A0_name_81 = *arg0;
+// Point the camera at a fixed position.
+void MBDCameraFocusStaticPosSet(Vec *arg0) {
+    mbdFocusPosCopy = *arg0;
 }
 
-void func_800FC8C4_name_81(Vec *arg0) {
-    D_801054AC_name_81 = arg0;
+// Make the camera follow a position.
+void MBDCameraFocusVecSet(Vec *arg0) {
+    mbdFocusPos = arg0;
 }
 
-Vec *func_800FC8D0_name_81(void) {
-    return D_801054AC_name_81;
+// Get the camera focus position.
+Vec *MBDFocusPlayerGet(void) {
+    return mbdFocusPos;
 }
 
-void func_800FC8DC_name_81(UnkE3CD0 *arg0) {
-    D_801054B0_name_81 = arg0;
+// Set the object the camera follows.
+void MBDFocusObjSet(UnkE3CD0 *arg0) {
+    mbdFocusObj = arg0;
 }
 
-void func_800FC8E8_name_81(void) {
+// Keep the camera on its target.
+void MBDCameraFocusProc(void) {
     Vec2f sp10;
     Vec sp18;
 
     while (1) {
-        switch (D_8010549E_name_81) {
+        switch (mbdExitWork) {
             case 1:
                 MBDCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);
                 break;
             case 2:
-                MBDCameraPos3DSet(&D_801054A0_name_81);
+                MBDCameraPos3DSet(&mbdFocusPosCopy);
                 break;
             case 4:
-                MBDCameraPos3DSet(D_801054AC_name_81);
+                MBDCameraPos3DSet(mbdFocusPos);
                 break;
             case 5:
-                HuVecCopy3F(&sp18, &D_801054B0_name_81->unk_0C);
-                sp18.y += D_801054B0_name_81->unk_30;
+                HuVecCopy3F(&sp18, &mbdFocusObj->unk_0C);
+                sp18.y += mbdFocusObj->unk_30;
                 MBDCameraPos3DSet(&sp18);
                 break;
             case 3:
@@ -440,7 +463,8 @@ void func_800FC8E8_name_81(void) {
     }
 }
 
-void func_800FC9FC_name_81(void) {
+// Pass the turn and count rounds.
+void MBDNextPlayerTurn(void) {
     GW_SYSTEM *system = &GwSystem;
 
     system->current_player_index++;
@@ -456,7 +480,8 @@ void func_800FC9FC_name_81(void) {
     }
 }
 
-void func_800FCAB4_name_81(void) {
+// Wait for an exit request, then leave the board.
+void sMBDOvlExitProc(void) {
     do {
         HuPrcVSleep();
     } while (WipeStatGet() != 0);
@@ -464,7 +489,7 @@ void func_800FCAB4_name_81(void) {
     while (1) {
         HuPrcVSleep();
         if (D_800D530C_main == 0) {
-            if (D_80105494_name_81 < 0) {
+            if (mbdExitType < 0) {
                 continue;
             }
         }
@@ -473,7 +498,7 @@ void func_800FCAB4_name_81(void) {
             HuPrcVSleep();
         }
 
-        if (D_80105496_name_81 != 0) {
+        if (mbdExitArg != 0) {
             HuAudSeqFadeOut(0x5A);
             D_800C9930_main = D_800C9930_main;
             if (D_800C9930_main != -1) {
@@ -489,23 +514,23 @@ void func_800FCAB4_name_81(void) {
 
         WipeCreateOut((s32)D_800D1360.unk_20, 0x10);
         HuPrcSleep(0x11);
-        func_800FC4E4_name_81();
-        if (D_80105494_name_81 & 0x20) {
+        MBDExit();
+        if (mbdExitType & 0x20) {
             D_800D6A48_main = 1;
             if (GwSystem.current_board_index == 5) {
                 _CheckFlag(9);
             }
-            func_800FBF00_name_81(0x62, 0, 0x4190);
-            func_800FC108_name_81();
+            MBDOvlCall(0x62, 0, 0x4190);
+            MBDOvlCallClose();
         }
-        if (D_80105494_name_81 & 1) {
-            func_800FC9FC_name_81();
+        if (mbdExitType & 1) {
+            MBDNextPlayerTurn();
         }
-        if (D_80105494_name_81 & 2) {
-            func_800FBF00_name_81(0x70, 0, 0x192);
+        if (mbdExitType & 2) {
+            MBDOvlCall(0x70, 0, 0x192);
         }
-        if (D_80105494_name_81 & 8) {
-            func_800FBF00_name_81(D_80105498_name_81, D_8010549C_name_81, 0x192);
+        if (mbdExitType & 8) {
+            MBDOvlCall(mbdExitOvl, mbdExitEvent, 0x192);
         }
         omOvlReturnEx(1);
         omOvlKill();
@@ -513,7 +538,8 @@ void func_800FCAB4_name_81(void) {
     }
 }
 
-void func_800FCC84_name_81(s16 arg0) {
+// Play the sound for passing a space.
+void MBDMasuPassSoundPlay(s16 arg0) {
     arg0 -= 2;
 
     switch (arg0) {
@@ -536,7 +562,8 @@ void func_800FCC84_name_81(s16 arg0) {
     }
 }
 
-void func_800FCCCC_name_81(s16 arg0) {
+// Play the sound for landing on a space.
+void MBDMasuStopSoundPlay(s16 arg0) {
     arg0 -= 2;
 
     switch (arg0) {
@@ -568,7 +595,8 @@ void func_800FCCCC_name_81(s16 arg0) {
     }
 }
 
-void func_800FCD44_name_81(s32 playerNo, Vec *out) {
+// Get the sideways offset on the current path.
+void MBDPlayerSideOfsGet(s32 playerNo, Vec *out) {
     Vec cur;
     Vec next;
     Vec prev;
@@ -577,9 +605,9 @@ void func_800FCD44_name_81(s32 playerNo, Vec *out) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
     f32 length;
 
-    func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->clink, player->cidx), &cur);
-    func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &next);
-    func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->blink, player->bidx), &prev);
+    MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->clink, player->cidx), &cur);
+    MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &next);
+    MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->blink, player->bidx), &prev);
     MBDVecDirGet(&cur, &next, &dir);
     length = HuVecGetLength3F(&dir);
     MBDVecDirGet(&cur, &prev, &back);
@@ -600,7 +628,8 @@ void func_800FCD44_name_81(s32 playerNo, Vec *out) {
     HuVecCopy3F(out, &dir);
 }
 
-void func_800FCF50_name_81(s32 playerNo, s32 time) {
+// Move a waiting player aside.
+void MBDPlayerMakeWay(s32 playerNo, s32 time) {
     Vec offset;
     Vec front;
     Vec back;
@@ -613,7 +642,7 @@ void func_800FCF50_name_81(s32 playerNo, s32 time) {
 
     if (system->current_player_index == playerNo) {
         HuVecCopy3F(&player->player_obj->coords, &space->coords);
-        func_800ED214_name_81(playerNo);
+        MBDPartnerPosSet(playerNo);
         return;
     }
     current = MBDGetPlayerStruct(system->current_player_index);
@@ -622,45 +651,46 @@ void func_800FCF50_name_81(s32 playerNo, s32 time) {
     } else {
         shared = 0;
     }
-    HuVecCopy3F(&D_801054B8_name_81[playerNo], &space->coords);
+    HuVecCopy3F(&mbdMakeWayPos[playerNo], &space->coords);
     if (shared == 1) {
-        func_800FCD44_name_81(playerNo, &offset);
-        HuVecAdd(&D_801054B8_name_81[playerNo], &D_801054B8_name_81[playerNo], &offset);
+        MBDPlayerSideOfsGet(playerNo, &offset);
+        HuVecAdd(&mbdMakeWayPos[playerNo], &mbdMakeWayPos[playerNo], &offset);
     }
     if (time < 2) {
-        HuVecCopy3F(&player->player_obj->coords, &D_801054B8_name_81[playerNo]);
+        HuVecCopy3F(&player->player_obj->coords, &mbdMakeWayPos[playerNo]);
     } else {
-        func_800EBF2C_name_81(&player->player_obj->coords, &D_801054B8_name_81[playerNo], &player->player_obj->coords, time);
+        MBDPlayerPosMoveCreate(&player->player_obj->coords, &mbdMakeWayPos[playerNo], &player->player_obj->coords, time);
     }
-    func_800ECF1C_name_81(playerNo, &front, &back);
+    MBDPartnerOfsGet(playerNo, &front, &back);
     if (player->stats.partners.frontID != -1) {
         partner = MBDGetPlayerPartnerRef(playerNo, 0);
-        HuVecCopyXYZ(&D_801054D0_name_81[playerNo][0], D_801054B8_name_81[playerNo].x + front.x,
-                     D_801054B8_name_81[playerNo].y + front.y, D_801054B8_name_81[playerNo].z + front.z);
+        HuVecCopyXYZ(&mbdMakeWayPath[playerNo][0], mbdMakeWayPos[playerNo].x + front.x,
+                     mbdMakeWayPos[playerNo].y + front.y, mbdMakeWayPos[playerNo].z + front.z);
         if (time < 2) {
-            HuVecCopy3F(&partner->coords, &D_801054D0_name_81[playerNo][0]);
+            HuVecCopy3F(&partner->coords, &mbdMakeWayPath[playerNo][0]);
         } else {
-            func_800EBF2C_name_81(&partner->coords, &D_801054D0_name_81[playerNo][0], &partner->coords, time);
+            MBDPlayerPosMoveCreate(&partner->coords, &mbdMakeWayPath[playerNo][0], &partner->coords, time);
         }
     }
     if (player->stats.partners.backID != -1) {
         partner = MBDGetPlayerPartnerRef(playerNo, 1);
-        HuVecCopyXYZ(&D_801054D0_name_81[playerNo][1], D_801054B8_name_81[playerNo].x + back.x,
-                     D_801054B8_name_81[playerNo].y + back.y, D_801054B8_name_81[playerNo].z + back.z);
+        HuVecCopyXYZ(&mbdMakeWayPath[playerNo][1], mbdMakeWayPos[playerNo].x + back.x,
+                     mbdMakeWayPos[playerNo].y + back.y, mbdMakeWayPos[playerNo].z + back.z);
         if (time < 2) {
-            HuVecCopy3F(&partner->coords, &D_801054D0_name_81[playerNo][1]);
+            HuVecCopy3F(&partner->coords, &mbdMakeWayPath[playerNo][1]);
         } else {
-            func_800EBF2C_name_81(&partner->coords, &D_801054D0_name_81[playerNo][1], &partner->coords, time);
+            MBDPlayerPosMoveCreate(&partner->coords, &mbdMakeWayPath[playerNo][1], &partner->coords, time);
         }
     }
 }
 
 SpaceData *MBDMasuGet(s16 spaceIdx);
 f32 MBDVecAngleGet(Vec *arg0);
-extern f32 D_80101AA4_name_81[][2];
-extern f32 D_80101ACC_name_81[][2];
+extern f32 mbdPlayerShareAngleTbl1[][2];
+extern f32 mbdPlayerShareAngleTbl2[][2];
 
-s32 func_800FD298_name_81(s32 arg0) {
+// if player should jump to next space
+s32 MBDPlayerShareOfsGet(s32 arg0) {
     Vec sp10;
     GW_PLAYER *curPlayer;
     GW_PLAYER *player;
@@ -692,12 +722,12 @@ s32 func_800FD298_name_81(s32 arg0) {
     space = MBDMasuGet(MBDMasuLinkMasuIdGet(curPlayer->clink, curPlayer->cidx));
     HuVecSubtract(&sp10, &MBDMasuGet(MBDMasuLinkMasuIdGet(curPlayer->nlink, curPlayer->nidx))->coords, &space->coords);
     var_f4 = MBDVecAngleGet(&sp10);
-    if ((var_s4 == 0) || (!(D_80101AA4_name_81[var_s4][0] < var_f4)) || (!(var_f4 <= D_80101AA4_name_81[var_s4][1]))) {
+    if ((var_s4 == 0) || (!(mbdPlayerShareAngleTbl1[var_s4][0] < var_f4)) || (!(var_f4 <= mbdPlayerShareAngleTbl1[var_s4][1]))) {
         if (var_s2 != 0) {
-            if (D_80101ACC_name_81[var_s2][0] < 0.0f) {
+            if (mbdPlayerShareAngleTbl2[var_s2][0] < 0.0f) {
                 var_f4 -= 360.0f;
             }
-            if (!(D_80101ACC_name_81[var_s2][0] < var_f4) || (!(var_f4 <= D_80101ACC_name_81[var_s2][1]))) {
+            if (!(mbdPlayerShareAngleTbl2[var_s2][0] < var_f4) || (!(var_f4 <= mbdPlayerShareAngleTbl2[var_s2][1]))) {
                 return 0;
             } else {
                 return 1;
@@ -710,53 +740,58 @@ s32 func_800FD298_name_81(s32 arg0) {
     }
 }
 
-u8 func_800FD498_name_81(void) {
+// Get a value that grows every five turns.
+u8 MBDTurnPhaseValueGet(void) {
     s32 var_a0 = (GwSystem.current_turn - 1) / 5;
 
     if (var_a0 > 3) {
         var_a0 = 3;
     }
-    return D_80101AF4_name_81[var_a0];
+    return mbdTurnPhaseValueTbl[var_a0];
 }
 
-void func_800FD4DC_name_81(void) {
-    if (D_80101AF8_name_81 == 0) {
-        D_80101AF8_name_81 = func_800E1824_name_81(2, 0xAE, 1);
+// Show the button help.
+void MBDHelpBarOpen(void) {
+    if (mbdHelpBarWin1 == 0) {
+        mbdHelpBarWin1 = MBDHelpWinPosCreate(2, 0xAE, 1);
     }
-    if (D_80101B00_name_81 == 0) {
-        D_80101B00_name_81 = func_800E1824_name_81(3, 0xCA, 1);
+    if (mbdHelpBarWin3 == 0) {
+        mbdHelpBarWin3 = MBDHelpWinPosCreate(3, 0xCA, 1);
     }
-    if (D_80101B04_name_81 == 0) {
-        D_80101B04_name_81 = func_800E1824_name_81(0xD, 0xBC, 1);
-    }
-}
-
-void func_800FD55C_name_81(void) {
-    if (D_80101AF8_name_81 != 0) {
-        func_800E1854_name_81(D_80101AF8_name_81);
-        D_80101AF8_name_81 = 0;
-    }
-    if (D_80101AFC_name_81 != 0) {
-        func_800E1854_name_81(D_80101AFC_name_81);
-        D_80101AFC_name_81 = 0;
-    }
-    if (D_80101B00_name_81 != 0) {
-        func_800E1854_name_81(D_80101B00_name_81);
-        D_80101B00_name_81 = 0;
-    }
-    if (D_80101B04_name_81 != 0) {
-        func_800E1854_name_81(D_80101B04_name_81);
-        D_80101B04_name_81 = 0;
+    if (mbdHelpBarWin4 == 0) {
+        mbdHelpBarWin4 = MBDHelpWinPosCreate(0xD, 0xBC, 1);
     }
 }
 
-void func_800FD5F0_name_81(void) {
+// Remove the button help.
+void MBDHelpBarClose(void) {
+    if (mbdHelpBarWin1 != 0) {
+        MBDHelpWinKill(mbdHelpBarWin1);
+        mbdHelpBarWin1 = 0;
+    }
+    if (mbdHelpBarWin2 != 0) {
+        MBDHelpWinKill(mbdHelpBarWin2);
+        mbdHelpBarWin2 = 0;
+    }
+    if (mbdHelpBarWin3 != 0) {
+        MBDHelpWinKill(mbdHelpBarWin3);
+        mbdHelpBarWin3 = 0;
+    }
+    if (mbdHelpBarWin4 != 0) {
+        MBDHelpWinKill(mbdHelpBarWin4);
+        mbdHelpBarWin4 = 0;
+    }
+}
+
+// Switch the game mode for a warp.
+void MBDGameModeWarpSet(void) {
     mbGameMode = 7;
     D_800D1360.unk_20 = 8;
-    func_800FD55C_name_81();
+    MBDHelpBarClose();
 }
 
-void func_800FD620_name_81(void) {
+// Run the current player's turn.
+void MBDCurPlayerTurnProc(void) {
     Process *temp_s1;
     GW_PLAYER *temp_s0;
 
@@ -764,13 +799,13 @@ void func_800FD620_name_81(void) {
     temp_s1 = HuPrcCurrentGet();
     mbItemBtnF = 0;
     Hu3DMotionClear(temp_s0->player_obj->omObj1->model[0]);
-    func_800F8C68_name_81(GwSystem.current_player_index);
+    MBDPartnerMotionReset(GwSystem.current_player_index);
     D_800A12D4_main = 0;
-    HuPrcChildLink(temp_s1, func_800E0888_name_81());
+    HuPrcChildLink(temp_s1, MBDMgCallCreate());
     HuPrcChildWait();
     mbGameMode = 10;
-    D_80105494_name_81 = 2;
-    D_80105496_name_81 = 1;
+    mbdExitType = 2;
+    mbdExitArg = 1;
     D_800D1360.unk_20 = 10;
     GwPlayer[0].group = 0;
     GwPlayer[1].group = 1;
@@ -781,11 +816,11 @@ void func_800FD620_name_81(void) {
 extern s32 D_800A12CC_main;
 extern s32 D_800A12D8_main;
 extern s16 D_800D1380_main;
-extern s32 D_80105490_name_81;
+extern s32 mbdEventResult;
 
-extern process_func D_80101A90_name_81;
-extern u8 D_80101A9C_name_81[];
-extern u8 D_80101AA0_name_81[4];
+extern process_func mbdHatenaFunc;
+extern u8 mbdMgPickTbl[];
+extern u8 mbdMgPickRateTbl[4];
 void Duel_PowerUpPartners(s32);
 Process *MBDCameraZoomMotStart(f32);
 void MBDCameraZoomSet(f32);
@@ -793,76 +828,76 @@ Object *MBDGetPlayerPartnerRef(s32, s32);
 GW_PLAYER *MBDGetPlayerStruct(s32);
 s32 SLSaveDuel(s32);
 void SLAssignSparePads(void);
-Object *func_800D8010_name_81(u8, s32 *);
+Object *MBDModelCreate(u8, s32 *);
 void MBDModelTempAllocFree(Object *);
 void MBDModelKill(Object *);
 void MBDMotionSet(Object *, s16, u16);
 void MBDMotionShiftSet(Object *, s16, s16, s16, u16);
-void func_800D9F90_name_81(s32);
-void func_800DADA0_name_81(s32);
-s32 func_800DB3E0_name_81(s32);
-void func_800DB4DC_name_81(s32);
-void func_800DB624_name_81(s32, s8);
-s32 func_800DC0B4_name_81(s32);
-Process *func_800DC324_name_81(s32);
-void func_800E14B0_name_81(s32, s32);
-void func_800E14D8_name_81(s32, s32);
-Process *func_800E39AC_name_81(s32);
-Process *func_800E4A74_name_81(s32);
-void func_800EA388_name_81(s16);
-s32 func_800EA4D4_name_81(s16, s16);
-void func_800EA698_name_81(s16);
-s16 func_800EA6A4_name_81(void); // s32 in D1190.c
-void func_800EA788_name_81(s16, s32);
-void func_800EA7D4_name_81(void);
-s32 func_800EA848_name_81(s16);
-s32 func_800EA940_name_81(s32);
-void func_800EA97C_name_81(void);
-void func_800EAD08_name_81(s32);
-void func_800EADBC_name_81(s32, char *, u32, u32, u32, u32);
-void func_800EAF70_name_81(s32);
-void func_800EAF94_name_81(void);
-void func_800EAFC4_name_81(s32);
-void func_800EB140_name_81(s16, s32);
-void func_800EB164_name_81(s16, s32);
-void func_800EB7BC_name_81(Vec *);
-void func_800EB7D8_name_81(s16);
-Process *func_800EBC60_name_81(Vec *, Vec *, Vec *, s32);
-Process *func_800EC1E4_name_81(Vec *, Vec *, Vec *, f32);
-void func_800ECC34_name_81(s16, f32);
-void func_800ECE38_name_81(s32);
-s32 func_800EDD50_name_81(Vec *);
-void func_800EDDBC_name_81(void);
-Process *func_800EDEC4_name_81(Object *, f32, f32);
-void func_800EDF48_name_81(void);
-void func_800EDF78_name_81(void);
-void func_800EE0F4_name_81(s32);
-void func_800EE468_name_81(s32);
-void func_800EE74C_name_81(s32);
-s32 func_800EEC40_name_81(Vec *);
-void func_800EF7C8_name_81(Object *, f32, f32);
-void func_800EFABC_name_81(void *);
-s32 func_800EFE20_name_81(f32);
-s32 func_800F37B8_name_81(s16);
-void func_800F3880_name_81(s32, s16, s32);
-void func_800F38DC_name_81(s32, s32, s32);
-void func_800F397C_name_81(s32, s16, s16, s16, u16);
-void func_800F3A04_name_81(s32, s16, s16, s16, u16);
-void func_800F3AF4_name_81(s32, f32);
-Process *func_800F41DC_name_81(void);
-Process *func_800F429C_name_81(void);
-s32 func_800F42C8_name_81(void);
-void func_800F7378_name_81(s32, s32);
-void func_800F74E4_name_81(s32);
-void func_800F8C68_name_81(s32);
-void func_800F924C_name_81(s32);
-void func_800FAD04_name_81(s32);
-void func_800FADB4_name_81(void);
-void func_800FAE18_name_81(Object *, s16, s16);
-void func_800FCF50_name_81(s32, s32);
-void func_800FFAE0_name_81(s16, s16);
-void *func_800FFC2C_name_81(s16, s16, s32);
-void func_800FFCCC_name_81(void *);
+void MBDDiceRollSfxPlay(s32);
+void MBDDiceNumberDraw(s32);
+s32 MBDDiceNumberKill(s32);
+void MBDDiceNumberDecrement(s32);
+void MBDDiceTypeNextSet(s32, s8);
+s32 MBDDiceRollValueGet(s32);
+Process *MBDKakusiStarCreate(s32);
+void MBDCoinChangeStatusCreate(s32, s32);
+void MBDCoinChangeCreate(s32, s32);
+Process *MBDTelopCreate(s32);
+Process *MBDSideBannerCreate(s32);
+void MBDMasuPopCreate(s16);
+s32 MBDMasuEventCall(s16, s16);
+void MBDMasuCurSet(s16);
+s16 MBDMasuCurGet(void); // s32 in D1190.c
+void MBDMasuItemAdd(s16, s32);
+void MBDMasuItemTypeApply(void);
+s32 MBDMasuItemOwnerGet(s16);
+s32 MBDMasuItemCountGet(s32);
+void MBDMasuTypeListInit(void);
+void MBDWinOpen(s32);
+void MBDWinInsertOpen(s32, char *, u32, u32, u32, u32);
+void MBDDlgWinTextWaitCur(s32);
+void MBDDlgWinCloseCur(void);
+void MBDDlgWinExecCenter(s32);
+void MBDDlgWinExec(s16, s32);
+void MBDDlgWinExecQuiet(s16, s32);
+void MBDVecForwardSet(Vec *);
+void MBDPlayerForwardSet(s16);
+Process *MBDVecTurnCreate(Vec *, Vec *, Vec *, s32);
+Process *MBDPosMoveCreate(Vec *, Vec *, Vec *, f32);
+void MBDPlayerWalkExec(s16, f32);
+void MBDPlayerRotReset(s32);
+s32 MBDWarpPipeCreate(Vec *);
+void MBDWarpPipeKill(void);
+Process *MBDObjBobCreate(Object *, f32, f32);
+void MBDWarpPipeBobStart(void);
+void MBDWarpPipeBobStop(void);
+void MBDWarpPipeLowerQuiet(s32);
+void MBDWarpPipeRaiseExec(s32);
+void MBDWarpPipeLightAnim(s32);
+s32 MBDWarpPipeAppear(Vec *);
+void MBDObjJumpStart(Object *, f32, f32);
+void MBDModelMotionWait(void *);
+s32 MBDRand(f32);
+s32 MBDPlayerComCheck(s16);
+void MBDPlayerMotionSetCur(s32, s16, s32);
+void MBDPlayerMotionSet(s32, s32, s32);
+void MBDPlayerMotionShiftCur(s32, s16, s16, s16, u16);
+void MBDPlayerMotionShiftAll(s32, s16, s16, s16, u16);
+void MBDPlayerMotionSpeedSet(s32, f32);
+Process *MBDBannerShowStart(void);
+Process *MBDBannerHideStart(void);
+s32 MBDBannerShownCheck(void);
+void MBDCoinTakeCreate(s32, s32);
+void MBDStatusFlipOut(s32);
+void MBDPartnerMotionReset(s32);
+void MBDPartnerAttackExec(s32);
+void MBDPartnerMotionLoad(s32);
+void MBDStatusItemDispSetAll(void);
+void MBDPartnerMotionPlay(Object *, s16, s16);
+void MBDPlayerMakeWay(s32, s32);
+void MBDPlayerVibrate(s16, s16);
+void *MBDPlayerVibrateObjCreate(s16, s16, s32);
+void MBDPlayerVibrateObjKill(void *);
 
 // Object as this overlay allocates it: one more field than the shared struct
 typedef struct NameWalkObject {
@@ -873,7 +908,7 @@ typedef struct NameWalkObject {
 #define OPPONENT ((s8)(system->current_player_index ^ 1))
 
 // Duel board main loop: a duplicate of 10C230.c's in ovl_80_shared_board, cut down to two players
-void func_800FD6F4_name_81(void) {
+void MBDCurPlayerTurnCreate(void) {
     Vec forward;
     GW_SYSTEM *system = &GwSystem;
     Process *proc;
@@ -935,13 +970,13 @@ void func_800FD6F4_name_81(void) {
             }
             GWBoardFlagClear(1);
             D_800A12D4_main = 0;
-            D_80105490_name_81 = func_800EA4D4_name_81(-2, 7);
+            mbdEventResult = MBDMasuEventCall(-2, 7);
         }
 
         D_800A12D4_main = 1;
         for (i = 0; i < 2; i++) {
             MBDGetPlayerStruct(i);
-            func_800FCF50_name_81(i, 1);
+            MBDPlayerMakeWay(i, 1);
         }
         player = MBDGetPlayerStruct(system->current_player_index);
         SLAssignSparePads();
@@ -960,21 +995,21 @@ void func_800FD6F4_name_81(void) {
 
         switch (mbGameMode) {
         turnStart:
-            func_800EA4D4_name_81(-4, 7);
+            MBDMasuEventCall(-4, 7);
             Hu3DMotionClear(MBDGetPlayerStruct(0)->player_obj->omObj1->model[0]);
             Hu3DMotionClear(MBDGetPlayerStruct(1)->player_obj->omObj1->model[0]);
-            func_800F8C68_name_81(0);
-            func_800F8C68_name_81(1);
-            func_800F38DC_name_81(-1, -1, 2);
-            func_800FC888_name_81(1);
+            MBDPartnerMotionReset(0);
+            MBDPartnerMotionReset(1);
+            MBDPlayerMotionSet(-1, -1, 2);
+            MBDCameraFocusModeSet(1);
             if (D_800A12CC_main == 0) {
                 D_800C9938_main = 1.4f;
                 MBDCameraZoomSet(1.4f);
-                HuPrcChildLink(proc, func_800F429C_name_81());
-            } else if (func_800F42C8_name_81() == 0) {
+                HuPrcChildLink(proc, MBDBannerHideStart());
+            } else if (MBDBannerShownCheck() == 0) {
                 D_800C9938_main = 1.4f;
                 MBDCameraZoomSet(1.4f);
-                HuPrcChildLink(proc, func_800F429C_name_81());
+                HuPrcChildLink(proc, MBDBannerHideStart());
             } else {
                 D_800C9938_main = 1.4f;
                 HuPrcChildLink(proc, MBDCameraZoomMotStart(1.4f));
@@ -982,17 +1017,17 @@ void func_800FD6F4_name_81(void) {
             HuPrcChildWait();
             default:
                 HuPrcSleep(4);
-                func_800FFAE0_name_81(-1, 3);
-                HuPrcChildLink(proc, func_800E39AC_name_81(system->current_player_index));
+                MBDPlayerVibrate(-1, 3);
+                HuPrcChildLink(proc, MBDTelopCreate(system->current_player_index));
                 HuPrcChildWait();
-                func_800EA4D4_name_81(-5, 7);
+                MBDMasuEventCall(-5, 7);
             case 7:
             diceRoll: {
-                func_800FD4DC_name_81();
+                MBDHelpBarOpen();
                 D_800C9938_main = 1.7f;
                 HuPrcChildLink(proc, MBDCameraZoomMotStart(1.7f));
                 if (D_800D124C_main == 0) {
-                    dice = func_800DC324_name_81(system->current_player_index);
+                    dice = MBDKakusiStarCreate(system->current_player_index);
                 }
                 HuPrcChildWait();
                 HuPrcSleep(1);
@@ -1001,34 +1036,34 @@ void func_800FD6F4_name_81(void) {
                 D_800D51F8_main = 1;
                 if (D_800D124C_main != 0) {
                     GWBoardFlagClear(0x11);
-                    func_800D9F90_name_81(system->current_player_index);
+                    MBDDiceRollSfxPlay(system->current_player_index);
                 }
                 HuPrcChildLink(proc, dice);
                 HuPrcChildWait();
-                func_800FD55C_name_81();
+                MBDHelpBarClose();
                 mbCameraBtnF = 0;
                 D_800D51F8_main = 0;
-                mbWalkNum = func_800DC0B4_name_81(system->current_player_index);
-                func_800ECE38_name_81(system->current_player_index);
+                mbWalkNum = MBDDiceRollValueGet(system->current_player_index);
+                MBDPlayerRotReset(system->current_player_index);
                 if (!(player->rev & 2)) {
-                    func_800F3A04_name_81(-1, 0, 0, 5, 2);
+                    MBDPlayerMotionShiftAll(-1, 0, 0, 5, 2);
                 } else {
-                    func_800F3A04_name_81(-1, 0, 0, 5, 6);
+                    MBDPlayerMotionShiftAll(-1, 0, 0, 5, 6);
                 }
 
                 while (mbWalkNum != 0) {
                     s16 link;
                     s16 idx;
 
-                    func_800EA4D4_name_81(masu, 8);
-                    if (D_80101A94_name_81 != 0) {
+                    MBDMasuEventCall(masu, 8);
+                    if (mbdTurnStartArg != 0) {
                         enemy = MBDGetPlayerStruct(OPPONENT);
-                        result = ((s32(*)(void))D_80101A94_name_81)();
+                        result = ((s32(*)(void))mbdTurnStartArg)();
                         if (result != -1) {
-                            func_800F38DC_name_81(-1, -1, 2);
-                            func_800DB3E0_name_81(player->turn);
+                            MBDPlayerMotionSet(-1, -1, 2);
+                            MBDDiceNumberKill(player->turn);
                             D_800A12D8_main = 1;
-                            func_800F924C_name_81(result);
+                            MBDPartnerAttackExec(result);
                             D_800A12D8_main = 0;
                             if (mbTurnOnF != 0) {
                                 enemy->star = player->star = 5;
@@ -1038,13 +1073,13 @@ void func_800FD6F4_name_81(void) {
                                 HuPrcChildWait();
                                 goto duelEnd;
                             }
-                            func_800DADA0_name_81(player->turn);
+                            MBDDiceNumberDraw(player->turn);
                             HuPrcChildLink(proc, MBDCameraZoomMotStart(1.7f));
                             HuPrcChildWait();
                             if (!(player->rev & 2)) {
-                                func_800F3A04_name_81(-1, 0, 0, 5, 2);
+                                MBDPlayerMotionShiftAll(-1, 0, 0, 5, 2);
                             } else {
-                                func_800F3A04_name_81(-1, 0, 0, 5, 6);
+                                MBDPlayerMotionShiftAll(-1, 0, 0, 5, 6);
                             }
                         }
                     }
@@ -1053,44 +1088,44 @@ void func_800FD6F4_name_81(void) {
                     idx = player->cidx;
                     player->clink = player->nlink;
                     player->cidx = player->nidx;
-                    func_800FCF50_name_81(OPPONENT, system->walk_speed * 7 + 8);
+                    MBDPlayerMakeWay(OPPONENT, system->walk_speed * 7 + 8);
                     player->clink = link;
                     player->cidx = idx;
 
                     space = MBDMasuGet(MBDMasuLinkMasuIdGet(player->nlink, player->nidx));
                     if (((NameWalkObject *)player->player_obj)->unk48 != 0) {
                         if (!(player->rev & 2)) {
-                            func_800F3A04_name_81(-1, 0, 0, 5, 2);
+                            MBDPlayerMotionShiftAll(-1, 0, 0, 5, 2);
                         } else {
-                            func_800F3A04_name_81(-1, 0, 0, 5, 6);
+                            MBDPlayerMotionShiftAll(-1, 0, 0, 5, 6);
                         }
                     }
                     if (system->current_board_index == 4 && space->unk_02 == 2) {
                         s32 se = HuAudFXPlay(0x1EC);
 
-                        func_800F38DC_name_81(-1, -1, 2);
-                        func_800F3AF4_name_81(-1, 1.0f);
-                        effect = func_800FFC2C_name_81(-1, 1, 5);
-                        func_800ECC34_name_81(system->current_player_index, 0.73f);
-                        func_800FFCCC_name_81(effect);
+                        MBDPlayerMotionSet(-1, -1, 2);
+                        MBDPlayerMotionSpeedSet(-1, 1.0f);
+                        effect = MBDPlayerVibrateObjCreate(-1, 1, 5);
+                        MBDPlayerWalkExec(system->current_player_index, 0.73f);
+                        MBDPlayerVibrateObjKill(effect);
                         HuAudFXStop(se);
                         HuPrcSleep(10);
                     } else {
                         switch (system->walk_speed) {
                             case 0:
-                                func_800F3AF4_name_81(-1, 1.5f);
-                                func_800ECC34_name_81(system->current_player_index, 5.0f);
+                                MBDPlayerMotionSpeedSet(-1, 1.5f);
+                                MBDPlayerWalkExec(system->current_player_index, 5.0f);
                                 break;
                             case 1:
-                                func_800F3AF4_name_81(-1, 1.0f);
-                                func_800ECC34_name_81(system->current_player_index, 4.0f);
+                                MBDPlayerMotionSpeedSet(-1, 1.0f);
+                                MBDPlayerWalkExec(system->current_player_index, 4.0f);
                                 break;
                             case 2:
-                                func_800F3AF4_name_81(-1, 0.75f);
-                                func_800ECC34_name_81(system->current_player_index, 3.0f);
+                                MBDPlayerMotionSpeedSet(-1, 0.75f);
+                                MBDPlayerWalkExec(system->current_player_index, 3.0f);
                                 break;
                         }
-                        func_800F3AF4_name_81(-1, 1.0f);
+                        MBDPlayerMotionSpeedSet(-1, 1.0f);
                     }
 
                     player->blink = player->clink;
@@ -1104,7 +1139,7 @@ void func_800FD6F4_name_81(void) {
                     }
                     masu = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
                     space = MBDMasuGet(masu);
-                    func_800EA698_name_81(masu);
+                    MBDMasuCurSet(masu);
                     switch (space->space_type) {
                         case 2:
                         case 3:
@@ -1120,54 +1155,54 @@ void func_800FD6F4_name_81(void) {
                         case 16:
                         case 17:
                         case 18:
-                            func_800DB4DC_name_81(system->current_player_index);
+                            MBDDiceNumberDecrement(system->current_player_index);
                             mbWalkNum--;
-                            func_800EA388_name_81(masu);
+                            MBDMasuPopCreate(masu);
                             break;
                     }
                     if (mbWalkNum != 0) {
-                        func_800FCC84_name_81(space->space_type);
+                        MBDMasuPassSoundPlay(space->space_type);
                     } else {
-                        func_800FCCCC_name_81(space->space_type);
+                        MBDMasuStopSoundPlay(space->space_type);
                     }
-                    D_80105490_name_81 = func_800EA4D4_name_81(masu, 1);
-                    if (D_80105494_name_81 < 0) {
+                    mbdEventResult = MBDMasuEventCall(masu, 1);
+                    if (mbdExitType < 0) {
                         continue;
                     }
                     mbGameMode = 2;
                     HuPrcSleep(-1);
                     case 2:
-                        if (D_80105490_name_81 & 1) {
-                            masu = func_800EA6A4_name_81();
-                            D_80105490_name_81 = func_800EA4D4_name_81(masu, 2);
-                            if (D_80105494_name_81 >= 0) {
+                        if (mbdEventResult & 1) {
+                            masu = MBDMasuCurGet();
+                            mbdEventResult = MBDMasuEventCall(masu, 2);
+                            if (mbdExitType >= 0) {
                                 mbGameMode = 3;
                                 HuPrcSleep(-1);
                             }
                         }
                     case 3:
                     walkStop:
-                        if (D_80105490_name_81 & 2) {
+                        if (mbdEventResult & 2) {
                             mbWalkNum = 0;
                             continue;
                         }
-                        func_800DADA0_name_81(system->current_player_index);
+                        MBDDiceNumberDraw(system->current_player_index);
                         HuPrcSleep(10);
                 }
 
-                if (D_80101A50_name_81 == -1) {
-                    D_80101A50_name_81 = 0;
+                if (mbdTurnStartDoneF == -1) {
+                    mbdTurnStartDoneF = 0;
                 } else {
                     if ((player->stats.partners.frontID == 7 || player->stats.partners.backID == 7) && D_800D124C_main == 0 && D_800CE1D0_main == 0 &&
-                        (func_800EFE20_name_81(100.0f) < 50 || D_80101A50_name_81 != 0)) {
+                        (MBDRand(100.0f) < 50 || mbdTurnStartDoneF != 0)) {
                         Vec dir;
                         Vec oldRot;
 
-                        D_80101A50_name_81 = 0;
-                        func_800EB7BC_name_81(&forward);
-                        func_800EBC60_name_81(&player->player_obj->rot, &forward, &player->player_obj->rot, 8);
-                        func_800F38DC_name_81(-1, -1, 2);
-                        func_800FAD04_name_81(7);
+                        mbdTurnStartDoneF = 0;
+                        MBDVecForwardSet(&forward);
+                        MBDVecTurnCreate(&player->player_obj->rot, &forward, &player->player_obj->rot, 8);
+                        MBDPlayerMotionSet(-1, -1, 2);
+                        MBDPartnerMotionLoad(7);
                         if (player->stats.partners.backID == 7) {
                             partner = MBDGetPlayerPartnerRef(system->current_player_index, 1);
                         } else {
@@ -1175,24 +1210,24 @@ void func_800FD6F4_name_81(void) {
                         }
                         MBDVecDirGet(&partner->coords, &player->player_obj->coords, &dir);
                         HuVecCopy3F(&oldRot, &partner->rot);
-                        func_800EBC60_name_81(&partner->rot, &dir, &partner->rot, 2);
-                        func_800FAE18_name_81(partner, 2, 0);
+                        MBDVecTurnCreate(&partner->rot, &dir, &partner->rot, 2);
+                        MBDPartnerMotionPlay(partner, 2, 0);
                         HuPrcSleep(5);
                         child = HuPrcCurrentGet();
                         HuPrcChildLink(child, MBDCameraZoomMotStart(2.0f));
-                        func_800DB624_name_81(system->current_player_index, 2);
-                        dice = func_800DC324_name_81(system->current_player_index);
+                        MBDDiceTypeNextSet(system->current_player_index, 2);
+                        dice = MBDKakusiStarCreate(system->current_player_index);
                         GWBoardFlagSet(0x11);
-                        func_800EFABC_name_81(partner);
-                        func_800FAE18_name_81(partner, 3, 2);
-                        func_800EAD08_name_81(0x4F0D);
-                        func_800EAF70_name_81(system->current_player_index);
-                        func_800EAF94_name_81();
+                        MBDModelMotionWait(partner);
+                        MBDPartnerMotionPlay(partner, 3, 2);
+                        MBDWinOpen(0x4F0D);
+                        MBDDlgWinTextWaitCur(system->current_player_index);
+                        MBDDlgWinCloseCur();
                         MBDMotionShiftSet(partner, -1, 0, 5, 2);
-                        func_800EBC60_name_81(&partner->rot, &oldRot, &partner->rot, 6);
+                        MBDVecTurnCreate(&partner->rot, &oldRot, &partner->rot, 6);
                         HuPrcSleep(6);
-                        func_800FADB4_name_81();
-                        func_800FC888_name_81(1);
+                        MBDStatusItemDispSetAll();
+                        MBDCameraFocusModeSet(1);
                         D_800D124C_main = 1;
                         goto diceRoll;
                     }
@@ -1210,32 +1245,32 @@ void func_800FD6F4_name_81(void) {
                     player->rev = 0;
                     D_800CE1D0_main = 0;
                 }
-                func_800F38DC_name_81(-1, -1, 2);
+                MBDPlayerMotionSet(-1, -1, 2);
                 masu = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
                 // Per player counts of the kinds of space landed on
                 switch (MBDMasuGet(masu)->space_type) {
                     case 2:
-                        func_800FFAE0_name_81(-1, 2);
+                        MBDPlayerVibrate(-1, 2);
                         GwSystem.boardData.halfWordBytes[player->turn + 2]++;
                         break;
                     case 3:
-                        func_800FFAE0_name_81(-1, 3);
+                        MBDPlayerVibrate(-1, 3);
                         GwSystem.boardData.halfWordBytes[player->turn + 4]++;
                         break;
                     case 5:
                         if (system->current_board_index != 5) {
-                            func_800FFAE0_name_81(-1, 1);
+                            MBDPlayerVibrate(-1, 1);
                         } else {
-                            func_800FFAE0_name_81(-1, 3);
+                            MBDPlayerVibrate(-1, 3);
                         }
                         GwSystem.boardData.halfWordBytes[player->turn + 6]++;
                         break;
                     case 8:
-                        func_800FFAE0_name_81(-1, 0);
+                        MBDPlayerVibrate(-1, 0);
                         GwSystem.boardData.halfWordBytes[player->turn + 8]++;
                         break;
                     case 10:
-                        func_800FFAE0_name_81(-1, 2);
+                        MBDPlayerVibrate(-1, 2);
                         GwSystem.boardData.halfWordBytes[player->turn + 10]++;
                         break;
                     case 6:
@@ -1251,16 +1286,16 @@ void func_800FD6F4_name_81(void) {
                         break;
                 }
                 mbGameMode = 4;
-                D_80105490_name_81 = func_800EA4D4_name_81(masu, 3);
-                if (D_80105494_name_81 < 0) {
+                mbdEventResult = MBDMasuEventCall(masu, 3);
+                if (mbdExitType < 0) {
                     goto spaceEvent;
                 }
                 HuPrcSleep(-1);
             }
             case 4:
-                if (D_80105490_name_81 & 1) {
-                    D_80105490_name_81 = func_800EA4D4_name_81(func_800EA6A4_name_81(), 4);
-                    if (D_80105494_name_81 >= 0) {
+                if (mbdEventResult & 1) {
+                    mbdEventResult = MBDMasuEventCall(MBDMasuCurGet(), 4);
+                    if (mbdExitType >= 0) {
                         mbGameMode = 5;
                         HuPrcSleep(-1);
                     }
@@ -1268,8 +1303,8 @@ void func_800FD6F4_name_81(void) {
             case 5:
                 HuPrcSleep(30);
             spaceEvent:
-                func_800EB7BC_name_81(&forward);
-                func_800EBC60_name_81(&player->player_obj->rot, &forward, &player->player_obj->rot, 8);
+                MBDVecForwardSet(&forward);
+                MBDVecTurnCreate(&player->player_obj->rot, &forward, &player->player_obj->rot, 8);
                 masu = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
                 space = MBDMasuGet(masu);
                 switch (space->space_type) {
@@ -1288,15 +1323,15 @@ void func_800FD6F4_name_81(void) {
                     case 16:
                     case 17:
                     case 18:
-                        amount = ((s32(*)(void))func_800FD498_name_81)();
+                        amount = ((s32(*)(void))MBDTurnPhaseValueGet)();
                         if (space->space_type - 11 == GwPlayer[system->current_player_index].chr) {
-                            func_800FFAE0_name_81(-1, 1);
-                            func_800E14D8_name_81(system->current_player_index, amount);
-                            func_800F7378_name_81(system->current_player_index, amount);
+                            MBDPlayerVibrate(-1, 1);
+                            MBDCoinChangeCreate(system->current_player_index, amount);
+                            MBDCoinTakeCreate(system->current_player_index, amount);
                             HuPrcSleep(30);
                             break;
                         }
-                        func_800FFAE0_name_81(-1, 2);
+                        MBDPlayerVibrate(-1, 2);
                         if (player->stats.partners.frontID == 2 || player->stats.partners.backID == 2) {
                             Object *helper;
 
@@ -1308,54 +1343,54 @@ void func_800FD6F4_name_81(void) {
                             HuPrcChildLink(proc, MBDCameraZoomMotStart(2.0f));
                             HuPrcChildWait();
                             HuVecCopy3F(&focus, &player->player_obj->coords);
-                            func_800FC888_name_81(4);
-                            func_800FC8C4_name_81(&focus);
-                            HuPrcChildLink(proc, func_800EC1E4_name_81(&focus, &helper->coords, &focus, 2.0f));
+                            MBDCameraFocusModeSet(4);
+                            MBDCameraFocusVecSet(&focus);
+                            HuPrcChildLink(proc, MBDPosMoveCreate(&focus, &helper->coords, &focus, 2.0f));
                             HuPrcChildWait();
-                            func_800EB7BC_name_81(&forward);
-                            func_800EBC60_name_81(&helper->rot, &forward, &helper->rot, 8);
+                            MBDVecForwardSet(&forward);
+                            MBDVecTurnCreate(&helper->rot, &forward, &helper->rot, 8);
                             HuPrcSleep(8);
-                            func_800FAD04_name_81(2);
+                            MBDPartnerMotionLoad(2);
                             HuAudFXPlay(0x298);
-                            func_800FAE18_name_81(helper, 1, 0);
-                            func_800EFABC_name_81(helper);
+                            MBDPartnerMotionPlay(helper, 1, 0);
+                            MBDModelMotionWait(helper);
                             MBDMotionSet(helper, -1, 2);
-                            func_800FADB4_name_81();
-                            func_800EAFC4_name_81(0x1F1C);
-                            func_800FC888_name_81(3);
+                            MBDStatusItemDispSetAll();
+                            MBDDlgWinExecCenter(0x1F1C);
+                            MBDCameraFocusModeSet(3);
                             break;
                         }
                         if (GwPlayer[system->current_player_index].coin == 0) {
                             amount = 0;
-                            func_800EAFC4_name_81(0x1F1B);
+                            MBDDlgWinExecCenter(0x1F1B);
                         } else if (GwPlayer[system->current_player_index].coin < amount) {
                             amount = GwPlayer[system->current_player_index].coin;
                         }
                         if (amount != 0) {
-                            func_800E14D8_name_81(system->current_player_index, -amount);
-                            func_800F7378_name_81(system->current_player_index, -amount);
+                            MBDCoinChangeCreate(system->current_player_index, -amount);
+                            MBDCoinTakeCreate(system->current_player_index, -amount);
                             HuPrcSleep(30);
-                            func_800E14B0_name_81(func_800EA848_name_81(masu), amount);
-                            func_800F7378_name_81(func_800EA848_name_81(masu), amount);
+                            MBDCoinChangeStatusCreate(MBDMasuItemOwnerGet(masu), amount);
+                            MBDCoinTakeCreate(MBDMasuItemOwnerGet(masu), amount);
                             HuPrcSleep(30);
                         }
                         break;
                     case 6:
                         HuPrcSleep(8);
-                        func_800EA788_name_81(masu, system->current_player_index);
-                        func_800EA7D4_name_81();
-                        func_800EA97C_name_81();
+                        MBDMasuItemAdd(masu, system->current_player_index);
+                        MBDMasuItemTypeApply();
+                        MBDMasuTypeListInit();
                         HuAudFXPlay(0x201);
                         break;
                     case 2:
-                        if (D_80101A90_name_81 != NULL) {
-                            HuPrcChildLink(proc, omAddPrcObj(D_80101A90_name_81, 0x4800, 0, 0));
+                        if (mbdHatenaFunc != NULL) {
+                            HuPrcChildLink(proc, omAddPrcObj(mbdHatenaFunc, 0x4800, 0, 0));
                             HuPrcChildWait();
                         }
                         break;
                     case 3:
                         HuPrcSleep(8);
-                        guy = func_800D8010_name_81(0x3D, NULL);
+                        guy = MBDModelCreate(0x3D, NULL);
                         MBDModelTempAllocFree(guy);
                         HuVecCopy3F(&guy->coords, &player->player_obj->coords);
                         guy->velocity.x = 100.0f;
@@ -1363,26 +1398,26 @@ void func_800FD6F4_name_81(void) {
                             guy->velocity.x -= 2.0f;
                             HuPrcVSleep();
                         }
-                        guyProc = func_800EDEC4_name_81(guy, 5.0f, 2.0f);
+                        guyProc = MBDObjBobCreate(guy, 5.0f, 2.0f);
                         if (GwPlayer[system->current_player_index].coin != 0) {
                             HuAudFXPlay(0x2A1);
-                            func_800EB140_name_81(10, 0x2F00);
+                            MBDDlgWinExec(10, 0x2F00);
                             GwPlayer[system->current_player_index].gameCoin = GwPlayer[system->current_player_index].coin;
-                            func_800E14D8_name_81(system->current_player_index, -GwPlayer[system->current_player_index].coin);
-                            func_800F7378_name_81(system->current_player_index, -GwPlayer[system->current_player_index].coin);
+                            MBDCoinChangeCreate(system->current_player_index, -GwPlayer[system->current_player_index].coin);
+                            MBDCoinTakeCreate(system->current_player_index, -GwPlayer[system->current_player_index].coin);
                             HuPrcSleep(30);
-                            func_800EB140_name_81(10, 0x2F02);
+                            MBDDlgWinExec(10, 0x2F02);
                             omDelPrcObj(guyProc);
                             while (guy->velocity.x >= 10.0f) {
                                 guy->velocity.x -= 2.0f;
                                 HuPrcVSleep();
                             }
-                            func_800EF7C8_name_81(guy, 2.0f, 0.0001f);
-                            func_800EF7C8_name_81(player->player_obj, 2.0f, 0.0001f);
+                            MBDObjJumpStart(guy, 2.0f, 0.0001f);
+                            MBDObjJumpStart(player->player_obj, 2.0f, 0.0001f);
                             HuPrcSleep(30);
                         } else {
                             HuAudFXPlay(0x2A1);
-                            func_800EB140_name_81(10, 0x2F01);
+                            MBDDlgWinExec(10, 0x2F01);
                             omDelPrcObj(guyProc);
                             while (guy->velocity.x <= 100.0f) {
                                 guy->velocity.x += 4.0f;
@@ -1391,8 +1426,8 @@ void func_800FD6F4_name_81(void) {
                             MBDModelKill(guy);
                             goto turnEnd;
                         }
-                        if (func_800F37B8_name_81(system->current_player_index) != 0 && system->show_com_minigames != 0) {
-                            s32 roll = func_800EFE20_name_81(1000.0f);
+                        if (MBDPlayerComCheck(system->current_player_index) != 0 && system->show_com_minigames != 0) {
+                            s32 roll = MBDRand(1000.0f);
 
                             if (roll < 500) {
                                 GwPlayer[system->current_player_index].gameCoin = 0;
@@ -1413,7 +1448,7 @@ void func_800FD6F4_name_81(void) {
                             WipeCreateOut(9, 16);
                             HuPrcSleep(17);
                             MBDModelKill(guy);
-                            func_800EF7C8_name_81(player->player_obj, 0.0f, 0.0f);
+                            MBDObjJumpStart(player->player_obj, 0.0f, 0.0f);
                             player->player_obj->velocity.x = 0.0f;
                             HuPrcSleep(5);
                             WipeCreateIn(9, 16);
@@ -1423,69 +1458,69 @@ void func_800FD6F4_name_81(void) {
                             s32 roll;
 
                             mbGameMode = 8;
-                            D_80105494_name_81 = 2;
-                            D_80105496_name_81 = 1;
+                            mbdExitType = 2;
+                            mbdExitArg = 1;
                             D_800D1380_main = 9;
                             GwPlayer[OPPONENT].group = 1;
                             GwPlayer[2].group = 1;
                             GwPlayer[3].group = 1;
                             player->group = 0;
-                            roll = func_800EFE20_name_81(100.0f);
+                            roll = MBDRand(100.0f);
                             for (j = 0; j < 4; j++) {
-                                if (roll < D_80101AA0_name_81[j]) {
+                                if (roll < mbdMgPickRateTbl[j]) {
                                     break;
                                 }
                             }
                             if (j == 4) {
                                 j = 3;
                             }
-                            system->minigame_index = D_80101A9C_name_81[j];
+                            system->minigame_index = mbdMgPickTbl[j];
                             HuPrcSleep(-1);
                         }
                     gameGuyResult:
-                        if (func_800F37B8_name_81(system->current_player_index) != 0 && system->show_com_minigames != 0) {
+                        if (MBDPlayerComCheck(system->current_player_index) != 0 && system->show_com_minigames != 0) {
                             coins = GwPlayer[system->current_player_index].gameCoin * GwPlayer[system->current_player_index].bonusCoin;
                             if (coins >= 999) {
                                 coins = 999;
                             }
                             sprintf(text, "%d", coins);
                             if (coins != 0) {
-                                func_800EADBC_name_81(0x2F03, text, 0, 0, 0, 0);
-                                func_800EAF70_name_81(system->current_player_index);
-                                func_800EAF94_name_81();
+                                MBDWinInsertOpen(0x2F03, text, 0, 0, 0, 0);
+                                MBDDlgWinTextWaitCur(system->current_player_index);
+                                MBDDlgWinCloseCur();
                             } else {
-                                func_800EAFC4_name_81(0x2F04);
-                                func_800F3880_name_81(-1, 2, 0);
+                                MBDDlgWinExecCenter(0x2F04);
+                                MBDPlayerMotionSetCur(-1, 2, 0);
                                 CharFXPlayPlayer(0x286, system->current_player_index);
-                                func_800EFABC_name_81(player->player_obj);
+                                MBDModelMotionWait(player->player_obj);
                                 HuPrcSleep(20);
-                                func_800F397C_name_81(-1, -1, 0, 5, 2);
+                                MBDPlayerMotionShiftCur(-1, -1, 0, 5, 2);
                             }
                         }
                         if (GwPlayer[system->current_player_index].gameCoin != 0 && GwPlayer[system->current_player_index].bonusCoin != 0) {
-                            func_800E14D8_name_81(system->current_player_index,
+                            MBDCoinChangeCreate(system->current_player_index,
                                                   GwPlayer[system->current_player_index].gameCoin * GwPlayer[system->current_player_index].bonusCoin);
-                            func_800F7378_name_81(system->current_player_index,
+                            MBDCoinTakeCreate(system->current_player_index,
                                                   GwPlayer[system->current_player_index].gameCoin * GwPlayer[system->current_player_index].bonusCoin);
-                            if (func_800F37B8_name_81(system->current_player_index) != 0 && system->show_com_minigames != 0) {
+                            if (MBDPlayerComCheck(system->current_player_index) != 0 && system->show_com_minigames != 0) {
                                 HuPrcSleep(20);
-                                func_800F3880_name_81(-1, 6, 0);
+                                MBDPlayerMotionSetCur(-1, 6, 0);
                                 CharFXPlayPlayer(0x274, system->current_player_index);
-                                func_800EFABC_name_81(player->player_obj);
-                                func_800F397C_name_81(-1, -1, 0, 5, 2);
+                                MBDModelMotionWait(player->player_obj);
+                                MBDPlayerMotionShiftCur(-1, -1, 0, 5, 2);
                             }
                         }
-                        if (func_800F37B8_name_81(system->current_player_index) != 0 && system->show_com_minigames != 0) {
+                        if (MBDPlayerComCheck(system->current_player_index) != 0 && system->show_com_minigames != 0) {
                             break;
                         }
                         goto waitEnd;
                     case 8:
                         HuPrcSleep(8);
-                        func_800F74E4_name_81(-1);
-                        func_800EEC40_name_81(&player->player_obj->coords);
+                        MBDStatusFlipOut(-1);
+                        MBDWarpPipeAppear(&player->player_obj->coords);
                         HuAudFXPlay(0x2A7);
-                        func_800EB140_name_81(21, 0x1F2F);
-                        func_800FD620_name_81();
+                        MBDDlgWinExec(21, 0x1F2F);
+                        MBDCurPlayerTurnProc();
                         mbGameMode = 9;
                         HuPrcSleep(-1);
                     waitEnd:
@@ -1493,54 +1528,54 @@ void func_800FD6F4_name_81(void) {
                         break;
                     case 10:
                         if (player->stats.partners.frontID == -1 && player->stats.partners.backID == -1) {
-                            func_800EAFC4_name_81(0x1F1E);
+                            MBDDlgWinExecCenter(0x1F1E);
                         } else if ((player->stats.partners.frontID != -1 && player->stats.partners.frontPoweredUp == 2) ||
                                    (player->stats.partners.backID != -1 && player->stats.partners.backPoweredUp == 2)) {
-                            func_800EAFC4_name_81(0x1F1F);
+                            MBDDlgWinExecCenter(0x1F1F);
                         } else {
-                            func_800EDD50_name_81(&player->player_obj->coords);
-                            func_800EE0F4_name_81(1);
-                            func_800EDF48_name_81();
+                            MBDWarpPipeCreate(&player->player_obj->coords);
+                            MBDWarpPipeLowerQuiet(1);
+                            MBDWarpPipeBobStart();
                             HuAudFXPlay(0x159);
-                            func_800EB140_name_81(22, 0x1F1D);
+                            MBDDlgWinExec(22, 0x1F1D);
                             HuAudFXPlay(0x1F6);
-                            effect = func_800FFC2C_name_81(-1, 0, 5);
-                            func_800EE74C_name_81(0);
-                            func_800FFCCC_name_81(effect);
-                            func_800EDF78_name_81();
-                            func_800EE468_name_81(2);
-                            func_800EDDBC_name_81();
+                            effect = MBDPlayerVibrateObjCreate(-1, 0, 5);
+                            MBDWarpPipeLightAnim(0);
+                            MBDPlayerVibrateObjKill(effect);
+                            MBDWarpPipeBobStop();
+                            MBDWarpPipeRaiseExec(2);
+                            MBDWarpPipeKill();
                             partners[0] = NULL;
                             partners[1] = NULL;
                             if (player->stats.partners.frontID != -1) {
-                                partners[0] = func_800D8010_name_81(0x38, NULL);
+                                partners[0] = MBDModelCreate(0x38, NULL);
                                 MBDModelTempAllocFree(partners[0]);
                                 HuVecCopy3F(&partners[0]->coords, &MBDGetPlayerPartnerRef(system->current_player_index, 0)->coords);
                                 Hu3DMotionAttrChange(partners[0]->omObj1->model[0], 2, 0);
                             }
                             if (player->stats.partners.backID != -1) {
-                                partners[1] = func_800D8010_name_81(0x38, NULL);
+                                partners[1] = MBDModelCreate(0x38, NULL);
                                 MBDModelTempAllocFree(partners[1]);
                                 HuVecCopy3F(&partners[1]->coords, &MBDGetPlayerPartnerRef(system->current_player_index, 1)->coords);
                                 Hu3DMotionAttrChange(partners[1]->omObj1->model[0], 2, 0);
                             }
                             HuAudFXPlay(0x1FA);
                             if (partners[0] != NULL) {
-                                func_800EFABC_name_81(partners[0]);
+                                MBDModelMotionWait(partners[0]);
                                 MBDModelKill(partners[0]);
                             }
                             if (partners[1] != NULL) {
-                                func_800EFABC_name_81(partners[1]);
+                                MBDModelMotionWait(partners[1]);
                                 MBDModelKill(partners[1]);
                             }
                             Duel_PowerUpPartners(system->current_player_index);
-                            HuPrcChildLink(proc, func_800E4A74_name_81(0));
+                            HuPrcChildLink(proc, MBDSideBannerCreate(0));
                             HuPrcChildWait();
                         }
                         break;
                     case 5:
                         if (system->current_board_index != 5) {
-                            func_800DB624_name_81(system->current_player_index, 1);
+                            MBDDiceTypeNextSet(system->current_player_index, 1);
                             if (D_800CE1D0_main == 0) {
                                 s8 link = player->nlink;
                                 s8 idx = player->nidx;
@@ -1557,17 +1592,17 @@ void func_800FD6F4_name_81(void) {
                         break;
                     case -1:
                     boardEvent:
-                        func_800F38DC_name_81(-1, -1, 2);
+                        MBDPlayerMotionSet(-1, -1, 2);
                         HuPrcSleep(30);
-                        if (D_80101A98_name_81 != 0) {
-                            ((void (*)(void))D_80101A98_name_81)();
+                        if (mbdMgPickCnt != 0) {
+                            ((void (*)(void))mbdMgPickCnt)();
                         }
-                        D_80105490_name_81 = 0;
+                        mbdEventResult = 0;
                         goto walkStop;
                 }
                 mbGameMode = 6;
-                D_80105490_name_81 = func_800EA4D4_name_81(masu, 5);
-                if (D_80105494_name_81 < 0) {
+                mbdEventResult = MBDMasuEventCall(masu, 5);
+                if (mbdExitType < 0) {
                     goto turnEnd;
                 }
                 HuPrcSleep(-1);
@@ -1586,34 +1621,35 @@ void func_800FD6F4_name_81(void) {
         if (system->current_player_index > 0 && system->total_turns >= 0 && system->current_turn >= system->total_turns) {
         duelEnd:
             HuAudFXPlay(0x20C);
-            func_800EEC40_name_81(&player->player_obj->coords);
+            MBDWarpPipeAppear(&player->player_obj->coords);
             HuAudFXPlay(0x2A6);
-            func_800EB164_name_81(21, 0x2000);
-            GwSystem.boardData.halfWordBytes[0] = func_800EA940_name_81(0);
-            GwSystem.boardData.halfWordBytes[1] = func_800EA940_name_81(1);
-            D_80105494_name_81 = 32;
-            D_80105496_name_81 = 1;
+            MBDDlgWinExecQuiet(21, 0x2000);
+            GwSystem.boardData.halfWordBytes[0] = MBDMasuItemCountGet(0);
+            GwSystem.boardData.halfWordBytes[1] = MBDMasuItemCountGet(1);
+            mbdExitType = 32;
+            mbdExitArg = 1;
             D_800D1380_main = 2;
             HuPrcSleep(-1);
         }
         HuPrcSleep(4);
-        HuPrcChildLink(proc, func_800F41DC_name_81());
+        HuPrcChildLink(proc, MBDBannerShowStart());
         HuPrcChildWait();
-        func_800FC9FC_name_81();
+        MBDNextPlayerTurn();
         for (i = 0; i < 2; i++) {
-            func_800EB7D8_name_81(i);
+            MBDPlayerForwardSet(i);
             MBDMotionSet(MBDGetPlayerStruct(i)->player_obj, -1, 2);
         }
         HuPrcVSleep();
-        func_800FFA28_name_81(NULL);
+        MBDCameraSnapPlayer(NULL);
         mbGameMode = 1;
     }
 }
 
-void func_800FF420_name_81(void) {
+// Save and return to the previous overlay.
+void sMBDOvlReturnProc(void) {
     HuPrcVSleep();
-    func_80100CEC_name_81(GwPlayer[GwSystem.current_player_index].pad);
-    func_800FC4E4_name_81();
+    MBDMapScrollExec(GwPlayer[GwSystem.current_player_index].pad);
+    MBDExit();
     omOvlReturnEx(1);
     omOvlKill();
     HuPrcVSleep();
@@ -1621,13 +1657,14 @@ void func_800FF420_name_81(void) {
 
 extern u8 D_800CC0BA_main;
 s16 MBDGetCurrentPlayerIndex(void);
-void func_800DC3AC_name_81(s32 arg0);
-void func_800DC410_name_81(s32 arg0);
-void func_800F3500_name_81(s32 arg0);
-void func_800FB524_name_81(s32 player);
-void func_80100CEC_name_81(s32 padIdx);
+void MBDDiceRollSfxPause(s32 arg0);
+void MBDDiceRollSfxResume(s32 arg0);
+void MBDPauseCreate(s32 arg0);
+void MBDPartnerChoiceExec(s32 player);
+void MBDMapScrollExec(s32 padIdx);
 
-void func_800FF480_name_81(void) {
+// Watch the buttons for the pause menu and the other controls usable during a turn.
+void sMBDPadProc(void) {
     Vec2f pos;
     s32 curPlayerNo;
     s32 i;
@@ -1647,30 +1684,30 @@ void func_800FF480_name_81(void) {
         curPlayerNo = MBDGetCurrentPlayerIndex();
         for (i = 0; i < 4; i++) {
             if (D_800C9520_main[i] & START_BUTTON) {
-                func_800DC3AC_name_81(curPlayerNo);
+                MBDDiceRollSfxPause(curPlayerNo);
                 MBDCameraPos2DGet(&pos);
                 MBDCameraPos2DSet(&pos);
-                func_800F3500_name_81(i);
-                func_800DC410_name_81(curPlayerNo);
+                MBDPauseCreate(i);
+                MBDDiceRollSfxResume(curPlayerNo);
                 break;
             }
-            if (i < 2 && func_800F37B8_name_81(i) == 0) {
+            if (i < 2 && MBDPlayerComCheck(i) == 0) {
                 pad = GwPlayer[i].pad;
                 if (i == curPlayerNo) {
                     if (D_800D51F8_main != 0 && (D_800C9520_main[pad] & B_BUTTON)) {
-                        func_800DC3AC_name_81(i);
+                        MBDDiceRollSfxPause(i);
                         D_800CB99C_main = 1;
                         omAllPause();
-                        func_800FB524_name_81(i);
+                        MBDPartnerChoiceExec(i);
                         omAllResume();
                         D_800CB99C_main = 0;
-                        func_800DC410_name_81(i);
+                        MBDDiceRollSfxResume(i);
                         break;
                     }
                     if (mbCameraBtnF != 0 && (D_800C9520_main[pad] & R_TRIG)) {
-                        func_800DC3AC_name_81(curPlayerNo);
-                        func_80100CEC_name_81(pad);
-                        func_800DC410_name_81(curPlayerNo);
+                        MBDDiceRollSfxPause(curPlayerNo);
+                        MBDMapScrollExec(pad);
+                        MBDDiceRollSfxResume(curPlayerNo);
                         break;
                     }
                 }
@@ -1679,11 +1716,12 @@ void func_800FF480_name_81(void) {
     }
 }
 
-void func_800EB6C4_name_81(s16, s16);
-void func_800FD6F4_name_81(void);
-void func_800FF480_name_81(void);
+void MBDPlayerPosMasuSet(s16, s16);
+void MBDCurPlayerTurnCreate(void);
+void sMBDPadProc(void);
 
-void func_800FF640_name_81(u32 arg0) {
+// Entry point: set the board up and start the loop.
+void MBDStart(u32 arg0) {
     GW_PLAYER *player;
     s32 i;
 
@@ -1691,12 +1729,12 @@ void func_800FF640_name_81(u32 arg0) {
         s16 masuID;
         player = MBDGetPlayerStruct(i);
         masuID = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
-        func_800EB6C4_name_81(i, masuID);
-        func_800ED214_name_81(i);
+        MBDPlayerPosMasuSet(i, masuID);
+        MBDPartnerPosSet(i);
     }
 
-    func_800E5954_name_81();
-    func_800E856C_name_81(1.0f);
+    MBDBackTileReqAll();
+    MBDCameraZoomSpeedSet(1.0f);
     MBDCameraSpeedSet(-1.0f);
     D_800CD280_main = 1;
     switch (arg0) {
@@ -1705,7 +1743,7 @@ void func_800FF640_name_81(u32 arg0) {
                 case 0:
                 case 1:
                     WipeCreateIn(0, 0);
-                    func_800F40E4_name_81();
+                    MBDScissorClosedSet();
                     break;
                 default:
                     if (D_800A12C8_main != -1) {
@@ -1716,98 +1754,106 @@ void func_800FF640_name_81(u32 arg0) {
                         }
                         WipeCreateIn(D_800A12C8_main, 0x10);
                         D_800A12C8_main = -1;
-                        func_800FFAE0_name_81(0, 0);
-                        func_800FFAE0_name_81(1, 0);
+                        MBDPlayerVibrate(0, 0);
+                        MBDPlayerVibrate(1, 0);
                     } else {
                         WipeCreateIn(0xFF, 0x10);
                     }
                     MBDCameraZoomSet(D_800C9938_main);
-                    func_800F4080_name_81();
+                    MBDScissorFullSet();
                     break;
             }
             MBDCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);
-            omAddPrcObj(func_800FD6F4_name_81, 0xEFFF, 0x4000, 0);
-            omAddPrcObj(func_800FCAB4_name_81, 0x1005, 0, 0);
-            omPrcSetStatBit(omAddPrcObj(func_800FF480_name_81, 0x1001, 0, 0), 0x80);
+            omAddPrcObj(MBDCurPlayerTurnCreate, 0xEFFF, 0x4000, 0);
+            omAddPrcObj(sMBDOvlExitProc, 0x1005, 0, 0);
+            omPrcSetStatBit(omAddPrcObj(sMBDPadProc, 0x1001, 0, 0), 0x80);
             mbCameraBtnF = 0;
             mbItemBtnF = 0;
             D_800D51F8_main = 0;
-            omAddPrcObj(func_800FC8E8_name_81, 0x1005, 0, 0);
-            func_800FC888_name_81(1);
+            omAddPrcObj(MBDCameraFocusProc, 0x1005, 0, 0);
+            MBDCameraFocusModeSet(1);
             if (HuSndMusVolGet(D_800CDBC8_main) < 0x7F) {
-                func_800DC7CC_name_81();
+                MBDMusicFadeUp();
                 return;
             }
             return;
         case 1:
             MBDCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);
-            omAddPrcObj(func_800FCAB4_name_81, 0x1005, 0, 0);
-            omPrcSetStatBit(omAddPrcObj(func_800FF420_name_81, 0x1005, 0, 0), 0x80);
+            omAddPrcObj(sMBDOvlExitProc, 0x1005, 0, 0);
+            omPrcSetStatBit(omAddPrcObj(sMBDOvlReturnProc, 0x1005, 0, 0), 0x80);
             mbCameraBtnF = 1;
             return;
         case 2:
-            func_800F73C0_name_81();
-            func_800FC888_name_81(0);
+            MBDStatusHideAll();
+            MBDCameraFocusModeSet(0);
             break;
     }
 }
 
-void func_800FF944_name_81(s16 arg0) {
+// Leave the board overlay.
+void MBDOvlExit(s16 arg0) {
     D_800CD2A0_main.unk_02 = 1;
-    D_80105494_name_81 = 0x40;
+    mbdExitType = MBD_EXIT_OVL;
     D_800D1360.unk_20 = arg0;
-    D_80105496_name_81 = 0;
+    mbdExitArg = 0;
 }
 
-void func_800FF970_name_81(s32 arg0) {
+// Set how the next turn starts.
+void MBDTurnStartModeSet(s32 arg0) {
     D_800A12C8_main = arg0;
 }
 
-void func_800FF97C_name_81(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    D_80105498_name_81 = arg0;
-    D_8010549C_name_81 = arg1;
-    D_80105494_name_81 = 8;
+// Ask to leave the board for another overlay.
+void MBDOvlExitEvent(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
+    mbdExitOvl = arg0;
+    mbdExitEvent = arg1;
+    mbdExitType = MBD_EXIT_EVENT;
     D_800D1360.unk_20 = arg2;
-    D_80105496_name_81 = arg3;
+    mbdExitArg = arg3;
 }
 
-void func_800FF9AC_name_81(s32 arg0, s16 arg1, s16 arg2) {
-    func_800FF97C_name_81(arg0, arg1, arg2, 0);
+// Leave to run an event overlay.
+void MBDExitOvlSet(s32 arg0, s16 arg1, s16 arg2) {
+    MBDOvlExitEvent(arg0, arg1, arg2, 0);
 }
 
-void func_800FF9D8_name_81(void) {
+// Note that practice was quit.
+void MBDPracticeQuitSet(void) {
     D_800D530C_main = 1;
 }
 
-void func_800FF9E8_name_81(s16 arg0, s16 arg1) {
-    D_80105494_name_81 = 0x10;
+// Leave to run a minigame.
+void MBDOvlExitMinigame(s16 arg0, s16 arg1) {
+    mbdExitType = MBD_EXIT_MINIGAME;
     D_800D1360.unk_20 = arg0;
-    D_80105496_name_81 = arg1;
-    func_800FC108_name_81();
+    mbdExitArg = arg1;
+    MBDOvlCallClose();
 }
 
-s16 func_800FFA1C_name_81(void) {
-    return D_80105494_name_81;
+// Get the reason for leaving.
+s16 MBDExitTypeGet(void) {
+    return mbdExitType;
 }
 
-void func_800FFA28_name_81(Vec *arg0) {
+// Jump the camera to a position or the current player.
+void MBDCameraSnapPlayer(Vec *arg0) {
     f32 temp_f20;
     f32 temp_f22;
     Vec *var_s0;
 
     var_s0 = arg0;
-    func_800E5C20_name_81();
-    func_800E5BE8_name_81();
+    MBDBackDecodeStop();
+    MBDBackDecodeStart();
     temp_f22 = MBDCameraSpeedGet();
     MBDCameraSpeedSet(-1.0f);
-    temp_f20 = func_800E8578_name_81();
-    func_800E856C_name_81(1.0f);
-    func_800E5954_name_81();
+    temp_f20 = MBDCameraScrollDivGet();
+    MBDCameraZoomSpeedSet(1.0f);
+    MBDBackTileReqAll();
     if (var_s0 == NULL) {
         var_s0 = &MBDGetPlayerStruct(CUR_PLAYER)->player_obj->coords;
     }
     MBDCameraPos3DSet(var_s0);
     HuPrcVSleep();
-    func_800E856C_name_81(temp_f20);
+    MBDCameraZoomSpeedSet(temp_f20);
     MBDCameraSpeedSet(temp_f22);
 }

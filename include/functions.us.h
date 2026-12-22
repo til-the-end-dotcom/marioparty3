@@ -12,7 +12,7 @@ void HuSndMusVolSet(s32, s32);
 void HuSndMusPause(s32);
 void HuSndMusResume(s32, s32);
 s16 HuAudSubSeqPlay(s16);
-void func_800F64FC_name_81(void);
+void MBDStatusKillAll(void);
 void func_80106850_mgresultduel(omObjData*, s32);
 void ovlEventCall(OvlEntrypoint*, s16);
 void HuMemMemoryFreePerm(void *ptr);

@@ -1,62 +1,61 @@
 #include "common.h"
-
-void func_80105AF0_ovl_boot(omObjData *);
-void func_80105C80_ovl_boot(void);
-void func_80105BA4_ovl_boot(omObjData *);
-void func_801059D0_ovl_boot(void);
-void func_80105C14_ovl_boot(omObjData *);
+#include "boot.h"
 
 /* .bss */
-extern Process *D_80105F10_ovl_boot;
 
 /* .data */
-s32 D_80105F00_ovl_boot = 0;
-s32 D_80105F04_ovl_boot = 0;
+s32 boot_SkippableF = 0;
+s32 boot_SkipF = 0;
 
-void func_801059D0_ovl_boot(void) {
+// Starts the logo screens. On the second entry the Start button can skip them.
+void Boot_Init(void) {
     Hu3DCamInit(1);
     omInitObjMan(0x10, 4);
     D_800D6A58_main = 1;
 
-    if (D_80105F00_ovl_boot == 0) {
+    if (boot_SkippableF == 0) {
         GWContErrorSet();
-        D_80105F10_ovl_boot = omAddPrcObj(func_80105C80_ovl_boot, 0xA, 0, 0);
-        omAddObj(0x3E8, 0, 0, -1, func_80105AF0_ovl_boot);
+        boot_LogoProcess = omAddPrcObj(Boot_LogoProc, 0xA, 0, 0);
+        omAddObj(0x3E8, 0, 0, -1, Boot_ExitCheck);
     } else {
-        D_80105F10_ovl_boot = omAddPrcObj(func_80105C80_ovl_boot, 0xA, 0, 0);
-        omAddObj(0x3E8, 0, 0, -1, func_80105AF0_ovl_boot);
-        omAddObj(0xA, 0, 0, -1, func_80105C14_ovl_boot);
+        boot_LogoProcess = omAddPrcObj(Boot_LogoProc, 0xA, 0, 0);
+        omAddObj(0x3E8, 0, 0, -1, Boot_ExitCheck);
+        omAddObj(0xA, 0, 0, -1, Boot_SkipCheck);
     }
 }
 
-void func_80105AAC_ovl_boot(void) {
-    D_80105F00_ovl_boot = 0;
-    func_801059D0_ovl_boot();
+// Entry 0: first boot.
+void Boot_Entry0(void) {
+    boot_SkippableF = 0;
+    Boot_Init();
 }
 
-void func_80105ACC_ovl_boot(void) {
-    D_80105F00_ovl_boot = 1;
-    func_801059D0_ovl_boot();
+// Entry 1: the logos are shown again and can be skipped.
+void Boot_Entry1(void) {
+    boot_SkippableF = 1;
+    Boot_Init();
 }
 
-void func_80105AF0_ovl_boot(omObjData *arg0) {
-    if (((D_800D530C_main != 0) || (D_80105F04_ovl_boot != 0)) && (WipeStatGet() == 0)) {
+// Starts fading out once the logos are done or were skipped.
+void Boot_ExitCheck(omObjData *arg0) {
+    if (((D_800D530C_main != 0) || (boot_SkipF != 0)) && (WipeStatGet() == 0)) {
         WipeColorSet(0, 0, 0U);
         WipeCreateOut(0xB, 9);
-        arg0->func = &func_80105BA4_ovl_boot;
+        arg0->func = &Boot_ExitWait;
 
         if ((D_800D530C_main != 0) && (WipeStatGet() == 0)) {
             WipeColorSet(0, 0, 0U);
             WipeCreateOut(0xB, 9);
-            arg0->func = &func_80105BA4_ovl_boot;
+            arg0->func = &Boot_ExitWait;
         }
     }
 }
 
-void func_80105BA4_ovl_boot(omObjData *arg0) {
+// Goes to the opening when the fade has finished.
+void Boot_ExitWait(omObjData *arg0) {
     if (WipeStatGet() == 0) {
         HuWinAllKill();
-        if (D_80105F00_ovl_boot != 0) {
+        if (boot_SkippableF != 0) {
             omOvlGotoEx(opening, 2, 0x92);
             return;
         }
@@ -65,18 +64,20 @@ void func_80105BA4_ovl_boot(omObjData *arg0) {
     }
 }
 
-void func_80105C14_ovl_boot(omObjData *arg0) {
+// Records a Start press on the first controller.
+void Boot_SkipCheck(omObjData *arg0) {
     s32 temp_v0;
 
     if (WipeStatGet() == 0) {
         temp_v0 = GWContErrorGet();
         if ((temp_v0 == 1) && (CheckControllerRead(0) != 0) && (D_800D5558_main[0] & 0x1000)) {
-            D_80105F04_ovl_boot = temp_v0;
+            boot_SkipF = temp_v0;
         }
     }
 }
 
-void func_80105C80_ovl_boot(void) {
+// Process: shows the three logo pictures one after another.
+void Boot_LogoProc(void) {
     u16 temp_v0;
     u16 temp_v0_3;
     u16 temp_s0_3;

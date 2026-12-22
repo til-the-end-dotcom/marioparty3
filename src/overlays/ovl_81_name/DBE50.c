@@ -1,69 +1,76 @@
 #include "common.h"
 #include "ovl_81.h"
 
-void func_800F413C_name_81(void);
+void sMBDScissorWipeOutProc(void);
 
-void func_800F4208_name_81(void);
+void sMBDScissorWipeInProc(void);
 
-extern f32 D_801014D8_name_81;
+extern f32 mbdBannerX;
 
-extern RectF D_801014D0_name_81;
+extern RectF mbdScissorRect;
 
-void func_800F4080_name_81(void) {
-    D_801014D0_name_81.x1 = 16.0f;
-    D_801014D0_name_81.y1 = 12.0f;
-    D_801014D0_name_81.x2 = 304.0f;
-    D_801014D0_name_81.y2 = 228.0f;
-    CameraScissorSet(0, &D_801014D0_name_81);
+// Show the whole board view.
+void MBDScissorFullSet(void) {
+    mbdScissorRect.x1 = 16.0f;
+    mbdScissorRect.y1 = 12.0f;
+    mbdScissorRect.x2 = 304.0f;
+    mbdScissorRect.y2 = 228.0f;
+    CameraScissorSet(0, &mbdScissorRect);
 }
 
-void func_800F40E4_name_81(void) {
-    D_801014D0_name_81.x1 = 16.0f;
-    D_801014D0_name_81.y1 = 12.0f;
-    D_801014D0_name_81.x2 = 16.0f;
-    D_801014D0_name_81.y2 = 228.0f;
-    CameraScissorSet(0, &D_801014D0_name_81);
+// Shrink the view to zero width, hiding the board.
+void MBDScissorClosedSet(void) {
+    mbdScissorRect.x1 = 16.0f;
+    mbdScissorRect.y1 = 12.0f;
+    mbdScissorRect.x2 = 16.0f;
+    mbdScissorRect.y2 = 228.0f;
+    CameraScissorSet(0, &mbdScissorRect);
 }
 
-void func_800F413C_name_81(void) {
+// Move the left edge to the right over 9 frames until nothing is visible.
+void sMBDScissorWipeOutProc(void) {
     s32 i;
 
-    D_801014D0_name_81.x1 = 16.0f;
-    D_801014D0_name_81.x2 = 304.0f;
+    mbdScissorRect.x1 = 16.0f;
+    mbdScissorRect.x2 = 304.0f;
 
     for (i = 0; i < 9; i++) {
         HuPrcVSleep();
-        D_801014D0_name_81.x1 += 32.0f;
-        CameraScissorSet(0, &D_801014D0_name_81);
+        mbdScissorRect.x1 += 32.0f;
+        CameraScissorSet(0, &mbdScissorRect);
     }
     omDelPrcObj(NULL);
 }
 
-void func_800F41DC_name_81(void) {
-    omAddPrcObj(func_800F413C_name_81, 4098, 0, 0);
+// Start the banner sliding in.
+void MBDBannerShowStart(void) {
+    omAddPrcObj(sMBDScissorWipeOutProc, 4098, 0, 0);
 }
 
-void func_800F4208_name_81(void) {
+// Move the right edge out over 9 frames until the whole view is visible.
+void sMBDScissorWipeInProc(void) {
     s32 i;
 
-    D_801014D0_name_81.x1 = 16.0f;
-    D_801014D0_name_81.x2 = 16.0f;
+    mbdScissorRect.x1 = 16.0f;
+    mbdScissorRect.x2 = 16.0f;
 
     for (i = 0; i < 9; i++) {
         HuPrcVSleep();
-        D_801014D0_name_81.x2 += 32.0f;
-        CameraScissorSet(0, &D_801014D0_name_81);
+        mbdScissorRect.x2 += 32.0f;
+        CameraScissorSet(0, &mbdScissorRect);
     }
 
     omDelPrcObj(NULL);
 }
 
-void func_800F429C_name_81(void) {
-    omAddPrcObj(func_800F4208_name_81, 4098, 0, 0);
+// Start the banner sliding out.
+void MBDBannerHideStart(void) {
+    omAddPrcObj(sMBDScissorWipeInProc, 4098, 0, 0);
 }
 
-s32 func_800F42C8_name_81(void) {
-    if (D_801014D8_name_81 == 304.0f) {
+// Return 1 when the banner is fully in.
+s32 MBDBannerShownCheck(void) {
+    if (mbdBannerX == 304.0f) {
         return 1;
     }
     return 0;

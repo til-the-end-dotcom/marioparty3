@@ -360,7 +360,7 @@ s32 MB1Ev_YesNoChoiceGet(DecisionTreeNonLeafNode *arg0, s32 arg1);
 void MB3_GambleGuyFly(void);
 s32 MB3_ComShopEnterCalc(void);
 void Hu3DModelFaceReverse(s16 arg0);
-void func_800D9F5C_name_81(Object *arg0, Vec *arg1, s32 arg2);
+void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
 void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3);
 void MBModelDispOn(Object *);
 void MB3_StarGuideCreate(s16 place);

@@ -3174,7 +3174,7 @@ void MB3Ev_Teresa(void) {
     space = MBMasuGet(spaceId);
     spaceId = camMasu;
     if (spaceId != -1) {
-        func_800D9F5C_name_81(teresaMdl, &space->coords, 5);
+        MBDDebugComboKill(teresaMdl, &space->coords, 5);
         MBPlayerTurnMasu(-1, 5, spaceId);
         HuPrcSleep(5);
         process = HuPrcCurrentGet();

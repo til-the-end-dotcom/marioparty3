@@ -10,11 +10,11 @@ typedef struct UnkVecStruct2 {
     f32 unk_1C;
 } UnkVecStruct2; // sizeof 0x20
 
-void func_800EB680_name_81(s16 playerNo, s16 spaceIdx, Vec *out);
+void MBDMasuPosGet(s16 playerNo, s16 spaceIdx, Vec *out);
 
 GW_PLAYER *MBDGetPlayerStruct(s32 playerNo);
 
-f32 func_800D7CEC_name_81(Vec *vec_1, Vec *vec_2);
+f32 MBDVecAngleBetweenGet(Vec *vec_1, Vec *vec_2);
 f32 MBDVecAngleGet(Vec *arg0);
 
 typedef struct UnkStar {
@@ -51,9 +51,9 @@ typedef struct SnowmanMoveWork {
     /* 0x18 */ Vec *out;
     /* 0x1C */ f32 speed;
 } SnowmanMoveWork;
-void func_800EC11C_name_81(void);
+void sMBDPosStepProc(void);
 
-void func_800EC298_name_81(void);
+void sMBDPosMoveLineProc(void);
 
 typedef struct UnkProcess {
     /* 0x00 */ Vec vec1;
@@ -62,9 +62,9 @@ typedef struct UnkProcess {
     /* 0x1C */ s32 interpolationTime;
 } UnkProcess;
 
-void func_800EC548_name_81(s16, Vec *, Vec *, Vec *, Vec *);
+void MBDPlayerPathGet(s16, Vec *, Vec *, Vec *, Vec *);
 
-void func_800EF7C8_name_81(Object *, f32, f32);
+void MBDObjJumpStart(Object *, f32, f32);
 
 s16 MBDMasuLinkMasuIdGet(u16, u16);
 
@@ -75,39 +75,40 @@ typedef struct UnkVecStruct {
     s32 unk_1C;
     s32 unk_20;
 } UnkVecStruct; // sizeof 0x24
-void func_800EBB00_name_81(void);
+void sMBDVecTurnProc(void);
 
-extern s32 D_801011E0_name_81[];
-void func_800EED30_name_81(s32 arg0);
+extern s32 mbdMesSpeedTbl[];
+void MBDMesSpeedSet(s32 arg0);
 
 typedef struct NameEventArgs {
     /* 0x00 */ s32 id;
     /* 0x04 */ s32 arg;
     /* 0x08 */ char unk08[8];
 } NameEventArgs;
-void func_800ED31C_name_81(void);
+void sMBDPartnerFrontJoinProc(void);
 
-Process *func_800ED70C_name_81(s32, s32);
+Process *MBDPartnerFrontReturnCreate(s32, s32);
 
-Process *func_800EDC6C_name_81(s32, s32);
+Process *MBDPartnerBackReturnCreate(s32, s32);
 
 typedef struct NamePrcArgs {
     /* 0x00 */ s32 arg0;
     /* 0x04 */ s32 arg1;
     /* 0x08 */ char unk08[8];
 } NamePrcArgs; // sizeof 0x10
-void func_800ED7EC_name_81(void);
+void sMBDPartnerBackJoinProc(void);
 
 typedef struct NamePrcFloatArgs {
     /* 0x00 */ f32 value;
     /* 0x04 */ f32 speed;
     /* 0x08 */ char unk08[8];
 } NamePrcFloatArgs; // sizeof 0x10
-void func_800EC6F4_name_81(void);
+void sMBDPartnerFrontWalkProc(void);
 
-void func_800EC99C_name_81(void);
+void sMBDPartnerBackWalkProc(void);
 
-void func_800EB680_name_81(s16 playerNo, s16 spaceIdx, Vec *out) {
+// Get where a player stands on a space.
+void MBDMasuPosGet(s16 playerNo, s16 spaceIdx, Vec *out) {
     SpaceData *space = MBDMasuGet(spaceIdx);
 
     out->x = space->coords.x;
@@ -115,49 +116,57 @@ void func_800EB680_name_81(s16 playerNo, s16 spaceIdx, Vec *out) {
     out->z = space->coords.z;
 }
 
-void func_800EB6C4_name_81(s16 playerNo, s16 spaceIdx) {
-    func_800EB680_name_81(playerNo, spaceIdx, &GwPlayer[playerNo].player_obj->coords);
+// Put a player on a space.
+void MBDPlayerPosMasuSet(s16 playerNo, s16 spaceIdx) {
+    MBDMasuPosGet(playerNo, spaceIdx, &GwPlayer[playerNo].player_obj->coords);
 }
 
+// Unit vector pointing from the first point to the second.
 void MBDVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2) {
     HuVecSubtract(arg2, arg1, arg0);
     MBDVecNormalize(arg2);
 }
 
-void func_800EB740_name_81(s16 playerIdx, Vec *arg1) {
+// Make a player face a point.
+void MBDPlayerDirPosSet(s16 playerIdx, Vec *arg1) {
     Object *playerObj;
 
     playerObj = MBDGetPlayerStruct(playerIdx)->player_obj;
     MBDVecDirGet(&playerObj->coords, arg1, &playerObj->rot);
 }
 
-void func_800EB780_name_81(Object *obj, s16 spaceIdx) {
+// Make a model face a space.
+void MBDModelDirMasuSet(Object *obj, s16 spaceIdx) {
     MBDVecDirGet(&obj->coords, &MBDMasuGet(spaceIdx)->coords, &obj->rot);
 }
 
-void func_800EB7BC_name_81(Vec *out) {
+// Set a direction to face forward.
+void MBDVecForwardSet(Vec *out) {
     out->x = 0.0f;
     out->y = 0.0f;
     out->z = 1.0f;
 }
 
-void func_800EB7D8_name_81(s16 playerNo) {
-    func_800EB7BC_name_81(&MBDGetPlayerStruct(playerNo)->player_obj->rot);
+// Turn a player to face forward.
+void MBDPlayerForwardSet(s16 playerNo) {
+    MBDVecForwardSet(&MBDGetPlayerStruct(playerNo)->player_obj->rot);
 }
 
-void func_800EB804_name_81(Object *obj) {
+// Tilt and turn a model towards the camera.
+void MBDModelFaceCamera(Object *obj) {
     Vec sp10;
     Vec sp20;
 
     HuVecSubtract(&sp10, &gCameraList->pos, &obj->coords);
     HuVecCopyXYZ(&sp20, sp10.x, 0.0f, sp10.z);
-    obj->omObj1->rot.x = -func_800D7CEC_name_81(&sp10, &sp20);
+    obj->omObj1->rot.x = -MBDVecAngleBetweenGet(&sp10, &sp20);
     MBDVecDirGet(&obj->coords, &gCameraList->pos, &sp10);
     obj->omObj1->rot.y = MBDVecAngleGet(&sp10);
     obj->omObj1->rot.z = 0;
 }
 
-void func_800EB8B0_name_81(s16 playerNoOne, s16 playerNoTwo) {
+// Swap the board positions of two players.
+void MBDPlayerMasuSwap(s16 playerNoOne, s16 playerNoTwo) {
     GW_PLAYER *playerOne = MBDGetPlayerStruct(playerNoOne);
     GW_PLAYER *playerTwo = MBDGetPlayerStruct(playerNoTwo);
     u8 prev_clink;
@@ -200,7 +209,8 @@ void func_800EB8B0_name_81(s16 playerNoOne, s16 playerNoTwo) {
     playerTwo->rev = prev_rev;
 }
 
-s16 func_800EB984_name_81(void) {
+// Count all players' stars.
+s16 MBDTotalStarGet(void) {
     s32 total = 0;
     s32 i;
 
@@ -210,19 +220,22 @@ s16 func_800EB984_name_81(void) {
     return total;
 }
 
-s16 func_800EB9D4_name_81(s8 arg0) {
+// True with roughly the given percent chance.
+s16 MBDRandCheck100(s8 arg0) {
     u8 randByte = rand8();
     s32 chance = arg0;
     return (randByte * 99 >> 8) < chance;
 }
 
-s16 func_800EBA1C_name_81(void) {
+// Get the number of turns left.
+s16 MBDTurnLeftGet(void) {
     GW_SYSTEM *system = &GwSystem;
 
     return system->total_turns - system->current_turn + 1;
 }
 
-s32 func_800EBA50_name_81(s16 arg0, f32 arg1) {
+// 1 if the stick is pushed at least this far.
+s32 MBDPadStickTiltCheck(s16 arg0, f32 arg1) {
     Vec sp10;
     s32 var_v0;
 
@@ -238,11 +251,14 @@ s32 func_800EBA50_name_81(s16 arg0, f32 arg1) {
     return var_v0;
 }
 
-void func_800EBAD4_name_81(s32 index) {
-    func_800EED30_name_81(D_801011E0_name_81[(s16)index]);
+// Set the message speed from the option level.
+void MBDMesSpeedLevelSet(s32 index) {
+    MBDMesSpeedSet(mbdMesSpeedTbl[(s16)index]);
 }
 
-void func_800EBB00_name_81(void) {
+// Rotate a direction from one heading to another over a number of frames, optionally
+// with two extra full turns.
+void sMBDVecTurnProc(void) {
     UnkVecStruct *temp_s0 = HuPrcCurrentGet()->user_data;
     s32 temp_s1 = temp_s0->unk_1C;
     f32 var_f22 = MBDVecAngleGet(&temp_s0->unk_00);
@@ -278,8 +294,9 @@ void func_800EBB00_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-Process *func_800EBC60_name_81(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3) {
-    Process *temp_v0 = omAddPrcObj(func_800EBB00_name_81, 0x4002U, 0, 0x80);
+// Start turning a direction over some frames.
+Process *MBDVecTurnCreate(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3) {
+    Process *temp_v0 = omAddPrcObj(sMBDVecTurnProc, 0x4002U, 0, 0x80);
     UnkVecStruct *temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct));
 
     temp_v0->user_data = temp_v0_2;
@@ -291,8 +308,9 @@ Process *func_800EBC60_name_81(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3) {
     return temp_v0;
 }
 
-Process *func_800EBD1C_name_81(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3) {
-    Process *temp_v0 = omAddPrcObj(func_800EBB00_name_81, 0x4002U, 0, 0x80);
+// Same, applied through the model matrix.
+Process *MBDVecTurnMtxCreate(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3) {
+    Process *temp_v0 = omAddPrcObj(sMBDVecTurnProc, 0x4002U, 0, 0x80);
     UnkVecStruct *temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkVecStruct));
 
     temp_v0->user_data = temp_v0_2;
@@ -304,16 +322,18 @@ Process *func_800EBD1C_name_81(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3) {
     return temp_v0;
 }
 
-void func_800EBDDC_name_81(s16 playerNo, s32 arg1, s16 masuAbsIndex) {
+// Turn a player towards a space over a number of frames.
+void MBDPlayerTurnToMasu(s16 playerNo, s32 arg1, s16 masuAbsIndex) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
     Vec sp10;
 
     HuVecSubtract(&sp10, &MBDMasuGet(masuAbsIndex)->coords, &player->player_obj->coords);
     MBDVecNormalize(&sp10);
-    func_800EBC60_name_81(&player->player_obj->rot, &sp10, &player->player_obj->rot, arg1);
+    MBDVecTurnCreate(&player->player_obj->rot, &sp10, &player->player_obj->rot, arg1);
 }
 
-void func_800EBE60_name_81(omObjData *obj) {
+// Move a position in a straight line over a fixed number of frames.
+void MBDPosMoveProc(omObjData *obj) {
     UnkProcess *temp_s0 = HuPrcCurrentGet()->user_data;
     s32 interpolationTime = temp_s0->interpolationTime;
 
@@ -328,8 +348,9 @@ void func_800EBE60_name_81(omObjData *obj) {
     omDelPrcObj(NULL);
 }
 
-Process *func_800EBF2C_name_81(Vec *arg0, Vec *arg1, Vec *outVec, s32 interpolationTime) {
-    Process *interpolationProcess = omAddPrcObj(func_800EBE60_name_81, 0x4002, 0, 0x50);
+// Start moving a player to a position.
+Process *MBDPlayerPosMoveCreate(Vec *arg0, Vec *arg1, Vec *outVec, s32 interpolationTime) {
+    Process *interpolationProcess = omAddPrcObj(MBDPosMoveProc, 0x4002, 0, 0x50);
     UnkProcess *temp_v0_2 = HuMemMemoryAlloc(interpolationProcess->heap, sizeof(UnkProcess));
 
     interpolationProcess->user_data = temp_v0_2;
@@ -340,7 +361,8 @@ Process *func_800EBF2C_name_81(Vec *arg0, Vec *arg1, Vec *outVec, s32 interpolat
     return interpolationProcess;
 }
 
-void func_800EBFE0_name_81(s16 arg0, s32 arg1) {
+// given a playerNo and interpolation time, walks a player to the next space
+void MBDPlayerPosMoveSet(s16 arg0, s32 arg1) {
     Vec sp10;
     Vec sp20;
     Vec sp30;
@@ -348,23 +370,25 @@ void func_800EBFE0_name_81(s16 arg0, s32 arg1) {
     Process *proc;
 
     player = MBDGetPlayerStruct(arg0);
-    func_800EB680_name_81(arg0, MBDMasuLinkMasuIdGet(player->clink, player->cidx), &sp10);
-    func_800EB680_name_81(arg0, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &sp20);
+    MBDMasuPosGet(arg0, MBDMasuLinkMasuIdGet(player->clink, player->cidx), &sp10);
+    MBDMasuPosGet(arg0, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &sp20);
     if (!(player->rev & 4)) {
         MBDVecDirGet(&sp10, &sp20, &sp30);
     } else {
         MBDVecDirGet(&sp20, &sp10, &sp30);
     }
-    func_800EBC60_name_81(&player->player_obj->rot, &sp30, &player->player_obj->rot, arg1);
-    proc = func_800EBF2C_name_81(&sp10, &sp20, &player->player_obj->coords, arg1);
+    MBDVecTurnCreate(&player->player_obj->rot, &sp30, &player->player_obj->rot, arg1);
+    proc = MBDPlayerPosMoveCreate(&sp10, &sp20, &player->player_obj->coords, arg1);
     HuPrcChildLink(HuPrcCurrentGet(), proc);
     HuPrcChildWait();
 }
 
-void func_800EC114_name_81(void) {
+// Does nothing.
+void MBDStub1(void) {
 }
 
-void func_800EC11C_name_81(void) {
+// Move a position towards a target at a fixed speed, ending exactly on it.
+void sMBDPosStepProc(void) {
     UnkVecStruct2 *temp_s0 = HuPrcCurrentGet()->user_data;
     f32 temp_f20 = temp_s0->unk_1C;
     Vec *temp_s1 = &temp_s0->coords;
@@ -382,11 +406,12 @@ void func_800EC11C_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-Process *func_800EC1E4_name_81(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
+// Start moving a position to a target.
+Process *MBDPosMoveCreate(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
     Process *temp_v0;
     SnowmanMoveWork *temp_v0_2;
 
-    temp_v0 = omAddPrcObj(func_800EC11C_name_81, 0x4002, 0, 0x50);
+    temp_v0 = omAddPrcObj(sMBDPosStepProc, 0x4002, 0, 0x50);
     temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(SnowmanMoveWork));
     temp_v0->user_data = temp_v0_2;
     temp_v0_2->pos = *arg0;
@@ -396,7 +421,8 @@ Process *func_800EC1E4_name_81(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
     return temp_v0;
 }
 
-void func_800EC298_name_81(void) {
+// Move a position in a straight line at a fixed speed.
+void sMBDPosMoveLineProc(void) {
     SnowmanMoveWork *work = HuPrcCurrentGet()->user_data;
     s32 done = FALSE;
     f32 speed = work->speed;
@@ -419,11 +445,12 @@ void func_800EC298_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-Process *func_800EC36C_name_81(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
+// Like MBDPosStepCreate, but the last move is a full step instead of stopping on the target.
+Process *MBDPosMoveLineCreate(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
     Process *temp_v0;
     SnowmanMoveWork *temp_v0_2;
 
-    temp_v0 = omAddPrcObj(func_800EC298_name_81, 0x4002, 0, 0x50);
+    temp_v0 = omAddPrcObj(sMBDPosMoveLineProc, 0x4002, 0, 0x50);
     temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(SnowmanMoveWork));
     temp_v0->user_data = temp_v0_2;
     temp_v0_2->pos = *arg0;
@@ -433,40 +460,42 @@ Process *func_800EC36C_name_81(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
     return temp_v0;
 }
 
-void func_800EC420_name_81(s16 arg0, f32 arg1) {
+// Walk a player to the next space at a fixed speed and wait.
+void MBDPlayerPosStepSet(s16 arg0, f32 arg1) {
     Vec sp10;
     Vec sp20;
     GW_PLAYER *player;
     Process *proc;
 
     player = MBDGetPlayerStruct(arg0);
-    func_800EB680_name_81(arg0, MBDMasuLinkMasuIdGet(player->clink, player->cidx), &sp10);
-    func_800EB680_name_81(arg0, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &sp20);
+    MBDMasuPosGet(arg0, MBDMasuLinkMasuIdGet(player->clink, player->cidx), &sp10);
+    MBDMasuPosGet(arg0, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &sp20);
     if (!(player->rev & 4)) {
         MBDVecDirGet(&sp10, &sp20, &player->player_obj->rot);
     } else {
         MBDVecDirGet(&sp20, &sp10, &player->player_obj->rot);
     }
-    proc = func_800EC1E4_name_81(&sp10, &sp20, &player->player_obj->coords, arg1);
+    proc = MBDPosMoveCreate(&sp10, &sp20, &player->player_obj->coords, arg1);
     HuPrcChildLink(HuPrcCurrentGet(), proc);
     HuPrcChildWait();
 }
 
-void func_800EC548_name_81(s16 playerNo, Vec *cur, Vec *next, Vec *after, Vec *dir) {
+// Get the next path positions and direction of a player.
+void MBDPlayerPathGet(s16 playerNo, Vec *cur, Vec *next, Vec *after, Vec *dir) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
     s16 id;
 
-    func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->clink, player->cidx), cur);
-    func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), next);
+    MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->clink, player->cidx), cur);
+    MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), next);
     if (player->nnlink >= 0 && player->nnidx >= 0) {
-        func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->nnlink, player->nnidx), after);
+        MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->nnlink, player->nnidx), after);
     } else {
         if (!(player->rev & 1)) {
             id = MBDMasuLinkMasuIdGet(player->nlink, player->nidx + 1);
         } else {
             id = MBDMasuLinkMasuIdGet(player->nlink, player->nidx - 1);
         }
-        func_800EB680_name_81(playerNo, id, after);
+        MBDMasuPosGet(playerNo, id, after);
     }
     if (!(player->rev & 4)) {
         MBDVecDirGet(cur, next, dir);
@@ -475,7 +504,8 @@ void func_800EC548_name_81(s16 playerNo, Vec *cur, Vec *next, Vec *after, Vec *d
     }
 }
 
-void func_800EC6F4_name_81(void) {
+// Walk the front partner along the path.
+void sMBDPartnerFrontWalkProc(void) {
     Vec start;
     Vec mid;
     Vec end;
@@ -491,7 +521,7 @@ void func_800EC6F4_name_81(void) {
     f32 heading;
     f32 angle;
 
-    func_800EC548_name_81(player, &start, &mid, &end, &dir);
+    MBDPlayerPathGet(player, &start, &mid, &end, &dir);
     proc = HuPrcCurrentGet();
     partner = MBDGetPlayerPartnerRef(player, 0);
     if (!(gwPlayer->rev & 4)) {
@@ -503,7 +533,7 @@ void func_800EC6F4_name_81(void) {
         HuVecCopy3F(&from, &partner->coords);
         HuVecCopy3F(&to, &start);
     }
-    HuPrcChildLink(proc, func_800EC36C_name_81(&from, &to, &partner->coords, speed));
+    HuPrcChildLink(proc, MBDPosMoveLineCreate(&from, &to, &partner->coords, speed));
     HuPrcChildWait();
     if (gwPlayer->rev & 4) {
         heading = MBDVecAngleGet(&dir);
@@ -517,13 +547,14 @@ void func_800EC6F4_name_81(void) {
     to.y = mid.y;
     HuVecCopy3F(&from, &partner->coords);
     HuVecCopy3F(&partner->rot, &dir);
-    HuPrcChildLink(proc, func_800EC1E4_name_81(&from, &to, &partner->coords, speed));
+    HuPrcChildLink(proc, MBDPosMoveCreate(&from, &to, &partner->coords, speed));
     HuPrcChildWait();
     omDelPrcObj(NULL);
 }
 
-Process *func_800EC91C_name_81(s16 value, f32 speed) {
-    Process *process = omAddPrcObj(func_800EC6F4_name_81, 0x4003, 0, 0x40);
+// Start the front partner walking.
+Process *MBDPartnerFrontWalkCreate(s16 value, f32 speed) {
+    Process *process = omAddPrcObj(sMBDPartnerFrontWalkProc, 0x4003, 0, 0x40);
     NamePrcFloatArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NamePrcFloatArgs));
 
     process->user_data = args;
@@ -532,7 +563,8 @@ Process *func_800EC91C_name_81(s16 value, f32 speed) {
     return process;
 }
 
-void func_800EC99C_name_81(void) {
+// Walk the back partner along the path.
+void sMBDPartnerBackWalkProc(void) {
     Vec start;
     Vec mid;
     Vec end;
@@ -548,7 +580,7 @@ void func_800EC99C_name_81(void) {
     f32 heading;
     f32 angle;
 
-    func_800EC548_name_81(player, &start, &mid, &end, &dir);
+    MBDPlayerPathGet(player, &start, &mid, &end, &dir);
     proc = HuPrcCurrentGet();
     partner = MBDGetPlayerPartnerRef(player, 1);
     if (!(gwPlayer->rev & 4)) {
@@ -560,7 +592,7 @@ void func_800EC99C_name_81(void) {
         HuVecCopy3F(&from, &partner->coords);
         HuVecCopy3F(&to, &mid);
     }
-    HuPrcChildLink(proc, func_800EC36C_name_81(&from, &to, &partner->coords, speed));
+    HuPrcChildLink(proc, MBDPosMoveLineCreate(&from, &to, &partner->coords, speed));
     HuPrcChildWait();
     if (!(gwPlayer->rev & 4)) {
         heading = MBDVecAngleGet(&dir);
@@ -574,13 +606,14 @@ void func_800EC99C_name_81(void) {
     to.y = mid.y;
     HuVecCopy3F(&from, &partner->coords);
     HuVecCopy3F(&partner->rot, &dir);
-    HuPrcChildLink(proc, func_800EC1E4_name_81(&from, &to, &partner->coords, speed));
+    HuPrcChildLink(proc, MBDPosMoveCreate(&from, &to, &partner->coords, speed));
     HuPrcChildWait();
     omDelPrcObj(NULL);
 }
 
-Process *func_800ECBB4_name_81(s16 value, f32 speed) {
-    Process *process = omAddPrcObj(func_800EC99C_name_81, 0x4003, 0, 0x40);
+// Start the back partner walking.
+Process *MBDPartnerBackWalkCreate(s16 value, f32 speed) {
+    Process *process = omAddPrcObj(sMBDPartnerBackWalkProc, 0x4003, 0, 0x40);
     NamePrcFloatArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NamePrcFloatArgs));
 
     process->user_data = args;
@@ -589,22 +622,24 @@ Process *func_800ECBB4_name_81(s16 value, f32 speed) {
     return process;
 }
 
-void func_800ECC34_name_81(s16 playerNo, f32 speed) {
+// Walk a player and partners one space.
+void MBDPlayerWalkExec(s16 playerNo, f32 speed) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
     Process *proc = HuPrcCurrentGet();
 
     if (player->stats.partners.frontID != -1) {
-        HuPrcChildLink(proc, func_800EC91C_name_81(playerNo, speed));
+        HuPrcChildLink(proc, MBDPartnerFrontWalkCreate(playerNo, speed));
     }
     if (player->stats.partners.backID != -1) {
-        HuPrcChildLink(proc, func_800ECBB4_name_81(playerNo, speed));
+        HuPrcChildLink(proc, MBDPartnerBackWalkCreate(playerNo, speed));
     }
-    func_800EC420_name_81(playerNo, speed);
+    MBDPlayerPosStepSet(playerNo, speed);
     player->nnlink = -1;
     player->nnidx = -1;
 }
 
-void func_800ECD0C_name_81(s16 playerNo, s16 link, s16 idx) {
+// Set the player's position on the space links (current, next and previous).
+void MBDMoveMasuSet(s16 playerNo, s16 link, s16 idx) {
     GW_PLAYER *player;
 
     player = MBDGetPlayerStruct(playerNo);
@@ -620,7 +655,8 @@ void func_800ECD0C_name_81(s16 playerNo, s16 link, s16 idx) {
     }
 }
 
-void func_800ECD88_name_81(s16 playerNo, s16 arg1, s16 arg2) {
+// Advance the player's path links by one space.
+void MBDMoveNextMasuSet(s16 playerNo, s16 arg1, s16 arg2) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
 
     if (arg1 > -1) {
@@ -631,21 +667,24 @@ void func_800ECD88_name_81(s16 playerNo, s16 arg1, s16 arg2) {
     }
 }
 
-void func_800ECDE8_name_81(void) {
+// Make the current player walk in reverse.
+void MBDPlayerRevFlagSet(void) {
     GW_PLAYER *temp_v0;
 
     temp_v0 = MBDGetPlayerStruct(-1);
     temp_v0->rev |= 1;
 }
 
-void func_800ECE10_name_81(void) {
+// Make the current player walk forward.
+void MBDPlayerRevFlagClear(void) {
     GW_PLAYER *temp_v0;
 
     temp_v0 = MBDGetPlayerStruct(-1);
     temp_v0->rev &= 0xFE;
 }
 
-void func_800ECE38_name_81(s32 arg0) {
+// Turn a player along the path.
+void MBDPlayerRotReset(s32 arg0) {
     Vec sp10;
     Vec sp20;
     GW_PLAYER *player;
@@ -653,8 +692,8 @@ void func_800ECE38_name_81(s32 arg0) {
 
     player = MBDGetPlayerStruct(arg0);
     id = MBDMasuLinkMasuIdGet(player->clink, player->cidx);
-    func_800EB680_name_81(arg0, id, &sp10);
-    func_800EB680_name_81(arg0, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &sp20);
+    MBDMasuPosGet(arg0, id, &sp10);
+    MBDMasuPosGet(arg0, MBDMasuLinkMasuIdGet(player->nlink, player->nidx), &sp20);
     if (!(player->rev & 4)) {
         MBDVecDirGet(&sp10, &sp20, &player->player_obj->rot);
     } else {
@@ -662,7 +701,8 @@ void func_800ECE38_name_81(s32 arg0) {
     }
 }
 
-void func_800ECF1C_name_81(s32 playerIndex, Vec *frontDir, Vec *backDir) {
+// Get where the partners stand beside the player.
+void MBDPartnerOfsGet(s32 playerIndex, Vec *frontDir, Vec *backDir) {
     Vec start;
     Vec mid;
     Vec end;
@@ -670,8 +710,8 @@ void func_800ECF1C_name_81(s32 playerIndex, Vec *frontDir, Vec *backDir) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
     s16 playerNo = playerIndex;
 
-    func_800EC548_name_81(playerNo, &start, &mid, &end, &dir);
-    func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->blink, player->bidx), &end);
+    MBDPlayerPathGet(playerNo, &start, &mid, &end, &dir);
+    MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->blink, player->bidx), &end);
     if (!(player->rev & 4)) {
         f32 frontAngle;
         f32 backAngle;
@@ -703,7 +743,8 @@ void func_800ECF1C_name_81(s32 playerIndex, Vec *frontDir, Vec *backDir) {
     }
 }
 
-void func_800ED118_name_81(s32 playerIndex, Vec *frontDir, Vec *backDir) {
+// Get the directions to the next and previous spaces.
+void MBDPlayerPathDirGet(s32 playerIndex, Vec *frontDir, Vec *backDir) {
     Vec start;
     Vec mid;
     Vec end;
@@ -711,8 +752,8 @@ void func_800ED118_name_81(s32 playerIndex, Vec *frontDir, Vec *backDir) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
     s16 playerNo = playerIndex;
 
-    func_800EC548_name_81(playerNo, &start, &mid, &end, &dir);
-    func_800EB680_name_81(playerNo, MBDMasuLinkMasuIdGet(player->blink, player->bidx), &end);
+    MBDPlayerPathGet(playerNo, &start, &mid, &end, &dir);
+    MBDMasuPosGet(playerNo, MBDMasuLinkMasuIdGet(player->blink, player->bidx), &end);
     if (!(player->rev & 4)) {
         MBDVecDirGet(&start, &mid, frontDir);
         MBDVecDirGet(&end, &start, backDir);
@@ -722,13 +763,14 @@ void func_800ED118_name_81(s32 playerIndex, Vec *frontDir, Vec *backDir) {
     }
 }
 
-void func_800ED214_name_81(s32 playerIndex) {
+// Place the partners beside the player.
+void MBDPartnerPosSet(s32 playerIndex) {
     Vec sp10;
     Vec sp20;
     GW_PLAYER *player = MBDGetPlayerStruct(playerIndex);
     Object *partner;
 
-    func_800ECF1C_name_81(playerIndex, &sp10, &sp20);
+    MBDPartnerOfsGet(playerIndex, &sp10, &sp20);
 
     if (player->stats.partners.frontID != PARTNER_NONE) {
         partner = MBDGetPlayerPartnerRef(playerIndex, PARTNER_FRONT);
@@ -748,7 +790,8 @@ void func_800ED214_name_81(s32 playerIndex) {
     }
 }
 
-void func_800ED31C_name_81(void) {
+// Turn and move the front partner into place.
+void sMBDPartnerFrontJoinProc(void) {
     Vec start;
     Vec mid;
     Vec end;
@@ -762,7 +805,7 @@ void func_800ED31C_name_81(void) {
     Object *partner;
     f32 angle;
 
-    func_800EC548_name_81(player, &start, &mid, &end, &dir);
+    MBDPlayerPathGet(player, &start, &mid, &end, &dir);
     proc = HuPrcCurrentGet();
     partner = MBDGetPlayerPartnerRef(player, 0);
     MBDVecDirGet(&start, &mid, &dir);
@@ -772,14 +815,15 @@ void func_800ED31C_name_81(void) {
     to.y = start.y;
     HuVecCopy3F(&from, &partner->coords);
     HuVecCopy3F(&partner->rot, &dir);
-    HuPrcChildLink(proc, func_800EBF2C_name_81(&from, &to, &partner->coords, time));
-    func_800EF7C8_name_81(partner, 5.0f, -5.0f / (time / 2));
+    HuPrcChildLink(proc, MBDPlayerPosMoveCreate(&from, &to, &partner->coords, time));
+    MBDObjJumpStart(partner, 5.0f, -5.0f / (time / 2));
     HuPrcChildWait();
     omDelPrcObj(NULL);
 }
 
-Process *func_800ED4AC_name_81(s16 id, s32 arg) {
-    Process *process = omAddPrcObj(func_800ED31C_name_81, 0x4003, 0, 0x40);
+// Start that movement.
+Process *MBDPartnerFrontJoinCreate(s16 id, s32 arg) {
+    Process *process = omAddPrcObj(sMBDPartnerFrontJoinProc, 0x4003, 0, 0x40);
     NameEventArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NameEventArgs));
 
     process->user_data = args;
@@ -788,7 +832,8 @@ Process *func_800ED4AC_name_81(s16 id, s32 arg) {
     return process;
 }
 
-void func_800ED520_name_81(void) {
+// Step the front partner into place.
+void sMBDPartnerFrontStepProc(void) {
     Vec start;
     Vec mid;
     Vec end;
@@ -802,7 +847,7 @@ void func_800ED520_name_81(void) {
     Object *partner;
     f32 angle;
 
-    func_800EC548_name_81(player, &start, &mid, &end, &dir);
+    MBDPlayerPathGet(player, &start, &mid, &end, &dir);
     proc = HuPrcCurrentGet();
     partner = MBDGetPlayerPartnerRef(player, 0);
     MBDVecDirGet(&start, &mid, &dir);
@@ -812,13 +857,14 @@ void func_800ED520_name_81(void) {
     to.y = start.y;
     HuVecCopy3F(&from, &partner->coords);
     HuVecCopy3F(&partner->rot, &dir);
-    HuPrcChildLink(proc, func_800EC1E4_name_81(&from, &to, &partner->coords, speed));
+    HuPrcChildLink(proc, MBDPosMoveCreate(&from, &to, &partner->coords, speed));
     HuPrcChildWait();
     omDelPrcObj(NULL);
 }
 
-Process *func_800ED68C_name_81(s16 value, f32 speed) {
-    Process *process = omAddPrcObj(func_800ED520_name_81, 0x4003, 0, 0x40);
+// Start that step.
+Process *MBDPartnerFrontStepCreate(s16 value, f32 speed) {
+    Process *process = omAddPrcObj(sMBDPartnerFrontStepProc, 0x4003, 0, 0x40);
     NamePrcFloatArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NamePrcFloatArgs));
 
     process->user_data = args;
@@ -827,26 +873,28 @@ Process *func_800ED68C_name_81(s16 value, f32 speed) {
     return process;
 }
 
-Process *func_800ED70C_name_81(s32 player, s32 instant) {
+// Start the front partner returning, at once or walking.
+Process *MBDPartnerFrontReturnCreate(s32 player, s32 instant) {
     Process *process = NULL;
 
     if (MBDGetPlayerStruct(player)->stats.partners.frontID != -1) {
         if (instant) {
-            process = func_800ED4AC_name_81(player, 15);
+            process = MBDPartnerFrontJoinCreate(player, 15);
         } else {
-            process = func_800ED68C_name_81(player, 3.0f);
+            process = MBDPartnerFrontStepCreate(player, 3.0f);
         }
     }
     return process;
 }
 
-void func_800ED788_name_81(s32 arg0) {
+// Return the front partner and wait.
+void MBDPartnerFrontReturnExec(s32 arg0) {
     Process *process;
 
     if (GwSystem.current_board_index == 3) {
-        process = func_800ED70C_name_81(arg0, 1);
+        process = MBDPartnerFrontReturnCreate(arg0, 1);
     } else {
-        process = func_800ED70C_name_81(arg0, 0);
+        process = MBDPartnerFrontReturnCreate(arg0, 0);
     }
     if (process != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), process);
@@ -854,7 +902,8 @@ void func_800ED788_name_81(s32 arg0) {
     }
 }
 
-void func_800ED7EC_name_81(void) {
+// Turn and move the back partner into place.
+void sMBDPartnerBackJoinProc(void) {
     Vec start;
     Vec mid;
     Vec end;
@@ -869,8 +918,8 @@ void func_800ED7EC_name_81(void) {
     Object *partner;
     f32 angle;
 
-    func_800EC548_name_81(player, &start, &mid, &end, &dir);
-    func_800EB680_name_81(player, MBDMasuLinkMasuIdGet(gwPlayer->blink, gwPlayer->bidx), &end);
+    MBDPlayerPathGet(player, &start, &mid, &end, &dir);
+    MBDMasuPosGet(player, MBDMasuLinkMasuIdGet(gwPlayer->blink, gwPlayer->bidx), &end);
     proc = HuPrcCurrentGet();
     partner = MBDGetPlayerPartnerRef(player, 1);
     MBDVecDirGet(&end, &start, &dir);
@@ -880,14 +929,15 @@ void func_800ED7EC_name_81(void) {
     to.y = start.y;
     HuVecCopy3F(&from, &partner->coords);
     HuVecCopy3F(&partner->rot, &dir);
-    HuPrcChildLink(proc, func_800EBF2C_name_81(&from, &to, &partner->coords, speed));
-    func_800EF7C8_name_81(partner, 5.0f, -5.0f / (speed / 2));
+    HuPrcChildLink(proc, MBDPlayerPosMoveCreate(&from, &to, &partner->coords, speed));
+    MBDObjJumpStart(partner, 5.0f, -5.0f / (speed / 2));
     HuPrcChildWait();
     omDelPrcObj(NULL);
 }
 
-Process *func_800ED9C4_name_81(s16 arg0, s32 arg1) {
-    Process *process = omAddPrcObj(func_800ED7EC_name_81, 0x4003, 0, 0x40);
+// Start that movement.
+Process *MBDPartnerBackJoinCreate(s16 arg0, s32 arg1) {
+    Process *process = omAddPrcObj(sMBDPartnerBackJoinProc, 0x4003, 0, 0x40);
     NamePrcArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NamePrcArgs));
 
     process->user_data = args;
@@ -896,7 +946,8 @@ Process *func_800ED9C4_name_81(s16 arg0, s32 arg1) {
     return process;
 }
 
-void func_800EDA38_name_81(void) {
+// Step the back partner into place.
+void sMBDPartnerBackStepProc(void) {
     Vec start;
     Vec mid;
     Vec end;
@@ -911,8 +962,8 @@ void func_800EDA38_name_81(void) {
     Object *partner;
     f32 angle;
 
-    func_800EC548_name_81(player, &start, &mid, &end, &dir);
-    func_800EB680_name_81(player, MBDMasuLinkMasuIdGet(gwPlayer->blink, gwPlayer->bidx), &end);
+    MBDPlayerPathGet(player, &start, &mid, &end, &dir);
+    MBDMasuPosGet(player, MBDMasuLinkMasuIdGet(gwPlayer->blink, gwPlayer->bidx), &end);
     proc = HuPrcCurrentGet();
     partner = MBDGetPlayerPartnerRef(player, 1);
     MBDVecDirGet(&end, &start, &dir);
@@ -922,13 +973,14 @@ void func_800EDA38_name_81(void) {
     to.y = start.y;
     HuVecCopy3F(&from, &partner->coords);
     HuVecCopy3F(&partner->rot, &dir);
-    HuPrcChildLink(proc, func_800EC1E4_name_81(&from, &to, &partner->coords, speed));
+    HuPrcChildLink(proc, MBDPosMoveCreate(&from, &to, &partner->coords, speed));
     HuPrcChildWait();
     omDelPrcObj(NULL);
 }
 
-Process *func_800EDBEC_name_81(s16 value, f32 speed) {
-    Process *process = omAddPrcObj(func_800EDA38_name_81, 0x4003, 0, 0x40);
+// Start that step.
+Process *MBDPartnerBackStepCreate(s16 value, f32 speed) {
+    Process *process = omAddPrcObj(sMBDPartnerBackStepProc, 0x4003, 0, 0x40);
     NamePrcFloatArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NamePrcFloatArgs));
 
     process->user_data = args;
@@ -937,26 +989,28 @@ Process *func_800EDBEC_name_81(s16 value, f32 speed) {
     return process;
 }
 
-Process *func_800EDC6C_name_81(s32 player, s32 instant) {
+// Start the back partner returning, at once or walking.
+Process *MBDPartnerBackReturnCreate(s32 player, s32 instant) {
     Process *process = NULL;
 
     if (MBDGetPlayerStruct(player)->stats.partners.backID != -1) {
         if (instant) {
-            process = func_800ED9C4_name_81(player, 15);
+            process = MBDPartnerBackJoinCreate(player, 15);
         } else {
-            process = func_800EDBEC_name_81(player, 3.0f);
+            process = MBDPartnerBackStepCreate(player, 3.0f);
         }
     }
     return process;
 }
 
-void func_800EDCE8_name_81(s32 arg0) {
+// Return the back partner and wait.
+void MBDPartnerBackReturnExec(s32 arg0) {
     Process *process;
 
     if (GwSystem.current_board_index == 3) {
-        process = func_800EDC6C_name_81(arg0, 1);
+        process = MBDPartnerBackReturnCreate(arg0, 1);
     } else {
-        process = func_800EDC6C_name_81(arg0, 0);
+        process = MBDPartnerBackReturnCreate(arg0, 0);
     }
     if (process != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), process);

@@ -1,16 +1,16 @@
 #include "common.h"
 #include "ovl_81.h"
 
-extern struct Name81Point *D_801015BC_name_81[];
+extern struct Name81Point *mbdStatusSprPosTbl[];
 
-extern s16 D_80105440_name_81;
-extern f32 D_80105424_name_81;
-extern Vec2f D_80105428_name_81;
-extern Vec2f D_80105430_name_81;
+extern s16 mbdStatusMoveTime;
+extern f32 mbdStatusAnimCnt;
+extern Vec2f mbdStatusAnimPos;
+extern Vec2f mbdStatusAnimVel;
 
-void func_800F6FE8_name_81(omObjData *obj);
+void sMBDCoinTakeMain(omObjData *obj);
 
-typedef struct Name81Panel {
+typedef struct MbdStatusPanel {
     /* 0x00 */ u8 flags;
     /* 0x01 */ s8 prevStars;
     /* 0x02 */ s16 prevCoins;
@@ -20,10 +20,10 @@ typedef struct Name81Panel {
     /* 0x0a */ char unk0A[2];
     /* 0x0c */ f32 x;
     /* 0x10 */ f32 y;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
-    /* 0x1c */ f32 unk1C;
-    /* 0x20 */ f32 unk20;
+    /* 0x14 */ f32 destX;
+    /* 0x18 */ f32 destY;
+    /* 0x1c */ f32 velX;
+    /* 0x20 */ f32 velY;
     /* 0x24 */ f32 unk24;
     f32 unk28;
     /* 0x2c */ omObjData *unk2C;
@@ -35,61 +35,62 @@ typedef struct Name81Panel {
     /* 0x66 */ char unk66[4];
     /* 0x6a */ s8 unk6A;
     /* 0x6b */ s8 unk6B;
-} Name81Panel; // sizeof 0x6C
-extern Name81Panel D_80105630_name_81[];
-extern omObjData *D_80105444_name_81[];
+} MbdStatusPanel; // sizeof 0x6C
+extern MbdStatusPanel mbdStatusData[];
+extern omObjData *mbdStatusMoveObj[];
 
-extern s32 D_801014E0_name_81;
-extern s32 D_801014E4_name_81;
-extern s16 D_80105420_name_81;
-extern s16 D_80105422_name_81;
+extern s32 mbdStatusValueUpdateF;
+extern s32 mbdStatusFlag;
+extern s16 mbdStatusAnimTimer1;
+extern s16 mbdStatusAnimTimer2;
 
-void func_800F7228_name_81(s32 playerIndex, s32 coinAmount, s32 arg2);
+void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2);
 
-void func_800F37E0_name_81(s32 playerNo, s32 amount);
+void MBDPlayerCoinAdd(s32 playerNo, s32 amount);
 
 typedef struct Name81Point {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
 } Name81Point;
-extern Name81Point D_801014E8_name_81[];
-extern Name81Point D_801015A4_name_81[];
-extern Name81Point D_801015B0_name_81[];
-void func_800F6550_name_81(s32 playerNo, s16 x, s16 y);
+extern Name81Point mbdStatusPosTbl[];
+extern Name81Point mbdStatusIconPosTbl1[];
+extern Name81Point mbdStatusIconPosTbl2[];
+void MBDStatusPosSet(s32 playerNo, s16 x, s16 y);
 
-void func_800F6408_name_81(s32 playerNo);
-void func_800F6220_name_81(void);
-extern Process *D_80105410_name_81;
+void sMBDStatusKill(s32 playerNo);
+void MBDStatusGfxKill(void);
+extern Process *mbdStatusProc;
 
-void func_800F7458_name_81(s32 index, f32 x, f32 y);
+void MBDStatusScaleSet(s32 index, f32 x, f32 y);
 
-extern s16 D_80105414_name_81[];
+extern s16 mbdStatusSprFiles[];
 
-void func_800F6110_name_81(void);
-extern s32 D_801015E0_name_81[];
-void func_800F628C_name_81(s32);
-void func_800F4F20_name_81(void);
+void MBDStatusGfxLoad(void);
+extern s32 mbdStatusCharFileTbl[];
+void MBDStatusSprInit(s32);
+void sMBDStatusMain(void);
 
-extern s8 D_80101660_name_81[][3];
+extern s8 mbdStatusPartSprTbl[][3];
 
-extern s8 D_80101660_name_81[][3];
+extern s8 mbdStatusPartSprTbl[][3];
 
-extern s32 D_80101620_name_81[];
+extern s32 mbdStatusPartnerFileTbl[];
 
-extern Vec2f D_80105438_name_81;
-void func_800F4710_name_81(s32 playerNo);
+extern Vec2f mbdStatusAnimAccel;
+void sMBDStatusValueUpdate(s32 playerNo);
 
-extern Name81Point *D_80101650_name_81[];
-extern u8 D_801015C4_name_81[];
+extern Name81Point *mbdStatusOrderPosTbl[];
+extern u8 mbdStatusMoveSlotTbl[];
 
-void func_800F4710_name_81(s32 playerNo) {
+// Redraw a player's coin and star numbers when they change.
+void sMBDStatusValueUpdate(s32 playerNo) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
-    Name81Panel *panel = &D_80105630_name_81[playerNo];
+    MbdStatusPanel *panel = &mbdStatusData[playerNo];
     u8 digits[3];
     s32 numDigits;
     s32 i;
 
-    if (D_801014E0_name_81 != 0) {
+    if (mbdStatusValueUpdateF != 0) {
         if (panel->prevCoins != GwPlayer[playerNo].coin) {
             digits[0] = GwPlayer[playerNo].coin / 100;
             digits[1] = GwPlayer[playerNo].coin / 10 % 10;
@@ -126,17 +127,17 @@ void func_800F4710_name_81(s32 playerNo) {
             if (player->stats.partners.frontCost >= 10) {
                 HuSprAnmSet(panel->group, 0xF, (s8)(player->stats.partners.frontCost / 10), 0);
                 HuSprAnmSet(panel->group, 0x10, (s8)(player->stats.partners.frontCost % 10), 0);
-                if (panel->unk6A != player->stats.partners.frontCost && D_801014E4_name_81 != 0) {
+                if (panel->unk6A != player->stats.partners.frontCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
-                        HuSprPosSet(panel->group, i + 0xE, D_801015A4_name_81[i].x, -D_801015A4_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0xE, mbdStatusIconPosTbl1[i].x, -mbdStatusIconPosTbl1[i].y);
                     }
                 }
             } else {
                 HuSprAnmSet(panel->group, 0xF, player->stats.partners.frontCost, 0);
                 HuSprAttrSet(panel->group, 0x10, 0x8000);
-                if (panel->unk6A != player->stats.partners.frontCost && D_801014E4_name_81 != 0) {
+                if (panel->unk6A != player->stats.partners.frontCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
-                        HuSprPosSet(panel->group, i + 0xE, D_801015B0_name_81[i].x, -D_801015B0_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0xE, mbdStatusIconPosTbl2[i].x, -mbdStatusIconPosTbl2[i].y);
                     }
                 }
             }
@@ -152,17 +153,17 @@ void func_800F4710_name_81(s32 playerNo) {
             if (player->stats.partners.backCost >= 10) {
                 HuSprAnmSet(panel->group, 0x1A, (s8)(player->stats.partners.backCost / 10), 0);
                 HuSprAnmSet(panel->group, 0x1B, (s8)(player->stats.partners.backCost % 10), 0);
-                if (panel->unk6B != player->stats.partners.backCost && D_801014E4_name_81 != 0) {
+                if (panel->unk6B != player->stats.partners.backCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
-                        HuSprPosSet(panel->group, i + 0x19, D_801015A4_name_81[i].x, D_801015A4_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0x19, mbdStatusIconPosTbl1[i].x, mbdStatusIconPosTbl1[i].y);
                     }
                 }
             } else {
                 HuSprAnmSet(panel->group, 0x1A, player->stats.partners.backCost, 0);
                 HuSprAttrSet(panel->group, 0x1B, 0x8000);
-                if (panel->unk6B != player->stats.partners.backCost && D_801014E4_name_81 != 0) {
+                if (panel->unk6B != player->stats.partners.backCost && mbdStatusFlag != 0) {
                     for (i = 0; i < 3; i++) {
-                        HuSprPosSet(panel->group, i + 0x19, D_801015B0_name_81[i].x, D_801015B0_name_81[i].y);
+                        HuSprPosSet(panel->group, i + 0x19, mbdStatusIconPosTbl2[i].x, mbdStatusIconPosTbl2[i].y);
                     }
                 }
             }
@@ -184,28 +185,30 @@ void func_800F4710_name_81(s32 playerNo) {
     }
 }
 
-void func_800F4E90_name_81(void) {
-    Name81Panel *panel;
+// Hide every status sprite.
+void MBDStatusAllSprHide(void) {
+    MbdStatusPanel *panel;
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
-        panel = &D_80105630_name_81[i];
+        panel = &mbdStatusData[i];
         for (j = 0; j < 29; j++) {
             HuSprAttrSet(panel->group, j, 0x8000);
         }
     }
 }
 
-void func_800F4F20_name_81(void) {
-    Name81Panel *panel;
+// Per-frame update of the status panels.
+void sMBDStatusMain(void) {
+    MbdStatusPanel *panel;
     s32 i;
     s32 j;
 
     while (TRUE) {
         if (HmfPauseF == 0) {
             for (i = 0; i < 2; i++) {
-                panel = &D_80105630_name_81[i];
+                panel = &mbdStatusData[i];
                 if (panel->flags & 1) {
                     for (j = 0; j < 29; j++) {
                         HuSprAttrSet(panel->group, j, 0x8000);
@@ -241,35 +244,35 @@ void func_800F4F20_name_81(void) {
                 show:
                     HuSprAttrReset(panel->group, j, 0x8000);
                 }
-                func_800F4710_name_81(i);
+                sMBDStatusValueUpdate(i);
                 if (panel->state > 0) {
                     panel->state--;
-                    panel->x += panel->unk1C;
-                    panel->y += panel->unk20;
-                    panel->unk1C += panel->unk24;
-                    panel->unk20 += panel->unk28;
+                    panel->x += panel->velX;
+                    panel->y += panel->velY;
+                    panel->velX += panel->unk24;
+                    panel->velY += panel->unk28;
                 } else if (panel->state == -1) {
                     panel->state = -2;
                 } else if (panel->state != -2) {
-                    panel->x = panel->unk14;
-                    panel->y = panel->unk18;
+                    panel->x = panel->destX;
+                    panel->y = panel->destY;
                     panel->state = -1;
                 }
                 HuSprPosSet(panel->group, 0, (s32)(panel->x + 0.5f) + 0x30, (s32)(panel->y + 0.5f) + 0x18);
             }
-            if (D_80105420_name_81 != -1) {
-                D_80105424_name_81 -= 1.0f;
-                if (D_80105424_name_81 < 1.0f) {
-                    D_80105424_name_81 = 1.0f;
+            if (mbdStatusAnimTimer1 != -1) {
+                mbdStatusAnimCnt -= 1.0f;
+                if (mbdStatusAnimCnt < 1.0f) {
+                    mbdStatusAnimCnt = 1.0f;
                 }
-                HuSprScaleSet(D_80105420_name_81, 0, D_80105424_name_81, D_80105424_name_81);
-                if (D_80105440_name_81 > 0) {
-                    D_80105440_name_81--;
-                    D_80105428_name_81.x += D_80105430_name_81.x;
-                    D_80105428_name_81.y += D_80105430_name_81.y;
-                    D_80105430_name_81.x += D_80105438_name_81.x;
-                    D_80105430_name_81.y += D_80105438_name_81.y;
-                    HuSprPosSet(D_80105420_name_81, 0, D_80105428_name_81.x, D_80105428_name_81.y);
+                HuSprScaleSet(mbdStatusAnimTimer1, 0, mbdStatusAnimCnt, mbdStatusAnimCnt);
+                if (mbdStatusMoveTime > 0) {
+                    mbdStatusMoveTime--;
+                    mbdStatusAnimPos.x += mbdStatusAnimVel.x;
+                    mbdStatusAnimPos.y += mbdStatusAnimVel.y;
+                    mbdStatusAnimVel.x += mbdStatusAnimAccel.x;
+                    mbdStatusAnimVel.y += mbdStatusAnimAccel.y;
+                    HuSprPosSet(mbdStatusAnimTimer1, 0, mbdStatusAnimPos.x, mbdStatusAnimPos.y);
                 }
             }
         }
@@ -277,34 +280,37 @@ void func_800F4F20_name_81(void) {
     }
 }
 
-void func_800F52B8_name_81(s32 playerNo) {
+// Create the character face on a status panel.
+void MBDStatusCharSprCreate(s32 playerNo) {
     s16 group;
 
-    group = D_80105630_name_81[playerNo].group;
-    HuSprResSet(group, 1, D_80105414_name_81[playerNo + 1], 0);
+    group = mbdStatusData[playerNo].group;
+    HuSprResSet(group, 1, mbdStatusSprFiles[playerNo + 1], 0);
     HuSprAnmModeSet(group, 1, 0);
     HuSprPriSet(group, 1, ((playerNo * 5) + 0x4790));
     HuSprAttrSet(group, 1, 0);
-    HuSprPosSet(group, 1, D_801015BC_name_81[playerNo][1].x, D_801015BC_name_81[playerNo][1].y);
+    HuSprPosSet(group, 1, mbdStatusSprPosTbl[playerNo][1].x, mbdStatusSprPosTbl[playerNo][1].y);
     if (playerNo != 0 && GwPlayer[playerNo].chr != 1 && GwPlayer[playerNo].chr != 6) {
         HuSprAttrSet(group, 1, 1);
     }
 }
 
-void func_800F53C4_name_81(s32 playerNo) {
-    s16 group = D_80105630_name_81[playerNo].group;
+// Create the icon on a status panel.
+void MBDStatusIconSprCreate(s32 playerNo) {
+    s16 group = mbdStatusData[playerNo].group;
 
-    HuSprResSet(group, 2, D_80105414_name_81[3], 0);
+    HuSprResSet(group, 2, mbdStatusSprFiles[3], 0);
     HuSprPriSet(group, 2, (playerNo * 5) + 0x4790);
     HuSprAttrSet(group, 2, 0);
     HuSprZRotSet(group, 2, 0.0f);
-    HuSprPosSet(group, 2, D_801015BC_name_81[playerNo][2].x, D_801015BC_name_81[playerNo][2].y);
+    HuSprPosSet(group, 2, mbdStatusSprPosTbl[playerNo][2].x, mbdStatusSprPosTbl[playerNo][2].y);
     HuSprAnmSpeedSet(group, 2, 0.0f);
     HuSprAlphaSet(group, 2, 0x100);
 }
 
-void func_800F54A4_name_81(s32 arg0) {
-    Name81Panel *panel = &D_80105630_name_81[arg0];
+// Create the number sprites of a status panel.
+void MBDStatusNumSprCreate(s32 arg0) {
+    MbdStatusPanel *panel = &mbdStatusData[arg0];
     s16 group;
     void *data;
     s32 i;
@@ -320,51 +326,55 @@ void func_800F54A4_name_81(s32 arg0) {
         HuSprAnmSet(group, i + 3, 0xA, 0);
         HuSprPriSet(group, i + 3, (arg0 * 5) + 0x4790);
         HuSprAttrSet(group, i + 3, 0);
-        HuSprPosSet(group, i + 3, D_801015BC_name_81[arg0][i + 3].x, D_801015BC_name_81[arg0][i + 3].y);
+        HuSprPosSet(group, i + 3, mbdStatusSprPosTbl[arg0][i + 3].x, mbdStatusSprPosTbl[arg0][i + 3].y);
     }
     DataClose(data);
 }
 
-void func_800F55FC_name_81(s32 playerNo) {
-    Name81Panel *panel = &D_80105630_name_81[playerNo];
+// Create the panel background.
+void MBDStatusBackSprCreate(s32 playerNo) {
+    MbdStatusPanel *panel = &mbdStatusData[playerNo];
     s16 group = HuSprGrpCreate(0x1D, 2);
 
     panel->group = group;
-    HuSprResSet(group, 0, D_80105414_name_81[0], 0);
+    HuSprResSet(group, 0, mbdStatusSprFiles[0], 0);
     HuSprPriSet(group, 0, ((playerNo * 5) + 0x4790));
     HuSprAttrSet(group, 0, 0);
     HuSprPosSet(group, 0, 0, 0);
 }
 
-void func_800F56C0_name_81(s32 playerNo) {
+// Create the computer player mark.
+void MBDStatusComSprCreate(s32 playerNo) {
     s16 group;
 
-    group = D_80105630_name_81[playerNo].group;
-    HuSprResSet(group, 6, D_80105414_name_81[5], 0);
+    group = mbdStatusData[playerNo].group;
+    HuSprResSet(group, 6, mbdStatusSprFiles[5], 0);
     HuSprAnmModeSet(group, 6, 0);
     HuSprPriSet(group, 6, ((playerNo * 5) + 0x478E));
     HuSprAttrSet(group, 6, 0);
-    HuSprPosSet(group, 6, D_801015BC_name_81[playerNo][6].x, D_801015BC_name_81[playerNo][6].y);
+    HuSprPosSet(group, 6, mbdStatusSprPosTbl[playerNo][6].x, mbdStatusSprPosTbl[playerNo][6].y);
     if (!(GwPlayer[playerNo].stat & 1)) {
         HuSprAttrSet(group, 6, 0x8000);
     }
 }
 
-void func_800F57B0_name_81(s32 player) {
-    Name81Panel *panel;
+// Hide the front partner box if there is none.
+void MBDStatusPartnerFrontHide(s32 player) {
+    MbdStatusPanel *panel;
     s32 i;
 
     if (MBDGetPlayerStruct(player)->stats.partners.frontID == -1) {
-        panel = &D_80105630_name_81[player];
+        panel = &mbdStatusData[player];
         for (i = 0; i < 11; i++) {
             HuSprAttrSet(panel->group, i + 7, 0x8000);
         }
     }
 }
 
-void func_800F5834_name_81(s32 playerNo, s32 id, s16 *sprites, s32 base) {
+// Create the sprites of a partner box.
+void sMBDStatusPartnerSprSet(s32 playerNo, s32 id, s16 *sprites, s32 base) {
     s32 files[11] = { 0x1300D5, 0, 0x1300D2, 0x1300D3, 0x1300D4, 0x1300CF, 0x1300CF, 0x1300D0, 0x1300D0, 0x1300D0, 0x1300F6 };
-    s16 group = D_80105630_name_81[playerNo].group;
+    s16 group = mbdStatusData[playerNo].group;
     void *data;
     s32 i;
 
@@ -375,7 +385,7 @@ void func_800F5834_name_81(s32 playerNo, s32 id, s16 *sprites, s32 base) {
             } else {
                 HuSprAttrReset(group, base + i, 1);
             }
-            data = DataRead(D_80101620_name_81[id]);
+            data = DataRead(mbdStatusPartnerFileTbl[id]);
             if (sprites[i] != -1) {
                 HuSprKill(sprites[i]);
             }
@@ -394,7 +404,7 @@ void func_800F5834_name_81(s32 playerNo, s32 id, s16 *sprites, s32 base) {
             HuSprPriSet(group, base + i, playerNo * 5 + 0x4792);
         }
         HuSprAttrReset(group, base + i, 0x8000);
-        HuSprPosSet(group, base + i, D_801015BC_name_81[playerNo][base + i].x, D_801015BC_name_81[playerNo][base + i].y);
+        HuSprPosSet(group, base + i, mbdStatusSprPosTbl[playerNo][base + i].x, mbdStatusSprPosTbl[playerNo][base + i].y);
         if (i == 0) {
             HuSprAttrSet(group, base + i, 0x1000);
             HuSprAlphaSet(group, base + i, 0xA4);
@@ -411,20 +421,21 @@ void func_800F5834_name_81(s32 playerNo, s32 id, s16 *sprites, s32 base) {
     }
 }
 
-void func_800F57B0_name_81(s32 player);
+void MBDStatusPartnerFrontHide(s32 player);
 
-void func_800F5BB4_name_81(s32 player) {
+// Refresh the front partner box.
+void MBDStatusPartnerFrontSet(s32 player) {
     GW_PLAYER *gp = MBDGetPlayerStruct(player);
     s16 group;
     s32 i;
 
-    func_800F57B0_name_81(player);
+    MBDStatusPartnerFrontHide(player);
     if (gp->stats.prize.gamblePrize == -1) {
         return;
     }
-    D_80105630_name_81[player].unk6A = -1;
-    func_800F5834_name_81(player, gp->stats.prize.gamblePrize, D_80105630_name_81[player].unk3A, 7);
-    group = D_80105630_name_81[player].group;
+    mbdStatusData[player].unk6A = -1;
+    sMBDStatusPartnerSprSet(player, gp->stats.prize.gamblePrize, mbdStatusData[player].unk3A, 7);
+    group = mbdStatusData[player].group;
     HuSprAnmSet(group, 0xC, gp->stats.prize.bluePrize, 0);
     HuSprAnmSet(group, 0xD, gp->stats.prize.itemPrize, 0);
     HuSprAnmSet(group, 0xE, 0xC, 0);
@@ -432,43 +443,45 @@ void func_800F5BB4_name_81(s32 player) {
         HuSprAnmSet(group, 0xF, (s8)(gp->stats.prize.kupaPrize / 10), 0);
         HuSprAnmSet(group, 0x10, (s8)(gp->stats.prize.kupaPrize % 10), 0);
         for (i = 0; i < 3; i++) {
-            HuSprPosSet(group, i + 0xE, D_801015A4_name_81[i].x, -D_801015A4_name_81[i].y);
+            HuSprPosSet(group, i + 0xE, mbdStatusIconPosTbl1[i].x, -mbdStatusIconPosTbl1[i].y);
         }
     } else {
         HuSprAnmSet(group, 0xF, gp->stats.prize.kupaPrize, 0);
         HuSprAttrSet(group, 0x10, 0x8000);
         for (i = 0; i < 3; i++) {
-            HuSprPosSet(group, i + 0xE, D_801015B0_name_81[i].x, -D_801015B0_name_81[i].y);
+            HuSprPosSet(group, i + 0xE, mbdStatusIconPosTbl2[i].x, -mbdStatusIconPosTbl2[i].y);
         }
     }
 }
 
-void func_800F5E2C_name_81(s32 player) {
-    Name81Panel *panel;
+// Hide the back partner box if there is none.
+void MBDStatusPartnerBackHide(s32 player) {
+    MbdStatusPanel *panel;
     s32 i;
 
     if (MBDGetPlayerStruct(player)->stats.partners.backID == -1) {
-        panel = &D_80105630_name_81[player];
+        panel = &mbdStatusData[player];
         for (i = 0; i < 11; i++) {
             HuSprAttrSet(panel->group, i + 18, 0x8000);
         }
     }
 }
 
-void func_800F5834_name_81(s32, s32, s16 *, s32);
+void sMBDStatusPartnerSprSet(s32, s32, s16 *, s32);
 
-void func_800F5EB0_name_81(s32 player) {
+// Refresh the back partner box.
+void MBDStatusPartnerBackSet(s32 player) {
     GW_PLAYER *gp = MBDGetPlayerStruct(player);
     s16 group;
     s32 i;
 
-    func_800F5E2C_name_81(player);
+    MBDStatusPartnerBackHide(player);
     if (gp->stats.partners.backID == -1) {
         return;
     }
-    D_80105630_name_81[player].unk6B = -1;
-    func_800F5834_name_81(player, gp->stats.partners.backID, D_80105630_name_81[player].unk50, 0x12);
-    group = D_80105630_name_81[player].group;
+    mbdStatusData[player].unk6B = -1;
+    sMBDStatusPartnerSprSet(player, gp->stats.partners.backID, mbdStatusData[player].unk50, 0x12);
+    group = mbdStatusData[player].group;
     HuSprAnmSet(group, 0x17, gp->stats.partners.backHp, 0);
     HuSprAnmSet(group, 0x18, gp->stats.partners.backPower, 0);
     HuSprAnmSet(group, 0x19, 0xC, 0);
@@ -476,19 +489,20 @@ void func_800F5EB0_name_81(s32 player) {
         HuSprAnmSet(group, 0x1A, (s8)(gp->stats.partners.backCost / 10), 0);
         HuSprAnmSet(group, 0x1B, (s8)(gp->stats.partners.backCost % 10), 0);
         for (i = 0; i < 3; i++) {
-            HuSprPosSet(group, i + 0x19, D_801015A4_name_81[i].x, D_801015A4_name_81[i].y);
+            HuSprPosSet(group, i + 0x19, mbdStatusIconPosTbl1[i].x, mbdStatusIconPosTbl1[i].y);
         }
     } else {
         HuSprAnmSet(group, 0x1A, gp->stats.partners.backCost, 0);
         HuSprAttrSet(group, 0x1B, 0x8000);
         for (i = 0; i < 3; i++) {
-            HuSprPosSet(group, i + 0x19, D_801015B0_name_81[i].x, D_801015B0_name_81[i].y);
+            HuSprPosSet(group, i + 0x19, mbdStatusIconPosTbl2[i].x, mbdStatusIconPosTbl2[i].y);
         }
     }
 }
 
-void func_800F6110_name_81(void) {
-    s16 *sprites = D_80105414_name_81;
+// Load the status panel pictures.
+void MBDStatusGfxLoad(void) {
+    s16 *sprites = mbdStatusSprFiles;
     void *data;
     s32 i;
 
@@ -496,7 +510,7 @@ void func_800F6110_name_81(void) {
     sprites[0] = HuSprResRead(data);
     DataClose(data);
     for (i = 0; i < 2; i++) {
-        data = DataRead(D_801015E0_name_81[i * 8 + GwPlayer[i].chr]);
+        data = DataRead(mbdStatusCharFileTbl[i * 8 + GwPlayer[i].chr]);
         sprites[i + 1] = HuSprResRead(data);
         DataClose(data);
     }
@@ -508,8 +522,9 @@ void func_800F6110_name_81(void) {
     DataClose(data);
 }
 
-void func_800F6220_name_81(void) {
-    s16 *sprites = D_80105414_name_81;
+// Free the status panel pictures.
+void MBDStatusGfxKill(void) {
+    s16 *sprites = mbdStatusSprFiles;
     s32 i;
 
     HuSprKill(sprites[0]);
@@ -520,48 +535,51 @@ void func_800F6220_name_81(void) {
     HuSprKill(sprites[5]);
 }
 
-void func_800F4710_name_81(s32 playerNo);
+void sMBDStatusValueUpdate(s32 playerNo);
 
-void func_800F628C_name_81(s32 playerNo) {
-    Name81Panel *panel = &D_80105630_name_81[playerNo];
+// Set up one player's status panel.
+void MBDStatusSprInit(s32 playerNo) {
+    MbdStatusPanel *panel = &mbdStatusData[playerNo];
     s32 i;
 
     panel->flags = 0;
     panel->prevCoins = -1;
     panel->prevStars = -1;
-    func_800F55FC_name_81(playerNo);
-    func_800F6550_name_81(playerNo, D_801014E8_name_81[playerNo].x, D_801014E8_name_81[playerNo].y);
-    func_800F52B8_name_81(playerNo);
-    func_800F53C4_name_81(playerNo);
-    func_800F54A4_name_81(playerNo);
-    func_800F56C0_name_81(playerNo);
+    MBDStatusBackSprCreate(playerNo);
+    MBDStatusPosSet(playerNo, mbdStatusPosTbl[playerNo].x, mbdStatusPosTbl[playerNo].y);
+    MBDStatusCharSprCreate(playerNo);
+    MBDStatusIconSprCreate(playerNo);
+    MBDStatusNumSprCreate(playerNo);
+    MBDStatusComSprCreate(playerNo);
     for (i = 0; i < 11; i++) {
         panel->unk3A[i] = -1;
         panel->unk50[i] = -1;
     }
     panel->unk6A = -1;
     panel->unk6B = -1;
-    func_800F5BB4_name_81(playerNo);
-    func_800F5EB0_name_81(playerNo);
-    func_800F4710_name_81(playerNo);
-    D_80105444_name_81[playerNo] = NULL;
+    MBDStatusPartnerFrontSet(playerNo);
+    MBDStatusPartnerBackSet(playerNo);
+    sMBDStatusValueUpdate(playerNo);
+    mbdStatusMoveObj[playerNo] = NULL;
     panel->unk2C = NULL;
 }
 
-void func_800F6390_name_81(void) {
+// Set up the status panels.
+void MBDStatusInit(void) {
     s32 i;
 
-    func_800F6110_name_81();
+    MBDStatusGfxLoad();
     for (i = 0; i < 2; i++) {
-        func_800F628C_name_81(i);
+        MBDStatusSprInit(i);
     }
-    D_80105410_name_81 = omAddPrcObj(func_800F4F20_name_81, 0, 0x2000, 0);
-    omPrcSetStatBit(D_80105410_name_81, 0x80);
-    D_80105420_name_81 = D_80105422_name_81 = -1;
+    mbdStatusProc = omAddPrcObj(sMBDStatusMain, 0, 0x2000, 0);
+    omPrcSetStatBit(mbdStatusProc, 0x80);
+    mbdStatusAnimTimer1 = mbdStatusAnimTimer2 = -1;
 }
 
-void func_800F6408_name_81(s32 playerNo) {
-    Name81Panel *panel = &D_80105630_name_81[playerNo];
+// Remove one status panel.
+void sMBDStatusKill(s32 playerNo) {
+    MbdStatusPanel *panel = &mbdStatusData[playerNo];
     s32 i;
 
     HuSprKill(panel->numSpr);
@@ -578,55 +596,61 @@ void func_800F6408_name_81(s32 playerNo) {
         omDelObj(panel->unk2C);
         panel->unk2C = NULL;
     }
-    if (D_80105444_name_81[playerNo] != NULL) {
-        omDelObj(D_80105444_name_81[playerNo]);
-        D_80105444_name_81[playerNo] = NULL;
+    if (mbdStatusMoveObj[playerNo] != NULL) {
+        omDelObj(mbdStatusMoveObj[playerNo]);
+        mbdStatusMoveObj[playerNo] = NULL;
     }
 }
 
-void func_800F64FC_name_81(void) {
+// Remove all status panels.
+void MBDStatusKillAll(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        func_800F6408_name_81(i);
+        sMBDStatusKill(i);
     }
-    func_800F6220_name_81();
-    HuPrcKill(D_80105410_name_81);
-    func_800F6F84_name_81();
+    MBDStatusGfxKill();
+    HuPrcKill(mbdStatusProc);
+    MBDVsSprKill();
 }
 
-void func_800F6550_name_81(s32 playerNo, s16 x, s16 y) {
-    Name81Panel *panel = &D_80105630_name_81[playerNo];
+// Set where a status panel is.
+void MBDStatusPosSet(s32 playerNo, s16 x, s16 y) {
+    MbdStatusPanel *panel = &mbdStatusData[playerNo];
 
-    panel->unk14 = x;
+    panel->destX = x;
     panel->x = x;
-    panel->unk18 = y;
+    panel->destY = y;
     panel->y = y;
-    panel->unk1C = panel->unk20 = 0;
+    panel->velX = panel->velY = 0;
     panel->state = -2;
     HuSprPosSet(panel->group, 0, x + 48, y + 24);
 }
 
-void func_800F6600_name_81(s32 index, s16 *x, s16 *y) {
-    Name81Panel *panel = &D_80105630_name_81[index];
+// Get where a status panel is.
+void MBDStatusPosGet(s32 index, s16 *x, s16 *y) {
+    MbdStatusPanel *panel = &mbdStatusData[index];
 
     *x = panel->x;
     *y = panel->y;
 }
 
-void func_800F664C_name_81(s32 arg0, s32 row) {
-    func_800F6550_name_81(arg0, D_801014E8_name_81[row * 2 + arg0].x, D_801014E8_name_81[row * 2 + arg0].y);
+// Put a panel in a row of the position table.
+void MBDStatusRowPosSet(s32 arg0, s32 row) {
+    MBDStatusPosSet(arg0, mbdStatusPosTbl[row * 2 + arg0].x, mbdStatusPosTbl[row * 2 + arg0].y);
 }
 
-void func_800F6688_name_81(s32 arg0, s32 index) {
-    func_800F6550_name_81(arg0, D_801014E8_name_81[index].x, D_801014E8_name_81[index].y);
+// Put a panel in a slot of the position table.
+void MBDStatusSlotPosSet(s32 arg0, s32 index) {
+    MBDStatusPosSet(arg0, mbdStatusPosTbl[index].x, mbdStatusPosTbl[index].y);
 }
 
-s32 func_800F66BC_name_81(s32 type) {
+// Slide the status panels into a layout.
+s32 MBDStatusMoveStart(s32 type) {
     u8 order[4];
     u8 teamA[4];
     u8 teamB[4];
-    Name81Panel *panel;
+    MbdStatusPanel *panel;
     u8 numA = 0;
     u8 numB = 0;
     u8 rank;
@@ -644,7 +668,7 @@ s32 func_800F66BC_name_81(s32 type) {
         }
     }
     for (i = 0; i < 2; i++) {
-        panel = &D_80105630_name_81[i];
+        panel = &mbdStatusData[i];
         if (type >= 8 && type < 10 && i != type - 8) {
             continue;
         }
@@ -658,7 +682,7 @@ s32 func_800F66BC_name_81(s32 type) {
             case 0:
             case 8:
             case 9:
-                func_800F6550_name_81(i, D_801014E8_name_81[i + 2].x, D_801014E8_name_81[i + 2].y);
+                MBDStatusPosSet(i, mbdStatusPosTbl[i + 2].x, mbdStatusPosTbl[i + 2].y);
                 break;
         }
         panel->state = 19;
@@ -677,37 +701,37 @@ s32 func_800F66BC_name_81(s32 type) {
             case 8:
             case 9:
             setTarget:
-                panel->unk14 = D_801014E8_name_81[D_801015C4_name_81[type] + i].x;
-                panel->unk18 = D_801014E8_name_81[D_801015C4_name_81[type] + i].y;
+                panel->destX = mbdStatusPosTbl[mbdStatusMoveSlotTbl[type] + i].x;
+                panel->destY = mbdStatusPosTbl[mbdStatusMoveSlotTbl[type] + i].y;
                 break;
             case 2:
-                panel->unk14 = D_80101650_name_81[numA][order[i]].x;
-                panel->unk18 = D_80101650_name_81[numA][order[i]].y;
+                panel->destX = mbdStatusOrderPosTbl[numA][order[i]].x;
+                panel->destY = mbdStatusOrderPosTbl[numA][order[i]].y;
                 panel->state = 9;
                 break;
             case 5:
                 if (panel->x >= 160.0f) {
-                    panel->unk14 = panel->x + 1920.0f;
+                    panel->destX = panel->x + 1920.0f;
                 } else {
-                    panel->unk14 = panel->x - 1920.0f;
+                    panel->destX = panel->x - 1920.0f;
                 }
-                panel->unk18 = panel->y;
+                panel->destY = panel->y;
                 panel->state = 19;
                 break;
             case 10:
             case 11:
             case 12:
             case 13:
-                panel->unk14 = D_801014E8_name_81[D_801015C4_name_81[type] + i].x;
-                panel->unk18 = panel->y;
+                panel->destX = mbdStatusPosTbl[mbdStatusMoveSlotTbl[type] + i].x;
+                panel->destY = panel->y;
                 break;
         }
-        panel->unk1C = panel->unk24 = (panel->unk14 - panel->x) * 2.0f / ((panel->state + 1) * (panel->state + 1));
-        panel->unk20 = panel->unk28 = (panel->unk18 - panel->y) * 2.0f / ((panel->state + 1) * (panel->state + 1));
+        panel->velX = panel->unk24 = (panel->destX - panel->x) * 2.0f / ((panel->state + 1) * (panel->state + 1));
+        panel->velY = panel->unk28 = (panel->destY - panel->y) * 2.0f / ((panel->state + 1) * (panel->state + 1));
         if (type == 5) {
-            D_80105430_name_81.x = D_80105438_name_81.x = 0.0f;
-            D_80105430_name_81.y = D_80105438_name_81.y = 2.0f;
-            D_80105440_name_81 = panel->state;
+            mbdStatusAnimVel.x = mbdStatusAnimAccel.x = 0.0f;
+            mbdStatusAnimVel.y = mbdStatusAnimAccel.y = 2.0f;
+            mbdStatusMoveTime = panel->state;
         }
     }
     if (type == 2 && numA != 5) {
@@ -743,78 +767,83 @@ s32 func_800F66BC_name_81(s32 type) {
     return 0;
 }
 
-s32 func_800F6CA0_name_81(void) {
+// TRUE while any box is still moving.
+s32 MBDStatusMoveCheck(void) {
     s32 result = 0;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (D_80105630_name_81[i].state != -2) {
+        if (mbdStatusData[i].state != -2) {
             result = 1;
         }
     }
     return result;
 }
 
-void func_800F6CEC_name_81(void) {
+// Create the versus sprite.
+void MBDVsSprCreate(void) {
     void *temp_s0;
 
-    if (D_80105420_name_81 == -1) {
-        D_80105420_name_81 = HuSprGrpCreate(1, 0);
+    if (mbdStatusAnimTimer1 == -1) {
+        mbdStatusAnimTimer1 = HuSprGrpCreate(1, 0);
         temp_s0 = DataRead(0x130115);
-        D_80105428_name_81.y = 158.0f;
-        D_80105422_name_81 = HuSprResRead(temp_s0);
+        mbdStatusAnimPos.y = 158.0f;
+        mbdStatusAnimTimer2 = HuSprResRead(temp_s0);
         DataClose(temp_s0);
-        HuSprResSet(D_80105420_name_81, 0, D_80105422_name_81, 0);
-        HuSprPriSet(D_80105420_name_81, 0, 0x4780);
-        HuSprAttrSet(D_80105420_name_81, 0, 0x1000);
-        HuSprPosSet(D_80105420_name_81, 0, 0xA0, D_80105428_name_81.y);
-        HuSprScaleSet(D_80105420_name_81, 0, 0.0f, 0.0f);
-        D_80105424_name_81 = 10.0f;
-        D_80105428_name_81.x = 160.0f;
-        D_80105430_name_81.x = D_80105430_name_81.y = 0.0f;
+        HuSprResSet(mbdStatusAnimTimer1, 0, mbdStatusAnimTimer2, 0);
+        HuSprPriSet(mbdStatusAnimTimer1, 0, 0x4780);
+        HuSprAttrSet(mbdStatusAnimTimer1, 0, 0x1000);
+        HuSprPosSet(mbdStatusAnimTimer1, 0, 0xA0, mbdStatusAnimPos.y);
+        HuSprScaleSet(mbdStatusAnimTimer1, 0, 0.0f, 0.0f);
+        mbdStatusAnimCnt = 10.0f;
+        mbdStatusAnimPos.x = 160.0f;
+        mbdStatusAnimVel.x = mbdStatusAnimVel.y = 0.0f;
 
-        D_80105440_name_81 = 0;
+        mbdStatusMoveTime = 0;
     }
 }
 
-void func_800F6E3C_name_81(f32 arg0, f32 arg1) {
+// Create the versus sprite at a height.
+void MBDVsSprCreateY(f32 arg0, f32 arg1) {
     void *temp_s0;
 
-    if (D_80105420_name_81 == -1) {
-        D_80105420_name_81 = HuSprGrpCreate(1, 5);
+    if (mbdStatusAnimTimer1 == -1) {
+        mbdStatusAnimTimer1 = HuSprGrpCreate(1, 5);
         temp_s0 = DataRead(0x130261);
-        D_80105428_name_81.y = arg1;
-        D_80105422_name_81 = HuSprResRead(temp_s0);
+        mbdStatusAnimPos.y = arg1;
+        mbdStatusAnimTimer2 = HuSprResRead(temp_s0);
         DataClose(temp_s0);
-        HuSprResSet(D_80105420_name_81, 0, D_80105422_name_81, 0);
-        HuSprPriSet(D_80105420_name_81, 0, 0x4780);
-        HuSprAttrSet(D_80105420_name_81, 0, 0x1000);
-        HuSprPosSet(D_80105420_name_81, 0, 0xA0, D_80105428_name_81.y);
-        HuSprScaleSet(D_80105420_name_81, 0, 0.0f, 0.0f);
-        D_80105424_name_81 = 0.0f;
-        D_80105428_name_81.x = arg0;
-        D_80105430_name_81.x = D_80105430_name_81.y = 0.0f;
-        D_80105440_name_81 = 0;
+        HuSprResSet(mbdStatusAnimTimer1, 0, mbdStatusAnimTimer2, 0);
+        HuSprPriSet(mbdStatusAnimTimer1, 0, 0x4780);
+        HuSprAttrSet(mbdStatusAnimTimer1, 0, 0x1000);
+        HuSprPosSet(mbdStatusAnimTimer1, 0, 0xA0, mbdStatusAnimPos.y);
+        HuSprScaleSet(mbdStatusAnimTimer1, 0, 0.0f, 0.0f);
+        mbdStatusAnimCnt = 0.0f;
+        mbdStatusAnimPos.x = arg0;
+        mbdStatusAnimVel.x = mbdStatusAnimVel.y = 0.0f;
+        mbdStatusMoveTime = 0;
     }
 }
 
-void func_800F6F84_name_81(void) {
-    if (D_80105420_name_81 != -1) {
-        HuSprGrpKill(D_80105420_name_81);
-        D_80105420_name_81 = -1;
+// Remove the versus sprite.
+void MBDVsSprKill(void) {
+    if (mbdStatusAnimTimer1 != -1) {
+        HuSprGrpKill(mbdStatusAnimTimer1);
+        mbdStatusAnimTimer1 = -1;
     }
-    if (D_80105422_name_81 != -1) {
-        HuSprKill(D_80105422_name_81);
-        D_80105422_name_81 = -1;
+    if (mbdStatusAnimTimer2 != -1) {
+        HuSprKill(mbdStatusAnimTimer2);
+        mbdStatusAnimTimer2 = -1;
     }
 }
 
-void func_800F6FE8_name_81(omObjData *obj) {
+// Move coins to or from the player one at a time, with sounds.
+void sMBDCoinTakeMain(omObjData *obj) {
     s32 var_s1 = 0;
 
     while (obj->scale.y <= 0.0f) {
         if (obj->trans.x > 0.0f) {
-            func_800F37E0_name_81(obj->work[0], 1);
+            MBDPlayerCoinAdd(obj->work[0], 1);
             if (((obj->work[3] != 0) & (var_s1 == 0)) && (obj->scale.z >= 3.0f)) {
                 HuAudFXPlay(0x106);
                 var_s1 = 1;
@@ -823,7 +852,7 @@ void func_800F6FE8_name_81(omObjData *obj) {
             obj->trans.x -= 1.0f;
 
         } else {
-            func_800F37E0_name_81(obj->work[0], -1);
+            MBDPlayerCoinAdd(obj->work[0], -1);
             obj->trans.x += 1.0f;
             if (obj->work[3] != 0) {
                 if ((var_s1 == 0) && (obj->scale.z >= 3.0f)) {
@@ -838,7 +867,7 @@ void func_800F6FE8_name_81(omObjData *obj) {
         }
 
         if ((obj->trans.x == 0.0f) || (GwPlayer[obj->work[0]].coin == 0)) {
-            D_80105444_name_81[obj->work[0]] = NULL;
+            mbdStatusMoveObj[obj->work[0]] = NULL;
             omDelObj(obj);
             return;
         }
@@ -849,10 +878,11 @@ void func_800F6FE8_name_81(omObjData *obj) {
     obj->scale.z += 2.0f;
 }
 
-void func_800F7228_name_81(s32 playerIndex, s32 coinAmount, s32 arg2) {
+// Fly coins between players, with a sound.
+void MBDCoinTakeCreateSound(s32 playerIndex, s32 coinAmount, s32 arg2) {
     if (coinAmount != 0) {
-        if (D_80105444_name_81[playerIndex] != NULL) {
-            func_800F37E0_name_81(playerIndex, coinAmount);
+        if (mbdStatusMoveObj[playerIndex] != NULL) {
+            MBDPlayerCoinAdd(playerIndex, coinAmount);
             return;
         }
 
@@ -860,51 +890,57 @@ void func_800F7228_name_81(s32 playerIndex, s32 coinAmount, s32 arg2) {
             return;
         }
 
-        D_80105444_name_81[playerIndex] = omAddObj(-0x8000, 0, 0, -1, func_800F6FE8_name_81);
-        D_80105444_name_81[playerIndex]->work[0] = playerIndex;
-        D_80105444_name_81[playerIndex]->trans.x = coinAmount;
+        mbdStatusMoveObj[playerIndex] = omAddObj(-0x8000, 0, 0, -1, sMBDCoinTakeMain);
+        mbdStatusMoveObj[playerIndex]->work[0] = playerIndex;
+        mbdStatusMoveObj[playerIndex]->trans.x = coinAmount;
 
-        D_80105444_name_81[playerIndex]->scale.x = coinAmount > 0.0f ? (30.0f / coinAmount) : (30.0f / (0.0f - coinAmount));
+        mbdStatusMoveObj[playerIndex]->scale.x = coinAmount > 0.0f ? (30.0f / coinAmount) : (30.0f / (0.0f - coinAmount));
 
-        (D_80105444_name_81[playerIndex])->scale.y = 0.0f;
-        (D_80105444_name_81[playerIndex])->scale.z = 3.0f;
-        (D_80105444_name_81[playerIndex])->work[3] = arg2;
+        (mbdStatusMoveObj[playerIndex])->scale.y = 0.0f;
+        (mbdStatusMoveObj[playerIndex])->scale.z = 3.0f;
+        (mbdStatusMoveObj[playerIndex])->work[3] = arg2;
     }
 }
 
-void func_800F7378_name_81(s32 arg0, s32 arg1) {
-    func_800F7228_name_81(arg0, arg1, 1);
+// Fly coins between players.
+void MBDCoinTakeCreate(s32 arg0, s32 arg1) {
+    MBDCoinTakeCreateSound(arg0, arg1, 1);
 }
 
-s32 func_800F7394_name_81(s32 arg0) {
-    return D_80105444_name_81[arg0] != 0;
+// Check a player's status flag.
+s32 MBDStatusFlagCheck(s32 arg0) {
+    return mbdStatusMoveObj[arg0] != 0;
 }
 
-s32 func_800F73AC_name_81(void) {
-    if (D_80105630_name_81[0].flags & 1) {
+// Return 1 if the panels are hidden.
+s32 MBDStatusHideCheck(void) {
+    if (mbdStatusData[0].flags & 1) {
         return FALSE;
     }
     return TRUE;
 }
 
-void func_800F73C0_name_81(void) {
+// toggle hide player UI bit on
+void MBDStatusHideAll(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        D_80105630_name_81[i].flags |= 1;
+        mbdStatusData[i].flags |= 1;
     }
 }
 
-void func_800F740C_name_81(void) {
+// toggle hide player UI bit off
+void MBDStatusShowAll(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        D_80105630_name_81[i].flags &= ~1;
+        mbdStatusData[i].flags &= ~1;
     }
 }
 
-void func_800F7458_name_81(s32 index, f32 x, f32 y) {
-    Name81Panel *panel = &D_80105630_name_81[index];
+// Set the size of a status panel.
+void MBDStatusScaleSet(s32 index, f32 x, f32 y) {
+    MbdStatusPanel *panel = &mbdStatusData[index];
     s32 i;
 
     for (i = 0; i < 29; i++) {
@@ -912,47 +948,50 @@ void func_800F7458_name_81(s32 index, f32 x, f32 y) {
     }
 }
 
-void func_800F74E4_name_81(s32 player) {
+// Flip status panels away.
+void MBDStatusFlipOut(s32 player) {
     f32 angle;
     s32 i;
 
     for (angle = 0.0f; angle <= 90.0f; angle += 15.0f) {
         for (i = 0; i < 2; i++) {
             if (player == -1 || player == i) {
-                func_800F7458_name_81(i, cosdf(angle), 1.0f);
+                MBDStatusScaleSet(i, cosdf(angle), 1.0f);
             }
         }
         HuPrcVSleep();
     }
     for (i = 0; i < 2; i++) {
         if (player == -1 || player == i) {
-            func_800F7458_name_81(i, 0.0f, 0.0f);
+            MBDStatusScaleSet(i, 0.0f, 0.0f);
         }
     }
     HuPrcVSleep();
 }
 
-void func_800F75EC_name_81(s32 player) {
+// Flip status panels back.
+void MBDStatusFlipIn(s32 player) {
     f32 angle;
     s32 i;
 
     for (angle = 90.0f; angle >= 0.0f; angle -= 15.0f) {
         for (i = 0; i < 2; i++) {
             if (player == -1 || player == i) {
-                func_800F7458_name_81(i, cosdf(angle), 1.0f);
+                MBDStatusScaleSet(i, cosdf(angle), 1.0f);
             }
         }
         HuPrcVSleep();
     }
     for (i = 0; i < 2; i++) {
         if (player == -1 || player == i) {
-            func_800F7458_name_81(i, 1.0f, 1.0f);
+            MBDStatusScaleSet(i, 1.0f, 1.0f);
         }
     }
     HuPrcVSleep();
 }
 
-void func_800F76F8_name_81(s32 playerNo, s16 x, s16 y, s32 type) {
+// Move a partner box.
+void MBDStatusPartnerPosSet(s32 playerNo, s16 x, s16 y, s32 type) {
     GW_PLAYER *player = MBDGetPlayerStruct(playerNo);
     s32 base = 18;
     s32 i;
@@ -962,42 +1001,45 @@ void func_800F76F8_name_81(s32 playerNo, s16 x, s16 y, s32 type) {
     if (type == 0) {
         base = 7;
     }
-    group = D_80105630_name_81[playerNo].group;
+    group = mbdStatusData[playerNo].group;
     for (i = base; i < base + 11; i++) {
-        HuSprPosSet(group, i, x + D_801015BC_name_81[playerNo][i].x, y + D_801015BC_name_81[playerNo][i].y);
+        HuSprPosSet(group, i, x + mbdStatusSprPosTbl[playerNo][i].x, y + mbdStatusSprPosTbl[playerNo][i].y);
     }
     if (type == 0) {
         if (player->stats.prize.kupaPrize >= 10) {
             for (i = 0; i < 3; i++) {
-                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015A4_name_81[i].x, y - D_801015A4_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + mbdStatusIconPosTbl1[i].x, y - mbdStatusIconPosTbl1[i].y);
             }
         } else {
             for (i = 0; i < 3; i++) {
-                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015B0_name_81[i].x, y - D_801015B0_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + mbdStatusIconPosTbl2[i].x, y - mbdStatusIconPosTbl2[i].y);
             }
         }
     } else {
         if (player->stats.prize.battlePrize >= 10) {
             for (i = 0; i < 3; i++) {
-                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015A4_name_81[i].x, y + D_801015A4_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + mbdStatusIconPosTbl1[i].x, y + mbdStatusIconPosTbl1[i].y);
             }
         } else {
             for (i = 0; i < 3; i++) {
-                HuSprPosSet(group, base + (s16)(i + 7), x + D_801015B0_name_81[i].x, y + D_801015B0_name_81[i].y);
+                HuSprPosSet(group, base + (s16)(i + 7), x + mbdStatusIconPosTbl2[i].x, y + mbdStatusIconPosTbl2[i].y);
             }
         }
     }
 }
 
-void func_800F79D0_name_81(s32 arg0) {
-    D_801014E0_name_81 = arg0;
+// Turn number updating on or off.
+void MBDStatusValueUpdateSet(s32 arg0) {
+    mbdStatusValueUpdateF = arg0;
 }
 
-void func_800F79DC_name_81(s32 arg0) {
-    D_801014E4_name_81 = arg0;
+// Set the status flag.
+void MBDStatusFlagSet(s32 arg0) {
+    mbdStatusFlag = arg0;
 }
 
-void func_800F79E8_name_81(s32 player) {
+// Bounce status panels into view.
+void MBDStatusBounceIn(s32 player) {
     s32 mask;
     s32 i;
     f32 scale;
@@ -1010,7 +1052,7 @@ void func_800F79E8_name_81(s32 player) {
     }
     for (i = 0; i < 2; i++) {
         if (mask & (1 << i)) {
-            func_800F7458_name_81(i, 0.0f, 0.0f);
+            MBDStatusScaleSet(i, 0.0f, 0.0f);
         }
     }
     HuPrcVSleep();
@@ -1018,7 +1060,7 @@ void func_800F79E8_name_81(s32 player) {
     for (angle = 0.0f; angle < 720.0f; angle += 60.0f) {
         for (i = 0; i < 2; i++) {
             if (mask & (1 << i)) {
-                func_800F7458_name_81(i, 1.0f - cosdf(angle) * scale, 1.0f - cosdf(angle) * scale);
+                MBDStatusScaleSet(i, 1.0f - cosdf(angle) * scale, 1.0f - cosdf(angle) * scale);
             }
         }
         scale -= 0.083333336f;
@@ -1029,20 +1071,21 @@ void func_800F79E8_name_81(s32 player) {
     }
     for (i = 0; i < 2; i++) {
         if (mask & (1 << i)) {
-            func_800F7458_name_81(i, 1.0f, 1.0f);
+            MBDStatusScaleSet(i, 1.0f, 1.0f);
         }
     }
     HuPrcVSleep();
 }
 
-void func_800F7BB4_name_81(s32 player, s32 type) {
+// Grow part of a status panel.
+void MBDStatusPartGrow(s32 player, s32 type) {
     s32 mask;
     s32 size;
     s32 i;
     s32 j;
     f32 scale;
     s8 *ids;
-    Name81Panel *panel;
+    MbdStatusPanel *panel;
     Name81Point *pos;
 
     if (player == -1) {
@@ -1053,14 +1096,14 @@ void func_800F7BB4_name_81(s32 player, s32 type) {
     for (size = 10; size <= 30; size += 10) {
         for (i = 0; i < 2; i++) {
             if (mask & (1 << i)) {
-                panel = &D_80105630_name_81[i];
-                ids = D_80101660_name_81[type];
+                panel = &mbdStatusData[i];
+                ids = mbdStatusPartSprTbl[type];
                 for (j = 0; j < 29; j++) {
                     if (j == *ids) {
                         ids++;
                         scale = size / 10.0f;
                         HuSprScaleSet(panel->group, j, scale, scale);
-                        HuSprPosSet(panel->group, j, D_801015BC_name_81[player][j].x / scale, D_801015BC_name_81[player][j].y / scale);
+                        HuSprPosSet(panel->group, j, mbdStatusSprPosTbl[player][j].x / scale, mbdStatusSprPosTbl[player][j].y / scale);
                         HuSprPriSet(panel->group, j, 1);
                     }
                 }
@@ -1070,14 +1113,15 @@ void func_800F7BB4_name_81(s32 player, s32 type) {
     }
 }
 
-void func_800F7D94_name_81(s32 player, s32 type) {
+// Shrink part of a status panel back.
+void MBDStatusPartShrink(s32 player, s32 type) {
     s32 mask;
     s32 size;
     s32 i;
     s32 j;
     f32 scale;
     s8 *ids;
-    Name81Panel *panel;
+    MbdStatusPanel *panel;
     Name81Point *pos;
 
     if (player == -1) {
@@ -1088,14 +1132,14 @@ void func_800F7D94_name_81(s32 player, s32 type) {
     for (size = 30; size >= 10; size -= 2) {
         for (i = 0; i < 2; i++) {
             if (mask & (1 << i)) {
-                panel = &D_80105630_name_81[i];
-                ids = D_80101660_name_81[type];
+                panel = &mbdStatusData[i];
+                ids = mbdStatusPartSprTbl[type];
                 for (j = 0; j < 29; j++) {
                     if (j == *ids) {
                         ids++;
                         scale = size / 10.0f;
                         HuSprScaleSet(panel->group, j, scale, scale);
-                        HuSprPosSet(panel->group, j, D_801015BC_name_81[player][j].x / scale, D_801015BC_name_81[player][j].y / scale);
+                        HuSprPosSet(panel->group, j, mbdStatusSprPosTbl[player][j].x / scale, mbdStatusSprPosTbl[player][j].y / scale);
                         if (size == 10) {
                             HuSprPriSet(panel->group, j, i * 5 + 0x4792);
                         }

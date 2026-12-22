@@ -6,58 +6,58 @@
 extern s32 D_800D41B0_main[];
 extern u16 D_800D5546_main[];
 
-extern omObjData *D_80105500_name_81;
-extern UnkBoard4 *D_80105504_name_81;
-extern s16 D_80105508_name_81[UNK_ARR_SIZE][2];
-extern UnkBoard4 *D_80105518_name_81;
-extern Process *D_8010551C_name_81;
-extern Object *D_80105520_name_81[MBD_MAX_PLAYERS];
-extern f32 D_80105528_name_81;
-extern Vec2f D_8010552C_name_81;
+extern omObjData *mbdBackLayerObj;
+extern UnkBoard4 *mbdBackLayerSprSet;
+extern s16 mbdBackLayerPos[UNK_ARR_SIZE][2];
+extern UnkBoard4 *mbdBackLayerSpr;
+extern Process *mbdBackLayerProc;
+extern Object *mbdSmallModels[MBD_MAX_PLAYERS];
+extern f32 mbdSavedCameraZoom;
+extern Vec2f mbdSavedCameraPos2D;
 
-f32 D_80101B20_name_81[] = {
+f32 mbdSmallModelShadowTbl[] = {
     0.8999999762f, 0.8999999762f, 1.200000048f,
     1.100000024f, 1.100000024f,
     1.5f, 0.8999999762f, 1.200000048f
 };
 
-s16 D_80101B40_name_81[UNK_ARR_SIZE][2] = {
+s16 mbdBackLayerLimitTbl[UNK_ARR_SIZE][2] = {
     { 0x22, 0x80 }, { 0x11E, 0x80 }, { 0xA0, 0x18 }, { 0xA0, 0xD8 }
 };
 
-s16 D_80101B50_name_81[UNK_ARR_SIZE][2] = {
+s16 mbdBackLayerStartTbl[UNK_ARR_SIZE][2] = {
     { 0x0092, 0x0080 }, { 0x00AE, 0x0080 }, { 0x00A0, 0x006C }, { 0x00A0, 0x0084 }
 };
 
-s16 D_80101B60_name_81[UNK_ARR_SIZE][2] = {
+s16 mbdBackLayerSpeedTbl[UNK_ARR_SIZE][2] = {
     { 0xFFF0, 0x0000 }, { 0x0010, 0x0000 }, { 0x0000, 0xFFF4 }, { 0x0000, 0x000C }
 };
 
-f32 D_80101B70_name_81[UNK_ARR_SIZE] = {
+f32 mbdBackLayerRotTbl[UNK_ARR_SIZE] = {
     90.0f, -90.0f, 0.0f, 180.0f
 };
 
-s16 D_80101B80_name_81[][2] = {
+s16 mbdBackLayerPosTbl[][2] = {
     { 0x00F0, 0x0034 }, { 0x00F0, 0x0034 }, { 0x00F0, 0x0034 }, { 0x00F0, 0x0034 }, { 0x00F0, 0x0034 }
 };
 
-s32 D_80101B94_name_81[] = {
+s32 mbdBackLayerFileTbl[] = {
     0x00130117, 0x00130118, 0x00130119, 0x0013011A, 0x0013011B
 };
 
-s32 D_80101BA8_name_81[] = {
+s32 mbdBackLayerBaseFileTbl[] = {
     0x00130117, 0x00130136, 0x00130138, 0x0013013B, 0x0013013D, 0x0013013F
 };
 
-s32 D_80101BC0_name_81[] = {
+s32 mbdBackLayerSubFileTbl[] = {
     0x00130118, 0x00130137, 0x00130139, 0x0013013C, 0x0013013E, 0x00130140
 };
 
-s32 D_80101BD8_name_81[] = {
+s32 mbdSmallModelFileTbl[] = {
     0x001300B3, 0x001300B4, 0x001300B5, 0x001300B6, 0x001300B7, 0x001300B8, 0x001300B9, 0x001300BA
 };
 
-f32 D_80101BF8_name_81[] = {
+f32 mbdSmallModelScaleTbl[] = {
     0.6499999762f,
     0.6499999762f,
     0.6499999762f,
@@ -68,47 +68,49 @@ f32 D_80101BF8_name_81[] = {
     0.6499999762f,
 };
 
-void func_800FFD10_name_81(omObjData *obj) {
+// Slide the four arrows out to their places near the screen edges.
+void sMBDMapScrollArrowMain(omObjData *obj) {
     s32 i;
 
     for (i = 0; i < UNK_ARR_SIZE; i++) {
-        D_80105508_name_81[i][0] += D_80101B60_name_81[i][0];
-        D_80105508_name_81[i][1] += D_80101B60_name_81[i][1];
-        if (D_80101B60_name_81[i][0] < 0) {
-            if (D_80105508_name_81[i][0] < D_80101B40_name_81[i][0]) {
-                D_80105508_name_81[i][0] = D_80101B40_name_81[i][0];
+        mbdBackLayerPos[i][0] += mbdBackLayerSpeedTbl[i][0];
+        mbdBackLayerPos[i][1] += mbdBackLayerSpeedTbl[i][1];
+        if (mbdBackLayerSpeedTbl[i][0] < 0) {
+            if (mbdBackLayerPos[i][0] < mbdBackLayerLimitTbl[i][0]) {
+                mbdBackLayerPos[i][0] = mbdBackLayerLimitTbl[i][0];
             }
         }
 
-        if (D_80101B60_name_81[i][0] > 0) {
-            if (D_80105508_name_81[i][0] > D_80101B40_name_81[i][0]) {
-                D_80105508_name_81[i][0] = D_80101B40_name_81[i][0];
+        if (mbdBackLayerSpeedTbl[i][0] > 0) {
+            if (mbdBackLayerPos[i][0] > mbdBackLayerLimitTbl[i][0]) {
+                mbdBackLayerPos[i][0] = mbdBackLayerLimitTbl[i][0];
             }
         }
 
-        if (D_80101B60_name_81[i][1] < 0) {
-            if (D_80105508_name_81[i][1] < D_80101B40_name_81[i][1]) {
-                D_80105508_name_81[i][1] = D_80101B40_name_81[i][1];
+        if (mbdBackLayerSpeedTbl[i][1] < 0) {
+            if (mbdBackLayerPos[i][1] < mbdBackLayerLimitTbl[i][1]) {
+                mbdBackLayerPos[i][1] = mbdBackLayerLimitTbl[i][1];
             }
         }
 
-        if (D_80101B60_name_81[i][1] > 0) {
-            if (D_80105508_name_81[i][1] > D_80101B40_name_81[i][1]) {
-                D_80105508_name_81[i][1] = D_80101B40_name_81[i][1];
+        if (mbdBackLayerSpeedTbl[i][1] > 0) {
+            if (mbdBackLayerPos[i][1] > mbdBackLayerLimitTbl[i][1]) {
+                mbdBackLayerPos[i][1] = mbdBackLayerLimitTbl[i][1];
             }
         }
-        HuSprPosSet(D_80105504_name_81->unk_0A, i, D_80105508_name_81[i][0], D_80105508_name_81[i][1]);
+        HuSprPosSet(mbdBackLayerSprSet->unk_0A, i, mbdBackLayerPos[i][0], mbdBackLayerPos[i][1]);
     }
 }
 
-UnkBoard4 *func_800FFEEC_name_81(void) {
+// Create the map view arrows.
+UnkBoard4 *sMBDMapScrollArrowCreate(void) {
     UnkBoard4 *temp_v0;
     omObjData *temp_v0_2;
     void *temp_s4;
     s32 i;
 
-    temp_v0 = func_800F4528_name_81(4, 0);
-    D_80105504_name_81 = temp_v0;
+    temp_v0 = MBDSprSetCreate(4, 0);
+    mbdBackLayerSprSet = temp_v0;
     temp_s4 = DataRead(0x001301D4);
 
     for (i = 0; i < UNK_ARR_SIZE; i++) {
@@ -116,25 +118,27 @@ UnkBoard4 *func_800FFEEC_name_81(void) {
         HuSprResSet(temp_v0->unk_0A, i, temp_v0->unk_0C[i], 0);
         HuSprPriSet(temp_v0->unk_0A, i, 0);
         HuSprAttrSet(temp_v0->unk_0A, i, 0x8000);
-        HuSprPosSet(temp_v0->unk_0A, i, D_80101B50_name_81[i][0], D_80101B50_name_81[i][1]);
-        D_80105508_name_81[i][0] = D_80101B50_name_81[i][0];
-        D_80105508_name_81[i][1] = D_80101B50_name_81[i][1];
-        HuSprZRotSet(temp_v0->unk_0A, i, D_80101B70_name_81[i]);
+        HuSprPosSet(temp_v0->unk_0A, i, mbdBackLayerStartTbl[i][0], mbdBackLayerStartTbl[i][1]);
+        mbdBackLayerPos[i][0] = mbdBackLayerStartTbl[i][0];
+        mbdBackLayerPos[i][1] = mbdBackLayerStartTbl[i][1];
+        HuSprZRotSet(temp_v0->unk_0A, i, mbdBackLayerRotTbl[i]);
     }
 
     DataClose(temp_s4);
-    temp_v0_2 = omAddObj(0x1000, 0, 0, -1, func_800FFD10_name_81);
-    D_80105500_name_81 = temp_v0_2;
+    temp_v0_2 = omAddObj(0x1000, 0, 0, -1, sMBDMapScrollArrowMain);
+    mbdBackLayerObj = temp_v0_2;
     omSetStatBit(temp_v0_2, 0x20);
     return temp_v0;
 }
 
-void func_80100070_name_81(UnkBoard4 *arg0) {
-    omDelObj(D_80105500_name_81);
-    func_800F4584_name_81(arg0);
+// Remove the map view arrows.
+void sMBDMapScrollArrowKill(UnkBoard4 *arg0) {
+    omDelObj(mbdBackLayerObj);
+    MBDSprSetKill(arg0);
 }
 
-void func_801000A4_name_81(UnkBoard4 *arg0, u16 arg1) {
+// Hide the arrows whose bit is set (directions the camera cannot move).
+void sMBDMapScrollArrowDispSet(UnkBoard4 *arg0, u16 arg1) {
     s32 var_v0;
     s32 i;
 
@@ -148,16 +152,17 @@ void func_801000A4_name_81(UnkBoard4 *arg0, u16 arg1) {
     }
 }
 
-void func_80100124_name_81(UnkBoard4 *arg0, s32 arg1) {
+// Scroll the map view layers with the camera.
+void sMBDBackLayerScroll(UnkBoard4 *arg0, s32 arg1) {
     Vec2f sp10;
     Vec2f sp18;
 
     MBDCameraPos2DGet(&sp10);
-    HuSprPosSet(arg0->unk_0A, 2, (D_80101B80_name_81[2][0] + (sp10.x / 9.0f)), (D_80101B80_name_81[2][1] + (sp10.y / 9.0f)));
+    HuSprPosSet(arg0->unk_0A, 2, (mbdBackLayerPosTbl[2][0] + (sp10.x / 9.0f)), (mbdBackLayerPosTbl[2][1] + (sp10.y / 9.0f)));
     MBDCamera3Dto2D(&GwPlayer[0].player_obj->coords, &sp18);
-    HuSprPosSet(arg0->unk_0A, 3, (D_80101B80_name_81[3][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((D_80101B80_name_81[3][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
+    HuSprPosSet(arg0->unk_0A, 3, (mbdBackLayerPosTbl[3][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((mbdBackLayerPosTbl[3][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
     MBDCamera3Dto2D(&GwPlayer[1].player_obj->coords, &sp18);
-    HuSprPosSet(arg0->unk_0A, 4, (D_80101B80_name_81[4][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((D_80101B80_name_81[4][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
+    HuSprPosSet(arg0->unk_0A, 4, (mbdBackLayerPosTbl[4][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((mbdBackLayerPosTbl[4][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
 
     if (arg1 == 0) {
         HuSprAttrSet(arg0->unk_0A, 3, 0x8000);
@@ -170,13 +175,13 @@ void func_80100124_name_81(UnkBoard4 *arg0, s32 arg1) {
 }
 
 // TODO: what is this?
-void func_801003C8_name_81(void) {
+void sMBDBackLayerProc(void) {
     s32 counter = 32;
 
     while (1) {
-        UnkBoard4 *data = D_80105518_name_81;
+        UnkBoard4 *data = mbdBackLayerSpr;
         s32 adjusted = (counter < 0) ? (counter + 0x1F) : counter;
-        func_80100124_name_81(data, adjusted >> 5);
+        sMBDBackLayerScroll(data, adjusted >> 5);
 
         counter++;
         if (counter >= 64) {
@@ -187,19 +192,20 @@ void func_801003C8_name_81(void) {
     }
 }
 
-void *func_80100420_name_81(void) {
+// Create the map view layers.
+void *MBDBackLayerCreate(void) {
     UnkBoard4 *temp_s2;
     void *temp_v0;
     s32 i;
 
-    temp_s2 = func_800F4528_name_81(5, 0);
+    temp_s2 = MBDSprSetCreate(5, 0);
     for (i = 0; i < 5; i++) {
         if (i == 0) {
-            temp_v0 = DataRead(D_80101BA8_name_81[GwSystem.current_board_index]);
+            temp_v0 = DataRead(mbdBackLayerBaseFileTbl[GwSystem.current_board_index]);
         } else if (i == 1) {
-            temp_v0 = DataRead(D_80101BC0_name_81[GwSystem.current_board_index]);
+            temp_v0 = DataRead(mbdBackLayerSubFileTbl[GwSystem.current_board_index]);
         } else {
-            temp_v0 = DataRead(D_80101B94_name_81[i]);
+            temp_v0 = DataRead(mbdBackLayerFileTbl[i]);
         }
 
         temp_s2->unk_0C[i] = HuSprResRead(temp_v0);
@@ -211,20 +217,22 @@ void *func_80100420_name_81(void) {
         } else {
             HuSprAttrSet(temp_s2->unk_0A, i, 0);
         }
-        HuSprPosSet(temp_s2->unk_0A, i, D_80101B80_name_81[i][0], D_80101B80_name_81[i][1]);
+        HuSprPosSet(temp_s2->unk_0A, i, mbdBackLayerPosTbl[i][0], mbdBackLayerPosTbl[i][1]);
         DataClose(temp_v0);
     }
-    D_8010551C_name_81 = omAddPrcObj(func_801003C8_name_81, 0x1005, 0, 0);
-    func_80100124_name_81(temp_s2, 1);
+    mbdBackLayerProc = omAddPrcObj(sMBDBackLayerProc, 0x1005, 0, 0);
+    sMBDBackLayerScroll(temp_s2, 1);
     return temp_s2;
 }
 
-void func_801005DC_name_81(UnkBoard4 *arg0) {
-    func_800F4584_name_81(arg0);
-    omDelPrcObj(D_8010551C_name_81);
+// Remove the map view layers.
+void MBDBackLayerKill(UnkBoard4 *arg0) {
+    MBDSprSetKill(arg0);
+    omDelPrcObj(mbdBackLayerProc);
 }
 
-void func_80100604_name_81(void) {
+// Show small player models for the map view.
+void MBDPlayerSmallModelCreate(void) {
     GW_PLAYER *temp_v0;
     s32 i;
     Object **obj;
@@ -232,32 +240,33 @@ void func_80100604_name_81(void) {
 
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
         temp_v0 = MBDGetPlayerStruct(i);
-        D_80105520_name_81[i] = MBDModelFileCreate(D_80101BD8_name_81[temp_v0->chr], 9, 1.0f, D_80101B20_name_81[temp_v0->chr], 0);
-        obj = &D_80105520_name_81[i]; // TODO: this is odd
-        Hu3DModelScaleSet(D_80105520_name_81[i]->omObj1->model[0], 0.0f, 0.0f, 0.0f);
+        mbdSmallModels[i] = MBDModelFileCreate(mbdSmallModelFileTbl[temp_v0->chr], 9, 1.0f, mbdSmallModelShadowTbl[temp_v0->chr], 0);
+        obj = &mbdSmallModels[i]; // TODO: this is odd
+        Hu3DModelScaleSet(mbdSmallModels[i]->omObj1->model[0], 0.0f, 0.0f, 0.0f);
         Hu3DModelScaleSet((*obj)->omObj2->model[0], 0.0f, 0.0f, 0.0f);
-        HuVecCopyXYZ(&(*obj)->scale, D_80101BF8_name_81[temp_v0->chr], D_80101BF8_name_81[temp_v0->chr], D_80101BF8_name_81[temp_v0->chr]);
+        HuVecCopyXYZ(&(*obj)->scale, mbdSmallModelScaleTbl[temp_v0->chr], mbdSmallModelScaleTbl[temp_v0->chr], mbdSmallModelScaleTbl[temp_v0->chr]);
     }
 
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
         temp_v0 = MBDGetPlayerStruct(i);
         temp_a0 = temp_v0->player_obj;
-        temp_v0->player_obj = D_80105520_name_81[i];
-        D_80105520_name_81[i] = temp_a0;
+        temp_v0->player_obj = mbdSmallModels[i];
+        mbdSmallModels[i] = temp_a0;
     }
 
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
-        func_800FCF50_name_81(i, 1);
+        MBDPlayerMakeWay(i, 1);
     }
 
     HuPrcVSleep();
 
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
-        MBDModelDispOff(D_80105520_name_81[i]);
+        MBDModelDispOff(mbdSmallModels[i]);
     }
 }
 
-void func_801007C4_name_81(void) {
+// Put the normal player models back.
+void MBDPlayerSmallModelRestore(void) {
     GW_PLAYER *temp_v0;
     Object *temp_a0;
     s32 i;
@@ -265,31 +274,34 @@ void func_801007C4_name_81(void) {
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
         temp_v0 = MBDGetPlayerStruct(i);
         temp_a0 = temp_v0->player_obj;
-        temp_v0->player_obj = D_80105520_name_81[i];
-        D_80105520_name_81[i] = temp_a0;
+        temp_v0->player_obj = mbdSmallModels[i];
+        mbdSmallModels[i] = temp_a0;
     }
 
     for (i = 0; i < MBD_MAX_PLAYERS; i++) {
         temp_v0 = MBDGetPlayerStruct(i);
         MBDModelDispOn(temp_v0->player_obj);
-        MBDModelKill(D_80105520_name_81[i]);
+        MBDModelKill(mbdSmallModels[i]);
     }
 }
 
-void func_80100864_name_81(void) {
-    func_80100604_name_81();
-    func_800F8C68_name_81(0);
-    func_800F8C68_name_81(1);
+// Restore the board after the map view.
+void sMBDMapScrollEnd(void) {
+    MBDPlayerSmallModelCreate();
+    MBDPartnerMotionReset(0);
+    MBDPartnerMotionReset(1);
 }
 
-void func_80100890_name_81(void) {
-    func_801007C4_name_81();
-    func_800F740C_name_81();
-    func_800F89D0_name_81(GwSystem.current_player_index, 0, -1, 2);
-    func_800F89D0_name_81(GwSystem.current_player_index, 1, -1, 2);
+// Leave the map view.
+void MBDMapViewRestore(void) {
+    MBDPlayerSmallModelRestore();
+    MBDStatusShowAll();
+    MBDPartnerMotionSet(GwSystem.current_player_index, 0, -1, 2);
+    MBDPartnerMotionSet(GwSystem.current_player_index, 1, -1, 2);
 }
 
-void func_801008E8_name_81(void) {
+// Move the view with the D-pad/stick until the player leaves, then restore the camera.
+void sMBDMapScrollProc(void) {
     Vec2f sp10;
     f32 temp_f20;
     f32 temp_f22;
@@ -311,25 +323,25 @@ void func_801008E8_name_81(void) {
         var_s7 = 0;
         var_s1 = 0;
         temp_f22 = MBDCameraSpeedGet();
-        if ((func_800FC114_name_81()) == 0) {
-            var_s7 = func_800DB3E0_name_81(GwSystem.current_player_index);
-            func_800DB544_name_81(GwSystem.current_player_index);
+        if ((MBDOvlReturnCheck()) == 0) {
+            var_s7 = MBDDiceNumberKill(GwSystem.current_player_index);
+            MBDDiceBlockDispOff(GwSystem.current_player_index);
             HuAudSeqVolSet(0x60);
         }
-        func_80100864_name_81();
-        temp_s3 = func_800FFEEC_name_81();
-        temp_s6 = func_800E1824_name_81(4, 0xA0, 0);
+        sMBDMapScrollEnd();
+        temp_s3 = sMBDMapScrollArrowCreate();
+        temp_s6 = MBDHelpWinPosCreate(4, 0xA0, 0);
         if (D_800D41B0_main[4] != 0) {
-            var_s4 = func_800E1824_name_81(6, 0x3C, 0);
+            var_s4 = MBDHelpWinPosCreate(6, 0x3C, 0);
         }
-        D_80105518_name_81 = func_80100420_name_81();
+        mbdBackLayerSpr = MBDBackLayerCreate();
         MBDCameraSpeedSet(3.5f);
 
         do {
             sixteen = 16;
             HuPrcVSleep();
             MBDCameraPos2DGet(&sp10);
-            func_801000A4_name_81(temp_s3, MBDCameraPos2DSet(&sp10));
+            sMBDMapScrollArrowDispSet(temp_s3, MBDCameraPos2DSet(&sp10));
 
             if (D_800D5546_main[temp_s2] & 0x200) {
                 sp10.x -= sixteen;
@@ -352,9 +364,9 @@ void func_801008E8_name_81(void) {
 
             if (var_s1 != 0) {
                 var_s1 -= 1;
-                func_800F73C0_name_81();
+                MBDStatusHideAll();
             } else {
-                func_800F740C_name_81();
+                MBDStatusShowAll();
             }
 
             if (GwPlayer[GwSystem.current_player_index].stat & 1) {
@@ -365,30 +377,30 @@ void func_801008E8_name_81(void) {
 
         while (1) {
         label:
-            func_800E1854_name_81(temp_s6);
+            MBDHelpWinKill(temp_s6);
             if (var_s4 != 0) {
-                func_800E1854_name_81(var_s4);
+                MBDHelpWinKill(var_s4);
             }
-            func_80100070_name_81(temp_s3);
-            func_801005DC_name_81(D_80105518_name_81);
+            sMBDMapScrollArrowKill(temp_s3);
+            MBDBackLayerKill(mbdBackLayerSpr);
             WipeCreateOut(0, 4);
             HuPrcSleep(4);
-            if ((func_800FC114_name_81()) == 0) {
-                func_800E5C20_name_81();
-                func_800E5BE8_name_81();
+            if ((MBDOvlReturnCheck()) == 0) {
+                MBDBackDecodeStop();
+                MBDBackDecodeStart();
                 MBDCameraSpeedSet(-1.0f);
-                temp_f20 = func_800E8578_name_81();
-                func_800E856C_name_81(1.0f);
-                func_800E5954_name_81();
-                MBDCameraZoomSet(D_80105528_name_81);
-                MBDCameraPos2DSet(&D_8010552C_name_81);
+                temp_f20 = MBDCameraScrollDivGet();
+                MBDCameraZoomSpeedSet(1.0f);
+                MBDBackTileReqAll();
+                MBDCameraZoomSet(mbdSavedCameraZoom);
+                MBDCameraPos2DSet(&mbdSavedCameraPos2D);
                 HuPrcVSleep();
-                func_800E856C_name_81(temp_f20);
+                MBDCameraZoomSpeedSet(temp_f20);
                 if (var_s7 != 0) {
-                    func_800DADA0_name_81(GwSystem.current_player_index);
+                    MBDDiceNumberDraw(GwSystem.current_player_index);
                 }
-                func_800DB5AC_name_81(GwSystem.current_player_index);
-                func_80100890_name_81();
+                MBDDiceBlockDispOn(GwSystem.current_player_index);
+                MBDMapViewRestore();
                 HuAudSeqVolSet(0x7F);
                 WipeCreateIn(0, 4);
                 HuPrcSleep(4);
@@ -400,42 +412,44 @@ void func_801008E8_name_81(void) {
             }
             HuWinComKeyReset();
         }
-        func_80100890_name_81();
+        MBDMapViewRestore();
         MBDCameraSpeedSet(temp_f22);
         omDelPrcObj(0);
     } while (0);
 }
 
-void func_80100CA0_name_81(void) {
+// Keep the camera on the current player while zooming out.
+void sMBDMapScrollFollowProc(void) {
     while (1) {
         MBDCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);
         HuPrcVSleep();
     }
 }
 
-void func_80100CEC_name_81(s32 padIdx) {
+// Let the player look around the map.
+void MBDMapScrollExec(s32 padIdx) {
     Process *proc;
     Process *proc2;
     Process *procObj;
 
-    D_80105528_name_81 = MBDCameraZoomGet();
-    MBDCameraPos2DGet(&D_8010552C_name_81);
+    mbdSavedCameraZoom = MBDCameraZoomGet();
+    MBDCameraPos2DGet(&mbdSavedCameraPos2D);
     D_800CB99C_main = 1;
     omAllPause();
-    func_800E5964_name_81();
-    procObj = omAddPrcObj(func_80100CA0_name_81, 0x1005, 0, 0);
+    MBDBackTileReqOne();
+    procObj = omAddPrcObj(sMBDMapScrollFollowProc, 0x1005, 0, 0);
     omPrcSetStatBit(procObj, 0x20);
     proc = HuPrcCurrentGet();
     HuPrcChildLink(proc, MBDCameraZoomMotStart(1.0f));
     HuPrcChildWait();
     omDelPrcObj(procObj);
     proc2 = HuPrcCurrentGet();
-    procObj = omAddPrcObj(func_801008E8_name_81, 0x1005, 0, 0);
+    procObj = omAddPrcObj(sMBDMapScrollProc, 0x1005, 0, 0);
     procObj->user_data = (void *)padIdx;
     omPrcSetStatBit(procObj, 0x80);
     HuPrcChildLink(proc2, procObj);
     HuPrcChildWait();
     omAllResume();
     D_800CB99C_main = 0;
-    func_800E5954_name_81();
+    MBDBackTileReqAll();
 }

@@ -8,9 +8,10 @@ typedef struct UnkE78B0 {
     Process *proc;
 } UnkE78B0; // sizeof 0xC
 
-void func_800FFAE0_name_81(s16, s16);
+void MBDPlayerVibrate(s16, s16);
 
-void func_800FFAE0_name_81(s16 playerNo, s16 arg1) {
+// Rumble a player's controller with one of six preset patterns.
+void MBDPlayerVibrate(s16 playerNo, s16 arg1) {
     if (playerNo == CUR_PLAYER) {
         playerNo = MBDGetCurrentPlayerIndex();
     }
@@ -40,29 +41,31 @@ void func_800FFAE0_name_81(s16 playerNo, s16 arg1) {
     }
 }
 
-void func_800FFBEC_name_81(void) {
+// Repeat the pattern with a pause in between.
+void sMBDPlayerVibrateProc(void) {
     UnkE78B0 *temp_s0 = (UnkE78B0 *)HuPrcCurrentGet()->user_data;
 
     while (1) {
-        func_800FFAE0_name_81(temp_s0->unk_00, temp_s0->unk_02);
+        MBDPlayerVibrate(temp_s0->unk_00, temp_s0->unk_02);
         HuPrcSleep(temp_s0->unk_04);
     }
 }
 
-void *func_800FFC2C_name_81(s16 arg0, s16 arg1, s32 arg2) {
+// Start repeated controller rumble.
+void *MBDPlayerVibrateObjCreate(s16 arg0, s16 arg1, s32 arg2) {
     Process *process;
     s16 temp_s1;
     UnkE78B0 *unk;
-    static s8 D_80101B10_name_81[] = { 5, 10, 10, 20, 20, 30 };
+    static s8 mbdVibrateTimeTbl[] = { 5, 10, 10, 20, 20, 30 };
 
-    temp_s1 = D_80101B10_name_81[arg1] + arg2;
+    temp_s1 = mbdVibrateTimeTbl[arg1] + arg2;
     unk = HuMemMemoryAllocTemp(sizeof(UnkE78B0));
 
     if (unk != NULL) {
         unk->unk_00 = arg0;
         unk->unk_02 = arg1;
         unk->unk_04 = temp_s1 - 1;
-        process = omAddPrcObj(func_800FFBEC_name_81, 0x1005, 0, 0);
+        process = omAddPrcObj(sMBDPlayerVibrateProc, 0x1005, 0, 0);
         unk->proc = process;
         process->user_data = unk;
     }
@@ -70,7 +73,8 @@ void *func_800FFC2C_name_81(s16 arg0, s16 arg1, s32 arg2) {
     return unk;
 }
 
-void func_800FFCCC_name_81(UnkE78B0 *arg0) {
+// Stop the rumble.
+void MBDPlayerVibrateObjKill(UnkE78B0 *arg0) {
     if (arg0 != NULL) {
         omDelPrcObj(arg0->proc);
         HuMemMemoryFreeTemp(arg0);

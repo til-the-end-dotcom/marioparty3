@@ -15,37 +15,40 @@ typedef struct NameScaleArgs {
     /* 0x0C */ f32 start;
 } NameScaleArgs;
 
-extern Object *D_801011F0_name_81;
-extern Process *D_801011F4_name_81;
-extern s32 D_801011FC_name_81;
-extern s16 D_801011F8_name_81;
+extern Object *mbdWarpPipeObj;
+extern Process *mbdWarpPipeBobProc;
+extern s32 mbdWarpPipeSeF;
+extern s16 mbdWarpPipeLightModel;
 
-void func_800EDFAC_name_81(s32);
-Process *func_800EDEC4_name_81(omObjData *, f32, f32);
-void func_800EE114_name_81(void);
+void sMBDWarpPipeLower(s32);
+Process *MBDObjBobCreate(omObjData *, f32, f32);
+void sMBDWarpPipeRaiseProc(void);
 f32 MBDVecAngleGet(Vec *arg0);
 f32 MBDVecAngleGet(Vec *);
 
-s32 func_800EDD50_name_81(Vec *pos) {
-    Object *obj = func_800D8010_name_81(0x3B, NULL);
+// Creates the object of model 0x3B at a position.
+s32 MBDWarpPipeCreate(Vec *pos) {
+    Object *obj = MBDModelCreate(0x3B, NULL);
 
-    D_801011F0_name_81 = obj;
+    mbdWarpPipeObj = obj;
     HuVecCopy3F(&obj->coords, pos);
-    D_801011F0_name_81->flags |= 1;
-    HuAuraCreateDefault(D_801011F0_name_81->omObj1->model[0]);
-    return (s32)D_801011F0_name_81;
+    mbdWarpPipeObj->flags |= 1;
+    HuAuraCreateDefault(mbdWarpPipeObj->omObj1->model[0]);
+    return (s32)mbdWarpPipeObj;
 }
 
-void func_800EDDBC_name_81(void) {
-    HuAuraKill(D_801011F0_name_81->omObj1->model[0]);
-    MBDModelKill(D_801011F0_name_81);
-    if (D_801011F8_name_81 != -1) {
-        HuParticleEmitterKill(D_801011F8_name_81);
-        D_801011F8_name_81 = -1;
+// Remove the warp pipe.
+void MBDWarpPipeKill(void) {
+    HuAuraKill(mbdWarpPipeObj->omObj1->model[0]);
+    MBDModelKill(mbdWarpPipeObj);
+    if (mbdWarpPipeLightModel != -1) {
+        HuParticleEmitterKill(mbdWarpPipeLightModel);
+        mbdWarpPipeLightModel = -1;
     }
 }
 
-void func_800EDE1C_name_81(void) {
+// Bob an object up and down.
+void sMBDObjBobProc(void) {
     ObjBobArgs *args = HuPrcCurrentGet()->user_data;
     Object *obj = args->obj;
     f32 speed = args->speed;
@@ -63,8 +66,9 @@ void func_800EDE1C_name_81(void) {
     }
 }
 
-Process *func_800EDEC4_name_81(omObjData *obj, f32 target, f32 speed) {
-    Process *process = omAddPrcObj(func_800EDE1C_name_81, 10, 0, 0x40);
+// Start bobbing an object.
+Process *MBDObjBobCreate(omObjData *obj, f32 target, f32 speed) {
+    Process *process = omAddPrcObj(sMBDObjBobProc, 10, 0, 0x40);
     NameScaleArgs *args = HuMemMemoryAlloc(process->heap, sizeof(NameScaleArgs));
 
     process->user_data = args;
@@ -75,50 +79,56 @@ Process *func_800EDEC4_name_81(omObjData *obj, f32 target, f32 speed) {
     return process;
 }
 
-void func_800EDF48_name_81(void) {
-    D_801011F4_name_81 = func_800EDEC4_name_81((omObjData *)D_801011F0_name_81, 5.0f, 2.0f);
+// Start the pipe bobbing.
+void MBDWarpPipeBobStart(void) {
+    mbdWarpPipeBobProc = MBDObjBobCreate((omObjData *)mbdWarpPipeObj, 5.0f, 2.0f);
 }
 
-void func_800EDF78_name_81(void) {
-    if (D_801011F4_name_81 != NULL) {
-        omDelPrcObj(D_801011F4_name_81);
-        D_801011F4_name_81 = NULL;
+// Stop the pipe bobbing.
+void MBDWarpPipeBobStop(void) {
+    if (mbdWarpPipeBobProc != NULL) {
+        omDelPrcObj(mbdWarpPipeBobProc);
+        mbdWarpPipeBobProc = NULL;
     }
 }
 
-void func_800EDFAC_name_81(s32 arg0) {
-    if (D_801011FC_name_81 != 0) {
+// Lower the pipe into view.
+void sMBDWarpPipeLower(s32 arg0) {
+    if (mbdWarpPipeSeF != 0) {
         HuAudFXPlay(0x1EA);
     }
     switch (arg0) {
         case 0:
-            D_801011F0_name_81->velocity.x = 70.0f;
+            mbdWarpPipeObj->velocity.x = 70.0f;
             do {
-                D_801011F0_name_81->velocity.x -= 2.0f;
+                mbdWarpPipeObj->velocity.x -= 2.0f;
                 HuPrcVSleep();
-            } while (D_801011F0_name_81->velocity.x >= 30.0f);
+            } while (mbdWarpPipeObj->velocity.x >= 30.0f);
             break;
         case 1:
-            D_801011F0_name_81->velocity.x = 120.0f;
+            mbdWarpPipeObj->velocity.x = 120.0f;
             do {
-                D_801011F0_name_81->velocity.x -= 2.5f;
+                mbdWarpPipeObj->velocity.x -= 2.5f;
                 HuPrcVSleep();
-            } while (D_801011F0_name_81->velocity.x >= 30.0f);
+            } while (mbdWarpPipeObj->velocity.x >= 30.0f);
             break;
     }
 }
 
-void func_800EE0D0_name_81(s32 arg0) {
-    D_801011FC_name_81 = 1;
-    func_800EDFAC_name_81(arg0);
+// Lower the pipe with its sound.
+void MBDWarpPipeLowerSe(s32 arg0) {
+    mbdWarpPipeSeF = 1;
+    sMBDWarpPipeLower(arg0);
 }
 
-void func_800EE0F4_name_81(s32 arg0) {
-    D_801011FC_name_81 = 0;
-    func_800EDFAC_name_81(arg0);
+// Lower the pipe without sound.
+void MBDWarpPipeLowerQuiet(s32 arg0) {
+    mbdWarpPipeSeF = 0;
+    sMBDWarpPipeLower(arg0);
 }
 
-void func_800EE114_name_81(void) {
+// Raise the pipe out of view.
+void sMBDWarpPipeRaiseProc(void) {
     s32 mode = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 speed;
     f32 angle;
@@ -126,15 +136,15 @@ void func_800EE114_name_81(void) {
 
     switch (mode) {
         case 0:
-            while (D_801011F0_name_81->velocity.x <= 70.0f) {
-                D_801011F0_name_81->velocity.x += 2.0f;
+            while (mbdWarpPipeObj->velocity.x <= 70.0f) {
+                mbdWarpPipeObj->velocity.x += 2.0f;
                 HuPrcVSleep();
             }
             break;
         case 1:
-            while (D_801011F0_name_81->velocity.x <= 120.0f) {
-                D_801011F0_name_81->velocity.x += 2.5f;
-                D_801011F0_name_81->coords.x += 2.5f;
+            while (mbdWarpPipeObj->velocity.x <= 120.0f) {
+                mbdWarpPipeObj->velocity.x += 2.5f;
+                mbdWarpPipeObj->coords.x += 2.5f;
                 HuPrcVSleep();
             }
             break;
@@ -142,15 +152,15 @@ void func_800EE114_name_81(void) {
             speed = 3.0f;
             angle = 0.0f;
             for (i = 0; i < 35; i++) {
-                D_801011F0_name_81->velocity.x += speed;
+                mbdWarpPipeObj->velocity.x += speed;
                 speed -= 0.2f;
-                D_801011F0_name_81->coords.x += 2.0f;
+                mbdWarpPipeObj->coords.x += 2.0f;
                 if (i > 10) {
-                    sincosdf(angle, &HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[1], &HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[0]);
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[4] = -HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[1];
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[5] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[0];
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[2] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[3] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[7] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[6] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[8] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[9] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[11] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[12] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[13] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[14] = 0.0f;
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[10] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[15] = 1.0f;
+                    sincosdf(angle, &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1], &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0]);
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[4] = -HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1];
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[5] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0];
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[2] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[3] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[7] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[6] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[8] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[9] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[11] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[12] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[13] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[14] = 0.0f;
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[10] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[15] = 1.0f;
                     angle -= 3.0f;
                 }
                 HuPrcVSleep();
@@ -160,33 +170,35 @@ void func_800EE114_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-Process *func_800EE40C_name_81(s32 arg0) {
+// Start raising the pipe.
+Process *MBDWarpPipeRaiseCreate(s32 arg0) {
     Process *process;
     s32 *work;
 
-    process = omAddPrcObj(func_800EE114_name_81, 0xA, 0, 0x40);
+    process = omAddPrcObj(sMBDWarpPipeRaiseProc, 0xA, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = work;
     *work = arg0;
     return process;
 }
 
-void func_800EE468_name_81(s32 mode) {
+// Raise the pipe and wait.
+void MBDWarpPipeRaiseExec(s32 mode) {
     f32 speed;
     f32 angle;
     s32 i;
 
     switch (mode) {
         case 0:
-            while (D_801011F0_name_81->velocity.x <= 70.0f) {
-                D_801011F0_name_81->velocity.x += 4.0f;
+            while (mbdWarpPipeObj->velocity.x <= 70.0f) {
+                mbdWarpPipeObj->velocity.x += 4.0f;
                 HuPrcVSleep();
             }
             break;
         case 1:
-            while (D_801011F0_name_81->velocity.x <= 120.0f) {
-                D_801011F0_name_81->velocity.x += 2.5f;
-                D_801011F0_name_81->coords.x += 2.5f;
+            while (mbdWarpPipeObj->velocity.x <= 120.0f) {
+                mbdWarpPipeObj->velocity.x += 2.5f;
+                mbdWarpPipeObj->coords.x += 2.5f;
                 HuPrcVSleep();
             }
             break;
@@ -194,15 +206,15 @@ void func_800EE468_name_81(s32 mode) {
             speed = 3.0f;
             angle = 0.0f;
             for (i = 0; i < 35; i++) {
-                D_801011F0_name_81->velocity.x += speed;
+                mbdWarpPipeObj->velocity.x += speed;
                 speed -= 0.2f;
-                D_801011F0_name_81->coords.x += 2.0f;
+                mbdWarpPipeObj->coords.x += 2.0f;
                 if (i > 10) {
-                    sincosdf(angle, &HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[1], &HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[0]);
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[4] = -HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[1];
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[5] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[0];
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[2] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[3] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[7] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[6] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[8] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[9] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[11] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[12] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[13] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[14] = 0.0f;
-                    HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[10] = HmfModelData[D_801011F0_name_81->omObj1->model[0]].mtx[15] = 1.0f;
+                    sincosdf(angle, &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1], &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0]);
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[4] = -HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1];
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[5] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0];
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[2] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[3] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[7] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[6] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[8] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[9] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[11] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[12] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[13] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[14] = 0.0f;
+                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[10] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[15] = 1.0f;
                     angle -= 3.0f;
                 }
                 HuPrcVSleep();
@@ -211,7 +223,8 @@ void func_800EE468_name_81(s32 mode) {
     }
 }
 
-void func_800EE74C_name_81(s32 arg0) {
+// Play the light effect around the pipe.
+void MBDWarpPipeLightAnim(s32 arg0) {
     Vec pos;
     f32 base;
     f32 angle;
@@ -219,97 +232,99 @@ void func_800EE74C_name_81(s32 arg0) {
 
     switch (arg0) {
         case 0:
-            D_801011F8_name_81 = HuParticleEmitterCreate(0xB0004, 0xAA9);
-            Hu3DModelCameraSet(D_801011F8_name_81, 1);
-            HuParticleEmitterParamSet(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
-            HuVecCopy3F(&pos, &D_801011F0_name_81->coords);
-            base = MBDVecAngleGet(&D_801011F0_name_81->rot);
+            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB0004, 0xAA9);
+            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
+            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
+            HuVecCopy3F(&pos, &mbdWarpPipeObj->coords);
+            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
-                HuVecCopyXYZ(&D_801011F0_name_81->coords, sindf(i) * 12.0f + pos.x, pos.y, cosdf(i) * 2.0f + pos.z);
+                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
+                HuVecCopyXYZ(&mbdWarpPipeObj->coords, sindf(i) * 12.0f + pos.x, pos.y, cosdf(i) * 2.0f + pos.z);
                 angle = i * 3;
                 angle += base;
-                D_801011F0_name_81->rot.z = cosdf(angle);
-                D_801011F0_name_81->rot.x = sindf(angle);
+                mbdWarpPipeObj->rot.z = cosdf(angle);
+                mbdWarpPipeObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 1:
-            D_801011F8_name_81 = HuParticleEmitterCreate(0xB0004, 0xAA9);
-            Hu3DModelCameraSet(D_801011F8_name_81, 1);
-            HuParticleEmitterParamSet(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
-            base = MBDVecAngleGet(&D_801011F0_name_81->rot);
+            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB0004, 0xAA9);
+            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
+            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
+            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
+                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
                 angle = i * 3;
                 angle += base;
-                D_801011F0_name_81->rot.z = cosdf(angle);
-                D_801011F0_name_81->rot.x = sindf(angle);
+                mbdWarpPipeObj->rot.z = cosdf(angle);
+                mbdWarpPipeObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 2:
-            base = MBDVecAngleGet(&D_801011F0_name_81->rot);
+            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
             for (i = 0; i <= 720; i += 15) {
                 angle = i * 3;
                 angle += base;
-                D_801011F0_name_81->rot.z = cosdf(angle);
-                D_801011F0_name_81->rot.x = sindf(angle);
+                mbdWarpPipeObj->rot.z = cosdf(angle);
+                mbdWarpPipeObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 3:
-            D_801011F8_name_81 = HuParticleEmitterCreate(0xB000C, 0xAA9);
-            Hu3DModelCameraSet(D_801011F8_name_81, 1);
-            HuParticleEmitterParamSet(D_801011F8_name_81, 0.3f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
-            base = MBDVecAngleGet(&D_801011F0_name_81->rot);
+            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB000C, 0xAA9);
+            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
+            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 0.3f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
+            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
+                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
                 angle = i * 3;
                 angle += base;
-                D_801011F0_name_81->rot.z = cosdf(angle);
-                D_801011F0_name_81->rot.x = sindf(angle);
+                mbdWarpPipeObj->rot.z = cosdf(angle);
+                mbdWarpPipeObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 4:
-            D_801011F8_name_81 = HuParticleEmitterCreate(0xB0005, 0xAA9);
-            Hu3DModelCameraSet(D_801011F8_name_81, 1);
-            HuParticleEmitterParamSet(D_801011F8_name_81, 1.0f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(D_801011F8_name_81, 10.0f);
-            base = MBDVecAngleGet(&D_801011F0_name_81->rot);
+            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB0005, 0xAA9);
+            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
+            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
+            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(D_801011F8_name_81, D_801011F0_name_81->coords.x, D_801011F0_name_81->velocity.x, D_801011F0_name_81->coords.z);
+                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
                 angle = i * 3;
                 angle += base;
-                D_801011F0_name_81->rot.z = cosdf(angle);
-                D_801011F0_name_81->rot.x = sindf(angle);
+                mbdWarpPipeObj->rot.z = cosdf(angle);
+                mbdWarpPipeObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
     }
-    if (D_801011F8_name_81 != -1) {
-        HuParticleEmitterKill(D_801011F8_name_81);
-        D_801011F8_name_81 = -1;
+    if (mbdWarpPipeLightModel != -1) {
+        HuParticleEmitterKill(mbdWarpPipeLightModel);
+        mbdWarpPipeLightModel = -1;
     }
 }
 
-s32 func_800EEC40_name_81(Vec *pos) {
-    D_801011F0_name_81 = (s32)func_800D8010_name_81(0x3E, NULL);
-    MBDModelTempAllocFree((Object *)D_801011F0_name_81);
-    HuVecCopy3F(&((Object *)D_801011F0_name_81)->coords, pos);
-    ((Object *)D_801011F0_name_81)->velocity.x = 120.0f;
+// Create the pipe and bring it down.
+s32 MBDWarpPipeAppear(Vec *pos) {
+    mbdWarpPipeObj = (s32)MBDModelCreate(0x3E, NULL);
+    MBDModelTempAllocFree((Object *)mbdWarpPipeObj);
+    HuVecCopy3F(&((Object *)mbdWarpPipeObj)->coords, pos);
+    ((Object *)mbdWarpPipeObj)->velocity.x = 120.0f;
     do {
-        ((Object *)D_801011F0_name_81)->velocity.x -= 2.5f;
+        ((Object *)mbdWarpPipeObj)->velocity.x -= 2.5f;
         HuPrcVSleep();
-    } while (((Object *)D_801011F0_name_81)->velocity.x >= 30.0f);
-    D_801011F4_name_81 = func_800EDEC4_name_81((omObjData *)D_801011F0_name_81, 5.0f, 2.0f);
-    return D_801011F0_name_81;
+    } while (((Object *)mbdWarpPipeObj)->velocity.x >= 30.0f);
+    mbdWarpPipeBobProc = MBDObjBobCreate((omObjData *)mbdWarpPipeObj, 5.0f, 2.0f);
+    return mbdWarpPipeObj;
 }
 
-s32 func_800EED24_name_81(void) {
-    return (s32)D_801011F0_name_81;
+// Get the pipe object.
+s32 MBDWarpPipeObjGet(void) {
+    return (s32)mbdWarpPipeObj;
 }

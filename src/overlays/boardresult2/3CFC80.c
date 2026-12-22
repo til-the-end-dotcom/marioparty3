@@ -10,13 +10,13 @@ void func_801110C0_option(s32, s32, s32, s32, s32);
 
 void func_80109740_boardresult2(void);
 
-void func_800D7EB8_name_81(void);
-void func_800F3F4C_name_81(void);
-void func_800F4300_name_81(void);
+void MBDModelInit(void);
+void MBDPlayerModelInit(void);
+void MBDSprSetInit(void);
 
-void func_800F4030_name_81(void);
-void func_800D7F0C_name_81(void);
-void func_800F4314_name_81(void);
+void MBDPlayerModelKillAll(void);
+void MBDWaitModelKill(void);
+void MBDSprSetKillAll(void);
 
 s32 HuAnimDataRead(void *);
 
@@ -44,7 +44,7 @@ typedef struct BoardResultSprites {
 } BoardResultSprites;
 extern BoardResultSprites *D_801099C0_boardresult2;
 
-void func_800F4584_name_81(void *);
+void MBDSprSetKill(void *);
 extern BoardResultSprites *D_801099A4_boardresult2;
 extern BoardResultSprites *D_801099A8_boardresult2;
 extern BoardResultSprites *D_801099B0_boardresult2[4];
@@ -53,7 +53,7 @@ extern BoardResultSprites *D_801099C4_boardresult2;
 void func_8010976C_boardresult2(void);
 void func_80109714_boardresult2(void);
 void func_801096F0_boardresult2(omObjData *);
-s32 func_800EFE20_name_81(f32);
+s32 MBDRand(f32);
 void func_80108E1C_boardresult2(void);
 extern s32 D_801099F8_boardresult2[16];
 
@@ -68,7 +68,7 @@ void func_801059A0_boardresult2(void) {
     omAddObj(0x1000, 0, 0, -1, func_801096F0_boardresult2);
     for (i = 0; i < 16; i++) {
         do {
-            D_801099F8_boardresult2[i] = func_800EFE20_name_81(7.0f);
+            D_801099F8_boardresult2[i] = MBDRand(7.0f);
         } while (i != 0 && D_801099F8_boardresult2[i - 1] == D_801099F8_boardresult2[i]);
     }
 }
@@ -128,7 +128,7 @@ extern BoardResult2Files D_801097D0_boardresult2;
 extern BoardResult2Arr8 D_80109800_boardresult2;
 extern BoardResult2Arr4 D_80109820_boardresult2;
 extern s16 kakusiMasuItemHis[];
-BoardResultSprites *func_800F4528_name_81(s16, s16);
+BoardResultSprites *MBDSprSetCreate(s16, s16);
 
 void func_80105CB0_boardresult2(void) {
     BoardResult2Arr4 xs;
@@ -143,7 +143,7 @@ void func_80105CB0_boardresult2(void) {
     files = D_801097D0_boardresult2;
     chars = D_80109800_boardresult2;
     xs2 = D_80109820_boardresult2;
-    D_801099A4_boardresult2 = func_800F4528_name_81(4, 0);
+    D_801099A4_boardresult2 = MBDSprSetCreate(4, 0);
     data = DataRead(0x130030);
     D_801099A4_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -153,7 +153,7 @@ void func_80105CB0_boardresult2(void) {
         HuSprAttrSet(D_801099A4_boardresult2->group, j, 0x4000);
         HuSprPosSet(D_801099A4_boardresult2->group, j, xs.v[j], 0x68);
     }
-    D_801099A8_boardresult2 = func_800F4528_name_81(1, 0);
+    D_801099A8_boardresult2 = MBDSprSetCreate(1, 0);
     data = DataRead(0x130031);
     D_801099A8_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -162,7 +162,7 @@ void func_80105CB0_boardresult2(void) {
     HuSprAttrSet(D_801099A8_boardresult2->group, 0, 0x4000);
     HuSprPosSet(D_801099A8_boardresult2->group, 0, 0x37, 0x81);
     for (i = 0; i < 4; i++) {
-        D_801099B0_boardresult2[i] = func_800F4528_name_81(10, 2);
+        D_801099B0_boardresult2[i] = MBDSprSetCreate(10, 2);
         for (j = 0; j < 3; j++) {
             data = DataRead(files.v[i][j]);
             D_801099B0_boardresult2[i]->sprites[j + 1] = HuSprResRead(data);
@@ -239,7 +239,7 @@ void func_80105CB0_boardresult2(void) {
     for (j = 0; j < 4; j++) {
         HuSprPosSet(D_801099B0_boardresult2[j]->group, 0, 0x6F, j * 40 + 0x45);
     }
-    D_801099C0_boardresult2 = func_800F4528_name_81(1, 0);
+    D_801099C0_boardresult2 = MBDSprSetCreate(1, 0);
     data = DataRead(0x130046);
     D_801099C0_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -247,7 +247,7 @@ void func_80105CB0_boardresult2(void) {
     HuSprPriSet(D_801099C0_boardresult2->group, 0, 0x5A);
     HuSprAttrSet(D_801099C0_boardresult2->group, 0, 0x4000);
     HuSprPosSet(D_801099C0_boardresult2->group, 0, 0xA0, 0x21);
-    D_801099C4_boardresult2 = func_800F4528_name_81(1, 0);
+    D_801099C4_boardresult2 = MBDSprSetCreate(1, 0);
     data = DataRead(0x130062);
     D_801099C4_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -260,13 +260,13 @@ void func_80105CB0_boardresult2(void) {
 void func_80106924_boardresult2(void) {
     s32 i;
 
-    func_800F4584_name_81(D_801099A4_boardresult2);
-    func_800F4584_name_81(D_801099A8_boardresult2);
+    MBDSprSetKill(D_801099A4_boardresult2);
+    MBDSprSetKill(D_801099A8_boardresult2);
     for (i = 0; i < 4; i++) {
-        func_800F4584_name_81(D_801099B0_boardresult2[i]);
+        MBDSprSetKill(D_801099B0_boardresult2[i]);
     }
-    func_800F4584_name_81(D_801099C0_boardresult2);
-    func_800F4584_name_81(D_801099C4_boardresult2);
+    MBDSprSetKill(D_801099C0_boardresult2);
+    MBDSprSetKill(D_801099C4_boardresult2);
 }
 
 void func_801069A4_boardresult2(void) {
@@ -471,8 +471,8 @@ extern BoardResultSprites *D_801099D4_boardresult2;
 extern BoardResultSprites *D_801099D8_boardresult2[4];
 extern BoardResultSprites *D_801099E8_boardresult2;
 extern BoardResult2Ani D_80109A38_boardresult2;
-UnkMBGuideData *func_800E4B64_name_81(u32 *, s32);
-void func_800E4EAC_name_81(UnkMBGuideData *, s16, s16);
+UnkMBGuideData *MBDGuideCreate(u32 *, s32);
+void MBDGuidePosSet(UnkMBGuideData *, s16, s16);
 s16 func_80105C68_boardresult2(s32);
 
 void func_80107964_boardresult2(void) {
@@ -490,7 +490,7 @@ void func_80107964_boardresult2(void) {
     void *data;
     s32 i;
 
-    D_801099CC_boardresult2 = func_800F4528_name_81(1, 0);
+    D_801099CC_boardresult2 = MBDSprSetCreate(1, 0);
     data = DataRead(boards.v[GwSystem.current_board_index]);
     D_801099CC_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -498,7 +498,7 @@ void func_80107964_boardresult2(void) {
     HuSprPriSet(D_801099CC_boardresult2->group, 0, 0x6E);
     HuSprAttrSet(D_801099CC_boardresult2->group, 0, 0x4000);
     HuSprPosSet(D_801099CC_boardresult2->group, 0, 0x4A, 0x27);
-    D_801099D0_boardresult2 = func_800F4528_name_81(2, 0);
+    D_801099D0_boardresult2 = MBDSprSetCreate(2, 0);
     data = DataRead(0x13004B);
     D_801099D0_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -517,7 +517,7 @@ void func_80107964_boardresult2(void) {
     HuSprPriSet(D_801099D0_boardresult2->group, 1, 0x63);
     HuSprAttrSet(D_801099D0_boardresult2->group, 1, 0x4000);
     HuSprPosSet(D_801099D0_boardresult2->group, 1, 0xD2, 0x1C);
-    D_801099D4_boardresult2 = func_800F4528_name_81(1, 0);
+    D_801099D4_boardresult2 = MBDSprSetCreate(1, 0);
     data = DataRead(0x13004C);
     D_801099D4_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -526,7 +526,7 @@ void func_80107964_boardresult2(void) {
     HuSprAttrSet(D_801099D4_boardresult2->group, 0, 0x4000);
     HuSprPosSet(D_801099D4_boardresult2->group, 0, 0xDA, 0x33);
     for (i = 0; i < 4; i++) {
-        D_801099D8_boardresult2[i] = func_800F4528_name_81(10, 2);
+        D_801099D8_boardresult2[i] = MBDSprSetCreate(10, 2);
         data = DataRead(names.v[i]);
         D_801099D8_boardresult2[i]->sprites[1] = HuSprResRead(data);
         DataClose(data);
@@ -552,7 +552,7 @@ void func_80107964_boardresult2(void) {
     for (i = 0; i < 4; i++) {
         HuSprPosSet(D_801099D8_boardresult2[i]->group, 0, 0, i * 22 + 0x49);
     }
-    D_801099E8_boardresult2 = func_800F4528_name_81(2, 0);
+    D_801099E8_boardresult2 = MBDSprSetCreate(2, 0);
     for (i = 0; i < 2; i++) {
         data = DataRead(0x13002E);
         D_801099E8_boardresult2->sprites[i] = HuSprResRead(data);
@@ -563,7 +563,7 @@ void func_80107964_boardresult2(void) {
         HuSprPosSet(D_801099E8_boardresult2->group, i, i * 154 + 0x85, 0xA1);
     }
     HuSprAttrSet(D_801099E8_boardresult2->group, 0, 1);
-    D_801099EC_boardresult2 = func_800F4528_name_81(13, 0);
+    D_801099EC_boardresult2 = MBDSprSetCreate(13, 0);
     for (i = 0; i < 13; i++) {
         data = DataRead(nums.v[i]);
         D_801099EC_boardresult2->sprites[i] = HuSprResRead(data);
@@ -572,7 +572,7 @@ void func_80107964_boardresult2(void) {
         HuSprPriSet(D_801099EC_boardresult2->group, i, 0x50);
         HuSprAttrSet(D_801099EC_boardresult2->group, i, 0xC000);
     }
-    D_801099F0_boardresult2 = func_800F4528_name_81(64, 0);
+    D_801099F0_boardresult2 = MBDSprSetCreate(64, 0);
     data = DataRead(0x130077);
     D_801099F0_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -584,22 +584,22 @@ void func_80107964_boardresult2(void) {
         HuSprPriSet(D_801099F0_boardresult2->group, i, 0x46);
         HuSprAttrSet(D_801099F0_boardresult2->group, i, 0xC000);
     }
-    D_801099F4_boardresult2 = func_800F4528_name_81(1, 0);
+    D_801099F4_boardresult2 = MBDSprSetCreate(1, 0);
     data = DataRead(0x130076);
     D_801099F4_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
     HuSprResSet(D_801099F4_boardresult2->group, 0, D_801099F4_boardresult2->sprites[0], 0);
     HuSprPriSet(D_801099F4_boardresult2->group, 0, 0x3C);
     HuSprAttrSet(D_801099F4_boardresult2->group, 0, 0x4000);
-    D_801099C8_boardresult2 = func_800E4B64_name_81(0, 8);
-    func_800E4EAC_name_81(D_801099C8_boardresult2, 0x69, 8);
+    D_801099C8_boardresult2 = MBDGuideCreate(0, 8);
+    MBDGuidePosSet(D_801099C8_boardresult2, 0x69, 8);
     HuVecCopyXYZ(&D_801099C8_boardresult2->obj->scale, 0.1f, 0.1f, 0.1f);
     HuWinScaleSet(D_801099C8_boardresult2->amount, 1.0f, 1.0f);
     HuWinAttrChange(D_801099C8_boardresult2->amount, 0x4000, 0x4000);
     HuWinMesPalSet(D_801099C8_boardresult2->amount, 2, 0xFF, 0x60, 0x60);
     HuWinMesPalSet(D_801099C8_boardresult2->amount, 4, 0x60, 0xFF, 0x40);
     HuWinMesPalSet(D_801099C8_boardresult2->amount, 6, 0x40, 0xFF, 0xFF);
-    func_800E4EAC_name_81(D_801099C8_boardresult2, 0x71, 8);
+    MBDGuidePosSet(D_801099C8_boardresult2, 0x71, 8);
     D_80109A38_boardresult2.v[0] = func_80105A8C_boardresult2(*D_801099C8_boardresult2->obj->omObj1->model, 0xA007E, "c204n_0_DEF");
     D_80109A38_boardresult2.v[1] = func_80105C68_boardresult2(0xA007F);
     D_80109A38_boardresult2.v[2] = func_80105C68_boardresult2(0xA0080);
@@ -613,17 +613,17 @@ void func_80107964_boardresult2(void) {
 void func_80108548_boardresult2(void) {
     s32 i;
 
-    func_800F4584_name_81(D_801099CC_boardresult2);
-    func_800F4584_name_81(D_801099D0_boardresult2);
-    func_800F4584_name_81(D_801099D4_boardresult2);
+    MBDSprSetKill(D_801099CC_boardresult2);
+    MBDSprSetKill(D_801099D0_boardresult2);
+    MBDSprSetKill(D_801099D4_boardresult2);
     for (i = 0; i < 4; i++) {
-        func_800F4584_name_81(D_801099D8_boardresult2[i]);
+        MBDSprSetKill(D_801099D8_boardresult2[i]);
     }
-    func_800F4584_name_81(D_801099E8_boardresult2);
-    func_800F4584_name_81(D_801099EC_boardresult2);
-    func_800F4584_name_81(D_801099F0_boardresult2);
-    func_800F4584_name_81(D_801099F4_boardresult2);
-    func_800E4E64_name_81(D_801099C8_boardresult2);
+    MBDSprSetKill(D_801099E8_boardresult2);
+    MBDSprSetKill(D_801099EC_boardresult2);
+    MBDSprSetKill(D_801099F0_boardresult2);
+    MBDSprSetKill(D_801099F4_boardresult2);
+    MBDGuideKill(D_801099C8_boardresult2);
 }
 
 void MBDModelDispOff(Object *);
@@ -745,9 +745,9 @@ void func_80108C70_boardresult2(void) {
 }
 
 extern BoardResultSprites *D_801099A0_boardresult2;
-s32 func_800E172C_name_81(s32, s32, s32, s32);
+s32 MBDHelpWinCreate(s32, s32, s32, s32);
 void MgPlayerIndexGet(s32);
-s32 func_800F37B8_name_81(s16);
+s32 MBDPlayerComCheck(s16);
 void func_80108A48_boardresult2(void);
 void func_80108C70_boardresult2(void);
 void func_80105CB0_boardresult2(void);
@@ -777,7 +777,7 @@ void func_80108E1C_boardresult2(void) {
 
     win1 = 0;
     win2 = 0;
-    D_801099A0_boardresult2 = func_800F4528_name_81(6, 0);
+    D_801099A0_boardresult2 = MBDSprSetCreate(6, 0);
     data = DataRead(0x13002F);
     D_801099A0_boardresult2->sprites[0] = HuSprResRead(data);
     DataClose(data);
@@ -828,7 +828,7 @@ void func_80108E1C_boardresult2(void) {
     HuSprPosSet(D_801099C4_boardresult2->group, 0, 0x37, 41);
     allCom = 0;
     for (i = 0; i < 4; i++) {
-        if (func_800F37B8_name_81(i) == 0) {
+        if (MBDPlayerComCheck(i) == 0) {
             break;
         }
     }
@@ -842,22 +842,22 @@ void func_80108E1C_boardresult2(void) {
                 break;
             }
             if (win1 == 0) {
-                win1 = func_800E172C_name_81(0x16, 0x3C, 0xCF, 1);
+                win1 = MBDHelpWinCreate(0x16, 0x3C, 0xCF, 1);
             }
             if (win2 == 0) {
-                win2 = func_800E172C_name_81(0x17, 0xC8, 0xCF, 1);
+                win2 = MBDHelpWinCreate(0x17, 0xC8, 0xCF, 1);
             }
         } else {
             for (i = 0; i < 4; i++) {
-                if (func_800F37B8_name_81(i) != 0) {
+                if (MBDPlayerComCheck(i) != 0) {
                     continue;
                 }
                 if (mode == 0) {
                     if (win1 == 0) {
-                        win1 = func_800E172C_name_81(0x16, 0x3C, 0xCF, 1);
+                        win1 = MBDHelpWinCreate(0x16, 0x3C, 0xCF, 1);
                     }
                     if (win2 == 0) {
-                        win2 = func_800E172C_name_81(0x17, 0xC8, 0xCF, 1);
+                        win2 = MBDHelpWinCreate(0x17, 0xC8, 0xCF, 1);
                     }
                     if (D_800C9520_main[GwPlayer[i].pad] & 0x1000) {
                         mode = 1;
@@ -931,7 +931,7 @@ end:
     HuPrcSleep(20);
     func_80106924_boardresult2();
     func_80108548_boardresult2();
-    func_800F4584_name_81(D_801099A0_boardresult2);
+    MBDSprSetKill(D_801099A0_boardresult2);
     D_800D530C_main = 1;
     while (TRUE) {
         HuPrcVSleep();
@@ -954,15 +954,15 @@ void func_801096F0_boardresult2(omObjData *arg0) {
 }
 
 void func_80109714_boardresult2(void) {
-    func_800D7EB8_name_81();
-    func_800F3F4C_name_81();
-    func_800F4300_name_81();
+    MBDModelInit();
+    MBDPlayerModelInit();
+    MBDSprSetInit();
 }
 
 void func_80109740_boardresult2(void) {
-    func_800F4030_name_81();
-    func_800D7F0C_name_81();
-    func_800F4314_name_81();
+    MBDPlayerModelKillAll();
+    MBDWaitModelKill();
+    MBDSprSetKillAll();
 }
 
 void func_8010976C_boardresult2(void) {

@@ -2,24 +2,26 @@
 #include "ovl_81.h"
 
 SpaceData *MBDMasuGet(s16 spaceIdx);
-UnkBoard2 *func_800D6B70_name_81(s32 arg0);
-UnkEA790Struct *func_800D6C6C_name_81(void);
-void func_800D6D2C_name_81(UnkEA790Struct *arg0, UnkBoard2 *arg1, u16 arg2);
+UnkBoard2 *MBDArrowCreate(s32 arg0);
+UnkEA790Struct *MBDArrowSelCreate(void);
+void MBDArrowSelAdd(UnkEA790Struct *arg0, UnkBoard2 *arg1, u16 arg2);
 
-UnkBoard2 *func_800D6EC8_name_81(UnkEA790Struct *arg0, s16 arg1);
+UnkBoard2 *MBDArrowSelArrowGet(UnkEA790Struct *arg0, s16 arg1);
 
-s16 func_800EBA50_name_81(s16 arg0, f32 arg1);
-f32 func_800D7CEC_name_81(Vec *vec_1, Vec *vec_2);
+s16 MBDPadStickTiltCheck(s16 arg0, f32 arg1);
+f32 MBDVecAngleBetweenGet(Vec *vec_1, Vec *vec_2);
 
-static void func_800D6EE0_name_81(void);
-static void func_800D7280_name_81(void);
+static void sMBDArrowSelProc(void);
+static void sMBDArrowSelPadProc(void);
 GW_PLAYER *MBDGetPlayerStruct(s32 playerNo);
 
 void MBDVecDirGet(Vec *arg0, Vec *arg1, Vec *arg2);
 
 f32 HuVecDot3F(Vec *, Vec *);
 
-void func_800D6EE0_name_81(void) {
+// Apply selector messages and make the selected arrow pulse. After a confirm,
+// the other arrows shrink away over 30 frames and the process ends.
+void sMBDArrowSelProc(void) {
     s32 mesg;
     s32 ret;
     UnkEA790Struct *work;
@@ -97,7 +99,7 @@ void func_800D6EE0_name_81(void) {
             if (sel != work->unk_0C) {
                 HuAudFXPlay(1);
                 if (sel >= 0) {
-                    HuVecCopyXYZ(&func_800D6EC8_name_81(work, sel)->obj->scale, 1.0f, 1.0f, 1.0f);
+                    HuVecCopyXYZ(&MBDArrowSelArrowGet(work, sel)->obj->scale, 1.0f, 1.0f, 1.0f);
                     angle = 0.0f;
                 }
                 sel = work->unk_0C;
@@ -118,7 +120,7 @@ void func_800D6EE0_name_81(void) {
             }
             scaleZ = (cosdf(angle) * 0.3f) + 1.2f;
             scaleX = (cosdf(angle) * 0.2f) + 1.2f;
-            HuVecCopyXYZ(&func_800D6EC8_name_81(work, sel)->obj->scale, scaleX, 1.0f, scaleZ);
+            HuVecCopyXYZ(&MBDArrowSelArrowGet(work, sel)->obj->scale, scaleX, 1.0f, scaleZ);
         }
 
         if (timer > 0) {
@@ -126,7 +128,7 @@ void func_800D6EE0_name_81(void) {
             scaleZ = timer * (1.0f / 30.0f);
             for (i = 0; i < work->unk_02; i++) {
                 if (i != sel) {
-                    scale = &func_800D6EC8_name_81(work, i)->obj->scale;
+                    scale = &MBDArrowSelArrowGet(work, i)->obj->scale;
                     HuVecMulScalar(scale, scaleZ, scale);
                 }
             }
@@ -135,14 +137,16 @@ void func_800D6EE0_name_81(void) {
     omDelPrcObj(NULL);
 }
 
-s32 func_800D7250_name_81(UnkEA790Struct *arg0, s32 arg1) {
+// Send a message to the arrow selection process.
+s32 MBDArrowSelMesgSend(UnkEA790Struct *arg0, s32 arg1) {
     if (arg0->proc != NULL) {
         return osSendMesg(&arg0->unk10, (void *)arg1, 0);
     }
     return -1;
 }
 
-void func_800D7280_name_81(void) {
+// Read the player's stick and pick the arrow within 38 degrees of it. A confirms.
+void sMBDArrowSelPadProc(void) {
     Vec stick;
     Vec diff;
     UnkEA790Struct *work;
@@ -164,16 +168,16 @@ void func_800D7280_name_81(void) {
         stick.z = -stick.z;
         stick.y = 0.0f;
 
-        if (func_800EBA50_name_81(work->unkE, 40.0f) != 0) {
+        if (MBDPadStickTiltCheck(work->unkE, 40.0f) != 0) {
             for (i = 0; i < work->unk_02; i++) {
                 HuVecSubtract(&diff,
-                              &func_800D6EC8_name_81(work, i)->obj->coords,
+                              &MBDArrowSelArrowGet(work, i)->obj->coords,
                               &player->player_obj->coords);
                 diff.y = 0.0f;
-                if (func_800D7CEC_name_81(&stick, &diff) <= 38.0f) {
+                if (MBDVecAngleBetweenGet(&stick, &diff) <= 38.0f) {
                     if (sel != i) {
                         sel = i;
-                        func_800D7250_name_81(work, sel);
+                        MBDArrowSelMesgSend(work, sel);
                     }
                     break;
                 }
@@ -182,19 +186,21 @@ void func_800D7280_name_81(void) {
 
         if ((D_800C9520_main[work->unkE] & 0x8000) && (sel >= 0)) {
             sel = -4;
-            func_800D7250_name_81(work, sel);
+            MBDArrowSelMesgSend(work, sel);
             run = 0;
         }
     }
     omDelPrcObj(NULL);
 }
 
-s32 func_800D742C_name_81(UnkEA790Struct *arg0, s16 playerNo, s32 arg2) {
+// Start the selector for a player. Returns 1 if that player is computer controlled,
+// in which case the caller has to send the choice itself.
+s32 MBDArrowSelStart(UnkEA790Struct *arg0, s16 playerNo, s32 arg2) {
     GW_PLAYER *player;
     Process *proc;
 
     if (arg0->proc == NULL) {
-        proc = omAddPrcObj(func_800D6EE0_name_81, 0xEFFF, 0x1000, 0);
+        proc = omAddPrcObj(sMBDArrowSelProc, 0xEFFF, 0x1000, 0);
         arg0->proc = proc;
         proc->user_data = arg0;
         osCreateMesgQueue(&arg0->unk10, &arg0->unk28, 0x10);
@@ -202,17 +208,18 @@ s32 func_800D742C_name_81(UnkEA790Struct *arg0, s16 playerNo, s32 arg2) {
         player = MBDGetPlayerStruct(playerNo);
         if (player->stat & 1) {
             arg0->unk_00 |= 1;
-            func_800D7250_name_81(arg0, -1);
+            MBDArrowSelMesgSend(arg0, -1);
         } else {
             arg0->unkE = player->pad;
-            omAddPrcObj(func_800D7280_name_81, 0xEFFF, 0x1000, 0)->user_data = arg0;
+            omAddPrcObj(sMBDArrowSelPadProc, 0xEFFF, 0x1000, 0)->user_data = arg0;
         }
         return player->stat & 1;
     }
     return -1;
 }
 
-s32 func_800D7518_name_81(UnkEA790Struct *arg0) {
+// Wait until the choice is made and return the arrow's index (-1 if cancelled).
+s32 MBDArrowSelWait(UnkEA790Struct *arg0) {
     if (arg0->proc != NULL) {
         HuPrcChildLink(HuPrcCurrentGet(), arg0->proc);
         HuPrcChildWait();
@@ -221,7 +228,8 @@ s32 func_800D7518_name_81(UnkEA790Struct *arg0) {
     return arg0->unk_0C;
 }
 
-void func_800D7568_name_81(UnkBoard2 *arg0, Vec *arg1, Vec *arg2, f32 arg3) {
+// Put the arrow a set distance from one point towards another, facing that way.
+void MBDArrowPlace(UnkBoard2 *arg0, Vec *arg1, Vec *arg2, f32 arg3) {
     Vec sp10;
 
     MBDVecDirGet(arg1, arg2, &sp10);
@@ -230,23 +238,26 @@ void func_800D7568_name_81(UnkBoard2 *arg0, Vec *arg1, Vec *arg2, f32 arg3) {
     HuVecAdd(&arg0->obj->coords, &sp10, arg1);
 }
 
-UnkEA790Struct *func_800D75E8_name_81(s16 arg0, s16 *arg1, s32 arg2) {
+// Make a selector with one arrow around the player for each space in the list
+// (a negative entry ends the list).
+UnkEA790Struct *sMBDArrowSelSpacesCreate(s16 arg0, s16 *arg1, s32 arg2) {
     GW_PLAYER *player;
     UnkBoard2 *temp_s0;
     UnkEA790Struct *temp_v0;
 
     player = MBDGetPlayerStruct(arg0);
-    temp_v0 = func_800D6C6C_name_81();
+    temp_v0 = MBDArrowSelCreate();
     temp_v0->player = player;
     for (; *arg1 >= 0; arg1++) {
-        temp_s0 = func_800D6B70_name_81(arg2);
-        func_800D7568_name_81(temp_s0, &player->player_obj->coords, &MBDMasuGet(*arg1)->coords, 12.0f);
-        func_800D6D2C_name_81(temp_v0, temp_s0, 0);
+        temp_s0 = MBDArrowCreate(arg2);
+        MBDArrowPlace(temp_s0, &player->player_obj->coords, &MBDMasuGet(*arg1)->coords, 12.0f);
+        MBDArrowSelAdd(temp_v0, temp_s0, 0);
     }
 
     return temp_v0;
 }
 
-void func_800D76A0_name_81(s16 arg0, s16 *arg1) {
-    func_800D75E8_name_81(arg0, arg1, 0);
+// Let the player pick between spaces, using the default mode.
+void MBDArrowSelSpacesExec(s16 arg0, s16 *arg1) {
+    sMBDArrowSelSpacesCreate(arg0, arg1, 0);
 }

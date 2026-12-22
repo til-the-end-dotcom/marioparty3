@@ -435,7 +435,7 @@ extern u8 D_8011C71C_w04[8];
 extern Object *D_8011E0B4_w04;
 extern s32 D_8011B7C8_w04;
 void Hu3DModelFaceReverse(s16 arg0);
-void func_800D9F5C_name_81(Object *arg0, Vec *arg1, s32 arg2);
+void MBDDebugComboKill(Object *arg0, Vec *arg1, s32 arg2);
 
 extern s8 *D_8011DD8C_w04[8];
 extern u8 *D_8011DCEC_w04[8];
@@ -3424,7 +3424,7 @@ void w04_BooExec(void) {
     space = MBMasuGet(spaceId);
     spaceId = camMasu;
     if (spaceId != -1) {
-        func_800D9F5C_name_81(boo, &space->coords, 5);
+        MBDDebugComboKill(boo, &space->coords, 5);
         MBPlayerTurnMasu(-1, 5, spaceId);
         HuPrcSleep(5);
         process = HuPrcCurrentGet();

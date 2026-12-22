@@ -1,34 +1,40 @@
 #include "common.h"
+#include "duelcall.h"
 
-void func_800FC030_name_81(void);
+void MBDOvlCallExec(void);
 
-void func_800FBFA4_name_81(void);
+void MBDOvlCallInit(void);
 
-void func_801059D0_duelcall(void) {
+// Entry 0: copies common flag 0 to board flag 1, builds the list of overlays to show before the
+// duel, then moves to entry 1.
+void DuelCall_Start(void) {
     if (_CheckFlag(0)) {
         GWBoardFlagSet(1);
     } else {
         GWBoardFlagClear(1);
     }
     omInitObjMan(10, 0);
-    func_800FBFA4_name_81();
+    MBDOvlCallInit();
     omOvlGotoEx(0x5A, 1, 0x4190);
     omOvlHisChg(0, 0x5A, 1, 0x4190);
 }
 
-void func_80105A44_duelcall(void) {
+// Entry 1: moves on to the next overlay in that list.
+void DuelCall_Next(void) {
     omInitObjMan(10, 0);
-    func_800FC030_name_81();
+    MBDOvlCallExec();
 }
 
-void func_80105A6C_duelcall(void) {
+// Process: leaves this overlay.
+void DuelCall_ReturnProc(void) {
     omOvlReturnEx(1);
     omOvlKill();
     HuPrcVSleep();
 }
 
-void func_80105A98_duelcall(void) {
+// Entry 2: sets up the standard objects and leaves right away.
+void DuelCall_Leave(void) {
     omInitObjMan(0xA, 0xA);
     omSysObjInit();
-    omAddPrcObj(func_80105A6C_duelcall, 0x1005U, 0, 0);
+    omAddPrcObj(DuelCall_ReturnProc, 0x1005U, 0, 0);
 }

@@ -1,10 +1,12 @@
 #include "common.h"
 #include "FA250.h"
 
+// // The floating "+3" / "-3" coin change display above a player or status box.
+
 #define UNK_SIZE 4
 #define UNK_SIZE2 2
 
-extern f32 D_80100F00_shared_board[UNK_SIZE][UNK_SIZE2];
+extern f32 mbCoinChangePosTbl[UNK_SIZE][UNK_SIZE2];
 extern s16 D_80102C20_shared_board[UNK_SIZE];
 extern u8 D_80102C48_shared_board;
 extern s16 D_80102C28_shared_board[UNK_SIZE][UNK_SIZE2];
@@ -12,7 +14,8 @@ extern omObjData *D_80102C38_shared_board[UNK_SIZE];
 
 static void MBCoinChangeKill(s32 arg0);
 
-static void func_800E1450_shared_board(omObjData *arg0) {
+// // Bob the number up or down, then squash it flat and remove it after 30 frames.
+static void sMBCoinChangeMain(omObjData *arg0) {
     Vec sp10;
     f32 sp20[2];
     s32 i;
@@ -23,8 +26,8 @@ static void func_800E1450_shared_board(omObjData *arg0) {
         sp10.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
         MBCamera3Dto2D(&sp10, sp20);
     } else {
-        sp20[0] = D_80100F00_shared_board[arg0->work[3]][0];
-        sp20[1] = D_80100F00_shared_board[arg0->work[3]][1];
+        sp20[0] = mbCoinChangePosTbl[arg0->work[3]][0];
+        sp20[1] = mbCoinChangePosTbl[arg0->work[3]][1];
     }
 
     if (arg0->work[0] < 10) {
@@ -99,7 +102,7 @@ static void MBCoinChangeKill(s32 arg0) {
     }
 }
 
-void func_800E18FC_shared_board(void) {
+void MBCoinChangeKillAll(void) {
     s32 i;
 
     for (i = 0; i < UNK_SIZE; i++) {
@@ -107,7 +110,8 @@ void func_800E18FC_shared_board(void) {
     }
 }
 
-static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
+// // Build the sprites: coin icon, sign and up to three digits (amount limited to +-999).
+static void sMBCoinChangeExec(s32 player, s32 amount) {
     Vec sp18;
     f32 sp28[2];
     omObjData *temp_v0;
@@ -119,25 +123,25 @@ static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
     void *temp_v0_3;
     s32 i;
 
-    var_s3 = arg1;
-    if (D_80102C20_shared_board[arg0] == -1) {
+    var_s3 = amount;
+    if (D_80102C20_shared_board[player] == -1) {
         if (var_s3 < -999) {
             var_s3 = -999;
         }
         if (var_s3 > 999) {
             var_s3 = 999;
         }
-        D_80102C38_shared_board[arg0] = omAddObj(-0x8000, 0, 0, -1, func_800E1450_shared_board);
-        D_80102C38_shared_board[arg0]->work[0] = 0;
-        D_80102C38_shared_board[arg0]->rot.x = var_s3;
-        D_80102C38_shared_board[arg0]->trans.y = 0.0f;
-        D_80102C38_shared_board[arg0]->scale.x = 1.0f;
-        D_80102C38_shared_board[arg0]->scale.y = 2.0f;
-        D_80102C38_shared_board[arg0]->work[3] = arg0;
-        D_80102C38_shared_board[arg0]->work[1] = 6;
-        D_80102C20_shared_board[arg0] = temp_v0_2 = HuSprGrpCreate(6, 5);
+        D_80102C38_shared_board[player] = omAddObj(-0x8000, 0, 0, -1, sMBCoinChangeMain);
+        D_80102C38_shared_board[player]->work[0] = 0;
+        D_80102C38_shared_board[player]->rot.x = var_s3;
+        D_80102C38_shared_board[player]->trans.y = 0.0f;
+        D_80102C38_shared_board[player]->scale.x = 1.0f;
+        D_80102C38_shared_board[player]->scale.y = 2.0f;
+        D_80102C38_shared_board[player]->work[3] = player;
+        D_80102C38_shared_board[player]->work[1] = 6;
+        D_80102C20_shared_board[player] = temp_v0_2 = HuSprGrpCreate(6, 5);
         temp_v0_3 = DataRead(0x00130112);
-        D_80102C28_shared_board[arg0][0] = func_80055810_main(temp_v0_3);
+        D_80102C28_shared_board[player][0] = func_80055810_main(temp_v0_3);
         DataClose(temp_v0_3);
 
         if (var_s3 > 0) {
@@ -146,14 +150,14 @@ static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
             temp_v0_3 = DataRead(0x00130214);
         }
 
-        D_80102C28_shared_board[arg0][1] = func_80055810_main(temp_v0_3);
+        D_80102C28_shared_board[player][1] = func_80055810_main(temp_v0_3);
         DataClose(temp_v0_3);
-        func_80055024_main(temp_v0_2, 1, D_80102C28_shared_board[arg0][0], 0);
+        func_80055024_main(temp_v0_2, 1, D_80102C28_shared_board[player][0], 0);
         HuSprPriSet(temp_v0_2, 1, 0x2010U);
         HuSprAttrSet(temp_v0_2, 1, 0x1000);
 
         var_s2 = 2;
-        func_80055024_main(temp_v0_2, 2, D_80102C28_shared_board[arg0][1], 0);
+        func_80055024_main(temp_v0_2, 2, D_80102C28_shared_board[player][1], 0);
         func_800550F4_main(temp_v0_2, 2, 1);
 
         if (var_s3 > 0) {
@@ -169,7 +173,7 @@ static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
         var_s3 = (var_s3 < 0) ? -var_s3 : var_s3;
 
         if (var_s3 >= 100) {
-            func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[arg0][1], 0);
+            func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
             func_800550F4_main(temp_v0_2, var_s2, 1);
             func_80055140_main(temp_v0_2, var_s2, (var_s3 / 100), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010);
@@ -178,7 +182,7 @@ static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
         }
 
         if (var_s3 >= 10) {
-            func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[arg0][1], 0);
+            func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
             func_800550F4_main(temp_v0_2, var_s2, 1);
             func_80055140_main(temp_v0_2, var_s2, ((var_s3 / 10) % 10), 0);
             HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
@@ -188,7 +192,7 @@ static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
 
         var_s3 = var_s3 % 10;
 
-        func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[arg0][1], 0);
+        func_80055024_main(temp_v0_2, var_s2, D_80102C28_shared_board[player][1], 0);
         func_800550F4_main(temp_v0_2, var_s2, 1);
         func_80055140_main(temp_v0_2, var_s2, var_s3, 0);
         HuSprPriSet(temp_v0_2, var_s2, 0x2010U);
@@ -196,13 +200,13 @@ static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
         var_s2++;
 
         if (D_80102C48_shared_board != 0) {
-            sp18.x = GwPlayer[arg0].player_obj->coords.x;
-            sp18.y = GwPlayer[arg0].player_obj->coords.y + 30.0f;
-            sp18.z = GwPlayer[arg0].player_obj->coords.z;
+            sp18.x = GwPlayer[player].player_obj->coords.x;
+            sp18.y = GwPlayer[player].player_obj->coords.y + 30.0f;
+            sp18.z = GwPlayer[player].player_obj->coords.z;
             MBCamera3Dto2D(&sp18, sp28);
             func_80054904_main(temp_v0_2, 0, sp28[0], sp28[1]);
         } else {
-            func_80054904_main(temp_v0_2, 0, D_80100F00_shared_board[arg0][0], D_80100F00_shared_board[arg0][1]);
+            func_80054904_main(temp_v0_2, 0, mbCoinChangePosTbl[player][0], mbCoinChangePosTbl[player][1]);
         }
 
         var_s1 = (var_s2 - 2);
@@ -219,12 +223,14 @@ static void func_800E1934_shared_board(s32 arg0, s32 arg1) {
     }
 }
 
+// // Show it over the player's status box.
 void MBCoinChangeStatusCreate(s32 arg0, s32 arg1) {
     D_80102C48_shared_board = 0;
-    func_800E1934_shared_board(arg0, arg1);
+    sMBCoinChangeExec(arg0, arg1);
 }
 
+// // Show it over the player on the board.
 void MBCoinChangeCreate(s32 player, s32 coins) {
     D_80102C48_shared_board = 1;
-    func_800E1934_shared_board(player, coins);
+    sMBCoinChangeExec(player, coins);
 }

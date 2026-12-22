@@ -3,6 +3,8 @@
 #include "ECA50.h"
 #include "FA250.h"
 
+// // The Koopa suit (KSuit) model worn over a player, and the extra fifth "player" slot.
+
 // TODO: properly split data/rodata in F5E80.c and F9DE0.c
 
 extern u16 D_80101204_shared_board[24];
@@ -49,6 +51,7 @@ const char D_801022CC_shared_board[] = "atama_2";
 extern const char D_801022CC_shared_board[];
 
 // Defined after the INCLUDE_RODATA lines so gcc switches back to .rodata for the "atama_3" literal.
+// // Keep the suit model on top of the player wearing it.
 static void MBKSuitMain(omObjData *arg0) {
     GW_PLAYER *player;
 
@@ -64,6 +67,7 @@ static void MBKSuitMain(omObjData *arg0) {
 void MBKSuitKill(void);
 void func_80017358_main(s16, char *, s16, const char *);
 
+// // Make the suit for the current player. For player index 4 and up it makes model 8 instead.
 Object *MBKSuitCreate(void) {
     GW_PLAYER *temp_s1;
     Object *temp_v0_2;
@@ -117,29 +121,34 @@ void MBKSuitMotionShiftSet(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
     MBMotionShiftSet(D_801011FC_shared_board, arg0, arg1, arg2, arg3);
 }
 
-void func_800E648C_shared_board(void) {
+// // Move that model to D_80105710's position and give the fifth player the path
+// // position of the space set below.
+void MBKSuitMasuPut(void) {
     HuVecCopy3F(&D_801011FC_shared_board->coords, &D_80105710_shared_board->coords);
     func_800EB24C_shared_board(D_80102DA0_shared_board, &GwPlayer[4].clink, &GwPlayer[4].clink + 1);
     func_800EB24C_shared_board(D_80102DA0_shared_board, &GwPlayer[4].nlink, &GwPlayer[4].nlink + 1);
     GwPlayer[4].nidx = GwPlayer[4].nidx + 1;
 }
 
-void func_800E6500_shared_board(s16 arg0) {
+void MBKSuitMasuSet(s16 arg0) {
     D_80102DA0_shared_board = arg0;
 }
 
+// // Note: despite the name this calls MBModelDispOff (hides the suit).
 void MBKSuitDispOn(void) {
     if (D_801011FC_shared_board != NULL) {
         MBModelDispOff(D_801011FC_shared_board);
     }
 }
 
+// // Note: despite the name this calls MBModelDispOn (shows the suit).
 void MBKSuitDispOff(void) {
     if (D_801011FC_shared_board != NULL) {
         MBModelDispOn(D_801011FC_shared_board);
     }
 }
 
+// // Load the suit's version of motion arg1 into motion slot arg0.
 void MBKSuitMotionLoad(s32 arg0, s32 arg1) {
     omObjData *objData;
     s16 motion;

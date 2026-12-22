@@ -5,15 +5,22 @@
 #include "1006F0.h"
 #include "EC3B0.h"
 
-// UnkBoard2* func_800D6B70_shared_board(s32);
-// UnkEA790Struct* func_800D6C6C_shared_board(void);
-// void func_800D6D2C_shared_board(void*, UnkBoard2*, s32);
+// // Running the arrow selector: a process that animates the choice, fed by
+// // messages from the player's controller or from the computer player's logic.
+// // Messages: 0 and up = select that arrow, -2 next, -3 previous, -4 confirm,
+// // -5 cancel, -6 clear the selection.
+
+// UnkBoard2* MBArrowCreate(s32);
+// UnkEA790Struct* MBArrowSelCreate(void);
+// void MBArrowSelAdd(void*, UnkBoard2*, s32);
 // s32 func_800D7250_shared_board(UnkEA790Struct*, s32);
-// UnkBoard2* func_800D6EC8_shared_board(UnkEA790Struct*, s16);
-// f32 func_800D8DAC_shared_board(Vec*, Vec*);
+// UnkBoard2* MBArrowSelArrowGet(UnkEA790Struct*, s16);
+// f32 MBVecAngleBetweenGet(Vec*, Vec*);
 // s16 func_800ECF18_shared_board(s16, f32);
 
-static void func_800D6EE0_shared_board(void) {
+// // Apply selector messages and make the selected arrow pulse. After a confirm,
+// // the other arrows shrink away over 30 frames and the process ends.
+static void sMBArrowSelProc(void) {
     s32 mesg;
     s32 ret;
     UnkEA790Struct *work;
@@ -91,7 +98,7 @@ static void func_800D6EE0_shared_board(void) {
             if (sel != work->unk_0C) {
                 HuAudFXPlay(1);
                 if (sel >= 0) {
-                    HuVecCopyXYZ(&func_800D6EC8_shared_board(work, sel)->obj->scale, 1.0f, 1.0f, 1.0f);
+                    HuVecCopyXYZ(&MBArrowSelArrowGet(work, sel)->obj->scale, 1.0f, 1.0f, 1.0f);
                     angle = 0.0f;
                 }
                 sel = work->unk_0C;
@@ -112,7 +119,7 @@ static void func_800D6EE0_shared_board(void) {
             }
             scaleZ = (cosdf(angle) * 0.3f) + 1.2f;
             scaleX = (cosdf(angle) * 0.2f) + 1.2f;
-            HuVecCopyXYZ(&func_800D6EC8_shared_board(work, sel)->obj->scale, scaleX, 1.0f, scaleZ);
+            HuVecCopyXYZ(&MBArrowSelArrowGet(work, sel)->obj->scale, scaleX, 1.0f, scaleZ);
         }
 
         if (timer > 0) {
@@ -120,7 +127,7 @@ static void func_800D6EE0_shared_board(void) {
             scaleZ = timer * (1.0f / 30.0f);
             for (i = 0; i < work->unk_02; i++) {
                 if (i != sel) {
-                    scale = &func_800D6EC8_shared_board(work, i)->obj->scale;
+                    scale = &MBArrowSelArrowGet(work, i)->obj->scale;
                     HuVecMulScalar(scale, scaleZ, scale);
                 }
             }
@@ -129,14 +136,15 @@ static void func_800D6EE0_shared_board(void) {
     omDelPrcObj(NULL);
 }
 
-s32 func_800D7250_shared_board(UnkEA790Struct* arg0, s32 arg1) {
-    if (arg0->proc != NULL) {
-        return osSendMesg(&arg0->unk10, (void* ) arg1, 0);
+s32 func_800D7250_shared_board(UnkEA790Struct* sel, s32 mesg) {
+    if (sel->proc != NULL) {
+        return osSendMesg(&sel->unk10, (void* ) mesg, 0);
     }
     return - 1;
 }
 
-static void func_800D7280_shared_board(void) {
+// // Read the player's stick and pick the arrow within 38 degrees of it. A confirms.
+static void sMBArrowSelPadProc(void) {
     Vec stick;
     Vec diff;
     UnkEA790Struct *work;
@@ -161,10 +169,10 @@ static void func_800D7280_shared_board(void) {
         if (func_800ECF18_shared_board(work->unkE, 40.0f) != 0) {
             for (i = 0; i < work->unk_02; i++) {
                 HuVecSubtract(&diff,
-                              &func_800D6EC8_shared_board(work, i)->obj->coords,
+                              &MBArrowSelArrowGet(work, i)->obj->coords,
                               &player->player_obj->coords);
                 diff.y = 0.0f;
-                if (func_800D8DAC_shared_board(&stick, &diff) <= 38.0f) {
+                if (MBVecAngleBetweenGet(&stick, &diff) <= 38.0f) {
                     if (sel != i) {
                         sel = i;
                         func_800D7250_shared_board(work, sel);
@@ -184,64 +192,70 @@ static void func_800D7280_shared_board(void) {
 }
 
 
-s32 func_800D742C_shared_board(UnkEA790Struct* arg0, s16 playerNo, s32 arg2) {
+// // Start the selector for a player. Returns 1 if that player is computer controlled,
+// // in which case the caller has to send the choice itself.
+s32 func_800D742C_shared_board(UnkEA790Struct* sel, s16 playerNo, s32 arg2) {
     GW_PLAYER* player;
     Process* proc;
 
-    if (arg0->proc == NULL) {
-        proc = omAddPrcObj(func_800D6EE0_shared_board, 0xEFFF, 0x1000, 0);
-        arg0->proc = proc;
-        proc->user_data = arg0;
-        osCreateMesgQueue(&arg0->unk10, &arg0->unk28, 0x10);
-        arg0->unk_00 = arg2 | arg0->unk_00;
+    if (sel->proc == NULL) {
+        proc = omAddPrcObj(sMBArrowSelProc, 0xEFFF, 0x1000, 0);
+        sel->proc = proc;
+        proc->user_data = sel;
+        osCreateMesgQueue(&sel->unk10, &sel->unk28, 0x10);
+        sel->unk_00 = arg2 | sel->unk_00;
         player = MBPlayerGet(playerNo);
         if (player->stat & 1) {
-            arg0->unk_00 |= 1;
-            func_800D7250_shared_board(arg0, -1);
+            sel->unk_00 |= 1;
+            func_800D7250_shared_board(sel, -1);
         } else {
-            arg0->unkE = player->pad;
-            omAddPrcObj(func_800D7280_shared_board, 0xEFFF, 0x1000, 0)->user_data = arg0;
+            sel->unkE = player->pad;
+            omAddPrcObj(sMBArrowSelPadProc, 0xEFFF, 0x1000, 0)->user_data = sel;
         }
         return player->stat & 1;
     }
     return -1;
 }
 
-s32 func_800D7518_shared_board(UnkEA790Struct* arg0) {
-    if (arg0->proc != NULL) {
-        HuPrcChildLink(HuPrcCurrentGet(), arg0->proc);
+// // Wait until the choice is made and return the arrow's index (-1 if cancelled).
+s32 func_800D7518_shared_board(UnkEA790Struct* sel) {
+    if (sel->proc != NULL) {
+        HuPrcChildLink(HuPrcCurrentGet(), sel->proc);
         HuPrcChildWait();
-        arg0->proc = NULL;
+        sel->proc = NULL;
     }
-    return arg0->unk_0C;
+    return sel->unk_0C;
 }
 
-void func_800D7568_shared_board(UnkBoard2* arg0, Vec* arg1, Vec* arg2, f32 arg3) {
-    Vec sp10;
+// // Put the arrow a set distance from one point towards another, facing that way.
+void MBArrowPlace(UnkBoard2* arrow, Vec* from, Vec* to, f32 dist) {
+    Vec dir;
 
-    MBVecDirGet(arg1, arg2, &sp10);
-    HuVecCopy3F(&arg0->obj->rot, &sp10);
-    HuVecMulScalar(&sp10, arg3, &sp10);
-    HuVecAdd(&arg0->obj->coords, &sp10, arg1);
+    MBVecDirGet(from, to, &dir);
+    HuVecCopy3F(&arrow->obj->rot, &dir);
+    HuVecMulScalar(&dir, dist, &dir);
+    HuVecAdd(&arrow->obj->coords, &dir, from);
 }
 
-static UnkEA790Struct* func_800D75E8_shared_board(s16 arg0, s16* arg1, s32 arg2) {
+// // Make a selector with one arrow around the player for each space in the list
+// // (a negative entry ends the list).
+static UnkEA790Struct* sMBArrowSelSpacesCreate(s16 arg0, s16* arg1, s32 arg2) {
     GW_PLAYER* player;
-    UnkBoard2* temp_s0;
-    UnkEA790Struct* temp_v0;
+    UnkBoard2* arrow;
+    UnkEA790Struct* sel;
 
     player = MBPlayerGet(arg0);
-    temp_v0 = func_800D6C6C_shared_board();
-    temp_v0->player = player;
+    sel = MBArrowSelCreate();
+    sel->player = player;
     for (; *arg1 >= 0; arg1++) {
-        temp_s0 = func_800D6B70_shared_board(arg2);
-        func_800D7568_shared_board(temp_s0, &player->player_obj->coords, &MBMasuGet(*arg1)->coords, 18.0f);
-        func_800D6D2C_shared_board(temp_v0, temp_s0, 0);
+        arrow = MBArrowCreate(arg2);
+        MBArrowPlace(arrow, &player->player_obj->coords, &MBMasuGet(*arg1)->coords, 18.0f);
+        MBArrowSelAdd(sel, arrow, 0);
     }
     
-    return temp_v0;
+    return sel;
 }
 
 UnkEA790Struct* func_800D76A0_shared_board(s16 arg0, s16* arg1) {
-    return func_800D75E8_shared_board(arg0, arg1, 0);
+    return sMBArrowSelSpacesCreate(arg0, arg1, 0);
 }

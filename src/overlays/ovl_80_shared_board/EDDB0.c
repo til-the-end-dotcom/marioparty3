@@ -5,12 +5,18 @@
 #include "105D50.h"
 #include "F5E80.h"
 
+// // The computer player's decision trees.
+
 extern s32 (*D_80102BC4_shared_board)(void);
 extern s32 D_80102BC0_shared_board;
 extern s16 D_80102BC2_shared_board;
 extern s16 D_80100D50_shared_board[];
 
 // main CPU decision logic function
+// // Walk a table of decision nodes and return the answer (0 or 1). Each node has a
+// // condition type (coins, items, position, turns left, a callback and so on). When it
+// // matches, the node either jumps to another part of the table or answers with a
+// // random chance that depends on the computer player's difficulty.
 s16 MBComTreeExec(DecisionTreeNonLeafNode *arg0) {
     char pad[38];
     DecisionTreeNonLeafNode *node = arg0;
@@ -256,6 +262,7 @@ s16 MBComTreeExec(DecisionTreeNonLeafNode *arg0) {
     }
 }
 
+// // Set the current board's function for choosing the computer player's item.
 void MBComItemDecideHookSet(s32 (*arg0)(void)) {
     D_80102BC4_shared_board = arg0;
 }
@@ -264,6 +271,7 @@ s32 MBComItemDecide(void) {
     return D_80102BC4_shared_board();
 }
 
+// // Set the player that tree condition 15 looks at.
 void func_800DA778_shared_board(s32 arg0) {
     D_80102BC0_shared_board = arg0;
 }

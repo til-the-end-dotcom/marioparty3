@@ -2,19 +2,25 @@
 #include "game/board.h"
 #include "101840.h"
 
-extern s16 D_80101480_shared_board;
-extern s16 D_80101482_shared_board;
+// // Board message windows: opening them, waiting for input and closing them.
+// // The versions that set the "any player" flag first let any human player
+// // advance the message instead of only the current one.
 
-static void func_800EBEF0_shared_board(s16 arg0) {
-    if ((GwSystem.current_player_index == 4) || (D_80101482_shared_board != 0)) {
+extern s16 D_80101480_shared_board;
+extern s16 mbWinAnyPlayerF;
+
+// // Wait for the window to be dismissed.
+static void sMBDlgWinWait(s16 arg0) {
+    if ((GwSystem.current_player_index == 4) || (mbWinAnyPlayerF != 0)) {
         func_800EE2A4_shared_board(arg0);
         return;
     }
     func_800EDC58_shared_board(arg0, GwSystem.current_player_index);
 }
 
-static void func_800EBF48_shared_board(s16 arg0, s32 arg1) {
-    if ((GwSystem.current_player_index == 4) || (D_80101482_shared_board != 0)) {
+// // Wait for the text to finish, leaving the window up.
+static void sMBDlgWinTextWait(s16 arg0, s32 arg1) {
+    if ((GwSystem.current_player_index == 4) || (mbWinAnyPlayerF != 0)) {
         func_800EE2C0_shared_board(arg0);
         return;
     }
@@ -22,13 +28,14 @@ static void func_800EBF48_shared_board(s16 arg0, s32 arg1) {
 }
 
 void func_800EBF98_shared_board(s16 arg0, s32 arg1) {
-    if ((GwSystem.current_player_index == MB_MAX_PLAYERS) || (D_80101482_shared_board != 0)) {
+    if ((GwSystem.current_player_index == MB_MAX_PLAYERS) || (mbWinAnyPlayerF != 0)) {
         func_800EE2A4_shared_board(arg0);
         return;
     }
     func_800EDC58_shared_board(arg0, arg1);
 }
 
+// // Make a window for the message size in arg1, centred when a y position is given.
 s16 MBWinCreate(s16 arg0, s16 *arg1, s16 arg2) {
     s32 result;
 
@@ -69,6 +76,7 @@ void MBWinOpen(s32 arg0) {
     func_80061388_main(temp_v0);
 }
 
+// // Open a window with up to five pieces of text inserted into the message.
 void MBWinInsertOpen(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5) {
     s16 sp18[2];
     s16 temp_v0;
@@ -117,7 +125,7 @@ void MBWinInsertOpen(s32 arg0, char *arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg
 }
 
 void func_800EC39C_shared_board(s32 arg0) {
-    func_800EBF48_shared_board(mbWinId, arg0);
+    sMBDlgWinTextWait(mbWinId, arg0);
 }
 
 void func_800EC3C0_shared_board(s32 arg0) {
@@ -143,11 +151,12 @@ void MBDlgResultWinExec(s32 arg0) {
 
     func_8005B43C_main(temp_v0, arg0, -1, -1);
     func_80061388_main(temp_v0);
-    func_800EBEF0_shared_board(temp_v0);
+    sMBDlgWinWait(temp_v0);
     func_80061A5C_main(temp_v0, 0);
     func_8005F364_main(temp_v0);
 }
 
+// // Show a message at height y, wait for it to be dismissed and remove it.
 void MBDlgWinExecY(s16 arg0, s32 arg1, s32 arg2) {
     s16 sp10[2];
     s16 temp_v0;
@@ -157,7 +166,7 @@ void MBDlgWinExecY(s16 arg0, s32 arg1, s32 arg2) {
     mbDlgWinId = temp_v0;
     func_8005B43C_main(temp_v0, arg1, -1, -1);
     func_80061388_main(temp_v0);
-    func_800EBEF0_shared_board(temp_v0);
+    sMBDlgWinWait(temp_v0);
     func_80061A5C_main(temp_v0, 0);
     func_8005F364_main(temp_v0);
 }
@@ -167,17 +176,18 @@ void MBDlgWinExec(s32 arg0, s32 arg1) {
 }
 
 void func_800EC5B4_shared_board(s16 arg0, s32 arg1) {
-    D_80101482_shared_board = 1;
+    mbWinAnyPlayerF = 1;
     MBDlgWinExecY(arg0, arg1, -1);
-    D_80101482_shared_board = 0;
+    mbWinAnyPlayerF = 0;
 }
 
-void func_800EC5EC_shared_board(s16 arg0, s32 arg1, s16 arg2) {
-    D_80101482_shared_board = 1;
+void MBDlgWinExecYAny(s16 arg0, s32 arg1, s16 arg2) {
+    mbWinAnyPlayerF = 1;
     MBDlgWinExecY(arg0, arg1, arg2);
-    D_80101482_shared_board = 0;
+    mbWinAnyPlayerF = 0;
 }
 
+// // Open a message window and return at once.
 void MBDlgWinCreate(s32 arg0, s32 arg1) {
     s16 sp10[2];
     s16 temp_v0;
@@ -201,6 +211,7 @@ void MBDlgWinKill(void) {
     func_8005F364_main(mbDlgWinId);
 }
 
+// // Like MBDlgWinCreate with up to five inserted texts; waits for the text to finish.
 void MBDlgWinInsertCreateY(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
     s16 sp10[2];
     s16 temp_v0;
@@ -252,7 +263,7 @@ void MBDlgWinInsertCreateY(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32
         func_80061388_main(temp_v0);
     }
 
-    func_800EBF48_shared_board(temp_v0, GwSystem.current_player_index);
+    sMBDlgWinTextWait(temp_v0, GwSystem.current_player_index);
 }
 
 void MBDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
@@ -260,36 +271,37 @@ void MBDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
 }
 
 void func_800EC92C_shared_board(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6) {
-    D_80101482_shared_board = 1;
+    mbWinAnyPlayerF = 1;
     MBDlgWinInsertCreateY(arg0, arg1, arg2, arg3, arg4, arg5, arg6, -1);
-    D_80101482_shared_board = 0;
+    mbWinAnyPlayerF = 0;
 }
 
-void func_800EC980_shared_board(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
-    D_80101482_shared_board = 1;
+void MBDlgWinInsertCreateYAny(s16 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, u32 arg6, s16 arg7) {
+    mbWinAnyPlayerF = 1;
     MBDlgWinInsertCreateY(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
-    D_80101482_shared_board = 0;
+    mbWinAnyPlayerF = 0;
 }
 
 void func_800EC9DC_shared_board(void) {
     D_800CC69C_main[mbDlgWinId].unk20 = 1;
     HuPrcVSleep();
-    func_800EBF48_shared_board(mbDlgWinId, GwSystem.current_player_index);
+    sMBDlgWinTextWait(mbDlgWinId, GwSystem.current_player_index);
 }
 
 void func_800ECA38_shared_board(void) {
-    D_80101482_shared_board = 1;
+    mbWinAnyPlayerF = 1;
     D_800CC69C_main[mbDlgWinId].unk20 = 1;
     HuPrcVSleep();
-    func_800EBF48_shared_board(mbDlgWinId, GwSystem.current_player_index);
-    D_80101482_shared_board = 0;
+    sMBDlgWinTextWait(mbDlgWinId, GwSystem.current_player_index);
+    mbWinAnyPlayerF = 0;
 }
 
+// // Sets a value applied to later windows (window field unk_35, meaning unknown).
 void func_800ECAA8_shared_board(s32 arg0) {
     D_80101480_shared_board = arg0;
 }
 
-void func_800ECAB4_shared_board(void) {
+void MBDlgWinFlagInit(void) {
     D_80101480_shared_board = 0;
-    D_80101482_shared_board = 0;
+    mbWinAnyPlayerF = 0;
 }

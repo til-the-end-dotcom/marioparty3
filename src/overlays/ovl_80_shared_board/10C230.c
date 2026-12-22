@@ -507,10 +507,10 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
     MBModelInit();
     func_800F26E8_shared_board();
     MBKSuitInit();
-    func_800F25D8_shared_board(0);
-    func_800F25D8_shared_board(1);
-    func_800F25D8_shared_board(2);
-    func_800F25D8_shared_board(3);
+    MBPlayerModelDefaultCreate(0);
+    MBPlayerModelDefaultCreate(1);
+    MBPlayerModelDefaultCreate(2);
+    MBPlayerModelDefaultCreate(3);
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         MBModelTempAllocFree(MBPlayerGet(i)->player_obj);
@@ -537,11 +537,11 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
     func_800F453C_shared_board();
     func_800DB5DC_shared_board();
     func_8005A6B0_main();
-    func_800ECAB4_shared_board();
+    MBDlgWinFlagInit();
     D_80105664_shared_board = -1;
     D_800D1360.unk_20 = 0;
     D_80105666_shared_board = 0;
-    func_800F27D0_shared_board();
+    MBScissorFullSet();
     D_80101B64_shared_board = NULL;
     D_80101B68_shared_board = NULL;
     D_80101B6C_shared_board = NULL;
@@ -560,7 +560,7 @@ void MBExit(void) {
     func_800DCB8C_shared_board();
     func_800F4730_shared_board();
     MBTelopClose();
-    func_800E18FC_shared_board();
+    MBCoinChangeKillAll();
     MBMgCallClose();
     func_800F2A34_shared_board();
     func_8005F524_main();
@@ -1784,7 +1784,7 @@ static s32 func_800FB624_shared_board(GW_PLAYER* arg0) {
     HuAudFXPlay(0x25B);
     var_s6 = 0;
     if (i == MB_MAX_PLAYERS) {
-        func_800EC5EC_shared_board(6, 0x1301, 0x88);
+        MBDlgWinExecYAny(6, 0x1301, 0x88);
     } else {
         turnTier = BoardGetTurnTier(-1);
         for (i = 0, var_s4 = 0; i < MB_MAX_PLAYERS; i++) {
@@ -1816,7 +1816,7 @@ static s32 func_800FB624_shared_board(GW_PLAYER* arg0) {
             var_s6 = 0;
             var_s4 = D_80101E44_shared_board[0];
         }
-        func_800EC980_shared_board(6, 0x1300, NULL, 0, 0, 0, 0, 0x88);
+        MBDlgWinInsertCreateYAny(6, 0x1300, NULL, 0, 0, 0, 0, 0x88);
         func_800ECA38_shared_board();
         MBDlgWinClose();
         MBDlgWinKill();
@@ -1962,7 +1962,7 @@ static s32 func_800FB624_shared_board(GW_PLAYER* arg0) {
         if (var_s4 == 0) {
             var_s3 = -1;
             var_s6 = 0;
-            func_800EC980_shared_board(6, 0x1304, NULL, 0, 0, 0, 0, 0x88);
+            MBDlgWinInsertCreateYAny(6, 0x1304, NULL, 0, 0, 0, 0, 0x88);
             func_800ECA38_shared_board();
             MBDlgWinClose();
             MBDlgWinKill();
@@ -2008,10 +2008,10 @@ static s32 func_800FB624_shared_board(GW_PLAYER* arg0) {
             HuPrcSleep(0x1E);
             sprintf(sp20, "%d", var_s2);
             if (var_s2 < (var_s4 * 4)) {
-                func_800EC980_shared_board(6, 0x1303, (u32)sp20, 0, 0, 0, 0, 0x88);
+                MBDlgWinInsertCreateYAny(6, 0x1303, (u32)sp20, 0, 0, 0, 0, 0x88);
                 func_800ECA38_shared_board();
             } else {
-                func_800EC980_shared_board(6, 0x1302, (u32)sp20, 0, 0, 0, 0, 0x88);
+                MBDlgWinInsertCreateYAny(6, 0x1302, (u32)sp20, 0, 0, 0, 0, 0x88);
             }
             func_800ECA38_shared_board();
             MBDlgWinClose();
@@ -2418,7 +2418,7 @@ static void MBMain(void) {
                 MBCameraFocusModeSet(1);
 
                 if (system->current_player_index == 4) {
-                    func_800E648C_shared_board();
+                    MBKSuitMasuPut();
                 }
 
                 // Camera setup
@@ -3494,7 +3494,7 @@ void MBStart(u32 arg0) {
                 case 0:
                 case 1:
                     WipeCreateIn(0, 0);
-                    func_800F2834_shared_board();
+                    MBScissorClosedSet();
                     break;
                 default:
                     if (D_800A12C8_main != -1) {
@@ -3513,7 +3513,7 @@ void MBStart(u32 arg0) {
                         WipeCreateIn(0xFF, 0x10);
                     }
                     MBCameraZoomSet(D_800C9938_main);
-                    func_800F27D0_shared_board();
+                    MBScissorFullSet();
                     break;
             }
             MBCameraPos3DSet(&GwPlayer[GwSystem.current_player_index].player_obj->coords);

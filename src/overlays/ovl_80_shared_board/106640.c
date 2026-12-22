@@ -3,35 +3,39 @@
 #include "malloc.h"
 #include "mallocblock.h"
 
-extern UnkBoard8 *D_80105570_shared_board;
-extern u16 D_80105574_shared_board;
+// // Sprite sets: a sprite group together with its members' sprite ids, scales and
+// // positions, kept in a list so they can all be removed at once.
+
+extern UnkBoard8 *mbSprSetHead;
+extern u16 mbSprSetNum;
 
 void func_800F2A20_shared_board(void) {
-    D_80105570_shared_board = NULL;
-    D_80105574_shared_board = 0;
+    mbSprSetHead = NULL;
+    mbSprSetNum = 0;
 }
 
 void func_800F2A34_shared_board(void) {
-    while (D_80105570_shared_board != NULL) {
-        func_800F2CA4_shared_board(D_80105570_shared_board);
+    while (mbSprSetHead != NULL) {
+        func_800F2CA4_shared_board(mbSprSetHead);
     }
 }
 
-static UnkBoard8 *func_800F2A74_shared_board(s16 amount) {
+// // Allocate a set for this many members and link it into the list.
+static UnkBoard8 *sMBSprSetAlloc(s16 amount) {
     UnkBoard8 *temp_v0;
     s32 i;
 
     temp_v0 = HuMemMemoryAllocTemp(sizeof(UnkBoard8));
     if (temp_v0 != NULL) {
-        D_80105574_shared_board++;
-        temp_v0->unk_00 = D_80105570_shared_board;
+        mbSprSetNum++;
+        temp_v0->unk_00 = mbSprSetHead;
         temp_v0->unk_04 = 0;
 
-        if (D_80105570_shared_board != NULL) {
-            D_80105570_shared_board->unk_04 = temp_v0;
+        if (mbSprSetHead != NULL) {
+            mbSprSetHead->unk_04 = temp_v0;
         }
 
-        D_80105570_shared_board = temp_v0;
+        mbSprSetHead = temp_v0;
         temp_v0->amount = amount;
 
         temp_v0->model = HuMemMemoryAllocTemp(amount * (sizeof *temp_v0->model));
@@ -62,57 +66,60 @@ static UnkBoard8 *func_800F2A74_shared_board(s16 amount) {
     return temp_v0;
 }
 
-UnkBoard8 *func_800F2C48_shared_board(s16 arg0, s16 arg1) {
+UnkBoard8 *func_800F2C48_shared_board(s16 amount, s16 arg1) {
     UnkBoard8 *temp_v0;
 
-    temp_v0 = func_800F2A74_shared_board(arg0);
+    temp_v0 = sMBSprSetAlloc(amount);
     if (temp_v0 != NULL) {
-        temp_v0->spriteGroup = HuSprGrpCreate(arg0, arg1);
+        temp_v0->spriteGroup = HuSprGrpCreate(amount, arg1);
     }
     return temp_v0;
 }
 
-void func_800F2CA4_shared_board(UnkBoard8* arg0) {
+// // Unlink a set and free its sprites, group and memory.
+void func_800F2CA4_shared_board(UnkBoard8* set) {
     s16 model;
     s32 i;
 
-    if (arg0->unk_00 != NULL) {
-        arg0->unk_00->unk_04 = arg0->unk_04;
+    if (set->unk_00 != NULL) {
+        set->unk_00->unk_04 = set->unk_04;
     }
 
-    if (arg0->unk_04 != NULL) {
-        arg0->unk_04->unk_00 = arg0->unk_00;
+    if (set->unk_04 != NULL) {
+        set->unk_04->unk_00 = set->unk_00;
     } else {
-        D_80105570_shared_board = arg0->unk_00;
+        mbSprSetHead = set->unk_00;
     }
 
-    for (i = 0; i < arg0->amount; i++) {
-        model = arg0->model[i];
+    for (i = 0; i < set->amount; i++) {
+        model = set->model[i];
         if (model >= 0) {
             HuSprKill(model);
         }
     }
 
-    HuSprGrpKill(arg0->spriteGroup);
-    HuMemMemoryFreeTemp(arg0->xPositions);
-    HuMemMemoryFreeTemp(arg0->yPositions);
-    HuMemMemoryFreeTemp(arg0->unk_10);
-    HuMemMemoryFreeTemp(arg0->unk_14);
-    HuMemMemoryFreeTemp(arg0->model);
-    HuMemMemoryFreeTemp(arg0);
-    D_80105574_shared_board--;
+    HuSprGrpKill(set->spriteGroup);
+    HuMemMemoryFreeTemp(set->xPositions);
+    HuMemMemoryFreeTemp(set->yPositions);
+    HuMemMemoryFreeTemp(set->unk_10);
+    HuMemMemoryFreeTemp(set->unk_14);
+    HuMemMemoryFreeTemp(set->model);
+    HuMemMemoryFreeTemp(set);
+    mbSprSetNum--;
 }
 
 //unused
-void func_800F2D8C_shared_board(UnkBoard8* arg0, s16 member, s16 x, s16 y) {
-    arg0->xPositions[member] = x;
-    arg0->yPositions[member] = y;
-    func_80054904_main(arg0->spriteGroup, member, x, y);
+// // Set one member's position. Nothing calls this.
+void MBSprSetPosSet(UnkBoard8* set, s16 member, s16 x, s16 y) {
+    set->xPositions[member] = x;
+    set->yPositions[member] = y;
+    func_80054904_main(set->spriteGroup, member, x, y);
 }
 
 //unused
-void func_800F2DDC_shared_board(UnkBoard8 *arg0, s16 member, f32 arg2, f32 arg3) {
-    arg0->unk_10[member] = arg2; //rot?
-    arg0->unk_14[member] = arg3; //scale?
-    HuSprScaleSet(arg0->spriteGroup, member, arg2, arg3);
+// // Set one member's scale.
+void MBSprSetScaleSet(UnkBoard8 *set, s16 member, f32 scaleX, f32 scaleY) {
+    set->unk_10[member] = scaleX; //rot?
+    set->unk_14[member] = scaleY; //scale?
+    HuSprScaleSet(set->spriteGroup, member, scaleX, scaleY);
 }

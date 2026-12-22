@@ -58,7 +58,7 @@ void func_800ECC54_shared_board(Object* obj) {
 
     HuVecSubtract(&sp10, &gCameraList->pos, &obj->coords);
     HuVecCopyXYZ(&sp20, sp10.x, 0.0f, sp10.z);
-    obj->omObj1->rot.x = -func_800D8DAC_shared_board(&sp10, &sp20);
+    obj->omObj1->rot.x = -MBVecAngleBetweenGet(&sp10, &sp20);
     MBVecDirGet(&obj->coords, &gCameraList->pos, &sp10);
     obj->omObj1->rot.y = MBVecAngleGet(&sp10);
     obj->omObj1->rot.z = 0;

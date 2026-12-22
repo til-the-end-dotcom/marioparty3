@@ -4,6 +4,8 @@
 #include "ECA50.h"
 #include "F9DE0.h"
 
+// // Player helpers for the board: lookups, coins, motions and the player models.
+
 u8 D_80101630_shared_board[] = { 0, 1, 2, 3 };
 
 u32 D_80101634_shared_board[] = {
@@ -113,10 +115,12 @@ u8 D_8010175C_shared_board[] = {
     14, 15, 16, 17, 18, 19, 20, 21
 };
 
+// // Index of the player whose turn it is.
 s16 MBPlayerTurnGet(void) {
     return GwSystem.current_player_index;
 }
 
+// // Player data by index; a negative index means the current player.
 GW_PLAYER *MBPlayerGet(s32 playerNo) {
     if (playerNo < 0) {
         playerNo = MBPlayerTurnGet();
@@ -132,10 +136,12 @@ s32 MBPlayerCurrentCheck(s16 playerNo) {
     }
 }
 
+// // Nonzero if the player is computer controlled.
 s32 MBPlayerComCheck(s16 playerNo) {
     return MBPlayerGet(playerNo)->stat & PLAYER_IS_CPU;
 }
 
+// // Change coins, kept within 0..999, and record the most ever held.
 void MBPlayerCoinAdd(s32 playerNo, s32 amount) {
     GW_PLAYER *player;
 
@@ -152,6 +158,7 @@ void MBPlayerCoinAdd(s32 playerNo, s32 amount) {
     }
 }
 
+// // TRUE if the player has at least this many coins.
 s32 MBPlayerCoinCheck(s32 playerNo, s32 requiredCoins) {
     if (MBPlayerGet(playerNo)->coin >= requiredCoins) {
         return TRUE;
@@ -160,6 +167,7 @@ s32 MBPlayerCoinCheck(s32 playerNo, s32 requiredCoins) {
     }
 }
 
+// // Set the animation speed of the player's model (or of the Koopa suit).
 void MBPlayerSpeedSet(s32 playerNo, f32 arg1) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
@@ -202,14 +210,16 @@ void func_800F2388_shared_board(s32 playerNo, s16 arg1, s16 arg2, s16 arg3, u16 
     }
 }
 
-void func_800F244C_shared_board(s32 playerNo, u8 arg1) {
+void MBPlayerComLevelSet(s32 playerNo, u8 arg1) {
     MBPlayerGet(playerNo)->cpu_difficulty = D_80101630_shared_board[arg1];
 }
 
+// // Empty.
 void func_800F2484_shared_board(s32 arg0) {
 }
 
-static void func_800F248C_shared_board(void) {
+// // Hold the player model at normal size unless flag 0x04 is set.
+static void sMBPlayerScaleProc(void) {
     GW_PLAYER *player = HuPrcCurrentGet()->user_data;
 
     while (1) {
@@ -222,6 +232,8 @@ static void func_800F248C_shared_board(void) {
 }
 
 // create player sprite
+// // Make a player's board model and its helper process. arg1 is the motion list,
+// // arg2 picks which of the two model tables to use.
 void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
     Process *proc;
@@ -240,32 +252,33 @@ void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2) {
             break;
     }
 
-    proc = omAddPrcObj(func_800F248C_shared_board, 0x5000, 0, 0);
+    proc = omAddPrcObj(sMBPlayerScaleProc, 0x5000, 0, 0);
     player->unk_20 = proc;
     proc->user_data = player;
 }
 
-void func_800F25B4_shared_board(s16 arg0, u32 *arg1) {
+void MBPlayerModelMotCreate(s16 arg0, u32 *arg1) {
     MBPlayerModelCreate(arg0, arg1, 0);
 }
 
-void func_800F25D8_shared_board(s16 playerNo) {
+// // Make the model with the character's usual motion list.
+void MBPlayerModelDefaultCreate(s16 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     MBPlayerModelCreate(playerNo, D_80101734_shared_board[player->chr], 0);
 }
 
-void func_800F2624_shared_board(s16 playerNo) {
+void MBPlayerModelNoMotCreate(s16 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo); // remnants of a debug build or the below function was changed to take a playerNo
 
     MBPlayerModelCreate(playerNo, 0, 0);
 }
 
-u8 func_800F2660_shared_board(s16 playerNo) {
+u8 MBPlayerModelIdGet(s16 playerNo) {
     return D_8010175C_shared_board[MBPlayerGet(playerNo)->chr];
 }
 
-void func_800F2690_shared_board(s16 playerNo) {
+void MBPlayerModelKill(s16 playerNo) {
     GW_PLAYER *player = MBPlayerGet(playerNo);
 
     if (player->player_obj != NULL) {
@@ -277,6 +290,8 @@ void func_800F2690_shared_board(s16 playerNo) {
     }
 }
 
+// // Clear the player model pointers and fill in each character's motion list
+// // from the first list.
 void func_800F26E8_shared_board(void) {
     s32 i, j;
 
@@ -291,5 +306,6 @@ void func_800F26E8_shared_board(void) {
     }
 }
 
+// // Empty.
 void func_800F27C4_shared_board(void) {
 }

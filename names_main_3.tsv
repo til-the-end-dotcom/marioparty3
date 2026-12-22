@@ -347,3 +347,27 @@ func_80067D50_main	sHvqOutputTileFullChroma	colour conversion of one tile	guess
 func_80068ECC_main	sHvqDecodeRow	decodes a row of blocks	guess
 func_800694D0_main	sHvqDecodeImage	decodes the whole image	guess
 func_8007CC00_main	__osDequeueThread	the libultra function, noted in the source	sure
+func_800F292C_shared_board	MBScissorWipeOut	src/overlays/ovl_80_shared_board/1063F0.c, used outside its folder	likely
+func_800F29EC_shared_board	MBScissorWipeIn	src/overlays/ovl_80_shared_board/1063F0.c, used outside its folder	likely
+func_800D6CA0_shared_board	MBArrowSelKill	src/overlays/ovl_80_shared_board/EA790.c, used outside its folder	likely
+func_800D7250_shared_board	MBArrowSelMesgSend	src/overlays/ovl_80_shared_board/EAB00.c, used outside its folder	likely
+func_800D742C_shared_board	MBArrowSelStart	src/overlays/ovl_80_shared_board/EAB00.c, used outside its folder	likely
+func_800D7518_shared_board	MBArrowSelWait	src/overlays/ovl_80_shared_board/EAB00.c, used outside its folder	likely
+func_800D76A0_shared_board	MBArrowSelSpacesCreate	src/overlays/ovl_80_shared_board/EAB00.c, used outside its folder	likely
+func_800DA778_shared_board	MBComTargetPlayerSet	src/overlays/ovl_80_shared_board/EDDB0.c, used outside its folder	likely
+func_800E210C_shared_board	MBHelpWinCreate	src/overlays/ovl_80_shared_board/F5B90.c, used outside its folder	likely
+func_800F2A20_shared_board	MBSprSetInit	src/overlays/ovl_80_shared_board/106640.c, used outside its folder	likely
+func_800F2A34_shared_board	MBSprSetCloseAll	src/overlays/ovl_80_shared_board/106640.c, used outside its folder	likely
+func_800F2C48_shared_board	MBSprSetCreate	src/overlays/ovl_80_shared_board/106640.c, used outside its folder	likely
+func_800F2CA4_shared_board	MBSprSetKill	src/overlays/ovl_80_shared_board/106640.c, used outside its folder	likely
+func_800F2388_shared_board	MBPlayerMotionShiftSet	src/overlays/ovl_80_shared_board/105D50.c, used outside its folder	sure
+func_800F26E8_shared_board	MBPlayerModelInit	src/overlays/ovl_80_shared_board/105D50.c, used outside its folder	likely
+func_800EBF98_shared_board	MBWinPlayerWait	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	likely
+func_800EC39C_shared_board	MBWinTextWait	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	likely
+func_800EC3C0_shared_board	MBWinWaitForPlayer	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	likely
+func_800EC3E4_shared_board	MBWinCloseKill	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	likely
+func_800EC5B4_shared_board	MBDlgWinExecAny	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	likely
+func_800EC6A8_shared_board	MBDlgWinReopen	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	guess
+func_800EC92C_shared_board	MBDlgWinInsertCreateAny	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	likely
+func_800EC9DC_shared_board	MBDlgWinNextWait	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	guess
+func_800ECA38_shared_board	MBDlgWinNextWaitAny	src/overlays/ovl_80_shared_board/FFB10.c, used outside its folder	guess

@@ -1538,7 +1538,7 @@ static s32 MBPausePadCfgExec(s32 arg0) {
                     } else {
                         diff--;
                     }
-                    func_800F244C_shared_board(sel, diff);
+                    MBPlayerComLevelSet(sel, diff);
                     HuAudFXPlay(1);
                 } else if (D_800C9520_main[arg0] & 0x100) {
                     if (_CheckFlag(0x2D) != 0) {
@@ -1555,7 +1555,7 @@ static s32 MBPausePadCfgExec(s32 arg0) {
                     } else {
                         diff++;
                     }
-                    func_800F244C_shared_board(sel, diff);
+                    MBPlayerComLevelSet(sel, diff);
                     HuAudFXPlay(1);
                 }
 
@@ -1582,7 +1582,7 @@ static s32 MBPausePadCfgExec(s32 arg0) {
 
                 if (D_800C9520_main[arg0] & 0x8000) {
                     HuAudFXPlay(2);
-                    func_800F244C_shared_board(sel, diff);
+                    MBPlayerComLevelSet(sel, diff);
                     break;
                 }
                 if (D_800C9520_main[arg0] & 0x4000) {

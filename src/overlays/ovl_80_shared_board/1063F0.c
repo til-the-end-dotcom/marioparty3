@@ -1,59 +1,65 @@
 #include "common.h"
 
-RectF D_80101770_shared_board = {
+// // Board screen wipes, done by moving the edges of camera 0's scissor rectangle.
+
+RectF mbScissorRect = {
     16.0f, 12.0f, 304.0f, 228.0f
 };
 
-void func_800F27D0_shared_board(void) {
-    D_80101770_shared_board.x1 = 16.0f;
-    D_80101770_shared_board.y1 = 12.0f;
-    D_80101770_shared_board.x2 = 304.0f;
-    D_80101770_shared_board.y2 = 228.0f;
-    CameraScissorSet(0, &D_80101770_shared_board);
+// // Show the whole board view.
+void MBScissorFullSet(void) {
+    mbScissorRect.x1 = 16.0f;
+    mbScissorRect.y1 = 12.0f;
+    mbScissorRect.x2 = 304.0f;
+    mbScissorRect.y2 = 228.0f;
+    CameraScissorSet(0, &mbScissorRect);
 }
 
-void func_800F2834_shared_board(void) {
-    D_80101770_shared_board.x1 = 16.0f;
-    D_80101770_shared_board.y1 = 12.0f;
-    D_80101770_shared_board.x2 = 16.0f;
-    D_80101770_shared_board.y2 = 228.0f;
-    CameraScissorSet(0, &D_80101770_shared_board);
+// // Shrink the view to zero width, hiding the board.
+void MBScissorClosedSet(void) {
+    mbScissorRect.x1 = 16.0f;
+    mbScissorRect.y1 = 12.0f;
+    mbScissorRect.x2 = 16.0f;
+    mbScissorRect.y2 = 228.0f;
+    CameraScissorSet(0, &mbScissorRect);
 }
 
-static void func_800F288C_shared_board(void) {
+// // Move the left edge to the right over 9 frames until nothing is visible.
+static void sMBScissorWipeOutProc(void) {
     s32 i;
 
-    D_80101770_shared_board.x1 = 16.0f;
-    D_80101770_shared_board.x2 = 304.0f;
+    mbScissorRect.x1 = 16.0f;
+    mbScissorRect.x2 = 304.0f;
 
     for (i = 0; i < 9; i++) {
         HuPrcVSleep();
-        D_80101770_shared_board.x1 += 32.0f;
-        CameraScissorSet(0, &D_80101770_shared_board);
+        mbScissorRect.x1 += 32.0f;
+        CameraScissorSet(0, &mbScissorRect);
     }
     omDelPrcObj(NULL);
 }
 
 void func_800F292C_shared_board(void) {
-    omAddPrcObj(func_800F288C_shared_board, 0x1002, 0, 0);
+    omAddPrcObj(sMBScissorWipeOutProc, 0x1002, 0, 0);
 }
 
-static void func_800F2958_shared_board(void) {
+// // Move the right edge out over 9 frames until the whole view is visible.
+static void sMBScissorWipeInProc(void) {
     s32 i;
 
-    D_80101770_shared_board.x1 = 16.0f;
-    D_80101770_shared_board.x2 = 16.0f;
+    mbScissorRect.x1 = 16.0f;
+    mbScissorRect.x2 = 16.0f;
 
     for (i = 0; i < 9; i++) {
         HuPrcVSleep();
-        D_80101770_shared_board.x2 += 32.0f;
-        CameraScissorSet(0, &D_80101770_shared_board);
+        mbScissorRect.x2 += 32.0f;
+        CameraScissorSet(0, &mbScissorRect);
     }
 
     omDelPrcObj(NULL);
 }
 
 void func_800F29EC_shared_board(void) {
-    omAddPrcObj(func_800F2958_shared_board, 0x1002, 0, 0);
+    omAddPrcObj(sMBScissorWipeInProc, 0x1002, 0, 0);
 }
 

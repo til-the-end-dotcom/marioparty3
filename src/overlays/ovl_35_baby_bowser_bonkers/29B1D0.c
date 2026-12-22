@@ -54,7 +54,7 @@ void func_80109EB8_baby_bowser_bonkers(void);
 extern s32 D_8010BC3C_baby_bowser_bonkers;
 
 void func_80107D38_baby_bowser_bonkers(omObjData *);
-void func_800E1490_minigame(u8);
+void MgStageObjSet(u8);
 extern u16 D_800EBE28_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 
@@ -68,7 +68,7 @@ typedef struct BonkersMgHeader {
 } BonkersMgHeader; // size 0x28
 extern u16 D_800EC280_minigame;
 extern s16 D_800EC1B8_minigame;
-void func_800E5EA0_minigame(BonkersMgHeader *);
+void MgFlowInit(BonkersMgHeader *);
 extern omObjData *D_8010BC38_baby_bowser_bonkers;
 extern s32 D_8010BC40_baby_bowser_bonkers;
 extern s32 D_8010BC44_baby_bowser_bonkers;
@@ -109,9 +109,9 @@ void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
 void Hu3DModelPrimColorSet(s16, u8, u8, u8, u8);
 void Hu3DModelEnvColorSet(s16, u8, u8, u8, u8);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
-void func_800DDD94_minigame(omObjData *);
-s32 func_800E5690_minigame(omObjData *, u16);
-u8 func_800E6E8C_minigame(void);
+void MgPlayerMain(omObjData *);
+s32 MgPlayerMotionSet(omObjData *, u16);
+u8 MgFlowStateGet(void);
 void func_80106CEC_baby_bowser_bonkers(omObjData *);
 void func_80108D6C_baby_bowser_bonkers();
 u32 func_8010B3AC_baby_bowser_bonkers(omObjData *obj);
@@ -133,7 +133,7 @@ extern BonkersWave *D_8010B888_baby_bowser_bonkers;
 extern s16 D_8010B88C_baby_bowser_bonkers;
 extern s32 D_8010BC68_baby_bowser_bonkers[4][4];
 extern omObjData *D_800EC598_minigame[];
-void func_800E6F0C_minigame(s8);
+void MgFlowStateSet(s8);
 void func_801062E8_baby_bowser_bonkers(void);
 void func_8010630C_baby_bowser_bonkers(omObjData *);
 void func_80107678_baby_bowser_bonkers(omObjData *, s16, s16);
@@ -146,16 +146,16 @@ extern s32 D_800A178C_main[][6];
 extern s32 D_8010B8BC_baby_bowser_bonkers[];
 extern s32 D_8010B8DC_baby_bowser_bonkers[];
 extern s32 D_8010B8E4_baby_bowser_bonkers[];
-void func_800E1BA8_minigame(omObjData *, u32, s32, u16, s32, s32);
-void func_800E5978_minigame(omObjData *, u16, s32, s16, u16);
-void func_800E5A00_minigame(omObjData *, u16, s32, s32, u16);
-void func_800E149C_minigame(omObjData *, u8, s8);
+void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
+void MgPlayerMotionRegister(omObjData *, u16, s32, s16, u16);
+void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
+void MgPlayerHitFlagSet(omObjData *, u8, s8);
 s32 HuCharDataIdGet(s16, s16);
 u16 ModelRead3(s32, s32);
 void func_80106AA4_baby_bowser_bonkers(omObjData *);
 
-s32 func_800E5798_minigame(omObjData *, u16);
-void func_800E4C88_minigame(omObjData *, u8, f32, f32, f32, f32, f32);
+s32 MgPlayerMotionForce(omObjData *, u16);
+void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, f32, f32);
 extern f32 D_800EB760_minigame;
 
 extern BonkersEntry *D_8010BC00_baby_bowser_bonkers[];
@@ -195,7 +195,7 @@ void func_801059A0_baby_bowser_bonkers(void) {
     D_8010BC38_baby_bowser_bonkers = omAddObj(0x20, 0, 0, -1, func_80105BB0_baby_bowser_bonkers);
     memset(&D_8010BD08_baby_bowser_bonkers, 0, 0x28);
     D_8010BD08_baby_bowser_bonkers.unk01 = 4;
-    func_800E5EA0_minigame(&D_8010BD08_baby_bowser_bonkers);
+    MgFlowInit(&D_8010BD08_baby_bowser_bonkers);
     GMesPreload(D_8010B950_baby_bowser_bonkers, 1);
     GMesPreload(D_8010B95C_baby_bowser_bonkers, 1);
 }
@@ -274,7 +274,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
         case 1:
             if (GMesStatGet() == 0) {
                 GMesCreate(0x1A, (D_8010BC48_baby_bowser_bonkers + 29) / 30, 0x9C, 0x20);
-                func_800E6F0C_minigame(2);
+                MgFlowStateSet(2);
                 if (D_8010B888_baby_bowser_bonkers == NULL) {
                     D_8010BC44_baby_bowser_bonkers = 3;
                     D_8010B888_baby_bowser_bonkers = (BonkersWave *)D_8010BC68_baby_bowser_bonkers[0][0];
@@ -317,7 +317,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
             if (D_8010BC48_baby_bowser_bonkers <= 0) {
                 GMesTimerEnd();
                 GMesCreate(0x11);
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
                 func_80107678_baby_bowser_bonkers(D_800EC598_minigame[0], 0, 13);
                 func_80107678_baby_bowser_bonkers(D_800EC598_minigame[1], 0, 13);
                 HuAudSeqFadeOut(120);
@@ -365,7 +365,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
                     HuAudSeqPlay(0x6C);
                     entry1->state = entry2->state = 1;
                 }
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
                 D_8010BC44_baby_bowser_bonkers = 0;
                 D_8010BC4C_baby_bowser_bonkers++;
             }
@@ -429,8 +429,8 @@ extern omObjData *D_800EC598_minigame[];
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB748_minigame;
 extern f32 D_800EB774_minigame;
-void func_800E19F0_minigame(s8);
-void func_800E18D8_minigame(void);
+void MgShadowTypeSet(s8);
+void MgPhysicsInit(void);
 void func_8010660C_baby_bowser_bonkers(omObjData *);
 void func_8010B380_baby_bowser_bonkers(omObjData *, u32);
 
@@ -462,8 +462,8 @@ void func_801063B4_baby_bowser_bonkers(void) {
         }
         chosen[i] = D_8010BC58_baby_bowser_bonkers[i].player;
     }
-    func_800E19F0_minigame(1);
-    func_800E18D8_minigame();
+    MgShadowTypeSet(1);
+    MgPhysicsInit();
     D_800EB744_minigame = 1.4f;
     D_800EB748_minigame = 0.14f;
     D_800EB774_minigame = 1.46f;
@@ -496,7 +496,7 @@ void func_8010660C_baby_bowser_bonkers(omObjData *obj) {
     model = D_800A178C_main[chr][0];
     motion = D_800A178C_main[chr][1];
     kind = D_800A178C_main[chr][2];
-    func_800E1BA8_minigame(obj, model, motion, player, 0x289, 0x299);
+    MgPlayerCreate(obj, model, motion, player, 0x289, 0x299);
     work = obj->data;
     work->unk50 &= ~1;
     work->unkEC = 0;
@@ -506,24 +506,24 @@ void func_8010660C_baby_bowser_bonkers(omObjData *obj) {
         obj->model[i + 7] = ModelRead3(8, 0x68D);
     }
     obj->model[13] = ModelRead3(model | kind, 0x28D);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
-    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
-    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
-    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0x14, HuCharDataIdGet(chr, 0x1D), 0, 0);
-    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
-    func_800E5978_minigame(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
-    func_800E5A00_minigame(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
+    MgPlayerMotionRegisterData(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x14, HuCharDataIdGet(chr, 0x1D), 0, 0);
+    MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    MgPlayerMotionRegister(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
     voice = rand8() & 1;
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, D_8010B8DC_baby_bowser_bonkers[voice]), 1, 120);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, D_8010B8DC_baby_bowser_bonkers[voice]), 1, 120);
     entry->unk0C = D_8010B8BC_baby_bowser_bonkers[chr] | D_8010B8DC_baby_bowser_bonkers[voice];
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, D_8010B8E4_baby_bowser_bonkers[rand8() & 1]), 1, 120);
-    func_800E5690_minigame(obj, 0);
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, D_8010B8E4_baby_bowser_bonkers[rand8() & 1]), 1, 120);
+    MgPlayerMotionSet(obj, 0);
+    MgPlayerHitFlagSet(obj, 0, 2);
     entry->pos.x = entry->delta.x = 0.0f;
     entry->unk02 = 0;
     entry->state = -1;
@@ -549,7 +549,7 @@ void func_80106AA4_baby_bowser_bonkers(omObjData *obj) {
     entry->pos.y = obj->trans.y;
     entry->pos.z = obj->trans.z;
     work->unk50 |= 0x8000;
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 2:
             if (work->unk38 != 1000.0f) {
                 obj->trans.y -= 1.5000000596046448;
@@ -564,14 +564,14 @@ void func_80106AA4_baby_bowser_bonkers(omObjData *obj) {
         case 4:
             switch (entry->state) {
                 case 0:
-                    if (func_800E5690_minigame(obj, 0xD) != 0) {
+                    if (MgPlayerMotionSet(obj, 0xD) != 0) {
                         HuCharTexAnimLoad(obj->model[0], 2, entry->chr, D_8010B848_baby_bowser_bonkers[entry->chr]);
                         CharVoicePlayPanPlayer(entry->unk0C, -1, entry->index);
                         entry->state = -1;
                     }
                     break;
                 case 1:
-                    if (func_800E5690_minigame(obj, 0xE) != 0) {
+                    if (MgPlayerMotionSet(obj, 0xE) != 0) {
                         HuCharTexAnimLoad(obj->model[0], 2, entry->chr, D_8010B868_baby_bowser_bonkers[entry->chr]);
                         entry->state = -1;
                     }
@@ -580,7 +580,7 @@ void func_80106AA4_baby_bowser_bonkers(omObjData *obj) {
             break;
     }
     rotY = work->rotY;
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     entry->delta.x = obj->trans.x - entry->pos.x;
     entry->delta.y = obj->trans.y - entry->pos.y;
     entry->delta.z = obj->trans.z - entry->pos.z;
@@ -889,7 +889,7 @@ void func_80107CD8_baby_bowser_bonkers(void) {
     omObjData *obj = omAddObj(1, 16, 0, -1, func_80107D38_baby_bowser_bonkers);
 
     D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
-    func_800E1490_minigame(0);
+    MgStageObjSet(0);
 }
 
 typedef struct BonkersPlayerWork {
@@ -898,10 +898,10 @@ typedef struct BonkersPlayerWork {
     /* 0x04 */ u8 unk04;
     /* 0x05 */ char unk05[0xAF];
 } BonkersPlayerWork; // sizeof 0xB4
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E139C_minigame(omObjData *, f32, f32, f32, f32, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
 void func_80107E54_baby_bowser_bonkers(omObjData *);
 
 void func_80107D38_baby_bowser_bonkers(omObjData *obj) {
@@ -911,10 +911,10 @@ void func_80107D38_baby_bowser_bonkers(omObjData *obj) {
     memset(work, 0, sizeof(BonkersPlayerWork));
     work->unk03 = 1;
     work->unk04 = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 1.0f);
-    func_800E1310_minigame(obj, 10.0f);
-    func_800E139C_minigame(obj, 39.100002f, -939.99994f, -939.99994f, 939.99994f, 939.99994f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 1.0f);
+    MgFloorGripSet(obj, 10.0f);
+    MgObjBoxSet(obj, 39.100002f, -939.99994f, -939.99994f, 939.99994f, 939.99994f);
     obj->model[0] = ModelRead(0x560000, 0x10099);
     Hu3DModelVtxBufferCopy(obj->model[0]);
     omSetStatBit(obj, 0xA0);
@@ -1097,11 +1097,11 @@ s16 func_80108454_baby_bowser_bonkers(BonkersUpd *block) {
         if (dist < reach) {
             if (work->unk38 == 1000.0f) {
                 obj->trans.y = block->height * 1.2f + model->pos.y;
-                func_800E5798_minigame(obj, 6);
+                MgPlayerMotionForce(obj, 6);
                 work->unk38 = -D_800EB744_minigame;
                 work->unk50 &= ~0x80;
                 work->unk40 = 0.0f;
-                func_800E4C88_minigame(obj, entry->unk4C + 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
+                MgPlayerEffectPlay(obj, entry->unk4C + 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
                 omVibrate(entry->player, 10, 0, 10);
                 entry->unk4C++;
                 if (entry->unk4C >= 3) {
@@ -1132,14 +1132,14 @@ s16 func_80108454_baby_bowser_bonkers(BonkersUpd *block) {
                     work->rotY = atan2df(stickX, -stickY) + work->unk60;
                     work->unk40 = D_800EB760_minigame * 0.5f * (sqrtf(stickX * stickX + stickY * stickY) / 60.0f);
                 }
-                func_800E5798_minigame(obj, 6);
+                MgPlayerMotionForce(obj, 6);
                 work->unk50 &= ~0x80;
                 if ((u16)D_800CDA7C_main[pad] & 0x8000) {
                     work->unk38 = -D_800EB744_minigame;
                 } else {
                     work->unk38 = -D_800EB744_minigame * 0.75f;
                 }
-                func_800E4C88_minigame(obj, entry->unk4C + 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
+                MgPlayerEffectPlay(obj, entry->unk4C + 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
                 omVibrate(entry->player, 10, 0, 10);
                 entry->unk4C++;
                 if (entry->unk4C >= 3) {

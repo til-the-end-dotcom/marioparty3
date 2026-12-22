@@ -72,8 +72,8 @@ s16 HuParticleBurstCreate(s32, s32);
 void HuCharTexAnimInit(void);
 void CharVoiceInit(void);
 void HmfLightStatSet(s32, s32, s32);
-void func_800E5EA0_minigame(void *);
-void func_800EA0FC_minigame(s32, s32, f32);
+void MgFlowInit(void *);
+void MgGaugeRangeSet(s32, s32, f32);
 void func_80105D80_cosmic_coaster(omObjData *obj);
 void func_80105FEC_cosmic_coaster(omObjData *obj);
 void func_8010991C_cosmic_coaster(omObjData *obj);
@@ -132,9 +132,9 @@ void func_801059A0_cosmic_coaster(void) {
     D_8010C3B0_cosmic_coaster[1] = omAddObj(10, 9, 14, -1, (void *)func_8010673C_cosmic_coaster);
     omSetStat(D_8010C3C4_cosmic_coaster, 0x100);
     omAddObj(40, 0, 0, -1, func_801090C0_cosmic_coaster);
-    func_800E5EA0_minigame(D_8010BB30_cosmic_coaster);
-    func_800EA0FC_minigame(0, 0, 130.0f);
-    func_800EA0FC_minigame(1, 0, 130.0f);
+    MgFlowInit(D_8010BB30_cosmic_coaster);
+    MgGaugeRangeSet(0, 0, 130.0f);
+    MgGaugeRangeSet(1, 0, 130.0f);
     HuCharTexAnimInit();
 }
 
@@ -162,8 +162,8 @@ typedef struct CoasterCamStep {
     /* 0x14 */ Vec center;
 } CoasterCamStep;
 extern u16 D_8010C05A_cosmic_coaster;
-u8 func_800E6F40_minigame(void);
-void func_800E6F0C_minigame(s32);
+u8 MgFlowUpdate(void);
+void MgFlowStateSet(s32);
 void func_80109900_cosmic_coaster(void);
 void func_8010869C_cosmic_coaster(omObjData *obj);
 
@@ -174,7 +174,7 @@ void func_80105DAC_cosmic_coaster(omObjData *obj) {
     s32 i;
 
     if (D_8010BB5C_cosmic_coaster == 0) {
-        switch (func_800E6F40_minigame()) {
+        switch (MgFlowUpdate()) {
             case 0:
                 if (D_8010C050_cosmic_coaster == 0) {
                     D_8010C05A_cosmic_coaster = 0;
@@ -204,7 +204,7 @@ void func_80105DAC_cosmic_coaster(omObjData *obj) {
                 } else {
                     break;
                 }
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
                 break;
             case 1:
             case 4:
@@ -481,7 +481,7 @@ extern s16 D_8010BB58_cosmic_coaster[];
 void Hu3DModelLightColorSet(s16, u8, u8, u8);
 s16 HuParticleBurstStart(s16, f32, f32, f32);
 void HuAudFXPanSet(s16, s16);
-s32 func_800E6E8C_minigame(void);
+s32 MgFlowStateGet(void);
 void func_80107888_cosmic_coaster(omObjData *obj);
 void func_80108124_cosmic_coaster(void);
 void func_8010812C_cosmic_coaster(omObjData *);
@@ -514,7 +514,7 @@ void func_80106D10_cosmic_coaster(omObjData *obj) {
         } else {
             sx = D_800CBB6E_main[pad];
         }
-        if ((func_800E6E8C_minigame() & 0xFF) != 2) {
+        if ((MgFlowStateGet() & 0xFF) != 2) {
             sx = 0;
         }
         data->pos[i] += sx * 0.4f;
@@ -528,7 +528,7 @@ void func_80106D10_cosmic_coaster(omObjData *obj) {
         Hu3DModelPosSet(obj->model[i + 3], data->pos[i], 125.0f, D_8010BB84_cosmic_coaster[i]);
     }
     if (D_8010C3BC_cosmic_coaster == -1) {
-        if ((func_800E6E8C_minigame() & 0xFF) == 2) {
+        if ((MgFlowStateGet() & 0xFF) == 2) {
             D_8010BB38_cosmic_coaster[data->unk0] += 4.0f;
             if (D_8010BB38_cosmic_coaster[data->unk0] > max) {
                 D_8010BB38_cosmic_coaster[data->unk0] = max;
@@ -769,7 +769,7 @@ void func_80107888_cosmic_coaster(omObjData *obj) {
             }
             D_8010C028_cosmic_coaster->work[0] = 1;
             D_8010C028_cosmic_coaster->work[1] = 45;
-            func_800E6F0C_minigame(4);
+            MgFlowStateSet(4);
             data->unk28 = 7;
             break;
     }
@@ -1000,7 +1000,7 @@ void func_8010869C_cosmic_coaster(omObjData *obj) {
         case 3:
             omDelObj(obj);
             D_8010C050_cosmic_coaster = 0;
-            func_800E6F0C_minigame(1);
+            MgFlowStateSet(1);
             break;
     }
 }

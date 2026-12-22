@@ -211,7 +211,7 @@ void func_801059A0_thwomp_pull(void) {
     D_8010ED60_thwomp_pull.unk04 = 0;
     D_8010ED60_thwomp_pull.unk05 = 0;
     D_8010ED60_thwomp_pull.unk20 = n;
-    func_800E5EA0_minigame(&D_8010ED60_thwomp_pull);
+    MgFlowInit(&D_8010ED60_thwomp_pull);
 }
 
 extern f32 D_8010F520_thwomp_pull[4];
@@ -275,13 +275,13 @@ void func_80105F14_thwomp_pull(void) {
 
     D_8010F5A4_thwomp_pull++;
     D_8010F53C_thwomp_pull++;
-    func_800E6F40_minigame();
+    MgFlowUpdate();
     switch (D_8010F530_thwomp_pull) {
         case 0:
             if (D_8010F5A4_thwomp_pull == 1 && D_8010F570_thwomp_pull == 0 && D_800D530C_main == 0) {
                 HuAudFXPlay(0x335);
             }
-            if (func_800E6E8C_minigame() == 1) {
+            if (MgFlowStateGet() == 1) {
                 D_8010F530_thwomp_pull = 1;
                 D_8010F5A4_thwomp_pull = 0;
             }
@@ -290,13 +290,13 @@ void func_80105F14_thwomp_pull(void) {
             if (D_8010F5A4_thwomp_pull == 31 && D_8010F570_thwomp_pull == 0 && D_800D530C_main == 0) {
                 HuAudSeqPlay(0x2E);
             }
-            if (func_800E6E8C_minigame() == 2) {
+            if (MgFlowStateGet() == 2) {
                 D_8010F530_thwomp_pull = 2;
                 D_8010F5A4_thwomp_pull = 0;
             }
             break;
         case 2:
-            if (D_8010F566_thwomp_pull != 5 || func_800E6E8C_minigame() == 3) {
+            if (D_8010F566_thwomp_pull != 5 || MgFlowStateGet() == 3) {
                 if (D_8010F566_thwomp_pull == 5) {
                     D_8010F530_thwomp_pull = 5;
                     D_8010F566_thwomp_pull = 4;
@@ -312,8 +312,8 @@ void func_80105F14_thwomp_pull(void) {
         case 3:
         case 4:
             if (D_8010F5A4_thwomp_pull == 0) {
-                if (func_800E6E8C_minigame() != 3) {
-                    func_800E6F1C_minigame();
+                if (MgFlowStateGet() != 3) {
+                    MgFlowStateNext();
                 }
                 if (D_8010F566_thwomp_pull == 0) {
                     D_8010ED66_thwomp_pull.unk00 = 0;
@@ -330,7 +330,7 @@ void func_80105F14_thwomp_pull(void) {
                 }
             }
             if (D_8010F5A4_thwomp_pull == 2) {
-                func_800E6F34_minigame(30);
+                MgFlowFinishDelaySet(30);
             }
             if (D_8010F5A4_thwomp_pull >= 31 && D_8010F5A4_thwomp_pull < 62) {
                 D_8010F588_thwomp_pull = (D_8010F5A4_thwomp_pull - 31) / 30.0;
@@ -419,10 +419,10 @@ void func_80105F14_thwomp_pull(void) {
                     }
                 }
             }
-            if (D_8010F530_thwomp_pull == 3 && func_800E6E8C_minigame() == 4) {
+            if (D_8010F530_thwomp_pull == 3 && MgFlowStateGet() == 4) {
                 D_8010F530_thwomp_pull = 4;
             }
-            if (func_800E6E8C_minigame() == 5) {
+            if (MgFlowStateGet() == 5) {
                 D_8010F530_thwomp_pull = 7;
                 D_8010F5A4_thwomp_pull = 0;
             }
@@ -433,13 +433,13 @@ void func_80105F14_thwomp_pull(void) {
                 D_8010ED66_thwomp_pull.unk1C = 75;
                 D_8010ED66_thwomp_pull.unk1E = 144;
             }
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 D_8010F530_thwomp_pull = 6;
                 D_8010F5A4_thwomp_pull = 0;
             }
             break;
         case 6:
-            if (func_800E6E8C_minigame() == 5) {
+            if (MgFlowStateGet() == 5) {
                 D_8010F530_thwomp_pull = 7;
                 D_8010F5A4_thwomp_pull = 0;
             }

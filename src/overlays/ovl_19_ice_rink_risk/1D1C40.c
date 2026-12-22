@@ -1,22 +1,25 @@
 #include "common.h"
 
+// Ice Rink Risk: four players on a slippery rink with hazards that slide and bounce around it.
+// iceRinkRisk_Main runs the game; iceRinkRisk_HazardMove and the functions after it move a hazard.
+
 extern s32 D_801085EC_ice_rink_risk[];
 extern s32 D_801085F8_ice_rink_risk;
 
 extern s32 D_800A178C_main[][6];
-void func_80106710_ice_rink_risk(omObjData *, s32, s32, s32);
+void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec D_80108550_ice_rink_risk;
 
 extern s32 D_800A178C_main[][6];
-void func_80106710_ice_rink_risk(omObjData *, s32, s32, s32);
+void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec D_8010855C_ice_rink_risk;
 
 extern s32 D_800A178C_main[][6];
-void func_80106710_ice_rink_risk(omObjData *, s32, s32, s32);
+void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec D_80108568_ice_rink_risk;
 
 extern s32 D_800A178C_main[][6];
-void func_80106710_ice_rink_risk(omObjData *, s32, s32, s32);
+void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
 extern Vec D_80108574_ice_rink_risk;
 
 typedef struct IceRinkF24Work {
@@ -29,7 +32,7 @@ typedef struct IceRinkF24Player {
 } IceRinkF24Player;
 extern omObjData *D_800EC1C0_minigame[];
 
-void func_800E3628_minigame(s16, s32);
+void MgShadowConform(s16, s32);
 
 extern omObjData *D_800EBE70_minigame[];
 extern s32 D_80108634_ice_rink_risk;
@@ -50,21 +53,21 @@ f32 HuVecDot3F(Vec *, Vec *);
 
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
-void func_800E1490_minigame(s32);
+void MgStageObjSet(s32);
 void func_800E1804_minigame(void);
-void func_800E18D8_minigame(void);
-void func_800E19F0_minigame(s32);
-void func_800E5EA0_minigame(void *);
+void MgPhysicsInit(void);
+void MgShadowTypeSet(s32);
+void MgFlowInit(void *);
 void espDispOn(u16);
 void espPosSet(u16, s16, s16);
 void espAttrSet(u16, s32);
 void HuScrollBgCreate(s16, s16, void *, f32, Vec *, Vec *);
-void func_80106554_ice_rink_risk(omObjData *obj);
-void func_80107590_ice_rink_risk(omObjData *obj);
-void func_80107604_ice_rink_risk(omObjData *obj);
-void func_80107678_ice_rink_risk(omObjData *obj);
-void func_801076EC_ice_rink_risk(omObjData *obj);
-void func_80107760_ice_rink_risk(omObjData *obj);
+void iceRinkRisk_StageCreate(omObjData *obj);
+void iceRinkRisk_Player0Init(omObjData *obj);
+void iceRinkRisk_Player1Init(omObjData *obj);
+void iceRinkRisk_Player2Init(omObjData *obj);
+void iceRinkRisk_Player3Init(omObjData *obj);
+void iceRinkRisk_HazardCreate(omObjData *obj);
 extern s32 D_800EB77C_minigame;
 extern s16 D_800EB930_minigame;
 extern s16 D_800EB932_minigame;
@@ -79,20 +82,21 @@ extern Vec D_801086DC_ice_rink_risk;
 
 extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
-void func_800DFCDC_minigame(f32, f32, f32);
-void func_80108384_ice_rink_risk(omObjData *, f32, f32);
+void MgPlayerPushAdd(f32, f32, f32);
+void iceRinkRisk_HazardBounce(omObjData *, f32, f32);
 
 f32 HuAngleWrap(f32);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
-void func_800E17D4_minigame(omObjData *, f32, f32, f32);
-f32 func_80107CB4_ice_rink_risk(omObjData *, f32, f32, f32);
+void MgObjTransSet(omObjData *, f32, f32, f32);
+f32 iceRinkRisk_HazardMove(omObjData *, f32, f32, f32);
 extern f32 D_800EB720_minigame;
 extern f32 D_800EB72C_minigame;
 extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
 extern f32 D_80108688_ice_rink_risk[];
 
-void func_801059A0_ice_rink_risk(void) {
+// Set up the screen, lights, objects and the minigame intro.
+void iceRinkRisk_Init(void) {
     u8 cam;
     s16 slot;
 
@@ -111,18 +115,18 @@ void func_801059A0_ice_rink_risk(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     D_800EB77C_minigame = 0;
-    func_800E1490_minigame(D_800EBE28_minigame);
-    D_800EC1C0_minigame[D_800EBE28_minigame++] = omAddObj(1, 10, 0, -1, func_80106554_ice_rink_risk);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, func_80107590_ice_rink_risk);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, func_80107604_ice_rink_risk);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, func_80107678_ice_rink_risk);
-    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, func_801076EC_ice_rink_risk);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, func_80107760_ice_rink_risk);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, func_80107760_ice_rink_risk);
-    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, func_80107760_ice_rink_risk);
+    MgStageObjSet(D_800EBE28_minigame);
+    D_800EC1C0_minigame[D_800EBE28_minigame++] = omAddObj(1, 10, 0, -1, iceRinkRisk_StageCreate);
+    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player0Init);
+    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player1Init);
+    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player2Init);
+    D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 10, 60, -1, iceRinkRisk_Player3Init);
+    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
+    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
+    D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
     D_801086DC_ice_rink_risk.x = 0.0f;
     D_801086DC_ice_rink_risk.y = 18.995f;
     D_801086DC_ice_rink_risk.z = -31.245f;
@@ -136,12 +140,12 @@ void func_801059A0_ice_rink_risk(void) {
     HuScrollBgCreate(100, slot, NULL, 41.539f, &D_801086D0_ice_rink_risk, &D_801086DC_ice_rink_risk);
     CZoom *= 1.25f;
     WipeCreateIn(0xFF, 16);
-    func_800E5EA0_minigame(D_8010860C_ice_rink_risk);
+    MgFlowInit(D_8010860C_ice_rink_risk);
     D_800EB930_minigame = 53;
     D_800EB932_minigame = 20;
 }
 
-void func_80105E34_ice_rink_risk(void) {
+void iceRinkRisk_ExitMain(void) {
     if (WipeStatGet() == 0) {
         omOvlReturnEx(1);
     }
@@ -211,10 +215,10 @@ void func_80105FAC_ice_rink_risk(omObjData *obj) {
 }
 
 void CharVoicePlay(s32);
-u16 func_800E6E9C_minigame(void);
-void func_800E6F0C_minigame(s32);
-u8 func_800E6F40_minigame(void);
-s32 func_800E5798_minigame(omObjData *, u16);
+u16 MgFlowTimeGet(void);
+void MgFlowStateSet(s32);
+u8 MgFlowUpdate(void);
+s32 MgPlayerMotionForce(omObjData *, u16);
 extern u8 D_800D6A90_main;
 extern s16 D_800EB934_minigame;
 extern s32 D_801085FC_ice_rink_risk[];
@@ -231,7 +235,7 @@ typedef struct IceRinkPlayerWork {
     /* 0x60 */ f32 rotY;
 } IceRinkPlayerWork;
 
-void func_80106198_ice_rink_risk(omObjData *obj) {
+void iceRinkRisk_Main(omObjData *obj) {
     IceRinkPlayerWork *work;
     omObjData *player;
     s32 alive = 0;
@@ -247,8 +251,8 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
             alive += D_801085FC_ice_rink_risk[i];
         }
     }
-    time = func_800E6E9C_minigame();
-    switch (func_800E6F40_minigame()) {
+    time = MgFlowTimeGet();
+    switch (MgFlowUpdate()) {
         case 0:
             if (time == 5) {
                 HuAudFXPlay(0x3D5);
@@ -264,7 +268,7 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
                     break;
             }
             if (alive < 2) {
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
             }
             D_80108638_ice_rink_risk++;
             break;
@@ -296,7 +300,7 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
                     if (D_801085FC_ice_rink_risk[i] == 1) {
                         player = D_800EC598_minigame[i];
                         work = player->data;
-                        func_800E5798_minigame(player, 13);
+                        MgPlayerMotionForce(player, 13);
                         GwPlayer[work->player].bonusCoin += 10;
                         CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
                     }
@@ -305,7 +309,7 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
             break;
         case 5:
             WipeCreateOut(0, 20);
-            obj->func = func_80105E34_ice_rink_risk;
+            obj->func = iceRinkRisk_ExitMain;
             break;
     }
     for (i = 0; i < D_800EC280_minigame; i++) {
@@ -315,7 +319,7 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
         WipeCreateOut(0, 20);
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
-        obj->func = func_80105E34_ice_rink_risk;
+        obj->func = iceRinkRisk_ExitMain;
     }
 }
 
@@ -326,16 +330,16 @@ typedef struct IceRinkMgWork {
     char pad5[0xAF];
 } IceRinkMgWork;
 void *HuMemAllocTag(s32 size, s16 tag);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1404_minigame(omObjData *, f32, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgObjCircleInSet(omObjData *, f32, f32);
 void func_800E1468_minigame(omObjData *);
 void func_800E147C_minigame(omObjData *);
 extern f32 D_800EB73C_minigame;
-void func_80106198_ice_rink_risk(omObjData *);
+void iceRinkRisk_Main(omObjData *);
 
-void func_80106554_ice_rink_risk(omObjData *obj) {
+void iceRinkRisk_StageCreate(omObjData *obj) {
     IceRinkMgWork *work;
 
     D_800EB73C_minigame = 20.0f;
@@ -351,13 +355,13 @@ void func_80106554_ice_rink_risk(omObjData *obj) {
     work = HuMemAllocTag(0xB4, 0x7918);
     obj->data = work;
     memset(work, 0, 0xB4);
-    obj->func = func_80106198_ice_rink_risk;
+    obj->func = iceRinkRisk_Main;
     work->unk03 = 1;
     func_800E147C_minigame(obj);
-    func_800E1404_minigame(obj, 100.0f, 500.0f);
-    func_800E1304_minigame(obj, 0.1f);
-    func_800E1310_minigame(obj, D_800EB73C_minigame);
-    func_800E131C_minigame(obj, 25.0f);
+    MgObjCircleInSet(obj, 100.0f, 500.0f);
+    MgFloorSlowdownSet(obj, 0.1f);
+    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorTiltScaleSet(obj, 25.0f);
     func_800E1468_minigame(obj);
     work->unk04 = 0;
     obj->scale.x = obj->scale.z = 1.25f;
@@ -373,46 +377,46 @@ typedef struct IceRinkSkaterSetup {
     /* 0x5A */ char unk5A[0x92];
     /* 0xEC */ void *hitFunc;
 } IceRinkSkaterSetup;
-void func_800E1BA8_minigame(omObjData *, u32, s32, u16, s32, s32);
-void func_800E5A00_minigame(omObjData *, u16, s32, s32, u16);
-void func_800E5978_minigame(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 arg4);
-void func_800E3568_minigame(void *, s32, void *);
-void func_800E149C_minigame(omObjData *, s32, s32);
-s32 func_80106A60_ice_rink_risk(omObjData *obj, omObjData *other);
-s32 func_80106E20_ice_rink_risk(omObjData *obj);
-s32 func_80106FC0_ice_rink_risk(omObjData *obj);
+void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
+void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
+void MgPlayerMotionRegister(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 arg4);
+void MgPlayerMotionParamSet(void *, s32, void *);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
+s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other);
+s32 iceRinkRisk_PlayerMotionUpdate(omObjData *obj);
+s32 iceRinkRisk_PlayerMove(omObjData *obj);
 
-void func_80106710_ice_rink_risk(omObjData *obj, s32 arg1, s32 arg2, s32 arg3) {
+void iceRinkRisk_PlayerCreate(omObjData *obj, s32 arg1, s32 arg2, s32 arg3) {
     IceRinkSkaterSetup *work;
     s32 chr;
 
-    func_800E1BA8_minigame(obj, arg1, arg2, arg3, 0xA99, 0xA99);
+    MgPlayerCreate(obj, arg1, arg2, arg3, 0xA99, 0xA99);
     work = obj->data;
     chr = GwPlayer[work->player].chr;
     obj->model[3] = ModelRead3(3, 0x88D);
     obj->model[4] = ModelRead3(4, 0x88D);
     obj->model[5] = ModelRead3(6, 0x88D);
     obj->model[7] = ModelRead3(8, 0x88D);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
-    func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, 7), 1, 39);
-    func_800E5A00_minigame(obj, 17, HuCharDataIdGet(chr, 14), 1, 15);
-    func_800E5A00_minigame(obj, 10, HuCharDataIdGet(chr, 17), 1, 39);
-    func_800E5A00_minigame(obj, 21, HuCharDataIdGet(chr, 31), 0, 0);
-    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 29), 1, 0);
-    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 30), 1, 0);
-    func_800E5A00_minigame(obj, 30, HuCharDataIdGet(chr, 32), 2, 0);
-    func_800E5A00_minigame(obj, 31, HuCharDataIdGet(chr, 33), 2, 0);
-    func_800E5A00_minigame(obj, 32, HuCharDataIdGet(chr, 34), 0, 0);
-    func_800E5A00_minigame(obj, 38, HuCharDataIdGet(chr, 26), 1, 0);
-    func_800E5978_minigame(obj, 13, HuCharDataIdGet(chr, 47), 1, 120);
-    func_800E5978_minigame(obj, 14, HuCharDataIdGet(chr, 54), 1, 120);
-    work->hitFunc = func_80106A60_ice_rink_risk;
-    func_800E149C_minigame(obj, 0, 2);
-    func_800E3568_minigame(work, 0, func_80106FC0_ice_rink_risk);
-    func_800E3568_minigame(work, 1, func_80106E20_ice_rink_risk);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
+    MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, 7), 1, 39);
+    MgPlayerMotionRegisterData(obj, 17, HuCharDataIdGet(chr, 14), 1, 15);
+    MgPlayerMotionRegisterData(obj, 10, HuCharDataIdGet(chr, 17), 1, 39);
+    MgPlayerMotionRegisterData(obj, 21, HuCharDataIdGet(chr, 31), 0, 0);
+    MgPlayerMotionRegisterData(obj, 3, HuCharDataIdGet(chr, 29), 1, 0);
+    MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 30), 1, 0);
+    MgPlayerMotionRegisterData(obj, 30, HuCharDataIdGet(chr, 32), 2, 0);
+    MgPlayerMotionRegisterData(obj, 31, HuCharDataIdGet(chr, 33), 2, 0);
+    MgPlayerMotionRegisterData(obj, 32, HuCharDataIdGet(chr, 34), 0, 0);
+    MgPlayerMotionRegisterData(obj, 38, HuCharDataIdGet(chr, 26), 1, 0);
+    MgPlayerMotionRegister(obj, 13, HuCharDataIdGet(chr, 47), 1, 120);
+    MgPlayerMotionRegister(obj, 14, HuCharDataIdGet(chr, 54), 1, 120);
+    work->hitFunc = iceRinkRisk_PlayerHitCheck;
+    MgPlayerHitFlagSet(obj, 0, 2);
+    MgPlayerMotionParamSet(work, 0, iceRinkRisk_PlayerMove);
+    MgPlayerMotionParamSet(work, 1, iceRinkRisk_PlayerMotionUpdate);
 }
 
 typedef struct IceRinkSkaterWork {
@@ -432,13 +436,13 @@ extern s32 D_801085FC_ice_rink_risk[];
 extern s32 D_8010864C_ice_rink_risk[];
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB760_minigame;
-u8 func_800E6E8C_minigame(void);
-s32 func_800E5798_minigame(omObjData *, u16);
-void func_800E4C88_minigame(omObjData *, u8, f32, f32, f32, s32, s32);
+u8 MgFlowStateGet(void);
+s32 MgPlayerMotionForce(omObjData *, u16);
+void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
 void HuVecNormalizeCheck(Vec *);
 void func_80106C54_ice_rink_risk(omObjData *);
 
-s32 func_80106A60_ice_rink_risk(omObjData *obj, omObjData *other) {
+s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other) {
     IceRinkSkaterWork *work = obj->data;
     f32 x;
     f32 y;
@@ -446,7 +450,7 @@ s32 func_80106A60_ice_rink_risk(omObjData *obj, omObjData *other) {
     Vec dir;
     f32 dist;
 
-    if (func_800E6E8C_minigame() == 2) {
+    if (MgFlowStateGet() == 2) {
         x = obj->trans.x;
         y = obj->trans.y;
         z = obj->trans.z;
@@ -460,12 +464,12 @@ s32 func_80106A60_ice_rink_risk(omObjData *obj, omObjData *other) {
         z += dist * dir.z;
         HuAudFXPlayPlayerChecked(0x3D4, work->player);
         CharFXPlayPlayer(0x286, work->player);
-        func_800E5798_minigame(obj, 0x26);
+        MgPlayerMotionForce(obj, 0x26);
         work->speed = -D_800EB744_minigame;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
         work->unk40 = D_800EB760_minigame * 0.8f;
         Hu3DModelAttrChange(obj->model[1], 4, 4);
-        func_800E4C88_minigame(obj, 7, x, y, z, 0, 0);
+        MgPlayerEffectPlay(obj, 7, x, y, z, 0, 0);
         D_801085FC_ice_rink_risk[work->player] = 0;
         obj->func = func_80106C54_ice_rink_risk;
         work->flags |= 0x400;
@@ -519,10 +523,10 @@ extern s32 D_801085FC_ice_rink_risk[];
 extern s32 D_8010864C_ice_rink_risk[];
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB760_minigame;
-s32 func_800E5798_minigame(omObjData *, u16);
+s32 MgPlayerMotionForce(omObjData *, u16);
 void func_80106C54_ice_rink_risk(omObjData *);
 
-s32 func_80106E20_ice_rink_risk(omObjData *obj) {
+s32 iceRinkRisk_PlayerMotionUpdate(omObjData *obj) {
     IceRinkSkaterWork *work = obj->data;
 
     if (GwPlayer[work->player].stat & 1) {
@@ -536,7 +540,7 @@ s32 func_80106E20_ice_rink_risk(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
     }
     if (D_8010864C_ice_rink_risk[work->player] == 1) {
-        func_800E5798_minigame(obj, 0x26);
+        MgPlayerMotionForce(obj, 0x26);
         work->speed = -D_800EB744_minigame;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
         work->unk40 = D_800EB760_minigame * 0.8f;
@@ -564,7 +568,7 @@ extern s32 D_801086EC_ice_rink_risk;
 extern s32 D_801086F0_ice_rink_risk;
 extern s32 D_801086F4_ice_rink_risk;
 
-s32 func_80106FC0_ice_rink_risk(omObjData *obj) {
+s32 iceRinkRisk_PlayerMove(omObjData *obj) {
     Vec dir;
     IceCpuWork *work;
     omObjData *other;
@@ -584,7 +588,7 @@ s32 func_80106FC0_ice_rink_risk(omObjData *obj) {
     work = obj->data;
     player = work->player;
     pad = work->pad;
-    if ((u8)func_800E6E8C_minigame() != 2 || (GwPlayer[player].stat & 1)) {
+    if ((u8)MgFlowStateGet() != 2 || (GwPlayer[player].stat & 1)) {
         D_801086EC_ice_rink_risk = D_800D5558_main[pad];
         D_801086E8_ice_rink_risk = (u16)D_800CDA7C_main[pad];
         D_801086F0_ice_rink_risk = D_800CBB6E_main[pad];
@@ -664,29 +668,29 @@ s32 func_80106FC0_ice_rink_risk(omObjData *obj) {
     return 1;
 }
 
-void func_80107590_ice_rink_risk(omObjData *obj) {
-    func_80106710_ice_rink_risk(obj, D_800A178C_main[GwPlayer[0].chr][0], D_800A178C_main[GwPlayer[0].chr][2], 0);
+void iceRinkRisk_Player0Init(omObjData *obj) {
+    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[0].chr][0], D_800A178C_main[GwPlayer[0].chr][2], 0);
     obj->trans.x = D_80108550_ice_rink_risk.x;
     obj->trans.y = D_80108550_ice_rink_risk.y;
     obj->trans.z = D_80108550_ice_rink_risk.z;
 }
 
-void func_80107604_ice_rink_risk(omObjData *obj) {
-    func_80106710_ice_rink_risk(obj, D_800A178C_main[GwPlayer[1].chr][0], D_800A178C_main[GwPlayer[1].chr][2], 1);
+void iceRinkRisk_Player1Init(omObjData *obj) {
+    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[1].chr][0], D_800A178C_main[GwPlayer[1].chr][2], 1);
     obj->trans.x = D_8010855C_ice_rink_risk.x;
     obj->trans.y = D_8010855C_ice_rink_risk.y;
     obj->trans.z = D_8010855C_ice_rink_risk.z;
 }
 
-void func_80107678_ice_rink_risk(omObjData *obj) {
-    func_80106710_ice_rink_risk(obj, D_800A178C_main[GwPlayer[2].chr][0], D_800A178C_main[GwPlayer[2].chr][2], 2);
+void iceRinkRisk_Player2Init(omObjData *obj) {
+    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[2].chr][0], D_800A178C_main[GwPlayer[2].chr][2], 2);
     obj->trans.x = D_80108568_ice_rink_risk.x;
     obj->trans.y = D_80108568_ice_rink_risk.y;
     obj->trans.z = D_80108568_ice_rink_risk.z;
 }
 
-void func_801076EC_ice_rink_risk(omObjData *obj) {
-    func_80106710_ice_rink_risk(obj, D_800A178C_main[GwPlayer[3].chr][0], D_800A178C_main[GwPlayer[3].chr][2], 3);
+void iceRinkRisk_Player3Init(omObjData *obj) {
+    iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[3].chr][0], D_800A178C_main[GwPlayer[3].chr][2], 3);
     obj->trans.x = D_80108574_ice_rink_risk.x;
     obj->trans.y = D_80108574_ice_rink_risk.y;
     obj->trans.z = D_80108574_ice_rink_risk.z;
@@ -717,11 +721,11 @@ typedef struct IceRinkCoinWork {
 extern Vec D_80108580_ice_rink_risk[];
 extern s32 D_80108684_ice_rink_risk;
 s16 ModelRead2(s32, s32);
-void func_800E149C_minigame(omObjData *, s32, s32);
-void func_800E3584_minigame(s16);
-void func_8010796C_ice_rink_risk(omObjData *);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
+void MgModelVtxBufCopy(s16);
+void iceRinkRisk_HazardMain(omObjData *);
 
-void func_80107760_ice_rink_risk(omObjData *obj) {
+void iceRinkRisk_HazardCreate(omObjData *obj) {
     IceRinkCoinWork *work;
     s32 i;
 
@@ -731,8 +735,8 @@ void func_80107760_ice_rink_risk(omObjData *obj) {
     obj->model[0] = ModelRead(0x3A0000, 0x899);
     obj->model[1] = ModelRead2(9, 0xADD);
     obj->model[2] = ModelRead3(0x3A0002, 0xADD);
-    func_800E3584_minigame(obj->model[1]);
-    obj->func = func_8010796C_ice_rink_risk;
+    MgModelVtxBufCopy(obj->model[1]);
+    obj->func = iceRinkRisk_HazardMain;
     work->unk44 = 0.3f;
     work->unk48 = 60.0f;
     work->unk34 = 50.0f;
@@ -748,7 +752,7 @@ void func_80107760_ice_rink_risk(omObjData *obj) {
     for (i = 0; i < 9; i++) {
         work->unk84[i] = 0;
     }
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
     obj->trans.x = (rand8() & 0xFF) >> 2;
     obj->trans.y = D_80108580_ice_rink_risk[D_80108684_ice_rink_risk].y;
     obj->trans.z = (rand8() & 0xFF) >> 2;
@@ -756,7 +760,7 @@ void func_80107760_ice_rink_risk(omObjData *obj) {
     D_80108684_ice_rink_risk++;
 }
 
-void func_8010796C_ice_rink_risk(omObjData *obj) {
+void iceRinkRisk_HazardMain(omObjData *obj) {
     IceRinkCoinWork *work = obj->data;
     f32 x;
     f32 y;
@@ -785,7 +789,7 @@ void func_8010796C_ice_rink_risk(omObjData *obj) {
         if (work->unk38 > D_800EB720_minigame) {
             work->unk38 = D_800EB720_minigame;
         }
-        ground = func_80107CB4_ice_rink_risk(obj, x, y, z);
+        ground = iceRinkRisk_HazardMove(obj, x, y, z);
         if (y < ground) {
             do {
                 y = ground;
@@ -805,9 +809,9 @@ void func_8010796C_ice_rink_risk(omObjData *obj) {
             }
         }
     } else {
-        y = func_80107CB4_ice_rink_risk(obj, x, y, z);
+        y = iceRinkRisk_HazardMove(obj, x, y, z);
     }
-    func_800E17D4_minigame(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
+    MgObjTransSet(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
     D_80108688_ice_rink_risk[work->slot] += work->unk40 / 5.0f;
     D_80108688_ice_rink_risk[work->slot] = HuAngleWrap(D_80108688_ice_rink_risk[work->slot]);
     HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, D_80108688_ice_rink_risk[work->slot], 0.0f);
@@ -817,11 +821,12 @@ typedef struct IceRinkPuckWork {
     /* 0x00 */ char unk00[0x48];
     /* 0x48 */ f32 unk48;
 } IceRinkPuckWork;
-void func_80107F58_ice_rink_risk(omObjData *, f32, f32, f32);
-void func_80108134_ice_rink_risk(omObjData *, f32 *);
-f32 func_80107D14_ice_rink_risk(omObjData *, Vec *);
+void iceRinkRisk_HazardEdgeCheck(omObjData *, f32, f32, f32);
+void iceRinkRisk_HazardWallCheck(omObjData *, f32 *);
+f32 iceRinkRisk_HazardMoveApply(omObjData *, Vec *);
 
-f32 func_80107CB4_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z) {
+// Move one hazard: clamp to the floor, bounce it off the walls and draw it.
+f32 iceRinkRisk_HazardMove(omObjData *obj, f32 x, f32 y, f32 z) {
     IceRinkPuckWork *work = obj->data;
     f32 v[4];
 
@@ -829,9 +834,9 @@ f32 func_80107CB4_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z) {
     v[1] = y;
     v[2] = z;
     v[3] = work->unk48;
-    func_80107F58_ice_rink_risk(obj, x, y, z);
-    func_80108134_ice_rink_risk(obj, v);
-    return func_80107D14_ice_rink_risk(obj, (Vec *)v);
+    iceRinkRisk_HazardEdgeCheck(obj, x, y, z);
+    iceRinkRisk_HazardWallCheck(obj, v);
+    return iceRinkRisk_HazardMoveApply(obj, (Vec *)v);
 }
 
 typedef struct IceRinkD14Work {
@@ -839,17 +844,17 @@ typedef struct IceRinkD14Work {
     /* 0x34 */ f32 unk34;
     /* 0x38 */ f32 unk38;
 } IceRinkD14Work;
-void func_80107DEC_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5);
-f32 func_80107F24_ice_rink_risk(omObjData *obj, s32 unused, Vec *dir);
+void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5);
+f32 iceRinkRisk_FloorHeightGet(omObjData *obj, s32 unused, Vec *dir);
 
-f32 func_80107D14_ice_rink_risk(omObjData *obj, Vec *pos) {
+f32 iceRinkRisk_HazardMoveApply(omObjData *obj, Vec *pos) {
     IceRinkD14Work *work = obj->data;
     f32 y = pos->y;
     Vec dir;
     f32 ground;
     f32 height;
 
-    height = func_80107F24_ice_rink_risk(obj, (s32)pos, &dir);
+    height = iceRinkRisk_FloorHeightGet(obj, (s32)pos, &dir);
     ground = height;
     if (height < y - work->unk34 || y + work->unk34 <= height) {
         if (work->unk38 == 1000.0f) {
@@ -857,11 +862,11 @@ f32 func_80107D14_ice_rink_risk(omObjData *obj, Vec *pos) {
         }
         height = y;
     }
-    func_80107DEC_ice_rink_risk(obj, pos->x, height, pos->z, ground, (s32)&dir);
+    iceRinkRisk_HazardModelUpdate(obj, pos->x, height, pos->z, ground, (s32)&dir);
     return height;
 }
 
-void func_80107DEC_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5) {
+void iceRinkRisk_HazardModelUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, s32 arg5) {
     IceRinkF24Work *work = obj->data;
     f32 scale = 1.0f;
     f32 dy;
@@ -878,12 +883,12 @@ void func_80107DEC_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z, f32 ground
         }
         Hu3DModelPosSet(obj->model[1], x, ground + 5.0f, z);
         Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
-        func_800E3628_minigame(obj->model[1], arg5);
+        MgShadowConform(obj->model[1], arg5);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
 }
 
-f32 func_80107F24_ice_rink_risk(omObjData *obj, s32 unused, Vec *dir) {
+f32 iceRinkRisk_FloorHeightGet(omObjData *obj, s32 unused, Vec *dir) {
     IceRinkF24Work *work = obj->data;
     IceRinkF24Player *player;
     f32 value;
@@ -897,7 +902,7 @@ f32 func_80107F24_ice_rink_risk(omObjData *obj, s32 unused, Vec *dir) {
     return value;
 }
 
-void func_80107F58_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z) {
+void iceRinkRisk_HazardEdgeCheck(omObjData *obj, f32 x, f32 y, f32 z) {
     IceRinkBounceWork *work = obj->data;
     IceRinkBounceWork *other;
     omObjData *target;
@@ -919,9 +924,9 @@ void func_80107F58_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z) {
             if (dist < 0.0f) {
                 still = work->speed == 0.0f; // unused, but gcc only hoists the 0.0f above out of the loop with it
                 if (work->speed == 1000.0f) {
-                    func_800DFCDC_minigame(dx, dz, dist);
+                    MgPlayerPushAdd(dx, dz, dist);
                 }
-                func_80108384_ice_rink_risk(obj, dx, dz);
+                iceRinkRisk_HazardBounce(obj, dx, dz);
                 if (D_801085B0_ice_rink_risk[work->slot].timer >= 16) {
                     D_801085B0_ice_rink_risk[work->slot].hitBy = other->slot;
                     D_801085B0_ice_rink_risk[work->slot].timer = 0;
@@ -935,12 +940,12 @@ extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
 extern f32 D_800EC240_minigame[];
 extern f32 D_800EBE30_minigame[];
-void func_800DC7D8_minigame(omObjData *, f32 *);
-void func_800E28BC_minigame(f32 *, f32 *, f32 *, omObjData *);
-void func_800E2B58_minigame(f32 *, Vec *);
-void func_8010826C_ice_rink_risk(omObjData *obj);
+void MgCircleInCollide(omObjData *, f32 *);
+void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
+void MgMtxRotVec(f32 *, Vec *);
+void iceRinkRisk_WallBounce(omObjData *obj);
 
-void func_80108134_ice_rink_risk(omObjData *obj, f32 *pos) {
+void iceRinkRisk_HazardWallCheck(omObjData *obj, f32 *pos) {
     f32 center[4];
     f32 local[4];
     f32 world[3];
@@ -957,17 +962,17 @@ void func_80108134_ice_rink_risk(omObjData *obj, f32 *pos) {
     local[1] = world[1] = work->unk34 / 2.0f + pos[1];
     local[2] = world[2] = pos[2];
     local[3] = center[3] = pos[3];
-    func_800E28BC_minigame(D_800EC240_minigame, D_800EBE30_minigame, local, target);
+    MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, local, target);
     local[0] += D_800EBE2C_minigame;
     local[1] += D_800EC5D8_minigame;
-    func_800DC7D8_minigame(target, local);
+    MgCircleInCollide(target, local);
     if (D_800EB736_minigame != 0) {
-        func_800E2B58_minigame(D_800EC240_minigame, D_800EC298_minigame);
+        MgMtxRotVec(D_800EC240_minigame, D_800EC298_minigame);
     }
-    func_8010826C_ice_rink_risk(obj);
+    iceRinkRisk_WallBounce(obj);
 }
 
-void func_8010826C_ice_rink_risk(omObjData *obj) {
+void iceRinkRisk_WallBounce(omObjData *obj) {
     IceRinkBounceWork *work;
     Vec normal;
     Vec dir;
@@ -994,7 +999,7 @@ void func_8010826C_ice_rink_risk(omObjData *obj) {
 
 void HuVecNormalizeCheck(Vec *);
 
-void func_80108384_ice_rink_risk(omObjData *obj, f32 x, f32 z) {
+void iceRinkRisk_HazardBounce(omObjData *obj, f32 x, f32 z) {
     Vec normal;
     Vec dir;
     Vec out;

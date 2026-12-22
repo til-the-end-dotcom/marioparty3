@@ -19,7 +19,7 @@ void func_8010B100_swing_n_swipe(omObjData *obj);
 void func_80105EE0_swing_n_swipe(omObjData *);
 extern omObjData *D_8010C140_swing_n_swipe;
 
-void func_800E4E30_minigame(omObjData *);
+void MgPlayerMotionUpdate(omObjData *);
 extern s16 D_8010C144_swing_n_swipe;
 extern s16 D_8010C168_swing_n_swipe;
 
@@ -63,7 +63,7 @@ typedef struct SwingPost {
 } SwingPost;
 extern SwingPost D_8010C170_swing_n_swipe[];
 extern SwingBallSlot D_8010C190_swing_n_swipe[];
-s32 func_800E5690_minigame(omObjData *, u16);
+s32 MgPlayerMotionSet(omObjData *, u16);
 
 typedef struct SwingSpr24 {
     /* 0x00 */ u16 model;
@@ -315,7 +315,7 @@ void func_80106290_swing_n_swipe(omObjData *obj) {
         D_8010C146_swing_n_swipe = 0;
         D_8010C148_swing_n_swipe = 0;
         HmfModelData[D_8010C140_swing_n_swipe->model[0]].unk06 = 0xFF;
-        func_800E5690_minigame(D_8010C140_swing_n_swipe, 0);
+        MgPlayerMotionSet(D_8010C140_swing_n_swipe, 0);
         for (i = 0; i < 5; i++) {
             D_8010C14A_swing_n_swipe[i] = 0;
         }
@@ -362,11 +362,11 @@ void func_801064A4_swing_n_swipe(omObjData *obj) {
             break;
         case 2:
             if (D_8010C13C_swing_n_swipe == 0) {
-                func_800E5690_minigame(D_8010C140_swing_n_swipe, 6);
+                MgPlayerMotionSet(D_8010C140_swing_n_swipe, 6);
                 CharVoicePlay(D_800A178C_main[GwPlayer[D_8010C144_swing_n_swipe].chr][0] | 0x35);
             } else if (D_8010C13C_swing_n_swipe == 1) {
                 HuAudFXPlay(0x4F6);
-                func_800E5690_minigame(D_8010C140_swing_n_swipe, 7);
+                MgPlayerMotionSet(D_8010C140_swing_n_swipe, 7);
                 CharVoicePlay(D_800A178C_main[GwPlayer[D_8010C144_swing_n_swipe].chr][0] | 0x38);
                 for (i = 0; i < 5; i++) {
                     D_8010C14A_swing_n_swipe[i] = 4;
@@ -411,20 +411,20 @@ void func_80106764_swing_n_swipe(omObjData *obj) {
     s32 m0;
     s32 m1;
 
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     chr = GwPlayer[D_8010C144_swing_n_swipe].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
-    func_800E1BA8_minigame(obj, m0, m1, (u16)D_8010C144_swing_n_swipe, 0x2B9, 0x2B9);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x18), 1, 0);
-    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 4), 0, 0);
-    func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 0x91), 0, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 0x35), 0, 0);
-    func_800E5A00_minigame(obj, 7, HuCharDataIdGet(chr, 0x38), 0, 0);
-    func_800E5690_minigame(obj, 4);
+    MgPlayerCreate(obj, m0, m1, (u16)D_8010C144_swing_n_swipe, 0x2B9, 0x2B9);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 0x18), 1, 0);
+    MgPlayerMotionRegisterData(obj, 3, HuCharDataIdGet(chr, 4), 0, 0);
+    MgPlayerMotionRegisterData(obj, 5, HuCharDataIdGet(chr, 0x91), 0, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 0x35), 0, 0);
+    MgPlayerMotionRegisterData(obj, 7, HuCharDataIdGet(chr, 0x38), 0, 0);
+    MgPlayerMotionSet(obj, 4);
     omSetTra(obj, 0.0f, 0.0f, 1500.0f);
     obj->model[1] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -443,7 +443,7 @@ void func_801069CC_swing_n_swipe(omObjData *obj) {
     if (D_8010C168_swing_n_swipe == 1 && HmfModelData[obj->model[0]].unk40 == 0.0f) {
         CharFXPlay(0x1F, GwPlayer[D_8010C144_swing_n_swipe].chr);
     }
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
 }
 
 void Hu3DMotionOverlaySet(s16, s16, s32);
@@ -473,7 +473,7 @@ void func_80106AD0_swing_n_swipe(void) {
                 obj->trans.z = 1500.0f;
                 obj->rot.y = 180.0f;
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
-                func_800E5690_minigame(obj, 1);
+                MgPlayerMotionSet(obj, 1);
                 D_8010BD4E_swing_n_swipe++;
                 break;
             case 1:
@@ -494,7 +494,7 @@ void func_80106AD0_swing_n_swipe(void) {
             case 3:
                 D_8010C168_swing_n_swipe = 0;
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
-                func_800E5690_minigame(obj, 0);
+                MgPlayerMotionSet(obj, 0);
                 D_8010BD4E_swing_n_swipe++;
                 break;
             case 4:
@@ -507,7 +507,7 @@ void func_80106AD0_swing_n_swipe(void) {
             case 8:
                 HuAudFXPlay(0x4F8);
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[5], 0);
-                func_800E5690_minigame(obj, 5);
+                MgPlayerMotionSet(obj, 5);
                 D_8010BD4E_swing_n_swipe++;
                 break;
             case 6:
@@ -525,7 +525,7 @@ void func_80106AD0_swing_n_swipe(void) {
                 break;
             case 11:
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
-                func_800E5690_minigame(obj, 0);
+                MgPlayerMotionSet(obj, 0);
                 D_8010BD50_swing_n_swipe = 0;
                 D_8010BD4E_swing_n_swipe = 0;
                 D_8010C146_swing_n_swipe = 0;
@@ -540,7 +540,7 @@ void func_80106AD0_swing_n_swipe(void) {
                 D_8010BD52_swing_n_swipe = 1;
                 D_8010BD58_swing_n_swipe = -1.47f;
                 HmfModelData[obj->model[0]].unk06 = 0xFF;
-                func_800E5690_minigame(obj, 1);
+                MgPlayerMotionSet(obj, 1);
                 D_8010BD4E_swing_n_swipe++;
                 break;
             case 1:
@@ -548,7 +548,7 @@ void func_80106AD0_swing_n_swipe(void) {
                     D_8010C168_swing_n_swipe = 1;
                     if (func_8010B920_swing_n_swipe() == 1) {
                         D_8010BD54_swing_n_swipe = 1;
-                        func_800E5690_minigame(obj, 3);
+                        MgPlayerMotionSet(obj, 3);
                         CharFXPlay(0x3A, GwPlayer[D_8010C144_swing_n_swipe].chr);
                         D_8010C168_swing_n_swipe = 0;
                         return;
@@ -567,7 +567,7 @@ void func_80106AD0_swing_n_swipe(void) {
                         D_8010C168_swing_n_swipe = 1;
                         D_8010BD54_swing_n_swipe = 0;
                         CharFXPlay(0x31, GwPlayer[D_8010C144_swing_n_swipe].chr);
-                        func_800E5690_minigame(obj, 1);
+                        MgPlayerMotionSet(obj, 1);
                     }
                 }
                 D_8010C090_swing_n_swipe = obj->trans.x;
@@ -604,7 +604,7 @@ void func_80106AD0_swing_n_swipe(void) {
                 break;
             case 3:
                 D_8010C168_swing_n_swipe = 0;
-                func_800E5690_minigame(obj, 0);
+                MgPlayerMotionSet(obj, 0);
                 D_8010BD4E_swing_n_swipe++;
                 break;
         }
@@ -657,7 +657,7 @@ void func_801072D0_swing_n_swipe(void) {
                     D_8010BD68_swing_n_swipe[i].x = D_8010BD68_swing_n_swipe[i].y = 0.0f;
                 }
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[5], 0);
-                func_800E5690_minigame(obj, 5);
+                MgPlayerMotionSet(obj, 5);
             }
         }
         if (D_8010BD5C_swing_n_swipe == 0) {
@@ -683,7 +683,7 @@ void func_801072D0_swing_n_swipe(void) {
                     D_8010BD68_swing_n_swipe[i].x = D_8010BD68_swing_n_swipe[i].y = 0.0f;
                 }
                 Hu3DMotionOverlaySet(obj->model[0], obj->motion[5], 0);
-                func_800E5690_minigame(obj, 5);
+                MgPlayerMotionSet(obj, 5);
             }
         }
         if (D_8010C162_swing_n_swipe <= D_8010BD60_swing_n_swipe++ && D_8010BD5C_swing_n_swipe == 0) {
@@ -762,12 +762,12 @@ void func_801072D0_swing_n_swipe(void) {
                 CharFXPlay(0x1F, GwPlayer[D_8010C144_swing_n_swipe].chr);
             }
             Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
-            func_800E5690_minigame(obj, 1);
+            MgPlayerMotionSet(obj, 1);
             obj->rot.y = -atan2df(-dx, -dy);
         }
     } else if (D_8010BD5C_swing_n_swipe == 0) {
         Hu3DMotionOverlaySet(obj->model[0], obj->motion[4], 0);
-        func_800E5690_minigame(obj, 0);
+        MgPlayerMotionSet(obj, 0);
     }
 }
 

@@ -294,8 +294,8 @@ void func_80105DBC_puddle_paddle(omObjData *obj) {
     PuddleTeam64 *team;
     s16 i;
 
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     func_8010B8B4_puddle_paddle(NULL, 0, 0, 4);
     func_8010BA04_puddle_paddle(0, 0, 0, (s32)func_801075B8_puddle_paddle, 0);
     obj->work[1] = 1;
@@ -598,7 +598,7 @@ void func_80106CE4_puddle_paddle(omObjData *obj) {
     pl->chr = GwPlayer[obj->work[0]].chr;
     model = D_800A178C_main[pl->chr][0];
     motion = D_800A178C_main[pl->chr][1];
-    func_800E1BA8_minigame(obj, model, motion, (u16)obj->work[0], attr, attr);
+    MgPlayerCreate(obj, model, motion, (u16)obj->work[0], attr, attr);
     obj->model[9] = id = ModelRead3(files.file[pl->chr] | 0x320000, attr);
     D_8011122C_puddle_paddle = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][0]);
     func_80106B6C_puddle_paddle(id, obj->model[0], D_8011122C_puddle_paddle);
@@ -606,16 +606,16 @@ void func_80106CE4_puddle_paddle(omObjData *obj) {
     D_8011122C_puddle_paddle = Hu3DObjIndexGet(HmfModelData[obj->model[0]].hmf, names.name[pl->chr][1]);
     func_80106B6C_puddle_paddle(id, obj->model[0], D_8011122C_puddle_paddle);
     obj->trans.z = 200.0f;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(pl->chr, 0x98), 0, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(pl->chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(pl->chr, 0x9E), 1, 0);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(pl->chr, 0x37), 1, 999);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(pl->chr, 0x92), 0, 0);
-    func_800E5A00_minigame(obj, 0x28, HuCharDataIdGet(pl->chr, 0x93), 0, 0);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(pl->chr, 0x94), 0, 0);
-    func_800E5A00_minigame(obj, 0x29, HuCharDataIdGet(pl->chr, 0x95), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(pl->chr, 0x98), 0, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(pl->chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(pl->chr, 0x9E), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(pl->chr, 0x37), 1, 999);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(pl->chr, 0x92), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x28, HuCharDataIdGet(pl->chr, 0x93), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(pl->chr, 0x94), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x29, HuCharDataIdGet(pl->chr, 0x95), 0, 0);
     func_80109804_puddle_paddle((UnkPuddlePaddle *)pl, 0, 1);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionSet(obj, 0);
     pl->unk0E = -1;
     pl->unk48 = ang[pl->blink];
     angle = pl->unk48 + ((PuddleTeam64 *)D_80111650_puddle_paddle)[pl->team].angle;
@@ -641,7 +641,7 @@ void func_80106CE4_puddle_paddle(omObjData *obj) {
 
 void func_801073AC_puddle_paddle(omObjData *obj) {
     func_8010BC14_puddle_paddle((s8)obj->work[1]);
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
     func_80110714_puddle_paddle((s32)obj);
 }
 
@@ -1373,7 +1373,7 @@ void func_80109718_puddle_paddle(PuddleObjRef *ref, PuddleWorkRef *arg1) {
             work->unk_08 = 1;
         }
         if (work->unk_08 != 0) {
-            func_800E5690_minigame(obj, work->unk_0A);
+            MgPlayerMotionSet(obj, work->unk_0A);
             work->unk_08 = 0;
             if (work->unk_58 == -1) {
                 work->unk_58 = 1;

@@ -1,5 +1,7 @@
 #include "common.h"
 
+// Shared minigame code: on-screen gauges made of a row of sprites.
+
 typedef struct MinigameEntry18 {
     /* 0x00 */ u16 *sprA;
     /* 0x04 */ u16 *sprB;
@@ -9,7 +11,7 @@ typedef struct MinigameEntry18 {
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
 } MinigameEntry18;
-void func_800EA2A8_minigame(s16 index);
+void MgGaugeDraw(s16 index);
 void espTPLvlSet(u16, s16);
 extern MinigameEntry18 *D_800EBDF4_minigame;
 extern u16 D_800EBDFC_minigame;
@@ -17,13 +19,14 @@ extern u16 D_800EBDFC_minigame;
 extern s16 D_800EBDF0_minigame;
 extern s16 D_800EBDF8_minigame;
 extern s16 D_800EBDFA_minigame;
-void func_800E9F40_minigame(s16, s16, s16, s16);
-void func_800EA0FC_minigame(s16 index, f32 min, f32 max);
-void func_800EA178_minigame(s16 index, f32 value);
-void func_800EA1E4_minigame(s16 index, s32 attr);
-void func_800EA444_minigame(s16 index);
+void MgGaugePosSet(s16, s16, s16, s16);
+void MgGaugeRangeSet(s16 index, f32 min, f32 max);
+void MgGaugeValueSet(s16 index, f32 value);
+void MgGaugePrioSet(s16 index, s32 attr);
+void MgGaugeHide(s16 index);
 
-void func_800E9C20_minigame(s16 count, u16 size) {
+// Creates 'count' gauges of 'size' cells.
+void MgGaugeInit(s16 count, u16 size) {
     s32 i;
     s32 j;
 
@@ -40,11 +43,11 @@ void func_800E9C20_minigame(s16 count, u16 size) {
             D_800EBDF4_minigame[i].sprA[j] = InitEspriteSlot(D_800EBDF8_minigame, 0, 0);
             D_800EBDF4_minigame[i].sprB[j] = InitEspriteSlot(D_800EBDFA_minigame, 0, 0);
         }
-        func_800E9F40_minigame(i, 0x18, 0x10, 0);
-        func_800EA0FC_minigame(i, 0.0f, 100.0f);
-        func_800EA178_minigame(i, 0.0f);
-        func_800EA1E4_minigame(i, 0x8000);
-        func_800EA444_minigame(i);
+        MgGaugePosSet(i, 0x18, 0x10, 0);
+        MgGaugeRangeSet(i, 0.0f, 100.0f);
+        MgGaugeValueSet(i, 0.0f);
+        MgGaugePrioSet(i, 0x8000);
+        MgGaugeHide(i);
     }
 }
 
@@ -52,7 +55,8 @@ extern s16 D_800EBDF0_minigame;
 extern s16 D_800EBDF8_minigame;
 extern s16 D_800EBDFA_minigame;
 
-void func_800E9E28_minigame(void) {
+// Frees all gauges.
+void MgGaugeKill(void) {
     s32 i;
     s32 j;
 
@@ -68,7 +72,8 @@ void func_800E9E28_minigame(void) {
     HuSprKill(D_800EBDFA_minigame);
 }
 
-void func_800E9F40_minigame(s16 index, s16 x, s16 y, s16 reverse) {
+// Places a gauge, optionally filling the other way.
+void MgGaugePosSet(s16 index, s16 x, s16 y, s16 reverse) {
     MinigameEntry18 *entry = &D_800EBDF4_minigame[index];
     s32 i;
     s32 next;
@@ -89,28 +94,32 @@ void func_800E9F40_minigame(s16 index, s16 x, s16 y, s16 reverse) {
     }
 }
 
-void func_800EA0FC_minigame(s16 index, f32 min, f32 max) {
+// Sets the value range.
+void MgGaugeRangeSet(s16 index, f32 min, f32 max) {
     D_800EBDF4_minigame[index].min = min;
     D_800EBDF4_minigame[index].max = max;
 }
 
-void func_800EA128_minigame(s16 index, f32 value) {
+// Sets the fill rate directly.
+void MgGaugeRateSet(s16 index, f32 value) {
     D_800EBDF4_minigame[index].value = value;
     if (!(D_800EBDF4_minigame[index].unk14 & 1)) {
-        func_800EA2A8_minigame(index);
+        MgGaugeDraw(index);
     }
 }
 
-void func_800EA178_minigame(s16 index, f32 value) {
+// Sets the value within the range.
+void MgGaugeValueSet(s16 index, f32 value) {
     f32 range = D_800EBDF4_minigame[index].max - D_800EBDF4_minigame[index].min;
 
     D_800EBDF4_minigame[index].value = (value - D_800EBDF4_minigame[index].min) / range;
     if (!(D_800EBDF4_minigame[index].unk14 & 1)) {
-        func_800EA2A8_minigame(index);
+        MgGaugeDraw(index);
     }
 }
 
-void func_800EA1E4_minigame(s16 index, s32 attr) {
+// Sets the sprite priority of both layers (best guess).
+void MgGaugePrioSet(s16 index, s32 attr) {
     s32 i;
 
     for (i = 0; i < D_800EBDFC_minigame; i++) {
@@ -119,7 +128,8 @@ void func_800EA1E4_minigame(s16 index, s32 attr) {
     }
 }
 
-void func_800EA2A8_minigame(s16 index) {
+// Shows the cells for the current rate.
+void MgGaugeDraw(s16 index) {
     MinigameEntry18 *entry = &D_800EBDF4_minigame[index];
     s32 full;
     f32 step;
@@ -146,7 +156,8 @@ void func_800EA2A8_minigame(s16 index) {
     }
 }
 
-void func_800EA444_minigame(s16 index) {
+// Hides a gauge.
+void MgGaugeHide(s16 index) {
     s32 i;
 
     D_800EBDF4_minigame[index].unk14 |= 1;
@@ -156,7 +167,8 @@ void func_800EA444_minigame(s16 index) {
     }
 }
 
-void func_800EA518_minigame(void) {
+// Per-frame update, flashing a full gauge.
+void MgGaugeUpdate(void) {
     s32 i;
     s32 j;
 
@@ -181,7 +193,7 @@ void func_800EA518_minigame(void) {
                 entry->unk16 = (entry->unk16 + 1) & 3;
             } else if (entry->unk14 & 2) {
                 entry->unk14 &= ~2;
-                func_800EA2A8_minigame(i);
+                MgGaugeDraw(i);
             }
         }
     }

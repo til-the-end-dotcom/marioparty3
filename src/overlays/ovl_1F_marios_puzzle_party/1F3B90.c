@@ -54,7 +54,7 @@ extern s32 D_80116160_marios_puzzle_party;
 extern s32 D_80116228_marios_puzzle_party[4];
 extern MpNextPiece D_80116238_marios_puzzle_party[4];
 extern MpNextPiece D_80116308_marios_puzzle_party[4];
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 s32 func_80107000_marios_puzzle_party(s32, s32);
 s32 func_80107070_marios_puzzle_party(s32, s32);
 s32 func_80107108_marios_puzzle_party(s32, s32);
@@ -132,7 +132,7 @@ extern PuzzleCursorInit D_80110168_marios_puzzle_party[];
 s32 omCameraViewAdd();
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_80105C98_marios_puzzle_party(void);
 void func_8010AD20_marios_puzzle_party(void);
 void func_8010D490_marios_puzzle_party(void);
@@ -186,7 +186,7 @@ void func_801059A0_marios_puzzle_party(void) {
     func_8010604C_marios_puzzle_party();
     omAddPrcObj(func_80105C98_marios_puzzle_party, 0x4001, 0x800, 0);
     omPrcSetStatBit(omAddPrcObj(func_8010D9AC_marios_puzzle_party, 0x4001, 0x800, 0), 0xA0);
-    func_800E5EA0_minigame(D_80110140_marios_puzzle_party);
+    MgFlowInit(D_80110140_marios_puzzle_party);
     D_800EB930_minigame = 56;
     WipeCreateIn(0xFF, 16);
 }
@@ -1787,7 +1787,7 @@ void func_8010AD20_marios_puzzle_party(void) {
     HuSprAnmModeSet(args.group, 0, 1);
     HuPrcVSleep();
     HuSprAnmModeSet(args.group, 0, 0);
-    while (func_800E6E8C_minigame() != 2) {
+    while (MgFlowStateGet() != 2) {
         HuPrcVSleep();
     }
     process = omAddPrcObj(func_80109D24_marios_puzzle_party, 0x4001, 0x800, 0);
@@ -2597,7 +2597,7 @@ void func_8010DB98_marios_puzzle_party(void) {
     }
     while (TRUE) {
         for (i = 0; i < 4; i++) {
-            if (work.done[i] == 0 && func_800E6E8C_minigame() != 0) {
+            if (work.done[i] == 0 && MgFlowStateGet() != 0) {
                 work.angle[i] += 8.0f;
                 work.ofs[i] = sindf(i * 45.0f + work.angle[i]) * 3.0f;
                 if (work.angle[i] > 360.0f) {
@@ -2810,7 +2810,7 @@ void func_8010EAA0_marios_puzzle_party(void) {
         }
     }
     func_8010E868_marios_puzzle_party(group, D_80116160_marios_puzzle_party * 2);
-    while (func_800E6E8C_minigame() != 2) {
+    while (MgFlowStateGet() != 2) {
         HuPrcVSleep();
     }
     while (D_80116160_marios_puzzle_party != 0 && D_80116168_marios_puzzle_party[0] == 0) {
@@ -2867,10 +2867,10 @@ void func_8010EEB0_marios_puzzle_party(void) {
 extern s16 D_800EB932_minigame;
 extern u16 D_800D530C_main;
 extern s16 D_80110164_marios_puzzle_party;
-void func_800E6E4C_minigame(s32);
-u16 func_800E6E9C_minigame(void);
-void func_800E6F1C_minigame(void);
-u8 func_800E6F40_minigame(void);
+void MgFlowOpenDelaySet(s32);
+u16 MgFlowTimeGet(void);
+void MgFlowStateNext(void);
+u8 MgFlowUpdate(void);
 u16 GWMgRecordGet(s16);
 
 void func_8010EF30_marios_puzzle_party(void) {
@@ -2887,7 +2887,7 @@ void func_8010EF30_marios_puzzle_party(void) {
 
     D_801160E4_marios_puzzle_party = -1;
     result = D_80110140_marios_puzzle_party;
-    func_800E6E4C_minigame(0);
+    MgFlowOpenDelaySet(0);
     D_800EB932_minigame = 60;
     for (count = 0; count < 4; count++) {
         D_801161C8_marios_puzzle_party[count] = 240;
@@ -2916,9 +2916,9 @@ void func_8010EF30_marios_puzzle_party(void) {
     }
     running = TRUE;
     while (running) {
-        switch (func_800E6F40_minigame()) {
+        switch (MgFlowUpdate()) {
             case 0:
-                func_800E6F1C_minigame();
+                MgFlowStateNext();
                 break;
             case 1:
                 break;
@@ -2938,7 +2938,7 @@ void func_8010EF30_marios_puzzle_party(void) {
                     if (!tie) {
                         D_801160E4_marios_puzzle_party = winner;
                         func_8010EEB0_marios_puzzle_party();
-                        func_800E6F1C_minigame();
+                        MgFlowStateNext();
                     } else {
                         for (i = 0, count = 0; i < 4; i++) {
                             count += D_80116128_marios_puzzle_party[i] == best;
@@ -2949,7 +2949,7 @@ void func_8010EF30_marios_puzzle_party(void) {
                                 if (pick == count) {
                                     D_801160E4_marios_puzzle_party = i;
                                     func_8010EEB0_marios_puzzle_party();
-                                    func_800E6F1C_minigame();
+                                    MgFlowStateNext();
                                     break;
                                 }
                                 count++;
@@ -2967,7 +2967,7 @@ void func_8010EF30_marios_puzzle_party(void) {
                     if (count == 1) {
                         D_801160E4_marios_puzzle_party = winner;
                         func_8010EEB0_marios_puzzle_party();
-                        func_800E6F1C_minigame();
+                        MgFlowStateNext();
                     }
                 }
                 for (i = 0; i < D_80116100_marios_puzzle_party; i++) {
@@ -2977,16 +2977,16 @@ void func_8010EF30_marios_puzzle_party(void) {
                 }
                 if (i >= D_80116100_marios_puzzle_party) {
                     func_8010EEB0_marios_puzzle_party();
-                    func_800E6F1C_minigame();
+                    MgFlowStateNext();
                 }
                 if (D_80116158_marios_puzzle_party == 2 && D_80116160_marios_puzzle_party == 0) {
                     D_801160E4_marios_puzzle_party = 0;
                     func_8010EEB0_marios_puzzle_party();
-                    func_800E6F1C_minigame();
+                    MgFlowStateNext();
                 }
                 break;
             case 3:
-                if (func_800E6E9C_minigame() == 1) {
+                if (MgFlowTimeGet() == 1) {
                     if (D_80116158_marios_puzzle_party == 2) {
                         if (D_80116128_marios_puzzle_party[0] > D_8011615C_marios_puzzle_party) {
                             D_80116128_marios_puzzle_party[0] = D_8011615C_marios_puzzle_party;

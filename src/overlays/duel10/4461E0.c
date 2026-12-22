@@ -25,7 +25,7 @@ extern const DuelSfx12 D_80114C14_duel10;
 extern s32 D_80114A84_duel10;
 extern s32 D_80114A8C_duel10;
 void func_800E0310_name_81(u8 *, s32);
-void func_800E1854_minigame(s32);
+void MgPlayerIndexGet(s32);
 s32 func_800F37B8_name_81(s32);
 extern s32 D_80114A30_duel10;
 void func_80111E6C_duel10(void);
@@ -280,7 +280,7 @@ void func_80100CEC_name_81(u8);
 
 extern s16 D_800D51F8_main;
 extern s32 D_80114CB0_duel10;
-void func_800E1854_minigame(s32);
+void MgPlayerIndexGet(s32);
 extern s32 D_80114CB4_duel10;
 extern s32 D_80114CB8_duel10;
 extern s32 D_80114CBC_duel10;
@@ -374,7 +374,7 @@ void func_8010F070_duel10(void);
 void func_8010EF98_duel10(void);
 
 s16 MBDMasuLinkMasuIdGet(u16, u16);
-void func_800E14B0_minigame(s8, s32);
+void MgPlayerMotionLoopSet(s8, s32);
 void func_800EA788_name_81(s16, s8);
 void func_800EAFC4_name_81(s32);
 s32 func_800FD498_name_81(void);
@@ -406,10 +406,10 @@ void duel10_BranchHelpCreate(void) {
 void func_80105B10_duel10(void) {
     mbCameraBtnF = 0;
     D_800D51F8_main = 0;
-    func_800E1854_minigame(D_80114CB0_duel10);
-    func_800E1854_minigame(D_80114CB4_duel10);
-    func_800E1854_minigame(D_80114CB8_duel10);
-    func_800E1854_minigame(D_80114CBC_duel10);
+    MgPlayerIndexGet(D_80114CB0_duel10);
+    MgPlayerIndexGet(D_80114CB4_duel10);
+    MgPlayerIndexGet(D_80114CB8_duel10);
+    MgPlayerIndexGet(D_80114CBC_duel10);
 }
 
 void func_80105B64_duel10(void) {
@@ -3218,7 +3218,7 @@ void func_8010E8F4_duel10(void) {
                 func_800E14D8_name_81(system->current_player_index, -coins);
                 func_800F7378_name_81(system->current_player_index, -coins);
                 HuPrcSleep(30);
-                func_800E14B0_minigame(system->current_player_index ^ 1, coins);
+                MgPlayerMotionLoopSet(system->current_player_index ^ 1, coins);
                 func_800F7378_name_81((s8)(system->current_player_index ^ 1), coins);
                 HuPrcSleep(30);
             }
@@ -4473,7 +4473,7 @@ void func_80111FDC_duel10(void) {
     }
     HuPrcSleep(30);
     D_80114A84_duel10 = order[i];
-    func_800E1854_minigame(handle);
+    MgPlayerIndexGet(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
     }

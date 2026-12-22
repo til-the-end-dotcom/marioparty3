@@ -1,5 +1,7 @@
 #include "common.h"
 #include "overlays/minigame.h"
+
+// Shared minigame code: the minigame flow (opening, playing, ending states), timer and record.
 extern u16 D_800EB910_minigame;
 extern u16 D_800EB912_minigame;
 extern u16 D_800EB914_minigame;
@@ -13,10 +15,10 @@ extern s16 D_800EB932_minigame;
 extern s16 D_800EB934_minigame;
 extern s32 D_800EB93C_minigame;
 extern s32 D_800EB940_minigame;
-void func_800E6670_minigame(s16, s16);
-void func_800E6968_minigame(s16, s16);
-void func_800EA178_minigame(s32, s32);
-void func_800EA518_minigame(void);
+void MgTimerDigitsSet(s16, s16);
+void MgTimerDigitsPulse(s16, s16);
+void MgGaugeValueSet(s32, s32);
+void MgGaugeUpdate(void);
 
 extern s32 D_800EB924_minigame;
 extern s16 D_800EB91A_minigame;
@@ -29,26 +31,27 @@ extern s16 D_800EBDE4_minigame;
 extern u8 D_800CE20A_main;
 extern s32 omovl;
 extern s32 D_800EB92C_minigame;
-void func_800E6268_minigame(void);
-void func_800E62A8_minigame(void);
-s16 func_800E6300_minigame(s32, s32);
-s16 func_800E64B8_minigame(s32, s32);
-void func_800E9C20_minigame(s32, s32);
-void func_800EA0FC_minigame(s32, s32, f32);
-void func_800E9F40_minigame(s32, s32, s32, s32);
-void func_800EA2A8_minigame(s32);
+void MgTimerAnimLoad(void);
+void MgRecordAnimLoad(void);
+s16 MgTimerSprCreate(s32, s32);
+s16 MgRecordSprCreate(s32, s32);
+void MgGaugeInit(s32, s32);
+void MgGaugeRangeSet(s32, s32, f32);
+void MgGaugePosSet(s32, s32, s32, s32);
+void MgGaugeDraw(s32);
 
 extern u16 D_800EB926_minigame;
 
 
-void func_800E5EA0_minigame(D_80111B50_vine_with_me_Struct *arg0) {
+// Sets up the minigame flow, timer sprites and record.
+void MgFlowInit(D_80111B50_vine_with_me_Struct *arg0) {
     arg0->unk00 = 0;
     D_800EBDE0_minigame = arg0;
     if ((u8)arg0->unk03 == 1) {
-        func_800E62A8_minigame();
-        func_800E6268_minigame();
-        func_800E64B8_minigame(D_800EB91C_minigame, D_800EB920_minigame);
-        func_800E6300_minigame(D_800EB91C_minigame, D_800EB920_minigame + 12);
+        MgRecordAnimLoad();
+        MgTimerAnimLoad();
+        MgRecordSprCreate(D_800EB91C_minigame, D_800EB920_minigame);
+        MgTimerSprCreate(D_800EB91C_minigame, D_800EB920_minigame + 12);
         switch ((u32)omovl) {
             case 0x10:
                 D_800EB92C_minigame = 1;
@@ -63,42 +66,42 @@ void func_800E5EA0_minigame(D_80111B50_vine_with_me_Struct *arg0) {
                 D_800EB92A_minigame = GWMgRecordGet(D_800EB92E_minigame);
                 break;
         }
-        func_800E6670_minigame(1, D_800EB92A_minigame);
-        func_800E6670_minigame(0, 0);
+        MgTimerDigitsSet(1, D_800EB92A_minigame);
+        MgTimerDigitsSet(0, 0);
     }
     switch ((u8)D_800EBDE0_minigame->unk05 & 0xF0) {
         case 0x80:
-            func_800E9C20_minigame(4, (u8)D_800EBDE0_minigame->unk05 & 0xF);
-            func_800EA0FC_minigame(0, 0, 100.0f);
-            func_800E9F40_minigame(0, 0x18, 0x10, 0);
-            func_800EA2A8_minigame(0);
-            func_800EA0FC_minigame(1, 0, 100.0f);
-            func_800E9F40_minigame(1, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x10, 0);
-            func_800EA2A8_minigame(1);
-            func_800EA0FC_minigame(2, 0, 100.0f);
-            func_800E9F40_minigame(2, 0x18, 0xC8, 0);
-            func_800EA2A8_minigame(2);
-            func_800EA0FC_minigame(3, 0, 100.0f);
-            func_800E9F40_minigame(3, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0xC8, 0);
-            func_800EA2A8_minigame(3);
+            MgGaugeInit(4, (u8)D_800EBDE0_minigame->unk05 & 0xF);
+            MgGaugeRangeSet(0, 0, 100.0f);
+            MgGaugePosSet(0, 0x18, 0x10, 0);
+            MgGaugeDraw(0);
+            MgGaugeRangeSet(1, 0, 100.0f);
+            MgGaugePosSet(1, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x10, 0);
+            MgGaugeDraw(1);
+            MgGaugeRangeSet(2, 0, 100.0f);
+            MgGaugePosSet(2, 0x18, 0xC8, 0);
+            MgGaugeDraw(2);
+            MgGaugeRangeSet(3, 0, 100.0f);
+            MgGaugePosSet(3, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0xC8, 0);
+            MgGaugeDraw(3);
             break;
         case 0x40:
-            func_800E9C20_minigame(2, (u8)D_800EBDE0_minigame->unk05 & 0xF);
-            func_800EA0FC_minigame(0, 0, 100.0f);
-            func_800E9F40_minigame(0, 0x18, 0x10, 0);
-            func_800EA2A8_minigame(0);
-            func_800EA0FC_minigame(1, 0, 100.0f);
-            func_800E9F40_minigame(1, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x10, 0);
-            func_800EA2A8_minigame(1);
+            MgGaugeInit(2, (u8)D_800EBDE0_minigame->unk05 & 0xF);
+            MgGaugeRangeSet(0, 0, 100.0f);
+            MgGaugePosSet(0, 0x18, 0x10, 0);
+            MgGaugeDraw(0);
+            MgGaugeRangeSet(1, 0, 100.0f);
+            MgGaugePosSet(1, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x10, 0);
+            MgGaugeDraw(1);
             break;
         case 0x20:
-            func_800E9C20_minigame(2, (u8)D_800EBDE0_minigame->unk05 & 0xF);
-            func_800EA0FC_minigame(0, 0, 100.0f);
-            func_800E9F40_minigame(0, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x10, 0);
-            func_800EA2A8_minigame(0);
-            func_800EA0FC_minigame(1, 0, 100.0f);
-            func_800E9F40_minigame(1, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x82, 0);
-            func_800EA2A8_minigame(1);
+            MgGaugeInit(2, (u8)D_800EBDE0_minigame->unk05 & 0xF);
+            MgGaugeRangeSet(0, 0, 100.0f);
+            MgGaugePosSet(0, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x10, 0);
+            MgGaugeDraw(0);
+            MgGaugeRangeSet(1, 0, 100.0f);
+            MgGaugePosSet(1, 0x128 - ((u8)D_800EBDE0_minigame->unk05 & 0xF) * 10, 0x82, 0);
+            MgGaugeDraw(1);
             break;
     }
     D_800EB910_minigame = 0;
@@ -110,16 +113,19 @@ void func_800E5EA0_minigame(D_80111B50_vine_with_me_Struct *arg0) {
     D_800EB934_minigame = 0;
 }
 
-void func_800E6248_minigame(s32 arg0, s32 arg1) {
+// Sets where the timer is drawn.
+void MgTimerPosSet(s32 arg0, s32 arg1) {
     D_800EB91C_minigame = arg0;
     D_800EB920_minigame = arg1;
 }
 
+// Setter for a flow value (best guess).
 void func_800E625C_minigame(s32 arg0) {
     D_800EB924_minigame = arg0;
 }
 
-void func_800E6268_minigame(void) {
+// Loads the first timer digit graphics.
+void MgTimerAnimLoad(void) {
     void *temp_v0;
 
     temp_v0 = DataRead(0x31);
@@ -130,7 +136,8 @@ void func_800E6268_minigame(void) {
 extern s16 D_800EBDE6_minigame;
 void espFilePaletteScale(s16 id, f32 r, f32 g, f32 b);
 
-void func_800E62A8_minigame(void) {
+// Loads the second digit graphics, recoloured.
+void MgRecordAnimLoad(void) {
     void *data;
 
     data = DataRead(0x31);
@@ -139,7 +146,8 @@ void func_800E62A8_minigame(void) {
     espFilePaletteScale(D_800EBDE6_minigame, 0.0f, 1.0f, 0.0f);
 }
 
-s16 func_800E6300_minigame(s32 x, s32 y) {
+// Creates the timer sprite group.
+s16 MgTimerSprCreate(s32 x, s32 y) {
     s16 grp;
     s16 pos;
     s16 i;
@@ -168,7 +176,8 @@ s16 func_800E6300_minigame(s32 x, s32 y) {
     return grp;
 }
 
-s16 func_800E64B8_minigame(s32 x, s32 y) {
+// Creates the record sprite group.
+s16 MgRecordSprCreate(s32 x, s32 y) {
     s16 grp;
     s16 pos;
     s16 i;
@@ -197,7 +206,8 @@ s16 func_800E64B8_minigame(s32 x, s32 y) {
     return grp;
 }
 
-void func_800E6670_minigame(s16 index, s16 time) {
+// Writes a time in frames into a sprite group.
+void MgTimerDigitsSet(s16 index, s16 time) {
     s16 grp = D_800EBDE8_minigame[index];
     s16 digit;
     s16 rem;
@@ -236,7 +246,8 @@ void func_800E6670_minigame(s16 index, s16 time) {
 
 extern f32 D_800EB938_minigame;
 
-void func_800E6968_minigame(s16 index, s16 time) {
+// Same with a growing pulse, for a new record.
+void MgTimerDigitsPulse(s16 index, s16 time) {
     s16 grp = D_800EBDE8_minigame[index];
     s16 digit;
     s16 rem;
@@ -285,27 +296,33 @@ void func_800E6968_minigame(s16 index, s16 time) {
     HuSprAnmModeSet(grp, 6, 1);
 }
 
-void func_800E6E4C_minigame(s16 arg0) {
+// Frames to wait before the start.
+void MgFlowOpenDelaySet(s16 arg0) {
     D_800EBDE0_minigame->unk1C = arg0;
 }
 
-void func_800E6E5C_minigame(s16 arg0) {
+// Sets the time left, in frames.
+void MgFlowTimerSet(s16 arg0) {
     D_800EBDE0_minigame->unk1E = arg0;
 }
 
-void func_800E6E6C_minigame(s16 arg0) {
+// Sets the frames to wait before the minigame closes.
+void MgFlowCloseDelaySet(s16 arg0) {
     D_800EBDE0_minigame->unk24 = arg0;
 }
 
-void func_800E6E7C_minigame(s8 arg0) {
+// Sets the type that chooses the start and finish messages.
+void MgFlowTypeSet(s8 arg0) {
     D_800EBDE0_minigame->unk01 = arg0;
 }
 
-u8 func_800E6E8C_minigame(void) {
+// Current flow state.
+u8 MgFlowStateGet(void) {
     return D_800EBDE0_minigame->unk00;
 }
 
-u16 func_800E6E9C_minigame(void) {
+// Frames spent in the current state.
+u16 MgFlowTimeGet(void) {
     u16 value;
 
     switch (D_800EBDE0_minigame->unk00) {
@@ -329,31 +346,35 @@ u16 func_800E6E9C_minigame(void) {
     return value;
 }
 
-void func_800E6F0C_minigame(s8 arg0) {
+// Sets the flow state.
+void MgFlowStateSet(s8 arg0) {
     D_800EBDE0_minigame->unk00 = arg0;
 }
 
-void func_800E6F1C_minigame(void) {
+// Advances to the next state.
+void MgFlowStateNext(void) {
     D_800EBDE0_minigame->unk00 += 1;
 }
 
-void func_800E6F34_minigame(s32 arg0) {
+// Sets the frames to wait after the finish.
+void MgFlowFinishDelaySet(s32 arg0) {
     D_800EB91A_minigame = arg0;
 }
 
-u8 func_800E6F40_minigame(void) {
+// Per-frame flow: start message, playing, finish and exit.
+u8 MgFlowUpdate(void) {
     char *names[] = { "OPENING", "PLAYING", "DIRECTION", "ENDING" };
     s16 mes;
 
     if (D_800D530C_main == 1) {
-        func_800E6F0C_minigame(5);
+        MgFlowStateSet(5);
     }
-    func_800EA518_minigame();
+    MgGaugeUpdate();
     switch (D_800EBDE0_minigame->unk00) {
         case 0:
             if (WipeStatGet() == 0) {
                 if (D_800EBDE0_minigame->unk1C == 0) {
-                    func_800E6F0C_minigame(1);
+                    MgFlowStateSet(1);
                 } else if (D_800EBDE0_minigame->unk1C != -1) {
                     D_800EBDE0_minigame->unk1C--;
                 }
@@ -388,7 +409,7 @@ u8 func_800E6F40_minigame(void) {
                 }
                 GMesCreate(mes);
             } else if (D_800EB912_minigame == 75.0) {
-                func_800E6F0C_minigame(2);
+                MgFlowStateSet(2);
             }
             if (D_800EB932_minigame == D_800EB912_minigame && D_800EB930_minigame != -1) {
                 HuAudSeqPlay(D_800EB930_minigame);
@@ -403,9 +424,9 @@ u8 func_800E6F40_minigame(void) {
                 case 0:
                     break;
                 case 1:
-                    func_800E6670_minigame(0, D_800EB914_minigame * 2);
+                    MgTimerDigitsSet(0, D_800EB914_minigame * 2);
                     if (D_800EBDE0_minigame->unk20 == D_800EB914_minigame) {
-                        func_800E6F0C_minigame(3);
+                        MgFlowStateSet(3);
                     }
                     break;
                 case 2:
@@ -426,14 +447,14 @@ u8 func_800E6F40_minigame(void) {
                         break;
                     case 0:
                         if (D_800EBDE0_minigame->unk1E >= D_800EBDE0_minigame->unk20) {
-                            func_800E6F0C_minigame(3);
+                            MgFlowStateSet(3);
                         } else {
                             D_800EBDE0_minigame->unk1E++;
                         }
                         break;
                     case 1:
                         if (D_800EBDE0_minigame->unk1E == 0) {
-                            func_800E6F0C_minigame(3);
+                            MgFlowStateSet(3);
                             GMesTimerValueSet(0);
                         } else {
                             D_800EBDE0_minigame->unk1E--;
@@ -483,7 +504,7 @@ u8 func_800E6F40_minigame(void) {
                 HuAudSeqFadeOut(120);
             }
             if (D_800EBDE0_minigame->unk22 == 0) {
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
             } else if (D_800EBDE0_minigame->unk22 != -1) {
                 D_800EBDE0_minigame->unk22--;
             }
@@ -554,12 +575,12 @@ u8 func_800E6F40_minigame(void) {
                 D_800EB934_minigame = 1;
             }
             if (D_800EBDE0_minigame->unk24 == 0) {
-                func_800E6F0C_minigame(5);
+                MgFlowStateSet(5);
             } else if (D_800EBDE0_minigame->unk24 != -1) {
                 D_800EBDE0_minigame->unk24--;
             }
             if (D_800EB940_minigame != 0) {
-                func_800E6968_minigame(1, D_800EB914_minigame * 2);
+                MgTimerDigitsPulse(1, D_800EB914_minigame * 2);
             }
             D_800EB918_minigame++;
             break;
@@ -568,12 +589,12 @@ u8 func_800E6F40_minigame(void) {
     }
     switch ((u8)D_800EBDE0_minigame->unk05 & 0xF0) {
         case 0x80:
-            func_800EA178_minigame(2, D_800EBDE0_minigame->unk10);
-            func_800EA178_minigame(3, D_800EBDE0_minigame->unk14);
+            MgGaugeValueSet(2, D_800EBDE0_minigame->unk10);
+            MgGaugeValueSet(3, D_800EBDE0_minigame->unk14);
         case 0x20:
         case 0x40:
-            func_800EA178_minigame(0, D_800EBDE0_minigame->unk08);
-            func_800EA178_minigame(1, D_800EBDE0_minigame->unk0C);
+            MgGaugeValueSet(0, D_800EBDE0_minigame->unk08);
+            MgGaugeValueSet(1, D_800EBDE0_minigame->unk0C);
             break;
     }
     return D_800EBDE0_minigame->unk00;

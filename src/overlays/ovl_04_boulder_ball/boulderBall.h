@@ -48,7 +48,7 @@
 #define MGSTATE_RESULT_TYPE 6 // Picks the winner message: 0 = one winner, 2 = three winners.
 #define MGSTATE_WINNERS 0x18  // Player numbers of the winners.
 
-// Stages of a minigame, as returned by func_800E6E8C_minigame.
+// Stages of a minigame, as returned by MgFlowStateGet.
 enum {
     STAGE_INTRO = 0,
     STAGE_START = 1,
@@ -149,7 +149,7 @@ typedef struct BoulderWork {
     /* 0x78 */ s32 timer;     // Counts frames. Also used for the delays between states.
     /* 0x7C */ s32 lifeLimit; // Zero: the boulder never expires.
     /* 0x80 */ char unk80[4];
-    /* 0x84 */ s32 callbacks[9]; // Set with func_800D861C_minigame.
+    /* 0x84 */ s32 callbacks[9]; // Set with MgItemParamSet.
     /* 0xA8 */ char unkA8[4];
 } BoulderWork; // size 0xAC
 
@@ -174,20 +174,20 @@ typedef struct StageWork {
 //   HuAudFXPlayPlayerChecked(sound, player)          play a sound for a player
 //   HuAudFXVolSet, HuAudFXPanSet     set a playing sound's volume, pan
 //   omPauseChk                         pause check (presumed)
-//   func_800E6E8C_minigame, func_800E6F0C_minigame   get and set the minigame stage
-//   func_800E6E9C_minigame                     frames spent in the current stage
-//   func_800E6F40_minigame                     run the stage logic and return the stage
-//   func_800E5EA0_minigame(state)              set up the shared minigame state
-//   func_800E1BA8_minigame                     set up a player object
-//   func_800E5A00_minigame, func_800E5978_minigame   load a player motion into a slot
-//   func_800E5690_minigame, func_800E5798_minigame   change a player's motion (two variants)
-//   func_800E4A90_minigame                     flags for the player's current motion
-//   func_800E4E30_minigame                     advance the player's motion
-//   func_800E561C_minigame(obj, 1)             flatten a player
-//   func_800E4C88_minigame(obj, n, x, y, z, ...)   show the effect in obj->model[n]
-//   func_800E3568_minigame(work, n, func)      player callback: 0 = before moving, 1 = after
-//   func_800D861C_minigame(work, n, func)      object callback
-//   func_800D6B70_minigame                     update a moving object
+//   MgFlowStateGet, MgFlowStateSet   get and set the minigame stage
+//   MgFlowTimeGet                     frames spent in the current stage
+//   MgFlowUpdate                     run the stage logic and return the stage
+//   MgFlowInit(state)              set up the shared minigame state
+//   MgPlayerCreate                     set up a player object
+//   MgPlayerMotionRegisterData, MgPlayerMotionRegister   load a player motion into a slot
+//   MgPlayerMotionSet, MgPlayerMotionForce   change a player's motion (two variants)
+//   MgPlayerStateGet                     flags for the player's current motion
+//   MgPlayerMotionUpdate                     advance the player's motion
+//   MgPlayerSquashStart(obj, 1)             flatten a player
+//   MgPlayerEffectPlay(obj, n, x, y, z, ...)   show the effect in obj->model[n]
+//   MgPlayerMotionParamSet(work, n, func)      player callback: 0 = before moving, 1 = after
+//   MgItemParamSet(work, n, func)      object callback
+//   MgItemMain                     update a moving object
 //   func_800E1304/1310/131C_minigame           set surface values of a stage object
 
 // Shared variables. Their meanings are read from the shared code.
@@ -257,10 +257,10 @@ extern omObjData *boulderBall_heldBoulder;
 extern omObjData *boulderBall_soloObj;
 
 // Shared functions
-s32 func_800E6E8C_minigame(); // Declared without parameters: some calls pass an unused argument.
-void func_800E6F0C_minigame(s32);
-u16 func_800E6E9C_minigame(void);
-u8 func_800E6F40_minigame(void);
+s32 MgFlowStateGet(); // Declared without parameters: some calls pass an unused argument.
+void MgFlowStateSet(s32);
+u16 MgFlowTimeGet(void);
+u8 MgFlowUpdate(void);
 void *HuMemAllocTag(s32 size, s16 tag);
 s32 omCameraViewAdd(void);
 s16 ModelRead2(s32, s32);
@@ -274,29 +274,29 @@ void HuAudFXPanSet(s16, s32);
 void HuMtxScaleF(f32 *, f32, f32, f32);
 void HuMtxTransF(f32 *, f32, f32, f32);
 f32 HuVecDot3F(Vec *, Vec *);
-void func_800D6B70_minigame(omObjData *);
-void func_800D861C_minigame(void *, s32, void *);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1370_minigame(omObjData *, s32, s32);
+void MgItemMain(omObjData *);
+void MgItemParamSet(void *, s32, void *);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgObjFlagSet(omObjData *, s32, s32);
 void func_800E1468_minigame(omObjData *);
 void func_800E147C_minigame(omObjData *);
-void func_800E1490_minigame(u16);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgStageObjSet(u16);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void func_800E1804_minigame(void);
-void func_800E18D8_minigame(void);
-void func_800E19F0_minigame(s32);
-void func_800E3568_minigame(void *, s32, void *);
-void func_800E3584_minigame(s16);
-void func_800E4C88_minigame(omObjData *, u8, f32, f32, f32, s32, s32);
-s32 func_800E4A90_minigame(omObjData *);
-void func_800E4E30_minigame(omObjData *);
-void func_800E561C_minigame(omObjData *, u8);
-s32 func_800E5690_minigame(omObjData *, u16);
-void func_800E5798_minigame(omObjData *, s32);
-void func_800E5978_minigame(omObjData *, s32, s32, s32, s32);
-void func_800E5EA0_minigame(void *);
+void MgPhysicsInit(void);
+void MgShadowTypeSet(s32);
+void MgPlayerMotionParamSet(void *, s32, void *);
+void MgModelVtxBufCopy(s16);
+void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
+s32 MgPlayerStateGet(omObjData *);
+void MgPlayerMotionUpdate(omObjData *);
+void MgPlayerSquashStart(omObjData *, u8);
+s32 MgPlayerMotionSet(omObjData *, u16);
+void MgPlayerMotionForce(omObjData *, s32);
+void MgPlayerMotionRegister(omObjData *, s32, s32, s32, s32);
+void MgFlowInit(void *);
 
 // 12DD30.c
 void boulderBall_ExitAfterFade(void);

@@ -153,7 +153,7 @@ extern omObjData *D_8010AED0_bounce_n_trounce;
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
 extern u16 D_800D5558_main[];
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 void func_80109018_bounce_n_trounce(omObjData *, s8 *, s8 *, u16 *);
 void func_80107EDC_bounce_n_trounce(omObjData *);
 
@@ -224,7 +224,7 @@ void func_801059A0_bounce_n_trounce(void) {
             n++;
         }
     }
-    func_800E5EA0_minigame(D_8010ABB0_bounce_n_trounce);
+    MgFlowInit(D_8010ABB0_bounce_n_trounce);
 }
 
 void func_80105C84_bounce_n_trounce(omObjData *obj) {
@@ -239,8 +239,8 @@ extern u16 D_8010ABE8_bounce_n_trounce;
 extern s16 D_8010AEC8_bounce_n_trounce;
 extern s16 D_8010AECA_bounce_n_trounce;
 extern omObjData *D_8010AED4_bounce_n_trounce;
-u8 func_800E6F40_minigame(void);
-void func_800E6F0C_minigame(s32);
+u8 MgFlowUpdate(void);
+void MgFlowStateSet(s32);
 void func_80108940_bounce_n_trounce(void);
 void func_80109AF0_bounce_n_trounce(omObjData *);
 void func_80109F68_bounce_n_trounce(omObjData *);
@@ -248,7 +248,7 @@ void func_8010AB90_bounce_n_trounce(void);
 
 void func_80105CBC_bounce_n_trounce(omObjData *obj) {
     if (D_8010ABE8_bounce_n_trounce == 0) {
-        switch (func_800E6F40_minigame()) {
+        switch (MgFlowUpdate()) {
             case 0:
                 if (D_8010AEC0_bounce_n_trounce == NULL) {
                     D_8010AEC8_bounce_n_trounce = 0;
@@ -261,11 +261,11 @@ void func_80105CBC_bounce_n_trounce(omObjData *obj) {
                 if (D_8010AEBC_bounce_n_trounce == 0) {
                     D_8010AECC_bounce_n_trounce = 0;
                     D_8010AED0_bounce_n_trounce->work[0] = 0;
-                    func_800E6F0C_minigame(3);
+                    MgFlowStateSet(3);
                 } else if (D_8010AEBC_bounce_n_trounce == 1) {
                     D_8010AECC_bounce_n_trounce = 0;
                     D_8010AED0_bounce_n_trounce->work[0] = 0;
-                    func_800E6F0C_minigame(3);
+                    MgFlowStateSet(3);
                 }
                 break;
             case 3:
@@ -388,7 +388,7 @@ void func_80106268_bounce_n_trounce(omObjData *obj) {
     s16 cell;
     BntHop *hop;
 
-    if (func_800E6E8C_minigame() != 2 || obj->work[0] == 0) {
+    if (MgFlowStateGet() != 2 || obj->work[0] == 0) {
         return;
     }
     if (D_8010ACF6_bounce_n_trounce != 0) {
@@ -666,7 +666,7 @@ void func_80106F78_bounce_n_trounce(omObjData *obj) {
         stickY = D_800D20A1_main[pad];
         buttons = D_800D5558_main[pad];
     }
-    if (func_800E6E8C_minigame() == 0 || func_800E6E8C_minigame() == 1 || func_800E6E8C_minigame() == 3) {
+    if (MgFlowStateGet() == 0 || MgFlowStateGet() == 1 || MgFlowStateGet() == 3) {
         stickY = 0;
         stickX = 0;
         buttons = 0;
@@ -730,7 +730,7 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
         case 4:
             if (w->unk0C == 1) {
                 snd = CharFXPlayPlayer(0x3BE, w->unk00);
-                if (func_800E6E8C_minigame() != 2) {
+                if (MgFlowStateGet() != 2) {
                     HuAudFXVolSet(snd, 0x75);
                 }
                 w->unk0A++;
@@ -743,7 +743,7 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
                 w->unk0A = 0;
                 power = 37.5f;
                 snd = CharFXPlayPlayer(0x3B5, w->unk00);
-                if (func_800E6E8C_minigame() != 2) {
+                if (MgFlowStateGet() != 2) {
                     HuAudFXVolSet(snd, 0x75);
                 }
             }
@@ -764,7 +764,7 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
     if (w->unk08 == 1) {
         if (w->unk44 == 0.0f && (btn & 0x2000) && w->unk0A != 0 && w->unk02 == 0) {
             snd = CharFXPlayPlayer(0x3C7, w->unk00);
-            if (func_800E6E8C_minigame() != 2) {
+            if (MgFlowStateGet() != 2) {
                 HuAudFXVolSet(snd, 0x75);
             }
             w->unk02 = 1;
@@ -1727,7 +1727,7 @@ void func_80109AF0_bounce_n_trounce(omObjData *obj) {
             }
             omDelObj(obj);
             D_8010AEC0_bounce_n_trounce = NULL;
-            func_800E6F0C_minigame(1);
+            MgFlowStateSet(1);
             break;
     }
 }
@@ -1793,7 +1793,7 @@ void func_80109F68_bounce_n_trounce(omObjData *obj) {
             }
             break;
         case 2:
-            func_800E6F0C_minigame(4);
+            MgFlowStateSet(4);
             for (i = 0; i < 4; i++) {
                 list = D_8010AEDC_bounce_n_trounce;
                 // target holds the address of list[i] first, then the object itself
@@ -1859,7 +1859,7 @@ void func_80109F68_bounce_n_trounce(omObjData *obj) {
         case 5:
             target = D_8010AEDC_bounce_n_trounce[D_8010AEBE_bounce_n_trounce];
             Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[4]].unk02, 0, 6, 0);
-            func_800E6F0C_minigame(4);
+            MgFlowStateSet(4);
             CharVoicePlay(D_800A178C_main[GwPlayer[D_8010AEBE_bounce_n_trounce].chr][0] | 0x2F);
             GwPlayer[D_8010AEBE_bounce_n_trounce].bonusCoin = 10;
             D_8010AECA_bounce_n_trounce = 6;

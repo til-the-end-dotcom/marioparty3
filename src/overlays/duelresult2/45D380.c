@@ -804,7 +804,7 @@ void func_801083FC_duelresult2(void) {
 extern BoardResultSprites *D_80108DB0_duelresult2;
 s32 func_800F37B8_name_81(s16);
 s32 func_800E172C_name_81(s32, s32, s32, s32);
-void func_800E1854_minigame(s32);
+void MgPlayerIndexGet(s32);
 void func_800F4584_name_81(BoardResultSprites *);
 void func_80108240_duelresult2(void);
 void func_801083FC_duelresult2(void);
@@ -886,11 +886,11 @@ void func_801084F4_duelresult2(void) {
                         func_801068BC_duelresult2();
                         func_80108240_duelresult2();
                         if (win1 != 0) {
-                            func_800E1854_minigame(win1);
+                            MgPlayerIndexGet(win1);
                             win1 = 0;
                         }
                         if (win2 != 0) {
-                            func_800E1854_minigame(win2);
+                            MgPlayerIndexGet(win2);
                             win2 = 0;
                         }
                     } else if (D_800C9520_main[GwPlayer[i].pad] & 0x8000) {
@@ -941,10 +941,10 @@ void func_801084F4_duelresult2(void) {
     }
 end:
     if (win1 != 0) {
-        func_800E1854_minigame(win1);
+        MgPlayerIndexGet(win1);
     }
     if (win2 != 0) {
-        func_800E1854_minigame(win2);
+        MgPlayerIndexGet(win2);
     }
     if (!(GwSystem.playMode & 4) || kakusiMasuItemHis[2] == -1 || (GwPlayer[kakusiMasuItemHis[0]].stat & 1)) {
         HuAudSeqFadeOut(60);

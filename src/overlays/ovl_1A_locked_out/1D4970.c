@@ -2,7 +2,7 @@
 #include "overlays/minigame.h"
 
 void func_80106424_locked_out(omObjData *);
-void func_800E1490_minigame(s32);
+void MgStageObjSet(s32);
 void func_80106134_locked_out(omObjData *obj);
 
 extern s32 D_8010A164_locked_out;
@@ -20,7 +20,7 @@ extern Vec D_8010A110_locked_out[];
 void func_80109110_locked_out(void);
 u32 func_80109D70_locked_out(void);
 void func_80109CDC_locked_out(void);
-void func_800E6F0C_minigame(s8);
+void MgFlowStateSet(s8);
 
 typedef struct LockedOutPlayer {
     /* 0x00 */ char unk00[0xC];
@@ -65,9 +65,9 @@ extern Vec D_8010A1C4_locked_out[];
 extern omObjData *D_8010A60C_locked_out[];
 extern s16 D_8010A674_locked_out;
 extern s16 D_8010A67A_locked_out;
-s32 func_800E4A90_minigame(omObjData *);
-void func_800DDD94_minigame(omObjData *);
-void func_800E5138_minigame(omObjData *);
+s32 MgPlayerStateGet(omObjData *);
+void MgPlayerMain(omObjData *);
+void MgPlayerSquashUpdate(omObjData *);
 void Hu3DMotionOverlaySet(s16, s16, s32);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
 u16 func_80108A90_locked_out(omObjData *);
@@ -97,9 +97,9 @@ f32 func_80109E34_locked_out(Vec *, Vec *);
 extern omObjData *D_8010A610_locked_out[];
 extern s16 D_8010A676_locked_out;
 
-void func_800E4C88_minigame(omObjData *, u8, f32, f32, f32, s32, s32);
+void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, s32, s32);
 
-void func_800E18D8_minigame(void);
+void MgPhysicsInit(void);
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
 void func_801071D8_locked_out(omObjData *);
@@ -133,7 +133,7 @@ void func_801059A0_locked_out(void) {
     func_80106040_locked_out();
     memset(&D_8010A588_locked_out, 0, 0x28);
     D_8010A588_locked_out.unk01 = 4;
-    func_800E5EA0_minigame(&D_8010A588_locked_out);
+    MgFlowInit(&D_8010A588_locked_out);
     func_8010713C_locked_out();
     D_8010A676_locked_out = 9;
     D_8010A678_locked_out = 0;
@@ -230,7 +230,7 @@ void func_80105F74_locked_out(f32 x, f32 y, f32 z, Vec *out) {
 
 void func_80106040_locked_out(void) {
     D_800EBE28_minigame = 0;
-    func_800E1490_minigame(0);
+    MgStageObjSet(0);
     D_8010A67A_locked_out = (f32)(s32)func_80109D70_locked_out() * 1.52587890625e-05 * 3.0;
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 8, 0, -1, func_80106134_locked_out);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, func_80106424_locked_out);
@@ -243,10 +243,10 @@ typedef struct LockedOutWork {
     /* 0x04 */ u8 unk04;
     /* 0x05 */ char unk05[0xAF];
 } LockedOutWork; // sizeof 0xB4
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E139C_minigame(omObjData *, s32, f32, f32, f32, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgObjBoxSet(omObjData *, s32, f32, f32, f32, f32);
 void func_801064E0_locked_out(omObjData *obj);
 
 void func_80106134_locked_out(omObjData *obj) {
@@ -258,10 +258,10 @@ void func_80106134_locked_out(omObjData *obj) {
     memset(work, 0, sizeof(LockedOutWork));
     work->unk03 = 1;
     work->unk04 = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 0.5f);
-    func_800E1310_minigame(obj, 10.0f);
-    func_800E139C_minigame(obj, 0, -600.0f, -615.0f, 600.0f, 615.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 0.5f);
+    MgFloorGripSet(obj, 10.0f);
+    MgObjBoxSet(obj, 0, -600.0f, -615.0f, 600.0f, 615.0f);
     attr = 0x2D9;
     obj->model[0] = ModelRead3(0x3B0000, attr);
     obj->model[1] = ModelRead3(0x3B0003, attr);
@@ -296,10 +296,10 @@ void func_80106424_locked_out(omObjData *obj) {
     memset(work, 0, sizeof(LockedOutWork));
     work->unk03 = 1;
     work->unk04 = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 0.5f);
-    func_800E1310_minigame(obj, 10.0f);
-    func_800E139C_minigame(obj, 0, -600.0f, -615.0f, 600.0f, 665.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 0.5f);
+    MgFloorGripSet(obj, 10.0f);
+    MgObjBoxSet(obj, 0, -600.0f, -615.0f, 600.0f, 665.0f);
     obj->func = NULL;
 }
 
@@ -328,7 +328,7 @@ void func_801064E0_locked_out(omObjData *obj) {
                 HuAudSeqPlay(0x35);
             }
             if (GMesStatGet() == 0) {
-                func_800E6F0C_minigame(2);
+                MgFlowStateSet(2);
                 D_8010A674_locked_out++;
                 GMesCreate(0x1A, (D_8010A168_locked_out + 29) / 30, 0xA0, 0x20);
                 HuAudFXPlay(0xE);
@@ -475,7 +475,7 @@ void func_801064E0_locked_out(omObjData *obj) {
                 }
                 D_8010A580_locked_out = 15;
                 D_8010A674_locked_out++;
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
             }
             break;
         case 7:
@@ -496,7 +496,7 @@ void func_801064E0_locked_out(omObjData *obj) {
                     D_8010A674_locked_out++;
                 }
             } else {
-                func_800E6F0C_minigame(5);
+                MgFlowStateSet(5);
                 D_8010A164_locked_out = 16;
                 WipeCreateOut(0, (s16)D_8010A164_locked_out);
                 HuAudSeqFadeOut((s16)D_8010A164_locked_out);
@@ -543,8 +543,8 @@ void func_80106FBC_locked_out(omObjData *obj) {
 void func_8010713C_locked_out(void) {
     s32 i;
 
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     D_800EC280_minigame = 0;
     for (i = 0; i < 4; i++) {
         D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 15, 50, -1, func_801071D8_locked_out);
@@ -595,7 +595,7 @@ extern u8 D_8010A179_locked_out[];
 extern Vec D_8010A184_locked_out[];
 extern f32 D_8010A1B4_locked_out[];
 void func_80107ABC_locked_out(omObjData *obj);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 void func_801071D8_locked_out(omObjData *obj) {
     LockedOutTbl idx = D_8010A298_locked_out;
@@ -619,7 +619,7 @@ void func_801071D8_locked_out(omObjData *obj) {
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
     m2 = D_800A178C_main[chr][2];
-    func_800E1BA8_minigame(obj, m0, m1, player, 0x2D9, 0x2D9);
+    MgPlayerCreate(obj, m0, m1, player, 0x2D9, 0x2D9);
     obj->model[9] = ModelRead3(m0 | m2, 0x2ED);
     data = obj->data;
     data->unk50 &= ~1;
@@ -665,38 +665,38 @@ void func_801071D8_locked_out(omObjData *obj) {
     e->unk29 = HuSprAnimDataLoad(m0 | mot.v[0][chr]);
     e->unk2A = HuSprAnimDataLoad(m0 | mot.v[1][chr]);
     Hu3DModelDynamicFree(obj->model[9]);
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
     data->unk50 |= 0x8000;
     obj->func = func_80107ABC_locked_out;
     obj->model[3] = ModelRead3(3, 0x2DD);
     obj->model[6] = ModelRead3(5, 0x2DD);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 3), 0, 0);
-    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
-    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
-    func_800E5A00_minigame(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xF, HuCharDataIdGet(chr, 0x38), 1, 0x64);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 5, HuCharDataIdGet(chr, 3), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xF, HuCharDataIdGet(chr, 0x38), 1, 0x64);
     switch (m0 >> 16) {
         case 2:
         case 5:
         case 7:
-            func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x39), 1, 0x3C);
+            MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x39), 1, 0x3C);
             break;
         case 3:
         case 4:
         case 6:
         case 8:
         case 9:
-            func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 1, 0x3C);
+            MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 1, 0x3C);
             break;
     }
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x8D), 1, 0);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x8E), 0, 0);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0x8D), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x8E), 0, 0);
+    MgPlayerMotionSet(obj, 0);
     D_8010A180_locked_out++;
 }
 
@@ -733,10 +733,10 @@ typedef struct LockedOutInitWork {
     /* 0x0EC */ char unk0EC[0x70];
 } LockedOutInitWork; // size 0x15C
 
-void func_800E12EC_minigame(omObjData *, f32);
-void func_800E1328_minigame(omObjData *, f32);
-void func_800E1334_minigame(omObjData *, f32);
-void func_800E1340_minigame(omObjData *, f32);
+void MgPlayerFallSpeedSet(omObjData *, f32);
+void MgPlayerRadiusSet(omObjData *, f32);
+void MgPlayerHeightSet(omObjData *, f32);
+void MgPlayerPunchReachSet(omObjData *, f32);
 
 void func_80107844_locked_out(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr) {
     LockedOutInitWork *work;
@@ -766,10 +766,10 @@ void func_80107844_locked_out(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pla
     work->unkA0 = work->unk9C = work->unkA4 = 0.0f;
     work->unk59 = player;
     work->unk3C = atan2df(-obj->trans.x, -obj->trans.z);
-    func_800E1328_minigame(obj, 60.0f);
-    func_800E1334_minigame(obj, 150.0f);
-    func_800E1340_minigame(obj, 20.0f);
-    func_800E12EC_minigame(obj, 1000.0f);
+    MgPlayerRadiusSet(obj, 60.0f);
+    MgPlayerHeightSet(obj, 150.0f);
+    MgPlayerPunchReachSet(obj, 20.0f);
+    MgPlayerFallSpeedSet(obj, 1000.0f);
     switch (dataNum >> 16) {
         case 6:
             work->unkAC = 0.8f;
@@ -837,7 +837,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
                 hit = 1;
             }
             if (p->unk23 == 0) {
-                func_800E5690_minigame(obj, 15);
+                MgPlayerMotionSet(obj, 15);
             }
             D_8010A180_locked_out = 0;
             break;
@@ -887,7 +887,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
                 obj->model[0] = obj->model[9];
                 obj->model[9] = tmp;
                 Hu3DModelAttrChange(obj->model[0], 4, 0);
-                func_800E5690_minigame(obj, 0);
+                MgPlayerMotionSet(obj, 0);
             }
             p->unk3C = 6;
             break;
@@ -896,7 +896,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
                 CharVoicePlay(p->unk1C);
                 GwPlayer[data->unk59].bonusCoin += 10;
                 GwPlayer[data->unk59].bonusCoin = p->unk24;
-                func_800E5690_minigame(obj, 13);
+                MgPlayerMotionSet(obj, 13);
                 HuCharTexAnimStart(obj->model[0], 2, tbl.v[p->unk21], p->unk29);
                 p->unk23++;
             } else if (p->unk23 == 0) {
@@ -915,7 +915,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
             return;
     }
     held = D_800D5558_main[pad];
-    flags = func_800E4A90_minigame(obj);
+    flags = MgPlayerStateGet(obj);
     p->pos.x = obj->trans.x;
     p->pos.y = obj->trans.y;
     p->pos.z = obj->trans.z;
@@ -950,7 +950,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
             if (held & 0x8000) {
                 if (p->unk25 == 0) {
                     if (p->unk26 == 0) {
-                        if (func_800E5690_minigame(obj, 0x27)) {
+                        if (MgPlayerMotionSet(obj, 0x27)) {
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             p->unk26 = 1;
                         }
@@ -962,7 +962,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
             if ((flags & 0x8000) && p->unk25 != 0) {
                 hit = 1;
             }
-            func_800DDD94_minigame(obj);
+            MgPlayerMain(obj);
             if (p->unk25 != 0) {
                 for (i = 0; i < 3; i++) {
                     if (D_8010A638_locked_out[i].unk10 != 0) {
@@ -1010,7 +1010,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
             }
             break;
         case 1:
-            func_800E5690_minigame(obj, 1);
+            MgPlayerMotionSet(obj, 1);
             data->unk3C = 180.0f;
             angle = func_80109DBC_locked_out(obj->trans.x - (blk->pos.x + data->unk48 * 1.75), obj->trans.z - (blk->pos.z + data->unk48 * 1.4));
             obj->trans.x = p->pos.x - sindf(angle) * 4.0;
@@ -1030,7 +1030,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
             if (data->unk3C < 250.0) {
                 data->unk3C += 6.0;
             } else {
-                func_800E5690_minigame(obj, 0);
+                MgPlayerMotionSet(obj, 0);
             }
             if (HmfModelData[blk->model].unk40 >= D_800CCF58_main[HmfModelData[blk->model].unk02].unk02) {
                 p->unk3C++;
@@ -1038,7 +1038,7 @@ void func_80107ABC_locked_out(omObjData *obj) {
             }
             break;
         case 3:
-            func_800E5690_minigame(obj, 1);
+            MgPlayerMotionSet(obj, 1);
             if (data->unk3C > 180.0) {
                 data->unk3C += -3.0;
             }
@@ -1077,8 +1077,8 @@ void func_80107ABC_locked_out(omObjData *obj) {
     p->unk18 = flags;
     if (p->unk3C != 0) {
         HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, data->unk3C, 0.0f);
-        func_800E4E30_minigame(obj);
-        func_800E5138_minigame(obj);
+        MgPlayerMotionUpdate(obj);
+        MgPlayerSquashUpdate(obj);
     }
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 1.0f, obj->trans.z);
 }
@@ -1088,7 +1088,7 @@ void func_801089F8_locked_out(omObjData *obj, f32 x, f32 y, f32 z) {
 
     for (i = 9; i < 12; i++) {
         if (HmfModelData[obj->model[i]].unk18 & 4) {
-            func_800E4C88_minigame(obj, i, x, y, z, 0, 0);
+            MgPlayerEffectPlay(obj, i, x, y, z, 0, 0);
             break;
         }
     }
@@ -1125,7 +1125,7 @@ u16 func_80108A90_locked_out(omObjData *obj) {
 
     func_801090FC_locked_out(obj, &data, (s32 *)&p);
     pad = data->unk57;
-    func_800E4A90_minigame(obj);
+    MgPlayerStateGet(obj);
     switch (p->unk28) {
         case 0:
             if (p->unk25 != 0) {

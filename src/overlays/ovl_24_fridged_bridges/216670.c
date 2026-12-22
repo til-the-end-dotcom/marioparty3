@@ -167,7 +167,7 @@ void Hu3DGridDrawView(void *, struct HmfModel *);
 void Hu3DGridHitListInit(void *, s32);
 void CharVoiceInit(void);
 void omMakeGroup(s32, s32);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_801061C4_fridged_bridges(omObjData *obj);
 void func_80107870_fridged_bridges(void);
 void func_80108720_fridged_bridges(omObjData *);
@@ -300,7 +300,7 @@ void func_801059A0_fridged_bridges(void) {
         D_8010DA6C_fridged_bridges = o;
         omSetStatBit(o, 0xA0);
     }
-    func_800E5EA0_minigame(D_8010CF20_fridged_bridges);
+    MgFlowInit(D_8010CF20_fridged_bridges);
     D_800EB930_minigame = 46;
     D_800EB932_minigame = 30;
     omMakeGroup(0, 4);
@@ -333,7 +333,7 @@ void func_80105F34_fridged_bridges(omObjData *obj) {
     s32 i;
 
     if (D_8010CF50_fridged_bridges == 0) {
-        switch ((u8)func_800E6F40_minigame()) {
+        switch ((u8)MgFlowUpdate()) {
             case 0:
                 if (D_8010D35C_fridged_bridges == NULL) {
                     D_8010D364_fridged_bridges = 0;
@@ -359,12 +359,12 @@ void func_80105F34_fridged_bridges(omObjData *obj) {
                         }
                         D_8010CF38_fridged_bridges = D_8010DA60_fridged_bridges;
                     } else if ((u16)func_8010ADC0_fridged_bridges() == 1) {
-                        func_800E6F0C_minigame(3);
+                        MgFlowStateSet(3);
                     }
-                } else if ((u16)func_800E6E9C_minigame() == 0x1518) {
+                } else if ((u16)MgFlowTimeGet() == 0x1518) {
                     D_8010DA68_fridged_bridges = 1;
                     D_8010CF20_fridged_bridges[6] = 4;
-                    func_800E6F0C_minigame(3);
+                    MgFlowStateSet(3);
                 }
                 break;
             case 3:
@@ -521,7 +521,7 @@ typedef struct FridgedHit {
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
 extern u16 D_8010CFF4_fridged_bridges[];
-s32 func_800E6E8C_minigame();
+s32 MgFlowStateGet();
 void func_80107164_fridged_bridges(omObjData *);
 void func_801079CC_fridged_bridges(omObjData *, s8 *, s8 *);
 s16 func_80108050_fridged_bridges(omObjData *);
@@ -542,7 +542,7 @@ void func_801068F4_fridged_bridges(omObjData *obj) {
 
     d = obj->data;
     port = GwPlayer[d->player].pad;
-    if ((u8)func_800E6E8C_minigame() == 2) {
+    if ((u8)MgFlowStateGet() == 2) {
         if (!(GwPlayer[d->player].stat & 1)) {
             x = D_800CBB6E_main[port];
             y = D_800D20A1_main[port];
@@ -1316,7 +1316,7 @@ void func_801091F8_fridged_bridges(omObjData *obj) {
                 }
                 omDelObj(obj);
                 D_8010D35C_fridged_bridges = 0;
-                func_800E6F0C_minigame(1);
+                MgFlowStateSet(1);
             }
             break;
     }
@@ -1382,7 +1382,7 @@ void func_80109390_fridged_bridges(omObjData *obj) {
             }
             break;
         case 4:
-            if (D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->work[0] == 1 && (func_800E6E8C_minigame() & 0xFF) == 4) {
+            if (D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->work[0] == 1 && (MgFlowStateGet() & 0xFF) == 4) {
                 data = D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->data;
                 HuCharTexAnimStart(D_8010DA64_fridged_bridges[D_8010DA60_fridged_bridges]->model[0], 2,
                                    GwPlayer[data->player].chr,
@@ -1407,7 +1407,7 @@ void func_80109390_fridged_bridges(omObjData *obj) {
         case 5:
             break;
         case 6:
-            if ((func_800E6E8C_minigame() & 0xFF) == 4) {
+            if ((MgFlowStateGet() & 0xFF) == 4) {
                 for (i = 0; i < 4; i++) {
                     winner = D_8010DA64_fridged_bridges[i];
                     data = winner->data;
@@ -1941,7 +1941,7 @@ void func_8010B3EC_fridged_bridges(omObjData *obj) {
 
     switch (work->state) {
         case 0:
-            if (data->state != 2 && data->state != 3 && (func_800E6E8C_minigame() & 0xFF) == 2) {
+            if (data->state != 2 && data->state != 3 && (MgFlowStateGet() & 0xFF) == 2) {
                 if (work->unk06 == 0) {
                     work->state = 1;
                     work->unk10 = 0.0f;
@@ -1997,7 +1997,7 @@ void func_8010B3EC_fridged_bridges(omObjData *obj) {
                 if (obj->rot.y >= 360.0f) {
                     obj->rot.y -= 360.0f;
                 }
-            } else if (data->state != 2 && data->state != 3 && (func_800E6E8C_minigame() & 0xFF) == 2) {
+            } else if (data->state != 2 && data->state != 3 && (MgFlowStateGet() & 0xFF) == 2) {
                 work->state = 0;
                 work->unk06 = rand8() % 10 * 2 + 20;
                 work->unk04 ^= 1;

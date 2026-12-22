@@ -1,5 +1,7 @@
 #include "common.h"
 
+// Shared minigame code: story mode mini-game result window and the return to the board or next stage.
+
 typedef struct MgBoardPos {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
@@ -60,10 +62,10 @@ extern MgBoardWinDef D_800EBA70_minigame[];
 extern u8 D_800EBAF4_minigame[];
 extern s16 D_800D6B62_main;
 
-void func_800E7930_minigame(s16, s16, s16, s16, s16, s16);
-s16 func_800E7E08_minigame(s16, MgBoardWork *);
+void MgStorySprInit(s16, s16, s16, s16, s16, s16);
+s16 MgStoryPageShow(s16, MgBoardWork *);
 extern s32 D_800EBABC_minigame[];
-s16 func_800E905C_minigame(s16 player);
+s16 MgStoryRankTotalGet(s16 player);
 void HuWinMesTPLvlSet(s16, s16);
 
 typedef struct {
@@ -81,7 +83,8 @@ typedef struct MinigameE8F78Data {
     /* 0x04 */ s16 state;
 } MinigameE8F78Data;
 
-void func_800E7930_minigame(s16 group, s16 index, s16 spr, s16 prio, s16 x, s16 y) {
+// Sets up one sprite of the result window.
+void MgStorySprInit(s16 group, s16 index, s16 spr, s16 prio, s16 x, s16 y) {
     HuSprAlphaSet(group, index, 0x100);
     HuSprAttrReset(group, index, 0xFFFF);
     HuSprAttrSet(group, index, 0x9000);
@@ -96,7 +99,8 @@ extern u8 D_800EBAD4_minigame[];
 extern u8 D_800EBACC_minigame[];
 extern MgBoardPos D_800EBAA0_minigame[];
 
-s16 func_800E7A2C_minigame(u8 *marks, s16 second, s16 start, s16 end, MgBoardSpr *a, MgBoardSpr *b, MgBoardWork *w) {
+// Places the rank marks for stages 'start' to 'end'.
+s16 MgStoryMarksSet(u8 *marks, s16 second, s16 start, s16 end, MgBoardSpr *a, MgBoardSpr *b, MgBoardWork *w) {
     u8 *order;
     u16 grp;
     u16 *spr;
@@ -127,14 +131,15 @@ s16 func_800E7A2C_minigame(u8 *marks, s16 second, s16 start, s16 end, MgBoardSpr
         b->pos = D_800EBAA0_minigame[i];
         x = x0 + b->pos.x;
         y = y0 + b->pos.y;
-        func_800E7930_minigame(grp, i + 0x10, s, 0x4B0, x, y);
+        MgStorySprInit(grp, i + 0x10, s, 0x4B0, x, y);
         b->fade = 1;
         b->unk0A = 1;
     }
     return ret;
 }
 
-s16 func_800E7BCC_minigame(MgBoardWork *w) {
+// Counts each rank and shows the totals.
+s16 MgStoryMarkCountSet(MgBoardWork *w) {
     u8 cnt[4];
     u8 *marks;
     u8 rank;
@@ -187,7 +192,8 @@ s16 func_800E7BCC_minigame(MgBoardWork *w) {
     return 0;
 }
 
-s16 func_800E7E08_minigame(s16 page, MgBoardWork *w) {
+// Draws one page of the window.
+s16 MgStoryPageShow(s16 page, MgBoardWork *w) {
     s16 second;
     MgBoardSpr *spr;
     MgBoardSpr *rankSpr;
@@ -209,7 +215,7 @@ s16 func_800E7E08_minigame(s16 page, MgBoardWork *w) {
             marks = GwStory.unk10[w->unk118];
         }
         rankSpr = &w->spr[16];
-        return func_800E7A2C_minigame(marks, second, 0, 6, spr, rankSpr, w);
+        return MgStoryMarksSet(marks, second, 0, 6, spr, rankSpr, w);
     }
     if (page == 2) {
         if (w->unk118 < 0) {
@@ -219,12 +225,13 @@ s16 func_800E7E08_minigame(s16 page, MgBoardWork *w) {
         }
         spr = &w->spr[14];
         rankSpr = &w->spr[22];
-        return func_800E7A2C_minigame(marks, 0, 6, 7, spr, rankSpr, w);
+        return MgStoryMarksSet(marks, 0, 6, 7, spr, rankSpr, w);
     }
-    return func_800E7BCC_minigame(w);
+    return MgStoryMarkCountSet(w);
 }
 
-void func_800E7F60_minigame(void) {
+// Process that runs the story result window.
+void MgStoryResultProc(void) {
     s16 col[3];
     s16 step[3];
     s32 mess[4];
@@ -282,7 +289,7 @@ void func_800E7F60_minigame(void) {
         case 0:
         default:
             hasKind = 1;
-            kind = func_800E905C_minigame(param->index);
+            kind = MgStoryRankTotalGet(param->index);
             mess[0] = 0x6101;
             mess[2] = D_800EBA14_minigame[GwStory.unk5E[param->index]];
             mess[3] = D_800EBA24_minigame[kind];
@@ -291,7 +298,7 @@ void func_800E7F60_minigame(void) {
         case 1:
             param->index = GwStory.unk1;
             hasKind = 1;
-            kind = func_800E905C_minigame(-1);
+            kind = MgStoryRankTotalGet(-1);
             mess[0] = 0x6101;
             mess[2] = D_800EBA14_minigame[GwStory.unk2];
             mess[3] = D_800EBA24_minigame[kind];
@@ -304,7 +311,7 @@ void func_800E7F60_minigame(void) {
             work->unk118 = -1;
             if (GwStory.unk0 == 12) {
                 hasKind = 1;
-                kind = func_800E905C_minigame(-1);
+                kind = MgStoryRankTotalGet(-1);
                 page = 2;
                 shownPage = 2;
                 mess[3] = D_800EBA24_minigame[kind];
@@ -326,7 +333,7 @@ void func_800E7F60_minigame(void) {
         if (i >= 2) {
             prio = 0x4AF;
         }
-        func_800E7930_minigame(grp, j, spr, prio, x, y);
+        MgStorySprInit(grp, j, spr, prio, x, y);
     }
     HuSprScaleSet(grp, 1, 1.0f, 1.02f);
     HuSprColorSet(grp, 1, 0, 0, 0);
@@ -339,7 +346,7 @@ void func_800E7F60_minigame(void) {
     work->spr[15].pos.y = -74;
     x = work->spr[15].pos.x + param->x;
     y = param->y - 74;
-    func_800E7930_minigame(grp, 15, spr, 0x4B0, x, y);
+    MgStorySprInit(grp, 15, spr, 0x4B0, x, y);
     for (p = work->spr2, i = 0; i < 4; i++, p++) {
         *p = espFileLoad(D_800EB9C8_minigame[i]);
     }
@@ -348,7 +355,7 @@ void func_800E7F60_minigame(void) {
     y = param->y - 28;
     for (i = 0; i < 13; i++) {
         tx = param->x + (s16)(i * 12 - 24);
-        func_800E7930_minigame(work->grp2, i, work->spr3, 0x4B0, tx, y);
+        MgStorySprInit(work->grp2, i, work->spr3, 0x4B0, tx, y);
     }
     D_800D6B62_main = 400;
     win = work->win;
@@ -381,7 +388,7 @@ void func_800E7F60_minigame(void) {
         HuWinMesPalSet(win[3], 7, D_800EBA58_minigame[kind][0], D_800EBA58_minigame[kind][1], D_800EBA58_minigame[kind][2]);
     }
     HuWinMesSet(win[5], 0x6111, -1, -1);
-    func_800E7E08_minigame(page, work);
+    MgStoryPageShow(page, work);
     prevState = 0;
     work->grp2Fade = 0;
     shown = 0;
@@ -408,7 +415,7 @@ void func_800E7F60_minigame(void) {
         if (pageChange != 0) {
             if (speed1 == 0 && speed2 == 0) {
                 pageChange = 0;
-                func_800E7E08_minigame(page, work);
+                MgStoryPageShow(page, work);
                 alpha1 = 0;
                 speed1 = 0x33;
                 alpha2 = 0;
@@ -617,12 +624,13 @@ void func_800E7F60_minigame(void) {
     }
 }
 
-Process *func_800E8EC4_minigame(s16 mode, s16 index) {
+// Starts that process.
+Process *MgStoryResultCreate(s16 mode, s16 index) {
     MgBoardParam *param;
     Process *process;
 
     if (mode == 0 || mode == 1) {
-        if (func_800E905C_minigame(index) < 0) {
+        if (MgStoryRankTotalGet(index) < 0) {
             return NULL;
         }
     }
@@ -632,12 +640,13 @@ Process *func_800E8EC4_minigame(s16 mode, s16 index) {
     param->y = 120;
     param->mode = mode;
     param->index = index;
-    process = omAddPrcObj(func_800E7F60_minigame, 0x4000, 0x800, 0);
+    process = omAddPrcObj(MgStoryResultProc, 0x4000, 0x800, 0);
     process->user_data = param;
     return process;
 }
 
-s32 func_800E8F78_minigame(Process *process) {
+// Asks it to close, waits and frees it.
+s32 MgStoryResultKill(Process *process) {
     MinigameE8F78Data *data;
     s32 result;
 
@@ -654,20 +663,23 @@ s32 func_800E8F78_minigame(Process *process) {
     return result;
 }
 
-s16 func_800E8FE4_minigame(Process *arg0, s16 arg1) {
+// Setter for the process work (best guess).
+s16 MgStoryResultParamSet(Process *arg0, s16 arg1) {
     func_800E8FE4_minigame_Work *work = arg0->user_data;
 
     work->unk04 = arg1;
     return arg1;
 }
 
-s16 func_800E8FF8_minigame(Process *arg0) {
+// Getter for the process work (best guess).
+s16 MgStoryResultParamGet(Process *arg0) {
     func_800E8FE4_minigame_Work *work = arg0->user_data;
 
     return work->unk04;
 }
 
-void func_800E9004_minigame(Process *process, s16 state) {
+// Sleeps until the process reaches a state.
+void MgStoryResultWait(Process *process, s16 state) {
     MinigamePrcWork *work = process->user_data;
 
     while (work->state != state) {
@@ -679,7 +691,8 @@ extern u8 D_800EBAE4_minigame[];
 extern u8 D_800EBADC_minigame[];
 extern u8 D_800EBAEC_minigame[];
 
-s16 func_800E905C_minigame(s16 player) {
+// Total score from the ranks, or -1 if not all stages are done.
+s16 MgStoryRankTotalGet(s16 player) {
     u8 *rank;
     u8 *marks;
     s16 sum;
@@ -726,7 +739,8 @@ void espAttrSet(u16, s32);
 void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
 
-void func_800E9170_minigame(void) {
+// Window with an arrow that asks which way to go on.
+void MgStoryNextAskProc(void) {
     s16 arrow[2];
     MgBoardPos pos[2];
     s16 barAnim;
@@ -788,9 +802,9 @@ void func_800E9170_minigame(void) {
     } else {
         index = *result;
     }
-    process = func_800E8EC4_minigame(0, index);
+    process = MgStoryResultCreate(0, index);
     HuPrcVSleep();
-    func_800E8FE4_minigame(process, 1);
+    MgStoryResultParamSet(process, 1);
     espDispOn(bar);
     espDispOn(arrow[0]);
     espDispOn(arrow[1]);
@@ -820,16 +834,16 @@ void func_800E9170_minigame(void) {
             *result = -1;
             break;
         }
-        if (func_800E8FF8_minigame(process) == 0) {
+        if (MgStoryResultParamGet(process) == 0) {
             if ((D_800D5558_main[D_800EBAF0_minigame] & 0x100) || D_800CBB6E_main[D_800EBAF0_minigame] > 30) {
                 HuAudFXPlay(1);
-                func_800E8FE4_minigame(process, 3);
+                MgStoryResultParamSet(process, 3);
                 angle = 180;
                 speed = -22;
                 side = 1;
             } else if ((D_800D5558_main[D_800EBAF0_minigame] & 0x200) || D_800CBB6E_main[D_800EBAF0_minigame] < -30) {
                 HuAudFXPlay(1);
-                func_800E8FE4_minigame(process, 4);
+                MgStoryResultParamSet(process, 4);
                 angle = 180;
                 speed = 22;
                 side = 0;
@@ -848,7 +862,7 @@ void func_800E9170_minigame(void) {
         }
         HuPrcVSleep();
     }
-    func_800E8FE4_minigame(process, 2);
+    MgStoryResultParamSet(process, 2);
     HuWinMesClear(win);
     for (i = 256; i >= 0; i -= 36) {
         espTPLvlSet(bar, i);
@@ -863,8 +877,8 @@ void func_800E9170_minigame(void) {
     espDispOff(arrow[0]);
     espDispOff(arrow[1]);
     espDispOff(back);
-    func_800E9004_minigame(process, 0);
-    func_800E8F78_minigame(process);
+    MgStoryResultWait(process, 0);
+    MgStoryResultKill(process);
     espKill(back);
     espKill(bar);
     espKill(arrow[0]);
@@ -880,7 +894,8 @@ void func_800E9170_minigame(void) {
     }
 }
 
-void func_800E989C_minigame(void) {
+// Sets up the players and jumps to the next overlay.
+void MgStoryNextGoto(void) {
     s32 overlay;
     s16 event;
     s32 stat;

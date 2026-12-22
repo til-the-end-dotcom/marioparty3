@@ -6,7 +6,7 @@
 // Prints the fields of GwStory every frame. A clears the score, history and HD arrays.
 // The overlay also has a player data viewer and a memory dump that nothing here starts.
 //
-// Unnamed shared functions used (meanings inferred from use):
+// Shared functions used (meanings inferred from use):
 //   SLSaveStory  writes the story data back
 //   SLLoadStory / SLLoadDuel  prepare the story / player data
 

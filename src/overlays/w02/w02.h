@@ -22,7 +22,7 @@
 // GW_PLAYER.rev bits used here: 1 walking a path backwards, 2 to 0x40 mushroom effects, 0x80 reverse
 // mushroom.
 //
-// Shared functions without names that this board uses a lot:
+// Shared functions used here that this board uses a lot:
 // - MBHelpWinCreate opens a button help window
 // - MBMapFullIconObjAdd and MBMapFullIconPosAdd add map icons
 // - HuSprResSet and the calls around it set up and move sprites

@@ -19,7 +19,7 @@ extern s32 D_8010B1DC_treadmill_grill;
 extern s32 D_8010B258_treadmill_grill;
 
 extern omObjData *D_800EC1C0_minigame[];
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 extern f32 D_8010AFAC_treadmill_grill;
 extern Vec D_8010B378_treadmill_grill[];
 
@@ -68,8 +68,8 @@ extern omObjData *D_800EC598_minigame[];
 extern D_80111B50_vine_with_me_Struct D_8010B03C_treadmill_grill;
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
-void func_800E1490_minigame(u16);
-void func_800E18D8_minigame(void);
+void MgStageObjSet(u16);
+void MgPhysicsInit(void);
 void func_801065DC_treadmill_grill(omObjData *);
 void func_801067A8_treadmill_grill(omObjData *);
 void func_801084B4_treadmill_grill(omObjData *);
@@ -120,7 +120,7 @@ extern s32 D_8010B304_treadmill_grill;
 extern s32 D_8010B308_treadmill_grill;
 extern s32 D_8010B30C_treadmill_grill;
 s32 func_8010AA2C_treadmill_grill(f32, f32);
-f32 func_800E2ED4_minigame(f32 ax, f32 az, f32 bx, f32 bz);
+f32 MgDirDot(f32 ax, f32 az, f32 bx, f32 bz);
 void HuVecNormalizeCheck(Vec *);
 
 typedef struct TreadmillPoseWork {
@@ -167,16 +167,16 @@ extern s16 D_8010B310_treadmill_grill[];
 extern Vec D_8010B330_treadmill_grill[];
 s16 HmfAnimRead(HmfData *, s32, char *);
 void CharVoicePlay(s32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E139C_minigame(omObjData *, f32, f32, f32, f32, f32);
-void func_800E13CC_minigame(omObjData *, f32, f32, f32, f32, f32, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
+void MgObjBoxWallSet(omObjData *, f32, f32, f32, f32, f32, f32);
 void func_800E147C_minigame(omObjData *);
-void func_800E149C_minigame(omObjData *, s32, s32);
-s32 func_800E5798_minigame(omObjData *, u16);
-u16 func_800E6E9C_minigame(void);
-void func_800E6F0C_minigame(s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
+s32 MgPlayerMotionForce(omObjData *, u16);
+u16 MgFlowTimeGet(void);
+void MgFlowStateSet(s32);
 void func_801062DC_treadmill_grill(omObjData *);
 void func_80108FCC_treadmill_grill(omObjData *);
 void func_8010AE6C_treadmill_grill(omObjData *);
@@ -221,10 +221,10 @@ void func_801059A0_treadmill_grill(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_800EB77C_minigame = 0;
-    func_800E19F0_minigame(0);
-    func_800E1490_minigame(D_800EBE28_minigame);
+    MgShadowTypeSet(0);
+    MgStageObjSet(D_800EBE28_minigame);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 1, 0, -1, func_801065DC_treadmill_grill);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 16, 0, -1, func_801067A8_treadmill_grill);
     D_800EC598_minigame[(u16)D_800EC280_minigame++] = omAddObj(3, 16, 60, -1, func_801084B4_treadmill_grill);
@@ -247,7 +247,7 @@ void func_801059A0_treadmill_grill(void) {
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     D_800EB73C_minigame = 10.0f;
     WipeCreateIn(0xFF, 16);
-    func_800E5EA0_minigame(&D_8010B03C_treadmill_grill);
+    MgFlowInit(&D_8010B03C_treadmill_grill);
     D_800EB930_minigame = 53;
     D_800EB932_minigame = 20;
     HmfLightDirSet(1, 86.0f, 45.0f, 74.0f);
@@ -321,15 +321,15 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
             winner = i;
         }
     }
-    switch (func_800E6F40_minigame()) {
+    switch (MgFlowUpdate()) {
         case 0:
-            if (func_800E6E9C_minigame() == 10) {
+            if (MgFlowTimeGet() == 10) {
                 HuAudSeqPlay(0);
             }
             break;
         case 2:
             if (alive < 2) {
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
             }
             break;
         case 3:
@@ -346,12 +346,12 @@ void func_801062DC_treadmill_grill(omObjData *obj) {
                     for (i = 0; i < 4; i++) {
                         player = D_800EC598_minigame[i];
                         if (D_8010AF84_treadmill_grill[i] == 0) {
-                            func_800E5798_minigame(player, 0xE);
+                            MgPlayerMotionForce(player, 0xE);
                         }
                     }
                 } else {
                     player = D_800EC598_minigame[winner];
-                    func_800E5798_minigame(player, 0xD);
+                    MgPlayerMotionForce(player, 0xD);
                     work = player->data;
                     GwPlayer[work->unk59].bonusCoin += 10;
                     CharVoicePlay(D_800A178C_main[GwPlayer[work->unk59].chr][0] | 0x2F);
@@ -397,10 +397,10 @@ void func_801065DC_treadmill_grill(omObjData *obj) {
     Center.y = 50.0f;
     Center.z = -350.0f;
     func_800E147C_minigame(obj);
-    func_800E139C_minigame(obj, 0.0f, -1500.0f, -1500.0f, 1500.0f, 1500.0f);
-    func_800E1304_minigame(obj, 0.2f);
-    func_800E1310_minigame(obj, D_800EB73C_minigame);
-    func_800E131C_minigame(obj, 25.0f);
+    MgObjBoxSet(obj, 0.0f, -1500.0f, -1500.0f, 1500.0f, 1500.0f);
+    MgFloorSlowdownSet(obj, 0.2f);
+    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorTiltScaleSet(obj, 25.0f);
     work->unk04 = 0;
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(obj->model[0]);
@@ -412,11 +412,11 @@ extern s32 D_8010AF80_treadmill_grill;
 extern s16 D_8010B310_treadmill_grill[];
 extern const char D_8010B288_treadmill_grill[];
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E13CC_minigame(omObjData *, f32, f32, f32, f32, f32, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgObjBoxWallSet(omObjData *, f32, f32, f32, f32, f32, f32);
 void func_800E147C_minigame(omObjData *);
-void func_800E17F4_minigame(omObjData *, f32, f32, f32);
+void MgObjScaleSet(omObjData *, f32, f32, f32);
 void func_80109FA8_treadmill_grill(omObjData *);
 void func_8010AE6C_treadmill_grill(omObjData *);
 
@@ -471,7 +471,7 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
     memset(work, 0, sizeof(TreadmillStageWork));
     obj->func = func_80109FA8_treadmill_grill;
     work->unk03 = 1;
-    func_800E13CC_minigame(obj, 250.0f, 250.0f, -550.0f, -1050.0f, 550.0f, 150.0f);
+    MgObjBoxWallSet(obj, 250.0f, 250.0f, -550.0f, -1050.0f, 550.0f, 150.0f);
     Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelVtxBufferCopy(obj->model[0]);
@@ -488,9 +488,9 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, -600.0f);
     Hu3DModelPosSet(obj->model[3], 0.0f, 0.0f, -900.0f);
     func_800E147C_minigame(obj);
-    func_800E1304_minigame(obj, 0.3f);
-    func_800E131C_minigame(obj, 15.0f);
-    func_800E17F4_minigame(obj, 1.0f, 1.0f, 1.0f);
+    MgFloorSlowdownSet(obj, 0.3f);
+    MgFloorTiltScaleSet(obj, 15.0f);
+    MgObjScaleSet(obj, 1.0f, 1.0f, 1.0f);
     work->unk04 = 1;
     Hu3DModelPosSet(obj->model[4], 0.0f, 0.0f, 0.0f);
     Hu3DModelPosSet(obj->model[5], 480.0f, 150.0f, 165.0f);
@@ -506,8 +506,8 @@ void func_801067A8_treadmill_grill(omObjData *obj) {
 extern f32 D_800D51FC_main;
 extern f32 D_800D5410_main;
 extern s16 D_8010B0D4_treadmill_grill;
-void func_800E149C_minigame(omObjData *, s32, s32);
-void func_800E3568_minigame(void *, s32, void *);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
+void MgPlayerMotionParamSet(void *, s32, void *);
 void func_80107238_treadmill_grill(omObjData *obj);
 void func_80107454_treadmill_grill(omObjData *obj, f32 *x, f32 *y, f32 *z);
 void func_80107798_treadmill_grill(omObjData *obj);
@@ -521,7 +521,7 @@ void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3,
     k = 0xA99;
     D_800D51FC_main = 1.0f;
     D_800D5410_main = 1.0f;
-    func_800E1BA8_minigame(obj, arg1, arg2, arg3, k, k);
+    MgPlayerCreate(obj, arg1, arg2, arg3, k, k);
     work = obj->data;
     chr = GwPlayer[work->unk59].chr;
     D_800D51FC_main = 1.0f;
@@ -532,23 +532,23 @@ void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3,
     obj->model[5] = ModelRead3(6, 0x89D);
     obj->model[7] = ModelRead3(8, 0x89D);
     obj->model[8] = ModelRead3(7, 0x89D);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 3), 0, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
-    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
-    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
-    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
-    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
-    func_800E5A00_minigame(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
-    func_800E5978_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
-    func_800E5978_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
-    func_800E5978_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x1A), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 5, HuCharDataIdGet(chr, 3), 0, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
+    MgPlayerMotionRegisterData(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
+    MgPlayerMotionRegisterData(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegisterData(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
+    MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
+    MgPlayerMotionRegister(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    MgPlayerMotionRegister(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
+    MgPlayerMotionRegister(obj, 0x26, HuCharDataIdGet(chr, 0x1A), 1, 0);
     for (i = 10; i < 14; i++) {
         if (D_8010B0D4_treadmill_grill < 0) {
             obj->model[i] = D_8010B0D4_treadmill_grill = ModelRead3(0x10014, 0x89D);
@@ -561,11 +561,11 @@ void func_80106DA0_treadmill_grill(omObjData *obj, s32 arg1, s32 arg2, s32 arg3,
     obj->trans.z = z;
     work = obj->data;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_800E149C_minigame(obj, 0, 2);
-    func_800E149C_minigame(obj, 1, 2);
-    func_800E3568_minigame(work, 0, func_80107798_treadmill_grill);
-    func_800E3568_minigame(work, 1, func_80107238_treadmill_grill);
-    func_800E3568_minigame(work, 0x14, func_80107454_treadmill_grill);
+    MgPlayerHitFlagSet(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 1, 2);
+    MgPlayerMotionParamSet(work, 0, func_80107798_treadmill_grill);
+    MgPlayerMotionParamSet(work, 1, func_80107238_treadmill_grill);
+    MgPlayerMotionParamSet(work, 0x14, func_80107454_treadmill_grill);
 }
 
 s32 func_80107230_treadmill_grill(void) {
@@ -596,7 +596,7 @@ void func_80107238_treadmill_grill(omObjData *obj) {
         lost |= hit;
         if (lost) {
             D_8010AF84_treadmill_grill[player] = 1;
-            func_800E5798_minigame(obj, 0x26);
+            MgPlayerMotionForce(obj, 0x26);
             work->unk50 |= 0x400;
             work->unk38 = -D_800EB744_minigame;
             Hu3DModelAttrChange(obj->model[1], 4, 4);
@@ -731,7 +731,7 @@ void func_80107798_treadmill_grill(omObjData *obj) {
     work = obj->data;
     player = work->unk59;
     pad = work->unk57;
-    if (func_800E6E8C_minigame() == 3) {
+    if (MgFlowStateGet() == 3) {
         work->unk3C = work->unk3C * 0.8f;
     }
     if (GwPlayer[work->unk59].stat & 1) {
@@ -890,7 +890,7 @@ void func_80107798_treadmill_grill(omObjData *obj) {
                                         }
                                         if (dy < 2.0f * work->unk48 + 80.0f) {
                                             rot = work->unk3C;
-                                            if (func_800E2ED4_minigame(x, z, sindf(rot), cosdf(rot)) < -0.8f) {
+                                            if (MgDirDot(x, z, sindf(rot), cosdf(rot)) < -0.8f) {
                                                 D_800D5558_main[pad] = 0x4000;
                                                 D_8010B0F8_treadmill_grill[player] = 0x10;
                                                 break;
@@ -1103,8 +1103,8 @@ void func_80108DE0_treadmill_grill(omObjData *obj) {
         work->unk84[i] = 0;
     }
     work->index = D_8010B178_treadmill_grill;
-    func_800E149C_minigame(obj, 0, 2);
-    func_800E149C_minigame(obj, 1, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 1, 2);
     obj->trans.x = sindf(D_8010B178_treadmill_grill * 36.0f) * 450.0f;
     obj->trans.y = 500.0f;
     obj->trans.z = cosdf(D_8010B178_treadmill_grill * 36.0f) * 450.0f + -512.0f;
@@ -1117,7 +1117,7 @@ void func_80108FCC_treadmill_grill(omObjData *obj) {
     TreadmillPoseWork *work = obj->data;
     f32 scale;
 
-    if (func_800E6E8C_minigame() == 2) {
+    if (MgFlowStateGet() == 2) {
         obj->trans.x = D_8010B378_treadmill_grill[work->index].x;
         obj->trans.y = D_8010B378_treadmill_grill[work->index].y;
         obj->trans.z = D_8010B378_treadmill_grill[work->index].z;
@@ -1259,7 +1259,7 @@ void func_8010980C_treadmill_grill(omObjData *obj) {
     s32 model;
     s32 i;
 
-    if (func_800E6E8C_minigame() == 2 && func_800E6E9C_minigame() < 150) {
+    if (MgFlowStateGet() == 2 && MgFlowTimeGet() < 150) {
         return;
     }
     for (i = 0; i < 3; i++) {
@@ -1357,9 +1357,9 @@ void func_80109FA8_treadmill_grill(omObjData *obj) {
     if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
-    if (func_800E6E8C_minigame() == 0) {
+    if (MgFlowStateGet() == 0) {
         func_80106034_treadmill_grill(obj);
-    } else if (func_800E6E8C_minigame() == 2) {
+    } else if (MgFlowStateGet() == 2) {
         Hu3DModelRotSet(obj->model[5], 0.0f, 0.0f, D_8010B1A4_treadmill_grill[0] * 1.2f);
         Hu3DModelRotSet(obj->model[6], 0.0f, 0.0f, D_8010B1A4_treadmill_grill[0] * 1.2f);
         D_8010B1A4_treadmill_grill[0] += D_8010B1B4_treadmill_grill[0];
@@ -1422,7 +1422,7 @@ void func_80109FA8_treadmill_grill(omObjData *obj) {
         }
         D_8010AFAC_treadmill_grill = HuAngleWrap(D_8010AFAC_treadmill_grill + 3.0f);
         func_80109108_treadmill_grill(obj);
-    } else if (func_800E6E8C_minigame() == 3) {
+    } else if (MgFlowStateGet() == 3) {
         if (D_8010B224_treadmill_grill[0] != -1) {
             HuAudFXStop((s16)D_8010B224_treadmill_grill[0]);
             D_8010B224_treadmill_grill[0] = -1;
@@ -1511,7 +1511,7 @@ void func_8010A754_treadmill_grill(omObjData *obj) {
     Hu3DModelPosSet(obj->model[8], obj->trans.x + D_8010B260_treadmill_grill - 50.0f, 220.0f, 155.0f);
     left = -D_8010AF8C_treadmill_grill[0] / 2.0f - 50.0f;
     right = D_8010AF8C_treadmill_grill[0] / 2.0f + 50.0f;
-    func_800E13CC_minigame(obj, 250.0f, 250.0f, left, -1050.0f,
+    MgObjBoxWallSet(obj, 250.0f, 250.0f, left, -1050.0f,
                            right, 150.0f);
 }
 

@@ -821,8 +821,8 @@ void func_80107CB0_modesel(void) {
 
 const u8 D_8010F454_modesel[] = { 0, 0, 0, 0 };
 
-s16 func_800E905C_minigame(s16);
-void func_800E989C_minigame(void);
+s16 MgStoryRankTotalGet(s16);
+void MgStoryNextGoto(void);
 s32 func_800465E8_main(void);
 void func_800465F4_main(s32);
 void SLLoadBoard(void);
@@ -874,7 +874,7 @@ void func_80107CEC_modesel(void) {
 
     D_80110BD8_modesel = 0;
     for (i = 0; i < 6; i++) {
-        if (func_800E905C_minigame(i) >= 0) {
+        if (MgStoryRankTotalGet(i) >= 0) {
             D_80110BD8_modesel = i;
             break;
         }
@@ -1121,7 +1121,7 @@ void func_80107CEC_modesel(void) {
             if (GwStory.unk0 == 12) {
                 omOvlCallEx(0x41, 0, 0x94);
                 omOvlHisChg(1, 0x77, 0, 0x91);
-                func_800E989C_minigame();
+                MgStoryNextGoto();
                 func_80107B08_modesel();
             } else {
                 if (GwSystem.playMode & 1) {
@@ -1163,7 +1163,7 @@ void func_80107CEC_modesel(void) {
         case 14:
             omOvlCallEx(0x41, 0, 0x94);
             omOvlHisChg(1, 0x77, 0, 0x91);
-            func_800E989C_minigame();
+            MgStoryNextGoto();
             func_80107B08_modesel();
             break;
         case 12:
@@ -2048,7 +2048,7 @@ void func_8010AF90_modesel(void) {
 
         model = func_8010648C_modesel(2);
         for (i = 0; i < 6; i++) {
-            if (func_800E905C_minigame(i) < 0) {
+            if (MgStoryRankTotalGet(i) < 0) {
                 HuMtxTransF(Hu3DModelObjGroupGet(model, names[i])->mtx, 0.0f, -4000.0f, 0.0f);
             }
         }
@@ -2690,7 +2690,7 @@ s32 func_8010CC38_modesel(void) {
     return sel;
 }
 
-void func_800E9170_minigame(void);
+void MgStoryNextAskProc(void);
 extern s16 D_800EBAF0_minigame;
 s32 func_8010F214_modesel(s32);
 s32 func_8010F234_modesel(s32);
@@ -2720,12 +2720,12 @@ s32 func_8010CD00_modesel(s32 sel, s32 btn) {
             D_800EBAF0_minigame = 0;
             mg = D_80110BDA_modesel;
             HuPrcVSleep();
-            if (func_800E905C_minigame(mg) < 0) {
+            if (MgStoryRankTotalGet(mg) < 0) {
                 while (TRUE) {
                     HuPrcVSleep();
                 }
             }
-            omAddPrcObj(func_800E9170_minigame, 0x4000, 0x800, 0)->user_data = &mg;
+            omAddPrcObj(MgStoryNextAskProc, 0x4000, 0x800, 0)->user_data = &mg;
             while (TRUE) {
                 if (mg == -3) {
                     break;
@@ -3073,11 +3073,11 @@ s32 func_8010D8DC_modesel(s32 cur, s32 btn) {
             if (btn & 0x200) {
                 do {
                     D_80110BD8_modesel = (D_80110BD8_modesel - 1 < 0) ? 5 : D_80110BD8_modesel - 1;
-                } while (func_800E905C_minigame(D_80110BDA_modesel) < 0);
+                } while (MgStoryRankTotalGet(D_80110BDA_modesel) < 0);
             } else if (btn & 0x100) {
                 do {
                     D_80110BD8_modesel = (D_80110BD8_modesel + 1 < 6) ? D_80110BD8_modesel + 1 : 0;
-                } while (func_800E905C_minigame(D_80110BDA_modesel) < 0);
+                } while (MgStoryRankTotalGet(D_80110BDA_modesel) < 0);
             } else if (btn & 0x400) {
                 next = 3;
             }
@@ -3085,7 +3085,7 @@ s32 func_8010D8DC_modesel(s32 cur, s32 btn) {
         case 3:
             if (btn & 0x800) {
                 for (i = 0; i < 6; i++) {
-                    if (func_800E905C_minigame(i) >= 0) {
+                    if (MgStoryRankTotalGet(i) >= 0) {
                         next = 2;
                     }
                 }
@@ -3192,7 +3192,7 @@ void func_8010DC6C_modesel(s32 mode) {
         case 0:
         case 1:
         case 2:
-            n = func_800E905C_minigame(D_80110BDA_modesel);
+            n = MgStoryRankTotalGet(D_80110BDA_modesel);
             if (n >= 0) {
                 rank = 4;
                 if (n < 5) {
@@ -3259,7 +3259,7 @@ void func_8010DE88_modesel(s32 sel) {
         case 0:
         case 1:
         case 2:
-            func_800E905C_minigame(D_80110BDA_modesel);
+            MgStoryRankTotalGet(D_80110BDA_modesel);
             func_8010E280_modesel(1, 2);
             break;
         case 3:

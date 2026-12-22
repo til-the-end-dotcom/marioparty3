@@ -266,8 +266,8 @@ void m257_InitMinigame(omObjData *object) {
     s16 createCollidersId;
     s16 i;
 
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     m257_CreateFuncGroup(NULL, FGRP_CAMERA, 0, 4);
     m257_SetFunc(FGRP_CAMERA, 0, NULL, m257_InitCamera, 0);
     object->work[1] = FGRP_MINIGAME;
@@ -368,17 +368,17 @@ void m257_InitPlayer(omObjData *object) {
     player->chr = GwPlayer[m257_playerId[object->work[0]]].chr;
     temp_a1 = D_800A178C_main[player->chr][0];
     temp_a2 = D_800A178C_main[player->chr][1];
-    func_800E1BA8_minigame(object, temp_a1, temp_a2, m257_playerId[object->work[0]], var_a0, var_a0);
+    MgPlayerCreate(object, temp_a1, temp_a2, m257_playerId[object->work[0]], var_a0, var_a0);
     object->model[7] = ModelRead3(8, var_a0);
     Hu3DModelAttrChange(object->model[7], 4, 4);
     player->dustBillId = m257_SetBill(0x57, 0x10, BILL_ATTR_01 | BILL_ATTR_ANIM | BILL_ATTR_DISPOFF);
-    func_800E5A00_minigame(object, PLAYER_STATE_IDLE, HuCharDataIdGet(player->chr, 0), 1, 0);
-    func_800E5A00_minigame(object, PLAYER_STATE_WALK, HuCharDataIdGet(player->chr, 2), 1, 0);
-    func_800E5A00_minigame(object, PLAYER_STATE_JUMP, HuCharDataIdGet(player->chr, 4), 1, 19);
-    func_800E5A00_minigame(object, PLAYER_STATE_LAND, HuCharDataIdGet(player->chr, 0x1F), 1, 999);
-    func_800E5A00_minigame(object, PLAYER_STATE_WON, HuCharDataIdGet(player->chr, 0x30), 1, 999);
-    func_800E5A00_minigame(object, PLAYER_STATE_KNOCKED, HuCharDataIdGet(player->chr, 0x1A), 1, 0);
-    func_800E5A00_minigame(object, PLAYER_STATE_LOST, HuCharDataIdGet(player->chr, 0x36), 1, 999);
+    MgPlayerMotionRegisterData(object, PLAYER_STATE_IDLE, HuCharDataIdGet(player->chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(object, PLAYER_STATE_WALK, HuCharDataIdGet(player->chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(object, PLAYER_STATE_JUMP, HuCharDataIdGet(player->chr, 4), 1, 19);
+    MgPlayerMotionRegisterData(object, PLAYER_STATE_LAND, HuCharDataIdGet(player->chr, 0x1F), 1, 999);
+    MgPlayerMotionRegisterData(object, PLAYER_STATE_WON, HuCharDataIdGet(player->chr, 0x30), 1, 999);
+    MgPlayerMotionRegisterData(object, PLAYER_STATE_KNOCKED, HuCharDataIdGet(player->chr, 0x1A), 1, 0);
+    MgPlayerMotionRegisterData(object, PLAYER_STATE_LOST, HuCharDataIdGet(player->chr, 0x36), 1, 999);
     m257_SetPlayerState(player, PLAYER_STATE_IDLE, TRUE);
     player->nextState = -1;
     player->padId = ((s8 *)object->data)[0x57]; // TODO: figure out type.
@@ -402,7 +402,7 @@ void m257_InitPlayer(omObjData *object) {
 
 void m257_UpdatePlayer(omObjData *object) {
     m257_UpdateFuncGroup(object->work[1]);
-    func_800E4E30_minigame(object);
+    MgPlayerMotionUpdate(object);
 }
 
 void m257_InitCamera(FuncGroupContext *groupCtx, FuncContext *ctx) {
@@ -1233,7 +1233,7 @@ void m257_UpdatePlayerAnimation(FuncGroupContext *groupCtx, FuncContext *ctx) {
         player->updateAnimation = TRUE;
     }
     if (player->updateAnimation) {
-        func_800E5690_minigame(object, player->state);
+        MgPlayerMotionSet(object, player->state);
         if (player->state == PLAYER_STATE_WON) {
             CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m257_playerId[object->work[0]]].chr][0] | 0x30, -1, m257_playerId[object->work[0]]);
         }

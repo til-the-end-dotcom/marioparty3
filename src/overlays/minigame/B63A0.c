@@ -1,5 +1,8 @@
 #include "common.h"
 
+// Shared minigame code: player actions (jump, attack, land, get hit). Each one first calls an optional
+// per-minigame callback; a callback that returns 1 replaces the default behaviour.
+
 typedef struct MinigameE4510Work {
     /* 0x000 */ char unk000[0x144];
     /* 0x144 */ s32 (*callback)(void);
@@ -9,13 +12,13 @@ typedef struct MinigameCbWork {
     /* 0x000 */ char unk000[0x140];
     /* 0x140 */ s32 (*callback)(void);
 } MinigameCbWork;
-void func_800DFF3C_minigame(omObjData *, f32, f32, f32);
+void MgPlayerUpdateEnd(omObjData *, f32, f32, f32);
 
 typedef struct MinigameCb128Work {
     /* 0x000 */ char unk000[0x128];
     /* 0x128 */ s32 (*callback)(void);
 } MinigameCb128Work;
-void func_800DFE44_minigame(omObjData *);
+void MgPlayerHitDownUpdate(omObjData *);
 
 typedef struct MinigameActorWork {
     /* 0x000 */ char unk000[0x50];
@@ -23,7 +26,7 @@ typedef struct MinigameActorWork {
     /* 0x052 */ char unk052[0xCE];
     /* 0x120 */ s32 (*callback)(omObjData *, s32);
 } MinigameActorWork;
-void func_800E4C88_minigame(omObjData *, u8, f32, f32, f32, f32, f32);
+void MgPlayerEffectPlay(omObjData *, u8, f32, f32, f32, f32, f32);
 
 typedef struct MinigameCbPairWork {
     /* 0x000 */ char unk000[0x34];
@@ -68,155 +71,167 @@ typedef struct MinigameCbPairWork {
     /* 0x148 */ s32 (*callback148)(omObjData *, omObjData *, f32, f32);
     /* 0x14C */ s32 (*callback14C)(omObjData *, f32 *, f32 *, f32 *, f32 *, Vec *);
 } MinigameCbPairWork;
-void func_800E3928_minigame(omObjData *, MinigameCbPairWork *);
-void func_800E3EA4_minigame(omObjData *, MinigameCbPairWork *);
-void func_800E19FC_minigame(MinigameCbPairWork *, s32);
-void func_800E2E98_minigame(omObjData *);
+void MgPlayerJump(omObjData *, MinigameCbPairWork *);
+void MgPlayerAirAttack(omObjData *, MinigameCbPairWork *);
+void MgPlayerSePlay(MinigameCbPairWork *, s32);
+void MgPlayerGrabEnd(omObjData *);
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB76C_minigame;
 extern f32 D_800EB770_minigame;
-void func_800E2CA4_minigame(omObjData *, f32);
+void MgPlayerThrow(omObjData *, f32);
 f32 HuAngleWrap(f32);
 extern f32 D_800EB760_minigame;
 extern f32 D_800EB768_minigame;
 extern u8 D_800EB739_minigame;
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
-s32 func_800E5690_minigame(omObjData *, u16);
-void func_800E561C_minigame(omObjData *, s32);
-f32 func_800E2ED4_minigame(f32, f32, f32, f32);
-void func_800E3628_minigame(s16, Vec *);
+s32 MgPlayerMotionSet(omObjData *, u16);
+void MgPlayerSquashStart(omObjData *, s32);
+f32 MgDirDot(f32, f32, f32, f32);
+void MgShadowConform(s16, Vec *);
 
-void func_800E3820_minigame(omObjData *obj, MinigameCbPairWork *work) {
+// A button: callback while holding, otherwise jump.
+void MgPlayerButtonA(omObjData *obj, MinigameCbPairWork *work) {
     if (work->flags & 0x40) {
         if (work->unk38 == 1000.0f && (work->callbackA == NULL || work->callbackA(obj) != 1)) {
-            func_800E5690_minigame(obj, 0x23);
+            MgPlayerMotionSet(obj, 0x23);
         }
     } else {
-        func_800E3928_minigame(obj, work);
+        MgPlayerJump(obj, work);
     }
 }
 
-void func_800E38A4_minigame(omObjData *obj, MinigameCbPairWork *work) {
+// B button: callback while holding, otherwise attack.
+void MgPlayerButtonB(omObjData *obj, MinigameCbPairWork *work) {
     if (work->flags & 0x40) {
         if (work->unk38 == 1000.0f && (work->callbackB == NULL || work->callbackB(obj) != 1)) {
-            func_800E5690_minigame(obj, 0x24);
+            MgPlayerMotionSet(obj, 0x24);
         }
     } else {
-        func_800E3EA4_minigame(obj, work);
+        MgPlayerAirAttack(obj, work);
     }
 }
 
-void func_800E3928_minigame(omObjData *obj, MinigameCbPairWork *work) {
+// Starts a jump.
+void MgPlayerJump(omObjData *obj, MinigameCbPairWork *work) {
     if (work->callback10C == NULL || work->callback10C() != 1) {
-        if (work->unkB0 == 1.0f && func_800E5690_minigame(obj, 6) == 1) {
+        if (work->unkB0 == 1.0f && MgPlayerMotionSet(obj, 6) == 1) {
             work->unk38 = -D_800EB744_minigame;
             work->flags &= ~0x80;
-            func_800E19FC_minigame(work, 3);
+            MgPlayerSePlay(work, 3);
         }
     }
 }
 
 extern f32 D_800EB764_minigame;
-void func_800E23E0_minigame(omObjData *obj);
+void MgStickSmoothReset(omObjData *obj);
 
-void func_800E39CC_minigame(omObjData *obj, MinigameCbPairWork *work, s32 arg2, s16 dx, s16 dy) {
+// Starts idle or walking from the stick.
+void MgPlayerStickAction(omObjData *obj, MinigameCbPairWork *work, s32 arg2, s16 dx, s16 dy) {
     if (work->callback110 != NULL && work->callback110(obj, arg2) == 1) {
         return;
     }
     if (abs(dx) < 8 && abs(dy) < 8) {
         work->unk40 = D_800EB770_minigame;
-        func_800E5690_minigame(obj, 0x15);
-        func_800E19FC_minigame(work, 4);
-        func_800E23E0_minigame(obj);
+        MgPlayerMotionSet(obj, 0x15);
+        MgPlayerSePlay(work, 4);
+        MgStickSmoothReset(obj);
     } else {
-        func_800E5690_minigame(obj, 1);
+        MgPlayerMotionSet(obj, 1);
         work->unk40 = D_800EB764_minigame;
-        func_800E19FC_minigame(work, 1);
+        MgPlayerSePlay(work, 1);
     }
 }
 
-void func_800E3AB8_minigame(omObjData *obj, MinigameCbPairWork *work) {
-    s32 r = func_800E5690_minigame(obj, 8);
+// Z button action (motion 8), lets go of a held player (best guess).
+void MgPlayerHipDrop(omObjData *obj, MinigameCbPairWork *work) {
+    s32 r = MgPlayerMotionSet(obj, 8);
 
     if (r == 1 && (work->callback118 == NULL || work->callback118(obj) != 1)) {
         work->unk40 = D_800EB770_minigame;
         work->unk38 = -D_800EB744_minigame * 0.1f;
         if (work->flags & 0x10) {
-            func_800E2CA4_minigame(obj, D_800EB76C_minigame * 0.6f);
+            MgPlayerThrow(obj, D_800EB76C_minigame * 0.6f);
         }
-        func_800E19FC_minigame(work, 10);
+        MgPlayerSePlay(work, 10);
     }
 }
 
-void func_800E3B98_minigame(omObjData *obj, MinigameCbPairWork *work, s32 arg2, f32 x, f32 y, f32 z) {
+// Reaction with rumble, when hit from above (best guess).
+void MgPlayerStomped(omObjData *obj, MinigameCbPairWork *work, s32 arg2, f32 x, f32 y, f32 z) {
     if (work->callback11C == NULL || work->callback11C(obj, arg2) != 1) {
         work->unk38 = -D_800EB744_minigame * 0.6f;
-        func_800E4C88_minigame(obj, 7, x, y, z, 0, 0);
-        func_800E4C88_minigame(obj, 8, x, y, z, 0, 0);
+        MgPlayerEffectPlay(obj, 7, x, y, z, 0, 0);
+        MgPlayerEffectPlay(obj, 8, x, y, z, 0, 0);
         work->flags |= 0x80;
-        func_800E19FC_minigame(work, 11);
+        MgPlayerSePlay(work, 11);
         omVibrate(work->player, 10, 0, 10);
     }
 }
 
-void func_800E3CA0_minigame(omObjData *obj, MinigameActorWork *work, s32 arg2, f32 x, f32 y, f32 z) {
+// Landing motion.
+void MgPlayerLand(omObjData *obj, MinigameActorWork *work, s32 arg2, f32 x, f32 y, f32 z) {
     if (work->callback == NULL || work->callback(obj, arg2) != 1) {
-        func_800E5690_minigame(obj, 0x12);
-        func_800E4C88_minigame(obj, 8, x, y, z, 0, 0);
+        MgPlayerMotionSet(obj, 0x12);
+        MgPlayerEffectPlay(obj, 8, x, y, z, 0, 0);
         work->flags &= ~0x80;
     }
 }
 
-void func_800E3D3C_minigame(omObjData *obj, MinigameCbPairWork *work) {
+// Punch, or throw when holding someone.
+void MgPlayerPunch(omObjData *obj, MinigameCbPairWork *work) {
     if (work->callback13C == NULL || ((s32(*)(omObjData *))work->callback13C)(obj) != 1) {
         if (work->flags & 0x10) {
-            if (func_800E5690_minigame(obj, 20) == 1) {
+            if (MgPlayerMotionSet(obj, 20) == 1) {
                 work->unk38 = -D_800EB744_minigame * 0.4f;
-                func_800E2E98_minigame(obj);
-                func_800E19FC_minigame(work, 12);
+                MgPlayerGrabEnd(obj);
+                MgPlayerSePlay(work, 12);
             }
-        } else if (func_800E5690_minigame(obj, 7) == 1) {
+        } else if (MgPlayerMotionSet(obj, 7) == 1) {
             work->unk38 = -D_800EB744_minigame * 0.4f;
-            func_800E19FC_minigame(work, 6);
+            MgPlayerSePlay(work, 6);
         }
     }
 }
 
-void func_800E3E24_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
+// Callback, else MgPlayerUpdateEnd.
+void MgPlayerUpdateEndCall(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameCbWork *work = obj->data;
 
     if (work->callback == NULL || work->callback() != 1) {
-        func_800DFF3C_minigame(obj, x, y, z);
+        MgPlayerUpdateEnd(obj, x, y, z);
     }
 }
 
-void func_800E3EA4_minigame(omObjData *obj, MinigameCbPairWork *work) {
+// Attack in the air, or throw when holding (best guess).
+void MgPlayerAirAttack(omObjData *obj, MinigameCbPairWork *work) {
     if (work->callback124 == NULL || work->callback124() != 1) {
         if (work->flags & 0x10) {
-            if (func_800E5690_minigame(obj, 20) == 1) {
-                func_800E2E98_minigame(obj);
-                func_800E19FC_minigame(work, 12);
+            if (MgPlayerMotionSet(obj, 20) == 1) {
+                MgPlayerGrabEnd(obj);
+                MgPlayerSePlay(work, 12);
             }
-        } else if (func_800E5690_minigame(obj, 5) == 1) {
-            func_800E19FC_minigame(work, 5);
+        } else if (MgPlayerMotionSet(obj, 5) == 1) {
+            MgPlayerSePlay(work, 5);
         }
     }
 }
 
-void func_800E3F44_minigame(omObjData *obj, s32 flags, f32 x, f32 y, f32 z) {
+// Callback, else the hit-down or end update (best guess).
+void MgPlayerDownUpdateCall(omObjData *obj, s32 flags, f32 x, f32 y, f32 z) {
     MinigameCb128Work *work = obj->data;
 
     if (work->callback == NULL || work->callback() != 1) {
         if (flags & 0x80) {
-            func_800DFE44_minigame(obj);
+            MgPlayerHitDownUpdate(obj);
         } else {
-            func_800DFF3C_minigame(obj, x, y, z);
+            MgPlayerUpdateEnd(obj, x, y, z);
         }
     }
 }
 
-void func_800E3FD8_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
+// Keeps a held player with the holder (best guess).
+void MgPlayerHoldUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameCbPairWork *work = obj->data;
     MinigameCbPairWork *otherWork;
     omObjData *other;
@@ -243,9 +258,9 @@ void func_800E3FD8_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
                     dy = other->trans.y - y;
                     dz = other->trans.z - z;
                     if (HuSqrtf(dx * dx + dy * dy + dz * dz) < otherWork->radius + work->hitRadius) {
-                        func_800E561C_minigame(other, 1);
-                        func_800E5690_minigame(other, 0);
-                        func_800E4C88_minigame(obj, 7, x, y, z, 0.0f, 0.0f);
+                        MgPlayerSquashStart(other, 1);
+                        MgPlayerMotionSet(other, 0);
+                        MgPlayerEffectPlay(obj, 7, x, y, z, 0.0f, 0.0f);
                     }
                 }
             }
@@ -253,7 +268,8 @@ void func_800E3FD8_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
     }
 }
 
-void func_800E4248_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
+// Updates a player who is being held (best guess).
+void MgPlayerHeldUpdate(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameCbPairWork *work = obj->data;
     MinigameCbPairWork *otherWork;
     omObjData *other;
@@ -282,7 +298,7 @@ void func_800E4248_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
                     dy = other->trans.y - y;
                     dz = other->trans.z - z;
                     if (HuSqrtf(dx * dx + dy * dy + dz * dz) < otherWork->radius + work->hitRadius) {
-                        func_800E5690_minigame(other, 0x25);
+                        MgPlayerMotionSet(other, 0x25);
                         otherWork->unk40 = D_800EB760_minigame * 2.0f;
                         otherWork->angle = HuAngleWrap(atan2df(dx, dz) + 90.0f);
                         otherWork->unkC0 = 90;
@@ -293,7 +309,8 @@ void func_800E4248_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
     }
 }
 
-s32 func_800E4510_minigame(omObjData *obj) {
+// False only when the callback returns 1 (best guess).
+s32 MgPlayerCallbackCheck(omObjData *obj) {
     MinigameE4510Work *work = obj->data;
 
     if (work->callback != NULL && work->callback() == 1) {
@@ -302,7 +319,8 @@ s32 func_800E4510_minigame(omObjData *obj) {
     return 1;
 }
 
-void func_800E454C_minigame(omObjData *obj, omObjData *other, f32 dx, f32 dz, u16 arg4) {
+// What happens when one player's attack touches another.
+void MgPlayerHit(omObjData *obj, omObjData *other, f32 dx, f32 dz, u16 arg4) {
     MinigameCbPairWork *work = obj->data;
     MinigameCbPairWork *otherWork = other->data;
     f32 dot;
@@ -310,12 +328,12 @@ void func_800E454C_minigame(omObjData *obj, omObjData *other, f32 dx, f32 dz, u1
     if (work->callback148 == NULL || work->callback148(obj, other, dx, dz) != 1) {
         if (!(otherWork->flags & 0x200)) {
             dot = sindf(otherWork->angle);
-            dot = func_800E2ED4_minigame(dot, cosdf(otherWork->angle), dx, dz);
+            dot = MgDirDot(dot, cosdf(otherWork->angle), dx, dz);
             if (otherWork->flags & 0x10) {
-                func_800E2CA4_minigame(other, D_800EB768_minigame);
+                MgPlayerThrow(other, D_800EB768_minigame);
             }
             if (dot < 0.0f) {
-                func_800E5690_minigame(other, 0x1E);
+                MgPlayerMotionSet(other, 0x1E);
                 if (otherWork->unk38 == 1000.0f) {
                     otherWork->unk40 = -D_800EB760_minigame;
                 } else {
@@ -324,7 +342,7 @@ void func_800E454C_minigame(omObjData *obj, omObjData *other, f32 dx, f32 dz, u1
                 }
                 otherWork->angle = HuAngleWrap(work->angle + 180.0f);
             } else {
-                func_800E5690_minigame(other, 0x1F);
+                MgPlayerMotionSet(other, 0x1F);
                 if (otherWork->unk38 == 1000.0f) {
                     otherWork->unk40 = D_800EB760_minigame;
                 } else {
@@ -333,8 +351,8 @@ void func_800E454C_minigame(omObjData *obj, omObjData *other, f32 dx, f32 dz, u1
                 }
                 otherWork->angle = work->angle;
             }
-            func_800E4C88_minigame(obj, 6, other->trans.x, other->trans.y, other->trans.z, 0.0f, atan2df(dx, dz) + 180.0f);
-            func_800E19FC_minigame(work, 8);
+            MgPlayerEffectPlay(obj, 6, other->trans.x, other->trans.y, other->trans.z, 0.0f, atan2df(dx, dz) + 180.0f);
+            MgPlayerSePlay(work, 8);
             omVibrate(work->player, 2, 3, 10);
             omVibrate(otherWork->player, 20, 0, 20);
         }
@@ -343,7 +361,8 @@ void func_800E454C_minigame(omObjData *obj, omObjData *other, f32 dx, f32 dz, u1
     }
 }
 
-void func_800E47D8_minigame(omObjData *obj, f32 y) {
+// Starts falling or bouncing from a height.
+void MgPlayerFallStart(omObjData *obj, f32 y) {
     MinigameCbPairWork *work = obj->data;
 
     if (work->callback114 == NULL || work->callback114(obj, &y) != 1) {
@@ -355,7 +374,8 @@ void func_800E47D8_minigame(omObjData *obj, f32 y) {
     }
 }
 
-void func_800E4890_minigame(omObjData *obj, f32 x, f32 y, f32 z, f32 floorY, Vec *normal) {
+// Places and scales the player's shadow.
+void MgPlayerShadowUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 floorY, Vec *normal) {
     MinigameCbPairWork *work = obj->data;
     f32 scale;
 
@@ -379,7 +399,7 @@ void func_800E4890_minigame(omObjData *obj, f32 x, f32 y, f32 z, f32 floorY, Vec
                 }
                 Hu3DModelPosSet(obj->model[1], x, floorY, z);
             }
-            func_800E3628_minigame(obj->model[1], normal);
+            MgShadowConform(obj->model[1], normal);
             Hu3DModelAttrChange(obj->model[1], 4, 0);
         } else {
             Hu3DModelAttrChange(obj->model[1], 4, 4);

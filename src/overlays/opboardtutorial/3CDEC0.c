@@ -403,7 +403,7 @@ void func_801068E4_opboardtutorial(OpBoardTutWork *work) {
 extern s32 D_80100D90_shared_board;
 extern Object *D_80107764_opboardtutorial;
 extern s16 D_80107770_opboardtutorial[7];
-void *func_800E210C_minigame(s32, s32, s32);
+void *MgPlayerMotionLoad(s32, s32, s32);
 void MBDiceValForceSet(s32, s32);
 void func_80106254_opboardtutorial(void);
 
@@ -431,7 +431,7 @@ void func_80106990_opboardtutorial(void) {
     HuWinStyledOpen(D_80107768_opboardtutorial, 1);
     MBWinAllPadInputWait(D_80107768_opboardtutorial);
     HuWinStyledClose(D_80107768_opboardtutorial, 1);
-    win = func_800E210C_minigame(2, 0xBE, 1);
+    win = MgPlayerMotionLoad(2, 0xBE, 1);
     for (i = 0; i < 4; i++) {
         switch (i) {
             case 0:

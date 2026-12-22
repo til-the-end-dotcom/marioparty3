@@ -661,8 +661,8 @@ void opDuelTutorial_ExecExplanation(void) {
         HuPrcSleep(20);
         choice[0] = 1;
         choice[1] = 2;
-        func_800E1854_minigame(win0);
-        func_800E1854_minigame(win1);
+        MgPlayerIndexGet(win0);
+        MgPlayerIndexGet(win1);
         MBDMotionSet(opDuelTutorial_Partners[0], 0, 2);
         MBDMotionSet(opDuelTutorial_Partners[1], 0, 2);
         MBDVecDirGet(&opDuelTutorial_Partners[0]->coords, &opDuelTutorial_PartnerSlotPos[(choice[0] - 1) * 2], &opDuelTutorial_Partners[0]->rot);

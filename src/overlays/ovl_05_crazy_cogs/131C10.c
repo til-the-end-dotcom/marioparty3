@@ -120,10 +120,10 @@ extern f32 D_8010BA34_crazy_cogs;
 extern f32 D_8010BA38_crazy_cogs;
 extern omObjData *D_800EC1C0_minigame[];
 void espAttrSet(u16, s32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E1404_minigame(omObjData *, f32, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgObjCircleInSet(omObjData *, f32, f32);
 
 typedef struct MgCamDef {
     /* 0x00 */ f32 scissor[4];
@@ -172,7 +172,7 @@ extern s32 D_800A178C_main[][6];
 extern s32 D_800A178C_main[][6];
 void func_8010787C_crazy_cogs(void);
 
-void func_800DDD94_minigame(omObjData *);
+void MgPlayerMain(omObjData *);
 extern s16 D_8010DE08_crazy_cogs[];
 
 void func_801097EC_crazy_cogs(omObjData *);
@@ -447,10 +447,10 @@ void func_80106270_crazy_cogs(omObjData *obj) {
     memset(work, 0, sizeof(CrazyCogsPlayerWork));
     work->unk03 = 1;
     work->unk04 = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 0.5f);
-    func_800E1310_minigame(obj, 10.0f);
-    func_800E1404_minigame(D_800EC1C0_minigame[0], 0.0f, 360.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 0.5f);
+    MgFloorGripSet(obj, 10.0f);
+    MgObjCircleInSet(D_800EC1C0_minigame[0], 0.0f, 360.0f);
     obj->model[0] = -1;
     obj->func = (void (*)(omObjData *))func_80106268_crazy_cogs;
 }
@@ -1088,11 +1088,11 @@ void func_80108190_crazy_cogs(omObjData *obj) {
             }
             slot->unk44.y = obj->trans.y;
             slot->unk4[7]++;
-            func_800E5690_minigame(obj, 0x12);
+            MgPlayerMotionSet(obj, 0x12);
             HmfModelData[obj->model[0]].unk40 = 0.0f;
             HmfModelData[obj->model[0]].unk44 = 0.0f;
             func_80105B04_crazy_cogs(obj->work[1]);
-            func_800DDD94_minigame(obj);
+            MgPlayerMain(obj);
             HuAudFXStop((s16)(obj->work[3] * 2 + 2));
             HuAudFXPlayPlayerChecked(0x325, obj->work[0]);
             CharFXPlayPlayer(0x286, obj->work[0]);
@@ -1199,7 +1199,7 @@ void func_801087B8_crazy_cogs(omObjData *obj) {
             data->unk40 = 0;
         }
         if (D_8010B9A0_crazy_cogs > 0) {
-            func_800E5690_minigame(obj, 0xD);
+            MgPlayerMotionSet(obj, 0xD);
             CharVoicePlay((D_8010B810_crazy_cogs[GwPlayer[obj->work[0]].chr] << 0x10) | 0x30);
         }
     } else {
@@ -1223,7 +1223,7 @@ void func_801087B8_crazy_cogs(omObjData *obj) {
                 break;
         }
     }
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
 }
 
@@ -1248,8 +1248,8 @@ void func_80108B0C_crazy_cogs(omObjData *obj) {
     chr = GwPlayer[obj->work[0]].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
-    func_800E18D8_minigame();
-    func_800E1BA8_minigame(obj, m0, m1, (u16)obj->work[0], 0x299, 0x289);
+    MgPhysicsInit();
+    MgPlayerCreate(obj, m0, m1, (u16)obj->work[0], 0x299, 0x289);
     ((CogsObjData *)obj->data)->unkEC = 0;
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
     Hu3DModelAttrChange(obj->model[1], 0x60, 0x20);
@@ -1257,14 +1257,14 @@ void func_80108B0C_crazy_cogs(omObjData *obj) {
     Hu3DModelDynamicFree(obj->model[1]);
     obj->model[3] = ModelRead3(3, 0x2BD);
     obj->model[4] = ModelRead3(4, 0x2BD);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
-    func_800E5978_minigame(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
-    func_800E5978_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    MgPlayerMotionRegister(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
+    MgPlayerMotionRegister(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
+    MgPlayerMotionSet(obj, 0);
     D_800EBE24_minigame = 1;
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
@@ -2076,7 +2076,7 @@ extern s8 D_8010B9A0_crazy_cogs;
 void func_8010B0F4_crazy_cogs(omObjData *);
 
 void func_8010B46C_crazy_cogs(omObjData *obj) {
-    func_800E6F0C_minigame(2);
+    MgFlowStateSet(2);
     D_8010B99C_crazy_cogs = 0;
     D_8010B997_crazy_cogs = 0;
     D_8010DE66_crazy_cogs = 0;
@@ -2141,7 +2141,7 @@ void func_8010B6E0_crazy_cogs(void) {
     omAddObj(0x7D0, 0, 0, -1, func_8010B46C_crazy_cogs);
     omAddObj(0x7D0, 0, 0, -1, func_8010B09C_crazy_cogs);
     func_80105A3C_crazy_cogs();
-    func_800E5EA0_minigame((D_80111B50_vine_with_me_Struct *)D_8010B830_crazy_cogs);
+    MgFlowInit((D_80111B50_vine_with_me_Struct *)D_8010B830_crazy_cogs);
 }
 
 const s16 D_8010B97C_crazy_cogs[] = { -32160, -32159, -32158, 0, 0, 0, 0, 0, 0, 0 };

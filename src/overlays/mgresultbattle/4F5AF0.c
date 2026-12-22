@@ -3,59 +3,29 @@
 #include "game/object.h"
 #include "game/wipe.h"
 #include "../ovl_80_shared_board/FA250.h"
+#include "mgResultBattle.h"
 
-void func_80105E0C_mgresultbattle(void);
-void func_80105F78_mgresultbattle(Gfx **, s32, s32);
-void func_80105EF4_mgresultbattle(void);
-void func_801060A4_mgresultbattle(void);
-void func_80106660_mgresultbattle(void);
-void func_80106BA0_mgresultbattle(void);
-void func_80107400_mgresultbattle(void);
-void func_80107D10_mgresultbattle(void);
-void func_80108130_mgresultbattle(void);
-void MBBackCreate(s32, s32);
-void func_80105CAC_mgresultbattle(omObjData *);
-void func_80105E64_mgresultbattle(omObjData *);
-void func_80105F50_mgresultbattle(void);
+extern s32 mgResultBattle_BackTbl[];
 
-extern u8 D_80108F8C_mgresultbattle[4];
-extern s32 D_80108908_mgresultbattle[];
-void func_80107610_mgresultbattle(void);
-extern void (*D_80108F94_mgresultbattle)(void);
-void func_801082C0_mgresultbattle(void);
-extern void (*D_80108F88_mgresultbattle)(void);
-extern s8 D_801088D8_mgresultbattle;
+extern omObjData *mgResultBattle_Carrier;
 
-extern s32 D_801088E0_mgresultbattle[4];
+extern const Vec mgResultBattle_PlacePos[4];
 
-extern omObjData *D_80108F90_mgresultbattle;
-
-extern u16 D_80108F30_mgresultbattle[];
-extern u16 D_80108F38_mgresultbattle[][3];
-
-extern omObjData *D_80108F7C_mgresultbattle;
-
-extern const s32 D_80108A00_mgresultbattle[];
-extern const f32 D_80108A10_mgresultbattle[];
-extern const Vec D_801089D0_mgresultbattle[4];
-extern void (*D_80108F80_mgresultbattle)(omObjData *);
-void func_80107F94_mgresultbattle(void);
-void func_80107F9C_mgresultbattle(omObjData *);
-
-void func_80107D10_mgresultbattle(void) {
+// Creates the rank stands and runs their state.
+void mgResultBattle_StandProc(void) {
     omObjData *obj;
     s32 i;
 
     obj = omAddObj(0x14, 8, 8, -1, NULL);
-    D_80108F7C_mgresultbattle = obj;
+    mgResultBattle_StandObj = obj;
     obj->model[0] = ModelRead3(0x1B0005, 0x2B9);
     for (i = 0; i < 4; i++) {
-        obj->model[i + 1] = ModelRead3(D_80108A00_mgresultbattle[GwPlayer[(s8)D_80108F8C_mgresultbattle[i]].bonusCoin], 0x16B9);
+        obj->model[i + 1] = ModelRead3(mgResultBattle_StandModelFiles[GwPlayer[(s8)mgResultBattle_PlaceOrder[i]].bonusCoin], 0x16B9);
         Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
         Hu3DMotionAttrChange(obj->model[i + 1], 1, 1);
         Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
-        Hu3DModelPosSet(obj->model[i + 1], D_801089D0_mgresultbattle[i].x, D_801089D0_mgresultbattle[i].y, D_801089D0_mgresultbattle[i].z);
-        Hu3DModelRotSet(obj->model[i + 1], 0.0f, D_80108A10_mgresultbattle[i], 0.0f);
+        Hu3DModelPosSet(obj->model[i + 1], mgResultBattle_PlacePos[i].x, mgResultBattle_PlacePos[i].y, mgResultBattle_PlacePos[i].z);
+        Hu3DModelRotSet(obj->model[i + 1], 0.0f, mgResultBattle_StandRotY[i], 0.0f);
         Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
         Hu3DMotionTimeSet(obj->model[i + 1], D_800CCF58_main[HmfModelData[obj->model[i + 1]].unk02].unk02);
         Hu3DMotionAttrChange(obj->model[i + 1], 1, 1);
@@ -64,34 +34,29 @@ void func_80107D10_mgresultbattle(void) {
     obj->trans.y = -5.0f;
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    omPrcSetDestructor(0, func_80107F94_mgresultbattle);
-    D_80108F80_mgresultbattle = func_80107F9C_mgresultbattle;
+    omPrcSetDestructor(0, mgResultBattle_StandDestroy);
+    mgResultBattle_StandState = mgResultBattle_UpdateStands;
     HuPrcSleep(2);
     while (1) {
-        D_80108F80_mgresultbattle(obj);
+        mgResultBattle_StandState(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80107F94_mgresultbattle(void) {
+// Empty destructor.
+void mgResultBattle_StandDestroy(void) {
 }
 
-const u32 D_801089C0_mgresultbattle[] = { 10, 20, 30, 40 };
+const u32 mgResultBattle_LeftoverWeight[] = { 10, 20, 30, 40 };
 
-const Vec D_801089D0_mgresultbattle[4] = { { -450.0f, 0.0f, 0.0f }, { -150.0f, 0.0f, 0.0f }, { 150.0f, 0.0f, 0.0f }, { 450.0f, 0.0f, 0.0f } };
+const Vec mgResultBattle_PlacePos[4] = { { -450.0f, 0.0f, 0.0f }, { -150.0f, 0.0f, 0.0f }, { 150.0f, 0.0f, 0.0f }, { 450.0f, 0.0f, 0.0f } };
 
-const s32 D_80108A00_mgresultbattle[] = { 0x1B0001, 0x1B0002, 0x1B0003, 0x1B0004 };
+const s32 mgResultBattle_StandModelFiles[] = { 0x1B0001, 0x1B0002, 0x1B0003, 0x1B0004 };
 
-const f32 D_80108A10_mgresultbattle[] = { 10.0f, 2.0f, -2.0f, -10.0f };
+const f32 mgResultBattle_StandRotY[] = { 10.0f, 2.0f, -2.0f, -10.0f };
 
-typedef struct MRBPlayerObj {
-    omObjData *obj;
-    void (*func)();
-} MRBPlayerObj;
-extern MRBPlayerObj D_80108F50_mgresultbattle[4];
-void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
-
-void func_80107F9C_mgresultbattle(omObjData *obj) {
+// Keeps each player on the "chara" node of their stand.
+void mgResultBattle_UpdateStands(omObjData *obj) {
     f32 mtx[4][4];
     s32 i;
     s16 model;
@@ -99,15 +64,16 @@ void func_80107F9C_mgresultbattle(omObjData *obj) {
     for (i = 0; i < 4; i++) {
         model = obj->model[i + 1];
         Hu3DMotionObjMtxGet(model, HmfModelData[model].unk40, "chara", mtx);
-        Hu3DModelPosSet(D_80108F50_mgresultbattle[i].obj->model[1],
-                        mtx[3][0] + D_801089D0_mgresultbattle[i].x,
-                        mtx[3][1] + D_801089D0_mgresultbattle[i].y,
-                        mtx[3][2] + D_801089D0_mgresultbattle[i].z);
+        Hu3DModelPosSet(mgResultBattle_PlayerObj[i].obj->model[1],
+                        mtx[3][0] + mgResultBattle_PlacePos[i].x,
+                        mtx[3][1] + mgResultBattle_PlacePos[i].y,
+                        mtx[3][2] + mgResultBattle_PlacePos[i].z);
     }
 }
 
-void func_801080A0_mgresultbattle(void) {
-    omObjData *obj = D_80108F7C_mgresultbattle;
+// Plays the stand motions again from the start. Nothing in the overlay calls it.
+void mgResultBattle_RestartStandMotion(void) {
+    omObjData *obj = mgResultBattle_StandObj;
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -117,11 +83,8 @@ void func_801080A0_mgresultbattle(void) {
     }
 }
 
-extern omObjData *D_80108F84_mgresultbattle;
-void func_8010829C_mgresultbattle(void);
-void func_801082A4_mgresultbattle(void);
-
-void func_80108130_mgresultbattle(void) {
+// Creates the coin number sprites and runs their state.
+void mgResultBattle_HudProc(void) {
     omObjData *obj;
     s16 sprite;
     s16 sprite2;
@@ -129,55 +92,55 @@ void func_80108130_mgresultbattle(void) {
     s32 j;
 
     obj = omAddObj(20, 0, 0, -1, NULL);
-    D_80108F84_mgresultbattle = obj;
+    mgResultBattle_HudObj = obj;
     sprite = espFileLoad(0x1B0006);
     for (j = 0; j < 4; j++) {
-        D_80108F30_mgresultbattle[j] = InitEspriteSlot(sprite, 0, 0);
-        espDispOff(D_80108F30_mgresultbattle[j]);
+        mgResultBattle_NumBackSlot[j] = InitEspriteSlot(sprite, 0, 0);
+        espDispOff(mgResultBattle_NumBackSlot[j]);
     }
     sprite2 = espFileLoad(0x1B0007);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
-            D_80108F38_mgresultbattle[i][j] = InitEspriteSlot(sprite2, 0, 0);
-            espDispOff(D_80108F38_mgresultbattle[i][j]);
+            mgResultBattle_DigitSlot[i][j] = InitEspriteSlot(sprite2, 0, 0);
+            espDispOff(mgResultBattle_DigitSlot[i][j]);
         }
     }
-    omPrcSetDestructor(0, func_801082A4_mgresultbattle);
-    D_80108F88_mgresultbattle = func_8010829C_mgresultbattle;
+    omPrcSetDestructor(0, mgResultBattle_HudDestroy);
+    mgResultBattle_HudState = mgResultBattle_HudIdle;
     while (TRUE) {
-        ((void (*)(omObjData *))D_80108F88_mgresultbattle)(obj);
+        ((void (*)(omObjData *))mgResultBattle_HudState)(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010829C_mgresultbattle(void) {
+// Empty state.
+void mgResultBattle_HudIdle(void) {
 }
 
-void func_801082A4_mgresultbattle(void) {
+// Empty destructor.
+void mgResultBattle_HudDestroy(void) {
 }
 
-void func_801082AC_mgresultbattle(void) {
-    D_80108F88_mgresultbattle = func_801082C0_mgresultbattle;
+// Starts showing the payouts.
+void mgResultBattle_StartPayoutDisplay(void) {
+    mgResultBattle_HudState = mgResultBattle_ShowPayout;
 }
 
-void espScaleSet(u16, f32, f32);
-void func_80108510_mgresultbattle(s16, s16, s16);
-void func_80106918_mgresultbattle(void);
-
-void func_801082C0_mgresultbattle(void) {
+// Shows each player's payout above them, then starts the reactions.
+void mgResultBattle_ShowPayout(void) {
     Vec pos;
     Vec2f scr;
     Vec2f spot[4];
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        pos.x = HmfModelData[D_80108F50_mgresultbattle[i].obj->model[1]].pos.x;
-        pos.y = HmfModelData[D_80108F50_mgresultbattle[i].obj->model[1]].pos.y;
-        pos.z = HmfModelData[D_80108F50_mgresultbattle[i].obj->model[1]].pos.z;
+        pos.x = HmfModelData[mgResultBattle_PlayerObj[i].obj->model[1]].pos.x;
+        pos.y = HmfModelData[mgResultBattle_PlayerObj[i].obj->model[1]].pos.y;
+        pos.z = HmfModelData[mgResultBattle_PlayerObj[i].obj->model[1]].pos.z;
         Hu3DCam3DToScreen(0, &pos, &scr);
-        espPosSet(D_80108F30_mgresultbattle[i], scr.x, (s32)scr.y - 48);
-        espDispOn(D_80108F30_mgresultbattle[i]);
-        espScaleSet(D_80108F30_mgresultbattle[i], 0.0f, 0.0f);
+        espPosSet(mgResultBattle_NumBackSlot[i], scr.x, (s32)scr.y - 48);
+        espDispOn(mgResultBattle_NumBackSlot[i]);
+        espScaleSet(mgResultBattle_NumBackSlot[i], 0.0f, 0.0f);
         spot[i] = scr;
     }
     for (i = 0; i < 20; i++) {
@@ -185,46 +148,46 @@ void func_801082C0_mgresultbattle(void) {
         HuPrcVSleep();
     }
     for (i = 0; i < 4; i++) {
-        espScaleSet(D_80108F30_mgresultbattle[i], 1.0f, 1.0f);
-        func_80108510_mgresultbattle(i, spot[i].x, (s32)spot[i].y - 48);
+        espScaleSet(mgResultBattle_NumBackSlot[i], 1.0f, 1.0f);
+        mgResultBattle_ShowCoinNum(i, spot[i].x, (s32)spot[i].y - 48);
     }
-    func_80106918_mgresultbattle();
+    mgResultBattle_StartPlayerReactions();
     HuPrcSleep(50);
-    D_80108F88_mgresultbattle = func_8010829C_mgresultbattle;
+    mgResultBattle_HudState = mgResultBattle_HudIdle;
 }
 
-void espImageSet(u16, s16);
-
-void func_80108510_mgresultbattle(s16 player, s16 x, s16 y) {
-    s32 coin = GwPlayer[(s8)D_80108F8C_mgresultbattle[player]].gameCoin;
+// Draws one payout as two or three digit sprites.
+void mgResultBattle_ShowCoinNum(s16 place, s16 x, s16 y) {
+    s32 coin = GwPlayer[(s8)mgResultBattle_PlaceOrder[place]].gameCoin;
 
     if (coin < 10) {
-        espDispOn(D_80108F38_mgresultbattle[player][0]);
-        espDispOn(D_80108F38_mgresultbattle[player][1]);
-        espPosSet(D_80108F38_mgresultbattle[player][0], x - 6, y - 18);
-        espPosSet(D_80108F38_mgresultbattle[player][1], x + 4, y - 18);
-        espImageSet(D_80108F38_mgresultbattle[player][0], 11);
-        espImageSet(D_80108F38_mgresultbattle[player][1], coin % 10);
+        espDispOn(mgResultBattle_DigitSlot[place][0]);
+        espDispOn(mgResultBattle_DigitSlot[place][1]);
+        espPosSet(mgResultBattle_DigitSlot[place][0], x - 6, y - 18);
+        espPosSet(mgResultBattle_DigitSlot[place][1], x + 4, y - 18);
+        espImageSet(mgResultBattle_DigitSlot[place][0], 11);
+        espImageSet(mgResultBattle_DigitSlot[place][1], coin % 10);
     } else {
-        espDispOn(D_80108F38_mgresultbattle[player][0]);
-        espDispOn(D_80108F38_mgresultbattle[player][1]);
-        espDispOn(D_80108F38_mgresultbattle[player][2]);
-        espPosSet(D_80108F38_mgresultbattle[player][0], x - 11, y - 18);
-        espPosSet(D_80108F38_mgresultbattle[player][1], x - 1, y - 18);
-        espPosSet(D_80108F38_mgresultbattle[player][2], x + 9, y - 18);
+        espDispOn(mgResultBattle_DigitSlot[place][0]);
+        espDispOn(mgResultBattle_DigitSlot[place][1]);
+        espDispOn(mgResultBattle_DigitSlot[place][2]);
+        espPosSet(mgResultBattle_DigitSlot[place][0], x - 11, y - 18);
+        espPosSet(mgResultBattle_DigitSlot[place][1], x - 1, y - 18);
+        espPosSet(mgResultBattle_DigitSlot[place][2], x + 9, y - 18);
         if (coin < 100) {
-            espImageSet(D_80108F38_mgresultbattle[player][0], 11);
+            espImageSet(mgResultBattle_DigitSlot[place][0], 11);
         } else {
-            espImageSet(D_80108F38_mgresultbattle[player][0], coin / 100 % 10);
+            espImageSet(mgResultBattle_DigitSlot[place][0], coin / 100 % 10);
         }
-        espImageSet(D_80108F38_mgresultbattle[player][1], coin / 10 % 10);
-        espImageSet(D_80108F38_mgresultbattle[player][2], coin % 10);
+        espImageSet(mgResultBattle_DigitSlot[place][1], coin / 10 % 10);
+        espImageSet(mgResultBattle_DigitSlot[place][2], coin % 10);
     }
 }
 
-void func_80108858_mgresultbattle(s16 index) {
-    espDispOff(D_80108F30_mgresultbattle[index]);
-    espDispOff(D_80108F38_mgresultbattle[index][0]);
-    espDispOff(D_80108F38_mgresultbattle[index][1]);
-    espDispOff(D_80108F38_mgresultbattle[index][2]);
+// Hides one payout. Nothing in the overlay calls it.
+void mgResultBattle_HideCoinNum(s16 index) {
+    espDispOff(mgResultBattle_NumBackSlot[index]);
+    espDispOff(mgResultBattle_DigitSlot[index][0]);
+    espDispOff(mgResultBattle_DigitSlot[index][1]);
+    espDispOff(mgResultBattle_DigitSlot[index][2]);
 }

@@ -47,7 +47,7 @@ extern f32 D_8010A230_water_whirled[];
 extern Vec D_8010A200_water_whirled[];
 void func_80108898_water_whirled(omObjData *obj, WaterWhirledHitSphere *sphere);
 void func_801089C0_water_whirled(omObjData *obj, f32 x, f32 z);
-void func_800DD530_minigame(omObjData *, WaterWhirledHitSphere *, s32);
+void MgPlayerWallCheck(omObjData *, WaterWhirledHitSphere *, s32);
 
 extern omObjData *D_800EC598_minigame[];
 extern s32 D_8010A280_water_whirled;
@@ -57,7 +57,7 @@ extern s32 D_8010A3AC_water_whirled[];
 extern Vec D_8010A880_water_whirled[][20];
 
 extern u16 D_800EC280_minigame;
-void func_800DFCDC_minigame(f32, f32, f32);
+void MgPlayerPushAdd(f32, f32, f32);
 
 extern s32 D_8010AC48_water_whirled[4];
 extern s32 D_8010AC58_water_whirled[4];
@@ -68,11 +68,11 @@ extern s32 D_8010A3EC_water_whirled[4];
 
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
-void func_800E1490_minigame(s32);
+void MgStageObjSet(s32);
 void func_800E1804_minigame(void);
-void func_800E18D8_minigame(void);
-void func_800E5EA0_minigame(void *);
-void func_800EA0FC_minigame(s32, s32, f32);
+void MgPhysicsInit(void);
+void MgFlowInit(void *);
+void MgGaugeRangeSet(s32, s32, f32);
 void func_80105EA0_water_whirled(void);
 void func_801071BC_water_whirled(omObjData *obj);
 void func_80107880_water_whirled(s32 arg0);
@@ -108,9 +108,9 @@ extern s16 D_800EB934_minigame;
 extern s32 D_8010A28C_water_whirled[];
 extern s32 D_8010A270_water_whirled[];
 extern s32 D_8010A284_water_whirled;
-u16 func_800E6E9C_minigame(void);
-u8 func_800E6F40_minigame(void);
-void func_800E6F0C_minigame(s32);
+u16 MgFlowTimeGet(void);
+u8 MgFlowUpdate(void);
+void MgFlowStateSet(s32);
 void func_80106A58_water_whirled(void);
 
 void func_801059A0_water_whirled(void) {
@@ -132,9 +132,9 @@ void func_801059A0_water_whirled(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_800EB77C_minigame = 0;
-    func_800E1490_minigame(D_800EBE28_minigame);
+    MgStageObjSet(D_800EBE28_minigame);
     D_800EC1C0_minigame[D_800EBE28_minigame++] = omAddObj(1, 10, 0, -1, func_801071BC_water_whirled);
     D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 7, 0, -1, (void *)func_80107880_water_whirled);
     D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 7, 0, -1, (void *)func_8010789C_water_whirled);
@@ -145,13 +145,13 @@ void func_801059A0_water_whirled(void) {
     omSetStatBit(omAddObj(100, 0, 0, -1, func_80108DF8_water_whirled), 0xA0);
     D_800EB73C_minigame = 10.0f;
     WipeCreateIn(0xFF, 16);
-    func_800E5EA0_minigame(D_8010A2AC_water_whirled);
+    MgFlowInit(D_8010A2AC_water_whirled);
     D_800EB930_minigame = 50;
     D_800EB932_minigame = 60;
-    func_800EA0FC_minigame(0, 0, D_8010A190_water_whirled[0]);
-    func_800EA0FC_minigame(1, 0, D_8010A190_water_whirled[1]);
-    func_800EA0FC_minigame(2, 0, D_8010A190_water_whirled[2]);
-    func_800EA0FC_minigame(3, 0, D_8010A190_water_whirled[3]);
+    MgGaugeRangeSet(0, 0, D_8010A190_water_whirled[0]);
+    MgGaugeRangeSet(1, 0, D_8010A190_water_whirled[1]);
+    MgGaugeRangeSet(2, 0, D_8010A190_water_whirled[2]);
+    MgGaugeRangeSet(3, 0, D_8010A190_water_whirled[3]);
     HmfLightDirSet(1, D_8010A2D4_water_whirled.x, D_8010A2D4_water_whirled.y, D_8010A2D4_water_whirled.z);
 }
 
@@ -174,7 +174,7 @@ void func_80105D64_water_whirled(void) {
     Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
 }
 
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 extern Vec D_8010A1D0_water_whirled[];
 void Hu3DCam3DToViewport(s32, Vec *, f32 *);
 
@@ -185,7 +185,7 @@ void func_80105EA0_water_whirled(void) {
     f32 max;
     s32 i;
 
-    if (func_800E6E8C_minigame() != 2) {
+    if (MgFlowStateGet() != 2) {
         return;
     }
     min = 50000.0f;
@@ -299,14 +299,14 @@ void func_80106308_water_whirled(omObjData *obj) {
     }
 }
 
-u16 func_800E6E9C_minigame(void);
-u8 func_800E6E8C_minigame(void);
+u16 MgFlowTimeGet(void);
+u8 MgFlowStateGet(void);
 extern Vec D_8010A2D4_water_whirled;
 
 void func_80106680_water_whirled(void) {
-    s32 time = func_800E6E9C_minigame();
+    s32 time = MgFlowTimeGet();
 
-    if (func_800E6E8C_minigame() == 0) {
+    if (MgFlowStateGet() == 0) {
         if (time < 15) {
             CRot.y = 100.0f;
             CRot.x = 350.0f;
@@ -449,8 +449,8 @@ void func_80106DB8_water_whirled(omObjData *obj) {
 
     func_80106308_water_whirled(obj);
     if ((u16)omPauseChk() + D_800D6A90_main == 0) {
-        time = (u16)func_800E6E9C_minigame();
-        switch ((u8)func_800E6F40_minigame()) {
+        time = (u16)MgFlowTimeGet();
+        switch ((u8)MgFlowUpdate()) {
             case 0:
                 if (time == 1) {
                     D_8010A28C_water_whirled[0] = (s16)CharFXPlayPlayer(0x41A, 0);
@@ -466,7 +466,7 @@ void func_80106DB8_water_whirled(omObjData *obj) {
                 for (i = 0; i < 4; i++) {
                     if (D_8010A270_water_whirled[i] == 5) {
                         D_8010A280_water_whirled = i;
-                        func_800E6F0C_minigame(3);
+                        MgFlowStateSet(3);
                         D_8010A2AC_water_whirled[24] = D_8010A280_water_whirled;
                         D_8010A2AC_water_whirled[6] = 0;
                         GwPlayer[((WaterWhirledPlayerWork *)D_800EC598_minigame[D_8010A280_water_whirled]->data)->player].bonusCoin += 10;
@@ -541,10 +541,10 @@ typedef struct WaterWhirledMgWork {
     char pad5[0xAF];
 } WaterWhirledMgWork;
 void *HuMemAllocTag(s32 size, s16 tag);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1370_minigame(omObjData *, s32, s32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgObjFlagSet(omObjData *, s32, s32);
 void func_800E147C_minigame(omObjData *);
 extern f32 D_800EB73C_minigame;
 void func_80106DB8_water_whirled(omObjData *);
@@ -577,10 +577,10 @@ void func_801071BC_water_whirled(omObjData *obj) {
     Center.y = 300.0f;
     Center.z = 300.0f;
     func_800E147C_minigame(obj);
-    func_800E1370_minigame(obj, 1, 0);
-    func_800E1304_minigame(obj, 0.2f);
-    func_800E1310_minigame(obj, D_800EB73C_minigame);
-    func_800E131C_minigame(obj, 25.0f);
+    MgObjFlagSet(obj, 1, 0);
+    MgFloorSlowdownSet(obj, 0.2f);
+    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgFloorTiltScaleSet(obj, 25.0f);
     work->unk04 = 0;
     Hu3DModelObjAllAttrChange(obj->model[1], 0x20000, 0x20000);
     Hu3DModelRemakeStatic(obj->model[1]);
@@ -636,12 +636,12 @@ extern s16 D_8010A2F6_water_whirled;
 extern s16 D_8010A2F8_water_whirled;
 extern s8 D_8010A2F0_water_whirled[];
 extern Vec D_8010A160_water_whirled[];
-void func_800E12EC_minigame(omObjData *arg0, f32 arg1);
-void func_800E1328_minigame(omObjData *arg0, f32 arg1);
-void func_800E1334_minigame(omObjData *arg0, f32 arg1);
-void func_800E1340_minigame(omObjData *arg0, f32 arg1);
+void MgPlayerFallSpeedSet(omObjData *arg0, f32 arg1);
+void MgPlayerRadiusSet(omObjData *arg0, f32 arg1);
+void MgPlayerHeightSet(omObjData *arg0, f32 arg1);
+void MgPlayerPunchReachSet(omObjData *arg0, f32 arg1);
 void func_800E134C_minigame(omObjData *arg0, f32 arg1);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void func_80107F08_water_whirled(omObjData *);
 
 void func_8010750C_water_whirled(omObjData *obj, u16 player) {
@@ -664,11 +664,11 @@ void func_8010750C_water_whirled(omObjData *obj, u16 player) {
     work->unk4C = 0.5f;
     work->unkCC = 1.0f;
     work->unk60 = 0;
-    func_800E1328_minigame(obj, 100.0f);
-    func_800E1334_minigame(obj, 150.0f);
-    func_800E1340_minigame(obj, 20.0f);
+    MgPlayerRadiusSet(obj, 100.0f);
+    MgPlayerHeightSet(obj, 150.0f);
+    MgPlayerPunchReachSet(obj, 20.0f);
     func_800E134C_minigame(obj, 30.0f);
-    func_800E12EC_minigame(obj, 1000.0f);
+    MgPlayerFallSpeedSet(obj, 1000.0f);
     work->unk9C = work->unkA0 = work->unkA4 = 0.0f;
     work->player = player;
     work->unkC3 = -1;
@@ -697,7 +697,7 @@ void func_8010750C_water_whirled(omObjData *obj, u16 player) {
     }
     work = obj->data;
     work->angle = 90.0f;
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
     do {
         i = rand8() & 3;
     } while (D_8010A2F0_water_whirled[i] != -1);
@@ -832,8 +832,8 @@ extern u16 D_8010AC46_water_whirled;
 extern u8 D_8010AC47_water_whirled;
 f32 HuAngleWrap(f32);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
-void func_800E17D4_minigame(omObjData *, f32, f32, f32);
-void func_800E2308_minigame(s16 *, s16 *);
+void MgObjTransSet(omObjData *, f32, f32, f32);
+void MgStickClamp(s16 *, s16 *);
 f32 func_80108B98_water_whirled(omObjData *obj, f32 x, f32 y, f32 z);
 void func_801086A0_water_whirled(omObjData *obj, f32 x, f32 z);
 void func_801096BC_water_whirled(omObjData *);
@@ -870,7 +870,7 @@ void func_80107F08_water_whirled(omObjData *obj) {
     D_8010AC44_water_whirled = D_800CBB6E_main[pad];
     D_800CBB6E_main[pad] = 0;
     D_800CDA7C_main[pad] = 0;
-    playerNum = func_800E6E8C_minigame();
+    playerNum = MgFlowStateGet();
     if (playerNum >= 2) {
         func_801098AC_water_whirled(obj);
         stickX = D_8010AC46_water_whirled;
@@ -887,7 +887,7 @@ void func_80107F08_water_whirled(omObjData *obj) {
         if (stickY < -60) {
             stickY = -60;
         }
-        func_800E2308_minigame(&stickX, &stickY);
+        MgStickClamp(&stickX, &stickY);
     } else {
         stickY = 0;
         stickX = 0;
@@ -948,7 +948,7 @@ void func_80107F08_water_whirled(omObjData *obj) {
     speed = work->unk40;
     obj->trans.x -= D_8010A3CC_water_whirled[player] * 50.0f;
     HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, work->unk3C, 0.0f);
-    func_800E17D4_minigame(obj, x, y - 40.0f, z);
+    MgObjTransSet(obj, x, y - 40.0f, z);
     func_801078F0_water_whirled(obj, D_8010A3CC_water_whirled[player]);
     if (D_8010A230_water_whirled[player] != 0.0f) {
         D_8010A230_water_whirled[player] *= 0.9f;
@@ -1032,14 +1032,14 @@ void func_80108898_water_whirled(omObjData *obj, WaterWhirledHitSphere *sphere) 
             dz = target->trans.z - (z + D_800EC5D8_minigame);
             dist = HuSqrtf(dx * dx + dz * dz) - (other->size + work->size);
             if (dist < 0.0f) {
-                func_800DFCDC_minigame(dx, dz, dist);
+                MgPlayerPushAdd(dx, dz, dist);
                 work->unk54 = i;
             }
         }
     }
 }
 
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 extern Vec D_8010A1D0_water_whirled[];
 extern s32 D_8010A29C_water_whirled[];
 
@@ -1052,7 +1052,7 @@ void func_801089C0_water_whirled(omObjData *obj, f32 x, f32 z) {
         D_800EBE2C_minigame = D_8010A1D0_water_whirled[work->player].x - x;
         D_800EC5D8_minigame = D_8010A1D0_water_whirled[work->player].z - z;
     }
-    if (func_800E6E8C_minigame() == 2) {
+    if (MgFlowStateGet() == 2) {
         if (D_8010A29C_water_whirled[work->player] == 0) {
             if (dist > 0.0f) {
                 if (dist < size / 3.0f) {
@@ -1084,7 +1084,7 @@ f32 func_80108B98_water_whirled(omObjData *obj, f32 x, f32 y, f32 z) {
     func_801089C0_water_whirled(obj, x, z);
     sphere.pos.x += D_800EBE2C_minigame;
     sphere.pos.z += D_800EC5D8_minigame;
-    func_800DD530_minigame(obj, &sphere, 0);
+    MgPlayerWallCheck(obj, &sphere, 0);
     dist = HuSqrtf(D_800EBE2C_minigame * D_800EBE2C_minigame + D_800EC5D8_minigame * D_800EC5D8_minigame);
     if (dist != 0.0f) {
         if (D_8010A190_water_whirled[player] * 0.5f < dist) {
@@ -1107,7 +1107,7 @@ f32 func_80108B98_water_whirled(omObjData *obj, f32 x, f32 y, f32 z) {
 void espTPLvlSet(u16, s16);
 void espAttrSet(u16, u16);
 void espScaleSet(u16, f32, f32);
-void func_800E9F40_minigame(s16, s16, s16, s32);
+void MgGaugePosSet(s16, s16, s16, s32);
 
 void func_80108DF8_water_whirled(omObjData *obj) {
     s32 boxPos[4][2] = { { 56, 31 }, { 265, 31 }, { 56, 209 }, { 265, 209 } };
@@ -1180,7 +1180,7 @@ void func_80108DF8_water_whirled(omObjData *obj) {
             HuSprParentSet(grp, j, 0);
         }
         HuSprAttrReset(grp, 2, 0x8000);
-        func_800E9F40_minigame(i, iconPos[i][0], iconPos[i][1], 0);
+        MgGaugePosSet(i, iconPos[i][0], iconPos[i][1], 0);
     }
     obj->func = 0;
 }
@@ -1248,7 +1248,7 @@ s32 func_8010960C_water_whirled(omObjData *obj) {
     return 3;
 }
 
-f32 func_800E2ED4_minigame(f32, f32, f32, f32);
+f32 MgDirDot(f32, f32, f32, f32);
 
 void func_801096BC_water_whirled(omObjData *obj) {
     WaterWhirledPlayerWork *work = obj->data;
@@ -1285,7 +1285,7 @@ void func_801096BC_water_whirled(omObjData *obj) {
         dir.z = cosdf(to) - cosdf(from);
     }
     from = work->angle;
-    work->turn = func_800E2ED4_minigame(dir.x, dir.z, sindf(from), cosdf(from));
+    work->turn = MgDirDot(dir.x, dir.z, sindf(from), cosdf(from));
 }
 
 extern f32 D_8010A3FC_water_whirled[];
@@ -1307,7 +1307,7 @@ void func_801098AC_water_whirled(omObjData *obj) {
 
     work = obj->data;
     player = work->unk59;
-    if ((u8)func_800E6E8C_minigame() != 2 || (GwPlayer[player].stat & 1)) {
+    if ((u8)MgFlowStateGet() != 2 || (GwPlayer[player].stat & 1)) {
         D_8010AC40_water_whirled = 0;
         D_8010AC44_water_whirled = 0;
         sel = func_8010960C_water_whirled(obj);
@@ -1357,7 +1357,7 @@ void func_801098AC_water_whirled(omObjData *obj) {
         angle = work->unk3C - 90.0f;
         dx = D_8010A860_water_whirled[0] - obj->trans.x;
         dz = D_8010A860_water_whirled[1] - obj->trans.z;
-        D_8010AC44_water_whirled = (s8)(func_800E2ED4_minigame(dx, dz, sindf(angle), cosdf(angle)) * 120.0f);
+        D_8010AC44_water_whirled = (s8)(MgDirDot(dx, dz, sindf(angle), cosdf(angle)) * 120.0f);
         rot = work->unk3C;
         dx = D_8010A860_water_whirled[0];
         dz = D_8010A860_water_whirled[1];
@@ -1365,7 +1365,7 @@ void func_801098AC_water_whirled(omObjData *obj) {
         dz -= obj->trans.z;
         a = sindf(rot);
         rot = cosdf(rot);
-        if (func_800E2ED4_minigame(dx, dz, a, rot) < 0.0f) {
+        if (MgDirDot(dx, dz, a, rot) < 0.0f) {
             D_8010AC44_water_whirled = 60;
         } else if (go == 1) {
             D_8010AC40_water_whirled |= 0x8000;

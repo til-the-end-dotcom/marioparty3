@@ -27,7 +27,7 @@
 
 #define MB3_STAR_NUM 8
 
-// Shared functions without names that this board relies on (meanings inferred from use):
+// Shared functions used here that this board relies on (meanings inferred from use):
 //   MBPlayerTurnMasu  walks a player to a space
 //   MBMapFullIconObjAdd  adds a map icon that follows a model
 //   MBMapFullIconPosAdd  adds a map icon at a fixed position

@@ -139,7 +139,7 @@ void func_801089DC_coconut_conk(omObjData *);
 
 void func_8010A344_coconut_conk(void);
 void func_8010A668_coconut_conk(omObjData *);
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 extern s16 D_8010B1C0_coconut_conk;
 extern s16 D_8010B1C2_coconut_conk;
 extern u8 D_8010B1C9_coconut_conk[];
@@ -179,7 +179,7 @@ extern s16 D_800EC280_minigame;
 extern u16 D_800EBE28_minigame;
 extern const s16 D_8010B1B8_coconut_conk[];
 extern u8 D_8010AFF0_coconut_conk[];
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_8010AC90_coconut_conk(void);
 
 extern CoconutConkObjSlot D_8010BD48_coconut_conk[];
@@ -289,10 +289,10 @@ void func_80105C58_coconut_conk(void) {
 
 extern omObjData *D_800EC1C0_minigame[];
 extern f32 D_800EB73C_minigame;
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E139C_minigame(omObjData *, f32, f32, f32, f32, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
 
 void func_80105C60_coconut_conk(omObjData *obj) {
     CoconutConkInitWork *work;
@@ -304,10 +304,10 @@ void func_80105C60_coconut_conk(omObjData *obj) {
     work->unk03 = 1;
     work->unk04 = 0;
     work->unk06 &= ~0x200;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 0.5f);
-    func_800E1310_minigame(obj, D_800EB73C_minigame);
-    func_800E139C_minigame(D_800EC1C0_minigame[0], 512.0f, -1000.0f, -285.0f, 1000.0f, -165.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 0.5f);
+    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgObjBoxSet(D_800EC1C0_minigame[0], 512.0f, -1000.0f, -285.0f, 1000.0f, -165.0f);
     obj->func = (void (*)(omObjData *))func_80105C58_coconut_conk;
 }
 
@@ -527,7 +527,7 @@ void func_80106924_coconut_conk(void) {
 extern s16 D_8010AF62_coconut_conk;
 extern s16 D_8010AF64_coconut_conk;
 void HuAudFXPanSet(s16, s16);
-void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, f32);
+void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
 
 void func_801069BC_coconut_conk(omObjData *obj) {
     CoconutConkState *slot = (CoconutConkState *)&D_8010B820_coconut_conk[obj->work[0]];
@@ -558,7 +558,7 @@ void func_801069BC_coconut_conk(omObjData *obj) {
                 obj->trans.y = 0.0f;
                 slot->unk4 = 3;
                 slot->unk18 = 0.0f;
-                func_800E4C88_minigame(obj, 1, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
+                MgPlayerEffectPlay(obj, 1, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
             }
             break;
         case 3:
@@ -1370,8 +1370,8 @@ typedef struct CoconutPlayerData {
     /* 0x5C */ s32 unk5C;
 } CoconutPlayerData;
 
-void func_800DDD94_minigame(omObjData *);
-void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, f32);
+void MgPlayerMain(omObjData *);
+void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
 
 void func_801095C8_coconut_conk(omObjData *obj) {
     CoconutConkObjSlot *slot = &D_8010BD48_coconut_conk[obj->work[1]];
@@ -1389,7 +1389,7 @@ void func_801095C8_coconut_conk(omObjData *obj) {
     if (D_800D20A1_main[obj->work[3]] < -4) {
         D_800D20A1_main[obj->work[3]] = 0;
     }
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     if (HmfModelData[obj->model[7]].unk40 == 0.0f) {
         Hu3DModelAttrChange(obj->model[7], 4, 4);
     }
@@ -1398,7 +1398,7 @@ void func_801095C8_coconut_conk(omObjData *obj) {
             slot->state = 1;
             if ((u8)D_8010B1DE_coconut_conk < 3) {
                 D_8010B1DE_coconut_conk++;
-                func_800E4C88_minigame(obj, 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
+                MgPlayerEffectPlay(obj, 7, obj->trans.x, obj->trans.y, obj->trans.z, 0.0f, 0.0f);
                 best = 3000.0f;
                 nearest = 0;
                 for (i = 0; i < 6; i++) {
@@ -1518,24 +1518,24 @@ void func_80109940_coconut_conk(omObjData *obj) {
                 datas[2]->unk3C == 0.0f && (datas[2]->unk50 == 0 || datas[2]->unk50 == 0x80) && datas[2]->unk5C == 2) {
                 D_8010CBBA_coconut_conk = 3;
             }
-            func_800DDD94_minigame(obj);
+            MgPlayerMain(obj);
             break;
         case 4:
             if (slot->unkE != 0) {
                 break;
             }
             if (D_8010B1CC_coconut_conk == 0) {
-                func_800E5690_minigame(obj, 0xE);
+                MgPlayerMotionSet(obj, 0xE);
                 slot->unkE = 1;
             } else {
-                func_800E5690_minigame(obj, 0xD);
+                MgPlayerMotionSet(obj, 0xD);
                 slot->unkE = 1;
                 CharVoicePlay((D_8010AFD0_coconut_conk[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
             }
             break;
     }
     if (D_8010B1C8_coconut_conk != 2 && D_8010B1C8_coconut_conk != 3) {
-        func_800DDD94_minigame(obj);
+        MgPlayerMain(obj);
     }
     if (obj->trans.x < -450.0f) {
         obj->trans.x = -450.0f;
@@ -1559,8 +1559,8 @@ void func_80109940_coconut_conk(omObjData *obj) {
 extern s32 D_800A178C_main[][6];
 extern s32 D_800EBE24_minigame;
 void func_80109940_coconut_conk(omObjData *);
-void func_800E5978_minigame(omObjData *, s32, s32, s32, s32);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerMotionRegister(omObjData *, s32, s32, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 void func_80109DEC_coconut_conk(omObjData *obj) {
     u16 chr;
@@ -1596,8 +1596,8 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
     }
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
-    func_800E18D8_minigame();
-    func_800E1BA8_minigame(obj, m0, m1, (u16)obj->work[0], 0x2B9, 0x2A9);
+    MgPhysicsInit();
+    MgPlayerCreate(obj, m0, m1, (u16)obj->work[0], 0x2B9, 0x2A9);
     ((CoconutSetupData *)obj->data)->unkEC = 0;
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
     Hu3DModelAttrChange(obj->model[1], 0x60, 0x20);
@@ -1606,16 +1606,16 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
     Hu3DModelDynamicFree(obj->model[1]);
     obj->model[7] = ModelRead3(8, 0x2BD);
     obj->model[6] = ModelRead3(5, 0x2BD);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
-    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
-    func_800E5978_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x3E7);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    MgPlayerMotionRegister(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x3E7);
+    MgPlayerMotionSet(obj, 0);
     D_800EBE24_minigame = 1;
     r = rand8() % 3;
     while (TRUE) {
@@ -1650,7 +1650,7 @@ void func_80109DEC_coconut_conk(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[1], 2);
     Hu3DModelCameraSet(obj->model[7], 2);
     Hu3DModelCameraSet(obj->model[6], 2);
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
     func_80105B04_coconut_conk(obj->work[0]);
     obj->func = func_80109940_coconut_conk;
 }
@@ -1849,7 +1849,7 @@ void func_8010A668_coconut_conk(omObjData *obj) {
 void func_8010AB4C_coconut_conk(omObjData *obj) {
     s16 i;
 
-    func_800E6F0C_minigame(2);
+    MgFlowStateSet(2);
     WipeCreateIn(0xFF, 0x10);
     D_8010B1E0_coconut_conk = 0;
     D_8010B1C8_coconut_conk = 0;
@@ -1921,7 +1921,7 @@ void func_8010AE04_coconut_conk(void) {
     omAddObj(0x5DC, 0, 0, -1, func_8010AB4C_coconut_conk);
     omAddObj(0x5DC, 0, 0, -1, func_8010A610_coconut_conk);
     func_80105A3C_coconut_conk();
-    func_800E5EA0_minigame(D_8010AFF0_coconut_conk);
+    MgFlowInit(D_8010AFF0_coconut_conk);
 }
 
 const s16 D_8010B1B8_coconut_conk[] = { -32160, -32159, -32158, 0 };

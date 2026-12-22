@@ -1,5 +1,7 @@
 #include "common.h"
 
+// Shared minigame code: a jumping "model object" (model, shadow and particles) used by minigames.
+
 typedef struct {
     /* 0x00 */ char unk00[0x10];
     /* 0x10 */ Vec unk10;
@@ -45,14 +47,15 @@ typedef struct MgModelObjWork {
     /* 0x28E */ u16 unk28E;
 } MgModelObjWork; /* size 0x290 */
 
-void func_800EAA58_minigame(omObjData *);
-void func_800EB3CC_minigame(omObjData *);
-void func_800EB5E4_minigame(omObjData *);
+void MgModelObjInit(omObjData *);
+void MgModelObjUpdate(omObjData *);
+void MgModelObjShadowUpdate(omObjData *);
 
-s32 func_800EAE7C_minigame(omObjData *);
+s32 MgModelObjPartUpdate(omObjData *);
 extern D_800CCF58_main_Struct *D_800CCF58_main;
 
-void func_800EA690_minigame(void) {
+// Forgets the shared models.
+void MgModelObjDataInit(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -60,13 +63,14 @@ void func_800EA690_minigame(void) {
     }
 }
 
-omObjData *func_800EA6C4_minigame(s16 prio, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
+// Creates one model object.
+omObjData *MgModelObjCreate(s16 prio, s16 arg1, s16 arg2, s16 arg3, u16 arg4) {
     omObjData *obj;
     MgModelObjWork *work;
     s32 i;
     s16 *model;
 
-    obj = omAddObj(prio, 23, 0, -1, func_800EAA58_minigame);
+    obj = omAddObj(prio, 23, 0, -1, MgModelObjInit);
     model = obj->model;
     for (i = 0; i < 23; i++) {
         *model++ = -1;
@@ -83,24 +87,27 @@ omObjData *func_800EA6C4_minigame(s16 prio, s16 arg1, s16 arg2, s16 arg3, u16 ar
     work->unk28E = 1;
     work->unk20 = 0;
     work->init = NULL;
-    work->update = func_800EB3CC_minigame;
-    work->draw = func_800EB5E4_minigame;
+    work->update = MgModelObjUpdate;
+    work->draw = MgModelObjShadowUpdate;
     return obj;
 }
 
-void func_800EA7D0_minigame(omObjData *arg0, f32 x, f32 y, f32 z) {
+// Sets position.
+void MgModelObjPosSet(omObjData *arg0, f32 x, f32 y, f32 z) {
     arg0->trans.x = x;
     arg0->trans.y = y;
     arg0->trans.z = z;
 }
 
-void func_800EA7E0_minigame(omObjData *arg0, f32 x, f32 y, f32 z) {
+// Sets rotation.
+void MgModelObjRotSet(omObjData *arg0, f32 x, f32 y, f32 z) {
     arg0->rot.x = x;
     arg0->rot.y = y;
     arg0->rot.z = z;
 }
 
-void func_800EA7F0_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
+// Sets scale and the values that depend on it.
+void MgModelObjScaleSet(omObjData *obj, f32 x, f32 y, f32 z) {
     MgModelObjWork *work = obj->data;
     s16 model;
 
@@ -115,13 +122,15 @@ void func_800EA7F0_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
     }
 }
 
-void func_800EA8F0_minigame(omObjData *arg0, s32 arg1) {
+// Sets the floor height (work offset 0x1C).
+void MgModelObjFloorSet(omObjData *arg0, s32 arg1) {
     func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk1C = arg1;
 }
 
-void func_800EA8FC_minigame(omObjData *arg0, f32 x, f32 y, f32 z) {
+// Sets the vector at work offset 0x10 (best guess).
+void MgModelObjVelSet(omObjData *arg0, f32 x, f32 y, f32 z) {
     func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk10.x = x;
@@ -129,19 +138,22 @@ void func_800EA8FC_minigame(omObjData *arg0, f32 x, f32 y, f32 z) {
     temp_data->unk10.z = z;
 }
 
-void func_800EA910_minigame(omObjData *arg0, s32 arg1) {
+// Sets the state.
+void MgModelObjStateSet(omObjData *arg0, s32 arg1) {
     func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk20 = arg1;
 }
 
-s32 func_800EA91C_minigame(omObjData *arg0) {
+// Reads the state.
+s32 MgModelObjStateGet(omObjData *arg0) {
     func_800EA8F0_minigame_ObjData *temp_data = arg0->data;
 
     return temp_data->unk20;
 }
 
-void func_800EA928_minigame(omObjData *obj, u16 mode) {
+// Restarts the models and particles for a mode (best guess).
+void MgModelObjModeSet(omObjData *obj, u16 mode) {
     MgModelObjWork *work;
     s16 model;
     s16 i;
@@ -186,9 +198,10 @@ u16 HmfSprModelLink(s16, u16);
 void HmfSprAttrChange(s16, s32, s32);
 void HmfSprAlphaSet(s16, u8);
 void HmfSprColorSet(s16, s32, s32, s32);
-void func_800EAE14_minigame(omObjData *);
+void MgModelObjMain(omObjData *);
 
-void func_800EAA58_minigame(omObjData *obj) {
+// First update: loads or links the shared models.
+void MgModelObjInit(omObjData *obj) {
     MgModelObjWork *work = obj->data;
     s16 model;
     s16 spr;
@@ -246,10 +259,11 @@ void func_800EAA58_minigame(omObjData *obj) {
         Hu3DModelAttrChange(model, 4, 4);
         HmfSprAlphaSet(spr, i * 15 + 0x60);
     }
-    obj->func = func_800EAE14_minigame;
+    obj->func = MgModelObjMain;
 }
 
-void func_800EAE14_minigame(omObjData *obj) {
+// Runs the object's three callbacks.
+void MgModelObjMain(omObjData *obj) {
     MgObjCallbacks *callbacks = obj->data;
 
     if (callbacks->init != NULL) {
@@ -265,7 +279,8 @@ void func_800EAE14_minigame(omObjData *obj) {
 
 void HmfSprFrameSet(s16, u16);
 
-s32 func_800EAE7C_minigame(omObjData *obj) {
+// Moves the particle pieces and returns how many remain.
+s32 MgModelObjPartUpdate(omObjData *obj) {
     MgModelObjWork *work = obj->data;
     s32 count = 0;
     f32 grow = 4.0f / work->unk28A;
@@ -387,7 +402,8 @@ s32 func_800EAE7C_minigame(omObjData *obj) {
     return count;
 }
 
-void func_800EB3CC_minigame(omObjData *obj) {
+// Per-frame state handling.
+void MgModelObjUpdate(omObjData *obj) {
     MgModelObjWork *work = obj->data;
     MgModelObjPart *part;
     f32 time;
@@ -443,7 +459,7 @@ void func_800EB3CC_minigame(omObjData *obj) {
                 }
                 break;
             case 3:
-                if (func_800EAE7C_minigame(obj) == 0) {
+                if (MgModelObjPartUpdate(obj) == 0) {
                     work->unk20 = 0;
                 }
                 break;
@@ -451,7 +467,8 @@ void func_800EB3CC_minigame(omObjData *obj) {
     }
 }
 
-void func_800EB5E4_minigame(omObjData *obj) {
+// Places the shadow under the object.
+void MgModelObjShadowUpdate(omObjData *obj) {
     MgModelObjWork *work = obj->data;
     s16 model = obj->model[1];
     f32 base;

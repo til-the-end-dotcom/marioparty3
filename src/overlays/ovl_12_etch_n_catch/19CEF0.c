@@ -72,7 +72,7 @@ typedef struct EtchWorkB4 {
     f32 unk08;
     u8 unk0C[0xA8];
 } EtchWorkB4;
-void func_800E139C_minigame(omObjData *, s32, f32, f32, f32, f32);
+void MgObjBoxSet(omObjData *, s32, f32, f32, f32, f32);
 void func_800E1468_minigame(omObjData *);
 
 typedef struct EtchPenWork {
@@ -92,7 +92,7 @@ extern f32 D_800EB740_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern MinigameSetupInfo D_801113B0_etch_n_catch;
 void Hu3DGridHitListInit(void *, s32);
-void func_800E1490_minigame(u16);
+void MgStageObjSet(u16);
 void func_800E1804_minigame(void);
 void func_80105D5C_etch_n_catch(void);
 void func_80105ED4_etch_n_catch(omObjData *);
@@ -123,16 +123,16 @@ void func_801059A0_etch_n_catch(void) {
     D_800EBE28_minigame = 0;
     func_800E1804_minigame();
     func_80105CD0_etch_n_catch(&D_801113B0_etch_n_catch);
-    func_800E5EA0_minigame((D_80111B50_vine_with_me_Struct *)&D_801113B0_etch_n_catch);
+    MgFlowInit((D_80111B50_vine_with_me_Struct *)&D_801113B0_etch_n_catch);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     omSetStatBit(omAddObj(0, 0, 0, -1, func_80105ED4_etch_n_catch), 0xA0);
     func_80105D5C_etch_n_catch();
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(2, 1, 0, -1, func_8010C390_etch_n_catch);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(2, 1, 0, -1, func_8010C444_etch_n_catch);
-    func_800E1490_minigame(D_800EBE28_minigame);
+    MgStageObjSet(D_800EBE28_minigame);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(1, 0, 0, -1, func_8010BE84_etch_n_catch);
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_800EB740_minigame = 0.5f;
     for (i = 0; i < 4; i++) {
         D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(3, 5, 60, -1, func_80106334_etch_n_catch);
@@ -201,8 +201,8 @@ extern s32 D_8010C6D4_etch_n_catch;
 extern s8 D_8010C6D8_etch_n_catch;
 void HuAudFXStopAll(void);
 void func_800E1840_minigame(void);
-u16 func_800E6E9C_minigame(void);
-void func_800E6F0C_minigame(s32);
+u16 MgFlowTimeGet(void);
+void MgFlowStateSet(s32);
 void func_8010C2F4_etch_n_catch(void);
 
 void func_80105ED4_etch_n_catch(omObjData *obj) {
@@ -219,11 +219,11 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
         } else {
             HuAudSeqStop();
         }
-        func_800E6F0C_minigame(5);
+        MgFlowStateSet(5);
         D_8010C6D8_etch_n_catch = 1;
     }
     func_800E1840_minigame();
-    switch (func_800E6F40_minigame()) {
+    switch (MgFlowUpdate()) {
         case 0:
             D_800EB930_minigame = 0x38;
             break;
@@ -231,11 +231,11 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
             break;
         case 2:
             if (D_8010C6AC_etch_n_catch >= 5 || (s8)D_8010C6AD_etch_n_catch >= 5) {
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
             }
             break;
         case 3:
-            if (func_800E6E9C_minigame() == 74.0) {
+            if (MgFlowTimeGet() == 74.0) {
                 if (D_8010C6AC_etch_n_catch == (s8)D_8010C6AD_etch_n_catch) {
                     D_801113B0_etch_n_catch.unk_06 = 4;
                 } else {
@@ -265,7 +265,7 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
                 for (i = 0; i < 4; i++) {
                     if (D_801113B0_etch_n_catch.unk_06 == 1) {
                         if (i == D_801113B0_etch_n_catch.unk_18[0] || i == D_801113B0_etch_n_catch.unk_18[1]) {
-                            func_800E5690_minigame(D_800EC598_minigame[i], 13);
+                            MgPlayerMotionSet(D_800EC598_minigame[i], 13);
                             switch (GwPlayer[i].chr) {
                                 case 0:
                                 default:
@@ -296,10 +296,10 @@ void func_80105ED4_etch_n_catch(omObjData *obj) {
                             HuAudFXStopAll();
                             CharVoicePlay((voice << 16) | 0x2F);
                         } else {
-                            func_800E5690_minigame(D_800EC598_minigame[i], 14);
+                            MgPlayerMotionSet(D_800EC598_minigame[i], 14);
                         }
                     } else {
-                        func_800E5690_minigame(D_800EC598_minigame[i], 14);
+                        MgPlayerMotionSet(D_800EC598_minigame[i], 14);
                     }
                 }
             }
@@ -343,7 +343,7 @@ typedef struct EtchMgWork {
     /* 0x5A */ char unk5A[2];
     /* 0x5C */ s32 flags;
 } EtchMgWork;
-void func_800E1328_minigame(omObjData *, f32);
+void MgPlayerRadiusSet(omObjData *, f32);
 typedef struct EtchStartTbl {
     Vec v[2];
 } EtchStartTbl;
@@ -385,7 +385,7 @@ extern s16 D_80111390_etch_n_catch[][3];
 void func_80106A64_etch_n_catch(omObjData *obj);
 void func_80108B20_etch_n_catch(EtchNCatchWork *arg0);
 s16 ModelRead2(s32, s32);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 void func_80106334_etch_n_catch(omObjData *obj) {
     EtchStartTbl t0 = D_8010C740_etch_n_catch;
@@ -405,8 +405,8 @@ void func_80106334_etch_n_catch(omObjData *obj) {
     chr = GwPlayer[D_8010C6D9_etch_n_catch].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
-    func_800E19F0_minigame(1);
-    func_800E1BA8_minigame(obj, m0, m1, (u16)D_8010C6D9_etch_n_catch, 0xAA9, 0xAB9);
+    MgShadowTypeSet(1);
+    MgPlayerCreate(obj, m0, m1, (u16)D_8010C6D9_etch_n_catch, 0xAA9, 0xAB9);
     data = obj->data;
     D_800EB784_minigame[data->player].a = -1;
     D_800EB784_minigame[data->player].b = -1;
@@ -438,8 +438,8 @@ void func_80106334_etch_n_catch(omObjData *obj) {
             } else {
                 pad->mask = 2;
             }
-            func_800E149C_minigame(obj, 0, 2);
-            func_800E149C_minigame(obj, 1, 1);
+            MgPlayerHitFlagSet(obj, 0, 2);
+            MgPlayerHitFlagSet(obj, 1, 1);
             D_8010C6DA_etch_n_catch++;
             pad->py = 0;
             break;
@@ -460,8 +460,8 @@ void func_80106334_etch_n_catch(omObjData *obj) {
             } else {
                 pad->mask = 8;
             }
-            func_800E149C_minigame(obj, 0, 1);
-            func_800E149C_minigame(obj, 1, 2);
+            MgPlayerHitFlagSet(obj, 0, 1);
+            MgPlayerHitFlagSet(obj, 1, 2);
             D_8010C6DB_etch_n_catch++;
             pad->py = 0;
             break;
@@ -499,13 +499,13 @@ void func_80106334_etch_n_catch(omObjData *obj) {
         Hu3DMotionAttrChange(D_80111390_etch_n_catch[data->player][i], 2, 2);
         Hu3DModelColorChangeInit(D_80111390_etch_n_catch[data->player][i]);
     }
-    func_800E1328_minigame(obj, 46.875f);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0x47), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 0x48), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerRadiusSet(obj, 46.875f);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0x47), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 0x48), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionSet(obj, 0);
     D_8010C6D9_etch_n_catch++;
 }
 
@@ -524,9 +524,9 @@ extern u8 D_8010C6E2_etch_n_catch;
 extern f32 D_8010C834_etch_n_catch;
 extern EtchPad *D_8010C838_etch_n_catch;
 extern u8 D_8010C890_etch_n_catch[][0xA0];
-void func_800DDD94_minigame(omObjData *);
-s32 func_800E4A90_minigame(omObjData *);
-u16 func_800E6E9C_minigame(void);
+void MgPlayerMain(omObjData *);
+s32 MgPlayerStateGet(omObjData *);
+u16 MgFlowTimeGet(void);
 void func_80108B64_etch_n_catch(EtchList *list, EtchNode *node);
 void func_80108BCC_etch_n_catch(EtchNode **head, EtchNode *node);
 void func_80107EA4_etch_n_catch(omObjData *obj);
@@ -571,12 +571,12 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
-    if (func_800E6E8C_minigame() == 5) {
+    if (MgFlowStateGet() == 5) {
         return;
     }
     w = obj->data;
     D_8010C838_etch_n_catch = D_8010C868_etch_n_catch[w->player];
-    if (func_800E6E8C_minigame() == 0) {
+    if (MgFlowStateGet() == 0) {
         if (D_8010C860_etch_n_catch[0]->work[0] != 3) {
             Hu3DModelScaleSet(obj->model[1], 0.0f, 0.0f, 0.0f);
         } else {
@@ -590,7 +590,7 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
                     D_8010C6DC_etch_n_catch = 0.75f;
                 }
             }
-            func_800DDD94_minigame(obj);
+            MgPlayerMain(obj);
             Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
             func_8010C628_etch_n_catch(obj, 0.75f);
             fs = sindf(w->rot) * 65.0f * 0.75f;
@@ -624,17 +624,17 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
         D_800EC598_minigame[i]->trans.x -= dx[i];
         D_800EC598_minigame[i]->trans.z -= dz[i];
     }
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     for (i = 0; i < 4; i++) {
         D_800EC598_minigame[i]->trans.x += dx[i];
         D_800EC598_minigame[i]->trans.z += dz[i];
     }
     fs = sindf(w->rot) * 65.0f * 0.75f;
     fc = cosdf(w->rot) * 65.0f * 0.75f;
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 3:
-            if (func_800E6E9C_minigame() == 0) {
-                func_800E1328_minigame(obj, 60.0f);
+            if (MgFlowTimeGet() == 0) {
+                MgPlayerRadiusSet(obj, 60.0f);
                 obj->trans.x -= fs;
                 obj->trans.z -= fc;
             }
@@ -654,21 +654,21 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     }
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[2], obj->rot.x, w->rot, obj->rot.z);
-    if (func_800E4A90_minigame(obj) == 2) {
+    if (MgPlayerStateGet(obj) == 2) {
         Hu3DMotionAttrChange(obj->model[2], 2, 1);
     } else {
         Hu3DMotionAttrChange(obj->model[2], 2, 2);
     }
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 0:
         case 1:
         case 5:
             func_8010C628_etch_n_catch(obj, 0.75f);
             return;
         case 3:
-            if (func_800E6E9C_minigame() == 0) {
+            if (MgFlowTimeGet() == 0) {
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
-                func_800E5690_minigame(obj, 0x26);
+                MgPlayerMotionSet(obj, 0x26);
             }
             w->rot = func_8010C4F8_etch_n_catch(w->rot);
             if (w->rot < 0.0f) {
@@ -696,7 +696,7 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
     }
     D_8010C838_etch_n_catch->x = screen[0];
     D_8010C838_etch_n_catch->y = screen[1];
-    if (func_800E6E8C_minigame() == 2) {
+    if (MgFlowStateGet() == 2) {
         if (D_8010C838_etch_n_catch->sfxOn == 0 && (w->flags & 4) && HmfModelData[obj->model[0]].unk40 == 0.0f) {
             D_8010C838_etch_n_catch->sfx = CharFXPlayPlayer(0x37F, w->player);
             if (D_8010C838_etch_n_catch->color == 8) {
@@ -709,11 +709,11 @@ void func_80106A64_etch_n_catch(omObjData *obj) {
             HuAudFXStop(D_8010C838_etch_n_catch->sfx);
             D_8010C838_etch_n_catch->sfxOn = 0;
         }
-    } else if (func_800E6E8C_minigame() == 3) {
+    } else if (MgFlowStateGet() == 3) {
         HuAudFXStop(D_8010C838_etch_n_catch->sfx);
         D_8010C838_etch_n_catch->sfxOn = 0;
     }
-    if (func_800E6E8C_minigame() == 2 && D_8010C838_etch_n_catch->px != 0 && D_8010C838_etch_n_catch->py != 0 && (D_8010C838_etch_n_catch->px != D_8010C838_etch_n_catch->x || D_8010C838_etch_n_catch->py != D_8010C838_etch_n_catch->y)) {
+    if (MgFlowStateGet() == 2 && D_8010C838_etch_n_catch->px != 0 && D_8010C838_etch_n_catch->py != 0 && (D_8010C838_etch_n_catch->px != D_8010C838_etch_n_catch->x || D_8010C838_etch_n_catch->py != D_8010C838_etch_n_catch->y)) {
         do {
             nn = func_80108B28_etch_n_catch(w->player);
             memset(nn, 0, sizeof(EtchNode));
@@ -905,7 +905,7 @@ void func_80107EA4_etch_n_catch(omObjData *obj) {
     f32 tz;
     f32 r;
 
-    if ((u8)func_800E6E8C_minigame() != 2) {
+    if ((u8)MgFlowStateGet() != 2) {
         return;
     }
     switch (GwPlayer[w->player].cpu_difficulty) {
@@ -1715,7 +1715,7 @@ void func_80109EB8_etch_n_catch(omObjData *obj) {
             Hu3DModelScaleSet(obj->model[6], 1.0f, 1.0f, 1.0f);
             break;
         default:
-            if (func_800E6E8C_minigame() == 0) {
+            if (MgFlowStateGet() == 0) {
                 break;
             }
             switch (obj->work[0]) {
@@ -1945,7 +1945,7 @@ typedef struct EtchBallWork {
     /* 0x04 */ f32 scale;
     /* 0x08 */ f32 speed;
 } EtchBallWork;
-void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, f32);
+void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
 
 void func_8010B3B4_etch_n_catch(omObjData *obj) {
     omObjData *a = NULL;
@@ -2005,7 +2005,7 @@ void func_8010B3B4_etch_n_catch(omObjData *obj) {
                 }
                 if (data->speed == 45.0f) {
                     Hu3DModelScaleSet(obj->model[1], 3.6f, 3.6f, 3.6f);
-                    func_800E4C88_minigame(obj, 1, obj->trans.x, 0.0f, obj->trans.z, 0.0f, 0.0f);
+                    MgPlayerEffectPlay(obj, 1, obj->trans.x, 0.0f, obj->trans.z, 0.0f, 0.0f);
                 } else if (data->speed == 50.0f) {
                     if (data->side == 0) {
                         id = HuAudFXPlay(0x37B);
@@ -2107,7 +2107,7 @@ void func_8010BD98_etch_n_catch(void) {
     espPosSet(D_801113A8_etch_n_catch[1], D_8010C6A4_etch_n_catch[1][0], D_8010C6A4_etch_n_catch[1][1]);
 }
 
-void func_800E1370_minigame(omObjData *, s32, f32);
+void MgObjFlagSet(omObjData *, s32, f32);
 extern s16 D_8010C842_etch_n_catch;
 extern s16 D_8010C844_etch_n_catch;
 extern s16 D_8010C848_etch_n_catch;
@@ -2176,7 +2176,7 @@ void func_8010BE84_etch_n_catch(omObjData *obj) {
     memset(work, 0, sizeof(EtchWorkB4));
     work->unk03 = 1;
     work->unk08 = 0.5f;
-    func_800E1370_minigame(obj, 2, 0.0f);
+    MgObjFlagSet(obj, 2, 0.0f);
 }
 
 void func_8010C2F4_etch_n_catch(void) {
@@ -2203,7 +2203,7 @@ void func_8010C390_etch_n_catch(omObjData *obj) {
     work->unk03 = 1;
     work->unk04 = 0;
     work->unk08 = 0.5f;
-    func_800E139C_minigame(obj, 0, -450.0f, -400.0f, -80.0f, 300.0f);
+    MgObjBoxSet(obj, 0, -450.0f, -400.0f, -80.0f, 300.0f);
     func_800E1468_minigame(obj);
 }
 
@@ -2217,7 +2217,7 @@ void func_8010C444_etch_n_catch(omObjData *obj) {
     work->unk03 = 1;
     work->unk04 = 1;
     work->unk08 = 0.5f;
-    func_800E139C_minigame(obj, 0, 80.0f, -400.0f, 450.0f, 300.0f);
+    MgObjBoxSet(obj, 0, 80.0f, -400.0f, 450.0f, 300.0f);
     func_800E1468_minigame(obj);
 }
 

@@ -9,7 +9,7 @@
 //   C-left / C-right five groups back / forward
 //   L + R            leave the viewer
 //
-// Unnamed shared functions used (meanings inferred from use):
+// Shared functions used (meanings inferred from use):
 //   HuWinPortraitCreate  creates a message window
 //   HuWinMesSet  prints a message in a window
 //   HuWinMesRangeSizeGet  measures the window size needed for a range of messages

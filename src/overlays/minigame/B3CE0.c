@@ -7,14 +7,16 @@
 #include "include_asm.h"
 #include "macros.h"
 
+// Shared minigame code: player object setup, small setters, areas, holding and facing helpers.
+
 // EXTERN
 
 s16 ModelRead2(s32, s32);
-void func_800DDD94_minigame(omObjData *);
+void MgPlayerMain(omObjData *);
 
 // LOCAL
 
-void func_800E3584_minigame(s16);
+void MgModelVtxBufCopy(s16);
 
 extern s8 D_800EB735_minigame;
 extern u8 D_800EB739_minigame;
@@ -39,7 +41,7 @@ extern u8 D_800EB734_minigame;
 extern s32 D_800EB730_minigame;
 extern s32 D_800EBE24_minigame;
 
-void func_800E1160_minigame(omObjData *, u16, u16, s32, s32, f32);
+void MgPlayerModelCreate(omObjData *, u16, u16, s32, s32, f32);
 typedef struct MinigameE1370Work {
     /* 0x00 */ char unk00[6];
     /* 0x06 */ u16 flags;
@@ -129,7 +131,7 @@ typedef struct MinigameSeWork {
     /* 0xC5 */ s8 unkC5;
 } MinigameSeWork;
 extern s16 D_800EBE10_minigame[];
-void func_800E341C_minigame(MinigameSeWork *, f32, f32);
+void MgPlayerKnockback(MinigameSeWork *, f32, f32);
 
 typedef struct MinigameMtxWork {
     /* 0x00 */ char unk00[6];
@@ -147,9 +149,9 @@ void HuMtxIdentF(f32 (*)[4]);
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
 void func_8007DE20_main(void *, f32 (*)[4], f32 (*)[4]);
 void Hu3DMtxInverse(f32 (*)[4], f32 (*)[4]);
-s32 func_800E2250_minigame(omObjData *, s16, s16);
-void func_800E2308_minigame(s16 *, s16 *);
-f32 func_800E2ED4_minigame(f32, f32, f32, f32);
+s32 MgStickSmooth(omObjData *, s16, s16);
+void MgStickClamp(s16 *, s16 *);
+f32 MgDirDot(f32, f32, f32, f32);
 
 extern s32 D_800EB800_minigame[];
 s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
@@ -162,7 +164,8 @@ typedef struct MinigameE1510Work {
     /* 0x06 */ u16 flags;
 } MinigameE1510Work;
 
-void func_800E1160_minigame(omObjData *obj, u16 index, u16 player, s32 dataNum, s32 attr, f32 speed) {
+// Loads a character model with its first motion.
+void MgPlayerModelCreate(omObjData *obj, u16 index, u16 player, s32 dataNum, s32 attr, f32 speed) {
     s32 base = D_800EB800_minigame[GwPlayer[player].chr];
     s16 motion;
 
@@ -171,92 +174,107 @@ void func_800E1160_minigame(omObjData *obj, u16 index, u16 player, s32 dataNum, 
     HuCharTexAnimStart(obj->model[index], 0, GwPlayer[player].chr, motion);
 }
 
-void func_800E123C_minigame(omObjData *obj, u16 index, s32 dataNum, s32 attr, f32 speed) {
+// Loads an extra model and links it to the first one (best guess).
+void MgPlayerSubModelCreate(omObjData *obj, u16 index, s32 dataNum, s32 attr, f32 speed) {
     s16 model = ModelRead3(dataNum, attr);
 
     obj->model[index] = model;
     Hu3DModelLodSet(obj->model[0], model, speed);
 }
 
-void func_800E12B0_minigame(omObjData *obj, f32 value) {
+// Sets the direction the player faces.
+void MgPlayerAngleSet(omObjData *obj, f32 value) {
     MinigameE12B0Work *work = obj->data;
 
     work->value = HuAngleWrap(value);
 }
 
-void func_800E12E0_minigame(omObjData *arg0, s32 arg1) {
+// Sets the player's speed.
+void MgPlayerSpeedSet(omObjData *arg0, s32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk40 = arg1;
 }
 
-void func_800E12EC_minigame(omObjData *arg0, f32 arg1) {
+// Setter for the vertical speed.
+void MgPlayerFallSpeedSet(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk38 = arg1;
 }
 
+// Setter for work offset 0x44 (best guess).
 void func_800E12F8_minigame(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk44 = arg1;
 }
 
-void func_800E1304_minigame(omObjData *arg0, s32 arg1) {
+// Sets how much this floor slows a player down.
+void MgFloorSlowdownSet(omObjData *arg0, s32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk08 = arg1;
 }
 
-void func_800E1310_minigame(omObjData *arg0, s32 arg1) {
+// Sets this floor's grip.
+void MgFloorGripSet(omObjData *arg0, s32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk0C = arg1;
 }
 
-void func_800E131C_minigame(omObjData *arg0, s32 arg1) {
+// Sets how strongly this object tilts what stands on it.
+void MgFloorTiltScaleSet(omObjData *arg0, s32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk10 = arg1;
 }
 
-void func_800E1328_minigame(omObjData *arg0, f32 arg1) {
+// Sets the player's collision radius.
+void MgPlayerRadiusSet(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk48 = arg1;
 }
 
-void func_800E1334_minigame(omObjData *arg0, f32 arg1) {
+// Sets the player's collision height.
+void MgPlayerHeightSet(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk34 = arg1;
 }
 
-void func_800E1340_minigame(omObjData *arg0, f32 arg1) {
+// Sets how far in front of the player a punch lands.
+void MgPlayerPunchReachSet(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk64 = arg1;
 }
 
+// Setter for work offset 0x68 (best guess).
 void func_800E134C_minigame(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk68 = arg1;
 }
 
-void func_800E1358_minigame(omObjData *arg0, f32 arg1) {
+// Sets how far in front of the player the other attack lands.
+void MgPlayerHitReachSet(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk6C = arg1;
 }
 
-void func_800E1364_minigame(omObjData *arg0, f32 arg1) {
+// Sets the radius of that attack.
+void MgPlayerHitRadiusSet(omObjData *arg0, f32 arg1) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk70 = arg1;
 }
 
-void func_800E1370_minigame(omObjData *obj, u8 flags, f32 value) {
+// Sets collision flags on an object. Flag 2 also stores a floor height.
+void MgObjFlagSet(omObjData *obj, u8 flags, f32 value) {
     MinigameE1370Work *work = obj->data;
 
     work->flags |= flags;
@@ -265,7 +283,8 @@ void func_800E1370_minigame(omObjData *obj, u8 flags, f32 value) {
     }
 }
 
-void func_800E139C_minigame(omObjData *obj, s32 a, s32 b, f32 x, f32 y, f32 z) {
+// Gives an object a box shape for collision (MgBoxCollide).
+void MgObjBoxSet(omObjData *obj, s32 a, s32 b, f32 x, f32 y, f32 z) {
     MinigameE13CCWork *work = obj->data;
 
     work->flags |= 8;
@@ -276,7 +295,8 @@ void func_800E139C_minigame(omObjData *obj, s32 a, s32 b, f32 x, f32 y, f32 z) {
     work->unkA4.z = z;
 }
 
-void func_800E13CC_minigame(omObjData *obj, s32 a, s32 b, s32 c, f32 x, f32 y, f32 z) {
+// Gives an object box walls for collision (MgBoxWallCollide).
+void MgObjBoxWallSet(omObjData *obj, s32 a, s32 b, s32 c, f32 x, f32 y, f32 z) {
     MinigameE13CCWork *work = obj->data;
 
     work->flags |= 0x10;
@@ -288,7 +308,8 @@ void func_800E13CC_minigame(omObjData *obj, s32 a, s32 b, s32 c, f32 x, f32 y, f
     work->unkA4.z = z;
 }
 
-void func_800E1404_minigame(omObjData *arg0, s32 arg1, f32 arg2) {
+// Makes an object a round area that players stay inside (MgCircleInCollide).
+void MgObjCircleInSet(omObjData *arg0, s32 arg1, f32 arg2) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk06 |= 0x20;
@@ -296,7 +317,8 @@ void func_800E1404_minigame(omObjData *arg0, s32 arg1, f32 arg2) {
     temp_data->unk9C = arg2;
 }
 
-void func_800E1420_minigame(omObjData *arg0, s32 arg1, f32 arg2, f32 arg3) {
+// Gives an object a cylinder shape for collision (MgCylinderCollide).
+void MgObjCylinderSet(omObjData *arg0, s32 arg1, f32 arg2, f32 arg3) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk06 |= 0x40;
@@ -305,41 +327,48 @@ void func_800E1420_minigame(omObjData *arg0, s32 arg1, f32 arg2, f32 arg3) {
     temp_data->unk9C = arg3;
 }
 
+// Sets flag 0x80 (best guess).
 void func_800E1440_minigame(omObjData *arg0) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk06 |= 0x80;
 }
 
+// Sets flag 0x100 (best guess).
 void func_800E1454_minigame(omObjData *arg0) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk06 |= 0x100;
 }
 
+// Sets flag 0x200 (best guess).
 void func_800E1468_minigame(omObjData *arg0) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk06 |= 0x200;
 }
 
+// Sets flag 0x400 (best guess).
 void func_800E147C_minigame(omObjData *arg0) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk06 |= 0x400;
 }
 
-void func_800E1490_minigame(u8 arg0) {
+// Sets which object is the stage. It is tested first for floors and walls.
+void MgStageObjSet(u8 arg0) {
     D_800EB734_minigame = arg0;
 }
 
-void func_800E149C_minigame(omObjData *arg0, u8 arg1, s8 arg2) {
+// Sets the player's collision flags for one object. Bit 0 turns collision off.
+void MgPlayerHitFlagSet(omObjData *arg0, u8 arg1, s8 arg2) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     temp_data->unk00[arg1] = arg2;
 }
 
-void func_800E14B0_minigame(omObjData *obj, u8 index, u8 loop) {
+// Restarts a model's motion, once or looping.
+void MgPlayerMotionLoopSet(omObjData *obj, u8 index, u8 loop) {
     if (loop == 0) {
         Hu3DModelAttrChange(obj->model[index], 4, 4);
     } else {
@@ -347,7 +376,8 @@ void func_800E14B0_minigame(omObjData *obj, u8 index, u8 loop) {
     }
 }
 
-s32 func_800E1510_minigame(s8 player) {
+// False for a player whose flag 0x200 is set (best guess).
+s32 MgPlayerCanActCheck(s8 player) {
     MinigameE1510Work *work;
     s32 i;
 
@@ -373,7 +403,8 @@ typedef struct MinigameSprModel {
 extern MinigameSprModel *D_800CBB60_main;
 s16 SprModelRead(s32, s32, s32);
 
-void func_800E1594_minigame(omObjData *obj, s32 dataNum, s32 arg2, s32 arg3) {
+// Makes the object's model from a sprite file.
+void MgObjSpriteModelSet(omObjData *obj, s32 dataNum, s32 arg2, s32 arg3) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
     work->unk55 = SprModelRead(dataNum, arg2, arg3);
@@ -384,7 +415,8 @@ void func_800E1594_minigame(omObjData *obj, s32 dataNum, s32 arg2, s32 arg3) {
 s16 HmfAnimRead(HmfData *, s32, char *);
 void HmfAnimFlagSet(s16, s32, s32);
 
-void func_800E1610_minigame(omObjData *obj, u8 index, s32 dataNum, s32 animFile, char *animName, s32 attr) {
+// Loads a model and replaces one of its textures with an animation.
+void MgObjAnimModelSet(omObjData *obj, u8 index, s32 dataNum, s32 animFile, char *animName, s32 attr) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
     HmfModel *model;
     u8 anim;
@@ -401,7 +433,8 @@ void func_800E1610_minigame(omObjData *obj, u8 index, s32 dataNum, s32 animFile,
 
 void HmfSprAttrChange(s16, s32, s32);
 
-void func_800E1718_minigame(omObjData *obj, u8 index, s32 dataNum, s32 arg3, s32 arg4) {
+// Adds a sprite model in one model slot.
+void MgObjSpriteModelAdd(omObjData *obj, u8 index, s32 dataNum, s32 arg3, s32 arg4) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
     u8 spr = SprModelRead(dataNum, arg3, arg4);
 
@@ -411,45 +444,54 @@ void func_800E1718_minigame(omObjData *obj, u8 index, s32 dataNum, s32 arg3, s32
     HmfSprAttrChange(spr, 4, 4);
 }
 
-void func_800E17D4_minigame(omObjData *arg0, f32 x, f32 y, f32 z) {
+// Sets an object's position.
+void MgObjTransSet(omObjData *arg0, f32 x, f32 y, f32 z) {
     arg0->trans.x = x;
     arg0->trans.y = y;
     arg0->trans.z = z;
 }
 
-void func_800E17E4_minigame(omObjData *arg0, f32 x, f32 y, f32 z) {
+// Sets an object's rotation.
+void MgObjRotSet(omObjData *arg0, f32 x, f32 y, f32 z) {
     arg0->rot.x = x;
     arg0->rot.y = y;
     arg0->rot.z = z;
 }
 
-void func_800E17F4_minigame(omObjData *arg0, f32 x, f32 y, f32 z) {
+// Sets an object's scale.
+void MgObjScaleSet(omObjData *arg0, f32 x, f32 y, f32 z) {
     arg0->scale.x = x;
     arg0->scale.y = y;
     arg0->scale.z = z;
 }
 
+// Sets the mode word to 0 (best guess).
 void func_800E1804_minigame(void) {
     D_800EB730_minigame = 0;
 }
 
+// Sets the mode word to 2 (best guess).
 void func_800E1810_minigame(void) {
     D_800EB730_minigame = 2;
 }
 
+// Sets the mode word to 3 (best guess).
 void func_800E1820_minigame(void) {
     D_800EB730_minigame = 3;
 }
 
+// Sets the mode word to 1 (best guess).
 void func_800E1830_minigame(void) {
     D_800EB730_minigame = 1;
 }
 
+// Keeps a copy of the mode word (best guess).
 void func_800E1840_minigame(void) {
     D_800EBE24_minigame = D_800EB730_minigame;
 }
 
-s32 func_800E1854_minigame(s32 arg0) {
+// Finds the player object index for a player number.
+s32 MgPlayerIndexGet(s32 arg0) {
     s32 i;
 
     for (i = 0; i < (u16)D_800EBE28_minigame; i++) {
@@ -460,13 +502,15 @@ s32 func_800E1854_minigame(s32 arg0) {
     return D_800EB734_minigame;
 }
 
-void func_800E18B4_minigame(void) {
+// Clears a local and does nothing else.
+void MgDummy(void) {
     u8 sp10;
 
     memset(&sp10, 0, sizeof(sp10));
 }
 
-void func_800E18D8_minigame(void) {
+// Sets the default gravity, speeds and limits.
+void MgPhysicsInit(void) {
     D_800EB73C_minigame = 15.0f;
     D_800EB740_minigame = 0.5f;
     D_800EB744_minigame = 1.45f;
@@ -486,15 +530,18 @@ void func_800E18D8_minigame(void) {
     D_800EB73A_minigame = 0;
 }
 
-void func_800E19E4_minigame(u8 arg0) {
+// Chooses how MgPlayerCreate loads the model. 1 uses MgPlayerModelCreate.
+void MgPlayerModelTypeSet(u8 arg0) {
     D_800EB73A_minigame = arg0;
 }
 
-void func_800E19F0_minigame(s8 arg0) {
+// Chooses the shadow type used by new players.
+void MgShadowTypeSet(s8 arg0) {
     D_800EB739_minigame = arg0;
 }
 
-void func_800E19FC_minigame(MinigameSeWork *work, s32 se) {
+// Plays a character sound once until it changes.
+void MgPlayerSePlay(MinigameSeWork *work, s32 se) {
     s8 player = work->unk59;
     s16 id = D_800EB784_minigame[player][se];
 
@@ -509,7 +556,8 @@ void func_800E19FC_minigame(MinigameSeWork *work, s32 se) {
     }
 }
 
-void func_800E1A9C_minigame(MinigameSeWork *work, s32 se) {
+// Identical copy of MgPlayerSePlay.
+void MgPlayerSePlay2(MinigameSeWork *work, s32 se) {
     s8 player = work->unk59;
     s16 id = D_800EB784_minigame[player][se];
 
@@ -524,7 +572,8 @@ void func_800E1A9C_minigame(MinigameSeWork *work, s32 se) {
     }
 }
 
-void func_800E1B3C_minigame(void) {
+// Stops every object's sound.
+void MgSeStopAll(void) {
     s32 i;
 
     for (i = 0; i < D_800EC280_minigame; i++) {
@@ -534,7 +583,8 @@ void func_800E1B3C_minigame(void) {
     }
 }
 
-void func_800E1BA8_minigame(omObjData *arg0, u32 arg1, s32 arg2, u16 arg3, s32 arg4, s32 arg5) {
+// Allocates and sets up a player object.
+void MgPlayerCreate(omObjData *arg0, u32 arg1, s32 arg2, u16 arg3, s32 arg4, s32 arg5) {
     func_800E1BA8_minigame_ObjData *temp_s0;
     s32 var_a0;
 
@@ -546,12 +596,12 @@ void func_800E1BA8_minigame(omObjData *arg0, u32 arg1, s32 arg2, u16 arg3, s32 a
     temp_s0 = arg0->data;
     temp_s0->unkE8 = HuMemAllocTag(arg0->mtncnt * sizeof(func_800E1BA8_minigame_UnkE8_ObjData), 31000);
     if (D_800EB73A_minigame == 1) {
-        func_800E1160_minigame(arg0, 0, arg3, arg1 | arg2, arg4, 750.0f);
+        MgPlayerModelCreate(arg0, 0, arg3, arg1 | arg2, arg4, 750.0f);
     } else {
         arg0->model[0] = ModelRead3(arg1 | arg2, arg4);
     }
     arg0->model[1] = ModelRead2((D_800EB739_minigame != 0) ? 9 : 0, arg5);
-    func_800E3584_minigame(arg0->model[1]);
+    MgModelVtxBufCopy(arg0->model[1]);
     for (var_a0 = 0; var_a0 < arg0->mtncnt; var_a0++) {
         arg0->motion[var_a0] = -1;
     }
@@ -565,7 +615,7 @@ void func_800E1BA8_minigame(omObjData *arg0, u32 arg1, s32 arg2, u16 arg3, s32 a
         temp_s0->unkE8[var_a0].unk08 = -1;
     }
     temp_s0->unk57 = GwPlayer[arg3].pad;
-    arg0->func = func_800DDD94_minigame;
+    arg0->func = MgPlayerMain;
     temp_s0->unk52 = 0;
     temp_s0->unkB4 = 1.0f;
     temp_s0->unk8C = 65536.0f;
@@ -573,13 +623,13 @@ void func_800E1BA8_minigame(omObjData *arg0, u32 arg1, s32 arg2, u16 arg3, s32 a
     temp_s0->unk4C = 0.5f;
     temp_s0->unkCC = 1.0f;
     temp_s0->unk60 = 0;
-    func_800E1328_minigame(arg0, 60.0f);
-    func_800E1334_minigame(arg0, 150.0f);
-    func_800E1340_minigame(arg0, 20.0f);
+    MgPlayerRadiusSet(arg0, 60.0f);
+    MgPlayerHeightSet(arg0, 150.0f);
+    MgPlayerPunchReachSet(arg0, 20.0f);
     func_800E134C_minigame(arg0, 30.0f);
-    func_800E1358_minigame(arg0, 50.0f);
-    func_800E1364_minigame(arg0, 40.0f);
-    func_800E12EC_minigame(arg0, 1000.0f);
+    MgPlayerHitReachSet(arg0, 50.0f);
+    MgPlayerHitRadiusSet(arg0, 40.0f);
+    MgPlayerFallSpeedSet(arg0, 1000.0f);
     temp_s0->unk9C = temp_s0->unkA0 = temp_s0->unkA4 = 0.0f;
     temp_s0->unk59 = (s8)arg3;
     temp_s0->unkC3 = -1;
@@ -621,7 +671,8 @@ extern s32 D_800A178C_main[][6];
 s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
 s32 HuCharDataIdTableGet(s16, s16, s16);
 
-void func_800E210C_minigame(omObjData *obj, s32 model, s32 motion) {
+// Loads the character's voice for one motion.
+void MgPlayerMotionLoad(omObjData *obj, s32 model, s32 motion) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
     s32 chr;
     s32 base;
@@ -637,13 +688,15 @@ extern s32 D_800EB820_minigame[][7];
 extern s32 D_800A178C_main[][6];
 u8 HuSprAnimDataLoad(s32);
 
-void func_800E21B8_minigame(omObjData *obj, s32 player, s32 index) {
+// Loads one per-character resource into a slot (best guess).
+void MgPlayerFaceSet(omObjData *obj, s32 player, s32 index) {
     func_800E1BA8_minigame_ObjData *work = obj->data;
 
     work->unkF2[index] = HuSprAnimDataLoad(D_800EB820_minigame[GwPlayer[player].chr][index] | D_800A178C_main[GwPlayer[0].chr][0]);
 }
 
-s32 func_800E2250_minigame(omObjData *obj, s16 x, s16 z) {
+// Averages the stick over the last 6 frames.
+s32 MgStickSmooth(omObjData *obj, s16 x, s16 z) {
     MinigameE23E0Work *work = obj->data;
     s32 sumX;
     s16 sumZ;
@@ -666,7 +719,8 @@ s32 func_800E2250_minigame(omObjData *obj, s16 x, s16 z) {
     return (x << 16) | (sumZ & 0xFFFF);
 }
 
-void func_800E2308_minigame(s16 *stickX, s16 *stickY) {
+// Limits the stick to a radius of 60.
+void MgStickClamp(s16 *stickX, s16 *stickY) {
     f32 x = *stickX;
     f32 y = *stickY;
     Vec dir;
@@ -681,7 +735,8 @@ void func_800E2308_minigame(s16 *stickX, s16 *stickY) {
     }
 }
 
-void func_800E23E0_minigame(omObjData *obj) {
+// Clears the stick history.
+void MgStickSmoothReset(omObjData *obj) {
     MinigameE23E0Work *work = obj->data;
     s32 i;
 
@@ -697,7 +752,8 @@ extern s8 D_800EC282_minigame[];
 extern s16 D_800EC28A_minigame[];
 extern u8 D_800EC5DC_minigame[];
 
-s16 func_800E240C_minigame(s16 index, s16 limit, s8 x, s8 y) {
+// Turns a held direction into repeated direction codes.
+s16 MgStickRepeatGet(s16 index, s16 limit, s8 x, s8 y) {
     s16 scale = 1;
     s16 dir;
     s16 diff;
@@ -754,7 +810,8 @@ s16 func_800E240C_minigame(s16 index, s16 limit, s8 x, s8 y) {
     return 0;
 }
 
-void func_800E2780_minigame(omObjData *obj) {
+// Builds the object's rotation matrix.
+void MgObjMtxUpdate(omObjData *obj) {
     s32 model = obj->model[0];
     MinigameMtxWork *data = obj->data;
 
@@ -772,7 +829,8 @@ void func_800E2780_minigame(omObjData *obj) {
     Hu3DMtxInverse(data->rotMtx, data->worldMtx);
 }
 
-void func_800E28BC_minigame(f32 (*work)[4], f32 (*mtx)[4], Vec *pos, omObjData *obj) {
+// Builds matrices to move a point into the object's own space (best guess).
+void MgObjMtxInvGet(f32 (*work)[4], f32 (*mtx)[4], Vec *pos, omObjData *obj) {
     MinigameMtxWork *data = obj->data;
     s32 model = obj->model[0];
     f32 rotX = obj->rot.x;
@@ -807,7 +865,8 @@ void func_800E28BC_minigame(f32 (*work)[4], f32 (*mtx)[4], Vec *pos, omObjData *
     pos->z = x * mtx[0][2] + y * mtx[1][2] + z * mtx[2][2] + mtx[3][2];
 }
 
-void func_800E2B58_minigame(f32 mtx[4][4], Vec *vec) {
+// Rotates a vector by a matrix.
+void MgMtxRotVec(f32 mtx[4][4], Vec *vec) {
     f32 x = vec->x;
     f32 y = vec->y;
     f32 z = vec->z;
@@ -817,7 +876,8 @@ void func_800E2B58_minigame(f32 mtx[4][4], Vec *vec) {
     vec->z = x * mtx[0][2] + y * mtx[1][2] + z * mtx[2][2];
 }
 
-void func_800E2BD4_minigame(f32 mtx[4][4], Vec *v) {
+// Transforms a point by a matrix.
+void MgMtxMultVec(f32 mtx[4][4], Vec *v) {
     f32 x = v->x;
     f32 y = v->y;
     f32 z = v->z;
@@ -827,7 +887,8 @@ void func_800E2BD4_minigame(f32 mtx[4][4], Vec *v) {
     v->z = x * mtx[0][2] + y * mtx[1][2] + z * mtx[2][2] + mtx[3][2];
 }
 
-void func_800E2C68_minigame(f32 mtx[4][4], Vec *vec) {
+// Computes only the Y of the transformed point.
+void MgMtxMultVecY(f32 mtx[4][4], Vec *vec) {
     f32 x = vec->x;
     f32 y = vec->y;
     f32 z = vec->z;
@@ -835,7 +896,8 @@ void func_800E2C68_minigame(f32 mtx[4][4], Vec *vec) {
     vec->y = x * mtx[0][1] + y * mtx[1][1] + z * mtx[2][1] + mtx[3][1];
 }
 
-void func_800E2CA4_minigame(omObjData *obj, f32 arg1) {
+// Throws what the player is holding.
+void MgPlayerThrow(omObjData *obj, f32 arg1) {
     MinigameE2E98Work *work = obj->data;
     omObjData *held;
     MinigameE2E98Work *heldWork;
@@ -851,7 +913,7 @@ void func_800E2CA4_minigame(omObjData *obj, f32 arg1) {
             if (held->model[1] != 0) {
                 Hu3DModelAttrChange(held->model[1], 4, 0);
             }
-            func_800D853C_minigame(obj, held);
+            MgItemThrow(obj, held);
             work->held = NULL;
             work->unkB4 = 1.0f;
         }
@@ -860,7 +922,8 @@ void func_800E2CA4_minigame(omObjData *obj, f32 arg1) {
 
 void Hu3DModelHookSet(s16, s16, char *);
 
-s32 func_800E2DA4_minigame(omObjData *obj, omObjData *other) {
+// Picks up another player if allowed.
+s32 MgPlayerGrab(omObjData *obj, omObjData *other) {
     MinigameE2E98Work *work = obj->data;
     MinigameE2E98Work *otherWork = other->data;
 
@@ -889,14 +952,16 @@ s32 func_800E2DA4_minigame(omObjData *obj, omObjData *other) {
     return TRUE;
 }
 
-void func_800E2E98_minigame(omObjData *obj) {
+// Clears the grabbing flag (best guess).
+void MgPlayerGrabEnd(omObjData *obj) {
     MinigameE2E98Work *work = obj->data;
 
     HmfModelData[obj->model[0]].unk06 = 0xFF;
     work->flags &= ~0x100;
 }
 
-f32 func_800E2ED4_minigame(f32 ax, f32 az, f32 bx, f32 bz) {
+// Dot product of two flat directions.
+f32 MgDirDot(f32 ax, f32 az, f32 bx, f32 bz) {
     Vec a;
     Vec b;
 
@@ -911,7 +976,8 @@ f32 func_800E2ED4_minigame(f32 ax, f32 az, f32 bx, f32 bz) {
     return HuVecDot3F(&b, &a);
 }
 
-s32 func_800E2F40_minigame(MinigameArea *area, Vec *pos) {
+// Tests whether a point is inside a rectangle.
+s32 MgAreaCheck(MinigameArea *area, Vec *pos) {
     f32 minX = area->minX;
     f32 minZ = area->minZ;
     f32 maxX = area->maxX;
@@ -923,7 +989,8 @@ s32 func_800E2F40_minigame(MinigameArea *area, Vec *pos) {
     return 0;
 }
 
-s32 func_800E2FD8_minigame(MinigameArea *area, Vec *pos, f32 margin) {
+// Same with a margin.
+s32 MgAreaCheckMargin(MinigameArea *area, Vec *pos, f32 margin) {
     f32 maxX, minX;
     f32 maxZ, minZ;
     f32 x = pos->x;
@@ -953,7 +1020,8 @@ typedef struct MinigameE30B8Work {
     /* 0xAC */ f32 maxZ;
 } MinigameE30B8Work;
 
-s32 func_800E30B8_minigame(Vec *pos, MinigameE30B8Work *work) {
+// Tests the player's box or round movement limit.
+s32 MgPlayerAreaCheck(Vec *pos, MinigameE30B8Work *work) {
     f32 x;
     f32 z;
 
@@ -972,7 +1040,8 @@ s32 func_800E30B8_minigame(Vec *pos, MinigameE30B8Work *work) {
     return FALSE;
 }
 
-void func_800E317C_minigame(omObjData *obj, f32 x, f32 z) {
+// Takes stick input while reacting to a hit (best guess).
+void MgPlayerStumble(omObjData *obj, f32 x, f32 z) {
     MinigameSeWork *work = obj->data;
     s16 stickX;
     s16 stickY;
@@ -984,7 +1053,7 @@ void func_800E317C_minigame(omObjData *obj, f32 x, f32 z) {
     } else {
         work->unk4C = 0.6f;
     }
-    func_800E5690_minigame(obj, 6);
+    MgPlayerMotionSet(obj, 6);
     if (abs(D_800CBB6E_main[work->unk57]) > 8 || abs(D_800D20A1_main[work->unk57]) > 8) {
         stickX = D_800CBB6E_main[work->unk57];
         stickY = D_800D20A1_main[work->unk57];
@@ -1000,20 +1069,20 @@ void func_800E317C_minigame(omObjData *obj, f32 x, f32 z) {
         if (stickY < -60) {
             stickY = -60;
         }
-        func_800E2308_minigame(&stickX, &stickY);
-        func_800E2250_minigame(obj, stickX, stickY);
-        func_800E2250_minigame(obj, stickX, stickY);
-        func_800E2250_minigame(obj, stickX, stickY);
-        func_800E2250_minigame(obj, stickX, stickY);
-        func_800E2250_minigame(obj, stickX, stickY);
-        stick = func_800E2250_minigame(obj, stickX, stickY);
+        MgStickClamp(&stickX, &stickY);
+        MgStickSmooth(obj, stickX, stickY);
+        MgStickSmooth(obj, stickX, stickY);
+        MgStickSmooth(obj, stickX, stickY);
+        MgStickSmooth(obj, stickX, stickY);
+        MgStickSmooth(obj, stickX, stickY);
+        stick = MgStickSmooth(obj, stickX, stickY);
         stickX = stick >> 16;
         stickY = stick;
         work->rotY = atan2df(stickX, -stickY) + work->unk60;
         work->speed = D_800EB760_minigame;
     } else {
         dirX = sindf(work->rotY);
-        if (func_800E2ED4_minigame(dirX, cosdf(work->rotY), x, z) < 0.0f) {
+        if (MgDirDot(dirX, cosdf(work->rotY), x, z) < 0.0f) {
             work->speed = D_800EB760_minigame;
         } else {
             work->speed = -D_800EB760_minigame;
@@ -1023,30 +1092,34 @@ void func_800E317C_minigame(omObjData *obj, f32 x, f32 z) {
     work->flags |= 8;
 }
 
-void func_800E341C_minigame(MinigameSeWork *work, f32 x, f32 z) {
-    if (func_800E2ED4_minigame(sindf(work->rotY), cosdf(work->rotY), x, z) >= 0.0f) {
+// Knocks a player forward or back from the hit side.
+void MgPlayerKnockback(MinigameSeWork *work, f32 x, f32 z) {
+    if (MgDirDot(sindf(work->rotY), cosdf(work->rotY), x, z) >= 0.0f) {
         work->speed = D_800EB764_minigame;
     } else {
         work->speed = -D_800EB764_minigame;
     }
     work->flags |= 8;
-    func_800E19FC_minigame(work, 7);
+    MgPlayerSePlay(work, 7);
 }
 
-void func_800E34D8_minigame(omObjData *a, omObjData *b) {
+// Knocks two players away from each other.
+void MgPlayerKnockbackPair(omObjData *a, omObjData *b) {
     void *bData = b->data;
 
-    func_800E341C_minigame(a->data, a->trans.x - b->trans.x, a->trans.z - b->trans.z);
-    func_800E341C_minigame(bData, b->trans.x - a->trans.x, b->trans.z - a->trans.z);
+    MgPlayerKnockback(a->data, a->trans.x - b->trans.x, a->trans.z - b->trans.z);
+    MgPlayerKnockback(bData, b->trans.x - a->trans.x, b->trans.z - a->trans.z);
 }
 
-void func_800E3568_minigame(func_800E1BA8_minigame_ObjData *arg0, s32 arg1, s32 arg2) {
+// Stores one value in the work's second table (best guess).
+void MgPlayerMotionParamSet(func_800E1BA8_minigame_ObjData *arg0, s32 arg1, s32 arg2) {
     if (arg1 < ARRAY_COUNT(arg0->unk104)) {
         arg0->unk104[arg1] = arg2;
     }
 }
 
-void func_800E3584_minigame(s16 model) {
+// Copies the model's vertices into each frame buffer.
+void MgModelVtxBufCopy(s16 model) {
     HmfData *hmf;
     s16 i;
 
@@ -1057,7 +1130,8 @@ void func_800E3584_minigame(s16 model) {
     }
 }
 
-void func_800E3628_minigame(s16 modelNo, Vec *normal) {
+// Bends a shadow model onto a sloped floor.
+void MgShadowConform(s16 modelNo, Vec *normal) {
     HmfModel *model = &HmfModelData[modelNo];
     Vtx *dst = model->hmf->unk44[D_800D2008_main];
     Vtx *src = model->hmf->unk40;

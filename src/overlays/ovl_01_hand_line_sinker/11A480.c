@@ -8,7 +8,7 @@ extern u8 D_800D6A90_main;
 void HuParticleEmitterTimerSet(s16, s32);
 void HuTexSizeGet(char *, void *);
 void Hu3DModelObjAllAttrChange(s16 arg0, s32 arg1, s32 arg2);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 s16 HuAnimDataRead(void *);
 void CharVoiceInit(void);
 void omMakeGroup(s32, s32);
@@ -22,11 +22,11 @@ u16 ModelRead2(s32, s32);
 s16 HuSprAnimDataLoad(s32);
 s32 HuCharDataIdTableGet(s16, s16, s16);
 void Hu3DModelHookSet(s16, s16, const char *);
-u8 func_800E6F40_minigame(void);
-void func_800E6F0C_minigame(s32);
+u8 MgFlowUpdate(void);
+void MgFlowStateSet(s32);
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 void omSetObjFlagBit(s32, s32);
-s32 func_800E6E8C_minigame(void);
+s32 MgFlowStateGet(void);
 double fabs(double);
 
 // Entry point: sets up lights, the camera, the four players and the shared minigame state.
@@ -78,7 +78,7 @@ void m201_OverlayMain(void) {
     }
     m201_fishObjs = omGetGroupMemberList(0);
     GMesPreload(m201_fontText, 1);
-    func_800E5EA0_minigame(&m201_minigameWork);
+    MgFlowInit(&m201_minigameWork);
     D_800EB930_minigame = 45;
     HuCharTexAnimInit();
 }
@@ -100,7 +100,7 @@ void m201_UpdateSystem(omObjData *obj) {
     M201PlayerWork *work;
 
     if (m201_exitStarted == 0) {
-        switch (func_800E6F40_minigame()) {
+        switch (MgFlowUpdate()) {
             case STAGE_INTRO: // Opening: create the intro object once.
                 if (m201_introObj == NULL) {
                     m201_introStep = 0;
@@ -112,7 +112,7 @@ void m201_UpdateSystem(omObjData *obj) {
                 break;
             case STAGE_PLAY: // Playing: finish early when all three fish are caught.
                 if (m201_caughtCount == FISH_COUNT) {
-                    func_800E6F0C_minigame(STAGE_RESULT);
+                    MgFlowStateSet(STAGE_RESULT);
                 }
                 break;
             case STAGE_RESULT: // Play is over: run the ending for whichever side won.
@@ -127,7 +127,7 @@ void m201_UpdateSystem(omObjData *obj) {
                     m201_endingObj->work[0] = 0;
                 } else if (m201_endingObj->work[0] == 1) {
                     omDelObj(m201_endingObj);
-                    func_800E6F0C_minigame(STAGE_ENDING);
+                    MgFlowStateSet(STAGE_ENDING);
                 }
                 break;
             case STAGE_ENDING:
@@ -318,7 +318,7 @@ void m201_UpdateFisher(omObjData *obj) {
         stickY = D_800D20A1_main[pad];
         button = D_800D5558_main[pad];
     }
-    if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
+    if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
         stickY = 0;
         stickX = 0;
         button = 0;
@@ -343,7 +343,7 @@ void m201_UpdateFisher(omObjData *obj) {
                 Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD_ANIM], 0.0f, obj->rot.y, 0.0f);
                 Hu3DModelRotSet(obj->model[FISHER_MODEL_LURE], 0.0f, obj->rot.y, 0.0f);
                 data->castStrength = m201_GetStickStrength(x, y);
-                if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+                if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) {
                     obj->work[0] = FISHER_WAIT;
                 } else {
                     obj->work[0] = FISHER_AIM;
@@ -366,10 +366,10 @@ void m201_UpdateFisher(omObjData *obj) {
                 Hu3DModelRotSet(obj->model[FISHER_MODEL_LURE], 0.0f, obj->rot.y, 0.0f);
                 data->castStrength = m201_GetStickStrength(x, y);
             }
-            if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+            if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) {
                 obj->work[0] = FISHER_WAIT;
             } else if (button & A_BUTTON) {
-                if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+                if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) {
                     obj->work[0] = FISHER_WAIT;
                 } else {
                     obj->work[0] = FISHER_CAST;
@@ -384,7 +384,7 @@ void m201_UpdateFisher(omObjData *obj) {
             break;
         case FISHER_CAST: // Casting: after a short delay, create the lure and launch it.
             if (--data->timer == 0) {
-                if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+                if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) {
                     obj->work[0] = FISHER_WAIT;
                     Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
                     Hu3DModelAttrChange(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
@@ -745,7 +745,7 @@ omObjData *m201_FindFishOnLure(omObjData *obj) {
     f32 dx;
     f32 dz;
     s32 i;
-    if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+    if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) {
         return 0;
     }
     for (i = 0; i < FISH_COUNT; i++) {
@@ -785,7 +785,7 @@ void m201_UpdateFish(omObjData *obj) {
         stickY = D_800D20A1_main[pad];
         button = D_800D5558_main[pad];
     }
-    if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
+    if ((MgFlowStateGet() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
         stickY = 0;
         stickX = 0;
         button = 0;
@@ -1182,7 +1182,7 @@ void m201_ExecIntro(omObjData *obj) {
                 omDelObj(m201_cameraObj);
                 m201_cameraObj = NULL;
                 omDelObj(m201_introObj);
-                func_800E6F0C_minigame(STAGE_START);
+                MgFlowStateSet(STAGE_START);
             }
             break;
     }

@@ -114,7 +114,7 @@ typedef struct ParasolChute28 {
     char pad18[0xE];
     s16 sfx;
 } ParasolChute28;
-s32 func_800E6E8C_minigame();
+s32 MgFlowStateGet();
 
 void *HuMemAllocTag(s32 size, s16 tag);
 typedef struct PpWork24 {
@@ -186,7 +186,7 @@ extern f32 D_8010AC50_parasol_plummet[4];
 extern s16 D_8010AC64_parasol_plummet;
 s16 HuParticleBurstCreate(s32, s32);
 void Hu3DGridHitListInit(void *, s32);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_8010A75C_parasol_plummet(f32, f32, f32, f32, f32, f32, f32);
 void func_80105B94_parasol_plummet(omObjData *);
 void func_80105EC0_parasol_plummet(s32);
@@ -272,7 +272,7 @@ void func_801059A0_parasol_plummet(void) {
     func_8010A75C_parasol_plummet(2500.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     omOutView(obj);
     Hu3DBGColorSet(0, 0, 0);
-    func_800E5EA0_minigame(D_8010A8A0_parasol_plummet);
+    MgFlowInit(D_8010A8A0_parasol_plummet);
     WipeCreateIn(0xFF, 16);
     for (i = 0; i < 4; i++) {
         D_8010AC50_parasol_plummet[i] = 0.0f;
@@ -294,8 +294,8 @@ void func_801059A0_parasol_plummet(void) {
     D_8010AC64_parasol_plummet = HuParticleBurstCreate(0x2A9, 4);
 }
 
-u8 func_800E6F40_minigame(omObjData *);
-u16 func_800E6E9C_minigame(void);
+u8 MgFlowUpdate(omObjData *);
+u16 MgFlowTimeGet(void);
 void HuAudFXStopAll(void);
 void func_80105E94_parasol_plummet(void);
 void func_8010687C_parasol_plummet(omObjData *);
@@ -316,13 +316,13 @@ void func_80105B94_parasol_plummet(omObjData *obj) {
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
-    D_8010AC66_parasol_plummet = func_800E6F40_minigame(obj);
+    D_8010AC66_parasol_plummet = MgFlowUpdate(obj);
     switch (D_8010AC66_parasol_plummet) {
         case 0:
-            if (func_800E6E9C_minigame() == 20) {
+            if (MgFlowTimeGet() == 20) {
                 HuAudFXPlay(0x3E5);
             }
-            if (func_800E6E9C_minigame() == 150) {
+            if (MgFlowTimeGet() == 150) {
                 HuAudSeqPlay(0x33);
             }
             break;
@@ -375,7 +375,7 @@ void func_80105B94_parasol_plummet(omObjData *obj) {
                 }
             }
             D_8010A8A0_parasol_plummet[6] = 9;
-            if (func_800E6E9C_minigame() == 135) {
+            if (MgFlowTimeGet() == 135) {
                 HuAudSeqPlay(0x66);
             }
             break;
@@ -620,7 +620,7 @@ void func_80106788_parasol_plummet(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[1], 4, 0);
         work->unk10 = 1;
         work->flags &= ~4;
-        if ((func_800E6E8C_minigame() & 0xFF) == 2) {
+        if ((MgFlowStateGet() & 0xFF) == 2) {
             HuAudFXPlayPlayer(0x3E1, work->sfx);
         }
     }

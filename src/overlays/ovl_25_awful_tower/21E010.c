@@ -1,20 +1,23 @@
 #include "common.h"
 #include "overlays/minigame.h"
+
+// Awful Tower: a four-player climbing game. awfulTower_Main runs the game state by state,
+// awfulTower_BackDraw draws the background and awfulTower_PlayerMain runs one climber.
 u8 HuSprAnimDataLoad(s32);
 
 void omCameraViewAddMulti(s32);
 s16 HuParticleBurstCreate(s32, s32);
 void Hu3DGridHitListInit(void *, s32);
-void func_800E1490_minigame(s32);
+void MgStageObjSet(s32);
 void func_80106028_awful_tower(omObjData *);
-void func_80106A9C_awful_tower(omObjData *);
+void awfulTower_TowerCreate(omObjData *);
 void func_80106CDC_awful_tower(omObjData *);
 void func_80106E84_awful_tower(omObjData *);
-void func_80106FDC_awful_tower(omObjData *);
-void func_80108CCC_awful_tower(omObjData *);
-void func_80108D3C_awful_tower(omObjData *);
-void func_80108DAC_awful_tower(omObjData *);
-void func_80108E1C_awful_tower(omObjData *);
+void awfulTower_ModelCreate(omObjData *);
+void awfulTower_Player0Init(omObjData *);
+void awfulTower_Player1Init(omObjData *);
+void awfulTower_Player2Init(omObjData *);
+void awfulTower_Player3Init(omObjData *);
 extern omObjData *D_800EBE70_minigame[];
 extern u8 D_800EBEB0_minigame[];
 extern D_80111B50_vine_with_me_Struct D_8010CB70_awful_tower;
@@ -26,9 +29,9 @@ extern omObjData *D_8010D390_awful_tower[];
 extern omObjData *D_8010D3A8_awful_tower[];
 extern omObjData *D_8010D3E8_awful_tower;
 
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E13CC_minigame(omObjData *, f32, f32, f32, f32, f32, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgObjBoxWallSet(omObjData *, f32, f32, f32, f32, f32, f32);
 typedef struct AwfulTowerHostWork {
     /* 0x00 */ char unk00[3];
     /* 0x03 */ u8 unk03;
@@ -74,7 +77,7 @@ extern Gfx *gMainGfxPos;
         gImmp1(pkt, G_RDPHALF_2, (_SHIFTL((s16)(dsdx), 16, 16) | _SHIFTL((s16)(dtdy), 0, 16)));                                                                                  \
     }
 
-void func_80107858_awful_tower(void);
+void awfulTower_BackDraw(void);
 
 typedef struct AwfulTowerPlayerWork {
     /* 0x00 */ char unk00[0x54];
@@ -92,7 +95,7 @@ typedef struct HmfUnk98F {
 } HmfUnk98F;
 
 extern s32 D_800A178C_main[][6];
-void func_80108E8C_awful_tower(omObjData *);
+void awfulTower_PlayerMain(omObjData *);
 
 typedef struct AwfulTowerSpr24 {
     /* 0x00 */ s16 unk0;
@@ -111,7 +114,8 @@ typedef struct AwfulWorkB4 {
 
 extern s16 D_8010CB62_awful_tower[][2];
 
-void func_801059A0_awful_tower(void) {
+// Set up the screen, lights, objects and the minigame intro.
+void awfulTower_Init(void) {
     AwfulTowerI4 left;
     AwfulTowerI4 right;
     omObjData *obj;
@@ -143,18 +147,18 @@ void func_801059A0_awful_tower(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     HmfLightMaxSet(2);
     HmfLightDirSet(0, 0.0f, 80.0f, 130.0f);
     HmfLightColorSet(0, 0x80, 0x80, 0x90);
     HmfLightDirSet(1, 20.0f, 80.0f, 110.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xF0);
     omAddObj(0, 0, 0, -1, func_80106028_awful_tower);
-    D_8010D3E8_awful_tower = omAddObj(4, 21, 21, -1, func_80106FDC_awful_tower);
+    D_8010D3E8_awful_tower = omAddObj(4, 21, 21, -1, awfulTower_ModelCreate);
     omSetStatBit(D_8010D3E8_awful_tower, 0xA0);
-    func_800E1490_minigame((u16)D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = D_8010D344_awful_tower = omAddObj(2, 21, 21, -1, func_80106A9C_awful_tower);
+    MgStageObjSet((u16)D_800EBE28_minigame);
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = D_8010D344_awful_tower = omAddObj(2, 21, 21, -1, awfulTower_TowerCreate);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
             D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = D_8010D360_awful_tower[i][j] = omAddObj(2, 4, 4, -1, func_80106E84_awful_tower);
@@ -163,10 +167,10 @@ void func_801059A0_awful_tower(void) {
     for (i = 0; i < 5; i++) {
         D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = D_8010D390_awful_tower[i] = omAddObj(2, 4, 2, -1, func_80106CDC_awful_tower);
     }
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[0] = omAddObj(3, 12, 60, -1, func_80108CCC_awful_tower);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[1] = omAddObj(3, 12, 60, -1, func_80108D3C_awful_tower);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[2] = omAddObj(3, 12, 60, -1, func_80108DAC_awful_tower);
-    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[3] = omAddObj(3, 12, 60, -1, func_80108E1C_awful_tower);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[0] = omAddObj(3, 12, 60, -1, awfulTower_Player0Init);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[1] = omAddObj(3, 12, 60, -1, awfulTower_Player1Init);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[2] = omAddObj(3, 12, 60, -1, awfulTower_Player2Init);
+    D_800EC598_minigame[(u16)D_800EC280_minigame++] = D_8010D3A8_awful_tower[3] = omAddObj(3, 12, 60, -1, awfulTower_Player3Init);
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 4;
     omSetStatBit(obj, 0xA0);
@@ -182,14 +186,14 @@ void func_801059A0_awful_tower(void) {
     D_8010CB70_awful_tower.unk04 = 0;
     D_8010CB70_awful_tower.unk05 = 0;
     D_8010CB70_awful_tower.unk20 = -1;
-    func_800E5EA0_minigame(&D_8010CB70_awful_tower);
+    MgFlowInit(&D_8010CB70_awful_tower);
     for (i = 0; i < 4; i++) {
         D_8010D2CC_awful_tower[i] = HuParticleBurstCreate(0x6A9, 4);
     }
 }
 
 void func_8010600C_awful_tower(void) {
-    func_80107858_awful_tower();
+    awfulTower_BackDraw();
 }
 
 typedef struct AwtEntry {
@@ -205,7 +209,7 @@ extern u8 D_8010D3FE_awful_tower;
 extern u8 D_8010D330_awful_tower[][5];
 extern AwtEntry D_8010D2D8_awful_tower[];
 extern u8 D_8010D3CC_awful_tower[];
-void func_801061FC_awful_tower(void);
+void awfulTower_Main(void);
 
 void func_80106028_awful_tower(omObjData *obj) {
     s32 i;
@@ -235,7 +239,7 @@ void func_80106028_awful_tower(omObjData *obj) {
         D_8010D308_awful_tower[group]->unk02[0] = group;
         D_8010D308_awful_tower[group]->unk02[2] = (GwPlayer[i].stat & 1) ? GwPlayer[i].cpu_difficulty : -1;
     }
-    obj->func = (void (*)(omObjData *))func_801061FC_awful_tower;
+    obj->func = (void (*)(omObjData *))awfulTower_Main;
 }
 
 const s16 D_8010CCE0_awful_tower[] = {
@@ -280,7 +284,7 @@ extern AwtMot D_8010D3EC_awful_tower;
 void CharVoicePlay(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 
-void func_801061FC_awful_tower(void) {
+void awfulTower_Main(void) {
     AwtTblA a = D_8010CD2C_awful_tower;
     AwtTblB b = D_8010CD34_awful_tower;
     AwtTblC c = D_8010CD54_awful_tower;
@@ -296,27 +300,27 @@ void func_801061FC_awful_tower(void) {
             break;
         case 3:
             if (D_8010D3FE_awful_tower >= 0x14) {
-                func_800E6F1C_minigame();
+                MgFlowStateNext();
             }
             break;
     }
-    func_800E6F40_minigame();
+    MgFlowUpdate();
     switch (D_8010D3E4_awful_tower) {
         case 0:
-            if (func_800E6E8C_minigame() == 1) {
+            if (MgFlowStateGet() == 1) {
                 D_8010D3E4_awful_tower = 1;
                 D_8010D3DC_awful_tower = 0;
             }
             break;
         case 1:
-            if (func_800E6E8C_minigame() == 2) {
+            if (MgFlowStateGet() == 2) {
                 D_8010D3E4_awful_tower = 2;
                 D_8010D3DC_awful_tower = 0;
             }
             break;
         case 2:
             if (D_8010D3FC_awful_tower == 5) {
-                if (func_800E6E8C_minigame() == 3) {
+                if (MgFlowStateGet() == 3) {
                     if (D_8010D3FC_awful_tower == 5) {
                         D_8010D3E4_awful_tower = 6;
                         D_8010D3FC_awful_tower = 4;
@@ -335,17 +339,17 @@ void func_801061FC_awful_tower(void) {
         case 3:
             if (D_8010D3DC_awful_tower == 0) {
                 D_8010CB92_awful_tower = 0xD2;
-                if (func_800E6E8C_minigame() != 3) {
-                    func_800E6F1C_minigame();
+                if (MgFlowStateGet() != 3) {
+                    MgFlowStateNext();
                 }
                 D_8010CB76_awful_tower.unk00 = 0;
                 D_8010CB76_awful_tower.unk12 = D_8010D308_awful_tower[D_8010D3FC_awful_tower]->player;
                 GwPlayer[D_8010D308_awful_tower[D_8010D3FC_awful_tower]->player].bonusCoin = 10;
             }
             if (D_8010D3DC_awful_tower == 2) {
-                func_800E6F34_minigame(0x1E);
+                MgFlowFinishDelaySet(0x1E);
             }
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 D_8010D3E4_awful_tower = 4;
                 D_8010D3DC_awful_tower = 0;
             }
@@ -355,7 +359,7 @@ void func_801061FC_awful_tower(void) {
                 D_8010CB76_awful_tower.unk00 = 4;
                 D_8010CB76_awful_tower.unk1E = 0x90;
             }
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 D_8010D3E4_awful_tower = 5;
                 D_8010D3DC_awful_tower = 0;
             }
@@ -388,10 +392,10 @@ void func_801061FC_awful_tower(void) {
         case 5:
             if (D_8010D3E4_awful_tower == 5 && D_8010D3DC_awful_tower == 1) {
                 for (i = 0; i < 4; i++) {
-                    func_800E5690_minigame(D_8010D3A8_awful_tower[i], 0xE);
+                    MgPlayerMotionSet(D_8010D3A8_awful_tower[i], 0xE);
                 }
             }
-            if (func_800E6E8C_minigame() == 5) {
+            if (MgFlowStateGet() == 5) {
                 D_8010D3E4_awful_tower = 7;
                 D_8010D3DC_awful_tower = 0;
             }
@@ -425,10 +429,10 @@ void func_801061FC_awful_tower(void) {
 void Hu3DModelLightCreate(s16, s32);
 void Hu3DModelLightColorSet(s16, s32, s32, s32);
 void Hu3DModelLightDirSet(s16, f32, f32, f32);
-void func_800E139C_minigame(omObjData *, f32, f32, f32, f32, f32);
+void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
 void func_800E1468_minigame(omObjData *);
 
-void func_80106A9C_awful_tower(omObjData *obj) {
+void awfulTower_TowerCreate(omObjData *obj) {
     AwfulTowerHostWork *work;
 
     obj->model[0] = -1;
@@ -447,15 +451,15 @@ void func_80106A9C_awful_tower(omObjData *obj) {
     obj->data = work;
     memset(work, 0, sizeof(AwfulTowerHostWork));
     work->unk03 = 1;
-    func_800E139C_minigame(obj, 0.0f, -670.0f, -380.0f, 670.0f, 250.0f);
-    func_800E1304_minigame(obj, 1.0f);
-    func_800E1310_minigame(obj, 6.0f);
+    MgObjBoxSet(obj, 0.0f, -670.0f, -380.0f, 670.0f, 250.0f);
+    MgFloorSlowdownSet(obj, 1.0f);
+    MgFloorGripSet(obj, 6.0f);
     func_800E1468_minigame(obj);
     work->unk04 = 0;
     obj->func = NULL;
 }
 
-s32 func_80106C44_awful_tower(omObjData *src, omObjData *obj) {
+s32 awfulTower_CoinGet(omObjData *src, omObjData *obj) {
     AwfulTowerPlayerWork *work = obj->data;
 
     GwPlayer[((AwfulTowerPlayerWork *)src->data)->player].gameCoin++;
@@ -493,8 +497,8 @@ typedef struct AwfulTowerCoinWork {
 } AwfulTowerCoinWork;
 extern s32 D_8010CB98_awful_tower[];
 extern s16 D_8010CB9A_awful_tower;
-void func_800E1594_minigame(omObjData *, s32, s32, s32);
-void func_800E17F4_minigame(omObjData *, f32, f32, f32);
+void MgObjSpriteModelSet(omObjData *, s32, s32, s32);
+void MgObjScaleSet(omObjData *, f32, f32, f32);
 u8 HmfSprModelLink(s16, s32);
 
 void func_80106CDC_awful_tower(omObjData *obj) {
@@ -506,7 +510,7 @@ void func_80106CDC_awful_tower(omObjData *obj) {
     memset(obj->data, 0, sizeof(AwfulTowerCoinWork));
     work = obj->data;
     if (D_8010CB98_awful_tower[0] == -1) {
-        func_800E1594_minigame(obj, 0x210026, 0x41D, 8);
+        MgObjSpriteModelSet(obj, 0x210026, 0x41D, 8);
         D_8010CB98_awful_tower[0] = work->spr;
     } else {
         work->spr = HmfSprModelLink(D_8010CB9A_awful_tower, 8);
@@ -528,8 +532,8 @@ void func_80106CDC_awful_tower(omObjData *obj) {
     for (i = 0; i < 9; i++) {
         work->unk84[i] = 0;
     }
-    work->hit = func_80106C44_awful_tower;
-    func_800E17F4_minigame(obj, 3.0f, 3.0f, 3.0f);
+    work->hit = awfulTower_CoinGet;
+    MgObjScaleSet(obj, 3.0f, 3.0f, 3.0f);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->func = NULL;
 }
@@ -545,14 +549,14 @@ void func_80106E84_awful_tower(omObjData *obj) {
     obj->data = work;
     memset(work, 0, sizeof(AwfulTowerHostWork));
     work->unk03 = 1;
-    func_800E13CC_minigame(obj, 50.0f, 100.0f, -50.0f, -50.0f, 50.0f, 50.0f);
-    func_800E1304_minigame(obj, 1.0f);
-    func_800E1310_minigame(obj, 6.0f);
+    MgObjBoxWallSet(obj, 50.0f, 100.0f, -50.0f, -50.0f, 50.0f, 50.0f);
+    MgFloorSlowdownSet(obj, 1.0f);
+    MgFloorGripSet(obj, 6.0f);
     work->unk04 = 0;
     obj->func = NULL;
 }
 
-s16 func_80106F58_awful_tower(s32 dataNum, s16 *out) {
+s16 awfulTower_SprModelCreate(s32 dataNum, s16 *out) {
     void *data = DataRead(dataNum);
     s16 id = HuAnimDataRead(data);
     s16 spr;
@@ -571,9 +575,9 @@ typedef struct AwtBlockWork {
 extern s16 D_8010D3B8_awful_tower[];
 extern s16 D_8010D348_awful_tower[][3];
 extern s16 D_8010CB60_awful_tower[][2];
-void func_80107734_awful_tower(omObjData *);
+void awfulTower_DrawMain(omObjData *);
 
-void func_80106FDC_awful_tower(omObjData *obj) {
+void awfulTower_ModelCreate(omObjData *obj) {
     s32 files[4] = { 0x0046000A, 0x0046000B, 0x0046000C, 0x0046000D };
     s16 i;
     s16 j;
@@ -590,7 +594,7 @@ void func_80106FDC_awful_tower(omObjData *obj) {
             s32 base[3] = { 8, 12, 16 };
             s32 file[3] = { 7, 8, 9 };
 
-            obj->model[i + base[j]] = func_80106F58_awful_tower(file[j] | 0x460000, &D_8010D348_awful_tower[i][j]);
+            obj->model[i + base[j]] = awfulTower_SprModelCreate(file[j] | 0x460000, &D_8010D348_awful_tower[i][j]);
             Hu3DModelAttrChange(obj->model[i + base[j]], 4, 4);
             Hu3DModelCameraSet(obj->model[i + base[j]], *D_8010CB62_awful_tower[i]);
             if (j < 2) {
@@ -646,14 +650,14 @@ void func_80106FDC_awful_tower(omObjData *obj) {
         Hu3DModelPosSet(obj->model[i + 4], 0.0f, i * 1120.0 - 9.0, -300.0f);
         Hu3DModelScaleSet(obj->model[i + 4], 0.75f, 0.75f, 0.75f);
     }
-    obj->func = func_80107734_awful_tower;
+    obj->func = awfulTower_DrawMain;
 }
 
-void func_80107734_awful_tower(omObjData *obj) {
+void awfulTower_DrawMain(omObjData *obj) {
     f32 t;
     f32 sq;
 
-    func_80107858_awful_tower();
+    awfulTower_BackDraw();
     if (D_8010D3E4_awful_tower == 3) {
         if (D_8010D3DC_awful_tower == 1) {
             Hu3DModelAttrChange(obj->model[3], 4, 0);
@@ -669,7 +673,7 @@ void func_80107734_awful_tower(omObjData *obj) {
     omPauseChk();
 }
 
-void func_80107858_awful_tower(void) {
+void awfulTower_BackDraw(void) {
     s32 order[4] = { 3, 2, 1, 0 };
     AwfulTowerI4 startL = D_8010CCC0_awful_tower;
     AwfulTowerI4 startR = D_8010CCD0_awful_tower;
@@ -811,9 +815,9 @@ typedef struct AwtObjData {
     /* 0xB4 */ f32 unkB4;
 } AwtObjData;
 
-void func_800E149C_minigame(omObjData *, u8, s32);
+void MgPlayerHitFlagSet(omObjData *, u8, s32);
 
-void func_80108880_awful_tower(omObjData *obj, s32 arg1, s32 arg2, u16 idx, f32 x, f32 y, f32 z) {
+void awfulTower_PlayerCreate(omObjData *obj, s32 arg1, s32 arg2, u16 idx, f32 x, f32 y, f32 z) {
     AwtTblB tbl = D_8010CD34_awful_tower;
     AwtObjData *data;
     AwtEntry *e;
@@ -826,8 +830,8 @@ void func_80108880_awful_tower(omObjData *obj, s32 arg1, s32 arg2, u16 idx, f32 
     k1 = 0x4B9;
     k2 = 0x49D;
     chr = D_8010D308_awful_tower[idx]->chr;
-    func_800E18D8_minigame();
-    func_800E1BA8_minigame(obj, arg1, arg2, (u16)D_8010D308_awful_tower[idx]->player, k1, k2);
+    MgPhysicsInit();
+    MgPlayerCreate(obj, arg1, arg2, (u16)D_8010D308_awful_tower[idx]->player, k1, k2);
     Hu3DModelCameraSet(obj->model[0], (cb = D_8010CB60_awful_tower[idx])[1]);
     data = obj->data;
     data->player = D_8010D308_awful_tower[idx]->player;
@@ -841,16 +845,16 @@ void func_80108880_awful_tower(omObjData *obj, s32 arg1, s32 arg2, u16 idx, f32 
     e->unk08 = (rand8() & 1) ? 0x2F : 0x30;
     obj->model[10] = ModelRead3(HuCharDataIdGet(chr, (s16)D_8010D308_awful_tower[idx]->unk08), k1 | 4);
     D_8010D308_awful_tower[idx]->unk08 |= tbl.v[chr] << 16;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
-    func_800E5978_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5978_minigame(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
-    func_800E5978_minigame(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
-    func_800E5978_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
+    MgPlayerMotionRegister(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegister(obj, 0x1E, HuCharDataIdGet(chr, 0x20), 2, 0);
+    MgPlayerMotionRegister(obj, 0x1F, HuCharDataIdGet(chr, 0x21), 2, 0);
+    MgPlayerMotionRegister(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 1, 0x78);
     obj->trans.x = x;
     obj->trans.y = y;
     obj->trans.z = z;
@@ -858,48 +862,48 @@ void func_80108880_awful_tower(omObjData *obj, s32 arg1, s32 arg2, u16 idx, f32 
     i = 0;
     do {
         i++;
-        func_800E149C_minigame(obj, i, 1);
+        MgPlayerHitFlagSet(obj, i, 1);
     } while (i < 12);
-    func_800E149C_minigame(obj, 0, 2);
-    func_800E149C_minigame(obj, idx * 3 + 1, 2);
-    func_800E149C_minigame(obj, idx * 3 + 2, 2);
-    func_800E149C_minigame(obj, idx * 3 + 3, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, idx * 3 + 1, 2);
+    MgPlayerHitFlagSet(obj, idx * 3 + 2, 2);
+    MgPlayerHitFlagSet(obj, idx * 3 + 3, 2);
 }
 
-void func_80108CCC_awful_tower(omObjData *obj) {
+void awfulTower_Player0Init(omObjData *obj) {
     s32 chr = D_8010D308_awful_tower[0]->chr;
     s32 motion = D_800A178C_main[chr][1];
     s32 model = D_800A178C_main[chr][0];
 
-    func_80108880_awful_tower(obj, model, motion, 0, 0.0f, 0.0f, 0);
-    obj->func = func_80108E8C_awful_tower;
+    awfulTower_PlayerCreate(obj, model, motion, 0, 0.0f, 0.0f, 0);
+    obj->func = awfulTower_PlayerMain;
 }
 
-void func_80108D3C_awful_tower(omObjData *obj) {
+void awfulTower_Player1Init(omObjData *obj) {
     s32 chr = D_8010D308_awful_tower[1]->chr;
     s32 motion = D_800A178C_main[chr][1];
     s32 model = D_800A178C_main[chr][0];
 
-    func_80108880_awful_tower(obj, model, motion, 1, 0.0f, 0.0f, 0);
-    obj->func = func_80108E8C_awful_tower;
+    awfulTower_PlayerCreate(obj, model, motion, 1, 0.0f, 0.0f, 0);
+    obj->func = awfulTower_PlayerMain;
 }
 
-void func_80108DAC_awful_tower(omObjData *obj) {
+void awfulTower_Player2Init(omObjData *obj) {
     s32 chr = D_8010D308_awful_tower[2]->chr;
     s32 motion = D_800A178C_main[chr][1];
     s32 model = D_800A178C_main[chr][0];
 
-    func_80108880_awful_tower(obj, model, motion, 2, 0.0f, 0.0f, 0);
-    obj->func = func_80108E8C_awful_tower;
+    awfulTower_PlayerCreate(obj, model, motion, 2, 0.0f, 0.0f, 0);
+    obj->func = awfulTower_PlayerMain;
 }
 
-void func_80108E1C_awful_tower(omObjData *obj) {
+void awfulTower_Player3Init(omObjData *obj) {
     s32 chr = D_8010D308_awful_tower[3]->chr;
     s32 motion = D_800A178C_main[chr][1];
     s32 model = D_800A178C_main[chr][0];
 
-    func_80108880_awful_tower(obj, model, motion, 3, 0.0f, 0.0f, 0);
-    obj->func = func_80108E8C_awful_tower;
+    awfulTower_PlayerCreate(obj, model, motion, 3, 0.0f, 0.0f, 0);
+    obj->func = awfulTower_PlayerMain;
 }
 
 typedef struct AwtPlWork {
@@ -975,17 +979,18 @@ extern s16 D_800D1244_main[];
 extern void *HuParticleBurstPool[];
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB760_minigame;
-void func_800DDD94_minigame(omObjData *);
-void func_800E19FC_minigame(AwtPlWork *, s32);
-s32 func_800E4A80_minigame(omObjData *);
-void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, f32);
+void MgPlayerMain(omObjData *);
+void MgPlayerSePlay(AwtPlWork *, s32);
+s32 MgPlayerMotionGet(omObjData *);
+void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, f32);
 s16 HuParticleBurstStart(s16, f32, f32, f32);
 void HmfSprRestart(s16);
 s16 HuAudFXPlayPlayerChecked(s16, s16);
-s32 func_800E5690_minigame(omObjData *, u16);
+s32 MgPlayerMotionSet(omObjData *, u16);
 #define AWT_ABS(x) ((x) > 0 ? (x) : -(x))
 
-void func_80108E8C_awful_tower(omObjData *obj) {
+// One climber, controlled by the pad or the computer.
+void awfulTower_PlayerMain(omObjData *obj) {
     AwtPlWork *work = obj->data;
     s16 side = D_8010D3CC_awful_tower[work->unk59];
     AwtEntry *entry;
@@ -1103,9 +1108,9 @@ void func_80108E8C_awful_tower(omObjData *obj) {
     for (i = 0; i < 3; i++) {
         omSetTra(D_8010D360_awful_tower[side][i], sp70[spA8[i]] * 150 - 150, D_8010D0D0_awful_tower[spA8[i]], 0.0f);
         if (spA8[i] == 0) {
-            func_800E13CC_minigame(D_8010D360_awful_tower[side][i], 50.0f, 300.0f, -150.0f, -50.0f, 50.0f, 50.0f);
+            MgObjBoxWallSet(D_8010D360_awful_tower[side][i], 50.0f, 300.0f, -150.0f, -50.0f, 50.0f, 50.0f);
         } else {
-            func_800E13CC_minigame(D_8010D360_awful_tower[side][i], 50.0f, 100.0f, -50.0f, -50.0f, 50.0f, 50.0f);
+            MgObjBoxWallSet(D_8010D360_awful_tower[side][i], 50.0f, 100.0f, -50.0f, -50.0f, 50.0f, 50.0f);
         }
         for (j = 0; j < 3; j++) {
             Hu3DModelAttrChange(D_8010D360_awful_tower[side][i]->model[j + 1], 4, 4);
@@ -1158,16 +1163,16 @@ void func_80108E8C_awful_tower(omObjData *obj) {
                 }
                 w->unk3C = a;
             }
-            func_800E5690_minigame(obj, 30);
+            MgPlayerMotionSet(obj, 30);
             if (w->unk38 == 1000.0f) {
                 w->unk40 = -D_800EB760_minigame;
             } else {
                 w->unk40 = -D_800EB760_minigame;
                 w->unk38 = -D_800EB744_minigame * 0.6f;
             }
-            func_800E4C88_minigame(obj, 6, (D_8010D190_awful_tower[side] + obj->trans.x) / 2.0, (D_8010CC18_awful_tower[side] + obj->trans.y + 75.0f) / 2.0, 0.0f, 0.0f, 180.0f);
+            MgPlayerEffectPlay(obj, 6, (D_8010D190_awful_tower[side] + obj->trans.x) / 2.0, (D_8010CC18_awful_tower[side] + obj->trans.y + 75.0f) / 2.0, 0.0f, 0.0f, 180.0f);
             CharFXPlayPlayer(0x286, w->unk59);
-            func_800E19FC_minigame(w, 8);
+            MgPlayerSePlay(w, 8);
             omVibrate(w->unk59, 2, 2, 20);
             D_8010D1E0_awful_tower[side] = 0.0f;
         }
@@ -1311,7 +1316,7 @@ void func_80108E8C_awful_tower(omObjData *obj) {
         D_800CDA7C_main[entry->unk02[1]] &= 0x7FFF;
     }
     if (D_8010D3FC_awful_tower >= 4 || (D_8010D3E4_awful_tower != 7 && (D_8010D3E4_awful_tower != 4 || D_8010D3DC_awful_tower < 30))) {
-        func_800DDD94_minigame(obj);
+        MgPlayerMain(obj);
     }
     if (D_8010D3E4_awful_tower == 3 && D_8010CC44_awful_tower >= 12) {
         HuAudFXStop(work->unkC5);
@@ -1360,7 +1365,7 @@ void func_80108E8C_awful_tower(omObjData *obj) {
             Hu3DModelCameraSet(D_8010D390_awful_tower[i]->model[0], mask);
         }
     }
-    if (D_8010CC00_awful_tower[side] > 0 && (u16)func_800E4A80_minigame(obj) == 14) {
+    if (D_8010CC00_awful_tower[side] > 0 && (u16)MgPlayerMotionGet(obj) == 14) {
         obj->trans.y = D_8010D0D0_awful_tower[D_8010CC00_awful_tower[side] - 1] + 50.0f;
     }
     w2 = obj->data;

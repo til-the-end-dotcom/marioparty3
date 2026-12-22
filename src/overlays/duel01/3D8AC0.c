@@ -159,7 +159,7 @@ extern const DuelSfx12 D_80118F84_duel01;
 extern s32 D_80118894_duel01;
 extern s32 D_8011889C_duel01;
 void func_800E0310_name_81(u8 *, s32);
-void func_800E1854_minigame(s32);
+void MgPlayerIndexGet(s32);
 s32 func_800F37B8_name_81(s32);
 s32 func_8010EDA0_duel01(void);
 void func_8010EFBC_duel01(void);
@@ -3374,7 +3374,7 @@ void func_8010F12C_duel01(void) {
     }
     HuPrcSleep(30);
     D_80118894_duel01 = order[i];
-    func_800E1854_minigame(handle);
+    MgPlayerIndexGet(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
     }

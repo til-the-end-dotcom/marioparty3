@@ -453,3 +453,227 @@ func_800FA104_shared_board	sMBKettouChoiceExec	src/overlays/ovl_80_shared_board/
 func_800FC8A4_shared_board	MBHelpBoardKill	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	likely
 func_800FF794_shared_board	MBExitOvlDataSet	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	guess
 func_800FF840_shared_board	MBCameraViewSnap	src/overlays/ovl_80_shared_board/10C230.c, used outside its folder	likely
+func_800D6B70_minigame	MgItemMain	per-frame update of one loose object: push, move, land, end	likely
+func_800D6E14_minigame	MgItemCollide	collides with other objects and walls, then returns the floor height	likely
+func_800D6E74_minigame	MgItemRideUpdate	takes on the movement of the player it is standing on and tilts to match	guess
+func_800D6F20_minigame	MgItemTiltUpdate	eases the object's tilt toward the floor normal	likely
+func_800D7084_minigame	MgItemPushAdd	adds the object's own velocity to this frame's movement	likely
+func_800D710C_minigame	MgItemSpeedUpdate	updates speed from the floor it follows, unless speedFunc takes over	guess
+func_800D71F0_minigame	MgItemAngleUpdate	turns the object to face its movement	likely
+func_800D72B0_minigame	MgItemFloorCheck	finds the floor under the object and updates its shadow	likely
+func_800D7388_minigame	MgItemShadowUpdate	draws the shadow, smaller the higher the object is	likely
+func_800D74AC_minigame	MgItemFloorHeightGet	height and normal of the floor under a point	likely
+func_800D7AA8_minigame	MgItemObjPush	pushes apart from other objects	likely
+func_800D7C14_minigame	MgItemWallCheck	collides with walls, boxes and cylinders	likely
+func_800D7FA8_minigame	MgItemWallBounce	reflects the movement off the last wall hit	likely
+func_800D80DC_minigame	MgItemTimerUpdate	counts the object's lifetime	likely
+func_800D81C8_minigame	MgItemGet	a player picks the object up	likely
+func_800D83D8_minigame	MgItemCreate	allocates the work and loads the sprite or model for one kind of object	likely
+func_800D853C_minigame	MgItemThrow	sets an object flying when its holder lets it go	guess
+func_800D861C_minigame	MgItemParamSet	stores one value in the object's table	guess
+func_800D8640_minigame	MgTopCollide	stops a player moving up into an object's underside	guess
+func_800D8778_minigame	MgTopBounce	handles falling onto the top of another object	guess
+func_800D8818_minigame	MgTriHeightGet	height on a mesh triangle along a direction	likely
+func_800D89CC_minigame	MgFloorHeightGet	highest floor under a point, over all floor objects	likely
+func_800D9028_minigame	MgFloorFallCheck	floor test for a falling player, using the previous height	guess
+func_800D972C_minigame	MgFloorStandCheck	floor test for a player on the ground, moving at a given angle	guess
+func_800D9F10_minigame	MgFloorHeightSelect	returns the given height if the floor type has bit 2, else the object height	guess
+func_800D9F3C_minigame	MgTriInsideCheck	tests whether a point is over a mesh triangle	likely
+func_800DA204_minigame	MgEdgeSideGet	which side of a mesh edge a point is on	likely
+func_800DA2E0_minigame	MgFaceInsideCheck	tests whether a point is inside a mesh face	likely
+func_800DA540_minigame	MgFaceInsideCheckXZ	flat (X/Z) inside test for a mesh face	likely
+func_800DA768_minigame	MgPlayerPlayerCollide	player-to-player collision: stomping, pushing and grabbing	likely
+func_800DB628_minigame	MgPlayerPushFace	turns a player toward the push it is receiving when it is strong	guess
+func_800DB704_minigame	MgFaceCallInsideCheck	adapter that calls MgFaceInsideCheckXZ with reordered arguments	guess
+func_800DB724_minigame	MgMeshWallCollide	sphere against the walls of a mesh	likely
+func_800DBCF4_minigame	MgMeshWallCollideMtx	same, for a mesh with a transform	likely
+func_800DC354_minigame	MgBoxCollide	collides with a box-shaped object	likely
+func_800DC7D8_minigame	MgCircleInCollide	keeps a player inside a round area	likely
+func_800DC8E4_minigame	MgCylinderCollide	collides with a cylinder from outside	likely
+func_800DCA34_minigame	MgBoxTouchCheck	tests whether a sphere touches a box	likely
+func_800DCCB0_minigame	MgBoxWallCollide	pushes a player out of a box's sides	likely
+func_800DD1F4_minigame	MgPlayerBump	bounces a player off a wall hit at speed	guess
+func_800DD530_minigame	MgPlayerWallCheck	runs all wall, box and cylinder collision for a player	likely
+func_800DDB60_minigame	MgPlayerTiltUpdate	tilts a fast-moving player to the floor normal	likely
+func_800DDD70_minigame	MgPlayerPosSave	remembers the position at the start of the frame	likely
+func_800DDD94_minigame	MgPlayerMain	the per-frame player update: read pad or CPU input, move, act and collide	sure
+func_800DFCDC_minigame	MgPlayerPushAdd	adds a push along (x, z) to this frame's movement	likely
+func_800DFD48_minigame	MgPlayerSpeedStepGet	rounds a speed up to one of the fixed walk speeds	likely
+func_800DFD9C_minigame	MgPlayerWarpEffect	shows an effect sprite and model at a point	guess
+func_800DFE44_minigame	MgPlayerHitDownUpdate	handles one motion's key frames (frames 28 to 29)	guess
+func_800DFF3C_minigame	MgPlayerUpdateEnd	applies movement, collision, shadow and model for this frame	likely
+func_800E0430_minigame	MgWallNormalSet	stores the current wall's normal	likely
+func_800E048C_minigame	MgWallPosSet	stores the current wall's contact point	likely
+func_800E04C8_minigame	MgDebugCamera	debug camera and physics value controls	likely
+func_800E1160_minigame	MgPlayerModelCreate	loads a character model with its first motion	likely
+func_800E123C_minigame	MgPlayerSubModelCreate	loads an extra model and links it to the first one	guess
+func_800E12B0_minigame	MgObjValueSet	stores a transformed value in the work	guess
+func_800E12E0_minigame	MgPlayerUnk40Set	setter for work offset 0x40 (speed)	guess
+func_800E12EC_minigame	MgPlayerFallSpeedSet	setter for the vertical speed	likely
+func_800E12F8_minigame	MgPlayerUnk44Set	setter for work offset 0x44	guess
+func_800E1304_minigame	MgPlayerUnk08Set	setter for work offset 0x08	guess
+func_800E1310_minigame	MgPlayerUnk0CSet	setter for work offset 0x0C	guess
+func_800E131C_minigame	MgPlayerUnk10Set	setter for work offset 0x10	guess
+func_800E1328_minigame	MgPlayerUnk48Set	setter for work offset 0x48	guess
+func_800E1334_minigame	MgPlayerUnk34Set	setter for work offset 0x34	guess
+func_800E1340_minigame	MgPlayerUnk64Set	setter for work offset 0x64	guess
+func_800E134C_minigame	MgPlayerUnk68Set	setter for work offset 0x68	guess
+func_800E1358_minigame	MgPlayerUnk6CSet	setter for work offset 0x6C	guess
+func_800E1364_minigame	MgPlayerUnk70Set	setter for work offset 0x70	guess
+func_800E1370_minigame	MgPlayerFlagSet	sets flags, with a value for flag 2	likely
+func_800E139C_minigame	MgPlayerAreaBoxSet	sets flag 8 with a shape and position	guess
+func_800E13CC_minigame	MgPlayerAreaBox2Set	sets flag 0x10 with a shape and position	guess
+func_800E1404_minigame	MgPlayerFlag20Set	sets flag 0x20 with two values	guess
+func_800E1420_minigame	MgPlayerFlag40Set	sets flag 0x40 with three values	guess
+func_800E1440_minigame	MgPlayerFlag80Set	sets flag 0x80	guess
+func_800E1454_minigame	MgPlayerFlag100Set	sets flag 0x100	guess
+func_800E1468_minigame	MgPlayerFlag200Set	sets flag 0x200	guess
+func_800E147C_minigame	MgPlayerFlag400Set	sets flag 0x400	guess
+func_800E1490_minigame	MgDefaultPlayerSet	stores the index MgPlayerIndexGet returns when nothing matches	guess
+func_800E149C_minigame	MgPlayerParamSet	stores one byte in the work's first table	guess
+func_800E14B0_minigame	MgPlayerMotionLoopSet	restarts a model's motion, once or looping	likely
+func_800E1510_minigame	MgPlayerCanActCheck	false for a player whose flag 0x200 is set	guess
+func_800E1594_minigame	MgObjSpriteModelSet	makes the object's model from a sprite file	likely
+func_800E1610_minigame	MgObjAnimModelSet	loads a model and replaces one of its textures with an animation	likely
+func_800E1718_minigame	MgObjSpriteModelAdd	adds a sprite model in one model slot	likely
+func_800E17D4_minigame	MgObjTransSet	sets an object's position	sure
+func_800E17E4_minigame	MgObjRotSet	sets an object's rotation	sure
+func_800E17F4_minigame	MgObjScaleSet	sets an object's scale	sure
+func_800E1804_minigame	MgModeSet0	sets the mode word to 0	guess
+func_800E1810_minigame	MgModeSet2	sets the mode word to 2	guess
+func_800E1820_minigame	MgModeSet3	sets the mode word to 3	guess
+func_800E1830_minigame	MgModeSet1	sets the mode word to 1	guess
+func_800E1840_minigame	MgModeSave	keeps a copy of the mode word	guess
+func_800E1854_minigame	MgPlayerIndexGet	finds the player object index for a player number	likely
+func_800E18B4_minigame	MgDummy	clears a local and does nothing else	sure
+func_800E18D8_minigame	MgPhysicsInit	sets the default gravity, speeds and limits	sure
+func_800E19E4_minigame	MgUnkB73ASet	setter used by MgPlayerCreate	guess
+func_800E19F0_minigame	MgShadowTypeSet	chooses the shadow type used by new players	likely
+func_800E19FC_minigame	MgPlayerSePlay	plays a character sound once until it changes	sure
+func_800E1A9C_minigame	MgPlayerSePlay2	identical copy of MgPlayerSePlay	likely
+func_800E1B3C_minigame	MgSeStopAll	stops every object's sound	likely
+func_800E1BA8_minigame	MgPlayerCreate	allocates and sets up a player object	sure
+func_800E210C_minigame	MgPlayerMotionLoad	loads the character's voice for one motion	likely
+func_800E21B8_minigame	MgPlayerFaceSet	loads one per-character resource into a slot	guess
+func_800E2250_minigame	MgStickSmooth	averages the stick over the last 6 frames	likely
+func_800E2308_minigame	MgStickClamp	limits the stick to a radius of 60	sure
+func_800E23E0_minigame	MgStickSmoothReset	clears the stick history	sure
+func_800E240C_minigame	MgStickRepeatGet	turns a held direction into repeated direction codes	likely
+func_800E2780_minigame	MgObjMtxUpdate	builds the object's rotation matrix	likely
+func_800E28BC_minigame	MgObjMtxInvGet	builds matrices to move a point into the object's own space	guess
+func_800E2B58_minigame	MgMtxRotVec	rotates a vector by a matrix	sure
+func_800E2BD4_minigame	MgMtxMultVec	transforms a point by a matrix	sure
+func_800E2C68_minigame	MgMtxMultVecY	computes only the Y of the transformed point	sure
+func_800E2CA4_minigame	MgPlayerThrow	throws what the player is holding	likely
+func_800E2DA4_minigame	MgPlayerGrab	picks up another player if allowed	likely
+func_800E2E98_minigame	MgPlayerGrabEnd	clears the grabbing flag	guess
+func_800E2ED4_minigame	MgDirDot	dot product of two flat directions	sure
+func_800E2F40_minigame	MgAreaCheck	tests whether a point is inside a rectangle	sure
+func_800E2FD8_minigame	MgAreaCheckMargin	same with a margin	sure
+func_800E30B8_minigame	MgPlayerAreaCheck	tests the player's box or round movement limit	likely
+func_800E317C_minigame	MgPlayerStumble	takes stick input while reacting to a hit	guess
+func_800E341C_minigame	MgPlayerKnockback	knocks a player forward or back from the hit side	likely
+func_800E34D8_minigame	MgPlayerKnockbackPair	knocks two players away from each other	likely
+func_800E3568_minigame	MgPlayerMotionParamSet	stores one value in the work's second table	guess
+func_800E3584_minigame	MgModelVtxBufCopy	copies the model's vertices into each frame buffer	likely
+func_800E3628_minigame	MgShadowConform	bends a shadow model onto a sloped floor	likely
+func_800E3820_minigame	MgPlayerButtonA	A button: callback while holding, otherwise jump	likely
+func_800E38A4_minigame	MgPlayerButtonB	B button: callback while holding, otherwise attack	likely
+func_800E3928_minigame	MgPlayerJump	starts a jump	likely
+func_800E39CC_minigame	MgPlayerStickAction	starts idle or walking from the stick	likely
+func_800E3AB8_minigame	MgPlayerHipDrop	Z button action (motion 8), lets go of a held player	guess
+func_800E3B98_minigame	MgPlayerStomped	reaction with rumble, when hit from above	guess
+func_800E3CA0_minigame	MgPlayerLand	landing motion	likely
+func_800E3D3C_minigame	MgPlayerPunch	punch, or throw when holding someone	likely
+func_800E3E24_minigame	MgPlayerUpdateEndCall	callback, else MgPlayerUpdateEnd	likely
+func_800E3EA4_minigame	MgPlayerAirAttack	attack in the air, or throw when holding	guess
+func_800E3F44_minigame	MgPlayerDownUpdateCall	callback, else the hit-down or end update	guess
+func_800E3FD8_minigame	MgPlayerHoldUpdate	keeps a held player with the holder	guess
+func_800E4248_minigame	MgPlayerHeldUpdate	updates a player who is being held	guess
+func_800E4510_minigame	MgPlayerCallbackCheck	false only when the callback returns 1	guess
+func_800E454C_minigame	MgPlayerHit	what happens when one player's attack touches another	likely
+func_800E47D8_minigame	MgPlayerFallStart	starts falling or bouncing from a height	likely
+func_800E4890_minigame	MgPlayerShadowUpdate	places and scales the player's shadow	likely
+func_800E4A80_minigame	MgPlayerMotionGet	current motion number	sure
+func_800E4A90_minigame	MgPlayerStateGet	groups the current motion into a state bit	likely
+func_800E4BA4_minigame	MgModelMotionRewind	restarts a model's motion once it has finished	likely
+func_800E4C2C_minigame	MgPlayerEffectRewind	does that for the effect models (slots 3 to 8)	likely
+func_800E4C88_minigame	MgPlayerEffectPlay	shows one effect model at a position	likely
+func_800E4D9C_minigame	MgPlayerMotionTexSet	sets the face animation for the current motion	guess
+func_800E4E30_minigame	MgPlayerMotionUpdate	applies the motion timers to the model	likely
+func_800E5138_minigame	MgPlayerSquashUpdate	squash and stretch after being flattened or shrunk	likely
+func_800E561C_minigame	MgPlayerSquashStart	starts a squash effect	likely
+func_800E5638_minigame	MgMotionTimerSet	fills in a motion timer	likely
+func_800E5664_minigame	MgPlayerMotionCheck	true if the player is in this motion	sure
+func_800E567C_minigame	MgWorkMotionCheck	same, taking the work	sure
+func_800E5690_minigame	MgPlayerMotionSet	changes motion if the current one can be interrupted	sure
+func_800E5798_minigame	MgPlayerMotionForce	changes motion without that check	likely
+func_800E5848_minigame	MgPlayerMotionSwapPlay	plays a motion after swapping in another one	guess
+func_800E58B4_minigame	MgPlayerMotionCopy	copies one motion slot to another	sure
+func_800E58D4_minigame	MgPlayerMotionAttrSet	sets a motion slot's flags and blend time	likely
+func_800E58F8_minigame	MgPlayerMotionSwap	swaps two motion slots	likely
+func_800E5978_minigame	MgPlayerMotionRegister	puts a motion file in a slot	likely
+func_800E5A00_minigame	MgPlayerMotionRegisterData	same, reading the motion from a data file	likely
+func_800E5A98_minigame	MgPlayerMotionSeFind	finds the resource already loaded for a data number	guess
+func_800E5B08_minigame	MgPlayerMotionRegisterChr	registers a motion with a per-character resource	guess
+func_800E5C18_minigame	MgPlayerMotionRegisterChrData	same, reading the motion from a data file	guess
+func_800E5D40_minigame	MgRandStep	advances a random seed	likely
+func_800E5E14_minigame	MgRandInit	seeds the generator	likely
+func_800E5E3C_minigame	MgRandMod	random number from 0 to n - 1	sure
+func_800E5EA0_minigame	MgFlowInit	sets up the minigame flow, timer sprites and record	sure
+func_800E6248_minigame	MgTimerPosSet	sets where the timer is drawn	sure
+func_800E625C_minigame	MgUnkB924Set	setter for a flow value	guess
+func_800E6268_minigame	MgTimerAnimLoad	loads the first timer digit graphics	likely
+func_800E62A8_minigame	MgRecordAnimLoad	loads the second digit graphics, recoloured	likely
+func_800E6300_minigame	MgTimerSprCreate	creates the timer sprite group	likely
+func_800E64B8_minigame	MgRecordSprCreate	creates the record sprite group	likely
+func_800E6670_minigame	MgTimerDigitsSet	writes a time in frames into a sprite group	sure
+func_800E6968_minigame	MgTimerDigitsPulse	same with a growing pulse, for a new record	likely
+func_800E6E4C_minigame	MgFlowOpenDelaySet	frames to wait before the start	likely
+func_800E6E5C_minigame	MgFlowUnk1ESet	setter for flow offset 0x1E	guess
+func_800E6E6C_minigame	MgFlowUnk24Set	setter for flow offset 0x24	guess
+func_800E6E7C_minigame	MgFlowTypeSet	setter for flow offset 0x01	guess
+func_800E6E8C_minigame	MgFlowStateGet	current flow state	sure
+func_800E6E9C_minigame	MgFlowTimeGet	frames spent in the current state	sure
+func_800E6F0C_minigame	MgFlowStateSet	sets the flow state	sure
+func_800E6F1C_minigame	MgFlowStateNext	advances to the next state	sure
+func_800E6F34_minigame	MgFlowResultSet	stores a value used when the game ends	guess
+func_800E6F40_minigame	MgFlowUpdate	per-frame flow: start message, playing, finish and exit	sure
+func_800E7930_minigame	MgStorySprInit	sets up one sprite of the result window	likely
+func_800E7A2C_minigame	MgStoryMarksSet	places the rank marks for stages 'start' to 'end'	likely
+func_800E7BCC_minigame	MgStoryMarkCountSet	counts each rank and shows the totals	likely
+func_800E7E08_minigame	MgStoryPageShow	draws one page of the window	likely
+func_800E7F60_minigame	MgStoryResultProc	process that runs the story result window	likely
+func_800E8EC4_minigame	MgStoryResultCreate	starts that process	likely
+func_800E8F78_minigame	MgStoryResultKill	asks it to close, waits and frees it	likely
+func_800E8FE4_minigame	MgStoryResultParamSet	setter for the process work	guess
+func_800E8FF8_minigame	MgStoryResultParamGet	getter for the process work	guess
+func_800E9004_minigame	MgStoryResultWait	sleeps until the process reaches a state	likely
+func_800E905C_minigame	MgStoryRankTotalGet	total score from the ranks, or -1 if not all stages are done	likely
+func_800E9170_minigame	MgStoryNextAskProc	window with an arrow that asks which way to go on	likely
+func_800E989C_minigame	MgStoryNextGoto	sets up the players and jumps to the next overlay	likely
+func_800E9C20_minigame	MgGaugeInit	creates 'count' gauges of 'size' cells	sure
+func_800E9E28_minigame	MgGaugeKill	frees all gauges	sure
+func_800E9F40_minigame	MgGaugePosSet	places a gauge, optionally filling the other way	sure
+func_800EA0FC_minigame	MgGaugeRangeSet	sets the value range	sure
+func_800EA128_minigame	MgGaugeRateSet	sets the fill rate directly	sure
+func_800EA178_minigame	MgGaugeValueSet	sets the value within the range	sure
+func_800EA1E4_minigame	MgGaugePrioSet	sets the sprite priority of both layers	guess
+func_800EA2A8_minigame	MgGaugeDraw	shows the cells for the current rate	sure
+func_800EA444_minigame	MgGaugeHide	hides a gauge	sure
+func_800EA518_minigame	MgGaugeUpdate	per-frame update, flashing a full gauge	likely
+func_800EA690_minigame	MgModelObjDataInit	forgets the shared models	sure
+func_800EA6C4_minigame	MgModelObjCreate	creates one model object	likely
+func_800EA7D0_minigame	MgModelObjPosSet	sets position	sure
+func_800EA7E0_minigame	MgModelObjRotSet	sets rotation	sure
+func_800EA7F0_minigame	MgModelObjScaleSet	sets scale and the values that depend on it	sure
+func_800EA8F0_minigame	MgModelObjFloorSet	sets the floor height (work offset 0x1C)	likely
+func_800EA8FC_minigame	MgModelObjVelSet	sets the vector at work offset 0x10	guess
+func_800EA910_minigame	MgModelObjStateSet	sets the state	likely
+func_800EA91C_minigame	MgModelObjStateGet	reads the state	likely
+func_800EA928_minigame	MgModelObjModeSet	restarts the models and particles for a mode	guess
+func_800EAA58_minigame	MgModelObjInit	first update: loads or links the shared models	likely
+func_800EAE14_minigame	MgModelObjMain	runs the object's three callbacks	likely
+func_800EAE7C_minigame	MgModelObjPartUpdate	moves the particle pieces and returns how many remain	likely
+func_800EB3CC_minigame	MgModelObjUpdate	per-frame state handling	likely
+func_800EB5E4_minigame	MgModelObjShadowUpdate	places the shadow under the object	likely

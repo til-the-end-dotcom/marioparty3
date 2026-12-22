@@ -141,7 +141,7 @@ void func_80108C64_storm_chasers(omObjData *);
 extern s32 D_8010CAB0_storm_chasers;
 void func_8010C014_storm_chasers(omObjData *obj);
 
-void func_800E6F0C_minigame(s8);
+void MgFlowStateSet(s8);
 void func_8010C31C_storm_chasers(omObjData *);
 void func_8010C120_storm_chasers(omObjData *obj);
 
@@ -251,7 +251,7 @@ extern s32 D_8010C95C_storm_chasers;
 extern s16 D_800EC1B8_minigame;
 extern s16 D_800EBE28_minigame;
 extern const s16 D_8010CC8C_storm_chasers[];
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 extern u8 D_8010C8B0_storm_chasers[];
 void func_8010C60C_storm_chasers(void);
 
@@ -264,10 +264,10 @@ typedef struct StormPlayerB4 {
 extern s16 D_8010CF08_storm_chasers;
 extern omObjData *D_800EC1C0_minigame[];
 extern f32 D_800EB73C_minigame;
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E1404_minigame(omObjData *, f32, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgObjCircleInSet(omObjData *, f32, f32);
 
 extern s32 D_8010CCC4_storm_chasers;
 extern s32 D_8010CCC8_storm_chasers;
@@ -283,7 +283,7 @@ extern MgCamDef D_8010CAB8_storm_chasers[];
 void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 extern u8 D_8010CCB0_storm_chasers;
 
-void func_800DDD94_minigame(omObjData *);
+void MgPlayerMain(omObjData *);
 
 extern s32 D_8010C960_storm_chasers[];
 extern s32 D_8010C9C4_storm_chasers[];
@@ -481,10 +481,10 @@ void func_80106218_storm_chasers(omObjData *obj) {
     memset(work, 0, sizeof(StormPlayerB4));
     work->unk03 = 1;
     work->unk04 = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 0.5f);
-    func_800E1310_minigame(obj, D_800EB73C_minigame);
-    func_800E1404_minigame(D_800EC1C0_minigame[0], 0.0f, 500.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 0.5f);
+    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgObjCircleInSet(D_800EC1C0_minigame[0], 0.0f, 500.0f);
     obj->func = (void (*)(omObjData *))func_801061C0_storm_chasers;
 }
 
@@ -1285,7 +1285,7 @@ typedef struct StormChasersMot {
     /* 0x5C */ s32 unk5C;
 } StormChasersMot;
 
-s32 func_800E5690_minigame(omObjData *, u16);
+s32 MgPlayerMotionSet(omObjData *, u16);
 
 void func_8010A070_storm_chasers(omObjData *obj) {
     StormChasersSlot58 *slot = &D_8010CD80_storm_chasers[obj->work[0]];
@@ -1301,7 +1301,7 @@ void func_8010A070_storm_chasers(omObjData *obj) {
             func_80106184_storm_chasers(obj->trans.x, obj->trans.z, hole->unk_10->trans.x, hole->unk_10->trans.z, &dist);
             if ((dist.x < 0.0f ? -dist.x : dist.x) < 80.0f) {
                 if (slot->unk3C == 0) {
-                    func_800E5690_minigame(obj, 33);
+                    MgPlayerMotionSet(obj, 33);
                     slot->unk3C = 1;
                     if (slot->unk04 == 0) {
                         omVibrate(obj->work[0], 2, 2, 20);
@@ -1443,11 +1443,11 @@ void func_8010AE4C_storm_chasers(omObjData *obj) {
     s32 voice = D_800A178C_main[GwPlayer[index].chr][0];
 
     if (slot->unk18 == 1) {
-        func_800E5690_minigame(obj, 13);
+        MgPlayerMotionSet(obj, 13);
         CharVoicePlay(voice | 0x2F);
         slot->unk18 = 2;
     } else if (slot->unk18 == 0) {
-        func_800E5690_minigame(obj, 14);
+        MgPlayerMotionSet(obj, 14);
         slot->unk18 = 2;
     }
     data->unk3C = 0;
@@ -1521,7 +1521,7 @@ void func_8010AF20_storm_chasers(omObjData *obj) {
             slot->unk20 = 1;
         }
     }
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 2.0f, obj->trans.z);
 }
 
@@ -1560,7 +1560,7 @@ typedef struct StormStartPos {
 extern s32 D_800EBE24_minigame;
 extern StormStartPos D_8010C8D8_storm_chasers[];
 void func_8010AF20_storm_chasers(omObjData *);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 void func_8010B1B0_storm_chasers(omObjData *obj) {
     u16 chr;
@@ -1576,8 +1576,8 @@ void func_8010B1B0_storm_chasers(omObjData *obj) {
     chr = GwPlayer[obj->work[0]].chr;
     m0 = D_800A178C_main[chr][0];
     m2 = D_800A178C_main[chr][2];
-    func_800E18D8_minigame();
-    func_800E1BA8_minigame(obj, m0, m2, (u16)obj->work[0], k1, k2);
+    MgPhysicsInit();
+    MgPlayerCreate(obj, m0, m2, (u16)obj->work[0], k1, k2);
     data = obj->data;
     data->unkEC = 0;
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
@@ -1588,17 +1588,17 @@ void func_8010B1B0_storm_chasers(omObjData *obj) {
     obj->model[3] = ModelRead3(3, 0x2BD);
     obj->model[4] = ModelRead3(4, 0x2BD);
     obj->model[8] = ModelRead3(8, 0x2BD);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
-    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
-    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 0x16, HuCharDataIdGet(chr, 0x96), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x37), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x21, HuCharDataIdGet(chr, 0x97), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
+    MgPlayerMotionRegisterData(obj, 3, HuCharDataIdGet(chr, 0x1D), 1, 0);
+    MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x16, HuCharDataIdGet(chr, 0x96), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x37), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0x21, HuCharDataIdGet(chr, 0x97), 2, 0);
     if (obj->work[0] == 0) {
         D_8010CF18_storm_chasers = rand8() & 3;
     } else {
@@ -1613,14 +1613,14 @@ void func_8010B1B0_storm_chasers(omObjData *obj) {
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 2.0f, obj->trans.z);
     obj->rot.y = D_8010C8D8_storm_chasers[D_8010CF18_storm_chasers].rotY;
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionSet(obj, 0);
     D_800EBE24_minigame = 1;
     Hu3DModelCameraSet(obj->model[0], 1);
     Hu3DModelCameraSet(obj->model[1], 1);
     Hu3DModelCameraSet(obj->model[3], 1);
     Hu3DModelCameraSet(obj->model[4], 1);
     Hu3DModelCameraSet(obj->model[8], 1);
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
     func_80105B9C_storm_chasers(obj->work[0]);
     data->unk40 = 0;
     obj->func = func_8010AF20_storm_chasers;
@@ -2086,7 +2086,7 @@ void func_8010C520_storm_chasers(void) {
 }
 
 void func_8010C57C_storm_chasers(omObjData *obj) {
-    func_800E6F0C_minigame(2);
+    MgFlowStateSet(2);
     func_8010C520_storm_chasers();
     WipeCreateIn(0xFF, 16);
     obj->func = func_8010C31C_storm_chasers;
@@ -2131,7 +2131,7 @@ void func_8010C780_storm_chasers(void) {
     GMesPreload(D_8010CC8C_storm_chasers, 1);
     omAddObj(0x3E8, 0, 0, -1, func_8010C57C_storm_chasers);
     omAddObj(0x3E8, 0, 0, -1, func_8010C29C_storm_chasers);
-    func_800E5EA0_minigame(D_8010C8B0_storm_chasers);
+    MgFlowInit(D_8010C8B0_storm_chasers);
 }
 
 const s16 D_8010CC8C_storm_chasers[] = { -32160, -32159, -32158, 0, 0, 0, 0, 0, 0, 0 };

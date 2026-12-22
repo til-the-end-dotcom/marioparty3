@@ -1,5 +1,7 @@
 #include "common.h"
 
+// Shared minigame code: loose objects (items) that fall, slide, collide and get picked up.
+
 typedef struct {
     /* 0x00 */ char unk00[0x84];
     /* 0x84 */ s32 unk84[9];
@@ -72,12 +74,12 @@ extern f32 D_800EB724_minigame;
 extern f32 D_800EB72C_minigame;
 extern Vec D_800EBDC0_minigame;
 void HmfSprAttrChange(s16, s32, s32);
-void func_800E17D4_minigame(omObjData *, f32, f32, f32);
-void func_800D7084_minigame(MinigameScrollWork *);
-void func_800D710C_minigame(omObjData *);
-void func_800D71F0_minigame(omObjData *);
-void func_800D80DC_minigame(omObjData *);
-f32 func_800D6E14_minigame(omObjData *, f32, f32, f32);
+void MgObjTransSet(omObjData *, f32, f32, f32);
+void MgItemPushAdd(MinigameScrollWork *);
+void MgItemSpeedUpdate(omObjData *);
+void MgItemAngleUpdate(omObjData *);
+void MgItemTimerUpdate(omObjData *);
+f32 MgItemCollide(omObjData *, f32, f32, f32);
 extern f32 D_800EB740_minigame;
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB760_minigame;
@@ -87,9 +89,10 @@ double fabs(double);
 
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
-void func_800DFCDC_minigame(f32, f32, f32);
+void MgPlayerPushAdd(f32, f32, f32);
 
-void func_800D6B70_minigame(omObjData *obj) {
+// Per-frame update of one loose object: push, move, land, end.
+void MgItemMain(omObjData *obj) {
     MinigameScrollWork *work = obj->data;
     s32 result = 0;
     f32 x;
@@ -111,14 +114,14 @@ void func_800D6B70_minigame(omObjData *obj) {
     if (work->updateFunc == NULL || work->updateFunc(obj) != 1) {
         x += sindf(angle) * work->speed;
         z += cosdf(angle) * work->speed;
-        func_800D7084_minigame(work);
+        MgItemPushAdd(work);
         if (work->unk38 != 1000.0f) {
             y += work->unk38 * work->unk38 * (work->unk38 >= 0.0f ? -35.0f : 35.0f);
             work->unk38 += D_800EB72C_minigame;
             if (work->unk38 > D_800EB720_minigame) {
                 work->unk38 = D_800EB720_minigame;
             }
-            floorY = func_800D6E14_minigame(obj, x, y, z);
+            floorY = MgItemCollide(obj, x, y, z);
             if (y < floorY) {
                 if (work->landFunc != NULL) {
                     result = work->landFunc(obj);
@@ -129,27 +132,28 @@ void func_800D6B70_minigame(omObjData *obj) {
                     if (work->unk38 >= -0.4f) {
                         work->unk38 = 1000.0f;
                     }
-                    func_800D710C_minigame(obj);
+                    MgItemSpeedUpdate(obj);
                 }
             }
         } else {
-            y = func_800D6E14_minigame(obj, x, y, z);
-            func_800D710C_minigame(obj);
-            func_800D71F0_minigame(obj);
+            y = MgItemCollide(obj, x, y, z);
+            MgItemSpeedUpdate(obj);
+            MgItemAngleUpdate(obj);
         }
-        func_800E17D4_minigame(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
-        func_800D80DC_minigame(obj);
+        MgObjTransSet(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
+        MgItemTimerUpdate(obj);
         if (work->endFunc != NULL) {
             work->endFunc(obj);
         }
     }
 }
 
-f32 func_800D72B0_minigame(omObjData *, Vec *);
-void func_800D7AA8_minigame(omObjData *, f32, f32, f32);
-void func_800D7C14_minigame(omObjData *, f32 *);
+f32 MgItemFloorCheck(omObjData *, Vec *);
+void MgItemObjPush(omObjData *, f32, f32, f32);
+void MgItemWallCheck(omObjData *, f32 *);
 
-f32 func_800D6E14_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
+// Collides with other objects and walls, then returns the floor height.
+f32 MgItemCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameScrollWork *work = obj->data;
     f32 v[4];
 
@@ -157,14 +161,15 @@ f32 func_800D6E14_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
     v[1] = y;
     v[2] = z;
     v[3] = work->radius;
-    func_800D7AA8_minigame(obj, x, y, z);
-    func_800D7C14_minigame(obj, v);
-    return func_800D72B0_minigame(obj, (Vec *)v);
+    MgItemObjPush(obj, x, y, z);
+    MgItemWallCheck(obj, v);
+    return MgItemFloorCheck(obj, (Vec *)v);
 }
 
-void func_800D6F20_minigame(omObjData *obj, Vec *vel);
+void MgItemTiltUpdate(omObjData *obj, Vec *vel);
 
-void func_800D6E74_minigame(omObjData *obj, Vec *vel) {
+// Takes on the movement of the player it is standing on and tilts to match (best guess).
+void MgItemRideUpdate(omObjData *obj, Vec *vel) {
     MinigameScrollWork *work = obj->data;
     MinigameTargetWork *target;
 
@@ -174,7 +179,7 @@ void func_800D6E74_minigame(omObjData *obj, Vec *vel) {
         work->unk60 = vel->y;
         work->unk64 = vel->z * target->scale;
         if (target->flags & 0x400) {
-            func_800D6F20_minigame(obj, vel);
+            MgItemTiltUpdate(obj, vel);
         }
     } else {
         work->unk5C = 0.0f;
@@ -190,7 +195,8 @@ typedef struct MinigameTiltWork {
 extern f32 D_800EB728_minigame;
 f32 atan2df(f32, f32);
 
-void func_800D6F20_minigame(omObjData *obj, Vec *vel) {
+// Eases the object's tilt toward the floor normal.
+void MgItemTiltUpdate(omObjData *obj, Vec *vel) {
     MinigameTiltWork *work = obj->data;
     f32 rotX = -(atan2df(vel->y, vel->z) - 90.0f);
     f32 rotZ = atan2df(vel->y, vel->x) - 90.0f;
@@ -223,7 +229,8 @@ void func_800D6F20_minigame(omObjData *obj, Vec *vel) {
     obj->rot.z = work->tilt.z;
 }
 
-void func_800D7084_minigame(MinigameScrollWork *work) {
+// Adds the object's own velocity to this frame's movement.
+void MgItemPushAdd(MinigameScrollWork *work) {
     if (fabs(work->unk5C) > 1.0) {
         D_800EBE2C_minigame += work->unk5C * work->unk58;
     }
@@ -232,7 +239,8 @@ void func_800D7084_minigame(MinigameScrollWork *work) {
     }
 }
 
-void func_800D710C_minigame(omObjData *obj) {
+// Updates speed from the floor it follows, unless speedFunc takes over (best guess).
+void MgItemSpeedUpdate(omObjData *obj) {
     MinigameScrollWork *work = obj->data;
     MinigameTargetWork *target;
 
@@ -256,7 +264,8 @@ void func_800D710C_minigame(omObjData *obj) {
     }
 }
 
-void func_800D71F0_minigame(omObjData *obj) {
+// Turns the object to face its movement.
+void MgItemAngleUpdate(omObjData *obj) {
     MinigameScrollWork *work = obj->data;
     Vec dir;
 
@@ -272,14 +281,15 @@ void func_800D71F0_minigame(omObjData *obj) {
     work->angle = atan2df(dir.x, dir.z);
 }
 
-f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal);
-void func_800D7388_minigame(omObjData *obj, f32 x, f32 y, f32 z, f32 floorY, Vec *normal);
+f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal);
+void MgItemShadowUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 floorY, Vec *normal);
 
-f32 func_800D72B0_minigame(omObjData *obj, Vec *pos) {
+// Finds the floor under the object and updates its shadow.
+f32 MgItemFloorCheck(omObjData *obj, Vec *pos) {
     MinigameScrollWork *work = obj->data;
     f32 y = pos->y;
     Vec normal;
-    f32 floorY = func_800D74AC_minigame(obj, pos, &normal);
+    f32 floorY = MgItemFloorHeightGet(obj, pos, &normal);
     f32 result = floorY;
 
     if (result < y - work->height || y + work->height <= result) {
@@ -288,13 +298,14 @@ f32 func_800D72B0_minigame(omObjData *obj, Vec *pos) {
         }
         result = y;
     }
-    func_800D7388_minigame(obj, pos->x, result, pos->z, floorY, &normal);
+    MgItemShadowUpdate(obj, pos->x, result, pos->z, floorY, &normal);
     return result;
 }
 
-void func_800E3628_minigame(s16, Vec *);
+void MgShadowConform(s16, Vec *);
 
-void func_800D7388_minigame(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, Vec *normal) {
+// Draws the shadow, smaller the higher the object is.
+void MgItemShadowUpdate(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, Vec *normal) {
     MinigameScrollWork *work = obj->data;
     f32 scale = 1.0f;
     f32 dy;
@@ -311,7 +322,7 @@ void func_800D7388_minigame(omObjData *obj, f32 x, f32 y, f32 z, f32 ground, Vec
         }
         Hu3DModelPosSet(obj->model[1], x, ground + 5.0f, z);
         Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
-        func_800E3628_minigame(obj->model[1], normal);
+        MgShadowConform(obj->model[1], normal);
     }
 }
 
@@ -323,16 +334,17 @@ void HuVecFaceNormal(s16 *, s16 *, s16 *, Vec *);
 f32 HuFaceHeightGet(f32, f32, f32, s16 (*)[3], s16 *);
 void Hu3DGridHitCheck(s16, void *, void *, f32 *);
 s16 *Hu3DGridHitListNext(s32 *);
-void func_800D8818_minigame(f32, f32, f32, s16 (*)[3], s16 *, Vec *, Vec *);
-void func_800DB704_minigame(void);
-void func_800E28BC_minigame(f32 *, f32 *, f32 *, omObjData *);
-void func_800E2B58_minigame(f32 *, Vec *);
-void func_800E2BD4_minigame(f32 *, Vec *);
-void func_800E2C68_minigame(f32 *, Vec *);
-s32 func_800E2F40_minigame(HmfModelData_Unk64_Unk60_Struct *, Vec *);
-s32 func_800E30B8_minigame(Vec *, MinigameTargetWork *);
+void MgTriHeightGet(f32, f32, f32, s16 (*)[3], s16 *, Vec *, Vec *);
+void MgFaceCallInsideCheck(void);
+void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
+void MgMtxRotVec(f32 *, Vec *);
+void MgMtxMultVec(f32 *, Vec *);
+void MgMtxMultVecY(f32 *, Vec *);
+s32 MgAreaCheck(HmfModelData_Unk64_Unk60_Struct *, Vec *);
+s32 MgPlayerAreaCheck(Vec *, MinigameTargetWork *);
 
-f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal) {
+// Height and normal of the floor under a point.
+f32 MgItemFloorHeightGet(omObjData *obj, Vec *pos, Vec *normal) {
     Vec local;
     f32 unused[8];
     Vec v;
@@ -363,18 +375,18 @@ f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal) {
         local.x = x;
         local.y = y;
         local.z = z;
-        func_800E28BC_minigame(D_800EC240_minigame, D_800EBE30_minigame, &local.x, target);
-        if ((floor->flags & 4) && !func_800E2F40_minigame(HmfModelData[target->model[0]].hmf->unk60, &local)) {
+        MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, &local.x, target);
+        if ((floor->flags & 4) && !MgAreaCheck(HmfModelData[target->model[0]].hmf->unk60, &local)) {
             continue;
         }
         if (floor->flags & 0x7A) {
-            if ((floor->flags & 0x50) && !func_800E30B8_minigame(&local, floor)) {
+            if ((floor->flags & 0x50) && !MgPlayerAreaCheck(&local, floor)) {
                 continue;
             }
             height = floor->floorY;
             if (target->trans.x != 0.0f || target->trans.y != 0.0f || target->trans.z != 0.0f || target->rot.x != 0.0f || target->rot.y != 0.0f || target->rot.z != 0.0f) {
                 local.y = height;
-                func_800E2C68_minigame(D_800EC240_minigame, &local);
+                MgMtxMultVecY(D_800EC240_minigame, &local);
                 height = local.y;
                 if (height >= top && height < y + 150.0f) {
                     top = height;
@@ -383,7 +395,7 @@ f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal) {
                         v.x = 0.0f;
                         v.y = 1.0f;
                         v.z = 0.0f;
-                        func_800E2B58_minigame(D_800EC240_minigame, &v);
+                        MgMtxRotVec(D_800EC240_minigame, &v);
                         normal->x = v.x;
                         normal->y = v.y;
                         normal->z = v.z;
@@ -404,7 +416,7 @@ f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal) {
         } else {
             model = target->model[0];
             verts = (s16(*)[3])HmfModelData[model].hmf->unk50;
-            Hu3DGridHitCheck(model, D_800EBEB0_minigame, func_800DB704_minigame, &local.x);
+            Hu3DGridHitCheck(model, D_800EBEB0_minigame, MgFaceCallInsideCheck, &local.x);
             face = Hu3DGridHitListNext(D_800EBEB0_minigame);
             while (face != NULL) {
                 rotated = 0;
@@ -412,13 +424,13 @@ f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal) {
                     v.x = x;
                     v.y = y + 10.0f;
                     v.z = z;
-                    func_800E2BD4_minigame(D_800EBE30_minigame, &v);
+                    MgMtxMultVec(D_800EBE30_minigame, &v);
                     dir.x = v.x - local.x;
                     dir.y = v.y - local.y;
                     dir.z = v.z - local.z;
                     HuVecNormalizeCheck(&dir);
-                    func_800D8818_minigame(local.x, local.y, local.z, verts, face, &dir, &local);
-                    func_800E2C68_minigame(D_800EC240_minigame, &local);
+                    MgTriHeightGet(local.x, local.y, local.z, verts, face, &dir, &local);
+                    MgMtxMultVecY(D_800EC240_minigame, &local);
                     height = local.y;
                     rotated = 1;
                 } else {
@@ -433,7 +445,7 @@ f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal) {
                             v.x = normal->x;
                             v.y = normal->y;
                             v.z = normal->z;
-                            func_800E2B58_minigame(D_800EC240_minigame, &v);
+                            MgMtxRotVec(D_800EC240_minigame, &v);
                             normal->x = v.x;
                             normal->y = v.y;
                             normal->z = v.z;
@@ -445,11 +457,12 @@ f32 func_800D74AC_minigame(omObjData *obj, Vec *pos, Vec *normal) {
             }
         }
     }
-    func_800D6E74_minigame(obj, normal);
+    MgItemRideUpdate(obj, normal);
     return top;
 }
 
-void func_800D7AA8_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
+// Pushes apart from other objects.
+void MgItemObjPush(omObjData *obj, f32 x, f32 y, f32 z) {
     MinigameScrollWork *work = obj->data;
     MinigameScrollWork *other;
     omObjData *target;
@@ -468,7 +481,7 @@ void func_800D7AA8_minigame(omObjData *obj, f32 x, f32 y, f32 z) {
             /* This single-pass loop has no effect of its own; it is needed to match. */
             do {
                 if (dist < 0.0f && work->unk38 == 1000.0f && other->unk38 == 1000.0f) {
-                    func_800DFCDC_minigame(dx, dz, dist);
+                    MgPlayerPushAdd(dx, dz, dist);
                 }
             } while (0);
         }
@@ -495,17 +508,18 @@ extern f32 D_800EC240_minigame[];
 extern f32 D_800EBE30_minigame[];
 extern s32 D_800EBEB0_minigame[];
 void Hu3DGridHitCheck(s16, void *, void *, f32 *);
-void func_800DBCF4_minigame(void);
-void func_800DC354_minigame(omObjData *, f32 *, f32 *);
-void func_800DC7D8_minigame(omObjData *, f32 *);
-void func_800DC8E4_minigame(omObjData *, f32 *, f32);
-void func_800DCCB0_minigame(omObjData *, f32 *, f32 *, f32);
-void func_800E28BC_minigame(f32 *, f32 *, f32 *, omObjData *);
-void func_800E2B58_minigame(f32 *, Vec *);
-s32 func_800E2FD8_minigame(HmfModelData_Unk64_Unk60_Struct *, f32 *, f32);
-void func_800D7FA8_minigame(omObjData *);
+void MgMeshWallCollideMtx(void);
+void MgBoxCollide(omObjData *, f32 *, f32 *);
+void MgCircleInCollide(omObjData *, f32 *);
+void MgCylinderCollide(omObjData *, f32 *, f32);
+void MgBoxWallCollide(omObjData *, f32 *, f32 *, f32);
+void MgObjMtxInvGet(f32 *, f32 *, f32 *, omObjData *);
+void MgMtxRotVec(f32 *, Vec *);
+s32 MgAreaCheckMargin(HmfModelData_Unk64_Unk60_Struct *, f32 *, f32);
+void MgItemWallBounce(omObjData *);
 
-void func_800D7C14_minigame(omObjData *obj, f32 *pos) {
+// Collides with walls, boxes and cylinders.
+void MgItemWallCheck(omObjData *obj, f32 *pos) {
     f32 center[4];
     f32 local[4];
     f32 world[3];
@@ -531,41 +545,42 @@ void func_800D7C14_minigame(omObjData *obj, f32 *pos) {
         local[1] = world[1] = work->height / 2.0f + pos[1];
         local[2] = world[2] = pos[2];
         local[3] = center[3] = pos[3];
-        func_800E28BC_minigame(D_800EC240_minigame, D_800EBE30_minigame, local, target);
-        if ((wall->flags & 4) && !func_800E2FD8_minigame(HmfModelData[target->model[0]].hmf->unk60, local, work->radius)) {
+        MgObjMtxInvGet(D_800EC240_minigame, D_800EBE30_minigame, local, target);
+        if ((wall->flags & 4) && !MgAreaCheckMargin(HmfModelData[target->model[0]].hmf->unk60, local, work->radius)) {
             continue;
         }
         if (wall->flags & 8) {
             local[0] += D_800EBE2C_minigame;
             local[1] += D_800EC5D8_minigame;
-            func_800DC354_minigame(target, local, world);
+            MgBoxCollide(target, local, world);
         } else if (wall->flags & 0x10) {
             local[0] += D_800EBE2C_minigame;
             local[1] += D_800EC5D8_minigame;
-            func_800DCCB0_minigame(target, local, world, work->height / 2.0f);
+            MgBoxWallCollide(target, local, world, work->height / 2.0f);
         } else if (wall->flags & 0x20) {
             local[0] += D_800EBE2C_minigame;
             local[1] += D_800EC5D8_minigame;
-            func_800DC7D8_minigame(target, local);
+            MgCircleInCollide(target, local);
         } else if (wall->flags & 0x40) {
             local[0] += D_800EBE2C_minigame;
             local[1] += D_800EC5D8_minigame;
-            func_800DC8E4_minigame(target, local, work->height / 2.0f);
+            MgCylinderCollide(target, local, work->height / 2.0f);
         } else {
-            Hu3DGridHitCheck(D_800EC1C0_minigame[i]->model[0], D_800EBEB0_minigame, func_800DBCF4_minigame, local);
+            Hu3DGridHitCheck(D_800EC1C0_minigame[i]->model[0], D_800EBEB0_minigame, MgMeshWallCollideMtx, local);
         }
         if (count != D_800EB736_minigame) {
-            func_800E2B58_minigame(D_800EC240_minigame, &D_800EC298_minigame[count]);
+            MgMtxRotVec(D_800EC240_minigame, &D_800EC298_minigame[count]);
         }
     }
-    func_800D7FA8_minigame(obj);
+    MgItemWallBounce(obj);
 }
 
 extern s16 D_800EB736_minigame;
 extern Vec D_800EC298_minigame[];
 f32 HuVecDot3F(Vec *, Vec *);
 
-void func_800D7FA8_minigame(omObjData *obj) {
+// Reflects the movement off the last wall hit.
+void MgItemWallBounce(omObjData *obj) {
     MinigameScrollWork *work;
     Vec normal;
     Vec dir;
@@ -592,7 +607,8 @@ void func_800D7FA8_minigame(omObjData *obj) {
     }
 }
 
-void func_800D80DC_minigame(omObjData *obj) {
+// Counts the object's lifetime.
+void MgItemTimerUpdate(omObjData *obj) {
     MinigameScrollWork *work = obj->data;
     s32 left;
 
@@ -620,7 +636,8 @@ void func_800D80DC_minigame(omObjData *obj) {
     }
 }
 
-void func_800D81C8_minigame(omObjData *playerObj, omObjData *obj) {
+// A player picks the object up.
+void MgItemGet(omObjData *playerObj, omObjData *obj) {
     MinigameItemWork *work = obj->data;
     MinigamePlayerWork *player = playerObj->data;
     u8 sprite;
@@ -685,16 +702,17 @@ typedef struct MinigameItemInitWork {
 extern u8 D_800EB739_minigame;
 s16 ModelRead2(s32, s32);
 
-void func_800E1594_minigame(omObjData *, s32, s32, s32);
-void func_800E1718_minigame(omObjData *, s32, s32, s32, s32);
-void func_800E17F4_minigame(omObjData *, f32, f32, f32);
+void MgObjSpriteModelSet(omObjData *, s32, s32, s32);
+void MgObjSpriteModelAdd(omObjData *, s32, s32, s32, s32);
+void MgObjScaleSet(omObjData *, f32, f32, f32);
 #define ALLOC_WORK(dst, size)             \
     do {                                  \
         dst = HuMemAllocTag(size, 31000); \
         memset(dst, 0, size);             \
     } while (0)
 
-void func_800D83D8_minigame(omObjData *obj, s32 kind) {
+// Allocates the work and loads the sprite or model for one kind of object.
+void MgItemCreate(omObjData *obj, s32 kind) {
     MinigameItemInitWork *work;
     s32 i;
     s32 anim = 0x299;
@@ -703,8 +721,8 @@ void func_800D83D8_minigame(omObjData *obj, s32 kind) {
     work = obj->data;
     work->unkA8 = HuMemAllocTag(4, 31000);
     if (kind == 3) {
-        func_800E1594_minigame(obj, 10, 0x689, 8);
-        func_800E1718_minigame(obj, 3, 12, anim | 0x400, 8);
+        MgObjSpriteModelSet(obj, 10, 0x689, 8);
+        MgObjSpriteModelAdd(obj, 3, 12, anim | 0x400, 8);
         HmfSprAlphaSet(work->unk24, 240);
         HmfSprColorSet(work->unk24, 255, 255, 134);
     }
@@ -722,13 +740,14 @@ void func_800D83D8_minigame(omObjData *obj, s32 kind) {
     work->unk7C = 300;
     work->unk50 = 0;
     work->unk40 = 0;
-    func_800E17F4_minigame(obj, 2.0f, 2.0f, 2.0f);
+    MgObjScaleSet(obj, 2.0f, 2.0f, 2.0f);
     for (i = 0; i < 9; i++) {
         work->unk84[i] = 0;
     }
 }
 
-void func_800D853C_minigame(omObjData *src, omObjData *dst) {
+// Sets an object flying when its holder lets it go (best guess).
+void MgItemThrow(omObjData *src, omObjData *dst) {
     MinigameScrollWork *dstWork = dst->data;
     MinigameScrollWork *srcWork = src->data;
 
@@ -747,7 +766,8 @@ void func_800D853C_minigame(omObjData *src, omObjData *dst) {
     dst->trans.z = src->trans.z;
 }
 
-void func_800D861C_minigame(func_800D861C_minigame_Struct *arg0, s32 arg1, s32 arg2) {
+// Stores one value in the object's table (best guess).
+void MgItemParamSet(func_800D861C_minigame_Struct *arg0, s32 arg1, s32 arg2) {
     if (arg1 < ARRAY_COUNT(arg0->unk84)) {
         arg0->unk84[arg1] = arg2;
     }

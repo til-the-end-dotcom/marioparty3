@@ -215,10 +215,10 @@ typedef struct SlotSynchData {
     /* 0x04 */ u8 unk04;
     /* 0x05 */ char unk05[0xAF];
 } SlotSynchData; // sizeof 0xB4
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E139C_minigame(omObjData *, s32, f32, f32, f32, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgObjBoxSet(omObjData *, s32, f32, f32, f32, f32);
 void func_80107A80_slot_synch(void);
 extern s16 D_8010DF66_slot_synch[];
 s32 func_8010A2C4_slot_synch(s32);
@@ -231,7 +231,7 @@ void func_80109754_slot_synch(void);
 
 void func_80107108_slot_synch(omObjData *);
 void CharVoicePlayPanPlayer(s32, s32, s16);
-void func_800DDD94_minigame(omObjData *);
+void MgPlayerMain(omObjData *);
 s32 func_80108A7C_slot_synch(s16);
 extern s32 D_8010D870_slot_synch[];
 extern s32 D_8010D890_slot_synch[];
@@ -267,7 +267,7 @@ void func_801059A0_slot_synch(void) {
     D_8010DF40_slot_synch = omAddObj(0x20, 0, 0, -1, func_80105B98_slot_synch);
     memset(&D_8010DFF8_slot_synch, 0, 0x28);
     D_8010DFF8_slot_synch.unk01 = 4;
-    func_800E5EA0_minigame(&D_8010DFF8_slot_synch);
+    MgFlowInit(&D_8010DFF8_slot_synch);
 }
 
 void func_80105B98_slot_synch(omObjData *obj) {
@@ -284,7 +284,7 @@ void func_80105B98_slot_synch(omObjData *obj) {
     WipeCreateIn(0xFF, 16);
 }
 
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 void GMesTimerValueSet(s16);
 void GMesTimerEnd(void);
 void HuAudFXStopAll(void);
@@ -312,7 +312,7 @@ void func_80105C08_slot_synch(omObjData *obj) {
             }
             if (GMesStatGet() == 0) {
                 GMesCreate(0x1A, (D_8010DF50_slot_synch + 29) / 30, 0x9C, 0x20);
-                func_800E6F0C_minigame(2);
+                MgFlowStateSet(2);
                 D_8010DF54_slot_synch++;
             }
             break;
@@ -322,7 +322,7 @@ void func_80105C08_slot_synch(omObjData *obj) {
                 HuAudFXStopAll();
                 GMesTimerEnd();
                 GMesCreate(0x10);
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
                 HuAudSeqFadeOut(120);
                 D_8010DF50_slot_synch = 0;
                 D_8010DF4C_slot_synch = 0;
@@ -331,7 +331,7 @@ void func_80105C08_slot_synch(omObjData *obj) {
             break;
         case 3:
             if (GMesStatGet() == 0 && func_80106CF0_slot_synch(0) == 0 && func_80106CF0_slot_synch(1) == 0) {
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
                 func_8010A1D0_slot_synch();
                 D_8010DF4C_slot_synch = 0;
                 D_8010DF54_slot_synch++;
@@ -445,7 +445,7 @@ void func_80106560_slot_synch(omObjData *);
 void func_80106878_slot_synch(omObjData *);
 void func_8010A480_slot_synch(s16, s16, s16, s16);
 void func_8010C3FC_slot_synch(omObjData *, u32);
-void func_800E18D8_minigame(void);
+void MgPhysicsInit(void);
 
 void func_8010614C_slot_synch(void) {
     s32 order[2][2];
@@ -513,8 +513,8 @@ void func_8010614C_slot_synch(void) {
             order[1][1] = tmp;
         }
     }
-    func_800E19F0_minigame(1);
-    func_800E18D8_minigame();
+    MgShadowTypeSet(1);
+    MgPhysicsInit();
     for (i = 0; i < 2; i++, team++) {
         func_8010C3FC_slot_synch(omAddObj(i + 0x10, 0, 0, -1, func_80106878_slot_synch), (u32)team);
         team->unk_10 = i;
@@ -548,7 +548,7 @@ void func_8010614C_slot_synch(void) {
     }
 }
 
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 void func_80106E8C_slot_synch(omObjData *);
 extern s32 D_800A178C_main[][6];
 extern s32 D_8010D8EC_slot_synch[];
@@ -578,29 +578,29 @@ void func_80106560_slot_synch(omObjData *obj) {
     work->unk2C = -1;
     m0 = D_800A178C_main[chr][0];
     m2 = D_800A178C_main[chr][2];
-    func_800E1BA8_minigame(obj, m0, m2, player, 0x2A9, 0x299);
+    MgPlayerCreate(obj, m0, m2, player, 0x2A9, 0x299);
     data = obj->data;
     data->unk50 &= ~1;
     *(s32 *)data->unkEC = 0;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x33), 1, 0x3C);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x3A), 1, 0x3C);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0x33), 1, 0x3C);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x3A), 1, 0x3C);
     if (chr != 5) {
         r = rand8() & 1;
         q = D_8010D90C_slot_synch;
         p = &q[r];
-        func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, (s16)*p), 1, 0x78);
+        MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, (s16)*p), 1, 0x78);
         work->unk18 = D_8010D8EC_slot_synch[chr] | *p;
     } else {
-        func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[1]), 1, 0x78);
+        MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[1]), 1, 0x78);
         work->unk18 = D_8010D8EC_slot_synch[chr] | D_8010D90C_slot_synch[1];
     }
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[2]), 1, 0x78);
-    func_800E5690_minigame(obj, 0);
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, (s16)D_8010D90C_slot_synch[2]), 1, 0x78);
+    MgPlayerMotionSet(obj, 0);
+    MgPlayerHitFlagSet(obj, 0, 2);
     work->unk04 = -1;
     work->unk0A = 0;
     work->unk08 = 0;
@@ -626,7 +626,7 @@ void func_80106878_slot_synch(omObjData *obj) {
 
     switch (team->unk_12) {
         case 0:
-            if (func_800E6E8C_minigame() == 2) {
+            if (MgFlowStateGet() == 2) {
                 func_801089F8_slot_synch(team->a->unk00);
                 func_801089F8_slot_synch(team->b->unk00);
                 reel = &D_8010DF7C_slot_synch[team->a->unk00];
@@ -637,13 +637,13 @@ void func_80106878_slot_synch(omObjData *obj) {
                 reel->unk_20 = HuAudFXPlay(team->unk_10 == 0 ? 0x38F : 0x395);
                 team->unk_14 = 0;
                 team->unk_12 = 1;
-            } else if (func_800E6E8C_minigame() == 3 || func_800E6E8C_minigame() == 4) {
+            } else if (MgFlowStateGet() == 3 || MgFlowStateGet() == 4) {
                 func_80108CD0_slot_synch(team->a->unk00);
                 func_80108CD0_slot_synch(team->b->unk00);
             }
             break;
         case 1:
-            if (func_800E6E8C_minigame() != 2) {
+            if (MgFlowStateGet() != 2) {
                 team->unk_1C = 0;
                 team->unk_14 = 0;
                 team->unk_12 = 0;
@@ -656,7 +656,7 @@ void func_80106878_slot_synch(omObjData *obj) {
             break;
         case 2:
             if ((s16)func_80108A7C_slot_synch(team->a->unk00) != 0 && (s16)func_80108A7C_slot_synch(team->b->unk00) != 0) {
-                if (func_800E6E8C_minigame() == 2) {
+                if (MgFlowStateGet() == 2) {
                     reel = &D_8010DF7C_slot_synch[team->a->unk00];
                     if (reel->unk_20 != -1) {
                         HuAudFXStop((s16)reel->unk_20);
@@ -666,7 +666,7 @@ void func_80106878_slot_synch(omObjData *obj) {
                 team->unk_1C = 0;
                 faceA = func_80108AA8_slot_synch(team->a->unk00);
                 faceB = func_80108AA8_slot_synch(team->b->unk00);
-                if (func_800E6E8C_minigame() == 3) {
+                if (MgFlowStateGet() == 3) {
                     func_80108CD0_slot_synch(team->a->unk00);
                     func_80108CD0_slot_synch(team->b->unk00);
                 }
@@ -678,12 +678,12 @@ void func_80106878_slot_synch(omObjData *obj) {
                 team->unk_18 = func_80109FA4_slot_synch(team->unk_10, team->unk_1A);
                 team->unk_14 = 0;
                 team->unk_12 = 3;
-            } else if (func_800E6E8C_minigame() != 2) {
+            } else if (MgFlowStateGet() != 2) {
                 team->unk_1C = 0;
                 bodyA = team->objA->data;
                 bodyB = team->objB->data;
                 if (bodyA->unk38 == 1000.0f && bodyB->unk38 == 1000.0f) {
-                    if (func_800E6E8C_minigame() == 3) {
+                    if (MgFlowStateGet() == 3) {
                         func_80108CD0_slot_synch(team->a->unk00);
                         func_80108CD0_slot_synch(team->b->unk00);
                     }
@@ -698,11 +698,11 @@ void func_80106878_slot_synch(omObjData *obj) {
                     func_8010800C_slot_synch(team->unk_1A, team->unk_10);
                 }
                 if (team->unk_1A != 3 && team->unk_1A != 4) {
-                    func_800E5690_minigame(team->objA, 0x26);
-                    func_800E5690_minigame(team->objB, 0x26);
+                    MgPlayerMotionSet(team->objA, 0x26);
+                    MgPlayerMotionSet(team->objB, 0x26);
                 } else {
-                    func_800E5690_minigame(team->objA, 0x27);
-                    func_800E5690_minigame(team->objB, 0x27);
+                    MgPlayerMotionSet(team->objA, 0x27);
+                    MgPlayerMotionSet(team->objB, 0x27);
                 }
                 team->unk_14 = 0;
                 team->unk_12 = 4;
@@ -710,8 +710,8 @@ void func_80106878_slot_synch(omObjData *obj) {
             break;
         case 4:
             if (team->unk_14 >= 30.0f) {
-                func_800E5690_minigame(team->objA, 0);
-                func_800E5690_minigame(team->objB, 0);
+                MgPlayerMotionSet(team->objA, 0);
+                MgPlayerMotionSet(team->objB, 0);
                 team->unk_14 = 0;
                 team->unk_12 = 0;
             }
@@ -784,12 +784,12 @@ void func_80106E8C_slot_synch(omObjData *obj) {
     if (work->unk04 != -1) {
         switch (work->unk04) {
             case 0:
-                func_800E5690_minigame(obj, 0xD);
+                MgPlayerMotionSet(obj, 0xD);
                 HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010D870_slot_synch[work->chr]);
                 CharVoicePlayPanPlayer(work->unk18, -1, work->player);
                 break;
             case 1:
-                func_800E5690_minigame(obj, 0xE);
+                MgPlayerMotionSet(obj, 0xE);
                 HuCharTexAnimLoad(obj->model[0], 2, work->chr, D_8010D890_slot_synch[work->chr]);
                 break;
         }
@@ -814,7 +814,7 @@ void func_80106E8C_slot_synch(omObjData *obj) {
     stickY = D_800D20A1_main[work->pad];
     D_800CBB6E_main[work->pad] = 0;
     D_800D20A1_main[work->pad] = 0;
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     D_800CBB6E_main[work->pad] = stickX;
     D_800D20A1_main[work->pad] = stickY;
     if (player->unk_1C == 0) {
@@ -957,7 +957,7 @@ void func_801075D4_slot_synch(void) {
     D_8010DF66_slot_synch[3] = id;
     func_80107BAC_slot_synch();
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(29, 16, 0, -1, func_80107794_slot_synch);
-    func_800E1490_minigame(0);
+    MgStageObjSet(0);
 }
 
 void func_80107794_slot_synch(omObjData *obj) {
@@ -968,10 +968,10 @@ void func_80107794_slot_synch(omObjData *obj) {
     memset(data, 0, sizeof(SlotSynchData));
     data->unk03 = 1;
     data->unk04 = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 1.0f);
-    func_800E1310_minigame(obj, 10.0f);
-    func_800E139C_minigame(obj, 0, -2000.0f, -2000.0f, 2000.0f, 2000.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 1.0f);
+    MgFloorGripSet(obj, 10.0f);
+    MgObjBoxSet(obj, 0, -2000.0f, -2000.0f, 2000.0f, 2000.0f);
     group = HuSprGrpCreate(4, 0);
     D_8010DF8C_slot_synch[3] = func_8010A2C4_slot_synch(0x350007);
     HuSprResSet(group, 0, D_8010DF8C_slot_synch[3], 0);

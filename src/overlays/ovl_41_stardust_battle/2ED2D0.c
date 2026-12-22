@@ -114,9 +114,9 @@ typedef union StardustWorkPtr {
 extern u16 D_800EBE28_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
 
 typedef struct StardustEffect {
     /* 0x00 */ s16 active;
@@ -304,7 +304,7 @@ typedef struct StardustCam38 {
 } StardustCam38;
 extern StardustCam38 *D_80114B10_stardust_battle;
 void func_80108C14_stardust_battle(omObjData *);
-void func_800E1490_minigame(u8);
+void MgStageObjSet(u8);
 
 extern s32 D_80114AAC_stardust_battle;
 
@@ -380,8 +380,8 @@ typedef struct StardustCatchWork {
     /* 0x38 */ f32 height;
     /* 0x3C */ f32 angle;
 } StardustCatchWork;
-s32 func_800E4A90_minigame(omObjData *);
-s32 func_800E5798_minigame(omObjData *, u16);
+s32 MgPlayerStateGet(omObjData *);
+s32 MgPlayerMotionForce(omObjData *, u16);
 f32 func_80111B28_stardust_battle(f32 a, f32 b);
 
 typedef struct StardustStickWork {
@@ -442,7 +442,7 @@ typedef struct StardustResult {
 } StardustResult; // sizeof 0x28
 extern s16 D_800EC1B8_minigame;
 u16 GWMgRecordGet(s16);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 extern s16 D_80113DBC_stardust_battle[];
 extern s16 D_80113DC4_stardust_battle[];
 extern s16 D_80113DCC_stardust_battle[];
@@ -495,16 +495,16 @@ void func_80105D18_stardust_battle(omObjData *);
 
 void func_8010A418_stardust_battle(omObjData *obj);
 
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 extern f32 D_800EB770_minigame;
-void func_800DDD94_minigame(omObjData *);
+void MgPlayerMain(omObjData *);
 s16 func_8010929C_stardust_battle(void);
 void func_801092F0_stardust_battle(omObjData *obj);
 void func_8010EA04_stardust_battle(omObjData *obj);
 s16 func_8010E524_stardust_battle(omObjData *, s16, Vec *);
 void func_80107760_stardust_battle(omObjData *, s16);
 
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 s16 func_8010E03C_stardust_battle(omObjData *obj);
 StardustEffect *func_8010E300_stardust_battle(s16 index);
 void func_8010E35C_stardust_battle(s16 index);
@@ -534,7 +534,7 @@ extern StardustCamPos D_80113CF8_stardust_battle[];
 extern void (*D_80113DDC_stardust_battle)(omObjData *);
 extern s16 D_80113DE0_stardust_battle;
 void func_801117E4_stardust_battle(f32, f32, f32, f32, f32, f32, f32, s32);
-void func_800E6F0C_minigame(u8);
+void MgFlowStateSet(u8);
 void func_801065B4_stardust_battle(void);
 void func_801065D8_stardust_battle(omObjData *obj);
 void func_80106690_stardust_battle(omObjData *);
@@ -624,7 +624,7 @@ void func_801059A0_stardust_battle(void) {
     D_80114A98_stardust_battle = omAddObj(0x20, 0, 0, -1, func_80105D18_stardust_battle);
     memset(&D_80114BB8_stardust_battle, 0, sizeof(StardustResult));
     D_80114BB8_stardust_battle.unk01 = 4;
-    func_800E5EA0_minigame(&D_80114BB8_stardust_battle);
+    MgFlowInit(&D_80114BB8_stardust_battle);
     GMesPreload(D_80114100_stardust_battle, 1);
     GMesPreload(D_8011410C_stardust_battle, 1);
 }
@@ -746,7 +746,7 @@ void func_80105DA0_stardust_battle(omObjData *obj) {
         case 7:
             if (GMesStatGet() == 0) {
                 func_8010F400_stardust_battle(0, D_80114AB0_stardust_battle);
-                func_800E6F0C_minigame(2);
+                MgFlowStateSet(2);
                 D_80114AB8_stardust_battle++;
             }
             break;
@@ -765,7 +765,7 @@ void func_80105DA0_stardust_battle(omObjData *obj) {
             if (D_80114AB0_stardust_battle >= 5400 || D_80114ACE_stardust_battle != 0 || ship->unk06 <= 0) {
                 GMesTimerEnd();
                 GMesCreate(0x14);
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
                 func_8010C06C_stardust_battle();
                 func_8010ED7C_stardust_battle();
                 HuAudSeqFadeOut(0x78);
@@ -793,7 +793,7 @@ void func_80105DA0_stardust_battle(omObjData *obj) {
             if (GMesStatGet() == 0 && (func_8010C508_stardust_battle() == 12 ||
                                        (D_80114AC0_stardust_battle != 0 && D_80114ACC_stardust_battle >= 0 &&
                                         D_80114AB0_stardust_battle < D_80114AB4_stardust_battle))) {
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
                 func_801080B0_stardust_battle();
                 D_80114ABC_stardust_battle = 0;
                 if (D_80114AC0_stardust_battle == 0 || D_80114ACC_stardust_battle < 0 ||
@@ -1043,8 +1043,8 @@ void func_80106D0C_stardust_battle(void) {
     s16 i;
 
     work = (StardustBodyWork *)(D_80114AC8_stardust_battle = HuMemAllocTag(sizeof(StardustBodyWork), 0x7918));
-    func_800E19F0_minigame(0);
-    func_800E18D8_minigame();
+    MgShadowTypeSet(0);
+    MgPhysicsInit();
     for (i = 0; i < 4; i++) {
         if (GwPlayer[D_80113DEC_stardust_battle[i]].group == 0) {
             break;
@@ -1074,8 +1074,8 @@ extern s32 D_800A1790_main[][6];
 extern s32 D_800A1794_main[][6];
 extern s32 D_80113DFC_stardust_battle[];
 extern s32 D_80113E1C_stardust_battle[];
-void func_800E149C_minigame(omObjData *, s32, s32);
-void func_800E5978_minigame(omObjData *, s32, s32, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
+void MgPlayerMotionRegister(omObjData *, s32, s32, s32, s32);
 void func_801073F4_stardust_battle(omObjData *);
 s16 func_80107E84_stardust_battle(s16 mode);
 
@@ -1144,7 +1144,7 @@ void func_80106EB0_stardust_battle(omObjData *obj) {
     body = D_800A178C_main[chr][0];
     mid = D_800A1790_main[chr][0];
     high = D_800A1794_main[chr][0];
-    func_800E1BA8_minigame(obj, body, mid, (u16)player, 0x699, 0x1699);
+    MgPlayerCreate(obj, body, mid, (u16)player, 0x699, 0x1699);
     chara = obj->data;
     chara->flags &= ~1;
     chara->unkEC = 0;
@@ -1152,37 +1152,37 @@ void func_80106EB0_stardust_battle(omObjData *obj) {
     obj->model[4] = ModelRead3(4, 0x1E8D);
     obj->model[10] = -1;
     obj->model[9] = ModelRead3(body | high, 0x6BD);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
-    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
-    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0x14, HuCharDataIdGet(chr, 0x1D), 0, 0);
-    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, 7), 1, 0x27);
-    func_800E5978_minigame(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
-    func_800E5A00_minigame(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 0x11, HuCharDataIdGet(chr, 0xE), 1, 0xF);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x14, HuCharDataIdGet(chr, 0x1D), 0, 0);
+    MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, 7), 1, 0x27);
+    MgPlayerMotionRegister(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
     if (chr != 5) {
-        func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 0x8E), 0, 0);
-        func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x12), 0, 0);
-        func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x1C), 0, 0);
+        MgPlayerMotionRegisterData(obj, 5, HuCharDataIdGet(chr, 0x8E), 0, 0);
+        MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0x12), 0, 0);
+        MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x1C), 0, 0);
     } else {
-        func_800E5A00_minigame(obj, 5, 0xA015C, 0, 0);
-        func_800E5A00_minigame(obj, 0x26, 0xA015B, 0, 0);
-        func_800E5A00_minigame(obj, 0x27, 0xA015A, 0, 0);
+        MgPlayerMotionRegisterData(obj, 5, 0xA015C, 0, 0);
+        MgPlayerMotionRegisterData(obj, 0x26, 0xA015B, 0, 0);
+        MgPlayerMotionRegisterData(obj, 0x27, 0xA015A, 0, 0);
     }
-    func_800E5A00_minigame(obj, 0x28, HuCharDataIdGet(chr, 0x6C), 0, 0);
-    func_800E5A00_minigame(obj, 0x29, HuCharDataIdGet(chr, 0x9B), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x28, HuCharDataIdGet(chr, 0x6C), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x29, HuCharDataIdGet(chr, 0x9B), 0, 0);
     pick = rand8() & 1;
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, D_80113E1C_stardust_battle[pick]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, D_80113E1C_stardust_battle[pick]), 1, 0x78);
     work->winMotion = D_80113DFC_stardust_battle[chr] | D_80113E1C_stardust_battle[pick];
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x39), 1, 0x3C);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x39), 1, 0x3C);
     work->loseMotion = D_80113DFC_stardust_battle[chr] | 0x39;
-    func_800E5690_minigame(obj, 0);
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerMotionSet(obj, 0);
+    MgPlayerHitFlagSet(obj, 0, 2);
     work->moving = 0;
     work->moveTime = 0;
     work->unk04 = -1;
@@ -1227,8 +1227,8 @@ void func_801073F4_stardust_battle(omObjData *obj) {
     if (work->func[1] != NULL) {
         work->func[1](obj);
     }
-    func_800DDD94_minigame(obj);
-    if (func_800E4A90_minigame(obj) & 0x8C00) {
+    MgPlayerMain(obj);
+    if (MgPlayerStateGet(obj) & 0x8C00) {
         busy = 1;
     }
     if (work->func[2] != NULL) {
@@ -1238,7 +1238,7 @@ void func_801073F4_stardust_battle(omObjData *obj) {
     D_800CBB6E_main[work->pad] = stickX;
     D_800D20A1_main[work->pad] = stickY;
     func_80107760_stardust_battle(obj, busy);
-    if (busy == 0 && work->unk14 == 0 && func_800E6E8C_minigame() == 2) {
+    if (busy == 0 && work->unk14 == 0 && MgFlowStateGet() == 2) {
         work->unk10 = func_8010E524_stardust_battle(obj, 0, NULL);
         if (work->unk10 != -1) {
             if (work->unk10 == 0xFF) {
@@ -1248,7 +1248,7 @@ void func_801073F4_stardust_battle(omObjData *obj) {
             }
             chara->unk40 = D_800EB770_minigame;
             chara->unk38 = -(D_800EB744_minigame * 0.65f);
-            func_800E5690_minigame(obj, 9);
+            MgPlayerMotionSet(obj, 9);
         }
         func_8010EA04_stardust_battle(obj);
     }
@@ -1285,7 +1285,7 @@ void func_80107760_stardust_battle(omObjData *obj, s16 busy) {
     f32 z;
     s16 frame;
 
-    if (func_800E6E8C_minigame() == 2 && busy == 0) {
+    if (MgFlowStateGet() == 2 && busy == 0) {
         switch (work->unk66) {
             case -1:
                 if (chara->unk5C == 0x40) {
@@ -1485,19 +1485,19 @@ void func_80108120_stardust_battle(omObjData *obj) {
 
     switch (work->count) {
         case 0:
-            func_800E5690_minigame(obj, 40);
+            MgPlayerMotionSet(obj, 40);
             work->count++;
             break;
         case 1:
-            if (func_800E4A90_minigame(obj) == 1) {
-                func_800E5690_minigame(obj, 41);
+            if (MgPlayerStateGet(obj) == 1) {
+                MgPlayerMotionSet(obj, 41);
                 work->count++;
                 work->timer = 0;
             }
             break;
         case 2:
             work->timer++;
-            if (func_800E4A90_minigame(obj) == 1) {
+            if (MgPlayerStateGet(obj) == 1) {
                 work->func = NULL;
                 work->timer = 0;
                 work->count = 0;
@@ -1527,7 +1527,7 @@ void func_801082C4_stardust_battle(omObjData *obj) {
     StardustUnk *unk = func_80111FEC_stardust_battle(D_800EC598_minigame[0]);
     StardustCatchWork *work = obj->data;
 
-    if (unk->unk_04 != -1 && work->height == 1000.0f && !(func_800E4A90_minigame(obj) & 0x8C00)) {
+    if (unk->unk_04 != -1 && work->height == 1000.0f && !(MgPlayerStateGet(obj) & 0x8C00)) {
         if (unk->unk_04 == 13) {
             if (func_80111B28_stardust_battle(0.0f, work->angle) < 5.0f) {
                 work->angle = 0.0f;
@@ -1537,7 +1537,7 @@ void func_801082C4_stardust_battle(omObjData *obj) {
             }
         }
         HmfModelData[obj->model[0]].unk06 = 0xFF;
-        func_800E5798_minigame(obj, unk->unk_04);
+        MgPlayerMotionForce(obj, unk->unk_04);
         CharVoicePlayPanPlayer((unk->unk_04 == 13) ? unk->unk18 : unk->unk1C, -1, unk->unk20);
         unk->unk_04 = -1;
     }
@@ -1729,7 +1729,7 @@ void func_80108B34_stardust_battle(void) {
     omSetStatBit(obj, 0xA0);
     func_80111FC0_stardust_battle(D_800EC1C0_minigame[D_800EBE28_minigame], (u32)work);
     D_800EBE28_minigame++;
-    func_800E1490_minigame(0);
+    MgStageObjSet(0);
 }
 
 void func_80109128_stardust_battle(s16);
@@ -1745,10 +1745,10 @@ void func_80108C14_stardust_battle(omObjData *obj) {
     memset(cam, 0, 0xB4);
     cam[3] = 1;
     cam[4] = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 1.0f);
-    func_800E1310_minigame(obj, 10.0f);
-    func_800E1370_minigame(obj, 2, 0);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 1.0f);
+    MgFloorGripSet(obj, 10.0f);
+    MgObjFlagSet(obj, 2, 0);
     func_80109128_stardust_battle(0);
     obj->model[2] = ModelRead3(0x62000A, 0x19);
     Hu3DModelScaleSet(obj->model[2], 1.75f, 1.5f, 1.5f);
@@ -1905,9 +1905,9 @@ void func_801092F0_stardust_battle(omObjData *obj) {
 void func_801093CC_stardust_battle(omObjData *obj) {
     StardustUnk *work = func_80111FEC_stardust_battle(obj);
 
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 1.0f);
-    func_800E1310_minigame(obj, 10.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 1.0f);
+    MgFloorGripSet(obj, 10.0f);
     work->unk_30 = 0;
 }
 
@@ -1929,9 +1929,9 @@ void func_80109424_stardust_battle(omObjData *obj) {
     f32 pz;
     f32 radius;
 
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 1.5f);
-    func_800E1310_minigame(obj, 8.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 1.5f);
+    MgFloorGripSet(obj, 8.0f);
     Hu3DModelVtxBufferCopy(obj->model[1]);
     Hu3DModelExtraTexSet(obj->model[1], "co_y02_DEF");
     hmf->unk60->unk50 |= 0x08000000;
@@ -2269,9 +2269,9 @@ void func_8010A5E0_stardust_battle(omObjData *obj) {
     StardustUnk *work = func_80111FEC_stardust_battle(obj);
     HmfData *hmf = HmfModelData[obj->model[0]].hmf;
 
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 0.1f);
-    func_800E1310_minigame(obj, 5.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 0.1f);
+    MgFloorGripSet(obj, 5.0f);
     Hu3DModelVtxBufferCopy(obj->model[0]);
     *(s16 *)work->unk_2C = Hu3DObjIndexGet(hmf, "comet-nagare");
     work->unk_30 = (s32)func_8010A690_stardust_battle;
@@ -2359,7 +2359,7 @@ extern s16 D_80113E90_stardust_battle[];
 extern f32 D_80113E98_stardust_battle[];
 extern s16 D_80113EA8_stardust_battle[];
 extern s16 D_80113EB0_stardust_battle[];
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 void func_80109128_stardust_battle(s16);
 s16 func_8010A204_stardust_battle(f32 x, f32 z, f32 radius, f32 height, f32 arg4, f32 arg5);
 void func_8010BFE4_stardust_battle(f32 y, s16 frames);
@@ -2393,7 +2393,7 @@ void func_8010AAC4_stardust_battle(omObjData *obj) {
     prev.z = obj->trans.z;
     switch (work->unk04) {
         case 0:
-            if (func_800E6E8C_minigame() == 2) {
+            if (MgFlowStateGet() == 2) {
                 work->unk00 = 0;
                 work->unk04 = 1;
             }
@@ -2517,7 +2517,7 @@ void func_8010AAC4_stardust_battle(omObjData *obj) {
                 work->unk70 = func_80111DF8_stardust_battle(z, 0.0f, 1.0f);
                 obj->rot.z = obj->rot.x = 0.0f;
                 work->unk00 = 0;
-                if (work->unk06 != 0 && func_800E6E8C_minigame() == 2) {
+                if (work->unk06 != 0 && MgFlowStateGet() == 2) {
                     func_8010BFE4_stardust_battle(450.0f, 30);
                     work->unk04 = 6;
                 } else {

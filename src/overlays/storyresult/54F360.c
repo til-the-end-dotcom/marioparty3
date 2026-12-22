@@ -87,8 +87,8 @@ typedef struct StoryResultPrcData {
     /* 0x04 */ s16 state;
 } StoryResultPrcData;
 
-s16 func_800E905C_minigame(s16);
-void func_800E9170_minigame(void);
+s16 MgStoryRankTotalGet(s16);
+void MgStoryNextAskProc(void);
 extern s16 D_800EBAF0_minigame;
 
 void func_80106754_storyresult(void);
@@ -99,7 +99,7 @@ extern s16 D_8010ABE2_storyresult;
 extern f32 D_8010AC24_storyresult;
 extern f32 D_8010AC2C_storyresult;
 extern u16 omovlstat;
-void func_800E989C_minigame(void);
+void MgStoryNextGoto(void);
 void func_80105C30_storyresult(omObjData *);
 void func_80106C84_storyresult(void);
 s16 func_80106E48_storyresult(void);
@@ -679,13 +679,13 @@ void func_8010822C_storyresult(void) {
 Process *func_8010832C_storyresult(s16 *handle, s16 id) {
     Process *process;
 
-    if (func_800E905C_minigame(id) < 0) {
+    if (MgStoryRankTotalGet(id) < 0) {
         *handle = -1;
         return NULL;
     }
     *handle = id;
     D_800EBAF0_minigame = 0;
-    process = omAddPrcObj(func_800E9170_minigame, 0x4000, 0x800, 0);
+    process = omAddPrcObj(MgStoryNextAskProc, 0x4000, 0x800, 0);
     process->user_data = handle;
     return process;
 }

@@ -103,7 +103,7 @@ extern s16 D_8010DEA4_aces_high;
 extern s16 D_8010DEA6_aces_high;
 void HmfLightStatSet(s32, s32, s32);
 void omCameraViewAddMulti(s32);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_80105FC8_aces_high(omObjData *);
 void func_801062DC_aces_high(omObjData *);
 void func_8010B618_aces_high(void);
@@ -216,7 +216,7 @@ void espScaleSet(u16, f32, f32);
 void espDispOn(u16);
 s16 HuAudFXPlayPlayerChecked(s16, s16);
 
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 void func_8010A51C_aces_high(omObjData *);
 void func_8010AADC_aces_high(omObjData *);
 
@@ -274,7 +274,7 @@ void func_801059A0_aces_high(void) {
     obj = D_8010DE64_aces_high = omAddObj(10, 4, 0, -1, func_80105FC8_aces_high);
     omSetStatBit(obj, 0xA0);
     omSetStatBit(D_8010DE64_aces_high, 0x100);
-    func_800E5EA0_minigame(D_8010DB40_aces_high);
+    MgFlowInit(D_8010DB40_aces_high);
     D_800EB930_minigame = 50;
     D_800EB932_minigame = 10;
     omMakeGroup(0, 4);
@@ -301,15 +301,15 @@ extern u16 D_8010DC08_aces_high;
 extern s16 D_8010DE8A_aces_high;
 extern s16 D_8010DE8C_aces_high;
 extern s16 D_8010DE96_aces_high;
-u8 func_800E6F40_minigame(void);
-void func_800E6F0C_minigame(s32);
+u8 MgFlowUpdate(void);
+void MgFlowStateSet(s32);
 void func_8010CD88_aces_high(omObjData *);
 void func_8010CE5C_aces_high(omObjData *);
 void func_8010DB20_aces_high(void);
 
 void func_80105E84_aces_high(omObjData *obj) {
     if (D_8010DC08_aces_high == 0) {
-        switch (func_800E6F40_minigame()) {
+        switch (MgFlowUpdate()) {
             case 0:
                 if (D_8010DE5C_aces_high == NULL) {
                     D_8010DE88_aces_high = 0;
@@ -320,7 +320,7 @@ void func_80105E84_aces_high(omObjData *obj) {
                 break;
             case 2:
                 if (D_8010DE8C_aces_high < 2) {
-                    func_800E6F0C_minigame(3);
+                    MgFlowStateSet(3);
                 }
                 break;
             case 3:
@@ -651,7 +651,7 @@ void func_80106EC0_aces_high(omObjData *obj) {
                     work->unk04->scale.x = CRotM[work->player].x;
                     work->unk88 = 4;
                     if (work->player == 3) {
-                        func_800E6F0C_minigame(1);
+                        MgFlowStateSet(1);
                     }
                 }
                 break;
@@ -845,8 +845,8 @@ void func_80107654_aces_high(omObjData *obj) {
         work->unk74->work[2] = 1;
     }
     func_8010843C_aces_high(obj);
-    mode = func_800E6E8C_minigame() & 0xFF;
-    if (mode == 2 || mode == 3 || (func_800E6E8C_minigame() & 0xFF) == 4) {
+    mode = MgFlowStateGet() & 0xFF;
+    if (mode == 2 || mode == 3 || (MgFlowStateGet() & 0xFF) == 4) {
         com = GwPlayer[work->player].stat & 1;
         com |= (s16)mode == 3;
         if (com || (s16)mode == 4) {
@@ -1420,7 +1420,7 @@ void func_801088A4_aces_high(omObjData *arg0, s8 *arg1, s8 *arg2, u16 *arg3, u16
             if ((dist < nearDist && !(flags & 0x8000)) || (flags & 0x4000)) {
                 *arg4 |= 0x4000;
             }
-            if ((func_800E6E8C_minigame() & 0xFF) == 4) {
+            if ((MgFlowStateGet() & 0xFF) == 4) {
                 work->state = 6;
                 func_8010B26C_aces_high(arg0);
                 work->unk04->func = func_8010B4BC_aces_high;
@@ -1971,7 +1971,7 @@ void func_8010B760_aces_high(omObjData *obj) {
     s32 l;
     f32 dist;
 
-    if ((func_800E6E8C_minigame() & 0xFF) == 2) {
+    if ((MgFlowStateGet() & 0xFF) == 2) {
         for (i = 0; i < 4; i++) {
             shots = D_8010DE70_aces_high[i];
             for (j = 0; j < 5; j++) {
@@ -2035,7 +2035,7 @@ void func_8010B9F4_aces_high(omObjData *obj) {
     u16 player;
     s32 i;
 
-    if ((func_800E6E8C_minigame() & 0xFF) == 2) {
+    if ((MgFlowStateGet() & 0xFF) == 2) {
         work = obj->data;
         work->unk20 = 10;
         work->unk24--;
@@ -2199,7 +2199,7 @@ void func_8010BF3C_aces_high(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
     work->unk58 = 0;
-    if ((func_800E6E8C_minigame() & 0xFF) == 2) {
+    if ((MgFlowStateGet() & 0xFF) == 2) {
         work->unk56 = 0;
         work->unk54 = 0;
         missile = omAddObj(0x1C, 1, 0, work->player + 1, func_8010C288_aces_high);
@@ -2516,7 +2516,7 @@ void func_8010CD88_aces_high(omObjData *arg0) {
             }
             return;
         case 2:
-            if ((func_800E6E8C_minigame() & 0xFF) == 1) {
+            if ((MgFlowStateGet() & 0xFF) == 1) {
                 omDelObj(arg0);
                 D_8010DE5C_aces_high = 0;
             }
@@ -2543,7 +2543,7 @@ void func_8010CE5C_aces_high(omObjData *obj) {
                     func_8010AD4C_aces_high(D_8010DE68_aces_high[D_8010DE8E_aces_high]);
                     HuAudFXPlay(0x3B4);
                 } else {
-                    func_800E6F0C_minigame(4);
+                    MgFlowStateSet(4);
                     D_8010DB40_aces_high[6] = 4;
                     D_8010DE8A_aces_high = 1;
                 }
@@ -2553,7 +2553,7 @@ void func_8010CE5C_aces_high(omObjData *obj) {
             break;
         case 2:
             if (func_8010D1D8_aces_high(D_8010DE8E_aces_high) == 1) {
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
                 D_8010DE8A_aces_high = 3;
                 D_8010DB58_aces_high = D_8010DE8E_aces_high;
                 GwPlayer[D_8010DE8E_aces_high].bonusCoin = 10;

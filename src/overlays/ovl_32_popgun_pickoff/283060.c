@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_800E18D8_minigame(void);
+void MgPhysicsInit(void);
 extern u16 D_800EC280_minigame;
 extern s16 D_8010CBD4_popgun_pickoff[];
 s16 func_80109108_popgun_pickoff(s32 arg0);
@@ -302,7 +302,7 @@ void func_80105F74_popgun_pickoff(f32 x, f32 y, f32 dist, Vec *out) {
 
 void func_80106068_popgun_pickoff(void) {
     D_800EBE28_minigame = 0;
-    func_800E1490_minigame(0);
+    MgStageObjSet(0);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 10, 0, -1, func_801060E8_popgun_pickoff);
     D_8010CC20_popgun_pickoff = 0;
     D_8010CC22_popgun_pickoff[0] = D_8010CC22_popgun_pickoff[1] = 0;
@@ -741,7 +741,7 @@ void func_8010704C_popgun_pickoff(omObjData *obj) {
 void func_80107A54_popgun_pickoff(void) {
     s32 i;
 
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_8010CBD4_popgun_pickoff[0] = func_80109108_popgun_pickoff(0x530002);
     D_8010CBD4_popgun_pickoff[1] = func_80109108_popgun_pickoff(0x530003);
     D_8010CBD4_popgun_pickoff[8] = func_80109108_popgun_pickoff(0x530006);
@@ -844,7 +844,7 @@ void func_80107B20_popgun_pickoff(omObjData *obj) {
     chr = GwPlayer[player].chr;
     m0 = D_800A178C_main[chr][0];
     m2 = D_800A178C_main[chr][2];
-    func_800E19F0_minigame(1);
+    MgShadowTypeSet(1);
     func_801080DC_popgun_pickoff(obj, m0, m2, player, 0x2C9);
     data = obj->data;
     obj->trans.x = D_8010C5B8_popgun_pickoff[D_8010C5B0_popgun_pickoff][0];
@@ -888,12 +888,12 @@ void func_80107B20_popgun_pickoff(omObjData *obj) {
     Hu3DModelHookSet(obj->model[2], obj->model[0], "item_hook");
     Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
     obj->func = func_80108398_popgun_pickoff;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0x4B), 1, 0);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x4C), 2, 0);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x4D), 0, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 2, 0x78);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 2, 0x78);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0x4B), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0x4C), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x4D), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 2, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 2, 0x78);
+    MgPlayerMotionSet(obj, 0);
     D_8010C5B0_popgun_pickoff++;
 }
 
@@ -931,11 +931,11 @@ typedef struct PopgunPickoffInitWork {
     /* 0x158 */ void *unk158;
 } PopgunPickoffInitWork; // size 0x15C
 
-void func_800E12EC_minigame(omObjData *, f32);
-void func_800E1328_minigame(omObjData *, f32);
-void func_800E1334_minigame(omObjData *, f32);
-void func_800E1340_minigame(omObjData *, f32);
-void func_800E3584_minigame(s16);
+void MgPlayerFallSpeedSet(omObjData *, f32);
+void MgPlayerRadiusSet(omObjData *, f32);
+void MgPlayerHeightSet(omObjData *, f32);
+void MgPlayerPunchReachSet(omObjData *, f32);
+void MgModelVtxBufCopy(s16);
 
 void func_801080DC_popgun_pickoff(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr) {
     PopgunPickoffInitWork *work;
@@ -953,7 +953,7 @@ void func_801080DC_popgun_pickoff(omObjData *obj, u32 dataNum, u32 dataNum2, u16
     memset(work->unk158, 0, 0x54);
     obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
     obj->model[1] = ModelRead2(9, attr);
-    func_800E3584_minigame(obj->model[1]);
+    MgModelVtxBufCopy(obj->model[1]);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
     }
@@ -969,10 +969,10 @@ void func_801080DC_popgun_pickoff(omObjData *obj, u32 dataNum, u32 dataNum2, u16
     work->unkA0 = work->unk9C = work->unkA4 = 0.0f;
     work->unk59 = player;
     work->unk3C = atan2df(-obj->trans.x, -obj->trans.z);
-    func_800E1328_minigame(obj, 60.0f);
-    func_800E1334_minigame(obj, 150.0f);
-    func_800E1340_minigame(obj, 20.0f);
-    func_800E12EC_minigame(obj, 1000.0f);
+    MgPlayerRadiusSet(obj, 60.0f);
+    MgPlayerHeightSet(obj, 150.0f);
+    MgPlayerPunchReachSet(obj, 20.0f);
+    MgPlayerFallSpeedSet(obj, 1000.0f);
     switch (dataNum >> 16) {
         case 6:
             work->unkAC = 0.8f;
@@ -1000,10 +1000,10 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
     s16 stickY;
     f32 unused[4];
 
-    func_800E4A90_minigame(obj);
+    MgPlayerStateGet(obj);
     switch (D_8010CC20_popgun_pickoff) {
         case 0:
-            func_800E5690_minigame(obj, 0x26);
+            MgPlayerMotionSet(obj, 0x26);
             break;
         case 1:
             player->unk30 = 0xFF;
@@ -1036,9 +1036,9 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
             break;
         case 3:
             HuSprAttrSet(player->unk2F, 0, 0x8000);
-            func_800E5690_minigame(obj, 0);
+            MgPlayerMotionSet(obj, 0);
         case 4:
-            func_800E5690_minigame(obj, 0);
+            MgPlayerMotionSet(obj, 0);
             Hu3DModelAttrChange(obj->model[2], 4, 4);
             rotX = 0.0f;
             if (player->player != 0) {
@@ -1060,11 +1060,11 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
                 rotY = 180.0f;
                 if (player->unk2C != 0) {
                     GwPlayer[work->unk59].bonusCoin += 10;
-                    func_800E5690_minigame(obj, 0xD);
+                    MgPlayerMotionSet(obj, 0xD);
                     CharVoicePlayPanPlayer(player->unk24, -1, player->player);
                     HuCharTexAnimStart(obj->model[0], 2, idx.v[player->unk29], player->unk31);
                 } else {
-                    func_800E5690_minigame(obj, 0xE);
+                    MgPlayerMotionSet(obj, 0xE);
                     HuCharTexAnimStart(obj->model[0], 2, idx.v[player->unk29], player->unk32);
                 }
                 player->unk20++;
@@ -1085,12 +1085,12 @@ void func_80108398_popgun_pickoff(omObjData *obj) {
     if ((button & 0x8000) && (u8)func_80108A78_popgun_pickoff(obj, target)) {
         HuAudFXPlayPlayer(0x496, work->unk59);
         Hu3DMotionTimeSet(obj->model[0], 0.0f);
-        func_800E5798_minigame(obj, 0x27);
+        MgPlayerMotionForce(obj, 0x27);
     }
     work->unk3C = rotY;
     obj->rot.y = rotY + 180.0;
     obj->rot.x = rotX;
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
 }
 
 u16 func_8010880C_popgun_pickoff(omObjData *obj) {

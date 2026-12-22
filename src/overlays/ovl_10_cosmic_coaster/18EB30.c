@@ -63,8 +63,8 @@ extern u8 D_8010BB48_cosmic_coaster[2];
 extern u16 D_8010BB5C_cosmic_coaster;
 extern u16 D_8010BB5E_cosmic_coaster;
 extern s16 D_8010C05A_cosmic_coaster;
-u8 func_800E6F40_minigame(void);
-void func_800E6F0C_minigame(s32);
+u8 MgFlowUpdate(void);
+void MgFlowStateSet(s32);
 void func_80109900_cosmic_coaster(void);
 void func_8010869C_cosmic_coaster(omObjData *);
 typedef struct CosmicCoasterStars {

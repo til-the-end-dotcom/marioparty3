@@ -14,6 +14,9 @@
 #include "game/wipe.h"
 #include "include_asm.h"
 
+// Vine with Me: a two-player vine swinging race on a split screen (one camera and half screen
+// each). vineWithMe_Main runs the game state by state; vineWithMe_PlayerMain runs one swinger.
+
 // EXTERN
 
 typedef struct {
@@ -80,18 +83,18 @@ typedef struct {
     u8 unk22[8];
 } D_80115640_vine_with_me_Struct;
 
-void func_80105D08_vine_with_me(omObjData *arg0);
-void func_80106004_vine_with_me(omObjData *arg0);
-void func_8010683C_vine_with_me(omObjData *arg0);
-void func_80106F1C_vine_with_me(omObjData *arg0);
-void func_801087BC_vine_with_me(void);
-void func_8010ADB0_vine_with_me(Gfx **arg0, s32 arg1, s32 arg2);
-void func_8010CEA8_vine_with_me(omObjData *arg0);
-void func_8010CEE0_vine_with_me(omObjData *arg0);
-void func_8010CF18_vine_with_me(omObjData *arg0, s8 arg1, s32 arg2);
-void func_8010D46C_vine_with_me(omObjData *arg0);
-void func_8010D48C_vine_with_me(omObjData *arg0);
-void func_8010D4AC_vine_with_me(omObjData *arg0, s8 arg1, s8 arg2);
+void vineWithMe_Setup(omObjData *arg0);
+void vineWithMe_Main(omObjData *arg0);
+void vineWithMe_ModelCreate(omObjData *arg0);
+void vineWithMe_DrawMain(omObjData *arg0);
+void vineWithMe_BackDraw(void);
+void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2);
+void vineWithMe_Player0Init(omObjData *arg0);
+void vineWithMe_Player1Init(omObjData *arg0);
+void vineWithMe_PlayerCreate(omObjData *arg0, s8 arg1, s32 arg2);
+void vineWithMe_Player0Main(omObjData *arg0);
+void vineWithMe_Player1Main(omObjData *arg0);
+void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2);
 
 static f32 D_80112590_vine_with_me[2];
 static f32 D_80112598_vine_with_me[2];
@@ -224,7 +227,8 @@ const s16 D_80111CB0_vine_with_me[] = {
     0x8278, 0x8279, 0x0000, 0x0000
 };
 
-void func_801059A0_vine_with_me(void) {
+// Set up the two half-screen views, lights, objects and the minigame intro.
+void vineWithMe_Init(void) {
     omObjData *temp_v0;
     omObjData *temp_v0_2;
 
@@ -259,12 +263,12 @@ void func_801059A0_vine_with_me(void) {
     CRotM[1].y = 0.0f;
     CRotM[1].z = 0.0f;
     CZoomM[1] = 3750.0f;
-    omAddObj(0, 0, 0, -1, func_80105D08_vine_with_me);
-    temp_v0 = omAddObj(8, 23, 23, -1, func_8010683C_vine_with_me);
+    omAddObj(0, 0, 0, -1, vineWithMe_Setup);
+    temp_v0 = omAddObj(8, 23, 23, -1, vineWithMe_ModelCreate);
     D_801155A0_vine_with_me = temp_v0;
     omSetStatBit(temp_v0, 0xA0);
-    D_80115584_vine_with_me[0] = omAddObj(3, 26, 7, -1, func_8010CEA8_vine_with_me);
-    D_80115584_vine_with_me[1] = omAddObj(3, 26, 7, -1, func_8010CEE0_vine_with_me);
+    D_80115584_vine_with_me[0] = omAddObj(3, 26, 7, -1, vineWithMe_Player0Init);
+    D_80115584_vine_with_me[1] = omAddObj(3, 26, 7, -1, vineWithMe_Player1Init);
     temp_v0_2 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     temp_v0_2->work[0] = 2;
     omSetStatBit(temp_v0_2, 0xA0);
@@ -280,10 +284,10 @@ void func_801059A0_vine_with_me(void) {
     D_80111B50_vine_with_me.unk04 = 0;
     D_80111B50_vine_with_me.unk05 = 0;
     D_80111B50_vine_with_me.unk20 = -1;
-    func_800E5EA0_minigame(&D_80111B50_vine_with_me);
+    MgFlowInit(&D_80111B50_vine_with_me);
 }
 
-void func_80105D08_vine_with_me(omObjData *arg0) {
+void vineWithMe_Setup(omObjData *arg0) {
     s32 var_s0;
 
     D_801155B8_vine_with_me = 0;
@@ -329,11 +333,11 @@ void func_80105D08_vine_with_me(omObjData *arg0) {
         D_80115530_vine_with_me[var_s0]->unk01 = var_s0;
         D_80115530_vine_with_me[var_s0]->unk04 = (GwPlayer[D_80115670_vine_with_me[var_s0]].stat & 1) ? GwPlayer[D_80115670_vine_with_me[var_s0]].cpu_difficulty : -1;
     }
-    Hu3DHookFuncCreate(0, func_8010ADB0_vine_with_me, 2);
-    arg0->func = func_80106004_vine_with_me;
+    Hu3DHookFuncCreate(0, vineWithMe_BackGfxDraw, 2);
+    arg0->func = vineWithMe_Main;
 }
 
-void func_80106004_vine_with_me(omObjData *arg0) {
+void vineWithMe_Main(omObjData *arg0) {
     s32 temp_s1;
     u8 var_a0;
 
@@ -362,7 +366,7 @@ void func_80106004_vine_with_me(omObjData *arg0) {
                 HuAudSeqPlay(0x30);
             }
             if (D_801155D0_vine_with_me == 30) {
-                func_800E6F1C_minigame();
+                MgFlowStateNext();
             }
             break;
         case 2:
@@ -378,13 +382,13 @@ void func_80106004_vine_with_me(omObjData *arg0) {
             /* fallthrough */
         case 3:
             if (D_801155D0_vine_with_me < D_8011566C_vine_with_me) {
-                func_800E6F1C_minigame();
+                MgFlowStateNext();
                 D_8011558C_vine_with_me--;
                 D_80111B50_vine_with_me.unk06 = 0;
                 D_80111B50_vine_with_me.unk18 = D_80115670_vine_with_me[D_8011558C_vine_with_me];
             }
             if (D_801155D0_vine_with_me == 2 && D_801155D0_vine_with_me != D_8011558C_vine_with_me) {
-                func_800E6F34_minigame(0x1E);
+                MgFlowFinishDelaySet(0x1E);
             }
             if (D_801155D0_vine_with_me == 15 && D_80115554_vine_with_me != -1) {
                 HuAudFXFadeOut(D_80115554_vine_with_me, 0xF);
@@ -416,10 +420,10 @@ void func_80106004_vine_with_me(omObjData *arg0) {
             }
             break;
     }
-    func_800E6F40_minigame();
+    MgFlowUpdate();
     switch (D_8011563C_vine_with_me) {
         case 2:
-            if (D_8011558C_vine_with_me != 0 || func_800E6E8C_minigame() != 3) {
+            if (D_8011558C_vine_with_me != 0 || MgFlowStateGet() != 3) {
                 break;
             }
             D_8011563C_vine_with_me = 3;
@@ -430,14 +434,14 @@ void func_80106004_vine_with_me(omObjData *arg0) {
             D_80111B50_vine_with_me.unk24 = 144;
             /* fallthrough */
         case 3:
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 D_8011563C_vine_with_me = (D_8011558C_vine_with_me == 2) ? 5 : 4;
                 D_801155D0_vine_with_me = 0;
             }
             break;
         case 4:
         case 5:
-            if (func_800E6E8C_minigame() != 5) {
+            if (MgFlowStateGet() != 5) {
                 break;
             }
             D_8011563C_vine_with_me = 6;
@@ -482,7 +486,7 @@ void func_80106004_vine_with_me(omObjData *arg0) {
     omOvlReturnEx(1);
 }
 
-void func_8010683C_vine_with_me(omObjData *arg0) {
+void vineWithMe_ModelCreate(omObjData *arg0) {
     s32 sp10[] = {
         0x0052000D,
         0x0052000C,
@@ -575,11 +579,11 @@ void func_8010683C_vine_with_me(omObjData *arg0) {
     for (var_s3 = 0; var_s3 < 8; var_s3++) {
         Hu3DMotionCopy(arg0->model[12 + var_s3], arg0->motion[0]);
     }
-    arg0->func = func_80106F1C_vine_with_me;
+    arg0->func = vineWithMe_DrawMain;
 }
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
-void func_80106F1C_vine_with_me(omObjData *arg0) {
+void vineWithMe_DrawMain(omObjData *arg0) {
     f32 temp_f12;
     f32 temp_fs1;
     f32 temp_f20;
@@ -652,7 +656,7 @@ void func_80106F1C_vine_with_me(omObjData *arg0) {
     D_80115558_vine_with_me = 1.0f / D_80115604_vine_with_me;
     D_80115608_vine_with_me = (-D_801155B4_vine_with_me * D_80115604_vine_with_me + 0.5) * 320.0 * 4.0;
     D_80115638_vine_with_me = (-D_801155AC_vine_with_me * D_80115604_vine_with_me + 0.5) * 240.0 * 4.0;
-    func_801087BC_vine_with_me();
+    vineWithMe_BackDraw();
     if (omPauseChk() != 0) {
         return;
     }
@@ -814,7 +818,7 @@ void *memset(void *, int, unsigned int);
 #define VW_Y(e) ((s32)((e) * D_80115604_vine_with_me + D_80115638_vine_with_me))
 #define VW_SC ((s32)(D_80115558_vine_with_me * 1024.0f))
 
-void func_801087BC_vine_with_me(void) {
+void vineWithMe_BackDraw(void) {
     VwTblI w = { { 150, 150, 150, 80 } };
     VwTblI lim = { { 100, 100, 119, 119 } };
     VwTblI step = { { 150, 150, 150, 144 } };
@@ -993,7 +997,7 @@ void func_801087BC_vine_with_me(void) {
 }
 
 // TODO: only works with -Wa,--vr4300mul-off.
-void func_8010ADB0_vine_with_me(Gfx **arg0, s32 arg1, s32 arg2) {
+void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
     f32 sp10[2];
     s16 var_s1;
     s16 var_t3;
@@ -1147,17 +1151,18 @@ void func_8010ADB0_vine_with_me(Gfx **arg0, s32 arg1, s32 arg2) {
     gDPPipeSync(gMainGfxPos++);
 }
 
-void func_8010CEA8_vine_with_me(omObjData *arg0) {
-    func_8010CF18_vine_with_me(arg0, 0, 0);
-    arg0->func = func_8010D46C_vine_with_me;
+void vineWithMe_Player0Init(omObjData *arg0) {
+    vineWithMe_PlayerCreate(arg0, 0, 0);
+    arg0->func = vineWithMe_Player0Main;
 }
 
-void func_8010CEE0_vine_with_me(omObjData *arg0) {
-    func_8010CF18_vine_with_me(arg0, 1, 1);
-    arg0->func = func_8010D48C_vine_with_me;
+void vineWithMe_Player1Init(omObjData *arg0) {
+    vineWithMe_PlayerCreate(arg0, 1, 1);
+    arg0->func = vineWithMe_Player1Main;
 }
 
-void func_8010CF18_vine_with_me(omObjData *arg0, s8 arg1, s32 arg2) {
+// Load a swinger's character model and motions.
+void vineWithMe_PlayerCreate(omObjData *arg0, s8 arg1, s32 arg2) {
     s32 sp10[] = { 2, 3, 7, 4, 5, 6, 8, 9 };
     s32 sp30[] = { 162, 162, 162, 162, 162, 162, 162, 3 };
     s32 sp50[] = { 160, 160, 160, 160, 160, 160, 160, 0 };
@@ -1204,16 +1209,17 @@ void func_8010CF18_vine_with_me(omObjData *arg0, s8 arg1, s32 arg2) {
     D_801155B8_vine_with_me = 0;
 }
 
-void func_8010D46C_vine_with_me(omObjData *arg0) {
-    func_8010D4AC_vine_with_me(arg0, 0, 0);
+void vineWithMe_Player0Main(omObjData *arg0) {
+    vineWithMe_PlayerMain(arg0, 0, 0);
 }
 
-void func_8010D48C_vine_with_me(omObjData *arg0) {
-    func_8010D4AC_vine_with_me(arg0, 1, 1);
+void vineWithMe_Player1Main(omObjData *arg0) {
+    vineWithMe_PlayerMain(arg0, 1, 1);
 }
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
-void func_8010D4AC_vine_with_me(omObjData *arg0, s8 arg1, s8 arg2) {
+// One swinger: swing, let go and catch the next vine.
+void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
     f32 sp18[6];
     f32 sp30[6];
     f32 sp48[6];

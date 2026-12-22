@@ -21,7 +21,7 @@ typedef struct MinigameSetupInfo {
 } MinigameSetupInfo;
 extern s16 D_800EB932_minigame;
 
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 extern omObjData *D_8010BFE0_hyper_hydrants;
 extern s32 D_8010BF9C_hyper_hydrants;
 void func_8010B38C_hyper_hydrants(void);
@@ -48,7 +48,7 @@ extern omObjData *D_8010BFE8_hyper_hydrants[2][5];
 extern s8 D_8010C010_hyper_hydrants;
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_80105FC8_hyper_hydrants(void);
 void func_80105CB4_hyper_hydrants(MinigameSetupInfo *);
 void func_80105D44_hyper_hydrants(void);
@@ -77,7 +77,7 @@ void func_801059A0_hyper_hydrants(void) {
     func_800E1804_minigame();
     func_80105FC8_hyper_hydrants();
     func_80105CB4_hyper_hydrants(&D_8010BF60_hyper_hydrants);
-    func_800E5EA0_minigame(&D_8010BF60_hyper_hydrants);
+    MgFlowInit(&D_8010BF60_hyper_hydrants);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     obj = omAddObj(0x7FDA, 0, 0, -1, (void (*)(omObjData *))func_80105D44_hyper_hydrants);
@@ -211,8 +211,8 @@ extern u8 D_800D6A90_main;
 extern u16 D_800A1906_main;
 void HuAudFXStopAll(void);
 void func_800E1840_minigame(void);
-void func_800E6F0C_minigame(s32);
-u8 func_800E6F40_minigame(void);
+void MgFlowStateSet(s32);
+u8 MgFlowUpdate(void);
 
 void func_801060F8_hyper_hydrants(void) {
     if (omPauseChk() + D_800D6A90_main == 0) {
@@ -223,11 +223,11 @@ void func_801060F8_hyper_hydrants(void) {
             } else {
                 HuAudSeqStop();
             }
-            func_800E6F0C_minigame(5);
+            MgFlowStateSet(5);
             D_8010BE34_hyper_hydrants = 1;
         }
         func_800E1840_minigame();
-        switch (func_800E6F40_minigame()) {
+        switch (MgFlowUpdate()) {
             case 0:
                 D_800EB930_minigame = 0x34;
                 break;
@@ -304,8 +304,8 @@ void func_80106238_hyper_hydrants(omObjData *obj) {
     chr = GwPlayer[D_8010BE35_hyper_hydrants].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
-    func_800E19F0_minigame(1);
-    func_800E1BA8_minigame(obj, m0, m1, (u16)D_8010BE35_hyper_hydrants, 0xAC9, 0xAD9);
+    MgShadowTypeSet(1);
+    MgPlayerCreate(obj, m0, m1, (u16)D_8010BE35_hyper_hydrants, 0xAC9, 0xAD9);
     data = obj->data;
     obj->rot.x = obj->rot.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
@@ -416,7 +416,7 @@ extern s8 D_8010BFAC_hyper_hydrants[];
 extern u8 D_8010BE24_hyper_hydrants;
 extern u8 D_8010BE25_hyper_hydrants;
 extern s16 D_800EB934_minigame;
-s32 func_800E6E9C_minigame();
+s32 MgFlowTimeGet();
 void func_80107238_hyper_hydrants(omObjData *obj);
 
 void func_80106A50_hyper_hydrants(omObjData *obj) {
@@ -425,7 +425,7 @@ void func_80106A50_hyper_hydrants(omObjData *obj) {
     s16 side;
     s32 n;
 
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 0:
         case 1:
             Hu3DMotionTimeSet(obj->model[2], HmfModelData[obj->model[0]].unk40);
@@ -481,7 +481,7 @@ void func_80106A50_hyper_hydrants(omObjData *obj) {
             break;
         case 3:
             data = obj->data;
-            if ((u16)func_800E6E9C_minigame() == 0) {
+            if ((u16)MgFlowTimeGet() == 0) {
                 side = 0;
                 HuAudFXStop((&D_8010C022_hyper_hydrants)[side]);
                 HuAudFXStop((&D_8010C022_hyper_hydrants)[side + 1]);
@@ -802,7 +802,7 @@ void func_80107A90_hyper_hydrants(omObjData *obj) {
     s8 n;
     s16 lim;
 
-    if (func_800E6E8C_minigame() != 2) {
+    if (MgFlowStateGet() != 2) {
         return;
     }
     if (obj->work[0] == 0) {
@@ -1049,7 +1049,7 @@ typedef struct HhPlayerWork {
     /* 0x1E */ s16 unk1E;
 } HhPlayerWork;
 
-void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, s32);
+void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, s32);
 
 void func_80108788_hyper_hydrants(s16 model) {
     HmfData *hmf;
@@ -1206,7 +1206,7 @@ void func_80108788_hyper_hydrants(s16 model) {
         w = o->data;
         if (w->unk19 == 1) {
             if (D_8010BFAC_hyper_hydrants[side] > 0) {
-                func_800E4C88_minigame(o, 2, o->trans.x, 100.0f, o->trans.z + 50.0f, 0, 0);
+                MgPlayerEffectPlay(o, 2, o->trans.x, 100.0f, o->trans.z + 50.0f, 0, 0);
                 if (w->unk18 == 1) {
                     w->unk1A = 1;
                 }
@@ -1303,7 +1303,7 @@ void func_801091B0_hyper_hydrants(omObjData *obj) {
     Vec pos;
     f32 out[2];
 
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 0:
             if (work->side == 0) {
                 pos.x = obj->trans.x + 50.0f;
@@ -1464,7 +1464,7 @@ void func_8010A458_hyper_hydrants(omObjData *);
 void func_801099A0_hyper_hydrants(omObjData *obj) {
     HhPlayerWork *work = obj->data;
 
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 0:
             func_80109B30_hyper_hydrants(obj);
             break;
@@ -1579,7 +1579,7 @@ void func_80109E44_hyper_hydrants(omObjData *obj) {
     Vec2f scr;
 
     if (work->unk1 == 0) {
-        if ((u16)func_800E6E9C_minigame() % 60 == 0) {
+        if ((u16)MgFlowTimeGet() % 60 == 0) {
             if (D_8010BE68_hyper_hydrants[work->player] == 0) {
                 func_8010A2D4_hyper_hydrants(obj);
                 func_8010BC80_hyper_hydrants(0x365, work->player, 0, 0);
@@ -1849,7 +1849,7 @@ void func_8010AB34_hyper_hydrants(omObjData *obj) {
     s32 i;
     s32 idx;
 
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 0:
         case 1:
             break;
@@ -1908,7 +1908,7 @@ extern s16 D_8010BF8E_hyper_hydrants;
 extern s16 D_8010BF90_hyper_hydrants;
 extern u8 *D_8010BF94_hyper_hydrants[2];
 void func_8010B2FC_hyper_hydrants(void);
-void func_800E1370_minigame(omObjData *, s32, f32);
+void MgObjFlagSet(omObjData *, s32, f32);
 
 void func_8010AE08_hyper_hydrants(omObjData *obj) {
     HuSprite *spr[2];
@@ -1948,7 +1948,7 @@ void func_8010AE08_hyper_hydrants(omObjData *obj) {
     work->unk3 = 1;
     work->unk4 = 0;
     work->unk8 = 0.5f;
-    func_800E1370_minigame(obj, 2, 0.0f);
+    MgObjFlagSet(obj, 2, 0.0f);
     for (i = 0; i < 2; i++) {
         D_8010BF54_hyper_hydrants = espFileLoad(0x2F0001);
         HuSprResSet(D_8010BF8A_hyper_hydrants[i] = HuSprGrpCreate(1, 0), 0, D_8010BF54_hyper_hydrants, 0);
@@ -1987,7 +1987,7 @@ void func_8010AE08_hyper_hydrants(omObjData *obj) {
 }
 
 void func_8010B2FC_hyper_hydrants(void) {
-    if (func_800E6E8C_minigame() == 0) {
+    if (MgFlowStateGet() == 0) {
         if (D_8010BFE0_hyper_hydrants->trans.y > 0.0f) {
             func_8010B38C_hyper_hydrants();
         } else if (D_8010BF9C_hyper_hydrants < 240) {
@@ -2097,7 +2097,7 @@ void func_8010B658_hyper_hydrants(omObjData *obj) {
 void espImageSet(u16, s16);
 
 void func_8010B8B0_hyper_hydrants(omObjData *obj) {
-    s32 state = func_800E6E8C_minigame();
+    s32 state = MgFlowStateGet();
     s32 i;
     s32 j;
 

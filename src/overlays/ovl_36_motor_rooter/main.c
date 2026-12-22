@@ -377,8 +377,8 @@ void func_80106044_motor_rooter(omObjData *object) {
     s16 i;
 
     Hu3DFogSet(0x3CA, 1000, 0xFF, 0xFF, 0xFF);
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     for (i = 0; i < 2; i++) {
         D_800EC1C0_minigame[i] = omAddObj(10, 2, 0, -1, func_801062BC_motor_rooter);
         m254_minigame->views[i].unk00 = omAddObj(100, 21, 0, -1, func_80106508_motor_rooter);
@@ -573,19 +573,19 @@ void func_80106BAC_motor_rooter(omObjData *object) {
     chr = GwPlayer[object->work[1]].chr;
     m0 = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
     m2 = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
-    func_800E1BA8_minigame(object, m0, m2, object->work[1], k, 0x299);
+    MgPlayerCreate(object, m0, m2, object->work[1], k, 0x299);
     Hu3DModelAttrChange(object->model[1], 4, 4);
     Hu3DModelScaleSet(object->model[1], 0.2f, 0.2f, 0.2f);
     object->model[9] = ModelRead3(tbl[object->work[0]] | 0x570000, 0x299);
     Hu3DModelAttrChange(object->model[9], 4, 0);
     object->model[10] = ModelRead3(9, 0x99);
     Hu3DModelScaleSet(object->model[10], 0.4f, 0.4f, 0.4f);
-    func_800E5A00_minigame(object, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(object, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(object, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x3E7);
-    func_800E5A00_minigame(object, 0x15, HuCharDataIdGet(chr, 0x1F), 1, 0x3E7);
-    func_800E5A00_minigame(object, 0x26, HuCharDataIdGet(chr, 0x27), 1, 0);
-    func_800E5A00_minigame(object, 0x27, HuCharDataIdGet(chr, 0x28), 1, 0x63);
+    MgPlayerMotionRegisterData(object, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(object, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(object, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x3E7);
+    MgPlayerMotionRegisterData(object, 0x15, HuCharDataIdGet(chr, 0x1F), 1, 0x3E7);
+    MgPlayerMotionRegisterData(object, 0x26, HuCharDataIdGet(chr, 0x27), 1, 0);
+    MgPlayerMotionRegisterData(object, 0x27, HuCharDataIdGet(chr, 0x28), 1, 0x63);
     object->trans.x = 0.0f;
     object->trans.y = -56.0f;
     object->trans.z = 100.0f;
@@ -616,7 +616,7 @@ void func_80106BAC_motor_rooter(omObjData *object) {
 
 void func_801070CC_motor_rooter(omObjData *obj) {
     m254_UpdateFuncGroup(obj->work[0] + 4);
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
     if (obj->rot.x >= 360.0f) {
         obj->rot.x -= 360.0f;
     }
@@ -1890,7 +1890,7 @@ void func_8010BCD0_motor_rooter(FuncContext *ctx) {
         data->updateAnimation = TRUE;
     }
     if (data->updateAnimation) {
-        func_800E5690_minigame(object, data->state);
+        MgPlayerMotionSet(object, data->state);
         data->updateAnimation = FALSE;
         if (data->state == 13) {
             CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m254_playerId[object->work[0]]].chr][0] | 0x2F, -1, 0);

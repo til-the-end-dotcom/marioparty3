@@ -133,7 +133,7 @@ void func_801059A0_picking_panic(void) {
     D_8010E5B0_picking_panic.unk04 = 0;
     D_8010E5B0_picking_panic.unk05 = 0;
     D_8010E5B0_picking_panic.unk20 = -1;
-    func_800E5EA0_minigame(&D_8010E5B0_picking_panic);
+    MgFlowInit(&D_8010E5B0_picking_panic);
 }
 
 typedef struct PPPlayerWork {
@@ -241,13 +241,13 @@ void func_80106020_picking_panic(omObjData *obj) {
     CenterM[1].z = 0.0f;
     D_8010EFA8_picking_panic++;
     D_8010EF7C_picking_panic++;
-    func_800E6F40_minigame();
+    MgFlowUpdate();
     switch (D_8010EF80_picking_panic) {
         case 0:
             if (D_8010EFA8_picking_panic == 2) {
                 HuAudFXPlay(0x371);
             }
-            if (func_800E6E8C_minigame() == 1) {
+            if (MgFlowStateGet() == 1) {
                 D_8010EF80_picking_panic = 1;
                 D_8010EFA8_picking_panic = 0;
             }
@@ -256,13 +256,13 @@ void func_80106020_picking_panic(omObjData *obj) {
             if (D_8010EFA8_picking_panic == 0x21 && D_8010EFBE_picking_panic == 0 && D_800D530C_main == 0) {
                 HuAudSeqPlay(0x38);
             }
-            if (func_800E6E8C_minigame() == 2) {
+            if (MgFlowStateGet() == 2) {
                 D_8010EF80_picking_panic = 2;
                 D_8010EFA8_picking_panic = 0;
             }
             break;
         case 2:
-            if (D_8010EF14_picking_panic == 5 && func_800E6E8C_minigame() == 3) {
+            if (D_8010EF14_picking_panic == 5 && MgFlowStateGet() == 3) {
                 if (D_8010EF15_picking_panic[0] == D_8010EF15_picking_panic[1]) {
                     D_8010EF80_picking_panic = 4;
                     D_8010EF14_picking_panic = 4;
@@ -277,8 +277,8 @@ void func_80106020_picking_panic(omObjData *obj) {
             }
         case 3:
             if (D_8010EFA8_picking_panic == 0) {
-                if (func_800E6E8C_minigame() != 3) {
-                    func_800E6F1C_minigame();
+                if (MgFlowStateGet() != 3) {
+                    MgFlowStateNext();
                 }
                 D_8010E5B6_picking_panic.unk00 = 1;
                 D_8010E5B6_picking_panic.unk12 = D_8010EEE0_picking_panic[D_8010EF14_picking_panic * 2]->unk00;
@@ -287,9 +287,9 @@ void func_80106020_picking_panic(omObjData *obj) {
                 GwPlayer[D_8010EEE0_picking_panic[D_8010EF14_picking_panic * 2 + 1]->unk00].bonusCoin = 10;
             }
             if (D_8010EFA8_picking_panic == 2) {
-                func_800E6F34_minigame(0x1E);
+                MgFlowFinishDelaySet(0x1E);
             }
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 D_8010EF80_picking_panic = 5;
                 D_8010EFA8_picking_panic = 0;
             }
@@ -300,7 +300,7 @@ void func_80106020_picking_panic(omObjData *obj) {
                 D_8010E5B6_picking_panic.unk1C = 0x4B;
                 D_8010E5B6_picking_panic.unk1E = 0x90;
             }
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 D_8010EF80_picking_panic = 6;
                 D_8010EFA8_picking_panic = 0;
             }
@@ -316,7 +316,7 @@ void func_80106020_picking_panic(omObjData *obj) {
                 }
             }
         case 6:
-            if (func_800E6E8C_minigame() == 5) {
+            if (MgFlowStateGet() == 5) {
                 D_8010EF80_picking_panic = 7;
                 D_8010EFA8_picking_panic = 0;
             }

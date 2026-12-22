@@ -252,7 +252,7 @@ void func_8011AC10_mstory2(omObjData *);
 void func_8011AC08_mstory2(void);
 extern s16 D_8011B948_mstory2;
 extern s16 D_8011C640_mstory2;
-void func_800E989C_minigame(void);
+void MgStoryNextGoto(void);
 void SLSaveCommon(s32);
 void func_801059A0_mstory2(void);
 void func_801059BC_mstory2(void);

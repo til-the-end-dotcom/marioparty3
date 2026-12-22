@@ -24,7 +24,7 @@ typedef struct {
 } RGBA;
 extern u8 D_800D2008_main;
 
-void func_800E4BA4_minigame(u8);
+void MgModelMotionRewind(u8);
 
 f32 func_8010C2DC_log_jam(f32, f32, f32);
 
@@ -187,7 +187,7 @@ extern s16 D_8010E5BC_log_jam;
 extern omObjData *D_8010E590_log_jam;
 extern LogJamMgInfo D_8010E640_log_jam;
 void func_80105B9C_log_jam(omObjData *obj);
-void func_800E5EA0_minigame(LogJamMgInfo *);
+void MgFlowInit(LogJamMgInfo *);
 s16 omCameraViewAdd(void);
 
 void func_801059A0_log_jam(void) {
@@ -219,7 +219,7 @@ void func_801059A0_log_jam(void) {
     D_8010E590_log_jam = omAddObj(0x20, 0, 0, -1, func_80105B9C_log_jam);
     memset(&D_8010E640_log_jam, 0, sizeof(D_8010E640_log_jam));
     D_8010E640_log_jam.unk01 = 4;
-    func_800E5EA0_minigame(&D_8010E640_log_jam);
+    MgFlowInit(&D_8010E640_log_jam);
 }
 
 void func_80105C10_log_jam(omObjData *);
@@ -264,7 +264,7 @@ typedef struct LogJamTeam {
 } LogJamTeam;
 
 extern omObjData *D_8010E5B0_log_jam[];
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 s16 func_80108CE0_log_jam(s16 value);
 void func_801091DC_log_jam(void);
 void func_80106FAC_log_jam(void);
@@ -298,7 +298,7 @@ void func_80105C10_log_jam(omObjData *obj) {
             }
             if (GMesStatGet() == 0) {
                 GMesCreate(0x1A, (D_8010E5A0_log_jam + 29) / 30, 0x9C, 0x20);
-                func_800E6F0C_minigame(2);
+                MgFlowStateSet(2);
                 D_8010E5A4_log_jam++;
             }
             break;
@@ -307,7 +307,7 @@ void func_80105C10_log_jam(omObjData *obj) {
             if (D_8010E5A0_log_jam <= 0) {
                 GMesTimerEnd();
                 GMesCreate(0x10);
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
                 HuAudSeqFadeOut(0x78);
                 D_8010E5A0_log_jam = 0;
                 D_8010E59C_log_jam = 0;
@@ -316,7 +316,7 @@ void func_80105C10_log_jam(omObjData *obj) {
             break;
         case 3:
             if (func_80108CE0_log_jam(0xE) && GMesStatGet() == 0) {
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
                 func_801091DC_log_jam();
                 func_80106FAC_log_jam();
                 func_80109AD8_log_jam();
@@ -411,8 +411,8 @@ extern s16 D_8010DFCC_log_jam[];
 extern Vec D_8010DE90_log_jam[];
 extern f32 D_8010DF20_log_jam[];
 extern omObjData *D_800EC598_minigame[];
-void func_800E19F0_minigame(s32);
-void func_800E18D8_minigame(void);
+void MgShadowTypeSet(s32);
+void MgPhysicsInit(void);
 void func_801065E8_log_jam(omObjData *obj);
 void func_80106968_log_jam(omObjData *obj);
 void func_8010C55C_log_jam(omObjData *arg0, u32 color);
@@ -492,8 +492,8 @@ void func_80106190_log_jam(void) {
             }
         }
     }
-    func_800E19F0_minigame(1);
-    func_800E18D8_minigame();
+    MgShadowTypeSet(1);
+    MgPhysicsInit();
     for (i = 0; i < 2; i++, work++) {
         work->side = i;
         work->score = 0;
@@ -538,7 +538,7 @@ const Vec D_8010E1F0_log_jam = { 0.7f, 0.7f, 0.7f };
 
 extern Vec D_8010DF30_log_jam[];
 extern const Vec D_8010E1F0_log_jam;
-u8 func_800E6E8C_minigame(void);
+u8 MgFlowStateGet(void);
 extern LogJamColor D_8010DF4C_log_jam;
 void func_80107080_log_jam(omObjData *, LogJamPlayerWork *);
 void func_80107C84_log_jam(omObjData *, LogJamPlayerWork *);
@@ -563,7 +563,7 @@ void func_801065E8_log_jam(omObjData *obj) {
         work->score = 29;
     }
     func_8010A6FC_log_jam(work->side, work->score);
-    if (func_800E6E8C_minigame() == 3 && work->entry != -1) {
+    if (MgFlowStateGet() == 3 && work->entry != -1) {
         entry = func_8010910C_log_jam(work->entry);
         pos.x = entry->pos.x;
         pos.z = entry->pos.z;
@@ -646,8 +646,8 @@ extern s32 D_800A178C_main[][6];
 extern s32 D_8010DFD4_log_jam[];
 extern s32 D_8010DFF4_log_jam[];
 extern const char D_8010E218_log_jam[];
-void func_800E1BA8_minigame(omObjData *, u32, s32, u16, s32, s32);
-void func_800E5A00_minigame(omObjData *, u16, s32, s32, u16);
+void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
+void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
 void Hu3DModelHookSet(s16, s16, char *);
 s16 func_80109A7C_log_jam(s16 row, s16 col);
 void func_8010C714_log_jam(omObjData *obj, s16 index, s16 frame);
@@ -671,7 +671,7 @@ void func_80106968_log_jam(omObjData *obj) {
     work->level = GwPlayer[player].cpu_difficulty;
     model = D_800A178C_main[chr][0];
     motion = D_800A178C_main[chr][2];
-    func_800E1BA8_minigame(obj, model, motion, player, 0x6A9, 0x299);
+    MgPlayerCreate(obj, model, motion, player, 0x6A9, 0x299);
     data = obj->data;
     data->flags &= ~1;
     data->unkEC = 0;
@@ -695,30 +695,30 @@ void func_80106968_log_jam(omObjData *obj) {
     }
     obj->model[6] = ModelRead3(8, 0x68D);
     Hu3DModelScaleSet(obj->model[6], 0.5f, 0.5f, 0.5f);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 6), 1, 0x1B);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 6), 1, 0x1B);
     if (work->side == 1) {
-        func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 0x74), 0, 0x14);
-        func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x75), 0, 0xA);
-        func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 0x81), 0, 8);
-        func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 0x76), 1, 0);
+        MgPlayerMotionRegisterData(obj, 3, HuCharDataIdGet(chr, 0x74), 0, 0x14);
+        MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 0x75), 0, 0xA);
+        MgPlayerMotionRegisterData(obj, 5, HuCharDataIdGet(chr, 0x81), 0, 8);
+        MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 0x76), 1, 0);
     } else {
-        func_800E5A00_minigame(obj, 7, HuCharDataIdGet(chr, 0x77), 0, 0x1E);
-        func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, 0x78), 0, 0x28);
+        MgPlayerMotionRegisterData(obj, 7, HuCharDataIdGet(chr, 0x77), 0, 0x1E);
+        MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, 0x78), 0, 0x28);
     }
     if (chr == 5) {
-        func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, 0x31), 1, 0x78);
+        MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, 0x31), 1, 0x78);
         work->anims = D_8010DFD4_log_jam[chr] | 0x31;
     } else if (chr == 1 || chr == 6) {
-        func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, D_8010DFF4_log_jam[0]), 1, 0x78);
+        MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, D_8010DFF4_log_jam[0]), 1, 0x78);
         work->anims = D_8010DFD4_log_jam[chr] | D_8010DFF4_log_jam[0];
     } else {
         k = rand8() & 1;
-        func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, D_8010DFF4_log_jam[k]), 1, 0x78);
+        MgPlayerMotionRegisterData(obj, 9, HuCharDataIdGet(chr, D_8010DFF4_log_jam[k]), 1, 0x78);
         work->anims = D_8010DFD4_log_jam[chr] | D_8010DFF4_log_jam[k];
     }
-    func_800E5A00_minigame(obj, 0xA, HuCharDataIdGet(chr, D_8010DFF4_log_jam[2]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xA, HuCharDataIdGet(chr, D_8010DFF4_log_jam[2]), 1, 0x78);
     work->unk06 = -1;
     work->unk0C = 0;
     work->unk0A = 0;
@@ -808,7 +808,7 @@ f32 func_8010C49C_log_jam(f32 arg0, f32 arg1, f32 arg2);
 void func_8010C6A4_log_jam(omObjData *obj, s16 motion, s16 value);
 void func_8010C7D0_log_jam(omObjData *obj);
 void func_8010CAC0_log_jam(omObjData *obj, s32 arg1, s32 arg2);
-void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, s32);
+void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, s32);
 
 extern Vec D_8010DEC0_log_jam[];
 extern f32 D_8010E010_log_jam[];
@@ -829,7 +829,7 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
     if (work->isCpu != 0) {
         func_80108840_log_jam(obj, (LogJamCpuCtx *)pw);
     }
-    if (func_800E6E8C_minigame() == 3 && work->state < 13) {
+    if (MgFlowStateGet() == 3 && work->state < 13) {
         work->state = 13;
         work->timer = 0;
     }
@@ -838,7 +838,7 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
     }
     switch (work->state) {
         case 0:
-            if (work->timer >= 3.0f && func_800E6E8C_minigame() == 2) {
+            if (work->timer >= 3.0f && MgFlowStateGet() == 2) {
                 func_8010C5DC_log_jam(obj, 7, 5);
                 HuAudFXPlayPlayerChecked(0x38A, work->player);
                 work->state = 1;
@@ -993,7 +993,7 @@ void func_80107080_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
             obj->rot.y = func_8010C2DC_log_jam(0.0f, obj->rot.y, 10.0f);
             obj->trans.x = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].x, obj->trans.x, 10.0f);
             obj->trans.z = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].z, obj->trans.z, 10.0f);
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 func_8010C5DC_log_jam(obj, 1, 5);
                 work->velY = 32.0f;
                 work->duration = func_80108D1C_log_jam(32.0f, 1.6333001f);
@@ -1060,13 +1060,13 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
     if (work->isCpu != 0) {
         func_80108A80_log_jam(obj, (LogJamCpuCtx *)pw);
     }
-    if (func_800E6E8C_minigame() == 3 && work->state < 13) {
+    if (MgFlowStateGet() == 3 && work->state < 13) {
         work->state = 13;
         work->timer = 0;
     }
     switch (work->state) {
         case 5:
-            if (func_800E6E8C_minigame() == 2) {
+            if (MgFlowStateGet() == 2) {
                 func_8010C5DC_log_jam(obj, 3, 7);
                 work->state = 6;
                 work->unk0A = 0;
@@ -1122,7 +1122,7 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                     work->unk0A = 0;
                     work->timer = 0;
                     func_8010C5DC_log_jam(obj, 6, 5);
-                    func_800E4C88_minigame(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
+                    MgPlayerEffectPlay(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
                 } else {
                     HuAudFXPlayPlayerChecked(0x38B, work->player);
                     omVibrate(work->player, 10, 0, 10);
@@ -1147,7 +1147,7 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                         work->button = -1;
                         work->entry = -1;
                     }
-                    if (func_800E6E8C_minigame() == 2) {
+                    if (MgFlowStateGet() == 2) {
                         pw->score++;
                     }
                 }
@@ -1167,9 +1167,9 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
                     pw->unk18 = -1;
                     pw->entry = -1;
                     pw->frame = 0;
-                    func_800E4C88_minigame(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y + 50.0, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
+                    MgPlayerEffectPlay(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y + 50.0, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
                 } else {
-                    func_800E4C88_minigame(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
+                    MgPlayerEffectPlay(obj, 6, D_8010DF30_log_jam[pw->side].x, D_8010DF30_log_jam[pw->side].y, D_8010DF30_log_jam[pw->side].z, 0.0f, 0);
                 }
                 omVibrate(work->player, 2, 2, 20);
                 func_8010C7D0_log_jam(obj);
@@ -1226,7 +1226,7 @@ void func_80107C84_log_jam(omObjData *obj, LogJamPlayerWork *pw) {
             obj->rot.y = func_8010C2DC_log_jam(0.0f, obj->rot.y, 10.0f);
             obj->trans.x = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].x, obj->trans.x, 10.0f);
             obj->trans.z = func_8010C514_log_jam(D_8010DE90_log_jam[work->side].z, obj->trans.z, 10.0f);
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 func_8010C5DC_log_jam(obj, 1, 5);
                 work->velY = 25.0f;
                 work->duration = func_80108D1C_log_jam(25.0f, 1.6333001f);
@@ -2709,7 +2709,7 @@ void func_8010C7F8_log_jam(omObjData *obj) {
 
 void func_8010C8B0_log_jam(omObjData *obj) {
     if (obj->model[6] != -1) {
-        func_800E4BA4_minigame(obj->model[6]);
+        MgModelMotionRewind(obj->model[6]);
     }
 }
 

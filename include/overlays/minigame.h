@@ -96,17 +96,17 @@ typedef struct {
     /* 0x24 */ s16 unk24;
 } D_80111B50_vine_with_me_Struct; // Size unknown (>= 0x26 and <= 0x28)
 
-void func_800E18D8_minigame(void);
-void func_800E19F0_minigame(s8);
-void func_800E1BA8_minigame(omObjData *, u32, s32, u16, s32, s32);
-void func_800E4E30_minigame(omObjData *);
-s32 func_800E5690_minigame(omObjData *, u16);
-void func_800E5A00_minigame(omObjData *, u16, s32, s32, u16);
-void func_800E5EA0_minigame(D_80111B50_vine_with_me_Struct *);
-u8 func_800E6E8C_minigame(void);
-void func_800E6F1C_minigame(void);
-void func_800E6F34_minigame(s32);
-u8 func_800E6F40_minigame(void);
+void MgPhysicsInit(void);
+void MgShadowTypeSet(s8);
+void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
+void MgPlayerMotionUpdate(omObjData *);
+s32 MgPlayerMotionSet(omObjData *, u16);
+void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
+void MgFlowInit(D_80111B50_vine_with_me_Struct *);
+u8 MgFlowStateGet(void);
+void MgFlowStateNext(void);
+void MgFlowFinishDelaySet(s32);
+u8 MgFlowUpdate(void);
 
 extern s16 D_800EBE28_minigame;
 extern s16 D_800EC1B8_minigame;

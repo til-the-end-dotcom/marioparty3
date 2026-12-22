@@ -117,7 +117,7 @@ typedef struct DorriePlayerWork {
 extern u8 D_8010A1F8_dorrie_dip;
 extern s32 D_8010A240_dorrie_dip;
 void func_80109F00_dorrie_dip(void);
-void func_800DDD94_minigame(omObjData *);
+void MgPlayerMain(omObjData *);
 
 extern f32 D_800EB774_minigame;
 extern u16 D_800EBE28_minigame;
@@ -125,8 +125,8 @@ extern u8 D_800EBEB0_minigame[];
 extern s16 D_800EC280_minigame;
 extern u8 D_8010A040_dorrie_dip[];
 void Hu3DGridHitListInit(void *, s32);
-void func_800E18D8_minigame(void);
-void func_800E5EA0_minigame(void *);
+void MgPhysicsInit(void);
+void MgFlowInit(void *);
 void func_80105B44_dorrie_dip(f32, f32, f32, f32, f32, f32, f32);
 void func_80105C7C_dorrie_dip(omObjData *);
 void func_8010601C_dorrie_dip(void);
@@ -144,13 +144,13 @@ void func_80109B28_dorrie_dip(void);
 extern s32 D_8010A208_dorrie_dip[];
 extern omObjData *D_8010A224_dorrie_dip;
 void CharVoicePlay(s32);
-s32 func_800E5798_minigame(omObjData *, u16);
+s32 MgPlayerMotionForce(omObjData *, u16);
 void func_80106210_dorrie_dip(omObjData *);
 void func_80108EA0_dorrie_dip(s32);
 
 extern s16 D_8010A1FA_dorrie_dip;
 void *HuMemAllocTag(s32 size, s16 tag);
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 
 void HuParticleEmitterPosSet(s16, f32, f32, f32);
 
@@ -175,10 +175,10 @@ void func_801059A0_dorrie_dip(void) {
     func_80105B44_dorrie_dip(500.0f, 345.0f, 0.0f, 0.0f, 0.0f, 190.0f, 0.0f);
     omOutView(obj);
     Hu3DBGColorSet(0, 0, 0);
-    func_800E5EA0_minigame(D_8010A040_dorrie_dip);
+    MgFlowInit(D_8010A040_dorrie_dip);
     D_800EBE28_minigame = 0;
     D_800EC280_minigame = 0;
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_800EB774_minigame = 1.0f;
     WipeCreateIn(0xFF, 16);
     func_80108800_dorrie_dip();
@@ -217,8 +217,8 @@ extern s32 D_8010A068_dorrie_dip;
 extern s32 D_8010A06C_dorrie_dip;
 extern s32 D_8010A208_dorrie_dip[6];
 void HuAudFXStopAll(void);
-u8 func_800E6F40_minigame(omObjData *);
-u16 func_800E6E9C_minigame(void);
+u8 MgFlowUpdate(omObjData *);
+u16 MgFlowTimeGet(void);
 void func_80105FD0_dorrie_dip(void);
 void func_80106D50_dorrie_dip(void);
 void func_801074CC_dorrie_dip(void);
@@ -239,25 +239,25 @@ void func_80105C7C_dorrie_dip(omObjData *obj) {
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
-    switch (func_800E6F40_minigame(obj)) {
+    switch (MgFlowUpdate(obj)) {
         case 0:
-            if (func_800E6E9C_minigame() == 30) {
+            if (MgFlowTimeGet() == 30) {
                 func_801074CC_dorrie_dip();
             }
-            if (func_800E6E9C_minigame() == 60) {
+            if (MgFlowTimeGet() == 60) {
                 func_80108148_dorrie_dip();
             }
-            if (func_800E6E9C_minigame() == 120) {
+            if (MgFlowTimeGet() == 120) {
                 func_80106D50_dorrie_dip();
             }
-            if (D_8010A068_dorrie_dip == func_800E6E9C_minigame()) {
+            if (D_8010A068_dorrie_dip == MgFlowTimeGet()) {
                 if (D_8010A068_dorrie_dip == 1) {
                     HuAudSeqPlay(0x44);
                 }
                 HuAudFXPlay(0x4E7);
                 D_8010A068_dorrie_dip += 30 + (rand8() >> 3);
             }
-            if (D_8010A06C_dorrie_dip == func_800E6E9C_minigame()) {
+            if (D_8010A06C_dorrie_dip == MgFlowTimeGet()) {
                 HuAudFXPlay(0x4E8);
                 D_8010A06C_dorrie_dip += 30 + (rand8() >> 3);
             }
@@ -265,13 +265,13 @@ void func_80105C7C_dorrie_dip(omObjData *obj) {
         case 1:
             break;
         case 2:
-            if (func_800E6E9C_minigame() == 0) {
+            if (MgFlowTimeGet() == 0) {
                 func_80108700_dorrie_dip();
                 func_80108678_dorrie_dip();
             }
             break;
         case 3:
-            if (func_800E6E9C_minigame() == 1) {
+            if (MgFlowTimeGet() == 1) {
                 if (D_8010A1F8_dorrie_dip == 2) {
                     func_80108458_dorrie_dip();
                 } else {
@@ -288,13 +288,13 @@ void func_80105C7C_dorrie_dip(omObjData *obj) {
                     D_8010A046_dorrie_dip = 7;
                 }
             }
-            if (func_800E6E9C_minigame() == 15 && D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 17) {
+            if (MgFlowTimeGet() == 15 && D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 17) {
                 func_80108EA0_dorrie_dip(D_8010A220_dorrie_dip);
                 func_801092E0_dorrie_dip();
             }
             break;
         case 4:
-            if (func_800E6E9C_minigame() == 1) {
+            if (MgFlowTimeGet() == 1) {
                 func_801090C4_dorrie_dip();
             }
             break;
@@ -525,7 +525,7 @@ void func_80106BEC_dorrie_dip(void) {
     Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[0]].unk02, 0, 10, 0);
     Hu3DMotionAttrChange(D_8010A238_dorrie_dip->model[0], 2, 2);
     work->flags &= ~2;
-    func_800E6F0C_minigame(3);
+    MgFlowStateSet(3);
     omDelPrcObj(NULL);
 }
 
@@ -566,7 +566,7 @@ extern const DorrieMotTbl D_8010A154_dorrie_dip;
 extern const DorrieMotTbl D_8010A174_dorrie_dip;
 extern omObjData *D_800EC598_minigame[];
 void func_80107360_dorrie_dip(omObjData *);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 void func_80106E14_dorrie_dip(omObjData *obj, s32 player) {
     DorrieMotTbl t0 = D_8010A094_dorrie_dip;
@@ -586,7 +586,7 @@ void func_80106E14_dorrie_dip(omObjData *obj, s32 player) {
     chr = GwPlayer[player].chr;
     m0 = D_800A178C_main[chr][0];
     m3 = D_800A178C_main[chr][3];
-    func_800E1BA8_minigame(obj, m0, m3, (u16)player, 0x20A99, 0x20A99);
+    MgPlayerCreate(obj, m0, m3, (u16)player, 0x20A99, 0x20A99);
     data = obj->data;
     obj->model[3] = ModelRead3(3, 0x6DD);
     obj->model[4] = ModelRead3(4, 0x6DD);
@@ -594,22 +594,22 @@ void func_80106E14_dorrie_dip(omObjData *obj, s32 player) {
     obj->model[5] = ModelRead3(6, 0x6DD);
     obj->model[7] = ModelRead3(8, 0x6DD);
     obj->model[8] = ModelRead3(7, 0x6DD);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, t0.v[chr]), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, t1.v[chr]), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, t2.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, t3.v[chr]), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, t4.v[chr]), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, t5.v[chr]), 2, 0);
-    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, t6.v[chr]), 1, 0x1D);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, t7.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, t0.v[chr]), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, t1.v[chr]), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, t2.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, t3.v[chr]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, t4.v[chr]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, t5.v[chr]), 2, 0);
+    MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, t6.v[chr]), 1, 0x1D);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, t7.v[chr]), 0, 0);
     omSetTra(obj, 50.0f, 133.0f, 0.0f);
     data->unk3C = 270.0f;
-    func_800E149C_minigame(obj, 0, 2);
-    func_800E149C_minigame(obj, 1, 2);
-    func_800E149C_minigame(obj, 2, 2);
-    func_800E149C_minigame(obj, 3, 2);
-    func_800E149C_minigame(obj, 4, 2);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerHitFlagSet(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 1, 2);
+    MgPlayerHitFlagSet(obj, 2, 2);
+    MgPlayerHitFlagSet(obj, 3, 2);
+    MgPlayerHitFlagSet(obj, 4, 2);
+    MgPlayerMotionSet(obj, 0);
     D_8010A240_dorrie_dip = 0;
     obj->func = func_80107360_dorrie_dip;
 }
@@ -625,10 +625,10 @@ void func_80107360_dorrie_dip(omObjData *obj) {
         D_800CDA7C_main[work->pad] = 0;
         D_800D5558_main[work->pad] = 0;
     }
-    if ((func_800E6E8C_minigame() & 0xFF) == 2 && (GwPlayer[work->player].stat & 1)) {
+    if ((MgFlowStateGet() & 0xFF) == 2 && (GwPlayer[work->player].stat & 1)) {
         func_80109F00_dorrie_dip();
     }
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     if (work->unk5C == 0x200) {
         D_8010A1F8_dorrie_dip = 3;
         if (work->unk5C == 0x200 && work->unk50 == 0x80 && !(D_8010A240_dorrie_dip & 1)) {
@@ -1013,13 +1013,13 @@ void func_8010872C_dorrie_dip(void) {
         }
         GMesTimerValueSet(sec);
         HuPrcVSleep();
-        if ((func_800E6E8C_minigame() & 0xFF) == 3) {
+        if ((MgFlowStateGet() & 0xFF) == 3) {
             break;
         }
     } while (sec > 0);
     if (D_8010A1F8_dorrie_dip == 0) {
         D_8010A1F8_dorrie_dip = 2;
-        func_800E6F0C_minigame(3);
+        MgFlowStateSet(3);
     }
     GMesTimerEnd();
     omDelPrcObj(NULL);
@@ -1038,8 +1038,8 @@ typedef struct DorrieDipDorrieWork {
 extern f32 D_8010A1F0_dorrie_dip;
 extern omObjData *D_800EC1C0_minigame[];
 void func_8010898C_dorrie_dip(omObjData *obj);
-void func_800E1490_minigame(u16);
-void func_800E1370_minigame(omObjData *, s32, f32);
+void MgStageObjSet(u16);
+void MgObjFlagSet(omObjData *, s32, f32);
 
 void func_80108800_dorrie_dip(void) {
     omObjData *obj = omAddObj(0xFF, 4, 0, -1, func_8010898C_dorrie_dip);
@@ -1056,13 +1056,13 @@ void func_80108800_dorrie_dip(void) {
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    func_800E1490_minigame(D_800EBE28_minigame);
+    MgStageObjSet(D_800EBE28_minigame);
     D_800EC1C0_minigame[D_800EBE28_minigame++] = obj;
     memset(obj->data, 0, sizeof(DorrieDipDorrieWork));
     work->unk03 = 1;
     work->unk08 = 0.5f;
     work->unk04 = 0;
-    func_800E1370_minigame(obj, 2, 133.0f);
+    MgObjFlagSet(obj, 2, 133.0f);
     Hu3DMotionAttrChange(obj->model[1], 8, 8);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     omSetTra(obj, 0.0f, 13.0f, 0.0f);
@@ -1205,13 +1205,13 @@ void func_801090F0_dorrie_dip(void) {
     DorriePlayerWork *work = D_800EC598_minigame[0]->data;
     s32 i;
 
-    func_800E5798_minigame(D_800EC598_minigame[0], 0x26);
+    MgPlayerMotionForce(D_800EC598_minigame[0], 0x26);
     for (i = 0; i < 10; i++) {
         work->rotY = i * 90.0f / 10.0f + 270.0f;
         HuPrcVSleep();
     }
     if (D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 0x11) {
-        func_800E5798_minigame(D_800EC598_minigame[0], 0xD);
+        MgPlayerMotionForce(D_800EC598_minigame[0], 0xD);
         Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[4]].unk02, 0, 10, 0);
         CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x35);
         for (i = 0; i < 60; i++) {
@@ -1219,7 +1219,7 @@ void func_801090F0_dorrie_dip(void) {
         }
         HuAudFXPlay(0x4E4);
     } else {
-        func_800E5798_minigame(D_800EC598_minigame[0], 0xE);
+        MgPlayerMotionForce(D_800EC598_minigame[0], 0xE);
         if (D_8010A220_dorrie_dip == -1) {
             Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[3]].unk02, 0, 10, 0);
         }

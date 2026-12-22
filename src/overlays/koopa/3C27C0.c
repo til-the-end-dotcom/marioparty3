@@ -186,7 +186,7 @@ void func_80105A8C_koopa(void) {
 }
 
 extern u8 D_8010954A_koopa[];
-void *func_800E210C_minigame(s32, s32, s32);
+void *MgPlayerMotionLoad(s32, s32, s32);
 
 void func_80105AD8_koopa(omObjData *obj) {
     s16 *p;
@@ -214,7 +214,7 @@ void func_80105AD8_koopa(omObjData *obj) {
             }
             if (obj->trans.y >= 288.0f) {
                 func_80105A8C_koopa();
-                D_80109350_koopa = func_800E210C_minigame(0x17, 0xC8, 1);
+                D_80109350_koopa = MgPlayerMotionLoad(0x17, 0xC8, 1);
                 obj->work[0] = 1;
                 obj->scale.x = 0.5f;
                 obj->scale.z = -1.0f;

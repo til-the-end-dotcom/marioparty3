@@ -226,7 +226,7 @@ extern s32 D_8010FB80_bowser_toss;
 extern s32 D_8010FB84_bowser_toss;
 extern u8 D_8010FBB8_bowser_toss[];
 extern u16 D_800EC280_minigame;
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 u16 GWMgRecordGet(s32);
 void omCameraViewAddMulti(s32);
 void func_80105C80_bowser_toss(omObjData *obj);
@@ -245,7 +245,7 @@ extern s16 D_8010FB9C_bowser_toss[2];
 double fmod(double, double);
 
 extern omObjData *D_800EC598_minigame[];
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 s16 func_80109F20_bowser_toss(void);
 s16 func_8010840C_bowser_toss(void);
 s16 func_80108444_bowser_toss(void);
@@ -312,7 +312,7 @@ void func_801059A0_bowser_toss(void) {
     D_8010FB50_bowser_toss = omAddObj(0x40, 0, 0, -1, func_80105C80_bowser_toss);
     memset(D_8010FBB8_bowser_toss, 0, 0x28);
     D_8010FBB8_bowser_toss[1] = 4;
-    func_800E5EA0_minigame(D_8010FBB8_bowser_toss);
+    MgFlowInit(D_8010FBB8_bowser_toss);
     D_8010FB98_bowser_toss = HuMemAllocTag(0x20, 0x7918);
     memset(D_8010FB98_bowser_toss, 0, 0x20);
     GMesPreload(D_8010F530_bowser_toss, 1);
@@ -358,7 +358,7 @@ void func_80105CEC_bowser_toss(omObjData *obj) {
         case 2:
             if (GMesStatGet() == 0) {
                 GMesCreate(0x1A, (D_8010FB60_bowser_toss + 29) / 30, 156, 32);
-                func_800E6F0C_minigame(2);
+                MgFlowStateSet(2);
                 D_8010FB64_bowser_toss++;
             }
             break;
@@ -378,7 +378,7 @@ void func_80105CEC_bowser_toss(omObjData *obj) {
         case 4:
             if (func_80109F20_bowser_toss() && func_8010840C_bowser_toss()) {
                 GMesCreate(0x11);
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
                 HuAudSeqFadeOut(120);
                 func_8010847C_bowser_toss(D_800EC598_minigame[0], 0, 10);
                 func_8010847C_bowser_toss(D_800EC598_minigame[1], 0, 10);
@@ -448,7 +448,7 @@ void func_80105CEC_bowser_toss(omObjData *obj) {
                     GMesCreate(0x20);
                     HuAudSeqPlay(0x6C);
                     D_8010FB68_bowser_toss = 144;
-                    func_800E6F0C_minigame(4);
+                    MgFlowStateSet(4);
                     D_8010FB64_bowser_toss = 11;
                 } else {
                     omObjData *winner;
@@ -487,7 +487,7 @@ void func_80105CEC_bowser_toss(omObjData *obj) {
                         y -= 50.0 * 0.3f;
                     }
                     func_8010D250_bowser_toss(D_8010FB78_bowser_toss, x, y, 65535.0f, 65535.0f, 65535.0f, 65535.0f, zoom, 30);
-                    func_800E6F0C_minigame(4);
+                    MgFlowStateSet(4);
                 }
                 D_8010FB5C_bowser_toss = 0;
             }
@@ -560,8 +560,8 @@ extern s32 D_8010F1B0_bowser_toss[4];
 extern Vec D_8010F198_bowser_toss[];
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
-void func_800E18D8_minigame(void);
-void func_800E19F0_minigame(s8);
+void MgPhysicsInit(void);
+void MgShadowTypeSet(s8);
 void func_801067B0_bowser_toss(omObjData *);
 void func_8010D960_bowser_toss(omObjData *arg0, u32 color);
 
@@ -593,8 +593,8 @@ void func_80106568_bowser_toss(void) {
         }
         chosen[i] = D_8010FB74_bowser_toss[i].player;
     }
-    func_800E19F0_minigame(1);
-    func_800E18D8_minigame();
+    MgShadowTypeSet(1);
+    MgPhysicsInit();
     for (i = 0; i < 2; i++, entry++) {
         entry->index = i;
         D_800EC598_minigame[D_800EC280_minigame] = omAddObj(i + 16, 11, 60, -1, func_801067B0_bowser_toss);
@@ -621,9 +621,9 @@ extern f32 D_8010F1E0_bowser_toss[];
 extern f32 D_8010F200_bowser_toss[];
 extern s32 D_8010F220_bowser_toss[];
 extern s32 D_8010F228_bowser_toss[];
-void func_800E1BA8_minigame(omObjData *, s32, s32, u16, s32, s32);
-void func_800E5A00_minigame(omObjData *, s32, s32, s32, s32);
-s32 func_800E5690_minigame(omObjData *, s32);
+void MgPlayerCreate(omObjData *, s32, s32, u16, s32, s32);
+void MgPlayerMotionRegisterData(omObjData *, s32, s32, s32, s32);
+s32 MgPlayerMotionSet(omObjData *, s32);
 void Hu3DMotionOverlaySet(s16, s16, s32);
 void func_8010858C_bowser_toss(s16 index);
 s32 func_80108800_bowser_toss(s16 arg0);
@@ -648,7 +648,7 @@ void func_801067B0_bowser_toss(omObjData *obj) {
     model = D_800A178C_main[chr][0];
     motion = D_800A178C_main[chr][1];
     kind = D_800A178C_main[chr][2];
-    func_800E1BA8_minigame(obj, model, motion, player, 0x289, 0x299);
+    MgPlayerCreate(obj, model, motion, player, 0x289, 0x299);
     data = obj->data;
     data->unk50 &= ~1;
     data->unkEC = 0;
@@ -658,16 +658,16 @@ void func_801067B0_bowser_toss(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[0], 1 << thrower->id);
     Hu3DModelCameraSet(obj->model[1], 1 << thrower->id);
     Hu3DModelCameraSet(obj->model[10], 1 << thrower->id);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 4), 1, 19);
-    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x6D), 1, 0);
-    func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 0x64), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 0x65), 1, 30);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 3, HuCharDataIdGet(chr, 4), 1, 19);
+    MgPlayerMotionRegisterData(obj, 4, HuCharDataIdGet(chr, 0x6D), 1, 0);
+    MgPlayerMotionRegisterData(obj, 5, HuCharDataIdGet(chr, 0x64), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 0x65), 1, 30);
     voice = rand8() & 1;
-    func_800E5A00_minigame(obj, 7, HuCharDataIdGet(chr, D_8010F220_bowser_toss[voice]), 1, 120);
+    MgPlayerMotionRegisterData(obj, 7, HuCharDataIdGet(chr, D_8010F220_bowser_toss[voice]), 1, 120);
     thrower->unk14 = D_8010F1C0_bowser_toss[chr] | D_8010F220_bowser_toss[voice];
-    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, D_8010F228_bowser_toss[rand8() & 1]), 1, 120);
-    func_800E5690_minigame(obj, 5);
+    MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, D_8010F228_bowser_toss[rand8() & 1]), 1, 120);
+    MgPlayerMotionSet(obj, 5);
     HmfModelData[obj->model[0]].unk02 = obj->motion[5];
     Hu3DMotionOverlaySet(obj->model[0], obj->motion[6], 1);
     HmfModelData[obj->model[0]].unk5C = 0.0f;
@@ -699,9 +699,9 @@ extern s32 D_8010F154_bowser_toss[];
 extern s32 D_8010F174_bowser_toss[];
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
-s32 func_800E2250_minigame(omObjData *, s16, s16);
-u8 func_800E6E8C_minigame(void);
-void func_800E4E30_minigame(omObjData *);
+s32 MgStickSmooth(omObjData *, s16, s16);
+u8 MgFlowStateGet(void);
+void MgPlayerMotionUpdate(omObjData *);
 void func_80107E84_bowser_toss(omObjData *obj);
 s32 func_8010A2D4_bowser_toss(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer);
 
@@ -720,7 +720,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
     f32 pitch;
     s32 stick;
 
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 0:
             if (thrower->state == 0) {
                 if ((f32)thrower->flags >= 30.0f) {
@@ -738,7 +738,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
             switch (thrower->state) {
                 case 1:
                     if (D_800D5558_main[thrower->pad] & 0x8000) {
-                        if (func_800E5690_minigame(obj, 4)) {
+                        if (MgPlayerMotionSet(obj, 4)) {
                             thrower->unk30 = 10;
                             thrower->unk32 = 1;
                             thrower->unk44 += 0.5f;
@@ -779,7 +779,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     if (y >= 8.0f) {
                         y -= 8.0f;
                     }
-                    stick = func_800E2250_minigame(obj, x, y);
+                    stick = MgStickSmooth(obj, x, y);
                     x = stick >> 16;
                     y = stick & 0xFFFF;
                     r = sqrtf(x * x + y * y) / 52.0f;
@@ -925,7 +925,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                             }
                             thrower->unk10 = -1;
                             HuAudFXPlayPlayerChecked(thrower->chr + 0xB0, thrower->id);
-                            func_800E5690_minigame(obj, 0);
+                            MgPlayerMotionSet(obj, 0);
                             HmfModelData[obj->model[0]].unk06 = 0xFF;
                             thrower->unk3C = 0;
                             thrower->state = 4;
@@ -969,7 +969,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     if (thrower->score < 400.0) {
                         thrower->state = 9;
                     } else if (thrower->score < 800.0) {
-                        func_800E5690_minigame(obj, 3);
+                        MgPlayerMotionSet(obj, 3);
                         thrower->unk34 = 19.0f;
                         thrower->state = 7;
                         HuAudFXPlayPlayerChecked(thrower->chr + 0x3B, thrower->id);
@@ -978,7 +978,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     } else {
                         obj->trans.x = player->pos.x - 500.0;
                         obj->trans.y = 700.0f;
-                        func_800E5690_minigame(obj, 3);
+                        MgPlayerMotionSet(obj, 3);
                         thrower->unk34 = 0.0f;
                         thrower->state = 8;
                         HuAudFXPlayPlayerChecked(thrower->chr + 0xB9, thrower->id);
@@ -990,7 +990,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     thrower->unk34 -= 1.79663f;
                     obj->rot.y = func_8010D6E0_bowser_toss(90.0f, obj->rot.y, 10.0f);
                     if (obj->trans.y <= 0.0f) {
-                        func_800E5690_minigame(obj, 0);
+                        MgPlayerMotionSet(obj, 0);
                         HuAudFXPlayPlayerChecked(thrower->chr + 0x32, thrower->id);
                         obj->trans.y = 0.0f;
                         thrower->state = 9;
@@ -1002,7 +1002,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     thrower->unk34 -= 1.79663f;
                     obj->rot.y = func_8010D6E0_bowser_toss(90.0f, obj->rot.y, 10.0f);
                     if (obj->trans.y <= 0.0f) {
-                        func_800E5690_minigame(obj, 0);
+                        MgPlayerMotionSet(obj, 0);
                         HuAudFXPlayPlayerChecked(thrower->chr + 0x32, thrower->id);
                         if (D_8010FB84_bowser_toss == -1) {
                             D_8010FB84_bowser_toss = HuAudFXPlay(0x4AA);
@@ -1013,7 +1013,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     break;
                 case 9:
                     if (thrower->unk3C != 0) {
-                        func_800E5690_minigame(obj, 0);
+                        MgPlayerMotionSet(obj, 0);
                         HmfModelData[obj->model[0]].unk06 = 0xFF;
                         player->unk0A = 3;
                         thrower->unk3C = 0;
@@ -1030,14 +1030,14 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
         case 4:
             switch (thrower->lost) {
                 case 0:
-                    if (func_800E5690_minigame(obj, 7)) {
+                    if (MgPlayerMotionSet(obj, 7)) {
                         HuCharTexAnimLoad(obj->model[0], 2, thrower->chr, D_8010F154_bowser_toss[thrower->chr]);
                         CharVoicePlayPanPlayer(thrower->unk14, -1, thrower->id);
                         thrower->lost = -1;
                     }
                     break;
                 case 1:
-                    if (func_800E5690_minigame(obj, 8)) {
+                    if (MgPlayerMotionSet(obj, 8)) {
                         HuCharTexAnimLoad(obj->model[0], 2, thrower->chr, D_8010F174_bowser_toss[thrower->chr]);
                         thrower->lost = -1;
                     }
@@ -1045,7 +1045,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
             }
             break;
     }
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
     if ((thrower->unk30 != 0 || thrower->unk32 != 0) && data->unkD6 == 0) {
         model = &HmfModelData[obj->model[0]];
         if (thrower->unk30 != 0) {

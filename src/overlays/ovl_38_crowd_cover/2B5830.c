@@ -117,7 +117,7 @@ void func_80106144_crowd_cover(omObjData *);
 
 extern void *D_800C9530_main[];
 
-void func_800E18D8_minigame(void);
+void MgPhysicsInit(void);
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
 void func_80106D4C_crowd_cover(omObjData *);
@@ -258,7 +258,7 @@ void func_80105FD0_crowd_cover(f32 x, f32 y, f32 dist, Vec *out) {
 
 void func_801060C4_crowd_cover(void) {
     D_800EBE28_minigame = 0;
-    func_800E1490_minigame(0);
+    MgStageObjSet(0);
     D_8010D860_crowd_cover = D_800CE20A_main;
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, func_80106144_crowd_cover);
     D_8010CFD8_crowd_cover = 0;
@@ -523,7 +523,7 @@ void func_80106580_crowd_cover(omObjData *obj) {
 void func_80106CB8_crowd_cover(void) {
     s32 i;
 
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_800EC280_minigame = 0;
     for (i = 0; i < 2; i++) {
         D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, func_80106D4C_crowd_cover);
@@ -580,7 +580,7 @@ void func_80106D4C_crowd_cover(omObjData *obj) {
     chr = GwPlayer[player].chr;
     m0 = D_800A178C_main[chr][0];
     m2 = D_800A178C_main[chr][2];
-    func_800E19F0_minigame(1);
+    MgShadowTypeSet(1);
     func_80107298_crowd_cover(obj, m0, m2, player, 0x2C9);
     data = obj->data;
     obj->trans.x = D_8010C6EC_crowd_cover[D_8010C6E4_crowd_cover][0];
@@ -624,12 +624,12 @@ void func_80106D4C_crowd_cover(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     obj->model[9] = ModelRead(7, 0x2DD);
     obj->func = func_80107554_crowd_cover;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0x66), 1, 0);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x67), 1, 0x3C);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 2, 0x78);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 2, 0x78);
-    func_800E5690_minigame(obj, 0x26);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0x66), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x67), 1, 0x3C);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 2, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 2, 0x78);
+    MgPlayerMotionSet(obj, 0x26);
     D_8010C6E4_crowd_cover++;
 }
 
@@ -667,11 +667,11 @@ typedef struct CrowdCoverInitWork {
     /* 0x158 */ void *unk158;
 } CrowdCoverInitWork; // size 0x15C
 
-void func_800E12EC_minigame(omObjData *, f32);
-void func_800E1328_minigame(omObjData *, f32);
-void func_800E1334_minigame(omObjData *, f32);
-void func_800E1340_minigame(omObjData *, f32);
-void func_800E3584_minigame(s16);
+void MgPlayerFallSpeedSet(omObjData *, f32);
+void MgPlayerRadiusSet(omObjData *, f32);
+void MgPlayerHeightSet(omObjData *, f32);
+void MgPlayerPunchReachSet(omObjData *, f32);
+void MgModelVtxBufCopy(s16);
 
 void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 player, u16 attr) {
     CrowdCoverInitWork *work;
@@ -689,7 +689,7 @@ void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pl
     memset(work->unk158, 0, 0x54);
     obj->model[0] = ModelRead3(dataNum | dataNum2, attr);
     obj->model[1] = ModelRead2(9, attr);
-    func_800E3584_minigame(obj->model[1]);
+    MgModelVtxBufCopy(obj->model[1]);
     for (i = 0; i < obj->mtncnt; i++) {
         obj->motion[i] = -1;
     }
@@ -705,10 +705,10 @@ void func_80107298_crowd_cover(omObjData *obj, u32 dataNum, u32 dataNum2, u16 pl
     work->unkA0 = work->unk9C = work->unkA4 = 0.0f;
     work->unk59 = player;
     work->unk3C = atan2df(-obj->trans.x, -obj->trans.z);
-    func_800E1328_minigame(obj, 60.0f);
-    func_800E1334_minigame(obj, 150.0f);
-    func_800E1340_minigame(obj, 20.0f);
-    func_800E12EC_minigame(obj, 1000.0f);
+    MgPlayerRadiusSet(obj, 60.0f);
+    MgPlayerHeightSet(obj, 150.0f);
+    MgPlayerPunchReachSet(obj, 20.0f);
+    MgPlayerFallSpeedSet(obj, 1000.0f);
     switch (dataNum >> 16) {
         case 6:
             work->unkAC = 0.8f;
@@ -732,9 +732,9 @@ void func_801090CC_crowd_cover(s16 model, char *name, s16 part, Vec *out);
 void CharVoicePlayPanPlayer(s32, s32, s32);
 void HuMtxRotXF(f32 (*)[4], f32);
 void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
-void func_800E4A90_minigame(omObjData *);
-void func_800E4E30_minigame(omObjData *);
-void func_800E5690_minigame(omObjData *, s32);
+void MgPlayerStateGet(omObjData *);
+void MgPlayerMotionUpdate(omObjData *);
+void MgPlayerMotionSet(omObjData *, s32);
 
 void func_80107554_crowd_cover(omObjData *obj) {
     CrowdIdx8 idx = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
@@ -755,7 +755,7 @@ void func_80107554_crowd_cover(omObjData *obj) {
     e = work->unk158;
     port = work->unk57;
     rot = work->unk3C;
-    func_800E4A90_minigame(obj);
+    MgPlayerStateGet(obj);
     switch (D_8010CFD8_crowd_cover) {
         case 0:
             if (e->unk2D != 0) {
@@ -789,7 +789,7 @@ void func_80107554_crowd_cover(omObjData *obj) {
                 Hu3DModelAttrChange(obj->model[2], 4, 4);
                 Hu3DModelAttrChange(obj->model[e->unk32 + 1], 4, 0);
             } else {
-                func_800E5690_minigame(obj, 0);
+                MgPlayerMotionSet(obj, 0);
                 mdl = obj->model[9];
                 func_801090CC_crowd_cover(obj->model[0], "item_hook", (s32)HmfModelData[obj->model[0]].unk40, &pos);
                 Hu3DModelAttrChange(mdl, 4, 0);
@@ -805,7 +805,7 @@ void func_80107554_crowd_cover(omObjData *obj) {
                 rot -= 30.0;
             } else if (e->unk32 != 0) {
                 rot = 0.0f;
-                func_800E5690_minigame(obj, 0x27);
+                MgPlayerMotionSet(obj, 0x27);
                 if (HmfModelData[obj->model[0]].unk40 == D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0) {
                     omVibrate((s8)work->unk59, 2, 3, 10);
                 }
@@ -827,11 +827,11 @@ void func_80107554_crowd_cover(omObjData *obj) {
                 if (e->unk2C != 0) {
                     GwPlayer[(s8)work->unk59].bonusCoin += 10;
                     HuCharTexAnimStart(obj->model[0], 2, idx.v[e->unk29], e->unk2F);
-                    func_800E5690_minigame(obj, 0xD);
+                    MgPlayerMotionSet(obj, 0xD);
                     CharVoicePlayPanPlayer(e->unk24, -1, e->unk2A);
                 } else {
                     HuCharTexAnimStart(obj->model[0], 2, idx.v[e->unk29], e->unk30);
-                    func_800E5690_minigame(obj, 0xE);
+                    MgPlayerMotionSet(obj, 0xE);
                 }
                 e->unk20++;
             }
@@ -853,7 +853,7 @@ void func_80107554_crowd_cover(omObjData *obj) {
     HuMtxRotXF(mtx, -50.0f);
     Hu3DMtxRotApply(mtx, 0.0f, rot, 0.0f);
     work->unk3C = rot;
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
 }
 
 u16 func_80107C5C_crowd_cover(omObjData *obj) {

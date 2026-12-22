@@ -30,8 +30,8 @@ extern s32 D_8010CAA0_mpiq[];
 void HuSprResKillAll(void);
 
 extern omObjData *D_800EC598_minigame[];
-void func_800E5798_minigame(omObjData *, s32);
-void func_800E58F8_minigame(omObjData *, s32, s32);
+void MgPlayerMotionForce(omObjData *, s32);
+void MgPlayerMotionSwap(omObjData *, s32, s32);
 extern omObjData *D_8010CA80_mpiq[];
 
 void func_8010C558_mpiq(omObjData *);
@@ -87,7 +87,7 @@ extern s32 D_8010C9B4_mpiq;
 extern f32 D_8010CAAC_mpiq[];
 
 void HuAudFXStopAll(void);
-s32 func_800E6F40_minigame(omObjData *);
+s32 MgFlowUpdate(omObjData *);
 void func_80105D60_mpiq(void);
 extern u8 D_8010C686_mpiq[];
 
@@ -95,7 +95,7 @@ extern s32 D_8010C9BC_mpiq;
 extern s16 D_8010C9C0_mpiq;
 
 extern s32 D_8010C9E8_mpiq[];
-void func_800DDD94_minigame(omObjData *);
+void MgPlayerMain(omObjData *);
 
 void func_801069F8_mpiq(s32 player);
 
@@ -135,9 +135,9 @@ extern s32 D_8010C9FC_mpiq;
 extern s32 D_8010D020_mpiq;
 void Hu3DGridHitListInit(void *, s32);
 void CharVoiceInit(void);
-void func_800E18D8_minigame(void);
-void func_800E19F0_minigame(s32);
-void func_800E5EA0_minigame(void *);
+void MgPhysicsInit(void);
+void MgShadowTypeSet(s32);
+void MgFlowInit(void *);
 void func_80105C60_mpiq(omObjData *);
 void func_80106B5C_mpiq(void);
 void func_80106E98_mpiq(void);
@@ -167,7 +167,7 @@ typedef struct MpiqHeights {
 } MpiqHeights;
 extern const MpiqHeights D_8010C8A8_mpiq;
 extern f32 D_8010CAB0_mpiq[];
-void func_800E13CC_minigame(omObjData *, f32, f32, f32, f32, f32, f32);
+void MgObjBoxWallSet(omObjData *, f32, f32, f32, f32, f32, f32);
 void func_8010747C_mpiq(omObjData *obj);
 
 void Hu3DModelColorChangeInit(s16);
@@ -178,21 +178,21 @@ void func_80108494_mpiq(omObjData *obj);
 extern s32 D_8010C6B8_mpiq;
 extern s32 D_8010CAF8_mpiq;
 void GMesPosSet(s16, f32, f32);
-void func_800E12EC_minigame(omObjData *, f32);
+void MgPlayerFallSpeedSet(omObjData *, f32);
 
 s32 func_8010C4C0_mpiq(s32 index);
-void func_800E5798_minigame(omObjData *, s32);
-void func_800E58F8_minigame(omObjData *, s32, s32);
+void MgPlayerMotionForce(omObjData *, s32);
+void MgPlayerMotionSwap(omObjData *, s32, s32);
 
 #define MPIQ_ANSWER(btn, answer, mark)                                                                         \
     if ((pad & 0xE000) == (btn)) {                                                                             \
         D_8010C6B8_mpiq = (answer);                                                                            \
-        func_800E58F8_minigame(obj, 0x26, 0);                                                                  \
-        func_800E5798_minigame(obj, 0x27);                                                                     \
+        MgPlayerMotionSwap(obj, 0x26, 0);                                                                  \
+        MgPlayerMotionForce(obj, 0x27);                                                                     \
         while (HmfModelData[obj->model[0]].unk40 < D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) { \
             HuPrcVSleep();                                                                                     \
         }                                                                                                      \
-        func_800E5798_minigame(obj, 0x28);                                                                     \
+        MgPlayerMotionForce(obj, 0x28);                                                                     \
         HuPrcSleep(2);                                                                                         \
         work->flags |= (mark) | 1;                                                                             \
         HuPrcSleep(30);                                                                                        \
@@ -207,7 +207,7 @@ extern const MpiqBounceTable D_8010C8B4_mpiq;
 extern s16 D_8010C9BE_mpiq;
 s16 func_801089D0_mpiq(omObjData *, omObjData *);
 void func_80107E90_mpiq(f32, f32, f32);
-void func_800E561C_minigame(omObjData *, s32);
+void MgPlayerSquashStart(omObjData *, s32);
 
 extern s32 D_8010CBD0_mpiq[];
 
@@ -241,15 +241,15 @@ void func_801059A0_mpiq(void) {
     func_80108A3C_mpiq(2000.0f, 0.0f, 0.0f, 0.0f, 0.0f, 420.0f, 0.0f);
     omOutView(obj);
     Hu3DBGColorSet(0, 0, 0);
-    func_800E5EA0_minigame(D_8010C680_mpiq);
+    MgFlowInit(D_8010C680_mpiq);
     WipeCreateIn(0xFF, 16);
     D_800EBE28_minigame = 0;
     D_800EC280_minigame = 0;
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_800EB774_minigame = 1.0f;
     D_8010C9F8_mpiq = 0;
     D_8010D020_mpiq = 0x3A;
-    func_800E19F0_minigame(1);
+    MgShadowTypeSet(1);
     HuWinInit();
     func_80106B5C_mpiq();
     func_8010720C_mpiq();
@@ -284,7 +284,7 @@ void func_80105C60_mpiq(omObjData *obj) {
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
-    switch ((u8)func_800E6F40_minigame(obj)) {
+    switch ((u8)MgFlowUpdate(obj)) {
         case 3:
             if (D_8010C9D8_mpiq != -1) {
                 D_8010C686_mpiq[0] = 0;
@@ -358,7 +358,7 @@ extern s32 D_8010C9C8_mpiq[];
 void func_8010651C_mpiq(omObjData *);
 s16 func_80106658_mpiq(void);
 void Hu3DCamScreenTo3D(s32, f32, f32 *, f32 *);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 void func_80105E14_mpiq(s32 arg0, s32 player) {
     f32 in[2];
@@ -388,21 +388,21 @@ void func_80105E14_mpiq(s32 arg0, s32 player) {
     m1 = D_800A178C_main[GwPlayer[player].chr][1];
     k1 = 0x20AB9;
     k2 = 0x20A99;
-    func_800E1BA8_minigame(obj, m0, m1, (u16)player, k1, k2);
+    MgPlayerCreate(obj, m0, m1, (u16)player, k1, k2);
     data = obj->data;
     chr = GwPlayer[player].chr;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, t0.v[chr]), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, t1.v[chr]), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, t2.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, t3.v[chr]), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, t4.v[chr]), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, t5.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, t6.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0x28, HuCharDataIdGet(chr, t7.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0x29, HuCharDataIdGet(chr, t8.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0x2A, HuCharDataIdGet(chr, t9.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0x2B, HuCharDataIdGet(chr, t10.v[chr]), 1, 0);
-    func_800E5A00_minigame(obj, 0x21, HuCharDataIdGet(chr, t11.v[chr]), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, t0.v[chr]), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, t1.v[chr]), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, t2.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, t3.v[chr]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, t4.v[chr]), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, t5.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, t6.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x28, HuCharDataIdGet(chr, t7.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x29, HuCharDataIdGet(chr, t8.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x2A, HuCharDataIdGet(chr, t9.v[chr]), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0x2B, HuCharDataIdGet(chr, t10.v[chr]), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x21, HuCharDataIdGet(chr, t11.v[chr]), 1, 0);
     in[0] = D_8010C6A8_mpiq[player];
     in[1] = 180.0f;
     Hu3DCamScreenTo3D(0, CZoom, in, out);
@@ -411,12 +411,12 @@ void func_80105E14_mpiq(s32 arg0, s32 player) {
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     obj->rot.y = 180.0f;
-    func_800E149C_minigame(obj, 0, 1);
-    func_800E149C_minigame(obj, 1, 2);
-    func_800E149C_minigame(obj, 2, 2);
-    func_800E149C_minigame(obj, 3, 2);
-    func_800E149C_minigame(obj, 4, 2);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerHitFlagSet(obj, 0, 1);
+    MgPlayerHitFlagSet(obj, 1, 2);
+    MgPlayerHitFlagSet(obj, 2, 2);
+    MgPlayerHitFlagSet(obj, 3, 2);
+    MgPlayerHitFlagSet(obj, 4, 2);
+    MgPlayerMotionSet(obj, 0);
     D_8010C9C8_mpiq[player] = 0;
     D_8010C9E8_mpiq[player] = 0;
     data->unk10C = func_80106658_mpiq;
@@ -447,7 +447,7 @@ void func_8010651C_mpiq(omObjData *obj) {
         D_800CDA7C_main[work->pad] &= 0x7FFF;
         D_800D5558_main[work->pad] &= 0x7FFF;
     }
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     work->unk60 = 0;
     obj->trans.x = x;
     obj->trans.z = z;
@@ -558,7 +558,7 @@ extern omObjData *D_800EC1C0_minigame[];
 extern f32 D_8010C9B0_mpiq;
 extern u16 D_8010C9DC_mpiq[];
 extern u16 D_8010C9E2_mpiq;
-void func_800E1490_minigame(u16);
+void MgStageObjSet(u16);
 void func_80107114_mpiq(void);
 
 void func_80106B5C_mpiq(void) {
@@ -574,7 +574,7 @@ void func_80106B5C_mpiq(void) {
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    func_800E1490_minigame(D_800EBE28_minigame);
+    MgStageObjSet(D_800EBE28_minigame);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
     memset(obj->data, 0, sizeof(MpiqPadWork));
     work->unk03 = 1;
@@ -707,7 +707,7 @@ void func_8010720C_mpiq(void) {
         work->unk03 = 1;
         work->unk08 = 0.5f;
         work->unk04 = i + 1;
-        func_800E13CC_minigame(obj, 0.0f, 100.0f, -100.0f, -100.0f, 100.0f, 100.0f);
+        MgObjBoxWallSet(obj, 0.0f, 100.0f, -100.0f, -100.0f, 100.0f, 100.0f);
         D_8010CA90_mpiq[i] = 0;
         D_8010CAA0_mpiq[i] = 0;
     }
@@ -839,15 +839,15 @@ void func_80107774_mpiq(omObjData *obj) {
                 HuAudFXPlayPlayer(0x411, D_8010C9BE_mpiq);
                 work->unk24 = 1;
             }
-            func_800E561C_minigame(D_800EC598_minigame[D_8010C9BC_mpiq], 1);
+            MgPlayerSquashStart(D_800EC598_minigame[D_8010C9BC_mpiq], 1);
             omVibrate(D_8010C9BE_mpiq, 20, 0, 20);
         } else if (D_8010C9C2_mpiq == 0) {
             Hu3DMotionAttrChange(obj->model[0], 4, 0);
             Hu3DMotionAttrChange(obj->model[0], 1, 0);
-            func_800E58F8_minigame(D_800EC598_minigame[D_8010C9BC_mpiq], 0x26, 0);
+            MgPlayerMotionSwap(D_800EC598_minigame[D_8010C9BC_mpiq], 0x26, 0);
             D_8010C9C2_mpiq = 1;
             for (i = 0; i < 4; i++) {
-                func_800E12EC_minigame(D_800EC598_minigame[i], 1000.0f);
+                MgPlayerFallSpeedSet(D_800EC598_minigame[i], 1000.0f);
             }
             work->flags |= 0x20;
             work->timer = 7;
@@ -1187,7 +1187,7 @@ void func_80108D10_mpiq(void) {
                 D_800CDA7C_main[GwPlayer[i].pad] &= 0x1FFF;
                 D_800D5558_main[GwPlayer[i].pad] &= 0x1FFF;
             }
-            if ((func_800E6E8C_minigame() & 0xFF) == 2 && (GwPlayer[i].stat & 1)) {
+            if ((MgFlowStateGet() & 0xFF) == 2 && (GwPlayer[i].stat & 1)) {
                 func_801069F8_mpiq(i);
             }
         }
@@ -1340,7 +1340,7 @@ extern s32 D_8010CBF8_mpiq;
 extern s32 D_8010CBFC_mpiq[];
 extern s32 D_8010CC04_mpiq;
 u16 GWMgRecordGet(s16);
-s16 func_800E905C_minigame(s16);
+s16 MgStoryRankTotalGet(s16);
 
 s32 func_801096C0_mpiq(s32 arg0, s32 arg1) {
     s32 vals[6];
@@ -1371,7 +1371,7 @@ s32 func_801096C0_mpiq(s32 arg0, s32 arg1) {
         switch (id) {
             case 0x5302:
                 cnt = D_8010CBB8_mpiq[arg0] - 0x1C60;
-                val = func_800E905C_minigame(cnt);
+                val = MgStoryRankTotalGet(cnt);
                 if (val == -1) {
                     return 0;
                 }
@@ -1672,7 +1672,7 @@ void func_8010A184_mpiq(s32 arg0) {
             break;
         case 0x5302:
             sum = D_8010CBB8_mpiq[arg0] - 0x1C60;
-            cmp = func_800E905C_minigame(sum);
+            cmp = MgStoryRankTotalGet(sum);
             val = 0x533B;
             D_8010D010_mpiq = val - cmp;
             if (D_8010C9F8_mpiq != 0) {
@@ -2015,7 +2015,7 @@ s16 func_8010BB74_mpiq(void);
 s16 func_8010BD1C_mpiq(void);
 void func_8010C2F0_mpiq(void);
 void func_8010BA64_mpiq(omObjData *);
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 
 void func_8010B0CC_mpiq(void) {
     s32 timer[4];
@@ -2027,7 +2027,7 @@ void func_8010B0CC_mpiq(void) {
     s32 hits;
     s32 want;
 
-    while ((u8)func_800E6E8C_minigame() != 2) {
+    while ((u8)MgFlowStateGet() != 2) {
         HuPrcVSleep();
     }
     for (i = 0; i < 4; i++) {
@@ -2084,7 +2084,7 @@ void func_8010B0CC_mpiq(void) {
                     HuAudFXPlayPlayer(0x40E, D_8010C9BC_mpiq);
                     CharFXPlayPlayer(0x274, D_8010C9BC_mpiq);
                     espDispOn(D_8010C9DC_mpiq[0]);
-                    func_800E5798_minigame(obj, 0x29);
+                    MgPlayerMotionForce(obj, 0x29);
                     Hu3DMotionShiftSet(*D_8010CA78_mpiq->model, HmfModelData[D_8010CA78_mpiq->motion[1]].unk02, 0, 10, 0);
                     work->unkC |= 1;
                     HuPrcSleep(30);
@@ -2097,16 +2097,16 @@ void func_8010B0CC_mpiq(void) {
                     HuAudFXPlayPlayer(0x40F, D_8010C9BC_mpiq);
                     CharFXPlayPlayer(0x286, D_8010C9BC_mpiq);
                     espDispOn(D_8010C9DC_mpiq[1]);
-                    func_800E5798_minigame(obj, 0x2A);
+                    MgPlayerMotionForce(obj, 0x2A);
                     Hu3DMotionShiftSet(*D_8010CA78_mpiq->model, HmfModelData[D_8010CA78_mpiq->motion[2]].unk02, 0, 10, 0);
                     work->unkC |= 1;
                     HuPrcSleep(30);
                     func_80107C18_mpiq(D_8010C9BC_mpiq);
                     HuPrcSleep(70);
                     if (D_8010C6B8_mpiq == -1) {
-                        func_800E58F8_minigame(obj, 0x26, 0);
+                        MgPlayerMotionSwap(obj, 0x26, 0);
                     }
-                    func_800E5798_minigame(obj, 0x2B);
+                    MgPlayerMotionForce(obj, 0x2B);
                     D_8010C9E8_mpiq[D_8010C9BC_mpiq] |= 1;
                     timer[D_8010C9BC_mpiq] = 2;
                     HuPrcSleep(20);
@@ -2124,7 +2124,7 @@ void func_8010B0CC_mpiq(void) {
                         timer[i] = 0;
                     }
                     if (timer[i] == 0) {
-                        func_800E5798_minigame(obj, 0x21);
+                        MgPlayerMotionForce(obj, 0x21);
                         cnt++;
                         func_8010811C_mpiq();
                     }
@@ -2136,7 +2136,7 @@ void func_8010B0CC_mpiq(void) {
             for (i = 0; i < 4; i++) {
                 obj = D_800EC598_minigame[i];
                 if ((D_8010C9E8_mpiq[i] & 1) && timer[i] == 0) {
-                    func_800E5798_minigame(obj, 0);
+                    MgPlayerMotionForce(obj, 0);
                     D_8010C9E8_mpiq[i] &= ~1;
                 }
             }
@@ -2176,7 +2176,7 @@ void func_8010B0CC_mpiq(void) {
             }
         }
     }
-    func_800E6F0C_minigame(3);
+    MgFlowStateSet(3);
     func_80107C74_mpiq();
     func_801089A4_mpiq(2);
     for (i = 0; i < 16; i++) {
@@ -2190,10 +2190,10 @@ void func_8010B0CC_mpiq(void) {
     }
     for (round = 0; round < 4; round++) {
         if (round == D_8010C9D8_mpiq) {
-            func_800E5798_minigame(D_800EC598_minigame[round], 0xD);
+            MgPlayerMotionForce(D_800EC598_minigame[round], 0xD);
             CharVoicePlay(D_800A178C_main[GwPlayer[round].chr][0] | 0x2F);
         } else {
-            func_800E5798_minigame(D_800EC598_minigame[round], 0xE);
+            MgPlayerMotionForce(D_800EC598_minigame[round], 0xE);
         }
     }
     omDelPrcObj(NULL);
@@ -2422,7 +2422,7 @@ void func_8010C2F0_mpiq(void) {
     if (D_8010CAF8_mpiq == 0) {
         D_8010C9C0_mpiq = flags & ~0x34;
         for (i = 0; i < 4; i++) {
-            func_800E12EC_minigame(D_800EC598_minigame[i], 1000.0f);
+            MgPlayerFallSpeedSet(D_800EC598_minigame[i], 1000.0f);
         }
     }
     GMesTimerEnd();

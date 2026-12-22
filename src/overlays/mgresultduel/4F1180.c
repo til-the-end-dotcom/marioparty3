@@ -1,98 +1,45 @@
 #include "common.h"
 #include "game/object.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "mgResultDuel.h"
 
-typedef struct UnkOmData {
-    omObjData *unk_00;
-    void (*objFunc)(omObjData *); // func pointer
-} UnkOmData;
-extern UnkOmData D_80109338_mgresultduel;
-extern s8 D_80108E78_mgresultduel;
-void func_80106278_mgresultduel(void);
-extern void (*D_8010933C_mgresultduel)(void);
-void func_80108318_mgresultduel(void);
-extern void (*D_80109320_mgresultduel)(void);
-void func_80108820_mgresultduel();
-extern void (*D_80109328_mgresultduel)(void);
-void func_80108E2C_mgresultduel();
-void func_80106744_mgresultduel(void);
-void func_80106574_mgresultduel(void);
-void func_80106054_mgresultduel(void);
-void func_80106544_mgresultduel(omObjData *);
-void func_80106270_mgresultduel(omObjData *);
-extern void (*D_80109344_mgresultduel)();
-extern void (*D_80109330_mgresultduel)();
-void func_80106D0C_mgresultduel(omObjData *obj);
-void func_801072A8_mgresultduel(omObjData *obj);
-typedef struct UnkBufferHeader {
-    /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
-extern Vec D_80114E40_mstory1;
-extern void (*D_801158F4_mstory1)(void);
-void func_801081D8_mstory1(void);
-extern Vec D_80114E4C_mstory1;
-extern void (*D_801158F4_mstory1)(void);
-void func_801081D8_mstory1(void);
-extern Vec D_80115050_mstory1;
-extern void (*D_80115984_mstory1)(void);
-void func_801081D8_mstory1(void);
-extern Vec D_80114F00_mstory1;
-extern Vec D_80114F0C_mstory1;
-extern void (*D_8011590C_mstory1)(void);
-typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ char unk_0B;
-} MotionLinkWork; // sizeof 0xC
+void mgResultDuel_UpdateBankBurst(void);
+void mgResultDuel_UpdatePayout(void);
+void mgResultDuel_UpdateHostFlight();
+void mgResultDuel_UpdateHostOutcome();
+void mgResultDuel_UpdateBankCounter(void);
+void mgResultDuel_UpdateBankSettle(void);
+void mgResultDuel_Close(void);
+void mgResultDuel_BankDestroy(omObjData *);
+void mgResultDuel_BankIdle(omObjData *);
+void mgResultDuel_LeftWalkIn(omObjData *obj);
+void mgResultDuel_RightWalkIn(omObjData *obj);
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
-extern MotionLinkWork *HmfAnimTbl;
-extern u8 D_801092F8_mgresultduel;
-void func_80107B04_mgresultduel(s32);
-void func_80107CA4_mgresultduel(omObjData *);
-void func_80106CA0_mgresultduel();
-void func_80107244_mgresultduel();
-void func_80106B70_mgresultduel();
-void func_80107178_mgresultduel();
-void func_80107654_mgresultduel();
+void mgResultDuel_InitCoins(s32);
+void mgResultDuel_UpdateCoins(omObjData *);
+void mgResultDuel_LeftDraw();
+void mgResultDuel_RightLose();
+void mgResultDuel_LeftReady();
+void mgResultDuel_RightReady();
+void mgResultDuel_WaitMotionThenPay();
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
-extern s32 D_800A178C_main[][6];
-extern s8 D_80109310_mgresultduel[];
-extern UnkOmData D_80109340_mgresultduel;
-void func_80106D04_mgresultduel(void);
-void func_80106B68_mgresultduel(void);
+void mgResultDuel_LeftDestroy(void);
+void mgResultDuel_LeftIdle(void);
 
-typedef struct MrdAnimEntry {
-    /* 0x00 */ s16 count;
-    /* 0x02 */ char unk02[6];
-} MrdAnimEntry; // sizeof 0x8
-
-typedef struct MrdAnimBank {
-    /* 0x00 */ char unk00[0x10];
-    /* 0x10 */ MrdAnimEntry *anims;
-    /* 0x14 */ char unk14[4];
-} MrdAnimBank; // sizeof 0x18
-
-extern MrdAnimBank *HuAnimDataTbl;
-extern s32 D_80108E98_mgresultduel;
-extern s8 D_80108E9C_mgresultduel;
 void HmfSprFrameSet(s16, s32);
-void func_80106560_mgresultduel(void);
-void func_80107AF4_mgresultduel(void);
-void func_8010751C_mgresultduel(s8);
+void mgResultDuel_StartBankSettle(void);
+void mgResultDuel_CoinIdle(void);
+void mgResultDuel_StartOutcome(s8);
 
-void func_80106930_mgresultduel(void) {
+// Creates the left player and runs its state.
+void mgResultDuel_LeftProc(void) {
     omObjData *obj;
     s32 chr;
 
     obj = omAddObj(0x14, 5, 8, -1, NULL);
-    D_80109340_mgresultduel.unk_00 = obj;
-    chr = GwPlayer[D_80109310_mgresultduel[0]].chr;
+    mgResultDuel_Left.unk_00 = obj;
+    chr = GwPlayer[mgResultDuel_PlayerNo[0]].chr;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], -460.0f, 0.0f, 2300.0f);
@@ -110,45 +57,51 @@ void func_80106930_mgresultduel(void) {
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    omPrcSetDestructor(0, func_80106D04_mgresultduel);
-    D_80109340_mgresultduel.objFunc = func_80106B68_mgresultduel;
+    omPrcSetDestructor(0, mgResultDuel_LeftDestroy);
+    mgResultDuel_Left.objFunc = mgResultDuel_LeftIdle;
     while (1) {
-        D_80109340_mgresultduel.objFunc(obj);
+        mgResultDuel_Left.objFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80106B68_mgresultduel(void) {
+// Empty state.
+void mgResultDuel_LeftIdle(void) {
 }
 
-void func_80106B70_mgresultduel(omObjData *obj) {
+// Motion played while the coins arrive.
+void mgResultDuel_LeftReady(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
-    D_80109344_mgresultduel = func_80106B68_mgresultduel;
+    mgResultDuel_LeftState = mgResultDuel_LeftIdle;
 }
 
-void func_80106BD8_mgresultduel(omObjData *obj) {
+// Win motion, then waits for it to end.
+void mgResultDuel_LeftWin(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
-    D_80109344_mgresultduel = func_80107654_mgresultduel;
+    mgResultDuel_LeftState = mgResultDuel_WaitMotionThenPay;
 }
 
-void func_80106C3C_mgresultduel(omObjData *obj) {
+// Lose motion.
+void mgResultDuel_LeftLose(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
-    D_80109344_mgresultduel = func_80106B68_mgresultduel;
+    mgResultDuel_LeftState = mgResultDuel_LeftIdle;
 }
 
-void func_80106CA0_mgresultduel(omObjData *obj) {
+// Lose motion on a draw, then waits for it to end.
+void mgResultDuel_LeftDraw(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
-    D_80109344_mgresultduel = func_80107654_mgresultduel;
+    mgResultDuel_LeftState = mgResultDuel_WaitMotionThenPay;
 }
 
-void func_80106D04_mgresultduel(void) {
+// Empty destructor.
+void mgResultDuel_LeftDestroy(void) {
 }
 
-extern s8 D_80109318_mgresultduel;
-void func_80108E04_mgresultduel(void);
-void func_80107618_mgresultduel(void);
+void mgResultDuel_StartHostFlight(void);
+void mgResultDuel_StartDraw(void);
 
-void func_80106D0C_mgresultduel(omObjData *obj) {
+// Walks in from the left, then sends for the host, or goes on if it is a draw.
+void mgResultDuel_LeftWalkIn(omObjData *obj) {
     f32 x;
     f32 r;
 
@@ -168,27 +121,25 @@ void func_80106D0C_mgresultduel(omObjData *obj) {
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
-    D_80109344_mgresultduel = func_80106B68_mgresultduel;
-    if (D_80109318_mgresultduel != 2) {
-        func_80108E04_mgresultduel();
+    mgResultDuel_LeftState = mgResultDuel_LeftIdle;
+    if (mgResultDuel_WinSide != 2) {
+        mgResultDuel_StartHostFlight();
     } else {
-        func_80107618_mgresultduel();
+        mgResultDuel_StartDraw();
     }
 }
 
-extern s32 D_800A178C_main[][6];
-extern s8 D_80109311_mgresultduel;
-extern UnkOmData D_8010932C_mgresultduel;
-void func_801074B0_mgresultduel(void);
-void func_80107170_mgresultduel(void);
+void mgResultDuel_RightDestroy(void);
+void mgResultDuel_RightIdle(void);
 
-void func_80106F38_mgresultduel(void) {
+// Creates the right player and runs its state.
+void mgResultDuel_RightProc(void) {
     omObjData *obj;
     s32 chr;
 
     obj = omAddObj(0x14, 5, 8, -1, NULL);
-    D_8010932C_mgresultduel.unk_00 = obj;
-    chr = GwPlayer[D_80109311_mgresultduel].chr;
+    mgResultDuel_Right.unk_00 = obj;
+    chr = GwPlayer[mgResultDuel_RightPlayerNo].chr;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     Hu3DModelPosSet(obj->model[1], 460.0f, 0.0f, 2300.0f);
@@ -206,33 +157,38 @@ void func_80106F38_mgresultduel(void) {
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    omPrcSetDestructor(0, func_801074B0_mgresultduel);
-    D_8010932C_mgresultduel.objFunc = func_80107170_mgresultduel;
+    omPrcSetDestructor(0, mgResultDuel_RightDestroy);
+    mgResultDuel_Right.objFunc = mgResultDuel_RightIdle;
     while (1) {
-        D_8010932C_mgresultduel.objFunc(obj);
+        mgResultDuel_Right.objFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80107170_mgresultduel(void) {
+// Empty state.
+void mgResultDuel_RightIdle(void) {
 }
 
-void func_80107178_mgresultduel(omObjData *obj) {
+// Motion played while the coins arrive.
+void mgResultDuel_RightReady(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
-    D_80109330_mgresultduel = func_80107170_mgresultduel;
+    mgResultDuel_RightState = mgResultDuel_RightIdle;
 }
 
-void func_801071E0_mgresultduel(omObjData *obj) {
+// Win motion, then waits for it to end.
+void mgResultDuel_RightWin(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
-    D_80109330_mgresultduel = func_80107654_mgresultduel;
+    mgResultDuel_RightState = mgResultDuel_WaitMotionThenPay;
 }
 
-void func_80107244_mgresultduel(omObjData *obj) {
+// Lose motion.
+void mgResultDuel_RightLose(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
-    D_80109330_mgresultduel = func_80107170_mgresultduel;
+    mgResultDuel_RightState = mgResultDuel_RightIdle;
 }
 
-void func_801072A8_mgresultduel(omObjData *obj) {
+// Walks in from the right.
+void mgResultDuel_RightWalkIn(omObjData *obj) {
     f32 x;
     f32 r;
 
@@ -252,128 +208,110 @@ void func_801072A8_mgresultduel(omObjData *obj) {
     }
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
-    D_80109330_mgresultduel = func_80107170_mgresultduel;
+    mgResultDuel_RightState = mgResultDuel_RightIdle;
 }
 
-void func_801074B0_mgresultduel(void) {
+// Empty destructor.
+void mgResultDuel_RightDestroy(void) {
 }
 
-void func_801074B8_mgresultduel(void) {
-    D_80109344_mgresultduel = func_80106D0C_mgresultduel;
-    D_80109330_mgresultduel = func_801072A8_mgresultduel;
+// Starts both players walking in.
+void mgResultDuel_StartWalkIn(void) {
+    mgResultDuel_LeftState = mgResultDuel_LeftWalkIn;
+    mgResultDuel_RightState = mgResultDuel_RightWalkIn;
 }
 
-void func_801074DC_mgresultduel(s8 arg0) {
-    if (arg0 == -1) {
-        D_80109344_mgresultduel = func_80106B70_mgresultduel;
+// Gets the winner ready for the coins.
+void mgResultDuel_StartWinnerReady(s8 side) {
+    if (side == -1) {
+        mgResultDuel_LeftState = mgResultDuel_LeftReady;
     } else {
-        D_80109330_mgresultduel = func_80107178_mgresultduel;
+        mgResultDuel_RightState = mgResultDuel_RightReady;
     }
 }
 
 void HuAudFXPanSet(s16, s32);
 
-void func_8010751C_mgresultduel(s8 who) {
+// Plays both voices and starts the win and lose motions.
+void mgResultDuel_StartOutcome(s8 side) {
     HuPrcSleep(2);
-    if (who == -1) {
-        HuAudFXPanSet(CharFXPlayPlayer(0x28F, D_80109310_mgresultduel[0]), 0x20);
-        HuAudFXPanSet(CharFXPlayPlayer(0x26B, D_80109310_mgresultduel[1]), 0x60);
-        D_80109344_mgresultduel = func_80106BD8_mgresultduel;
-        D_80109330_mgresultduel = func_80107244_mgresultduel;
+    if (side == -1) {
+        HuAudFXPanSet(CharFXPlayPlayer(0x28F, mgResultDuel_PlayerNo[0]), 0x20);
+        HuAudFXPanSet(CharFXPlayPlayer(0x26B, mgResultDuel_PlayerNo[1]), 0x60);
+        mgResultDuel_LeftState = mgResultDuel_LeftWin;
+        mgResultDuel_RightState = mgResultDuel_RightLose;
     } else {
-        HuAudFXPanSet(CharFXPlayPlayer(0x26B, D_80109310_mgresultduel[0]), 0x20);
-        HuAudFXPanSet(CharFXPlayPlayer(0x28F, D_80109310_mgresultduel[1]), 0x60);
-        D_80109344_mgresultduel = func_80106C3C_mgresultduel;
-        D_80109330_mgresultduel = func_801071E0_mgresultduel;
+        HuAudFXPanSet(CharFXPlayPlayer(0x26B, mgResultDuel_PlayerNo[0]), 0x20);
+        HuAudFXPanSet(CharFXPlayPlayer(0x28F, mgResultDuel_PlayerNo[1]), 0x60);
+        mgResultDuel_LeftState = mgResultDuel_LeftLose;
+        mgResultDuel_RightState = mgResultDuel_RightWin;
     }
-    func_80108E18_mgresultduel();
+    mgResultDuel_StartHostOutcome();
 }
 
-void func_80107618_mgresultduel(void) {
+// Starts both draw motions.
+void mgResultDuel_StartDraw(void) {
     HuPrcSleep(2);
-    D_80109344_mgresultduel = func_80106CA0_mgresultduel;
-    D_80109330_mgresultduel = func_80107244_mgresultduel;
+    mgResultDuel_LeftState = mgResultDuel_LeftDraw;
+    mgResultDuel_RightState = mgResultDuel_RightLose;
 }
 
-void func_80107654_mgresultduel(omObjData *obj) {
-    s16 i;
+// Waits, then starts the payout. The motion time is read only once.
+void mgResultDuel_WaitMotionThenPay(omObjData *obj) {
+    s16 model;
     f32 cur;
     f32 end;
 
-    i = obj->model[1];
-    cur = HmfModelData[i].unk40;
-    end = D_800CCF58_main[HmfModelData[i].unk02].unk02;
+    model = obj->model[1];
+    cur = HmfModelData[model].unk40;
+    end = D_800CCF58_main[HmfModelData[model].unk02].unk02;
     while (end <= cur) {
         HuPrcVSleep();
     }
     HuPrcSleep(10);
-    func_80108304_mgresultduel();
+    mgResultDuel_StartPayout();
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-typedef struct MrdCoin {
-    /* 0x00 */ u8 active;
-    /* 0x02 */ u16 spr;
-    /* 0x04 */ s32 timer;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 vel;
-} MrdCoin;
-
-typedef struct MrdSprModelEntry {
-    /* 0x00 */ u16 model;
-    /* 0x02 */ u16 unk2;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ u8 pad[0x1A];
-} MrdSprModelEntry;
-
-extern MrdSprModelEntry *D_800CBB60_main;
-extern u16 D_80108F30_mgresultduel;
-extern u16 D_80108F32_mgresultduel;
-extern MrdCoin D_80108F38_mgresultduel[];
-extern MrdCoin D_80109118_mgresultduel[];
-extern omObjData *D_8010931C_mgresultduel;
 s16 HmfSprModelLink(s16, s32);
 void Hu3DModelObjAllAttrChange(s16, s32, s32);
-void func_80107AF4_mgresultduel(void);
-void func_80107AFC_mgresultduel(void);
+void mgResultDuel_CoinIdle(void);
+void mgResultDuel_CoinDestroy(void);
 
-void func_80107710_mgresultduel(void) {
+// Creates the coin and sparkle models and runs their state.
+void mgResultDuel_CoinProc(void) {
     omObjData *obj;
     void *data;
     s8 i;
 
     obj = omAddObj(20, 42, 0, -1, NULL);
-    D_8010931C_mgresultduel = obj;
+    mgResultDuel_CoinObj = obj;
     data = DataRead(0x210026);
-    D_80108F30_mgresultduel = HmfSprModelCreate(data, 0x2BD, 8);
+    mgResultDuel_CoinSprModel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[D_80108F30_mgresultduel].model, 0x70000000, 0x70000000);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgResultDuel_CoinSprModel].model, 0x70000000, 0x70000000);
     for (i = 0; i < 20; i++) {
-        D_80108F38_mgresultduel[i].active = 0;
-        D_80108F38_mgresultduel[i].spr = HmfSprModelLink(D_80108F30_mgresultduel, 8);
-        D_80108F38_mgresultduel[i].timer = 0;
-        obj->model[i + 1] = D_800CBB60_main[D_80108F38_mgresultduel[i].spr].model;
+        mgResultDuel_Coins[i].active = 0;
+        mgResultDuel_Coins[i].spr = HmfSprModelLink(mgResultDuel_CoinSprModel, 8);
+        mgResultDuel_Coins[i].timer = 0;
+        obj->model[i + 1] = D_800CBB60_main[mgResultDuel_Coins[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 1], 1);
         Hu3DMotionSpeedSet(obj->model[i + 1], 2.0f);
         Hu3DModelScaleSet(D_800CBB60_main[i + 1].model, 1.5f, 1.5f, 1.5f);
     }
     data = DataRead(0xC);
-    D_80108F32_mgresultduel = HmfSprModelCreate(data, 0x2BD, 8);
+    mgResultDuel_SparkSprModel = HmfSprModelCreate(data, 0x2BD, 8);
     DataClose(data);
-    Hu3DModelObjAllAttrChange(D_800CBB60_main[D_80108F32_mgresultduel].model, 0x70000000, 0x70000000);
-    Hu3DModelScaleSet(D_800CBB60_main[D_80108F32_mgresultduel].model, 1.0f, 1.0f, 1.0f);
+    Hu3DModelObjAllAttrChange(D_800CBB60_main[mgResultDuel_SparkSprModel].model, 0x70000000, 0x70000000);
+    Hu3DModelScaleSet(D_800CBB60_main[mgResultDuel_SparkSprModel].model, 1.0f, 1.0f, 1.0f);
     for (i = 0; i < 20; i++) {
-        D_80109118_mgresultduel[i].active = 0;
-        D_80109118_mgresultduel[i].spr = HmfSprModelLink(D_80108F32_mgresultduel, 8);
-        D_80109118_mgresultduel[i].timer = 0;
-        obj->model[i + 21] = D_800CBB60_main[D_80109118_mgresultduel[i].spr].model;
+        mgResultDuel_Sparks[i].active = 0;
+        mgResultDuel_Sparks[i].spr = HmfSprModelLink(mgResultDuel_SparkSprModel, 8);
+        mgResultDuel_Sparks[i].timer = 0;
+        obj->model[i + 21] = D_800CBB60_main[mgResultDuel_Sparks[i].spr].model;
         Hu3DModelPosSet(obj->model[i + 21], 0.0f, 400.0f, 0.0f);
         Hu3DModelCameraSet(obj->model[i + 21], 1);
         Hu3DMotionSpeedSet(obj->model[i + 21], 1.0f);
@@ -383,64 +321,61 @@ void func_80107710_mgresultduel(void) {
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    omPrcSetDestructor(0, func_80107AFC_mgresultduel);
-    D_80109320_mgresultduel = func_80107AF4_mgresultduel;
+    omPrcSetDestructor(0, mgResultDuel_CoinDestroy);
+    mgResultDuel_CoinState = mgResultDuel_CoinIdle;
     while (TRUE) {
-        ((void (*)(omObjData *))D_80109320_mgresultduel)(obj);
+        ((void (*)(omObjData *))mgResultDuel_CoinState)(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80107AF4_mgresultduel(void) {
+// Empty state.
+void mgResultDuel_CoinIdle(void) {
 }
 
-void func_80107AFC_mgresultduel(void) {
+// Empty destructor.
+void mgResultDuel_CoinDestroy(void) {
 }
 
-extern omObjData *D_8010931C_mgresultduel;
-extern s32 D_80108E80_mgresultduel;
-extern s32 D_80108E84_mgresultduel;
-extern s32 D_80108E88_mgresultduel;
-extern s32 D_80108E8C_mgresultduel;
-extern s32 D_80108E90_mgresultduel;
-extern s32 D_80108E94_mgresultduel;
-
-void func_80107B04_mgresultduel(s32 n) {
+// Resets the coins for a payout of n, at most 50.
+void mgResultDuel_InitCoins(s32 n) {
     omObjData *obj;
     s8 i;
 
-    obj = D_8010931C_mgresultduel;
+    obj = mgResultDuel_CoinObj;
     if (n <= 0) {
         return;
     }
     n = (n > 50) ? 50 : n;
-    D_80108E84_mgresultduel = n;
-    D_80108E88_mgresultduel = 0;
-    D_80108E80_mgresultduel = 0;
-    D_80108E8C_mgresultduel = 0;
+    mgResultDuel_CoinTotal = n;
+    mgResultDuel_CoinsLaunched = 0;
+    mgResultDuel_CoinFrame = 0;
+    mgResultDuel_CoinsLanded = 0;
     if (n <= 100) {
-        D_80108E90_mgresultduel = n;
+        mgResultDuel_CoinLaunchNum = n;
     } else {
-        D_80108E90_mgresultduel = 100;
+        mgResultDuel_CoinLaunchNum = 100;
     }
-    D_80108E94_mgresultduel = 4;
+    mgResultDuel_CoinInterval = 4;
     for (i = 0; i < 20; i++) {
-        D_80108F38_mgresultduel[i].active = 0;
-        D_80108F38_mgresultduel[i].timer = 0;
-        D_80108F38_mgresultduel[i].unk8 = D_80108F38_mgresultduel[i].unkC = D_80108F38_mgresultduel[i].unk10 = 0.0f;
-        D_80108F38_mgresultduel[i].vel = -10.0f;
+        mgResultDuel_Coins[i].active = 0;
+        mgResultDuel_Coins[i].timer = 0;
+        mgResultDuel_Coins[i].offsetX = mgResultDuel_Coins[i].offsetY = mgResultDuel_Coins[i].offsetZ = 0.0f;
+        mgResultDuel_Coins[i].vel = -10.0f;
         Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
         Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
     }
 }
 
-void func_80107C74_mgresultduel(s32 arg0, u8 arg1) {
-    D_801092F8_mgresultduel = arg1;
-    func_80107B04_mgresultduel(arg0);
-    D_80109320_mgresultduel = (void (*)(void))func_80107CA4_mgresultduel;
+// Starts throwing n coins toward one side.
+void mgResultDuel_StartCoins(s32 num, u8 side) {
+    mgResultDuel_CoinSide = side;
+    mgResultDuel_InitCoins(num);
+    mgResultDuel_CoinState = (void (*)(void))mgResultDuel_UpdateCoins;
 }
 
-void func_80107CA4_mgresultduel(omObjData *obj) {
+// Launches coins and flies them in an arc. Each becomes a sparkle at the end.
+void mgResultDuel_UpdateCoins(omObjData *obj) {
     MrdSprModelEntry *spr;
     MrdAnimBank *bank;
     MrdAnimEntry *anim;
@@ -453,159 +388,157 @@ void func_80107CA4_mgresultduel(omObjData *obj) {
     s32 who;
     s8 i;
 
-    if (D_80108E88_mgresultduel < D_80108E90_mgresultduel) {
+    if (mgResultDuel_CoinsLaunched < mgResultDuel_CoinLaunchNum) {
         made = 0;
         for (i = 0; i < 20; i++) {
-            if (D_80108F38_mgresultduel[i].active != 1 && D_80108E80_mgresultduel % D_80108E94_mgresultduel == 0) {
-                spr = &D_800CBB60_main[D_80108F38_mgresultduel[i].spr];
+            if (mgResultDuel_Coins[i].active != 1 && mgResultDuel_CoinFrame % mgResultDuel_CoinInterval == 0) {
+                spr = &D_800CBB60_main[mgResultDuel_Coins[i].spr];
                 bank = &HuAnimDataTbl[spr->unk2];
                 anim = &bank->anims[spr->unk6];
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-                if (D_80108E84_mgresultduel >= 20) {
+                if (mgResultDuel_CoinTotal >= 20) {
                     max = (rand8() & 1) + 1;
                 } else {
                     max = 1;
                 }
                 Hu3DModelPosSet(obj->model[i + 1], 0.0f, 400.0f, 0.0f);
-                D_80108F38_mgresultduel[i].unk8 = rand8() % 40 - 20;
-                D_80108F38_mgresultduel[i].unkC = rand8() % 40 - 20;
-                D_80108F38_mgresultduel[i].unk10 = rand8() % 40 - 20;
-                D_80108F38_mgresultduel[i].active = 1;
-                D_80108F38_mgresultduel[i].timer = 0;
+                mgResultDuel_Coins[i].offsetX = rand8() % 40 - 20;
+                mgResultDuel_Coins[i].offsetY = rand8() % 40 - 20;
+                mgResultDuel_Coins[i].offsetZ = rand8() % 40 - 20;
+                mgResultDuel_Coins[i].active = 1;
+                mgResultDuel_Coins[i].timer = 0;
                 spr->unk4 = rand8() % anim->count;
                 spr->unk8 = 0;
-                if (++D_80108E88_mgresultduel >= D_80108E90_mgresultduel || ++made >= max) {
+                if (++mgResultDuel_CoinsLaunched >= mgResultDuel_CoinLaunchNum || ++made >= max) {
                     break;
                 }
             }
         }
-    } else if (D_80108E9C_mgresultduel == 0) {
-        func_80106560_mgresultduel();
-        D_80108E9C_mgresultduel = 1;
+    } else if (mgResultDuel_BankSettleF == 0) {
+        mgResultDuel_StartBankSettle();
+        mgResultDuel_BankSettleF = 1;
     }
     for (i = 0; i < 20; i++) {
-        if (D_80108F38_mgresultduel[i].active != 0) {
-            x = D_80108F38_mgresultduel[i].timer * 8.8f + D_80108F38_mgresultduel[i].unk8;
-            y = sindf(D_80108F38_mgresultduel[i].timer * 7.2f) * 170.0f + D_80108F38_mgresultduel[i].unkC;
-            z = D_80108F38_mgresultduel[i].unk10;
+        if (mgResultDuel_Coins[i].active != 0) {
+            x = mgResultDuel_Coins[i].timer * 8.8f + mgResultDuel_Coins[i].offsetX;
+            y = sindf(mgResultDuel_Coins[i].timer * 7.2f) * 170.0f + mgResultDuel_Coins[i].offsetY;
+            z = mgResultDuel_Coins[i].offsetZ;
             mdl = obj->model[i + 1];
-            Hu3DModelPosSet(mdl, x * (s8)D_801092F8_mgresultduel, y + 170.0f, z + 2300.0f);
-            D_80108F38_mgresultduel[i].timer++;
-            if (D_80108F38_mgresultduel[i].timer >= 25) {
-                D_80108E8C_mgresultduel++;
-                D_80108F38_mgresultduel[i].active = 0;
+            Hu3DModelPosSet(mdl, x * (s8)mgResultDuel_CoinSide, y + 170.0f, z + 2300.0f);
+            mgResultDuel_Coins[i].timer++;
+            if (mgResultDuel_Coins[i].timer >= 25) {
+                mgResultDuel_CoinsLanded++;
+                mgResultDuel_Coins[i].active = 0;
                 mdl = obj->model[i + 1];
                 Hu3DModelAttrChange(mdl, 4, 4);
                 mdl = obj->model[i + 21];
                 Hu3DModelAttrChange(mdl, 4, 0);
                 mdl = obj->model[i + 21];
-                Hu3DModelPosSet(mdl, x * (s8)D_801092F8_mgresultduel, y + 170.0f, z + 2300.0f);
+                Hu3DModelPosSet(mdl, x * (s8)mgResultDuel_CoinSide, y + 170.0f, z + 2300.0f);
                 mdl = obj->model[i + 21];
                 Hu3DMotionTimeSet(mdl, 0.0f);
-                HmfSprFrameSet(D_80109118_mgresultduel[i].spr, 0);
+                HmfSprFrameSet(mgResultDuel_Sparks[i].spr, 0);
                 HuAudFXPlay(9);
-                if (D_80108E98_mgresultduel == 0) {
-                    if (D_80109318_mgresultduel == -1) {
-                        who = D_80109310_mgresultduel[0];
+                if (mgResultDuel_VibratedF == 0) {
+                    if (mgResultDuel_WinSide == -1) {
+                        who = mgResultDuel_PlayerNo[0];
                     } else {
-                        who = D_80109311_mgresultduel;
+                        who = mgResultDuel_RightPlayerNo;
                     }
                     if (!(GwPlayer[who].stat & 1)) {
                         omVibrate(who, 5, 0, 5);
                     }
-                    D_80108E98_mgresultduel = 1;
+                    mgResultDuel_VibratedF = 1;
                 }
             }
         }
     }
-    D_80108E80_mgresultduel++;
-    if (D_80108E84_mgresultduel <= D_80108E8C_mgresultduel) {
-        D_80108E9C_mgresultduel = 0;
-        func_8010751C_mgresultduel(D_80109318_mgresultduel);
-        D_80109320_mgresultduel = func_80107AF4_mgresultduel;
+    mgResultDuel_CoinFrame++;
+    if (mgResultDuel_CoinTotal <= mgResultDuel_CoinsLanded) {
+        mgResultDuel_BankSettleF = 0;
+        mgResultDuel_StartOutcome(mgResultDuel_WinSide);
+        mgResultDuel_CoinState = mgResultDuel_CoinIdle;
     }
 }
 
-void func_80108304_mgresultduel(void) {
-    D_80109320_mgresultduel = func_80108318_mgresultduel;
+// Starts the payout.
+void mgResultDuel_StartPayout(void) {
+    mgResultDuel_CoinState = mgResultDuel_UpdatePayout;
 }
 
-extern s32 D_80109314_mgresultduel;
 void func_800E1504_name_81(s32 playerNo, s32 amount, s32 x, s32 y);
 void func_800F37E0_name_81(s32 playerNo, s32 amount);
 
-void func_80108318_mgresultduel(void) {
+// Adds the prize to the winner's status display.
+void mgResultDuel_UpdatePayout(void) {
     Vec pos;
     Vec2f scr;
     omObjData *obj;
     s16 p;
 
     func_800F79E8_name_81(-1);
-    if (D_80109318_mgresultduel != 2) {
-        if (D_80109318_mgresultduel == -1) {
-            obj = D_80109340_mgresultduel.unk_00;
+    if (mgResultDuel_WinSide != 2) {
+        if (mgResultDuel_WinSide == -1) {
+            obj = mgResultDuel_Left.unk_00;
         } else {
-            obj = D_8010932C_mgresultduel.unk_00;
+            obj = mgResultDuel_Right.unk_00;
         }
         pos.x = HmfModelData[obj->model[1]].pos.x;
         pos.y = HmfModelData[obj->model[1]].pos.y + 120.0f;
         pos.z = HmfModelData[obj->model[1]].pos.z;
         Hu3DCam3DToScreen(0, &pos, &scr);
         func_800E0CEC_name_81();
-        if (D_80109318_mgresultduel == -1) {
-            p = D_80109310_mgresultduel[0];
-            func_800E1504_name_81(D_80109310_mgresultduel[0], D_80109314_mgresultduel, scr.x, scr.y);
+        if (mgResultDuel_WinSide == -1) {
+            p = mgResultDuel_PlayerNo[0];
+            func_800E1504_name_81(mgResultDuel_PlayerNo[0], mgResultDuel_PrizeCoins, scr.x, scr.y);
         } else {
-            p = D_80109311_mgresultduel;
-            func_800E1504_name_81(D_80109311_mgresultduel, D_80109314_mgresultduel, scr.x, scr.y);
+            p = mgResultDuel_RightPlayerNo;
+            func_800E1504_name_81(mgResultDuel_RightPlayerNo, mgResultDuel_PrizeCoins, scr.x, scr.y);
         }
         HuPrcSleep(20);
-        func_800F37E0_name_81(p, D_80109314_mgresultduel);
+        func_800F37E0_name_81(p, mgResultDuel_PrizeCoins);
         HuPrcSleep(20);
         func_800E0E38_name_81();
     } else {
         HuPrcSleep(40);
     }
-    func_80106730_mgresultduel();
-    D_80109320_mgresultduel = func_80107AF4_mgresultduel;
+    mgResultDuel_StartBankCounter();
+    mgResultDuel_CoinState = mgResultDuel_CoinIdle;
 }
 
-const char D_80108EC0_mgresultduel[] = "bell";
+const char mgResultDuel_BellName[] = "bell";
 
-extern UnkOmData D_80109324_mgresultduel;
-extern s32 D_80109300_mgresultduel[3];
-extern s16 D_8010930C_mgresultduel;
-extern s16 D_80109302_mgresultduel;
 void HmfAnimFlagSet(s16, s32, s32);
 s16 HuAnimDataRead(void *);
-void func_80108818_mgresultduel(void);
-void func_80108D28_mgresultduel(void);
-void func_80108D30_mgresultduel(s16 model, s16 index, s16 motion);
+void mgResultDuel_HostIdle(void);
+void mgResultDuel_HostDestroy(void);
+void mgResultDuel_SetModelMotion(s16 model, s16 index, s16 motion);
 
-void func_801084B0_mgresultduel(void) {
+// Creates the host and runs its state.
+void mgResultDuel_HostProc(void) {
     omObjData *obj;
     void *data;
 
     obj = omAddObj(20, 5, 6, -1, NULL);
-    D_80109324_mgresultduel.unk_00 = obj;
+    mgResultDuel_Host.unk_00 = obj;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
     data = DataRead(0xA007E);
-    D_80109300_mgresultduel[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
+    mgResultDuel_HostMotions[0] = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_80109302_mgresultduel, 1, 0);
-    HmfAnimBankSet(D_80109302_mgresultduel, 0);
-    D_8010930C_mgresultduel = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80109302_mgresultduel, 0, "c204n_0_DEF");
-    D_80109300_mgresultduel[0] = HmfAnimTbl[D_80109300_mgresultduel[0]].unk_00;
+    HmfAnimFlagSet(mgResultDuel_HostMotion0Low, 1, 0);
+    HmfAnimBankSet(mgResultDuel_HostMotion0Low, 0);
+    mgResultDuel_HostAnimSlot = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mgResultDuel_HostMotion0Low, 0, "c204n_0_DEF");
+    mgResultDuel_HostMotions[0] = HmfAnimTbl[mgResultDuel_HostMotions[0]].unk_00;
     data = DataRead(0xA0081);
-    D_80109300_mgresultduel[1] = HuAnimDataRead(data);
+    mgResultDuel_HostMotions[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     data = DataRead(0xA0084);
-    D_80109300_mgresultduel[2] = HuAnimDataRead(data);
+    mgResultDuel_HostMotions[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_80108D30_mgresultduel(obj->model[1], D_8010930C_mgresultduel, D_80109302_mgresultduel);
+    mgResultDuel_SetModelMotion(obj->model[1], mgResultDuel_HostAnimSlot, mgResultDuel_HostMotion0Low);
     obj->model[2] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[2], 0.0f, -5.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[2], 1.0f, 1.0f, 1.0f);
@@ -622,25 +555,23 @@ void func_801084B0_mgresultduel(void) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], 700.0f, 300.0f, 1600.0f);
     Hu3DModelPosSet(obj->model[2], 700.0f, -5.0f, 1600.0f);
-    omPrcSetDestructor(0, func_80108D28_mgresultduel);
-    D_80109324_mgresultduel.objFunc = (void (*)(omObjData *))func_80108818_mgresultduel;
+    omPrcSetDestructor(0, mgResultDuel_HostDestroy);
+    mgResultDuel_Host.objFunc = (void (*)(omObjData *))mgResultDuel_HostIdle;
     while (TRUE) {
-        D_80109324_mgresultduel.objFunc(obj);
+        mgResultDuel_Host.objFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80108818_mgresultduel(void) {
+// Empty state.
+void mgResultDuel_HostIdle(void) {
 }
 
-extern const f32 D_80108ED4_mgresultduel[5][3];
-extern const f32 D_80108F10_mgresultduel[];
-extern const f32 D_80108F18_mgresultduel[];
-extern s16 D_80109306_mgresultduel;
 f32 HuCurveInterp(f32 *, f32 *, f32);
-void func_8010654C_mgresultduel(void);
+void mgResultDuel_StartBankBurst(void);
 
-void func_80108820_mgresultduel(omObjData *obj) {
+// Flies the host to the bank along a spline, hits it, and moves beside it.
+void mgResultDuel_UpdateHostFlight(omObjData *obj) {
     f32 pts[4];
     f32 pos[3];
     omObjData *other;
@@ -653,7 +584,7 @@ void func_80108820_mgresultduel(omObjData *obj) {
     s8 i;
     s8 j;
 
-    other = D_80109338_mgresultduel.unk_00;
+    other = mgResultDuel_Bank.unk_00;
     flag = 0;
     x = 700.0f;
     z = 1600.0f;
@@ -665,12 +596,12 @@ void func_80108820_mgresultduel(omObjData *obj) {
     while (TRUE) {
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 4; j++) {
-                pts[j] = D_80108ED4_mgresultduel[j + seg][i];
+                pts[j] = mgResultDuel_HostPath[j + seg][i];
             }
-            pos[i] = HuCurveInterp(pts, &D_80108F10_mgresultduel[seg], t);
+            pos[i] = HuCurveInterp(pts, &mgResultDuel_HostPathKeys[seg], t);
         }
         t += 1.0f;
-        if (D_80108F18_mgresultduel[seg] <= t) {
+        if (mgResultDuel_HostPathEnds[seg] <= t) {
             seg++;
             if (seg + 3 >= 5) {
                 break;
@@ -684,7 +615,7 @@ void func_80108820_mgresultduel(omObjData *obj) {
     z = pos[2];
     Hu3DModelPosSet(obj->model[1], x, pos[1], z);
     Hu3DModelPosSet(obj->model[2], x, -0.5f, z);
-    func_80108D30_mgresultduel(obj->model[1], D_8010930C_mgresultduel, D_80109306_mgresultduel);
+    mgResultDuel_SetModelMotion(obj->model[1], mgResultDuel_HostAnimSlot, mgResultDuel_HostMotion1Low);
     HuPrcSleep(12);
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
     for (i = 0; i < 6; i++) {
@@ -692,7 +623,7 @@ void func_80108820_mgresultduel(omObjData *obj) {
         Hu3DModelPosSet(obj->model[1], x, pos[1] - d, z);
         if (i >= 2 && !flag) {
             flag = 1;
-            func_8010654C_mgresultduel();
+            mgResultDuel_StartBankBurst();
         }
         HuPrcVSleep();
     }
@@ -713,13 +644,15 @@ void func_80108820_mgresultduel(omObjData *obj) {
         Hu3DModelPosSet(obj->model[1], x, d + pos[1], z);
         HuPrcVSleep();
     }
-    D_80109328_mgresultduel = func_80108818_mgresultduel;
+    mgResultDuel_HostState = mgResultDuel_HostIdle;
 }
 
-void func_80108D28_mgresultduel(void) {
+// Empty destructor.
+void mgResultDuel_HostDestroy(void) {
 }
 
-void func_80108D30_mgresultduel(s16 model, s16 index, s16 motion) {
+// Switches an animated model to another motion. -1 turns the animation off.
+void mgResultDuel_SetModelMotion(s16 model, s16 index, s16 motion) {
     MotionLinkWork *work;
 
     if (index >= 0) {
@@ -737,23 +670,23 @@ void func_80108D30_mgresultduel(s16 model, s16 index, s16 motion) {
     }
 }
 
-void func_80108E04_mgresultduel(void) {
-    D_80109328_mgresultduel = func_80108820_mgresultduel;
+// Sends the host to the bank.
+void mgResultDuel_StartHostFlight(void) {
+    mgResultDuel_HostState = mgResultDuel_UpdateHostFlight;
 }
 
-void func_80108E18_mgresultduel(void) {
-    D_80109328_mgresultduel = func_80108E2C_mgresultduel;
+// Starts the host's result motion.
+void mgResultDuel_StartHostOutcome(void) {
+    mgResultDuel_HostState = mgResultDuel_UpdateHostOutcome;
 }
 
-extern s16 D_8010930A_mgresultduel;
-extern s16 D_8010930C_mgresultduel;
-
-void func_80108E2C_mgresultduel(omObjData *obj) {
-    func_80108D30_mgresultduel(obj->model[1], D_8010930C_mgresultduel, D_8010930A_mgresultduel);
-    D_80109328_mgresultduel = func_80108818_mgresultduel;
+// Sets the host's result motion once.
+void mgResultDuel_UpdateHostOutcome(omObjData *obj) {
+    mgResultDuel_SetModelMotion(obj->model[1], mgResultDuel_HostAnimSlot, mgResultDuel_HostMotion2Low);
+    mgResultDuel_HostState = mgResultDuel_HostIdle;
 }
 
-const f32 D_80108ED4_mgresultduel[5][3] = {
+const f32 mgResultDuel_HostPath[5][3] = {
     { 1000.0f, 2000.0f, 1500.0f },
     { 600.0f, 600.0f, 1800.0f },
     { 300.0f, 50.0f, 2000.0f },
@@ -761,6 +694,6 @@ const f32 D_80108ED4_mgresultduel[5][3] = {
     { 0.0f, 800.0f, 2400.0f },
 };
 
-const f32 D_80108F10_mgresultduel[] = { 0.0f, 5.0f };
+const f32 mgResultDuel_HostPathKeys[] = { 0.0f, 5.0f };
 
-const f32 D_80108F18_mgresultduel[] = { 15.0f, 40.0f, 80.0f, 0.0f, 0.0f, 0.0f };
+const f32 mgResultDuel_HostPathEnds[] = { 15.0f, 40.0f, 80.0f, 0.0f, 0.0f, 0.0f };

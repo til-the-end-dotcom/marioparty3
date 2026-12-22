@@ -6,7 +6,7 @@
 // Two players ride a platform down into the scene, then a host explains the duel rules.
 // The messages are 0x2500 to 0x250C. It ends by setting D_800D530C_main.
 //
-// Unnamed shared functions used (meanings inferred from use):
+// Shared functions used (meanings inferred from use):
 //   func_800EF754_name_81  waits until the player closes the message
 //   func_800EBC60_name_81 / func_800EBF2C_name_81  processes that turn / move something
 //   func_800EB7BC_name_81  gives the direction that faces the camera

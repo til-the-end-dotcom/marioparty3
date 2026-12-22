@@ -104,7 +104,7 @@ extern s16 D_800EB934_minigame;
 void func_8010BE24_end_of_the_line(omObjData *);
 
 void HuSndSeFxMixSet(s16, s32);
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 extern s16 D_8010C626_end_of_the_line[][12];
 extern u16 D_8010C754_end_of_the_line;
 typedef struct EotlCartSe {
@@ -165,7 +165,7 @@ extern s16 D_8010C780_end_of_the_line;
 void HmfLightStatSet(s32, s32, s32);
 void omCameraViewAddMulti(s32);
 void CharVoiceInit(void);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_80105E0C_end_of_the_line(omObjData *);
 void func_80106444_end_of_the_line(omObjData *);
 void func_80107F0C_end_of_the_line(void);
@@ -249,7 +249,7 @@ void func_801059A0_end_of_the_line(void) {
     D_8010C780_end_of_the_line = espFileLoad(0x38001F);
     func_80107F0C_end_of_the_line();
     func_8010C3F4_end_of_the_line();
-    func_800E5EA0_minigame(D_8010C5A0_end_of_the_line);
+    MgFlowInit(D_8010C5A0_end_of_the_line);
 }
 
 void func_80105E0C_end_of_the_line(omObjData *obj) {
@@ -325,7 +325,7 @@ typedef struct EotlCartWork {
 } EotlCartWork;
 
 extern u16 D_8010C650_end_of_the_line;
-u16 func_800E6E9C_minigame(void);
+u16 MgFlowTimeGet(void);
 void func_8010C580_end_of_the_line(void);
 void func_8010AF28_end_of_the_line(omObjData *);
 void func_8010B064_end_of_the_line(void);
@@ -346,7 +346,7 @@ void func_80105E88_end_of_the_line(omObjData *obj) {
     u8 state;
 
     if (D_8010C650_end_of_the_line == 0) {
-        state = func_800E6F40_minigame();
+        state = MgFlowUpdate();
         switch (state) {
             case 0:
                 if (D_8010C730_end_of_the_line == 0) {
@@ -381,8 +381,8 @@ void func_80105E88_end_of_the_line(omObjData *obj) {
                             work->se = -1;
                         }
                     }
-                    func_800E6F0C_minigame(3);
-                } else if (func_800E6E9C_minigame() == 9000 || D_8010C75A_end_of_the_line == 1) {
+                    MgFlowStateSet(3);
+                } else if (MgFlowTimeGet() == 9000 || D_8010C75A_end_of_the_line == 1) {
                     D_8010C75A_end_of_the_line = 1;
                     D_8010C75C_end_of_the_line = 1;
                     GMesTimerValueSet(0);
@@ -390,7 +390,7 @@ void func_80105E88_end_of_the_line(omObjData *obj) {
                     other = D_8010C73C_end_of_the_line[1]->data;
                     if (work->mode == 1 && other->mode == 1) {
                         D_8010C5A0_end_of_the_line[6] = 4;
-                        func_800E6F0C_minigame(3);
+                        MgFlowStateSet(3);
                         *(s16 *)&D_8010C5A0_end_of_the_line[0x22] = 60;
                         D_8010C734_end_of_the_line = (s32)omAddObj(4, 0, 0, -1, (void (*)(omObjData *))func_8010B064_end_of_the_line);
                         D_8010C756_end_of_the_line = 3;
@@ -1219,7 +1219,7 @@ void func_8010A91C_end_of_the_line(omObjData *, s32);
 void func_80109E70_end_of_the_line(omObjData *);
 void func_8010B4EC_end_of_the_line(omObjData *);
 void espScaleSet(u16, f32, f32);
-s32 func_800E6E8C_minigame();
+s32 MgFlowStateGet();
 
 void func_8010937C_end_of_the_line(omObjData *obj) {
     f32 lim[2];
@@ -1298,7 +1298,7 @@ void func_8010937C_end_of_the_line(omObjData *obj) {
         } else if ((s8)btn > 0) {
             work->dir = 0;
         }
-        if (D_8010C75A_end_of_the_line == 0 && D_8010C758_end_of_the_line == 0 && (u8)func_800E6E8C_minigame() == 2) {
+        if (D_8010C75A_end_of_the_line == 0 && D_8010C758_end_of_the_line == 0 && (u8)MgFlowStateGet() == 2) {
             if (work->prevDir != work->dir) {
                 HuAudFXPlay(D_8010C622_end_of_the_line[work->index][0]);
             }
@@ -1577,7 +1577,7 @@ void func_8010A7D0_end_of_the_line(void) {
 void func_8010A8B4_end_of_the_line(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[2], HmfModelData[obj->motion[3]].unk02, 0, 6, 0);
     obj->func = NULL;
-    func_800E6F0C_minigame(4);
+    MgFlowStateSet(4);
 }
 
 void func_8010A91C_end_of_the_line(omObjData *obj, s32 speed) {
@@ -1749,7 +1749,7 @@ void func_8010AF28_end_of_the_line(omObjData *obj) {
             if (obj->work[0] == 1) {
                 omDelObj(obj);
                 D_8010C730_end_of_the_line = 0;
-                func_800E6F0C_minigame(1);
+                MgFlowStateSet(1);
             }
             for (i = 0; i < 2; i++) {
                 cart = D_8010C73C_end_of_the_line[i]->data;
@@ -1790,7 +1790,7 @@ void func_8010B064_end_of_the_line(void) {
                     func_8010A8B4_end_of_the_line(D_8010C73C_end_of_the_line[0]);
                     func_8010A8B4_end_of_the_line(D_8010C73C_end_of_the_line[1]);
                 }
-                func_800E6F0C_minigame(4);
+                MgFlowStateSet(4);
                 D_8010C756_end_of_the_line = 2;
             }
             break;

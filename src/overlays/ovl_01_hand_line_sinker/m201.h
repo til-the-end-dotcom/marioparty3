@@ -24,7 +24,7 @@
 #define MODEL_HIDDEN 4
 #define MODEL_ATTACHED 0x4000 // Follows the model it was attached to with Hu3DModelHookSet.
 
-// Stages of a minigame, as returned by func_800E6E8C_minigame.
+// Stages of a minigame, as returned by MgFlowStateGet.
 enum {
     STAGE_INTRO = 0,
     STAGE_START = 1,
@@ -198,7 +198,7 @@ typedef struct M201EffectWork {
 //   Hu3DModelHookSet(model, parent, name)    attach a model to a named part of another
 //   omSetObjFlagBit(obj, flags)             set flags in obj->unk10
 //   HuAudFXPlayPlayerChecked, CharFXPlayPlayer     play a sound for a player
-//   func_800E6E8C_minigame, func_800E6F0C_minigame   get and set the minigame stage
+//   MgFlowStateGet, MgFlowStateSet   get and set the minigame stage
 
 // Data
 extern s32 m201_minigameWork;

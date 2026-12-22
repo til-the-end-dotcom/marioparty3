@@ -110,7 +110,7 @@ void *HuMemAllocTag(s32 size, s16 tag);
 void Hu3DModelHookSet(s16, s16, char *);
 void func_8010817C_bobbing_bow_loons(omObjData *);
 
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 s32 func_80107174_bobbing_bow_loons(void);
 extern s16 D_80109B0E_bobbing_bow_loons;
 
@@ -133,7 +133,7 @@ void func_8010805C_bobbing_bow_loons(void);
 void func_80109680_bobbing_bow_loons(void);
 void func_80105AE8_bobbing_bow_loons(void);
 void Hu3DGridHitListInit(void *, s32);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 extern u8 D_800EBEB0_minigame[];
 extern s32 D_800EBE24_minigame;
 extern u8 D_80109720_bobbing_bow_loons[];
@@ -197,8 +197,8 @@ extern u16 D_800D530C_main;
 void Hu3DModelObjAllAttrChange(s16, s32, s32);
 void Hu3DModelTexReplace(s16, char *, char *);
 void HuAudFXStopAll(void);
-u16 func_800E6E9C_minigame(void);
-u8 func_800E6F40_minigame(omObjData *);
+u16 MgFlowTimeGet(void);
+u8 MgFlowUpdate(omObjData *);
 
 void func_801059A0_bobbing_bow_loons(void) {
     omInitObjMan(30, 10);
@@ -208,7 +208,7 @@ void func_801059A0_bobbing_bow_loons(void) {
     func_80105AE8_bobbing_bow_loons();
     omSysObjInit();
     Hu3DBGColorSet(0, 0, 0);
-    func_800E5EA0_minigame(D_80109720_bobbing_bow_loons);
+    MgFlowInit(D_80109720_bobbing_bow_loons);
     WipeCreateIn(0xFF, 16);
     func_80105B64_bobbing_bow_loons();
     func_80105D04_bobbing_bow_loons();
@@ -490,15 +490,15 @@ void func_80106A34_bobbing_bow_loons(omObjData *obj) {
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
-    switch (func_800E6F40_minigame(obj)) {
+    switch (MgFlowUpdate(obj)) {
         case 0:
-            if (func_800E6E9C_minigame() == 1) {
+            if (MgFlowTimeGet() == 1) {
                 HuAudSeqPlay(0x44);
             }
             if (HmfModelData[D_80109B1C_bobbing_bow_loons->model[0]].unk40 == hitFrames[GwPlayer[D_80109B0C_bobbing_bow_loons].chr]) {
                 HuAudFXPlay(0x4DA);
             }
-            if (func_800E6E9C_minigame() == 15) {
+            if (MgFlowTimeGet() == 15) {
                 func_80107C48_bobbing_bow_loons();
                 HuAudFXPlay(0x4E0);
             }
@@ -506,7 +506,7 @@ void func_80106A34_bobbing_bow_loons(omObjData *obj) {
         case 1:
             break;
         case 2:
-            if (func_800E6E9C_minigame() == 0) {
+            if (MgFlowTimeGet() == 0) {
                 func_80107F68_bobbing_bow_loons();
                 func_80108894_bobbing_bow_loons();
             }
@@ -940,13 +940,13 @@ void func_8010817C_bobbing_bow_loons(omObjData *obj) {
         work->x -= 23.0f;
         hit = func_80107174_bobbing_bow_loons();
         if (hit != -1) {
-            func_800E6F0C_minigame(3);
+            MgFlowStateSet(3);
             func_801079E8_bobbing_bow_loons(hit);
             work->flags &= ~1;
             omVibrate(D_80109B0E_bobbing_bow_loons, 2, 2, 20);
         } else if (work->x <= -290.0f) {
             D_80109B04_bobbing_bow_loons = 0;
-            func_800E6F0C_minigame(3);
+            MgFlowStateSet(3);
             func_80108328_bobbing_bow_loons();
             work->flags &= ~1;
             omVibrate(D_80109B0E_bobbing_bow_loons, 20, 0, 20);
@@ -1026,7 +1026,7 @@ void func_80108354_bobbing_bow_loons(void) {
         HuPrcVSleep();
     }
     func_80109568_bobbing_bow_loons();
-    func_800E6F0C_minigame(3);
+    MgFlowStateSet(3);
     omDelPrcObj(NULL);
 }
 

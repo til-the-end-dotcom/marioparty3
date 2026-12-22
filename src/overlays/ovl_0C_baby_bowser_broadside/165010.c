@@ -145,7 +145,7 @@ typedef struct BroadsideFuncCtx {
 } BroadsideFuncCtx;
 extern s32 D_800A178C_main[][6];
 omObjData *CharVoicePlay(u32);
-void func_800E5690_minigame(omObjData *, u16);
+void MgPlayerMotionSet(omObjData *, u16);
 
 typedef struct BroadsideModelGroup {
     /* 0x00 */ omObjData *object;
@@ -204,8 +204,8 @@ extern s16 D_8011000C_baby_bowser_broadside;
 void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
 void Hu3DModelPrimColorSet(s16, u8, u8, u8, u8);
 void Hu3DModelEnvColorSet(s16, u8, u8, u8, u8);
-void func_800E18D8_minigame(void);
-void func_800E19F0_minigame(s8);
+void MgPhysicsInit(void);
+void MgShadowTypeSet(s8);
 void func_801062C4_baby_bowser_broadside(omObjData *);
 void func_80106288_baby_bowser_broadside(omObjData *);
 void func_80106E70_baby_bowser_broadside(omObjData *);
@@ -370,8 +370,8 @@ void func_80105F64_baby_bowser_broadside(omObjData *obj) {
     s16 i;
     s16 j;
 
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     func_80109F64_baby_bowser_broadside(NULL, 0, 0, 4);
     func_8010A0B4_baby_bowser_broadside(0, 0, NULL, func_80107630_baby_bowser_broadside, 0);
     obj->work[1] = 1;
@@ -600,8 +600,8 @@ typedef struct BroadsidePlayerWork {
     /* 0x00 */ char unk00[0x57];
     /* 0x57 */ s8 pad;
 } BroadsidePlayerWork;
-void func_800E1BA8_minigame(omObjData *, u32, s32, u16, s32, s32);
-void func_800E5A00_minigame(omObjData *, u16, s32, s32, u16);
+void MgPlayerCreate(omObjData *, u32, s32, u16, s32, s32);
+void MgPlayerMotionRegisterData(omObjData *, u16, s32, s32, u16);
 void func_8010E018_baby_bowser_broadside(BroadsideShot *, s32, f32, s16);
 void func_8010913C_baby_bowser_broadside(BroadsideFuncGroup *, BroadsideTurnCtx *);
 void func_80109434_baby_bowser_broadside();
@@ -622,19 +622,19 @@ void func_80107140_baby_bowser_broadside(omObjData *obj) {
     player->unk_02 = GwPlayer[obj->work[0]].chr;
     model = D_800A178C_main[player->unk_02][0];
     motion = D_800A178C_main[player->unk_02][1];
-    func_800E1BA8_minigame(obj, model, motion, obj->work[0], group, group);
+    MgPlayerCreate(obj, model, motion, obj->work[0], group, group);
     obj->trans.z = 200.0f;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(player->unk_02, 0), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(player->unk_02, 2), 1, 0);
-    func_800E5A00_minigame(obj, 13, HuCharDataIdGet(player->unk_02, 0x2F), 1, 999);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(player->unk_02, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(player->unk_02, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 13, HuCharDataIdGet(player->unk_02, 0x2F), 1, 999);
     if (player->unk_02 == 5) {
-        func_800E5A00_minigame(obj, 14, HuCharDataIdGet(player->unk_02, 0x38), 1, 999);
+        MgPlayerMotionRegisterData(obj, 14, HuCharDataIdGet(player->unk_02, 0x38), 1, 999);
     } else {
-        func_800E5A00_minigame(obj, 14, HuCharDataIdGet(player->unk_02, 0x37), 1, 999);
+        MgPlayerMotionRegisterData(obj, 14, HuCharDataIdGet(player->unk_02, 0x37), 1, 999);
     }
-    func_800E5A00_minigame(obj, 38, HuCharDataIdGet(player->unk_02, 0x27), 1, 0);
-    func_800E5A00_minigame(obj, 39, HuCharDataIdGet(player->unk_02, 0x28), 1, 999);
-    func_800E5A00_minigame(obj, 40, HuCharDataIdGet(player->unk_02, 0x28), 1, 999);
+    MgPlayerMotionRegisterData(obj, 38, HuCharDataIdGet(player->unk_02, 0x27), 1, 0);
+    MgPlayerMotionRegisterData(obj, 39, HuCharDataIdGet(player->unk_02, 0x28), 1, 999);
+    MgPlayerMotionRegisterData(obj, 40, HuCharDataIdGet(player->unk_02, 0x28), 1, 999);
     func_80109EB0_baby_bowser_broadside(player, 38, 1);
     player->unk_0C = -1;
     player->pad = ((BroadsidePlayerWork *)obj->data)->pad;
@@ -671,7 +671,7 @@ void func_80107140_baby_bowser_broadside(omObjData *obj) {
 
 void func_80107600_baby_bowser_broadside(omObjData *obj) {
     func_8010A2C4_baby_bowser_broadside((s8)obj->work[1]);
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
 }
 
 void func_80107630_baby_bowser_broadside(void) {
@@ -1420,7 +1420,7 @@ void func_80109D94_baby_bowser_broadside(BroadsideFuncGroup *groupCtx, Broadside
         data->updateAnimation = TRUE;
     }
     if (data->updateAnimation) {
-        func_800E5690_minigame(object, data->state);
+        MgPlayerMotionSet(object, data->state);
         if (data->state == 13) {
             CharVoicePlay(D_800A178C_main[GwPlayer[object->work[0]].chr][0] | 0x2F);
         }

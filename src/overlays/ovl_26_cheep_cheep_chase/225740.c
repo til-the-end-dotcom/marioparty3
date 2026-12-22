@@ -148,7 +148,7 @@ typedef struct CheepPlayerAnim {
 extern CheepPlayerAnim *D_8010E364_cheep_cheep_chase;
 extern f32 D_8010E370_cheep_cheep_chase[];
 extern omObjData *D_800EC598_minigame[];
-void func_800E5690_minigame(omObjData *, u16);
+void MgPlayerMotionSet(omObjData *, u16);
 void func_801093CC_cheep_cheep_chase(s16 model);
 void func_80109444_cheep_cheep_chase(s16 model);
 void func_8010B63C_cheep_cheep_chase(UnkCheepCheepChase *arg0, s16 arg1, u8 arg2);
@@ -179,8 +179,8 @@ void func_801091FC_cheep_cheep_chase(u8);
 s32 func_8010DC7C_cheep_cheep_chase(s16, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_8010BEA4_cheep_cheep_chase(CheepChaseWork40 *);
 
-void func_800E18D8_minigame(void);
-void func_800E19F0_minigame(s32);
+void MgPhysicsInit(void);
+void MgShadowTypeSet(s32);
 void func_801061C8_cheep_cheep_chase(omObjData *);
 void func_80106388_cheep_cheep_chase(omObjData *);
 void func_8010665C_cheep_cheep_chase(omObjData *);
@@ -362,8 +362,8 @@ void func_80105F50_cheep_cheep_chase(omObjData *obj) {
     omSetStatBit(omAddObj(10, 4, 0, -1, func_80106388_cheep_cheep_chase), 0xA0);
     omAddObj(10, 3, 0, -1, func_8010665C_cheep_cheep_chase);
     omAddObj(10, 8, 0, -1, func_80106978_cheep_cheep_chase);
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     for (i = 0; i < 4; i++) {
         D_800EC598_minigame[i] = omAddObj(200, 10, 44, -1, func_80106E80_cheep_cheep_chase);
     }
@@ -595,23 +595,23 @@ void func_80106E80_cheep_cheep_chase(omObjData *obj) {
     chr = GwPlayer[D_800EC280_minigame].chr;
     m0 = D_800A178C_main[chr][0];
     m2 = D_800A178C_main[chr][2];
-    func_800E1BA8_minigame(obj, m0, m2, D_800EC280_minigame, k, 0x2BD);
+    MgPlayerCreate(obj, m0, m2, D_800EC280_minigame, k, 0x2BD);
     obj->model[9] = ModelRead3(0x47000A, 0x2B9);
     Hu3DModelAttrChange(obj->model[9], 4, 4);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, 0xD), 1, 0);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x3B), 1, 0);
-    func_800E5A00_minigame(obj, 0x28, HuCharDataIdGet(chr, 0x3C), 1, 0);
-    func_800E5A00_minigame(obj, 0x2A, HuCharDataIdGet(chr, 0x59), 1, 0);
-    func_800E5A00_minigame(obj, 0x2B, HuCharDataIdGet(chr, 0x5D), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x3E7);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x26, HuCharDataIdGet(chr, 0xD), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x3B), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x28, HuCharDataIdGet(chr, 0x3C), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x2A, HuCharDataIdGet(chr, 0x59), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x2B, HuCharDataIdGet(chr, 0x5D), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x3E7);
     Hu3DModelScaleSet(obj->model[0], 0.7f, 0.7f, 0.7f);
     obj->trans.x = 300.0 - (D_8010E370_cheep_cheep_chase[D_800EC280_minigame] + 1.0f) * 120.0;
     obj->trans.y = 1060.0f;
     obj->trans.z = -600.0f;
     obj->rot.y = 180.0f;
-    func_800E5690_minigame(obj, 0x2A);
+    MgPlayerMotionSet(obj, 0x2A);
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     D_800EC280_minigame++;
@@ -642,7 +642,7 @@ void func_8010732C_cheep_cheep_chase(omObjData *obj) {
             list->nodes[j].func(&nodes[j]);
         }
     }
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
 }
 
 void func_80107440_cheep_cheep_chase(omObjData *obj) {
@@ -1276,7 +1276,7 @@ void func_80109750_cheep_cheep_chase(CheepChaseWork40 *work) {
             work->counters[0] = 0;
             work->params[1] = obj->trans.y = 1060.0f;
             work->params[2] = 0.0f;
-            func_800E5690_minigame(obj, 0x2A);
+            MgPlayerMotionSet(obj, 0x2A);
             CharFXPlay(0xB8, GwPlayer[obj->work[0]].chr);
             work->unk01 = 1;
             break;
@@ -1319,7 +1319,7 @@ void func_80109750_cheep_cheep_chase(CheepChaseWork40 *work) {
                     break;
             }
             if (work->counters[0] == 2) {
-                func_800E5690_minigame(obj, 0x26);
+                MgPlayerMotionSet(obj, 0x26);
                 func_8010D7F4_cheep_cheep_chase(work->timer + 4, work);
             }
             break;
@@ -1341,7 +1341,7 @@ void func_80109CAC_cheep_cheep_chase(CheepChaseWork40 *work) {
         case 1:
             switch (work->counters[0]) {
                 case 0:
-                    func_800E5690_minigame(obj, 0x2B);
+                    MgPlayerMotionSet(obj, 0x2B);
                     work->counters[0] = 1;
                     break;
                 case 1:
@@ -1409,7 +1409,7 @@ void func_8010A08C_cheep_cheep_chase(CheepChaseWork40 *work) {
         case 1:
             switch (anim->mode) {
                 case 7:
-                    func_800E5690_minigame(obj, 0x2A);
+                    MgPlayerMotionSet(obj, 0x2A);
                     obj->trans.z += 5.0;
                     work->counters[0] += 0.5;
                     if (work->counters[0] >= 180.0f) {
@@ -1419,7 +1419,7 @@ void func_8010A08C_cheep_cheep_chase(CheepChaseWork40 *work) {
                     break;
                 case 6:
                     if (++work->counters[3] >= 5) {
-                        func_800E5690_minigame(obj, 1);
+                        MgPlayerMotionSet(obj, 1);
                         if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
                             CharFXPlay(0x1F, GwPlayer[obj->work[0]].chr);
                         }
@@ -1430,7 +1430,7 @@ void func_8010A08C_cheep_cheep_chase(CheepChaseWork40 *work) {
                             work->counters[1] = 70;
                         }
                         if (func_8010DF48_cheep_cheep_chase(&obj->trans.x, (u8 *)&work->flags[0], work->params[1], 0.0f, 70.0f)) {
-                            func_800E5690_minigame(obj, 0);
+                            MgPlayerMotionSet(obj, 0);
                             work->unk01 = 2;
                             func_8010D6F4_cheep_cheep_chase(0, 0, -1, 0, 0, func_80107E3C_cheep_cheep_chase, 0, 0);
                             work->counters[1] = 0;
@@ -1453,7 +1453,7 @@ void func_8010A08C_cheep_cheep_chase(CheepChaseWork40 *work) {
                 motion = D_8010E028_cheep_cheep_chase[GwPlayer[player].chr];
                 HuCharTexAnimLoad(obj->model[0], 2, GwPlayer[player].chr, motion);
                 func_8010D7F4_cheep_cheep_chase(work->timer + 4, work);
-                func_800E5690_minigame(obj, 0xD);
+                MgPlayerMotionSet(obj, 0xD);
                 CharVoicePlay(D_800A178C_main[GwPlayer[player].chr][0] | 0x2F);
                 func_8010D6F4_cheep_cheep_chase(1, 0, -1, 0, 0, func_8010896C_cheep_cheep_chase, 0, 0);
             }
@@ -1817,7 +1817,7 @@ void func_8010B52C_cheep_cheep_chase(CheepChaseWork40 *work) {
                 anim->updateAnimation = TRUE;
             }
             if (anim->updateAnimation) {
-                func_800E5690_minigame(object, anim->state);
+                MgPlayerMotionSet(object, anim->state);
                 anim->updateAnimation = FALSE;
             }
             break;

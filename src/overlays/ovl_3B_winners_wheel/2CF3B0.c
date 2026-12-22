@@ -92,7 +92,7 @@ void func_80109D44_winners_wheel(void);
 void func_8010A190_winners_wheel(void);
 void func_80105FE4_winners_wheel(omObjData *);
 void Hu3DGridHitListInit(void *, s32);
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 extern u8 D_800EBEB0_minigame[];
 extern s32 D_800EBE24_minigame;
 extern u8 D_8010A260_winners_wheel[];
@@ -180,7 +180,7 @@ void func_801059A0_winners_wheel(void) {
     func_8010A190_winners_wheel();
     omSysObjInit();
     Hu3DBGColorSet(0, 0, 0);
-    func_800E5EA0_minigame(D_8010A260_winners_wheel);
+    MgFlowInit(D_8010A260_winners_wheel);
     WipeCreateIn(0xFF, 16);
     func_80105AB0_winners_wheel();
     func_80105BA8_winners_wheel();
@@ -323,8 +323,8 @@ void func_80105FB0_winners_wheel(void) {
 }
 
 void HuAudFXStopAll(void);
-u16 func_800E6E9C_minigame(void);
-u8 func_800E6F40_minigame(omObjData *);
+u16 MgFlowTimeGet(void);
+u8 MgFlowUpdate(omObjData *);
 void func_80106EB0_winners_wheel(s32);
 void func_8010701C_winners_wheel(void);
 void func_80109388_winners_wheel(void);
@@ -345,14 +345,14 @@ void func_80105FE4_winners_wheel(omObjData *obj) {
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
-    switch (func_800E6F40_minigame(obj)) {
+    switch (MgFlowUpdate(obj)) {
         case 0:
-            if (func_800E6E9C_minigame() == 15) {
+            if (MgFlowTimeGet() == 15) {
                 func_8010842C_winners_wheel();
             }
             break;
         case 2:
-            if (func_800E6E9C_minigame() == 0) {
+            if (MgFlowTimeGet() == 0) {
                 omAddPrcObj(func_80109388_winners_wheel, 80, 0, 0);
                 D_8010A464_winners_wheel = 1;
             }
@@ -373,7 +373,7 @@ void func_80105FE4_winners_wheel(omObjData *obj) {
             }
             break;
         case 3:
-            if (func_800E6E9C_minigame() == 1) {
+            if (MgFlowTimeGet() == 1) {
                 func_80109050_winners_wheel();
                 func_801077F4_winners_wheel();
                 if (D_8010A468_winners_wheel[D_8010A480_winners_wheel] != 17) {
@@ -403,7 +403,7 @@ void func_80105FE4_winners_wheel(omObjData *obj) {
             }
             break;
         case 4:
-            if (func_800E6E9C_minigame() == 1) {
+            if (MgFlowTimeGet() == 1) {
                 if (D_8010A468_winners_wheel[D_8010A480_winners_wheel] != 17) {
                     func_80106F54_winners_wheel();
                     func_80107BE0_winners_wheel();
@@ -857,7 +857,7 @@ void func_80107D50_winners_wheel(void) {
     }
 }
 
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 extern s16 D_8010A288_winners_wheel;
 
 void func_80107F4C_winners_wheel(omObjData *obj) {
@@ -923,14 +923,14 @@ void func_80107F4C_winners_wheel(omObjData *obj) {
                 } else {
                     omVibrate(D_8010A48E_winners_wheel, 2, 3, 10);
                 }
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
             }
         } else if (work->speed <= limit && D_8010A468_winners_wheel[D_8010A480_winners_wheel] == 17) {
             work->speed = 0.0f;
             work->flags &= ~4;
             work->flags &= ~1;
             omVibrate(D_8010A48E_winners_wheel, 10, 0, 10);
-            func_800E6F0C_minigame(3);
+            MgFlowStateSet(3);
             HuAudFXStop(D_8010A494_winners_wheel);
             HuAudFXPlay(0x4CD);
         }
@@ -1431,7 +1431,7 @@ void func_80109FAC_winners_wheel(void) {
         HuPrcVSleep();
     }
     HuAudFXPlay(0x4CF);
-    func_800E6F1C_minigame();
+    MgFlowStateNext();
     Hu3DMotionShiftSet(D_8010A4C4_winners_wheel->model[0], HmfModelData[D_8010A4C4_winners_wheel->motion[2]].unk02, 0, 10, 0);
     Hu3DMotionAttrChange(D_8010A4C4_winners_wheel->model[0], 2, 2);
     omDelPrcObj(NULL);

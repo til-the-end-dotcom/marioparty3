@@ -88,10 +88,10 @@ extern s8 D_8010A12E_picture_imperfect;
 extern u8 D_8010A140_picture_imperfect[4];
 extern u8 D_8010A150_picture_imperfect;
 void HuAudFXPanSet(s16, s32);
-void func_800DDD94_minigame(omObjData *);
-void func_800E4C88_minigame(omObjData *, s32, f32, f32, f32, f32, s32);
-u16 func_800E6E9C_minigame(void);
-void func_800E6F0C_minigame(s8);
+void MgPlayerMain(omObjData *);
+void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, s32);
+u16 MgFlowTimeGet(void);
+void MgFlowStateSet(s8);
 void func_801081E4_picture_imperfect(omObjData *);
 void func_801083C0_picture_imperfect(s8);
 void func_80108688_picture_imperfect(omObjData *);
@@ -135,7 +135,7 @@ extern s16 D_800EBE28_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 extern omObjData *D_800EC598_minigame[];
 void Hu3DGridHitListInit(void *, s32);
-void func_800E1490_minigame(u16);
+void MgStageObjSet(u16);
 void func_800E1804_minigame(void);
 void func_80105BA8_picture_imperfect(void);
 void func_80105E68_picture_imperfect(MinigameSetupInfo *);
@@ -162,12 +162,12 @@ void func_801059A0_picture_imperfect(void) {
     D_8010A150_picture_imperfect = 2 - D_800CE20A_main;
     func_80105BA8_picture_imperfect();
     func_80105E68_picture_imperfect(&D_8010A128_picture_imperfect);
-    func_800E5EA0_minigame((D_80111B50_vine_with_me_Struct *)&D_8010A128_picture_imperfect);
+    MgFlowInit((D_80111B50_vine_with_me_Struct *)&D_8010A128_picture_imperfect);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
     D_8010A151_picture_imperfect = (rand8() & 0xFF) >> 6;
     omSetStatBit(omAddObj(0, 0, 0, -1, (void (*)(omObjData *))func_80106154_picture_imperfect), 0xA0);
-    func_800E1490_minigame(D_800EBE28_minigame);
+    MgStageObjSet(D_800EBE28_minigame);
     obj = omAddObj(0, 1, 0, -1, func_80109608_picture_imperfect);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = obj;
     for (i = 0; i < 4; i++) {
@@ -270,7 +270,7 @@ extern s16 D_800EB930_minigame;
 extern u16 D_800A1906_main;
 void HuAudFXStopAll(void);
 void func_800E1840_minigame(void);
-u8 func_800E6F40_minigame(void);
+u8 MgFlowUpdate(void);
 
 void func_80106154_picture_imperfect(void) {
     if (omPauseChk() + D_800D6A90_main == 0) {
@@ -281,11 +281,11 @@ void func_80106154_picture_imperfect(void) {
             } else {
                 HuAudSeqStop();
             }
-            func_800E6F0C_minigame(5);
+            MgFlowStateSet(5);
             D_8010A014_picture_imperfect = 1;
         }
         func_800E1840_minigame();
-        switch (func_800E6F40_minigame()) {
+        switch (MgFlowUpdate()) {
             case 0:
                 D_800EB930_minigame = 0x31;
                 break;
@@ -322,8 +322,8 @@ void func_8010629C_picture_imperfect(omObjData *obj) {
     chr = GwPlayer[D_8010A028_picture_imperfect].chr;
     a = D_800A178C_main[chr][0];
     b = D_800A178C_main[chr][1];
-    func_800E19F0_minigame(1);
-    func_800E1BA8_minigame(obj, a, b, D_8010A028_picture_imperfect, 0x2A9, 0x2B9);
+    MgShadowTypeSet(1);
+    MgPlayerCreate(obj, a, b, D_8010A028_picture_imperfect, 0x2A9, 0x2B9);
     data = obj->data;
     data->unk158 = (s32)HuMemAllocTag(0x1C, 0x7918);
     memset((void *)data->unk158, 0, 0x1C);
@@ -359,13 +359,13 @@ void func_8010629C_picture_imperfect(omObjData *obj) {
     Hu3DModelCameraSet(obj->model[1], v);
     Hu3DModelCameraSet(obj->model[2], v);
     Hu3DModelCameraSet(obj->model[3], v);
-    func_800E149C_minigame(obj, 0, 2);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
-    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 120);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 120);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerHitFlagSet(obj, 0, 2);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
+    MgPlayerMotionRegisterData(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 120);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x36), 1, 120);
+    MgPlayerMotionSet(obj, 0);
     obj->func = func_80107820_picture_imperfect;
     w->unk0 = 0;
     w->unk1 = 0;
@@ -430,9 +430,9 @@ void func_80107820_picture_imperfect(omObjData *obj) {
     s8 i;
     s8 k;
 
-    switch (func_800E6E8C_minigame()) {
+    switch (MgFlowStateGet()) {
         case 0:
-            func_800DDD94_minigame(obj);
+            MgPlayerMain(obj);
             break;
         case 2:
             i = p->unk57;
@@ -453,7 +453,7 @@ void func_80107820_picture_imperfect(omObjData *obj) {
                     HuAudFXPanSet(id, 0x20);
                 }
                 omVibrate(p->unk59, 2, 3, 10);
-                func_800E4C88_minigame(obj, 3, obj->trans.x, w->unk10 - 25.0f, obj->trans.z, 180.0f, 0);
+                MgPlayerEffectPlay(obj, 3, obj->trans.x, w->unk10 - 25.0f, obj->trans.z, 180.0f, 0);
                 w->unk14 = 0.0f;
                 w->unk5 = 1;
                 D_8010A02C_picture_imperfect++;
@@ -494,7 +494,7 @@ void func_80107820_picture_imperfect(omObjData *obj) {
             func_80108688_picture_imperfect(obj);
             func_80108C20_picture_imperfect(w, p->unk59);
             D_800EB748_minigame = 0.7f;
-            func_800DDD94_minigame(obj);
+            MgPlayerMain(obj);
             break;
         case 3:
             if (D_80109FE0_picture_imperfect != -1) {
@@ -555,19 +555,19 @@ void func_80107820_picture_imperfect(omObjData *obj) {
                             }
                             D_80109FE4_picture_imperfect = 16;
                             if (p->unk59 == 3) {
-                                func_800E6F0C_minigame(4);
+                                MgFlowStateSet(4);
                             }
                         }
                         break;
                 }
-                func_800DDD94_minigame(obj);
+                MgPlayerMain(obj);
             }
             break;
         case 4:
-            if (func_800E6E9C_minigame() == 12) {
+            if (MgFlowTimeGet() == 12) {
                 if (D_80109FE4_picture_imperfect == 16) {
                     if (p->unk59 == D_80109FF8_picture_imperfect[0] || p->unk59 == D_80109FF8_picture_imperfect[1] || p->unk59 == D_80109FF8_picture_imperfect[2] || p->unk59 == D_80109FF8_picture_imperfect[3]) {
-                        func_800E5690_minigame(obj, 13);
+                        MgPlayerMotionSet(obj, 13);
                         switch (GwPlayer[p->unk59].chr) {
                             case 0:
                             default:
@@ -598,9 +598,9 @@ void func_80107820_picture_imperfect(omObjData *obj) {
                         CharVoicePlay((m << 16) | 0x2F);
                         GwPlayer[p->unk59].bonusCoin += 10;
                     } else {
-                        func_800E5690_minigame(obj, 14);
+                        MgPlayerMotionSet(obj, 14);
                     }
-                    func_800DDD94_minigame(obj);
+                    MgPlayerMain(obj);
                 }
                 if (p->unk59 == 3) {
                     if (D_8010A110_picture_imperfect == 1) {
@@ -1069,7 +1069,7 @@ void func_80108C20_picture_imperfect(PictureImperfectWork *w, s8 player) {
             }
             D_8010A111_picture_imperfect++;
             if (n * 4 == D_8010A111_picture_imperfect) {
-                func_800E6F0C_minigame(3);
+                MgFlowStateSet(3);
             }
         }
     } else {
@@ -1135,7 +1135,7 @@ extern s16 D_8010A2A6_picture_imperfect;
 extern s16 D_8010A2A8_picture_imperfect;
 extern s16 D_8010A2AA_picture_imperfect;
 void func_80109AC4_picture_imperfect(omObjData *);
-void func_800E1370_minigame(omObjData *, s32, f32);
+void MgObjFlagSet(omObjData *, s32, f32);
 
 void func_80109608_picture_imperfect(omObjData *obj) {
     PimCursorWork *work;
@@ -1222,7 +1222,7 @@ void func_80109608_picture_imperfect(omObjData *obj) {
     work->unk3 = 1;
     work->unk4 = 0;
     work->unk8 = 0.5f;
-    func_800E1370_minigame(obj, 2, -8.0f);
+    MgObjFlagSet(obj, 2, -8.0f);
 }
 
 extern f32 D_8010A050_picture_imperfect;
@@ -1237,7 +1237,7 @@ void func_80109AC4_picture_imperfect(omObjData *obj) {
     s16 x;
     s16 y;
 
-    if (func_800E6E8C_minigame() == 0) {
+    if (MgFlowStateGet() == 0) {
         switch (D_8010A150_picture_imperfect) {
             case 0:
             default:
@@ -1251,11 +1251,11 @@ void func_80109AC4_picture_imperfect(omObjData *obj) {
                 break;
         }
         espImageSet(D_8010A2A8_picture_imperfect, 0);
-        if (func_800E6E9C_minigame() == 1) {
+        if (MgFlowTimeGet() == 1) {
             espDispOn(D_8010A2A6_picture_imperfect);
             espDispOn(D_8010A2A8_picture_imperfect);
             espDispOn(D_8010A2AA_picture_imperfect);
-        } else if (func_800E6E9C_minigame() >= 27) {
+        } else if (MgFlowTimeGet() >= 27) {
             switch (D_8010A054_picture_imperfect) {
                 case 0:
                     if (D_8010A055_picture_imperfect == 0xFF) {
@@ -1302,13 +1302,13 @@ void func_80109AC4_picture_imperfect(omObjData *obj) {
                     break;
                 case 3:
                     D_8010A056_picture_imperfect = 0;
-                    func_800E6F0C_minigame(1);
+                    MgFlowStateSet(1);
                     HuAudFXStop(D_8010A124_picture_imperfect);
                     break;
             }
         }
-    } else if (func_800E6E8C_minigame() == 3) {
-        if (GMesStatGet() == 0 && func_800E6E9C_minigame() >= 11) {
+    } else if (MgFlowStateGet() == 3) {
+        if (GMesStatGet() == 0 && MgFlowTimeGet() >= 11) {
             D_8010A050_picture_imperfect += 0.04f;
             if (D_8010A050_picture_imperfect > 0.5f) {
                 D_8010A050_picture_imperfect = 0.5f;

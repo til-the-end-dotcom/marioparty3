@@ -3,7 +3,7 @@
 
 extern s16 D_800EBE28_minigame;
 extern omObjData *D_800EC1C0_minigame[];
-void func_800E1490_minigame(s32);
+void MgStageObjSet(s32);
 void func_80108470_eatsa_pizza(omObjData *);
 void func_801084F8_eatsa_pizza(omObjData *);
 
@@ -149,7 +149,7 @@ void func_80105F24_eatsa_pizza(f32 x, f32 y, f32 z, Vec *out) {
 void func_80105FF0_eatsa_pizza(void) {
     s32 i;
 
-    func_800E18D8_minigame();
+    MgPhysicsInit();
     D_800EC280_minigame = 0;
     for (i = 0; i < 4; i++) {
         D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, func_80106084_eatsa_pizza);
@@ -246,7 +246,7 @@ void func_80106084_eatsa_pizza(omObjData *obj) {
     chr = GwPlayer[player].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
-    func_800E19F0_minigame(1);
+    MgShadowTypeSet(1);
     func_80106504_eatsa_pizza(obj, m0, m1, player, 0x2D9);
     data = obj->data;
     obj->trans.x = D_80109110_eatsa_pizza[group * 2 + D_8010910C_eatsa_pizza[group]].x;
@@ -285,19 +285,19 @@ void func_80106084_eatsa_pizza(omObjData *obj) {
     obj->model[7] = ModelRead3(8, 0x2DD);
     obj->model[8] = ModelRead3(7, 0x2DD);
     obj->func = func_8010679C_eatsa_pizza;
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 0x10, HuCharDataIdGet(chr, 0x3E), 1, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x4E), 2, 0x78);
-    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 2, 0x3C);
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0x10, HuCharDataIdGet(chr, 0x3E), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x4E), 2, 0x78);
+    MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 2, 0x3C);
+    MgPlayerMotionSet(obj, 0);
     D_80109108_eatsa_pizza++;
     D_8010910C_eatsa_pizza[group]++;
 }
 
-void func_800E1328_minigame(omObjData *, f32);
-void func_800E1334_minigame(omObjData *, f32);
-void func_800E1340_minigame(omObjData *, f32);
-void func_800E12EC_minigame(omObjData *, f32);
+void MgPlayerRadiusSet(omObjData *, f32);
+void MgPlayerHeightSet(omObjData *, f32);
+void MgPlayerPunchReachSet(omObjData *, f32);
+void MgPlayerFallSpeedSet(omObjData *, f32);
 
 void func_80106504_eatsa_pizza(omObjData *obj, u32 file, s32 index, u16 player, u16 attr) {
     PizzaSetupWork *work;
@@ -329,10 +329,10 @@ void func_80106504_eatsa_pizza(omObjData *obj, u32 file, s32 index, u16 player, 
     work->unkA0 = work->unk9C = work->unkA4 = 0.0f;
     work->player = player;
     work->angle = atan2df(-obj->trans.x, -obj->trans.z);
-    func_800E1328_minigame(obj, 60.0f);
-    func_800E1334_minigame(obj, 150.0f);
-    func_800E1340_minigame(obj, 20.0f);
-    func_800E12EC_minigame(obj, 1000.0f);
+    MgPlayerRadiusSet(obj, 60.0f);
+    MgPlayerHeightSet(obj, 150.0f);
+    MgPlayerPunchReachSet(obj, 20.0f);
+    MgPlayerFallSpeedSet(obj, 1000.0f);
     switch (file >> 16) {
         case 6:
             work->unkAC = 0.8f;
@@ -387,8 +387,8 @@ typedef struct PizzaPlayerWork {
 } PizzaPlayerWork;
 
 extern s16 D_80109350_eatsa_pizza;
-s32 func_800E4A90_minigame();
-u32 func_800E2250_minigame(omObjData *, s8, s8);
+s32 MgPlayerStateGet();
+u32 MgStickSmooth(omObjData *, s8, s8);
 void func_80105F24_eatsa_pizza(f32, f32, f32, Vec *);
 u16 func_801070E8_eatsa_pizza(omObjData *);
 void func_801078C4_eatsa_pizza(omObjData *);
@@ -416,7 +416,7 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
     c = w->cursor;
     cur = w->angle;
     hit = 0;
-    mode = func_800E4A90_minigame();
+    mode = MgPlayerStateGet();
     c->col = (s16)(c->x + 160.0f) >> 5;
     c->row = ((s16)(c->y + 120.0f) - 8) >> 5;
     if (c->col >= 5) {
@@ -427,10 +427,10 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
             c = w->cursor;
             pad = w->pad;
             if (mode == 2) {
-                func_800E5690_minigame(obj, 16);
+                MgPlayerMotionSet(obj, 16);
             }
             if (c->com == 0) {
-                stick = func_800E2250_minigame(obj, D_800CBB6E_main[pad], D_800D20A1_main[pad]);
+                stick = MgStickSmooth(obj, D_800CBB6E_main[pad], D_800D20A1_main[pad]);
                 sx = stick >> 16;
                 sy = stick;
                 btn = D_800D5558_main[pad];
@@ -456,7 +456,7 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
             }
             if (w->speed != 0.0) {
                 if (mode == 2) {
-                    func_800E5690_minigame(obj, 16);
+                    MgPlayerMotionSet(obj, 16);
                 }
                 if (c->com == 0) {
                     target = atan2df(sx, -sy) + 180.0;
@@ -507,18 +507,18 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
             break;
         case 3:
         case 4:
-            func_800E5690_minigame(obj, 0);
+            MgPlayerMotionSet(obj, 0);
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             c->unk36 = 2;
             break;
         case 5:
             if (c->unk36 != 0) {
                 if (c->unk34 != 0) {
-                    func_800E5690_minigame(obj, 13);
+                    MgPlayerMotionSet(obj, 13);
                     CharVoicePlayPanPlayer(c->unk2C, c->side * 40 + 44, c->unk30);
                     GwPlayer[w->player].bonusCoin += 10;
                 } else {
-                    func_800E5690_minigame(obj, 14);
+                    MgPlayerMotionSet(obj, 14);
                 }
             }
             break;
@@ -578,7 +578,7 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
     func_80105F24_eatsa_pizza(c->x, c->y, c->z, (Vec *)pos);
     obj->trans.x = pos[0];
     obj->trans.y = pos[1];
-    func_800E4E30_minigame(obj);
+    MgPlayerMotionUpdate(obj);
 }
 
 extern s16 D_8010927A_eatsa_pizza[];
@@ -986,7 +986,7 @@ void func_801083A8_eatsa_pizza(omObjData *arg0, func_800E1BA8_minigame_ObjData *
 
 void func_801083BC_eatsa_pizza(void) {
     D_800EBE28_minigame = 0;
-    func_800E1490_minigame(0);
+    MgStageObjSet(0);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, func_80108470_eatsa_pizza);
     D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, func_801084F8_eatsa_pizza);
     D_80109350_eatsa_pizza = 0;

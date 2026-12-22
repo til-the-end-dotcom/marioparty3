@@ -314,7 +314,7 @@ extern const SoundTestTable D_80113DA8_option;
 void func_8010FE10_option(void);
 s32 func_8010FE00_option(void);
 omObjData *func_8010FF0C_option(s32 arg);
-s32 func_800E905C_minigame(s32);
+s32 MgStoryRankTotalGet(s32);
 s32 func_80105FF8_option(Vec *, Vec *, Vec *);
 void func_80113274_option(s32, f32 *, f32 *, f32 *);
 void func_80113290_option(s32, f32, f32, f32);

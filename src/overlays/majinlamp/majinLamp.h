@@ -8,7 +8,7 @@
 //
 // Moves and turns are done by small "tween" objects that step a player or a model each frame.
 //
-// Unnamed shared functions used (meanings inferred from use):
+// Shared functions used (meanings inferred from use):
 //   MBPlayerModelInit / func_800F27C4_shared_board  set up / free the board dialogs
 //   MBVecTurnCreate  starts a process that turns a direction toward another
 //   HuMtxRotXF          tilts a model matrix by an angle

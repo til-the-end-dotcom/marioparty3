@@ -941,8 +941,8 @@ spin:
             }
             HuPrcVSleep();
         }
-        func_800E1854_minigame(w0);
-        func_800E1854_minigame(w1);
+        MgPlayerIndexGet(w0);
+        MgPlayerIndexGet(w1);
         MBDMotionSet(D_8010957C_opduel[0], 0, 2);
         MBDMotionSet(D_8010957C_opduel[1], 0, 2);
         MBDVecDirGet(&D_8010957C_opduel[0]->coords, &D_8010931C_opduel[(choice[0] - 1) * 2], &D_8010957C_opduel[0]->rot);

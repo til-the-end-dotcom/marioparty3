@@ -3,7 +3,7 @@
 void func_80108E48_stacked_deck(omObjData *);
 extern omObjData *D_800EC598_minigame[];
 
-void func_800E5EA0_minigame(void *);
+void MgFlowInit(void *);
 void func_8010ED44_stacked_deck(omObjData *obj);
 void func_8010EFC4_stacked_deck(void);
 extern s16 D_800EC1B8_minigame;
@@ -14,10 +14,10 @@ extern const s16 D_8010F6E8_stacked_deck[];
 extern omObjData *D_800EC1C0_minigame[];
 extern u16 D_800EBE28_minigame;
 extern f32 D_800EB73C_minigame;
-void func_800E131C_minigame(omObjData *, f32);
-void func_800E1304_minigame(omObjData *, f32);
-void func_800E1310_minigame(omObjData *, f32);
-void func_800E139C_minigame(omObjData *, f32, f32, f32, f32, f32);
+void MgFloorTiltScaleSet(omObjData *, f32);
+void MgFloorSlowdownSet(omObjData *, f32);
+void MgFloorGripSet(omObjData *, f32);
+void MgObjBoxSet(omObjData *, f32, f32, f32, f32, f32);
 typedef struct StackedDeckInitWork {
     /* 0x00 */ u8 unk00[3];
     /* 0x03 */ u8 unk03;
@@ -47,8 +47,8 @@ extern s16 D_8011114A_stacked_deck;
 extern s16 D_8011116E_stacked_deck;
 void func_80106780_stacked_deck(omObjData *obj);
 void func_801069A0_stacked_deck(omObjData *obj);
-s32 func_800E5690_minigame(omObjData *, u16);
-void func_800DDD94_minigame(omObjData *);
+s32 MgPlayerMotionSet(omObjData *, u16);
+void MgPlayerMain(omObjData *);
 
 typedef struct StackedDeckPos {
     f32 x;
@@ -168,7 +168,7 @@ extern s8 D_8010F6F5_stacked_deck[4];
 extern s16 D_8010F6FA_stacked_deck[4];
 extern s16 D_80111102_stacked_deck[4];
 extern s8 D_80111110_stacked_deck[4][4];
-void func_800E6F0C_minigame(s32);
+void MgFlowStateSet(s32);
 void func_8010E78C_stacked_deck(omObjData *);
 
 void func_801059A0_stacked_deck(void) {
@@ -409,10 +409,10 @@ void func_8010655C_stacked_deck(omObjData *obj) {
     memset(work, 0, sizeof(StackedDeckInitWork));
     work->unk03 = 1;
     work->unk04 = 0;
-    func_800E131C_minigame(obj, 20.0f);
-    func_800E1304_minigame(obj, 0.5f);
-    func_800E1310_minigame(obj, D_800EB73C_minigame);
-    func_800E139C_minigame(D_800EC1C0_minigame[0], 1.0f, -5060.0f, -5000.0f, 5060.0f, 5000.0f);
+    MgFloorTiltScaleSet(obj, 20.0f);
+    MgFloorSlowdownSet(obj, 0.5f);
+    MgFloorGripSet(obj, D_800EB73C_minigame);
+    MgObjBoxSet(D_800EC1C0_minigame[0], 1.0f, -5060.0f, -5000.0f, 5060.0f, 5000.0f);
     obj->func = (void (*)(omObjData *))func_80106554_stacked_deck;
 }
 
@@ -644,7 +644,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                     }
                 }
                 if (p->unk50 == 0x80 || (o->trans.x - 90.0f < obj->trans.x && obj->trans.x < o->trans.x + 90.0f && o->trans.z - 135.0f < obj->trans.z && obj->trans.z < o->trans.z + 135.0f && t->unk04 == 1 && D_8011114A_stacked_deck == 0)) {
-                    func_800E5690_minigame(obj, 0);
+                    MgPlayerMotionSet(obj, 0);
                     D_800D5558_main[obj->work[3]] |= 0x8000;
                     D_8011114A_stacked_deck = 1;
                 }
@@ -697,7 +697,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                 switch (s->unk08) {
                     case 0:
                         if (w->unk04 == 2 && s->unk06 != 39) {
-                            func_800E5690_minigame(obj, 39);
+                            MgPlayerMotionSet(obj, 39);
                             s->unk06 = 39;
                         }
                         if (s->unk06 == 39) {
@@ -740,9 +740,9 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                                 obj->trans.x = (D_8011116E_stacked_deck - 1) * 140.0f;
                                 if (p->unk3C <= 200.0f && p->unk3C >= 160.0f) {
                                     if (s->unk06 != 0) {
-                                        func_800E5690_minigame(obj, 2);
+                                        MgPlayerMotionSet(obj, 2);
                                         obj->motion[0] = obj->motion[43];
-                                        func_800E5690_minigame(obj, 0);
+                                        MgPlayerMotionSet(obj, 0);
                                         s->unk06 = 0;
                                     }
                                     p->unk3C = 180.0f;
@@ -754,7 +754,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                                 } else {
                                     p->unk3C = func_801059BC_stacked_deck(p->unk3C, -15.0f);
                                     if (s->unk06 != 2) {
-                                        func_800E5690_minigame(obj, 2);
+                                        MgPlayerMotionSet(obj, 2);
                                         obj->motion[43] = obj->motion[0];
                                         obj->motion[0] = obj->motion[2];
                                         s->unk06 = 2;
@@ -804,7 +804,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                     case 0:
                         p->unk3C = 0.0f;
                         if (w->unk04 == 2 && s->unk06 != 40) {
-                            func_800E5690_minigame(obj, 40);
+                            MgPlayerMotionSet(obj, 40);
                             s->unk06 = 40;
                         }
                         if (s->unk06 == 40) {
@@ -840,7 +840,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                     case 0:
                         if (w->unk04 == 2 && s->unk06 != 40) {
                             p->unk3C = 180.0f;
-                            func_800E5690_minigame(obj, 40);
+                            MgPlayerMotionSet(obj, 40);
                             s->unk06 = 40;
                         }
                         if (s->unk06 == 40) {
@@ -977,7 +977,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                         p->unk40 = 0;
                         p->unk3C = 0.0f;
                         if (w->unk04 == 2 && s->unk06 != 41) {
-                            func_800E5690_minigame(obj, 41);
+                            MgPlayerMotionSet(obj, 41);
                             s->unk06 = 41;
                             s->unk12 = D_8011116E_stacked_deck;
                         }
@@ -988,7 +988,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                         }
                         if (w->unk04 >= 5) {
                             s->unk08 = 1;
-                            func_800E5690_minigame(obj, 18);
+                            MgPlayerMotionSet(obj, 18);
                             s->unk06 = 18;
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
@@ -1070,7 +1070,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                         p->unk40 = 0;
                         p->unk3C = 0.0f;
                         if (w->unk04 == 2 && s->unk06 != 41) {
-                            func_800E5690_minigame(obj, 41);
+                            MgPlayerMotionSet(obj, 41);
                             s->unk06 = 41;
                             s->unk12 = D_8011116E_stacked_deck;
                         }
@@ -1081,7 +1081,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                         }
                         if (w->unk04 >= 5) {
                             s->unk08 = 1;
-                            func_800E5690_minigame(obj, 18);
+                            MgPlayerMotionSet(obj, 18);
                             s->unk06 = 18;
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
@@ -1117,14 +1117,14 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                 if (D_8010F6F4_stacked_deck == 15) {
                     if (p->unk3C <= 20.0f || p->unk3C >= 340.0f) {
                         p->unk3C = 0.0f;
-                        func_800E5690_minigame(obj, 2);
+                        MgPlayerMotionSet(obj, 2);
                         obj->motion[0] = obj->motion[43];
-                        func_800E5690_minigame(obj, 0);
+                        MgPlayerMotionSet(obj, 0);
                         s->unk06 = 0;
                     } else {
                         p->unk3C = func_801059BC_stacked_deck(p->unk3C, 15.0f);
                         if (s->unk06 != 2) {
-                            func_800E5690_minigame(obj, 2);
+                            MgPlayerMotionSet(obj, 2);
                             obj->motion[43] = obj->motion[0];
                             obj->motion[0] = obj->motion[2];
                             s->unk06 = 2;
@@ -1143,7 +1143,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                         p->unk40 = 0;
                         p->unk3C = 0.0f;
                         if (w->unk04 == 2 && s->unk06 != 41) {
-                            func_800E5690_minigame(obj, 41);
+                            MgPlayerMotionSet(obj, 41);
                             s->unk06 = 41;
                             s->unk12 = D_8011116E_stacked_deck;
                         }
@@ -1154,7 +1154,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                         }
                         if (w->unk04 >= 5) {
                             s->unk08 = 1;
-                            func_800E5690_minigame(obj, 18);
+                            MgPlayerMotionSet(obj, 18);
                             s->unk06 = 18;
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             Hu3DMotionSpeedSet(obj->model[0], 0.0f);
@@ -1197,7 +1197,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                     p->unk3C = 0.0f;
                     if (s->unk06 != 13 && D_8010F720_stacked_deck >= 0) {
                         obj->motion[0] = obj->motion[43];
-                        func_800E5690_minigame(obj, 13);
+                        MgPlayerMotionSet(obj, 13);
                         s->unk06 = 13;
                         s->unk12 = 0;
                         CharVoicePlay((D_8010F290_stacked_deck[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
@@ -1205,7 +1205,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
                 } else {
                     p->unk3C = func_801059BC_stacked_deck(p->unk3C, 15.0f);
                     if (s->unk06 != 2) {
-                        func_800E5690_minigame(obj, 2);
+                        MgPlayerMotionSet(obj, 2);
                         obj->motion[43] = obj->motion[0];
                         obj->motion[0] = obj->motion[2];
                         s->unk06 = 2;
@@ -1223,7 +1223,7 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
         func_80105B3C_stacked_deck(obj->work[0]);
         p->unk40 = 0;
     }
-    func_800DDD94_minigame(obj);
+    MgPlayerMain(obj);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, 1.0f, obj->trans.z);
     if (obj->trans.x >= 3000.0f) {
         obj->trans.y = obj->work[0] * 500.0f + 100.0f;
@@ -1235,11 +1235,11 @@ void func_80106BC8_stacked_deck(omObjData *obj) {
 
 extern s32 D_800A178C_main[][6];
 extern s32 D_800EBE24_minigame;
-void func_800E18D8_minigame(void);
-void func_800E1BA8_minigame(omObjData *, s32, s32, u16, s32, s32);
-void func_800E5978_minigame(omObjData *, s32, s32, s32, s32);
-void func_800E5A00_minigame(omObjData *, s32, s32, s32, s32);
-void func_800E149C_minigame(omObjData *, s32, s32);
+void MgPhysicsInit(void);
+void MgPlayerCreate(omObjData *, s32, s32, u16, s32, s32);
+void MgPlayerMotionRegister(omObjData *, s32, s32, s32, s32);
+void MgPlayerMotionRegisterData(omObjData *, s32, s32, s32, s32);
+void MgPlayerHitFlagSet(omObjData *, s32, s32);
 
 void func_80108E48_stacked_deck(omObjData *obj) {
     s32 values[4];
@@ -1255,8 +1255,8 @@ void func_80108E48_stacked_deck(omObjData *obj) {
     s16 i;
     s16 j;
 
-    func_800E18D8_minigame();
-    func_800E1BA8_minigame(obj, model, motion, obj->work[0], 0x2B9, 0x2A9);
+    MgPhysicsInit();
+    MgPlayerCreate(obj, model, motion, obj->work[0], 0x2B9, 0x2A9);
     data = obj->data;
     data->unkEC = 0;
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
@@ -1265,20 +1265,20 @@ void func_80108E48_stacked_deck(omObjData *obj) {
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
     obj->model[7] = ModelRead3(8, 0x2BD);
-    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
-    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
-    func_800E5978_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x27, HuCharDataIdGet(chr, 0x33), 2, 0);
-    func_800E5A00_minigame(obj, 0x28, HuCharDataIdGet(chr, 0x7A), 2, 0);
-    func_800E5A00_minigame(obj, 0x29, HuCharDataIdGet(chr, 0x37), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x2A, HuCharDataIdGet(chr, 0x70), 1, 0);
+    MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(obj, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    MgPlayerMotionRegisterData(obj, 8, HuCharDataIdGet(chr, 6), 1, 0x1B);
+    MgPlayerMotionRegisterData(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    MgPlayerMotionRegister(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x30), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0x27, HuCharDataIdGet(chr, 0x33), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x28, HuCharDataIdGet(chr, 0x7A), 2, 0);
+    MgPlayerMotionRegisterData(obj, 0x29, HuCharDataIdGet(chr, 0x37), 1, 0x78);
+    MgPlayerMotionRegisterData(obj, 0x2A, HuCharDataIdGet(chr, 0x70), 1, 0);
     slot->unk06 = 0;
-    func_800E5690_minigame(obj, 0);
+    MgPlayerMotionSet(obj, 0);
     D_800EBE24_minigame = 1;
     if (obj->work[0] == 3) {
         for (i = 0; i < 4; i++) {
@@ -1345,7 +1345,7 @@ void func_80108E48_stacked_deck(omObjData *obj) {
             Hu3DModelPosSet(player->model[1], player->trans.x, player->trans.y, player->trans.z);
         }
     }
-    func_800E149C_minigame(obj, 0, 2);
+    MgPlayerHitFlagSet(obj, 0, 2);
     func_80105B3C_stacked_deck(obj->work[0]);
     data->unk3C = obj->rot.y = 180.0f;
     obj->func = func_80106BC8_stacked_deck;
@@ -3261,7 +3261,7 @@ void func_8010ED44_stacked_deck(omObjData *obj) {
     s16 i;
     s16 j;
 
-    func_800E6F0C_minigame(2);
+    MgFlowStateSet(2);
     D_8010F720_stacked_deck = 0;
     D_8010F6F4_stacked_deck = 0;
     D_80111169_stacked_deck = 0;
@@ -3360,7 +3360,7 @@ void func_8010F134_stacked_deck(void) {
     omAddObj(0x3E8, 0, 0, -1, func_8010ED44_stacked_deck);
     omAddObj(0x3E8, 0, 0, -1, func_8010E734_stacked_deck);
     func_80105A74_stacked_deck();
-    func_800E5EA0_minigame(&D_8010F334_stacked_deck);
+    MgFlowInit(&D_8010F334_stacked_deck);
 }
 
 const s16 D_8010F6E8_stacked_deck[] = { -32160, -32159, -32158, 0 };

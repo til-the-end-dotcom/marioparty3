@@ -87,7 +87,7 @@ void ridiculousRelay_Init(void) {
     ridiculousRelay_IntroData.unk04 = 0;
     ridiculousRelay_IntroData.unk05 = 0;
     ridiculousRelay_IntroData.unk20 = n;
-    func_800E5EA0_minigame(&ridiculousRelay_IntroData);
+    MgFlowInit(&ridiculousRelay_IntroData);
 }
 
 typedef struct RelayTeamEntry {
@@ -195,27 +195,27 @@ void ridiculousRelay_Main(void) {
     if (ridiculousRelay_State == 1 && ridiculousRelay_StateTime == 0x1F && ridiculousRelay_ExitF == 0 && D_800D530C_main == 0) {
         HuAudSeqPlay(0x32);
     }
-    func_800E6F40_minigame();
+    MgFlowUpdate();
     switch (ridiculousRelay_State) {
         case 0:
             if (ridiculousRelay_StateTime == 1 && ridiculousRelay_ExitF == 0 && D_800D530C_main == 0) {
                 ridiculousRelay_SeId[0] = HuAudFXPlay(0x32D);
                 ridiculousRelay_SeId[1] = HuAudFXPlay(0x32E);
             }
-            if (func_800E6E8C_minigame() == 1) {
+            if (MgFlowStateGet() == 1) {
                 ridiculousRelay_State = 1;
                 ridiculousRelay_StateTime = 0;
             }
             break;
         case 1:
-            if (func_800E6E8C_minigame() == 2) {
+            if (MgFlowStateGet() == 2) {
                 ridiculousRelay_State = 2;
                 ridiculousRelay_StateTime = 0;
             }
             break;
         case 2:
             if (ridiculousRelay_WinTeam == 5) {
-                if (func_800E6E8C_minigame() == 3) {
+                if (MgFlowStateGet() == 3) {
                     if (ridiculousRelay_WinTeam == 5) {
                         ridiculousRelay_State = 5;
                         ridiculousRelay_WinTeam = 4;
@@ -233,8 +233,8 @@ void ridiculousRelay_Main(void) {
             }
         case 3:
             if (ridiculousRelay_StateTime == 0) {
-                if (func_800E6E8C_minigame() != 3) {
-                    func_800E6F1C_minigame();
+                if (MgFlowStateGet() != 3) {
+                    MgFlowStateNext();
                 }
                 if (ridiculousRelay_SeId[2] != -1) {
                     HuAudFXStop((s16)ridiculousRelay_SeId[2]);
@@ -255,7 +255,7 @@ void ridiculousRelay_Main(void) {
                 }
             }
             if (ridiculousRelay_StateTime == 2) {
-                func_800E6F34_minigame(0x1E);
+                MgFlowFinishDelaySet(0x1E);
             }
             if (ridiculousRelay_StateTime == 0xF) {
                 for (i = 0; i < 3; i++) {
@@ -265,7 +265,7 @@ void ridiculousRelay_Main(void) {
                     }
                 }
             }
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 ridiculousRelay_State = 4;
                 ridiculousRelay_StateTime = 0;
             }
@@ -276,7 +276,7 @@ void ridiculousRelay_Main(void) {
                 D_80110CB6_ridiculous_relay.unk1C = 0x4B;
                 D_80110CB6_ridiculous_relay.unk1E = 0x90;
             }
-            if (func_800E6E8C_minigame() == 4) {
+            if (MgFlowStateGet() == 4) {
                 ridiculousRelay_State = 6;
                 ridiculousRelay_StateTime = 0;
             }
@@ -294,7 +294,7 @@ void ridiculousRelay_Main(void) {
                 }
             }
         case 6:
-            if (func_800E6E8C_minigame() == 5) {
+            if (MgFlowStateGet() == 5) {
                 ridiculousRelay_State = 7;
                 ridiculousRelay_StateTime = 0;
             }

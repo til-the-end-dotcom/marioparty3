@@ -309,8 +309,8 @@ void m255_InitMinigame(omObjData *object) {
             }
         }
     }
-    func_800E18D8_minigame();
-    func_800E19F0_minigame(1);
+    MgPhysicsInit();
+    MgShadowTypeSet(1);
     for (i = 0; i < PLAYERS_TOTAL; i++) {
         omAddObj(10, 8, 0, -1, m255_CreateWall);
         omAddObj(10, 2, 0, -1, m255_CreateSigns);
@@ -526,7 +526,7 @@ void m255_InitPlayer(omObjData *object) {
     chr = GwPlayer[object->work[1]].chr;
     temp_a1 = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
     temp_v0_2 = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
-    func_800E1BA8_minigame(object, temp_a1, temp_v0_2, object->work[1], 0x2A9, 0x2B9);
+    MgPlayerCreate(object, temp_a1, temp_v0_2, object->work[1], 0x2A9, 0x2B9);
     object->model[MDL_ARROW] = ModelRead3(0x58000B, 0x2B9);
     object->model[MDL_BALLOON_B] = ModelRead3(0x58000D, 0x2B9);
     object->model[MDL_BALLOON_A] = ModelRead3(0x58000E, 0x2B9);
@@ -536,18 +536,18 @@ void m255_InitPlayer(omObjData *object) {
     Hu3DModelAttrChange(object->model[MDL_ARROW], 4, 4);
     Hu3DModelAttrChange(object->model[MDL_BALLOON_B], 4, 4);
     Hu3DModelAttrChange(object->model[MDL_BALLOON_A], 4, 4);
-    func_800E5A00_minigame(object, PLAYER_ANIM_IDLE, HuCharDataIdGet(chr, 0), 1, 0);
-    func_800E5A00_minigame(object, PLAYER_ANIM_WALK, HuCharDataIdGet(chr, 1), 1, 0);
-    func_800E5A00_minigame(object, PLAYER_ANIM_RUN, HuCharDataIdGet(chr, 2), 1, 0);
-    func_800E5A00_minigame(object, PLAYER_ANIM_JUMP, HuCharDataIdGet(chr, 4), 1, 19);
-    func_800E5A00_minigame(object, PLAYER_ANIM_32, HuCharDataIdGet(chr, 0x22), 0, 0);
-    func_800E5A00_minigame(object, PLAYER_ANIM_LOST, HuCharDataIdGet(chr, 0x36), 1, 999);
-    func_800E5A00_minigame(object, PLAYER_ANIM_WON, HuCharDataIdGet(chr, 0x2F), 1, 999);
+    MgPlayerMotionRegisterData(object, PLAYER_ANIM_IDLE, HuCharDataIdGet(chr, 0), 1, 0);
+    MgPlayerMotionRegisterData(object, PLAYER_ANIM_WALK, HuCharDataIdGet(chr, 1), 1, 0);
+    MgPlayerMotionRegisterData(object, PLAYER_ANIM_RUN, HuCharDataIdGet(chr, 2), 1, 0);
+    MgPlayerMotionRegisterData(object, PLAYER_ANIM_JUMP, HuCharDataIdGet(chr, 4), 1, 19);
+    MgPlayerMotionRegisterData(object, PLAYER_ANIM_32, HuCharDataIdGet(chr, 0x22), 0, 0);
+    MgPlayerMotionRegisterData(object, PLAYER_ANIM_LOST, HuCharDataIdGet(chr, 0x36), 1, 999);
+    MgPlayerMotionRegisterData(object, PLAYER_ANIM_WON, HuCharDataIdGet(chr, 0x2F), 1, 999);
     object->trans.x = m255_players[object->work[0]].startPosX;
     object->trans.y = 2000.0f;
     object->trans.z = 0.0f;
     object->rot.y = 180.0f;
-    func_800E5690_minigame(object, PLAYER_ANIM_IDLE);
+    MgPlayerMotionSet(object, PLAYER_ANIM_IDLE);
     Hu3DModelPosSet(object->model[1], object->trans.x, object->trans.y, object->trans.z);
     Hu3DModelAttrChange(object->model[1], 4, 0);
     D_800EC280_minigame++;
@@ -569,7 +569,7 @@ void m255_InitPlayer(omObjData *object) {
 
 void m255_UpdatePlayer(omObjData *object) {
     m255_UpdateFuncGroup(FGRP_PLAYER_1 + object->work[0]);
-    func_800E4E30_minigame(object);
+    MgPlayerMotionUpdate(object);
 }
 
 void m255_InitCamera(FuncContext *ctx) {
@@ -1371,9 +1371,9 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                     ctx->work.s8[0] = 0;
                     if (player->speed == 0.0f) {
                         if (!player->lost) {
-                            func_800E5690_minigame(player->object, PLAYER_ANIM_IDLE);
+                            MgPlayerMotionSet(player->object, PLAYER_ANIM_IDLE);
                         } else {
-                            func_800E5690_minigame(player->object, PLAYER_ANIM_LOST);
+                            MgPlayerMotionSet(player->object, PLAYER_ANIM_LOST);
                         }
                         if (player->nutSeActive) {
                             HuAudFXStop(player->nutSeNo);
@@ -1384,7 +1384,7 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                         if (player->inputIdleTimer >= 6) {
                             player->speed -= 0.5f;
                         }
-                        func_800E5690_minigame(player->object, PLAYER_ANIM_RUN);
+                        MgPlayerMotionSet(player->object, PLAYER_ANIM_RUN);
                         if (HmfModelData[player->object->model[0]].unk40 == 0.0f) {
                             CharFXPlay(0x28, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                         }
@@ -1393,29 +1393,29 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                         if (player->inputIdleTimer >= 6) {
                             player->speed += 0.5f;
                         }
-                        func_800E5690_minigame(player->object, PLAYER_ANIM_RUN);
+                        MgPlayerMotionSet(player->object, PLAYER_ANIM_RUN);
                         if (HmfModelData[player->object->model[0]].unk40 == 0.0f) {
                             CharFXPlay(0x28, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                         }
                     }
                     break;
                 case PLAYER_STATE_WAIT_CAM:
-                    func_800E5690_minigame(player->object, PLAYER_ANIM_IDLE);
+                    MgPlayerMotionSet(player->object, PLAYER_ANIM_IDLE);
                     break;
                 case PLAYER_STATE_1:
                     if (HmfModelData[player->object->model[0]].unk40 == 0.0f) {
                         CharFXPlay(0x1F, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                     }
-                    func_800E5690_minigame(player->object, PLAYER_ANIM_WALK);
+                    MgPlayerMotionSet(player->object, PLAYER_ANIM_WALK);
                     break;
                 case PLAYER_STATE_FINISHED:
                     if (HmfModelData[player->object->model[0]].unk40 == 0.0f) {
                         CharFXPlay(0x28, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                     }
-                    func_800E5690_minigame(player->object, PLAYER_ANIM_WALK);
+                    MgPlayerMotionSet(player->object, PLAYER_ANIM_WALK);
                     break;
                 case PLAYER_STATE_JUMP:
-                    func_800E5690_minigame(player->object, PLAYER_ANIM_JUMP);
+                    MgPlayerMotionSet(player->object, PLAYER_ANIM_JUMP);
                     if (ctx->work.s8[0] == 0) {
                         ctx->work.s8[0] = 1;
                         CharFXPlay(0x3A, GwPlayer[m255_playerId[player->object->work[0]]].chr);
@@ -1423,7 +1423,7 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                     break;
                 case PLAYER_STATE_WON:
                     if (D_8010BE4E_silly_screws == 0) {
-                        func_800E5690_minigame(player->object, PLAYER_ANIM_WON);
+                        MgPlayerMotionSet(player->object, PLAYER_ANIM_WON);
                         CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m255_playerId[player->object->work[0]]].chr][0] | 0x2F, -1, m255_playerId[player->object->work[0]]);
                         D_8010BE4E_silly_screws = 1;
                     }
@@ -1432,7 +1432,7 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                     if (HmfModelData[player->object->model[0]].unk40 == 0.0f) {
                         CharFXPlay(0x28, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                     }
-                    func_800E5690_minigame(player->object, PLAYER_ANIM_RUN);
+                    MgPlayerMotionSet(player->object, PLAYER_ANIM_RUN);
                     break;
             }
             break;

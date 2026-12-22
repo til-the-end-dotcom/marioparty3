@@ -58,7 +58,7 @@ void func_80100CEC_name_81(u8);
 
 extern s16 D_800D51F8_main;
 extern s32 D_801163A0_duel05;
-void func_800E1854_minigame(s32);
+void MgPlayerIndexGet(s32);
 extern s32 D_801163A4_duel05;
 extern s32 D_801163A8_duel05;
 extern s32 D_801163AC_duel05;
@@ -191,7 +191,7 @@ extern const DuelSfx12 D_80115EF4_duel05;
 extern s32 D_80115830_duel05;
 extern s32 D_80115838_duel05;
 void func_800E0310_name_81(u8 *, s32);
-void func_800E1854_minigame(s32);
+void MgPlayerIndexGet(s32);
 s32 func_800F37B8_name_81(s32);
 s32 func_8010ED70_duel05(void);
 void func_8010EF8C_duel05(void);
@@ -398,10 +398,10 @@ void func_80105A58_duel05(void) {
 void func_80105B10_duel05(void) {
     mbCameraBtnF = 0;
     D_800D51F8_main = 0;
-    func_800E1854_minigame(D_801163A0_duel05);
-    func_800E1854_minigame(D_801163A4_duel05);
-    func_800E1854_minigame(D_801163A8_duel05);
-    func_800E1854_minigame(D_801163AC_duel05);
+    MgPlayerIndexGet(D_801163A0_duel05);
+    MgPlayerIndexGet(D_801163A4_duel05);
+    MgPlayerIndexGet(D_801163A8_duel05);
+    MgPlayerIndexGet(D_801163AC_duel05);
 }
 
 void func_80105B64_duel05(void) {
@@ -3374,7 +3374,7 @@ void func_8010F0FC_duel05(void) {
     }
     HuPrcSleep(30);
     D_80115830_duel05 = order[i];
-    func_800E1854_minigame(handle);
+    MgPlayerIndexGet(handle);
     if (spin != NULL) {
         omDelPrcObj(spin);
     }

@@ -6,7 +6,7 @@
 // Shows one picture for each problem flagged in D_800D20EC_main, waits for a button after each,
 // then goes to overlay 0x58.
 //
-// Unnamed shared functions used (meanings inferred from use):
+// Shared functions used (meanings inferred from use):
 //   espFileLoad  loads a sprite from a data file
 //   espDispOn / espDispOff  show / hide a sprite slot
 //   espKill  frees a sprite slot

@@ -1,121 +1,72 @@
 #include "common.h"
 #include "game/object.h"
 #include "../ovl_81_name/ovl_81.h"
+#include "mgResultDuel.h"
 
-typedef struct MgResultDuelMotion {
-    char unk_00[0x14];
-    f32 unk_14;
-} MgResultDuelMotion;
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 MgResultDuelMotion *Hu3DModelObjGroupGet(s16, char *);
-extern char D_80108EC0_mgresultduel[];
 
-typedef struct UnkOmData {
-    omObjData *unk_00;
-    void (*objFunc)(omObjData *); // func pointer
-} UnkOmData;
+void mgResultDuel_UpdateBankBurst(omObjData *obj);
+void mgResultDuel_UpdatePayout(void);
+void mgResultDuel_UpdateHostFlight(void);
+void mgResultDuel_UpdateHostOutcome(void);
+void mgResultDuel_UpdateBankCounter();
+void mgResultDuel_UpdateBankSettle(omObjData *obj);
+void mgResultDuel_Close(void);
+void mgResultDuel_BankDestroy(omObjData *);
+void mgResultDuel_BankIdle(omObjData *);
 
-extern UnkOmData D_80109338_mgresultduel;
-extern s8 D_80108E78_mgresultduel;
-void func_80106278_mgresultduel(omObjData *obj);
-extern void (*D_8010933C_mgresultduel)(void);
-void func_80108318_mgresultduel(void);
-extern void (*D_80109320_mgresultduel)(void);
-void func_80108820_mgresultduel(void);
-extern void (*D_80109328_mgresultduel)(void);
-void func_80108E2C_mgresultduel(void);
-void func_80106744_mgresultduel();
-void func_80106574_mgresultduel(omObjData *obj);
-void func_80106054_mgresultduel(void);
-void func_80106544_mgresultduel(omObjData *);
-void func_80106270_mgresultduel(omObjData *);
+void mgResultDuel_LeftWalkIn();
+void mgResultDuel_RightWalkIn();
 
-extern void (*D_80109344_mgresultduel)();
-extern void (*D_80109330_mgresultduel)();
-
-void func_80106D0C_mgresultduel();
-void func_801072A8_mgresultduel();
-
-typedef struct UnkBufferHeader {
-    /* 0x00 */ char unk_00[0xC];
-    /* 0x0C */ void *unk_0C;
-} UnkBufferHeader;
-
-extern Vec D_80114E40_mstory1;
-extern void (*D_801158F4_mstory1)(void);
-void func_801081D8_mstory1(void);
-
-extern Vec D_80114E4C_mstory1;
-extern void (*D_801158F4_mstory1)(void);
-
-extern Vec D_80115050_mstory1;
-extern void (*D_80115984_mstory1)(void);
-
-extern Vec D_80114F00_mstory1;
-extern Vec D_80114F0C_mstory1;
-extern void (*D_8011590C_mstory1)(void);
-
-typedef struct MotionLinkWork {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ char unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ char unk_0B;
-} MotionLinkWork; // sizeof 0xC
 void HmfAnimHide(HmfData *);
 void HmfAnimShow(HmfData *);
-extern MotionLinkWork *HmfAnimTbl;
 
-extern u8 D_801092F8_mgresultduel;
-void func_80107B04_mgresultduel(s32);
-void func_80107CA4_mgresultduel(void);
+void mgResultDuel_InitCoins(s32);
+void mgResultDuel_UpdateCoins(void);
 
-void func_80106CA0_mgresultduel();
-void func_80107244_mgresultduel();
+void mgResultDuel_LeftDraw();
+void mgResultDuel_RightLose();
 
-void func_80106B70_mgresultduel();
-void func_80107178_mgresultduel();
+void mgResultDuel_LeftReady();
+void mgResultDuel_RightReady();
 
-void func_80107654_mgresultduel(void);
+void mgResultDuel_WaitMotionThenPay(void);
 void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
-extern s8 D_80109310_mgresultduel[];
-#define MRD_ORD D_80109310_mgresultduel
-extern const s16 D_80108EA0_mgresultduel[];
-extern s32 D_80109314_mgresultduel;
-extern s8 D_80109318_mgresultduel;
-extern u8 D_128CC60[];
+#define MRD_ORD mgResultDuel_PlayerNo
 void func_800F6550_name_81(s32, s16, s16);
 void func_800F7458_name_81(s32, f32, f32);
-void func_80105E90_mgresultduel(omObjData *);
-void func_80105FD4_mgresultduel(void);
-void func_80106080_mgresultduel(void);
-void func_80106930_mgresultduel(void);
-void func_80106F38_mgresultduel(void);
-void func_80107710_mgresultduel(void);
-void func_801084B0_mgresultduel(void);
+void mgResultDuel_UpdateSystem(omObjData *);
+void mgResultDuel_CheckExit(void);
+void mgResultDuel_BankProc(void);
+void mgResultDuel_LeftProc(void);
+void mgResultDuel_RightProc(void);
+void mgResultDuel_CoinProc(void);
+void mgResultDuel_HostProc(void);
 
-void func_801059A0_mgresultduel(void) {
-    s16 coin[2];
-    s8 n;
-    s8 g;
-    s8 p;
-    s8 w;
+extern char mgResultDuel_BellName[];
 
-    n = 0;
-    for (g = 0; g < 4; g++) {
-        for (p = 0; p < 4; p++) {
-            if (g == GwPlayer[p].group) {
-                MRD_ORD[n] = p;
-                n++;
-                if (n >= 4) {
+// Overlay entry: finds the winner, works out the prize and creates the actors.
+void mgResultDuel_OverlayMain(void) {
+    s16 coins[2];
+    s8 num;
+    s8 group;
+    s8 player;
+    s8 winner;
+
+    num = 0;
+    for (group = 0; group < 4; group++) {
+        for (player = 0; player < 4; player++) {
+            if (group == GwPlayer[player].group) {
+                MRD_ORD[num] = player;
+                num++;
+                if (num >= 4) {
                     goto done;
                 }
             }
         }
-        if (n >= 4) {
+        if (num >= 4) {
             break;
         }
     }
@@ -123,101 +74,100 @@ done:
     omInitObjMan(50, 20);
     HmfSprInit(0x78);
     func_800F6390_name_81();
-    func_800F6550_name_81(0, D_80108EA0_mgresultduel[0], D_80108EA0_mgresultduel[1]);
-    func_800F6550_name_81(1, D_80108EA0_mgresultduel[2], D_80108EA0_mgresultduel[3]);
+    func_800F6550_name_81(0, mgResultDuel_StatusPos[0], mgResultDuel_StatusPos[1]);
+    func_800F6550_name_81(1, mgResultDuel_StatusPos[2], mgResultDuel_StatusPos[3]);
     func_800F7458_name_81(0, 0.0f, 0.0f);
     func_800F7458_name_81(1, 0.0f, 0.0f);
     Hu3DCamInit(1);
     func_800E4F50_name_81(D_128CC60);
     MBDBackLoad(0x17);
     func_800E8180_name_81(1000.0f, 10000.0f);
-    coin[0] = GwPlayer[MRD_ORD[0]].gameCoin + GwPlayer[MRD_ORD[0]].bonusCoin;
-    coin[1] = GwPlayer[MRD_ORD[1]].gameCoin + GwPlayer[MRD_ORD[1]].bonusCoin;
-    if (coin[0] >= coin[1]) {
-        if (coin[0] == coin[1]) {
-            D_80109318_mgresultduel = 2;
-            D_80109314_mgresultduel = 0;
+    coins[0] = GwPlayer[MRD_ORD[0]].gameCoin + GwPlayer[MRD_ORD[0]].bonusCoin;
+    coins[1] = GwPlayer[MRD_ORD[1]].gameCoin + GwPlayer[MRD_ORD[1]].bonusCoin;
+    if (coins[0] >= coins[1]) {
+        if (coins[0] == coins[1]) {
+            mgResultDuel_WinSide = 2;
+            mgResultDuel_PrizeCoins = 0;
         } else {
-            w = MRD_ORD[0];
-            D_80109318_mgresultduel = -1;
-            D_80109314_mgresultduel = GwPlayer[MRD_ORD[w]].gameCoin + GwPlayer[w].bonusCoin;
+            winner = MRD_ORD[0];
+            mgResultDuel_WinSide = -1;
+            mgResultDuel_PrizeCoins = GwPlayer[MRD_ORD[winner]].gameCoin + GwPlayer[winner].bonusCoin;
             if (GwSystem.bank_coins == 0) {
                 if (GwSystem.current_turn < 11) {
-                    D_80109314_mgresultduel *= 2;
+                    mgResultDuel_PrizeCoins *= 2;
                 } else if (GwSystem.current_turn < 20) {
-                    D_80109314_mgresultduel *= 3;
+                    mgResultDuel_PrizeCoins *= 3;
                 } else {
-                    D_80109314_mgresultduel *= 4;
+                    mgResultDuel_PrizeCoins *= 4;
                 }
             }
         }
     } else {
-        w = MRD_ORD[1];
-        D_80109318_mgresultduel = 1;
-        D_80109314_mgresultduel = GwPlayer[MRD_ORD[w]].gameCoin + GwPlayer[w].bonusCoin;
+        winner = MRD_ORD[1];
+        mgResultDuel_WinSide = 1;
+        mgResultDuel_PrizeCoins = GwPlayer[MRD_ORD[winner]].gameCoin + GwPlayer[winner].bonusCoin;
         if (GwSystem.bank_coins == 0) {
             if (GwSystem.current_turn < 11) {
-                D_80109314_mgresultduel *= 2;
+                mgResultDuel_PrizeCoins *= 2;
             } else if (GwSystem.current_turn < 20) {
-                D_80109314_mgresultduel *= 3;
+                mgResultDuel_PrizeCoins *= 3;
             } else {
-                D_80109314_mgresultduel *= 4;
+                mgResultDuel_PrizeCoins *= 4;
             }
         }
     }
-    if (coin[0] != coin[1]) {
-        if (coin[0] >= coin[1]) {
-            GwPlayer[MRD_ORD[0]].gamePrize += D_80109314_mgresultduel;
+    if (coins[0] != coins[1]) {
+        if (coins[0] >= coins[1]) {
+            GwPlayer[MRD_ORD[0]].gamePrize += mgResultDuel_PrizeCoins;
         } else {
-            GwPlayer[MRD_ORD[1]].gamePrize += D_80109314_mgresultduel;
+            GwPlayer[MRD_ORD[1]].gamePrize += mgResultDuel_PrizeCoins;
         }
     }
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, 0.0f, 50.0f, 100.0f);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    omAddPrcObj(func_80106930_mgresultduel, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80106F38_mgresultduel, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80106080_mgresultduel, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_801084B0_mgresultduel, 0x1001, 0x2000, 0);
-    omAddPrcObj(func_80107710_mgresultduel, 0x1001, 0x2000, 0);
-    omAddObj(10, 0, 0, -1, func_80105E90_mgresultduel);
-    omAddObj(10, 0, 0, -1, (void (*)(omObjData *))func_80105FD4_mgresultduel);
+    omAddPrcObj(mgResultDuel_LeftProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultDuel_RightProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultDuel_BankProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultDuel_HostProc, 0x1001, 0x2000, 0);
+    omAddPrcObj(mgResultDuel_CoinProc, 0x1001, 0x2000, 0);
+    omAddObj(10, 0, 0, -1, mgResultDuel_UpdateSystem);
+    omAddObj(10, 0, 0, -1, (void (*)(omObjData *))mgResultDuel_CheckExit);
     WipeCreateIn(0xFF, 16);
 }
 
-const s16 D_80108EA0_mgresultduel[] = { 30, 40, 194, 40 };
+const s16 mgResultDuel_StatusPos[] = { 30, 40, 194, 40 };
 
-extern s8 D_80108E70_mgresultduel;
-extern s32 D_80108E74_mgresultduel;
-void func_801074B8_mgresultduel(void);
+void mgResultDuel_StartWalkIn(void);
 
-void func_80105E90_mgresultduel(omObjData *obj) {
+// Runs the scene: starts the players walking in, then leaves at the end.
+void mgResultDuel_UpdateSystem(omObjData *obj) {
     s32 step;
-    s16 p;
+    s16 loser;
 
-    step = D_80108E70_mgresultduel;
+    step = mgResultDuel_State;
     switch (step) {
         case 0:
             HuAudSeqPlay(0x16);
-            D_80108E74_mgresultduel = 0;
+            mgResultDuel_Timer = 0;
             step++;
             break;
         case 1:
-            step += ++D_80108E74_mgresultduel >= 20;
+            step += ++mgResultDuel_Timer >= 20;
             break;
         case 2:
-            func_801074B8_mgresultduel();
+            mgResultDuel_StartWalkIn();
             step++;
             break;
         case 4:
-            if (D_80109318_mgresultduel != 2) {
-                if (D_80109318_mgresultduel == -1) {
-                    p = D_80109310_mgresultduel[0];
+            if (mgResultDuel_WinSide != 2) {
+                if (mgResultDuel_WinSide == -1) {
+                    loser = mgResultDuel_PlayerNo[0];
                 } else {
-                    p = D_80109310_mgresultduel[1];
+                    loser = mgResultDuel_PlayerNo[1];
                 }
-                GwPlayer[p].gameCoin = 0;
-                GwPlayer[p].bonusCoin = 0;
+                GwPlayer[loser].gameCoin = 0;
+                GwPlayer[loser].bonusCoin = 0;
             }
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
@@ -226,82 +176,87 @@ void func_80105E90_mgresultduel(omObjData *obj) {
             break;
         case 5:
             if (WipeStatGet() == 0) {
-                func_80106054_mgresultduel();
+                mgResultDuel_Close();
                 omOvlReturnEx(1);
             }
             break;
     }
-    D_80108E70_mgresultduel = step;
+    mgResultDuel_State = step;
 }
 
-void func_80105FD4_mgresultduel(void) {
+// Leaves early when D_800D530C_main is 1.
+void mgResultDuel_CheckExit(void) {
     if (D_800D530C_main == 1) {
-        if (D_80108E78_mgresultduel == 0) {
+        if (mgResultDuel_ExitFadeF == 0) {
             WipeCreateOut(0, 0x14);
-            D_80108E78_mgresultduel = 1;
+            mgResultDuel_ExitFadeF = 1;
             return;
         }
         if (WipeStatGet() == 0) {
             HuAudSeqFadeOut(30);
             HuAudFXFadeOutAll(30);
-            func_80106054_mgresultduel();
+            mgResultDuel_Close();
             omOvlReturnEx(1);
         }
     }
 }
 
-void func_80106054_mgresultduel(void) {
+// Frees the background and status display.
+void mgResultDuel_Close(void) {
     MBDBackKill();
     MBDBackClose();
     func_800F64FC_name_81();
 }
 
-void func_80106080_mgresultduel(void) {
-    omObjData *temp_v0;
+// Creates the bank and runs its state.
+void mgResultDuel_BankProc(void) {
+    omObjData *obj;
 
-    temp_v0 = omAddObj(0x14, 5, 8, -1, NULL);
-    D_80109338_mgresultduel.unk_00 = temp_v0;
-    temp_v0->model[1] = ModelRead3(0xA011B, 0x2B9);
-    Hu3DMotionAttrChange(temp_v0->model[1], 2, 2);
-    Hu3DModelScaleSet(temp_v0->model[1], 0.9f, 0.9f, 0.9f);
-    temp_v0->model[2] = ModelRead3(9, 0x2B9);
-    Hu3DModelScaleSet(temp_v0->model[2], 2.0f, 1.0f, 2.0f);
-    MotionRead(temp_v0, 0, 0xA011C);
-    MotionRead(temp_v0, 1, 0xA011D);
-    MotionRead(temp_v0, 2, 0xA011E);
-    MotionRead(temp_v0, 3, 0xA011F);
-    MotionRead(temp_v0, 4, 0xA0120);
-    Hu3DMotionCopy(temp_v0->model[1], temp_v0->motion[4]);
-    Hu3DMotionAttrChange(temp_v0->model[1], 2, 2);
-    func_80106850_mgresultduel(temp_v0, -1);
-    temp_v0->trans.x = 0.0f;
-    temp_v0->trans.y = 0.0f;
-    temp_v0->trans.z = 0.0f;
-    Hu3DModelPosSet(temp_v0->model[0], temp_v0->trans.x, temp_v0->trans.y, temp_v0->trans.z);
-    Hu3DModelPosSet(temp_v0->model[1], 0.0f, 0.0f, 2300.0f);
-    Hu3DModelPosSet(temp_v0->model[2], 0.0f, 0.0f, 2300.0f);
-    omPrcSetDestructor(0, func_80106544_mgresultduel);
-    D_80109338_mgresultduel.objFunc = func_80106270_mgresultduel;
+    obj = omAddObj(0x14, 5, 8, -1, NULL);
+    mgResultDuel_Bank.unk_00 = obj;
+    obj->model[1] = ModelRead3(0xA011B, 0x2B9);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
+    Hu3DModelScaleSet(obj->model[1], 0.9f, 0.9f, 0.9f);
+    obj->model[2] = ModelRead3(9, 0x2B9);
+    Hu3DModelScaleSet(obj->model[2], 2.0f, 1.0f, 2.0f);
+    MotionRead(obj, 0, 0xA011C);
+    MotionRead(obj, 1, 0xA011D);
+    MotionRead(obj, 2, 0xA011E);
+    MotionRead(obj, 3, 0xA011F);
+    MotionRead(obj, 4, 0xA0120);
+    Hu3DMotionCopy(obj->model[1], obj->motion[4]);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
+    mgResultDuel_SetBankCounter(obj, -1);
+    obj->trans.x = 0.0f;
+    obj->trans.y = 0.0f;
+    obj->trans.z = 0.0f;
+    Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
+    Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 2300.0f);
+    Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, 2300.0f);
+    omPrcSetDestructor(0, mgResultDuel_BankDestroy);
+    mgResultDuel_Bank.objFunc = mgResultDuel_BankIdle;
     while (1) {
-        D_80109338_mgresultduel.objFunc(temp_v0);
+        mgResultDuel_Bank.objFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80106270_mgresultduel(omObjData *arg0) {
+// Empty state.
+void mgResultDuel_BankIdle(omObjData *obj) {
 }
 
-void func_801074DC_mgresultduel(s8);
-void func_80107C74_mgresultduel(s32, s8);
+void mgResultDuel_StartWinnerReady(s8);
+void mgResultDuel_StartCoins(s32, s8);
 
-void func_80106278_mgresultduel(omObjData *obj) {
+// The bank squashes and throws out the coins.
+void mgResultDuel_UpdateBankBurst(omObjData *obj) {
     s8 i;
     f32 sc;
 
     sc = 0.9f;
     Hu3DModelScaleSet(obj->model[1], sc, sc, sc);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 30, 2);
-    func_80106850_mgresultduel(obj, HmfModelData[obj->motion[1]].unk02);
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[1]].unk02);
     HuAudFXPlay(0x20F);
     for (i = 0; i < 4; i++) {
         Hu3DModelScaleSet(obj->model[1], 0.9f, 0.9f - sindf(i * 22.5f) * 0.24f, 0.9f);
@@ -315,69 +270,74 @@ void func_80106278_mgresultduel(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[1], 0.9f, 0.9f, 0.9f);
     HuAudFXPlay(0x20D);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
-    func_80106850_mgresultduel(obj, HmfModelData[obj->motion[3]].unk02);
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[3]].unk02);
     Hu3DMotionSpeedSet(obj->model[1], 2.0f);
-    func_801074DC_mgresultduel(D_80109318_mgresultduel);
-    func_80107C74_mgresultduel(D_80109314_mgresultduel, D_80109318_mgresultduel);
-    D_8010933C_mgresultduel = (void (*)(void))func_80106270_mgresultduel;
+    mgResultDuel_StartWinnerReady(mgResultDuel_WinSide);
+    mgResultDuel_StartCoins(mgResultDuel_PrizeCoins, mgResultDuel_WinSide);
+    mgResultDuel_BankState = (void (*)(void))mgResultDuel_BankIdle;
 }
 
-void func_80106544_mgresultduel(omObjData *arg0) {
+// Empty destructor.
+void mgResultDuel_BankDestroy(omObjData *obj) {
 }
 
-void func_8010654C_mgresultduel(void) {
-    D_8010933C_mgresultduel = (void (*)(void))func_80106278_mgresultduel;
+// Starts the burst.
+void mgResultDuel_StartBankBurst(void) {
+    mgResultDuel_BankState = (void (*)(void))mgResultDuel_UpdateBankBurst;
 }
 
-void func_80106560_mgresultduel(void) {
-    D_8010933C_mgresultduel = func_80106574_mgresultduel;
+// Starts settling the bank.
+void mgResultDuel_StartBankSettle(void) {
+    mgResultDuel_BankState = mgResultDuel_UpdateBankSettle;
 }
 
-void func_80106574_mgresultduel(omObjData *obj) {
+// Plays the bank back to rest.
+void mgResultDuel_UpdateBankSettle(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 30, 0);
     Hu3DMotionAttrChange(obj->model[1], 2, 0);
     Hu3DMotionAttrChange(obj->model[1], 4, 4);
-    func_80106850_mgresultduel(obj, HmfModelData[obj->motion[3]].unk02);
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[3]].unk02);
     Hu3DMotionSpeedSet(obj->model[1], 1.0f);
     while (HmfModelData[obj->model[1]].unk40 > 0.0f) {
         HuPrcVSleep();
     }
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 30, 2);
-    func_80106850_mgresultduel(obj, HmfModelData[obj->motion[4]].unk02);
-    D_8010933C_mgresultduel = (void (*)(void))func_80106270_mgresultduel;
+    mgResultDuel_SetBankCounter(obj, HmfModelData[obj->motion[4]].unk02);
+    mgResultDuel_BankState = (void (*)(void))mgResultDuel_BankIdle;
 }
 
-void func_80106730_mgresultduel(void) {
-    D_8010933C_mgresultduel = func_80106744_mgresultduel;
+// Starts the counter update.
+void mgResultDuel_StartBankCounter(void) {
+    mgResultDuel_BankState = mgResultDuel_UpdateBankCounter;
 }
 
-void func_80106744_mgresultduel(omObjData *obj) {
-    MgResultDuelMotion *m;
+// Rolls an empty counter to 5, then ends the scene.
+void mgResultDuel_UpdateBankCounter(omObjData *obj) {
+    MgResultDuelMotion *counter;
     f32 t;
 
-    m = Hu3DModelObjGroupGet(obj->model[1], D_80108EC0_mgresultduel);
-    m->unk_14 = (GwSystem.bank_coins - 5) * 60;
+    counter = Hu3DModelObjGroupGet(obj->model[1], mgResultDuel_BellName);
+    counter->unk_14 = (GwSystem.bank_coins - 5) * 60;
     if (GwSystem.bank_coins == 0) {
         for (t = 0.0f; t >= -60.0f; t -= 2.0f) {
-            m->unk_14 = (GwSystem.bank_coins - 5) * 60 + t;
+            counter->unk_14 = (GwSystem.bank_coins - 5) * 60 + t;
             HuPrcVSleep();
         }
         GwSystem.bank_coins = 5;
         HuPrcSleep(10);
     }
-    D_80108E70_mgresultduel = 4;
-    D_8010933C_mgresultduel = func_80106270_mgresultduel;
+    mgResultDuel_State = 4;
+    mgResultDuel_BankState = mgResultDuel_BankIdle;
 }
 
-void func_80106850_mgresultduel(omObjData *obj, s32 motion) {
-    Hu3DMotionTrackOff(obj->model[1], HmfModelData[obj->model[1]].unk02, D_80108EC0_mgresultduel, 0x4C, 0x46);
+// Puts the counter texture on the bank's motions at the current value.
+void mgResultDuel_SetBankCounter(omObjData *obj, s32 motion) {
+    Hu3DMotionTrackOff(obj->model[1], HmfModelData[obj->model[1]].unk02, mgResultDuel_BellName, 0x4C, 0x46);
     if ((s16)motion >= 0) {
-        Hu3DMotionTrackOff(obj->model[1], (s16)motion, D_80108EC0_mgresultduel, 0x4C, 0x46);
+        Hu3DMotionTrackOff(obj->model[1], (s16)motion, mgResultDuel_BellName, 0x4C, 0x46);
     }
-    Hu3DModelObjGroupGet(obj->model[1], D_80108EC0_mgresultduel)->unk_14 = (GwSystem.bank_coins - 5) * 60;
+    Hu3DModelObjGroupGet(obj->model[1], mgResultDuel_BellName)->unk_14 = (GwSystem.bank_coins - 5) * 60;
 }
 
-extern s32 D_800A178C_main[][6];
-extern UnkOmData D_80109340_mgresultduel;
-void func_80106D04_mgresultduel(void);
-void func_80106B68_mgresultduel(void);
+void mgResultDuel_LeftDestroy(void);
+void mgResultDuel_LeftIdle(void);

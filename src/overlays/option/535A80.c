@@ -2338,7 +2338,7 @@ extern const SoundTestTable D_80113DA8_option;
 void func_8010FE10_option(void);
 s32 func_8010FE00_option(void);
 omObjData *func_8010FF0C_option(s32 arg);
-s32 func_800E905C_minigame(s32);
+s32 MgStoryRankTotalGet(s32);
 
 void func_8010E8E0_option(void) {
     s16 win[13];
@@ -2372,32 +2372,32 @@ void func_8010E8E0_option(void) {
     HuWinMesSet(titleWin, tbl.page[page].title, -1, -1);
     HuWinDispOn(titleWin);
     unlocked = 0;
-    if ((s16)func_800E905C_minigame(0) >= 0) {
+    if ((s16)MgStoryRankTotalGet(0) >= 0) {
         unlocked = 1;
         tbl.page[14].entry[1].msg = 0x4C37;
         tbl.page[14].entry[1].fx = 0x2C7;
     }
-    if ((s16)func_800E905C_minigame(1) >= 0) {
+    if ((s16)MgStoryRankTotalGet(1) >= 0) {
         unlocked = 1;
         tbl.page[14].entry[2].msg = 0x4C38;
         tbl.page[14].entry[2].fx = 0x2C8;
     }
-    if ((s16)func_800E905C_minigame(2) >= 0) {
+    if ((s16)MgStoryRankTotalGet(2) >= 0) {
         unlocked = 1;
         tbl.page[14].entry[3].msg = 0x4C39;
         tbl.page[14].entry[3].fx = 0x2C9;
     }
-    if ((s16)func_800E905C_minigame(3) >= 0) {
+    if ((s16)MgStoryRankTotalGet(3) >= 0) {
         unlocked = 1;
         tbl.page[14].entry[4].msg = 0x4C3A;
         tbl.page[14].entry[4].fx = 0x2CA;
     }
-    if ((s16)func_800E905C_minigame(4) >= 0) {
+    if ((s16)MgStoryRankTotalGet(4) >= 0) {
         unlocked = 1;
         tbl.page[14].entry[5].msg = 0x4C3B;
         tbl.page[14].entry[5].fx = 0x2CB;
     }
-    if ((s16)func_800E905C_minigame(5) >= 0) {
+    if ((s16)MgStoryRankTotalGet(5) >= 0) {
         unlocked = 1;
         tbl.page[14].entry[6].msg = 0x4C3C;
         tbl.page[14].entry[6].fx = 0x2CC;

@@ -1,5 +1,23 @@
 #include "common.h"
 #include "game/vibrator.h"
+#include "filesel.h"
+void filesel_AnimFadeUpdate(void);
+void filesel_AnimPulseUpdate(void);
+void filesel_KeyPosGet(s32, s32, s32, s16 *, s16 *);
+
+typedef struct FileselObjEntry {
+    /* 0x00 */ omObjData *obj;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ char unk_0C[0x18];
+} FileselObjEntry; // sizeof 0x24
+
+typedef struct UnkFileSelect {
+    u8 unk_00;
+    u8 unk_01[0xB];
+    char unk_0C[0x78];
+} UnkFileSelect; // sizeof 0x84
+
 
 #define UNK_VALUE 0x91
 
@@ -9,11 +27,6 @@ typedef struct UnkFileSelect2 {
     void *unk_08;
 } UnkFileSelect2;
 
-typedef struct UnkFileSelect {
-    u8 unk_00;
-    u8 unk_01[0xB];
-    char unk_0C[0x78];
-} UnkFileSelect; // sizeof 0x84
 
 typedef struct UnkFileSelect3 {
     /* 0x00 */ s16 unk_00;
@@ -35,25 +48,11 @@ typedef struct UnkFileSelect4 {
 } UnkFileSelect4; // sizeof 0x2C
 
 void filesel_WinMesSet(s32, u32);
-s32 func_80108834_filesel(void);
-void func_8010AB1C_filesel(s32, u32);
-void func_8010AB58_filesel(s32, u32);
-void func_8010AB60_filesel(s32, u32);
-void func_80110FB0_filesel(u32);
-void func_801110F0_filesel(u32);
-s32 func_80111B14_filesel(s32);
 void HuMemDelayedFree(s32);
-u32 func_80106AD8_filesel(u32);
-s32 func_8010AC58_filesel(s32);
-s32 func_80112494_filesel(s32, u8 *);
 
 extern u16 D_800D1244_main;
-extern UnkFileSelect D_801142DC_filesel[3];
 extern UnkFileSelect2 filesel_WinTbl[];
 extern s16 filesel_SprResTbl[];
-extern s32 D_801129A0_filesel;
-extern s32 D_801146D4_filesel;
-extern Process *D_80114504_filesel;
 extern s16 filesel_BackSprRes;
 extern u16 filesel_BackSpr;
 extern UnkFileSelect3 filesel_SprTbl[];
@@ -106,93 +105,21 @@ void espAnimFrameSet(u16, s32, s32);
 
 void filesel_ModelKill(s32);
 
-typedef struct FileselObjEntry {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ char unk_0C[0x18];
-} FileselObjEntry; // sizeof 0x24
-extern FileselObjEntry D_80114508_filesel[];
 
-extern u8 D_80114490_filesel[0x20];
 
-void func_8010E740_filesel(s32);
-void func_8010E864_filesel(void);
 
-extern s32 D_801146D8_filesel;
-void func_80112630_filesel(omObjData *);
-
-typedef struct FileselObjSlot {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ char unk_04[0x58];
-} FileselObjSlot; // sizeof 0x5C
-
-extern FileselObjSlot D_80114598_filesel[];
-
-extern u8 (*D_801127FC_filesel[])[2];
-
-extern u8 (*D_80112844_filesel[])[2];
-
-extern u8 (*D_8011288C_filesel[])[2];
-
-void func_8010A9B4_filesel(s32, u32, s32 *, s32 *);
-
-typedef struct FileselCursor {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-} FileselCursor;
-extern FileselCursor D_8011447C_filesel;
-void func_8010B5D4_filesel(s32, s32, s32, s16 *, s16 *);
-
-typedef struct FileselSlot5C {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ char unk0C[0x50];
-} FileselSlot5C; // sizeof 0x5C
-extern FileselSlot5C D_801145E8_filesel[];
-void func_80110E70_filesel(s32, omObjFunc);
-void func_80111004_filesel(void);
-
-void func_8010FC58_filesel(omObjData *);
-
-void func_80107490_filesel(s32);
 
 s32 GMesStrConvertCall(void *, void *);
-
-void func_80111144_filesel(void);
-
-extern Process *D_80114468_filesel;
-extern omObjData *D_8011446C_filesel;
-void func_80111C30_filesel(void);
-void func_80107CF8_filesel(void);
-
-void func_8010F8A4_filesel(omObjData *);
-
-void func_8010FFA0_filesel(omObjData *);
-
-void func_801103A0_filesel(omObjData *);
 
 void filesel_SprBankSet(s32, u16, u16);
 void filesel_SprAttrSet(s32, u16);
 
-void func_8010F65C_filesel(void);
 
-typedef struct FileselColorPair {
-    /* 0x00 */ u8 a;
-    /* 0x01 */ u8 b;
-} FileselColorPair;
-extern FileselColorPair D_801129A4_filesel[];
-
-extern Vec D_801129C0_filesel;
-extern Vec D_801129CC_filesel;
-extern Vec D_801129D8_filesel;
 extern s8 D_800D2132_main;
 void Hu3DFrameStepSet(f32);
 
-void func_801059D0_filesel(void) {
+// Set up the camera, lights and object manager
+void filesel_SceneSetup(void) {
     Vec pos;
     Vec target;
     Vec up;
@@ -201,9 +128,9 @@ void func_801059D0_filesel(void) {
     HmfSprInit(0x20);
     omSysObjInit();
     omCameraInit(1);
-    pos = D_801129C0_filesel;
-    target = D_801129CC_filesel;
-    up = D_801129D8_filesel;
+    pos = filesel_CameraStartPos;
+    target = filesel_CameraStartTarget;
+    up = filesel_CameraStartUp;
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 41.0f, 80.0f, 8000.0f);
@@ -221,12 +148,9 @@ void func_801059D0_filesel(void) {
     D_800D2132_main = 0;
 }
 
-extern s32 D_80112E90_filesel;
-void func_801059D0_filesel(void);
-void func_80107C84_filesel(void);
-
-void func_80105BC0_filesel(void) {
-    D_80112E90_filesel = 0;
-    func_801059D0_filesel();
-    func_80107C84_filesel();
+// Start file select
+void filesel_OvlEntry0(void) {
+    filesel_StartF = 0;
+    filesel_SceneSetup();
+    filesel_Start();
 }

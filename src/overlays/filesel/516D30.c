@@ -1,21 +1,22 @@
 #include "common.h"
 #include "game/vibrator.h"
+#include "filesel.h"
+void filesel_AnimFadeUpdate(omObjData *);
+void filesel_AnimPulseUpdate(omObjData *);
+s32 filesel_KeyPosGet(s32, s32, s32, s16 *, s16 *);
 
-s32 func_80109904_filesel(s32);
-omObjData *func_8010FBE0_filesel(s32, s32);
+typedef struct FileselObjEntry {
+    /* 0x00 */ omObjData *obj;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ Vec from;
+    /* 0x18 */ Vec to;
+} FileselObjEntry; // sizeof 0x24
+extern FileselObjEntry filesel_ModelMove[];
+
 void SLInitData(void);
-u32 func_8010846C_filesel(void);
-void func_8010F678_filesel(s32);
-void func_8010F760_filesel(u32, s32);
-void func_80112184_filesel(u32);
 
 void espColorSet(u16, s32, s32, s32);
-
-extern s32 D_80114470_filesel;
-s32 func_80112508_filesel(s32, u8 *);
-void func_8010B554_filesel(u8 *src);
-void func_8010B598_filesel(void *dst);
-s32 func_8010C9B4_filesel(s32);
 
 #define UNK_VALUE 0x91
 
@@ -54,6 +55,10 @@ typedef struct UnkFileSelect {
     char unk_80[4];
 } UnkFileSelect; // sizeof 0x84
 
+extern UnkFileSelect filesel_FileErrorF[];
+extern UnkFileSelect filesel_Files[3];
+
+
 typedef struct UnkFileSelect3 {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ char unk_02[2];
@@ -76,29 +81,15 @@ typedef struct UnkFileSelect4 {
 } UnkFileSelect4; // sizeof 0x2C
 
 void filesel_WinMesSet(s32, u32);
-s32 func_80108834_filesel(void);
-void func_8010AB1C_filesel(s32, u32);
-void func_8010AB58_filesel(s32, u32);
-void func_8010AB60_filesel(s32, u32);
-void func_80110FB0_filesel(u32);
-void func_801110F0_filesel(u32);
-s32 func_80111B14_filesel(s32);
 void HuMemDelayedFree(s32);
-u32 func_80106AD8_filesel(u32);
-s32 func_8010AC58_filesel(s32);
-s32 func_80112494_filesel(s32, u8 *);
 
 extern u16 D_800D1244_main;
-extern UnkFileSelect D_801142DC_filesel[3];
 extern UnkFileSelect2 filesel_WinTbl[];
 typedef struct FileselSprite {
     /* 0x00 */ s16 id;
 } FileselSprite; // sizeof 0x02
 
 extern FileselSprite filesel_SprResTbl[];
-extern s32 D_801129A0_filesel;
-extern s32 D_801146D4_filesel;
-extern Process *D_80114504_filesel;
 extern s16 filesel_BackSprRes;
 extern u16 filesel_BackSpr;
 extern UnkFileSelect3 filesel_SprTbl[];
@@ -151,122 +142,23 @@ void espAnimFrameSet(u16, s32, s32);
 
 void filesel_ModelKill(s32);
 
-typedef struct FileselObjEntry {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ Vec from;
-    /* 0x18 */ Vec to;
-} FileselObjEntry; // sizeof 0x24
-extern FileselObjEntry D_80114508_filesel[];
 
-extern u8 D_80114490_filesel[0x20];
 
-void func_8010E740_filesel(s32);
-void func_8010E864_filesel(void);
 
-extern s32 D_801146D8_filesel;
-void func_80112630_filesel(omObjData *);
-
-typedef struct FileselObjSlot {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ char unk_04[0x58];
-} FileselObjSlot; // sizeof 0x5C
-
-extern FileselObjSlot D_80114598_filesel[];
-
-extern u8 (*D_801127FC_filesel[])[2];
-
-extern u8 (*D_80112844_filesel[])[2];
-
-extern u8 (*D_8011288C_filesel[])[2];
-
-void func_8010A9B4_filesel(s32, u32, s32 *, s32 *);
-
-typedef struct FileselCursor {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ s32 unk0C;
-} FileselCursor;
-extern FileselCursor D_8011447C_filesel;
-s32 func_8010B5D4_filesel(s32, s32, s32, s16 *, s16 *);
-
-typedef struct FileselSlot5C {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s32 unk08;
-    /* 0x0C */ char unk0C[0x50];
-} FileselSlot5C; // sizeof 0x5C
-extern FileselSlot5C D_801145E8_filesel[];
-void func_80110E70_filesel(s32, omObjFunc);
-void func_80111004_filesel(omObjData *);
-
-void func_8010FC58_filesel(omObjData *);
-
-void func_80107490_filesel(s32);
 
 s32 GMesStrConvertCall(void *, void *);
-
-void func_80111144_filesel(omObjData *);
-
-extern Process *D_80114468_filesel;
-extern omObjData *D_8011446C_filesel;
-void func_80111C30_filesel(void);
-void func_80107CF8_filesel(void);
-
-void func_8010F8A4_filesel(omObjData *);
-
-void func_8010FFA0_filesel(omObjData *);
-
-void func_801103A0_filesel(omObjData *);
 
 void filesel_SprBankSet(s32, u16, u16);
 void filesel_SprAttrSet(s32, u16);
 
-void func_8010F65C_filesel(void);
 
-typedef struct FileselColorPair {
-    /* 0x00 */ u8 a;
-    /* 0x01 */ u8 b;
-} FileselColorPair;
-extern FileselColorPair D_801129A4_filesel[];
-
-extern const u8 D_80112A68_filesel[];
-extern const char D_80112A64_filesel[];
-extern s16 D_80114188_filesel;
 extern s8 D_800D09A9_main;
 extern u8 D_800CE20A_main;
 extern u16 D_800D5558_main[];
 void func_800465DC_main(s32);
 void func_800465F4_main(s32);
 void SLWriteCommonBlock(void);
-void func_8010F12C_filesel(void);
 void filesel_BackCreate(s32 fileId);
-void func_8010F168_filesel(void);
-void func_801083AC_filesel(void);
-void func_80110C84_filesel(void);
-void func_80108C34_filesel(void);
-void func_801088DC_filesel(void);
-s32 func_80108EB8_filesel(void);
-void func_80108440_filesel(void);
-void func_8010D13C_filesel(s32);
-void func_8010D660_filesel(s32);
-void func_8010F874_filesel(s32);
-omObjData *func_80110B7C_filesel(s32 index, f32 x, f32 y, f32 z, s32 dur);
-void func_8010F844_filesel(s32);
-void func_8010DDC0_filesel(s32 file);
-void func_8010DFF4_filesel(s32 file);
-s32 func_8010CCA8_filesel(s32 file);
-void func_8010DEEC_filesel(void);
-void func_8010E1B4_filesel(void);
-void func_8010DD54_filesel(void);
-void func_8010DF58_filesel(void);
-void func_8010F10C_filesel(void);
-omObjData *func_80111944_filesel(u32 dur);
-void func_80112684_filesel(void);
-void func_8010F5C8_filesel(void);
-void func_80112758_filesel(void);
 
 // Clear the sprite, model and window tables.
 void filesel_LibInit(void) {
@@ -368,7 +260,8 @@ void filesel_SprDispOn(s32 arg0) {
     filesel_SprDispOnExec(arg0);
 }
 
-void func_80105FA0_filesel(s32 arg0) {
+// Hide the sprite of a slot
+void filesel_SprDispOffExecB(s32 arg0) {
     filesel_SprDispOffExec(arg0);
 }
 
@@ -462,7 +355,8 @@ void filesel_ModelKill(s32 i) {
     }
 }
 
-void func_801063F4_filesel(void) {
+// Free every model and motion
+void filesel_ModelKillAll(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
@@ -470,11 +364,13 @@ void func_801063F4_filesel(void) {
     }
 }
 
-s16 func_8010642C_filesel(s32 arg0) {
+// Get the model of a slot
+s16 filesel_ModelIdGet(s32 arg0) {
     return filesel_ModelTbl[arg0].unk_00;
 }
 
-s16 func_80106450_filesel(s32 arg0) {
+// Get the motion of a slot
+s16 filesel_MotionIdGet(s32 arg0) {
     return filesel_ModelTbl[arg0].unk_02;
 }
 
@@ -577,8 +473,8 @@ s32 filesel_ModelMotionEndCheck(s32 index) {
 
 // Change the motion of a model.
 void filesel_ModelMotionChange(s32 index, s32 motion, s16 attr) {
-    s16 model = func_8010642C_filesel(index);
-    s16 motionId = func_80106450_filesel(motion);
+    s16 model = filesel_ModelIdGet(index);
+    s16 motionId = filesel_MotionIdGet(motion);
 
     Hu3DMotionSet(model, motionId);
     Hu3DMotionAttrChange(model, -1, attr);
@@ -598,7 +494,8 @@ void filesel_BackKill(void) {
     HuSprKill(filesel_BackSprRes);
 }
 
-u32 func_80106AD8_filesel(u32 data) {
+// Copy a message out of the message data if it is a message number
+u32 filesel_MesDup(u32 data) {
     u8 buf[0x100];
     s32 size;
     void *copy;
@@ -620,36 +517,38 @@ s16 filesel_WinHelpCreateB(s32 arg0, s16 arg1, s16 arg2);
 s16 filesel_WinChoiceCreate(s32 arg0, s16 arg1, s16 arg2);
 typedef s16 (*FileselDraw6)(u32, s16, s16, s16, s16, s16);
 typedef s16 (*FileselDraw4)(u32, s16, s16, s16);
-void func_80106B40_filesel(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
+
+// Create a window of one of several types with its text
+void filesel_WinCreate(s32 idx, u32 data, s16 x, s16 y, s16 w, s16 h, s16 type) {
     u32 ptr;
     s16 id;
 
     switch (type) {
         case 1:
-            ptr = func_80106AD8_filesel(data);
+            ptr = filesel_MesDup(data);
             id = ((FileselDraw6)filesel_WinType1Create)(ptr, x, y, w, h, type);
             break;
         case 2:
-            ptr = func_80106AD8_filesel(data);
+            ptr = filesel_MesDup(data);
             id = ((FileselDraw6)filesel_WinType2Create)(ptr, x, y, w, h, type);
             break;
         case 3:
-            ptr = func_80106AD8_filesel(data);
+            ptr = filesel_MesDup(data);
             id = ((FileselDraw4)filesel_WinHelpCreate)(ptr, x, y, type);
             break;
         case 4:
             do {
-                ptr = func_80106AD8_filesel(data);
+                ptr = filesel_MesDup(data);
                 id = ((FileselDraw4)filesel_WinHelpCreateB)(ptr, x, y, type);
             } while (0);
             break;
         case 5:
-            ptr = func_80106AD8_filesel(data);
+            ptr = filesel_MesDup(data);
             id = ((FileselDraw4)filesel_WinChoiceCreate)(ptr, x, y, type);
             break;
         case 0:
         default:
-            ptr = func_80106AD8_filesel(data);
+            ptr = filesel_MesDup(data);
             id = ((FileselDraw6)filesel_WinType0Create)(ptr, x, y, w, h, type);
             break;
     }
@@ -781,7 +680,8 @@ void filesel_WinTblInit(void) {
     }
 }
 
-void func_80107490_filesel(s32 i) {
+// Delete one window
+void filesel_WinKill(s32 i) {
     if ((s32)filesel_WinTbl[i].unk_08 == 3) {
         HuWinStyledClose(filesel_WinTbl[i].unk_00, 1);
         HuWinStyledKill(filesel_WinTbl[i].unk_00);
@@ -802,7 +702,7 @@ void filesel_WinKillAll(void) {
 
     for (i = 0; i < 32; i++) {
         if (filesel_WinTbl[i].unk_00 != -1) {
-            func_80107490_filesel(i);
+            filesel_WinKill(i);
         }
     }
 }
@@ -837,7 +737,7 @@ void filesel_WinMesSet(s32 arg0, u32 arg1) {
         filesel_WinTbl[arg0].unk_04 = 0;
     }
 
-    temp_v0 = func_80106AD8_filesel(arg1);
+    temp_v0 = filesel_MesDup(arg1);
     // pointer check
     if (temp_v0 > 0x80000000U) {
         filesel_WinTbl[arg0].unk_04 = temp_v0;
@@ -850,11 +750,13 @@ void filesel_WinMesInsert(s32 arg0, s8 arg1, s32 arg2) {
     HuWinInsertMesSetStrip(filesel_WinTbl[arg0].unk_00, arg2, arg1);
 }
 
-void func_801077D8_filesel(s32 arg0, s16 arg1, s32 arg2) {
+// Wait for the choice made in a window
+void filesel_WinChoiceGet(s32 arg0, s16 arg1, s32 arg2) {
     HuWinChoiceWait(filesel_WinTbl[arg0].unk_00, arg1, arg2);
 }
 
-s16 func_80107810_filesel(s32 arg0) {
+// Get the window of a slot
+s16 filesel_WinIdGet(s32 arg0) {
     return filesel_WinTbl[arg0].unk_00;
 }
 
@@ -872,7 +774,8 @@ void filesel_PadWait(s32 arg0) {
     } while (!(arg0 & *D_800D5558_main));
 }
 
-void func_801078BC_filesel(s32 arg0, s16 arg1) {
+// Set the attribute of a window
+void filesel_WinAttrSet(s32 arg0, s16 arg1) {
     HuWinPriSet(filesel_WinTbl[arg0].unk_00, (s32)arg1);
 }
 
@@ -944,21 +847,24 @@ void filesel_PadAssign(void) {
     }
 }
 
-void func_80107C50_filesel(void) {
+// Stop the sound when B is pressed
+void filesel_MusicStopCheck(void) {
     if (*D_800D5558_main & 0x4000) {
         Hu3DBGColorSet(0xFF, 0, 0);
     }
 }
 
-void func_80107C84_filesel(void) {
+// Clear the tables and start the main process
+void filesel_Start(void) {
     filesel_LibInit();
-    func_801119F4_filesel();
-    func_80111C30_filesel();
-    D_80114468_filesel = omAddPrcObj(func_80107CF8_filesel, 0x5000, 0x2000, 0);
-    D_8011446C_filesel = omAddObj(6, 0, 0, -1, func_80107C50_filesel);
+    filesel_StickClear();
+    filesel_FilesRead();
+    filesel_MainProcess = omAddPrcObj(filesel_MainProc, 0x5000, 0x2000, 0);
+    filesel_StopCheckObj = omAddObj(6, 0, 0, -1, filesel_MusicStopCheck);
 }
 
-void func_80107CF8_filesel(void) {
+// Run the file select screen
+void filesel_MainProc(void) {
     Vec pos;
     Vec2f screen;
     f32 x;
@@ -977,10 +883,10 @@ void func_80107CF8_filesel(void) {
     s32 file;
 
     Hu3DBGColorSet(0, 0x40, 0x40);
-    func_8010F12C_filesel();
+    filesel_CameraStart();
     filesel_BackCreate(0x1F0000);
     HuPrcSleep(1);
-    func_8010F168_filesel();
+    filesel_SceneCreate();
     HuAudSeqPlay(3);
     WipeCreateIn(0xB, 0x10);
     HuPrcSleep(0x10);
@@ -988,29 +894,29 @@ void func_80107CF8_filesel(void) {
     cx = 0.0f;
     ofs = 31.0f;
     while (TRUE) {
-        func_8010F65C_filesel();
-        func_8010F678_filesel(0);
-        func_801083AC_filesel();
-        func_80110C84_filesel();
-        func_8010FBE0_filesel(0, 0x18);
-        func_8010FBE0_filesel(1, 0x18);
-        func_8010FBE0_filesel(2, 0x18);
+        filesel_TitleSprKill();
+        filesel_TitleSprCreate(0);
+        filesel_FileCursorCreate();
+        filesel_AnimClear();
+        filesel_ModelEnterStart(0, 0x18);
+        filesel_ModelEnterStart(1, 0x18);
+        filesel_ModelEnterStart(2, 0x18);
         HuAudFXPlay(0x2F3);
         HuPrcSleep(0x18);
-        filesel_WinMesSet(4, (u32)D_80112A64_filesel);
-        func_80108C34_filesel();
-        func_801088DC_filesel();
+        filesel_WinMesSet(4, (u32)filesel_EmptyMes);
+        filesel_HelpSlideIn();
+        filesel_FilesSlideIn();
         filesel_WinMesSet(4, 0x2A00);
         do {
-            sel = func_80108EB8_filesel();
+            sel = filesel_NameWinSlideIn();
             HuPrcVSleep();
         } while (sel < 0);
         file = sel;
-        func_80108440_filesel();
-        func_8010F65C_filesel();
-        func_8010F678_filesel(1);
-        func_8010D13C_filesel(file);
-        func_8010D660_filesel(file);
+        filesel_FileCursorKill();
+        filesel_TitleSprKill();
+        filesel_TitleSprCreate(1);
+        filesel_StoryRecordSprCreate(file);
+        filesel_PartyRecordSprCreate(file);
         HuPrcSleep(3);
         filesel_ModelPosGet(file, &x, &y, &z);
         oldY = y;
@@ -1018,33 +924,33 @@ void func_80107CF8_filesel(void) {
         if (oldY < cy) {
             x = cx;
             y = cy;
-            func_8010F874_filesel(file);
-            func_80110B7C_filesel(file, x, y, z, 0x10);
+            filesel_FileLabelDispOff(file);
+            filesel_ModelPathStart(file, x, y, z, 0x10);
             HuAudFXPlay(0x2F0);
             HuPrcSleep(0x10);
         } else {
             x = cx;
             y = cy;
-            func_8010F874_filesel(file);
-            func_80110B7C_filesel(file, x, y, z, 0x20);
+            filesel_FileLabelDispOff(file);
+            filesel_ModelPathStart(file, x, y, z, 0x20);
             HuAudFXPlay(0x2F0);
             HuPrcSleep(0x20);
         }
         filesel_ModelPosSet(file, x, y, z);
         filesel_ModelPosSet(file + 3, x, y, z);
-        func_8010F844_filesel(file);
+        filesel_FileLabelDispOn(file);
         HuVecCopyXYZ(&pos, x, y, z);
         Hu3DCam3DToScreen(0, &pos, &screen);
-        HuWinPosSet(func_80107810_filesel(file + 1), screen.x - ofs, screen.y);
+        HuWinPosSet(filesel_WinIdGet(file + 1), screen.x - ofs, screen.y);
         filesel_SprPosSet(file + 0xD, screen.x, screen.y + 9.0f);
         filesel_ModelDispOff(file);
         filesel_ModelDispOff(file + 3);
-        func_8010F844_filesel(file);
-        filesel_WinMesSet(4, (u32)D_80112A64_filesel);
-        func_80108C34_filesel();
+        filesel_FileLabelDispOn(file);
+        filesel_WinMesSet(4, (u32)filesel_EmptyMes);
+        filesel_HelpSlideIn();
         filesel_WinMesSet(4, 0x2A0C);
-        func_8010DDC0_filesel(file);
-        func_8010DFF4_filesel(file);
+        filesel_StoryRecordDispOn(file);
+        filesel_PartyRecordDispOn(file);
         while (TRUE) {
             if (D_800D5558_main[0] & 0x8000) {
                 break;
@@ -1054,16 +960,16 @@ void func_80107CF8_filesel(void) {
             }
             HuPrcVSleep();
         }
-        HuWinMesClear(D_80114188_filesel);
+        HuWinMesClear(filesel_NameWin);
         HuAudFXPlay(0x138);
-        result = func_8010CCA8_filesel(sel);
+        result = filesel_NameDoneConfirm(sel);
         if (result != -1) {
             break;
         }
-        func_8010DEEC_filesel();
-        func_8010E1B4_filesel();
-        func_8010F874_filesel(file);
-        func_80110B7C_filesel(file, -1000.0f, 1000.0f, 0.0f, 0x1E);
+        filesel_StoryRecordDispOff();
+        filesel_PartyRecordDispOff();
+        filesel_FileLabelDispOff(file);
+        filesel_ModelPathStart(file, -1000.0f, 1000.0f, 0.0f, 0x1E);
         HuAudFXPlay(0x2F0);
         HuPrcSleep(0x1E);
         filesel_ModelDispOn(0);
@@ -1072,11 +978,11 @@ void func_80107CF8_filesel(void) {
         filesel_ModelDispOn(4);
         filesel_ModelDispOn(2);
         filesel_ModelDispOn(5);
-        func_8010F874_filesel(0);
-        func_8010F874_filesel(1);
-        func_8010F874_filesel(2);
-        func_8010DD54_filesel();
-        func_8010DF58_filesel();
+        filesel_FileLabelDispOff(0);
+        filesel_FileLabelDispOff(1);
+        filesel_FileLabelDispOff(2);
+        filesel_StoryRecordSprKill();
+        filesel_PartyRecordSprKill();
         HuPrcVSleep();
     }
     slot = &D_800D09A9_main;
@@ -1085,19 +991,19 @@ void func_80107CF8_filesel(void) {
     *slot = sel;
     SLWriteCommonBlock();
     HuAudFXPlay(0x155);
-    func_8010F10C_filesel();
-    func_8010F874_filesel(sel);
-    func_80111944_filesel(0x28);
+    filesel_CameraStop();
+    filesel_FileLabelDispOff(sel);
+    filesel_CameraBlendStart(0x28);
     filesel_SprDispOffExec(0xC);
     filesel_ModelMotionTimeSet(sel, 0);
     filesel_ModelMotionSet(sel, 7);
     HuPrcSleep(0x14);
     WipeColorSet(0xFF, 0xFF, 0xFF);
-    func_80112684_filesel();
+    filesel_RumbleStart();
     WipeCreateOut(0xB, 0x14);
     HuAudSeqFadeOut(0x14);
     HuPrcSleep(0x14);
-    func_8010F5C8_filesel();
+    filesel_SceneKill();
     filesel_BackKill();
     filesel_WinKillAll();
     HuWinAllKill();
@@ -1106,23 +1012,23 @@ void func_80107CF8_filesel(void) {
         case 0:
             func_800465DC_main(1);
             omOvlCallEx(0x77, 1, 0x91);
-            func_80112758_filesel();
+            filesel_StoryFlagCheck();
             break;
         case 1:
             func_800465DC_main(0);
-            func_80112758_filesel();
+            filesel_StoryFlagCheck();
             if (_CheckFlag(0x28) != 0) {
                 omOvlCallEx(0x77, 0, 0x81);
                 omOvlHisChg(1, 0x7A, 0, 0x81);
                 break;
             }
             chapter = GwStory.unk0;
-            if (D_80112A68_filesel[chapter] != 0xFF) {
+            if (filesel_ChapterIdTbl[chapter] != 0xFF) {
                 his = &omovlhis[++omovlhisidx];
                 his->overlayID = 0x7A;
                 his->event = 0;
                 his->stat = 0x82;
-                D_800CE20A_main = D_80112A68_filesel[chapter];
+                D_800CE20A_main = filesel_ChapterIdTbl[chapter];
                 omOvlCallEx(0x75, 0, 0x81);
                 omOvlHisChg(1, 0x77, 0, 0x81);
             } else {
@@ -1131,7 +1037,7 @@ void func_80107CF8_filesel(void) {
             }
             break;
         case 2:
-            func_80112758_filesel();
+            filesel_StoryFlagCheck();
             func_800465DC_main(0);
             his2 = &omovlhis[++omovlhisidx];
             his2->overlayID = 0x7A;
@@ -1145,13 +1051,14 @@ void func_80107CF8_filesel(void) {
                 HuPrcVSleep();
             }
     }
-    omDelPrcObj(D_80114468_filesel);
+    omDelPrcObj(filesel_MainProcess);
     while (TRUE) {
         HuPrcVSleep();
     }
 }
 
-void func_801083AC_filesel(void) {
+// Create the sprites marking the chosen file
+void filesel_FileCursorCreate(void) {
     filesel_SprLoadCreate(1, 0x1F000D);
     filesel_SprDispOffExec(1);
     filesel_SprLoadCreate(2, 0x1F000E);
@@ -1164,47 +1071,45 @@ void func_801083AC_filesel(void) {
     filesel_SprDispOffExec(3);
 }
 
-void func_80108440_filesel(void) {
+// Delete the file marker sprites
+void filesel_FileCursorKill(void) {
     filesel_SprFree(1);
     filesel_SprFree(2);
     filesel_SprFree(3);
 }
 
-const char D_80112A64_filesel[] = { 0, 0, 0, 0 };
+const char filesel_EmptyMes[] = { 0, 0, 0, 0 };
 
-const u8 D_80112A68_filesel[] = { 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0 };
+const u8 filesel_ChapterIdTbl[] = { 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0 };
 
-void func_80109B2C_filesel(void);
-u32 func_80109570_filesel(s32);
-s32 func_80109968_filesel(s32);
-
-u32 func_8010846C_filesel(void) {
+// Choose which file the cursor starts on
+u32 filesel_CursorFirstSet(void) {
     s32 cur;
     s32 i;
     s32 file;
 
-    cur = *(s32 *)D_801142DC_filesel[2].unk_80;
+    cur = *(s32 *)filesel_Files[2].unk_80;
     if (cur >= 3) {
         cur = 2;
     }
-    if (D_801142DC_filesel[*(s32 *)D_801142DC_filesel[2].unk_80].unk_00 != 0x91) {
+    if (filesel_Files[*(s32 *)filesel_Files[2].unk_80].unk_00 != 0x91) {
         for (i = 0; i < 3; i++) {
-            if (D_801142DC_filesel[i].unk_00 == 0x91) {
+            if (filesel_Files[i].unk_00 == 0x91) {
                 cur = i;
                 break;
             }
         }
     }
     filesel_SprDispOnExec(0x12);
-    func_8010AB1C_filesel(0x12, cur);
+    filesel_CursorPosSet(0x12, cur);
     for (i = 0; i < 8; i++) {
         filesel_SprScaleSet(0x12, 1.0f, i * 0.125f);
         HuPrcVSleep();
     }
     filesel_SprScaleSet(0x12, 1.0f, 1.0f);
-    func_801110F0_filesel(cur);
+    filesel_AnimPulseStart(cur);
     while (TRUE) {
-        while ((cur = func_80109570_filesel(cur)) == -1) {
+        while ((cur = filesel_FileSelectLoop(cur)) == -1) {
             HuPrcVSleep();
         }
         switch (cur) {
@@ -1216,32 +1121,32 @@ u32 func_8010846C_filesel(void) {
                 return cur;
             case 3:
                 HuAudFXPlay(2);
-                func_80109B2C_filesel();
+                filesel_CopyCheck();
                 break;
             case 4:
                 HuAudFXPlay(2);
-                func_8010A028_filesel();
+                filesel_FileMenuRun();
                 break;
             case 5:
             case 6:
             case 7:
                 HuAudFXPlay(2);
                 file = cur - 5;
-                func_80105FA0_filesel(0x12);
-                func_80108D74_filesel();
-                func_80108A94_filesel();
-                func_80105FA0_filesel(0xC);
-                func_8010F874_filesel(0);
-                func_8010F874_filesel(1);
-                func_8010F874_filesel(2);
+                filesel_SprDispOffExecB(0x12);
+                filesel_HelpSlideOut();
+                filesel_FilesSlideOut();
+                filesel_SprDispOffExecB(0xC);
+                filesel_FileLabelDispOff(0);
+                filesel_FileLabelDispOff(1);
+                filesel_FileLabelDispOff(2);
                 for (i = 0; i < 3; i++) {
                     if (file != i) {
-                        func_8010F874_filesel(i);
-                        func_8010FF48_filesel(i, 0x10);
+                        filesel_FileLabelDispOff(i);
+                        filesel_ModelLeaveStart(i, 0x10);
                     }
                 }
                 HuAudFXPlay(0x2F2);
-                func_80110320_filesel(file, 0x20);
+                filesel_ModelFlyStart(file, 0x20);
                 HuAudFXPlay(0x2F0);
                 HuPrcSleep(0x10);
                 for (i = 0; i < 3; i++) {
@@ -1252,27 +1157,27 @@ u32 func_8010846C_filesel(void) {
                 }
                 HuPrcSleep(0x10);
                 filesel_WinDispOn(0);
-                func_8010F65C_filesel();
-                func_8010F678_filesel(4);
-                if (func_80109968_filesel(file) != 0) {
+                filesel_TitleSprKill();
+                filesel_TitleSprCreate(4);
+                if (filesel_NameConfirm(file) != 0) {
                     filesel_WinDispOn(4);
                     filesel_WinPosSet(4, 160.0f, 208.0f);
                     filesel_WinMesSet(4, 0x2A15);
                     HuPrcSleep(3);
                     SLCurBoxNoSet(file);
-                    func_80112584_filesel(file);
-                    func_80112184_filesel(file);
+                    filesel_FileNameSave(file);
+                    filesel_FileInfoRead(file);
                     filesel_WinDispOff(4);
                     HuPrcSleep(3);
                 }
                 filesel_WinDispOff(0);
-                func_8010F65C_filesel();
-                func_8011072C_filesel(file, 0x20);
+                filesel_TitleSprKill();
+                filesel_ModelFlyBackStart(file, 0x20);
                 HuAudFXPlay(0x2F1);
                 HuPrcSleep(0x10);
                 for (i = 0; i < 3; i++) {
                     if (file != i) {
-                        func_8010FBE0_filesel(i, 0x10);
+                        filesel_ModelEnterStart(i, 0x10);
                     }
                 }
                 for (i = 0; i < 3; i++) {
@@ -1283,25 +1188,26 @@ u32 func_8010846C_filesel(void) {
                 }
                 HuPrcSleep(0x10);
                 for (i = 0; i < 3; i++) {
-                    func_8010F844_filesel(i);
+                    filesel_FileLabelDispOn(i);
                 }
-                func_8010F678_filesel(0);
-                func_801088DC_filesel();
-                func_80108C34_filesel();
+                filesel_TitleSprCreate(0);
+                filesel_FilesSlideIn();
+                filesel_HelpSlideIn();
                 filesel_SprDispOn(0x12);
                 break;
         }
-        func_8010AB1C_filesel(0x12, cur);
+        filesel_CursorPosSet(0x12, cur);
         HuPrcVSleep();
     }
 }
 
-s32 func_80108834_filesel(void) {
+// Count the file slots in one state
+s32 filesel_EmptyFileCount(void) {
     s32 i;
     s32 total;
 
-    for (i = 0, total = 0; i < ARRAY_COUNT(D_801142DC_filesel); i++) {
-        if (D_801142DC_filesel[i].unk_00 == UNK_VALUE) {
+    for (i = 0, total = 0; i < ARRAY_COUNT(filesel_Files); i++) {
+        if (filesel_Files[i].unk_00 == UNK_VALUE) {
             total++;
         }
     }
@@ -1309,8 +1215,9 @@ s32 func_80108834_filesel(void) {
     return total;
 }
 
-void func_80108878_filesel(void) {
-    s32 result = func_80108834_filesel();
+// Pick the marker pictures to match the number of used files
+void filesel_FileCursorBankSet(void) {
+    s32 result = filesel_EmptyFileCount();
 
     if (result == 1 || result == 2) {
         filesel_SprBankSet(2, 1, 0);
@@ -1324,7 +1231,8 @@ void func_80108878_filesel(void) {
     }
 }
 
-void func_801088DC_filesel(void) {
+// Slide the file screen in
+void filesel_FilesSlideIn(void) {
     Vec from;
     Vec to;
     Vec pos;
@@ -1336,7 +1244,7 @@ void func_801088DC_filesel(void) {
     filesel_SprDispOnExec(1);
     filesel_SprDispOnExec(2);
     filesel_SprDispOnExec(3);
-    func_80108878_filesel();
+    filesel_FileCursorBankSet();
     for (i = 0; i < 11; i++) {
         t = i * 0.1f;
         if (t > 1.0f) {
@@ -1353,7 +1261,8 @@ void func_801088DC_filesel(void) {
     }
 }
 
-void func_80108A94_filesel(void) {
+// Slide the file screen out
+void filesel_FilesSlideOut(void) {
     Vec from;
     Vec to;
     Vec pos;
@@ -1379,7 +1288,8 @@ void func_80108A94_filesel(void) {
     filesel_SprDispOffExec(3);
 }
 
-void func_80108C34_filesel(void) {
+// Slide the help window in
+void filesel_HelpSlideIn(void) {
     Vec from;
     Vec to;
     Vec pos;
@@ -1401,7 +1311,8 @@ void func_80108C34_filesel(void) {
     }
 }
 
-void func_80108D74_filesel(void) {
+// Slide the help window out
+void filesel_HelpSlideOut(void) {
     Vec from;
     Vec to;
     Vec pos;
@@ -1423,7 +1334,8 @@ void func_80108D74_filesel(void) {
     filesel_WinDispOff(4);
 }
 
-s32 func_80108EB8_filesel(void) {
+// Slide the name window in from the side
+s32 filesel_NameWinSlideIn(void) {
     Vec pos;
     Vec2f screen;
     Vec p;
@@ -1438,44 +1350,44 @@ s32 func_80108EB8_filesel(void) {
     HuVecCopyXYZ(&pos, -400.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
     sx = screen.x - 31.0f;
-    HuWinPosSet(func_80107810_filesel(1), sx, 0xA8);
+    HuWinPosSet(filesel_WinIdGet(1), sx, 0xA8);
     filesel_SprPosSet(0xD, sx + 31, 0xB1);
     HuVecCopyXYZ(&pos, 0.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
     sx = screen.x - 31.0f;
-    HuWinPosSet(func_80107810_filesel(2), sx, 0xA8);
+    HuWinPosSet(filesel_WinIdGet(2), sx, 0xA8);
     filesel_SprPosSet(0xE, sx + 31, 0xB1);
     HuVecCopyXYZ(&pos, 400.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
     sx = screen.x - 31.0f;
-    HuWinPosSet(func_80107810_filesel(3), sx, 0xA8);
+    HuWinPosSet(filesel_WinIdGet(3), sx, 0xA8);
     filesel_SprPosSet(0xF, sx + 31, 0xB1);
-    func_8010F844_filesel(0);
-    func_8010F844_filesel(1);
-    func_8010F844_filesel(2);
+    filesel_FileLabelDispOn(0);
+    filesel_FileLabelDispOn(1);
+    filesel_FileLabelDispOn(2);
     filesel_WinScaleSet(1, 1.0f, 1.0f);
     filesel_WinScaleSet(2, 1.0f, 1.0f);
     filesel_WinScaleSet(3, 1.0f, 1.0f);
     filesel_WinDispOn(4);
-    file = func_8010846C_filesel();
+    file = filesel_CursorFirstSet();
     HuPrcVSleep();
     idx = file;
     k = file;
-    if (D_801142DC_filesel[file].unk_00 != 0x91 || (D_801142DC_filesel[file].unk_01[0] | D_801142DC_filesel[file].unk_01[1]) == 0) {
-        func_80108D74_filesel();
-        func_80108A94_filesel();
-        func_80105FA0_filesel(0xC);
-        func_8010F874_filesel(0);
-        func_8010F874_filesel(1);
-        func_8010F874_filesel(2);
+    if (filesel_Files[file].unk_00 != 0x91 || (filesel_Files[file].unk_01[0] | filesel_Files[file].unk_01[1]) == 0) {
+        filesel_HelpSlideOut();
+        filesel_FilesSlideOut();
+        filesel_SprDispOffExecB(0xC);
+        filesel_FileLabelDispOff(0);
+        filesel_FileLabelDispOff(1);
+        filesel_FileLabelDispOff(2);
         for (i = 0; i < 3; i++) {
             if (idx != i) {
-                func_8010F874_filesel(i);
-                func_8010FF48_filesel(i, 0x10);
+                filesel_FileLabelDispOff(i);
+                filesel_ModelLeaveStart(i, 0x10);
             }
         }
         HuAudFXPlay(0x2F2);
-        func_80110320_filesel(idx, 0x20);
+        filesel_ModelFlyStart(idx, 0x20);
         HuAudFXPlay(0x2F0);
         HuPrcSleep(0x10);
         for (i = 0; i < 3; i++) {
@@ -1486,19 +1398,19 @@ s32 func_80108EB8_filesel(void) {
         }
         HuPrcSleep(0x10);
         filesel_WinDispOn(0);
-        func_8010F65C_filesel();
-        func_8010F678_filesel(4);
-        if (func_80109904_filesel(idx) != 0) {
+        filesel_TitleSprKill();
+        filesel_TitleSprCreate(4);
+        if (filesel_NameAsk(idx) != 0) {
             filesel_WinDispOff(0);
-            func_8010F65C_filesel();
+            filesel_TitleSprKill();
             filesel_WinDispOn(4);
             filesel_WinPosSet(4, 160.0f, 208.0f);
             filesel_WinMesSet(4, 0x2A14);
             HuPrcSleep(3);
             SLCurBoxNoSet(idx);
             SLInitData();
-            func_80112584_filesel(idx);
-            func_80112184_filesel(idx);
+            filesel_FileNameSave(idx);
+            filesel_FileInfoRead(idx);
             filesel_WinDispOff(4);
             HuPrcSleep(3);
             filesel_ModelPosGet(idx, &p.x, &p.y, &p.z);
@@ -1517,8 +1429,8 @@ s32 func_80108EB8_filesel(void) {
             filesel_ModelMotionTimeSet(idx, 0);
             filesel_ModelAttrSet(idx, 1);
             filesel_ModelDispOn(idx);
-            spr[0] = func_8010642C_filesel(6);
-            spr[1] = func_8010642C_filesel(7);
+            spr[0] = filesel_ModelIdGet(6);
+            spr[1] = filesel_ModelIdGet(7);
             Hu3DModelColorChangeInit(spr[0]);
             Hu3DModelColorChangeInit(spr[1]);
             filesel_ModelDispOff(6);
@@ -1541,18 +1453,18 @@ s32 func_80108EB8_filesel(void) {
             filesel_ModelKill(6);
             filesel_ModelKill(7);
             filesel_SprFree(idx + 13);
-            func_8010F760_filesel(idx, 1);
-            func_80105FA0_filesel(idx + 13);
+            filesel_FileMarkPosSet(idx, 1);
+            filesel_SprDispOffExecB(idx + 13);
             return file;
         } else {
             filesel_WinDispOff(0);
-            func_8010F65C_filesel();
-            func_8011072C_filesel(idx, 0x20);
+            filesel_TitleSprKill();
+            filesel_ModelFlyBackStart(idx, 0x20);
             HuAudFXPlay(0x2F1);
             HuPrcSleep(0x10);
             for (i = 0; i < 3; i++) {
                 if (idx != i) {
-                    func_8010FBE0_filesel(i, 0x10);
+                    filesel_ModelEnterStart(i, 0x10);
                 }
             }
             for (i = 0; i < 3; i++) {
@@ -1563,24 +1475,24 @@ s32 func_80108EB8_filesel(void) {
             }
             HuPrcSleep(0x10);
             for (i = 0; i < 3; i++) {
-                func_8010F844_filesel(i);
+                filesel_FileLabelDispOn(i);
             }
-            func_8010F678_filesel(0);
+            filesel_TitleSprCreate(0);
             filesel_WinMesSet(4, 0x2A00);
-            func_801088DC_filesel();
-            func_80108C34_filesel();
+            filesel_FilesSlideIn();
+            filesel_HelpSlideIn();
             return -1;
         }
     } else {
         SLCurBoxNoSet(idx);
         SLLoadCommon();
-        func_80112184_filesel(idx);
-        func_80108D74_filesel();
-        func_80108A94_filesel();
+        filesel_FileInfoRead(idx);
+        filesel_HelpSlideOut();
+        filesel_FilesSlideOut();
         for (i = 0; i < 3; i++) {
             if (idx != i) {
-                func_8010F874_filesel(i);
-                func_8010FF48_filesel(i, 0x10);
+                filesel_FileLabelDispOff(i);
+                filesel_ModelLeaveStart(i, 0x10);
             }
         }
         HuAudFXPlay(0x2F2);
@@ -1607,7 +1519,8 @@ enum OptionsFileSelect {
 
 // TODO: can the gotos be removed?
 // main function for handling input when an option hasn't been select yet
-u32 func_80109570_filesel(s32 arg0) {
+// Let the player move between the files and return the choice
+u32 filesel_FileSelectLoop(s32 arg0) {
     s32 temp_v0;
     u32 temp_v1;
     s32 animTimerAdjusted;
@@ -1629,7 +1542,7 @@ u32 func_80109570_filesel(s32 arg0) {
 
     while (1) {
         pressedInput = D_800D1244_main;
-        temp_v0 = func_80111B14_filesel(0);
+        temp_v0 = filesel_StickButtonsGet(0);
         if (temp_v0 != -1) {
             pressedInput |= temp_v0;
         }
@@ -1637,15 +1550,15 @@ u32 func_80109570_filesel(s32 arg0) {
             switch (selectedOption) {
                 case OPTION_FILE0:
                     RepeatVibrator(0, 5, 0, 5);
-                    func_80110FB0_filesel(selectedOption);
+                    filesel_AnimReset(selectedOption);
                     break;
                 case OPTION_FILE1:
                     RepeatVibrator(0, 5, 0, 5);
-                    func_80110FB0_filesel(selectedOption);
+                    filesel_AnimReset(selectedOption);
                     break;
                 case OPTION_FILE2:
                     RepeatVibrator(0, 5, 0, 5);
-                    func_80110FB0_filesel(selectedOption);
+                    filesel_AnimReset(selectedOption);
                     break;
                 case OPTION_COPY:
                 case OPTION_ERASE:
@@ -1667,10 +1580,10 @@ u32 func_80109570_filesel(s32 arg0) {
             case OPTION_FILE0:
             case OPTION_FILE1:
             case OPTION_FILE2:
-                temp_v1 = func_80108834_filesel();
+                temp_v1 = filesel_EmptyFileCount();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
                     filesel_WinMesSet(4, 0x2A00);
-                    func_80110FB0_filesel(selectedOption);
+                    filesel_AnimReset(selectedOption);
                     cursorIndex = selectedOption + 1;
                     if (pressedInput & L_JPAD) {
                         cursorIndex = selectedOption - 1;
@@ -1689,17 +1602,17 @@ u32 func_80109570_filesel(s32 arg0) {
                         } else {
                             filesel_WinMesSet(4, 0x2A03);
                         }
-                        func_80110FB0_filesel(selectedOption);
+                        filesel_AnimReset(selectedOption);
                     } else {
-                        if (D_801142DC_filesel[cursorIndex].unk_00 == unkValue) {
+                        if (filesel_Files[cursorIndex].unk_00 == unkValue) {
                             cursorIndex = selectedOption + OPTION_FILES_NAME_BEGIN;
-                            func_80110FB0_filesel(selectedOption);
+                            filesel_AnimReset(selectedOption);
                         }
                     }
                 }
                 break;
             case OPTION_COPY:
-                temp_v1 = func_80108834_filesel();
+                temp_v1 = filesel_EmptyFileCount();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
                     if (temp_v1 == 0) {
                         filesel_WinMesSet(4, 0x2A13);
@@ -1714,7 +1627,7 @@ u32 func_80109570_filesel(s32 arg0) {
                 }
                 break;
             case OPTION_ERASE:
-                temp_v1 = func_80108834_filesel();
+                temp_v1 = filesel_EmptyFileCount();
                 if (pressedInput & (L_JPAD | R_JPAD)) {
                     cursorIndex = OPTION_FILES_END;
                     if ((temp_v1 - 1) < 2) {
@@ -1739,7 +1652,7 @@ u32 func_80109570_filesel(s32 arg0) {
                         if (cursorIndex < OPTION_FILES_NAME_BEGIN) {
                             cursorIndex = 7;
                         }
-                    } while (D_801142DC_filesel[cursorIndex - OPTION_FILES_NAME_BEGIN].unk_00 != unkValue);
+                    } while (filesel_Files[cursorIndex - OPTION_FILES_NAME_BEGIN].unk_00 != unkValue);
                 } else {
                     if (pressedInput & R_JPAD) {
                         cursorIndex = selectedOption;
@@ -1748,7 +1661,7 @@ u32 func_80109570_filesel(s32 arg0) {
                             if (++cursorIndex > OPTION_MAX) {
                                 cursorIndex = OPTION_FILE0_NAME;
                             }
-                        } while (D_801142DC_filesel[cursorIndex - OPTION_FILES_NAME_BEGIN].unk_00 != unkValue);
+                        } while (filesel_Files[cursorIndex - OPTION_FILES_NAME_BEGIN].unk_00 != unkValue);
                     }
                 }
                 if (pressedInput & U_JPAD) {
@@ -1761,18 +1674,18 @@ u32 func_80109570_filesel(s32 arg0) {
     checkIfCursorIndexChanged:
         if (selectedOption != cursorIndex) {
             // animate cursor to new position
-            func_8010AB60_filesel(18, cursorIndex);
+            filesel_CursorMove(18, cursorIndex);
             selectedOption = cursorIndex;
 
             if (selectedOption < OPTION_FILES_END) {
-                func_801110F0_filesel(selectedOption);
+                filesel_AnimPulseStart(selectedOption);
             }
         }
-        func_8010AB1C_filesel(18, selectedOption);
+        filesel_CursorPosSet(18, selectedOption);
 
         animTimerAdjusted = (animTimer < 0) ? animTimer + 7 : animTimer;
         animTimerAdjusted = (animTimerAdjusted >> 3);
-        func_8010AB58_filesel(18, -animTimerAdjusted);
+        filesel_CursorStub(18, -animTimerAdjusted);
 
         animTimer = (animTimer < 20) ? animTimer + 1 : 0;
 
@@ -1781,29 +1694,32 @@ u32 func_80109570_filesel(s32 arg0) {
     return selectedOption;
 }
 
-s32 func_80109904_filesel(s32 arg0) {
+// Ask for and store the name of a new file
+s32 filesel_NameAsk(s32 arg0) {
     u8 buf[32]; // TODO: figure out correct type of this
     s32 temp_s0;
 
     bzero(&buf, sizeof(buf));
-    func_80112494_filesel(arg0, buf);
+    filesel_FileNameSet(arg0, buf);
     HuPrcSleep(3);
     filesel_WinMesSet(4, 0x2A11);
-    temp_s0 = func_8010AC58_filesel(arg0);
+    temp_s0 = filesel_NameEntryRun(arg0);
     HuPrcSleep(3);
     return temp_s0;
 }
 
-s32 func_80109968_filesel(s32 arg0) {
+// Ask the player to confirm the name
+s32 filesel_NameConfirm(s32 arg0) {
     s32 temp_s0;
 
     HuPrcSleep(3);
-    temp_s0 = func_8010AC58_filesel(arg0);
+    temp_s0 = filesel_NameEntryRun(arg0);
     HuPrcSleep(3);
     return temp_s0;
 }
 
-s32 func_801099A8_filesel(s32 cur, s32 f0, s32 f1, s32 f2) {
+// Move a pointer over the options of a small menu
+s32 filesel_ChoiceMenu(s32 cur, s32 f0, s32 f1, s32 f2) {
     s32 flags[3];
     s32 btn;
     s32 pad;
@@ -1813,14 +1729,14 @@ s32 func_801099A8_filesel(s32 cur, s32 f0, s32 f1, s32 f2) {
     flags[0] = f0;
     flags[1] = f1;
     flags[2] = f2;
-    func_8010AB60_filesel(0x12, cur);
+    filesel_CursorMove(0x12, cur);
     while (TRUE) {
         HuPrcVSleep();
-        func_8010AB1C_filesel(0x12, cur);
-        func_8010AB58_filesel(0x12, -(timer / 8));
+        filesel_CursorPosSet(0x12, cur);
+        filesel_CursorStub(0x12, -(timer / 8));
         timer = (timer < 20) ? timer + 1 : 0;
         btn = D_800D1244_main;
-        pad = func_80111B14_filesel(0);
+        pad = filesel_StickButtonsGet(0);
         if (pad != -1) {
             btn |= pad;
         }
@@ -1838,25 +1754,23 @@ s32 func_801099A8_filesel(s32 cur, s32 f0, s32 f1, s32 f2) {
                     cur = 2;
                 }
             } while (flags[cur] != 1);
-            func_8010AB60_filesel(0x12, cur);
+            filesel_CursorMove(0x12, cur);
         } else if (btn & 0x100) {
             do {
                 if (++cur >= 3) {
                     cur = 0;
                 }
             } while (flags[cur] != 1);
-            func_8010AB60_filesel(0x12, cur);
+            filesel_CursorMove(0x12, cur);
         }
     }
     return cur;
 }
 
 void SLBoxCopy(s16, s16);
-extern const char D_80112AE0_filesel[];
-extern const char D_80112AE4_filesel[];
-extern const char D_80112AE8_filesel[];
 
-void func_80109B2C_filesel(void) {
+// Start a copy if there is a file to copy and room for it
+void filesel_CopyCheck(void) {
     f32 srcPos[3];
     f32 dstPos[3];
     u8 name[32];
@@ -1869,7 +1783,7 @@ void func_80109B2C_filesel(void) {
     s32 err;
 
     err = 0;
-    n = func_80108834_filesel();
+    n = filesel_EmptyFileCount();
     if (n <= 0) {
         filesel_WinMesSet(4, 0x2A03);
         err = 1;
@@ -1878,41 +1792,41 @@ void func_80109B2C_filesel(void) {
         err = 1;
     }
     if (err) {
-        func_80108878_filesel();
-        func_8010F65C_filesel();
-        func_8010F678_filesel(0);
+        filesel_FileCursorBankSet();
+        filesel_TitleSprKill();
+        filesel_TitleSprCreate(0);
         return;
     }
     filesel_SprBankSet(2, 2, 0);
-    func_8010F65C_filesel();
-    func_8010F678_filesel(2);
+    filesel_TitleSprKill();
+    filesel_TitleSprCreate(2);
     for (i = 0; i < 3; i++) {
-        if (D_801142DC_filesel[i].unk_00 == 0x91) {
+        if (filesel_Files[i].unk_00 == 0x91) {
             break;
         }
     }
     src = i;
     filesel_WinMesSet(4, 0x2A02);
-    src = func_801099A8_filesel(src, D_801142DC_filesel[0].unk_00 == 0x91, D_801142DC_filesel[1].unk_00 == 0x91, D_801142DC_filesel[2].unk_00 == 0x91);
+    src = filesel_ChoiceMenu(src, filesel_Files[0].unk_00 == 0x91, filesel_Files[1].unk_00 == 0x91, filesel_Files[2].unk_00 == 0x91);
     if (src >= 0) {
         switch (src) {
             case 0:
-                filesel_WinMesInsert(4, 0, (s32)D_80112AE0_filesel);
+                filesel_WinMesInsert(4, 0, (s32)filesel_NumStr1);
                 break;
             case 1:
-                filesel_WinMesInsert(4, 0, (s32)D_80112AE4_filesel);
+                filesel_WinMesInsert(4, 0, (s32)filesel_NumStr2);
                 break;
             case 2:
-                filesel_WinMesInsert(4, 0, (s32)D_80112AE8_filesel);
+                filesel_WinMesInsert(4, 0, (s32)filesel_NumStr3);
                 break;
         }
         for (i = 0; i < 3; i++) {
-            if (D_801142DC_filesel[i].unk_00 != 0x91) {
+            if (filesel_Files[i].unk_00 != 0x91) {
                 break;
             }
         }
         filesel_WinMesSet(4, 0x2A05);
-        dst = func_801099A8_filesel(i, src != 0 && D_801142DC_filesel[0].unk_00 != 0x91, src != 1 && D_801142DC_filesel[1].unk_00 != 0x91, src != 2 && D_801142DC_filesel[2].unk_00 != 0x91);
+        dst = filesel_ChoiceMenu(i, src != 0 && filesel_Files[0].unk_00 != 0x91, src != 1 && filesel_Files[1].unk_00 != 0x91, src != 2 && filesel_Files[2].unk_00 != 0x91);
         if (dst >= 0) {
             filesel_WinDispOn(4);
             filesel_WinPosSet(4, 160.0f, 208.0f);
@@ -1921,9 +1835,9 @@ void func_80109B2C_filesel(void) {
             SLBoxCopy(src, dst);
             SLCurBoxNoSet(dst);
             SLLoadCommon();
-            func_80112184_filesel(dst);
+            filesel_FileInfoRead(dst);
             HuPrcSleep(3);
-            func_8010F874_filesel(dst);
+            filesel_FileLabelDispOff(dst);
             HuPrcSleep(3);
             filesel_ModelAttrSet(src, 0);
             filesel_ModelMotionTimeSet(src, 0);
@@ -1943,7 +1857,7 @@ void func_80109B2C_filesel(void) {
             filesel_ModelMotionTimeSet(dst, 0);
             filesel_ModelAttrSet(dst, 1);
             filesel_ModelDispOn(dst);
-            model = func_8010642C_filesel(6);
+            model = filesel_ModelIdGet(6);
             Hu3DModelColorChangeInit(model);
             for (i = 0, alpha = 0xFF; i < 16; i++) {
                 Hu3DModelTPLvlSet(model, alpha);
@@ -1954,29 +1868,29 @@ void func_80109B2C_filesel(void) {
             filesel_ModelKill(6);
             filesel_ModelDispOff(dst);
             filesel_ModelDispOff(dst + 3);
-            func_80111660_filesel(src, dst, 16);
+            filesel_AnimHopStart(src, dst, 16);
             HuPrcSleep(16);
             filesel_ModelAttrSet(src, 4);
             HuAudFXPlay(0x2F7);
             filesel_ModelMotionWait(src);
             HuPrcSleep(3);
-            func_80112508_filesel(dst, name);
+            filesel_FileNameGet(dst, name);
             filesel_SprFree(dst + 13);
-            func_8010F760_filesel(dst, 1);
+            filesel_FileMarkPosSet(dst, 1);
             filesel_WinMesSet(dst + 1, (u32)name);
-            func_8010F844_filesel(dst);
-            func_80108878_filesel();
+            filesel_FileLabelDispOn(dst);
+            filesel_FileCursorBankSet();
             filesel_WinMesSet(4, 0x2A06);
-            func_8010F65C_filesel();
-            func_8010F678_filesel(0);
+            filesel_TitleSprKill();
+            filesel_TitleSprCreate(0);
             return;
         }
     }
-    func_8010AB60_filesel(0x12, 3);
-    func_80108878_filesel();
-    func_8010F65C_filesel();
-    func_8010F678_filesel(0);
-    n = func_80108834_filesel();
+    filesel_CursorMove(0x12, 3);
+    filesel_FileCursorBankSet();
+    filesel_TitleSprKill();
+    filesel_TitleSprCreate(0);
+    n = filesel_EmptyFileCount();
     if (n - 1U < 3) {
         filesel_WinMesSet(4, 0x2A01);
     } else {
@@ -1984,20 +1898,14 @@ void func_80109B2C_filesel(void) {
     }
 }
 
-const char D_80112AE0_filesel[] = "1";
+const char filesel_NumStr1[] = "1";
 
-const char D_80112AE4_filesel[] = "2";
+const char filesel_NumStr2[] = "2";
 
-const char D_80112AE8_filesel[] = "3";
+const char filesel_NumStr3[] = "3";
 
-extern const char D_80112AE0_filesel[];
-extern const char D_80112AE4_filesel[];
-extern const char D_80112AE8_filesel[];
-extern const char D_80112AF0_filesel[];
-extern s16 D_80114188_filesel;
-void func_8010A7D8_filesel(s16);
-
-void func_8010A028_filesel(void) {
+// Run the menu of actions for a file
+void filesel_FileMenuRun(void) {
     s32 cur;
     s32 new;
     s32 btn;
@@ -2009,72 +1917,72 @@ void func_8010A028_filesel(void) {
 
     timer = 0;
     filesel_SprBankSet(3, 2, 0);
-    func_8010F65C_filesel();
-    func_8010F678_filesel(3);
+    filesel_TitleSprKill();
+    filesel_TitleSprCreate(3);
     for (i = 0; i < 3; i++) {
         cur = i;
-        if (D_801142DC_filesel[cur].unk_00 == 0x91) {
+        if (filesel_Files[cur].unk_00 == 0x91) {
             break;
         }
     }
     if (i == 3) {
-        func_80108878_filesel();
-        func_8010F65C_filesel();
-        func_8010F678_filesel(0);
+        filesel_FileCursorBankSet();
+        filesel_TitleSprKill();
+        filesel_TitleSprCreate(0);
         filesel_WinMesSet(4, 0x2A13);
         return;
     }
     filesel_WinMesSet(4, 0x2A08);
     new = cur;
-    func_8010AB60_filesel(0x12, cur);
+    filesel_CursorMove(0x12, cur);
     while (TRUE) {
         HuPrcVSleep();
-        func_8010AB1C_filesel(0x12, cur);
-        func_8010AB58_filesel(0x12, -(timer / 8));
+        filesel_CursorPosSet(0x12, cur);
+        filesel_CursorStub(0x12, -(timer / 8));
         timer = (timer < 20) ? timer + 1 : 0;
         btn = D_800D1244_main;
-        pad = func_80111B14_filesel(0);
+        pad = filesel_StickButtonsGet(0);
         if (pad != -1) {
             btn |= pad;
         }
         if (D_800D5558_main[0] & 0x8000) {
-            if (D_801142DC_filesel[cur].unk_00 == 0x91) {
+            if (filesel_Files[cur].unk_00 == 0x91) {
                 HuAudFXPlay(3);
                 filesel_SprDispOffExec(0x12);
                 HuPrcSleep(3);
                 if (cur == 0) {
-                    filesel_WinMesInsert(4, 0, D_80112AE0_filesel);
+                    filesel_WinMesInsert(4, 0, filesel_NumStr1);
                 } else if (cur == 1) {
-                    filesel_WinMesInsert(4, 0, D_80112AE4_filesel);
+                    filesel_WinMesInsert(4, 0, filesel_NumStr2);
                 } else if (cur == 2) {
-                    filesel_WinMesInsert(4, 0, D_80112AE8_filesel);
+                    filesel_WinMesInsert(4, 0, filesel_NumStr3);
                 }
                 filesel_WinMesInsert(4, 1, "0");
                 filesel_WinMesInsert(4, 2, "0");
                 filesel_WinMesInsert(4, 3, "0");
-                win = &D_80114188_filesel;
+                win = &filesel_NameWin;
                 HuWinAttrChange(*win, 0x11, 0);
                 HuWinPadMaskSet(*win, 1);
                 filesel_WinMesSet(4, 0x2A09);
-                while (HuWinStatGet(D_80114188_filesel)) {
+                while (HuWinStatGet(filesel_NameWin)) {
                     HuPrcVSleep();
                 }
-                if (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 1, 0) == 0) {
+                if (((s32(*)(s32, s16, s32))filesel_WinChoiceGet)(4, 1, 0) == 0) {
                     filesel_WinMesSet(4, 0x2A0A);
-                    while (HuWinStatGet(D_80114188_filesel)) {
+                    while (HuWinStatGet(filesel_NameWin)) {
                         HuPrcVSleep();
                     }
-                    if (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 1, 0) == 0) {
+                    if (((s32(*)(s32, s16, s32))filesel_WinChoiceGet)(4, 1, 0) == 0) {
                         filesel_WinMesSet(4, 0x2A17);
                         HuPrcSleep(3);
                         SLCurBoxNoSet(cur);
-                        D_801142DC_filesel[cur].unk_00 = 0;
+                        filesel_Files[cur].unk_00 = 0;
                         GwCommon.unk_00 = 0;
                         SLSaveCommon(1);
                         filesel_SprDispOffExec(0x12);
-                        box = func_8010642C_filesel(cur);
+                        box = filesel_ModelIdGet(cur);
                         filesel_WinDispOff(4);
-                        func_8010F874_filesel(cur);
+                        filesel_FileLabelDispOff(cur);
                         filesel_ModelDispOn(cur + 3);
                         filesel_ModelCreate(cur, 0x1F0029, 0x6A9);
                         switch (cur) {
@@ -2095,33 +2003,33 @@ void func_8010A028_filesel(void) {
                         filesel_ModelDispOff(cur);
                         filesel_ModelDispOff(cur + 3);
                         RepeatVibrator(0, 30, 0, 30);
-                        func_8011132C_filesel(cur);
+                        filesel_AnimFadeStart(cur);
                         HuAudFXPlay(0x2F8);
-                        func_8010A7D8_filesel(box);
+                        filesel_FileEraseAnim(box);
                         filesel_SprFree(cur + 13);
-                        func_8010F760_filesel(cur, 0);
-                        func_80112494_filesel(cur, D_80112AF0_filesel);
-                        filesel_WinMesSet(cur + 1, D_80112AF0_filesel);
+                        filesel_FileMarkPosSet(cur, 0);
+                        filesel_FileNameSet(cur, filesel_EmptyName);
+                        filesel_WinMesSet(cur + 1, filesel_EmptyName);
                         HuPrcSleep(3);
                         filesel_ModelDispOff(cur);
                         filesel_ModelDispOff(cur + 3);
                         filesel_ModelScaleSet(cur, 0.8f, 0.8f, 0.8f);
                         filesel_ModelScaleSet(cur + 3, 0.8f, 0.8f, 0.8f);
                         HuPrcSleep(16);
-                        func_8010F844_filesel(cur);
-                        HuWinAttrChange(D_80114188_filesel, -1, 0x11);
+                        filesel_FileLabelDispOn(cur);
+                        HuWinAttrChange(filesel_NameWin, -1, 0x11);
                         filesel_WinMesSet(4, 0x2A0B);
                         filesel_WinDispOn(4);
                         filesel_SprDispOnExec(0x12);
                         break;
                     }
                 }
-                HuWinAttrChange(D_80114188_filesel, -1, 0x11);
+                HuWinAttrChange(filesel_NameWin, -1, 0x11);
                 filesel_WinMesSet(4, 0x2A08);
                 break;
             }
         } else if (D_800D5558_main[0] & 0x4000) {
-            if (func_80108834_filesel() == 0) {
+            if (filesel_EmptyFileCount() == 0) {
                 filesel_WinMesSet(4, 0x2A04);
             } else {
                 filesel_WinMesSet(4, 0x2A07);
@@ -2136,35 +2044,34 @@ void func_8010A028_filesel(void) {
                         if (--new < 0) {
                             new = 2;
                         }
-                    } while (D_801142DC_filesel[new].unk_00 != 0x91);
+                    } while (filesel_Files[new].unk_00 != 0x91);
                 } else if (btn & 0x100) {
                     new = cur;
                     do {
                         if (++new >= 3) {
                             new = 0;
                         }
-                    } while (D_801142DC_filesel[new].unk_00 != 0x91);
+                    } while (filesel_Files[new].unk_00 != 0x91);
                 }
             }
         if (cur != new) {
-            func_8010AB60_filesel(0x12, new);
+            filesel_CursorMove(0x12, new);
             cur = new;
         }
     }
     filesel_SprDispOnExec(0x12);
-    func_8010AB60_filesel(0x12, 4);
-    func_80108878_filesel();
-    func_8010F65C_filesel();
-    func_8010F678_filesel(0);
+    filesel_CursorMove(0x12, 4);
+    filesel_FileCursorBankSet();
+    filesel_TitleSprKill();
+    filesel_TitleSprCreate(0);
 }
 
-extern s32 D_801127B0_filesel[];
-
-void func_8010A680_filesel(s32 index, f32 x, f32 y, f32 z) {
+// Create the model and name of one file slot
+void filesel_FileModelCreate(s32 index, f32 x, f32 y, f32 z) {
     s32 obj = index;
     s32 name = index + 3;
 
-    if (D_801142DC_filesel[index].unk_00 != 0x91) {
+    if (filesel_Files[index].unk_00 != 0x91) {
         filesel_ModelCreate(obj, 0x1F0029, 0x6A9);
     } else {
         filesel_ModelCreate(obj, 0x1F002A, 0x6A9);
@@ -2174,7 +2081,7 @@ void func_8010A680_filesel(s32 index, f32 x, f32 y, f32 z) {
     filesel_ModelMotionTimeSet(obj, 0);
     filesel_ModelAttrSet(obj, 1);
     filesel_ModelDispOn(obj);
-    filesel_ModelCreate(name, D_801127B0_filesel[index], 0x6A9);
+    filesel_ModelCreate(name, filesel_FileModelFiles[index], 0x6A9);
     filesel_ModelPosSet(name, x, y, z);
     filesel_ModelScaleSet(name, 0.8f, 0.8f, 0.8f);
     filesel_ModelMotionTimeSet(name, 0);
@@ -2184,7 +2091,8 @@ void func_8010A680_filesel(s32 index, f32 x, f32 y, f32 z) {
 
 extern f32 D_800A0A7C_main;
 
-void func_8010A7D8_filesel(s16 model) {
+// Animation of a file model going away
+void filesel_FileEraseAnim(s16 model) {
     f32 t;
     f32 rot;
     f32 scale;
@@ -2215,25 +2123,25 @@ void func_8010A7D8_filesel(s16 model) {
     HuPrcSleep(3);
 }
 
-void func_8010A978_filesel(s32 index) {
+// Move the marker along the name entry
+void filesel_LengthMarkPosSet(s32 index) {
     if (index >= 6) {
         index = 5;
     }
     filesel_SprPosSet(0x13, index * 10 + 0x68, 0x3D);
 }
 
-const char D_80112AF0_filesel[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+const char filesel_EmptyName[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 
-extern s32 D_801127BC_filesel[][2];
-
-void func_8010A9B4_filesel(s32 unused, u32 idx, s32 *outX, s32 *outY) {
+// Get the screen position of a cursor for a menu entry
+void filesel_CursorPosGet(s32 unused, u32 idx, s32 *outX, s32 *outY) {
     Vec pos;
     Vec2f screen;
     s32 x;
     s32 y;
 
-    x = D_801127BC_filesel[idx][0];
-    y = D_801127BC_filesel[idx][1];
+    x = filesel_CursorPosTbl[idx][0];
+    y = filesel_CursorPosTbl[idx][1];
     switch (idx) {
         case 0:
         case 1:
@@ -2247,8 +2155,8 @@ void func_8010A9B4_filesel(s32 unused, u32 idx, s32 *outX, s32 *outY) {
             break;
         case 3:
         case 4:
-            x = D_801127BC_filesel[idx][0];
-            y = D_801127BC_filesel[idx][1];
+            x = filesel_CursorPosTbl[idx][0];
+            y = filesel_CursorPosTbl[idx][1];
             break;
         case 5:
             HuVecCopyXYZ(&pos, -400.0f, 0.0f, 0.0f);
@@ -2273,18 +2181,21 @@ void func_8010A9B4_filesel(s32 unused, u32 idx, s32 *outX, s32 *outY) {
     *outY = y;
 }
 
-void func_8010AB1C_filesel(s32 arg0, u32 arg1) {
+// Put a cursor on a menu entry
+void filesel_CursorPosSet(s32 arg0, u32 arg1) {
     s32 x;
     s32 y;
 
-    func_8010A9B4_filesel(arg0, arg1, &x, &y);
+    filesel_CursorPosGet(arg0, arg1, &x, &y);
     filesel_SprPosSet(arg0, x, y);
 }
 
-void func_8010AB58_filesel(s32 arg0, u32 arg1) {
+// Does nothing
+void filesel_CursorStub(s32 arg0, u32 arg1) {
 }
 
-void func_8010AB60_filesel(s32 obj, u32 idx) {
+// Slide a cursor to a menu entry
+void filesel_CursorMove(s32 obj, u32 idx) {
     s32 tx;
     s32 ty;
     s32 sx;
@@ -2292,7 +2203,7 @@ void func_8010AB60_filesel(s32 obj, u32 idx) {
     f32 t;
     s32 i;
 
-    func_8010A9B4_filesel(obj, idx, &tx, &ty);
+    filesel_CursorPosGet(obj, idx, &tx, &ty);
     filesel_SprPosGet(obj, &sx, &sy);
     for (i = 0; i < 5; i++) {
         t = i * 0.25f;
@@ -2302,7 +2213,8 @@ void func_8010AB60_filesel(s32 obj, u32 idx) {
     filesel_SprPosSet(obj, tx, ty);
 }
 
-s32 func_8010AC58_filesel(s32 arg0) {
+// Run the name entry screen
+s32 filesel_NameEntryRun(s32 arg0) {
     Vec2f pos = { 39.0f, 95.0f };
     u8 buf[0x20];
     s16 win;
@@ -2369,11 +2281,11 @@ s32 func_8010AC58_filesel(s32 arg0) {
     filesel_SprPriSet(0x34, 4);
     filesel_SprPosSet(0x34, pos.x + 202.0f + 16.0f - 3.0f, pos.y + 89.0f + 10.0f - 3.0f);
     filesel_SprDispOffExec(0x34);
-    D_80114470_filesel = 0;
+    filesel_NameChangedF = 0;
     bzero(buf, 0x20);
-    func_80112508_filesel(arg0, buf);
-    func_80106B40_filesel(10, (u32)buf, 0x68, 0x2E, 0x3E, 0x14, 2);
-    win = func_80107810_filesel(10);
+    filesel_FileNameGet(arg0, buf);
+    filesel_WinCreate(10, (u32)buf, 0x68, 0x2E, 0x3E, 0x14, 2);
+    win = filesel_WinIdGet(10);
     HuWinAttrChange(win, 0x80000, 0x80000);
     HuWinBGColSet(win, 0x80, 0x80, 0x80);
     HuWinMesColSet(win, 7);
@@ -2383,36 +2295,36 @@ s32 func_8010AC58_filesel(s32 arg0) {
     filesel_SprPosSet(0x10, 0x87, 0x38);
     filesel_WinMesSet(10, (u32)buf);
     filesel_WinScaleSet(10, 1.0f, 1.0f);
-    func_8010B554_filesel(buf);
-    ret = func_8010C9B4_filesel(arg0);
+    filesel_NameSave(buf);
+    ret = filesel_NameDone(arg0);
     if (ret != 0) {
-        func_8010B598_filesel(buf);
+        filesel_NameRestore(buf);
         if (buf[0] == 0 && buf[1] == 0) {
             ret = 0;
         } else {
-            func_80112494_filesel(arg0, buf);
+            filesel_FileNameSet(arg0, buf);
             filesel_WinMesSet(arg0 + 1, (u32)buf);
         }
     }
-    func_80105FA0_filesel(0x13);
+    filesel_SprDispOffExecB(0x13);
     filesel_WinDispOff(10);
-    func_80105FA0_filesel(4);
-    func_80105FA0_filesel(5);
-    func_80105FA0_filesel(6);
-    func_80105FA0_filesel(7);
-    func_80105FA0_filesel(0x30);
-    func_80105FA0_filesel(8);
-    func_80105FA0_filesel(9);
-    func_80105FA0_filesel(10);
-    func_80105FA0_filesel(11);
-    func_80105FA0_filesel(0x11);
-    func_80105FA0_filesel(0x13);
-    func_80105FA0_filesel(0x30);
-    func_80105FA0_filesel(0x31);
-    func_80105FA0_filesel(0x32);
-    func_80105FA0_filesel(0x33);
-    func_80105FA0_filesel(0x34);
-    func_80107490_filesel(10);
+    filesel_SprDispOffExecB(4);
+    filesel_SprDispOffExecB(5);
+    filesel_SprDispOffExecB(6);
+    filesel_SprDispOffExecB(7);
+    filesel_SprDispOffExecB(0x30);
+    filesel_SprDispOffExecB(8);
+    filesel_SprDispOffExecB(9);
+    filesel_SprDispOffExecB(10);
+    filesel_SprDispOffExecB(11);
+    filesel_SprDispOffExecB(0x11);
+    filesel_SprDispOffExecB(0x13);
+    filesel_SprDispOffExecB(0x30);
+    filesel_SprDispOffExecB(0x31);
+    filesel_SprDispOffExecB(0x32);
+    filesel_SprDispOffExecB(0x33);
+    filesel_SprDispOffExecB(0x34);
+    filesel_WinKill(10);
     filesel_SprFree(0x10);
     HuPrcSleep(3);
     filesel_SprFree(4);
@@ -2433,35 +2345,41 @@ s32 func_8010AC58_filesel(s32 arg0) {
     return ret;
 }
 
-s32 func_8010B4D0_filesel(s32 table, s32 index) {
-    s32 high = D_801127FC_filesel[table][index][0] << 8;
+// Get a character code from the first character table
+s32 filesel_CharGet(s32 table, s32 index) {
+    s32 high = filesel_CharTblA[table][index][0] << 8;
 
-    return D_801127FC_filesel[table][index][1] | high;
+    return filesel_CharTblA[table][index][1] | high;
 }
 
-s32 func_8010B4FC_filesel(s32 table, s32 index) {
-    s32 high = D_80112844_filesel[table][index][0] << 8;
+// Get a character code from the second character table
+s32 filesel_CharGetB(s32 table, s32 index) {
+    s32 high = filesel_CharTblB[table][index][0] << 8;
 
-    return D_80112844_filesel[table][index][1] | high;
+    return filesel_CharTblB[table][index][1] | high;
 }
 
-s32 func_8010B528_filesel(s32 index, s32 table) {
-    s32 high = D_8011288C_filesel[table][index][0] << 8;
+// Get a character code from the third character table
+s32 filesel_CharGetC(s32 index, s32 table) {
+    s32 high = filesel_CharTblC[table][index][0] << 8;
 
-    return D_8011288C_filesel[table][index][1] | high;
+    return filesel_CharTblC[table][index][1] | high;
 }
 
-void func_8010B554_filesel(u8 *src) {
-    bzero(D_80114490_filesel, 0x20);
-    bcopy(src, D_80114490_filesel, 0x20);
+// Keep a copy of the name being typed
+void filesel_NameSave(u8 *src) {
+    bzero(filesel_NameBackup, 0x20);
+    bcopy(src, filesel_NameBackup, 0x20);
 }
 
-void func_8010B598_filesel(void *dst) {
+// Get back the kept copy of the name
+void filesel_NameRestore(void *dst) {
     bzero(dst, 0x20);
-    bcopy(D_80114490_filesel, dst, 0x20);
+    bcopy(filesel_NameBackup, dst, 0x20);
 }
 
-s32 func_8010B5D4_filesel(s32 kind, s32 col, s32 row, s16 *outX, s16 *outY) {
+// Get the screen position of a key on the keyboard
+s32 filesel_KeyPosGet(s32 kind, s32 col, s32 row, s16 *outX, s16 *outY) {
     s32 x;
     s32 y;
 
@@ -2501,7 +2419,8 @@ s32 func_8010B5D4_filesel(s32 kind, s32 col, s32 row, s16 *outX, s16 *outY) {
     return 0;
 }
 
-void func_8010B684_filesel(s32 selected) {
+// Show one of the key markers
+void filesel_KeyMarkShow(s32 selected) {
     if (selected != -1) {
         filesel_SprDispOnExec(selected);
     }
@@ -2516,9 +2435,8 @@ void func_8010B684_filesel(s32 selected) {
     }
 }
 
-extern s32 D_8011448C_filesel;
-
-void func_8010B6F4_filesel(s32 sel) {
+// Show the marker of the chosen key
+void filesel_KeyMarkShowB(s32 sel) {
     if (sel != -1) {
         filesel_SprDispOnExec(sel);
     }
@@ -2552,25 +2470,14 @@ void func_8010B6F4_filesel(s32 sel) {
     } else {
         filesel_SprDispOnExec(0x34);
     }
-    D_8011448C_filesel = 0;
+    filesel_KeyFrame = 0;
 }
 
-typedef struct FileselNameState {
-    /* 0x00 */ s32 active;
-    /* 0x04 */ s32 mode;
-    /* 0x08 */ s32 next;
-    /* 0x0C */ s32 col;
-    /* 0x10 */ s32 row;
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ s16 name[0x20];
-    /* 0x58 */ s32 len;
-} FileselNameState;
 
-extern FileselNameState D_80114478_filesel;
-
-void func_8010B80C_filesel(s32 sel) {
-    s32 count = (D_80114478_filesel.unk14 < 0) ? -D_80114478_filesel.unk14 : D_80114478_filesel.unk14;
-    s32 fadeIn = D_80114478_filesel.unk14 >= 0;
+// Fade the keyboard in or out
+void filesel_KeyboardFade(s32 sel) {
+    s32 count = (filesel_Keyboard.unk14 < 0) ? -filesel_Keyboard.unk14 : filesel_Keyboard.unk14;
+    s32 fadeIn = filesel_Keyboard.unk14 >= 0;
     f32 rate;
     u8 alpha;
 
@@ -2583,9 +2490,9 @@ void func_8010B80C_filesel(s32 sel) {
     } else {
         alpha = (1.0f - rate) * 255.0f;
     }
-    D_80114478_filesel.unk14 = count;
+    filesel_Keyboard.unk14 = count;
     if (fadeIn < 0) {
-        D_80114478_filesel.unk14 = -count;
+        filesel_Keyboard.unk14 = -count;
     }
     if (sel != -1) {
         filesel_SprTPLvlSet(sel, alpha);
@@ -2607,607 +2514,608 @@ void func_8010B80C_filesel(s32 sel) {
     }
 }
 
-const u32 D_80112B18_filesel[] = { 0x82C18140, 0x817C8140, 0x81400000 };
+const u32 filesel_KeyRow00[] = { 0x82C18140, 0x817C8140, 0x81400000 };
 
-const u32 D_80112B24_filesel[] = { 0x82E18140, 0x82E38140, 0x82E50000 };
+const u32 filesel_KeyRow01[] = { 0x82E18140, 0x82E38140, 0x82E50000 };
 
-const u32 D_80112B30_filesel[] = { 0x829F82A1, 0x82A382A5, 0x82A70000 };
+const u32 filesel_KeyRow02[] = { 0x829F82A1, 0x82A382A5, 0x82A70000 };
 
-const u32 D_80112B3C_filesel[] = { 0x82CF82D2, 0x82D582D8, 0x82DB0000 };
+const u32 filesel_KeyRow03[] = { 0x82CF82D2, 0x82D582D8, 0x82DB0000 };
 
-const u32 D_80112B48_filesel[] = { 0x82CE82D1, 0x82D482D7, 0x82DA0000 };
+const u32 filesel_KeyRow04[] = { 0x82CE82D1, 0x82D482D7, 0x82DA0000 };
 
-const u32 D_80112B54_filesel[] = { 0x82BE82C0, 0x82C382C5, 0x82C70000 };
+const u32 filesel_KeyRow05[] = { 0x82BE82C0, 0x82C382C5, 0x82C70000 };
 
-const u32 D_80112B60_filesel[] = { 0x82B482B6, 0x82B882BA, 0x82BC0000 };
+const u32 filesel_KeyRow06[] = { 0x82B482B6, 0x82B882BA, 0x82BC0000 };
 
-const u32 D_80112B6C_filesel[] = { 0x82AA82AC, 0x82AE82B0, 0x82B20000 };
+const u32 filesel_KeyRow07[] = { 0x82AA82AC, 0x82AE82B0, 0x82B20000 };
 
-const u32 D_80112B78_filesel[] = { 0x82ED8140, 0x82F08140, 0x82F10000 };
+const u32 filesel_KeyRow08[] = { 0x82ED8140, 0x82F08140, 0x82F10000 };
 
-const u32 D_80112B84_filesel[] = { 0x82E782E8, 0x82E982EA, 0x82EB0000 };
+const u32 filesel_KeyRow09[] = { 0x82E782E8, 0x82E982EA, 0x82EB0000 };
 
-const u32 D_80112B90_filesel[] = { 0x82E28140, 0x82E48140, 0x82E60000 };
+const u32 filesel_KeyRow10[] = { 0x82E28140, 0x82E48140, 0x82E60000 };
 
-const u32 D_80112B9C_filesel[] = { 0x82DC82DD, 0x82DE82DF, 0x82E00000 };
+const u32 filesel_KeyRow11[] = { 0x82DC82DD, 0x82DE82DF, 0x82E00000 };
 
-const u32 D_80112BA8_filesel[] = { 0x82CD82D0, 0x82D382D6, 0x82D90000 };
+const u32 filesel_KeyRow12[] = { 0x82CD82D0, 0x82D382D6, 0x82D90000 };
 
-const u32 D_80112BB4_filesel[] = { 0x82C882C9, 0x82CA82CB, 0x82CC0000 };
+const u32 filesel_KeyRow13[] = { 0x82C882C9, 0x82CA82CB, 0x82CC0000 };
 
-const u32 D_80112BC0_filesel[] = { 0x82BD82BF, 0x82C282C4, 0x82C60000 };
+const u32 filesel_KeyRow14[] = { 0x82BD82BF, 0x82C282C4, 0x82C60000 };
 
-const u32 D_80112BCC_filesel[] = { 0x82B382B5, 0x82B782B9, 0x82BB0000 };
+const u32 filesel_KeyRow15[] = { 0x82B382B5, 0x82B782B9, 0x82BB0000 };
 
-const u32 D_80112BD8_filesel[] = { 0x82A982AB, 0x82AD82AF, 0x82B10000 };
+const u32 filesel_KeyRow16[] = { 0x82A982AB, 0x82AD82AF, 0x82B10000 };
 
-const u32 D_80112BE4_filesel[] = { 0x82A082A2, 0x82A482A6, 0x82A80000 };
+const u32 filesel_KeyRow17[] = { 0x82A082A2, 0x82A482A6, 0x82A80000 };
 
-const u32 D_80112BF0_filesel[] = { 0x83628140, 0x817C8140, 0x81400000 };
+const u32 filesel_KeyRow18[] = { 0x83628140, 0x817C8140, 0x81400000 };
 
-const u32 D_80112BFC_filesel[] = { 0x83838140, 0x83858140, 0x83870000 };
+const u32 filesel_KeyRow19[] = { 0x83838140, 0x83858140, 0x83870000 };
 
-const u32 D_80112C08_filesel[] = { 0x83408342, 0x83448346, 0x83480000 };
+const u32 filesel_KeyRow20[] = { 0x83408342, 0x83448346, 0x83480000 };
 
-const u32 D_80112C14_filesel[] = { 0x83708373, 0x83768379, 0x837C0000 };
+const u32 filesel_KeyRow21[] = { 0x83708373, 0x83768379, 0x837C0000 };
 
-const u32 D_80112C20_filesel[] = { 0x836F8372, 0x83758378, 0x837B0000 };
+const u32 filesel_KeyRow22[] = { 0x836F8372, 0x83758378, 0x837B0000 };
 
-const u32 D_80112C2C_filesel[] = { 0x835F8361, 0x83648366, 0x83680000 };
+const u32 filesel_KeyRow23[] = { 0x835F8361, 0x83648366, 0x83680000 };
 
-const u32 D_80112C38_filesel[] = { 0x83558357, 0x8359835B, 0x835D0000 };
+const u32 filesel_KeyRow24[] = { 0x83558357, 0x8359835B, 0x835D0000 };
 
-const u32 D_80112C44_filesel[] = { 0x834B834D, 0x834F8351, 0x83530000 };
+const u32 filesel_KeyRow25[] = { 0x834B834D, 0x834F8351, 0x83530000 };
 
-const u32 D_80112C50_filesel[] = { 0x838F8140, 0x83928140, 0x83930000 };
+const u32 filesel_KeyRow26[] = { 0x838F8140, 0x83928140, 0x83930000 };
 
-const u32 D_80112C5C_filesel[] = { 0x8389838A, 0x838B838C, 0x838D0000 };
+const u32 filesel_KeyRow27[] = { 0x8389838A, 0x838B838C, 0x838D0000 };
 
-const u32 D_80112C68_filesel[] = { 0x83848140, 0x83868140, 0x83880000 };
+const u32 filesel_KeyRow28[] = { 0x83848140, 0x83868140, 0x83880000 };
 
-const u32 D_80112C74_filesel[] = { 0x837D837E, 0x83808381, 0x83820000 };
+const u32 filesel_KeyRow29[] = { 0x837D837E, 0x83808381, 0x83820000 };
 
-const u32 D_80112C80_filesel[] = { 0x836E8371, 0x83748377, 0x837A0000 };
+const u32 filesel_KeyRow30[] = { 0x836E8371, 0x83748377, 0x837A0000 };
 
-const u32 D_80112C8C_filesel[] = { 0x8369836A, 0x836B836C, 0x836D0000 };
+const u32 filesel_KeyRow31[] = { 0x8369836A, 0x836B836C, 0x836D0000 };
 
-const u32 D_80112C98_filesel[] = { 0x835E8360, 0x83638365, 0x83670000 };
+const u32 filesel_KeyRow32[] = { 0x835E8360, 0x83638365, 0x83670000 };
 
-const u32 D_80112CA4_filesel[] = { 0x83548356, 0x8358835A, 0x835C0000 };
+const u32 filesel_KeyRow33[] = { 0x83548356, 0x8358835A, 0x835C0000 };
 
-const u32 D_80112CB0_filesel[] = { 0x834A834C, 0x834E8350, 0x83520000 };
+const u32 filesel_KeyRow34[] = { 0x834A834C, 0x834E8350, 0x83520000 };
 
-const u32 D_80112CBC_filesel[] = { 0x83418343, 0x83458347, 0x83490000 };
+const u32 filesel_KeyRow35[] = { 0x83418343, 0x83458347, 0x83490000 };
 
-const u32 D_80112CC8_filesel[] = { 0x82508251, 0x82528253, 0x82548255, 0x82568257, 0x8258824F, 0x8144817C, 0x81400000 };
+const u32 filesel_KeyRow36[] = { 0x82508251, 0x82528253, 0x82548255, 0x82568257, 0x8258824F, 0x8144817C, 0x81400000 };
 
-const u32 D_80112CE4_filesel[] = { 0x828E828F, 0x82908291, 0x82928293, 0x82948295, 0x82968297, 0x82988299, 0x829A0000 };
+const u32 filesel_KeyRow37[] = { 0x828E828F, 0x82908291, 0x82928293, 0x82948295, 0x82968297, 0x82988299, 0x829A0000 };
 
-const u32 D_80112D00_filesel[] = { 0x82818282, 0x82838284, 0x82858286, 0x82878288, 0x8289828A, 0x828B828C, 0x828D0000 };
+const u32 filesel_KeyRow38[] = { 0x82818282, 0x82838284, 0x82858286, 0x82878288, 0x8289828A, 0x828B828C, 0x828D0000 };
 
-const u32 D_80112D1C_filesel[] = { 0x826D826E, 0x826F8270, 0x82718272, 0x82738274, 0x82758276, 0x82778278, 0x82790000 };
+const u32 filesel_KeyRow39[] = { 0x826D826E, 0x826F8270, 0x82718272, 0x82738274, 0x82758276, 0x82778278, 0x82790000 };
 
-const u32 D_80112D38_filesel[] = { 0x82608261, 0x82628263, 0x82648265, 0x82668267, 0x82688269, 0x826A826B, 0x826C0000, 0 };
+const u32 filesel_KeyRow40[] = { 0x82608261, 0x82628263, 0x82648265, 0x82668267, 0x82688269, 0x826A826B, 0x826C0000, 0 };
 
-extern s32 D_80114470_filesel;
-void func_8010B6F4_filesel(s32);
-s32 func_801125E8_filesel(u8 *);
-
-s32 func_8010B998_filesel(s32 btn) {
+// Handle input while choosing a keyboard button
+s32 filesel_KeyModeUpdate(s32 btn) {
     s32 n;
 
     if (btn & 0x1000) {
-        D_80114478_filesel.active = 1;
-        D_80114478_filesel.next = 11;
-        func_8010BE14_filesel();
-        func_8010B6F4_filesel(D_80114478_filesel.next);
+        filesel_Keyboard.active = 1;
+        filesel_Keyboard.next = 11;
+        filesel_KeyCursorHide();
+        filesel_KeyMarkShowB(filesel_Keyboard.next);
         return 0;
     }
     if (D_800D5558_main[0] & 0x8000) {
-        switch (D_80114478_filesel.next) {
+        switch (filesel_Keyboard.next) {
             case 7:
             case 8:
                 HuAudFXPlay(1);
-                D_80114478_filesel.mode = 6;
+                filesel_Keyboard.mode = 6;
                 break;
             case 9:
                 HuAudFXPlay(1);
-                D_80114478_filesel.mode = 6;
-                if (D_80114478_filesel.col >= 13) {
-                    D_80114478_filesel.col = 12;
+                filesel_Keyboard.mode = 6;
+                if (filesel_Keyboard.col >= 13) {
+                    filesel_Keyboard.col = 12;
                 }
                 break;
             case 10:
-                D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-                if (D_80114478_filesel.len > 0) {
+                filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+                if (filesel_Keyboard.len > 0) {
                     HuAudFXPlay(0x2EF);
-                    D_80114478_filesel.len--;
+                    filesel_Keyboard.len--;
                 } else {
                     HuAudFXPlay(5);
                 }
-                D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-                filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-                func_8010A978_filesel(D_80114478_filesel.len + 1);
+                filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+                filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+                filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
                 break;
             case 11:
                 HuAudFXPlay(2);
-                if ((((u16)D_80114478_filesel.name[0] << 8) | (u16)D_80114478_filesel.name[1]) & 0xFFFF) {
+                if ((((u16)filesel_Keyboard.name[0] << 8) | (u16)filesel_Keyboard.name[1]) & 0xFFFF) {
                     return 11;
                 }
-                bcopy(&D_80114478_filesel.name[16], D_80114478_filesel.name, 0x20);
-                filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-                n = func_801125E8_filesel((u8 *)D_80114478_filesel.name);
-                D_80114478_filesel.name[n] = 0;
-                D_80114478_filesel.len = n;
-                func_8010A978_filesel(n + 1);
+                bcopy(&filesel_Keyboard.name[16], filesel_Keyboard.name, 0x20);
+                filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+                n = filesel_NameLengthGet((u8 *)filesel_Keyboard.name);
+                filesel_Keyboard.name[n] = 0;
+                filesel_Keyboard.len = n;
+                filesel_LengthMarkPosSet(n + 1);
                 break;
         }
-        func_8010B6F4_filesel(D_80114478_filesel.next);
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyMarkShowB(filesel_Keyboard.next);
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
         return 0;
     }
     if (D_800D5558_main[0] & 0x4000) {
-        D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        if (D_80114478_filesel.len > 0) {
+        filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+        if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
-            D_80114478_filesel.len--;
-            D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-            func_8010A978_filesel(D_80114478_filesel.len + 1);
+            filesel_Keyboard.len--;
+            filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+            filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+            filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
         } else {
-            if (D_80114478_filesel.next == 11) {
+            if (filesel_Keyboard.next == 11) {
                 return -1;
             }
             HuAudFXPlay(1);
-            D_80114478_filesel.next = 11;
-            func_8010BE14_filesel();
-            func_8010B6F4_filesel(D_80114478_filesel.next);
+            filesel_Keyboard.next = 11;
+            filesel_KeyCursorHide();
+            filesel_KeyMarkShowB(filesel_Keyboard.next);
         }
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
         return 0;
     }
     if (btn & 0x800) {
-        D_80114478_filesel.active = 0;
-        func_8010B6F4_filesel(-1);
-        D_80114478_filesel.row = 4;
-        func_8010BDC4_filesel();
+        filesel_Keyboard.active = 0;
+        filesel_KeyMarkShowB(-1);
+        filesel_Keyboard.row = 4;
+        filesel_KeyCursorShow();
         return 0;
     }
     if (btn & 0x400) {
-        D_80114478_filesel.active = 0;
-        func_8010B6F4_filesel(-1);
-        D_80114478_filesel.row = 0;
-        func_8010BDC4_filesel();
+        filesel_Keyboard.active = 0;
+        filesel_KeyMarkShowB(-1);
+        filesel_Keyboard.row = 0;
+        filesel_KeyCursorShow();
         return 0;
     }
     if (btn & 0x200) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.next) {
+        switch (filesel_Keyboard.next) {
             case 10:
-                D_80114478_filesel.next = 11;
+                filesel_Keyboard.next = 11;
                 break;
             case 11:
-                D_80114478_filesel.next = 10;
+                filesel_Keyboard.next = 10;
                 break;
         }
-        func_8010B6F4_filesel(D_80114478_filesel.next);
+        filesel_KeyMarkShowB(filesel_Keyboard.next);
         return 0;
     }
     if (btn & 0x100) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.next) {
+        switch (filesel_Keyboard.next) {
             case 10:
-                D_80114478_filesel.next = 11;
+                filesel_Keyboard.next = 11;
                 break;
             case 11:
-                D_80114478_filesel.next = 10;
+                filesel_Keyboard.next = 10;
                 break;
         }
-        func_8010B6F4_filesel(D_80114478_filesel.next);
+        filesel_KeyMarkShowB(filesel_Keyboard.next);
     } else if (btn & 0x2000) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.mode) {
+        switch (filesel_Keyboard.mode) {
             case 5:
-                D_80114478_filesel.mode = 6;
+                filesel_Keyboard.mode = 6;
                 break;
             case 4:
-                D_80114478_filesel.mode = 6;
+                filesel_Keyboard.mode = 6;
                 break;
             case 6:
-                D_80114478_filesel.mode = 6;
+                filesel_Keyboard.mode = 6;
                 break;
         }
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     } else if (btn & 0x10) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.mode) {
+        switch (filesel_Keyboard.mode) {
             case 5:
-                D_80114478_filesel.mode = 6;
+                filesel_Keyboard.mode = 6;
                 break;
             case 4:
-                D_80114478_filesel.mode = 6;
+                filesel_Keyboard.mode = 6;
                 break;
             case 6:
-                D_80114478_filesel.mode = 6;
+                filesel_Keyboard.mode = 6;
                 break;
         }
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     }
     return 0;
 }
 
-void func_8010BDC4_filesel(void) {
+// Show the cursor on the current key
+void filesel_KeyCursorShow(void) {
     s16 x;
     s16 y;
 
-    func_8010B5D4_filesel(D_8011447C_filesel.unk00, D_8011447C_filesel.unk08, D_8011447C_filesel.unk0C, &x, &y);
+    filesel_KeyPosGet(filesel_KeyCursor.unk00, filesel_KeyCursor.unk08, filesel_KeyCursor.unk0C, &x, &y);
     filesel_SprPosSet(0x11, x, y);
     filesel_SprDispOnExec(0x11);
 }
 
-void func_8010BE14_filesel(void) {
+// Hide the key cursor
+void filesel_KeyCursorHide(void) {
     filesel_SprDispOffExec(0x11);
 }
 
-/* FileselNameState moved above func_8010B998_filesel */
+/* FileselNameState moved above filesel_KeyModeUpdate */
 
-s32 func_8010BE30_filesel(s32 btn) {
+// Handle input on the first keyboard
+s32 filesel_KeyInputA(s32 btn) {
     s32 m;
 
     if (btn & 0x1000) {
-        D_80114478_filesel.active = 1;
-        D_80114478_filesel.next = 11;
-        func_8010BE14_filesel();
-        func_8010B6F4_filesel(D_80114478_filesel.next);
+        filesel_Keyboard.active = 1;
+        filesel_Keyboard.next = 11;
+        filesel_KeyCursorHide();
+        filesel_KeyMarkShowB(filesel_Keyboard.next);
         return 0;
     }
     if (btn & 0xF00) {
-        func_8010BDC4_filesel();
+        filesel_KeyCursorShow();
         if (btn & 0x800) {
-            if (--D_80114478_filesel.row < 0) {
-                D_80114478_filesel.row = 0;
-                D_80114478_filesel.active = 1;
-                D_80114478_filesel.next = 7;
-                func_8010B6F4_filesel(7);
-                func_8010BE14_filesel();
+            if (--filesel_Keyboard.row < 0) {
+                filesel_Keyboard.row = 0;
+                filesel_Keyboard.active = 1;
+                filesel_Keyboard.next = 7;
+                filesel_KeyMarkShowB(7);
+                filesel_KeyCursorHide();
                 return 0;
             }
         } else if (btn & 0x400) {
-            if (++D_80114478_filesel.row >= 5) {
-                D_80114478_filesel.row = 4;
-                D_80114478_filesel.active = 1;
-                D_80114478_filesel.next = 7;
-                func_8010B6F4_filesel(7);
-                func_8010BE14_filesel();
+            if (++filesel_Keyboard.row >= 5) {
+                filesel_Keyboard.row = 4;
+                filesel_Keyboard.active = 1;
+                filesel_Keyboard.next = 7;
+                filesel_KeyMarkShowB(7);
+                filesel_KeyCursorHide();
                 goto end;
             }
         } else if (btn & 0x200) {
-            if (--D_80114478_filesel.col < 0) {
-                D_80114478_filesel.col = 17;
+            if (--filesel_Keyboard.col < 0) {
+                filesel_Keyboard.col = 17;
             }
         } else if (btn & 0x100) {
-            if (++D_80114478_filesel.col >= 18) {
-                D_80114478_filesel.col = 0;
+            if (++filesel_Keyboard.col >= 18) {
+                filesel_Keyboard.col = 0;
             }
         } else {
             return 0;
         }
-        func_8010BDC4_filesel();
+        filesel_KeyCursorShow();
         return 0;
     }
     if (D_800D5558_main[0] & 0x8000) {
-        if (D_80114478_filesel.len < 5) {
+        if (filesel_Keyboard.len < 5) {
             HuAudFXPlay(0x2EE);
-            D_80114478_filesel.name[D_80114478_filesel.len] = func_8010B4D0_filesel(D_80114478_filesel.col, D_80114478_filesel.row);
-            D_80114478_filesel.len++;
-            D_80114470_filesel = 1;
+            filesel_Keyboard.name[filesel_Keyboard.len] = filesel_CharGet(filesel_Keyboard.col, filesel_Keyboard.row);
+            filesel_Keyboard.len++;
+            filesel_NameChangedF = 1;
         }
-        D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-        func_8010A978_filesel(D_80114478_filesel.len + 1);
-        if (D_80114478_filesel.len >= 5) {
-            D_80114478_filesel.active = 1;
-            D_80114478_filesel.next = 11;
-            func_8010B6F4_filesel(11);
-            m = D_80114478_filesel.mode;
+        filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+        filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+        filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
+        if (filesel_Keyboard.len >= 5) {
+            filesel_Keyboard.active = 1;
+            filesel_Keyboard.next = 11;
+            filesel_KeyMarkShowB(11);
+            m = filesel_Keyboard.mode;
             goto done;
         }
         return 0;
     }
     if (D_800D5558_main[0] & 0x4000) {
-        D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        if (D_80114478_filesel.len > 0) {
+        filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+        if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
-            D_80114478_filesel.len--;
-            D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-            func_8010A978_filesel(D_80114478_filesel.len + 1);
-            D_80114470_filesel = 1;
+            filesel_Keyboard.len--;
+            filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+            filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+            filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
+            filesel_NameChangedF = 1;
             return 0;
         }
         HuAudFXPlay(1);
-        D_80114478_filesel.active = 1;
-        D_80114478_filesel.next = 11;
-        func_8010B6F4_filesel(11);
-        m = D_80114478_filesel.mode;
+        filesel_Keyboard.active = 1;
+        filesel_Keyboard.next = 11;
+        filesel_KeyMarkShowB(11);
+        m = filesel_Keyboard.mode;
     done:
-        func_8010B684_filesel(m);
-        func_8010BE14_filesel();
+        filesel_KeyMarkShow(m);
+        filesel_KeyCursorHide();
         return 0;
     }
     if (btn & 0x2000) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.mode) {
+        switch (filesel_Keyboard.mode) {
             case 4:
-                D_80114478_filesel.mode = 6;
-                if (D_80114478_filesel.col >= 13) {
-                    D_80114478_filesel.col = 12;
+                filesel_Keyboard.mode = 6;
+                if (filesel_Keyboard.col >= 13) {
+                    filesel_Keyboard.col = 12;
                 }
-                func_8010BDC4_filesel();
+                filesel_KeyCursorShow();
                 break;
             case 5:
-                D_80114478_filesel.mode = 4;
+                filesel_Keyboard.mode = 4;
                 break;
             case 6:
-                D_80114478_filesel.mode = 5;
+                filesel_Keyboard.mode = 5;
                 break;
         }
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     } else if (btn & 0x10) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.mode) {
+        switch (filesel_Keyboard.mode) {
             case 5:
-                D_80114478_filesel.mode = 6;
-                if (D_80114478_filesel.col >= 13) {
-                    D_80114478_filesel.col = 12;
+                filesel_Keyboard.mode = 6;
+                if (filesel_Keyboard.col >= 13) {
+                    filesel_Keyboard.col = 12;
                 }
-                func_8010BDC4_filesel();
+                filesel_KeyCursorShow();
                 break;
             case 4:
-                D_80114478_filesel.mode = 5;
+                filesel_Keyboard.mode = 5;
                 break;
             case 6:
-                D_80114478_filesel.mode = 4;
+                filesel_Keyboard.mode = 4;
                 break;
         }
-        func_8010BDC4_filesel();
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyCursorShow();
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     }
 end:
     return 0;
 }
 
-s32 func_8010C25C_filesel(s32 btn) {
+// Handle input on the second keyboard
+s32 filesel_KeyInputB(s32 btn) {
     s32 m;
 
     if (btn & 0x1000) {
-        D_80114478_filesel.active = 1;
-        D_80114478_filesel.next = 11;
-        func_8010BE14_filesel();
-        func_8010B6F4_filesel(D_80114478_filesel.next);
+        filesel_Keyboard.active = 1;
+        filesel_Keyboard.next = 11;
+        filesel_KeyCursorHide();
+        filesel_KeyMarkShowB(filesel_Keyboard.next);
         return 0;
     }
     if (btn & 0xF00) {
-        func_8010BDC4_filesel();
+        filesel_KeyCursorShow();
         if (btn & 0x800) {
-            if (--D_80114478_filesel.row < 0) {
-                D_80114478_filesel.row = 0;
-                D_80114478_filesel.active = 1;
-                D_80114478_filesel.next = 8;
-                func_8010B6F4_filesel(8);
-                func_8010BE14_filesel();
+            if (--filesel_Keyboard.row < 0) {
+                filesel_Keyboard.row = 0;
+                filesel_Keyboard.active = 1;
+                filesel_Keyboard.next = 8;
+                filesel_KeyMarkShowB(8);
+                filesel_KeyCursorHide();
                 return 0;
             }
         } else if (btn & 0x400) {
-            if (++D_80114478_filesel.row >= 5) {
-                D_80114478_filesel.row = 4;
-                D_80114478_filesel.active = 1;
-                D_80114478_filesel.next = 8;
-                func_8010B6F4_filesel(8);
-                func_8010BE14_filesel();
+            if (++filesel_Keyboard.row >= 5) {
+                filesel_Keyboard.row = 4;
+                filesel_Keyboard.active = 1;
+                filesel_Keyboard.next = 8;
+                filesel_KeyMarkShowB(8);
+                filesel_KeyCursorHide();
                 goto end2;
             }
         } else if (btn & 0x200) {
-            if (--D_80114478_filesel.col < 0) {
-                D_80114478_filesel.col = 17;
+            if (--filesel_Keyboard.col < 0) {
+                filesel_Keyboard.col = 17;
             }
         } else if (btn & 0x100) {
-            if (++D_80114478_filesel.col >= 18) {
-                D_80114478_filesel.col = 0;
+            if (++filesel_Keyboard.col >= 18) {
+                filesel_Keyboard.col = 0;
             }
         } else {
             return 0;
         }
-        func_8010BDC4_filesel();
+        filesel_KeyCursorShow();
         return 0;
     }
     if (D_800D5558_main[0] & 0x8000) {
-        if (D_80114478_filesel.len < 5) {
+        if (filesel_Keyboard.len < 5) {
             HuAudFXPlay(0x2EE);
-            D_80114478_filesel.name[D_80114478_filesel.len] = func_8010B4FC_filesel(D_80114478_filesel.col, D_80114478_filesel.row);
-            D_80114478_filesel.len++;
-            D_80114470_filesel = 1;
+            filesel_Keyboard.name[filesel_Keyboard.len] = filesel_CharGetB(filesel_Keyboard.col, filesel_Keyboard.row);
+            filesel_Keyboard.len++;
+            filesel_NameChangedF = 1;
         }
-        D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-        func_8010A978_filesel(D_80114478_filesel.len + 1);
-        if (D_80114478_filesel.len >= 5) {
-            D_80114478_filesel.active = 1;
-            D_80114478_filesel.next = 11;
-            func_8010B6F4_filesel(11);
-            m = D_80114478_filesel.mode;
+        filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+        filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+        filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
+        if (filesel_Keyboard.len >= 5) {
+            filesel_Keyboard.active = 1;
+            filesel_Keyboard.next = 11;
+            filesel_KeyMarkShowB(11);
+            m = filesel_Keyboard.mode;
             goto done;
         }
         return 0;
     }
     if (D_800D5558_main[0] & 0x4000) {
-        D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        if (D_80114478_filesel.len > 0) {
+        filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+        if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
-            D_80114478_filesel.len--;
-            D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-            func_8010A978_filesel(D_80114478_filesel.len + 1);
-            D_80114470_filesel = 1;
+            filesel_Keyboard.len--;
+            filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+            filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+            filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
+            filesel_NameChangedF = 1;
             return 0;
         }
         HuAudFXPlay(1);
-        D_80114478_filesel.active = 1;
-        D_80114478_filesel.next = 11;
-        func_8010B6F4_filesel(11);
-        m = D_80114478_filesel.mode;
+        filesel_Keyboard.active = 1;
+        filesel_Keyboard.next = 11;
+        filesel_KeyMarkShowB(11);
+        m = filesel_Keyboard.mode;
     done:
-        func_8010B684_filesel(m);
-        func_8010BE14_filesel();
+        filesel_KeyMarkShow(m);
+        filesel_KeyCursorHide();
         return 0;
     }
     if (btn & 0x2000) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.mode) {
+        switch (filesel_Keyboard.mode) {
             case 4:
-                D_80114478_filesel.mode = 6;
-                if (D_80114478_filesel.col >= 13) {
-                    D_80114478_filesel.col = 12;
+                filesel_Keyboard.mode = 6;
+                if (filesel_Keyboard.col >= 13) {
+                    filesel_Keyboard.col = 12;
                 }
-                func_8010BDC4_filesel();
+                filesel_KeyCursorShow();
                 break;
             case 5:
-                D_80114478_filesel.mode = 4;
+                filesel_Keyboard.mode = 4;
                 break;
             case 6:
-                D_80114478_filesel.mode = 5;
+                filesel_Keyboard.mode = 5;
                 break;
         }
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     } else if (btn & 0x10) {
         HuAudFXPlay(1);
-        switch (D_80114478_filesel.mode) {
+        switch (filesel_Keyboard.mode) {
             case 5:
-                D_80114478_filesel.mode = 6;
-                if (D_80114478_filesel.col >= 13) {
-                    D_80114478_filesel.col = 12;
+                filesel_Keyboard.mode = 6;
+                if (filesel_Keyboard.col >= 13) {
+                    filesel_Keyboard.col = 12;
                 }
-                func_8010BDC4_filesel();
+                filesel_KeyCursorShow();
                 break;
             case 4:
-                D_80114478_filesel.mode = 5;
+                filesel_Keyboard.mode = 5;
                 break;
             case 6:
-                D_80114478_filesel.mode = 4;
+                filesel_Keyboard.mode = 4;
                 break;
         }
-        func_8010BDC4_filesel();
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyCursorShow();
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     }
 end2:
     return 0;
 }
 
-s32 func_8010C688_filesel(s32 btn) {
+// Handle input on the third keyboard
+s32 filesel_KeyInputC(s32 btn) {
     s32 m;
 
     if (btn & 0x1000) {
-        D_80114478_filesel.active = 1;
-        D_80114478_filesel.next = 11;
-        func_8010BE14_filesel();
-        func_8010B6F4_filesel(D_80114478_filesel.next);
+        filesel_Keyboard.active = 1;
+        filesel_Keyboard.next = 11;
+        filesel_KeyCursorHide();
+        filesel_KeyMarkShowB(filesel_Keyboard.next);
         return 0;
     }
     if (btn & 0xF00) {
-        func_8010BDC4_filesel();
+        filesel_KeyCursorShow();
         if (btn & 0x800) {
-            if (--D_80114478_filesel.row < 0) {
-                D_80114478_filesel.row = 0;
-                D_80114478_filesel.active = 1;
-                D_80114478_filesel.next = 10;
-                func_8010B6F4_filesel(10);
-                func_8010BE14_filesel();
+            if (--filesel_Keyboard.row < 0) {
+                filesel_Keyboard.row = 0;
+                filesel_Keyboard.active = 1;
+                filesel_Keyboard.next = 10;
+                filesel_KeyMarkShowB(10);
+                filesel_KeyCursorHide();
                 return 0;
             }
         } else if (btn & 0x400) {
-            if (++D_80114478_filesel.row >= 5) {
-                D_80114478_filesel.row = 4;
-                D_80114478_filesel.active = 1;
-                D_80114478_filesel.next = 10;
-                func_8010B6F4_filesel(10);
-                func_8010BE14_filesel();
+            if (++filesel_Keyboard.row >= 5) {
+                filesel_Keyboard.row = 4;
+                filesel_Keyboard.active = 1;
+                filesel_Keyboard.next = 10;
+                filesel_KeyMarkShowB(10);
+                filesel_KeyCursorHide();
                 goto end3;
             }
         } else if (btn & 0x200) {
-            if (--D_80114478_filesel.col < 0) {
-                D_80114478_filesel.col = 12;
+            if (--filesel_Keyboard.col < 0) {
+                filesel_Keyboard.col = 12;
             }
         } else if (btn & 0x100) {
-            if (++D_80114478_filesel.col >= 13) {
-                D_80114478_filesel.col = 0;
+            if (++filesel_Keyboard.col >= 13) {
+                filesel_Keyboard.col = 0;
             }
         } else {
             return 0;
         }
-        func_8010BDC4_filesel();
+        filesel_KeyCursorShow();
         return 0;
     }
     if (D_800D5558_main[0] & 0x8000) {
-        if (D_80114478_filesel.len < 5) {
+        if (filesel_Keyboard.len < 5) {
             HuAudFXPlay(0x2EE);
-            D_80114478_filesel.name[D_80114478_filesel.len] = func_8010B528_filesel(D_80114478_filesel.col, D_80114478_filesel.row);
-            D_80114478_filesel.len++;
-            D_80114470_filesel = 1;
+            filesel_Keyboard.name[filesel_Keyboard.len] = filesel_CharGetC(filesel_Keyboard.col, filesel_Keyboard.row);
+            filesel_Keyboard.len++;
+            filesel_NameChangedF = 1;
         }
-        D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-        func_8010A978_filesel(D_80114478_filesel.len + 1);
-        if (D_80114478_filesel.len >= 5) {
-            D_80114478_filesel.active = 1;
-            D_80114478_filesel.next = 11;
-            func_8010B6F4_filesel(11);
-            m = D_80114478_filesel.mode;
+        filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+        filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+        filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
+        if (filesel_Keyboard.len >= 5) {
+            filesel_Keyboard.active = 1;
+            filesel_Keyboard.next = 11;
+            filesel_KeyMarkShowB(11);
+            m = filesel_Keyboard.mode;
             goto done;
         }
         return 0;
     }
     if (D_800D5558_main[0] & 0x4000) {
-        D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-        if (D_80114478_filesel.len > 0) {
+        filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+        if (filesel_Keyboard.len > 0) {
             HuAudFXPlay(0x2EF);
-            D_80114478_filesel.len--;
-            D_80114478_filesel.name[D_80114478_filesel.len] = 0;
-            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
-            func_8010A978_filesel(D_80114478_filesel.len + 1);
-            D_80114470_filesel = 1;
+            filesel_Keyboard.len--;
+            filesel_Keyboard.name[filesel_Keyboard.len] = 0;
+            filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
+            filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
+            filesel_NameChangedF = 1;
             return 0;
         }
         HuAudFXPlay(1);
-        D_80114478_filesel.active = 1;
-        D_80114478_filesel.next = 11;
-        func_8010B6F4_filesel(11);
-        m = D_80114478_filesel.mode;
+        filesel_Keyboard.active = 1;
+        filesel_Keyboard.next = 11;
+        filesel_KeyMarkShowB(11);
+        m = filesel_Keyboard.mode;
     done:
-        func_8010B684_filesel(m);
-        func_8010BE14_filesel();
+        filesel_KeyMarkShow(m);
+        filesel_KeyCursorHide();
         return 0;
     }
     if (btn & 0x2000) {
-        func_8010BDC4_filesel();
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyCursorShow();
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     } else if (btn & 0x10) {
-        func_8010BDC4_filesel();
-        func_8010B684_filesel(D_80114478_filesel.mode);
+        filesel_KeyCursorShow();
+        filesel_KeyMarkShow(filesel_Keyboard.mode);
     }
 end3:
     return 0;
 }
 
-s32 func_80111A08_filesel(s32);
+const u8 filesel_NameMario[] = "\x82\x6C\x82\x81\x82\x92\x82\x89\x82\x8F\0\0";
+const u8 filesel_NameLuigi[] = "\x82\x6B\x82\x95\x82\x89\x82\x87\x82\x89\0\0";
+const u8 filesel_NamePeach[] = "\x82\x6F\x82\x85\x82\x81\x82\x83\x82\x88\0\0";
+const u8 filesel_NameYoshi[] = "\x82\x78\x82\x8F\x82\x93\x82\x88\x82\x89\0\0";
+const u8 filesel_NameWario[] = "\x82\x76\x82\x81\x82\x92\x82\x89\x82\x8F\0\0";
+const u8 filesel_NameDK[] = "\x82\x63\x81\x40\x82\x6A\0\0";
 
-const u8 D_80112D6C_filesel[] = "\x82\x6C\x82\x81\x82\x92\x82\x89\x82\x8F\0\0";
-const u8 D_80112D7C_filesel[] = "\x82\x6B\x82\x95\x82\x89\x82\x87\x82\x89\0\0";
-const u8 D_80112D8C_filesel[] = "\x82\x6F\x82\x85\x82\x81\x82\x83\x82\x88\0\0";
-const u8 D_80112D9C_filesel[] = "\x82\x78\x82\x8F\x82\x93\x82\x88\x82\x89\0\0";
-const u8 D_80112DAC_filesel[] = "\x82\x76\x82\x81\x82\x92\x82\x89\x82\x8F\0\0";
-const u8 D_80112DBC_filesel[] = "\x82\x63\x81\x40\x82\x6A\0\0";
-
-s32 func_8010C9B4_filesel(s32 slot) {
+// Finish the name entry
+s32 filesel_NameDone(s32 slot) {
     s32 rnd;
     s32 prev;
     s32 prevMode;
@@ -3215,90 +3123,90 @@ s32 func_8010C9B4_filesel(s32 slot) {
     s32 len;
     s32 first;
 
-    len = func_801125E8_filesel((u8 *)D_80114478_filesel.name);
-    first = D_80114478_filesel.name[0]; // never used, but the read is needed to match
-    D_80114478_filesel.mode = 6;
-    D_80114478_filesel.active = 1;
-    D_80114478_filesel.next = 11;
-    D_80114478_filesel.col = 0;
-    D_80114478_filesel.row = 0;
-    D_80114478_filesel.unk14 = 0;
-    D_80114478_filesel.len = len;
+    len = filesel_NameLengthGet((u8 *)filesel_Keyboard.name);
+    first = filesel_Keyboard.name[0]; // never used, but the read is needed to match
+    filesel_Keyboard.mode = 6;
+    filesel_Keyboard.active = 1;
+    filesel_Keyboard.next = 11;
+    filesel_Keyboard.col = 0;
+    filesel_Keyboard.row = 0;
+    filesel_Keyboard.unk14 = 0;
+    filesel_Keyboard.len = len;
     rnd = (rand8() << 8) | rand8();
     switch (rnd % 6) {
         case 1:
-            bcopy(D_80112D7C_filesel, &D_80114478_filesel.name[16], 0x12);
+            bcopy(filesel_NameLuigi, &filesel_Keyboard.name[16], 0x12);
             break;
         case 2:
-            bcopy(D_80112D8C_filesel, &D_80114478_filesel.name[16], 0x12);
+            bcopy(filesel_NamePeach, &filesel_Keyboard.name[16], 0x12);
             break;
         case 3:
-            bcopy(D_80112D9C_filesel, &D_80114478_filesel.name[16], 0x12);
+            bcopy(filesel_NameYoshi, &filesel_Keyboard.name[16], 0x12);
             break;
         case 4:
-            bcopy(D_80112DAC_filesel, &D_80114478_filesel.name[16], 0x12);
+            bcopy(filesel_NameWario, &filesel_Keyboard.name[16], 0x12);
             break;
         case 5:
-            bcopy(D_80112DBC_filesel, &D_80114478_filesel.name[16], 0x12);
+            bcopy(filesel_NameDK, &filesel_Keyboard.name[16], 0x12);
             break;
         case 0:
         default:
-            bcopy(D_80112D6C_filesel, &D_80114478_filesel.name[16], 0x12);
+            bcopy(filesel_NameMario, &filesel_Keyboard.name[16], 0x12);
             break;
     }
-    func_8010B684_filesel(D_80114478_filesel.mode);
-    func_8010B6F4_filesel(D_80114478_filesel.next);
+    filesel_KeyMarkShow(filesel_Keyboard.mode);
+    filesel_KeyMarkShowB(filesel_Keyboard.next);
     HuPrcVSleep();
     filesel_SprDispOnExec(0x13);
     filesel_SprPriSet(0x13, 0);
-    func_8010A978_filesel(D_80114478_filesel.len + 1);
+    filesel_LengthMarkPosSet(filesel_Keyboard.len + 1);
     while (TRUE) {
-        prevMode = D_80114478_filesel.mode; // never used, but the read is needed to match
-        prev = D_80114478_filesel.next;
+        prevMode = filesel_Keyboard.mode; // never used, but the read is needed to match
+        prev = filesel_Keyboard.next;
         btn = D_800D1244_main;
-        btn |= func_80111A08_filesel(0);
-        if (D_80114478_filesel.active != 0) {
-            btn = func_8010B998_filesel(btn);
-            func_8010B80C_filesel(prev);
+        btn |= filesel_StickDirGet(0);
+        if (filesel_Keyboard.active != 0) {
+            btn = filesel_KeyModeUpdate(btn);
+            filesel_KeyboardFade(prev);
         } else {
-            btn = func_8010C688_filesel(btn);
+            btn = filesel_KeyInputC(btn);
         }
         if (btn == 11) {
-            if (((((u16)D_80114478_filesel.name[0] << 8) | (u16)D_80114478_filesel.name[1]) & 0xFFFF) == 0) {
+            if (((((u16)filesel_Keyboard.name[0] << 8) | (u16)filesel_Keyboard.name[1]) & 0xFFFF) == 0) {
                 switch (slot) {
                     case 0:
-                        bcopy(D_80112D6C_filesel, D_80114478_filesel.name, 0x12);
-                        D_80114470_filesel = 1;
+                        bcopy(filesel_NameMario, filesel_Keyboard.name, 0x12);
+                        filesel_NameChangedF = 1;
                         break;
                     case 1:
-                        bcopy(D_80112D7C_filesel, D_80114478_filesel.name, 0x12);
-                        D_80114470_filesel = 1;
+                        bcopy(filesel_NameLuigi, filesel_Keyboard.name, 0x12);
+                        filesel_NameChangedF = 1;
                         break;
                     case 2:
-                        bcopy(D_80112D8C_filesel, D_80114478_filesel.name, 0x12);
-                        D_80114470_filesel = 1;
+                        bcopy(filesel_NamePeach, filesel_Keyboard.name, 0x12);
+                        filesel_NameChangedF = 1;
                         break;
                     case 3:
-                        bcopy(D_80112D9C_filesel, &D_80114478_filesel.name[16], 0x12);
-                        D_80114470_filesel = 1;
+                        bcopy(filesel_NameYoshi, &filesel_Keyboard.name[16], 0x12);
+                        filesel_NameChangedF = 1;
                         break;
                     case 4:
-                        bcopy(D_80112DAC_filesel, &D_80114478_filesel.name[16], 0x12);
-                        D_80114470_filesel = 1;
+                        bcopy(filesel_NameWario, &filesel_Keyboard.name[16], 0x12);
+                        filesel_NameChangedF = 1;
                         break;
                     case 5:
-                        bcopy(D_80112DBC_filesel, &D_80114478_filesel.name[16], 0x12);
-                        D_80114470_filesel = 1;
+                        bcopy(filesel_NameDK, &filesel_Keyboard.name[16], 0x12);
+                        filesel_NameChangedF = 1;
                         break;
                     default:
-                        bcopy(D_80112D6C_filesel, &D_80114478_filesel.name[16], 0x12);
-                        D_80114470_filesel = 1;
+                        bcopy(filesel_NameMario, &filesel_Keyboard.name[16], 0x12);
+                        filesel_NameChangedF = 1;
                         break;
                 }
             }
-            filesel_WinMesSet(10, (u32)D_80114478_filesel.name);
+            filesel_WinMesSet(10, (u32)filesel_Keyboard.name);
             HuPrcSleep(3);
-            D_80114470_filesel = 1;
+            filesel_NameChangedF = 1;
             return 1;
         }
         if (btn == -1) {
@@ -3308,16 +3216,9 @@ s32 func_8010C9B4_filesel(s32 slot) {
     }
 }
 
-typedef struct FileSelPts {
-    f32 x0;
-    f32 y0;
-    f32 x1;
-    f32 y1;
-} FileSelPts;
-extern const FileSelPts D_80112DF8_filesel;
-extern const char D_80112A64_filesel[];
 
-s32 func_8010CCA8_filesel(s32 file) {
+// Ask whether the typed name is right
+s32 filesel_NameDoneConfirm(s32 file) {
     FileSelPts pts;
     s32 x;
     s32 y;
@@ -3334,7 +3235,7 @@ s32 func_8010CCA8_filesel(s32 file) {
     s16 *win;
 
     timer = 0;
-    pts = D_80112DF8_filesel;
+    pts = filesel_ConfirmPos;
     sel = 1;
     filesel_SprPosSet(0x12, pts.x1, pts.y1);
     filesel_SprDispOnExec(0x12);
@@ -3342,7 +3243,7 @@ s32 func_8010CCA8_filesel(s32 file) {
     while (TRUE) {
         HuPrcVSleep();
         btn = D_800D1244_main;
-        pad = func_80111B14_filesel(0);
+        pad = filesel_StickButtonsGet(0);
         if (pad != -1) {
             btn |= pad;
         }
@@ -3351,13 +3252,13 @@ s32 func_8010CCA8_filesel(s32 file) {
             break;
         }
         if (D_800D5558_main[0] & 0x8000) {
-            func_80105FA0_filesel(0x12);
+            filesel_SprDispOffExecB(0x12);
             if (sel == 0) {
                 HuAudFXPlay(3);
                 if (_CheckFlag(0x18)) {
                     filesel_WinMesSet(4, 0x2A0F);
                     filesel_WinMesWait(4);
-                    res = ((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 0, 0);
+                    res = ((s32(*)(s32, s16, s32))filesel_WinChoiceGet)(4, 0, 0);
                     if (res == 0) {
                         ret = 1;
                         break;
@@ -3365,16 +3266,16 @@ s32 func_8010CCA8_filesel(s32 file) {
                     if (res == 1) {
                         filesel_WinMesSet(4, 0x2A10);
                         filesel_WinMesWait(4);
-                        if (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 0, 0) == 0) {
-                            win = &D_80114188_filesel;
-                            filesel_WinMesSet(4, (u32)D_80112A64_filesel);
+                        if (((s32(*)(s32, s16, s32))filesel_WinChoiceGet)(4, 0, 0) == 0) {
+                            win = &filesel_NameWin;
+                            filesel_WinMesSet(4, (u32)filesel_EmptyMes);
                             HuPrcVSleep();
                             HuWinAttrChange(*win, 0x11, 0);
                             filesel_WinMesSet(4, 0x2A18);
                             filesel_WinMesWait(4);
                             filesel_WinMesSet(4, 0x2A19);
                             filesel_WinMesWait(4);
-                            ret = (((s32(*)(s32, s16, s32))func_801077D8_filesel)(4, 1, 0) != 0) ? -1 : 2;
+                            ret = (((s32(*)(s32, s16, s32))filesel_WinChoiceGet)(4, 1, 0) != 0) ? -1 : 2;
                             HuWinAttrChange(*win, -1, 0x11);
                             break;
                         }
@@ -3416,23 +3317,19 @@ s32 func_8010CCA8_filesel(s32 file) {
                 filesel_WinMesSet(4, 0x2A0E);
             }
         }
-        func_8010AB58_filesel(0x12, -(timer / 8));
+        filesel_CursorStub(0x12, -(timer / 8));
         timer = (timer < 20) ? timer + 1 : 0;
     }
     filesel_SprDispOffExec(0x12);
-    func_80108D74_filesel();
-    func_8010DEEC_filesel();
-    func_8010E1B4_filesel();
+    filesel_HelpSlideOut();
+    filesel_StoryRecordDispOff();
+    filesel_PartyRecordDispOff();
     return ret;
 }
 
-typedef struct FileselBytes6 {
-    u8 v[6];
-} FileselBytes6;
-extern const FileselBytes6 D_80112E08_filesel;
-void func_801126C0_filesel(s32, u8 *, u8 *);
 
-void func_8010D13C_filesel(s32 arg0) {
+// Create the sprites of the story progress panel
+void filesel_StoryRecordSprCreate(s32 arg0) {
     u8 ab[2];
     FileselBytes6 tbl;
     s32 x;
@@ -3440,7 +3337,7 @@ void func_8010D13C_filesel(s32 arg0) {
     s32 v;
     s16 m;
 
-    func_801126C0_filesel(D_801142DC_filesel[arg0].story.unk_1C, &ab[0], &ab[1]);
+    filesel_StoryProgressGet(filesel_Files[arg0].story.unk_1C, &ab[0], &ab[1]);
     x = 0x50;
     y = 0x68;
     filesel_SprLoadCreate(0x14, 0x1F0001);
@@ -3450,13 +3347,13 @@ void func_8010D13C_filesel(s32 arg0) {
     filesel_SprLoadCreate(0x15, 0x1F0004);
     filesel_SprPriSet(0x15, 5);
     filesel_SprPosSet(0x15, x, y - 16);
-    filesel_SprBankSet(0x15, D_801142DC_filesel[arg0].story.chapter, 0);
+    filesel_SprBankSet(0x15, filesel_Files[arg0].story.chapter, 0);
     filesel_SprDispOffExec(0x15);
-    tbl = D_80112E08_filesel;
+    tbl = filesel_NumberOrder;
     filesel_SprLoadCreate(0x16, 0x1F0003);
     filesel_SprPosSet(0x16, x, y + 3);
     filesel_SprPriSet(0x16, 6);
-    filesel_SprBankSet(0x16, tbl.v[D_801142DC_filesel[arg0].story.unk_18], 0);
+    filesel_SprBankSet(0x16, tbl.v[filesel_Files[arg0].story.unk_18], 0);
     filesel_SprDispOffExec(0x16);
     filesel_SprLoadCreate(0x17, 0x1F000C);
     filesel_SprPriSet(0x17, 5);
@@ -3497,25 +3394,25 @@ void func_8010D13C_filesel(s32 arg0) {
     filesel_SprPriSet(0x1A, 5);
     filesel_SprPosSet(0x1A, x + 8, y + 44);
     filesel_SprBankSet(0x1A, 1, 0);
-    v = D_801142DC_filesel[arg0].story.turn % 10;
+    v = filesel_Files[arg0].story.turn % 10;
     filesel_SprBankSet(0x1A, v, 0);
     filesel_SprDispOffExec(0x1A);
     filesel_SprCreate(0x1B, 0x1A);
     filesel_SprPriSet(0x1B, 5);
     filesel_SprPosSet(0x1B, x, y + 44);
-    v = D_801142DC_filesel[arg0].story.turn / 10;
+    v = filesel_Files[arg0].story.turn / 10;
     filesel_SprBankSet(0x1B, v, 0);
     filesel_SprDispOffExec(0x1B);
     filesel_SprCreate(0x1C, 0x1A);
     filesel_SprPriSet(0x1C, 5);
     filesel_SprPosSet(0x1C, x + 32, y + 44);
-    v = D_801142DC_filesel[arg0].story.total % 10;
+    v = filesel_Files[arg0].story.total % 10;
     filesel_SprBankSet(0x1C, v, 0);
     filesel_SprDispOffExec(0x1C);
     filesel_SprCreate(0x1D, 0x1A);
     filesel_SprPriSet(0x1D, 5);
     filesel_SprPosSet(0x1D, x + 24, y + 44);
-    v = D_801142DC_filesel[arg0].story.total / 10;
+    v = filesel_Files[arg0].story.total / 10;
     filesel_SprBankSet(0x1D, v, 0);
     filesel_SprDispOffExec(0x1D);
     filesel_SprLoadCreate(0x1E, 0x1F0028);
@@ -3525,7 +3422,8 @@ void func_8010D13C_filesel(s32 arg0) {
     filesel_SprDispOffExec(0x1E);
 }
 
-void func_8010D660_filesel(s32 arg0) {
+// Create the sprites of the party progress panel
+void filesel_PartyRecordSprCreate(s32 arg0) {
     s32 x;
     s32 y;
     s32 v;
@@ -3550,12 +3448,12 @@ void func_8010D660_filesel(s32 arg0) {
     filesel_SprLoadCreate(0x21, 0x1F000B);
     filesel_SprPriSet(0x21, 5);
     filesel_SprPosSet(0x21, x, y - 11);
-    filesel_SprBankSet(0x21, D_801142DC_filesel[arg0].summary[1].board, 0);
+    filesel_SprBankSet(0x21, filesel_Files[arg0].summary[1].board, 0);
     filesel_SprDispOffExec(0x21);
     filesel_SprLoadCreate(0x29, 0x1F000A);
     filesel_SprPriSet(0x29, 5);
     filesel_SprPosSet(0x29, x, y + 32);
-    filesel_SprBankSet(0x29, D_801142DC_filesel[arg0].summary[0].board, 0);
+    filesel_SprBankSet(0x29, filesel_Files[arg0].summary[0].board, 0);
     filesel_SprDispOffExec(0x29);
     if (_CheckFlag(0x16) == 0) {
         filesel_SprLoadCreate(0x22, 0x1F0009);
@@ -3570,25 +3468,25 @@ void func_8010D660_filesel(s32 arg0) {
     filesel_SprLoadCreate(0x23, 0x1F0007);
     filesel_SprPriSet(0x23, 5);
     filesel_SprPosSet(0x23, x + 8, y + 5);
-    v = D_801142DC_filesel[arg0].summary[1].turn % 10;
+    v = filesel_Files[arg0].summary[1].turn % 10;
     filesel_SprBankSet(0x23, v, 0);
     filesel_SprDispOffExec(0x23);
     filesel_SprCreate(0x24, 0x23);
     filesel_SprPriSet(0x24, 5);
     filesel_SprPosSet(0x24, x, y + 5);
-    v = D_801142DC_filesel[arg0].summary[1].turn / 10;
+    v = filesel_Files[arg0].summary[1].turn / 10;
     filesel_SprBankSet(0x24, v, 0);
     filesel_SprDispOffExec(0x24);
     filesel_SprCreate(0x25, 0x23);
     filesel_SprPriSet(0x25, 5);
     filesel_SprPosSet(0x25, x + 32, y + 5);
-    v = D_801142DC_filesel[arg0].summary[1].total % 10;
+    v = filesel_Files[arg0].summary[1].total % 10;
     filesel_SprBankSet(0x25, v, 0);
     filesel_SprDispOffExec(0x25);
     filesel_SprCreate(0x26, 0x23);
     filesel_SprPriSet(0x26, 5);
     filesel_SprPosSet(0x26, x + 24, y + 5);
-    v = D_801142DC_filesel[arg0].summary[1].total / 10;
+    v = filesel_Files[arg0].summary[1].total / 10;
     filesel_SprBankSet(0x26, v, 0);
     filesel_SprDispOffExec(0x26);
     filesel_SprLoadCreate(0x27, 0x1F0028);
@@ -3609,28 +3507,28 @@ void func_8010D660_filesel(s32 arg0) {
     filesel_SprLoadCreate(0x2B, 0x1F0007);
     filesel_SprPriSet(0x2B, 5);
     filesel_SprPosSet(0x2B, x + 8, y + 48);
-    v = D_801142DC_filesel[arg0].summary[0].turn % 10;
+    v = filesel_Files[arg0].summary[0].turn % 10;
     filesel_SprBankSet(0x2B, v, 0);
     filesel_SprDispOffExec(0x2B);
     filesel_SprCreate(0x2C, 0x2B);
     filesel_SprPriSet(0x2C, 5);
     filesel_SprPosSet(0x2C, x, y + 48);
-    v = D_801142DC_filesel[arg0].summary[0].turn / 10;
+    v = filesel_Files[arg0].summary[0].turn / 10;
     filesel_SprBankSet(0x2C, v, 0);
     filesel_SprDispOffExec(0x2C);
     filesel_SprCreate(0x2D, 0x2B);
     filesel_SprPriSet(0x2D, 5);
     filesel_SprPosSet(0x2D, x + 32, y + 48);
-    v = D_801142DC_filesel[arg0].summary[0].total % 10;
+    v = filesel_Files[arg0].summary[0].total % 10;
     filesel_SprBankSet(0x2D, v, 0);
     filesel_SprDispOffExec(0x2D);
     filesel_SprCreate(0x2E, 0x2B);
     filesel_SprPriSet(0x2E, 5);
     filesel_SprPosSet(0x2E, x + 24, y + 48);
-    v = D_801142DC_filesel[arg0].summary[0].total / 10;
+    v = filesel_Files[arg0].summary[0].total / 10;
     filesel_SprBankSet(0x2E, v, 0);
     filesel_SprDispOffExec(0x2E);
-    if (D_801142DC_filesel[arg0].summary[0].total != 20) {
+    if (filesel_Files[arg0].summary[0].total != 20) {
         filesel_SprLoadCreate(0x2F, 0x1F0027);
         filesel_SprPosSet(0x2F, x, y + 44);
     } else {
@@ -3642,7 +3540,8 @@ void func_8010D660_filesel(s32 arg0) {
     filesel_SprDispOffExec(0x2F);
 }
 
-void func_8010DD54_filesel(void) {
+// Delete the story progress panel sprites
+void filesel_StoryRecordSprKill(void) {
     filesel_SprFree(0x14);
     filesel_SprFree(0x15);
     filesel_SprFree(0x16);
@@ -3656,19 +3555,20 @@ void func_8010DD54_filesel(void) {
     filesel_SprFree(0x1A);
 }
 
-void func_8010DDC0_filesel(s32 file) {
+// Show the story progress panel
+void filesel_StoryRecordDispOn(s32 file) {
     filesel_SprDispOn(0x14);
     if (_CheckFlag(0x18) == 0) {
-        func_80105FA0_filesel(0x15);
-        func_80105FA0_filesel(0x16);
-        func_80105FA0_filesel(0x17);
-        func_80105FA0_filesel(0x18);
+        filesel_SprDispOffExecB(0x15);
+        filesel_SprDispOffExecB(0x16);
+        filesel_SprDispOffExecB(0x17);
+        filesel_SprDispOffExecB(0x18);
         filesel_SprDispOn(0x19);
-        func_80105FA0_filesel(0x1A);
-        func_80105FA0_filesel(0x1B);
-        func_80105FA0_filesel(0x1C);
-        func_80105FA0_filesel(0x1D);
-        func_80105FA0_filesel(0x1E);
+        filesel_SprDispOffExecB(0x1A);
+        filesel_SprDispOffExecB(0x1B);
+        filesel_SprDispOffExecB(0x1C);
+        filesel_SprDispOffExecB(0x1D);
+        filesel_SprDispOffExecB(0x1E);
     } else {
         filesel_SprDispOn(0x15);
         filesel_SprDispOn(0x16);
@@ -3680,28 +3580,30 @@ void func_8010DDC0_filesel(s32 file) {
             filesel_SprDispOn(0x1C);
             filesel_SprDispOn(0x1D);
             filesel_SprDispOn(0x1A);
-            if (D_801142DC_filesel[file].story.turn / 10 != 0) {
+            if (filesel_Files[file].story.turn / 10 != 0) {
                 filesel_SprDispOn(0x1B);
             }
         }
     }
 }
 
-void func_8010DEEC_filesel(void) {
-    func_80105FA0_filesel(0x14);
-    func_80105FA0_filesel(0x15);
-    func_80105FA0_filesel(0x16);
-    func_80105FA0_filesel(0x17);
-    func_80105FA0_filesel(0x18);
-    func_80105FA0_filesel(0x19);
-    func_80105FA0_filesel(0x1A);
-    func_80105FA0_filesel(0x1B);
-    func_80105FA0_filesel(0x1C);
-    func_80105FA0_filesel(0x1D);
-    func_80105FA0_filesel(0x1E);
+// Hide the story progress panel
+void filesel_StoryRecordDispOff(void) {
+    filesel_SprDispOffExecB(0x14);
+    filesel_SprDispOffExecB(0x15);
+    filesel_SprDispOffExecB(0x16);
+    filesel_SprDispOffExecB(0x17);
+    filesel_SprDispOffExecB(0x18);
+    filesel_SprDispOffExecB(0x19);
+    filesel_SprDispOffExecB(0x1A);
+    filesel_SprDispOffExecB(0x1B);
+    filesel_SprDispOffExecB(0x1C);
+    filesel_SprDispOffExecB(0x1D);
+    filesel_SprDispOffExecB(0x1E);
 }
 
-void func_8010DF58_filesel(void) {
+// Delete the party progress panel sprites
+void filesel_PartyRecordSprKill(void) {
     filesel_SprFree(31);
     filesel_SprFree(40);
     filesel_SprFree(32);
@@ -3721,18 +3623,19 @@ void func_8010DF58_filesel(void) {
     filesel_SprFree(43);
 }
 
-void func_8010DFF4_filesel(s32 file) {
+// Show the party progress panel
+void filesel_PartyRecordDispOn(s32 file) {
     filesel_SprDispOn(0x1F);
     filesel_SprDispOn(0x28);
     filesel_SprDispOn(0x20);
     if (_CheckFlag(0x16) == 0) {
-        func_80105FA0_filesel(0x21);
+        filesel_SprDispOffExecB(0x21);
         filesel_SprDispOn(0x22);
-        func_80105FA0_filesel(0x27);
-        func_80105FA0_filesel(0x26);
-        func_80105FA0_filesel(0x25);
-        func_80105FA0_filesel(0x24);
-        func_80105FA0_filesel(0x23);
+        filesel_SprDispOffExecB(0x27);
+        filesel_SprDispOffExecB(0x26);
+        filesel_SprDispOffExecB(0x25);
+        filesel_SprDispOffExecB(0x24);
+        filesel_SprDispOffExecB(0x23);
     } else {
         filesel_SprDispOn(0x21);
         filesel_SprDispOn(0x22);
@@ -3740,48 +3643,49 @@ void func_8010DFF4_filesel(s32 file) {
         filesel_SprDispOn(0x25);
         filesel_SprDispOn(0x26);
         filesel_SprDispOn(0x23);
-        if (D_801142DC_filesel[file].summary[1].turn / 10 != 0) {
+        if (filesel_Files[file].summary[1].turn / 10 != 0) {
             filesel_SprDispOn(0x24);
         }
     }
     if (_CheckFlag(0x17) == 0) {
-        func_80105FA0_filesel(0x29);
+        filesel_SprDispOffExecB(0x29);
         filesel_SprDispOn(0x2A);
-        func_80105FA0_filesel(0x2C);
-        func_80105FA0_filesel(0x2B);
+        filesel_SprDispOffExecB(0x2C);
+        filesel_SprDispOffExecB(0x2B);
     } else {
         filesel_SprDispOn(0x29);
         filesel_SprDispOn(0x2F);
-        if (D_801142DC_filesel[file].summary[0].total == 20) {
+        if (filesel_Files[file].summary[0].total == 20) {
             filesel_SprDispOn(0x2D);
             filesel_SprDispOn(0x2E);
             filesel_SprDispOn(0x2B);
             filesel_SprDispOn(0x2A);
-            if (D_801142DC_filesel[file].summary[0].turn / 10 != 0) {
+            if (filesel_Files[file].summary[0].turn / 10 != 0) {
                 filesel_SprDispOn(0x2C);
             }
         }
     }
 }
 
-void func_8010E1B4_filesel(void) {
-    func_80105FA0_filesel(31);
-    func_80105FA0_filesel(40);
-    func_80105FA0_filesel(32);
-    func_80105FA0_filesel(33);
-    func_80105FA0_filesel(34);
-    func_80105FA0_filesel(39);
-    func_80105FA0_filesel(38);
-    func_80105FA0_filesel(37);
-    func_80105FA0_filesel(36);
-    func_80105FA0_filesel(35);
-    func_80105FA0_filesel(41);
-    func_80105FA0_filesel(42);
-    func_80105FA0_filesel(47);
-    func_80105FA0_filesel(46);
-    func_80105FA0_filesel(45);
-    func_80105FA0_filesel(44);
-    func_80105FA0_filesel(43);
+// Hide the party progress panel
+void filesel_PartyRecordDispOff(void) {
+    filesel_SprDispOffExecB(31);
+    filesel_SprDispOffExecB(40);
+    filesel_SprDispOffExecB(32);
+    filesel_SprDispOffExecB(33);
+    filesel_SprDispOffExecB(34);
+    filesel_SprDispOffExecB(39);
+    filesel_SprDispOffExecB(38);
+    filesel_SprDispOffExecB(37);
+    filesel_SprDispOffExecB(36);
+    filesel_SprDispOffExecB(35);
+    filesel_SprDispOffExecB(41);
+    filesel_SprDispOffExecB(42);
+    filesel_SprDispOffExecB(47);
+    filesel_SprDispOffExecB(46);
+    filesel_SprDispOffExecB(45);
+    filesel_SprDispOffExecB(44);
+    filesel_SprDispOffExecB(43);
 }
 
 #define FS_ROT_X(x, y, z, a, vx, vy, vz) \
@@ -3791,7 +3695,8 @@ void func_8010E1B4_filesel(void) {
 #define FS_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-void func_8010E250_filesel(Vec *center, Vec *rot, f32 zoom, Vec *pos, Vec *at, Vec *up) {
+// Get a camera position from angles and a distance
+void filesel_OrbitPosGet(Vec *center, Vec *rot, f32 zoom, Vec *pos, Vec *at, Vec *up) {
     f32 rx;
     f32 ry;
     f32 rz;
@@ -3828,16 +3733,9 @@ void func_8010E250_filesel(Vec *center, Vec *rot, f32 zoom, Vec *pos, Vec *at, V
     up->z = FS_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
 }
 
-extern s32 D_80114500_filesel;
-extern Vec D_801144D4_filesel;
-extern Vec D_801144E0_filesel;
-extern Vec D_801144EC_filesel;
-extern f32 D_801144F8_filesel;
-extern f32 D_801144FC_filesel;
-extern f32 D_801128A0_filesel;
-
-void func_8010E740_filesel(s32 mode) {
-    D_80114500_filesel = mode;
+// Set the camera mode and its starting values
+void filesel_CameraModeSet(s32 mode) {
+    filesel_CameraMode = mode;
     CRot.x = 0.0f;
     CRot.y = 0.0f;
     CRot.z = 0.0f;
@@ -3845,14 +3743,14 @@ void func_8010E740_filesel(s32 mode) {
     Center.y = 200.0f;
     Center.z = 0.0f;
     CZoom = 3000.0f;
-    D_801144F8_filesel = 80.0f;
-    D_801144FC_filesel = 8000.0f;
-    D_801128A0_filesel = 20.0f;
-    HuVecCopyXYZ(&D_801144D4_filesel, 10.0f, CRot.x, CRot.x);
-    HuVecCopyXYZ(&D_801144E0_filesel, 0.0f, 0.0f, 0.0f);
-    HuVecCopyXYZ(&D_801144EC_filesel, 0.0f, 1.0f, 0.0f);
-    Hu3DCamSetPerspective(0, D_801128A0_filesel, D_801144F8_filesel, D_801144FC_filesel);
-    Hu3DCamSetPositionOrientation(0, &D_801144D4_filesel, &D_801144E0_filesel, &D_801144EC_filesel);
+    filesel_CameraNear = 80.0f;
+    filesel_CameraFar = 8000.0f;
+    filesel_CameraFov = 20.0f;
+    HuVecCopyXYZ(&filesel_ViewPos, 10.0f, CRot.x, CRot.x);
+    HuVecCopyXYZ(&filesel_ViewTarget, 0.0f, 0.0f, 0.0f);
+    HuVecCopyXYZ(&filesel_ViewUp, 0.0f, 1.0f, 0.0f);
+    Hu3DCamSetPerspective(0, filesel_CameraFov, filesel_CameraNear, filesel_CameraFar);
+    Hu3DCamSetPositionOrientation(0, &filesel_ViewPos, &filesel_ViewTarget, &filesel_ViewUp);
     Hu3DCamUpdateMtx(0);
 }
 
@@ -3863,15 +3761,8 @@ void func_8010E740_filesel(s32 mode) {
 #define FC_ROT_Z(x, y, z, a, vx, vy, vz) \
     ((vx) * ((x) * (z) * (1.0f - cosdf(a)) - (y) * sindf(a)) + (vy) * ((y) * (z) * (1.0f - cosdf(a)) + (x) * sindf(a)) + (vz) * ((z) * (z) + (1.0f - (z) * (z)) * cosdf(a)))
 
-extern s32 D_80114500_filesel;
-extern Vec D_80112EA0_filesel;
-extern Vec D_80112EAC_filesel;
-extern Vec D_80112EB8_filesel;
-extern Vec D_801144D4_filesel;
-extern Vec D_801144E0_filesel;
-extern Vec D_801144EC_filesel;
-
-void func_8010E864_filesel(void) {
+// Move the camera according to the camera mode
+void filesel_CameraProc(void) {
     f32 rx;
     f32 ry;
     f32 rz;
@@ -3884,8 +3775,8 @@ void func_8010E864_filesel(void) {
     f32 len;
 
     while (TRUE) {
-        if (D_80114500_filesel == -1 || D_80114500_filesel == 0) {
-            if (D_80114500_filesel == 0) {
+        if (filesel_CameraMode == -1 || filesel_CameraMode == 0) {
+            if (filesel_CameraMode == 0) {
                 if ((u16)D_800CDA7C_main[0] & 0x2000) {
                     CZoom += D_800D20A1_main[0];
                     if (CZoom < 100.0f) {
@@ -3911,61 +3802,64 @@ void func_8010E864_filesel(void) {
             rx = CRot.x;
             ry = CRot.y;
             rz = CRot.z;
-            D_80112EA0_filesel.x = sindf(ry) * cosdf(rx) * CZoom + Center.x;
-            D_80112EA0_filesel.y = -sindf(rx) * CZoom + Center.y;
-            D_80112EA0_filesel.z = cosdf(ry) * cosdf(rx) * CZoom + Center.z;
-            D_80112EAC_filesel.x = Center.x;
-            D_80112EAC_filesel.y = Center.y;
-            D_80112EAC_filesel.z = Center.z;
+            filesel_CameraPos.x = sindf(ry) * cosdf(rx) * CZoom + Center.x;
+            filesel_CameraPos.y = -sindf(rx) * CZoom + Center.y;
+            filesel_CameraPos.z = cosdf(ry) * cosdf(rx) * CZoom + Center.z;
+            filesel_CameraTarget.x = Center.x;
+            filesel_CameraTarget.y = Center.y;
+            filesel_CameraTarget.z = Center.z;
             ux = sindf(ry) * sindf(rx);
             uy = cosdf(rx);
             uz = cosdf(ry) * sindf(rx);
-            dx = D_80112EAC_filesel.x - D_80112EA0_filesel.x;
-            dy = D_80112EAC_filesel.y - D_80112EA0_filesel.y;
-            dz = D_80112EAC_filesel.z - D_80112EA0_filesel.z;
+            dx = filesel_CameraTarget.x - filesel_CameraPos.x;
+            dy = filesel_CameraTarget.y - filesel_CameraPos.y;
+            dz = filesel_CameraTarget.z - filesel_CameraPos.z;
             len = dx * dx + dy * dy;
             len = HuSqrtf(len + dz * dz);
             dx /= len;
             dy /= len;
             dz /= len;
-            D_80112EB8_filesel.x = FC_ROT_X(dx, dy, dz, rz, ux, uy, uz);
-            D_80112EB8_filesel.y = FC_ROT_Y(dx, dy, dz, rz, ux, uy, uz);
-            D_80112EB8_filesel.z = FC_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
+            filesel_CameraUp.x = FC_ROT_X(dx, dy, dz, rz, ux, uy, uz);
+            filesel_CameraUp.y = FC_ROT_Y(dx, dy, dz, rz, ux, uy, uz);
+            filesel_CameraUp.z = FC_ROT_Z(dx, dy, dz, rz, ux, uy, uz);
         } else {
-            if (D_80114500_filesel != 1) {
-                D_801144D4_filesel.y += D_800D20A1_main[0];
-                if (D_801144D4_filesel.z < -2000.0f) {
-                    D_801144D4_filesel.z = -2000.0f;
-                } else if (D_801144D4_filesel.z > 2000.0f) {
-                    D_801144D4_filesel.z = 2000.0f;
+            if (filesel_CameraMode != 1) {
+                filesel_ViewPos.y += D_800D20A1_main[0];
+                if (filesel_ViewPos.z < -2000.0f) {
+                    filesel_ViewPos.z = -2000.0f;
+                } else if (filesel_ViewPos.z > 2000.0f) {
+                    filesel_ViewPos.z = 2000.0f;
                 }
-                D_801144D4_filesel.x += D_800CBB6E_main[0];
-                if (D_801144D4_filesel.x < -2000.0f) {
-                    D_801144D4_filesel.x = -2000.0f;
-                } else if (D_801144D4_filesel.x > 2000.0f) {
-                    D_801144D4_filesel.x = 2000.0f;
+                filesel_ViewPos.x += D_800CBB6E_main[0];
+                if (filesel_ViewPos.x < -2000.0f) {
+                    filesel_ViewPos.x = -2000.0f;
+                } else if (filesel_ViewPos.x > 2000.0f) {
+                    filesel_ViewPos.x = 2000.0f;
                 }
             }
-            HuVecCopy3F(&D_80112EA0_filesel, &D_801144D4_filesel);
-            HuVecCopy3F(&D_80112EAC_filesel, &D_801144E0_filesel);
-            HuVecCopy3F(&D_80112EB8_filesel, &D_801144EC_filesel);
+            HuVecCopy3F(&filesel_CameraPos, &filesel_ViewPos);
+            HuVecCopy3F(&filesel_CameraTarget, &filesel_ViewTarget);
+            HuVecCopy3F(&filesel_CameraUp, &filesel_ViewUp);
         }
-        Hu3DCamSetPositionOrientation(0, &D_80112EA0_filesel, &D_80112EAC_filesel, &D_80112EB8_filesel);
+        Hu3DCamSetPositionOrientation(0, &filesel_CameraPos, &filesel_CameraTarget, &filesel_CameraUp);
         Hu3DCamUpdateMtx(0);
         HuPrcVSleep();
     }
 }
 
-void func_8010F10C_filesel(void) {
-    omDelPrcObj(D_80114504_filesel);
+// Stop the camera process
+void filesel_CameraStop(void) {
+    omDelPrcObj(filesel_CameraProcess);
 }
 
-void func_8010F12C_filesel(void) {
-    func_8010E740_filesel(-1);
-    D_80114504_filesel = omAddPrcObj(func_8010E864_filesel, 1, 0x2000, 0);
+// Start the camera process
+void filesel_CameraStart(void) {
+    filesel_CameraModeSet(-1);
+    filesel_CameraProcess = omAddPrcObj(filesel_CameraProc, 1, 0x2000, 0);
 }
 
-void func_8010F168_filesel(void) {
+// Create the windows and models of the file screen
+void filesel_SceneCreate(void) {
     Vec pos;
     Vec2f screen;
     s16 win;
@@ -3973,14 +3867,14 @@ void func_8010F168_filesel(void) {
     f32 y;
     f32 fx;
 
-    func_80106B40_filesel(0, 0x2A11, 0x18, 0x14, 0xC8, 0x18, 2);
-    win = func_80107810_filesel(0);
+    filesel_WinCreate(0, 0x2A11, 0x18, 0x14, 0xC8, 0x18, 2);
+    win = filesel_WinIdGet(0);
     HuWinBGColSet(win, 0x80, 0x80, 0x80);
     HuWinMesColSet(win, 7);
-    func_801078BC_filesel(0, 0x78);
+    filesel_WinAttrSet(0, 0x78);
     filesel_WinDispOff(0);
-    func_8010F678_filesel(0);
-    func_80106B40_filesel(4, 0x2A00, 0xA0, 0xAF, 0, 0, 5);
+    filesel_TitleSprCreate(0);
+    filesel_WinCreate(4, 0x2A00, 0xA0, 0xAF, 0, 0, 5);
     filesel_WinDispOff(4);
     filesel_SprLoadCreate(0x12, 0x88);
     filesel_SprPriSet(0x12, 5);
@@ -3990,81 +3884,84 @@ void func_8010F168_filesel(void) {
     Hu3DCam3DToScreen(0, &pos, &screen);
     fx = screen.x - w / 2;
     y = 168.0f;
-    func_80106B40_filesel(1, (u32)D_801142DC_filesel[0].unk_01, fx, y, w, 0x14, 2);
-    win = func_80107810_filesel(1);
+    filesel_WinCreate(1, (u32)filesel_Files[0].unk_01, fx, y, w, 0x14, 2);
+    win = filesel_WinIdGet(1);
     HuWinAttrChange(win, 0x80000, 0x80000);
     HuWinBGColSet(win, 0xC0, 0xC0, 0xC0);
     HuWinMesColSet(win, 7);
-    if ((D_801142DC_filesel[0].unk_01[0] | D_801142DC_filesel[0].unk_01[1]) == 0) {
-        filesel_WinMesSet(1, (u32)D_80112AF0_filesel);
-        func_8010F760_filesel(0, 0);
+    if ((filesel_Files[0].unk_01[0] | filesel_Files[0].unk_01[1]) == 0) {
+        filesel_WinMesSet(1, (u32)filesel_EmptyName);
+        filesel_FileMarkPosSet(0, 0);
     } else {
-        func_8010F760_filesel(0, 1);
+        filesel_FileMarkPosSet(0, 1);
     }
-    func_8010F874_filesel(0);
+    filesel_FileLabelDispOff(0);
     HuVecCopyXYZ(&pos, 0.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
     fx = screen.x - w / 2;
-    func_80106B40_filesel(2, (u32)D_801142DC_filesel[1].unk_01, fx, y, w, 0x14, 2);
-    win = func_80107810_filesel(2);
+    filesel_WinCreate(2, (u32)filesel_Files[1].unk_01, fx, y, w, 0x14, 2);
+    win = filesel_WinIdGet(2);
     HuWinAttrChange(win, 0x80000, 0x80000);
     HuWinBGColSet(win, 0xC0, 0xC0, 0xC0);
     HuWinMesColSet(win, 7);
-    if ((D_801142DC_filesel[1].unk_01[0] | D_801142DC_filesel[1].unk_01[1]) == 0) {
-        filesel_WinMesSet(2, (u32)D_80112AF0_filesel);
-        func_8010F760_filesel(1, 0);
+    if ((filesel_Files[1].unk_01[0] | filesel_Files[1].unk_01[1]) == 0) {
+        filesel_WinMesSet(2, (u32)filesel_EmptyName);
+        filesel_FileMarkPosSet(1, 0);
     } else {
-        func_8010F760_filesel(1, 1);
+        filesel_FileMarkPosSet(1, 1);
     }
-    func_8010F874_filesel(1);
+    filesel_FileLabelDispOff(1);
     HuVecCopyXYZ(&pos, 400.0f, 0.0f, 0.0f);
     Hu3DCam3DToScreen(0, &pos, &screen);
     fx = screen.x - w / 2;
-    func_80106B40_filesel(3, (u32)D_801142DC_filesel[2].unk_01, fx, y, w, 0x14, 2);
-    win = func_80107810_filesel(3);
+    filesel_WinCreate(3, (u32)filesel_Files[2].unk_01, fx, y, w, 0x14, 2);
+    win = filesel_WinIdGet(3);
     HuWinAttrChange(win, 0x80000, 0x80000);
     HuWinBGColSet(win, 0x80, 0x80, 0x80);
     HuWinMesColSet(win, 7);
-    if ((D_801142DC_filesel[2].unk_01[0] | D_801142DC_filesel[2].unk_01[1]) == 0) {
-        filesel_WinMesSet(3, (u32)D_80112AF0_filesel);
-        func_8010F760_filesel(2, 0);
+    if ((filesel_Files[2].unk_01[0] | filesel_Files[2].unk_01[1]) == 0) {
+        filesel_WinMesSet(3, (u32)filesel_EmptyName);
+        filesel_FileMarkPosSet(2, 0);
     } else {
-        func_8010F760_filesel(2, 1);
+        filesel_FileMarkPosSet(2, 1);
     }
-    func_8010F874_filesel(2);
-    func_8010A680_filesel(0, -400.0f, 0.0f, 0.0f);
-    func_8010A680_filesel(1, -400.0f, 0.0f, 0.0f);
-    func_8010A680_filesel(2, -400.0f, 0.0f, 0.0f);
+    filesel_FileLabelDispOff(2);
+    filesel_FileModelCreate(0, -400.0f, 0.0f, 0.0f);
+    filesel_FileModelCreate(1, -400.0f, 0.0f, 0.0f);
+    filesel_FileModelCreate(2, -400.0f, 0.0f, 0.0f);
 }
 
-void func_8010F5C8_filesel(void) {
+// Delete the models and windows of the file screen
+void filesel_SceneKill(void) {
     filesel_ModelKill(0);
     filesel_ModelKill(1);
     filesel_ModelKill(2);
     filesel_ModelKill(3);
     filesel_ModelKill(4);
     filesel_ModelKill(5);
-    func_80107490_filesel(1);
-    func_80107490_filesel(2);
-    func_80107490_filesel(3);
+    filesel_WinKill(1);
+    filesel_WinKill(2);
+    filesel_WinKill(3);
     filesel_SprFree(13);
     filesel_SprFree(14);
     filesel_SprFree(15);
     filesel_SprFree(18);
-    func_80107490_filesel(0);
-    func_8010F65C_filesel();
-    func_80107490_filesel(4);
+    filesel_WinKill(0);
+    filesel_TitleSprKill();
+    filesel_WinKill(4);
 }
 
-void func_8010F65C_filesel(void) {
+// Delete the title sprite
+void filesel_TitleSprKill(void) {
     filesel_SprFree(0xC);
 }
 
-const FileSelPts D_80112DF8_filesel = { 80.0f, 48.0f, 240.0f, 48.0f };
+const FileSelPts filesel_ConfirmPos = { 80.0f, 48.0f, 240.0f, 48.0f };
 
-const FileselBytes6 D_80112E08_filesel = { { 0, 1, 2, 3, 4, 5 } };
+const FileselBytes6 filesel_NumberOrder = { { 0, 1, 2, 3, 4, 5 } };
 
-void func_8010F678_filesel(s32 kind) {
+// Show the title picture for an action
+void filesel_TitleSprCreate(s32 kind) {
     s32 file;
     s32 x;
     s32 y;
@@ -4107,18 +4004,17 @@ void func_8010F678_filesel(s32 kind) {
     filesel_SprPosSet(0xC, x, y);
 }
 
-extern Vec D_801128A4_filesel[];
-
-void func_8010F760_filesel(u32 idx, s32 on) {
+// Put a mark on a file model
+void filesel_FileMarkPosSet(u32 idx, s32 on) {
     Vec pos;
     Vec2f screen;
     s32 file;
     s32 x;
 
     file = on ? 0x1F0020 : 0x1F0021;
-    pos.x = D_801128A4_filesel[idx].x;
-    pos.y = D_801128A4_filesel[idx].y;
-    pos.z = D_801128A4_filesel[idx].z;
+    pos.x = filesel_FileMarkPos[idx].x;
+    pos.y = filesel_FileMarkPos[idx].y;
+    pos.z = filesel_FileMarkPos[idx].z;
     Hu3DCam3DToScreen(0, &pos, &screen);
     x = screen.x;
     filesel_SprLoadCreate(idx + 0xD, file);
@@ -4127,19 +4023,20 @@ void func_8010F760_filesel(u32 idx, s32 on) {
     filesel_SprPosSet(idx + 0xD, x, 0xB1);
 }
 
-void func_8010F844_filesel(s32 arg0) {
+// Show the label of a file
+void filesel_FileLabelDispOn(s32 arg0) {
     filesel_SprDispOn(arg0 + 0xD);
     filesel_WinDispOn(arg0 + 1);
 }
 
-void func_8010F874_filesel(s32 arg0) {
-    func_80105FA0_filesel(arg0 + 0xD);
+// Hide the label of a file
+void filesel_FileLabelDispOff(s32 arg0) {
+    filesel_SprDispOffExecB(arg0 + 0xD);
     filesel_WinDispOff(arg0 + 1);
 }
 
-extern Vec D_801128C8_filesel[][2];
-
-void func_8010F8A4_filesel(omObjData *obj) {
+// Bring a model into view along a path
+void filesel_ModelEnterUpdate(omObjData *obj) {
     Vec pos;
     Vec rot;
     Vec *from;
@@ -4159,8 +4056,8 @@ void func_8010F8A4_filesel(omObjData *obj) {
     max = obj->work[1];
     cur = obj->work[2];
     idx = tmp;
-    from = &D_801128C8_filesel[idx][0];
-    to = &D_801128C8_filesel[idx][1];
+    from = &filesel_EnterPath[idx][0];
+    to = &filesel_EnterPath[idx][1];
     t = cur / max;
     if (t > 1.0f) {
         t = 1.0f;
@@ -4193,8 +4090,9 @@ void func_8010F8A4_filesel(omObjData *obj) {
     obj->work[2] = cur;
 }
 
-omObjData *func_8010FBE0_filesel(s32 index, s32 arg1) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010F8A4_filesel);
+// Start bringing a model into view
+omObjData *filesel_ModelEnterStart(s32 index, s32 arg1) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelEnterUpdate);
 
     obj->work[0] = index;
     obj->work[1] = arg1;
@@ -4204,8 +4102,8 @@ omObjData *func_8010FBE0_filesel(s32 index, s32 arg1) {
     return obj;
 }
 
-extern Vec D_80112910_filesel[][2];
-void func_8010FC58_filesel(omObjData *obj) {
+// Take a model out of view along a path
+void filesel_ModelLeaveUpdate(omObjData *obj) {
     Vec pos;
     Vec rot;
     Vec *from;
@@ -4222,8 +4120,8 @@ void func_8010FC58_filesel(omObjData *obj) {
 
     tmp = obj->work[0];
     idx = tmp;
-    from = &D_80112910_filesel[idx][0];
-    to = &D_80112910_filesel[idx][1];
+    from = &filesel_LeavePath[idx][0];
+    to = &filesel_LeavePath[idx][1];
     max = obj->work[1];
     cur = obj->work[2];
     t = cur / max;
@@ -4256,17 +4154,17 @@ void func_8010FC58_filesel(omObjData *obj) {
     obj->work[2] = cur;
 }
 
-void func_8010FF48_filesel(s32 arg0, s32 arg1) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010FC58_filesel);
+// Start taking a model out of view
+void filesel_ModelLeaveStart(s32 arg0, s32 arg1) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelLeaveUpdate);
 
     obj->work[0] = arg0;
     obj->work[1] = arg1;
     obj->work[2] = 0;
 }
 
-extern Vec D_80112958_filesel[];
-
-void func_8010FFA0_filesel(omObjData *obj) {
+// Fly a model toward the corner of the screen
+void filesel_ModelFlyUpdate(omObjData *obj) {
     Vec from;
     Vec to;
     Vec pos;
@@ -4285,9 +4183,9 @@ void func_8010FFA0_filesel(omObjData *obj) {
 
     lo = 0.48f;
     idx = obj->work[0];
-    max = D_80114508_filesel[idx].unk_08;
-    cur = D_80114508_filesel[idx].unk_04;
-    HuVecCopy3F(&from, &D_80112958_filesel[idx]);
+    max = filesel_ModelMove[idx].unk_08;
+    cur = filesel_ModelMove[idx].unk_04;
+    HuVecCopy3F(&from, &filesel_FlyFrom[idx]);
     HuVecCopyXYZ(&to, -400.0f, 340.0f, 0.0f);
     t = cur / max;
     if (t > 1.0f) {
@@ -4321,25 +4219,26 @@ void func_8010FFA0_filesel(omObjData *obj) {
         return;
     }
     cur += 1.0f;
-    D_80114508_filesel[idx].unk_04 = cur;
+    filesel_ModelMove[idx].unk_04 = cur;
 }
 
-void func_801102F0_filesel(s32 index) {
-    omDelObj(D_80114508_filesel[index].obj);
+// Stop the flying model
+void filesel_ModelFlyStop(s32 index) {
+    omDelObj(filesel_ModelMove[index].obj);
 }
 
-void func_80110320_filesel(s32 index, s32 arg1) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_8010FFA0_filesel);
+// Start flying a model toward the corner
+void filesel_ModelFlyStart(s32 index, s32 arg1) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelFlyUpdate);
 
     obj->work[0] = index;
-    D_80114508_filesel[index].obj = obj;
-    D_80114508_filesel[index].unk_08 = arg1;
-    D_80114508_filesel[index].unk_04 = 0;
+    filesel_ModelMove[index].obj = obj;
+    filesel_ModelMove[index].unk_08 = arg1;
+    filesel_ModelMove[index].unk_04 = 0;
 }
 
-extern Vec D_8011297C_filesel[];
-
-void func_801103A0_filesel(omObjData *obj) {
+// Fly a model toward the corner from a second set of places
+void filesel_ModelFlyBackUpdate(omObjData *obj) {
     Vec from;
     Vec to;
     Vec pos;
@@ -4358,9 +4257,9 @@ void func_801103A0_filesel(omObjData *obj) {
 
     lo = 0.48f;
     idx = obj->work[0];
-    max = D_80114508_filesel[idx].unk_08;
-    cur = D_80114508_filesel[idx].unk_04;
-    HuVecCopy3F(&from, &D_8011297C_filesel[idx]);
+    max = filesel_ModelMove[idx].unk_08;
+    cur = filesel_ModelMove[idx].unk_04;
+    HuVecCopy3F(&from, &filesel_FlyBackFrom[idx]);
     HuVecCopyXYZ(&to, -400.0f, 340.0f, 0.0f);
     t = 1.0f - cur / max;
     if (t < 0.0f) {
@@ -4394,23 +4293,26 @@ void func_801103A0_filesel(omObjData *obj) {
         return;
     }
     cur += 1.0f;
-    D_80114508_filesel[idx].unk_04 = cur;
+    filesel_ModelMove[idx].unk_04 = cur;
 }
 
-void func_801106FC_filesel(s32 index) {
-    omDelObj(D_80114508_filesel[index].obj);
+// Stop that flight
+void filesel_ModelFlyBackStop(s32 index) {
+    omDelObj(filesel_ModelMove[index].obj);
 }
 
-void func_8011072C_filesel(s32 index, s32 arg1) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_801103A0_filesel);
+// Start that flight
+void filesel_ModelFlyBackStart(s32 index, s32 arg1) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelFlyBackUpdate);
 
     obj->work[0] = index;
-    D_80114508_filesel[index].obj = obj;
-    D_80114508_filesel[index].unk_04 = 0;
-    D_80114508_filesel[index].unk_08 = arg1;
+    filesel_ModelMove[index].obj = obj;
+    filesel_ModelMove[index].unk_04 = 0;
+    filesel_ModelMove[index].unk_08 = arg1;
 }
 
-void func_801107AC_filesel(omObjData *obj) {
+// Move a model between two points
+void filesel_ModelPathUpdate(omObjData *obj) {
     Vec from;
     Vec to;
     Vec pos;
@@ -4425,10 +4327,10 @@ void func_801107AC_filesel(omObjData *obj) {
     s32 idx2;
 
     idx = obj->work[0];
-    max = D_80114508_filesel[idx].unk_08;
-    cur = D_80114508_filesel[idx].unk_04;
-    HuVecCopy3F(&from, &D_80114508_filesel[idx].from);
-    HuVecCopy3F(&to, &D_80114508_filesel[idx].to);
+    max = filesel_ModelMove[idx].unk_08;
+    cur = filesel_ModelMove[idx].unk_04;
+    HuVecCopy3F(&from, &filesel_ModelMove[idx].from);
+    HuVecCopy3F(&to, &filesel_ModelMove[idx].to);
     t = cur / max;
     if (t > 1.0f) {
         t = 1.0f;
@@ -4463,50 +4365,49 @@ void func_801107AC_filesel(omObjData *obj) {
         return;
     }
     cur += 1.0f;
-    D_80114508_filesel[idx].unk_04 = cur;
+    filesel_ModelMove[idx].unk_04 = cur;
 }
 
-void func_80110B4C_filesel(s32 index) {
-    omDelObj(D_80114508_filesel[index].obj);
+// Stop moving a model between points
+void filesel_ModelPathStop(s32 index) {
+    omDelObj(filesel_ModelMove[index].obj);
 }
 
-omObjData *func_80110B7C_filesel(s32 index, f32 x, f32 y, f32 z, s32 dur) {
+// Start moving a model between two points
+omObjData *filesel_ModelPathStart(s32 index, f32 x, f32 y, f32 z, s32 dur) {
     f32 px;
     f32 py;
     f32 pz;
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_801107AC_filesel);
+    omObjData *obj = omAddObj(6, 0, 0, -1, filesel_ModelPathUpdate);
 
     obj->work[0] = index;
-    D_80114508_filesel[index].obj = obj;
-    D_80114508_filesel[index].unk_08 = dur;
-    D_80114508_filesel[index].unk_04 = 0;
+    filesel_ModelMove[index].obj = obj;
+    filesel_ModelMove[index].unk_08 = dur;
+    filesel_ModelMove[index].unk_04 = 0;
     filesel_ModelPosGet(index, &px, &py, &pz);
-    HuVecCopyXYZ(&D_80114508_filesel[index].from, px, py, pz);
-    HuVecCopyXYZ(&D_80114508_filesel[index].to, x, y, z);
+    HuVecCopyXYZ(&filesel_ModelMove[index].from, px, py, pz);
+    HuVecCopyXYZ(&filesel_ModelMove[index].to, x, y, z);
     return obj;
 }
 
-void func_80110C84_filesel(void) {
+// Clear the model animation slots
+void filesel_AnimClear(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        D_80114598_filesel[i].obj = NULL;
+        filesel_AnimObj[i].obj = NULL;
     }
 }
 
-void func_80110CC0_filesel(s32 index) {
-    omDelObj(D_80114598_filesel[index].obj);
-    D_80114598_filesel[index].obj = NULL;
+// Stop the animation of one model
+void filesel_AnimStop(s32 index) {
+    omDelObj(filesel_AnimObj[index].obj);
+    filesel_AnimObj[index].obj = NULL;
 }
 
-typedef struct FileselPath {
-    /* 0x00 */ Vec from;
-    /* 0x0C */ Vec to;
-    /* 0x18 */ char unk18[0x44];
-} FileselPath; // sizeof 0x5C
-extern FileselPath D_8011459C_filesel[];
 
-void func_80110D0C_filesel(omObjData *obj) {
+// Move a chosen model forward
+void filesel_AnimZoomUpdate(omObjData *obj) {
     Vec from;
     Vec to;
     Vec pos;
@@ -4516,69 +4417,75 @@ void func_80110D0C_filesel(omObjData *obj) {
 
     idx = obj->work[0];
     obj = (omObjData *)idx;
-    rate = (f32)D_801145E8_filesel[idx].unk00 / (f32)D_801145E8_filesel[idx].unk08;
+    rate = (f32)filesel_AnimState[idx].unk00 / (f32)filesel_AnimState[idx].unk08;
     t = (rate > 1.0f) ? 1.0f : rate;
-    HuVecCopy3F(&from, &D_8011459C_filesel[idx].from);
-    HuVecCopy3F(&to, &D_8011459C_filesel[idx].to);
+    HuVecCopy3F(&from, &filesel_AnimPath[idx].from);
+    HuVecCopy3F(&to, &filesel_AnimPath[idx].to);
     HuVecCopyXYZ(&pos, (to.x - from.x) * t + from.x, (to.y - from.y) * t + from.y, (to.z - from.z) * t + from.z);
     filesel_ModelPosSet((s32)obj, pos.x, pos.y, pos.z);
     if (t > 1.0f) {
-        func_80110CC0_filesel(idx);
+        filesel_AnimStop(idx);
     }
 }
 
-void func_80110E70_filesel(s32 index, omObjFunc func) {
+// Replace a model's animation with a new one
+void filesel_AnimStart(s32 index, omObjFunc func) {
     omObjData *obj;
 
-    if (D_80114598_filesel[index].obj != NULL) {
-        omDelObj(D_80114598_filesel[index].obj);
+    if (filesel_AnimObj[index].obj != NULL) {
+        omDelObj(filesel_AnimObj[index].obj);
     }
     obj = omAddObj(6, 0, 0, -1, func);
     obj->work[0] = index;
-    D_80114598_filesel[index].obj = obj;
+    filesel_AnimObj[index].obj = obj;
 }
 
-void func_80110F04_filesel(s32 index, f32 x, f32 y, f32 z) {
+// Start bringing a model forward
+void filesel_AnimZoomStart(s32 index, f32 x, f32 y, f32 z) {
     Vec from;
     Vec to;
 
-    func_80110E70_filesel(index, func_80110D0C_filesel);
-    func_8010642C_filesel(index);
+    filesel_AnimStart(index, filesel_AnimZoomUpdate);
+    filesel_ModelIdGet(index);
     filesel_ModelPosGet(index, &from.x, &from.y, &from.z);
-    HuVecCopy3F(&from, &D_8011459C_filesel[index].from);
+    HuVecCopy3F(&from, &filesel_AnimPath[index].from);
     HuVecCopyXYZ(&to, x, y, z);
 }
 
-void func_80110FB0_filesel(u32 index) {
-    func_80110CC0_filesel(index);
+// Stop a model's animation and restore its size
+void filesel_AnimReset(u32 index) {
+    filesel_AnimStop(index);
     filesel_ModelScaleSet(index, 0.8f, 0.8f, 0.8f);
     filesel_ModelScaleSet(index + 3, 0.8f, 0.8f, 0.8f);
 }
 
-void func_80111004_filesel(omObjData *obj) {
+// Make a model grow and shrink
+void filesel_AnimPulseUpdate(omObjData *obj) {
     f32 s;
     s32 idx;
     s32 ang;
 
     idx = obj->work[0];
-    ang = D_801145E8_filesel[idx].unk00;
+    ang = filesel_AnimState[idx].unk00;
     ang += 27;
     if (ang > 360) {
         ang -= 360;
     }
-    D_801145E8_filesel[idx].unk00 = ang;
+    filesel_AnimState[idx].unk00 = ang;
     s = sindf(ang) * 0.1f;
     filesel_ModelScaleSet(idx, s + 0.8f, 0.8f - s, s + 0.8f);
     filesel_ModelScaleSet(idx + 3, s + 0.8f, 0.8f - s, s + 0.8f);
 }
 
-void func_801110F0_filesel(u32 index) {
-    func_80110E70_filesel(index, func_80111004_filesel);
-    D_801145E8_filesel[index].unk00 = 0;
-    func_8010642C_filesel(index);
+// Start the pulse on a model
+void filesel_AnimPulseStart(u32 index) {
+    filesel_AnimStart(index, filesel_AnimPulseUpdate);
+    filesel_AnimState[index].unk00 = 0;
+    filesel_ModelIdGet(index);
 }
 
-void func_80111144_filesel(omObjData *obj) {
+// Animate an erased model as it fades
+void filesel_AnimFadeUpdate(omObjData *obj) {
     f32 fade;
     f32 sx;
     f32 sy;
@@ -4590,9 +4497,9 @@ void func_80111144_filesel(omObjData *obj) {
 
     idx = obj->work[0];
     obj = (omObjData *)idx;
-    ang = D_801145E8_filesel[idx].unk04;
-    cnt = D_801145E8_filesel[idx].unk00;
-    dur = D_801145E8_filesel[idx].unk08;
+    ang = filesel_AnimState[idx].unk04;
+    cnt = filesel_AnimState[idx].unk00;
+    dur = filesel_AnimState[idx].unk08;
     tmp = 1.0f - cnt * 0.022222223f;
     fade = (tmp < 0.0f) ? 0.0f : tmp;
     ang += 27;
@@ -4602,31 +4509,34 @@ void func_80111144_filesel(omObjData *obj) {
     sx = 0.0f;
     sy = 0.0f;
     if (cnt >= dur) {
-        func_80110FB0_filesel((u32)obj);
+        filesel_AnimReset((u32)obj);
     } else {
         sx = sindf(ang) * 0.3f * fade;
         sy = 1.0f / (sx + 1.0f) - 1.0f;
     }
-    D_801145E8_filesel[idx].unk04 = ang;
-    D_801145E8_filesel[idx].unk00 = cnt + 1;
+    filesel_AnimState[idx].unk04 = ang;
+    filesel_AnimState[idx].unk00 = cnt + 1;
     filesel_ModelScaleSet(idx, sx + 0.8f, sy + 0.8f, sx + 0.8f);
     filesel_ModelScaleSet(idx + 3, sx + 0.8f, sy + 0.8f, sx + 0.8f);
 }
 
-void func_8011132C_filesel(u32 index) {
-    func_80110E70_filesel(index, func_80111144_filesel);
-    D_801145E8_filesel[index].unk08 = 45;
-    D_801145E8_filesel[index].unk00 = 0;
-    D_801145E8_filesel[index].unk04 = 0;
-    func_8010642C_filesel(index);
+// Start the erase animation
+void filesel_AnimFadeStart(u32 index) {
+    filesel_AnimStart(index, filesel_AnimFadeUpdate);
+    filesel_AnimState[index].unk08 = 45;
+    filesel_AnimState[index].unk00 = 0;
+    filesel_AnimState[index].unk04 = 0;
+    filesel_ModelIdGet(index);
 }
 
-void func_8011139C_filesel(s32 index) {
-    omDelObj(D_80114598_filesel[index].obj);
-    D_80114598_filesel[index].obj = NULL;
+// Delete the animation object of a model
+void filesel_AnimKill(s32 index) {
+    omDelObj(filesel_AnimObj[index].obj);
+    filesel_AnimObj[index].obj = NULL;
 }
 
-void func_801113E8_filesel(omObjData *obj) {
+// Move a model along an arc to another place
+void filesel_AnimHopUpdate(omObjData *obj) {
     Vec from;
     Vec to;
     Vec pos;
@@ -4638,15 +4548,15 @@ void func_801113E8_filesel(omObjData *obj) {
     s32 cnt;
 
     idx = obj->work[0];
-    cnt = D_801145E8_filesel[idx].unk00;
-    rate = (f32)cnt / (f32)D_801145E8_filesel[idx].unk08;
+    cnt = filesel_AnimState[idx].unk00;
+    rate = (f32)cnt / (f32)filesel_AnimState[idx].unk08;
     t = rate;
     if (rate > 1.0f) {
         t = 1.0f;
     }
     h = (((t - 0.2f) * -1.6666666f * (t - 0.2f)) + 1.0666666f) - (-t + 1.0f);
-    HuVecCopy3F(&from, &((FileselPath *)D_80114598_filesel[0].unk_04)[idx].from);
-    HuVecCopy3F(&to, &((FileselPath *)D_80114598_filesel[0].unk_04)[idx].to);
+    HuVecCopy3F(&from, &((FileselPath *)filesel_AnimObj[0].unk_04)[idx].from);
+    HuVecCopy3F(&to, &((FileselPath *)filesel_AnimObj[0].unk_04)[idx].to);
     HuVecCopyXYZ(&pos, (to.x - from.x) * t + from.x,
                  (to.y - from.y) * t + h * 400.0f + from.y,
                  (to.z - from.z) * t + from.z);
@@ -4656,38 +4566,32 @@ void func_801113E8_filesel(omObjData *obj) {
     filesel_ModelScaleSet(idx, scale, scale, scale);
     filesel_ModelScaleSet(idx + 3, scale, scale, scale);
     cnt++;
-    D_801145E8_filesel[idx].unk00 = cnt;
+    filesel_AnimState[idx].unk00 = cnt;
     if (rate > 1.0f) {
-        func_8011139C_filesel(idx);
+        filesel_AnimKill(idx);
     }
 }
 
-void func_80111660_filesel(s32 from, s32 to, s32 dur) {
+// Start moving a model to another file's place
+void filesel_AnimHopStart(s32 from, s32 to, s32 dur) {
     Vec pts[3] = {
         { -400.0f, 0.0f, 0.0f },
         { 0.0f, 0.0f, 0.0f },
         { 400.0f, 0.0f, 0.0f },
     };
 
-    func_80110E70_filesel(to, func_801113E8_filesel);
-    func_8010642C_filesel(to);
-    HuVecCopy3F(&D_8011459C_filesel[to].from, &pts[from]);
-    D_8011459C_filesel[to].from.y += 100.0f;
-    HuVecCopy3F(&D_8011459C_filesel[to].to, &pts[to]);
-    D_801145E8_filesel[to].unk00 = 0;
-    D_801145E8_filesel[to].unk08 = dur;
+    filesel_AnimStart(to, filesel_AnimHopUpdate);
+    filesel_ModelIdGet(to);
+    HuVecCopy3F(&filesel_AnimPath[to].from, &pts[from]);
+    filesel_AnimPath[to].from.y += 100.0f;
+    HuVecCopy3F(&filesel_AnimPath[to].to, &pts[to]);
+    filesel_AnimState[to].unk00 = 0;
+    filesel_AnimState[to].unk08 = dur;
 }
 
-typedef struct FileselCamAnim {
-    /* 0x00 */ Vec center;
-    /* 0x0C */ Vec rot;
-    /* 0x18 */ f32 zoom;
-    /* 0x1C */ s32 cnt;
-    /* 0x20 */ s32 dur;
-} FileselCamAnim;
-extern FileselCamAnim D_801146B0_filesel;
 
-void func_80111790_filesel(omObjData *obj) {
+// Ease the camera toward a new view
+void filesel_CameraBlendUpdate(omObjData *obj) {
     Vec center;
     Vec rot;
     Vec pos;
@@ -4698,20 +4602,20 @@ void func_80111790_filesel(omObjData *obj) {
     f32 t;
     f32 zoom;
 
-    dur = D_801146B0_filesel.dur;
-    cnt = D_801146B0_filesel.cnt;
-    HuVecCopy3F(&center, &D_801146B0_filesel.center);
-    HuVecCopy3F(&rot, &D_801146B0_filesel.rot);
+    dur = filesel_CameraBlend.dur;
+    cnt = filesel_CameraBlend.cnt;
+    HuVecCopy3F(&center, &filesel_CameraBlend.center);
+    HuVecCopy3F(&rot, &filesel_CameraBlend.rot);
     t = cnt / dur;
     if (t > 1.0f) {
         t = 1.0f;
     }
     rot.x = t * -88.0f;
     zoom = ((1.0f - t) * 0.75f + 0.25f) * 3000.0f;
-    HuVecCopy3F(&D_801146B0_filesel.center, &center);
-    HuVecCopy3F(&D_801146B0_filesel.rot, &rot);
-    D_801146B0_filesel.zoom = zoom;
-    func_8010E250_filesel(&center, &rot, zoom, &pos, &at, &up);
+    HuVecCopy3F(&filesel_CameraBlend.center, &center);
+    HuVecCopy3F(&filesel_CameraBlend.rot, &rot);
+    filesel_CameraBlend.zoom = zoom;
+    filesel_OrbitPosGet(&center, &rot, zoom, &pos, &at, &up);
     Hu3DCamSetPositionOrientation(0, &pos, &at, &up);
     Hu3DCamUpdateMtx(0);
     if (cnt == dur) {
@@ -4719,29 +4623,32 @@ void func_80111790_filesel(omObjData *obj) {
         return;
     }
     cnt += 1.0f;
-    D_801146B0_filesel.cnt = cnt;
+    filesel_CameraBlend.cnt = cnt;
 }
 
-omObjData *func_80111944_filesel(u32 dur) {
-    omObjData *obj = omAddObj(6, 0, 0, -1, func_80111790_filesel);
+// Start easing the camera toward a new view
+omObjData *filesel_CameraBlendStart(u32 dur) {
+    omObjData *obj = omAddObj(6, 0, 0, -1, filesel_CameraBlendUpdate);
 
     obj->work[0] = 0;
     obj->work[1] = dur;
     obj->work[2] = 0;
-    HuVecCopyXYZ(&D_801146B0_filesel.center, 0.0f, 200.0f, 0.0f);
-    HuVecCopyXYZ(&D_801146B0_filesel.rot, 0.0f, 0.0f, 0.0f);
-    D_801146B0_filesel.zoom = 3000.0f;
-    D_801146B0_filesel.dur = dur;
-    D_801146B0_filesel.cnt = 0;
+    HuVecCopyXYZ(&filesel_CameraBlend.center, 0.0f, 200.0f, 0.0f);
+    HuVecCopyXYZ(&filesel_CameraBlend.rot, 0.0f, 0.0f, 0.0f);
+    filesel_CameraBlend.zoom = 3000.0f;
+    filesel_CameraBlend.dur = dur;
+    filesel_CameraBlend.cnt = 0;
     return obj;
 }
 
-void func_801119F4_filesel(void) {
-    D_801129A0_filesel = 0;
-    D_801146D4_filesel = 0;
+// Clear the stick state
+void filesel_StickClear(void) {
+    filesel_StickHeld = 0;
+    filesel_StickDir = 0;
 }
 
-s32 func_80111A08_filesel(s32 pad) {
+// Get the direction the stick is held
+s32 filesel_StickDirGet(s32 pad) {
     int sx = D_800CBB6E_main[pad];
     int sy = D_800D20A1_main[pad];
     s32 ax;
@@ -4756,160 +4663,166 @@ s32 func_80111A08_filesel(s32 pad) {
                                    : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)))
                   : ((ax * 2 < ay) ? ((sy < 0) ? 0x400 : 0x800)
                                    : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)));
-        if (D_801129A0_filesel != dir || ++D_801146D4_filesel >= 9) {
-            D_801129A0_filesel = dir;
-            D_801146D4_filesel = 0;
+        if (filesel_StickHeld != dir || ++filesel_StickDir >= 9) {
+            filesel_StickHeld = dir;
+            filesel_StickDir = 0;
             return dir;
         }
     }
     return 0;
 }
 
-s32 func_80111B14_filesel(s32 pad) {
+// Turn a tilt of the stick into a button press, once per tilt
+s32 filesel_StickButtonsGet(s32 pad) {
     int sx = D_800CBB6E_main[pad];
     int sy = D_800D20A1_main[pad];
     s32 ax;
     s32 ay;
     s32 dir;
 
-    if (D_801129A0_filesel != 0) {
+    if (filesel_StickHeld != 0) {
         if ((sx == 0) & (sy == 0)) {
-            D_801129A0_filesel = 0;
+            filesel_StickHeld = 0;
         }
         return 0;
     }
     if ((sx != 0) | (sy != 0)) {
         ax = (sx < 0) ? -sx : sx;
         ay = (sy < 0) ? -sy : sy;
-        D_801129A0_filesel = (ay < ax)
+        filesel_StickHeld = (ay < ax)
                                  ? ((ay * 2 < ax) ? ((sx < 0) ? 0x200 : 0x100)
                                                   : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)))
                                  : ((ax * 2 < ay) ? ((sy < 0) ? 0x400 : 0x800)
                                                   : ((sy > 0) ? ((sx < 0) ? 0xA00 : 0x900) : ((sx < 0) ? 0x600 : 0x500)));
     }
-    return D_801129A0_filesel;
+    return filesel_StickHeld;
 }
 
-void func_801122B0_filesel(s32);
 extern s8 D_800D09A9_main;
 
-void func_80111C30_filesel(void) {
+// Read the three save files
+void filesel_FilesRead(void) {
     u32 i;
 
-    *(s32 *)D_801142DC_filesel[2].unk_80 = 0;
+    *(s32 *)filesel_Files[2].unk_80 = 0;
     for (i = 0; (s32)i < 3; i++) {
         SLCurBoxNoSet(i);
         SLLoadCommon();
         if (GwCommon.unk_00 == 0x91 && (u8)D_800D09A9_main == i) {
-            *(s32 *)D_801142DC_filesel[2].unk_80 = i;
+            *(s32 *)filesel_Files[2].unk_80 = i;
         }
-        func_801122B0_filesel(i);
-        func_80112184_filesel(i);
+        filesel_FileInfoClear(i);
+        filesel_FileInfoRead(i);
     }
 }
 
-void func_80111CBC_filesel(s32 arg0) {
+// Clear the story progress of a file
+void filesel_StoryDataClear(s32 arg0) {
     u8 a;
     u8 b;
     s8 n;
 
-    D_801142DC_filesel[arg0].story.chapter = 0;
-    D_801142DC_filesel[arg0].story.unk_04 = 0;
-    D_801142DC_filesel[arg0].story.unk_08 = 0;
-    D_801142DC_filesel[arg0].story.length = 0;
-    D_801142DC_filesel[arg0].story.turn = 99;
-    D_801142DC_filesel[arg0].story.total = 99;
-    D_801142DC_filesel[arg0].story.unk_18 = 0;
-    D_801142DC_filesel[arg0].story.unk_1C = 0;
+    filesel_Files[arg0].story.chapter = 0;
+    filesel_Files[arg0].story.unk_04 = 0;
+    filesel_Files[arg0].story.unk_08 = 0;
+    filesel_Files[arg0].story.length = 0;
+    filesel_Files[arg0].story.turn = 99;
+    filesel_Files[arg0].story.total = 99;
+    filesel_Files[arg0].story.unk_18 = 0;
+    filesel_Files[arg0].story.unk_1C = 0;
     if (_CheckFlag(0x18) != 0) {
-        func_80112758_filesel();
-        D_801142DC_filesel[arg0].story.chapter = GwStory.unk1;
-        D_801142DC_filesel[arg0].story.unk_1C = GwStory.unk0;
-        func_801126C0_filesel(GwStory.unk0, &a, &b);
-        D_801142DC_filesel[arg0].story.unk_04 = b;
-        D_801142DC_filesel[arg0].story.unk_08 = a;
-        D_801142DC_filesel[arg0].story.length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
-        D_801142DC_filesel[arg0].story.turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
-        D_801142DC_filesel[arg0].story.total = ((n = GwSystem.total_turns) < 100) ? n : 99;
-        D_801142DC_filesel[arg0].story.unk_18 = GwStory.unk2;
+        filesel_StoryFlagCheck();
+        filesel_Files[arg0].story.chapter = GwStory.unk1;
+        filesel_Files[arg0].story.unk_1C = GwStory.unk0;
+        filesel_StoryProgressGet(GwStory.unk0, &a, &b);
+        filesel_Files[arg0].story.unk_04 = b;
+        filesel_Files[arg0].story.unk_08 = a;
+        filesel_Files[arg0].story.length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
+        filesel_Files[arg0].story.turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
+        filesel_Files[arg0].story.total = ((n = GwSystem.total_turns) < 100) ? n : 99;
+        filesel_Files[arg0].story.unk_18 = GwStory.unk2;
     }
 }
 
 void SLLoadBoard(void);
 
-void func_80111E78_filesel(s32 arg0) {
+// Clear the second saved game summary of a file
+void filesel_SummaryBClear(s32 arg0) {
     s8 n;
 
-    D_801142DC_filesel[arg0].summary[1].mode = 0;
-    D_801142DC_filesel[arg0].summary[1].board = 0;
-    D_801142DC_filesel[arg0].summary[1].length = 0;
-    D_801142DC_filesel[arg0].summary[1].turn = 0;
-    D_801142DC_filesel[arg0].summary[1].total = 99;
+    filesel_Files[arg0].summary[1].mode = 0;
+    filesel_Files[arg0].summary[1].board = 0;
+    filesel_Files[arg0].summary[1].length = 0;
+    filesel_Files[arg0].summary[1].turn = 0;
+    filesel_Files[arg0].summary[1].total = 99;
     if (_CheckFlag(0x16) != 0) {
         SLLoadBoard();
-        D_801142DC_filesel[arg0].summary[1].unk_00[0] = 0;
-        D_801142DC_filesel[arg0].summary[1].unk_00[1] = 1;
-        D_801142DC_filesel[arg0].summary[1].unk_00[2] = 2;
-        D_801142DC_filesel[arg0].summary[1].unk_00[3] = 3;
-        D_801142DC_filesel[arg0].summary[1].mode = (GwSystem.playMode ^ 1) & 1;
-        D_801142DC_filesel[arg0].summary[1].board = GwSystem.current_board_index;
-        D_801142DC_filesel[arg0].summary[1].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
-        D_801142DC_filesel[arg0].summary[1].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
-        D_801142DC_filesel[arg0].summary[1].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
+        filesel_Files[arg0].summary[1].unk_00[0] = 0;
+        filesel_Files[arg0].summary[1].unk_00[1] = 1;
+        filesel_Files[arg0].summary[1].unk_00[2] = 2;
+        filesel_Files[arg0].summary[1].unk_00[3] = 3;
+        filesel_Files[arg0].summary[1].mode = (GwSystem.playMode ^ 1) & 1;
+        filesel_Files[arg0].summary[1].board = GwSystem.current_board_index;
+        filesel_Files[arg0].summary[1].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
+        filesel_Files[arg0].summary[1].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
+        filesel_Files[arg0].summary[1].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
     }
 }
 
-void func_80111FFC_filesel(s32 arg0) {
+// Clear the first saved game summary of a file
+void filesel_SummaryAClear(s32 arg0) {
     s8 n;
 
-    D_801142DC_filesel[arg0].summary[0].mode = 0;
-    D_801142DC_filesel[arg0].summary[0].board = 0;
-    D_801142DC_filesel[arg0].summary[0].length = 0;
-    D_801142DC_filesel[arg0].summary[0].turn = 0;
-    D_801142DC_filesel[arg0].summary[0].total = 99;
+    filesel_Files[arg0].summary[0].mode = 0;
+    filesel_Files[arg0].summary[0].board = 0;
+    filesel_Files[arg0].summary[0].length = 0;
+    filesel_Files[arg0].summary[0].turn = 0;
+    filesel_Files[arg0].summary[0].total = 99;
     if (_CheckFlag(0x17) != 0) {
         SLLoadDuel();
-        D_801142DC_filesel[arg0].summary[0].unk_00[0] = 0;
-        D_801142DC_filesel[arg0].summary[0].unk_00[1] = 1;
-        D_801142DC_filesel[arg0].summary[0].unk_00[2] = 2;
-        D_801142DC_filesel[arg0].summary[0].unk_00[3] = 3;
-        D_801142DC_filesel[arg0].summary[0].mode = (((u8)GwSystem.playMode >> 1) ^ 1) & 1;
-        D_801142DC_filesel[arg0].summary[0].board = GwSystem.current_board_index;
-        D_801142DC_filesel[arg0].summary[0].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
-        D_801142DC_filesel[arg0].summary[0].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
-        D_801142DC_filesel[arg0].summary[0].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
+        filesel_Files[arg0].summary[0].unk_00[0] = 0;
+        filesel_Files[arg0].summary[0].unk_00[1] = 1;
+        filesel_Files[arg0].summary[0].unk_00[2] = 2;
+        filesel_Files[arg0].summary[0].unk_00[3] = 3;
+        filesel_Files[arg0].summary[0].mode = (((u8)GwSystem.playMode >> 1) ^ 1) & 1;
+        filesel_Files[arg0].summary[0].board = GwSystem.current_board_index;
+        filesel_Files[arg0].summary[0].length = (GwSystem.current_turn < 4) ? GwSystem.current_game_length : 3;
+        filesel_Files[arg0].summary[0].turn = ((n = GwSystem.current_turn) < 100) ? n : 99;
+        filesel_Files[arg0].summary[0].total = ((n = GwSystem.total_turns) < 100) ? n : 99;
     }
 }
 
-void func_80112184_filesel(u32 file) {
+// Copy the loaded save into the file's information
+void filesel_FileInfoRead(u32 file) {
     s32 i;
 
-    D_801142DC_filesel[file].unk_00 = GwCommon.unk_00;
-    if (D_801142DC_filesel[file].unk_00 == 0x91) {
+    filesel_Files[file].unk_00 = GwCommon.unk_00;
+    if (filesel_Files[file].unk_00 == 0x91) {
         for (i = 0; i < 10; i += 2) {
-            D_801142DC_filesel[file].unk_01[i] = (&GwCommon.flag[9])[i];
-            D_801142DC_filesel[file].unk_01[i + 1] = (&GwCommon.flag[10])[i];
+            filesel_Files[file].unk_01[i] = (&GwCommon.flag[9])[i];
+            filesel_Files[file].unk_01[i + 1] = (&GwCommon.flag[10])[i];
         }
-        if ((D_801142DC_filesel[file].unk_01[0] | D_801142DC_filesel[file].unk_01[1]) == 0) {
-            D_801142DC_filesel[file].unk_00 = 0;
+        if ((filesel_Files[file].unk_01[0] | filesel_Files[file].unk_01[1]) == 0) {
+            filesel_Files[file].unk_00 = 0;
         }
     } else {
-        D_801142DC_filesel[file].unk_01[1] = 0;
-        D_801142DC_filesel[file].unk_01[0] = 0;
+        filesel_Files[file].unk_01[1] = 0;
+        filesel_Files[file].unk_01[0] = 0;
     }
-    func_80111CBC_filesel(file);
-    func_80111E78_filesel(file);
-    func_80111FFC_filesel(file);
+    filesel_StoryDataClear(file);
+    filesel_SummaryBClear(file);
+    filesel_SummaryAClear(file);
 }
 
 extern u8 D_800D20EC_main;
-extern UnkFileSelect D_801142D8_filesel[];
-void func_801122B0_filesel(s32 file) {
+
+// Clear a file's information
+void filesel_FileInfoClear(s32 file) {
     s32 i;
     s32 mask;
 
     for (i = 0; i < 0x10; i++) {
-        D_801142DC_filesel[file].unk_01[i] = 0;
+        filesel_Files[file].unk_01[i] = 0;
     }
     switch (file) {
         case 0:
@@ -4925,47 +4838,49 @@ void func_801122B0_filesel(s32 file) {
             mask = 7;
             break;
     }
-    if ((*(s32 *)&D_801142D8_filesel[file] = (D_800D20EC_main & mask) != 0)) {
+    if ((*(s32 *)&filesel_FileErrorF[file] = (D_800D20EC_main & mask) != 0)) {
         for (i = 0; i < 10; i++) {
-            D_801142DC_filesel[file].unk_01[i] = 0;
+            filesel_Files[file].unk_01[i] = 0;
         }
     } else {
         for (i = 0; i < 10; i += 2) {
             if ((u16)((&GwCommon.flag[9])[i] << 8 | (&GwCommon.flag[10])[i]) == 0) {
                 break;
             }
-            D_801142DC_filesel[file].unk_01[i] = (&GwCommon.flag[9])[i];
-            D_801142DC_filesel[file].unk_01[i + 1] = (&GwCommon.flag[10])[i];
+            filesel_Files[file].unk_01[i] = (&GwCommon.flag[9])[i];
+            filesel_Files[file].unk_01[i + 1] = (&GwCommon.flag[10])[i];
         }
-        D_801142DC_filesel[file].unk_01[i] = D_801142DC_filesel[file].unk_01[i + 1] = 0;
+        filesel_Files[file].unk_01[i] = filesel_Files[file].unk_01[i + 1] = 0;
     }
-    if ((u16)(D_801142DC_filesel[file].unk_01[0] << 8 | D_801142DC_filesel[file].unk_01[1]) == 0) {
-        bzero(D_801142DC_filesel[file].unk_01, 0x20);
+    if ((u16)(filesel_Files[file].unk_01[0] << 8 | filesel_Files[file].unk_01[1]) == 0) {
+        bzero(filesel_Files[file].unk_01, 0x20);
     }
 }
 
-s32 func_80112494_filesel(s32 arg0, u8 *arg1) {
+// Set the name of a file
+s32 filesel_FileNameSet(s32 arg0, u8 *arg1) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        D_801142DC_filesel[arg0].unk_01[i] = arg1[i];
+        filesel_Files[arg0].unk_01[i] = arg1[i];
     }
 
     // terminate string
-    D_801142DC_filesel[arg0].unk_01[i] = '\0';
-    D_801142DC_filesel[arg0].unk_01[i + 1] = '\0';
+    filesel_Files[arg0].unk_01[i] = '\0';
+    filesel_Files[arg0].unk_01[i + 1] = '\0';
     return i;
 }
 
-s32 func_80112508_filesel(s32 file, u8 *out) {
+// Get the name of a file
+s32 filesel_FileNameGet(s32 file, u8 *out) {
     s32 i;
 
     for (i = 0; i < 10; i += 2) {
-        if ((u16)(D_801142DC_filesel[file].unk_01[i] << 8 | D_801142DC_filesel[file].unk_01[i + 1]) == 0) {
+        if ((u16)(filesel_Files[file].unk_01[i] << 8 | filesel_Files[file].unk_01[i + 1]) == 0) {
             break;
         }
-        out[i] = D_801142DC_filesel[file].unk_01[i];
-        out[i + 1] = D_801142DC_filesel[file].unk_01[i + 1];
+        out[i] = filesel_Files[file].unk_01[i];
+        out[i + 1] = filesel_Files[file].unk_01[i + 1];
     }
     out[i] = 0;
     out[i + 1] = 0;
@@ -4974,15 +4889,17 @@ s32 func_80112508_filesel(s32 file, u8 *out) {
 
 extern s8 D_800D09A9_main;
 
-void func_80112584_filesel(u32 file) {
+// Write a file's name to the save
+void filesel_FileNameSave(u32 file) {
     SLCurBoxNoSet(file);
     SLLoadCommon();
-    bcopy(D_801142DC_filesel[file].unk_01, &GwCommon.flag[9], 10);
+    bcopy(filesel_Files[file].unk_01, &GwCommon.flag[9], 10);
     D_800D09A9_main = file;
     SLSaveCommon(1);
 }
 
-s32 func_801125E8_filesel(u8 *name) {
+// Count the two-byte characters of a name
+s32 filesel_NameLengthGet(u8 *name) {
     s32 i;
     s32 count;
     u8 *c;
@@ -5002,14 +4919,15 @@ s32 func_801125E8_filesel(u8 *name) {
     return count;
 }
 
-void func_80112630_filesel(omObjData *obj) {
+// Rumble the first controller in short bursts
+void filesel_RumbleUpdate(omObjData *obj) {
     s32 *counter;
     s32 next;
 
-    if (D_801146D8_filesel == 0) {
+    if (filesel_RumbleTimer == 0) {
         RepeatVibrator(0, 5, 0, 5);
     }
-    counter = &D_801146D8_filesel;
+    counter = &filesel_RumbleTimer;
     if (*counter < 11) {
         next = *counter + 1;
     } else {
@@ -5018,26 +4936,29 @@ void func_80112630_filesel(omObjData *obj) {
     *counter = next;
 }
 
-void func_80112684_filesel(void) {
-    D_801146D8_filesel = 0;
-    omAddObj(6, 0, 0, -1, func_80112630_filesel);
+// Start the rumbling
+void filesel_RumbleStart(void) {
+    filesel_RumbleTimer = 0;
+    omAddObj(6, 0, 0, -1, filesel_RumbleUpdate);
 }
 
-void func_801126C0_filesel(s32 index, u8 *outA, u8 *outB) {
-    *outA = D_801129A4_filesel[0].a;
-    *outB = D_801129A4_filesel[0].b;
+// Get the story progress numbers to display
+void filesel_StoryProgressGet(s32 index, u8 *outA, u8 *outB) {
+    *outA = filesel_StoryProgressTbl[0].a;
+    *outB = filesel_StoryProgressTbl[0].b;
     if (_CheckFlag(0x18)) {
         if (_CheckFlag(0x28)) {
-            *outA = D_801129A4_filesel[index].a;
-            *outB = D_801129A4_filesel[index].b;
+            *outA = filesel_StoryProgressTbl[index].a;
+            *outB = filesel_StoryProgressTbl[index].b;
         } else {
-            *outA = D_801129A4_filesel[index - 1].a;
-            *outB = D_801129A4_filesel[index - 1].b;
+            *outA = filesel_StoryProgressTbl[index - 1].a;
+            *outB = filesel_StoryProgressTbl[index - 1].b;
         }
     }
 }
 
-void func_80112758_filesel(void) {
+// Set a story flag if the story is at its start
+void filesel_StoryFlagCheck(void) {
     SLLoadStory();
     if ((GwStory.unk0 == 0) && (_CheckFlag(0x18) != 0)) {
         _SetFlag(0x28);

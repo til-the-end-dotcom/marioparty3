@@ -175,16 +175,18 @@ enum {
     RR_STATE_EXIT,
 };
 
-typedef struct RelayHud {
-    /* 0x00 */ u8 unk00;
+// The part of ridiculousRelay_FlowData from offset 6 on, which holds the result. The race code
+// uses it through its own symbol.
+typedef struct RelayResult {
+    /* 0x00 */ u8 resultType;
     /* 0x01 */ char unk01[0x11];
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
-    /* 0x14 */ u8 unk14;
+    /* 0x12 */ u8 winner;
+    /* 0x13 */ u8 winner2;
+    /* 0x14 */ u8 winner3;
     /* 0x15 */ char unk15[7];
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-} RelayHud;
+    /* 0x1C */ s16 finishDelay;
+    /* 0x1E */ s16 closeDelay;
+} RelayResult;
 
 extern RelayTeamEntry *ridiculousRelay_Runner[4];
 extern s8 ridiculousRelay_WinTeam;
@@ -194,7 +196,7 @@ extern s32 ridiculousRelay_StateTime;
 extern s16 ridiculousRelay_State;
 extern u8 ridiculousRelay_ExitTime;
 extern s32 ridiculousRelay_SeId[3];
-extern RelayHud ridiculousRelay_Result;
+extern RelayResult ridiculousRelay_Result;
 void CharVoicePlay(s32);
 
 // Per-frame state machine: intro, race, finish, results. Also handles pause and quitting.
@@ -254,14 +256,14 @@ void ridiculousRelay_Main(void) {
                     ridiculousRelay_SeId[2] = -1;
                 }
                 if (ridiculousRelay_WinTeam == 0) {
-                    ridiculousRelay_Result.unk00 = 0;
-                    ridiculousRelay_Result.unk12 = ridiculousRelay_Runner[0]->player;
+                    ridiculousRelay_Result.resultType = 0;
+                    ridiculousRelay_Result.winner = ridiculousRelay_Runner[0]->player;
                     GwPlayer[ridiculousRelay_Runner[0]->player].bonusCoin = 10;
                 } else {
-                    ridiculousRelay_Result.unk00 = 2;
-                    ridiculousRelay_Result.unk12 = ridiculousRelay_Runner[3]->player;
-                    ridiculousRelay_Result.unk13 = ridiculousRelay_Runner[1]->player;
-                    ridiculousRelay_Result.unk14 = ridiculousRelay_Runner[2]->player;
+                    ridiculousRelay_Result.resultType = 2;
+                    ridiculousRelay_Result.winner = ridiculousRelay_Runner[3]->player;
+                    ridiculousRelay_Result.winner2 = ridiculousRelay_Runner[1]->player;
+                    ridiculousRelay_Result.winner3 = ridiculousRelay_Runner[2]->player;
                     GwPlayer[ridiculousRelay_Runner[1]->player].bonusCoin = 10;
                     GwPlayer[ridiculousRelay_Runner[2]->player].bonusCoin = 10;
                     GwPlayer[ridiculousRelay_Runner[3]->player].bonusCoin = 10;
@@ -285,9 +287,9 @@ void ridiculousRelay_Main(void) {
             break;
         case RR_STATE_TIME_UP:
             if (ridiculousRelay_StateTime == 1) {
-                ridiculousRelay_Result.unk00 = 4;
-                ridiculousRelay_Result.unk1C = 0x4B;
-                ridiculousRelay_Result.unk1E = 0x90;
+                ridiculousRelay_Result.resultType = 4;
+                ridiculousRelay_Result.finishDelay = 0x4B;
+                ridiculousRelay_Result.closeDelay = 0x90;
             }
             if (MgFlowStateGet() == 4) {
                 ridiculousRelay_State = RR_STATE_TIME_UP_WAIT;
@@ -481,6 +483,7 @@ void ridiculousRelay_ModelCreate(omObjData *obj) {
     obj->func = (void (*)(omObjData *))ridiculousRelay_DrawMain;
 }
 
+// Draws the background every frame.
 void ridiculousRelay_DrawMain(void) {
     ridiculousRelay_BackDraw();
     omPauseChk();
@@ -504,6 +507,8 @@ extern u8 ridiculousRelay_BackFrameToggle;
         _g->words.w1 = (b);     \
     }
 
+// Draws the scrolling background of both halves (j) in three layers (k), 40 pixels at a time.
+// Each layer moves at its own speed. The front layer also draws the distance numbers.
 void ridiculousRelay_BackDraw(void) {
     f32 scales[3] = { 0.25f, 0.5f, 0.8f };
     s32 tbl[15] = { 3, 2, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 2, 3 };
@@ -715,6 +720,7 @@ void ridiculousRelay_BackDraw(void) {
     }
 }
 
+// Draws the see-through strip of the lower half on top of the models, once per frame.
 void ridiculousRelay_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
     HuSprite *spr;
     HuSprite_Unk84_Unk00_Struct *tex;

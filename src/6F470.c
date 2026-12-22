@@ -128,7 +128,8 @@ Acmd *n_loadBuffer(UnkReverb6F470 *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *
         _a->words.w1 = (unsigned int)(s);                                                   \
     }
 
-// libultra audio: mixes every source into the main bus.
+// libultra audio: clears the auxiliary bus buffers and mixes every voice into them.
+// The field is called mainBus in this struct, but it is the auxiliary bus (see 6C3C0.c).
 Acmd *n_alAuxBusPull(s32 arg0, Acmd *cmdList) {
     Acmd *ptr = cmdList;
     ALMainBus *m = D_800A2884_main->mainBus;

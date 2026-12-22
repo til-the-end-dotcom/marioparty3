@@ -1,6 +1,6 @@
 #include "common.h"
 
-// libultra alSndpDelete: remove the sound player.
+// libultra alSeqpDelete: remove the sequence player.
 void n_alSeqpDelete(ALPlayer *arg0) {
     alSynRemovePlayer(arg0);
 }

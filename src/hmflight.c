@@ -192,7 +192,7 @@ s16 HmfModelLightSet(s16 arg0, s16 arg1) {
     return temp_v0;
 }
 
-// Stores a value in D_800CC0B4_main. Its use is not worked out.
+// Selects the light that model highlights are calculated from.
 void HmfHiliteLightSet(s16 arg0) {
     D_800CC0B4_main = arg0;
 }

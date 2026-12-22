@@ -1,41 +1,43 @@
 #include "common.h"
 #include "overlays/minigame.h"
+#include "eatsaPizza.h"
 
 extern s16 D_800EBE28_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 void MgStageObjSet(s32);
-void func_80108470_eatsa_pizza(omObjData *);
-void func_801084F8_eatsa_pizza(omObjData *);
+void eatsaPizza_BackCreate(omObjData *);
+void eatsaPizza_PizzaCreate(omObjData *);
 
-extern u32 D_80109148_eatsa_pizza;
+extern u32 eatsaPizza_RandSeed;
 
-extern f32 D_801093D8_eatsa_pizza;
-extern f32 D_80109358_eatsa_pizza[4][4];
-extern f32 D_80109398_eatsa_pizza[4][4];
-void func_80105C64_eatsa_pizza(f32 (*)[4], f32 (*)[4]);
+extern f32 eatsaPizza_FovTan;
+extern f32 eatsaPizza_ViewMtx[4][4];
+extern f32 eatsaPizza_ViewInvMtx[4][4];
+void eatsaPizza_MtxInvert(f32 (*)[4], f32 (*)[4]);
 
-void func_80106084_eatsa_pizza(omObjData *);
+void eatsaPizza_PlayerInit(omObjData *);
 
 extern u8 D_800EBEB0_minigame[];
 s32 omCameraViewAdd(void);
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
-void func_80105AF4_eatsa_pizza(omObjData *);
-void func_801083BC_eatsa_pizza(void);
-void func_80105FF0_eatsa_pizza(void);
+void eatsaPizza_CameraSet(omObjData *);
+void eatsaPizza_GameObjsCreate(void);
+void eatsaPizza_PlayersCreate(void);
 
-extern s16 D_8010927E_eatsa_pizza[2];
-extern s16 D_80109282_eatsa_pizza[2];
-extern s16 D_8010928A_eatsa_pizza[3];
-extern s16 D_80109298_eatsa_pizza[16];
-extern s16 D_801092B8_eatsa_pizza[];
-extern s16 D_8010934C_eatsa_pizza[2];
-void func_80108C50_eatsa_pizza(void);
+extern s16 eatsaPizza_PizzaSpr[2];
+extern s16 eatsaPizza_BiteSpr[2];
+extern s16 eatsaPizza_PizzaGrps[3];
+extern s16 eatsaPizza_CrumbUsedF[16];
+extern s16 eatsaPizza_ToppingsLeft[];
+extern s16 eatsaPizza_PizzaPixels[2];
+void eatsaPizza_CrumbUpdate(void);
 
 struct EatsaPizzaTopping;
-s16 func_80108E48_eatsa_pizza(u16 color, struct EatsaPizzaTopping *topping);
+s16 eatsaPizza_CrumbSpawn(u16 color, struct EatsaPizzaTopping *topping);
 
-void func_801059A0_eatsa_pizza(void) {
+// Entry point: set up a top-down screen, the players and the pizza.
+void eatsaPizza_OvlEntry(void) {
     omObjData *obj;
     u8 cam;
 
@@ -51,14 +53,15 @@ void func_801059A0_eatsa_pizza(void) {
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 5.0f, 80.0f, 4000.0f);
     func_800E1804_minigame();
-    func_80105AF4_eatsa_pizza(obj);
-    func_801083BC_eatsa_pizza();
-    func_80105FF0_eatsa_pizza();
+    eatsaPizza_CameraSet(obj);
+    eatsaPizza_GameObjsCreate();
+    eatsaPizza_PlayersCreate();
     Hu3DBGColorSet(0, 0, 0);
     WipeCreateIn(0xFF, 0x10);
 }
 
-void func_80105AF4_eatsa_pizza(omObjData *obj) {
+// Aim the camera straight down and keep its matrices for the screen conversions.
+void eatsaPizza_CameraSet(omObjData *obj) {
     HuCamera *camera;
 
     CZoom = 2000.0f;
@@ -70,19 +73,21 @@ void func_80105AF4_eatsa_pizza(omObjData *obj) {
     Center.z = -100.0f;
     omOutView(obj);
     camera = gCameraList;
-    D_801093D8_eatsa_pizza = sindf(camera->fov[0] / 2.0) / cosdf(camera->fov[0] / 2.0);
-    guMtxL2F(D_80109358_eatsa_pizza, &camera->mtxs[0].lookAtMtx);
-    guMtxL2F(D_80109398_eatsa_pizza, &camera->mtxs[0].lookAtMtx);
-    func_80105C64_eatsa_pizza(D_80109398_eatsa_pizza, D_80109398_eatsa_pizza);
+    eatsaPizza_FovTan = sindf(camera->fov[0] / 2.0) / cosdf(camera->fov[0] / 2.0);
+    guMtxL2F(eatsaPizza_ViewMtx, &camera->mtxs[0].lookAtMtx);
+    guMtxL2F(eatsaPizza_ViewInvMtx, &camera->mtxs[0].lookAtMtx);
+    eatsaPizza_MtxInvert(eatsaPizza_ViewInvMtx, eatsaPizza_ViewInvMtx);
 }
 
-void func_80105BE4_eatsa_pizza(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
+// Multiply a vector by the rotation part of a matrix.
+void eatsaPizza_VecRotate(HuMtx4F mtx, f32 x, f32 y, f32 z, Vec *out) {
     out->x = x * mtx[0][0] + y * mtx[1][0] + z * mtx[2][0];
     out->y = x * mtx[0][1] + y * mtx[1][1] + z * mtx[2][1];
     out->z = x * mtx[0][2] + y * mtx[1][2] + z * mtx[2][2];
 }
 
-void func_80105C64_eatsa_pizza(HuMtx4F src, HuMtx4F dst) {
+// Invert a camera matrix.
+void eatsaPizza_MtxInvert(HuMtx4F src, HuMtx4F dst) {
     HuMtx4F m;
     f32 a;
     f32 b;
@@ -107,52 +112,55 @@ void func_80105C64_eatsa_pizza(HuMtx4F src, HuMtx4F dst) {
         dst[2][2] = (m[0][0] * m[1][1] - m[0][1] * m[1][0]) * det;
         dst[0][3] = dst[1][3] = dst[2][3] = 0.0f;
         dst[3][3] = 1.0f;
-        func_80105BE4_eatsa_pizza(dst, -m[3][0], -m[3][1], -m[3][2], (Vec *)dst[3]);
+        eatsaPizza_VecRotate(dst, -m[3][0], -m[3][1], -m[3][2], (Vec *)dst[3]);
     }
 }
 
 void func_8007DFE0_main(void *, f32, f32, f32);
 void func_8007DE20_main(void *, void *, void *);
 
-void func_80105E54_eatsa_pizza(Vec *in, Vec2f *out) {
+// Screen position, from the middle, of a point in the world.
+void eatsaPizza_WorldToScreen(Vec *in, Vec2f *out) {
     f32 mtx[4][4];
     f32 s;
 
     func_8007DFE0_main(mtx, in->x, in->y, in->z);
-    func_8007DE20_main(mtx, D_80109358_eatsa_pizza, mtx);
-    s = __builtin_fabs(mtx[3][2] * D_801093D8_eatsa_pizza);
+    func_8007DE20_main(mtx, eatsaPizza_ViewMtx, mtx);
+    s = __builtin_fabs(mtx[3][2] * eatsaPizza_FovTan);
     if (s != 0.0) {
         out->x = mtx[3][0] * 160.0f / s / 1.3333334f;
         out->y = -mtx[3][1] * 120.0f / s;
     }
 }
 
-extern f32 D_80109390_eatsa_pizza;
+extern f32 eatsaPizza_ViewZ;
 void func_8007DFE0_main(void *, f32, f32, f32);
 void func_8007DE20_main(void *, void *, void *);
 
-void func_80105F24_eatsa_pizza(f32 x, f32 y, f32 z, Vec *out) {
+// World position of a point on the screen, given from the middle.
+void eatsaPizza_ScreenToWorld(f32 x, f32 y, f32 z, Vec *out) {
     f32 mtx[4][4];
     f32 d;
     f32 s;
 
-    d = z + D_80109390_eatsa_pizza;
-    s = __builtin_fabsf(d * D_801093D8_eatsa_pizza);
+    d = z + eatsaPizza_ViewZ;
+    s = __builtin_fabsf(d * eatsaPizza_FovTan);
     x = 2.0f * x * s * 1.3333334f;
     func_8007DFE0_main(mtx, x / 320.0f, -(2.0f * y * s / 240.0f), d);
-    func_8007DE20_main(mtx, D_80109398_eatsa_pizza, mtx);
+    func_8007DE20_main(mtx, eatsaPizza_ViewInvMtx, mtx);
     out->x = mtx[3][0];
     out->y = mtx[3][1];
     out->z = mtx[3][2];
 }
 
-void func_80105FF0_eatsa_pizza(void) {
+// Create the four player objects.
+void eatsaPizza_PlayersCreate(void) {
     s32 i;
 
     MgPhysicsInit();
     D_800EC280_minigame = 0;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, func_80106084_eatsa_pizza);
+        D_800EC598_minigame[D_800EC280_minigame++] = omAddObj(2, 11, 50, -1, eatsaPizza_PlayerInit);
     }
 }
 
@@ -164,22 +172,22 @@ typedef struct PizzaSetupCursor {
     /* 0x10 */ f32 prevY;
     /* 0x14 */ f32 angle;
     /* 0x18 */ f32 comAngle;
-    /* 0x1C */ f32 unk1C;
+    /* 0x1C */ f32 radius;
     /* 0x20 */ s16 col;
     /* 0x22 */ s16 row;
     /* 0x24 */ s16 prevCol;
     /* 0x26 */ s16 prevRow;
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
-    /* 0x2C */ u32 unk2C;
+    /* 0x28 */ s16 turnTimer;
+    /* 0x2A */ s16 pushedFrames;
+    /* 0x2C */ u32 winVoice;
     /* 0x30 */ u8 player;
     /* 0x31 */ u8 dif;
     /* 0x32 */ u8 side;
     /* 0x33 */ u8 slot;
-    /* 0x34 */ u8 unk34;
+    /* 0x34 */ u8 winF;
     /* 0x35 */ u8 com;
-    /* 0x36 */ u8 unk36;
-    /* 0x37 */ u8 unk37;
+    /* 0x36 */ u8 moveTimer;
+    /* 0x37 */ u8 biteTimer;
 } PizzaSetupCursor;
 
 typedef struct PizzaMotion {
@@ -223,16 +231,17 @@ typedef struct PizzaPos {
 } PizzaPos;
 
 extern s32 D_800A178C_main[][6];
-extern u8 D_80109101_eatsa_pizza[][2];
-extern u8 D_80109108_eatsa_pizza;
-extern u8 D_8010910C_eatsa_pizza[];
-extern PizzaPos D_80109110_eatsa_pizza[];
-extern f32 D_80109128_eatsa_pizza[];
-extern PizzaSetupCursor *D_80109268_eatsa_pizza[][2];
-void func_80106504_eatsa_pizza(omObjData *obj, u32 file, s32 index, u16 player, u16 attr);
-void func_8010679C_eatsa_pizza(omObjData *obj);
+extern u8 eatsaPizza_PlayerOrder[][2];
+extern u8 eatsaPizza_PlayerNo;
+extern u8 eatsaPizza_SideCount[];
+extern PizzaPos eatsaPizza_StartSpots[];
+extern f32 eatsaPizza_StartRots[];
+extern PizzaSetupCursor *eatsaPizza_Cursors[][2];
+void eatsaPizza_PlayerDataAlloc(omObjData *obj, u32 file, s32 index, u16 player, u16 attr);
+void eatsaPizza_PlayerUpdate(omObjData *obj);
 
-void func_80106084_eatsa_pizza(omObjData *obj) {
+// Place a player on their team's half of the pizza and load their motions.
+void eatsaPizza_PlayerInit(omObjData *obj) {
     PizzaSetupWork *data;
     PizzaSetupCursor *c;
     u8 player;
@@ -241,19 +250,19 @@ void func_80106084_eatsa_pizza(omObjData *obj) {
     s32 m0;
     s32 m1;
 
-    player = D_80109101_eatsa_pizza[D_80109108_eatsa_pizza][0];
+    player = eatsaPizza_PlayerOrder[eatsaPizza_PlayerNo][0];
     group = GwPlayer[player].group;
     chr = GwPlayer[player].chr;
     m0 = D_800A178C_main[chr][0];
     m1 = D_800A178C_main[chr][1];
     MgShadowTypeSet(1);
-    func_80106504_eatsa_pizza(obj, m0, m1, player, 0x2D9);
+    eatsaPizza_PlayerDataAlloc(obj, m0, m1, player, 0x2D9);
     data = obj->data;
-    obj->trans.x = D_80109110_eatsa_pizza[group * 2 + D_8010910C_eatsa_pizza[group]].x;
-    obj->trans.y = D_80109110_eatsa_pizza[group * 2 + D_8010910C_eatsa_pizza[group]].y;
-    obj->trans.z = D_80109110_eatsa_pizza[group * 2 + D_8010910C_eatsa_pizza[group]].z;
+    obj->trans.x = eatsaPizza_StartSpots[group * 2 + eatsaPizza_SideCount[group]].x;
+    obj->trans.y = eatsaPizza_StartSpots[group * 2 + eatsaPizza_SideCount[group]].y;
+    obj->trans.z = eatsaPizza_StartSpots[group * 2 + eatsaPizza_SideCount[group]].z;
     obj->rot.x = 90.0f;
-    obj->rot.z = D_80109128_eatsa_pizza[group * 2 + D_8010910C_eatsa_pizza[group]];
+    obj->rot.z = eatsaPizza_StartRots[group * 2 + eatsaPizza_SideCount[group]];
     data->angle = obj->rot.z + 180.0;
     obj->scale.x = obj->scale.y = obj->scale.z = data->unkAC * 0.15;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -263,35 +272,35 @@ void func_80106084_eatsa_pizza(omObjData *obj) {
     c = data->cursor;
     c->player = player;
     c->side = group;
-    c->slot = D_8010910C_eatsa_pizza[group];
+    c->slot = eatsaPizza_SideCount[group];
     c->comAngle = c->angle = data->angle;
     c->com = GwPlayer[player].stat & 1;
     c->dif = GwPlayer[player].cpu_difficulty;
-    c->unk2C = m0 | 0x4E;
-    c->unk34 = 0;
-    c->unk36 = 0;
-    c->unk1C = 11.0f;
+    c->winVoice = m0 | 0x4E;
+    c->winF = 0;
+    c->moveTimer = 0;
+    c->radius = 11.0f;
     c->x = obj->trans.x;
     c->y = obj->trans.y;
     c->z = obj->trans.z;
     c->prevCol = c->prevRow = -1;
-    c->unk28 = 8;
-    c->unk2A = 0;
-    D_80109268_eatsa_pizza[group][D_8010910C_eatsa_pizza[group]] = c;
+    c->turnTimer = 8;
+    c->pushedFrames = 0;
+    eatsaPizza_Cursors[group][eatsaPizza_SideCount[group]] = c;
     obj->model[3] = ModelRead3(3, 0x2DD);
     obj->model[4] = ModelRead3(4, 0x2DD);
     obj->model[6] = ModelRead3(5, 0x2DD);
     obj->model[5] = ModelRead3(6, 0x2DD);
     obj->model[7] = ModelRead3(8, 0x2DD);
     obj->model[8] = ModelRead3(7, 0x2DD);
-    obj->func = func_8010679C_eatsa_pizza;
+    obj->func = eatsaPizza_PlayerUpdate;
     MgPlayerMotionRegisterData(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
     MgPlayerMotionRegisterData(obj, 0x10, HuCharDataIdGet(chr, 0x3E), 1, 0);
     MgPlayerMotionRegisterData(obj, 0xD, HuCharDataIdGet(chr, 0x4E), 2, 0x78);
     MgPlayerMotionRegisterData(obj, 0xE, HuCharDataIdGet(chr, 0x3A), 2, 0x3C);
     MgPlayerMotionSet(obj, 0);
-    D_80109108_eatsa_pizza++;
-    D_8010910C_eatsa_pizza[group]++;
+    eatsaPizza_PlayerNo++;
+    eatsaPizza_SideCount[group]++;
 }
 
 void MgPlayerRadiusSet(omObjData *, f32);
@@ -299,7 +308,8 @@ void MgPlayerHeightSet(omObjData *, f32);
 void MgPlayerPunchReachSet(omObjData *, f32);
 void MgPlayerFallSpeedSet(omObjData *, f32);
 
-void func_80106504_eatsa_pizza(omObjData *obj, u32 file, s32 index, u16 player, u16 attr) {
+// Allocate a player's data and model.
+void eatsaPizza_PlayerDataAlloc(omObjData *obj, u32 file, s32 index, u16 player, u16 attr) {
     PizzaSetupWork *work;
     s32 i;
 
@@ -361,15 +371,15 @@ typedef struct PizzaCursor {
     /* 0x24 */ s16 prevCol;
     /* 0x26 */ s16 prevRow;
     /* 0x28 */ char unk28[4];
-    /* 0x2C */ u32 unk2C;
-    /* 0x30 */ u8 unk30;
+    /* 0x2C */ u32 winVoice;
+    /* 0x30 */ u8 player;
     /* 0x31 */ char unk31;
     /* 0x32 */ u8 side;
     /* 0x33 */ char unk33;
-    /* 0x34 */ u8 unk34;
+    /* 0x34 */ u8 winF;
     /* 0x35 */ u8 com;
-    /* 0x36 */ u8 unk36;
-    /* 0x37 */ u8 unk37;
+    /* 0x36 */ u8 moveTimer;
+    /* 0x37 */ u8 biteTimer;
 } PizzaCursor;
 
 typedef struct PizzaPlayerWork {
@@ -386,16 +396,17 @@ typedef struct PizzaPlayerWork {
     /* 0x158 */ PizzaCursor *cursor;
 } PizzaPlayerWork;
 
-extern s16 D_80109350_eatsa_pizza;
+extern s16 eatsaPizza_State;
 s32 MgPlayerStateGet();
 u32 MgStickSmooth(omObjData *, s8, s8);
-void func_80105F24_eatsa_pizza(f32, f32, f32, Vec *);
-u16 func_801070E8_eatsa_pizza(omObjData *);
-void func_801078C4_eatsa_pizza(omObjData *);
-void func_80107A64_eatsa_pizza(omObjData *);
-s32 func_80107E6C_eatsa_pizza(omObjData *);
+void eatsaPizza_ScreenToWorld(f32, f32, f32, Vec *);
+u16 eatsaPizza_CpuPlay(omObjData *);
+void eatsaPizza_PlayerPush(omObjData *);
+void eatsaPizza_PlayerBlock(omObjData *);
+s32 eatsaPizza_PlayerBite(omObjData *);
 
-void func_8010679C_eatsa_pizza(omObjData *obj) {
+// Per frame: move by stick or CPU, bite on A, then cheer or slump at the end.
+void eatsaPizza_PlayerUpdate(omObjData *obj) {
     f32 pos[11];
     u16 btn;
     PizzaPlayerWork *w;
@@ -422,8 +433,8 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
     if (c->col >= 5) {
         c->col -= 5;
     }
-    switch (D_80109350_eatsa_pizza) {
-        case 2:
+    switch (eatsaPizza_State) {
+        case EATSA_PLAY:
             c = w->cursor;
             pad = w->pad;
             if (mode == 2) {
@@ -437,7 +448,7 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
                 c->prevCol = c->col;
                 c->prevRow = c->row;
             } else {
-                btn = func_801070E8_eatsa_pizza(obj);
+                btn = eatsaPizza_CpuPlay(obj);
                 sy = 48;
                 sx = 48;
             }
@@ -491,38 +502,38 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
                 if (HmfModelData[obj->model[0]].unk40 == 0.0) {
                     hit = 1;
                 }
-                c->unk36 = 4;
+                c->moveTimer = 4;
                 c->x -= sindf(target) * w->speed * 0.1;
                 c->y -= cosdf(target) * w->speed * 0.1;
             }
-            if (c->unk37 != 0) {
+            if (c->biteTimer != 0) {
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                c->unk37--;
+                c->biteTimer--;
             } else {
                 Hu3DMotionSpeedSet(obj->model[0], w->speed * 0.075);
             }
             break;
-        case 0:
-        case 1:
+        case EATSA_INTRO:
+        case EATSA_START:
             break;
-        case 3:
-        case 4:
+        case EATSA_JUDGE:
+        case EATSA_RESULT:
             MgPlayerMotionSet(obj, 0);
             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-            c->unk36 = 2;
+            c->moveTimer = 2;
             break;
-        case 5:
-            if (c->unk36 != 0) {
-                if (c->unk34 != 0) {
+        case EATSA_RESULT_END:
+            if (c->moveTimer != 0) {
+                if (c->winF != 0) {
                     MgPlayerMotionSet(obj, 13);
-                    CharVoicePlayPanPlayer(c->unk2C, c->side * 40 + 44, c->unk30);
+                    CharVoicePlayPanPlayer(c->winVoice, c->side * 40 + 44, c->player);
                     GwPlayer[w->player].bonusCoin += 10;
                 } else {
                     MgPlayerMotionSet(obj, 14);
                 }
             }
             break;
-        case 6:
+        case EATSA_FADE:
             if (w != NULL) {
                 HuMemFree(w->unkE8);
                 HuMemFree(w->cursor);
@@ -530,16 +541,16 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
                 obj->data = NULL;
                 obj->func = NULL;
             }
-        case 7:
+        case EATSA_EXIT:
             return;
     }
     if (btn & 0x8000) {
-        res = func_80107E6C_eatsa_pizza(obj);
+        res = eatsaPizza_PlayerBite(obj);
         if (res) {
             hit = res;
         }
-        if (c->unk37 == 0) {
-            c->unk37 = 16;
+        if (c->biteTimer == 0) {
+            c->biteTimer = 16;
         }
     }
     if (hit == 1) {
@@ -549,10 +560,10 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
     } else if (hit == 2) {
         CharFXPlay(0x347, GwPlayer[w->player].chr);
     }
-    if (c->unk36 != 0) {
-        c->unk36--;
-        func_801078C4_eatsa_pizza(obj);
-        func_80107A64_eatsa_pizza(obj);
+    if (c->moveTimer != 0) {
+        c->moveTimer--;
+        eatsaPizza_PlayerPush(obj);
+        eatsaPizza_PlayerBlock(obj);
     }
     if (c->side == 0) {
         if (c->x < -144.0f) {
@@ -575,21 +586,22 @@ void func_8010679C_eatsa_pizza(omObjData *obj) {
     if (c->y > 104.0f) {
         c->y = 104.0f;
     }
-    func_80105F24_eatsa_pizza(c->x, c->y, c->z, (Vec *)pos);
+    eatsaPizza_ScreenToWorld(c->x, c->y, c->z, (Vec *)pos);
     obj->trans.x = pos[0];
     obj->trans.y = pos[1];
     MgPlayerMotionUpdate(obj);
 }
 
-extern s16 D_8010927A_eatsa_pizza[];
-extern s16 D_801092C0_eatsa_pizza[][5][7];
-u32 func_80108F4C_eatsa_pizza(void);
-void *func_801090B4_eatsa_pizza(s16, s16);
-void func_801083A8_eatsa_pizza(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2);
+extern s16 eatsaPizza_ToppingSpr[];
+extern s16 eatsaPizza_CellToppings[][5][7];
+u32 eatsaPizza_Rand(void);
+void *eatsaPizza_SprBmpGet(s16, s16);
+void eatsaPizza_PlayerDataGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2);
 f32 atan2df(f32 y, f32 x);
 int abs(int);
 
-u16 func_801070E8_eatsa_pizza(omObjData *obj) {
+// CPU: head for the nearest toppings and press A.
+u16 eatsaPizza_CpuPlay(omObjData *obj) {
     PizzaSetupWork *data;
     PizzaSetupCursor *cur;
     s16 col;
@@ -621,10 +633,10 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
 
     found = 0;
     best = 65536.0f;
-    func_801083A8_eatsa_pizza(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
-    ret = ((s32)func_80108F4C_eatsa_pizza() % (9 - cur->dif * 2) == 0) << 15;
-    if (cur->unk2A >= 4) {
-        a = cur->comAngle + 60.0 - (s32)((func_80108F4C_eatsa_pizza() & 1) * 120);
+    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    ret = ((s32)eatsaPizza_Rand() % (9 - cur->dif * 2) == 0) << 15;
+    if (cur->pushedFrames >= 4) {
+        a = cur->comAngle + 60.0 - (s32)((eatsaPizza_Rand() & 1) * 120);
         if (a > 360.0) {
             a -= 360.0;
         }
@@ -632,12 +644,12 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
             a += 360.0;
         }
         cur->comAngle = a;
-        cur->unk28 = (func_80108F4C_eatsa_pizza() & 7) + 5;
+        cur->turnTimer = (eatsaPizza_Rand() & 7) + 5;
     }
     if (data->angle != cur->comAngle) {
         return ret;
     }
-    if (--cur->unk28 != 0) {
+    if (--cur->turnTimer != 0) {
         return ret;
     }
     if (cur->side != 0) {
@@ -645,7 +657,7 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
     } else {
         tx = cur->x + 160.0f;
     }
-    a = data->angle + (f32)(s32)(func_80108F4C_eatsa_pizza() - 0x8000) * (1.0 / 32768.0) * 20.0;
+    a = data->angle + (f32)(s32)(eatsaPizza_Rand() - 0x8000) * (1.0 / 32768.0) * 20.0;
     tx = tx - (sindf(a) * 4.0);
     ty = (cur->y + 120.0f) - (cosdf(a) * 4.0);
     if (cur->prevCol == -1 || cur->prevRow == -1) {
@@ -654,10 +666,10 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
     }
     col = cur->prevCol;
     row = cur->prevRow;
-    if (D_801092C0_eatsa_pizza[cur->side][col][row] != 0) {
+    if (eatsaPizza_CellToppings[cur->side][col][row] != 0) {
         // The do-while is needed to match (register allocation).
         do {
-            img = func_801090B4_eatsa_pizza(D_8010927A_eatsa_pizza[cur->side], 0);
+            img = eatsaPizza_SprBmpGet(eatsaPizza_ToppingSpr[cur->side], 0);
             for (j = 0; j < 32; j++) {
                 t = j + 8;
                 y = (row << 5) + t;
@@ -668,7 +680,7 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
                         dy = ty - y;
                         d = sqrtf(dx * dx + dy * dy);
                         if (!(best < d)) {
-                            cur->unk28 = (func_80108F4C_eatsa_pizza() & 3) + 3;
+                            cur->turnTimer = (eatsaPizza_Rand() & 3) + 3;
                             best = d;
                             bx = x;
                             by = y;
@@ -678,10 +690,10 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
             }
         } while (0);
     } else {
-        r = func_80108F4C_eatsa_pizza() & 1;
+        r = eatsaPizza_Rand() & 1;
         while ((++r) < 7) {
-            prevCol = D_80109268_eatsa_pizza[cur->side][cur->slot ^ 1]->prevCol;
-            prevRow = D_80109268_eatsa_pizza[cur->side][cur->slot ^ 1]->prevRow;
+            prevCol = eatsaPizza_Cursors[cur->side][cur->slot ^ 1]->prevCol;
+            prevRow = eatsaPizza_Cursors[cur->side][cur->slot ^ 1]->prevRow;
             for (i = r; i >= -r; i--) {
                 j = r - abs(i);
                 for (m = 0; m < 2; m++, j = -j) {
@@ -694,7 +706,7 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
                     dy = (ty - (y << 5)) + 24.0f;
                     d = sqrtf(dx * dx + dy * dy);
                     if (!(best < d)) {
-                        v = D_801092C0_eatsa_pizza[cur->side][x][y];
+                        v = eatsaPizza_CellToppings[cur->side][x][y];
                         if (v != 0) {
                             best = d;
                             found = v;
@@ -717,7 +729,7 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
         }
         bx = (bestCol << 5) + 16;
         by = (bestRow << 5) + 24;
-        cur->unk28 = (func_80108F4C_eatsa_pizza() & 7) + 5;
+        cur->turnTimer = (eatsaPizza_Rand() & 7) + 5;
     }
     a = atan2df(tx - bx, ty - by);
     if (a > 360.0) {
@@ -730,7 +742,8 @@ u16 func_801070E8_eatsa_pizza(omObjData *obj) {
     return ret;
 }
 
-void func_801078C4_eatsa_pizza(omObjData *obj) {
+// Push this player out of any other player they overlap.
+void eatsaPizza_PlayerPush(omObjData *obj) {
     PizzaSetupWork *data;
     PizzaSetupCursor *cur;
     PizzaSetupWork *otherData;
@@ -745,14 +758,14 @@ void func_801078C4_eatsa_pizza(omObjData *obj) {
     s32 j;
 
     hits = 0;
-    func_801083A8_eatsa_pizza(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
-    size = cur->unk1C;
+    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    size = cur->radius;
     for (i = 0, j = 0; i < 4; i++, j++) {
         if (data->player != j) {
-            func_801083A8_eatsa_pizza(D_800EC598_minigame[i], (func_800E1BA8_minigame_ObjData **)&otherData, (s32 *)&other);
+            eatsaPizza_PlayerDataGet(D_800EC598_minigame[i], (func_800E1BA8_minigame_ObjData **)&otherData, (s32 *)&other);
             dx = other->x - cur->x;
             dy = other->y - cur->y;
-            otherSize = other->unk1C;
+            otherSize = other->radius;
             dist = sqrtf(dx * dx + dy * dy);
             if (dist < size + otherSize) {
                 if (dist != 0.0) {
@@ -767,13 +780,14 @@ void func_801078C4_eatsa_pizza(omObjData *obj) {
         }
     }
     if (hits != 0) {
-        cur->unk2A++;
+        cur->pushedFrames++;
     } else {
-        cur->unk2A = 0;
+        cur->pushedFrames = 0;
     }
 }
 
-void func_80107A64_eatsa_pizza(omObjData *obj) {
+// Stop the player moving into pizza that has not been eaten yet.
+void eatsaPizza_PlayerBlock(omObjData *obj) {
     PizzaSetupWork *data;
     PizzaSetupCursor *cur;
     u8 *mask;
@@ -797,8 +811,8 @@ void func_80107A64_eatsa_pizza(omObjData *obj) {
 
     best = bx = by = 65535.0f;
     hits = 0;
-    func_801083A8_eatsa_pizza(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
-    mask = func_801090B4_eatsa_pizza(D_8010927E_eatsa_pizza[cur->side], 0);
+    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    mask = eatsaPizza_SprBmpGet(eatsaPizza_PizzaSpr[cur->side], 0);
     cx = cur->x + 160.0f;
     cy = cur->y + 120.0f;
     y0 = cy - 16.0f;
@@ -839,20 +853,21 @@ void func_80107A64_eatsa_pizza(omObjData *obj) {
             }
         }
     }
-    if (hits != 0 && best < cur->unk1C) {
+    if (hits != 0 && best < cur->radius) {
         dx = bx - cur->prevX;
         dy = by - cur->prevY;
         d = sqrtf(dx * dx + dy * dy);
         if (d != 0.0) {
             dx /= d;
             dy /= d;
-            cur->x = bx - dx * cur->unk1C;
-            cur->y = by - dy * cur->unk1C;
+            cur->x = bx - dx * cur->radius;
+            cur->y = by - dy * cur->radius;
         }
     }
 }
 
-s32 func_80107E6C_eatsa_pizza(omObjData *obj) {
+// Eat away the pizza in front of the player and count the toppings removed.
+s32 eatsaPizza_PlayerBite(omObjData *obj) {
     PizzaSetupWork *data;
     PizzaSetupCursor *cur;
     u16 color;
@@ -882,10 +897,10 @@ s32 func_80107E6C_eatsa_pizza(omObjData *obj) {
     // always 0 (stat is not used again), but the test is needed to match
     stat = obj->stat;
     ret = (stat & 1) > 1;
-    func_801083A8_eatsa_pizza(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
-    img = func_801090B4_eatsa_pizza(D_8010927A_eatsa_pizza[cur->side], 0);
-    mask = func_801090B4_eatsa_pizza(D_8010927E_eatsa_pizza[cur->side], 0);
-    brush = func_801090B4_eatsa_pizza(D_80109282_eatsa_pizza[0], 0);
+    eatsaPizza_PlayerDataGet(obj, (func_800E1BA8_minigame_ObjData **)&data, (s32 *)&cur);
+    img = eatsaPizza_SprBmpGet(eatsaPizza_ToppingSpr[cur->side], 0);
+    mask = eatsaPizza_SprBmpGet(eatsaPizza_PizzaSpr[cur->side], 0);
+    brush = eatsaPizza_SprBmpGet(eatsaPizza_BiteSpr[0], 0);
     if (cur->side != 0) {
         cx = cur->x - 2.0 * sindf(data->angle);
     } else {
@@ -964,49 +979,53 @@ s32 func_80107E6C_eatsa_pizza(omObjData *obj) {
                     img[p * 2 + 1] &= 0xFFFE;
                     img[q * 2] &= 0xFFFE;
                     img[q * 2 + 1] &= 0xFFFE;
-                    D_801092B8_eatsa_pizza[cur->side] -= n;
-                    D_801092C0_eatsa_pizza[cur->side][x >> 5][(y - 8) >> 5] -= n;
+                    eatsaPizza_ToppingsLeft[cur->side] -= n;
+                    eatsaPizza_CellToppings[cur->side][x >> 5][(y - 8) >> 5] -= n;
                 }
             }
         }
     }
     if (ret != 0) {
-        func_80108E48_eatsa_pizza(color, (struct EatsaPizzaTopping *)cur);
+        eatsaPizza_CrumbSpawn(color, (struct EatsaPizzaTopping *)cur);
         ret = (ret & 0x8000) ? 3 : 2;
     }
     return ret;
 }
 
-void func_801083A8_eatsa_pizza(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2) {
+// Return a player object's data and its cursor.
+void eatsaPizza_PlayerDataGet(omObjData *arg0, func_800E1BA8_minigame_ObjData **arg1, s32 *arg2) {
     func_800E1BA8_minigame_ObjData *temp_data = arg0->data;
 
     *arg1 = temp_data;
     *arg2 = temp_data->unk158;
 }
 
-void func_801083BC_eatsa_pizza(void) {
+// Create the background and pizza objects.
+void eatsaPizza_GameObjsCreate(void) {
     D_800EBE28_minigame = 0;
     MgStageObjSet(0);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, func_80108470_eatsa_pizza);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, func_801084F8_eatsa_pizza);
-    D_80109350_eatsa_pizza = 0;
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, eatsaPizza_BackCreate);
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = omAddObj(5, 1, 0, -1, eatsaPizza_PizzaCreate);
+    eatsaPizza_State = EATSA_INTRO;
 }
 
-extern s16 D_80109278_eatsa_pizza;
-extern s16 D_80109288_eatsa_pizza[];
-s16 func_80108FA4_eatsa_pizza(s32 arg0);
-s16 func_80108FEC_eatsa_pizza(s16 sprite, s16 count);
-void func_801087DC_eatsa_pizza(omObjData *);
+extern s16 eatsaPizza_BackSpr;
+extern s16 eatsaPizza_BackGrp[];
+s16 eatsaPizza_SprFileRead(s32 arg0);
+s16 eatsaPizza_SprGrpMake(s16 sprite, s16 count);
+void eatsaPizza_GameUpdate(omObjData *);
 
-void func_80108470_eatsa_pizza(omObjData *obj) {
-    D_80109278_eatsa_pizza = func_80108FA4_eatsa_pizza(0x2C0000);
-    D_80109288_eatsa_pizza[0] = func_80108FEC_eatsa_pizza(D_80109278_eatsa_pizza, 1);
-    HuSprPosSet(D_80109288_eatsa_pizza[0], 0, 0xA0, 0x78);
-    HuSprAttrSet(D_80109288_eatsa_pizza[0], 0, 0x4000);
-    obj->func = func_801087DC_eatsa_pizza;
+// Show the background picture, then run the game flow.
+void eatsaPizza_BackCreate(omObjData *obj) {
+    eatsaPizza_BackSpr = eatsaPizza_SprFileRead(0x2C0000);
+    eatsaPizza_BackGrp[0] = eatsaPizza_SprGrpMake(eatsaPizza_BackSpr, 1);
+    HuSprPosSet(eatsaPizza_BackGrp[0], 0, 0xA0, 0x78);
+    HuSprAttrSet(eatsaPizza_BackGrp[0], 0, 0x4000);
+    obj->func = eatsaPizza_GameUpdate;
 }
 
-void func_801084F8_eatsa_pizza(omObjData *obj) {
+// Load both halves of the pizza and count their toppings.
+void eatsaPizza_PizzaCreate(omObjData *obj) {
     s32 i;
     s32 x;
     s32 y;
@@ -1016,175 +1035,178 @@ void func_801084F8_eatsa_pizza(omObjData *obj) {
         u16 *image;
         u8 *mask;
 
-        D_8010927A_eatsa_pizza[i] = func_80108FA4_eatsa_pizza((i + 1) | 0x2C0000);
-        D_8010928A_eatsa_pizza[i] = func_80108FEC_eatsa_pizza(D_8010927A_eatsa_pizza[i], 1);
-        HuSprAttrSet(D_8010928A_eatsa_pizza[i], 0, 0x1008);
-        image = func_801090B4_eatsa_pizza(D_8010927A_eatsa_pizza[i], 0);
+        eatsaPizza_ToppingSpr[i] = eatsaPizza_SprFileRead((i + 1) | 0x2C0000);
+        eatsaPizza_PizzaGrps[i] = eatsaPizza_SprGrpMake(eatsaPizza_ToppingSpr[i], 1);
+        HuSprAttrSet(eatsaPizza_PizzaGrps[i], 0, 0x1008);
+        image = eatsaPizza_SprBmpGet(eatsaPizza_ToppingSpr[i], 0);
         for (y = 0; y < 240; y++) {
             for (x = 0; x < 160; x++) {
                 if (image[y * 160 + x] & 1) {
-                    D_801092B8_eatsa_pizza[i]++;
-                    D_801092C0_eatsa_pizza[i][x >> 5][(y - 8) >> 5]++;
+                    eatsaPizza_ToppingsLeft[i]++;
+                    eatsaPizza_CellToppings[i][x >> 5][(y - 8) >> 5]++;
                 }
             }
         }
-        D_8010927E_eatsa_pizza[i] = func_80108FA4_eatsa_pizza((i + 3) | 0x2C0000);
-        mask = func_801090B4_eatsa_pizza(D_8010927E_eatsa_pizza[i], 0);
+        eatsaPizza_PizzaSpr[i] = eatsaPizza_SprFileRead((i + 3) | 0x2C0000);
+        mask = eatsaPizza_SprBmpGet(eatsaPizza_PizzaSpr[i], 0);
         for (x = 0; x < 0x4B00; x++) {
             if ((mask[x] & 0xF) && !(mask[x] & 8)) {
-                D_8010934C_eatsa_pizza[i]++;
+                eatsaPizza_PizzaPixels[i]++;
             }
             if ((mask[x] & 0xF0) && !(mask[x] & 0x80)) {
-                D_8010934C_eatsa_pizza[i]++;
+                eatsaPizza_PizzaPixels[i]++;
             }
         }
     }
-    HuSprPosSet(D_8010928A_eatsa_pizza[0], 0, 80, 120);
-    HuSprPosSet(D_8010928A_eatsa_pizza[1], 0, 240, 120);
-    D_80109282_eatsa_pizza[0] = func_80108FA4_eatsa_pizza(0x2C0005);
-    D_80109282_eatsa_pizza[1] = func_80108FA4_eatsa_pizza(0x2C0006);
-    group = D_8010928A_eatsa_pizza[2] = HuSprGrpCreate(16, 0);
+    HuSprPosSet(eatsaPizza_PizzaGrps[0], 0, 80, 120);
+    HuSprPosSet(eatsaPizza_PizzaGrps[1], 0, 240, 120);
+    eatsaPizza_BiteSpr[0] = eatsaPizza_SprFileRead(0x2C0005);
+    eatsaPizza_BiteSpr[1] = eatsaPizza_SprFileRead(0x2C0006);
+    group = eatsaPizza_PizzaGrps[2] = HuSprGrpCreate(16, 0);
     for (i = 0; i < 16; i++) {
         HuSprAttrSet(group, i, 0x9000);
-        D_80109298_eatsa_pizza[i] = 0;
+        eatsaPizza_CrumbUsedF[i] = 0;
     }
-    obj->func = (omObjFunc)func_80108C50_eatsa_pizza;
+    obj->func = (omObjFunc)eatsaPizza_CrumbUpdate;
 }
 
-extern s32 D_80109138_eatsa_pizza;
-extern u16 D_8010913C_eatsa_pizza;
-extern s32 D_80109140_eatsa_pizza;
-extern s16 D_80109144_eatsa_pizza;
-extern s32 D_80109260_eatsa_pizza[];
+extern s32 eatsaPizza_WaitTimer;
+extern u16 eatsaPizza_TimeLeft;
+extern s32 eatsaPizza_WinSide;
+extern s16 eatsaPizza_SeqTimer;
+extern s32 eatsaPizza_StartToppings[];
 extern u16 D_800D530C_main;
 
-void func_801087DC_eatsa_pizza(omObjData *obj) {
+// Messages, timer and result.
+void eatsaPizza_GameUpdate(omObjData *obj) {
     s32 i;
 
-    switch (D_80109350_eatsa_pizza) {
-        case 0:
+    switch (eatsaPizza_State) {
+        case EATSA_INTRO:
             GMesCreate(5);
-            D_8010913C_eatsa_pizza = 900;
-            D_80109350_eatsa_pizza++;
-        case 1:
+            eatsaPizza_TimeLeft = 900;
+            eatsaPizza_State++;
+        case EATSA_START:
             if (WipeStatGet() == 0) {
-                if (++D_80109144_eatsa_pizza == 1) {
+                if (++eatsaPizza_SeqTimer == 1) {
                     HuAudSeqPlay(0x36);
                 }
             }
             if (GMesStatGet() == 0) {
-                D_80109350_eatsa_pizza++;
-                GMesCreate(0x1A, (D_8010913C_eatsa_pizza + 29) / 30, 160, 32);
+                eatsaPizza_State++;
+                GMesCreate(0x1A, (eatsaPizza_TimeLeft + 29) / 30, 160, 32);
                 HuAudFXPlay(0xE);
                 for (i = 0; i < 2; i++) {
-                    D_80109260_eatsa_pizza[i] = D_801092B8_eatsa_pizza[i];
+                    eatsaPizza_StartToppings[i] = eatsaPizza_ToppingsLeft[i];
                 }
             }
             break;
-        case 2:
+        case EATSA_PLAY:
             for (i = 0; i < 2; i++) {
-                if (D_801092B8_eatsa_pizza[i] == 0) {
-                    D_80109350_eatsa_pizza = 3;
+                if (eatsaPizza_ToppingsLeft[i] == 0) {
+                    eatsaPizza_State = EATSA_JUDGE;
                 }
             }
-            D_8010913C_eatsa_pizza--;
-            GMesTimerValueSet((D_8010913C_eatsa_pizza + 29) / 30);
-            if (D_8010913C_eatsa_pizza == 0) {
-                D_80109350_eatsa_pizza = 3;
+            eatsaPizza_TimeLeft--;
+            GMesTimerValueSet((eatsaPizza_TimeLeft + 29) / 30);
+            if (eatsaPizza_TimeLeft == 0) {
+                eatsaPizza_State = EATSA_JUDGE;
             }
             break;
-        case 3:
+        case EATSA_JUDGE:
             for (i = 0; i < 2; i++) {
-                HuSprAttrSet(D_8010928A_eatsa_pizza[i], 0, 0x4000);
+                HuSprAttrSet(eatsaPizza_PizzaGrps[i], 0, 0x4000);
             }
-            if (D_80109260_eatsa_pizza[0] != D_801092B8_eatsa_pizza[0] || D_80109260_eatsa_pizza[1] != D_801092B8_eatsa_pizza[1]) {
-                if (D_801092B8_eatsa_pizza[0] < D_801092B8_eatsa_pizza[1]) {
-                    D_80109268_eatsa_pizza[0][0]->unk34 = 1;
-                    D_80109268_eatsa_pizza[0][1]->unk34 = 1;
-                    D_80109140_eatsa_pizza = 0;
+            if (eatsaPizza_StartToppings[0] != eatsaPizza_ToppingsLeft[0] || eatsaPizza_StartToppings[1] != eatsaPizza_ToppingsLeft[1]) {
+                if (eatsaPizza_ToppingsLeft[0] < eatsaPizza_ToppingsLeft[1]) {
+                    eatsaPizza_Cursors[0][0]->winF = 1;
+                    eatsaPizza_Cursors[0][1]->winF = 1;
+                    eatsaPizza_WinSide = 0;
                 } else {
-                    D_80109268_eatsa_pizza[1][0]->unk34 = 1;
-                    D_80109268_eatsa_pizza[1][1]->unk34 = 1;
-                    D_80109140_eatsa_pizza = 1;
+                    eatsaPizza_Cursors[1][0]->winF = 1;
+                    eatsaPizza_Cursors[1][1]->winF = 1;
+                    eatsaPizza_WinSide = 1;
                 }
             } else {
-                D_80109140_eatsa_pizza = -1;
+                eatsaPizza_WinSide = -1;
             }
             GMesTimerEnd();
             GMesCreate(0x10);
             HuAudSeqFadeOut(120);
-            D_80109138_eatsa_pizza = 15;
-            D_80109350_eatsa_pizza++;
+            eatsaPizza_WaitTimer = 15;
+            eatsaPizza_State++;
             break;
-        case 4:
+        case EATSA_RESULT:
             if (GMesStatGet() == 0) {
-                if (--D_80109138_eatsa_pizza == 0) {
-                    if (D_80109140_eatsa_pizza == -1) {
+                if (--eatsaPizza_WaitTimer == 0) {
+                    if (eatsaPizza_WinSide == -1) {
                         GMesCreate(0x20);
                         HuAudSeqPlay(0x6C);
                     } else {
-                        GMesCreate(0x1E, GwPlayer[D_80109268_eatsa_pizza[D_80109140_eatsa_pizza][0]->player].chr, GwPlayer[D_80109268_eatsa_pizza[D_80109140_eatsa_pizza][1]->player].chr);
+                        GMesCreate(0x1E, GwPlayer[eatsaPizza_Cursors[eatsaPizza_WinSide][0]->player].chr, GwPlayer[eatsaPizza_Cursors[eatsaPizza_WinSide][1]->player].chr);
                         HuAudSeqPlay(0x66);
                     }
-                    D_80109138_eatsa_pizza = 15;
-                    D_80109350_eatsa_pizza++;
+                    eatsaPizza_WaitTimer = 15;
+                    eatsaPizza_State++;
                 }
             }
             break;
-        case 5:
+        case EATSA_RESULT_END:
             if (GMesStatGet() == 0) {
-                if (--D_80109138_eatsa_pizza == 0) {
-                    D_80109350_eatsa_pizza++;
+                if (--eatsaPizza_WaitTimer == 0) {
+                    eatsaPizza_State++;
                 }
             }
             break;
-        case 6:
-            if (D_80109138_eatsa_pizza != 0) {
-                if (--D_80109138_eatsa_pizza == 0) {
-                    D_80109350_eatsa_pizza++;
+        case EATSA_FADE:
+            if (eatsaPizza_WaitTimer != 0) {
+                if (--eatsaPizza_WaitTimer == 0) {
+                    eatsaPizza_State++;
                 }
             } else {
-                D_80109138_eatsa_pizza = 16;
-                WipeCreateOut(0, D_80109138_eatsa_pizza);
-                HuAudSeqFadeOut(D_80109138_eatsa_pizza);
-                HuAudFXFadeOutAll(D_80109138_eatsa_pizza);
+                eatsaPizza_WaitTimer = 16;
+                WipeCreateOut(0, eatsaPizza_WaitTimer);
+                HuAudSeqFadeOut(eatsaPizza_WaitTimer);
+                HuAudFXFadeOutAll(eatsaPizza_WaitTimer);
             }
             break;
-        case 7:
+        case EATSA_EXIT:
             HuAudSeqStop();
             omOvlReturnEx(1);
             break;
     }
     if (D_800D530C_main == 1 && WipeStatGet() == 0) {
-        D_80109350_eatsa_pizza = 6;
+        eatsaPizza_State = EATSA_FADE;
     }
 }
 
-extern s16 D_80109298_eatsa_pizza[];
-extern s16 D_8010928E_eatsa_pizza;
+extern s16 eatsaPizza_CrumbUsedF[];
+extern s16 eatsaPizza_CrumbGrp;
 
-void func_80108C50_eatsa_pizza(void) {
+// Hide each crumb burst when its animation ends.
+void eatsaPizza_CrumbUpdate(void) {
     HuSprite *sprite;
     s16 group;
     s32 i;
 
-    group = D_8010928E_eatsa_pizza;
+    group = eatsaPizza_CrumbGrp;
     for (i = 0; i < 16; i++) {
-        if (D_80109298_eatsa_pizza[i] != 0) {
+        if (eatsaPizza_CrumbUsedF[i] != 0) {
             sprite = HuSprGet(group, i);
             HuSprAnmFlagsGet(group, i);
             if (sprite->unk_8A >= sprite->unk_84->unk10 - 1) {
                 HuSprAttrSet(group, i, 0x8000);
-                D_80109298_eatsa_pizza[i] = 0;
+                eatsaPizza_CrumbUsedF[i] = 0;
             }
         }
     }
 }
 
-extern s16 D_8010928E_eatsa_pizza;
-extern s16 D_80109298_eatsa_pizza[16];
+extern s16 eatsaPizza_CrumbGrp;
+extern s16 eatsaPizza_CrumbUsedF[16];
 
-s16 func_80108D1C_eatsa_pizza(s16 id, s16 x, s16 y, f32 scale) {
+// Start a crumb burst in a free slot.
+s16 eatsaPizza_CrumbCreate(s16 id, s16 x, s16 y, f32 scale) {
     s16 grp;
     s32 i;
 
@@ -1192,15 +1214,15 @@ s16 func_80108D1C_eatsa_pizza(s16 id, s16 x, s16 y, f32 scale) {
         return -1;
     }
     for (i = 0; i < 16; i++) {
-        if (D_80109298_eatsa_pizza[i] == 0) {
+        if (eatsaPizza_CrumbUsedF[i] == 0) {
             break;
         }
     }
     if (i >= 16) {
         return -1;
     }
-    D_80109298_eatsa_pizza[i] = 1;
-    grp = D_8010928E_eatsa_pizza;
+    eatsaPizza_CrumbUsedF[i] = 1;
+    grp = eatsaPizza_CrumbGrp;
     HuSprResSet(grp, i, id, 0);
     HuSprAnmModeSet(grp, i, 2);
     HuSprPosSet(grp, i, x, y);
@@ -1215,17 +1237,18 @@ typedef struct EatsaPizzaTopping {
     /* 0x08 */ char unk08[0xC];
     /* 0x14 */ f32 scale;
 } EatsaPizzaTopping;
-extern s16 D_80109284_eatsa_pizza;
+extern s16 eatsaPizza_CrumbSpr;
 
-s16 func_80108E48_eatsa_pizza(u16 color, EatsaPizzaTopping *topping) {
+// Crumbs at the player in the color of what was eaten.
+s16 eatsaPizza_CrumbSpawn(u16 color, EatsaPizzaTopping *topping) {
     s32 group;
     s32 member;
     s32 r;
     s32 g;
     s32 b;
 
-    group = D_8010928E_eatsa_pizza;
-    member = func_80108D1C_eatsa_pizza(D_80109284_eatsa_pizza, topping->x + 160.0, (s32)(topping->y + 120.0), topping->scale);
+    group = eatsaPizza_CrumbGrp;
+    member = eatsaPizza_CrumbCreate(eatsaPizza_CrumbSpr, topping->x + 160.0, (s32)(topping->y + 120.0), topping->scale);
     if (member == -1) {
         return -1;
     }
@@ -1237,16 +1260,18 @@ s16 func_80108E48_eatsa_pizza(u16 color, EatsaPizzaTopping *topping) {
     return member;
 }
 
-u32 func_80108F4C_eatsa_pizza(void) {
+// Random number from 0 to 0xFFFF.
+u32 eatsaPizza_Rand(void) {
     u32 temp_v0;
 
-    D_80109148_eatsa_pizza = (D_80109148_eatsa_pizza * 0x41C64E6D) + 0x3039;
-    temp_v0 = (rand8() & 0xFF) + D_80109148_eatsa_pizza;
-    D_80109148_eatsa_pizza = temp_v0;
+    eatsaPizza_RandSeed = (eatsaPizza_RandSeed * 0x41C64E6D) + 0x3039;
+    temp_v0 = (rand8() & 0xFF) + eatsaPizza_RandSeed;
+    eatsaPizza_RandSeed = temp_v0;
     return temp_v0 >> 0x10;
 }
 
-s16 func_80108FA4_eatsa_pizza(s32 arg0) {
+// Load a sprite from a file.
+s16 eatsaPizza_SprFileRead(s32 arg0) {
     s16 temp_s0;
     void *temp_v0;
 
@@ -1256,7 +1281,8 @@ s16 func_80108FA4_eatsa_pizza(s32 arg0) {
     return temp_s0;
 }
 
-s16 func_80108FEC_eatsa_pizza(s16 sprite, s16 count) {
+// Make a sprite group with copies of one sprite.
+s16 eatsaPizza_SprGrpMake(s16 sprite, s16 count) {
     s16 group;
     s32 i;
 
@@ -1273,7 +1299,8 @@ s16 func_80108FEC_eatsa_pizza(s16 sprite, s16 count) {
     return group;
 }
 
-void *func_801090B4_eatsa_pizza(s16 sprite, s16 index) {
+// Pointer to a sprite's picture data.
+void *eatsaPizza_SprBmpGet(s16 sprite, s16 index) {
     HuSprite_Unk84_Unk00_Struct *entry;
 
     entry = &HuSprResGet(sprite)->unk00[index];

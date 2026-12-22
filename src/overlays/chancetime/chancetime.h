@@ -10,7 +10,7 @@
 // 5 all stars, 6 to 8 are 3, 2 and 1 stars. The prize reel has 13 entries taken from a strip
 // chosen by the turn tier.
 //
-// Seven trumpeters run in at the start. Two of them stay at the sides as "the pair". A second
+// Seven Toads run in at the start. Two of them stay at the sides as "the pair". A second
 // trumpet routine for the pair exists but nothing starts it.
 
 #endif

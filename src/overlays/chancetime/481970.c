@@ -18,13 +18,13 @@ extern s8 chancetime_turnTier;
 void chancetime_UpdateScene(omObjData *);
 void chancetime_PlayerProc(void);
 void chancetime_PairProc(void);
-void chancetime_Trumpeter0Proc(void);
-void chancetime_Trumpeter1Proc(void);
-void chancetime_Trumpeter2Proc(void);
-void chancetime_Trumpeter3Proc(void);
-void chancetime_Trumpeter4Proc(void);
-void chancetime_Trumpeter5Proc(void);
-void chancetime_Trumpeter6Proc(void);
+void chancetime_Toad0Proc(void);
+void chancetime_Toad1Proc(void);
+void chancetime_Toad2Proc(void);
+void chancetime_Toad3Proc(void);
+void chancetime_Toad4Proc(void);
+void chancetime_Toad5Proc(void);
+void chancetime_Toad6Proc(void);
 void chancetime_ReelsProc(void);
 void chancetime_TradeProc(void);
 void chancetime_CameraInit(void);
@@ -95,13 +95,13 @@ done:
     obj->work[0] = 3;
     omAddPrcObj(chancetime_PlayerProc, 0x1001, 0x2000, 0);
     omAddPrcObj(chancetime_PairProc, 0x1001, 0x2000, 0);
-    omAddPrcObj(chancetime_Trumpeter0Proc, 0x1001, 0x1000, 0);
-    omAddPrcObj(chancetime_Trumpeter1Proc, 0x1001, 0x1000, 0);
-    omAddPrcObj(chancetime_Trumpeter2Proc, 0x1001, 0x1000, 0);
-    omAddPrcObj(chancetime_Trumpeter3Proc, 0x1001, 0x1000, 0);
-    omAddPrcObj(chancetime_Trumpeter4Proc, 0x1001, 0x1000, 0);
-    omAddPrcObj(chancetime_Trumpeter5Proc, 0x1001, 0x1000, 0);
-    omAddPrcObj(chancetime_Trumpeter6Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Toad0Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Toad1Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Toad2Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Toad3Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Toad4Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Toad5Proc, 0x1001, 0x1000, 0);
+    omAddPrcObj(chancetime_Toad6Proc, 0x1001, 0x1000, 0);
     omAddPrcObj(chancetime_ReelsProc, 0x1001, 0x2000, 0);
     omAddPrcObj(chancetime_TradeProc, 0x1001, 0x2000, 0);
     omAddObj(0, 0, 0, -1, chancetime_UpdateScene);
@@ -127,7 +127,7 @@ s32 chancetime_OpeningDoneCheck(void);
 extern s8 chancetime_sceneState;
 extern s32 chancetime_sceneTimer;
 
-// Run the whole event: the fanfare, the reel machine, the three blocks, then the trade.
+// Run the whole event: the Toads' entrance, the reel machine, the three blocks, then the trade.
 void chancetime_UpdateScene(omObjData *obj) {
     f32 fov = 30.0f;
     s32 state = chancetime_sceneState;

@@ -67,12 +67,12 @@ void chancetime_PairTurnIn(omObjData *obj);
 void espTPLvlSet(u16, s16);
 void espScaleSet(u16, f32, f32);
 
-extern ChanceCast chancetime_trumpeters[];
-extern Vec chancetime_trumpeter0Pos;
+extern ChanceCast chancetime_toads[];
+extern Vec chancetime_toad0Pos;
 extern const char chancetime_faceAnimName[];
-extern void (*chancetime_trumpeter0Func)(void);
+extern void (*chancetime_toad0Func)(void);
 void HmfAnimFlagSet(s16, s32, s32);
-void chancetime_Trumpeter0Intro(omObjData *);
+void chancetime_Toad0Intro(omObjData *);
 
 extern f32 chancetime_slideX;
 void chancetime_PlayerEnter(void);
@@ -93,7 +93,7 @@ extern s32 chancetime_faceLink;
 extern s16 chancetime_burstSprites[];
 s16 HuAnimDataRead(void *);
 
-// Process: load the two trumpeters at the sides, their trumpets and burst effects.
+// Process: load the two Toads at the sides, their trumpets and burst effects.
 void chancetime_PairProc(void) {
     omObjData *obj;
     void *data;
@@ -205,7 +205,7 @@ void chancetime_PairIdle(void) {
 void chancetime_PairDestroy(void) {
 }
 
-// Play the two trumpeters' next motion. Only PairRaise selects it.
+// Play the two Toads' next motion. Only PairRaise selects it.
 void chancetime_PairRaiseStart(omObjData *obj) {
     Hu3DMotionCopy(obj->model[1], obj->motion[2]);
     Hu3DMotionAttrChange(obj->model[1], 2, 0);
@@ -450,7 +450,7 @@ void chancetime_PairRest(void) {
 
 void chancetime_ActorIdle(void);
 
-// Play the two trumpeters' motion for while a message is shown.
+// Play the two Toads' motion for while a message is shown.
 void chancetime_PairTalk(void) {
     omObjData *obj = chancetime_pair.obj;
 
@@ -478,18 +478,18 @@ void chancetime_FaceAnimSet(s16 model, s16 index, s16 motion) {
     }
 }
 
-// Process: the first of the trumpeters that run in at the start.
-void chancetime_Trumpeter0Proc(void) {
+// Process: the first of the Toads that run in at the start.
+void chancetime_Toad0Proc(void) {
     omObjData *obj;
     omObjData *cast;
     void *data;
     s32 anim;
 
     obj = omAddObj(20, 4, 0, -1, NULL);
-    chancetime_trumpeters[0].obj = obj;
+    chancetime_toads[0].obj = obj;
     cast = chancetime_pair.obj;
     obj->model[1] = ModelRead3(0xA0000, 0x2A9);
-    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter0Pos.x, chancetime_trumpeter0Pos.y, chancetime_trumpeter0Pos.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_toad0Pos.x, chancetime_toad0Pos.y, chancetime_toad0Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     data = DataRead(0xA002A);
     anim = (s16)HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, chancetime_faceAnimName);
@@ -499,22 +499,22 @@ void chancetime_Trumpeter0Proc(void) {
     HmfAnimFlagSet(anim, 1, 0);
     HmfAnimBankSet(anim, 0);
     obj->model[2] = ModelRead3(9, 0x2B9);
-    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter0Pos.x, chancetime_trumpeter0Pos.y, chancetime_trumpeter0Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_toad0Pos.x, chancetime_toad0Pos.y, chancetime_toad0Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 30, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeters[0].func = (void (*)(void))chancetime_Trumpeter0Intro;
+    chancetime_toads[0].func = (void (*)(void))chancetime_Toad0Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))chancetime_trumpeter0Func)(obj);
+        ((void (*)(omObjData *))chancetime_toad0Func)(obj);
         HuPrcVSleep();
     }
 }
 
 void chancetime_TurnAndWalk(omObjData *obj, f32 x, f32 y, f32 z, s32 time);
 void chancetime_TitleProc(void);
-extern void (*chancetime_trumpeter0Func)(void);
+extern void (*chancetime_toad0Func)(void);
 // Hop, play the motions, bring up the title, jump forward and leave.
-void chancetime_Trumpeter0Intro(omObjData *obj) {
+void chancetime_Toad0Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     Vec pos;
@@ -584,43 +584,43 @@ void chancetime_Trumpeter0Intro(omObjData *obj) {
     chancetime_TurnAndWalk(obj, 0.0f, 0.0f, 500.0f, 5);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeter0Func = chancetime_ActorIdle;
+    chancetime_toad0Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast chancetime_trumpeters[];
-extern Vec chancetime_trumpeter1Pos;
-extern void (*chancetime_trumpeter1Func)(void);
-void chancetime_Trumpeter1Intro(omObjData *obj);
+extern ChanceCast chancetime_toads[];
+extern Vec chancetime_toad1Pos;
+extern void (*chancetime_toad1Func)(void);
+void chancetime_Toad1Intro(omObjData *obj);
 
-// Process: the second trumpeter.
-void chancetime_Trumpeter1Proc(void) {
+// Process: the second Toad.
+void chancetime_Toad1Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    chancetime_trumpeters[1].obj = obj;
+    chancetime_toads[1].obj = obj;
     cast = chancetime_pair.obj;
-    src = chancetime_trumpeters[0].obj;
+    src = chancetime_toads[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter1Pos.x, chancetime_trumpeter1Pos.y, chancetime_trumpeter1Pos.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_toad1Pos.x, chancetime_toad1Pos.y, chancetime_toad1Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter1Pos.x, chancetime_trumpeter1Pos.y, chancetime_trumpeter1Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_toad1Pos.x, chancetime_toad1Pos.y, chancetime_toad1Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    chancetime_trumpeters[1].func = (void (*)(void))chancetime_Trumpeter1Intro;
+    chancetime_toads[1].func = (void (*)(void))chancetime_Toad1Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))chancetime_trumpeter1Func)(obj);
+        ((void (*)(omObjData *))chancetime_toad1Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*chancetime_trumpeter1Func)(void);
+extern void (*chancetime_toad1Func)(void);
 void chancetime_TurnAndWalk(omObjData *obj, f32 x, f32 y, f32 z, s32 time);
 // Hop, play the motions, walk to the left and disappear.
-void chancetime_Trumpeter1Intro(omObjData *obj) {
+void chancetime_Toad1Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -662,42 +662,42 @@ void chancetime_Trumpeter1Intro(omObjData *obj) {
     chancetime_TurnAndWalk(obj, -400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeter1Func = chancetime_ActorIdle;
+    chancetime_toad1Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast chancetime_trumpeters[];
-extern Vec chancetime_trumpeter2Pos;
-extern void (*chancetime_trumpeter2Func)(void);
-void chancetime_Trumpeter2Intro(omObjData *obj);
+extern ChanceCast chancetime_toads[];
+extern Vec chancetime_toad2Pos;
+extern void (*chancetime_toad2Func)(void);
+void chancetime_Toad2Intro(omObjData *obj);
 
-// Process: the third trumpeter.
-void chancetime_Trumpeter2Proc(void) {
+// Process: the third Toad.
+void chancetime_Toad2Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    chancetime_trumpeters[2].obj = obj;
+    chancetime_toads[2].obj = obj;
     cast = chancetime_pair.obj;
-    src = chancetime_trumpeters[0].obj;
+    src = chancetime_toads[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter2Pos.x, chancetime_trumpeter2Pos.y, chancetime_trumpeter2Pos.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_toad2Pos.x, chancetime_toad2Pos.y, chancetime_toad2Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter2Pos.x, chancetime_trumpeter2Pos.y, chancetime_trumpeter2Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_toad2Pos.x, chancetime_toad2Pos.y, chancetime_toad2Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    chancetime_trumpeters[2].func = (void (*)(void))chancetime_Trumpeter2Intro;
+    chancetime_toads[2].func = (void (*)(void))chancetime_Toad2Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))chancetime_trumpeter2Func)(obj);
+        ((void (*)(omObjData *))chancetime_toad2Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*chancetime_trumpeter2Func)(void);
+extern void (*chancetime_toad2Func)(void);
 // Hop, play the motions, walk to the left and disappear.
-void chancetime_Trumpeter2Intro(omObjData *obj) {
+void chancetime_Toad2Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -739,42 +739,42 @@ void chancetime_Trumpeter2Intro(omObjData *obj) {
     chancetime_TurnAndWalk(obj, -200.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeter2Func = chancetime_ActorIdle;
+    chancetime_toad2Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast chancetime_trumpeters[];
-extern Vec chancetime_trumpeter3Pos;
-extern void (*chancetime_trumpeter3Func)(void);
-void chancetime_Trumpeter3Intro(omObjData *obj);
+extern ChanceCast chancetime_toads[];
+extern Vec chancetime_toad3Pos;
+extern void (*chancetime_toad3Func)(void);
+void chancetime_Toad3Intro(omObjData *obj);
 
-// Process: the fourth trumpeter.
-void chancetime_Trumpeter3Proc(void) {
+// Process: the fourth Toad.
+void chancetime_Toad3Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    chancetime_trumpeters[3].obj = obj;
+    chancetime_toads[3].obj = obj;
     cast = chancetime_pair.obj;
-    src = chancetime_trumpeters[0].obj;
+    src = chancetime_toads[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter3Pos.x, chancetime_trumpeter3Pos.y, chancetime_trumpeter3Pos.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_toad3Pos.x, chancetime_toad3Pos.y, chancetime_toad3Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter3Pos.x, chancetime_trumpeter3Pos.y, chancetime_trumpeter3Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_toad3Pos.x, chancetime_toad3Pos.y, chancetime_toad3Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    chancetime_trumpeters[3].func = (void (*)(void))chancetime_Trumpeter3Intro;
+    chancetime_toads[3].func = (void (*)(void))chancetime_Toad3Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))chancetime_trumpeter3Func)(obj);
+        ((void (*)(omObjData *))chancetime_toad3Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*chancetime_trumpeter3Func)(void);
+extern void (*chancetime_toad3Func)(void);
 // Hop, play the motions, walk to the right and disappear.
-void chancetime_Trumpeter3Intro(omObjData *obj) {
+void chancetime_Toad3Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -816,42 +816,42 @@ void chancetime_Trumpeter3Intro(omObjData *obj) {
     chancetime_TurnAndWalk(obj, 200.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeter3Func = chancetime_ActorIdle;
+    chancetime_toad3Func = chancetime_ActorIdle;
 }
 
-extern ChanceCast chancetime_trumpeters[];
-extern Vec chancetime_trumpeter4Pos;
-extern void (*chancetime_trumpeter4Func)(void);
-void chancetime_Trumpeter4Intro(omObjData *obj);
+extern ChanceCast chancetime_toads[];
+extern Vec chancetime_toad4Pos;
+extern void (*chancetime_toad4Func)(void);
+void chancetime_Toad4Intro(omObjData *obj);
 
-// Process: the fifth trumpeter.
-void chancetime_Trumpeter4Proc(void) {
+// Process: the fifth Toad.
+void chancetime_Toad4Proc(void) {
     omObjData *obj;
     omObjData *cast;
     omObjData *src;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    chancetime_trumpeters[4].obj = obj;
+    chancetime_toads[4].obj = obj;
     cast = chancetime_pair.obj;
-    src = chancetime_trumpeters[0].obj;
+    src = chancetime_toads[0].obj;
     obj->model[1] = Hu3DModelLink(src->model[1]);
-    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter4Pos.x, chancetime_trumpeter4Pos.y, chancetime_trumpeter4Pos.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_toad4Pos.x, chancetime_toad4Pos.y, chancetime_toad4Pos.z);
     Hu3DModelCameraSet(obj->model[1], 2);
     obj->model[2] = Hu3DModelLink(src->model[2]);
-    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter4Pos.x, chancetime_trumpeter4Pos.y, chancetime_trumpeter4Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_toad4Pos.x, chancetime_toad4Pos.y, chancetime_toad4Pos.z);
     Hu3DModelCameraSet(obj->model[2], 2);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    chancetime_trumpeters[4].func = (void (*)(void))chancetime_Trumpeter4Intro;
+    chancetime_toads[4].func = (void (*)(void))chancetime_Toad4Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))chancetime_trumpeter4Func)(obj);
+        ((void (*)(omObjData *))chancetime_toad4Func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*chancetime_trumpeter4Func)(void);
+extern void (*chancetime_toad4Func)(void);
 // Hop, play the motions, walk to the right and disappear.
-void chancetime_Trumpeter4Intro(omObjData *obj) {
+void chancetime_Toad4Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     f32 y;
@@ -893,35 +893,35 @@ void chancetime_Trumpeter4Intro(omObjData *obj) {
     chancetime_TurnAndWalk(obj, 400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeter4Func = chancetime_ActorIdle;
+    chancetime_toad4Func = chancetime_ActorIdle;
 }
 
-extern Vec chancetime_trumpeter5Pos;
-void chancetime_Trumpeter5Intro(omObjData *obj);
+extern Vec chancetime_toad5Pos;
+void chancetime_Toad5Intro(omObjData *obj);
 
 // Process: the sixth, using the left model of the pair.
-void chancetime_Trumpeter5Proc(void) {
+void chancetime_Toad5Proc(void) {
     omObjData *cast = chancetime_pair.obj;
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    chancetime_trumpeters[5].obj = obj;
+    chancetime_toads[5].obj = obj;
     obj->model[1] = cast->model[1];
     obj->model[2] = cast->model[2];
-    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter5Pos.x, chancetime_trumpeter5Pos.y, chancetime_trumpeter5Pos.z);
-    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter5Pos.x, chancetime_trumpeter5Pos.y, chancetime_trumpeter5Pos.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_toad5Pos.x, chancetime_toad5Pos.y, chancetime_toad5Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_toad5Pos.x, chancetime_toad5Pos.y, chancetime_toad5Pos.z);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeters[5].func = (void (*)(void))chancetime_Trumpeter5Intro;
+    chancetime_toads[5].func = (void (*)(void))chancetime_Toad5Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))chancetime_trumpeters[5].func)(obj);
+        ((void (*)(omObjData *))chancetime_toads[5].func)(obj);
         HuPrcVSleep();
     }
 }
 
 
-extern void (*chancetime_trumpeter5Func)(void);
+extern void (*chancetime_toad5Func)(void);
 // Hop, play the motions, jump forward and end the introduction.
-void chancetime_Trumpeter5Intro(omObjData *obj) {
+void chancetime_Toad5Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     Vec pos;
@@ -987,35 +987,35 @@ void chancetime_Trumpeter5Intro(omObjData *obj) {
     HmfModelData[obj->model[2]].pos.z = HmfModelData[model].pos.z;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[cast->motion[5]].unk02, 0, 10, 2);
     chancetime_introDone = 1;
-    chancetime_trumpeter5Func = chancetime_ActorIdle;
+    chancetime_toad5Func = chancetime_ActorIdle;
 }
 
-extern Vec chancetime_trumpeter6Pos;
-void chancetime_Trumpeter6Intro(omObjData *obj);
+extern Vec chancetime_toad6Pos;
+void chancetime_Toad6Intro(omObjData *obj);
 
 // Process: the seventh, using the right model of the pair.
-void chancetime_Trumpeter6Proc(void) {
+void chancetime_Toad6Proc(void) {
     omObjData *cast = chancetime_pair.obj;
     omObjData *obj;
 
     obj = omAddObj(0x14, 4, 0, -1, NULL);
-    chancetime_trumpeters[6].obj = obj;
+    chancetime_toads[6].obj = obj;
     obj->model[1] = cast->model[3];
     obj->model[2] = cast->model[4];
-    Hu3DModelPosSet(obj->model[1], chancetime_trumpeter6Pos.x, chancetime_trumpeter6Pos.y, chancetime_trumpeter6Pos.z);
-    Hu3DModelPosSet(obj->model[2], chancetime_trumpeter6Pos.x, chancetime_trumpeter6Pos.y, chancetime_trumpeter6Pos.z);
+    Hu3DModelPosSet(obj->model[1], chancetime_toad6Pos.x, chancetime_toad6Pos.y, chancetime_toad6Pos.z);
+    Hu3DModelPosSet(obj->model[2], chancetime_toad6Pos.x, chancetime_toad6Pos.y, chancetime_toad6Pos.z);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeters[6].func = (void (*)(void))chancetime_Trumpeter6Intro;
+    chancetime_toads[6].func = (void (*)(void))chancetime_Toad6Intro;
     while (TRUE) {
-        ((void (*)(omObjData *))chancetime_trumpeters[6].func)(obj);
+        ((void (*)(omObjData *))chancetime_toads[6].func)(obj);
         HuPrcVSleep();
     }
 }
 
 
-extern void (*chancetime_trumpeter6Func)(void);
+extern void (*chancetime_toad6Func)(void);
 // Hop, play the motions, jump forward, walk to the right and disappear.
-void chancetime_Trumpeter6Intro(omObjData *obj) {
+void chancetime_Toad6Intro(omObjData *obj) {
     s16 model;
     omObjData *cast;
     Vec pos;
@@ -1083,7 +1083,7 @@ void chancetime_Trumpeter6Intro(omObjData *obj) {
     chancetime_TurnAndWalk(obj, 400.0f, 0.0f, 300.0f, 10);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    chancetime_trumpeter6Func = chancetime_ActorIdle;
+    chancetime_toad6Func = chancetime_ActorIdle;
 }
 
 // Returns -1 when the model's motion has ended.

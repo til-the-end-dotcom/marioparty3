@@ -1,8 +1,7 @@
 #include "common.h"
 #include "overlays/minigame.h"
+#include "awfulTower.h"
 
-// Awful Tower: a four-player climbing game. awfulTower_Main runs the game state by state,
-// awfulTower_BackDraw draws the background and awfulTower_PlayerMain runs one climber.
 u8 HuSprAnimDataLoad(s32);
 
 void omCameraViewAddMulti(s32);
@@ -22,12 +21,12 @@ extern omObjData *D_800EBE70_minigame[];
 extern u8 D_800EBEB0_minigame[];
 extern MgFlowData awfulTower_FlowData;
 extern const s16 awfulTower_PreloadChars[];
-extern s16 D_8010D2CC_awful_tower[];
-extern omObjData *D_8010D344_awful_tower;
-extern omObjData *D_8010D360_awful_tower[4][3];
-extern omObjData *D_8010D390_awful_tower[];
+extern s16 awfulTower_CoinEffectId[];
+extern omObjData *awfulTower_TowerObj;
+extern omObjData *awfulTower_FloorObj[4][3];
+extern omObjData *awfulTower_CoinObj[];
 extern omObjData *awfulTower_PlayerObj[];
-extern omObjData *D_8010D3E8_awful_tower;
+extern omObjData *awfulTower_StageObj;
 
 void MgFloorSlowdownSet(omObjData *, f32);
 void MgFloorGripSet(omObjData *, f32);
@@ -52,9 +51,9 @@ typedef struct {
 
 extern AwfulTowerI4 awfulTower_BackInitDl;
 extern AwfulTowerI4 awfulTower_GfxInitDl;
-extern Gfx D_8010CBA0_awful_tower[];
-extern f32 D_8010D320_awful_tower[];
-extern s16 D_8010D3D0_awful_tower[];
+extern Gfx awfulTower_BackDl[];
+extern f32 awfulTower_ViewY[];
+extern s16 awfulTower_SprIds[];
 extern u32 awfulTower_StateTime;
 extern s16 awfulTower_State;
 extern s8 awfulTower_Winner;
@@ -112,7 +111,7 @@ typedef struct AwfulWorkB4 {
     char pad5[0xAF];
 } AwfulWorkB4;
 
-extern s16 D_8010CB62_awful_tower[][2];
+extern s16 awfulTower_CoinMotion[][2];
 
 // Set up the screen, lights, objects and the minigame intro.
 void awfulTower_Init(void) {
@@ -155,17 +154,17 @@ void awfulTower_Init(void) {
     HmfLightDirSet(1, 20.0f, 80.0f, 110.0f);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xF0);
     omAddObj(0, 0, 0, -1, awfulTower_Setup);
-    D_8010D3E8_awful_tower = omAddObj(4, 21, 21, -1, awfulTower_ModelCreate);
-    omSetStatBit(D_8010D3E8_awful_tower, 0xA0);
+    awfulTower_StageObj = omAddObj(4, 21, 21, -1, awfulTower_ModelCreate);
+    omSetStatBit(awfulTower_StageObj, 0xA0);
     MgStageObjSet((u16)D_800EBE28_minigame);
-    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = D_8010D344_awful_tower = omAddObj(2, 21, 21, -1, awfulTower_TowerCreate);
+    D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = awfulTower_TowerObj = omAddObj(2, 21, 21, -1, awfulTower_TowerCreate);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
-            D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = D_8010D360_awful_tower[i][j] = omAddObj(2, 4, 4, -1, awfulTower_SolidBoxCreate);
+            D_800EC1C0_minigame[(u16)D_800EBE28_minigame++] = awfulTower_FloorObj[i][j] = omAddObj(2, 4, 4, -1, awfulTower_SolidBoxCreate);
         }
     }
     for (i = 0; i < 5; i++) {
-        D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = D_8010D390_awful_tower[i] = omAddObj(2, 4, 2, -1, awfulTower_CoinCreate);
+        D_800EBE70_minigame[(u16)D_800EC1B8_minigame++] = awfulTower_CoinObj[i] = omAddObj(2, 4, 2, -1, awfulTower_CoinCreate);
     }
     D_800EC598_minigame[(u16)D_800EC280_minigame++] = awfulTower_PlayerObj[0] = omAddObj(3, 12, 60, -1, awfulTower_Player0Init);
     D_800EC598_minigame[(u16)D_800EC280_minigame++] = awfulTower_PlayerObj[1] = omAddObj(3, 12, 60, -1, awfulTower_Player1Init);
@@ -188,7 +187,7 @@ void awfulTower_Init(void) {
     awfulTower_FlowData.timeLimit = -1;
     MgFlowInit(&awfulTower_FlowData);
     for (i = 0; i < 4; i++) {
-        D_8010D2CC_awful_tower[i] = HuParticleBurstCreate(0x6A9, 4);
+        awfulTower_CoinEffectId[i] = HuParticleBurstCreate(0x6A9, 4);
     }
 }
 
@@ -206,10 +205,10 @@ typedef struct AwtEntry {
 extern AwtEntry *awfulTower_Player[];
 extern u16 awfulTower_ExitF;
 extern u8 awfulTower_ExitTime;
-extern u8 D_8010D3FE_awful_tower;
-extern u8 D_8010D330_awful_tower[][5];
-extern AwtEntry D_8010D2D8_awful_tower[];
-extern u8 D_8010D3CC_awful_tower[];
+extern u8 awfulTower_TopCount;
+extern u8 awfulTower_CoinState[][5];
+extern AwtEntry awfulTower_PlayerEntries[];
+extern u8 awfulTower_LaneNo[];
 void awfulTower_Main(void);
 
 // Reset the game state and read the players.
@@ -222,19 +221,19 @@ void awfulTower_Setup(omObjData *obj) {
     awfulTower_StateTime = 0;
     awfulTower_Winner = 5;
     awfulTower_ExitTime = 0;
-    D_8010D3FE_awful_tower = 0;
-    D_8010D320_awful_tower[0] = 650.0f;
-    D_8010D320_awful_tower[1] = 650.0f;
-    D_8010D320_awful_tower[2] = 650.0f;
-    D_8010D320_awful_tower[3] = 650.0f;
+    awfulTower_TopCount = 0;
+    awfulTower_ViewY[0] = 650.0f;
+    awfulTower_ViewY[1] = 650.0f;
+    awfulTower_ViewY[2] = 650.0f;
+    awfulTower_ViewY[3] = 650.0f;
     for (i = 0; i < 4; i++) {
-        D_8010D330_awful_tower[i][0] = D_8010D330_awful_tower[i][1] = D_8010D330_awful_tower[i][2] =
-            D_8010D330_awful_tower[i][3] = D_8010D330_awful_tower[i][4] = 1;
-        awfulTower_Player[i] = &D_8010D2D8_awful_tower[i];
+        awfulTower_CoinState[i][0] = awfulTower_CoinState[i][1] = awfulTower_CoinState[i][2] =
+            awfulTower_CoinState[i][3] = awfulTower_CoinState[i][4] = 1;
+        awfulTower_Player[i] = &awfulTower_PlayerEntries[i];
         bzero(awfulTower_Player[i], sizeof(AwtEntry));
     }
     for (i = 0; i < 4; i++) {
-        group = D_8010D3CC_awful_tower[i] = GwPlayer[i].group;
+        group = awfulTower_LaneNo[i] = GwPlayer[i].group;
         awfulTower_Player[group]->player = i;
         awfulTower_Player[group]->unk02[1] = GwPlayer[i].pad;
         awfulTower_Player[group]->chr = GwPlayer[i].chr;
@@ -277,12 +276,12 @@ typedef struct AwtMot {
     s16 unk2;
 } AwtMot;
 
-const AwtTblA D_8010CD2C_awful_tower = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
-const AwtTblB D_8010CD34_awful_tower = { { 2, 3, 7, 4, 5, 6, 8, 9 } };
-const AwtTblC D_8010CD54_awful_tower = { { { 164, 164, 164, 164, 164, 164, 164, 27 }, { 165, 165, 165, 165, 165, 165, 165, 28 } } };
+const AwtTblA awfulTower_ChrTbl = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
+const AwtTblB awfulTower_ChrMotionTbl = { { 2, 3, 7, 4, 5, 6, 8, 9 } };
+const AwtTblC awfulTower_ChrMotionFiles = { { { 164, 164, 164, 164, 164, 164, 164, 27 }, { 165, 165, 165, 165, 165, 165, 165, 28 } } };
 extern AwtHud awfulTower_Result;
-extern s16 D_8010CB92_awful_tower;
-extern AwtMot D_8010D3EC_awful_tower;
+extern s16 awfulTower_ResultTime;
+extern AwtMot awfulTower_WinMotion;
 void CharVoicePlay(s32);
 void HuCharTexAnimStart(s16, s16, s16, s16);
 
@@ -300,9 +299,9 @@ enum {
 
 // Runs the states; see the enum above.
 void awfulTower_Main(void) {
-    AwtTblA a = D_8010CD2C_awful_tower;
-    AwtTblB b = D_8010CD34_awful_tower;
-    AwtTblC c = D_8010CD54_awful_tower;
+    AwtTblA a = awfulTower_ChrTbl;
+    AwtTblB b = awfulTower_ChrMotionTbl;
+    AwtTblC c = awfulTower_ChrMotionFiles;
     s8 chr;
     s16 i;
 
@@ -314,7 +313,7 @@ void awfulTower_Main(void) {
             }
             break;
         case AT_STATE_FINISH:
-            if (D_8010D3FE_awful_tower >= 0x14) {
+            if (awfulTower_TopCount >= 0x14) {
                 MgFlowStateNext();
             }
             break;
@@ -353,7 +352,7 @@ void awfulTower_Main(void) {
             }
         case AT_STATE_FINISH:
             if (awfulTower_StateTime == 0) {
-                D_8010CB92_awful_tower = 0xD2;
+                awfulTower_ResultTime = 0xD2;
                 if (MgFlowStateGet() != 3) {
                     MgFlowStateNext();
                 }
@@ -383,10 +382,10 @@ void awfulTower_Main(void) {
             if (awfulTower_StateTime == 1) {
                 chr = awfulTower_Player[awfulTower_Winner]->chr;
                 awfulTower_PlayerObj[awfulTower_Winner]->model[9] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x4AD);
-                D_8010D3EC_awful_tower.unk0 = HuCharTexAnimLoad(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 1, a.v[chr], (b.v[chr] << 16) | c.v[0][chr]);
-                D_8010D3EC_awful_tower.unk2 = ((s16(*)(s32))HuSprAnimDataLoad)((b.v[chr] << 16) | c.v[1][chr]);
+                awfulTower_WinMotion.unk0 = HuCharTexAnimLoad(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 1, a.v[chr], (b.v[chr] << 16) | c.v[0][chr]);
+                awfulTower_WinMotion.unk2 = ((s16(*)(s32))HuSprAnimDataLoad)((b.v[chr] << 16) | c.v[1][chr]);
                 Hu3DModelDynamicFree(awfulTower_PlayerObj[awfulTower_Winner]->model[9]);
-                Hu3DModelCameraSet(awfulTower_PlayerObj[awfulTower_Winner]->model[9], D_8010CB62_awful_tower[awfulTower_Winner][0]);
+                Hu3DModelCameraSet(awfulTower_PlayerObj[awfulTower_Winner]->model[9], awfulTower_CoinMotion[awfulTower_Winner][0]);
                 Hu3DModelAttrChange(awfulTower_PlayerObj[awfulTower_Winner]->model[0], 4, 4);
                 Hu3DModelAttrChange(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 4, 0);
                 Hu3DMotionTimeSet(awfulTower_PlayerObj[awfulTower_Winner]->model[9], HmfModelData[awfulTower_PlayerObj[awfulTower_Winner]->model[0]].unk40);
@@ -401,7 +400,7 @@ void awfulTower_Main(void) {
             if (awfulTower_StateTime == 0x1E) {
                 Hu3DMotionCopy(awfulTower_PlayerObj[awfulTower_Winner]->model[9], awfulTower_PlayerObj[awfulTower_Winner]->model[10]);
                 Hu3DMotionAttrChange(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 2, 0);
-                HuCharTexAnimStart(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 1, a.v[awfulTower_Player[awfulTower_Winner]->chr], D_8010D3EC_awful_tower.unk2);
+                HuCharTexAnimStart(awfulTower_PlayerObj[awfulTower_Winner]->model[9], 1, a.v[awfulTower_Player[awfulTower_Winner]->chr], awfulTower_WinMotion.unk2);
                 CharVoicePlay(awfulTower_Player[awfulTower_Winner]->unk08);
             }
         case AT_STATE_DRAW_WAIT:
@@ -512,8 +511,8 @@ typedef struct AwfulTowerCoinWork {
     /* 0xA4 */ s32 (*hit)(omObjData *, omObjData *);
     /* 0xA8 */ char unkA8[4];
 } AwfulTowerCoinWork;
-extern s32 D_8010CB98_awful_tower[];
-extern s16 D_8010CB9A_awful_tower;
+extern s32 awfulTower_CoinSprId[];
+extern s16 awfulTower_CoinSprFile;
 void MgObjSpriteModelSet(omObjData *, s32, s32, s32);
 void MgObjScaleSet(omObjData *, f32, f32, f32);
 u8 HmfSprModelLink(s16, s32);
@@ -527,11 +526,11 @@ void awfulTower_CoinCreate(omObjData *obj) {
     obj->data = HuMemAllocTag(sizeof(AwfulTowerCoinWork), 0x7918);
     memset(obj->data, 0, sizeof(AwfulTowerCoinWork));
     work = obj->data;
-    if (D_8010CB98_awful_tower[0] == -1) {
+    if (awfulTower_CoinSprId[0] == -1) {
         MgObjSpriteModelSet(obj, 0x210026, 0x41D, 8);
-        D_8010CB98_awful_tower[0] = work->spr;
+        awfulTower_CoinSprId[0] = work->spr;
     } else {
-        work->spr = HmfSprModelLink(D_8010CB9A_awful_tower, 8);
+        work->spr = HmfSprModelLink(awfulTower_CoinSprFile, 8);
         obj->model[0] = D_800CBB60_main[work->spr].unk0;
         Hu3DModelObjAllAttrChange(obj->model[0], 0x70000000, 0x70000000);
     }
@@ -592,9 +591,9 @@ typedef struct AwtBlockWork {
     /* 0x00 */ char unk00[4];
     /* 0x04 */ s8 unk4;
 } AwtBlockWork;
-extern s16 D_8010D3B8_awful_tower[];
-extern s16 D_8010D348_awful_tower[][3];
-extern s16 D_8010CB60_awful_tower[][2];
+extern s16 awfulTower_AnimIds[];
+extern s16 awfulTower_SprModels[][3];
+extern s16 awfulTower_CoinModelFlag[][2];
 void awfulTower_DrawMain(omObjData *);
 
 // Load the stage models and sprites.
@@ -606,18 +605,18 @@ void awfulTower_ModelCreate(omObjData *obj) {
     s16 *cb;
 
     for (i = 0; i < 4; i++) {
-        D_8010D3B8_awful_tower[i] = espFileLoad(files[i]);
-        D_8010D3D0_awful_tower[i] = InitEspriteSlot(D_8010D3B8_awful_tower[i] = espFileLoad(files[i]), 0, 0);
-        espDispOff(D_8010D3D0_awful_tower[i]);
+        awfulTower_AnimIds[i] = espFileLoad(files[i]);
+        awfulTower_SprIds[i] = InitEspriteSlot(awfulTower_AnimIds[i] = espFileLoad(files[i]), 0, 0);
+        espDispOff(awfulTower_SprIds[i]);
     }
     for (j = 0; j < 3; j++) {
         for (i = 0; i < 4; i++) {
             s32 base[3] = { 8, 12, 16 };
             s32 file[3] = { 7, 8, 9 };
 
-            obj->model[i + base[j]] = awfulTower_SprModelCreate(file[j] | 0x460000, &D_8010D348_awful_tower[i][j]);
+            obj->model[i + base[j]] = awfulTower_SprModelCreate(file[j] | 0x460000, &awfulTower_SprModels[i][j]);
             Hu3DModelAttrChange(obj->model[i + base[j]], 4, 4);
-            Hu3DModelCameraSet(obj->model[i + base[j]], *D_8010CB62_awful_tower[i]);
+            Hu3DModelCameraSet(obj->model[i + base[j]], *awfulTower_CoinMotion[i]);
             if (j < 2) {
                 Hu3DModelScaleSet(obj->model[i + base[j]], 6.0525f, 6.0525f, 6.0525f);
             } else {
@@ -628,13 +627,13 @@ void awfulTower_ModelCreate(omObjData *obj) {
     for (i = 0; i < 5; i++) {
         f32 xs[5] = { 1.0f, -1.0f, 1.0f, -1.0f, 0.25f };
         f32 ys[5] = { 13.5f, 8.5f, 24.0f, 34.0f, 40.5f };
-        AwfulTowerCoinWork *work = D_8010D390_awful_tower[i]->data;
+        AwfulTowerCoinWork *work = awfulTower_CoinObj[i]->data;
 
-        D_8010D390_awful_tower[i]->trans.x = xs[i] * 150.0f;
-        D_8010D390_awful_tower[i]->trans.y = ys[i] * 100.0f + 50.0f;
-        D_8010D390_awful_tower[i]->trans.z = 0.0f;
+        awfulTower_CoinObj[i]->trans.x = xs[i] * 150.0f;
+        awfulTower_CoinObj[i]->trans.y = ys[i] * 100.0f + 50.0f;
+        awfulTower_CoinObj[i]->trans.z = 0.0f;
         work->unk56 = i;
-        Hu3DModelAttrChange(D_8010D390_awful_tower[i]->model[0], 4, 0);
+        Hu3DModelAttrChange(awfulTower_CoinObj[i]->model[0], 4, 0);
     }
     for (i = 0; i < 3; i++) {
         s32 bodies[3] = { 2, 3, 4 };
@@ -646,13 +645,13 @@ void awfulTower_ModelCreate(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[20], 0.666666f, 0.666666f, 0.666666f);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
-            ((AwtBlockWork *)D_8010D360_awful_tower[i][j]->data)->unk4 = j + i * 3 + 1;
+            ((AwtBlockWork *)awfulTower_FloorObj[i][j]->data)->unk4 = j + i * 3 + 1;
             for (k = 0; k < 3; k++) {
-                cb = D_8010CB60_awful_tower[i];
-                D_8010D360_awful_tower[i][j]->model[k + 1] = Hu3DModelLink(D_8010D3E8_awful_tower->model[j]);
-                Hu3DModelAttrChange(D_8010D360_awful_tower[i][j]->model[k + 1], 4, 4);
-                Hu3DModelScaleSet(D_8010D360_awful_tower[i][j]->model[k + 1], 0.666666f, 0.666666f, 0.666666f);
-                Hu3DModelCameraSet(D_8010D360_awful_tower[i][j]->model[k + 1], cb[1]);
+                cb = awfulTower_CoinModelFlag[i];
+                awfulTower_FloorObj[i][j]->model[k + 1] = Hu3DModelLink(awfulTower_StageObj->model[j]);
+                Hu3DModelAttrChange(awfulTower_FloorObj[i][j]->model[k + 1], 4, 4);
+                Hu3DModelScaleSet(awfulTower_FloorObj[i][j]->model[k + 1], 0.666666f, 0.666666f, 0.666666f);
+                Hu3DModelCameraSet(awfulTower_FloorObj[i][j]->model[k + 1], cb[1]);
             }
         }
     }
@@ -683,7 +682,7 @@ void awfulTower_DrawMain(omObjData *obj) {
     if (awfulTower_State == 3) {
         if (awfulTower_StateTime == 1) {
             Hu3DModelAttrChange(obj->model[3], 4, 0);
-            Hu3DModelCameraSet(obj->model[3], D_8010CB62_awful_tower[awfulTower_Winner][0]);
+            Hu3DModelCameraSet(obj->model[3], awfulTower_CoinMotion[awfulTower_Winner][0]);
         }
         if ((awfulTower_StateTime != 0) & (awfulTower_StateTime < 46)) {
             sq = awfulTower_StateTime / 45.0f;
@@ -758,7 +757,7 @@ void awfulTower_BackDraw(void) {
         ViewportSet(awfulTower_Winner, scale * 320.0f * 2.0f, scale * 240.0f * 2.0f, 511.0f,
                     ((awfulTower_Winner * 68 + 59) * w0 + w1 * 160.0f) * 4.0f, 480.0f, 511.0f);
         D_800D54FC_main[awfulTower_Winner][0] =
-            w0 * D_8010D320_awful_tower[awfulTower_Winner] + w1 * 4605.0f;
+            w0 * awfulTower_ViewY[awfulTower_Winner] + w1 * 4605.0f;
         for (i = 0; i < 4; i++) {
             if (awfulTower_Winner != i) {
                 if (i < awfulTower_Winner) {
@@ -771,10 +770,10 @@ void awfulTower_BackDraw(void) {
             }
         }
     }
-    gSPDisplayList(gMainGfxPos++, D_8010CBA0_awful_tower);
+    gSPDisplayList(gMainGfxPos++, awfulTower_BackDl);
     gDPSetTextureLUT(gMainGfxPos++, G_TT_RGBA16);
     for (i = 3; i >= 0; i--) {
-        spr = HuSprGet(D_800CD1DC_main[D_8010D3D0_awful_tower[order[i]]].unk04, 0);
+        spr = HuSprGet(D_800CD1DC_main[awfulTower_SprIds[order[i]]].unk04, 0);
         img = &spr->unk_84->unk00[spr->unk_90];
         for (j = 0; j < 9; j++) {
             top = j * 16;
@@ -806,7 +805,7 @@ void awfulTower_BackDraw(void) {
                     w0 = 1.0f;
                     w1 = 0.0f;
                 }
-                ofs = (D_8010D320_awful_tower[p] - 650.0f) / 3850.0 * -284.0 + 284.0;
+                ofs = (awfulTower_ViewY[p] - 650.0f) / 3850.0 * -284.0 + 284.0;
                 xl = (startL.v[p] * w0 + endL[p] * w1) * 4.0f;
                 xh = (startR.v[p] * w0 + endR[p] * w1) * 4.0f;
                 yl = ((top + i * 131 - ofs - 120) * (w0 + w1 * 2.831858407079646) + 120.0) * 4.0;
@@ -842,7 +841,7 @@ void MgPlayerHitFlagSet(omObjData *, u8, s32);
 
 // Set up one climber.
 void awfulTower_PlayerCreate(omObjData *obj, s32 arg1, s32 arg2, u16 idx, f32 x, f32 y, f32 z) {
-    AwtTblB tbl = D_8010CD34_awful_tower;
+    AwtTblB tbl = awfulTower_ChrMotionTbl;
     AwtObjData *data;
     AwtEntry *e;
     s32 k1;
@@ -856,7 +855,7 @@ void awfulTower_PlayerCreate(omObjData *obj, s32 arg1, s32 arg2, u16 idx, f32 x,
     chr = awfulTower_Player[idx]->chr;
     MgPhysicsInit();
     MgPlayerCreate(obj, arg1, arg2, (u16)awfulTower_Player[idx]->player, k1, k2);
-    Hu3DModelCameraSet(obj->model[0], (cb = D_8010CB60_awful_tower[idx])[1]);
+    Hu3DModelCameraSet(obj->model[0], (cb = awfulTower_CoinModelFlag[idx])[1]);
     data = obj->data;
     data->player = awfulTower_Player[idx]->player;
     data->unk50 |= 0x400;
@@ -958,49 +957,49 @@ typedef struct AwtPool {
     /* 0x04 */ s16 *unk4;
 } AwtPool;
 
-extern u32 D_8010CBE8_awful_tower;
-extern f32 D_8010CBEC_awful_tower[];
-extern s8 D_8010CBFC_awful_tower[];
-extern s8 D_8010CC00_awful_tower[];
-extern s8 D_8010CC04_awful_tower[];
-extern s8 D_8010CC08_awful_tower[];
-extern u8 D_8010CC0C_awful_tower[];
-extern u8 D_8010CC10_awful_tower[];
-extern u8 D_8010CC14_awful_tower[];
-extern f32 D_8010CC18_awful_tower[];
-extern u8 D_8010CC28_awful_tower[];
-extern f32 D_8010CC2C_awful_tower[];
-extern s8 D_8010CC3C_awful_tower[];
-extern u8 D_8010CC40_awful_tower[];
-extern u8 D_8010CC44_awful_tower;
-extern f32 D_8010CC48_awful_tower;
-extern u8 D_8010CC4C_awful_tower[];
-extern f32 D_8010CC50_awful_tower[];
-extern f32 D_8010CC60_awful_tower[];
-extern u8 D_8010CC70_awful_tower[];
-extern s8 D_8010CC74_awful_tower[];
-extern s8 D_8010CC78_awful_tower[];
-extern s8 D_8010CC7C_awful_tower[];
-extern s8 D_8010CC8F_awful_tower[];
-extern u8 D_8010CCA4_awful_tower[];
-extern f32 D_8010CCA8_awful_tower[];
-extern f32 D_8010CCB4_awful_tower[];
-extern s32 D_8010CB64_awful_tower;
-extern s32 D_8010CB68_awful_tower;
-extern s32 D_8010CB6C_awful_tower;
-extern f32 D_8010D0D0_awful_tower[];
-extern f32 D_8010D110_awful_tower[];
-extern f32 D_8010D150_awful_tower[];
-extern f32 D_8010D160_awful_tower[];
-extern f32 D_8010D170_awful_tower[];
-extern f32 D_8010D180_awful_tower[];
-extern f32 D_8010D190_awful_tower[];
-extern f32 D_8010D1A0_awful_tower[];
-extern f32 D_8010D1B0_awful_tower[];
-extern f32 D_8010D1C0_awful_tower[];
-extern f32 D_8010D1D0_awful_tower[];
-extern f32 D_8010D1E0_awful_tower[];
-extern f32 D_8010D1F0_awful_tower[];
+extern u32 awfulTower_FrameCount;
+extern f32 awfulTower_GroundX[];
+extern s8 awfulTower_CurFloor[];
+extern s8 awfulTower_ResultFloor[];
+extern s8 awfulTower_HeadFloor[];
+extern s8 awfulTower_PrevLandState[];
+extern u8 awfulTower_EnemyState[];
+extern u8 awfulTower_EnemyHeight[];
+extern u8 awfulTower_EnemyShotTimer[];
+extern f32 awfulTower_ShotY[];
+extern u8 awfulTower_RideFloor[];
+extern f32 awfulTower_TopX[];
+extern s8 awfulTower_ComTargetFloor[];
+extern u8 awfulTower_ComJumpTime[];
+extern u8 awfulTower_WinWalkTime;
+extern f32 awfulTower_WinWalkX;
+extern u8 awfulTower_EnemyShotPhase[];
+extern f32 awfulTower_PrevX2[];
+extern f32 awfulTower_PrevX[];
+extern u8 awfulTower_JumpThroughF[];
+extern s8 awfulTower_WallSide[];
+extern s8 awfulTower_ComDelayRand[];
+extern s8 awfulTower_ComDelay[];
+extern s8 awfulTower_ComPressTime[];
+extern u8 awfulTower_ComWaitCount[];
+extern f32 awfulTower_ShotStartVelX[];
+extern f32 awfulTower_ShotStartVelY[];
+extern s32 awfulTower_CoinModelFlag1;
+extern s32 awfulTower_CoinModelFlag2;
+extern s32 awfulTower_CoinModelFlag3;
+extern f32 awfulTower_FloorY[];
+extern f32 awfulTower_FloorMoveY[];
+extern f32 awfulTower_EnemyX[];
+extern f32 awfulTower_EnemyY[];
+extern f32 awfulTower_EnemyVelX[];
+extern f32 awfulTower_EnemyVelY[];
+extern f32 awfulTower_ShotX[];
+extern f32 awfulTower_ShotVelX[];
+extern f32 awfulTower_ShotVelY[];
+extern f32 awfulTower_ShotRot[];
+extern f32 awfulTower_ShotRotVel[];
+extern f32 awfulTower_ShotActiveF[];
+extern f32 awfulTower_BobTbl[];
 extern s16 D_800D056A_main[];
 extern s16 D_800D1382_main[];
 extern s16 D_800D1244_main[];
@@ -1020,7 +1019,7 @@ s32 MgPlayerMotionSet(omObjData *, u16);
 // One climber, controlled by the pad or the computer.
 void awfulTower_PlayerMain(omObjData *obj) {
     AwtPlWork *work = obj->data;
-    s16 side = D_8010D3CC_awful_tower[work->unk59];
+    s16 side = awfulTower_LaneNo[work->unk59];
     AwtEntry *entry;
     u16 btn;
     u16 btn2;
@@ -1048,7 +1047,7 @@ void awfulTower_PlayerMain(omObjData *obj) {
 
     entry = awfulTower_Player[side];
     if (awfulTower_State == 5 && awfulTower_StateTime == 1) {
-        D_8010CC00_awful_tower[side] = D_8010CBFC_awful_tower[side];
+        awfulTower_ResultFloor[side] = awfulTower_CurFloor[side];
         work->unk3C = 0.0f;
     }
     if (side == 0) {
@@ -1056,20 +1055,20 @@ void awfulTower_PlayerMain(omObjData *obj) {
         f32 spD0[3];
         f32 spE0[3] = { 150.0f, 200.0f, 300.0f };
 
-        if (D_8010CBE8_awful_tower == 40) {
+        if (awfulTower_FrameCount == 40) {
             for (i = 0; i < 15; i++) {
-                D_8010D110_awful_tower[i] = 0.0f;
+                awfulTower_FloorMoveY[i] = 0.0f;
             }
             for (i = 0; i < 55; i++) {
-                D_8010D1F0_awful_tower[i] = -1.0f;
+                awfulTower_BobTbl[i] = -1.0f;
             }
         }
         for (i = 0; i < 3; i++) {
-            spD0[i] = ((D_8010CBE8_awful_tower % spC8[i] < spC8[i] / 2) ? (D_8010CBE8_awful_tower % spC8[i]) * 2.0 : (spC8[i] - D_8010CBE8_awful_tower % spC8[i]) * 2.0) / spC8[i] * spE0[i];
+            spD0[i] = ((awfulTower_FrameCount % spC8[i] < spC8[i] / 2) ? (awfulTower_FrameCount % spC8[i]) * 2.0 : (spC8[i] - awfulTower_FrameCount % spC8[i]) * 2.0) / spC8[i] * spE0[i];
         }
         for (i = 0; i < 15; i++) {
-            D_8010D0D0_awful_tower[i] = sp30[i] + (!(i & 1) ? spD0[sp20[i]] : spE0[sp20[i]] - spD0[sp20[i]]);
-            D_8010D110_awful_tower[i] += D_8010D0D0_awful_tower[i];
+            awfulTower_FloorY[i] = sp30[i] + (!(i & 1) ? spD0[sp20[i]] : spE0[sp20[i]] - spD0[sp20[i]]);
+            awfulTower_FloorMoveY[i] += awfulTower_FloorY[i];
         }
     }
     {
@@ -1085,20 +1084,20 @@ void awfulTower_PlayerMain(omObjData *obj) {
         D_800D1382_main[pad] = 0;
         D_800D20A1_main[pad] = 0;
     }
-    if (D_8010CC04_awful_tower[side] != 0 && D_8010D110_awful_tower[D_8010CC04_awful_tower[side]] < 0.0f) {
-        obj->trans.y += D_8010D110_awful_tower[D_8010CC04_awful_tower[side]];
-        D_8010CC28_awful_tower[side] = D_8010CC04_awful_tower[side];
+    if (awfulTower_HeadFloor[side] != 0 && awfulTower_FloorMoveY[awfulTower_HeadFloor[side]] < 0.0f) {
+        obj->trans.y += awfulTower_FloorMoveY[awfulTower_HeadFloor[side]];
+        awfulTower_RideFloor[side] = awfulTower_HeadFloor[side];
         if (work->unk38 < 0.0) {
             work->unk38 = 0.25f;
         }
     }
-    if (D_8010CC28_awful_tower[side] != 0 && D_8010CC70_awful_tower[side] == 0) {
-        if (obj->trans.y + 155.0f >= D_8010D0D0_awful_tower[D_8010CC28_awful_tower[side]] - 50.0f) {
-            obj->trans.y = D_8010D0D0_awful_tower[D_8010CC28_awful_tower[side]] + -155.0f - 50.0f;
+    if (awfulTower_RideFloor[side] != 0 && awfulTower_JumpThroughF[side] == 0) {
+        if (obj->trans.y + 155.0f >= awfulTower_FloorY[awfulTower_RideFloor[side]] - 50.0f) {
+            obj->trans.y = awfulTower_FloorY[awfulTower_RideFloor[side]] + -155.0f - 50.0f;
         }
     }
     for (i = 0; i < 15; i++) {
-        d = D_8010D0D0_awful_tower[i] - D_8010D320_awful_tower[side];
+        d = awfulTower_FloorY[i] - awfulTower_ViewY[side];
         if (!(d > 0.0f)) {
             d = -d;
         }
@@ -1115,7 +1114,7 @@ void awfulTower_PlayerMain(omObjData *obj) {
         }
     }
     for (i = 0; i < 7; i++) {
-        f64 dd = D_8010D0D0_awful_tower[sp80[i]] - (obj->trans.y + 75.0);
+        f64 dd = awfulTower_FloorY[sp80[i]] - (obj->trans.y + 75.0);
 
         if (!(dd > 0.0)) {
             dd = -dd;
@@ -1134,18 +1133,18 @@ void awfulTower_PlayerMain(omObjData *obj) {
         }
     }
     for (i = 0; i < 3; i++) {
-        omSetTra(D_8010D360_awful_tower[side][i], sp70[spA8[i]] * 150 - 150, D_8010D0D0_awful_tower[spA8[i]], 0.0f);
+        omSetTra(awfulTower_FloorObj[side][i], sp70[spA8[i]] * 150 - 150, awfulTower_FloorY[spA8[i]], 0.0f);
         if (spA8[i] == 0) {
-            MgObjBoxWallSet(D_8010D360_awful_tower[side][i], 50.0f, 300.0f, -150.0f, -50.0f, 50.0f, 50.0f);
+            MgObjBoxWallSet(awfulTower_FloorObj[side][i], 50.0f, 300.0f, -150.0f, -50.0f, 50.0f, 50.0f);
         } else {
-            MgObjBoxWallSet(D_8010D360_awful_tower[side][i], 50.0f, 100.0f, -50.0f, -50.0f, 50.0f, 50.0f);
+            MgObjBoxWallSet(awfulTower_FloorObj[side][i], 50.0f, 100.0f, -50.0f, -50.0f, 50.0f, 50.0f);
         }
         for (j = 0; j < 3; j++) {
-            Hu3DModelAttrChange(D_8010D360_awful_tower[side][i]->model[j + 1], 4, 4);
+            Hu3DModelAttrChange(awfulTower_FloorObj[side][i]->model[j + 1], 4, 4);
         }
         if (side == 0) {
-            Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[20], 4, 4);
-            Hu3DModelCameraSet(D_8010D3E8_awful_tower->model[20], 0);
+            Hu3DModelAttrChange(awfulTower_StageObj->model[20], 4, 4);
+            Hu3DModelCameraSet(awfulTower_StageObj->model[20], 0);
         }
     }
     {
@@ -1156,30 +1155,30 @@ void awfulTower_PlayerMain(omObjData *obj) {
             k = sp20[j];
             if (spF0[k] < 3) {
                 if (j == 14) {
-                    Hu3DModelPosSet(D_8010D3E8_awful_tower->model[20], sp70[j] * 150 - 150, D_8010D0D0_awful_tower[j], 0.0f);
-                    Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[20], 4, 0);
-                    HmfModelData[D_8010D3E8_awful_tower->model[20]].unk01 |= ((s32 *)D_8010CB60_awful_tower)[side];
+                    Hu3DModelPosSet(awfulTower_StageObj->model[20], sp70[j] * 150 - 150, awfulTower_FloorY[j], 0.0f);
+                    Hu3DModelAttrChange(awfulTower_StageObj->model[20], 4, 0);
+                    HmfModelData[awfulTower_StageObj->model[20]].unk01 |= ((s32 *)awfulTower_CoinModelFlag)[side];
                 } else {
-                    Hu3DModelPosSet(D_8010D360_awful_tower[side][k]->model[spF0[k] + 1], sp70[j] * 150 - 150, D_8010D0D0_awful_tower[j], 0.0f);
-                    Hu3DModelAttrChange(D_8010D360_awful_tower[side][k]->model[spF0[k] + 1], 4, 0);
+                    Hu3DModelPosSet(awfulTower_FloorObj[side][k]->model[spF0[k] + 1], sp70[j] * 150 - 150, awfulTower_FloorY[j], 0.0f);
+                    Hu3DModelAttrChange(awfulTower_FloorObj[side][k]->model[spF0[k] + 1], 4, 0);
                 }
                 spF0[k]++;
             }
         }
     }
-    if (D_8010CC18_awful_tower[side] > -1000.0f) {
+    if (awfulTower_ShotY[side] > -1000.0f) {
         f32 dx;
         f32 dy;
 
-        D_8010D1B0_awful_tower[side] -= 4.0f;
-        D_8010D190_awful_tower[side] += D_8010D1A0_awful_tower[side];
-        D_8010CC18_awful_tower[side] += D_8010D1B0_awful_tower[side];
-        D_8010D1C0_awful_tower[side] += D_8010D1D0_awful_tower[side];
-        Hu3DModelPosSet(D_8010D3E8_awful_tower->model[side + 16], D_8010D190_awful_tower[side], D_8010CC18_awful_tower[side], 0.0f);
-        Hu3DModelRotSet(D_8010D3E8_awful_tower->model[side + 16], 0.0f, 0.0f, D_8010D1C0_awful_tower[side]);
-        dx = D_8010D190_awful_tower[side] - obj->trans.x;
-        dy = (D_8010CC18_awful_tower[side] - obj->trans.y - 75.0f) / 2.0;
-        if (D_8010D1E0_awful_tower[side] != 0.0f && (awfulTower_State == 2 || awfulTower_State == 6) && dx * dx + dy * dy < 3600.0f) {
+        awfulTower_ShotVelY[side] -= 4.0f;
+        awfulTower_ShotX[side] += awfulTower_ShotVelX[side];
+        awfulTower_ShotY[side] += awfulTower_ShotVelY[side];
+        awfulTower_ShotRot[side] += awfulTower_ShotRotVel[side];
+        Hu3DModelPosSet(awfulTower_StageObj->model[side + 16], awfulTower_ShotX[side], awfulTower_ShotY[side], 0.0f);
+        Hu3DModelRotSet(awfulTower_StageObj->model[side + 16], 0.0f, 0.0f, awfulTower_ShotRot[side]);
+        dx = awfulTower_ShotX[side] - obj->trans.x;
+        dy = (awfulTower_ShotY[side] - obj->trans.y - 75.0f) / 2.0;
+        if (awfulTower_ShotActiveF[side] != 0.0f && (awfulTower_State == 2 || awfulTower_State == 6) && dx * dx + dy * dy < 3600.0f) {
             w = obj->data;
             {
                 f32 a;
@@ -1198,11 +1197,11 @@ void awfulTower_PlayerMain(omObjData *obj) {
                 w->unk40 = -D_800EB760_minigame;
                 w->unk38 = -D_800EB744_minigame * 0.6f;
             }
-            MgPlayerEffectPlay(obj, 6, (D_8010D190_awful_tower[side] + obj->trans.x) / 2.0, (D_8010CC18_awful_tower[side] + obj->trans.y + 75.0f) / 2.0, 0.0f, 0.0f, 180.0f);
+            MgPlayerEffectPlay(obj, 6, (awfulTower_ShotX[side] + obj->trans.x) / 2.0, (awfulTower_ShotY[side] + obj->trans.y + 75.0f) / 2.0, 0.0f, 0.0f, 180.0f);
             CharFXPlayPlayer(0x286, w->unk59);
             MgPlayerSePlay(w, 8);
             omVibrate(w->unk59, 2, 2, 20);
-            D_8010D1E0_awful_tower[side] = 0.0f;
+            awfulTower_ShotActiveF[side] = 0.0f;
         }
     }
     if (HmfModelData[obj->model[6]].unk40 >= 10.0f) {
@@ -1219,8 +1218,8 @@ void awfulTower_PlayerMain(omObjData *obj) {
         } else {
             diff = 16;
         }
-        if (D_8010CBE8_awful_tower % 60 == 0) {
-            D_8010CC78_awful_tower[side] = (entry->unk02[2] != -1) ? (u32)rand8() % sp100[entry->unk02[2]] - sp100[entry->unk02[2]] / 2U : 0;
+        if (awfulTower_FrameCount % 60 == 0) {
+            awfulTower_ComDelayRand[side] = (entry->unk02[2] != -1) ? (u32)rand8() % sp100[entry->unk02[2]] - sp100[entry->unk02[2]] / 2U : 0;
         }
         D_800CDA7C_main[entry->unk02[1]] = 0;
         D_800D5558_main[entry->unk02[1]] = 0;
@@ -1229,44 +1228,44 @@ void awfulTower_PlayerMain(omObjData *obj) {
         D_800D20A1_main[entry->unk02[1]] = 0;
         D_800D056A_main[entry->unk02[1]] = 0;
         D_800D1382_main[entry->unk02[1]] = 0;
-        if (D_8010CC40_awful_tower[side] != 0 && D_8010CBFC_awful_tower[side] != -1 && D_8010CBFC_awful_tower[side] != D_8010CC3C_awful_tower[side] - 1 && D_8010CBFC_awful_tower[side] != D_8010CC3C_awful_tower[side]) {
-            D_8010CC40_awful_tower[side] = 0;
+        if (awfulTower_ComJumpTime[side] != 0 && awfulTower_CurFloor[side] != -1 && awfulTower_CurFloor[side] != awfulTower_ComTargetFloor[side] - 1 && awfulTower_CurFloor[side] != awfulTower_ComTargetFloor[side]) {
+            awfulTower_ComJumpTime[side] = 0;
         }
         if (awfulTower_State == 2) {
-            if (D_8010CBE8_awful_tower % 60 == D_8010CC7C_awful_tower[D_8010CBFC_awful_tower[side]] + ((D_8010CBFC_awful_tower[side] % 2) ? 20 : 50) + D_8010CC78_awful_tower[side]) {
-                if ((D_8010CC40_awful_tower[side] == 0 || D_8010CBFC_awful_tower[side] == D_8010CC3C_awful_tower[side]) && D_8010CBFC_awful_tower[side] != -1) {
+            if (awfulTower_FrameCount % 60 == awfulTower_ComDelay[awfulTower_CurFloor[side]] + ((awfulTower_CurFloor[side] % 2) ? 20 : 50) + awfulTower_ComDelayRand[side]) {
+                if ((awfulTower_ComJumpTime[side] == 0 || awfulTower_CurFloor[side] == awfulTower_ComTargetFloor[side]) && awfulTower_CurFloor[side] != -1) {
                     u8 r;
                     u8 c;
 
-                    D_8010CCA4_awful_tower[side] = r = ((c = D_8010CCA4_awful_tower[side]) < 5) ? c + 1 : c;
+                    awfulTower_ComWaitCount[side] = r = ((c = awfulTower_ComWaitCount[side]) < 5) ? c + 1 : c;
                 }
             }
         }
-        if (awfulTower_State == 2 && ((rand8() & 0xF) < diff || D_8010CCA4_awful_tower[side] >= 5)) {
-            if (D_8010CBE8_awful_tower % 60 == D_8010CC7C_awful_tower[D_8010CBFC_awful_tower[side]] + ((D_8010CBFC_awful_tower[side] % 2) ? 20 : 50) + D_8010CC78_awful_tower[side]) {
-                if ((D_8010CC40_awful_tower[side] == 0 || D_8010CBFC_awful_tower[side] == D_8010CC3C_awful_tower[side]) && D_8010CBFC_awful_tower[side] != -1) {
-                    D_8010CC40_awful_tower[side] = 1;
-                    D_8010CC3C_awful_tower[side] = D_8010CBFC_awful_tower[side] + 1;
-                    D_8010CCA4_awful_tower[side] = 0;
+        if (awfulTower_State == 2 && ((rand8() & 0xF) < diff || awfulTower_ComWaitCount[side] >= 5)) {
+            if (awfulTower_FrameCount % 60 == awfulTower_ComDelay[awfulTower_CurFloor[side]] + ((awfulTower_CurFloor[side] % 2) ? 20 : 50) + awfulTower_ComDelayRand[side]) {
+                if ((awfulTower_ComJumpTime[side] == 0 || awfulTower_CurFloor[side] == awfulTower_ComTargetFloor[side]) && awfulTower_CurFloor[side] != -1) {
+                    awfulTower_ComJumpTime[side] = 1;
+                    awfulTower_ComTargetFloor[side] = awfulTower_CurFloor[side] + 1;
+                    awfulTower_ComWaitCount[side] = 0;
                 }
             }
         }
-        if (awfulTower_State == 3 && (p = awfulTower_Winner) == side && D_8010CBE8_awful_tower % 60 == 27 && awfulTower_StateTime >= 40) {
-            if ((D_8010CC40_awful_tower[p] == 0 || D_8010CBFC_awful_tower[p] == D_8010CC3C_awful_tower[p]) && D_8010CBFC_awful_tower[side] == 15) {
-                D_8010CC40_awful_tower[side] = 1;
-                D_8010CC3C_awful_tower[side] = D_8010CBFC_awful_tower[side] + 1;
-                D_8010CC44_awful_tower = 1;
-                D_8010CC48_awful_tower = obj->trans.x;
+        if (awfulTower_State == 3 && (p = awfulTower_Winner) == side && awfulTower_FrameCount % 60 == 27 && awfulTower_StateTime >= 40) {
+            if ((awfulTower_ComJumpTime[p] == 0 || awfulTower_CurFloor[p] == awfulTower_ComTargetFloor[p]) && awfulTower_CurFloor[side] == 15) {
+                awfulTower_ComJumpTime[side] = 1;
+                awfulTower_ComTargetFloor[side] = awfulTower_CurFloor[side] + 1;
+                awfulTower_WinWalkTime = 1;
+                awfulTower_WinWalkX = obj->trans.x;
             }
         }
-        if (D_8010CC40_awful_tower[side] == D_8010CC8F_awful_tower[D_8010CC3C_awful_tower[side]] + 3) {
+        if (awfulTower_ComJumpTime[side] == awfulTower_ComPressTime[awfulTower_ComTargetFloor[side]] + 3) {
             D_800CDA7C_main[entry->unk02[1]] |= 0x8000;
             D_800D5558_main[entry->unk02[1]] = 0x8000;
-        } else if (D_8010CC40_awful_tower[side] > D_8010CC8F_awful_tower[D_8010CC3C_awful_tower[side]] + 3) {
+        } else if (awfulTower_ComJumpTime[side] > awfulTower_ComPressTime[awfulTower_ComTargetFloor[side]] + 3) {
             D_800CDA7C_main[entry->unk02[1]] |= 0x8000;
         }
-        if (D_8010CC40_awful_tower[side] != 0) {
-            f32 dx = (sp70[D_8010CC3C_awful_tower[side] - 1] * 150 - 150) * 1.125 - obj->trans.x;
+        if (awfulTower_ComJumpTime[side] != 0) {
+            f32 dx = (sp70[awfulTower_ComTargetFloor[side] - 1] * 150 - 150) * 1.125 - obj->trans.x;
             s32 pad = entry->unk02[1];
 
             if (dx > 30.0f) {
@@ -1281,19 +1280,19 @@ void awfulTower_PlayerMain(omObjData *obj) {
                 D_800CBB6E_main[pad] = 0;
             }
             D_800D056A_main[entry->unk02[1]] = D_800CBB6E_main[entry->unk02[1]] * 2;
-            D_8010CC40_awful_tower[side]++;
-            D_8010CC40_awful_tower[side] %= 60;
-            if (D_800CBB6E_main[entry->unk02[1]] == 0 && D_8010CBFC_awful_tower[side] == D_8010CC3C_awful_tower[side]) {
-                D_8010CC40_awful_tower[side] = 0;
+            awfulTower_ComJumpTime[side]++;
+            awfulTower_ComJumpTime[side] %= 60;
+            if (D_800CBB6E_main[entry->unk02[1]] == 0 && awfulTower_CurFloor[side] == awfulTower_ComTargetFloor[side]) {
+                awfulTower_ComJumpTime[side] = 0;
             }
         }
-        if (D_8010CBFC_awful_tower[side] == 0 && obj->trans.x < -40.0f) {
-            D_8010CC40_awful_tower[side] = 0;
+        if (awfulTower_CurFloor[side] == 0 && obj->trans.x < -40.0f) {
+            awfulTower_ComJumpTime[side] = 0;
             D_800CBB6E_main[entry->unk02[1]] = 60;
             D_800D056A_main[entry->unk02[1]] = D_800CBB6E_main[entry->unk02[1]] * 2;
         }
-        if (D_8010CBFC_awful_tower[side] == 0 && obj->trans.x > 20.0f) {
-            D_8010CC40_awful_tower[side] = 0;
+        if (awfulTower_CurFloor[side] == 0 && obj->trans.x > 20.0f) {
+            awfulTower_ComJumpTime[side] = 0;
             D_800CBB6E_main[entry->unk02[1]] = -60;
             D_800D056A_main[entry->unk02[1]] = D_800CBB6E_main[entry->unk02[1]] * 2;
         }
@@ -1305,30 +1304,30 @@ void awfulTower_PlayerMain(omObjData *obj) {
         }
     }
     if (awfulTower_Winner == side && ((awfulTower_State >= 4 && obj->trans.y >= 4550.0f) || (awfulTower_State == 3 && awfulTower_StateTime >= 30))) {
-        omSetTra(D_8010D360_awful_tower[awfulTower_Winner][2], 0.0f, 4500.0f, 0.0f);
+        omSetTra(awfulTower_FloorObj[awfulTower_Winner][2], 0.0f, 4500.0f, 0.0f);
         spA8[2] = 15;
         spB0[2] = 4500.0f;
     }
-    if (D_8010CBFC_awful_tower[side] == 15 && (awfulTower_State != 3 || awfulTower_StateTime < 30)) {
+    if (awfulTower_CurFloor[side] == 15 && (awfulTower_State != 3 || awfulTower_StateTime < 30)) {
         D_800CBB6E_main[entry->unk02[1]] = 0;
         D_800D056A_main[entry->unk02[1]] = 0;
         D_800CDA7C_main[entry->unk02[1]] &= 0x7FFF;
         D_800D5558_main[entry->unk02[1]] &= 0x7FFF;
         D_800D1244_main[entry->unk02[1]] &= 0x7FFF;
     }
-    if (D_8010CC74_awful_tower[side] != 0) {
-        if (D_8010CC74_awful_tower[side] == ((D_800CBB6E_main[entry->unk02[1]] < 0) ? -1 : (D_800CBB6E_main[entry->unk02[1]] > 0) ? 1
+    if (awfulTower_WallSide[side] != 0) {
+        if (awfulTower_WallSide[side] == ((D_800CBB6E_main[entry->unk02[1]] < 0) ? -1 : (D_800CBB6E_main[entry->unk02[1]] > 0) ? 1
                                                                                                                                   : 0)) {
-            D_8010CC74_awful_tower[side] = 0;
+            awfulTower_WallSide[side] = 0;
             D_800CBB6E_main[entry->unk02[1]] = 0;
             D_800D056A_main[entry->unk02[1]] = 0;
         }
     }
     for (i = 0; i < 5; i++) {
-        AwfulTowerCoinWork *cw = D_8010D390_awful_tower[i]->data;
+        AwfulTowerCoinWork *cw = awfulTower_CoinObj[i]->data;
 
-        spC0[i] = AWT_ABS(D_8010D390_awful_tower[i]->trans.y - (obj->trans.y + 160.0)) < 200.0;
-        cw->unk54 = D_8010D330_awful_tower[side][i] != 0 && spC0[i] != 0;
+        spC0[i] = AWT_ABS(awfulTower_CoinObj[i]->trans.y - (obj->trans.y + 160.0)) < 200.0;
+        cw->unk54 = awfulTower_CoinState[side][i] != 0 && spC0[i] != 0;
         cw->unk48 = (work->unk38 != 1000.0f) ? 59.0f : 40.0f;
         if (i == 0 && obj->trans.x > 55.0f && obj->trans.y > 1275.0f && obj->trans.y < 1425.0f && work->unk38 >= 1.0f && work->unk38 < 1000.0f) {
             cw->unk48 = 90.0f;
@@ -1340,103 +1339,103 @@ void awfulTower_PlayerMain(omObjData *obj) {
             cw->unk48 = 90.0f;
         }
     }
-    if (D_8010CC28_awful_tower[side] != 0) {
+    if (awfulTower_RideFloor[side] != 0) {
         D_800CDA7C_main[entry->unk02[1]] &= 0x7FFF;
     }
     if (awfulTower_Winner >= 4 || (awfulTower_State != 7 && (awfulTower_State != 4 || awfulTower_StateTime < 30))) {
         MgPlayerMain(obj);
     }
-    if (awfulTower_State == 3 && D_8010CC44_awful_tower >= 12) {
+    if (awfulTower_State == 3 && awfulTower_WinWalkTime >= 12) {
         HuAudFXStop(work->unkC5);
     }
-    if (awfulTower_State == 3 && side == awfulTower_Winner && D_8010CC44_awful_tower != 0) {
+    if (awfulTower_State == 3 && side == awfulTower_Winner && awfulTower_WinWalkTime != 0) {
         f32 sp108[18] = { 1.0f, 1.0f, 1.0f, 0.909788f, 0.819576f, 0.729364f, 0.639153f, 0.548941f, 0.458729f, 0.368517f, 0.278305f, 0.188094f, 0.097882f, 0.00767f, 0.005113f, 0.002557f, 0.0f, 0.0f };
 
-        obj->trans.x = D_8010CC48_awful_tower * sp108[D_8010CC44_awful_tower - 1];
-        D_8010CC44_awful_tower = (D_8010CC44_awful_tower != 18) ? D_8010CC44_awful_tower + 1 : 0;
+        obj->trans.x = awfulTower_WinWalkX * sp108[awfulTower_WinWalkTime - 1];
+        awfulTower_WinWalkTime = (awfulTower_WinWalkTime != 18) ? awfulTower_WinWalkTime + 1 : 0;
     }
     if (saved != 0xFF) {
         awfulTower_FlowData.state = saved;
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     for (i = 0; i < 3; i++) {
-        if (work->unk38 != 1000.0f && AWT_ABS(obj->trans.x - D_8010D360_awful_tower[side][i]->trans.x) < 110.0f && AWT_ABS(obj->trans.y + 75.0f - D_8010D360_awful_tower[side][i]->trans.y) < 125.0f) {
+        if (work->unk38 != 1000.0f && AWT_ABS(obj->trans.x - awfulTower_FloorObj[side][i]->trans.x) < 110.0f && AWT_ABS(obj->trans.y + 75.0f - awfulTower_FloorObj[side][i]->trans.y) < 125.0f) {
             s32 dir = (work->unk3C >= 0.0f && work->unk3C < 180.0f);
-            s32 rel = (D_8010D360_awful_tower[side][i]->trans.x < obj->trans.x);
+            s32 rel = (awfulTower_FloorObj[side][i]->trans.x < obj->trans.x);
 
             if (dir == rel) {
-                D_8010CC74_awful_tower[side] = dir * 2 - 1;
+                awfulTower_WallSide[side] = dir * 2 - 1;
             }
         }
     }
     for (i = 0; i < 5; i++) {
-        omObjData *coin = D_8010D390_awful_tower[i];
+        omObjData *coin = awfulTower_CoinObj[i];
         AwfulTowerCoinWork *cw = coin->data;
 
-        if (D_8010D330_awful_tower[side][i] != 0 && spC0[i] != 0 && cw->unk54 == 0) {
-            s16 *mdl = ((AwtPool *)HuParticleBurstPool[D_8010D2CC_awful_tower[side]])->unk4;
+        if (awfulTower_CoinState[side][i] != 0 && spC0[i] != 0 && cw->unk54 == 0) {
+            s16 *mdl = ((AwtPool *)HuParticleBurstPool[awfulTower_CoinEffectId[side]])->unk4;
 
-            HuParticleBurstStart(D_8010D2CC_awful_tower[side], coin->trans.x, coin->trans.y, coin->trans.z);
-            Hu3DModelCameraSet(mdl[1], D_8010CB62_awful_tower[side][0]);
-            D_8010D330_awful_tower[side][i] = 0;
-        } else if (D_8010D330_awful_tower[side][i] != 0 && AWT_ABS(D_8010D390_awful_tower[i]->trans.y - D_8010D320_awful_tower[side]) > 900.0f) {
-            D_8010D330_awful_tower[side][i] = 2;
-        } else if (D_8010D330_awful_tower[side][i] == 2) {
-            D_8010D330_awful_tower[side][i] = 1;
+            HuParticleBurstStart(awfulTower_CoinEffectId[side], coin->trans.x, coin->trans.y, coin->trans.z);
+            Hu3DModelCameraSet(mdl[1], awfulTower_CoinMotion[side][0]);
+            awfulTower_CoinState[side][i] = 0;
+        } else if (awfulTower_CoinState[side][i] != 0 && AWT_ABS(awfulTower_CoinObj[i]->trans.y - awfulTower_ViewY[side]) > 900.0f) {
+            awfulTower_CoinState[side][i] = 2;
+        } else if (awfulTower_CoinState[side][i] == 2) {
+            awfulTower_CoinState[side][i] = 1;
         }
         if (side == 3) {
-            s32 mask = ((D_8010D330_awful_tower[0][i] == 1) ? *(s32 *)D_8010CB60_awful_tower : 0) |
-                       ((D_8010D330_awful_tower[1][i] == 1) ? D_8010CB64_awful_tower : 0) |
-                       ((D_8010D330_awful_tower[2][i] == 1) ? D_8010CB68_awful_tower : 0) |
-                       ((D_8010D330_awful_tower[3][i] == 1) ? D_8010CB6C_awful_tower : 0);
-            Hu3DModelAttrChange(D_8010D390_awful_tower[i]->model[0], 4, 0);
-            Hu3DModelCameraSet(D_8010D390_awful_tower[i]->model[0], mask);
+            s32 mask = ((awfulTower_CoinState[0][i] == 1) ? *(s32 *)awfulTower_CoinModelFlag : 0) |
+                       ((awfulTower_CoinState[1][i] == 1) ? awfulTower_CoinModelFlag1 : 0) |
+                       ((awfulTower_CoinState[2][i] == 1) ? awfulTower_CoinModelFlag2 : 0) |
+                       ((awfulTower_CoinState[3][i] == 1) ? awfulTower_CoinModelFlag3 : 0);
+            Hu3DModelAttrChange(awfulTower_CoinObj[i]->model[0], 4, 0);
+            Hu3DModelCameraSet(awfulTower_CoinObj[i]->model[0], mask);
         }
     }
-    if (D_8010CC00_awful_tower[side] > 0 && (u16)MgPlayerMotionGet(obj) == 14) {
-        obj->trans.y = D_8010D0D0_awful_tower[D_8010CC00_awful_tower[side] - 1] + 50.0f;
+    if (awfulTower_ResultFloor[side] > 0 && (u16)MgPlayerMotionGet(obj) == 14) {
+        obj->trans.y = awfulTower_FloorY[awfulTower_ResultFloor[side] - 1] + 50.0f;
     }
     w2 = obj->data;
-    if (w2->unk38 != 1000.0f && w2->unk56 != -1 && w2->unk56 != 0 && D_8010CC08_awful_tower[side] == -1) {
+    if (w2->unk38 != 1000.0f && w2->unk56 != -1 && w2->unk56 != 0 && awfulTower_PrevLandState[side] == -1) {
         HuAudFXPlayPlayerChecked((s8)(u8)entry->chr + 0xCB, w2->unk59);
     }
-    D_8010CC08_awful_tower[side] = (w2->unk56 != 0) ? w2->unk56 - 1 : -1;
-    D_8010CC04_awful_tower[side] = (w2->unk56 != -1 && w2->unk56 != 0) ? spA8[(w2->unk56 - 1) % 3] : 0;
-    if (w2->unk56 >= 0 && w2->unk53 >= 0 && D_8010CC04_awful_tower[side] == spA8[(w2->unk53 - 1) % 3] && D_8010CC04_awful_tower[side] < 15) {
-        D_8010CC04_awful_tower[side]++;
-        D_8010CC70_awful_tower[side] = 1;
+    awfulTower_PrevLandState[side] = (w2->unk56 != 0) ? w2->unk56 - 1 : -1;
+    awfulTower_HeadFloor[side] = (w2->unk56 != -1 && w2->unk56 != 0) ? spA8[(w2->unk56 - 1) % 3] : 0;
+    if (w2->unk56 >= 0 && w2->unk53 >= 0 && awfulTower_HeadFloor[side] == spA8[(w2->unk53 - 1) % 3] && awfulTower_HeadFloor[side] < 15) {
+        awfulTower_HeadFloor[side]++;
+        awfulTower_JumpThroughF[side] = 1;
     } else {
-        D_8010CC70_awful_tower[side] = 0;
+        awfulTower_JumpThroughF[side] = 0;
     }
     if (w2->unk38 == 1000.0f) {
-        D_8010CC28_awful_tower[side] = 0;
+        awfulTower_RideFloor[side] = 0;
     }
     w2->unk56 = -1;
-    D_8010CBFC_awful_tower[side] = -1;
+    awfulTower_CurFloor[side] = -1;
     if (w2->unk53 >= 0) {
-        D_8010CBFC_awful_tower[side] = (w2->unk53 != 0) ? spA8[(w2->unk53 - 1) % 3] + 1 : 0;
-        if (D_8010CBFC_awful_tower[side] == 16) {
+        awfulTower_CurFloor[side] = (w2->unk53 != 0) ? spA8[(w2->unk53 - 1) % 3] + 1 : 0;
+        if (awfulTower_CurFloor[side] == 16) {
             u8 r;
             u8 c;
 
-            D_8010D3FE_awful_tower = r = ((c = D_8010D3FE_awful_tower) < 255) ? c + 1 : c;
+            awfulTower_TopCount = r = ((c = awfulTower_TopCount) < 255) ? c + 1 : c;
         }
         i = (w2->unk53 != 0) ? spA8[(w2->unk53 - 1) % 3] : 0;
-        if (awfulTower_State == 2 && (D_8010CC0C_awful_tower[side] == 0 || D_8010CC0C_awful_tower[side] == 3) && i % 5 == 2) {
-            if (D_8010CC0C_awful_tower[side] == 0) {
-                D_8010D150_awful_tower[side] = 0.0f;
-                D_8010D170_awful_tower[side] = 0.0f;
-                D_8010D180_awful_tower[side] = -20.0f;
-                D_8010D160_awful_tower[side] = D_8010D320_awful_tower[side] + 900.0f;
-                Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[side + 8], 4, 0);
+        if (awfulTower_State == 2 && (awfulTower_EnemyState[side] == 0 || awfulTower_EnemyState[side] == 3) && i % 5 == 2) {
+            if (awfulTower_EnemyState[side] == 0) {
+                awfulTower_EnemyX[side] = 0.0f;
+                awfulTower_EnemyVelX[side] = 0.0f;
+                awfulTower_EnemyVelY[side] = -20.0f;
+                awfulTower_EnemyY[side] = awfulTower_ViewY[side] + 900.0f;
+                Hu3DModelAttrChange(awfulTower_StageObj->model[side + 8], 4, 0);
             }
-            D_8010CC0C_awful_tower[side] = 1;
-            D_8010CC10_awful_tower[side] = i / 5;
-            Hu3DModelScaleSet(D_8010D3E8_awful_tower->model[side + 8], (D_8010CC10_awful_tower[side] != 3) ? -6.0525f : 6.0525f, 6.0525f, 6.0525f);
-            Hu3DModelScaleSet(D_8010D3E8_awful_tower->model[side + 12], (D_8010CC10_awful_tower[side] != 3) ? -6.0525f : 6.0525f, 6.0525f, 6.0525f);
+            awfulTower_EnemyState[side] = 1;
+            awfulTower_EnemyHeight[side] = i / 5;
+            Hu3DModelScaleSet(awfulTower_StageObj->model[side + 8], (awfulTower_EnemyHeight[side] != 3) ? -6.0525f : 6.0525f, 6.0525f, 6.0525f);
+            Hu3DModelScaleSet(awfulTower_StageObj->model[side + 12], (awfulTower_EnemyHeight[side] != 3) ? -6.0525f : 6.0525f, 6.0525f, 6.0525f);
         }
-        if (D_8010CC0C_awful_tower[side] == 2 && (i % 5 == 0 || i % 5 == 4)) {
-            D_8010CC0C_awful_tower[side] = 3;
+        if (awfulTower_EnemyState[side] == 2 && (i % 5 == 0 || i % 5 == 4)) {
+            awfulTower_EnemyState[side] = 3;
         }
     }
     if (obj->trans.x <= -50.0f && obj->trans.y < 15.0f) {
@@ -1445,13 +1444,13 @@ void awfulTower_PlayerMain(omObjData *obj) {
     if (w2->unk38 != 1000.0) {
         w2->unk4C = (w2->unk38 < -0.05) ? 0.5f : 1.0f;
         w2->unkB4 = (w2->unk38 < -0.05) ? 1.5f : 1.0f;
-        D_8010CBEC_awful_tower[side] = obj->trans.x;
+        awfulTower_GroundX[side] = obj->trans.x;
     } else {
         w2->unk4C = 1.0f;
         w2->unkB4 = 1.0f;
-        D_8010CBEC_awful_tower[side] = 32000.0f;
+        awfulTower_GroundX[side] = 32000.0f;
     }
-    if (D_8010CC0C_awful_tower[side] != 0) {
+    if (awfulTower_EnemyState[side] != 0) {
         f32 ty = 0.0f;
         f32 tx = 0.0f;
         f32 sp150[3] = { 1550.0f, 2650.0f, 3850.0f };
@@ -1459,134 +1458,134 @@ void awfulTower_PlayerMain(omObjData *obj) {
         f32 vx;
         f32 vy;
 
-        switch (D_8010CC0C_awful_tower[side]) {
+        switch (awfulTower_EnemyState[side]) {
             case 1:
-                tx = (D_8010CC10_awful_tower[side] != 3) ? 100.0f : -100.0f;
-                ty = sp150[D_8010CC10_awful_tower[side]];
+                tx = (awfulTower_EnemyHeight[side] != 3) ? 100.0f : -100.0f;
+                ty = sp150[awfulTower_EnemyHeight[side]];
                 if (awfulTower_State != 2) {
-                    D_8010CC0C_awful_tower[side] = 3;
-                } else if (D_8010D160_awful_tower[side] <= ty + 100.0f) {
-                    D_8010CC0C_awful_tower[side] = 2;
+                    awfulTower_EnemyState[side] = 3;
+                } else if (awfulTower_EnemyY[side] <= ty + 100.0f) {
+                    awfulTower_EnemyState[side] = 2;
                 } else {
                     break;
                 }
             case 2:
-                tx = (D_8010CC10_awful_tower[side] != 3) ? 100.0f : -100.0f;
-                ty = sp150[D_8010CC10_awful_tower[side]];
-                i = ((D_8010CC10_awful_tower[side] == 0) ? 33 : (D_8010CC10_awful_tower[side] == 1) ? 10
+                tx = (awfulTower_EnemyHeight[side] != 3) ? 100.0f : -100.0f;
+                ty = sp150[awfulTower_EnemyHeight[side]];
+                i = ((awfulTower_EnemyHeight[side] == 0) ? 33 : (awfulTower_EnemyHeight[side] == 1) ? 10
                                                                                                     : 41) -
-                    D_8010CC4C_awful_tower[side];
+                    awfulTower_EnemyShotPhase[side];
                 {
                     s32 t = (i < 0) ? i + 60 : i;
 
-                    if (D_8010CBE8_awful_tower % 60 == t && D_8010CC14_awful_tower[side] == 0) {
-                        D_8010CC14_awful_tower[side] = 1;
+                    if (awfulTower_FrameCount % 60 == t && awfulTower_EnemyShotTimer[side] == 0) {
+                        awfulTower_EnemyShotTimer[side] = 1;
                         {
                             u8 r;
                             u8 c;
-                            D_8010CC4C_awful_tower[side] = r = ((c = D_8010CC4C_awful_tower[side]) < 30) ? c + 5 : c;
+                            awfulTower_EnemyShotPhase[side] = r = ((c = awfulTower_EnemyShotPhase[side]) < 30) ? c + 5 : c;
                         }
-                        HmfSprRestart(D_8010D348_awful_tower[side][1]);
-                        Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[side + 8], 4, 4);
+                        HmfSprRestart(awfulTower_SprModels[side][1]);
+                        Hu3DModelAttrChange(awfulTower_StageObj->model[side + 8], 4, 4);
                     }
                 }
                 if (awfulTower_State != 2) {
-                    D_8010CC0C_awful_tower[side] = 3;
+                    awfulTower_EnemyState[side] = 3;
                 }
             case 3:
-                if (D_8010D320_awful_tower[side] + 900.0f <= D_8010D160_awful_tower[side] || D_8010D150_awful_tower[side] >= 700.0f || D_8010D150_awful_tower[side] <= -700.0f) {
-                    D_8010CC14_awful_tower[side] = 0;
-                    D_8010CC0C_awful_tower[side] = 0;
-                    D_8010CC4C_awful_tower[side] = 0;
-                    Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[side + 8], 4, 4);
-                    Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[side + 12], 4, 4);
-                } else if (D_8010CC0C_awful_tower[side] == 3) {
-                    tx = (D_8010CC10_awful_tower[side] == 2) ? -1000.0f : 1000.0f;
-                    ty = D_8010D320_awful_tower[side] + 1200.0f;
+                if (awfulTower_ViewY[side] + 900.0f <= awfulTower_EnemyY[side] || awfulTower_EnemyX[side] >= 700.0f || awfulTower_EnemyX[side] <= -700.0f) {
+                    awfulTower_EnemyShotTimer[side] = 0;
+                    awfulTower_EnemyState[side] = 0;
+                    awfulTower_EnemyShotPhase[side] = 0;
+                    Hu3DModelAttrChange(awfulTower_StageObj->model[side + 8], 4, 4);
+                    Hu3DModelAttrChange(awfulTower_StageObj->model[side + 12], 4, 4);
+                } else if (awfulTower_EnemyState[side] == 3) {
+                    tx = (awfulTower_EnemyHeight[side] == 2) ? -1000.0f : 1000.0f;
+                    ty = awfulTower_ViewY[side] + 1200.0f;
                 }
                 break;
         }
-        if (D_8010CC0C_awful_tower != 0) {
-            wav = D_8010D1F0_awful_tower[D_8010CBE8_awful_tower % 55];
-            vx = (tx - D_8010D150_awful_tower[side]) / 8.0f;
+        if (awfulTower_EnemyState != 0) {
+            wav = awfulTower_BobTbl[awfulTower_FrameCount % 55];
+            vx = (tx - awfulTower_EnemyX[side]) / 8.0f;
             vx = (vx < -22.0f) ? -22.0f : (vx > 22.0f) ? 22.0f
                                                        : vx;
-            vy = (ty - D_8010D160_awful_tower[side]) / 12.0f;
+            vy = (ty - awfulTower_EnemyY[side]) / 12.0f;
             vy = (vy < -27.0f) ? -27.0f : (vy > 27.0f) ? 27.0f
                                                        : vy;
-            D_8010D170_awful_tower[side] = (vx < D_8010D170_awful_tower[side])
-                                               ? ((D_8010D170_awful_tower[side] - 2.5 < vx) ? vx : D_8010D170_awful_tower[side] - 2.5)
-                                               : ((D_8010D170_awful_tower[side] + 2.5 > vx) ? vx : D_8010D170_awful_tower[side] + 2.5);
-            D_8010D180_awful_tower[side] = (vy < D_8010D180_awful_tower[side])
-                                               ? ((D_8010D180_awful_tower[side] - 2.5 < vy) ? vy : D_8010D180_awful_tower[side] - 2.5)
-                                               : ((D_8010D180_awful_tower[side] + 2.5 > vy) ? vy : D_8010D180_awful_tower[side] + 2.5);
-            D_8010D150_awful_tower[side] += D_8010D170_awful_tower[side];
-            D_8010D160_awful_tower[side] += D_8010D180_awful_tower[side];
+            awfulTower_EnemyVelX[side] = (vx < awfulTower_EnemyVelX[side])
+                                               ? ((awfulTower_EnemyVelX[side] - 2.5 < vx) ? vx : awfulTower_EnemyVelX[side] - 2.5)
+                                               : ((awfulTower_EnemyVelX[side] + 2.5 > vx) ? vx : awfulTower_EnemyVelX[side] + 2.5);
+            awfulTower_EnemyVelY[side] = (vy < awfulTower_EnemyVelY[side])
+                                               ? ((awfulTower_EnemyVelY[side] - 2.5 < vy) ? vy : awfulTower_EnemyVelY[side] - 2.5)
+                                               : ((awfulTower_EnemyVelY[side] + 2.5 > vy) ? vy : awfulTower_EnemyVelY[side] + 2.5);
+            awfulTower_EnemyX[side] += awfulTower_EnemyVelX[side];
+            awfulTower_EnemyY[side] += awfulTower_EnemyVelY[side];
             if (wav == -1.0f) {
-                wav = D_8010D1F0_awful_tower[D_8010CBE8_awful_tower % 55] = cosdf(D_8010CBE8_awful_tower % 55 / 55.0 * 360.0);
+                wav = awfulTower_BobTbl[awfulTower_FrameCount % 55] = cosdf(awfulTower_FrameCount % 55 / 55.0 * 360.0);
             }
-            Hu3DModelPosSet(D_8010D3E8_awful_tower->model[side + 8], D_8010D150_awful_tower[side], D_8010D160_awful_tower[side] + wav * 15.0f, 0.0f);
-            Hu3DModelPosSet(D_8010D3E8_awful_tower->model[side + 12], D_8010D150_awful_tower[side], D_8010D160_awful_tower[side] + wav * 15.0f, 0.0f);
-            if (D_8010CC14_awful_tower[side] != 0) {
-                if (D_8010CC14_awful_tower[side] == 12) {
-                    D_8010CC14_awful_tower[side] = 0;
-                    HmfSprRestart(D_8010D348_awful_tower[side][0]);
-                    Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[side + 12], 4, 4);
+            Hu3DModelPosSet(awfulTower_StageObj->model[side + 8], awfulTower_EnemyX[side], awfulTower_EnemyY[side] + wav * 15.0f, 0.0f);
+            Hu3DModelPosSet(awfulTower_StageObj->model[side + 12], awfulTower_EnemyX[side], awfulTower_EnemyY[side] + wav * 15.0f, 0.0f);
+            if (awfulTower_EnemyShotTimer[side] != 0) {
+                if (awfulTower_EnemyShotTimer[side] == 12) {
+                    awfulTower_EnemyShotTimer[side] = 0;
+                    HmfSprRestart(awfulTower_SprModels[side][0]);
+                    Hu3DModelAttrChange(awfulTower_StageObj->model[side + 12], 4, 4);
                 } else {
-                    D_8010CC14_awful_tower[side]++;
-                    if (D_8010CC14_awful_tower[side] == 8 && D_8010CC18_awful_tower[side] <= -1000.0f) {
-                        D_8010D1E0_awful_tower[side] = 1.0f;
-                        D_8010D190_awful_tower[side] = D_8010D150_awful_tower[side];
-                        D_8010CC18_awful_tower[side] = D_8010D160_awful_tower[side];
-                        D_8010D1A0_awful_tower[side] = D_8010CCA8_awful_tower[D_8010CC10_awful_tower[side]];
-                        D_8010D1B0_awful_tower[side] = D_8010CCB4_awful_tower[D_8010CC10_awful_tower[side]];
-                        D_8010D1C0_awful_tower[side] = 0.0f;
-                        D_8010D1D0_awful_tower[side] = (D_8010CC10_awful_tower[side] != 3) ? 23.0f : -23.0f;
-                        Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[side + 16], 4, 0);
-                        Hu3DModelPosSet(D_8010D3E8_awful_tower->model[side + 16], D_8010D190_awful_tower[side], D_8010CC18_awful_tower[side], 0.0f);
-                        Hu3DModelRotSet(D_8010D3E8_awful_tower->model[side + 16], 0.0f, 0.0f, D_8010D1C0_awful_tower[side]);
+                    awfulTower_EnemyShotTimer[side]++;
+                    if (awfulTower_EnemyShotTimer[side] == 8 && awfulTower_ShotY[side] <= -1000.0f) {
+                        awfulTower_ShotActiveF[side] = 1.0f;
+                        awfulTower_ShotX[side] = awfulTower_EnemyX[side];
+                        awfulTower_ShotY[side] = awfulTower_EnemyY[side];
+                        awfulTower_ShotVelX[side] = awfulTower_ShotStartVelX[awfulTower_EnemyHeight[side]];
+                        awfulTower_ShotVelY[side] = awfulTower_ShotStartVelY[awfulTower_EnemyHeight[side]];
+                        awfulTower_ShotRot[side] = 0.0f;
+                        awfulTower_ShotRotVel[side] = (awfulTower_EnemyHeight[side] != 3) ? 23.0f : -23.0f;
+                        Hu3DModelAttrChange(awfulTower_StageObj->model[side + 16], 4, 0);
+                        Hu3DModelPosSet(awfulTower_StageObj->model[side + 16], awfulTower_ShotX[side], awfulTower_ShotY[side], 0.0f);
+                        Hu3DModelRotSet(awfulTower_StageObj->model[side + 16], 0.0f, 0.0f, awfulTower_ShotRot[side]);
                     }
                 }
             }
         }
     }
-    if (D_8010CC04_awful_tower[side] != 0) {
-        if (obj->trans.x < 5.0f && obj->trans.x > 0.0f && obj->trans.x - D_8010CC60_awful_tower[side] < -20.0f && D_8010CC60_awful_tower[side] - D_8010CC50_awful_tower[side] > 10.0f) {
-            obj->trans.x = D_8010CC60_awful_tower[side];
+    if (awfulTower_HeadFloor[side] != 0) {
+        if (obj->trans.x < 5.0f && obj->trans.x > 0.0f && obj->trans.x - awfulTower_PrevX[side] < -20.0f && awfulTower_PrevX[side] - awfulTower_PrevX2[side] > 10.0f) {
+            obj->trans.x = awfulTower_PrevX[side];
         }
-        if (obj->trans.x > -5.0f && obj->trans.x < 0.0f && obj->trans.x - D_8010CC60_awful_tower[side] > 20.0f && D_8010CC60_awful_tower[side] - D_8010CC50_awful_tower[side] < -10.0f) {
-            obj->trans.x = D_8010CC60_awful_tower[side];
+        if (obj->trans.x > -5.0f && obj->trans.x < 0.0f && obj->trans.x - awfulTower_PrevX[side] > 20.0f && awfulTower_PrevX[side] - awfulTower_PrevX2[side] < -10.0f) {
+            obj->trans.x = awfulTower_PrevX[side];
         }
     }
-    D_8010CC50_awful_tower[side] = D_8010CC60_awful_tower[side];
-    D_8010CC60_awful_tower[side] = obj->trans.x;
+    awfulTower_PrevX2[side] = awfulTower_PrevX[side];
+    awfulTower_PrevX[side] = obj->trans.x;
     obj->trans.x = (obj->trans.x < -175.0f) ? -175.0f : (obj->trans.x > 175.0f) ? 175.0f
                                                                                 : obj->trans.x;
-    if (obj->trans.y > D_8010D320_awful_tower[side]) {
-        D_8010D320_awful_tower[side] = obj->trans.y;
+    if (obj->trans.y > awfulTower_ViewY[side]) {
+        awfulTower_ViewY[side] = obj->trans.y;
     }
-    if (obj->trans.y < D_8010D320_awful_tower[side] - 300.0f) {
-        D_8010D320_awful_tower[side] = obj->trans.y + 300.0f;
+    if (obj->trans.y < awfulTower_ViewY[side] - 300.0f) {
+        awfulTower_ViewY[side] = obj->trans.y + 300.0f;
     }
-    if (D_8010D320_awful_tower[side] < 650.0f) {
-        D_8010D320_awful_tower[side] = 650.0f;
+    if (awfulTower_ViewY[side] < 650.0f) {
+        awfulTower_ViewY[side] = 650.0f;
     }
     obj->trans.z = 0.0f;
     if (awfulTower_State == 0 && awfulTower_StateTime <= 90) {
         if (awfulTower_StateTime <= 75) {
-            D_8010D320_awful_tower[side] = (1.0f - awfulTower_StateTime / 75.0f) * 3625.0f + 1025.0f;
+            awfulTower_ViewY[side] = (1.0f - awfulTower_StateTime / 75.0f) * 3625.0f + 1025.0f;
         }
         if (awfulTower_StateTime > 75) {
             f32 q = 1.0f - (awfulTower_StateTime - 75) / 15.0f;
 
-            D_8010D320_awful_tower[side] = q * 375.0f * q + 650.0f;
+            awfulTower_ViewY[side] = q * 375.0f * q + 650.0f;
         }
     }
-    if (D_8010CC18_awful_tower[side] > -1000.0f && (D_8010CC18_awful_tower[side] < D_8010D320_awful_tower[side] - 850.0f || D_8010D320_awful_tower[side] + 850.0f < D_8010CC18_awful_tower[side])) {
-        D_8010CC18_awful_tower[side] = -1000.0f;
-        Hu3DModelAttrChange(D_8010D3E8_awful_tower->model[side + 16], 4, 4);
+    if (awfulTower_ShotY[side] > -1000.0f && (awfulTower_ShotY[side] < awfulTower_ViewY[side] - 850.0f || awfulTower_ViewY[side] + 850.0f < awfulTower_ShotY[side])) {
+        awfulTower_ShotY[side] = -1000.0f;
+        Hu3DModelAttrChange(awfulTower_StageObj->model[side + 16], 4, 4);
     }
-    D_800D54FC_main[side][0] = D_8010D320_awful_tower[side];
+    D_800D54FC_main[side][0] = awfulTower_ViewY[side];
     D_800CDA7C_main[entry->unk02[1]] = btn;
     D_800D5558_main[entry->unk02[1]] = btn2;
     D_800D1244_main[entry->unk02[1]] = btn3;
@@ -1595,16 +1594,16 @@ void awfulTower_PlayerMain(omObjData *obj) {
     D_800D056A_main[entry->unk02[1]] = stx2;
     D_800D1382_main[entry->unk02[1]] = sty2;
     if (side == 3) {
-        D_8010CBE8_awful_tower++;
+        awfulTower_FrameCount++;
         for (i = 0; i < 15; i++) {
-            D_8010D110_awful_tower[i] = -D_8010D0D0_awful_tower[i];
+            awfulTower_FloorMoveY[i] = -awfulTower_FloorY[i];
         }
         if (awfulTower_Winner == 5) {
             s32 best = -1;
             s32 who = -1;
 
             for (i = 0; i < 4; i++) {
-                if (D_8010CBFC_awful_tower[i] == 15 && D_8010CC2C_awful_tower[i] <= awfulTower_PlayerObj[i]->trans.x) {
+                if (awfulTower_CurFloor[i] == 15 && awfulTower_TopX[i] <= awfulTower_PlayerObj[i]->trans.x) {
                     j = rand8() & 0xFF;
                     if (best < j) {
                         who = i;
@@ -1620,10 +1619,10 @@ void awfulTower_PlayerMain(omObjData *obj) {
             }
         }
         for (i = 0; i < 4; i++) {
-            if (D_8010CBFC_awful_tower[i] == 15) {
-                D_8010CC2C_awful_tower[i] = awfulTower_PlayerObj[i]->trans.x;
+            if (awfulTower_CurFloor[i] == 15) {
+                awfulTower_TopX[i] = awfulTower_PlayerObj[i]->trans.x;
             } else {
-                D_8010CC2C_awful_tower[i] = 1000.0f;
+                awfulTower_TopX[i] = 1000.0f;
             }
         }
     }

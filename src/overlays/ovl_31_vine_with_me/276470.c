@@ -13,17 +13,9 @@
 #include "game/util.h"
 #include "game/wipe.h"
 #include "include_asm.h"
-
-// Vine with Me: a two-player vine swinging race on a split screen (one camera and half screen
-// each). vineWithMe_Main runs the game state by state; vineWithMe_PlayerMain runs one swinger.
+#include "vineWithMe.h"
 
 // EXTERN
-
-typedef struct {
-    /* 0x00 */ char unk00[4];
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ char unk06[0x1E];
-} D_800CD1DC_main_Struct; // Size 0x24
 
 // C1F0
 void omCameraInit(u8 arg0);
@@ -65,35 +57,7 @@ extern Gfx *gMainGfxPos;
 
 // LOCAL
 
-typedef struct {
-    /* 0x00 */ s8 order;
-    /* 0x01 */ s8 side;
-    /* 0x02 */ s8 pad;
-    /* 0x03 */ s8 chr;
-    /* 0x04 */ s8 cpuLevel;
-    /* 0x05 */ char unk05[1];
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s16 unk08;
-    /* 0x0C */ s32 winMotion;
-} D_80115510_vine_with_me_Struct; // Size 0x10
-
-// Required to align BSS.
-typedef struct {
-    s16 unk00[17];
-    u8 unk22[8];
-} D_80115640_vine_with_me_Struct;
-
 void vineWithMe_Setup(omObjData *arg0);
-// States of vineWithMe_Main.
-enum {
-    VW_STATE_INTRO,
-    VW_STATE_READY,
-    VW_STATE_PLAY,
-    VW_STATE_FINISH,
-    VW_STATE_WIN,
-    VW_STATE_DRAW,
-    VW_STATE_EXIT,
-};
 
 void vineWithMe_Main(omObjData *arg0);
 void vineWithMe_ModelCreate(omObjData *arg0);
@@ -107,56 +71,56 @@ void vineWithMe_Player0Main(omObjData *arg0);
 void vineWithMe_Player1Main(omObjData *arg0);
 void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2);
 
-static f32 D_80112590_vine_with_me[2];
-static f32 D_80112598_vine_with_me[2];
-static f32 D_801125A0_vine_with_me[2];
-static f32 D_801125A8_vine_with_me[2];
-static f32 D_801125B0_vine_with_me[2];
-static f32 D_801125B8_vine_with_me[2];
-static f32 D_801125C0_vine_with_me[2];
-static f32 D_801125C8_vine_with_me[2];
-static f32 D_801125D0_vine_with_me[4][9][14];
-static f32 D_80112DB0_vine_with_me[4][9][14];
-static f32 D_80113590_vine_with_me[4][9][14];
-static f32 D_80113D70_vine_with_me[4][9][14];
-static f32 D_80114550_vine_with_me[8][9][14];
-static D_80115510_vine_with_me_Struct vineWithMe_SwingerData[2];
-static D_80115510_vine_with_me_Struct *vineWithMe_Swinger[4];
-static f32 D_80115540_vine_with_me[2];
-static s8 D_80115548_vine_with_me[4];
+static f32 vineWithMe_GrabAngle[2];
+static f32 vineWithMe_FlySpeedX[2];
+static f32 vineWithMe_FlySpeedY[2];
+static f32 vineWithMe_PrevGrabX[2];
+static f32 vineWithMe_PrevGrabY[2];
+static f32 vineWithMe_FallPointX0[2];
+static f32 vineWithMe_FallPointX1[2];
+static f32 vineWithMe_FallPointX2[2];
+static f32 vineWithMe_VineSegX[4][9][14]; // x step of each segment, by vine length, segment and time
+static f32 vineWithMe_VineSegY[4][9][14];
+static f32 vineWithMe_VineSegZ[4][9][14];
+static f32 vineWithMe_VineSegAngle[4][9][14];
+static f32 vineWithMe_VineSegRot[8][9][14];
+static VineWithMeSwinger vineWithMe_SwingerData[2];
+static VineWithMeSwinger *vineWithMe_Swinger[4];
+static f32 vineWithMe_ProgressX[2]; // shown on the progress bar
+static s8 vineWithMe_ProgressBlend[4];
 static s32 vineWithMe_BackScrollStep[2];
 static s32 vineWithMe_SeId;
 static f32 vineWithMe_ViewScaleInv;
-static u8 D_8011555C_vine_with_me[4]; // unused?
+static u8 vineWithMe_Unused0[4]; // unused?
 static s16 vineWithMe_AnimIds[17];
 static omObjData *vineWithMe_SwingerObj[2];
 static s8 vineWithMe_Turn;
-static u8 D_8011558D_vine_with_me[8];
+static u8 vineWithMe_VineAnimOfs[8];
 static u8 vineWithMe_VineKind[8];
 static omObjData *vineWithMe_StageObj;
-static s32 D_801155A4_vine_with_me[2];
-static f32 D_801155AC_vine_with_me;
+static s32 vineWithMe_BackTileNo[2];
+static f32 vineWithMe_ViewCenterY;
 static u8 vineWithMe_ExitTime;
-static f32 D_801155B4_vine_with_me;
+static f32 vineWithMe_ViewCenterX;
 static u16 vineWithMe_ExitF;
 // Original sizes unknown; split to keep each array below the assembler's
 // 0x10-byte minimum 8-byte alignment for common symbols.
-static u8 D_801155BC_vine_with_me[0xC]; // unused?
-static u8 D_801155C8_vine_with_me[8];   // unused?
+static u8 vineWithMe_Unused1[0xC]; // unused?
+static u8 vineWithMe_Unused2[8];   // unused?
 static s32 vineWithMe_StateTime;
-static u8 D_801155D4_vine_with_me[4]; // unused?
-static f32 D_801155D8_vine_with_me[2][4];
-static s8 D_801155F8_vine_with_me[2];
-static s16 D_801155FA_vine_with_me;
-static f32 D_801155FC_vine_with_me[2];
+static u8 vineWithMe_Unused3[4]; // unused?
+static f32 vineWithMe_BackScrollPos[2][4]; // scroll position of each background layer, per player
+static s8 vineWithMe_LandedF[2];
+static s16 vineWithMe_VineSoundF;
+static f32 vineWithMe_ProgressNextX[2];
 static f32 vineWithMe_ViewScale;
-static f32 D_80115608_vine_with_me;
+static f32 vineWithMe_ViewOfsX;
 static f32 vineWithMe_CameraDropY;
 static f32 vineWithMe_VineX[8];
 static s32 vineWithMe_VineAnim[2];
-static f32 D_80115638_vine_with_me;
+static f32 vineWithMe_ViewOfsY;
 static s16 vineWithMe_State;
-static D_80115640_vine_with_me_Struct vineWithMe_SprData;
+static VineWithMeSprites vineWithMe_SprData;
 static s32 vineWithMe_PrevStateTime;
 static u8 vineWithMe_PlayerNo[8];
 static u32 vineWithMe_VineTime[8];
@@ -209,27 +173,27 @@ u32 vineWithMe_GfxInitDl[] = {
 
 u8 vineWithMe_BackFrameToggle = 0;
 
-s8 D_80111C2C_vine_with_me[][6] = {
+s8 vineWithMe_VineLengths[][6] = { // length of the 6 vines around each player
     { 6, 6, 5, 7, 5, 4 },
     { 6, 4, 6, 4, 5, 6 }
 };
 
-s8 D_80111C38_vine_with_me[] = { 0, 0, 0, 0 };
-s8 D_80111C3C_vine_with_me[] = { 1, 1, 0, 0 };
-s8 D_80111C40_vine_with_me[] = { 0, 0, 0, 0 };
-s8 D_80111C44_vine_with_me[] = { 6, 6, 5, 7, 5, 4, 7, 8, 7, 6, 5, 4, 5, 6, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0 };
-s8 D_80111C5C_vine_with_me[] = { 0, 0, 0, 0 };
-f32 D_80111C60_vine_with_me[] = { 0.0f, 0.0f };
-f32 D_80111C68_vine_with_me[] = { 0.0f, 0.0f };
-f32 D_80111C70_vine_with_me[] = { 0.0f, 0.0f };
-f32 D_80111C78_vine_with_me[] = { 6.0f, 6.0f };
-f32 D_80111C80_vine_with_me[] = { 0.0f, 0.0f };
-u8 D_80111C88_vine_with_me = 0;
-f32 D_80111C8C_vine_with_me[] = { 0.0f, 0.0f };
-u8 D_80111C94_vine_with_me[] = { 0, 0, 0, 0 };
-u8 D_80111C98_vine_with_me[] = { 0, 0, 0, 0 };
-s8 D_80111C9C_vine_with_me[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-u32 D_80111CA4_vine_with_me = 0;
+s8 vineWithMe_CurVine[] = { 0, 0, 0, 0 }; // which of the 6 the player is on
+s8 vineWithMe_SwingPhase[] = { 1, 1, 0, 0 }; // see vineWithMe.h
+s8 vineWithMe_VineSideToggle[] = { 0, 0, 0, 0 };
+s8 vineWithMe_CourseVineLengths[] = { 6, 6, 5, 7, 5, 4, 7, 8, 7, 6, 5, 4, 5, 6, 7, 5, 0, 0, 0, 0, 0, 0, 0, 0 }; // vine lengths along the whole course
+s8 vineWithMe_VinesPassed[] = { 0, 0, 0, 0 };
+f32 vineWithMe_PlayerX[] = { 0.0f, 0.0f };
+f32 vineWithMe_GrabX[] = { 0.0f, 0.0f };
+f32 vineWithMe_GrabY[] = { 0.0f, 0.0f };
+f32 vineWithMe_GrabLength[] = { 6.0f, 6.0f }; // how far down the vine the player is
+f32 vineWithMe_FallTime[] = { 0.0f, 0.0f };
+u8 vineWithMe_AimAssistF = 0;
+f32 vineWithMe_ScrollSpeed[] = { 0.0f, 0.0f };
+u8 vineWithMe_ButtonDelay[] = { 0, 0, 0, 0 };
+u8 vineWithMe_HoldTime[] = { 0, 0, 0, 0 }; // frames on the current vine
+s8 vineWithMe_VineSwayF[] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+u32 vineWithMe_SwingClock = 0; // shared frame counter for the vine swing
 
 const s16 vineWithMe_PreloadChars[] = {
     0x8260, 0x8261, 0x8262, 0x8263, 0x8264, 0x8265, 0x8266, 0x8267,
@@ -308,25 +272,25 @@ void vineWithMe_Setup(omObjData *arg0) {
     vineWithMe_StateTime = 0;
     vineWithMe_Turn = 0;
     vineWithMe_ExitTime = 0;
-    D_801155D8_vine_with_me[0][0] = D_801155D8_vine_with_me[1][0] = 1000.0f;
-    D_801155D8_vine_with_me[0][1] = D_801155D8_vine_with_me[1][1] = 700.0f;
-    D_801155D8_vine_with_me[0][2] = D_801155D8_vine_with_me[1][2] = 0.0f;
-    D_801155D8_vine_with_me[0][3] = D_801155D8_vine_with_me[1][3] = 450.0f;
-    D_801155A4_vine_with_me[0] = D_801155A4_vine_with_me[1] = 0;
+    vineWithMe_BackScrollPos[0][0] = vineWithMe_BackScrollPos[1][0] = 1000.0f;
+    vineWithMe_BackScrollPos[0][1] = vineWithMe_BackScrollPos[1][1] = 700.0f;
+    vineWithMe_BackScrollPos[0][2] = vineWithMe_BackScrollPos[1][2] = 0.0f;
+    vineWithMe_BackScrollPos[0][3] = vineWithMe_BackScrollPos[1][3] = 450.0f;
+    vineWithMe_BackTileNo[0] = vineWithMe_BackTileNo[1] = 0;
     vineWithMe_BackScrollStep[0] = vineWithMe_BackScrollStep[1] = 0;
-    D_80115540_vine_with_me[0] = D_80115540_vine_with_me[1] = 0.0f;
-    D_801155FC_vine_with_me[0] = D_801155FC_vine_with_me[1] = 0.0f;
-    D_80115548_vine_with_me[0] = D_80115548_vine_with_me[1] = 0;
+    vineWithMe_ProgressX[0] = vineWithMe_ProgressX[1] = 0.0f;
+    vineWithMe_ProgressNextX[0] = vineWithMe_ProgressNextX[1] = 0.0f;
+    vineWithMe_ProgressBlend[0] = vineWithMe_ProgressBlend[1] = 0;
     vineWithMe_CameraDropY = 0.0f;
-    D_801155F8_vine_with_me[0] = D_801155F8_vine_with_me[1] = 0;
+    vineWithMe_LandedF[0] = vineWithMe_LandedF[1] = 0;
     vineWithMe_ViewScaleInv = 1.0f;
     vineWithMe_ViewScale = 1.0f;
-    D_801155AC_vine_with_me = 0.5f;
-    D_801155B4_vine_with_me = 0.5f;
+    vineWithMe_ViewCenterY = 0.5f;
+    vineWithMe_ViewCenterX = 0.5f;
     vineWithMe_SeId = -1;
     for (var_s0 = 0; var_s0 < 2; var_s0++) {
         vineWithMe_Swinger[var_s0] = &vineWithMe_SwingerData[var_s0];
-        bzero(vineWithMe_Swinger[var_s0], sizeof(D_80115510_vine_with_me_Struct));
+        bzero(vineWithMe_Swinger[var_s0], sizeof(VineWithMeSwinger));
     }
     vineWithMe_PlayerNo[0] = vineWithMe_PlayerNo[1] = 4;
     for (var_s0 = 0; var_s0 < 4; var_s0++) {
@@ -356,7 +320,7 @@ void vineWithMe_Main(omObjData *arg0) {
 
     vineWithMe_PrevStateTime = vineWithMe_StateTime;
     vineWithMe_StateTime++;
-    D_801155FA_vine_with_me = 0;
+    vineWithMe_VineSoundF = 0;
     CenterM[0].x = 0.0f;
     CenterM[0].y = -300.0f;
     CenterM[0].z = 0.0f;
@@ -420,7 +384,7 @@ void vineWithMe_Main(omObjData *arg0) {
                 Hu3DModelAttrChange(vineWithMe_SwingerObj[vineWithMe_Turn]->model[1], 4, 0);
                 Hu3DModelAttrChange(vineWithMe_SwingerObj[vineWithMe_Turn]->model[0], 4, 4);
                 GwPlayer[vineWithMe_PlayerNo[vineWithMe_Turn]].bonusCoin = 10;
-                if (D_801155F8_vine_with_me[1 - vineWithMe_Turn] != 0) {
+                if (vineWithMe_LandedF[1 - vineWithMe_Turn] != 0) {
                     Hu3DMotionCopy(vineWithMe_SwingerObj[temp_s1 - vineWithMe_Turn]->model[0], vineWithMe_SwingerObj[temp_s1 - vineWithMe_Turn]->motion[6]);
                 }
             }
@@ -617,12 +581,12 @@ void vineWithMe_DrawMain(omObjData *arg0) {
 
     if (vineWithMe_State == VW_STATE_WIN && vineWithMe_StateTime < 0x1F) {
         vineWithMe_ViewScale = (1.0f - vineWithMe_StateTime / 30.0f) * 1.0 + (vineWithMe_StateTime / 30.0f) * 2.375;
-        D_801155B4_vine_with_me = (1.0f - vineWithMe_StateTime / 30.0f) * 0.5 + (vineWithMe_StateTime / 30.0f) * 0.77200000000000002;
-        D_801155AC_vine_with_me = (1.0f - vineWithMe_StateTime / 30.0f) * 0.5 + (vineWithMe_StateTime / 30.0f) * (vineWithMe_Turn != 0 ? 0.780000000000000027 : 0.220000000000000001);
+        vineWithMe_ViewCenterX = (1.0f - vineWithMe_StateTime / 30.0f) * 0.5 + (vineWithMe_StateTime / 30.0f) * 0.77200000000000002;
+        vineWithMe_ViewCenterY = (1.0f - vineWithMe_StateTime / 30.0f) * 0.5 + (vineWithMe_StateTime / 30.0f) * (vineWithMe_Turn != 0 ? 0.780000000000000027 : 0.220000000000000001);
         temp_f26 = vineWithMe_ViewScale * 320.0f * 2.0f;
         temp_f24 = vineWithMe_ViewScale * 240.0f * 2.0f;
-        var_f16 = -D_801155B4_vine_with_me * vineWithMe_ViewScale + 0.5;
-        var_f10 = -D_801155AC_vine_with_me * vineWithMe_ViewScale + 0.5;
+        var_f16 = -vineWithMe_ViewCenterX * vineWithMe_ViewScale + 0.5;
+        var_f10 = -vineWithMe_ViewCenterY * vineWithMe_ViewScale + 0.5;
         var_f14 = var_f16 + vineWithMe_ViewScale * 1.0;
         temp_f12 = var_f10 + vineWithMe_ViewScale * 0.5;
         temp_fs1 = var_f16 + vineWithMe_ViewScale * 0.5;
@@ -643,8 +607,8 @@ void vineWithMe_DrawMain(omObjData *arg0) {
         temp_f20 *= 960.0f;
         ScissorSet(0, var_f16, var_f10, var_f14, temp_f12);
         ViewportSet(0, temp_f26, temp_f24, 511.0f, temp_fs1, temp_f20, 511.0f);
-        var_f16 = -D_801155B4_vine_with_me * vineWithMe_ViewScale + 0.5;
-        var_f10 = -D_801155AC_vine_with_me * vineWithMe_ViewScale + 0.5;
+        var_f16 = -vineWithMe_ViewCenterX * vineWithMe_ViewScale + 0.5;
+        var_f10 = -vineWithMe_ViewCenterY * vineWithMe_ViewScale + 0.5;
         var_f14 = var_f16 + vineWithMe_ViewScale * 1.0;
         temp_f12 = var_f10 + vineWithMe_ViewScale * 1.0;
         temp_fs1 = var_f16 + vineWithMe_ViewScale * 0.5;
@@ -668,8 +632,8 @@ void vineWithMe_DrawMain(omObjData *arg0) {
         ViewportSet(1, temp_f26, temp_f24, 511.0f, temp_fs1, temp_f20, 511.0f);
     }
     vineWithMe_ViewScaleInv = 1.0f / vineWithMe_ViewScale;
-    D_80115608_vine_with_me = (-D_801155B4_vine_with_me * vineWithMe_ViewScale + 0.5) * 320.0 * 4.0;
-    D_80115638_vine_with_me = (-D_801155AC_vine_with_me * vineWithMe_ViewScale + 0.5) * 240.0 * 4.0;
+    vineWithMe_ViewOfsX = (-vineWithMe_ViewCenterX * vineWithMe_ViewScale + 0.5) * 320.0 * 4.0;
+    vineWithMe_ViewOfsY = (-vineWithMe_ViewCenterY * vineWithMe_ViewScale + 0.5) * 240.0 * 4.0;
     vineWithMe_BackDraw();
     if (omPauseChk() != 0) {
         return;
@@ -766,14 +730,14 @@ void vineWithMe_DrawMain(omObjData *arg0) {
             Hu3DModelAttrChange(arg0->model[6], 4, 4);
             Hu3DModelAttrChange(arg0->model[7], 4, 4);
         }
-        HmfModelData[arg0->model[8]].pos.x -= D_80115548_vine_with_me[2] * 450.0;
-        HmfModelData[arg0->model[10]].pos.x -= D_80115548_vine_with_me[2] * 450.0;
-        HmfModelData[arg0->model[9]].pos.x -= D_80115548_vine_with_me[3] * 450.0;
-        HmfModelData[arg0->model[11]].pos.x -= D_80115548_vine_with_me[3] * 450.0;
-        HmfModelData[arg0->model[6]].pos.x -= D_80115548_vine_with_me[2] * 450.0;
-        HmfModelData[arg0->model[7]].pos.x -= D_80115548_vine_with_me[3] * 450.0;
-        HmfModelData[arg0->model[4]].pos.x -= D_80115548_vine_with_me[2] * 450.0;
-        HmfModelData[arg0->model[5]].pos.x -= D_80115548_vine_with_me[3] * 450.0;
+        HmfModelData[arg0->model[8]].pos.x -= vineWithMe_ProgressBlend[2] * 450.0;
+        HmfModelData[arg0->model[10]].pos.x -= vineWithMe_ProgressBlend[2] * 450.0;
+        HmfModelData[arg0->model[9]].pos.x -= vineWithMe_ProgressBlend[3] * 450.0;
+        HmfModelData[arg0->model[11]].pos.x -= vineWithMe_ProgressBlend[3] * 450.0;
+        HmfModelData[arg0->model[6]].pos.x -= vineWithMe_ProgressBlend[2] * 450.0;
+        HmfModelData[arg0->model[7]].pos.x -= vineWithMe_ProgressBlend[3] * 450.0;
+        HmfModelData[arg0->model[4]].pos.x -= vineWithMe_ProgressBlend[2] * 450.0;
+        HmfModelData[arg0->model[5]].pos.x -= vineWithMe_ProgressBlend[3] * 450.0;
     }
     for (var_s1 = 0; var_s1 < 8; var_s1++) {
         temp_s2 = vineWithMe_VineTime[var_s1];
@@ -795,7 +759,7 @@ void vineWithMe_DrawMain(omObjData *arg0) {
             Hu3DMotionTimeSet(arg0->model[12 + var_s1], temp_s2 - 30.0);
         }
         if (temp_s2 >= 31 && temp_s2 < 89) {
-            temp_a0_3 = (temp_s2 - 30 + D_8011558D_vine_with_me[var_s1] / 2) * 2;
+            temp_a0_3 = (temp_s2 - 30 + vineWithMe_VineAnimOfs[var_s1] / 2) * 2;
             if (vineWithMe_VineKind[var_s1] == 3) {
                 temp_s0_4 = temp_a0_3 / 60;
                 temp_s0_4 = temp_a0_3 - temp_s0_4 * 60;
@@ -804,7 +768,7 @@ void vineWithMe_DrawMain(omObjData *arg0) {
                 temp_s0_4 = temp_a0_3 - temp_s0_4 * 74;
             }
             Hu3DMotionBakeSet(arg0->model[12 + var_s1], vineWithMe_VineAnim[vineWithMe_VineKind[var_s1] == 3], temp_s0_4);
-            if (vineWithMe_VineKind[var_s1] != 3 && D_801155FA_vine_with_me == 0) {
+            if (vineWithMe_VineKind[var_s1] != 3 && vineWithMe_VineSoundF == 0) {
                 if (temp_s0_4 == 18 || temp_s0_4 == 38 || temp_s0_4 == 58) {
                     HuAudFXPlay(0x494);
                 }
@@ -812,8 +776,8 @@ void vineWithMe_DrawMain(omObjData *arg0) {
         }
         vineWithMe_VineTime[var_s1] += (vineWithMe_VineTime[var_s1] < 90);
     }
-    D_80115548_vine_with_me[0] -= (D_80115548_vine_with_me[0] > 0);
-    D_80115548_vine_with_me[1] -= (D_80115548_vine_with_me[1] > 0);
+    vineWithMe_ProgressBlend[0] -= (vineWithMe_ProgressBlend[0] > 0);
+    vineWithMe_ProgressBlend[1] -= (vineWithMe_ProgressBlend[1] > 0);
 }
 
 // https://decomp.me/scratch/mEGSE
@@ -828,8 +792,8 @@ typedef struct {
 } VwTblOff;
 void *memset(void *, int, unsigned int);
 
-#define VW_X(e) ((s32)((e) * vineWithMe_ViewScale + D_80115608_vine_with_me))
-#define VW_Y(e) ((s32)((e) * vineWithMe_ViewScale + D_80115638_vine_with_me))
+#define VW_X(e) ((s32)((e) * vineWithMe_ViewScale + vineWithMe_ViewOfsX))
+#define VW_Y(e) ((s32)((e) * vineWithMe_ViewScale + vineWithMe_ViewOfsY))
 #define VW_SC ((s32)(vineWithMe_ViewScaleInv * 1024.0f))
 
 // Draw the background of both halves.
@@ -866,18 +830,18 @@ void vineWithMe_BackDraw(void) {
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 2; j++) {
             if (i != 1) {
-                if (D_801155D8_vine_with_me[j][col.v[i]] > (f32)step.v[i] / scl.v[i]) {
-                    D_801155D8_vine_with_me[j][col.v[i]] -= (f32)step.v[i] / scl.v[i];
-                    D_801155A4_vine_with_me[j] += (i == 3);
+                if (vineWithMe_BackScrollPos[j][col.v[i]] > (f32)step.v[i] / scl.v[i]) {
+                    vineWithMe_BackScrollPos[j][col.v[i]] -= (f32)step.v[i] / scl.v[i];
+                    vineWithMe_BackTileNo[j] += (i == 3);
                     vineWithMe_BackScrollStep[j] += (i == 0);
                 }
-                if (D_801155D8_vine_with_me[j][col.v[i]] < 0.0) {
-                    D_801155D8_vine_with_me[j][col.v[i]] += (f32)step.v[i] / scl.v[i];
-                    D_801155A4_vine_with_me[j] -= (i == 3);
+                if (vineWithMe_BackScrollPos[j][col.v[i]] < 0.0) {
+                    vineWithMe_BackScrollPos[j][col.v[i]] += (f32)step.v[i] / scl.v[i];
+                    vineWithMe_BackTileNo[j] -= (i == 3);
                     vineWithMe_BackScrollStep[j] -= (i == 0);
                 }
             }
-            off.v[j][i] -= D_801155D8_vine_with_me[j][col.v[i]] * scl.v[i];
+            off.v[j][i] -= vineWithMe_BackScrollPos[j][col.v[i]] * scl.v[i];
         }
     }
     gSPDisplayList(gMainGfxPos++, vineWithMe_BackInitDl);
@@ -923,7 +887,7 @@ void vineWithMe_BackDraw(void) {
                         continue;
                     }
                     if (i == 3) {
-                        v = k + D_801155A4_vine_with_me[j];
+                        v = k + vineWithMe_BackTileNo[j];
                         if (v == 0 || v == 8) {
                             flags[j] = v = (v == 8) ? 2 : 1;
                             continue;
@@ -964,7 +928,7 @@ void vineWithMe_BackDraw(void) {
                 end = lo + h.v[i] + 1;
                 end = (end > lim.v[i]) ? lim.v[i] : end;
                 for (k = 0; k < 4; k++) {
-                    if (D_801155A4_vine_with_me[j] + k == 0 || D_801155A4_vine_with_me[j] + k == 8) {
+                    if (vineWithMe_BackTileNo[j] + k == 0 || vineWithMe_BackTileNo[j] + k == 8) {
                         s0 = 0x36, dsdx = (flags[j] == 1) ? (s0 = 0, 0x400) : -0x400;
 #define VW_FX (k * step.v[i] + 10 - (flags[j] == 1 ? 12 : 0))
                         if (VW_X(VW_FX * 4 + (s32)(off.v[j][i] * 4.0f)) < 0xA00 &&
@@ -993,10 +957,10 @@ void vineWithMe_BackDraw(void) {
             d = -2;
             for (j = 0; j < 2; j++) {
                 s16 c;
-                if (D_801155A4_vine_with_me[j] < 5) {
+                if (vineWithMe_BackTileNo[j] < 5) {
                     continue;
                 }
-                x = ((-D_801155A4_vine_with_me[j] + 7) * step.v[i] + 0x79) * 4 + (s32)(off.v[j][i] * 4.0);
+                x = ((-vineWithMe_BackTileNo[j] + 7) * step.v[i] + 0x79) * 4 + (s32)(off.v[j][i] * 4.0);
                 c = 0x39;
                 if (VW_X(x) < 0xA00 && VW_Y((c + j * 0x7D + (d + r * 8)) * 4) < 0x780) {
                     gSPScisTextureRectangle(gMainGfxPos++,
@@ -1041,13 +1005,13 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     for (var_s1 = 0; var_s1 < 2; var_s1++) {
-        if (D_801155D8_vine_with_me[var_s1][3] > 720.0) {
-            D_801155D8_vine_with_me[var_s1][3] -= 654.5454545454545;
+        if (vineWithMe_BackScrollPos[var_s1][3] > 720.0) {
+            vineWithMe_BackScrollPos[var_s1][3] -= 654.5454545454545;
         }
-        if (D_801155D8_vine_with_me[var_s1][3] < 0.0) {
-            D_801155D8_vine_with_me[var_s1][3] += 654.5454545454545;
+        if (vineWithMe_BackScrollPos[var_s1][3] < 0.0) {
+            vineWithMe_BackScrollPos[var_s1][3] += 654.5454545454545;
         }
-        sp10[var_s1] = -D_801155D8_vine_with_me[var_s1][3] * 0.22;
+        sp10[var_s1] = -vineWithMe_BackScrollPos[var_s1][3] * 0.22;
     }
     for (var_t8 = 0; var_t8 < 3; var_t8++) {
         s32 var_s4 = 15;
@@ -1063,13 +1027,13 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
             for (var_t3 = 0; var_t3 < 4; var_t3++) {
                 s32 new_a1 = var_t3 * 0x24 * 4;
 
-                if ((s32)((var_t3 * 0x240 + (s32)(sp10[var_t9] * 4.0f)) * vineWithMe_ViewScale + D_80115608_vine_with_me) < 0xA00) {
-                    if ((s32)((var_t1_x + var_t9 * 0x79) * 4 * vineWithMe_ViewScale + D_80115638_vine_with_me) < 0x780) {
+                if ((s32)((var_t3 * 0x240 + (s32)(sp10[var_t9] * 4.0f)) * vineWithMe_ViewScale + vineWithMe_ViewOfsX) < 0xA00) {
+                    if ((s32)((var_t1_x + var_t9 * 0x79) * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsY) < 0x780) {
                         gSPScisTextureRectangle(gMainGfxPos++,
-                                                (s32)((var_t3 * 0x24 * 4 * 4 + (s32)(sp10[var_t9] * 4.0f)) * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                                (s32)((var_t1_x + var_t9 * 0x79) * 4 * vineWithMe_ViewScale + D_80115638_vine_with_me),
-                                                (s32)(((new_a1 + 0x7C) * 4 + (s32)(sp10[var_t9] * 4.0f)) * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                                (s32)(((temp_t2 >= 0x1D) ? (var_t9 * 0x79 * 4 + 0x6E) : ((temp_t2 + var_t9 * 0x79) * 4)) * vineWithMe_ViewScale + D_80115638_vine_with_me),
+                                                (s32)((var_t3 * 0x24 * 4 * 4 + (s32)(sp10[var_t9] * 4.0f)) * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                                (s32)((var_t1_x + var_t9 * 0x79) * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsY),
+                                                (s32)(((new_a1 + 0x7C) * 4 + (s32)(sp10[var_t9] * 4.0f)) * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                                (s32)(((temp_t2 >= 0x1D) ? (var_t9 * 0x79 * 4 + 0x6E) : ((temp_t2 + var_t9 * 0x79) * 4)) * vineWithMe_ViewScale + vineWithMe_ViewOfsY),
                                                 0, 0, var_t8 * var_s4 * 32, (s32)(vineWithMe_ViewScaleInv * 1024.0f), (s32)(vineWithMe_ViewScaleInv * 1024.0f));
                     }
                 }
@@ -1089,14 +1053,14 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
         temp_3b = var_t3 * 0x3B;
         var_v1_2 = temp_3b + 0x3C;
         var_v1_2 = MIN(0x140, var_v1_2);
-        if ((s32)(temp_3b * 4 * vineWithMe_ViewScale + D_80115608_vine_with_me) < 0xA00) {
-            if ((s32)(vineWithMe_ViewScale * 412.0f + D_80115638_vine_with_me) < 0x780) {
+        if ((s32)(temp_3b * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX) < 0xA00) {
+            if ((s32)(vineWithMe_ViewScale * 412.0f + vineWithMe_ViewOfsY) < 0x780) {
                 gDPLoadTLUT_pal16(gMainGfxPos++, 0, temp_t1->unk_84->unk0C);
                 gSPScisTextureRectangle(gMainGfxPos++,
-                                        (s32)(temp_3b * 4 * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                        (s32)(vineWithMe_ViewScale * 412.0f + D_80115638_vine_with_me),
-                                        (s32)(var_v1_2 * 4 * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                        (s32)(vineWithMe_ViewScale * 548.0f + D_80115638_vine_with_me),
+                                        (s32)(temp_3b * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                        (s32)(vineWithMe_ViewScale * 412.0f + vineWithMe_ViewOfsY),
+                                        (s32)(var_v1_2 * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                        (s32)(vineWithMe_ViewScale * 548.0f + vineWithMe_ViewOfsY),
                                         0, temp_3b * 32, 0, (s32)(vineWithMe_ViewScaleInv * 1024.0f), (s32)(vineWithMe_ViewScaleInv * 1024.0f));
             }
         }
@@ -1106,7 +1070,7 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
     gDPSetAlphaCompare(gMainGfxPos++, G_AC_THRESHOLD);
     gDPSetBlendColor(gMainGfxPos++, 0x00, 0x00, 0x00, 0xE0);
     for (var_s1 = 0; var_s1 < 2; var_s1++) {
-        temp_s2 = (D_80115540_vine_with_me[var_s1] * (1.0 - D_80115548_vine_with_me[var_s1] / 20.0) + D_801155FC_vine_with_me[var_s1] * (D_80115548_vine_with_me[var_s1] / 20.0)) * 14.0 + 32.0;
+        temp_s2 = (vineWithMe_ProgressX[var_s1] * (1.0 - vineWithMe_ProgressBlend[var_s1] / 20.0) + vineWithMe_ProgressNextX[var_s1] * (vineWithMe_ProgressBlend[var_s1] / 20.0)) * 14.0 + 32.0;
         temp_t1 = HuSprGet(D_800CD1DC_main[vineWithMe_SprData.unk00[6 + vineWithMe_Swinger[var_s1]->chr]].unk04, 0);
         temp_s5 = new_s5 = &temp_t1->unk_84->unk00[temp_t1->unk_90];
         if (vineWithMe_Swinger[var_s1]->chr == 7) {
@@ -1114,17 +1078,17 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
         } else {
             gDPLoadTLUT_pal16(gMainGfxPos++, 0, temp_t1->unk_84->unk0C);
         }
-        if ((s32)(temp_s2 * 4 * vineWithMe_ViewScale + D_80115608_vine_with_me) < 0xA00 && (s32)((var_s1 * 64 + 0x1A0) * vineWithMe_ViewScale + D_80115638_vine_with_me) < 0x780) {
+        if ((s32)(temp_s2 * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX) < 0xA00 && (s32)((var_s1 * 64 + 0x1A0) * vineWithMe_ViewScale + vineWithMe_ViewOfsY) < 0x780) {
             if (vineWithMe_Swinger[var_s1]->chr == 7) {
                 gDPLoadTextureTile(gMainGfxPos++, temp_s5->unk00, G_IM_FMT_CI, G_IM_SIZ_8b, 18, 0, 0, 0, 18, 18, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             } else {
                 gDPLoadTextureTile_4b(gMainGfxPos++, temp_s5->unk00, G_IM_FMT_CI, 18, 0, 0, 0, 18, 18, 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             }
             gSPScisTextureRectangle(gMainGfxPos++,
-                                    (s32)(temp_s2 * 4 * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                    (s32)((var_s1 * 0x12 + 0x66) * 4 * vineWithMe_ViewScale + D_80115638_vine_with_me),
-                                    (s32)((temp_s2 + 0x12) * 4 * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                    (s32)(((var_s1 * 0x12 + 0x78) * 4 - 3) * vineWithMe_ViewScale + D_80115638_vine_with_me),
+                                    (s32)(temp_s2 * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                    (s32)((var_s1 * 0x12 + 0x66) * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsY),
+                                    (s32)((temp_s2 + 0x12) * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                    (s32)(((var_s1 * 0x12 + 0x78) * 4 - 3) * vineWithMe_ViewScale + vineWithMe_ViewOfsY),
                                     0, 0, 0, (s32)(vineWithMe_ViewScaleInv * 1024.0f), (s32)(vineWithMe_ViewScaleInv * 1024.0f));
         }
     }
@@ -1141,22 +1105,22 @@ void vineWithMe_BackGfxDraw(Gfx **arg0, s32 arg1, s32 arg2) {
                 s32 temp_s32;
                 s32 temp_37 = 0x37;
 
-                if (D_801155A4_vine_with_me[var_a2] < 5) {
+                if (vineWithMe_BackTileNo[var_a2] < 5) {
                     continue;
                 }
-                temp_s32 = (-D_801155A4_vine_with_me[var_a2] + 7) * 0x240 + 0x1E4;
-                temp_a3_3 = temp_s32 + (s32)((12.0 - D_801155D8_vine_with_me[var_a2][2] * 0.16) * 4.0);
-                if ((s32)(temp_a3_3 * vineWithMe_ViewScale + D_80115608_vine_with_me) >= 0xA00) {
+                temp_s32 = (-vineWithMe_BackTileNo[var_a2] + 7) * 0x240 + 0x1E4;
+                temp_a3_3 = temp_s32 + (s32)((12.0 - vineWithMe_BackScrollPos[var_a2][2] * 0.16) * 4.0);
+                if ((s32)(temp_a3_3 * vineWithMe_ViewScale + vineWithMe_ViewOfsX) >= 0xA00) {
                     continue;
                 }
-                if ((s32)((var_a2 * 0x7D + (var_t8 * 8 + (temp_37 - 2))) * 4 * vineWithMe_ViewScale + D_80115638_vine_with_me) >= 0x780) {
+                if ((s32)((var_a2 * 0x7D + (var_t8 * 8 + (temp_37 - 2))) * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsY) >= 0x780) {
                     continue;
                 }
                 gSPScisTextureRectangle(gMainGfxPos++,
-                                        (s32)(temp_a3_3 * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                        (s32)((var_a2 * 0x7D + (var_t8 * 8 + temp_37)) * 4 * vineWithMe_ViewScale + D_80115638_vine_with_me),
-                                        (s32)((temp_a3_3 + 0xFC) * vineWithMe_ViewScale + D_80115608_vine_with_me),
-                                        (s32)((var_a2 * 0x7D + (var_t8 * 8 + temp_37) + 7 + (var_t8 != 3 ? 2 : 0)) * 4 * vineWithMe_ViewScale + D_80115638_vine_with_me),
+                                        (s32)(temp_a3_3 * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                        (s32)((var_a2 * 0x7D + (var_t8 * 8 + temp_37)) * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsY),
+                                        (s32)((temp_a3_3 + 0xFC) * vineWithMe_ViewScale + vineWithMe_ViewOfsX),
+                                        (s32)((var_a2 * 0x7D + (var_t8 * 8 + temp_37) + 7 + (var_t8 != 3 ? 2 : 0)) * 4 * vineWithMe_ViewScale + vineWithMe_ViewOfsY),
                                         0, 0, var_t8 * 256, (s32)(vineWithMe_ViewScaleInv * 1024.0f), (s32)(vineWithMe_ViewScaleInv * 1024.0f));
             }
         }
@@ -1245,7 +1209,7 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
     f32 sp60[6][9];
     f32 sp138[6][9];
     f32 sp210[6][9];
-    D_80115510_vine_with_me_Struct *swinger;
+    VineWithMeSwinger *swinger;
     f32 sp3CC;
     s8 sp3D7;
     s32 sp3DC;
@@ -1289,11 +1253,11 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
     u32 temp_fp;
 
     swinger = vineWithMe_Swinger[arg2];
-    sp3CC = D_80111C60_vine_with_me[arg1];
+    sp3CC = vineWithMe_PlayerX[arg1];
     sp3D7 = 0;
-    sp3DC = D_80111CA4_vine_with_me / 14;
-    sp3DC = D_80111CA4_vine_with_me % 14;
-    if (D_80111CA4_vine_with_me == 0 && arg2 == 0) {
+    sp3DC = vineWithMe_SwingClock / 14;
+    sp3DC = vineWithMe_SwingClock % 14;
+    if (vineWithMe_SwingClock == 0 && arg2 == 0) {
         s32 sp2E8[] = { 2, 4, 3, 4, 2 };
 
         for (var_s4 = 0; var_s4 < 15; var_s4++) {
@@ -1301,26 +1265,26 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
                 var_s5 = (rand8() % 5) & 0xFF;
             } while (sp2E8[var_s5] == 0);
             sp2E8[var_s5]--;
-            D_80111C44_vine_with_me[var_s4 + 1] = var_s5 + 4;
+            vineWithMe_CourseVineLengths[var_s4 + 1] = var_s5 + 4;
         }
         for (var_s4 = 0; var_s4 < 2; var_s4++) {
             for (var_s5 = 0; var_s5 < 5; var_s5++) {
-                D_80111C2C_vine_with_me[var_s4][var_s5 + 1] = D_80111C44_vine_with_me[var_s5 + 1];
+                vineWithMe_VineLengths[var_s4][var_s5 + 1] = vineWithMe_CourseVineLengths[var_s5 + 1];
             }
         }
     }
-    if (D_80111CA4_vine_with_me == 0) {
+    if (vineWithMe_SwingClock == 0) {
         sp3CC = 900.0f;
     }
-    if (D_80111CA4_vine_with_me == 0x2A) {
+    if (vineWithMe_SwingClock == 0x2A) {
         sp3D7 = 1;
-    } else if (D_80111CA4_vine_with_me < 0x56 || vineWithMe_State >= VW_STATE_FINISH) {
+    } else if (vineWithMe_SwingClock < 0x56 || vineWithMe_State >= VW_STATE_FINISH) {
         sp3D7 = -1;
     }
     if (arg2 == 0) {
-        for (var_s7 = (D_80111CA4_vine_with_me != 0) * 13; var_s7 < 14; var_s7++) {
-            temp_s0 = (var_s7 + D_80111CA4_vine_with_me) % 14;
-            temp_fp = var_s7 + D_80111CA4_vine_with_me;
+        for (var_s7 = (vineWithMe_SwingClock != 0) * 13; var_s7 < 14; var_s7++) {
+            temp_s0 = (var_s7 + vineWithMe_SwingClock) % 14;
+            temp_fp = var_s7 + vineWithMe_SwingClock;
             for (var_s5 = 0; var_s5 < 5; var_s5++) {
                 f32 sp300[] = { 8.75f, 7.75f, 6.5f, 5.25f, 4.0f };
 
@@ -1334,91 +1298,91 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
                         temp_f20 = temp_f0 + 90.0;
                     }
                     temp_f20 = temp_f20 * ((f32)var_s4 * 0.25 / 10.0 + 0.75) - 90.0;
-                    D_801125D0_vine_with_me[var_s5][var_s4][temp_s0] = var_f26;
-                    D_80113590_vine_with_me[var_s5][var_s4][temp_s0] = var_f24;
-                    D_80114550_vine_with_me[var_s5][var_s4][temp_s0] = temp_f20;
+                    vineWithMe_VineSegX[var_s5][var_s4][temp_s0] = var_f26;
+                    vineWithMe_VineSegZ[var_s5][var_s4][temp_s0] = var_f24;
+                    vineWithMe_VineSegRot[var_s5][var_s4][temp_s0] = temp_f20;
                     var_f26 += cosdf(temp_f20) * 50.0;
                     var_f24 += sindf(temp_f20) * 50.0;
                 }
-                D_801125D0_vine_with_me[var_s5][var_s4][temp_s0] = var_f26;
-                D_80113590_vine_with_me[var_s5][var_s4][temp_s0] = var_f24;
-                D_80114550_vine_with_me[var_s5][var_s4][temp_s0] = D_80114550_vine_with_me[var_s5][var_s4 - 1][temp_s0];
+                vineWithMe_VineSegX[var_s5][var_s4][temp_s0] = var_f26;
+                vineWithMe_VineSegZ[var_s5][var_s4][temp_s0] = var_f24;
+                vineWithMe_VineSegRot[var_s5][var_s4][temp_s0] = vineWithMe_VineSegRot[var_s5][var_s4 - 1][temp_s0];
             }
         }
     }
-    D_80111C8C_vine_with_me[arg1] = (D_80111C68_vine_with_me[arg1] > D_80111C60_vine_with_me[arg1])
-                                        ? ((D_80111C68_vine_with_me[arg1] - D_80111C60_vine_with_me[arg1]) * 0.0625 + 20.0)
+    vineWithMe_ScrollSpeed[arg1] = (vineWithMe_GrabX[arg1] > vineWithMe_PlayerX[arg1])
+                                        ? ((vineWithMe_GrabX[arg1] - vineWithMe_PlayerX[arg1]) * 0.0625 + 20.0)
                                         : 20.0f;
-    if (!(D_80111C80_vine_with_me[arg1] >= 10.0f) && (vineWithMe_State != VW_STATE_INTRO) && (vineWithMe_State != VW_STATE_READY || vineWithMe_StateTime >= 5)) {
-        if (D_80111C70_vine_with_me[arg1] > -550.0) {
-            if (D_80111C3C_vine_with_me[arg1] == 1) {
-                f64 fake_ft0 = D_80111C38_vine_with_me[arg1] * 450.0 + 400.0;
+    if (!(vineWithMe_FallTime[arg1] >= 10.0f) && (vineWithMe_State != VW_STATE_INTRO) && (vineWithMe_State != VW_STATE_READY || vineWithMe_StateTime >= 5)) {
+        if (vineWithMe_GrabY[arg1] > -550.0) {
+            if (vineWithMe_SwingPhase[arg1] == 1) {
+                f64 fake_ft0 = vineWithMe_CurVine[arg1] * 450.0 + 400.0;
 
                 var_f4 = fake_ft0;
-                if (D_80111C60_vine_with_me[arg1] < var_f4 && D_80111C8C_vine_with_me[arg1] > 0.0) {
-                    D_80111C60_vine_with_me[arg1] = MIN(var_f4, D_80111C60_vine_with_me[arg1] + D_80111C8C_vine_with_me[arg1]);
+                if (vineWithMe_PlayerX[arg1] < var_f4 && vineWithMe_ScrollSpeed[arg1] > 0.0) {
+                    vineWithMe_PlayerX[arg1] = MIN(var_f4, vineWithMe_PlayerX[arg1] + vineWithMe_ScrollSpeed[arg1]);
                 }
             } else {
-                f64 fake_ft0 = D_80111C68_vine_with_me[arg1] + 400.0;
+                f64 fake_ft0 = vineWithMe_GrabX[arg1] + 400.0;
 
                 var_f4 = fake_ft0;
-                if (D_80111C60_vine_with_me[arg1] < var_f4 && D_80111C8C_vine_with_me[arg1] > 0.0) {
-                    D_80111C60_vine_with_me[arg1] = MIN(var_f4, D_80111C60_vine_with_me[arg1] + D_80111C8C_vine_with_me[arg1]);
+                if (vineWithMe_PlayerX[arg1] < var_f4 && vineWithMe_ScrollSpeed[arg1] > 0.0) {
+                    vineWithMe_PlayerX[arg1] = MIN(var_f4, vineWithMe_PlayerX[arg1] + vineWithMe_ScrollSpeed[arg1]);
                 }
             }
         }
     }
-    if (D_80111C5C_vine_with_me[arg1] <= 0 && D_80111C60_vine_with_me[arg1] <= 550.0f) {
-        D_80111C60_vine_with_me[arg1] += -D_80111C5C_vine_with_me[arg1] * 450.0 - (D_80111C60_vine_with_me[arg1] - 550.0);
+    if (vineWithMe_VinesPassed[arg1] <= 0 && vineWithMe_PlayerX[arg1] <= 550.0f) {
+        vineWithMe_PlayerX[arg1] += -vineWithMe_VinesPassed[arg1] * 450.0 - (vineWithMe_PlayerX[arg1] - 550.0);
     }
-    if (D_80111C5C_vine_with_me[arg1] >= 12 && D_80111C60_vine_with_me[arg1] >= 1250.0f) {
-        D_80111C60_vine_with_me[arg1] -= (D_80111C5C_vine_with_me[arg1] - 12) * 450.0 + D_80111C60_vine_with_me[arg1] - 1250.0;
+    if (vineWithMe_VinesPassed[arg1] >= 12 && vineWithMe_PlayerX[arg1] >= 1250.0f) {
+        vineWithMe_PlayerX[arg1] -= (vineWithMe_VinesPassed[arg1] - 12) * 450.0 + vineWithMe_PlayerX[arg1] - 1250.0;
     }
-    if (D_80111C60_vine_with_me[arg1] > 1375.0) {
-        D_80111C60_vine_with_me[arg1] -= 450.0;
+    if (vineWithMe_PlayerX[arg1] > 1375.0) {
+        vineWithMe_PlayerX[arg1] -= 450.0;
         sp3CC -= 450.0;
-        D_80111C68_vine_with_me[arg1] -= 450.0;
-        D_801125A8_vine_with_me[arg1] -= 450.0;
-        D_80111C5C_vine_with_me[arg1]++;
-        if (D_80111C80_vine_with_me[arg1] > 0.0f) {
-            D_801125B8_vine_with_me[arg1] -= 450.0;
-            D_801125C0_vine_with_me[arg1] -= 450.0;
-            D_801125C8_vine_with_me[arg1] -= 450.0;
+        vineWithMe_GrabX[arg1] -= 450.0;
+        vineWithMe_PrevGrabX[arg1] -= 450.0;
+        vineWithMe_VinesPassed[arg1]++;
+        if (vineWithMe_FallTime[arg1] > 0.0f) {
+            vineWithMe_FallPointX0[arg1] -= 450.0;
+            vineWithMe_FallPointX1[arg1] -= 450.0;
+            vineWithMe_FallPointX2[arg1] -= 450.0;
         }
         for (var_s5 = 0; var_s5 < 8; var_s5++) {
             if (vineWithMe_SprData.unk22[var_s5] == arg1) {
                 vineWithMe_VineX[var_s5] -= 450.0;
             }
         }
-        D_80111C38_vine_with_me[arg1]--;
-        D_80111C40_vine_with_me[arg1] = (D_80111C40_vine_with_me[arg1] == 0);
+        vineWithMe_CurVine[arg1]--;
+        vineWithMe_VineSideToggle[arg1] = (vineWithMe_VineSideToggle[arg1] == 0);
         for (var_s5 = 0; var_s5 < 5; var_s5++) {
-            D_80111C2C_vine_with_me[arg1][var_s5] = D_80111C2C_vine_with_me[arg1][var_s5 + 1];
+            vineWithMe_VineLengths[arg1][var_s5] = vineWithMe_VineLengths[arg1][var_s5 + 1];
         }
-        D_80111C2C_vine_with_me[arg1][5] = D_80111C44_vine_with_me[D_80111C5C_vine_with_me[arg1] + 5];
+        vineWithMe_VineLengths[arg1][5] = vineWithMe_CourseVineLengths[vineWithMe_VinesPassed[arg1] + 5];
     }
-    if (D_80111C60_vine_with_me[arg1] < 875.0 && D_80111C5C_vine_with_me[arg1] > 0 && (vineWithMe_State != VW_STATE_INTRO || D_80111C3C_vine_with_me[arg1] != 2)) {
-        D_80111C60_vine_with_me[arg1] += 450.0;
+    if (vineWithMe_PlayerX[arg1] < 875.0 && vineWithMe_VinesPassed[arg1] > 0 && (vineWithMe_State != VW_STATE_INTRO || vineWithMe_SwingPhase[arg1] != 2)) {
+        vineWithMe_PlayerX[arg1] += 450.0;
         sp3CC += 450.0;
-        D_80111C68_vine_with_me[arg1] += 450.0;
-        D_801125A8_vine_with_me[arg1] += 450.0;
-        D_80111C5C_vine_with_me[arg1]--;
-        if (D_80111C80_vine_with_me[arg1] > 0.0f) {
-            D_801125B8_vine_with_me[arg1] += 450.0;
-            D_801125C0_vine_with_me[arg1] += 450.0;
-            D_801125C8_vine_with_me[arg1] += 450.0;
+        vineWithMe_GrabX[arg1] += 450.0;
+        vineWithMe_PrevGrabX[arg1] += 450.0;
+        vineWithMe_VinesPassed[arg1]--;
+        if (vineWithMe_FallTime[arg1] > 0.0f) {
+            vineWithMe_FallPointX0[arg1] += 450.0;
+            vineWithMe_FallPointX1[arg1] += 450.0;
+            vineWithMe_FallPointX2[arg1] += 450.0;
         }
         for (var_s5 = 0; var_s5 < 8; var_s5++) {
             if (vineWithMe_SprData.unk22[var_s5] == arg1) {
                 vineWithMe_VineX[var_s5] += 450.0;
             }
         }
-        D_80111C38_vine_with_me[arg1]++;
-        D_80111C40_vine_with_me[arg1] = (D_80111C40_vine_with_me[arg1] == 0);
+        vineWithMe_CurVine[arg1]++;
+        vineWithMe_VineSideToggle[arg1] = (vineWithMe_VineSideToggle[arg1] == 0);
         for (var_s5 = 5; var_s5 > 0; var_s5--) {
-            D_80111C2C_vine_with_me[arg1][var_s5] = D_80111C2C_vine_with_me[arg1][var_s5 - 1];
+            vineWithMe_VineLengths[arg1][var_s5] = vineWithMe_VineLengths[arg1][var_s5 - 1];
         }
-        D_80111C2C_vine_with_me[arg1][0] = D_80111C44_vine_with_me[D_80111C5C_vine_with_me[arg1]];
+        vineWithMe_VineLengths[arg1][0] = vineWithMe_CourseVineLengths[vineWithMe_VinesPassed[arg1]];
     }
     for (var_s5 = 0; var_s5 < 6; var_s5++) {
         for (var_s4 = 0; var_s4 < 4; var_s4++) {
@@ -1426,40 +1390,40 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
         }
     }
     for (var_s4 = 0; var_s4 < 5; var_s4++) {
-        if (vineWithMe_State >= 4 && vineWithMe_Turn != 2 && vineWithMe_StateTime >= 30 && (s32)(-D_80114550_vine_with_me[var_s4][0][sp3DC] + 540.0f) % 360 < 271) {
-            D_80111C9C_vine_with_me[var_s4] = 1;
+        if (vineWithMe_State >= 4 && vineWithMe_Turn != 2 && vineWithMe_StateTime >= 30 && (s32)(-vineWithMe_VineSegRot[var_s4][0][sp3DC] + 540.0f) % 360 < 271) {
+            vineWithMe_VineSwayF[var_s4] = 1;
         }
     }
     for (var_s5 = 0; var_s5 < 6; var_s5++) {
-        temp_t1 = (D_80111C40_vine_with_me[arg1] + var_s5) % 2;
-        temp_t6 = 1 - ((D_80111C40_vine_with_me[arg1] + var_s5) % 2) * 2;
-        var_t7 = (D_80111C60_vine_with_me[arg1] < 900.0f);
-        if (D_80111C2C_vine_with_me[arg1][var_s5] != 0) {
+        temp_t1 = (vineWithMe_VineSideToggle[arg1] + var_s5) % 2;
+        temp_t6 = 1 - ((vineWithMe_VineSideToggle[arg1] + var_s5) % 2) * 2;
+        var_t7 = (vineWithMe_PlayerX[arg1] < 900.0f);
+        if (vineWithMe_VineLengths[arg1][var_s5] != 0) {
             sp18[var_s5] = var_s5 * 450.0;
             sp30[var_s5] = 0.0f;
-            for (var_s4 = 0; var_s4 < D_80111C2C_vine_with_me[arg1][var_s5]; var_s4++) {
-                sp60[var_s5][var_s4] = sp18[var_s5] + D_801125D0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5] - 4][var_s4][sp3DC] * temp_t6;
-                sp138[var_s5][var_s4] = D_80112DB0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC];
+            for (var_s4 = 0; var_s4 < vineWithMe_VineLengths[arg1][var_s5]; var_s4++) {
+                sp60[var_s5][var_s4] = sp18[var_s5] + vineWithMe_VineSegX[vineWithMe_VineLengths[arg1][var_s5] - 4][var_s4][sp3DC] * temp_t6;
+                sp138[var_s5][var_s4] = vineWithMe_VineSegY[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC];
                 sp210[var_s5][var_s4 + 1] = (temp_t1 != 0)
-                                                ? (-D_80113D70_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC] + 540.0f)
-                                                : D_80113D70_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC];
+                                                ? (-vineWithMe_VineSegAngle[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC] + 540.0f)
+                                                : vineWithMe_VineSegAngle[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC];
             }
-            sp18[var_s5] += D_801125D0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5] - 4][var_s4][sp3DC] * temp_t6;
+            sp18[var_s5] += vineWithMe_VineSegX[vineWithMe_VineLengths[arg1][var_s5] - 4][var_s4][sp3DC] * temp_t6;
             sp60[var_s5][var_s4] = sp18[var_s5];
-            sp30[var_s5] = sp138[var_s5][var_s4] = D_80112DB0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC];
+            sp30[var_s5] = sp138[var_s5][var_s4] = vineWithMe_VineSegY[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC];
             sp210[var_s5][0] = sp210[var_s5][1];
             sp48[var_s5] = (temp_t1 != 0)
-                               ? (-D_80113D70_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC] + 540.0f)
-                               : D_80113D70_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC];
-            for (var_s4 = 0; var_s4 < D_80111C2C_vine_with_me[arg1][var_s5]; var_s4 += 2) {
-                var_v1_2 = (var_s4 + 1 == D_80111C2C_vine_with_me[arg1][var_s5]) ? 1 : 2;
+                               ? (-vineWithMe_VineSegAngle[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC] + 540.0f)
+                               : vineWithMe_VineSegAngle[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC];
+            for (var_s4 = 0; var_s4 < vineWithMe_VineLengths[arg1][var_s5]; var_s4 += 2) {
+                var_v1_2 = (var_s4 + 1 == vineWithMe_VineLengths[arg1][var_s5]) ? 1 : 2;
                 temp_f2_4 = sp60[var_s5][var_s4 + var_v1_2] - sp60[var_s5][var_s4];
                 temp_f12 = sp138[var_s5][var_s4 + var_v1_2] - sp138[var_s5][var_s4];
                 temp_f20_2 = HuSqrtf(temp_f2_4 * temp_f2_4 + temp_f12 * temp_f12);
                 Hu3DModelPosSet(arg0->model[2 + var_s5 * 4 + (var_s4 >> 1)], sp60[var_s5][var_s4] - (var_t7 && var_s5 == 5) * 450.0 * 6.0, sp138[var_s5][var_s4], 0.0f);
                 Hu3DModelRotSet(arg0->model[2 + var_s5 * 4 + (var_s4 >> 1)], 0.0f, 0.0f, (sp210[var_s5][var_s4 + 1] + sp210[var_s5][var_s4 + var_v1_2]) / 2.0 + 90.0);
                 Hu3DModelScaleSet(arg0->model[2 + var_s5 * 4 + (var_s4 >> 1)], 1.0f, temp_f20_2 / 50.0, 1.0f);
-                if (D_80111C2C_vine_with_me[arg1][var_s5] >= 4 && D_80111C98_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]] == 0) {
+                if (vineWithMe_VineLengths[arg1][var_s5] >= 4 && vineWithMe_HoldTime[vineWithMe_VineLengths[arg1][var_s5]] == 0) {
                     Hu3DModelAttrChange(arg0->model[2 + var_s5 * 4 + (var_s4 >> 1)], 4, 0);
                 }
             }
@@ -1468,37 +1432,37 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
             }
         }
     }
-    if (D_80111C3C_vine_with_me[arg1] == 1) {
-        D_80111C98_vine_with_me[arg1] += (D_80111C98_vine_with_me[arg1] < 0xFF);
-        if (D_80111C78_vine_with_me[arg1] < D_80111C2C_vine_with_me[arg1][D_80111C38_vine_with_me[arg1]] && D_80111C78_vine_with_me[arg1] + 0.4375 >= D_80111C2C_vine_with_me[arg1][D_80111C38_vine_with_me[arg1]]) {
+    if (vineWithMe_SwingPhase[arg1] == 1) {
+        vineWithMe_HoldTime[arg1] += (vineWithMe_HoldTime[arg1] < 0xFF);
+        if (vineWithMe_GrabLength[arg1] < vineWithMe_VineLengths[arg1][vineWithMe_CurVine[arg1]] && vineWithMe_GrabLength[arg1] + 0.4375 >= vineWithMe_VineLengths[arg1][vineWithMe_CurVine[arg1]]) {
             Hu3DMotionShiftSet(arg0->model[0], HmfModelData[arg0->motion[1]].unk02, 0, 4, 2);
         }
-        D_80111C78_vine_with_me[arg1] += 0.4375;
-        if (D_80111C2C_vine_with_me[arg1][D_80111C38_vine_with_me[arg1]] <= D_80111C78_vine_with_me[arg1]) {
-            D_80111C78_vine_with_me[arg1] = D_80111C2C_vine_with_me[arg1][D_80111C38_vine_with_me[arg1]];
-            if (D_80111C94_vine_with_me[arg1] >= 0xFF) {
-                D_80111C94_vine_with_me[arg1] = 0xF;
+        vineWithMe_GrabLength[arg1] += 0.4375;
+        if (vineWithMe_VineLengths[arg1][vineWithMe_CurVine[arg1]] <= vineWithMe_GrabLength[arg1]) {
+            vineWithMe_GrabLength[arg1] = vineWithMe_VineLengths[arg1][vineWithMe_CurVine[arg1]];
+            if (vineWithMe_ButtonDelay[arg1] >= 0xFF) {
+                vineWithMe_ButtonDelay[arg1] = 0xF;
             }
         }
-        temp_f2_7 = D_80111C78_vine_with_me[arg1];
+        temp_f2_7 = vineWithMe_GrabLength[arg1];
         temp_f0_5 = temp_f2_7;
         temp_f6_3 = temp_f2_7 - temp_f0_5;
-        D_80111C68_vine_with_me[arg1] = (temp_f6_3 == 0.0)
-                                            ? sp60[D_80111C38_vine_with_me[arg1]][temp_f0_5]
-                                            : (sp60[D_80111C38_vine_with_me[arg1]][temp_f0_5] * (1.0 - temp_f6_3) + temp_f6_3 * sp60[D_80111C38_vine_with_me[arg1]][temp_f0_5 + 1]);
-        D_80111C70_vine_with_me[arg1] = (temp_f6_3 == 0.0)
-                                            ? sp138[D_80111C38_vine_with_me[arg1]][temp_f0_5]
-                                            : (sp138[D_80111C38_vine_with_me[arg1]][temp_f0_5] * (1.0 - temp_f6_3) + temp_f6_3 * sp138[D_80111C38_vine_with_me[arg1]][temp_f0_5 + 1]);
-        D_80112590_vine_with_me[arg1] = (temp_f6_3 == 0.0)
-                                            ? sp210[D_80111C38_vine_with_me[arg1]][temp_f0_5]
-                                            : (sp210[D_80111C38_vine_with_me[arg1]][temp_f0_5] * (1.0 - temp_f6_3) + temp_f6_3 * sp210[D_80111C38_vine_with_me[arg1]][temp_f0_5 + 1]);
-        if (D_80111C94_vine_with_me[arg1] == 0) {
+        vineWithMe_GrabX[arg1] = (temp_f6_3 == 0.0)
+                                            ? sp60[vineWithMe_CurVine[arg1]][temp_f0_5]
+                                            : (sp60[vineWithMe_CurVine[arg1]][temp_f0_5] * (1.0 - temp_f6_3) + temp_f6_3 * sp60[vineWithMe_CurVine[arg1]][temp_f0_5 + 1]);
+        vineWithMe_GrabY[arg1] = (temp_f6_3 == 0.0)
+                                            ? sp138[vineWithMe_CurVine[arg1]][temp_f0_5]
+                                            : (sp138[vineWithMe_CurVine[arg1]][temp_f0_5] * (1.0 - temp_f6_3) + temp_f6_3 * sp138[vineWithMe_CurVine[arg1]][temp_f0_5 + 1]);
+        vineWithMe_GrabAngle[arg1] = (temp_f6_3 == 0.0)
+                                            ? sp210[vineWithMe_CurVine[arg1]][temp_f0_5]
+                                            : (sp210[vineWithMe_CurVine[arg1]][temp_f0_5] * (1.0 - temp_f6_3) + temp_f6_3 * sp210[vineWithMe_CurVine[arg1]][temp_f0_5 + 1]);
+        if (vineWithMe_ButtonDelay[arg1] == 0) {
             if (sp3D7 != -1) {
                 if (swinger->cpuLevel != -1) {
-                    f32 var_f24_2 = D_80111C68_vine_with_me[arg1];
-                    f32 var_f20 = D_80111C70_vine_with_me[arg1];
-                    f32 temp_f28 = (var_f24_2 - D_801125A8_vine_with_me[arg1]) * 1.25;
-                    f32 var_f26_2 = (var_f20 - D_801125B0_vine_with_me[arg1]) * 1.25;
+                    f32 var_f24_2 = vineWithMe_GrabX[arg1];
+                    f32 var_f20 = vineWithMe_GrabY[arg1];
+                    f32 temp_f28 = (var_f24_2 - vineWithMe_PrevGrabX[arg1]) * 1.25;
+                    f32 var_f26_2 = (var_f20 - vineWithMe_PrevGrabY[arg1]) * 1.25;
                     f32 sp318[10];
                     f32 sp340[10];
                     f32 sp368[10];
@@ -1506,38 +1470,38 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
                     u8 sp398[4] = { 0x96, 0x5A, 0x3C, 0x14 };
                     u8 sp3A0[4] = { 14, 6, 3, 2 };
 
-                    if (D_80111C98_vine_with_me[arg1] >= sp398[swinger->cpuLevel]) {
-                        if (rand8() % sp3A0[swinger->cpuLevel] == 0 || D_80111C38_vine_with_me[arg1] + D_80111C5C_vine_with_me[arg1] == 0xF) {
+                    if (vineWithMe_HoldTime[arg1] >= sp398[swinger->cpuLevel]) {
+                        if (rand8() % sp3A0[swinger->cpuLevel] == 0 || vineWithMe_CurVine[arg1] + vineWithMe_VinesPassed[arg1] == 0xF) {
                             for (var_s6 = 0; var_s6 < 14; var_s6++) {
                                 if (var_s6 < sp390[swinger->cpuLevel]) {
-                                    temp_v1_19 = D_80111C38_vine_with_me[arg1] + 1;
+                                    temp_v1_19 = vineWithMe_CurVine[arg1] + 1;
                                     if (temp_v1_19 < 6) {
                                         var_s5 = temp_v1_19;
                                     } else {
                                         var_s5 = 5;
                                     }
-                                    for (; var_s5 > D_80111C38_vine_with_me[arg1]; var_s5--) {
-                                        temp_t1 = (D_80111C40_vine_with_me[arg1] + var_s5) % 2;
-                                        temp_t2 = 1 - ((D_80111C40_vine_with_me[arg1] + var_s5) % 2) * 2;
-                                        if (D_80111C2C_vine_with_me[arg1][var_s5] != 0) {
+                                    for (; var_s5 > vineWithMe_CurVine[arg1]; var_s5--) {
+                                        temp_t1 = (vineWithMe_VineSideToggle[arg1] + var_s5) % 2;
+                                        temp_t2 = 1 - ((vineWithMe_VineSideToggle[arg1] + var_s5) % 2) * 2;
+                                        if (vineWithMe_VineLengths[arg1][var_s5] != 0) {
                                             temp_f4_5 = var_s5 * 450.0;
-                                            for (var_s4 = 0; var_s4 < D_80111C2C_vine_with_me[arg1][var_s5]; var_s4++) {
-                                                sp318[var_s4] = temp_f4_5 + D_801125D0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5] - 4][var_s4][sp3DC + var_s6] * temp_t2;
-                                                sp340[var_s4] = D_80112DB0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC + var_s6];
+                                            for (var_s4 = 0; var_s4 < vineWithMe_VineLengths[arg1][var_s5]; var_s4++) {
+                                                sp318[var_s4] = temp_f4_5 + vineWithMe_VineSegX[vineWithMe_VineLengths[arg1][var_s5] - 4][var_s4][sp3DC + var_s6] * temp_t2;
+                                                sp340[var_s4] = vineWithMe_VineSegY[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC + var_s6];
                                                 sp368[var_s4 + 1] = (temp_t1 != 0)
-                                                                        ? (-D_80113D70_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC + var_s6] + 540.0f)
-                                                                        : D_80113D70_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC + var_s6];
+                                                                        ? (-vineWithMe_VineSegAngle[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC + var_s6] + 540.0f)
+                                                                        : vineWithMe_VineSegAngle[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC + var_s6];
                                             }
-                                            temp_f4_5 += D_801125D0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5] - 4][var_s4][sp3DC + var_s6] * temp_t2;
+                                            temp_f4_5 += vineWithMe_VineSegX[vineWithMe_VineLengths[arg1][var_s5] - 4][var_s4][sp3DC + var_s6] * temp_t2;
                                             sp318[var_s4] = temp_f4_5;
-                                            temp_f12_2 = D_80112DB0_vine_with_me[D_80111C2C_vine_with_me[arg1][var_s5]][var_s4][sp3DC + var_s6];
+                                            temp_f12_2 = vineWithMe_VineSegY[vineWithMe_VineLengths[arg1][var_s5]][var_s4][sp3DC + var_s6];
                                             sp340[var_s4] = temp_f12_2;
                                             sp368[0] = sp368[1];
                                             if (HuSqrtf((var_f24_2 - temp_f4_5) * (var_f24_2 - temp_f4_5) + (var_f20 - temp_f12_2) * (var_f20 - temp_f12_2)) < 90.0) {
                                                 sp3D7 = 1;
                                                 goto block_213c;
                                             }
-                                            for (var_s4 = D_80111C2C_vine_with_me[arg1][var_s5] - 1; var_s4 >= 0; var_s4--) {
+                                            for (var_s4 = vineWithMe_VineLengths[arg1][var_s5] - 1; var_s4 >= 0; var_s4--) {
                                                 if (HuSqrtf((var_f24_2 - sp318[var_s4]) * (var_f24_2 - sp318[var_s4]) + (var_f20 - sp340[var_s4]) * (var_f20 - sp340[var_s4])) < 40.0) {
                                                     sp3D7 = 1;
                                                     goto block_213c;
@@ -1547,7 +1511,7 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
                                     }
                                 }
                                 var_f26_2 -= 2.5;
-                                if (D_80111C98_vine_with_me[arg1] >= sp398[swinger->cpuLevel] + 30 && var_f24_2 + temp_f28 < (-D_80111C5C_vine_with_me[arg1] + 12) * 450.0 + 1800.0 + 110.0 && (-D_80111C5C_vine_with_me[arg1] + 12) * 450.0 + 1800.0 - 100.0 < var_f24_2 + temp_f28 && var_f20 + var_f26_2 <= -182.5 && var_f20 > -182.5) {
+                                if (vineWithMe_HoldTime[arg1] >= sp398[swinger->cpuLevel] + 30 && var_f24_2 + temp_f28 < (-vineWithMe_VinesPassed[arg1] + 12) * 450.0 + 1800.0 + 110.0 && (-vineWithMe_VinesPassed[arg1] + 12) * 450.0 + 1800.0 - 100.0 < var_f24_2 + temp_f28 && var_f20 + var_f26_2 <= -182.5 && var_f20 > -182.5) {
                                     sp3D7 = 1;
                                     break;
                                 }
@@ -1562,137 +1526,137 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
             }
         block_213c:
             if (sp3D7 == 1) {
-                D_80111C3C_vine_with_me[arg1] = 0;
-                D_80112598_vine_with_me[arg1] = D_80111C8C_vine_with_me[arg1] = (D_80111C68_vine_with_me[arg1] - D_801125A8_vine_with_me[arg1]) * 1.25;
-                D_801125A0_vine_with_me[arg1] = (D_80111C70_vine_with_me[arg1] - D_801125B0_vine_with_me[arg1]) * 1.25;
+                vineWithMe_SwingPhase[arg1] = 0;
+                vineWithMe_FlySpeedX[arg1] = vineWithMe_ScrollSpeed[arg1] = (vineWithMe_GrabX[arg1] - vineWithMe_PrevGrabX[arg1]) * 1.25;
+                vineWithMe_FlySpeedY[arg1] = (vineWithMe_GrabY[arg1] - vineWithMe_PrevGrabY[arg1]) * 1.25;
                 Hu3DMotionShiftSet(arg0->model[0], HmfModelData[arg0->motion[3]].unk02, 0, 7, sp3D7);
-                var_f4_2 = D_80111C68_vine_with_me[arg1];
-                var_f8 = D_80111C70_vine_with_me[arg1];
-                temp_f12_5 = D_80112598_vine_with_me[arg1];
-                var_f6 = D_801125A0_vine_with_me[arg1];
+                var_f4_2 = vineWithMe_GrabX[arg1];
+                var_f8 = vineWithMe_GrabY[arg1];
+                temp_f12_5 = vineWithMe_FlySpeedX[arg1];
+                var_f6 = vineWithMe_FlySpeedY[arg1];
                 for (var_a0_2 = 1; var_a0_2 < 60; var_a0_2++) {
                     var_f6 -= 2.5;
-                    if ((-D_80111C5C_vine_with_me[arg1] + 12) * 450.0 + 1800.0 - 165.0 < var_f4_2 + temp_f12_5 && var_f8 + var_f6 <= -182.5 && var_f8 > -182.5) {
+                    if ((-vineWithMe_VinesPassed[arg1] + 12) * 450.0 + 1800.0 - 165.0 < var_f4_2 + temp_f12_5 && var_f8 + var_f6 <= -182.5 && var_f8 > -182.5) {
                         break;
                     }
                     var_f4_2 += temp_f12_5;
                     var_f8 += var_f6;
                 }
-                if (D_80111C88_vine_with_me != 0 && var_a0_2 < 60 && var_f4_2 + temp_f12_5 >= (-D_80111C5C_vine_with_me[arg1] + 12) * 450.0 + 1800.0 + 70.0) {
-                    D_80112598_vine_with_me[arg1] = ((-D_80111C5C_vine_with_me[arg1] + 12) * 450.0 + 1800.0 + 70.0 - D_80111C68_vine_with_me[arg1]) / (f32)var_a0_2;
+                if (vineWithMe_AimAssistF != 0 && var_a0_2 < 60 && var_f4_2 + temp_f12_5 >= (-vineWithMe_VinesPassed[arg1] + 12) * 450.0 + 1800.0 + 70.0) {
+                    vineWithMe_FlySpeedX[arg1] = ((-vineWithMe_VinesPassed[arg1] + 12) * 450.0 + 1800.0 + 70.0 - vineWithMe_GrabX[arg1]) / (f32)var_a0_2;
                 }
             }
         }
-    } else if (D_80111C3C_vine_with_me[arg1] == 0) {
-        D_801125A0_vine_with_me[arg1] -= 2.5;
-        D_80111C68_vine_with_me[arg1] += D_80112598_vine_with_me[arg1];
-        D_80111C70_vine_with_me[arg1] += D_801125A0_vine_with_me[arg1];
-    } else if (D_80111C3C_vine_with_me[arg1] == 2 && D_80111CA4_vine_with_me == 0x5C) {
-        D_80111C3C_vine_with_me[arg1] = 0;
-        D_80111C70_vine_with_me[arg1] += 1.0;
-        D_80112598_vine_with_me[arg1] = 10.0f;
-        D_801125A0_vine_with_me[arg1] = 30.0f;
+    } else if (vineWithMe_SwingPhase[arg1] == 0) {
+        vineWithMe_FlySpeedY[arg1] -= 2.5;
+        vineWithMe_GrabX[arg1] += vineWithMe_FlySpeedX[arg1];
+        vineWithMe_GrabY[arg1] += vineWithMe_FlySpeedY[arg1];
+    } else if (vineWithMe_SwingPhase[arg1] == 2 && vineWithMe_SwingClock == 0x5C) {
+        vineWithMe_SwingPhase[arg1] = 0;
+        vineWithMe_GrabY[arg1] += 1.0;
+        vineWithMe_FlySpeedX[arg1] = 10.0f;
+        vineWithMe_FlySpeedY[arg1] = 30.0f;
         Hu3DMotionShiftSet(arg0->model[0], HmfModelData[arg0->motion[3]].unk02, 0, 4, 1);
     }
-    if (D_80111C3C_vine_with_me[arg1] == 0) {
-        if (D_80111C70_vine_with_me[arg1] <= -812.5 || D_80111C80_vine_with_me[arg1] > 0.0f) {
-            if (D_80111C80_vine_with_me[arg1] == 10.0f) {
-                D_801125B8_vine_with_me[arg1] = D_80111C68_vine_with_me[arg1];
-                D_801125C0_vine_with_me[arg1] = D_80111C60_vine_with_me[arg1];
-                D_801125C8_vine_with_me[arg1] = D_80111C38_vine_with_me[arg1] * 450.0 + 400.0;
-                if (D_80111C5C_vine_with_me[arg1] <= 0 && D_801125C8_vine_with_me[arg1] <= 900.0f) {
-                    D_801125C8_vine_with_me[arg1] += -D_80111C5C_vine_with_me[arg1] * 450.0 - (D_801125C8_vine_with_me[arg1] - 900.0);
+    if (vineWithMe_SwingPhase[arg1] == 0) {
+        if (vineWithMe_GrabY[arg1] <= -812.5 || vineWithMe_FallTime[arg1] > 0.0f) {
+            if (vineWithMe_FallTime[arg1] == 10.0f) {
+                vineWithMe_FallPointX0[arg1] = vineWithMe_GrabX[arg1];
+                vineWithMe_FallPointX1[arg1] = vineWithMe_PlayerX[arg1];
+                vineWithMe_FallPointX2[arg1] = vineWithMe_CurVine[arg1] * 450.0 + 400.0;
+                if (vineWithMe_VinesPassed[arg1] <= 0 && vineWithMe_FallPointX2[arg1] <= 900.0f) {
+                    vineWithMe_FallPointX2[arg1] += -vineWithMe_VinesPassed[arg1] * 450.0 - (vineWithMe_FallPointX2[arg1] - 900.0);
                 }
-                if (D_80111C5C_vine_with_me[arg1] >= 12 && D_801125C8_vine_with_me[arg1] >= 1250.0f) {
-                    D_801125C8_vine_with_me[arg1] -= (D_80111C5C_vine_with_me[arg1] - 12) * 450.0 + D_801125C8_vine_with_me[arg1] - 1250.0;
+                if (vineWithMe_VinesPassed[arg1] >= 12 && vineWithMe_FallPointX2[arg1] >= 1250.0f) {
+                    vineWithMe_FallPointX2[arg1] -= (vineWithMe_VinesPassed[arg1] - 12) * 450.0 + vineWithMe_FallPointX2[arg1] - 1250.0;
                 }
-                D_80112598_vine_with_me[arg1] = 0.0f;
-                D_801125A0_vine_with_me[arg1] = 65.0f;
-                if (D_80111C68_vine_with_me[arg1] < D_80111C60_vine_with_me[arg1] - 900.0) {
-                    D_801125B8_vine_with_me[arg1] = D_80111C60_vine_with_me[arg1] - 900.0;
+                vineWithMe_FlySpeedX[arg1] = 0.0f;
+                vineWithMe_FlySpeedY[arg1] = 65.0f;
+                if (vineWithMe_GrabX[arg1] < vineWithMe_PlayerX[arg1] - 900.0) {
+                    vineWithMe_FallPointX0[arg1] = vineWithMe_PlayerX[arg1] - 900.0;
                 }
-                if (D_80111C68_vine_with_me[arg1] > D_80111C38_vine_with_me[arg1] * 450.0 + 800.0) {
-                    D_801125B8_vine_with_me[arg1] = D_80111C38_vine_with_me[arg1] * 450.0 + 800.0;
+                if (vineWithMe_GrabX[arg1] > vineWithMe_CurVine[arg1] * 450.0 + 800.0) {
+                    vineWithMe_FallPointX0[arg1] = vineWithMe_CurVine[arg1] * 450.0 + 800.0;
                 }
-                D_80112590_vine_with_me[arg1] = atan2df(-D_801125A0_vine_with_me[arg1] * 0.5, -(D_801125B8_vine_with_me[arg1] * 0.96 + D_80111C38_vine_with_me[arg1] * 450.0 * 0.04 - D_801125B8_vine_with_me[arg1]) * 0.5);
+                vineWithMe_GrabAngle[arg1] = atan2df(-vineWithMe_FlySpeedY[arg1] * 0.5, -(vineWithMe_FallPointX0[arg1] * 0.96 + vineWithMe_CurVine[arg1] * 450.0 * 0.04 - vineWithMe_FallPointX0[arg1]) * 0.5);
                 Hu3DMotionCopy(arg0->model[0], arg0->motion[3]);
                 Hu3DMotionTimeSet(arg0->model[0], 0.0f);
                 Hu3DMotionAttrChange(arg0->model[0], 1, 1);
             }
-            if (D_80111C80_vine_with_me[arg1] == 20.0f) {
+            if (vineWithMe_FallTime[arg1] == 20.0f) {
                 for (var_s2 = 0, var_s3 = 0; var_s2 < 8; var_s2++) {
                     if (vineWithMe_VineTime[var_s2] == 90) {
                         vineWithMe_VineTime[var_s2] = (rand8() & 0xF) + 15;
                         vineWithMe_SprData.unk22[var_s2] = arg1;
-                        vineWithMe_VineX[var_s2] = D_801125C8_vine_with_me[arg1] + (var_s3 - 1.5) * 440.0 + (rand8() - 0x80);
+                        vineWithMe_VineX[var_s2] = vineWithMe_FallPointX2[arg1] + (var_s3 - 1.5) * 440.0 + (rand8() - 0x80);
                         var_s3++;
                         vineWithMe_VineKind[var_s2] = rand8() & 3;
-                        D_8011558D_vine_with_me[var_s2] = rand8() % 74;
+                        vineWithMe_VineAnimOfs[var_s2] = rand8() % 74;
                         if (var_s3 >= 4) {
                             break;
                         }
                     }
                 }
             }
-            if (D_80111C80_vine_with_me[arg1] == 35.0f) {
-                D_80111C80_vine_with_me[arg1] = 0.0f;
-                D_80111C94_vine_with_me[arg1] = 0xFF;
-                D_80111C3C_vine_with_me[arg1] = 1;
-                D_80111C78_vine_with_me[arg1] = 0;
-                D_80111C68_vine_with_me[arg1] = sp18[D_80111C38_vine_with_me[arg1]];
-                D_80111C70_vine_with_me[arg1] = sp30[D_80111C38_vine_with_me[arg1]];
-                D_80112590_vine_with_me[arg1] = sp48[D_80111C38_vine_with_me[arg1]];
+            if (vineWithMe_FallTime[arg1] == 35.0f) {
+                vineWithMe_FallTime[arg1] = 0.0f;
+                vineWithMe_ButtonDelay[arg1] = 0xFF;
+                vineWithMe_SwingPhase[arg1] = 1;
+                vineWithMe_GrabLength[arg1] = 0;
+                vineWithMe_GrabX[arg1] = sp18[vineWithMe_CurVine[arg1]];
+                vineWithMe_GrabY[arg1] = sp30[vineWithMe_CurVine[arg1]];
+                vineWithMe_GrabAngle[arg1] = sp48[vineWithMe_CurVine[arg1]];
                 Hu3DMotionCopy(arg0->model[0], arg0->motion[2]);
                 Hu3DMotionAttrChange(arg0->model[0], 2, 2);
             } else {
-                D_80111C80_vine_with_me[arg1] += 1.0f;
-                if (D_80111C80_vine_with_me[arg1] == 10.0f && vineWithMe_State >= VW_STATE_FINISH) {
-                    D_80111C80_vine_with_me[arg1] -= 1.0f;
+                vineWithMe_FallTime[arg1] += 1.0f;
+                if (vineWithMe_FallTime[arg1] == 10.0f && vineWithMe_State >= VW_STATE_FINISH) {
+                    vineWithMe_FallTime[arg1] -= 1.0f;
                 }
-                if (D_80111C80_vine_with_me[arg1] == 1.0f) {
+                if (vineWithMe_FallTime[arg1] == 1.0f) {
                     CharFXPlayPlayer(0x286, vineWithMe_PlayerNo[arg1]);
                     HuAudFXPlayPlayerChecked(0x493, arg1);
                     omVibrate(vineWithMe_PlayerNo[arg1], 0xA, 0, 0xA);
-                    D_801155FA_vine_with_me = 1;
+                    vineWithMe_VineSoundF = 1;
                 }
-                if (D_80111C80_vine_with_me[arg1] < 10.0f) {
-                    D_80111C70_vine_with_me[arg1] = -812.5f;
-                    D_80112598_vine_with_me[arg1] = D_801125A0_vine_with_me[arg1] = 0.0f;
-                } else if (D_80111C80_vine_with_me[arg1] > 10.0f) {
-                    D_80111C68_vine_with_me[arg1] = D_801125B8_vine_with_me[arg1] * ((35.0f - D_80111C80_vine_with_me[arg1]) / 25.0) + D_80111C38_vine_with_me[arg1] * 450.0 * ((D_80111C80_vine_with_me[arg1] - 10.0f) / 25.0);
-                    D_80111C60_vine_with_me[arg1] = D_801125C0_vine_with_me[arg1] * ((35.0f - D_80111C80_vine_with_me[arg1]) / 25.0) + D_801125C8_vine_with_me[arg1] * ((D_80111C80_vine_with_me[arg1] - 10.0f) / 25.0);
+                if (vineWithMe_FallTime[arg1] < 10.0f) {
+                    vineWithMe_GrabY[arg1] = -812.5f;
+                    vineWithMe_FlySpeedX[arg1] = vineWithMe_FlySpeedY[arg1] = 0.0f;
+                } else if (vineWithMe_FallTime[arg1] > 10.0f) {
+                    vineWithMe_GrabX[arg1] = vineWithMe_FallPointX0[arg1] * ((35.0f - vineWithMe_FallTime[arg1]) / 25.0) + vineWithMe_CurVine[arg1] * 450.0 * ((vineWithMe_FallTime[arg1] - 10.0f) / 25.0);
+                    vineWithMe_PlayerX[arg1] = vineWithMe_FallPointX1[arg1] * ((35.0f - vineWithMe_FallTime[arg1]) / 25.0) + vineWithMe_FallPointX2[arg1] * ((vineWithMe_FallTime[arg1] - 10.0f) / 25.0);
                 }
             }
         } else {
-            if (D_80111C5C_vine_with_me[arg1] >= 8 || vineWithMe_State == VW_STATE_INTRO) {
-                if (D_80111C5C_vine_with_me[arg1] < 8) {
-                    temp_f20_3 = -D_80111C5C_vine_with_me[arg1] * 450.0 - 75.0 + 435.0;
+            if (vineWithMe_VinesPassed[arg1] >= 8 || vineWithMe_State == VW_STATE_INTRO) {
+                if (vineWithMe_VinesPassed[arg1] < 8) {
+                    temp_f20_3 = -vineWithMe_VinesPassed[arg1] * 450.0 - 75.0 + 435.0;
                 } else {
-                    temp_f20_3 = (-D_80111C5C_vine_with_me[arg1] + 12) * 450.0 + 1800.0;
+                    temp_f20_3 = (-vineWithMe_VinesPassed[arg1] + 12) * 450.0 + 1800.0;
                 }
-                if (D_80111C5C_vine_with_me[arg1] >= 8 && temp_f20_3 + 75.0 - (D_80111C88_vine_with_me == 0 ? 10.0 : 0.0) <= D_80111C68_vine_with_me[arg1] && D_801125A8_vine_with_me[arg1] < temp_f20_3 + 75.0 - (D_80111C88_vine_with_me == 0 ? 10.0 : 0.0) && D_80111C70_vine_with_me[arg1] > -182.5) {
-                    D_80111C68_vine_with_me[arg1] = temp_f20_3 + 70.0 - (D_80111C88_vine_with_me == 0 ? 10.0 : 0.0);
-                    D_80112590_vine_with_me[arg1] = 275.0f;
-                    D_80112598_vine_with_me[arg1] /= 1.5;
+                if (vineWithMe_VinesPassed[arg1] >= 8 && temp_f20_3 + 75.0 - (vineWithMe_AimAssistF == 0 ? 10.0 : 0.0) <= vineWithMe_GrabX[arg1] && vineWithMe_PrevGrabX[arg1] < temp_f20_3 + 75.0 - (vineWithMe_AimAssistF == 0 ? 10.0 : 0.0) && vineWithMe_GrabY[arg1] > -182.5) {
+                    vineWithMe_GrabX[arg1] = temp_f20_3 + 70.0 - (vineWithMe_AimAssistF == 0 ? 10.0 : 0.0);
+                    vineWithMe_GrabAngle[arg1] = 275.0f;
+                    vineWithMe_FlySpeedX[arg1] /= 1.5;
                     Hu3DMotionCopy(arg0->model[0], arg0->motion[4]);
                     Hu3DMotionTimeSet(arg0->model[0], 8.0f);
                     Hu3DMotionAttrChange(arg0->model[0], 1, 1);
                 }
-                if (D_80111C68_vine_with_me[arg1] < temp_f20_3 + 135.0 && temp_f20_3 - 165.0 < D_80111C68_vine_with_me[arg1] && D_80111C70_vine_with_me[arg1] <= -182.5 && D_801125B0_vine_with_me[arg1] > -182.5) {
-                    D_80111C3C_vine_with_me[arg1] = 2;
-                    D_80111C68_vine_with_me[arg1] =
-                        (D_80111C68_vine_with_me[arg1] > temp_f20_3 + 75.0)   ? (temp_f20_3 + 75.0)
-                        : (D_80111C68_vine_with_me[arg1] < temp_f20_3 - 95.0) ? (temp_f20_3 - 95.0)
-                                                                              : D_80111C68_vine_with_me[arg1];
-                    D_80111C70_vine_with_me[arg1] = (vineWithMe_State == VW_STATE_INTRO) ? -176.25f : -182.5f;
-                    D_80112590_vine_with_me[arg1] = 270.0f;
-                    D_80112598_vine_with_me[arg1] = 0.0f;
-                    D_801125A0_vine_with_me[arg1] = 0;
-                    if (D_80111C5C_vine_with_me[arg1] >= 8) {
+                if (vineWithMe_GrabX[arg1] < temp_f20_3 + 135.0 && temp_f20_3 - 165.0 < vineWithMe_GrabX[arg1] && vineWithMe_GrabY[arg1] <= -182.5 && vineWithMe_PrevGrabY[arg1] > -182.5) {
+                    vineWithMe_SwingPhase[arg1] = 2;
+                    vineWithMe_GrabX[arg1] =
+                        (vineWithMe_GrabX[arg1] > temp_f20_3 + 75.0)   ? (temp_f20_3 + 75.0)
+                        : (vineWithMe_GrabX[arg1] < temp_f20_3 - 95.0) ? (temp_f20_3 - 95.0)
+                                                                              : vineWithMe_GrabX[arg1];
+                    vineWithMe_GrabY[arg1] = (vineWithMe_State == VW_STATE_INTRO) ? -176.25f : -182.5f;
+                    vineWithMe_GrabAngle[arg1] = 270.0f;
+                    vineWithMe_FlySpeedX[arg1] = 0.0f;
+                    vineWithMe_FlySpeedY[arg1] = 0;
+                    if (vineWithMe_VinesPassed[arg1] >= 8) {
                         if (vineWithMe_Turn == 4) {
                             vineWithMe_Turn = (rand8() & 1) + 1;
                         }
-                        if (D_80111C5C_vine_with_me[arg1] >= 8 && vineWithMe_State == VW_STATE_PLAY && vineWithMe_Turn == 0) {
+                        if (vineWithMe_VinesPassed[arg1] >= 8 && vineWithMe_State == VW_STATE_PLAY && vineWithMe_Turn == 0) {
                             vineWithMe_Turn = (arg2 != 0) ? (arg1 + 1) : 4;
                         }
                     }
@@ -1700,51 +1664,51 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
                     Hu3DMotionTimeSet(arg0->model[0], 8.0f);
                     Hu3DMotionAttrChange(arg0->model[0], 3, 0);
                     Hu3DMotionShiftSet(arg0->model[0], HmfModelData[arg0->motion[0]].unk02, 0, 0x14, 2);
-                    if (D_80111C5C_vine_with_me[arg1] < 8) {
+                    if (vineWithMe_VinesPassed[arg1] < 8) {
                         Hu3DModelTaskModeSet(arg0->model[0], 0);
                     }
-                    if (D_80111C5C_vine_with_me[arg1] >= 8 && (vineWithMe_State == VW_STATE_PLAY || (vineWithMe_State == VW_STATE_FINISH && vineWithMe_StateTime < 30))) {
-                        D_801155F8_vine_with_me[arg1] = 1;
+                    if (vineWithMe_VinesPassed[arg1] >= 8 && (vineWithMe_State == VW_STATE_PLAY || (vineWithMe_State == VW_STATE_FINISH && vineWithMe_StateTime < 30))) {
+                        vineWithMe_LandedF[arg1] = 1;
                     }
                 }
             }
-            if (D_80111C3C_vine_with_me[arg1] == 0 && D_80111CA4_vine_with_me >= 0x66) {
-                for (var_s5 = 5; var_s5 > D_80111C38_vine_with_me[arg1]; var_s5--) {
-                    if (D_80111C2C_vine_with_me[arg1][var_s5] == 0) {
+            if (vineWithMe_SwingPhase[arg1] == 0 && vineWithMe_SwingClock >= 0x66) {
+                for (var_s5 = 5; var_s5 > vineWithMe_CurVine[arg1]; var_s5--) {
+                    if (vineWithMe_VineLengths[arg1][var_s5] == 0) {
                         continue;
                     }
-                    if (HuSqrtf((D_80111C68_vine_with_me[arg1] - sp18[var_s5]) * (D_80111C68_vine_with_me[arg1] - sp18[var_s5]) + (D_80111C70_vine_with_me[arg1] - sp30[var_s5]) * (D_80111C70_vine_with_me[arg1] - sp30[var_s5])) < 90.0) {
-                        D_80111C3C_vine_with_me[arg1] = 1;
-                        D_80111C38_vine_with_me[arg1] = var_s5;
-                        D_80111C78_vine_with_me[arg1] = D_80111C2C_vine_with_me[arg1][var_s5];
-                        D_80111C98_vine_with_me[arg1] = 0;
-                        D_80111C68_vine_with_me[arg1] = sp18[D_80111C38_vine_with_me[arg1]];
-                        D_80111C70_vine_with_me[arg1] = sp30[D_80111C38_vine_with_me[arg1]];
-                        D_80112590_vine_with_me[arg1] = sp48[D_80111C38_vine_with_me[arg1]];
+                    if (HuSqrtf((vineWithMe_GrabX[arg1] - sp18[var_s5]) * (vineWithMe_GrabX[arg1] - sp18[var_s5]) + (vineWithMe_GrabY[arg1] - sp30[var_s5]) * (vineWithMe_GrabY[arg1] - sp30[var_s5])) < 90.0) {
+                        vineWithMe_SwingPhase[arg1] = 1;
+                        vineWithMe_CurVine[arg1] = var_s5;
+                        vineWithMe_GrabLength[arg1] = vineWithMe_VineLengths[arg1][var_s5];
+                        vineWithMe_HoldTime[arg1] = 0;
+                        vineWithMe_GrabX[arg1] = sp18[vineWithMe_CurVine[arg1]];
+                        vineWithMe_GrabY[arg1] = sp30[vineWithMe_CurVine[arg1]];
+                        vineWithMe_GrabAngle[arg1] = sp48[vineWithMe_CurVine[arg1]];
                         Hu3DMotionCopy(arg0->model[0], arg0->motion[1]);
                         Hu3DMotionAttrChange(arg0->model[0], 2, 2);
-                        if (D_80111C38_vine_with_me[arg1] != 1) {
+                        if (vineWithMe_CurVine[arg1] != 1) {
                             HuAudFXPlayPlayerChecked(0x492, arg1);
                         }
                         break;
                     }
-                    for (var_s4 = D_80111C2C_vine_with_me[arg1][var_s5] - 1; var_s4 >= 0; var_s4--) {
-                        if (HuSqrtf((D_80111C68_vine_with_me[arg1] - sp60[var_s5][var_s4]) * (D_80111C68_vine_with_me[arg1] - sp60[var_s5][var_s4]) + (D_80111C70_vine_with_me[arg1] - sp138[var_s5][var_s4]) * (D_80111C70_vine_with_me[arg1] - sp138[var_s5][var_s4])) < 40.0) {
-                            D_80111C3C_vine_with_me[arg1] = 1;
-                            D_80111C38_vine_with_me[arg1] = var_s5;
-                            D_80111C78_vine_with_me[arg1] = var_s4;
-                            D_80111C98_vine_with_me[arg1] = 0;
-                            D_80111C68_vine_with_me[arg1] = sp18[D_80111C38_vine_with_me[arg1]];
-                            D_80111C70_vine_with_me[arg1] = sp30[D_80111C38_vine_with_me[arg1]];
-                            D_80112590_vine_with_me[arg1] = sp48[D_80111C38_vine_with_me[arg1]];
+                    for (var_s4 = vineWithMe_VineLengths[arg1][var_s5] - 1; var_s4 >= 0; var_s4--) {
+                        if (HuSqrtf((vineWithMe_GrabX[arg1] - sp60[var_s5][var_s4]) * (vineWithMe_GrabX[arg1] - sp60[var_s5][var_s4]) + (vineWithMe_GrabY[arg1] - sp138[var_s5][var_s4]) * (vineWithMe_GrabY[arg1] - sp138[var_s5][var_s4])) < 40.0) {
+                            vineWithMe_SwingPhase[arg1] = 1;
+                            vineWithMe_CurVine[arg1] = var_s5;
+                            vineWithMe_GrabLength[arg1] = var_s4;
+                            vineWithMe_HoldTime[arg1] = 0;
+                            vineWithMe_GrabX[arg1] = sp18[vineWithMe_CurVine[arg1]];
+                            vineWithMe_GrabY[arg1] = sp30[vineWithMe_CurVine[arg1]];
+                            vineWithMe_GrabAngle[arg1] = sp48[vineWithMe_CurVine[arg1]];
                             Hu3DMotionCopy(arg0->model[0], arg0->motion[2]);
                             Hu3DMotionAttrChange(arg0->model[0], 2, 2);
-                            if (D_80111C38_vine_with_me[arg1] != 1) {
+                            if (vineWithMe_CurVine[arg1] != 1) {
                                 HuAudFXPlayPlayerChecked(0x492, arg1);
                             }
                             break;
                         }
-                        if (D_80111C3C_vine_with_me[arg1] == 1) {
+                        if (vineWithMe_SwingPhase[arg1] == 1) {
                             break;
                         }
                     }
@@ -1755,60 +1719,60 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
     if (vineWithMe_Turn == 4 && arg2 == 1) {
         vineWithMe_Turn = 2 - arg1;
     }
-    if (D_80111C3C_vine_with_me[arg1] == 1) {
-        temp_f2_17 = D_80111C78_vine_with_me[arg1];
+    if (vineWithMe_SwingPhase[arg1] == 1) {
+        temp_f2_17 = vineWithMe_GrabLength[arg1];
         temp_f0_13 = temp_f2_17;
         temp_f6_4 = temp_f2_17 - temp_f0_13;
-        D_80111C68_vine_with_me[arg1] = (temp_f6_4 == 0.0)
-                                            ? sp60[D_80111C38_vine_with_me[arg1]][temp_f0_13]
-                                            : (sp60[D_80111C38_vine_with_me[arg1]][temp_f0_13] * (1.0 - temp_f6_4) + temp_f6_4 * sp60[D_80111C38_vine_with_me[arg1]][temp_f0_13 + 1]);
-        D_80111C70_vine_with_me[arg1] = (temp_f6_4 == 0.0)
-                                            ? sp138[D_80111C38_vine_with_me[arg1]][temp_f0_13]
-                                            : (sp138[D_80111C38_vine_with_me[arg1]][temp_f0_13] * (1.0 - temp_f6_4) + temp_f6_4 * sp138[D_80111C38_vine_with_me[arg1]][temp_f0_13 + 1]);
-        D_80112590_vine_with_me[arg1] = (temp_f6_4 == 0.0)
-                                            ? sp210[D_80111C38_vine_with_me[arg1]][temp_f0_13]
-                                            : (sp210[D_80111C38_vine_with_me[arg1]][temp_f0_13] * (1.0 - temp_f6_4) + temp_f6_4 * sp210[D_80111C38_vine_with_me[arg1]][temp_f0_13 + 1]);
+        vineWithMe_GrabX[arg1] = (temp_f6_4 == 0.0)
+                                            ? sp60[vineWithMe_CurVine[arg1]][temp_f0_13]
+                                            : (sp60[vineWithMe_CurVine[arg1]][temp_f0_13] * (1.0 - temp_f6_4) + temp_f6_4 * sp60[vineWithMe_CurVine[arg1]][temp_f0_13 + 1]);
+        vineWithMe_GrabY[arg1] = (temp_f6_4 == 0.0)
+                                            ? sp138[vineWithMe_CurVine[arg1]][temp_f0_13]
+                                            : (sp138[vineWithMe_CurVine[arg1]][temp_f0_13] * (1.0 - temp_f6_4) + temp_f6_4 * sp138[vineWithMe_CurVine[arg1]][temp_f0_13 + 1]);
+        vineWithMe_GrabAngle[arg1] = (temp_f6_4 == 0.0)
+                                            ? sp210[vineWithMe_CurVine[arg1]][temp_f0_13]
+                                            : (sp210[vineWithMe_CurVine[arg1]][temp_f0_13] * (1.0 - temp_f6_4) + temp_f6_4 * sp210[vineWithMe_CurVine[arg1]][temp_f0_13 + 1]);
     }
     omSetTra(arg0,
-             D_80111C68_vine_with_me[arg1] + cosdf(D_80112590_vine_with_me[arg1]) * 125.0,
-             D_80111C70_vine_with_me[arg1] + sindf(D_80112590_vine_with_me[arg1]) * 125.0,
+             vineWithMe_GrabX[arg1] + cosdf(vineWithMe_GrabAngle[arg1]) * 125.0,
+             vineWithMe_GrabY[arg1] + sindf(vineWithMe_GrabAngle[arg1]) * 125.0,
              0.0f);
-    if (D_801155F8_vine_with_me[arg1] > 0) {
+    if (vineWithMe_LandedF[arg1] > 0) {
         var_f4_3 = 90.0f;
-        if (D_801155F8_vine_with_me[arg1] >= 0x33) {
-            temp_f20_5 = (D_801155F8_vine_with_me[arg1] - 50) / 10.0f;
+        if (vineWithMe_LandedF[arg1] >= 0x33) {
+            temp_f20_5 = (vineWithMe_LandedF[arg1] - 50) / 10.0f;
             temp_f20_5 = ((-cosdf(temp_f20_5 * 180.0f) + 1.0f) / 2.0f) * 0.75 + temp_f20_5 * 0.25;
             var_f4_3 = 90.0 - temp_f20_5 * 95.0;
         }
-        omSetRot(arg0, 0, var_f4_3, D_80112590_vine_with_me[arg1] + 90.0);
-        D_801155F8_vine_with_me[arg1] += (D_801155F8_vine_with_me[arg1] < 60);
+        omSetRot(arg0, 0, var_f4_3, vineWithMe_GrabAngle[arg1] + 90.0);
+        vineWithMe_LandedF[arg1] += (vineWithMe_LandedF[arg1] < 60);
         if (vineWithMe_State == VW_STATE_FINISH && vineWithMe_Turn != arg1) {
-            D_801155F8_vine_with_me[arg1] = 0;
+            vineWithMe_LandedF[arg1] = 0;
         }
     } else {
         omSetRot(arg0, 0,
-                 (D_80111C80_vine_with_me[arg1] > 0.0f && D_80112590_vine_with_me[arg1] > -90.0) ? -90.0f : 90.0f,
-                 D_80112590_vine_with_me[arg1] + 90.0);
+                 (vineWithMe_FallTime[arg1] > 0.0f && vineWithMe_GrabAngle[arg1] > -90.0) ? -90.0f : 90.0f,
+                 vineWithMe_GrabAngle[arg1] + 90.0);
     }
-    D_80111C94_vine_with_me[arg1] -= (D_80111C94_vine_with_me[arg1] != 0 && D_80111C94_vine_with_me[arg1] < 0xFF);
+    vineWithMe_ButtonDelay[arg1] -= (vineWithMe_ButtonDelay[arg1] != 0 && vineWithMe_ButtonDelay[arg1] < 0xFF);
     if (vineWithMe_State < 4 || vineWithMe_State == VW_STATE_DRAW || vineWithMe_Turn != arg1) {
-        Hu3DModelAttrChange(arg0->model[0], 4, (D_80111C94_vine_with_me[arg1] != 0 && ((arg1 + D_80111CA4_vine_with_me) & 1)) ? 4 : 0);
+        Hu3DModelAttrChange(arg0->model[0], 4, (vineWithMe_ButtonDelay[arg1] != 0 && ((arg1 + vineWithMe_SwingClock) & 1)) ? 4 : 0);
     }
-    D_801125A8_vine_with_me[arg1] = D_80111C68_vine_with_me[arg1];
-    D_801125B0_vine_with_me[arg1] = D_80111C70_vine_with_me[arg1];
-    if (D_80111C5C_vine_with_me[arg1] <= 0 && D_80111C60_vine_with_me[arg1] <= 550.0f) {
-        D_80111C60_vine_with_me[arg1] += -D_80111C5C_vine_with_me[arg1] * 450.0 - (D_80111C60_vine_with_me[arg1] - 550.0);
+    vineWithMe_PrevGrabX[arg1] = vineWithMe_GrabX[arg1];
+    vineWithMe_PrevGrabY[arg1] = vineWithMe_GrabY[arg1];
+    if (vineWithMe_VinesPassed[arg1] <= 0 && vineWithMe_PlayerX[arg1] <= 550.0f) {
+        vineWithMe_PlayerX[arg1] += -vineWithMe_VinesPassed[arg1] * 450.0 - (vineWithMe_PlayerX[arg1] - 550.0);
     }
-    if (D_80111C5C_vine_with_me[arg1] >= 12 && D_80111C60_vine_with_me[arg1] >= 1250.0f) {
-        D_80111C60_vine_with_me[arg1] -= (D_80111C5C_vine_with_me[arg1] - 12) * 450.0 + D_80111C60_vine_with_me[arg1] - 1250.0;
+    if (vineWithMe_VinesPassed[arg1] >= 12 && vineWithMe_PlayerX[arg1] >= 1250.0f) {
+        vineWithMe_PlayerX[arg1] -= (vineWithMe_VinesPassed[arg1] - 12) * 450.0 + vineWithMe_PlayerX[arg1] - 1250.0;
     }
-    D_801155D8_vine_with_me[arg1][0] += D_80111C60_vine_with_me[arg1] - sp3CC;
-    D_801155D8_vine_with_me[arg1][1] += D_80111C60_vine_with_me[arg1] - sp3CC;
-    D_801155D8_vine_with_me[arg1][2] += D_80111C60_vine_with_me[arg1] - sp3CC;
-    D_801155D8_vine_with_me[arg1][3] += D_80111C60_vine_with_me[arg1] - sp3CC;
-    if (D_80111C5C_vine_with_me[arg1] < 8) {
+    vineWithMe_BackScrollPos[arg1][0] += vineWithMe_PlayerX[arg1] - sp3CC;
+    vineWithMe_BackScrollPos[arg1][1] += vineWithMe_PlayerX[arg1] - sp3CC;
+    vineWithMe_BackScrollPos[arg1][2] += vineWithMe_PlayerX[arg1] - sp3CC;
+    vineWithMe_BackScrollPos[arg1][3] += vineWithMe_PlayerX[arg1] - sp3CC;
+    if (vineWithMe_VinesPassed[arg1] < 8) {
         Hu3DModelPosSet(vineWithMe_StageObj->model[arg1 + 2],
-                        ((-D_80111C60_vine_with_me[arg1] - D_80111C5C_vine_with_me[arg1] * 450.0 - 75.0) / 15.0) * 16.0 + D_80111C60_vine_with_me[arg1] + 437.5,
+                        ((-vineWithMe_PlayerX[arg1] - vineWithMe_VinesPassed[arg1] * 450.0 - 75.0) / 15.0) * 16.0 + vineWithMe_PlayerX[arg1] + 437.5,
                         (arg1 != 0 ? -388.3333333333333 : -361.6666666666667) + (arg1 != 0 ? 23.333333333333332 : 0.0) + 1.0,
                         -250.0f);
         Hu3DModelScaleSet(vineWithMe_StageObj->model[arg1 + 2], 1.4375f, 1.4375f, 1.0f);
@@ -1816,32 +1780,32 @@ void vineWithMe_PlayerMain(omObjData *arg0, s8 arg1, s8 arg2) {
         Hu3DModelAttrChange(vineWithMe_StageObj->model[arg1 + 2], 4, 4);
         Hu3DModelAttrChange(vineWithMe_StageObj->model[arg1], 4, 0);
         if (arg1 == 0) {
-            omSetTra(vineWithMe_StageObj, (D_80111C5C_vine_with_me[0] - 8) * -450.0 + 3750.0, 172.0f, 0);
+            omSetTra(vineWithMe_StageObj, (vineWithMe_VinesPassed[0] - 8) * -450.0 + 3750.0, 172.0f, 0);
         } else {
-            Hu3DModelPosSet(vineWithMe_StageObj->model[1], (D_80111C5C_vine_with_me[arg1] - 8) * -450.0 + 3750.0, 172.0f, 0.0f);
+            Hu3DModelPosSet(vineWithMe_StageObj->model[1], (vineWithMe_VinesPassed[arg1] - 8) * -450.0 + 3750.0, 172.0f, 0.0f);
         }
     }
-    CenterM[arg1].x = D_80111C60_vine_with_me[arg1];
-    if (D_80111C38_vine_with_me[arg1] + D_80111C5C_vine_with_me[arg1] != D_80115540_vine_with_me[arg1]) {
-        if (D_80115540_vine_with_me[arg1] <= 15.0f) {
-            D_801155FC_vine_with_me[arg1] = D_80115540_vine_with_me[arg1] * (1.0 - D_80115548_vine_with_me[arg1] / 20.0) + D_801155FC_vine_with_me[arg1] * (D_80115548_vine_with_me[arg1] / 20.0);
-            D_80115540_vine_with_me[arg1] = D_80111C38_vine_with_me[arg1] + D_80111C5C_vine_with_me[arg1];
-            D_80115548_vine_with_me[arg1] = 0x14;
+    CenterM[arg1].x = vineWithMe_PlayerX[arg1];
+    if (vineWithMe_CurVine[arg1] + vineWithMe_VinesPassed[arg1] != vineWithMe_ProgressX[arg1]) {
+        if (vineWithMe_ProgressX[arg1] <= 15.0f) {
+            vineWithMe_ProgressNextX[arg1] = vineWithMe_ProgressX[arg1] * (1.0 - vineWithMe_ProgressBlend[arg1] / 20.0) + vineWithMe_ProgressNextX[arg1] * (vineWithMe_ProgressBlend[arg1] / 20.0);
+            vineWithMe_ProgressX[arg1] = vineWithMe_CurVine[arg1] + vineWithMe_VinesPassed[arg1];
+            vineWithMe_ProgressBlend[arg1] = 0x14;
         }
     }
-    if (D_80111C3C_vine_with_me[arg1] == 2 && vineWithMe_State >= 2U // TODO: why 2U?
-        && D_80115540_vine_with_me[arg1] <= 15.0f) {
-        D_801155FC_vine_with_me[arg1] = D_80115540_vine_with_me[arg1] * (1.0 - D_80115548_vine_with_me[arg1] / 20.0) + D_801155FC_vine_with_me[arg1] * (D_80115548_vine_with_me[arg1] / 20.0);
-        D_80115540_vine_with_me[arg1] = 16.0f;
-        D_80115548_vine_with_me[arg1] = 0x14;
+    if (vineWithMe_SwingPhase[arg1] == 2 && vineWithMe_State >= 2U // TODO: why 2U?
+        && vineWithMe_ProgressX[arg1] <= 15.0f) {
+        vineWithMe_ProgressNextX[arg1] = vineWithMe_ProgressX[arg1] * (1.0 - vineWithMe_ProgressBlend[arg1] / 20.0) + vineWithMe_ProgressNextX[arg1] * (vineWithMe_ProgressBlend[arg1] / 20.0);
+        vineWithMe_ProgressX[arg1] = 16.0f;
+        vineWithMe_ProgressBlend[arg1] = 0x14;
     }
-    if (vineWithMe_Turn == 2 && D_80115540_vine_with_me[arg1] > 15.0f && (vineWithMe_State == VW_STATE_FINISH || vineWithMe_State == VW_STATE_DRAW || vineWithMe_State == VW_STATE_EXIT)) {
-        D_80115540_vine_with_me[arg1] = D_80115540_vine_with_me[arg1] * (1.0 - D_80115548_vine_with_me[arg1] / 20.0) + D_801155FC_vine_with_me[arg1] * (D_80115548_vine_with_me[arg1] / 20.0);
-        D_801155FC_vine_with_me[arg1] = D_80115540_vine_with_me[arg1];
-        D_80115548_vine_with_me[arg1] = 0;
+    if (vineWithMe_Turn == 2 && vineWithMe_ProgressX[arg1] > 15.0f && (vineWithMe_State == VW_STATE_FINISH || vineWithMe_State == VW_STATE_DRAW || vineWithMe_State == VW_STATE_EXIT)) {
+        vineWithMe_ProgressX[arg1] = vineWithMe_ProgressX[arg1] * (1.0 - vineWithMe_ProgressBlend[arg1] / 20.0) + vineWithMe_ProgressNextX[arg1] * (vineWithMe_ProgressBlend[arg1] / 20.0);
+        vineWithMe_ProgressNextX[arg1] = vineWithMe_ProgressX[arg1];
+        vineWithMe_ProgressBlend[arg1] = 0;
     }
-    D_80115548_vine_with_me[2 + arg1] = D_80111C5C_vine_with_me[arg1];
+    vineWithMe_ProgressBlend[2 + arg1] = vineWithMe_VinesPassed[arg1];
     if (arg2 == 1) {
-        D_80111CA4_vine_with_me++;
+        vineWithMe_SwingClock++;
     }
 }

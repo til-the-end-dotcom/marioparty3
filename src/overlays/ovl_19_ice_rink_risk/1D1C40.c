@@ -1,35 +1,25 @@
 #include "common.h"
-
-// Ice Rink Risk: four players on a slippery rink with hazards that slide and bounce around it.
-// iceRinkRisk_Main runs the game; iceRinkRisk_HazardMove and the functions after it move a hazard.
+#include "iceRinkRisk.h"
 
 extern s32 iceRinkRisk_HazardActive[];
 extern s32 iceRinkRisk_HazardCount;
 
 extern s32 D_800A178C_main[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
-extern Vec D_80108550_ice_rink_risk;
+extern Vec iceRinkRisk_Player0Pos;
 
 extern s32 D_800A178C_main[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
-extern Vec D_8010855C_ice_rink_risk;
+extern Vec iceRinkRisk_Player1Pos;
 
 extern s32 D_800A178C_main[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
-extern Vec D_80108568_ice_rink_risk;
+extern Vec iceRinkRisk_Player2Pos;
 
 extern s32 D_800A178C_main[][6];
 void iceRinkRisk_PlayerCreate(omObjData *, s32, s32, s32);
-extern Vec D_80108574_ice_rink_risk;
+extern Vec iceRinkRisk_Player3Pos;
 
-typedef struct IceRinkF24Work {
-    /* 0x00 */ char unk00[0x53];
-    /* 0x53 */ u8 unk53;
-} IceRinkF24Work;
-typedef struct IceRinkF24Player {
-    /* 0x00 */ char unk00[0x14];
-    /* 0x14 */ f32 unk14;
-} IceRinkF24Player;
 extern omObjData *D_800EC1C0_minigame[];
 
 void MgShadowConform(s16, s32);
@@ -37,16 +27,6 @@ void MgShadowConform(s16, s32);
 extern omObjData *D_800EBE70_minigame[];
 extern s32 iceRinkRisk_FinishAnimF;
 
-typedef struct IceRinkBounceWork {
-    /* 0x00 */ char unk00[0x38];
-    /* 0x38 */ f32 speed;
-    /* 0x3C */ f32 angle;
-    /* 0x40 */ f32 bounces;
-    /* 0x44 */ char unk44[4];
-    /* 0x48 */ f32 size;
-    /* 0x4C */ char unk4C[0xA];
-    /* 0x56 */ u16 slot;
-} IceRinkBounceWork;
 extern s16 D_800EB736_minigame;
 extern Vec D_800EC298_minigame[];
 f32 HuVecDot3F(Vec *, Vec *);
@@ -77,8 +57,8 @@ extern u16 D_800EC1B8_minigame;
 extern u16 D_800EC280_minigame;
 extern omObjData *D_800EC598_minigame[];
 extern u8 iceRinkRisk_FlowData[];
-extern Vec D_801086D0_ice_rink_risk;
-extern Vec D_801086DC_ice_rink_risk;
+extern Vec iceRinkRisk_CameraCenter;
+extern Vec iceRinkRisk_CameraRot;
 
 extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
@@ -127,17 +107,17 @@ void iceRinkRisk_Init(void) {
     D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
     D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
     D_800EBE70_minigame[D_800EC1B8_minigame++] = omAddObj(2, 4, 0, -1, iceRinkRisk_HazardCreate);
-    D_801086DC_ice_rink_risk.x = 0.0f;
-    D_801086DC_ice_rink_risk.y = 18.995f;
-    D_801086DC_ice_rink_risk.z = -31.245f;
-    D_801086D0_ice_rink_risk.x = 0.0f;
-    D_801086D0_ice_rink_risk.y = 1100.0f;
-    D_801086D0_ice_rink_risk.z = 710.785f;
+    iceRinkRisk_CameraRot.x = 0.0f;
+    iceRinkRisk_CameraRot.y = 18.995f;
+    iceRinkRisk_CameraRot.z = -31.245f;
+    iceRinkRisk_CameraCenter.x = 0.0f;
+    iceRinkRisk_CameraCenter.y = 1100.0f;
+    iceRinkRisk_CameraCenter.z = 710.785f;
     slot = InitEspriteSlot(espFileLoad(0x3A0003), 0, 1);
     espDispOn(slot);
     espPosSet(slot, 160, 120);
     espAttrSet(slot, 0x4000);
-    HuScrollBgCreate(100, slot, NULL, 41.539f, &D_801086D0_ice_rink_risk, &D_801086DC_ice_rink_risk);
+    HuScrollBgCreate(100, slot, NULL, 41.539f, &iceRinkRisk_CameraCenter, &iceRinkRisk_CameraRot);
     CZoom *= 1.25f;
     WipeCreateIn(0xFF, 16);
     MgFlowInit(iceRinkRisk_FlowData);
@@ -182,7 +162,7 @@ typedef struct IceRinkHitPos {
     /* 0x04 */ s32 timer;
     /* 0x08 */ Vec pos;
 } IceRinkHitPos; // sizeof 0x14
-extern IceRinkHitPos D_801085B0_ice_rink_risk[];
+extern IceRinkHitPos iceRinkRisk_HitPos[];
 
 // Show the hit effects, one for each pair that collided.
 void iceRinkRisk_HitEffectUpdate(omObjData *obj) {
@@ -191,13 +171,13 @@ void iceRinkRisk_HitEffectUpdate(omObjData *obj) {
     s32 busy;
 
     for (i = 0; i < 3; i++) {
-        if (D_801085B0_ice_rink_risk[i].timer == 0) {
+        if (iceRinkRisk_HitPos[i].timer == 0) {
             busy = 0;
             for (j = 0; j < 3; j++) {
-                if (j != i && D_801085B0_ice_rink_risk[j].hitBy == i) {
-                    if (D_801085B0_ice_rink_risk[i].timer == D_801085B0_ice_rink_risk[j].timer) {
-                        D_801085B0_ice_rink_risk[j].timer = 5;
-                        D_801085B0_ice_rink_risk[j].hitBy = -1;
+                if (j != i && iceRinkRisk_HitPos[j].hitBy == i) {
+                    if (iceRinkRisk_HitPos[i].timer == iceRinkRisk_HitPos[j].timer) {
+                        iceRinkRisk_HitPos[j].timer = 5;
+                        iceRinkRisk_HitPos[j].hitBy = -1;
                     } else {
                         busy = 1;
                     }
@@ -205,14 +185,14 @@ void iceRinkRisk_HitEffectUpdate(omObjData *obj) {
             }
             if (busy == 0) {
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-                Hu3DModelPosSet(obj->model[i + 1], D_801085B0_ice_rink_risk[i].pos.x, D_801085B0_ice_rink_risk[i].pos.y, D_801085B0_ice_rink_risk[i].pos.z);
+                Hu3DModelPosSet(obj->model[i + 1], iceRinkRisk_HitPos[i].pos.x, iceRinkRisk_HitPos[i].pos.y, iceRinkRisk_HitPos[i].pos.z);
                 Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
             }
-            D_801085B0_ice_rink_risk[i].timer++;
+            iceRinkRisk_HitPos[i].timer++;
         } else {
-            D_801085B0_ice_rink_risk[i].timer++;
-            if (D_801085B0_ice_rink_risk[i].timer >= 16) {
-                D_801085B0_ice_rink_risk[i].hitBy = -1;
+            iceRinkRisk_HitPos[i].timer++;
+            if (iceRinkRisk_HitPos[i].timer >= 16) {
+                iceRinkRisk_HitPos[i].hitBy = -1;
             }
         }
     }
@@ -440,7 +420,7 @@ typedef struct IceRinkSkaterWork {
 } IceRinkSkaterWork;
 
 extern s32 iceRinkRisk_PlayerAlive[];
-extern s32 D_8010864C_ice_rink_risk[];
+extern s32 iceRinkRisk_HitF[];
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB760_minigame;
 u8 MgFlowStateGet(void);
@@ -481,13 +461,13 @@ s32 iceRinkRisk_PlayerHitCheck(omObjData *obj, omObjData *other) {
         iceRinkRisk_PlayerAlive[work->player] = 0;
         obj->func = iceRinkRisk_PlayerKnockOutMain;
         work->flags |= 0x400;
-        D_8010864C_ice_rink_risk[work->player] = 1;
+        iceRinkRisk_HitF[work->player] = 1;
         omVibrate(work->player, 2, 2, 20);
     }
     return 1;
 }
 
-extern s32 D_8010863C_ice_rink_risk[];
+extern s32 iceRinkRisk_KnockedOutF[];
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB748_minigame;
 extern f32 D_800EB774_minigame;
@@ -500,7 +480,7 @@ void iceRinkRisk_PlayerKnockOutMain(omObjData *obj) {
     f32 z = obj->trans.z;
     f32 speed;
 
-    if (D_8010863C_ice_rink_risk[work->player] == 0) {
+    if (iceRinkRisk_KnockedOutF[work->player] == 0) {
         if (work->speed != -D_800EB744_minigame) {
             work->speed = -D_800EB744_minigame;
         }
@@ -518,18 +498,18 @@ void iceRinkRisk_PlayerKnockOutMain(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[0], 4, 4);
     }
     Hu3DModelAttrChange(obj->model[1], 4, 4);
-    D_8010863C_ice_rink_risk[work->player]++;
+    iceRinkRisk_KnockedOutF[work->player]++;
     obj->trans.x = x;
     obj->trans.y = y;
     obj->trans.z = z;
 }
 
-extern u16 D_801086EA_ice_rink_risk;
-extern u16 D_801086EE_ice_rink_risk;
-extern u8 D_801086F3_ice_rink_risk;
-extern u8 D_801086F7_ice_rink_risk;
+extern u16 iceRinkRisk_ButtonHeldSaved;
+extern u16 iceRinkRisk_ButtonDownSaved;
+extern u8 iceRinkRisk_StickXSaved;
+extern u8 iceRinkRisk_StickYSaved;
 extern s32 iceRinkRisk_PlayerAlive[];
-extern s32 D_8010864C_ice_rink_risk[];
+extern s32 iceRinkRisk_HitF[];
 extern f32 D_800EB744_minigame;
 extern f32 D_800EB760_minigame;
 s32 MgPlayerMotionForce(omObjData *, u16);
@@ -540,16 +520,16 @@ s32 iceRinkRisk_PlayerMotionUpdate(omObjData *obj) {
     IceRinkSkaterWork *work = obj->data;
 
     if (GwPlayer[work->player].stat & 1) {
-        D_800D5558_main[work->pad] = D_801086EE_ice_rink_risk;
-        D_800CDA7C_main[work->pad] = D_801086EA_ice_rink_risk;
-        D_800CBB6E_main[work->pad] = D_801086F3_ice_rink_risk;
-        D_800D20A1_main[work->pad] = D_801086F7_ice_rink_risk;
+        D_800D5558_main[work->pad] = iceRinkRisk_ButtonDownSaved;
+        D_800CDA7C_main[work->pad] = iceRinkRisk_ButtonHeldSaved;
+        D_800CBB6E_main[work->pad] = iceRinkRisk_StickXSaved;
+        D_800D20A1_main[work->pad] = iceRinkRisk_StickYSaved;
     }
     if (obj->trans.y < -2000.0f) {
         obj->func = NULL;
         Hu3DModelAttrChange(obj->model[0], 4, 4);
     }
-    if (D_8010864C_ice_rink_risk[work->player] == 1) {
+    if (iceRinkRisk_HitF[work->player] == 1) {
         MgPlayerMotionForce(obj, 0x26);
         work->speed = -D_800EB744_minigame;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
@@ -570,13 +550,13 @@ typedef struct IceCpuWork {
     /* 0x58 */ char unk58[1];
     /* 0x59 */ s8 player;
 } IceCpuWork;
-extern s8 D_8010865C_ice_rink_risk[][2];
-extern f32 D_80108664_ice_rink_risk[];
-extern f32 D_80108674_ice_rink_risk[];
-extern s32 D_801086E8_ice_rink_risk;
-extern s32 D_801086EC_ice_rink_risk;
-extern s32 D_801086F0_ice_rink_risk;
-extern s32 D_801086F4_ice_rink_risk;
+extern s8 iceRinkRisk_ComStick[][2];
+extern f32 iceRinkRisk_ComSpeed[];
+extern f32 iceRinkRisk_ComDodgeDist[];
+extern s32 iceRinkRisk_ButtonHeld;
+extern s32 iceRinkRisk_ButtonDown;
+extern s32 iceRinkRisk_StickX;
+extern s32 iceRinkRisk_StickY;
 
 // Skate with momentum on the ice.
 s32 iceRinkRisk_PlayerMove(omObjData *obj) {
@@ -600,18 +580,18 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
     player = work->player;
     pad = work->pad;
     if ((u8)MgFlowStateGet() != 2 || (GwPlayer[player].stat & 1)) {
-        D_801086EC_ice_rink_risk = D_800D5558_main[pad];
-        D_801086E8_ice_rink_risk = (u16)D_800CDA7C_main[pad];
-        D_801086F0_ice_rink_risk = D_800CBB6E_main[pad];
-        D_801086F4_ice_rink_risk = D_800D20A1_main[pad];
+        iceRinkRisk_ButtonDown = D_800D5558_main[pad];
+        iceRinkRisk_ButtonHeld = (u16)D_800CDA7C_main[pad];
+        iceRinkRisk_StickX = D_800CBB6E_main[pad];
+        iceRinkRisk_StickY = D_800D20A1_main[pad];
         D_800D20A1_main[pad] = 0;
         D_800CBB6E_main[pad] = 0;
         D_800D5558_main[pad] = 0;
         D_800CDA7C_main[pad] = 0;
         level = GwPlayer[work->player].cpu_difficulty;
         if (work->unk38 != 1000.0f) {
-            D_800CBB6E_main[pad] = D_8010865C_ice_rink_risk[player][0];
-            D_800D20A1_main[pad] = D_8010865C_ice_rink_risk[player][1];
+            D_800CBB6E_main[pad] = iceRinkRisk_ComStick[player][0];
+            D_800D20A1_main[pad] = iceRinkRisk_ComStick[player][1];
             D_800CDA7C_main[pad] |= 0x8000;
         } else {
             best = 20000.0f;
@@ -627,14 +607,14 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
                     near = i;
                 }
             }
-            if (best < D_80108674_ice_rink_risk[level] + 150.0f) {
+            if (best < iceRinkRisk_ComDodgeDist[level] + 150.0f) {
                 other = D_800EBE70_minigame[near];
                 dir.x = obj->trans.x - other->trans.x;
                 dir.y = 0.0f;
                 dir.z = obj->trans.z - other->trans.z;
                 HuVecNormalizeCheck(&dir);
-                D_800CBB6E_main[pad] = dir.x * 60.0f * D_80108664_ice_rink_risk[level];
-                D_800D20A1_main[pad] = dir.z * -60.0f * D_80108664_ice_rink_risk[level];
+                D_800CBB6E_main[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
+                D_800D20A1_main[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
                 D_800D5558_main[pad] |= 0x8000;
             } else if (best < 400.0f) {
                 other = D_800EBE70_minigame[near];
@@ -658,8 +638,8 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
                 dir.y = 0.0f;
                 dir.z = dz - obj->trans.z;
                 HuVecNormalizeCheck(&dir);
-                D_800CBB6E_main[pad] = dir.x * 60.0f * D_80108664_ice_rink_risk[level];
-                D_800D20A1_main[pad] = dir.z * -60.0f * D_80108664_ice_rink_risk[level];
+                D_800CBB6E_main[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
+                D_800D20A1_main[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
             } else {
                 dx = obj->trans.x;
                 dz = obj->trans.z;
@@ -668,13 +648,13 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
                     dir.y = 0.0f;
                     dir.z = -obj->trans.z;
                     HuVecNormalizeCheck(&dir);
-                    D_800CBB6E_main[pad] = dir.x * 60.0f * D_80108664_ice_rink_risk[level];
-                    D_800D20A1_main[pad] = dir.z * -60.0f * D_80108664_ice_rink_risk[level];
+                    D_800CBB6E_main[pad] = dir.x * 60.0f * iceRinkRisk_ComSpeed[level];
+                    D_800D20A1_main[pad] = dir.z * -60.0f * iceRinkRisk_ComSpeed[level];
                 }
             }
         }
-        D_8010865C_ice_rink_risk[player][0] = D_800CBB6E_main[pad];
-        D_8010865C_ice_rink_risk[player][1] = D_800D20A1_main[pad];
+        iceRinkRisk_ComStick[player][0] = D_800CBB6E_main[pad];
+        iceRinkRisk_ComStick[player][1] = D_800D20A1_main[pad];
     }
     return 1;
 }
@@ -682,33 +662,33 @@ s32 iceRinkRisk_PlayerMove(omObjData *obj) {
 // Create player 0.
 void iceRinkRisk_Player0Init(omObjData *obj) {
     iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[0].chr][0], D_800A178C_main[GwPlayer[0].chr][2], 0);
-    obj->trans.x = D_80108550_ice_rink_risk.x;
-    obj->trans.y = D_80108550_ice_rink_risk.y;
-    obj->trans.z = D_80108550_ice_rink_risk.z;
+    obj->trans.x = iceRinkRisk_Player0Pos.x;
+    obj->trans.y = iceRinkRisk_Player0Pos.y;
+    obj->trans.z = iceRinkRisk_Player0Pos.z;
 }
 
 // Create player 1.
 void iceRinkRisk_Player1Init(omObjData *obj) {
     iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[1].chr][0], D_800A178C_main[GwPlayer[1].chr][2], 1);
-    obj->trans.x = D_8010855C_ice_rink_risk.x;
-    obj->trans.y = D_8010855C_ice_rink_risk.y;
-    obj->trans.z = D_8010855C_ice_rink_risk.z;
+    obj->trans.x = iceRinkRisk_Player1Pos.x;
+    obj->trans.y = iceRinkRisk_Player1Pos.y;
+    obj->trans.z = iceRinkRisk_Player1Pos.z;
 }
 
 // Create player 2.
 void iceRinkRisk_Player2Init(omObjData *obj) {
     iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[2].chr][0], D_800A178C_main[GwPlayer[2].chr][2], 2);
-    obj->trans.x = D_80108568_ice_rink_risk.x;
-    obj->trans.y = D_80108568_ice_rink_risk.y;
-    obj->trans.z = D_80108568_ice_rink_risk.z;
+    obj->trans.x = iceRinkRisk_Player2Pos.x;
+    obj->trans.y = iceRinkRisk_Player2Pos.y;
+    obj->trans.z = iceRinkRisk_Player2Pos.z;
 }
 
 // Create player 3.
 void iceRinkRisk_Player3Init(omObjData *obj) {
     iceRinkRisk_PlayerCreate(obj, D_800A178C_main[GwPlayer[3].chr][0], D_800A178C_main[GwPlayer[3].chr][2], 3);
-    obj->trans.x = D_80108574_ice_rink_risk.x;
-    obj->trans.y = D_80108574_ice_rink_risk.y;
-    obj->trans.z = D_80108574_ice_rink_risk.z;
+    obj->trans.x = iceRinkRisk_Player3Pos.x;
+    obj->trans.y = iceRinkRisk_Player3Pos.y;
+    obj->trans.z = iceRinkRisk_Player3Pos.z;
 }
 
 typedef struct IceRinkCoinWork {
@@ -948,9 +928,9 @@ void iceRinkRisk_HazardEdgeCheck(omObjData *obj, f32 x, f32 y, f32 z) {
                     MgPlayerPushAdd(dx, dz, dist);
                 }
                 iceRinkRisk_HazardBounce(obj, dx, dz);
-                if (D_801085B0_ice_rink_risk[work->slot].timer >= 16) {
-                    D_801085B0_ice_rink_risk[work->slot].hitBy = other->slot;
-                    D_801085B0_ice_rink_risk[work->slot].timer = 0;
+                if (iceRinkRisk_HitPos[work->slot].timer >= 16) {
+                    iceRinkRisk_HitPos[work->slot].hitBy = other->slot;
+                    iceRinkRisk_HitPos[work->slot].timer = 0;
                 }
             }
         }
@@ -1046,7 +1026,7 @@ void iceRinkRisk_HazardBounce(omObjData *obj, f32 x, f32 z) {
     angle = atan2df(out.x, out.z);
     work->angle = angle + ((rand8() & 0xFF) - 128.0f) / 64.0f;
     work->bounces += 1.0f;
-    D_801085B0_ice_rink_risk[work->slot].pos.x = x + obj->trans.x;
-    D_801085B0_ice_rink_risk[work->slot].pos.y = obj->trans.y;
-    D_801085B0_ice_rink_risk[work->slot].pos.z = z + obj->trans.z;
+    iceRinkRisk_HitPos[work->slot].pos.x = x + obj->trans.x;
+    iceRinkRisk_HitPos[work->slot].pos.y = obj->trans.y;
+    iceRinkRisk_HitPos[work->slot].pos.z = z + obj->trans.z;
 }

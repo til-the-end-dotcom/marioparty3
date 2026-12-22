@@ -1,88 +1,39 @@
 #include "common.h"
+#include "dizzyDinghies.h"
 
-// Dizzy Dinghies: a boat minigame on water with a moving wave surface.
-// dizzyDinghies_Main runs the game; dizzyDinghies_BoatMain drives the boats.
-
-extern f32 D_801097B4_dizzy_dinghies;
-extern f32 D_801097B8_dizzy_dinghies;
-extern f32 D_801097BC_dizzy_dinghies;
-extern f32 D_801097C0_dizzy_dinghies;
-extern f32 D_801097C4_dizzy_dinghies;
-extern f32 D_801097C8_dizzy_dinghies;
-extern f32 D_801097CC_dizzy_dinghies;
-extern f32 D_801097D0_dizzy_dinghies;
+extern f32 dizzyDinghies_Wave1Time;
+extern f32 dizzyDinghies_Wave1Period;
+extern f32 dizzyDinghies_Wave1Length;
+extern f32 dizzyDinghies_Wave1Height;
+extern f32 dizzyDinghies_Wave2Time;
+extern f32 dizzyDinghies_Wave2Period;
+extern f32 dizzyDinghies_Wave2Length;
+extern f32 dizzyDinghies_Wave2Height;
 
 void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo);
 
-typedef struct BoatMoveWork {
-    /* 0x000 */ char unk00[0x3C];
-    /* 0x03C */ f32 rot;
-    /* 0x040 */ f32 speed;
-    /* 0x044 */ char unk44[8];
-    /* 0x04C */ f32 unk4C;
-    /* 0x050 */ char unk50[2];
-    /* 0x052 */ s8 unk52;
-    /* 0x053 */ char unk53[4];
-    /* 0x057 */ s8 pad;
-    /* 0x058 */ char unk58[1];
-    /* 0x059 */ s8 player;
-    /* 0x05A */ char unk5A[6];
-    /* 0x060 */ s32 unk60;
-    /* 0x064 */ char unk64[0x28];
-    /* 0x08C */ f32 unk8C;
-    /* 0x090 */ char unk90[0xC];
-    /* 0x09C */ f32 unk9C;
-    /* 0x0A0 */ f32 unkA0;
-    /* 0x0A4 */ f32 unkA4;
-    /* 0x0A8 */ char unkA8[4];
-    /* 0x0AC */ f32 unkAC;
-    /* 0x0B0 */ f32 unkB0;
-    /* 0x0B4 */ f32 unkB4;
-    /* 0x0B8 */ char unkB8[0xB];
-    /* 0x0C3 */ s8 unkC3;
-    /* 0x0C4 */ s8 unkC4;
-    /* 0x0C5 */ char unkC5[7];
-    /* 0x0CC */ f32 unkCC;
-    /* 0x0D0 */ u16 unkD0;
-    /* 0x0D2 */ char unkD2[0x8A];
-} BoatMoveWork; // sizeof 0x15C
-
-typedef struct BoatTiltData {
-    /* 0x00 */ char unk00[0x90];
-    /* 0x90 */ Vec tilt;
-} BoatTiltData;
 void dizzyDinghies_TriNormalGet(Vec *a, Vec *b, Vec *c, Vec *out);
 void HuVecNormalizeCheck(Vec *);
 
-extern s32 D_80109E34_dizzy_dinghies;
-extern s16 D_80109E08_dizzy_dinghies[];
+extern s32 dizzyDinghies_SpeedHistoryNo;
+extern s16 dizzyDinghies_SpeedHistory[];
 
 extern omObjData *D_800EC598_minigame[];
-extern f32 D_801097B0_dizzy_dinghies;
+extern f32 dizzyDinghies_RowPower;
 extern f32 dizzyDinghies_CamDistBase;
 
 extern s32 dizzyDinghies_FinishCount;
 
-typedef struct DinghyHist {
-    f32 x;
-    f32 y;
-    f32 z;
-} DinghyHist;
-extern Vec D_80109788_dizzy_dinghies;
-extern s32 D_80109E30_dizzy_dinghies;
-extern DinghyHist D_8010A028_dizzy_dinghies[20];
+extern Vec dizzyDinghies_AvgInput;
+extern s32 dizzyDinghies_VelHistoryNo;
+extern DinghyHist dizzyDinghies_VelHistory[20];
 
-extern Vec D_80109740_dizzy_dinghies[];
-extern s32 D_801097EC_dizzy_dinghies;
-extern f32 D_80109D80_dizzy_dinghies;
+extern Vec dizzyDinghies_StartPos[];
+extern s32 dizzyDinghies_Course;
+extern f32 dizzyDinghies_SignRaiseY;
 
-typedef struct DinghyGate {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec front;
-    /* 0x18 */ Vec side;
-} DinghyGate; // sizeof 0x24
-extern DinghyGate D_80109E44_dizzy_dinghies[];
-extern s32 D_80109E40_dizzy_dinghies;
+extern DinghyGate dizzyDinghies_FinishLine[];
+extern s32 dizzyDinghies_FinishSeId;
 void MgFlowStateSet(s32);
 
 void dizzyDinghies_Player0Init(omObjData *obj);
@@ -110,20 +61,20 @@ extern u16 D_800EC280_minigame;
 extern u8 dizzyDinghies_FlowData[];
 
 extern s16 D_800CB894_main;
-extern s32 D_8010A020_dizzy_dinghies;
-extern f32 D_80109770_dizzy_dinghies;
-extern f32 D_80109774_dizzy_dinghies;
+extern s32 dizzyDinghies_Level;
+extern f32 dizzyDinghies_MaxSpeed;
+extern f32 dizzyDinghies_SpeedDecay;
 extern f32 dizzyDinghies_WaveHeight;
-extern f32 D_80109780_dizzy_dinghies;
-extern f32 D_80109784_dizzy_dinghies;
-extern f32 D_801097E4_dizzy_dinghies;
-extern f32 D_80109768_dizzy_dinghies;
-extern s8 D_80109DF8_dizzy_dinghies[];
-extern s16 D_80109DFC_dizzy_dinghies;
-extern s16 D_80109DFE_dizzy_dinghies;
-extern s16 D_80109E00_dizzy_dinghies;
-extern char *D_80109DCC_dizzy_dinghies[];
-extern const u8 D_80109F50_dizzy_dinghies[];
+extern f32 dizzyDinghies_WallBounceFast;
+extern f32 dizzyDinghies_WallBounceSlow;
+extern f32 dizzyDinghies_OarAnimSpeed;
+extern f32 dizzyDinghies_StartRot;
+extern s8 dizzyDinghies_CharModelTbl[];
+extern s16 dizzyDinghies_SceneryModelA;
+extern s16 dizzyDinghies_SceneryModelB;
+extern s16 dizzyDinghies_SceneryModelC;
+extern char *dizzyDinghies_OarBoneNames[];
+extern const u8 dizzyDinghies_HeadBoneName[];
 extern s32 D_800A178C_main[][6];
 void Hu3DModelObjReplace(s16, char *, s16, char *);
 void MgPlayerFallSpeedSet(omObjData *, f32);
@@ -173,14 +124,14 @@ void dizzyDinghies_Init(void) {
     MgFlowInit(dizzyDinghies_FlowData);
     D_800EB930_minigame = 50;
     D_800EB932_minigame = 72;
-    D_801097EC_dizzy_dinghies = D_800CE20A_main;
+    dizzyDinghies_Course = D_800CE20A_main;
 }
 
 // Point the camera ahead of the boat.
 void dizzyDinghies_CameraTargetSet(void) {
     f32 *work = D_800EC598_minigame[0]->data;
     f32 angle = work[15];
-    f32 dist = D_801097B0_dizzy_dinghies * 100.0f + dizzyDinghies_CamDistBase + 2.0f * work[16];
+    f32 dist = dizzyDinghies_RowPower * 100.0f + dizzyDinghies_CamDistBase + 2.0f * work[16];
 
     Center.x = D_800EC598_minigame[0]->trans.x + sindf(angle) * dist;
     Center.y = 0.0f;
@@ -200,16 +151,16 @@ f32 dizzyDinghies_WaveHeightGet(f32 arg0, f32 arg1) {
     f32 temp_f22;
     f32 temp_f24;
 
-    temp_f24 = sindf((f32)((f64)((D_801097B4_dizzy_dinghies / D_801097B8_dizzy_dinghies) - (HuSqrtf((arg0 * arg0) + (arg1 * arg1)) / D_801097BC_dizzy_dinghies)) * 6.283185307179586)) * D_801097C0_dizzy_dinghies;
+    temp_f24 = sindf((f32)((f64)((dizzyDinghies_Wave1Time / dizzyDinghies_Wave1Period) - (HuSqrtf((arg0 * arg0) + (arg1 * arg1)) / dizzyDinghies_Wave1Length)) * 6.283185307179586)) * dizzyDinghies_Wave1Height;
     temp_f22 = arg0 + 8000.0f;
     temp_f20 = arg1 + 5000.0f;
-    return (temp_f24 + (sindf((f32)((f64)((D_801097C4_dizzy_dinghies / D_801097C8_dizzy_dinghies) - (HuSqrtf((temp_f22 * temp_f22) + (temp_f20 * temp_f20)) / D_801097CC_dizzy_dinghies)) * 6.283185307179586)) * D_801097D0_dizzy_dinghies)) / 2.0f;
+    return (temp_f24 + (sindf((f32)((f64)((dizzyDinghies_Wave2Time / dizzyDinghies_Wave2Period) - (HuSqrtf((temp_f22 * temp_f22) + (temp_f20 * temp_f20)) / dizzyDinghies_Wave2Length)) * 6.283185307179586)) * dizzyDinghies_Wave2Height)) / 2.0f;
 }
 
 extern u8 D_800D6A90_main;
 extern u8 D_800D2008_main;
-extern f32 D_801097D8_dizzy_dinghies;
-extern f32 D_801097DC_dizzy_dinghies;
+extern f32 dizzyDinghies_WaterScrollU;
+extern f32 dizzyDinghies_WaterScrollV;
 void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
 
 // Move the water surface.
@@ -232,10 +183,10 @@ void dizzyDinghies_WaveUpdate(omObjData *obj) {
     for (i = 0; i < hmf->unk18; i++, dst++, src++) {
         x = src->v.ob[0] + baseX;
         z = src->v.ob[2] + baseZ;
-        h = sindf((D_801097B4_dizzy_dinghies / D_801097B8_dizzy_dinghies - HuSqrtf(x * x + z * z) / D_801097BC_dizzy_dinghies) * 6.283185307179586) * D_801097C0_dizzy_dinghies;
+        h = sindf((dizzyDinghies_Wave1Time / dizzyDinghies_Wave1Period - HuSqrtf(x * x + z * z) / dizzyDinghies_Wave1Length) * 6.283185307179586) * dizzyDinghies_Wave1Height;
         x += 8000.0f;
         z += 5000.0f;
-        h = (h + sindf((D_801097C4_dizzy_dinghies / D_801097C8_dizzy_dinghies - HuSqrtf(x * x + z * z) / D_801097CC_dizzy_dinghies) * 6.283185307179586) * D_801097D0_dizzy_dinghies) / 2.0f;
+        h = (h + sindf((dizzyDinghies_Wave2Time / dizzyDinghies_Wave2Period - HuSqrtf(x * x + z * z) / dizzyDinghies_Wave2Length) * 6.283185307179586) * dizzyDinghies_Wave2Height) / 2.0f;
         dst->v.ob[1] = h;
         if (h > 0.0) {
             h = 256.0f - h;
@@ -253,35 +204,35 @@ void dizzyDinghies_WaveUpdate(omObjData *obj) {
         }
     }
     if (omPauseChk() + D_800D6A90_main == 0) {
-        D_801097B4_dizzy_dinghies += 0.11f;
-        D_801097C4_dizzy_dinghies += 0.09f;
+        dizzyDinghies_Wave1Time += 0.11f;
+        dizzyDinghies_Wave2Time += 0.09f;
         Hu3DModelPosSet(obj->model[1], baseX, 0.0f, baseZ);
     }
-    Hu3DModelTexScrollSet(obj->model[1], D_801097D8_dizzy_dinghies, D_801097DC_dizzy_dinghies, 32, 32);
+    Hu3DModelTexScrollSet(obj->model[1], dizzyDinghies_WaterScrollU, dizzyDinghies_WaterScrollV, 32, 32);
     if (D_800CDA7C_main[1] & 8) {
-        D_801097B8_dizzy_dinghies += 0.001f;
+        dizzyDinghies_Wave1Period += 0.001f;
     }
     if (D_800CDA7C_main[1] & 4) {
-        D_801097B8_dizzy_dinghies -= 0.001f;
+        dizzyDinghies_Wave1Period -= 0.001f;
     }
-    if (D_801097B8_dizzy_dinghies < 0.01f) {
-        D_801097B8_dizzy_dinghies = 0.01f;
+    if (dizzyDinghies_Wave1Period < 0.01f) {
+        dizzyDinghies_Wave1Period = 0.01f;
     }
     if (D_800CDA7C_main[1] & 1) {
-        D_801097BC_dizzy_dinghies += 0.1f;
+        dizzyDinghies_Wave1Length += 0.1f;
     }
     if (D_800CDA7C_main[1] & 2) {
-        D_801097BC_dizzy_dinghies -= 0.1f;
+        dizzyDinghies_Wave1Length -= 0.1f;
     }
     if (D_800CDA7C_main[1] & 0x10) {
-        D_801097C0_dizzy_dinghies -= 0.1f;
+        dizzyDinghies_Wave1Height -= 0.1f;
     }
     if (D_800CDA7C_main[1] & 0x20) {
-        D_801097C0_dizzy_dinghies += 0.1f;
+        dizzyDinghies_Wave1Height += 0.1f;
     }
-    D_801097C8_dizzy_dinghies = D_801097B8_dizzy_dinghies - 0.3f;
-    D_801097CC_dizzy_dinghies = D_801097BC_dizzy_dinghies - 5.0f;
-    D_801097D0_dizzy_dinghies = D_801097C0_dizzy_dinghies - 20.0f;
+    dizzyDinghies_Wave2Period = dizzyDinghies_Wave1Period - 0.3f;
+    dizzyDinghies_Wave2Length = dizzyDinghies_Wave1Length - 5.0f;
+    dizzyDinghies_Wave2Height = dizzyDinghies_Wave1Height - 20.0f;
 }
 
 // After the finish, move the camera in on the boat.
@@ -300,10 +251,10 @@ void dizzyDinghies_FinishCameraMain(void) {
     }
 }
 
-extern f32 D_80109D70_dizzy_dinghies;
-extern f32 D_80109D74_dizzy_dinghies;
-extern f32 D_80109D78_dizzy_dinghies;
-extern f32 D_80109D7C_dizzy_dinghies;
+extern f32 dizzyDinghies_SignSwingX;
+extern f32 dizzyDinghies_SignAngle;
+extern f32 dizzyDinghies_SignSwingPhase;
+extern f32 dizzyDinghies_SignSwingSize;
 u16 MgFlowTimeGet(void);
 u8 MgFlowStateGet(void);
 
@@ -314,18 +265,18 @@ void dizzyDinghies_StartSignMain(omObjData *obj) {
     f32 z;
     s32 time;
 
-    x = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x + 400.0f + D_80109D70_dizzy_dinghies;
-    y = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y + 500.0f;
-    z = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z;
+    x = dizzyDinghies_StartPos[dizzyDinghies_Course].x + 400.0f + dizzyDinghies_SignSwingX;
+    y = dizzyDinghies_StartPos[dizzyDinghies_Course].y + 500.0f;
+    z = dizzyDinghies_StartPos[dizzyDinghies_Course].z;
     Hu3DModelPosSet(obj->model[3], x, y, z);
-    Hu3DModelPosSet(obj->model[2], x + cosdf(D_80109D74_dizzy_dinghies + 90.0f) * 77.65f, y + sindf(D_80109D74_dizzy_dinghies + 90.0f) * 77.65f, z + 140.0f);
-    Hu3DModelRotSet(obj->model[3], 0.0f, 0.0f, D_80109D74_dizzy_dinghies);
-    Hu3DModelRotSet(obj->model[2], 0.0f, 0.0f, sindf(D_80109D78_dizzy_dinghies) * D_80109D7C_dizzy_dinghies);
-    D_80109D70_dizzy_dinghies *= 0.9f;
-    if (D_80109D70_dizzy_dinghies > -300.0f) {
-        D_80109D78_dizzy_dinghies += 10.0f;
-        D_80109D7C_dizzy_dinghies *= 0.98f;
-        D_80109D74_dizzy_dinghies *= 0.8f;
+    Hu3DModelPosSet(obj->model[2], x + cosdf(dizzyDinghies_SignAngle + 90.0f) * 77.65f, y + sindf(dizzyDinghies_SignAngle + 90.0f) * 77.65f, z + 140.0f);
+    Hu3DModelRotSet(obj->model[3], 0.0f, 0.0f, dizzyDinghies_SignAngle);
+    Hu3DModelRotSet(obj->model[2], 0.0f, 0.0f, sindf(dizzyDinghies_SignSwingPhase) * dizzyDinghies_SignSwingSize);
+    dizzyDinghies_SignSwingX *= 0.9f;
+    if (dizzyDinghies_SignSwingX > -300.0f) {
+        dizzyDinghies_SignSwingPhase += 10.0f;
+        dizzyDinghies_SignSwingSize *= 0.98f;
+        dizzyDinghies_SignAngle *= 0.8f;
     }
     time = MgFlowTimeGet();
     if (MgFlowStateGet() == 0) {
@@ -343,11 +294,11 @@ void dizzyDinghies_StartSignRaise(omObjData *obj) {
     f32 y;
     f32 z;
 
-    if (D_80109D80_dizzy_dinghies < 2000.0f) {
-        x = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x + 400.0f;
-        y = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y + 500.0f + D_80109D80_dizzy_dinghies;
-        z = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z;
-        D_80109D80_dizzy_dinghies *= 1.15f;
+    if (dizzyDinghies_SignRaiseY < 2000.0f) {
+        x = dizzyDinghies_StartPos[dizzyDinghies_Course].x + 400.0f;
+        y = dizzyDinghies_StartPos[dizzyDinghies_Course].y + 500.0f + dizzyDinghies_SignRaiseY;
+        z = dizzyDinghies_StartPos[dizzyDinghies_Course].z;
+        dizzyDinghies_SignRaiseY *= 1.15f;
         Hu3DModelPosSet(obj->model[3], x, y, z);
         Hu3DModelPosSet(obj->model[2], x, y + 77.65f, z + 140.0f);
     } else {
@@ -356,15 +307,15 @@ void dizzyDinghies_StartSignRaise(omObjData *obj) {
     }
 }
 
-extern Vec D_801097F0_dizzy_dinghies[];
-extern Vec D_801098BC_dizzy_dinghies[];
-extern s8 D_80109988_dizzy_dinghies[];
-extern Vec D_8010999C_dizzy_dinghies[];
-extern Vec D_80109A80_dizzy_dinghies[];
-extern s8 D_80109B64_dizzy_dinghies[];
-extern Vec D_80109B78_dizzy_dinghies[];
-extern Vec D_80109C50_dizzy_dinghies[];
-extern s8 D_80109D28_dizzy_dinghies[];
+extern Vec dizzyDinghies_SceneryPosA[];
+extern Vec dizzyDinghies_SceneryRotA[];
+extern s8 dizzyDinghies_SceneryKindA[];
+extern Vec dizzyDinghies_SceneryPosB[];
+extern Vec dizzyDinghies_SceneryRotB[];
+extern s8 dizzyDinghies_SceneryKindB[];
+extern Vec dizzyDinghies_SceneryPosC[];
+extern Vec dizzyDinghies_SceneryRotC[];
+extern s8 dizzyDinghies_SceneryKindC[];
 
 // Show the course objects near the camera.
 void dizzyDinghies_ScenerySet(omObjData *obj) {
@@ -387,33 +338,33 @@ void dizzyDinghies_ScenerySet(omObjData *obj) {
         Hu3DModelAttrChange(obj->model[i + 9], 4, 4);
     }
     for (i = 0;; i++) {
-        switch (D_801097EC_dizzy_dinghies) {
+        switch (dizzyDinghies_Course) {
             case 0:
-                kind = D_80109988_dizzy_dinghies[i];
-                x = D_801097F0_dizzy_dinghies[i].x;
-                y = D_801097F0_dizzy_dinghies[i].y;
-                z = D_801097F0_dizzy_dinghies[i].z;
-                rx = D_801098BC_dizzy_dinghies[i].x;
-                ry = D_801098BC_dizzy_dinghies[i].y;
-                rz = D_801098BC_dizzy_dinghies[i].z;
+                kind = dizzyDinghies_SceneryKindA[i];
+                x = dizzyDinghies_SceneryPosA[i].x;
+                y = dizzyDinghies_SceneryPosA[i].y;
+                z = dizzyDinghies_SceneryPosA[i].z;
+                rx = dizzyDinghies_SceneryRotA[i].x;
+                ry = dizzyDinghies_SceneryRotA[i].y;
+                rz = dizzyDinghies_SceneryRotA[i].z;
                 break;
             case 1:
-                kind = D_80109B64_dizzy_dinghies[i];
-                x = D_8010999C_dizzy_dinghies[i].x;
-                y = D_8010999C_dizzy_dinghies[i].y;
-                z = D_8010999C_dizzy_dinghies[i].z;
-                rx = D_80109A80_dizzy_dinghies[i].x;
-                ry = D_80109A80_dizzy_dinghies[i].y;
-                rz = D_80109A80_dizzy_dinghies[i].z;
+                kind = dizzyDinghies_SceneryKindB[i];
+                x = dizzyDinghies_SceneryPosB[i].x;
+                y = dizzyDinghies_SceneryPosB[i].y;
+                z = dizzyDinghies_SceneryPosB[i].z;
+                rx = dizzyDinghies_SceneryRotB[i].x;
+                ry = dizzyDinghies_SceneryRotB[i].y;
+                rz = dizzyDinghies_SceneryRotB[i].z;
                 break;
             case 2:
-                kind = D_80109D28_dizzy_dinghies[i];
-                x = D_80109B78_dizzy_dinghies[i].x;
-                y = D_80109B78_dizzy_dinghies[i].y;
-                z = D_80109B78_dizzy_dinghies[i].z;
-                rx = D_80109C50_dizzy_dinghies[i].x;
-                ry = D_80109C50_dizzy_dinghies[i].y;
-                rz = D_80109C50_dizzy_dinghies[i].z;
+                kind = dizzyDinghies_SceneryKindC[i];
+                x = dizzyDinghies_SceneryPosC[i].x;
+                y = dizzyDinghies_SceneryPosC[i].y;
+                z = dizzyDinghies_SceneryPosC[i].z;
+                rx = dizzyDinghies_SceneryRotC[i].x;
+                ry = dizzyDinghies_SceneryRotC[i].y;
+                rz = dizzyDinghies_SceneryRotC[i].z;
                 break;
         }
         if (kind == -1) {
@@ -443,7 +394,7 @@ void dizzyDinghies_ScenerySet(omObjData *obj) {
                     break;
                 case 2:
                     if (n2 < 5) {
-                        if (D_801097EC_dizzy_dinghies == 1) {
+                        if (dizzyDinghies_Course == 1) {
                             scale = 0.8f;
                         } else {
                             scale = 1.5f;
@@ -468,8 +419,8 @@ extern s16 D_800EB934_minigame;
 extern u16 D_800EC280_minigame;
 extern f32 dizzyDinghies_WaveHeight;
 extern s32 dizzyDinghies_SeId;
-extern u8 D_80109D40_dizzy_dinghies;
-extern s8 D_80109D42_dizzy_dinghies;
+extern u8 dizzyDinghies_ResultMesId;
+extern s8 dizzyDinghies_ResultWait;
 extern u16 dizzyDinghies_SeOffset;
 u16 MgFlowTimeGet(void);
 u8 MgFlowUpdate(void);
@@ -511,12 +462,12 @@ void dizzyDinghies_Main(omObjData *obj) {
                 dizzyDinghies_WaveHeight -= 0.025f;
             }
             dizzyDinghies_CamDistBase *= 0.95f;
-            D_80109D42_dizzy_dinghies = 9;
+            dizzyDinghies_ResultWait = 9;
         case 4:
             if (D_800EB934_minigame == 1) {
                 if (dizzyDinghies_FinishCount == 0) {
                     HuAudSeqPlay(0x6B);
-                } else if (D_80109D40_dizzy_dinghies == 1) {
+                } else if (dizzyDinghies_ResultMesId == 1) {
                     HuAudSeqPlay(0x6A);
                 } else {
                     HuAudSeqPlay(0x65);
@@ -546,8 +497,8 @@ typedef struct BoatInitWork {
     /* 0x03 */ u8 unk03;
     /* 0x04 */ u8 unk04;
 } BoatInitWork;
-extern s32 D_80109D84_dizzy_dinghies[][3];
-extern s32 D_80109DA8_dizzy_dinghies[][3];
+extern s32 dizzyDinghies_CourseModels[][3];
+extern s32 dizzyDinghies_CourseMotions[][3];
 s16 MotionModelRead(s32);
 void Hu3DModelLightCreate(s16, s32);
 void Hu3DModelLightDirSet(s16, f32, f32, f32);
@@ -562,15 +513,15 @@ void dizzyDinghies_StageCreate(omObjData *obj) {
     BoatInitWork *work;
     s16 mot;
 
-    obj->model[0] = ModelRead((D_801097EC_dizzy_dinghies + 3) | 0x670000, 0x4B9);
+    obj->model[0] = ModelRead((dizzyDinghies_Course + 3) | 0x670000, 0x4B9);
     obj->model[1] = ModelRead(0x670006, 0x4A9);
     obj->model[2] = ModelRead(0x670007, 0x8C9);
     obj->model[3] = ModelRead(0xA0089, 0x8C9);
-    obj->model[9] = ModelRead(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][0], 0x4DD);
+    obj->model[9] = ModelRead(dizzyDinghies_CourseModels[dizzyDinghies_Course][0], 0x4DD);
     obj->model[10] = Hu3DModelLink(obj->model[9]);
     obj->model[11] = Hu3DModelLink(obj->model[9]);
     obj->model[12] = Hu3DModelLink(obj->model[9]);
-    mot = MotionModelRead(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][0]);
+    mot = MotionModelRead(dizzyDinghies_CourseMotions[dizzyDinghies_Course][0]);
     Hu3DMotionCopy(obj->model[9], mot);
     Hu3DMotionCopy(obj->model[10], mot);
     Hu3DMotionCopy(obj->model[11], mot);
@@ -579,11 +530,11 @@ void dizzyDinghies_StageCreate(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[10], 2, 2);
     Hu3DMotionAttrChange(obj->model[11], 2, 2);
     Hu3DMotionAttrChange(obj->model[12], 2, 2);
-    obj->model[19] = ModelRead(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][1], 0x4DD);
+    obj->model[19] = ModelRead(dizzyDinghies_CourseModels[dizzyDinghies_Course][1], 0x4DD);
     obj->model[20] = Hu3DModelLink(obj->model[19]);
     obj->model[21] = Hu3DModelLink(obj->model[19]);
     obj->model[22] = Hu3DModelLink(obj->model[19]);
-    mot = MotionModelRead(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][1]);
+    mot = MotionModelRead(dizzyDinghies_CourseMotions[dizzyDinghies_Course][1]);
     Hu3DMotionCopy(obj->model[19], mot);
     Hu3DMotionCopy(obj->model[20], mot);
     Hu3DMotionCopy(obj->model[21], mot);
@@ -592,11 +543,11 @@ void dizzyDinghies_StageCreate(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[20], 2, 2);
     Hu3DMotionAttrChange(obj->model[21], 2, 2);
     Hu3DMotionAttrChange(obj->model[22], 2, 2);
-    obj->model[29] = ModelRead(D_80109D84_dizzy_dinghies[D_801097EC_dizzy_dinghies][2], 0x4DD);
+    obj->model[29] = ModelRead(dizzyDinghies_CourseModels[dizzyDinghies_Course][2], 0x4DD);
     obj->model[30] = Hu3DModelLink(obj->model[29]);
     obj->model[31] = Hu3DModelLink(obj->model[29]);
     obj->model[32] = Hu3DModelLink(obj->model[29]);
-    mot = MotionModelRead(D_80109DA8_dizzy_dinghies[D_801097EC_dizzy_dinghies][2]);
+    mot = MotionModelRead(dizzyDinghies_CourseMotions[dizzyDinghies_Course][2]);
     Hu3DMotionCopy(obj->model[29], mot);
     Hu3DMotionCopy(obj->model[30], mot);
     Hu3DMotionCopy(obj->model[31], mot);
@@ -632,8 +583,8 @@ void dizzyDinghies_StageCreate(omObjData *obj) {
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelVtxBufferCopy(obj->model[1]);
     omSetStatBit(obj, 0xA0);
-    Hu3DModelPosSet(obj->model[2], D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z);
-    Hu3DModelPosSet(obj->model[3], D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y + 500.0f, D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z);
+    Hu3DModelPosSet(obj->model[2], dizzyDinghies_StartPos[dizzyDinghies_Course].x + 500.0f, dizzyDinghies_StartPos[dizzyDinghies_Course].y + 500.0f, dizzyDinghies_StartPos[dizzyDinghies_Course].z);
+    Hu3DModelPosSet(obj->model[3], dizzyDinghies_StartPos[dizzyDinghies_Course].x + 500.0f, dizzyDinghies_StartPos[dizzyDinghies_Course].y + 500.0f, dizzyDinghies_StartPos[dizzyDinghies_Course].z);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 2.0f, 2.0f);
     Hu3DModelScaleSet(obj->model[3], 2.0f, 2.0f, 2.0f);
     Hu3DMotionAttrChange(obj->model[2], 1, 1);
@@ -660,31 +611,31 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
     low = D_800A178C_main[GwPlayer[playerNo].chr][0];
     model = (u16)ModelRead3(low | high, motFile | 4);
     level = D_800CB894_main;
-    D_8010A020_dizzy_dinghies = level;
+    dizzyDinghies_Level = level;
     obj->model[0] = ModelRead3(level | 0x670000, motFile);
-    Hu3DModelObjReplace(model, D_80109DCC_dizzy_dinghies[GwPlayer[playerNo].chr], obj->model[0], (char *)D_80109F50_dizzy_dinghies);
+    Hu3DModelObjReplace(model, dizzyDinghies_OarBoneNames[GwPlayer[playerNo].chr], obj->model[0], (char *)dizzyDinghies_HeadBoneName);
     switch (level) {
         case 0:
-            D_80109770_dizzy_dinghies = 80.0f;
-            D_80109774_dizzy_dinghies = 1.1f;
+            dizzyDinghies_MaxSpeed = 80.0f;
+            dizzyDinghies_SpeedDecay = 1.1f;
             dizzyDinghies_WaveHeight = 0.975f;
-            D_80109780_dizzy_dinghies = 0.925f;
-            D_80109784_dizzy_dinghies = 0.775f;
+            dizzyDinghies_WallBounceFast = 0.925f;
+            dizzyDinghies_WallBounceSlow = 0.775f;
             break;
         case 1:
-            D_80109770_dizzy_dinghies = 85.0f;
-            D_80109774_dizzy_dinghies = 1.025f;
+            dizzyDinghies_MaxSpeed = 85.0f;
+            dizzyDinghies_SpeedDecay = 1.025f;
             dizzyDinghies_WaveHeight = 0.97f;
-            D_80109780_dizzy_dinghies = 0.92f;
-            D_80109784_dizzy_dinghies = 0.76f;
+            dizzyDinghies_WallBounceFast = 0.92f;
+            dizzyDinghies_WallBounceSlow = 0.76f;
             break;
         case 2:
         default:
-            D_80109770_dizzy_dinghies = 90.0f;
-            D_80109774_dizzy_dinghies = 1.0125f;
+            dizzyDinghies_MaxSpeed = 90.0f;
+            dizzyDinghies_SpeedDecay = 1.0125f;
             dizzyDinghies_WaveHeight = 0.96f;
-            D_80109780_dizzy_dinghies = 0.9125f;
-            D_80109784_dizzy_dinghies = 0.75f;
+            dizzyDinghies_WallBounceFast = 0.9125f;
+            dizzyDinghies_WallBounceSlow = 0.75f;
             break;
     }
     work->pad = GwPlayer[playerNo].pad;
@@ -709,22 +660,22 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     for (i = 0; i < 6; i++) {
         if (i == 3 || i == 0) {
-            if (D_80109DFC_dizzy_dinghies < 0) {
-                obj->model[i + 1] = D_80109DFC_dizzy_dinghies = ModelRead3(0x440006, 0x889);
+            if (dizzyDinghies_SceneryModelA < 0) {
+                obj->model[i + 1] = dizzyDinghies_SceneryModelA = ModelRead3(0x440006, 0x889);
             } else {
-                obj->model[i + 1] = Hu3DModelLink(D_80109DFC_dizzy_dinghies);
+                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_SceneryModelA);
             }
         } else if (i == 4 || i == 1) {
-            if (D_80109DFE_dizzy_dinghies < 0) {
-                obj->model[i + 1] = D_80109DFE_dizzy_dinghies = ModelRead3(0x440007, 0x889);
+            if (dizzyDinghies_SceneryModelB < 0) {
+                obj->model[i + 1] = dizzyDinghies_SceneryModelB = ModelRead3(0x440007, 0x889);
             } else {
-                obj->model[i + 1] = Hu3DModelLink(D_80109DFE_dizzy_dinghies);
+                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_SceneryModelB);
             }
         } else {
-            if (D_80109E00_dizzy_dinghies < 0) {
-                obj->model[i + 1] = D_80109E00_dizzy_dinghies = ModelRead3(0x440008, 0x889);
+            if (dizzyDinghies_SceneryModelC < 0) {
+                obj->model[i + 1] = dizzyDinghies_SceneryModelC = ModelRead3(0x440008, 0x889);
             } else {
-                obj->model[i + 1] = Hu3DModelLink(D_80109E00_dizzy_dinghies);
+                obj->model[i + 1] = Hu3DModelLink(dizzyDinghies_SceneryModelC);
             }
         }
         Hu3DModelObjAllAttrChange(obj->model[i + 1], 0x70000000, 0x70000000);
@@ -732,37 +683,37 @@ void dizzyDinghies_PlayerCreate(omObjData *obj, u16 playerNo) {
     if (level == 2) {
         for (i = 0; i < 6; i++) {
             if (i == 3 || i == 0) {
-                obj->model[i + 7] = Hu3DModelLink(D_80109DFC_dizzy_dinghies);
+                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_SceneryModelA);
             } else if (i == 4 || i == 1) {
-                obj->model[i + 7] = Hu3DModelLink(D_80109DFE_dizzy_dinghies);
+                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_SceneryModelB);
             } else {
-                obj->model[i + 7] = Hu3DModelLink(D_80109E00_dizzy_dinghies);
+                obj->model[i + 7] = Hu3DModelLink(dizzyDinghies_SceneryModelC);
             }
             Hu3DModelObjAllAttrChange(obj->model[i + 7], 0x70000000, 0x70000000);
         }
     }
     work = obj->data;
-    work->rot = D_80109768_dizzy_dinghies;
+    work->rot = dizzyDinghies_StartRot;
     MgPlayerHitFlagSet(obj, 0, 2);
     do {
         i = rand8() & 3;
-    } while (D_80109DF8_dizzy_dinghies[i] != -1);
-    obj->trans.x = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x;
-    obj->trans.y = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y;
-    obj->trans.z = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z;
-    Center.x = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].x;
-    Center.y = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].y;
-    Center.z = D_80109740_dizzy_dinghies[D_801097EC_dizzy_dinghies].z;
+    } while (dizzyDinghies_CharModelTbl[i] != -1);
+    obj->trans.x = dizzyDinghies_StartPos[dizzyDinghies_Course].x;
+    obj->trans.y = dizzyDinghies_StartPos[dizzyDinghies_Course].y;
+    obj->trans.z = dizzyDinghies_StartPos[dizzyDinghies_Course].z;
+    Center.x = dizzyDinghies_StartPos[dizzyDinghies_Course].x;
+    Center.y = dizzyDinghies_StartPos[dizzyDinghies_Course].y;
+    Center.z = dizzyDinghies_StartPos[dizzyDinghies_Course].z;
     Hu3DMotionTimeSet(obj->model[0], 5.0f);
     Hu3DMotionAttrChange(obj->model[0], 1, 1);
     switch (GwPlayer[playerNo].chr) {
         case 2:
         case 6:
         case 7:
-            D_801097E4_dizzy_dinghies = 3.0f;
+            dizzyDinghies_OarAnimSpeed = 3.0f;
             break;
         case 4:
-            D_801097E4_dizzy_dinghies = 1.8f;
+            dizzyDinghies_OarAnimSpeed = 1.8f;
             break;
     }
 }
@@ -781,12 +732,12 @@ typedef struct BoatRotData {
     /* 0x00 */ char unk00[0x3C];
     /* 0x3C */ f32 rot;
 } BoatRotData;
-extern s32 D_80109E04_dizzy_dinghies;
-extern Vec D_80109F60_dizzy_dinghies[];
-extern f32 D_80109FA8_dizzy_dinghies[];
-extern BoatSprayDir D_80109FC0_dizzy_dinghies[];
-extern f32 D_8010A008_dizzy_dinghies[];
-extern s32 D_8010A020_dizzy_dinghies;
+extern s32 dizzyDinghies_WakeNo;
+extern Vec dizzyDinghies_WakePos[];
+extern f32 dizzyDinghies_WakeSize[];
+extern BoatSprayDir dizzyDinghies_WakeDir[];
+extern f32 dizzyDinghies_WakeAlpha[];
+extern s32 dizzyDinghies_Level;
 
 // Spawn and move the wake behind the boat.
 void dizzyDinghies_WakeUpdate(omObjData *obj, f32 speed) {
@@ -803,38 +754,38 @@ void dizzyDinghies_WakeUpdate(omObjData *obj, f32 speed) {
     s32 i;
 
     rot = ((BoatRotData *)obj->data)->rot;
-    n = D_80109E04_dizzy_dinghies + 1;
+    n = dizzyDinghies_WakeNo + 1;
     if (n == 6) {
         n = 0;
     }
-    D_80109E04_dizzy_dinghies = n;
-    D_8010A008_dizzy_dinghies[n] = 1.0f;
-    D_80109FA8_dizzy_dinghies[n] = speed * 10.0f;
+    dizzyDinghies_WakeNo = n;
+    dizzyDinghies_WakeAlpha[n] = 1.0f;
+    dizzyDinghies_WakeSize[n] = speed * 10.0f;
     r = ((rand8() & 0xFF) - 128) / 4;
-    D_80109F60_dizzy_dinghies[n].x = sindf(rot + 180.0f) * 150.0f + obj->trans.x + sindf(rot + 90.0f) + r;
-    D_80109F60_dizzy_dinghies[n].y = obj->trans.y;
-    D_80109F60_dizzy_dinghies[n].z = cosdf(rot + 180.0f) * 150.0f + obj->trans.z + sindf(rot + 90.0f) + r;
+    dizzyDinghies_WakePos[n].x = sindf(rot + 180.0f) * 150.0f + obj->trans.x + sindf(rot + 90.0f) + r;
+    dizzyDinghies_WakePos[n].y = obj->trans.y;
+    dizzyDinghies_WakePos[n].z = cosdf(rot + 180.0f) * 150.0f + obj->trans.z + sindf(rot + 90.0f) + r;
     r = ((rand8() & 0xFF) - 128) / 4;
     angle = rot + 180.0f + r;
-    D_80109FC0_dizzy_dinghies[n].x = sindf(angle);
-    D_80109FC0_dizzy_dinghies[n].z = cosdf(angle);
-    if (D_8010A020_dizzy_dinghies == 2) {
+    dizzyDinghies_WakeDir[n].x = sindf(angle);
+    dizzyDinghies_WakeDir[n].z = cosdf(angle);
+    if (dizzyDinghies_Level == 2) {
         for (i = 0; i < 6; i++) {
-            if (D_80109FA8_dizzy_dinghies[i] > 0.0f) {
+            if (dizzyDinghies_WakeSize[i] > 0.0f) {
                 a = rot + 90.0f;
                 x1 = sindf(a) * 60.0f;
                 z1 = cosdf(a) * 60.0f;
                 x2 = sindf(a) * -60.0f;
                 z2 = cosdf(a) * -60.0f;
-                D_80109F60_dizzy_dinghies[i].x = D_80109FC0_dizzy_dinghies[i].x * D_80109FA8_dizzy_dinghies[i] * speed + D_80109F60_dizzy_dinghies[i].x;
-                D_80109F60_dizzy_dinghies[i].y -= 20.0f;
-                D_80109F60_dizzy_dinghies[i].z = D_80109FC0_dizzy_dinghies[i].z * D_80109FA8_dizzy_dinghies[i] * speed + D_80109F60_dizzy_dinghies[i].z;
-                D_8010A008_dizzy_dinghies[i] *= 1.3f;
-                scale = speed * D_8010A008_dizzy_dinghies[i];
-                Hu3DModelPosSet(obj->model[i + 1], x1 + D_80109F60_dizzy_dinghies[i].x, D_80109F60_dizzy_dinghies[i].y, z1 + D_80109F60_dizzy_dinghies[i].z);
+                dizzyDinghies_WakePos[i].x = dizzyDinghies_WakeDir[i].x * dizzyDinghies_WakeSize[i] * speed + dizzyDinghies_WakePos[i].x;
+                dizzyDinghies_WakePos[i].y -= 20.0f;
+                dizzyDinghies_WakePos[i].z = dizzyDinghies_WakeDir[i].z * dizzyDinghies_WakeSize[i] * speed + dizzyDinghies_WakePos[i].z;
+                dizzyDinghies_WakeAlpha[i] *= 1.3f;
+                scale = speed * dizzyDinghies_WakeAlpha[i];
+                Hu3DModelPosSet(obj->model[i + 1], x1 + dizzyDinghies_WakePos[i].x, dizzyDinghies_WakePos[i].y, z1 + dizzyDinghies_WakePos[i].z);
                 Hu3DModelScaleSet(obj->model[i + 1], scale, scale, scale);
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
-                Hu3DModelPosSet(obj->model[i + 7], x2 + D_80109F60_dizzy_dinghies[i].x, D_80109F60_dizzy_dinghies[i].y, z2 + D_80109F60_dizzy_dinghies[i].z);
+                Hu3DModelPosSet(obj->model[i + 7], x2 + dizzyDinghies_WakePos[i].x, dizzyDinghies_WakePos[i].y, z2 + dizzyDinghies_WakePos[i].z);
                 Hu3DModelScaleSet(obj->model[i + 7], scale, scale, scale);
                 Hu3DModelAttrChange(obj->model[i + 7], 4, 0);
             } else {
@@ -844,13 +795,13 @@ void dizzyDinghies_WakeUpdate(omObjData *obj, f32 speed) {
         }
     } else {
         for (i = 0; i < 6; i++) {
-            if (D_80109FA8_dizzy_dinghies[i] > 0.0f) {
-                D_80109F60_dizzy_dinghies[i].x = D_80109FC0_dizzy_dinghies[i].x * D_80109FA8_dizzy_dinghies[i] * speed + D_80109F60_dizzy_dinghies[i].x;
-                D_80109F60_dizzy_dinghies[i].y -= 20.0f;
-                D_80109F60_dizzy_dinghies[i].z = D_80109FC0_dizzy_dinghies[i].z * D_80109FA8_dizzy_dinghies[i] * speed + D_80109F60_dizzy_dinghies[i].z;
-                Hu3DModelPosSet(obj->model[i + 1], D_80109F60_dizzy_dinghies[i].x, D_80109F60_dizzy_dinghies[i].y, D_80109F60_dizzy_dinghies[i].z);
-                D_8010A008_dizzy_dinghies[i] *= 1.3f;
-                scale = speed * D_8010A008_dizzy_dinghies[i];
+            if (dizzyDinghies_WakeSize[i] > 0.0f) {
+                dizzyDinghies_WakePos[i].x = dizzyDinghies_WakeDir[i].x * dizzyDinghies_WakeSize[i] * speed + dizzyDinghies_WakePos[i].x;
+                dizzyDinghies_WakePos[i].y -= 20.0f;
+                dizzyDinghies_WakePos[i].z = dizzyDinghies_WakeDir[i].z * dizzyDinghies_WakeSize[i] * speed + dizzyDinghies_WakePos[i].z;
+                Hu3DModelPosSet(obj->model[i + 1], dizzyDinghies_WakePos[i].x, dizzyDinghies_WakePos[i].y, dizzyDinghies_WakePos[i].z);
+                dizzyDinghies_WakeAlpha[i] *= 1.3f;
+                scale = speed * dizzyDinghies_WakeAlpha[i];
                 Hu3DModelScaleSet(obj->model[i + 1], scale, scale, scale);
                 Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
             } else {
@@ -865,13 +816,13 @@ s32 dizzyDinghies_SpeedAverage(s32 unused, s16 value) {
     s32 sum = 0;
     u8 i;
 
-    D_80109E08_dizzy_dinghies[D_80109E34_dizzy_dinghies] = value;
-    D_80109E34_dizzy_dinghies++;
-    if (D_80109E34_dizzy_dinghies >= 20) {
-        D_80109E34_dizzy_dinghies = 0;
+    dizzyDinghies_SpeedHistory[dizzyDinghies_SpeedHistoryNo] = value;
+    dizzyDinghies_SpeedHistoryNo++;
+    if (dizzyDinghies_SpeedHistoryNo >= 20) {
+        dizzyDinghies_SpeedHistoryNo = 0;
     }
     for (i = 0; i < 20; i++) {
-        sum += D_80109E08_dizzy_dinghies[i];
+        sum += dizzyDinghies_SpeedHistory[i];
     }
     return sum / 20;
 }
@@ -881,14 +832,14 @@ void dizzyDinghies_VelocityAverage(s8 arg0, f32 arg1, Vec *out) {
     s32 i;
 
     out->x = out->y = out->z = 0.0f;
-    D_8010A028_dizzy_dinghies[D_80109E30_dizzy_dinghies].x = D_80109788_dizzy_dinghies.x;
-    D_8010A028_dizzy_dinghies[D_80109E30_dizzy_dinghies].z = D_80109788_dizzy_dinghies.z;
-    if (++D_80109E30_dizzy_dinghies >= 20) {
-        D_80109E30_dizzy_dinghies = 0;
+    dizzyDinghies_VelHistory[dizzyDinghies_VelHistoryNo].x = dizzyDinghies_AvgInput.x;
+    dizzyDinghies_VelHistory[dizzyDinghies_VelHistoryNo].z = dizzyDinghies_AvgInput.z;
+    if (++dizzyDinghies_VelHistoryNo >= 20) {
+        dizzyDinghies_VelHistoryNo = 0;
     }
     for (i = 0; i < 20; i++) {
-        out->x += D_8010A028_dizzy_dinghies[i].x;
-        out->z += D_8010A028_dizzy_dinghies[i].z;
+        out->x += dizzyDinghies_VelHistory[i].x;
+        out->z += dizzyDinghies_VelHistory[i].z;
     }
     out->x /= 20.0f;
     out->z /= 20.0f;
@@ -906,19 +857,19 @@ typedef struct BoatHmfScale {
 } BoatHmfScale;
 extern f32 D_800EBE2C_minigame;
 extern f32 D_800EC5D8_minigame;
-extern Vec D_80109794_dizzy_dinghies;
-extern f32 D_80109770_dizzy_dinghies;
-extern Vec D_801097A0_dizzy_dinghies;
-extern f32 D_801097AC_dizzy_dinghies;
-extern f32 D_80109774_dizzy_dinghies;
-extern f32 D_801097E4_dizzy_dinghies;
-extern s16 D_801097EA_dizzy_dinghies;
-extern const u8 D_80109F50_dizzy_dinghies[];
-extern s32 D_8010A118_dizzy_dinghies;
-extern u16 D_8010A11A_dizzy_dinghies;
-extern s32 D_8010A11C_dizzy_dinghies;
-extern s16 D_8010A11E_dizzy_dinghies;
-extern u8 D_8010A11F_dizzy_dinghies;
+extern Vec dizzyDinghies_PrevPos;
+extern f32 dizzyDinghies_MaxSpeed;
+extern Vec dizzyDinghies_BoatDir;
+extern f32 dizzyDinghies_BoatSpeed;
+extern f32 dizzyDinghies_SpeedDecay;
+extern f32 dizzyDinghies_OarAnimSpeed;
+extern s16 dizzyDinghies_RowSeId;
+extern const u8 dizzyDinghies_HeadBoneName[];
+extern s32 dizzyDinghies_ButtonHeld;
+extern u16 dizzyDinghies_ButtonHeldSaved;
+extern s32 dizzyDinghies_StickX;
+extern s16 dizzyDinghies_StickXCopy;
+extern u8 dizzyDinghies_StickXSaved;
 BoatHmfScale *Hu3DModelObjGroupGet(s16, void *);
 f32 HuAngleWrap(f32);
 void HuMtxRotXYZF(f32 *, f32, f32, f32);
@@ -956,16 +907,16 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
     player = work->player;
     pad = work->pad;
     speed = work->speed;
-    D_80109794_dizzy_dinghies.x = x = obj->trans.x;
-    D_80109794_dizzy_dinghies.y = y = obj->trans.y;
-    D_80109794_dizzy_dinghies.z = z = obj->trans.z;
-    D_8010A118_dizzy_dinghies = (u16)D_800CDA7C_main[pad];
-    D_8010A11C_dizzy_dinghies = D_800CBB6E_main[pad];
+    dizzyDinghies_PrevPos.x = x = obj->trans.x;
+    dizzyDinghies_PrevPos.y = y = obj->trans.y;
+    dizzyDinghies_PrevPos.z = z = obj->trans.z;
+    dizzyDinghies_ButtonHeld = (u16)D_800CDA7C_main[pad];
+    dizzyDinghies_StickX = D_800CBB6E_main[pad];
     D_800CBB6E_main[pad] = 0;
     D_800CDA7C_main[pad] = 0;
     mode = MgFlowStateGet() & 0xFF;
     if (mode == 2) {
-        stickX = D_8010A11E_dizzy_dinghies;
+        stickX = dizzyDinghies_StickXCopy;
         stickY = 0;
         if (stickX > 60) {
             stickX = 60;
@@ -983,7 +934,7 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
     } else {
         stickY = 0;
         stickX = 0;
-        D_8010A118_dizzy_dinghies = 0;
+        dizzyDinghies_ButtonHeld = 0;
         if (mode == 3) {
             if (work->rot > 180.0f) {
                 work->rot += 2.0f;
@@ -998,37 +949,37 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
             }
         }
     }
-    if (D_8010A118_dizzy_dinghies & 0x8000) {
+    if (dizzyDinghies_ButtonHeld & 0x8000) {
         if (speed == 0.0f) {
             speed = 1.0f;
         }
         speed *= 1.08f;
-        D_801097B0_dizzy_dinghies *= D_80109774_dizzy_dinghies;
+        dizzyDinghies_RowPower *= dizzyDinghies_SpeedDecay;
     } else {
         speed *= dizzyDinghies_WaveHeight;
-        D_801097B0_dizzy_dinghies *= 0.9f;
+        dizzyDinghies_RowPower *= 0.9f;
     }
     tf = dizzyDinghies_SpeedAverage(player, stickX);
     turn = tf / 15.0f;
     if (speed < 1.0f) {
         speed = 0.0f;
     }
-    if (D_80109770_dizzy_dinghies < speed) {
-        speed = D_80109770_dizzy_dinghies;
+    if (dizzyDinghies_MaxSpeed < speed) {
+        speed = dizzyDinghies_MaxSpeed;
     }
-    if (D_801097B0_dizzy_dinghies < 0.05f) {
-        D_801097B0_dizzy_dinghies = 0.05f;
+    if (dizzyDinghies_RowPower < 0.05f) {
+        dizzyDinghies_RowPower = 0.05f;
     }
-    if (D_801097B0_dizzy_dinghies > 1.0f) {
-        D_801097B0_dizzy_dinghies = 1.0f;
+    if (dizzyDinghies_RowPower > 1.0f) {
+        dizzyDinghies_RowPower = 1.0f;
     }
     if (dizzyDinghies_SeId != -1) {
-        HuAudFXPitchSet(D_801097EA_dizzy_dinghies, (s16)(D_801097B0_dizzy_dinghies * 400.0f + -400.0f));
+        HuAudFXPitchSet(dizzyDinghies_RowSeId, (s16)(dizzyDinghies_RowPower * 400.0f + -400.0f));
     }
     work->speed = speed;
-    move.x = sindf(work->rot) * (speed * D_801097B0_dizzy_dinghies);
+    move.x = sindf(work->rot) * (speed * dizzyDinghies_RowPower);
     move.y = 0.0f;
-    move.z = cosdf(work->rot) * (speed * D_801097B0_dizzy_dinghies);
+    move.z = cosdf(work->rot) * (speed * dizzyDinghies_RowPower);
     work->rot = HuAngleWrap(work->rot - turn);
     dizzyDinghies_VelocityAverage(player, speed, &drift);
     drift.x += move.x;
@@ -1039,25 +990,25 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
         drift.x = d2 * drift.x;
         drift.z = d2 * drift.z;
     }
-    x += D_801097A0_dizzy_dinghies.x * D_801097AC_dizzy_dinghies + drift.x;
-    z += D_801097A0_dizzy_dinghies.z * D_801097AC_dizzy_dinghies + drift.z;
+    x += dizzyDinghies_BoatDir.x * dizzyDinghies_BoatSpeed + drift.x;
+    z += dizzyDinghies_BoatDir.z * dizzyDinghies_BoatSpeed + drift.z;
     y = dizzyDinghies_BoatCollide(obj, x, 0.0f, z);
-    D_80109788_dizzy_dinghies.x = x - D_80109794_dizzy_dinghies.x;
-    D_80109788_dizzy_dinghies.y = 0.0f;
-    D_80109788_dizzy_dinghies.z = z - D_80109794_dizzy_dinghies.z;
+    dizzyDinghies_AvgInput.x = x - dizzyDinghies_PrevPos.x;
+    dizzyDinghies_AvgInput.y = 0.0f;
+    dizzyDinghies_AvgInput.z = z - dizzyDinghies_PrevPos.z;
     x += D_800EBE2C_minigame;
     z += D_800EC5D8_minigame;
-    D_801097D8_dizzy_dinghies -= (obj->trans.x - x) * 32.0f / 1000.0f;
-    D_801097DC_dizzy_dinghies = (obj->trans.z - z) * 32.0f / 1000.0f + D_801097DC_dizzy_dinghies;
+    dizzyDinghies_WaterScrollU -= (obj->trans.x - x) * 32.0f / 1000.0f;
+    dizzyDinghies_WaterScrollV = (obj->trans.z - z) * 32.0f / 1000.0f + dizzyDinghies_WaterScrollV;
     dizzyDinghies_WaveNormalGet(obj, x, z);
     speed = work->speed;
     HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, work->rot, 0.0f);
     MgObjTransSet(obj, x, y - 40.0f, z);
-    dizzyDinghies_WakeUpdate(obj, D_801097B0_dizzy_dinghies);
-    if (D_801097AC_dizzy_dinghies != 0.0f) {
-        D_801097AC_dizzy_dinghies *= 0.9f;
-        if (D_801097AC_dizzy_dinghies < 1.0f) {
-            D_801097AC_dizzy_dinghies = 0.0f;
+    dizzyDinghies_WakeUpdate(obj, dizzyDinghies_RowPower);
+    if (dizzyDinghies_BoatSpeed != 0.0f) {
+        dizzyDinghies_BoatSpeed *= 0.9f;
+        if (dizzyDinghies_BoatSpeed < 1.0f) {
+            dizzyDinghies_BoatSpeed = 0.0f;
         }
     }
     scale = HmfModelData[obj->model[0]].unk40;
@@ -1091,11 +1042,11 @@ void dizzyDinghies_BoatMain(omObjData *obj) {
     }
     Hu3DMotionTimeSet(obj->model[0], scale);
     dizzyDinghies_FinishCheck(obj);
-    D_800CDA7C_main[pad] = D_8010A11A_dizzy_dinghies;
-    D_800CBB6E_main[pad] = D_8010A11F_dizzy_dinghies;
-    hs = Hu3DModelObjGroupGet(obj->model[0], D_80109F50_dizzy_dinghies);
+    D_800CDA7C_main[pad] = dizzyDinghies_ButtonHeldSaved;
+    D_800CBB6E_main[pad] = dizzyDinghies_StickXSaved;
+    hs = Hu3DModelObjGroupGet(obj->model[0], dizzyDinghies_HeadBoneName);
     if (hs != (BoatHmfScale *)-1) {
-        hs->unk40 = hs->unk44 = hs->unk48 = hs->unk1C = hs->unk20 = hs->unk24 = D_801097E4_dizzy_dinghies;
+        hs->unk40 = hs->unk44 = hs->unk48 = hs->unk1C = hs->unk20 = hs->unk24 = dizzyDinghies_OarAnimSpeed;
     }
     MgGaugeValueSet(0, speed);
 }
@@ -1164,7 +1115,7 @@ typedef struct DinghyBoatWork {
     /* 0x55 */ char unk55[4];
     /* 0x59 */ s8 player;
 } DinghyBoatWork;
-extern s32 D_80109E3C_dizzy_dinghies;
+extern s32 dizzyDinghies_VibrateWait;
 u8 MgFlowStateGet(void);
 
 // Rumble when the boat hits something.
@@ -1174,21 +1125,21 @@ void dizzyDinghies_HitVibrate(omObjData *obj, f32 x, f32 z) {
     f32 dist = HuSqrtf(D_800EBE2C_minigame * D_800EBE2C_minigame + D_800EC5D8_minigame * D_800EC5D8_minigame);
 
     if (radius < dist || fabs(D_800EBE2C_minigame) > radius || fabs(D_800EC5D8_minigame) > radius) {
-        D_800EBE2C_minigame = D_80109794_dizzy_dinghies.x - x;
-        D_800EC5D8_minigame = D_80109794_dizzy_dinghies.z - z;
+        D_800EBE2C_minigame = dizzyDinghies_PrevPos.x - x;
+        D_800EC5D8_minigame = dizzyDinghies_PrevPos.z - z;
     }
     if (MgFlowStateGet() == 2) {
-        if (D_80109E3C_dizzy_dinghies == 0) {
+        if (dizzyDinghies_VibrateWait == 0) {
             if (dist > 0.0f) {
                 if (dist < radius / 3.0f) {
                     omVibrate(work->player, 2, 3, 10);
                 } else {
                     omVibrate(work->player, 10, 0, 10);
                 }
-                D_80109E3C_dizzy_dinghies = 10;
+                dizzyDinghies_VibrateWait = 10;
             }
         } else {
-            D_80109E3C_dizzy_dinghies--;
+            dizzyDinghies_VibrateWait--;
         }
     }
 }
@@ -1198,8 +1149,8 @@ typedef struct DinghyHitSphere {
     /* 0x0C */ f32 radius;
 } DinghyHitSphere;
 void MgPlayerWallCheck(omObjData *, DinghyHitSphere *, s32);
-extern f32 D_80109780_dizzy_dinghies;
-extern f32 D_80109784_dizzy_dinghies;
+extern f32 dizzyDinghies_WallBounceFast;
+extern f32 dizzyDinghies_WallBounceSlow;
 
 // Collide one end of the boat and return the water height there.
 f32 dizzyDinghies_BoatCollide(omObjData *obj, f32 x, f32 y, f32 z) {
@@ -1218,17 +1169,17 @@ f32 dizzyDinghies_BoatCollide(omObjData *obj, f32 x, f32 y, f32 z) {
     MgPlayerWallCheck(obj, &sphere, 0);
     dist = HuSqrtf(D_800EBE2C_minigame * D_800EBE2C_minigame + D_800EC5D8_minigame * D_800EC5D8_minigame);
     if (dist != 0.0f) {
-        if (D_80109770_dizzy_dinghies * 0.5f < dist) {
-            work->offset *= D_80109784_dizzy_dinghies;
+        if (dizzyDinghies_MaxSpeed * 0.5f < dist) {
+            work->offset *= dizzyDinghies_WallBounceSlow;
         } else {
-            work->offset *= D_80109780_dizzy_dinghies;
+            work->offset *= dizzyDinghies_WallBounceFast;
         }
-        if (D_801097AC_dizzy_dinghies < dist) {
-            D_801097A0_dizzy_dinghies.x = D_800EBE2C_minigame;
-            D_801097A0_dizzy_dinghies.y = 0.0f;
-            D_801097A0_dizzy_dinghies.z = D_800EC5D8_minigame;
-            HuVecNormalizeCheck(&D_801097A0_dizzy_dinghies);
-            D_801097AC_dizzy_dinghies = 16.0f;
+        if (dizzyDinghies_BoatSpeed < dist) {
+            dizzyDinghies_BoatDir.x = D_800EBE2C_minigame;
+            dizzyDinghies_BoatDir.y = 0.0f;
+            dizzyDinghies_BoatDir.z = D_800EC5D8_minigame;
+            HuVecNormalizeCheck(&dizzyDinghies_BoatDir);
+            dizzyDinghies_BoatSpeed = 16.0f;
         }
     }
     dizzyDinghies_HitVibrate(obj, x, z);
@@ -1270,7 +1221,7 @@ void dizzyDinghies_GaugeCreate(omObjData *obj) {
         espPosSet(sprite, pos[2] - 10, pos[3] + 4);
         espPriSet(sprite, 100);
         MgGaugeInit(1, 5);
-        MgGaugeRangeSet(0, 0, D_80109770_dizzy_dinghies);
+        MgGaugeRangeSet(0, 0, dizzyDinghies_MaxSpeed);
         MgGaugePosSet(0, 44, 27, 0);
         MgGaugeDraw(0);
     }
@@ -1285,12 +1236,12 @@ void dizzyDinghies_FinishCheck(omObjData *obj) {
     f32 dz;
     s32 passed;
 
-    dizzyDinghies_TriNormalGet(&D_80109E44_dizzy_dinghies[D_801097EC_dizzy_dinghies].pos,
-                                 &D_80109E44_dizzy_dinghies[D_801097EC_dizzy_dinghies].front,
-                                 &D_80109E44_dizzy_dinghies[D_801097EC_dizzy_dinghies].side, &normal);
-    dx = obj->trans.x - D_80109E44_dizzy_dinghies[D_801097EC_dizzy_dinghies].pos.x;
-    dy = obj->trans.y - D_80109E44_dizzy_dinghies[D_801097EC_dizzy_dinghies].pos.y;
-    dz = obj->trans.z - D_80109E44_dizzy_dinghies[D_801097EC_dizzy_dinghies].pos.z;
+    dizzyDinghies_TriNormalGet(&dizzyDinghies_FinishLine[dizzyDinghies_Course].pos,
+                                 &dizzyDinghies_FinishLine[dizzyDinghies_Course].front,
+                                 &dizzyDinghies_FinishLine[dizzyDinghies_Course].side, &normal);
+    dx = obj->trans.x - dizzyDinghies_FinishLine[dizzyDinghies_Course].pos.x;
+    dy = obj->trans.y - dizzyDinghies_FinishLine[dizzyDinghies_Course].pos.y;
+    dz = obj->trans.z - dizzyDinghies_FinishLine[dizzyDinghies_Course].pos.z;
     passed = dx * normal.x + dy * normal.y + dz * normal.z >= 0.0f;
     if (HuSqrtf(dx * dx + dz * dz) > 1400.0f) {
         passed = 0;
@@ -1298,18 +1249,18 @@ void dizzyDinghies_FinishCheck(omObjData *obj) {
     if (passed == 1 && (MgFlowStateGet() & 0xFF) == 2) {
         MgFlowStateSet(3);
         dizzyDinghies_FinishCount = passed;
-        D_80109E40_dizzy_dinghies = HuAudFXPlay(0x425);
+        dizzyDinghies_FinishSeId = HuAudFXPlay(0x425);
     }
 }
 
-const char D_80109EF0_dizzy_dinghies[] = "c005_000-bmerge1";
+const char dizzyDinghies_BoneName5[] = "c005_000-bmerge1";
 
-const char D_80109F04_dizzy_dinghies[] = "Luigi1-atama_1";
+const char dizzyDinghies_BoneName4[] = "Luigi1-atama_1";
 
-const char D_80109F14_dizzy_dinghies[] = "c003_000-head_1";
+const char dizzyDinghies_BoneName3[] = "c003_000-head_1";
 
-const char D_80109F24_dizzy_dinghies[] = "C002_000b-bmerge10_1";
+const char dizzyDinghies_BoneName2[] = "C002_000b-bmerge10_1";
 
-const char D_80109F3C_dizzy_dinghies[] = "c001_000-atama_2";
+const char dizzyDinghies_BoneName1[] = "c001_000-atama_2";
 
-const u8 D_80109F50_dizzy_dinghies[] = "atama_2";
+const u8 dizzyDinghies_HeadBoneName[] = "atama_2";

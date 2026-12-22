@@ -1,6 +1,7 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
+// // libaudio alSynSetPitch.
 void func_80078820_main(ALSynth *synth, ALVoice *v, f32 pitch) {
     ALParam *update;
     ALFilter *f;

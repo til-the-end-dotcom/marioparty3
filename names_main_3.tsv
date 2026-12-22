@@ -317,3 +317,33 @@ func_800452A0_main	GMesStrConvertCall	wrapper	sure
 func_800452BC_main	GMesStartHook	empty function called with the minigame number	guess
 func_800452C4_main	GMesWinnerYGet	y position of the winner message per overlay	likely
 func_80045314_main	GMesWinners3YOfsGet	value used as the y of 3 winners	guess
+func_800772E0_main	alCopy	the libaudio alCopy	sure
+func_80077290_main	alHeapDBAlloc	the libaudio alHeapDBAlloc	sure
+func_80074B00_main	alEnvmixerPull2	second copy of the libaudio envelope mixer pull	likely
+func_80075000_main	alEnvmixerParam2	second copy of the parameter handler	likely
+func_800750D4_main	pullSubFrame2	libaudio _pullSubFrame	likely
+func_800753A8_main	_frexpf	the libaudio _frexpf	sure
+func_80075488_main	_ldexpf	the libaudio _ldexpf	sure
+func_800754AC_main	getRate2	libaudio _getRate	sure
+func_8007572C_main	getVol2	libaudio _getVol	sure
+func_80075B20_main	alMainBusPull	the libaudio main bus	sure
+func_80075C60_main	alMainBusParam	the libaudio main bus	sure
+func_80076AE0_main	alSavePull	the libaudio save filter	sure
+func_80076B88_main	alSaveParam	the libaudio save filter	sure
+func_80078520_main	alSynAllocVoice	the libaudio alSynAllocVoice	sure
+func_80078648_main	allocatePVoice	the libaudio _allocatePVoice	sure
+func_80078820_main	alSynSetPitch	the libaudio alSynSetPitch	sure
+func_80078700_main	alSynStopVoice	the libaudio alSynStopVoice	sure
+func_80079480_main	guLookAtF	the libultra guLookAtF	sure
+func_8007E040_main	guMtxCatL	the libultra guMtxCatL	sure
+func_8007B1E0_main	guRandom	the libultra guRandom	sure
+func_8007C720_main	__osSiCreateAccessQueue	the libultra function	sure
+func_8007EC00_main	osAfterPreNMI	the libultra osAfterPreNMI	sure
+func_80066A44_main	sHvqBlockDecode	hvq block decode, see comment in the source	likely
+func_800665E0_main	sHvqReadTree	reads a Huffman tree	likely
+func_80066894_main	sHvqReadMean	reads a block mean	likely
+func_800677B8_main	sHvqOutputTileHalfChroma	colour conversion of one tile	guess
+func_80067D50_main	sHvqOutputTileFullChroma	colour conversion of one tile	guess
+func_80068ECC_main	sHvqDecodeRow	decodes a row of blocks	guess
+func_800694D0_main	sHvqDecodeImage	decodes the whole image	guess
+func_8007CC00_main	__osDequeueThread	the libultra function, noted in the source	sure

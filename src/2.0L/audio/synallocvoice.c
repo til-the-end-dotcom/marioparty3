@@ -38,6 +38,7 @@ typedef struct PVoice_s {
 ALParam *func_8007825C_main(void);
 s32 func_80078648_main(ALSynth *drvr, PVoice **pvoice, s16 priority);
 
+// // libaudio alSynAllocVoice.
 s32 func_80078520_main(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc) {
     PVoice *pvoice = NULL;
     ALFilter *f;
@@ -85,6 +86,7 @@ s32 func_80078520_main(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc) {
     return pvoice != NULL;
 }
 
+// // libaudio _allocatePVoice.
 s32 func_80078648_main(ALSynth *drvr, PVoice **pvoice, s16 priority) {
     ALLink *dl;
     PVoice *pv;

@@ -31,6 +31,7 @@ typedef struct {
     /* 0x48 */ s32 motion;
 } ALEnvMixer;
 
+// // libaudio alEnvmixerPull.
 Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALEnvMixer *e = (ALEnvMixer *)filter;
@@ -188,6 +189,7 @@ Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
+// // libaudio alEnvmixerParam.
 s32 func_80075000_main(void *filter, s32 paramID, void *param) {
     ALFilter *f = (ALFilter *)filter;
     ALEnvMixer *e = (ALEnvMixer *)filter;
@@ -227,6 +229,7 @@ s32 func_80075000_main(void *filter, s32 paramID, void *param) {
     return 0;
 }
 
+// // libaudio _pullSubFrame.
 Acmd *func_800750D4_main(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALEnvMixer *e = (ALEnvMixer *)filter;
@@ -265,6 +268,7 @@ Acmd *func_800750D4_main(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sa
     return ptr;
 }
 
+// // libaudio _frexpf.
 inline f64 func_800753A8_main(f64 value, s32 *eptr) {
     f64 absvalue;
 
@@ -285,6 +289,7 @@ inline f64 func_800753A8_main(f64 value, s32 *eptr) {
     return (value > 0.0) ? absvalue : -absvalue;
 }
 
+// // libaudio _ldexpf.
 f64 func_80075488_main(f64 in, s32 ex) {
     if (ex != 0) {
         in *= (f64)(1 << ex);
@@ -292,6 +297,7 @@ f64 func_80075488_main(f64 in, s32 ex) {
     return in;
 }
 
+// // libaudio _getRate.
 s16 func_800754AC_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
     s16 s;
     f64 invn = 1.0 / count, eps, a, fs, mant;
@@ -343,6 +349,7 @@ s16 func_800754AC_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
     return s;
 }
 
+// // libaudio _getVol.
 f32 func_8007572C_main(f32 ivol, s32 samples, s16 ratem, u16 ratel) {
     f32 r;
     f32 a;

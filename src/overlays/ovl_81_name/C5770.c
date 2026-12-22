@@ -82,7 +82,7 @@ void MBDModelDispOff(Object *);
 void MBDModelKill(Object *);
 void MBDMapIconCreate(s32, Vec *);
 s32 MBDTelopMgTypeStatGet(void);
-Object *MBDWarpPipeObjGet(void);
+Object *MBDHostObjGet(void);
 s32 MBDStatusMoveStart(s32);
 s32 MBDStatusMoveCheck(void);
 void MBDVsSprCreate(void);
@@ -906,7 +906,7 @@ void MBDArrayShuffle(u8 *output, s32 count) {
 // Animate the model shown with the list.
 void sMBDShopListModelProc(void) {
     Process *process = HuPrcCurrentGet();
-    Object *player = MBDWarpPipeObjGet();
+    Object *player = MBDHostObjGet();
     Object *shadow;
     s32 *state;
     s32 i;

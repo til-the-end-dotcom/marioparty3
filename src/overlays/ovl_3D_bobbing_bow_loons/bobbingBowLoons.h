@@ -6,15 +6,15 @@
 
 // Bobbing Bow-loons (overlay bobbing_bow_loons).
 //
-// One player, hanging from a balloon on the right, throws a arrow to the left at five balloons
-// that bob up and down, each carrying a prize. The player presses A once. A arrow that catches a
-// balloon pulls its prize back and the player gets it. A arrow that misses flies to the far side,
-// and the player loses the balloon and falls. There is a 10 second limit.
+// One player, hanging from a balloon on the right, shoots an arrow to the left at five balloons
+// that bob up and down, each carrying a prize. The player presses A once. If the arrow hits a
+// balloon, its prize moves over to the player. If it misses, it comes down on the player's own
+// balloon and the player falls. After 10 seconds the arrow is shot anyway, but it can't hit.
 //
-// bobbingBowLoons_ArrowState: 0 missed, 2 time up, 3 A pressed, 4 arrow thrown.
+// bobbingBowLoons_ArrowState: 0 missed, 2 time up, 3 A pressed, 4 arrow shot.
 // bobbingBowLoons_Prize is -1 until a balloon is caught.
 //
-// A computer player aims at one balloon, chosen at the start, and throws when that balloon's
+// A computer player aims at one balloon, chosen at the start, and shoots when that balloon's
 // swing angle is in a window. The lower the level, the wider the random error.
 //
 // bobbingBowLoons_Main waits on the shared minigame flow (MgFlowUpdate).

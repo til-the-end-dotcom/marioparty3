@@ -10,8 +10,9 @@
 // The global kakusiMasuItemHis is reused to pass the result on: [0] winner, [1] loser,
 // [2] 0 for a winner or -1 for a draw.
 //
-// "Host" (board object 0x3B), "judge" (board object 0x3E) and "rides" (model 0x1301C8) are
-// descriptive names; the code does not say what the models are.
+// "Host" is board object 0x3B, the Millennium Star: its model has eyebrow and moustache parts,
+// which the opening moves. "Guide" is board object 0x3E, the character MBDGuideCreate also uses.
+// "Rides" (model 0x1301C8) is a descriptive name; the code does not say what the model is.
 //
 // Fireworks: each is a process with a work area. It rises from start to target, then bursts
 // into the white pixels of a picture. Flag 1 is set when a burst ends; flag 2 repeats it
@@ -221,15 +222,15 @@ extern Object *duelResult_Clouds[6];
 extern Object *duelResult_Rides[2];
 extern Object *duelResult_WinnerRides[2];
 extern Object *duelResult_WinnerCopies[2];
-extern Object *duelResult_Judge;
-extern s16 duelResult_JudgeFaces[5];
+extern Object *duelResult_Guide;
+extern s16 duelResult_GuideFaces[5];
 extern DuelResultMotions duelResult_PlayerMotions[2];
 extern s32 duelResult_CleanupDoneF;
 extern Vec duelResult_IconStartPos;
 extern Vec duelResult_IconShowPos;
-extern Vec duelResult_JudgeStartPos;
-extern Vec duelResult_JudgeCenterPos;
-extern Vec duelResult_JudgeSidePos;
+extern Vec duelResult_GuideStartPos;
+extern Vec duelResult_GuideCenterPos;
+extern Vec duelResult_GuideSidePos;
 extern Vec duelResult_RidePos[3];
 extern Vec duelResult_SkyLayerPos[3];
 extern Vec duelResult_HostStartPos;
@@ -238,7 +239,7 @@ extern Vec duelResult_HostLowPos;
 extern Vec duelResult_HostExitPos;
 extern Vec duelResult_HostHighPos;
 extern Vec duelResult_PathPoints[];
-extern s32 duelResult_JudgeCreateArg;
+extern s32 duelResult_GuideCreateArg;
 extern s32 duelResult_CloudsLeavingF;
 extern f32 duelResult_CloudSpeed;
 extern u32 D_80101200_shared_board[];
@@ -274,7 +275,7 @@ u8 HuSprAnimDataLoad(s32);
 void duelResult_UpdateSkyScroll(omObjData *obj);
 void duelResult_UpdateRideSpin(omObjData *obj);
 void duelResult_UpdateRideSwoop(omObjData *obj);
-void duelResult_UpdateJudgeSwoop(omObjData *obj);
+void duelResult_UpdateGuideSwoop(omObjData *obj);
 void duelResult_PlayerRideProc(void);
 void duelResult_ShowCoinCounts(void);
 void duelResult_ShowStarCounts(void);

@@ -866,15 +866,15 @@ Process *MBDVecTurnCreate(Vec *, Vec *, Vec *, s32);
 Process *MBDPosMoveCreate(Vec *, Vec *, Vec *, f32);
 void MBDPlayerWalkExec(s16, f32);
 void MBDPlayerRotReset(s32);
-s32 MBDWarpPipeCreate(Vec *);
-void MBDWarpPipeKill(void);
+s32 MBDHostCreate(Vec *);
+void MBDHostKill(void);
 Process *MBDObjBobCreate(Object *, f32, f32);
-void MBDWarpPipeBobStart(void);
-void MBDWarpPipeBobStop(void);
-void MBDWarpPipeLowerQuiet(s32);
-void MBDWarpPipeRaiseExec(s32);
-void MBDWarpPipeLightAnim(s32);
-s32 MBDWarpPipeAppear(Vec *);
+void MBDHostBobStart(void);
+void MBDHostBobStop(void);
+void MBDHostLowerQuiet(s32);
+void MBDHostRaiseExec(s32);
+void MBDHostLightAnim(s32);
+s32 MBDHostGuideAppear(Vec *);
 void MBDObjJumpStart(Object *, f32, f32);
 void MBDModelMotionWait(void *);
 s32 MBDRand(f32);
@@ -1517,7 +1517,7 @@ void MBDCurPlayerTurnCreate(void) {
                     case 8:
                         HuPrcSleep(8);
                         MBDStatusFlipOut(-1);
-                        MBDWarpPipeAppear(&player->player_obj->coords);
+                        MBDHostGuideAppear(&player->player_obj->coords);
                         HuAudFXPlay(0x2A7);
                         MBDDlgWinExec(21, 0x1F2F);
                         MBDCurPlayerTurnProc();
@@ -1533,18 +1533,18 @@ void MBDCurPlayerTurnCreate(void) {
                                    (player->stats.partners.backID != -1 && player->stats.partners.backPoweredUp == 2)) {
                             MBDDlgWinExecCenter(0x1F1F);
                         } else {
-                            MBDWarpPipeCreate(&player->player_obj->coords);
-                            MBDWarpPipeLowerQuiet(1);
-                            MBDWarpPipeBobStart();
+                            MBDHostCreate(&player->player_obj->coords);
+                            MBDHostLowerQuiet(1);
+                            MBDHostBobStart();
                             HuAudFXPlay(0x159);
                             MBDDlgWinExec(22, 0x1F1D);
                             HuAudFXPlay(0x1F6);
                             effect = MBDPlayerVibrateObjCreate(-1, 0, 5);
-                            MBDWarpPipeLightAnim(0);
+                            MBDHostLightAnim(0);
                             MBDPlayerVibrateObjKill(effect);
-                            MBDWarpPipeBobStop();
-                            MBDWarpPipeRaiseExec(2);
-                            MBDWarpPipeKill();
+                            MBDHostBobStop();
+                            MBDHostRaiseExec(2);
+                            MBDHostKill();
                             partners[0] = NULL;
                             partners[1] = NULL;
                             if (player->stats.partners.frontID != -1) {
@@ -1621,7 +1621,7 @@ void MBDCurPlayerTurnCreate(void) {
         if (system->current_player_index > 0 && system->total_turns >= 0 && system->current_turn >= system->total_turns) {
         duelEnd:
             HuAudFXPlay(0x20C);
-            MBDWarpPipeAppear(&player->player_obj->coords);
+            MBDHostGuideAppear(&player->player_obj->coords);
             HuAudFXPlay(0x2A6);
             MBDDlgWinExecQuiet(21, 0x2000);
             GwSystem.boardData.halfWordBytes[0] = MBDMasuItemCountGet(0);

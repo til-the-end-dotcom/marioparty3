@@ -8,7 +8,7 @@ extern s16 mbdWarpLinkIdx;
 extern s16 mbdWarpPrevLink;
 extern s16 mbdWarpPrevIdx;
 
-void MBDWarpPipeLightAnim(s32);
+void MBDHostLightAnim(s32);
 
 static void MBDItemWarpBlockSwap(void);
 
@@ -19,11 +19,11 @@ void sMBDWarpInProc(void);
 
 void MBDVecForwardSet(Vec *);
 
-s32 MBDWarpPipeCreate(Vec *);
-void MBDWarpPipeKill(void);
-void MBDWarpPipeBobStart(void);
-void MBDWarpPipeBobStop(void);
-void MBDWarpPipeLowerQuiet(s32);
+s32 MBDHostCreate(Vec *);
+void MBDHostKill(void);
+void MBDHostBobStart(void);
+void MBDHostBobStop(void);
+void MBDHostLowerQuiet(s32);
 void sMBDWarpCameraProc(void);
 void sMBDWarpLightProc(void);
 void MBDPlayerMakeWay(s32, s32);
@@ -228,7 +228,7 @@ s16 MBDItemWarpBlockSwapPlayerGet(void) {
 
 // Move the camera during the warp.
 void sMBDWarpCameraProc(void) {
-    MBDWarpPipeLightAnim(1);
+    MBDHostLightAnim(1);
     HuPrcSleep(-1);
 }
 
@@ -265,9 +265,9 @@ void sMBDWarpOutProc(void) {
     player = MBDGetPlayerStruct(mbdWarpSwapPlayer1);
     player->stat |= 4;
     playerObj = player->player_obj;
-    MBDWarpPipeCreate(&playerObj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&playerObj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     process = omAddPrcObj(sMBDWarpCameraProc, 10, 0, 0);
     HuPrcSleep(10);
     HuAudFXPlay(0x1F7);
@@ -322,8 +322,8 @@ void sMBDWarpOutProc(void) {
     WipeCreateOut(0, 0x10);
     HuPrcSleep(0x10);
     omDelPrcObj(process);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostKill();
     MBDCameraSnap(&playerObj->coords, 1);
     MBDPlayerMakeWay(0, 1);
     MBDPlayerMakeWay(1, 1);

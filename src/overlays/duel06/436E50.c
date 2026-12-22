@@ -92,19 +92,19 @@ void MBDCoinTakeCreate(s32, s32);
 void MBDPlayerMotionSet(s32, s32, s32);
 void func_80110230_duel06(s32);
 
-void MBDWarpPipeCreate(Vec *);
-void MBDWarpPipeLowerQuiet(s32);
-void MBDWarpPipeBobStart(void);
+void MBDHostCreate(Vec *);
+void MBDHostLowerQuiet(s32);
+void MBDHostBobStart(void);
 void *MBDPlayerVibrateObjCreate(s16, s16, s32);
-void MBDWarpPipeLightAnim(s32);
+void MBDHostLightAnim(s32);
 void MBDPlayerVibrateObjKill(void *);
-void MBDWarpPipeBobStop(void);
-void MBDWarpPipeRaiseExec(s32);
-void MBDWarpPipeKill(void);
+void MBDHostBobStop(void);
+void MBDHostRaiseExec(s32);
+void MBDHostKill(void);
 void MBDPlayerMotionSetCur(s32, s16, s32);
 void MBDModelMotionWait(void *);
 
-Process *MBDWarpPipeRaiseCreate(s32);
+Process *MBDHostRaiseCreate(s32);
 Process *MBDSideBannerCreate(s32);
 void MBDModelKill(Object *);
 Object *MBDGetPlayerPartnerRef(s32, s32);
@@ -3560,9 +3560,9 @@ void func_80110230_duel06(s32 arg0) {
         MBDDlgWinExecCenter(0x1F00);
         Duel_PowerDownPartners(arg0);
     }
-    MBDWarpPipeCreate(&MBDMasuGet(D_8011462E_duel06[arg0 * 6])->coords);
-    MBDWarpPipeLowerSe(0);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&MBDMasuGet(D_8011462E_duel06[arg0 * 6])->coords);
+    MBDHostLowerSe(0);
+    MBDHostBobStart();
     HuAudFXPlay(0x159);
     MBDDlgWinExec(0x16, 0x1F01);
     MBDPlayerMotionSetCur(-1, 6, 0);
@@ -3716,9 +3716,9 @@ void func_80110230_duel06(s32 arg0) {
     }
     MBDPartnerSwapExec();
     MBDDlgWinExec(0x16, 0x1F06);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(0);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(0);
+    MBDHostKill();
     MBDDiceNumberDraw(arg0);
     HuPrcChildLink(HuPrcCurrentGet(), MBDCameraZoomMotStart(1.7f));
     HuPrcChildWait();
@@ -4093,7 +4093,7 @@ void func_80111FC4_duel06(void) {
         Hu3DMotionSpeedSet(D_80114D50_duel06->omObj1->model[0], 1.0f);
         func_8010DC0C_duel06();
         MBDStatusFlipOut(-1);
-        MBDWarpPipeAppear(&pos);
+        MBDHostGuideAppear(&pos);
         if (sys->current_turn < 11) {
             sprintf(buf, "20");
         } else if (sys->current_turn >= 20) {
@@ -4123,16 +4123,16 @@ void func_801125B0_duel06(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
 
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1FF);
     window = MBDPlayerVibrateObjCreate(-1, 3, 5);
-    MBDWarpPipeLightAnim(3);
+    MBDHostLightAnim(3);
     MBDPlayerVibrateObjKill(window);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(2);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(2);
+    MBDHostKill();
     MBDPlayerMotionSetCur(-1, 6, 0);
     CharFXPlayPlayer(0x2BD, GwSystem.current_player_index);
     MBDModelMotionWait(player->player_obj);
@@ -4203,12 +4203,12 @@ void func_80112814_duel06(void) {
     cur = (s16)MBDGetCurrentPlayerIndex();
     other = (cur + 1) & 1;
     player = MBDGetPlayerStruct(-1);
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuPrcSleep(10);
     HuAudFXPlay(0x1F6);
-    MBDWarpPipeLightAnim(1);
+    MBDHostLightAnim(1);
     HuPrcSleep(15);
 
     model = MBDModelCreate(0x21, NULL);
@@ -4247,9 +4247,9 @@ void func_80112814_duel06(void) {
     MBDDlgWinInsertCreate(0x16, 0x1F2B, D_80101200_shared_board[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(2);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(2);
+    MBDHostKill();
     MBDPlayerMotionSetCur(-1, 6, 0);
     CharFXPlayPlayer(0x2BD, GwSystem.current_player_index);
     MBDModelMotionWait(player->player_obj);
@@ -4262,15 +4262,15 @@ void func_80112B90_duel06(void) {
     void *window;
     Object *partners[2];
 
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1F6);
     window = MBDPlayerVibrateObjCreate(-1, 0, 5);
-    MBDWarpPipeLightAnim(0);
+    MBDHostLightAnim(0);
     MBDPlayerVibrateObjKill(window);
-    MBDWarpPipeBobStop();
-    HuPrcChildLink(HuPrcCurrentGet(), MBDWarpPipeRaiseCreate(2));
+    MBDHostBobStop();
+    HuPrcChildLink(HuPrcCurrentGet(), MBDHostRaiseCreate(2));
     partners[0] = NULL;
     partners[1] = NULL;
     if (player->stats.partners.frontID != -1) {
@@ -4297,7 +4297,7 @@ void func_80112B90_duel06(void) {
     Duel_PowerUpPartners(system->current_player_index);
     HuPrcChildLink(HuPrcCurrentGet(), MBDSideBannerCreate(0));
     HuPrcChildWait();
-    MBDWarpPipeKill();
+    MBDHostKill();
 }
 
 void func_80112D7C_duel06(void) {
@@ -4306,15 +4306,15 @@ void func_80112D7C_duel06(void) {
     void *window;
     Object *partners[2];
 
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1FB);
     window = MBDPlayerVibrateObjCreate(-1, 0, 5);
-    MBDWarpPipeLightAnim(4);
+    MBDHostLightAnim(4);
     MBDPlayerVibrateObjKill(window);
-    MBDWarpPipeBobStop();
-    HuPrcChildLink(HuPrcCurrentGet(), MBDWarpPipeRaiseCreate(2));
+    MBDHostBobStop();
+    HuPrcChildLink(HuPrcCurrentGet(), MBDHostRaiseCreate(2));
     partners[0] = NULL;
     partners[1] = NULL;
     if (player->stats.partners.frontID != -1) {
@@ -4341,7 +4341,7 @@ void func_80112D7C_duel06(void) {
     HuAudFXPlay(0x1FC);
     HuPrcChildLink(HuPrcCurrentGet(), MBDSideBannerCreate(1));
     HuPrcChildWait();
-    MBDWarpPipeKill();
+    MBDHostKill();
 }
 
 void func_80112F68_duel06(void) {
@@ -4352,11 +4352,11 @@ void func_80112F68_duel06(void) {
     f32 ang;
 
     MBDPtclRiseCreate(&player->player_obj->coords);
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1F6);
-    MBDWarpPipeLightAnim(1);
+    MBDHostLightAnim(1);
     HuAudFXPlay(0x1FD);
     MBDPtclRiseStart();
     window = MBDPlayerVibrateObjCreate(-1, 1, 5);
@@ -4402,9 +4402,9 @@ void func_80112F68_duel06(void) {
     MBDPtclRiseKill();
     HuAudFXPlay(0x159);
     MBDDlgWinExec(0x16, 0x1F2C);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(1);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(1);
+    MBDHostKill();
 }
 
 void MBDMasuItemReset(void);
@@ -4417,12 +4417,12 @@ void func_801137A0_duel06(void) {
     f32 angle;
 
     player = MBDGetPlayerStruct(-1);
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuPrcSleep(10);
     HuAudFXPlay(0x1FB);
-    MBDWarpPipeLightAnim(4);
+    MBDHostLightAnim(4);
     HuPrcSleep(15);
 
     model = MBDModelCreate(0x22, NULL);
@@ -4458,9 +4458,9 @@ void func_801137A0_duel06(void) {
     HuPrcSleep(15);
     HuAudFXPlay(0x159);
     MBDDlgWinExec(0x16, 0x1F2D);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(2);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(2);
+    MBDHostKill();
     CharFXPlay(0x286, GwPlayer[GwSystem.current_player_index].chr);
     MBDPlayerMotionSetCur(-1, 5, 0);
     MBDModelMotionWait(player->player_obj);

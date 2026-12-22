@@ -15,35 +15,38 @@ typedef struct NameScaleArgs {
     /* 0x0C */ f32 start;
 } NameScaleArgs;
 
-extern Object *mbdWarpPipeObj;
-extern Process *mbdWarpPipeBobProc;
-extern s32 mbdWarpPipeSeF;
-extern s16 mbdWarpPipeLightModel;
+extern Object *mbdHostObj;
+extern Process *mbdHostBobProc;
+extern s32 mbdHostSeF;
+extern s16 mbdHostLightModel;
 
-void sMBDWarpPipeLower(s32);
+void sMBDHostLower(s32);
 Process *MBDObjBobCreate(omObjData *, f32, f32);
-void sMBDWarpPipeRaiseProc(void);
+void sMBDHostRaiseProc(void);
 f32 MBDVecAngleGet(Vec *arg0);
 f32 MBDVecAngleGet(Vec *);
 
-// Creates the object of model 0x3B at a position.
-s32 MBDWarpPipeCreate(Vec *pos) {
+// The host is the character who comes down to present an event: the Millennium Star (its model
+// has eyebrow and moustache parts) or the guide.
+
+// Creates the Millennium Star (object 0x3B) at a position. It hosts the event that follows.
+s32 MBDHostCreate(Vec *pos) {
     Object *obj = MBDModelCreate(0x3B, NULL);
 
-    mbdWarpPipeObj = obj;
+    mbdHostObj = obj;
     HuVecCopy3F(&obj->coords, pos);
-    mbdWarpPipeObj->flags |= 1;
-    HuAuraCreateDefault(mbdWarpPipeObj->omObj1->model[0]);
-    return (s32)mbdWarpPipeObj;
+    mbdHostObj->flags |= 1;
+    HuAuraCreateDefault(mbdHostObj->omObj1->model[0]);
+    return (s32)mbdHostObj;
 }
 
-// Remove the warp pipe.
-void MBDWarpPipeKill(void) {
-    HuAuraKill(mbdWarpPipeObj->omObj1->model[0]);
-    MBDModelKill(mbdWarpPipeObj);
-    if (mbdWarpPipeLightModel != -1) {
-        HuParticleEmitterKill(mbdWarpPipeLightModel);
-        mbdWarpPipeLightModel = -1;
+// Remove the host.
+void MBDHostKill(void) {
+    HuAuraKill(mbdHostObj->omObj1->model[0]);
+    MBDModelKill(mbdHostObj);
+    if (mbdHostLightModel != -1) {
+        HuParticleEmitterKill(mbdHostLightModel);
+        mbdHostLightModel = -1;
     }
 }
 
@@ -79,56 +82,56 @@ Process *MBDObjBobCreate(omObjData *obj, f32 target, f32 speed) {
     return process;
 }
 
-// Start the pipe bobbing.
-void MBDWarpPipeBobStart(void) {
-    mbdWarpPipeBobProc = MBDObjBobCreate((omObjData *)mbdWarpPipeObj, 5.0f, 2.0f);
+// Start the host bobbing.
+void MBDHostBobStart(void) {
+    mbdHostBobProc = MBDObjBobCreate((omObjData *)mbdHostObj, 5.0f, 2.0f);
 }
 
-// Stop the pipe bobbing.
-void MBDWarpPipeBobStop(void) {
-    if (mbdWarpPipeBobProc != NULL) {
-        omDelPrcObj(mbdWarpPipeBobProc);
-        mbdWarpPipeBobProc = NULL;
+// Stop the host bobbing.
+void MBDHostBobStop(void) {
+    if (mbdHostBobProc != NULL) {
+        omDelPrcObj(mbdHostBobProc);
+        mbdHostBobProc = NULL;
     }
 }
 
-// Lower the pipe into view.
-void sMBDWarpPipeLower(s32 arg0) {
-    if (mbdWarpPipeSeF != 0) {
+// Lower the host into view.
+void sMBDHostLower(s32 arg0) {
+    if (mbdHostSeF != 0) {
         HuAudFXPlay(0x1EA);
     }
     switch (arg0) {
         case 0:
-            mbdWarpPipeObj->velocity.x = 70.0f;
+            mbdHostObj->velocity.x = 70.0f;
             do {
-                mbdWarpPipeObj->velocity.x -= 2.0f;
+                mbdHostObj->velocity.x -= 2.0f;
                 HuPrcVSleep();
-            } while (mbdWarpPipeObj->velocity.x >= 30.0f);
+            } while (mbdHostObj->velocity.x >= 30.0f);
             break;
         case 1:
-            mbdWarpPipeObj->velocity.x = 120.0f;
+            mbdHostObj->velocity.x = 120.0f;
             do {
-                mbdWarpPipeObj->velocity.x -= 2.5f;
+                mbdHostObj->velocity.x -= 2.5f;
                 HuPrcVSleep();
-            } while (mbdWarpPipeObj->velocity.x >= 30.0f);
+            } while (mbdHostObj->velocity.x >= 30.0f);
             break;
     }
 }
 
-// Lower the pipe with its sound.
-void MBDWarpPipeLowerSe(s32 arg0) {
-    mbdWarpPipeSeF = 1;
-    sMBDWarpPipeLower(arg0);
+// Lower the host with its sound.
+void MBDHostLowerSe(s32 arg0) {
+    mbdHostSeF = 1;
+    sMBDHostLower(arg0);
 }
 
-// Lower the pipe without sound.
-void MBDWarpPipeLowerQuiet(s32 arg0) {
-    mbdWarpPipeSeF = 0;
-    sMBDWarpPipeLower(arg0);
+// Lower the host without sound.
+void MBDHostLowerQuiet(s32 arg0) {
+    mbdHostSeF = 0;
+    sMBDHostLower(arg0);
 }
 
-// Raise the pipe out of view.
-void sMBDWarpPipeRaiseProc(void) {
+// Raise the host out of view.
+void sMBDHostRaiseProc(void) {
     s32 mode = *(s32 *)HuPrcCurrentGet()->user_data;
     f32 speed;
     f32 angle;
@@ -136,15 +139,15 @@ void sMBDWarpPipeRaiseProc(void) {
 
     switch (mode) {
         case 0:
-            while (mbdWarpPipeObj->velocity.x <= 70.0f) {
-                mbdWarpPipeObj->velocity.x += 2.0f;
+            while (mbdHostObj->velocity.x <= 70.0f) {
+                mbdHostObj->velocity.x += 2.0f;
                 HuPrcVSleep();
             }
             break;
         case 1:
-            while (mbdWarpPipeObj->velocity.x <= 120.0f) {
-                mbdWarpPipeObj->velocity.x += 2.5f;
-                mbdWarpPipeObj->coords.x += 2.5f;
+            while (mbdHostObj->velocity.x <= 120.0f) {
+                mbdHostObj->velocity.x += 2.5f;
+                mbdHostObj->coords.x += 2.5f;
                 HuPrcVSleep();
             }
             break;
@@ -152,15 +155,15 @@ void sMBDWarpPipeRaiseProc(void) {
             speed = 3.0f;
             angle = 0.0f;
             for (i = 0; i < 35; i++) {
-                mbdWarpPipeObj->velocity.x += speed;
+                mbdHostObj->velocity.x += speed;
                 speed -= 0.2f;
-                mbdWarpPipeObj->coords.x += 2.0f;
+                mbdHostObj->coords.x += 2.0f;
                 if (i > 10) {
-                    sincosdf(angle, &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1], &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0]);
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[4] = -HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1];
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[5] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0];
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[2] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[3] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[7] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[6] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[8] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[9] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[11] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[12] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[13] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[14] = 0.0f;
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[10] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[15] = 1.0f;
+                    sincosdf(angle, &HmfModelData[mbdHostObj->omObj1->model[0]].mtx[1], &HmfModelData[mbdHostObj->omObj1->model[0]].mtx[0]);
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[4] = -HmfModelData[mbdHostObj->omObj1->model[0]].mtx[1];
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[5] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[0];
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[2] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[3] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[7] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[6] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[8] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[9] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[11] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[12] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[13] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[14] = 0.0f;
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[10] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[15] = 1.0f;
                     angle -= 3.0f;
                 }
                 HuPrcVSleep();
@@ -170,35 +173,35 @@ void sMBDWarpPipeRaiseProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start raising the pipe.
-Process *MBDWarpPipeRaiseCreate(s32 arg0) {
+// Start raising the host.
+Process *MBDHostRaiseCreate(s32 arg0) {
     Process *process;
     s32 *work;
 
-    process = omAddPrcObj(sMBDWarpPipeRaiseProc, 0xA, 0, 0x40);
+    process = omAddPrcObj(sMBDHostRaiseProc, 0xA, 0, 0x40);
     work = HuMemMemoryAlloc(process->heap, 0x10);
     process->user_data = work;
     *work = arg0;
     return process;
 }
 
-// Raise the pipe and wait.
-void MBDWarpPipeRaiseExec(s32 mode) {
+// Raise the host and wait.
+void MBDHostRaiseExec(s32 mode) {
     f32 speed;
     f32 angle;
     s32 i;
 
     switch (mode) {
         case 0:
-            while (mbdWarpPipeObj->velocity.x <= 70.0f) {
-                mbdWarpPipeObj->velocity.x += 4.0f;
+            while (mbdHostObj->velocity.x <= 70.0f) {
+                mbdHostObj->velocity.x += 4.0f;
                 HuPrcVSleep();
             }
             break;
         case 1:
-            while (mbdWarpPipeObj->velocity.x <= 120.0f) {
-                mbdWarpPipeObj->velocity.x += 2.5f;
-                mbdWarpPipeObj->coords.x += 2.5f;
+            while (mbdHostObj->velocity.x <= 120.0f) {
+                mbdHostObj->velocity.x += 2.5f;
+                mbdHostObj->coords.x += 2.5f;
                 HuPrcVSleep();
             }
             break;
@@ -206,15 +209,15 @@ void MBDWarpPipeRaiseExec(s32 mode) {
             speed = 3.0f;
             angle = 0.0f;
             for (i = 0; i < 35; i++) {
-                mbdWarpPipeObj->velocity.x += speed;
+                mbdHostObj->velocity.x += speed;
                 speed -= 0.2f;
-                mbdWarpPipeObj->coords.x += 2.0f;
+                mbdHostObj->coords.x += 2.0f;
                 if (i > 10) {
-                    sincosdf(angle, &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1], &HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0]);
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[4] = -HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[1];
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[5] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[0];
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[2] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[3] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[7] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[6] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[8] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[9] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[11] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[12] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[13] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[14] = 0.0f;
-                    HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[10] = HmfModelData[mbdWarpPipeObj->omObj1->model[0]].mtx[15] = 1.0f;
+                    sincosdf(angle, &HmfModelData[mbdHostObj->omObj1->model[0]].mtx[1], &HmfModelData[mbdHostObj->omObj1->model[0]].mtx[0]);
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[4] = -HmfModelData[mbdHostObj->omObj1->model[0]].mtx[1];
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[5] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[0];
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[2] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[3] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[7] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[6] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[8] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[9] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[11] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[12] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[13] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[14] = 0.0f;
+                    HmfModelData[mbdHostObj->omObj1->model[0]].mtx[10] = HmfModelData[mbdHostObj->omObj1->model[0]].mtx[15] = 1.0f;
                     angle -= 3.0f;
                 }
                 HuPrcVSleep();
@@ -223,8 +226,8 @@ void MBDWarpPipeRaiseExec(s32 mode) {
     }
 }
 
-// Play the light effect around the pipe.
-void MBDWarpPipeLightAnim(s32 arg0) {
+// Play the light effect around the host.
+void MBDHostLightAnim(s32 arg0) {
     Vec pos;
     f32 base;
     f32 angle;
@@ -232,99 +235,99 @@ void MBDWarpPipeLightAnim(s32 arg0) {
 
     switch (arg0) {
         case 0:
-            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB0004, 0xAA9);
-            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
-            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 1.0f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
-            HuVecCopy3F(&pos, &mbdWarpPipeObj->coords);
-            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
+            mbdHostLightModel = HuParticleEmitterCreate(0xB0004, 0xAA9);
+            Hu3DModelCameraSet(mbdHostLightModel, 1);
+            HuParticleEmitterParamSet(mbdHostLightModel, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdHostLightModel, 10.0f);
+            HuVecCopy3F(&pos, &mbdHostObj->coords);
+            base = MBDVecAngleGet(&mbdHostObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
-                HuVecCopyXYZ(&mbdWarpPipeObj->coords, sindf(i) * 12.0f + pos.x, pos.y, cosdf(i) * 2.0f + pos.z);
+                HuParticleEmitterPosSet(mbdHostLightModel, mbdHostObj->coords.x, mbdHostObj->velocity.x, mbdHostObj->coords.z);
+                HuVecCopyXYZ(&mbdHostObj->coords, sindf(i) * 12.0f + pos.x, pos.y, cosdf(i) * 2.0f + pos.z);
                 angle = i * 3;
                 angle += base;
-                mbdWarpPipeObj->rot.z = cosdf(angle);
-                mbdWarpPipeObj->rot.x = sindf(angle);
+                mbdHostObj->rot.z = cosdf(angle);
+                mbdHostObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 1:
-            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB0004, 0xAA9);
-            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
-            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 1.0f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
-            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
+            mbdHostLightModel = HuParticleEmitterCreate(0xB0004, 0xAA9);
+            Hu3DModelCameraSet(mbdHostLightModel, 1);
+            HuParticleEmitterParamSet(mbdHostLightModel, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdHostLightModel, 10.0f);
+            base = MBDVecAngleGet(&mbdHostObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
+                HuParticleEmitterPosSet(mbdHostLightModel, mbdHostObj->coords.x, mbdHostObj->velocity.x, mbdHostObj->coords.z);
                 angle = i * 3;
                 angle += base;
-                mbdWarpPipeObj->rot.z = cosdf(angle);
-                mbdWarpPipeObj->rot.x = sindf(angle);
+                mbdHostObj->rot.z = cosdf(angle);
+                mbdHostObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 2:
-            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
+            base = MBDVecAngleGet(&mbdHostObj->rot);
             for (i = 0; i <= 720; i += 15) {
                 angle = i * 3;
                 angle += base;
-                mbdWarpPipeObj->rot.z = cosdf(angle);
-                mbdWarpPipeObj->rot.x = sindf(angle);
+                mbdHostObj->rot.z = cosdf(angle);
+                mbdHostObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 3:
-            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB000C, 0xAA9);
-            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
-            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 0.3f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
-            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
+            mbdHostLightModel = HuParticleEmitterCreate(0xB000C, 0xAA9);
+            Hu3DModelCameraSet(mbdHostLightModel, 1);
+            HuParticleEmitterParamSet(mbdHostLightModel, 0.3f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdHostLightModel, 10.0f);
+            base = MBDVecAngleGet(&mbdHostObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
+                HuParticleEmitterPosSet(mbdHostLightModel, mbdHostObj->coords.x, mbdHostObj->velocity.x, mbdHostObj->coords.z);
                 angle = i * 3;
                 angle += base;
-                mbdWarpPipeObj->rot.z = cosdf(angle);
-                mbdWarpPipeObj->rot.x = sindf(angle);
+                mbdHostObj->rot.z = cosdf(angle);
+                mbdHostObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
         case 4:
-            mbdWarpPipeLightModel = HuParticleEmitterCreate(0xB0005, 0xAA9);
-            Hu3DModelCameraSet(mbdWarpPipeLightModel, 1);
-            HuParticleEmitterParamSet(mbdWarpPipeLightModel, 1.0f, 30.0f, 1.0f);
-            HuParticleEmitterWidthSet(mbdWarpPipeLightModel, 10.0f);
-            base = MBDVecAngleGet(&mbdWarpPipeObj->rot);
+            mbdHostLightModel = HuParticleEmitterCreate(0xB0005, 0xAA9);
+            Hu3DModelCameraSet(mbdHostLightModel, 1);
+            HuParticleEmitterParamSet(mbdHostLightModel, 1.0f, 30.0f, 1.0f);
+            HuParticleEmitterWidthSet(mbdHostLightModel, 10.0f);
+            base = MBDVecAngleGet(&mbdHostObj->rot);
             for (i = 0; i <= 720; i += 15) {
-                HuParticleEmitterPosSet(mbdWarpPipeLightModel, mbdWarpPipeObj->coords.x, mbdWarpPipeObj->velocity.x, mbdWarpPipeObj->coords.z);
+                HuParticleEmitterPosSet(mbdHostLightModel, mbdHostObj->coords.x, mbdHostObj->velocity.x, mbdHostObj->coords.z);
                 angle = i * 3;
                 angle += base;
-                mbdWarpPipeObj->rot.z = cosdf(angle);
-                mbdWarpPipeObj->rot.x = sindf(angle);
+                mbdHostObj->rot.z = cosdf(angle);
+                mbdHostObj->rot.x = sindf(angle);
                 HuPrcVSleep();
             }
             break;
     }
-    if (mbdWarpPipeLightModel != -1) {
-        HuParticleEmitterKill(mbdWarpPipeLightModel);
-        mbdWarpPipeLightModel = -1;
+    if (mbdHostLightModel != -1) {
+        HuParticleEmitterKill(mbdHostLightModel);
+        mbdHostLightModel = -1;
     }
 }
 
-// Create the pipe and bring it down.
-s32 MBDWarpPipeAppear(Vec *pos) {
-    mbdWarpPipeObj = (s32)MBDModelCreate(0x3E, NULL);
-    MBDModelTempAllocFree((Object *)mbdWarpPipeObj);
-    HuVecCopy3F(&((Object *)mbdWarpPipeObj)->coords, pos);
-    ((Object *)mbdWarpPipeObj)->velocity.x = 120.0f;
+// Creates the guide (object 0x3E) as the host instead, and brings it down.
+s32 MBDHostGuideAppear(Vec *pos) {
+    mbdHostObj = (s32)MBDModelCreate(0x3E, NULL);
+    MBDModelTempAllocFree((Object *)mbdHostObj);
+    HuVecCopy3F(&((Object *)mbdHostObj)->coords, pos);
+    ((Object *)mbdHostObj)->velocity.x = 120.0f;
     do {
-        ((Object *)mbdWarpPipeObj)->velocity.x -= 2.5f;
+        ((Object *)mbdHostObj)->velocity.x -= 2.5f;
         HuPrcVSleep();
-    } while (((Object *)mbdWarpPipeObj)->velocity.x >= 30.0f);
-    mbdWarpPipeBobProc = MBDObjBobCreate((omObjData *)mbdWarpPipeObj, 5.0f, 2.0f);
-    return mbdWarpPipeObj;
+    } while (((Object *)mbdHostObj)->velocity.x >= 30.0f);
+    mbdHostBobProc = MBDObjBobCreate((omObjData *)mbdHostObj, 5.0f, 2.0f);
+    return mbdHostObj;
 }
 
-// Get the pipe object.
-s32 MBDWarpPipeObjGet(void) {
-    return (s32)mbdWarpPipeObj;
+// Get the host object.
+s32 MBDHostObjGet(void) {
+    return (s32)mbdHostObj;
 }

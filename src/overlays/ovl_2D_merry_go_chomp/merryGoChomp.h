@@ -10,7 +10,8 @@
 // The others climb back to their start spots and the next round uses a ride with one seat
 // less: five, then four, then three. After three rounds one player is left.
 //
-// Each caught player gets a bonus coin value of 3, 2 or 1 by round. The last one gets 0.
+// This is a battle minigame, so bonusCoin holds the final place (0 is first): 3, 2 and 1 for the
+// players caught in rounds one to three, and 0 for the one who is left.
 //
 // Phases (merryGoChomp_Phase): 0 new round, 1 a player chooses a seat, 2 jump, 3 spin up,
 // 4 and 8 slow down and stop, 5 catch, 6 nobody caught, 7 spin up again, 9 climb back,

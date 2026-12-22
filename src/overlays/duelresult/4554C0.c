@@ -318,11 +318,11 @@ void duelResult_UpdateRideSwoop(omObjData *obj) {
     }
 }
 
-// Swings the judge out to the side and back.
-void duelResult_UpdateJudgeSwoop(omObjData *obj) {
+// Swings the guide out to the side and back.
+void duelResult_UpdateGuideSwoop(omObjData *obj) {
     Object *o;
 
-    o = duelResult_Judge;
+    o = duelResult_Guide;
     obj->work[0]++;
     o->coords.x += sindf(obj->work[0] * 180.0f / obj->work[2]) * 700.0f;
     o->coords.y += sindf(obj->work[0] * 180.0f / obj->work[2]) * 0.0f;
@@ -738,17 +738,17 @@ void duelResult_PlayResults(void) {
         MBDModelTempAllocFree(duelResult_Rides[i]);
     }
     rideSpin = omAddObj(0x1000, 0, 0, -1, duelResult_UpdateRideSpin);
-    duelResult_Judge = MBDModelCreate(0x3E, &duelResult_JudgeCreateArg);
-    duelResult_Judge->flags |= 1;
-    HuVecCopy3F(&duelResult_Judge->coords, &duelResult_JudgeStartPos);
-    duelResult_Judge->rot.x = sindf(10.0f);
-    duelResult_Judge->rot.z = cosdf(10.0f);
-    duelResult_JudgeFaces[0] = duelResult_CreateFaceAnim(duelResult_Judge->omObj1->model[0], 0xA007E, "c204n_0_DEF");
-    duelResult_JudgeFaces[1] = duelResult_LoadFaceAnim(0xA0081);
-    duelResult_JudgeFaces[2] = duelResult_LoadFaceAnim(0xA0080);
-    duelResult_JudgeFaces[3] = duelResult_LoadFaceAnim(0xA0084);
-    duelResult_JudgeFaces[4] = duelResult_LoadFaceAnim(0xA0082);
-    duelResult_SetFaceAnim(duelResult_Judge->omObj1->model[0], duelResult_JudgeFaces[0]);
+    duelResult_Guide = MBDModelCreate(0x3E, &duelResult_GuideCreateArg);
+    duelResult_Guide->flags |= 1;
+    HuVecCopy3F(&duelResult_Guide->coords, &duelResult_GuideStartPos);
+    duelResult_Guide->rot.x = sindf(10.0f);
+    duelResult_Guide->rot.z = cosdf(10.0f);
+    duelResult_GuideFaces[0] = duelResult_CreateFaceAnim(duelResult_Guide->omObj1->model[0], 0xA007E, "c204n_0_DEF");
+    duelResult_GuideFaces[1] = duelResult_LoadFaceAnim(0xA0081);
+    duelResult_GuideFaces[2] = duelResult_LoadFaceAnim(0xA0080);
+    duelResult_GuideFaces[3] = duelResult_LoadFaceAnim(0xA0084);
+    duelResult_GuideFaces[4] = duelResult_LoadFaceAnim(0xA0082);
+    duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[0]);
     cam = HuParticleEmitterCreate(0xB0004, 0x6A9);
     HuParticleEmitterParamSet(cam, 10.0f, 30.0f, 8.0f);
     HuParticleFlagSet(cam, 1, 0);
@@ -766,12 +766,12 @@ void duelResult_PlayResults(void) {
     }
     HuPrcSleep(40);
     i = 0;
-    HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&duelResult_Judge->coords, &duelResult_JudgeCenterPos, &duelResult_Judge->coords, 60));
-    omAddObj(0x3FFF, 0, 0, -1, duelResult_UpdateJudgeSwoop)->work[2] = 60;
-    MBDMotionSet(duelResult_Judge, 0, 2);
+    HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&duelResult_Guide->coords, &duelResult_GuideCenterPos, &duelResult_Guide->coords, 60));
+    omAddObj(0x3FFF, 0, 0, -1, duelResult_UpdateGuideSwoop)->work[2] = 60;
+    MBDMotionSet(duelResult_Guide, 0, 2);
     HuParticleFlagSet(cam, 0, 1);
     while (TRUE) {
-        HuParticleEmitterPosSet(cam, duelResult_Judge->coords.x, duelResult_Judge->coords.y + 100.0f, duelResult_Judge->coords.z);
+        HuParticleEmitterPosSet(cam, duelResult_Guide->coords.x, duelResult_Guide->coords.y + 100.0f, duelResult_Guide->coords.z);
         if (HuPrcChildGet(HuPrcCurrentGet()) == 0) {
             break;
         }
@@ -783,10 +783,10 @@ void duelResult_PlayResults(void) {
     }
     HuParticleFlagSet(cam, 1, 0);
     rideSpin->work[0] = 1;
-    MBDMotionSet(duelResult_Judge, 1, 0);
+    MBDMotionSet(duelResult_Guide, 1, 0);
     HuPrcSleep(22);
-    duelResult_SetFaceAnim(duelResult_Judge->omObj1->model[0], duelResult_JudgeFaces[0]);
-    MBDFollowObjCreate(duelResult_Judge, -1, 2);
+    duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[0]);
+    MBDFollowObjCreate(duelResult_Guide, -1, 2);
     HuAudFXPlay(0x2A8);
     HuPrcSleep(10);
     for (i = 0; i < 2; i++) {
@@ -846,7 +846,7 @@ void duelResult_PlayResults(void) {
                 MBDMotionSet(duelResult_Players[i]->player_obj, 3, 0);
             }
             HuAudFXPlay(0x2A9);
-            duelResult_SetFaceAnim(duelResult_Judge->omObj1->model[0], duelResult_JudgeFaces[4]);
+            duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[4]);
             spr = MBDSprSetCreate(1, 0);
             data = DataRead(0x130134);
             *spr->unk_0C = HuSprResRead(data);
@@ -876,9 +876,9 @@ void duelResult_PlayResults(void) {
                     if (!(j & 0xFF)) {
                         n ^= 1;
                         if (n == 0) {
-                            duelResult_SetFaceAnim(duelResult_Judge->omObj1->model[0], duelResult_JudgeFaces[4]);
+                            duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[4]);
                         } else {
-                            duelResult_SetFaceAnim(duelResult_Judge->omObj1->model[0], duelResult_JudgeFaces[2]);
+                            duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[2]);
                         }
                     }
                     HuPrcVSleep();
@@ -892,7 +892,7 @@ void duelResult_PlayResults(void) {
             return;
         }
     }
-    duelResult_SetFaceAnim(duelResult_Judge->omObj1->model[0], duelResult_JudgeFaces[1]);
+    duelResult_SetFaceAnim(duelResult_Guide->omObj1->model[0], duelResult_GuideFaces[1]);
     MBDDlgWinExecQuiet(-1, 0x2002);
     for (j = 0; j < 2; j++) {
         score[j] = GwPlayer[j].star * 1000 + GwPlayer[j].coin;
@@ -912,7 +912,7 @@ void duelResult_PlayResults(void) {
     duelResult_Host = MBDModelCreate(0x3B, NULL);
     HuAuraCreateDefault(duelResult_Host->omObj1->model[0]);
     HuVecCopy3F(&duelResult_Host->coords, &duelResult_HostStartPos);
-    HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&duelResult_Judge->coords, &duelResult_JudgeSidePos, &duelResult_Judge->coords, 20));
+    HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&duelResult_Guide->coords, &duelResult_GuideSidePos, &duelResult_Guide->coords, 20));
     HuAudFXPlay(0x16D);
     HuPrcChildLink(HuPrcCurrentGet(), MBDPlayerPosMoveCreate(&duelResult_Host->coords, &duelResult_HostShowPos, &duelResult_Host->coords, 40));
     HuParticleEmitterParamSet(cam, 15.0f, 30.0f, 20.0f);
@@ -1110,7 +1110,7 @@ void duelResult_PlayResults(void) {
     }
     HuAuraKill(duelResult_Host->omObj1->model[0]);
     MBDModelKill(duelResult_Host);
-    MBDModelKill(duelResult_Judge);
+    MBDModelKill(duelResult_Guide);
     HuWinAllKill();
     duelResult_CleanupDoneF = 1;
     HuParticleEmitterKill(cam);

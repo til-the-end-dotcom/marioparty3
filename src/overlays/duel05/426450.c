@@ -98,19 +98,19 @@ void MBDCoinTakeCreate(s32, s32);
 void MBDPlayerMotionSet(s32, s32, s32);
 void duel05_LandEventExec(s32);
 
-void MBDWarpPipeCreate(Vec *);
-void MBDWarpPipeLowerQuiet(s32);
-void MBDWarpPipeBobStart(void);
+void MBDHostCreate(Vec *);
+void MBDHostLowerQuiet(s32);
+void MBDHostBobStart(void);
 void *MBDPlayerVibrateObjCreate(s16, s16, s32);
-void MBDWarpPipeLightAnim(s32);
+void MBDHostLightAnim(s32);
 void MBDPlayerVibrateObjKill(void *);
-void MBDWarpPipeBobStop(void);
-void MBDWarpPipeRaiseExec(s32);
-void MBDWarpPipeKill(void);
+void MBDHostBobStop(void);
+void MBDHostRaiseExec(s32);
+void MBDHostKill(void);
 void MBDPlayerMotionSetCur(s32, s16, s32);
 void MBDModelMotionWait(void *);
 
-Process *MBDWarpPipeRaiseCreate(s32);
+Process *MBDHostRaiseCreate(s32);
 Process *MBDSideBannerCreate(s32);
 void MBDModelKill(Object *);
 Object *MBDGetPlayerPartnerRef(s32, s32);
@@ -3623,9 +3623,9 @@ void duel05_LandEventExec(s32 arg0) {
         MBDDlgWinExecCenter(0x1F00);
         Duel_PowerDownPartners(arg0);
     }
-    MBDWarpPipeCreate(&MBDMasuGet(duel05_HopMasuTbl[arg0 * 6])->coords);
-    MBDWarpPipeLowerSe(0);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&MBDMasuGet(duel05_HopMasuTbl[arg0 * 6])->coords);
+    MBDHostLowerSe(0);
+    MBDHostBobStart();
     HuAudFXPlay(0x159);
     MBDDlgWinExec(0x16, 0x1F01);
     MBDPlayerMotionSetCur(-1, 6, 0);
@@ -3779,9 +3779,9 @@ void duel05_LandEventExec(s32 arg0) {
     }
     MBDPartnerSwapExec();
     MBDDlgWinExec(0x16, 0x1F06);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(0);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(0);
+    MBDHostKill();
     MBDDiceNumberDraw(arg0);
     HuPrcChildLink(HuPrcCurrentGet(), MBDCameraZoomMotStart(1.7f));
     HuPrcChildWait();
@@ -4160,7 +4160,7 @@ void duel05_BankEventExec(void) {
         Hu3DMotionSpeedSet(duel05_BankMapModel->omObj1->model[0], 1.0f);
         duel05_BankCoinUpdate();
         MBDStatusFlipOut(-1);
-        MBDWarpPipeAppear(&pos);
+        MBDHostGuideAppear(&pos);
         if (sys->current_turn < 11) {
             sprintf(buf, "20");
         } else if (sys->current_turn >= 20) {
@@ -4191,16 +4191,16 @@ void duel05_StarRestoreEventExec(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
 
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1FF);
     window = MBDPlayerVibrateObjCreate(-1, 3, 5);
-    MBDWarpPipeLightAnim(3);
+    MBDHostLightAnim(3);
     MBDPlayerVibrateObjKill(window);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(2);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(2);
+    MBDHostKill();
     MBDPlayerMotionSetCur(-1, 6, 0);
     CharFXPlayPlayer(0x2BD, GwSystem.current_player_index);
     MBDModelMotionWait(player->player_obj);
@@ -4263,7 +4263,7 @@ void MBDDlgWinClose(void);
 void MBDDlgWinKill(void);
 extern s32 D_80101200_shared_board[];
 
-// Take the player off the board with the warp pipe effect.
+// Take the player off the board with the effect of MBDWarpOutCreate.
 void duel05_WarpAwayExec(void) {
     GW_PLAYER *player;
     Object *model;
@@ -4276,12 +4276,12 @@ void duel05_WarpAwayExec(void) {
     cur = (s16)MBDGetCurrentPlayerIndex();
     other = (cur + 1) & 1;
     player = MBDGetPlayerStruct(-1);
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuPrcSleep(10);
     HuAudFXPlay(0x1F6);
-    MBDWarpPipeLightAnim(1);
+    MBDHostLightAnim(1);
     HuPrcSleep(15);
 
     model = MBDModelCreate(0x21, NULL);
@@ -4320,31 +4320,31 @@ void duel05_WarpAwayExec(void) {
     MBDDlgWinInsertCreate(0x16, 0x1F2B, D_80101200_shared_board[GwPlayer[GwSystem.current_player_index ^ 1].chr], 0, 0, 0, 0);
     MBDDlgWinClose();
     MBDDlgWinKill();
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(2);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(2);
+    MBDHostKill();
     MBDPlayerMotionSetCur(-1, 6, 0);
     CharFXPlayPlayer(0x2BD, GwSystem.current_player_index);
     MBDModelMotionWait(player->player_obj);
     MBDPlayerMotionSetCur(-1, -1, 2);
 }
 
-// Run a space event shown with the warp pipe.
-void duel05_PipeVisitExec0(void) {
+// Run a space event presented by the host.
+void duel05_HostVisitExec0(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
     Object *partners[2];
 
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1F6);
     window = MBDPlayerVibrateObjCreate(-1, 0, 5);
-    MBDWarpPipeLightAnim(0);
+    MBDHostLightAnim(0);
     MBDPlayerVibrateObjKill(window);
-    MBDWarpPipeBobStop();
-    HuPrcChildLink(HuPrcCurrentGet(), MBDWarpPipeRaiseCreate(2));
+    MBDHostBobStop();
+    HuPrcChildLink(HuPrcCurrentGet(), MBDHostRaiseCreate(2));
     partners[0] = NULL;
     partners[1] = NULL;
     if (player->stats.partners.frontID != -1) {
@@ -4371,25 +4371,25 @@ void duel05_PipeVisitExec0(void) {
     Duel_PowerUpPartners(system->current_player_index);
     HuPrcChildLink(HuPrcCurrentGet(), MBDSideBannerCreate(0));
     HuPrcChildWait();
-    MBDWarpPipeKill();
+    MBDHostKill();
 }
 
-// Run a space event shown with the warp pipe.
-void duel05_PipeVisitExec1(void) {
+// Run a space event presented by the host.
+void duel05_HostVisitExec1(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     void *window;
     Object *partners[2];
 
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1FB);
     window = MBDPlayerVibrateObjCreate(-1, 0, 5);
-    MBDWarpPipeLightAnim(4);
+    MBDHostLightAnim(4);
     MBDPlayerVibrateObjKill(window);
-    MBDWarpPipeBobStop();
-    HuPrcChildLink(HuPrcCurrentGet(), MBDWarpPipeRaiseCreate(2));
+    MBDHostBobStop();
+    HuPrcChildLink(HuPrcCurrentGet(), MBDHostRaiseCreate(2));
     partners[0] = NULL;
     partners[1] = NULL;
     if (player->stats.partners.frontID != -1) {
@@ -4416,11 +4416,11 @@ void duel05_PipeVisitExec1(void) {
     HuAudFXPlay(0x1FC);
     HuPrcChildLink(HuPrcCurrentGet(), MBDSideBannerCreate(1));
     HuPrcChildWait();
-    MBDWarpPipeKill();
+    MBDHostKill();
 }
 
-// Run a warp pipe event with a particle effect.
-void duel05_PipeCoinExec(void) {
+// Run a host event with a particle effect.
+void duel05_HostCoinExec(void) {
     GW_PLAYER *player = MBDGetPlayerStruct(-1);
     s32 index = MBDGetCurrentPlayerIndex();
     Object *obj;
@@ -4428,11 +4428,11 @@ void duel05_PipeCoinExec(void) {
     f32 ang;
 
     MBDPtclRiseCreate(&player->player_obj->coords);
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuAudFXPlay(0x1F6);
-    MBDWarpPipeLightAnim(1);
+    MBDHostLightAnim(1);
     HuAudFXPlay(0x1FD);
     MBDPtclRiseStart();
     window = MBDPlayerVibrateObjCreate(-1, 1, 5);
@@ -4478,15 +4478,15 @@ void duel05_PipeCoinExec(void) {
     MBDPtclRiseKill();
     HuAudFXPlay(0x159);
     MBDDlgWinExec(0x16, 0x1F2C);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(1);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(1);
+    MBDHostKill();
 }
 
 void MBDMasuItemReset(void);
 
-// Run a warp pipe event that brings out a model.
-void duel05_PipeModelExec(void) {
+// Run a host event that brings out a model.
+void duel05_HostModelExec(void) {
     GW_PLAYER *player;
     Object *model;
     void *vib[2];
@@ -4494,12 +4494,12 @@ void duel05_PipeModelExec(void) {
     f32 angle;
 
     player = MBDGetPlayerStruct(-1);
-    MBDWarpPipeCreate(&player->player_obj->coords);
-    MBDWarpPipeLowerQuiet(1);
-    MBDWarpPipeBobStart();
+    MBDHostCreate(&player->player_obj->coords);
+    MBDHostLowerQuiet(1);
+    MBDHostBobStart();
     HuPrcSleep(10);
     HuAudFXPlay(0x1FB);
-    MBDWarpPipeLightAnim(4);
+    MBDHostLightAnim(4);
     HuPrcSleep(15);
 
     model = MBDModelCreate(0x22, NULL);
@@ -4535,9 +4535,9 @@ void duel05_PipeModelExec(void) {
     HuPrcSleep(15);
     HuAudFXPlay(0x159);
     MBDDlgWinExec(0x16, 0x1F2D);
-    MBDWarpPipeBobStop();
-    MBDWarpPipeRaiseExec(2);
-    MBDWarpPipeKill();
+    MBDHostBobStop();
+    MBDHostRaiseExec(2);
+    MBDHostKill();
     CharFXPlay(0x286, GwPlayer[GwSystem.current_player_index].chr);
     MBDPlayerMotionSetCur(-1, 5, 0);
     MBDModelMotionWait(player->player_obj);

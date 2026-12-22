@@ -1,0 +1,118 @@
+old	proposed	reason	confidence
+func_80052330_main	HuSprInit	Sets up the sprite system: clears all groups and resource tables, builds the 2D projection and registers the two draw callbacks.	sure
+func_80052468_main	HuSprGrpAlloc	Allocates a group with room for arg0 members (arg1 is the hierarchy type) and puts it at the head of the group list.	likely
+func_80052518_main	HuSprMemberFree	Frees one member sprite and the buffers it owns.	likely
+func_80052700_main	HuSprGrpKillAll	Frees every sprite group.	sure
+func_800528EC_main	HuSprGrpMemberKill	Removes `count` members starting at `member` and shrinks the group. An emptied group is killed.	likely
+func_80052A90_main	HuSprGrpMemberAdd	Inserts `count` new sprites after `member` (-1 puts them at the front). The group keeps its id. The first new sprite gets member 0 as its parent.	likely
+func_80052DD8_main	HuSprAnmReset	Resets animation playback state: no image resource, normal speed.	likely
+func_80052E14_main	HuSprAnmLoad	Copies a sprite's saved animation fields into its HuSprAnm before the animation code runs.	likely
+func_80052E68_main	HuSprMemberInit	Gives `count` new members their default values.	likely
+func_800530AC_main	HuSprDrawListBuild	Links all visible sprites into one list, highest priority first, so they are drawn back to front. The old list is returned unchanged if nothing affecting the order has changed.	likely
+func_8005338C_main	HuSprGrpTreeBuild	Turns each member's parent index into first-child and next-sibling links. Returns the index of the root.	likely
+func_800534C8_main	HuSprMtxMul	Multiplies two 3x2 2D matrices: a2 = a0 * a1.	likely
+func_80053558_main	HuSprUpdateAll	Updates every sprite before drawing. A dirty group also recomputes screen positions according to its type: 0 no parents, 1 rotation follows the parent, 2 position follows the parent (scaled offset), 3 both, 4 full 2D matrix (parent rotation moves the child), 5 same as 4 and rotation is added too.	likely
+func_80054170_main	HuSprWorkAlloc	Replaces this frame buffer's sprite work memory with a block of the size counted during the update.	guess
+func_80054218_main	HuSprDraw	Draw callback for all sprites. Sprites without attribute 0x4000 are also chained into a display list that func_80054658_main draws again in a later pass.	likely
+func_80054658_main	HuSprDrawReplay	Second draw callback: replays the display list saved by func_80054218_main.	likely
+func_80054904_main	HuSprPosSet	Sets a sprite's position. The group is only marked dirty if it changed.	sure
+func_800549C0_main	HuSprDepthSet	Sets the sprite's depth value (the one func_80054B1C_main computes).	likely
+func_800549F4_main	HuSprVecXform	Transforms the vector (x, y, z, w) by a fixed-point matrix.	likely
+func_80054B1C_main	HuSprPos3DSet	Places a sprite on screen over a 3D point seen by camera `cam`, and sets its depth. Returns half the height of the view at that distance.	likely
+func_80054EE0_main	HuSprPosScale3DSet	Same as func_80054B1C_main, and also scales the sprite with distance.	likely
+func_80054FF8_main	HuSprImageSet	Sets which image of the resource the sprite shows.	likely
+func_80055024_main	HuSprResSet	Gives a sprite a loaded resource (slot arg2) and restarts it on animation arg3.	likely
+func_800550B4_main	HuSprAnmSpeedSet	Sets the animation speed (time added per update).	sure
+func_800550F4_main	HuSprAnmModeSet	Sets the playback mode: 0 stopped, 1 frame list, 2 cycle images, 3 ping-pong images.	likely
+func_80055140_main	HuSprAnmSet	Selects animation arg2 and starts it at frame arg3.	likely
+func_80055194_main	HuSprResGet	Returns the loaded sprite resource in slot arg0.	likely
+func_800551AC_main	HuSprAnmFlagsGet	Returns the animation flags: 1 updated, 2 finished, 4 frame changed, 8 looped or bounced.	likely
+func_800552DC_main	HuSprZRotSet	Sets the sprite's rotation in degrees.	sure
+func_80055420_main	HuSprColorSet	Sets the sprite's primitive color.	sure
+func_80055458_main	HuSprAlphaSet	Sets the sprite opacity (0x100, the default, is opaque).	sure
+func_80055484_main	HuSprColorAlphaSet	Sets color and transparency together.	sure
+func_800554C4_main	HuSprParentSet	Sets the parent member used by grouped transforms (-1 for none).	sure
+func_800554F0_main	HuSprOffsetSet	Sets the sprite's frame offset. The next animation update overwrites it.	guess
+func_80055548_main	HuSprRectSet	Sets the rectangle (x0, y0, x1, y1) the image is stretched or tiled over.	likely
+func_80055588_main	HuSprTexScaleSet	Sets the texture scale. Callers pass floats through these integer arguments.	likely
+func_800555B8_main	HuSprTexMaskSet	Sets the texture wrap masks (power of two of the repeat size).	likely
+func_800555E8_main	HuSprScissorSet	Sets the sprite's scissor rectangle (default is the whole 320x240 screen).	sure
+func_80055628_main	HuSprResInit	Empties the sprite resource table.	likely
+func_800557A0_main	HuSprResKillAll	Frees every sprite resource.	likely
+func_80055810_main	HuSprResRead	Loads a sprite resource from file data (images, palette, animations). Returns its slot, or -1.	likely
+func_80055DBC_main	HuSprResCreate	Creates a blank resource with arg4 images of arg0 x arg1, arg2 bits per pixel and arg3 palette colors.	likely
+func_80055FF4_main	HuSprAnmInit	Sets up a stand-alone animation on resource arg1, with animation arg2 and playback mode arg3.	likely
+func_80056054_main	HuSprAnmRead	Loads a resource and sets up an animation on it.	likely
+func_800560B8_main	HuSprResImageGet	Returns image entry arg1 of a resource.	likely
+func_800560D8_main	HuSprImageGet	Returns image entry arg1 of the resource in slot arg0.	likely
+func_80056108_main	HuSprAnmImageGet	Returns the image entry the animation is showing.	likely
+func_80056128_main	HuSprResPixelsGet	Returns the pixel data of image arg1.	likely
+func_8005614C_main	HuSprPixelsGet	Returns the pixel data of image arg1 in slot arg0.	likely
+func_80056180_main	HuSprResPixelsSet	Frees image arg1's pixel data and replaces it with arg2.	likely
+func_800561D0_main	HuSprPixelsSet	Same as func_80056180_main, by resource slot.	likely
+func_80056230_main	HuSprAnmPixelsGet	Returns the pixel data of the image the animation is showing.	likely
+func_80056254_main	HuSprResPaletteGet	Returns a resource's palette.	likely
+func_80056260_main	HuSprPaletteGet	Returns the palette of the resource in slot arg0.	likely
+func_8005627C_main	HuSprResPaletteSet	Frees a resource's palette and replaces it.	likely
+func_800562BC_main	HuSprPaletteSet	Same as func_8005627C_main, by resource slot.	likely
+func_8005630C_main	HuSprAnmRefresh	Fills in the image and offsets for the current frame without advancing time. Returns -1 if there is no resource.	likely
+func_800563A4_main	HuSprAnmUpdate	Advances an animation by one update according to its playback mode.	likely
+func_80056650_main	HuSprMemberUpdate	Runs a sprite's animation (held while paused unless attribute 0x1000000 is set), then copies the result back and combines the two scale factors.	likely
+func_80056758_main	HuSprDrawPrepare	Works out the draw attributes. A rotated sprite, or one with certain attributes, is drawn in strips that fit in texture memory, and the work memory those need is counted or allocated.	guess
+func_80056BAC_main	HuSprClose	Frees all groups, resources, palette animations and frame work memory.	likely
+func_80056C74_main	HuSprRead16	Reads a big-endian u16 and advances the pointer.	likely
+func_80056C98_main	HuSprRead32	Reads a big-endian u32 and advances the pointer.	likely
+func_80056CD0_main	HuSprPalAnmInit	Empties the palette animation table.	likely
+func_80056D18_main	HuSprPalAnmRead	Parses palette animation data into a free table slot. Returns the slot, or -1.	likely
+func_80056F80_main	HuSprPalAnmKill	Frees the palette animation in slot arg0.	likely
+func_800570A8_main	HuSprPalAnmSet	Attaches a palette animation to a sprite and rewinds it.	likely
+func_8005712C_main	HuSprPalAnmSpeedSet	Sets the palette animation speed. The argument holds a float.	likely
+func_80057158_main	HuSprPalAnmKillAll	Frees every palette animation.	likely
+func_800571C8_main	HuSprPalAnmUpdate	Steps each palette color track. If any changed, builds a new palette in the next of three buffers.	likely
+func_8004A5C4_main	HuAudSubSeqPlay	Starts a second sequence, such as a jingle, without stopping the main one. Returns its slot.	likely
+func_8004A650_main	HuAudSubSeqResumeSet	Fade the main music back in over arg0 frames once the second sequence has finished.	likely
+func_8004A670_main	HuAudSeqVolFadeOut	Fades the main music to silence over arg0 frames without stopping it (0 = at once).	likely
+func_8004A72C_main	HuAudSeqVolFadeIn	Fades the main music back to the volume it had before func_8004A670_main (0 = at once).	likely
+func_8004A7C4_main	HuAudSubSeqVolFadeOut	Same as func_8004A670_main for the second sequence.	likely
+func_8004A880_main	HuAudSubSeqVolFadeIn	Same as func_8004A72C_main for the second sequence.	likely
+func_8004A918_main	HuAudSubSeqPlaySilent	Starts the second sequence muted, remembering full volume so it can be faded in.	likely
+func_8004A950_main	HuAudSeqStop	Stops the main music.	sure
+func_8004A9DC_main	HuAudSeqVolSet	Sets the main music volume.	sure
+func_8004AA04_main	HuAudSeqMasterVolSet	Sets the volume applied to all sequences and cancels their fade outs.	likely
+func_8004AA38_main	HuAudSeqTempoSet	Sets the main music tempo in beats per minute.	sure
+func_8004AA60_main	HuAudSeqTempoGet	Returns the main music tempo in beats per minute.	likely
+func_8004AAD0_main	HuAudFXVolSet	Sets one channel's volume and remembers it.	sure
+func_8004AB0C_main	HuAudFXFadeOutAll	Fades out and stops every sound effect channel over arg0 frames.	likely
+func_8004AB7C_main	HuAudFXVolSetAll	Sets every channel's volume.	sure
+func_8004AC5C_main	HuAudFXPlayPlayer	Plays a sound on the channels reserved for player arg1.	likely
+func_8004AC98_main	HuAudFXPlayPlayerChecked	func_8004AC5C_main, skipped when sound is disabled or the id is 0.	likely
+func_8004ACE0_main	CharFXPlayPlayer	Plays player arg1's character voice on that player's channels.	likely
+func_8004AD70_main	HuAudFXStopAll	Stops every channel.	sure
+func_8004AD8C_main	HuAudFXStopId	Stops the channel playing sound arg0. Returns the channel, or -1.	likely
+func_8004ADDC_main	HuAudFXPanSetAll	Sets the pan of every channel.	likely
+func_8004AE00_main	HuAudFXPanSet	Sets the pan of one channel.	likely
+func_8004AE28_main	HuAudStateRefresh	Updates the music status bits from the two sequence slots and clears a table at D_800B23D0_main.	guess
+func_8004AEF0_main	HuAudFXFadeOut	Starts fading one channel out over arg1 frames; it is stopped at the end. The fade itself runs in func_8004D094_main.	likely
+func_8004AFBC_main	HuAudFXPauseAll	Fades every channel to silence over arg0 frames without stopping it.	guess
+func_8004B0D4_main	HuAudFXResumeAll	Cancels func_8004AFBC_main and restores the channel volumes.	guess
+func_8004B2C8_main	HuAudInit	Sets up the sound system with the music and sound banks, in stereo or mono.	likely
+func_8000B0A0_main	ModelRead	Reads a file from the data archive and creates a 3D model from it with flags arg1.	guess
+func_8000B0D4_main	ModelRead2	Identical to func_8000B0A0_main.	guess
+func_8000B108_main	ModelRead3	Identical to func_8000B0A0_main.	guess
+func_8000B13C_main	MotionModelRead	Creates a model with flags 0x1D. Used for motion files (see func_8000B460_main).	guess
+func_8000B1A0_main	OvlSectionLoad	Loads the chosen sections (text, data, bss) of an overlay from the mode overlay table.	likely
+func_8000B460_main	MotionRead	Loads a motion file into slot arg1 of an object's motion list.	likely
+func_8000B4B4_main	PadNumAlloc	Hands out controller numbers in order. Returns -1 when all connected controllers are taken. The count restarts when an overlay is loaded.	guess
+func_8000B5BC_main	ModelReadTemp	Creates a model from a file read into memory with tag 0x7918.	guess
+func_8004B760_main	HuScrollBgCreate	func_8004B7B0_main with the reference plane set to the ground (normal pointing up).	likely
+func_8004B7B0_main	HuScrollBgCreateOnPlane	Creates a background object for one camera. arg1 is its sprite group, arg2 the draw function, arg3 the field of view, and arg4/arg5 the camera position and target.	likely
+func_8004B904_main	HuScrollBgCreateMulti	func_8004B984_main with every camera's reference plane set to the ground.	likely
+func_8004B984_main	HuScrollBgCreateMultiOnPlane	Same as func_8004B7B0_main for several cameras.	likely
+func_8004BC00_main	HuScrollBgSetupGfx	Sets the RDP state used to draw the background.	likely
+func_8004BCE4_main	HuScrollBgDraw	Draws the background image in strips, scaled and offset to follow the camera.	likely
+func_8004C4C4_main	HuScrollBgUpdate	Updates the camera, works out the image scale and offset from how far the view has moved, and calls the draw function.	likely
+func_8004C76C_main	HuScrollBgUpdateMulti	func_8004C4C4_main for each camera.	likely
+func_8004CB44_main	HuViewPlaneHit	Finds where the camera's view line meets the plane through the origin with the given normal.	likely
+func_8004CD04_main	HuCamOrbitFromEye	Converts a camera position and target into zoom, rotation and center.	likely
+func_8004CF30_main	HuAudFadeProcCreate	Creates the object that runs sound and music fades, with per-channel work arrays.	likely
+func_8004D094_main	HuAudFadeProc	Each update: steps channel fades and music volume fades, and fades the main music back in when the second sequence has ended.	likely

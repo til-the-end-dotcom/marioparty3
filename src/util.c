@@ -25,28 +25,33 @@ extern RectF D_800975F0_main[];
 extern Vec D_80097560_main[];
 extern Vec D_800975A8_main[];
 
+// Reads a file from the data archive and creates a 3D model from it with flags arg1.
 u16 func_8000B0A0_main(s32 arg0, s32 arg1) {
     return Hu3DModelCreate(DataRead(arg0), arg1);
 }
 
+// Identical to func_8000B0A0_main.
 u16 func_8000B0D4_main(s32 arg0, s32 arg1) {
     return Hu3DModelCreate(DataRead(arg0), arg1);
 }
 
+// Identical to func_8000B0A0_main.
 u16 func_8000B108_main(s32 arg0, s32 arg1) {
     return Hu3DModelCreate(DataRead(arg0), arg1);
 }
 
+// Creates a model with flags 0x1D. Used for motion files (see func_8000B460_main).
 s16 func_8000B13C_main(s32 arg0) {
     return Hu3DModelCreate(DataRead(arg0), 0x1D);
 }
 
+// Linear congruential random number, 0-255.
 u8 rand8(void) {
     rnd_seed = rnd_seed * 0x41C64E6D + 0x3039;
     return ((rnd_seed + 1) >> 16);
 }
 
-// checks if the overlay has a text, data, and bss section and dmas/clears the region if so
+// Loads the chosen sections (text, data, bss) of an overlay from the mode overlay table.
 void func_8000B1A0_main(s32 arg0, u8 sectionFlags) {
     u8 *textVramEnd;
     u8 *textVramStart;
@@ -94,7 +99,7 @@ void func_8000B1A0_main(s32 arg0, u8 sectionFlags) {
     }
 }
 
-// copies in an overlay and clears bss region.
+// Copies in an overlay and clears its bss region.
 void OvlLoad(s32 overlayIndex) {
     u32 rom_start;
     u32 rom_end;
@@ -125,6 +130,7 @@ void OvlLoad(s32 overlayIndex) {
     D_800962F0_main = 0;
 }
 
+// Stores and applies a camera's scissor rectangle.
 void ScissorSet(u8 camIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     D_800975F0_main[camIndex].x1 = arg1;
     D_800975F0_main[camIndex].y1 = arg2;
@@ -133,6 +139,7 @@ void ScissorSet(u8 camIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     CameraScissorSet(camIndex, &D_800975F0_main[camIndex]);
 }
 
+// Stores and applies a camera's viewport scale and translation.
 void ViewportSet(u8 camIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     D_80097560_main[camIndex].x = arg1;
     D_80097560_main[camIndex].y = arg2;
@@ -145,6 +152,7 @@ void ViewportSet(u8 camIndex, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, 
     CameraViewportSet(camIndex, &D_80097560_main[camIndex], &D_800975A8_main[camIndex]);
 }
 
+// Loads a motion file into slot arg1 of an object's motion list.
 void func_8000B460_main(omObjData *arg0, u16 arg1, s32 arg2) {
     s16 temp_v0;
 
@@ -154,6 +162,8 @@ void func_8000B460_main(omObjData *arg0, u16 arg1, s32 arg2) {
     }
 }
 
+// Hands out controller numbers in order. Returns -1 when all connected controllers are taken.
+// The count restarts when an overlay is loaded.
 s8 func_8000B4B4_main(void) {
     s8 temp_v1;
 
@@ -165,6 +175,7 @@ s8 func_8000B4B4_main(void) {
     return temp_v1;
 }
 
+// Creates a sprite model from a data file, then frees the file.
 u16 SprModelRead(s32 arg0, s32 arg1, u8 arg2) {
     s32 temp_s0;
     void *temp_v0;
@@ -175,6 +186,7 @@ u16 SprModelRead(s32 arg0, s32 arg1, u8 arg2) {
     return temp_s0;
 }
 
+// Creates an animation from a data file, then frees the file.
 s16 HmfAnimRead(HmfData* arg0, s32 arg1, char* arg2) {
     s32 temp_s0;
     void *temp_v0;
@@ -185,6 +197,7 @@ s16 HmfAnimRead(HmfData* arg0, s32 arg1, char* arg2) {
     return temp_s0;
 }
 
+// Creates a model from a file read into memory with tag 0x7918.
 s16 func_8000B5BC_main(s32 arg0) {
     return Hu3DModelCreate(DataReadNum(arg0, 0x7918), 0);
 }

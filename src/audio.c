@@ -76,6 +76,8 @@ s16 D_800A190C_main = 1;
 s16 D_800A190E_main = 1;
 s16 D_800A1910_main = 0x40;
 
+// Starts music on the main sequence slot, unless it is already the current track.
+// Returns the sequence slot, 0 if music is disabled or unchanged, or -1 for id 0.
 s16 HuAudSeqPlay(s16 musId) {
     if (D_800A1900_main == 0) {
         return 0;
@@ -94,6 +96,7 @@ s16 HuAudSeqPlay(s16 musId) {
     return D_800CDBC8_main;
 }
 
+// Starts a second sequence, such as a jingle, without stopping the main one. Returns its slot.
 s16 func_8004A5C4_main(s16 musId) {
     if (musId == 0) {
         return -1;
@@ -110,12 +113,14 @@ s16 func_8004A5C4_main(s16 musId) {
     return D_800D037E_main;
 }
 
+// Fade the main music back in over arg0 frames once the second sequence has finished.
 void func_8004A650_main(s32 arg0) {
     if (D_800D6A40_main != NULL) {
         D_800D6A40_main->unk5C->unk34 = arg0;
     }
 }
 
+// Fades the main music to silence over arg0 frames without stopping it (0 = at once).
 void func_8004A670_main(s16 arg0) {
     UnkStruct_800D6A40_5C *p;
     f32 vol;
@@ -137,6 +142,7 @@ void func_8004A670_main(s16 arg0) {
     }
 }
 
+// Fades the main music back to the volume it had before func_8004A670_main (0 = at once).
 void func_8004A72C_main(s16 arg0) {
     UnkStruct_800D6A40_5C *p;
 
@@ -156,6 +162,7 @@ void func_8004A72C_main(s16 arg0) {
     }
 }
 
+// Same as func_8004A670_main for the second sequence.
 void func_8004A7C4_main(s16 arg0) {
     UnkStruct_800D6A40_5C *p;
     f32 vol;
@@ -177,6 +184,7 @@ void func_8004A7C4_main(s16 arg0) {
     }
 }
 
+// Same as func_8004A72C_main for the second sequence.
 void func_8004A880_main(s16 arg0) {
     UnkStruct_800D6A40_5C *p;
 
@@ -196,13 +204,14 @@ void func_8004A880_main(s16 arg0) {
     }
 }
 
+// Starts the second sequence muted, remembering full volume so it can be faded in.
 void func_8004A918_main(s32 arg0) {
     func_8004A5C4_main((s32)(s16)arg0);
     func_800036E8_main(D_800D037E_main, 0x7F);
     func_8004A7C4_main(0);
 }
 
-// HuAudSeqStop?
+// Stops the main music.
 void func_8004A950_main(void) {
     D_800A1904_main = -1;
     func_800035E8_main(D_800CDBC8_main);
@@ -210,29 +219,35 @@ void func_8004A950_main(void) {
     D_800A1906_main |= 1;
 }
 
+// Fades the main music out and stops it.
 void HuAudSeqFadeOut(s16 speed) {
     D_800A1904_main = -1;
     func_800039A4_main(D_800CDBC8_main, speed);
     D_800A1906_main |= 8;
 }
 
+// Sets the main music volume.
 void func_8004A9DC_main(s8 arg0) {
     func_800036E8_main(D_800CDBC8_main, (s32)arg0);
 }
 
+// Sets the volume applied to all sequences and cancels their fade outs.
 void func_8004AA04_main(s8 arg0) {
     func_80003810_main(arg0);
     D_800A1906_main &= ~8;
 }
 
+// Sets the main music tempo in beats per minute.
 void func_8004AA38_main(s16 arg0) {
     func_80003848_main(D_800CDBC8_main, arg0);
 }
 
+// Returns the main music tempo in beats per minute.
 s16 func_8004AA60_main(void) {
     return func_800038EC_main(D_800CDBC8_main);
 }
 
+// Plays a sound effect. Returns the channel it got.
 s16 HuAudFXPlay(s16 seId) {
     if (D_800A1902_main == 0) {
         return 0;
@@ -243,11 +258,13 @@ s16 HuAudFXPlay(s16 seId) {
     return func_80007064_main(seId);
 }
 
+// Sets one channel's volume and remembers it.
 void func_8004AAD0_main(s16 arg0, s8 arg1) {
     D_800CE218_main[arg0] = arg1;
     func_80007B28_main(arg0, arg1);
 }
 
+// Fades out and stops every sound effect channel over arg0 frames.
 void func_8004AB0C_main(s16 arg0) {
     s32 i;
 
@@ -258,6 +275,7 @@ void func_8004AB0C_main(s16 arg0) {
     }
 }
 
+// Sets every channel's volume.
 void func_8004AB7C_main(s8 arg0) {
     s32 i;
 
@@ -267,10 +285,12 @@ void func_8004AB7C_main(s8 arg0) {
     func_80007AF0_main(arg0);
 }
 
+// Changes the pitch of a channel.
 void HuAudFXPitchSet(s32 seNo, s32 pitch) {
     func_80007BD4_main(seNo, pitch);
 }
 
+// Plays a character's voice version of a sound (ids follow the base id in character order).
 s16 CharFXPlay(s16 seId, u8 charNo) {
     if (D_800A1902_main == 0) {
         return 0;
@@ -281,6 +301,7 @@ s16 CharFXPlay(s16 seId, u8 charNo) {
     return func_80007064_main(seId + charNo + 1);
 }
 
+// Plays a sound on the channels reserved for player arg1.
 s32 func_8004AC5C_main(s16 arg0, s16 arg1) {
     UnkAudStruct sp10;
 
@@ -289,6 +310,7 @@ s32 func_8004AC5C_main(s16 arg0, s16 arg1) {
     return func_80007080_main(arg0, &sp10);
 }
 
+// func_8004AC5C_main, skipped when sound is disabled or the id is 0.
 s16 func_8004AC98_main(s16 arg0, s16 arg1) {
     if (D_800A1902_main == 0) {
         return 0;
@@ -299,6 +321,7 @@ s16 func_8004AC98_main(s16 arg0, s16 arg1) {
     return func_8004AC5C_main(arg0, arg1);
 }
 
+// Plays player arg1's character voice on that player's channels.
 s16 func_8004ACE0_main(s16 arg0, s16 arg1) {
     if (D_800A1902_main == 0) {
         return 0;
@@ -309,14 +332,17 @@ s16 func_8004ACE0_main(s16 arg0, s16 arg1) {
     return func_8004AC5C_main(arg0 + GwPlayer[arg1].chr + 1, arg1);
 }
 
+// Stops one channel.
 void HuAudFXStop(s32 seNo) {
     func_80007DD8_main(seNo);
 }
 
+// Stops every channel.
 void func_8004AD70_main() {
     func_80007DD8_main(-1);
 }
 
+// Stops the channel playing sound arg0. Returns the channel, or -1.
 s16 func_8004AD8C_main(s16 arg0) {
     s16 ret = func_8000793C_main(arg0);
 
@@ -326,14 +352,17 @@ s16 func_8004AD8C_main(s16 arg0) {
     return ret;
 }
 
+// Sets the pan of every channel.
 void func_8004ADDC_main(s16 arg0) {
     func_80007C80_main(-1, arg0);
 }
 
+// Sets the pan of one channel.
 void func_8004AE00_main(s16 arg0, s16 arg1) {
     func_80007C80_main(arg0, arg1);
 }
 
+// Updates the music status bits from the two sequence slots and clears a table at D_800B23D0_main.
 void func_8004AE28_main(void) {
     s32 i;
 
@@ -362,6 +391,8 @@ void func_8004AE28_main(void) {
     }
 }
 
+// Starts fading one channel out over arg1 frames; it is stopped at the end.
+// The fade itself runs in func_8004D094_main.
 void func_8004AEF0_main(s16 arg0, s16 arg1) {
     UnkStruct_800D6A40_5C *p;
 
@@ -373,6 +404,7 @@ void func_8004AEF0_main(s16 arg0, s16 arg1) {
     }
 }
 
+// Fades every channel to silence over arg0 frames without stopping it.
 void func_8004AFBC_main(s16 arg0) {
     UnkStruct_800D6A40_5C *p;
     s32 i;
@@ -392,6 +424,7 @@ void func_8004AFBC_main(s16 arg0) {
     }
 }
 
+// Cancels func_8004AFBC_main and restores the channel volumes.
 void func_8004B0D4_main(void) {
     UnkStruct_800D6A40_5C *p;
     s32 i;
@@ -411,6 +444,7 @@ void func_8004B0D4_main(void) {
     }
 }
 
+// Saves a copy of five per-player values. Their meaning is not worked out yet.
 void func_8004B1AC_main(void) {
     s32 i;
 
@@ -423,7 +457,7 @@ void func_8004B1AC_main(void) {
     }
 }
 
-// Doesn't seem to be audio related? Maybe part of the next file.
+// Rumbles a human player's controller. CPU players are skipped.
 void omVibrate(s16 player, s16 duration, s16 off, s16 on) {
     if (!(GwPlayer[player].stat & PLAYER_IS_CPU)) {
         RepeatVibrator(GwPlayer[player].pad, duration, off, on);
@@ -434,6 +468,7 @@ s32 func_8004B2C0_main() {
     return 0;
 }
 
+// Sets up the sound system with the music and sound banks, in stereo or mono.
 void func_8004B2C8_main(void) {
     str800D5298 *temp;
 

@@ -13,6 +13,7 @@ extern Gfx *gMainGfxPos;
 
 void func_8004CF00_main(omObjData *);
 
+// Object function: builds camera 0 from the orbit values CZoom, CRot and Center.
 void omOutView(omObjData *object) {
     Vec pos, at, up;
     f32 rot_x = CRot.x;
@@ -37,6 +38,7 @@ void omOutView(omObjData *object) {
     Hu3DCamUpdateMtx(0);
 }
 
+// Object function: the same for each camera in split screen, work[0] cameras.
 void omOutViewMulti(omObjData *object) {
     u8 i;
 
@@ -74,6 +76,7 @@ typedef struct {
 extern UnkStruct_800D6A78 D_800D6A78_main;
 void func_8004B7B0_main(s32, s16, s32, f32, Vec *, Vec *);
 
+// func_8004B7B0_main with the reference plane set to the ground (normal pointing up).
 void func_8004B760_main(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
     D_800D6A78_main.unk0 = 0;
     D_800D6A78_main.unk4 = 1.0f;
@@ -99,6 +102,8 @@ void func_8004C4C4_main(omObjData *);
 void func_8004CD04_main(Vec *, Vec *, f32 *, Vec *, Vec *);
 void func_8004CB44_main(UnkStruct_800D6A78 *, UnkStruct_800D6A78 *);
 
+// Creates a background object for one camera. arg1 is its sprite group, arg2 the draw function,
+// arg3 the field of view, and arg4/arg5 the camera position and target.
 void func_8004B7B0_main(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
     omObjData *obj;
     UnkStruct_8004B7B0 *w;
@@ -126,6 +131,7 @@ void func_8004B7B0_main(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *
 extern UnkStruct_800D6A78 D_800CD2A8_main[4];
 void func_8004B984_main(u8, s32, s32, s32, f32, s32, s32);
 
+// func_8004B984_main with every camera's reference plane set to the ground.
 void func_8004B904_main(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6) {
     s32 i;
 
@@ -139,6 +145,7 @@ void func_8004B904_main(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg
 
 void func_8004C76C_main(omObjData *);
 
+// Same as func_8004B7B0_main for several cameras.
 void func_8004B984_main(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg5, s32 arg6) {
     omObjData *obj;
     UnkStruct_8004B7B0 *w;
@@ -173,6 +180,7 @@ void func_8004B984_main(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg
     }
 }
 
+// Sets the RDP state used to draw the background.
 void func_8004BC00_main(void) {
     gDPPipeSync(gMainGfxPos++);
     gDPSetCycleType(gMainGfxPos++, G_CYC_1CYCLE);
@@ -194,6 +202,7 @@ typedef struct UnkStripDraw {
     /* 0x30 */ HuCamera *cam;
 } UnkStripDraw;
 
+// Draws the background image in strips, scaled and offset to follow the camera.
 void func_8004BCE4_main(UnkStripDraw *arg0) {
     HuSprite *spr;
     u16 width;
@@ -258,6 +267,8 @@ void func_8004BCE4_main(UnkStripDraw *arg0) {
 
 void func_80012B14_main(s16, UnkStruct_800D6A78 *, f32 *);
 
+// Updates the camera, works out the image scale and offset from how far the view has moved,
+// and calls the draw function.
 void func_8004C4C4_main(omObjData *object) {
     UnkStruct_8004B7B0 *w = object->data;
     Vec pos, at, up;
@@ -300,6 +311,7 @@ void func_8004C4C4_main(omObjData *object) {
     }
 }
 
+// func_8004C4C4_main for each camera.
 void func_8004C76C_main(omObjData *object) {
     UnkStruct_8004B7B0 *w = object->data;
     u32 i;
@@ -349,6 +361,7 @@ void func_8004C76C_main(omObjData *object) {
     gSPEndDisplayList(gMainGfxPos++);
 }
 
+// Finds where the camera's view line meets the plane through the origin with the given normal.
 void func_8004CB44_main(UnkStruct_800D6A78 *out, UnkStruct_800D6A78 *normal) {
     Vec eye;
     f32 rotX;
@@ -373,6 +386,7 @@ void func_8004CB44_main(UnkStruct_800D6A78 *out, UnkStruct_800D6A78 *normal) {
     out->unk8 = dz * t + eye.z;
 }
 
+// Converts a camera position and target into zoom, rotation and center.
 void func_8004CD04_main(Vec *eye, Vec *target, f32 *zoom, Vec *rot, Vec *center) {
     f32 m[4][4];
     f32 dx;
@@ -403,12 +417,14 @@ void func_8004CD04_main(Vec *eye, Vec *target, f32 *zoom, Vec *rot, Vec *center)
     center->z = target->z;
 }
 
+// Creates a countdown object for D_800D6AB8_main updates. What the flag it sets is for is not worked out.
 void func_8004CEA4_main() {
     D_800CE194_main = omAddObj(0x7FD8, 0, 0, -1, func_8004CF00_main);
     omSetStatBit(D_800CE194_main, 0xA0);
     D_800CE194_main->work[0] = D_800D6AB8_main;
 }
 
+// Counts down, then sets D_800D530C_main every update.
 void func_8004CF00_main(omObjData *arg0) {
     u32 *temp_v1;
 
@@ -444,6 +460,7 @@ extern str800D5298 D_800D1398_main;
 extern s16 D_800A1910_main;
 void func_8004D094_main(omObjData *);
 
+// Creates the object that runs sound and music fades, with per-channel work arrays.
 void func_8004CF30_main(void) {
     UnkStruct_8004CF30 *w;
     s32 i;
@@ -479,6 +496,8 @@ s32 func_800078F8_main(s16);
 void func_80007B28_main(s16, s16);
 void func_80007DD8_main(s16);
 
+// Each update: steps channel fades and music volume fades, and fades the main music back in
+// when the second sequence has ended.
 void func_8004D094_main(omObjData *obj) {
     UnkStruct_8004CF30 *w;
     s16 i;

@@ -22,3 +22,75 @@ func_8000BF00_main	espZRotSet	Sets rotation in degrees (MP4 espZRotSet)	sure
 func_8000BF48_main	espTPLvlFadeSet	Starts an opacity fade	likely
 func_8000BF8C_main	espTPLvlFadeStop	Clears the fade flag and optionally sets opacity	likely
 func_8000C184_main	espKill	Kills the sprite group and frees the slot (MP4 espKill)	sure
+func_8001A070_main	Hu3DInit	Sets up graphics and allocates the model table	likely
+func_8001A894_main	Hu3DDisplayListModelCreate	Makes a model around a display list or draw hook	guess
+func_8001ABD4_main	Hu3DModelLinkLayer	Links a model and sets unk00	guess
+func_8001AC34_main	Hu3DModelLayerSet	Sets layer bits in unk00	likely
+func_8001AC8C_main	Hu3DHookFuncCreate	Model whose drawing is a callback (MP4 Hu3DHookFuncCreate)	sure
+func_8001ACDC_main	Hu3DModelKill	Deletes one model (MP4 name)	sure
+func_8001AFE4_main	Hu3DModelAllKill	Deletes all models (MP4 name)	likely
+func_8001B0B4_main	Hu3DExec	Per-frame draw of all cameras and models (MP4 name)	likely
+func_8001BD24_main	Hu3DLayerDraw	Draws one layer list	likely
+func_8001BF14_main	Hu3DReset	Clears model and camera tables	guess
+func_8001BF90_main	Hu3DFrameBufferClear	Clears depth and color buffers	likely
+func_8001C1F0_main	Hu3DModelAllAttrChange	Attribute change on all models	likely
+func_8001C258_main	Hu3DModelAttrChange	Clears then sets attribute bits	sure
+func_8001C2FC_main	Hu3DModelObjAllAttrChange	Flag change on every object	likely
+func_8001C39C_main	Hu3DModelObjAttrChange	Flag change on a named object	likely
+func_8001C448_main	Hu3DModelRemakeStatic	Debug string says RemakeStatic	likely
+func_8001C514_main	Hu3DModelDynamicFree	Frees vertex buffers; matches the error string	likely
+func_8001C5B4_main	Hu3DMotionCopy	Takes another model's motion	likely
+func_8001C624_main	Hu3DMotionShiftSet	Blended motion change (MP4 name)	sure
+func_8001C6A8_main	Hu3DMotionTimeSet	Sets motion time (MP4 name)	sure
+func_8001C718_main	Hu3DMotionOverlayTimeGet	Returns unk58	likely
+func_8001C760_main	Hu3DMotionOverlayMaxTimeGet	Length of motion unk06	likely
+func_8001C7D0_main	Hu3DMotionShiftTimeGet	Time of blend target	likely
+func_8001C814_main	Hu3DMotionAttrChange	Motion attribute bits	sure
+func_8001C8A8_main	Hu3DModelCameraSet	Sets camera mask (MP4 name)	sure
+func_8001C8E4_main	Hu3DModelTaskModeSet	Attr bits 0x1C00 and hmf->unk00, compared when splitting gfx tasks	guess
+func_8001C92C_main	Hu3DMotionSpeedSet	Sets unk44 (MP4 name)	sure
+func_8001C954_main	Hu3DModelVtxBufferCopy	Allocates private vertex buffers	likely
+func_8001CAA4_main	Hu3DModelVtxBlend	Linear blend of two vertex sets	sure
+func_8001CD34_main	Hu3DModelObjVtxBlend	Blend of same-named objects	sure
+func_8001CE28_main	Hu3DModelObjVtxBlendEx	Blend of two named objects	sure
+func_8001CF1C_main	Hu3DObjVtxBlend	Core of the object blend	sure
+func_8001D330_main	Hu3DMotionSpeedScaleSet	Global factor in motion advance	sure
+func_8001D33C_main	Hu3DModelObjGroupGet	Entry of unk80/unk68 holding an object; meaning of the groups unknown	guess
+func_8001D558_main	Hu3DModelExplodeSet	Shrinks and spreads face groups	likely
+func_8001D638_main	Hu3DModelObjExplodeSet	Same on one object	likely
+func_8001D874_main	Hu3DExplodeSimple	Effect type 0	likely
+func_8001DACC_main	Hu3DExplodeScatter	Effect type 1	likely
+func_8001DDB8_main	Hu3DExplodeSpin	Effect type 2	likely
+func_8001E500_main	Hu3DModelTexReplace	Repoints textures by name	likely
+func_8001E65C_main	Hu3DModelTexScrollSet	Offsets all texture coordinates	sure
+func_8001E888_main	Hu3DModelObjTexScrollSet	Offsets one object's texture coordinates	sure
+func_8001EBC0_main	Hu3DModelObjVtxColorSet	Writes vertex colors	sure
+func_8001ED54_main	Hu3DModelFaceReverse	Reverses face winding	likely
+func_8001EED8_main	Hu3DMotionOverlaySet	Starts motion unk06	likely
+func_8001EF24_main	Hu3DFogSet	Sets fog range and color	likely
+func_8001EF60_main	Hu3DFogClear	Turns fog off	likely
+func_8001EF6C_main	Hu3DModelHookSet	Attaches to a named object (MP4 name)	likely
+func_8001EFEC_main	Hu3DModelExtraTexSet	Sets hmf->unk9C from a texture name; what it is drawn as is unchecked	guess
+func_8001F038_main	Hu3DMotionNext	Advances motion times	likely
+func_8001F154_main	Hu3DModelTexAnimSync	Sets texture animations to the motion frame	likely
+func_8001F1FC_main	Hu3DMotionCreate	Loads motion data, returns id (MP4 name)	sure
+func_8001F304_main	Hu3DMotionSet	Sets motion (MP4 name)	sure
+func_8001F358_main	Hu3DMotionMaxTimeGet	Motion length (MP4 name)	sure
+func_8001F38C_main	Hu3DBGColorSet	Screen clear color (MP4 name)	sure
+func_8001F3A8_main	Hu3DMotionAttrSetMulti	Attribute change across motion channels	likely
+func_8001F450_main	Hu3DModelLodSet	Pairs two models by distance	likely
+func_8001F4BC_main	Hu3DModelLodUpdate	Chooses geometry by distance	likely
+func_8001F668_main	Hu3DModelLodNearCheck	True if near geometry in use	likely
+func_8001F6B0_main	Hu3DClipRatioSet	Index into the clip ratio table	likely
+func_8001F6BC_main	Hu3DModelPrimColorSet	Bytes used with gDPSetPrimColor	sure
+func_8001F6F8_main	Hu3DModelEnvColorSet	Bytes used with gDPSetEnvColor	sure
+func_8001F734_main	Hu3DModelColorSet	Prim color and half env color	likely
+func_8001F95C_main	Hu3DLayerHookSet	Per-camera draw callbacks	likely
+func_8001F974_main	Hu3DMotionCopyAll	Motion copy plus unk08	guess
+func_8001F9E4_main	Hu3DModelTPLvlSet	Sets per-object alpha	likely
+func_8001FA68_main	Hu3DModelColorChangeInit	Flags objects and materials; purpose inferred	guess
+func_8001FB34_main	Hu3DModelLightCreate	Allocates the model light	likely
+func_8001FBBC_main	Hu3DModelLightColorSet	First three light bytes, assumed color	likely
+func_8001FBFC_main	Hu3DModelLightDirSet	Normalized direction times 120	likely
+func_8001FD08_main	Hu3DModelFaceFlagSet	Sets face bit 0x80; effect unknown	guess
+func_8001FDE8_main	Hu3DMotionClear	Sets motion to none	likely

@@ -36,7 +36,7 @@
 // void func_800DE868_shared_board(void);
 // Process *MBMgCallCreate(void);
 // Process *MBMgCallBattleCreate(void);
-// Process *func_800E0F84_shared_board(void);
+// Process *MBMgCallItemCreate(void);
 // void MBItemKoopaNKinokoExec(void);
 // void MBItemKoopaRKinokoExec(void);
 // void MBItemKSuitWalkExec(void);
@@ -90,7 +90,7 @@
 // void func_800FF794_shared_board(s32, s32, s32, s32);
 // void func_800FF840_shared_board(Vec *);
 // void func_8004A670_main(s32);
-// Process *func_800E11C0_shared_board(s32, s32);
+// Process *MBMgCallDuelCreate(s32, s32);
 // void func_800E2260_shared_board(s32, char *);
 // Unk3 *func_800E210C_shared_board(s16 arg0, s16 arg1, u8 arg2);
 // void func_800FF7C4_shared_board(s32 arg0, s16 arg1, s16 arg2);
@@ -244,7 +244,7 @@
 // void MBModelDispOn(Object*);
 // void MBModelDispOff(Object*);
 // void func_800DB5DC_shared_board(void);
-// void func_800DF854_shared_board(void);
+// void MBMgCallInit(void);
 // void MBCoinChangeInit(void);
 // void MBTelopInit(void);
 // Object* MBKSuitCreate(void);
@@ -285,7 +285,7 @@
 // Process* MB1Ev_ItemMoveCreate(s32, s16, s16, s16, s16, s16);
 // void MBMapFullExec(s32);
 // void MBItemHelpCreate(void);
-// void func_800E3584_shared_board(void);
+// void sMBItemHelpKill(void);
 // void MBItemScaleEff(void);
 // void MBItemScaleEffCreate(void);
 // void MBItemDescExec(s32);
@@ -387,7 +387,7 @@
 // extern u8 D_80105268_shared_board[];
 // extern s32 D_801055F8_shared_board;
 // extern s32 mbItemMasuKoopaTbl[]; //randomly generated items
-// extern s32 D_80100F90_shared_board;
+// extern s32 mbItemSelNo;
 // extern s32 D_8010197C_shared_board[]; //item mainFS ID array
 
 // extern u8 D_801014C0_shared_board[];

@@ -387,3 +387,4 @@ func_800ED20C_shared_board	MBPlayerTurnMasu	src/overlays/ovl_80_shared_board/100
 func_800ED5E0_shared_board	MBPosStepCreate	src/overlays/ovl_80_shared_board/1006F0.c, used outside its folder	likely
 func_800ED75C_shared_board	MBPosStepEndCreate	src/overlays/ovl_80_shared_board/1006F0.c, used outside its folder	guess
 func_800EDB98_shared_board	MBModelFloatCreate	src/overlays/ovl_80_shared_board/1006F0.c, used outside its folder	likely
+func_800E00EC_shared_board	MBMgCallListStart	src/overlays/ovl_80_shared_board/F2910.c, used outside its folder	likely

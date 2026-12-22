@@ -19,6 +19,9 @@
 #include "mallocblock.h"
 #include "malloc.h"
 
+// // Using items on the board, the turn and minigame banners ("telop"), and the guide
+// // character shown in the corner during messages.
+
 typedef struct TelopData {
     s32 unk_00;
     s32 playerNo;
@@ -58,8 +61,8 @@ extern Vec D_8010125C_shared_board;
 extern s8 D_80101194_shared_board[];
 extern f32 D_80102D94_shared_board;
 extern u8 D_80102D36_shared_board;
-extern s16 D_80102C50_shared_board;
-extern s16 D_80102C52_shared_board;
+extern s16 mbWarpSwapPlayer1;
+extern s16 mbWarpSwapPlayer2;
 extern f32 D_801049F8_shared_board[2];
 extern s32 D_80101060_shared_board[];
 extern s32 D_801010F8_shared_board[];
@@ -85,7 +88,7 @@ extern Object* D_80102D54_shared_board;
 extern s16 D_80102CE0_shared_board[];
 extern s32 D_80102D58_shared_board;
 extern s8 D_8010118C_shared_board[];
-extern s32 D_80100F90_shared_board;
+extern s32 mbItemSelNo;
 extern s32 D_80102CB4_shared_board;
 extern s16 D_801010E8_shared_board[][2];
 extern s32 D_80102CB0_shared_board;
@@ -105,13 +108,14 @@ typedef struct SomeStruct2 {
 
 extern SomeStruct2 D_8010225C_shared_board;
 
-// s32 D_80100F90_shared_board = -1;
+// s32 mbItemSelNo = -1;
 // s8 D_80100F94_shared_board[] = {5, 5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 15, 10, 10, 20, -1, -1, -1, -1, 30};
 // s32 D_80100FA8_shared_board[] = {3, 1, 2, 4, 3, 2, 4, 2, 3, 5, 5, 6, 3, 3, 7, 4, 6, 6, 6};
 // s32 D_80100FF4_shared_board[] = {3, 1, 2, 4, 3, 2, 4, 2, 3, 5, 5, 8, 1, 3, 10, 1, 7, 6, 9};
 // s32 D_80101040_shared_board[] = {0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x70, 0x71};
 
 // TODO: fix (u8*)arg1 hack
+// // Passes text to func_8005FBA4 with a value from a per-character table (purpose unknown).
 void func_800E2260_shared_board(s32 arg0, char *arg1) {
     if (arg0 == CUR_PLAYER) {
         arg0 = GwSystem.current_player_index;
@@ -120,29 +124,32 @@ void func_800E2260_shared_board(s32 arg0, char *arg1) {
 }
 
 void MBItemWarpBlockSwapInit(void) {
-    D_80102C50_shared_board = -1;
-    D_80102C52_shared_board = -1;
+    mbWarpSwapPlayer1 = -1;
+    mbWarpSwapPlayer2 = -1;
 }
 
-s16 func_800E22CC_shared_board(s32 arg0, s32 arg1) {
+// // Nonzero if the two values differ in their low 16 bits.
+s16 MBPlayerNoDiffCheck(s32 arg0, s32 arg1) {
     return ((arg1 ^ arg0) << 0x10) != 0;
 }
 
-static void func_800E22DC_shared_board(s16 arg0, s16 arg1) {
+// // Remember the two players to swap, putting the current player first.
+static void sMBItemWarpBlockSwapSet(s16 arg0, s16 arg1) {
     if (arg1 == MBPlayerTurnGet()) {
-        D_80102C50_shared_board = arg1;
-        D_80102C52_shared_board = arg0;
+        mbWarpSwapPlayer1 = arg1;
+        mbWarpSwapPlayer2 = arg0;
         return;
     }
-    D_80102C50_shared_board = arg0;
-    D_80102C52_shared_board = arg1;
+    mbWarpSwapPlayer1 = arg0;
+    mbWarpSwapPlayer2 = arg1;
 }
 
 s32 MBItemWarpBlockSwapPlayerSet(s16 arg0) {
-    func_800E22DC_shared_board(MBPlayerGet(CUR_PLAYER)->turn, arg0);
+    sMBItemWarpBlockSwapSet(MBPlayerGet(CUR_PLAYER)->turn, arg0);
     return 1;
 }
 
+// // The two players shrink into warp blocks and come out at each other's spaces.
 static void MBItemWarpBlockSwap(void) {
     GW_PLAYER *temp_s4;
     GW_PLAYER *temp_s5;
@@ -156,8 +163,8 @@ static void MBItemWarpBlockSwap(void) {
     s32 i;
 
     MBCameraFocusModeSet(0);
-    temp_s4 = MBPlayerGet(D_80102C50_shared_board);
-    temp_s5 = MBPlayerGet(D_80102C52_shared_board);
+    temp_s4 = MBPlayerGet(mbWarpSwapPlayer1);
+    temp_s5 = MBPlayerGet(mbWarpSwapPlayer2);
     temp_s4->stat |= 4;
     temp_s5->stat |= 4;
     playerObj = temp_s4->player_obj;
@@ -204,9 +211,9 @@ static void MBItemWarpBlockSwap(void) {
 
     playerCopy = temp_s4;
     MBModelKill(model);
-    MBPlayerMasuSwap(D_80102C50_shared_board, D_80102C52_shared_board);
-    MBPlayerPosMasuSet(D_80102C50_shared_board, MBMasuLinkMasuIdGet(playerCopy->clink, temp_s4->cidx));
-    MBPlayerPosMasuSet(D_80102C52_shared_board, MBMasuLinkMasuIdGet(temp_s5->clink, temp_s5->cidx));
+    MBPlayerMasuSwap(mbWarpSwapPlayer1, mbWarpSwapPlayer2);
+    MBPlayerPosMasuSet(mbWarpSwapPlayer1, MBMasuLinkMasuIdGet(playerCopy->clink, temp_s4->cidx));
+    MBPlayerPosMasuSet(mbWarpSwapPlayer2, MBMasuLinkMasuIdGet(temp_s5->clink, temp_s5->cidx));
     HuAudFXPlay(0x107);
     model = MBModelCreate(0x1C, NULL);
     MBMotionSet(model, -1, 0);
@@ -224,7 +231,7 @@ static void MBItemWarpBlockSwap(void) {
     }
 
     MBModelKill(model);
-    MBPlayerVibrate(D_80102C52_shared_board, 3);
+    MBPlayerVibrate(mbWarpSwapPlayer2, 3);
     WipeCreateOut(0, 0x10);
     HuPrcSleep(0x10);
     func_800E9AF0_shared_board(&playerObj->coords, 0);
@@ -253,11 +260,11 @@ static void MBItemWarpBlockSwap(void) {
     }
 
     MBModelKill(model);
-    MBPlayerVibrate(D_80102C50_shared_board, 3);
+    MBPlayerVibrate(mbWarpSwapPlayer1, 3);
     playerCopy->stat &= ~4;
     temp_s5->stat &= ~4;
 
-    if (D_80102C50_shared_board != MBPlayerTurnGet()) {
+    if (mbWarpSwapPlayer1 != MBPlayerTurnGet()) {
         HuPrcSleep(15);
         WipeCreateOut(0, 16);
         HuPrcSleep(16);
@@ -267,7 +274,7 @@ static void MBItemWarpBlockSwap(void) {
     }
 
     HuPrcSleep(15);
-    MBDlgWinInsertCreate(-1, 0x3A10, mbCharNameMesTbl[GwPlayer[D_80102C50_shared_board].chr], mbCharNameMesTbl[GwPlayer[D_80102C52_shared_board].chr], 0, 0, 0);
+    MBDlgWinInsertCreate(-1, 0x3A10, mbCharNameMesTbl[GwPlayer[mbWarpSwapPlayer1].chr], mbCharNameMesTbl[GwPlayer[mbWarpSwapPlayer2].chr], 0, 0, 0);
     MBDlgWinClose();
     MBDlgWinKill();
     MBCameraFocusModeSet(1);
@@ -283,10 +290,11 @@ void MBItemWarpBlockSwapCreate(void) {
     HuPrcChildWait();
 }
 
-s16 func_800E2954_shared_board(void) {
-    return D_80102C50_shared_board;
+s16 MBItemWarpBlockSwapPlayerGet(void) {
+    return mbWarpSwapPlayer1;
 }
 
+// // Set one of the board-supplied functions that items call.
 void MBItemHookSet(s32 idx, void (*func)()) {
     MBItemSubFunctions[idx] = func;
 }
@@ -298,6 +306,8 @@ s32 MBItemNullExec(void) {
     return 0;
 }
 
+// // The item functions below run when an item is used. Most remove the item and then
+// // call a function the board supplied. Returning 0 goes back to the item menu.
 s32 MBItemKinokoExec(void) {
     GW_SYSTEM *system = &GwSystem;
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
@@ -317,7 +327,7 @@ s32 MBItemKinokoExec(void) {
 
     func_800DCA64_shared_board(GwSystem.current_player_index);
     MBItemSubFunctions[IFUNC_MUSHROOM]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     func_800DE9AC_shared_board(GwSystem.current_player_index, 2);
     MBPlayerVibrate(CUR_PLAYER, 2);
@@ -333,7 +343,7 @@ s32 MBItemKeymanExec(void) {
 
 s32 MBItemNKinokoExec(void) {
     MBItemSubFunctions[IFUNC_8]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     MBItemSubFunctions[IFUNC_10]();
     return 1;
@@ -343,7 +353,7 @@ s32 MBItemRKinokoExec(void) {
     void *temp_s0;
 
     MBItemSubFunctions[IFUNC_8]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     MBItemSubFunctions[IFUNC_11]();
     return 1;
@@ -369,11 +379,12 @@ s32 MBItemRobBoxExec(void) {
     return 1;
 }
 
+// // Duel Glove: run a duel against another player.
 s32 MBItemKettouExec(void) {
     s32 temp_v0;
 
     MBItemSubFunctions[IFUNC_7]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(0);
@@ -407,7 +418,7 @@ s32 MBItemWarpBlockExec(void) {
     GW_SYSTEM *system = &GwSystem;
 
     temp_s0 = MBPlayerGet(CUR_PLAYER);
-    GwPlayer[system->current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[system->current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(system->current_player_index);
 
     if (func_800DEB2C_shared_board(system->current_player_index) == (MB_MAX_PLAYERS - 1) && (temp_s0->rev & 0x80)) {
@@ -450,7 +461,7 @@ s32 MBItemSKinokoExec(void) {
 
     func_800DCA64_shared_board(GwSystem.current_player_index);
     MBItemSubFunctions[IFUNC_MUSHROOM]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     func_800DE9AC_shared_board(GwSystem.current_player_index, 3);
     MBPlayerVibrate(-1, 3);
@@ -469,7 +480,7 @@ s32 MBItemTereBellExec(void) {
     MBStatusItemDispSetAll(0);
     MBStatusGrow(-1);
     MBItemSubFunctions[IFUNC_BOO]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     MBStatusItemIconSprReinit(-1);
     return 1;
@@ -477,7 +488,7 @@ s32 MBItemTereBellExec(void) {
 
 s32 MBItemTereYokeSprayExec(void) {
     MBItemSubFunctions[IFUNC_8]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     MBDlgWinExec(-1, 0x3A1C);
     MBItemSubFunctions[IFUNC_KOOPA_KARD]();
@@ -488,7 +499,7 @@ s32 MBItemKSuitExec(void) {
     MBItemSubFunctions[IFUNC_MUSHROOM]();
     MBItemSubFunctions[IFUNC_BOWSER_SUIT_BEGIN]();
     GwPlayer[GwSystem.current_player_index].itemTurn = 1;
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     return 1;
 }
@@ -498,7 +509,7 @@ s32 MBItemMajinLampExec(void) {
     GW_SYSTEM* system = &GwSystem;
 
     temp_s0 = MBPlayerGet(CUR_PLAYER);
-    GwPlayer[system->current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[system->current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(system->current_player_index);
     MBStatusItemIconSprReinit(-1);
     if (func_800DEB2C_shared_board(system->current_player_index) == 3) {
@@ -525,7 +536,7 @@ s32 MBItemMajinLampExec(void) {
 
 s32 MBItemKoopaCardExec(void) {
     MBItemSubFunctions[IFUNC_8]();
-    GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] = ITEM_NONE;
+    GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] = ITEM_NONE;
     MBItemRemoveEmpty(GwSystem.current_player_index);
     MBDlgWinExec(-1, 0x3A22);
     MBItemSubFunctions[IFUNC_KOOPA_KARD]();
@@ -572,7 +583,7 @@ static void MBItemHelpCreate(void) {
     D_801010E0_shared_board = func_800E210C_shared_board(0xF, 0xCA, 0);
 }
 
-static void func_800E3584_shared_board(void) {
+static void sMBItemHelpKill(void) {
     if (D_801010D0_shared_board != NULL) {
         MBHelpWinKill(D_801010E4_shared_board);
         MBHelpWinKill(D_801010D0_shared_board);
@@ -585,6 +596,7 @@ static void func_800E3584_shared_board(void) {
 }
 
 // does pulsing effect of item when hovering over it as an item to use
+// // Pulse the icon of the highlighted item.
 static void MBItemScaleEff(void) {
     f32 temp_f0;
     f32 var_f20;
@@ -620,6 +632,8 @@ static void MBItemScaleEffCreate(void) {
 }
 
 // function that runs immediately when pressing "B" to use an item
+// // The item menu: move the cursor, A uses the item, B leaves, and C buttons open
+// // item descriptions or the map.
 static void MBItemSel(void) {
     f32 sp10[2];
     s32 sp1C;
@@ -653,7 +667,7 @@ static void MBItemSel(void) {
 
     var_s5 = 20;
 
-    D_80100F90_shared_board = 0;
+    mbItemSelNo = 0;
     D_80102CB4_shared_board = 0;
 
     if (MBItemFindEmpty(-1) == 0) {
@@ -671,42 +685,42 @@ static void MBItemSel(void) {
     MBItemHelpCreate();
 
     while (1) {
-        prevSelectedItemSlot = D_80100F90_shared_board;
+        prevSelectedItemSlot = mbItemSelNo;
 
         if (GwPlayer[GwSystem.current_player_index].itemNo[0] != -1) {
             if (D_800C9520_main[playerPadNo] & 0x200) {
                 do {
-                    if (--D_80100F90_shared_board < 0)
-                        D_80100F90_shared_board = ARRAY_COUNT(GwPlayer->itemNo) - 1;
-                } while (GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] == -1);
+                    if (--mbItemSelNo < 0)
+                        mbItemSelNo = ARRAY_COUNT(GwPlayer->itemNo) - 1;
+                } while (GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] == -1);
             }
 
-            if ((D_800C9520_main[playerPadNo] & 0x100) || ((D_80100F90_shared_board != D_80102CB0_shared_board) && (var_s5-- == 0) && (MBPlayerComCheck(playerNo) != 0))) {
+            if ((D_800C9520_main[playerPadNo] & 0x100) || ((mbItemSelNo != D_80102CB0_shared_board) && (var_s5-- == 0) && (MBPlayerComCheck(playerNo) != 0))) {
                 var_s5 = 20;
                 do {
-                    if (++D_80100F90_shared_board >= ARRAY_COUNT(GwPlayer->itemNo))
-                        D_80100F90_shared_board = 0;
-                } while (GwPlayer[GwSystem.current_player_index].itemNo[D_80100F90_shared_board] == -1);
+                    if (++mbItemSelNo >= ARRAY_COUNT(GwPlayer->itemNo))
+                        mbItemSelNo = 0;
+                } while (GwPlayer[GwSystem.current_player_index].itemNo[mbItemSelNo] == -1);
             }
 
-            if (prevSelectedItemSlot != D_80100F90_shared_board) {
+            if (prevSelectedItemSlot != mbItemSelNo) {
                 HuAudFXPlay(1);
-                D_80102CB4_shared_board = D_80100F90_shared_board;
-                func_800F6848_shared_board(GwSystem.current_player_index, D_80100F90_shared_board, &sp10[0], &sp10[1]);
+                D_80102CB4_shared_board = mbItemSelNo;
+                func_800F6848_shared_board(GwSystem.current_player_index, mbItemSelNo, &sp10[0], &sp10[1]);
                 func_80054904_main(mbItemCursorGrpId, 0,
                                     D_801010E8_shared_board[GwSystem.current_player_index][0] + sp10[0],
                                     D_801010E8_shared_board[GwSystem.current_player_index][1] + sp10[1]);
                 MBStatusItemPriSet(GwSystem.current_player_index, prevSelectedItemSlot, ((GwSystem.current_player_index * 5) + 0x4790));
-                MBStatusItemPriSet(GwSystem.current_player_index, D_80100F90_shared_board, ((GwSystem.current_player_index * 5) + 0x478F));
+                MBStatusItemPriSet(GwSystem.current_player_index, mbItemSelNo, ((GwSystem.current_player_index * 5) + 0x478F));
             }
         }
 
-        if ((D_800C9520_main[playerPadNo] & 0x8000) || ((MBPlayerComCheck(playerNo) != 0) && (D_80102CB0_shared_board == D_80100F90_shared_board))) {
+        if ((D_800C9520_main[playerPadNo] & 0x8000) || ((MBPlayerComCheck(playerNo) != 0) && (D_80102CB0_shared_board == mbItemSelNo))) {
             D_80102CB4_shared_board = -1;
-            func_800E3584_shared_board();
+            sMBItemHelpKill();
             GwSystem.cur_player_used_item |= 1;
 
-            if (MBItemFunctions[GwPlayer[playerNo].itemNo[D_80100F90_shared_board] + 1]() == 0) {
+            if (MBItemFunctions[GwPlayer[playerNo].itemNo[mbItemSelNo] + 1]() == 0) {
                 MBItemHelpCreate();
                 GwSystem.cur_player_used_item &= ~1;
                 MBStatusItemPriSet(GwSystem.current_player_index, D_80102CB4_shared_board, ((GwSystem.current_player_index * 5) + 0x478F));
@@ -723,10 +737,10 @@ static void MBItemSel(void) {
                 D_80102CB4_shared_board = -1;
                 HuPrcVSleep();
                 HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
-                func_800E3584_shared_board();
+                sMBItemHelpKill();
                 MBItemDescExec(playerNo);
                 MBItemHelpCreate();
-                D_80102CB4_shared_board = D_80100F90_shared_board;
+                D_80102CB4_shared_board = mbItemSelNo;
                 MBItemScaleEffCreate();
             }
 
@@ -734,12 +748,12 @@ static void MBItemSel(void) {
                 D_80102CB4_shared_board = -1;
                 HuPrcVSleep();
                 HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
-                func_800E3584_shared_board();
+                sMBItemHelpKill();
                 MBMapScrollExec(playerPadNo);
                 MBItemHelpCreate();
                 D_800CB99C_main = 1;
                 func_80049FB8_main();
-                D_80102CB4_shared_board = D_80100F90_shared_board;
+                D_80102CB4_shared_board = mbItemSelNo;
                 MBItemScaleEffCreate();
             }
 
@@ -747,12 +761,12 @@ static void MBItemSel(void) {
                 D_80102CB4_shared_board = -1;
                 HuPrcVSleep();
                 HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
-                func_800E3584_shared_board();
+                sMBItemHelpKill();
                 MBMapFullExec(playerPadNo);
                 MBItemHelpCreate();
                 D_800CB99C_main = 1;
                 func_80049FB8_main();
-                D_80102CB4_shared_board = D_80100F90_shared_board;
+                D_80102CB4_shared_board = mbItemSelNo;
                 MBItemScaleEffCreate();
             }
 
@@ -762,7 +776,7 @@ static void MBItemSel(void) {
         break;
     }
 
-    func_800E3584_shared_board();
+    sMBItemHelpKill();
     D_80102CB4_shared_board = -1;
     HuSprGrpKill(mbItemCursorGrpId);
     HuSprKill(sp1C);
@@ -806,7 +820,7 @@ static void MBItemView(void) {
     MBStatusShrink(-1);
     MBStatusItemDispSetAll(1);
     MBStatusGrow(-1);
-    D_80100F90_shared_board = 0;
+    mbItemSelNo = 0;
     D_801010D4_shared_board = func_800E210C_shared_board(4, 0xA0, 0);
     D_801010E0_shared_board = func_800E210C_shared_board(0xF, 0xAE, 0);
     while (1) {
@@ -847,6 +861,7 @@ void MBItemViewExec(s32 playerNo) {
     D_800CB99C_main = 0;
 }
 
+// // Item description window; C left and right page through all items.
 static void MBItemDesc(void) {
     s16 sp18[2];
     s16 temp_v0_2;
@@ -859,8 +874,8 @@ static void MBItemDesc(void) {
     padNo = GwPlayer[playerNo].pad;
     savedItemID = 0;
     
-    if (D_80100F90_shared_board != -1) {
-        itemID = GwPlayer[playerNo].itemNo[D_80100F90_shared_board];
+    if (mbItemSelNo != -1) {
+        itemID = GwPlayer[playerNo].itemNo[mbItemSelNo];
         if (itemID != -1) {
             savedItemID = itemID;
         }
@@ -936,6 +951,7 @@ const u32 D_801021D0_shared_board[] = { 0x826B8274, 0x82688266, 0x82680000 };
 
 const u32 D_801021DC_shared_board[] = { 0x826C8260, 0x82718268, 0x826E0000 };
 
+// // With the Koopa suit on, take up to 20 coins from each player on the same space.
 void MBItemKSuitWalkExec(void) {
     s8 sp20[4];
     Vec sp28;
@@ -1025,6 +1041,7 @@ void MBItemMajinLampStarExec(void) {
     MBItemSubFunctions[IFUNC_9]();
 }
 
+// // Slot holding the item, or -1.
 s32 MBItemFind(s32 playerNo, s32 itemID) {
     s32 i;
 
@@ -1053,6 +1070,7 @@ s32 MBItemFindEmpty(s32 arg0) {
     return MBItemFind(arg0, -1);
 }
 
+// // Move items down so empty slots are at the end.
 void MBItemRemoveEmpty(s32 arg0) {
     s8 *playerItems;
     s32 i;
@@ -1072,17 +1090,18 @@ void MBItemRemoveEmpty(s32 arg0) {
 }
 
 void MBItemSelNoClear(void) {
-    D_80100F90_shared_board = -1;
+    mbItemSelNo = -1;
 }
 
 s32 MBItemSelNoGet(void) {
-    return D_80100F90_shared_board;
+    return mbItemSelNo;
 }
 
 void MBItemSelNoSet(s32 arg0) {
-    D_80100F90_shared_board = arg0;
+    mbItemSelNo = arg0;
 }
 
+// // For every player, clear rev flags 0x46 and set 0x28, and set the slow dice bit.
 void func_800E4A94_shared_board(void) {
     GW_PLAYER* temp_v0;
     GW_PLAYER* temp_v0_2;
@@ -1097,6 +1116,7 @@ void func_800E4A94_shared_board(void) {
     }
 }
 
+// // For every player, clear rev flags 0x26 and set 0xD0.
 void func_800E4B18_shared_board(void) {
     GW_PLAYER* temp_v0;
     s32 i;
@@ -1170,6 +1190,7 @@ static void MBTelopLast5Main(omObjData *obj) {
     }
 }
 
+// // Grow the "player's turn" banner, hold it until a button (or a time limit), then fade it.
 static void MBTelopPlayerMain(omObjData* arg0) {
     GW_PLAYER* player;
     s32 i;
@@ -1282,6 +1303,7 @@ static void MBTelopMgTypeMain(omObjData *obj) {
     }
 }
 
+// // Extra banner for the last turns.
 static void MBTelopLast5Create(void) {
     omObjData *obj;
     void *data;
@@ -1375,6 +1397,7 @@ void MBTelopPlayerKill(void) {
     D_80102D36_shared_board &= ~(0x20 | 0x10 | 0x08 | 0x04);
 }
 
+// // Show the minigame type banner and build the matching roulette list.
 void MBTelopMgTypeCreate(s32 arg0, u32 arg1) {
     f32 sp18[2];
     Object* modelObj;
@@ -1497,6 +1520,7 @@ static void MBGuideMain(void) {
     }
 }
 
+// // Make the guide model on its own camera, with a message window beside it.
 UnkMBGuideData* MBGuideCreate(u32* arg0, s32 arg1) {
     s32 var_a0;
     s32 var_a2;

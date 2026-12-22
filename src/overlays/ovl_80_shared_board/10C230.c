@@ -531,7 +531,7 @@ void MBObjectSetup(s32 arg0, s16 arg1, s32 arg2, s32 unused) {
     func_8001FDE8_main(MBPlayerGet(2)->player_obj->omObj1->model[0]);
     func_8001FDE8_main(MBPlayerGet(3)->player_obj->omObj1->model[0]);
     func_800F2A20_shared_board();
-    func_800DF854_shared_board();
+    MBMgCallInit();
     MBCoinChangeInit();
     MBTelopInit();
     func_800F453C_shared_board();
@@ -1654,7 +1654,7 @@ s32 MBKettouExec(GW_PLAYER *arg0, s32 arg1) {
 
     mbItemBtnF = 0;
     func_800F7108_shared_board();
-    temp_s0_2 = func_800E11C0_shared_board(GwSystem.current_player_index, var_s4);
+    temp_s0_2 = MBMgCallDuelCreate(GwSystem.current_player_index, var_s4);
     HuPrcChildLink(HuPrcCurrentGet(), temp_s0_2);
     HuPrcChildWait();
 
@@ -3100,7 +3100,7 @@ static void MBMain(void) {
                                 }
 
                                 temp_v0_4->group = 0;
-                                HuPrcChildLink(telopProc, func_800E0F84_shared_board());
+                                HuPrcChildLink(telopProc, MBMgCallItemCreate());
                                 HuPrcChildWait();
 
                                 mbGameMode = 0x11;

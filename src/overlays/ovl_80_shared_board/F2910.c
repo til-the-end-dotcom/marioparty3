@@ -8,6 +8,9 @@
 #include "10C230.h"
 #include "ECA50.h"
 
+// // The minigame roulette shown at the end of a turn and for duel, item and battle games:
+// // a list of minigame names with a highlight that runs down it and slows to a stop.
+
 extern u32 D_800D2094_main;
 extern u32 D_80100EE8_shared_board;
 typedef struct ItemRect {
@@ -47,10 +50,10 @@ extern Vec D_8010125C_shared_board;
 extern ItemRectTable const D_801020B0_shared_board;
 extern DefinitelyNotItemRectTable const D_801020C8_shared_board;
 extern DefinitelyNotItemRectTable const D_801020E0_shared_board;
-extern ItemSlotEntry D_80102BD0_shared_board[5];
-extern s8 D_80102C08_shared_board[5]; // generated minigame list
-extern s8 D_80102C0D_shared_board;
-extern u8 D_80100E18_shared_board[];
+extern ItemSlotEntry mbMgCallWinTbl[5];
+extern s8 mbMgCallMgTbl[5]; // generated minigame list
+extern s8 mbMgCallType;
+extern u8 mbMgCallListNumTbl[];
 extern u8 D_80100EEC_shared_board[];
 extern u8 D_80100EF4_shared_board[];
 extern u8 D_80100E20_shared_board[]; /* normal mode: recent minigame avoid count per category */
@@ -104,6 +107,7 @@ extern s16 D_80102C12_shared_board;
 static void MBMgCallCursorSprCreate(void);
 
 
+// // Tick sound, at most once every 4 frames.
 static void MBMgCallCursorFXPlay(void) {
     if (D_800D2094_main >= (D_80100EE8_shared_board + 4)) {
         HuAudFXPlay(0x104);
@@ -111,6 +115,8 @@ static void MBMgCallCursorFXPlay(void) {
     }
 }
 
+// // State in work[0]: 0 unfold the list, 4 open it sideways, 1 run the highlight until it
+// // stops on the chosen entry, 2 remember the result and close, 3 wait.
 static void MBMgCallListExec(omObjData *arg0) {
     ItemSlotEntry *entry = NULL;
     s32 i;
@@ -125,15 +131,15 @@ static void MBMgCallListExec(omObjData *arg0) {
                 if (arg0->scale.y > 1.0f) {
                     arg0->scale.y = 1.0f;
                 }
-                for (i = 0; i < D_80100E18_shared_board[D_80102C0D_shared_board]; i++) {
+                for (i = 0; i < mbMgCallListNumTbl[mbMgCallType]; i++) {
                     new_var = 0xE0;
-                    entry = &D_80102BD0_shared_board[i];
+                    entry = &mbMgCallWinTbl[i];
                     func_8005BA90_main(entry->obj, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
                     func_8005BB18_main(entry->obj, 0.0f, arg0->scale.y);
                 }
 
                 new_var = 0xE0;
-                func_80054904_main(D_80102C0E_shared_board, 0, 0xA0, (D_80102BD4_shared_board + (D_80100E84_shared_board[D_80102C0D_shared_board] - new_var)));
+                func_80054904_main(D_80102C0E_shared_board, 0, 0xA0, (D_80102BD4_shared_board + (D_80100E84_shared_board[mbMgCallType] - new_var)));
 
                 HuSprScaleSet(D_80102C0E_shared_board, 0, sindf(arg0->scale.x), arg0->scale.y);
                 if (arg0->scale.y >= 1.0f) {
@@ -155,16 +161,16 @@ static void MBMgCallListExec(omObjData *arg0) {
                 arg0->scale.x = 90.0f;
             }
 
-            for (i = 0; i < D_80100E18_shared_board[D_80102C0D_shared_board]; i++) {
+            for (i = 0; i < mbMgCallListNumTbl[mbMgCallType]; i++) {
                 new_var = 0xE0;
-                entry = &D_80102BD0_shared_board[i];
+                entry = &mbMgCallWinTbl[i];
                 func_8005BA90_main(entry->obj, (entry->x + (entry->w / 2)), (entry->y + ((entry->h / 2) - new_var)));
                 func_8005BB18_main(entry->obj, sindf(arg0->scale.x), arg0->scale.y);
             }
 
             new_var = 0xE0;
             func_80054904_main(D_80102C0E_shared_board, 0, 0xA0,
-                                (D_80102BD4_shared_board + (D_80100E84_shared_board[D_80102C0D_shared_board] - new_var)));
+                                (D_80102BD4_shared_board + (D_80100E84_shared_board[mbMgCallType] - new_var)));
 
             HuSprScaleSet(D_80102C0E_shared_board, 0, sindf(arg0->scale.x), arg0->scale.y);
 
@@ -175,7 +181,7 @@ static void MBMgCallListExec(omObjData *arg0) {
                 arg0->scale.z = -1.0f;
                 arg0->scale.y = 0.0f;
                 arg0->work[1] = 0;
-                arg0->work[2] = MBRand((f32)D_80100E18_shared_board[D_80102C0D_shared_board]);
+                arg0->work[2] = MBRand((f32)mbMgCallListNumTbl[mbMgCallType]);
                 arg0->work[3] = 0;
                 MBMgCallCursorSprCreate();
             }
@@ -190,18 +196,18 @@ static void MBMgCallListExec(omObjData *arg0) {
                 arg0->scale.z -= 1.0f;
                 if (arg0->scale.y == 0.0f) {
                     arg0->work[1]++;
-                    arg0->work[1] = arg0->work[1] % D_80100E18_shared_board[D_80102C0D_shared_board];
+                    arg0->work[1] = arg0->work[1] % mbMgCallListNumTbl[mbMgCallType];
                 } else {
                     arg0->work[1]--;
                     if (arg0->work[1] >= 0x80U) {
-                        arg0->work[1] = D_80100E18_shared_board[D_80102C0D_shared_board] - 1;
+                        arg0->work[1] = mbMgCallListNumTbl[mbMgCallType] - 1;
                     }
                 }
                 MBMgCallCursorFXPlay();
             }
 
-            for (i = 0; i < D_80100E18_shared_board[D_80102C0D_shared_board]; i++) {
-                entry = &D_80102BD0_shared_board[i];
+            for (i = 0; i < mbMgCallListNumTbl[mbMgCallType]; i++) {
+                entry = &mbMgCallWinTbl[i];
                 if (i == arg0->work[1]) {
                     func_8005FBF8_main(entry->obj, 0, 0xC8, 0);
                     func_8005BEE0_main(entry->obj, 0x100);
@@ -230,18 +236,18 @@ static void MBMgCallListExec(omObjData *arg0) {
                         arg0->work[0] = 2;
                         arg0->work[3] = 0x3C;
                         func_8005D2D4_main(entry->obj);
-                        func_8005D294_main(D_80102BD0_shared_board[arg0->work[1]].obj);
-                        func_8005B43C_main(D_80102BD0_shared_board[arg0->work[1]].obj,
-                                            D_80102C08_shared_board[arg0->work[1]] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
-                        func_8005C02C_main(D_80102BD0_shared_board[arg0->work[1]].obj, 1);
-                        func_8005C154_main(D_80102BD0_shared_board[arg0->work[1]].obj, 0xA0, 0xA0, 0xA0);
-                        func_8005FBF8_main(D_80102BD0_shared_board[arg0->work[1]].obj, 0xFE, 0xFF, 0xD0);
-                        func_8005BDFC_main(D_80102BD0_shared_board[arg0->work[1]].obj, 0);
+                        func_8005D294_main(mbMgCallWinTbl[arg0->work[1]].obj);
+                        func_8005B43C_main(mbMgCallWinTbl[arg0->work[1]].obj,
+                                            mbMgCallMgTbl[arg0->work[1]] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
+                        func_8005C02C_main(mbMgCallWinTbl[arg0->work[1]].obj, 1);
+                        func_8005C154_main(mbMgCallWinTbl[arg0->work[1]].obj, 0xA0, 0xA0, 0xA0);
+                        func_8005FBF8_main(mbMgCallWinTbl[arg0->work[1]].obj, 0xFE, 0xFF, 0xD0);
+                        func_8005BDFC_main(mbMgCallWinTbl[arg0->work[1]].obj, 0);
                     } else {
                         arg0->scale.y = 1.0f;
                         arg0->work[2]--;
                         if (arg0->work[2] >= 128) {
-                            arg0->work[2] = D_80100E18_shared_board[D_80102C0D_shared_board] - 1;
+                            arg0->work[2] = mbMgCallListNumTbl[mbMgCallType] - 1;
                         }
                     }
                 }
@@ -251,15 +257,15 @@ static void MBMgCallListExec(omObjData *arg0) {
             if (arg0->work[3] != 0) {
                 arg0->work[3]--;
             } else {
-                D_800CC4A0_main.recentMinigames[D_80102C0D_shared_board][D_800CC3DC_main.unk_04[D_80102C0D_shared_board]] = D_80102C08_shared_board[arg0->work[2]];
-                D_800CC3DC_main.unk_04[D_80102C0D_shared_board]++;
+                D_800CC4A0_main.recentMinigames[mbMgCallType][D_800CC3DC_main.unk_04[mbMgCallType]] = mbMgCallMgTbl[arg0->work[2]];
+                D_800CC3DC_main.unk_04[mbMgCallType]++;
 
                 if (_CheckFlag(0x20) != 0) {
-                    D_800CC3DC_main.unk_04[D_80102C0D_shared_board] = (D_800CC3DC_main.unk_04[D_80102C0D_shared_board] % (s32)D_80100E28_shared_board[D_80102C0D_shared_board]);
+                    D_800CC3DC_main.unk_04[mbMgCallType] = (D_800CC3DC_main.unk_04[mbMgCallType] % (s32)D_80100E28_shared_board[mbMgCallType]);
                 } else {
-                    D_800CC3DC_main.unk_04[D_80102C0D_shared_board] = (D_800CC3DC_main.unk_04[D_80102C0D_shared_board] % (s32)D_80100E20_shared_board[D_80102C0D_shared_board]);
+                    D_800CC3DC_main.unk_04[mbMgCallType] = (D_800CC3DC_main.unk_04[mbMgCallType] % (s32)D_80100E20_shared_board[mbMgCallType]);
                 }
-                GWMgNoSet(D_80102C08_shared_board[arg0->work[2]]);
+                GWMgNoSet(mbMgCallMgTbl[arg0->work[2]]);
                 if (GwSystem.current_board_index != 6) {
                     MBTelopMgTypeKill();
                     MBMgCallClose();
@@ -277,10 +283,11 @@ static void MBMgCallListExec(omObjData *arg0) {
 
         func_80054904_main(D_80102C12_shared_board, 0,
                             (D_80100E94_shared_board[i][1] + 50),
-                            (D_80100E8C_shared_board[D_80102C0D_shared_board] + (arg0->work[1] * 20)));
+                            (D_80100E8C_shared_board[mbMgCallType] + (arg0->work[1] * 20)));
     }
 }
 
+// // Forget which minigames were played recently.
 void MBMgCallHisInit(void) {
     s32 category;
     s32 minigameCategoryIndex;
@@ -293,11 +300,11 @@ void MBMgCallHisInit(void) {
     }
 }
 
-void func_800DF854_shared_board(void) {
+void MBMgCallInit(void) {
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(D_80102BD0_shared_board); i++) {
-        D_80102BD0_shared_board[i].obj = -1;
+    for (i = 0; i < ARRAY_COUNT(mbMgCallWinTbl); i++) {
+        mbMgCallWinTbl[i].obj = -1;
     }
 
     D_80102C04_shared_board = NULL;
@@ -311,8 +318,8 @@ void MBMgCallClose(void) {
     ItemSlotEntry *entry;
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(D_80102BD0_shared_board); i++) {
-        entry = &D_80102BD0_shared_board[i];
+    for (i = 0; i < ARRAY_COUNT(mbMgCallWinTbl); i++) {
+        entry = &mbMgCallWinTbl[i];
         if (entry->obj != -1) {
             func_8005F364_main(entry->obj);
             entry->obj = -1;
@@ -356,7 +363,7 @@ static void MBMgCallListBgSprCreate(void) {
         func_80055024_main(D_80102C0E_shared_board, 0, D_80102C10_shared_board, 0);
         HuSprPriSet(D_80102C0E_shared_board, 0, 0x4770);
         HuSprAttrSet(D_80102C0E_shared_board, 0, 0x1000);
-        func_80054904_main(D_80102C0E_shared_board, 0, 0xA0, D_80100E84_shared_board[D_80102C0D_shared_board] + D_80102BD4_shared_board);
+        func_80054904_main(D_80102C0E_shared_board, 0, 0xA0, D_80100E84_shared_board[mbMgCallType] + D_80102BD4_shared_board);
     }
 }
 
@@ -371,11 +378,13 @@ static void MBMgCallCursorSprCreate(void) {
         func_80055024_main(D_80102C12_shared_board, 0, D_80102C14_shared_board, 0);
         HuSprPriSet(D_80102C12_shared_board, 0, 0x100);
         HuSprAttrSet(D_80102C12_shared_board, 0, 0);
-        func_80054904_main(D_80102C12_shared_board, 0, 0x32, D_80100E8C_shared_board[D_80102C0D_shared_board]);
+        func_80054904_main(D_80102C12_shared_board, 0, 0x32, D_80100E8C_shared_board[mbMgCallType]);
     }
 }
 
 // TODO: this function is a confusing mess. BUG_FIX macros should work to make it act correctly?
+// // Build the list: pick different minigames of the wanted type, skipping recent ones,
+// // and write their names (hidden names for ones not unlocked yet).
 void MBMgCallListCreate(s32 arg0) {
     Sp18Struct sp18;
     ItemSlotEntry *entry;
@@ -411,10 +420,10 @@ void MBMgCallListCreate(s32 arg0) {
             break;
     }
 
-    D_80102C0D_shared_board = category;
+    mbMgCallType = category;
 
-    for (i = 0; i < D_80100E18_shared_board[category]; i++) {
-        entry = &D_80102BD0_shared_board[i];
+    for (i = 0; i < mbMgCallListNumTbl[category]; i++) {
+        entry = &mbMgCallWinTbl[i];
 
 #ifdef BUG_FIX
         // new way to get xy and width/height. Original code crashes for some reason but this logic works out the same
@@ -443,15 +452,15 @@ void MBMgCallListCreate(s32 arg0) {
         while (1) {
 #ifdef BUG_FIX
             if (_CheckFlag(0x20)) {
-                D_80102C08_shared_board[i] = ((u8 *)D_801020E0_shared_board.notRects[category])[MBRand(D_80100EF4_shared_board[category])];
+                mbMgCallMgTbl[i] = ((u8 *)D_801020E0_shared_board.notRects[category])[MBRand(D_80100EF4_shared_board[category])];
             } else {
-                D_80102C08_shared_board[i] = ((u8 *)D_801020C8_shared_board.notRects[category])[MBRand(D_80100EEC_shared_board[category])];
+                mbMgCallMgTbl[i] = ((u8 *)D_801020C8_shared_board.notRects[category])[MBRand(D_80100EEC_shared_board[category])];
             }
 #else
             if (_CheckFlag(0x20)) {
-                D_80102C08_shared_board[i] = sp18.notRectTable2.notRects[category]->x[MBRand(D_80100EF4_shared_board[category])];
+                mbMgCallMgTbl[i] = sp18.notRectTable2.notRects[category]->x[MBRand(D_80100EF4_shared_board[category])];
             } else {
-                D_80102C08_shared_board[i] = sp18.notRectTable1.notRects[category]->x[MBRand(D_80100EEC_shared_board[category])];
+                mbMgCallMgTbl[i] = sp18.notRectTable1.notRects[category]->x[MBRand(D_80100EEC_shared_board[category])];
             }
 #endif
 
@@ -459,7 +468,7 @@ void MBMgCallListCreate(s32 arg0) {
                 if (j == i) {
                     continue;
                 }
-                if (D_80102C08_shared_board[j] == D_80102C08_shared_board[i]) {
+                if (mbMgCallMgTbl[j] == mbMgCallMgTbl[i]) {
                     break;
                 }
             }
@@ -470,7 +479,7 @@ void MBMgCallListCreate(s32 arg0) {
 
             forbidCount = _CheckFlag(0x20) ? D_80100E28_shared_board[category] : D_80100E20_shared_board[category];
             for (k = 0; k < forbidCount; k++) {
-                if (D_80102C08_shared_board[i] == D_800CC4A0_main.recentMinigames[category][k]) {
+                if (mbMgCallMgTbl[i] == D_800CC4A0_main.recentMinigames[category][k]) {
                     break;
                 }
             }
@@ -480,7 +489,7 @@ void MBMgCallListCreate(s32 arg0) {
             }
 
             if (BoardGetTurnTier(CUR_TURN) == TURN_TIER_EARLY_GAME) {
-                minigame = D_80102C08_shared_board[i];
+                minigame = mbMgCallMgTbl[i];
                 if (minigame == puddle_paddle) {
                     continue;
                 }
@@ -494,13 +503,13 @@ void MBMgCallListCreate(s32 arg0) {
 
         func_8005D2D4_main(entry->obj);
 
-        if (GWMgUnlockCheck(D_80102C08_shared_board[i] - 1) != FALSE) {
-            func_8005B43C_main(entry->obj, D_80102C08_shared_board[i] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
+        if (GWMgUnlockCheck(mbMgCallMgTbl[i] - 1) != FALSE) {
+            func_8005B43C_main(entry->obj, mbMgCallMgTbl[i] + FILE_FROM_OVL_ID(boardcall) - 1, -2, 4);
         } else {
             func_8005B43C_main(entry->obj, 0x4748, -2, 4);
         }
 
-        func_8005C02C_main(entry->obj, D_80100E9B_shared_board[D_80102C08_shared_board[i]]);
+        func_8005C02C_main(entry->obj, D_80100E9B_shared_board[mbMgCallMgTbl[i]]);
         func_8005BDFC_main(entry->obj, 0);
     }
 
@@ -515,9 +524,9 @@ void MBMgCallListCreate(s32 arg0) {
     MBMgCallListBgSprCreate();
 
     func_80055420_main(D_80102C0E_shared_board, 0,
-                        D_80100E30_shared_board[D_80102C0D_shared_board][0],
-                        D_80100E30_shared_board[D_80102C0D_shared_board][1],
-                        D_80100E30_shared_board[D_80102C0D_shared_board][2]);
+                        D_80100E30_shared_board[mbMgCallType][0],
+                        D_80100E30_shared_board[mbMgCallType][1],
+                        D_80100E30_shared_board[mbMgCallType][2]);
 }
 
 void func_800E00EC_shared_board(void) {
@@ -525,6 +534,7 @@ void func_800E00EC_shared_board(void) {
 }
 
 // Fisher–Yates shuffle via selection with removal
+// // Write the numbers 0..count in random order.
 void MBArrayShuffle(u8 *output, s32 count) {
     s8 pool[256];
     s32 i;
@@ -546,6 +556,8 @@ void MBArrayShuffle(u8 *output, s32 count) {
     }
 }
 
+// // Decide each player's final panel colour: green ones are turned into blue or red,
+// // with odds that depend on how the others are split.
 static void MBMgCallColorGet(u8 *outSpaceTypes) {
     s32 redAssignmentFlags[MB_MAX_PLAYERS];
     u8 shuffledOrder[MB_MAX_PLAYERS];
@@ -727,6 +739,7 @@ DefinitelyNotItemRectTable const D_801020E0_shared_board = {
       (DefinitelyNotItemRect *)D_80100E10_shared_board }
 };
 
+// // The whole end-of-turn sequence: colours, roulette and the VS screen.
 static void MBMgCallExec(void) {
     u8 sp10[MB_MAX_PLAYERS];
     u8 spaceTypes[MB_MAX_PLAYERS];
@@ -997,7 +1010,8 @@ Process *MBMgCallBattleCreate(void) {
     return temp_v0;
 }
 
-static void func_800E0C94_shared_board(void) {
+// // Roulette for an item minigame.
+static void sMBMgCallItemExec(void) {
     u32 sp20[2];
     Object *temp_v0;
     Process *process;
@@ -1086,11 +1100,11 @@ static void func_800E0C94_shared_board(void) {
     }
 }
 
-Process *func_800E0F84_shared_board(void) {
+Process *MBMgCallItemCreate(void) {
     Process *temp_v0;
     UnkSize10 *temp_v0_2;
 
-    temp_v0 = omAddPrcObj(func_800E0C94_shared_board, 0, 0x2000, 0x40);
+    temp_v0 = omAddPrcObj(sMBMgCallItemExec, 0, 0x2000, 0x40);
     temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkSize10));
     temp_v0->user_data = temp_v0_2;
     temp_v0_2->unk_00 = 0;
@@ -1105,7 +1119,8 @@ typedef struct UnkSize10_2 {
     char unk_0C[4];
 } UnkSize10_2;
 
-static void func_800E0FE0_shared_board(void) {
+// // Roulette for a duel between two players.
+static void sMBMgCallDuelExec(void) {
     s32 temp_v1;
     s32 temp_v1_2;
     s32 temp_v1_3;
@@ -1141,16 +1156,16 @@ static void func_800E0FE0_shared_board(void) {
     }
 }
 
-Process *func_800E11C0_shared_board(s32 arg0, s32 arg1) {
+Process *MBMgCallDuelCreate(s32 playerNo, s32 rivalNo) {
     Process *temp_v0;
     UnkSize10_2 *temp_v0_2;
 
-    temp_v0 = omAddPrcObj(func_800E0FE0_shared_board, 0, 0x2000, 0x40);
+    temp_v0 = omAddPrcObj(sMBMgCallDuelExec, 0, 0x2000, 0x40);
     temp_v0_2 = HuMemMemoryAlloc(temp_v0->heap, sizeof(UnkSize10_2));
     temp_v0->user_data = temp_v0_2;
     temp_v0_2->unk_00 = 0;
-    temp_v0_2->curPlayerNo = arg0;
-    temp_v0_2->unk_08 = arg1;
+    temp_v0_2->curPlayerNo = playerNo;
+    temp_v0_2->unk_08 = rivalNo;
     return temp_v0;
 }
 

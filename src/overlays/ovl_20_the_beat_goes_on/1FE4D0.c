@@ -1,32 +1,33 @@
 #include "common.h"
+#include "theBeatGoesOn.h"
 
-extern s8 D_8010C4E9_the_beat_goes_on;
+extern s8 theBeatGoesOn_SequenceStep;
 
 typedef struct BeatGoesOnWork {
-    /* 0x00 */ f32 unk00;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
-    /* 0x0A */ u16 unk0A;
-    /* 0x0C */ u8 unk0C;
+    /* 0x00 */ f32 cursorSpeed;
+    /* 0x04 */ s16 cursorX;
+    /* 0x06 */ s16 cursorY;
+    /* 0x08 */ u8 cursorOnF;
+    /* 0x09 */ u8 inTimeF;
+    /* 0x0A */ u16 popKind;
+    /* 0x0C */ u8 popF;
     /* 0x0D */ char unk0D;
-    /* 0x0E */ s16 unk0E;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ u8 unk16;
-    /* 0x17 */ u8 unk17;
-    /* 0x18 */ u8 unk18;
-    /* 0x19 */ u8 unk19;
-    /* 0x1A */ u8 unk1A[16];
-    /* 0x2A */ u8 unk2A[16];
-    /* 0x3A */ u8 unk3A[16];
-    /* 0x4A */ u8 unk4A[16];
+    /* 0x0E */ s16 newNoteX;
+    /* 0x10 */ s16 newNoteY;
+    /* 0x12 */ s16 missX;
+    /* 0x14 */ s16 missY;
+    /* 0x16 */ u8 rowsShownF;
+    /* 0x17 */ u8 cursorShownF;
+    /* 0x18 */ u8 newNoteShownF;
+    /* 0x19 */ u8 missShownF;
+    /* 0x1A */ u8 emptyShownF[16];
+    /* 0x2A */ u8 aShownF[16];
+    /* 0x3A */ u8 bShownF[16];
+    /* 0x4A */ u8 zShownF[16];
 } BeatGoesOnWork;
-extern omObjData *D_8010C4E4_the_beat_goes_on;
+extern omObjData *theBeatGoesOn_BarObj;
 
-typedef struct BeatGoesOnPlayer {
+typedef struct BeatGoesOnFlowData {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 unk02;
@@ -42,7 +43,7 @@ typedef struct BeatGoesOnPlayer {
     /* 0x20 */ s16 unk20;
     /* 0x22 */ s16 unk22;
     /* 0x24 */ s16 unk24;
-} BeatGoesOnPlayer;
+} BeatGoesOnFlowData;
 
 typedef struct BeatSprFrame {
     /* 0x00 */ s16 index;
@@ -74,7 +75,7 @@ typedef struct BeatSprOffset {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
 } BeatSprOffset;
-extern BeatSprOffset D_8010C2F0_the_beat_goes_on[];
+extern BeatSprOffset theBeatGoesOn_TorchOffsets[];
 
 typedef struct BeatIconWork {
     /* 0x00 */ Vec pos;
@@ -90,89 +91,90 @@ typedef struct BeatTexSize {
     /* 0x00 */ u16 w;
     /* 0x02 */ u16 h;
 } BeatTexSize;
-extern BeatTexSize D_8010C500_the_beat_goes_on;
-extern f32 D_8010C504_the_beat_goes_on;
-void func_8010B0E0_the_beat_goes_on(omObjData *obj);
+extern BeatTexSize theBeatGoesOn_WaterTexSize;
+extern f32 theBeatGoesOn_WaterScroll;
+void theBeatGoesOn_WaterUpdate(omObjData *obj);
 
 typedef struct BeatSlot {
     s16 id;
     s16 len;
 } BeatSlot;
-extern BeatSlot D_8010C4A0_the_beat_goes_on[];
-u16 func_80108198_the_beat_goes_on(s8 idx);
+extern BeatSlot theBeatGoesOn_Sequence[];
+u16 theBeatGoesOn_NoteRandom(s8 idx);
 
 typedef struct BeatInputWork {
     char pad0[0x18];
-    u8 busy;
+    u8 newNoteShownF;
     char pad19;
-    u8 held[0x10];
-    u8 up[0x10];
-    u8 left[0x10];
-    u8 right[0x10];
+    u8 emptyShownF[0x10];
+    u8 aShownF[0x10];
+    u8 bShownF[0x10];
+    u8 zShownF[0x10];
 } BeatInputWork;
-extern s8 D_8010C4E8_the_beat_goes_on;
+extern s8 theBeatGoesOn_SequenceLength;
 
 void Hu3DCam3DToViewport(s16, Vec *, Vec2f *);
 void HuSprPosSet(s16 group, s16 member, s16 arg2, s16 arg3);
-extern s16 D_8010C4F4_the_beat_goes_on;
+extern s16 theBeatGoesOn_BackGrp;
 
-extern s16 D_8010C4EC_the_beat_goes_on[];
+extern s16 theBeatGoesOn_HitFxModels[];
 extern omObjData *D_800EC598_minigame[];
-extern omObjData *D_8010C4E0_the_beat_goes_on;
+extern omObjData *theBeatGoesOn_DrummerObj;
 extern u8 D_800EBEB0_minigame[];
-extern s8 D_8010C4EA_the_beat_goes_on;
+extern s8 theBeatGoesOn_StartOrderNo;
 extern s16 D_800EBE28_minigame;
 extern s16 D_800EC1B8_minigame;
 extern s16 D_800EC280_minigame;
-extern BeatGoesOnPlayer D_8010C478_the_beat_goes_on;
+extern BeatGoesOnFlowData theBeatGoesOn_FlowData;
 void Hu3DGridHitListInit(void *, s32);
 void func_800E1804_minigame(void);
-void func_80105C68_the_beat_goes_on(BeatGoesOnPlayer *player);
-void func_80105CDC_the_beat_goes_on(void);
-void func_80106358_the_beat_goes_on(omObjData *);
-void func_80106708_the_beat_goes_on(omObjData *);
-void func_80107504_the_beat_goes_on(omObjData *);
-void func_8010775C_the_beat_goes_on(omObjData *);
-void func_801080DC_the_beat_goes_on(void);
-extern s16 D_8010C4F6_the_beat_goes_on;
-extern s16 D_8010C4F8_the_beat_goes_on;
-extern s16 D_8010C4FA_the_beat_goes_on;
+void theBeatGoesOn_FlowDataInit(BeatGoesOnFlowData *player);
+void theBeatGoesOn_CameraSet(void);
+void theBeatGoesOn_GameUpdate(omObjData *);
+void theBeatGoesOn_DancerInit(omObjData *);
+void theBeatGoesOn_DrummerInit(omObjData *);
+void theBeatGoesOn_DrummerUpdate(omObjData *);
+void theBeatGoesOn_SequenceInit(void);
+extern s16 theBeatGoesOn_DrumAModel;
+extern s16 theBeatGoesOn_DrumBModel;
+extern s16 theBeatGoesOn_DrumZModel;
 typedef struct BeatGoesOnCount {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s8 unk02;
+    /* 0x00 */ s16 noteTimer;
+    /* 0x02 */ s8 waitTimer;
 } BeatGoesOnCount;
-void func_80108324_the_beat_goes_on(omObjData *obj);
-void func_8010B058_the_beat_goes_on(omObjData *obj);
-void func_8010B17C_the_beat_goes_on(omObjData *);
+void theBeatGoesOn_PlayerInit(omObjData *obj);
+void theBeatGoesOn_WaterInit(omObjData *obj);
+void theBeatGoesOn_BarCreate(omObjData *);
 
-extern s16 D_8010C460_the_beat_goes_on;
-extern s16 D_8010C462_the_beat_goes_on;
-extern s16 D_8010C464_the_beat_goes_on;
-extern s16 D_8010C466_the_beat_goes_on;
-extern s16 D_8010C468_the_beat_goes_on;
+extern s16 theBeatGoesOn_DancerReadySpr;
+extern s16 theBeatGoesOn_DancerCalmSpr;
+extern s16 theBeatGoesOn_DancerThrowSpr;
+extern s16 theBeatGoesOn_DancerNo;
+extern s16 theBeatGoesOn_TorchAnim;
 s16 SprModelRead(s32, s32, s32);
 s16 HmfSprModelLink(s16, s32);
 void HmfSprFrameSet(s16, s32);
-void func_80106E40_the_beat_goes_on(omObjData *);
+void theBeatGoesOn_DancerUpdate(omObjData *);
 
-extern s8 D_8010C280_the_beat_goes_on;
+extern s8 theBeatGoesOn_DancerPose;
 extern u8 D_800D6A90_main;
-void func_80106BE0_the_beat_goes_on(omObjData *obj);
-Vec *func_8010C1A4_the_beat_goes_on(Vec *out, Vec *a, Vec *b);
+void theBeatGoesOn_TorchPlace(omObjData *obj);
+Vec *theBeatGoesOn_DirGet(Vec *out, Vec *a, Vec *b);
 #define BG_ANIM_DONE(mdl) (HmfModelData[mdl].unk40 >= D_800CCF58_main[HmfModelData[mdl].unk02].unk02 - 2.0f)
 
-extern s32 D_8010C4FC_the_beat_goes_on;
-extern u16 D_8010C508_the_beat_goes_on[2];
-extern u16 D_8010C50C_the_beat_goes_on;
-extern u16 D_8010C50E_the_beat_goes_on;
-extern u16 D_8010C510_the_beat_goes_on;
-extern u16 D_8010C518_the_beat_goes_on[16];
-extern u16 D_8010C538_the_beat_goes_on[16];
-extern u16 D_8010C558_the_beat_goes_on[16];
-extern u16 D_8010C578_the_beat_goes_on[16];
-void func_8010B6DC_the_beat_goes_on(omObjData *obj);
+extern s32 theBeatGoesOn_BackY;
+extern u16 theBeatGoesOn_RowSprites[2];
+extern u16 theBeatGoesOn_CursorSprite;
+extern u16 theBeatGoesOn_NewNoteSprite;
+extern u16 theBeatGoesOn_MissSprite;
+extern u16 theBeatGoesOn_EmptySprites[16];
+extern u16 theBeatGoesOn_ASprites[16];
+extern u16 theBeatGoesOn_BSprites[16];
+extern u16 theBeatGoesOn_ZSprites[16];
+void theBeatGoesOn_BarUpdate(omObjData *obj);
 
-void func_801059A0_the_beat_goes_on(void) {
+// Entry point: set up the drummer, the dancers, the players and the note bar.
+void theBeatGoesOn_OvlEntry(void) {
     omObjData *obj;
     s32 i;
     u16 model;
@@ -186,59 +188,61 @@ void func_801059A0_the_beat_goes_on(void) {
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
     func_800E1804_minigame();
-    func_80105CDC_the_beat_goes_on();
-    func_80105C68_the_beat_goes_on(&D_8010C478_the_beat_goes_on);
-    MgFlowInit(&D_8010C478_the_beat_goes_on);
+    theBeatGoesOn_CameraSet();
+    theBeatGoesOn_FlowDataInit(&theBeatGoesOn_FlowData);
+    MgFlowInit(&theBeatGoesOn_FlowData);
     HmfLightColorSet(1, 0x40, 0x40, 0x40);
     HmfLightDirSet(1, 0.0f, 0.0f, 100.0f);
-    omSetStatBit(omAddObj(0, 0, 0, -1, func_80106358_the_beat_goes_on), 0xA0);
-    omSetStatBit(omAddObj(0, 1, 0, -1, func_8010B058_the_beat_goes_on), 0xA0);
-    D_8010C4E0_the_beat_goes_on = omAddObj(0, 4, 5, -1, func_80107504_the_beat_goes_on);
+    omSetStatBit(omAddObj(0, 0, 0, -1, theBeatGoesOn_GameUpdate), 0xA0);
+    omSetStatBit(omAddObj(0, 1, 0, -1, theBeatGoesOn_WaterInit), 0xA0);
+    theBeatGoesOn_DrummerObj = omAddObj(0, 4, 5, -1, theBeatGoesOn_DrummerInit);
     model = ModelRead3(0x41000A, 0x819);
     for (i = 0; i < 4; i++) {
         if (i == 0) {
-            D_8010C4EC_the_beat_goes_on[0] = model;
+            theBeatGoesOn_HitFxModels[0] = model;
         } else {
-            D_8010C4EC_the_beat_goes_on[i] = Hu3DModelLink(model);
+            theBeatGoesOn_HitFxModels[i] = Hu3DModelLink(model);
         }
-        Hu3DModelAttrChange(D_8010C4EC_the_beat_goes_on[i], 4, 4);
+        Hu3DModelAttrChange(theBeatGoesOn_HitFxModels[i], 4, 4);
     }
-    obj = omAddObj(1, 0, 0, -1, func_8010B17C_the_beat_goes_on);
-    D_8010C4E4_the_beat_goes_on = obj;
+    obj = omAddObj(1, 0, 0, -1, theBeatGoesOn_BarCreate);
+    theBeatGoesOn_BarObj = obj;
     omSetStatBit(obj, 0xA0);
-    D_8010C4EA_the_beat_goes_on = (rand8() & 0xFF) * 3U >> 5;
+    theBeatGoesOn_StartOrderNo = (rand8() & 0xFF) * 3U >> 5;
     for (i = 0; i < 4; i++) {
-        D_800EC598_minigame[i] = omAddObj(2, 7, 10, -1, func_80108324_the_beat_goes_on);
+        D_800EC598_minigame[i] = omAddObj(2, 7, 10, -1, theBeatGoesOn_PlayerInit);
     }
     for (i = 0; i < 5; i++) {
-        omSetStatBit(omAddObj(3, 4, 2, -1, func_80106708_the_beat_goes_on), 0xA0);
+        omSetStatBit(omAddObj(3, 4, 2, -1, theBeatGoesOn_DancerInit), 0xA0);
     }
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     WipeCreateIn(0xFF, 16);
 }
 
-void func_80105C68_the_beat_goes_on(BeatGoesOnPlayer *player) {
+// Fill the game flow data: a minigame with no timer.
+void theBeatGoesOn_FlowDataInit(BeatGoesOnFlowData *player) {
     s32 i;
 
-    player->unk00 = 0;
+    player->unk00 = 0; // type: which start and finish messages
     player->unk01 = 0;
-    player->unk02 = 2;
+    player->unk02 = 2; // timerMode: stands still
     player->unk03 = 0;
     player->unk04 = 0;
     player->unk05 = 0;
     player->unk06 = 0;
-    player->unk1C = 64;
-    player->unk1E = -1;
-    player->unk20 = 0;
-    player->unk22 = -1;
-    player->unk24 = 150;
+    player->unk1C = 64; // openDelay
+    player->unk1E = -1; // timer: off
+    player->unk20 = 0; // timeLimit
+    player->unk22 = -1; // finishDelay: off
+    player->unk24 = 150; // closeDelay
     for (i = 0; i < 4; i++) {
         player->unk08[i] = 0;
         player->unk18[i] = 0xFF;
     }
 }
 
-void func_80105CDC_the_beat_goes_on(void) {
+// The opening camera, on the drummer.
+void theBeatGoesOn_CameraSet(void) {
     f32 temp_f20;
     s16 temp_v0;
     u8 temp_s1;
@@ -259,7 +263,8 @@ void func_80105CDC_the_beat_goes_on(void) {
     Hu3DCamSetPerspective(temp_v0, 30.0f, 80.0f, 8000.0f);
 }
 
-void func_80105E0C_the_beat_goes_on(f32 frames) {
+// Move the camera out to the wide view.
+void theBeatGoesOn_CameraPullBack(f32 frames) {
     f32 zoomStep = 1500.0f;
     f32 centerStep = -500.0f;
     f32 rotStep = -20.0f;
@@ -282,10 +287,11 @@ void func_80105E0C_the_beat_goes_on(f32 frames) {
     pos.y = -100.0f;
     pos.z = -1794.6355f;
     Hu3DCam3DToViewport(0, &pos, &screen);
-    HuSprPosSet(D_8010C4F4_the_beat_goes_on, 0, 160, screen.y + -50.0f);
+    HuSprPosSet(theBeatGoesOn_BackGrp, 0, 160, screen.y + -50.0f);
 }
 
-void func_80105F60_the_beat_goes_on(f32 frames) {
+// Move the camera in on the player at the front.
+void theBeatGoesOn_CameraToPlayer(f32 frames) {
     f32 zoomStep = -1500.0f;
     f32 centerStep = 500.0f;
     f32 rotStep = 20.0f;
@@ -308,10 +314,11 @@ void func_80105F60_the_beat_goes_on(f32 frames) {
     pos.y = -100.0f;
     pos.z = -1794.6355f;
     Hu3DCam3DToViewport(0, &pos, &screen);
-    HuSprPosSet(D_8010C4F4_the_beat_goes_on, 0, 160, screen.y + -50.0f);
+    HuSprPosSet(theBeatGoesOn_BackGrp, 0, 160, screen.y + -50.0f);
 }
 
-void func_801060B0_the_beat_goes_on(f32 frames) {
+// Intro: move from the drummer out to the wide view.
+void theBeatGoesOn_CameraIntro(f32 frames) {
     f32 zoomStep = 1140.0f;
     f32 centerStep = 240.0f;
     f32 rotStep = 10.0f;
@@ -334,10 +341,11 @@ void func_801060B0_the_beat_goes_on(f32 frames) {
     pos.y = -100.0f;
     pos.z = -1794.6355f;
     Hu3DCam3DToViewport(0, &pos, &screen);
-    HuSprPosSet(D_8010C4F4_the_beat_goes_on, 0, 160, screen.y + -50.0f);
+    HuSprPosSet(theBeatGoesOn_BackGrp, 0, 160, screen.y + -50.0f);
 }
 
-void func_80106204_the_beat_goes_on(f32 frames) {
+// Move the camera back to the drummer.
+void theBeatGoesOn_CameraToDrummer(f32 frames) {
     f32 zoomStep = -1140.0f;
     f32 centerStep = -240.0f;
     f32 rotStep = -10.0f;
@@ -360,15 +368,15 @@ void func_80106204_the_beat_goes_on(f32 frames) {
     pos.y = -100.0f;
     pos.z = -1794.6355f;
     Hu3DCam3DToViewport(0, &pos, &screen);
-    HuSprPosSet(D_8010C4F4_the_beat_goes_on, 0, 160, screen.y + -50.0f);
+    HuSprPosSet(theBeatGoesOn_BackGrp, 0, 160, screen.y + -50.0f);
 }
 
 extern u8 D_800D6A90_main;
 extern u16 D_800A1906_main;
-extern s32 D_8010C2E4_the_beat_goes_on;
-extern s32 D_8010C2E8_the_beat_goes_on;
-extern s8 D_8010C2EC_the_beat_goes_on;
-extern u8 D_8010C47E_the_beat_goes_on[];
+extern s32 theBeatGoesOn_ExitTimer;
+extern s32 theBeatGoesOn_ResultTimer;
+extern s8 theBeatGoesOn_QuitF;
+extern u8 theBeatGoesOn_FlowResult[];
 void HuAudSeqStop(void);
 void HuAudFXStopAll(void);
 void func_800E1840_minigame(void);
@@ -377,14 +385,15 @@ u16 MgFlowTimeGet(void);
 void MgFlowStateSet(s8);
 u8 MgFlowUpdate(void);
 
-void func_80106358_the_beat_goes_on(omObjData *arg0) {
+// Music, result messages, pause menu and leaving the overlay.
+void theBeatGoesOn_GameUpdate(omObjData *arg0) {
     omObjData *obj;
     s32 i;
 
     if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
-    if (D_8010C2EC_the_beat_goes_on == 0 && D_800D530C_main == 1) {
+    if (theBeatGoesOn_QuitF == 0 && D_800D530C_main == 1) {
         HuAudFXStopAll();
         if (!(D_800A1906_main & 4)) {
             HuAudSeqFadeOut(30);
@@ -392,7 +401,7 @@ void func_80106358_the_beat_goes_on(omObjData *arg0) {
             HuAudSeqStop();
         }
         MgFlowStateSet(5);
-        D_8010C2EC_the_beat_goes_on = 1;
+        theBeatGoesOn_QuitF = 1;
     }
     func_800E1840_minigame();
     switch (MgFlowUpdate()) {
@@ -401,7 +410,7 @@ void func_80106358_the_beat_goes_on(omObjData *arg0) {
                 HuAudSeqPlay(0x3F);
                 HuAudFXPlay(0x40B);
             } else if (MgFlowTimeGet() >= 27) {
-                func_801060B0_the_beat_goes_on(40.0f);
+                theBeatGoesOn_CameraIntro(40.0f);
             }
             break;
         case 1:
@@ -409,19 +418,19 @@ void func_80106358_the_beat_goes_on(omObjData *arg0) {
         case 2:
             break;
         case 3:
-            if (D_8010C2E8_the_beat_goes_on == 0) {
+            if (theBeatGoesOn_ResultTimer == 0) {
                 HuAudFXFadeOutAll(30);
-                if (D_8010C47E_the_beat_goes_on[0] == 0) {
-                    obj = D_800EC598_minigame[D_8010C47E_the_beat_goes_on[0x12]];
+                if (theBeatGoesOn_FlowResult[0] == 0) {
+                    obj = D_800EC598_minigame[theBeatGoesOn_FlowResult[0x12]];
                     Hu3DModelAttrChange(obj->model[3], 4, 4);
                     Hu3DModelAttrChange(obj->model[4], 4, 4);
                     Hu3DModelAttrChange(obj->model[5], 4, 4);
                 }
-            } else if (D_8010C2E8_the_beat_goes_on == 30) {
-                if (D_8010C47E_the_beat_goes_on[0] == 4) {
+            } else if (theBeatGoesOn_ResultTimer == 30) {
+                if (theBeatGoesOn_FlowResult[0] == 4) {
                     for (i = 0; i < 4; i++) {
                         obj = D_800EC598_minigame[i];
-                        if (obj->work[0] == 10) {
+                        if (obj->work[0] == PLAYER_OUT) {
                             Hu3DModelAttrChange(obj->model[6], 4, 4);
                         } else {
                             MgPlayerEffectPlay(obj, 6, obj->trans.x, -50.0f, obj->trans.z + 50.0f, 45.0f, 0);
@@ -432,13 +441,13 @@ void func_80106358_the_beat_goes_on(omObjData *arg0) {
                     }
                 }
             }
-            D_8010C2E8_the_beat_goes_on++;
+            theBeatGoesOn_ResultTimer++;
             break;
         case 4:
             if (MgFlowTimeGet() == 1) {
-                switch (D_8010C47E_the_beat_goes_on[0]) {
+                switch (theBeatGoesOn_FlowResult[0]) {
                     case 0:
-                        GMesCreate(0x16, GwPlayer[D_8010C47E_the_beat_goes_on[0x12]].chr);
+                        GMesCreate(0x16, GwPlayer[theBeatGoesOn_FlowResult[0x12]].chr);
                         HuAudSeqPlay(0x65);
                         break;
                     case 4:
@@ -446,28 +455,29 @@ void func_80106358_the_beat_goes_on(omObjData *arg0) {
                         HuAudSeqPlay(0x6C);
                         break;
                 }
-                D_8010C47E_the_beat_goes_on[0] = 9;
+                theBeatGoesOn_FlowResult[0] = 9;
             }
             break;
         case 5:
-            if (D_8010C2E4_the_beat_goes_on == 0) {
+            if (theBeatGoesOn_ExitTimer == 0) {
                 WipeCreateOut(0, 20);
             } else if (WipeStatGet() == 0 && !(D_800A1906_main & 4)) {
                 omOvlReturnEx(1);
             }
-            D_8010C2E4_the_beat_goes_on++;
+            theBeatGoesOn_ExitTimer++;
             break;
     }
 }
 
-void func_80106708_the_beat_goes_on(omObjData *obj) {
+// Create one of the five bamboo dancers and the torch in their hand.
+void theBeatGoesOn_DancerInit(omObjData *obj) {
     BeatIconWork *work;
     s16 model;
 
     obj->data = HuMemAllocTag(sizeof(BeatIconWork), 0x7918);
     memset(obj->data, 0, sizeof(BeatIconWork));
     work = obj->data;
-    work->id = D_8010C466_the_beat_goes_on;
+    work->id = theBeatGoesOn_DancerNo;
     if (work->id == 4) {
         work->delay = 0;
     } else if (work->id == 0) {
@@ -477,51 +487,52 @@ void func_80106708_the_beat_goes_on(omObjData *obj) {
     }
     work->angle = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 3.0f;
-    if (D_8010C466_the_beat_goes_on == 0) {
-        model = D_8010C462_the_beat_goes_on = SprModelRead(0x410001, 0, 0x10);
+    if (theBeatGoesOn_DancerNo == 0) {
+        model = theBeatGoesOn_DancerCalmSpr = SprModelRead(0x410001, 0, 0x10);
     } else {
-        model = HmfSprModelLink(D_8010C462_the_beat_goes_on, 0x10);
+        model = HmfSprModelLink(theBeatGoesOn_DancerCalmSpr, 0x10);
     }
-    HmfSprFrameSet(model, D_8010C466_the_beat_goes_on & 7);
+    HmfSprFrameSet(model, theBeatGoesOn_DancerNo & 7);
     work->info = &D_800CBB60_main[model];
     obj->model[1] = work->info->model;
-    obj->trans.x = sindf(D_8010C466_the_beat_goes_on * 45.0f - 90.0f) * 160.0f;
+    obj->trans.x = sindf(theBeatGoesOn_DancerNo * 45.0f - 90.0f) * 160.0f;
     obj->trans.y = 40.0f;
-    obj->trans.z = cosdf(D_8010C466_the_beat_goes_on * 45.0f - 90.0f) * 160.0f;
+    obj->trans.z = cosdf(theBeatGoesOn_DancerNo * 45.0f - 90.0f) * 160.0f;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    if (D_8010C466_the_beat_goes_on == 0) {
-        model = D_8010C460_the_beat_goes_on = SprModelRead(0x410000, 0, 0x10);
+    if (theBeatGoesOn_DancerNo == 0) {
+        model = theBeatGoesOn_DancerReadySpr = SprModelRead(0x410000, 0, 0x10);
     } else {
-        model = HmfSprModelLink(D_8010C460_the_beat_goes_on, 0x10);
+        model = HmfSprModelLink(theBeatGoesOn_DancerReadySpr, 0x10);
     }
     obj->model[0] = D_800CBB60_main[model].model;
     Hu3DModelAttrChange(obj->model[0], 4, 4);
-    if (D_8010C466_the_beat_goes_on == 0) {
-        model = D_8010C464_the_beat_goes_on = SprModelRead(0x410002, 0, 0x10);
+    if (theBeatGoesOn_DancerNo == 0) {
+        model = theBeatGoesOn_DancerThrowSpr = SprModelRead(0x410002, 0, 0x10);
     } else {
-        model = HmfSprModelLink(D_8010C464_the_beat_goes_on, 0x10);
+        model = HmfSprModelLink(theBeatGoesOn_DancerThrowSpr, 0x10);
     }
     obj->model[2] = D_800CBB60_main[model].model;
     Hu3DModelAttrChange(obj->model[2], 4, 4);
     model = obj->model[3] = ModelRead3(0x410003, 0xAA9);
-    if (D_8010C466_the_beat_goes_on == 0) {
-        D_8010C468_the_beat_goes_on = HmfAnimRead(HmfModelData[model].hmf, 0xA008C, "c201n_00_DEF");
+    if (theBeatGoesOn_DancerNo == 0) {
+        theBeatGoesOn_TorchAnim = HmfAnimRead(HmfModelData[model].hmf, 0xA008C, "c201n_00_DEF");
     } else {
-        HmfAnimLink(HmfModelData[model].hmf, D_8010C468_the_beat_goes_on, 0, "c201n_00_DEF");
-        HmfAnimLink(HmfModelData[obj->model[3]].hmf, D_8010C468_the_beat_goes_on, 0, "c201n_00_DEF");
+        HmfAnimLink(HmfModelData[model].hmf, theBeatGoesOn_TorchAnim, 0, "c201n_00_DEF");
+        HmfAnimLink(HmfModelData[obj->model[3]].hmf, theBeatGoesOn_TorchAnim, 0, "c201n_00_DEF");
     }
     Hu3DModelRemakeStatic(model);
     Hu3DModelDynamicFree(model);
     Hu3DModelScaleSet(model, 0.6f, 0.6f, 0.6f);
-    Hu3DModelPosSet(model, (D_8010C466_the_beat_goes_on - 4) * 25 * obj->scale.x, 0.0f, 0.0f);
+    Hu3DModelPosSet(model, (theBeatGoesOn_DancerNo - 4) * 25 * obj->scale.x, 0.0f, 0.0f);
     MotionRead(obj, 0, 0x410003);
     MotionRead(obj, 1, 0x410004);
-    obj->func = func_80106E40_the_beat_goes_on;
-    D_8010C466_the_beat_goes_on++;
+    obj->func = theBeatGoesOn_DancerUpdate;
+    theBeatGoesOn_DancerNo++;
 }
 
-void func_80106BE0_the_beat_goes_on(omObjData *obj) {
+// Put the torch where the dancer's hand is in the current picture.
+void theBeatGoesOn_TorchPlace(omObjData *obj) {
     BeatIconWork *work = obj->data;
     BeatSprInfo *info = work->info;
     u16 model = info->model;
@@ -540,8 +551,8 @@ void func_80106BE0_the_beat_goes_on(omObjData *obj) {
     Hu3DModelRotSet(model, obj->rot.x, obj->rot.y, obj->rot.z);
     cel = &HuAnimDataTbl[info->bank].cels[info->cel];
     index = cel->frames[info->frame].index;
-    vx = D_8010C2F0_the_beat_goes_on[index].x - 16;
-    vy = 16 - D_8010C2F0_the_beat_goes_on[index].y;
+    vx = theBeatGoesOn_TorchOffsets[index].x - 16;
+    vy = 16 - theBeatGoesOn_TorchOffsets[index].y;
     vz = 0.0f;
     x = vx * cosdf(CRot.y) + sindf(CRot.y) * vz;
     y = vy * cosdf(CRot.x) - sindf(CRot.x) * vz;
@@ -559,15 +570,16 @@ void func_80106BE0_the_beat_goes_on(omObjData *obj) {
     Hu3DModelRotSet(obj->model[3], CRot.x, CRot.y, CRot.z);
 }
 
-void func_80106E40_the_beat_goes_on(omObjData *obj) {
+// Show the dancer calm, ready or throwing; a thrown torch arcs down at the player.
+void theBeatGoesOn_DancerUpdate(omObjData *obj) {
     BeatIconWork *work = obj->data;
     Vec dir;
     Vec from;
     Vec to;
     s32 i;
 
-    switch ((u8)D_8010C280_the_beat_goes_on) {
-        case 0:
+    switch ((u8)theBeatGoesOn_DancerPose) {
+        case DANCER_CALM:
             Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
             Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
             Hu3DModelAttrChange(obj->model[1], 4, 0);
@@ -578,9 +590,9 @@ void func_80106E40_the_beat_goes_on(omObjData *obj) {
                 Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
             }
             work->timer = 0;
-            func_80106BE0_the_beat_goes_on(obj);
+            theBeatGoesOn_TorchPlace(obj);
             break;
-        case 1:
+        case DANCER_READY:
             Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
             Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
             Hu3DModelAttrChange(obj->model[0], 4, 0);
@@ -589,10 +601,10 @@ void func_80106E40_the_beat_goes_on(omObjData *obj) {
             if (BG_ANIM_DONE(obj->model[3])) {
                 Hu3DMotionShiftSet(obj->model[3], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
             }
-            func_80106BE0_the_beat_goes_on(obj);
+            theBeatGoesOn_TorchPlace(obj);
             work->angle = 0.0f;
             break;
-        case 2:
+        case DANCER_THROW:
             if ((u16)omPauseChk() + D_800D6A90_main != 0) {
                 break;
             }
@@ -617,7 +629,7 @@ void func_80106E40_the_beat_goes_on(omObjData *obj) {
                     to.x = 75 - (u8)((rand8() & 0xFF) % 150);
                     to.y = -100.0f;
                     to.z = 5 - (u8)((rand8() & 0xFF) % 10) + 600.0f;
-                    func_8010C1A4_the_beat_goes_on(&dir, &from, &to);
+                    theBeatGoesOn_DirGet(&dir, &from, &to);
                     work->pos.x = dir.x * 25.0f + work->pos.x;
                     work->pos.y = dir.y * 25.0f + work->pos.y;
                     work->pos.z = dir.z * 25.0f + work->pos.z;
@@ -635,19 +647,19 @@ void func_80106E40_the_beat_goes_on(omObjData *obj) {
                 work->timer = 29;
                 if (work->id == 4) {
                     for (i = 0; i < 4; i++) {
-                        if (D_800EC598_minigame[i]->work[0] == 5) {
+                        if (D_800EC598_minigame[i]->work[0] == PLAYER_WAIT_TORCHES) {
                             break;
                         }
                     }
-                    D_800EC598_minigame[i]->work[0] = 6;
+                    D_800EC598_minigame[i]->work[0] = PLAYER_KNOCKED;
                 }
             } else if (work->timer > work->delay + 28) {
                 work->pos.y -= 2.0f;
                 Hu3DModelPosSet(obj->model[3], work->pos.x, work->pos.y, work->pos.z);
                 if (work->pos.y < -90.0f && work->id == 0) {
-                    D_8010C280_the_beat_goes_on = 0;
+                    theBeatGoesOn_DancerPose = DANCER_CALM;
                     work->timer = 0;
-                    func_80106BE0_the_beat_goes_on(obj);
+                    theBeatGoesOn_TorchPlace(obj);
                 } else {
                     work->timer++;
                 }
@@ -656,23 +668,24 @@ void func_80106E40_the_beat_goes_on(omObjData *obj) {
     }
 }
 
-void func_80107504_the_beat_goes_on(omObjData *obj) {
+// Create the drummer and the three drums.
+void theBeatGoesOn_DrummerInit(omObjData *obj) {
     BeatGoesOnCount *cnt;
 
-    obj->func = (void *)func_8010775C_the_beat_goes_on;
+    obj->func = (void *)theBeatGoesOn_DrummerUpdate;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = -100.0f;
-    obj->work[0] = 0;
+    obj->work[0] = DRUMMER_CAMERA_BACK;
     obj->data = HuMemAllocTag(sizeof(BeatGoesOnCount), 0x7918);
     memset(obj->data, 0, sizeof(BeatGoesOnCount));
     cnt = obj->data;
-    cnt->unk00 = 0;
-    cnt->unk02 = 0;
+    cnt->noteTimer = 0;
+    cnt->waitTimer = 0;
     obj->model[0] = ModelRead3(0xA014D, 0x2D9);
-    D_8010C4F6_the_beat_goes_on = obj->model[1] = ModelRead3(0x410009, 0x2D9);
-    D_8010C4F8_the_beat_goes_on = obj->model[2] = ModelRead3(0x410008, 0x2D9);
-    D_8010C4FA_the_beat_goes_on = obj->model[3] = ModelRead3(0x410007, 0x2D9);
+    theBeatGoesOn_DrumAModel = obj->model[1] = ModelRead3(0x410009, 0x2D9);
+    theBeatGoesOn_DrumBModel = obj->model[2] = ModelRead3(0x410008, 0x2D9);
+    theBeatGoesOn_DrumZModel = obj->model[3] = ModelRead3(0x410007, 0x2D9);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -688,15 +701,16 @@ void func_80107504_the_beat_goes_on(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[2], 2, 2);
     Hu3DMotionAttrChange(obj->model[3], 2, 2);
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
-    func_801080DC_the_beat_goes_on();
+    theBeatGoesOn_SequenceInit();
 }
 
-void func_8010C14C_the_beat_goes_on(void);
-extern u8 D_8010C310_the_beat_goes_on;
+void theBeatGoesOn_BarClear(void);
+extern u8 theBeatGoesOn_DemoCameraStep;
 s32 MgFlowStateGet(void);
 void HuAudSeqStop(void);
 
-void func_8010775C_the_beat_goes_on(omObjData *arg0) {
+// Play the first four notes of the pattern for the players to copy.
+void theBeatGoesOn_DrummerUpdate(omObjData *arg0) {
     BeatGoesOnCount *cnt = arg0->data;
     BeatGoesOnWork *w;
     s16 mdl;
@@ -713,115 +727,115 @@ void func_8010775C_the_beat_goes_on(omObjData *arg0) {
     if (BG_ANIM_DONE(mdl)) {
         Hu3DMotionAttrChange(mdl, 2, 1);
     }
-    w = D_8010C4E4_the_beat_goes_on->data;
+    w = theBeatGoesOn_BarObj->data;
     if ((u8)MgFlowStateGet() == 1) {
-        if (cnt->unk02 >= 73) {
-            w->unk16 = 1;
-            w->unk17 = 1;
-            cnt->unk02 = 0;
+        if (cnt->waitTimer >= 73) {
+            w->rowsShownF = 1;
+            w->cursorShownF = 1;
+            cnt->waitTimer = 0;
         } else {
-            cnt->unk02++;
+            cnt->waitTimer++;
         }
         return;
     }
     if ((u8)MgFlowStateGet() != 2) {
         return;
     }
-    if (arg0->work[0] == 6) {
+    if (arg0->work[0] == DRUMMER_DONE) {
         return;
     }
-    if (arg0->work[0] == 0) {
-        func_80106204_the_beat_goes_on(33.0f);
+    if (arg0->work[0] == DRUMMER_CAMERA_BACK) {
+        theBeatGoesOn_CameraToDrummer(33.0f);
         if (CZoom == 1060.0f && Center.z == 140.0f && CRot.x == -40.0f) {
-            arg0->work[0] = 1;
+            arg0->work[0] = DRUMMER_IDLE;
         }
-    } else if (arg0->work[0] == 5) {
-        if (cnt->unk02 >= 30) {
+    } else if (arg0->work[0] == DRUMMER_DEMO_END) {
+        if (cnt->waitTimer >= 30) {
             HuAudSeqPlay(0x40);
-            cnt->unk02 = 0;
+            cnt->waitTimer = 0;
         } else {
-            cnt->unk02++;
+            cnt->waitTimer++;
         }
-        switch (D_8010C310_the_beat_goes_on) {
+        switch (theBeatGoesOn_DemoCameraStep) {
             case 0:
-                func_801060B0_the_beat_goes_on(63.5f);
+                theBeatGoesOn_CameraIntro(63.5f);
                 if (CZoom == 2200.0f && Center.z == 380.0f && CRot.x == -30.0f) {
-                    D_8010C310_the_beat_goes_on = 1;
+                    theBeatGoesOn_DemoCameraStep = 1;
                 }
                 break;
             case 1:
-                func_80105F60_the_beat_goes_on(63.5f);
+                theBeatGoesOn_CameraToPlayer(63.5f);
                 if (CZoom == 700.0f && Center.z == 880.0f && CRot.x == -10.0f) {
-                    D_8010C310_the_beat_goes_on = 2;
-                    arg0->work[0] = 6;
+                    theBeatGoesOn_DemoCameraStep = 2;
+                    arg0->work[0] = DRUMMER_DONE;
                 }
                 break;
         }
     } else {
-        w->unk08 = 1;
-        if (D_8010C4E9_the_beat_goes_on < 4 && cnt->unk00 >= D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].len) {
-            if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == 0x8000) {
+        w->cursorOnF = 1;
+        if (theBeatGoesOn_SequenceStep < 4 && cnt->noteTimer >= theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].len) {
+            if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x8000) {
                 Hu3DMotionShiftSet(arg0->model[0], HmfModelData[arg0->motion[3]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(arg0->model[0], 1.0f);
-                arg0->work[0] = 4;
-                w->unk2A[D_8010C4E9_the_beat_goes_on] = 1;
-                w->unk0C = 1;
-                w->unk0A = 0x8000;
-            } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == 0x4000) {
+                arg0->work[0] = DRUMMER_PLAY_A;
+                w->aShownF[theBeatGoesOn_SequenceStep] = 1;
+                w->popF = 1;
+                w->popKind = 0x8000;
+            } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x4000) {
                 Hu3DMotionShiftSet(arg0->model[0], HmfModelData[arg0->motion[1]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(arg0->model[0], 1.0f);
-                arg0->work[0] = 2;
-                w->unk3A[D_8010C4E9_the_beat_goes_on] = 1;
-                w->unk0C = 1;
-                w->unk0A = 0x4000;
-            } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == 0x2000) {
+                arg0->work[0] = DRUMMER_PLAY_B;
+                w->bShownF[theBeatGoesOn_SequenceStep] = 1;
+                w->popF = 1;
+                w->popKind = 0x4000;
+            } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x2000) {
                 Hu3DMotionShiftSet(arg0->model[0], HmfModelData[arg0->motion[2]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(arg0->model[0], 1.0f);
-                arg0->work[0] = 3;
-                w->unk4A[D_8010C4E9_the_beat_goes_on] = 1;
-                w->unk0C = 1;
-                w->unk0A = 0x2000;
+                arg0->work[0] = DRUMMER_PLAY_Z;
+                w->zShownF[theBeatGoesOn_SequenceStep] = 1;
+                w->popF = 1;
+                w->popKind = 0x2000;
             }
-            cnt->unk00 = 0;
-            D_8010C4E9_the_beat_goes_on++;
+            cnt->noteTimer = 0;
+            theBeatGoesOn_SequenceStep++;
         } else {
-            if (arg0->work[0] != 1) {
+            if (arg0->work[0] != DRUMMER_IDLE) {
                 mdl = arg0->model[0];
                 if (BG_ANIM_DONE(mdl)) {
                     Hu3DMotionShiftSet(mdl, HmfModelData[arg0->motion[0]].unk02, 10, 1, 2);
                     Hu3DMotionSpeedSet(arg0->model[0], 1.0f);
-                    arg0->work[0] = 1;
+                    arg0->work[0] = DRUMMER_IDLE;
                 }
             }
-            if (arg0->work[0] != 0) {
-                if (D_8010C4E9_the_beat_goes_on == 3) {
+            if (arg0->work[0] != DRUMMER_CAMERA_BACK) {
+                if (theBeatGoesOn_SequenceStep == 3) {
                     HuAudSeqStop();
                 }
                 if (BG_ANIM_DONE(arg0->model[0])) {
-                    if (D_8010C4E9_the_beat_goes_on >= 4) {
+                    if (theBeatGoesOn_SequenceStep >= 4) {
                         HuAudFXPlay(0x40A);
-                        arg0->work[0] = 5;
-                        D_8010C4E8_the_beat_goes_on = 4;
-                        D_8010C4E9_the_beat_goes_on = 0;
-                        func_8010C14C_the_beat_goes_on();
-                        w->unk08 = 0;
+                        arg0->work[0] = DRUMMER_DEMO_END;
+                        theBeatGoesOn_SequenceLength = 4;
+                        theBeatGoesOn_SequenceStep = 0;
+                        theBeatGoesOn_BarClear();
+                        w->cursorOnF = 0;
                     } else {
-                        arg0->work[0] = 1;
+                        arg0->work[0] = DRUMMER_IDLE;
                     }
                 }
             }
-            cnt->unk00++;
+            cnt->noteTimer++;
         }
         if (HmfModelData[arg0->model[0]].unk40 == D_800CCF58_main[HmfModelData[arg0->model[0]].unk02].unk02 / 2.0f) {
-            if (arg0->work[0] == 4) {
+            if (arg0->work[0] == DRUMMER_PLAY_A) {
                 Hu3DMotionShiftSet(arg0->model[1], HmfModelData[arg0->motion[4]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(arg0->model[1], 1.0f);
                 HuAudFXPlay(0x405);
-            } else if (arg0->work[0] == 2) {
+            } else if (arg0->work[0] == DRUMMER_PLAY_B) {
                 Hu3DMotionShiftSet(arg0->model[2], HmfModelData[arg0->motion[4]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(arg0->model[2], 1.0f);
                 HuAudFXPlay(0x406);
-            } else if (arg0->work[0] == 3) {
+            } else if (arg0->work[0] == DRUMMER_PLAY_Z) {
                 Hu3DMotionShiftSet(arg0->model[3], HmfModelData[arg0->motion[4]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(arg0->model[3], 1.0f);
                 HuAudFXPlay(0x407);
@@ -830,31 +844,33 @@ void func_8010775C_the_beat_goes_on(omObjData *arg0) {
     }
 }
 
-void func_801080DC_the_beat_goes_on(void) {
+// Make the first four notes; the rest are chosen by the players.
+void theBeatGoesOn_SequenceInit(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_8010C4A0_the_beat_goes_on[i].id = func_80108198_the_beat_goes_on((s8)i);
+        theBeatGoesOn_Sequence[i].id = theBeatGoesOn_NoteRandom((s8)i);
         if (i == 0) {
-            D_8010C4A0_the_beat_goes_on[0].len = 0x1A;
+            theBeatGoesOn_Sequence[0].len = 0x1A;
         } else {
-            D_8010C4A0_the_beat_goes_on[i].len = 0x16;
+            theBeatGoesOn_Sequence[i].len = 0x16;
         }
     }
     for (i = 4; i < 16; i++) {
-        D_8010C4A0_the_beat_goes_on[i].id = 0;
-        D_8010C4A0_the_beat_goes_on[i].len = 0x16;
+        theBeatGoesOn_Sequence[i].id = 0;
+        theBeatGoesOn_Sequence[i].len = 0x16;
     }
 }
 
-u16 func_80108198_the_beat_goes_on(s8 idx) {
+// A random button, A, B or Z, leaning away from the previous one.
+u16 theBeatGoesOn_NoteRandom(s8 idx) {
     u16 prev;
     u8 r;
 
     if (idx == 0) {
         prev = 0;
     } else {
-        prev = D_8010C4A0_the_beat_goes_on[idx - 1].id;
+        prev = theBeatGoesOn_Sequence[idx - 1].id;
     }
     r = rand8() % 30;
     if (r < 10) {
@@ -888,8 +904,8 @@ u16 func_80108198_the_beat_goes_on(s8 idx) {
 }
 
 typedef struct BeatGoesOnTimer {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ f32 unk04;
+    /* 0x00 */ s32 timer;
+    /* 0x04 */ f32 angle;
 } BeatGoesOnTimer;
 typedef struct BeatSetupData {
     /* 0x000 */ char unk000[0x5A];
@@ -898,57 +914,58 @@ typedef struct BeatSetupData {
     /* 0x05C */ char unk05C[0x8C];
     /* 0x0E8 */ void *unkE8;
     /* 0x0EC */ char unk0EC[0x6C];
-    /* 0x158 */ BeatGoesOnTimer *unk158;
+    /* 0x158 */ BeatGoesOnTimer *turn;
 } BeatSetupData;
 typedef struct BeatPosTbl {
     Vec v[4];
 } BeatPosTbl;
 extern s32 D_800A178C_main[][6];
-extern u8 D_8010C284_the_beat_goes_on[][4];
-extern const BeatPosTbl D_8010C3B8_the_beat_goes_on;
-extern s8 D_8010C311_the_beat_goes_on;
-extern s8 D_8010C46A_the_beat_goes_on;
-extern s16 D_8010C46C_the_beat_goes_on;
-void func_80108810_the_beat_goes_on(omObjData *obj);
+extern u8 theBeatGoesOn_StartSpotOrders[][4];
+extern const BeatPosTbl theBeatGoesOn_RaftSpots;
+extern s8 theBeatGoesOn_PlayerNo;
+extern s8 theBeatGoesOn_StartSpot;
+extern s16 theBeatGoesOn_RaftModel;
+void theBeatGoesOn_PlayerUpdate(omObjData *obj);
 
-void func_80108324_the_beat_goes_on(omObjData *obj) {
-    BeatPosTbl tbl = D_8010C3B8_the_beat_goes_on;
+// Create a player on one of the four rafts with their three drums.
+void theBeatGoesOn_PlayerInit(omObjData *obj) {
+    BeatPosTbl tbl = theBeatGoesOn_RaftSpots;
     BeatSetupData *data;
     BeatGoesOnTimer *t;
     s8 chr;
     s32 m0;
     s32 m3;
 
-    chr = GwPlayer[D_8010C311_the_beat_goes_on].chr;
+    chr = GwPlayer[theBeatGoesOn_PlayerNo].chr;
     m0 = D_800A178C_main[chr][0];
     m3 = D_800A178C_main[chr][3];
     MgShadowTypeSet(1);
-    MgPlayerCreate(obj, m0, m3, (u16)D_8010C311_the_beat_goes_on, 0x2C9, 0x2D9);
+    MgPlayerCreate(obj, m0, m3, (u16)theBeatGoesOn_PlayerNo, 0x2C9, 0x2D9);
     data = obj->data;
     data->unkE8 = HuMemAllocTag(obj->mtncnt * 0xC, 0x7918);
     data->unk5A = obj->model[0];
     data->unk5B = 1;
-    data->unk158 = HuMemAllocTag(8, 0x7918);
-    memset(data->unk158, 0, 8);
-    t = data->unk158;
+    data->turn = HuMemAllocTag(8, 0x7918);
+    memset(data->turn, 0, 8);
+    t = data->turn;
     obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
-    obj->work[0] = 0;
-    D_8010C46A_the_beat_goes_on = D_8010C284_the_beat_goes_on[(u8)D_8010C4EA_the_beat_goes_on][D_8010C311_the_beat_goes_on];
-    obj->trans.x = tbl.v[D_8010C46A_the_beat_goes_on].x;
-    obj->trans.y = tbl.v[D_8010C46A_the_beat_goes_on].y;
-    obj->trans.z = tbl.v[D_8010C46A_the_beat_goes_on].z;
-    t->unk04 = D_8010C46A_the_beat_goes_on * 90.0f;
-    t->unk00 = 0;
+    obj->work[0] = PLAYER_STEP_UP;
+    theBeatGoesOn_StartSpot = theBeatGoesOn_StartSpotOrders[(u8)theBeatGoesOn_StartOrderNo][theBeatGoesOn_PlayerNo];
+    obj->trans.x = tbl.v[theBeatGoesOn_StartSpot].x;
+    obj->trans.y = tbl.v[theBeatGoesOn_StartSpot].y;
+    obj->trans.z = tbl.v[theBeatGoesOn_StartSpot].z;
+    t->angle = theBeatGoesOn_StartSpot * 90.0f;
+    t->timer = 0;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    if (D_8010C311_the_beat_goes_on == 0) {
-        D_8010C46C_the_beat_goes_on = obj->model[2] = ModelRead3(0x410006, 0x2D9);
+    if (theBeatGoesOn_PlayerNo == 0) {
+        theBeatGoesOn_RaftModel = obj->model[2] = ModelRead3(0x410006, 0x2D9);
     } else {
-        obj->model[2] = Hu3DModelLink(D_8010C46C_the_beat_goes_on);
+        obj->model[2] = Hu3DModelLink(theBeatGoesOn_RaftModel);
     }
-    obj->model[3] = Hu3DModelLink(D_8010C4F6_the_beat_goes_on);
-    obj->model[4] = Hu3DModelLink(D_8010C4F8_the_beat_goes_on);
-    obj->model[5] = Hu3DModelLink(D_8010C4FA_the_beat_goes_on);
+    obj->model[3] = Hu3DModelLink(theBeatGoesOn_DrumAModel);
+    obj->model[4] = Hu3DModelLink(theBeatGoesOn_DrumBModel);
+    obj->model[5] = Hu3DModelLink(theBeatGoesOn_DrumZModel);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[4], obj->trans.x, obj->trans.y, obj->trans.z);
@@ -971,11 +988,11 @@ void func_80108324_the_beat_goes_on(omObjData *obj) {
     MotionRead(obj, 6, HuCharDataIdGet(chr, 0x1A));
     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 0x1E, 2);
     obj->work[1] = 0;
-    obj->func = func_80108810_the_beat_goes_on;
-    D_8010C311_the_beat_goes_on++;
+    obj->func = theBeatGoesOn_PlayerUpdate;
+    theBeatGoesOn_PlayerNo++;
 }
 
-const BeatPosTbl D_8010C3B8_the_beat_goes_on = {
+const BeatPosTbl theBeatGoesOn_RaftSpots = {
     {
         { 0.0f, -90.0f, 600.0f },
         { 600.0f, -90.0f, 0.0f },
@@ -986,24 +1003,24 @@ const BeatPosTbl D_8010C3B8_the_beat_goes_on = {
 
 typedef struct BeatGoesOnObjData {
     /* 0x000 */ char unk000[0x57];
-    /* 0x057 */ s8 unk57;
+    /* 0x057 */ s8 pad;
     /* 0x058 */ char unk058;
-    /* 0x059 */ s8 unk59;
+    /* 0x059 */ s8 playerNo;
     /* 0x05A */ char unk05A[0xFE];
-    /* 0x158 */ BeatGoesOnTimer *unk158;
+    /* 0x158 */ BeatGoesOnTimer *turn;
 } BeatGoesOnObjData;
-extern s8 D_8010C280_the_beat_goes_on;
-extern f32 D_8010C314_the_beat_goes_on;
-extern f32 D_8010C318_the_beat_goes_on;
-extern s8 D_8010C31C_the_beat_goes_on;
-extern s8 D_8010C31D_the_beat_goes_on;
-extern s8 D_8010C31E_the_beat_goes_on;
-extern s8 D_8010C31F_the_beat_goes_on;
-extern s8 D_8010C320_the_beat_goes_on;
-extern s8 D_8010C321_the_beat_goes_on;
-extern s32 D_8010C324_the_beat_goes_on;
-extern f32 D_8010C470_the_beat_goes_on;
-extern u8 D_8010C47E_the_beat_goes_on[];
+extern s8 theBeatGoesOn_DancerPose;
+extern f32 theBeatGoesOn_DrumSinkY;
+extern f32 theBeatGoesOn_RaftDriftZ;
+extern s8 theBeatGoesOn_PlayersLeft;
+extern s8 theBeatGoesOn_DrumSwing;
+extern s8 theBeatGoesOn_CameraStep;
+extern s8 theBeatGoesOn_MovingF;
+extern s8 theBeatGoesOn_KnockedF;
+extern s8 theBeatGoesOn_AllCheerF;
+extern s32 theBeatGoesOn_MoveTimer;
+extern f32 theBeatGoesOn_KnockAngle;
+extern u8 theBeatGoesOn_FlowResult[];
 extern s16 D_800EB934_minigame;
 omObjData *CharVoicePlay(u32);
 #define BG_FABS(x) ((x) > 0.0f ? (x) : 0.0f - (x))
@@ -1011,14 +1028,15 @@ omObjData *CharVoicePlay(u32);
 extern u16 D_800A1906_main;
 void MgPlayerEffectPlay(omObjData *, s32, f32, f32, f32, f32, s32);
 void MgFlowStateSet(s8);
-s32 func_8010A5FC_the_beat_goes_on(BeatGoesOnObjData *);
-void func_8010A88C_the_beat_goes_on(u16 button);
-void func_8010A94C_the_beat_goes_on(omObjData *, s8 *);
-void func_8010AD60_the_beat_goes_on(s8 *state, f32 frames);
-void func_8010AF10_the_beat_goes_on(omObjData *obj);
-void func_8010C0F4_the_beat_goes_on(s16 *pos);
+s32 theBeatGoesOn_PlayerButtonGet(BeatGoesOnObjData *);
+void theBeatGoesOn_NoteShow(u16 button);
+void theBeatGoesOn_DrumHitUpdate(omObjData *, s8 *);
+void theBeatGoesOn_CameraShowKnockout(s8 *state, f32 frames);
+void theBeatGoesOn_HitFxUpdate(omObjData *obj);
+void theBeatGoesOn_SlotPosGet(s16 *pos);
 
-void func_80108810_the_beat_goes_on(omObjData *obj) {
+// A player's turn: copy the pattern and add a note, or miss and be knocked off.
+void theBeatGoesOn_PlayerUpdate(omObjData *obj) {
     s16 pos[2];
     BeatGoesOnObjData *d;
     BeatGoesOnTimer *tm;
@@ -1030,129 +1048,129 @@ void func_80108810_the_beat_goes_on(omObjData *obj) {
     s32 mes;
 
     d = obj->data;
-    tm = d->unk158;
-    if (D_8010C4E0_the_beat_goes_on->work[0] != 6) {
+    tm = d->turn;
+    if (theBeatGoesOn_DrummerObj->work[0] != DRUMMER_DONE) {
         return;
     }
     i = 0;
-    if (D_800EC598_minigame[0]->work[0] != 7 && D_800EC598_minigame[1]->work[0] != 7 && D_800EC598_minigame[2]->work[0] != 7 && D_800EC598_minigame[3]->work[0] != 7) {
-        D_8010C31F_the_beat_goes_on = 0;
+    if (D_800EC598_minigame[0]->work[0] != PLAYER_MOVE_ROUND && D_800EC598_minigame[1]->work[0] != PLAYER_MOVE_ROUND && D_800EC598_minigame[2]->work[0] != PLAYER_MOVE_ROUND && D_800EC598_minigame[3]->work[0] != PLAYER_MOVE_ROUND) {
+        theBeatGoesOn_MovingF = 0;
     } else {
         for (i = 0; i < 4; i++) {
-            if (D_800EC598_minigame[i]->work[0] == 7) {
-                D_8010C31F_the_beat_goes_on = 1;
+            if (D_800EC598_minigame[i]->work[0] == PLAYER_MOVE_ROUND) {
+                theBeatGoesOn_MovingF = 1;
                 break;
             }
         }
     }
-    if (D_8010C31F_the_beat_goes_on != 0) {
-        if (D_8010C324_the_beat_goes_on > 120) {
-            if (D_8010C31C_the_beat_goes_on < 5) {
-                if (D_8010C31C_the_beat_goes_on >= 2) {
-                    func_8010AD60_the_beat_goes_on(&D_8010C31E_the_beat_goes_on, 348.0f);
+    if (theBeatGoesOn_MovingF != 0) {
+        if (theBeatGoesOn_MoveTimer > 120) {
+            if (theBeatGoesOn_PlayersLeft < 5) {
+                if (theBeatGoesOn_PlayersLeft >= 2) {
+                    theBeatGoesOn_CameraShowKnockout(&theBeatGoesOn_CameraStep, 348.0f);
                 }
             }
         } else {
-            D_8010C324_the_beat_goes_on++;
+            theBeatGoesOn_MoveTimer++;
         }
     } else {
-        D_8010C324_the_beat_goes_on = 0;
+        theBeatGoesOn_MoveTimer = 0;
     }
-    if (!(obj->trans.z < 600.0f) || obj->work[0] == 7 || obj->work[0] == 8 || obj->work[0] == 9) {
-        w = D_8010C4E4_the_beat_goes_on->data;
+    if (!(obj->trans.z < 600.0f) || obj->work[0] == PLAYER_MOVE_ROUND || obj->work[0] == PLAYER_WINNER || obj->work[0] == PLAYER_ALL_PASSED) {
+        w = theBeatGoesOn_BarObj->data;
         switch (obj->work[0]) {
-            case 0:
-                if (tm->unk00 >= 10) {
-                    obj->work[0] = 1;
-                    tm->unk00 = 0;
+            case PLAYER_STEP_UP:
+                if (tm->timer >= 10) {
+                    obj->work[0] = PLAYER_TURN_START;
+                    tm->timer = 0;
                 } else {
-                    tm->unk00++;
+                    tm->timer++;
                 }
                 break;
-            case 1:
-                if (tm->unk00 >= 20) {
-                    obj->work[0] = 2;
-                    D_8010C280_the_beat_goes_on = 1;
-                    tm->unk00 = 0;
-                    w->unk08 = 1;
+            case PLAYER_TURN_START:
+                if (tm->timer >= 20) {
+                    obj->work[0] = PLAYER_TURN;
+                    theBeatGoesOn_DancerPose = DANCER_READY;
+                    tm->timer = 0;
+                    w->cursorOnF = 1;
                 } else {
-                    if (tm->unk00 == 0) {
-                        w->unk04 = 20;
-                        w->unk06 = 30;
-                        w->unk0E = (s8)(D_8010C4E8_the_beat_goes_on % 8) * 30 + 55;
-                        if (D_8010C4E8_the_beat_goes_on >= 8) {
-                            w->unk10 = 50;
+                    if (tm->timer == 0) {
+                        w->cursorX = 20;
+                        w->cursorY = 30;
+                        w->newNoteX = (s8)(theBeatGoesOn_SequenceLength % 8) * 30 + 55;
+                        if (theBeatGoesOn_SequenceLength >= 8) {
+                            w->newNoteY = 50;
                         } else {
-                            w->unk10 = 30;
+                            w->newNoteY = 30;
                         }
-                        w->unk18 = 1;
-                        w->unk17 = 1;
-                        w->unk16 = 1;
-                        for (i = 0; i < D_8010C4E8_the_beat_goes_on; i++) {
-                            w->unk1A[i] = 1;
+                        w->newNoteShownF = 1;
+                        w->cursorShownF = 1;
+                        w->rowsShownF = 1;
+                        for (i = 0; i < theBeatGoesOn_SequenceLength; i++) {
+                            w->emptyShownF[i] = 1;
                         }
                     }
-                    tm->unk00++;
+                    tm->timer++;
                 }
                 break;
-            case 2:
-                func_8010A94C_the_beat_goes_on(obj, &D_8010C31D_the_beat_goes_on);
-                if (w->unk09 == 1) {
-                    btn = func_8010A5FC_the_beat_goes_on(d);
+            case PLAYER_TURN:
+                theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
+                if (w->inTimeF == 1) {
+                    btn = theBeatGoesOn_PlayerButtonGet(d);
                     if (obj->work[1] == 0 && (btn & 0xE000)) {
                         if ((u16)btn == 0x8000) {
                             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[5]].unk02, 0, 1, 2);
                             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             obj->work[1] = 5;
-                            D_8010C31D_the_beat_goes_on = 1;
-                            if (D_8010C4E9_the_beat_goes_on == D_8010C4E8_the_beat_goes_on || (u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == (u16)btn) {
-                                func_8010A88C_the_beat_goes_on(0x8000);
-                                obj->work[0] = 3;
-                                w->unk0C = 1;
-                                w->unk0A = 0x8000;
-                            } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id != 0x8000) {
-                                func_8010A88C_the_beat_goes_on(0x8000);
-                                obj->work[0] = 4;
-                                w->unk19 = 1;
-                                w->unk0C = 1;
-                                w->unk0A = 0x8000;
+                            theBeatGoesOn_DrumSwing = 1;
+                            if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength || (u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == (u16)btn) {
+                                theBeatGoesOn_NoteShow(0x8000);
+                                obj->work[0] = PLAYER_NOTE_DONE;
+                                w->popF = 1;
+                                w->popKind = 0x8000;
+                            } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id != 0x8000) {
+                                theBeatGoesOn_NoteShow(0x8000);
+                                obj->work[0] = PLAYER_MISS;
+                                w->missShownF = 1;
+                                w->popF = 1;
+                                w->popKind = 0x8000;
                             }
                         } else if ((u16)btn == 0x4000) {
                             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 1, 2);
                             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             obj->work[1] = 3;
-                            D_8010C31D_the_beat_goes_on = 2;
-                            if (D_8010C4E9_the_beat_goes_on == D_8010C4E8_the_beat_goes_on || (u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == (u16)btn) {
-                                func_8010A88C_the_beat_goes_on(0x4000);
-                                obj->work[0] = 3;
-                                w->unk0C = 1;
-                                w->unk0A = 0x4000;
-                            } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id != 0x4000) {
-                                func_8010A88C_the_beat_goes_on(0x4000);
-                                obj->work[0] = 4;
-                                w->unk19 = 1;
-                                w->unk0C = 1;
-                                w->unk0A = 0x4000;
+                            theBeatGoesOn_DrumSwing = 2;
+                            if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength || (u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == (u16)btn) {
+                                theBeatGoesOn_NoteShow(0x4000);
+                                obj->work[0] = PLAYER_NOTE_DONE;
+                                w->popF = 1;
+                                w->popKind = 0x4000;
+                            } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id != 0x4000) {
+                                theBeatGoesOn_NoteShow(0x4000);
+                                obj->work[0] = PLAYER_MISS;
+                                w->missShownF = 1;
+                                w->popF = 1;
+                                w->popKind = 0x4000;
                             }
                         } else if ((u16)btn == 0x2000) {
                             Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[4]].unk02, 0, 1, 2);
                             Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                             Hu3DMotionTimeSet(obj->model[0], 0.0f);
                             obj->work[1] = 4;
-                            D_8010C31D_the_beat_goes_on = 3;
-                            if (D_8010C4E9_the_beat_goes_on == D_8010C4E8_the_beat_goes_on || (u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == (u16)btn) {
-                                func_8010A88C_the_beat_goes_on(0x2000);
-                                obj->work[0] = 3;
-                                w->unk0C = 1;
-                                w->unk0A = 0x2000;
-                            } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id != 0x2000) {
-                                func_8010A88C_the_beat_goes_on(0x2000);
-                                obj->work[0] = 4;
-                                w->unk19 = 1;
-                                w->unk0C = 1;
-                                w->unk0A = 0x2000;
+                            theBeatGoesOn_DrumSwing = 3;
+                            if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength || (u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == (u16)btn) {
+                                theBeatGoesOn_NoteShow(0x2000);
+                                obj->work[0] = PLAYER_NOTE_DONE;
+                                w->popF = 1;
+                                w->popKind = 0x2000;
+                            } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id != 0x2000) {
+                                theBeatGoesOn_NoteShow(0x2000);
+                                obj->work[0] = PLAYER_MISS;
+                                w->missShownF = 1;
+                                w->popF = 1;
+                                w->popKind = 0x2000;
                             }
                         }
                     }
@@ -1164,74 +1182,74 @@ void func_80108810_the_beat_goes_on(omObjData *obj) {
                         obj->work[1] = 0;
                     }
                 }
-                func_8010A94C_the_beat_goes_on(obj, &D_8010C31D_the_beat_goes_on);
-                func_8010C0F4_the_beat_goes_on(pos);
-                if (pos[0] + 11 < w->unk04 && pos[1] == w->unk06) {
-                    obj->work[0] = 4;
-                    tm->unk00 = 0;
-                    w->unk19 = 1;
-                    w->unk0C = 1;
-                    if (D_8010C4E9_the_beat_goes_on == D_8010C4E8_the_beat_goes_on) {
-                        w->unk0A = 0x400;
+                theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
+                theBeatGoesOn_SlotPosGet(pos);
+                if (pos[0] + 11 < w->cursorX && pos[1] == w->cursorY) {
+                    obj->work[0] = PLAYER_MISS;
+                    tm->timer = 0;
+                    w->missShownF = 1;
+                    w->popF = 1;
+                    if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength) {
+                        w->popKind = 0x400;
                     } else {
-                        w->unk0A = 0x800;
+                        w->popKind = 0x800;
                     }
                 }
                 break;
-            case 3:
-                func_8010A94C_the_beat_goes_on(obj, &D_8010C31D_the_beat_goes_on);
+            case PLAYER_NOTE_DONE:
+                theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
                 if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[1] = 0;
                 }
-                func_8010C0F4_the_beat_goes_on(pos);
-                if (pos[1] == w->unk06 && (pos[0] + 11 < w->unk04 || w->unk04 == 280)) {
-                    if (D_8010C4E8_the_beat_goes_on == D_8010C4E9_the_beat_goes_on) {
-                        if (D_8010C4E8_the_beat_goes_on + 1 == 16) {
+                theBeatGoesOn_SlotPosGet(pos);
+                if (pos[1] == w->cursorY && (pos[0] + 11 < w->cursorX || w->cursorX == 280)) {
+                    if (theBeatGoesOn_SequenceLength == theBeatGoesOn_SequenceStep) {
+                        if (theBeatGoesOn_SequenceLength + 1 == 16) {
                             for (i = 0; i < 4; i++) {
                                 o = D_800EC598_minigame[i];
-                                if (o->work[0] != 10) {
-                                    o->work[0] = 9;
-                                    tm->unk00 = 0;
+                                if (o->work[0] != PLAYER_OUT) {
+                                    o->work[0] = PLAYER_ALL_PASSED;
+                                    tm->timer = 0;
                                 }
                             }
                         } else {
                             if (obj->work[1] == 0 || !(HmfModelData[obj->model[0]].unk40 < D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f)) {
                                 for (i = 0; i < 4; i++) {
                                     o = D_800EC598_minigame[i];
-                                    if (o->work[0] != 10) {
-                                        o->work[0] = 7;
-                                        D_8010C320_the_beat_goes_on = 0;
-                                        D_8010C31E_the_beat_goes_on = 0;
+                                    if (o->work[0] != PLAYER_OUT) {
+                                        o->work[0] = PLAYER_MOVE_ROUND;
+                                        theBeatGoesOn_KnockedF = 0;
+                                        theBeatGoesOn_CameraStep = 0;
                                         HuAudSeqStop();
                                     }
                                 }
                                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[7]].unk02, 0, 1, 2);
                                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                                tm->unk00 = 0;
-                                D_8010C4E9_the_beat_goes_on = 0;
-                                D_8010C4E8_the_beat_goes_on++;
+                                tm->timer = 0;
+                                theBeatGoesOn_SequenceStep = 0;
+                                theBeatGoesOn_SequenceLength++;
                             }
                         }
                     } else {
-                        D_8010C4E9_the_beat_goes_on++;
-                        obj->work[0] = 2;
+                        theBeatGoesOn_SequenceStep++;
+                        obj->work[0] = PLAYER_TURN;
                     }
                 }
                 break;
-            case 4:
-                func_8010A94C_the_beat_goes_on(obj, &D_8010C31D_the_beat_goes_on);
+            case PLAYER_MISS:
+                theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
                 MgPlayerEffectPlay(obj, 6, obj->trans.x, -50.0f, obj->trans.z + 50.0f, 90.0f, 0);
                 Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 1, 2);
                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 obj->work[1] = 2;
-                tm->unk00 = 0;
-                D_8010C4E9_the_beat_goes_on = 0;
-                D_8010C31C_the_beat_goes_on--;
-                obj->work[0] = 5;
+                tm->timer = 0;
+                theBeatGoesOn_SequenceStep = 0;
+                theBeatGoesOn_PlayersLeft--;
+                obj->work[0] = PLAYER_WAIT_TORCHES;
                 break;
-            case 5:
+            case PLAYER_WAIT_TORCHES:
                 if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                     Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 } else if (HmfModelData[obj->model[0]].unk40 == 10.0f) {
@@ -1240,186 +1258,186 @@ void func_80108810_the_beat_goes_on(omObjData *obj) {
                     Hu3DModelAttrChange(obj->model[5], 4, 4);
                     HuAudFXPlayPlayerChecked(0x40C, 0);
                 } else if (HmfModelData[obj->model[0]].unk40 == 20.0f) {
-                    w->unk08 = 0;
-                    func_8010C14C_the_beat_goes_on();
+                    w->cursorOnF = 0;
+                    theBeatGoesOn_BarClear();
                 } else if (HmfModelData[obj->model[0]].unk40 == 50.0f) {
-                    D_8010C280_the_beat_goes_on = 2;
+                    theBeatGoesOn_DancerPose = DANCER_THROW;
                 }
-                func_8010A94C_the_beat_goes_on(obj, &D_8010C31D_the_beat_goes_on);
+                theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
                 break;
-            case 6:
+            case PLAYER_KNOCKED:
                 if (obj->trans.x < -450.0f) {
                     for (i = 0; i < 6; i++) {
                         Hu3DModelAttrChange(obj->model[i], 4, 4);
                     }
                     for (i = 0; i < 4; i++) {
-                        Hu3DModelAttrChange(D_8010C4EC_the_beat_goes_on[i], 4, 4);
+                        Hu3DModelAttrChange(theBeatGoesOn_HitFxModels[i], 4, 4);
                     }
                     for (i = 0; i < 4; i++) {
                         if (obj == D_800EC598_minigame[i]) {
-                            obj->work[0] = 10;
+                            obj->work[0] = PLAYER_OUT;
                         } else {
                             o = D_800EC598_minigame[i];
-                            if (o->work[0] != 10) {
-                                o->work[0] = 7;
-                                D_8010C320_the_beat_goes_on = 1;
-                                D_8010C31E_the_beat_goes_on = 0;
+                            if (o->work[0] != PLAYER_OUT) {
+                                o->work[0] = PLAYER_MOVE_ROUND;
+                                theBeatGoesOn_KnockedF = 1;
+                                theBeatGoesOn_CameraStep = 0;
                                 HuAudSeqStop();
                             }
                         }
                     }
-                    D_8010C314_the_beat_goes_on = -90.0f;
-                    D_8010C470_the_beat_goes_on = 0.0f;
-                    D_8010C318_the_beat_goes_on = 0.0f;
+                    theBeatGoesOn_DrumSinkY = -90.0f;
+                    theBeatGoesOn_KnockAngle = 0.0f;
+                    theBeatGoesOn_RaftDriftZ = 0.0f;
                     break;
                 }
-                func_8010AF10_the_beat_goes_on(obj);
+                theBeatGoesOn_HitFxUpdate(obj);
                 if (obj->trans.x == 0.0f) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[6]].unk02, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                    CharFXPlayPlayer(0x286, d->unk59);
+                    CharFXPlayPlayer(0x286, d->playerNo);
                     HuAudFXPlayPlayerChecked(0x409, 0);
-                    omVibrate(d->unk59, 2, 2, 20);
-                } else if (obj->trans.x < -200.0f && D_8010C31C_the_beat_goes_on == 1) {
+                    omVibrate(d->playerNo, 2, 2, 20);
+                } else if (obj->trans.x < -200.0f && theBeatGoesOn_PlayersLeft == 1) {
                     for (i = 0; i < 4; i++) {
-                        if (D_800EC598_minigame[i]->work[0] == 0) {
-                            D_8010C47E_the_beat_goes_on[0] = 0;
-                            D_8010C47E_the_beat_goes_on[0x12] = i;
-                            D_8010C47E_the_beat_goes_on[0x13] = 0xFF;
+                        if (D_800EC598_minigame[i]->work[0] == PLAYER_STEP_UP) {
+                            theBeatGoesOn_FlowResult[0] = 0;
+                            theBeatGoesOn_FlowResult[0x12] = i;
+                            theBeatGoesOn_FlowResult[0x13] = 0xFF;
                             MgFlowStateSet(3);
                             break;
                         }
                     }
                 }
                 obj->trans.x -= 15.0f;
-                obj->trans.y = sindf(D_8010C470_the_beat_goes_on) * 200.0f + -90.0f;
-                D_8010C470_the_beat_goes_on += 5.0f;
-                if (D_8010C470_the_beat_goes_on >= 180.0f) {
-                    D_8010C470_the_beat_goes_on = 0.0f;
+                obj->trans.y = sindf(theBeatGoesOn_KnockAngle) * 200.0f + -90.0f;
+                theBeatGoesOn_KnockAngle += 5.0f;
+                if (theBeatGoesOn_KnockAngle >= 180.0f) {
+                    theBeatGoesOn_KnockAngle = 0.0f;
                 }
                 Hu3DModelAttrChange(obj->model[1], 4, 4);
-                D_8010C314_the_beat_goes_on -= 2.0f;
-                D_8010C318_the_beat_goes_on += 15.0f;
-                Hu3DModelPosSet(obj->model[2], 0.0f, -90.0f, D_8010C318_the_beat_goes_on + 600.0f);
+                theBeatGoesOn_DrumSinkY -= 2.0f;
+                theBeatGoesOn_RaftDriftZ += 15.0f;
+                Hu3DModelPosSet(obj->model[2], 0.0f, -90.0f, theBeatGoesOn_RaftDriftZ + 600.0f);
                 for (i = 3; i < 6; i++) {
-                    Hu3DModelPosSet(obj->model[i], 0.0f, D_8010C314_the_beat_goes_on, 600.0f);
+                    Hu3DModelPosSet(obj->model[i], 0.0f, theBeatGoesOn_DrumSinkY, 600.0f);
                 }
                 obj->rot.y -= 15.0f;
                 if (obj->rot.y < -90.0f) {
                     obj->rot.y = -90.0f;
                 }
                 break;
-            case 7:
-                D_8010C280_the_beat_goes_on = 0;
-                func_8010A94C_the_beat_goes_on(obj, &D_8010C31D_the_beat_goes_on);
-                if (tm->unk00 < 30) {
-                    if (tm->unk00 == 20) {
-                        w->unk08 = 0;
-                        func_8010C14C_the_beat_goes_on();
+            case PLAYER_MOVE_ROUND:
+                theBeatGoesOn_DancerPose = DANCER_CALM;
+                theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
+                if (tm->timer < 30) {
+                    if (tm->timer == 20) {
+                        w->cursorOnF = 0;
+                        theBeatGoesOn_BarClear();
                     }
-                    if (D_8010C31C_the_beat_goes_on == 1) {
-                        tm->unk00 = 30;
+                    if (theBeatGoesOn_PlayersLeft == 1) {
+                        tm->timer = 30;
                     } else {
-                        tm->unk00++;
+                        tm->timer++;
                     }
                     break;
                 }
-                if (tm->unk00 == 30) {
-                    if (D_8010C31C_the_beat_goes_on >= 2 && !(D_800A1906_main & 2)) {
+                if (tm->timer == 30) {
+                    if (theBeatGoesOn_PlayersLeft >= 2 && !(D_800A1906_main & 2)) {
                         HuAudSeqPlay(0x40);
                     }
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[1] = 0;
-                    tm->unk00++;
+                    tm->timer++;
                     break;
                 }
-                tm->unk00++;
-                switch (D_8010C31C_the_beat_goes_on) {
+                tm->timer++;
+                switch (theBeatGoesOn_PlayersLeft) {
                     case 4:
-                        tm->unk04 -= 0.92783505f;
-                        if (tm->unk04 < 0.0f) {
-                            tm->unk04 += 360.0f;
+                        tm->angle -= 0.92783505f;
+                        if (tm->angle < 0.0f) {
+                            tm->angle += 360.0f;
                         }
-                        if (tm->unk00 > 20 && BG_ABS((s32)tm->unk04 % 90) < 2) {
-                            obj->work[0] = 0;
-                            tm->unk00 = 0;
+                        if (tm->timer > 20 && BG_ABS((s32)tm->angle % 90) < 2) {
+                            obj->work[0] = PLAYER_STEP_UP;
+                            tm->timer = 0;
                             if (obj->trans.z > 590.0f) {
-                                tm->unk04 = 0.0f;
+                                tm->angle = 0.0f;
                             } else if (obj->trans.z < -590.0f) {
-                                tm->unk04 = 180.0f;
+                                tm->angle = 180.0f;
                             } else if (obj->trans.x < 0.0f) {
-                                tm->unk04 = 270.0f;
+                                tm->angle = 270.0f;
                             } else {
-                                tm->unk04 = 90.0f;
+                                tm->angle = 90.0f;
                             }
                         }
                         break;
                     case 3:
-                        if (D_8010C320_the_beat_goes_on == 0) {
-                            tm->unk04 -= 1.2371134f;
+                        if (theBeatGoesOn_KnockedF == 0) {
+                            tm->angle -= 1.2371134f;
                         } else {
-                            tm->unk04 -= 0.92783505f;
+                            tm->angle -= 0.92783505f;
                         }
-                        if (tm->unk04 < 0.0f) {
-                            tm->unk04 += 360.0f;
+                        if (tm->angle < 0.0f) {
+                            tm->angle += 360.0f;
                         }
-                        if (tm->unk00 > 20 && BG_ABS((s32)tm->unk04 % 120) < 2) {
-                            obj->work[0] = 0;
-                            tm->unk00 = 0;
+                        if (tm->timer > 20 && BG_ABS((s32)tm->angle % 120) < 2) {
+                            obj->work[0] = PLAYER_STEP_UP;
+                            tm->timer = 0;
                             if (obj->trans.z > 590.0f) {
-                                tm->unk04 = 0.0f;
+                                tm->angle = 0.0f;
                             } else if (obj->trans.x < 0.0f) {
-                                tm->unk04 = 240.0f;
+                                tm->angle = 240.0f;
                             } else {
-                                tm->unk04 = 120.0f;
+                                tm->angle = 120.0f;
                             }
                         }
                         break;
                     case 2:
-                        if (D_8010C320_the_beat_goes_on == 0) {
-                            tm->unk04 -= 1.8556701f;
+                        if (theBeatGoesOn_KnockedF == 0) {
+                            tm->angle -= 1.8556701f;
                         } else {
-                            tm->unk04 -= 1.2371134f;
+                            tm->angle -= 1.2371134f;
                         }
-                        if (tm->unk04 < 0.0f) {
-                            tm->unk04 += 360.0f;
+                        if (tm->angle < 0.0f) {
+                            tm->angle += 360.0f;
                         }
-                        if (tm->unk00 > 20 && BG_ABS((s32)tm->unk04 % 180) < 2) {
-                            obj->work[0] = 0;
-                            tm->unk00 = 0;
+                        if (tm->timer > 20 && BG_ABS((s32)tm->angle % 180) < 2) {
+                            obj->work[0] = PLAYER_STEP_UP;
+                            tm->timer = 0;
                             if (obj->trans.z > 590.0f) {
-                                tm->unk04 = 0.0f;
+                                tm->angle = 0.0f;
                             } else {
-                                tm->unk04 = 180.0f;
+                                tm->angle = 180.0f;
                             }
                         }
                         break;
                     default:
-                        tm->unk04 -= 2.5f;
-                        if (tm->unk04 < 0.0f) {
-                            tm->unk04 = 0.0f;
+                        tm->angle -= 2.5f;
+                        if (tm->angle < 0.0f) {
+                            tm->angle = 0.0f;
                         }
                         if (BG_FABS(obj->trans.x) < 5.0f && BG_FABS(obj->trans.z - 600.0f) < 5.0f) {
                             obj->trans.x = 0.0f;
                             obj->trans.z = 600.0f;
-                            obj->work[0] = 8;
-                            tm->unk00 = 0;
-                            D_8010C31E_the_beat_goes_on = 0;
+                            obj->work[0] = PLAYER_WINNER;
+                            tm->timer = 0;
+                            theBeatGoesOn_CameraStep = 0;
                         }
                         break;
                 }
-                obj->trans.x = sindf(tm->unk04) * 600.0f;
-                obj->trans.z = cosdf(tm->unk04) * 600.0f;
+                obj->trans.x = sindf(tm->angle) * 600.0f;
+                obj->trans.z = cosdf(tm->angle) * 600.0f;
                 for (i = 1; i < 6; i++) {
                     Hu3DModelPosSet(obj->model[i], obj->trans.x, obj->trans.y, obj->trans.z);
                 }
                 break;
-            case 8:
+            case PLAYER_WINNER:
                 MgFlowStateSet(4);
                 if (D_800EB934_minigame != 0) {
-                    HuCharTexAnimLoad(obj->model[0], 1, GwPlayer[d->unk59].chr, HuCharDataIdGet(GwPlayer[d->unk59].chr, 0xA5));
-                    switch (GwPlayer[d->unk59].chr) {
+                    HuCharTexAnimLoad(obj->model[0], 1, GwPlayer[d->playerNo].chr, HuCharDataIdGet(GwPlayer[d->playerNo].chr, 0xA5));
+                    switch (GwPlayer[d->playerNo].chr) {
                         case 0:
                         default:
                             chr = 2;
@@ -1450,13 +1468,13 @@ void func_80108810_the_beat_goes_on(omObjData *obj) {
                     Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 1, 2);
                     Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                     obj->work[1] = 1;
-                    GwPlayer[d->unk59].bonusCoin += 10;
-                    tm->unk00 = 0;
-                    obj->work[0] = 11;
+                    GwPlayer[d->playerNo].bonusCoin += 10;
+                    tm->timer = 0;
+                    obj->work[0] = PLAYER_CHEER;
                 }
                 break;
-            case 9:
-                func_8010A94C_the_beat_goes_on(obj, &D_8010C31D_the_beat_goes_on);
+            case PLAYER_ALL_PASSED:
+                theBeatGoesOn_DrumHitUpdate(obj, &theBeatGoesOn_DrumSwing);
                 if (obj->work[1] == 3 || obj->work[1] == 4 || obj->work[1] == 5) {
                     if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 1, 2);
@@ -1466,9 +1484,9 @@ void func_80108810_the_beat_goes_on(omObjData *obj) {
                     }
                 }
                 if (obj->work[1] == 0) {
-                    D_8010C321_the_beat_goes_on = 1;
+                    theBeatGoesOn_AllCheerF = 1;
                 }
-                if (D_8010C321_the_beat_goes_on != 0 && tm->unk00 == 60) {
+                if (theBeatGoesOn_AllCheerF != 0 && tm->timer == 60) {
                     for (i = 0; i < 4; i++) {
                         if (D_800EC598_minigame[i]->work[1] == 0) {
                             Hu3DMotionShiftSet(D_800EC598_minigame[i]->model[0], HmfModelData[D_800EC598_minigame[i]->motion[9]].unk02, 0, 1, 2);
@@ -1476,35 +1494,35 @@ void func_80108810_the_beat_goes_on(omObjData *obj) {
                             D_800EC598_minigame[i]->work[1] = 2;
                         }
                     }
-                    D_8010C321_the_beat_goes_on = 0;
+                    theBeatGoesOn_AllCheerF = 0;
                 }
-                if (tm->unk00 == 0) {
-                    func_8010C14C_the_beat_goes_on();
-                    D_8010C47E_the_beat_goes_on[0] = 4;
+                if (tm->timer == 0) {
+                    theBeatGoesOn_BarClear();
+                    theBeatGoesOn_FlowResult[0] = 4;
                     MgFlowStateSet(3);
                 } else {
-                    if (tm->unk00 > 60) {
+                    if (tm->timer > 60) {
                         if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                             Hu3DMotionAttrChange(obj->model[0], 2, 1);
                         }
                     }
-                    if (tm->unk00 > 90 && (GMesStatGet() == 0 || (GMesStatGet() & 2))) {
+                    if (tm->timer > 90 && (GMesStatGet() == 0 || (GMesStatGet() & 2))) {
                         MgFlowStateSet(4);
                     }
                 }
-                tm->unk00++;
-                tm->unk04 -= 1.0f;
-                if (tm->unk04 < 0.0f) {
-                    tm->unk04 += 360.0f;
+                tm->timer++;
+                tm->angle -= 1.0f;
+                if (tm->angle < 0.0f) {
+                    tm->angle += 360.0f;
                 }
-                obj->trans.x = sindf(tm->unk04) * 600.0f;
-                obj->trans.z = cosdf(tm->unk04) * 600.0f;
+                obj->trans.x = sindf(tm->angle) * 600.0f;
+                obj->trans.z = cosdf(tm->angle) * 600.0f;
                 for (i = 1; i < 6; i++) {
                     Hu3DModelPosSet(obj->model[i], obj->trans.x, obj->trans.y, obj->trans.z);
                 }
-                func_80105E0C_the_beat_goes_on(240.0f);
+                theBeatGoesOn_CameraPullBack(240.0f);
                 break;
-            case 11:
+            case PLAYER_CHEER:
                 if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2.0f <= HmfModelData[obj->model[0]].unk40) {
                     Hu3DMotionAttrChange(obj->model[0], 2, 1);
                 }
@@ -1513,19 +1531,20 @@ void func_80108810_the_beat_goes_on(omObjData *obj) {
     }
 }
 
-s32 func_8010A5FC_the_beat_goes_on(BeatGoesOnObjData *data) {
+// The buttons pressed, or the CPU's choice, right more often at higher difficulty.
+s32 theBeatGoesOn_PlayerButtonGet(BeatGoesOnObjData *data) {
     u16 button = 0;
     s32 chance;
     u8 roll;
 
-    if (!(GwPlayer[data->unk59].stat & 1)) {
-        return D_800D5558_main[data->unk57];
+    if (!(GwPlayer[data->playerNo].stat & 1)) {
+        return D_800D5558_main[data->pad];
     }
-    if (D_8010C4E9_the_beat_goes_on == D_8010C4E8_the_beat_goes_on && (u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == 0) {
-        button = func_80108198_the_beat_goes_on(D_8010C4E9_the_beat_goes_on);
+    if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength && (u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0) {
+        button = theBeatGoesOn_NoteRandom(theBeatGoesOn_SequenceStep);
     } else {
         roll = (rand8() & 0xFF) * 25U >> 6;
-        switch (GwPlayer[data->unk59].cpu_difficulty) {
+        switch (GwPlayer[data->playerNo].cpu_difficulty) {
             case 3:
                 chance = 95;
                 break;
@@ -1540,30 +1559,30 @@ s32 func_8010A5FC_the_beat_goes_on(BeatGoesOnObjData *data) {
                 chance = 50;
                 break;
         }
-        if (D_8010C4E9_the_beat_goes_on < 5) {
+        if (theBeatGoesOn_SequenceStep < 5) {
             chance = 99;
-        } else if (D_8010C4E9_the_beat_goes_on >= 13) {
-            if (GwPlayer[data->unk59].cpu_difficulty == 0) {
+        } else if (theBeatGoesOn_SequenceStep >= 13) {
+            if (GwPlayer[data->playerNo].cpu_difficulty == 0) {
                 chance = 45;
             } else {
                 chance = 50;
             }
-        } else if (D_8010C4E9_the_beat_goes_on >= 9) {
+        } else if (theBeatGoesOn_SequenceStep >= 9) {
             chance -= 5;
         }
         if (roll < chance) {
-            button = D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id;
-        } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == 0x8000) {
+            button = theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id;
+        } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x8000) {
             button = 0x2000;
             if ((rand8() & 0xFF) >> 7) {
                 button = 0x4000;
             }
-        } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == 0x4000) {
+        } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x4000) {
             button = 0x8000;
             if ((rand8() & 0xFF) >> 7) {
                 button = 0x2000;
             }
-        } else if ((u16)D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id == 0x2000) {
+        } else if ((u16)theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id == 0x2000) {
             button = 0x4000;
             if ((rand8() & 0xFF) >> 7) {
                 button = 0x8000;
@@ -1573,32 +1592,34 @@ s32 func_8010A5FC_the_beat_goes_on(BeatGoesOnObjData *data) {
     return button;
 }
 
-void func_8010A88C_the_beat_goes_on(u16 button) {
-    BeatInputWork *work = D_8010C4E4_the_beat_goes_on->data;
+// Show a played note in the bar, and record it if it is the new one.
+void theBeatGoesOn_NoteShow(u16 button) {
+    BeatInputWork *work = theBeatGoesOn_BarObj->data;
 
     if ((u16)button == 0x8000) {
-        work->up[D_8010C4E9_the_beat_goes_on] = 1;
+        work->aShownF[theBeatGoesOn_SequenceStep] = 1;
     } else if ((u16)button == 0x4000) {
-        work->left[D_8010C4E9_the_beat_goes_on] = 1;
+        work->bShownF[theBeatGoesOn_SequenceStep] = 1;
     } else if ((u16)button == 0x2000) {
-        work->right[D_8010C4E9_the_beat_goes_on] = 1;
+        work->zShownF[theBeatGoesOn_SequenceStep] = 1;
     }
-    if (D_8010C4E9_the_beat_goes_on == D_8010C4E8_the_beat_goes_on) {
-        work->busy = 0;
-        D_8010C4A0_the_beat_goes_on[D_8010C4E9_the_beat_goes_on].id = button;
+    if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength) {
+        work->newNoteShownF = 0;
+        theBeatGoesOn_Sequence[theBeatGoesOn_SequenceStep].id = button;
         return;
     }
-    work->held[D_8010C4E9_the_beat_goes_on] = 0;
+    work->emptyShownF[theBeatGoesOn_SequenceStep] = 0;
 }
 
-void func_8010A94C_the_beat_goes_on(omObjData *obj, s8 *button) {
+// Animate and sound the drum when the player's swing reaches it.
+void theBeatGoesOn_DrumHitUpdate(omObjData *obj, s8 *button) {
     BeatGoesOnObjData *data = obj->data;
 
     if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 / 2.0f && obj->work[2] == 0) {
-        if (obj->work[0] == 3) {
-            omVibrate(data->unk59, 5, 0, 5);
-        } else if (obj->work[0] == 4) {
-            omVibrate(data->unk59, 10, 0, 10);
+        if (obj->work[0] == PLAYER_NOTE_DONE) {
+            omVibrate(data->playerNo, 5, 0, 5);
+        } else if (obj->work[0] == PLAYER_MISS) {
+            omVibrate(data->playerNo, 10, 0, 10);
         }
         switch (*button) {
             case 1:
@@ -1645,26 +1666,27 @@ void func_8010A94C_the_beat_goes_on(omObjData *obj, s8 *button) {
     }
 }
 
-extern s8 D_8010C474_the_beat_goes_on;
+extern s8 theBeatGoesOn_CameraHoldTimer;
 
-void func_8010AD60_the_beat_goes_on(s8 *state, f32 frames) {
+// Pull back, wait, then close in on the next player.
+void theBeatGoesOn_CameraShowKnockout(s8 *state, f32 frames) {
     switch (*state) {
         case 0:
-            func_80105E0C_the_beat_goes_on(frames / 2.0f);
+            theBeatGoesOn_CameraPullBack(frames / 2.0f);
             if (CZoom == 2200.0f && Center.z == 380.0f && CRot.x == -30.0f) {
                 *state = 1;
             }
             break;
         case 1:
-            if (D_8010C474_the_beat_goes_on > 40) {
-                D_8010C474_the_beat_goes_on = 0;
+            if (theBeatGoesOn_CameraHoldTimer > 40) {
+                theBeatGoesOn_CameraHoldTimer = 0;
                 *state = 2;
             } else {
-                D_8010C474_the_beat_goes_on++;
+                theBeatGoesOn_CameraHoldTimer++;
             }
             break;
         case 2:
-            func_80105F60_the_beat_goes_on(frames / 2.0f);
+            theBeatGoesOn_CameraToPlayer(frames / 2.0f);
             if (CZoom == 700.0f && Center.z == 880.0f && CRot.x == -10.0f) {
                 *state = 3;
             }
@@ -1672,55 +1694,59 @@ void func_8010AD60_the_beat_goes_on(s8 *state, f32 frames) {
     }
 }
 
-extern s32 D_8010C328_the_beat_goes_on[][4];
-extern f32 D_8010C368_the_beat_goes_on[];
+extern s32 theBeatGoesOn_HitFxTimer[][4];
+extern f32 theBeatGoesOn_HitFxScales[];
 
-void func_8010AF10_the_beat_goes_on(omObjData *obj) {
+// Show the burst at a player hit by the torches.
+void theBeatGoesOn_HitFxUpdate(omObjData *obj) {
     s32 k;
     s16 *m;
     s32 i;
     f32 sc;
 
-    k = ((BeatGoesOnObjData *)obj->data)->unk59;
+    k = ((BeatGoesOnObjData *)obj->data)->playerNo;
     for (i = 0; i < 4; i++) {
-        if (D_8010C328_the_beat_goes_on[k][i] >= 0) {
-            if (D_8010C328_the_beat_goes_on[k][i] == 0) {
-                m = &D_8010C4EC_the_beat_goes_on[i];
+        if (theBeatGoesOn_HitFxTimer[k][i] >= 0) {
+            if (theBeatGoesOn_HitFxTimer[k][i] == 0) {
+                m = &theBeatGoesOn_HitFxModels[i];
                 Hu3DModelPosSet(*m, obj->trans.x, obj->trans.y, obj->trans.z);
                 Hu3DModelAttrChange(*m, 4, 0);
             }
-            if (D_8010C328_the_beat_goes_on[k][i] < 8) {
-                sc = D_8010C368_the_beat_goes_on[D_8010C328_the_beat_goes_on[k][i] / 2];
-                Hu3DModelScaleSet(D_8010C4EC_the_beat_goes_on[i], sc, sc, 1.0f);
+            if (theBeatGoesOn_HitFxTimer[k][i] < 8) {
+                sc = theBeatGoesOn_HitFxScales[theBeatGoesOn_HitFxTimer[k][i] / 2];
+                Hu3DModelScaleSet(theBeatGoesOn_HitFxModels[i], sc, sc, 1.0f);
             }
-            if (D_8010C328_the_beat_goes_on[k][i] >= 8) {
-                D_8010C328_the_beat_goes_on[k][i] = -1;
+            if (theBeatGoesOn_HitFxTimer[k][i] >= 8) {
+                theBeatGoesOn_HitFxTimer[k][i] = -1;
             }
         }
-        D_8010C328_the_beat_goes_on[k][i]++;
+        theBeatGoesOn_HitFxTimer[k][i]++;
     }
 }
 
-void func_8010B058_the_beat_goes_on(omObjData *obj) {
-    obj->func = func_8010B0E0_the_beat_goes_on;
+// Create the water.
+void theBeatGoesOn_WaterInit(omObjData *obj) {
+    obj->func = theBeatGoesOn_WaterUpdate;
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->model[0] = ModelRead3(0x410005, 0x699);
     Hu3DModelVtxBufferCopy(obj->model[0]);
-    HuTexSizeGet("mizu_DEF", &D_8010C500_the_beat_goes_on);
-    D_8010C504_the_beat_goes_on = 0.0f;
+    HuTexSizeGet("mizu_DEF", &theBeatGoesOn_WaterTexSize);
+    theBeatGoesOn_WaterScroll = 0.0f;
 }
 
 void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 extern u8 D_800D6A90_main;
 
-void func_8010B0E0_the_beat_goes_on(omObjData *obj) {
+// Scroll the water.
+void theBeatGoesOn_WaterUpdate(omObjData *obj) {
     if ((u16)omPauseChk() + D_800D6A90_main == 0) {
-        D_8010C504_the_beat_goes_on += 0.2f;
+        theBeatGoesOn_WaterScroll += 0.2f;
     }
-    Hu3DModelObjTexScrollSet(obj->model[0], 0.0f, D_8010C504_the_beat_goes_on, D_8010C500_the_beat_goes_on.w, D_8010C500_the_beat_goes_on.h, "m232_001c-cube7", 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], 0.0f, theBeatGoesOn_WaterScroll, theBeatGoesOn_WaterTexSize.w, theBeatGoesOn_WaterTexSize.h, "m232_001c-cube7", 0);
 }
 
-void func_8010B17C_the_beat_goes_on(omObjData *obj) {
+// Create the note bar: rows, cursor, note icons and marks.
+void theBeatGoesOn_BarCreate(omObjData *obj) {
     BeatGoesOnWork *work;
     s16 anim;
     s16 spr;
@@ -1731,105 +1757,106 @@ void func_8010B17C_the_beat_goes_on(omObjData *obj) {
     s32 j;
 
     anim = espFileLoad(0x41000C);
-    D_8010C4F4_the_beat_goes_on = HuSprGrpCreate(1, 0);
-    HuSprResSet(D_8010C4F4_the_beat_goes_on, 0, anim, 0);
-    HuSprAttrReset(D_8010C4F4_the_beat_goes_on, 0, 0xFFFF);
-    HuSprAttrSet(D_8010C4F4_the_beat_goes_on, 0, 0x5000);
-    D_8010C4FC_the_beat_goes_on = 120;
-    HuSprPosSet(D_8010C4F4_the_beat_goes_on, 0, 160, D_8010C4FC_the_beat_goes_on);
+    theBeatGoesOn_BackGrp = HuSprGrpCreate(1, 0);
+    HuSprResSet(theBeatGoesOn_BackGrp, 0, anim, 0);
+    HuSprAttrReset(theBeatGoesOn_BackGrp, 0, 0xFFFF);
+    HuSprAttrSet(theBeatGoesOn_BackGrp, 0, 0x5000);
+    theBeatGoesOn_BackY = 120;
+    HuSprPosSet(theBeatGoesOn_BackGrp, 0, 160, theBeatGoesOn_BackY);
     obj->data = HuMemAllocTag(sizeof(BeatGoesOnWork), 0x7918);
     memset(obj->data, 0, sizeof(BeatGoesOnWork));
     work = obj->data;
-    work->unk00 = 1.33333f;
-    work->unk04 = 20;
-    work->unk06 = 30;
-    work->unk0E = 265;
-    work->unk10 = 50;
+    work->cursorSpeed = 1.33333f;
+    work->cursorX = 20;
+    work->cursorY = 30;
+    work->newNoteX = 265;
+    work->newNoteY = 50;
     spr = espFileLoad(0x410011);
     for (i = 0; i < 2; i++) {
-        D_8010C508_the_beat_goes_on[i] = InitEspriteSlot(spr, 0, 1);
-        espPriSet(D_8010C508_the_beat_goes_on[i], 0x30);
-        espPosSet(D_8010C508_the_beat_goes_on[i], 160, i * 20 + 30);
-        espTPLvlSet(D_8010C508_the_beat_goes_on[i], 0x40);
-        espDispOff(D_8010C508_the_beat_goes_on[i]);
-        work->unk16 = 0;
+        theBeatGoesOn_RowSprites[i] = InitEspriteSlot(spr, 0, 1);
+        espPriSet(theBeatGoesOn_RowSprites[i], 0x30);
+        espPosSet(theBeatGoesOn_RowSprites[i], 160, i * 20 + 30);
+        espTPLvlSet(theBeatGoesOn_RowSprites[i], 0x40);
+        espDispOff(theBeatGoesOn_RowSprites[i]);
+        work->rowsShownF = 0;
     }
     spr = espFileLoad(0x410015);
-    D_8010C510_the_beat_goes_on = InitEspriteSlot(spr, 0, 1);
-    espPriSet(D_8010C50C_the_beat_goes_on, 0x10);
-    espPosSet(D_8010C510_the_beat_goes_on, work->unk12, work->unk14);
-    espDispOff(D_8010C510_the_beat_goes_on);
-    work->unk19 = 0;
+    theBeatGoesOn_MissSprite = InitEspriteSlot(spr, 0, 1);
+    espPriSet(theBeatGoesOn_CursorSprite, 0x10);
+    espPosSet(theBeatGoesOn_MissSprite, work->missX, work->missY);
+    espDispOff(theBeatGoesOn_MissSprite);
+    work->missShownF = 0;
     spr = espFileLoad(0x410014);
-    D_8010C50C_the_beat_goes_on = InitEspriteSlot(spr, 0, 1);
-    espPriSet(D_8010C50C_the_beat_goes_on, 0x10);
-    espPosSet(D_8010C50C_the_beat_goes_on, work->unk04, work->unk06);
-    espDispOff(D_8010C50C_the_beat_goes_on);
-    work->unk17 = 0;
-    work->unk08 = 0;
-    work->unk09 = 0;
-    work->unk0C = 0;
-    work->unk0A = 0;
+    theBeatGoesOn_CursorSprite = InitEspriteSlot(spr, 0, 1);
+    espPriSet(theBeatGoesOn_CursorSprite, 0x10);
+    espPosSet(theBeatGoesOn_CursorSprite, work->cursorX, work->cursorY);
+    espDispOff(theBeatGoesOn_CursorSprite);
+    work->cursorShownF = 0;
+    work->cursorOnF = 0;
+    work->inTimeF = 0;
+    work->popF = 0;
+    work->popKind = 0;
     spr = espFileLoad(0x410012);
-    D_8010C50E_the_beat_goes_on = InitEspriteSlot(spr, 0, 1);
-    espPriSet(D_8010C50E_the_beat_goes_on, 0x20);
-    espPosSet(D_8010C50E_the_beat_goes_on, work->unk0E, work->unk10);
-    espDispOff(D_8010C50E_the_beat_goes_on);
-    work->unk18 = 0;
+    theBeatGoesOn_NewNoteSprite = InitEspriteSlot(spr, 0, 1);
+    espPriSet(theBeatGoesOn_NewNoteSprite, 0x20);
+    espPosSet(theBeatGoesOn_NewNoteSprite, work->newNoteX, work->newNoteY);
+    espDispOff(theBeatGoesOn_NewNoteSprite);
+    work->newNoteShownF = 0;
     spr = espFileLoad(0x410013);
     for (i = 0; i < 15; i++) {
-        D_8010C518_the_beat_goes_on[i] = InitEspriteSlot(spr, 0, 1);
-        espPriSet(D_8010C518_the_beat_goes_on[i], 0x20);
+        theBeatGoesOn_EmptySprites[i] = InitEspriteSlot(spr, 0, 1);
+        espPriSet(theBeatGoesOn_EmptySprites[i], 0x20);
         if (i < 8) {
-            espPosSet(D_8010C518_the_beat_goes_on[i], i * 30 + 55, 30);
+            espPosSet(theBeatGoesOn_EmptySprites[i], i * 30 + 55, 30);
         } else {
-            espPosSet(D_8010C518_the_beat_goes_on[i], (i - 8) * 30 + 55, 50);
+            espPosSet(theBeatGoesOn_EmptySprites[i], (i - 8) * 30 + 55, 50);
         }
-        espDispOff(D_8010C518_the_beat_goes_on[i]);
-        work->unk1A[i] = 0;
+        espDispOff(theBeatGoesOn_EmptySprites[i]);
+        work->emptyShownF[i] = 0;
     }
     spr1 = espFileLoad(0x41000E);
     spr2 = espFileLoad(0x41000F);
     spr3 = espFileLoad(0x410010);
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 8; i++) {
-            D_8010C538_the_beat_goes_on[j * 8 + i] = InitEspriteSlot(spr1, 0, 1);
-            espPriSet(D_8010C538_the_beat_goes_on[j * 8 + i], 0x20);
-            espPosSet(D_8010C538_the_beat_goes_on[j * 8 + i], i * 30 + 55, j * 20 + 30);
-            espDispOff(D_8010C538_the_beat_goes_on[j * 8 + i]);
-            work->unk2A[j * 8 + i] = 0;
-            D_8010C558_the_beat_goes_on[j * 8 + i] = InitEspriteSlot(spr2, 0, 1);
-            espPriSet(D_8010C558_the_beat_goes_on[j * 8 + i], 0x20);
-            espPosSet(D_8010C558_the_beat_goes_on[j * 8 + i], i * 30 + 55, j * 20 + 30);
-            espDispOff(D_8010C558_the_beat_goes_on[j * 8 + i]);
-            work->unk3A[j * 8 + i] = 0;
-            D_8010C578_the_beat_goes_on[j * 8 + i] = InitEspriteSlot(spr3, 0, 1);
-            espPriSet(D_8010C578_the_beat_goes_on[j * 8 + i], 0x20);
-            espPosSet(D_8010C578_the_beat_goes_on[j * 8 + i], i * 30 + 55, j * 20 + 30);
-            espDispOff(D_8010C578_the_beat_goes_on[j * 8 + i]);
-            work->unk4A[j * 8 + i] = 0;
+            theBeatGoesOn_ASprites[j * 8 + i] = InitEspriteSlot(spr1, 0, 1);
+            espPriSet(theBeatGoesOn_ASprites[j * 8 + i], 0x20);
+            espPosSet(theBeatGoesOn_ASprites[j * 8 + i], i * 30 + 55, j * 20 + 30);
+            espDispOff(theBeatGoesOn_ASprites[j * 8 + i]);
+            work->aShownF[j * 8 + i] = 0;
+            theBeatGoesOn_BSprites[j * 8 + i] = InitEspriteSlot(spr2, 0, 1);
+            espPriSet(theBeatGoesOn_BSprites[j * 8 + i], 0x20);
+            espPosSet(theBeatGoesOn_BSprites[j * 8 + i], i * 30 + 55, j * 20 + 30);
+            espDispOff(theBeatGoesOn_BSprites[j * 8 + i]);
+            work->bShownF[j * 8 + i] = 0;
+            theBeatGoesOn_ZSprites[j * 8 + i] = InitEspriteSlot(spr3, 0, 1);
+            espPriSet(theBeatGoesOn_ZSprites[j * 8 + i], 0x20);
+            espPosSet(theBeatGoesOn_ZSprites[j * 8 + i], i * 30 + 55, j * 20 + 30);
+            espDispOff(theBeatGoesOn_ZSprites[j * 8 + i]);
+            work->zShownF[j * 8 + i] = 0;
         }
     }
-    obj->func = func_8010B6DC_the_beat_goes_on;
+    obj->func = theBeatGoesOn_BarUpdate;
 }
 
 void espScaleSet(u16, f32, f32);
-extern u16 D_8010C508_the_beat_goes_on[2];
-extern u16 D_8010C50C_the_beat_goes_on;
-extern u16 D_8010C50E_the_beat_goes_on;
-extern u16 D_8010C510_the_beat_goes_on;
-extern u16 D_8010C518_the_beat_goes_on[16];
-extern u16 D_8010C538_the_beat_goes_on[16];
-extern u16 D_8010C558_the_beat_goes_on[16];
-extern u16 D_8010C578_the_beat_goes_on[16];
-extern f32 D_8010C378_the_beat_goes_on;
-extern f32 D_8010C37C_the_beat_goes_on;
-extern f32 D_8010C380_the_beat_goes_on;
-extern s8 D_8010C384_the_beat_goes_on;
-extern s8 D_8010C475_the_beat_goes_on;
-void func_8010C0F4_the_beat_goes_on(s16 *pos);
+extern u16 theBeatGoesOn_RowSprites[2];
+extern u16 theBeatGoesOn_CursorSprite;
+extern u16 theBeatGoesOn_NewNoteSprite;
+extern u16 theBeatGoesOn_MissSprite;
+extern u16 theBeatGoesOn_EmptySprites[16];
+extern u16 theBeatGoesOn_ASprites[16];
+extern u16 theBeatGoesOn_BSprites[16];
+extern u16 theBeatGoesOn_ZSprites[16];
+extern f32 theBeatGoesOn_CursorPosX;
+extern f32 theBeatGoesOn_PopAngle;
+extern f32 theBeatGoesOn_NewNotePulse;
+extern s8 theBeatGoesOn_NewNoteFrames;
+extern s8 theBeatGoesOn_PopStep;
+void theBeatGoesOn_SlotPosGet(s16 *pos);
 
-void func_8010B6DC_the_beat_goes_on(omObjData *obj) {
+// Move the cursor, pop the icons and tell whether a press is in time.
+void theBeatGoesOn_BarUpdate(omObjData *obj) {
     BeatGoesOnWork *work;
     s16 pos[2];
     s32 i;
@@ -1838,216 +1865,219 @@ void func_8010B6DC_the_beat_goes_on(omObjData *obj) {
     f32 scale2;
 
     if (omPauseChk() + D_800D6A90_main != 0) {
-        espDispOff(D_8010C50C_the_beat_goes_on);
-        espDispOff(D_8010C50E_the_beat_goes_on);
-        espDispOff(D_8010C510_the_beat_goes_on);
+        espDispOff(theBeatGoesOn_CursorSprite);
+        espDispOff(theBeatGoesOn_NewNoteSprite);
+        espDispOff(theBeatGoesOn_MissSprite);
         for (i = 0; i < 2; i++) {
-            espDispOff(D_8010C508_the_beat_goes_on[i]);
+            espDispOff(theBeatGoesOn_RowSprites[i]);
         }
         for (i = 0; i < 15; i++) {
-            espDispOff(D_8010C518_the_beat_goes_on[i]);
+            espDispOff(theBeatGoesOn_EmptySprites[i]);
         }
         for (j = 0; j < 2; j++) {
             for (i = 0; i < 8; i++) {
-                espDispOff(D_8010C538_the_beat_goes_on[j * 8 + i]);
-                espDispOff(D_8010C558_the_beat_goes_on[j * 8 + i]);
-                espDispOff(D_8010C578_the_beat_goes_on[j * 8 + i]);
+                espDispOff(theBeatGoesOn_ASprites[j * 8 + i]);
+                espDispOff(theBeatGoesOn_BSprites[j * 8 + i]);
+                espDispOff(theBeatGoesOn_ZSprites[j * 8 + i]);
             }
         }
         return;
     }
     work = obj->data;
-    espPosSet(D_8010C50E_the_beat_goes_on, work->unk0E, work->unk10);
+    espPosSet(theBeatGoesOn_NewNoteSprite, work->newNoteX, work->newNoteY);
     for (i = 0; i < 2; i++) {
-        if (work->unk16 == 1) {
-            espPriSet(D_8010C508_the_beat_goes_on[i], 0x30);
-            espDispOn(D_8010C508_the_beat_goes_on[i]);
+        if (work->rowsShownF == 1) {
+            espPriSet(theBeatGoesOn_RowSprites[i], 0x30);
+            espDispOn(theBeatGoesOn_RowSprites[i]);
         } else {
-            espDispOff(D_8010C508_the_beat_goes_on[i]);
+            espDispOff(theBeatGoesOn_RowSprites[i]);
         }
     }
-    if (work->unk17 == 1) {
-        espDispOn(D_8010C50C_the_beat_goes_on);
+    if (work->cursorShownF == 1) {
+        espDispOn(theBeatGoesOn_CursorSprite);
     } else {
-        espDispOff(D_8010C50C_the_beat_goes_on);
-        D_8010C378_the_beat_goes_on = 20.0f;
+        espDispOff(theBeatGoesOn_CursorSprite);
+        theBeatGoesOn_CursorPosX = 20.0f;
     }
-    if (work->unk18 == 1) {
-        espDispOn(D_8010C50E_the_beat_goes_on);
+    if (work->newNoteShownF == 1) {
+        espDispOn(theBeatGoesOn_NewNoteSprite);
     } else {
-        espDispOff(D_8010C50E_the_beat_goes_on);
+        espDispOff(theBeatGoesOn_NewNoteSprite);
     }
-    if (work->unk19 == 1) {
-        espDispOn(D_8010C510_the_beat_goes_on);
+    if (work->missShownF == 1) {
+        espDispOn(theBeatGoesOn_MissSprite);
     } else {
-        espDispOff(D_8010C510_the_beat_goes_on);
+        espDispOff(theBeatGoesOn_MissSprite);
     }
     for (i = 0; i < 15; i++) {
-        if (work->unk1A[i] == 1) {
-            espDispOn(D_8010C518_the_beat_goes_on[i]);
+        if (work->emptyShownF[i] == 1) {
+            espDispOn(theBeatGoesOn_EmptySprites[i]);
         } else {
-            espDispOff(D_8010C518_the_beat_goes_on[i]);
+            espDispOff(theBeatGoesOn_EmptySprites[i]);
         }
     }
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 8; i++) {
-            if (work->unk2A[j * 8 + i] == 1) {
-                espDispOn(D_8010C538_the_beat_goes_on[j * 8 + i]);
+            if (work->aShownF[j * 8 + i] == 1) {
+                espDispOn(theBeatGoesOn_ASprites[j * 8 + i]);
             } else {
-                espDispOff(D_8010C538_the_beat_goes_on[j * 8 + i]);
+                espDispOff(theBeatGoesOn_ASprites[j * 8 + i]);
             }
-            if (work->unk3A[j * 8 + i] == 1) {
-                espDispOn(D_8010C558_the_beat_goes_on[j * 8 + i]);
+            if (work->bShownF[j * 8 + i] == 1) {
+                espDispOn(theBeatGoesOn_BSprites[j * 8 + i]);
             } else {
-                espDispOff(D_8010C558_the_beat_goes_on[j * 8 + i]);
+                espDispOff(theBeatGoesOn_BSprites[j * 8 + i]);
             }
-            if (work->unk4A[j * 8 + i] == 1) {
-                espDispOn(D_8010C578_the_beat_goes_on[j * 8 + i]);
+            if (work->zShownF[j * 8 + i] == 1) {
+                espDispOn(theBeatGoesOn_ZSprites[j * 8 + i]);
             } else {
-                espDispOff(D_8010C578_the_beat_goes_on[j * 8 + i]);
+                espDispOff(theBeatGoesOn_ZSprites[j * 8 + i]);
             }
         }
     }
-    if (work->unk08 == 0) {
-        D_8010C384_the_beat_goes_on = 90;
-        espPosSet(D_8010C50C_the_beat_goes_on, work->unk04, work->unk06);
-        D_8010C380_the_beat_goes_on = 0.0f;
-        espScaleSet(D_8010C50E_the_beat_goes_on, 1.0f, 1.0f);
-        D_8010C37C_the_beat_goes_on = 0.0f;
+    if (work->cursorOnF == 0) {
+        theBeatGoesOn_NewNoteFrames = 90;
+        espPosSet(theBeatGoesOn_CursorSprite, work->cursorX, work->cursorY);
+        theBeatGoesOn_NewNotePulse = 0.0f;
+        espScaleSet(theBeatGoesOn_NewNoteSprite, 1.0f, 1.0f);
+        theBeatGoesOn_PopAngle = 0.0f;
         for (j = 0; j < 2; j++) {
             for (i = 0; i < 8; i++) {
-                espScaleSet(D_8010C538_the_beat_goes_on[j * 8 + i], 1.0f, 1.0f);
-                espScaleSet(D_8010C558_the_beat_goes_on[j * 8 + i], 1.0f, 1.0f);
-                espScaleSet(D_8010C578_the_beat_goes_on[j * 8 + i], 1.0f, 1.0f);
+                espScaleSet(theBeatGoesOn_ASprites[j * 8 + i], 1.0f, 1.0f);
+                espScaleSet(theBeatGoesOn_BSprites[j * 8 + i], 1.0f, 1.0f);
+                espScaleSet(theBeatGoesOn_ZSprites[j * 8 + i], 1.0f, 1.0f);
             }
         }
         for (i = 0; i < 15; i++) {
-            espScaleSet(D_8010C518_the_beat_goes_on[i], 1.0f, 1.0f);
+            espScaleSet(theBeatGoesOn_EmptySprites[i], 1.0f, 1.0f);
         }
         return;
     }
-    if (D_8010C4E9_the_beat_goes_on == D_8010C4E8_the_beat_goes_on) {
-        func_8010C0F4_the_beat_goes_on(pos);
-        if (work->unk18 == 1 && (work->unk04 - pos[0] < 0 ? pos[0] - work->unk04 : work->unk04 - pos[0]) <= 0 && pos[1] == work->unk06 && D_8010C384_the_beat_goes_on != 0) {
-            D_8010C384_the_beat_goes_on--;
-            D_8010C380_the_beat_goes_on += 30.0f;
-            if (D_8010C380_the_beat_goes_on >= 180.0f) {
-                D_8010C380_the_beat_goes_on = 0.0f;
+    if (theBeatGoesOn_SequenceStep == theBeatGoesOn_SequenceLength) {
+        theBeatGoesOn_SlotPosGet(pos);
+        if (work->newNoteShownF == 1 && (work->cursorX - pos[0] < 0 ? pos[0] - work->cursorX : work->cursorX - pos[0]) <= 0 && pos[1] == work->cursorY && theBeatGoesOn_NewNoteFrames != 0) {
+            theBeatGoesOn_NewNoteFrames--;
+            theBeatGoesOn_NewNotePulse += 30.0f;
+            if (theBeatGoesOn_NewNotePulse >= 180.0f) {
+                theBeatGoesOn_NewNotePulse = 0.0f;
             }
-            scale2 = sindf(D_8010C380_the_beat_goes_on) * 0.5f + 1.0f;
-            espScaleSet(D_8010C50E_the_beat_goes_on, scale2, scale2);
+            scale2 = sindf(theBeatGoesOn_NewNotePulse) * 0.5f + 1.0f;
+            espScaleSet(theBeatGoesOn_NewNoteSprite, scale2, scale2);
             goto moved;
         }
     }
-    D_8010C378_the_beat_goes_on += 1.33333f;
+    theBeatGoesOn_CursorPosX += 1.33333f;
 moved:
-    work->unk04 = D_8010C378_the_beat_goes_on;
-    if (work->unk04 >= 280) {
-        if (work->unk06 == 30) {
-            if (D_8010C4E8_the_beat_goes_on + 1 == 8) {
-                work->unk04 = 280;
-                D_8010C378_the_beat_goes_on = 280.0f;
+    work->cursorX = theBeatGoesOn_CursorPosX;
+    if (work->cursorX >= 280) {
+        if (work->cursorY == 30) {
+            if (theBeatGoesOn_SequenceLength + 1 == 8) {
+                work->cursorX = 280;
+                theBeatGoesOn_CursorPosX = 280.0f;
             } else {
-                work->unk04 = 40;
-                D_8010C378_the_beat_goes_on = 40.0f;
-                if (D_8010C4E8_the_beat_goes_on + 1 >= 9) {
-                    work->unk06 += 20;
+                work->cursorX = 40;
+                theBeatGoesOn_CursorPosX = 40.0f;
+                if (theBeatGoesOn_SequenceLength + 1 >= 9) {
+                    work->cursorY += 20;
                 }
             }
         } else {
-            work->unk04 = 280;
+            work->cursorX = 280;
         }
     }
-    espPosSet(D_8010C50C_the_beat_goes_on, work->unk04, work->unk06);
-    if (work->unk0C != 0) {
-        if (D_8010C37C_the_beat_goes_on == 0.0f) {
-            D_8010C475_the_beat_goes_on = D_8010C4E9_the_beat_goes_on;
+    espPosSet(theBeatGoesOn_CursorSprite, work->cursorX, work->cursorY);
+    if (work->popF != 0) {
+        if (theBeatGoesOn_PopAngle == 0.0f) {
+            theBeatGoesOn_PopStep = theBeatGoesOn_SequenceStep;
         }
-        if (work->unk19 != 0) {
-            D_8010C37C_the_beat_goes_on += 36.0f;
-            if (D_8010C37C_the_beat_goes_on >= 36.0f) {
-                D_8010C37C_the_beat_goes_on = 36.0f;
-                work->unk0C = 0;
+        if (work->missShownF != 0) {
+            theBeatGoesOn_PopAngle += 36.0f;
+            if (theBeatGoesOn_PopAngle >= 36.0f) {
+                theBeatGoesOn_PopAngle = 36.0f;
+                work->popF = 0;
             }
         } else {
-            D_8010C37C_the_beat_goes_on += 36.0f;
-            if (D_8010C37C_the_beat_goes_on >= 180.0f) {
-                D_8010C37C_the_beat_goes_on = 0.0f;
-                work->unk0C = 0;
+            theBeatGoesOn_PopAngle += 36.0f;
+            if (theBeatGoesOn_PopAngle >= 180.0f) {
+                theBeatGoesOn_PopAngle = 0.0f;
+                work->popF = 0;
             }
         }
-        scale = sindf(D_8010C37C_the_beat_goes_on) + 1.0f;
-        switch (work->unk0A) {
+        scale = sindf(theBeatGoesOn_PopAngle) + 1.0f;
+        switch (work->popKind) {
             case 0x8000:
-                if (D_8010C4E0_the_beat_goes_on->work[0] != 6) {
-                    espScaleSet(D_8010C538_the_beat_goes_on[D_8010C475_the_beat_goes_on - 1], scale, scale);
+                if (theBeatGoesOn_DrummerObj->work[0] != DRUMMER_DONE) {
+                    espScaleSet(theBeatGoesOn_ASprites[theBeatGoesOn_PopStep - 1], scale, scale);
                 } else {
-                    espScaleSet(D_8010C538_the_beat_goes_on[D_8010C475_the_beat_goes_on], scale, scale);
+                    espScaleSet(theBeatGoesOn_ASprites[theBeatGoesOn_PopStep], scale, scale);
                 }
                 break;
             case 0x4000:
-                if (D_8010C4E0_the_beat_goes_on->work[0] != 6) {
-                    espScaleSet(D_8010C558_the_beat_goes_on[D_8010C475_the_beat_goes_on - 1], scale, scale);
+                if (theBeatGoesOn_DrummerObj->work[0] != DRUMMER_DONE) {
+                    espScaleSet(theBeatGoesOn_BSprites[theBeatGoesOn_PopStep - 1], scale, scale);
                 } else {
-                    espScaleSet(D_8010C558_the_beat_goes_on[D_8010C475_the_beat_goes_on], scale, scale);
+                    espScaleSet(theBeatGoesOn_BSprites[theBeatGoesOn_PopStep], scale, scale);
                 }
                 break;
             case 0x2000:
-                if (D_8010C4E0_the_beat_goes_on->work[0] != 6) {
-                    espScaleSet(D_8010C578_the_beat_goes_on[D_8010C475_the_beat_goes_on - 1], scale, scale);
+                if (theBeatGoesOn_DrummerObj->work[0] != DRUMMER_DONE) {
+                    espScaleSet(theBeatGoesOn_ZSprites[theBeatGoesOn_PopStep - 1], scale, scale);
                 } else {
-                    espScaleSet(D_8010C578_the_beat_goes_on[D_8010C475_the_beat_goes_on], scale, scale);
+                    espScaleSet(theBeatGoesOn_ZSprites[theBeatGoesOn_PopStep], scale, scale);
                 }
                 break;
             case 0x800:
-                espScaleSet(D_8010C518_the_beat_goes_on[D_8010C475_the_beat_goes_on], scale, scale);
+                espScaleSet(theBeatGoesOn_EmptySprites[theBeatGoesOn_PopStep], scale, scale);
                 break;
             case 0x400:
-                espScaleSet(D_8010C50E_the_beat_goes_on, scale, scale);
+                espScaleSet(theBeatGoesOn_NewNoteSprite, scale, scale);
                 break;
         }
     }
-    if (D_8010C4E0_the_beat_goes_on->work[0] == 6) {
-        func_8010C0F4_the_beat_goes_on(pos);
-        if ((work->unk04 - pos[0] < 0 ? pos[0] - work->unk04 : work->unk04 - pos[0]) <= 10 && pos[1] == work->unk06) {
-            work->unk09 = 1;
+    if (theBeatGoesOn_DrummerObj->work[0] == DRUMMER_DONE) {
+        theBeatGoesOn_SlotPosGet(pos);
+        if ((work->cursorX - pos[0] < 0 ? pos[0] - work->cursorX : work->cursorX - pos[0]) <= 10 && pos[1] == work->cursorY) {
+            work->inTimeF = 1;
         } else {
-            work->unk09 = 0;
+            work->inTimeF = 0;
         }
-        if (work->unk09 == 1 && work->unk19 == 0) {
-            work->unk12 = pos[0];
-            work->unk14 = pos[1];
-            espPosSet(D_8010C510_the_beat_goes_on, work->unk12, work->unk14);
+        if (work->inTimeF == 1 && work->missShownF == 0) {
+            work->missX = pos[0];
+            work->missY = pos[1];
+            espPosSet(theBeatGoesOn_MissSprite, work->missX, work->missY);
         }
     }
 }
 
-void func_8010C0F4_the_beat_goes_on(s16 *pos) {
-    if (D_8010C4E9_the_beat_goes_on < 8) {
-        pos[0] = D_8010C4E9_the_beat_goes_on * 30 + 55;
+// Screen position of the current note's slot.
+void theBeatGoesOn_SlotPosGet(s16 *pos) {
+    if (theBeatGoesOn_SequenceStep < 8) {
+        pos[0] = theBeatGoesOn_SequenceStep * 30 + 55;
         pos[1] = 30;
     } else {
-        pos[0] = (D_8010C4E9_the_beat_goes_on - 8) * 30 + 55;
+        pos[0] = (theBeatGoesOn_SequenceStep - 8) * 30 + 55;
         pos[1] = 50;
     }
 }
 
-void func_8010C14C_the_beat_goes_on(void) {
-    BeatGoesOnWork *work = D_8010C4E4_the_beat_goes_on->data;
+// Hide the cursor and all note icons.
+void theBeatGoesOn_BarClear(void) {
+    BeatGoesOnWork *work = theBeatGoesOn_BarObj->data;
     s32 i;
 
-    work->unk16 = work->unk17 = work->unk18 = work->unk19 = 0;
+    work->rowsShownF = work->cursorShownF = work->newNoteShownF = work->missShownF = 0;
     for (i = 0; i < 16; i++) {
         if (i < 15) {
-            work->unk1A[i] = 0;
+            work->emptyShownF[i] = 0;
         }
-        work->unk2A[i] = 0;
-        work->unk3A[i] = 0;
-        work->unk4A[i] = 0;
+        work->aShownF[i] = 0;
+        work->bShownF[i] = 0;
+        work->zShownF[i] = 0;
     }
 }
 
-Vec *func_8010C1A4_the_beat_goes_on(Vec *out, Vec *a, Vec *b) {
+// Unit direction from one point to another.
+Vec *theBeatGoesOn_DirGet(Vec *out, Vec *a, Vec *b) {
     Vec d;
     f32 len;
 

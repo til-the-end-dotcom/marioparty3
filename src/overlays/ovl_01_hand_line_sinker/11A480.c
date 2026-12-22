@@ -1,62 +1,13 @@
-#include "common.h"
-extern u16 D_8010C0E8_hand_line_sinker;
-extern s8 D_8010BF06_hand_line_sinker;
-extern u8 D_8010BF18_hand_line_sinker[];
-typedef struct HandLineCamPose {
-    /* 0x00 */ Vec center;
-    /* 0x0C */ Vec rot;
-    /* 0x18 */ f32 zoom;
-} HandLineCamPose;
-extern HandLineCamPose D_8010BF28_hand_line_sinker;
-extern HandLineCamPose D_8010C110_hand_line_sinker;
-extern omObjData *D_8010C190_hand_line_sinker;
-void func_80108C5C_hand_line_sinker(omObjData *);
-void func_80108F44_hand_line_sinker(omObjData *);
-void func_80109584_hand_line_sinker(omObjData *);
+// Hand, Line and Sinker: players, lure, effects, intro and endings. See m201.h for an overview.
+#include "m201.h"
+
+// Shared code that has no names yet.
+extern s16 D_800EB930_minigame;
+extern s32 D_800A178C_main[][6];
+extern u8 D_800D6A90_main;
 void func_8000CFD8_main(s16, s32);
-void func_8010B5EC_hand_line_sinker(HandLineCamPose *, HandLineCamPose *, s16);
-
-extern omObjData *D_8010C0FC_hand_line_sinker;
-
-void func_80106100_hand_line_sinker(omObjData *, s32);
-
-extern s16 D_8010C0EC_hand_line_sinker;
-extern s16 D_8010C0F0_hand_line_sinker;
-extern omObjData *D_8010C0F4_hand_line_sinker;
-extern omObjData *D_8010C0F8_hand_line_sinker;
-extern u16 D_8010C10C_hand_line_sinker;
-void func_80105D28_hand_line_sinker(omObjData *);
-
-extern omObjData **D_8010C100_hand_line_sinker;
-
 void func_800335BC_main(char *, void *);
-typedef struct HlsTexSize {
-    /* 0x00 */ u16 w;
-    /* 0x02 */ u16 h;
-} HlsTexSize;
-extern HlsTexSize D_8010C104_hand_line_sinker;
-extern f32 D_8010C108_hand_line_sinker;
-void func_80105FA4_hand_line_sinker(omObjData *);
-
-extern s32 D_8010BFA0_hand_line_sinker[2];
-extern s16 D_8010C148_hand_line_sinker[2][6];
-extern omObjData *D_8010C160_hand_line_sinker[6];
 void func_8001C2FC_main(s16 arg0, s32 arg1, s32 arg2);
-
-typedef struct HlsFollow {
-    omObjData *target;
-    Vec ofs;
-} HlsFollow;
-
-typedef struct HlsSound {
-    char pad0[0xC];
-    f32 x;
-    f32 y;
-    f32 z;
-    char pad18[0x1B4];
-    s16 sfx;
-} HlsSound;
-
 void func_800E5EA0_minigame(void *);
 s16 func_800329B4_main(void *);
 void func_80045C2C_main(void);
@@ -65,50 +16,21 @@ omObjData **func_80047DBC_main(s32);
 void omAddMember(s32, omObjData *);
 void func_8001766C_main(void);
 void HmfLightStatSet(s32, s32, s32);
-void func_80105CF0_hand_line_sinker(omObjData *);
-void func_80105EE8_hand_line_sinker(omObjData *);
-void func_80106040_hand_line_sinker(omObjData *);
-void func_80106070_hand_line_sinker(omObjData *);
-void func_801060A0_hand_line_sinker(omObjData *);
-void func_801060D0_hand_line_sinker(omObjData *);
-void func_8010A5F0_hand_line_sinker(void);
-void func_8010B5B0_hand_line_sinker(void);
-extern s16 D_800EB930_minigame;
-extern s32 D_8010BF00_hand_line_sinker;
-extern const s16 D_8010BFB0_hand_line_sinker[];
-extern u16 D_8010C0EA_hand_line_sinker;
-extern s16 D_8010C12C_hand_line_sinker;
-
-void func_801081D0_hand_line_sinker(omObjData *);
-void func_8010A6D0_hand_line_sinker(omObjData *, u16, Vec *, Vec *);
-
-extern s32 D_800A178C_main[][6];
-extern HandLineCamPose D_8010BF44_hand_line_sinker;
-extern f32 D_8010C0E4_hand_line_sinker;
-
-omObjData *func_80107A3C_hand_line_sinker(void);
-
-void func_80108880_hand_line_sinker(omObjData *, s8 *, s8 *, u16 *);
-void func_8010B1E4_hand_line_sinker(omObjData *);
 s16 func_8004ACE0_main(s16, s16);
-
-void func_8010AD7C_hand_line_sinker(omObjData *, f32, f32, f32, f32, f32, f32, f32);
-void func_8010B0FC_hand_line_sinker(omObjData *, f32);
-omObjData *func_801080F0_hand_line_sinker(omObjData *);
 s16 func_8004AC98_main(s16, s16);
-
-extern s32 D_800A178C_main[][6];
-extern s32 D_8010BF64_hand_line_sinker[];
-extern char *D_8010BF88_hand_line_sinker;
-extern u16 D_8010BF9C_hand_line_sinker;
 u16 func_8000B0D4_main(s32, s32);
 s16 func_80017AD8_main(s32);
 s32 func_80017B6C_main(s16, s16, s16);
 void func_8001EF6C_main(s16, s16, const char *);
-s32 func_8010BA80_hand_line_sinker(s32, s32, s32);
-void func_8010689C_hand_line_sinker(omObjData *);
+u8 func_800E6F40_minigame(void);
+void func_800E6F0C_minigame(s32);
+void func_8001E888_main(s16, f32, f32, s32, s32, char *, s32);
+void func_80047E90_main(s32, s32);
+s32 func_800E6E8C_minigame(void);
+double fabs(double);
 
-void func_801059A0_hand_line_sinker(void) {
+// Entry point: sets up lights, the camera, the four players and the shared minigame state.
+void m201_OverlayMain(void) {
     omObjData *objs[4];
     void *data;
     s32 i;
@@ -116,13 +38,13 @@ void func_801059A0_hand_line_sinker(void) {
     omInitObjMan(26, 0);
     func_8004A208_main();
     data = DataRead(0x220015);
-    D_8010C12C_hand_line_sinker = func_800329B4_main(data);
+    m201_animId = func_800329B4_main(data);
     HuMemMemoryFreePerm(data);
     func_800142A0_main(9);
     func_8001F38C_main(0, 0x28, 0x78);
     D_800CD280_main = 1;
-    func_8010B5B0_hand_line_sinker();
-    func_8010A5F0_hand_line_sinker();
+    m201_InitCamera();
+    m201_InitEffects();
     func_80045C2C_main();
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
@@ -134,184 +56,147 @@ void func_801059A0_hand_line_sinker(void) {
     HmfLightDirSet(2, -115.0f, 6.0f, -33.0f);
     HmfLightStatSet(2, 1, 1);
     for (i = 0; i < 4; i++) {
-        if (GwPlayer[i].group == 0) {
-            D_8010C0EA_hand_line_sinker = i;
+        if (GwPlayer[i].group == 0) { // The player alone on their team is the fisher.
+            m201_fisherNo = i;
             break;
         }
     }
-    omAddObj(0, 0, 0, -1, func_80105CF0_hand_line_sinker);
-    omAddObj(6, 6, 0, -1, func_80105EE8_hand_line_sinker);
+    omAddObj(0, 0, 0, -1, m201_InitSystem);
+    omAddObj(6, 6, 0, -1, m201_InitStage);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    objs[0] = omAddObj(20, 6, 18, -1, func_80106040_hand_line_sinker);
-    objs[1] = omAddObj(20, 6, 18, -1, func_80106070_hand_line_sinker);
-    objs[2] = omAddObj(20, 6, 18, -1, func_801060A0_hand_line_sinker);
-    objs[3] = omAddObj(20, 6, 18, -1, func_801060D0_hand_line_sinker);
+    objs[0] = omAddObj(20, 6, 18, -1, m201_InitPlayer1);
+    objs[1] = omAddObj(20, 6, 18, -1, m201_InitPlayer2);
+    objs[2] = omAddObj(20, 6, 18, -1, m201_InitPlayer3);
+    objs[3] = omAddObj(20, 6, 18, -1, m201_InitPlayer4);
     func_80047C0C_main(0, 4);
     for (i = 0; i < 4; i++) {
-        if (i == D_8010C0EA_hand_line_sinker) {
-            D_8010C0FC_hand_line_sinker = objs[i];
+        if (i == m201_fisherNo) { // Keep the fisher apart. The other three go in group 0.
+            m201_fisherObj = objs[i];
         } else {
             omAddMember(0, objs[i]);
         }
     }
-    D_8010C100_hand_line_sinker = func_80047DBC_main(0);
-    func_80045010_main(D_8010BFB0_hand_line_sinker, 1);
-    func_800E5EA0_minigame(&D_8010BF00_hand_line_sinker);
+    m201_fishObjs = func_80047DBC_main(0);
+    func_80045010_main(m201_fontText, 1);
+    func_800E5EA0_minigame(&m201_minigameWork);
     D_800EB930_minigame = 45;
     func_8001766C_main();
 }
 
-void func_80105CF0_hand_line_sinker(omObjData *obj) {
-    D_8010C0EC_hand_line_sinker = 0;
-    D_8010C0F8_hand_line_sinker = 0;
-    D_8010C0F4_hand_line_sinker = 0;
-    D_8010C0F0_hand_line_sinker = 0;
-    D_8010C10C_hand_line_sinker = 0;
-    obj->func = func_80105D28_hand_line_sinker;
+// Resets the shared state, then hands over to the main controller.
+void m201_InitSystem(omObjData *obj) {
+    m201_unusedC0EC = 0;
+    m201_endingObj = 0;
+    m201_introObj = 0;
+    m201_unusedC0F0 = 0;
+    m201_caughtCount = 0;
+    obj->func = m201_UpdateSystem;
 }
 
-const s16 D_8010BFB0_hand_line_sinker[] = { -32160, -32159, -32158, 0 };
+const s16 m201_fontText[] = { -32160, -32159, -32158, 0 };
 
-typedef struct HlsRodWork {
-    /* 0x00 */ char unk00[0x1C];
-    /* 0x1C */ s32 unk1C;
-} HlsRodWork;
-extern u16 D_8010BF60_hand_line_sinker;
-extern u16 D_8010C0EE_hand_line_sinker;
-extern omObjData *D_8010C0FC_hand_line_sinker;
-u8 func_800E6F40_minigame(void);
-void func_800E6F0C_minigame(s32);
-void func_801093A4_hand_line_sinker(omObjData *);
-void func_80109584_hand_line_sinker(omObjData *);
-void func_80109B9C_hand_line_sinker(omObjData *);
-void func_8010BA64_hand_line_sinker(void);
-void func_8010BE6C_hand_line_sinker(s32);
+// Main controller: follows the minigame stage and starts the intro and the ending.
+void m201_UpdateSystem(omObjData *obj) {
+    M201PlayerWork *work;
 
-void func_80105D28_hand_line_sinker(omObjData *obj) {
-    HlsRodWork *work;
-
-    if (D_8010BF60_hand_line_sinker == 0) {
+    if (m201_exitStarted == 0) {
         switch (func_800E6F40_minigame()) {
-            case 0:
-                if (D_8010C0F4_hand_line_sinker == NULL) {
-                    D_8010C0EE_hand_line_sinker = 0;
-                    D_8010C0F4_hand_line_sinker = omAddObj(4, 0, 0, -1, func_801093A4_hand_line_sinker);
+            case STAGE_INTRO: // Opening: create the intro object once.
+                if (m201_introObj == NULL) {
+                    m201_introStep = 0;
+                    m201_introObj = omAddObj(4, 0, 0, -1, m201_ExecIntro);
                     HuAudSeqPlay(0);
                 }
                 break;
-            case 1:
+            case STAGE_START:
                 break;
-            case 2:
-                if (D_8010C10C_hand_line_sinker == 3) {
-                    func_800E6F0C_minigame(3);
+            case STAGE_PLAY: // Playing: finish early when all three fish are caught.
+                if (m201_caughtCount == FISH_COUNT) {
+                    func_800E6F0C_minigame(STAGE_RESULT);
                 }
                 break;
-            case 3:
-                if (D_8010C0F8_hand_line_sinker == NULL) {
-                    if (D_8010C10C_hand_line_sinker == 3) {
-                        D_8010C0F8_hand_line_sinker = omAddObj(4, 0, 0, -1, func_80109584_hand_line_sinker);
-                        D_8010C0F8_hand_line_sinker->work[1] = 0;
+            case STAGE_RESULT: // Play is over: run the ending for whichever side won.
+                if (m201_endingObj == NULL) {
+                    if (m201_caughtCount == FISH_COUNT) {
+                        m201_endingObj = omAddObj(4, 0, 0, -1, m201_ExecFisherWin);
+                        m201_endingObj->work[1] = 0;
                     } else {
-                        D_8010C0F8_hand_line_sinker = omAddObj(4, 0, 0, -1, func_80109B9C_hand_line_sinker);
-                        D_8010C0F8_hand_line_sinker->work[1] = 0;
+                        m201_endingObj = omAddObj(4, 0, 0, -1, m201_ExecFishWin);
+                        m201_endingObj->work[1] = 0;
                     }
-                    D_8010C0F8_hand_line_sinker->work[0] = 0;
-                } else if (D_8010C0F8_hand_line_sinker->work[0] == 1) {
-                    omDelObj(D_8010C0F8_hand_line_sinker);
-                    func_800E6F0C_minigame(4);
+                    m201_endingObj->work[0] = 0;
+                } else if (m201_endingObj->work[0] == 1) {
+                    omDelObj(m201_endingObj);
+                    func_800E6F0C_minigame(STAGE_ENDING);
                 }
                 break;
-            case 4:
+            case STAGE_ENDING:
                 break;
-            case 5:
+            case STAGE_EXIT: // Fade out.
                 WipeCreateOut(0, 20);
-                D_8010BF60_hand_line_sinker = 1;
+                m201_exitStarted = 1;
                 break;
         }
     } else if (WipeStatGet() == 0) {
-        work = D_8010C0FC_hand_line_sinker->data;
-        func_8010BE6C_hand_line_sinker(work->unk1C);
-        work->unk1C = 0;
+        // The fade has finished: free the fishing line and leave the minigame.
+        work = m201_fisherObj->data;
+        m201_KillLineModel(work->lineModel);
+        work->lineModel = NULL;
         HuAudSeqFadeOut(30);
         func_8004AB0C_main(30);
-        func_8010BA64_hand_line_sinker();
+        m201_ExitOverlay();
     }
 }
 
-void func_80105EE8_hand_line_sinker(omObjData *obj) {
+// Loads the stage models and prepares the water texture for scrolling.
+void m201_InitStage(omObjData *obj) {
     obj->data = HuMemAllocTag(0x24, 0x7918);
     obj->model[0] = func_8000B108_main(0x220000, 0x699);
     obj->model[1] = func_8000B108_main(0x220001, 0x1A99);
     obj->model[2] = func_8000B108_main(0x220003, 0x699);
     func_8001C814_main(obj->model[2], 2, 2);
-    func_800335BC_main("m201_3mizu_DEF", &D_8010C104_hand_line_sinker);
+    func_800335BC_main("m201_3mizu_DEF", &m201_waterTexSize);
     func_8001C954_main(obj->model[1]);
-    D_8010C108_hand_line_sinker = 0.0f;
-    obj->func = func_80105FA4_hand_line_sinker;
+    m201_waterScroll = 0.0f;
+    obj->func = m201_UpdateWater;
 }
 
-void func_8001E888_main(s16, f32, f32, s32, s32, char *, s32);
-extern u8 D_800D6A90_main;
-
-void func_80105FA4_hand_line_sinker(omObjData *obj) {
+// Scrolls the water texture every frame, unless either halt flag is set.
+void m201_UpdateWater(omObjData *obj) {
     if ((u16)func_80049F98_main() + D_800D6A90_main == 0) {
-        D_8010C108_hand_line_sinker += 0.1f;
+        m201_waterScroll += 0.1f;
     }
-    func_8001E888_main(obj->model[1], D_8010C108_hand_line_sinker, 0.0f, D_8010C104_hand_line_sinker.w, D_8010C104_hand_line_sinker.h, "m201_00-grid6", 0);
+    func_8001E888_main(obj->model[1], m201_waterScroll, 0.0f, m201_waterTexSize.w, m201_waterTexSize.h, "m201_00-grid6", 0);
 }
 
-void func_80106040_hand_line_sinker(omObjData *obj) {
+// One starter per player. Each only passes its player number to m201_InitPlayer.
+void m201_InitPlayer1(omObjData *obj) {
     obj->trans.z = 5000.0f;
-    func_80106100_hand_line_sinker(obj, 0);
+    m201_InitPlayer(obj, 0);
 }
 
-void func_80106070_hand_line_sinker(omObjData *obj) {
+void m201_InitPlayer2(omObjData *obj) {
     obj->trans.z = 5000.0f;
-    func_80106100_hand_line_sinker(obj, 1);
+    m201_InitPlayer(obj, 1);
 }
 
-void func_801060A0_hand_line_sinker(omObjData *obj) {
+void m201_InitPlayer3(omObjData *obj) {
     obj->trans.z = 5000.0f;
-    func_80106100_hand_line_sinker(obj, 2);
+    m201_InitPlayer(obj, 2);
 }
 
-void func_801060D0_hand_line_sinker(omObjData *obj) {
+void m201_InitPlayer4(omObjData *obj) {
     obj->trans.z = 5000.0f;
-    func_80106100_hand_line_sinker(obj, 3);
+    m201_InitPlayer(obj, 3);
 }
 
-const char D_8010BFF0_hand_line_sinker[] = "c000_049_long-Lure-Line";
+const char m201_longLureNodeName[] = "c000_049_long-Lure-Line";
 
-const char D_8010C008_hand_line_sinker[] = "Lure-Line_2";
+const char m201_lureNodeName[] = "Lure-Line_2";
 
-typedef struct HlsData {
-    /* 0x00 */ s8 player;
-    /* 0x01 */ char unk01[3];
-    /* 0x04 */ f32 speed;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ u16 unkC;
-    /* 0x0E */ char unk0E[2];
-    /* 0x10 */ u16 unk10;
-    /* 0x12 */ u16 unk12;
-    /* 0x14 */ omObjData *line;
-    /* 0x18 */ char unk18[4];
-    /* 0x1C */ s32 unk1C;
-    /* 0x20 */ f32 unk20;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ u16 unk2C;
-    /* 0x2E */ u16 cpuState;
-    /* 0x30 */ f32 cpuAngle;
-    /* 0x34 */ f32 cpuPrevAngle;
-    /* 0x38 */ u16 cpuTimer;
-    /* 0x3A */ u16 cpuButton;
-    /* 0x3C */ u16 unk3C;
-    /* 0x40 */ omObjData *unk40;
-    /* 0x44 */ f32 unk44;
-} HlsData; // size 0x48
-
-void func_80106100_hand_line_sinker(omObjData *obj, s32 player) {
-    HlsData *data;
+// Creates one player: the fisher with rod and lure, or a fish at a random spot.
+void m201_InitPlayer(omObjData *obj, s32 player) {
+    M201PlayerWork *data;
     s8 chr;
     s32 model;
     s32 kind;
@@ -324,129 +209,95 @@ void func_80106100_hand_line_sinker(omObjData *obj, s32 player) {
     chr = GwPlayer[(u16)player].chr;
     model = D_800A178C_main[chr][0];
     kind = D_800A178C_main[chr][2];
-    obj->data = HuMemAllocTag(sizeof(HlsData), 0x7918);
+    obj->data = HuMemAllocTag(sizeof(M201PlayerWork), 0x7918);
     data = obj->data;
-    data->player = player;
-    data->unkC = 0;
-    data->cpuState = 0;
+    data->playerNo = player;
+    data->timer = 0;
+    data->comState = 0;
     data->unk10 = 0;
-    data->unk12 = 0;
-    data->speed = 0.0f;
-    if ((u16)player == D_8010C0EA_hand_line_sinker) {
-        obj->model[0] = func_8000B108_main(model | kind, 0x20689);
-        func_80017790_main(obj->model[0], 2, chr, func_80017B6C_main(chr, 2, 0));
-        func_8001C514_main(obj->model[0]);
+    data->framesSincePress = 0;
+    data->dashSpeed = 0.0f;
+    if ((u16)player == m201_fisherNo) {
+        obj->model[FISHER_MODEL_BODY] = func_8000B108_main(model | kind, 0x20689);
+        func_80017790_main(obj->model[FISHER_MODEL_BODY], 2, chr, func_80017B6C_main(chr, 2, 0));
+        func_8001C514_main(obj->model[FISHER_MODEL_BODY]);
         obj->model[5] = func_80017AD8_main(func_80017B6C_main(chr, 2, 1));
-        obj->work[0] = 0;
-        data->unk8 = 0.0f;
-        data->unk1C = func_8010BA80_hand_line_sinker(0xFF, 0xFF, 0xFF);
-        data->line = NULL;
-        data->unk40 = NULL;
-        obj->model[1] = func_8000B108_main(0x220006, 0x20499);
-        obj->model[2] = func_8000B108_main(0x220007, 0x20499);
-        obj->model[3] = func_8000B108_main(0x22000B, 0x21899);
+        obj->work[0] = FISHER_WAIT;
+        data->castStrength = 0.0f;
+        data->lineModel = m201_CreateLineModel(0xFF, 0xFF, 0xFF);
+        data->lure = NULL;
+        data->comTarget = NULL;
+        obj->model[FISHER_MODEL_ROD] = func_8000B108_main(0x220006, 0x20499);
+        obj->model[FISHER_MODEL_ROD_ANIM] = func_8000B108_main(0x220007, 0x20499);
+        obj->model[FISHER_MODEL_LURE] = func_8000B108_main(0x22000B, 0x21899);
         obj->model[4] = func_8000B0D4_main(9, 0x689);
-        func_8001EF6C_main(obj->model[1], obj->model[0], "item_hook");
-        func_8000B460_main(obj, 17, 0x220007);
-        func_8000B460_main(obj, 14, 0x220008);
+        func_8001EF6C_main(obj->model[FISHER_MODEL_ROD], obj->model[FISHER_MODEL_BODY], "item_hook");
+        func_8000B460_main(obj, FISHER_MOTION_ROD_LAND, 0x220007);
+        func_8000B460_main(obj, FISHER_MOTION_ROD_CAST, 0x220008);
         func_8000B460_main(obj, 15, 0x220009);
         func_8000B460_main(obj, 16, 0x22000A);
-        func_8000B460_main(obj, 2, func_80017BB8_main(chr, 0x16));
-        func_8000B460_main(obj, 5, func_80017BB8_main(chr, 0x17));
-        func_8000B460_main(obj, 8, func_80017BB8_main(chr, 0x40));
-        func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x26));
-        func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x2A));
-        func_8000B460_main(obj, 10, func_80017BB8_main(chr, 1));
-        func_8000B460_main(obj, 11, func_80017BB8_main(chr, 0));
-        func_8000B460_main(obj, 12, func_80017BB8_main(chr, 0x2F));
-        func_8000B460_main(obj, 13, func_80017BB8_main(chr, 0x36));
-        func_8001C5B4_main(obj->model[0], obj->motion[4]);
-        func_8001C814_main(obj->model[0], 2, 2);
-        func_8001C258_main(obj->model[2], 4, 4);
-        func_8001EF6C_main(obj->model[3], obj->model[1], D_8010BF88_hand_line_sinker);
-        func_8001C258_main(obj->model[3], 0x4000, 0x4000);
-        func_8001C258_main(obj->model[1], 0x4000, 0x4000);
+        func_8000B460_main(obj, FISHER_MOTION_LAND, func_80017BB8_main(chr, 0x16));
+        func_8000B460_main(obj, FISHER_MOTION_REEL, func_80017BB8_main(chr, 0x17));
+        func_8000B460_main(obj, FISHER_MOTION_IDLE, func_80017BB8_main(chr, 0x40));
+        func_8000B460_main(obj, FISHER_MOTION_CAST, func_80017BB8_main(chr, 0x26));
+        func_8000B460_main(obj, FISHER_MOTION_STAND, func_80017BB8_main(chr, 0x2A));
+        func_8000B460_main(obj, FISHER_MOTION_TURN, func_80017BB8_main(chr, 1));
+        func_8000B460_main(obj, FISHER_MOTION_FACE_CAMERA, func_80017BB8_main(chr, 0));
+        func_8000B460_main(obj, FISHER_MOTION_WIN, func_80017BB8_main(chr, 0x2F));
+        func_8000B460_main(obj, FISHER_MOTION_LOSE, func_80017BB8_main(chr, 0x36));
+        func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_STAND]);
+        func_8001C814_main(obj->model[FISHER_MODEL_BODY], 2, 2);
+        func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+        func_8001EF6C_main(obj->model[FISHER_MODEL_LURE], obj->model[FISHER_MODEL_ROD], m201_lureNodeNames);
+        func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
+        func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
         omSetTra(obj, 0.0f, 100.0f, 900.0f);
         omSetRot(obj, 0.0f, 180.0f, 0.0f);
         Hu3DModelPosSet(obj->model[4], 0.0f, 100.0f, 900.0f);
-        Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-        Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
-        Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
-        Hu3DModelRotSet(obj->model[2], obj->rot.x, obj->rot.y, obj->rot.z);
-        obj->func = func_8010689C_hand_line_sinker;
+        Hu3DModelPosSet(obj->model[FISHER_MODEL_ROD], obj->trans.x, obj->trans.y, obj->trans.z);
+        Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD], obj->rot.x, obj->rot.y, obj->rot.z);
+        Hu3DModelPosSet(obj->model[FISHER_MODEL_ROD_ANIM], obj->trans.x, obj->trans.y, obj->trans.z);
+        Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD_ANIM], obj->rot.x, obj->rot.y, obj->rot.z);
+        obj->func = m201_UpdateFisher;
     } else {
-        obj->model[0] = func_8000B108_main(D_8010BF64_hand_line_sinker[chr] | 0x220000, 0x1A99);
-        func_8000B460_main(obj, 0, D_8010BF64_hand_line_sinker[chr] | 0x220000);
+        obj->model[0] = func_8000B108_main(m201_fishModelFiles[chr] | 0x220000, 0x1A99);
+        func_8000B460_main(obj, 0, m201_fishModelFiles[chr] | 0x220000);
         func_8000B460_main(obj, 1, 0x220014);
         func_8001C5B4_main(obj->model[0], obj->motion[0]);
         func_8001C814_main(obj->model[0], 2, 2);
         omSetSca(obj, 1.0f, 1.0f, 1.0f);
         omSetSca(obj, 1.5f, 1.5f, 1.5f);
+        // Pick random positions until one is at least 405 units from every fish placed so far.
         do {
             angle = (rand8() * rand8()) % 360;
             dist = (rand8() * rand8()) % 595;
             x = sindf(angle) * dist;
             z = cosdf(angle) * dist;
-            for (i = 0; i < D_8010BF9C_hand_line_sinker; i++) {
-                dist = HuSqrtf((D_8010C100_hand_line_sinker[i]->trans.x - x) * (D_8010C100_hand_line_sinker[i]->trans.x - x) + (D_8010C100_hand_line_sinker[i]->trans.z - z) * (D_8010C100_hand_line_sinker[i]->trans.z - z));
+            for (i = 0; i < m201_fishPlaced; i++) {
+                dist = HuSqrtf((m201_fishObjs[i]->trans.x - x) * (m201_fishObjs[i]->trans.x - x) + (m201_fishObjs[i]->trans.z - z) * (m201_fishObjs[i]->trans.z - z));
                 if (dist < 405.0f) {
                     break;
                 }
             }
-        } while (i != D_8010BF9C_hand_line_sinker);
-        omSetTra(obj, x, -240.0f, z);
-        D_8010BF9C_hand_line_sinker++;
+        } while (i != m201_fishPlaced);
+        omSetTra(obj, x, FISH_Y, z);
+        m201_fishPlaced++;
         obj->rot.y = (rand8() * rand8()) % 360;
-        data->cpuPrevAngle = data->cpuAngle = (rand8() * rand8()) % 360;
-        data->cpuTimer = 0;
-        obj->work[0] = 0;
-        obj->func = func_801081D0_hand_line_sinker;
+        data->comPrevAngle = data->comAngle = (rand8() * rand8()) % 360;
+        data->comTimer = 0;
+        obj->work[0] = FISH_SWIM;
+        obj->func = m201_UpdateFish;
     }
 }
 
-typedef struct HlsLineData {
-    /* 0x000 */ f32 unk0;
-    /* 0x004 */ f32 unk4;
-    /* 0x008 */ f32 unk8;
-    /* 0x00C */ Vec pos;
-    /* 0x018 */ f32 unk18;
-    /* 0x01C */ f32 unk1C;
-    /* 0x020 */ f32 unk20;
-    /* 0x024 */ s16 unk24;
-    /* 0x026 */ char unk26[2];
-    /* 0x028 */ s32 unk28;
-    /* 0x02C */ u16 unk2C;
-    /* 0x02E */ char unk2E[2];
-    /* 0x030 */ Vec points[32];
-    /* 0x1B0 */ f32 unk1B0;
-    /* 0x1B4 */ f32 unk1B4;
-    /* 0x1B8 */ s32 unk1B8;
-    /* 0x1BC */ f32 unk1BC;
-    /* 0x1C0 */ u16 unk1C0;
-    /* 0x1C2 */ char unk1C2[2];
-    /* 0x1C4 */ f32 unk1C4;
-    /* 0x1C8 */ s16 unk1C8;
-    /* 0x1CA */ s16 unk1CA;
-    /* 0x1CC */ s16 unk1CC;
-    /* 0x1CE */ s16 unk1CE;
-    /* 0x1D0 */ u16 unk1D0;
-    /* 0x1D2 */ char unk1D2[2];
-} HlsLineData; // size 0x1D4
-
-void func_80107420_hand_line_sinker(omObjData *, s8 *, s8 *, u16 *);
-void func_80107B24_hand_line_sinker(omObjData *);
-f32 func_801092B8_hand_line_sinker(s8, s8);
-void func_80047E90_main(s32, s32);
-s32 func_800E6E8C_minigame(void);
-double fabs(double);
-
-void func_8010689C_hand_line_sinker(omObjData *obj) {
-    s8 sx;
-    s8 sy;
-    u16 btn;
+// Fisher update: aim, cast, reel in and land a catch.
+void m201_UpdateFisher(omObjData *obj) {
+    s8 stickX;
+    s8 stickY;
+    u16 button;
     Vec pos;
-    HlsData *data;
-    HlsLineData *lw;
+    M201PlayerWork *data;
+    M201LureWork *lureWork;
     HmfModel *m;
     u32 flags;
     s8 x;
@@ -459,24 +310,47 @@ void func_8010689C_hand_line_sinker(omObjData *obj) {
 
     flags = obj->unk10;
     data = obj->data;
-    pad = GwPlayer[data->player].pad;
-    if (GwPlayer[data->player].stat & 1) {
-        func_80107420_hand_line_sinker(obj, &sx, &sy, &btn);
+    pad = GwPlayer[data->playerNo].pad;
+    if (GwPlayer[data->playerNo].stat & 1) { // Computer player.
+        m201_GetFisherComInput(obj, &stickX, &stickY, &button);
     } else {
-        sx = D_800CBB6E_main[pad];
-        sy = D_800D20A1_main[pad];
-        btn = D_800D5558_main[pad];
+        stickX = D_800CBB6E_main[pad];
+        stickY = D_800D20A1_main[pad];
+        button = D_800D5558_main[pad];
     }
-    if ((func_800E6E8C_minigame() & 0xFF) != 2) {
-        sy = 0;
-        sx = 0;
-        btn = 0;
+    if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
+        stickY = 0;
+        stickX = 0;
+        button = 0;
     }
-    y = sy;
-    x = sx;
+    y = stickY;
+    x = stickX;
     angle = atan2df(y, x);
     switch (obj->work[0]) {
-        case 0:
+        case FISHER_WAIT: // No aim yet: wait for the stick to move.
+            if (x != 0 || y != 0) {
+                obj->rot.y = angle + 270.0f;
+                if (obj->rot.y >= 360.0f) {
+                    obj->rot.y -= 360.0f;
+                }
+                // The fisher can only turn 45 degrees to either side.
+                if (obj->rot.y < 135.0f) {
+                    obj->rot.y = 135.0f;
+                }
+                if (obj->rot.y > 225.0f) {
+                    obj->rot.y = 225.0f;
+                }
+                Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD_ANIM], 0.0f, obj->rot.y, 0.0f);
+                Hu3DModelRotSet(obj->model[FISHER_MODEL_LURE], 0.0f, obj->rot.y, 0.0f);
+                data->castStrength = m201_GetStickStrength(x, y);
+                if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+                    obj->work[0] = FISHER_WAIT;
+                } else {
+                    obj->work[0] = FISHER_AIM;
+                }
+            }
+            break;
+        case FISHER_AIM: // Aiming: A starts the cast.
             if (x != 0 || y != 0) {
                 obj->rot.y = angle + 270.0f;
                 if (obj->rot.y >= 360.0f) {
@@ -488,138 +362,117 @@ void func_8010689C_hand_line_sinker(omObjData *obj) {
                 if (obj->rot.y > 225.0f) {
                     obj->rot.y = 225.0f;
                 }
-                Hu3DModelRotSet(obj->model[2], 0.0f, obj->rot.y, 0.0f);
-                Hu3DModelRotSet(obj->model[3], 0.0f, obj->rot.y, 0.0f);
-                data->unk8 = func_801092B8_hand_line_sinker(x, y);
-                if ((func_800E6E8C_minigame() & 0xFF) != 2) {
-                    obj->work[0] = 0;
+                Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD_ANIM], 0.0f, obj->rot.y, 0.0f);
+                Hu3DModelRotSet(obj->model[FISHER_MODEL_LURE], 0.0f, obj->rot.y, 0.0f);
+                data->castStrength = m201_GetStickStrength(x, y);
+            }
+            if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+                obj->work[0] = FISHER_WAIT;
+            } else if (button & A_BUTTON) {
+                if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+                    obj->work[0] = FISHER_WAIT;
                 } else {
-                    obj->work[0] = 1;
+                    obj->work[0] = FISHER_CAST;
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, 0);
+                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_CAST]);
+                    func_8001C5B4_main(obj->model[FISHER_MODEL_ROD_ANIM], obj->motion[FISHER_MOTION_ROD_CAST]);
+                    data->timer = 5;
                 }
             }
             break;
-        case 1:
-            if (x != 0 || y != 0) {
-                obj->rot.y = angle + 270.0f;
-                if (obj->rot.y >= 360.0f) {
-                    obj->rot.y -= 360.0f;
-                }
-                if (obj->rot.y < 135.0f) {
-                    obj->rot.y = 135.0f;
-                }
-                if (obj->rot.y > 225.0f) {
-                    obj->rot.y = 225.0f;
-                }
-                Hu3DModelRotSet(obj->model[2], 0.0f, obj->rot.y, 0.0f);
-                Hu3DModelRotSet(obj->model[3], 0.0f, obj->rot.y, 0.0f);
-                data->unk8 = func_801092B8_hand_line_sinker(x, y);
-            }
-            if ((func_800E6E8C_minigame() & 0xFF) != 2) {
-                obj->work[0] = 0;
-            } else if (btn & 0x8000) {
-                if ((func_800E6E8C_minigame() & 0xFF) != 2) {
-                    obj->work[0] = 0;
+        case FISHER_CAST: // Casting: after a short delay, create the lure and launch it.
+            if (--data->timer == 0) {
+                if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
+                    obj->work[0] = FISHER_WAIT;
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                    func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
                 } else {
-                    obj->work[0] = 2;
-                    func_8001C258_main(obj->model[1], 0x4000, 0);
-                    func_8001C258_main(obj->model[1], 4, 4);
-                    func_8001C258_main(obj->model[2], 4, 0);
-                    func_8001C5B4_main(obj->model[0], obj->motion[3]);
-                    func_8001C5B4_main(obj->model[2], obj->motion[14]);
-                    data->unkC = 5;
-                }
-            }
-            break;
-        case 2:
-            if (--data->unkC == 0) {
-                if ((func_800E6E8C_minigame() & 0xFF) != 2) {
-                    obj->work[0] = 0;
-                    func_8001C258_main(obj->model[1], 0x4000, 0x4000);
-                    func_8001C258_main(obj->model[1], 4, 0);
-                    func_8001C258_main(obj->model[2], 4, 4);
-                    func_8001C5B4_main(obj->model[0], obj->motion[8]);
-                    func_8001C814_main(obj->model[0], 3, 3);
-                } else {
-                    obj->work[0] = 4;
-                    func_8001C5B4_main(obj->model[0], obj->motion[8]);
-                    func_8001C814_main(obj->model[0], 3, 3);
-                    func_8001C92C_main(obj->model[0], 1.0f);
-                    func_8001C92C_main(obj->model[2], 1.0f);
-                    func_8001C258_main(obj->model[3], 0x4000, 0);
-                    if (data->line != NULL) {
-                        omDelObj(data->line);
+                    obj->work[0] = FISHER_FLYING;
+                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                    func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
+                    func_8001C92C_main(obj->model[FISHER_MODEL_BODY], 1.0f);
+                    func_8001C92C_main(obj->model[FISHER_MODEL_ROD_ANIM], 1.0f);
+                    func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
+                    if (data->lure != NULL) {
+                        omDelObj(data->lure);
                     }
-                    data->line = omAddObj(0x14, 1, 0, -1, func_80107B24_hand_line_sinker);
-                    data->line->model[0] = obj->model[3];
-                    data->line->data = HuMemAllocTag(0x1D4, 0x7918);
-                    lw = data->line->data;
-                    data->line->work[0] = 0;
-                    data->line->work[1] = 0;
-                    lw->unk1CE = 0;
-                    lw->unk1B8 = 0;
-                    lw->unk1BC = 0;
-                    lw->unk1C0 = 0;
-                    lw->unk1C8 = data->player;
-                    lw->unk0 = -((data->unk8 / 70.0f) * 85.0f) - 15.0f;
+                    data->lure = omAddObj(0x14, 1, 0, -1, m201_UpdateLure);
+                    data->lure->model[0] = obj->model[FISHER_MODEL_LURE];
+                    data->lure->data = HuMemAllocTag(0x1D4, 0x7918);
+                    lureWork = data->lure->data;
+                    data->lure->work[0] = LURE_FLYING;
+                    data->lure->work[1] = 0;
+                    lureWork->liftSoundDone = 0;
+                    lureWork->caughtFish = NULL;
+                    lureWork->resistance = 0;
+                    lureWork->splashDone = 0;
+                    lureWork->fisherNo = data->playerNo;
+                    // A stronger stick push casts farther. Casting to the side is shorter.
+                    lureWork->launchSpeed = -((data->castStrength / 70.0f) * 85.0f) - 15.0f;
                     angle = obj->rot.y;
                     if (angle > 180.0f) {
                         angle -= 360.0f;
                     }
                     angle = fabs(angle);
-                    lw->unk0 *= fabs(sindf(angle - 90.0f));
-                    lw->unk4 = 45.0f;
-                    lw->unk8 = 0.0f;
-                    lw->pos.y = 240.0f;
-                    lw->pos.x = sindf(obj->rot.y - 6.0f) * 140.0f + obj->trans.x;
-                    lw->pos.z = cosdf(obj->rot.y - 6.0f) * 140.0f + obj->trans.z;
-                    lw->unk18 = 75.0f;
-                    lw->unk1C = obj->rot.y;
-                    lw->unk20 = 0.0f;
-                    lw->unk24 = 0;
-                    lw->unk2C = 0;
-                    lw->unk28 = data->unk1C;
-                    lw->unk1CA = HuAudFXPlay(0x302);
-                    lw->unk1CC = -1;
-                    omSetTra(data->line, lw->pos.x, lw->pos.y, lw->pos.z);
-                    omSetRot(data->line, lw->unk18, lw->unk1C, lw->unk20);
-                    Hu3DModelPosSet(data->line->model[0], lw->pos.x, lw->pos.y, lw->pos.z);
-                    Hu3DModelRotSet(data->line->model[0], lw->unk18, lw->unk1C, lw->unk20);
+                    lureWork->launchSpeed *= fabs(sindf(angle - 90.0f));
+                    lureWork->launchAngle = 45.0f;
+                    lureWork->time = 0.0f;
+                    lureWork->rodTip.y = ROD_TIP_Y;
+                    lureWork->rodTip.x = sindf(obj->rot.y - 6.0f) * 140.0f + obj->trans.x;
+                    lureWork->rodTip.z = cosdf(obj->rot.y - 6.0f) * 140.0f + obj->trans.z;
+                    lureWork->rotX = 75.0f;
+                    lureWork->rotY = obj->rot.y;
+                    lureWork->rotZ = 0.0f;
+                    lureWork->unk24 = 0;
+                    lureWork->pointCount = 0;
+                    lureWork->lineModel = data->lineModel;
+                    lureWork->reelSound = HuAudFXPlay(0x302);
+                    lureWork->hitSound = -1;
+                    omSetTra(data->lure, lureWork->rodTip.x, lureWork->rodTip.y, lureWork->rodTip.z);
+                    omSetRot(data->lure, lureWork->rotX, lureWork->rotY, lureWork->rotZ);
+                    Hu3DModelPosSet(data->lure->model[0], lureWork->rodTip.x, lureWork->rodTip.y, lureWork->rodTip.z);
+                    Hu3DModelRotSet(data->lure->model[0], lureWork->rotX, lureWork->rotY, lureWork->rotZ);
                 }
             }
             break;
-        case 4:
-            if (flags & 1) {
-                obj->unk10 &= ~1;
-                func_8001C624_main(D_8010C0FC_hand_line_sinker->model[0], HmfModelData[D_8010C0FC_hand_line_sinker->motion[5]].unk02, 0, 6, 2);
-                obj->work[0] = 3;
+        case FISHER_FLYING: // Lure in the air: wait for it to land.
+            if (flags & SIGNAL_HIT) {
+                obj->unk10 &= ~SIGNAL_HIT;
+                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_REEL]].unk02, 0, 6, 2);
+                obj->work[0] = FISHER_REEL;
             }
             break;
-        case 3:
-            lw = data->line->data;
-            if (flags & 2) {
-                obj->unk10 &= ~2;
-                if (data->line->work[1] == 1) {
-                    func_80047E90_main(lw->unk1B8, 2);
-                    obj->work[0] = 5;
-                    func_8001C258_main(obj->model[1], 0x4000, 0);
-                    func_8001C258_main(obj->model[1], 4, 4);
-                    func_8001C258_main(obj->model[2], 4, 0);
-                    func_8001C5B4_main(obj->model[0], obj->motion[2]);
-                    func_8001C5B4_main(obj->model[2], obj->motion[17]);
-                    func_8001C258_main(obj->model[3], 0x4000, 0x4000);
+        case FISHER_REEL: // Reeling in: the fisher can still turn, which moves the rod tip.
+            lureWork = data->lure->data;
+            if (flags & SIGNAL_DONE) { // The lure is back at the rod.
+                obj->unk10 &= ~SIGNAL_DONE;
+                if (data->lure->work[1] == 1) { // Something was caught.
+                    func_80047E90_main((s32)lureWork->caughtFish, SIGNAL_DONE);
+                    obj->work[0] = FISHER_LAND;
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, 0);
+                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_LAND]);
+                    func_8001C5B4_main(obj->model[FISHER_MODEL_ROD_ANIM], obj->motion[FISHER_MOTION_ROD_LAND]);
+                    func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
                 } else {
-                    obj->work[0] = 0;
-                    func_8001C258_main(obj->model[1], 0x4000, 0x4000);
-                    func_8001C258_main(obj->model[1], 4, 0);
-                    func_8001C258_main(obj->model[2], 4, 4);
-                    func_8001C5B4_main(obj->model[0], obj->motion[8]);
-                    func_8001C814_main(obj->model[0], 3, 3);
-                    func_8001C258_main(obj->model[3], 0x4000, 0x4000);
-                    data->unk40 = NULL;
+                    obj->work[0] = FISHER_WAIT;
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
+                    func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+                    func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                    func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
+                    func_8001C258_main(obj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, MODEL_ATTACHED);
+                    data->comTarget = NULL;
                 }
-                omDelObj(data->line);
-                data->line = NULL;
-            } else if (lw->unk1D0 == 0 && (x != 0 || y != 0)) {
+                omDelObj(data->lure);
+                data->lure = NULL;
+            } else if (lureWork->isLifting == 0 && (x != 0 || y != 0)) {
                 r = angle + 270.0f;
                 if (r >= 360.0f) {
                     r -= 360.0f;
@@ -632,35 +485,38 @@ void func_8010689C_hand_line_sinker(omObjData *obj) {
                 }
                 if (r != obj->rot.y) {
                     obj->rot.y = r;
-                    pos.y = 240.0f;
+                    pos.y = ROD_TIP_Y;
                     pos.x = sindf(obj->rot.y - 6.0f) * 140.0f + obj->trans.x;
                     pos.z = cosdf(obj->rot.y - 6.0f) * 140.0f + obj->trans.z;
-                    dist = HuSqrtf((pos.x - data->line->trans.x) * (pos.x - data->line->trans.x) + (pos.y - data->line->trans.y) * (pos.y - data->line->trans.y) + (pos.z - data->line->trans.z) * (pos.z - data->line->trans.z));
-                    lw->pos = pos;
-                    Hu3DModelRotSet(obj->model[2], 0.0f, obj->rot.y, 0.0f);
-                    if (dist < lw->unk1B0) {
-                        lw->unk1B4 = lw->unk1B0 - dist + lw->unk1B4;
+                    dist = HuSqrtf((pos.x - data->lure->trans.x) * (pos.x - data->lure->trans.x) + (pos.y - data->lure->trans.y) * (pos.y - data->lure->trans.y) + (pos.z - data->lure->trans.z) * (pos.z - data->lure->trans.z));
+                    lureWork->rodTip = pos;
+                    Hu3DModelRotSet(obj->model[FISHER_MODEL_ROD_ANIM], 0.0f, obj->rot.y, 0.0f);
+                    // Turning toward the lure shortens the distance, so add the difference as slack.
+                    if (dist < lureWork->distance) {
+                        lureWork->lineLength = lureWork->distance - dist + lureWork->lineLength;
                     }
-                    lw->unk1B0 = dist;
+                    lureWork->distance = dist;
                 }
             }
             break;
-        case 5:
-            if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-                obj->work[0] = 0;
-                func_8001C258_main(obj->model[1], 0x4000, 0x4000);
-                func_8001C258_main(obj->model[1], 4, 0);
-                func_8001C258_main(obj->model[2], 4, 4);
-                func_8001C5B4_main(obj->model[0], obj->motion[8]);
-                func_8001C814_main(obj->model[0], 3, 3);
-                data->unk40 = NULL;
+        case FISHER_LAND: // Landing a catch: wait for the animation to end.
+            if (D_800CCF58_main[HmfModelData[obj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[obj->model[FISHER_MODEL_BODY]].unk40) {
+                obj->work[0] = FISHER_WAIT;
+                func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, MODEL_ATTACHED);
+                func_8001C258_main(obj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, 0);
+                func_8001C258_main(obj->model[FISHER_MODEL_ROD_ANIM], MODEL_HIDDEN, MODEL_HIDDEN);
+                func_8001C5B4_main(obj->model[FISHER_MODEL_BODY], obj->motion[FISHER_MOTION_IDLE]);
+                func_8001C814_main(obj->model[FISHER_MODEL_BODY], 3, 3);
+                data->comTarget = NULL;
             }
             break;
     }
 }
 
-void func_80107420_hand_line_sinker(omObjData *obj, s8 *stickX, s8 *stickY, u16 *button) {
-    HlsData *data;
+// Computer fisher: fills in the stick and button values a player would give.
+// Harder levels aim more accurately and cast sooner.
+void m201_GetFisherComInput(omObjData *obj, s8 *stickX, s8 *stickY, u16 *button) {
+    M201PlayerWork *data;
     omObjData *target;
     f32 offset;
     f32 angle;
@@ -674,7 +530,7 @@ void func_80107420_hand_line_sinker(omObjData *obj, s8 *stickX, s8 *stickY, u16 
     *button = 0;
     data = obj->data;
     offset = 0.0f;
-    switch (GwPlayer[data->player].cpu_difficulty) {
+    switch (GwPlayer[data->playerNo].cpu_difficulty) {
         case 0:
             if ((u8)(rand8() % 10) < 8) {
                 offset = (u8)(rand8() % 31) - 15;
@@ -701,41 +557,41 @@ void func_80107420_hand_line_sinker(omObjData *obj, s8 *stickX, s8 *stickY, u16 
             break;
     }
     switch (obj->work[0]) {
-        case 0:
-            target = data->unk40;
+        case FISHER_WAIT: // Choose a target and turn toward it.
+            target = data->comTarget;
             if (target != NULL) {
-                angle = atan2df(target->trans.x - obj->trans.x, target->trans.z - obj->trans.z) + data->unk44;
+                angle = atan2df(target->trans.x - obj->trans.x, target->trans.z - obj->trans.z) + data->comAimError;
                 dist = HuSqrtf((target->trans.x - obj->trans.x) * (target->trans.x - obj->trans.x) + (target->trans.z - obj->trans.z) * (target->trans.z - obj->trans.z)) / 15.0f;
                 x = -sindf(angle) * dist;
                 y = cosdf(angle) * dist;
                 *stickX = x;
                 *stickY = y;
-                data->unk3C = delay;
+                data->comCastDelay = delay;
             } else {
-                data->unk40 = func_80107A3C_hand_line_sinker();
-                data->unk44 = offset;
+                data->comTarget = m201_PickComTarget();
+                data->comAimError = offset;
             }
             break;
-        case 1:
-            target = data->unk40;
+        case FISHER_AIM: // Follow the target, then cast when the delay runs out.
+            target = data->comTarget;
             if (target == NULL) {
-                data->unk40 = func_80107A3C_hand_line_sinker();
-                data->unk44 = offset;
+                data->comTarget = m201_PickComTarget();
+                data->comAimError = offset;
             } else {
-                angle = atan2df(target->trans.x - obj->trans.x, target->trans.z - obj->trans.z) + data->unk44;
+                angle = atan2df(target->trans.x - obj->trans.x, target->trans.z - obj->trans.z) + data->comAimError;
                 dist = HuSqrtf((target->trans.x - obj->trans.x) * (target->trans.x - obj->trans.x) + (target->trans.z - obj->trans.z) * (target->trans.z - obj->trans.z)) / 15.0f;
                 x = -sindf(angle) * dist;
                 y = cosdf(angle) * dist;
-                if (--data->unk3C == 0) {
-                    *button |= 0x8000;
+                if (--data->comCastDelay == 0) {
+                    *button |= A_BUTTON;
                 } else {
                     *stickX = x;
                     *stickY = y;
                 }
             }
             break;
-        case 3:
-            target = data->unk40;
+        case FISHER_REEL: // Keep turning toward the target while reeling.
+            target = data->comTarget;
             angle = atan2df(target->trans.x - obj->trans.x, target->trans.z - obj->trans.z);
             dist = HuSqrtf((target->trans.x - obj->trans.x) * (target->trans.x - obj->trans.x) + (target->trans.z - obj->trans.z) * (target->trans.z - obj->trans.z)) / 15.0f;
             x = -sindf(angle) * dist;
@@ -743,23 +599,24 @@ void func_80107420_hand_line_sinker(omObjData *obj, s8 *stickX, s8 *stickY, u16 
             *stickX = x;
             *stickY = y;
             break;
-        case 2:
-        case 4:
-        case 5:
+        case FISHER_CAST:
+        case FISHER_FLYING:
+        case FISHER_LAND:
             break;
     }
 }
 
-omObjData *func_80107A3C_hand_line_sinker(void) {
+// Picks a random fish that is still free, or NULL if there is none.
+omObjData *m201_PickComTarget(void) {
     omObjData *list[3];
     omObjData *obj;
     s32 count;
     s32 i;
 
     count = 0;
-    for (i = 0; i < 3; i++) {
-        obj = D_8010C100_hand_line_sinker[i];
-        if (obj->work[0] == 2 || obj->work[0] == 4 || obj->work[0] == 3) {
+    for (i = 0; i < FISH_COUNT; i++) {
+        obj = m201_fishObjs[i];
+        if (obj->work[0] == FISH_OUT || obj->work[0] == FISH_THROWN || obj->work[0] == FISH_HOOKED) {
             continue;
         }
         list[count++] = obj;
@@ -773,10 +630,11 @@ omObjData *func_80107A3C_hand_line_sinker(void) {
     return list[rand8() % count];
 }
 
-void func_80107B24_hand_line_sinker(omObjData *obj) {
-    HlsLineData *work = obj->data;
-    HlsData *data;
-    omObjData *other;
+// Lure update: flies through the air, sinks, then is reeled back in.
+void m201_UpdateLure(omObjData *obj) {
+    M201LureWork *work = obj->data;
+    M201PlayerWork *data;
+    omObjData *fish;
     Vec pos;
     Vec rot;
     f32 angle;
@@ -788,112 +646,116 @@ void func_80107B24_hand_line_sinker(omObjData *obj) {
     f32 z;
 
     switch (obj->work[0]) {
-        case 0:
-            y = sindf(work->unk4) * work->unk0;
-            speed = -work->unk0 * cosdf(work->unk4);
+        case LURE_FLYING: // In the air: move along an arc.
+            y = sindf(work->launchAngle) * work->launchSpeed;
+            speed = -work->launchSpeed * cosdf(work->launchAngle);
             x = sindf(obj->rot.y) * speed;
             z = cosdf(obj->rot.y) * speed;
-            y = y * work->unk8 + work->unk8 * work->unk8 * 4.9f;
-            y = work->pos.y - y;
-            work->unk8 += 1.0f;
-            if (obj->trans.y <= -50.0f && work->unk1C0 == 0) {
-                work->unk1C0 = 1;
+            y = y * work->time + work->time * work->time * 4.9f;
+            y = work->rodTip.y - y;
+            work->time += 1.0f;
+            if (obj->trans.y <= WATER_SURFACE_Y && work->splashDone == 0) { // First contact with the water.
+                work->splashDone = 1;
                 pos.x = obj->trans.x;
-                pos.y = -50.0f;
+                pos.y = WATER_SURFACE_Y;
                 pos.z = obj->trans.z;
                 rot.x = rot.y = rot.z = 0.0f;
-                func_8010A6D0_hand_line_sinker(NULL, 0, &pos, &rot);
-                work->unk1CC = func_8004AC98_main(0x300, work->unk1C8);
-                HuAudFXStop(work->unk1CA);
-                omVibrate(work->unk1C8, 2, 3, 10);
+                m201_CreateEffect(NULL, EFFECT_SPLASH, &pos, &rot);
+                work->hitSound = func_8004AC98_main(0x300, work->fisherNo);
+                HuAudFXStop(work->reelSound);
+                omVibrate(work->fisherNo, 2, 3, 10);
             }
-            if (y <= -210.0f) {
+            if (y <= -210.0f) { // Reached full depth: start reeling.
                 y = -210.0f;
-                work->unk1D0 = 0;
-                obj->work[0] = 1;
-                func_80047E90_main((s32)D_8010C0FC_hand_line_sinker, 1);
-                work->unk1C4 = 0.0f;
-                work->unk1CA = HuAudFXPlay(0x303);
+                work->isLifting = 0;
+                obj->work[0] = LURE_REELING;
+                func_80047E90_main((s32)m201_fisherObj, SIGNAL_HIT);
+                work->slack = 0.0f;
+                work->reelSound = HuAudFXPlay(0x303);
             }
             omSetTra(obj, x + obj->trans.x, y, z + obj->trans.z);
-            work->unk1B0 = HuSqrtf((work->pos.x - obj->trans.x) * (work->pos.x - obj->trans.x) + (work->pos.y - obj->trans.y) * (work->pos.y - obj->trans.y) + (work->pos.z - obj->trans.z) * (work->pos.z - obj->trans.z));
-            if (y <= -240.0f) {
-                work->unk1B4 = work->unk1B0 + 5.0f;
+            work->distance = HuSqrtf((work->rodTip.x - obj->trans.x) * (work->rodTip.x - obj->trans.x) + (work->rodTip.y - obj->trans.y) * (work->rodTip.y - obj->trans.y) + (work->rodTip.z - obj->trans.z) * (work->rodTip.z - obj->trans.z));
+            if (y <= -ROD_TIP_Y) {
+                work->lineLength = work->distance + 5.0f;
             } else {
-                work->unk1B4 = work->unk1B0 + 3.0f;
+                work->lineLength = work->distance + 3.0f;
             }
-            func_8010AD7C_hand_line_sinker(obj, work->unk1B0, work->pos.x, work->pos.y, work->pos.z, obj->trans.x, obj->trans.y, obj->trans.z);
-            func_8010B0FC_hand_line_sinker(obj, 111.0f);
+            m201_UpdateLinePoints(obj, work->distance, work->rodTip.x, work->rodTip.y, work->rodTip.z, obj->trans.x, obj->trans.y, obj->trans.z);
+            m201_UpdateLureVolume(obj, 111.0f);
             break;
-        case 1:
-            work->unk1B4 -= 21.0f - work->unk1BC * 21.0f;
-            if (work->unk1D0 == 0) {
-                other = func_801080F0_hand_line_sinker(obj);
-                if (other != NULL && obj->work[1] == 0) {
+        case LURE_REELING: // Reeling in.
+            // Reel in 21 units per frame, reduced when the hooked fish resists.
+            work->lineLength -= 21.0f - work->resistance * 21.0f;
+            if (work->isLifting == 0) {
+                fish = m201_FindFishOnLure(obj);
+                if (fish != NULL && obj->work[1] == 0) {
                     obj->work[1] = 1;
-                    func_80047E90_main((s32)other, 1);
-                    work->unk1B8 = (s32)other;
+                    func_80047E90_main((s32)fish, SIGNAL_HIT);
+                    work->caughtFish = fish;
                     obj->trans.y = -140.0f;
-                    data = other->data;
-                    work->unk1CC = func_8004AC98_main(0x301, work->unk1C8);
-                    omVibrate(data->player, 2, 2, 20);
-                    omVibrate(work->unk1C8, 2, 2, 20);
+                    data = fish->data;
+                    work->hitSound = func_8004AC98_main(0x301, work->fisherNo);
+                    omVibrate(data->playerNo, 2, 2, 20);
+                    omVibrate(work->fisherNo, 2, 2, 20);
                 }
             }
-            if (work->unk1B4 < work->unk1B0) {
-                work->unk1B0 -= work->unk1B0 - work->unk1B4;
-                if (work->unk1B0 > fabs(240.0f - obj->trans.y)) {
-                    height = __builtin_fabsf(work->pos.y - obj->trans.y);
-                    r = HuSqrtf(__builtin_fabsf(work->unk1B0 * work->unk1B0 - height * height));
-                    angle = atan2df(obj->trans.x - work->pos.x, -(obj->trans.z - work->pos.z));
-                    omSetTra(obj, sindf(angle) * r + work->pos.x, obj->trans.y, work->pos.z - cosdf(angle) * r);
+            if (work->lineLength < work->distance) {
+                work->distance -= work->distance - work->lineLength;
+                if (work->distance > fabs(ROD_TIP_Y - obj->trans.y)) {
+                    // Shorten the line at the current depth, so the lure is dragged toward the rod.
+                    height = __builtin_fabsf(work->rodTip.y - obj->trans.y);
+                    r = HuSqrtf(__builtin_fabsf(work->distance * work->distance - height * height));
+                    angle = atan2df(obj->trans.x - work->rodTip.x, -(obj->trans.z - work->rodTip.z));
+                    omSetTra(obj, sindf(angle) * r + work->rodTip.x, obj->trans.y, work->rodTip.z - cosdf(angle) * r);
                     obj->rot.y = 180.0f - angle;
-                    work->unk1B4 = work->unk1B0;
-                    if (work->unk1C4 < 5.0f) {
-                        work->unk1C4 += 0.5f;
+                    work->lineLength = work->distance;
+                    if (work->slack < 5.0f) {
+                        work->slack += 0.5f;
                     }
                 } else {
-                    work->unk1D0 = 1;
-                    if (work->unk1CE == 0 && work->unk1B8 != 0) {
-                        work->unk1CE = 1;
-                        func_8004AC98_main(0x304, work->unk1C8);
+                    // The lure is directly below the rod: lift it straight up.
+                    work->isLifting = 1;
+                    if (work->liftSoundDone == 0 && work->caughtFish != NULL) {
+                        work->liftSoundDone = 1;
+                        func_8004AC98_main(0x304, work->fisherNo);
                     }
-                    work->unk1C4 = 0.0f;
-                    obj->rot.y = D_8010C0FC_hand_line_sinker->rot.y;
-                    if (work->unk1B0 < 0.0f) {
-                        func_80047E90_main((s32)D_8010C0FC_hand_line_sinker, 2);
-                        omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
-                        HuAudFXStop(work->unk1CA);
+                    work->slack = 0.0f;
+                    obj->rot.y = m201_fisherObj->rot.y;
+                    if (work->distance < 0.0f) { // Fully reeled in: tell the fisher.
+                        func_80047E90_main((s32)m201_fisherObj, SIGNAL_DONE);
+                        omSetTra(obj, work->rodTip.x, work->rodTip.y, work->rodTip.z);
+                        HuAudFXStop(work->reelSound);
                     } else {
-                        omSetTra(obj, work->pos.x, 240.0f - work->unk1B0, work->pos.z);
+                        omSetTra(obj, work->rodTip.x, ROD_TIP_Y - work->distance, work->rodTip.z);
                         omSetRot(obj, 160.0f, obj->rot.y, 0.0f);
                     }
                 }
             }
-            func_8010AD7C_hand_line_sinker(obj, work->unk1B4 + work->unk1C4, work->pos.x, work->pos.y, work->pos.z, obj->trans.x, obj->trans.y, obj->trans.z);
-            func_8010B0FC_hand_line_sinker(obj, 104.0f);
+            m201_UpdateLinePoints(obj, work->lineLength + work->slack, work->rodTip.x, work->rodTip.y, work->rodTip.z, obj->trans.x, obj->trans.y, obj->trans.z);
+            m201_UpdateLureVolume(obj, 104.0f);
             break;
     }
-    func_8010BB58_hand_line_sinker(work->unk28, work->points, work->unk2C);
+    m201_DrawLine(work->lineModel, work->points, work->pointCount);
 }
 
-omObjData *func_801080F0_hand_line_sinker(omObjData *obj) {
-    omObjData *other;
-    float new_var;
+// Returns the first free fish within about 93 units of the lure, or 0.
+omObjData *m201_FindFishOnLure(omObjData *obj) {
+    omObjData *fish;
+    float dxSq;
     f32 dx;
     f32 dz;
     s32 i;
-    if ((func_800E6E8C_minigame() & 0xFF) != 2) {
+    if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) {
         return 0;
     }
-    for (i = 0; i < 3; i++) {
-        other = D_8010C100_hand_line_sinker[i];
-        if (other->work[0] < 2) {
-            dx = obj->trans.x - other->trans.x;
-            new_var = dx * dx;
-            dz = obj->trans.z - other->trans.z;
-            if (HuSqrtf(new_var + (dz * dz)) < HuSqrtf(8725.0f)) {
-                return other;
+    for (i = 0; i < FISH_COUNT; i++) {
+        fish = m201_fishObjs[i];
+        if (fish->work[0] < FISH_OUT) {
+            dx = obj->trans.x - fish->trans.x;
+            dxSq = dx * dx;
+            dz = obj->trans.z - fish->trans.z;
+            if (HuSqrtf(dxSq + (dz * dz)) < HuSqrtf(8725.0f)) {
+                return fish;
             }
         }
     }
@@ -901,45 +763,46 @@ omObjData *func_801080F0_hand_line_sinker(omObjData *obj) {
     return 0;
 }
 
-void func_801081D0_hand_line_sinker(omObjData *obj) {
+// Fish player update: swim, dash, struggle on the hook, and be thrown clear.
+void m201_UpdateFish(omObjData *obj) {
     Vec pos;
     Vec rot;
-    s8 sx;
-    s8 sy;
-    u16 btn;
-    HlsData *data = obj->data;
-    HlsLineData *lineData;
-    omObjData *line;
-    u16 pad = GwPlayer[data->player].pad;
+    s8 stickX;
+    s8 stickY;
+    u16 button;
+    M201PlayerWork *data = obj->data;
+    M201LureWork *lureWork;
+    omObjData *lure;
+    u16 pad = GwPlayer[data->playerNo].pad;
     u32 flags;
     f32 angle;
     f32 diff;
 
-    if (GwPlayer[data->player].stat & 1) {
-        func_80108880_hand_line_sinker(obj, &sx, &sy, &btn);
+    if (GwPlayer[data->playerNo].stat & 1) { // Computer player.
+        m201_GetFishComInput(obj, &stickX, &stickY, &button);
     } else {
-        sx = D_800CBB6E_main[pad];
-        sy = D_800D20A1_main[pad];
-        btn = D_800D5558_main[pad];
+        stickX = D_800CBB6E_main[pad];
+        stickY = D_800D20A1_main[pad];
+        button = D_800D5558_main[pad];
     }
-    if ((func_800E6E8C_minigame() & 0xFF) != 2) {
-        sy = 0;
-        sx = 0;
-        btn = 0;
+    if ((func_800E6E8C_minigame() & 0xFF) != STAGE_PLAY) { // Ignore input outside of play.
+        stickY = 0;
+        stickX = 0;
+        button = 0;
     }
     flags = obj->unk10;
-    if (flags & 1) {
-        obj->unk10 = flags & ~1;
-        obj->work[0] = 3;
-        data->cpuTimer = 0;
-        data->cpuButton = 0;
+    if (flags & SIGNAL_HIT) { // Just hooked.
+        obj->unk10 = flags & ~SIGNAL_HIT;
+        obj->work[0] = FISH_HOOKED;
+        data->comTimer = 0;
+        data->comButton = 0;
         func_8001C5B4_main(obj->model[0], obj->motion[1]);
         func_8001C814_main(obj->model[0], 2, 2);
     }
     switch (obj->work[0]) {
-        case 0:
-            if ((sx != 0) | (sy != 0)) {
-                angle = atan2df(sx, -sy);
+        case FISH_SWIM: // Swimming: turn up to 4 degrees per frame. A starts a dash.
+            if ((stickX != 0) | (stickY != 0)) {
+                angle = atan2df(stickX, -stickY);
                 if (angle < 0.0f) {
                     angle += 360.0f;
                 }
@@ -969,145 +832,149 @@ void func_801081D0_hand_line_sinker(omObjData *obj) {
                     }
                 }
             }
-            func_8010B1E4_hand_line_sinker(obj);
-            if (btn & 0x8000) {
-                obj->work[0] = 1;
-                data->speed = 20.0f;
+            m201_MoveFish(obj);
+            if (button & A_BUTTON) {
+                obj->work[0] = FISH_DASH;
+                data->dashSpeed = 20.0f;
                 angle = obj->rot.y + 180.0f;
                 pos.x = sindf(angle) * 80.0f;
                 pos.y = 0.0f;
                 pos.z = cosdf(angle) * 80.0f;
                 rot.x = rot.z = 0.0f;
                 rot.y = obj->rot.y + 180.0f;
-                func_8010A6D0_hand_line_sinker(obj, 1, &pos, &rot);
-                func_8004ACE0_main(0x306, data->player);
+                m201_CreateEffect(obj, EFFECT_DASH_TRAIL, &pos, &rot);
+                func_8004ACE0_main(0x306, data->playerNo);
             }
-            data->unk12 = 1000;
+            data->framesSincePress = 1000;
             break;
-        case 1:
-            func_8010B1E4_hand_line_sinker(obj);
-            data->speed *= 0.85f;
-            if (data->speed < 2.0f) {
-                obj->work[0] = 0;
-                data->speed = 0.0f;
+        case FISH_DASH: // Dashing: slow down until the dash ends.
+            m201_MoveFish(obj);
+            data->dashSpeed *= 0.85f;
+            if (data->dashSpeed < 2.0f) {
+                obj->work[0] = FISH_SWIM;
+                data->dashSpeed = 0.0f;
             }
             break;
-        case 2:
+        case FISH_OUT: // Out of the game.
             break;
-        case 3:
-            if (flags & 2) {
-                obj->unk10 &= ~2;
-                obj->work[0] = 4;
-                D_8010C10C_hand_line_sinker++;
-                data->unk20 = atan2df(obj->trans.x - D_8010C0FC_hand_line_sinker->trans.x, obj->trans.z - D_8010C0FC_hand_line_sinker->trans.z) + 180.0f;
-                data->unk24 = 50.0f;
-                HuAudFXPlay(GwPlayer[data->player].chr + 0x287);
-                omVibrate(data->player, 10, 0, 10);
+        case FISH_HOOKED: // On the hook.
+            if (flags & SIGNAL_DONE) { // Pulled all the way in: count the catch.
+                obj->unk10 &= ~SIGNAL_DONE;
+                obj->work[0] = FISH_THROWN;
+                m201_caughtCount++;
+                data->thrownAngle = atan2df(obj->trans.x - m201_fisherObj->trans.x, obj->trans.z - m201_fisherObj->trans.z) + 180.0f;
+                data->thrownSpeedY = 50.0f;
+                HuAudFXPlay(GwPlayer[data->playerNo].chr + 0x287);
+                omVibrate(data->playerNo, 10, 0, 10);
             } else {
-                line = ((HlsData *)D_8010C0FC_hand_line_sinker->data)->line;
-                lineData = line->data;
-                if (lineData != NULL) {
-                    if (btn & 0x8000) {
-                        if (data->unk12 < 2) {
-                            lineData->unk1BC = 0.5f;
-                        } else if (data->unk12 < 3) {
-                            lineData->unk1BC = 0.3f;
-                        } else if (data->unk12 < 4) {
-                            lineData->unk1BC = 0.1f;
+                lure = ((M201PlayerWork *)m201_fisherObj->data)->lure;
+                lureWork = lure->data;
+                if (lureWork != NULL) {
+                    // Pressing A quickly slows the reel. The fewer frames between presses, the stronger the effect.
+                    if (button & A_BUTTON) {
+                        if (data->framesSincePress < 2) {
+                            lureWork->resistance = 0.5f;
+                        } else if (data->framesSincePress < 3) {
+                            lureWork->resistance = 0.3f;
+                        } else if (data->framesSincePress < 4) {
+                            lureWork->resistance = 0.1f;
                         }
-                        data->unk12 = 0;
+                        data->framesSincePress = 0;
                     } else {
-                        data->unk12++;
+                        data->framesSincePress++;
                     }
                 }
-                if (line != NULL) {
-                    if (lineData->unk1D0 == 0) {
-                        omSetTra(obj, sindf(line->rot.y) * 40.0f + line->trans.x, line->trans.y - 60.0f, cosdf(line->rot.y) * 40.0f + line->trans.z);
+                if (lure != NULL) {
+                    if (lureWork->isLifting == 0) {
+                        omSetTra(obj, sindf(lure->rot.y) * 40.0f + lure->trans.x, lure->trans.y - 60.0f, cosdf(lure->rot.y) * 40.0f + lure->trans.z);
                     } else {
-                        omSetTra(obj, sindf(line->rot.y) * 40.0f + line->trans.x, line->trans.y - 100.0f, cosdf(line->rot.y) * 40.0f + line->trans.z);
+                        omSetTra(obj, sindf(lure->rot.y) * 40.0f + lure->trans.x, lure->trans.y - 100.0f, cosdf(lure->rot.y) * 40.0f + lure->trans.z);
                     }
                 }
             }
             break;
-        case 4:
-            obj->trans.x += sindf(data->unk20) * 35.0f;
-            obj->trans.z += cosdf(data->unk20) * 35.0f;
-            obj->trans.y += data->unk24;
-            data->unk24 -= 5.0f;
-            if (data->unk24 < -600.0f) {
-                obj->work[0] = 2;
+        case FISH_THROWN: // Thrown behind the fisher until it is out of view.
+            obj->trans.x += sindf(data->thrownAngle) * 35.0f;
+            obj->trans.z += cosdf(data->thrownAngle) * 35.0f;
+            obj->trans.y += data->thrownSpeedY;
+            data->thrownSpeedY -= 5.0f;
+            if (data->thrownSpeedY < -600.0f) {
+                obj->work[0] = FISH_OUT;
             }
             break;
     }
 }
 
-void func_80108880_hand_line_sinker(omObjData *obj, s8 *stickX, s8 *stickY, u16 *button) {
-    HlsData *data;
+// Computer fish: fills in the stick and button values a player would give.
+// While swimming it rests, or turns to a random direction and dashes. On the hook it presses A,
+// with timing that depends on the difficulty.
+void m201_GetFishComInput(omObjData *obj, s8 *stickX, s8 *stickY, u16 *button) {
+    M201PlayerWork *data;
     u8 level;
 
     *stickX = 0;
     *stickY = 0;
     *button = 0;
-    if (obj->work[0] != 1) {
+    if (obj->work[0] != FISH_DASH) {
         data = obj->data;
-        if (obj->work[0] != 3) {
-            switch (data->cpuState) {
-                case 0:
+        if (obj->work[0] != FISH_HOOKED) {
+            switch (data->comState) {
+                case 0: // Decide what to do next.
                     if (rand8() < 4) {
-                        data->cpuState = 1;
-                        data->unkC = (u8)(rand8() % 25) + 5;
+                        data->comState = 1;
+                        data->timer = (u8)(rand8() % 25) + 5;
                     } else {
-                        data->cpuState = 2;
+                        data->comState = 2;
                         if ((u8)(rand8() % 10) < 7) {
-                            data->cpuPrevAngle = data->cpuAngle = (rand8() * rand8()) % 360;
+                            data->comPrevAngle = data->comAngle = (rand8() * rand8()) % 360;
                         }
                     }
                     break;
-                case 1:
-                    if (data->unkC == 0) {
-                        data->cpuState = 0;
+                case 1: // Rest.
+                    if (data->timer == 0) {
+                        data->comState = 0;
                     } else {
-                        data->unkC--;
+                        data->timer--;
                     }
                     break;
-                case 2:
-                    if (obj->rot.y == data->cpuAngle || obj->rot.y == data->cpuPrevAngle) {
-                        *button |= 0x8000;
-                        data->cpuState = 0;
+                case 2: // Turn, then dash.
+                    if (obj->rot.y == data->comAngle || obj->rot.y == data->comPrevAngle) {
+                        *button |= A_BUTTON;
+                        data->comState = 0;
                     } else {
-                        *stickX = sindf(data->cpuAngle) * 60.0f;
-                        *stickY = -cosdf(data->cpuAngle) * 60.0f;
-                        data->cpuPrevAngle = obj->rot.y;
+                        *stickX = sindf(data->comAngle) * 60.0f;
+                        *stickY = -cosdf(data->comAngle) * 60.0f;
+                        data->comPrevAngle = obj->rot.y;
                     }
                     break;
             }
-        } else if (data->cpuTimer == 0) {
-            *button |= data->cpuButton;
-            level = GwPlayer[data->player].cpu_difficulty;
-            data->cpuButton = 0;
+        } else if (data->comTimer == 0) { // On the hook.
+            *button |= data->comButton;
+            level = GwPlayer[data->playerNo].cpu_difficulty;
+            data->comButton = 0;
             switch (level) {
                 case 0:
-                    data->cpuTimer = 3;
+                    data->comTimer = 3;
                     if ((u8)(rand8() % 10) < 4) {
-                        data->cpuButton = 0x8000;
+                        data->comButton = A_BUTTON;
                     }
                     break;
                 case 1:
-                    data->cpuTimer = rand8() % 2 + 2;
+                    data->comTimer = rand8() % 2 + 2;
                     if ((u8)(rand8() % 10) < 8) {
-                        data->cpuButton = 0x8000;
+                        data->comButton = A_BUTTON;
                     }
                     break;
                 case 2:
-                    data->cpuTimer = (u8)(rand8() % 4);
+                    data->comTimer = (u8)(rand8() % 4);
                     if ((u8)(rand8() % 10) < 5) {
-                        data->cpuButton = 0x8000;
+                        data->comButton = A_BUTTON;
                     }
                     break;
                 case 3:
-                    data->cpuTimer = rand8() % 2;
+                    data->comTimer = rand8() % 2;
                     if ((u8)(rand8() % 10) < 8) {
-                        data->cpuButton = 0x8000;
+                        data->comButton = A_BUTTON;
                     }
                     break;
             }
@@ -1115,69 +982,72 @@ void func_80108880_hand_line_sinker(omObjData *obj, s8 *stickX, s8 *stickY, u16 
     }
 }
 
-void func_80108C5C_hand_line_sinker(omObjData *obj) {
-    HlsData *data = obj->data;
+// Victory jump of a fish that survived, then back to swimming.
+void m201_UpdateVictoryJump(omObjData *obj) {
+    M201PlayerWork *data = obj->data;
     Vec pos;
     Vec rot;
 
     switch (obj->work[0]) {
-        case 5:
+        case FISH_JUMP_TURN: // Point upward.
             obj->rot.x -= 15.0f;
             if (obj->rot.x == -90.0f) {
-                obj->work[0] = 6;
+                obj->work[0] = FISH_JUMP_RISE;
             }
             break;
-        case 6:
-            obj->trans.y += data->unk28;
-            data->unk28 -= 4.2f;
-            if (obj->trans.y >= -50.0f && data->unk2C == 0) {
+        case FISH_JUMP_RISE: // Rise out of the water.
+            obj->trans.y += data->jumpSpeedY;
+            data->jumpSpeedY -= 4.2f;
+            if (obj->trans.y >= WATER_SURFACE_Y && data->jumpSplashDone == 0) {
                 pos.x = obj->trans.x;
-                pos.y = -50.0f;
+                pos.y = WATER_SURFACE_Y;
                 pos.z = obj->trans.z;
                 rot.x = rot.y = rot.z = 0.0f;
-                func_8010A6D0_hand_line_sinker(NULL, 0, &pos, &rot);
+                m201_CreateEffect(NULL, EFFECT_SPLASH, &pos, &rot);
                 HuAudFXPlay(0x30F);
-                data->unk2C = 1;
+                data->jumpSplashDone = 1;
             }
-            if (data->unk28 < 0.0f) {
-                obj->work[0] = 7;
+            if (data->jumpSpeedY < 0.0f) {
+                obj->work[0] = FISH_JUMP_FALL;
             }
             break;
-        case 7:
-            obj->trans.y += data->unk28;
-            data->unk28 -= 4.2f;
+        case FISH_JUMP_FALL: // Turn over and fall.
+            obj->trans.y += data->jumpSpeedY;
+            data->jumpSpeedY -= 4.2f;
             obj->rot.x += 30.0f;
             if (obj->rot.x > 90.0f) {
                 obj->rot.x = 90.0f;
             }
-            if (obj->trans.y <= -50.0f) {
-                obj->work[0] = 8;
+            if (obj->trans.y <= WATER_SURFACE_Y) {
+                obj->work[0] = FISH_JUMP_DIVE;
                 pos.x = obj->trans.x;
-                pos.y = -50.0f;
+                pos.y = WATER_SURFACE_Y;
                 pos.z = obj->trans.z;
                 rot.x = rot.y = rot.z = 0.0f;
-                func_8010A6D0_hand_line_sinker(NULL, 0, &pos, &rot);
+                m201_CreateEffect(NULL, EFFECT_SPLASH, &pos, &rot);
                 HuAudFXPlay(0x30F);
             }
             break;
-        case 8:
-            obj->trans.y += data->unk28;
-            data->unk28 -= 4.2f;
+        case FISH_JUMP_DIVE: // Sink back to swimming depth.
+            obj->trans.y += data->jumpSpeedY;
+            data->jumpSpeedY -= 4.2f;
             obj->rot.x -= 20.0f;
             if (obj->rot.x < 0.0f) {
                 obj->rot.x = 0.0f;
             }
-            if (obj->trans.y <= -240.0f) {
-                obj->trans.y = -240.0f;
-                obj->work[0] = 0;
+            if (obj->trans.y <= FISH_Y) {
+                obj->trans.y = FISH_Y;
+                obj->work[0] = FISH_SWIM;
                 obj->rot.x = 0.0f;
-                obj->func = func_801081D0_hand_line_sinker;
+                obj->func = m201_UpdateFish;
             }
             break;
     }
 }
 
-void func_80108F44_hand_line_sinker(omObjData *obj) {
+// After play ends, a surviving fish turns toward the center and swims there.
+// It stops within 300 units of it, or behind a fish that has already stopped.
+void m201_UpdateSwimToCenter(omObjData *obj) {
     f32 angle;
     f32 x;
     f32 z;
@@ -1229,13 +1099,13 @@ void func_80108F44_hand_line_sinker(omObjData *obj) {
         x = vx + obj->trans.x;
         z = vz + obj->trans.z;
         hit = 0;
-        for (i = 0; i < 3; i++) {
-            if (obj != D_8010C100_hand_line_sinker[i] && obj->work[0] != 2) {
-                d = HuSqrtf((D_8010C100_hand_line_sinker[i]->trans.x - x) * (D_8010C100_hand_line_sinker[i]->trans.x - x) + (D_8010C100_hand_line_sinker[i]->trans.z - z) * (D_8010C100_hand_line_sinker[i]->trans.z - z));
+        for (i = 0; i < FISH_COUNT; i++) {
+            if (obj != m201_fishObjs[i] && obj->work[0] != FISH_OUT) {
+                d = HuSqrtf((m201_fishObjs[i]->trans.x - x) * (m201_fishObjs[i]->trans.x - x) + (m201_fishObjs[i]->trans.z - z) * (m201_fishObjs[i]->trans.z - z));
                 if (d < 270.0f) {
                     x -= sindf(obj->rot.y) * (270.0f - d);
                     z -= cosdf(obj->rot.y) * (270.0f - d);
-                    if (D_8010C100_hand_line_sinker[i]->work[3] == 1) {
+                    if (m201_fishObjs[i]->work[3] == 1) {
                         hit = 1;
                     }
                     break;
@@ -1251,7 +1121,8 @@ void func_80108F44_hand_line_sinker(omObjData *obj) {
     }
 }
 
-f32 func_801092B8_hand_line_sinker(s8 x, s8 y) {
+// Returns how far the stick is pushed, limited to 70.
+f32 m201_GetStickStrength(s8 x, s8 y) {
     f32 fx;
     f32 fy;
     f32 angle;
@@ -1270,321 +1141,317 @@ f32 func_801092B8_hand_line_sinker(s8 x, s8 y) {
     return mag;
 }
 
-typedef struct HlsLureWork {
-    /* 0x00 */ char unk00[0x28];
-    /* 0x28 */ f32 unk28;
-    /* 0x2C */ s16 unk2C;
-} HlsLureWork;
-extern omObjData *D_8010C0E0_hand_line_sinker;
-extern omObjData *D_8010C190_hand_line_sinker;
-omObjData *func_8010A554_hand_line_sinker(void);
+// Intro: the camera starts close to one fish, then moves back to the full view.
+// Step 1 sets up a jump, but the fish is never switched to m201_UpdateVictoryJump, so it does not
+// jump. Step 2 is never used.
+void m201_ExecIntro(omObjData *obj) {
+    omObjData *fish;
+    M201PlayerWork *work;
 
-void func_801093A4_hand_line_sinker(omObjData *obj) {
-    omObjData *lure;
-    HlsLureWork *work;
-
-    switch (D_8010C0EE_hand_line_sinker) {
+    switch (m201_introStep) {
         case 0:
             WipeCreateIn(0xFF, 16);
-            D_8010C0E0_hand_line_sinker = lure = func_8010A554_hand_line_sinker();
-            D_8010C110_hand_line_sinker.center.x = lure->trans.x;
-            D_8010C110_hand_line_sinker.center.y = lure->trans.y;
-            D_8010C110_hand_line_sinker.center.z = lure->trans.z;
-            D_8010C110_hand_line_sinker.rot = D_8010BF28_hand_line_sinker.rot;
-            D_8010C110_hand_line_sinker.rot.x = 328.0f;
-            D_8010C110_hand_line_sinker.zoom = 1250.0f;
-            func_8010B5EC_hand_line_sinker(&D_8010C110_hand_line_sinker, &D_8010BF28_hand_line_sinker, 37);
-            D_8010C0EE_hand_line_sinker = 1;
+            m201_introFish = fish = m201_GetFishNearestCenter();
+            m201_cameraTemp.center.x = fish->trans.x;
+            m201_cameraTemp.center.y = fish->trans.y;
+            m201_cameraTemp.center.z = fish->trans.z;
+            m201_cameraTemp.rot = m201_cameraMain.rot;
+            m201_cameraTemp.rot.x = 328.0f;
+            m201_cameraTemp.zoom = 1250.0f;
+            m201_CreateCameraMove(&m201_cameraTemp, &m201_cameraMain, 37);
+            m201_introStep = 1;
             break;
         case 1:
             if (WipeStatGet() == 0) {
-                work = D_8010C0E0_hand_line_sinker->data;
-                work->unk28 = 60.0f;
-                work->unk2C = 0;
-                D_8010C0EE_hand_line_sinker = 3;
+                work = m201_introFish->data;
+                work->jumpSpeedY = 60.0f;
+                work->jumpSplashDone = 0;
+                m201_introStep = 3;
                 HuAudFXPlay(0x305);
             }
             break;
         case 2:
-            if (D_8010C0E0_hand_line_sinker->work[0] == 0) {
-                D_8010C0EE_hand_line_sinker = 3;
+            if (m201_introFish->work[0] == FISH_SWIM) {
+                m201_introStep = 3;
             }
             break;
         case 3:
-            D_8010C190_hand_line_sinker->work[1] = 1;
-            if (D_8010C190_hand_line_sinker->work[0] == 0) {
-                func_8001C624_main(D_8010C0FC_hand_line_sinker->model[0], HmfModelData[D_8010C0FC_hand_line_sinker->motion[8]].unk02, 0, 30, 3);
-                omDelObj(D_8010C190_hand_line_sinker);
-                D_8010C190_hand_line_sinker = NULL;
-                omDelObj(D_8010C0F4_hand_line_sinker);
-                func_800E6F0C_minigame(1);
+            m201_cameraObj->work[1] = 1;
+            if (m201_cameraObj->work[0] == 0) {
+                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_IDLE]].unk02, 0, 30, 3);
+                omDelObj(m201_cameraObj);
+                m201_cameraObj = NULL;
+                omDelObj(m201_introObj);
+                func_800E6F0C_minigame(STAGE_START);
             }
             break;
     }
 }
 
-void func_80109584_hand_line_sinker(omObjData *obj) {
-    HlsData *data;
+// Ending when all three fish were caught: the fisher celebrates and gets 10 bonus coins.
+void m201_ExecFisherWin(omObjData *obj) {
+    M201PlayerWork *data;
     Vec pos;
     s16 effect;
     s32 i;
 
     switch (obj->work[1]) {
-        case 0:
-            if (D_8010C0FC_hand_line_sinker->work[0] == 0) {
+        case 0: // Wait for the fisher to be idle.
+            if (m201_fisherObj->work[0] == FISHER_WAIT) {
                 obj->work[1] = 1;
             }
             break;
-        case 1:
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[1], 0x4000, 0);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[3], 0x4000, 0);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[2], 0x4000, 0);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[1], 4, 4);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[3], 4, 4);
+        case 1: // Hide the rod and lure behind a burst of particles.
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD_ANIM], MODEL_ATTACHED, 0);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_HIDDEN, MODEL_HIDDEN);
             for (i = 0; i < 6; i++) {
                 pos.y = 240.0f - i * 17.0f;
-                pos.x = sindf(D_8010C0FC_hand_line_sinker->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - i * 17.0f) + D_8010C0FC_hand_line_sinker->trans.x;
-                pos.z = cosdf(D_8010C0FC_hand_line_sinker->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - i * 17.0f) + D_8010C0FC_hand_line_sinker->trans.z;
+                pos.x = sindf(m201_fisherObj->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - i * 17.0f) + m201_fisherObj->trans.x;
+                pos.z = cosdf(m201_fisherObj->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - i * 17.0f) + m201_fisherObj->trans.z;
                 effect = func_8000CED8_main(0x85, 0x2A9);
                 func_8000CFA4_main(effect, pos.x, pos.y, pos.z);
                 func_8000CFD8_main(effect, 0x10);
             }
             obj->work[1] = 2;
-            func_8001C624_main(D_8010C0FC_hand_line_sinker->model[0], HmfModelData[D_8010C0FC_hand_line_sinker->motion[10]].unk02, 0, 6, 2);
+            func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].unk02, 0, 6, 2);
             break;
-        case 2:
-            D_8010C0E4_hand_line_sinker = -D_8010C0FC_hand_line_sinker->rot.y;
-            if (D_8010C0E4_hand_line_sinker < 0.0f) {
-                D_8010C0E4_hand_line_sinker += 360.0f;
+        case 2: // Turn the fisher to face the camera.
+            m201_fisherTurn = -m201_fisherObj->rot.y;
+            if (m201_fisherTurn < 0.0f) {
+                m201_fisherTurn += 360.0f;
             }
-            if (D_8010C0E4_hand_line_sinker < 180.0f) {
-                if (D_8010C0E4_hand_line_sinker > 5.0f) {
-                    D_8010C0FC_hand_line_sinker->rot.y += 5.0f;
+            if (m201_fisherTurn < 180.0f) {
+                if (m201_fisherTurn > 5.0f) {
+                    m201_fisherObj->rot.y += 5.0f;
                 } else {
-                    D_8010C0FC_hand_line_sinker->rot.y += D_8010C0E4_hand_line_sinker;
+                    m201_fisherObj->rot.y += m201_fisherTurn;
                 }
             } else {
-                if (360.0f - D_8010C0E4_hand_line_sinker > 5.0f) {
-                    D_8010C0FC_hand_line_sinker->rot.y -= 5.0f;
+                if (360.0f - m201_fisherTurn > 5.0f) {
+                    m201_fisherObj->rot.y -= 5.0f;
                 } else {
-                    D_8010C0FC_hand_line_sinker->rot.y -= 360.0f - D_8010C0E4_hand_line_sinker;
+                    m201_fisherObj->rot.y -= 360.0f - m201_fisherTurn;
                 }
             }
-            if (D_8010C0FC_hand_line_sinker->rot.y >= 360.0f) {
-                D_8010C0FC_hand_line_sinker->rot.y -= 360.0f;
+            if (m201_fisherObj->rot.y >= 360.0f) {
+                m201_fisherObj->rot.y -= 360.0f;
             }
-            if (D_8010C0FC_hand_line_sinker->rot.y < 0.0f) {
-                D_8010C0FC_hand_line_sinker->rot.y += 360.0f;
+            if (m201_fisherObj->rot.y < 0.0f) {
+                m201_fisherObj->rot.y += 360.0f;
             }
-            if (fabs(D_8010C0FC_hand_line_sinker->rot.y) < 0.0001f) {
-                D_8010C0FC_hand_line_sinker->rot.y = 0.0f;
-                func_8001C624_main(D_8010C0FC_hand_line_sinker->model[0], HmfModelData[D_8010C0FC_hand_line_sinker->motion[11]].unk02, 0, 6, 2);
+            if (fabs(m201_fisherObj->rot.y) < 0.0001f) {
+                m201_fisherObj->rot.y = 0.0f;
+                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_FACE_CAMERA]].unk02, 0, 6, 2);
                 obj->work[1] = 3;
             }
             break;
-        case 3:
-            func_8010B5EC_hand_line_sinker(&D_8010BF28_hand_line_sinker, &D_8010BF44_hand_line_sinker, 16);
-            D_8010C190_hand_line_sinker->work[1] = 1;
-            D_8010C190_hand_line_sinker->work[2] = 0;
+        case 3: // Move the camera to the fisher.
+            m201_CreateCameraMove(&m201_cameraMain, &m201_cameraFisher, 16);
+            m201_cameraObj->work[1] = 1;
+            m201_cameraObj->work[2] = 0;
             obj->work[1] = 4;
             break;
-        case 4:
-            if (D_8010C190_hand_line_sinker->work[0] == 0) {
-                data = D_8010C0FC_hand_line_sinker->data;
-                func_80017954_main(D_8010C0FC_hand_line_sinker->model[0], 2, GwPlayer[data->player].chr, D_8010C0FC_hand_line_sinker->model[5]);
-                func_8001C624_main(D_8010C0FC_hand_line_sinker->model[0], HmfModelData[D_8010C0FC_hand_line_sinker->motion[12]].unk02, 0, 8, 0);
-                func_80045ED0_main(D_800A178C_main[GwPlayer[data->player].chr][0] | 0x2F);
-                omDelObj(D_8010C190_hand_line_sinker);
-                D_8010BF18_hand_line_sinker[0] = data->player;
+        case 4: // Play the winning animation and record the winner.
+            if (m201_cameraObj->work[0] == 0) {
+                data = m201_fisherObj->data;
+                func_80017954_main(m201_fisherObj->model[FISHER_MODEL_BODY], 2, GwPlayer[data->playerNo].chr, m201_fisherObj->model[5]);
+                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY], HmfModelData[m201_fisherObj->motion[FISHER_MOTION_WIN]].unk02, 0, 8, 0);
+                func_80045ED0_main(D_800A178C_main[GwPlayer[data->playerNo].chr][0] | 0x2F);
+                omDelObj(m201_cameraObj);
+                m201_winners[0] = data->playerNo;
                 obj->work[0] = 1;
-                GwPlayer[data->player].bonusCoin = 10;
+                GwPlayer[data->playerNo].bonusCoin = 10;
             }
             break;
     }
 }
 
-void func_80109B9C_hand_line_sinker(omObjData *obj) {
+// Ending when at least one fish is still free: all three fish players win 10 bonus coins.
+void m201_ExecFishWin(omObjData *obj) {
     Vec pos;
-    f32 lo[2];
-    f32 hi[2];
-    HlsData *data;
-    omObjData *line;
-    HlsLineData *lw;
-    omObjData *o;
+    f32 min[2];
+    f32 max[2];
+    M201PlayerWork *data;
+    omObjData *lure;
+    M201LureWork *lureWork;
+    omObjData *fish;
     s32 i;
     s32 n;
     s16 id;
     f32 f;
     f32 a;
 
-    data = D_8010C0FC_hand_line_sinker->data;
-    line = data->line;
-    lw = NULL;
-    if (line != NULL) {
-        lw = line->data;
+    data = m201_fisherObj->data;
+    lure = data->lure;
+    lureWork = NULL;
+    if (lure != NULL) {
+        lureWork = lure->data;
     }
     switch (obj->work[1]) {
-        case 0:
-            if (line != NULL) {
-                if (lw != NULL) {
-                    lw->unk1BC = -0.5f;
+        case 0: // If the lure is out, reel it in faster.
+            if (lure != NULL) {
+                if (lureWork != NULL) {
+                    lureWork->resistance = -0.5f;
                 }
                 obj->work[1] = 1;
             } else {
                 obj->work[1] = 2;
             }
             break;
-        case 1:
+        case 1: // Wait for the lure. The last fish may still be caught here.
             n = 0;
-            if (D_8010C0FC_hand_line_sinker->work[0] == 0) {
-                for (i = 0; i < 3; i++) {
-                    o = D_8010C100_hand_line_sinker[i];
-                    if (o->work[0] == 0 || o->work[0] == 4 || o->work[0] == 2) {
+            if (m201_fisherObj->work[0] == FISHER_WAIT) {
+                for (i = 0; i < FISH_COUNT; i++) {
+                    fish = m201_fishObjs[i];
+                    if (fish->work[0] == FISH_SWIM || fish->work[0] == FISH_THROWN || fish->work[0] == FISH_OUT) {
                         n++;
                     }
                 }
                 if (n == 3) {
-                    if ((u16)D_8010C10C_hand_line_sinker == n) {
+                    if ((u16)m201_caughtCount == n) {
                         omDelObj(obj);
-                        D_8010C0F8_hand_line_sinker = omAddObj(4, 0, 0, -1, func_80109584_hand_line_sinker);
-                        D_8010C0F8_hand_line_sinker->work[1] = 0;
+                        m201_endingObj = omAddObj(4, 0, 0, -1, m201_ExecFisherWin);
+                        m201_endingObj->work[1] = 0;
                     } else {
                         obj->work[1] = 2;
                     }
                 }
             }
             break;
-        case 2:
-            D_8010C0E8_hand_line_sinker = 3;
-            for (i = 0; i < 3; i++) {
-                o = D_8010C100_hand_line_sinker[i];
-                o->work[3] = 1;
-                if (o->work[0] == 2 || o->work[0] == 4) {
+        case 2: // Send the surviving fish to the center.
+            m201_fishAtCenter = FISH_COUNT;
+            for (i = 0; i < FISH_COUNT; i++) {
+                fish = m201_fishObjs[i];
+                fish->work[3] = 1;
+                if (fish->work[0] == FISH_OUT || fish->work[0] == FISH_THROWN) {
                     continue;
                 }
-                if (HuSqrtf(o->trans.x * o->trans.x + o->trans.z * o->trans.z) < 300.0f) {
+                if (HuSqrtf(fish->trans.x * fish->trans.x + fish->trans.z * fish->trans.z) < 300.0f) {
                     continue;
                 }
-                o->work[3] = 0;
-                D_8010C0E8_hand_line_sinker--;
+                fish->work[3] = 0;
+                m201_fishAtCenter--;
             }
-            if (D_8010C0E8_hand_line_sinker < 3) {
+            if (m201_fishAtCenter < FISH_COUNT) {
                 obj->work[1] = 3;
-                for (i = 0; i < 3; i++) {
-                    o = D_8010C100_hand_line_sinker[i];
-                    if (o->work[0] == 2 || o->work[0] == 4) {
+                for (i = 0; i < FISH_COUNT; i++) {
+                    fish = m201_fishObjs[i];
+                    if (fish->work[0] == FISH_OUT || fish->work[0] == FISH_THROWN) {
                     } else {
-                        o->func = func_80108F44_hand_line_sinker;
+                        fish->func = m201_UpdateSwimToCenter;
                     }
                 }
             } else {
                 obj->work[1] = 4;
             }
             break;
-        case 3:
+        case 3: // n is always 3 here, so this does not wait for the fish.
             n = 3;
-            for (i = 0; i < 3; i++) {
-                o = D_8010C100_hand_line_sinker[i];
-                o->work[3] = 1;
+            for (i = 0; i < FISH_COUNT; i++) {
+                fish = m201_fishObjs[i];
+                fish->work[3] = 1;
             }
             if (n == 3) {
                 obj->work[1] = 4;
             }
             break;
-        case 4:
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[1], 0x4000, 0);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[3], 0x4000, 0);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[2], 0x4000, 0);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[1], 4, 4);
-            func_8001C258_main(D_8010C0FC_hand_line_sinker->model[3], 4, 4);
+        case 4: // Hide the rod and lure behind a burst of particles.
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_ATTACHED, 0);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_ATTACHED, 0);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD_ANIM], MODEL_ATTACHED, 0);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_ROD], MODEL_HIDDEN, MODEL_HIDDEN);
+            func_8001C258_main(m201_fisherObj->model[FISHER_MODEL_LURE], MODEL_HIDDEN, MODEL_HIDDEN);
             for (i = 0; i < 6; i++) {
                 f = i * 17.0f;
                 pos.y = 240.0f - f;
-                pos.x = sindf(D_8010C0FC_hand_line_sinker->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - f) +
-                        D_8010C0FC_hand_line_sinker->trans.x;
-                pos.z = cosdf(D_8010C0FC_hand_line_sinker->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - f) +
-                        D_8010C0FC_hand_line_sinker->trans.z;
+                pos.x = sindf(m201_fisherObj->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - f) +
+                        m201_fisherObj->trans.x;
+                pos.z = cosdf(m201_fisherObj->rot.y - 6.0f + (u8)(rand8() % 13) - 6.0f) * (140.0f - f) +
+                        m201_fisherObj->trans.z;
                 id = func_8000CED8_main(0x85, 0x2A9);
                 func_8000CFA4_main(id, pos.x, pos.y, pos.z);
                 func_8000CFD8_main(id, 0x10);
             }
             obj->work[1] = 5;
-            func_8001C624_main(D_8010C0FC_hand_line_sinker->model[0],
-                               HmfModelData[D_8010C0FC_hand_line_sinker->motion[10]].unk02, 0, 6, 2);
+            func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY],
+                               HmfModelData[m201_fisherObj->motion[FISHER_MOTION_TURN]].unk02, 0, 6, 2);
             break;
-        case 5:
-            a = -D_8010C0FC_hand_line_sinker->rot.y;
+        case 5: // Turn the fisher to face the camera.
+            a = -m201_fisherObj->rot.y;
             if (a < 0.0f) {
                 a += 360.0f;
             }
             if (a < 180.0f) {
                 if (a > 5.0f) {
-                    D_8010C0FC_hand_line_sinker->rot.y += 5.0f;
+                    m201_fisherObj->rot.y += 5.0f;
                 } else {
-                    D_8010C0FC_hand_line_sinker->rot.y += a;
+                    m201_fisherObj->rot.y += a;
                 }
             } else {
                 if (360.0f - a > 5.0f) {
-                    D_8010C0FC_hand_line_sinker->rot.y -= 5.0f;
+                    m201_fisherObj->rot.y -= 5.0f;
                 } else {
-                    D_8010C0FC_hand_line_sinker->rot.y -= 360.0f - a;
+                    m201_fisherObj->rot.y -= 360.0f - a;
                 }
             }
-            if (D_8010C0FC_hand_line_sinker->rot.y >= 360.0f) {
-                D_8010C0FC_hand_line_sinker->rot.y -= 360.0f;
+            if (m201_fisherObj->rot.y >= 360.0f) {
+                m201_fisherObj->rot.y -= 360.0f;
             }
-            if (D_8010C0FC_hand_line_sinker->rot.y < 0.0f) {
-                D_8010C0FC_hand_line_sinker->rot.y += 360.0f;
+            if (m201_fisherObj->rot.y < 0.0f) {
+                m201_fisherObj->rot.y += 360.0f;
             }
-            if (fabs(D_8010C0FC_hand_line_sinker->rot.y) < 0.0001f) {
-                HuAudFXPlay(GwPlayer[data->player].chr + 0x287);
-                func_8001C624_main(D_8010C0FC_hand_line_sinker->model[0],
-                                   HmfModelData[D_8010C0FC_hand_line_sinker->motion[13]].unk02, 0, 6, 0);
+            if (fabs(m201_fisherObj->rot.y) < 0.0001f) {
+                HuAudFXPlay(GwPlayer[data->playerNo].chr + 0x287);
+                func_8001C624_main(m201_fisherObj->model[FISHER_MODEL_BODY],
+                                   HmfModelData[m201_fisherObj->motion[FISHER_MOTION_LOSE]].unk02, 0, 6, 0);
                 obj->work[1] = 6;
             }
             break;
-        case 6:
-            if (D_800CCF58_main[HmfModelData[D_8010C0FC_hand_line_sinker->model[0]].unk02].unk02 <= HmfModelData[D_8010C0FC_hand_line_sinker->model[0]].unk40) {
-                lo[1] = lo[0] = 10000.0f;
-                hi[1] = hi[0] = -10000.0f;
-                for (i = 0; i < 3; i++) {
-                    o = D_8010C100_hand_line_sinker[i];
-                    data = o->data;
-                    D_8010BF18_hand_line_sinker[i] = data->player;
-                    GwPlayer[data->player].bonusCoin = 10;
-                    if (o->work[0] == 2 || o->work[0] == 4) {
+        case 6: // Record the winners, start their jumps and frame them with the camera.
+            if (D_800CCF58_main[HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk02].unk02 <= HmfModelData[m201_fisherObj->model[FISHER_MODEL_BODY]].unk40) {
+                min[1] = min[0] = 10000.0f;
+                max[1] = max[0] = -10000.0f;
+                for (i = 0; i < FISH_COUNT; i++) {
+                    fish = m201_fishObjs[i];
+                    data = fish->data;
+                    m201_winners[i] = data->playerNo;
+                    GwPlayer[data->playerNo].bonusCoin = 10;
+                    if (fish->work[0] == FISH_OUT || fish->work[0] == FISH_THROWN) {
                         continue;
                     }
                     {
-                        data->unk28 = 60.0f;
-                        data->unk2C = 0;
-                        func_8004ACE0_main(0x28F, data->player);
-                        o->func = func_80108C5C_hand_line_sinker;
-                        o->work[0] = 5;
-                        if (o->trans.x < lo[0]) {
-                            lo[0] = o->trans.x;
+                        data->jumpSpeedY = 60.0f;
+                        data->jumpSplashDone = 0;
+                        func_8004ACE0_main(0x28F, data->playerNo);
+                        fish->func = m201_UpdateVictoryJump;
+                        fish->work[0] = FISH_JUMP_TURN;
+                        if (fish->trans.x < min[0]) {
+                            min[0] = fish->trans.x;
                         }
-                        if (o->trans.z < lo[1]) {
-                            lo[1] = o->trans.z;
+                        if (fish->trans.z < min[1]) {
+                            min[1] = fish->trans.z;
                         }
-                        if (o->trans.x > hi[0]) {
-                            hi[0] = o->trans.x;
+                        if (fish->trans.x > max[0]) {
+                            max[0] = fish->trans.x;
                         }
-                        if (o->trans.z > hi[1]) {
-                            hi[1] = o->trans.z;
+                        if (fish->trans.z > max[1]) {
+                            max[1] = fish->trans.z;
                         }
                     }
                 }
-                D_8010C110_hand_line_sinker.center.x = (lo[0] + hi[0]) / 2.0f;
-                D_8010C110_hand_line_sinker.center.z = (lo[1] + hi[1]) / 2.0f;
-                D_8010C110_hand_line_sinker.rot.x = 318.0f;
-                if (D_8010C110_hand_line_sinker.center.z > 0.0f) {
-                    D_8010C110_hand_line_sinker.rot.x = 318.0f - D_8010C110_hand_line_sinker.center.z / 730.0f * 20.0f;
+                m201_cameraTemp.center.x = (min[0] + max[0]) / 2.0f;
+                m201_cameraTemp.center.z = (min[1] + max[1]) / 2.0f;
+                m201_cameraTemp.rot.x = 318.0f;
+                if (m201_cameraTemp.center.z > 0.0f) {
+                    m201_cameraTemp.rot.x = 318.0f - m201_cameraTemp.center.z / 730.0f * 20.0f;
                 }
-                D_8010C110_hand_line_sinker.zoom = 1700.0f;
-                func_8010B5EC_hand_line_sinker(&D_8010BF28_hand_line_sinker, &D_8010C110_hand_line_sinker, 16);
-                D_8010C190_hand_line_sinker->work[1] = 1;
-                D_8010C190_hand_line_sinker->work[2] = 1;
+                m201_cameraTemp.zoom = 1700.0f;
+                m201_CreateCameraMove(&m201_cameraMain, &m201_cameraTemp, 16);
+                m201_cameraObj->work[1] = 1;
+                m201_cameraObj->work[2] = 1;
                 D_8010BF06_hand_line_sinker = 2;
                 obj->work[0] = 1;
             }
@@ -1592,15 +1459,16 @@ void func_80109B9C_hand_line_sinker(omObjData *obj) {
     }
 }
 
-omObjData *func_8010A554_hand_line_sinker(void) {
+// Returns the fish closest to the center of the stage.
+omObjData *m201_GetFishNearestCenter(void) {
     f32 nearest = 100000.0f;
     omObjData *closest = NULL;
     omObjData *obj;
     f32 dist;
     s32 i;
 
-    for (i = 0; i < 3; i++) {
-        obj = D_8010C100_hand_line_sinker[i];
+    for (i = 0; i < FISH_COUNT; i++) {
+        obj = m201_fishObjs[i];
         dist = HuSqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
         if (dist < nearest) {
             nearest = dist;
@@ -1610,81 +1478,74 @@ omObjData *func_8010A554_hand_line_sinker(void) {
     return closest;
 }
 
-void func_8010A5F0_hand_line_sinker(void) {
+// Loads six copies of each of the two water effects, so they can be reused.
+void m201_InitEffects(void) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < 6; j++) {
-            D_8010C148_hand_line_sinker[i][j] = func_8000B108_main(D_8010BFA0_hand_line_sinker[i], 0x1A9D);
+        for (j = 0; j < EFFECT_COUNT; j++) {
+            m201_effectModels[i][j] = func_8000B108_main(m201_effectFiles[i], 0x1A9D);
             if (i == 0) {
-                func_8001C2FC_main(D_8010C148_hand_line_sinker[0][j], 0x20000000, 0x20000000);
+                func_8001C2FC_main(m201_effectModels[0][j], 0x20000000, 0x20000000);
             }
-            D_8010C160_hand_line_sinker[j] = 0;
+            m201_effectObjs[j] = 0;
         }
     }
 }
 
-typedef struct HlsAttachWork {
-    /* 0x00 */ omObjData *parent;
-    /* 0x04 */ Vec ofs;
-    /* 0x10 */ Vec rot;
-} HlsAttachWork;
-extern omObjFunc D_8010BFA8_hand_line_sinker[];
-
-void func_8010A6D0_hand_line_sinker(omObjData *parent, u16 type, Vec *ofs, Vec *rot) {
-    HlsAttachWork *work;
+// Plays a water effect: type 0 is a splash, type 1 is the trail of a dash.
+// It follows parent if one is given. If all six slots are in use, nothing is shown.
+void m201_CreateEffect(omObjData *parent, u16 type, Vec *ofs, Vec *rot) {
+    M201EffectWork *work;
     s32 i;
 
-    for (i = 0; i < 6; i++) {
-        if (D_8010C160_hand_line_sinker[i] == NULL) {
+    for (i = 0; i < EFFECT_COUNT; i++) {
+        if (m201_effectObjs[i] == NULL) {
             break;
         }
     }
-    if (i == 6) {
+    if (i == EFFECT_COUNT) {
         return;
     }
-    D_8010C160_hand_line_sinker[i] = omAddObj(40, 1, 0, -1, D_8010BFA8_hand_line_sinker[type]);
-    D_8010C160_hand_line_sinker[i]->data = HuMemAllocTag(sizeof(HlsAttachWork), 0x7918);
-    work = D_8010C160_hand_line_sinker[i]->data;
-    D_8010C160_hand_line_sinker[i]->work[0] = i;
-    func_8001C258_main(D_8010C148_hand_line_sinker[type][i], 4, 0);
-    D_8010C160_hand_line_sinker[i]->model[0] = D_8010C148_hand_line_sinker[type][i];
-    func_8001C6A8_main(D_8010C160_hand_line_sinker[i]->model[0], 0.0f);
+    m201_effectObjs[i] = omAddObj(40, 1, 0, -1, m201_effectFuncs[type]);
+    m201_effectObjs[i]->data = HuMemAllocTag(sizeof(M201EffectWork), 0x7918);
+    work = m201_effectObjs[i]->data;
+    m201_effectObjs[i]->work[0] = i;
+    func_8001C258_main(m201_effectModels[type][i], MODEL_HIDDEN, 0);
+    m201_effectObjs[i]->model[0] = m201_effectModels[type][i];
+    func_8001C6A8_main(m201_effectObjs[i]->model[0], 0.0f);
     work->parent = parent;
-    work->ofs = *ofs;
+    work->offset = *ofs;
     work->rot = *rot;
     if (parent == NULL) {
-        omSetTra(D_8010C160_hand_line_sinker[i], ofs->x, ofs->y, ofs->z);
+        omSetTra(m201_effectObjs[i], ofs->x, ofs->y, ofs->z);
     } else {
-        omSetTra(D_8010C160_hand_line_sinker[i], parent->trans.x + ofs->x, parent->trans.y + ofs->y, parent->trans.z + ofs->z);
+        omSetTra(m201_effectObjs[i], parent->trans.x + ofs->x, parent->trans.y + ofs->y, parent->trans.z + ofs->z);
     }
-    omSetRot(D_8010C160_hand_line_sinker[i], rot->x, rot->y, rot->z);
-    Hu3DModelPosSet(D_8010C160_hand_line_sinker[i]->model[0], D_8010C160_hand_line_sinker[i]->trans.x, D_8010C160_hand_line_sinker[i]->trans.y, D_8010C160_hand_line_sinker[i]->trans.z);
-    Hu3DModelRotSet(D_8010C160_hand_line_sinker[i]->model[0], D_8010C160_hand_line_sinker[i]->rot.x, D_8010C160_hand_line_sinker[i]->rot.y, D_8010C160_hand_line_sinker[i]->rot.z);
+    omSetRot(m201_effectObjs[i], rot->x, rot->y, rot->z);
+    Hu3DModelPosSet(m201_effectObjs[i]->model[0], m201_effectObjs[i]->trans.x, m201_effectObjs[i]->trans.y, m201_effectObjs[i]->trans.z);
+    Hu3DModelRotSet(m201_effectObjs[i]->model[0], m201_effectObjs[i]->rot.x, m201_effectObjs[i]->rot.y, m201_effectObjs[i]->rot.z);
 }
 
-void func_8010A904_hand_line_sinker(omObjData *obj) {
-    HlsFollow *work = obj->data;
+// Effect update: follows its parent and frees its slot when the animation ends.
+void m201_UpdateSplash(omObjData *obj) {
+    M201EffectWork *work = obj->data;
 
-    if (work->target != NULL) {
-        omSetTra(obj, work->target->trans.x + work->ofs.x, work->target->trans.y + work->ofs.y, work->target->trans.z + work->ofs.z);
+    if (work->parent != NULL) {
+        omSetTra(obj, work->parent->trans.x + work->offset.x, work->parent->trans.y + work->offset.y, work->parent->trans.z + work->offset.z);
     }
     if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
-        func_8001C258_main(obj->model[0], 4, 4);
-        D_8010C160_hand_line_sinker[obj->work[0]] = NULL;
+        func_8001C258_main(obj->model[0], MODEL_HIDDEN, MODEL_HIDDEN);
+        m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);
     }
 }
 
-typedef struct HlsFollowWork2 {
-    /* 0x00 */ omObjData *target;
-    /* 0x04 */ Vec offset;
-} HlsFollowWork2;
-
-void func_8010A9F8_hand_line_sinker(omObjData *obj) {
-    HlsFollowWork2 *work = obj->data;
-    omObjData *target = work->target;
+// The same as m201_UpdateSplash, used by the other effect type.
+void m201_UpdateDashTrail(omObjData *obj) {
+    M201EffectWork *work = obj->data;
+    omObjData *target = work->parent;
     s16 model;
 
     if (target != NULL) {
@@ -1692,26 +1553,26 @@ void func_8010A9F8_hand_line_sinker(omObjData *obj) {
     }
     model = obj->model[0];
     if (HmfModelData[model].unk40 >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
-        func_8001C258_main(model, 4, 4);
-        D_8010C160_hand_line_sinker[obj->work[0]] = NULL;
+        func_8001C258_main(model, MODEL_HIDDEN, MODEL_HIDDEN);
+        m201_effectObjs[obj->work[0]] = NULL;
         omDelObj(obj);
     }
 }
 
-f32 func_8010ABD4_hand_line_sinker(f32);
-
-f32 func_8010AAEC_hand_line_sinker(f32 x) {
+// Finds the curve that makes the hanging line the right length.
+// Starts from a guess and improves it, with the slope estimated from a second sample.
+f32 m201_SolveLineCurve(f32 x) {
     f32 y;
     f32 slope;
     f32 prev;
     s32 i;
 
     for (i = 0;;) {
-        y = func_8010ABD4_hand_line_sinker(x);
+        y = m201_GetLineLengthError(x);
         if (y == 0.0f) {
             break;
         }
-        slope = (func_8010ABD4_hand_line_sinker(x + y) - y) / y;
+        slope = (m201_GetLineLengthError(x + y) - y) / y;
         if (slope < 1e-10f) {
             break;
         }
@@ -1727,16 +1588,13 @@ f32 func_8010AAEC_hand_line_sinker(f32 x) {
     return x;
 }
 
-extern f32 D_8010C130_hand_line_sinker;
-extern f32 D_8010C134_hand_line_sinker;
-extern f32 D_8010C138_hand_line_sinker;
-extern f32 D_8010C13C_hand_line_sinker;
-extern f32 D_8010C140_hand_line_sinker;
-
+// Returns the length of the hanging line for curve value a, minus the length wanted.
+// The line is a parabola through two fixed points, so the answer is 0 when a is right.
+//
 // The C below does the same thing, but it does not match: the ROM has one more nop
 // after the second logf call. The normal build uses the assembly.
 #ifdef NON_MATCHING
-f32 func_8010ABD4_hand_line_sinker(f32 a) {
+f32 m201_GetLineLengthError(f32 a) {
     f32 b;
     f32 t;
     f32 s;
@@ -1744,15 +1602,15 @@ f32 func_8010ABD4_hand_line_sinker(f32 a) {
     f32 hi;
     f32 result;
 
-    b = (D_8010C140_hand_line_sinker - D_8010C138_hand_line_sinker) / (D_8010C13C_hand_line_sinker - D_8010C134_hand_line_sinker) - a * (D_8010C134_hand_line_sinker + D_8010C13C_hand_line_sinker);
-    t = 2.0f * a * D_8010C134_hand_line_sinker + b;
+    b = (m201_lineY1 - m201_lineY0) / (m201_lineX1 - m201_lineX0) - a * (m201_lineX0 + m201_lineX1);
+    t = 2.0f * a * m201_lineX0 + b;
     s = HuSqrtf(t * t + 1.0f);
     if (t + s > 0.0f) {
         lo = t * s + logf(t + s);
     } else {
         lo = t * s - 1.0f;
     }
-    t = 2.0f * a * D_8010C13C_hand_line_sinker + b;
+    t = 2.0f * a * m201_lineX1 + b;
     s = HuSqrtf(t * t + 1.0f);
     if (t + s > 0.0f) {
         hi = t * s + logf(t + s);
@@ -1760,18 +1618,20 @@ f32 func_8010ABD4_hand_line_sinker(f32 a) {
         hi = t * s - 1.0f;
     }
     if (a != 0.0f) {
-        result = (hi - lo) / (a * 4.0f) - D_8010C130_hand_line_sinker;
+        result = (hi - lo) / (a * 4.0f) - m201_wantedLength;
     } else {
-        result = -D_8010C130_hand_line_sinker;
+        result = -m201_wantedLength;
     }
     return result;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/overlays/ovl_01_hand_line_sinker/11A480", func_8010ABD4_hand_line_sinker);
+INCLUDE_ASM("asm/nonmatchings/overlays/ovl_01_hand_line_sinker/11A480", m201_GetLineLengthError);
 #endif
 
-void func_8010AD7C_hand_line_sinker(omObjData *obj, f32 length, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
-    HlsLineData *work = obj->data;
+// Works out the points of the fishing line between the rod tip and the lure.
+// A tight line is just its two ends. A slack line is a parabola with 24 points.
+void m201_UpdateLinePoints(omObjData *obj, f32 length, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
+    M201LureWork *work = obj->data;
     f32 dx;
     f32 dz;
     f32 tmp;
@@ -1792,7 +1652,7 @@ void func_8010AD7C_hand_line_sinker(omObjData *obj, f32 length, f32 x0, f32 y0, 
         work->points[1].x = x1;
         work->points[1].y = y1;
         work->points[1].z = z1;
-        work->unk2C = 2;
+        work->pointCount = 2;
     } else {
         if (z1 < z0) {
             tmp = x0;
@@ -1813,12 +1673,12 @@ void func_8010AD7C_hand_line_sinker(omObjData *obj, f32 length, f32 x0, f32 y0, 
         end = dx * s + dz * c + z0;
         slope = (y0 - y1) / (z0 - end);
         base = (z0 * y1 - end * y0) / (z0 - end);
-        D_8010C130_hand_line_sinker = length * 0.00041666668f;
-        D_8010C138_hand_line_sinker = y0 * 0.00041666668f;
-        D_8010C140_hand_line_sinker = y1 * 0.00041666668f;
-        D_8010C134_hand_line_sinker = z0 * 0.00041666668f;
-        D_8010C13C_hand_line_sinker = end * 0.00041666668f;
-        curve = func_8010AAEC_hand_line_sinker(20000.0f);
+        m201_wantedLength = length * 0.00041666668f;
+        m201_lineY0 = y0 * 0.00041666668f;
+        m201_lineY1 = y1 * 0.00041666668f;
+        m201_lineX0 = z0 * 0.00041666668f;
+        m201_lineX1 = end * 0.00041666668f;
+        curve = m201_SolveLineCurve(20000.0f);
         if (curve < 0.0f) {
             curve = -curve;
         }
@@ -1835,15 +1695,16 @@ void func_8010AD7C_hand_line_sinker(omObjData *obj, f32 length, f32 x0, f32 y0, 
         work->points[i].x = x1;
         work->points[i].y = y1;
         work->points[i].z = z1;
-        work->unk2C = 24;
+        work->pointCount = 24;
     }
 }
 
-void func_8010B0FC_hand_line_sinker(omObjData *obj, f32 base) {
-    HlsSound *work = obj->data;
-    f32 dx = obj->trans.x - work->x;
+// Sets the sound volume from the distance between the lure and the rod: closer is louder.
+void m201_UpdateLureVolume(omObjData *obj, f32 base) {
+    M201LureWork *work = obj->data;
+    f32 dx = obj->trans.x - work->rodTip.x;
     f32 dxsq = dx * dx;
-    f32 dz = obj->trans.z - work->z;
+    f32 dz = obj->trans.z - work->rodTip.z;
     f32 t;
     f32 vol;
 
@@ -1855,13 +1716,15 @@ void func_8010B0FC_hand_line_sinker(omObjData *obj, f32 base) {
     if (vol > 127.0f) {
         vol = 127.0f;
     }
-    if (work->sfx >= 0) {
-        func_8004AAD0_main(work->sfx, (s8)vol);
+    if (work->hitSound >= 0) {
+        func_8004AAD0_main(work->hitSound, (s8)vol);
     }
 }
 
-void func_8010B1E4_hand_line_sinker(omObjData *obj) {
-    HlsData *data = obj->data;
+// Moves a fish forward and stops it at other fish and at the edge of the stage.
+// Each fish is treated as two circles, one at the front and one at the back.
+void m201_MoveFish(omObjData *obj) {
+    M201PlayerWork *data = obj->data;
     f32 x;
     f32 z;
     f32 endX;
@@ -1873,34 +1736,34 @@ void func_8010B1E4_hand_line_sinker(omObjData *obj) {
     s32 j;
     s32 k;
 
-    x = obj->trans.x + sindf(obj->rot.y) * data->speed;
-    z = obj->trans.z + cosdf(obj->rot.y) * data->speed;
+    x = obj->trans.x + sindf(obj->rot.y) * data->dashSpeed;
+    z = obj->trans.z + cosdf(obj->rot.y) * data->dashSpeed;
     for (i = 0; i < 2; i++) {
         endX = x + sindf(i * 180.0f + obj->rot.y) * 67.5f;
         endZ = z + cosdf(i * 180.0f + obj->rot.y) * 67.5f;
-        for (j = 0; j < 3; j++) {
-            if (obj != D_8010C100_hand_line_sinker[j] && D_8010C100_hand_line_sinker[j]->work[0] != 2 &&
-                D_8010C100_hand_line_sinker[j]->work[0] != 3 && D_8010C100_hand_line_sinker[j]->work[0] != 4) {
+        for (j = 0; j < FISH_COUNT; j++) {
+            if (obj != m201_fishObjs[j] && m201_fishObjs[j]->work[0] != FISH_OUT &&
+                m201_fishObjs[j]->work[0] != FISH_HOOKED && m201_fishObjs[j]->work[0] != FISH_THROWN) {
                 for (k = 0; k < 2; k++) {
-                    otherX = D_8010C100_hand_line_sinker[j]->trans.x + sindf(D_8010C100_hand_line_sinker[j]->rot.y + k * 180.0f) * 67.5f;
-                    otherZ = D_8010C100_hand_line_sinker[j]->trans.z + cosdf(D_8010C100_hand_line_sinker[j]->rot.y + k * 180.0f) * 67.5f;
+                    otherX = m201_fishObjs[j]->trans.x + sindf(m201_fishObjs[j]->rot.y + k * 180.0f) * 67.5f;
+                    otherZ = m201_fishObjs[j]->trans.z + cosdf(m201_fishObjs[j]->rot.y + k * 180.0f) * 67.5f;
                     dist = HuSqrtf((otherX - endX) * (otherX - endX) + (otherZ - endZ) * (otherZ - endZ));
                     if (dist < 135.0f) {
                         x -= sindf(i * 180.0f + obj->rot.y) * (135.0f - dist);
                         z -= cosdf(i * 180.0f + obj->rot.y) * (135.0f - dist);
                         endX = x + sindf(i * 180.0f + obj->rot.y) * 67.5f;
                         endZ = z + cosdf(i * 180.0f + obj->rot.y) * 67.5f;
-                        data->speed = 0.0f;
+                        data->dashSpeed = 0.0f;
                         break;
                     }
                 }
             }
         }
         dist = HuSqrtf(endX * endX + endZ * endZ);
-        if (dist > 662.5f) {
+        if (dist > 662.5f) { // Edge of the stage.
             x -= sindf(i * 180.0f + obj->rot.y) * (dist - 662.5f);
             z -= cosdf(i * 180.0f + obj->rot.y) * (dist - 662.5f);
-            data->speed = 0.0f;
+            data->dashSpeed = 0.0f;
             break;
         }
     }

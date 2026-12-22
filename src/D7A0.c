@@ -6,7 +6,8 @@
 // - an emitter, which drops flickering particles from a square area until it is told to stop,
 // - a pool of up to 8 sets of one-shot bursts, where each burst is a ring that flies outwards.
 // Per particle (0x30 bytes): 0x04 life, 0x08 size, 0x0C position, 0x18 velocity.
-// Effect settings: 0x02 frame counter, 0x04 flags (1 = emitting, 4 = finishing/idle), 0x08 start size,
+// Effect settings: 0x02 frame counter, 0x04 flags (1 = emitting, 2 = update function not
+// called, 4 = finishing/idle), 0x08 start size,
 // 0x0C lifetime in frames, 0x10 width of the emit area, 0x14 emit timer (negative = no limit), 0x1C emitter position.
 
 extern void func_8000D06C_main(omObjData *);
@@ -21,7 +22,7 @@ extern void func_8000D268_main(s16);
 s16 func_8000CBA0_main(s32 arg0, s32 arg1) {
     s16 modelId;
     s16 i;
-    f32 zeroValue;
+    f32 zero;
     f32 fallSpeed;
     u8 *fx;
     u8 *hmf;
@@ -38,17 +39,17 @@ s16 func_8000CBA0_main(s32 arg0, s32 arg1) {
     *(f32 *)(fx + 0x0C) = 20.0f;
     i = 0;
     if (*(s16 *)(hmf + 0x1A) > 0) {
-        zeroValue = 0.0f;
+        zero = 0.0f;
         fallSpeed = -10.0f;
         do {
-            *(f32 *)(particle + 0x14) = zeroValue;
-            *(f32 *)(particle + 0x10) = zeroValue;
-            *(f32 *)(particle + 0x0C) = zeroValue;
-            *(f32 *)(particle + 0x20) = zeroValue;
-            *(f32 *)(particle + 0x18) = zeroValue;
+            *(f32 *)(particle + 0x14) = zero;
+            *(f32 *)(particle + 0x10) = zero;
+            *(f32 *)(particle + 0x0C) = zero;
+            *(f32 *)(particle + 0x20) = zero;
+            *(f32 *)(particle + 0x18) = zero;
             *(f32 *)(particle + 0x1C) = fallSpeed;
-            *(f32 *)(particle + 0x08) = zeroValue;
-            *(f32 *)(particle + 0x04) = zeroValue;
+            *(f32 *)(particle + 0x08) = zero;
+            *(f32 *)(particle + 0x04) = zero;
             i++;
             particle += 0x30;
         } while (i < *(s16 *)(hmf + 0x1A));
@@ -57,8 +58,8 @@ s16 func_8000CBA0_main(s32 arg0, s32 arg1) {
     return modelId;
 }
 
-// Load a model to be used for particles: put it at the origin, set object flag 0x20000 and make it
-// static (func_8001C448_main, func_8001C954_main, func_8001C514_main).
+// Load a model to be used for particles: put it at the origin, set object flag 0x20000, rebuild it with
+// that flag, give it its own vertex buffers to animate, then free the data a rebuild would need.
 s16 func_8000CC98_main(s32 arg0, s32 arg1) {
     s16 modelId;
 
@@ -145,7 +146,7 @@ s16 func_8000CED8_main(s32 arg0, s32 arg1) {
     omObjData *obj;
     s16 modelId;
     HmfModelData_UnkBC_Struct *fx;
-    f32 zeroValue;
+    f32 zero;
 
     obj = omAddObj(1000, 0, 0, -1, func_8000D06C_main);
 
@@ -154,10 +155,10 @@ s16 func_8000CED8_main(s32 arg0, s32 arg1) {
 
     fx = HmfModelData[modelId].unkBC;
 
-    zeroValue = 0.0f;
-    *(f32 *)((u8 *)fx + 0x24) = zeroValue;
-    *(f32 *)((u8 *)fx + 0x20) = zeroValue;
-    *(f32 *)((u8 *)fx + 0x1C) = zeroValue;
+    zero = 0.0f;
+    *(f32 *)((u8 *)fx + 0x24) = zero;
+    *(f32 *)((u8 *)fx + 0x20) = zero;
+    *(f32 *)((u8 *)fx + 0x1C) = zero;
 
     fx->unk04 |= 1;
 
@@ -254,9 +255,9 @@ void func_8000D268_main(s16 modelId) {
     u8 *hmf;
     u8 *fx;
     u8 *particle;
-    f32 zeroValue;
+    f32 zero;
     f32 flickerScale;
-    f32 oneValue;
+    f32 one;
     f32 life;
 
     hmf = (u8 *)HmfModelData[modelId].hmf;
@@ -267,12 +268,12 @@ void func_8000D268_main(s16 modelId) {
     count = *(s16 *)(hmf + 0x1A);
 
     if (count > 0) {
-        zeroValue = 0.0f;
+        zero = 0.0f;
         flickerScale = 0.15f;
-        oneValue = 1.0f;
+        one = 1.0f;
 
         do {
-            if (zeroValue < *(f32 *)(particle + 0x04)) {
+            if (zero < *(f32 *)(particle + 0x04)) {
                 *(f32 *)(particle + 0x0C) +=
                     *(f32 *)(particle + 0x18);
 
@@ -288,12 +289,12 @@ void func_8000D268_main(s16 modelId) {
 
                 *(f32 *)(particle + 0x04) = life;
 
-                if (life <= zeroValue) {
-                    *(f32 *)(particle + 0x04) = zeroValue;
+                if (life <= zero) {
+                    *(f32 *)(particle + 0x04) = zero;
                 }
 
                 *(f32 *)(particle + 0x08) =
-                    ((f32)D_80097720_main[(*(s16 *)(fx + 0x02) + i) & 3] * flickerScale + oneValue) *
+                    ((f32)D_80097720_main[(*(s16 *)(fx + 0x02) + i) & 3] * flickerScale + one) *
                     *(f32 *)(particle + 0x04);
             }
 
@@ -337,7 +338,7 @@ s16 func_8000D3E0_main(
     void **poolSlot;
     u8 *pool;
     u8 *entry;
-    f32 zeroValue;
+    f32 zero;
 
     poolSlot = D_800D6A00_main;
 
@@ -362,7 +363,7 @@ s16 func_8000D3E0_main(
     i = 0;
 
     if (count > 0) {
-        zeroValue = 0.0f;
+        zero = 0.0f;
 
         do {
             modelId = func_8000CC98_main(
@@ -375,9 +376,9 @@ s16 func_8000D3E0_main(
 
             func_800138EC_main(modelId, 6, 6);
 
-            *(f32 *)(entry + 0x0C) = zeroValue;
-            *(f32 *)(entry + 0x08) = zeroValue;
-            *(f32 *)(entry + 0x04) = zeroValue;
+            *(f32 *)(entry + 0x0C) = zero;
+            *(f32 *)(entry + 0x08) = zero;
+            *(f32 *)(entry + 0x04) = zero;
             *(s16 *)(entry + 0x00) = 0;
 
             i++;
@@ -451,7 +452,7 @@ void func_8000D694_main(s16 modelId) {
     s16 idle;
     s16 i;
     u16 count;
-    f32 zeroValue;
+    f32 zero;
     f32 angle;
     f32 size;
 
@@ -466,14 +467,14 @@ void func_8000D694_main(s16 modelId) {
         i = 0;
 
         if (frame < (s16)count) {
-            zeroValue = 0.0f;
+            zero = 0.0f;
             circle = 360;
             upSpeed = 5;
 
             for (; i < (s16)count; i++, particle += 0x30) {
-                *(f32 *)(particle + 0x14) = zeroValue;
-                *(f32 *)(particle + 0x10) = zeroValue;
-                *(f32 *)(particle + 0x0C) = zeroValue;
+                *(f32 *)(particle + 0x14) = zero;
+                *(f32 *)(particle + 0x10) = zero;
+                *(f32 *)(particle + 0x0C) = zero;
 
                 angle = (f32)((circle / (s16)count) * i);
 

@@ -11,7 +11,8 @@
 // the loaded geometry (HmfData), which several slots can share.
 //
 // HmfModel fields used here:
-//   unk00  bit 0: drawn by a hook or display list. Bits 1-2: draw layer, 0 to 3.
+//   unk00  bit 0: drawn by a hook or display list. Bits 1-2: draw layer. For each camera, layer 0 is
+//          drawn before the models, 2 along with them and 1 after them. Layer 3 is drawn once, last.
 //   unk01  camera mask. unk18 attribute bits (4 hidden, 0x8000 animates while paused,
 //          0x4000 hooked to another model's object, 0x40000 ignores the camera view).
 //   unk02  motion, unk40 its time, unk44 its speed, unk48 its start, unk03 its attributes.
@@ -382,7 +383,7 @@ s16 func_8001ABD4_main(s16 linkMdlId, s8 typeBits) {
     return modelId;
 }
 
-// Change the draw layer. Layer 3 (6) is hidden from every camera until a mask is set.
+// Change the draw layer. Layer 3 (bits 6) is drawn once after all cameras, so its camera mask is 0.
 void func_8001AC34_main(s16 modelId, u8 layerBits) {
     HmfModel *model = &HmfModelData[modelId];
 
@@ -770,7 +771,7 @@ void func_8001B0B4_main(void **arg0, u16 frames) {
     }
 }
 
-// Add the models of one draw layer that the camera mask can see.
+// Add the models of one draw layer that the camera mask can see. A mask of 0 takes them all.
 // Ends the graphics task first when a model needs another task type.
 Gfx *func_8001BD24_main(Gfx *taskStart, s16 layer, u16 cameraMask) {
     s16 i;
@@ -907,8 +908,9 @@ void func_8001C39C_main(s16 modelId, s32 objName, s32 clearBits, s32 setBits) {
     }
 }
 
-// Drop a model's private vertex buffers, then make fresh copies of the static vertices.
-// The debug string calls this RemakeStatic. It fails after the buffers were freed.
+// Rebuild a model's static vertices and display lists from its loaded data. If it had private
+// vertex buffers, they are made again too.
+// The debug string calls this RemakeStatic. It fails once func_8001C514_main has freed that data.
 void func_8001C448_main(s16 modelId) {
     func_8001C258_main(modelId, 0x00800001, 1);
     D_800C9940_main = HmfModelData[modelId].unk18;
@@ -924,7 +926,7 @@ void func_8001C448_main(s16 modelId) {
     }
 }
 
-// Free a model's vertex work buffers and mark it (attribute 0x10).
+// Free the loaded coordinates and face lists, which only a rebuild needs, and mark it (attribute 0x10).
 // Probably the "DynamicFree" of the error message in func_8001C448_main.
 s32 func_8001C514_main(s16 modelId) {
     if (HmfModelData[modelId].hmf->unk0A != 0) {
@@ -1665,7 +1667,7 @@ void func_8001EF60_main(void) {
     D_800CE1C6_main = 0;
 }
 
-// Attach a model to a named object of another model.
+// Choose the object of another model to attach to. Only used while attribute 0x4000 is set.
 void func_8001EF6C_main(s16 modelId, s16 parentId, const char *objName) {
     HmfData *hmf = HmfModelData[parentId].hmf;
     s16 objIdx = func_8002C834_main(hmf, objName);

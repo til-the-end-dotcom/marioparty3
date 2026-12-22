@@ -160,7 +160,7 @@ void func_8000BBD4_main(u16 spriteId, s16 x, s16 y) {
     sprite->y = y;
 }
 
-// Set opacity at once (0x100 is solid). Does not stop a running fade.
+// Set opacity at once (0x100 is solid). A running fade ends at the next update.
 void func_8000BBFC_main(u16 spriteId, s16 alpha) {
     D_800CD1DC_main_Struct *sprite;
 

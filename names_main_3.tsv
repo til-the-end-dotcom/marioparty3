@@ -17,7 +17,7 @@ func_8000D658_main	HuParticleBurstCreate	wrapper that uses data 0x85 and the rin
 func_8000D694_main	HuParticleBurstUpdate	per-frame function of a burst	likely
 D_800D6A00_main	HuParticleBurstPool	the 8 pool slots	likely
 D_80097720_main	HuParticleFlickerTbl	4 step table used to vary particle size	likely
-func_80088570_main	mtxfRotateAxisRad	float rotation about an arbitrary axis (angle unit follows sincosdf)	guess
+func_80088570_main	mtxfRotateAxis	float rotation about an arbitrary axis, in degrees like sincosdf	sure
 func_80088700_main	mtxfScale	builds a scale matrix	sure
 func_80088750_main	mtxScale	builds a fixed-point scale matrix	sure
 func_80088800_main	mtxfTranslate	builds a translation matrix	sure
@@ -47,8 +47,8 @@ func_8008D5D0_main	mtxfPerspective	same job as guPerspectiveF with a parameter s
 func_80013390_main	HuParticleSetup	turns a model's quads into particles	likely
 func_800138EC_main	HuParticleFlagSet	clears then sets bits of the effect flags	sure
 func_80013928_main	HuParticleFlagGet	reads the effect flags	sure
-func_80013954_main	HuParticleCountSet	writes the frame counter	sure
-func_80013980_main	HuParticleCountGet	reads the frame counter	sure
+func_80013954_main	HuParticleFrameSet	writes the frame counter	sure
+func_80013980_main	HuParticleFrameGet	reads the frame counter	sure
 func_800139AC_main	HuParticleDraw	rebuilds the quad vertices facing the camera	likely
 func_80013D44_main	HuParticleUpdateNone	empty update function, built-in mode 0	sure
 func_80013D4C_main	HuParticleUpdateBurst	built-in mode 1	likely

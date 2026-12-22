@@ -148,7 +148,7 @@ extern u8 D_800D2008_main;
 s32 func_80018F18_main(f32 (*src)[4], f32 (*dst)[4]);
 
 // Rebuild the particle quads so that they face the current camera: each corner offset is rotated by
-// func_80018F18_main of the view matrix, scaled by the particle size and added to its position.
+// the inverse of the view matrix, scaled by the particle size and added to its position.
 // With effect flag 8 the particle colour is written to the vertices too.
 void func_800139AC_main(s16 model, s16 obj) {
     f32 look[4][4];

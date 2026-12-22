@@ -2,7 +2,7 @@
 
 #define M_ID(m, i, j) ((m)[(i) * 4 + (j)])
 
-// // Set a float 4x4 matrix to identity.
+// Set a float 4x4 matrix to identity.
 void func_8008A070_main(f32 *mtx) {
     f32 one = 1.0f;
 

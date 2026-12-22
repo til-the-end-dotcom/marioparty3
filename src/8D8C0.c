@@ -2,7 +2,7 @@
 
 void func_80089980_main(Mtx *, Mtx *);
 
-// // res = a * b for float 4x4 matrices. res may be a or b.
+// res = a * b for float 4x4 matrices. res may be a or b.
 void func_8008CCC0_main(f32 a[4][4], f32 b[4][4], f32 res[4][4]) {
     s32 i, j;
     f32 temp[4][4];
@@ -27,7 +27,7 @@ void func_8008CCC0_main(f32 a[4][4], f32 b[4][4], f32 res[4][4]) {
     }
 }
 
-// // res = m * n for fixed-point matrices, multiplied in float.
+// res = m * n for fixed-point matrices, multiplied in float.
 void func_8008CD90_main(Mtx *m, Mtx *n, Mtx *res) {
     f32 m1[4][4];
     f32 m2[4][4];
@@ -38,7 +38,7 @@ void func_8008CD90_main(Mtx *m, Mtx *n, Mtx *res) {
     func_800898F0_main((Mtx *)m1, res);
 }
 
-// // res = a * b, but only columns 0 to 2 are computed and column 3 is copied from a.
+// res = a * b, but only columns 0 to 2 are computed and column 3 is copied from a.
 void func_8008CE00_main(f32 a[4][4], f32 b[4][4], f32 res[4][4]) {
     s32 i, j;
     f32 temp[4][4];

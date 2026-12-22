@@ -1,6 +1,6 @@
 #include "common.h"
 
-// // Float rotation matrix about the Z axis.
+// Float rotation matrix about the Z axis.
 void func_8008A430_main(f32 m[4][4], f32 angle) {
     sincosdf(angle, &m[0][1], &m[0][0]);
     m[1][0] = -m[0][1];

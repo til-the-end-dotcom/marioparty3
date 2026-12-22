@@ -38,7 +38,7 @@ func_8001C258_main	Hu3DModelAttrChange	Clears then sets attribute bits	sure
 func_8001C2FC_main	Hu3DModelObjAllAttrChange	Flag change on every object	likely
 func_8001C39C_main	Hu3DModelObjAttrChange	Flag change on a named object	likely
 func_8001C448_main	Hu3DModelRemakeStatic	Debug string says RemakeStatic	likely
-func_8001C514_main	Hu3DModelDynamicFree	Frees vertex buffers; matches the error string	likely
+func_8001C514_main	Hu3DModelDynamicFree	Frees the coordinates and face lists a rebuild needs; matches the error string	sure
 func_8001C5B4_main	Hu3DMotionCopy	Takes another model's motion	likely
 func_8001C624_main	Hu3DMotionShiftSet	Blended motion change (MP4 name)	sure
 func_8001C6A8_main	Hu3DMotionTimeSet	Sets motion time (MP4 name)	sure

@@ -1,18 +1,19 @@
 #include "common.h"
 
-// Rotation matrix of angle a about the axis (x, y, z); mf[3][3] is left unset
+// Rotation matrix of angle degrees about the axis (x, y, z); mf[3][3] is left unset.
+// t is first 1 / length of the axis, then 1 - cos.
 void func_80088570_main(f32 mf[4][4], f32 angle, f32 x, f32 y, f32 z) {
     f32 s, c;
-    f32 invLenOrOneMinusCos, xx, yy, zz, xy, yz, zx;
+    f32 t, xx, yy, zz, xy, yz, zx;
 
-    invLenOrOneMinusCos = 1.0f / HuSqrtf(x * x + y * y + z * z);
-    x *= invLenOrOneMinusCos;
-    y *= invLenOrOneMinusCos;
-    z *= invLenOrOneMinusCos;
+    t = 1.0f / HuSqrtf(x * x + y * y + z * z);
+    x *= t;
+    y *= t;
+    z *= t;
     xx = x * x;
     zz = z * z;
     sincosdf(angle, &s, &c);
-    invLenOrOneMinusCos = 1.0f - c;
+    t = 1.0f - c;
     xy = x * y;
     zx = z * x;
     yy = y * y;
@@ -21,18 +22,18 @@ void func_80088570_main(f32 mf[4][4], f32 angle, f32 x, f32 y, f32 z) {
     y *= s;
     z *= s;
     mf[0][0] = xx + c * (1.0f - xx);
-    mf[2][1] = yz * invLenOrOneMinusCos - x;
-    mf[1][2] = yz * invLenOrOneMinusCos + x;
+    mf[2][1] = yz * t - x;
+    mf[1][2] = yz * t + x;
     mf[1][1] = yy + c * (1.0f - yy);
-    mf[2][0] = zx * invLenOrOneMinusCos + y;
-    mf[0][2] = zx * invLenOrOneMinusCos - y;
+    mf[2][0] = zx * t + y;
+    mf[0][2] = zx * t - y;
     mf[2][2] = zz + c * (1.0f - zz);
-    mf[1][0] = xy * invLenOrOneMinusCos - z;
-    mf[0][1] = xy * invLenOrOneMinusCos + z;
+    mf[1][0] = xy * t - z;
+    mf[0][1] = xy * t + z;
     mf[3][0] = mf[0][3] = mf[1][3] = mf[2][3] = mf[3][1] = mf[3][2] = 0.0f;
 }
 
-// // Scale matrix (float).
+// Scale matrix (float).
 void func_80088700_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
     mf[0][0] = x;
     mf[1][1] = y;
@@ -41,7 +42,7 @@ void func_80088700_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
     mf[3][3] = 1;
 }
 
-// // Scale matrix written straight into the fixed-point Mtx layout (w is 1).
+// Scale matrix written straight into the fixed-point Mtx layout (w is 1).
 void func_80088750_main(Mtx *m, f32 x, f32 y, f32 z) {
     u32 e1 = (s32)(x * 65536.0f);
     u32 e2 = (s32)(y * 65536.0f);
@@ -65,7 +66,7 @@ void func_80088750_main(Mtx *m, f32 x, f32 y, f32 z) {
     m->m[3][3] = 0;
 }
 
-// // Translation matrix (float).
+// Translation matrix (float).
 void func_80088800_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
     mf[3][0] = x;
     mf[3][1] = y;
@@ -74,7 +75,7 @@ void func_80088800_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
     mf[0][0] = mf[1][1] = mf[2][2] = mf[3][3] = 1;
 }
 
-// // Translation matrix written straight into the fixed-point Mtx layout.
+// Translation matrix written straight into the fixed-point Mtx layout.
 void func_80088850_main(Mtx *m, f32 x, f32 y, f32 z) {
     u32 e1 = (s32)(x * 65536.0f);
     u32 e2 = (s32)(y * 65536.0f);

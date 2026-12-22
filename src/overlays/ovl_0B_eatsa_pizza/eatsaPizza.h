@@ -5,7 +5,8 @@
 //
 // Each team has half of a giant pizza. Players move over it and press A to bite away what is in
 // front of them; pizza that has not been eaten blocks the way. The team with fewer toppings left
-// wins, when one side has none or after 30 seconds.
+// wins, when one side has none or after 30 seconds, and both its players get 10 coins. It is a
+// draw only if nobody has eaten anything; any other tie goes to the second team (side 1).
 //
 // The pizza is two pictures per half: the toppings in color, and a 4-bit picture of how much is
 // left to eat at each point. Toppings are counted in pixels, also per 32 by 32 cell for the CPU.

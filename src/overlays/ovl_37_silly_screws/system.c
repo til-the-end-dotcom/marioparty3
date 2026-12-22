@@ -1,3 +1,6 @@
+// Silly Screws helpers: the func state machine system, sprites, 3D animation models and
+// small math functions.
+
 #include "overlays/ovl_37.h"
 #include "gcc/memory.h"
 #include "game/esprite.h"
@@ -64,6 +67,7 @@ static SpriteData *m255_sprites;
 static FuncGroup *m255_funcGroups;
 static AnimModelData *m255_animModels;
 
+// Allocate the func groups, sprites and animation models.
 void m255_CreateSystem(void) {
     s8 maxFuncs[FUNC_GRP_MAX] = { 6, 4, 3, 3, 8, 8 };
     s16 i;
@@ -76,6 +80,7 @@ void m255_CreateSystem(void) {
     }
 }
 
+// Allocate a group's funcs.
 void m255_InitFuncGroup(FuncGroup *group, s16 maxFuncs) {
     s16 i;
 
@@ -89,6 +94,7 @@ void m255_InitFuncGroup(FuncGroup *group, s16 maxFuncs) {
     group->maxFuncs = maxFuncs;
 }
 
+// Start a func in a group.
 FuncContext *m255_SetFunc(s8 groupId, s8 prio, s16 param, void *data, void (*func)(FuncContext *), u8 sort, s8 execFunc) {
     FuncGroup *group = &m255_funcGroups[groupId];
     FuncContext *ctx = group->funcCtx;
@@ -125,6 +131,7 @@ FuncContext *m255_SetFunc(s8 groupId, s8 prio, s16 param, void *data, void (*fun
     return ctx;
 }
 
+// End one func.
 void m255_ResetFunc(s8 groupId, FuncContext *ctx) {
     s8 next = ctx->next;
 
@@ -133,6 +140,7 @@ void m255_ResetFunc(s8 groupId, FuncContext *ctx) {
     m255_funcGroups[groupId].sort = TRUE;
 }
 
+// End every func in a group.
 void m255_ResetFuncGroup(s8 groupId) {
     FuncGroup *group = &m255_funcGroups[groupId];
     s8 i = 0;
@@ -144,6 +152,7 @@ void m255_ResetFuncGroup(s8 groupId) {
     }
 }
 
+// Run a group's funcs in priority order.
 void m255_UpdateFuncGroup(s8 groupId) {
     FuncGroup *group = &m255_funcGroups[groupId];
     FuncContext *ctx = group->funcCtx;
@@ -162,6 +171,7 @@ void m255_UpdateFuncGroup(s8 groupId) {
     }
 }
 
+// Sort a group by priority.
 void m255_SortFuncGroup(FuncGroup *group) {
     FuncContext *currCtx = group->funcCtx;
     s8 prio;
@@ -181,6 +191,7 @@ void m255_SortFuncGroup(FuncGroup *group) {
     group->sort = FALSE;
 }
 
+// Load a sprite into a free slot.
 s16 m255_SetSprite(s32 dir, s32 file, u16 arg2, s32 attr) {
     SpriteData *sprite;
     HuSprite *temp_v0_2;
@@ -213,6 +224,7 @@ s16 m255_SetSprite(s32 dir, s32 file, u16 arg2, s32 attr) {
     return i;
 }
 
+// Show a sprite at a position.
 void m255_SetSpriteDispOn(s16 spriteId, s32 posX, s32 posY) {
     SpriteData *sprite = &m255_sprites[spriteId];
 
@@ -224,6 +236,7 @@ void m255_SetSpriteDispOn(s16 spriteId, s32 posX, s32 posY) {
     }
 }
 
+// Hide a sprite.
 void m255_SetSpriteDispOff(s16 spriteId) {
     SpriteData *sprite = &m255_sprites[spriteId];
 
@@ -233,6 +246,7 @@ void m255_SetSpriteDispOff(s16 spriteId) {
     }
 }
 
+// Update the shown sprites.
 void m255_UpdateSprites(void) {
     SpriteData *sprite;
     s16 i;
@@ -250,6 +264,7 @@ void m255_UpdateSprites(void) {
     }
 }
 
+// Load an animated flat model into a free slot.
 s32 m255_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
@@ -276,6 +291,7 @@ s32 m255_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     return i;
 }
 
+// Show an animated flat model.
 s32 m255_SetAnimModelDispOn(s16 animModelId, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 rotY, f32 rotZ, f32 scale, f32 animStart) {
     AnimModelData *animModel;
     HmfModel *HmfModel;
@@ -308,6 +324,7 @@ s32 m255_SetAnimModelDispOn(s16 animModelId, f32 posX, f32 posY, f32 posZ, f32 r
     return FALSE;
 }
 
+// Advance the animated flat models.
 void m255_UpdateAnimModels(void) {
     AnimModelData *animModel;
     HmfModel *hmfModel;
@@ -344,6 +361,7 @@ void m255_UpdateAnimModels(void) {
     }
 }
 
+// Move a value from start to end over a number of frames; true when done.
 u8 m255_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
     f32 t = *timer / duration;
 
@@ -357,6 +375,7 @@ u8 m255_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
 }
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
+// Point on a quadratic curve.
 f32 m255_CalcQuadraticBezier(f32 t, f32 p0, f32 p1, f32 p2) {
     f32 u = 1.0f - t;
     f32 ret;
@@ -367,6 +386,7 @@ f32 m255_CalcQuadraticBezier(f32 t, f32 p0, f32 p1, f32 p2) {
     return ret;
 }
 
+// Copy an object's position, rotation and scale to its model.
 void m255_SyncWithModel(omObjData *object) {
     object->trans.x = HmfModelData[object->model[0]].pos.x;
     object->trans.y = HmfModelData[object->model[0]].pos.y;

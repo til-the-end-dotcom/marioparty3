@@ -1,3 +1,14 @@
+// Silly Screws (overlay silly_screws).
+//
+// Two players, each in their own half of the screen. Holding A or B spins the screw underfoot,
+// which slides the nut the player stands on left or right. When the nut lines up with the next
+// one, the player jumps down to it. The first to jump from the last nut to the goal platform
+// wins and gets 10 coins. If both arrive together the winner is picked at random. After
+// 180 seconds it is a draw.
+//
+// The m255_ prefix is the minigame's number. system.c runs small state machines ("funcs") in
+// groups, and most of the logic here is written as those.
+
 #include "overlays/ovl_37.h"
 #include "overlays/minigame.h"
 #include "gcc/memory.h"
@@ -170,17 +181,17 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx);
 void m255_LerpPlayerRotation(FuncContext *ctx);
 void m255_ExecPlayerJump(FuncContext *ctx);
 void m255_UpdateComInput(FuncContext *ctx);
-f32 func_8010B18C_silly_screws(PlayerData *player);
+f32 sillyScrews_ComSlideDistanceGet(PlayerData *player);
 
-const s16 D_8010BE50_silly_screws[] = {
+const s16 sillyScrews_StartText[] = {
     0x8272, 0x8273, 0x8260, 0x8271, 0x8273, 0x0000
 };
 
-const s16 D_8010BE5C_silly_screws[] = {
+const s16 sillyScrews_FinishText[] = {
     0x8265, 0x8268, 0x826D, 0x8268, 0x8272, 0x8267, 0x0000, 0x0000
 };
 
-const s16 D_8010BE6C_silly_screws[] = {
+const s16 sillyScrews_DrawText[] = {
     0x8263, 0x8271, 0x8260, 0x8276, 0x0000, 0x0000
 };
 
@@ -188,23 +199,25 @@ static MinigameData *m255_minigame;
 static PlayerData *m255_players;
 static s16 m255_playerId[PLAYERS_TOTAL];
 
-s16 D_8010BE20_silly_screws = -1;
-s16 D_8010BE22_silly_screws = 0;
-s16 D_8010BE24_silly_screws = 0;
-s16 D_8010BE26_silly_screws = 0;
-s16 D_8010BE28_silly_screws = 0;
+s16 sillyScrews_FinishStep = -1;
+s16 sillyScrews_TimeUp = 0;
+s16 sillyScrews_GoalReached = 0;
+s16 sillyScrews_StartReady = 0;
+s16 sillyScrews_MusicWait = 0;
 
-s32 D_8010BE2C_silly_screws[] = {
+s32 sillyScrews_WinMotion[] = {
     0x000200A5, 0x000300A5, 0x000700A5, 0x000400A5, 0x000500A5, 0x000600A5, 0x000800A5, 0x0009001C
 };
 
-s16 D_8010BE4C_silly_screws = 0;
-s16 D_8010BE4E_silly_screws = 0;
+s16 sillyScrews_WinMessageDone = 0;
+s16 sillyScrews_WinVoicePlayed = 0;
 
+// Overlay entry point.
 void m255_OverlayMain(void) {
     m255_InitEnvironment();
 }
 
+// Set up objects, the two views, sounds and message text.
 void m255_InitEnvironment(void) {
     omObjData *temp_v0;
 
@@ -234,11 +247,12 @@ void m255_InitEnvironment(void) {
     m255_SetFunc(FGRP_CAMERA, 0, -1, 0, m255_InitCamera, FALSE, FALSE);
     omAddObj(100, 0, 0, -1, m255_InitMinigame);
     omAddObj(1000, 0, 0, -1, m255_CheckExitRequest);
-    GMesPreload(D_8010BE50_silly_screws, 1);
-    GMesPreload(D_8010BE5C_silly_screws, 1);
-    GMesPreload(D_8010BE6C_silly_screws, 1);
+    GMesPreload(sillyScrews_StartText, 1);
+    GMesPreload(sillyScrews_FinishText, 1);
+    GMesPreload(sillyScrews_DrawText, 1);
 }
 
+// Allocate the minigame, player, stage and nut data.
 void m255_CreateMinigame(void) {
     s16 i;
 
@@ -255,6 +269,7 @@ void m255_CreateMinigame(void) {
     m255_ChooseNutsPositions();
 }
 
+// Fade out when a reset is requested.
 void m255_CheckExitRequest(omObjData *object) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
@@ -262,17 +277,20 @@ void m255_CheckExitRequest(omObjData *object) {
     }
 }
 
+// Wait for the fade out.
 void m255_WaitExitWipeOut(omObjData *object) {
     if (WipeStatGet() == 0) {
         object->func = m255_ExitOverlay;
     }
 }
 
+// Leave the minigame.
 void m255_ExitOverlay(omObjData *object) {
     osViBlack(0);
     omOvlReturnEx(1);
 }
 
+// Keep the camera angles in range and run the camera funcs.
 void m255_UpdateCameras(void) {
     s16 i;
 
@@ -291,6 +309,7 @@ void m255_UpdateCameras(void) {
     m255_UpdateFuncGroup(FGRP_CAMERA);
 }
 
+// Pick the two players and create the stage and player objects.
 void m255_InitMinigame(omObjData *object) {
     s16 player1Set = FALSE;
     s16 player2Set = FALSE;
@@ -324,12 +343,14 @@ void m255_InitMinigame(omObjData *object) {
     object->func = m255_UpdateSystem;
 }
 
+// Run the minigame funcs, cameras and sprites each frame.
 void m255_UpdateSystem(omObjData *object) {
     m255_UpdateFuncGroup(FGRP_MINIGAME);
     m255_UpdateCameras();
     m255_UpdateSprites();
 }
 
+// Create one half's wall and background pieces.
 void m255_CreateWall(omObjData *object) {
     s16 var_a1;
     s16 i;
@@ -364,6 +385,7 @@ void m255_CreateWall(omObjData *object) {
     object->func = m255_UpdateWall;
 }
 
+// Hide pieces out of view and move passed ones further down.
 void m255_UpdateWall(omObjData *object) {
     s16 i;
 
@@ -397,6 +419,7 @@ void m255_UpdateWall(omObjData *object) {
     m255_SyncWithModel(object);
 }
 
+// Create one half's signs.
 void m255_CreateSigns(omObjData *object) {
     s16 var_a1;
     s16 i;
@@ -418,6 +441,7 @@ void m255_CreateSigns(omObjData *object) {
     object->func = m255_UpdateSigns;
 }
 
+// Hide the signs that are out of view.
 void m255_UpdateSigns(omObjData *object) {
     s16 i;
 
@@ -437,6 +461,7 @@ void m255_UpdateSigns(omObjData *object) {
     m255_SyncWithModel(object);
 }
 
+// Create one half's screws and the goal screw.
 void m255_CreateScrews(omObjData *object) {
     s16 var_a1;
     s16 i;
@@ -463,6 +488,7 @@ void m255_CreateScrews(omObjData *object) {
     object->func = m255_UpdateScrews;
 }
 
+// Hide screws out of view and move passed ones further down.
 void m255_UpdateScrews(omObjData *object) {
     s16 i;
 
@@ -482,6 +508,7 @@ void m255_UpdateScrews(omObjData *object) {
     m255_SyncWithModel(object);
 }
 
+// Create one half's nuts and their spin func.
 void m255_CreateNuts(omObjData *object) {
     PlayerWorld *world = &m255_minigame->worlds[m255_minigame->work.s8[1]];
     s32 file[] = { 3, 4, 5, 6, 7, 8 };
@@ -501,6 +528,7 @@ void m255_CreateNuts(omObjData *object) {
     object->func = m255_UpdateNuts;
 }
 
+// Run the nut spin func.
 void m255_UpdateNuts(omObjData *object) {
     s16 i;
 
@@ -513,6 +541,7 @@ void m255_UpdateNuts(omObjData *object) {
     m255_SyncWithModel(object);
 }
 
+// Set up one player, its jump cues and its funcs.
 void m255_InitPlayer(omObjData *object) {
     s8 *unkData;
     s32 temp_v0_2;
@@ -567,11 +596,13 @@ void m255_InitPlayer(omObjData *object) {
     object->func = m255_UpdatePlayer;
 }
 
+// Run one player's funcs.
 void m255_UpdatePlayer(omObjData *object) {
     m255_UpdateFuncGroup(FGRP_PLAYER_1 + object->work[0]);
     MgPlayerMotionUpdate(object);
 }
 
+// Put both cameras at the start of the intro.
 void m255_InitCamera(FuncContext *ctx) {
     s16 i;
 
@@ -595,6 +626,7 @@ void m255_InitCamera(FuncContext *ctx) {
     }
 }
 
+// Sweep a camera from the goal to the player.
 void m255_ExecCameraIntro(FuncContext *ctx) {
     s16 camId = ctx->param;
     f32 temp_f22;
@@ -637,6 +669,7 @@ void m255_ExecCameraIntro(FuncContext *ctx) {
     }
 }
 
+// Move the camera in close on the winner.
 void m255_CenterCameraOnWinner(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     s16 camId = player->object->work[0];
@@ -683,6 +716,7 @@ void m255_CenterCameraOnWinner(FuncContext *ctx) {
     }
 }
 
+// Scroll a camera down after its player.
 void m255_FollowPlayerWithCamera(FuncContext *ctx) {
     PlayerData *player;
 
@@ -705,6 +739,7 @@ void m255_FollowPlayerWithCamera(FuncContext *ctx) {
     }
 }
 
+// Debug: move a camera with the controller and print its values.
 void m255_UpdateDebugCamera(FuncContext *ctx) {
     s16 camId = ctx->work.s8[3];
     u16 temp_a0;
@@ -802,10 +837,11 @@ void m255_UpdateDebugCamera(FuncContext *ctx) {
     }
 }
 
+// Count down the time limit and end in a draw when it runs out.
 void m255_UpdateTimer(FuncContext *ctx) {
     s16 i;
 
-    if (D_8010BE24_silly_screws != 0) {
+    if (sillyScrews_GoalReached != 0) {
         return;
     }
     switch (ctx->state) {
@@ -828,7 +864,7 @@ void m255_UpdateTimer(FuncContext *ctx) {
             m255_minigame->timer -= 1.0f;
             GMesTimerValueSet((m255_minigame->timer + (FPS - 1.0f)) / FPS);
             if (m255_minigame->timer < 0.0f) {
-                D_8010BE22_silly_screws = 1;
+                sillyScrews_TimeUp = 1;
                 GMesTimerEnd();
                 m255_ResetFunc(FGRP_MINIGAME, ctx);
                 m255_SetFunc(FGRP_MINIGAME, 0, -1, NULL, m255_ExecPlayersDraw, FALSE, FALSE);
@@ -840,6 +876,7 @@ void m255_UpdateTimer(FuncContext *ctx) {
     }
 }
 
+// Show the start message, then start the players and the timer.
 void m255_ExecMinigameIntro(FuncContext *ctx) {
     PlayerData *player = m255_players;
     s16 i;
@@ -858,13 +895,13 @@ void m255_ExecMinigameIntro(FuncContext *ctx) {
                 case 125:
                     GMesCreate(GMES_MES_MG_START);
                     HuAudFXPlay(0xE);
-                    D_8010BE28_silly_screws = 1;
+                    sillyScrews_MusicWait = 1;
                     break;
                 case 140:
-                    D_8010BE26_silly_screws = 1;
+                    sillyScrews_StartReady = 1;
                     break;
                 default:
-                    if (D_8010BE26_silly_screws != 0 && GMesStatGet() == 2) {
+                    if (sillyScrews_StartReady != 0 && GMesStatGet() == 2) {
                         for (i = 0; i < PLAYERS_TOTAL; i++, player++) {
                             if (GwPlayer[m255_playerId[i]].stat & PLAYER_IS_CPU) {
                                 m255_SetFunc(FGRP_PLAYER_1 + player->object->work[0], 1, -1, player, m255_UpdateComInput, FALSE, FALSE);
@@ -881,15 +918,16 @@ void m255_ExecMinigameIntro(FuncContext *ctx) {
                     break;
             }
     }
-    if (D_8010BE28_silly_screws != 0 && GMesStatGet() != GMES_STAT_NONE) {
-        D_8010BE28_silly_screws++;
-        if (D_8010BE28_silly_screws >= 45) {
+    if (sillyScrews_MusicWait != 0 && GMesStatGet() != GMES_STAT_NONE) {
+        sillyScrews_MusicWait++;
+        if (sillyScrews_MusicWait >= 45) {
             HuAudSeqPlay(0x38);
-            D_8010BE28_silly_screws = 0;
+            sillyScrews_MusicWait = 0;
         }
     }
 }
 
+// Show the finish message, wait for the winner and leave.
 void m255_ExecMinigameFinish(FuncContext *ctx) {
     s16 temp_v1;
 
@@ -912,12 +950,12 @@ void m255_ExecMinigameFinish(FuncContext *ctx) {
             }
             break;
         case 10:
-            if (D_8010BE20_silly_screws == 0) {
+            if (sillyScrews_FinishStep == 0) {
                 if (GMesStatGet() == GMES_STAT_NONE) {
                     ctx->work.s16[0] = 0;
-                    D_8010BE20_silly_screws = 1;
+                    sillyScrews_FinishStep = 1;
                 }
-            } else if (D_8010BE20_silly_screws == 1) {
+            } else if (sillyScrews_FinishStep == 1) {
                 ctx->work.s16[0]++;
                 if (ctx->work.s16[0] >= 15) {
                     WipeCreateOut(0, 20);
@@ -928,6 +966,7 @@ void m255_ExecMinigameFinish(FuncContext *ctx) {
     }
 }
 
+// Show the draw result and leave.
 void m255_ExecPlayersDraw(FuncContext *ctx) {
     s16 i;
 
@@ -973,6 +1012,7 @@ void m255_ExecPlayersDraw(FuncContext *ctx) {
     }
 }
 
+// Look for a player on the goal platform and decide the winner.
 void m255_CheckMinigameEnd(FuncContext *ctx) {
     PlayerData *player = m255_players;
     s16 winnerCount = 0;
@@ -980,7 +1020,7 @@ void m255_CheckMinigameEnd(FuncContext *ctx) {
     u8 unused_stack[8];
     s16 i;
 
-    if (D_8010BE22_silly_screws != 0) {
+    if (sillyScrews_TimeUp != 0) {
         return;
     }
     switch (ctx->state) {
@@ -997,7 +1037,7 @@ void m255_CheckMinigameEnd(FuncContext *ctx) {
             if (winnerCount == 0) {
                 break;
             }
-            D_8010BE24_silly_screws = 1;
+            sillyScrews_GoalReached = 1;
             i = (winnerCount == PLAYERS_TOTAL) ? (rand16() & 1) : winners[0];
             if (i == 0) {
                 m255_players[1].lost = TRUE;
@@ -1020,6 +1060,7 @@ void m255_CheckMinigameEnd(FuncContext *ctx) {
 }
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
+// Pick one of two nut layouts and set the time limit.
 void m255_ChooseNutsPositions(void) {
     PlayerWorld *world = m255_minigame->worlds;
     f32 nutBasePosX[][6] = {
@@ -1045,6 +1086,7 @@ void m255_ChooseNutsPositions(void) {
     m255_minigame->timer = 180.0f * FPS;
 }
 
+// Place the next wall piece.
 void m255_SetWall(s16 modelId, s16 worldId) {
     if (m255_minigame->worlds[worldId].wallCount < 4) {
         Hu3DModelPosSet(modelId, 0.0f, 0.0f, 1150.0f - m255_minigame->worlds[worldId].wallCount * 800.0f);
@@ -1052,6 +1094,7 @@ void m255_SetWall(s16 modelId, s16 worldId) {
     }
 }
 
+// Place the next screw.
 void m255_SetScrew(s16 modelId, s16 worldId) {
     if (m255_minigame->worlds[worldId].screwCount < SCREWS_TOTAL) {
         Hu3DModelPosSet(modelId, 50.0f, 1800.0f, 0.0f - m255_minigame->worlds[worldId].screwCount * 450.0f);
@@ -1059,6 +1102,7 @@ void m255_SetScrew(s16 modelId, s16 worldId) {
     }
 }
 
+// Turn a nut and slide it along the screw.
 static inline void m255_SpinNutModel(HmfModel *model, PlayerData *player) {
     model->rot.x -= player->speed;
     if (model->rot.x > 360.0f) {
@@ -1074,6 +1118,7 @@ static inline void m255_SpinNutModel(HmfModel *model, PlayerData *player) {
     }
 }
 
+// Spin and slide nuts and start a jump when the next one lines up.
 void m255_UpdateNutSpinning(FuncContext *ctx) {
     PlayerWorld *world = ctx->data;
     NutData *nut = world->nuts;
@@ -1130,6 +1175,7 @@ void m255_UpdateNutSpinning(FuncContext *ctx) {
     }
 }
 
+// Show the arrow or the button balloon that says what to do.
 void m255_UpdatePlayerCue(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     HmfModel *cueModel = NULL;
@@ -1222,13 +1268,14 @@ void m255_UpdatePlayerCue(FuncContext *ctx) {
     }
 }
 
+// Play the winner's pose, give 10 coins and announce the winner.
 void m255_ExecPlayerWins(FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
     if (GMesStatGet() == GMES_STAT_NONE) {
-        D_8010BE4C_silly_screws = 1;
+        sillyScrews_WinMessageDone = 1;
     }
-    if (D_8010BE4C_silly_screws != 0) {
+    if (sillyScrews_WinMessageDone != 0) {
         s16 temp_15;
 
         switch (ctx->state) {
@@ -1239,20 +1286,21 @@ void m255_ExecPlayerWins(FuncContext *ctx) {
                 temp_15 = 15;
                 if (ctx->work.s16[0]++ == temp_15) {
                     s16 chr = GwPlayer[m255_playerId[player->object->work[0]]].chr;
-                    s32 temp_a2 = D_8010BE2C_silly_screws[GwPlayer[m255_playerId[player->object->work[0]]].chr];
+                    s32 temp_a2 = sillyScrews_WinMotion[GwPlayer[m255_playerId[player->object->work[0]]].chr];
 
                     HuCharTexAnimLoad(player->object->model[0], 2, chr, temp_a2);
                     player->state = PLAYER_STATE_WON;
                     HuAudSeqPlay(0x67);
                     GMesCreate(GMES_MES_MG_WINNER, GwPlayer[m255_playerId[player->object->work[0]]].chr);
                     GwPlayer[m255_playerId[player->object->work[0]]].bonusCoin += 10;
-                    D_8010BE20_silly_screws = 0;
+                    sillyScrews_FinishStep = 0;
                 }
                 break;
         }
     }
 }
 
+// Read A and B and change the screw's spin speed.
 void m255_UpdatePlayerSpeed(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     f32 newSpeed;
@@ -1354,6 +1402,7 @@ void m255_UpdatePlayerSpeed(FuncContext *ctx) {
     }
 }
 
+// Pick the player's animation and sounds from its state.
 void m255_UpdatePlayerAnimation(FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
@@ -1422,10 +1471,10 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
                     }
                     break;
                 case PLAYER_STATE_WON:
-                    if (D_8010BE4E_silly_screws == 0) {
+                    if (sillyScrews_WinVoicePlayed == 0) {
                         MgPlayerMotionSet(player->object, PLAYER_ANIM_WON);
                         CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m255_playerId[player->object->work[0]]].chr][0] | 0x2F, -1, m255_playerId[player->object->work[0]]);
-                        D_8010BE4E_silly_screws = 1;
+                        sillyScrews_WinVoicePlayed = 1;
                     }
                     break;
                 default:
@@ -1439,6 +1488,7 @@ void m255_UpdatePlayerAnimation(FuncContext *ctx) {
     }
 }
 
+// Turn the player to face the other way.
 void m255_LerpPlayerRotation(FuncContext *ctx) {
     PlayerData *player = ctx->data;
 
@@ -1458,6 +1508,7 @@ void m255_LerpPlayerRotation(FuncContext *ctx) {
 }
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
+// Make the player jump down to the next nut or the platform.
 void m255_ExecPlayerJump(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     Work *ctxWork = &ctx->work;
@@ -1566,6 +1617,7 @@ void m255_ExecPlayerJump(FuncContext *ctx) {
     }
 }
 
+// Computer player: hold A or B until the nut is lined up.
 void m255_UpdateComInput(FuncContext *ctx) {
     PlayerData *player = ctx->data;
     u8 unused_stack[0x18];
@@ -1602,7 +1654,7 @@ void m255_UpdateComInput(FuncContext *ctx) {
                 break;
             }
             if (player->currNutId != NUTS_TOTAL) {
-                f32 temp_f6 = func_8010B18C_silly_screws(player);
+                f32 temp_f6 = sillyScrews_ComSlideDistanceGet(player);
                 NutData *nut = &m255_minigame->worlds[player->object->work[0]].nuts[player->currNutId];
                 HmfModel *nutModel = &HmfModelData[nut->modelId];
                 f32 nextNutPosX;
@@ -1645,7 +1697,8 @@ void m255_UpdateComInput(FuncContext *ctx) {
 }
 
 // TODO: doesn't work with -Wa,--vr4300mul-off.
-f32 func_8010B18C_silly_screws(PlayerData *player) {
+// How far a nut will still slide from the current speed.
+f32 sillyScrews_ComSlideDistanceGet(PlayerData *player) {
     f32 var_f4 = 0.0f;
     f32 absSpeed;
     f32 var_f2;

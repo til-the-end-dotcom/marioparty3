@@ -12,6 +12,7 @@ typedef struct UnkC1F0 {
 
 extern UnkC1F0 D_800D04B8_main[];
 
+// Sets up arg0 cameras and gives the first a 45 degree field of view.
 void func_8000B5F0_main(u8 arg0) {
     D_80097660_main = arg0;
     Hu3DCamInit(D_80097660_main);
@@ -19,6 +20,7 @@ void func_8000B5F0_main(u8 arg0) {
     D_80097661_main = 0;
 }
 
+// Registers the next camera's drawing callback and returns its index.
 s32 func_8000B638_main(void) {
     s32 temp_s0;
 
@@ -28,6 +30,7 @@ s32 func_8000B638_main(void) {
     return temp_s0;
 }
 
+// Sets up arg0 cameras, each with a 45 degree field of view.
 void func_8000B690_main(s32 arg0) {
     s32 i;
 
@@ -41,6 +44,7 @@ void func_8000B690_main(s32 arg0) {
     D_80097661_main = 0;
 }
 
+// Registers drawing callbacks for arg0 cameras and returns the camera count used.
 s32 func_8000B710_main(s32 arg0) {
     s32 i;
 

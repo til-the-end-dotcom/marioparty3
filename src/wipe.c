@@ -31,6 +31,7 @@ void func_800651F0_main(Gfx **dl, f32 progress);
 void func_8003661C_main(void);
 void func_80062884_main(Gfx **, s32);
 
+// Resets the screen transition state and buffers.
 void WipeInit(void) {
     s16 i;
 
@@ -62,6 +63,9 @@ s32 func_80065094_main(s32 arg0);
 s32 func_80065E88_main(s32 arg0);
 s32 func_80065C9C_main(Gfx **dl, s32 arg1);
 
+// Draws the current transition each frame. State 1 is wiping in, 2 wiping out, 3 screen fully covered.
+// Types: 0 and 3-10 bands (3-10 with a picture), 1 iris, 2 spreading blocks, 11 color fade,
+// 12 growing shape, 0xFE frozen picture of the screen.
 void WipeExecAlways(Gfx **dl) {
     s16 i;
 
@@ -197,6 +201,7 @@ void WipeExecAlways(Gfx **dl) {
     }
 }
 
+// Starts uncovering the screen over `duration` frames. Type 0xFF reuses the last type.
 void WipeCreateIn(s16 type, s16 duration) {
     if (D_800CCF84_main == 0) {
         D_800CC0BA_main = 1;
@@ -209,6 +214,7 @@ void WipeCreateIn(s16 type, s16 duration) {
     }
 }
 
+// Starts covering the screen over `duration` frames. Type 0xFF reuses the last type.
 void WipeCreateOut(s16 type, s16 duration) {
     if (D_800CCF84_main == 0) {
         D_800CC0BA_main = 2;
@@ -221,16 +227,19 @@ void WipeCreateOut(s16 type, s16 duration) {
     }
 }
 
+// Non-zero while a transition is running.
 s32 WipeStatGet(void) {
     return D_800CCF84_main;
 }
 
+// Sets the transition color. It goes back to black after a wipe in.
 void WipeColorSet(u8 arg0, u8 arg1, u8 arg2) {
     D_800CDA74_main = arg0;
     D_800D0598_main = arg1;
     D_800D212E_main = arg2;
 }
 
+// Allocates a buffer that is freed when the wipe in finishes (8 at most).
 void *WipeMalloc(u32 size) {
     s16 i;
 
@@ -247,6 +256,7 @@ void *WipeMalloc(u32 size) {
 
 void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2);
 
+// Color fade from covered to clear.
 s32 func_80062168_main(Gfx **dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
@@ -260,6 +270,7 @@ s32 func_80062168_main(Gfx **dl) {
 
 void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2);
 
+// Color fade from clear to covered.
 s32 func_80062244_main(Gfx **dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
@@ -271,6 +282,7 @@ s32 func_80062244_main(Gfx **dl) {
     return 1;
 }
 
+// Fills the screen with the transition color at the given alpha.
 void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2) {
     gSPDisplayList((*dl)++, D_800A26D8_main);
     gDPSetRenderMode((*dl)++, G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2);
@@ -279,6 +291,7 @@ void func_8006231C_main(Gfx **dl, u8 alpha, Gfx *arg2) {
     gDPFillRectangle((*dl)++, 0, 0, 320, 240);
 }
 
+// Fades out the saved picture of the old screen over the new one, then frees it.
 s32 func_800623F0_main(Gfx **dl) {
     u8 alpha;
 
@@ -305,6 +318,7 @@ s32 func_800623F0_main(Gfx **dl) {
     return 1;
 }
 
+// Saves a picture of the current screen (first frame) and keeps showing it.
 s32 func_80062584_main(Gfx **dl) {
     gSPDisplayList((*dl)++, D_800A26D8_main);
     if (D_800D51F4_main == 0.0f) {
@@ -320,6 +334,7 @@ s32 func_80062584_main(Gfx **dl) {
     return 1;
 }
 
+// Draws the current frame into the image at `img`, in 64x16 tiles.
 void func_8006265C_main(Gfx **dl, s32 img) {
     s16 y;
     s16 x;
@@ -334,6 +349,7 @@ void func_8006265C_main(Gfx **dl, s32 img) {
     gDPSetColorImage((*dl)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 320, 0x02000000);
 }
 
+// Draws the saved screen picture while the screen is held covered.
 void func_80062844_main(Gfx **dl) {
     gSPDisplayList((*dl)++, D_800A26D8_main);
     func_80062884_main(dl, D_800D5550_main);
@@ -342,6 +358,7 @@ void func_80062844_main(Gfx **dl) {
 void func_800341D0_main(Gfx **dl, s32 img, s32 arg2, s32 arg3, s32 width, s32 height, s32 uls, s32 ult,
                         s32 lrs, s32 lrt, s32 pal, s32 cms, s32 cmt, s32 masks, s32 maskt, s32 shifts, s32 shiftt);
 
+// Draws a 320x240 16-bit image to the screen in 64x16 tiles.
 void func_80062884_main(Gfx **dl, s32 img) {
     s16 y;
     s16 x;
@@ -357,6 +374,7 @@ void func_80062884_main(Gfx **dl, s32 img) {
 extern s32 currFrameBuffer;
 extern Gfx D_800A2738_main[];
 
+// Draws the frame shrinking toward the top left corner while darkening it.
 s32 func_80062A30_main(Gfx **dl) {
     f32 scale;
     f32 inv;
@@ -405,6 +423,7 @@ s32 func_80062A30_main(Gfx **dl) {
 }
 
 
+// Iris transition opening up.
 s32 func_80063454_main(s32 arg0) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
@@ -419,6 +438,7 @@ s32 func_80063454_main(s32 arg0) {
     return 1;
 }
 
+// Iris transition closing.
 s32 func_80063510_main(s32 arg0) {
     f32 t;
 
@@ -436,6 +456,7 @@ s32 func_80063510_main(s32 arg0) {
     return 1;
 }
 
+// Loads a mask picture from data file arg0 and records its size.
 void *func_800635F4_main(s32 arg0) {
     u8 *data = DataRead(arg0);
     u8 *p = data + (data[2] << 8) + data[3];
@@ -449,6 +470,7 @@ void *func_800635F4_main(s32 arg0) {
     return data;
 }
 
+// Draws the mask centered at the size given by progress (1.0 = 320 wide) and fills the area outside it.
 void func_800636D8_main(s32 arg0, f32 progress, f32 alpha) {
     Gfx **dl = (Gfx **)arg0;
     s16 x0;
@@ -502,6 +524,7 @@ void func_800636D8_main(s32 arg0, f32 progress, f32 alpha) {
     }
 }
 
+// Spreading blocks transition, uncovering.
 s32 func_800640EC_main(s32 arg0) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
@@ -518,6 +541,7 @@ s32 func_800640EC_main(s32 arg0) {
 
 #define WIPE_TEX_MASK(n) ((n) < 3 ? 1 : (n) < 5 ? 2 : (n) < 9 ? 3 : (n) < 17 ? 4 : (n) < 33 ? 5 : (n) < 65 ? 6 : (n) < 129 ? 7 : (n) < 257 ? 8 : 9)
 
+// Draws squares spreading out from the center in a diamond, as far as arg1 (0 to 1) says.
 void func_800641C8_main(Gfx **dl, f32 arg1) {
     s16 i;
     f32 alpha;
@@ -594,6 +618,7 @@ void func_800641C8_main(Gfx **dl, f32 arg1) {
 }
 
 
+// Spreading blocks transition, covering.
 s32 func_80065094_main(s32 arg0) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
@@ -608,6 +633,7 @@ s32 func_80065094_main(s32 arg0) {
     return 1;
 }
 
+// Bands transition, uncovering.
 s32 func_8006515C_main(Gfx **dl) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
@@ -626,6 +652,7 @@ s32 func_8006515C_main(Gfx **dl) {
         wipeCmd->words.w1 = (u32)(cmd1); \
     } while (0)
 
+// Draws ten horizontal bands that thicken with progress, with the loaded picture showing inside them.
 void func_800651F0_main(Gfx **dl, f32 progress) {
     s16 i;
     s32 center;
@@ -871,6 +898,7 @@ void func_800651F0_main(Gfx **dl, f32 progress) {
 
 #undef WIPE_EMIT
 
+// Bands transition, covering. arg1 is the picture's data file (0 = none).
 s32 func_80065C9C_main(Gfx **dl, s32 arg1) {
     if (D_800D0A3C_main == 0.0f) {
         return 0;
@@ -889,6 +917,7 @@ s32 func_80065C9C_main(Gfx **dl, s32 arg1) {
     return 1;
 }
 
+// Grows a mask shape to twice the screen size while fading it in the second half.
 s32 func_80065D80_main(s32 arg0) {
     f32 half;
     f32 scale;
@@ -914,6 +943,7 @@ s32 func_80065D80_main(s32 arg0) {
     return 1;
 }
 
+// Shrinks a mask shape from twice the screen size, fading in over the first half.
 s32 func_80065E88_main(s32 arg0) {
     f32 half;
     f32 scale;
@@ -941,6 +971,7 @@ s32 func_80065E88_main(s32 arg0) {
 
 void func_8006619C_main(Gfx **gfx);
 
+// Allocates a picture buffer and adds a draw callback that copies the screen into it.
 void func_80065F8C_main(void) {
     Gfx *gfx;
 
@@ -954,6 +985,7 @@ void func_80065F8C_main(void) {
     D_800BDA78_main = 0;
 }
 
+// Returns 1 once the capture has run for 3 frames, and removes the capture callback.
 s32 func_80066048_main(void) {
     if (D_800BDA78_main < 3) {
         return 0;
@@ -965,6 +997,7 @@ s32 func_80066048_main(void) {
 
 void func_800661D4_main(Gfx **gfx);
 
+// Draws the saved picture half transparent over the scene every frame.
 void func_8006608C_main(void) {
     Gfx *gfx;
 
@@ -978,27 +1011,32 @@ void func_8006608C_main(void) {
     gSPEndDisplayList(gfx);
 }
 
+// Frees the saved picture and its callback.
 void func_80066164_main(void) {
     func_80019C00_main(D_800BDA7C_main);
     func_80019C00_main(D_800BDA70_main);
     func_8001ACDC_main(D_800BDA82_main);
 }
 
+// Capture callback. Counts the frames it has run.
 void func_8006619C_main(Gfx **gfx) {
     gSPDisplayList((*gfx)++, D_800BDA7C_main);
     D_800BDA78_main++;
 }
 
+// Draw callback for the saved picture.
 void func_800661D4_main(Gfx **gfx) {
     gSPDisplayList((*gfx)++, D_800BDA7C_main);
 }
 
+// Takes over the cross fade's saved picture, and stops the wipe from freeing it.
 void func_800661F8_main(void) {
     D_800BDA70_main = D_800A26D4_main;
     D_800BDA74_main = D_800D5550_main;
     D_800D5304_main = 1;
 }
 
+// Frees a picture taken over by func_800661F8_main.
 void func_80066228_main(void) {
     func_80019C00_main(D_800BDA7C_main);
     HuMemMemoryFreePerm(D_800BDA70_main);

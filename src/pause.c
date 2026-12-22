@@ -58,6 +58,7 @@ extern u8 D_800D2008_main;
 extern s8 D_800D2132_main;
 extern s16 D_800D6ADA_main;
 
+// Clears every player's minigame coins, except in minigame type 6.
 void func_80045350_main(void) {
     s32 var_v1;
 
@@ -72,11 +73,14 @@ void func_80045350_main(void) {
     }
 }
 
+// Starts the process that shows the minigame's information on the pause screen.
 void func_800453BC_main(void) {
     D_800CE298_main = omAddPrcObj(func_800453FC_main, 0x3FFF, 0x800, 0);
     omPrcSetStatBit(D_800CE298_main, 0xA0);
 }
 
+// Draws the header image, two text rows with player faces and a button hint.
+// With more than two text entries, L or R switches to the second page.
 void func_800453FC_main(void) {
     void *temp_v0_3;
     s16 sp18[4];
@@ -162,6 +166,7 @@ void func_800453FC_main(void) {
     }
 }
 
+// Puts the four players' faces in a window, ordered by team.
 void func_80045964_main(s16 arg0, s16 arg1) {
     u8 sp10[4];
     s16 var_a2;
@@ -185,6 +190,7 @@ void func_80045964_main(s16 arg0, s16 arg1) {
     }
 }
 
+// Removes the windows, sprite and process made by func_800453FC_main.
 void func_80045A90_main(void) {
     s16 i;
 
@@ -198,6 +204,7 @@ void func_80045A90_main(void) {
     omDelPrcObj(D_800CE298_main);
 }
 
+// Creates one of the pause screen's text windows and returns its id.
 s16 func_80045B24_main(s16 arg0, s16 arg1) {
     TextWindow *temp_v0_2;
     s16 temp_v0;
@@ -214,6 +221,7 @@ s16 func_80045B24_main(s16 arg0, s16 arg1) {
     return temp_v0;
 }
 
+// Finds the voice line matching the low byte of a sound code, or -1.
 s32 func_80045BF0_main(s32 arg0) {
     u32 var_v0;
     u32 var_v1;
@@ -229,6 +237,7 @@ s32 func_80045BF0_main(s32 arg0) {
     return var_v1;
 }
 
+// Empties the pending voice slots.
 void func_80045C2C_main(void) {
     s32 var_v1;
 
@@ -238,7 +247,8 @@ void func_80045C2C_main(void) {
     }
 }
 
-// TODO: type of arg1 assumed. Implies unk06 and unk07.
+// Splits a sound code into a voice line (low byte) and a character (third byte), and looks up
+// the base sound id and start delay. Returns the delay, or -1 if this character has no such line.
 s16 func_80045C64_main(u32 arg0, D_800B2350_main_Struct *arg1) {
     s32 temp_v0;
     s32 var_v1;
@@ -279,6 +289,7 @@ s16 func_80045C64_main(u32 arg0, D_800B2350_main_Struct *arg1) {
 void func_80045D38_main(omObjData *);
 void func_8004AE00_main(s16 arg0, s16 arg1);
 
+// Object function: counts down each character's delay, then plays the line with its pan and volume.
 void func_80045D38_main(omObjData *obj) {
     s32 i;
     s16 id;
@@ -317,18 +328,23 @@ void func_80045D38_main(omObjData *obj) {
     }
 }
 
+// Queues a character voice line with default pan, volume and channel.
 omObjData *func_80045ED0_main(u32 arg0) {
     return func_80045F48_main(arg0, -1, -1, -1);
 }
 
+// Queues a voice line with a pan.
 omObjData *func_80045EF4_main(u32 arg0, s16 arg1) {
     return func_80045F48_main(arg0, arg1, -1, -1);
 }
 
+// Queues a voice line with a pan on one player's channels.
 omObjData *func_80045F1C_main(u32 arg0, s16 arg1, s16 arg2) {
     return func_80045F48_main(arg0, arg1, -1, arg2);
 }
 
+// Queues a voice line with pan (arg1), volume (arg2) and player channel (arg3); -1 means default.
+// One line can be pending per character. Returns the update object.
 omObjData *func_80045F48_main(u32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     D_800B2350_main_Struct sp18;
     omObjData *temp_v0_2;
@@ -350,6 +366,7 @@ omObjData *func_80045F48_main(u32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     return D_800B2390_main;
 }
 
+// Starts a color animation on a model's "aura" part; arg1 is how fast the bands move.
 void func_80046030_main(s16 arg0, s16 arg1) {
     HmfData *temp_s0 = HmfModelData[arg0].hmf;
     HmfModelData_Unk64_Unk60_Unk54_Struct *var_a0;
@@ -378,11 +395,12 @@ void func_80046030_main(s16 arg0, s16 arg1) {
     D_800B23A0_main = D_800B23A4_main = D_800B23A8_main = 1.0f;
 }
 
+// func_80046030_main at speed 5.
 void func_800461B4_main(s16 arg0) {
     func_80046030_main(arg0, 5);
 }
 
-// TODO: doesn't work with -Wa,--vr4300mul-off.
+// Every frame, colors each vertex by its distance from the origin, cycling through 8 colors.
 void func_800461D8_main(void) {
     s32 var_s1 = 0;
     UnkPausePrcData *temp_s4 = HuPrcCurrentGet()->user_data;
@@ -421,6 +439,7 @@ void func_800461D8_main(void) {
     }
 }
 
+// Stops the aura animation on a model.
 void func_80046558_main(s16 arg0) {
     Process *temp_s0 = (void *)HmfModelData[arg0].unkBC; // TODO
 
@@ -428,6 +447,7 @@ void func_80046558_main(s16 arg0) {
     omDelPrcObj(temp_s0);
 }
 
+// Scales the aura's red, green and blue (shared by every aura; the first argument is unused).
 void func_800465A8_main(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     D_800B23A0_main = arg1;
     D_800B23A4_main = arg2;

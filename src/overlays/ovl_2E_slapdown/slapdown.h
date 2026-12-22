@@ -8,11 +8,11 @@
 //
 // Four players stand in the corners. A screen picks one of five pictures; nine spinning cards
 // then stop one at a time and show a picture. A player presses A to slap. Pressing while a card
-// with the picked picture is shown counts, and the earlier the press the better the place.
+// with the picked picture is shown counts, and the earlier the press the better the place (the timer counts down, so a larger pressTime is earlier).
 // Pressing at the wrong time throws the player off. The game goes on to another card until the
 // picked picture has been shown or three players have pressed wrongly. If nobody was right and
-// exactly one player never pressed, that player takes first place. The place is kept in
-// bonusCoin, 0 for first.
+// exactly one player never pressed, that player takes first place; in any other case without a
+// right press all four get fourth place. The place is kept in bonusCoin, 0 for first.
 //
 // slapdown_State: 0 intro, 1 the screen picks the picture, 2 "start" message, 3 cards spinning,
 // 4 one card slowing down, 5 card shown, 6 "finish" message, 7 and 8 places shown, 9 leave.

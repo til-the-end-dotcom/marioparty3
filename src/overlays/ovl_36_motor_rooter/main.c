@@ -1139,7 +1139,7 @@ void m254_PlaceWall(FuncContext *ctx) {
             m254_MakeRotXMtx(rotX, pitch);
             m254_MakeRotYMtx(rotY, point->rot.y);
             m254_MultiplyMtx(rotX, rotY, mtx);
-            func_801114B0_motor_rooter(mtx, &ofs, pos);
+            m254_RotateOffset(mtx, &ofs, pos);
             model->pos.x = point->center.x + pos[0];
             model->pos.y = point->center.y + pos[1];
             model->pos.z = point->center.z + pos[2];
@@ -1303,7 +1303,7 @@ void m254_PlaceItem(FuncContext *ctx) {
     m254_MakeRotXMtx(rotX, pitch);
     m254_MakeRotYMtx(rotY, point->rot.y);
     m254_MultiplyMtx(rotX, rotY, mtx);
-    func_801114B0_motor_rooter(mtx, &ofs, pos);
+    m254_RotateOffset(mtx, &ofs, pos);
     model->pos.x = m254_path[m254_minigame->itemPos[view->modelItem[i]]].center.x + pos[0];
     model->pos.y = m254_path[m254_minigame->itemPos[view->modelItem[i]]].center.y + pos[1];
     model->pos.z = m254_path[m254_minigame->itemPos[view->modelItem[i]]].center.z + pos[2];
@@ -1688,7 +1688,7 @@ void m254_UpdatePlayerPosition(FuncContext *ctx) {
     m254_MakeRotXMtx(rotX, CRotM[cam].x);
     m254_MakeRotYMtx(rotY, CRotM[cam].y);
     m254_MultiplyMtx(rotX, rotY, mtx);
-    func_801114B0_motor_rooter(mtx, &ofs, pos);
+    m254_RotateOffset(mtx, &ofs, pos);
     object->trans.x = CenterM[cam].x + pos[0];
     object->trans.y = CenterM[cam].y + pos[1];
     object->trans.z = CenterM[cam].z + pos[2];
@@ -1732,7 +1732,7 @@ void m254_UpdateVehiclePosition(FuncContext *ctx) {
         m254_MakeRotXMtx(rotX, CRotM[cam].x);
         m254_MakeRotYMtx(rotY, CRotM[cam].y);
         m254_MultiplyMtx(rotX, rotY, mtx);
-        func_801114B0_motor_rooter(mtx, &ofs, pos);
+        m254_RotateOffset(mtx, &ofs, pos);
         HmfModelData[object->model[9]].pos.x = CenterM[cam].x + pos[0];
         HmfModelData[object->model[9]].pos.y = CenterM[cam].y + pos[1];
         HmfModelData[object->model[9]].pos.z = CenterM[cam].z + pos[2];
@@ -1757,7 +1757,7 @@ void m254_UpdateVehiclePosition(FuncContext *ctx) {
         m254_MakeRotXMtx(rotX, CRotM[cam].x);
         m254_MakeRotYMtx(rotY, CRotM[cam].y);
         m254_MultiplyMtx(rotX, rotY, mtx);
-        func_801114B0_motor_rooter(mtx, &ofs, pos);
+        m254_RotateOffset(mtx, &ofs, pos);
         HmfModelData[object->model[10]].pos.x = CenterM[cam].x + pos[0];
         HmfModelData[object->model[10]].pos.y = CenterM[cam].y + pos[1];
         HmfModelData[object->model[10]].pos.z = CenterM[cam].z + pos[2];
@@ -2130,7 +2130,7 @@ void m254_PlaceEffect(omObjData *object, s16 type, s16 no) {
     m254_MakeRotXMtx(rotX, CRotM[view].x);
     m254_MakeRotYMtx(rotY, CRotM[view].y);
     m254_MultiplyMtx(rotX, rotY, mtx);
-    func_801114B0_motor_rooter(mtx, &ofs, pos);
+    m254_RotateOffset(mtx, &ofs, pos);
     model->pos.x = CenterM[view].x + pos[0];
     model->pos.y = CenterM[view].y + pos[1];
     model->pos.z = CenterM[view].z + pos[2];

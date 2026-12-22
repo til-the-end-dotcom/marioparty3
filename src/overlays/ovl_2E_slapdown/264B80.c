@@ -1369,7 +1369,7 @@ void slapdown_PlaceCalc(void) {
     s16 min;
     s16 found;
     s16 scored = 0;
-    s16 missed = 0;
+    s16 notPressed = 0;
 
     for (i = 0; i < 4; i++) {
         wk[i] = &slapdown_Player[i];
@@ -1380,14 +1380,14 @@ void slapdown_PlaceCalc(void) {
             found = 1;
         }
         if (wk[i]->pressTime == -2) {
-            missed++;
+            notPressed++;
         }
         if (wk[i]->pressTime >= 0) {
             scored++;
         }
     }
     if (scored == 0) {
-        if (missed == 1) {
+        if (notPressed == 1) {
             for (i = 0; i < 4; i++) {
                 if (wk[i]->pressTime == -1) {
                     wk[i]->place = 1;

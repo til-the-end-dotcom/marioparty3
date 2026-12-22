@@ -182,7 +182,7 @@ void m257_MakeTranslationMtx(f32* out, f32 x, f32 y, f32 z);
 void m257_MakeRotXMtx(f32* out, f32 angle);
 void m257_MakeRotYMtx(f32* out, f32 angle);
 void m257_MultiplyMtx(f32* a, f32* b, f32* out);
-void func_8010E214_tick_tock_hop(f32* arg0, f32* out);
+void m257_MtxMulTranslation(f32* arg0, f32* out);
 void m257_MakeTransformMtx(f32 transX, f32 transY, f32 transZ, f32 rotX, f32 rotY, f32 rotZ, f32* out);
 void m257_ApplyTransformMtx(Vec* in, s16 n, f32* mtx, Vec* out);
 

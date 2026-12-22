@@ -3,8 +3,8 @@
 
 #include "overlays/ovl_39.h"
 
-// Tick Tock Hop (m257): two players stand on one hand of a giant clock while the other hand
-// sweeps round. Press A to jump over it. The sweeping hand speeds up with every pass and both
+// Tick Tock Hop (m257): two players stand on the short hand of a giant clock while the long
+// hand sweeps round. Press A to jump over it. The sweeping hand speeds up with every pass and both
 // hands can change speed or direction. If one player is hit, the other wins 10 coins; if both
 // are hit, or the count reaches 99 jumps, it is a draw.
 //

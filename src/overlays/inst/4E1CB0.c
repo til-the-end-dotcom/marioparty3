@@ -14,7 +14,8 @@ typedef struct InstPos {
 } InstPos;
 s16 Hu3DObjIndexGet(HmfData *, char *);
 
-void func_80108AF0_inst(s16 model, void *decodeData, void *imageData, u8 *alphaData) {
+// Decode the preview picture and draw it on the screen model.
+void inst_CreatePreviewPicture(s16 model, void *decodeData, void *imageData, u8 *alphaData) {
     HmfData *hmf;
     u16 *pixels;
     u8 *work;

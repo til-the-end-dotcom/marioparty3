@@ -1201,7 +1201,7 @@ u32 filesel_CursorFirstSet(void) {
     }
 }
 
-// Count the file slots in one state
+// Count the empty files
 s32 filesel_EmptyFileCount(void) {
     s32 i;
     s32 total;
@@ -4746,8 +4746,8 @@ void filesel_StoryDataClear(s32 arg0) {
 
 void SLLoadBoard(void);
 
-// Clear the second saved game summary of a file
-void filesel_SummaryBClear(s32 arg0) {
+// Clear the board game summary of a file, then fill it in if a board game is saved (flag 0x16).
+void filesel_BoardSummaryRead(s32 arg0) {
     s8 n;
 
     filesel_Files[arg0].summary[1].mode = 0;
@@ -4769,8 +4769,8 @@ void filesel_SummaryBClear(s32 arg0) {
     }
 }
 
-// Clear the first saved game summary of a file
-void filesel_SummaryAClear(s32 arg0) {
+// Clear the duel summary of a file, then fill it in if a duel is saved (flag 0x17).
+void filesel_DuelSummaryRead(s32 arg0) {
     s8 n;
 
     filesel_Files[arg0].summary[0].mode = 0;
@@ -4810,8 +4810,8 @@ void filesel_FileInfoRead(u32 file) {
         filesel_Files[file].unk_01[0] = 0;
     }
     filesel_StoryDataClear(file);
-    filesel_SummaryBClear(file);
-    filesel_SummaryAClear(file);
+    filesel_BoardSummaryRead(file);
+    filesel_DuelSummaryRead(file);
 }
 
 extern u8 D_800D20EC_main;

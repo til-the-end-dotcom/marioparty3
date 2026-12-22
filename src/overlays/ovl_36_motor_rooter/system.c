@@ -938,7 +938,7 @@ void m254_MultiplyMtx(f32 *a, f32 *b, f32 *out) {
 }
 
 // Turn an offset by a matrix.
-void func_801114B0_motor_rooter(f32 *arg0, Vec *arg1, f32 *out) {
+void m254_RotateOffset(f32 *arg0, Vec *arg1, f32 *out) {
     *(out++) = arg1->x * M_ID(arg0, 0, 0) + arg1->y * M_ID(arg0, 1, 0) + arg1->z * M_ID(arg0, 2, 0);
     *(out++) = arg1->x * M_ID(arg0, 0, 1) + arg1->y * M_ID(arg0, 1, 1) + arg1->z * M_ID(arg0, 2, 1);
     *(out++) = arg1->x * M_ID(arg0, 0, 2) + arg1->y * M_ID(arg0, 1, 2) + arg1->z * M_ID(arg0, 2, 2);

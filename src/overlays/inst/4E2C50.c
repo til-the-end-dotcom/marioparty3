@@ -1,15 +1,15 @@
 #include "common.h"
 
-extern s8 D_8010D550_inst;
-extern s8 D_8010D551_inst;
-extern s8 D_8010D5B0_inst;
-extern s16 D_8010DCA8_inst;
-extern s8 D_8010D408_inst;
-extern s32 D_8010D440_inst;
+extern s8 inst_turnStart;
+extern s8 inst_turnDone;
+extern s8 inst_titleStart;
+extern s16 inst_window;
+extern s8 inst_skipIntro;
+extern s32 inst_windowOpen;
 
-extern void (*D_8010DC94_inst)(void);
+extern void (*inst_iconsFunc)(void);
 
-void func_8010AC30_inst(void);
+void inst_IconsStartTurn(void);
 
 typedef struct InstSpriteTable {
     /* 0x00 */ s16 index;
@@ -18,37 +18,38 @@ typedef struct InstSpriteTable {
     /* 0x58 */ f32 x;
     /* 0x5C */ f32 y;
 } InstSpriteTable;
-extern InstSpriteTable D_8010DCE0_inst;
+extern InstSpriteTable inst_titleText;
 
-extern void (*D_8010DCA4_inst)(void);
-void func_8010BE78_inst(void);
+extern void (*inst_windowFunc)(void);
+void inst_TitleSlideIn(void);
 
-extern InstSpriteTable D_8010DD58_inst;
+extern InstSpriteTable inst_practiceText;
 
-u16 func_8010C8E0_inst(s32);
-void func_8010D044_inst(void);
-void func_8010C124_inst(void);
-extern s8 D_8010D409_inst;
+u16 inst_ButtonsPressedGet(s32);
+void inst_RulesShow(void);
+void inst_UpdatePages(void);
+extern s8 inst_starting;
 
-extern s8 D_8010D40A_inst;
-extern void (*D_8010DDD4_inst)(omObjData *);
-extern omObjData *D_8010DDD0_inst;
-extern s32 D_8010DC40_inst;
-extern s16 D_8010DC42_inst; // low half of D_8010DC40_inst
+extern s8 inst_minigameType;
+extern void (*inst_goombaFunc)(omObjData *);
+extern omObjData *inst_goombaObj;
+extern s32 inst_goombaFaceAnim;
+extern s16 inst_goombaFaceAnimLow; // low half of inst_goombaFaceAnim
 void Hu3DModelHookSet(s16, s16, char *);
-void func_80109E94_inst(omObjData *obj);
-void func_8010A0E8_inst(omObjData *obj);
+void inst_GoombaWaitStart(omObjData *obj);
+void inst_GoombaLand(omObjData *obj);
 
-void func_80109A90_inst(void) {
+// Process: load the Goomba host and run its function.
+void inst_GoombaProc(void) {
     omObjData *obj;
     void *data;
 
     obj = omAddObj(0x19, 5, 8, -1, NULL);
-    D_8010DDD0_inst = obj;
+    inst_goombaObj = obj;
     obj->model[0] = ModelRead3(0xA00A5, 0x16A9);
     MotionRead(obj, 0, 0xA00B4);
     MotionRead(obj, 1, 0xA00B5);
-    if (D_8010D40A_inst == 3) {
+    if (inst_minigameType == 3) {
         obj->model[1] = ModelRead3(0x170047, 0x16B9);
         Hu3DModelAttrChange(obj->model[1], 0x4000, 0x4000);
         Hu3DMotionAttrChange(obj->model[1], 2, 2);
@@ -58,14 +59,14 @@ void func_80109A90_inst(void) {
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
     data = DataRead(0xA00B8);
-    D_8010DC40_inst = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "c164m_0_DEF");
+    inst_goombaFaceAnim = (s16)HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "c164m_0_DEF");
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
-    HmfAnimFlagSet(D_8010DC42_inst, 1, 0);
-    HmfAnimBankSet(D_8010DC42_inst, 0);
-    obj->trans.x = (D_8010D40A_inst == 3) ? -86.0f : -91.0f;
-    obj->trans.y = (D_8010D40A_inst == 3) ? -150.0f : -164.0f;
+    HmfAnimFlagSet(inst_goombaFaceAnimLow, 1, 0);
+    HmfAnimBankSet(inst_goombaFaceAnimLow, 0);
+    obj->trans.x = (inst_minigameType == 3) ? -86.0f : -91.0f;
+    obj->trans.y = (inst_minigameType == 3) ? -150.0f : -164.0f;
     obj->trans.z = 210.0f;
     obj->rot.x = -20.0f;
     obj->rot.y = 15.0f;
@@ -74,80 +75,85 @@ void func_80109A90_inst(void) {
     obj->scale.x = obj->scale.y = obj->scale.z = 0.4f;
     Hu3DModelScaleSet(obj->model[0], 0.4f, 0.4f, 0.4f);
     Hu3DModelAttrChange(obj->model[0], 4, 4);
-    if (D_8010D408_inst == 1) {
+    if (inst_skipIntro == 1) {
         Hu3DMotionCopy(obj->model[0], obj->motion[0]);
         Hu3DMotionAttrChange(obj->model[0], 2, 2);
         Hu3DModelAttrChange(obj->model[0], 4, 0);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
-        obj->trans.x = (D_8010D40A_inst == 3) ? -86.0f : -91.0f;
-        obj->trans.y = (D_8010D40A_inst == 3) ? 50.0f : 36.0f;
+        obj->trans.x = (inst_minigameType == 3) ? -86.0f : -91.0f;
+        obj->trans.y = (inst_minigameType == 3) ? 50.0f : 36.0f;
         obj->trans.z = 210.0f;
         obj->rot.x = -20.0f;
         obj->rot.y = 15.0f;
-        D_8010DDD4_inst = func_8010A0E8_inst;
+        inst_goombaFunc = inst_GoombaLand;
     } else {
-        D_8010DDD4_inst = func_80109E94_inst;
+        inst_goombaFunc = inst_GoombaWaitStart;
     }
     while (TRUE) {
-        D_8010DDD4_inst(obj);
+        inst_goombaFunc(obj);
         HuPrcVSleep();
     }
 }
 
-extern void (*D_8010DDD4_inst)(omObjData *);
-void func_80109F50_inst(omObjData *obj);
+extern void (*inst_goombaFunc)(omObjData *);
+void inst_GoombaDelay(omObjData *obj);
 
-void func_80109E94_inst(omObjData *obj) {
-    obj->trans.x = (D_8010D40A_inst == 3) ? -86.0f : -91.0f;
-    obj->trans.y = (D_8010D40A_inst == 3) ? -150.0f : -164.0f;
+// Put the Goomba below the screen.
+void inst_GoombaWaitStart(omObjData *obj) {
+    obj->trans.x = (inst_minigameType == 3) ? -86.0f : -91.0f;
+    obj->trans.y = (inst_minigameType == 3) ? -150.0f : -164.0f;
     obj->trans.z = 210.0f;
     obj->rot.x = -20.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    D_8010DDD4_inst = func_80109F50_inst;
+    inst_goombaFunc = inst_GoombaDelay;
 }
 
-extern s32 D_8010D540_inst;
-extern void (*D_8010DDD4_inst)(omObjData *);
-void func_8010A000_inst(omObjData *obj);
-void func_8010C8D0_inst(void);
+extern s32 inst_goombaWait;
+extern void (*inst_goombaFunc)(omObjData *);
+void inst_GoombaJumpIn(omObjData *obj);
+void inst_SetTitleStart(void);
 
-void func_80109F50_inst(omObjData *obj) {
-    if (++D_8010D540_inst >= 110) {
+// Wait 110 frames, then show the Goomba.
+void inst_GoombaDelay(omObjData *obj) {
+    if (++inst_goombaWait >= 110) {
         Hu3DMotionCopy(obj->model[0], obj->motion[1]);
         Hu3DMotionAttrChange(obj->model[0], 2, 0);
         Hu3DModelAttrChange(obj->model[0], 4, 0);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
         HuAudFXPlay(0x25B);
-        D_8010DDD4_inst = func_8010A000_inst;
-        D_8010D540_inst = 0;
-        func_8010C8D0_inst();
+        inst_goombaFunc = inst_GoombaJumpIn;
+        inst_goombaWait = 0;
+        inst_SetTitleStart();
     }
 }
 
-extern s32 D_8010D544_inst;
+extern s32 inst_goombaJumpFrame;
 
-void func_8010A000_inst(omObjData *obj) {
-    D_8010D544_inst++;
-    obj->trans.y = sindf(D_8010D544_inst * 5) * 200.0f + ((D_8010D40A_inst == 3) ? -150.0f : -164.0f);
-    if (D_8010D544_inst > 16) {
-        obj->trans.y = (D_8010D40A_inst == 3) ? 50.0f : 36.0f;
-        D_8010D544_inst = 0;
-        D_8010DDD4_inst = func_8010A0E8_inst;
+// Jump the Goomba up into view.
+void inst_GoombaJumpIn(omObjData *obj) {
+    inst_goombaJumpFrame++;
+    obj->trans.y = sindf(inst_goombaJumpFrame * 5) * 200.0f + ((inst_minigameType == 3) ? -150.0f : -164.0f);
+    if (inst_goombaJumpFrame > 16) {
+        obj->trans.y = (inst_minigameType == 3) ? 50.0f : 36.0f;
+        inst_goombaJumpFrame = 0;
+        inst_goombaFunc = inst_GoombaLand;
     }
 }
 
-void func_8010C848_inst(void);
-void func_8010A1BC_inst(void);
+void inst_OpenWindow(void);
+void inst_GoombaIdle(void);
 
-void func_8010A0E8_inst(omObjData *obj) {
+// Near the end of the motion, blend into the talking motion and open the window.
+void inst_GoombaLand(omObjData *obj) {
     s16 model = obj->model[0];
 
     if (D_800CCF58_main[HmfModelData[model].unk02].unk02 <= HmfModelData[model].unk40 + 15.0f) {
         Hu3DMotionShiftSet(model, HmfModelData[obj->motion[0]].unk02, 0, 30, 2);
-        func_8010C848_inst();
-        D_8010DDD4_inst = (void (*)(omObjData *))func_8010A1BC_inst;
+        inst_OpenWindow();
+        inst_goombaFunc = (void (*)(omObjData *))inst_GoombaIdle;
     }
 }
 
-void func_8010A1BC_inst(void) {
+// Do nothing.
+void inst_GoombaIdle(void) {
 }

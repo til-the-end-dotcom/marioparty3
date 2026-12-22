@@ -3,9 +3,9 @@
 
 #include "overlays/ovl_36.h"
 
-// Motor Rooter (m254): two players race along a winding course, each on their own half of the
-// screen. The course has eight lanes around it and the stick turns from lane to lane. Items
-// raise the boost level (up to 5), which wears off over time, and hitting a wall away from its
+// Motor Rooter (m254): two players race in hover cars through a winding pipe, each on their own half of the
+// screen. The pipe has eight lanes around its inside and the stick turns from lane to lane. Items
+// (arrows) raise the boost level (up to 5), which wears off over time, and hitting a wall away from its
 // opening takes up to three levels. The first to the finish wins 10 coins. After 60 seconds
 // with no winner it is a draw.
 //

@@ -1,73 +1,73 @@
 #include "common.h"
 
-void func_80105D9C_inst(omObjData *);  /* extern */
-void func_801061EC_inst(void);         /* extern */
-void func_80106310_inst(omObjData *);  /* extern */
-void func_80106388_inst(void);         /* extern */
-void func_8010674C_inst(omObjData *);  /* extern */
-void func_801067CC_inst(void);         /* extern */
-void func_80106850_inst(Vec *, Vec *); /* extern */
-void func_80106898_inst(void);         /* extern */
-void func_80106EB4_inst(void);         /* extern */
-void func_80107308_inst(void);         /* extern */
-void func_80107470_inst(void);         /* extern */
-void func_80108350_inst(void);         /* extern */
-void func_801094B0_inst(void);         /* extern */
-void func_80109A90_inst(void);         /* extern */
-void func_8010A1D0_inst(void);         /* extern */
-void func_8010B990_inst(void);         /* extern */
+void inst_UpdateScene(omObjData *);  /* extern */
+void inst_StartMinigame(void);         /* extern */
+void inst_CheckExitRequest(omObjData *);  /* extern */
+void inst_CreateBackground(void);         /* extern */
+void inst_CameraApply(omObjData *);  /* extern */
+void inst_CameraReset(void);         /* extern */
+void inst_CalcCameraPitch(Vec *, Vec *); /* extern */
+void inst_ChooseItems(void);         /* extern */
+void inst_ShuffleTeams(void);         /* extern */
+void inst_ChoosePreviewFile(void);         /* extern */
+void inst_SceneProc(void);         /* extern */
+void inst_GuideProc(void);         /* extern */
+void inst_ItemHostProc(void);         /* extern */
+void inst_GoombaProc(void);         /* extern */
+void inst_IconsProc(void);         /* extern */
+void inst_WindowProc(void);         /* extern */
 
-extern s8 D_8010D400_inst[7];
-extern s8 D_8010D407_inst;
-extern s8 D_8010D408_inst;
-extern s8 D_8010D40A_inst;
-extern s8 D_8010D40B_inst;
-extern s8 D_8010D411_inst;
-extern Vec D_8010D45C_inst;
-extern Vec D_8010D48C_inst;
-void func_80107BF8_inst(omObjData *obj);
-extern void (*D_8010DDDC_inst)();
-extern void *D_8010DC10_inst;
-extern void *D_8010DC14_inst;
-extern void *D_8010DC18_inst;
-extern f32 D_8010D414_inst;
-extern s8 D_8010D4A8_inst;
+extern s8 inst_playerOrder[7];
+extern s8 inst_fromPractice;
+extern s8 inst_skipIntro;
+extern s8 inst_minigameType;
+extern s8 inst_minigameNo;
+extern s8 inst_hostType;
+extern Vec inst_eyeView2;
+extern Vec inst_atView2;
+void inst_ScenePop(omObjData *obj);
+extern void (*inst_sceneFunc)();
+extern void *inst_previewImage;
+extern void *inst_previewAlpha;
+extern void *inst_previewHeader;
+extern f32 inst_cameraPitch;
+extern s8 inst_exitStarted;
 
 typedef struct InstHook {
     omObjData *obj;
     void (*func)(omObjData *);
 } InstHook;
 
-extern InstHook D_8010DDD8_inst;
+extern InstHook inst_scene;
 
-void func_80107A24_inst(omObjData *obj);
+void inst_SceneTurn(omObjData *obj);
 
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
-extern Vec D_8010D418_inst;
-extern Vec D_8010D424_inst;
-extern Vec D_8010D430_inst;
+extern Vec inst_eye;
+extern Vec inst_at;
+extern Vec inst_up;
 
-extern s32 D_8010D520_inst;
-void func_80108870_inst(omObjData *);
-extern void (*D_8010DDE4_inst)(omObjData *);
+extern s32 inst_guideWait;
+void inst_GuideJumpIn(omObjData *);
+extern void (*inst_guideFunc)(omObjData *);
 
-extern s32 D_8010D658_inst[];
+extern s32 inst_backgroundFiles[];
 void espAttrSet(u16, u16);
 
-extern s32 D_8010D530_inst;
-extern void (*D_8010DDEC_inst)(void);
-void func_801098D8_inst(omObjData *obj);
-void func_8010C8D0_inst(void);
+extern s32 inst_itemHostWait;
+extern void (*inst_itemHostFunc)(void);
+void inst_ItemHostJumpIn(omObjData *obj);
+void inst_SetTitleStart(void);
 
-extern Vec D_8010D450_inst;
-extern Vec D_8010D480_inst;
+extern Vec inst_eyeView1;
+extern Vec inst_atView1;
 
-void func_8010986C_inst(omObjData *);
+void inst_ItemHostDelay(omObjData *);
 
-s8 func_8010B10C_inst(void);
-void func_801079CC_inst(omObjData *);
+s8 inst_TurnStartCheck(void);
+void inst_SceneStartTurn(omObjData *);
 
 typedef struct InstScaleNode {
     /* 0x00 */ s16 count;
@@ -91,18 +91,19 @@ typedef struct InstSceneFiles {
     /* 0x04 */ s32 extra;
 } InstSceneFiles;
 
-extern s32 D_8010D4A4_inst;
-extern InstNameList *D_8010D4C0_inst[][2];
-extern const InstSceneFiles D_8010D90C_inst[];
-extern const s32 D_8010D954_inst[];
+extern s32 inst_previewFile;
+extern InstNameList *inst_hookLists[][2];
+extern const InstSceneFiles inst_sceneFiles[];
+extern const s32 inst_frameFiles[];
 u16 ModelRead2(s32, s32);
 InstScaleNode *Hu3DModelObjGroupGet(s16, char *);
-void func_80107938_inst(omObjData *);
-void func_80107EE0_inst(void);
-void func_8010815C_inst(omObjData *);
-void func_80108AF0_inst(s16, void *, void *, u8 *);
+void inst_SceneWaitStart(omObjData *);
+void inst_SceneDestroy(void);
+void inst_SceneSkipIntro(omObjData *);
+void inst_CreatePreviewPicture(s16, void *, void *, u8 *);
 
-void func_80107470_inst(void) {
+// Process: build the scene and its preview picture, then run the scene function.
+void inst_SceneProc(void) {
     omObjData *obj;
     InstNameList *list;
     InstScaleNode *node;
@@ -114,12 +115,12 @@ void func_80107470_inst(void) {
     HmfModelData_Unk64_Unk60_Struct *mat;
 
     obj = omAddObj(20, 10, 5, -1, NULL);
-    D_8010DDD8_inst.obj = obj;
-    obj->model[0] = ModelRead2(D_8010D90C_inst[D_8010D40A_inst].scene | 0x170000, 0x16B9);
+    inst_scene.obj = obj;
+    obj->model[0] = ModelRead2(inst_sceneFiles[inst_minigameType].scene | 0x170000, 0x16B9);
     obj->model[1] = ModelRead2(0x170029, 0x1E89);
-    obj->model[2] = ModelRead2(D_8010D954_inst[D_8010D40A_inst], 0x1AB9);
+    obj->model[2] = ModelRead2(inst_frameFiles[inst_minigameType], 0x1AB9);
     obj->model[3] = ModelRead2(0x170028, 0x2B9);
-    obj->model[4] = ModelRead2(D_8010D90C_inst[D_8010D40A_inst].extra | 0x170000, 0x239);
+    obj->model[4] = ModelRead2(inst_sceneFiles[inst_minigameType].extra | 0x170000, 0x239);
     Hu3DMotionAttrChange(obj->model[0], 2, 0);
     Hu3DMotionAttrChange(obj->model[1], 2, 0);
     Hu3DMotionAttrChange(obj->model[2], 2, 0);
@@ -145,7 +146,7 @@ void func_80107470_inst(void) {
         Hu3DModelScaleSet(obj->model[i + 1], 0.45f, 0.45f, 0.45f);
     }
     for (j = 0; j < 2; j++) {
-        list = D_8010D4C0_inst[D_8010D40A_inst][j];
+        list = inst_hookLists[inst_minigameType][j];
         for (k = 0; k < list->count; k++) {
             node = Hu3DModelObjGroupGet(obj->model[0], list->names[k]);
             hmf = node->hmf;
@@ -158,193 +159,197 @@ void func_80107470_inst(void) {
             }
         }
     }
-    D_8010DC10_inst = DataRead(D_8010D4A4_inst | 0x170000);
-    D_8010DC18_inst = DataRead((D_8010D4A4_inst + 1) | 0x170000);
-    D_8010DC14_inst = DataRead(0x170007);
-    func_80108AF0_inst(obj->model[1], D_8010DC18_inst, D_8010DC10_inst, D_8010DC14_inst);
+    inst_previewImage = DataRead(inst_previewFile | 0x170000);
+    inst_previewHeader = DataRead((inst_previewFile + 1) | 0x170000);
+    inst_previewAlpha = DataRead(0x170007);
+    inst_CreatePreviewPicture(obj->model[1], inst_previewHeader, inst_previewImage, inst_previewAlpha);
     HmfModelData[obj->model[1]].rot.x = -90.0f;
-    omPrcSetDestructor(0, func_80107EE0_inst);
-    if (D_8010D408_inst == 0) {
-        D_8010DDDC_inst = func_80107938_inst;
+    omPrcSetDestructor(0, inst_SceneDestroy);
+    if (inst_skipIntro == 0) {
+        inst_sceneFunc = inst_SceneWaitStart;
     } else {
-        D_8010DDDC_inst = func_8010815C_inst;
+        inst_sceneFunc = inst_SceneSkipIntro;
     }
     while (TRUE) {
-        D_8010DDDC_inst(obj);
+        inst_sceneFunc(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80107938_inst(omObjData *obj) {
-    if (func_8010B10C_inst() == 1) {
+// Wait for the turn to start.
+void inst_SceneWaitStart(omObjData *obj) {
+    if (inst_TurnStartCheck() == 1) {
         Hu3DMotionAttrChange(obj->model[1], 1, 0);
         Hu3DMotionAttrChange(obj->model[2], 1, 0);
         Hu3DModelAttrChange(obj->model[1], 4, 0);
         Hu3DModelAttrChange(obj->model[2], 4, 0);
-        D_8010DDDC_inst = (void *)func_801079CC_inst;
+        inst_sceneFunc = (void *)inst_SceneStartTurn;
     }
 }
 
-void func_801079CC_inst(omObjData *obj) {
+// Start the turning animation.
+void inst_SceneStartTurn(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[3], 1, 0);
     Hu3DModelAttrChange(obj->model[3], 4, 0);
-    D_8010DDDC_inst = (void *)func_80107A24_inst;
+    inst_sceneFunc = (void *)inst_SceneTurn;
 }
 
-extern s32 D_8010D508_inst;
-extern f32 D_8010D50C_inst;
-void func_80107E18_inst(void);
+extern s32 inst_turnFrame;
+extern f32 inst_turnScaleAdd;
+void inst_SceneIdle(void);
 
-void func_80107A24_inst(omObjData *obj) {
+// Tilt the screen and frame toward the camera while growing them.
+void inst_SceneTurn(omObjData *obj) {
     f32 end;
     f32 angle;
     s32 i;
 
     end = D_800CCF58_main[HmfModelData[obj->model[3]].unk02].unk02 - 25.0f;
-    angle = D_8010D508_inst / end * D_8010D414_inst;
+    angle = inst_turnFrame / end * inst_cameraPitch;
     HmfModelData[obj->model[1]].rot.x = angle - 90.0f;
     HmfModelData[obj->model[2]].rot.x = angle;
-    D_8010D50C_inst = 0.15f / end * D_8010D508_inst;
+    inst_turnScaleAdd = 0.15f / end * inst_turnFrame;
     for (i = 0; i < 3; i++) {
-        Hu3DModelScaleSet(obj->model[i + 1], D_8010D50C_inst + 0.45f, D_8010D50C_inst + 0.45f, D_8010D50C_inst + 0.45f);
+        Hu3DModelScaleSet(obj->model[i + 1], inst_turnScaleAdd + 0.45f, inst_turnScaleAdd + 0.45f, inst_turnScaleAdd + 0.45f);
     }
-    D_8010D508_inst++;
-    if (D_8010D508_inst == end) {
-        D_8010DDDC_inst = func_80107E18_inst;
-        D_8010D50C_inst = 0.0f;
-        D_8010D508_inst = 0;
+    inst_turnFrame++;
+    if (inst_turnFrame == end) {
+        inst_sceneFunc = inst_SceneIdle;
+        inst_turnScaleAdd = 0.0f;
+        inst_turnFrame = 0;
     }
 }
 
-void func_80107BE4_inst(void) {
-    D_8010DDDC_inst = (void *)func_80107BF8_inst;
+// Start the screen's bounce.
+void inst_SceneStartPop(void) {
+    inst_sceneFunc = (void *)inst_ScenePop;
 }
 
-extern const char D_8010D79C_inst[];
-extern const char D_8010D794_inst[];
-extern const char D_8010D78C_inst[];
-extern const char D_8010D784_inst[];
-const u32 D_8010D770_inst[] = {
-    0x00040000, (u32)D_8010D79C_inst, (u32)D_8010D794_inst, (u32)D_8010D78C_inst, (u32)D_8010D784_inst,
+extern const char inst_hook4p1[];
+extern const char inst_hook4p2[];
+extern const char inst_hook4p3[];
+extern const char inst_hook4p4[];
+const u32 inst_hookNames4p[] = {
+    0x00040000, (u32)inst_hook4p1, (u32)inst_hook4p2, (u32)inst_hook4p3, (u32)inst_hook4p4,
 };
 
-const char D_8010D784_inst[] = "4p_4";
+const char inst_hook4p4[] = "4p_4";
 
-const char D_8010D78C_inst[] = "4p_3";
+const char inst_hook4p3[] = "4p_3";
 
-const char D_8010D794_inst[] = "4p_2";
+const char inst_hook4p2[] = "4p_2";
 
-const char D_8010D79C_inst[] = "4p_1";
+const char inst_hook4p1[] = "4p_1";
 
-extern const u32 D_8010D7AC_inst[];
-const void *const D_8010D7A4_inst[] = { NULL, D_8010D7AC_inst };
+extern const u32 inst_hookNamesNone[];
+const void *const inst_hooks4p[] = { NULL, inst_hookNamesNone };
 
-const u32 D_8010D7AC_inst[] = { 0 };
+const u32 inst_hookNamesNone[] = { 0 };
 
-extern const char D_8010D7DC_inst[];
-extern const char D_8010D7D4_inst[];
-extern const char D_8010D7CC_inst[];
-extern const char D_8010D7C4_inst[];
-const u32 D_8010D7B0_inst[] = {
-    0x00040000, (u32)D_8010D7DC_inst, (u32)D_8010D7D4_inst, (u32)D_8010D7CC_inst, (u32)D_8010D7C4_inst,
+extern const char inst_hook2vs2a[];
+extern const char inst_hook2vs2b[];
+extern const char inst_hook2vs2c[];
+extern const char inst_hook2vs2d[];
+const u32 inst_hookNames2vs2[] = {
+    0x00040000, (u32)inst_hook2vs2a, (u32)inst_hook2vs2b, (u32)inst_hook2vs2c, (u32)inst_hook2vs2d,
 };
 
-const char D_8010D7C4_inst[] = "2vs2_4";
+const char inst_hook2vs2d[] = "2vs2_4";
 
-const char D_8010D7CC_inst[] = "2vs2_3";
+const char inst_hook2vs2c[] = "2vs2_3";
 
-const char D_8010D7D4_inst[] = "2vs2_2";
+const char inst_hook2vs2b[] = "2vs2_2";
 
-const char D_8010D7DC_inst[] = "2vs2_1";
+const char inst_hook2vs2a[] = "2vs2_1";
 
-const void *const D_8010D7E4_inst[] = { NULL, D_8010D7AC_inst };
+const void *const inst_hooks2vs2[] = { NULL, inst_hookNamesNone };
 
-extern const char D_8010D818_inst[];
-extern const char D_8010D810_inst[];
-extern const char D_8010D808_inst[];
-extern const char D_8010D800_inst[];
-const u32 D_8010D7EC_inst[] = {
-    0x00040000, (u32)D_8010D818_inst, (u32)D_8010D810_inst, (u32)D_8010D808_inst, (u32)D_8010D800_inst,
+extern const char inst_hook3vs1a[];
+extern const char inst_hook3vs1b[];
+extern const char inst_hook3vs1c[];
+extern const char inst_hook3vs1d[];
+const u32 inst_hookNames3vs1[] = {
+    0x00040000, (u32)inst_hook3vs1a, (u32)inst_hook3vs1b, (u32)inst_hook3vs1c, (u32)inst_hook3vs1d,
 };
 
-const char D_8010D800_inst[] = "3vs1_4";
+const char inst_hook3vs1d[] = "3vs1_4";
 
-const char D_8010D808_inst[] = "3vs1_3";
+const char inst_hook3vs1c[] = "3vs1_3";
 
-const char D_8010D810_inst[] = "3vs1_2";
+const char inst_hook3vs1b[] = "3vs1_2";
 
-const char D_8010D818_inst[] = "3vs1_1";
+const char inst_hook3vs1a[] = "3vs1_1";
 
-const void *const D_8010D820_inst[] = { NULL, D_8010D7AC_inst };
+const void *const inst_hooks3vs1[] = { NULL, inst_hookNamesNone };
 
-extern const char D_8010D854_inst[];
-extern const char D_8010D84C_inst[];
-extern const char D_8010D844_inst[];
-extern const char D_8010D83C_inst[];
-const u32 D_8010D828_inst[] = {
-    0x00040000, (u32)D_8010D854_inst, (u32)D_8010D84C_inst, (u32)D_8010D844_inst, (u32)D_8010D83C_inst,
+extern const char inst_hookBattle1[];
+extern const char inst_hookBattle2[];
+extern const char inst_hookBattle3[];
+extern const char inst_hookBattle4[];
+const u32 inst_hookNamesBattle[] = {
+    0x00040000, (u32)inst_hookBattle1, (u32)inst_hookBattle2, (u32)inst_hookBattle3, (u32)inst_hookBattle4,
 };
 
-const char D_8010D83C_inst[] = "battle4";
+const char inst_hookBattle4[] = "battle4";
 
-const char D_8010D844_inst[] = "battle3";
+const char inst_hookBattle3[] = "battle3";
 
-const char D_8010D84C_inst[] = "battle2";
+const char inst_hookBattle2[] = "battle2";
 
-const char D_8010D854_inst[] = "battle1";
+const char inst_hookBattle1[] = "battle1";
 
-const void *const D_8010D85C_inst[] = { NULL, D_8010D7AC_inst };
+const void *const inst_hooksBattle[] = { NULL, inst_hookNamesNone };
 
-extern const char D_8010D878_inst[];
-extern const char D_8010D870_inst[];
-const u32 D_8010D864_inst[] = { 0x00020000, (u32)D_8010D878_inst, (u32)D_8010D870_inst };
+extern const char inst_hookDuel1[];
+extern const char inst_hookDuel2[];
+const u32 inst_hookNamesDuel[] = { 0x00020000, (u32)inst_hookDuel1, (u32)inst_hookDuel2 };
 
-const char D_8010D870_inst[] = "duel2";
+const char inst_hookDuel2[] = "duel2";
 
-const char D_8010D878_inst[] = "duel1";
+const char inst_hookDuel1[] = "duel1";
 
-const void *const D_8010D880_inst[] = { NULL, D_8010D7AC_inst };
+const void *const inst_hooksDuel[] = { NULL, inst_hookNamesNone };
 
-extern const char D_8010D890_inst[];
-const u32 D_8010D888_inst[] = { 0x00010000, (u32)D_8010D890_inst };
+extern const char inst_hookItemChara[];
+const u32 inst_hookNamesItemChara[] = { 0x00010000, (u32)inst_hookItemChara };
 
-const char D_8010D890_inst[] = "item_chara";
+const char inst_hookItemChara[] = "item_chara";
 
-extern const char D_8010D8D4_inst[];
-extern const char D_8010D8CC_inst[];
-extern const char D_8010D8C4_inst[];
-extern const char D_8010D8BC_inst[];
-extern const char D_8010D8B4_inst[];
-const u32 D_8010D89C_inst[] = {
-    0x00050000, (u32)D_8010D8D4_inst, (u32)D_8010D8CC_inst, (u32)D_8010D8C4_inst, (u32)D_8010D8BC_inst,
-    (u32)D_8010D8B4_inst,
+extern const char inst_hookItem1[];
+extern const char inst_hookItem2[];
+extern const char inst_hookItem3[];
+extern const char inst_hookItem4[];
+extern const char inst_hookItem5[];
+const u32 inst_hookNamesItems[] = {
+    0x00050000, (u32)inst_hookItem1, (u32)inst_hookItem2, (u32)inst_hookItem3, (u32)inst_hookItem4,
+    (u32)inst_hookItem5,
 };
 
-const char D_8010D8B4_inst[] = "item5";
+const char inst_hookItem5[] = "item5";
 
-const char D_8010D8BC_inst[] = "item4";
+const char inst_hookItem4[] = "item4";
 
-const char D_8010D8C4_inst[] = "item3";
+const char inst_hookItem3[] = "item3";
 
-const char D_8010D8CC_inst[] = "item2";
+const char inst_hookItem2[] = "item2";
 
-const char D_8010D8D4_inst[] = "item1";
+const char inst_hookItem1[] = "item1";
 
-extern const char D_8010D8E4_inst[];
-const u32 D_8010D8DC_inst[] = { 0x00010000, (u32)D_8010D8E4_inst };
+extern const char inst_hookOmake1[];
+const u32 inst_hookNamesOmake[] = { 0x00010000, (u32)inst_hookOmake1 };
 
-const char D_8010D8E4_inst[] = "omake1";
+const char inst_hookOmake1[] = "omake1";
 
-const void *const D_8010D8EC_inst[] = { NULL, D_8010D7AC_inst };
+const void *const inst_hooksOmake[] = { NULL, inst_hookNamesNone };
 
-extern const char D_8010D8FC_inst[];
-const u32 D_8010D8F4_inst[] = { 0x00010000, (u32)D_8010D8FC_inst };
+extern const char inst_hookLast1[];
+const u32 inst_hookNamesLast[] = { 0x00010000, (u32)inst_hookLast1 };
 
-const char D_8010D8FC_inst[] = "last1";
+const char inst_hookLast1[] = "last1";
 
-const void *const D_8010D904_inst[] = { NULL, D_8010D7AC_inst };
+const void *const inst_hooksLast[] = { NULL, inst_hookNamesNone };
 
-const InstSceneFiles D_8010D90C_inst[] = {
+const InstSceneFiles inst_sceneFiles[] = {
     { 16, 24 },
     { 17, 25 },
     { 18, 26 },
@@ -356,24 +361,25 @@ const InstSceneFiles D_8010D90C_inst[] = {
     { 22, 30 },
 };
 
-const s32 D_8010D954_inst[] = { 0x170020, 0x170021, 0x170022, 0x170023, 0x170024, 0x170025, 0x170025, 0x170027, 0x170026 };
+const s32 inst_frameFiles[] = { 0x170020, 0x170021, 0x170022, 0x170023, 0x170024, 0x170025, 0x170025, 0x170027, 0x170026 };
 
-const char D_8010D978_inst[] = "gamen";
+const char inst_screenNodeName[] = "gamen";
 
-const char D_8010D980_inst[] = "frame";
+const char inst_frameNodeName[] = "frame";
 
 InstScaleNode *Hu3DModelObjGroupGet(s16, char *);
-extern const char D_8010D978_inst[];
-extern const char D_8010D980_inst[];
+extern const char inst_screenNodeName[];
+extern const char inst_frameNodeName[];
 
-void func_80107BF8_inst(omObjData *obj) {
+// Bounce the screen and frame larger.
+void inst_ScenePop(omObjData *obj) {
     InstScaleNode *nodes[2];
     f32 scale;
     s32 i;
     s32 j;
 
-    nodes[0] = Hu3DModelObjGroupGet(obj->model[1], D_8010D978_inst);
-    nodes[1] = Hu3DModelObjGroupGet(obj->model[2], D_8010D980_inst);
+    nodes[0] = Hu3DModelObjGroupGet(obj->model[1], inst_screenNodeName);
+    nodes[1] = Hu3DModelObjGroupGet(obj->model[2], inst_frameNodeName);
     if (nodes[0] == (InstScaleNode *)-1 || nodes[1] == (InstScaleNode *)-1) {
         osSyncPrintf("ERROR\n");
     }
@@ -403,18 +409,20 @@ void func_80107BF8_inst(omObjData *obj) {
         nodes[j]->y = 1.3f;
         nodes[j]->z = 1.3f;
     }
-    D_8010DDDC_inst = func_80107E18_inst;
+    inst_sceneFunc = inst_SceneIdle;
 }
 
-void func_80107E18_inst(void) {
+// Do nothing.
+void inst_SceneIdle(void) {
 }
 
-void func_8010B124_inst(void);
-void func_80107F98_inst(omObjData *obj);
+void inst_IconsReturnStart(void);
+void inst_SceneTurnBack(omObjData *obj);
 
-s32 func_80107E20_inst(void) {
+// Returns 1 when the scene model's animation has ended.
+s32 inst_SceneAnimDoneCheck(void) {
     f32 frame;
-    s16 model = D_8010DDD8_inst.obj->model[0];
+    s16 model = inst_scene.obj->model[0];
 
     frame = HmfModelData[model].unk40;
     if (frame >= D_800CCF58_main[HmfModelData[model].unk02].unk02) {
@@ -423,58 +431,65 @@ s32 func_80107E20_inst(void) {
     return 0;
 }
 
-void func_80107E98_inst(void) {
-    Hu3DMotionTimeSet(D_8010DDD8_inst.obj->model[0], 0.0f);
-    Hu3DMotionAttrChange(D_8010DDD8_inst.obj->model[0], 1, 0);
+// Play the scene model's animation from the start.
+void inst_SceneAnimRestart(void) {
+    Hu3DMotionTimeSet(inst_scene.obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(inst_scene.obj->model[0], 1, 0);
 }
 
-void func_80107EE0_inst(void) {
-    DataClose(D_8010DC18_inst);
-    DataClose(D_8010DC10_inst);
-    DataClose(D_8010DC14_inst);
+// Free the preview picture data.
+void inst_SceneDestroy(void) {
+    DataClose(inst_previewHeader);
+    DataClose(inst_previewImage);
+    DataClose(inst_previewAlpha);
 }
 
-void func_80107F18_inst(void) {
-    omObjData *obj = D_8010DDD8_inst.obj;
+// Start turning the screen back.
+void inst_SceneReturnStart(void) {
+    omObjData *obj = inst_scene.obj;
 
     Hu3DMotionAttrChange(obj->model[3], 1, 0);
     Hu3DMotionAttrChange(obj->model[3], 4, 4);
     Hu3DModelAttrChange(obj->model[3], 4, 0);
-    func_8010B124_inst();
-    D_8010DDD8_inst.func = func_80107F98_inst;
+    inst_IconsReturnStart();
+    inst_scene.func = inst_SceneTurnBack;
 }
 
-extern s32 D_8010D510_inst;
+extern s32 inst_turnBackFrame;
 
-void func_80107F98_inst(omObjData *obj) {
+// Tilt the screen and frame back.
+void inst_SceneTurnBack(omObjData *obj) {
     f32 len = D_800CCF58_main[HmfModelData[obj->model[3]].unk02].unk02 - 25.0f;
-    f32 angle = D_8010D414_inst - D_8010D510_inst / len * D_8010D414_inst;
+    f32 angle = inst_cameraPitch - inst_turnBackFrame / len * inst_cameraPitch;
 
     HmfModelData[obj->model[1]].rot.x = angle - 90.0f;
     HmfModelData[obj->model[2]].rot.x = angle;
-    D_8010D510_inst++;
-    if (D_8010D510_inst == len) {
-        D_8010DDDC_inst = (void *)func_80107BF8_inst;
-        D_8010D510_inst = 0;
+    inst_turnBackFrame++;
+    if (inst_turnBackFrame == len) {
+        inst_sceneFunc = (void *)inst_ScenePop;
+        inst_turnBackFrame = 0;
     }
 }
 
-s32 func_801080A8_inst(void) {
-    if (HmfModelData[D_8010DDD8_inst.obj->model[0]].unk40 == 0.0f) {
+// Returns 1 when the scene model's animation is at its first frame.
+s32 inst_SceneAnimAtStartCheck(void) {
+    if (HmfModelData[inst_scene.obj->model[0]].unk40 == 0.0f) {
         return 1;
     }
     return 0;
 }
 
-void func_801080FC_inst(void) {
-    omObjData *obj = D_8010DDD8_inst.obj;
+// Run the scene model's animation again.
+void inst_SceneAnimResume(void) {
+    omObjData *obj = inst_scene.obj;
 
     Hu3DMotionAttrChange(obj->model[0], 1, 0);
     Hu3DModelAttrChange(obj->model[0], 4, 0);
     Hu3DMotionAttrChange(obj->model[0], 4, 4);
 }
 
-void func_8010815C_inst(omObjData *obj) {
+// Put the scene straight into its finished state.
+void inst_SceneSkipIntro(omObjData *obj) {
     InstScaleNode *nodes[2];
     f32 end;
     s32 i;
@@ -483,18 +498,18 @@ void func_8010815C_inst(omObjData *obj) {
     Hu3DMotionAttrChange(obj->model[0], 1, 0);
     Hu3DModelAttrChange(obj->model[0], 4, 0);
     Hu3DMotionTimeSet(obj->model[0], end);
-    HmfModelData[obj->model[1]].rot.x = D_8010D414_inst - 90.0f;
-    HmfModelData[obj->model[2]].rot.x = D_8010D414_inst;
+    HmfModelData[obj->model[1]].rot.x = inst_cameraPitch - 90.0f;
+    HmfModelData[obj->model[2]].rot.x = inst_cameraPitch;
     for (i = 0; i < 3; i++) {
         Hu3DModelScaleSet(obj->model[i + 1], 0.6f, 0.6f, 0.6f);
         Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
     }
-    nodes[0] = Hu3DModelObjGroupGet(obj->model[1], D_8010D978_inst);
-    nodes[1] = Hu3DModelObjGroupGet(obj->model[2], D_8010D980_inst);
+    nodes[0] = Hu3DModelObjGroupGet(obj->model[1], inst_screenNodeName);
+    nodes[1] = Hu3DModelObjGroupGet(obj->model[2], inst_frameNodeName);
     for (i = 0; i < 2; i++) {
         nodes[i]->x = 1.3f;
         nodes[i]->y = 1.3f;
         nodes[i]->z = 1.3f;
     }
-    D_8010DDDC_inst = func_80107E18_inst;
+    inst_sceneFunc = inst_SceneIdle;
 }

@@ -1,19 +1,19 @@
 #include "common.h"
-extern s8 D_8010D550_inst;
-extern s8 D_8010D551_inst;
-extern s8 D_8010D5B0_inst;
+extern s8 inst_turnStart;
+extern s8 inst_turnDone;
+extern s8 inst_titleStart;
 typedef struct {
     /* 0x00 */ s16 window;
-    /* 0x02 */ s16 hidden[3];
-    /* 0x08 */ s16 shown[2];
-    /* 0x0C */ s16 choice;
+    /* 0x02 */ s16 rulesSprites[3];
+    /* 0x08 */ s16 practiceSprites[2];
+    /* 0x0C */ s16 pageMark;
 } InstWindowInfo;
 
-extern InstWindowInfo D_8010DCA8_inst;
-extern s8 D_8010D408_inst;
-extern s32 D_8010D440_inst;
-extern void (*D_8010DC94_inst)();
-void func_8010AC30_inst(omObjData *obj);
+extern InstWindowInfo inst_window;
+extern s8 inst_skipIntro;
+extern s32 inst_windowOpen;
+extern void (*inst_iconsFunc)();
+void inst_IconsStartTurn(omObjData *obj);
 typedef struct InstSpriteTable {
     /* 0x00 */ s16 index;
     /* 0x02 */ char unk02[0x16];
@@ -21,60 +21,61 @@ typedef struct InstSpriteTable {
     /* 0x58 */ f32 x;
     /* 0x5C */ f32 y;
 } InstSpriteTable;
-extern InstSpriteTable D_8010DCE0_inst;
-extern void (*D_8010DCA4_inst)(void);
-void func_8010BE78_inst(void);
-extern InstSpriteTable D_8010DD58_inst;
-u16 func_8010C8E0_inst(s32);
-void func_8010D044_inst(void);
-void func_8010C124_inst(void);
-extern s8 D_8010D409_inst;
+extern InstSpriteTable inst_titleText;
+extern void (*inst_windowFunc)(void);
+void inst_TitleSlideIn(void);
+extern InstSpriteTable inst_practiceText;
+u16 inst_ButtonsPressedGet(s32);
+void inst_RulesShow(void);
+void inst_UpdatePages(void);
+extern s8 inst_starting;
 
 typedef struct InstModelGroup {
-    /* 0x00 */ s16 *a;
-    /* 0x04 */ s16 *b;
+    /* 0x00 */ s16 *playerHooks;
+    /* 0x04 */ s16 *itemHooks;
 } InstModelGroup;
 
-extern s8 D_8010D40A_inst;
-extern InstModelGroup D_8010D4C0_inst[];
+extern s8 inst_minigameType;
+extern InstModelGroup inst_hookLists[];
 
-extern omObjData *D_8010DC90_inst;
-extern s16 D_8010DC98_inst[];
-extern s8 D_8010D400_inst[];
-extern s8 D_8010D40C_inst[];
-extern u8 D_8010D554_inst[];
-extern s32 D_8010D57C_inst[];
-extern s32 D_8010D55C_inst[];
-extern s32 D_8010D58C_inst[];
-extern const s32 D_8010D9C8_inst[];
-extern const s32 D_8010D9E8_inst[];
-void func_8010B040_inst(void);
+extern omObjData *inst_iconsObj;
+extern s16 inst_charIconModels[];
+extern s8 inst_playerOrder[];
+extern s8 inst_itemChoices[];
+extern u8 inst_playerPanelNo[];
+extern s32 inst_panelFiles[];
+extern s32 inst_charNodeNames[];
+extern s32 inst_panelNodeNames[];
+extern const s32 inst_charIconFiles[];
+extern const s32 inst_itemIconFiles[];
+void inst_ChooseIconPanels(void);
 u16 ModelRead2(s32, s32);
 void Hu3DModelObjReplace(s16, s32, s16, s32);
-void func_8010A750_inst(omObjData *);
+void inst_IconsFollow(omObjData *);
 
-void func_8010A1D0_inst(void) {
+// Process: create the character and item icons for the scene and run their function.
+void inst_IconsProc(void) {
     omObjData *obj;
     s16 *count;
     s32 i;
     s32 player;
 
     obj = omAddObj(0x15, 0x1E, 1, -1, NULL);
-    D_8010DC90_inst = obj;
-    func_8010B040_inst();
-    count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    inst_iconsObj = obj;
+    inst_ChooseIconPanels();
+    count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
-        obj->model[i + 1] = ModelRead2(D_8010D57C_inst[D_8010D554_inst[i]], 0x1AB9);
+        obj->model[i + 1] = ModelRead2(inst_panelFiles[inst_playerPanelNo[i]], 0x1AB9);
     }
     obj->model[5] = ModelRead2(0x170036, 0x16B9);
     for (i = 1; i < *count; i++) {
         obj->model[i + 5] = Hu3DModelLink(obj->model[5]);
     }
     for (i = 0; i < *count; i++) {
-        player = D_8010D400_inst[i];
-        D_8010DC98_inst[i] = ModelRead2(D_8010D9C8_inst[GwPlayer[player].chr], 0x1AB9);
-        Hu3DModelObjReplace(D_8010DC98_inst[i], D_8010D55C_inst[GwPlayer[player].chr], obj->model[i + 1], D_8010D58C_inst[D_8010D554_inst[i]]);
-        Hu3DModelAttrChange(D_8010DC98_inst[i], 4, 4);
+        player = inst_playerOrder[i];
+        inst_charIconModels[i] = ModelRead2(inst_charIconFiles[GwPlayer[player].chr], 0x1AB9);
+        Hu3DModelObjReplace(inst_charIconModels[i], inst_charNodeNames[GwPlayer[player].chr], obj->model[i + 1], inst_panelNodeNames[inst_playerPanelNo[i]]);
+        Hu3DModelAttrChange(inst_charIconModels[i], 4, 4);
         Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
         Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
     }
@@ -91,9 +92,9 @@ void func_8010A1D0_inst(void) {
         Hu3DModelAttrChange(obj->model[i + 5], 4, 4);
         Hu3DMotionAttrChange(obj->model[i + 5], 1, 1);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].b;
+    count = inst_hookLists[inst_minigameType].itemHooks;
     for (i = 0; i < *count; i++) {
-        obj->model[i + 10] = ModelRead2(D_8010D9E8_inst[D_8010D40C_inst[i]], 0x1AB9);
+        obj->model[i + 10] = ModelRead2(inst_itemIconFiles[inst_itemChoices[i]], 0x1AB9);
     }
     if (*count > 0) {
         obj->model[15] = ModelRead2(0x170037, 0x16B9);
@@ -111,9 +112,9 @@ void func_8010A1D0_inst(void) {
         Hu3DModelAttrChange(obj->model[i + 15], 4, 4);
         Hu3DMotionAttrChange(obj->model[i + 15], 1, 1);
     }
-    D_8010DC94_inst = (void *)func_8010A750_inst;
+    inst_iconsFunc = (void *)inst_IconsFollow;
     while (TRUE) {
-        D_8010DC94_inst(obj);
+        inst_iconsFunc(obj);
         HuPrcVSleep();
     }
 }
@@ -123,97 +124,101 @@ typedef struct InstNameList {
     /* 0x04 */ char *names[1];
 } InstNameList;
 
-extern s32 D_8010D558_inst;
-extern f32 D_8010DC50_inst[16];
-extern omObjData *D_8010DDD8_inst;
+extern s32 inst_iconsReturning;
+extern f32 inst_hookMtx[16];
+extern omObjData *inst_scene;
 void Hu3DMotionObjMtxGet(s16, s16, char *, f32 *);
-s32 func_80107E20_inst(void);
-void func_8010AC04_inst(void);
-void func_8010B038_inst(void);
-void func_8010B628_inst(omObjData *);
+s32 inst_SceneAnimDoneCheck(void);
+void inst_IconsWaitTurn(void);
+void inst_IconsIdle(void);
+void inst_IconsSkipTurn(omObjData *);
 
-void func_8010A750_inst(omObjData *obj) {
-    omObjData *scene = D_8010DDD8_inst;
+// Keep the icons on their hooks in the scene model until its animation ends.
+void inst_IconsFollow(omObjData *obj) {
+    omObjData *scene = inst_scene;
     HmfModel *model;
     f32 last = D_800CCF58_main[HmfModelData[scene->model[0]].unk02].unk02;
     f32 frame = HmfModelData[scene->model[0]].unk40;
     InstNameList *list;
     s8 i;
 
-    list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].a;
+    list = (InstNameList *)inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < list->count; i++) {
         model = &HmfModelData[obj->model[i + 1]];
         Hu3DMotionObjMtxGet(scene->model[0], frame, list->names[i], model->mtx);
     }
-    list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].b;
+    list = (InstNameList *)inst_hookLists[inst_minigameType].itemHooks;
     for (i = 0; i < list->count; i++) {
         model = &HmfModelData[obj->model[i + 10]];
         Hu3DMotionObjMtxGet(scene->model[0], frame, list->names[i], model->mtx);
     }
-    if (func_80107E20_inst() == 1) {
-        list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].a;
+    if (inst_SceneAnimDoneCheck() == 1) {
+        list = (InstNameList *)inst_hookLists[inst_minigameType].playerHooks;
         for (i = 0; i < list->count; i++) {
             Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
             Hu3DMotionAttrChange(obj->model[i + 1], 1, 0);
             HmfModelData[obj->model[i + 1]].rot.x = 0.0f;
-            Hu3DMotionObjMtxGet(scene->model[0], last, list->names[i], D_8010DC50_inst);
-            Hu3DModelPosSet(obj->model[i + 5], D_8010DC50_inst[12] * 0.5f, D_8010DC50_inst[13] * 0.5f, D_8010DC50_inst[14] * 0.5f);
+            Hu3DMotionObjMtxGet(scene->model[0], last, list->names[i], inst_hookMtx);
+            Hu3DModelPosSet(obj->model[i + 5], inst_hookMtx[12] * 0.5f, inst_hookMtx[13] * 0.5f, inst_hookMtx[14] * 0.5f);
         }
-        list = (InstNameList *)D_8010D4C0_inst[D_8010D40A_inst].b;
+        list = (InstNameList *)inst_hookLists[inst_minigameType].itemHooks;
         for (i = 0; i < list->count; i++) {
             Hu3DMotionTimeSet(obj->model[i + 10], 0.0f);
             Hu3DMotionAttrChange(obj->model[i + 10], 1, 0);
             HmfModelData[obj->model[i + 10]].rot.x = 0.0f;
-            Hu3DMotionObjMtxGet(scene->model[0], last, list->names[i], D_8010DC50_inst);
-            Hu3DModelPosSet(obj->model[i + 15], D_8010DC50_inst[12] * 0.5f, D_8010DC50_inst[13] * 0.5f, D_8010DC50_inst[14] * 0.5f);
+            Hu3DMotionObjMtxGet(scene->model[0], last, list->names[i], inst_hookMtx);
+            Hu3DModelPosSet(obj->model[i + 15], inst_hookMtx[12] * 0.5f, inst_hookMtx[13] * 0.5f, inst_hookMtx[14] * 0.5f);
         }
-        if (D_8010D558_inst == 0) {
-            if (D_8010D408_inst == 0) {
-                D_8010DC94_inst = func_8010AC04_inst;
+        if (inst_iconsReturning == 0) {
+            if (inst_skipIntro == 0) {
+                inst_iconsFunc = inst_IconsWaitTurn;
             } else {
-                D_8010DC94_inst = func_8010B628_inst;
+                inst_iconsFunc = inst_IconsSkipTurn;
             }
         } else {
-            D_8010DC94_inst = func_8010B038_inst;
+            inst_iconsFunc = inst_IconsIdle;
         }
     }
 }
 
-void func_8010AC04_inst(void) {
-    if (D_8010D550_inst == 1) {
-        D_8010DC94_inst = (void *)func_8010AC30_inst;
+// Wait for the turn to start.
+void inst_IconsWaitTurn(void) {
+    if (inst_turnStart == 1) {
+        inst_iconsFunc = (void *)inst_IconsStartTurn;
     }
 }
 
-void func_8010AD78_inst(omObjData *obj);
+void inst_IconsTurn(omObjData *obj);
 
-void func_8010AC30_inst(omObjData *obj) {
+// Start the icons' shadows animating.
+void inst_IconsStartTurn(omObjData *obj) {
     s16 *count;
     s32 i;
 
-    count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
         Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
         Hu3DMotionTimeSet(obj->model[i + 5], 0);
         Hu3DMotionAttrChange(obj->model[i + 5], 1, 0);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].b;
+    count = inst_hookLists[inst_minigameType].itemHooks;
     for (i = 0; i < *count; i++) {
         Hu3DModelAttrChange(obj->model[i + 15], 4, 0);
         Hu3DMotionTimeSet(obj->model[i + 15], 0);
         Hu3DMotionAttrChange(obj->model[i + 15], 1, 0);
     }
-    D_8010DC94_inst = (void *)func_8010AD78_inst;
+    inst_iconsFunc = (void *)inst_IconsTurn;
 }
 
-void func_8010B038_inst(void);
-extern f32 D_8010D414_inst;
-extern s32 D_8010D59C_inst;
+void inst_IconsIdle(void);
+extern f32 inst_cameraPitch;
+extern s32 inst_iconTurnFrame;
 void HuMtxRotXF(f32 *, f32);
 void Hu3DMtxCopy(f32 *, f32 *);
 void Hu3DMtxCat(f32 *, f32 *, f32 *);
 
-void func_8010AD78_inst(omObjData *obj) {
+// Tilt the icons along with the screen.
+void inst_IconsTurn(omObjData *obj) {
     f32 rot[16];
     f32 tmp[16];
     f32 len;
@@ -221,74 +226,76 @@ void func_8010AD78_inst(omObjData *obj) {
     s8 i;
 
     len = D_800CCF58_main[HmfModelData[obj->model[5]].unk02].unk02 - 20.0f;
-    count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
-        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        HuMtxRotXF(rot, 1.0f / len * inst_cameraPitch);
         Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 1]].mtx);
         Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].b;
+    count = inst_hookLists[inst_minigameType].itemHooks;
     for (i = 0; i < *count; i++) {
-        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        HuMtxRotXF(rot, 1.0f / len * inst_cameraPitch);
         Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 10]].mtx);
         Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
     }
-    D_8010D59C_inst++;
-    if (len <= D_8010D59C_inst) {
-        D_8010DC94_inst = (void *)func_8010B038_inst;
-        D_8010D551_inst = 1;
-        D_8010D59C_inst = 0;
+    inst_iconTurnFrame++;
+    if (len <= inst_iconTurnFrame) {
+        inst_iconsFunc = (void *)inst_IconsIdle;
+        inst_turnDone = 1;
+        inst_iconTurnFrame = 0;
     }
 }
 
-void func_8010B038_inst(void) {
+// Do nothing.
+void inst_IconsIdle(void) {
 }
 
-const s32 D_8010D9C8_inst[] = { 0x17002E, 0x17002F, 0x170030, 0x170031, 0x170032, 0x170033, 0x170034, 0x170035 };
+const s32 inst_charIconFiles[] = { 0x17002E, 0x17002F, 0x170030, 0x170031, 0x170032, 0x170033, 0x170034, 0x170035 };
 
-const s32 D_8010D9E8_inst[] = {
+const s32 inst_itemIconFiles[] = {
     0x170038, 0x170039, 0x17003A, 0x17003B, 0x17003C, 0x17003D, 0x17003E, 0x17003F, 0x170040, 0x170041,
     0x170042, 0x170045, 0x170044, 0x170043, 0x170046,
 };
 
-const char D_8010DA24_inst[] = "y002_13-grid1";
+const char inst_nodeGrid13[] = "y002_13-grid1";
 
-const char D_8010DA34_inst[] = "y002_12-grid1";
+const char inst_nodeGrid12[] = "y002_12-grid1";
 
-const char D_8010DA44_inst[] = "y002_11-grid1";
+const char inst_nodeGrid11[] = "y002_11-grid1";
 
-const char D_8010DA54_inst[] = "y002_10-grid1";
+const char inst_nodeGrid10[] = "y002_10-grid1";
 
-const char D_8010DA64_inst[] = "y002_09-grid1";
+const char inst_nodeGrid09[] = "y002_09-grid1";
 
-const char D_8010DA74_inst[] = "y002_08-grid1";
+const char inst_nodeGrid08[] = "y002_08-grid1";
 
-const char D_8010DA84_inst[] = "y002_07-grid1";
+const char inst_nodeGrid07[] = "y002_07-grid1";
 
-const char D_8010DA94_inst[] = "y002_06-grid1";
+const char inst_nodeGrid06[] = "y002_06-grid1";
 
-const char D_8010DAA4_inst[] = "hook_last";
+const char inst_nodeHookLast[] = "hook_last";
 
-const char D_8010DAB0_inst[] = "hook_midori";
+const char inst_nodeHookGreen[] = "hook_midori";
 
-const char D_8010DABC_inst[] = "hook_aka";
+const char inst_nodeHookRed[] = "hook_aka";
 
-const char D_8010DAC8_inst[] = "hook_ao";
+const char inst_nodeHookBlue[] = "hook_ao";
 
 extern u8 D_800CB8B1_main[];
 
-void func_8010B040_inst(void) {
+// Pick the panel behind each player's icon.
+void inst_ChooseIconPanels(void) {
     s32 i;
 
-    switch (D_8010D40A_inst) {
+    switch (inst_minigameType) {
         case 0:
         case 1:
         case 2:
             for (i = 0; i < 4; i++) {
-                if (D_800CB8B1_main[D_8010D400_inst[i]] == 0) {
-                    D_8010D554_inst[i] = 0;
+                if (D_800CB8B1_main[inst_playerOrder[i]] == 0) {
+                    inst_playerPanelNo[i] = 0;
                 } else {
-                    D_8010D554_inst[i] = 1;
+                    inst_playerPanelNo[i] = 1;
                 }
             }
             break;
@@ -296,64 +303,69 @@ void func_8010B040_inst(void) {
         case 4:
         case 5:
         case 7:
-            D_8010D554_inst[0] = 2;
-            D_8010D554_inst[1] = 2;
-            D_8010D554_inst[2] = 2;
-            D_8010D554_inst[3] = 2;
+            inst_playerPanelNo[0] = 2;
+            inst_playerPanelNo[1] = 2;
+            inst_playerPanelNo[2] = 2;
+            inst_playerPanelNo[3] = 2;
             break;
         case 8:
-            D_8010D554_inst[0] = 3;
-            D_8010D554_inst[1] = 3;
-            D_8010D554_inst[2] = 3;
-            D_8010D554_inst[3] = 3;
+            inst_playerPanelNo[0] = 3;
+            inst_playerPanelNo[1] = 3;
+            inst_playerPanelNo[2] = 3;
+            inst_playerPanelNo[3] = 3;
             break;
         case 6:
             break;
     }
 }
 
-void func_8010B0FC_inst(void) {
-    D_8010D550_inst = 1;
+// Tell the scene to start turning.
+void inst_SetTurnStart(void) {
+    inst_turnStart = 1;
 }
 
-s8 func_8010B10C_inst(void) {
-    return D_8010D550_inst;
+// Returns 1 once the turn may start.
+s8 inst_TurnStartCheck(void) {
+    return inst_turnStart;
 }
 
-s8 func_8010B118_inst(void) {
-    return D_8010D551_inst;
+// Returns 1 once the icons have finished turning.
+s8 inst_TurnDoneCheck(void) {
+    return inst_turnDone;
 }
 
-extern omObjData *D_8010DC90_inst;
-extern s32 D_8010D558_inst;
-void func_8010B2A4_inst(omObjData *obj);
+extern omObjData *inst_iconsObj;
+extern s32 inst_iconsReturning;
+void inst_IconsTurnBack(omObjData *obj);
 
-void func_8010B124_inst(void) {
-    omObjData *obj = D_8010DC90_inst;
+// Start turning the icons back.
+void inst_IconsReturnStart(void) {
+    omObjData *obj = inst_iconsObj;
     s16 *count;
     s8 i;
 
-    D_8010D558_inst = 1;
-    count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    inst_iconsReturning = 1;
+    count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
         Hu3DMotionAttrChange(obj->model[i + 5], 1, 0);
         Hu3DMotionAttrChange(obj->model[i + 5], 4, 4);
         Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].b;
+    count = inst_hookLists[inst_minigameType].itemHooks;
     for (i = 0; i < *count; i++) {
         Hu3DMotionAttrChange(obj->model[i + 15], 1, 0);
         Hu3DMotionAttrChange(obj->model[i + 15], 4, 4);
         Hu3DModelAttrChange(obj->model[i + 15], 4, 0);
     }
-    D_8010DC94_inst = (void *)func_8010B2A4_inst;
+    inst_iconsFunc = (void *)inst_IconsTurnBack;
 }
 
-extern s32 D_8010D5A0_inst;
-void func_801080FC_inst(void);
-void func_8010A750_inst(omObjData *);
+extern s32 inst_iconBackFrame;
+void inst_SceneAnimResume(void);
+void inst_IconsFollow(omObjData *);
 
-void func_8010B2A4_inst(omObjData *obj) {
+// Tilt the icons back, then hide their shadows.
+void inst_IconsTurnBack(omObjData *obj) {
     f32 rot[16];
     f32 tmp[16];
     f32 len;
@@ -361,35 +373,36 @@ void func_8010B2A4_inst(omObjData *obj) {
     s8 i;
 
     len = D_800CCF58_main[HmfModelData[obj->model[5]].unk02].unk02 - 20.0f;
-    count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
-        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        HuMtxRotXF(rot, 1.0f / len * inst_cameraPitch);
         Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 1]].mtx);
         Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].b;
+    count = inst_hookLists[inst_minigameType].itemHooks;
     for (i = 0; i < *count; i++) {
-        HuMtxRotXF(rot, 1.0f / len * D_8010D414_inst);
+        HuMtxRotXF(rot, 1.0f / len * inst_cameraPitch);
         Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 10]].mtx);
         Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
     }
-    D_8010D5A0_inst++;
-    if (D_8010D5A0_inst == len) {
-        count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    inst_iconBackFrame++;
+    if (inst_iconBackFrame == len) {
+        count = inst_hookLists[inst_minigameType].playerHooks;
         for (i = 0; i < *count; i++) {
             Hu3DModelAttrChange(obj->model[i + 5], 4, 4);
         }
-        count = D_8010D4C0_inst[D_8010D40A_inst].b;
+        count = inst_hookLists[inst_minigameType].itemHooks;
         for (i = 0; i < *count; i++) {
             Hu3DModelAttrChange(obj->model[i + 15], 4, 4);
         }
-        func_801080FC_inst();
-        D_8010DC94_inst = (void *)func_8010A750_inst;
-        D_8010D5A0_inst = 0;
+        inst_SceneAnimResume();
+        inst_iconsFunc = (void *)inst_IconsFollow;
+        inst_iconBackFrame = 0;
     }
 }
 
-void func_8010B628_inst(omObjData *obj) {
+// Put the icons straight into their finished state.
+void inst_IconsSkipTurn(omObjData *obj) {
     f32 rot[16];
     f32 tmp[16];
     f32 len;
@@ -397,30 +410,30 @@ void func_8010B628_inst(omObjData *obj) {
     s32 i;
 
     len = D_800CCF58_main[HmfModelData[obj->model[5]].unk02].unk02;
-    count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
         Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
         Hu3DMotionTimeSet(obj->model[i + 5], len);
         Hu3DMotionAttrChange(obj->model[i + 5], 1, 0);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].b;
+    count = inst_hookLists[inst_minigameType].itemHooks;
     len = D_800CCF58_main[HmfModelData[obj->model[15]].unk02].unk02;
     for (i = 0; i < *count; i++) {
         Hu3DModelAttrChange(obj->model[i + 15], 4, 0);
         Hu3DMotionTimeSet(obj->model[i + 15], len);
         Hu3DMotionAttrChange(obj->model[i + 15], 1, 0);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].a;
+    count = inst_hookLists[inst_minigameType].playerHooks;
     for (i = 0; i < *count; i++) {
-        HuMtxRotXF(rot, D_8010D414_inst);
+        HuMtxRotXF(rot, inst_cameraPitch);
         Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 1]].mtx);
         Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 1]].mtx);
     }
-    count = D_8010D4C0_inst[D_8010D40A_inst].b;
+    count = inst_hookLists[inst_minigameType].itemHooks;
     for (i = 0; i < *count; i++) {
-        HuMtxRotXF(rot, D_8010D414_inst);
+        HuMtxRotXF(rot, inst_cameraPitch);
         Hu3DMtxCopy(tmp, HmfModelData[obj->model[i + 10]].mtx);
         Hu3DMtxCat(rot, tmp, HmfModelData[obj->model[i + 10]].mtx);
     }
-    D_8010DC94_inst = (void *)func_8010B038_inst;
+    inst_iconsFunc = (void *)inst_IconsIdle;
 }

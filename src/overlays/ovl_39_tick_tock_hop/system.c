@@ -1301,7 +1301,7 @@ void m257_MultiplyMtx(f32 *a, f32 *b, f32 *out) {
 }
 
 // Multiply a matrix's translation by its rotation part. Nothing in this overlay calls it.
-void func_8010E214_tick_tock_hop(f32 *arg0, f32 *out) {
+void m257_MtxMulTranslation(f32 *arg0, f32 *out) {
     *(out++) = M_ID(arg0, 3, 0) * M_ID(arg0, 0, 0) + M_ID(arg0, 3, 1) * M_ID(arg0, 1, 0) + M_ID(arg0, 3, 2) * M_ID(arg0, 2, 0);
     *(out++) = M_ID(arg0, 3, 0) * M_ID(arg0, 0, 1) + M_ID(arg0, 3, 1) * M_ID(arg0, 1, 1) + M_ID(arg0, 3, 2) * M_ID(arg0, 2, 1);
     *(out++) = M_ID(arg0, 3, 0) * M_ID(arg0, 0, 2) + M_ID(arg0, 3, 1) * M_ID(arg0, 1, 2) + M_ID(arg0, 3, 2) * M_ID(arg0, 2, 2);

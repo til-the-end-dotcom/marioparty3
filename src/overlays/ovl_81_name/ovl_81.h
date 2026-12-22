@@ -1,3 +1,6 @@
+#ifndef OVL_81_H
+#define OVL_81_H
+
 #include "common.h"
 #include "game/object.h"
 #include "game/board.h"
@@ -270,3 +273,5 @@ void MBDDlgWinInsertCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
 void MBDModelScaleBaseSet(f32);
 void MBDModelShadowScaleBaseSet(f32);
 void MBDChoiceDefaultSet(s32);
+
+#endif

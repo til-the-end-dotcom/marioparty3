@@ -1092,6 +1092,7 @@ void MB2_TeresaGuideCreate(s16 index) {
     MBMapFullIconObjAdd(0xA, obj, mb2_TeresaMapIconOfs[index][0], mb2_TeresaMapIconOfs[index][1]);
 }
 
+// Create the Boo models.
 void MB2_TeresaGuideCreateAll(void) {
     s32 i;
 
@@ -1145,6 +1146,7 @@ void MB2_BankCoinCreate(s16 index) {
     MBModelDispOff(obj);
 }
 
+// Create the coin models of the banks.
 void MB2_BankCoinCreateAll(void) {
     s32 i;
 
@@ -1185,6 +1187,7 @@ void MB2_KeyGateCreate(s16 index) {
     }
 }
 
+// Create both Skeleton Key gates.
 void MB2_KeyGateCreateAll(void) {
     s32 i;
 
@@ -1243,6 +1246,7 @@ void MB2Ev_KeyGateCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start closing a gate.
 void MB2Ev_KeyGateCloseStart(s32 gate) {
     Process *process = omAddPrcObj(MB2Ev_KeyGateCloseProc, 0x1000, 0, 0);
 
@@ -1309,6 +1313,7 @@ void MB2_GuessMarkUpdate(void) {
     }
 }
 
+// Create one guess mark.
 void MB2_GuessMarkCreate(s16 index) {
     Object *obj;
 
@@ -1323,6 +1328,7 @@ void MB2_GuessMarkCreate(s16 index) {
     }
 }
 
+// Create all the guess marks.
 void MB2_GuessMarkCreateAll(void) {
     s32 i;
 
@@ -1344,6 +1350,7 @@ s32 MB2Ev_GuessManyUsed(void) {
     return count >= 3;
 }
 
+// Where paths join: if the player came from the given space, choose the way on.
 void MB2Ev_BranchMerge(void) {
     MBMoveNextMasuSet(-1, 0, 0xF);
     MBMoveBackMasuSet(-1, 0, 0xF);
@@ -1355,6 +1362,7 @@ void MB2Ev_Branch1(void) {
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch2(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1366,11 +1374,13 @@ void MB2Ev_Branch2(void) {
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch3(void) {
     MB2Ev_BranchMain(mb2ev_Branch3Masu, mb2ev_Branch3Link, mb2ev_Branch3Tree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch4(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1382,6 +1392,7 @@ void MB2Ev_Branch4(void) {
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch5(void) {
     MB2Ev_BranchMain(mb2ev_Branch5Masu, mb2ev_Branch5Link, mb2ev_Branch5Tree);
 }
@@ -1393,36 +1404,43 @@ void MB2Ev_Branch5Rev(void) {
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch6(void) {
     MB2Ev_BranchMain(mb2ev_Branch6Masu, mb2ev_Branch6Link, mb2ev_Branch6Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB2Ev_Branch6Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch6();
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch7(void) {
     MB2Ev_BranchMain(mb2ev_Branch7Masu, mb2ev_Branch7Link, mb2ev_Branch7Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB2Ev_Branch7Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch7();
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch8(void) {
     MB2Ev_BranchMain(mb2ev_Branch8Masu, mb2ev_Branch8Link, mb2ev_Branch8Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB2Ev_Branch8Rev(void) {
     if ((MBPlayerGet(-1)->rev & 0x80) && mbWalkNum != 0) {
         MB2Ev_Branch8();
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB2Ev_Branch9(void) {
     MB2Ev_BranchMain(mb2ev_Branch9Masu, mb2ev_Branch9Link, mb2ev_Branch9Tree);
 }
@@ -1450,6 +1468,7 @@ void MB2Ev_RedirectFrom12(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_RedirectFrom23(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1458,6 +1477,7 @@ void MB2Ev_RedirectFrom23(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_RedirectFrom24(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1466,6 +1486,7 @@ void MB2Ev_RedirectFrom24(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect4(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1474,6 +1495,7 @@ void MB2Ev_Redirect4(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect5(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1482,6 +1504,7 @@ void MB2Ev_Redirect5(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect6(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1490,6 +1513,7 @@ void MB2Ev_Redirect6(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect7(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1498,6 +1522,7 @@ void MB2Ev_Redirect7(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect8(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1506,6 +1531,7 @@ void MB2Ev_Redirect8(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect9(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1514,6 +1540,7 @@ void MB2Ev_Redirect9(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect10(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1522,6 +1549,7 @@ void MB2Ev_Redirect10(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect11(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1530,6 +1558,7 @@ void MB2Ev_Redirect11(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect12(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1538,6 +1567,7 @@ void MB2Ev_Redirect12(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect13(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1546,6 +1576,7 @@ void MB2Ev_Redirect13(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect14(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1554,6 +1585,7 @@ void MB2Ev_Redirect14(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect15(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1562,6 +1594,7 @@ void MB2Ev_Redirect15(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect16(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1570,6 +1603,7 @@ void MB2Ev_Redirect16(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect17(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1578,6 +1612,7 @@ void MB2Ev_Redirect17(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB2Ev_Redirect18(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -3057,6 +3092,7 @@ void MB2Ev_TeresaCoin(void) {
     omDelPrcObj(NULL);
 }
 
+// Start one of Boo's flying coins.
 void MB2Ev_TeresaCoinCreate(void *teresa) {
     Process *process = omAddPrcObj(MB2Ev_TeresaCoin, 0x1000, 0, 0);
 
@@ -3517,10 +3553,12 @@ finishMenu:
     MB2Ev_TeresaEnd();
 }
 
+// Close the first gate.
 void MB2Ev_KeyGate1Close(void) {
     MB2Ev_KeyGateCloseStart(0);
 }
 
+// Close the second gate.
 void MB2Ev_KeyGate2Close(void) {
     MB2Ev_KeyGateCloseStart(1);
 }
@@ -3556,6 +3594,7 @@ omObjData *MB2Ev_SparkleCreate(Vec *pos, f32 grow, f32 fade, s16 killWhenDone, V
     return obj;
 }
 
+// Update the sparkle effect.
 void MB2Ev_SparkleMain(omObjData *obj) {
     ModelFadeWork *data = obj->data;
     Object *model = data->model;
@@ -4824,6 +4863,7 @@ void MB2Ev_KoopaKardCoin(void) {
     omDelPrcObj(NULL);
 }
 
+// Start a flying coin for Koopa Kard.
 void MB2Ev_KoopaKardCoinCreate(void *card) {
     Process *process = omAddPrcObj(MB2Ev_KoopaKardCoin, 0x1000, 0, 0);
 
@@ -6083,6 +6123,7 @@ void MB2Ev_StatusMarkKill(s32 playerIndex) {
     }
 }
 
+// Delete the status marks of all players.
 void MB2Ev_StatusMarkObjKillAll(void) {
     s32 i;
 
@@ -7095,6 +7136,7 @@ void MB2Ev_WhirlFxCreate(void) {
     mb2ev_WhirlFxObj = omAddObj(2000, 10, 10, -1, (omObjFunc)MB2Ev_WhirlFxMain);
 }
 
+// Update the whirl effect.
 void MB2Ev_WhirlFxMain(void) {
     s32 i;
 
@@ -7105,19 +7147,23 @@ void MB2Ev_WhirlFxMain(void) {
     }
 }
 
+// Start the whirl effect.
 void MB2Ev_WhirlFxStart(void) {
     mb2ev_WhirlFxOn = 1;
 }
 
+// Stop the whirl effect.
 void MB2Ev_WhirlFxStop(void) {
     mb2ev_WhirlFxOn = 0;
 }
 
+// Remove the whirl effect.
 void MB2Ev_WhirlFxKill(void) {
     Hu3DModelKill(mb2ev_WhirlFxModel);
     omDelObj(mb2ev_WhirlFxObj);
 }
 
+// Set how fast the whirl effect turns.
 void MB2Ev_WhirlFxSpeedSet(s16 model, f32 a, f32 b) {
     W02ModelWork *work = (W02ModelWork *)HmfModelData[model].unkBC;
 
@@ -7125,6 +7171,7 @@ void MB2Ev_WhirlFxSpeedSet(s16 model, f32 a, f32 b) {
     work->unk0C = a;
 }
 
+// Move the whirl effect.
 void MB2Ev_WhirlFxPosSet(s16 model, f32 a, f32 b, f32 c) {
     W02ModelWork *work = (W02ModelWork *)HmfModelData[model].unkBC;
 
@@ -7337,6 +7384,7 @@ void MB2Ev_ActionTimeSpr(void) {
     omDelPrcObj(NULL);
 }
 
+// Start showing the sprites that prompt the player to act.
 Process *MB2Ev_ActionTimeSprStart(void) {
     return omAddPrcObj(MB2Ev_ActionTimeSpr, 4096, 0, 0);
 }

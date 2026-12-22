@@ -1,40 +1,41 @@
 #include "common.h"
+#include "sldebug.h"
 
-void func_80105B64_sldebug(omObjData *); /* extern */
-void func_80106254_sldebug(omObjData *); /* extern */
-void func_80106850_sldebug(void);        /* extern */
-void func_801068D4_sldebug(omObjData *); /* extern */
-extern Vec D_80106C10_sldebug;
-extern f32 D_80106C1C_sldebug;
-extern Vec D_80106C2C_sldebug;
+// Print the menu text and the current choices
+void sldebug_MenuDraw(omObjData *); /* extern */
 
-extern u16 D_80106960_sldebug;
-void func_80106930_sldebug(void);
+// Read the pad: menu keys and camera controls
+void sldebug_PadUpdate(omObjData *); /* extern */
 
-extern Vec D_80106C20_sldebug;
+// Put the camera back to its starting position
+void sldebug_CameraReset(void);        /* extern */
 
-void func_801059A0_sldebug(void) {
+// Start the fade out when exit is chosen
+void sldebug_ExitCheck(omObjData *); /* extern */
+
+// Set up the debug menu
+void sldebug_OvlMain(void) {
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
     HmfSprInit(0x2D);
     omInitObjMan(0x33, 0xA);
     omSysObjInit();
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0U);
-    omAddObj(0x2710, 0, 0, -1, func_801068D4_sldebug);
+    omAddObj(0x2710, 0, 0, -1, sldebug_ExitCheck);
     HmfLightMaxSet(4);
     HmfLightColorSet(0, 0x78, 0x78, 0x78);
     HmfLightColorSet(1, 0x40, 0x40, 0x60);
     HmfLightDirSet(1, -100.0f, 100.0f, 100.0f);
     HmfLightColorSet(2, 0, 0, 0);
     HmfLightColorSet(3, 0, 0, 0);
-    D_80106C10_sldebug.x = D_80106C10_sldebug.y = D_80106C10_sldebug.z = 0.0f;
-    D_80106C1C_sldebug = 400.0f;
-    D_80106C2C_sldebug.x = D_80106C2C_sldebug.z = 0.0f;
-    D_80106C2C_sldebug.y = 150.0f;
+    sldebug_StartRot.x = sldebug_StartRot.y = sldebug_StartRot.z = 0.0f;
+    sldebug_StartZoom = 400.0f;
+    sldebug_StartCenter.x = sldebug_StartCenter.z = 0.0f;
+    sldebug_StartCenter.y = 150.0f;
     gCameraList->fov[0] = 45.0f;
-    func_80106850_sldebug();
-    omAddObj(0x7D0, 0xA, 0xA, -1, func_80105B64_sldebug);
-    omAddObj(0x7D0, 0, 0, -1, func_80106254_sldebug);
+    sldebug_CameraReset();
+    omAddObj(0x7D0, 0xA, 0xA, -1, sldebug_MenuDraw);
+    omAddObj(0x7D0, 0, 0, -1, sldebug_PadUpdate);
     WipeCreateIn(0, 0x10);
     D_800CD280_main = 1;
     SLLoadStory();
@@ -42,19 +43,11 @@ void func_801059A0_sldebug(void) {
 }
 
 extern s32 fontcolor;
-extern s32 D_80106964_sldebug;
-extern u8 D_80106968_sldebug[];
-extern s32 D_80106978_sldebug;
-extern s32 D_8010697C_sldebug;
-extern s32 D_80106980_sldebug;
-extern s32 D_80106984_sldebug;
-extern s32 D_80106988_sldebug;
 extern u16 D_800D5558_main[];
-void func_80106124_sldebug(void);
-s32 func_8010612C_sldebug(void);
 void SLSaveCommon(s32);
 
-void func_80105B64_sldebug(omObjData *obj) {
+// Print the menu text and the current choices
+void sldebug_MenuDraw(omObjData *obj) {
     char *storyNames[13] = {
         "STORY NO.00",
         "STORY NO.01",
@@ -89,112 +82,114 @@ void func_80105B64_sldebug(omObjData *obj) {
     fontcolor = 15;
     print8(70, 80, "ALL MINIGAME ENABLE");
     print8(70, 90, "WLUIGI & DAISY ENABLE");
-    print8(70, 100, storyNames[D_8010697C_sldebug]);
-    print8(70, 110, heroNames[D_80106984_sldebug]);
-    print8(70, 120, diffNames[D_80106988_sldebug]);
+    print8(70, 100, storyNames[sldebug_StoryNo]);
+    print8(70, 110, heroNames[sldebug_HeroNo]);
+    print8(70, 120, diffNames[sldebug_DiffNo]);
     print8(70, 130, "WLUIGILAND & REVKUNMAP ENABLE");
     print8(70, 140, "EXIT");
     if (D_800D0590_main[0] & 0x800) {
         HuAudFXPlay(1);
-        if (--D_80106978_sldebug < 0) {
-            D_80106978_sldebug = 6;
+        if (--sldebug_CursorNo < 0) {
+            sldebug_CursorNo = 6;
         }
     } else if (D_800D0590_main[0] & 0x400) {
         HuAudFXPlay(1);
-        if (++D_80106978_sldebug >= 7) {
-            D_80106978_sldebug = 0;
+        if (++sldebug_CursorNo >= 7) {
+            sldebug_CursorNo = 0;
         }
     } else if (D_800D0590_main[0] & 0x200) {
-        switch (D_80106978_sldebug) {
+        switch (sldebug_CursorNo) {
             case 2:
                 HuAudFXPlay(1);
-                if (--D_8010697C_sldebug < 0) {
-                    D_8010697C_sldebug = 12;
+                if (--sldebug_StoryNo < 0) {
+                    sldebug_StoryNo = 12;
                 }
                 break;
             case 3:
                 HuAudFXPlay(1);
-                if (--D_80106984_sldebug < 0) {
-                    D_80106984_sldebug = 5;
+                if (--sldebug_HeroNo < 0) {
+                    sldebug_HeroNo = 5;
                 }
                 break;
             case 4:
                 HuAudFXPlay(1);
-                if (--D_80106988_sldebug < 0) {
-                    D_80106988_sldebug = 3;
+                if (--sldebug_DiffNo < 0) {
+                    sldebug_DiffNo = 3;
                 }
                 break;
         }
     } else if (D_800D0590_main[0] & 0x100) {
-        switch (D_80106978_sldebug) {
+        switch (sldebug_CursorNo) {
             case 2:
                 HuAudFXPlay(1);
-                if (++D_8010697C_sldebug >= 13) {
-                    D_8010697C_sldebug = 0;
+                if (++sldebug_StoryNo >= 13) {
+                    sldebug_StoryNo = 0;
                 }
                 break;
             case 3:
                 HuAudFXPlay(1);
-                if (++D_80106984_sldebug >= 6) {
-                    D_80106984_sldebug = 0;
+                if (++sldebug_HeroNo >= 6) {
+                    sldebug_HeroNo = 0;
                 }
                 break;
             case 4:
                 HuAudFXPlay(1);
-                if (++D_80106988_sldebug >= 4) {
-                    D_80106988_sldebug = 0;
+                if (++sldebug_DiffNo >= 4) {
+                    sldebug_DiffNo = 0;
                 }
                 break;
         }
     } else if (D_800D5558_main[0] & 0x8000) {
-        if (func_8010612C_sldebug() == 0) {
+        if (sldebug_ItemExec() == 0) {
             return;
         }
-        if (D_80106980_sldebug != 0) {
-            GwStory.unk0 = D_8010697C_sldebug;
+        if (sldebug_ExitReq != 0) {
+            GwStory.unk0 = sldebug_StoryNo;
             for (i = 0; i < 13; i++) {
-                if (i < D_8010697C_sldebug) {
+                if (i < sldebug_StoryNo) {
                     GwStory.unk3[i] = 4;
                 } else {
                     GwStory.unk3[i] = 0;
                 }
             }
-            if (D_8010697C_sldebug == 12) {
+            if (sldebug_StoryNo == 12) {
                 GwStory.unkF = 4;
             }
-            GwStory.unk2 = D_80106988_sldebug;
-            GwStory.unk1 = D_80106984_sldebug;
+            GwStory.unk2 = sldebug_DiffNo;
+            GwStory.unk1 = sldebug_HeroNo;
             _ClearFlag(0x28);
             _SetFlag(0x18);
             GwSystem.playMode = 4;
-            if (D_80106968_sldebug[D_8010697C_sldebug] == 0) {
-                D_80106964_sldebug = 2;
+            if (sldebug_ItemLockTbl[sldebug_StoryNo] == 0) {
+                sldebug_ExitMode = 2;
                 GwSystem.playMode = 5;
-            } else if (D_80106968_sldebug[D_8010697C_sldebug] == 1) {
-                D_80106964_sldebug = 0x4000;
+            } else if (sldebug_ItemLockTbl[sldebug_StoryNo] == 1) {
+                sldebug_ExitMode = 0x4000;
                 GwSystem.playMode |= 2;
             } else {
-                D_80106964_sldebug = 4;
+                sldebug_ExitMode = 4;
             }
             SLSaveStory(1);
         } else {
             SLSaveCommon(1);
         }
-        D_80106960_sldebug = 1;
-        obj->func = (void *)func_80106124_sldebug;
+        sldebug_ExitF = 1;
+        obj->func = (void *)sldebug_Stub;
         return;
     }
-    print8(60, D_80106978_sldebug * 10 + 80, ">");
+    print8(60, sldebug_CursorNo * 10 + 80, ">");
 }
 
-void func_80106124_sldebug(void) {
+// Does nothing
+void sldebug_Stub(void) {
 }
 
-s32 func_8010612C_sldebug(void) {
+// Run the chosen menu item; returns 1 for the exit item
+s32 sldebug_ItemExec(void) {
     s16 i;
 
     HuAudFXPlay(2);
-    switch (D_80106978_sldebug) {
+    switch (sldebug_CursorNo) {
         case 0:
             _SetFlag(0x1D);
             if ((u16)D_800CDA7C_main[0] & 0x8000) {
@@ -216,7 +211,7 @@ s32 func_8010612C_sldebug(void) {
         case 2:
         case 3:
         case 4:
-            D_80106980_sldebug = 1;
+            sldebug_ExitReq = 1;
             break;
         case 5:
             _SetFlag(0x30);
@@ -228,9 +223,8 @@ s32 func_8010612C_sldebug(void) {
     return 0;
 }
 
-extern s16 D_8010698C_sldebug;
-
-void func_80106254_sldebug(omObjData *obj) {
+// Read the pad: menu keys and camera controls
+void sldebug_PadUpdate(omObjData *obj) {
     char buf[0x100];
     f32 spd;
     f32 rx;
@@ -241,10 +235,10 @@ void func_80106254_sldebug(omObjData *obj) {
     f32 s;
 
     if (D_800D5558_main[0] & 0x10) {
-        D_8010698C_sldebug ^= 1;
+        sldebug_DispToggle ^= 1;
     }
     if (D_800CDA7C_main[0] & 0x1000) {
-        func_80106850_sldebug();
+        sldebug_CameraReset();
     }
     if (D_800CDA7C_main[0] & 8) {
         CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom + 30.0f : CZoom + 10.0f;
@@ -252,8 +246,8 @@ void func_80106254_sldebug(omObjData *obj) {
     if ((D_800CDA7C_main[0] & 4) && CZoom - 10.0f != 0.0f) {
         CZoom = (D_800CDA7C_main[0] & 0x2000) ? CZoom - 30.0f : CZoom - 10.0f;
     }
-    rx = D_80106C20_sldebug.x;
-    ry = D_80106C20_sldebug.y;
+    rx = sldebug_CameraRot.x;
+    ry = sldebug_CameraRot.y;
     spd = (D_800CDA7C_main[0] & 0x2000) ? 5.0f : 2.0f;
     ry += (-D_800CBB6E_main[0] / 30) * spd;
     if (ry >= 360.0f) {
@@ -261,16 +255,16 @@ void func_80106254_sldebug(omObjData *obj) {
     } else if (ry < 0.0f) {
         ry += 360.0f;
     }
-    D_80106C20_sldebug.y = ry;
+    sldebug_CameraRot.y = ry;
     rx += (s8)(D_800D20A1_main[0] / 30) * spd;
     if (rx >= 360.0f) {
         rx -= 360.0f;
     } else if (rx < 0.0f) {
         rx += 360.0f;
     }
-    D_80106C20_sldebug.x = rx;
-    CRot.x = (s16)D_80106C20_sldebug.x;
-    CRot.y = (s16)D_80106C20_sldebug.y;
+    sldebug_CameraRot.x = rx;
+    CRot.x = (s16)sldebug_CameraRot.x;
+    CRot.y = (s16)sldebug_CameraRot.y;
     spd = (D_800CDA7C_main[0] & 0x2000) ? 10.0f : 2.0f;
     if (D_800CDA7C_main[0] & 0x800) {
         Center.x += sindf(ry) * sindf(rx) * -spd;
@@ -295,7 +289,7 @@ void func_80106254_sldebug(omObjData *obj) {
         Center.y += 0.0f;
         Center.z += s * len * spd;
     }
-    if (D_8010698C_sldebug != 0) {
+    if (sldebug_DispToggle != 0) {
         sprintf(buf, "CROT %4.1f,%4.1f,%4.1f", CRot.x, CRot.y, CRot.z);
         print8(0x20, 0xB4, buf);
         sprintf(buf, "INT %4.1f,%4.1f,%4.1f", Center.x, Center.y, Center.z);
@@ -305,22 +299,25 @@ void func_80106254_sldebug(omObjData *obj) {
     }
 }
 
-void func_80106850_sldebug(void) {
-    CRot = D_80106C10_sldebug;
-    D_80106C20_sldebug = CRot;
-    CZoom = D_80106C1C_sldebug;
-    Center = D_80106C2C_sldebug;
+// Put the camera back to its starting position
+void sldebug_CameraReset(void) {
+    CRot = sldebug_StartRot;
+    sldebug_CameraRot = CRot;
+    CZoom = sldebug_StartZoom;
+    Center = sldebug_StartCenter;
 }
 
-void func_801068D4_sldebug(omObjData *obj) {
-    if (D_80106960_sldebug != 0 || D_800D530C_main != 0) {
+// Start the fade out when exit is chosen
+void sldebug_ExitCheck(omObjData *obj) {
+    if (sldebug_ExitF != 0 || D_800D530C_main != 0) {
         WipeCreateOut(0, 8);
-        obj->func = (void *)func_80106930_sldebug;
+        obj->func = (void *)sldebug_ExitWait;
         HuAudSeqFadeOut(60);
     }
 }
 
-void func_80106930_sldebug(void) {
+// Leave for the next overlay once the fade is done
+void sldebug_ExitWait(void) {
     if (WipeStatGet() == 0) {
         omOvlGotoEx(0x58, 0, 0x81U);
     }

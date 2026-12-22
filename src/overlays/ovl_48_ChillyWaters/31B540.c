@@ -137,6 +137,7 @@ void MB1Ev_CrackSprProc(void) {
 
 const s32 pad4[] = {0,0};
 
+// Free the cracked sprite and its process.
 void MB1Ev_CrackSprKill(IceWork* arg0) {
     HuSprGet(arg0->unkA, 0)->unk_84->unk00->unk00 = arg0->unk10;
     HuSprGrpKill(arg0->unkA);
@@ -146,6 +147,7 @@ void MB1Ev_CrackSprKill(IceWork* arg0) {
     omDelPrcObj(arg0->unk14);
 }
 
+// Move the cracked sprite.
 void MB1Ev_CrackSprPosSet(IceWork* arg0, f32 x, f32 y) {
     arg0->unk0 = x;
     arg0->unk4 = y;

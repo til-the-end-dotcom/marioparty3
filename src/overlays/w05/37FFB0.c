@@ -1086,6 +1086,7 @@ void MB5_TeresaGuideCreate(s16 index) {
     MBMapFullIconObjAdd(0xA, obj, mb5_TeresaMapIconOfs[index][0], mb5_TeresaMapIconOfs[index][1]);
 }
 
+// Create the Boo models.
 void MB5_TeresaGuideCreateAll(void) {
     s32 i;
 
@@ -1139,6 +1140,7 @@ void MB5_BankCoinCreate(s16 index) {
     MBModelDispOff(obj);
 }
 
+// Create the coin models of the banks.
 void MB5_BankCoinCreateAll(void) {
     s32 i;
 
@@ -1179,6 +1181,7 @@ void MB5_KeyGateCreate(s16 index) {
     }
 }
 
+// Create both Skeleton Key gates.
 void MB5_KeyGateCreateAll(void) {
     s32 i;
 
@@ -1236,6 +1239,7 @@ void MB5Ev_KeyGateCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start closing a gate.
 void MB5Ev_KeyGateCloseStart(s32 gate) {
     Process *process = omAddPrcObj(MB5Ev_KeyGateCloseProc, 0x1000, 0, 0);
 
@@ -1308,10 +1312,12 @@ void MB5Ev_BranchRevOnly(s16 (*spaces)[3], s32 *count, void **list) {
     }
 }
 
+// Where paths join: if the player came from the given space, choose the way on.
 void MB5Ev_BranchMerge(void) {
     MBMoveNextMasuSet(-1, 1, 2);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_RedirectFrom12(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1352,21 +1358,25 @@ void MB5Ev_Branch2(void) {
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB5Ev_Branch3(void) {
     MB5Ev_BranchMain(mb5ev_Branch3Masu, mb5ev_Branch3Link, mb5ev_Branch3Tree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB5Ev_Branch4(void) {
     MB5Ev_BranchMain(mb5ev_Branch4Masu, mb5ev_Branch4Link, mb5ev_Branch4Tree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB5Ev_Branch5(void) {
     MB5Ev_BranchMain(mb5ev_Branch5Masu, mb5ev_Branch5Link, mb5ev_Branch5Tree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB5Ev_Branch6(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
     s16 masu = MBMasuLinkMasuIdGet(player->blink, player->bidx);
@@ -1392,42 +1402,52 @@ void MB5Ev_Branch7(void) {
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB5Ev_BranchRev1(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev1Masu, mb5ev_BranchRev1Link, mb5ev_BranchRev1Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB5Ev_BranchRev2(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev2Masu, mb5ev_BranchRev2Link, mb5ev_BranchRev2Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB5Ev_BranchRev3(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev3Masu, mb5ev_BranchRev3Link, mb5ev_BranchRev3Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB5Ev_BranchRev4(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev4Masu, mb5ev_BranchRev4Link, mb5ev_BranchRev4Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB5Ev_BranchRev5(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev5Masu, mb5ev_BranchRev5Link, mb5ev_BranchRev5Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB5Ev_BranchRev6(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev6Masu, mb5ev_BranchRev6Link, mb5ev_BranchRev6Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB5Ev_BranchRev7(void) {
     MB5Ev_BranchRevOnly(mb5ev_BranchRev7Masu, mb5ev_BranchRev7Link, mb5ev_BranchRev7Tree);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect1(void) {
     MB5Ev_Redirect(0x1C, 4, 9);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect2(void) {
     MB5Ev_Redirect(0x96, 4, 9);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect3(void) {
     MB5Ev_Redirect(0x1F, 3, 0);
 }
@@ -1441,34 +1461,42 @@ void MB5Ev_BranchRev8(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect4(void) {
     MB5Ev_Redirect(0x23, 3, 4);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect5(void) {
     MB5Ev_Redirect(0x8C, 3, 4);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect6(void) {
     MB5Ev_Redirect(0x70, 0xE, 0x10);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect7(void) {
     MB5Ev_Redirect(0x28, 0xE, 4);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect8(void) {
     MB5Ev_Redirect(0x12, 0xE, 0x10);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect9(void) {
     MB5Ev_Redirect(0x13, 4, 3);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect10(void) {
     MB5Ev_Redirect(0x73, 1, 9);
 }
 
+// Run the toll event unless the player came from space 0x8B.
 void MB5Ev_TollUnlessFrom8B(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -1483,10 +1511,12 @@ void MB5Ev_RedirectCart1(void) {
     MB5Ev_CartRideCheck();
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect11(void) {
     MB5Ev_Redirect(0x56, 0x10, 4);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect12(void) {
     MB5Ev_Redirect(0x38, 0x10, 0x11);
 }
@@ -1497,34 +1527,42 @@ void MB5Ev_RedirectCart2(void) {
     MB5Ev_CartRideCheck();
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect13(void) {
     MB5Ev_Redirect(0x5F, 0xF, 2);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect14(void) {
     MB5Ev_Redirect(0x44, 9, 0xC);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect15(void) {
     MB5Ev_Redirect(0x4A, 0xB, 6);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect16(void) {
     MB5Ev_Redirect(0x8A, 0x10, 0);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect17(void) {
     MB5Ev_Redirect(0x5A, 0xF, 4);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect18(void) {
     MB5Ev_Redirect(0x5C, 9, 4);
 }
 
+// Set the player's next space, depending on where they came from.
 void MB5Ev_Redirect19(void) {
     MB5Ev_Redirect(0x87, 0xB, 6);
 }
 
+// Run the toll event unless the player came from space 0x8C.
 void MB5Ev_TollUnlessFrom8C(void) {
     GW_PLAYER *player = MBPlayerGet(-1);
 
@@ -2978,6 +3016,7 @@ void MB5Ev_TeresaCoin(void) {
     omDelPrcObj(NULL);
 }
 
+// Start one of Boo's flying coins.
 void MB5Ev_TeresaCoinCreate(void *teresa) {
     Process *process = omAddPrcObj(MB5Ev_TeresaCoin, 0x1000, 0, 0);
 
@@ -3438,10 +3477,12 @@ finishMenu:
     MB5Ev_TeresaEnd();
 }
 
+// Close the first gate.
 void MB5Ev_KeyGate1Close(void) {
     MB5Ev_KeyGateCloseStart(0);
 }
 
+// Close the second gate.
 void MB5Ev_KeyGate2Close(void) {
     MB5Ev_KeyGateCloseStart(1);
 }
@@ -4746,6 +4787,7 @@ void MB5Ev_KoopaKardCoin(void) {
     omDelPrcObj(NULL);
 }
 
+// Start a flying coin for Koopa Kard.
 void MB5Ev_KoopaKardCoinCreate(void *card) {
     Process *process = omAddPrcObj(MB5Ev_KoopaKardCoin, 0x1000, 0, 0);
 
@@ -6005,6 +6047,7 @@ void MB5Ev_StatusMarkKill(s32 playerIndex) {
     }
 }
 
+// Delete the status marks of all players.
 void MB5Ev_StatusMarkObjKillAll(void) {
     s32 i;
 
@@ -6093,6 +6136,7 @@ void MB5Ev_StatusMarkModelCreate(s32 arg0, s32 arg1) {
     }
 }
 
+// Create a player's status mark.
 void MB5Ev_StatusMarkObjCreate(s32 index) {
     mb5ev_StatusMarkObj[index] = omAddObj(0x3FFF, 0, 0, -1, MB5Ev_StatusMarkMain);
     mb5ev_StatusMarkObj[index]->work[0] = index;
@@ -7623,6 +7667,7 @@ void MB5Ev_CartPlatformMove(void) {
     omDelPrcObj(NULL);
 }
 
+// Camera during a cart ride.
 void MB5Ev_CartRideCamera(void) {
     s32 type = (s32)HuPrcCurrentGet()->user_data;
     s32 mess;
@@ -8496,6 +8541,7 @@ void MB5Ev_CartPass(s32 type, SpaceData *start) {
     D_800A12D8_main = 0;
 }
 
+// Passing event of the first cart stop.
 void MB5Ev_CartPass1(void) {
     s32 type;
     s32 space;
@@ -8510,6 +8556,7 @@ void MB5Ev_CartPass1(void) {
     MB5Ev_CartPass(type, MBMasuGet(space));
 }
 
+// Passing event of the second cart stop.
 void MB5Ev_CartPass2(void) {
     s32 type;
     s32 space;

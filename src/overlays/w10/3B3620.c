@@ -69,8 +69,8 @@ extern s32 w10_ImageFileTbl[];
 Object *MBModelLinkCreate(Object *src);
 void MBModelTempAllocFree(Object *arg0);
 extern Object *w10_Masu2FModelBase;
-extern Vec D_8010B818_w10[];
-extern Vec D_8010B854_w10[];
+extern Vec w10_Masu2FOffsetTbl[];
+extern Vec w10_Masu2FRotTbl[];
 
 extern Object *w10_SpinModel;
 extern s32 w10_SpinF;
@@ -89,6 +89,7 @@ extern s16 w10_BranchComCountTbl[];
 UnkBoard8 *MBSprSetCreate(s16 arg0, s16 arg1);
 void MBSprSetKill(UnkBoard8 *arg0);
 
+// Set the board number and go to the next overlay.
 void w10_GameStart(void) {
     GwSystem.current_board_index = 6;
     omInitObjMan(0xA, 0);
@@ -116,6 +117,7 @@ void w10_PlayerSetup(void) {
 extern s32 w10_Masu25ModelProc;
 s32 MBModelFloatCreate(Object *, f32, f32);
 
+// Create the model on space 0x25.
 void w10_Masu25ModelCreate(void) {
     Object *obj;
 
@@ -132,11 +134,13 @@ void w10_Masu25ModelCreate(void) {
     }
 }
 
+// Forget the old model on space 0x25 and create it again.
 void w10_Masu25ModelInit(void) {
     w10_Masu25Model = 0;
     w10_Masu25ModelCreate();
 }
 
+// Create the model on space 0x24.
 void w10_Masu24ModelCreate(void) {
     Object *obj;
 
@@ -152,11 +156,13 @@ void w10_Masu24ModelCreate(void) {
     }
 }
 
+// Forget the old model on space 0x24 and create it again.
 void w10_Masu24ModelInit(void) {
     w10_Masu24Model = 0;
     w10_Masu24ModelCreate();
 }
 
+// Create one of the two coin models by space 0x2F.
 void w10_Masu2FModelCreate(s16 index) {
     Object *obj;
 
@@ -173,11 +179,12 @@ void w10_Masu2FModelCreate(s16 index) {
     w10_Masu2FModel[index] = (s32)obj;
     obj->flags |= 2;
     HuVecCopy3F(&obj->coords, &MBMasuGet(0x2F)->coords);
-    HuVecAdd(&obj->coords, &D_8010B818_w10[index], &obj->coords);
-    obj->omObj1->rot.x = D_8010B854_w10[index].x;
-    obj->omObj1->rot.z = D_8010B854_w10[index].z;
+    HuVecAdd(&obj->coords, &w10_Masu2FOffsetTbl[index], &obj->coords);
+    obj->omObj1->rot.x = w10_Masu2FRotTbl[index].x;
+    obj->omObj1->rot.z = w10_Masu2FRotTbl[index].z;
 }
 
+// Create both coin models by space 0x2F.
 void w10_Masu2FModelInit(void) {
     s32 i;
 
@@ -187,6 +194,7 @@ void w10_Masu2FModelInit(void) {
     }
 }
 
+// Wait for the camera to stop.
 void w10_CameraStopWait(void) {
     while (MBCameraStopCheck() != 0) {
         HuPrcVSleep();
@@ -195,7 +203,8 @@ void w10_CameraStopWait(void) {
     HuPrcSleep(3);
 }
 
-void func_80105E08_w10(void) {
+// Does nothing.
+void w10_Stub(void) {
 }
 
 // Junction: show the arrows (computer players follow a fixed list) and take the path.
@@ -218,7 +227,7 @@ void w10_BranchProc(void) {
     }
     choice = MBArrowSelWait(arrow);
     MBArrowSelKill(arrow);
-    func_80105E08_w10();
+    w10_Stub();
     if (choice == 0) {
         MBMoveNextMasuSet(-1, 1, 0);
     } else {
@@ -227,6 +236,7 @@ void w10_BranchProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Make all four players computer controlled.
 void w10_PlayerComSet(void) {
     s32 i;
 
@@ -235,6 +245,7 @@ void w10_PlayerComSet(void) {
     }
 }
 
+// Run the wipe out effect and wait for it.
 void w10_ScissorWipeOutExec(void) {
     Process *temp_s0;
 
@@ -243,6 +254,7 @@ void w10_ScissorWipeOutExec(void) {
     HuPrcChildWait();
 }
 
+// Run the wipe in effect and wait for it.
 void w10_ScissorWipeInExec(void) {
     Process *temp_s0;
 
@@ -285,6 +297,7 @@ W10SprWork *w10_PictureCreate(s16 index, s16 x, s16 y) {
     return work;
 }
 
+// Free a picture's sprites.
 void w10_PictureKill(W10SprWork *work) {
     HuSprKill(work->sprId[0]);
     HuSprKill(work->sprId[1]);
@@ -293,6 +306,7 @@ void w10_PictureKill(W10SprWork *work) {
     HuMemMemoryFreeTemp(work);
 }
 
+// Show one full picture.
 void w10_ImageCreate(s16 index, s16 x, s16 y) {
     void *data;
 
@@ -331,6 +345,7 @@ void w10_PanelOpen(s16 x, s16 y) {
     HuSprScaleSet(w10_PanelGrpId, 0, 1.0f, 1.0f);
 }
 
+// Remove the picture.
 void w10_ImageKill(void) {
     HuSprKill(w10_ImageSprId);
     HuSprGrpKill(w10_ImageGrpId);
@@ -339,6 +354,7 @@ void w10_ImageKill(void) {
 extern s16 w10_PanelGrpId;
 extern s16 w10_PanelSprId;
 
+// Shrink the panel closed and free it.
 void w10_PanelClose(void) {
     f32 scale;
 
@@ -382,11 +398,13 @@ void w10_CameraProc(void) {
     }
 }
 
+// Set the space the camera goes to.
 void w10_CameraMasuSet(s16 masuId) {
     w10_CameraMasu = masuId;
     MBCameraSpeedSet(4.0f);
 }
 
+// Wait for the camera to arrive, then restore its speed.
 void w10_CameraMoveWait(void) {
     HuPrcSleep(3);
     while (MBCameraStopCheck() != 0) {
@@ -395,6 +413,7 @@ void w10_CameraMoveWait(void) {
     MBCameraSpeedSet(-1.0f);
 }
 
+// Reset every player's space color.
 void w10_PlayerColorReset(void) {
     s32 i;
 
@@ -406,6 +425,7 @@ void w10_PlayerColorReset(void) {
     }
 }
 
+// Show each player's color on the status display.
 void w10_StatusColorUpdate(void) {
     s32 i;
 
@@ -443,10 +463,12 @@ void w10_PlayerNext(void) {
     MBCameraZoomSet(1.0f);
 }
 
+// Jump the camera into place.
 void w10_CameraSnap(Vec *arg0) {
     MBCameraViewSnap(arg0);
 }
 
+// Show the turn banner of the current player.
 void w10_TurnTelopExec(void) {
     Process *temp_s0;
 
@@ -666,11 +688,13 @@ void w10_MesExec(W10Window *win, s32 mesNo) {
     HuPrcVSleep();
 }
 
+// Start a message in a window.
 void w10_MesSet(W10Window *win, s32 mesNo) {
     HuWinMesSet(win->window, mesNo, -1, -1);
     HuWinStyledOpen(win->window, 1);
 }
 
+// Show a message and wait until it has been printed.
 void w10_MesDrawWait(W10WindowArgs *args, s32 mesNo) {
     HuWinMesSet(args->window, mesNo, -1, -1);
     HuWinStyledOpen(args->window, 1);
@@ -679,6 +703,7 @@ void w10_MesDrawWait(W10WindowArgs *args, s32 mesNo) {
     }
 }
 
+// Wait for the window to be dismissed.
 void w10_MesWait(W10WindowArgs *args) {
     MBWinAllPadInputWait(args->window);
     HuWinStyledClose(args->window, 1);
@@ -686,6 +711,7 @@ void w10_MesWait(W10WindowArgs *args) {
     HuPrcVSleep();
 }
 
+// Show a message that any controller can advance.
 void w10_MesExecAllPad(W10WindowArgs *args, s32 mesNo) {
     HuWinPadMaskSet(args->window, 15);
     HuWinComKeyGet(-1, -1, -1, -1);
@@ -696,6 +722,7 @@ void w10_MesExecAllPad(W10WindowArgs *args, s32 mesNo) {
     HuWinComKeyReset();
 }
 
+// Make a model jump and wait for it to land.
 void w10_ModelJump(Object **objp) {
     Object *obj = *objp;
 
@@ -729,6 +756,7 @@ void w10_GuideMove(UnkMBGuideData *arg0, s16 arg1) {
     MBGuidePosSet(arg0, arg1, 0);
 }
 
+// Change the guide's motion when another part asks for it.
 void w10_GuideMotionProc(void) {
     Object **objp = HuPrcCurrentGet()->user_data;
     s16 request;
@@ -763,16 +791,19 @@ void w10_GuideMotionProc(void) {
     }
 }
 
+// Ask for a guide motion.
 void w10_GuideMotionSet(s16 arg0) {
     w10_GuideMotionReq = arg0;
 }
 
+// Bob the item models up and down.
 void w10_ItemBobMain(omObjData *arg0) {
     w10_ItemModel->coords.y = -sindf(arg0->rot.x) * 3.0f;
     w10_ItemSubModel->coords.y = -sindf(arg0->rot.x) * 3.0f;
     arg0->rot.x += 3.0f;
 }
 
+// Bob the Goomba models up and down.
 void w10_KuriboBobMain(omObjData *arg0) {
     w10_KuriboModel->coords.y = sindf(arg0->rot.x) * 3.0f;
     w10_KuriboSubModel->coords.y = sindf(arg0->rot.x) * 3.0f;
@@ -840,6 +871,7 @@ void w10_Model09DescendProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Lower model 0x39 to the current player.
 void w10_Model39DescendProc(void) {
     s32 *state;
     GW_PLAYER *player;
@@ -948,6 +980,7 @@ void w10_KuriboDescendProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Lower model 0x3E to the current player.
 void w10_Model3EDescendProc(void) {
     s32 *state = HuPrcCurrentGet()->user_data;
     s32 waiting;
@@ -981,8 +1014,8 @@ void w10_Model3EDescendProc(void) {
 extern s32 w10_PopupType;
 void MBModelDispFlagOn(Object *arg0);
 u16 MBMotionStartCheck(Object *arg0);
-extern u32 D_8010B900_w10;
-extern u32 D_8010B908_w10;
+extern u32 w10_Model1BMotionFiles;
+extern u32 w10_Model39MotionFiles;
 
 // Pop a model up at a space, show a character in it, then shrink it away.
 void w10_PopupProc(void) {
@@ -1006,9 +1039,9 @@ void w10_PopupProc(void) {
     MBModelDispFlagOn(m1);
     HuVecCopy3F(&m1->coords, &MBMasuGet(0x2B)->coords);
     if (w10_PopupType) {
-        m2 = MBModelCreate(0x39, &D_8010B908_w10);
+        m2 = MBModelCreate(0x39, &w10_Model39MotionFiles);
     } else {
-        m2 = MBModelCreate(0x1B, &D_8010B900_w10);
+        m2 = MBModelCreate(0x1B, &w10_Model1BMotionFiles);
     }
     MBModelTempAllocFree(m2);
     HuVecCopy3F(&m2->rot, &m1->rot);
@@ -1306,6 +1339,7 @@ end:
     omDelPrcObj(NULL);
 }
 
+// Show the model at space 0x2E until told to stop.
 void w10_SpinModelProc(void) {
     Object *obj;
 
@@ -1339,7 +1373,7 @@ typedef struct W10Offset {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 z;
 } W10Offset; // sizeof 8
-extern W10Offset D_8010B91C_w10[];
+extern W10Offset w10_PlaceOffsetTbl[];
 Process *MBVecTurnCreate(Vec *arg0, Vec *arg1, Vec *arg2, s32 arg3);
 void MBPlayerTurnMasu(s32, s32, s32);
 Process *MBPosStepCreate(Vec *arg0, Vec *arg1, Vec *arg2, f32 arg3);
@@ -1407,8 +1441,8 @@ void w10_DemoRunProc(void) {
         HuPrcChildLink(process, MBPosStepEndCreate(&obj->coords, &pos, &obj->coords, 2.0f));
         HuPrcChildWait();
         HuVecCopy3F(&pos, &to->coords);
-        pos.x += D_8010B91C_w10[place].x;
-        pos.z += D_8010B91C_w10[place].z;
+        pos.x += w10_PlaceOffsetTbl[place].x;
+        pos.z += w10_PlaceOffsetTbl[place].z;
         MBVecDirGet(&obj->coords, &pos, &obj->rot);
         HuPrcChildLink(process, MBPosStepCreate(&obj->coords, &pos, &obj->coords, 2.0f));
         HuPrcChildWait();
@@ -1424,9 +1458,9 @@ void w10_DemoRunProc(void) {
     omDelPrcObj(NULL);
 }
 
-extern s32 D_8010B7F8_w10;
-extern s32 D_8010B810_w10;
-extern u32 D_8010B910_w10;
+extern s32 w10_GuideFaceStartId;
+extern s32 w10_GuideFaceId;
+extern u32 w10_Model35MotionFiles;
 extern s32 w10_PopupType;
 extern s32 w10_PauseOffF;
 extern UnkMBGuideData *w10_Guide;
@@ -1507,7 +1541,7 @@ void w10_TutorialProc(void) {
     HuVecCopyXYZ(&w10_Guide->obj->scale, 1.1f, 1.1f, 1.1f);
     w10_Guide->obj->coords.x -= 1.0f;
     w10_Guide->obj->coords.y -= 2.0f;
-    MBGuideFaceCreate(w10_Guide->obj, 2, 0xF, D_8010B7F8_w10);
+    MBGuideFaceCreate(w10_Guide->obj, 2, 0xF, w10_GuideFaceStartId);
     MBGuidePosSet(w10_Guide, 0x42, 0);
     HuWinAttrChange(w10_Guide->amount, 0x40, 0x40);
     w10_PlayerColorReset();
@@ -1701,7 +1735,7 @@ void w10_TutorialProc(void) {
         HuVecCopy3F(&m1->coords, &from->coords);
         MBMotionSet(m1, -1, 1);
         MBModelDispFlagOn(m1);
-        m2 = MBModelCreate(0x35, &D_8010B910_w10);
+        m2 = MBModelCreate(0x35, &w10_Model35MotionFiles);
         MBModelTempAllocFree(m2);
         HuVecCopy3F(&m2->rot, dp);
         HuVecCopy3F(&m2->coords, &from->coords);
@@ -1939,7 +1973,7 @@ void w10_TutorialProc(void) {
         HuPrcSleep(0xA);
         W10_MES(0x1631);
         W10_MES(0x1632);
-        MBGuideFaceSet(w10_Guide->obj, D_8010B810_w10);
+        MBGuideFaceSet(w10_Guide->obj, w10_GuideFaceId);
         HuPrcSleep(0x1E);
         HuAudSeqFadeOut(0x3C);
         WipeCreateOut(2, 0x10);
@@ -2122,8 +2156,9 @@ void MBCameraScrollDivSet(f32 arg0);
 void MBCameraSpeedSet(f32 arg0);
 void w10_TutorialProc(void);
 void w10_PauseProc(void);
-extern s32 D_8010B8B0_w10[];
+extern s32 w10_MasuEvtTbl[];
 
+// Set up the board.
 void w10_BoardStart(void) {
     Vec dir;
     SpaceData *space;
@@ -2148,7 +2183,7 @@ void w10_BoardStart(void) {
     w10_Masu25ModelInit();
     w10_Masu24ModelInit();
     w10_Masu2FModelInit();
-    MBMasuEventTblAdd(D_8010B8B0_w10);
+    MBMasuEventTblAdd(w10_MasuEvtTbl);
     for (i = 0; i < 4; i++) {
         player = MBPlayerGet(i);
         masu = MBMasuLinkMasuIdGet(player->clink, player->cidx);

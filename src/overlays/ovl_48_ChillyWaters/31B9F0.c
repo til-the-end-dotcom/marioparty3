@@ -261,6 +261,7 @@ s16 MB1Ev_StarGuideMasuGet(void) {
     return mb1ev_StarGuideMasu[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]];
 }
 
+// Shuffle the order of the Star positions.
 void MB1Ev_StarShuffle(void) {
     s32 temp;
     s32 a;
@@ -291,6 +292,7 @@ void MB1Ev_StarShuffle(void) {
     }
 }
 
+// Go on to the next Star position in the order.
 void MB1Ev_StarNextPos(void) {
     s32 temp_s0;
     s32 temp_v1;
@@ -309,6 +311,7 @@ void MB1Ev_StarNextPos(void) {
     }
 }
 
+// Mark the Star spaces and turn the current position into the Star.
 void MB1Ev_StarMasuInit(void) {
     GW_SYSTEM *system = &GwSystem;
     s32 i;
@@ -320,6 +323,7 @@ void MB1Ev_StarMasuInit(void) {
     GWBoardFlagClear(mb1ev_StarFlag[system->star_spawn_indices[system->current_star_spawn]]);
 }
 
+// Check whether a space is the current Star position.
 s16 MB1Ev_StarCheck(s16 arg0) {
     s32 i;
     GW_SYSTEM *system = &GwSystem;
@@ -336,6 +340,7 @@ s16 MB1Ev_StarCheck(s16 arg0) {
     return 0;
 }
 
+// Show the Star arriving at its new position.
 void MB1Ev_StarGuideIn(void) {
     UnkStar *unkStar;
     Object *star;
@@ -426,6 +431,7 @@ void MB1Ev_StarGuideJumpWait(UnkMBGuideData *arg0) {
     }
 }
 
+// Look at the new Star position on the map with the guide.
 void MB1Ev_StarMapView(void) {
     UnkMBGuideData *guide;
     Process *proc;
@@ -518,6 +524,7 @@ void MB1Ev_StarMapView(void) {
     HuPrcVSleep();
 }
 
+// Animation of the player receiving a Star.
 void MB1Ev_StarGet(void) {
     Vec sp10;
     GW_PLAYER *player;
@@ -682,6 +689,7 @@ void MB1_BranchHelpEnd(void) {
     MBHelpWinKill(mb1_BranchMapOverheadHelp);
 }
 
+// Get the shop item choice from a computer player.
 s32 MB1_ComShopItemChoice(u8 *arg0) {
     s32 count = 0;
     s16 sp18[MB_MAX_PLAYERS];
@@ -736,6 +744,7 @@ s32 MB1_ComShopItemChoice(u8 *arg0) {
     }
 }
 
+// Get the answer about entering the shop from a computer player.
 s32 MB1_ComShopEnterChoice(void) {
     s32 count = 0;
     s16 sp18[MB_MAX_PLAYERS];
@@ -866,6 +875,7 @@ void MB1_ComTeresaTargetCalc(void) {
     }
 }
 
+// Get a Boo choice (whom or what to steal) from a computer player.
 s32 MB1_ComTeresaChoice(u8 *arg0, s32 arg1, s32 arg2) {
     s32 pct;
     s32 ret;
@@ -931,10 +941,12 @@ s32 MB1_ComTeresaChoice(u8 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
+// Computer player's choice of what Boo should steal.
 s32 MB1_ComTeresaTypeChoice(u8 *arg0) {
     return MB1_ComTeresaChoice(arg0, 0, 1);
 }
 
+// Computer player's choice of whom Boo should steal from.
 s32 MB1_ComTeresaPlayerChoice(u8 *arg0) {
     return MB1_ComTeresaChoice(arg0, 1, 0);
 }
@@ -963,6 +975,7 @@ void MB1_SaveInit(void) {
     omOvlReturnEx(1);
 }
 
+// Set up the object manager, lights and board objects.
 void MB1_ObjectSetup(void) {
     Vec sp10;
     SpaceData *space;
@@ -1050,6 +1063,7 @@ void MB1_BoardReload(void) {
     MBStart(1);
 }
 
+// Create the model shown at one Star position.
 void MB1_StarGuideCreate(s16 arg0) {
     Object *temp_v0;
     s32 temp_s1;
@@ -1072,6 +1086,7 @@ void MB1_StarGuideCreate(s16 arg0) {
     }
 }
 
+// Stop the processes of the Star position models.
 void MB1_StarGuideKill(void) {
     s32 i;
 
@@ -1083,6 +1098,7 @@ void MB1_StarGuideKill(void) {
     }
 }
 
+// Create the models for all Star positions.
 void MB1_StarGuideCreateAll(void) {
     s32 i;
 
@@ -1098,6 +1114,7 @@ void MB1_StarGuideCreateAll(void) {
     }
 }
 
+// Create one Boo model.
 void MB1_TeresaGuideCreate(s16 arg0) {
     Object *teresa;
 
@@ -1121,6 +1138,7 @@ void MB1_TeresaGuideCreate(s16 arg0) {
     }
 }
 
+// Create the Boo models.
 void MB1_TeresaGuideCreateAll(void) {
     s32 i;
 
@@ -1151,6 +1169,7 @@ void MB1_BankCoinUpdate(void) {
     }
 }
 
+// Create the coin model of one bank.
 void MB1_BankCoinCreate(s16 arg0) {
     Object *coin;
     Vec *pos;
@@ -1180,6 +1199,7 @@ void MB1_BankCoinCreate(s16 arg0) {
     }
 }
 
+// Create the coin models of the banks.
 void MB1_BankCoinCreateAll(void) {
     s32 i;
 
@@ -1220,6 +1240,7 @@ void MB1_KeyGateCreate(s16 arg0) {
     }
 }
 
+// Create both Skeleton Key gates.
 void MB1_KeyGateCreateAll(void) {
     s32 i;
 
@@ -1230,6 +1251,7 @@ void MB1_KeyGateCreateAll(void) {
     }
 }
 
+// Play the gate's second opening sound after a delay.
 void MB1Ev_KeyGateSoundProc(void) {
     HuPrcSleep(mb1ev_KeyGateSfxDelay[GwSystem.current_board_index]);
     HuAudFXPlay(mb1_KeyGateOpenSfx2[GwSystem.current_board_index]);
@@ -1277,6 +1299,7 @@ void MB1Ev_KeyGateCloseProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start closing a gate.
 void MB1Ev_KeyGateCloseStart(s32 arg0) {
     omAddPrcObj(MB1Ev_KeyGateCloseProc, 0x1000, 0, 0)->user_data = (void *)arg0;
 }
@@ -1300,6 +1323,7 @@ void MB1_ShopMapIconCreate(void) {
     }
 }
 
+// Where paths join: if the player came from the given space, choose the way on.
 void MB1Ev_BranchMerge(s32 masuAbsIndex, s16 arg1, s16 arg2) {
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
 
@@ -1308,10 +1332,12 @@ void MB1Ev_BranchMerge(s32 masuAbsIndex, s16 arg1, s16 arg2) {
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch1(void) {
     MBMoveNextMasuSet(-1, 1, 6);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch1Rev(void) {
     GW_PLAYER *temp_v0 = MBPlayerGet(CUR_PLAYER);
 
@@ -1320,21 +1346,25 @@ void MB1Ev_Branch1Rev(void) {
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch2(void) {
     MB1Ev_BranchMain(mb1ev_Branch2Masu, mb1ev_Branch2Link, mb1ev_Branch2ComTree);
     omDelPrcObj(0);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch2Rev(void) {
     MB1Ev_BranchMain(mb1ev_Branch2RevMasu, mb1ev_Branch2RevLink, mb1ev_Branch2RevTree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch3(void) {
     MB1Ev_BranchMain(mb1ev_Branch3Masu, mb1ev_Branch3Link, mb1ev_Branch3Tree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch3Rev(void) {
     GW_PLAYER *player;
 
@@ -1348,6 +1378,7 @@ void MB1Ev_Branch3Rev(void) {
     omDelPrcObj(0);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch4(void) {
     GW_PLAYER *player;
     DecisionTreeNonLeafNode *tree;
@@ -1517,16 +1548,19 @@ void MB1Ev_Branch4(void) {
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch5(void) {
     MB1Ev_BranchMain(mb1ev_Branch5Masu, mb1ev_Branch5Link, mb1ev_Branch5Tree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch6(void) {
     MB1Ev_BranchMain(mb1ev_Branch6Masu, mb1ev_Branch6Link, mb1ev_Branch6Tree);
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch7(void) {
     MB1Ev_BranchMain(mb1ev_Branch7Masu, mb1ev_Branch7Link, mb1ev_Branch7Tree);
 }
@@ -1538,50 +1572,60 @@ void MB1Ev_Branch7Rev(void) {
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch8(void) {
     MB1Ev_BranchMain(mb1ev_Branch8Masu, mb1ev_Branch8Link, mb1ev_Branch8Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch8Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch8();
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch9(void) {
     MB1Ev_BranchMain(mb1ev_Branch9Masu, mb1ev_Branch9Link, mb1ev_Branch9Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch9Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch9();
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch10(void) {
     MB1Ev_BranchMain(mb1ev_Branch10Masu, mb1ev_Branch10Link, mb1ev_Branch10Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch10Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch10();
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch11(void) {
     MB1Ev_BranchMain(mb1ev_Branch11Masu, mb1ev_Branch11Link, mb1ev_Branch11Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch11Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch11();
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch12(void) {
     MB1Ev_BranchMain(mb1ev_Branch12Masu, mb1ev_Branch12Link, mb1ev_Branch12Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch12Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch12();
@@ -1597,18 +1641,22 @@ void MB1Ev_RedirectFrom12(void) {
     }
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge1(void) {
     MB1Ev_BranchMerge(0x2E, 0xF, 0xA);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge2(void) {
     MB1Ev_BranchMerge(0x34, 3, 6);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge3(void) {
     MB1Ev_BranchMerge(0x33, 15, 2);
 }
 
+// Send the player on a set way unless they came from space 0x8D.
 void MB1Ev_RedirectUnlessFrom8D(void) {
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
 
@@ -1617,22 +1665,27 @@ void MB1Ev_RedirectUnlessFrom8D(void) {
     }
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge4(void) {
     MB1Ev_BranchMerge(0x4C, 7, 6);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge5() {
     MB1Ev_BranchMerge(0x59, 2, 7);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge6() {
     MB1Ev_BranchMerge(0x47, 2, 7);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge7() {
     MB1Ev_BranchMerge(0x7C, 10, 2);
 }
 
+// Send the player on a set way unless they came from space 0x7D.
 void MB1Ev_RedirectUnlessFrom7D(void) {
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
 
@@ -1641,34 +1694,42 @@ void MB1Ev_RedirectUnlessFrom7D(void) {
     }
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge8(void) {
     MB1Ev_BranchMerge(0x3F, 0xE, 3);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge9() {
     MB1Ev_BranchMerge(0x15, 5, 11);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge10(void) {
     MB1Ev_BranchMerge(0x50, 0xA, 0xB);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge11(void) {
     MB1Ev_BranchMerge(0x55, 2, 7);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge12(void) {
     MB1Ev_BranchMerge(0x60, 0xC, 4);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge13(void) {
     MB1Ev_BranchMerge(0x60, 0xB, 4);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge14(void) {
     MB1Ev_BranchMerge(0x24, 0xC, 4);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge15(void) {
     MB1Ev_BranchMerge(0x44, 1, 8);
 }
@@ -1682,6 +1743,7 @@ void MB1Ev_RevClear(void) {
     }
 }
 
+// Set the player's next space and clear the reverse flag.
 void MB1Ev_RedirectForward(void) {
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
 
@@ -1689,18 +1751,22 @@ void MB1Ev_RedirectForward(void) {
     player->rev &= ~1;
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge16(void) {
     MB1Ev_BranchMerge(9, 0xF, 0xA);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge17(void) {
     MB1Ev_BranchMerge(0x27, 0xE, 3);
 }
 
+// Where paths join: choose the way on for a player coming from the side path.
 void MB1Ev_Merge18(void) {
     MB1Ev_BranchMerge(0x20, 0xA, 0xB);
 }
 
+// Gate event: open the way if the player has and uses a Skeleton Key.
 void MB1Ev_KeyManMasu(void) {
     GW_PLAYER *player;
     Process *proc;
@@ -1812,10 +1878,12 @@ void MB1Ev_KeyManMasu(void) {
     omDelPrcObj(NULL);
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch13(void) {
     MB1Ev_BranchMain(mb1ev_Branch13Masu, mb1ev_Branch13Link, mb1ev_Branch13Tree);
 }
 
+// Passing event of a junction, approached in the other direction.
 void MB1Ev_Branch13Rev(void) {
     if ((MBPlayerGet(CUR_PLAYER)->rev & FLAG_UNK_80) && (mbWalkNum != 0)) {
         MB1Ev_Branch13();
@@ -1831,6 +1899,7 @@ void MB1Ev_Branch13RevAt17(void) {
     }
 }
 
+// Set the player's next space, depending on where they came from.
 void MB1Ev_RedirectAt5EOr4D(void) {
     GW_PLAYER *temp_v0 = MBPlayerGet(CUR_PLAYER);
     s16 temp_v0_2 = MBMasuLinkMasuIdGet(temp_v0->clink, temp_v0->cidx);
@@ -1854,6 +1923,7 @@ void MB1Ev_RedirectAt5EOr4D(void) {
     }
 }
 
+// Passing event of a junction: let the player choose the way.
 void MB1Ev_Branch14(void) {
     MB1Ev_BranchMain(mb1ev_Branch14Masu, mb1ev_Branch14Link, mb1ev_Branch14Tree);
 }
@@ -1873,6 +1943,7 @@ void MB1Ev_Branch14At92(void) {
     }
 }
 
+// Get a yes or no answer from the player or computer.
 s32 MB1Ev_YesNoChoiceGet(DecisionTreeNonLeafNode *arg0, s32 arg1) {
     s32 count = 0;
     s16 sp18[MB_MAX_PLAYERS];
@@ -1950,6 +2021,7 @@ void MB1Ev_ItemHideLoop(void) {
     }
 }
 
+// Star space event: offer a Star if the player is at the current position.
 void MB1Ev_StarMasu(void) {
     Process *temp_s0;
     s16 ret;
@@ -2047,6 +2119,7 @@ void MB1Ev_StarMasu(void) {
     return;
 }
 
+// Bank space event: pay in when passing, collect when landing on it.
 void MB1Ev_BankMasu(void) {
     char sp20[16];
     char sp30[16];
@@ -2327,6 +2400,7 @@ void MB1Ev_ShopItemSprBounce(void) {
     omDelPrcObj(NULL);
 }
 
+// Item shop event.
 void MB1Ev_ShopMasu(void) {
     GW_SYSTEM *system = &GwSystem;
     SpaceData *spaceA;
@@ -3137,6 +3211,7 @@ s32 MB1Ev_TeresaSteal(s32 arg0) {
 
 const char mb1ev_FormatStr[] = "%d";
 
+// A coin flies from one player's Boo theft to the other.
 void MB1Ev_TeresaCoin(void) {
     Object *coin;
     Object *src;
@@ -3165,10 +3240,12 @@ void MB1Ev_TeresaCoin(void) {
     omDelPrcObj(NULL);
 }
 
+// Start one of Boo's flying coins.
 void MB1Ev_TeresaCoinCreate(void *arg0) {
     omAddPrcObj(MB1Ev_TeresaCoin, 0x1000, 0, 0)->user_data = arg0;
 }
 
+// Boo event: pay to have Boo steal coins or a Star.
 void MB1Ev_Teresa(void) {
     char inserts[4][16];
     u8 choices[8];
@@ -3622,10 +3699,12 @@ finishMenu:
     MB1Ev_Branch14At92();
 }
 
+// Close the first gate.
 void MB1Ev_KeyGate1Close(void) {
     MB1Ev_KeyGateCloseStart(0);
 }
 
+// Close the second gate.
 void MB1Ev_KeyGate2Close(void) {
     MB1Ev_KeyGateCloseStart(1);
 }
@@ -3687,6 +3766,7 @@ void MB1Ev_SparkleMain(omObjData *arg0) {
     Hu3DModelTPLvlSet(obj->omObj1->model[0], temp_s0->unk_0C);
 }
 
+// Item use: the Magic Lamp takes the player toward the Star.
 void MB1Ev_ItemMajinLamp(void) {
     Vec pos;
     s8 link;
@@ -3796,6 +3876,7 @@ void MB1Ev_ItemMajinLamp(void) {
     }
 }
 
+// Run the Star space event after the Magic Lamp.
 void MB1Ev_ItemMajinLampStar(void) {
     D_800A12D0_main = 1;
     MBMasuEventCall(mb1ev_StarMasu[GwSystem.star_spawn_indices[GwSystem.current_star_spawn]], 1);
@@ -3805,6 +3886,7 @@ void MB1Ev_ItemMajinLampStar(void) {
     }
 }
 
+// Item use: the Warp Block swaps the player's place with another player.
 void MB1Ev_ItemWarpBlock(void) {
     s16 temp_v0;
     s32 temp_s0;
@@ -3857,6 +3939,7 @@ typedef struct ItemMoveWork {
     /* 0x0A */ s16 sprGrp;
 } ItemMoveWork;
 
+// Move the used item's icon to a position.
 void MB1Ev_ItemMove(void) {
     f32 sp10[2];
     ItemMoveWork *work;
@@ -3994,6 +4077,7 @@ void MB1Ev_ItemToStatus(void) {
     HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
 }
 
+// Shake the used item's icon.
 void MB1Ev_ItemShake(void) {
     f32 sp18[2];
     Process *temp_s0;
@@ -4044,6 +4128,7 @@ void MB1Ev_ItemShake(void) {
     HuSprAttrSet(mbItemCursorGrpId, 0, 0x8000);
 }
 
+// Move the phone item's icon into place.
 void MB1Ev_ItemPhoneMove(void) {
     f32 sp18[2];
     Process *proc;
@@ -4105,6 +4190,7 @@ void MB1Ev_ItemSlotMove(s32 arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4) {
     }
 }
 
+// Put the Bowser Suit on the player.
 void MB1Ev_KSuitStart(void) {
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
     Object *obj;
@@ -4146,6 +4232,7 @@ void MB1Ev_KSuitStart(void) {
     MBDlgResultWinExec(0x3A14);
 }
 
+// Take the Bowser Suit off the player.
 void MB1Ev_KSuitEnd(void) {
     GW_PLAYER *player = MBPlayerGet(CUR_PLAYER);
     Vec sp10;
@@ -4214,6 +4301,7 @@ void MB1Ev_ItemPhoneWave(void) {
     omDelPrcObj(NULL);
 }
 
+// Item use: call the shop by phone.
 void MB1Ev_ItemShopPhone(void) {
     Process *proc;
     void *file;
@@ -4289,6 +4377,7 @@ label:
     GwSystem.forceShopHost = 0;
 }
 
+// Item use: call Bowser by phone and send him to a player.
 void MB1Ev_ItemKoopaPhone(void) {
     Process *proc;
     void *file;
@@ -4386,6 +4475,7 @@ choiceLoop:
     HuPrcSleep(-1);
 }
 
+// Item use: the Lucky Lamp moves the Star.
 void MB1Ev_ItemStarYoke(void) {
     Vec dir;
     Vec pos;
@@ -4875,6 +4965,7 @@ void MB1Ev_BooRepellent(void) {
     omDelPrcObj(NULL);
 }
 
+// Fade out the icon of the used item.
 void MB1Ev_ItemNullUse() {
     s32 i;
 
@@ -4914,6 +5005,7 @@ void MB1Ev_KoopaKardCoin(void) {
     omDelPrcObj(NULL);
 }
 
+// Start a flying coin for Koopa Kard.
 void MB1Ev_KoopaKardCoinCreate(Object *arg0) {
     omAddPrcObj(MB1Ev_KoopaKardCoin, 0x1000, 0, 0)->user_data = arg0;
 }
@@ -5046,6 +5138,7 @@ void MB1Ev_KoopaKard(void) {
     MBPlayerMotionSet(-1, -1, 2);
 }
 
+// Get the choice of a target player for an item.
 s32 MB1Ev_ItemTargetChoiceGet(u8 *arg0, s32 arg1) {
     s32 count = 0;
     s16 sp18[MB_MAX_PLAYERS];
@@ -5100,6 +5193,7 @@ s32 MB1Ev_ItemTargetChoiceGet(u8 *arg0, s32 arg1) {
     return i;
 }
 
+// Fade out a player's item icons.
 void MB1Ev_ItemStatusFadeOut(void) {
     Process *proc;
     s32 playerNo;
@@ -5127,6 +5221,7 @@ void MB1Ev_ItemStatusFadeOut(void) {
     omDelPrcObj(NULL);
 }
 
+// Fade the current player's item icons back in.
 void MB1Ev_ItemStatusFadeIn(void) {
     s32 pos[2];
     s32 alpha;
@@ -5430,6 +5525,7 @@ void MB1Ev_ItemExchangeBox(void) {
     MBDlgWinKill();
 }
 
+// Show a puff of smoke for Game Guy, then remove it.
 void MB1Ev_GameGuyPoof(void) {
     Object *temp_s1;
     Object *temp_s0;
@@ -5575,6 +5671,7 @@ void MB1Ev_GameGuyMove(void) {
     omDelPrcObj(NULL);
 }
 
+// Item use: the item that calls Game Guy to gamble.
 void MB1Ev_ItemGambleCoin(void) {
     s32 sp20;
     GW_SYSTEM *system = &GwSystem;
@@ -5778,6 +5875,7 @@ loop:
     }
 }
 
+// Slide a sprite to a position (last five turns).
 void MB1Ev_After5ItemMove(s32 sprGrp, s32 frames, f32 *dest) {
     f32 x;
     f32 y;
@@ -5799,6 +5897,7 @@ void MB1Ev_After5ItemMove(s32 sprGrp, s32 frames, f32 *dest) {
     HuSprPosSet(sprGrp, 0, dest[0], dest[1]);
 }
 
+// Slide in one line of the last five turns screen.
 void MB1Ev_After5LineShow(omObjData *obj) {
     s32 temp_s1;
     s32 temp_v0;
@@ -5833,6 +5932,7 @@ void MB1Ev_After5LineShow(omObjData *obj) {
     omDelPrcObj(0);
 }
 
+// Cycle the colors of the last five turns number.
 void MB1Ev_After5NumFade(omObjData *obj) {
     RGB2 sp18;
     RGB2 sp28;
@@ -5861,6 +5961,7 @@ void MB1Ev_After5NumFade(omObjData *obj) {
     omDelPrcObj(0);
 }
 
+// Spinning effect of the last five turns sequence.
 void MB1Ev_After5Effect(void) {
     Object *obj;
     s32 *state;
@@ -6071,6 +6172,7 @@ void MB1Ev_ItemAfter5(void) {
     GwSystem.wackyWatchUsedState = WATCH_USED;
 }
 
+// Run a junction: find which way the player came from and let them choose the way on.
 void MB1Ev_BranchMain(s16 (*masu)[3], BranchLink (*links)[2], DecisionTreeNonLeafNode **trees) {
     GW_PLAYER *player;
     UnkEA790Struct *win;
@@ -6154,6 +6256,7 @@ void MB1Ev_StatusMarkKill(s32 arg0) {
     }
 }
 
+// Delete the status marks of all players.
 void MB1Ev_StatusMarkObjKillAll(void) {
     s32 i;
 
@@ -6289,6 +6392,7 @@ void MB1Ev_StatusMarkCreateAll(void) {
     func_800F8D54_shared_board(&MB1Ev_StatusMarkObjKillAll);
 }
 
+// At the start of a turn, apply a pending Poison Mushroom.
 void MB1Ev_NKinokoTurnStart(void) {
     GW_PLAYER *player;
     f32 scale;
@@ -6334,6 +6438,7 @@ void MB1Ev_NKinokoTurnStart(void) {
     }
 }
 
+// Poison Mushroom when Bowser uses it on the current player.
 void MB1Ev_ItemKoopaNKinoko(void) {
     GW_PLAYER *player;
     f32 scale;
@@ -6383,6 +6488,7 @@ void MB1Ev_VibrateStopProc() {
 
 extern s32 mb1_ComNKinokoTarget;
 
+// Item use: give a chosen player the Poison Mushroom.
 void MB1Ev_ItemNKinoko(void) {
     GW_PLAYER *player;
     UnkVibrateProcess *vib;
@@ -6500,6 +6606,7 @@ void MB1Ev_ItemNKinoko(void) {
     }
 }
 
+// At the start of a turn, apply a pending Reverse Mushroom.
 void MB1Ev_RKinokoTurnStart(void) {
     GW_PLAYER *player;
     f32 scale;
@@ -6543,6 +6650,7 @@ void MB1Ev_RKinokoTurnStart(void) {
     }
 }
 
+// Reverse Mushroom when Bowser uses it on the current player.
 void MB1Ev_ItemKoopaRKinoko(void) {
     GW_PLAYER *player;
     f32 scale;
@@ -6571,6 +6679,7 @@ void MB1Ev_ItemKoopaRKinoko(void) {
     }
 }
 
+// Item use: give a chosen player the Reverse Mushroom.
 void MB1Ev_ItemRKinoko(void) {
     GW_PLAYER *player;
     UnkVibrateProcess *vib;
@@ -6677,6 +6786,7 @@ void MB1Ev_ItemRKinoko(void) {
 extern f32 mb1ev_RobBoxSprPos1[][2];
 extern f32 mb1ev_RobBoxSprPos2[][2];
 
+// Item use: run the RobBox item on another player.
 void MB1Ev_ItemRobBox(void) {
     char inserts[4][0x10];
     u8 enabled[6];
@@ -6809,6 +6919,7 @@ void MB1Ev_ItemRobBox(void) {
 
 Process *MBPosStepEndCreate(Vec *, Vec *, Vec *, f32);
 
+// Slippery path: the player crosses it and may slip.
 void MB1Ev_TuruturuMain(void) {
     Vec pos;
     Vec dir;
@@ -6996,6 +7107,7 @@ void MB1Ev_TuruturuMain(void) {
     }
 }
 
+// Passing event of the slippery path.
 void MB1Ev_Turuturu() {
     GW_PLAYER *player;
 
@@ -7023,6 +7135,7 @@ void MB1Ev_TuruturuCheck(void) {
     }
 }
 
+// Create the snowman and keep its models in place.
 void MB1Ev_SnowmanObjMain(void) {
     Object *obj;
     SpaceData *space;
@@ -7118,6 +7231,7 @@ void MB1Ev_SnowmanModelAShow() {
 Process *MB1Ev_SnowmanMoveCreate(Vec *, Vec *, Vec *, f32);
 extern DecisionTreeNonLeafNode *mb1ev_SnowmanRollComTree[];
 
+// Move one player who is caught by the rolling snowball.
 void MB1Ev_SnowmanRoll(void) {
     Vec pos;
     Vec ballPos;
@@ -7343,6 +7457,7 @@ void MB1Ev_SnowmanRoll(void) {
     omDelPrcObj(NULL);
 }
 
+// Count the players standing on one snowball path.
 s32 MB1Ev_SnowmanPathGet(s32 path) {
     GW_PLAYER *player;
     s16 *list;
@@ -7370,6 +7485,7 @@ s32 MB1Ev_SnowmanPathGet(s32 path) {
     return count;
 }
 
+// Count the players on a path and on the next one.
 s32 MB1Ev_SnowmanPathPairGet(s32 arg0) {
     s32 temp_s1;
 
@@ -7432,6 +7548,7 @@ void MB1Ev_SnowmanMoveProc(void) {
     omDelPrcObj(NULL);
 }
 
+// Start a process that moves something between two points.
 Process *MB1Ev_SnowmanMoveCreate(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
     Process *temp_v0;
     SnowmanMoveWork *temp_v0_2;
@@ -7446,6 +7563,7 @@ Process *MB1Ev_SnowmanMoveCreate(Vec *arg0, Vec *arg1, Vec *out, f32 speed) {
     return temp_v0;
 }
 
+// Show the sprites that prompt the player to act.
 void MB1Ev_ActionTimeSpr(void) {
     s32 spr[3][4];
     s32 base;
@@ -7731,6 +7849,7 @@ void MB1Ev_SnowmanPuffModelKill() {
     MBModelKill(mb1ev_SnowmanPuffModel);
 }
 
+// Run the rolling snowball over the players on its path.
 void MB1Ev_SnowmanStart(void) {
     Vec pos;
     Vec dir;
@@ -8077,6 +8196,7 @@ void MB1Ev_SnowmanStart(void) {
     omDelPrcObj(NULL);
 }
 
+// Snowball event: the current player starts the snowball.
 void MB1Ev_Snowman(void) {
     Process *proc;
     Process *objProc;

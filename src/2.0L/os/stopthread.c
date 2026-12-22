@@ -4,7 +4,7 @@
 
 extern OSThread *__osRunningThread;
 void __osEnqueueAndYield(OSThread **queue);
-void func_8007CC00_main(OSThread **queue, OSThread *t);
+void __osDequeueThread(OSThread **queue, OSThread *t);
 
 void osStopThread(OSThread *t) {
     register u32 saveMask;
@@ -20,7 +20,7 @@ void osStopThread(OSThread *t) {
         case OS_STATE_RUNNABLE:
         case OS_STATE_WAITING:
             t->state = OS_STATE_STOPPED;
-            func_8007CC00_main(t->queue, t);
+            __osDequeueThread(t->queue, t);
             break;
     }
     __osRestoreInt(saveMask);

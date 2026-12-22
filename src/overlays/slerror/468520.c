@@ -7,13 +7,13 @@ extern s16 D_80105F40_slerror[];
 extern s16 D_80105F48_slerror[];
 
 #define SLE_ADD(file, idx)                                       \
-    D_80105F40_slerror[idx] = spr = func_8000B838_main(file);    \
+    D_80105F40_slerror[idx] = spr = espFileLoad(file);    \
     D_80105F48_slerror[idx] = slot = InitEspriteSlot(spr, 0, 1); \
-    func_8000BBD4_main(slot, 0xA0, 0x78);                        \
-    func_8000BC88_main(slot, 0xFFFF);                            \
-    func_8000BC48_main(slot, 0x1000);                            \
-    func_8000BEAC_main(slot, 0xFF, 0xFF, 0xFF);                  \
-    func_8000BB94_main(slot)
+    espPosSet(slot, 0xA0, 0x78);                        \
+    espAttrReset(slot, 0xFFFF);                            \
+    espAttrSet(slot, 0x1000);                            \
+    espColorSet(slot, 0xFF, 0xFF, 0xFF);                  \
+    espDispOff(slot)
 
 void func_801059D0_slerror(void) {
     u16 slot;
@@ -26,15 +26,15 @@ void func_801059D0_slerror(void) {
         omOvlKill();
         HuPrcVSleep();
     }
-    func_8005A6B0_main();
+    HuWinInit();
     if (D_800D20EC_main == 0xF) {
         n = 1;
-        D_80105F48_slerror[0] = slot = InitEspriteSlot(D_80105F40_slerror[0] = func_8000B838_main(0x200000), 0, 1);
-        func_8000BBD4_main(slot, 0xA0, 0x78);
-        func_8000BC88_main(slot, 0xFFFF);
-        func_8000BC48_main(slot, 0x1000);
-        func_8000BEAC_main(slot, 0xFF, 0xFF, 0xFF);
-        func_8000BB94_main(slot);
+        D_80105F48_slerror[0] = slot = InitEspriteSlot(D_80105F40_slerror[0] = espFileLoad(0x200000), 0, 1);
+        espPosSet(slot, 0xA0, 0x78);
+        espAttrReset(slot, 0xFFFF);
+        espAttrSet(slot, 0x1000);
+        espColorSet(slot, 0xFF, 0xFF, 0xFF);
+        espDispOff(slot);
     } else {
         n = 0;
         if (D_800D20EC_main & 8) {
@@ -55,7 +55,7 @@ void func_801059D0_slerror(void) {
         }
     }
     for (i = 0; i < n; i++) {
-        func_8000BB54_main(D_80105F48_slerror[i]);
+        espDispOn(D_80105F48_slerror[i]);
         WipeCreateIn(0xB, 8);
         while (WipeStatGet() != 0) {
             HuPrcVSleep();
@@ -67,13 +67,13 @@ void func_801059D0_slerror(void) {
         while (WipeStatGet() != 0) {
             HuPrcVSleep();
         }
-        func_8000BB94_main(D_80105F48_slerror[i]);
+        espDispOff(D_80105F48_slerror[i]);
     }
     for (i = 0; i < n; i++) {
-        func_8000C184_main(D_80105F48_slerror[i]);
+        espKill(D_80105F48_slerror[i]);
         HuSprKill(D_80105F40_slerror[i]);
     }
-    func_8005F524_main();
+    HuWinAllKill();
     omOvlGotoEx(0x58, 0, 0x81);
     omOvlKill();
     HuPrcVSleep();
@@ -81,12 +81,12 @@ void func_801059D0_slerror(void) {
 
 void func_80105E9C_slerror(void) {
     omInitObjMan(0xA, 0xA);
-    func_8004A208_main();
+    omSysObjInit();
     omAddPrcObj(func_801059D0_slerror, 0x1005, 0, 0);
 }
 
 void func_80105EDC_slerror(void) {
     omInitObjMan(10, 10);
-    func_8004A208_main();
+    omSysObjInit();
     omAddPrcObj(func_801059D0_slerror, 0x1005, 0, 0);
 }

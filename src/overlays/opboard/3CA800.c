@@ -15,7 +15,7 @@ typedef struct SplinePath {
     Vec *pos;
     f32 (*time)[2];
 } SplinePath;
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 
 extern Object *D_80108F1C_opboard;
 
@@ -67,7 +67,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_80105DC4_opboard(s16);
 
 extern u32 D_80108E34_opboard[];
@@ -88,20 +88,20 @@ void func_801059A0_opboard(void) {
     func_80108CC0_opboard();
     func_80108C58_opboard();
     func_800D95C4_shared_board(1000.0f);
-    func_8005A6B0_main();
+    HuWinInit();
     omAddPrcObj(func_80108B3C_opboard, 0x300, 0x2000, 0);
     omAddObj(0x1000, 0, 0, -1, func_80108C0C_opboard);
 
     for (i = 1; i < 8; i++) {
         for (j = 0; j < D_80108E34_opboard[0]; j++) {
-            D_80108EF4_opboard[i][j + 1] = func_80017BB8_main(i, D_80108E34_opboard[j + 1]);
+            D_80108EF4_opboard[i][j + 1] = HuCharDataIdGet(i, D_80108E34_opboard[j + 1]);
         }
     }
-    func_8004A208_main();
+    omSysObjInit();
 }
 
 s16 func_80105AE0_opboard(s32 arg0, s32 arg1) {
-    s16 model = func_8000B108_main(arg0, arg1);
+    s16 model = ModelRead3(arg0, arg1);
     HmfData *hmf;
     OpSwirlWork *work;
     OpSwirlParticle *particle;
@@ -111,11 +111,11 @@ s16 func_80105AE0_opboard(s32 arg0, s32 arg1) {
     s16 i;
 
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-    func_8001C2FC_main(model, 0x20000, 0x20000);
-    func_8001C448_main(model);
-    func_8001C954_main(model);
-    func_8001C514_main(model);
-    func_80013390_main(model, -1, 0, func_80105DC4_opboard);
+    Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(model);
+    Hu3DModelVtxBufferCopy(model);
+    Hu3DModelDynamicFree(model);
+    HuParticleSetup(model, -1, 0, func_80105DC4_opboard);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;
@@ -241,7 +241,7 @@ void func_801060A8_opboard(omObjData *obj) {
 
     if (WipeStatGet() == 0) {
         if (D_80108F2C_opboard != -1) {
-            func_8000D044_main(D_80108F2C_opboard);
+            HuParticleEmitterKill(D_80108F2C_opboard);
             D_80108F2C_opboard = -1;
         }
         if (D_80108F1C_opboard != NULL) {
@@ -276,7 +276,7 @@ void func_801060A8_opboard(omObjData *obj) {
 }
 
 extern s32 D_80108F40_opboard;
-void func_80007EC0_main(s32);
+void HuSndSeFadeOutAll(s32);
 
 void func_801061FC_opboard(omObjData *obj) {
     s32 i;
@@ -291,7 +291,7 @@ void func_801061FC_opboard(omObjData *obj) {
         WipeColorSet(0xFF, 0xFF, 0xFF);
         WipeCreateOut(0xB, 0x10);
         HuAudSeqFadeOut(0x20);
-        func_80007EC0_main(0x20);
+        HuSndSeFadeOutAll(0x20);
         obj->func = func_801060A8_opboard;
     }
 }
@@ -321,12 +321,12 @@ void func_80106388_opboard(void) {
     HuPrcSleep(10);
     D_80108F34_opboard = func_800F2C48_shared_board(1, 0);
     data = DataRead(logos[GwSystem.current_board_index]);
-    D_80108F34_opboard->model[0] = func_80055810_main(data);
+    D_80108F34_opboard->model[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(D_80108F34_opboard->spriteGroup, 0, D_80108F34_opboard->model[0], 0);
+    HuSprResSet(D_80108F34_opboard->spriteGroup, 0, D_80108F34_opboard->model[0], 0);
     HuSprPriSet(D_80108F34_opboard->spriteGroup, 0, 10);
     HuSprAttrSet(D_80108F34_opboard->spriteGroup, 0, 0);
-    func_80054904_main(D_80108F34_opboard->spriteGroup, 0, 160, 100);
+    HuSprPosSet(D_80108F34_opboard->spriteGroup, 0, 160, 100);
     HuSprScaleSet(D_80108F34_opboard->spriteGroup, 0, 0.0f, 0.0f);
     scale = 0.5f;
     for (angle = 0.0f; angle <= 720.0f; angle += 45.0f) {
@@ -341,12 +341,12 @@ void func_80106388_opboard(void) {
     HuSprScaleSet(D_80108F34_opboard->spriteGroup, 0, 1.0f, 1.0f);
     D_80108F38_opboard = func_800F2C48_shared_board(1, 0);
     data = DataRead(names[GwSystem.current_board_index]);
-    D_80108F38_opboard->model[0] = func_80055810_main(data);
+    D_80108F38_opboard->model[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(D_80108F38_opboard->spriteGroup, 0, D_80108F38_opboard->model[0], 0);
+    HuSprResSet(D_80108F38_opboard->spriteGroup, 0, D_80108F38_opboard->model[0], 0);
     HuSprPriSet(D_80108F38_opboard->spriteGroup, 0, 9);
     HuSprAttrSet(D_80108F38_opboard->spriteGroup, 0, 0);
-    func_80054904_main(D_80108F38_opboard->spriteGroup, 0, 160, 70);
+    HuSprPosSet(D_80108F38_opboard->spriteGroup, 0, 160, 70);
     HuPrcSleep(75);
     func_800F2CA4_shared_board(D_80108F38_opboard);
     func_800F2CA4_shared_board(D_80108F34_opboard);
@@ -361,7 +361,7 @@ extern omObjData *D_80108F3C_opboard;
 void MBPlayerModelCreate(s16 playerNo, u32 *arg1, s32 arg2);
 void MBModelTempAllocFree(Object *arg0);
 void MBBackTPLvlSet(u8 arg0);
-void func_800138EC_main(s16, s32, s32);
+void HuParticleFlagSet(s16, s32, s32);
 
 void func_801066F0_opboard(void) {
     s32 i;
@@ -381,10 +381,10 @@ void func_801066F0_opboard(void) {
     HuVecCopy3F(&D_80108F24_opboard->coords, &D_80108D74_opboard);
     D_80108F24_opboard->coords.y = 0.0f;
     HuVecCopyXYZ(&D_80108F24_opboard->scale, D_80108F24_opboard->coords.y, D_80108F24_opboard->coords.y, D_80108F24_opboard->coords.y);
-    D_80108F2C_opboard = func_8000CED8_main(0xB0004, 0x6A9);
-    func_8000CD00_main(D_80108F2C_opboard, 2.0f, 20.0f, 1.0f);
-    func_8000D018_main(D_80108F2C_opboard, 40.0f);
-    func_800138EC_main(D_80108F2C_opboard, 1, 0);
+    D_80108F2C_opboard = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(D_80108F2C_opboard, 2.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(D_80108F2C_opboard, 40.0f);
+    HuParticleFlagSet(D_80108F2C_opboard, 1, 0);
     MBBackTPLvlSet(0x80);
     WipeCreateIn(2, 0x10);
     HuPrcSleep(17);
@@ -414,8 +414,8 @@ void func_801066F0_opboard(void) {
     D_80108F28_opboard->rot.y = 5.0f;
     D_80108F28_opboard->rot.z = D_80108F1C_opboard->coords.y;
     HuPrcSleep(30);
-    func_8000CFA4_main(D_80108F2C_opboard, D_80108F1C_opboard->coords.x, D_80108F1C_opboard->coords.y + 40.0f, D_80108F1C_opboard->coords.z);
-    func_800138EC_main(D_80108F2C_opboard, 0, 1);
+    HuParticleEmitterPosSet(D_80108F2C_opboard, D_80108F1C_opboard->coords.x, D_80108F1C_opboard->coords.y + 40.0f, D_80108F1C_opboard->coords.z);
+    HuParticleFlagSet(D_80108F2C_opboard, 0, 1);
     HuAudFXPlay(0x2E4);
     HuPrcSleep(30);
     for (scale = 1.0f; scale >= 0.0f; scale -= 0.1f) {
@@ -427,7 +427,7 @@ void func_801066F0_opboard(void) {
     for (i = 0; i < 4; i++) {
         MBModelDispOff(D_80109068_opboard[i]->player_obj);
     }
-    func_800138EC_main(D_80108F2C_opboard, 1, 0);
+    HuParticleFlagSet(D_80108F2C_opboard, 1, 0);
     HuPrcSleep(20);
     if (D_80108F40_opboard) {
         HuPrcSleep(-1);
@@ -447,7 +447,7 @@ void func_801066F0_opboard(void) {
     while (WipeStatGet()) {
         HuPrcVSleep();
     }
-    func_8000D044_main(D_80108F2C_opboard);
+    HuParticleEmitterKill(D_80108F2C_opboard);
     D_80108F2C_opboard = -1;
     MBModelKill(D_80108F1C_opboard);
     D_80108F1C_opboard = NULL;
@@ -551,7 +551,7 @@ void func_80106CFC_opboard(void) {
         MBDlgWinClose();
         MBDlgWinKill();
         MBMotionShiftSet(D_80108F1C_opboard, -1, 0, 5, 2);
-        func_8004ACE0_main(0x274, i);
+        CharFXPlayPlayer(0x274, i);
         func_800EE94C_shared_board(D_80109068_opboard[i]->player_obj, 3, 0);
         func_800EE884_shared_board(D_80109068_opboard[i]->player_obj, -1, 2);
         func_800DBEC0_shared_board(order[i]);
@@ -714,7 +714,7 @@ void func_80107580_opboard(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].x;
         }
-        out->x = func_80018ACC_main(p, k, t);
+        out->x = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[sp->n - 1].y;
         } else {
@@ -731,7 +731,7 @@ void func_80107580_opboard(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].y;
         }
-        out->y = func_80018ACC_main(p, k, t);
+        out->y = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[sp->n - 1].z;
         } else {
@@ -782,7 +782,7 @@ void func_80107580_opboard(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].x;
         }
-        out->x = func_80018ACC_main(p, k, t);
+        out->x = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[0].y;
         } else {
@@ -799,7 +799,7 @@ void func_80107580_opboard(SplinePath *sp, f32 t, Vec *out) {
         } else {
             p[3] = pos[i + 2].y;
         }
-        out->y = func_80018ACC_main(p, k, t);
+        out->y = HuCurveInterp(p, k, t);
         if (i == 0) {
             p[0] = pos[0].z;
         } else {
@@ -817,7 +817,7 @@ void func_80107580_opboard(SplinePath *sp, f32 t, Vec *out) {
             p[3] = pos[i + 2].z;
         }
     }
-    out->z = func_80018ACC_main(p, k, t);
+    out->z = HuCurveInterp(p, k, t);
 }
 
 void func_80107E28_opboard(UnkBufferHeader *arg0) {
@@ -852,13 +852,13 @@ void func_80107E58_opboard(void) {
     MBBackLoad(bg[GwSystem.current_board_index]);
     func_800E9344_shared_board(1000.0f, 10000.0f);
     D_80108F1C_opboard = MBModelCreate(0x3A, &D_80108F14_opboard);
-    func_800461B4_main(D_80108F1C_opboard->omObj1->model[0]);
+    HuAuraCreateDefault(D_80108F1C_opboard->omObj1->model[0]);
     HuVecCopy3F(&D_80108F1C_opboard->coords, &D_80108D98_opboard);
     D_80108F1C_opboard->velocity.x = 1000.0f;
-    D_80108F2C_opboard = func_8000CED8_main(0xB0004, 0x6A9);
-    func_8000CD00_main(D_80108F2C_opboard, 10.0f, 20.0f, 10.0f);
-    func_8000D018_main(D_80108F2C_opboard, 300.0f);
-    func_800138EC_main(D_80108F2C_opboard, 1, 0);
+    D_80108F2C_opboard = HuParticleEmitterCreate(0xB0004, 0x6A9);
+    HuParticleEmitterParamSet(D_80108F2C_opboard, 10.0f, 20.0f, 10.0f);
+    HuParticleEmitterWidthSet(D_80108F2C_opboard, 300.0f);
+    HuParticleFlagSet(D_80108F2C_opboard, 1, 0);
     for (i = 0; i < 4; i++) {
         HuVecCopy3F(&D_80109068_opboard[i]->player_obj->coords, &D_80108DD4_opboard[i]);
         models[i] = func_80105AE0_opboard(0xB0004, 0x689);
@@ -888,16 +888,16 @@ void func_80107E58_opboard(void) {
     for (i = 0; i < 4; i++) {
         HuVecCopyXYZ(&D_80109068_opboard[i]->player_obj->scale, 1.0f, 1.0f, 1.0f);
     }
-    func_800138EC_main(D_80108F2C_opboard, 1, 0);
+    HuParticleFlagSet(D_80108F2C_opboard, 1, 0);
     HuPrcSleep(20);
     j = 0;
-    func_8000CD00_main(D_80108F2C_opboard, 10.0f, 20.0f, 15.0f);
-    func_8000D018_main(D_80108F2C_opboard, 300.0f);
-    func_800138EC_main(D_80108F2C_opboard, 0, 1);
+    HuParticleEmitterParamSet(D_80108F2C_opboard, 10.0f, 20.0f, 15.0f);
+    HuParticleEmitterWidthSet(D_80108F2C_opboard, 300.0f);
+    HuParticleFlagSet(D_80108F2C_opboard, 0, 1);
     HuAudFXPlay(0x157);
     while (D_80108F1C_opboard->velocity.x >= 400.0f) {
         D_80108F1C_opboard->velocity.x -= 10.0f;
-        func_8000CFA4_main(D_80108F2C_opboard, D_80108F1C_opboard->coords.x, D_80108F1C_opboard->velocity.x - 100.0f, D_80108F1C_opboard->coords.z);
+        HuParticleEmitterPosSet(D_80108F2C_opboard, D_80108F1C_opboard->coords.x, D_80108F1C_opboard->velocity.x - 100.0f, D_80108F1C_opboard->coords.z);
         j++;
         if (j == 20) {
             for (i = 0; i < 4; i++) {
@@ -944,17 +944,17 @@ void func_80107E58_opboard(void) {
 
                 D_80108F20_opboard = MBModelFileCreate(mdl[GwSystem.current_board_index], -1, 1.0f, 0, 0);
                 path = func_8010727C_opboard(D_80108F44_opboard, 0);
-                cam = func_8000CED8_main(0xB0004, 0x6A9);
-                func_8000CD00_main(cam, 4.0f, 20.0f, 4.0f);
-                func_8000D018_main(cam, 60.0f);
-                func_800138EC_main(cam, 1, 1);
-                func_8001C258_main(cam, 4, 0);
+                cam = HuParticleEmitterCreate(0xB0004, 0x6A9);
+                HuParticleEmitterParamSet(cam, 4.0f, 20.0f, 4.0f);
+                HuParticleEmitterWidthSet(cam, 60.0f);
+                HuParticleFlagSet(cam, 1, 1);
+                Hu3DModelAttrChange(cam, 4, 0);
                 HuAudFXPlay(0x215);
                 for (k = 0; k < 50; k++) {
                     t = k * 0.02f;
                     func_80107580_opboard(path, t * t, &pos);
                     HuVecCopy3F(&D_80108F20_opboard->coords, &pos);
-                    func_8000CFA4_main(cam, pos.x, pos.y - 50.0f, pos.z);
+                    HuParticleEmitterPosSet(cam, pos.x, pos.y - 50.0f, pos.z);
                     HuPrcVSleep();
                 }
                 func_80107E28_opboard((UnkBufferHeader *)path);
@@ -1024,7 +1024,7 @@ void func_80107E58_opboard(void) {
     MBDlgWinClose();
     MBDlgWinKill();
     MBMotionShiftSet(D_80108F1C_opboard, -1, 0, 5, 2);
-    func_8000D044_main(D_80108F2C_opboard);
+    HuParticleEmitterKill(D_80108F2C_opboard);
 }
 
 void func_80108B3C_opboard(void) {
@@ -1042,7 +1042,7 @@ void func_80108BB0_opboard(void) {
     if (WipeStatGet() == 0) {
         func_80108D44_opboard();
         func_80108C8C_opboard();
-        func_8005F524_main();
+        HuWinAllKill();
         if (D_80108D70_opboard != 0) {
             func_800F4730_shared_board();
         }

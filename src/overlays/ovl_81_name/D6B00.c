@@ -30,8 +30,8 @@ s32 func_800EF7D4_name_81(Object *arg0);
 static void func_800EF8EC_name_81(omObjData *func);
 s32 func_800EFEC8_name_81(s32, Vec *, f32, s32);
 s32 MBDMotionCheck(void *);
-void func_8001EF6C_main(s16, s16, s32);
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelHookSet(s16, s16, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 f32 MBDVecAngleGet(Vec *arg0);
 void MBDVecDirGet(Vec *, Vec *, Vec *);
 f32 MBDVecAngleGet(Vec *);
@@ -71,7 +71,7 @@ void func_800EEDA0_name_81(s32 arg0, s32 arg1, s32 arg2) {
                 hasCom = 1;
                 sp18[GwPlayer[i].pad] = -0x8000;
             } else {
-                func_8005FE54_main(arg0, sp20[GwPlayer[i].pad]);
+                HuWinPadMaskSet(arg0, sp20[GwPlayer[i].pad]);
                 sp18[GwPlayer[i].pad] = -1;
             }
         } else {
@@ -80,30 +80,30 @@ void func_800EEDA0_name_81(s32 arg0, s32 arg1, s32 arg2) {
     }
 
     if (hasCom != 0) {
-        func_8005B63C_main(arg0, 2, 2);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinAttrChange(arg0, 2, 2);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
         D_800A12C0_main = D_800A12C4_main;
     } else {
-        func_8005F744_main(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
     }
 
     if (arg2 == 0) {
-        while (func_8005E0C0_main(arg0) != 0) {
+        while (HuWinStatGet(arg0) != 0) {
             HuPrcVSleep();
         }
     } else {
-        while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+        while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
             HuPrcVSleep();
         }
         D_800CC69C_main[arg0].unk20 = 7;
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 void func_800EF0A0_name_81(s32 arg0, s32 arg1, s32 arg2) {
@@ -135,31 +135,31 @@ void func_800EF0D8_name_81(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 
     if (mask) {
-        func_8005FE54_main(arg0, mask);
-        func_8005F744_main(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinPadMaskSet(arg0, mask);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
     } else {
-        func_8005B63C_main(arg0, 2, 2);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
-        func_8005F698_main(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinAttrChange(arg0, 2, 2);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
+        HuWinComKeyWait(sp18[0], sp18[1], sp18[2], sp18[3], D_800A12C0_main);
         D_800A12C0_main = D_800A12C4_main;
     }
 
     if (arg3 == 0) {
-        while (func_8005E0C0_main(arg0) != 0) {
+        while (HuWinStatGet(arg0) != 0) {
             HuPrcVSleep();
         }
     } else {
-        while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+        while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
             HuPrcVSleep();
         }
         D_800CC69C_main[arg0].unk20 = 7;
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 void func_800EF3B4_name_81(s32 arg0) {
@@ -188,21 +188,21 @@ void func_800EF3F8_name_81(s32 arg0, s32 arg1) {
     }
 
     if (i == D_80101220_name_81) {
-        func_8005B63C_main(arg0, 2, 2);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
-        func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinAttrChange(arg0, 2, 2);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
+        HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_800A12C0_main);
         D_800A12C0_main = D_800A12C4_main;
         if (arg1 == 0) {
-            while (func_8005E0C0_main(arg0) != 0) {
+            while (HuWinStatGet(arg0) != 0) {
                 HuPrcVSleep();
             }
         } else {
-            while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+            while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
                 HuPrcVSleep();
             }
             D_800CC69C_main[arg0].unk20 = 7;
@@ -216,29 +216,29 @@ void func_800EF3F8_name_81(s32 arg0, s32 arg1) {
                 sp18[GwPlayer[i].pad] = -1;
             }
         }
-        func_8005FE54_main(arg0, mask);
-        func_8005F744_main(sp18[0], sp18[1], sp18[2], sp18[3]);
+        HuWinPadMaskSet(arg0, mask);
+        HuWinComKeyGet(sp18[0], sp18[1], sp18[2], sp18[3]);
         if (arg1 == 0) {
-            while (func_8005E0C0_main(arg0) != 0) {
+            while (HuWinStatGet(arg0) != 0) {
                 HuPrcVSleep();
             }
         } else {
-            while ((func_8005E0C0_main(arg0) != 0) && !(func_8005B68C_main(arg0) & 0x200)) {
+            while ((HuWinStatGet(arg0) != 0) && !(HuWinAttrGet(arg0) & 0x200)) {
                 HuPrcVSleep();
             }
             D_800CC69C_main[arg0].unk20 = 7;
         }
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 void func_800EF754_name_81(s32 arg0) {
-    func_8005FE54_main(arg0, 0xF);
-    func_8005F744_main(-1, -1, -1, -1);
-    while ((func_8005E0C0_main(arg0)) != 0) {
+    HuWinPadMaskSet(arg0, 0xF);
+    HuWinComKeyGet(-1, -1, -1, -1);
+    while ((HuWinStatGet(arg0)) != 0) {
         HuPrcVSleep();
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 void func_800EF7C8_name_81(Object *arg0, f32 arg1, f32 arg2) {
@@ -544,21 +544,21 @@ void func_800F0208_name_81(Vec *pos, f32 from, f32 to, u32 frames) {
 }
 
 void func_800F0378_name_81(Object *obj, s32 arg1, s16 model) {
-    func_8001EF6C_main(model, obj->omObj1->model[0], arg1);
-    func_8001C258_main(model, 0x4000, 0x4000);
+    Hu3DModelHookSet(model, obj->omObj1->model[0], arg1);
+    Hu3DModelAttrChange(model, 0x4000, 0x4000);
 }
 
 void func_800F03C8_name_81(s16 arg0) {
-    func_8001C258_main(arg0, 0x4000, 0);
+    Hu3DModelAttrChange(arg0, 0x4000, 0);
 }
 
 s16 func_800F03F0_name_81(s16 x, s16 y, s16 w, s16 h) {
-    s16 win = func_8005A968_main(x, y, w, h, 0, 0);
+    s16 win = HuWinCreate(x, y, w, h, 0, 0);
     s32 id = win;
 
-    func_8005BEE0_main(id, 200);
-    func_80060144_main(win);
-    func_8005B63C_main(id, 64, 64);
-    func_8005BDFC_main(id, 0);
+    HuWinBGTPLvlSet(id, 200);
+    HuWinStub(win);
+    HuWinAttrChange(id, 64, 64);
+    HuWinMesSpeedSet(id, 0);
     return win;
 }

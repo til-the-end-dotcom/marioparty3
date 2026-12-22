@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Scales the columns of a float matrix: dst = src * Scale.
-void func_8008CB30_main(const f32 src[4][4], const Vec *scale, f32 dst[4][4]) {
+void HuMtxCatScaleF(const f32 src[4][4], const Vec *scale, f32 dst[4][4]) {
     s32 i;
 
     for (i = 0; i < 4; i++) {

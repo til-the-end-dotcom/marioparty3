@@ -1,9 +1,9 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
-void func_80013390_main(s16, s32, s32, void (*)(s16));
-void func_800138EC_main(s16, s32, s32);
-s32 func_80013928_main(s16);
-void func_80013954_main(s16, s32);
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
+void HuParticleFlagSet(s16, s32, s32);
+s32 HuParticleFlagGet(s16);
+void HuParticleCountSet(s16, s32);
 void func_8010F04C_staff(s16, u32);
 typedef struct Particle30 {
     /* 0x00 */ u8 r;
@@ -43,7 +43,7 @@ typedef struct SplinePath {
     Vec *pos;
     f32 (*time)[2];
 } SplinePath;
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 
 typedef struct UnkStaff {
     /* 0x00 */ Vec pos;
@@ -180,7 +180,7 @@ StaffSprEntry *func_80107740_staff(void) {
         speed = HuMemAllocTag(count * sizeof(f32), 0x7918);
         baseSpeed = HuMemAllocTag(count * sizeof(f32), 0x7918);
         group = HuSprGrpCreate(count, 0);
-        sprite = func_8000B838_main(D_8011058C_staff[i]);
+        sprite = espFileLoad(D_8011058C_staff[i]);
         prio = D_801105A0_staff[i];
         entry->unk00 = pos;
         entry->group = group;
@@ -190,12 +190,12 @@ StaffSprEntry *func_80107740_staff(void) {
         entry->count = count;
         fall = D_801105A8_staff[i];
         for (j = 0; j < count; j++, pos++, speed++, baseSpeed++) {
-            func_80055458_main(group, j, 0x100);
+            HuSprAlphaSet(group, j, 0x100);
             HuSprAttrReset(group, j, 0xFFFF);
             HuSprAttrSet(group, j, 0x5000);
             HuSprScaleSet(group, j, 1.0f, 1.0f);
-            func_800550F4_main(group, j, 0);
-            func_80055024_main(group, j, sprite, 0);
+            HuSprAnmModeSet(group, j, 0);
+            HuSprResSet(group, j, sprite, 0);
             HuSprPriSet(group, j, prio);
             rand = func_8010601C_staff();
             r = rand | 0xC0;
@@ -203,14 +203,14 @@ StaffSprEntry *func_80107740_staff(void) {
             g = rand | 0xC0;
             rand >>= 7;
             b = rand | 0xC0;
-            func_80055420_main(group, j, r, g, b);
+            HuSprColorSet(group, j, r, g, b);
             rand = func_8010601C_staff() & 0x7FFFFFFF;
             x = rand % 320;
             rand >>= 6;
             y = rand % 304 - 64;
             pos->x = x;
             pos->y = y;
-            func_80054904_main(group, j, x, y);
+            HuSprPosSet(group, j, x, y);
             *speed = 0.0f;
             step = fall / 16.0f;
             rand >>= 6;
@@ -300,7 +300,7 @@ void func_80107BA0_staff(StaffSprRow *rows) {
                 rand >>= 6;
                 pos->y = -(s32)(rand & 0x1F);
             }
-            func_80054904_main(group, j, pos->x, pos->y);
+            HuSprPosSet(group, j, pos->x, pos->y);
         }
     }
 }
@@ -332,7 +332,7 @@ void func_80107DBC_staff(StaffSprRow *rows) {
             if (nibble == 0) {
                 attr = 0xB4;
             }
-            func_80055458_main(group, j, attr);
+            HuSprAlphaSet(group, j, attr);
         }
     }
 }
@@ -341,9 +341,9 @@ typedef struct StaffSprPos {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
 } StaffSprPos;
-void func_8000BBFC_main(u16, s16);
-void func_8000BC48_main(u16, s32);
-void func_8000BEAC_main(u16, s32, s32, s32);
+void espTPLvlSet(u16, s16);
+void espAttrSet(u16, s32);
+void espColorSet(u16, s32, s32, s32);
 extern s16 D_801105B8_staff[];
 extern u16 D_801105C0_staff[];
 extern StaffSprPos D_801105C8_staff[];
@@ -382,27 +382,27 @@ void func_80107EB8_staff(void) {
     state = HuPrcCurrentGet()->user_data;
     rows = func_80107740_staff();
     for (i = 0; i < 2; i++) {
-        dropFile[i] = func_8000B838_main(D_801105E0_staff[i]);
+        dropFile[i] = espFileLoad(D_801105E0_staff[i]);
         dropSpr[i] = InitEspriteSlot(dropFile[i], 0, 0);
-        func_8000BEAC_main(dropSpr[i], 255, 255, 255);
-        func_8000BC48_main(dropSpr[i], 0x4000);
-        func_8000BB94_main(dropSpr[i]);
+        espColorSet(dropSpr[i], 255, 255, 255);
+        espAttrSet(dropSpr[i], 0x4000);
+        espDispOff(dropSpr[i]);
         dropWait[i] = (rand8() & 0x7F) + 120;
     }
-    func_8000BEAC_main(dropSpr[1], 255, 200, 200);
-    logoFile = func_8000B838_main(0x16001A);
+    espColorSet(dropSpr[1], 255, 200, 200);
+    logoFile = espFileLoad(0x16001A);
     logo = InitEspriteSlot(logoFile, 0, 0);
-    func_8000BC48_main(logo, 0x4000);
-    func_8000BBD4_main(logo, 160, 120);
-    func_8000BCC8_main(logo, 0xFFF0);
+    espAttrSet(logo, 0x4000);
+    espPosSet(logo, 160, 120);
+    espPriSet(logo, 0xFFF0);
     logoOn = TRUE;
     for (i = 0; i < 3; i++) {
-        textFile[i] = func_8000B838_main(D_801105D4_staff[i]);
+        textFile[i] = espFileLoad(D_801105D4_staff[i]);
         textSpr[i] = count = InitEspriteSlot(textFile[i], 0, 0);
-        func_8000BCC8_main(count, D_801105C0_staff[i]);
+        espPriSet(count, D_801105C0_staff[i]);
         textX[i] = D_801105C8_staff[i].x;
         textY[i] = D_801105C8_staff[i].y;
-        func_8000BBD4_main(count, textX[i], textY[i]);
+        espPosSet(count, textX[i], textY[i]);
     }
     textOn = TRUE;
     rowSpeed = logoSpeed = fallSpeed = 0.0f;
@@ -433,7 +433,7 @@ void func_80107EB8_staff(void) {
                     break;
                 case 2:
                     for (i = 0; i < 3; i++) {
-                        func_8000BC48_main(textSpr[i], 0x4000);
+                        espAttrSet(textSpr[i], 0x4000);
                     }
                     break;
             }
@@ -455,17 +455,17 @@ void func_80107EB8_staff(void) {
             func_80107BA0_staff((StaffSprRow *)rows);
             for (i = 0; i < 2; i++) {
                 if (--dropWait[i] == 0) {
-                    func_8000BB54_main(dropSpr[i]);
+                    espDispOn(dropSpr[i]);
                     cur = func_80106044_staff(160);
                     cur += func_80106044_staff(160);
                     drop[i].x = cur;
                     drop[i].y = -128;
-                    func_8000BBD4_main(dropSpr[i], drop[i].x, drop[i].y);
+                    espPosSet(dropSpr[i], drop[i].x, drop[i].y);
                 } else if (dropWait[i] < 0) {
                     drop[i].y += 8;
-                    func_8000BBD4_main(dropSpr[i], drop[i].x, drop[i].y);
+                    espPosSet(dropSpr[i], drop[i].x, drop[i].y);
                     if (drop[i].y > 240) {
-                        func_8000BB94_main(dropSpr[i]);
+                        espDispOff(dropSpr[i]);
                         dropWait[i] = (rand8() & 0x7F) + 1;
                     }
                 }
@@ -479,9 +479,9 @@ void func_80107EB8_staff(void) {
                     logoAlpha = 0.0f;
                     logoSpeed = 0.0f;
                 }
-                func_8000BBFC_main(logo, logoAlpha);
+                espTPLvlSet(logo, logoAlpha);
                 if (logoAlpha == 0.0f) {
-                    func_8000C184_main(logo);
+                    espKill(logo);
                     HuSprKill(logoFile);
                     logoFile = logo = -1;
                     logoOn = FALSE;
@@ -498,11 +498,11 @@ void func_80107EB8_staff(void) {
                 for (i = 0; i < 3; i++) {
                     if (textY[i] < 304.0f) {
                         textY[i] += fall * D_801105B8_staff[i];
-                        func_8000BBD4_main(textSpr[i], textX[i], textY[i]);
+                        espPosSet(textSpr[i], textX[i], textY[i]);
                     } else {
                         count--;
                         if (textSpr[i] >= 0) {
-                            func_8000C184_main(textSpr[i]);
+                            espKill(textSpr[i]);
                             HuSprKill(textFile[i]);
                             textSpr[i] = textFile[i] = -1;
                         }
@@ -517,7 +517,7 @@ void func_80107EB8_staff(void) {
     }
     func_80107A9C_staff(rows);
     for (i = 0; i < 2; i++) {
-        func_8000C184_main(dropSpr[i]);
+        espKill(dropSpr[i]);
         HuSprKill(dropFile[i]);
     }
     *state = 0;

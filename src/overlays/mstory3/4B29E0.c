@@ -7,10 +7,10 @@ typedef struct SplinePath {
     Vec *pos;
     f32 (*time)[2];
 } SplinePath;
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 
 struct UnkBufferHeader;
-void func_800138EC_main(s16, s32, s32);
+void HuParticleFlagSet(s16, s32, s32);
 void func_80107A18_mstory3(omObjData *, Vec *, s32, s32);
 void func_80106CF0_mstory3(s16, s16, s16);
 void func_80106DC4_mstory3(omObjData *, Vec *, s32);
@@ -78,7 +78,7 @@ extern omObjData *D_80115BD4_mstory3;
 
 void func_80107674_mstory3(omObjData *arg0, omObjData *arg1);
 
-void func_80050064_main(s32);
+void SLSaveCommon(s32);
 
 extern u16 D_800D530C_main;
 
@@ -112,7 +112,7 @@ typedef struct StoryObjState {
 extern StoryObjState D_80115C24_mstory3;
 void func_80108CA8_mstory3(omObjData *);
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
 extern struct {
     omObjData *obj;
@@ -140,7 +140,7 @@ typedef struct MotionLinkWork {
     /* 0x0A */ u8 unk_0A;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
-extern MotionLinkWork *D_800D1714_main;
+extern MotionLinkWork *HmfAnimTbl;
 
 typedef struct MStory3Actor {
     /* 0x00 */ omObjData *obj;
@@ -174,7 +174,7 @@ void func_801059E4_mstory3(void) {
 void func_80105A64_mstory3(void) {
     omObjData *obj;
 
-    func_8000B5F0_main(1);
+    omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 35.0f, 80.0f, 8000.0f);
@@ -184,7 +184,7 @@ void func_80105A64_mstory3(void) {
 }
 
 void func_80105B44_mstory3(void) {
-    func_8005A6B0_main();
+    HuWinInit();
 }
 
 extern s16 D_80115DC0_mstory3[];
@@ -218,7 +218,7 @@ extern s16 D_80115B90_mstory3;
 void func_80105C1C_mstory3(void) {
     s16 n;
 
-    func_800142A0_main(0x20);
+    HmfSprInit(0x20);
     omInitObjMan(0x20, 0x20);
     func_801059BC_mstory3();
     func_80105A64_mstory3();
@@ -284,8 +284,8 @@ void func_80105E8C_mstory3(void) {
 void func_80105E9C_mstory3(void) {
     if (WipeStatGet() != 1) {
         osViBlack(0U);
-        func_8005F524_main();
-        func_80050064_main(1);
+        HuWinAllKill();
+        SLSaveCommon(1);
         omOvlReturnEx(1);
     }
 }
@@ -293,7 +293,7 @@ void func_80105E9C_mstory3(void) {
 void func_80105EE4_mstory3(omObjData *obj) {
     WipeCreateOut(2, 20);
     HuAudSeqFadeOut(30);
-    func_8004AB0C_main(30);
+    HuAudFXFadeOutAll(30);
     obj->func = func_80105E9C_mstory3;
 }
 
@@ -317,60 +317,60 @@ void func_80105F54_mstory3(void) {
 
     t.a = D_80115500_mstory3;
     t.b = D_80115508_mstory3;
-    D_80115B92_mstory3 = func_80060880_main(0xA0, 0xC2, 0x14);
+    D_80115B92_mstory3 = HuWinStyledCreate(0xA0, 0xC2, 0x14);
     t.a.v[D_80115B90_mstory3] = -1;
-    func_8005B63C_main(D_80115B92_mstory3, 2, 0);
-    func_8005FE54_main(D_80115B92_mstory3, t.b.v[D_80115B90_mstory3]);
-    func_8005F744_main(t.a.v[0], t.a.v[1], t.a.v[2], t.a.v[3]);
+    HuWinAttrChange(D_80115B92_mstory3, 2, 0);
+    HuWinPadMaskSet(D_80115B92_mstory3, t.b.v[D_80115B90_mstory3]);
+    HuWinComKeyGet(t.a.v[0], t.a.v[1], t.a.v[2], t.a.v[3]);
 }
 
 void func_8010603C_mstory3(void) {
-    func_8005D294_main(D_80115B92_mstory3);
-    func_80060C14_main(D_80115B92_mstory3, 1);
+    HuWinMesClear(D_80115B92_mstory3);
+    HuWinStyledOpen(D_80115B92_mstory3, 1);
 }
 
 void func_8010606C_mstory3(void) {
-    func_80060EA8_main(D_80115B92_mstory3, 1);
+    HuWinStyledClose(D_80115B92_mstory3, 1);
 }
 
 void func_80106090_mstory3(s32 mesNo) {
-    func_8005B43C_main(D_80115B92_mstory3, mesNo, -1, -1);
-    while (func_8005E0C0_main(D_80115B92_mstory3) != 0) {
+    HuWinMesSet(D_80115B92_mstory3, mesNo, -1, -1);
+    while (HuWinStatGet(D_80115B92_mstory3) != 0) {
         HuPrcVSleep();
     }
 }
 
 void func_801060E4_mstory3(s32 mess) {
-    func_8005B43C_main(D_80115B92_mstory3, mess, -1, -1);
-    func_8005B6BC_main(D_80115B92_mstory3, GwStory.unk1 + 0x1C00, 0);
-    while (func_8005E0C0_main(D_80115B92_mstory3) != 0) {
+    HuWinMesSet(D_80115B92_mstory3, mess, -1, -1);
+    HuWinInsertMesSet(D_80115B92_mstory3, GwStory.unk1 + 0x1C00, 0);
+    while (HuWinStatGet(D_80115B92_mstory3) != 0) {
         HuPrcVSleep();
     }
 }
 
 s16 func_80106154_mstory3(void) {
-    return func_8005E1D8_main(D_80115B92_mstory3, 0, 1);
+    return HuWinChoiceWait(D_80115B92_mstory3, 0, 1);
 }
 
 void func_80106184_mstory3(void) {
-    func_8000BB54_main(D_80115B94_mstory3);
+    espDispOn(D_80115B94_mstory3);
 }
 
 void func_801061A4_mstory3(void) {
-    func_8000BB94_main(D_80115B94_mstory3);
+    espDispOff(D_80115B94_mstory3);
 }
 
 void func_801061C4_mstory3(void) {
-    func_8001C814_main(D_80115B96_mstory3, 4, 0);
-    func_8001C814_main(D_80115B96_mstory3, 1, 0);
-    func_8001C6A8_main((s32)D_80115B96_mstory3, 0.0f);
-    func_8001C92C_main(D_80115B96_mstory3, 2.0f);
+    Hu3DMotionAttrChange(D_80115B96_mstory3, 4, 0);
+    Hu3DMotionAttrChange(D_80115B96_mstory3, 1, 0);
+    Hu3DMotionTimeSet((s32)D_80115B96_mstory3, 0.0f);
+    Hu3DMotionSpeedSet(D_80115B96_mstory3, 2.0f);
 }
 
 void func_80106220_mstory3(void) {
-    func_8001C814_main(D_80115B96_mstory3, 4, 4);
-    func_8001C814_main(D_80115B96_mstory3, 1, 0);
-    func_8001C6A8_main((s32)D_80115B96_mstory3, HmfModelData[D_80115B96_mstory3].unk40);
+    Hu3DMotionAttrChange(D_80115B96_mstory3, 4, 4);
+    Hu3DMotionAttrChange(D_80115B96_mstory3, 1, 0);
+    Hu3DMotionTimeSet((s32)D_80115B96_mstory3, HmfModelData[D_80115B96_mstory3].unk40);
 }
 
 void func_80106284_mstory3(void) {
@@ -385,13 +385,13 @@ void func_80106284_mstory3(void) {
 }
 
 void func_80106340_mstory3(void) {
-    D_80115B94_mstory3 = InitEspriteSlot(func_8000B838_main(0x1D0012), 0, 0);
-    func_8000BBD4_main(D_80115B94_mstory3, 160, 120);
-    func_8000BC48_main(D_80115B94_mstory3, 0x4000);
-    D_80115B96_mstory3 = func_8000B108_main(0x1D0014, 0x2B9);
+    D_80115B94_mstory3 = InitEspriteSlot(espFileLoad(0x1D0012), 0, 0);
+    espPosSet(D_80115B94_mstory3, 160, 120);
+    espAttrSet(D_80115B94_mstory3, 0x4000);
+    D_80115B96_mstory3 = ModelRead3(0x1D0014, 0x2B9);
     Hu3DModelPosSet(D_80115B96_mstory3, 591.7f, -81.0f, -1305.7f);
-    func_8001C814_main(D_80115B96_mstory3, 2, 0);
-    func_8001C814_main(D_80115B96_mstory3, 1, 1);
+    Hu3DMotionAttrChange(D_80115B96_mstory3, 2, 0);
+    Hu3DMotionAttrChange(D_80115B96_mstory3, 1, 1);
 }
 
 void func_80106400_mstory3(s32 arg0) {
@@ -408,11 +408,11 @@ extern s16 D_80115B98_mstory3[];
 extern s16 D_80115BA8_mstory3[];
 extern s16 D_80115BB8_mstory3;
 void func_80106CE8_mstory3(void);
-void func_8000BBFC_main(u16, s16);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000BEAC_main(u16, s32, s32, s32);
-void func_8000BD94_main(u16, s32, s32);
-void func_8000BDDC_main(u16, s32);
+void espTPLvlSet(u16, s16);
+void espScaleSet(u16, f32, f32);
+void espColorSet(u16, s32, s32, s32);
+void espAnimFrameSet(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
 
 void func_8010643C_mstory3(void) {
     void *data;
@@ -423,113 +423,113 @@ void func_8010643C_mstory3(void) {
     f32 angle;
     f32 alpha;
 
-    D_80115B98_mstory3[0] = InitEspriteSlot(func_8000B838_main(0x1D0001), 0, 0);
-    func_8000BBD4_main(D_80115B98_mstory3[0], 0xA0, 0x78);
-    func_8000BB94_main(D_80115B98_mstory3[0]);
+    D_80115B98_mstory3[0] = InitEspriteSlot(espFileLoad(0x1D0001), 0, 0);
+    espPosSet(D_80115B98_mstory3[0], 0xA0, 0x78);
+    espDispOff(D_80115B98_mstory3[0]);
     for (j = 0; j < 7; j++) {
-        D_80115B98_mstory3[j + 1] = InitEspriteSlot(func_8000B838_main(D_80115510_mstory3[j]), 0, 0);
-        func_8000BBD4_main(D_80115B98_mstory3[j + 1], D_8011552C_mstory3[j][0] + 0x30, D_8011552C_mstory3[j][1] + 0x30);
-        func_8000BC48_main(D_80115B98_mstory3[j + 1], 8);
-        func_8000BB94_main(D_80115B98_mstory3[j + 1]);
+        D_80115B98_mstory3[j + 1] = InitEspriteSlot(espFileLoad(D_80115510_mstory3[j]), 0, 0);
+        espPosSet(D_80115B98_mstory3[j + 1], D_8011552C_mstory3[j][0] + 0x30, D_8011552C_mstory3[j][1] + 0x30);
+        espAttrSet(D_80115B98_mstory3[j + 1], 8);
+        espDispOff(D_80115B98_mstory3[j + 1]);
     }
     data = DataRead(0x1D0002);
     for (j = 0; j < 8; j++) {
-        D_80115BA8_mstory3[j] = InitEspriteSlot(func_80055810_main(data), 0, 1);
+        D_80115BA8_mstory3[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
         x = D_8011552C_mstory3[D_80115BBC_mstory3][0] + 0x30;
         y = D_8011552C_mstory3[D_80115BBC_mstory3][1] + 0x30;
         angle = j * 45.0f;
         x = x + cosdf(angle) * 32.0f;
         y = y - sindf(angle) * 32.0f;
-        func_8000BBD4_main(D_80115BA8_mstory3[j], x, y);
-        func_8000BC48_main(D_80115BA8_mstory3[j], 0x1000);
-        func_8000BEAC_main(D_80115BA8_mstory3[j], 0xFF, 0xFF, 0xC0);
-        func_8000BC48_main(D_80115BA8_mstory3[j], 8);
-        func_8000BE5C_main(D_80115BA8_mstory3[j], 1.5f, 1.5f);
-        func_8000BBFC_main(D_80115BA8_mstory3[j], 0xFF);
-        func_8000BB94_main(D_80115BA8_mstory3[j]);
+        espPosSet(D_80115BA8_mstory3[j], x, y);
+        espAttrSet(D_80115BA8_mstory3[j], 0x1000);
+        espColorSet(D_80115BA8_mstory3[j], 0xFF, 0xFF, 0xC0);
+        espAttrSet(D_80115BA8_mstory3[j], 8);
+        espScaleSet(D_80115BA8_mstory3[j], 1.5f, 1.5f);
+        espTPLvlSet(D_80115BA8_mstory3[j], 0xFF);
+        espDispOff(D_80115BA8_mstory3[j]);
     }
     HuMemMemoryFreePerm(data);
-    D_80115BB8_mstory3 = InitEspriteSlot(func_8000B838_main(0x1D0000), 0, 0);
-    func_8000BBD4_main(D_80115BB8_mstory3, 0xA0, 0x78);
-    func_8000BE5C_main(D_80115BB8_mstory3, 40.0f, 30.0f);
-    func_8000BC48_main(D_80115BB8_mstory3, 0);
-    func_8000BB94_main(D_80115BB8_mstory3);
+    D_80115BB8_mstory3 = InitEspriteSlot(espFileLoad(0x1D0000), 0, 0);
+    espPosSet(D_80115BB8_mstory3, 0xA0, 0x78);
+    espScaleSet(D_80115BB8_mstory3, 40.0f, 30.0f);
+    espAttrSet(D_80115BB8_mstory3, 0);
+    espDispOff(D_80115BB8_mstory3);
     omPrcSetDestructor(0, func_80106CE8_mstory3);
-    func_8000BB54_main(D_80115BB8_mstory3);
-    func_8000BBFC_main(D_80115BB8_mstory3, 0);
+    espDispOn(D_80115BB8_mstory3);
+    espTPLvlSet(D_80115BB8_mstory3, 0);
     for (j = 0; j < 20; j++) {
-        func_8000BBFC_main(D_80115BB8_mstory3, j * 0.05f * 255.0f);
+        espTPLvlSet(D_80115BB8_mstory3, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    func_8000BBFC_main(D_80115BB8_mstory3, 0x100);
+    espTPLvlSet(D_80115BB8_mstory3, 0x100);
     for (j = 0; j < D_80115BBC_mstory3; j++) {
-        func_8000BB54_main(D_80115B98_mstory3[j + 1]);
+        espDispOn(D_80115B98_mstory3[j + 1]);
     }
     func_801061A4_mstory3();
-    func_8000BB54_main(D_80115B98_mstory3[0]);
+    espDispOn(D_80115B98_mstory3[0]);
     HuPrcSleep(30);
     for (j = 0; j < 20; j++) {
-        func_8000BBFC_main(D_80115BB8_mstory3, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(D_80115BB8_mstory3, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    func_8000BB94_main(D_80115BB8_mstory3);
-    func_8000BBFC_main(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], 0);
-    func_8000BB54_main(D_80115B98_mstory3[D_80115BBC_mstory3 + 1]);
+    espDispOff(D_80115BB8_mstory3);
+    espTPLvlSet(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], 0);
+    espDispOn(D_80115B98_mstory3[D_80115BBC_mstory3 + 1]);
     for (k = 0, alpha = 0.0f; k < 20; k++) {
         alpha += 12.75f;
-        func_8000BBFC_main(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], alpha);
+        espTPLvlSet(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], alpha);
         HuPrcVSleep();
     }
-    func_8000BBFC_main(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], 0xFF);
-    func_8000BE5C_main(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], 1.0f, 1.0f);
+    espTPLvlSet(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], 0xFF);
+    espScaleSet(D_80115B98_mstory3[D_80115BBC_mstory3 + 1], 1.0f, 1.0f);
     HuAudFXPlay(0x131);
     for (j = 0; j < 8; j++) {
-        func_8000BD94_main(D_80115BA8_mstory3[j], 0, 0);
-        func_8000BDDC_main(D_80115BA8_mstory3[j], 1);
-        func_8000BB54_main(D_80115BA8_mstory3[j]);
+        espAnimFrameSet(D_80115BA8_mstory3[j], 0, 0);
+        espAnimTypeSet(D_80115BA8_mstory3[j], 1);
+        espDispOn(D_80115BA8_mstory3[j]);
     }
     HuPrcSleep(20);
     for (j = 0; j < 8; j++) {
-        func_8000BB94_main(D_80115BA8_mstory3[j]);
+        espDispOff(D_80115BA8_mstory3[j]);
     }
     if (D_80115BBC_mstory3 != 6) {
         HuPrcSleep(60);
     } else {
         HuPrcSleep(40);
-        func_8000BB54_main(D_80115BB8_mstory3);
-        func_8000BBFC_main(D_80115BB8_mstory3, 0);
+        espDispOn(D_80115BB8_mstory3);
+        espTPLvlSet(D_80115BB8_mstory3, 0);
         for (j = 0; j < 5; j++) {
-            func_8000BBFC_main(D_80115BB8_mstory3, j * 0.125f * 255.0f);
+            espTPLvlSet(D_80115BB8_mstory3, j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        func_8000BBFC_main(D_80115BB8_mstory3, 0x100);
+        espTPLvlSet(D_80115BB8_mstory3, 0x100);
         HuPrcSleep(3);
         for (j = 0; j < 5; j++) {
-            func_8000BBFC_main(D_80115BB8_mstory3, 255.0f - j * 0.125f * 255.0f);
+            espTPLvlSet(D_80115BB8_mstory3, 255.0f - j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        func_8000BB94_main(D_80115BB8_mstory3);
+        espDispOff(D_80115BB8_mstory3);
         HuPrcSleep(80);
     }
-    func_8000BB54_main(D_80115BB8_mstory3);
-    func_8000BBFC_main(D_80115BB8_mstory3, 0);
+    espDispOn(D_80115BB8_mstory3);
+    espTPLvlSet(D_80115BB8_mstory3, 0);
     for (j = 0; j < 20; j++) {
-        func_8000BBFC_main(D_80115BB8_mstory3, j * 0.05f * 255.0f);
+        espTPLvlSet(D_80115BB8_mstory3, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    func_8000BBFC_main(D_80115BB8_mstory3, 0x100);
-    func_8000BB94_main(D_80115B98_mstory3[D_80115BBC_mstory3 + 1]);
-    func_8000BB94_main(D_80115B98_mstory3[0]);
+    espTPLvlSet(D_80115BB8_mstory3, 0x100);
+    espDispOff(D_80115B98_mstory3[D_80115BBC_mstory3 + 1]);
+    espDispOff(D_80115B98_mstory3[0]);
     func_80106184_mstory3();
     HuPrcSleep(30);
     for (j = 0; j < D_80115BBC_mstory3; j++) {
-        func_8000BB94_main(D_80115B98_mstory3[j + 1]);
+        espDispOff(D_80115B98_mstory3[j + 1]);
     }
     for (j = 0; j < 20; j++) {
-        func_8000BBFC_main(D_80115BB8_mstory3, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(D_80115BB8_mstory3, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    func_8000BB94_main(D_80115BB8_mstory3);
+    espDispOff(D_80115BB8_mstory3);
     D_80115288_mstory3 = 1;
     while (TRUE) {
         HuPrcVSleep();
@@ -548,10 +548,10 @@ void func_80106CF0_mstory3(s16 model, s16 index, s16 motion) {
 
     if (index >= 0) {
         if (motion == -1) {
-            func_80033910_main(HmfModelData[model].hmf);
+            HmfAnimHide(HmfModelData[model].hmf);
         } else {
-            func_80033970_main(HmfModelData[model].hmf);
-            work = &D_800D1714_main[index];
+            HmfAnimShow(HmfModelData[model].hmf);
+            work = &HmfAnimTbl[index];
             work->unk_00 = motion;
             work->unk_04 = 0;
             work->unk_0A = 0;
@@ -665,7 +665,7 @@ void func_80107244_mstory3(s16 model) {
 }
 
 s32 func_80107290_mstory3(s16 model) {
-    f32 frame = func_8001C7D0_main(model);
+    f32 frame = Hu3DMotionShiftTimeGet(model);
     s32 ret = 0;
 
     if (frame == -1.0f) {

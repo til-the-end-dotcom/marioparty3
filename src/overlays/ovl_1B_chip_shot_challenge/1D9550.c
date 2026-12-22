@@ -131,7 +131,7 @@ typedef struct ChipShotBallWork {
     /* 0x84 */ s32 unk84[9];
     /* 0xA8 */ char unkA8[4];
 } ChipShotBallWork; // sizeof 0xAC
-s16 func_8000B0D4_main(s32, s32);
+s16 ModelRead2(s32, s32);
 void func_800E3584_minigame(s16);
 void func_800E149C_minigame(omObjData *, s32, s32);
 void func_801094D8_chip_shot_challenge(omObjData *);
@@ -145,10 +145,10 @@ typedef struct ChipShotFileTable {
     s32 file[4];
 } ChipShotFileTable;
 s16 HmfAnimRead(HmfData *, s32, char *);
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_801073D4_chip_shot_challenge(s16);
 
-void func_8000BC48_main(u16, s32);
+void espAttrSet(u16, s32);
 extern s32 D_800EB77C_minigame;
 extern s16 D_800EB930_minigame;
 extern s16 D_800EB932_minigame;
@@ -158,8 +158,8 @@ extern s16 D_800EC1B8_minigame;
 extern omObjData *D_800EC1C0_minigame[];
 extern omObjData *D_800EC598_minigame[];
 extern u8 D_8010A900_chip_shot_challenge[];
-s32 func_8000B638_main(void);
-void func_80021BE0_main(void *, s32);
+s32 omCameraViewAdd(void);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1490_minigame(u16);
 void func_800E1804_minigame(void);
 void func_800E18D8_minigame(void);
@@ -175,11 +175,11 @@ void func_80108730_chip_shot_challenge(omObjData *);
 f32 func_800E2ED4_minigame(f32, f32, f32, f32);
 extern f32 D_8010A8F0_chip_shot_challenge[];
 
-f32 func_800202A8_main(f32);
+f32 HuAngleWrap(f32);
 extern f32 D_8010A970_chip_shot_challenge;
 extern f32 D_8010A974_chip_shot_challenge;
 
-void func_800202FC_main(Vec *);
+void HuVecNormalizeCheck(Vec *);
 void func_801071A8_chip_shot_challenge(void);
 extern f32 D_8010A954_chip_shot_challenge;
 extern s32 D_8010A958_chip_shot_challenge;
@@ -191,13 +191,13 @@ void func_801059A0_chip_shot_challenge(void) {
     s32 j;
 
     Hu3DAnimInit(50);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
-    func_800142A0_main(32);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    HmfSprInit(32);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_800E1804_minigame();
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 40.0f, 80.0f, 8000.0f);
@@ -217,10 +217,10 @@ void func_801059A0_chip_shot_challenge(void) {
     omAddObj(3, 25, 10, -1, func_80107520_chip_shot_challenge);
     D_8010AAF0_chip_shot_challenge = omAddObj(3, 10, 0, -1, func_80108108_chip_shot_challenge);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
-    spr = InitEspriteSlot(func_8000B838_main(0x3C001E), 0, 1);
-    func_8000BB54_main(spr);
-    func_8000BBD4_main(spr, 160, 120);
-    func_8000BC48_main(spr, 0x4000);
+    spr = InitEspriteSlot(espFileLoad(0x3C001E), 0, 1);
+    espDispOn(spr);
+    espPosSet(spr, 160, 120);
+    espAttrSet(spr, 0x4000);
     WipeCreateIn(0xFF, 16);
     func_800E5EA0_minigame((D_80111B50_vine_with_me_Struct *)D_8010A900_chip_shot_challenge);
     D_800EB930_minigame = 45;
@@ -289,8 +289,8 @@ void func_80105EB8_chip_shot_challenge(omObjData *obj) {
         D_8010AA70_chip_shot_challenge.z = D_8010AAA4_chip_shot_challenge.z;
         Hu3DModelPosSet(obj->model[5], D_8010AA70_chip_shot_challenge.x, D_8010AA70_chip_shot_challenge.y, D_8010AA70_chip_shot_challenge.z);
     } else if (time < 35) {
-        func_8001C258_main(obj->model[6], 4, 0);
-        func_8001C258_main(obj->model[4], 4, 0);
+        Hu3DModelAttrChange(obj->model[6], 4, 0);
+        Hu3DModelAttrChange(obj->model[4], 4, 0);
         Hu3DModelPosSet(obj->model[6], D_8010AA70_chip_shot_challenge.x, D_8010AA70_chip_shot_challenge.y, D_8010AA70_chip_shot_challenge.z);
         Hu3DModelPosSet(obj->model[5], D_8010AA70_chip_shot_challenge.x, D_8010AA70_chip_shot_challenge.y, D_8010AA70_chip_shot_challenge.z);
         D_8010AA70_chip_shot_challenge.x -= 33.333332f;
@@ -310,7 +310,7 @@ void func_80105EB8_chip_shot_challenge(omObjData *obj) {
         D_8010AA64_chip_shot_challenge.x = D_8010AAA4_chip_shot_challenge.x;
         D_8010AA64_chip_shot_challenge.y = D_8010AAA4_chip_shot_challenge.y;
         D_8010AA64_chip_shot_challenge.z = D_8010AAA4_chip_shot_challenge.z;
-        func_800202FC_main(&D_8010AA64_chip_shot_challenge);
+        HuVecNormalizeCheck(&D_8010AA64_chip_shot_challenge);
         D_8010AA60_chip_shot_challenge = HuSqrtf(D_8010AAA4_chip_shot_challenge.x * D_8010AAA4_chip_shot_challenge.x + D_8010AAA4_chip_shot_challenge.y * D_8010AAA4_chip_shot_challenge.y + D_8010AAA4_chip_shot_challenge.z * D_8010AAA4_chip_shot_challenge.z) / 30.0f;
         D_8010AA70_chip_shot_challenge.x -= 33.333332f;
         D_8010AA70_chip_shot_challenge.y += 3.3333333f;
@@ -319,12 +319,12 @@ void func_80105EB8_chip_shot_challenge(omObjData *obj) {
         if (D_8010AA7C_chip_shot_challenge.x < D_8010AAA4_chip_shot_challenge.x) {
             D_8010AA7C_chip_shot_challenge.x = D_8010AAA4_chip_shot_challenge.x;
             if (D_8010A948_chip_shot_challenge != 0) {
-                func_8004AC98_main(0x3DE, 0);
+                HuAudFXPlayPlayerChecked(0x3DE, 0);
                 D_8010A948_chip_shot_challenge = 0;
             }
         }
     } else {
-        func_8001C258_main(obj->model[6], 4, 4);
+        Hu3DModelAttrChange(obj->model[6], 4, 4);
         Center.x -= D_8010AA64_chip_shot_challenge.x * D_8010AA60_chip_shot_challenge;
         Center.y -= D_8010AA64_chip_shot_challenge.y * D_8010AA60_chip_shot_challenge;
         Center.z -= D_8010AA64_chip_shot_challenge.z * D_8010AA60_chip_shot_challenge;
@@ -380,7 +380,7 @@ void func_8010646C_chip_shot_challenge(omObjData *obj) {
     s32 j;
     s32 chr;
 
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    if (omPauseChk() + D_800D6A90_main == 0) {
         time = func_800E6E9C_minigame();
         switch (func_800E6F40_minigame()) {
             case 0:
@@ -396,7 +396,7 @@ void func_8010646C_chip_shot_challenge(omObjData *obj) {
                 D_8010AA8C_chip_shot_challenge.x = Center.x;
                 D_8010AA8C_chip_shot_challenge.y = Center.y - 200.0f;
                 D_8010AA8C_chip_shot_challenge.z = Center.z;
-                func_800202FC_main(&D_8010AA8C_chip_shot_challenge);
+                HuVecNormalizeCheck(&D_8010AA8C_chip_shot_challenge);
                 D_8010AA88_chip_shot_challenge = HuSqrtf(Center.x * Center.x + Center.y * Center.y + Center.z * Center.z) / 30.0f;
                 break;
             case 3:
@@ -455,8 +455,8 @@ void func_8010646C_chip_shot_challenge(omObjData *obj) {
                             func_800E5690_minigame(player, 5);
                             chr = GwPlayer[work->unk59].chr;
                             file = D_800A178C_main[chr][0];
-                            func_80017954_main(player->model[0], 2, chr, player->model[4]);
-                            func_80045ED0_main(file | 0x2F);
+                            HuCharTexAnimStart(player->model[0], 2, chr, player->model[4]);
+                            CharVoicePlay(file | 0x2F);
                             GwPlayer[work->unk59].bonusCoin += 10;
                         } else {
                             func_800E5690_minigame(player, 6);
@@ -475,8 +475,8 @@ void func_8010646C_chip_shot_challenge(omObjData *obj) {
             Hu3DModelRotSet(obj->model[i + 7], 0.0f, CRot.y, 0.0f);
             scale = sindf(D_8010A8CC_chip_shot_challenge[i]) * 0.25f + 2.5f;
             Hu3DModelScaleSet(obj->model[i + 7], scale, scale, scale);
-            D_8010A8CC_chip_shot_challenge[i] = func_800202A8_main(D_8010A8CC_chip_shot_challenge[i] + D_8010A8B8_chip_shot_challenge[i] * 30.0f);
-            D_8010A87C_chip_shot_challenge[i] = func_800202A8_main(D_8010A87C_chip_shot_challenge[i] + D_8010A8B8_chip_shot_challenge[i]);
+            D_8010A8CC_chip_shot_challenge[i] = HuAngleWrap(D_8010A8CC_chip_shot_challenge[i] + D_8010A8B8_chip_shot_challenge[i] * 30.0f);
+            D_8010A87C_chip_shot_challenge[i] = HuAngleWrap(D_8010A87C_chip_shot_challenge[i] + D_8010A8B8_chip_shot_challenge[i]);
             if (D_8010A87C_chip_shot_challenge[i] > 260.0f) {
                 D_8010A87C_chip_shot_challenge[i] = 100.0f;
             }
@@ -487,7 +487,7 @@ void func_8010646C_chip_shot_challenge(omObjData *obj) {
         if (D_800D530C_main == 1) {
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
-            func_8004AB0C_main(30);
+            HuAudFXFadeOutAll(30);
             obj->func = (void (*)(omObjData *))func_80105E8C_chip_shot_challenge;
         }
     }
@@ -522,18 +522,18 @@ void func_80106B84_chip_shot_challenge(omObjData *obj) {
 
     D_800EB73C_minigame = 20.0f;
     if (rand8() > 128) {
-        obj->model[0] = func_8000B0A0_main(0x3C0000, attr);
+        obj->model[0] = ModelRead(0x3C0000, attr);
     } else {
-        obj->model[0] = func_8000B0A0_main(0x3C0001, attr);
+        obj->model[0] = ModelRead(0x3C0001, attr);
     }
-    obj->model[1] = func_8000B0A0_main(0x3C0002, attr);
-    obj->model[2] = func_8000B0A0_main(0x3C0003, attr);
-    obj->model[3] = func_8000B0A0_main(0x3C0004, attr);
-    obj->model[4] = func_8000B0A0_main(0x3C0005, attr);
-    obj->model[5] = func_8000B0A0_main(0x3C0009, attr);
+    obj->model[1] = ModelRead(0x3C0002, attr);
+    obj->model[2] = ModelRead(0x3C0003, attr);
+    obj->model[3] = ModelRead(0x3C0004, attr);
+    obj->model[4] = ModelRead(0x3C0005, attr);
+    obj->model[5] = ModelRead(0x3C0009, attr);
     func_800E3584_minigame(obj->model[4]);
-    D_8010AAD0_chip_shot_challenge = obj->model[6] = func_8000B0A0_main(0xA0089, attr);
-    obj->model[7] = func_8000B0A0_main(0x210029, attr);
+    D_8010AAD0_chip_shot_challenge = obj->model[6] = ModelRead(0xA0089, attr);
+    obj->model[7] = ModelRead(0x210029, attr);
     obj->model[8] = Hu3DModelLink(obj->model[7]);
     obj->model[9] = Hu3DModelLink(obj->model[7]);
     obj->model[10] = Hu3DModelLink(obj->model[7]);
@@ -589,15 +589,15 @@ void func_80107048_chip_shot_challenge(void) {
     s16 model;
 
     for (i = 0; i < 4; i++) {
-        model = func_8000B108_main(files.file[i], 0xAA9);
+        model = ModelRead3(files.file[i], 0xAA9);
         D_8010AAD8_chip_shot_challenge[i].model = model;
-        func_8003302C_main(HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8"), i * 2);
+        HmfAnimFrameSet(HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8"), i * 2);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-        func_8001C2FC_main(model, 0x20000, 0x20000);
-        func_8001C448_main(model);
-        func_8001C954_main(model);
-        func_8001C514_main(model);
-        func_80013390_main(model, -1, 0, func_801073D4_chip_shot_challenge);
+        Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
+        Hu3DModelRemakeStatic(model);
+        Hu3DModelVtxBufferCopy(model);
+        Hu3DModelDynamicFree(model);
+        HuParticleSetup(model, -1, 0, func_801073D4_chip_shot_challenge);
     }
 }
 
@@ -686,37 +686,37 @@ void func_80107520_chip_shot_challenge(omObjData *obj) {
     s16 i;
 
     D_800D51FC_main = D_800D5410_main = 0.0f;
-    obj->model[1] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[2] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[3] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[4] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[5] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[6] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[7] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[8] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[9] = func_8000B0A0_main(0x3C0007, 0xAD9);
-    obj->model[10] = func_8000B0A0_main(0x3C0007, 0xAD9);
+    obj->model[1] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[2] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[3] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[4] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[5] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[6] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[7] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[8] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[9] = ModelRead(0x3C0007, 0xAD9);
+    obj->model[10] = ModelRead(0x3C0007, 0xAD9);
     D_800D51FC_main = D_800D5410_main = 1.0f;
     obj->func = func_801091E8_chip_shot_challenge;
     file = DataRead(0x2D);
-    digits = func_80055810_main(file);
+    digits = HuSprResRead(file);
     DataClose(file);
     file = DataRead(0x3C001F);
-    marks = func_80055810_main(file);
+    marks = HuSprResRead(file);
     DataClose(file);
     sprId = HuSprGrpCreate(4, 5);
     D_8010AAC0_chip_shot_challenge = sprId;
     grp = sprId;
-    func_80055024_main(grp, 0, digits, 0);
+    HuSprResSet(grp, 0, digits, 0);
     HuSprAttrReset(grp, 0, 0xFFFF);
     HuSprAttrSet(grp, 0, 0x8000);
-    func_80054904_main(grp, 0, 128, 100);
+    HuSprPosSet(grp, 0, 128, 100);
     HuSprPriSet(grp, 0, 1);
     x = 15;
     for (i = 1; i < 4; i++) {
         HuSprPriSet(grp, i, 1);
-        func_80055024_main(grp, i, digits, 0);
-        func_80054904_main(grp, i, x, 0);
+        HuSprResSet(grp, i, digits, 0);
+        HuSprPosSet(grp, i, x, 0);
         HuSprAttrReset(grp, i, 0xFFFF);
         HuSprAttrSet(grp, i, 0x8000);
         if (i == 1) {
@@ -724,25 +724,25 @@ void func_80107520_chip_shot_challenge(omObjData *obj) {
         } else {
             x += 15;
         }
-        func_800554C4_main(grp, i, 0);
+        HuSprParentSet(grp, i, 0);
     }
     HuSprAttrReset(grp, 2, 0x8000);
     grp = HuSprGrpCreate(2, 5);
     D_8010AAC4_chip_shot_challenge = grp;
-    func_80055024_main(grp, 0, marks, 0);
+    HuSprResSet(grp, 0, marks, 0);
     HuSprAttrReset(grp, 0, 0xFFFF);
     HuSprAttrSet(grp, 0, 0x8000);
-    func_80054904_main(grp, 0, 159, 100);
+    HuSprPosSet(grp, 0, 159, 100);
     HuSprPriSet(grp, 0, 1);
     HuSprPriSet(grp, 1, 1);
-    func_80055024_main(grp, 1, marks, 0);
-    func_80054904_main(grp, 1, 35, 0);
+    HuSprResSet(grp, 1, marks, 0);
+    HuSprPosSet(grp, 1, 35, 0);
     HuSprAttrReset(grp, 1, 0xFFFF);
     HuSprAttrSet(grp, 1, 0x8000);
-    func_800554C4_main(grp, 1, 0);
+    HuSprParentSet(grp, 1, 0);
     HuSprAttrReset(grp, 2, 0x8000);
-    D_8010AACC_chip_shot_challenge = func_8000B0A0_main(0x3C001D, 0xAD9);
-    D_8010AAC8_chip_shot_challenge = func_8000B0A0_main(0x3C001C, 0xAD9);
+    D_8010AACC_chip_shot_challenge = ModelRead(0x3C001D, 0xAD9);
+    D_8010AAC8_chip_shot_challenge = ModelRead(0x3C001C, 0xAD9);
 }
 
 void func_80107960_chip_shot_challenge(s16 value) {
@@ -754,29 +754,29 @@ void func_80107960_chip_shot_challenge(s16 value) {
     if ((s16)(value / 1000) != 0) {
         spr = &D_8010AAC2_chip_shot_challenge;
         HuSprAttrReset(*spr, 0, 0x8000);
-        func_80055140_main(*spr, 0, value / 1000, 0);
-        func_800550F4_main(*spr, 0, 1);
+        HuSprAnmSet(*spr, 0, value / 1000, 0);
+        HuSprAnmModeSet(*spr, 0, 1);
     }
     rest = value - (s16)(value / 1000) * 1000;
     score = &D_8010AAC2_chip_shot_challenge;
     HuSprAttrReset(*score, 1, 0x8000);
     digit = rest / 100;
-    func_80055140_main(*score, 1, digit, 0);
-    func_800550F4_main(*score, 1, 1);
+    HuSprAnmSet(*score, 1, digit, 0);
+    HuSprAnmModeSet(*score, 1, 1);
     rest -= digit * 100;
     HuSprAttrReset(*score, 2, 0x8000);
     digit = rest / 10;
-    func_80055140_main(*score, 2, digit, 0);
-    func_800550F4_main(*score, 2, 1);
+    HuSprAnmSet(*score, 2, digit, 0);
+    HuSprAnmModeSet(*score, 2, 1);
     value = rest - digit * 10;
     HuSprAttrReset(*score, 3, 0x8000);
-    func_80055140_main(*score, 3, value, 0);
-    func_800550F4_main(*score, 3, 1);
+    HuSprAnmSet(*score, 3, value, 0);
+    HuSprAnmModeSet(*score, 3, 1);
     spr = &D_8010AAC6_chip_shot_challenge;
     HuSprAttrReset(*spr, 0, 0x8000);
-    func_80054FF8_main(*spr, 0, 1);
+    HuSprImageSet(*spr, 0, 1);
     HuSprAttrReset(*spr, 1, 0x8000);
-    func_80054FF8_main(*spr, 1, 0);
+    HuSprImageSet(*spr, 1, 0);
 }
 
 void func_80107BB0_chip_shot_challenge(void) {
@@ -790,7 +790,7 @@ void func_80107BB0_chip_shot_challenge(void) {
     x = pos.x = D_8010AAF0_chip_shot_challenge->trans.x;
     pos.y = D_8010AAF0_chip_shot_challenge->trans.y;
     z = pos.z = D_8010AAF0_chip_shot_challenge->trans.z;
-    func_800202FC_main(&pos);
+    HuVecNormalizeCheck(&pos);
     if (D_8010A840_chip_shot_challenge < 31) {
         y = D_8010AAA4_chip_shot_challenge.y + 700.0f - D_8010A840_chip_shot_challenge * 10.0f;
         Center.y *= 1.02f;
@@ -821,8 +821,8 @@ void func_80107BB0_chip_shot_challenge(void) {
     Hu3DModelPosSet(*shadow, x, y, z);
     Hu3DModelRotSet(*model, 0.0f, CRot.y, 0.0f);
     Hu3DModelRotSet(*shadow, 0.0f, CRot.y, 0.0f);
-    func_8001C258_main(*shadow, 4, 0);
-    func_8001C258_main(*model, 4, 0);
+    Hu3DModelAttrChange(*shadow, 4, 0);
+    Hu3DModelAttrChange(*model, 4, 0);
 }
 
 void func_80107E94_chip_shot_challenge(void) {
@@ -836,9 +836,9 @@ void func_80107E94_chip_shot_challenge(void) {
     x = dir.x = D_8010AAF0_chip_shot_challenge->trans.x;
     dir.y = D_8010AAF0_chip_shot_challenge->trans.y;
     z = dir.z = D_8010AAF0_chip_shot_challenge->trans.z;
-    func_800202FC_main(&dir);
+    HuVecNormalizeCheck(&dir);
     if (D_8010A840_chip_shot_challenge == 1) {
-        func_8004AC98_main(0x3DC, D_8010A844_chip_shot_challenge);
+        HuAudFXPlayPlayerChecked(0x3DC, D_8010A844_chip_shot_challenge);
     }
     if (D_8010A840_chip_shot_challenge < 31) {
         y = D_8010A840_chip_shot_challenge * 10.0f + -200.0f;
@@ -853,8 +853,8 @@ void func_80107E94_chip_shot_challenge(void) {
     Hu3DModelPosSet(*shadow, x, y, z);
     Hu3DModelRotSet(*model, 0.0f, CRot.y, 0.0f);
     Hu3DModelRotSet(*shadow, 0.0f, CRot.y, 0.0f);
-    func_8001C258_main(*shadow, 4, 0);
-    func_8001C258_main(*model, 4, 0);
+    Hu3DModelAttrChange(*shadow, 4, 0);
+    Hu3DModelAttrChange(*model, 4, 0);
 }
 
 void func_8010802C_chip_shot_challenge(void) {
@@ -867,10 +867,10 @@ void func_8010802C_chip_shot_challenge(void) {
     spr = &D_8010AAC6_chip_shot_challenge;
     HuSprAttrSet(*spr, 0, 0x8000);
     HuSprAttrSet(*spr, 1, 0x8000);
-    func_8001C258_main(D_8010AACE_chip_shot_challenge, 4, 4);
-    func_8001C258_main(D_8010AACA_chip_shot_challenge, 4, 4);
+    Hu3DModelAttrChange(D_8010AACE_chip_shot_challenge, 4, 4);
+    Hu3DModelAttrChange(D_8010AACA_chip_shot_challenge, 4, 4);
     if ((u32)(func_800E6E8C_minigame() & 0xFF) >= 2) {
-        func_8001C258_main(D_8010AAD2_chip_shot_challenge, 4, 4);
+        Hu3DModelAttrChange(D_8010AAD2_chip_shot_challenge, 4, 4);
     }
 }
 
@@ -881,8 +881,8 @@ void func_80108108_chip_shot_challenge(omObjData *obj) {
     obj->data = HuMemAllocTag(sizeof(ChipShotBallWork), 31000);
     memset(obj->data, 0, sizeof(ChipShotBallWork));
     work = obj->data;
-    obj->model[0] = func_8000B0A0_main(0x3C0008, 0xAB9);
-    obj->model[1] = func_8000B0D4_main(9, 0xAB9);
+    obj->model[0] = ModelRead(0x3C0008, 0xAB9);
+    obj->model[1] = ModelRead2(9, 0xAB9);
     func_800E3584_minigame(obj->model[1]);
     work->unk44 = 0.3f;
     work->unk48 = 60.0f;
@@ -906,13 +906,13 @@ void func_80108108_chip_shot_challenge(omObjData *obj) {
 }
 
 extern s32 D_800A178C_main[][6];
-s16 func_80017790_main(s16, s16, s16, s32);
-s16 func_80017AD8_main(s32);
-s32 func_80017B6C_main(s16, s16, s16);
-void func_8001C5B4_main(s16, s16);
-void func_8001EF6C_main(s16, s16, char *);
-void func_8001F9E4_main(s16, u8);
-void func_8001FA68_main(s16);
+s16 HuCharTexAnimLoad(s16, s16, s16, s32);
+s16 HuSprAnimDataLoad(s32);
+s32 HuCharDataIdTableGet(s16, s16, s16);
+void Hu3DMotionCopy(s16, s16);
+void Hu3DModelHookSet(s16, s16, char *);
+void Hu3DModelTPLvlSet(s16, u8);
+void Hu3DModelColorChangeInit(s16);
 void func_800E5978_minigame(omObjData *, s32, s32, s32, s32);
 void func_801087AC_chip_shot_challenge(omObjData *obj);
 
@@ -934,27 +934,27 @@ ChipShotWork53 *func_80108274_chip_shot_challenge(omObjData *obj, s32 player) {
     work = obj->data = HuMemAllocTag(sizeof(ChipShotWork53), 31000);
     memset(work, 0, sizeof(ChipShotWork53));
     work->motion = HuMemAllocTag(obj->mtncnt * 0xC, 31000);
-    obj->model[0] = func_8000B0A0_main(dir | file, attr);
-    obj->model[1] = func_8000B0A0_main(9, attr);
-    func_80017790_main(obj->model[0], 2, chr, func_80017B6C_main(chr, 2, 0));
-    obj->model[4] = func_80017AD8_main(func_80017B6C_main(chr, 2, 1));
-    func_800E5978_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5978_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5978_minigame(obj, 2, func_80017BB8_main(chr, 0x5E), 1, 0);
-    func_800E5978_minigame(obj, 3, func_80017BB8_main(chr, 0x5F), 0, 0);
-    func_800E5978_minigame(obj, 5, func_80017BB8_main(chr, 0x2F), 0, 0);
-    func_800E5978_minigame(obj, 6, func_80017BB8_main(chr, 0x36), 0, 0);
-    obj->model[2] = func_8000B0A0_main((chr + 10) | 0x3C0000, attr);
-    obj->model[3] = func_8000B0A0_main((chr + 18) | 0x3C0000, 0x4AD);
-    func_8001EF6C_main(obj->model[2], obj->model[0], "item_hook");
-    func_8001C258_main(obj->model[2], 0x4000, 0x4000);
-    func_8001FA68_main(obj->model[3]);
-    func_8001F9E4_main(obj->model[3], 0x80);
+    obj->model[0] = ModelRead(dir | file, attr);
+    obj->model[1] = ModelRead(9, attr);
+    HuCharTexAnimLoad(obj->model[0], 2, chr, HuCharDataIdTableGet(chr, 2, 0));
+    obj->model[4] = HuSprAnimDataLoad(HuCharDataIdTableGet(chr, 2, 1));
+    func_800E5978_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5978_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5978_minigame(obj, 2, HuCharDataIdGet(chr, 0x5E), 1, 0);
+    func_800E5978_minigame(obj, 3, HuCharDataIdGet(chr, 0x5F), 0, 0);
+    func_800E5978_minigame(obj, 5, HuCharDataIdGet(chr, 0x2F), 0, 0);
+    func_800E5978_minigame(obj, 6, HuCharDataIdGet(chr, 0x36), 0, 0);
+    obj->model[2] = ModelRead((chr + 10) | 0x3C0000, attr);
+    obj->model[3] = ModelRead((chr + 18) | 0x3C0000, 0x4AD);
+    Hu3DModelHookSet(obj->model[2], obj->model[0], "item_hook");
+    Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
+    Hu3DModelColorChangeInit(obj->model[3]);
+    Hu3DModelTPLvlSet(obj->model[3], 0x80);
     work->unk40 = 50.0f;
     obj->func = func_801087AC_chip_shot_challenge;
     work->unk50 = 0;
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     obj->rot.y = 90.0f;
     work->player = player;
     work->pad = GwPlayer[player].pad;
@@ -1054,13 +1054,13 @@ void func_801087AC_chip_shot_challenge(omObjData *obj) {
                 }
                 break;
             case 2:
-                func_8003F578_main(D_8010AA9C_chip_shot_challenge / 30 + 1);
+                GMesTimerValueSet(D_8010AA9C_chip_shot_challenge / 30 + 1);
                 if ((btn & 0x8000) || D_8010AA9C_chip_shot_challenge == 0) {
                     func_800E5690_minigame(obj, 3);
                     work->unk50 = 3;
                     D_8010A824_chip_shot_challenge = 0;
                     D_8010AA98_chip_shot_challenge = 0;
-                    func_8003F5C0_main();
+                    GMesTimerEnd();
                 }
                 work->unk3C -= stickX / 50.0f;
                 if (work->unk3C > 30.0f) {
@@ -1095,7 +1095,7 @@ void func_801087AC_chip_shot_challenge(omObjData *obj) {
                     D_8010A820_chip_shot_challenge = 1;
                     D_8010A83C_chip_shot_challenge = 0;
                     D_8010A848_chip_shot_challenge = 0;
-                    func_8004AC98_main(0x3DA, player);
+                    HuAudFXPlayPlayerChecked(0x3DA, player);
                     omVibrate(player, 5, 0, 5);
                 }
                 D_8010AA98_chip_shot_challenge++;
@@ -1130,24 +1130,24 @@ void func_801087AC_chip_shot_challenge(omObjData *obj) {
                                 D_800EC598_minigame[i]->trans.z = D_8010A84C_chip_shot_challenge[i][2];
                                 D_800EC598_minigame[i]->rot.y = 0.0f;
                                 Hu3DModelPosSet(D_800EC598_minigame[i]->model[1], D_8010A84C_chip_shot_challenge[i][0], D_8010A84C_chip_shot_challenge[i][1], D_8010A84C_chip_shot_challenge[i][2]);
-                                func_8001C258_main(D_800EC598_minigame[i]->model[0], 4, 0);
-                                func_8001C258_main(D_800EC598_minigame[i]->model[1], 4, 0);
-                                func_8001C258_main(D_800EC598_minigame[i]->model[2], 4, 4);
+                                Hu3DModelAttrChange(D_800EC598_minigame[i]->model[0], 4, 0);
+                                Hu3DModelAttrChange(D_800EC598_minigame[i]->model[1], 4, 0);
+                                Hu3DModelAttrChange(D_800EC598_minigame[i]->model[2], 4, 4);
                                 if (D_8010A848_chip_shot_challenge != 1) {
-                                    func_8001C258_main(obj->model[3], 4, 0);
+                                    Hu3DModelAttrChange(obj->model[3], 4, 0);
                                     Hu3DModelPosSet(obj->model[3], D_8010AAF0_chip_shot_challenge->trans.x, D_8010AAF0_chip_shot_challenge->trans.y - 50.0f, D_8010AAF0_chip_shot_challenge->trans.z);
                                 }
                             }
-                            func_8001C258_main(D_8010AAF0_chip_shot_challenge->model[0], 4, 4);
-                            func_8001C258_main(D_8010AAF0_chip_shot_challenge->model[1], 4, 4);
+                            Hu3DModelAttrChange(D_8010AAF0_chip_shot_challenge->model[0], 4, 4);
+                            Hu3DModelAttrChange(D_8010AAF0_chip_shot_challenge->model[1], 4, 4);
                         } else {
                             D_800EC598_minigame[D_8010A844_chip_shot_challenge]->trans.x = -200.0f;
                             work->unk50 = 5;
                             Hu3DModelPosSet(D_8010AAF0_chip_shot_challenge->model[1], 0.0f, 3.0f, 0.0f);
                             func_800E3628_minigame(D_8010AAF0_chip_shot_challenge->model[1], &up);
-                            func_8001C258_main(D_8010AAF0_chip_shot_challenge->model[1], 4, 0);
+                            Hu3DModelAttrChange(D_8010AAF0_chip_shot_challenge->model[1], 4, 0);
                             if (D_8010A848_chip_shot_challenge != 1) {
-                                func_8001C258_main(obj->model[3], 4, 0);
+                                Hu3DModelAttrChange(obj->model[3], 4, 0);
                                 Hu3DModelPosSet(obj->model[3], D_8010AAF0_chip_shot_challenge->trans.x, D_8010AAF0_chip_shot_challenge->trans.y - 50.0f, D_8010AAF0_chip_shot_challenge->trans.z);
                             }
                             D_8010A820_chip_shot_challenge = 0;
@@ -1155,9 +1155,9 @@ void func_801087AC_chip_shot_challenge(omObjData *obj) {
                             D_8010AAF0_chip_shot_challenge->trans.x = D_8010AAF0_chip_shot_challenge->trans.y = D_8010AAF0_chip_shot_challenge->trans.z = 0.0f;
                             pw->unk3C = pw->unk40 = 0.0f;
                             pw->unk38 = 1000.0f;
-                            func_8001C258_main(obj->model[0], 4, 4);
-                            func_8001C258_main(obj->model[1], 4, 4);
-                            func_8001C258_main(obj->model[2], 4, 4);
+                            Hu3DModelAttrChange(obj->model[0], 4, 4);
+                            Hu3DModelAttrChange(obj->model[1], 4, 4);
+                            Hu3DModelAttrChange(obj->model[2], 4, 4);
                             Center.x = 0.0f;
                             Center.y = 200.0f;
                             Center.z = 0.0f;
@@ -1201,7 +1201,7 @@ void func_801091E8_chip_shot_challenge(omObjData *obj) {
         base = (D_8010A82C_chip_shot_challenge - 60.0f) / 40.0f * 20.0f;
         step = D_8010A82C_chip_shot_challenge / 100.0f;
         for (i = 0; i < 10; i++) {
-            func_8001C258_main(obj->model[i + 1], 4, 0);
+            Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
             delta.x = x;
             delta.y = y;
             delta.z = z;
@@ -1218,20 +1218,20 @@ void func_801091E8_chip_shot_challenge(omObjData *obj) {
             if (frame >= 30.0f) {
                 frame = 30.0f;
             }
-            func_8001C6A8_main(obj->model[i + 1], frame);
+            Hu3DMotionTimeSet(obj->model[i + 1], frame);
             pitch -= 7.0f;
         }
         D_8010A974_chip_shot_challenge += D_8010A82C_chip_shot_challenge / 10.0f;
-        D_8010A970_chip_shot_challenge = func_800202A8_main(D_8010A970_chip_shot_challenge + 10.0f);
+        D_8010A970_chip_shot_challenge = HuAngleWrap(D_8010A970_chip_shot_challenge + 10.0f);
     } else {
         for (i = 0; i < 20; i++) {
-            func_8001C258_main(obj->model[i + 1], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
         }
     }
 }
 
-void func_80017D24_main(f32 *, f32, f32, f32);
-void func_80088800_main(f32 *, f32, f32, f32);
+void Hu3DMtxRotApply(f32 *, f32, f32, f32);
+void HuMtxTransF(f32 *, f32, f32, f32);
 void func_800E17D4_minigame(omObjData *, f32, f32, f32);
 f32 func_80109AD0_chip_shot_challenge(omObjData *, f32, f32, f32);
 extern f32 D_800EB720_minigame;
@@ -1250,7 +1250,7 @@ void func_801094D8_chip_shot_challenge(omObjData *obj) {
     f32 ground;
     s32 hit;
 
-    func_80088800_main(HmfModelData[obj->model[0]].mtx, 0.0f, 30.0f, 0.0f);
+    HuMtxTransF(HmfModelData[obj->model[0]].mtx, 0.0f, 30.0f, 0.0f);
     if (func_800E6E8C_minigame() == 2) {
         D_800EBE2C_minigame = D_800EC5D8_minigame = 0.0f;
         if (D_8010A820_chip_shot_challenge != 1) {
@@ -1286,14 +1286,14 @@ void func_801094D8_chip_shot_challenge(omObjData *obj) {
                 if (y <= D_8010AAA4_chip_shot_challenge.y - 40.0f) {
                     work->unk40 = 0.0f;
                 }
-                func_8001C258_main(obj->model[1], 4, 4);
+                Hu3DModelAttrChange(obj->model[1], 4, 4);
             } else {
                 ground = func_80109AD0_chip_shot_challenge(obj, x, y, z);
                 if (y < ground) {
                     // The one-pass loop is needed to match; it was probably a macro.
                     do {
                         y = ground;
-                        func_8004AC98_main(0x3DD, (s16)D_8010A844_chip_shot_challenge);
+                        HuAudFXPlayPlayerChecked(0x3DD, (s16)D_8010A844_chip_shot_challenge);
                         hit = 1;
                     } while (0);
                     if (hit) {
@@ -1309,10 +1309,10 @@ void func_801094D8_chip_shot_challenge(omObjData *obj) {
         }
         func_800E17D4_minigame(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
         D_8010A978_chip_shot_challenge -= cosdf(dir) * work->unk40 + D_800EC5D8_minigame;
-        D_8010A978_chip_shot_challenge = func_800202A8_main(D_8010A978_chip_shot_challenge);
-        D_8010A97C_chip_shot_challenge = func_800202A8_main(D_8010A97C_chip_shot_challenge);
+        D_8010A978_chip_shot_challenge = HuAngleWrap(D_8010A978_chip_shot_challenge);
+        D_8010A97C_chip_shot_challenge = HuAngleWrap(D_8010A97C_chip_shot_challenge);
         obj->rot.y = dir;
-        func_80017D24_main(HmfModelData[obj->model[0]].mtx, D_8010A978_chip_shot_challenge, 0.0f, 0.0f);
+        Hu3DMtxRotApply(HmfModelData[obj->model[0]].mtx, D_8010A978_chip_shot_challenge, 0.0f, 0.0f);
         if (D_8010AAF0_chip_shot_challenge->trans.y < -100.0f || (D_8010A838_chip_shot_challenge == 0.0f && D_8010A83C_chip_shot_challenge != 1)) {
             D_8010A840_chip_shot_challenge++;
             if (!(D_8010AAF0_chip_shot_challenge->trans.y < -100.0f) && D_8010AAA0_chip_shot_challenge == 1) {
@@ -1323,7 +1323,7 @@ void func_801094D8_chip_shot_challenge(omObjData *obj) {
             } else if (D_8010A83C_chip_shot_challenge == 1) {
                 func_80107BB0_chip_shot_challenge();
                 if (D_8010A980_chip_shot_challenge == -1) {
-                    func_8004AC98_main(0x3DE, (s16)D_8010A844_chip_shot_challenge);
+                    HuAudFXPlayPlayerChecked(0x3DE, (s16)D_8010A844_chip_shot_challenge);
                     D_8010A980_chip_shot_challenge = 0;
                     omVibrate(((ChipShotPlayerWork *)D_800EC598_minigame[D_8010A844_chip_shot_challenge]->data)->unk59, 10, 0, 10);
                 }
@@ -1414,7 +1414,7 @@ void func_80109EF0_chip_shot_challenge(omObjData *obj, f32 x, f32 y, f32 z, f32 
     f32 height = y - groundY;
 
     if (groundY == -65536.0f) {
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
     } else {
         if (height != 0.0f) {
             if (height > 400.0f) {
@@ -1427,17 +1427,17 @@ void func_80109EF0_chip_shot_challenge(omObjData *obj, f32 x, f32 y, f32 z, f32 
         Hu3DModelPosSet(obj->model[1], x, groundY + 3.0f, z);
         Hu3DModelScaleSet(obj->model[1], scale, 0.5f, scale);
         func_800E3628_minigame(obj->model[1], arg5);
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
 }
 
 extern f32 D_800EBE30_minigame[4][4];
 extern f32 D_800EC240_minigame[4][4];
-void func_800202FC_main(Vec *);
-void func_8002038C_main(s16 *a, s16 *b, s16 *c, Vec *out);
-f32 func_800204F4_main(f32 x, f32 y, f32 z, s16 verts[][3], s16 *face);
-void func_80021C14_main(s16 model, u8 *list, void *func, Vec *pos);
-s16 *func_80022198_main(u8 *list);
+void HuVecNormalizeCheck(Vec *);
+void HuVecFaceNormal(s16 *a, s16 *b, s16 *c, Vec *out);
+f32 HuFaceHeightGet(f32 x, f32 y, f32 z, s16 verts[][3], s16 *face);
+void Hu3DGridHitCheck(s16 model, u8 *list, void *func, Vec *pos);
+s16 *Hu3DGridHitListNext(u8 *list);
 void func_800D8818_minigame(f32 x, f32 y, f32 z, s16 verts[][3], s16 *face, Vec *dir, Vec *out);
 void func_800DB704_minigame(void);
 void func_800E28BC_minigame(f32 mtx[4][4], f32 inv[4][4], Vec *pos, omObjData *obj);
@@ -1472,8 +1472,8 @@ f32 func_8010A04C_chip_shot_challenge(Vec4f *pos, Vec *normal) {
     top = -65536.0f;
     model = obj->model[0];
     verts = (s16(*)[3])HmfModelData[model].hmf->unk50;
-    func_80021C14_main(model, D_800EBEB0_minigame, func_800DB704_minigame, &local);
-    face = func_80022198_main(D_800EBEB0_minigame);
+    Hu3DGridHitCheck(model, D_800EBEB0_minigame, func_800DB704_minigame, &local);
+    face = Hu3DGridHitListNext(D_800EBEB0_minigame);
     while (face != NULL) {
         rotated = 0;
         if (HmfModelData[model].pos.x != 0.0f || HmfModelData[model].pos.y != 0.0f || HmfModelData[model].pos.z != 0.0f ||
@@ -1485,19 +1485,19 @@ f32 func_8010A04C_chip_shot_challenge(Vec4f *pos, Vec *normal) {
             dir.x = v.x - local.x;
             dir.y = v.y - local.y;
             dir.z = v.z - local.z;
-            func_800202FC_main(&dir);
+            HuVecNormalizeCheck(&dir);
             func_800D8818_minigame(local.x, local.y, local.z, verts, face, &dir, &local);
             func_800E2C68_minigame(D_800EC240_minigame, &local);
             height = local.y;
             rotated = 1;
         } else {
-            height = func_800204F4_main(local.x, local.y, local.z, verts, face);
+            height = HuFaceHeightGet(local.x, local.y, local.z, verts, face);
         }
         if (height >= top && height < y + 150.0f) {
             D_8010AAA0_chip_shot_challenge = 1;
             top = height;
             if (normal != NULL) {
-                func_8002038C_main(verts[face[1]], verts[face[2]], verts[face[3]], normal);
+                HuVecFaceNormal(verts[face[1]], verts[face[2]], verts[face[3]], normal);
                 if (rotated == 1) {
                     v.x = normal->x;
                     v.y = normal->y;
@@ -1506,11 +1506,11 @@ f32 func_8010A04C_chip_shot_challenge(Vec4f *pos, Vec *normal) {
                     normal->x = v.x;
                     normal->y = v.y;
                     normal->z = v.z;
-                    func_800202FC_main(normal);
+                    HuVecNormalizeCheck(normal);
                 }
             }
         }
-        face = func_80022198_main(D_800EBEB0_minigame);
+        face = Hu3DGridHitListNext(D_800EBEB0_minigame);
     }
     return top;
 }

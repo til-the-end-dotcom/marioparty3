@@ -89,7 +89,7 @@ typedef struct SnowballSummitSpot {
 } SnowballSummitSpot; // sizeof 0x18
 
 extern SnowballSummitSpot D_80110200_snowball_summit[3];
-void func_80032FC0_main(s16, s32, s32);
+void HmfAnimFlagSet(s16, s32, s32);
 
 extern SnowballSummitSlot18 D_80110048_snowball_summit[16];
 
@@ -190,7 +190,7 @@ f32 func_8010610C_snowball_summit(f32, f32);
 void func_80105D64_snowball_summit();
 
 extern s16 D_80110030_snowball_summit;
-s16 func_8000CBA0_main(s32, s32);
+s16 HuParticleModelCreate(s32, s32);
 void func_8010775C_snowball_summit(omObjData *);
 
 void func_8010F134_snowball_summit(void);
@@ -238,7 +238,7 @@ typedef struct SnowSlot9C {
     s32 unk3C;
     char pad40[0x5C];
 } SnowSlot9C;
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 extern s32 D_800A178C_main[][6];
 
 typedef struct SnowSlotB {
@@ -286,7 +286,7 @@ typedef struct SsSlot1CView {
 } SsSlot1CView;
 void func_8010742C_snowball_summit(omObjData *);
 
-void func_8000CD74_main(s16, f32, f32, f32);
+void HuParticleEmit(s16, f32, f32, f32);
 
 typedef struct SnowballTurn {
     /* 0x00 */ f32 unk00;
@@ -307,7 +307,7 @@ typedef struct MgCamDef {
 } MgCamDef; // sizeof 0x2C
 extern MgCamDef D_8010F5CC_snowball_summit[];
 
-void func_80088800_main(f32 (*mtx)[4], f32 x, f32 y, f32 z);
+void HuMtxTransF(f32 (*mtx)[4], f32 x, f32 y, f32 z);
 void func_8010B9E4_snowball_summit(omObjData *);
 extern u16 D_8010F8AC_snowball_summit;
 
@@ -344,7 +344,7 @@ void func_80107D30_snowball_summit(omObjData *, s32, s32, s32);
 
 void func_8010AC94_snowball_summit(omObjData *);
 
-void func_8001F9E4_main(s16, u8);
+void Hu3DModelTPLvlSet(s16, u8);
 
 void func_801059A0_snowball_summit(void) {
     func_8010F42C_snowball_summit();
@@ -505,7 +505,7 @@ f32 func_8010610C_snowball_summit(f32 x, f32 z) {
 }
 
 void func_80106184_snowball_summit(void) {
-    func_8000BBD4_main(D_801101F2_snowball_summit, (s16)(s32)D_801101F4_snowball_summit, (s16)(s32)D_801101F8_snowball_summit);
+    espPosSet(D_801101F2_snowball_summit, (s16)(s32)D_801101F4_snowball_summit, (s16)(s32)D_801101F8_snowball_summit);
 }
 
 void func_801061DC_snowball_summit(omObjData *obj) {
@@ -513,11 +513,11 @@ void func_801061DC_snowball_summit(omObjData *obj) {
 
     D_801101F4_snowball_summit = 160.0f;
     D_801101F8_snowball_summit = 33.0f;
-    sprite = func_8000B838_main(0x490002);
+    sprite = espFileLoad(0x490002);
     D_801101F0_snowball_summit = sprite;
     D_801101F2_snowball_summit = InitEspriteSlot(sprite, 0, 0);
-    func_8000BC48_main(D_801101F2_snowball_summit, 0x5000);
-    func_8000BBD4_main(D_801101F2_snowball_summit, (s16)(s32)D_801101F4_snowball_summit, (s16)(s32)D_801101F8_snowball_summit);
+    espAttrSet(D_801101F2_snowball_summit, 0x5000);
+    espPosSet(D_801101F2_snowball_summit, (s16)(s32)D_801101F4_snowball_summit, (s16)(s32)D_801101F8_snowball_summit);
     obj->func = (void (*)(omObjData *))func_80106184_snowball_summit;
 }
 
@@ -557,10 +557,10 @@ void func_80106758_snowball_summit(void) {
 }
 
 void func_80106760_snowball_summit(omObjData *obj) {
-    D_8010F8CC_snowball_summit = func_80055194_main(func_8000B838_main(0x490000));
-    D_8010F8D4_snowball_summit = func_80055194_main(func_8000B838_main(0x490001));
-    D_8010F8C8_snowball_summit = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))func_8001AC8C_main)(0, func_801062E0_snowball_summit, 2);
-    func_8001C8A8_main(D_8010F8CA_snowball_summit, 1);
+    D_8010F8CC_snowball_summit = HuSprResGet(espFileLoad(0x490000));
+    D_8010F8D4_snowball_summit = HuSprResGet(espFileLoad(0x490001));
+    D_8010F8C8_snowball_summit = ((s32(*)(s32, void (*)(Gfx **, s32, s32), u8))Hu3DHookFuncCreate)(0, func_801062E0_snowball_summit, 2);
+    Hu3DModelCameraSet(D_8010F8CA_snowball_summit, 1);
     D_8010F8C0_snowball_summit.state = 0;
     obj->func = (void (*)(omObjData *))func_80106758_snowball_summit;
 }
@@ -573,10 +573,10 @@ void func_80106834_snowball_summit(void) {
 }
 
 void func_8010683C_snowball_summit(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x490003, 0x2B9);
+    obj->model[0] = ModelRead3(0x490003, 0x2B9);
     obj->trans.x = obj->trans.z = 0.0f;
     obj->trans.y = 20.0f;
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_80106834_snowball_summit;
 }
 
@@ -588,10 +588,10 @@ void func_801068E4_snowball_summit(void) {
 }
 
 void func_801068EC_snowball_summit(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x490006, 0x2B9);
-    func_8001C814_main(obj->model[0], 2, 2);
+    obj->model[0] = ModelRead3(0x490006, 0x2B9);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     obj->trans.y = obj->trans.x = obj->trans.z = 0.0f;
-    func_8001C8A8_main(obj->model[0], 1);
+    Hu3DModelCameraSet(obj->model[0], 1);
     obj->func = func_801068E4_snowball_summit;
 }
 
@@ -617,8 +617,8 @@ void func_8010699C_snowball_summit(omObjData *obj) {
             break;
         case 1:
             side = rand8() & 1;
-            func_8001C258_main(obj->model[side], 4, 0);
-            func_8001C258_main(obj->model[side ^ 1], 4, 4);
+            Hu3DModelAttrChange(obj->model[side], 4, 0);
+            Hu3DModelAttrChange(obj->model[side ^ 1], 4, 4);
             obj->trans.x = D_8010F550_snowball_summit[obj->work[0]].pos.x;
             obj->trans.y = D_8010F550_snowball_summit[obj->work[0]].pos.y;
             obj->trans.z = D_8010F550_snowball_summit[obj->work[0]].pos.z;
@@ -636,8 +636,8 @@ void func_8010699C_snowball_summit(omObjData *obj) {
             obj->trans.z = D_8010F550_snowball_summit[obj->work[0]].pos.z + spot->unk0C.z;
             Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
             if (spot->timer >= spot->unk08) {
-                func_8001C258_main(obj->model[0], 4, 4);
-                func_8001C258_main(obj->model[1], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[1], 4, 4);
                 spot->unk_00 = 0;
                 spot->timer = (u8)(rand8() % 60) + 150;
                 spot->unk0C.x = spot->unk0C.y = spot->unk0C.z = 0.0f;
@@ -653,27 +653,27 @@ void func_80106D58_snowball_summit(omObjData *obj) {
     void *data;
 
     if (obj->work[0] == 0) {
-        obj->model[0] = D_8010F890_snowball_summit = func_8000B108_main(0x490007, 0x2B9);
-        obj->model[1] = func_8000B108_main(0x490007, 0x2A9);
+        obj->model[0] = D_8010F890_snowball_summit = ModelRead3(0x490007, 0x2B9);
+        obj->model[1] = ModelRead3(0x490007, 0x2A9);
         data = DataRead(0x490008);
         obj->work[1] = D_8010F892_snowball_summit = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "s240_002_DEF");
         HuMemMemoryFreePerm(data);
     } else {
         obj->model[0] = Hu3DModelLink(D_8010F890_snowball_summit);
-        obj->model[1] = func_8000B108_main(0x490007, 0x2A9);
-        obj->work[1] = func_80032694_main(HmfModelData[obj->model[1]].hmf, D_8010F892_snowball_summit, 0, "s240_002_DEF");
+        obj->model[1] = ModelRead3(0x490007, 0x2A9);
+        obj->work[1] = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_8010F892_snowball_summit, 0, "s240_002_DEF");
     }
-    func_80032FC0_main(obj->work[1], 1, 1);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C258_main(obj->model[1], 4, 4);
+    HmfAnimFlagSet(obj->work[1], 1, 1);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     obj->trans.x = D_8010F550_snowball_summit[obj->work[0]].pos.x;
     obj->trans.y = D_8010F550_snowball_summit[obj->work[0]].pos.y;
     obj->trans.z = D_8010F550_snowball_summit[obj->work[0]].pos.z;
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_8001C8A8_main(obj->model[0], 1);
-    func_8001C8A8_main(obj->model[1], 1);
+    Hu3DModelCameraSet(obj->model[0], 1);
+    Hu3DModelCameraSet(obj->model[1], 1);
     slot = &D_80110200_snowball_summit[obj->work[0]];
     slot->unk_00 = 0;
     slot->timer = (u8)(rand8() % 60) + 150;
@@ -718,24 +718,24 @@ void func_801070F4_snowball_summit(omObjData *obj) {
         case 0:
             break;
         case 1:
-            func_8001C258_main(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
             slot->unk_00 = 2;
             break;
         case 2:
             slot->unk_04 -= slot->type;
             if (slot->unk_04 > 0) {
-                func_8001F9E4_main(obj->model[0], slot->unk_04);
+                Hu3DModelTPLvlSet(obj->model[0], slot->unk_04);
                 obj->scale.x += slot->speed;
                 obj->scale.y += slot->speed;
                 obj->scale.z += slot->speed;
             } else {
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 slot->unk_00 = 0;
                 slot->unk_04 = 255;
                 slot->type = 0;
                 slot->speed = 0.0f;
                 obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-                func_8001F9E4_main(obj->model[0], 255);
+                Hu3DModelTPLvlSet(obj->model[0], 255);
             }
             break;
     }
@@ -744,13 +744,13 @@ void func_801070F4_snowball_summit(omObjData *obj) {
 void func_80107230_snowball_summit(omObjData *obj) {
     SnowBall18 *ball;
 
-    obj->model[0] = func_8000B108_main(0x490009, 0x289);
-    func_8001FA68_main(obj->model[0]);
-    func_8001F9E4_main(obj->model[0], 0xFF);
-    func_8001C258_main(obj->model[0], 4, 4);
+    obj->model[0] = ModelRead3(0x490009, 0x289);
+    Hu3DModelColorChangeInit(obj->model[0]);
+    Hu3DModelTPLvlSet(obj->model[0], 0xFF);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_801070F4_snowball_summit;
     ball = (SnowBall18 *)&D_80110048_snowball_summit[obj->work[0]];
     ball->unk0 = 0;
@@ -799,8 +799,8 @@ void func_8010742C_snowball_summit(omObjData *obj) {
         case 0:
             break;
         case 1:
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001C814_main(obj->model[0], 1, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DMotionAttrChange(obj->model[0], 1, 0);
             obj->scale.x = obj->scale.y = obj->scale.z = slot->angle;
             slot->unk_00 = 2;
             break;
@@ -808,9 +808,9 @@ void func_8010742C_snowball_summit(omObjData *obj) {
             slot->unk_04 -= slot->type;
             if (slot->unk_04 > 0) {
                 if (slot->unk_04 < 255) {
-                    func_8001F9E4_main(obj->model[0], slot->unk_04);
+                    Hu3DModelTPLvlSet(obj->model[0], slot->unk_04);
                 } else {
-                    func_8001F9E4_main(obj->model[0], 255);
+                    Hu3DModelTPLvlSet(obj->model[0], 255);
                 }
                 if (obj->scale.x < slot->unk_0C) {
                     obj->scale.x += slot->speed;
@@ -818,15 +818,15 @@ void func_8010742C_snowball_summit(omObjData *obj) {
                     obj->scale.z += slot->speed;
                 }
             } else {
-                func_8001C258_main(obj->model[0], 4, 4);
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C814_main(obj->model[0], 1, 1);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 slot->unk_00 = 0;
                 slot->unk_04 = 450;
                 slot->type = 0;
                 slot->speed = 0.0f;
                 obj->scale.x = obj->scale.y = obj->scale.z = 0.5f;
-                func_8001F9E4_main(obj->model[0], 255);
+                Hu3DModelTPLvlSet(obj->model[0], 255);
             }
             break;
     }
@@ -835,15 +835,15 @@ void func_8010742C_snowball_summit(omObjData *obj) {
 void func_801075E0_snowball_summit(omObjData *obj) {
     SsSlot1CView *slot;
 
-    obj->model[0] = func_8000B108_main(0x49000A, 0x1689);
-    func_8001FA68_main(obj->model[0]);
-    func_8001F9E4_main(obj->model[0], 0xFF);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C6A8_main(obj->model[0], 0.0f);
+    obj->model[0] = ModelRead3(0x49000A, 0x1689);
+    Hu3DModelColorChangeInit(obj->model[0]);
+    Hu3DModelTPLvlSet(obj->model[0], 0xFF);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 0.7f;
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_8010742C_snowball_summit;
     slot = (SsSlot1CView *)&D_8010F8D8_snowball_summit[obj->work[0]];
     slot->unk0 = 0;
@@ -873,16 +873,16 @@ void func_8010775C_snowball_summit(omObjData *obj) {
             x = ((rand8() & 0xFF) - 0x80) * 12;
             z = i * 3 * 240 - 700;
         } while (!(x * x + z * z < 1e8f));
-        func_8000CD74_main(*model, x, i * 180 + 1000, z);
+        HuParticleEmit(*model, x, i * 180 + 1000, z);
     }
 }
 
 void func_80107860_snowball_summit(omObjData *obj) {
     s16 *model = &D_80110030_snowball_summit;
 
-    *model = func_8000CBA0_main(0x49000D, 0x2A9);
-    func_8000CD00_main(*model, 15.0f, 110.0f, 8.0f);
-    func_8001C8A8_main(*model, 2);
+    *model = HuParticleModelCreate(0x49000D, 0x2A9);
+    HuParticleEmitterParamSet(*model, 15.0f, 110.0f, 8.0f);
+    Hu3DModelCameraSet(*model, 2);
     obj->func = func_8010775C_snowball_summit;
 }
 
@@ -984,15 +984,15 @@ void func_80107B58_snowball_summit(omObjData *obj, SnowballTurn turn) {
 void func_80107CA4_snowball_summit(omObjData *obj, s32 motion) {
     SnowballSummitSlot9C *slot = &D_8010F9B8_snowball_summit[obj->work[0]];
 
-    func_8001C5B4_main(obj->model[0], obj->motion[motion]);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DMotionCopy(obj->model[0], obj->motion[motion]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     slot->unk_04 = motion;
 }
 
 void func_80107D30_snowball_summit(omObjData *obj, s32 motion, s32 start, s32 end) {
     SnowballSummitSlot9C *slot = &D_8010F9B8_snowball_summit[obj->work[0]];
 
-    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, 2);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, 2);
     slot->unk_04 = motion;
 }
 
@@ -1240,8 +1240,8 @@ void func_8010A0B0_snowball_summit(omObjData *obj) {
                 if (slot->unk_04 == 3 && D_8010FC30_snowball_summit[slot->ball].size >= 1.7) {
                     func_80107D30_snowball_summit(obj, 4, 12, 6);
                 }
-                func_8001C814_main(obj->model[0], 2, 2);
-                func_8001C814_main(obj->model[0], 1, 0);
+                Hu3DMotionAttrChange(obj->model[0], 2, 2);
+                Hu3DMotionAttrChange(obj->model[0], 1, 0);
             }
             break;
     }
@@ -1270,9 +1270,9 @@ void func_8010A384_snowball_summit(omObjData *obj) {
             if (slot->unk40 <= 0) {
                 if (slot->unk_48 != 0) {
                     func_80107D30_snowball_summit(obj, 3, 12, 10);
-                    func_8001C6A8_main(obj->model[0], 12.0f);
-                    func_8001C814_main(obj->model[0], 2, 0);
-                    func_8001C814_main(obj->model[0], 1, 1);
+                    Hu3DMotionTimeSet(obj->model[0], 12.0f);
+                    Hu3DMotionAttrChange(obj->model[0], 2, 0);
+                    Hu3DMotionAttrChange(obj->model[0], 1, 1);
                 } else {
                     func_80107D30_snowball_summit(obj, 0, 0, 10);
                 }
@@ -1286,9 +1286,9 @@ void func_8010A384_snowball_summit(omObjData *obj) {
                 if (slot->unk_04 == 3 && D_8010FC30_snowball_summit[slot->ball].size >= 1.7) {
                     func_80107D30_snowball_summit(obj, 4, 12, 3);
                 }
-                func_8001C6A8_main(obj->model[0], 12.0f);
-                func_8001C814_main(obj->model[0], 2, 0);
-                func_8001C814_main(obj->model[0], 1, 1);
+                Hu3DMotionTimeSet(obj->model[0], 12.0f);
+                Hu3DMotionAttrChange(obj->model[0], 2, 0);
+                Hu3DMotionAttrChange(obj->model[0], 1, 1);
             }
             break;
         case 5:
@@ -1338,12 +1338,12 @@ void func_8010A71C_snowball_summit(omObjData *obj) {
                 slot->unk40 = 0;
                 slot->unk44 = 0;
                 func_80107CA4_snowball_summit(obj, 3);
-                func_8001C6A8_main(obj->model[0], 12.0f);
+                Hu3DMotionTimeSet(obj->model[0], 12.0f);
                 if (slot->unk08 == 0) {
                     omVibrate(obj->work[0], 2, 3, 10);
                 }
             } else {
-                func_8004AC98_main(0x438, obj->work[0]);
+                HuAudFXPlayPlayerChecked(0x438, obj->work[0]);
             }
         }
     }
@@ -1448,12 +1448,12 @@ void func_8010AE74_snowball_summit(omObjData *obj) {
     } else if (slot->unk74 == 1) {
         if (slot->unk_04 != 7) {
             func_80107CA4_snowball_summit(obj, 7);
-            func_8001C814_main(obj->model[0], 2, 0);
-            func_8001C814_main(obj->model[0], 1, 1);
+            Hu3DMotionAttrChange(obj->model[0], 2, 0);
+            Hu3DMotionAttrChange(obj->model[0], 1, 1);
         }
     } else if (slot->unk74 == 2) {
         func_80107CA4_snowball_summit(obj, 7);
-        func_8001C814_main(obj->model[0], 1, 0);
+        Hu3DMotionAttrChange(obj->model[0], 1, 0);
         slot->unk74 = 3;
     } else if (slot->unk74 == 3) {
         if (HmfModelData[obj->model[0]].unk40 >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 - 2) {
@@ -1514,12 +1514,12 @@ void func_8010B158_snowball_summit(omObjData *obj) {
     if (D_80110044_snowball_summit != 0) {
         if (slot->unk3C == 0 && slot->state != 9) {
             func_80107CA4_snowball_summit(obj, 9);
-            func_8001C814_main(obj->model[0], 2, 0);
-            func_80045ED0_main(voice | 0x2F);
+            Hu3DMotionAttrChange(obj->model[0], 2, 0);
+            CharVoicePlay(voice | 0x2F);
         }
     } else if (slot->state != 10) {
         func_80107CA4_snowball_summit(obj, 10);
-        func_8001C814_main(obj->model[0], 2, 0);
+        Hu3DMotionAttrChange(obj->model[0], 2, 0);
     }
 }
 
@@ -1569,25 +1569,25 @@ void func_8010B34C_snowball_summit(omObjData *obj) {
     SnowballSummitSlot9C *slot;
 
     chr = GwPlayer[obj->work[0]].chr;
-    obj->model[0] = func_8000B108_main(D_800A178C_main[(u16)chr][0] | D_800A1790_main[(u16)chr][0], 0x2B9);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 0x89));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x85));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x86));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 0x87));
-    func_8000B460_main(obj, 6, func_80017BB8_main(chr, 0x88));
-    func_8000B460_main(obj, 7, func_80017BB8_main(chr, 0xF));
-    func_8000B460_main(obj, 8, func_80017BB8_main(chr, 0x9F));
-    func_8000B460_main(obj, 9, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 10, func_80017BB8_main(chr, 0x38));
-    obj->model[1] = func_8000B0A0_main(0, 0xC9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 10.0f, 0.0f);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
+    obj->model[0] = ModelRead3(D_800A178C_main[(u16)chr][0] | D_800A1790_main[(u16)chr][0], 0x2B9);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 0x89));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 0x85));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0x86));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 0x87));
+    MotionRead(obj, 6, HuCharDataIdGet(chr, 0x88));
+    MotionRead(obj, 7, HuCharDataIdGet(chr, 0xF));
+    MotionRead(obj, 8, HuCharDataIdGet(chr, 0x9F));
+    MotionRead(obj, 9, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 10, HuCharDataIdGet(chr, 0x38));
+    obj->model[1] = ModelRead(0, 0xC9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 10.0f, 0.0f);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     if (obj->work[0] == 0) {
         D_8010F8A8_snowball_summit = rand8() & 3;
         obj->trans.x = D_8010F598_snowball_summit[D_8010F8A8_snowball_summit].x;
@@ -1605,8 +1605,8 @@ void func_8010B34C_snowball_summit(omObjData *obj) {
     }
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y + 20.0f + 5.0f, obj->trans.z);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = func_8010B250_snowball_summit;
     slot = &D_8010F9B8_snowball_summit[obj->work[0]];
     slot->unk_00 = 0;
@@ -1736,8 +1736,8 @@ void func_8010B9E4_snowball_summit(omObjData *obj) {
         case 0:
             break;
         case 1:
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
             ball->size = 1.0f;
             ball->unk_00 = 2;
             break;
@@ -1766,8 +1766,8 @@ void func_8010B9E4_snowball_summit(omObjData *obj) {
                 slot->unk40 = 0;
                 slot->unk44 = 0;
             }
-            func_8001C258_main(obj->model[0], 4, 4);
-            func_8001C258_main(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
             ball->unk_00 = 0;
             ball->unk04 = 0;
             ball->unk08 = 0;
@@ -1786,24 +1786,24 @@ void func_8010BC7C_snowball_summit(omObjData *obj) {
     SnowballSummitSlot40 *ball;
 
     if (obj->work[0] == 0) {
-        obj->model[0] = D_8010F8AC_snowball_summit = func_8000B108_main(0x490004, 0x16B9);
+        obj->model[0] = D_8010F8AC_snowball_summit = ModelRead3(0x490004, 0x16B9);
     } else {
         obj->model[0] = Hu3DModelLink(D_8010F8AC_snowball_summit);
     }
-    obj->model[1] = func_8000B0A0_main(0, 0x14C9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 10.0f, 0.0f);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C258_main(obj->model[1], 4, 4);
+    obj->model[1] = ModelRead(0, 0x14C9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 10.0f, 0.0f);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->scale.x = obj->scale.y = obj->scale.z = 1.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y + 20.0f, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y + 5.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[1], obj->scale.x, obj->scale.y, obj->scale.z);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = func_8010B9E4_snowball_summit;
     ball = &D_8010FC30_snowball_summit[obj->work[0]];
     ball->unk_00 = 0;
@@ -1839,13 +1839,13 @@ void func_8010BEE8_snowball_summit(omObjData *obj) {
         }
         switch (entry->unk_00) {
             case 0:
-                func_8001C258_main(obj->model[0], 4, 4);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
                 if (slot->unk_04 == 2) {
                     entry->unk_00 = 1;
                 }
                 break;
             case 1:
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
                 if (slot->unk_04 != 2) {
                     entry->unk_00 = 0;
                 }
@@ -1863,17 +1863,17 @@ void func_8010C000_snowball_summit(omObjData *obj) {
     SnowballSummitSlot8 *entry;
 
     if (obj->work[0] == 0) {
-        obj->model[0] = D_8010F8AE_snowball_summit = func_8000B108_main(0x49000C, 0x1699);
+        obj->model[0] = D_8010F8AE_snowball_summit = ModelRead3(0x49000C, 0x1699);
     } else {
         obj->model[0] = Hu3DModelLink(D_8010F8AE_snowball_summit);
     }
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     slot = &D_8010F9B8_snowball_summit[obj->work[0]];
     obj->trans.x = slot->pos.x;
     obj->trans.y = slot->pos.y + 40.0f;
     obj->trans.z = slot->pos.z;
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_8010BEE8_snowball_summit;
     entry = &D_801101C8_snowball_summit[obj->work[0]];
     entry->unk_00 = 0;
@@ -1896,17 +1896,17 @@ void func_8010C170_snowball_summit(omObjData *obj) {
     SnowballSummitSlot10 *entry;
 
     if (obj->work[0] == 0) {
-        obj->model[0] = D_8010F8B0_snowball_summit = func_8000B108_main(0x49000B, 0x1699);
+        obj->model[0] = D_8010F8B0_snowball_summit = ModelRead3(0x49000B, 0x1699);
     } else {
         obj->model[0] = Hu3DModelLink(D_8010F8B0_snowball_summit);
     }
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     slot = &D_8010F9B8_snowball_summit[obj->work[0]];
     obj->trans.x = slot->pos.x;
     obj->trans.y = slot->pos.y + 20.0f;
     obj->trans.z = slot->pos.z;
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = (void (*)(omObjData *))func_8010C168_snowball_summit;
     entry = &D_80110250_snowball_summit[obj->work[0]];
     entry->unk_00 = 0;
@@ -2051,24 +2051,24 @@ void func_8010C6A8_snowball_summit(omObjData *obj) {
 
     if (time != 0) {
         D_8010F88C_snowball_summit = time - 1;
-        func_8003F578_main((time + 28) / 30);
+        GMesTimerValueSet((time + 28) / 30);
         result = func_8010C648_snowball_summit();
         if (result == 1) {
-            func_8003F5C0_main();
+            GMesTimerEnd();
             D_8010F88C_snowball_summit = 90;
             obj->func = func_8010C600_snowball_summit;
             D_8010F884_snowball_summit = result;
             return;
         }
         if (result == -1) {
-            func_8003F5C0_main();
+            GMesTimerEnd();
             D_8010F88C_snowball_summit = 90;
             obj->func = func_8010C600_snowball_summit;
             HuAudSeqFadeOut(120);
             D_8010F884_snowball_summit = 1;
         }
     } else {
-        func_8003F5C0_main();
+        GMesTimerEnd();
         obj->func = func_8010C600_snowball_summit;
         HuAudSeqFadeOut(120);
         D_8010F884_snowball_summit = 1;
@@ -2139,7 +2139,7 @@ void func_8010CA18_snowball_summit(omObjData *obj) {
         WipeCreateOut(0, 20);
         obj->func = func_8010C9E0_snowball_summit;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -2197,7 +2197,7 @@ s32 func_8010CC00_snowball_summit(SnowballSummitBall *ball) {
             state = 2;
         }
         ball->state = state;
-        func_8004ACE0_main(0x286, ball->target->sound);
+        CharFXPlayPlayer(0x286, ball->target->sound);
         HuAudFXPlay(0x43B);
         ball->hit = 1;
         ball->unk1C = 306.38437f;
@@ -2266,12 +2266,12 @@ void func_8010D108_snowball_summit(SnowballSummitSlot9C *slot) {
     if (slot->pos.y < -2000.0f) {
         slot->pos.y = -2000.0f;
         slot->unk10 = slot->unk2C = slot->unk1C = slot->unk20 = slot->unk24 = slot->unk28 = 0.0f;
-        func_8001C258_main(slot->obj->model[0], 4, 4);
+        Hu3DModelAttrChange(slot->obj->model[0], 4, 4);
         slot->unk_00 = 90;
         return;
     }
     if (slot->pos.x * slot->pos.x + slot->pos.z * slot->pos.z > 9000000.0f) {
-        func_8001C258_main(slot->obj->model[0], 4, 4);
+        Hu3DModelAttrChange(slot->obj->model[0], 4, 4);
         slot->unk_00 = 90;
         return;
     }
@@ -2300,7 +2300,7 @@ void func_8010D304_snowball_summit(SnowballSummitSlot9C *slot) {
         obj->trans.z = slot->pos.z;
         Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y + 5.0f, obj->trans.z);
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
     } else {
         if (slot->unk3C == 1) {
             obj->trans.x = slot->pos.x;
@@ -2450,7 +2450,7 @@ void func_8010DB10_snowball_summit(SnowballSummitSlot40 *ball) {
         angle = func_8010610C_snowball_summit(ball->obj->trans.x, ball->obj->trans.z);
         ball->obj->trans.x += sindf(angle) * (ball->size * 37.5);
         ball->obj->trans.z += cosdf(angle) * (ball->size * 37.5);
-        func_8001C258_main(ball->obj->model[1], 4, 4);
+        Hu3DModelAttrChange(ball->obj->model[1], 4, 4);
     } else {
         ball->unk_18 = 0;
     }
@@ -2538,8 +2538,8 @@ void func_8010E2F4_snowball_summit(SnowballSummitSlot40 *ball) {
         ball->unk28 = 1;
     }
     if (obj->trans.y < -1200.0f) {
-        func_8001C258_main(obj->model[0], 4, 4);
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
         ball->unk_00 = 0;
         ball->unk_18 = 0;
         ball->unk1C = 0.0f;
@@ -2595,7 +2595,7 @@ void func_8010E52C_snowball_summit(SnowballSummitSlot40 *ball) {
                     entry->unk8 = -1;
                 }
             }
-            func_8004AC98_main(0x43C, slot->obj->work[0]);
+            HuAudFXPlayPlayerChecked(0x43C, slot->obj->work[0]);
             D_8010F898_snowball_summit[other->work[0]] = 30;
             ball->unk_00 = 20;
             slot->unk74 = 1;
@@ -2606,7 +2606,7 @@ void func_8010E52C_snowball_summit(SnowballSummitSlot40 *ball) {
             } else {
                 slot->unk10 = ball->size * 15.0f;
                 slot->unk24 = ball->size * 20.0f;
-                func_8004AC98_main(0x43E, slot->obj->work[0]);
+                HuAudFXPlayPlayerChecked(0x43E, slot->obj->work[0]);
             }
             slot->unk2C = 4.0f;
             slot->unk18 = dist.z;
@@ -2741,15 +2741,15 @@ void func_8010EBC0_snowball_summit(void) {
                     entry->unk4 = 0;
                     entry->unk8 = -1;
                 }
-                func_8001C258_main(entry->obj->model[0], 4, 4);
+                Hu3DModelAttrChange(entry->obj->model[0], 4, 4);
                 if ((slot->unk_04 == 3 || slot->unk_04 == 4) && slot->unk10 > 0.0f) {
                     entry->unk_00 = 1;
                 }
                 break;
             case 1:
-                func_8001C258_main(entry->obj->model[0], 4, 0);
+                Hu3DModelAttrChange(entry->obj->model[0], 4, 0);
                 if (entry->unk4 != 1 && entry->unk8 == -1) {
-                    entry->unk8 = func_8004AC98_main(0x439, slot->obj->work[0]);
+                    entry->unk8 = HuAudFXPlayPlayerChecked(0x439, slot->obj->work[0]);
                     if (entry->unk8 != -1) {
                         entry->unk4 = 1;
                     }
@@ -2934,8 +2934,8 @@ void func_8010F2B8_snowball_summit(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 2;
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
         ScissorSet(i, D_8010F5CC_snowball_summit[i].scissor[0], D_8010F5CC_snowball_summit[i].scissor[1], D_8010F5CC_snowball_summit[i].scissor[2], D_8010F5CC_snowball_summit[i].scissor[3]);
         ViewportSet(i, D_8010F5CC_snowball_summit[i].viewport[0], D_8010F5CC_snowball_summit[i].viewport[1], D_8010F5CC_snowball_summit[i].viewport[2], D_8010F5CC_snowball_summit[i].viewport[3], D_8010F5CC_snowball_summit[i].viewport[4], D_8010F5CC_snowball_summit[i].viewport[5]);
@@ -2945,9 +2945,9 @@ void func_8010F2B8_snowball_summit(void) {
 
 void func_8010F42C_snowball_summit(void) {
     Hu3DAnimInit(50);
-    func_800142A0_main(50);
+    HmfSprInit(50);
     omInitObjMan(100, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_8010F2B8_snowball_summit();
     HmfLightMaxSet(2);
     HmfLightColorSet(0, 0x90, 0x90, 0x90);
@@ -2957,8 +2957,8 @@ void func_8010F42C_snowball_summit(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_80045010_main(D_8010F870_snowball_summit, 0);
-    func_80045010_main(D_8010F870_snowball_summit, 1);
+    GMesPreload(D_8010F870_snowball_summit, 0);
+    GMesPreload(D_8010F870_snowball_summit, 1);
     omAddObj(1000, 0, 0, -1, func_8010F234_snowball_summit);
     omAddObj(1000, 0, 0, -1, func_8010CA18_snowball_summit);
 }

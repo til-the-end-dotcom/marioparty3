@@ -44,7 +44,7 @@ void func_8010F570_marios_puzzle_party(s16 count) {
     obj = omAddObj(2000, 0, 0, -1, func_8010F810_marios_puzzle_party);
     D_801168C4_marios_puzzle_party = obj;
     omSetStatBit(obj, 0xA0);
-    D_801168B6_marios_puzzle_party = func_8001A894_main(0, D_801168B8_marios_puzzle_party[D_800D2008_main], 2);
+    D_801168B6_marios_puzzle_party = Hu3DDisplayListModelCreate(0, D_801168B8_marios_puzzle_party[D_800D2008_main], 2);
 }
 
 void func_8010F678_marios_puzzle_party(s32 dataNum, s16 count) {
@@ -54,11 +54,11 @@ void func_8010F678_marios_puzzle_party(s32 dataNum, s16 count) {
     s16 i;
 
     D_801168B0_marios_puzzle_party[D_801168B4_marios_puzzle_party].entries = entries = HuMemAllocTag(count * sizeof(MppPieceEntry), 0x7918);
-    sprite = func_8000B838_main(dataNum);
+    sprite = espFileLoad(dataNum);
     D_801168B0_marios_puzzle_party[D_801168B4_marios_puzzle_party].sprite = sprite;
     group = HuSprGrpCreate(1, 0);
     D_801168B0_marios_puzzle_party[D_801168B4_marios_puzzle_party].group = group;
-    func_80055024_main(group, 0, sprite, 0);
+    HuSprResSet(group, 0, sprite, 0);
     HuSprAttrReset(group, 0, 0xFFFF);
     HuSprAttrSet(group, 0, 0x8000);
     D_801168B0_marios_puzzle_party[D_801168B4_marios_puzzle_party].count = count;
@@ -89,7 +89,7 @@ void func_8010F810_marios_puzzle_party(omObjData *obj) {
     group = D_801168B0_marios_puzzle_party;
     gSPDisplayList(gfx++, osVirtualToPhysical(D_80110230_marios_puzzle_party));
     gDPSetTextureLUT(gfx++, G_TT_NONE);
-    if ((u16)func_80049F98_main() + D_800D6A90_main == 0) {
+    if ((u16)omPauseChk() + D_800D6A90_main == 0) {
         for (i = 0; i < D_801168B4_marios_puzzle_party; i++, group++) {
             entry = group->entries;
             anim = HuSprGet(group->group, 0)->unk_84;
@@ -152,7 +152,7 @@ void func_80110000_marios_puzzle_party(s32 id) {
 }
 
 void func_80110040_marios_puzzle_party(void) {
-    func_8001ACDC_main(D_801168B6_marios_puzzle_party);
+    Hu3DModelKill(D_801168B6_marios_puzzle_party);
     omDelObj(D_801168C4_marios_puzzle_party);
 }
 

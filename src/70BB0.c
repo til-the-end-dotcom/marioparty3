@@ -13,20 +13,20 @@ typedef struct UnkVoice70BB0 {
     /* 0x08 */ UnkPVoice70BB0 *pvoice;
 } UnkVoice70BB0;
 
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 
 // libultra audio: queues a stop for a voice.
-void func_8006FFB0_main(UnkVoice70BB0 *v) {
+void n_alSynStopVoice(UnkVoice70BB0 *v) {
     ALParam *update;
 
     if (v->pvoice) {
-        update = func_8006BBBC_main();
+        update = n_allocParam();
         if (update) {
             update->delta = D_800A2884_main->paramSamples + v->pvoice->offset;
             update->type = AL_FILTER_STOP_VOICE;
             update->next = 0;
-            func_8006A9C8_main(v->pvoice, AL_FILTER_ADD_UPDATE, update);
+            n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);
         }
     }
 }

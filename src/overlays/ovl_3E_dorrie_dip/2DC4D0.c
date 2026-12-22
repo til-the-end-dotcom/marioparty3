@@ -43,7 +43,7 @@ void func_8010930C_dorrie_dip(void);
 
 void func_80109738_dorrie_dip(void);
 
-void func_800557A0_main(void);
+void HuSprResKillAll(void);
 
 typedef struct DorrieDipFishData {
     /* 0x00 */ f32 x[6];
@@ -87,14 +87,14 @@ typedef struct DorrieDipFlags {
     /* 0x00 */ u32 flags;
 } DorrieDipFlags;
 
-s32 func_8000B638_main(void);
+s32 omCameraViewAdd(void);
 extern s32 D_8010A1F4_dorrie_dip;
 
-void func_80016B00_main(s16, s16, char *, f32 (*)[4]);
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
-void func_80017D24_main(f32 (*)[4], f32, f32, f32);
-void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMotionObjMtxGet(s16, s16, char *, f32 (*)[4]);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxRotApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxScaleApply(f32 (*)[4], f32, f32, f32);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 
 extern f32 D_8010A244_dorrie_dip;
 
@@ -124,7 +124,7 @@ extern u16 D_800EBE28_minigame;
 extern u8 D_800EBEB0_minigame[];
 extern s16 D_800EC280_minigame;
 extern u8 D_8010A040_dorrie_dip[];
-void func_80021BE0_main(void *, s32);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E18D8_minigame(void);
 void func_800E5EA0_minigame(void *);
 void func_80105B44_dorrie_dip(f32, f32, f32, f32, f32, f32, f32);
@@ -143,7 +143,7 @@ void func_80109B28_dorrie_dip(void);
 
 extern s32 D_8010A208_dorrie_dip[];
 extern omObjData *D_8010A224_dorrie_dip;
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 s32 func_800E5798_minigame(omObjData *, u16);
 void func_80106210_dorrie_dip(omObjData *);
 void func_80108EA0_dorrie_dip(s32);
@@ -152,7 +152,7 @@ extern s16 D_8010A1FA_dorrie_dip;
 void *HuMemAllocTag(s32 size, s16 tag);
 void func_800E6F0C_minigame(s32);
 
-void func_8000CFA4_main(s16, f32, f32, f32);
+void HuParticleEmitterPosSet(s16, f32, f32, f32);
 
 typedef struct DorrieDipState {
     /* 0x00 */ s32 timer;
@@ -167,14 +167,14 @@ void func_801059A0_dorrie_dip(void) {
 
     omInitObjMan(30, 10);
     Hu3DAnimInit(16);
-    func_80021BE0_main(D_800EBEB0_minigame, 0x40);
-    func_800142A0_main(0x40);
-    func_8004A208_main();
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 0x40);
+    HmfSprInit(0x40);
+    omSysObjInit();
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutView);
     omSetStatBit(obj, 0xA0);
     func_80105B44_dorrie_dip(500.0f, 345.0f, 0.0f, 0.0f, 0.0f, 190.0f, 0.0f);
     omOutView(obj);
-    func_8001F38C_main(0, 0, 0);
+    Hu3DBGColorSet(0, 0, 0);
     func_800E5EA0_minigame(D_8010A040_dorrie_dip);
     D_800EBE28_minigame = 0;
     D_800EC280_minigame = 0;
@@ -197,8 +197,8 @@ void func_801059A0_dorrie_dip(void) {
 }
 
 void func_80105B44_dorrie_dip(f32 zoom, f32 rotX, f32 rotY, f32 rotZ, f32 x, f32 y, f32 z) {
-    func_8000B5F0_main(1);
-    D_8010A1F4_dorrie_dip = func_8000B638_main();
+    omCameraInit(1);
+    D_8010A1F4_dorrie_dip = omCameraViewAdd();
     ScissorSet((u8)D_8010A1F4_dorrie_dip, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet((u8)D_8010A1F4_dorrie_dip, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     CZoom = zoom;
@@ -216,7 +216,7 @@ extern s8 D_8010A046_dorrie_dip;
 extern s32 D_8010A068_dorrie_dip;
 extern s32 D_8010A06C_dorrie_dip;
 extern s32 D_8010A208_dorrie_dip[6];
-void func_8004AD70_main(void);
+void HuAudFXStopAll(void);
 u8 func_800E6F40_minigame(omObjData *);
 u16 func_800E6E9C_minigame(void);
 void func_80105FD0_dorrie_dip(void);
@@ -235,7 +235,7 @@ void func_80105C7C_dorrie_dip(omObjData *obj) {
     s32 i;
 
     if (D_800D530C_main != 0) {
-        func_8004AD70_main();
+        HuAudFXStopAll();
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
@@ -311,11 +311,11 @@ void func_80105C7C_dorrie_dip(omObjData *obj) {
 }
 
 void func_80105FD0_dorrie_dip(void) {
-    func_8004AB0C_main(30);
+    HuAudFXFadeOutAll(30);
     if (WipeStatGet() == 0) {
-        func_8005F524_main();
+        HuWinAllKill();
         GMesClose();
-        func_800557A0_main();
+        HuSprResKillAll();
         omOvlReturnEx(1);
     }
 }
@@ -335,7 +335,7 @@ void func_8010601C_dorrie_dip(void) {
         angles->angle[i] = i * 60.0f;
         angles->unk30[i] = 0.0f;
         if (i == 0) {
-            obj->model[0] = func_8000B108_main(0x5F0002, tag);
+            obj->model[0] = ModelRead3(0x5F0002, tag);
             omSetRot(obj, 0.0f, angles->angle[0], 0.0f);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
@@ -344,13 +344,13 @@ void func_8010601C_dorrie_dip(void) {
     }
     for (i = 0; i < 6; i++) {
         if (i == 0) {
-            obj->model[6] = func_8000B108_main(0x5F000B, tag2);
+            obj->model[6] = ModelRead3(0x5F000B, tag2);
             Hu3DModelRotSet(obj->model[6], 0.0f, 0.0f, 0.0f);
         } else {
             obj->model[i + 6] = Hu3DModelLink(obj->model[6]);
             Hu3DModelRotSet(obj->model[i + 6], 0.0f, 0.0f, 0.0f);
         }
-        func_8001C814_main(obj->model[i + 6], 2, 2);
+        Hu3DMotionAttrChange(obj->model[i + 6], 2, 2);
     }
 }
 
@@ -388,8 +388,8 @@ void func_80106210_dorrie_dip(omObjData *obj) {
                 angles->unk30[i] = 4.8f;
             }
             if (angles->unk30[i] >= 4.0f && angles->unk30[i] < 4.2f) {
-                func_8001C258_main(D_8010A230_dorrie_dip->model[i + 6], 4, 0);
-                func_8001C814_main(D_8010A230_dorrie_dip->model[i + 6], 2, 2);
+                Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[i + 6], 4, 0);
+                Hu3DMotionAttrChange(D_8010A230_dorrie_dip->model[i + 6], 2, 2);
             }
         }
     }
@@ -418,14 +418,14 @@ void func_80106538_dorrie_dip(void) {
     obj->data = HuMemAllocTag(sizeof(DorrieDipWork), 31000);
     D_8010A238_dorrie_dip = obj;
     work = obj->data;
-    obj->model[0] = func_8000B108_main(0x5F0005, 0x699);
-    func_8000B460_main(obj, 0, 0x5F0006);
-    func_8000B460_main(obj, 1, 0x5F0007);
-    func_8000B460_main(obj, 2, 0x5F0008);
-    func_8000B460_main(obj, 3, 0x5F0009);
-    func_8000B460_main(obj, 4, 0x5F000A);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
+    obj->model[0] = ModelRead3(0x5F0005, 0x699);
+    MotionRead(obj, 0, 0x5F0006);
+    MotionRead(obj, 1, 0x5F0007);
+    MotionRead(obj, 2, 0x5F0008);
+    MotionRead(obj, 3, 0x5F0009);
+    MotionRead(obj, 4, 0x5F000A);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     work->unk00 = 0;
     work->unk10 = 0;
     D_8010A220_dorrie_dip = -1;
@@ -433,7 +433,7 @@ void func_80106538_dorrie_dip(void) {
 }
 
 extern s16 D_8010A1FE_dorrie_dip;
-void func_8001EF6C_main(s16, s16, char *);
+void Hu3DModelHookSet(s16, s16, char *);
 void func_80108A74_dorrie_dip(s16, char *, s16, Vec *);
 void func_8010971C_dorrie_dip(void);
 void func_80109E1C_dorrie_dip(s32);
@@ -451,7 +451,7 @@ void func_80106668_dorrie_dip(omObjData *obj) {
     if (work->unk00 & 2) {
         if (HmfModelData[obj->model[0]].unk40 == 50.0f && work->pos.y < 20.0f && D_8010A220_dorrie_dip == -1 && work->unk10 < 15) {
             if (work->unk10 == 0) {
-                func_8001C814_main(obj->model[0], 8, 8);
+                Hu3DMotionAttrChange(obj->model[0], 8, 8);
             }
             for (i = 0; i < 6; i++) {
                 if (angles->angle[i] >= 265.0f && angles->angle[i] < 275.0f) {
@@ -461,11 +461,11 @@ void func_80106668_dorrie_dip(omObjData *obj) {
                 }
             }
             if (D_8010A220_dorrie_dip != -1) {
-                func_8001EF6C_main(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip], obj->model[0], "item_hook");
-                func_8001C258_main(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip], 0x4000, 0x4000);
-                func_8001C258_main(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip + 6], 4, 4);
+                Hu3DModelHookSet(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip], obj->model[0], "item_hook");
+                Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip], 0x4000, 0x4000);
+                Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[D_8010A220_dorrie_dip + 6], 4, 4);
                 angles->flags[D_8010A220_dorrie_dip] &= ~1;
-                func_8001C814_main(obj->model[0], 8, 0);
+                Hu3DMotionAttrChange(obj->model[0], 8, 0);
                 if (D_8010A220_dorrie_dip == D_8010A200_dorrie_dip) {
                     other->unk14 |= 4;
                 } else {
@@ -480,7 +480,7 @@ void func_80106668_dorrie_dip(omObjData *obj) {
                 }
             }
             if (++work->unk10 == 15) {
-                func_8001C814_main(obj->model[0], 8, 0);
+                Hu3DMotionAttrChange(obj->model[0], 8, 0);
             }
         }
     }
@@ -491,12 +491,12 @@ void func_80106668_dorrie_dip(omObjData *obj) {
         }
         if (time >= D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
             work->unk00 &= ~4;
-            func_8001C624_main(obj->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[0]].unk02, 0, 10, 0);
-            func_8001C814_main(obj->model[0], 2, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[0]].unk02, 0, 10, 0);
+            Hu3DMotionAttrChange(obj->model[0], 2, 2);
         }
         if (HmfModelData[obj->model[0]].unk40 == 50.0f) {
-            func_8001C814_main(D_8010A224_dorrie_dip->model[1], 8, 0);
-            func_8001C814_main(D_8010A224_dorrie_dip->model[1], 2, 2);
+            Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 8, 0);
+            Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 2, 2);
             func_8010971C_dorrie_dip();
             func_801064FC_dorrie_dip();
             for (i = 0; i < 6; i++) {
@@ -517,13 +517,13 @@ void func_80106BC0_dorrie_dip(void) {
 void func_80106BEC_dorrie_dip(void) {
     DorrieDipFlags *work = D_8010A238_dorrie_dip->data;
 
-    func_8001C624_main(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[1]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[1]].unk02, 0, 10, 0);
     work->flags |= 2;
     while (HmfModelData[D_8010A238_dorrie_dip->model[0]].unk40 < D_800CCF58_main[HmfModelData[D_8010A238_dorrie_dip->model[0]].unk02].unk02) {
         HuPrcVSleep();
     }
-    func_8001C624_main(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[0]].unk02, 0, 10, 0);
-    func_8001C814_main(D_8010A238_dorrie_dip->model[0], 2, 2);
+    Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[0]].unk02, 0, 10, 0);
+    Hu3DMotionAttrChange(D_8010A238_dorrie_dip->model[0], 2, 2);
     work->flags &= ~2;
     func_800E6F0C_minigame(3);
     omDelPrcObj(NULL);
@@ -533,7 +533,7 @@ void func_80106D50_dorrie_dip(void) {
     omObjData *obj = D_8010A238_dorrie_dip;
 
     ((DorrieDipFlags *)obj->data)->flags |= 4;
-    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 10, 0);
 }
 
 void func_80106DB8_dorrie_dip(s32 arg0) {
@@ -588,20 +588,20 @@ void func_80106E14_dorrie_dip(omObjData *obj, s32 player) {
     m3 = D_800A178C_main[chr][3];
     func_800E1BA8_minigame(obj, m0, m3, (u16)player, 0x20A99, 0x20A99);
     data = obj->data;
-    obj->model[3] = func_8000B108_main(3, 0x6DD);
-    obj->model[4] = func_8000B108_main(4, 0x6DD);
-    obj->model[6] = func_8000B108_main(5, 0x6DD);
-    obj->model[5] = func_8000B108_main(6, 0x6DD);
-    obj->model[7] = func_8000B108_main(8, 0x6DD);
-    obj->model[8] = func_8000B108_main(7, 0x6DD);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, t0.v[chr]), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, t1.v[chr]), 1, 0x13);
-    func_800E5A00_minigame(obj, 0x15, func_80017BB8_main(chr, t2.v[chr]), 0, 0);
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, t3.v[chr]), 1, 0x78);
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, t4.v[chr]), 1, 0x78);
-    func_800E5A00_minigame(obj, 0x12, func_80017BB8_main(chr, t5.v[chr]), 2, 0);
-    func_800E5A00_minigame(obj, 8, func_80017BB8_main(chr, t6.v[chr]), 1, 0x1D);
-    func_800E5A00_minigame(obj, 0x26, func_80017BB8_main(chr, t7.v[chr]), 0, 0);
+    obj->model[3] = ModelRead3(3, 0x6DD);
+    obj->model[4] = ModelRead3(4, 0x6DD);
+    obj->model[6] = ModelRead3(5, 0x6DD);
+    obj->model[5] = ModelRead3(6, 0x6DD);
+    obj->model[7] = ModelRead3(8, 0x6DD);
+    obj->model[8] = ModelRead3(7, 0x6DD);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, t0.v[chr]), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, t1.v[chr]), 1, 0x13);
+    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, t2.v[chr]), 0, 0);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, t3.v[chr]), 1, 0x78);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, t4.v[chr]), 1, 0x78);
+    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, t5.v[chr]), 2, 0);
+    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, t6.v[chr]), 1, 0x1D);
+    func_800E5A00_minigame(obj, 0x26, HuCharDataIdGet(chr, t7.v[chr]), 0, 0);
     omSetTra(obj, 50.0f, 133.0f, 0.0f);
     data->unk3C = 270.0f;
     func_800E149C_minigame(obj, 0, 2);
@@ -711,7 +711,7 @@ void func_80107690_dorrie_dip(void) {
             spr = HmfSprModelCreate(data, 0xA99, 8);
             DataClose(data);
             obj->model[n] = D_800CBB60_main[(s16)spr].model;
-            func_8001C2FC_main(obj->model[n], 0x70000000, 0x70000000);
+            Hu3DModelObjAllAttrChange(obj->model[n], 0x70000000, 0x70000000);
             work->x[n] = sindf(angles->angle[i]) * 450.0f;
             work->dist[n] = 1500.0f;
             work->z[n] = cosdf(angles->angle[i]) * 450.0f;
@@ -728,7 +728,7 @@ void func_80107690_dorrie_dip(void) {
             }
             work->flags[n] = 0;
             if (n == 0) {
-                obj->model[5] = func_8000B108_main(9, 0x4A9);
+                obj->model[5] = ModelRead3(9, 0x4A9);
             } else {
                 obj->model[n + 5] = Hu3DModelLink(obj->model[5]);
             }
@@ -782,7 +782,7 @@ void func_801079D4_dorrie_dip(omObjData *obj) {
             if (work->unk78[i] >= 360.0f) {
                 work->unk78[i] -= 360.0f;
             }
-            func_8000CFA4_main(D_8010A1FA_dorrie_dip, work->x[i], work->dist[i], work->z[i]);
+            HuParticleEmitterPosSet(D_8010A1FA_dorrie_dip, work->x[i], work->dist[i], work->z[i]);
         }
     }
 }
@@ -807,12 +807,12 @@ void func_80107D58_dorrie_dip(void) {
     D_8010A234_dorrie_dip = obj;
     work = obj->data;
     angles = D_8010A230_dorrie_dip->data;
-    obj->model[0] = func_8000B108_main(0xA00EE, 0x4B9);
-    obj->model[1] = func_8000B108_main(9, 0x4A9);
-    func_8000B460_main(obj, 0, 0xA00EF);
-    func_8000B460_main(obj, 1, 0xA00F6);
-    func_8000B460_main(obj, 2, 0xA00F1);
-    func_8001C814_main(obj->model[0], 2, 2);
+    obj->model[0] = ModelRead3(0xA00EE, 0x4B9);
+    obj->model[1] = ModelRead3(9, 0x4A9);
+    MotionRead(obj, 0, 0xA00EF);
+    MotionRead(obj, 1, 0xA00F6);
+    MotionRead(obj, 2, 0xA00F1);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     work->pos.x = sindf(angles->angle[D_8010A200_dorrie_dip]) * 450.0f;
     work->pos.y = 1500.0f;
     work->pos.z = cosdf(angles->angle[D_8010A200_dorrie_dip]) * 450.0f;
@@ -898,8 +898,8 @@ void func_801081D4_dorrie_dip(void) {
             }
             HuPrcVSleep();
         }
-        func_8001C5B4_main(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
-        func_8001C814_main(D_8010A234_dorrie_dip->model[0], 2, 2);
+        Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
+        Hu3DMotionAttrChange(D_8010A234_dorrie_dip->model[0], 2, 2);
         HuAudFXPlay(0x4E2);
         omDelPrcObj(NULL);
     }
@@ -907,7 +907,7 @@ void func_801081D4_dorrie_dip(void) {
     speed = 90.0f;
     falling = 0;
     work->unk10 = angles->angle[D_8010A200_dorrie_dip];
-    func_8001C5B4_main(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
+    Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
     do {
         work->pos.x = radius * sindf(angles->angle[D_8010A200_dorrie_dip]);
         work->pos.y += speed;
@@ -917,8 +917,8 @@ void func_801081D4_dorrie_dip(void) {
             work->pos.y = 80.0f;
             if (falling == 0) {
                 falling = 1;
-                func_8001C5B4_main(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[2]);
-                func_8001C814_main(D_8010A234_dorrie_dip->model[0], 2, 2);
+                Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[2]);
+                Hu3DMotionAttrChange(D_8010A234_dorrie_dip->model[0], 2, 2);
             }
         }
         work->pos.z = radius * cosdf(angles->angle[D_8010A200_dorrie_dip]);
@@ -957,12 +957,12 @@ void func_80108484_dorrie_dip(void) {
 
     for (i = 0; i < 6; i++) {
         angles->flags[i] &= ~1;
-        func_8001C258_main(D_8010A230_dorrie_dip->model[i + 6], 4, 4);
+        Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[i + 6], 4, 4);
         if (i != D_8010A200_dorrie_dip) {
             func_80108EA0_dorrie_dip(i);
         }
     }
-    func_8001C814_main(D_8010A224_dorrie_dip->model[1], 1, 1);
+    Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 1, 1);
     func_801096F0_dorrie_dip();
     work->unk14 &= ~2;
     speed = work->unk10 >= 180.0 ? 9.0f : -9.0f;
@@ -976,8 +976,8 @@ void func_80108484_dorrie_dip(void) {
         }
         HuPrcVSleep();
     }
-    func_8001C5B4_main(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
-    func_8001C814_main(D_8010A234_dorrie_dip->model[0], 2, 2);
+    Hu3DMotionCopy(D_8010A234_dorrie_dip->model[0], D_8010A234_dorrie_dip->motion[1]);
+    Hu3DMotionAttrChange(D_8010A234_dorrie_dip->model[0], 2, 2);
     omDelPrcObj(NULL);
 }
 
@@ -999,19 +999,19 @@ void func_80108700_dorrie_dip(void) {
     omAddPrcObj(func_8010872C_dorrie_dip, 80, 0, 0);
 }
 
-void func_80037114_main(s16, f32, f32);
+void GMesPosSet(s16, f32, f32);
 
 void func_8010872C_dorrie_dip(void) {
     s32 sec = 10;
     s32 frames = 30;
 
-    func_80037114_main(GMesCreate(26, 10, 160, 28), 160.0f, 28.0f);
+    GMesPosSet(GMesCreate(26, 10, 160, 28), 160.0f, 28.0f);
     do {
         if (--frames == 0) {
             frames = 30;
             sec--;
         }
-        func_8003F578_main(sec);
+        GMesTimerValueSet(sec);
         HuPrcVSleep();
         if ((func_800E6E8C_minigame() & 0xFF) == 3) {
             break;
@@ -1021,7 +1021,7 @@ void func_8010872C_dorrie_dip(void) {
         D_8010A1F8_dorrie_dip = 2;
         func_800E6F0C_minigame(3);
     }
-    func_8003F5C0_main();
+    GMesTimerEnd();
     omDelPrcObj(NULL);
 }
 
@@ -1048,10 +1048,10 @@ void func_80108800_dorrie_dip(void) {
     D_8010A224_dorrie_dip = obj;
     work = HuMemAllocTag(sizeof(DorrieDipDorrieWork), 31000);
     obj->data = work;
-    obj->model[0] = func_8000B0A0_main(0x5F0000, 0x699);
-    obj->model[1] = func_8000B0A0_main(0x5F0001, 0x699);
-    obj->model[2] = func_8000B0A0_main(0x5F0003, 0x699);
-    obj->model[3] = func_8000B0A0_main(0x5F0004, 0x699);
+    obj->model[0] = ModelRead(0x5F0000, 0x699);
+    obj->model[1] = ModelRead(0x5F0001, 0x699);
+    obj->model[2] = ModelRead(0x5F0003, 0x699);
+    obj->model[3] = ModelRead(0x5F0004, 0x699);
     D_8010A1F0_dorrie_dip = 1.0f;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
@@ -1063,8 +1063,8 @@ void func_80108800_dorrie_dip(void) {
     work->unk08 = 0.5f;
     work->unk04 = 0;
     func_800E1370_minigame(obj, 2, 133.0f);
-    func_8001C814_main(obj->model[1], 8, 8);
-    func_8001C814_main(obj->model[1], 2, 2);
+    Hu3DMotionAttrChange(obj->model[1], 8, 8);
+    Hu3DMotionAttrChange(obj->model[1], 2, 2);
     omSetTra(obj, 0.0f, 13.0f, 0.0f);
     D_8010A244_dorrie_dip = 0.0f;
 }
@@ -1087,12 +1087,12 @@ void func_80108A74_dorrie_dip(s16 model, char *name, s16 part, Vec *out) {
     HmfModel *m;
     f32(*lp)[4];
 
-    func_80016B00_main(model, part, name, lp = local);
+    Hu3DMotionObjMtxGet(model, part, name, lp = local);
     m = &HmfModelData[model];
-    func_80088800_main(xform, m->pos.x, m->pos.y, m->pos.z);
-    func_80017D24_main(xform, m->rot.x, m->rot.y, m->rot.z);
-    func_80017CD0_main(xform, m->scale.x, m->scale.y, m->scale.z);
-    func_80018044_main(lp, xform, world);
+    HuMtxTransF(xform, m->pos.x, m->pos.y, m->pos.z);
+    Hu3DMtxRotApply(xform, m->rot.x, m->rot.y, m->rot.z);
+    Hu3DMtxScaleApply(xform, m->scale.x, m->scale.y, m->scale.z);
+    Hu3DMtxCat(lp, xform, world);
     out->x = world[0][0] + world[1][0] + world[2][0] + world[3][0];
     out->y = world[0][1] + world[1][1] + world[2][1] + world[3][1];
     out->z = world[0][2] + world[1][2] + world[2][2] + world[3][2];
@@ -1118,7 +1118,7 @@ void func_80108B98_dorrie_dip(void) {
     work = obj->data = HuMemAllocTag(0x60, 31000);
     for (i = 0; i < 6; i++) {
         if (i == 0) {
-            obj->model[0] = func_8000B108_main(0x5D0008, tag);
+            obj->model[0] = ModelRead3(0x5D0008, tag);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
         }
@@ -1150,7 +1150,7 @@ void func_80108C6C_dorrie_dip(omObjData *obj) {
         }
         if (work->unk48[i] & 1) {
             if (D_800CCF58_main[HmfModelData[obj->model[i]].unk02].unk02 <= HmfModelData[obj->model[i]].unk40) {
-                func_8001C258_main(obj->model[i], 4, 4);
+                Hu3DModelAttrChange(obj->model[i], 4, 4);
                 work->unk48[i] &= ~1;
             }
         }
@@ -1167,8 +1167,8 @@ void func_80108EA0_dorrie_dip(s32 index) {
     f32 x;
     f32 z;
 
-    func_8001C258_main(D_8010A230_dorrie_dip->model[index], 4, 4);
-    func_8001C258_main(D_8010A230_dorrie_dip->model[index + 6], 4, 4);
+    Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[index], 4, 4);
+    Hu3DModelAttrChange(D_8010A230_dorrie_dip->model[index + 6], 4, 4);
     slot = -1;
     for (i = 0; i < 5; i++) {
         if (fish->slot[i] == index) {
@@ -1177,9 +1177,9 @@ void func_80108EA0_dorrie_dip(s32 index) {
     }
     if (slot != -1) {
         if (index != D_8010A220_dorrie_dip) {
-            func_8001C258_main(D_8010A23C_dorrie_dip->model[slot], 4, 4);
+            Hu3DModelAttrChange(D_8010A23C_dorrie_dip->model[slot], 4, 4);
         }
-        func_8001C258_main(D_8010A23C_dorrie_dip->model[slot + 5], 4, 4);
+        Hu3DModelAttrChange(D_8010A23C_dorrie_dip->model[slot + 5], 4, 4);
     }
     x = sindf(angles->angle[index]) * 450.0f;
     z = cosdf(angles->angle[index]) * 450.0f;
@@ -1193,8 +1193,8 @@ void func_80108EA0_dorrie_dip(s32 index) {
     }
     angles->flags[index] &= ~1;
     effect->unk48[index] |= 1;
-    func_8001C258_main(D_8010A248_dorrie_dip->model[index], 4, 0);
-    func_8001C814_main(D_8010A224_dorrie_dip->model[1], 1, 1);
+    Hu3DModelAttrChange(D_8010A248_dorrie_dip->model[index], 4, 0);
+    Hu3DMotionAttrChange(D_8010A224_dorrie_dip->model[1], 1, 1);
 }
 
 void func_801090C4_dorrie_dip(void) {
@@ -1212,8 +1212,8 @@ void func_801090F0_dorrie_dip(void) {
     }
     if (D_8010A220_dorrie_dip != -1 && D_8010A208_dorrie_dip[D_8010A220_dorrie_dip] != 0x11) {
         func_800E5798_minigame(D_800EC598_minigame[0], 0xD);
-        func_8001C624_main(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[4]].unk02, 0, 10, 0);
-        func_80045ED0_main(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x35);
+        Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[4]].unk02, 0, 10, 0);
+        CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x35);
         for (i = 0; i < 60; i++) {
             HuPrcVSleep();
         }
@@ -1221,7 +1221,7 @@ void func_801090F0_dorrie_dip(void) {
     } else {
         func_800E5798_minigame(D_800EC598_minigame[0], 0xE);
         if (D_8010A220_dorrie_dip == -1) {
-            func_8001C624_main(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[3]].unk02, 0, 10, 0);
+            Hu3DMotionShiftSet(D_8010A238_dorrie_dip->model[0], HmfModelData[D_8010A238_dorrie_dip->motion[3]].unk02, 0, 10, 0);
         }
     }
     omDelPrcObj(NULL);
@@ -1244,7 +1244,7 @@ void func_8010930C_dorrie_dip(void) {
     HuAudFXPlay(0x19);
     work = D_8010A23C_dorrie_dip->data;
     base = D_8010A238_dorrie_dip->data;
-    D_8010A1FA_dorrie_dip = func_8000CED8_main(0xB0004, 0x6A9);
+    D_8010A1FA_dorrie_dip = HuParticleEmitterCreate(0xB0004, 0x6A9);
     index = -1;
     for (i = 0; i < 5; i++) {
         if (work->slot[i] == D_8010A220_dorrie_dip) {
@@ -1289,7 +1289,7 @@ void func_80109520_dorrie_dip(void) {
     flags = obj->data = HuMemAllocTag(0x24, 31000);
     for (i = 0; i < 9; i++) {
         if (i == 0) {
-            obj->model[0] = func_8000B108_main(0x5F000C, tag);
+            obj->model[0] = ModelRead3(0x5F000C, tag);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
         }
@@ -1305,7 +1305,7 @@ void func_801095FC_dorrie_dip(omObjData *obj) {
     for (i = 0; i < 9; i++) {
         if (flags[i] & 1) {
             if (D_800CCF58_main[HmfModelData[obj->model[i]].unk02].unk02 <= HmfModelData[obj->model[i]].unk40) {
-                func_8001C258_main(obj->model[i], 4, 4);
+                Hu3DModelAttrChange(obj->model[i], 4, 4);
                 flags[i] &= ~1;
             }
         }
@@ -1350,8 +1350,8 @@ void func_80109738_dorrie_dip(void) {
                 } else {
                     Hu3DModelPosSet(D_8010A24C_dorrie_dip->model[index], x, 0.0f, z);
                 }
-                func_8001C258_main(D_8010A24C_dorrie_dip->model[index], 4, 0);
-                func_8001C6A8_main(D_8010A24C_dorrie_dip->model[index], 0.0f);
+                Hu3DModelAttrChange(D_8010A24C_dorrie_dip->model[index], 4, 0);
+                Hu3DMotionTimeSet(D_8010A24C_dorrie_dip->model[index], 0.0f);
             }
         }
         HuPrcVSleep();
@@ -1422,7 +1422,7 @@ void func_80109B28_dorrie_dip(void) {
     work = obj->data = HuMemAllocTag(0x78, 31000);
     for (i = 0; i < 6; i++) {
         if (i == 0) {
-            obj->model[0] = func_8000B108_main(0x5F000D, tag);
+            obj->model[0] = ModelRead3(0x5F000D, tag);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
         }
@@ -1449,7 +1449,7 @@ void func_80109C14_dorrie_dip(omObjData *obj) {
         if (work->flags[i] & 1) {
             work->scaleX[i] = (4.8f - angles->unk30[i]) / 4.8f;
             if (work->scaleX[i] == 0.0f) {
-                func_8001C258_main(obj->model[i], 4, 4);
+                Hu3DModelAttrChange(obj->model[i], 4, 4);
                 work->flags[i] &= ~1;
             }
         }
@@ -1467,8 +1467,8 @@ void func_80109E1C_dorrie_dip(s32 index) {
     fish->x[index] = sindf(angles->angle[index]) * 450.0f;
     fish->y[index] = D_8010A22C_dorrie_dip;
     fish->z[index] = cosdf(angles->angle[index]) * 450.0f;
-    func_8001C258_main(D_8010A260_dorrie_dip->model[index], 4, 0);
-    func_8001C814_main(D_8010A260_dorrie_dip->model[index], 2, 2);
+    Hu3DModelAttrChange(D_8010A260_dorrie_dip->model[index], 4, 0);
+    Hu3DMotionAttrChange(D_8010A260_dorrie_dip->model[index], 2, 2);
 }
 
 void func_80109F00_dorrie_dip(void) {

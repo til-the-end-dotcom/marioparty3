@@ -35,11 +35,11 @@ typedef struct PVoice_s {
     /* 0x10 */ char unk10[0xC8];
     /* 0xD8 */ s32 offset;
 } PVoice;
-ALParam *func_8007825C_main(void);
-s32 func_80078648_main(ALSynth *drvr, PVoice **pvoice, s16 priority);
+ALParam *__allocParam(void);
+s32 _allocatePVoice(ALSynth *drvr, PVoice **pvoice, s16 priority);
 
 // libultra alSynAllocVoice.
-s32 func_80078520_main(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc) {
+s32 alSynAllocVoice(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc) {
     PVoice *pvoice = NULL;
     ALFilter *f;
     ALParam *update;
@@ -52,7 +52,7 @@ s32 func_80078520_main(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc) {
     voice->state = AL_STOPPED;
     voice->pvoice = NULL;
 
-    stolen = func_80078648_main(drvr, &pvoice, vc->priority);
+    stolen = _allocatePVoice(drvr, &pvoice, vc->priority);
 
     if (pvoice != NULL) {
         f = pvoice->channelKnob;
@@ -61,14 +61,14 @@ s32 func_80078520_main(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc) {
             pvoice->offset = 512;
             pvoice->vvoice->pvoice = NULL;
 
-            update = func_8007825C_main();
+            update = __allocParam();
             update->delta = drvr->paramSamples;
             update->type = AL_FILTER_SET_VOLUME;
             update->data.i = 0;
             update->moredata.i = pvoice->offset - 64;
             (*f->setParam)(f, AL_FILTER_ADD_UPDATE, update);
 
-            update = func_8007825C_main();
+            update = __allocParam();
             if (update != NULL) {
                 update->delta = drvr->paramSamples + pvoice->offset;
                 update->type = AL_FILTER_STOP_VOICE;
@@ -87,7 +87,7 @@ s32 func_80078520_main(ALSynth *drvr, ALVoice *voice, ALVoiceConfig *vc) {
 }
 
 // libultra _allocatePVoice.
-s32 func_80078648_main(ALSynth *drvr, PVoice **pvoice, s16 priority) {
+s32 _allocatePVoice(ALSynth *drvr, PVoice **pvoice, s16 priority) {
     ALLink *dl;
     PVoice *pv;
     s32 stolen = 0;

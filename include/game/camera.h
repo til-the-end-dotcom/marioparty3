@@ -52,12 +52,12 @@ void Hu3DCamSetPerspective(s16 camIndex, f32 fov, f32 near, f32 far);
 void CameraScissorSet(s16 camIndex, RectF* arg1);
 void CameraViewportSet(s16 camIndex, Vec* arg1, Vec* arg2);
 void Hu3DCamUpdateMtx(s16 camIndex);
-void func_80012640_main(s16 camIndex, Gfx** dispList);
-void func_800127C4_main(s16 camIndex, Gfx** dispList);
-void func_80012888_main(s16 camIndex, void (*arg1)(void*, struct HmfModel*), void* arg2);
+void Hu3DCamDisplayListSet(s16 camIndex, Gfx** dispList);
+void Hu3DCamScissorApply(s16 camIndex, Gfx** dispList);
+void Hu3DCamModelHookSet(s16 camIndex, void (*arg1)(void*, struct HmfModel*), void* arg2);
 
 extern HuCamera* gCameraList;
 
-void guLookAtF(f32 mf[4][4], f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
+void HuMtxLookAtF(f32 mf[4][4], f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
 
 #endif

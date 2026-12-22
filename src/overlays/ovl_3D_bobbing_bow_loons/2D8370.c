@@ -65,15 +65,15 @@ extern s32 D_80109B40_bobbing_bow_loons[];
 extern s32 D_80109B10_bobbing_bow_loons;
 extern s16 D_80109B08_bobbing_bow_loons;
 void func_80107A7C_bobbing_bow_loons(void);
-s16 func_8000CED8_main(s32, s32);
+s16 HuParticleEmitterCreate(s32, s32);
 
-void *func_8001D33C_main(s16, char *);
-void func_8002FD8C_main(s16, u8, char *, s32, s32);
+void *Hu3DModelObjGroupGet(s16, char *);
+void Hu3DMotionTrackOff(s16, u8, char *, s32, s32);
 
-void func_80037114_main(s16, f32, f32);
+void GMesPosSet(s16, f32, f32);
 extern u8 D_80109B04_bobbing_bow_loons;
 
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 extern s32 D_80109B0C_bobbing_bow_loons;
 extern s16 D_80109B22_bobbing_bow_loons;
 extern s16 D_801097AA_bobbing_bow_loons[];
@@ -96,7 +96,7 @@ typedef struct BobOfs {
 } BobOfs;
 extern omObjData *D_80109B64_bobbing_bow_loons;
 
-void func_80017358_main(s16, s32, s16, s32);
+void Hu3DModelObjReplace(s16, s32, s16, s32);
 extern s32 D_80109788_bobbing_bow_loons[];
 
 typedef struct BbHookWork {
@@ -107,7 +107,7 @@ typedef struct BbHookWork {
     f32 rot;
 } BbHookWork;
 void *HuMemAllocTag(s32 size, s16 tag);
-void func_8001EF6C_main(s16, s16, char *);
+void Hu3DModelHookSet(s16, s16, char *);
 void func_8010817C_bobbing_bow_loons(omObjData *);
 
 void func_800E6F0C_minigame(s32);
@@ -132,7 +132,7 @@ void func_8010728C_bobbing_bow_loons(void);
 void func_8010805C_bobbing_bow_loons(void);
 void func_80109680_bobbing_bow_loons(void);
 void func_80105AE8_bobbing_bow_loons(void);
-void func_80021BE0_main(void *, s32);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E5EA0_minigame(void *);
 extern u8 D_800EBEB0_minigame[];
 extern s32 D_800EBE24_minigame;
@@ -173,11 +173,11 @@ typedef struct BblEsprite {
     /* 0x06 */ char unk06[0x1E];
 } BblEsprite; // sizeof 0x24
 extern BblEsprite *D_800CD1DC_main;
-void func_8004BCE4_main(void);
-void func_8004B760_main(s32, s16, void *, f32, Vec *, Vec *);
-s16 func_8000B838_main(s32);
+void HuScrollBgDraw(void);
+void HuScrollBgCreate(s32, s16, void *, f32, Vec *, Vec *);
+s16 espFileLoad(s32);
 
-void func_8004AE00_main(s16, s16);
+void HuAudFXPanSet(s16, s16);
 
 void func_80108C18_bobbing_bow_loons(s32);
 void func_801068B0_bobbing_bow_loons(omObjData *);
@@ -194,20 +194,20 @@ void func_80108F2C_bobbing_bow_loons(f32, f32);
 void func_801091FC_bobbing_bow_loons(void);
 extern omObjData *D_80109B28_bobbing_bow_loons;
 extern u16 D_800D530C_main;
-void func_8001C2FC_main(s16, s32, s32);
-void func_8001E500_main(s16, char *, char *);
-void func_8004AD70_main(void);
+void Hu3DModelObjAllAttrChange(s16, s32, s32);
+void Hu3DModelTexReplace(s16, char *, char *);
+void HuAudFXStopAll(void);
 u16 func_800E6E9C_minigame(void);
 u8 func_800E6F40_minigame(omObjData *);
 
 void func_801059A0_bobbing_bow_loons(void) {
     omInitObjMan(30, 10);
     Hu3DAnimInit(16);
-    func_80021BE0_main(D_800EBEB0_minigame, 64);
-    func_800142A0_main(64);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
+    HmfSprInit(64);
     func_80105AE8_bobbing_bow_loons();
-    func_8004A208_main();
-    func_8001F38C_main(0, 0, 0);
+    omSysObjInit();
+    Hu3DBGColorSet(0, 0, 0);
     func_800E5EA0_minigame(D_80109720_bobbing_bow_loons);
     WipeCreateIn(0xFF, 16);
     func_80105B64_bobbing_bow_loons();
@@ -234,8 +234,8 @@ void func_801059A0_bobbing_bow_loons(void) {
 void func_80105AE8_bobbing_bow_loons(void) {
     s16 temp_v0;
 
-    func_8000B5F0_main(1U);
-    temp_v0 = func_8000B638_main();
+    omCameraInit(1U);
+    temp_v0 = omCameraViewAdd();
     D_80109B18_bobbing_bow_loons = temp_v0;
     Hu3DCamSetPerspective(temp_v0, 30.0f, 80.0f, 8000.0f);
     CZoom = 500.0f;
@@ -253,19 +253,19 @@ void func_80105B64_bobbing_bow_loons(void) {
     omObjData *obj;
     s16 sprite;
 
-    sprite = InitEspriteSlot(func_8000B838_main(0x5E0000), 0, 1);
-    func_8000BB94_main(sprite);
+    sprite = InitEspriteSlot(espFileLoad(0x5E0000), 0, 1);
+    espDispOff(sprite);
     vecA.x = 0.0f;
     vecA.y = 1.0f;
     vecA.z = 1500.0f;
     vecB.x = 0.0f;
     vecB.y = 0.0f;
     vecB.z = 0.0f;
-    func_8004B760_main(100, D_800CD1DC_main[sprite].unk04, func_8004BCE4_main, 30.0f, &vecA, &vecB);
+    HuScrollBgCreate(100, D_800CD1DC_main[sprite].unk04, HuScrollBgDraw, 30.0f, &vecA, &vecB);
     obj = omAddObj(80, 3, 0, -1, NULL);
-    obj->model[0] = func_8000B108_main(0x5E0003, 0x6D9);
+    obj->model[0] = ModelRead3(0x5E0003, 0x6D9);
     obj->model[1] = Hu3DModelLink(obj->model[0]);
-    obj->model[2] = func_8000B108_main(0x5E0004, 0x6D9);
+    obj->model[2] = ModelRead3(0x5E0004, 0x6D9);
     omSetTra(obj, -550.0f, -400.0f, 10.0f);
     omSetSca(obj, 1.5f, 1.5f, 1.5f);
     Hu3DModelPosSet(obj->model[1], 400.0f, -400.0f, 4.0f);
@@ -285,7 +285,7 @@ const char D_80109820_bobbing_bow_loons[] = "c001_000-migi-te2_3";
 
 const char D_80109834_bobbing_bow_loons[] = "migi-te3_2_1";
 
-s16 func_80017AD8_main(s32);
+s16 HuSprAnimDataLoad(s32);
 void func_80106260_bobbing_bow_loons(omObjData *);
 extern s16 D_80109B20_bobbing_bow_loons[2];
 
@@ -329,9 +329,9 @@ void func_80105D04_bobbing_bow_loons(void) {
     chr = GwPlayer[D_80109B0C_bobbing_bow_loons].chr;
     dir = D_80109768_bobbing_bow_loons[chr] << 16;
     file = dir | bodyFiles[chr];
-    obj->model[0] = func_8000B108_main(file, 0x6A9);
-    obj->model[2] = func_8000B108_main(basketFiles[chr] | 0x5E0000, 0x6BD);
-    obj->model[3] = func_8000B108_main(file, 0x6BD);
+    obj->model[0] = ModelRead3(file, 0x6A9);
+    obj->model[2] = ModelRead3(basketFiles[chr] | 0x5E0000, 0x6BD);
+    obj->model[3] = ModelRead3(file, 0x6BD);
     player->pos.x = 400.0f;
     player->pos.y = 0.0f;
     player->pos.z = 80.0f;
@@ -340,15 +340,15 @@ void func_80105D04_bobbing_bow_loons(void) {
     omSetRot(obj, 0.0f, 270.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
     Hu3DModelRotSet(obj->model[3], 0.0f, 270.0f, 0.0f);
-    D_80109B20_bobbing_bow_loons[0] = func_80017790_main(obj->model[0], 1, D_801097AA_bobbing_bow_loons[chr * 2], dir | sprFiles[chr]);
-    D_80109B20_bobbing_bow_loons[1] = func_80017AD8_main(dir | animFiles[chr]);
-    func_8001C514_main(obj->model[0]);
+    D_80109B20_bobbing_bow_loons[0] = HuCharTexAnimLoad(obj->model[0], 1, D_801097AA_bobbing_bow_loons[chr * 2], dir | sprFiles[chr]);
+    D_80109B20_bobbing_bow_loons[1] = HuSprAnimDataLoad(dir | animFiles[chr]);
+    Hu3DModelDynamicFree(obj->model[0]);
     for (i = 0; i < 4; i++) {
-        func_8000B460_main(obj, i, func_80017BB8_main(chr, motions[chr][i]));
+        MotionRead(obj, i, HuCharDataIdGet(chr, motions[chr][i]));
     }
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_80017358_main(obj->model[2], D_80109788_bobbing_bow_loons[chr], obj->model[0], D_80109788_bobbing_bow_loons[chr]);
-    obj->model[1] = func_8000B108_main(balloonFiles[chr] | 0x5E0000, 0x6B9);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DModelObjReplace(obj->model[2], D_80109788_bobbing_bow_loons[chr], obj->model[0], D_80109788_bobbing_bow_loons[chr]);
+    obj->model[1] = ModelRead3(balloonFiles[chr] | 0x5E0000, 0x6B9);
     Hu3DModelPosSet(obj->model[1], player->pos.x + D_80109748_bobbing_bow_loons[GwPlayer[D_80109B0C_bobbing_bow_loons].chr], player->pos.y + 150.0f, player->pos.z + 0.0f);
     Hu3DModelScaleSet(obj->model[1], 1.5f, 1.5f, 1.5f);
 }
@@ -375,19 +375,19 @@ void func_80106260_bobbing_bow_loons(omObjData *obj) {
 void func_801063F8_bobbing_bow_loons(void) {
     u8 chr = GwPlayer[D_80109B0C_bobbing_bow_loons].chr;
 
-    func_8001C624_main(D_80109B1C_bobbing_bow_loons->model[0], HmfModelData[D_80109B1C_bobbing_bow_loons->motion[1]].unk02, 0, 10, 0);
-    func_80017954_main(D_80109B1C_bobbing_bow_loons->model[0], 1, D_801097AA_bobbing_bow_loons[chr * 2], D_80109B22_bobbing_bow_loons);
-    func_80045ED0_main((D_80109768_bobbing_bow_loons[chr] << 16) | 0x6F);
+    Hu3DMotionShiftSet(D_80109B1C_bobbing_bow_loons->model[0], HmfModelData[D_80109B1C_bobbing_bow_loons->motion[1]].unk02, 0, 10, 0);
+    HuCharTexAnimStart(D_80109B1C_bobbing_bow_loons->model[0], 1, D_801097AA_bobbing_bow_loons[chr * 2], D_80109B22_bobbing_bow_loons);
+    CharVoicePlay((D_80109768_bobbing_bow_loons[chr] << 16) | 0x6F);
 }
 
 void func_801064C0_bobbing_bow_loons(void) {
     u8 chr = GwPlayer[D_80109B0C_bobbing_bow_loons].chr;
 
-    func_8001C258_main(D_80109B1C_bobbing_bow_loons->model[0], 4, 4);
-    func_8001C258_main(D_80109B1C_bobbing_bow_loons->model[3], 4, 0);
-    func_8001C624_main(D_80109B1C_bobbing_bow_loons->model[3], HmfModelData[D_80109B1C_bobbing_bow_loons->motion[2]].unk02, 0, 10, 0);
-    func_8001C814_main(D_80109B1C_bobbing_bow_loons->model[3], 2, 2);
-    func_80017358_main(D_80109B1C_bobbing_bow_loons->model[3], D_80109788_bobbing_bow_loons[chr], D_80109B1C_bobbing_bow_loons->model[0], D_80109788_bobbing_bow_loons[chr]);
+    Hu3DModelAttrChange(D_80109B1C_bobbing_bow_loons->model[0], 4, 4);
+    Hu3DModelAttrChange(D_80109B1C_bobbing_bow_loons->model[3], 4, 0);
+    Hu3DMotionShiftSet(D_80109B1C_bobbing_bow_loons->model[3], HmfModelData[D_80109B1C_bobbing_bow_loons->motion[2]].unk02, 0, 10, 0);
+    Hu3DMotionAttrChange(D_80109B1C_bobbing_bow_loons->model[3], 2, 2);
+    Hu3DModelObjReplace(D_80109B1C_bobbing_bow_loons->model[3], D_80109788_bobbing_bow_loons[chr], D_80109B1C_bobbing_bow_loons->model[0], D_80109788_bobbing_bow_loons[chr]);
     func_8010934C_bobbing_bow_loons();
 }
 
@@ -429,18 +429,18 @@ void func_801065C8_bobbing_bow_loons(void) {
     clouds->z[5] = 18.0f;
     clouds->z[6] = 0.0f;
     clouds->z[7] = 0.0f;
-    obj->model[0] = func_8000B108_main(0x5E0001, 0x1699);
+    obj->model[0] = ModelRead3(0x5E0001, 0x1699);
     obj->model[1] = Hu3DModelLink(obj->model[0]);
-    obj->model[2] = func_8000B108_main(0x5E0002, 0x699);
+    obj->model[2] = ModelRead3(0x5E0002, 0x699);
     obj->model[3] = Hu3DModelLink(obj->model[2]);
     for (j = 0, i = 4; i < 8; j++, i += 2) {
-        obj->model[i] = func_8000B108_main(files[j] | 0x5E0000, loadFlags[j]);
-        func_8001C2FC_main(obj->model[i], 0x20000, 0x20000);
-        func_8001C954_main(obj->model[i]);
-        func_8001FA68_main(obj->model[i]);
-        func_8001F9E4_main(obj->model[i], alpha[j]);
-        func_8001C448_main(obj->model[i]);
-        func_8001C514_main(obj->model[i]);
+        obj->model[i] = ModelRead3(files[j] | 0x5E0000, loadFlags[j]);
+        Hu3DModelObjAllAttrChange(obj->model[i], 0x20000, 0x20000);
+        Hu3DModelVtxBufferCopy(obj->model[i]);
+        Hu3DModelColorChangeInit(obj->model[i]);
+        Hu3DModelTPLvlSet(obj->model[i], alpha[j]);
+        Hu3DModelRemakeStatic(obj->model[i]);
+        Hu3DModelDynamicFree(obj->model[i]);
         obj->model[i + 1] = Hu3DModelLink(obj->model[i]);
     }
     omSetTra(obj, clouds->x[0], clouds->y[0], clouds->z[0]);
@@ -477,7 +477,7 @@ void func_801068B0_bobbing_bow_loons(omObjData *obj) {
 
 void func_80106A00_bobbing_bow_loons(void) {
     if (WipeStatGet() == 0) {
-        func_8005F524_main();
+        HuWinAllKill();
         omOvlReturnEx(1);
     }
 }
@@ -486,7 +486,7 @@ void func_80106A34_bobbing_bow_loons(omObjData *obj) {
     f32 hitFrames[8] = { 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f };
 
     if (D_800D530C_main != 0) {
-        func_8004AD70_main();
+        HuAudFXStopAll();
         HuAudSeqFadeOut(30);
         WipeCreateOut(0, 20);
     }
@@ -562,7 +562,7 @@ void func_80106CC0_bobbing_bow_loons(void) {
         rand8();
         balloons->speed[i] = (i + 1) * 1.3f;
         if (i == 0) {
-            obj->model[0] = func_8000B108_main(0x5E0007, loadFlags);
+            obj->model[0] = ModelRead3(0x5E0007, loadFlags);
             omSetTra(obj, balloons->x[0], balloons->y[0], balloons->z[0]);
         } else {
             obj->model[i] = Hu3DModelLink(obj->model[0]);
@@ -571,7 +571,7 @@ void func_80106CC0_bobbing_bow_loons(void) {
     }
     for (i = 0; i < 5; i++) {
         if (i == 0) {
-            obj->model[5] = func_8000B108_main(0x5E0010, loadFlags);
+            obj->model[5] = ModelRead3(0x5E0010, loadFlags);
             omSetTra(obj, balloons->x[0], balloons->y[0], balloons->z[0]);
         } else {
             obj->model[i + 5] = Hu3DModelLink(obj->model[5]);
@@ -639,7 +639,7 @@ s32 func_80107174_bobbing_bow_loons(void) {
             hit = i;
             fx = HuAudFXPlay(0x4DC);
             if (fx >= 0) {
-                func_8004AE00_main(fx, i * 10 + 44);
+                HuAudFXPanSet(fx, i * 10 + 44);
             }
             return hit;
         }
@@ -654,7 +654,7 @@ void func_8010728C_bobbing_bow_loons(void) {
     obj = omAddObj(80, 7, 0, -1, func_80107368_bobbing_bow_loons);
     obj->data = HuMemAllocTag(0x54, 0x7918);
     D_80109B34_bobbing_bow_loons = obj;
-    obj->model[0] = func_8000B108_main(0x5E0006, 0x4B9);
+    obj->model[0] = ModelRead3(0x5E0006, 0x4B9);
     for (i = 1; i < 7; i++) {
         obj->model[i] = Hu3DModelLink(obj->model[0]);
     }
@@ -679,7 +679,7 @@ void func_80107368_bobbing_bow_loons(omObjData *obj) {
     for (i = 1; i < 7; i++) {
         Hu3DModelPosSet(obj->model[i], shadows->x[i], shadows->y[i], shadows->z[i]);
     }
-    func_8001C258_main(obj->model[6], 4, 4);
+    Hu3DModelAttrChange(obj->model[6], 4, 4);
 }
 
 typedef struct BblSprSlot {
@@ -771,7 +771,7 @@ void func_80107830_bobbing_bow_loons(omObjData *obj) {
             if (shot->angle >= 360.0f) {
                 shot->angle -= 360.0f;
             }
-            func_8000CFA4_main(D_80109B08_bobbing_bow_loons, shot->x[i], shot->y[i], shot->z[i]);
+            HuParticleEmitterPosSet(D_80109B08_bobbing_bow_loons, shot->x[i], shot->y[i], shot->z[i]);
         }
         if (i == 0) {
             omSetTra(obj, shot->x[i], shot->y[i], shot->z[i]);
@@ -790,7 +790,7 @@ void func_801079E8_bobbing_bow_loons(s32 index) {
     work->ropeY = 0.0f;
     D_80109B54_bobbing_bow_loons = index;
     D_80109B10_bobbing_bow_loons = D_80109B40_bobbing_bow_loons[index];
-    D_80109B08_bobbing_bow_loons = func_8000CED8_main(0xB0004, 0x6A9);
+    D_80109B08_bobbing_bow_loons = HuParticleEmitterCreate(0xB0004, 0x6A9);
     omAddPrcObj(func_80107A7C_bobbing_bow_loons, 0x50, 0, 0);
     HuAudFXPlay(0x4DD);
 }
@@ -804,10 +804,10 @@ void func_80107A7C_bobbing_bow_loons(void) {
     s32 i;
 
     func_80107130_bobbing_bow_loons();
-    func_8001C258_main(D_80109B2C_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons], 4, 4);
-    func_8001C258_main(D_80109B2C_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons + 5], 4, 4);
-    func_8001C258_main(D_80109B34_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons], 4, 4);
-    func_8001C258_main(D_80109B30_bobbing_bow_loons->model[0], 4, 4);
+    Hu3DModelAttrChange(D_80109B2C_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons], 4, 4);
+    Hu3DModelAttrChange(D_80109B2C_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons + 5], 4, 4);
+    Hu3DModelAttrChange(D_80109B34_bobbing_bow_loons->model[D_80109B54_bobbing_bow_loons], 4, 4);
+    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 4, 4);
     func_80108F2C_bobbing_bow_loons(balloons->x[D_80109B54_bobbing_bow_loons], balloons->y[D_80109B54_bobbing_bow_loons] + 50.0f);
     shot->ropeX = shot->x[D_80109B54_bobbing_bow_loons];
     shot->ropeY = shot->y[D_80109B54_bobbing_bow_loons] + 50.0f;
@@ -888,13 +888,13 @@ void func_80107F94_bobbing_bow_loons(void) {
     s32 seconds = 10;
     s32 frames = 30;
 
-    func_80037114_main(GMesCreate(0x1A, 10, 160, 28), 160.0f, 28.0f);
+    GMesPosSet(GMesCreate(0x1A, 10, 160, 28), 160.0f, 28.0f);
     while (TRUE) {
         if (--frames == 0) {
             frames = 30;
             seconds--;
         }
-        func_8003F578_main(seconds);
+        GMesTimerValueSet(seconds);
         HuPrcVSleep();
         if (D_80109B04_bobbing_bow_loons == 4) {
             break;
@@ -906,7 +906,7 @@ void func_80107F94_bobbing_bow_loons(void) {
     if (D_80109B04_bobbing_bow_loons == 0) {
         D_80109B04_bobbing_bow_loons = 2;
     }
-    func_8003F5C0_main();
+    GMesTimerEnd();
     omDelPrcObj(NULL);
 }
 
@@ -918,7 +918,7 @@ void func_8010805C_bobbing_bow_loons(void) {
     obj = D_80109B30_bobbing_bow_loons = omAddObj(0xFF, 1, 0, -1, func_8010817C_bobbing_bow_loons);
     obj->data = work = HuMemAllocTag(sizeof(BbHookWork), 0x7918);
     player = D_80109B1C_bobbing_bow_loons->data;
-    obj->model[0] = func_8000B108_main(0x5E0005, 0x699);
+    obj->model[0] = ModelRead3(0x5E0005, 0x699);
     work->flags = 0;
     work->x = 0.0f;
     work->y = 50.0f;
@@ -926,8 +926,8 @@ void func_8010805C_bobbing_bow_loons(void) {
     work->rot = 270.0f;
     omSetTra(obj, work->x, work->y, work->z);
     omSetRot(obj, 0.0f, 0.0f, work->rot);
-    func_8001EF6C_main(obj->model[0], D_80109B1C_bobbing_bow_loons->model[0], "item_hook");
-    func_8001C258_main(obj->model[0], 0x4000, 0x4000);
+    Hu3DModelHookSet(obj->model[0], D_80109B1C_bobbing_bow_loons->model[0], "item_hook");
+    Hu3DModelAttrChange(obj->model[0], 0x4000, 0x4000);
 }
 
 void func_8010817C_bobbing_bow_loons(omObjData *obj) {
@@ -960,8 +960,8 @@ void func_8010829C_bobbing_bow_loons(void) {
     target->x = D_80109B1C_bobbing_bow_loons->trans.x;
     target->y = D_80109B1C_bobbing_bow_loons->trans.y + 100.0f;
     target->flags |= 1;
-    func_8001C258_main(D_80109B30_bobbing_bow_loons->model[0], 4, 0);
-    func_8001C258_main(D_80109B30_bobbing_bow_loons->model[0], 0x4000, 0);
+    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 4, 0);
+    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 0x4000, 0);
     HuAudFXPlay(0x4DB);
 }
 
@@ -1005,9 +1005,9 @@ void func_80108354_bobbing_bow_loons(void) {
         HuPrcVSleep();
     }
     hook->y = D_80109B1C_bobbing_bow_loons->trans.y - 200.0f;
-    func_8001C258_main(D_80109B30_bobbing_bow_loons->model[0], 4, 4);
-    func_8001C258_main(D_80109B34_bobbing_bow_loons->model[5], 4, 4);
-    func_8001C258_main(D_80109B1C_bobbing_bow_loons->model[1], 4, 4);
+    Hu3DModelAttrChange(D_80109B30_bobbing_bow_loons->model[0], 4, 4);
+    Hu3DModelAttrChange(D_80109B34_bobbing_bow_loons->model[5], 4, 4);
+    Hu3DModelAttrChange(D_80109B1C_bobbing_bow_loons->model[1], 4, 4);
     func_80108F2C_bobbing_bow_loons(player->pos.x + D_80109748_bobbing_bow_loons[GwPlayer[D_80109B0C_bobbing_bow_loons].chr], player->pos.y + 230.0f);
     HuAudFXPlay(0x4DF);
     HuAudFXPlay(GwPlayer[D_80109B0C_bobbing_bow_loons].chr + 0x2AC);
@@ -1017,8 +1017,8 @@ void func_80108354_bobbing_bow_loons(void) {
     player->pos.z -= ofsZ[GwPlayer[D_80109B0C_bobbing_bow_loons].chr];
     func_801064C0_bobbing_bow_loons();
     HuPrcSleep(30);
-    func_8004AC98_main(GwPlayer[D_80109B0C_bobbing_bow_loons].chr + 0x287, D_80109B0E_bobbing_bow_loons);
-    func_8001C814_main(D_80109B1C_bobbing_bow_loons->model[3], 1, 1);
+    HuAudFXPlayPlayerChecked(GwPlayer[D_80109B0C_bobbing_bow_loons].chr + 0x287, D_80109B0E_bobbing_bow_loons);
+    Hu3DMotionAttrChange(D_80109B1C_bobbing_bow_loons->model[3], 1, 1);
     speed = -20.0f;
     while (player->pos.y >= -500.0f) {
         player->pos.y += speed;
@@ -1095,42 +1095,42 @@ void func_80108C18_bobbing_bow_loons(s32 big) {
 
     D_80109B5C_bobbing_bow_loons = obj;
     pop = obj->data = HuMemAllocTag(0x1C, 0x7918);
-    obj->model[0] = func_8000B108_main(0x5E0011, 0x6CD);
-    func_8001C2FC_main(obj->model[0], 0x20000, 0x20000);
-    func_8001C954_main(obj->model[0]);
-    obj->model[1] = func_8000B108_main(0x5E0012, 0x6DD);
+    obj->model[0] = ModelRead3(0x5E0011, 0x6CD);
+    Hu3DModelObjAllAttrChange(obj->model[0], 0x20000, 0x20000);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    obj->model[1] = ModelRead3(0x5E0012, 0x6DD);
     if (big != 0) {
         switch (GwPlayer[D_80109B0C_bobbing_bow_loons].chr) {
             case 0:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c1_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c1_DEF");
                 break;
             case 1:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c2_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c2_DEF");
                 break;
             case 2:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c3_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c3_DEF");
                 break;
             case 3:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c4_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c4_DEF");
                 break;
             case 4:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c5_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c5_DEF");
                 break;
             case 5:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c6_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c6_DEF");
                 break;
             case 6:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c7_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c7_DEF");
                 break;
             case 7:
-                func_8001E500_main(obj->model[0], "c0_DEF", "c8_DEF");
+                Hu3DModelTexReplace(obj->model[0], "c0_DEF", "c8_DEF");
                 break;
         }
     }
-    func_8001FA68_main(obj->model[0]);
-    func_8001F9E4_main(obj->model[0], 0xA0);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
+    Hu3DModelColorChangeInit(obj->model[0]);
+    Hu3DModelTPLvlSet(obj->model[0], 0xA0);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
     pop->pos.x = 0.0f;
     pop->pos.y = 0.0f;
     pop->pos.z = 0.0f;
@@ -1145,9 +1145,9 @@ void func_80108E5C_bobbing_bow_loons(omObjData *obj) {
     omSetTra(obj, work->pos.x, work->pos.y, work->pos.z);
     if (work->flags & 1) {
         work->scale += 0.03f;
-        func_8001D558_main(obj->model[0], work->scale, work->scale * 25.0f, 2);
+        Hu3DModelExplodeSet(obj->model[0], work->scale, work->scale * 25.0f, 2);
         if (++work->timer == 30) {
-            func_8001C258_main(D_80109B5C_bobbing_bow_loons->model[0], 4, 4);
+            Hu3DModelAttrChange(D_80109B5C_bobbing_bow_loons->model[0], 4, 4);
             work->flags &= ~1;
         }
     }
@@ -1169,7 +1169,7 @@ void func_80108F2C_bobbing_bow_loons(f32 x, f32 y) {
     func_80108C18_bobbing_bow_loons(big);
     pop = D_80109B5C_bobbing_bow_loons->data;
     pop->flags |= 1;
-    func_8001C258_main(D_80109B5C_bobbing_bow_loons->model[0], 4, 0);
+    Hu3DModelAttrChange(D_80109B5C_bobbing_bow_loons->model[0], 4, 0);
     pop->pos.x = x;
     pop->pos.y = y;
     pop->pos.z = 16.0f;
@@ -1184,7 +1184,7 @@ void func_80109044_bobbing_bow_loons(void) {
 
     D_80109B60_bobbing_bow_loons = obj;
     obj->data = HuMemAllocTag(0x3C, 31000);
-    obj->model[0] = func_8000B108_main(0x5D0008, 0xA3D);
+    obj->model[0] = ModelRead3(0x5D0008, 0xA3D);
     for (i = 1; i < 5; i++) {
         obj->model[i] = Hu3DModelLink(obj->model[0]);
     }
@@ -1200,7 +1200,7 @@ void func_801090EC_bobbing_bow_loons(omObjData *obj) {
     }
     if (D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
         for (i = 0; i < 5; i++) {
-            func_8001C258_main(obj->model[i], 4, 4);
+            Hu3DModelAttrChange(obj->model[i], 4, 4);
         }
     }
 }
@@ -1211,15 +1211,15 @@ void func_801091FC_bobbing_bow_loons(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        func_8001C258_main(D_80109B2C_bobbing_bow_loons->model[i], 4, 4);
-        func_8001C258_main(D_80109B34_bobbing_bow_loons->model[i], 4, 4);
-        func_8001C258_main(D_80109B38_bobbing_bow_loons->model[i], 4, 4);
+        Hu3DModelAttrChange(D_80109B2C_bobbing_bow_loons->model[i], 4, 4);
+        Hu3DModelAttrChange(D_80109B34_bobbing_bow_loons->model[i], 4, 4);
+        Hu3DModelAttrChange(D_80109B38_bobbing_bow_loons->model[i], 4, 4);
         fx->x[i] = balloons->x[i];
         fx->y[i] = balloons->y[i] + 50.0f;
         fx->z[i] = balloons->z[i] + 2.0f;
         balloons->flags[i] &= ~1;
         balloons->y[i] = -1000.0f;
-        func_8001C258_main(D_80109B60_bobbing_bow_loons->model[i], 4, 0);
+        Hu3DModelAttrChange(D_80109B60_bobbing_bow_loons->model[i], 4, 0);
     }
 }
 
@@ -1230,8 +1230,8 @@ void func_8010934C_bobbing_bow_loons(void) {
     cam->x = player->pos.x;
     cam->y = player->pos.y + 50.0f;
     cam->z = player->pos.z + 2.0f;
-    func_8001C258_main(D_80109B60_bobbing_bow_loons->model[0], 4, 0);
-    func_8001C6A8_main(D_80109B60_bobbing_bow_loons->model[0], 0);
+    Hu3DModelAttrChange(D_80109B60_bobbing_bow_loons->model[0], 4, 0);
+    Hu3DMotionTimeSet(D_80109B60_bobbing_bow_loons->model[0], 0);
 }
 
 void func_801094B0_bobbing_bow_loons(omObjData *);
@@ -1246,10 +1246,10 @@ void func_801093DC_bobbing_bow_loons(void) {
 
     D_80109B64_bobbing_bow_loons = obj;
     work = obj->data = HuMemAllocTag(sizeof(BobbingBowLoons93DCWork), 31000);
-    obj->model[0] = func_8000B108_main(0xA00EE, 0x6D9);
+    obj->model[0] = ModelRead3(0xA00EE, 0x6D9);
     omSetSca(obj, 0.7f, 0.7f, 0.7f);
     omSetRot(obj, 0.0f, 325.0f, 0.0f);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     work->unk0 = -130.0f;
     work->unk4 = 0;
 }
@@ -1261,11 +1261,11 @@ void func_801094B0_bobbing_bow_loons(omObjData *obj) {
 
     omSetTra(obj, 370.0f, work[0], -70.0f);
     model = obj->model[0];
-    func_8002FD8C_main(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x45);
-    part = func_8001D33C_main(model, "c162_000-atama");
+    Hu3DMotionTrackOff(model, HmfModelData[model].unk02, "c162_000-atama", 0x4C, 0x45);
+    part = Hu3DModelObjGroupGet(model, "c162_000-atama");
     part[4] = work[1];
     part[13] = work[1];
-    func_8001C814_main(obj->model[0], 1, 1);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
 }
 
 void func_80109568_bobbing_bow_loons(void) {
@@ -1302,9 +1302,9 @@ void func_80109680_bobbing_bow_loons(void) {
 
     D_80109B58_bobbing_bow_loons = obj;
     obj->data = HuMemAllocTag(8, 31000);
-    obj->model[0] = func_8000B108_main(0xB0003, 0x6DD);
+    obj->model[0] = ModelRead3(0xB0003, 0x6DD);
 }
 
 void func_801096E8_bobbing_bow_loons(void) {
-    func_8001C258_main(D_80109B58_bobbing_bow_loons->model[0], 4, 0);
+    Hu3DModelAttrChange(D_80109B58_bobbing_bow_loons->model[0], 4, 0);
 }

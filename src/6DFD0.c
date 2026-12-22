@@ -23,27 +23,27 @@ typedef struct UnkSndpEvent6DFD0 {
     } data;
 } UnkSndpEvent6DFD0; // size: 0x10
 
-s32 func_8006F9D0_main(ALVoice *voice, ALVoiceConfig *vc);
-void func_8006FF20_main(ALVoice *voice, ALWaveTable *w);
-void func_80066400_main(ALVoice *voice, u8 pan);
-void func_8006FE70_main(ALVoice *voice, s16 vol, ALMicroTime t);
-void func_8006FDE0_main(ALVoice *voice, f32 pitch);
-void func_8006FD40_main(ALVoice *voice, u8 fxmix);
-void func_8006FFB0_main(ALVoice *voice);
-void func_8006FBB0_main(ALVoice *voice);
-void func_8006D9B0_main(ALEventQueue *evtq, void *state);
-s32 func_8006DA58_main(s32 i, f32 f);
+s32 n_alSynAllocVoice(ALVoice *voice, ALVoiceConfig *vc);
+void n_alSynStartVoice(ALVoice *voice, ALWaveTable *w);
+void n_alSynSetPan(ALVoice *voice, u8 pan);
+void n_alSynSetVol(ALVoice *voice, s16 vol, ALMicroTime t);
+void n_alSynSetPitch(ALVoice *voice, f32 pitch);
+void n_alSynSetFXMix(ALVoice *voice, u8 fxmix);
+void n_alSynStopVoice(ALVoice *voice);
+void n_alSynFreeVoice(ALVoice *voice);
+void n_removeEvents(ALEventQueue *evtq, void *state);
+s32 n_DivS32ByF32(s32 i, f32 f);
 
-void func_8006D578_main(ALEvent *event);
-ALMicroTime func_8006DDDC_main(ALEventQueue *evtq, ALEvent *evt);
+void n_handleEvent(ALEvent *event);
+ALMicroTime n_alEvtqNextEvent(ALEventQueue *evtq, ALEvent *evt);
 
-void func_8006DD60_main(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount);
-void func_8006F8BC_main(ALPlayer *client);
-void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
-ALMicroTime func_8006D4E8_main(ALSndPlayer *sndp);
+void n_alEvtqNew(ALEventQueue *evtq, ALEventListItem *items, s32 itemCount);
+void n_alSynAddSndPlayer(ALPlayer *client);
+void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
+ALMicroTime n_sndpVoiceHandler(ALSndPlayer *sndp);
 
 // libultra alSndpNew: set up the sound player.
-void func_8006D3D0_main(ALSndPlayer *sndp, ALSndpConfig *c) {
+void n_alSndpNew(ALSndPlayer *sndp, ALSndpConfig *c) {
     u8 *ptr;
     ALEvent evt;
     u32 i;
@@ -52,24 +52,24 @@ void func_8006D3D0_main(ALSndPlayer *sndp, ALSndpConfig *c) {
     sndp->maxSounds = c->maxSounds;
     sndp->target = -1;
     sndp->frameTime = AL_USEC_PER_FRAME;
-    ptr = func_80077290_main(0, 0, c->heap, 1, c->maxSounds * sizeof(ALSoundState));
+    ptr = alHeapDBAlloc(0, 0, c->heap, 1, c->maxSounds * sizeof(ALSoundState));
     sndp->sndState = ptr;
     sState = (ALSoundState *)ptr;
     for (i = 0; i < c->maxSounds; i++) {
         sState[i].sound = 0;
     }
-    func_8006DD60_main(&sndp->evtq, func_80077290_main(0, 0, c->heap, 1, c->maxEvents * sizeof(ALEventListItem)), c->maxEvents);
+    n_alEvtqNew(&sndp->evtq, alHeapDBAlloc(0, 0, c->heap, 1, c->maxEvents * sizeof(ALEventListItem)), c->maxEvents);
     sndp->node.next = NULL;
-    sndp->node.handler = (ALVoiceHandler)func_8006D4E8_main;
+    sndp->node.handler = (ALVoiceHandler)n_sndpVoiceHandler;
     sndp->node.clientData = sndp;
-    func_8006F8BC_main(&sndp->node);
+    n_alSynAddSndPlayer(&sndp->node);
     evt.type = 5;
     alEvtqPostEvent(&sndp->evtq, &evt, sndp->frameTime);
-    sndp->nextDelta = func_8006DDDC_main(&sndp->evtq, &sndp->nextEvent);
+    sndp->nextDelta = n_alEvtqNextEvent(&sndp->evtq, &sndp->nextEvent);
 }
 
 // libultra _sndpVoiceHandler: handle due events and return the time to the next.
-ALMicroTime func_8006D4E8_main(ALSndPlayer *sndp) {
+ALMicroTime n_sndpVoiceHandler(ALSndPlayer *sndp) {
     UnkSndpEvent6DFD0 evt;
 
     do {
@@ -80,17 +80,17 @@ ALMicroTime func_8006D4E8_main(ALSndPlayer *sndp) {
                 alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, sndp->frameTime);
                 break;
             default:
-                func_8006D578_main(&sndp->nextEvent);
+                n_handleEvent(&sndp->nextEvent);
                 break;
         }
-        sndp->nextDelta = func_8006DDDC_main(&sndp->evtq, &sndp->nextEvent);
+        sndp->nextDelta = n_alEvtqNextEvent(&sndp->evtq, &sndp->nextEvent);
     } while (sndp->nextDelta == 0);
     sndp->curTime += sndp->nextDelta;
     return sndp->nextDelta;
 }
 
 // libultra _handleEvent: act on one sound player event.
-void func_8006D578_main(ALEvent *arg0) {
+void n_handleEvent(ALEvent *arg0) {
     UnkSndpEvent6DFD0 *event = (UnkSndpEvent6DFD0 *)arg0;
     ALSndPlayer *sndp = D_800A2884_main->sndp;
     ALVoiceConfig vc;
@@ -115,39 +115,39 @@ void func_8006D578_main(ALEvent *arg0) {
             vc.fxBus = 0;
             vc.priority = state->priority;
             vc.unityPitch = 0;
-            func_8006F9D0_main(&state->voice, &vc);
+            n_alSynAllocVoice(&state->voice, &vc);
             vol = snd->envelope->attackVolume * state->vol / AL_VOL_FULL;
             tmp = state->pan - AL_PAN_CENTER + snd->samplePan;
             tmp = MAX(tmp, 0);
             pan = MIN(tmp, 127);
             pitch = state->pitch;
-            delta = func_8006DA58_main(snd->envelope->attackTime, pitch);
-            func_8006FF20_main(&state->voice, snd->wavetable);
+            delta = n_DivS32ByF32(snd->envelope->attackTime, pitch);
+            n_alSynStartVoice(&state->voice, snd->wavetable);
             state->state = 1;
-            func_80066400_main(&state->voice, pan);
-            func_8006FE70_main(&state->voice, vol, delta);
-            func_8006FDE0_main(&state->voice, pitch);
-            func_8006FD40_main(&state->voice, state->fxMix);
+            n_alSynSetPan(&state->voice, pan);
+            n_alSynSetVol(&state->voice, vol, delta);
+            n_alSynSetPitch(&state->voice, pitch);
+            n_alSynSetFXMix(&state->voice, state->fxMix);
             evt.type = AL_SNDP_DECAY_EVT;
             evt.state = state;
-            delta = func_8006DA58_main(snd->envelope->attackTime, state->pitch);
+            delta = n_DivS32ByF32(snd->envelope->attackTime, state->pitch);
             alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, delta);
             break;
         case AL_SNDP_STOP_EVT:
             if (state->state != 1 || !snd) {
                 return;
             }
-            delta = func_8006DA58_main(snd->envelope->releaseTime, state->pitch);
-            func_8006FE70_main(&state->voice, 0, delta);
+            delta = n_DivS32ByF32(snd->envelope->releaseTime, state->pitch);
+            n_alSynSetVol(&state->voice, 0, delta);
             if (delta) {
                 evt.type = AL_SNDP_END_EVT;
                 evt.state = state;
                 alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, delta);
                 state->state = 2;
             } else {
-                func_8006FFB0_main(&state->voice);
-                func_8006FBB0_main(&state->voice);
-                func_8006D9B0_main(&sndp->evtq, state);
+                n_alSynStopVoice(&state->voice);
+                n_alSynFreeVoice(&state->voice);
+                n_removeEvents(&sndp->evtq, state);
                 state->state = 0;
             }
             break;
@@ -157,7 +157,7 @@ void func_8006D578_main(ALEvent *arg0) {
                 tmp = state->pan - AL_PAN_CENTER + snd->samplePan;
                 tmp = MAX(tmp, 0);
                 pan = MIN(tmp, 127);
-                func_80066400_main(&state->voice, pan);
+                n_alSynSetPan(&state->voice, pan);
             }
             break;
         case AL_SNDP_PITCH_EVT:
@@ -166,43 +166,43 @@ void func_8006D578_main(ALEvent *arg0) {
                 state->pitch = 0.0001f;
             }
             if (state->state == 1) {
-                func_8006FDE0_main(&state->voice, state->pitch);
+                n_alSynSetPitch(&state->voice, state->pitch);
             }
             break;
         case AL_SNDP_FX_EVT:
             state->fxMix = event->data.fxMix;
             if (state->state == 1) {
-                func_8006FD40_main(&state->voice, state->fxMix);
+                n_alSynSetFXMix(&state->voice, state->fxMix);
             }
             break;
         case AL_SNDP_VOL_EVT:
             state->vol = event->data.vol;
             if (state->state == 1 && snd) {
                 decayVol = snd->envelope->decayVolume * state->vol / AL_VOL_FULL;
-                func_8006FE70_main(&state->voice, decayVol, 1000);
+                n_alSynSetVol(&state->voice, decayVol, 1000);
             }
             break;
         case AL_SNDP_DECAY_EVT:
             if (snd->envelope->decayTime != -1) {
                 decayVol = snd->envelope->decayVolume * state->vol / AL_VOL_FULL;
-                delta = func_8006DA58_main(snd->envelope->decayTime, state->pitch);
-                func_8006FE70_main(&state->voice, decayVol, delta);
+                delta = n_DivS32ByF32(snd->envelope->decayTime, state->pitch);
+                n_alSynSetVol(&state->voice, decayVol, delta);
                 evt.type = AL_SNDP_STOP_EVT;
                 evt.state = state;
                 alEvtqPostEvent(&sndp->evtq, (ALEvent *)&evt, delta);
             }
             break;
         case AL_SNDP_END_EVT:
-            func_8006FFB0_main(&state->voice);
-            func_8006FBB0_main(&state->voice);
-            func_8006D9B0_main(&sndp->evtq, state);
+            n_alSynStopVoice(&state->voice);
+            n_alSynFreeVoice(&state->voice);
+            n_removeEvents(&sndp->evtq, state);
             state->state = 0;
             break;
     }
 }
 
 // libultra _removeEvents: drop the queued events of one sound.
-void func_8006D9B0_main(ALEventQueue *evtq, void *state) {
+void n_removeEvents(ALEventQueue *evtq, void *state) {
     ALLink *thisNode;
     ALLink *nextNode;
     ALEventListItem *thisItem;
@@ -230,7 +230,7 @@ void func_8006D9B0_main(ALEventQueue *evtq, void *state) {
 }
 
 // libultra _DivS32ByF32: divide a time by a pitch, capped at the largest int.
-s32 func_8006DA58_main(s32 i, f32 f) {
+s32 n_DivS32ByF32(s32 i, f32 f) {
     f64 rd;
     int ri;
 

@@ -64,9 +64,9 @@ void func_801059A0_mgresultbattle(void) {
             break;
         }
     }
-    func_800142A0_main(0x78);
+    HmfSprInit(0x78);
     omInitObjMan(0x1E, 0x1E);
-    func_8000B690_main(1);
+    omCameraInitMulti(1);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 8000.0f);
@@ -80,7 +80,7 @@ void func_801059A0_mgresultbattle(void) {
     }
 
     if (var_a0_2 >= 4) {
-        func_80037258_main();
+        GMesGlyphKill();
         MBBackKill();
         MBBackClose();
         omOvlReturnEx(1);
@@ -139,12 +139,12 @@ void func_80105CAC_mgresultbattle(omObjData *obj) {
             }
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
-            func_8004AB0C_main(30);
+            HuAudFXFadeOutAll(30);
             step++;
             break;
         case 5:
             if (WipeStatGet() == 0) {
-                func_80037258_main();
+                GMesGlyphKill();
                 MBBackKill();
                 MBBackClose();
                 omOvlReturnEx(1);
@@ -173,8 +173,8 @@ void func_80105E64_mgresultbattle(omObjData *arg0) {
         }
         if (WipeStatGet() == 0) {
             HuAudSeqFadeOut(0x1E);
-            func_8004AB0C_main(0x1E);
-            func_80037258_main();
+            HuAudFXFadeOutAll(0x1E);
+            GMesGlyphKill();
             MBBackKill();
             MBBackClose();
             omOvlReturnEx(1);
@@ -196,7 +196,7 @@ void func_80105EF4_mgresultbattle(void) {
 }
 
 void func_80105F50_mgresultbattle(void) {
-    func_8001AC8C_main(0, func_80105F78_mgresultbattle, 0);
+    Hu3DHookFuncCreate(0, func_80105F78_mgresultbattle, 0);
 }
 
 void func_80105F78_mgresultbattle(Gfx **dl, s32 arg1, s32 arg2) {
@@ -364,16 +364,16 @@ void func_80106660_mgresultbattle(void) {
         obj = omAddObj(0x14, 4, 8, -1, NULL);
         D_80108F50_mgresultbattle[i].obj = obj;
         chr = GwPlayer[(s8)D_80108F8C_mgresultbattle[i]].chr;
-        obj->model[1] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
-        func_8001C814_main(obj->model[1], 2, 2);
-        obj->model[2] = func_8000B108_main(9, 0x2B9);
+        obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][1], 0x2B9);
+        Hu3DMotionAttrChange(obj->model[1], 2, 2);
+        obj->model[2] = ModelRead3(9, 0x2B9);
         Hu3DModelPosSet(obj->model[2], 0.0f, -5.0f, 0.0f);
-        func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-        func_8000B460_main(obj, 1, func_80017BB8_main(chr, 0x2F));
-        func_8000B460_main(obj, 2, func_80017BB8_main(chr, 0x36));
-        func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x25));
-        func_8001C5B4_main(obj->model[1], obj->motion[0]);
-        func_8001C814_main(obj->model[1], 2, 2);
+        MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+        MotionRead(obj, 1, HuCharDataIdGet(chr, 0x2F));
+        MotionRead(obj, 2, HuCharDataIdGet(chr, 0x36));
+        MotionRead(obj, 3, HuCharDataIdGet(chr, 0x25));
+        Hu3DMotionCopy(obj->model[1], obj->motion[0]);
+        Hu3DMotionAttrChange(obj->model[1], 2, 2);
         Hu3DModelPosSet(obj->model[1], D_801089D0_mgresultbattle[i].x, D_801089D0_mgresultbattle[i].y, D_801089D0_mgresultbattle[i].z);
         Hu3DModelPosSet(obj->model[2], D_801089D0_mgresultbattle[i].x, D_801089D0_mgresultbattle[i].y, D_801089D0_mgresultbattle[i].z);
         obj->trans.x = 0.0f;
@@ -399,7 +399,7 @@ void func_80106910_mgresultbattle(void) {
 
 extern void (*D_80108F54_mgresultbattle)();
 void func_801069FC_mgresultbattle(omObjData *obj);
-void func_8001C624_main(s16, s16, s16, s16, s16);
+void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
 void func_80106918_mgresultbattle(void) {
     s16 coin;
@@ -414,11 +414,11 @@ void func_80106918_mgresultbattle(void) {
         coin = GwPlayer[p].gameCoin;
         m = 1;
         if (coin > 0) {
-            func_8004ACE0_main(0x274, p);
+            CharFXPlayPlayer(0x274, p);
         } else {
             m = 2;
         }
-        func_8001C624_main(obj->model[1], HmfModelData[obj->motion[m]].unk02, 0, 20, 0);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[m]].unk02, 0, 20, 0);
     }
     D_80108F54_mgresultbattle = func_801069FC_mgresultbattle;
 }
@@ -431,7 +431,7 @@ void func_801069FC_mgresultbattle(omObjData *obj) {
     s32 i;
 
     HuPrcSleep(5);
-    while (!(func_8001C7D0_main(obj->model[1]) < 0.0f)) {
+    while (!(Hu3DMotionShiftTimeGet(obj->model[1]) < 0.0f)) {
         HuPrcVSleep();
     }
     while (TRUE) {

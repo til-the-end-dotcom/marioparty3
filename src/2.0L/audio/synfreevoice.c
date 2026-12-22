@@ -1,13 +1,13 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
-void func_80078480_main(ALSynth *drvr, ALVoice *voice) {
+void alSynFreeVoice(ALSynth *drvr, ALVoice *voice) {
     ALFilter *f;
     ALFreeParam *update;
 
     if (voice->pvoice != NULL) {
         if (voice->pvoice->offset != 0) {
-            update = (ALFreeParam *)func_8007825C_main();
+            update = (ALFreeParam *)__allocParam();
             if (update != NULL) {
                 update->delta = drvr->paramSamples + voice->pvoice->offset;
                 update->type = AL_FILTER_FREE_VOICE;
@@ -17,7 +17,7 @@ void func_80078480_main(ALSynth *drvr, ALVoice *voice) {
                 voice->pvoice = NULL;
             }
         } else {
-            func_800782F4_main(drvr, voice->pvoice);
+            _freePVoice(drvr, voice->pvoice);
             voice->pvoice = NULL;
         }
     }

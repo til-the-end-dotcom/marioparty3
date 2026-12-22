@@ -1,9 +1,9 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
-void func_80013390_main(s16, s32, s32, void (*)(s16));
-void func_800138EC_main(s16, s32, s32);
-s32 func_80013928_main(s16);
-void func_80013954_main(s16, s32);
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
+void HuParticleFlagSet(s16, s32, s32);
+s32 HuParticleFlagGet(s16);
+void HuParticleCountSet(s16, s32);
 void func_8010F04C_staff(s16, u32);
 void func_8010F3E4_staff(s16, f32, f32, f32, f32, f32, f32, s32, s32, s32);
 void func_8010F4C4_staff(s16);
@@ -16,7 +16,7 @@ typedef struct SplinePath {
     Vec *pos;
     f32 (*time)[2];
 } SplinePath;
-f32 func_80018ACC_main(f32 *, f32 *, f32);
+f32 HuCurveInterp(f32 *, f32 *, f32);
 
 typedef struct UnkStaff {
     /* 0x00 */ Vec pos;
@@ -152,10 +152,10 @@ void func_80106E20_staff(void) {
     omAddPrcObj(func_80109264_staff, 0x4000, 0, 0)->user_data = &flag[3];
     flag[4] = 0;
     omAddPrcObj(func_80107508_staff, 0x1000, 0, 0)->user_data = &flag[4];
-    grp = mes.group[func_8003A308_main((char *)&mes, "MARIO PARTY 3 STAFF", 0, -1, -1)];
-    func_80054904_main(grp, 0, 160, 120);
+    grp = mes.group[GMesStrCreateFirst((char *)&mes, "MARIO PARTY 3 STAFF", 0, -1, -1)];
+    HuSprPosSet(grp, 0, 160, 120);
     for (i = 1; i < 20; i++) {
-        func_80055458_main(grp, i, 0);
+        HuSprAlphaSet(grp, i, 0);
         HuSprAttrSet(grp, i, 0x8000);
     }
     WipeCreateIn(D_80111530_staff, 16);
@@ -172,7 +172,7 @@ void func_80106E20_staff(void) {
     }
     for (t = 0x40; t <= 0x100; t += 0x40) {
         for (i = 1; i < 20; i++) {
-            func_80055458_main(grp, i, t);
+            HuSprAlphaSet(grp, i, t);
         }
         HuPrcVSleep();
     }
@@ -182,11 +182,11 @@ void func_80106E20_staff(void) {
     }
     for (t = 0xF0; t >= 0; t -= 0x10) {
         for (i = 1; i < 20; i++) {
-            func_80055458_main(grp, i, t);
+            HuSprAlphaSet(grp, i, t);
         }
         HuPrcVSleep();
     }
-    func_8003B128_main((char *)&mes);
+    GMesKillAllSpr((char *)&mes);
     flag[0] = 2;
     HuPrcVSleep();
     flag[3] = 1;

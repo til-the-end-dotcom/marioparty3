@@ -1,9 +1,9 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
-Acmd *func_80073C10_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-Acmd *func_80074054_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-void func_800772E0_main(void *src, void *dest, s32 len);
+Acmd *alAdpcmPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
+Acmd *alRaw16Pull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
+void alCopy(void *src, void *dest, s32 len);
 
 typedef struct {
     /* 0x00 */ ALFilter filter;
@@ -20,9 +20,9 @@ typedef struct {
     /* 0x44 */ s32 memin;
 } ALLoadFilter;
 
-Acmd *func_8007459C_main(Acmd *ptr, ALLoadFilter *f, s32 tsam, s32 nbytes, s16 outp, s16 inp, u32 flags);
+Acmd *_decodeChunk(Acmd *ptr, ALLoadFilter *f, s32 tsam, s32 nbytes, s16 outp, s16 inp, u32 flags);
 
-Acmd *func_80073C10_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+Acmd *alAdpcmPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     s16 inp;
     s32 nbytes;
@@ -67,7 +67,7 @@ Acmd *func_80073C10_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     nbytes = nframes * ADPCMFBYTES;
 
     if (looped) {
-        ptr = func_8007459C_main(ptr, f, tsam, nbytes, *outp, inp, f->first);
+        ptr = _decodeChunk(ptr, f, tsam, nbytes, *outp, inp, f->first);
 
         if (f->lastsam) {
             *outp += (f->lastsam << 1);
@@ -96,7 +96,7 @@ Acmd *func_80073C10_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
             }
             nframes = (tsam + ADPCMFSIZE - 1) >> 4;
             nbytes = nframes * ADPCMFBYTES;
-            ptr = func_8007459C_main(ptr, f, tsam, nbytes, op, inp, f->first | A_LOOP);
+            ptr = _decodeChunk(ptr, f, tsam, nbytes, op, inp, f->first | A_LOOP);
 
             aDMEMMove(ptr++, op + (f->lastsam << 1), bEnd, nSam << 1);
         }
@@ -122,7 +122,7 @@ Acmd *func_80073C10_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
 
     if ((nOver - (nOver & 0xF)) < outCount) {
         decoded = 1;
-        ptr = func_8007459C_main(ptr, f, nSam - nOver, nbytes, *outp, inp, f->first);
+        ptr = _decodeChunk(ptr, f, nSam - nOver, nbytes, *outp, inp, f->first);
 
         if (f->lastsam) {
             *outp += (f->lastsam << 1);
@@ -151,7 +151,7 @@ Acmd *func_80073C10_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
-Acmd *func_80074054_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+Acmd *alRaw16Pull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALLoadFilter *f = (ALLoadFilter *)filter;
     s32 dramAlign;
@@ -259,7 +259,7 @@ Acmd *func_80074054_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
-void func_800743F0_main(void *filter, s32 paramID, void *param) {
+void alLoadParam(void *filter, s32 paramID, void *param) {
     ALLoadFilter *a = (ALLoadFilter *)filter;
     ALFilter *f = (ALFilter *)filter;
 
@@ -270,21 +270,21 @@ void func_800743F0_main(void *filter, s32 paramID, void *param) {
             a->sample = 0;
             switch (a->table->type) {
                 case AL_ADPCM_WAVE:
-                    f->handler = func_80073C10_main;
+                    f->handler = alAdpcmPull;
                     a->table->len = ADPCMFBYTES * ((s32)(a->table->len / ADPCMFBYTES));
                     a->bookSize = 2 * a->table->waveInfo.adpcmWave.book->order * a->table->waveInfo.adpcmWave.book->npredictors * ADPCMVSIZE;
                     if (a->table->waveInfo.adpcmWave.loop) {
                         a->loop.start = a->table->waveInfo.adpcmWave.loop->start;
                         a->loop.end = a->table->waveInfo.adpcmWave.loop->end;
                         a->loop.count = a->table->waveInfo.adpcmWave.loop->count;
-                        func_800772E0_main(a->table->waveInfo.adpcmWave.loop->state, a->lstate, sizeof(ADPCM_STATE));
+                        alCopy(a->table->waveInfo.adpcmWave.loop->state, a->lstate, sizeof(ADPCM_STATE));
                     } else {
                         a->loop.start = a->loop.end = a->loop.count = 0;
                     }
                     break;
 
                 case AL_RAW16_WAVE:
-                    f->handler = func_80074054_main;
+                    f->handler = alRaw16Pull;
                     if (a->table->waveInfo.rawWave.loop) {
                         a->loop.start = a->table->waveInfo.rawWave.loop->start;
                         a->loop.end = a->table->waveInfo.rawWave.loop->end;
@@ -323,7 +323,7 @@ void func_800743F0_main(void *filter, s32 paramID, void *param) {
     }
 }
 
-Acmd *func_8007459C_main(Acmd *ptr, ALLoadFilter *f, s32 tsam, s32 nbytes, s16 outp, s16 inp, u32 flags) {
+Acmd *_decodeChunk(Acmd *ptr, ALLoadFilter *f, s32 tsam, s32 nbytes, s16 outp, s16 inp, u32 flags) {
     s32 dramAlign, dramLoc;
 
     if (nbytes > 0) {

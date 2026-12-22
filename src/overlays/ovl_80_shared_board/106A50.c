@@ -246,8 +246,8 @@ static void MBStatusNumUpdate(s32 playerIndex) {
             coinDigits.digits[HUNDREDS] = DIGIT_X;
         }
         for (i = 0; i < ARRAY_COUNT(coinDigits.digits); i++) {
-            func_80055140_main(playerBoardStatus->playerIndex, i + COINS_HUNDREDS_DIGIT, coinDigits.digits[i], 0);
-            func_800550F4_main(playerBoardStatus->playerIndex, i + COINS_HUNDREDS_DIGIT, 1);
+            HuSprAnmSet(playerBoardStatus->playerIndex, i + COINS_HUNDREDS_DIGIT, coinDigits.digits[i], 0);
+            HuSprAnmModeSet(playerBoardStatus->playerIndex, i + COINS_HUNDREDS_DIGIT, 1);
         }
 
         playerBoardStatus->prevCoins = GwPlayer[playerIndex].coin;
@@ -255,18 +255,18 @@ static void MBStatusNumUpdate(s32 playerIndex) {
 
     if (playerBoardStatus->prevStars != GwPlayer[playerIndex].star) {
         if (GwPlayer[playerIndex].star > STARS_MAX) {
-            func_80055140_main(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, 9, 0);
-            func_80055140_main(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, 9, 0);
+            HuSprAnmSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, 9, 0);
+            HuSprAnmSet(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, 9, 0);
         } else {
             if (GwPlayer[playerIndex].star > (STARS_MAX % 10)) {
-                func_80055140_main(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, (GwPlayer[playerIndex].star / 10), 0);
+                HuSprAnmSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, (GwPlayer[playerIndex].star / 10), 0);
             } else {
-                func_80055140_main(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, DIGIT_X, 0);
+                HuSprAnmSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, DIGIT_X, 0);
             }
-            func_80055140_main(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, GwPlayer[playerIndex].star % 10, 0);
+            HuSprAnmSet(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, GwPlayer[playerIndex].star % 10, 0);
         }
-        func_800550F4_main(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, 1);
-        func_800550F4_main(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, 1);
+        HuSprAnmModeSet(playerBoardStatus->playerIndex, STARS_TENS_DIGIT, 1);
+        HuSprAnmModeSet(playerBoardStatus->playerIndex, STARS_ONES_DIGIT, 1);
 
         playerBoardStatus->prevStars = GwPlayer[playerIndex].star;
     }
@@ -276,7 +276,7 @@ static void MBStatusNumUpdate(s32 playerIndex) {
     for (i = 0; i < ARRAY_COUNT(coinDigits.unk_08); i++) {
         if ((i != 0 && playerBoardStatus->counts[i] != coinDigits.unk_08[i]) || (i == 0 && D_801055E8_shared_board[playerIndex] != NULL)) {
             if (playerBoardStatus->unk2[i] == 0) {
-                func_800550B4_main(playerBoardStatus->playerIndex, i + 2, 1.0f);
+                HuSprAnmSpeedSet(playerBoardStatus->playerIndex, i + 2, 1.0f);
                 playerBoardStatus->unk2[i] = 0xF;
             }
         }
@@ -285,22 +285,22 @@ static void MBStatusNumUpdate(s32 playerIndex) {
             playerBoardStatus->unk2[i]--;
             if (playerBoardStatus->unk2[i] == 0) {
                 if (i != 0 || D_801055E8_shared_board[playerIndex] == NULL) {
-                    func_80055140_main(playerBoardStatus->playerIndex, i + 2, 0, 0);
-                    func_800550B4_main(playerBoardStatus->playerIndex, i + 2, 0.0f);
-                    func_800550F4_main(playerBoardStatus->playerIndex, i + 2, 1);
+                    HuSprAnmSet(playerBoardStatus->playerIndex, i + 2, 0, 0);
+                    HuSprAnmSpeedSet(playerBoardStatus->playerIndex, i + 2, 0.0f);
+                    HuSprAnmModeSet(playerBoardStatus->playerIndex, i + 2, 1);
                 }
             }
         }
         playerBoardStatus->counts[i] = coinDigits.unk_08[i];
     }
     if (playerBoardStatus->unk1 != -1) {
-        func_80055140_main(playerBoardStatus->playerIndex, DIGIT_X, playerBoardStatus->unk1, 0);
-        func_800550F4_main(playerBoardStatus->playerIndex, DIGIT_X, 1);
+        HuSprAnmSet(playerBoardStatus->playerIndex, DIGIT_X, playerBoardStatus->unk1, 0);
+        HuSprAnmModeSet(playerBoardStatus->playerIndex, DIGIT_X, 1);
         return;
     }
     if (playerBoardStatus->prevRank != BoardPlayerRankCalc(playerIndex)) {
-        func_80055140_main(playerBoardStatus->playerIndex, DIGIT_X, BoardPlayerRankCalc(playerIndex), 0);
-        func_800550F4_main(playerBoardStatus->playerIndex, DIGIT_X, 1);
+        HuSprAnmSet(playerBoardStatus->playerIndex, DIGIT_X, BoardPlayerRankCalc(playerIndex), 0);
+        HuSprAnmModeSet(playerBoardStatus->playerIndex, DIGIT_X, 1);
         playerBoardStatus->prevRank = BoardPlayerRankCalc(playerIndex);
     }
 }
@@ -355,15 +355,15 @@ static void MBStatusMain(omObjData *obj) {
                                     continue;
                                 }
 
-                                func_80055024_main(temp_s2->playerIndex, j, D_80105588_shared_board[GwPlayer[i].itemNo[j - 11] + 10], 0);
-                                func_800550F4_main(temp_s2->playerIndex, j, 0);
+                                HuSprResSet(temp_s2->playerIndex, j, D_80105588_shared_board[GwPlayer[i].itemNo[j - 11] + 10], 0);
+                                HuSprAnmModeSet(temp_s2->playerIndex, j, 0);
                                 HuSprPriSet(temp_s2->playerIndex, j, (i * 5) + 0x478E);
                                 HuSprAttrSet(temp_s2->playerIndex, j, 0);
                                 var_v1 = j;
                                 if (i >= 2) {
                                     var_v1 = j + 3;
                                 }
-                                func_80054904_main(temp_s2->playerIndex, j, D_801018E4_shared_board[var_v1][0], D_801018E4_shared_board[var_v1][1]);
+                                HuSprPosSet(temp_s2->playerIndex, j, D_801018E4_shared_board[var_v1][0], D_801018E4_shared_board[var_v1][1]);
                                 HuSprAttrSet(temp_s2->playerIndex, j, 0x8000);
                                 if (D_80101790_shared_board != 0) {
                                     break;
@@ -416,7 +416,7 @@ static void MBStatusMain(omObjData *obj) {
                     temp_s2->yPos = temp_s2->unk_1C;
                     temp_s2->unkE = -1;
                 }
-                func_80054904_main(temp_s2->playerIndex, 0,
+                HuSprPosSet(temp_s2->playerIndex, 0,
                                     (s16)((s32)(temp_s2->xPos + 0.5f) + ITEMS_POS_OFFSET_X),
                                     (s16)((s32)(temp_s2->yPos + 0.5f) + ITEMS_POS_OFFSET_Y));
             }
@@ -433,7 +433,7 @@ static void MBStatusMain(omObjData *obj) {
                     D_801055CC_shared_board.y += D_801055D4_shared_board.y;
                     D_801055D4_shared_board.x += D_801055DC_shared_board.x;
                     D_801055D4_shared_board.y += D_801055DC_shared_board.y;
-                    func_80054904_main(D_801055C2_shared_board, 0,
+                    HuSprPosSet(D_801055C2_shared_board, 0,
                                         D_801055CC_shared_board.x,
                                         D_801055CC_shared_board.y);
                 }
@@ -447,11 +447,11 @@ static void MBStatusCharSprCreate(s32 playerIndex) {
     s16 temp_s1;
 
     temp_s1 = mbStatusData[playerIndex].playerIndex;
-    func_80055024_main(temp_s1, 1, D_80105588_shared_board[playerIndex + 1], 0);
-    func_800550F4_main(temp_s1, 1, 0);
+    HuSprResSet(temp_s1, 1, D_80105588_shared_board[playerIndex + 1], 0);
+    HuSprAnmModeSet(temp_s1, 1, 0);
     HuSprPriSet(temp_s1, 1, ((playerIndex * 5) + 0x4790));
     HuSprAttrSet(temp_s1, 1, 0);
-    func_80054904_main(temp_s1, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
+    HuSprPosSet(temp_s1, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
 }
 
 static void MBStatusIconSprCreate(s32 arg0) {
@@ -459,14 +459,14 @@ static void MBStatusIconSprCreate(s32 arg0) {
     s16 temp_s2 = mbStatusData[arg0].playerIndex;
 
     for (i = 0; i < 2; i++) {
-        func_80055024_main(temp_s2, i + 2, D_80105588_shared_board[i + 5], 0);
+        HuSprResSet(temp_s2, i + 2, D_80105588_shared_board[i + 5], 0);
         HuSprPriSet(temp_s2, i + 2, ((arg0 * 5) + 0x4790));
         HuSprAttrReset(temp_s2, i + 2, 0xFFFF);
         HuSprAttrSet(temp_s2, i + 2, 0x1000);
-        func_800552DC_main(temp_s2, i + 2, 0.0f);
-        func_80054904_main(temp_s2, i + 2, D_801018E4_shared_board[i + 2][0], D_801018E4_shared_board[i + 2][1]);
-        func_800550B4_main(temp_s2, i + 2, 0.0f);
-        func_80055458_main(temp_s2, i + 2, 0x100);
+        HuSprZRotSet(temp_s2, i + 2, 0.0f);
+        HuSprPosSet(temp_s2, i + 2, D_801018E4_shared_board[i + 2][0], D_801018E4_shared_board[i + 2][1]);
+        HuSprAnmSpeedSet(temp_s2, i + 2, 0.0f);
+        HuSprAlphaSet(temp_s2, i + 2, 0x100);
     }
 }
 
@@ -479,19 +479,19 @@ static void MBStatusNumSprCreate(s32 arg0) {
     temp_s4->prevCoins = -1;
     temp_s4->prevStars = -1;
     temp_v0 = DataRead(0x1300CF);
-    temp_s4->unk_3A = func_80055810_main(temp_v0);
+    temp_s4->unk_3A = HuSprResRead(temp_v0);
     temp_s2 = temp_s4->playerIndex;
     for (i = 0; i < 5; i++) {
-        func_80055024_main(temp_s2, i + 4, temp_s4->unk_3A, 0);
-        func_800550F4_main(temp_s2, i + 4, 1);
-        func_80055140_main(temp_s2, i + 4, 0xA, 0);
+        HuSprResSet(temp_s2, i + 4, temp_s4->unk_3A, 0);
+        HuSprAnmModeSet(temp_s2, i + 4, 1);
+        HuSprAnmSet(temp_s2, i + 4, 0xA, 0);
         HuSprPriSet(temp_s2, i + 4, ((arg0 * 5) + 0x4790));
         HuSprAttrReset(temp_s2, i + 4, 0xFFFF);
         HuSprAttrSet(temp_s2, i + 4, 0);
-        func_80054904_main(temp_s2, i + 4, D_801018E4_shared_board[i + 4][0], D_801018E4_shared_board[i + 4][1]);
-        func_80055420_main(temp_s2, i + 4, 0xFF, 0xFF, 0xFF);
-        func_80055458_main(temp_s2, i + 4, 0x100);
-        func_800552DC_main(temp_s2, i + 4, 0.0f);
+        HuSprPosSet(temp_s2, i + 4, D_801018E4_shared_board[i + 4][0], D_801018E4_shared_board[i + 4][1]);
+        HuSprColorSet(temp_s2, i + 4, 0xFF, 0xFF, 0xFF);
+        HuSprAlphaSet(temp_s2, i + 4, 0x100);
+        HuSprZRotSet(temp_s2, i + 4, 0.0f);
     }
     DataClose(temp_v0);
 }
@@ -501,10 +501,10 @@ static void MBStatusBackSprCreate(s32 playerNo) {
     s16 temp_v0 = HuSprGrpCreate(0xE, 2);
 
     temp_s0->playerIndex = temp_v0;
-    func_80055024_main(temp_v0, 0, D_80105588_shared_board[0], 0);
+    HuSprResSet(temp_v0, 0, D_80105588_shared_board[0], 0);
     HuSprPriSet(temp_v0, 0, ((playerNo * 5) + 0x4790));
     HuSprAttrSet(temp_v0, 0, 0x1000);
-    func_80054904_main(temp_v0, 0, 0, 0);
+    HuSprPosSet(temp_v0, 0, 0, 0);
 }
 
 static void MBStatusRankSprCreate(s32 playerNo) {
@@ -513,23 +513,23 @@ static void MBStatusRankSprCreate(s32 playerNo) {
 
     temp_v0->prevRank = -1;
     temp_s0 = temp_v0->playerIndex;
-    func_80055024_main(temp_s0, 0xA, D_80105588_shared_board[8], 0);
-    func_800550F4_main(temp_s0, 0xA, 1);
-    func_80055140_main(temp_s0, 0xA, 0, 0);
+    HuSprResSet(temp_s0, 0xA, D_80105588_shared_board[8], 0);
+    HuSprAnmModeSet(temp_s0, 0xA, 1);
+    HuSprAnmSet(temp_s0, 0xA, 0, 0);
     HuSprPriSet(temp_s0, 0xA, ((playerNo * 5) + 0x478F));
     HuSprAttrSet(temp_s0, 0xA, 0);
-    func_80054904_main(temp_s0, 0xA, D_801018E4_shared_board[10][0], D_801018E4_shared_board[10][1]);
+    HuSprPosSet(temp_s0, 0xA, D_801018E4_shared_board[10][0], D_801018E4_shared_board[10][1]);
 }
 
 static void MBStatusComSprCreate(s32 playerNo) {
     s16 temp_s2;
 
     temp_s2 = mbStatusData[playerNo].playerIndex;
-    func_80055024_main(temp_s2, 9, D_80105588_shared_board[9], 0);
-    func_800550F4_main(temp_s2, 9, 0);
+    HuSprResSet(temp_s2, 9, D_80105588_shared_board[9], 0);
+    HuSprAnmModeSet(temp_s2, 9, 0);
     HuSprPriSet(temp_s2, 9, ((playerNo * 5) + 0x478E));
     HuSprAttrSet(temp_s2, 9, 0);
-    func_80054904_main(temp_s2, 9, D_801018E4_shared_board[9][0], D_801018E4_shared_board[9][1]);
+    HuSprPosSet(temp_s2, 9, D_801018E4_shared_board[9][0], D_801018E4_shared_board[9][1]);
     if (!(GwPlayer[playerNo].stat & 1)) {
         HuSprAttrSet(temp_s2, 9, 0x8000);
     }
@@ -544,15 +544,15 @@ static void MBStatusItemIconSprCreate(s32 playerNo) {
     for (i = 0; i < ARRAY_COUNT(GwPlayer->itemNo); i++) {
         curItem = GwPlayer[playerNo].itemNo[i];
         curItem = (curItem == -1) ? 0 : curItem;
-        func_80055024_main(temp_s3, i + 0xB, D_80105588_shared_board[curItem + 10], 0);
-        func_800550F4_main(temp_s3, i + 0xB, 0);
+        HuSprResSet(temp_s3, i + 0xB, D_80105588_shared_board[curItem + 10], 0);
+        HuSprAnmModeSet(temp_s3, i + 0xB, 0);
         HuSprPriSet(temp_s3, i + 0xB, ((playerNo * 5) + 0x478E));
         HuSprAttrSet(temp_s3, i + 0xB, 0);
         var_s1 = i + 0xB;
         if (playerNo >= 2) {
             var_s1 = i + 0xE;
         }
-        func_80054904_main(temp_s3, i + 0xB, D_801018E4_shared_board[var_s1][0], D_801018E4_shared_board[var_s1][1]);
+        HuSprPosSet(temp_s3, i + 0xB, D_801018E4_shared_board[var_s1][0], D_801018E4_shared_board[var_s1][1]);
         if (GwPlayer[playerNo].itemNo[i] == -1) {
             HuSprAttrSet(temp_s3, i + 0xB, 0x8000);
         }
@@ -569,37 +569,37 @@ static void MBStatusAnimCreate(void) {
     spriteIDs = D_80105588_shared_board;
     // unk sprite id
     temp_v0 = DataRead(0x13010F);
-    spriteIDs[0] = func_80055810_main(temp_v0);
+    spriteIDs[0] = HuSprResRead(temp_v0);
     DataClose(temp_v0);
 
     // create player sprite ids
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
         temp_v0 = DataRead(D_80101944_shared_board[GwPlayer[i].chr]);
-        spriteIDs[i + 1] = func_80055810_main(temp_v0);
+        spriteIDs[i + 1] = HuSprResRead(temp_v0);
         DataClose(temp_v0);
     }
 
     // create coin and star sprite ids
     for (i = 0; i < ARRAY_COUNT(sp10); i++) {
         temp_v0 = DataRead(sp10[i]);
-        spriteIDs[i + 5] = func_80055810_main(temp_v0);
+        spriteIDs[i + 5] = HuSprResRead(temp_v0);
         DataClose(temp_v0);
     }
 
     // create placement sprite id
     temp_v0 = DataRead(0x130110);
-    spriteIDs[8] = func_80055810_main(temp_v0);
+    spriteIDs[8] = HuSprResRead(temp_v0);
     DataClose(temp_v0);
 
     // create COM text sprite id
     temp_v0 = DataRead(0x1300D1);
-    spriteIDs[9] = func_80055810_main(temp_v0);
+    spriteIDs[9] = HuSprResRead(temp_v0);
     DataClose(temp_v0);
 
     // create item sprite ids
     for (i = 0; i < ITEMS_END; i++) {
         temp_v0 = DataRead(D_801019D0_shared_board[i]);
-        spriteIDs[i + 10] = func_80055810_main(temp_v0);
+        spriteIDs[i + 10] = HuSprResRead(temp_v0);
         DataClose(temp_v0);
     }
 }
@@ -726,7 +726,7 @@ void func_800F4730_shared_board(void) {
 
 void MBStatusColorSet(u32 playerNo, s32 turnStatus) {
     if (playerNo < MB_MAX_PLAYERS) {
-        func_80055420_main(mbStatusData[playerNo].playerIndex, 0, D_8010188C_shared_board[turnStatus].r, D_8010188C_shared_board[turnStatus].g, D_8010188C_shared_board[turnStatus].b);
+        HuSprColorSet(mbStatusData[playerNo].playerIndex, 0, D_8010188C_shared_board[turnStatus].r, D_8010188C_shared_board[turnStatus].g, D_8010188C_shared_board[turnStatus].b);
         mbStatusData[playerNo].spaceType = turnStatus;
     }
 }
@@ -751,7 +751,7 @@ void MBStatusPosSet(s32 playerIndex, s16 arg1, s16 arg2) {
     boardStatus->yPos = arg2;
     boardStatus->unk_20 = boardStatus->unk_24 = 0;
     boardStatus->unkE = -2;
-    func_80054904_main(boardStatus->playerIndex, 0, arg1 + ITEMS_POS_OFFSET_X, arg2 + ITEMS_POS_OFFSET_Y);
+    HuSprPosSet(boardStatus->playerIndex, 0, arg1 + ITEMS_POS_OFFSET_X, arg2 + ITEMS_POS_OFFSET_Y);
 }
 
 void MBStatusDispSideSet(s32 playerNo, s32 arg1) {
@@ -1032,12 +1032,12 @@ void MBVsSprCreate(void) {
         D_801055C2_shared_board = HuSprGrpCreate(1, 0);
         temp_s0 = DataRead(0x130115);
         D_801055CC_shared_board.y = 158.0f;
-        D_801055C4_shared_board = func_80055810_main(temp_s0);
+        D_801055C4_shared_board = HuSprResRead(temp_s0);
         DataClose(temp_s0);
-        func_80055024_main(D_801055C2_shared_board, 0, D_801055C4_shared_board, 0);
+        HuSprResSet(D_801055C2_shared_board, 0, D_801055C4_shared_board, 0);
         HuSprPriSet(D_801055C2_shared_board, 0, 0x4780);
         HuSprAttrSet(D_801055C2_shared_board, 0, 0x1000);
-        func_80054904_main(D_801055C2_shared_board, 0, 0xA0, D_801055CC_shared_board.y);
+        HuSprPosSet(D_801055C2_shared_board, 0, 0xA0, D_801055CC_shared_board.y);
         HuSprScaleSet(D_801055C2_shared_board, 0, 0.0f, 0.0f);
         D_801055C8_shared_board = 0.0f;
         D_801055CC_shared_board.x = 160.0f;
@@ -1054,12 +1054,12 @@ void MBVsSprCreateY(f32 arg0, f32 arg1) {
         D_801055C2_shared_board = HuSprGrpCreate(1, 5);
         temp_s0 = DataRead(0x130115);
         D_801055CC_shared_board.y = arg1;
-        D_801055C4_shared_board = func_80055810_main(temp_s0);
+        D_801055C4_shared_board = HuSprResRead(temp_s0);
         DataClose(temp_s0);
-        func_80055024_main(D_801055C2_shared_board, 0, D_801055C4_shared_board, 0);
+        HuSprResSet(D_801055C2_shared_board, 0, D_801055C4_shared_board, 0);
         HuSprPriSet(D_801055C2_shared_board, 0, 0x4780);
         HuSprAttrSet(D_801055C2_shared_board, 0, 0x1000);
-        func_80054904_main(D_801055C2_shared_board, 0, 0xA0, D_801055CC_shared_board.y);
+        HuSprPosSet(D_801055C2_shared_board, 0, 0xA0, D_801055CC_shared_board.y);
         HuSprScaleSet(D_801055C2_shared_board, 0, 0.0f, 0.0f);
         D_801055C8_shared_board = 0.0f;
         D_801055CC_shared_board.x = arg0;
@@ -1300,9 +1300,9 @@ static void MBStatusItemSprCreate(s32 playerNo, s32 arg1) {
         }
 
         if (var_s2 != NULL) {
-            temp_s7->unk_40[i] = func_80055810_main(var_s2);
+            temp_s7->unk_40[i] = HuSprResRead(var_s2);
             DataClose(var_s2);
-            func_80055024_main(temp_s5, i + 2, temp_s7->unk_40[i], 0);
+            HuSprResSet(temp_s5, i + 2, temp_s7->unk_40[i], 0);
             if (i != 0) {
                 HuSprPriSet(temp_s5, i + 2, (playerNo * 5) + 0x4790);
             } else {
@@ -1310,21 +1310,21 @@ static void MBStatusItemSprCreate(s32 playerNo, s32 arg1) {
             }
             HuSprAttrSet(temp_s5, i + 2, 0x180C);
             HuSprAttrReset(temp_s5, i + 2, 0x8000);
-            func_800552DC_main(temp_s5, i + 2, 0.0f);
+            HuSprZRotSet(temp_s5, i + 2, 0.0f);
             if (GwPlayer[playerNo].itemNo[0] != ITEM_NONE) {
                 if (arg1 != 0) {
                     MBStatusItemPosGet(playerNo, i, &sp10, &sp14);
-                    func_80054904_main(temp_s7->playerIndex, i + 2, sp10, sp14);
+                    HuSprPosSet(temp_s7->playerIndex, i + 2, sp10, sp14);
                 } else {
                     switch (i) {
                         case 0:
-                            func_80054904_main(temp_s5, i + 2, (i * 0x12) + 3, 5);
+                            HuSprPosSet(temp_s5, i + 2, (i * 0x12) + 3, 5);
                             break;
                         case 1:
-                            func_80054904_main(temp_s5, i + 2, (i * 0x12) + 3, -5);
+                            HuSprPosSet(temp_s5, i + 2, (i * 0x12) + 3, -5);
                             break;
                         case 2:
-                            func_80054904_main(temp_s5, i + 2, (i * 0x12) + 3, 5);
+                            HuSprPosSet(temp_s5, i + 2, (i * 0x12) + 3, 5);
                             break;
                     }
                 }
@@ -1336,17 +1336,17 @@ static void MBStatusItemSprCreate(s32 playerNo, s32 arg1) {
                     xPos = xPos + 22.0f;
                     xPos = xPos - 4.0f;
 
-                    func_80054904_main(temp_s7->playerIndex, 2, xPos, yPos);
+                    HuSprPosSet(temp_s7->playerIndex, 2, xPos, yPos);
                 } else {
-                    func_80054904_main(temp_s5, 2, 0x12, 0);
+                    HuSprPosSet(temp_s5, 2, 0x12, 0);
                 }
             }
             HuSprScaleSet(temp_s5, i + 2, 1.0f, 1.0f);
-            func_800550B4_main(temp_s5, i + 2, 0.0f);
+            HuSprAnmSpeedSet(temp_s5, i + 2, 0.0f);
             if (playerNo == GwSystem.current_player_index) {
-                func_80055458_main(temp_s5, i + 2, 0x100);
+                HuSprAlphaSet(temp_s5, i + 2, 0x100);
             } else {
-                func_80055458_main(temp_s5, i + 2, 0x80);
+                HuSprAlphaSet(temp_s5, i + 2, 0x80);
             }
 
         } else {
@@ -1409,23 +1409,23 @@ void MBStatusItemDispSet(s32 playerNo, s32 arg1) {
             case TRUE:
                 for (i = 0; i < 2; i++) {
                     HuSprAttrSet(temp_s2->playerIndex, i + 2, 0x8000);
-                    func_800550F4_main(temp_s2->playerIndex, i + 2, 0);
+                    HuSprAnmModeSet(temp_s2->playerIndex, i + 2, 0);
                 }
 
                 HuSprKill(temp_s2->unk_3A);
 
                 for (i = 0; i < 5; i++) {
                     HuSprAttrSet(temp_s2->playerIndex, i + 4, 0x8000);
-                    func_800550F4_main(temp_s2->playerIndex, i + 4, 0);
+                    HuSprAnmModeSet(temp_s2->playerIndex, i + 4, 0);
                 }
 
                 temp_s2->unk_3A = -1;
                 HuSprAttrSet(temp_s2->playerIndex, 0xA, 0x8000);
-                func_800550F4_main(temp_s2->playerIndex, 0xA, 0);
+                HuSprAnmModeSet(temp_s2->playerIndex, 0xA, 0);
 
                 for (i = 0; i < ARRAY_COUNT(GwPlayer->itemNo); i++) {
                     HuSprAttrSet(temp_s2->playerIndex, i + 0x0B, 0x8000);
-                    func_800550F4_main(temp_s2->playerIndex, i + 0x0B, 0);
+                    HuSprAnmModeSet(temp_s2->playerIndex, i + 0x0B, 0);
                 }
                 MBStatusItemSprCreate(playerNo, 0);
                 break;
@@ -1461,7 +1461,7 @@ void MBStatusItemOfsApply(s32 playerNo, s32 arg1, f32 arg2, f32 arg3) {
     MBStatusSprPosGet(temp_s1, arg1 + 2, &temp_f20, &temp_f22);
     temp_f20 += arg2;
     temp_f22 += arg3;
-    func_80054904_main(temp_s1, arg1 + 2, temp_f20, temp_f22);
+    HuSprPosSet(temp_s1, arg1 + 2, temp_f20, temp_f22);
 }
 
 void func_800F6848_shared_board(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3) {
@@ -1469,15 +1469,15 @@ void func_800F6848_shared_board(s32 playerNo, s32 arg1, f32 *arg2, f32 *arg3) {
 }
 
 void MBStatusItemPosSet(s32 playerNo, s32 arg1, s16 arg2, s16 arg3) {
-    func_80054904_main(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2, arg3);
+    HuSprPosSet(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2, arg3);
 }
 
 void MBStatusItemTPLvlSet(s32 playerNo, s32 arg1, s16 arg2) {
-    func_80055458_main(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2);
+    HuSprAlphaSet(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2);
 }
 
 void MBStatusItemRotSet(s32 playerNo, s32 arg1, f32 arg2) {
-    func_800552DC_main(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2);
+    HuSprZRotSet(mbStatusData[playerNo].playerIndex, (arg1 + 2), arg2);
 }
 
 void MBStatusItemScaleSet(s32 playerNo, s32 arg1, f32 arg2, f32 arg3) {
@@ -1533,24 +1533,24 @@ void MBStatusShrink(s32 playerNo) {
             temp_s2 = &mbStatusData[i];
             if (temp_s2->uiUpdatePaused == TRUE) {
                 func_800F6A88_shared_board(temp_s2->playerIndex, 2);
-                func_80054904_main(temp_s2->playerIndex, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
+                HuSprPosSet(temp_s2->playerIndex, 1, D_801018E4_shared_board[1][0], D_801018E4_shared_board[1][1]);
                 if (GwPlayer[i].itemNo[0] != ITEM_NONE) {
                     // used for item positions when closing items screen
                     for (j = 0; j < ARRAY_COUNT(GwPlayer->itemNo); j++) {
                         switch (j) {
                             case 0:
-                                func_80054904_main(temp_s2->playerIndex, j + 2, j * 0x12 + 3, 5);
+                                HuSprPosSet(temp_s2->playerIndex, j + 2, j * 0x12 + 3, 5);
                                 break;
                             case 1:
-                                func_80054904_main(temp_s2->playerIndex, j + 2, j * 0x12 + 3, -5);
+                                HuSprPosSet(temp_s2->playerIndex, j + 2, j * 0x12 + 3, -5);
                                 break;
                             case 2:
-                                func_80054904_main(temp_s2->playerIndex, j + 2, j * 0x12 + 3, 5);
+                                HuSprPosSet(temp_s2->playerIndex, j + 2, j * 0x12 + 3, 5);
                                 break;
                         }
                     }
                 } else {
-                    func_80054904_main(temp_s2->playerIndex, 2, 0x12, 0);
+                    HuSprPosSet(temp_s2->playerIndex, 2, 0x12, 0);
                 }
             }
         }
@@ -1618,14 +1618,14 @@ void MBStatusGrow(s32 playerNo) {
                 func_800F6A88_shared_board(temp_s2->playerIndex, 0);
                 sp10 = PlayerBoardStatusRootPosition[i][0] + ITEMS_POS_OFFSET_X;
                 sp14 = PlayerBoardStatusRootPosition[i][1] + ITEMS_POS_OFFSET_Y;
-                func_80054904_main(temp_s2->playerIndex, 1, sp10, sp14);
+                HuSprPosSet(temp_s2->playerIndex, 1, sp10, sp14);
                 if (GwPlayer[i].itemNo[0] != ITEM_NONE) {
                     for (j = 0; j < ARRAY_COUNT(GwPlayer->itemNo); j++) {
                         MBStatusItemPosGet(i, j, &sp10, &sp14);
-                        func_80054904_main(temp_s2->playerIndex, j + 2, sp10, sp14);
+                        HuSprPosSet(temp_s2->playerIndex, j + 2, sp10, sp14);
                     }
                 } else {
-                    func_80054904_main(temp_s2->playerIndex, 2, (sp10 + 0x12), sp14);
+                    HuSprPosSet(temp_s2->playerIndex, 2, (sp10 + 0x12), sp14);
                 }
             }
         }

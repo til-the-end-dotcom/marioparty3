@@ -35,13 +35,13 @@ void opDemoEventSetup(void);
 void opDemoEventKill(void);
 s32 opBtnStartCheck(void);
 s32 opDemoEndGet(void);
-void func_80050064_main(s32);
+void SLSaveCommon(s32);
 
 void opDemoMain(void) {
     Process *cur;
     Process *child;
 
-    func_8001F38C_main(0, 0, 0);
+    Hu3DBGColorSet(0, 0, 0);
     opDemoEventSetup();
     cur = HuPrcCurrentGet();
     child = opDemoEventCreate();
@@ -77,14 +77,14 @@ exit:
         omDelPrcObj(child);
     }
     opDemoEventKill();
-    func_8005F524_main();
+    HuWinAllKill();
     omOvlKill();
     if (omovlevtno == 0) {
         omOvlGotoEx(0x7A, 0, 0x82);
     } else if (omovlevtno == 1) {
         if (!_CheckFlag(0x32)) {
             _SetFlag(0x32);
-            func_80050064_main(1);
+            SLSaveCommon(1);
         }
         omOvlReturnEx(1);
     } else {
@@ -109,7 +109,7 @@ void opTitleMain(void) {
     Process *child;
     s32 i;
 
-    func_8001F38C_main(0, 0x40, 0x40);
+    Hu3DBGColorSet(0, 0x40, 0x40);
     i = 0;
     opTitleSetup();
     cur = HuPrcCurrentGet();
@@ -130,7 +130,7 @@ void opTitleMain(void) {
                 omDelPrcObj(child);
             }
             opTitleKill();
-            func_8005F524_main();
+            HuWinAllKill();
             omOvlKill();
             omOvlGotoEx(0x79, 0, 0x91);
             omDelPrcObj(NULL);
@@ -154,7 +154,7 @@ void opTitleMain(void) {
         omDelPrcObj(child);
     }
     opTitleKill();
-    func_8005F524_main();
+    HuWinAllKill();
     omOvlKill();
     omOvlGotoEx(0x58, 1, 0x90);
     omDelPrcObj(NULL);

@@ -38,7 +38,7 @@ typedef struct CcDepth {
 } CcDepth;
 extern omObjData *D_8010C3C4_cosmic_coaster;
 
-void func_80047C0C_main(s32, s32);
+void omMakeGroup(s32, s32);
 extern s32 D_8010BEE0_cosmic_coaster[];
 extern s32 D_8010BF0C_cosmic_coaster[];
 extern s16 D_8010C390_cosmic_coaster[2];
@@ -67,10 +67,10 @@ extern omObjData *D_8010C3C0_cosmic_coaster;
 extern f32 D_8010BB38_cosmic_coaster[];
 void func_80106530_cosmic_coaster(s16);
 
-void func_8000B710_main(s32);
-s16 func_8000D658_main(s32, s32);
-void func_8001766C_main(void);
-void func_80045C2C_main(void);
+void omCameraViewAddMulti(s32);
+s16 HuParticleBurstCreate(s32, s32);
+void HuCharTexAnimInit(void);
+void CharVoiceInit(void);
 void HmfLightStatSet(s32, s32, s32);
 void func_800E5EA0_minigame(void *);
 void func_800EA0FC_minigame(s32, s32, f32);
@@ -95,12 +95,12 @@ void func_801059A0_cosmic_coaster(void) {
     s32 i;
 
     omInitObjMan(120, 0);
-    func_8004A208_main();
-    func_80045C2C_main();
-    func_8001EF24_main(940, 1000, 0, 12, 55);
-    D_8010C058_cosmic_coaster = func_8000D658_main(0x2A9, 4);
-    func_8000B690_main(2);
-    func_8000B710_main(2);
+    omSysObjInit();
+    CharVoiceInit();
+    Hu3DFogSet(940, 1000, 0, 12, 55);
+    D_8010C058_cosmic_coaster = HuParticleBurstCreate(0x2A9, 4);
+    omCameraInitMulti(2);
+    omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
         CZoomM[i] = 1400.0f;
         CRotM[i].x = -8.0f;
@@ -135,7 +135,7 @@ void func_801059A0_cosmic_coaster(void) {
     func_800E5EA0_minigame(D_8010BB30_cosmic_coaster);
     func_800EA0FC_minigame(0, 0, 130.0f);
     func_800EA0FC_minigame(1, 0, 130.0f);
-    func_8001766C_main();
+    HuCharTexAnimInit();
 }
 
 void func_80105D80_cosmic_coaster(omObjData *obj) {
@@ -227,7 +227,7 @@ void func_80105DAC_cosmic_coaster(omObjData *obj) {
     } else if (WipeStatGet() == 0) {
         func_80109900_cosmic_coaster();
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -247,7 +247,7 @@ typedef struct CcCartPlayers {
     /* 0x02 */ s16 player[2];
 } CcCartPlayers;
 extern s32 D_8010BB64_cosmic_coaster[];
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 void func_801063CC_cosmic_coaster(void);
 
 void func_80105FEC_cosmic_coaster(omObjData *obj) {
@@ -264,45 +264,45 @@ void func_80105FEC_cosmic_coaster(omObjData *obj) {
 
     omSetStat(obj, 0x100);
     work = obj->data = HuMemAllocTag(sizeof(CcHudWork), 0x7918);
-    frameFile = func_8000B838_main(0x31000E);
-    labelFile = func_8000B838_main(0x31000F);
-    barFile = func_8000B838_main(0x310011);
-    titleFile = func_8000B838_main(0x310010);
+    frameFile = espFileLoad(0x31000E);
+    labelFile = espFileLoad(0x31000F);
+    barFile = espFileLoad(0x310011);
+    titleFile = espFileLoad(0x310010);
     for (i = 0; i < 4; i++) {
-        faces[i] = func_8000B838_main(D_8010BB64_cosmic_coaster[GwPlayer[((CcCartPlayers *)D_8010C3B0_cosmic_coaster[i / 2]->data)->player[i % 2]].chr]);
+        faces[i] = espFileLoad(D_8010BB64_cosmic_coaster[GwPlayer[((CcCartPlayers *)D_8010C3B0_cosmic_coaster[i / 2]->data)->player[i % 2]].chr]);
     }
     work->title = InitEspriteSlot(titleFile, 0, 0);
-    func_8000BBD4_main(work->title, 160, 40);
-    func_8000BCC8_main(work->title, 0x80C8);
+    espPosSet(work->title, 160, 40);
+    espPriSet(work->title, 0x80C8);
     for (i = 0; i < 2; i++) {
         color = 2;
         if (i == 0) {
             color = 1;
         }
         work->frame[i] = InitEspriteSlot(frameFile, 0, 0);
-        func_8000BBD4_main(work->frame[i], i * 160 + 80, 120);
-        func_8000BC48_main(work->frame[i], 0x4000);
-        func_8000BCC8_main(work->frame[i], 0x8190);
+        espPosSet(work->frame[i], i * 160 + 80, 120);
+        espAttrSet(work->frame[i], 0x4000);
+        espPriSet(work->frame[i], 0x8190);
         work->label[i] = InitEspriteSlot(labelFile, 0, 0);
-        func_8000BBD4_main(work->label[i], i * 15 + 153, 120);
-        func_8000BCC8_main(work->label[i], 0x812C);
+        espPosSet(work->label[i], i * 15 + 153, 120);
+        espPriSet(work->label[i], 0x812C);
         work->bar[i] = InitEspriteSlot(barFile, 0, 0);
-        func_8000BBD4_main(work->bar[i], i * 18 + 151, 204);
-        func_8000BCC8_main(work->bar[i], 0x8064);
+        espPosSet(work->bar[i], i * 18 + 151, 204);
+        espPriSet(work->bar[i], 0x8064);
         for (j = 0; j < 2; j++) {
             work->face[i * 2 + j] = InitEspriteSlot(faces[i * 2 + j], 0, 0);
-            func_8000BCC8_main(work->face[i * 2 + j], 0x8032);
+            espPriSet(work->face[i * 2 + j], 0x8032);
         }
         x = i * 18 + 151;
-        func_8000BBD4_main(work->face[0], x, 196);
-        func_8000BBD4_main(work->face[1], x, 196);
+        espPosSet(work->face[0], x, 196);
+        espPosSet(work->face[1], x, 196);
         for (j = 0; j < 4; j++) {
             if (i == 0 && j == 0) {
-                obj->model[0] = func_8000B108_main(0x310000, 0x20699);
+                obj->model[0] = ModelRead3(0x310000, 0x20699);
             } else {
                 obj->model[i * 4 + j] = Hu3DModelLink(obj->model[0]);
             }
-            func_8001C8A8_main(obj->model[i * 4 + j], color);
+            Hu3DModelCameraSet(obj->model[i * 4 + j], color);
         }
         work->unk1C[i] = 3300.0f;
         work->unk16[i] = 0;
@@ -326,9 +326,9 @@ void func_801063CC_cosmic_coaster(void) {
         func_80106530_cosmic_coaster(i);
         x = i * 18 + 151;
         y = 204.0f - work->unk08 / 63000.0f * 164.0f;
-        func_8000BBD4_main(meter->needle[i], x, y);
-        func_8000BBD4_main(meter->marks[i][0], x, y - 8);
-        func_8000BBD4_main(meter->marks[i][1], x, y + 8);
+        espPosSet(meter->needle[i], x, y);
+        espPosSet(meter->marks[i][0], x, y - 8);
+        espPosSet(meter->marks[i][1], x, y + 8);
     }
 }
 
@@ -343,9 +343,9 @@ void func_80106530_cosmic_coaster(s16 lane) {
     for (i = 0; i < 4; i++) {
         Hu3DModelPosSet(D_8010C3C0_cosmic_coaster->model[lane * 4 + seg], 0.0f, 0.0f, meter->angle[lane] - i * 3000.0f);
         if (++count >= 23) {
-            func_8001C258_main(D_8010C3C0_cosmic_coaster->model[lane * 4 + seg], 4, 4);
+            Hu3DModelAttrChange(D_8010C3C0_cosmic_coaster->model[lane * 4 + seg], 4, 4);
         } else {
-            func_8001C258_main(D_8010C3C0_cosmic_coaster->model[lane * 4 + seg], 4, 0);
+            Hu3DModelAttrChange(D_8010C3C0_cosmic_coaster->model[lane * 4 + seg], 4, 0);
         }
         if (++seg >= 4) {
             seg -= 4;
@@ -390,11 +390,11 @@ typedef struct CosmicCoasterRaceData {
     /* 0x52 */ s16 unk52;
 } CosmicCoasterRaceData;
 extern s32 D_800A178C_main[][6];
-s16 func_8000B0D4_main(s32, s32);
-s32 func_80017B6C_main(s32, s32, s32);
-void func_8001FB34_main(s16, s32);
+s16 ModelRead2(s32, s32);
+s32 HuCharDataIdTableGet(s32, s32, s32);
+void Hu3DModelLightCreate(s16, s32);
 
-void func_8001FBFC_main(s16, f32, f32, f32);
+void Hu3DModelLightDirSet(s16, f32, f32, f32);
 void func_80106D10_cosmic_coaster(omObjData *obj);
 
 void func_80106758_cosmic_coaster(omObjData *obj, s16 side) {
@@ -419,15 +419,15 @@ void func_80106758_cosmic_coaster(omObjData *obj, s16 side) {
             data->player[n++] = i;
         }
     }
-    obj->model[0] = func_8000B108_main(0x310001, 0x206D9);
-    func_8001C8A8_main(obj->model[0], col);
-    obj->model[1] = func_8000B108_main(0x310002, 0x206D9);
-    obj->model[2] = func_8000B108_main(0x310003, 0x206D9);
-    func_8001C8A8_main(obj->model[1], col);
-    func_8001C8A8_main(obj->model[2], col);
-    func_8001FB34_main(obj->model[0], 1);
-    func_8001FBBC_main(obj->model[0], 0, 0, 0);
-    func_8001FBFC_main(obj->model[0], 0.0f, -127.0f, 0.0f);
+    obj->model[0] = ModelRead3(0x310001, 0x206D9);
+    Hu3DModelCameraSet(obj->model[0], col);
+    obj->model[1] = ModelRead3(0x310002, 0x206D9);
+    obj->model[2] = ModelRead3(0x310003, 0x206D9);
+    Hu3DModelCameraSet(obj->model[1], col);
+    Hu3DModelCameraSet(obj->model[2], col);
+    Hu3DModelLightCreate(obj->model[0], 1);
+    Hu3DModelLightColorSet(obj->model[0], 0, 0, 0);
+    Hu3DModelLightDirSet(obj->model[0], 0.0f, -127.0f, 0.0f);
     data->unk50 = 0;
     for (i = 0; i < 2; i++) {
         if (!(GwPlayer[i].stat & 1)) {
@@ -435,26 +435,26 @@ void func_80106758_cosmic_coaster(omObjData *obj, s16 side) {
         }
         chr = GwPlayer[data->player[i]].chr;
         base = D_800A178C_main[chr][0];
-        obj->model[i + 3] = func_8000B108_main(base | D_800A178C_main[chr][1], 0x206D9);
-        obj->model[i + 7] = func_8000B108_main(base | D_800A178C_main[chr][2], 0x206CD);
-        func_80017790_main(obj->model[i + 7], 2, chr, func_80017B6C_main(chr, 2, 1));
-        func_8001C514_main(obj->model[i + 7]);
-        func_8001C8A8_main(obj->model[i + 3], col);
-        func_8001C8A8_main(obj->model[i + 7], col);
+        obj->model[i + 3] = ModelRead3(base | D_800A178C_main[chr][1], 0x206D9);
+        obj->model[i + 7] = ModelRead3(base | D_800A178C_main[chr][2], 0x206CD);
+        HuCharTexAnimLoad(obj->model[i + 7], 2, chr, HuCharDataIdTableGet(chr, 2, 1));
+        Hu3DModelDynamicFree(obj->model[i + 7]);
+        Hu3DModelCameraSet(obj->model[i + 3], col);
+        Hu3DModelCameraSet(obj->model[i + 7], col);
         data->unk2C[i] = 180.0f;
         Hu3DModelRotSet(obj->model[i + 3], 0.0f, 180.0f, 0.0f);
         data->unk34[i] = 125.0f;
-        obj->model[i + 5] = func_8000B0D4_main(9, 0x68D);
-        func_8001C8A8_main(obj->model[i + 5], col);
-        func_8000B460_main(obj, i, func_80017BB8_main(chr, 0));
-        func_8000B460_main(obj, i + 2, func_80017BB8_main(chr, 0x53));
-        func_8000B460_main(obj, i + 4, func_80017BB8_main(chr, 0x54));
-        func_8000B460_main(obj, i + 6, func_80017BB8_main(chr, 4));
-        func_8000B460_main(obj, i + 8, func_80017BB8_main(chr, 1));
-        func_8000B460_main(obj, i + 10, func_80017BB8_main(chr, 0x2F));
-        func_8000B460_main(obj, i + 12, func_80017BB8_main(chr, 0x36));
-        func_8001C5B4_main(obj->model[i + 3], obj->motion[i + 2]);
-        func_8001C814_main(obj->model[i + 3], 2, 2);
+        obj->model[i + 5] = ModelRead2(9, 0x68D);
+        Hu3DModelCameraSet(obj->model[i + 5], col);
+        MotionRead(obj, i, HuCharDataIdGet(chr, 0));
+        MotionRead(obj, i + 2, HuCharDataIdGet(chr, 0x53));
+        MotionRead(obj, i + 4, HuCharDataIdGet(chr, 0x54));
+        MotionRead(obj, i + 6, HuCharDataIdGet(chr, 4));
+        MotionRead(obj, i + 8, HuCharDataIdGet(chr, 1));
+        MotionRead(obj, i + 10, HuCharDataIdGet(chr, 0x2F));
+        MotionRead(obj, i + 12, HuCharDataIdGet(chr, 0x36));
+        Hu3DMotionCopy(obj->model[i + 3], obj->motion[i + 2]);
+        Hu3DMotionAttrChange(obj->model[i + 3], 2, 2);
         data->pos[i] = 0.0f;
         data->tilt[i] = 0.0f;
         data->timer[i] = 0;
@@ -462,12 +462,12 @@ void func_80106758_cosmic_coaster(omObjData *obj, s16 side) {
         data->unk3C[i] = 100000.0f;
         data->unk44[i] = 0;
         data->unk4C[i] = 0;
-        func_8001FB34_main(obj->model[i + 1], 1);
-        func_8001FBBC_main(obj->model[i + 1], 0, 0, 0);
-        func_8001FBFC_main(obj->model[i + 1], 0.0f, -127.0f, 0.0f);
-        func_8001FB34_main(obj->model[i + 3], 1);
-        func_8001FBBC_main(obj->model[i + 3], 0, 0, 0);
-        func_8001FBFC_main(obj->model[i + 3], 0.0f, -127.0f, 0.0f);
+        Hu3DModelLightCreate(obj->model[i + 1], 1);
+        Hu3DModelLightColorSet(obj->model[i + 1], 0, 0, 0);
+        Hu3DModelLightDirSet(obj->model[i + 1], 0.0f, -127.0f, 0.0f);
+        Hu3DModelLightCreate(obj->model[i + 3], 1);
+        Hu3DModelLightColorSet(obj->model[i + 3], 0, 0, 0);
+        Hu3DModelLightDirSet(obj->model[i + 3], 0.0f, -127.0f, 0.0f);
         obj->work[0] = 0;
     }
     Hu3DModelPosSet(obj->model[1], data->pos[0], 125.0f, D_8010BB84_cosmic_coaster[0]);
@@ -478,9 +478,9 @@ void func_80106758_cosmic_coaster(omObjData *obj, s16 side) {
 }
 
 extern s16 D_8010BB58_cosmic_coaster[];
-void func_8001FBBC_main(s16, u8, u8, u8);
-s16 func_8000D550_main(s16, f32, f32, f32);
-void func_8004AE00_main(s16, s16);
+void Hu3DModelLightColorSet(s16, u8, u8, u8);
+s16 HuParticleBurstStart(s16, f32, f32, f32);
+void HuAudFXPanSet(s16, s16);
 s32 func_800E6E8C_minigame(void);
 void func_80107888_cosmic_coaster(omObjData *obj);
 void func_80108124_cosmic_coaster(void);
@@ -551,16 +551,16 @@ void func_80106D10_cosmic_coaster(omObjData *obj) {
                 data->unk28 = 0;
             }
         }
-        func_8001FBBC_main(obj->model[0], 0xFF, 0xFF, 0xFF);
-        func_8001FBFC_main(obj->model[0], 69.0f, 69.0f, 69.0f);
-        func_8001FBBC_main(obj->model[1], 0xFF, 0xFF, 0xFF);
-        func_8001FBFC_main(obj->model[1], 69.0f, 69.0f, 69.0f);
-        func_8001FBBC_main(obj->model[2], 0xFF, 0xFF, 0xFF);
-        func_8001FBFC_main(obj->model[2], 69.0f, 69.0f, 69.0f);
-        func_8001FBBC_main(obj->model[3], 0xFF, 0xFF, 0xFF);
-        func_8001FBFC_main(obj->model[3], 69.0f, 69.0f, 69.0f);
-        func_8001FBBC_main(obj->model[4], 0xFF, 0xFF, 0xFF);
-        func_8001FBFC_main(obj->model[4], 69.0f, 69.0f, 69.0f);
+        Hu3DModelLightColorSet(obj->model[0], 0xFF, 0xFF, 0xFF);
+        Hu3DModelLightDirSet(obj->model[0], 69.0f, 69.0f, 69.0f);
+        Hu3DModelLightColorSet(obj->model[1], 0xFF, 0xFF, 0xFF);
+        Hu3DModelLightDirSet(obj->model[1], 69.0f, 69.0f, 69.0f);
+        Hu3DModelLightColorSet(obj->model[2], 0xFF, 0xFF, 0xFF);
+        Hu3DModelLightDirSet(obj->model[2], 69.0f, 69.0f, 69.0f);
+        Hu3DModelLightColorSet(obj->model[3], 0xFF, 0xFF, 0xFF);
+        Hu3DModelLightDirSet(obj->model[3], 69.0f, 69.0f, 69.0f);
+        Hu3DModelLightColorSet(obj->model[4], 0xFF, 0xFF, 0xFF);
+        Hu3DModelLightDirSet(obj->model[4], 69.0f, 69.0f, 69.0f);
     } else {
         D_8010BB38_cosmic_coaster[data->unk0] -= 9.6f;
         if (D_8010BB38_cosmic_coaster[data->unk0] < 0.0f) {
@@ -586,54 +586,54 @@ void func_80106D10_cosmic_coaster(omObjData *obj) {
             }
         } else {
             data->flag[i] = 1;
-            func_8001C624_main(obj->model[i + 3], HmfModelData[obj->motion[i + 2]].unk02, 0, 6, 0);
+            Hu3DMotionShiftSet(obj->model[i + 3], HmfModelData[obj->motion[i + 2]].unk02, 0, 6, 0);
         }
         if (data->flag[i] != 0) {
-            func_8001C258_main(obj->model[i + 1], 4, 0);
-            func_8001C258_main(obj->model[i + 3], 4, 0);
+            Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
+            Hu3DModelAttrChange(obj->model[i + 3], 4, 0);
         } else {
-            func_8001C258_main(obj->model[i + 1], 4, 4);
-            func_8001C258_main(obj->model[i + 3], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 1], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 3], 4, 4);
         }
     }
     ret = func_8010B644_cosmic_coaster(buf, data, data->unk8, data->unkC, 1);
     if ((ret & 0xFFFF) != 0xFFFF) {
         if ((ret & 0xFFFF) == 4) {
-            func_8004AE00_main(HuAudFXPlay(9), D_8010BB58_cosmic_coaster[data->unk0]);
+            HuAudFXPanSet(HuAudFXPlay(9), D_8010BB58_cosmic_coaster[data->unk0]);
             GwPlayer[data->player[0]].gameCoin += 1;
             GwPlayer[data->player[1]].gameCoin += 1;
-            mdl = func_8000D550_main(D_8010C058_cosmic_coaster, 0.0f, 0.0f, 0.0f);
+            mdl = HuParticleBurstStart(D_8010C058_cosmic_coaster, 0.0f, 0.0f, 0.0f);
             if (mdl >= 0) {
-                func_8001C8A8_main(mdl, col);
+                Hu3DModelCameraSet(mdl, col);
                 Hu3DModelPosSet(mdl, data->pos[0], 270.0f, -100.0f);
                 Hu3DModelScaleSet(mdl, 2.0f, 2.0f, 2.0f);
             }
         } else {
-            func_8004AE00_main(func_8004AC98_main(0x373, data->player[0]), D_8010BB58_cosmic_coaster[data->unk0]);
+            HuAudFXPanSet(HuAudFXPlayPlayerChecked(0x373, data->player[0]), D_8010BB58_cosmic_coaster[data->unk0]);
             D_8010BB38_cosmic_coaster[data->unk0] *= 0.3f;
             data->tilt[0] = -50.0f;
             data->timer[0] = 10;
-            func_8001C5B4_main(obj->model[3], obj->motion[4]);
+            Hu3DMotionCopy(obj->model[3], obj->motion[4]);
             omVibrate(data->player[0], 0x14, 0, 0x14);
         }
     }
     if ((ret >> 16) != 0xFFFF) {
         if ((ret >> 16) == 4) {
-            func_8004AE00_main(HuAudFXPlay(9), D_8010BB58_cosmic_coaster[data->unk0]);
+            HuAudFXPanSet(HuAudFXPlay(9), D_8010BB58_cosmic_coaster[data->unk0]);
             GwPlayer[data->player[0]].gameCoin += 1;
             GwPlayer[data->player[1]].gameCoin += 1;
-            mdl = func_8000D550_main(D_8010C058_cosmic_coaster, 0.0f, 0.0f, 0.0f);
+            mdl = HuParticleBurstStart(D_8010C058_cosmic_coaster, 0.0f, 0.0f, 0.0f);
             if (mdl >= 0) {
-                func_8001C8A8_main(mdl, col);
+                Hu3DModelCameraSet(mdl, col);
                 Hu3DModelPosSet(mdl, data->pos[1], 270.0f, 100.0f);
                 Hu3DModelScaleSet(mdl, 2.0f, 2.0f, 2.0f);
             }
         } else {
-            func_8004AE00_main(func_8004AC98_main(0x373, data->player[1]), D_8010BB58_cosmic_coaster[data->unk0]);
+            HuAudFXPanSet(HuAudFXPlayPlayerChecked(0x373, data->player[1]), D_8010BB58_cosmic_coaster[data->unk0]);
             D_8010BB38_cosmic_coaster[data->unk0] *= 0.3f;
             data->tilt[1] = -50.0f;
             data->timer[1] = 10;
-            func_8001C5B4_main(obj->model[4], obj->motion[5]);
+            Hu3DMotionCopy(obj->model[4], obj->motion[5]);
             omVibrate(data->player[1], 0x14, 0, 0x14);
         }
     }
@@ -643,7 +643,7 @@ void func_80106D10_cosmic_coaster(omObjData *obj) {
     Hu3DModelRotSet(obj->model[4], data->tilt[1], 180.0f, 0.0f);
     if (D_8010BB38_cosmic_coaster[data->unk0] > 0.0f && data->unk52 == -1) {
         data->unk52 = HuAudFXPlay(0x372);
-        func_8004AE00_main(data->unk52, D_8010BB58_cosmic_coaster[data->unk0]);
+        HuAudFXPanSet(data->unk52, D_8010BB58_cosmic_coaster[data->unk0]);
     }
     func_80108C9C_cosmic_coaster(obj);
 }
@@ -674,10 +674,10 @@ void func_80107888_cosmic_coaster(omObjData *obj) {
         case 1:
             if (D_8010C020_cosmic_coaster != 0) {
                 if (--D_8010C020_cosmic_coaster == 0) {
-                    func_8001C5B4_main(obj->model[3], obj->motion[8]);
-                    func_8001C5B4_main(obj->model[4], obj->motion[9]);
-                    func_8001C814_main(obj->model[3], 3, 2);
-                    func_8001C814_main(obj->model[4], 3, 2);
+                    Hu3DMotionCopy(obj->model[3], obj->motion[8]);
+                    Hu3DMotionCopy(obj->model[4], obj->motion[9]);
+                    Hu3DMotionAttrChange(obj->model[3], 3, 2);
+                    Hu3DMotionAttrChange(obj->model[4], 3, 2);
                 }
             } else {
                 for (i = 0; i < 2; i++) {
@@ -689,15 +689,15 @@ void func_80107888_cosmic_coaster(omObjData *obj) {
                     } else {
                         D_8010C024_cosmic_coaster = omAddObj(40, 0, 0, -1, (void (*)(omObjData *))func_8010803C_cosmic_coaster);
                         data->unk28 = 2;
-                        func_8001C258_main(obj->model[i + 3], 4, 4);
-                        func_8001C258_main(obj->model[i + 7], 4, 0);
+                        Hu3DModelAttrChange(obj->model[i + 3], 4, 4);
+                        Hu3DModelAttrChange(obj->model[i + 7], 4, 0);
                         tmp = obj->model[i + 3];
                         obj->model[i + 3] = obj->model[i + 7];
                         obj->model[i + 7] = tmp;
                         Hu3DModelPosSet(obj->model[i + 3], data->pos[i], data->unk34[i], z[i]);
                         Hu3DModelRotSet(obj->model[i + 3], 0.0f, data->unk2C[i], 0.0f);
-                        func_8001C5B4_main(obj->model[3], obj->motion[0]);
-                        func_8001C5B4_main(obj->model[4], obj->motion[1]);
+                        Hu3DMotionCopy(obj->model[3], obj->motion[0]);
+                        Hu3DMotionCopy(obj->model[4], obj->motion[1]);
                     }
                     Hu3DModelRotSet(obj->model[i + 3], 0.0f, data->unk2C[i], 0.0f);
                 }
@@ -714,10 +714,10 @@ void func_80107888_cosmic_coaster(omObjData *obj) {
             }
             if (data->pos[0] == -160.0f && data->pos[1] == -160.0f) {
                 data->unk28 = 3;
-                func_8001C5B4_main(obj->model[3], obj->motion[6]);
-                func_8001C5B4_main(obj->model[4], obj->motion[7]);
-                func_8001C814_main(obj->model[3], 2, 0);
-                func_8001C814_main(obj->model[4], 2, 0);
+                Hu3DMotionCopy(obj->model[3], obj->motion[6]);
+                Hu3DMotionCopy(obj->model[4], obj->motion[7]);
+                Hu3DMotionAttrChange(obj->model[3], 2, 0);
+                Hu3DMotionAttrChange(obj->model[4], 2, 0);
                 for (i = 0; i < 2; i++) {
                     D_8010C018_cosmic_coaster[i] = 70.0f;
                 }
@@ -735,11 +735,11 @@ void func_80107888_cosmic_coaster(omObjData *obj) {
                     data->unk28 = 4;
                     omDelObj(D_8010C024_cosmic_coaster);
                     D_8010C024_cosmic_coaster = omAddObj(40, 0, 0, -1, func_801080C8_cosmic_coaster);
-                    func_8001C5B4_main(obj->model[3], obj->motion[8]);
-                    func_8001C5B4_main(obj->model[4], obj->motion[9]);
+                    Hu3DMotionCopy(obj->model[3], obj->motion[8]);
+                    Hu3DMotionCopy(obj->model[4], obj->motion[9]);
                 }
                 Hu3DModelPosSet(obj->model[i + 3], data->pos[i], data->unk34[i], z[i]);
-                func_8001C258_main(obj->model[i + 5], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 5], 4, 0);
                 Hu3DModelPosSet(obj->model[i + 5], data->pos[i], 125.0f, z[i]);
             }
             break;
@@ -762,10 +762,10 @@ void func_80107888_cosmic_coaster(omObjData *obj) {
         case 6:
             D_8010C028_cosmic_coaster = D_8010C3B0_cosmic_coaster[D_8010C3BC_cosmic_coaster ^ 1];
             for (i = 0; i < 2; i++) {
-                func_8001C624_main(obj->model[i + 3], HmfModelData[obj->motion[i + 10]].unk02, 0, 6, 0);
-                func_8001C624_main(D_8010C028_cosmic_coaster->model[i + 3], HmfModelData[D_8010C028_cosmic_coaster->motion[i + 12]].unk02, 0, 6, 0);
-                func_80045ED0_main(D_800A178C_main[GwPlayer[data->player[0]].chr][0] | 0x2F);
-                func_80045ED0_main(D_800A178C_main[GwPlayer[data->player[1]].chr][0] | 0x2F);
+                Hu3DMotionShiftSet(obj->model[i + 3], HmfModelData[obj->motion[i + 10]].unk02, 0, 6, 0);
+                Hu3DMotionShiftSet(D_8010C028_cosmic_coaster->model[i + 3], HmfModelData[D_8010C028_cosmic_coaster->motion[i + 12]].unk02, 0, 6, 0);
+                CharVoicePlay(D_800A178C_main[GwPlayer[data->player[0]].chr][0] | 0x2F);
+                CharVoicePlay(D_800A178C_main[GwPlayer[data->player[1]].chr][0] | 0x2F);
             }
             D_8010C028_cosmic_coaster->work[0] = 1;
             D_8010C028_cosmic_coaster->work[1] = 45;
@@ -1013,15 +1013,15 @@ typedef struct CcLitObj {
     /* 0x44 */ char unk44[0xC];
     /* 0x50 */ u32 state;
 } CcLitObj;
-CcLitObj **func_80047DBC_main(s16);
+CcLitObj **omGetGroupMemberList(s16);
 f32 HuSqrtf(f32);
-void func_8001FBBC_main(s16, u8, u8, u8);
-void func_8001FBFC_main(s16, f32, f32, f32);
+void Hu3DModelLightColorSet(s16, u8, u8, u8);
+void Hu3DModelLightDirSet(s16, f32, f32, f32);
 
 void func_80108C9C_cosmic_coaster(omObjData *obj) {
     CcCartWork *work = obj->data;
     CcLitObj *best = NULL;
-    CcLitObj **list = func_80047DBC_main(work->group);
+    CcLitObj **list = omGetGroupMemberList(work->group);
     CcLitObj *lit;
     f32 minDist = 500000.0f;
     f32 dist;
@@ -1054,19 +1054,19 @@ void func_80108C9C_cosmic_coaster(omObjData *obj) {
         r = (1600.0f - minDist) * 0.159375f;
         g = (1600.0f - minDist) * 0.159375f;
         b = (1600.0f - minDist) * 0.159375f;
-        func_8001FBBC_main(obj->model[0], r, g, b);
-        func_8001FBFC_main(obj->model[0], nx, ny, nz);
+        Hu3DModelLightColorSet(obj->model[0], r, g, b);
+        Hu3DModelLightDirSet(obj->model[0], nx, ny, nz);
         for (i = 0; i < 2; i++) {
-            func_8001FBBC_main(obj->model[i + 1], r, g, b);
-            func_8001FBFC_main(obj->model[i + 1], nx, ny, nz);
-            func_8001FBBC_main(obj->model[i + 3], r, g, b);
-            func_8001FBFC_main(obj->model[i + 3], nx, ny, nz);
+            Hu3DModelLightColorSet(obj->model[i + 1], r, g, b);
+            Hu3DModelLightDirSet(obj->model[i + 1], nx, ny, nz);
+            Hu3DModelLightColorSet(obj->model[i + 3], r, g, b);
+            Hu3DModelLightDirSet(obj->model[i + 3], nx, ny, nz);
         }
     } else {
-        func_8001FBBC_main(obj->model[0], 0, 0, 0);
+        Hu3DModelLightColorSet(obj->model[0], 0, 0, 0);
         for (i = 0; i < 2; i++) {
-            func_8001FBBC_main(obj->model[i + 1], 0, 0, 0);
-            func_8001FBBC_main(obj->model[i + 3], 0, 0, 0);
+            Hu3DModelLightColorSet(obj->model[i + 1], 0, 0, 0);
+            Hu3DModelLightColorSet(obj->model[i + 3], 0, 0, 0);
         }
     }
 }
@@ -1077,8 +1077,8 @@ typedef struct CosmicCoasterStars {
     /* 0x18 */ s16 timer[2];
     /* 0x1C */ u16 used[6];
 } CosmicCoasterStars; // sizeof 0x28
-void func_8000BC48_main(u16, u16);
-void func_8000BE5C_main(u16, f32, f32);
+void espAttrSet(u16, u16);
+void espScaleSet(u16, f32, f32);
 void func_80109290_cosmic_coaster(omObjData *);
 
 void func_801090C0_cosmic_coaster(omObjData *obj) {
@@ -1088,19 +1088,19 @@ void func_801090C0_cosmic_coaster(omObjData *obj) {
     s32 i;
 
     stars = obj->data = HuMemAllocTag(sizeof(CosmicCoasterStars), 31000);
-    fileA = func_8000B838_main(0x310012);
-    fileB = func_8000B838_main(0x310013);
+    fileA = espFileLoad(0x310012);
+    fileB = espFileLoad(0x310013);
     for (i = 0; i < 6; i++) {
         stars->sprA[i] = InitEspriteSlot(fileA, 0, 0);
-        func_8000BCC8_main(stars->sprA[i], 0x815E);
-        func_8000BC48_main(stars->sprA[i], 0x4000);
-        func_8000BE5C_main(stars->sprA[i], 0.5f, 0.5f);
-        func_8000BB94_main(stars->sprA[i]);
+        espPriSet(stars->sprA[i], 0x815E);
+        espAttrSet(stars->sprA[i], 0x4000);
+        espScaleSet(stars->sprA[i], 0.5f, 0.5f);
+        espDispOff(stars->sprA[i]);
         stars->sprB[i] = InitEspriteSlot(fileB, 0, 0);
-        func_8000BCC8_main(stars->sprB[i], 0x815E);
-        func_8000BC48_main(stars->sprB[i], 0x4000);
-        func_8000BE5C_main(stars->sprB[i], 0.5f, 0.5f);
-        func_8000BB94_main(stars->sprB[i]);
+        espPriSet(stars->sprB[i], 0x815E);
+        espAttrSet(stars->sprB[i], 0x4000);
+        espScaleSet(stars->sprB[i], 0.5f, 0.5f);
+        espDispOff(stars->sprB[i]);
         stars->used[i] = 0;
     }
     for (i = 0; i < 2; i++) {
@@ -1193,16 +1193,16 @@ void func_80109290_cosmic_coaster(omObjData *obj) {
                 work->active = (s16 *)&slots->used[slot];
                 work->spr = slots->spr[slot];
                 work->shadow = slots->shadow[slot];
-                func_8000BBD4_main(work->spr, work->x, work->y);
-                func_8000BB54_main(work->spr);
-                func_8000BBD4_main(work->shadow, work->x, work->y);
-                func_8000BB54_main(work->shadow);
+                espPosSet(work->spr, work->x, work->y);
+                espDispOn(work->spr);
+                espPosSet(work->shadow, work->x, work->y);
+                espDispOn(work->shadow);
             }
         }
     }
 }
 
-void func_8000BF00_main(u16, f32);
+void espZRotSet(u16, f32);
 
 void func_801096A8_cosmic_coaster(omObjData *obj) {
     CcFlyWork *work = obj->data;
@@ -1210,22 +1210,22 @@ void func_801096A8_cosmic_coaster(omObjData *obj) {
     work->x += work->vx;
     work->y += work->vy;
     work->vy *= 1.0f;
-    func_8000BBD4_main(work->spr, work->x, work->y);
-    func_8000BBD4_main(work->shadow, work->x, work->y);
-    func_8000BF00_main(work->shadow, atan2df(-work->vy, work->vx) - 180.0f);
+    espPosSet(work->spr, work->x, work->y);
+    espPosSet(work->shadow, work->x, work->y);
+    espZRotSet(work->shadow, atan2df(-work->vy, work->vx) - 180.0f);
     switch (work->type) {
         case 0:
             if (work->y >= 260.0f || (work->vx < 0.0f && work->x < -20.0f) || (work->vy >= 0.0f && work->x > 164.0f)) {
-                func_8000BB94_main(work->spr);
-                func_8000BB94_main(work->shadow);
+                espDispOff(work->spr);
+                espDispOff(work->shadow);
                 *work->active = 0;
                 omDelObj(obj);
             }
             break;
         case 1:
             if (work->y >= 260.0f || (work->vx < 0.0f && work->x < 156.0f) || (work->vy >= 0.0f && work->x > 324.0f)) {
-                func_8000BB94_main(work->spr);
-                func_8000BB94_main(work->shadow);
+                espDispOff(work->spr);
+                espDispOff(work->shadow);
                 *work->active = 0;
                 omDelObj(obj);
             }

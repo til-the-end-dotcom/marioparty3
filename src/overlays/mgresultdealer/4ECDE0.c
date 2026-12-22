@@ -1,5 +1,5 @@
 #include "common.h"
-u8 func_80017AD8_main(s32);
+u8 HuSprAnimDataLoad(s32);
 extern s32 D_800A178C_main[][6];
 extern s16 D_80109A64_mgresultdealer[4];
 extern s16 D_801099A8_mgresultdealer[][2];
@@ -35,14 +35,14 @@ void func_80109100_mgresultdealer(void);
 
 extern s16 D_80109A68_mgresultdealer;
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
 extern s32 D_80109950_mgresultdealer;
 void func_80109710_mgresultdealer(void);
 extern void (*D_8010A260_mgresultdealer)(void);
 
-void func_80019828_main(s16, s32);
-void func_80013320_main(s16, s32);
+void HmfModelLightSet(s16, s32);
+void Hu3DCamAttach(s16, s32);
 void func_8010630C_mgresultdealer(s16);
 
 extern s16 D_8010990C_mgresultdealer;
@@ -67,44 +67,44 @@ void func_801065D0_mgresultdealer(void) {
     obj = omAddObj(0x14, 8, 5, -1, NULL);
     D_8010A250_mgresultdealer.obj = obj;
     chr = GwPlayer[D_8010A266_mgresultdealer[0]].chr;
-    obj->model[0] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
-    func_8001C814_main(obj->model[0], 2, 2);
-    func_8001C8A8_main(obj->model[0], 1);
-    obj->model[1] = func_8000B108_main(0x83, 0x2B9);
-    func_8001C814_main(obj->model[1], 2, 0);
-    func_8001C258_main(obj->model[1], 4, 4);
+    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    Hu3DModelCameraSet(obj->model[0], 1);
+    obj->model[1] = ModelRead3(0x83, 0x2B9);
+    Hu3DMotionAttrChange(obj->model[1], 2, 0);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelPosSet(obj->model[1], 0.0f, 140.0f, 0.0f);
-    func_8001C8A8_main(obj->model[1], 2);
-    obj->model[2] = func_8000B108_main(0x190003, 0x2B9);
-    func_8001C814_main(obj->model[2], 2, 0);
-    func_8001C258_main(obj->model[2], 4, 4);
+    Hu3DModelCameraSet(obj->model[1], 2);
+    obj->model[2] = ModelRead3(0x190003, 0x2B9);
+    Hu3DMotionAttrChange(obj->model[2], 2, 0);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
     Hu3DModelPosSet(obj->model[2], 0.0f, 400.0f, -35.0f);
-    func_8001C8A8_main(obj->model[2], 2);
-    obj->model[3] = func_8000B108_main(9, 0x2B9);
+    Hu3DModelCameraSet(obj->model[2], 2);
+    obj->model[3] = ModelRead3(9, 0x2B9);
     Hu3DModelPosSet(obj->model[3], 0.0f, -5.0f, -35.0f);
     Hu3DModelScaleSet(obj->model[3], 1.0f, 1.0f, 1.0f);
-    func_8001C8A8_main(obj->model[3], 1);
-    obj->model[4] = func_8000B108_main(0x190006, 0x2B9);
-    obj->model[5] = func_8000B108_main(0x190007, 0x2B9);
-    obj->model[6] = func_8000B108_main(0x190008, 0x2B9);
-    func_8001C8A8_main(obj->model[4], 2);
-    func_8001C8A8_main(obj->model[5], 2);
-    func_8001C8A8_main(obj->model[6], 2);
-    func_8001C258_main(obj->model[4], 4, 4);
-    func_8001C258_main(obj->model[5], 4, 4);
-    func_8001C258_main(obj->model[6], 4, 4);
-    D_80109A64_mgresultdealer[0] = func_80017790_main(obj->model[0], 2, chr, func_80017BB8_main(chr, 0xA4));
-    D_80109A64_mgresultdealer[1] = ((s16(*)(s32))func_80017AD8_main)(func_80017BB8_main(chr, 0xAA));
-    D_80109A64_mgresultdealer[2] = ((s16(*)(s32))func_80017AD8_main)(func_80017BB8_main(chr, 0xA5));
-    D_80109A64_mgresultdealer[3] = ((s16(*)(s32))func_80017AD8_main)(func_80017BB8_main(chr, 0xA6));
-    func_8001C514_main(obj->model[0]);
-    func_80017954_main(obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A64_mgresultdealer[0]);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, D_801099A8_mgresultdealer[chr][1]));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x25));
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
+    Hu3DModelCameraSet(obj->model[3], 1);
+    obj->model[4] = ModelRead3(0x190006, 0x2B9);
+    obj->model[5] = ModelRead3(0x190007, 0x2B9);
+    obj->model[6] = ModelRead3(0x190008, 0x2B9);
+    Hu3DModelCameraSet(obj->model[4], 2);
+    Hu3DModelCameraSet(obj->model[5], 2);
+    Hu3DModelCameraSet(obj->model[6], 2);
+    Hu3DModelAttrChange(obj->model[4], 4, 4);
+    Hu3DModelAttrChange(obj->model[5], 4, 4);
+    Hu3DModelAttrChange(obj->model[6], 4, 4);
+    D_80109A64_mgresultdealer[0] = HuCharTexAnimLoad(obj->model[0], 2, chr, HuCharDataIdGet(chr, 0xA4));
+    D_80109A64_mgresultdealer[1] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xAA));
+    D_80109A64_mgresultdealer[2] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA5));
+    D_80109A64_mgresultdealer[3] = ((s16(*)(s32))HuSprAnimDataLoad)(HuCharDataIdGet(chr, 0xA6));
+    Hu3DModelDynamicFree(obj->model[0]);
+    HuCharTexAnimStart(obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A64_mgresultdealer[0]);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, D_801099A8_mgresultdealer[chr][1]));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 0x25));
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = -35.0f;
@@ -131,7 +131,7 @@ void func_80106A50_mgresultdealer(omObjData *obj) {
     D_80109A60_mgresultdealer += 0.98f;
     D_801098F0_mgresultdealer.x += 30.0f;
     if (D_801098E4_mgresultdealer.y <= 180.0f) {
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
         D_801098E4_mgresultdealer.y = 180.0f;
         D_80109A60_mgresultdealer = -10.0f;
         D_801098E2_mgresultdealer = 1;
@@ -154,7 +154,7 @@ void func_80106B94_mgresultdealer(omObjData *obj) {
     D_801098F0_mgresultdealer.y -= 5.0f;
     if (D_801098E4_mgresultdealer.y <= 20.0f) {
         D_801098E4_mgresultdealer.y = 20.0f;
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
         D_80109A60_mgresultdealer = -2.0f;
         D_8010A250_mgresultdealer.func = func_80106CC8_mgresultdealer;
     }
@@ -196,8 +196,8 @@ void func_80106D9C_mgresultdealer(void) {
     D_80109A60_mgresultdealer = 0.0f;
     Hu3DModelPosSet(obj->model[2], D_801098E4_mgresultdealer.x, D_801098E4_mgresultdealer.y, D_801098E4_mgresultdealer.z);
     Hu3DModelRotSet(obj->model[2], D_801098F0_mgresultdealer.x, D_801098F0_mgresultdealer.y, D_801098F0_mgresultdealer.z);
-    func_8001C258_main(obj->model[1], 4, 4);
-    func_8001C258_main(obj->model[2], 4, 0);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[2], 4, 0);
 }
 
 s8 func_80106EA0_mgresultdealer(void) {
@@ -215,7 +215,7 @@ void func_80106EC0_mgresultdealer(void) {
 
 extern s32 D_801098FC_mgresultdealer[];
 s16 HmfAnimRead(HmfData *, s32, char *);
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_801072A8_mgresultdealer(s16);
 void func_8010705C_mgresultdealer(void);
 
@@ -224,16 +224,16 @@ void func_80106EEC_mgresultdealer(void) {
     s16 model;
 
     for (i = 0; i < 4; i++) {
-        model = func_8000B108_main(D_801098FC_mgresultdealer[i], 0x2A9);
+        model = ModelRead3(D_801098FC_mgresultdealer[i], 0x2A9);
         D_801099F8_mgresultdealer[i] = model;
-        func_8003302C_main(HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8"), i * 2);
+        HmfAnimFrameSet(HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8"), i * 2);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-        func_8001C2FC_main(model, 0x20000, 0x20000);
-        func_8001C448_main(model);
-        func_8001C954_main(model);
-        func_8001C514_main(model);
-        func_80013390_main(model, -1, 0, func_801072A8_mgresultdealer);
-        func_8001C8A8_main(model, 2);
+        Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
+        Hu3DModelRemakeStatic(model);
+        Hu3DModelVtxBufferCopy(model);
+        Hu3DModelDynamicFree(model);
+        HuParticleSetup(model, -1, 0, func_801072A8_mgresultdealer);
+        Hu3DModelCameraSet(model, 2);
     }
     omAddObj(10, 10, 10, -1, (void (*)(omObjData *))func_8010705C_mgresultdealer);
 }
@@ -321,9 +321,9 @@ void func_801072A8_mgresultdealer(s16 modelId) {
 }
 
 void func_801073F4_mgresultdealer(void) {
-    func_80017954_main(D_8010A250_mgresultdealer.obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A68_mgresultdealer);
+    HuCharTexAnimStart(D_8010A250_mgresultdealer.obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A68_mgresultdealer);
 }
 
 void func_80107448_mgresultdealer(void) {
-    func_80017954_main(D_8010A250_mgresultdealer.obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A6A_mgresultdealer);
+    HuCharTexAnimStart(D_8010A250_mgresultdealer.obj->model[0], 2, GwPlayer[D_8010A266_mgresultdealer[0]].chr, D_80109A6A_mgresultdealer);
 }

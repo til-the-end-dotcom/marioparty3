@@ -151,7 +151,7 @@ void func_800EA928_minigame(omObjData *obj, u16 mode) {
     if (model >= 0) {
         switch (mode) {
             case 0:
-                func_8001C6A8_main(model, 0.0f);
+                Hu3DMotionTimeSet(model, 0.0f);
                 break;
             case 4:
                 part = ((MgModelObjWork *)obj->data)->partsA;
@@ -166,10 +166,10 @@ void func_800EA928_minigame(omObjData *obj, u16 mode) {
                 }
                 break;
         }
-        func_8001C258_main(model, 4, mode);
-        func_8001C258_main(obj->model[1], 4, mode);
+        Hu3DModelAttrChange(model, 4, mode);
+        Hu3DModelAttrChange(obj->model[1], 4, mode);
         for (i = 2; i < 23; i++) {
-            func_8001C258_main(obj->model[i], 4, 4);
+            Hu3DModelAttrChange(obj->model[i], 4, 4);
         }
     }
 }
@@ -180,12 +180,12 @@ typedef struct SprModelEntry {
 } SprModelEntry;
 
 extern SprModelEntry *D_800CBB60_main;
-s16 func_8000B0D4_main(s32, s32);
+s16 ModelRead2(s32, s32);
 u16 SprModelRead(s32, s32, u8);
-u16 func_80014618_main(s16, u16);
-void func_800146DC_main(s16, s32, s32);
-void func_80014794_main(s16, u8);
-void func_800147FC_main(s16, s32, s32, s32);
+u16 HmfSprModelLink(s16, u16);
+void HmfSprAttrChange(s16, s32, s32);
+void HmfSprAlphaSet(s16, u8);
+void HmfSprColorSet(s16, s32, s32, s32);
 void func_800EAE14_minigame(omObjData *);
 
 void func_800EAA58_minigame(omObjData *obj) {
@@ -197,14 +197,14 @@ void func_800EAA58_minigame(omObjData *obj) {
     s32 i;
 
     if (D_800EBE00_minigame[0] < 0) {
-        D_800EBE00_minigame[0] = model = func_8000B108_main(0x1C, work->unk282);
+        D_800EBE00_minigame[0] = model = ModelRead3(0x1C, work->unk282);
     } else {
         model = Hu3DModelLink(D_800EBE00_minigame[0]);
     }
     obj->model[0] = model;
-    func_8001C814_main(model, 1, 1);
+    Hu3DMotionAttrChange(model, 1, 1);
     if (D_800EBE00_minigame[1] < 0) {
-        D_800EBE00_minigame[1] = model = func_8000B0D4_main((work->unk288 != 0 ? 9 : 0) | 1, work->unk284);
+        D_800EBE00_minigame[1] = model = ModelRead2((work->unk288 != 0 ? 9 : 0) | 1, work->unk284);
     } else {
         model = Hu3DModelLink(D_800EBE00_minigame[1]);
     }
@@ -212,16 +212,16 @@ void func_800EAA58_minigame(omObjData *obj) {
     if (D_800EBE00_minigame[2] < 0) {
         D_800EBE00_minigame[2] = spr = SprModelRead(0xC, work->unk286 | 4, 8);
     } else {
-        spr = func_80014618_main(D_800EBE00_minigame[2], 8);
+        spr = HmfSprModelLink(D_800EBE00_minigame[2], 8);
     }
     work->unk254[2] = spr;
     model = D_800CBB60_main[spr].model;
     obj->model[2] = model;
-    func_8001C258_main(model, 4, 4);
-    func_80014794_main(spr, 0xC0);
-    func_800147FC_main(spr, 0xFF, 0xFF, 0xBE);
-    func_8001C2FC_main(model, 0x70000000, 0x70000000);
-    func_800146DC_main(spr, 4, 0);
+    Hu3DModelAttrChange(model, 4, 4);
+    HmfSprAlphaSet(spr, 0xC0);
+    HmfSprColorSet(spr, 0xFF, 0xFF, 0xBE);
+    Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
+    HmfSprAttrChange(spr, 4, 0);
     Hu3DModelScaleSet(model, work->unk28E * 3.0f, work->unk28E * 3.0f, work->unk28E * 3.0f);
     front = 3;
     back = 13;
@@ -229,22 +229,22 @@ void func_800EAA58_minigame(omObjData *obj) {
         if (D_800EBE00_minigame[3] < 0) {
             D_800EBE00_minigame[3] = spr = SprModelRead(0xA, work->unk286, 8);
         } else {
-            spr = func_80014618_main(D_800EBE00_minigame[3], 8);
+            spr = HmfSprModelLink(D_800EBE00_minigame[3], 8);
         }
         work->unk254[front] = spr;
         model = D_800CBB60_main[spr].model;
         obj->model[front] = model;
-        func_8001C2FC_main(model, 0x70000000, 0x70000000);
+        Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
-        func_8001C258_main(model, 4, 4);
-        spr = func_80014618_main(D_800EBE00_minigame[3], 8);
+        Hu3DModelAttrChange(model, 4, 4);
+        spr = HmfSprModelLink(D_800EBE00_minigame[3], 8);
         work->unk254[back] = spr;
         model = D_800CBB60_main[spr].model;
         obj->model[back] = model;
-        func_8001C2FC_main(model, 0x70000000, 0x70000000);
+        Hu3DModelObjAllAttrChange(model, 0x70000000, 0x70000000);
         Hu3DModelScaleSet(model, 2.0f, 2.0f, 2.0f);
-        func_8001C258_main(model, 4, 4);
-        func_80014794_main(spr, i * 15 + 0x60);
+        Hu3DModelAttrChange(model, 4, 4);
+        HmfSprAlphaSet(spr, i * 15 + 0x60);
     }
     obj->func = func_800EAE14_minigame;
 }
@@ -263,7 +263,7 @@ void func_800EAE14_minigame(omObjData *obj) {
     }
 }
 
-void func_80014714_main(s16, u16);
+void HmfSprFrameSet(s16, u16);
 
 s32 func_800EAE7C_minigame(omObjData *obj) {
     MgModelObjWork *work = obj->data;
@@ -319,13 +319,13 @@ s32 func_800EAE7C_minigame(omObjData *obj) {
                 y += part->pos.y;
                 z += part->pos.z;
                 Hu3DModelPosSet(model, x, y, z);
-                func_8001C258_main(model, 4, 0);
+                Hu3DModelAttrChange(model, 4, 0);
                 if (i == 3) {
-                    func_8001C258_main(obj->model[2], 4, 0);
+                    Hu3DModelAttrChange(obj->model[2], 4, 0);
                     dx = sn * 10.0f;
                     dz = cs * 10.0f;
                     Hu3DModelPosSet(obj->model[2], x + dx, y - 10.0f, z + dz);
-                    func_800146DC_main(work->unk254[2], 4, 4);
+                    HmfSprAttrChange(work->unk254[2], 4, 4);
                 }
                 continue;
             case 2:
@@ -364,7 +364,7 @@ s32 func_800EAE7C_minigame(omObjData *obj) {
                         dx = sn * 10.0f;
                         dz = cs * 10.0f;
                         Hu3DModelPosSet(obj->model[2], x + dx, y - 10.0f, z + dz);
-                        func_80014714_main(work->unk254[2], part->unk1A % 8);
+                        HmfSprFrameSet(work->unk254[2], part->unk1A % 8);
                     }
                     part->ofsY -= part->ofsY / part->unk1A;
                     part->angle = 450.0f / work->unk28A + part->angle;
@@ -376,7 +376,7 @@ s32 func_800EAE7C_minigame(omObjData *obj) {
                     part->unk1A--;
                 } else {
                     part->unk18 = 0;
-                    func_8001C258_main(model, 4, 4);
+                    Hu3DModelAttrChange(model, 4, 4);
                     if (i < 13) {
                         HuAudFXPlay(0);
                     }
@@ -405,7 +405,7 @@ void func_800EB3CC_minigame(omObjData *obj) {
         mode = state;
         switch (mode) {
             case 1:
-                func_8001C814_main(model, 1, 0);
+                Hu3DMotionAttrChange(model, 1, 0);
                 work->unk20 = 2;
                 HuAudFXPlay(0);
                 break;

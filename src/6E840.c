@@ -2,7 +2,7 @@
 #include "PR/sndp.h"
 
 // Set a sound's voice priority.
-void func_8006DC40_main(s16 id, u8 priority) {
+void n_alSndpSetPriority(s16 id, u8 priority) {
     ALSoundState *sState = D_800A2884_main->sndp->sndState;
 
     sState[id].priority = priority;

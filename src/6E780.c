@@ -28,7 +28,7 @@ typedef struct {
 extern UnkSyn6E *D_800A2884_main;
 
 // libultra alSndpSetPan: set the pan of the selected sound.
-void func_8006DB80_main(u8 val) {
+void n_alSndpSetPan(u8 val) {
     UnkSndEvt6E evt;
     UnkSndp6E *sndp = D_800A2884_main->sndp;
     UnkSndState6E *sState = sndp->sndState;

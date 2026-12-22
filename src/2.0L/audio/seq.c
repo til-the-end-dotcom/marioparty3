@@ -1,72 +1,72 @@
 #include "common.h"
 
-u8 func_800770B4_main(ALSeq *seq);
+u8 __getByte(ALSeq *seq);
 
-void func_80076C98_main(ALSeq *seq, ALEvent *event);
+void alSeqNextEvent(ALSeq *seq, ALEvent *event);
 
-s16 func_800770C8_main(ALSeq *seq);
-s32 func_800770F8_main(ALSeq *seq);
+s16 __get16(ALSeq *seq);
+s32 __get32(ALSeq *seq);
 
-u32 func_80077148_main(ALSeq *seq);
+u32 __alSeqReadVarLen(ALSeq *seq);
 
 // libultra alSeqNew.
-void func_80076BB0_main(ALSeq *seq, u8 *ptr, s32 len) {
+void alSeqNew(ALSeq *seq, u8 *ptr, s32 len) {
     seq->base = ptr;
     seq->len = len;
     seq->lastStatus = 0;
     seq->lastTicks = 0;
     seq->curPtr = ptr;
 
-    if (func_800770F8_main(seq) != 0x4D546864) {
+    if (__get32(seq) != 0x4D546864) {
         return;
     }
-    func_800770F8_main(seq);
-    if (func_800770C8_main(seq) != 0) {
+    __get32(seq);
+    if (__get16(seq) != 0) {
         return;
     }
-    if (func_800770C8_main(seq) != 1) {
+    if (__get16(seq) != 1) {
         return;
     }
-    seq->division = func_800770C8_main(seq);
+    seq->division = __get16(seq);
     if (seq->division & 0x8000) {
         return;
     }
     seq->qnpt = 1.0 / (f32)seq->division;
-    if (func_800770F8_main(seq) != 0x4D54726B) {
+    if (__get32(seq) != 0x4D54726B) {
         return;
     }
-    func_800770F8_main(seq);
+    __get32(seq);
     seq->trackStart = seq->curPtr;
 }
 
 // libultra alSeqNextEvent.
-void func_80076C98_main(ALSeq *seq, ALEvent *event) {
+void alSeqNextEvent(ALSeq *seq, ALEvent *event) {
     u8 status;
     u8 type;
     s32 deltaTicks;
 
-    deltaTicks = func_80077148_main(seq);
+    deltaTicks = __alSeqReadVarLen(seq);
     seq->lastTicks += deltaTicks;
-    status = func_800770B4_main(seq);
+    status = __getByte(seq);
 
     if (status == AL_MIDI_Meta) {
-        type = func_800770B4_main(seq);
+        type = __getByte(seq);
 
         if (type == AL_MIDI_META_TEMPO) {
             event->type = AL_TEMPO_EVT;
             event->msg.tempo.ticks = deltaTicks;
             event->msg.tempo.status = status;
             event->msg.tempo.type = type;
-            event->msg.tempo.len = func_800770B4_main(seq);
-            event->msg.tempo.byte1 = func_800770B4_main(seq);
-            event->msg.tempo.byte2 = func_800770B4_main(seq);
-            event->msg.tempo.byte3 = func_800770B4_main(seq);
+            event->msg.tempo.len = __getByte(seq);
+            event->msg.tempo.byte1 = __getByte(seq);
+            event->msg.tempo.byte2 = __getByte(seq);
+            event->msg.tempo.byte3 = __getByte(seq);
         } else if (type == AL_MIDI_META_EOT) {
             event->type = AL_SEQ_END_EVT;
             event->msg.end.ticks = deltaTicks;
             event->msg.end.status = status;
             event->msg.end.type = type;
-            event->msg.end.len = func_800770B4_main(seq);
+            event->msg.end.len = __getByte(seq);
         }
         seq->lastStatus = 0;
     } else {
@@ -74,7 +74,7 @@ void func_80076C98_main(ALSeq *seq, ALEvent *event) {
         event->msg.midi.ticks = deltaTicks;
         if (status & 0x80) {
             event->msg.midi.status = status;
-            event->msg.midi.byte1 = func_800770B4_main(seq);
+            event->msg.midi.byte1 = __getByte(seq);
             seq->lastStatus = status;
         } else {
             event->msg.midi.status = seq->lastStatus;
@@ -82,7 +82,7 @@ void func_80076C98_main(ALSeq *seq, ALEvent *event) {
         }
 
         if (((event->msg.midi.status & 0xF0) != AL_MIDI_ProgramChange) && ((event->msg.midi.status & 0xF0) != AL_MIDI_ChannelPressure)) {
-            event->msg.midi.byte2 = func_800770B4_main(seq);
+            event->msg.midi.byte2 = __getByte(seq);
         } else {
             event->msg.midi.byte2 = 0;
         }
@@ -90,29 +90,29 @@ void func_80076C98_main(ALSeq *seq, ALEvent *event) {
 }
 
 // libultra __alSeqNextDelta.
-s32 func_80076E00_main(ALSeq *seq, s32 *pDeltaTicks) {
+s32 __alSeqNextDelta(ALSeq *seq, s32 *pDeltaTicks) {
     u8 *savedPtr = seq->curPtr;
 
     if (seq->curPtr >= seq->base + seq->len) {
         return FALSE;
     }
-    *pDeltaTicks = func_80077148_main(seq);
+    *pDeltaTicks = __alSeqReadVarLen(seq);
     seq->curPtr = savedPtr;
     return TRUE;
 }
 
 // libultra alSeqTicksToSec.
-f32 func_80076E68_main(ALSeq *seq, s32 ticks, u32 tempo) {
+f32 alSeqTicksToSec(ALSeq *seq, s32 ticks, u32 tempo) {
     return ((f32)(((f32)(ticks) * (f32)(tempo)) / ((f32)(seq->division) * 1000000.0)));
 }
 
 // libultra alSeqSecToTicks.
-u32 func_80076ED0_main(ALSeq *seq, f32 sec, u32 tempo) {
+u32 alSeqSecToTicks(ALSeq *seq, f32 sec, u32 tempo) {
     return (u32)(((sec * 1000000.0) * seq->division) / tempo);
 }
 
 // libultra alSeqNewMarker.
-void func_80076F60_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
+void alSeqNewMarker(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
     ALEvent evt;
     u8 *savePtr, *lastPtr;
     s32 saveTicks, lastTicks;
@@ -139,7 +139,7 @@ void func_80076F60_main(ALSeq *seq, ALSeqMarker *m, u32 ticks) {
         lastStatus = seq->lastStatus;
         lastTicks = seq->lastTicks;
 
-        func_80076C98_main(seq, &evt);
+        alSeqNextEvent(seq, &evt);
 
         if (evt.type == AL_SEQ_END_EVT) {
             lastPtr = seq->curPtr;
@@ -164,26 +164,26 @@ s32 alSeqGetTicks(ALSeq *seq) {
 }
 
 // libultra alSeqSetLoc.
-void func_8007707C_main(ALSeq *seq, ALSeqMarker *m) {
+void alSeqSetLoc(ALSeq *seq, ALSeqMarker *m) {
     seq->curPtr = m->curPtr;
     seq->lastStatus = m->lastStatus;
     seq->lastTicks = m->lastTicks;
 }
 
 // libultra alSeqGetLoc.
-void func_80077098_main(ALSeq *seq, ALSeqMarker *m) {
+void alSeqGetLoc(ALSeq *seq, ALSeqMarker *m) {
     m->curPtr = seq->curPtr;
     m->lastStatus = seq->lastStatus;
     m->lastTicks = seq->lastTicks;
 }
 
 // libultra __getByte.
-u8 func_800770B4_main(ALSeq *seq) {
+u8 __getByte(ALSeq *seq) {
     return *seq->curPtr++;
 }
 
 // libultra __get16.
-s16 func_800770C8_main(ALSeq *seq) {
+s16 __get16(ALSeq *seq) {
     s16 ret = *seq->curPtr++ << 8;
 
     ret |= *seq->curPtr++;
@@ -191,7 +191,7 @@ s16 func_800770C8_main(ALSeq *seq) {
 }
 
 // libultra __get32.
-s32 func_800770F8_main(ALSeq *seq) {
+s32 __get32(ALSeq *seq) {
     s32 ret = *seq->curPtr++ << 24;
 
     ret |= *seq->curPtr++ << 16;
@@ -201,7 +201,7 @@ s32 func_800770F8_main(ALSeq *seq) {
 }
 
 // libultra __readVarLen.
-u32 func_80077148_main(ALSeq *seq) {
+u32 __alSeqReadVarLen(ALSeq *seq) {
     u32 value;
     u32 c;
 

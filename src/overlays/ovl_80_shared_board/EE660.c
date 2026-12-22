@@ -135,8 +135,8 @@ static void func_800DAAAC_shared_board(omObjData *arg0) {
 
         case 2:
             D_800A0A7C_main = entry->unk48;
-            func_8001C2FC_main(*arg0->model, 0x22000, 0x20000);
-            func_8001D558_main(*arg0->model, entry->unk40, entry->unk44, 2);
+            Hu3DModelObjAllAttrChange(*arg0->model, 0x22000, 0x20000);
+            Hu3DModelExplodeSet(*arg0->model, entry->unk40, entry->unk44, 2);
             if (HmfPauseF == 0) {
                 entry->unk48 += 39.0f;
                 entry->unk40 += 0.05f;
@@ -176,19 +176,19 @@ static void func_800DAF1C_shared_board(omObjData *arg0) {
     HuSprScaleSet(entry->sprites[arg0->work[1]], 1, arg0->scale.x / 2.0f, arg0->scale.x / 2.0f);
 
     roll = arg0->work[1];
-    func_80055140_main(entry->sprites[roll], 0, entry->rollValue[roll] % 10, 0);
-    func_800550F4_main(entry->sprites[arg0->work[1]], 0, 1);
+    HuSprAnmSet(entry->sprites[roll], 0, entry->rollValue[roll] % 10, 0);
+    HuSprAnmModeSet(entry->sprites[arg0->work[1]], 0, 1);
 
     roll = arg0->work[1];
-    func_80055140_main(entry->sprites[roll], 1, entry->rollValue[roll] / 10, 0);
-    func_800550F4_main(entry->sprites[arg0->work[1]], 1, 1);
+    HuSprAnmSet(entry->sprites[roll], 1, entry->rollValue[roll] / 10, 0);
+    HuSprAnmModeSet(entry->sprites[arg0->work[1]], 1, 1);
 
     pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
     pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_shared_board + arg0->trans.y;
     pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
     MBCamera3Dto2D(&pos, pos2d);
 
-    func_80054904_main(entry->sprites[arg0->work[1]], 0, pos2d[0], pos2d[1] - 8.0f);
+    HuSprPosSet(entry->sprites[arg0->work[1]], 0, pos2d[0], pos2d[1] - 8.0f);
 
     if ((pos2d[0] >= 0.0f) && (pos2d[0] <= 320.0f) &&
         (pos2d[1] >= 0.0f) && (pos2d[1] <= 240.0f)) {
@@ -224,15 +224,15 @@ static void func_800DB318_shared_board(omObjData *arg0) {
     HuSprScaleSet(entry->sprites[entry->rollValueIdx], 0, arg0->scale.x, arg0->scale.x);
 
     roll = entry->rollValueIdx;
-    func_80055140_main(entry->sprites[roll], 0, entry->rollValue[roll], 0);
-    func_800550F4_main(entry->sprites[entry->rollValueIdx], 0, 1);
+    HuSprAnmSet(entry->sprites[roll], 0, entry->rollValue[roll], 0);
+    HuSprAnmModeSet(entry->sprites[entry->rollValueIdx], 0, 1);
 
     pos.x = GwPlayer[arg0->work[3]].player_obj->coords.x;
     pos.y = GwPlayer[arg0->work[3]].player_obj->coords.y + D_80105708_shared_board + arg0->trans.y;
     pos.z = GwPlayer[arg0->work[3]].player_obj->coords.z;
     MBCamera3Dto2D(&pos, pos2d);
 
-    func_80054904_main(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
+    HuSprPosSet(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
 }
 
 void func_800DB56C_shared_board(void) {
@@ -296,7 +296,7 @@ void func_800DB6A8_shared_board(s32 arg0) {
         D_800CDBD0_main[0].unk_0C++;
     } else if ((entry->rollValueIdx == 0) || (D_8010570E_shared_board == 1)) {
         data = DataRead(0x13020D);
-        entry->unk_14 = func_80055810_main(data);
+        entry->unk_14 = HuSprResRead(data);
         entry->unk_0C = 1;
         DataClose(data);
     }
@@ -304,13 +304,13 @@ void func_800DB6A8_shared_board(s32 arg0) {
     entry->sprites[entry->rollValueIdx] = HuSprGrpCreate(2, 5);
 
     for (i = 0; i < 2; i++) {
-        func_80055024_main(entry->sprites[entry->rollValueIdx], i, entry->unk_14, 0);
+        HuSprResSet(entry->sprites[entry->rollValueIdx], i, entry->unk_14, 0);
         HuSprPriSet(entry->sprites[entry->rollValueIdx], i, 0x4000);
         HuSprAttrSet(entry->sprites[entry->rollValueIdx], i, 0x9000);
-        func_800550B4_main(entry->sprites[entry->rollValueIdx], i, 0.0f);
+        HuSprAnmSpeedSet(entry->sprites[entry->rollValueIdx], i, 0.0f);
         HuSprScaleSet(entry->sprites[entry->rollValueIdx], i, 0.0f, 0.0f);
-        func_80055140_main(entry->sprites[entry->rollValueIdx], i, 0, 0);
-        func_800550F4_main(entry->sprites[entry->rollValueIdx], i, 1);
+        HuSprAnmSet(entry->sprites[entry->rollValueIdx], i, 0, 0);
+        HuSprAnmModeSet(entry->sprites[entry->rollValueIdx], i, 1);
     }
 
     entry->unk_0B = 1;
@@ -337,20 +337,20 @@ void func_800DB884_shared_board(s32 arg0) {
                 entry->unk_0B = 0;
             } else {
                 roll = entry->rollValueIdx;
-                func_80055140_main(entry->sprites[roll], 0, entry->rollValue[roll], 0);
+                HuSprAnmSet(entry->sprites[roll], 0, entry->rollValue[roll], 0);
                 HuSprPriSet(entry->sprites[entry->rollValueIdx], 0, 0x4000);
-                func_800550F4_main(entry->sprites[entry->rollValueIdx], 0, 1);
+                HuSprAnmModeSet(entry->sprites[entry->rollValueIdx], 0, 1);
             }
 
             if ((func_800F8858_shared_board() == 0) && (D_8010570F_shared_board == 0)) {
                 func_800DE9B8_shared_board(arg0, entry->rollValueIdx, pos2d[0], pos2d[1] - 8.0f);
             } else {
-                func_80054904_main(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
+                HuSprPosSet(entry->sprites[entry->rollValueIdx], 0, pos2d[0], pos2d[1]);
             }
 
             if ((pos2d[0] >= 0.0f) && (pos2d[0] <= 320.0f) &&
                 (pos2d[1] >= 0.0f) && (pos2d[1] <= 240.0f)) {
-                func_80054904_main(entry->sprites[entry->rollValueIdx], 0, 160,
+                HuSprPosSet(entry->sprites[entry->rollValueIdx], 0, 160,
                                     120 - (s32)(MBCameraZoomGet() * 24.0f));
             }
 
@@ -489,7 +489,7 @@ void func_800DBFBC_shared_board(s32 arg0) {
 
 void func_800DC024_shared_board(s32 arg0) {
     if (D_800CDBD0_main[arg0].unk_16 != -1) {
-        func_8001C258_main(D_800CDBD0_main[arg0].unk_16, 4, 4);
+        Hu3DModelAttrChange(D_800CDBD0_main[arg0].unk_16, 4, 4);
     }
 }
 
@@ -501,7 +501,7 @@ void func_800DC06C_shared_board(s32 arg0) {
 void func_800DC08C_shared_board(s32 arg0) {
     if (D_801057D8_shared_board != 0) {
         if (D_800CDBD0_main[arg0].unk_16 != -1) {
-            func_8001C258_main(D_800CDBD0_main[arg0].unk_16, 4, 0);
+            Hu3DModelAttrChange(D_800CDBD0_main[arg0].unk_16, 4, 0);
         }
     }
 }
@@ -572,39 +572,39 @@ s16 func_800DC128_shared_board(s32 arg0) {
     }
 
     entry->unk_16 = Hu3DModelCreate(DataRead(D_80100D60_shared_board[entry->unk_0A]), 0x6A9);
-    func_8001C8A8_main(entry->unk_16, 1);
+    Hu3DModelCameraSet(entry->unk_16, 1);
     Hu3DModelScaleSet(entry->unk_16, 0.0f, 0.0f, 0.0f);
-    func_8001C2FC_main(entry->unk_16, 0x20000, 0x20000);
+    Hu3DModelObjAllAttrChange(entry->unk_16, 0x20000, 0x20000);
 
     if (entry->unk_0A != 5) {
         entry->unk_2C = DataRead(D_80100D78_shared_board[entry->unk_0A]);
         entry->unk_1A[0] = HmfAnimCreate(HmfModelData[entry->unk_16].hmf, entry->unk_2C, 0, "tile01_DEF");
-        entry->unk_1A[1] = func_80032694_main(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile02_DEF");
-        entry->unk_1A[2] = func_80032694_main(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile03_DEF");
-        entry->unk_1A[3] = func_80032694_main(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile04_DEF");
-        entry->unk_1A[4] = func_80032694_main(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile06_DEF");
-        entry->unk_1A[5] = func_80032694_main(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile10_DEF");
+        entry->unk_1A[1] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile02_DEF");
+        entry->unk_1A[2] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile03_DEF");
+        entry->unk_1A[3] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile04_DEF");
+        entry->unk_1A[4] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile06_DEF");
+        entry->unk_1A[5] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, "tile10_DEF");
 
         tile = rand8() % 10;
         rot = rand8() & 3;
         for (i = 0; i < 6; i++) {
             if ((entry->unk_0A < 3)) {
                 if ((entry->unk_0A >= 0)) {
-                    func_80032FF8_main(entry->unk_1A[i], rot);
+                    HmfAnimBankSet(entry->unk_1A[i], rot);
                 }
             }
-            func_8003302C_main(entry->unk_1A[i], tile);
+            HmfAnimFrameSet(entry->unk_1A[i], tile);
         }
     } else {
         entry->unk_2C = NULL;
         for (i = 0; i < 6; i++) {
             entry->unk_1A[i] = -1;
         }
-        func_8001C814_main(entry->unk_16, 0, 2);
+        Hu3DMotionAttrChange(entry->unk_16, 0, 2);
     }
 
-    func_8001C448_main(entry->unk_16);
-    func_8001C954_main(entry->unk_16);
+    Hu3DModelRemakeStatic(entry->unk_16);
+    Hu3DModelVtxBufferCopy(entry->unk_16);
 
     dice = omAddObj(-0x8000, 1, 1, -1, func_800DAAAC_shared_board);
     entry->dice = dice;
@@ -687,9 +687,9 @@ static void func_800DC718_shared_board(s32 arg0, s32 arg1, s32 arg2, char *arg3[
         entry->unk_0A = 0;
 
         entry->unk_16 = Hu3DModelCreate(DataRead(arg1), 0x6A9);
-        func_8001C8A8_main(entry->unk_16, 1);
+        Hu3DModelCameraSet(entry->unk_16, 1);
         Hu3DModelScaleSet(entry->unk_16, 0.0f, 0.0f, 0.0f);
-        func_8001C2FC_main(entry->unk_16, 0x20000, 0x20000);
+        Hu3DModelObjAllAttrChange(entry->unk_16, 0x20000, 0x20000);
         
         
         if (arg2 != -1) {
@@ -703,15 +703,15 @@ static void func_800DC718_shared_board(s32 arg0, s32 arg1, s32 arg2, char *arg3[
                 if (i == 0) {
                     entry->unk_1A[0] = HmfAnimCreate(HmfModelData[entry->unk_16].hmf, entry->unk_2C, 0, arg3[0]);
                 } else {
-                    entry->unk_1A[1] = func_80032694_main(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, arg3[i]);
+                    entry->unk_1A[1] = HmfAnimLink(HmfModelData[entry->unk_16].hmf, entry->unk_1A[0], 0, arg3[i]);
                 }
             } else {
                 entry->unk_1A[i] = -1;
             }
         }
 
-        func_8001C448_main(entry->unk_16);
-        func_8001C954_main(entry->unk_16);
+        Hu3DModelRemakeStatic(entry->unk_16);
+        Hu3DModelVtxBufferCopy(entry->unk_16);
         D_80105700_shared_board = 0;
 
         dice = omAddObj(-0x8000, 1, 1, -1, func_800DAAAC_shared_board);
@@ -755,10 +755,10 @@ void func_800DCA64_shared_board(s32 arg0) {
     s32 i;
 
     if (entry->unk_16 != -1) {
-        func_8001ACDC_main(entry->unk_16);
+        Hu3DModelKill(entry->unk_16);
         for (i = 0; i < 6; i++) {
             if (entry->unk_1A[i] != -1) {
-                func_80033430_main(entry->unk_1A[i]);
+                HmfAnimKill2(entry->unk_1A[i]);
             }
         }
         if (entry->unk_2C != NULL) {
@@ -770,7 +770,7 @@ void func_800DCA64_shared_board(s32 arg0) {
     }
 
     if (entry->unk_18 != -1) {
-        func_8001ACDC_main(entry->unk_18);
+        Hu3DModelKill(entry->unk_18);
         entry->unk_18 = -1;
         if (entry->unk_38 != NULL) {
             omDelObj(entry->unk_38);
@@ -779,7 +779,7 @@ void func_800DCA64_shared_board(s32 arg0) {
     }
 
     if (entry->unk_26 != -1) {
-        func_80033430_main(entry->unk_26);
+        HmfAnimKill2(entry->unk_26);
         entry->unk_26 = -1;
     }
 
@@ -972,7 +972,7 @@ static void func_800DCDD4_shared_board(void) {
                                     MBCoinChangeCreate(temp_s3->unk0, 10);
                                     MBCoinTakeCreate(temp_s3->unk0, 10);
                                 }
-                                func_8004ACE0_main(0x274, temp_s3->unk0);
+                                CharFXPlayPlayer(0x274, temp_s3->unk0);
                                 MBPlayerMotionSet(temp_s3->unk0, 5, 0);
                                 HuPrcSleep(0x1E);
                                 MBPlayerMotionSet(temp_s3->unk0, -1, 2);
@@ -983,10 +983,10 @@ static void func_800DCDD4_shared_board(void) {
                                     if (temp_s4->rollValue[0] == 7) {
                                         mbItemBtnF = 0;
                                         HuAudFXPlay(0x15E);
-                                        func_8004A670_main(0);
-                                        func_8004A918_main(0x69);
-                                        func_8004A880_main(0);
-                                        func_8004A650_main(0xF);
+                                        HuAudSeqVolFadeOut(0);
+                                        HuAudSubSeqPlaySilent(0x69);
+                                        HuAudSubSeqVolFadeIn(0);
+                                        HuAudSubSeqResumeSet(0xF);
                                         MBPlayerVibrate(-1, 4);
                                     } else {
                                         HuAudFXPlay(0x15D);
@@ -1021,7 +1021,7 @@ static void func_800DCDD4_shared_board(void) {
                                         MBCoinChangeCreate(temp_s3->unk0, 20);
                                         MBCoinTakeCreate(temp_s3->unk0, 20);
                                     }
-                                    func_8004ACE0_main(0x274, temp_s3->unk0);
+                                    CharFXPlayPlayer(0x274, temp_s3->unk0);
                                     MBPlayerMotionSet(temp_s3->unk0, 5, 0);
                                     HuPrcSleep(0x1E);
                                     if (temp_s4->rollValue[0] == 7) {
@@ -1096,27 +1096,27 @@ static void func_800DD724_shared_board(void) {
     HuVecCopyXYZ(&temp_v0->coords, temp_s0->unk_0C.x, temp_s0->unk_0C.y + 10.0f, temp_s0->unk_0C.z - 10.0f);
     HuVecCopyXYZ(&sp10, gCameraList->pos.x, gCameraList->pos.y, gCameraList->pos.z);
     temp_v0->velocity.x = 15.0f;
-    temp_v0_2 = func_8000CED8_main(0xB0004, 0xAA9);
-    func_8000CD00_main(temp_v0_2, 1.0f, 20.0f, 1.0f);
-    func_8000D018_main(temp_v0_2, 15.0f);
-    func_8001C8A8_main(temp_v0_2, 1);
-    func_8000CFA4_main(temp_v0_2, temp_v0->coords.x, temp_v0->coords.y + temp_v0->velocity.x, temp_v0->coords.z);
+    temp_v0_2 = HuParticleEmitterCreate(0xB0004, 0xAA9);
+    HuParticleEmitterParamSet(temp_v0_2, 1.0f, 20.0f, 1.0f);
+    HuParticleEmitterWidthSet(temp_v0_2, 15.0f);
+    Hu3DModelCameraSet(temp_v0_2, 1);
+    HuParticleEmitterPosSet(temp_v0_2, temp_v0->coords.x, temp_v0->coords.y + temp_v0->velocity.x, temp_v0->coords.z);
     
     for (var_f20 = 0.0f, i = 0; i < 6; i++) {
         HuVecCopyXYZ(&temp_v0->scale, var_f20, var_f20, var_f20);
         var_f20 += 0.5f;
-        func_8000D018_main(temp_v0_2, var_f20 * 15.0f);
+        HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
         HuPrcVSleep();
     }
 
     for (i = 0; i < 3; i++) {
         HuVecCopyXYZ(&temp_v0->scale, var_f20, var_f20, var_f20);
         var_f20 -= 0.4f;
-        func_8000D018_main(temp_v0_2, var_f20 * 15.0f);
+        HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
         HuPrcVSleep();
     }
 
-    func_8000D018_main(temp_v0_2, var_f20 * 15.0f);
+    HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
     HuPrcSleep(0x14);
     func_800DE858_shared_board();
 
@@ -1138,7 +1138,7 @@ static void func_800DD724_shared_board(void) {
     MBPlayerPosMoveCreate(temp_a2, &sp10, temp_a2, 0x28);
 
     for (i = 0; i < 0x28; i++) {
-        func_8008A2A0_main(HmfModelData[temp_v0->omObj1->model[0]].mtx, var_f22);
+        HuMtxRotYF(HmfModelData[temp_v0->omObj1->model[0]].mtx, var_f22);
         var_f22 += 20.0f;
         var_f20 -= 0.05f;
         
@@ -1146,15 +1146,15 @@ static void func_800DD724_shared_board(void) {
             var_f20 = 0.0f;
         }
         HuVecCopyXYZ(&temp_v0->scale, var_f20, var_f20, var_f20);
-        func_8000D018_main(temp_v0_2, var_f20 * 15.0f);
-        func_8000CFA4_main(temp_v0_2, temp_v0->coords.x, temp_v0->coords.y + temp_v0->velocity.x, temp_v0->coords.z);
+        HuParticleEmitterWidthSet(temp_v0_2, var_f20 * 15.0f);
+        HuParticleEmitterPosSet(temp_v0_2, temp_v0->coords.x, temp_v0->coords.y + temp_v0->velocity.x, temp_v0->coords.z);
         HuPrcVSleep();
     }
 
     MBModelKill(temp_v0);
-    func_8000D044_main(temp_v0_2);
+    HuParticleEmitterKill(temp_v0_2);
     MBPlayerVibrate(-1, 5);
-    func_8004A670_main(0xE);
+    HuAudSeqVolFadeOut(0xE);
 
     GwPlayer[GwSystem.current_player_index].star++;
 
@@ -1164,14 +1164,14 @@ static void func_800DD724_shared_board(void) {
     
     MBVecForwardSet(&temp_s4->player_obj->rot);
     MBPlayerMotionSet(-1, 6, 0);
-    func_8004ACE0_main(0x262, GwSystem.current_player_index);
+    CharFXPlayPlayer(0x262, GwSystem.current_player_index);
     HuPrcSleep(16);
-    func_80003A70_main(D_800CDBC8_main);
-    func_8004A918_main(0x6F);
-    func_8004A880_main(0);
+    HuSndMusPause(D_800CDBC8_main);
+    HuAudSubSeqPlaySilent(0x6F);
+    HuAudSubSeqVolFadeIn(0);
     HuPrcSleep(110);
-    func_80003B70_main(D_800CDBC8_main, 0);
-    func_8004A72C_main(0xF);
+    HuSndMusResume(D_800CDBC8_main, 0);
+    HuAudSeqVolFadeIn(0xF);
     omDelPrcObj(NULL);
 }
 
@@ -1288,14 +1288,14 @@ static void func_800DDE3C_shared_board(void) {
                 HuAudFXPlay(0x19);
                 grp = HuSprGrpCreate(1, 5);
                 data = DataRead(D_8010197C_shared_board[work->unk_08]);
-                anim = func_80055810_main(data);
+                anim = HuSprResRead(data);
                 DataClose(data);
-                func_80055024_main(grp, 0, anim, 0);
+                HuSprResSet(grp, 0, anim, 0);
                 HuSprPriSet(grp, 0, 0xB);
-                func_800550F4_main(grp, 0, 0);
+                HuSprAnmModeSet(grp, 0, 0);
                 HuSprAttrSet(grp, 0, 0x180C);
-                func_80054904_main(grp, 0, 160, 90);
-                func_80055458_main(grp, 0, 0);
+                HuSprPosSet(grp, 0, 160, 90);
+                HuSprAlphaSet(grp, 0, 0);
 
                 amp = 1.0f / sindf(20.0f);
                 
@@ -1304,7 +1304,7 @@ static void func_800DDE3C_shared_board(void) {
                     f32 temp1 = sindf(angle) * amp * 0.8f + 0.2f;
                     f32 temp2 = sindf(angle) * amp * 0.8f + 0.2f;
                     HuSprScaleSet(grp, 0, temp1, temp2);
-                    func_80055458_main(grp, 0, 0x100);
+                    HuSprAlphaSet(grp, 0, 0x100);
                     HuPrcVSleep();
                 }
                 
@@ -1316,7 +1316,7 @@ static void func_800DDE3C_shared_board(void) {
                     angle -= 11.25f;
                 }
                 HuSprScaleSet(grp, 0, 1.0f, 1.0f);
-                func_80055458_main(grp, 0, 0x100);
+                HuSprAlphaSet(grp, 0, 0x100);
 
                 func_800DE858_shared_board();
                 HuPrcSleep(5);
@@ -1332,20 +1332,20 @@ static void func_800DDE3C_shared_board(void) {
                     HuAudFXPlay(0x10);
                 } else {
                     for (i = 1; i < 64; i++) {
-                        func_80055458_main(grp, 0, 255.0f - (i * 3.984f));
+                        HuSprAlphaSet(grp, 0, 255.0f - (i * 3.984f));
                         HuPrcVSleep();
                     }
-                    func_80055458_main(grp, 0, 0);
+                    HuSprAlphaSet(grp, 0, 0);
                 }
 
                 HuSprKill(anim);
                 HuSprGrpKill(grp);
 
                 if (gotItem != 0) {
-                    func_8004ACE0_main(0x274, work->playerNo);
+                    CharFXPlayPlayer(0x274, work->playerNo);
                     MBPlayerMotionSet(work->playerNo, 5, 0);
                 } else {
-                    func_8004ACE0_main(0x286, work->playerNo);
+                    CharFXPlayPlayer(0x286, work->playerNo);
                     MBPlayerMotionSet(work->playerNo, 3, 0);
                 }
                 
@@ -1390,7 +1390,7 @@ static void func_800DE48C_shared_board(void) {
         HuPrcVSleep();
         temp_v0->velocity.x += 3.0f;
         var_f20 += 40.0f;
-        func_8008A2A0_main(HmfModelData[temp_v0->omObj1->model[0]].mtx, var_f20);
+        HuMtxRotYF(HmfModelData[temp_v0->omObj1->model[0]].mtx, var_f20);
     }
 
     MBModelKill(temp_v0);
@@ -1438,7 +1438,7 @@ static void func_800DE5EC_shared_board(void) {
                     }
                     func_800EE6C0_shared_board(GwPlayer[work->playerNo].player_obj);
                 }
-                func_8004ACE0_main(0x274, work->playerNo);
+                CharFXPlayPlayer(0x274, work->playerNo);
                 MBPlayerMotionSet(work->playerNo, 5, 0);
                 HuPrcSleep(30);
                 MBPlayerMotionSet(work->playerNo, -1, 2);
@@ -1521,11 +1521,11 @@ static void func_800DE9B8_shared_board(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if (entry->rollValue[arg1] >= 10) {
         HuSprAttrReset(entry->sprites[arg1], 1, 0x8000);
-        func_80054904_main(entry->sprites[arg1], 0, arg2 + 10, arg3);
-        func_80054904_main(entry->sprites[arg1], 1, -0x1C, 0);
+        HuSprPosSet(entry->sprites[arg1], 0, arg2 + 10, arg3);
+        HuSprPosSet(entry->sprites[arg1], 1, -0x1C, 0);
     } else {
         HuSprAttrSet(entry->sprites[arg1], 1, 0x8000);
-        func_80054904_main(entry->sprites[arg1], 0, arg2, arg3);
+        HuSprPosSet(entry->sprites[arg1], 0, arg2, arg3);
     }
 }
 
@@ -1546,7 +1546,7 @@ s32 func_800DEB2C_shared_board(s32 arg0) {
 static void func_800DEB50_shared_board(void) {
     f32 var_f20 = 96.0f;
 
-    func_8004A9DC_main(0x60);
+    HuAudSeqVolSet(0x60);
 
     while (var_f20 < 127.0f) {
         HuPrcVSleep();
@@ -1554,7 +1554,7 @@ static void func_800DEB50_shared_board(void) {
         if (var_f20 >= 127.0f) {
             var_f20 = 127.0f;
         }
-        func_8004A9DC_main(var_f20);
+        HuAudSeqVolSet(var_f20);
     }
     omDelPrcObj(NULL);
 }
@@ -1562,14 +1562,14 @@ static void func_800DEB50_shared_board(void) {
 static void func_800DEBF0_shared_board(void) {
     f32 var_f20 = 127.0f;
     
-    func_8004A9DC_main(0x7F);
+    HuAudSeqVolSet(0x7F);
     while (var_f20 > 96.0f) {
         HuPrcVSleep();
         var_f20 -= 1.9375f;
         if (var_f20 <= 96.0f) {
             var_f20 = 96.0f;
         }
-        func_8004A9DC_main(var_f20);
+        HuAudSeqVolSet(var_f20);
     }
     omDelPrcObj(NULL);
 }

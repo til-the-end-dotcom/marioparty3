@@ -200,7 +200,7 @@ void MBBackCreate(s32 arg0, s32 arg1) {
     D_80102DC6_shared_board = D_80101248_shared_board->unk0 * D_80101248_shared_board->unk8 / 2;
     D_80102DC8_shared_board = D_80101248_shared_board->unk4 * D_80101248_shared_board->unkC / 2;
     D_80102DC0_shared_board = 1;
-    func_8001F95C_main(0, func_800E86CC_shared_board);
+    Hu3DLayerHookSet(0, func_800E86CC_shared_board);
     func_800E7254_shared_board();
     func_800E6FBC_shared_board();
     if (arg1 != 0) {
@@ -224,7 +224,7 @@ void MBBackKill(void) {
         D_80101244_shared_board = NULL;
         HuMemMemoryFreeTemp(D_80101248_shared_board);
         HuMemMemoryFreeTemp(D_80103138_shared_board);
-        func_8001F95C_main(0, 0);
+        Hu3DLayerHookSet(0, 0);
         func_800E728C_shared_board();
         func_800E9328_shared_board();
     }
@@ -618,7 +618,7 @@ static void func_800E76EC_shared_board(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3
 
     temp_f20 = ((f32) arg2 + (D_801049F8_shared_board[0] / 4.0f)) - (f32) (s32) (D_801049F8_shared_board[0] / 4.0f);
     temp_f22 = ((f32) arg3 + (D_801049F8_shared_board[1] / 4.0f)) - (f32) (s32) (D_801049F8_shared_board[1] / 4.0f);
-    func_8003465C_main(arg0, arg1, 0, 2, 0x40, 0x20, 0, 0, 0x40, 0x20, 0, 1, 1, 6, 5, 0, 0);
+    HuGfxLoadBlock(arg0, arg1, 0, 2, 0x40, 0x20, 0, 0, 0x40, 0x20, 0, 1, 1, 6, 5, 0, 0);
     if (!(D_80102DC0_shared_board & 0x10)) {
         gSPScisTextureRectangle_MP((*arg0)++,
             /*xl*/(temp_f20 * D_80101250_shared_board * 4.0f),
@@ -644,7 +644,7 @@ static void func_800E76EC_shared_board(Gfx** arg0, u16* arg1, s16 arg2, s16 arg3
             /*dtdy*/(1024.0f / D_80101250_shared_board)
         );
     }
-    func_8003465C_main(arg0, arg1 + (64 * 32), 0, 2, 0x40, 0x10, 0, 0, 0x40, 0x10, 0, 1, 1, 6, 4, 0, 0);
+    HuGfxLoadBlock(arg0, arg1 + (64 * 32), 0, 2, 0x40, 0x10, 0, 0, 0x40, 0x10, 0, 1, 1, 6, 4, 0, 0);
     if (!(D_80102DC0_shared_board & 0x10)) {
         gSPScisTextureRectangle_MP((*arg0)++,
             /*xl*/(temp_f20 * D_80101250_shared_board * 4.0f),
@@ -693,9 +693,9 @@ static void func_800E86CC_shared_board(Gfx** arg0, s32 arg1, u8 arg2) {
     }
 
     func_800E71A8_shared_board();
-    temp_s0 = func_8004D6AC_main(0xC8, 0, 0);
+    temp_s0 = HuProfGfxSampleStart(0xC8, 0, 0);
     func_800E7514_shared_board();
-    func_8004D6E8_main(temp_s0);
+    HuProfGfxSampleEnd(temp_s0);
 
     sp26 = ((D_80102DC8_shared_board + D_80102DC4_shared_board) - 120) % 48;
     sp1E = ((D_80102DC6_shared_board + D_80102DC2_shared_board) - 160) % 64;
@@ -1164,12 +1164,12 @@ static void func_800E9C94_shared_board(void) {
             MBCamera3Dto2D(&obj->pos, pos);
 
             if (obj->unk_01 != 0) {
-                func_80054904_main(obj->unk_02, 0, (D_801049F8_shared_board[0] / (f32)obj->unk_01) + pos[0], (D_801049F8_shared_board[1] / (f32)obj->unk_01) + pos[1]);
+                HuSprPosSet(obj->unk_02, 0, (D_801049F8_shared_board[0] / (f32)obj->unk_01) + pos[0], (D_801049F8_shared_board[1] / (f32)obj->unk_01) + pos[1]);
             } else {
-                func_80054904_main(obj->unk_02, 0, pos[0], pos[1]);
+                HuSprPosSet(obj->unk_02, 0, pos[0], pos[1]);
             }
             
-            func_80055458_main(obj->unk_02, 0, obj->unk_06);
+            HuSprAlphaSet(obj->unk_02, 0, obj->unk_06);
 
             if (obj->vel.x != 0.0f) {
                 maxX = MBBackMaxXGet();
@@ -1240,14 +1240,14 @@ s32 func_800E9F24_shared_board(s32 arg0, Vec *arg1) {
         obj->unk_02 = HuSprGrpCreate(1, 0);
     
         data = DataRead(arg0);
-        obj->unk_04 = func_80055810_main(data);
+        obj->unk_04 = HuSprResRead(data);
         DataClose(data);
     
-        func_80055024_main(obj->unk_02, 0, obj->unk_04, 0);
-        func_800550F4_main(obj->unk_02, 0, 1);
+        HuSprResSet(obj->unk_02, 0, obj->unk_04, 0);
+        HuSprAnmModeSet(obj->unk_02, 0, 1);
         HuSprPriSet(obj->unk_02, 0, 0x8000);
         HuSprAttrSet(obj->unk_02, 0, 0x9000);
-        func_800555E8_main(obj->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprScissorSet(obj->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
     
         if (D_80105200_shared_board == 0) {
             proc = omAddPrcObj(func_800E9C94_shared_board, 0x1001, 0, 0);
@@ -1280,12 +1280,12 @@ s32 func_800EA0B8_shared_board(s32 arg0, Vec *arg1) {
 
         unkBoard7->unk_02 = HuSprGrpCreate(1, 0);
 
-        func_80055024_main(unkBoard7->unk_02, 0,
+        HuSprResSet(unkBoard7->unk_02, 0,
                             D_80104A00_shared_board[arg0].unk_04, 0);
-        func_800550F4_main(unkBoard7->unk_02, 0, 1);
+        HuSprAnmModeSet(unkBoard7->unk_02, 0, 1);
         HuSprPriSet(unkBoard7->unk_02, 0, 0x8000);
         HuSprAttrSet(unkBoard7->unk_02, 0, 0x9000);
-        func_800555E8_main(unkBoard7->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
+        HuSprScissorSet(unkBoard7->unk_02, 0, 0x10, 0xC, 0x130, 0xE4);
 
         D_80105200_shared_board++;
         return i;
@@ -1327,7 +1327,7 @@ void func_800EA2D0_shared_board(s32 arg0, s16 arg1) {
 }
 
 void func_800EA2E4_shared_board(s32 arg0, RGB* arg1) {
-    func_80055420_main(D_80104A00_shared_board[arg0].unk_02, 0, arg1->r, arg1->g, arg1->b);
+    HuSprColorSet(D_80104A00_shared_board[arg0].unk_02, 0, arg1->r, arg1->g, arg1->b);
 }
 
 void func_800EA320_shared_board(s32 arg0, Vec* arg1) {
@@ -1461,8 +1461,8 @@ extern Gfx D_801013D8_shared_board[];
 extern Addr D_101358;
 extern Addr D_101398;
 extern u8 D_80101308_shared_board[]; //u8 array that links space type to render type
-void func_80017CD0_main(Mtx*, f32, f32, f32);
-void func_80089980_main(Mtx*, Mtx*);
+void Hu3DMtxScaleApply(Mtx*, f32, f32, f32);
+void HuMtxL2F(Mtx*, Mtx*);
 
 static void MBMasuDraw(Gfx **arg0, Mtx *arg1, s32 arg2) {
     Gfx **gfxPos = arg0;
@@ -1485,10 +1485,10 @@ static void MBMasuDraw(Gfx **arg0, Mtx *arg1, s32 arg2) {
     sp5C = arg1;
     var_s5 = 0;
     if (!(arg2 & 0xFF) && (D_80105262_shared_board != 0) && (D_801012C4_shared_board != 0)) {
-        sp7E = func_8004D6AC_main(0xC8, 0xC8, 0xC8);
+        sp7E = HuProfGfxSampleStart(0xC8, 0xC8, 0xC8);
         gSPDisplayList((*gfxPos)++, D_801013D8_shared_board);
-        func_80012640_main(0, gfxPos);
-        func_800127C4_main(0, gfxPos);
+        Hu3DCamDisplayListSet(0, gfxPos);
+        Hu3DCamScissorApply(0, gfxPos);
         MBCameraPos3DGet(&sp50);
 
         if ((D_80105260_shared_board == 0) || (var_v0 = 8, (D_80105260_shared_board != 1))) {
@@ -1532,14 +1532,14 @@ static void MBMasuDraw(Gfx **arg0, Mtx *arg1, s32 arg2) {
                         break;
                     }
                     temp_s0 = MBMasuGet(spaceId);
-                    func_80089980_main(&sp10, &sp5C[1]);
-                    func_80017C10_main(&sp10, temp_s0->coords.x, temp_s0->coords.y, temp_s0->coords.z);
+                    HuMtxL2F(&sp10, &sp5C[1]);
+                    Hu3DMtxTransApply(&sp10, temp_s0->coords.x, temp_s0->coords.y, temp_s0->coords.z);
                     if ((i == 0xD) && (var_s5 < D_801052B0_shared_board)) {
-                        func_800185A4_main(&sp10, D_80105290_shared_board[var_s5++]);
+                        Hu3DMtxRotYApply(&sp10, D_80105290_shared_board[var_s5++]);
                     }
-                    func_80017CD0_main(&sp10, temp_s0->rot.x, 1.0f, temp_s0->rot.z);
+                    Hu3DMtxScaleApply(&sp10, temp_s0->rot.x, 1.0f, temp_s0->rot.z);
                     temp_s0_3 = &MTXBuf[MTXBufNum++];
-                    func_800898F0_main(&sp10, temp_s0_3);
+                    HuMtxF2L(&sp10, temp_s0_3);
                     gSPMatrix((*gfxPos)++, OS_K0_TO_PHYSICAL(temp_s0_3), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
                     gSPVertex((*gfxPos)++, sp64, 4, 0);
                     gSP1Quadrangle((*gfxPos)++, 0, 1, 2, 3, 0);
@@ -1547,7 +1547,7 @@ static void MBMasuDraw(Gfx **arg0, Mtx *arg1, s32 arg2) {
             }
         }
 
-        func_8004D6E8_main(sp7E);
+        HuProfGfxSampleEnd(sp7E);
     }
 }
 
@@ -1609,7 +1609,7 @@ s32 MBMasuCreate(s32 arg0, s32 arg1) {
             var_s1_2 += 1;
         }
         DataClose(D_801012C0_shared_board);
-        func_8001F95C_main(1, &MBMasuDraw);
+        Hu3DLayerHookSet(1, &MBMasuDraw);
         D_80105262_shared_board = 1;
     }
     D_801054B6_shared_board = 0;
@@ -1633,7 +1633,7 @@ void func_800EB09C_shared_board(void) {
         }
         
         HuMemMemoryFreeTemp(D_80105218_shared_board);
-        func_8001F95C_main(1, NULL);
+        Hu3DLayerHookSet(1, NULL);
     }
     if (D_801012C4_shared_board != NULL) {
         HuMemMemoryFreeTemp(D_801012C4_shared_board);

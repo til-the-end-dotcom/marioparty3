@@ -20,7 +20,7 @@ typedef struct ALAuxBus_s {
 #define AL_AUX_L_OUT 0x6C0
 #define AL_AUX_R_OUT 0x800
 
-Acmd *n_alAuxBusPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+Acmd *alAuxBusPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALAuxBus *m = (ALAuxBus *)filter;
     ALFilter **sources = m->sources;
@@ -35,7 +35,7 @@ Acmd *n_alAuxBusPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Ac
     return ptr;
 }
 
-s32 n_alAuxBusParam(void *filter, s32 paramID, void *param) {
+s32 alAuxBusParam(void *filter, s32 paramID, void *param) {
     ALAuxBus *m = (ALAuxBus *)filter;
     ALFilter **sources = m->sources;
 

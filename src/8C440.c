@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Rotate a fixed-point matrix about the X axis: out = RotX(angle) * m (row vectors, so the rotation applies first)
-void func_8008B840_main(Mtx *m, f32 angle, Mtx *out) {
+void HuMtxRotXCat(Mtx *m, f32 angle, Mtx *out) {
     f32 src[4][4];
     f32 dst[4][4];
     f32 sc[2];
@@ -86,7 +86,7 @@ void func_8008B840_main(Mtx *m, f32 angle, Mtx *out) {
 }
 
 // Rotate a float matrix about the Y axis: dst = RotY(angle) * src
-void func_8008BD90_main(const f32 src[4][4], f32 angle, f32 dst[4][4]) {
+void HuMtxRotYCatF(const f32 src[4][4], f32 angle, f32 dst[4][4]) {
     f32 s, c;
 
     sincosdf(angle, &s, &c);

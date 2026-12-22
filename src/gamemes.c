@@ -44,46 +44,46 @@ typedef struct {
     /* 0x70 */ f32 unk70;
 } GAMEMES; // Size 0x74
 
-s32 func_80037574_main(GAMEMES *gMes, Gfx **);
-s32 func_80037878_main(GAMEMES *gMes, Gfx **);
-s32 func_80037C44_main(GAMEMES *gMes, Gfx **);
-s32 func_8003843C_main(GAMEMES *gMes, Gfx **);
-s32 func_80038934_main(GAMEMES *gMes, Gfx **);
-s32 func_80038D78_main(GAMEMES *gMes, Gfx **);
-s32 func_800392AC_main(GAMEMES *gMes, Gfx **);
-s32 func_8003966C_main(GAMEMES *gMes, Gfx **);
-s32 func_80039A6C_main(GAMEMES *gMes, Gfx **);
-s32 func_80039E80_main(GAMEMES *gMes, Gfx **);
-s32 func_8003A2EC_main(GAMEMES *gMes, Gfx **);
-s32 func_8003B14C_main(GAMEMES *gMes, Gfx **);
-s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **);
-s32 func_8003BB84_main(GAMEMES *gMes, Gfx **);
-s32 func_8003C248_main(GAMEMES *gMes, Gfx **);
-s32 func_8003C644_main(GAMEMES *gMes, Gfx **);
-s32 func_8003CA24_main(GAMEMES *gMes, Gfx **);
-s32 func_8003CE20_main(GAMEMES *gMes, Gfx **);
-s32 func_8003D134_main(GAMEMES *gMes, Gfx **);
-s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **);
-s32 func_8003D890_main(GAMEMES *gMes, Gfx **);
-s32 func_8003DC88_main(GAMEMES *gMes, Gfx **);
-s32 func_8003DE60_main(GAMEMES *gMes, Gfx **);
-s32 func_8003E4A4_main(GAMEMES *gMes, Gfx **);
-s32 func_8003EBC8_main(GAMEMES *gMes, Gfx **);
-s32 func_8003EE98_main(GAMEMES *gMes, Gfx **);
+s32 GMesStartAExec(GAMEMES *gMes, Gfx **);
+s32 GMesStartBExec(GAMEMES *gMes, Gfx **);
+s32 GMesStartCExec(GAMEMES *gMes, Gfx **);
+s32 GMesStart3Exec(GAMEMES *gMes, Gfx **);
+s32 GMesStart4Exec(GAMEMES *gMes, Gfx **);
+s32 GMesStart5Exec(GAMEMES *gMes, Gfx **);
+s32 GMesMgStartExec(GAMEMES *gMes, Gfx **);
+s32 GMesStart7Exec(GAMEMES *gMes, Gfx **);
+s32 GMesStart8Exec(GAMEMES *gMes, Gfx **);
+s32 GMesStart9Exec(GAMEMES *gMes, Gfx **);
+s32 GMesStart10Exec(GAMEMES *gMes, Gfx **);
+s32 GMesFinishAExec(GAMEMES *gMes, Gfx **);
+s32 GMesFinishBExec(GAMEMES *gMes, Gfx **);
+s32 GMesTimeUpExec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish14Exec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish15Exec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish16Exec(GAMEMES *gMes, Gfx **);
+s32 GMesMgFinishExec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish18Exec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish19Exec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish20Exec(GAMEMES *gMes, Gfx **);
+s32 GMesFinish21Exec(GAMEMES *gMes, Gfx **);
+s32 GMesWinnerExec(GAMEMES *gMes, Gfx **);
+s32 GMesLoserExec(GAMEMES *gMes, Gfx **);
+s32 GMesTextZoomExec(GAMEMES *gMes, Gfx **);
+s32 GMesTextExec(GAMEMES *gMes, Gfx **);
 s32 GMesTimerExec(GAMEMES *gMes, Gfx **);
-s32 func_8003F604_main(GAMEMES *gMes, Gfx **);
-s32 func_8003FD34_main(GAMEMES *gMes, Gfx **);
-s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **);
-s32 func_80040290_main(GAMEMES *gMes, Gfx **);
-s32 func_800407B8_main(GAMEMES *gMes, Gfx **);
-s32 func_80040CF4_main(GAMEMES *gMes, Gfx **);
-s32 func_80041700_main(GAMEMES *gMes, Gfx **);
-s32 func_80041B68_main(GAMEMES *gMes, Gfx **);
-s32 func_80042AC8_main(GAMEMES *gMes, Gfx **);
-s32 func_800440D4_main(GAMEMES *gMes, Gfx **);
-s32 func_800448C0_main(GAMEMES *gMes, Gfx **);
-s32 func_800452C4_main(void);
-s32 func_80045314_main(void);
+s32 GMesRecordExec(GAMEMES *gMes, Gfx **);
+s32 GMesType31Exec(GAMEMES *gMes, Gfx **);
+s32 GMesGoalExec(GAMEMES *gMes, Gfx **);
+s32 GMesGameOverExec(GAMEMES *gMes, Gfx **);
+s32 GMesReadyGoExec(GAMEMES *gMes, Gfx **);
+s32 GMesWinners2Exec(GAMEMES *gMes, Gfx **);
+s32 GMesDrawExec(GAMEMES *gMes, Gfx **);
+s32 GMesWinners3Exec(GAMEMES *gMes, Gfx **);
+s32 GMesWinners4Exec(GAMEMES *gMes, Gfx **);
+s32 GMesGotItemExec(GAMEMES *gMes, Gfx **);
+s32 GMesGotItemBExec(GAMEMES *gMes, Gfx **);
+s32 GMesWinnerYGet(void);
+s32 GMesWinners3YOfsGet(void);
 
 extern s8 D_800B1A50_main;
 extern u8 gMesCloseF;
@@ -101,17 +101,17 @@ extern s16 D_800B1B70_main[];
 extern GAMEMES gMesData[];
 extern s32 omovl;
 extern u16 D_800D530C_main;
-u16 func_800450B8_main(u16);
-s16 func_8003A37C_main(GAMEMES *gMes, const char *arg1, u8 arg2, s16 arg3, s16 arg4);
-s32 func_8003B4D8_main(GAMEMES *gMes, s32, s32);
+u16 GMesCharConvert(u16);
+s16 GMesStrCreate(GAMEMES *gMes, const char *arg1, u8 arg2, s16 arg3, s16 arg4);
+s32 GMesPictureExec(GAMEMES *gMes, s32, s32);
 
 // Return the current minigame number.
-s32 func_80036610_main(void) {
+s32 GMesMgIndexGet(void) {
     return GwSystem.minigame_index;
 }
 
 // Clear the message slots and mark every cached letter sprite as not loaded.
-void func_8003661C_main(void) {
+void GMesInit(void) {
     s16 i;
 
     D_800B1A50_main = 0;
@@ -149,118 +149,118 @@ void GMesExec(Gfx **arg0) {
 
             switch (gMes->mesNo) {
                 case GMES_MES_0:
-                    result = func_80037574_main(gMes, arg0);
+                    result = GMesStartAExec(gMes, arg0);
                     break;
                 case GMES_MES_1:
-                    result = func_80037878_main(gMes, arg0);
+                    result = GMesStartBExec(gMes, arg0);
                     break;
                 case GMES_MES_2:
-                    result = func_80037C44_main(gMes, arg0);
+                    result = GMesStartCExec(gMes, arg0);
                     break;
                 case GMES_MES_3:
-                    result = func_8003843C_main(gMes, arg0);
+                    result = GMesStart3Exec(gMes, arg0);
                     break;
                 case GMES_MES_4:
-                    result = func_80038934_main(gMes, arg0);
+                    result = GMesStart4Exec(gMes, arg0);
                     break;
                 case GMES_MES_5:
-                    result = func_80038D78_main(gMes, arg0);
+                    result = GMesStart5Exec(gMes, arg0);
                     break;
                 case GMES_MES_MG_START:
-                    result = func_800392AC_main(gMes, arg0);
+                    result = GMesMgStartExec(gMes, arg0);
                     break;
                 case GMES_MES_7:
-                    result = func_8003966C_main(gMes, arg0);
+                    result = GMesStart7Exec(gMes, arg0);
                     break;
                 case GMES_MES_8:
-                    result = func_80039A6C_main(gMes, arg0);
+                    result = GMesStart8Exec(gMes, arg0);
                     break;
                 case GMES_MES_9:
-                    result = func_80039E80_main(gMes, arg0);
+                    result = GMesStart9Exec(gMes, arg0);
                     break;
                 case GMES_MES_10:
-                    result = func_8003A2EC_main(gMes, arg0);
+                    result = GMesStart10Exec(gMes, arg0);
                     break;
                 case GMES_MES_11:
-                    result = func_8003B14C_main(gMes, arg0);
+                    result = GMesFinishAExec(gMes, arg0);
                     break;
                 case GMES_MES_12:
-                    result = func_8003B7E8_main(gMes, arg0);
+                    result = GMesFinishBExec(gMes, arg0);
                     break;
                 case GMES_MES_13:
-                    result = func_8003BB84_main(gMes, arg0);
+                    result = GMesTimeUpExec(gMes, arg0);
                     break;
                 case GMES_MES_14:
-                    result = func_8003C248_main(gMes, arg0);
+                    result = GMesFinish14Exec(gMes, arg0);
                     break;
                 case GMES_MES_15:
-                    result = func_8003C644_main(gMes, arg0);
+                    result = GMesFinish15Exec(gMes, arg0);
                     break;
                 case GMES_MES_16:
-                    result = func_8003CA24_main(gMes, arg0);
+                    result = GMesFinish16Exec(gMes, arg0);
                     break;
                 case GMES_MES_MG_FINISH:
-                    result = func_8003CE20_main(gMes, arg0);
+                    result = GMesMgFinishExec(gMes, arg0);
                     break;
                 case GMES_MES_18:
-                    result = func_8003D134_main(gMes, arg0);
+                    result = GMesFinish18Exec(gMes, arg0);
                     break;
                 case GMES_MES_19:
-                    result = func_8003D4DC_main(gMes, arg0);
+                    result = GMesFinish19Exec(gMes, arg0);
                     break;
                 case GMES_MES_20:
-                    result = func_8003D890_main(gMes, arg0);
+                    result = GMesFinish20Exec(gMes, arg0);
                     break;
                 case GMES_MES_21:
-                    result = func_8003DC88_main(gMes, arg0);
+                    result = GMesFinish21Exec(gMes, arg0);
                     break;
                 case GMES_MES_MG_LOSER:
-                    result = func_8003E4A4_main(gMes, arg0);
+                    result = GMesLoserExec(gMes, arg0);
                     break;
                 case GMES_MES_24:
-                    result = func_8003EBC8_main(gMes, arg0);
+                    result = GMesTextZoomExec(gMes, arg0);
                     break;
                 case GMES_MES_25:
-                    result = func_8003EE98_main(gMes, arg0);
+                    result = GMesTextExec(gMes, arg0);
                     break;
                 case GMES_MES_TIMER:
                     result = GMesTimerExec(gMes, arg0);
                     break;
                 case GMES_MES_MG_RECORD:
-                    result = func_8003F604_main(gMes, arg0);
+                    result = GMesRecordExec(gMes, arg0);
                     break;
                 case GMES_MES_31:
-                    result = func_8003FD34_main(gMes, arg0);
+                    result = GMesType31Exec(gMes, arg0);
                     break;
                 case GMES_MES_33:
-                    result = func_8003FFD0_main(gMes, arg0);
+                    result = GMesGoalExec(gMes, arg0);
                     break;
                 case GMES_MES_29:
-                    result = func_80040290_main(gMes, arg0);
+                    result = GMesGameOverExec(gMes, arg0);
                     break;
                 case GMES_MES_28:
-                    result = func_800407B8_main(gMes, arg0);
+                    result = GMesReadyGoExec(gMes, arg0);
                     break;
                 case GMES_MES_MG_DRAW:
-                    result = func_80041700_main(gMes, arg0);
+                    result = GMesDrawExec(gMes, arg0);
                     break;
                 case GMES_MES_MG_WINNER:
-                    result = func_8003DE60_main(gMes, arg0);
+                    result = GMesWinnerExec(gMes, arg0);
                     break;
                 case GMES_MES_MG_WINNERS_2:
-                    result = func_80040CF4_main(gMes, arg0);
+                    result = GMesWinners2Exec(gMes, arg0);
                     break;
                 case GMES_MES_MG_WINNERS_3:
-                    result = func_80041B68_main(gMes, arg0);
+                    result = GMesWinners3Exec(gMes, arg0);
                     break;
                 case GMES_MES_MG_WINNERS_4:
-                    result = func_80042AC8_main(gMes, arg0);
+                    result = GMesWinners4Exec(gMes, arg0);
                     break;
                 case GMES_MES_36:
-                    result = func_800440D4_main(gMes, arg0);
+                    result = GMesGotItemExec(gMes, arg0);
                     break;
                 case GMES_MES_37:
-                    result = func_800448C0_main(gMes, arg0);
+                    result = GMesGotItemBExec(gMes, arg0);
                     break;
             }
             gMes->unk04++;
@@ -276,7 +276,7 @@ void GMesExec(Gfx **arg0) {
                         }
                     }
                     if (j == GMES_MAX) {
-                        func_80037258_main();
+                        GMesGlyphKill();
                     }
                 }
             }
@@ -340,7 +340,7 @@ s16 GMesCreate(s16 mesNo, ...) {
             break;
         case GMES_MES_MG_WINNER:
             gMes->unk0E = chr = va_arg(args, s32);
-            gMes->unk64 = func_800452C4_main();
+            gMes->unk64 = GMesWinnerYGet();
             gMes->unk06 = 0x78;
             break;
         case GMES_MES_29:
@@ -377,7 +377,7 @@ s16 GMesCreate(s16 mesNo, ...) {
             gMes->unk0A = chr = va_arg(args, s32);
             gMes->unk0C = chr = va_arg(args, s32);
             gMes->unk0E = chr = va_arg(args, s32);
-            gMes->unk64 = func_80045314_main();
+            gMes->unk64 = GMesWinners3YOfsGet();
             gMes->unk06 = 0x78;
             break;
         case GMES_MES_MG_WINNERS_4:
@@ -407,12 +407,12 @@ s32 GMesStatGet(void) {
 }
 
 // State of one message.
-u8 func_800370A4_main(s16 mesId) {
+u8 GMesStatGetId(s16 mesId) {
     return gMesData[mesId].stat;
 }
 
 // Set how long a message stays; -1 means as long as possible.
-void func_800370D0_main(s16 mesId, s16 frames) {
+void GMesDurationSet(s16 mesId, s16 frames) {
     if (frames == -1) {
         frames = 0x7FFF;
     }
@@ -420,13 +420,13 @@ void func_800370D0_main(s16 mesId, s16 frames) {
 }
 
 // Set a message's position.
-void func_80037114_main(s16 mesId, f32 x, f32 y) {
+void GMesPosSet(s16 mesId, f32 x, f32 y) {
     gMesData[mesId].unk60 = x;
     gMesData[mesId].unk64 = y;
 }
 
 // Ask a message to end.
-void func_8003714C_main(s16 mesId) {
+void GMesKill(s16 mesId) {
     if (gMesData[mesId].stat != 0) {
         gMesData[mesId].stat = 4;
     }
@@ -438,13 +438,13 @@ void GMesClose(void) {
     gMesCloseF = TRUE;
     GMesExec(&gMainGfxPos);
     gMesCloseF = FALSE;
-    func_80037258_main();
+    GMesGlyphKill();
     D_800B1A52_main = 0;
 }
 
 // Returns 1 while the game should still wait: it is paused, practice mode is being quit, a message is
 // running, or the short delay after it has not passed.
-s32 func_800371DC_main(void) {
+s32 GMesBusyCheck(void) {
     s32 stat;
 
     if (HmfPauseF != 0) {
@@ -462,13 +462,13 @@ s32 func_800371DC_main(void) {
     return 1;
 }
 
-// Set the delay, in frames, used by func_800371DC_main.
-void func_8003724C_main(s16 frames) {
+// Set the delay, in frames, used by GMesBusyCheck.
+void GMesDelaySet(s16 frames) {
     D_800B1A54_main = frames;
 }
 
 // Free the cached letter sprites, keeping the digits while a timer is shown.
-void func_80037258_main(void) {
+void GMesGlyphKill(void) {
     s16 i;
 
     for (i = 0; i < 9; i++) {
@@ -551,10 +551,10 @@ extern u8 D_800D6A58_main;
 const char D_800A7450_main[] = "START";
 
 extern const char D_800A7450_main[];
-void func_800452BC_main(s32 arg0);
+void GMesStartHook(s32 arg0);
 
 // Type 0, "START": the letters open vertically, hold, then close.
-s32 func_80037574_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStartAExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n = 5;
@@ -565,23 +565,23 @@ s32 func_80037574_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003A37C_main(gMes, D_800A7450_main, 1, -1, -1);
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            GMesStrCreate(gMes, D_800A7450_main, 1, -1, -1);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 0.0f);
-                func_80055458_main(gMes->strGId[0], i + 1, 0);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0);
             }
             gMes->unk08 = 1;
             break;
         case 1:
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, gMes->unk04 * 0.05f);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk04 * 12);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk04 * 12);
             }
             if (gMes->unk04 >= 20) {
                 gMes->unk08 = 2;
                 for (i = 0; i < n; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             }
             break;
@@ -615,13 +615,13 @@ s32 func_80037574_main(GAMEMES *gMes, Gfx **arg1) {
         HuAudFXPlay(0x251);
     }
     if (gMes->unk04 == 38) {
-        func_800452BC_main(func_80036610_main());
+        GMesStartHook(GMesMgIndexGet());
     }
     return ret;
 }
 
 // Type 1, another "START" animation.
-s32 func_80037878_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStartBExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
@@ -634,15 +634,15 @@ s32 func_80037878_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003A37C_main(gMes, str, 1, -1, -1);
+            GMesStrCreate(gMes, str, 1, -1, -1);
             gMes->unk6C = gMes->unk68 = 0.3f;
             gMes->unk60 = 160.0f;
             gMes->unk64 = 120.0f;
             gMes->unk03 = 0;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk08 = 1;
             gMes->unk0A = 0;
@@ -655,19 +655,19 @@ s32 func_80037878_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk6C = gMes->unk10 + 0.3f;
             gMes->unk64 = 120.0f - sindf(gMes->unk0A) * 20.0f;
             gMes->unk03 += 12;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk0A += gMes->unk0E;
             gMes->unk0C += 4;
             gMes->unk10 += 0.035f;
             if (gMes->unk04 >= 20) {
                 gMes->unk08 = 2;
-                func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+                HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
                 for (i = 0; i < n; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             }
             break;
@@ -688,13 +688,13 @@ s32 func_80037878_main(GAMEMES *gMes, Gfx **arg1) {
         HuAudFXPlay(0x251);
     }
     if (gMes->unk04 == 38) {
-        func_800452BC_main(func_80036610_main());
+        GMesStartHook(GMesMgIndexGet());
     }
     return ret;
 }
 
 // Type 2, another "START" animation.
-s32 func_80037C44_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStartCExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
@@ -707,14 +707,14 @@ s32 func_80037C44_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003A37C_main(gMes, str, 1, -1, -1);
+            GMesStrCreate(gMes, str, 1, -1, -1);
             gMes->unk6C = gMes->unk68 = 0.3f;
             gMes->unk60 = 160.0f;
             gMes->unk64 = 40.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, 40);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, 40);
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, 0);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0);
             }
             gMes->unk08 = 1;
             gMes->unk0A = 0;
@@ -727,10 +727,10 @@ s32 func_80037C44_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk6C = gMes->unk10 + 0.3f;
             gMes->unk60 = 160.0f;
             gMes->unk64 += gMes->unk14;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, sindf(gMes->unk0C) * 255.0f);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, sindf(gMes->unk0C) * 255.0f);
             }
             gMes->unk0C += 6;
             gMes->unk10 += 0.046666667f;
@@ -738,31 +738,31 @@ s32 func_80037C44_main(GAMEMES *gMes, Gfx **arg1) {
             if (gMes->unk64 >= 120.0f) {
                 gMes->unk64 = 120.0f;
                 gMes->unk14 = -5.0f;
-                func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+                HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
                 for (i = 0; i < n; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
                 gMes->unk08 = 2;
             }
             break;
         case 2:
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             gMes->unk64 += gMes->unk14;
             gMes->unk14 += 1.5f;
             if (gMes->unk64 >= 120.0f) {
                 gMes->unk64 = 120.0f;
                 gMes->unk14 = -3.0f;
-                func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+                HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
                 gMes->unk08 = 3;
             }
             break;
         case 3:
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             gMes->unk64 += gMes->unk14;
             gMes->unk14 += 1.5f;
             if (gMes->unk64 >= 120.0f) {
                 gMes->unk64 = 120.0f;
-                func_80054904_main(gMes->strGId[0], 0, gMes->unk60, 120);
+                HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, 120);
                 gMes->unk08 = 4;
             }
             break;
@@ -783,17 +783,17 @@ s32 func_80037C44_main(GAMEMES *gMes, Gfx **arg1) {
         HuAudFXPlay(0x251);
     }
     if (gMes->unk04 == 38) {
-        func_800452BC_main(func_80036610_main());
+        GMesStartHook(GMesMgIndexGet());
     }
     return ret;
 }
 
 extern const char D_800A7450_main[];
-void func_800452BC_main(s32 arg0);
+void GMesStartHook(s32 arg0);
 
 // Shared part of the START types 3 to 10: build the word, reset the per-letter effect data, play the sound
 // and clean up at the end.
-s32 func_80038208_main(GAMEMES *gMes) {
+s32 GMesStartCommon(GAMEMES *gMes) {
     UnkGMesFx *fx;
     s32 i;
     s32 ret;
@@ -823,12 +823,12 @@ s32 func_80038208_main(GAMEMES *gMes) {
                 fx->unk34 = 0;
                 fx->unk38 = 0;
             }
-            func_8003A37C_main(gMes, D_800A7450_main, 1, -1, -1);
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            GMesStrCreate(gMes, D_800A7450_main, 1, -1, -1);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80055458_main(gMes->strGId[0], i + 1, fx->unk30);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, fx->unk30);
             }
             gMes->unk06 = gMes->unk04 = gMes->unk0A = gMes->unk0C = gMes->unk0E = 0;
             gMes->unk60 = gMes->unk64 = 0.0f;
@@ -847,30 +847,30 @@ s32 func_80038208_main(GAMEMES *gMes) {
         HuAudFXPlay(0x251);
     }
     if (gMes->unk04 == 80) {
-        func_800452BC_main(func_80036610_main());
+        GMesStartHook(GMesMgIndexGet());
     }
     return ret;
 }
 
 // Type 3, a "START" animation.
-s32 func_8003843C_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStart3Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n = 5;
     f32 scale;
     UnkGMesFx *fx;
 
-    ret = func_80038208_main(gMes);
+    ret = GMesStartCommon(gMes);
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk28 = 180.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80055458_main(gMes->strGId[0], i + 1, fx->unk30);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, fx->unk30);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 HuSprAttrSet(gMes->strGId[0], i + 1, 2);
             }
             gMes->unk08 = 1;
@@ -886,7 +886,7 @@ s32 func_8003843C_main(GAMEMES *gMes, Gfx **arg1) {
                 for (i = 0; i < n; i++) {
                     fx = &D_800B1BC0_main[i];
                     fx->unk30 = 0xFF;
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             } else if (gMes->unk04 >= 11) {
                 fx->unk28 += 18.0f;
@@ -912,7 +912,7 @@ s32 func_8003843C_main(GAMEMES *gMes, Gfx **arg1) {
                     HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 2:
             if (gMes->unk04 >= 90) {
@@ -947,7 +947,7 @@ s32 func_8003843C_main(GAMEMES *gMes, Gfx **arg1) {
 extern f32 D_800A1380_main[][2];
 
 // Type 4, a "START" animation.
-s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStart4Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
@@ -955,11 +955,11 @@ s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
     f32 t;
     UnkGMesFx *fx;
 
-    ret = func_80038208_main(gMes);
+    ret = GMesStartCommon(gMes);
     n = 5;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk08 = fx->unk00 = D_800A1380_main[i][0];
@@ -968,7 +968,7 @@ s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
                 fx->unk14 = 0.0f;
                 fx->unk28 = fx->unk2C = 180.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             gMes->unk0C = 0;
@@ -981,7 +981,7 @@ s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
                 for (i = 0; i < n; i++) {
                     fx = &D_800B1BC0_main[i];
                     fx->unk30 = 0xFF;
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             } else {
                 for (i = 0; i < n; i++) {
@@ -997,10 +997,10 @@ s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
                     }
                     fx->unk00 = t * (fx->unk10 - fx->unk08) + fx->unk08;
                     fx->unk04 = t * (fx->unk14 - fx->unk0C) + fx->unk0C;
-                    func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                    HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 2:
             if (gMes->unk04 >= 90) {
@@ -1028,25 +1028,25 @@ s32 func_80038934_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 5, a "START" animation.
-s32 func_80038D78_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStart5Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 scale;
     UnkGMesFx *fx;
 
-    ret = func_80038208_main(gMes);
+    ret = GMesStartCommon(gMes);
     n = 5;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = 0.0f;
                 fx->unk28 = fx->unk2C = 180.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 HuSprAttrSet(gMes->strGId[0], i + 1, 2);
             }
             gMes->unk08 = 1;
@@ -1060,7 +1060,7 @@ s32 func_80038D78_main(GAMEMES *gMes, Gfx **arg1) {
                 for (i = 0; i < n; i++) {
                     fx = &D_800B1BC0_main[i];
                     fx->unk30 = 0xFF;
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             } else if (gMes->unk04 >= 11) {
                 for (i = 0; i < n; i++) {
@@ -1099,7 +1099,7 @@ s32 func_80038D78_main(GAMEMES *gMes, Gfx **arg1) {
                     HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 2:
             if (gMes->unk04 >= 90) {
@@ -1127,20 +1127,20 @@ s32 func_80038D78_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 6 (GMES_MES_MG_START), the minigame "START".
-s32 func_800392AC_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesMgStartExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 scale;
     UnkGMesFx *fx;
 
-    ret = func_80038208_main(gMes);
+    ret = GMesStartCommon(gMes);
     n = 5;
     switch (gMes->unk08) {
         case 0:
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 0.3f, 0.3f);
-                func_80055458_main(gMes->strGId[0], i + 1, 0x80);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0x80);
             }
             gMes->unk08 = 1;
             break;
@@ -1150,7 +1150,7 @@ s32 func_800392AC_main(GAMEMES *gMes, Gfx **arg1) {
                 for (i = 0; i < n; i++) {
                     fx = &D_800B1BC0_main[i];
                     fx->unk30 = 0xFF;
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             } else if (gMes->unk04 >= 39) {
                 scale = 1.0f;
@@ -1200,24 +1200,24 @@ s32 func_800392AC_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 7, a "START" animation.
-s32 func_8003966C_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStart7Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 scale;
     UnkGMesFx *fx;
 
-    ret = func_80038208_main(gMes);
+    ret = GMesStartCommon(gMes);
     n = 5;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = -120.0f - i * (0.2f * 36);
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             break;
@@ -1227,7 +1227,7 @@ s32 func_8003966C_main(GAMEMES *gMes, Gfx **arg1) {
                 for (i = 0; i < n; i++) {
                     fx = &D_800B1BC0_main[i];
                     fx->unk30 = 0xFF;
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             } else if (gMes->unk0A == 0) {
                 for (i = 0; i < n; i++) {
@@ -1247,10 +1247,10 @@ s32 func_8003966C_main(GAMEMES *gMes, Gfx **arg1) {
                             fx->unk1C = 0.0f;
                         }
                     }
-                    func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                    HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 2:
             if (gMes->unk04 >= 90) {
@@ -1278,24 +1278,24 @@ s32 func_8003966C_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 8, a "START" animation.
-s32 func_80039A6C_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStart8Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 scale;
     UnkGMesFx *fx;
 
-    ret = func_80038208_main(gMes);
+    ret = GMesStartCommon(gMes);
     n = 5;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = i * (0.2f * 36) + 144.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             break;
@@ -1305,7 +1305,7 @@ s32 func_80039A6C_main(GAMEMES *gMes, Gfx **arg1) {
                 for (i = 0; i < n; i++) {
                     fx = &D_800B1BC0_main[i];
                     fx->unk30 = 0xFF;
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             } else if (gMes->unk0A == 0) {
                 for (i = 0; i < n; i++) {
@@ -1325,10 +1325,10 @@ s32 func_80039A6C_main(GAMEMES *gMes, Gfx **arg1) {
                             fx->unk1C = 0.0f;
                         }
                     }
-                    func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                    HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 2:
             if (gMes->unk04 >= 90) {
@@ -1356,7 +1356,7 @@ s32 func_80039A6C_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 9, a "START" animation.
-s32 func_80039E80_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesStart9Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
@@ -1374,7 +1374,7 @@ s32 func_80039E80_main(GAMEMES *gMes, Gfx **arg1) {
     f32 bottom;
     UnkGMesFx *fx;
 
-    ret = func_80038208_main(gMes);
+    ret = GMesStartCommon(gMes);
     rate = 1.0f;
     left = 55.0f;
     right = 265.0f;
@@ -1385,9 +1385,9 @@ s32 func_80039E80_main(GAMEMES *gMes, Gfx **arg1) {
         case 0:
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
-                func_80055458_main(gMes->strGId[0], i + 1, 0x80);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0x80);
             }
-            func_80054904_main(gMes->strGId[0], 0, 0, 0);
+            HuSprPosSet(gMes->strGId[0], 0, 0, 0);
             gMes->unk08 = 1;
             gMes->unk0A = 0;
             gMes->unk0C = 0;
@@ -1453,10 +1453,10 @@ s32 func_80039E80_main(GAMEMES *gMes, Gfx **arg1) {
                 for (i = 0; i < n; i++) {
                     fx = &D_800B1BC0_main[i];
                     fx->unk30 = 0xFF;
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, x, y);
+            HuSprPosSet(gMes->strGId[0], 0, x, y);
             break;
         case 2:
             if (gMes->unk04 >= 90) {
@@ -1484,33 +1484,33 @@ s32 func_80039E80_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 10: same as type 9.
-s32 func_8003A2EC_main(GAMEMES *gMes, Gfx **arg1) {
-    return func_80039E80_main(gMes, arg1);
+s32 GMesStart10Exec(GAMEMES *gMes, Gfx **arg1) {
+    return GMesStart9Exec(gMes, arg1);
 }
 
 // Mark all 16 strings of a message empty, then add the first one.
-s16 func_8003A308_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
+s16 GMesStrCreateFirst(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
     s16 i;
 
     for (i = 0; i < 16; i++) {
         gMes->strGId[i] = -1;
         gMes->strSprId[i] = -1;
     }
-    return func_8003A37C_main(gMes, str, flags, x, y);
+    return GMesStrCreate(gMes, str, flags, x, y);
 }
 
-s16 func_8003A3C4_main(GAMEMES *gMes, const char *, u8, s16, s16, f32, f32);
+s16 GMesStrCreateScale(GAMEMES *gMes, const char *, u8, s16, s16, f32, f32);
 // Add a string of letter sprites to a message at normal scale. x or y of -1 centers it.
-s16 func_8003A37C_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
-    return func_8003A3C4_main(gMes, str, flags, x, y, 1.0f, 1.0f);
+s16 GMesStrCreate(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y) {
+    return GMesStrCreateScale(gMes, str, flags, x, y, 1.0f, 1.0f);
 }
 
-u32 func_8003A81C_main(u8 *, u8);
-s16 func_8005B5EC_main(u8 *str);
+u32 GMesCharSprGet(u8 *, u8);
+s16 HuWinStrLen(u8 *str);
 
 // Add a string as a sprite group, one sprite per letter, spaced by letter kind. Returns the string's number.
 // Flag 1 selects the large font.
-s16 func_8003A3C4_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y, f32 sx, f32 sy) {
+s16 GMesStrCreateScale(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y, f32 sx, f32 sy) {
     s16 group;
     s16 i;
     s16 code;
@@ -1523,7 +1523,7 @@ s16 func_8003A3C4_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y, f
     s16 yofs;
 
     code = -1;
-    n = func_8005B5EC_main((u8 *)str);
+    n = HuWinStrLen((u8 *)str);
     for (i = 0; i < 16; i++) {
         if (gMes->strSprId[i] == -1 && gMes->strGId[i] == -1) {
             break;
@@ -1559,15 +1559,15 @@ s16 func_8003A3C4_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y, f
         y = -y * sy;
     }
     for (j = 1; *(u8 *)str != 0; j++) {
-        ret = func_8003A81C_main((u8 *)str, flags);
+        ret = GMesCharSprGet((u8 *)str, flags);
         code = ret >> 16;
-        func_80055024_main(group, j, code, ret & 0xFF);
+        HuSprResSet(group, j, code, ret & 0xFF);
         yofs = 0;
         if (*(u8 *)str >= 0xD0) {
             yofs = (*p < 0xF0) ? -2 : 0;
         }
-        func_80054904_main(group, j, x, yofs);
-        func_80055458_main(group, j, 0xFF);
+        HuSprPosSet(group, j, x, yofs);
+        HuSprAlphaSet(group, j, 0xFF);
         HuSprPriSet(group, j, 5);
         HuSprAttrReset(group, j, 0xFFFF);
         HuSprAttrSet(group, j, 0x1008);
@@ -1580,21 +1580,21 @@ s16 func_8003A3C4_main(GAMEMES *gMes, const char *str, u8 flags, s16 x, s16 y, f
         } else {
             x = x + w * sx;
         }
-        func_800554C4_main(group, j, 0);
+        HuSprParentSet(group, j, 0);
         if ((u8)str[1] >= 0x80 && (u8)str[1] <= 0x81) {
             str++;
         }
         str++;
     }
-    func_80055024_main(group, 0, code, 0);
+    HuSprResSet(group, 0, code, 0);
     HuSprAttrSet(group, 0, 0x8000);
-    func_800554C4_main(group, 0, -1);
+    HuSprParentSet(group, 0, -1);
     return i;
 }
 
-s32 func_8003A9C8_main(u8 *str, s32 flag, s32 *out);
-s16 func_8003AE44_main(s16 arg0);
-s16 func_8003AE9C_main(u8 c, s32 flag);
+s32 GMesCharKindGet(u8 *str, s32 flag, s32 *out);
+s16 GMesSprLoad(s16 arg0);
+s16 GMesGlyphSprGet(u8 c, s32 flag);
 extern s16 D_800B1A5C_main;
 extern s16 D_800B1A60_main;
 extern s16 D_800B1A62_main;
@@ -1603,7 +1603,7 @@ extern s16 D_800B1A66_main;
 extern s16 D_800B1A74_main;
 
 // Sprite (upper 16 bits) and animation frame (lower 16 bits) for the character at str.
-u32 func_8003A81C_main(u8 *str, u8 flags) {
+u32 GMesCharSprGet(u8 *str, u8 flags) {
     s32 extra;
     s32 kind;
     u8 c;
@@ -1612,19 +1612,19 @@ u32 func_8003A81C_main(u8 *str, u8 flags) {
 
     c = str[0];
     extra = 0;
-    kind = func_8003A9C8_main(str, 0, &extra);
+    kind = GMesCharKindGet(str, 0, &extra);
     if (kind == 2) {
         if (flags & 1) {
             p = &D_800B1A74_main;
             if (*p == -1) {
-                id = *p = func_8003AE44_main(0x87);
+                id = *p = GMesSprLoad(0x87);
             } else {
                 id = D_800B1A74_main;
             }
         } else {
             p = &D_800B1A5C_main;
             if (*p == -1) {
-                id = *p = func_8003AE44_main(0x86);
+                id = *p = GMesSprLoad(0x86);
             } else {
                 id = D_800B1A5C_main;
             }
@@ -1632,40 +1632,40 @@ u32 func_8003A81C_main(u8 *str, u8 flags) {
     } else if (kind == 4) {
         p = &D_800B1A60_main;
         if (*p == -1) {
-            id = *p = func_8003AE44_main(0x88);
+            id = *p = GMesSprLoad(0x88);
         } else {
             id = D_800B1A60_main;
         }
     } else if (kind == 5) {
         p = &D_800B1A62_main;
         if (*p == -1) {
-            id = *p = func_8003AE44_main(0x89);
+            id = *p = GMesSprLoad(0x89);
         } else {
             id = D_800B1A62_main;
         }
     } else if (kind == 6) {
         p = &D_800B1A64_main;
         if (*p == -1) {
-            id = *p = func_8003AE44_main(0x8A);
+            id = *p = GMesSprLoad(0x8A);
         } else {
             id = D_800B1A64_main;
         }
     } else if (kind == 7) {
         p = &D_800B1A66_main;
         if (*p == -1) {
-            id = *p = func_8003AE44_main(0x8B);
+            id = *p = GMesSprLoad(0x8B);
         } else {
             id = D_800B1A66_main;
         }
     } else if (kind == 8) {
-        id = func_8003AE9C_main(c, flags);
+        id = GMesGlyphSprGet(c, flags);
     } else if (kind == 0) {
-        id = func_8003AE9C_main(c, flags);
+        id = GMesGlyphSprGet(c, flags);
     } else if (kind == 1) {
-        id = func_8003AE9C_main(c, flags);
+        id = GMesGlyphSprGet(c, flags);
     } else {
         extra = 0;
-        id = func_8003AE9C_main(c, flags);
+        id = GMesGlyphSprGet(c, flags);
     }
     return (id << 16) | extra;
 }
@@ -1674,7 +1674,7 @@ extern u8 D_800A136C_main[];
 extern u8 D_800A1334_main[];
 
 // Classify a character (capital, small, digit, symbol, hiragana, katakana) and give its index in that kind.
-s32 func_8003A9C8_main(u8 *str, s32 flag, s32 *out) {
+s32 GMesCharKindGet(u8 *str, s32 flag, s32 *out) {
     u16 c;
     u8 next;
     s32 i;
@@ -1789,7 +1789,7 @@ s32 func_8003A9C8_main(u8 *str, s32 flag, s32 *out) {
 }
 
 // Width of one character, written to width.
-s32 func_8003AC9C_main(u8 *str, s32 arg1, u16 flags, s32 *width) {
+s32 GMesCharWidthGet(u8 *str, s32 arg1, u16 flags, s32 *width) {
     u16 c = str[0];
     u8 c1 = str[1];
     s32 w;
@@ -1869,9 +1869,9 @@ s32 func_8003AC9C_main(u8 *str, s32 arg1, u16 flags, s32 *width) {
 }
 
 // Load a letter sprite from the message data.
-s16 func_8003AE44_main(s16 fileNum) {
+s16 GMesSprLoad(s16 fileNum) {
     void *data = DataReadTemp(fileNum | 0xC0000);
-    s16 ret = func_80055810_main(data);
+    s16 ret = HuSprResRead(data);
 
     DataCloseTemp(data);
     return ret;
@@ -1883,7 +1883,7 @@ extern s16 D_800B1AF8_main[];
 extern volatile u8 D_800A13B0_main[];
 
 // Return the sprite of a letter or symbol, loading it the first time.
-s16 func_8003AE9C_main(u8 c, s32 flag) {
+s16 GMesGlyphSprGet(u8 c, s32 flag) {
     s16 *p;
     s32 file;
     s32 idx;
@@ -1957,33 +1957,33 @@ s16 func_8003AE9C_main(u8 c, s32 flag) {
         return *p;
     }
     data = DataReadTemp(file);
-    ret = func_80055810_main(data);
+    ret = HuSprResRead(data);
     *p = ret;
     DataCloseTemp(data);
     return ret;
 }
 
 // Free one message's sprites and the cached letters.
-void func_8003B128_main(GAMEMES *gMes) {
+void GMesKillAllSpr(GAMEMES *gMes) {
     GMesSprKill(gMes);
-    func_80037258_main();
+    GMesGlyphKill();
 }
 
 // Type 11, a "FINISH" picture (data 0xC0090).
-s32 func_8003B14C_main(GAMEMES *gMes, Gfx **arg1) {
-    return func_8003B4D8_main(gMes, 0xC0090, 0x253);
+s32 GMesFinishAExec(GAMEMES *gMes, Gfx **arg1) {
+    return GMesPictureExec(gMes, 0xC0090, 0x253);
 }
 
 // Show a given string with a sound, then enlarge the fade out as it leaves.
-s32 func_8003B170_main(GAMEMES *gMes, char *str, s32 seNo) {
+s32 GMesStrExec(GAMEMES *gMes, char *str, s32 seNo) {
     f32 len;
     f32 i;
     f32 t;
 
     len = strlen(str);
     if (gMes->unk04 == 0) {
-        func_8003A37C_main(gMes, str, 1, -1, -1);
-        func_80054904_main(gMes->strGId[0], 0, 160, gMes->unk64);
+        GMesStrCreate(gMes, str, 1, -1, -1);
+        HuSprPosSet(gMes->strGId[0], 0, 160, gMes->unk64);
         gMes->unk08 = -1000;
         gMes->unk0A = 300;
         HuAudFXPlay(seNo);
@@ -1999,11 +1999,11 @@ s32 func_8003B170_main(GAMEMES *gMes, char *str, s32 seNo) {
         t = gMes->unk04 - (gMes->unk06 - 10);
         for (i = 0.0f; i < len; i++) {
             HuSprScaleSet(gMes->strGId[0], i + 1.0f, 1.8f - t / 6.0f, 1.8f - t / 6.0f);
-            func_80055458_main(gMes->strGId[0], i + 1.0f, 255.0f - t * 25.5f);
+            HuSprAlphaSet(gMes->strGId[0], i + 1.0f, 255.0f - t * 25.5f);
         }
         gMes->unk08 += gMes->unk0A;
         gMes->unk64 += gMes->unk08 / 100.0f;
-        func_80054904_main(gMes->strGId[0], 0, 160, gMes->unk64);
+        HuSprPosSet(gMes->strGId[0], 0, 160, gMes->unk64);
     } else {
         for (i = 0.0f; i < len; i++) {
             HuSprScaleSet(gMes->strGId[0], i + 1.0f, 1.8f, 1.8f);
@@ -2013,7 +2013,7 @@ s32 func_8003B170_main(GAMEMES *gMes, char *str, s32 seNo) {
 }
 
 // Animate a two layer word picture from dataNum, with the given sound.
-s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
+s32 GMesPictureExec(GAMEMES *gMes, s32 dataNum, s32 seNo) {
     s32 i;
     s32 ret;
 
@@ -2023,7 +2023,7 @@ s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003DCA4_main(gMes, dataNum);
+            GMesPictureCreate(gMes, dataNum);
             HuAudFXPlay(seNo);
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
@@ -2032,11 +2032,11 @@ s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
             gMes->unk6C = gMes->unk68 = 1.0f;
             gMes->unk70 = 0.0f;
             gMes->unk03 = 0xFF;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
-            func_800552DC_main(gMes->strGId[0], 0, gMes->unk70);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprZRotSet(gMes->strGId[0], 0, gMes->unk70);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
             }
             gMes->unk08 = 1;
             break;
@@ -2050,10 +2050,10 @@ s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
             gMes->unk64 -= 6.0f;
             gMes->unk6C = gMes->unk68 -= 0.06f;
             gMes->unk03 -= 17;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
             }
             if (gMes->unk04 > gMes->unk06 - 10) {
                 gMes->stat = 2;
@@ -2061,7 +2061,7 @@ s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
             if (gMes->unk04 >= 40) {
                 gMes->unk08 = 3;
                 for (i = 0; i < 2; i++) {
-                    func_80055458_main(gMes->strGId[0], i, 0);
+                    HuSprAlphaSet(gMes->strGId[0], i, 0);
                 }
             }
             break;
@@ -2079,7 +2079,7 @@ s32 func_8003B4D8_main(GAMEMES *gMes, s32 dataNum, s32 seNo) {
 }
 
 // Type 12, another "FINISH" picture animation.
-s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesFinishBExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
 
@@ -2089,17 +2089,17 @@ s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003DCA4_main(gMes, 0xC0090);
+            GMesPictureCreate(gMes, 0xC0090);
             HuAudFXPlay(0x253);
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
             gMes->unk6C = gMes->unk68 = 1.0f;
             gMes->unk60 = 160.0f;
             gMes->unk64 = 120.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, 120);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, 120);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, 0xFF);
+                HuSprAlphaSet(gMes->strGId[0], i, 0xFF);
             }
             gMes->unk08 = 1;
             gMes->unk0A = 0;
@@ -2117,10 +2117,10 @@ s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk6C = 1.0f - gMes->unk10;
             gMes->unk60 = 160.0f;
             gMes->unk64 = 120.0f - sindf(gMes->unk0A) * 50.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, cosdf(gMes->unk0C) * 255.0f);
+                HuSprAlphaSet(gMes->strGId[0], i, cosdf(gMes->unk0C) * 255.0f);
             }
             gMes->unk0A += gMes->unk0E;
             gMes->unk0C += 4;
@@ -2130,7 +2130,7 @@ s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **arg1) {
             }
             if (gMes->unk04 >= gMes->unk06) {
                 for (i = 0; i < 2; i++) {
-                    func_80055458_main(gMes->strGId[0], i, 0);
+                    HuSprAlphaSet(gMes->strGId[0], i, 0);
                 }
                 gMes->unk08 = 4;
             }
@@ -2144,7 +2144,7 @@ s32 func_8003B7E8_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 13, "TIME UP".
-s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesTimeUpExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
 
@@ -2154,17 +2154,17 @@ s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003DCA4_main(gMes, 0xC0090);
+            GMesPictureCreate(gMes, 0xC0090);
             HuAudFXPlay(0x253);
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
             gMes->unk6C = gMes->unk68 = 1.0f;
             gMes->unk60 = 160.0f;
             gMes->unk64 = 120.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, 120);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, 120);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, 0xFF);
+                HuSprAlphaSet(gMes->strGId[0], i, 0xFF);
             }
             gMes->unk08 = 1;
             break;
@@ -2177,7 +2177,7 @@ s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
         case 2:
             gMes->unk64 += gMes->unk14;
             gMes->unk14 += 1.5f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             if (gMes->unk64 >= 120.0f) {
                 gMes->unk64 = 120.0f;
                 gMes->unk14 = -6.0f;
@@ -2187,7 +2187,7 @@ s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
         case 3:
             gMes->unk64 += gMes->unk14;
             gMes->unk14 += 1.5f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             if (gMes->unk64 >= 120.0f) {
                 gMes->unk64 = 120.0f;
                 gMes->unk14 = -10.0f;
@@ -2206,15 +2206,15 @@ s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk14 += 1.0f;
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, cosdf(gMes->unk0C) * 255.0f);
+                HuSprAlphaSet(gMes->strGId[0], i, cosdf(gMes->unk0C) * 255.0f);
             }
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             if (gMes->unk04 > gMes->unk06 - 10) {
                 gMes->stat = 2;
             }
             if (++gMes->unk0A >= 12) {
                 for (i = 0; i < 2; i++) {
-                    func_80055458_main(gMes->strGId[0], i, 0);
+                    HuSprAlphaSet(gMes->strGId[0], i, 0);
                 }
                 gMes->unk08 = 5;
             }
@@ -2234,7 +2234,7 @@ s32 func_8003BB84_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Shared part of the FINISH types 14 to 21: build the word, play the sound and clean up at the end.
-s32 func_8003C058_main(GAMEMES *gMes) {
+s32 GMesFinishCommon(GAMEMES *gMes) {
     UnkGMesFx *fx;
     s32 i;
     s32 ret;
@@ -2271,11 +2271,11 @@ s32 func_8003C058_main(GAMEMES *gMes) {
             gMes->unk68 = gMes->unk6C = 1.0f;
             gMes->unk70 = 0.0f;
             gMes->unk1C = 0;
-            func_8003A37C_main(gMes, "FINISH", 1, -1, -1);
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            GMesStrCreate(gMes, "FINISH", 1, -1, -1);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 0.0f);
-                func_80055458_main(gMes->strGId[0], i + 1, 0);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0);
             }
             break;
         case 6:
@@ -2290,26 +2290,26 @@ s32 func_8003C058_main(GAMEMES *gMes) {
 }
 
 // Type 14, a "FINISH" animation.
-s32 func_8003C248_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesFinish14Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 s;
     UnkGMesFx *fx;
 
-    ret = func_8003C058_main(gMes);
+    ret = GMesFinishCommon(gMes);
     n = 6;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = 0.0f;
                 fx->unk28 = fx->unk2C = 180.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80055458_main(gMes->strGId[0], i + 1, fx->unk30);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, fx->unk30);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             break;
@@ -2322,7 +2322,7 @@ s32 func_8003C248_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk0C = 0;
                 gMes->unk0A = 0;
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 5:
             gMes->stat = 2;
@@ -2358,7 +2358,7 @@ s32 func_8003C248_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk0C++;
             gMes->unk60 = 160.0f;
             gMes->unk64 = 120.0f - s * 180.0f * s;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             break;
         case 7:
             break;
@@ -2369,18 +2369,18 @@ s32 func_8003C248_main(GAMEMES *gMes, Gfx **arg1) {
 extern f32 D_800A13D8_main[][2];
 
 // Type 15, a "FINISH" animation.
-s32 func_8003C644_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesFinish15Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 t;
     UnkGMesFx *fx;
 
-    ret = func_8003C058_main(gMes);
+    ret = GMesFinishCommon(gMes);
     n = 6;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk08 = fx->unk00 = D_800A13D8_main[i][0];
@@ -2389,8 +2389,8 @@ s32 func_8003C644_main(GAMEMES *gMes, Gfx **arg1) {
                 fx->unk14 = 0.0f;
                 fx->unk28 = fx->unk2C = 180.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80055458_main(gMes->strGId[0], i + 1, fx->unk30);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk10, fx->unk14);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, fx->unk30);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk10, fx->unk14);
             }
             gMes->unk08 = 1;
             break;
@@ -2403,7 +2403,7 @@ s32 func_8003C644_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk0C = 0;
                 gMes->unk0A = 0;
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 5:
             gMes->stat = 2;
@@ -2428,10 +2428,10 @@ s32 func_8003C644_main(GAMEMES *gMes, Gfx **arg1) {
                     }
                     fx->unk00 = t * (fx->unk08 - fx->unk10) + fx->unk10;
                     fx->unk04 = t * (fx->unk0C - fx->unk14) + fx->unk14;
-                    func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                    HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 7:
             break;
@@ -2440,26 +2440,26 @@ s32 func_8003C644_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 16, a "FINISH" animation.
-s32 func_8003CA24_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesFinish16Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 s;
     UnkGMesFx *fx;
 
-    ret = func_8003C058_main(gMes);
+    ret = GMesFinishCommon(gMes);
     n = 6;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = 0.0f;
                 fx->unk28 = fx->unk2C = 180.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80055458_main(gMes->strGId[0], i + 1, fx->unk30);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, fx->unk30);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             break;
@@ -2472,7 +2472,7 @@ s32 func_8003CA24_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk0C = 0;
                 gMes->unk0A = 0;
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 5:
             gMes->stat = 2;
@@ -2508,7 +2508,7 @@ s32 func_8003CA24_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk0C++;
             gMes->unk60 = 160.0f;
             gMes->unk64 = 180.0f * s * s + 120.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             break;
         case 7:
             break;
@@ -2517,20 +2517,20 @@ s32 func_8003CA24_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 17 (GMES_MES_MG_FINISH), the minigame "FINISH".
-s32 func_8003CE20_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesMgFinishExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n;
     f32 scale;
     f32 t;
 
-    ret = func_8003C058_main(gMes);
+    ret = GMesFinishCommon(gMes);
     n = 6;
     switch (gMes->unk08) {
         case 0:
             for (i = 0; i < n; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
-                func_80055458_main(gMes->strGId[0], i + 1, 0xE1);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0xE1);
             }
             gMes->unk08 = 1;
             break;
@@ -2543,7 +2543,7 @@ s32 func_8003CE20_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk0C = 0;
                 gMes->unk0A = 0;
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 3:
             break;
@@ -2589,7 +2589,7 @@ s32 func_8003CE20_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 18, a "FINISH" animation.
-s32 func_8003D134_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesFinish18Exec(GAMEMES *gMes, Gfx **arg1) {
     UnkGMesFx *fx;
     s32 i;
     s32 ret;
@@ -2597,18 +2597,18 @@ s32 func_8003D134_main(GAMEMES *gMes, Gfx **arg1) {
     f32 t;
     f32 step;
 
-    ret = func_8003C058_main(gMes);
+    ret = GMesFinishCommon(gMes);
     n = 6;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = 0.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80055458_main(gMes->strGId[0], i + 1, fx->unk30);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, fx->unk30);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             break;
@@ -2621,7 +2621,7 @@ s32 func_8003D134_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk0C = 0;
                 gMes->unk0A = 0;
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 3:
             break;
@@ -2652,10 +2652,10 @@ s32 func_8003D134_main(GAMEMES *gMes, Gfx **arg1) {
                         }
                     }
                     fx->unk04 = -t * t * 180.0f;
-                    func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                    HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 6:
             break;
@@ -2666,7 +2666,7 @@ s32 func_8003D134_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 19, a "FINISH" animation.
-s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesFinish19Exec(GAMEMES *gMes, Gfx **arg1) {
     UnkGMesFx *fx;
     s32 i;
     s32 ret;
@@ -2674,18 +2674,18 @@ s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **arg1) {
     f32 t;
     f32 step;
 
-    ret = func_8003C058_main(gMes);
+    ret = GMesFinishCommon(gMes);
     n = 6;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = 0.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, fx->unk20, fx->unk24);
-                func_80055458_main(gMes->strGId[0], i + 1, fx->unk30);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, fx->unk30);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             break;
@@ -2698,7 +2698,7 @@ s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk0C = 0;
                 gMes->unk0A = 0;
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
         case 5:
             gMes->stat = 2;
             if (gMes->unk04 >= 61) {
@@ -2724,10 +2724,10 @@ s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **arg1) {
                         }
                     }
                     fx->unk04 = t * t * 180.0f;
-                    func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                    HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
                 }
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 3:
             break;
@@ -2742,25 +2742,25 @@ s32 func_8003D4DC_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 20, a "FINISH" animation.
-s32 func_8003D890_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesFinish20Exec(GAMEMES *gMes, Gfx **arg1) {
     UnkGMesFx *fx;
     s32 i;
     s32 ret;
     s32 n;
     f32 s;
 
-    ret = func_8003C058_main(gMes);
+    ret = GMesFinishCommon(gMes);
     n = 6;
     switch (gMes->unk08) {
         case 0:
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             for (i = 0; i < n; i++) {
                 fx = &D_800B1BC0_main[i];
                 fx->unk00 = i * 22 - (n - 1) * 11;
                 fx->unk04 = 0.0f;
                 HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
-                func_80055458_main(gMes->strGId[0], i + 1, 0xE1);
-                func_80054904_main(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0xE1);
+                HuSprPosSet(gMes->strGId[0], i + 1, fx->unk00, fx->unk04);
             }
             gMes->unk08 = 1;
             break;
@@ -2773,7 +2773,7 @@ s32 func_8003D890_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk0C = 0;
                 gMes->unk0A = 0;
             }
-            func_80054904_main(gMes->strGId[0], 0, 0xA0, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, 0xA0, 0x78);
             break;
         case 3:
             break;
@@ -2813,7 +2813,7 @@ s32 func_8003D890_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk0C++;
             gMes->unk60 = 160.0f - ((n + 2) * 11 + 240) * s;
             gMes->unk64 = 120.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, 0x78);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, 0x78);
             break;
         case 6:
             break;
@@ -2824,38 +2824,38 @@ s32 func_8003D890_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 21: same as type 20.
-s32 func_8003DC88_main(GAMEMES *gMes, Gfx **arg1) {
-    return func_8003D890_main(gMes, arg1);
+s32 GMesFinish21Exec(GAMEMES *gMes, Gfx **arg1) {
+    return GMesFinish20Exec(gMes, arg1);
 }
 
 // Make a sprite group from two pictures (dataNum and the one after it), the second drawn as a shine.
-void func_8003DCA4_main(GAMEMES *gMes, s32 dataNum) {
+void GMesPictureCreate(GAMEMES *gMes, s32 dataNum) {
     void *data;
     s16 spr0;
     s16 spr1;
     s16 group;
 
     data = DataReadTemp(dataNum);
-    gMes->strSprId[0] = spr0 = func_80055810_main(data);
+    gMes->strSprId[0] = spr0 = HuSprResRead(data);
     DataCloseTemp(data);
     data = DataReadTemp(dataNum + 1);
-    gMes->strSprId[1] = spr1 = func_80055810_main(data);
+    gMes->strSprId[1] = spr1 = HuSprResRead(data);
     DataCloseTemp(data);
     gMes->strGId[0] = group = HuSprGrpCreate(2, 5);
-    func_80055024_main(group, 0, spr0, 0);
-    func_80055458_main(group, 0, 0xFF);
+    HuSprResSet(group, 0, spr0, 0);
+    HuSprAlphaSet(group, 0, 0xFF);
     HuSprPriSet(group, 0, 5);
     HuSprAttrReset(group, 0, 0xFFFF);
     HuSprAttrSet(group, 0, 0x1008);
-    func_80054904_main(group, 0, 0xA0, gMes->unk64);
-    func_800554C4_main(group, 0, -1);
-    func_80055024_main(group, 1, spr1, 0);
-    func_80055458_main(group, 1, 0xFF);
+    HuSprPosSet(group, 0, 0xA0, gMes->unk64);
+    HuSprParentSet(group, 0, -1);
+    HuSprResSet(group, 1, spr1, 0);
+    HuSprAlphaSet(group, 1, 0xFF);
     HuSprPriSet(group, 1, 6);
     HuSprAttrReset(group, 1, 0xFFFF);
     HuSprAttrSet(group, 1, 0x1008);
-    func_80055420_main(group, 1, 0x45, 2, 0x85);
-    func_800554C4_main(group, 1, 0);
+    HuSprColorSet(group, 1, 0x45, 2, 0x85);
+    HuSprParentSet(group, 1, 0);
 }
 
 const char D_800A76F8_main[] = "  ALL\t";
@@ -2883,7 +2883,7 @@ typedef struct {
 const GMesStr6 D_800A7744_main = { { 87, 79, 78, 196, 32, 0 } };
 
 // One winner: the character's name and "WON!".
-s32 func_8003DE60_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesWinnerExec(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     f32 len1;
     f32 len2;
@@ -2900,23 +2900,23 @@ s32 func_8003DE60_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 1.0f, 1.0f);
-            func_8003A3C4_main(gMes, buf.str, 1, -1, -1, 1.0f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 1.0f, 1.0f);
+            GMesStrCreateScale(gMes, buf.str, 1, -1, -1, 1.0f, 1.0f);
             total = len1 + len2 + 1.0f;
             gMes->unk0A = 160.0f - total * 17.6f / 2.0f + len1 * 17.6f / 2.0f;
             gMes->unk60 = gMes->unk0A;
             gMes->unk68 = gMes->unk6C = 1.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
             }
             gMes->unk0C = 160.0f - total * 17.6f / 2.0f + (len1 * 17.6f + 17.6f) + len2 * 17.6f / 2.0f;
             gMes->unk60 = gMes->unk0C;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, 0xFF);
             }
             gMes->unk08 = 1;
             gMes->unk10 = 0.0f;
@@ -2925,7 +2925,7 @@ s32 func_8003DE60_main(GAMEMES *gMes, Gfx **arg1) {
         case 1:
             gMes->unk64 = sindf(gMes->unk14) + gMes->unk64;
             gMes->unk60 = gMes->unk0C + sindf(gMes->unk10);
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             gMes->unk10 += 90.0f;
             gMes->unk14 += 45.0f;
             if (gMes->unk10 >= 360.0f) {
@@ -2959,7 +2959,7 @@ s32 func_8003DE60_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // The character's name and "LOST".
-s32 func_8003E4A4_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesLoserExec(GAMEMES *gMes, Gfx **arg1) {
     char buf[] = "LOST";
     f32 len1;
     f32 len2;
@@ -2970,11 +2970,11 @@ s32 func_8003E4A4_main(GAMEMES *gMes, Gfx **arg1) {
     len1 = strlen(D_800A1410_main[gMes->unk08]);
     len2 = strlen(buf);
     if (gMes->unk04 == 0) {
-        func_8003A37C_main(gMes, D_800A1410_main[gMes->unk08], 1, -1, -1);
-        func_8003A37C_main(gMes, buf, 1, -1, -1);
+        GMesStrCreate(gMes, D_800A1410_main[gMes->unk08], 1, -1, -1);
+        GMesStrCreate(gMes, buf, 1, -1, -1);
         x = (320.0f - (len1 + len2 + 1.0f) * 24.0f) / 2.0f;
-        func_80054904_main(gMes->strGId[0], 0, x + len1 * 24.0f / 2.0f, gMes->unk64 + 40.0f);
-        func_80054904_main(gMes->strGId[1], 0, 320.0f - x - len2 * 24.0f / 2.0f, gMes->unk64 + 40.0f);
+        HuSprPosSet(gMes->strGId[0], 0, x + len1 * 24.0f / 2.0f, gMes->unk64 + 40.0f);
+        HuSprPosSet(gMes->strGId[1], 0, 320.0f - x - len2 * 24.0f / 2.0f, gMes->unk64 + 40.0f);
         for (i = 0; i < len1; i++) {
             HuSprAttrSet(gMes->strGId[0], i + 1, 0x8000);
         }
@@ -2998,10 +2998,10 @@ s32 func_8003E4A4_main(GAMEMES *gMes, Gfx **arg1) {
             t = gMes->unk0A & 0x1F;
             t = cosdf(t * (360.0f / 31.0f)) * 55.0f + 200.0f;
             for (i = 0; i < len1; i++) {
-                func_80055458_main(gMes->strGId[0], i + 1, t);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, t);
             }
             for (i = 0; i < len2; i++) {
-                func_80055458_main(gMes->strGId[1], i + 1, t);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, t);
             }
         }
     } else {
@@ -3009,34 +3009,34 @@ s32 func_8003E4A4_main(GAMEMES *gMes, Gfx **arg1) {
         if (t <= 30.0f) {
             for (i = 0; i < len1; i++) {
                 HuSprAttrReset(gMes->strGId[0], i + 1, 0x8000);
-                func_80055458_main(gMes->strGId[0], i + 1, t * 8.5f);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, t * 8.5f);
             }
         }
         t = gMes->unk04 - 20;
         if (t <= 30.0f && t > 0.0f) {
             for (i = 0; i < len2; i++) {
                 HuSprAttrReset(gMes->strGId[1], i + 1, 0x8000);
-                func_80055458_main(gMes->strGId[1], i + 1, t * 8.5f);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, t * 8.5f);
             }
         }
     }
     return 1;
 }
 
-s32 func_80045208_main(u8 *dst, u8 *src);
+s32 GMesStrConvert(u8 *dst, u8 *src);
 
 // Type 24: custom text that stretches in and shrinks out.
-s32 func_8003EBC8_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesTextZoomExec(GAMEMES *gMes, Gfx **arg1) {
     u8 *buf;
     f32 i;
     f32 s;
 
     if (gMes->unk04 == 0) {
         buf = HuMemMemoryAllocPerm(0x100);
-        func_80045208_main(buf, (u8 *)gMes->unk1C);
-        func_8003A37C_main(gMes, buf, gMes->unk02, -1, -1);
+        GMesStrConvert(buf, (u8 *)gMes->unk1C);
+        GMesStrCreate(gMes, buf, gMes->unk02, -1, -1);
         gMes->unk08 = strlen(buf);
-        func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+        HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
         HuMemMemoryFreePerm(buf);
     }
     if (gMes->unk04 > gMes->unk06 || gMesCloseF != 0 || gMes->stat == 4) {
@@ -3061,17 +3061,17 @@ s32 func_8003EBC8_main(GAMEMES *gMes, Gfx **arg1) {
     return 1;
 }
 
-s32 func_80045208_main(u8 *dst, u8 *src);
+s32 GMesStrConvert(u8 *dst, u8 *src);
 
 // Type 25: custom text, shown still.
-s32 func_8003EE98_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesTextExec(GAMEMES *gMes, Gfx **arg1) {
     u8 *buf;
     f32 i;
 
     if (gMes->unk04 == 0) {
         buf = HuMemMemoryAllocPerm(0x100);
-        func_80045208_main(buf, (u8 *)gMes->unk1C);
-        func_8003A37C_main(gMes, buf, gMes->unk02, -1, -1);
+        GMesStrConvert(buf, (u8 *)gMes->unk1C);
+        GMesStrCreate(gMes, buf, gMes->unk02, -1, -1);
         gMes->unk08 = strlen(buf);
         HuMemMemoryFreePerm(buf);
     }
@@ -3079,12 +3079,12 @@ s32 func_8003EE98_main(GAMEMES *gMes, Gfx **arg1) {
         GMesSprKill(gMes);
         return 0;
     }
-    func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
-    func_800552DC_main(gMes->strGId[0], 0, gMes->unk70);
+    HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+    HuSprZRotSet(gMes->strGId[0], 0, gMes->unk70);
     for (i = 0.0f; i < gMes->unk08;) {
         i += 1.0f;
         HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-        func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+        HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
     }
     return 1;
 }
@@ -3095,10 +3095,10 @@ s32 GMesTimerExec(GAMEMES *gMes, Gfx **arg1) {
     u8 temp_s0;
 
     if (gMes->unk04 == 0) {
-        func_8003A37C_main(gMes, "99", 0, -1, -1);
-        func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
-        func_80055458_main(gMes->strGId[0], 1, 0x100);
-        func_80055458_main(gMes->strGId[0], 2, 0x100);
+        GMesStrCreate(gMes, "99", 0, -1, -1);
+        HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+        HuSprAlphaSet(gMes->strGId[0], 1, 0x100);
+        HuSprAlphaSet(gMes->strGId[0], 2, 0x100);
         gMes->unk0A = 0;
     }
     temp_s2 = gMes->unk08 % 100;
@@ -3108,11 +3108,11 @@ s32 GMesTimerExec(GAMEMES *gMes, Gfx **arg1) {
     } else {
         HuSprAttrReset(gMes->strGId[0], 1, 0x8000);
     }
-    func_80055140_main(gMes->strGId[0], 1, temp_s0, 0);
-    func_800550F4_main(gMes->strGId[0], 1, 1);
+    HuSprAnmSet(gMes->strGId[0], 1, temp_s0, 0);
+    HuSprAnmModeSet(gMes->strGId[0], 1, 1);
     temp_s0 = temp_s2 % 10;
-    func_80055140_main(gMes->strGId[0], 2, temp_s0, 0);
-    func_800550F4_main(gMes->strGId[0], 2, 1);
+    HuSprAnmSet(gMes->strGId[0], 2, temp_s0, 0);
+    HuSprAnmModeSet(gMes->strGId[0], 2, 1);
     switch (gMes->unk0A) {
         case 0:
             if (gMes->unk04 < 14) {
@@ -3131,14 +3131,14 @@ s32 GMesTimerExec(GAMEMES *gMes, Gfx **arg1) {
                     HuAudFXPlay(8);
                 }
             } else {
-                func_80055458_main(gMes->strGId[0], 1, 0x100);
-                func_80055458_main(gMes->strGId[0], 2, 0x100);
+                HuSprAlphaSet(gMes->strGId[0], 1, 0x100);
+                HuSprAlphaSet(gMes->strGId[0], 2, 0x100);
             }
             break;
         case 2:
             if (gMes->unk0C < 10) {
-                func_80055458_main(gMes->strGId[0], 1, 230 - gMes->unk0C * 23);
-                func_80055458_main(gMes->strGId[0], 2, 230 - gMes->unk0C * 23);
+                HuSprAlphaSet(gMes->strGId[0], 1, 230 - gMes->unk0C * 23);
+                HuSprAlphaSet(gMes->strGId[0], 2, 230 - gMes->unk0C * 23);
             } else {
                 gMes->unk0A = 1;
                 gMes->stat = GMES_STAT_KILL;
@@ -3151,8 +3151,8 @@ s32 GMesTimerExec(GAMEMES *gMes, Gfx **arg1) {
                 HuSprScaleSet(gMes->strGId[0], 1, temp_f22, temp_f22);
                 HuSprScaleSet(gMes->strGId[0], 2, temp_f22, temp_f22);
                 temp_f22 = 230.0f - sindf(gMes->unk0C * 18.0f) * 60.0f;
-                func_80055458_main(gMes->strGId[0], 1, temp_f22);
-                func_80055458_main(gMes->strGId[0], 2, temp_f22);
+                HuSprAlphaSet(gMes->strGId[0], 1, temp_f22);
+                HuSprAlphaSet(gMes->strGId[0], 2, temp_f22);
             } else {
                 gMes->unk0A = 1;
             }
@@ -3170,7 +3170,7 @@ s32 GMesTimerExec(GAMEMES *gMes, Gfx **arg1) {
 
 // GMesUpdate? GMesTimerUpdate? GMesTimerSet?
 // Set the value of the timer message.
-void func_8003F578_main(s16 value) {
+void GMesTimerValueSet(s16 value) {
     if (gMesTimerId < 0 || value < 0) {
         return;
     }
@@ -3179,7 +3179,7 @@ void func_8003F578_main(s16 value) {
 
 // GMesKill? GMesTimerKill?
 // Put the timer into its closing step.
-void func_8003F5C0_main(void) {
+void GMesTimerEnd(void) {
     if (gMesTimerId < 0) {
         return;
     }
@@ -3188,7 +3188,7 @@ void func_8003F5C0_main(void) {
 }
 
 // "NEW RECORD".
-s32 func_8003F604_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesRecordExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n1;
@@ -3205,23 +3205,23 @@ s32 func_8003F604_main(GAMEMES *gMes, Gfx **arg1) {
     n2 = strlen(str2);
     switch (gMes->unk08) {
         case 0:
-            func_8003A37C_main(gMes, str1, 1, -1, -1);
-            func_8003A37C_main(gMes, str2, 1, -1, -1);
+            GMesStrCreate(gMes, str1, 1, -1, -1);
+            GMesStrCreate(gMes, str2, 1, -1, -1);
             gMes->unk68 = gMes->unk6C = 0.5f;
             x = 160.0f - ((n1 + n2 + 1) * 11 * gMes->unk68 - n1 * 11 * gMes->unk6C);
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
             gMes->unk03 = 0;
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             x = (n1 + n2 + 1) * 11 * gMes->unk68 - n2 * 11 * gMes->unk6C + 160.0f;
             gMes->unk70 = 0.0f;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
-            func_800552DC_main(gMes->strGId[1], 0, gMes->unk70);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
+            HuSprZRotSet(gMes->strGId[1], 0, gMes->unk70);
             for (i = 0; i < n2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk6C, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
@@ -3235,26 +3235,26 @@ s32 func_8003F604_main(GAMEMES *gMes, Gfx **arg1) {
             x = 160.0f - ((n1 + n2 + 1) * 11 * gMes->unk68 - n1 * 11 * gMes->unk68);
             gMes->unk70 += 12.0f;
             gMes->unk03 += 8;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
-            func_800552DC_main(gMes->strGId[0], 0, gMes->unk70);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
+            HuSprZRotSet(gMes->strGId[0], 0, gMes->unk70);
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             x = (n1 + n2 + 1) * 11 * gMes->unk68 - n2 * 11 * gMes->unk68 + 160.0f;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60 - 160.0f + x, gMes->unk64);
             for (i = 0; i < n2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk6C, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             if (gMes->unk04 >= 30) {
                 gMes->stat = 2;
-                func_800552DC_main(gMes->strGId[0], 0, 0.0f);
+                HuSprZRotSet(gMes->strGId[0], 0, 0.0f);
                 for (i = 0; i < n1; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
                 for (i = 0; i < n2; i++) {
-                    func_80055458_main(gMes->strGId[1], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[1], i + 1, 0xFF);
                 }
                 gMes->unk0A = 30;
                 gMes->unk08 = 2;
@@ -3272,10 +3272,10 @@ s32 func_8003F604_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->unk08 = 4;
             }
             for (i = 0; i < n1; i++) {
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk0A);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk0A);
             }
             for (i = 0; i < n2; i++) {
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk0A);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk0A);
             }
             if (gMes->unk04 >= 61) {
                 gMes->unk08 = 4;
@@ -3296,7 +3296,7 @@ s32 func_8003F604_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 31, a picture message (data 0xC0092).
-s32 func_8003FD34_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesType31Exec(GAMEMES *gMes, Gfx **arg1) {
     s32 ret;
     s32 i;
     f32 s;
@@ -3307,7 +3307,7 @@ s32 func_8003FD34_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003DCA4_main(gMes, 0xC0092);
+            GMesPictureCreate(gMes, 0xC0092);
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
             gMes->unk60 = 160.0f;
@@ -3315,10 +3315,10 @@ s32 func_8003FD34_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk68 = 1.0f;
             gMes->unk6C = 1.0f;
             gMes->unk03 = 0xFF;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
             }
             gMes->unk08 = 1;
             gMes->unk10 = 0.0f;
@@ -3334,13 +3334,13 @@ s32 func_8003FD34_main(GAMEMES *gMes, Gfx **arg1) {
                 gMes->stat = 2;
                 gMes->unk03 -= 25;
                 for (i = 0; i < 2; i++) {
-                    func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+                    HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
                 }
             }
             if (gMes->unk04 > gMes->unk06) {
                 gMes->unk08 = 3;
                 for (i = 0; i < 2; i++) {
-                    func_80055458_main(gMes->strGId[0], i, 0);
+                    HuSprAlphaSet(gMes->strGId[0], i, 0);
                 }
             }
             break;
@@ -3353,7 +3353,7 @@ s32 func_8003FD34_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 33, "GOAL" (data 0xC0094).
-s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesGoalExec(GAMEMES *gMes, Gfx **arg1) {
     s32 ret;
     s32 i;
     f32 s;
@@ -3364,7 +3364,7 @@ s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003DCA4_main(gMes, 0xC0094);
+            GMesPictureCreate(gMes, 0xC0094);
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
             gMes->unk60 = 160.0f;
@@ -3372,10 +3372,10 @@ s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk68 = 1.0f;
             gMes->unk6C = 1.0f;
             gMes->unk03 = 0xFF;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
             }
             gMes->unk08 = 1;
             gMes->unk10 = 0.0f;
@@ -3395,14 +3395,14 @@ s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **arg1) {
             if (gMes->unk04 >= 40) {
                 gMes->unk03 -= 51;
                 for (i = 0; i < 2; i++) {
-                    func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+                    HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
                 }
             }
             if (gMes->unk04 >= gMes->unk06) {
                 gMes->stat = 2;
                 gMes->unk08 = 3;
                 for (i = 0; i < 2; i++) {
-                    func_80055458_main(gMes->strGId[0], i, 0);
+                    HuSprAlphaSet(gMes->strGId[0], i, 0);
                 }
             }
             break;
@@ -3419,7 +3419,7 @@ s32 func_8003FFD0_main(GAMEMES *gMes, Gfx **arg1) {
 #endif
 
 // Type 29, "GAME OVER" (data 0xC0098).
-s32 func_80040290_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesGameOverExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     f32 scale;
@@ -3430,11 +3430,11 @@ s32 func_80040290_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003DCA4_main(gMes, 0xC0098);
-            func_80055420_main(gMes->strGId[0], 1, 0x45, 2, 0x85);
+            GMesPictureCreate(gMes, 0xC0098);
+            HuSprColorSet(gMes->strGId[0], 1, 0x45, 2, 0x85);
             gMes->unk60 = 160.0f;
             gMes->unk64 = 120.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, 120);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, 120);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, 0.0f, 2.0f);
             }
@@ -3481,7 +3481,7 @@ s32 func_80040290_main(GAMEMES *gMes, Gfx **arg1) {
                 scale = 1.0f;
             }
             for (i = 0; i < 2; i++) {
-                func_80055458_main(gMes->strGId[0], i, gMes->unk03 * scale);
+                HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03 * scale);
             }
             if (gMes->unk04 >= gMes->unk06) {
                 gMes->unk08 = 4;
@@ -3502,7 +3502,7 @@ s32 func_80040290_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Type 28: "READY", then "GO!".
-s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesReadyGoExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n1;
@@ -3518,19 +3518,19 @@ s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
     n2 = strlen(str2);
     switch (gMes->unk08) {
         case 0:
-            func_8003A37C_main(gMes, str1, 1, -1, -1);
-            func_8003A37C_main(gMes, str2, 1, -1, -1);
+            GMesStrCreate(gMes, str1, 1, -1, -1);
+            GMesStrCreate(gMes, str2, 1, -1, -1);
             gMes->unk68 = 0.5f;
             gMes->unk03 = 0;
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             for (i = 0; i < n2; i++) {
                 HuSprAttrSet(gMes->strGId[1], i + 1, 0x8000);
             }
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             gMes->unk08 = 1;
             gMes->unk0C = 0;
             gMes->unk0A = 0;
@@ -3540,12 +3540,12 @@ s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk03 += 25;
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             if (gMes->unk04 >= 10) {
                 for (i = 0; i < n1; i++) {
                     HuSprScaleSet(gMes->strGId[0], i + 1, 1.5f, 1.5f);
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
                 gMes->unk08 = 2;
             }
@@ -3560,11 +3560,11 @@ s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk03 -= 51;
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             if (gMes->unk04 >= 40) {
                 for (i = 0; i < n1; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, 0);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0);
                 }
                 gMes->unk08 = 4;
             }
@@ -3577,7 +3577,7 @@ s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
             }
             gMes->unk0A++;
             if (gMes->unk04 >= 50) {
-                func_800452BC_main(func_80036610_main());
+                GMesStartHook(GMesMgIndexGet());
                 gMes->unk08 = 5;
                 gMes->unk03 = 0xFF;
             }
@@ -3586,7 +3586,7 @@ s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->stat = 2;
             gMes->unk03 -= 51;
             for (i = 0; i < n2; i++) {
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             gMes->unk0C++;
             if (gMes->unk04 >= 55) {
@@ -3607,7 +3607,7 @@ s32 func_800407B8_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Two winners' names and "WON!".
-s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesWinners2Exec(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     f32 len1;
     f32 len2;
@@ -3625,25 +3625,25 @@ s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0C], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A37C_main(gMes, buf.str, 1, -1, -1);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0C], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreate(gMes, buf.str, 1, -1, -1);
             gMes->unk60 = 80.0f;
             gMes->unk64 = 0.0f;
             gMes->unk68 = gMes->unk6C = 1.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
             }
             gMes->unk60 = 240.0f;
             if (gMes->unk0C == 5) {
                 gMes->unk60 = 256.0f;
             }
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, 0xFF);
             }
             for (i = 0.0f; i < len3; i++) {
                 HuSprAttrSet(gMes->strGId[2], i + 1, 0x8000);
@@ -3656,12 +3656,12 @@ s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk10 += gMes->unk14;
             gMes->unk64 += gMes->unk10;
             gMes->unk60 = 80.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             gMes->unk60 = 240.0f;
             if (gMes->unk0C == 5) {
                 gMes->unk60 = 256.0f;
             }
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             if (gMes->unk04 >= 15) {
                 gMes->unk08 = 2;
                 gMes->unk10 = -12.0f;
@@ -3672,12 +3672,12 @@ s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk10 += gMes->unk14;
             gMes->unk64 += gMes->unk10;
             gMes->unk60 = 80.0f;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             gMes->unk60 = 240.0f;
             if (gMes->unk0C == 5) {
                 gMes->unk60 = 256.0f;
             }
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             if (gMes->unk04 >= 25) {
                 gMes->unk08 = 3;
                 gMes->unk0A = gMes->unk64;
@@ -3687,10 +3687,10 @@ s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk60 = 170.0f;
             gMes->unk64 = 145.0f;
             gMes->unk68 = gMes->unk6C = 1.0f;
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len3; i++) {
                 HuSprScaleSet(gMes->strGId[2], i + 1, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[2], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[2], i + 1, 0xFF);
                 HuSprAttrReset(gMes->strGId[2], i + 1, 0x8000);
             }
             gMes->unk08 = 4;
@@ -3700,7 +3700,7 @@ s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
         case 4:
             gMes->unk60 = sindf(gMes->unk10) + 160.0f;
             gMes->unk64 = sindf(gMes->unk14) + 145.0f;
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
             gMes->unk10 += 90.0f;
             gMes->unk14 += 45.0f;
             if (gMes->unk10 >= 360.0f) {
@@ -3737,7 +3737,7 @@ s32 func_80040CF4_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // The draw message (data 0xC0096).
-s32 func_80041700_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesDrawExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     f32 scale;
     s32 ret;
@@ -3748,8 +3748,8 @@ s32 func_80041700_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003DCA4_main(gMes, 0xC0096);
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            GMesPictureCreate(gMes, 0xC0096);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
             gMes->unk60 = 160.0f;
@@ -3757,23 +3757,23 @@ s32 func_80041700_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk68 = gMes->unk6C = 0.5f;
             gMes->unk70 = 0.0f;
             gMes->unk03 = 0xFF;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
-            func_800552DC_main(gMes->strGId[0], 0, gMes->unk70);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprZRotSet(gMes->strGId[0], 0, gMes->unk70);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03);
             }
             gMes->unk08 = 1;
             break;
         case 1:
             gMes->unk6C = gMes->unk68 = gMes->unk68 + 0.05f;
             gMes->unk70 += 36.0f;
-            func_800552DC_main(gMes->strGId[0], 0, gMes->unk70);
+            HuSprZRotSet(gMes->strGId[0], 0, gMes->unk70);
             for (i = 0; i < 2; i++) {
                 HuSprScaleSet(gMes->strGId[0], i, gMes->unk68, gMes->unk6C);
             }
             if (gMes->unk04 >= 10) {
-                func_800552DC_main(gMes->strGId[0], 0, 0.0f);
+                HuSprZRotSet(gMes->strGId[0], 0, 0.0f);
                 for (i = 0; i < 2; i++) {
                     HuSprScaleSet(gMes->strGId[0], i, 1.0f, 1.0f);
                 }
@@ -3790,7 +3790,7 @@ s32 func_80041700_main(GAMEMES *gMes, Gfx **arg1) {
                 scale = 1.0f;
             }
             for (i = 0; i < 2; i++) {
-                func_80055458_main(gMes->strGId[0], i, gMes->unk03 * scale);
+                HuSprAlphaSet(gMes->strGId[0], i, gMes->unk03 * scale);
             }
             if (gMes->unk04 >= gMes->unk06) {
                 gMes->unk08 = 3;
@@ -3811,7 +3811,7 @@ s32 func_80041700_main(GAMEMES *gMes, Gfx **arg1) {
 }
 
 // Three winners' names and "WON!".
-s32 func_80041B68_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesWinners3Exec(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     s32 from[8] = { 95, 80, 210, 80, 155, 140, 170, 145 };
     s32 to[8] = { 240, 117, 80, 117, 160, 80, 160, 145 };
@@ -3835,32 +3835,32 @@ s32 func_80041B68_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch (gMes->unk08) {
         case 0:
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0A], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0C], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A37C_main(gMes, buf.str, 1, -1, -1);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0A], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0C], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreate(gMes, buf.str, 1, -1, -1);
             gMes->unk60 = from[0];
             gMes->unk64 += from[1];
             gMes->unk68 = gMes->unk6C = 0.5f;
             gMes->unk03 = 0;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk60 = from[2];
             gMes->unk64 = from[3];
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             gMes->unk60 = from[4];
             gMes->unk64 = from[5];
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len3; i++) {
                 HuSprScaleSet(gMes->strGId[2], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[2], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[2], i + 1, gMes->unk03);
             }
             for (i = 0.0f; i < len4; i++) {
                 HuSprAttrSet(gMes->strGId[3], i + 1, 0x8000);
@@ -3875,39 +3875,39 @@ s32 func_80041B68_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk64 = from[1] + gMes->unk10 / 30.0f * dy;
             gMes->unk68 = gMes->unk6C = gMes->unk10 / 30.0f * 0.5f + 0.5f;
             gMes->unk03 += 8;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             dx = to[2] - from[2];
             dy = to[3] - from[3];
             gMes->unk60 = from[2] + gMes->unk10 / 30.0f * dx;
             gMes->unk64 = from[3] + gMes->unk10 / 30.0f * dy;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             dx = to[4] - from[4];
             dy = to[5] - from[5];
             gMes->unk60 = from[4] + gMes->unk10 / 30.0f * dx;
             gMes->unk64 = from[5] + gMes->unk10 / 30.0f * dy;
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len3; i++) {
                 HuSprScaleSet(gMes->strGId[2], i + 1, 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[2], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[2], i + 1, gMes->unk03);
             }
             gMes->unk10 += 1.0f;
             if (gMes->unk04 >= 30) {
                 for (i = 0.0f; i < len1; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
                 for (i = 0.0f; i < len2; i++) {
-                    func_80055458_main(gMes->strGId[1], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[1], i + 1, 0xFF);
                 }
                 for (i = 0.0f; i < len3; i++) {
-                    func_80055458_main(gMes->strGId[2], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[2], i + 1, 0xFF);
                 }
                 gMes->unk08 = 2;
             }
@@ -3916,10 +3916,10 @@ s32 func_80041B68_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk60 = from[6];
             gMes->unk64 = from[7];
             gMes->unk68 = gMes->unk6C = 1.0f;
-            func_80054904_main(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len4; i++) {
                 HuSprScaleSet(gMes->strGId[3], i + 1, gMes->unk68, gMes->unk6C);
-                func_80055458_main(gMes->strGId[3], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[3], i + 1, 0xFF);
                 HuSprAttrReset(gMes->strGId[3], i + 1, 0x8000);
             }
             gMes->unk08 = 3;
@@ -3929,7 +3929,7 @@ s32 func_80041B68_main(GAMEMES *gMes, Gfx **arg1) {
         case 3:
             gMes->unk60 = to[6] + sindf(gMes->unk10);
             gMes->unk64 = to[7] + sindf(gMes->unk14);
-            func_80054904_main(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
             gMes->unk10 += 90.0f;
             gMes->unk14 += 45.0f;
             if (gMes->unk10 >= 360.0f) {
@@ -3974,7 +3974,7 @@ extern s32 D_800A147C_main[2];
 extern s32 D_800A1484_main[4][2];
 
 // Four winners' names and "WON!".
-s32 func_80042AC8_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesWinners4Exec(GAMEMES *gMes, Gfx **arg1) {
     GMesStr6 buf = D_800A7744_main;
     f32 len1;
     f32 len2;
@@ -3998,40 +3998,40 @@ s32 func_80042AC8_main(GAMEMES *gMes, Gfx **arg1) {
     ret = 1;
     switch ((s32)gMes->unk10) {
         case 0:
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk08], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0A], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0C], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A3C4_main(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 0.8f, 1.0f);
-            func_8003A3C4_main(gMes, buf.str, 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk08], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0A], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0C], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, D_800A1410_main[gMes->unk0E], 1, -1, -1, 0.8f, 1.0f);
+            GMesStrCreateScale(gMes, buf.str, 1, -1, -1, 0.8f, 1.0f);
             gMes->unk60 = D_800A1434_main[0][0];
             gMes->unk64 = D_800A1434_main[0][1];
             gMes->unk68 = gMes->unk6C = 0.5f;
             gMes->unk03 = 0;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk60 = D_800A1434_main[1][0];
             gMes->unk64 = D_800A1434_main[1][1];
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             gMes->unk60 = D_800A1434_main[2][0];
             gMes->unk64 = D_800A1434_main[2][1];
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len3; i++) {
                 HuSprScaleSet(gMes->strGId[2], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[2], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[2], i + 1, gMes->unk03);
             }
             gMes->unk60 = D_800A1434_main[3][0];
             gMes->unk64 = D_800A1434_main[3][1];
-            func_80054904_main(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len4; i++) {
                 HuSprScaleSet(gMes->strGId[3], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[3], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[3], i + 1, gMes->unk03);
             }
             for (i = 0.0f; i < len5; i++) {
                 HuSprAttrSet(gMes->strGId[4], i + 1, 0x8000);
@@ -4046,51 +4046,51 @@ s32 func_80042AC8_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk64 = D_800A1434_main[0][1] + gMes->unk14 / 30.0f * dy;
             gMes->unk68 = gMes->unk6C = gMes->unk14 / 30.0f * 0.5f + 0.5f;
             gMes->unk03 += 8;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             dx = D_800A145C_main[1][0] - D_800A1434_main[1][0];
             dy = D_800A145C_main[1][1] - D_800A1434_main[1][1];
             gMes->unk60 = D_800A1434_main[1][0] + gMes->unk14 / 30.0f * dx;
             gMes->unk64 = D_800A1434_main[1][1] + gMes->unk14 / 30.0f * dy;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             dx = D_800A145C_main[2][0] - D_800A1434_main[2][0];
             dy = D_800A145C_main[2][1] - D_800A1434_main[2][1];
             gMes->unk60 = D_800A1434_main[2][0] + gMes->unk14 / 30.0f * dx;
             gMes->unk64 = D_800A1434_main[2][1] + gMes->unk14 / 30.0f * dy;
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len3; i++) {
                 HuSprScaleSet(gMes->strGId[2], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[2], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[2], i + 1, gMes->unk03);
             }
             dx = D_800A145C_main[3][0] - D_800A1434_main[3][0];
             dy = D_800A145C_main[3][1] - D_800A1434_main[3][1];
             gMes->unk60 = D_800A1434_main[3][0] + gMes->unk14 / 30.0f * dx;
             gMes->unk64 = D_800A1434_main[3][1] + gMes->unk14 / 30.0f * dy;
-            func_80054904_main(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len4; i++) {
                 HuSprScaleSet(gMes->strGId[3], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[3], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[3], i + 1, gMes->unk03);
             }
             gMes->unk14 += 1.0f;
             if (gMes->unk04 >= 30) {
                 for (i = 0.0f; i < len1; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
                 for (i = 0.0f; i < len2; i++) {
-                    func_80055458_main(gMes->strGId[1], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[1], i + 1, 0xFF);
                 }
                 for (i = 0.0f; i < len3; i++) {
-                    func_80055458_main(gMes->strGId[2], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[2], i + 1, 0xFF);
                 }
                 for (i = 0.0f; i < len4; i++) {
-                    func_80055458_main(gMes->strGId[3], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[3], i + 1, 0xFF);
                 }
                 gMes->unk10 = 2.0f;
             }
@@ -4099,10 +4099,10 @@ s32 func_80042AC8_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk60 = D_800A1434_main[4][0];
             gMes->unk64 = D_800A1434_main[4][1];
             gMes->unk68 = gMes->unk6C = 1.0f;
-            func_80054904_main(gMes->strGId[4], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[4], 0, gMes->unk60, gMes->unk64);
             for (i = 0.0f; i < len5; i++) {
                 HuSprScaleSet(gMes->strGId[4], i + 1, gMes->unk68 * 0.8f, gMes->unk6C);
-                func_80055458_main(gMes->strGId[4], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[4], i + 1, 0xFF);
                 HuSprAttrReset(gMes->strGId[4], i + 1, 0x8000);
             }
             gMes->unk10 = 3.0f;
@@ -4113,22 +4113,22 @@ s32 func_80042AC8_main(GAMEMES *gMes, Gfx **arg1) {
             dy = D_800A1484_main[0][1] - D_800A145C_main[0][1];
             gMes->unk60 = D_800A145C_main[0][0] + gMes->unk14 / 10.0f * dx;
             gMes->unk64 = D_800A145C_main[0][1] + gMes->unk14 / 10.0f * dy;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             dx = D_800A1484_main[1][0] - D_800A145C_main[1][0];
             dy = D_800A1484_main[1][1] - D_800A145C_main[1][1];
             gMes->unk60 = D_800A145C_main[1][0] + gMes->unk14 / 10.0f * dx;
             gMes->unk64 = D_800A145C_main[1][1] + gMes->unk14 / 10.0f * dy;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             dx = D_800A1484_main[2][0] - D_800A145C_main[2][0];
             dy = D_800A1484_main[2][1] - D_800A145C_main[2][1];
             gMes->unk60 = D_800A145C_main[2][0] + gMes->unk14 / 10.0f * dx;
             gMes->unk64 = D_800A145C_main[2][1] + gMes->unk14 / 10.0f * dy;
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk60, gMes->unk64);
             dx = D_800A1484_main[3][0] - D_800A145C_main[3][0];
             dy = D_800A1484_main[3][1] - D_800A145C_main[3][1];
             gMes->unk60 = D_800A145C_main[3][0] + gMes->unk14 / 10.0f * dx;
             gMes->unk64 = D_800A145C_main[3][1] + gMes->unk14 / 10.0f * dy;
-            func_80054904_main(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[3], 0, gMes->unk60, gMes->unk64);
             gMes->unk14 += 1.0f;
             if (gMes->unk04 >= 40) {
                 gMes->unk10 = 4.0f;
@@ -4139,7 +4139,7 @@ s32 func_80042AC8_main(GAMEMES *gMes, Gfx **arg1) {
         case 4:
             gMes->unk60 = D_800A147C_main[0] + sindf(gMes->unk14);
             gMes->unk64 = D_800A147C_main[1] + sindf(gMes->unk18);
-            func_80054904_main(gMes->strGId[4], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[4], 0, gMes->unk60, gMes->unk64);
             gMes->unk14 += 90.0f;
             gMes->unk18 += 45.0f;
             if (gMes->unk14 >= 360.0f) {
@@ -4186,7 +4186,7 @@ const char D_800A78C8_main[] = "GOT";
 extern const char D_800A78C8_main[];
 
 // Type 36: "GOT ITEM!".
-s32 func_800440D4_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesGotItemExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n1;
@@ -4203,23 +4203,23 @@ s32 func_800440D4_main(GAMEMES *gMes, Gfx **arg1) {
     n2 = strlen(str2);
     switch (gMes->unk08) {
         case 0:
-            func_8003A37C_main(gMes, str1, 1, -1, -1);
-            func_8003A37C_main(gMes, str2, 1, -1, -1);
+            GMesStrCreate(gMes, str1, 1, -1, -1);
+            GMesStrCreate(gMes, str2, 1, -1, -1);
             gMes->unk68 = gMes->unk6C = 0.5f;
             gMes->unk60 = cosdf(0.0f) * 55.0f + 149.0f;
             gMes->unk64 = sindf(0.0f) * 55.0f + 120.0f;
             gMes->unk03 = 0;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk60 = cosdf(180.0f) * 55.0f + 149.0f;
             gMes->unk64 = sindf(180.0f) * 55.0f + 120.0f;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk6C, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, 0);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, 0);
             }
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
@@ -4234,17 +4234,17 @@ s32 func_800440D4_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk60 = cosdf(gMes->unk10) * 55.0f + 149.0f;
             gMes->unk64 = sindf(gMes->unk10) * 55.0f + 120.0f;
             gMes->unk03 += 17;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk60 = cosdf(gMes->unk14) * 55.0f + 149.0f;
             gMes->unk64 = sindf(gMes->unk14) * 55.0f + 120.0f;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk6C, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             if (gMes->unk04 >= 15) {
                 gMes->unk08 = 2;
@@ -4274,10 +4274,10 @@ s32 func_800440D4_main(GAMEMES *gMes, Gfx **arg1) {
             if (gMes->unk04 > gMes->unk06 - 10) {
                 alpha = (gMes->unk06 - gMes->unk04) / 10.0f * 255.0f;
                 for (i = 0; i < n1; i++) {
-                    func_80055458_main(gMes->strGId[0], i + 1, alpha);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, alpha);
                 }
                 for (i = 0; i < n2; i++) {
-                    func_80055458_main(gMes->strGId[1], i + 1, alpha);
+                    HuSprAlphaSet(gMes->strGId[1], i + 1, alpha);
                 }
             }
             if (gMes->unk04 >= gMes->unk06) {
@@ -4301,7 +4301,7 @@ s32 func_800440D4_main(GAMEMES *gMes, Gfx **arg1) {
 extern const char D_800A78C8_main[];
 
 // Type 37, a second "GOT ITEM" message with a different mark.
-s32 func_800448C0_main(GAMEMES *gMes, Gfx **arg1) {
+s32 GMesGotItemBExec(GAMEMES *gMes, Gfx **arg1) {
     s32 i;
     s32 ret;
     s32 n1;
@@ -4320,30 +4320,30 @@ s32 func_800448C0_main(GAMEMES *gMes, Gfx **arg1) {
     n3 = strlen(str3);
     switch (gMes->unk08) {
         case 0:
-            func_8003A37C_main(gMes, str1, 1, -1, -1);
-            func_8003A37C_main(gMes, str2, 1, -1, -1);
-            func_8003A37C_main(gMes, str3, 1, -1, -1);
+            GMesStrCreate(gMes, str1, 1, -1, -1);
+            GMesStrCreate(gMes, str2, 1, -1, -1);
+            GMesStrCreate(gMes, str3, 1, -1, -1);
             gMes->unk68 = gMes->unk6C = 0.5f;
             gMes->unk60 = 99.0f;
             gMes->unk64 = 45.0f;
             gMes->unk03 = 0;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk0A = 189;
             gMes->unk0C = 195;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk0A, 195);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk0A, 195);
             for (i = 0; i < n2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk6C, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk0A, gMes->unk0C);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk0A, gMes->unk0C);
             for (i = 0; i < n3; i++) {
                 HuSprAttrSet(gMes->strGId[2], 1, 0x8000);
                 HuSprScaleSet(gMes->strGId[2], i + 1, 1.0f, 1.0f);
-                func_80055458_main(gMes->strGId[2], i + 1, 0xFF);
+                HuSprAlphaSet(gMes->strGId[2], i + 1, 0xFF);
             }
             D_800D6A58_main = 1;
             D_800D1100_main = 0;
@@ -4356,40 +4356,40 @@ s32 func_800448C0_main(GAMEMES *gMes, Gfx **arg1) {
             gMes->unk60 = sindf(gMes->unk10) * 20.0f + 94.0f;
             gMes->unk64 += 5.0f;
             gMes->unk03 += 17;
-            func_80054904_main(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
+            HuSprPosSet(gMes->strGId[0], 0, gMes->unk60, gMes->unk64);
             for (i = 0; i < n1; i++) {
                 HuSprScaleSet(gMes->strGId[0], i + 1, gMes->unk68, gMes->unk68);
-                func_80055458_main(gMes->strGId[0], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[0], i + 1, gMes->unk03);
             }
             gMes->unk0A = sindf(gMes->unk10) * 20.0f + 194.0f;
             gMes->unk0C -= 5;
-            func_80054904_main(gMes->strGId[1], 0, gMes->unk0A, gMes->unk0C);
+            HuSprPosSet(gMes->strGId[1], 0, gMes->unk0A, gMes->unk0C);
             for (i = 0; i < n2; i++) {
                 HuSprScaleSet(gMes->strGId[1], i + 1, gMes->unk6C, gMes->unk6C);
-                func_80055458_main(gMes->strGId[1], i + 1, gMes->unk03);
+                HuSprAlphaSet(gMes->strGId[1], i + 1, gMes->unk03);
             }
             if (gMes->unk04 >= 15) {
                 gMes->unk0A = 330;
-                func_80054904_main(gMes->strGId[2], 0, 330, gMes->unk0C);
+                HuSprPosSet(gMes->strGId[2], 0, 330, gMes->unk0C);
                 for (i = 0; i < n1; i++) {
                     HuSprScaleSet(gMes->strGId[0], i + 1, 1.0f, 1.0f);
-                    func_80055458_main(gMes->strGId[0], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[0], i + 1, 0xFF);
                 }
                 for (i = 0; i < n2; i++) {
                     HuSprScaleSet(gMes->strGId[1], i + 1, 1.0f, 1.0f);
-                    func_80055458_main(gMes->strGId[1], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[1], i + 1, 0xFF);
                 }
                 for (i = 0; i < n3; i++) {
                     HuSprAttrReset(gMes->strGId[2], i + 1, 0x8000);
                     HuSprScaleSet(gMes->strGId[2], i + 1, 1.0f, 1.0f);
-                    func_80055458_main(gMes->strGId[2], i + 1, 0xFF);
+                    HuSprAlphaSet(gMes->strGId[2], i + 1, 0xFF);
                 }
                 gMes->unk08 = 2;
             }
             break;
         case 2:
             gMes->unk0A -= 16;
-            func_80054904_main(gMes->strGId[2], 0, gMes->unk0A, gMes->unk0C);
+            HuSprPosSet(gMes->strGId[2], 0, gMes->unk0A, gMes->unk0C);
             if (gMes->unk04 >= 20) {
                 gMes->unk08 = 3;
                 gMes->unk10 = 630.0f;
@@ -4424,17 +4424,17 @@ s32 func_800448C0_main(GAMEMES *gMes, Gfx **arg1) {
     return ret;
 }
 
-u32 func_8003A81C_main(u8 *, u8);
-s32 func_80045208_main(u8 *dst, u8 *src);
+u32 GMesCharSprGet(u8 *, u8);
+s32 GMesStrConvert(u8 *dst, u8 *src);
 
 // Load the letter sprites a string needs before it is shown, and keep them loaded.
-void func_80045010_main(const s16 *str, s32 arg1) {
+void GMesPreload(const s16 *str, s32 arg1) {
     u8 *buf = HuMemMemoryAllocPerm(0x200);
     u8 *p = buf;
 
-    func_80045208_main(buf, (u8 *)str);
+    GMesStrConvert(buf, (u8 *)str);
     while (*p != 0) {
-        func_8003A81C_main(p, arg1);
+        GMesCharSprGet(p, arg1);
         if (p[1] >= 0x80 && p[1] <= 0x81) {
             p++;
         }
@@ -4444,14 +4444,14 @@ void func_80045010_main(const s16 *str, s32 arg1) {
     HuMemMemoryFreePerm(buf);
 }
 
-u8 func_8005FA90_main(u8 *arg0);
+u8 HuWinCharIndexGet(u8 *arg0);
 extern u8 D_800A14AC_main[];
 extern u8 D_800A1500_main[];
 extern u8 D_800A1554_main[];
 extern u8 D_800A156C_main[];
 
 // Convert one two byte character to a font code; the low byte 0x80 or 0x81 marks a voiced mark.
-u16 func_800450B8_main(u16 sjis) {
+u16 GMesCharConvert(u16 sjis) {
     u16 c;
     s32 i;
 
@@ -4459,28 +4459,28 @@ u16 func_800450B8_main(u16 sjis) {
         c = (D_800A14AC_main[i] << 8) | D_800A14AC_main[i + 1];
         if (c == sjis) {
             c = (D_800A1500_main[i] << 8) | D_800A1500_main[i + 1];
-            return (func_8005FA90_main((u8 *)&c) << 8) | 0x80;
+            return (HuWinCharIndexGet((u8 *)&c) << 8) | 0x80;
         }
     }
     for (i = 0; D_800A1554_main[i] != 0; i += 2) {
         c = (D_800A1554_main[i] << 8) | D_800A1554_main[i + 1];
         if (c == sjis) {
             c = (D_800A156C_main[i] << 8) | D_800A156C_main[i + 1];
-            return (func_8005FA90_main((u8 *)&c) << 8) | 0x81;
+            return (HuWinCharIndexGet((u8 *)&c) << 8) | 0x81;
         }
     }
-    return func_8005FA90_main((u8 *)&sjis) << 8;
+    return HuWinCharIndexGet((u8 *)&sjis) << 8;
 }
 
-s32 func_80045208_main(u8 *dst, u8 *src);
+s32 GMesStrConvert(u8 *dst, u8 *src);
 // Convert a two byte string to font codes. Returns the length including the terminator.
-s32 func_80045208_main(u8 *dst, u8 *src) {
+s32 GMesStrConvert(u8 *dst, u8 *src) {
     u16 c;
     s32 len = 0;
     u8 *s = src;
 
     while (*s != 0) {
-        c = func_800450B8_main((s[0] << 8) | s[1]);
+        c = GMesCharConvert((s[0] << 8) | s[1]);
         if (c & 0xFF) {
             dst[0] = c >> 8;
             dst[1] = c;
@@ -4498,17 +4498,17 @@ s32 func_80045208_main(u8 *dst, u8 *src) {
     return len + 1;
 }
 
-// Same as func_80045208_main.
-s32 func_800452A0_main(void *arg0, void *arg1) {
-    return func_80045208_main(arg0, arg1);
+// Same as GMesStrConvert.
+s32 GMesStrConvertCall(void *arg0, void *arg1) {
+    return GMesStrConvert(arg0, arg1);
 }
 
 // Empty.
-void func_800452BC_main(s32 arg0) {
+void GMesStartHook(s32 arg0) {
 }
 
 // Height of the winner message, which depends on the overlay.
-s32 func_800452C4_main(void) {
+s32 GMesWinnerYGet(void) {
     switch (omovl) {
         case 0x1:
         case 0x2:
@@ -4536,7 +4536,7 @@ s32 func_800452C4_main(void) {
 }
 
 // Height setting for the three winner message, which depends on the overlay.
-s32 func_80045314_main(void) {
+s32 GMesWinners3YOfsGet(void) {
     switch (omovl) {
         case 2:
             return 20;

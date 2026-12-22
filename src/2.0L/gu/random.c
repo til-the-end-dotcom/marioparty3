@@ -3,7 +3,7 @@
 extern u32 D_800A2D60_main;
 
 // libultra guRandom.
-int func_8007B1E0_main(void) {
+int guRandom(void) {
     u32 x;
 
     x = (D_800A2D60_main << 2) + 2;

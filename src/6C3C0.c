@@ -50,14 +50,14 @@ typedef struct UnkSynth6C3C0 {
 
 #define n_syn ((UnkSynth6C3C0 *)D_800A2884_main)
 
-void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
-void *func_8006F980_main(s16 bus, ALSynConfig *c, ALHeap *hp);
-void func_8006ECFC_main(void *pv, void *dma, ALHeap *hp);
-Acmd *func_8006E870_main(s32 arg0, Acmd *cmdList);
-Acmd *func_8006EE30_main(s32 sampleOffset, Acmd *p);
+void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
+void *n_alSynAllocFX(s16 bus, ALSynConfig *c, ALHeap *hp);
+void n_alN_PVoiceNew(void *pv, void *dma, ALHeap *hp);
+Acmd *n_alAuxBusPull(s32 arg0, Acmd *cmdList);
+Acmd *n_alFxPull(s32 sampleOffset, Acmd *p);
 
 // libultra audio: initializes the synthesizer, its buses, voices and parameter list.
-void func_8006B7C0_main(ALSynConfig *c) {
+void n_alSynNew(ALSynConfig *c) {
     s32 i;
     UnkPVoice6C3C0 *pv;
     UnkPVoice6C3C0 *pvoices;
@@ -78,18 +78,18 @@ void func_8006B7C0_main(ALSynConfig *c) {
     n_syn->sv_dramout = 0;
     n_syn->sv_first = 1;
 
-    n_syn->auxBus = func_80077290_main(0, 0, hp, 1, 0x44);
+    n_syn->auxBus = alHeapDBAlloc(0, 0, hp, 1, 0x44);
     n_syn->auxBus->sourceCount = 0;
     n_syn->auxBus->maxSources = c->maxPVoices;
-    n_syn->auxBus->sources = func_80077290_main(0, 0, hp, c->maxPVoices, sizeof(void *));
+    n_syn->auxBus->sources = alHeapDBAlloc(0, 0, hp, c->maxPVoices, sizeof(void *));
 
-    n_syn->mainBus = func_80077290_main(0, 0, hp, 1, 0x14);
+    n_syn->mainBus = alHeapDBAlloc(0, 0, hp, 1, 0x14);
 
     if (c->fxType != AL_FX_NONE) {
-        n_syn->auxBus->fx = func_8006F980_main(0, c, hp);
-        n_syn->mainBus->handler = func_8006EE30_main;
+        n_syn->auxBus->fx = n_alSynAllocFX(0, c, hp);
+        n_syn->mainBus->handler = n_alFxPull;
     } else {
-        n_syn->mainBus->handler = func_8006E870_main;
+        n_syn->mainBus->handler = n_alAuxBusPull;
     }
 
     n_syn->pFreeList.next = 0;
@@ -99,16 +99,16 @@ void func_8006B7C0_main(ALSynConfig *c) {
     n_syn->pAllocList.next = 0;
     n_syn->pAllocList.prev = 0;
 
-    pvoices = func_80077290_main(0, 0, hp, c->maxPVoices, 0x8C);
+    pvoices = alHeapDBAlloc(0, 0, hp, c->maxPVoices, 0x8C);
     for (i = 0; i < c->maxPVoices; i++) {
         pv = &pvoices[i];
         alLink((ALLink *)pv, &n_syn->pFreeList);
         pv->vvoice = 0;
-        func_8006ECFC_main(pv, n_syn->dma, hp);
+        n_alN_PVoiceNew(pv, n_syn->dma, hp);
         n_syn->auxBus->sources[n_syn->auxBus->sourceCount++] = pv;
     }
 
-    params = func_80077290_main(0, 0, hp, c->maxUpdates, sizeof(UnkParam6C3C0));
+    params = alHeapDBAlloc(0, 0, hp, c->maxUpdates, sizeof(UnkParam6C3C0));
     n_syn->paramList = 0;
     for (i = 0; i < c->maxUpdates; i++) {
         paramPtr = &params[i];
@@ -118,13 +118,13 @@ void func_8006B7C0_main(ALSynConfig *c) {
     n_syn->heap = hp;
 }
 
-s32 func_8006BD3C_main(ALPlayer **client);
-s32 func_8006BC98_main(s32 micros);
-void func_8006BC00_main(void);
-Acmd *func_8006F820_main(s32 sampleOffset, Acmd *cmdList);
+s32 n_nextSampleTime(ALPlayer **client);
+s32 n_timeToSamplesNoRound(s32 micros);
+void n_collectPVoices(void);
+Acmd *n_alSavePull(s32 sampleOffset, Acmd *cmdList);
 
 // libultra audio: builds one audio frame's command list, running players that are due.
-Acmd *func_8006BA3C_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
+Acmd *n_alAudioFrame(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
     ALPlayer *client;
     Acmd *cmdlEnd = cmdList;
     Acmd *cmdPtr;
@@ -136,11 +136,11 @@ Acmd *func_8006BA3C_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
         return cmdList;
     }
 
-    for (n_syn->paramSamples = func_8006BD3C_main(&client);
+    for (n_syn->paramSamples = n_nextSampleTime(&client);
          n_syn->paramSamples - n_syn->curSamples < outLen;
-         n_syn->paramSamples = func_8006BD3C_main(&client)) {
+         n_syn->paramSamples = n_nextSampleTime(&client)) {
         n_syn->paramSamples &= ~0xF;
-        client->samplesLeft += func_8006BC98_main((*client->handler)(client));
+        client->samplesLeft += n_timeToSamplesNoRound((*client->handler)(client));
     }
 
     n_syn->paramSamples &= ~0xF;
@@ -149,18 +149,18 @@ Acmd *func_8006BA3C_main(Acmd *cmdList, s32 *cmdLen, s16 *outBuf, s32 outLen) {
         nOut = MIN(n_syn->maxOutSamples, outLen);
         cmdPtr = cmdlEnd;
         n_syn->sv_dramout = (s32)lOutBuf;
-        cmdlEnd = func_8006F820_main(n_syn->curSamples, cmdPtr);
+        cmdlEnd = n_alSavePull(n_syn->curSamples, cmdPtr);
         outLen -= nOut;
         lOutBuf += nOut << 1;
         n_syn->curSamples += nOut;
     }
     *cmdLen = (s32)(cmdlEnd - cmdList);
-    func_8006BC00_main();
+    n_collectPVoices();
     return cmdlEnd;
 }
 
 // libultra audio: takes a parameter block from the free list.
-ALLink *func_8006BBBC_main(void) {
+ALLink *n_allocParam(void) {
     ALLink *p = NULL;
 
     if (D_800A2884_main->unk_38 != NULL) {
@@ -172,13 +172,13 @@ ALLink *func_8006BBBC_main(void) {
 }
 
 // libultra audio: returns a parameter block to the free list.
-void func_8006BBE8_main(ALLink *p) {
+void n_freeParam(ALLink *p) {
     p->next = D_800A2884_main->unk_38;
     D_800A2884_main->unk_38 = p;
 }
 
 // libultra audio: moves finished voices back to the free list.
-void func_8006BC00_main(void) {
+void n_collectPVoices(void) {
     ALLink *dl;
 
     while ((dl = D_800A2884_main->unk_20.next) != NULL) {
@@ -188,25 +188,25 @@ void func_8006BC00_main(void) {
 }
 
 // libultra audio: queues a voice to be collected.
-void func_8006BC60_main(ALLink *pvoice) {
+void n_freePVoice(ALLink *pvoice) {
     alUnlink(pvoice);
     alLink(pvoice, &D_800A2884_main->unk_20);
 }
 
 // libultra audio: converts microseconds to samples.
-inline s32 func_8006BC98_main(s32 micros) {
+inline s32 n_timeToSamplesNoRound(s32 micros) {
     f32 tmp = ((f32)micros) * D_800A2884_main->outputRate / 1000000.0 + 0.5;
 
     return (s32)tmp;
 }
 
 // libultra audio: converts microseconds to samples, rounded down to 16.
-s32 func_8006BCE8_main(s32 micros) {
-    return func_8006BC98_main(micros) & ~0xF;
+s32 n_timeToSamples(s32 micros) {
+    return n_timeToSamplesNoRound(micros) & ~0xF;
 }
 
 // libultra audio: finds the player that needs to run next.
-s32 func_8006BD3C_main(ALPlayer **client) {
+s32 n_nextSampleTime(ALPlayer **client) {
     s32 pDelta = 0x7FFFFFFF;
     s32 d;
 

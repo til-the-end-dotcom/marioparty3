@@ -11,7 +11,7 @@ extern omObjData *D_800CE194_main;
 extern s32 D_800D6AB8_main;
 extern Gfx *gMainGfxPos;
 
-void func_8004CF00_main(omObjData *);
+void omPracticeQuitUpdate(omObjData *);
 
 // Object function: builds camera 0 from the orbit values CZoom, CRot and Center.
 void omOutView(omObjData *object) {
@@ -74,14 +74,14 @@ typedef struct {
 } UnkStruct_800D6A78;
 
 extern UnkStruct_800D6A78 D_800D6A78_main;
-void func_8004B7B0_main(s32, s16, s32, f32, Vec *, Vec *);
+void HuScrollBgCreateOnPlane(s32, s16, s32, f32, Vec *, Vec *);
 
-// func_8004B7B0_main with the reference plane set to the ground (normal pointing up).
-void func_8004B760_main(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
+// HuScrollBgCreateOnPlane with the reference plane set to the ground (normal pointing up).
+void HuScrollBgCreate(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
     D_800D6A78_main.unk0 = 0;
     D_800D6A78_main.unk4 = 1.0f;
     D_800D6A78_main.unk8 = 0;
-    func_8004B7B0_main(arg0, arg1, arg2, arg3, arg4, arg5);
+    HuScrollBgCreateOnPlane(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
 typedef struct UnkStruct_8004B7B0 {
@@ -98,28 +98,28 @@ typedef struct UnkStruct_8004B7B0 {
     /* 0x30 */ HuCamera *unk30;
 } UnkStruct_8004B7B0; // size: 0x34
 
-void func_8004C4C4_main(omObjData *);
-void func_8004CD04_main(Vec *, Vec *, f32 *, Vec *, Vec *);
-void func_8004CB44_main(UnkStruct_800D6A78 *, UnkStruct_800D6A78 *);
+void HuScrollBgUpdate(omObjData *);
+void HuCamOrbitFromEye(Vec *, Vec *, f32 *, Vec *, Vec *);
+void HuViewPlaneHit(UnkStruct_800D6A78 *, UnkStruct_800D6A78 *);
 
 // Creates a background object for one camera. arg1 is its sprite group, arg2 the draw function,
 // arg3 the field of view, and arg4/arg5 the camera position and target.
-void func_8004B7B0_main(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
+void HuScrollBgCreateOnPlane(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *arg5) {
     omObjData *obj;
     UnkStruct_8004B7B0 *w;
     HuCamera *cam;
     Mtx unused;
 
-    obj = omAddObj(arg0, 0, 0, -1, func_8004C4C4_main);
+    obj = omAddObj(arg0, 0, 0, -1, HuScrollBgUpdate);
     omSetStatBit(obj, 0xA0);
     w = HuMemAllocTag(sizeof(UnkStruct_8004B7B0), 0x7918);
     obj->data = w;
     w->unk2C = arg2;
     w->unk00 = arg1;
-    func_8004CD04_main(arg4, arg5, &CZoom, &CRot, &Center);
+    HuCamOrbitFromEye(arg4, arg5, &CZoom, &CRot, &Center);
     Hu3DCamSetPerspective(0, arg3, 80.0f, 8000.0f);
     cam = gCameraList;
-    func_8004CB44_main(&w->unk20, &D_800D6A78_main);
+    HuViewPlaneHit(&w->unk20, &D_800D6A78_main);
     w->unk14 = CZoom;
     w->unk0C = cam->screenScale.x / 640.0f;
     w->unk10 = cam->screenScale.y / 480.0f;
@@ -129,10 +129,10 @@ void func_8004B7B0_main(s32 arg0, s16 arg1, s32 arg2, f32 arg3, Vec *arg4, Vec *
 }
 
 extern UnkStruct_800D6A78 D_800CD2A8_main[4];
-void func_8004B984_main(u8, s32, s32, s32, f32, s32, s32);
+void HuScrollBgCreateMultiOnPlane(u8, s32, s32, s32, f32, s32, s32);
 
-// func_8004B984_main with every camera's reference plane set to the ground.
-void func_8004B904_main(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6) {
+// HuScrollBgCreateMultiOnPlane with every camera's reference plane set to the ground.
+void HuScrollBgCreateMulti(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -140,13 +140,13 @@ void func_8004B904_main(u8 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg
         D_800CD2A8_main[i].unk4 = 1.0f;
         D_800CD2A8_main[i].unk8 = 0;
     }
-    func_8004B984_main(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+    HuScrollBgCreateMultiOnPlane(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-void func_8004C76C_main(omObjData *);
+void HuScrollBgUpdateMulti(omObjData *);
 
-// Same as func_8004B7B0_main for several cameras.
-void func_8004B984_main(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg5, s32 arg6) {
+// Same as HuScrollBgCreateOnPlane for several cameras.
+void HuScrollBgCreateMultiOnPlane(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg5, s32 arg6) {
     omObjData *obj;
     UnkStruct_8004B7B0 *w;
     HuCamera *cam;
@@ -155,10 +155,10 @@ void func_8004B984_main(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg
     f32 near;
     f32 far;
 
-    obj = omAddObj((s16)arg1, 0, 0, -1, func_8004C76C_main);
+    obj = omAddObj((s16)arg1, 0, 0, -1, HuScrollBgUpdateMulti);
     omSetStatBit(obj, 0xA0);
     w = obj->data = HuMemAllocTag(count * sizeof(UnkStruct_8004B7B0), 0x7918);
-    func_8004CD04_main((Vec *)arg5, (Vec *)arg6, &CZoom, &CRot, &Center);
+    HuCamOrbitFromEye((Vec *)arg5, (Vec *)arg6, &CZoom, &CRot, &Center);
     near = 80.0f;
     far = 8000.0f;
     obj->work[0] = count;
@@ -170,7 +170,7 @@ void func_8004B984_main(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg
         CRotM[i] = CRot;
         CenterM[i] = Center;
         cam = &gCameraList[i];
-        func_8004CB44_main(&w->unk20, &D_800CD2A8_main[i]);
+        HuViewPlaneHit(&w->unk20, &D_800CD2A8_main[i]);
         w->unk14 = CZoom;
         w->unk0C = cam->screenScale.x / 640.0f;
         w->unk10 = cam->screenScale.y / 480.0f;
@@ -181,7 +181,7 @@ void func_8004B984_main(u8 count, s32 arg1, s32 arg2, s32 arg3, f32 fov, s32 arg
 }
 
 // Sets the RDP state used to draw the background.
-void func_8004BC00_main(void) {
+void HuScrollBgSetupGfx(void) {
     gDPPipeSync(gMainGfxPos++);
     gDPSetCycleType(gMainGfxPos++, G_CYC_1CYCLE);
     gDPSetCombineLERP(gMainGfxPos++, TEXEL0, 0, TEXEL0_ALPHA, 0, TEXEL0, 0, PRIM_LOD_FRAC, 0, TEXEL0, 0, TEXEL0_ALPHA, 0, TEXEL0, 0, PRIM_LOD_FRAC, 0);
@@ -203,7 +203,7 @@ typedef struct UnkStripDraw {
 } UnkStripDraw;
 
 // Draws the background image in strips, scaled and offset to follow the camera.
-void func_8004BCE4_main(UnkStripDraw *arg0) {
+void HuScrollBgDraw(UnkStripDraw *arg0) {
     HuSprite *spr;
     u16 width;
     u16 height;
@@ -265,11 +265,11 @@ void func_8004BCE4_main(UnkStripDraw *arg0) {
 }
 
 
-void func_80012B14_main(s16, UnkStruct_800D6A78 *, f32 *);
+void Hu3DCam3DToViewport(s16, UnkStruct_800D6A78 *, f32 *);
 
 // Updates the camera, works out the image scale and offset from how far the view has moved,
 // and calls the draw function.
-void func_8004C4C4_main(omObjData *object) {
+void HuScrollBgUpdate(omObjData *object) {
     UnkStruct_8004B7B0 *w = object->data;
     Vec pos, at, up;
     UnkStruct_800D6A78 hit;
@@ -299,24 +299,24 @@ void func_8004C4C4_main(omObjData *object) {
     dist = HuSqrtf((Center.x - pos.x) * (Center.x - pos.x) + (Center.y - pos.y) * (Center.y - pos.y) + (Center.z - pos.z) * (Center.z - pos.z));
     w->unk04 = w->unk14 / dist * w->unk0C;
     w->unk08 = w->unk14 / dist * w->unk10;
-    func_8004CB44_main(&hit, &D_800D6A78_main);
-    func_80012B14_main(0, &hit, a);
-    func_80012B14_main(0, &w->unk20, b);
+    HuViewPlaneHit(&hit, &D_800D6A78_main);
+    Hu3DCam3DToViewport(0, &hit, a);
+    Hu3DCam3DToViewport(0, &w->unk20, b);
     w->unk18 = (a[0] - b[0]) * w->unk0C;
     w->unk1C = (a[1] - b[1]) * w->unk10;
     if (w->unk2C != 0) {
-        func_8004BC00_main();
+        HuScrollBgSetupGfx();
         ((void (*)(UnkStruct_8004B7B0 *))w->unk2C)(w);
         gSPEndDisplayList(gMainGfxPos++);
     }
 }
 
-// func_8004C4C4_main for each camera.
-void func_8004C76C_main(omObjData *object) {
+// HuScrollBgUpdate for each camera.
+void HuScrollBgUpdateMulti(omObjData *object) {
     UnkStruct_8004B7B0 *w = object->data;
     u32 i;
 
-    func_8004BC00_main();
+    HuScrollBgSetupGfx();
     for (i = 0; i < object->work[0]; i++, w++) {
         Vec pos, at, up;
         UnkStruct_800D6A78 hit;
@@ -346,9 +346,9 @@ void func_8004C76C_main(omObjData *object) {
         dist = HuSqrtf((CenterM[i].x - pos.x) * (CenterM[i].x - pos.x) + (CenterM[i].y - pos.y) * (CenterM[i].y - pos.y) + (CenterM[i].z - pos.z) * (CenterM[i].z - pos.z));
         w->unk04 = w->unk14 / dist * w->unk0C;
         w->unk08 = w->unk14 / dist * w->unk10;
-        func_8004CB44_main(&hit, &D_800CD2A8_main[i]);
-        func_80012B14_main(0, &hit, a);
-        func_80012B14_main(0, &w->unk20, b);
+        HuViewPlaneHit(&hit, &D_800CD2A8_main[i]);
+        Hu3DCam3DToViewport(0, &hit, a);
+        Hu3DCam3DToViewport(0, &w->unk20, b);
         w->unk18 = (a[0] - b[0]) * w->unk0C;
         w->unk1C = (a[1] - b[1]) * w->unk10;
         if (w->unk2C != 0) {
@@ -362,7 +362,7 @@ void func_8004C76C_main(omObjData *object) {
 }
 
 // Finds where the camera's view line meets the plane through the origin with the given normal.
-void func_8004CB44_main(UnkStruct_800D6A78 *out, UnkStruct_800D6A78 *normal) {
+void HuViewPlaneHit(UnkStruct_800D6A78 *out, UnkStruct_800D6A78 *normal) {
     Vec eye;
     f32 rotX;
     f32 rotY;
@@ -387,7 +387,7 @@ void func_8004CB44_main(UnkStruct_800D6A78 *out, UnkStruct_800D6A78 *normal) {
 }
 
 // Converts a camera position and target into zoom, rotation and center.
-void func_8004CD04_main(Vec *eye, Vec *target, f32 *zoom, Vec *rot, Vec *center) {
+void HuCamOrbitFromEye(Vec *eye, Vec *target, f32 *zoom, Vec *rot, Vec *center) {
     f32 m[4][4];
     f32 dx;
     f32 dy;
@@ -418,15 +418,15 @@ void func_8004CD04_main(Vec *eye, Vec *target, f32 *zoom, Vec *rot, Vec *center)
 }
 
 // Creates an object that sets D_800D530C_main after D_800D6AB8_main updates. The same flag is
-// set when a practice game is quit from the controller (see func_800499B0_main).
-void func_8004CEA4_main() {
-    D_800CE194_main = omAddObj(0x7FD8, 0, 0, -1, func_8004CF00_main);
+// set when a practice game is quit from the controller (see omSysPauseProc).
+void omPracticeQuitCreate() {
+    D_800CE194_main = omAddObj(0x7FD8, 0, 0, -1, omPracticeQuitUpdate);
     omSetStatBit(D_800CE194_main, 0xA0);
     D_800CE194_main->work[0] = D_800D6AB8_main;
 }
 
 // Counts down, then sets D_800D530C_main every update.
-void func_8004CF00_main(omObjData *arg0) {
+void omPracticeQuitUpdate(omObjData *arg0) {
     u32 *temp_v1;
 
     temp_v1 = arg0->work;
@@ -459,17 +459,17 @@ typedef struct UnkStruct_8004CF30 {
 extern omObjData *D_800D6A40_main;
 extern str800D5298 D_800D1398_main;
 extern s16 D_800A1910_main;
-void func_8004D094_main(omObjData *);
+void HuAudFadeProc(omObjData *);
 
 // Creates the object that runs sound and music fades, with per-channel work arrays.
-void func_8004CF30_main(void) {
+void HuAudFadeCreate(void) {
     UnkStruct_8004CF30 *w;
     s32 i;
 
-    D_800D6A40_main = omAddObj(0x7FD8, 0, 0, -1, func_8004D094_main);
+    D_800D6A40_main = omAddObj(0x7FD8, 0, 0, -1, HuAudFadeProc);
     D_800D6A40_main->data = HuMemAllocTag(sizeof(UnkStruct_8004CF30), 0x7918);
     w = D_800D6A40_main->data;
-    func_80000EA8_main(&D_800D1398_main);
+    HuSndConfigCopy(&D_800D1398_main);
     D_800A1910_main = D_800D1398_main.unk56;
     w->unk00 = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
     w->unk04 = HuMemAllocTag(D_800A1910_main * 4, 0x7918);
@@ -493,13 +493,13 @@ void func_8004CF30_main(void) {
 
 extern u16 D_800A1906_main;
 extern s16 D_800D037E_main;
-s32 func_800078F8_main(s16);
-void func_80007B28_main(s16, s16);
-void func_80007DD8_main(s16);
+s32 HuSndSeStateGet(s16);
+void HuSndSeVolSet(s16, s16);
+void HuSndSeStop(s16);
 
 // Each update: steps channel fades and music volume fades, and fades the main music back in
 // when the second sequence has ended.
-void func_8004D094_main(omObjData *obj) {
+void HuAudFadeProc(omObjData *obj) {
     UnkStruct_8004CF30 *w;
     s16 i;
     u8 flags;
@@ -509,7 +509,7 @@ void func_8004D094_main(omObjData *obj) {
     w = D_800D6A40_main->data;
     for (i = 0; i < D_800A1910_main; i++) {
         flags = w->unk10[i];
-        playing = func_800078F8_main(i);
+        playing = HuSndSeStateGet(i);
         if (flags & 2) {
             if (playing == 0) {
                 w->unk10[i] &= ~1;
@@ -518,10 +518,10 @@ void func_8004D094_main(omObjData *obj) {
                 ((f32 *)w->unk08)[i] -= ((f32 *)w->unk0C)[i];
                 if (((f32 *)w->unk08)[i] <= 0.0f) {
                     ((f32 *)w->unk08)[i] = 0.0f;
-                    func_80007B28_main(i, 0);
+                    HuSndSeVolSet(i, 0);
                     w->unk10[i] &= ~4;
                 } else {
-                    func_80007B28_main(i, ((f32 *)w->unk08)[i]);
+                    HuSndSeVolSet(i, ((f32 *)w->unk08)[i]);
                 }
             }
         } else if (w->unk10[i] & 1) {
@@ -531,17 +531,17 @@ void func_8004D094_main(omObjData *obj) {
                 ((f32 *)w->unk00)[i] -= ((f32 *)w->unk04)[i];
                 if (((f32 *)w->unk00)[i] <= 0.0f) {
                     ((f32 *)w->unk00)[i] = 0.0f;
-                    func_80007B28_main(i, 0);
-                    func_80007DD8_main(i);
+                    HuSndSeVolSet(i, 0);
+                    HuSndSeStop(i);
                     w->unk10[i] &= ~1;
                 } else {
-                    func_80007B28_main(i, ((f32 *)w->unk00)[i]);
+                    HuSndSeVolSet(i, ((f32 *)w->unk00)[i]);
                 }
             }
         }
     }
     if ((D_800A1906_main & 0x10) && w->unk34 >= 0) {
-        func_8004A72C_main(w->unk34);
+        HuAudSeqVolFadeIn(w->unk34);
         w->unk34 = -1;
     }
     if (w->unk14 == 1) {
@@ -555,7 +555,7 @@ void func_8004D094_main(omObjData *obj) {
             v = w->unk2C = w->unk24;
             w->unk14 = 0;
         }
-        func_800036E8_main(D_800CDBC8_main, v);
+        HuSndMusVolSet(D_800CDBC8_main, v);
     }
     if (w->unk16 == 1) {
         v = w->unk30 += w->unk20;
@@ -568,6 +568,6 @@ void func_8004D094_main(omObjData *obj) {
             v = w->unk30 = w->unk28;
             w->unk16 = 0;
         }
-        func_800036E8_main(D_800D037E_main, v);
+        HuSndMusVolSet(D_800D037E_main, v);
     }
 }

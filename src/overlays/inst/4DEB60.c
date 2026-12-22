@@ -49,7 +49,7 @@ void func_80108870_inst(omObjData *);
 extern void (*D_8010DDE4_inst)(omObjData *);
 
 extern const s32 D_8010D658_inst[];
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
 extern s32 D_8010D530_inst;
 extern void (*D_8010DDEC_inst)(void);
@@ -112,13 +112,13 @@ void func_801059A0_inst(void) {
 
     Hu3DAnimInit(1);
     omInitObjMan(0x1E, 0x1E);
-    func_8005A6B0_main();
-    func_8000B5F0_main(1);
+    HuWinInit();
+    omCameraInit(1);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 15.0f, 500.0f, 8000.0f);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, func_8010674C_inst), 0xA0U);
-    func_800142A0_main(0x28);
+    HmfSprInit(0x28);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     omAddPrcObj(func_80107470_inst, 0x1001, 0x1000, 0);
     omAddPrcObj(func_8010B990_inst, 0x1001, 0x1000, 0);
@@ -310,13 +310,13 @@ typedef struct MinigameOvlEntry {
     /* 0x04 */ char unk04[0x10];
 } MinigameOvlEntry; // sizeof 0x14
 
-extern MinigameOvlEntry D_800A6D40_main[];
+extern MinigameOvlEntry minigameInfoTbl[];
 extern s8 D_8010D5B1_inst;
 
 void func_801061EC_inst(void) {
     s32 unused[6];
 
-    omOvlCallEx(D_800A6D40_main[D_8010D40B_inst].overlay, 0, 0x14);
+    omOvlCallEx(minigameInfoTbl[D_8010D40B_inst].overlay, 0, 0x14);
     if (D_8010D5B1_inst == 1) {
         _SetFlag(0xF);
     } else if (_CheckFlag(0xD) != 0) {
@@ -366,15 +366,15 @@ void func_80106310_inst(omObjData *arg0) {
 }
 
 void func_80106388_inst(void) {
-    u16 sprite = InitEspriteSlot((s16)func_8000B838_main(D_8010D658_inst[D_8010D40A_inst]), 0, 0);
+    u16 sprite = InitEspriteSlot((s16)espFileLoad(D_8010D658_inst[D_8010D40A_inst]), 0, 0);
 
-    func_8000BBD4_main(sprite, 0xA0, 0x78);
-    func_8000BC48_main(sprite, 0x4000);
+    espPosSet(sprite, 0xA0, 0x78);
+    espAttrSet(sprite, 0x4000);
 }
 
 void func_801063F4_inst(void) {
-    func_80037258_main();
-    func_8005F524_main();
+    GMesGlyphKill();
+    HuWinAllKill();
 }
 
 const s32 D_8010D658_inst[] = { 0x170000, 0x170001, 0x170002, 0x170003, 0x170004, 0x170005, 0x170005, 0x170006, 0x140067, 0 };

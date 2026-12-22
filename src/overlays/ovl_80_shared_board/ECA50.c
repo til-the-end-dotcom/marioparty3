@@ -42,7 +42,7 @@ static s16 MBMotionLock(s16 arg0) {
 }
 
 s16 func_800D8E88_shared_board(s32 arg0) {
-    s16 res = func_8001F1FC_main(DataRead(arg0), 8);
+    s16 res = Hu3DMotionCreate(DataRead(arg0), 8);
     D_80102AB8_shared_board[res]++;
     return res;
 }
@@ -52,7 +52,7 @@ void MBMotionKill(s16 arg0) {
         if (D_80102AB8_shared_board[arg0] != 0) {
             D_80102AB8_shared_board[arg0]--;
             if (D_80102AB8_shared_board[arg0] == 0) {
-                func_8002D4B8_main(arg0);
+                Hu3DMotionKill(arg0);
             }
         }
     }
@@ -142,12 +142,12 @@ Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
 
         objData = object->omObj1 = omAddObj(0x4000, 1, motionCnt, -1, func_800D93C0_shared_board);
 
-        mdlIdx = func_8000B108_main(arg0, 0x6A9);
+        mdlIdx = ModelRead3(arg0, 0x6A9);
         omSetStatBit(objData, 0x80);
         objData->model[0] = mdlIdx;
         omSetRot(objData, 0.0f, 0.0f, 0.0f);
-        func_8001C814_main(mdlIdx, 2, 2);
-        func_8001C8A8_main(mdlIdx, 1);
+        Hu3DMotionAttrChange(mdlIdx, 2, 2);
+        Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
         if (HmfModelData[mdlIdx].unk02 != 0xFF) {
             object->unk44 = MBMotionLock(HmfModelData[mdlIdx].unk02);
@@ -164,11 +164,11 @@ Object *MBModelFileCreate(s32 arg0, s32 arg1, f32 arg2, f32 arg3, u32 *arg4) {
 
         if ((arg1 >= 0) && (arg3 > 0.0f)) {
             objData = object->omObj2 = omAddObj(0x4000, 1, 0, -1, func_800D95D0_shared_board);
-            mdlIdx = func_8000B108_main(arg1, 0x229);
+            mdlIdx = ModelRead3(arg1, 0x229);
             omSetStatBit(objData, 0x80);
             objData->model[0] = mdlIdx;
             omSetRot(objData, 0.0f, 0.0f, 0.0f);
-            func_8001C8A8_main(mdlIdx, 1);
+            Hu3DModelCameraSet(mdlIdx, 1);
             Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
             work = HuMemMemoryAllocTemp(sizeof(UnkObj));
@@ -276,10 +276,10 @@ static void func_800D95D0_shared_board(omObjData* arg0) {
 }
 
 void MBModelTempAllocFree(Object* arg0) {
-    func_8001C514_main(arg0->omObj1->model[0]);
+    Hu3DModelDynamicFree(arg0->omObj1->model[0]);
     
     if (arg0->omObj2 != NULL) {
-        func_8001C514_main(arg0->omObj2->model[0]);
+        Hu3DModelDynamicFree(arg0->omObj2->model[0]);
     }
 }
 
@@ -301,8 +301,8 @@ Object *MBModelLinkCreate(Object *src) {
         omSetStatBit(objData, 0x80);
         objData->model[0] = mdlIdx;
         omSetRot(objData, 0.0f, 0.0f, 0.0f);
-        func_8001C814_main(mdlIdx, 2, 2);
-        func_8001C8A8_main(mdlIdx, 1);
+        Hu3DMotionAttrChange(mdlIdx, 2, 2);
+        Hu3DModelCameraSet(mdlIdx, 1);
         Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
         if (HmfModelData[mdlIdx].unk02 != 0xFF) {
@@ -330,7 +330,7 @@ Object *MBModelLinkCreate(Object *src) {
             omSetStatBit(objData, 0x80);
             objData->model[0] = mdlIdx;
             omSetRot(objData, 0.0f, 0.0f, 0.0f);
-            func_8001C8A8_main(mdlIdx, 1);
+            Hu3DModelCameraSet(mdlIdx, 1);
             Hu3DModelScaleSet(mdlIdx, 0.0f, 0.0f, 0.0f);
 
             work = HuMemMemoryAllocTemp(sizeof(UnkObj));
@@ -349,9 +349,9 @@ void func_800D9A40_shared_board(Object* arg0) {
 }
 
 void MBModelAttrSetDispOn(Object* arg0) {
-    func_8001C258_main(arg0->omObj1->model[0], 4, 0);
+    Hu3DModelAttrChange(arg0->omObj1->model[0], 4, 0);
     if (arg0->omObj2 != NULL) {
-        func_8001C258_main(arg0->omObj2->model[0], 4, 0);
+        Hu3DModelAttrChange(arg0->omObj2->model[0], 4, 0);
     }
 }
 
@@ -361,9 +361,9 @@ void MBModelDispOn(Object* arg0) {
 }
 
 void MBModelAttrSetDispOff(Object* arg0) {
-    func_8001C258_main(arg0->omObj1->model[0], 4, 4);
+    Hu3DModelAttrChange(arg0->omObj1->model[0], 4, 4);
     if (arg0->omObj2 != NULL) {
-        func_8001C258_main(arg0->omObj2->model[0], 4, 4);
+        Hu3DModelAttrChange(arg0->omObj2->model[0], 4, 4);
     }
 }
 
@@ -384,10 +384,10 @@ void MBModelKill(Object* arg0) {
         } else {
             D_80102AB0_shared_board = arg0->prev;
         }
-        func_8001F304_main(arg0->omObj1->model[0], -1);
-        func_8001ACDC_main(arg0->omObj1->model[0]);
+        Hu3DMotionSet(arg0->omObj1->model[0], -1);
+        Hu3DModelKill(arg0->omObj1->model[0]);
         if (arg0->omObj2 != NULL) {
-            func_8001ACDC_main(arg0->omObj2->model[0]);
+            Hu3DModelKill(arg0->omObj2->model[0]);
         }
 
         for (i = 0; i < arg0->omObj1->mtncnt; i++) {
@@ -441,8 +441,8 @@ void MBMotionSet(Object *arg0, s16 arg1, u16 arg2) {
         var_v1 = arg0->omObj1->motion[arg1];
         arg0->unk46 = arg1;
     }
-    func_8001F304_main(arg0->omObj1->model[0], var_v1);
-    func_8001C814_main(arg0->omObj1->model[0], -1, arg2);
+    Hu3DMotionSet(arg0->omObj1->model[0], var_v1);
+    Hu3DMotionAttrChange(arg0->omObj1->model[0], -1, arg2);
 }
 
 void MBMotionShiftSet(Object* arg0, s16 arg1, s32 arg2, s32 arg3, u16 arg4) {
@@ -455,7 +455,7 @@ void MBMotionShiftSet(Object* arg0, s16 arg1, s32 arg2, s32 arg3, u16 arg4) {
         var = arg0->omObj1->motion[arg1];
         arg0->unk46 = arg1;
     }
-    func_8001C624_main(arg0->omObj1->model[0], var, arg2, arg3, arg4);
+    Hu3DMotionShiftSet(arg0->omObj1->model[0], var, arg2, arg3, arg4);
 }
 
 u16 MBMotionCheck(Object* arg0) {
@@ -538,7 +538,7 @@ void MBPlayerMotionLoad(s32 arg0, s32 arg1, s32 arg2) {
         return;
     }
 
-    temp_s0 = func_80017BB8_main(GwPlayer[arg0].chr, arg2);
+    temp_s0 = HuCharDataIdGet(GwPlayer[arg0].chr, arg2);
 
     if ((playerOmObjData->motion[arg1] != -1) && (player->unk46 != arg1)) {
         MBMotionKill(playerOmObjData->motion[arg1]);

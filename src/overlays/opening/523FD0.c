@@ -78,37 +78,37 @@ void opWipeKill(s32);
 void opEspKill(void);
 void opAnimKill(s32);
 
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
-void func_8000BC88_main(u16, u16);
+void espAttrReset(u16, u16);
 
-void func_8000BCC8_main(u16, s32);
+void espPriSet(u16, s32);
 
-void func_8001C814_main(s16, s16, s16);
+void Hu3DMotionAttrChange(s16, s16, s16);
 
-void func_8005FFA8_main(s16);
+void HuWinDispOn(s16);
 
-void func_8005FE90_main(s16);
+void HuWinDispOff(s16);
 
-void func_8000BBD4_main(u16, s16, s16);
+void espPosSet(u16, s16, s16);
 
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
-u16 func_8000B108_main(s32, s32);
+u16 ModelRead3(s32, s32);
 void Hu3DModelPosSet(s16, f32, f32, f32);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 
-void func_8001C624_main(s16, s16, s16, s16, s16);
+void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
-void func_8001C92C_main(s16, f32);
+void Hu3DMotionSpeedSet(s16, f32);
 
-void func_8000BDDC_main(u16, s32);
-void func_8000BD94_main(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
+void espAnimFrameSet(u16, s32, s32);
 
 void func_80107140_opening(s32, s32, s32, s32, s32, s32, s32);
 
@@ -171,7 +171,7 @@ typedef struct OpSwirlWork {
 
 void func_80107A90_opening(s32);
 
-s32 func_800452A0_main(void *, void *);
+s32 GMesStrConvertCall(void *, void *);
 
 typedef struct OpeningSprSlot {
     /* 0x00 */ u8 unk00;

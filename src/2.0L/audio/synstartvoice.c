@@ -1,12 +1,12 @@
 #include "common.h"
 #include "PR/synthInternals.h"
 
-void func_80078780_main(ALSynth *synth, ALVoice *v, ALWaveTable *table) {
+void alSynStartVoice(ALSynth *synth, ALVoice *v, ALWaveTable *table) {
     ALParam *update;
     ALFilter *f;
 
     if (v->pvoice != NULL) {
-        update = func_8007825C_main();
+        update = __allocParam();
         if (update != NULL) {
             update->delta = synth->paramSamples + v->pvoice->offset;
             update->type = AL_FILTER_START_VOICE;

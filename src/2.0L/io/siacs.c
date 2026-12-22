@@ -5,7 +5,7 @@ extern u32 D_800A2DA0_main;
 extern OSMesg D_800C3990_main[];
 
 // libultra __osSiCreateAccessQueue.
-inline void func_8007C720_main(void) {
+inline void __osSiCreateAccessQueue(void) {
     D_800A2DA0_main = 1;
     osCreateMesgQueue(&__osSiAccessQueue, D_800C3990_main, 1);
     osSendMesg(&__osSiAccessQueue, NULL, OS_MESG_NOBLOCK);
@@ -15,7 +15,7 @@ void __osSiGetAccess(void) {
     OSMesg dummyMesg;
 
     if (!D_800A2DA0_main) {
-        func_8007C720_main();
+        __osSiCreateAccessQueue();
     }
     osRecvMesg(&__osSiAccessQueue, &dummyMesg, OS_MESG_BLOCK);
 }

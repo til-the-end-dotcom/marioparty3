@@ -10,7 +10,7 @@ typedef struct MinigameEntry18 {
     /* 0x16 */ u16 unk16;
 } MinigameEntry18;
 void func_800EA2A8_minigame(s16 index);
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 extern MinigameEntry18 *D_800EBDF4_minigame;
 extern u16 D_800EBDFC_minigame;
 
@@ -30,8 +30,8 @@ void func_800E9C20_minigame(s16 count, u16 size) {
     D_800EBDF0_minigame = count;
     D_800EBDFC_minigame = size;
     D_800EBDF4_minigame = HuMemAllocTag(count * sizeof(MinigameEntry18), 0x7918);
-    D_800EBDF8_minigame = func_8000B838_main(0x210018);
-    D_800EBDFA_minigame = func_8000B838_main(0x210019);
+    D_800EBDF8_minigame = espFileLoad(0x210018);
+    D_800EBDFA_minigame = espFileLoad(0x210019);
     for (i = 0; i < count; i++) {
         D_800EBDF4_minigame[i].sprA = HuMemAllocTag(size * sizeof(u16), 0x7918);
         D_800EBDF4_minigame[i].sprB = HuMemAllocTag(size * sizeof(u16), 0x7918);
@@ -58,8 +58,8 @@ void func_800E9E28_minigame(void) {
 
     for (i = 0; i < D_800EBDF0_minigame; i++) {
         for (j = 0; j < D_800EBDFC_minigame; j++) {
-            func_8000C184_main(D_800EBDF4_minigame[i].sprA[j]);
-            func_8000C184_main(D_800EBDF4_minigame[i].sprB[j]);
+            espKill(D_800EBDF4_minigame[i].sprA[j]);
+            espKill(D_800EBDF4_minigame[i].sprB[j]);
         }
         HuMemFree(D_800EBDF4_minigame[i].sprA);
         HuMemFree(D_800EBDF4_minigame[i].sprB);
@@ -76,14 +76,14 @@ void func_800E9F40_minigame(s16 index, s16 x, s16 y, s16 reverse) {
     switch (reverse) {
         case 0:
             for (i = 0; i < D_800EBDFC_minigame; i++) {
-                func_8000BBD4_main(entry->sprA[i], x + (i * 10 + 5U), y + 5);
-                func_8000BBD4_main(entry->sprB[i], x + (i * 10 + 5U), y + 5);
+                espPosSet(entry->sprA[i], x + (i * 10 + 5U), y + 5);
+                espPosSet(entry->sprB[i], x + (i * 10 + 5U), y + 5);
             }
             break;
         case 1:
             for (i = D_800EBDFC_minigame - 1; i >= 0; i--) {
-                func_8000BBD4_main(entry->sprA[i], x + ((D_800EBDFC_minigame - (next = i + 1)) * 10 + 5U), y + 5);
-                func_8000BBD4_main(entry->sprB[i], x + ((D_800EBDFC_minigame - next) * 10 + 5U), y + 5);
+                espPosSet(entry->sprA[i], x + ((D_800EBDFC_minigame - (next = i + 1)) * 10 + 5U), y + 5);
+                espPosSet(entry->sprB[i], x + ((D_800EBDFC_minigame - next) * 10 + 5U), y + 5);
             }
             break;
     }
@@ -114,8 +114,8 @@ void func_800EA1E4_minigame(s16 index, s32 attr) {
     s32 i;
 
     for (i = 0; i < D_800EBDFC_minigame; i++) {
-        func_8000BCC8_main(D_800EBDF4_minigame[index].sprA[i], (u16)(attr + 1));
-        func_8000BCC8_main(D_800EBDF4_minigame[index].sprB[i], (u16)attr);
+        espPriSet(D_800EBDF4_minigame[index].sprA[i], (u16)(attr + 1));
+        espPriSet(D_800EBDF4_minigame[index].sprB[i], (u16)attr);
     }
 }
 
@@ -132,15 +132,15 @@ void func_800EA2A8_minigame(s16 index) {
         step = 1.0f / D_800EBDFC_minigame;
         frac = (entry->value - step * full) / step;
         for (i = 0; i < D_800EBDFC_minigame; i++) {
-            func_8000BB54_main(entry->sprA[i]);
+            espDispOn(entry->sprA[i]);
             if (i < full) {
-                func_8000BB54_main(entry->sprB[i]);
-                func_8000BBFC_main(entry->sprB[i], 0x100);
+                espDispOn(entry->sprB[i]);
+                espTPLvlSet(entry->sprB[i], 0x100);
             } else if (i == full) {
-                func_8000BB54_main(entry->sprB[i]);
-                func_8000BBFC_main(entry->sprB[i], frac * 256.0f);
+                espDispOn(entry->sprB[i]);
+                espTPLvlSet(entry->sprB[i], frac * 256.0f);
             } else {
-                func_8000BB94_main(entry->sprB[i]);
+                espDispOff(entry->sprB[i]);
             }
         }
     }
@@ -151,8 +151,8 @@ void func_800EA444_minigame(s16 index) {
 
     D_800EBDF4_minigame[index].unk14 |= 1;
     for (i = 0; i < D_800EBDFC_minigame; i++) {
-        func_8000BB94_main(D_800EBDF4_minigame[index].sprA[i]);
-        func_8000BB94_main(D_800EBDF4_minigame[index].sprB[i]);
+        espDispOff(D_800EBDF4_minigame[index].sprA[i]);
+        espDispOff(D_800EBDF4_minigame[index].sprB[i]);
     }
 }
 
@@ -171,11 +171,11 @@ void func_800EA518_minigame(void) {
                 }
                 if (entry->unk16 < 2) {
                     for (j = 0; j < D_800EBDFC_minigame; j++) {
-                        func_8000BB94_main(entry->sprB[j]);
+                        espDispOff(entry->sprB[j]);
                     }
                 } else {
                     for (j = 0; j < D_800EBDFC_minigame; j++) {
-                        func_8000BB54_main(entry->sprB[j]);
+                        espDispOn(entry->sprB[j]);
                     }
                 }
                 entry->unk16 = (entry->unk16 + 1) & 3;

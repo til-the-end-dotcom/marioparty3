@@ -12,7 +12,7 @@ typedef struct InstPos {
     s16 y;
     s16 z;
 } InstPos;
-s16 func_8002C834_main(HmfData *, char *);
+s16 Hu3DObjIndexGet(HmfData *, char *);
 
 void func_80108AF0_inst(s16 model, void *decodeData, void *imageData, u8 *alphaData) {
     HmfData *hmf;
@@ -63,7 +63,7 @@ void func_80108AF0_inst(s16 model, void *decodeData, void *imageData, u8 *alphaD
         }
     }
     HuMemMemoryFreePerm(pixels);
-    objIdx = func_8002C834_main(hmf, "gamen");
+    objIdx = Hu3DObjIndexGet(hmf, "gamen");
     obj = &hmf->unk60[objIdx];
     vtx = HuMemAllocTag(0x640, hmf->unk0E);
     hmf->unk3C->unk00[objIdx] = gfx = HuMemAllocTag(0x2000, hmf->unk0E);

@@ -2,7 +2,7 @@
 
 // Rotation matrix of angle degrees about the axis (x, y, z); mf[3][3] is left unset.
 // t is first 1 / length of the axis, then 1 - cos.
-void func_80088570_main(f32 mf[4][4], f32 angle, f32 x, f32 y, f32 z) {
+void HuMtxRotAxisF(f32 mf[4][4], f32 angle, f32 x, f32 y, f32 z) {
     f32 s, c;
     f32 t, xx, yy, zz, xy, yz, zx;
 
@@ -34,7 +34,7 @@ void func_80088570_main(f32 mf[4][4], f32 angle, f32 x, f32 y, f32 z) {
 }
 
 // Scale matrix (float).
-void func_80088700_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
+void HuMtxScaleF(f32 mf[4][4], f32 x, f32 y, f32 z) {
     mf[0][0] = x;
     mf[1][1] = y;
     mf[2][2] = z;
@@ -43,7 +43,7 @@ void func_80088700_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
 }
 
 // Scale matrix written straight into the fixed-point Mtx layout (w is 1).
-void func_80088750_main(Mtx *m, f32 x, f32 y, f32 z) {
+void HuMtxScale(Mtx *m, f32 x, f32 y, f32 z) {
     u32 e1 = (s32)(x * 65536.0f);
     u32 e2 = (s32)(y * 65536.0f);
     u32 e3 = (s32)(z * 65536.0f);
@@ -67,7 +67,7 @@ void func_80088750_main(Mtx *m, f32 x, f32 y, f32 z) {
 }
 
 // Translation matrix (float).
-void func_80088800_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
+void HuMtxTransF(f32 mf[4][4], f32 x, f32 y, f32 z) {
     mf[3][0] = x;
     mf[3][1] = y;
     mf[3][2] = z;
@@ -76,7 +76,7 @@ void func_80088800_main(f32 mf[4][4], f32 x, f32 y, f32 z) {
 }
 
 // Translation matrix written straight into the fixed-point Mtx layout.
-void func_80088850_main(Mtx *m, f32 x, f32 y, f32 z) {
+void HuMtxTrans(Mtx *m, f32 x, f32 y, f32 z) {
     u32 e1 = (s32)(x * 65536.0f);
     u32 e2 = (s32)(y * 65536.0f);
     u32 e3 = (s32)(z * 65536.0f);

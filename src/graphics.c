@@ -1,7 +1,7 @@
 #include "common.h"
 #include "graphics.h"
 
-// The graphics thread. Game code queues display lists with func_8000EF64_main.
+// The graphics thread. Game code queues display lists with HuGfxTaskQueue.
 // This thread sends them to the scheduler in order and swaps the frame buffer
 // after the list whose flags have bit 0 set (the last one of a frame).
 
@@ -43,11 +43,11 @@ extern OSMesgQueue D_800CC3C0_main; // Another system's message queue
 /* Initialize Graphics SwapChain */
 
 // Set up the graphics task and queues and start the graphics thread.
-void func_8000EA10_main(void **frameBuffers, s32 bufferCount, s32 segment, u64 **stacks, s32 *ucodeTable) {
-    func_8000F024_main(frameBuffers, bufferCount, segment);
-    func_8000F04C_main(stacks);
-    func_8000F088_main(ucodeTable);
-    func_8000F094_main(0);
+void HuGfxInit(void **frameBuffers, s32 bufferCount, s32 segment, u64 **stacks, s32 *ucodeTable) {
+    HuGfxFrameBufferSet(frameBuffers, bufferCount, segment);
+    HuGfxStackSet(stacks);
+    HuGfxUcodeTableSet(ucodeTable);
+    HuGfxFrameRetraceSet(0);
 
     swapChainTask.mesgQueue.mtqueue = (OSThread *)&gMesgQueue;
     swapChainTask.task.t.type = 1;
@@ -68,12 +68,12 @@ void func_8000EA10_main(void **frameBuffers, s32 bufferCount, s32 segment, u64 *
     currFrameBuffer = 0;
     osCreateMesgQueue(&gSwapChainMesgQueue, &gSwapChainInitMesg, 0x40);
     osCreateMesgQueue(&gMesgQueue, &gMesgQueueInitMesg, 8);
-    osCreateThread(&swapChainThread, 0x10, &func_8000EBEC_main, NULL, &swapChainStack, 0x64);
+    osCreateThread(&swapChainThread, 0x10, &HuGfxThreadProc, NULL, &swapChainStack, 0x64);
     osStartThread(&swapChainThread);
 }
 
 // A frame buffer that is neither on screen nor about to be, or NULL.
-void *func_8000EB60_main(void) {
+void *HuGfxFreeFrameBufferGet(void) {
     void *current;
     void *next;
     void *fBuffer;
@@ -95,7 +95,7 @@ void *func_8000EB60_main(void) {
 
 // Graphics thread: wait for enough retraces, run the queued tasks, swap buffers.
 // A message on the second queue is the reset button: the thread then stops for good.
-void func_8000EBEC_main(void *arg0) {
+void HuGfxThreadProc(void *arg0) {
     unkSchedStruct sp10;
     OSMesgQueue mesgQueue;
     unkGraphicsMessage2 sp38;
@@ -133,8 +133,8 @@ void func_8000EBEC_main(void *arg0) {
             }
 
             var_s4 = D_800D2094_main;
-            func_8004D85C_main();
-            pAvailableFrameBuffer = func_8000EB60_main();
+            HuProfIntReset();
+            pAvailableFrameBuffer = HuGfxFreeFrameBufferGet();
         } while (pAvailableFrameBuffer == NULL);
 
         currFrameBuffer = nextFrameBuffer;
@@ -195,7 +195,7 @@ void func_8000EBEC_main(void *arg0) {
 }
 
 // Next slot of the message ring.
-graphicsMessage *func_8000EF10_main(void) {
+graphicsMessage *HuGfxMesgNext(void) {
     if (ringBufferIndex >= 0x40) {
         ringBufferIndex = 0;
     }
@@ -203,7 +203,7 @@ graphicsMessage *func_8000EF10_main(void) {
 }
 
 // Queue a display list. Returns FALSE if 64 are already waiting.
-u8 func_8000EF64_main(s32 dispList, u16 ucode, s32 flags, OSMesgQueue *doneQueue, s32 doneMsg) {
+u8 HuGfxTaskQueue(s32 dispList, u16 ucode, s32 flags, OSMesgQueue *doneQueue, s32 doneMsg) {
     graphicsMessage *mesg;
     u32 intMask;
 
@@ -214,7 +214,7 @@ u8 func_8000EF64_main(s32 dispList, u16 ucode, s32 flags, OSMesgQueue *doneQueue
     intMask = osSetIntMask(1);
     gSwapChainMesgTotal++;
     osSetIntMask(intMask);
-    mesg = func_8000EF10_main();
+    mesg = HuGfxMesgNext();
 
     /* Initialize message. */
     mesg->unk00 = dispList;
@@ -228,19 +228,19 @@ u8 func_8000EF64_main(s32 dispList, u16 ucode, s32 flags, OSMesgQueue *doneQueue
 }
 
 // Set the frame buffer list.
-void func_8000F024_main(void **pool, u16 size, u16 segment) {
+void HuGfxFrameBufferSet(void **pool, u16 size, u16 segment) {
     frameBufferPool = pool;
     frameBufferCount = size;
     frameBufferSegmentID = segment;
 }
 
 // Change how many frame buffers are used.
-void func_8000F040_main(u16 size) {
+void HuGfxFrameBufferCountSet(u16 size) {
     frameBufferCount = size;
 }
 
 // Set the stack and output buffers used by graphics tasks.
-void func_8000F04C_main(u64 **threadStacks) {
+void HuGfxStackSet(u64 **threadStacks) {
     gThread3Stack = *threadStacks++;
     gThreadOutStack = *threadStacks++;
     gThreadOutStackSize = *threadStacks++;
@@ -248,11 +248,11 @@ void func_8000F04C_main(u64 **threadStacks) {
 }
 
 // Set the table of microcode code and data address pairs.
-void func_8000F088_main(s32 *ucodeTable) {
+void HuGfxUcodeTableSet(s32 *ucodeTable) {
     gUCodeAddresses = ucodeTable;
 }
 
 // Set how many retraces each frame lasts at least.
-void func_8000F094_main(u32 retraces) {
+void HuGfxFrameRetraceSet(u32 retraces) {
     D_800B19A0_main = retraces;
 }

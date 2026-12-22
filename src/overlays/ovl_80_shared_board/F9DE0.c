@@ -14,7 +14,7 @@ extern s16 D_80102DA0_shared_board;
 extern Object *D_80105710_shared_board;
 
 // void MBKSuitKill(void);
-// void func_80017358_main(s16, s32, s16, const char*);
+// void Hu3DModelObjReplace(s16, s32, s16, const char*);
 // void func_800EB24C_shared_board(s16 arg0, s8 *chainOut, s8 *linkOut);
 // void MBMotionKill(s16 arg0);
 // s16 func_800D8E88_shared_board(s32);
@@ -62,7 +62,7 @@ static void MBKSuitMain(omObjData *arg0) {
 }
 
 void MBKSuitKill(void);
-void func_80017358_main(s16, char *, s16, const char *);
+void Hu3DModelObjReplace(s16, char *, s16, const char *);
 
 Object *MBKSuitCreate(void) {
     GW_PLAYER *temp_s1;
@@ -78,7 +78,7 @@ Object *MBKSuitCreate(void) {
         temp_v0 = omAddObj(0x3FFF, 0U, 0U, -1, MBKSuitMain);
         D_80101200_shared_board = temp_v0;
         temp_v0->work[0] = temp_s0 & 0xFF;
-        func_80017358_main(temp_s1->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[temp_s0].chr], D_801011FC_shared_board->omObj1->model[0], "atama_3");
+        Hu3DModelObjReplace(temp_s1->player_obj->omObj1->model[0], D_801011C0_shared_board[GwPlayer[temp_s0].chr], D_801011FC_shared_board->omObj1->model[0], "atama_3");
         HuVecCopy3F(&D_801011FC_shared_board->coords, &temp_s1->player_obj->coords);
     } else {
         temp_v0_2 = MBModelCreate(8, &D_801011E0_shared_board);

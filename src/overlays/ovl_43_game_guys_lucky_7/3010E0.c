@@ -21,7 +21,7 @@ extern u16 D_800D530C_main;
 
 void func_80107DE4_game_guys_lucky_7(omObjData *);
 
-void func_800557A0_main(void);
+void HuSprResKillAll(void);
 void func_8010C824_game_guys_lucky_7(void);
 
 void func_80107FD8_game_guys_lucky_7(void);
@@ -91,7 +91,7 @@ void func_801092B0_game_guys_lucky_7(omObjData *);
 void func_8010A3B8_game_guys_lucky_7(omObjData *);
 void func_8010B830_game_guys_lucky_7(s32, s32);
 
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 extern u16 D_8010D6F0_game_guys_lucky_7[];
 extern f32 D_8010D6FC_game_guys_lucky_7[];
 extern f32 D_8010D700_game_guys_lucky_7[];
@@ -124,7 +124,7 @@ void func_80107668_game_guys_lucky_7(omObjData *);
 void func_80106248_game_guys_lucky_7(omObjData *);
 void func_80106CF4_game_guys_lucky_7(omObjData *);
 s32 func_8010C670_game_guys_lucky_7(s32);
-void func_800370D0_main(s16, s32);
+void GMesDurationSet(s16, s32);
 extern u16 D_8010D77C_game_guys_lucky_7;
 extern Process *D_8010D6D8_game_guys_lucky_7;
 void func_80105F70_game_guys_lucky_7(omObjData *);
@@ -157,7 +157,7 @@ typedef struct Lucky7BannerTable {
 } Lucky7BannerTable;
 extern const Lucky7BannerTable D_8010D404_game_guys_lucky_7;
 extern u16 D_8010D6EA_game_guys_lucky_7[];
-void func_8000BC48_main(u16, s32);
+void espAttrSet(u16, s32);
 
 typedef struct Lucky7Win4 {
     s16 v[4];
@@ -169,7 +169,7 @@ void func_80107090_game_guys_lucky_7(void);
 void func_80107270_game_guys_lucky_7(void);
 extern s16 D_8010D800_game_guys_lucky_7;
 
-void func_8000BD50_main(u16, s16);
+void espImageSet(u16, s16);
 
 typedef struct Lucky7Files {
     s32 v[6];
@@ -231,9 +231,9 @@ s32 func_801059BC_game_guys_lucky_7(f32 arg0) { // 800EEF80 in party mode
 
 void func_80105A28_game_guys_lucky_7(void) {
     Hu3DAnimInit(32);
-    func_800142A0_main(32);
+    HmfSprInit(32);
     omInitObjMan(32, 32);
-    func_8004A208_main();
+    omSysObjInit();
     func_80105AC0_game_guys_lucky_7();
     func_80105AC8_game_guys_lucky_7();
     func_80105C08_game_guys_lucky_7();
@@ -250,8 +250,8 @@ void func_80105AC8_game_guys_lucky_7(void) {
     u8 temp_s1;
 
     omSetStatBit(omAddObj(0x7FDA, 0U, 0U, -1, omOutView), 0xA0U);
-    func_8000B5F0_main(1U);
-    temp_v0 = func_8000B638_main();
+    omCameraInit(1U);
+    temp_v0 = omCameraViewAdd();
     temp_s1 = temp_v0 & 0xFF;
     ScissorSet(temp_s1, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(temp_s1, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
@@ -266,7 +266,7 @@ void func_80105AC8_game_guys_lucky_7(void) {
 }
 
 void func_80105C08_game_guys_lucky_7(void) {
-    func_8005A6B0_main();
+    HuWinInit();
 }
 
 void func_80105C24_game_guys_lucky_7(void) {
@@ -393,13 +393,13 @@ void func_80105F70_game_guys_lucky_7(omObjData *obj) {
                     if (D_8010D77A_game_guys_lucky_7 == 1) {
                         HuAudSeqPlay(0x73);
                         D_8010D6D0_game_guys_lucky_7 = GMesCreate(0x16, D_8010D6DC_game_guys_lucky_7.chr);
-                        func_800370D0_main(D_8010D6D0_game_guys_lucky_7, 120);
+                        GMesDurationSet(D_8010D6D0_game_guys_lucky_7, 120);
                     }
                 } else {
                     HuAudSeqPlay(0x71);
                     sprintf(D_8010D5D0_game_guys_lucky_7, "%s\x81\x40\x82\x6B\x82\x6E\x82\x72\x82\x73\x81\x49", D_8010D194_game_guys_lucky_7[D_8010D6DC_game_guys_lucky_7.chr]);
                     D_8010D6D0_game_guys_lucky_7 = GMesCreate(0x19, D_8010D5D0_game_guys_lucky_7, 160, 120, 1.0, 1.0, 1);
-                    func_800370D0_main(D_8010D6D0_game_guys_lucky_7, 120);
+                    GMesDurationSet(D_8010D6D0_game_guys_lucky_7, 120);
                 }
             } else if (D_8010D190_game_guys_lucky_7 >= 135) {
                 D_8010D18E_game_guys_lucky_7++;
@@ -460,14 +460,14 @@ void func_80106370_game_guys_lucky_7(void) {
     s16 result;
 
     HuAudFXPlay(0x11D);
-    func_80060C14_main(window, 1);
-    func_8005B43C_main(window, 0x2B00, -1, -1);
+    HuWinStyledOpen(window, 1);
+    HuWinMesSet(window, 0x2B00, -1, -1);
     func_8010ADF8_game_guys_lucky_7(window, D_8010D6DC_game_guys_lucky_7.pad, D_8010D6DC_game_guys_lucky_7.com);
-    func_8005B43C_main(window, 0x2B01, -1, -1);
+    HuWinMesSet(window, 0x2B01, -1, -1);
     while (!done) {
         result = func_8010AF44_game_guys_lucky_7(window, D_8010D6DC_game_guys_lucky_7.pad, D_8010D6DC_game_guys_lucky_7.com, 1);
         if (result == 0) {
-            func_8005B43C_main(window, 0x2B02, -1, -1);
+            HuWinMesSet(window, 0x2B02, -1, -1);
             func_8010ADF8_game_guys_lucky_7(window, D_8010D6DC_game_guys_lucky_7.pad, D_8010D6DC_game_guys_lucky_7.com);
             done = 1;
         } else if (result == 1) {
@@ -475,7 +475,7 @@ void func_80106370_game_guys_lucky_7(void) {
         }
         HuPrcVSleep();
     }
-    func_8005B43C_main(window, 0x2B03, -1, -1);
+    HuWinMesSet(window, 0x2B03, -1, -1);
     func_8010ADF8_game_guys_lucky_7(window, D_8010D6DC_game_guys_lucky_7.pad, D_8010D6DC_game_guys_lucky_7.com);
     func_8010ADB8_game_guys_lucky_7(window);
     D_8010D77C_game_guys_lucky_7 = 1;
@@ -618,7 +618,7 @@ void func_80106A0C_game_guys_lucky_7(omObjData *obj) {
                     D_8010D1CC_game_guys_lucky_7--;
                     D_8010D1CA_game_guys_lucky_7 = 0;
                 }
-                func_8003F578_main(D_8010D1CC_game_guys_lucky_7);
+                GMesTimerValueSet(D_8010D1CC_game_guys_lucky_7);
                 switch (D_8010D6DC_game_guys_lucky_7.com) {
                     case 0:
                         if ((D_800D5558_main[D_8010D6DC_game_guys_lucky_7.pad] & 0x8000) || D_8010D1CC_game_guys_lucky_7 == 0) {
@@ -648,7 +648,7 @@ void func_80106A0C_game_guys_lucky_7(omObjData *obj) {
                 D_8010D758_game_guys_lucky_7 = 2;
                 D_8010D76A_game_guys_lucky_7 = func_801059BC_game_guys_lucky_7(6.0f);
                 if (D_8010D772_game_guys_lucky_7 == 1) {
-                    func_8003F5C0_main();
+                    GMesTimerEnd();
                 }
             }
             break;
@@ -775,11 +775,11 @@ void func_80107090_game_guys_lucky_7(void) {
     }
     window = func_8010AD44_game_guys_lucky_7(D_8010D150_game_guys_lucky_7[D_8010D774_game_guys_lucky_7].x, D_8010D150_game_guys_lucky_7[D_8010D774_game_guys_lucky_7].y, D_8010D150_game_guys_lucky_7[D_8010D774_game_guys_lucky_7].w);
     HuAudFXPlay(0x11D);
-    func_80060C14_main(window, 1);
+    HuWinStyledOpen(window, 1);
     if (win == 1) {
-        func_8005B43C_main(window, 0x2B04, -1, -1);
+        HuWinMesSet(window, 0x2B04, -1, -1);
     } else {
-        func_8005B43C_main(window, 0x2B05, -1, -1);
+        HuWinMesSet(window, 0x2B05, -1, -1);
     }
     func_8010ADF8_game_guys_lucky_7(window, D_8010D6DC_game_guys_lucky_7.pad, D_8010D6DC_game_guys_lucky_7.com);
     func_8010ADB8_game_guys_lucky_7(window);
@@ -847,22 +847,22 @@ void func_80107270_game_guys_lucky_7(void) {
     }
     win = func_8010AD44_game_guys_lucky_7(D_8010D150_game_guys_lucky_7[D_8010D774_game_guys_lucky_7].x, D_8010D150_game_guys_lucky_7[D_8010D774_game_guys_lucky_7].y, D_8010D150_game_guys_lucky_7[D_8010D774_game_guys_lucky_7].w);
     HuAudFXPlay(0x11D);
-    func_80060C14_main(win, 1);
+    HuWinStyledOpen(win, 1);
     if (D_8010D774_game_guys_lucky_7 <= D_8010D776_game_guys_lucky_7 || D_8010D774_game_guys_lucky_7 >= 8) {
         if (D_8010D776_game_guys_lucky_7 == 1) {
-            func_8005B43C_main(win, 0x2B09, -1, -1);
+            HuWinMesSet(win, 0x2B09, -1, -1);
             func_8010ADF8_game_guys_lucky_7(win, D_8010D6DC_game_guys_lucky_7.pad, D_8010D6DC_game_guys_lucky_7.com);
-            func_8005B43C_main(win, 0x2B0A, -1, -1);
+            HuWinMesSet(win, 0x2B0A, -1, -1);
         } else {
-            func_8005B43C_main(win, 0x2B07, -1, -1);
-            func_8005B6BC_main(win, D_8010D776_game_guys_lucky_7 + 0x2B09, 0);
+            HuWinMesSet(win, 0x2B07, -1, -1);
+            HuWinInsertMesSet(win, D_8010D776_game_guys_lucky_7 + 0x2B09, 0);
             func_8010ADF8_game_guys_lucky_7(win, D_8010D6DC_game_guys_lucky_7.pad, D_8010D6DC_game_guys_lucky_7.com);
-            func_8005B43C_main(win, 0x2B08, -1, -1);
+            HuWinMesSet(win, 0x2B08, -1, -1);
         }
         last = 1;
         choice = choice == 1 ? 0 : 1;
     } else {
-        func_8005B43C_main(win, 0x2B06, -1, -1);
+        HuWinMesSet(win, 0x2B06, -1, -1);
     }
     while (D_8010D77C_game_guys_lucky_7 == 0) {
         if (last == 0) {
@@ -1051,7 +1051,7 @@ void func_80107DE4_game_guys_lucky_7(omObjData *obj) {
     }
     WipeCreateOut(0, 20);
     HuAudSeqFadeOut(30);
-    func_8004AB0C_main(30);
+    HuAudFXFadeOutAll(30);
     obj->func = (omObjFunc)func_80107EEC_game_guys_lucky_7;
 }
 
@@ -1060,8 +1060,8 @@ void func_80107EEC_game_guys_lucky_7(void) {
         osViBlack(0);
         func_8010C824_game_guys_lucky_7();
         GMesClose();
-        func_8005F524_main();
-        func_800557A0_main();
+        HuWinAllKill();
+        HuSprResKillAll();
         omOvlReturnEx(1);
     }
 }
@@ -1092,13 +1092,13 @@ void func_80107FD8_game_guys_lucky_7(void) {
     u16 i;
 
     for (i = 0; i < 3; i++) {
-        D_8010D6EA_game_guys_lucky_7[i] = InitEspriteSlot(func_8000B838_main(defs.entries[i].file), 0, 0);
-        func_8000BC48_main(D_8010D6EA_game_guys_lucky_7[i], 0x4000);
-        func_8000BCC8_main(D_8010D6EA_game_guys_lucky_7[i], (u16)defs.entries[i].attr);
-        func_8000BBD4_main(D_8010D6EA_game_guys_lucky_7[i], defs.entries[i].x, defs.entries[i].y);
+        D_8010D6EA_game_guys_lucky_7[i] = InitEspriteSlot(espFileLoad(defs.entries[i].file), 0, 0);
+        espAttrSet(D_8010D6EA_game_guys_lucky_7[i], 0x4000);
+        espPriSet(D_8010D6EA_game_guys_lucky_7[i], (u16)defs.entries[i].attr);
+        espPosSet(D_8010D6EA_game_guys_lucky_7[i], defs.entries[i].x, defs.entries[i].y);
     }
-    func_8000BB94_main(D_8010D6EC_game_guys_lucky_7[0]);
-    func_8000BB94_main(D_8010D6EC_game_guys_lucky_7[1]);
+    espDispOff(D_8010D6EC_game_guys_lucky_7[0]);
+    espDispOff(D_8010D6EC_game_guys_lucky_7[1]);
 }
 
 typedef struct Lucky7SpriteTable7 {
@@ -1112,13 +1112,13 @@ void func_801080E8_game_guys_lucky_7(void) {
     u16 i;
 
     for (i = 0; i < 7; i++) {
-        D_8010D6F0_game_guys_lucky_7[i] = InitEspriteSlot(func_8000B838_main(defs.entries[i].file), 0, 0);
+        D_8010D6F0_game_guys_lucky_7[i] = InitEspriteSlot(espFileLoad(defs.entries[i].file), 0, 0);
         if (i != 0) {
-            func_8000BC48_main(D_8010D6F0_game_guys_lucky_7[i], 0x4000);
+            espAttrSet(D_8010D6F0_game_guys_lucky_7[i], 0x4000);
         }
-        func_8000BCC8_main(D_8010D6F0_game_guys_lucky_7[i], 0x2BC);
-        func_8000BBD4_main(D_8010D6F0_game_guys_lucky_7[i], defs.entries[i].x, defs.entries[i].y);
-        func_8000BE5C_main(D_8010D6F0_game_guys_lucky_7[i], 0.5f, 0.5f);
+        espPriSet(D_8010D6F0_game_guys_lucky_7[i], 0x2BC);
+        espPosSet(D_8010D6F0_game_guys_lucky_7[i], defs.entries[i].x, defs.entries[i].y);
+        espScaleSet(D_8010D6F0_game_guys_lucky_7[i], 0.5f, 0.5f);
     }
     for (i = 0; i < 7; i++) {
         D_8010D700_game_guys_lucky_7[i] = 0.5f;
@@ -1130,9 +1130,9 @@ void func_8010826C_game_guys_lucky_7(void) {
     u16 i;
 
     for (i = 0; i < 5; i++) {
-        D_8010D71C_game_guys_lucky_7[i] = InitEspriteSlot(func_8000B838_main(defs.entries[i].file), 0, 0);
-        func_8000BCC8_main(D_8010D71C_game_guys_lucky_7[i], 0x2BC);
-        func_8000BBD4_main(D_8010D71C_game_guys_lucky_7[i], defs.entries[i].x, defs.entries[i].y);
+        D_8010D71C_game_guys_lucky_7[i] = InitEspriteSlot(espFileLoad(defs.entries[i].file), 0, 0);
+        espPriSet(D_8010D71C_game_guys_lucky_7[i], 0x2BC);
+        espPosSet(D_8010D71C_game_guys_lucky_7[i], defs.entries[i].x, defs.entries[i].y);
     }
 }
 
@@ -1146,18 +1146,18 @@ void func_801083A0_game_guys_lucky_7(void) {
     if (D_8010D1E6_game_guys_lucky_7 >= 10) {
         switch (D_8010D1E8_game_guys_lucky_7) {
             case 0:
-                func_8000BB54_main(D_8010D6EC_game_guys_lucky_7[0]);
-                func_8000BB94_main(D_8010D6EC_game_guys_lucky_7[1]);
+                espDispOn(D_8010D6EC_game_guys_lucky_7[0]);
+                espDispOff(D_8010D6EC_game_guys_lucky_7[1]);
                 D_8010D1E8_game_guys_lucky_7++;
                 break;
             case 1:
-                func_8000BB94_main(D_8010D6EC_game_guys_lucky_7[0]);
-                func_8000BB54_main(D_8010D6EC_game_guys_lucky_7[1]);
+                espDispOff(D_8010D6EC_game_guys_lucky_7[0]);
+                espDispOn(D_8010D6EC_game_guys_lucky_7[1]);
                 D_8010D1E8_game_guys_lucky_7++;
                 break;
             case 2:
-                func_8000BB94_main(D_8010D6EC_game_guys_lucky_7[0]);
-                func_8000BB94_main(D_8010D6EC_game_guys_lucky_7[1]);
+                espDispOff(D_8010D6EC_game_guys_lucky_7[0]);
+                espDispOff(D_8010D6EC_game_guys_lucky_7[1]);
                 D_8010D1E8_game_guys_lucky_7 = 0;
                 break;
         }
@@ -1186,7 +1186,7 @@ void func_80108498_game_guys_lucky_7(void) {
         }
     }
     for (i = 0; i < 7; i++) {
-        func_8000BE5C_main(D_8010D6F0_game_guys_lucky_7[i], D_8010D700_game_guys_lucky_7[i], D_8010D700_game_guys_lucky_7[i]);
+        espScaleSet(D_8010D6F0_game_guys_lucky_7[i], D_8010D700_game_guys_lucky_7[i], D_8010D700_game_guys_lucky_7[i]);
     }
 }
 
@@ -1200,24 +1200,24 @@ void func_801085D4_game_guys_lucky_7(void) {
         D_8010D6DC_game_guys_lucky_7.startCoins = 0;
     }
     if ((digit = D_8010D6DC_game_guys_lucky_7.startCoins / 100) == 0) {
-        func_8000BB94_main(D_8010D71C_game_guys_lucky_7[2]);
+        espDispOff(D_8010D71C_game_guys_lucky_7[2]);
     } else {
-        func_8000BD50_main(D_8010D71C_game_guys_lucky_7[2], digit);
-        func_8000BBD4_main(D_8010D71C_game_guys_lucky_7[2], 0x36, 0x16);
+        espImageSet(D_8010D71C_game_guys_lucky_7[2], digit);
+        espPosSet(D_8010D71C_game_guys_lucky_7[2], 0x36, 0x16);
         x += 12;
-        func_8000BB54_main(D_8010D71C_game_guys_lucky_7[2]);
+        espDispOn(D_8010D71C_game_guys_lucky_7[2]);
     }
     if ((digit = (u16)(D_8010D6DC_game_guys_lucky_7.startCoins % 100) / 10) == 0 && (u16)(D_8010D6DC_game_guys_lucky_7.startCoins / 100) == 0) {
-        func_8000BB94_main(D_8010D71C_game_guys_lucky_7[3]);
+        espDispOff(D_8010D71C_game_guys_lucky_7[3]);
     } else {
-        func_8000BD50_main(D_8010D71C_game_guys_lucky_7[3], digit);
-        func_8000BBD4_main(D_8010D71C_game_guys_lucky_7[3], x + 0x36, 0x16);
+        espImageSet(D_8010D71C_game_guys_lucky_7[3], digit);
+        espPosSet(D_8010D71C_game_guys_lucky_7[3], x + 0x36, 0x16);
         x += 12;
-        func_8000BB54_main(D_8010D71C_game_guys_lucky_7[3]);
+        espDispOn(D_8010D71C_game_guys_lucky_7[3]);
     }
-    func_8000BD50_main(D_8010D71C_game_guys_lucky_7[4], D_8010D6DC_game_guys_lucky_7.startCoins % 10);
-    func_8000BBD4_main(D_8010D71C_game_guys_lucky_7[4], x + 0x36, 0x16);
-    func_8000BB54_main(D_8010D71C_game_guys_lucky_7[4]);
+    espImageSet(D_8010D71C_game_guys_lucky_7[4], D_8010D6DC_game_guys_lucky_7.startCoins % 10);
+    espPosSet(D_8010D71C_game_guys_lucky_7[4], x + 0x36, 0x16);
+    espDispOn(D_8010D71C_game_guys_lucky_7[4]);
 }
 
 void func_80108B64_game_guys_lucky_7(omObjData *);
@@ -1238,28 +1238,28 @@ void func_801087B4_game_guys_lucky_7(omObjData *obj) {
     model[3] = 0x83;
     {
         s32 motion[10] = {
-            func_80017BB8_main(chr, 0),
-            func_80017BB8_main(chr, 1),
-            func_80017BB8_main(chr, 4),
-            func_80017BB8_main(chr, 43),
-            func_80017BB8_main(chr, 31),
-            func_80017BB8_main(chr, 47),
-            func_80017BB8_main(chr, 54),
-            func_80017BB8_main(chr, 41),
-            func_80017BB8_main(chr, 15),
-            func_80017BB8_main(chr, 21),
+            HuCharDataIdGet(chr, 0),
+            HuCharDataIdGet(chr, 1),
+            HuCharDataIdGet(chr, 4),
+            HuCharDataIdGet(chr, 43),
+            HuCharDataIdGet(chr, 31),
+            HuCharDataIdGet(chr, 47),
+            HuCharDataIdGet(chr, 54),
+            HuCharDataIdGet(chr, 41),
+            HuCharDataIdGet(chr, 15),
+            HuCharDataIdGet(chr, 21),
         };
 
-        obj->model[0] = func_8000B108_main(model[0], attr);
+        obj->model[0] = ModelRead3(model[0], attr);
         omSetTra(obj, 0.0f, 0.0f, 0.0f);
         omSetRot(obj, 0.0f, 0.0f, 0.0f);
         omSetSca(obj, 1.0f, 1.0f, 1.0f);
         for (i = 0; i < 10; i++) {
-            func_8000B460_main(obj, i, motion[i]);
+            MotionRead(obj, i, motion[i]);
         }
-        func_8001C624_main(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 4, 2);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 4, 2);
         for (i = 1; i < 4; i++) {
-            obj->model[i] = func_8000B108_main(model[i], attr);
+            obj->model[i] = ModelRead3(model[i], attr);
         }
         Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 0.0f);
         Hu3DModelRotSet(obj->model[1], 15.0f, 0.0f, 0.0f);
@@ -1296,7 +1296,7 @@ const Lucky7SpriteTable7 D_8010D434_game_guys_lucky_7 = {
 
 const Lucky7SpriteTable D_8010D488_game_guys_lucky_7 = { { { 0x21001A, 30, 22 }, { 0x21001B, 42, 22 }, { 49, 54, 22 }, { 49, 66, 22 }, { 49, 78, 22 } } };
 
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 extern u16 D_8010D1EA_game_guys_lucky_7;
 extern u16 D_8010D1EC_game_guys_lucky_7;
 extern u16 D_8010D1EE_game_guys_lucky_7;
@@ -1311,30 +1311,30 @@ void func_80108B64_game_guys_lucky_7(omObjData *obj) {
     if (D_8010D1EA_game_guys_lucky_7 != D_8010D746_game_guys_lucky_7) {
         switch (D_8010D746_game_guys_lucky_7) {
             case 4:
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 10, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 10, 0);
                 break;
             case 0:
             case 1:
             case 9:
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 4, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 4, 2);
                 break;
             case 2:
             case 3:
-                func_8001C5B4_main(obj->model[0], obj->motion[D_8010D746_game_guys_lucky_7]);
+                Hu3DMotionCopy(obj->model[0], obj->motion[D_8010D746_game_guys_lucky_7]);
                 break;
             case 5:
-                func_8001C5B4_main(obj->model[0], obj->motion[5]);
-                func_80045ED0_main(D_800A178C_main[D_8010D6DC_game_guys_lucky_7.chr][0] | 0x2F);
+                Hu3DMotionCopy(obj->model[0], obj->motion[5]);
+                CharVoicePlay(D_800A178C_main[D_8010D6DC_game_guys_lucky_7.chr][0] | 0x2F);
                 break;
             case 6:
-                func_8001C5B4_main(obj->model[0], obj->motion[6]);
-                func_80045ED0_main(D_800A178C_main[D_8010D6DC_game_guys_lucky_7.chr][0] | 0x36);
+                Hu3DMotionCopy(obj->model[0], obj->motion[6]);
+                CharVoicePlay(D_800A178C_main[D_8010D6DC_game_guys_lucky_7.chr][0] | 0x36);
                 break;
             case 7:
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 10, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 10, 2);
                 break;
             case 8:
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 30, 1);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010D746_game_guys_lucky_7]].unk02, 0, 30, 1);
                 break;
         }
         D_8010D1EA_game_guys_lucky_7 = D_8010D746_game_guys_lucky_7;
@@ -1405,7 +1405,7 @@ void func_80108B64_game_guys_lucky_7(omObjData *obj) {
     omSetRot(obj, 0.0f, D_8010D754_game_guys_lucky_7, 0.0f);
     if (D_8010D742_game_guys_lucky_7 == 1) {
         for (i = 2; i < 4; i++) {
-            func_8001C6A8_main(obj->model[i], 0.0f);
+            Hu3DMotionTimeSet(obj->model[i], 0.0f);
         }
         D_8010D742_game_guys_lucky_7 = 0;
     }
@@ -1426,15 +1426,15 @@ void func_801092B0_game_guys_lucky_7(omObjData *obj) {
     s32 motions[10] = { 0xA0065, 0xA006A, 0xA0069, 0xA0067, 0xA006B, 0xA0073, 0xA0074, 0xA006E, 0xA006D, 0xA0070 };
     u16 i;
 
-    obj->model[0] = func_8000B108_main(files[0], attr);
+    obj->model[0] = ModelRead3(files[0], attr);
     omSetTra(obj, 0.0f, 190.0f, 5100.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
     for (i = 0; i < 10; i++) {
-        func_8000B460_main(obj, i, motions[i]);
+        MotionRead(obj, i, motions[i]);
     }
     for (i = 1; i < 4; i++) {
-        obj->model[i] = func_8000B108_main(files[i], attr);
+        obj->model[i] = ModelRead3(files[i], attr);
     }
     Hu3DModelPosSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelRotSet(obj->model[1], 15.0f, 0.0f, 0.0f);
@@ -1472,37 +1472,37 @@ void func_80109570_game_guys_lucky_7(omObjData *obj) {
     if (D_8010D258_game_guys_lucky_7 != D_8010D73C_game_guys_lucky_7) {
         switch (D_8010D73C_game_guys_lucky_7) {
             case 9:
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010D73C_game_guys_lucky_7]].unk02, 0, 10, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010D73C_game_guys_lucky_7]].unk02, 0, 10, 0);
                 break;
             case 0:
             case 3:
             case 5:
             case 8:
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010D73C_game_guys_lucky_7]].unk02, 0, 4, 2);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010D73C_game_guys_lucky_7]].unk02, 0, 4, 2);
                 break;
             case 1:
             case 2:
             case 4:
             case 7:
-                func_8001C5B4_main(obj->model[0], obj->motion[D_8010D73C_game_guys_lucky_7]);
+                Hu3DMotionCopy(obj->model[0], obj->motion[D_8010D73C_game_guys_lucky_7]);
                 break;
             case 6:
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[D_8010D73C_game_guys_lucky_7]].unk02, 0, 15, 0);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[D_8010D73C_game_guys_lucky_7]].unk02, 0, 15, 0);
                 break;
         }
         D_8010D258_game_guys_lucky_7 = D_8010D73C_game_guys_lucky_7;
     }
     if (D_8010D800_game_guys_lucky_7 == 3) {
         if (D_8010D73C_game_guys_lucky_7 == 6 && HmfModelData[obj->model[0]].unk40 >= 30.0f) {
-            func_8001C6A8_main(obj->model[0], 15.0f);
+            Hu3DMotionTimeSet(obj->model[0], 15.0f);
             D_8010D73E_game_guys_lucky_7 = 0;
-            func_8001C92C_main(obj->model[0], 0.0f);
+            Hu3DMotionSpeedSet(obj->model[0], 0.0f);
             D_8010D800_game_guys_lucky_7 = 0;
         }
     }
     if (D_8010D800_game_guys_lucky_7 == 4) {
         D_8010D73E_game_guys_lucky_7 = 1;
-        func_8001C92C_main(obj->model[0], 1.0f);
+        Hu3DMotionSpeedSet(obj->model[0], 1.0f);
         if (HmfModelData[obj->model[0]].unk40 == D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02) {
             D_8010D73C_game_guys_lucky_7 = 0;
             D_8010D800_game_guys_lucky_7 = 0;
@@ -1588,15 +1588,15 @@ void func_80109570_game_guys_lucky_7(omObjData *obj) {
     }
     omSetTra(obj, D_8010D72C_game_guys_lucky_7, D_8010D730_game_guys_lucky_7, D_8010D734_game_guys_lucky_7);
     omSetRot(obj, 0.0f, D_8010D738_game_guys_lucky_7, 0.0f);
-    func_8001C92C_main(obj->model[0], D_8010D73E_game_guys_lucky_7);
+    Hu3DMotionSpeedSet(obj->model[0], D_8010D73E_game_guys_lucky_7);
     if (D_8010D726_game_guys_lucky_7 == 1) {
         for (i = 2; i < 4; i++) {
-            func_8001C6A8_main(obj->model[i], 0.0f);
+            Hu3DMotionTimeSet(obj->model[i], 0.0f);
         }
         D_8010D726_game_guys_lucky_7 = 0;
     }
     if (D_8010D726_game_guys_lucky_7 == 2) {
-        func_8001C6A8_main(obj->model[2], 0.0f);
+        Hu3DMotionTimeSet(obj->model[2], 0.0f);
         D_8010D726_game_guys_lucky_7 = 0;
         Hu3DModelPosSet(obj->model[2], D_8010D72C_game_guys_lucky_7, D_8010D730_game_guys_lucky_7, -100.0f);
     }
@@ -1635,40 +1635,40 @@ void func_80109570_game_guys_lucky_7(omObjData *obj) {
 void func_8010A04C_game_guys_lucky_7(omObjData *);
 
 void func_80109FA4_game_guys_lucky_7(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x83, 0x2A9);
+    obj->model[0] = ModelRead3(0x83, 0x2A9);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0x83);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
+    MotionRead(obj, 0, 0x83);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     D_8010D76C_game_guys_lucky_7 = 0;
     obj->func = func_8010A04C_game_guys_lucky_7;
 }
 
 void func_8010A04C_game_guys_lucky_7(omObjData *arg0) {
     if (D_8010D76C_game_guys_lucky_7 == 1) {
-        func_8001C5B4_main(*arg0->model, *arg0->motion);
+        Hu3DMotionCopy(*arg0->model, *arg0->motion);
         D_8010D76C_game_guys_lucky_7 = 0;
     }
     omSetTra(arg0, D_8010D75C_game_guys_lucky_7, D_8010D760_game_guys_lucky_7 - 50.0f, D_8010D764_game_guys_lucky_7 + 120.0f);
 }
 
 void func_8010A0DC_game_guys_lucky_7(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0xB002F, 0x2A9);
+    obj->model[0] = ModelRead3(0xB002F, 0x2A9);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
-    func_8000B460_main(obj, 0, 0xB002F);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C8A8_main(obj->model[0], 0);
+    MotionRead(obj, 0, 0xB002F);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DModelCameraSet(obj->model[0], 0);
     D_8010D76E_game_guys_lucky_7 = 0;
     obj->func = func_8010A19C_game_guys_lucky_7;
 }
 
 void func_8010A19C_game_guys_lucky_7(omObjData *obj) {
     if ((u16)D_8010D76E_game_guys_lucky_7 == 1) {
-        func_8001C8A8_main(obj->model[0], 1);
-        func_8001C624_main(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
+        Hu3DModelCameraSet(obj->model[0], 1);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
         D_8010D76E_game_guys_lucky_7 = 0;
         if (D_8010D776_game_guys_lucky_7 >= 8) {
             omSetTra(obj, D_8010D74C_game_guys_lucky_7, 125.0f, 0.0f);
@@ -1679,26 +1679,26 @@ void func_8010A19C_game_guys_lucky_7(omObjData *obj) {
 }
 
 void func_8010A278_game_guys_lucky_7(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0xB0006, 0x2A9);
+    obj->model[0] = ModelRead3(0xB0006, 0x2A9);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 2.0f, 2.0f, 2.0f);
-    func_8000B460_main(obj, 0, 0xB0006);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
+    MotionRead(obj, 0, 0xB0006);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     D_8010D770_game_guys_lucky_7 = 0;
     obj->func = func_8010A328_game_guys_lucky_7;
 }
 
 void func_8010A328_game_guys_lucky_7(omObjData *arg0) {
     if (D_8010D770_game_guys_lucky_7 == 1) {
-        func_8001C5B4_main(*arg0->model, *arg0->motion);
+        Hu3DMotionCopy(*arg0->model, *arg0->motion);
         D_8010D770_game_guys_lucky_7 = 0;
     }
     omSetTra(arg0, D_8010D75C_game_guys_lucky_7, D_8010D760_game_guys_lucky_7 - 50.0f, D_8010D764_game_guys_lucky_7 + 120.0f);
 }
 
 void func_8010A3B8_game_guys_lucky_7(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x64000B, 0x2A9);
+    obj->model[0] = ModelRead3(0x64000B, 0x2A9);
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
     omSetSca(obj, 1.0f, 1.0f, 1.0f);
@@ -1783,7 +1783,7 @@ void func_8010A8A4_game_guys_lucky_7(omObjData *obj) {
     Lucky7Files files = D_8010D580_game_guys_lucky_7;
 
     for (; i < 6; i++) {
-        obj->model[i] = func_8000B108_main(files.v[i], attr);
+        obj->model[i] = ModelRead3(files.v[i], attr);
     }
     omSetTra(obj, 0.0f, 0.0f, 0.0f);
     omSetRot(obj, 0.0f, 0.0f, 0.0f);
@@ -1794,7 +1794,7 @@ void func_8010A8A4_game_guys_lucky_7(omObjData *obj) {
         Hu3DModelScaleSet(obj->model[i], 1.0f, 1.0f, 1.0f);
     }
     for (i = 0; i < 6; i++) {
-        func_8001C8A8_main(obj->model[i], 0);
+        Hu3DModelCameraSet(obj->model[i], 0);
     }
     D_8010D768_game_guys_lucky_7 = 0;
     D_8010D76A_game_guys_lucky_7 = 0;
@@ -1808,7 +1808,7 @@ void func_8010AA8C_game_guys_lucky_7(omObjData *obj) {
                 D_8010D2E4_game_guys_lucky_7 = D_8010D760_game_guys_lucky_7;
                 D_8010D2E8_game_guys_lucky_7 = 0.0f;
                 D_8010D2EC_game_guys_lucky_7 = 0;
-                func_8001C8A8_main(obj->model[D_8010D76A_game_guys_lucky_7], 1);
+                Hu3DModelCameraSet(obj->model[D_8010D76A_game_guys_lucky_7], 1);
                 D_8010D2E0_game_guys_lucky_7++;
                 break;
             case 1:
@@ -1838,7 +1838,7 @@ void func_8010AA8C_game_guys_lucky_7(omObjData *obj) {
             D_8010D2E8_game_guys_lucky_7 -= 0.1f;
         } else {
             D_8010D2E8_game_guys_lucky_7 = 0.0f;
-            func_8001C8A8_main(obj->model[D_8010D76A_game_guys_lucky_7], 0);
+            Hu3DModelCameraSet(obj->model[D_8010D76A_game_guys_lucky_7], 0);
         }
     }
     if (D_8010D76A_game_guys_lucky_7 == 0) {
@@ -1853,40 +1853,40 @@ void func_8010AA8C_game_guys_lucky_7(omObjData *obj) {
 s16 func_8010AD44_game_guys_lucky_7(s16 arg0, s16 arg1, s16 arg2) {
     s16 temp_v0;
 
-    temp_v0 = func_80060880_main((s32)arg0, (s32)arg1, (s32)arg2);
-    func_8005B63C_main(temp_v0, 2, 2);
-    func_80061100_main(temp_v0, 1);
-    func_8005BDFC_main(temp_v0, 0);
-    func_8005D294_main(temp_v0);
+    temp_v0 = HuWinStyledCreate((s32)arg0, (s32)arg1, (s32)arg2);
+    HuWinAttrChange(temp_v0, 2, 2);
+    HuWinStyledPriSet(temp_v0, 1);
+    HuWinMesSpeedSet(temp_v0, 0);
+    HuWinMesClear(temp_v0);
     return temp_v0;
 }
 
 void func_8010ADB8_game_guys_lucky_7(s16 arg0) {
-    func_8005D294_main(arg0);
-    func_80060EA8_main(arg0, 1);
-    func_800610E0_main(arg0);
+    HuWinMesClear(arg0);
+    HuWinStyledClose(arg0, 1);
+    HuWinStyledKill(arg0);
 }
 
 void func_8010ADF8_game_guys_lucky_7(s16 win, s16 pad, s16 mode) {
     s16 i;
 
-    func_8005F904_main();
+    HuWinComKeyReset();
     while (TRUE) {
-        if (func_8005E0C0_main(win) == 0) {
+        if (HuWinStatGet(win) == 0) {
             break;
         }
         switch (mode) {
             case 0:
                 if (D_800D5558_main[pad] & 0x8000) {
-                    func_8005F744_main(-0x8000, -0x8000, -0x8000, -0x8000);
+                    HuWinComKeyGet(-0x8000, -0x8000, -0x8000, -0x8000);
                 }
                 break;
             case 1:
                 for (i = 0; i < 10; i++) {
-                    func_8005F698_main(-0x8000, -0x8000, -0x8000, -0x8000, D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
+                    HuWinComKeyWait(-0x8000, -0x8000, -0x8000, -0x8000, D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
                 }
                 while (TRUE) {
-                    if (func_8005E0C0_main(win) == 0) {
+                    if (HuWinStatGet(win) == 0) {
                         break;
                     }
                     HuPrcVSleep();
@@ -1895,7 +1895,7 @@ void func_8010ADF8_game_guys_lucky_7(s16 win, s16 pad, s16 mode) {
         }
         HuPrcVSleep();
     }
-    func_8005F904_main();
+    HuWinComKeyReset();
 }
 
 s16 func_8010AF44_game_guys_lucky_7(s16 window, s16 choice, s16 mode, s16 count) {
@@ -1906,20 +1906,20 @@ s16 func_8010AF44_game_guys_lucky_7(s16 window, s16 choice, s16 mode, s16 count)
     switch (mode) {
         case 0:
             keys.v[choice] = -1;
-            func_8005B63C_main(window, 2, 0);
-            func_8005FE54_main(window, dirs.v[choice]);
-            func_8005F744_main(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
+            HuWinAttrChange(window, 2, 0);
+            HuWinPadMaskSet(window, dirs.v[choice]);
+            HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
             break;
         case 1:
             for (i = 0; i < count; i++) {
                 keys.v[choice] = 0x400;
-                func_8005F698_main(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
+                HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
             }
             keys.v[choice] = -0x8000;
-            func_8005F698_main(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
+            HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
             break;
     }
-    return func_8005E1D8_main(window, 0, 1);
+    return HuWinChoiceWait(window, 0, 1);
 }
 
 s16 func_8010B13C_game_guys_lucky_7(s16 window, s16 choice, s16 mode, s16 count) {
@@ -1930,20 +1930,20 @@ s16 func_8010B13C_game_guys_lucky_7(s16 window, s16 choice, s16 mode, s16 count)
     switch (mode) {
         case 0:
             keys.v[choice] = -1;
-            func_8005B63C_main(window, 2, 0);
-            func_8005FE54_main(window, dirs.v[choice]);
-            func_8005F744_main(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
+            HuWinAttrChange(window, 2, 0);
+            HuWinPadMaskSet(window, dirs.v[choice]);
+            HuWinComKeyGet(keys.v[0], keys.v[1], keys.v[2], keys.v[3]);
             break;
         case 1:
             for (i = 0; i < count; i++) {
                 keys.v[choice] = 0x400;
-                func_8005F698_main(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
+                HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
             }
             keys.v[choice] = -0x8000;
-            func_8005F698_main(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
+            HuWinComKeyWait(keys.v[0], keys.v[1], keys.v[2], keys.v[3], D_8010D188_game_guys_lucky_7[D_8010D802_game_guys_lucky_7]);
             break;
     }
-    return func_8005E1D8_main(window, 1, 1);
+    return HuWinChoiceWait(window, 1, 1);
 }
 
 const Lucky7Files D_8010D580_game_guys_lucky_7 = { { 0x64000C, 0x64000D, 0x64000E, 0x64000F, 0x640010, 0x640011 } };
@@ -1956,22 +1956,22 @@ void func_8010B498_game_guys_lucky_7(void);
 void func_8010B6E0_game_guys_lucky_7(s16 model);
 extern s32 D_8010D2F0_game_guys_lucky_7[];
 s16 HmfAnimRead(HmfData *, s32, char *);
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 
 void func_8010B334_game_guys_lucky_7(void) {
     s16 i;
     s16 model;
 
     for (i = 0; i < 4; i++) {
-        model = func_8000B108_main(D_8010D2F0_game_guys_lucky_7[i], 0x2A9);
+        model = ModelRead3(D_8010D2F0_game_guys_lucky_7[i], 0x2A9);
         D_8010D798_game_guys_lucky_7[i] = model;
-        func_8003302C_main(HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8"), i * 2);
+        HmfAnimFrameSet(HmfAnimRead(HmfModelData[model].hmf, 0xB0048, "e268p01_I8"), i * 2);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-        func_8001C2FC_main(model, 0x20000, 0x20000);
-        func_8001C448_main(model);
-        func_8001C954_main(model);
-        func_8001C514_main(model);
-        func_80013390_main(model, -1, 0, func_8010B6E0_game_guys_lucky_7);
+        Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
+        Hu3DModelRemakeStatic(model);
+        Hu3DModelVtxBufferCopy(model);
+        Hu3DModelDynamicFree(model);
+        HuParticleSetup(model, -1, 0, func_8010B6E0_game_guys_lucky_7);
     }
     omAddObj(10, 10, 10, -1, (void (*)(omObjData *))func_8010B498_game_guys_lucky_7);
 }

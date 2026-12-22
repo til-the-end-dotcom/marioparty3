@@ -10,7 +10,7 @@ typedef struct {
 
 // Perspective projection matrix from fovy, aspect, near, far and scale, like guPerspectiveF.
 // perspNorm may be NULL.
-void func_8008D5D0_main(f32 mf[4][4], u16 *perspNorm, const PerspParams *p) {
+void HuMtxPerspectiveParamsF(f32 mf[4][4], u16 *perspNorm, const PerspParams *p) {
     f32 s;
     f32 c;
     f32 cot;

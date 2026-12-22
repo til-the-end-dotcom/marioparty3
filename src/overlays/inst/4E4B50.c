@@ -55,7 +55,7 @@ typedef struct InstWindowObj {
 
 extern omObjData *D_8010DCA0_inst;
 extern InstPageInfo *D_8010DCD0_inst;
-extern InstPageInfo D_800A6D40_main[];
+extern InstPageInfo minigameInfoTbl[];
 extern u16 D_8010DCC0_inst[2];
 extern u16 D_8010DCC4_inst[3];
 extern const s32 D_8010DAF8_inst[];
@@ -70,13 +70,13 @@ void func_8010CFF4_inst(void);
 void func_8010CC14_inst(void);
 void func_8010C8B4_inst(void);
 void func_8010BE28_inst(void);
-InstWindowObj *func_8005BA28_main(s16 window);
-void func_8000BD94_main(u16, u16, u16);
+InstWindowObj *HuWinGet(s16 window);
+void espAnimFrameSet(u16, u16, u16);
 
 extern s32 D_8010D5B4_inst;
 extern s32 D_8010D5B8_inst;
 
-s32 func_80060DEC_main(s16);
+s32 HuWinStyledDispOn(s16);
 
 void func_8010B990_inst(void) {
     omObjData *obj;
@@ -87,21 +87,21 @@ void func_8010B990_inst(void) {
 
     obj = omAddObj(0x14, 5, 0, -1, NULL);
     D_8010DCA0_inst = obj;
-    D_8010DCD0_inst = &D_800A6D40_main[D_8010D40B_inst];
-    D_8010DCC0_inst[0] = InitEspriteSlot(func_8000B838_main(0x170008), 0, 1);
-    func_8000BC48_main(D_8010DCC0_inst[0], 0x1000);
-    func_8000BBFC_main(D_8010DCC0_inst[0], 0xFF);
-    func_8000BBD4_main(D_8010DCC0_inst[0], 0xA0, -0x64);
+    D_8010DCD0_inst = &minigameInfoTbl[D_8010D40B_inst];
+    D_8010DCC0_inst[0] = InitEspriteSlot(espFileLoad(0x170008), 0, 1);
+    espAttrSet(D_8010DCC0_inst[0], 0x1000);
+    espTPLvlSet(D_8010DCC0_inst[0], 0xFF);
+    espPosSet(D_8010DCC0_inst[0], 0xA0, -0x64);
     func_8010CDE4_inst(D_8010D40B_inst + 0x4700, 0xA0, -0x64);
     func_8010CF14_inst();
     func_8010CFF4_inst();
     if (D_8010D40A_inst == 3) {
-        D_8010DCC0_inst[1] = InitEspriteSlot(func_8000B838_main(0x17000E), 0, 1);
-        func_8000BC48_main(D_8010DCC0_inst[1], 0x1000);
-        func_8000BBFC_main(D_8010DCC0_inst[1], 0xFF);
-        func_8000BBD4_main(D_8010DCC0_inst[1], 0xA0, -0x4E);
+        D_8010DCC0_inst[1] = InitEspriteSlot(espFileLoad(0x17000E), 0, 1);
+        espAttrSet(D_8010DCC0_inst[1], 0x1000);
+        espTPLvlSet(D_8010DCC0_inst[1], 0xFF);
+        espPosSet(D_8010DCC0_inst[1], 0xA0, -0x4E);
         coins = D_800CC698_main;
-        sprite = func_8000B838_main(0x1300CF);
+        sprite = espFileLoad(0x1300CF);
         if (coins > 999) {
             coins = 999;
         } else if (coins < 0) {
@@ -112,28 +112,28 @@ void func_8010B990_inst(void) {
         digits[2] = coins % 10;
         for (i = 0; i < 3; i++) {
             D_8010DCC4_inst[i] = InitEspriteSlot(sprite, 0, 0);
-            func_8000BBD4_main(D_8010DCC4_inst[i], D_8010DAF8_inst[i], -0x4E);
-            func_8000BD94_main(D_8010DCC4_inst[i], digits[i], 0);
+            espPosSet(D_8010DCC4_inst[i], D_8010DAF8_inst[i], -0x4E);
+            espAnimFrameSet(D_8010DCC4_inst[i], digits[i], 0);
         }
     }
-    D_8010DCA8_inst.window = func_80060880_main(0x48, 0xBC, 7);
-    func_8005C060_main(D_8010DCA8_inst.window, 2, 0, 0xFF, 0xFF);
-    func_8005C060_main(D_8010DCA8_inst.window, 4, 0x60, 0xFF, 0x40);
-    func_8005C060_main(D_8010DCA8_inst.window, 6, 0xFF, 0xFF, 0x40);
-    func_8005BA28_main(D_8010DCA8_inst.window)->unk29 = 1;
+    D_8010DCA8_inst.window = HuWinStyledCreate(0x48, 0xBC, 7);
+    HuWinMesPalSet(D_8010DCA8_inst.window, 2, 0, 0xFF, 0xFF);
+    HuWinMesPalSet(D_8010DCA8_inst.window, 4, 0x60, 0xFF, 0x40);
+    HuWinMesPalSet(D_8010DCA8_inst.window, 6, 0xFF, 0xFF, 0x40);
+    HuWinGet(D_8010DCA8_inst.window)->unk29 = 1;
     func_8010CC14_inst();
-    D_8010DCA8_inst.hidden[0] = func_8005B7B8_main(D_8010DCA8_inst.window, 0x17000B, 0x3C, -0x21, 0);
-    D_8010DCA8_inst.hidden[1] = func_8005B7B8_main(D_8010DCA8_inst.window, 0x170009, 0x94, -0x21, 0);
-    D_8010DCA8_inst.hidden[2] = func_8005B7B8_main(D_8010DCA8_inst.window, 0x17000A, 0xC8, -0x21, 0);
-    D_8010DCA8_inst.shown[0] = func_8005B7B8_main(D_8010DCA8_inst.window, 0x17000D, 0x3C, -0x21, 0);
-    D_8010DCA8_inst.shown[1] = func_8005B7B8_main(D_8010DCA8_inst.window, 0x17000F, 0xC8, -0x21, 0);
-    D_8010DCA8_inst.choice = func_8005B7B8_main(D_8010DCA8_inst.window, 0x17000C, 0x26, -0x21, 0);
+    D_8010DCA8_inst.hidden[0] = HuWinSprAdd(D_8010DCA8_inst.window, 0x17000B, 0x3C, -0x21, 0);
+    D_8010DCA8_inst.hidden[1] = HuWinSprAdd(D_8010DCA8_inst.window, 0x170009, 0x94, -0x21, 0);
+    D_8010DCA8_inst.hidden[2] = HuWinSprAdd(D_8010DCA8_inst.window, 0x17000A, 0xC8, -0x21, 0);
+    D_8010DCA8_inst.shown[0] = HuWinSprAdd(D_8010DCA8_inst.window, 0x17000D, 0x3C, -0x21, 0);
+    D_8010DCA8_inst.shown[1] = HuWinSprAdd(D_8010DCA8_inst.window, 0x17000F, 0xC8, -0x21, 0);
+    D_8010DCA8_inst.choice = HuWinSprAdd(D_8010DCA8_inst.window, 0x17000C, 0x26, -0x21, 0);
     D_8010DCD4_inst = 0;
     D_8010DCCC_inst = D_8010DCD0_inst->mes;
     if (D_8010D40A_inst == 4 && D_8010D411_inst != 2) {
         D_8010DCCC_inst++;
     }
-    func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+    HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
     omPrcSetDestructor(NULL, func_8010C8B4_inst);
     D_8010DCA4_inst = func_8010BE28_inst;
     while (TRUE) {
@@ -159,12 +159,12 @@ void func_8010BE78_inst(void) {
     s32 value;
 
     if (D_8010D408_inst == 0) {
-        func_8000BBD4_main(D_8010DCC0_inst[0], 0xA0, D_8010D5B8_inst);
+        espPosSet(D_8010DCC0_inst[0], 0xA0, D_8010D5B8_inst);
         func_8010CED0_inst(0xA0, (s16)D_8010D5B8_inst);
         if (D_8010D40A_inst == 3) {
-            func_8000BBD4_main(D_8010DCC0_inst[1], 0xA0, D_8010D5B8_inst + 0x16);
+            espPosSet(D_8010DCC0_inst[1], 0xA0, D_8010D5B8_inst + 0x16);
             for (i = 0; i < 3; i++) {
-                func_8000BBD4_main(D_8010DCC4_inst[i], D_8010DAF8_inst[i], D_8010D5B8_inst + 0x16);
+                espPosSet(D_8010DCC4_inst[i], D_8010DAF8_inst[i], D_8010D5B8_inst + 0x16);
             }
         }
         value = D_8010D5B4_inst;
@@ -174,27 +174,27 @@ void func_8010BE78_inst(void) {
         if (D_8010D5B4_inst >= 15) {
             D_8010D5B4_inst = 0;
             D_8010D5B8_inst = -0x40;
-            func_8000BBD4_main(D_8010DCC0_inst[0], 0xA0, 0x20);
+            espPosSet(D_8010DCC0_inst[0], 0xA0, 0x20);
             func_8010CED0_inst(0xA0, 0x20);
             if (D_8010D40A_inst == 3) {
-                func_8000BBD4_main(D_8010DCC0_inst[1], 0xA0, 0x36);
+                espPosSet(D_8010DCC0_inst[1], 0xA0, 0x36);
                 for (i = 0; i < 3; i++) {
-                    func_8000BBD4_main(D_8010DCC4_inst[i], D_8010DAF8_inst[i], 0x36);
+                    espPosSet(D_8010DCC4_inst[i], D_8010DAF8_inst[i], 0x36);
                 }
             }
             func_8010D044_inst();
             D_8010DCA4_inst = func_8010C124_inst;
         }
     } else {
-        func_8000BBD4_main(D_8010DCC0_inst[0], 0xA0, 0x20);
+        espPosSet(D_8010DCC0_inst[0], 0xA0, 0x20);
         func_8010CED0_inst(0xA0, 0x20);
         if (D_8010D40A_inst == 3) {
-            func_8000BBD4_main(D_8010DCC0_inst[1], 0xA0, 0x36);
+            espPosSet(D_8010DCC0_inst[1], 0xA0, 0x36);
             for (i = 0; i < 3; i++) {
-                func_8000BBD4_main(D_8010DCC4_inst[i], D_8010DAF8_inst[i], 0x36);
+                espPosSet(D_8010DCC4_inst[i], D_8010DAF8_inst[i], 0x36);
             }
         }
-        func_80060DEC_main(D_8010DCA8_inst.window);
+        HuWinStyledDispOn(D_8010DCA8_inst.window);
         value = 1;
         D_8010D440_inst = value;
         func_8010D044_inst();
@@ -238,7 +238,7 @@ void func_8010C124_inst(void) {
                     func_8010CBB8_inst(3);
                     D_8010DCD4_inst = 3;
                 }
-                func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+                HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
             }
             break;
         case 1:
@@ -247,7 +247,7 @@ void func_8010C124_inst(void) {
                 if (D_8010D40A_inst == 4 && D_8010D411_inst != 2) {
                     D_8010DCCC_inst++;
                 }
-                func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+                HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
                 func_8010CBB8_inst(2);
                 D_8010DCD4_inst = 2;
             }
@@ -266,7 +266,7 @@ void func_8010C124_inst(void) {
                     func_8010CBB8_inst(4);
                     D_8010DCD4_inst = 4;
                 }
-                func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+                HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
             }
             break;
         case 4:
@@ -283,7 +283,7 @@ void func_8010C124_inst(void) {
                     func_8010CBB8_inst(6);
                     D_8010DCD4_inst = 6;
                 }
-                func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+                HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
             }
             break;
         case 6:
@@ -300,7 +300,7 @@ void func_8010C124_inst(void) {
                     func_8010CBB8_inst(7);
                     D_8010DCD4_inst = 7;
                 }
-                func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+                HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
             }
             break;
         case 7:
@@ -311,7 +311,7 @@ void func_8010C124_inst(void) {
                 if (D_8010D40A_inst == 4 && D_8010D411_inst != 2) {
                     D_8010DCCC_inst++;
                 }
-                func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+                HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
             }
             break;
         case 2:
@@ -320,7 +320,7 @@ void func_8010C124_inst(void) {
                 if (D_8010D40A_inst == 4 && D_8010D411_inst != 2) {
                     D_8010DCCC_inst++;
                 }
-                func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+                HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
                 func_8010CBB8_inst(0);
                 D_8010DCD4_inst = 0;
             }
@@ -393,8 +393,8 @@ void func_8010C5C4_inst(void) {
                 }
                 break;
         }
-        func_8005B43C_main(D_8010DCA8_inst.window, mes, -1, -1);
-        while (func_8005E0C0_main(D_8010DCA8_inst.window) != 0) {
+        HuWinMesSet(D_8010DCA8_inst.window, mes, -1, -1);
+        while (HuWinStatGet(D_8010DCA8_inst.window) != 0) {
             if (func_8010C55C_inst() != 0) {
                 return;
             }
@@ -404,8 +404,8 @@ void func_8010C5C4_inst(void) {
     if (D_8010D40A_inst == 4) {
         mes += (D_8010D411_inst != 2);
     }
-    func_8005B43C_main(D_8010DCA8_inst.window, mes, -1, -1);
-    while (func_8005E0C0_main(D_8010DCA8_inst.window) != 0) {
+    HuWinMesSet(D_8010DCA8_inst.window, mes, -1, -1);
+    while (HuWinStatGet(D_8010DCA8_inst.window) != 0) {
         if (func_8010C55C_inst() != 0) {
             return;
         }
@@ -422,13 +422,13 @@ void func_8010C5C4_inst(void) {
 void func_8010C848_inst(void) {
     if (D_8010D408_inst == 0) {
         HuAudFXPlay(0x11D);
-        func_80060C14_main(D_8010DCA8_inst.window, 0);
+        HuWinStyledOpen(D_8010DCA8_inst.window, 0);
         D_8010D440_inst = 1;
     }
 }
 
 void func_8010C890_inst(void) {
-    func_80060EA8_main(D_8010DCA8_inst.window, 1);
+    HuWinStyledClose(D_8010DCA8_inst.window, 1);
 }
 
 void func_8010C8B4_inst(void) {
@@ -516,7 +516,7 @@ u16 func_8010CA74_inst(u16 arg0, s16 arg1) {
 void func_8010CBB8_inst(u8 arg0) {
     TextWindow *window = &D_800CC69C_main[D_8010DCA8_inst.window];
 
-    func_80055024_main(window->unk_6C, D_8010DCA8_inst.choice, window->unk_6E[D_8010DCA8_inst.choice], arg0);
+    HuSprResSet(window->unk_6C, D_8010DCA8_inst.choice, window->unk_6E[D_8010DCA8_inst.choice], arg0);
 }
 
 void func_8010CC14_inst(void) {
@@ -524,7 +524,7 @@ void func_8010CC14_inst(void) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        func_8005B6BC_main(D_8010DCA8_inst.window, GwPlayer[D_8010D400_inst[i]].chr + 0x1C00, i);
+        HuWinInsertMesSet(D_8010DCA8_inst.window, GwPlayer[D_8010D400_inst[i]].chr + 0x1C00, i);
     }
     mask = 0;
     switch (D_8010D40A_inst) {
@@ -553,45 +553,45 @@ void func_8010CC14_inst(void) {
             }
             break;
     }
-    func_8005FE54_main(D_8010DCA8_inst.window, mask);
+    HuWinPadMaskSet(D_8010DCA8_inst.window, mask);
 }
 
-s16 func_8003A37C_main(void *gMes, const char *arg1, u8 arg2, s16 arg3, s16 arg4);
+s16 GMesStrCreate(void *gMes, const char *arg1, u8 arg2, s16 arg3, s16 arg4);
 
 void func_8010CDE4_inst(s32 mes, s16 x, s16 y) {
-    char *str = func_800364DC_main(mes);
+    char *str = HuStrRead(mes);
 
     D_8010DCE0_inst.index = -1;
-    D_8010DCE0_inst.index = func_8003A37C_main((u8 *)&D_8010DCE0_inst - 8, str + 1, 0, -1, -1);
+    D_8010DCE0_inst.index = GMesStrCreate((u8 *)&D_8010DCE0_inst - 8, str + 1, 0, -1, -1);
     D_8010DCE0_inst.x = x;
     D_8010DCE0_inst.y = y;
-    func_80054904_main(D_8010DCE0_inst.groups[D_8010DCE0_inst.index], 0, D_8010DCE0_inst.x, D_8010DCE0_inst.y);
-    func_800365E8_main(str);
+    HuSprPosSet(D_8010DCE0_inst.groups[D_8010DCE0_inst.index], 0, D_8010DCE0_inst.x, D_8010DCE0_inst.y);
+    HuStrFree(str);
 }
 
 void func_8010CED0_inst(s16 x, s16 y) {
-    func_80054904_main(D_8010DCE0_inst.groups[D_8010DCE0_inst.index], 0, x, y);
+    HuSprPosSet(D_8010DCE0_inst.groups[D_8010DCE0_inst.index], 0, x, y);
 }
 
 extern u8 D_8010DD50_inst[];
 
 void func_8010CF14_inst(void) {
-    D_8010DD58_inst.index = func_8003A37C_main(D_8010DD50_inst, "PRACTICE", 0, -1, -1);
+    D_8010DD58_inst.index = GMesStrCreate(D_8010DD50_inst, "PRACTICE", 0, -1, -1);
     D_8010DD58_inst.x = 216.0f;
     D_8010DD58_inst.y = 90.0f;
-    func_80054904_main(D_8010DD58_inst.groups[D_8010DD58_inst.index], 0, 216, 90);
+    HuSprPosSet(D_8010DD58_inst.groups[D_8010DD58_inst.index], 0, 216, 90);
 }
 
 void func_8010CF98_inst(void) {
     D_8010DD58_inst.x = 216.0f;
     D_8010DD58_inst.y = 90.0f;
-    func_80054904_main(D_8010DD58_inst.groups[D_8010DD58_inst.index], 0, 216, 90);
+    HuSprPosSet(D_8010DD58_inst.groups[D_8010DD58_inst.index], 0, 216, 90);
 }
 
 void func_8010CFF4_inst(void) {
     D_8010DD58_inst.x = 512.0f;
     D_8010DD58_inst.y = 512.0f;
-    func_80054904_main(D_8010DD58_inst.groups[D_8010DD58_inst.index], 0, 512, 512);
+    HuSprPosSet(D_8010DD58_inst.groups[D_8010DD58_inst.index], 0, 512, 512);
 }
 
 extern s8 D_8010D5B1_inst;
@@ -615,7 +615,7 @@ void func_8010D044_inst(void) {
         if (D_8010D40A_inst == 4 && D_8010D411_inst != 2) {
             D_8010DCCC_inst++;
         }
-        func_8005B43C_main(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
+        HuWinMesSet(D_8010DCA8_inst.window, D_8010DCCC_inst, -1, -1);
         func_8010CBB8_inst(0);
         D_8010DCD4_inst = 0;
         D_8010D5B1_inst = 0;
@@ -677,7 +677,7 @@ void func_8010D1D4_inst(void) {
                 }
                 break;
         }
-        func_8005B43C_main(D_8010DCA8_inst.window, mes, -1, -1);
+        HuWinMesSet(D_8010DCA8_inst.window, mes, -1, -1);
         D_8010D5B1_inst = 1;
     }
 }

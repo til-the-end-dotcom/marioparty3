@@ -9,15 +9,15 @@ struct N_PVoice_s {
 };
 
 extern N_ALSynth *D_800A2884_main;
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
 
 // libultra alSynStartVoice: start a voice on a wave table.
-void func_8006FF20_main(N_ALVoice *voice, ALWaveTable *w) {
+void n_alSynStartVoice(N_ALVoice *voice, ALWaveTable *w) {
     ALStartParam *update;
 
     if (voice->pvoice) {
-        update = (ALStartParam *)func_8006BBBC_main();
+        update = (ALStartParam *)n_allocParam();
         if (!update) {
             return;
         }
@@ -26,6 +26,6 @@ void func_8006FF20_main(N_ALVoice *voice, ALWaveTable *w) {
         update->wave = w;
         update->next = 0;
         update->unity = voice->unityPitch;
-        func_8006A9C8_main(voice->pvoice, AL_FILTER_ADD_UPDATE, update);
+        n_alEnvmixerParam(voice->pvoice, AL_FILTER_ADD_UPDATE, update);
     }
 }

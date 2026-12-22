@@ -97,7 +97,7 @@ void func_800FFD10_name_81(omObjData *obj) {
                 D_80105508_name_81[i][1] = D_80101B40_name_81[i][1];
             }
         }
-        func_80054904_main(D_80105504_name_81->unk_0A, i, D_80105508_name_81[i][0], D_80105508_name_81[i][1]);
+        HuSprPosSet(D_80105504_name_81->unk_0A, i, D_80105508_name_81[i][0], D_80105508_name_81[i][1]);
     }
 }
 
@@ -112,14 +112,14 @@ UnkBoard4 *func_800FFEEC_name_81(void) {
     temp_s4 = DataRead(0x001301D4);
 
     for (i = 0; i < UNK_ARR_SIZE; i++) {
-        temp_v0->unk_0C[i] = func_80055810_main(temp_s4);
-        func_80055024_main(temp_v0->unk_0A, i, temp_v0->unk_0C[i], 0);
+        temp_v0->unk_0C[i] = HuSprResRead(temp_s4);
+        HuSprResSet(temp_v0->unk_0A, i, temp_v0->unk_0C[i], 0);
         HuSprPriSet(temp_v0->unk_0A, i, 0);
         HuSprAttrSet(temp_v0->unk_0A, i, 0x8000);
-        func_80054904_main(temp_v0->unk_0A, i, D_80101B50_name_81[i][0], D_80101B50_name_81[i][1]);
+        HuSprPosSet(temp_v0->unk_0A, i, D_80101B50_name_81[i][0], D_80101B50_name_81[i][1]);
         D_80105508_name_81[i][0] = D_80101B50_name_81[i][0];
         D_80105508_name_81[i][1] = D_80101B50_name_81[i][1];
-        func_800552DC_main(temp_v0->unk_0A, i, D_80101B70_name_81[i]);
+        HuSprZRotSet(temp_v0->unk_0A, i, D_80101B70_name_81[i]);
     }
 
     DataClose(temp_s4);
@@ -153,11 +153,11 @@ void func_80100124_name_81(UnkBoard4 *arg0, s32 arg1) {
     Vec2f sp18;
 
     MBDCameraPos2DGet(&sp10);
-    func_80054904_main(arg0->unk_0A, 2, (D_80101B80_name_81[2][0] + (sp10.x / 9.0f)), (D_80101B80_name_81[2][1] + (sp10.y / 9.0f)));
+    HuSprPosSet(arg0->unk_0A, 2, (D_80101B80_name_81[2][0] + (sp10.x / 9.0f)), (D_80101B80_name_81[2][1] + (sp10.y / 9.0f)));
     MBDCamera3Dto2D(&GwPlayer[0].player_obj->coords, &sp18);
-    func_80054904_main(arg0->unk_0A, 3, (D_80101B80_name_81[3][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((D_80101B80_name_81[3][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
+    HuSprPosSet(arg0->unk_0A, 3, (D_80101B80_name_81[3][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((D_80101B80_name_81[3][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
     MBDCamera3Dto2D(&GwPlayer[1].player_obj->coords, &sp18);
-    func_80054904_main(arg0->unk_0A, 4, (D_80101B80_name_81[4][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((D_80101B80_name_81[4][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
+    HuSprPosSet(arg0->unk_0A, 4, (D_80101B80_name_81[4][0] + (sp10.x / 9.0f) + ((sp18.x - 160.0f) / 9.0f)), ((D_80101B80_name_81[4][1] + (sp10.y / 9.0f) + ((sp18.y - 120.0f) / 9.0f)) - 4.0f));
 
     if (arg1 == 0) {
         HuSprAttrSet(arg0->unk_0A, 3, 0x8000);
@@ -202,16 +202,16 @@ void *func_80100420_name_81(void) {
             temp_v0 = DataRead(D_80101B94_name_81[i]);
         }
 
-        temp_s2->unk_0C[i] = func_80055810_main(temp_v0);
-        func_80055024_main(temp_s2->unk_0A, i, temp_s2->unk_0C[i], 0);
+        temp_s2->unk_0C[i] = HuSprResRead(temp_v0);
+        HuSprResSet(temp_s2->unk_0A, i, temp_s2->unk_0C[i], 0);
         HuSprPriSet(temp_s2->unk_0A, i, 0);
         if (i == 0) {
             HuSprAttrSet(temp_s2->unk_0A, 0, 0x1000);
-            func_80055458_main(temp_s2->unk_0A, 0, 0x80U);
+            HuSprAlphaSet(temp_s2->unk_0A, 0, 0x80U);
         } else {
             HuSprAttrSet(temp_s2->unk_0A, i, 0);
         }
-        func_80054904_main(temp_s2->unk_0A, i, D_80101B80_name_81[i][0], D_80101B80_name_81[i][1]);
+        HuSprPosSet(temp_s2->unk_0A, i, D_80101B80_name_81[i][0], D_80101B80_name_81[i][1]);
         DataClose(temp_v0);
     }
     D_8010551C_name_81 = omAddPrcObj(func_801003C8_name_81, 0x1005, 0, 0);
@@ -314,7 +314,7 @@ void func_801008E8_name_81(void) {
         if ((func_800FC114_name_81()) == 0) {
             var_s7 = func_800DB3E0_name_81(GwSystem.current_player_index);
             func_800DB544_name_81(GwSystem.current_player_index);
-            func_8004A9DC_main(0x60);
+            HuAudSeqVolSet(0x60);
         }
         func_80100864_name_81();
         temp_s3 = func_800FFEEC_name_81();
@@ -358,7 +358,7 @@ void func_801008E8_name_81(void) {
             }
 
             if (GwPlayer[GwSystem.current_player_index].stat & 1) {
-                func_8005F904_main();
+                HuWinComKeyReset();
                 goto label; // break doesn't work here for some reason
             }
         } while (mbCameraBtnF != 0 && !(D_800C9520_main[temp_s2] & 0xE010));
@@ -389,7 +389,7 @@ void func_801008E8_name_81(void) {
                 }
                 func_800DB5AC_name_81(GwSystem.current_player_index);
                 func_80100890_name_81();
-                func_8004A9DC_main(0x7F);
+                HuAudSeqVolSet(0x7F);
                 WipeCreateIn(0, 4);
                 HuPrcSleep(4);
                 MBDCameraSpeedSet(temp_f22);
@@ -398,7 +398,7 @@ void func_801008E8_name_81(void) {
             } else {
                 break;
             }
-            func_8005F904_main();
+            HuWinComKeyReset();
         }
         func_80100890_name_81();
         MBDCameraSpeedSet(temp_f22);
@@ -421,7 +421,7 @@ void func_80100CEC_name_81(s32 padIdx) {
     D_80105528_name_81 = MBDCameraZoomGet();
     MBDCameraPos2DGet(&D_8010552C_name_81);
     D_800CB99C_main = 1;
-    func_80049FB8_main();
+    omAllPause();
     func_800E5964_name_81();
     procObj = omAddPrcObj(func_80100CA0_name_81, 0x1005, 0, 0);
     omPrcSetStatBit(procObj, 0x20);
@@ -435,7 +435,7 @@ void func_80100CEC_name_81(s32 padIdx) {
     omPrcSetStatBit(procObj, 0x80);
     HuPrcChildLink(proc2, procObj);
     HuPrcChildWait();
-    func_8004A0E0_main();
+    omAllResume();
     D_800CB99C_main = 0;
     func_800E5954_name_81();
 }

@@ -87,7 +87,7 @@ void pfClsScr(void) {
 }
 
 // Remove one string that print8 returned the number of.
-void func_8004DCFC_main(s16 strNum) {
+void pfKill(s16 strNum) {
     strline_data *line;
 
     if ((strline[strNum].str[0] != '\0') && (strlinecnt != 0)) {
@@ -125,7 +125,7 @@ s32 print8(u16 x, u16 y, char *src) {
 
 // printWin?
 // Open one of the 4 debug boxes (filled rectangle with an RGBA32 color). Returns its number, or -1.
-s16 func_8004DE24_main(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
+s16 pfWinOpen(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
     Unk_D_800CC440 *win;
     s32 i;
 
@@ -149,7 +149,7 @@ s16 func_8004DE24_main(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
 }
 
 // Close one debug box.
-void func_8004DEC8_main(s16 winNum) {
+void pfWinClose(s16 winNum) {
     if (D_800D6A46_main != 0) {
         D_800CC440_main[winNum].unk_00 = 0;
         D_800D6A46_main -= 1;
@@ -157,7 +157,7 @@ void func_8004DEC8_main(s16 winNum) {
 }
 
 // Close all debug boxes.
-void func_8004DF10_main(void) {
+void pfWinCloseAll(void) {
     s32 i;
 
     D_800D6A46_main = 0;
@@ -167,7 +167,7 @@ void func_8004DF10_main(void) {
 }
 
 // Show a border around the screen in a steady color.
-void func_8004DF4C_main(s8 r, s8 g, s8 b) {
+void pfBorderOn(s8 r, s8 g, s8 b) {
     D_800CE1DC_main.unk_00 = r;
     D_800CE1DC_main.unk_01 = g;
     D_800CE1DC_main.unk_02 = b;
@@ -176,7 +176,7 @@ void func_8004DF4C_main(s8 r, s8 g, s8 b) {
 }
 
 // Make the border color pulse: speed, upper and lower limit for each of red, green and blue.
-void func_8004DF7C_main(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bMax, u8 rMin, u8 gMin, u8 bMin) {
+void pfBorderBlinkSet(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bMax, u8 rMin, u8 gMin, u8 bMin) {
     D_800CE1DC_main.unk_03 = rSpeed;
     D_800CE1DC_main.unk_04 = gSpeed;
     D_800CE1DC_main.unk_05 = bSpeed;
@@ -189,17 +189,17 @@ void func_8004DF7C_main(s8 rSpeed, s8 gSpeed, s8 bSpeed, s8 rMax, u8 gMax, u8 bM
 }
 
 // Stop the border color pulsing.
-void func_8004DFC0_main(void) {
+void pfBorderBlinkOff(void) {
     D_800CE1DC_main.unk_03 = D_800CE1DC_main.unk_04 = D_800CE1DC_main.unk_05 = 0;
 }
 
 // Hide the border.
-void func_8004DFD8_main(void) {
+void pfBorderOff(void) {
     D_800CDD4C_main = 0;
 }
 
 // Replace the text of an already printed string.
-void func_8004DFE4_main(s16 strNum, u8 *src) {
+void pfStrReplace(s16 strNum, u8 *src) {
     u8 *dst;
 
     if ((u32)strline[strNum].str != 0) {

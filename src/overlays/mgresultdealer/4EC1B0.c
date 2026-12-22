@@ -27,14 +27,14 @@ void func_80109100_mgresultdealer(void);
 
 extern s16 D_80109A68_mgresultdealer;
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
 extern s32 D_80109950_mgresultdealer;
 void func_80109710_mgresultdealer(void);
 extern void (*D_8010A260_mgresultdealer)(void);
 
-void func_80019828_main(s16, s32);
-void func_80013320_main(s16, s32);
+void HmfModelLightSet(s16, s32);
+void Hu3DCamAttach(s16, s32);
 void func_8010630C_mgresultdealer(s16);
 
 extern s16 D_8010990C_mgresultdealer;
@@ -76,9 +76,9 @@ void func_801059A0_mgresultdealer(void) {
             break;
         }
     }
-    func_800142A0_main(0x64);
+    HmfSprInit(0x64);
     omInitObjMan(0x1E, 0x28);
-    func_8000B690_main(2);
+    omCameraInitMulti(2);
     for (i = 0; i < 2; i++) {
         ScissorSet(i, 0.0f, 0.0f, 320.0f, 240.0f);
         ViewportSet(i, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
@@ -164,25 +164,25 @@ void func_80105C88_mgresultdealer(omObjData *object) {
         case 7:
             step++;
             func_80107E44_mgresultdealer((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer);
-            func_8001C624_main(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[3]].unk02, 0, 30, 2);
             break;
         case 8:
             step += func_80108034_mgresultdealer() == 1;
             break;
         case 9:
             func_801073F4_mgresultdealer();
-            func_8001C624_main(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 30, 0);
-            func_8004ACE0_main(0x274, D_8010A266_mgresultdealer);
+            Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[1]].unk02, 0, 30, 0);
+            CharFXPlayPlayer(0x274, D_8010A266_mgresultdealer);
             HuAudFXPlay(0x516);
             if ((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer >= 100) {
-                func_8001C258_main(obj->model[4], 4, 0);
-                func_8001C258_main(obj->model[5], 4, 0);
-                func_8001C258_main(obj->model[6], 4, 0);
+                Hu3DModelAttrChange(obj->model[4], 4, 0);
+                Hu3DModelAttrChange(obj->model[5], 4, 0);
+                Hu3DModelAttrChange(obj->model[6], 4, 0);
             } else if ((s16)D_8010A264_mgresultdealer * (s16)D_8010A258_mgresultdealer >= 50) {
-                func_8001C258_main(obj->model[4], 4, 0);
-                func_8001C258_main(obj->model[6], 4, 0);
+                Hu3DModelAttrChange(obj->model[4], 4, 0);
+                Hu3DModelAttrChange(obj->model[6], 4, 0);
             } else {
-                func_8001C258_main(obj->model[5], 4, 0);
+                Hu3DModelAttrChange(obj->model[5], 4, 0);
             }
             step++;
             func_80106EAC_mgresultdealer();
@@ -211,8 +211,8 @@ void func_80105C88_mgresultdealer(omObjData *object) {
                 }
                 step++;
                 func_80107448_mgresultdealer();
-                func_8001C624_main(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
-                func_8004ACE0_main(0x26B, D_8010A266_mgresultdealer);
+                Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[2]].unk02, 0, 30, 0);
+                CharFXPlayPlayer(0x26B, D_8010A266_mgresultdealer);
             }
             break;
         case 14:
@@ -230,12 +230,12 @@ void func_80105C88_mgresultdealer(omObjData *object) {
             D_8010A258_mgresultdealer = 0;
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
-            func_8004AB0C_main(30);
+            HuAudFXFadeOutAll(30);
             step++;
             break;
         case 17:
             if (WipeStatGet() == 0) {
-                func_80037258_main();
+                GMesGlyphKill();
                 omOvlReturnEx(1);
             }
             break;
@@ -244,11 +244,11 @@ void func_80105C88_mgresultdealer(omObjData *object) {
 }
 
 void func_801061C8_mgresultdealer(void) {
-    s16 model = func_8000B108_main(0x190002, 0x2002B9);
+    s16 model = ModelRead3(0x190002, 0x2002B9);
 
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-    func_80019828_main(model, 2);
-    func_80013320_main(model, 0);
+    HmfModelLightSet(model, 2);
+    Hu3DCamAttach(model, 0);
     func_8010630C_mgresultdealer(model);
 }
 
@@ -261,18 +261,18 @@ void func_80106234_mgresultdealer(void) {
         }
         if (WipeStatGet() == 0) {
             HuAudSeqFadeOut(0x1E);
-            func_8004AB0C_main(0x1E);
-            func_80037258_main();
+            HuAudFXFadeOutAll(0x1E);
+            GMesGlyphKill();
             omOvlReturnEx(1);
         }
     }
 }
 
 void func_801062B4_mgresultdealer(void) {
-    u16 sprite = InitEspriteSlot(func_8000B838_main(0x190000), 0, 0);
+    u16 sprite = InitEspriteSlot(espFileLoad(0x190000), 0, 0);
 
-    func_8000BBD4_main(sprite, 0xA0, 0x78);
-    func_8000BC48_main(sprite, 0x4000);
+    espPosSet(sprite, 0xA0, 0x78);
+    espAttrSet(sprite, 0x4000);
 }
 
 typedef struct MrdlCam {

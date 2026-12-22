@@ -15,9 +15,9 @@ extern PlayerResult D_8010B018_mgresultboard[4];
 extern PlayerResult D_8010B048_mgresultboard[4];
 extern s8 D_8010AAFC_mgresultboard;
 
-void func_8000BBFC_main(u16, u8);
-void func_8000BC48_main(u16, u16);
-void func_8000BEAC_main(u16, u8, u8, u8);
+void espTPLvlSet(u16, u8);
+void espAttrSet(u16, u16);
+void espColorSet(u16, u8, u8, u8);
 void func_8010705C_mgresultboard(Gfx **, s32, s32);
 void func_80107B40_mgresultboard(void);
 void func_80107D00_mgresultboard(void);
@@ -66,7 +66,7 @@ extern omObjData *D_8010AFE0_mgresultboard;
 extern omObjData *D_8010AF98_mgresultboard;
 extern void (*D_8010AF9C_mgresultboard)();
 extern Vec D_8010AB10_mgresultboard[];
-s16 func_8000B0D4_main(s32, s32);
+s16 ModelRead2(s32, s32);
 void func_80107CEC_mgresultboard(void);
 void func_80107CF4_mgresultboard(void);
 
@@ -78,15 +78,15 @@ void func_80107B40_mgresultboard(void) {
     D_8010AF98_mgresultboard = obj;
     for (i = 0; i < 4; i++) {
         if (i == 0) {
-            obj->model[1] = func_8000B0D4_main(0x180001, 0x2B9);
+            obj->model[1] = ModelRead2(0x180001, 0x2B9);
         } else {
             obj->model[i + 1] = Hu3DModelLink(obj->model[1]);
         }
-        func_8001C814_main(obj->model[i + 1], 2, 0);
+        Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
         Hu3DModelPosSet(obj->model[i + 1], D_8010AB10_mgresultboard[i].x, D_8010AB10_mgresultboard[i].y, D_8010AB10_mgresultboard[i].z);
-        func_8001C6A8_main(obj->model[i + 1], 0.0f);
-        func_8001C8A8_main(obj->model[i + 1], 2);
-        func_8001C258_main(obj->model[i + 1], 4, 0);
+        Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
+        Hu3DModelCameraSet(obj->model[i + 1], 2);
+        Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
     }
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;

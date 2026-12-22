@@ -1,7 +1,7 @@
 #include "common.h"
 
-// Same as func_800893B0_main, with the direction given as a Vec.
-void func_8008B300_main(Mtx *m, f32 angle, const Vec *dir) {
+// Same as HuMtxOrient, with the direction given as a Vec.
+void HuMtxOrientVec(Mtx *m, f32 angle, const Vec *dir) {
     s32 e[3][3];
     f32 s, c;
     f32 x, y, z;

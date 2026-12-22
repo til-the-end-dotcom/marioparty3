@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Fixed-point scale, rotate, translate matrix
-void func_8008AD60_main(Mtx *m, const Vec *rot, const Vec *scale, const Vec *pos) {
+void HuMtxRotScaleTransVec(Mtx *m, const Vec *rot, const Vec *scale, const Vec *pos) {
     f32 sx, cx, sy, cy, sz, cz;
     u32 e[12];
 
@@ -39,7 +39,7 @@ void func_8008AD60_main(Mtx *m, const Vec *rot, const Vec *scale, const Vec *pos
 }
 
 // Float matrix that aligns the Z axis with -dir and rolls by angle a
-void func_8008B0E0_main(f32 mf[4][4], f32 a, const Vec *dir) {
+void HuMtxOrientVecF(f32 mf[4][4], f32 a, const Vec *dir) {
     f32 s, c, r, h, invh;
     f32 nx, ny, nz;
     f32 x = dir->x;

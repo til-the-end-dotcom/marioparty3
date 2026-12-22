@@ -11,11 +11,11 @@ typedef struct UnkStruct_800D59F8 {
 } UnkStruct_800D59F8; // size: 0x14
 
 extern UnkStruct_800D59F8 *D_800D59F8_main;
-void func_80030178_main(s32);
+void HuVtxAnmKill(s32);
 void *HuMemAlloc(s32 size);
 
 // Allocates the table of 16 vertex animations.
-void func_80030040_main(void) {
+void HuVtxAnmInit(void) {
     s16 i;
 
     D_800D59F8_main = HuMemAlloc(0x140);
@@ -25,7 +25,7 @@ void func_80030040_main(void) {
 }
 
 // Registers vertex animation data: total frames, key count and frames per key. Returns its id, or -1.
-s32 func_800300A4_main(void *arg0, u8 *data) {
+s32 HuVtxAnmCreate(void *arg0, u8 *data) {
     UnkStruct_800D59F8 *entry;
     s16 i;
 
@@ -48,17 +48,17 @@ s32 func_800300A4_main(void *arg0, u8 *data) {
 }
 
 // Frees one table entry.
-void func_80030178_main(s32 arg0) {
+void HuVtxAnmKill(s32 arg0) {
     D_800D59F8_main[arg0].unk08 = 0;
 }
 
 // Frees every entry.
-void func_80030198_main(void) {
+void HuVtxAnmKillAll(void) {
     s16 i;
 
     for (i = 0; i < 0x10; i++) {
         if (D_800D59F8_main[i].unk08 != 0) {
-            func_80030178_main(i);
+            HuVtxAnmKill(i);
         }
     }
 }
@@ -87,7 +87,7 @@ typedef struct UnkStruct_80030208 {
 extern s16 D_800CDD6A_main;
 
 // Gives a model work buffers holding two decoded key frames, starting from its current vertices.
-void func_80030208_main(UnkStruct_80030208 *arg0) {
+void HuVtxAnmWorkCreate(UnkStruct_80030208 *arg0) {
     UnkStruct_80030208_Unk58 *work;
     Vtx *vtx;
     s16 *pos;
@@ -168,23 +168,23 @@ typedef struct UnkStruct_800303C8 {
     /* 0x64 */ UnkStruct_80031324 *hmf;
 } UnkStruct_800303C8;
 
-void func_80030414_main(UnkStruct_80031324 *, s16, f32);
-void func_80031324_main(UnkStruct_80031324 *hmf, f32 frame);
+void HuVtxAnmInterp(UnkStruct_80031324 *, s16, f32);
+void HuVtxAnmShapeExec(UnkStruct_80031324 *hmf, f32 frame);
 
 // Applies a model's vertex animation at `frame`, using whichever of the two formats it has.
-void func_800303C8_main(UnkStruct_800303C8 *arg0, f32 frame) {
+void HuVtxAnmExec(UnkStruct_800303C8 *arg0, f32 frame) {
     if (arg0->hmf->shape != NULL) {
-        func_80031324_main(arg0->hmf, frame);
+        HuVtxAnmShapeExec(arg0->hmf, frame);
     } else {
-        func_80030414_main(arg0->hmf, arg0->unk08, frame);
+        HuVtxAnmInterp(arg0->hmf, arg0->unk08, frame);
     }
 }
 
 extern u8 D_800D2008_main;
-void func_800308C0_main(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame);
+void HuVtxAnmKeyDecode(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame);
 
 // Decodes the key frames around `frame` if needed and blends positions and colors between them.
-void func_80030414_main(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
+void HuVtxAnmInterp(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     UnkStruct_800D59F8 *entry;
     UnkStruct_80030208_Unk58 *work;
     s16 k0;
@@ -223,7 +223,7 @@ void func_80030414_main(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
         }
         j = (t > k0) ? 0 : t;
         for (; j <= k0; j++) {
-            func_800308C0_main(entry, hmf, work, j);
+            HuVtxAnmKeyDecode(entry, hmf, work, j);
         }
         j = work->unk06;
     } else if (work->unk02 == k0) {
@@ -232,7 +232,7 @@ void func_80030414_main(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
         j = work->unk06 = 1;
     }
     if (work->unk02 != k1 && work->unk04 != k1) {
-        func_800308C0_main(entry, hmf, work, k1);
+        HuVtxAnmKeyDecode(entry, hmf, work, k1);
     }
     if (k0 == k1) {
         f = 0.0f;
@@ -334,7 +334,7 @@ void func_80030414_main(UnkStruct_80031324 *hmf, s16 id, f32 frame) {
     col[n] = val + col[n];
 
 // Builds key `frame` from the other buffer plus packed per-vertex differences (4, 8 or 16 bits).
-void func_800308C0_main(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame) {
+void HuVtxAnmKeyDecode(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkStruct_80030208_Unk58 *work, s16 frame) {
     u8 *p;
     u8 *stream;
     u8 *idx;
@@ -475,7 +475,7 @@ void func_800308C0_main(UnkStruct_800D59F8 *entry, UnkStruct_80031324 *hmf, UnkS
 extern u8 D_800D2008_main;
 
 // The other format: copies the listed vertices of the shape chosen for this frame over the model's.
-void func_80031324_main(UnkStruct_80031324 *hmf, f32 frame) {
+void HuVtxAnmShapeExec(UnkStruct_80031324 *hmf, f32 frame) {
     UnkStruct_80031324_Shape *shape;
     Vtx_t *src;
     Vtx_t *dst;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_8006B268_main(void);
+void n_alLoadParam(void);
 
 typedef struct ResampleVoice {
     /* 0x00 */ char unk00[0x40];
@@ -11,10 +11,10 @@ typedef struct ResampleVoice {
     /* 0x50 */ s32 rs_first;
 } ResampleVoice;
 
-Acmd *func_8006AE20_main(ResampleVoice *e, s16 *inp, s32 count, Acmd *p);
+Acmd *n_alAdpcmPull(ResampleVoice *e, s16 *inp, s32 count, Acmd *p);
 
 // libultra audio: builds the commands that resample one voice to the output rate.
-Acmd *func_8006B540_main(ResampleVoice *e, s16 *outp, Acmd *p) {
+Acmd *n_alResamplePull(ResampleVoice *e, s16 *outp, Acmd *p) {
     Acmd *ptr = p;
     s16 inp;
     s32 inCount;
@@ -23,7 +23,7 @@ Acmd *func_8006B540_main(ResampleVoice *e, s16 *outp, Acmd *p) {
 
     inp = 0x170;
     if (e->rs_upitch) {
-        ptr = func_8006AE20_main(e, &inp, 184, p);
+        ptr = n_alAdpcmPull(e, &inp, 184, p);
         {
             Acmd *_a = ptr++;
             _a->words.w0 = _SHIFTL(0xA, 24, 8) | _SHIFTL(inp, 0, 24);
@@ -38,7 +38,7 @@ Acmd *func_8006B540_main(ResampleVoice *e, s16 *outp, Acmd *p) {
         finCount = e->rs_delta + (e->rs_ratio * 184.0f);
         inCount = (s32)finCount;
         e->rs_delta = finCount - (f32)inCount;
-        ptr = func_8006AE20_main(e, &inp, inCount, p);
+        ptr = n_alAdpcmPull(e, &inp, inCount, p);
         incr = (s32)(e->rs_ratio * 32768.0f);
         {
             Acmd *_a = ptr++;
@@ -50,8 +50,8 @@ Acmd *func_8006B540_main(ResampleVoice *e, s16 *outp, Acmd *p) {
     return ptr;
 }
 
-// Calls func_8006B268_main and returns 0.
+// Calls n_alLoadParam and returns 0.
 s32 func_8006B6FC_main(void) {
-    func_8006B268_main();
+    n_alLoadParam();
     return 0;
 }

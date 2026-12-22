@@ -105,10 +105,10 @@ extern f32 D_8010B8EC_baby_bowser_bonkers;
 extern f32 D_8010B8F0_baby_bowser_bonkers;
 extern f32 D_8010B8F4_baby_bowser_bonkers;
 extern s32 D_8010B918_baby_bowser_bonkers[];
-void func_8001E65C_main(s16, f32, f32, s32, s32);
-void func_8001F6BC_main(s16, u8, u8, u8, u8);
-void func_8001F6F8_main(s16, u8, u8, u8, u8);
-void func_80088910_main(f32 *, f32, f32, f32);
+void Hu3DModelTexScrollSet(s16, f32, f32, s32, s32);
+void Hu3DModelPrimColorSet(s16, u8, u8, u8, u8);
+void Hu3DModelEnvColorSet(s16, u8, u8, u8, u8);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 void func_800DDD94_minigame(omObjData *);
 s32 func_800E5690_minigame(omObjData *, u16);
 u8 func_800E6E8C_minigame(void);
@@ -150,8 +150,8 @@ void func_800E1BA8_minigame(omObjData *, u32, s32, u16, s32, s32);
 void func_800E5978_minigame(omObjData *, u16, s32, s16, u16);
 void func_800E5A00_minigame(omObjData *, u16, s32, s32, u16);
 void func_800E149C_minigame(omObjData *, u8, s8);
-s32 func_80017BB8_main(s16, s16);
-u16 func_8000B108_main(s32, s32);
+s32 HuCharDataIdGet(s16, s16);
+u16 ModelRead3(s32, s32);
 void func_80106AA4_baby_bowser_bonkers(omObjData *);
 
 s32 func_800E5798_minigame(omObjData *, u16);
@@ -171,14 +171,14 @@ void func_801059A0_baby_bowser_bonkers(void) {
 
     Hu3DAnimInit(50);
     omInitObjMan(50, 0);
-    func_8004A208_main();
-    func_800142A0_main(0x10);
+    omSysObjInit();
+    HmfSprInit(0x10);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
-    func_8000B5F0_main(1);
-    camIndex = func_8000B638_main();
+    omCameraInit(1);
+    camIndex = omCameraViewAdd();
     ScissorSet(camIndex, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(camIndex, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 30.0f, 80.0f, 4000.0f);
@@ -196,8 +196,8 @@ void func_801059A0_baby_bowser_bonkers(void) {
     memset(&D_8010BD08_baby_bowser_bonkers, 0, 0x28);
     D_8010BD08_baby_bowser_bonkers.unk01 = 4;
     func_800E5EA0_minigame(&D_8010BD08_baby_bowser_bonkers);
-    func_80045010_main(D_8010B950_baby_bowser_bonkers, 1);
-    func_80045010_main(D_8010B95C_baby_bowser_bonkers, 1);
+    GMesPreload(D_8010B950_baby_bowser_bonkers, 1);
+    GMesPreload(D_8010B95C_baby_bowser_bonkers, 1);
 }
 
 void func_80105BB0_baby_bowser_bonkers(omObjData *obj) {
@@ -284,7 +284,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
             break;
         case 2:
             D_8010BC48_baby_bowser_bonkers--;
-            func_8003F578_main((D_8010BC48_baby_bowser_bonkers + 29) / 30);
+            GMesTimerValueSet((D_8010BC48_baby_bowser_bonkers + 29) / 30);
             if (D_8010BC48_baby_bowser_bonkers <= 0) {
                 D_8010BC48_baby_bowser_bonkers = 0;
             }
@@ -315,7 +315,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
                 D_8010B888_baby_bowser_bonkers = (BonkersWave *)D_8010BC68_baby_bowser_bonkers[row][D_8010BC50_baby_bowser_bonkers];
             }
             if (D_8010BC48_baby_bowser_bonkers <= 0) {
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 GMesCreate(0x11);
                 func_800E6F0C_minigame(3);
                 func_80107678_baby_bowser_bonkers(D_800EC598_minigame[0], 0, 13);
@@ -328,7 +328,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
         case 3:
             if (D_8010BC44_baby_bowser_bonkers == 15) {
                 if (D_8010BC54_baby_bowser_bonkers != -1) {
-                    func_8004AEF0_main(D_8010BC54_baby_bowser_bonkers, 15);
+                    HuAudFXFadeOut(D_8010BC54_baby_bowser_bonkers, 15);
                 }
                 D_8010BC54_baby_bowser_bonkers = -1;
             }
@@ -380,7 +380,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
             if (D_8010BC44_baby_bowser_bonkers >= 15) {
                 WipeCreateOut(0, 16);
                 HuAudSeqFadeOut(16);
-                func_8004AB0C_main(16);
+                HuAudFXFadeOutAll(16);
                 D_8010BC44_baby_bowser_bonkers = 0;
                 D_8010BC4C_baby_bowser_bonkers++;
             }
@@ -402,7 +402,7 @@ void func_80105C0C_baby_bowser_bonkers(omObjData *obj) {
 }
 
 void func_801062E8_baby_bowser_bonkers(void) {
-    func_8004A950_main();
+    HuAudSeqStop();
     omOvlReturnEx(1);
 }
 
@@ -418,7 +418,7 @@ void func_8010630C_baby_bowser_bonkers(omObjData *obj) {
         D_8010B890_baby_bowser_bonkers = 16;
         WipeCreateOut(0, D_8010B890_baby_bowser_bonkers);
         HuAudSeqFadeOut(D_8010B890_baby_bowser_bonkers);
-        func_8004AB0C_main(D_8010B890_baby_bowser_bonkers);
+        HuAudFXFadeOutAll(D_8010B890_baby_bowser_bonkers);
     }
 }
 
@@ -500,28 +500,28 @@ void func_8010660C_baby_bowser_bonkers(omObjData *obj) {
     work = obj->data;
     work->unk50 &= ~1;
     work->unkEC = 0;
-    obj->model[3] = func_8000B108_main(3, 0x68D);
-    obj->model[4] = func_8000B108_main(4, 0x68D);
+    obj->model[3] = ModelRead3(3, 0x68D);
+    obj->model[4] = ModelRead3(4, 0x68D);
     for (i = 0; i < 3; i++) {
-        obj->model[i + 7] = func_8000B108_main(8, 0x68D);
+        obj->model[i + 7] = ModelRead3(8, 0x68D);
     }
-    obj->model[13] = func_8000B108_main(model | kind, 0x28D);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 19);
-    func_800E5A00_minigame(obj, 0x11, func_80017BB8_main(chr, 0xE), 0, 0);
-    func_800E5A00_minigame(obj, 0x12, func_80017BB8_main(chr, 0xF), 2, 0);
-    func_800E5A00_minigame(obj, 0x15, func_80017BB8_main(chr, 0x1F), 0, 0);
-    func_800E5A00_minigame(obj, 0x14, func_80017BB8_main(chr, 0x1D), 0, 0);
-    func_800E5A00_minigame(obj, 4, func_80017BB8_main(chr, 0x1E), 1, 0);
-    func_800E5A00_minigame(obj, 0x20, func_80017BB8_main(chr, 0x22), 0, 0);
-    func_800E5978_minigame(obj, 0x21, func_80017BB8_main(chr, 0x23), 2, 0);
-    func_800E5A00_minigame(obj, 0x22, func_80017BB8_main(chr, 0x24), 2, 0);
+    obj->model[13] = ModelRead3(model | kind, 0x28D);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
+    func_800E5A00_minigame(obj, 0x11, HuCharDataIdGet(chr, 0xE), 0, 0);
+    func_800E5A00_minigame(obj, 0x12, HuCharDataIdGet(chr, 0xF), 2, 0);
+    func_800E5A00_minigame(obj, 0x15, HuCharDataIdGet(chr, 0x1F), 0, 0);
+    func_800E5A00_minigame(obj, 0x14, HuCharDataIdGet(chr, 0x1D), 0, 0);
+    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x1E), 1, 0);
+    func_800E5A00_minigame(obj, 0x20, HuCharDataIdGet(chr, 0x22), 0, 0);
+    func_800E5978_minigame(obj, 0x21, HuCharDataIdGet(chr, 0x23), 2, 0);
+    func_800E5A00_minigame(obj, 0x22, HuCharDataIdGet(chr, 0x24), 2, 0);
     voice = rand8() & 1;
-    func_800E5A00_minigame(obj, 0xD, func_80017BB8_main(chr, D_8010B8DC_baby_bowser_bonkers[voice]), 1, 120);
+    func_800E5A00_minigame(obj, 0xD, HuCharDataIdGet(chr, D_8010B8DC_baby_bowser_bonkers[voice]), 1, 120);
     entry->unk0C = D_8010B8BC_baby_bowser_bonkers[chr] | D_8010B8DC_baby_bowser_bonkers[voice];
-    func_800E5A00_minigame(obj, 0xE, func_80017BB8_main(chr, D_8010B8E4_baby_bowser_bonkers[rand8() & 1]), 1, 120);
+    func_800E5A00_minigame(obj, 0xE, HuCharDataIdGet(chr, D_8010B8E4_baby_bowser_bonkers[rand8() & 1]), 1, 120);
     func_800E5690_minigame(obj, 0);
     func_800E149C_minigame(obj, 0, 2);
     entry->pos.x = entry->delta.x = 0.0f;
@@ -565,14 +565,14 @@ void func_80106AA4_baby_bowser_bonkers(omObjData *obj) {
             switch (entry->state) {
                 case 0:
                     if (func_800E5690_minigame(obj, 0xD) != 0) {
-                        func_80017790_main(obj->model[0], 2, entry->chr, D_8010B848_baby_bowser_bonkers[entry->chr]);
-                        func_80045F1C_main(entry->unk0C, -1, entry->index);
+                        HuCharTexAnimLoad(obj->model[0], 2, entry->chr, D_8010B848_baby_bowser_bonkers[entry->chr]);
+                        CharVoicePlayPanPlayer(entry->unk0C, -1, entry->index);
                         entry->state = -1;
                     }
                     break;
                 case 1:
                     if (func_800E5690_minigame(obj, 0xE) != 0) {
-                        func_80017790_main(obj->model[0], 2, entry->chr, D_8010B868_baby_bowser_bonkers[entry->chr]);
+                        HuCharTexAnimLoad(obj->model[0], 2, entry->chr, D_8010B868_baby_bowser_bonkers[entry->chr]);
                         entry->state = -1;
                     }
                     break;
@@ -585,7 +585,7 @@ void func_80106AA4_baby_bowser_bonkers(omObjData *obj) {
     entry->delta.y = obj->trans.y - entry->pos.y;
     entry->delta.z = obj->trans.z - entry->pos.z;
     work->rotY = func_8010B148_baby_bowser_bonkers(work->rotY, rotY, 30.0f);
-    func_80088910_main(HmfModelData[obj->model[0]].mtx, 0.0f, work->rotY, 0.0f);
+    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, work->rotY, 0.0f);
 }
 
 void func_80106CEC_baby_bowser_bonkers(omObjData *obj) {
@@ -915,20 +915,20 @@ void func_80107D38_baby_bowser_bonkers(omObjData *obj) {
     func_800E1304_minigame(obj, 1.0f);
     func_800E1310_minigame(obj, 10.0f);
     func_800E139C_minigame(obj, 39.100002f, -939.99994f, -939.99994f, 939.99994f, 939.99994f);
-    obj->model[0] = func_8000B0A0_main(0x560000, 0x10099);
-    func_8001C954_main(obj->model[0]);
+    obj->model[0] = ModelRead(0x560000, 0x10099);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
     omSetStatBit(obj, 0xA0);
-    obj->model[1] = func_8000B0A0_main(0x560001, 0x99);
-    obj->model[2] = func_8000B0A0_main(0x560002, 0x99);
+    obj->model[1] = ModelRead(0x560001, 0x99);
+    obj->model[2] = ModelRead(0x560002, 0x99);
     obj->func = func_80107E54_baby_bowser_bonkers;
 }
 
 void func_80107E54_baby_bowser_bonkers(omObjData *obj) {
-    func_8001E65C_main(obj->model[0], sindf(D_8010B8EC_baby_bowser_bonkers) * 15.0f, -D_8010B8F0_baby_bowser_bonkers, 0x40, 0x40);
-    func_8001F6BC_main(obj->model[0], (u32)(cosdf(D_8010B8F4_baby_bowser_bonkers) * 32.0f + 32.0f), 0, 0,
+    Hu3DModelTexScrollSet(obj->model[0], sindf(D_8010B8EC_baby_bowser_bonkers) * 15.0f, -D_8010B8F0_baby_bowser_bonkers, 0x40, 0x40);
+    Hu3DModelPrimColorSet(obj->model[0], (u32)(cosdf(D_8010B8F4_baby_bowser_bonkers) * 32.0f + 32.0f), 0, 0,
                        (u32)(cosdf(D_8010B8F4_baby_bowser_bonkers) * 32.0f + 32.0f));
-    func_8001F6F8_main(obj->model[0], 0x40, 0x20, 0x20, 0);
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    Hu3DModelEnvColorSet(obj->model[0], 0x40, 0x20, 0x20, 0);
+    if (omPauseChk() + D_800D6A90_main == 0) {
         D_8010B8EC_baby_bowser_bonkers += 0.5f;
         if (D_8010B8EC_baby_bowser_bonkers >= 360.0f) {
             D_8010B8EC_baby_bowser_bonkers -= 360.0f;
@@ -981,7 +981,7 @@ void func_801081C0_baby_bowser_bonkers(omObjData *obj) {
     entry = D_8010BC60_baby_bowser_bonkers;
     for (i = 0; i < 14; i++, entry++) {
         if (i == 0) {
-            entry->model = func_8000B0A0_main(0x560003, 0x299);
+            entry->model = ModelRead(0x560003, 0x299);
         } else {
             entry->model = Hu3DModelLink(D_8010BC60_baby_bowser_bonkers->model);
         }
@@ -1543,7 +1543,7 @@ s32 func_8010984C_baby_bowser_bonkers(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s1 = func_80055810_main(temp_v0);
+    temp_s1 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s1 & 0xFFFF;
 }
@@ -1582,8 +1582,8 @@ void func_80109990_baby_bowser_bonkers(omObjData *obj) {
         if (digit[1] > 9) {
             digit[1] = 9;
         }
-        func_80054FF8_main(entry->group, 0, (s16)digit[0]);
-        func_80054FF8_main(entry->group, 1, (s16)digit[1]);
+        HuSprImageSet(entry->group, 0, (s16)digit[0]);
+        HuSprImageSet(entry->group, 1, (s16)digit[1]);
         if (entry->shown < entry->unk_0E && entry->timer == 0) {
             entry->timer = 12;
             entry->shown++;
@@ -1592,8 +1592,8 @@ void func_80109990_baby_bowser_bonkers(omObjData *obj) {
             }
         }
         scale = sindf(entry->timer / 12.0f * 180.0f) * 0.5f + 1.0f;
-        func_80054904_main(entry->group, 0, entry->x + entry->offset[0] * scale, entry->y);
-        func_80054904_main(entry->group, 1, entry->x + entry->offset[1] * scale, entry->y);
+        HuSprPosSet(entry->group, 0, entry->x + entry->offset[0] * scale, entry->y);
+        HuSprPosSet(entry->group, 1, entry->x + entry->offset[1] * scale, entry->y);
         HuSprScaleSet(entry->group, 0, scale, scale);
         HuSprScaleSet(entry->group, 1, scale, scale);
         if (entry->timer != 0) {
@@ -1626,22 +1626,22 @@ void func_80109BFC_baby_bowser_bonkers(s32 index, s32 chr) {
             case 0:
                 HuSprAttrSet(group, i, 0x8000);
             case 1:
-                func_80055024_main(group, i, D_8010BCA8_baby_bowser_bonkers[0], 0);
-                func_80054904_main(group, i, entry->x + entry->offset[i], y);
+                HuSprResSet(group, i, D_8010BCA8_baby_bowser_bonkers[0], 0);
+                HuSprPosSet(group, i, entry->x + entry->offset[i], y);
                 break;
             case 2:
-                func_80055024_main(group, i, entry->icon, 0);
-                func_80054904_main(group, i, x - 18, y);
+                HuSprResSet(group, i, entry->icon, 0);
+                HuSprPosSet(group, i, x - 18, y);
                 break;
             case 3:
-                func_80055024_main(group, i, D_8010BCA8_baby_bowser_bonkers[1], 0);
-                func_80054904_main(group, i, x, y);
+                HuSprResSet(group, i, D_8010BCA8_baby_bowser_bonkers[1], 0);
+                HuSprPosSet(group, i, x, y);
                 HuSprScaleSet(group, i, 1.0f, 1.0f);
-                func_80055484_main(group, i, 0, 0, 0xFF, 0xA0);
+                HuSprColorAlphaSet(group, i, 0, 0, 0xFF, 0xA0);
                 break;
         }
-        func_800550F4_main(group, i, 0);
-        func_80054FF8_main(group, i, 0);
+        HuSprAnmModeSet(group, i, 0);
+        HuSprImageSet(group, i, 0);
         HuSprAttrSet(group, i, 0x1000);
         HuSprPriSet(group, i, i - 0x10);
     }

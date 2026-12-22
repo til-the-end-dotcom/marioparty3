@@ -9,7 +9,7 @@ void func_80105B7C_mchar2(omObjData *);
 void func_801067C4_mchar2(omObjData *);
 void func_80106CA8_mchar2(void);
 void func_80106D24_mchar2(omObjData *);
-void func_80045C2C_main(void);
+void CharVoiceInit(void);
 extern u16 omdispinfo;
 extern s16 D_800A1786_main;
 extern u16 D_80106DC4_mchar2[];
@@ -21,7 +21,7 @@ extern s32 D_80106DF8_mchar2[][2];
 extern s32 D_80106DFC_mchar2[][2];
 
 static inline u16 LoadCharModel(s32 *file, s32 tag) {
-    return func_8000B108_main(*file, tag);
+    return ModelRead3(*file, tag);
 }
 
 void func_801059A0_mchar2(void) {
@@ -29,12 +29,12 @@ void func_801059A0_mchar2(void) {
 
     Hu3DCamInit(1);
     Hu3DAnimInit(1);
-    func_800142A0_main(0x19);
+    HmfSprInit(0x19);
     omInitObjMan(0x33, 0);
     omSetStatBit(omAddObj(0x7FDA, 0, 0, -1, omOutView), 0xA0);
     if (omdispinfo != 0) {
         omdispinfo = 0;
-        func_8004DEC8_main(D_800A1786_main);
+        pfWinClose(D_800A1786_main);
         D_800A1786_main = -1;
     }
     omAddObj(0x2710, 0, 0, -1, func_80106D24_mchar2);
@@ -49,11 +49,11 @@ void func_801059A0_mchar2(void) {
     omAddObj(0x7D0, 0, 0, -1, func_801067C4_mchar2);
     WipeCreateIn(0, 0x10);
     D_800CD280_main = 1;
-    func_8001F38C_main(0xC0, 0xE0, 0xFF);
+    Hu3DBGColorSet(0xC0, 0xE0, 0xFF);
     for (i = 0; D_80106DC4_mchar2[i] != 0xFFFF; i++) {
     }
     D_80106EC0_mchar2 = i;
-    func_80045C2C_main();
+    CharVoiceInit();
 }
 
 extern s32 D_80106EC8_mchar2[8][2];
@@ -73,8 +73,8 @@ void func_80105B7C_mchar2(omObjData *obj) {
     }
     D_80106DF2_mchar2 = 0;
     func_80106428_mchar2(0);
-    func_8001C258_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
-    func_8001C814_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
+    Hu3DModelAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
+    Hu3DMotionAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
     obj->func = func_80105C90_mchar2;
 }
 
@@ -99,8 +99,8 @@ extern u8 D_80106DF5_mchar2;
 extern s16 D_80106F0A_mchar2[][4];
 extern char D_80106F48_mchar2[];
 extern s32 fontcolor;
-f32 func_8002FC7C_main(D_800CCF58_main_Struct *, u8, f32, f32, f32);
-void func_80045ED0_main(s32);
+f32 Hu3DMotionTimeNext(D_800CCF58_main_Struct *, u8, f32, f32, f32);
+void CharVoicePlay(s32);
 void func_80106630_mchar2(s32);
 
 void func_80105C90_mchar2(void) {
@@ -110,8 +110,8 @@ void func_80105C90_mchar2(void) {
         D_80106DF5_mchar2--;
         if (D_80106DF5_mchar2 == 0) {
             func_80106428_mchar2(D_80106DF2_mchar2);
-            func_8001C258_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
-            func_8001C814_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
+            Hu3DModelAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
+            Hu3DMotionAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
         }
     }
     if ((u16)D_800D0590_main[0] & 0x8000) {
@@ -132,26 +132,26 @@ void func_80105C90_mchar2(void) {
         D_80106DF4_mchar2++;
     }
     if (D_800D5558_main[0] & 2) {
-        func_8001C258_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 4);
+        Hu3DModelAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 4);
         D_80106DEC_mchar2++;
         if (D_80106DEC_mchar2 >= 2) {
             D_80106DEC_mchar2 = 0;
         }
-        func_8001C258_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
-        func_8001F304_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F0A_mchar2[D_80106DEC_mchar2][0]);
-        func_8001C814_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
-        func_80045ED0_main((D_80106DB4_mchar2[D_80106DEC_mchar2] << 16) | D_80106DEE_mchar2);
+        Hu3DModelAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
+        Hu3DMotionSet(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F0A_mchar2[D_80106DEC_mchar2][0]);
+        Hu3DMotionAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
+        CharVoicePlay((D_80106DB4_mchar2[D_80106DEC_mchar2] << 16) | D_80106DEE_mchar2);
     }
     if (D_800D5558_main[0] & 1) {
-        func_8001C258_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 4);
+        Hu3DModelAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 4);
         D_80106DEC_mchar2--;
         if (D_80106DEC_mchar2 < 0) {
             D_80106DEC_mchar2 = 1;
         }
-        func_8001C258_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
-        func_8001F304_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F0A_mchar2[D_80106DEC_mchar2][0]);
-        func_8001C814_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
-        func_80045ED0_main((D_80106DB4_mchar2[D_80106DEC_mchar2] << 16) | D_80106DEE_mchar2);
+        Hu3DModelAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 4, 0);
+        Hu3DMotionSet(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F0A_mchar2[D_80106DEC_mchar2][0]);
+        Hu3DMotionAttrChange(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], 2, 2);
+        CharVoicePlay((D_80106DB4_mchar2[D_80106DEC_mchar2] << 16) | D_80106DEE_mchar2);
     }
     if ((u16)D_800D0590_main[1] & 0xC000) {
         m = &HmfModelData[D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2]];
@@ -159,9 +159,9 @@ void func_80105C90_mchar2(void) {
             m->unk03 |= 4;
         }
         m->unk03 &= ~1;
-        m->unk40 = func_8002FC7C_main(&D_800CCF58_main[m->unk02], m->unk03, m->unk40, m->unk48, 2.0f * m->unk44);
+        m->unk40 = Hu3DMotionTimeNext(&D_800CCF58_main[m->unk02], m->unk03, m->unk40, m->unk48, 2.0f * m->unk44);
         if (m->unk04 != 0xFF) {
-            m->unk4C = func_8002FC7C_main(&D_800CCF58_main[m->unk04], m->unk05, m->unk4C, m->unk54, 2.0f * m->unk50);
+            m->unk4C = Hu3DMotionTimeNext(&D_800CCF58_main[m->unk04], m->unk05, m->unk4C, m->unk54, 2.0f * m->unk50);
         }
         m->unk03 = (m->unk03 & ~4) | 1;
     }
@@ -195,24 +195,24 @@ void func_80106428_mchar2(s32 arg0) {
     void *data;
 
     for (; i < 2; i++) {
-        D_80106EC8_mchar2[i][0] = func_8000B108_main(D_80106DF8_mchar2[0][i * 2], tag);
+        D_80106EC8_mchar2[i][0] = ModelRead3(D_80106DF8_mchar2[0][i * 2], tag);
         chr = i + 6;
-        func_80017790_main(D_80106EC8_mchar2[i][0], 0, chr, func_80017BB8_main(chr, 0xA3));
-        func_8001C514_main(D_80106EC8_mchar2[i][0]);
-        D_80106EC8_mchar2[i][1] = func_8000B108_main(D_80106DF8_mchar2[0][i * 2 + 1], tag);
-        func_80017790_main(D_80106EC8_mchar2[i][1], 1, chr, func_80017BB8_main(chr, 0xA4));
-        func_8001C514_main(D_80106EC8_mchar2[i][1]);
+        HuCharTexAnimLoad(D_80106EC8_mchar2[i][0], 0, chr, HuCharDataIdGet(chr, 0xA3));
+        Hu3DModelDynamicFree(D_80106EC8_mchar2[i][0]);
+        D_80106EC8_mchar2[i][1] = ModelRead3(D_80106DF8_mchar2[0][i * 2 + 1], tag);
+        HuCharTexAnimLoad(D_80106EC8_mchar2[i][1], 1, chr, HuCharDataIdGet(chr, 0xA4));
+        Hu3DModelDynamicFree(D_80106EC8_mchar2[i][1]);
         if (D_80106F08_mchar2[i][0] != -1) {
-            func_8002D4B8_main(D_80106F08_mchar2[i][0]);
+            Hu3DMotionKill(D_80106F08_mchar2[i][0]);
         }
         if (D_80106F08_mchar2[i][1] != -1) {
-            func_8002D4B8_main(D_80106F08_mchar2[i][1]);
+            Hu3DMotionKill(D_80106F08_mchar2[i][1]);
         }
-        data = DataReadTemp(func_80017BB8_main(i + 6, 0));
-        D_80106F08_mchar2[i][0] = func_8001F1FC_main(data, 0);
+        data = DataReadTemp(HuCharDataIdGet(i + 6, 0));
+        D_80106F08_mchar2[i][0] = Hu3DMotionCreate(data, 0);
         DataCloseTemp(data);
         D_80106F08_mchar2[i][1] = -1;
-        func_8001F304_main(D_80106EC8_mchar2[i][0], D_80106F0A_mchar2[i][0]);
+        Hu3DMotionSet(D_80106EC8_mchar2[i][0], D_80106F0A_mchar2[i][0]);
     }
 }
 
@@ -222,17 +222,17 @@ void func_80106630_mchar2(s32 arg0) {
 
     for (i = 0; i < 2; i++) {
         if (D_80106F08_mchar2[i][1] != -1) {
-            func_8002D4B8_main(D_80106F08_mchar2[i][1]);
+            Hu3DMotionKill(D_80106F08_mchar2[i][1]);
         }
         D_80106F08_mchar2[i][1] = D_80106F08_mchar2[i][0];
-        data = DataReadTemp(func_80017BB8_main(i + 6, arg0 & 0x7FFF));
-        D_80106F08_mchar2[i][0] = func_8001F1FC_main(data, 0);
+        data = DataReadTemp(HuCharDataIdGet(i + 6, arg0 & 0x7FFF));
+        D_80106F08_mchar2[i][0] = Hu3DMotionCreate(data, 0);
         DataCloseTemp(data);
     }
     if (arg0 & 0x8000) {
-        func_8001C624_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F08_mchar2[D_80106DEC_mchar2][0], 0, 10, 0);
+        Hu3DMotionShiftSet(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F08_mchar2[D_80106DEC_mchar2][0], 0, 10, 0);
     } else {
-        func_8001C624_main(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F08_mchar2[D_80106DEC_mchar2][0], 0, 10, 2);
+        Hu3DMotionShiftSet(D_80106EC8_mchar2[D_80106DEC_mchar2][D_80106DF0_mchar2], D_80106F08_mchar2[D_80106DEC_mchar2][0], 0, 10, 2);
     }
 }
 

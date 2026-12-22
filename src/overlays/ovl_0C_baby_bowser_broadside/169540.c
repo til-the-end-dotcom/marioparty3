@@ -104,7 +104,7 @@ extern HmfModel *HmfModelData;
 extern void *HuMemAllocTag(s32 size, s16 tag);
 
 extern Vec CRot;
-void func_80017D24_main(f32 *, f32, f32, f32);
+void Hu3DMtxRotApply(f32 *, f32, f32, f32);
 
 typedef struct {
     /* 0x00 */ s8 s8[16];
@@ -321,18 +321,18 @@ s16 func_8010A598_baby_bowser_broadside(u16 prio, s32 dir, s32 file, u16 arg3, s
     sprite = D_80110018_baby_bowser_broadside;
     for (i = 0; i < 14; i++, sprite++) {
         if (sprite->active == 0) {
-            sprite->unk02 = func_8000B838_main((dir << 16) | file);
+            sprite->unk02 = espFileLoad((dir << 16) | file);
             sprite->sprite = HuSprGrpCreate(1, 0);
             sprite->unk06 = 0xFF;
             HuSprAttrReset(sprite->sprite, 0, -1);
-            func_80055024_main(sprite->sprite, 0, sprite->unk02, 0);
+            HuSprResSet(sprite->sprite, 0, sprite->unk02, 0);
             HuSprAttrSet(sprite->sprite, 0, attr);
-            func_800550F4_main(sprite->sprite, 0, arg3);
+            HuSprAnmModeSet(sprite->sprite, 0, arg3);
             HuSprPriSet(sprite->sprite, 0, prio);
-            func_80054FF8_main(sprite->sprite, 0, 0);
-            func_800550B4_main(sprite->sprite, 0, 1.0f);
+            HuSprImageSet(sprite->sprite, 0, 0);
+            HuSprAnmSpeedSet(sprite->sprite, 0, 1.0f);
             HuSprScaleSet(sprite->sprite, 0, 1.0f, 1.0f);
-            func_80054904_main(sprite->sprite, 0, 100, 100);
+            HuSprPosSet(sprite->sprite, 0, 100, 100);
             temp_v0_2 = HuSprGet(sprite->sprite, 0);
             if (arg3 == 0) {
                 sprite->unk04 = 99;
@@ -351,9 +351,9 @@ void func_8010A738_baby_bowser_broadside(s16 id, s32 x, s32 y) {
     BabyBowserBroadsideSprite *entry = &D_80110018_baby_bowser_broadside[id];
 
     if (entry->active != 0) {
-        func_80054FF8_main(entry->sprite, 0, 0);
+        HuSprImageSet(entry->sprite, 0, 0);
         HuSprAttrReset(entry->sprite, 0, 0x8000);
-        func_80054904_main(entry->sprite, 0, x, y);
+        HuSprPosSet(entry->sprite, 0, x, y);
         entry->active = 2;
     }
 }
@@ -377,7 +377,7 @@ void func_8010A81C_baby_bowser_broadside(void) {
             case 2:
                 if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->unk04) {
                     HuSprAttrSet(sprite->sprite, 0, 0x8000);
-                    func_80054FF8_main(sprite->sprite, 0, 0);
+                    HuSprImageSet(sprite->sprite, 0, 0);
                 }
                 break;
         }
@@ -391,8 +391,8 @@ s16 func_8010A8C4_baby_bowser_broadside(s32 dir, s32 file, f32 arg2, s16 arg3, s
 
     for (i = 0; i < 16; i++, entry++) {
         if (entry->unk00 == 0) {
-            entry->unk0C = func_8000B108_main((dir << 16) | file, arg5);
-            func_8001C258_main(entry->unk0C, 4, 4);
+            entry->unk0C = ModelRead3((dir << 16) | file, arg5);
+            Hu3DModelAttrChange(entry->unk0C, 4, 4);
             m = &HmfModelData[entry->unk0C];
             m->unk40 = 0.0f;
             m->unk44 = 0.0f;
@@ -418,7 +418,7 @@ s16 func_8010A9D4_baby_bowser_broadside(s16 model, f32 arg1, s16 arg2, s32 arg3)
     for (i = 0; i < 16; i++, entry++) {
         if (entry->unk00 == 0) {
             entry->unk0C = Hu3DModelLink(model);
-            func_8001C258_main(entry->unk0C, 4, 4);
+            Hu3DModelAttrChange(entry->unk0C, 4, 4);
             m = &HmfModelData[entry->unk0C];
             m->unk40 = 0.0f;
             m->unk44 = 0.0f;
@@ -469,7 +469,7 @@ s32 func_8010AB80_baby_bowser_broadside(s16 id, f32 posX, f32 posY, f32 posZ, f3
         Hu3DModelRotSet(entry->unk0C, rotX, rotY, rotZ);
         Hu3DModelScaleSet(entry->unk0C, scale, scale, scale);
         if (delay == 0.0f) {
-            func_8001C258_main(entry->unk0C, 4, 0);
+            Hu3DModelAttrChange(entry->unk0C, 4, 0);
             entry->unk08 = 1;
             entry->delay = 0.0f;
             entry->timer = 0.0f;
@@ -501,13 +501,13 @@ void func_8010ACF8_baby_bowser_broadside(void) {
                     m->hmf->unk98->unk08 = 0;
                 }
                 if (!(entry->unk04 & 1)) {
-                    func_8001C258_main(entry->unk0C, 4, 4);
+                    Hu3DModelAttrChange(entry->unk0C, 4, 4);
                     entry->unk08 = -1;
                     m->unk44 = 0.0f;
                 }
             }
         } else if (entry->delay <= entry->timer++) {
-            func_8001C258_main(entry->unk0C, 4, 0);
+            Hu3DModelAttrChange(entry->unk0C, 4, 0);
             entry->unk08 = 1;
             m->unk44 = entry->unk10;
         }
@@ -525,22 +525,22 @@ s16 func_8010AE60_baby_bowser_broadside(s32 dir, s32 file, s16 id, s32 attr) {
 
     for (i = 0; i < 8; i++, entry++) {
         if (entry->set == 0) {
-            sprite = func_8000B838_main((dir << 16) | file);
+            sprite = espFileLoad((dir << 16) | file);
             entry->unk0A = sprite;
             if (attr & 1) {
-                entry->model = func_8010C8D4_baby_bowser_broadside(func_80055194_main(sprite), &color);
+                entry->model = func_8010C8D4_baby_bowser_broadside(HuSprResGet(sprite), &color);
             } else {
-                entry->model = func_8010B54C_baby_bowser_broadside(func_80055194_main(sprite), 1.0f);
+                entry->model = func_8010B54C_baby_bowser_broadside(HuSprResGet(sprite), 1.0f);
             }
             if (attr & 8) {
-                func_8001C258_main(entry->model, 4, 4);
+                Hu3DModelAttrChange(entry->model, 4, 4);
             }
             entry->posX = &HmfModelData[entry->model].pos.x;
             entry->posY = &HmfModelData[entry->model].pos.y;
             entry->posZ = &HmfModelData[entry->model].pos.z;
             entry->id = id;
             entry->attr = attr;
-            entry->duration = func_80055194_main(sprite)->unk10;
+            entry->duration = HuSprResGet(sprite)->unk10;
             entry->timer = 0;
             entry->set = 1;
             break;
@@ -573,7 +573,7 @@ void func_8010B098_baby_bowser_broadside(s16 id, f32 x, f32 y, f32 z, u8 *color)
         model->pos.x = x;
         model->pos.y = y;
         model->pos.z = z;
-        func_8001C258_main(D_80110010_baby_bowser_broadside[id].model, 4, 0);
+        Hu3DModelAttrChange(D_80110010_baby_bowser_broadside[id].model, 4, 0);
         D_80110010_baby_bowser_broadside[id].unk20.r = color[0];
         D_80110010_baby_bowser_broadside[id].unk20.g = color[1];
         D_80110010_baby_bowser_broadside[id].unk20.b = color[2];
@@ -601,7 +601,7 @@ void func_8010B198_baby_bowser_broadside(s16 billId, f32 *posX, f32 *posY, f32 *
         } else {
             D_80110010_baby_bowser_broadside[billId].posZ = &model->pos.z;
         }
-        func_8001C258_main(D_80110010_baby_bowser_broadside[billId].model, 4, 0);
+        Hu3DModelAttrChange(D_80110010_baby_bowser_broadside[billId].model, 4, 0);
         D_80110010_baby_bowser_broadside[billId].attr &= ~0x18;
         D_80110010_baby_bowser_broadside[billId].attr |= 0x10;
     }
@@ -640,10 +640,10 @@ void func_8010B3B4_baby_bowser_broadside(void) {
         model->rot.x = CRot.x;
         model->rot.y = CRot.y;
         func_8010F878_baby_bowser_broadside(model->mtx);
-        func_80017D24_main(model->mtx, 0.0f, 0.0f, CRot.z);
+        Hu3DMtxRotApply(model->mtx, 0.0f, 0.0f, CRot.z);
         if (bill->attr & 1) {
             if (bill->attr & 2) {
-                func_8010D590_baby_bowser_broadside((u16)bill->model, func_80055194_main(bill->unk0A), (u16)bill->timer, &bill->unk20);
+                func_8010D590_baby_bowser_broadside((u16)bill->model, HuSprResGet(bill->unk0A), (u16)bill->timer, &bill->unk20);
                 bill->timer++;
                 if (bill->timer >= bill->duration) {
                     if (bill->attr & 4) {
@@ -651,7 +651,7 @@ void func_8010B3B4_baby_bowser_broadside(void) {
                     } else {
                         bill->timer = 0;
                         bill->attr |= 8;
-                        func_8001C258_main(bill->model, 4, 4);
+                        Hu3DModelAttrChange(bill->model, 4, 4);
                     }
                 }
             }
@@ -670,7 +670,7 @@ s16 func_8010B54C_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     s16 var_s4;
 
     temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = func_8001A894_main(0x4C1, temp_v0_0, 4);
+    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
     temp_s6 = HmfModelData[temp_v0_2].hmf;
     temp_s6->unk60->unk50 |= 0x01010000;
     temp_s5 = func_8010D6C4_baby_bowser_broadside(arg0, temp_s6, 1.0f, 0, 0x64);
@@ -739,7 +739,7 @@ s16 func_8010BCBC_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     s16 var_s1;
 
     temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = func_8001A894_main(0x4C1, temp_v0_0, 4);
+    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0_2].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
@@ -841,7 +841,7 @@ s16 func_8010C8D4_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, RGBA *arg1)
     s32 var_s1;
 
     temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = func_8001A894_main(0x8C1, temp_v0_0, 4);
+    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);

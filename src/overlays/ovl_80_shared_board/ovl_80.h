@@ -6,25 +6,25 @@
 //very closely resembles UnkBoard5, but member at offset 0x08 must be s16 here instead of s32?
 //this needs to be removed, already exist in 106640.h
 
-// void func_80055484_main(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
+// void HuSprColorAlphaSet(s16 group, s16 member, u8 arg2, u8 arg3, u8 arg4, u16 arg5);
 // u16 MBCameraPos3DSet(Vec *arg0);
 // Process *MBPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
-// void func_800035E8_main(s16);
+// void HuSndMusStop(s16);
 // void func_800DB56C_shared_board(void);
 // void MBMgCallHisInit(void);
 // void func_800F2484_shared_board(s32);
-// void func_8004A950_main(void);
+// void HuAudSeqStop(void);
 // void MBNextPlayerTurn(void);
 // s32 MBLast5Check(void);
 // s16 MBMasuKakusiBlockGet(u8);
 // void func_800EC5EC_shared_board(s16 arg0, s32 arg1, s16 arg2);
 // extern s16 D_800D4080_main;
 // s16 MBRandCheck100(s8 arg0);
-// void func_800500E0_main(s32);
-// s16 func_8005E0C0_main(s16);
-// void func_800600C0_main(s16, s32);
-// s32 func_80061188_main(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5);
-// void func_80061A5C_main(s16, s16);
+// void SLSaveBoard(s32);
+// s16 HuWinStatGet(s16);
+// void HuWinInputLockSet(s16, s32);
+// s32 HuWinPortraitCreate(s16 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5);
+// void HuWinPortraitClose(s16, s16);
 // void func_800DBFBC_shared_board(s32);
 // s32 func_800DCD9C_shared_board(s32);
 // Process *func_800DD6C4_shared_board(s32);
@@ -89,7 +89,7 @@
 // void func_800FC7C8_shared_board(void);
 // void func_800FF794_shared_board(s32, s32, s32, s32);
 // void func_800FF840_shared_board(Vec *);
-// void func_8004A670_main(s32);
+// void HuAudSeqVolFadeOut(s32);
 // Process *func_800E11C0_shared_board(s32, s32);
 // void func_800E2260_shared_board(s32, char *);
 // Unk3 *func_800E210C_shared_board(s16 arg0, s16 arg1, u8 arg2);
@@ -143,15 +143,15 @@
 // void func_800F2A34_shared_board(void);
 // void func_800F4730_shared_board(void);
 // void func_800FC8A4_shared_board(void);
-// void func_80012640_main(s16, Gfx**);
-// void func_800127C4_main(s16, Gfx**);
-// void func_80017C10_main(Mtx*, f32, f32, f32);
-// void func_80017CD0_main(Mtx*, f32, f32, f32);
-// void func_800185A4_main(Mtx*, f32);
-// u16 func_8004D6AC_main(s32, s32, s32);
-// void func_8004D6E8_main(s16);
-// void func_800898F0_main(Mtx*, Mtx*);
-// void func_80089980_main(Mtx*, Mtx*);
+// void Hu3DCamDisplayListSet(s16, Gfx**);
+// void Hu3DCamScissorApply(s16, Gfx**);
+// void Hu3DMtxTransApply(Mtx*, f32, f32, f32);
+// void Hu3DMtxScaleApply(Mtx*, f32, f32, f32);
+// void Hu3DMtxRotYApply(Mtx*, f32);
+// u16 HuProfGfxSampleStart(s32, s32, s32);
+// void HuProfGfxSampleEnd(s16);
+// void HuMtxF2L(Mtx*, Mtx*);
+// void HuMtxL2F(Mtx*, Mtx*);
 // void MBCameraPos3DGet(Vec2f*);
 // s16 MBMasuBlockGet(u16, u8);
 // void func_800DA790_shared_board(u16 arg0, u16 arg1, char* arg2, u8 arg3, u8 arg4);
@@ -297,7 +297,7 @@
 // f32 MBBackMdlScaleGet(void);
 // void MBModelAttrSetDispOn(Object*);
 // void MBMasuBlockTblExtSet(s16*);
-// s32 func_800037C4_main(s16);                        /* extern */
+// s32 HuSndMusVolGet(s16);                        /* extern */
 // void func_800DECBC_shared_board(void);               /* extern */
 // void func_800E6FBC_shared_board(void);               /* extern */
 // void func_800E9730_shared_board(f32);              /* extern */

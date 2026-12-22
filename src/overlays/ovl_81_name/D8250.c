@@ -55,7 +55,7 @@ extern s32 D_8010126C_name_81[];
 extern s32 D_8010128C_name_81[];
 extern s32 D_801012E8_name_81;
 
-s32 func_80017B6C_main(s16, s16, s16);
+s32 HuCharDataIdTableGet(s16, s16, s16);
 void Duel_ClearPartnerObjects(void);
 s32 func_800F73AC_name_81(void);
 void func_800F2408_name_81(UnkBoard4 *, s16);
@@ -77,10 +77,10 @@ GW_PLAYER *MBDGetPlayerStruct(s32);
 void func_800D898C_name_81(Object *, u8);
 void func_800F8CD8_name_81(s32, f32);
 void func_800F7FDC_name_81(void);
-void func_8001C258_main(s16, s32, s32);
-void func_80017B20_main(s16, s16, s32, s32);
-u8 func_80017AD8_main(s32);
-void func_80017954_main(s16, s16, s16, s16);
+void Hu3DModelAttrChange(s16, s32, s32);
+void HuCharTexAnimAttrChange(s16, s16, s32, s32);
+u8 HuSprAnimDataLoad(s32);
+void HuCharTexAnimStart(s16, s16, s16, s16);
 void func_800F0FE8_name_81(void);
 UnkMBGuideData *func_800E4B64_name_81(u32 *arg0, s32 arg1);
 void func_800E4E64_name_81(UnkMBGuideData *arg0);
@@ -91,7 +91,7 @@ s16 func_800F14A8_name_81(void);
 void func_800F159C_name_81(UnkBoard8 *arg0, s32 arg1);
 
 void func_800F0480_name_81(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
-    arg0->omObj1->work[0] = (u8)func_80017790_main(arg0->omObj1->model[0], arg1, arg2, arg3);
+    arg0->omObj1->work[0] = (u8)HuCharTexAnimLoad(arg0->omObj1->model[0], arg1, arg2, arg3);
     arg0->omObj1->work[1] = (u8)arg1;
     arg0->omObj1->work[2] = (u8)arg2;
 }
@@ -99,10 +99,10 @@ void func_800F0480_name_81(Object *arg0, s16 arg1, s16 arg2, s32 arg3) {
 void func_800F04FC_name_81(GW_PLAYER *player, s16 arg1, s16 arg2) {
     s16 chr = player->chr;
     Object *obj = player->player_obj;
-    s32 r = func_80017B6C_main(chr, arg1, arg2);
+    s32 r = HuCharDataIdTableGet(chr, arg1, arg2);
 
     if (r != -1) {
-        obj->omObj1->work[0] = (u8)func_80017790_main(obj->omObj1->model[0], arg1, chr, r);
+        obj->omObj1->work[0] = (u8)HuCharTexAnimLoad(obj->omObj1->model[0], arg1, chr, r);
         obj->omObj1->work[1] = (u8)arg1;
         obj->omObj1->work[2] = (u8)chr;
     }
@@ -112,28 +112,28 @@ void func_800F05AC_name_81(void) {
 }
 
 void func_800F05B4_name_81(Object *obj, s32 arg) {
-    func_800333B0_main(obj->omObj1->work[0]);
-    obj->omObj1->work[0] = func_80017AD8_main(arg);
-    func_80017954_main(obj->omObj1->model[0], obj->omObj1->work[1], obj->omObj1->work[2], obj->omObj1->work[0]);
+    HuAnimDataRelease(obj->omObj1->work[0]);
+    obj->omObj1->work[0] = HuSprAnimDataLoad(arg);
+    HuCharTexAnimStart(obj->omObj1->model[0], obj->omObj1->work[1], obj->omObj1->work[2], obj->omObj1->work[0]);
 }
 
 void func_800F061C_name_81(GW_PLAYER *player, s16 arg1) {
     Object *obj = player->player_obj;
-    s32 r = func_80017B6C_main((s16)obj->omObj1->work[2], (s16)obj->omObj1->work[1], arg1);
+    s32 r = HuCharDataIdTableGet((s16)obj->omObj1->work[2], (s16)obj->omObj1->work[1], arg1);
 
     if (r != -1) {
-        func_800333B0_main(obj->omObj1->work[0]);
-        obj->omObj1->work[0] = func_80017AD8_main(r);
-        func_80017954_main(obj->omObj1->model[0], obj->omObj1->work[1], obj->omObj1->work[2], obj->omObj1->work[0]);
+        HuAnimDataRelease(obj->omObj1->work[0]);
+        obj->omObj1->work[0] = HuSprAnimDataLoad(r);
+        HuCharTexAnimStart(obj->omObj1->model[0], obj->omObj1->work[1], obj->omObj1->work[2], obj->omObj1->work[0]);
     }
 }
 
 void func_800F06A8_name_81(Object *obj) {
-    func_80017B20_main((s16)obj->omObj1->work[1], (s16)obj->omObj1->work[2], 1, 1);
+    HuCharTexAnimAttrChange((s16)obj->omObj1->work[1], (s16)obj->omObj1->work[2], 1, 1);
 }
 
 void func_800F06D4_name_81(Object *obj) {
-    func_80017B20_main((s16)obj->omObj1->work[1], (s16)obj->omObj1->work[2], 1, 0);
+    HuCharTexAnimAttrChange((s16)obj->omObj1->work[1], (s16)obj->omObj1->work[2], 1, 0);
 }
 
 s32 func_800F0700_name_81(s32 arg0) {
@@ -150,17 +150,17 @@ void func_800F0708_name_81(UnkBoard8 *arg0, s16 arg1, s16 arg2, s16 arg3, u16 ar
 
     for (i = 0; i < 2; i++) {
         temp_s0 = D_800D5218_main[i];
-        arg0->model[arg1] = func_80055810_main(temp_s5);
+        arg0->model[arg1] = HuSprResRead(temp_s5);
         if (temp_s0 != 0x20) {
-            func_80055024_main(arg0->spriteGroup, arg1, arg0->model[arg1], temp_s0 - 0x30);
+            HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], temp_s0 - 0x30);
         } else {
-            func_80055024_main(arg0->spriteGroup, arg1, arg0->model[arg1], 0xA);
+            HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], 0xA);
         }
 
         HuSprPriSet(arg0->spriteGroup, arg1, 7);
         HuSprAttrSet(arg0->spriteGroup, arg1, 0x01001000);
-        func_80054904_main(arg0->spriteGroup, arg1, arg3, arg4);
-        func_80055420_main(arg0->spriteGroup, arg1, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
+        HuSprPosSet(arg0->spriteGroup, arg1, arg3, arg4);
+        HuSprColorSet(arg0->spriteGroup, arg1, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
         arg1 += 1;
         arg3 += 0xE;
     }
@@ -181,42 +181,42 @@ UnkBoard8 *func_800F08BC_name_81(void) {
         D_80101250_name_81 = 1;
         data = DataRead(0x130086);
     }
-    board->model[0] = func_80055810_main(data);
-    func_80055024_main(board->spriteGroup, 0, board->model[0], 0);
+    board->model[0] = HuSprResRead(data);
+    HuSprResSet(board->spriteGroup, 0, board->model[0], 0);
     HuSprPriSet(board->spriteGroup, 0, 7);
     HuSprAttrSet(board->spriteGroup, 0, 0x1000);
-    func_80054904_main(board->spriteGroup, 0, 0xA0, 0x73);
-    func_80055420_main(board->spriteGroup, 0, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
+    HuSprPosSet(board->spriteGroup, 0, 0xA0, 0x73);
+    HuSprColorSet(board->spriteGroup, 0, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
     DataClose(data);
     if (GwSystem.total_turns == 20) {
         data = DataRead(0x130088);
     } else {
         data = DataRead(0x130089);
     }
-    board->model[1] = func_80055810_main(data);
-    func_80055024_main(board->spriteGroup, 1, board->model[1], 0);
+    board->model[1] = HuSprResRead(data);
+    HuSprResSet(board->spriteGroup, 1, board->model[1], 0);
     HuSprPriSet(board->spriteGroup, 1, 7);
     HuSprAttrSet(board->spriteGroup, 1, 0x1000);
-    func_80054904_main(board->spriteGroup, 1, 0xA0, 0x90);
-    func_80055420_main(board->spriteGroup, 1, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
+    HuSprPosSet(board->spriteGroup, 1, 0xA0, 0x90);
+    HuSprColorSet(board->spriteGroup, 1, D_80101254_name_81[D_80101250_name_81][0], D_80101254_name_81[D_80101250_name_81][1], D_80101254_name_81[D_80101250_name_81][2]);
     DataClose(data);
     if (GwSystem.total_turns == 20) {
         func_800F0708_name_81(board, 2, 20, 0xCB, 0x90);
         func_800F0708_name_81(board, 4, GwSystem.current_turn, 0xA1, 0x90);
     }
     data = DataRead(0x130083);
-    board->model[6] = func_80055810_main(data);
-    func_80055024_main(board->spriteGroup, 6, board->model[6], 0);
+    board->model[6] = HuSprResRead(data);
+    HuSprResSet(board->spriteGroup, 6, board->model[6], 0);
     HuSprPriSet(board->spriteGroup, 6, 7);
     HuSprAttrSet(board->spriteGroup, 6, 0x1000);
-    func_80054904_main(board->spriteGroup, 6, 0xA0, 0x3C);
+    HuSprPosSet(board->spriteGroup, 6, 0xA0, 0x3C);
     DataClose(data);
     data = DataRead(D_80101230_name_81[GwSystem.current_board_index]);
-    board->model[7] = func_80055810_main(data);
-    func_80055024_main(board->spriteGroup, 7, board->model[7], 0);
+    board->model[7] = HuSprResRead(data);
+    HuSprResSet(board->spriteGroup, 7, board->model[7], 0);
     HuSprPriSet(board->spriteGroup, 7, 6);
     HuSprAttrSet(board->spriteGroup, 7, 0x1000);
-    func_80054904_main(board->spriteGroup, 7, 0xA0, 0x22);
+    HuSprPosSet(board->spriteGroup, 7, 0xA0, 0x22);
     DataClose(data);
     return board;
 }
@@ -273,13 +273,13 @@ void func_800F0D1C_name_81(UnkMBGuideData *arg0, s16 arg1) {
 }
 
 void func_800F0DF8_name_81(s16 arg0, s32 arg1) {
-    func_8005D294_main(arg0);
-    func_8005B43C_main(arg0, func_800F0700_name_81(arg1), -1, -1);
+    HuWinMesClear(arg0);
+    HuWinMesSet(arg0, func_800F0700_name_81(arg1), -1, -1);
 }
 
 void func_800F0E4C_name_81(s32 window, s16 index) {
-    func_8005D294_main(window);
-    func_8005B43C_main(window, D_80101260_name_81[index], -2, -2);
+    HuWinMesClear(window);
+    HuWinMesSet(window, D_80101260_name_81[index], -2, -2);
 }
 
 s32 func_800F0EA8_name_81(s16 arg0, s16 arg1, s16 arg2) {
@@ -287,8 +287,8 @@ s32 func_800F0EA8_name_81(s16 arg0, s16 arg1, s16 arg2) {
     s16 sp20[2];
     s32 win;
 
-    func_80060394_main(1, sp18, D_80101260_name_81[0]);
-    func_80060394_main(1, sp20, D_80101260_name_81[1]);
+    HuWinMesMaxSizeGet(1, sp18, D_80101260_name_81[0]);
+    HuWinMesMaxSizeGet(1, sp20, D_80101260_name_81[1]);
 
     if (sp20[0] > sp18[0]) {
         D_801053F0_name_81[0] = sp20[0];
@@ -297,12 +297,12 @@ s32 func_800F0EA8_name_81(s16 arg0, s16 arg1, s16 arg2) {
     }
     D_801053F0_name_81[1] = sp18[1];
     arg1 += 0xA0;
-    win = func_8005A968_main(arg1 - (D_801053F0_name_81[0] / 2), arg2,
+    win = HuWinCreate(arg1 - (D_801053F0_name_81[0] / 2), arg2,
                              D_801053F0_name_81[0], D_801053F0_name_81[1], 0, 4);
-    func_8005BE30_main(win, 9);
-    func_8005BEE0_main(win, 0);
-    func_8005BDFC_main(win, 0);
-    func_8005B63C_main(win, 0, 0x20000);
+    HuWinPriSet(win, 9);
+    HuWinBGTPLvlSet(win, 0);
+    HuWinMesSpeedSet(win, 0);
+    HuWinAttrChange(win, 0, 0x20000);
     func_800F0E4C_name_81(win, arg0);
     return win;
 }
@@ -333,7 +333,7 @@ void func_800F0FE8_name_81(void) {
         if (D_8010124C_name_81 != 0) {
             sel2 = D_80101248_name_81;
         } else {
-            sel2 = func_8006014C_main(sel);
+            sel2 = HuWinChoiceNoGet(sel);
         }
 
         if (((sel2 != prev) && (sel2 != -1)) || (D_8010124A_name_81 != 0)) {
@@ -355,31 +355,31 @@ void func_800F0FE8_name_81(void) {
                 case 0x5102:
                     for (i = 0; i < 2; i++) {
                         if (GwPlayer[i].stat & 1) {
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5104), i);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5104), i);
                         } else {
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5103), i);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5103), i);
                         }
                     }
                     break;
 
                 case 0x5105:
                     if (system->show_minigame_explanations == 0) {
-                        func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5106), 0);
+                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5106), 0);
                     } else {
-                        func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5107), 0);
+                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5107), 0);
                     }
                     break;
 
                 case 0x5108:
                     switch (system->message_speed) {
                         case 0:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5109), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5109), 0);
                             break;
                         case 1:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x510A), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510A), 0);
                             break;
                         case 2:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x510B), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510B), 0);
                             break;
                     }
                     break;
@@ -387,13 +387,13 @@ void func_800F0FE8_name_81(void) {
                 case 0x510C:
                     switch (system->save_mode) {
                         case 0:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x510D), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510D), 0);
                             break;
                         case 1:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x510E), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510E), 0);
                             break;
                         case 2:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x510F), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x510F), 0);
                             break;
                     }
                     break;
@@ -401,13 +401,13 @@ void func_800F0FE8_name_81(void) {
                 case 0x5121:
                     switch (system->walk_speed) {
                         case 0:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5122), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5122), 0);
                             break;
                         case 1:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5123), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5123), 0);
                             break;
                         case 2:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5124), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5124), 0);
                             break;
                     }
                     break;
@@ -415,19 +415,19 @@ void func_800F0FE8_name_81(void) {
                 case 0x5127:
                     switch (system->show_com_minigames) {
                         case 0:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5128), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5128), 0);
                             break;
                         case 1:
-                            func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x5129), 0);
+                            HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x5129), 0);
                             break;
                     }
                     break;
 
                 case 0x512C:
                     if (_CheckFlag(0x20) != 0) {
-                        func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x512B), 0);
+                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x512B), 0);
                     } else {
-                        func_8005B6BC_main(D_801053E0_name_81->amount, func_800F0700_name_81(0x512A), 0);
+                        HuWinInsertMesSet(D_801053E0_name_81->amount, func_800F0700_name_81(0x512A), 0);
                     }
                     break;
             }
@@ -451,8 +451,8 @@ Process *func_800F1340_name_81(s32 arg0, s32 arg1, s32 arg2) {
 
 void func_800F13C0_name_81(Process *arg0) {
     if (D_8010124C_name_81 != 0) {
-        func_8005F364_main(D_801053EA_name_81);
-        func_8005F364_main(D_801053EE_name_81);
+        HuWinKill(D_801053EA_name_81);
+        HuWinKill(D_801053EE_name_81);
     }
     omDelPrcObj(arg0);
 }
@@ -461,9 +461,9 @@ s16 func_800F140C_name_81(s32 mess, s16 y) {
     s16 size[2];
     s16 window;
 
-    func_80060394_main(1, size, mess);
-    window = func_8005A968_main(160 - size[0] / 2, y, size[0], size[1], 0, 0);
-    func_8005B43C_main(window, mess, -1, -1);
+    HuWinMesMaxSizeGet(1, size, mess);
+    window = HuWinCreate(160 - size[0] / 2, y, size[0], size[1], 0, 0);
+    HuWinMesSet(window, mess, -1, -1);
     return window;
 }
 
@@ -520,12 +520,12 @@ void func_800F159C_name_81(UnkBoard8 *arg0, s32 arg1) {
 
     data = DataRead(dataNum);
     HuSprKill(arg0->model[arg1]);
-    arg0->model[arg1] = func_80055810_main(data);
+    arg0->model[arg1] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(arg0->spriteGroup, arg1, arg0->model[arg1], 0);
+    HuSprResSet(arg0->spriteGroup, arg1, arg0->model[arg1], 0);
     HuSprPriSet(arg0->spriteGroup, arg1, 8);
     HuSprAttrSet(arg0->spriteGroup, arg1, 0x1000);
-    func_80054904_main(arg0->spriteGroup, arg1,
+    HuSprPosSet(arg0->spriteGroup, arg1,
                        ((arg1 % 4) << 6) + 0x46,
                        ((arg1 / 4) * 0x3C) + 0x3C);
     D_8010124A_name_81 = 1;
@@ -597,12 +597,12 @@ static s32 func_800F1784_name_81(s32 arg0) {
             }
 
             data = DataRead(dataNum);
-            icons->unk_0C[i] = func_80055810_main(data);
+            icons->unk_0C[i] = HuSprResRead(data);
             DataClose(data);
-            func_80055024_main(icons->unk_0A, i, icons->unk_0C[i], 0);
+            HuSprResSet(icons->unk_0A, i, icons->unk_0C[i], 0);
             HuSprPriSet(icons->unk_0A, i, 8);
             HuSprAttrSet(icons->unk_0A, i, 0x1000);
-            func_80054904_main(icons->unk_0A, i,
+            HuSprPosSet(icons->unk_0A, i,
                                ((i % 4) << 6) + 0x46,
                                ((i / 4) * 0x3C) + 0x3C);
         }
@@ -611,24 +611,24 @@ static s32 func_800F1784_name_81(s32 arg0) {
             HuPrcVSleep();
             D_801053E0_name_81 = func_800E4B64_name_81(0, 8);
             HuVecCopyXYZ(&D_801053E0_name_81->obj->scale, 1.0f, 1.0f, 1.0f);
-            func_8005E1A8_main(D_801053E0_name_81->amount, 0x2C);
+            HuWinTabSet(D_801053E0_name_81->amount, 0x2C);
             MBDModelTempAllocFree(D_801053E0_name_81->obj);
-            func_8001C258_main(D_801053E0_name_81->obj->omObj1->model[0], 0x8000, 0x8000);
+            Hu3DModelAttrChange(D_801053E0_name_81->obj->omObj1->model[0], 0x8000, 0x8000);
             D_801053E0_name_81->obj->flags |= 0x10;
             func_800E4EAC_name_81(D_801053E0_name_81, 0x104, 8);
             func_800F0D1C_name_81(D_801053E0_name_81, 0x69);
-            func_80061100_main(D_801053E0_name_81->amount, 5);
-            func_80060C14_main(D_801053E0_name_81->amount, 1);
+            HuWinStyledPriSet(D_801053E0_name_81->amount, 5);
+            HuWinStyledOpen(D_801053E0_name_81->amount, 1);
         }
 
         cursor = func_800F4528_name_81(1, 0);
         data = DataRead(0x13009C);
-        cursor->unk_0C[0] = func_80055810_main(data);
+        cursor->unk_0C[0] = HuSprResRead(data);
         DataClose(data);
-        func_80055024_main(cursor->unk_0A, 0, cursor->unk_0C[0], 0);
+        HuSprResSet(cursor->unk_0A, 0, cursor->unk_0C[0], 0);
         HuSprPriSet(cursor->unk_0A, 0, 7);
         HuSprAttrSet(cursor->unk_0A, 0, 0x1000);
-        func_80054904_main(cursor->unk_0A, 0,
+        HuSprPosSet(cursor->unk_0A, 0,
                            ((D_80101248_name_81 % 4) * 64) + 0x2A,
                            ((D_80101248_name_81 / 4) * 60) + 0x20);
 
@@ -680,7 +680,7 @@ static s32 func_800F1784_name_81(s32 arg0) {
                 prevSel = sel;
                 HuAudFXPlay(1);
             }
-            func_80054904_main(cursor->unk_0A, 0,
+            HuSprPosSet(cursor->unk_0A, 0,
                                ((D_80101248_name_81 % 4) * 64) + 0x2A,
                                ((D_80101248_name_81 / 4) * 0x3C) + 0x20);
         }
@@ -750,7 +750,7 @@ static s32 func_800F1784_name_81(s32 arg0) {
         case 0:
         case 1:
             if (D_801053E0_name_81 != NULL) {
-                func_80060EA8_main(D_801053E0_name_81->amount, 1);
+                HuWinStyledClose(D_801053E0_name_81->amount, 1);
                 func_800F0D1C_name_81(D_801053E0_name_81, 0x104);
                 func_800E4E64_name_81(D_801053E0_name_81);
                 D_801053E0_name_81 = NULL;
@@ -780,23 +780,23 @@ s32 func_800F2090_name_81(s32 arg0) {
     s16 temp;
 
     temp_v0 = func_800F140C_name_81(func_800F0700_name_81(0x511E), 0x36);
-    func_8005BE30_main(temp_v0, 5);
-    func_8005BEE0_main(temp_v0, 0xFF);
-    func_8005B43C_main(temp_v0, func_800F0700_name_81(0x511E), -1, -1);
-    func_8005BDFC_main(temp_v0, 0);
+    HuWinPriSet(temp_v0, 5);
+    HuWinBGTPLvlSet(temp_v0, 0xFF);
+    HuWinMesSet(temp_v0, func_800F0700_name_81(0x511E), -1, -1);
+    HuWinMesSpeedSet(temp_v0, 0);
 
-    while ((func_8005E0C0_main(temp_v0)) != 0) {
+    while ((HuWinStatGet(temp_v0)) != 0) {
         HuPrcVSleep();
     }
 
     temp_s3 = func_800F1340_name_81(&D_801012EC_name_81, 0, temp_v0);
-    func_8005FE54_main(temp_v0, 1 << arg0);
-    temp = func_8005E1D8_main(temp_v0, 0, 0);
+    HuWinPadMaskSet(temp_v0, 1 << arg0);
+    temp = HuWinChoiceWait(temp_v0, 0, 0);
     if (temp == 1) {
         D_801053E6_name_81 = 1;
     }
     func_800F13C0_name_81(temp_s3);
-    func_8005F364_main(temp_v0);
+    HuWinKill(temp_v0);
     return 4;
 }
 
@@ -882,9 +882,9 @@ void func_800F23FC_name_81(s16 arg0) {
 }
 
 void func_800F2408_name_81(UnkBoard4 *arg0, s16 i) {
-    func_80054904_main(arg0->unk_0A, 0, D_80101348_name_81[i] - 50, D_8010134C_name_81[i] - 8);
-    func_80054904_main(arg0->unk_0A, 1, D_80101348_name_81[i] + 50, D_8010134C_name_81[i] + 4);
-    func_80054904_main(arg0->unk_0A, 2, D_80101348_name_81[i] - 50, D_8010134C_name_81[i] + 4);
+    HuSprPosSet(arg0->unk_0A, 0, D_80101348_name_81[i] - 50, D_8010134C_name_81[i] - 8);
+    HuSprPosSet(arg0->unk_0A, 1, D_80101348_name_81[i] + 50, D_8010134C_name_81[i] + 4);
+    HuSprPosSet(arg0->unk_0A, 2, D_80101348_name_81[i] - 50, D_8010134C_name_81[i] + 4);
 }
 
 void func_800F24DC_name_81(void) {
@@ -905,8 +905,8 @@ void func_800F24DC_name_81(void) {
             if (var_f20 > 360.0f) {
                 var_f20 -= 360.0f;
             }
-            func_80055420_main(temp_s1->spriteGroup, 1, 0xFFU, var_v0, 0U);
-            func_80055420_main(temp_s1->spriteGroup, 2, 0xFFU, var_v0, 0U);
+            HuSprColorSet(temp_s1->spriteGroup, 1, 0xFFU, var_v0, 0U);
+            HuSprColorSet(temp_s1->spriteGroup, 2, 0xFFU, var_v0, 0U);
             HuSprAttrReset(temp_s1->spriteGroup, 1, 0x8000);
             HuSprAttrReset(temp_s1->spriteGroup, 2, 0x8000);
         } else {
@@ -943,34 +943,34 @@ static s32 func_800F2618_name_81(s32 arg0) {
 
     bg = func_800F4528_name_81(1, 0);
     data = DataRead(0x1300AA);
-    bg->unk_0C[0] = func_80055810_main(data);
+    bg->unk_0C[0] = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(bg->unk_0A, 0, bg->unk_0C[0], 0);
+    HuSprResSet(bg->unk_0A, 0, bg->unk_0C[0], 0);
     HuSprPriSet(bg->unk_0A, 0, 8);
     HuSprAttrSet(bg->unk_0A, 0, 0x1000);
-    func_80054904_main(bg->unk_0A, 0, 0xA0, (D_8010134C_name_81[0] + D_8010134C_name_81[1]) / 2);
+    HuSprPosSet(bg->unk_0A, 0, 0xA0, (D_8010134C_name_81[0] + D_8010134C_name_81[1]) / 2);
 
     panel = func_800F4528_name_81(4, 0);
     for (i = 0; i < 2; i++) {
         if (i == 0) {
             data = DataRead(0x1300A7);
-            panel->unk_0C[2] = func_80055810_main(data);
+            panel->unk_0C[2] = HuSprResRead(data);
             DataClose(data);
         }
-        func_80055024_main(panel->unk_0A, i + 2, panel->unk_0C[2], 0);
+        HuSprResSet(panel->unk_0A, i + 2, panel->unk_0C[2], 0);
         HuSprPriSet(panel->unk_0A, i + 2, 8);
         HuSprAttrSet(panel->unk_0A, i + 2, 0x1000);
-        func_80054904_main(panel->unk_0A, i + 2, D_80101348_name_81[i], D_8010134C_name_81[i]);
+        HuSprPosSet(panel->unk_0A, i + 2, D_80101348_name_81[i], D_8010134C_name_81[i]);
     }
 
     chr = func_800F4528_name_81(2, 0);
     for (i = 0; i < 2; i++) {
         data = DataRead(D_801012F4_name_81[MBDGetPlayerStruct(i)->chr]);
-        chr->unk_0C[i] = func_80055810_main(data);
-        func_80055024_main(chr->unk_0A, i, chr->unk_0C[i], 0);
+        chr->unk_0C[i] = HuSprResRead(data);
+        HuSprResSet(chr->unk_0A, i, chr->unk_0C[i], 0);
         HuSprPriSet(chr->unk_0A, i, 7);
         HuSprAttrSet(chr->unk_0A, i, 0x1000);
-        func_80054904_main(chr->unk_0A, i, D_80101348_name_81[i] - 0x14, D_8010134C_name_81[i] + 4);
+        HuSprPosSet(chr->unk_0A, i, D_80101348_name_81[i] - 0x14, D_8010134C_name_81[i] + 4);
         DataClose(data);
         if (i != 0) {
             HuSprAttrSet(chr->unk_0A, i, 1);
@@ -980,24 +980,24 @@ static s32 func_800F2618_name_81(s32 arg0) {
     icon = func_800F4528_name_81(9, 0);
     for (i = 0; i < 9; i++) {
         data = DataRead(D_80101314_name_81[i]);
-        icon->unk_0C[i] = func_80055810_main(data);
+        icon->unk_0C[i] = HuSprResRead(data);
         DataClose(data);
     }
     for (i = 0; i < 2; i++) {
         if (func_800F37B8_name_81(i) != 0) {
-            func_80055024_main(icon->unk_0A, i,
+            HuSprResSet(icon->unk_0A, i,
                                icon->unk_0C[D_80101340_name_81[GwPlayer[i].cpu_difficulty * 2 + 0]], 0);
-            func_80055024_main(icon->unk_0A, i + 2,
+            HuSprResSet(icon->unk_0A, i + 2,
                                icon->unk_0C[D_80101340_name_81[GwPlayer[i].cpu_difficulty * 2 + 1]], 0);
-            func_80054904_main(icon->unk_0A, i,
+            HuSprPosSet(icon->unk_0A, i,
                                D_80101348_name_81[i] + 0x10,
                                D_8010134C_name_81[i] - 6);
         } else {
-            func_80055024_main(icon->unk_0A, i,
+            HuSprResSet(icon->unk_0A, i,
                                icon->unk_0C[D_80101338_name_81[GwPlayer[i].pad * 2]], 0);
-            func_80055024_main(icon->unk_0A, i + 2,
+            HuSprResSet(icon->unk_0A, i + 2,
                                icon->unk_0C[D_80101338_name_81[GwPlayer[i].pad * 2]], 0);
-            func_80054904_main(icon->unk_0A, i,
+            HuSprPosSet(icon->unk_0A, i,
                                D_80101348_name_81[i] + 0x10,
                                D_8010134C_name_81[i] + 2);
             HuSprAttrSet(icon->unk_0A, i + 2, 0x8000);
@@ -1006,34 +1006,34 @@ static s32 func_800F2618_name_81(s32 arg0) {
         HuSprAttrSet(icon->unk_0A, i, 0x01001000);
         HuSprPriSet(icon->unk_0A, i + 2, 7);
         HuSprAttrSet(icon->unk_0A, i + 2, 0x01001000);
-        func_80054904_main(icon->unk_0A, i + 2,
+        HuSprPosSet(icon->unk_0A, i + 2,
                            D_80101348_name_81[i] + 0x10,
                            D_8010134C_name_81[i] + 0xA);
     }
 
     cursor = func_800F4528_name_81(3, 0);
     data = DataRead(0x13009C);
-    cursor->unk_0C[0] = func_80055810_main(data);
-    func_80055024_main(cursor->unk_0A, 0, cursor->unk_0C[0], 0);
+    cursor->unk_0C[0] = HuSprResRead(data);
+    HuSprResSet(cursor->unk_0A, 0, cursor->unk_0C[0], 0);
     HuSprAttrSet(cursor->unk_0A, 0, 0x1808);
     HuSprPriSet(cursor->unk_0A, 0, 8);
     DataClose(data);
 
     data = DataRead(0x1300A9);
-    cursor->unk_0C[1] = func_80055810_main(data);
-    func_80055024_main(cursor->unk_0A, 1, cursor->unk_0C[1], 0);
+    cursor->unk_0C[1] = HuSprResRead(data);
+    HuSprResSet(cursor->unk_0A, 1, cursor->unk_0C[1], 0);
     HuSprAttrSet(cursor->unk_0A, 1, 0x9808);
     HuSprPriSet(cursor->unk_0A, 1, 8);
-    func_80055420_main(cursor->unk_0A, 1, 0xFF, 0, 0);
+    HuSprColorSet(cursor->unk_0A, 1, 0xFF, 0, 0);
     HuSprAttrSet(cursor->unk_0A, 1, 1);
     DataClose(data);
 
     data = DataRead(0x1300A9);
-    cursor->unk_0C[2] = func_80055810_main(data);
-    func_80055024_main(cursor->unk_0A, 2, cursor->unk_0C[2], 0);
+    cursor->unk_0C[2] = HuSprResRead(data);
+    HuSprResSet(cursor->unk_0A, 2, cursor->unk_0C[2], 0);
     HuSprAttrSet(cursor->unk_0A, 2, 0x9808);
     HuSprPriSet(cursor->unk_0A, 2, 8);
-    func_80055420_main(cursor->unk_0A, 2, 0xFF, 0, 0);
+    HuSprColorSet(cursor->unk_0A, 2, 0xFF, 0, 0);
     DataClose(data);
 
     func_800F2408_name_81(cursor, sel);
@@ -1109,18 +1109,18 @@ static s32 func_800F2618_name_81(s32 arg0) {
                 if (i >= 0) {
                     func_800F2238_name_81(player, i);
                     if (func_800F37B8_name_81(sel) != 0) {
-                        func_80055024_main(icon->unk_0A, sel,
+                        HuSprResSet(icon->unk_0A, sel,
                                            icon->unk_0C[D_80101340_name_81[GwPlayer[sel].cpu_difficulty * 2 + 0]], 0);
-                        func_80055024_main(icon->unk_0A, sel + 2,
+                        HuSprResSet(icon->unk_0A, sel + 2,
                                            icon->unk_0C[D_80101340_name_81[GwPlayer[sel].cpu_difficulty * 2 + 1]], 0);
-                        func_80054904_main(icon->unk_0A, sel,
+                        HuSprPosSet(icon->unk_0A, sel,
                                            D_80101348_name_81[sel] + 0x10,
                                            D_8010134C_name_81[sel] - 6);
                         HuSprAttrReset(icon->unk_0A, sel + 2, 0x8000);
                     } else {
-                        func_80055024_main(icon->unk_0A, sel,
+                        HuSprResSet(icon->unk_0A, sel,
                                            icon->unk_0C[D_80101338_name_81[GwPlayer[sel].pad * 2]], 0);
-                        func_80054904_main(icon->unk_0A, sel,
+                        HuSprPosSet(icon->unk_0A, sel,
                                            D_80101348_name_81[sel] + 0x10,
                                            D_8010134C_name_81[sel] + 2);
                         HuSprAttrSet(icon->unk_0A, sel + 2, 0x8000);
@@ -1187,13 +1187,13 @@ void func_800F336C_name_81(void) {
     HmfPauseF = 1;
     temp_s1 = func_800F4528_name_81(1, 0);
     temp_v0_2 = DataRead(0x13025D);
-    temp_s1->model[0] = func_80055810_main(temp_v0_2);
-    func_80055024_main(temp_s1->spriteGroup, 0, temp_s1->model[0], 0U);
+    temp_s1->model[0] = HuSprResRead(temp_v0_2);
+    HuSprResSet(temp_s1->spriteGroup, 0, temp_s1->model[0], 0U);
     HuSprPriSet(temp_s1->spriteGroup, 0, 9U);
     HuSprAttrSet(temp_s1->spriteGroup, 0, 0x1000);
-    func_80054904_main(temp_s1->spriteGroup, 0, 0xA0, 0x78);
+    HuSprPosSet(temp_s1->spriteGroup, 0, 0xA0, 0x78);
     HuSprScaleSet(temp_s1->spriteGroup, 0, 40.0f, 30.0f);
-    func_80055484_main(temp_s1->spriteGroup, 0, 0, 0, 0, 0xC0);
+    HuSprColorAlphaSet(temp_s1->spriteGroup, 0, 0, 0, 0, 0xC0);
     DataClose(temp_v0_2);
 
     do {
@@ -1225,7 +1225,7 @@ void func_800F3500_name_81(s32 arg0) {
 
     func_800E9190_name_81();
     D_800CB99C_main = 1;
-    func_80049FB8_main();
+    omAllPause();
     temp_s2 = _CheckFlag(0x20) != 0;
 
     for (i = 0; i < 4; i++) {
@@ -1234,13 +1234,13 @@ void func_800F3500_name_81(s32 arg0) {
         }
     }
 
-    func_8004A9DC_main(0x60);
+    HuAudSeqVolSet(0x60);
     if (D_800C9930_main != -1) {
-        func_800036E8_main(D_800C9930_main, 0x60);
+        HuSndMusVolSet(D_800C9930_main, 0x60);
     }
 
-    func_8001AC34_main(D_800D10F2_main, 2);
-    func_8001C8A8_main(D_800D10F2_main, 1);
+    Hu3DModelLayerSet(D_800D10F2_main, 2);
+    Hu3DModelCameraSet(D_800D10F2_main, 1);
     D_801053E0_name_81 = 0;
     D_801053E4_name_81 = 0;
     D_801053E6_name_81 = 0;
@@ -1250,10 +1250,10 @@ void func_800F3500_name_81(s32 arg0) {
     omPrcSetStatBit(temp_v0, 0x80);
     HuPrcChildLink(temp_s1_2, temp_v0);
     HuPrcChildWait();
-    func_8001AC34_main(D_800D10F2_main, 6);
-    func_8004A9DC_main(0x7F);
+    Hu3DModelLayerSet(D_800D10F2_main, 6);
+    HuAudSeqVolSet(0x7F);
     if (D_800C9930_main != -1) {
-        func_800036E8_main(D_800C9930_main, 0x7F);
+        HuSndMusVolSet(D_800C9930_main, 0x7F);
     }
     if (((_CheckFlag(0x20) != 0) && (temp_s2 == 0)) || ((_CheckFlag(0x20) == 0) && (temp_s2 != 0))) {
         func_800DF154_name_81();
@@ -1262,9 +1262,9 @@ void func_800F3500_name_81(s32 arg0) {
         D_800A176D_main = 0;
         HuAudSeqFadeOut(0x5A);
         if (D_800C9930_main != -1) {
-            func_800039A4_main(D_800C9930_main, 0x5A);
+            HuSndMusFadeOut(D_800C9930_main, 0x5A);
             D_800C9930_main = -1;
-            func_8004A950_main();
+            HuAudSeqStop();
         }
         WipeCreateOut(0, 0x10);
         HuPrcSleep(0x11);
@@ -1279,7 +1279,7 @@ void func_800F3500_name_81(s32 arg0) {
         omOvlKill();
         HuPrcVSleep();
     }
-    func_8004A0E0_main();
+    omAllResume();
     D_800CB99C_main = 0;
     func_800E9180_name_81();
 }
@@ -1366,7 +1366,7 @@ void func_800F3A04_name_81(s32 playerNo, s16 motion, s16 arg2, s16 arg3, u16 arg
 }
 
 void func_800F3AF4_name_81(s32 playerIndex, f32 arg1) {
-    func_8001C92C_main(MBDGetPlayerStruct(playerIndex)->player_obj->omObj1->model[0], arg1);
+    Hu3DMotionSpeedSet(MBDGetPlayerStruct(playerIndex)->player_obj->omObj1->model[0], arg1);
     func_800F8CD8_name_81(playerIndex, arg1);
 }
 
@@ -1487,7 +1487,7 @@ void func_800F3F4C_name_81(void) {
 
     for (i = 1; i < 8; i++) {
         for (j = 0; j < D_80101374_name_81[0]; j++) {
-            D_80101494_name_81[i][j + 1] = func_80017BB8_main(i, D_80101374_name_81[j + 1]);
+            D_80101494_name_81[i][j + 1] = HuCharDataIdGet(i, D_80101374_name_81[j + 1]);
         }
     }
 }

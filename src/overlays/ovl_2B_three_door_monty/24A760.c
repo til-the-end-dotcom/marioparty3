@@ -276,15 +276,15 @@ void func_801062E8_three_door_monty(u8 arg0) {
 
 void func_801062F4_three_door_monty(omObjData *obj, s16 motion, s16 start, s16 end, s16 attr, s16 *current) {
     if (*current != motion) {
-        func_8001C624_main(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+        Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
         *current = motion;
     }
 }
 
 void func_80106390_three_door_monty(omObjData *obj, s16 motion, s16 attr, s16 flag, s16 *current) {
     if (*current != motion) {
-        func_8001C5B4_main(obj->model[0], obj->motion[motion]);
-        func_8001C814_main(obj->model[0], attr, flag);
+        Hu3DMotionCopy(obj->model[0], obj->motion[motion]);
+        Hu3DMotionAttrChange(obj->model[0], attr, flag);
         *current = motion;
     }
 }
@@ -412,7 +412,7 @@ f32 func_801067C4_three_door_monty(f32 arg0, f32 *arg1, f32 arg2) {
 }
 
 void func_801067E0_three_door_monty(omObjData *obj, u8 index) {
-    func_80033354_main(D_8010EC3E_three_door_monty);
+    HmfAnimKill(D_8010EC3E_three_door_monty);
     D_8010EC3E_three_door_monty = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010D238_three_door_monty[index], 0, D_8010CEFC_three_door_monty);
 }
 
@@ -518,15 +518,15 @@ void func_80106EDC_three_door_monty(Gfx **, s32, s32);
 extern HuSprite_Unk84_Struct *D_8010EC28_three_door_monty[2];
 
 void func_801071FC_three_door_monty(omObjData *obj) {
-    D_8010EC34_three_door_monty = func_80055194_main(func_8000B838_main(0x4C0004));
-    func_8001C8A8_main(func_8001AC8C_main(0, func_80106B98_three_door_monty, 2), 2);
-    D_8010D24C_three_door_monty = func_80055194_main(func_8000B838_main(0x4C0003));
-    func_8001C8A8_main(func_8001AC8C_main(0, func_80106868_three_door_monty, 2), 1);
-    D_8010EC28_three_door_monty[0] = func_80055194_main(func_8000B838_main(0x4C0005));
-    D_8010EC28_three_door_monty[1] = func_80055194_main(func_8000B838_main(0x4C0006));
-    func_8001C8A8_main(func_8001AC8C_main(0, func_80106EDC_three_door_monty, 2), 2);
-    obj->model[0] = func_8000B108_main(0x4C000F, 0x289);
-    func_8001C8A8_main(obj->model[0], 2);
+    D_8010EC34_three_door_monty = HuSprResGet(espFileLoad(0x4C0004));
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80106B98_three_door_monty, 2), 2);
+    D_8010D24C_three_door_monty = HuSprResGet(espFileLoad(0x4C0003));
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80106868_three_door_monty, 2), 1);
+    D_8010EC28_three_door_monty[0] = HuSprResGet(espFileLoad(0x4C0005));
+    D_8010EC28_three_door_monty[1] = HuSprResGet(espFileLoad(0x4C0006));
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80106EDC_three_door_monty, 2), 2);
+    obj->model[0] = ModelRead3(0x4C000F, 0x289);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = (void (*)(omObjData *))func_801071F4_three_door_monty;
 }
 
@@ -545,27 +545,27 @@ typedef struct ThreeDoorScroll {
 } ThreeDoorScroll;
 extern ThreeDoorScroll D_8010D890_three_door_monty;
 extern u8 D_800D6A90_main;
-u16 func_80049F98_main(void);
-void func_8001E888_main(s16 model, f32 scroll, s32 arg2, u16 arg3, u16 arg4, char *name, s32 arg6);
+u16 omPauseChk(void);
+void Hu3DModelObjTexScrollSet(s16 model, f32 scroll, s32 arg2, u16 arg3, u16 arg4, char *name, s32 arg6);
 
 void func_80107384_three_door_monty(omObjData *obj) {
     ThreeDoorScroll *scroll = &D_8010D890_three_door_monty;
 
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    if (omPauseChk() + D_800D6A90_main == 0) {
         D_8010D8A8_three_door_monty += 0.05f;
     }
-    func_8001E888_main(obj->model[0], scroll->scroll, 0, D_8010D234_three_door_monty[0], D_8010D234_three_door_monty[1], "dammy-castle_ground1_2", 0);
+    Hu3DModelObjTexScrollSet(obj->model[0], scroll->scroll, 0, D_8010D234_three_door_monty[0], D_8010D234_three_door_monty[1], "dammy-castle_ground1_2", 0);
 }
 
 void func_8010742C_three_door_monty(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x4C000D, 0x2A9);
-    func_8001C954_main(obj->model[0]);
-    func_800335BC_main("243_water_DEF", D_8010D234_three_door_monty);
+    obj->model[0] = ModelRead3(0x4C000D, 0x2A9);
+    Hu3DModelVtxBufferCopy(obj->model[0]);
+    HuTexSizeGet("243_water_DEF", D_8010D234_three_door_monty);
     D_8010D8A8_three_door_monty = 0;
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
-    func_8001C8A8_main(obj->model[0], 1);
+    Hu3DModelCameraSet(obj->model[0], 1);
     obj->func = func_80107384_three_door_monty;
 }
 
@@ -881,8 +881,8 @@ void func_80108034_three_door_monty(omObjData *arg0) {
                         break;
                 }
                 flag = 0;
-                func_8001F9E4_main(arg0->model[0], D_8010EC46_three_door_monty);
-                func_8001F9E4_main(arg0->model[1], D_8010EC46_three_door_monty);
+                Hu3DModelTPLvlSet(arg0->model[0], D_8010EC46_three_door_monty);
+                Hu3DModelTPLvlSet(arg0->model[1], D_8010EC46_three_door_monty);
             }
             for (i = 0; i < 3; i++) {
                 w = TDM_WORK(i + 5);
@@ -892,8 +892,8 @@ void func_80108034_three_door_monty(omObjData *arg0) {
             }
             if (flag == 0) {
                 D_8010EC46_three_door_monty = 255;
-                func_8001F9E4_main(arg0->model[0], D_8010EC46_three_door_monty);
-                func_8001F9E4_main(arg0->model[1], D_8010EC46_three_door_monty);
+                Hu3DModelTPLvlSet(arg0->model[0], D_8010EC46_three_door_monty);
+                Hu3DModelTPLvlSet(arg0->model[1], D_8010EC46_three_door_monty);
                 for (i = 0; i < 3; i++) {
                     if ((u16)ptrs[i]->motion >= 2) {
                         ptrs[i]->motion = 0;
@@ -933,7 +933,7 @@ void func_80108034_three_door_monty(omObjData *arg0) {
                                 func_801062F4_three_door_monty(arg0, 1, 0, 3, 2, &work->motion);
                                 arg0->trans.z += D_8010CD10_three_door_monty[arg0->work[0]];
                             } else {
-                                func_8001C92C_main(arg0->model[0], 0.5f);
+                                Hu3DMotionSpeedSet(arg0->model[0], 0.5f);
                                 work->vel = 20.0f;
                                 work->state = 1;
                             }
@@ -945,7 +945,7 @@ void func_80108034_three_door_monty(omObjData *arg0) {
                             arg0->trans.y = work->floor;
                         }
                         if (arg0->trans.y <= work->floor) {
-                            func_8001C92C_main(arg0->model[0], 1.0f);
+                            Hu3DMotionSpeedSet(arg0->model[0], 1.0f);
                             func_801062F4_three_door_monty(arg0, 0, 0, 3, 2, &work->motion);
                             work->state = 2;
                         }
@@ -955,7 +955,7 @@ void func_80108034_three_door_monty(omObjData *arg0) {
                         if ((D_8010EC30_three_door_monty == 10 || D_8010EC30_three_door_monty == 11 || D_8010EC30_three_door_monty == 12 || D_8010EC30_three_door_monty == 13) && D_8010EC48_three_door_monty == 1) {
                             if (arg0->trans.y <= work->floor) {
                                 func_801062F4_three_door_monty(arg0, 1, 0, 3, 2, &work->motion);
-                                func_8001C92C_main(arg0->model[0], 0.5f);
+                                Hu3DMotionSpeedSet(arg0->model[0], 0.5f);
                                 work->vel = 20.0f;
                             }
                             arg0->trans.y = func_801067C4_three_door_monty(arg0->trans.y, &work->vel, 2.0f);
@@ -985,7 +985,7 @@ void func_80108034_three_door_monty(omObjData *arg0) {
                         if (D_8010EC30_three_door_monty == 10 || D_8010EC30_three_door_monty == 11 || D_8010EC30_three_door_monty == 12 || D_8010EC30_three_door_monty == 13) {
                             if (arg0->trans.y <= work->floor) {
                                 func_801062F4_three_door_monty(arg0, 1, 0, 3, 2, &work->motion);
-                                func_8001C92C_main(arg0->model[0], 0.5f);
+                                Hu3DMotionSpeedSet(arg0->model[0], 0.5f);
                                 work->vel = 20.0f;
                             }
                             arg0->trans.y = func_801067C4_three_door_monty(arg0->trans.y, &work->vel, 2.0f);
@@ -1036,7 +1036,7 @@ void func_80108034_three_door_monty(omObjData *arg0) {
     Hu3DModelScaleSet(arg0->model[1], work->shadow, arg0->scale.y, work->shadow);
 }
 
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 extern CoconutConkWork D_8010D4F4_three_door_monty[];
 extern s32 D_8010CD28_three_door_monty[][2];
 
@@ -1045,9 +1045,9 @@ void func_80108C28_three_door_monty(omObjData *obj) {
 
     switch (obj->work[0]) {
         case 0:
-            obj->model[0] = func_8000B108_main(0xA0000, 0x2A9);
-            func_8000B460_main(obj, 0, D_8010CD28_three_door_monty[obj->work[0]][0] | 0xA0000);
-            func_8000B460_main(obj, 1, D_8010CD28_three_door_monty[obj->work[0]][1] | 0xA0000);
+            obj->model[0] = ModelRead3(0xA0000, 0x2A9);
+            MotionRead(obj, 0, D_8010CD28_three_door_monty[obj->work[0]][0] | 0xA0000);
+            MotionRead(obj, 1, D_8010CD28_three_door_monty[obj->work[0]][1] | 0xA0000);
             obj->trans.x = D_8010CD40_three_door_monty[obj->work[0]][0];
             work->unk_24 = obj->trans.y = 10.0f;
             obj->trans.z = D_8010CD40_three_door_monty[obj->work[0]][1] - 300.0f;
@@ -1055,9 +1055,9 @@ void func_80108C28_three_door_monty(omObjData *obj) {
             obj->scale.z = obj->scale.y = obj->scale.x = 1.0f;
             break;
         case 1:
-            obj->model[0] = func_8000B108_main(0xA008E, 0x2A9);
-            func_8000B460_main(obj, 0, D_8010CD28_three_door_monty[obj->work[0]][0] | 0xA0000);
-            func_8000B460_main(obj, 1, D_8010CD28_three_door_monty[obj->work[0]][1] | 0xA0000);
+            obj->model[0] = ModelRead3(0xA008E, 0x2A9);
+            MotionRead(obj, 0, D_8010CD28_three_door_monty[obj->work[0]][0] | 0xA0000);
+            MotionRead(obj, 1, D_8010CD28_three_door_monty[obj->work[0]][1] | 0xA0000);
             obj->trans.x = D_8010CD40_three_door_monty[obj->work[0]][0];
             work->unk_24 = obj->trans.y = 30.0f;
             obj->trans.z = D_8010CD40_three_door_monty[obj->work[0]][1] - 300.0f;
@@ -1065,28 +1065,28 @@ void func_80108C28_three_door_monty(omObjData *obj) {
             obj->scale.z = obj->scale.y = obj->scale.x = 1.0f;
             break;
         case 2:
-            obj->model[0] = func_8000B108_main(0xA00C4, 0x2A9);
-            func_8000B460_main(obj, 0, D_8010CD28_three_door_monty[obj->work[0]][0] | 0xA0000);
-            func_8000B460_main(obj, 1, D_8010CD28_three_door_monty[obj->work[0]][1] | 0xA0000);
+            obj->model[0] = ModelRead3(0xA00C4, 0x2A9);
+            MotionRead(obj, 0, D_8010CD28_three_door_monty[obj->work[0]][0] | 0xA0000);
+            MotionRead(obj, 1, D_8010CD28_three_door_monty[obj->work[0]][1] | 0xA0000);
             obj->trans.x = D_8010CD40_three_door_monty[obj->work[0]][0];
             work->unk_24 = obj->trans.y = 0.0f;
             obj->trans.z = D_8010CD40_three_door_monty[obj->work[0]][1] - 300.0f;
             obj->rot.x = obj->rot.y = obj->rot.z = 0.0f;
             obj->scale.z = obj->scale.y = obj->scale.x = 0.52f;
             D_8010EC46_three_door_monty = 255;
-            func_8001FA68_main(obj->model[0]);
-            func_8001F9E4_main(obj->model[0], D_8010EC46_three_door_monty);
+            Hu3DModelColorChangeInit(obj->model[0]);
+            Hu3DModelTPLvlSet(obj->model[0], D_8010EC46_three_door_monty);
             break;
     }
-    obj->model[1] = func_8000B0A0_main(0, 0xC9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 15.0f, 0.0f);
+    obj->model[1] = ModelRead(0, 0xC9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 15.0f, 0.0f);
     if (obj->work[0] == 2) {
-        func_8001FA68_main(obj->model[1]);
-        func_8001F9E4_main(obj->model[1], D_8010EC46_three_door_monty);
+        Hu3DModelColorChangeInit(obj->model[1]);
+        Hu3DModelTPLvlSet(obj->model[1], D_8010EC46_three_door_monty);
     } else {
-        func_8001C448_main(obj->model[1]);
-        func_8001C514_main(obj->model[1]);
+        Hu3DModelRemakeStatic(obj->model[1]);
+        Hu3DModelDynamicFree(obj->model[1]);
     }
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
@@ -1095,12 +1095,12 @@ void func_80108C28_three_door_monty(omObjData *obj) {
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
     work->unk_20 = 1.0f;
     Hu3DModelScaleSet(obj->model[1], work->unk_20, obj->scale.y, work->unk_20);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
-    func_8001C6A8_main(obj->model[0], 0.0f);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
     work->unk_08 = -1;
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
     obj->func = func_80108034_three_door_monty;
 }
 
@@ -1151,7 +1151,7 @@ void func_8010916C_three_door_monty(omObjData *obj) {
                 }
             }
             if (closed == 0) {
-                func_8001C258_main(obj->model[0], 4, 0);
+                Hu3DModelAttrChange(obj->model[0], 4, 0);
                 work->unk_18 += 0.1f;
                 if (work->unk_18 > 1.0f) {
                     work->unk_18 = 1.0f;
@@ -1164,7 +1164,7 @@ void func_8010916C_three_door_monty(omObjData *obj) {
             }
             break;
         case 5:
-            func_8001C92C_main(obj->model[0], 1.0f);
+            Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             if (HmfModelData[obj->model[0]].unk40 >= 60.0f && D_8010EC50_three_door_monty == 0) {
                 HuAudFXPlay(0x453);
                 D_8010EC50_three_door_monty = 1;
@@ -1199,9 +1199,9 @@ void func_8010916C_three_door_monty(omObjData *obj) {
                 work->unk_18 -= 0.1f;
             } else {
                 work->unk_18 = 0.1f;
-                func_8001C258_main(obj->model[0], 4, 4);
-                func_8001C6A8_main(obj->model[0], 0.0f);
-                func_8001C92C_main(obj->model[0], 0.0f);
+                Hu3DModelAttrChange(obj->model[0], 4, 4);
+                Hu3DMotionTimeSet(obj->model[0], 0.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 0.0f);
             }
             break;
     }
@@ -1212,16 +1212,16 @@ extern volatile f32 D_8010D698_three_door_monty;
 void func_8010916C_three_door_monty(omObjData *);
 
 void func_80109594_three_door_monty(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x4C000E, 0x2A9);
+    obj->model[0] = ModelRead3(0x4C000E, 0x2A9);
     D_8010D238_three_door_monty[0] = DataRead(0x4C0000);
     D_8010D238_three_door_monty[1] = DataRead(0x4C0001);
     D_8010D238_three_door_monty[2] = DataRead(0x4C0002);
     D_8010EC3E_three_door_monty = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010D238_three_door_monty[0], 0, D_8010CEFC_three_door_monty);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    func_8001C6A8_main(obj->model[0], 0.0f);
-    func_8001C92C_main(obj->model[0], 0.0f);
-    func_8001C258_main(obj->model[0], 4, 4);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
+    Hu3DMotionSpeedSet(obj->model[0], 0.0f);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
     obj->trans.x = 0.0f;
     obj->trans.y = 450.0f;
     obj->trans.z = 0.0f;
@@ -1229,7 +1229,7 @@ void func_80109594_three_door_monty(omObjData *obj) {
     obj->scale.x = 0.1f;
     obj->scale.y = D_8010D698_three_door_monty;
     obj->scale.z = 1.0f;
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_8010916C_three_door_monty;
 }
 
@@ -1282,13 +1282,13 @@ void func_80109890_three_door_monty(omObjData *obj) {
 
     switch (obj->work[0]) {
         case 0:
-            obj->model[0] = func_8000B108_main(0x4C000C, 0x2B9);
+            obj->model[0] = ModelRead3(0x4C000C, 0x2B9);
             break;
         case 1:
-            obj->model[0] = func_8000B108_main(0x4C000B, 0x2B9);
+            obj->model[0] = ModelRead3(0x4C000B, 0x2B9);
             break;
         case 2:
-            obj->model[0] = func_8000B108_main(0x4C000A, 0x2B9);
+            obj->model[0] = ModelRead3(0x4C000A, 0x2B9);
             break;
     }
     obj->trans.x = D_8010CD40_three_door_monty[obj->work[0]][0];
@@ -1303,7 +1303,7 @@ void func_80109890_three_door_monty(omObjData *obj) {
     obj->scale.y = 1.0f;
     obj->scale.z = 1.0f;
     Hu3DModelScaleSet(obj->model[0], obj->scale.x, obj->scale.y, obj->scale.z);
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     slot->state = 1;
     obj->func = func_8010973C_three_door_monty;
 }
@@ -1440,25 +1440,25 @@ void func_80109F0C_three_door_monty(omObjData *obj) {
         if (D_800D5558_main[obj->work[3]] & 0x8000) {
             player->time = (s16)D_8010D254_three_door_monty >= 34 ? D_8010D254_three_door_monty - (u8)(rand8() % 3) * 10 : D_8010D254_three_door_monty;
             func_801062F4_three_door_monty(obj, 4, 0, 3, 0, &player->motion);
-            func_8001C258_main(obj->model[2], 4, 0);
-            func_8001C258_main(obj->model[3], 4, 4);
-            func_8001C258_main(obj->model[4], 4, 4);
+            Hu3DModelAttrChange(obj->model[2], 4, 0);
+            Hu3DModelAttrChange(obj->model[3], 4, 4);
+            Hu3DModelAttrChange(obj->model[4], 4, 4);
             player->door = 2;
         }
         if (D_800D5558_main[obj->work[3]] & 0x4000) {
             player->time = (s16)D_8010D254_three_door_monty >= 34 ? D_8010D254_three_door_monty - (u8)(rand8() % 3) * 10 : D_8010D254_three_door_monty;
             func_801062F4_three_door_monty(obj, 4, 0, 3, 0, &player->motion);
-            func_8001C258_main(obj->model[2], 4, 4);
-            func_8001C258_main(obj->model[3], 4, 0);
-            func_8001C258_main(obj->model[4], 4, 4);
+            Hu3DModelAttrChange(obj->model[2], 4, 4);
+            Hu3DModelAttrChange(obj->model[3], 4, 0);
+            Hu3DModelAttrChange(obj->model[4], 4, 4);
             player->door = 1;
         }
         if (D_800D5558_main[obj->work[3]] & 0x2000) {
             player->time = (s16)D_8010D254_three_door_monty >= 34 ? D_8010D254_three_door_monty - (u8)(rand8() % 3) * 10 : D_8010D254_three_door_monty;
             func_801062F4_three_door_monty(obj, 4, 0, 3, 0, &player->motion);
-            func_8001C258_main(obj->model[2], 4, 4);
-            func_8001C258_main(obj->model[3], 4, 4);
-            func_8001C258_main(obj->model[4], 4, 0);
+            Hu3DModelAttrChange(obj->model[2], 4, 4);
+            Hu3DModelAttrChange(obj->model[3], 4, 4);
+            Hu3DModelAttrChange(obj->model[4], 4, 0);
             player->door = 0;
         }
     }
@@ -1607,11 +1607,11 @@ void func_8010A678_three_door_monty(omObjData *obj) {
                     case 2:
                         if (D_8010EC3C_three_door_monty >= 2) {
                             for (i = 0; i < 3; i++) {
-                                func_8001C258_main(obj->model[i + 2], 4, 4);
+                                Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
                             func_80106390_three_door_monty(obj, 6, 2, 0, &work->motion);
                             if (D_8010D244_three_door_monty[obj->work[0]] == 0) {
-                                func_8004ACE0_main(0x286, obj->work[0]);
+                                CharFXPlayPlayer(0x286, obj->work[0]);
                                 D_8010D244_three_door_monty[obj->work[0]] = 1;
                             }
                             if (work->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
@@ -1622,11 +1622,11 @@ void func_8010A678_three_door_monty(omObjData *obj) {
                     case 3:
                         if (D_8010EC3C_three_door_monty >= 2) {
                             for (i = 0; i < 3; i++) {
-                                func_8001C258_main(obj->model[i + 2], 4, 4);
+                                Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
                             func_80106390_three_door_monty(obj, 6, 2, 0, &work->motion);
                             if (D_8010D244_three_door_monty[obj->work[0]] == 0) {
-                                func_8004ACE0_main(0x286, obj->work[0]);
+                                CharFXPlayPlayer(0x286, obj->work[0]);
                                 D_8010D244_three_door_monty[obj->work[0]] = 1;
                             }
                             if (work->motion == 6 && D_800CCF58_main[HmfModelData[obj->model[0]].unk02].unk02 <= HmfModelData[obj->model[0]].unk40) {
@@ -1665,11 +1665,11 @@ void func_8010A678_three_door_monty(omObjData *obj) {
             if (work->unk14 != 0) {
                 if (D_8010EC3C_three_door_monty >= 2) {
                     for (i = 0; i < 3; i++) {
-                        func_8001C258_main(obj->model[i + 2], 4, 4);
+                        Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                     }
                     func_801062F4_three_door_monty(obj, 5, 0, 30, 0, &work->motion);
                     if (D_8010D244_three_door_monty[obj->work[0]] == 0) {
-                        func_80045ED0_main((D_8010CDA4_three_door_monty[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
+                        CharVoicePlay((D_8010CDA4_three_door_monty[GwPlayer[obj->work[0]].chr] << 16) | 0x2F);
                         D_8010D244_three_door_monty[obj->work[0]] = 1;
                     }
                 }
@@ -1680,7 +1680,7 @@ void func_8010A678_three_door_monty(omObjData *obj) {
                     case 2:
                         if (D_8010EC3C_three_door_monty >= 2) {
                             for (i = 0; i < 3; i++) {
-                                func_8001C258_main(obj->model[i + 2], 4, 4);
+                                Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
                             func_80106390_three_door_monty(obj, 6, 2, 0, &work->motion);
                             if (D_8010D230_three_door_monty >= 4 && D_8010D244_three_door_monty[obj->work[0]] == 0) {
@@ -1692,11 +1692,11 @@ void func_8010A678_three_door_monty(omObjData *obj) {
                     case 3:
                         if (D_8010EC3C_three_door_monty >= 2) {
                             for (i = 0; i < 3; i++) {
-                                func_8001C258_main(obj->model[i + 2], 4, 4);
+                                Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
                             }
                             func_80106390_three_door_monty(obj, 6, 2, 0, &work->motion);
                             if (D_8010D230_three_door_monty >= 4 && D_8010D244_three_door_monty[obj->work[0]] == 0) {
-                                func_80045ED0_main((D_8010CDA4_three_door_monty[GwPlayer[obj->work[0]].chr] << 16) | 0x36);
+                                CharVoicePlay((D_8010CDA4_three_door_monty[GwPlayer[obj->work[0]].chr] << 16) | 0x36);
                                 D_8010D244_three_door_monty[obj->work[0]] = 1;
                             }
                         check:
@@ -1720,7 +1720,7 @@ void func_8010A678_three_door_monty(omObjData *obj) {
     }
 }
 
-void func_8001EF6C_main(s16, s16, char *);
+void Hu3DModelHookSet(s16, s16, char *);
 extern s32 D_800A178C_main[][6];
 extern s32 D_8010CD58_three_door_monty[];
 
@@ -1729,23 +1729,23 @@ void func_8010B138_three_door_monty(omObjData *obj) {
     s8 chr = GwPlayer[obj->work[0]].chr;
     s16 i;
 
-    obj->model[0] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2A9);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 108));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 102));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 138));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 47));
-    func_8000B460_main(obj, 6, func_80017BB8_main(chr, 54));
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 2, 2);
+    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2A9);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 108));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 102));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 138));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 47));
+    MotionRead(obj, 6, HuCharDataIdGet(chr, 54));
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
     player->motion = 0;
-    obj->model[1] = func_8000B0A0_main(0, 0x14C9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
+    obj->model[1] = ModelRead(0, 0x14C9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
     switch (obj->work[1]) {
         case 0:
             obj->trans.x = -325.0f;
@@ -1774,20 +1774,20 @@ void func_8010B138_three_door_monty(omObjData *obj) {
     Hu3DModelRotSet(obj->model[0], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
     for (i = 0; i < 3; i++) {
-        obj->model[i + 2] = func_8000B108_main(D_8010CD58_three_door_monty[i] | 0x4C0000, 0xA9);
-        func_8001EF6C_main(obj->model[i + 2], obj->model[0], "item_hook");
-        func_8001C258_main(obj->model[i + 2], 0x4000, 0x4000);
+        obj->model[i + 2] = ModelRead3(D_8010CD58_three_door_monty[i] | 0x4C0000, 0xA9);
+        Hu3DModelHookSet(obj->model[i + 2], obj->model[0], "item_hook");
+        Hu3DModelAttrChange(obj->model[i + 2], 0x4000, 0x4000);
         if (i == 0) {
-            func_8001C258_main(obj->model[2], 4, 0);
+            Hu3DModelAttrChange(obj->model[2], 4, 0);
         } else {
-            func_8001C258_main(obj->model[i + 2], 4, 4);
+            Hu3DModelAttrChange(obj->model[i + 2], 4, 4);
         }
     }
-    func_8001C8A8_main(obj->model[0], 4);
-    func_8001C8A8_main(obj->model[1], 4);
-    func_8001C8A8_main(obj->model[2], 4);
-    func_8001C8A8_main(obj->model[3], 4);
-    func_8001C8A8_main(obj->model[4], 4);
+    Hu3DModelCameraSet(obj->model[0], 4);
+    Hu3DModelCameraSet(obj->model[1], 4);
+    Hu3DModelCameraSet(obj->model[2], 4);
+    Hu3DModelCameraSet(obj->model[3], 4);
+    Hu3DModelCameraSet(obj->model[4], 4);
     player->unk14 = 1;
     obj->func = func_8010A678_three_door_monty;
 }
@@ -1842,7 +1842,7 @@ void func_8010B5A8_three_door_monty(void) {
     }
 }
 
-void func_8000BD50_main(u16, s16);
+void espImageSet(u16, s16);
 extern s16 D_8010D256_three_door_monty;
 extern s16 D_8010EC40_three_door_monty;
 
@@ -1870,10 +1870,10 @@ void func_8010B7B8_three_door_monty(omObjData *obj) {
         case 4:
         case 5:
         case 6:
-            func_8000BB94_main(digit->unk_42);
+            espDispOff(digit->unk_42);
             break;
         case 7:
-            func_8000BB94_main(digit->unk_42);
+            espDispOff(digit->unk_42);
             if (obj->work[1] != 1) {
                 digit->unk_04 = (u8)(rand8() % 10);
             }
@@ -1892,14 +1892,14 @@ void func_8010B7B8_three_door_monty(omObjData *obj) {
             if (count >= 2) {
                 state = player[obj->work[0]]->state;
                 if ((state == 0 || state == 3) && D_8010EC3C_three_door_monty > 0) {
-                    func_8000BB54_main(digit->unk_42);
+                    espDispOn(digit->unk_42);
                     if (D_8010EC40_three_door_monty == 0) {
                         D_8010D256_three_door_monty = HuAudFXPlay(0x454);
                         D_8010EC40_three_door_monty = 1;
                     }
                     if (obj->work[1] == 1) {
                         digit->unk_04 = 11;
-                        func_8000BD50_main(digit->unk_42, digit->unk_04);
+                        espImageSet(digit->unk_42, digit->unk_04);
                     } else {
                         digit->unk_04++;
                         if (digit->unk_04 >= 10) {
@@ -1910,13 +1910,13 @@ void func_8010B7B8_three_door_monty(omObjData *obj) {
                                 if (D_8010EC32_three_door_monty < 50) {
                                     digit->unk_04 = player[obj->work[0]]->time / 1000;
                                 }
-                                func_8000BD50_main(digit->unk_42, digit->unk_04);
+                                espImageSet(digit->unk_42, digit->unk_04);
                                 break;
                             case 2:
                                 if (D_8010EC32_three_door_monty < 40) {
                                     digit->unk_04 = player[obj->work[0]]->time / 100 % 10;
                                 }
-                                func_8000BD50_main(digit->unk_42, digit->unk_04);
+                                espImageSet(digit->unk_42, digit->unk_04);
                                 break;
                             case 3:
                                 if (D_8010EC32_three_door_monty < 30) {
@@ -1929,10 +1929,10 @@ void func_8010B7B8_three_door_monty(omObjData *obj) {
                                         D_8010EC3C_three_door_monty = 2;
                                     }
                                 }
-                                func_8000BD50_main(digit->unk_42, digit->unk_04);
+                                espImageSet(digit->unk_42, digit->unk_04);
                                 break;
                             default:
-                                func_8000BD50_main(digit->unk_42, digit->unk_04);
+                                espImageSet(digit->unk_42, digit->unk_04);
                                 break;
                         }
                     }
@@ -1953,7 +1953,7 @@ typedef struct ThreeDoorMontyMarkRow {
     /* 0x00 */ ThreeDoorMontyMarkPos pos[4];
 } ThreeDoorMontyMarkRow; // sizeof 0x10
 
-void func_8000BD50_main(u16, s16);
+void espImageSet(u16, s16);
 extern ThreeDoorMontyMarkRow D_8010CD64_three_door_monty[];
 void func_8010B7B8_three_door_monty(omObjData *);
 
@@ -1974,20 +1974,20 @@ void func_8010BC08_three_door_monty(omObjData *obj) {
         players[i] = &D_8010D2E4_three_door_monty[i];
         objs[i] = players[i]->obj;
     }
-    mark->unk_40 = func_8000B838_main(0x31);
+    mark->unk_40 = espFileLoad(0x31);
     mark->unk_42 = InitEspriteSlot(mark->unk_40, 0, 0);
     if (obj->work[1] == 1) {
         mark->unk_04 = 11;
-        func_8000BD50_main(mark->unk_42, mark->unk_04);
+        espImageSet(mark->unk_42, mark->unk_04);
     } else {
         mark->unk_04 = (u8)rand8() % 10;
-        func_8000BD50_main(mark->unk_42, mark->unk_04);
+        espImageSet(mark->unk_42, mark->unk_04);
     }
     kind = (s16)objs[obj->work[0]]->work[1];
     row = D_8010CD64_three_door_monty;
     pos = row[kind].pos;
-    func_8000BBD4_main(mark->unk_42, pos[obj->work[1]].y, 0x8C);
-    func_8000BB94_main(mark->unk_42);
+    espPosSet(mark->unk_42, pos[obj->work[1]].y, 0x8C);
+    espDispOff(mark->unk_42);
     obj->func = func_8010B7B8_three_door_monty;
 }
 
@@ -2099,7 +2099,7 @@ void func_8010C2DC_three_door_monty(omObjData *obj) {
     for (i = 0; i < 3; i++) {
         DataClose(D_8010D238_three_door_monty[i]);
     }
-    func_80033354_main(D_8010EC3E_three_door_monty);
+    HmfAnimKill(D_8010EC3E_three_door_monty);
     osViBlack(0);
     omOvlReturnEx(1);
 }
@@ -2115,7 +2115,7 @@ void func_8010C390_three_door_monty(omObjData *obj) {
         WipeCreateOut(0, 20);
         obj->func = func_8010C358_three_door_monty;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -2175,7 +2175,7 @@ void func_8010C3E8_three_door_monty(omObjData *obj) {
             if (D_8010EC32_three_door_monty <= 0 || D_8010EC44_three_door_monty == 1) {
                 D_8010D254_three_door_monty = 0;
                 D_8010EC44_three_door_monty = 0;
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 func_801062E8_three_door_monty(7);
                 D_800D6A58_main = 0;
             } else {
@@ -2185,7 +2185,7 @@ void func_8010C3E8_three_door_monty(omObjData *obj) {
                     D_8010D254_three_door_monty += 10;
                 }
             }
-            func_8003F578_main((D_8010EC32_three_door_monty + 29) / 30);
+            GMesTimerValueSet((D_8010EC32_three_door_monty + 29) / 30);
             break;
         case 7:
             if ((u8)D_8010EC42_three_door_monty == 7) {
@@ -2313,8 +2313,8 @@ void func_8010CA48_three_door_monty(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 3;
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(3);
-    func_8000B710_main(3);
+    omCameraInit(3);
+    omCameraViewAddMulti(3);
     for (i = 0; i < 3; i++) {
         ScissorSet(i, D_8010CDD0_three_door_monty[i].scissor[0], D_8010CDD0_three_door_monty[i].scissor[1], D_8010CDD0_three_door_monty[i].scissor[2], D_8010CDD0_three_door_monty[i].scissor[3]);
         ViewportSet(i, D_8010CDD0_three_door_monty[i].viewport[0], D_8010CDD0_three_door_monty[i].viewport[1], D_8010CDD0_three_door_monty[i].viewport[2], D_8010CDD0_three_door_monty[i].viewport[3], D_8010CDD0_three_door_monty[i].viewport[4], D_8010CDD0_three_door_monty[i].viewport[5]);
@@ -2324,9 +2324,9 @@ void func_8010CA48_three_door_monty(void) {
 
 void func_8010CBBC_three_door_monty(void) {
     Hu3DAnimInit(0x32);
-    func_800142A0_main(0x32);
+    HmfSprInit(0x32);
     omInitObjMan(0x3C, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_8010CA48_three_door_monty();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
@@ -2339,8 +2339,8 @@ void func_8010CBBC_three_door_monty(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_80045010_main(D_8010D228_three_door_monty, 0);
-    func_80045010_main(D_8010D228_three_door_monty, 1);
+    GMesPreload(D_8010D228_three_door_monty, 0);
+    GMesPreload(D_8010D228_three_door_monty, 1);
     omAddObj(0x3E8, 0, 0, -1, func_8010C8C0_three_door_monty);
     omAddObj(0x3E8, 0, 0, -1, func_8010C390_three_door_monty);
     func_80105A74_three_door_monty();

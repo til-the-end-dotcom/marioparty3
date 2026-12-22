@@ -3,7 +3,7 @@
 #include "PR/viint.h"
 
 // libultra osViSetSpecialFeatures.
-void func_8007D740_main(u32 func) {
+void osViSetSpecialFeatures(u32 func) {
     register u32 saveMask = __osDisableInt();
 
     if (func & 1) {

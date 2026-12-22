@@ -2,12 +2,12 @@
 #include "PR/synthInternals.h"
 
 // libultra alSynStopVoice.
-void func_80078700_main(ALSynth *synth, ALVoice *v) {
+void alSynStopVoice(ALSynth *synth, ALVoice *v) {
     ALParam *update;
     ALFilter *f;
 
     if (v->pvoice != NULL) {
-        update = func_8007825C_main();
+        update = __allocParam();
         if (update != NULL) {
             update->delta = synth->paramSamples + v->pvoice->offset;
             update->type = AL_FILTER_STOP_VOICE;

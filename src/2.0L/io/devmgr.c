@@ -10,8 +10,8 @@ typedef struct {
     s32 (*edma)(OSPiHandle *, s32, u32, void *, u32);
 } OSDevMgr_;
 
-void func_80080A10_main(u32 mask);
-void func_800809D0_main(u32 mask);
+void __osResetGlobalIntMask(u32 mask);
+void __osSetGlobalIntMask(u32 mask);
 s32 __osEPiRawWriteIo(OSPiHandle *pihandle, u32 devAddr, u32 data);
 s32 __osEPiRawReadIo(OSPiHandle *pihandle, u32 devAddr, u32 *data);
 
@@ -46,7 +46,7 @@ void __osDevMgrMain(void *args) {
                 messageSend = 0;
             }
             osRecvMesg(dm->acsQueue, &dummy, OS_MESG_BLOCK);
-            func_80080A10_main(0x00100401);
+            __osResetGlobalIntMask(0x00100401);
             __osEPiRawWriteIo(mb->piHandle, 0x05000510, (info->bmCtlShadow | 0x80000000));
         readblock1:
             osRecvMesg(dm->evtQueue, &em, OS_MESG_BLOCK);
@@ -63,7 +63,7 @@ void __osDevMgrMain(void *args) {
                 }
                 blockInfo->errStatus = 4;
                 *(vu32 *)0xA4600010 = 2;
-                func_800809D0_main(0x00100C01);
+                __osSetGlobalIntMask(0x00100C01);
             }
             osSendMesg(mb->hdr.retQueue, mb, OS_MESG_NOBLOCK);
             if (messageSend == 1 && mb->piHandle->transferInfo.block[0].errStatus == 0) {

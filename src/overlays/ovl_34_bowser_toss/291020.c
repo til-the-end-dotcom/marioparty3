@@ -131,9 +131,9 @@ void func_8010C2DC_bowser_toss(void);
 extern s32 D_8010FB54_bowser_toss;
 
 double fmod(double, double);
-void func_8008A070_main(Mtx *);
-void func_80017D24_main(Mtx *, f32, f32, f32);
-void func_80017CD0_main(Mtx *, f32, f32, f32);
+void HuMtxIdentF(Mtx *);
+void Hu3DMtxRotApply(Mtx *, f32, f32, f32);
+void Hu3DMtxScaleApply(Mtx *, f32, f32, f32);
 
 extern s16 D_8010FB70_bowser_toss;
 
@@ -228,7 +228,7 @@ extern u8 D_8010FBB8_bowser_toss[];
 extern u16 D_800EC280_minigame;
 void func_800E5EA0_minigame(void *);
 u16 GWMgRecordGet(s32);
-void func_8000B710_main(s32);
+void omCameraViewAddMulti(s32);
 void func_80105C80_bowser_toss(omObjData *obj);
 
 extern Vec D_8010F278_bowser_toss[];
@@ -268,7 +268,7 @@ extern s32 fontcolor;
 
 extern s16 D_8010F324_bowser_toss[][5];
 extern RGBA D_8010F338_bowser_toss;
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 void func_8010AF38_bowser_toss(s16, Vec *, Vec *);
 
 void func_801059A0_bowser_toss(void) {
@@ -277,16 +277,16 @@ void func_801059A0_bowser_toss(void) {
 
     Hu3DAnimInit(50);
     omInitObjMan(50, 0);
-    func_8004A208_main();
-    func_800142A0_main(16);
+    omSysObjInit();
+    HmfSprInit(16);
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     omSetStatBit(obj, 0xA0);
     obj->work[0] = 2;
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 120.0f);
     ScissorSet(1, 0.0f, 121.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 240.0f, 511.0f);
@@ -315,8 +315,8 @@ void func_801059A0_bowser_toss(void) {
     func_800E5EA0_minigame(D_8010FBB8_bowser_toss);
     D_8010FB98_bowser_toss = HuMemAllocTag(0x20, 0x7918);
     memset(D_8010FB98_bowser_toss, 0, 0x20);
-    func_80045010_main(D_8010F530_bowser_toss, 1);
-    func_80045010_main(D_8010F53C_bowser_toss, 1);
+    GMesPreload(D_8010F530_bowser_toss, 1);
+    GMesPreload(D_8010F53C_bowser_toss, 1);
 }
 
 void func_80105C80_bowser_toss(omObjData *obj) {
@@ -363,14 +363,14 @@ void func_80105CEC_bowser_toss(omObjData *obj) {
             }
             break;
         case 3:
-            func_8003F578_main((D_8010FB60_bowser_toss-- + 28) / 30);
+            GMesTimerValueSet((D_8010FB60_bowser_toss-- + 28) / 30);
             if (D_8010FB60_bowser_toss <= 0) {
                 BowserTossThrower *first = (BowserTossThrower *)func_8010D98C_bowser_toss(D_800EC598_minigame[0]);
                 BowserTossThrower *second = (BowserTossThrower *)func_8010D98C_bowser_toss(D_800EC598_minigame[1]);
 
                 first->state = 3;
                 second->state = 3;
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 D_8010FB5C_bowser_toss = 0;
                 D_8010FB64_bowser_toss++;
             }
@@ -516,7 +516,7 @@ void func_80105CEC_bowser_toss(omObjData *obj) {
             if (D_8010FB5C_bowser_toss >= 15) {
                 WipeCreateOut(0, 16);
                 HuAudSeqFadeOut(16);
-                func_8004AB0C_main(16);
+                HuAudFXFadeOutAll(16);
                 D_8010FB5C_bowser_toss = 0;
                 D_8010FB64_bowser_toss++;
             }
@@ -533,7 +533,7 @@ void func_80105CEC_bowser_toss(omObjData *obj) {
 }
 
 void func_8010649C_bowser_toss(void) {
-    func_8004A950_main();
+    HuAudSeqStop();
     omOvlReturnEx(1);
 }
 
@@ -552,7 +552,7 @@ void func_801064C0_bowser_toss(omObjData *obj) {
         D_8010F194_bowser_toss = 16;
         WipeCreateOut(0, D_8010F196_bowser_toss[0]);
         HuAudSeqFadeOut(D_8010F196_bowser_toss[0]);
-        func_8004AB0C_main(D_8010F196_bowser_toss[0]);
+        HuAudFXFadeOutAll(D_8010F196_bowser_toss[0]);
     }
 }
 
@@ -624,7 +624,7 @@ extern s32 D_8010F228_bowser_toss[];
 void func_800E1BA8_minigame(omObjData *, s32, s32, u16, s32, s32);
 void func_800E5A00_minigame(omObjData *, s32, s32, s32, s32);
 s32 func_800E5690_minigame(omObjData *, s32);
-void func_8001EED8_main(s16, s16, s32);
+void Hu3DMotionOverlaySet(s16, s16, s32);
 void func_8010858C_bowser_toss(s16 index);
 s32 func_80108800_bowser_toss(s16 arg0);
 u32 func_8010D98C_bowser_toss(omObjData *obj);
@@ -652,24 +652,24 @@ void func_801067B0_bowser_toss(omObjData *obj) {
     data = obj->data;
     data->unk50 &= ~1;
     data->unkEC = 0;
-    obj->model[3] = func_8000B108_main(3, 0x68D);
-    obj->model[4] = func_8000B108_main(4, 0x68D);
-    obj->model[10] = func_8000B108_main(model | kind, 0x2AD);
-    func_8001C8A8_main(obj->model[0], 1 << thrower->id);
-    func_8001C8A8_main(obj->model[1], 1 << thrower->id);
-    func_8001C8A8_main(obj->model[10], 1 << thrower->id);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 3, func_80017BB8_main(chr, 4), 1, 19);
-    func_800E5A00_minigame(obj, 4, func_80017BB8_main(chr, 0x6D), 1, 0);
-    func_800E5A00_minigame(obj, 5, func_80017BB8_main(chr, 0x64), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 0x65), 1, 30);
+    obj->model[3] = ModelRead3(3, 0x68D);
+    obj->model[4] = ModelRead3(4, 0x68D);
+    obj->model[10] = ModelRead3(model | kind, 0x2AD);
+    Hu3DModelCameraSet(obj->model[0], 1 << thrower->id);
+    Hu3DModelCameraSet(obj->model[1], 1 << thrower->id);
+    Hu3DModelCameraSet(obj->model[10], 1 << thrower->id);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 4), 1, 19);
+    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 0x6D), 1, 0);
+    func_800E5A00_minigame(obj, 5, HuCharDataIdGet(chr, 0x64), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 0x65), 1, 30);
     voice = rand8() & 1;
-    func_800E5A00_minigame(obj, 7, func_80017BB8_main(chr, D_8010F220_bowser_toss[voice]), 1, 120);
+    func_800E5A00_minigame(obj, 7, HuCharDataIdGet(chr, D_8010F220_bowser_toss[voice]), 1, 120);
     thrower->unk14 = D_8010F1C0_bowser_toss[chr] | D_8010F220_bowser_toss[voice];
-    func_800E5A00_minigame(obj, 8, func_80017BB8_main(chr, D_8010F228_bowser_toss[rand8() & 1]), 1, 120);
+    func_800E5A00_minigame(obj, 8, HuCharDataIdGet(chr, D_8010F228_bowser_toss[rand8() & 1]), 1, 120);
     func_800E5690_minigame(obj, 5);
     HmfModelData[obj->model[0]].unk02 = obj->motion[5];
-    func_8001EED8_main(obj->model[0], obj->motion[6], 1);
+    Hu3DMotionOverlaySet(obj->model[0], obj->motion[6], 1);
     HmfModelData[obj->model[0]].unk5C = 0.0f;
     HmfModelData[obj->model[0]].unk58 = 0.0f;
     thrower->unk24 = D_8010F1E0_bowser_toss[chr];
@@ -750,7 +750,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                             thrower->unk4C = 1;
                             model->unk5C = 0.0f;
                             thrower->state = 2;
-                            thrower->unk10 = func_8004AC5C_main(0x4A6, thrower->id);
+                            thrower->unk10 = HuAudFXPlayPlayer(0x4A6, thrower->id);
                         } else {
                             thrower->unk44 = 0.0f;
                         }
@@ -924,7 +924,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                                 HuAudFXStop(thrower->unk10);
                             }
                             thrower->unk10 = -1;
-                            func_8004AC98_main(thrower->chr + 0xB0, thrower->id);
+                            HuAudFXPlayPlayerChecked(thrower->chr + 0xB0, thrower->id);
                             func_800E5690_minigame(obj, 0);
                             HmfModelData[obj->model[0]].unk06 = 0xFF;
                             thrower->unk3C = 0;
@@ -972,7 +972,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                         func_800E5690_minigame(obj, 3);
                         thrower->unk34 = 19.0f;
                         thrower->state = 7;
-                        func_8004AC98_main(thrower->chr + 0x3B, thrower->id);
+                        HuAudFXPlayPlayerChecked(thrower->chr + 0x3B, thrower->id);
                         d = (thrower->score - 400.0) / 400.0;
                         thrower->unk38 = (d + 1.0) * (0.3f * 30.0);
                     } else {
@@ -981,7 +981,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                         func_800E5690_minigame(obj, 3);
                         thrower->unk34 = 0.0f;
                         thrower->state = 8;
-                        func_8004AC98_main(thrower->chr + 0xB9, thrower->id);
+                        HuAudFXPlayPlayerChecked(thrower->chr + 0xB9, thrower->id);
                     }
                     break;
                 case 7:
@@ -991,7 +991,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     obj->rot.y = func_8010D6E0_bowser_toss(90.0f, obj->rot.y, 10.0f);
                     if (obj->trans.y <= 0.0f) {
                         func_800E5690_minigame(obj, 0);
-                        func_8004AC98_main(thrower->chr + 0x32, thrower->id);
+                        HuAudFXPlayPlayerChecked(thrower->chr + 0x32, thrower->id);
                         obj->trans.y = 0.0f;
                         thrower->state = 9;
                     }
@@ -1003,7 +1003,7 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
                     obj->rot.y = func_8010D6E0_bowser_toss(90.0f, obj->rot.y, 10.0f);
                     if (obj->trans.y <= 0.0f) {
                         func_800E5690_minigame(obj, 0);
-                        func_8004AC98_main(thrower->chr + 0x32, thrower->id);
+                        HuAudFXPlayPlayerChecked(thrower->chr + 0x32, thrower->id);
                         if (D_8010FB84_bowser_toss == -1) {
                             D_8010FB84_bowser_toss = HuAudFXPlay(0x4AA);
                         }
@@ -1031,14 +1031,14 @@ void func_80106BC4_bowser_toss(omObjData *obj) {
             switch (thrower->lost) {
                 case 0:
                     if (func_800E5690_minigame(obj, 7)) {
-                        func_80017790_main(obj->model[0], 2, thrower->chr, D_8010F154_bowser_toss[thrower->chr]);
-                        func_80045F1C_main(thrower->unk14, -1, thrower->id);
+                        HuCharTexAnimLoad(obj->model[0], 2, thrower->chr, D_8010F154_bowser_toss[thrower->chr]);
+                        CharVoicePlayPanPlayer(thrower->unk14, -1, thrower->id);
                         thrower->lost = -1;
                     }
                     break;
                 case 1:
                     if (func_800E5690_minigame(obj, 8)) {
-                        func_80017790_main(obj->model[0], 2, thrower->chr, D_8010F174_bowser_toss[thrower->chr]);
+                        HuCharTexAnimLoad(obj->model[0], 2, thrower->chr, D_8010F174_bowser_toss[thrower->chr]);
                         thrower->lost = -1;
                     }
                     break;
@@ -1201,7 +1201,7 @@ void func_801084DC_bowser_toss(void) {
 
 BowserTossAnimBuf *func_8010D9E0_bowser_toss(s16 model, s16 step, void *motion, s16 alt, s16 arg4);
 void func_8010DDC4_bowser_toss(BowserTossBuffers *buffers);
-void func_8001EF6C_main(s16, s16, char *);
+void Hu3DModelHookSet(s16, s16, char *);
 
 void func_8010858C_bowser_toss(s16 index) {
     BowserTossPlayer *player = ((BowserTossPlayer *)D_8010FB8C_bowser_toss) + index;
@@ -1231,9 +1231,9 @@ void func_8010858C_bowser_toss(s16 index) {
     func_8010DDC4_bowser_toss((BowserTossBuffers *)player->anim);
     player->anim = 0;
     if (index == 0) {
-        player->hook = func_8000B108_main(0x550000, 0x299);
-        player->rope = func_8000B108_main(0x550005, 0x29D);
-        player->ball = func_8000B108_main(0, 0x299);
+        player->hook = ModelRead3(0x550000, 0x299);
+        player->rope = ModelRead3(0x550005, 0x29D);
+        player->ball = ModelRead3(0, 0x299);
         Hu3DModelScaleSet(player->ball, 1.3f, 1.3f, 1.3f);
     } else {
         player->hook = Hu3DModelLink(((BowserTossPlayer *)D_8010FB8C_bowser_toss)->hook);
@@ -1241,20 +1241,20 @@ void func_8010858C_bowser_toss(s16 index) {
         player->ball = Hu3DModelLink(((BowserTossPlayer *)D_8010FB8C_bowser_toss)->ball);
         Hu3DModelScaleSet(player->ball, 1.3f, 1.3f, 1.3f);
     }
-    func_8001C258_main(player->hook, 0x4000, 0x4000);
-    func_8001EF6C_main(player->hook, player->obj->model[0], "item_hook");
+    Hu3DModelAttrChange(player->hook, 0x4000, 0x4000);
+    Hu3DModelHookSet(player->hook, player->obj->model[0], "item_hook");
     bit = 1 << index;
-    func_8001C8A8_main(player->hook, bit);
-    func_8001C8A8_main(player->rope, bit);
-    func_8001C8A8_main(player->ball, bit);
+    Hu3DModelCameraSet(player->hook, bit);
+    Hu3DModelCameraSet(player->rope, bit);
+    Hu3DModelCameraSet(player->ball, bit);
 }
 
 s32 func_80108800_bowser_toss(s16 arg0) {
     return (arg0 * 0x64) + D_8010FB8C_bowser_toss;
 }
 
-void func_80018044_main(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-void func_8002367C_main(f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxCat(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
+void Hu3DMtxCopy(f32 (*)[4], f32 (*)[4]);
 void func_80109DB8_bowser_toss(omObjData *obj, f32 rotY, Mtx *mtx);
 void func_80109E4C_bowser_toss(BowserTossPlayer *anim, f32 *out, f32 time);
 s16 func_80109F68_bowser_toss(f32 x, f32 y, f32 z, f32 vy);
@@ -1317,29 +1317,29 @@ void func_8010882C_bowser_toss(omObjData *obj) {
                     func_80109DB8_bowser_toss(obj, obj->rot.y, (Mtx *)world);
                     func_80109E4C_bowser_toss(player, hook[0], model->unk58);
                     if (model->unk06 != 0xFF) {
-                        func_80018044_main(hook, world, mtx);
+                        Hu3DMtxCat(hook, world, mtx);
                     } else {
-                        func_8002367C_main(mtx, world);
+                        Hu3DMtxCopy(mtx, world);
                     }
-                    func_80017C10_main((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
+                    Hu3DMtxTransApply((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
                     player->pos.x = mtx[3][0];
                     player->pos.z = mtx[3][2];
                 }
                 break;
             case 1:
-                func_8001C258_main(player->hook, 0x4000, 0);
+                Hu3DModelAttrChange(player->hook, 0x4000, 0);
                 func_80109DB8_bowser_toss(obj, 90.0f, (Mtx *)world);
                 func_80109E4C_bowser_toss(player, hook[0], model->unk58);
-                func_80018044_main(hook, world, mtx);
-                func_80017C10_main((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
+                Hu3DMtxCat(hook, world, mtx);
+                Hu3DMtxTransApply((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
                 player->pos.x = mtx[3][0];
                 player->pos.y = mtx[3][1];
                 player->pos.z = mtx[3][2];
                 player->rot.x = 360.0f - player->unk2C * 85.0f;
                 player->rot.y = 90.0f;
                 player->rot.z = 0.0f;
-                func_8001C258_main(player->hook, 4, 4);
-                func_8001C258_main(player->rope, 4, 0);
+                Hu3DModelAttrChange(player->hook, 4, 4);
+                Hu3DModelAttrChange(player->rope, 4, 0);
                 player->vel.x = fabs(cosdf(player->rot.x)) * player->unk28 * (0.95f * 80.0);
                 player->vel.y = fabs(sindf(player->rot.x)) * player->unk28 * (0.95f * 80.0);
                 player->vel.z = 0.0f;
@@ -1347,7 +1347,7 @@ void func_8010882C_bowser_toss(omObjData *obj) {
                 player->pos.y += player->vel.y;
                 player->unk22 = 0;
                 player->unk24 = func_80109F68_bowser_toss(player->pos.x, player->pos.y, player->vel.x, player->vel.y);
-                player->unk20 = func_8004AC5C_main(0x4A7, thrower->id);
+                player->unk20 = HuAudFXPlayPlayer(0x4A7, thrower->id);
                 if (player->unk20 != -1) {
                     HuAudFXPitchSet(player->unk20, player->unk22);
                 }
@@ -1403,7 +1403,7 @@ void func_8010882C_bowser_toss(omObjData *obj) {
                         HuAudFXStop(player->unk20);
                     }
                     player->unk20 = -1;
-                    func_8004AC5C_main(0x4A8, thrower->id);
+                    HuAudFXPlayPlayer(0x4A8, thrower->id);
                     omVibrate(thrower->player, 20, 0, 20);
                     if (player->unk28 < 0.4f) {
                         player->unk0A = 7;
@@ -1433,19 +1433,19 @@ void func_8010882C_bowser_toss(omObjData *obj) {
                 }
                 break;
             case 3:
-                func_8001C258_main(player->hook, 0x4000, 0);
+                Hu3DModelAttrChange(player->hook, 0x4000, 0);
                 func_80109DB8_bowser_toss(obj, 90.0f, (Mtx *)world);
                 func_80109E4C_bowser_toss(player, hook[0], 0.0f);
-                func_80018044_main(hook, world, mtx);
-                func_80017C10_main((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
+                Hu3DMtxCat(hook, world, mtx);
+                Hu3DMtxTransApply((Mtx *)mtx, 0.0f, 0.0f, 150.0f);
                 player->pos.x = mtx[3][0];
                 player->pos.y = mtx[3][1];
                 player->pos.z = mtx[3][2];
                 player->rot.x = 45.0f;
                 player->rot.y = 90.0f;
                 player->rot.z = 0.0f;
-                func_8001C258_main(player->hook, 4, 4);
-                func_8001C258_main(player->rope, 4, 0);
+                Hu3DModelAttrChange(player->hook, 4, 4);
+                Hu3DModelAttrChange(player->rope, 4, 0);
                 player->vel.y = 0.0f;
                 player->unk0A = 4;
             case 4:
@@ -1463,7 +1463,7 @@ void func_8010882C_bowser_toss(omObjData *obj) {
                         SPLASH_VEL(-(SPLASH_RAND() * 90.0), 0.1f * 50.0);
                         func_8010A2D4_bowser_toss(&pos, &vel, &scale, 1.0f, thrower->id);
                     }
-                    func_8004AC5C_main(0x4A8, thrower->id);
+                    HuAudFXPlayPlayer(0x4A8, thrower->id);
                     player->unk0A = 9;
                 }
                 break;
@@ -1529,12 +1529,12 @@ void func_8010882C_bowser_toss(omObjData *obj) {
         }
         Hu3DModelPosSet(player->hook, player->pos.x, player->pos.y, player->pos.z);
         Hu3DModelRotSet(player->hook, player->rot.x, player->rot.y, 0.0f);
-        func_8008A070_main((Mtx *)HmfModelData[player->hook].mtx);
-        func_80017D24_main((Mtx *)HmfModelData[player->hook].mtx, 0.0f, 0.0f, player->rot.z);
+        HuMtxIdentF((Mtx *)HmfModelData[player->hook].mtx);
+        Hu3DMtxRotApply((Mtx *)HmfModelData[player->hook].mtx, 0.0f, 0.0f, player->rot.z);
         Hu3DModelPosSet(player->rope, player->pos.x, player->pos.y, player->pos.z);
         Hu3DModelRotSet(player->rope, player->rot.x, player->rot.y, 0.0f);
-        func_8008A070_main((Mtx *)HmfModelData[player->rope].mtx);
-        func_80017D24_main((Mtx *)HmfModelData[player->rope].mtx, 0.0f, 0.0f, player->rot.z);
+        HuMtxIdentF((Mtx *)HmfModelData[player->rope].mtx);
+        Hu3DMtxRotApply((Mtx *)HmfModelData[player->rope].mtx, 0.0f, 0.0f, player->rot.z);
         Hu3DModelPosSet(player->ball, player->pos.x, 0.0f, player->pos.z);
         player->unk0C++;
     }
@@ -1542,10 +1542,10 @@ void func_8010882C_bowser_toss(omObjData *obj) {
 
 void func_80109DB8_bowser_toss(omObjData *obj, f32 rotY, Mtx *mtx) {
     fmod(rotY + obj->rot.y, 360.0);
-    func_8008A070_main(mtx);
-    func_80017C10_main(mtx, obj->trans.x, obj->trans.y, obj->trans.z);
-    func_80017D24_main(mtx, obj->rot.x, rotY, obj->rot.z);
-    func_80017CD0_main(mtx, obj->scale.x, obj->scale.y, obj->scale.z);
+    HuMtxIdentF(mtx);
+    Hu3DMtxTransApply(mtx, obj->trans.x, obj->trans.y, obj->trans.z);
+    Hu3DMtxRotApply(mtx, obj->rot.x, rotY, obj->rot.z);
+    Hu3DMtxScaleApply(mtx, obj->scale.x, obj->scale.y, obj->scale.z);
 }
 
 void func_8010D918_bowser_toss(f32 *from, f32 *to, f32 *out, f32 t);
@@ -1612,7 +1612,7 @@ void func_8010A028_bowser_toss(void) {
 
     sprite = func_8010AD54_bowser_toss(11);
     D_8010FB98_bowser_toss->sprite = sprite;
-    spr = func_80055194_main(sprite);
+    spr = HuSprResGet(sprite);
     D_8010FB90_bowser_toss = omAddObj(30, 0, 0, -1, func_8010A17C_bowser_toss);
     D_8010FB94_bowser_toss = spark = HuMemAllocTag(0x600, 31000);
     for (i = 0; i < 32; i++, spark++) {
@@ -1626,7 +1626,7 @@ void func_8010A028_bowser_toss(void) {
         spark->pos.x = spark->pos.y = spark->pos.z = 0.0f;
         spark->vel.x = spark->vel.y = spark->vel.z = 0.0f;
         spark->scale.x = spark->scale.y = spark->scale.z = 0.0f;
-        func_8001C258_main(spark->model, 4, 4);
+        Hu3DModelAttrChange(spark->model, 4, 4);
         hmf = &HmfModelData[spark->model];
         hmf->unk40 = 0.0f;
     }
@@ -1638,7 +1638,7 @@ void func_8010A17C_bowser_toss(omObjData *obj) {
     HmfModel *hmf;
     s32 i;
 
-    spr = func_80055194_main(D_8010FB98_bowser_toss->sprite);
+    spr = HuSprResGet(D_8010FB98_bowser_toss->sprite);
     spark = D_8010FB94_bowser_toss;
     for (i = 0; i < 32; i++, spark++) {
         if (spark->active == 0) {
@@ -1668,7 +1668,7 @@ void func_8010A17C_bowser_toss(omObjData *obj) {
 }
 
 s32 func_8010A2D4_bowser_toss(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 layer) {
-    HuSprite_Unk84_Struct *spr = func_80055194_main(D_8010FB98_bowser_toss->sprite);
+    HuSprite_Unk84_Struct *spr = HuSprResGet(D_8010FB98_bowser_toss->sprite);
     BowserTossSpark *spark;
     HmfModel *model;
     s32 i;
@@ -1703,8 +1703,8 @@ s32 func_8010A2D4_bowser_toss(Vec *pos, Vec *vel, Vec *scale, f32 speed, s16 lay
         spark->speed = speed;
         spark->frame = 0.0f;
         func_8010EC10_bowser_toss(spark->model, spr, 0, &D_8010F150_bowser_toss);
-        func_8001C258_main(spark->model, 4, 0);
-        func_8001C8A8_main(spark->model, 1 << layer);
+        Hu3DModelAttrChange(spark->model, 4, 0);
+        Hu3DModelCameraSet(spark->model, 1 << layer);
         model->unk40 = 0.0f;
         model->pos.x = spark->pos.x;
         model->pos.y = spark->pos.y;
@@ -1732,19 +1732,19 @@ void func_8010A500_bowser_toss(omObjData *obj) {
     s32 j;
 
     *D_8010FB98_bowser_toss->unk00 = func_8010AD54_bowser_toss(0x550006);
-    spr = func_80055194_main(*D_8010FB98_bowser_toss->unk00);
+    spr = HuSprResGet(*D_8010FB98_bowser_toss->unk00);
     for (i = 0; i < 2; i++) {
         base = i * 14;
         n = 0;
         if (i == 0) {
-            obj->model[base + n] = func_8000B108_main(0x550001, 0xB9);
+            obj->model[base + n] = ModelRead3(0x550001, 0xB9);
         } else {
             obj->model[base + n] = Hu3DModelLink(obj->model[0]);
         }
         n++;
         if (i == 0) {
-            obj->model[base + n] = func_8000B108_main(0x550003, 0xB9);
-            obj->model[base + n + 1] = func_8000B108_main(0x550004, 0xB9);
+            obj->model[base + n] = ModelRead3(0x550003, 0xB9);
+            obj->model[base + n + 1] = ModelRead3(0x550004, 0xB9);
         } else {
             obj->model[base + n] = Hu3DModelLink(obj->model[n]);
             obj->model[base + n + 1] = Hu3DModelLink(obj->model[n + 1]);
@@ -1754,7 +1754,7 @@ void func_8010A500_bowser_toss(omObjData *obj) {
         }
         n += 5;
         if (i == 0) {
-            obj->model[base + n] = func_8000B108_main(0x550002, 0x99);
+            obj->model[base + n] = ModelRead3(0x550002, 0x99);
         } else {
             obj->model[base + n] = Hu3DModelLink(obj->model[n]);
         }
@@ -1772,15 +1772,15 @@ void func_8010A500_bowser_toss(omObjData *obj) {
         }
         for (j = base; j < base + 14; j++) {
             Hu3DModelPosSet(obj->model[j], D_8010F278_bowser_toss[j - base].x, D_8010F278_bowser_toss[j - base].y, D_8010F278_bowser_toss[j - base].z);
-            func_8001C8A8_main(obj->model[j], 1 << i);
+            Hu3DModelCameraSet(obj->model[j], 1 << i);
         }
     }
     D_8010FB98_bowser_toss->unk08 = func_8010AD54_bowser_toss(0x55000A);
     group = HuSprGrpCreate(1, 0);
-    func_80055024_main(group, 0, D_8010FB98_bowser_toss->unk08, 0);
-    func_80054904_main(group, 0, 0xA0, 0x78);
-    func_800550F4_main(group, 0, 0);
-    func_80054FF8_main(group, 0, 0);
+    HuSprResSet(group, 0, D_8010FB98_bowser_toss->unk08, 0);
+    HuSprPosSet(group, 0, 0xA0, 0x78);
+    HuSprAnmModeSet(group, 0, 0);
+    HuSprImageSet(group, 0, 0);
     HuSprAttrSet(group, 0, 0x1000);
     obj->func = func_8010A908_bowser_toss;
 }
@@ -1790,11 +1790,11 @@ static inline s32 BowserTossCellGet(f32 x) {
 }
 
 static inline void BowserTossTileShow(omObjData *obj, s32 idx, s32 odd, s32 j, s16 cell) {
-    func_8001C258_main(obj->model[idx + D_8010F324_bowser_toss[odd][j]], 4, 0);
+    Hu3DModelAttrChange(obj->model[idx + D_8010F324_bowser_toss[odd][j]], 4, 0);
     Hu3DModelPosSet(obj->model[idx + D_8010F324_bowser_toss[odd][j]], cell * 704.502487182617188 + 955.695037841796875, 0.0f, 0.0f);
 }
 void func_8010A908_bowser_toss(omObjData *obj) {
-    HuSprite_Unk84_Struct *spr = func_80055194_main(*D_8010FB98_bowser_toss->unk00);
+    HuSprite_Unk84_Struct *spr = HuSprResGet(*D_8010FB98_bowser_toss->unk00);
     s16 cell;
     s32 base;
     s32 k;
@@ -1811,9 +1811,9 @@ void func_8010A908_bowser_toss(omObjData *obj) {
             n = 0;
         }
         if (n >= 2) {
-            func_8001C258_main(obj->model[base + k], 4, 4);
+            Hu3DModelAttrChange(obj->model[base + k], 4, 4);
         } else {
-            func_8001C258_main(obj->model[base + k], 4, 0);
+            Hu3DModelAttrChange(obj->model[base + k], 4, 0);
         }
         k++;
         for (j = 0; j < 5; j++) {
@@ -1821,7 +1821,7 @@ void func_8010A908_bowser_toss(omObjData *obj) {
             cell = n + j;
 
             if (CenterM[i].x == Center.x) {
-                func_8001C258_main(obj->model[base + k + D_8010F324_bowser_toss[odd][j]], 4, 4);
+                Hu3DModelAttrChange(obj->model[base + k + D_8010F324_bowser_toss[odd][j]], 4, 4);
             } else {
                 BowserTossTileShow(obj, base + k, odd, j, cell);
             }
@@ -1842,12 +1842,12 @@ void func_8010A908_bowser_toss(omObjData *obj) {
             sign = start + j - 1;
             if (sign >= 20) {
                 sign = 19;
-                func_8001C258_main(obj->model[base + k + j], 4, 4);
+                Hu3DModelAttrChange(obj->model[base + k + j], 4, 4);
             } else if (sign < 0) {
                 sign = 0;
-                func_8001C258_main(obj->model[base + k + j], 4, 0);
+                Hu3DModelAttrChange(obj->model[base + k + j], 4, 0);
             } else {
-                func_8001C258_main(obj->model[base + k + j], 4, 0);
+                Hu3DModelAttrChange(obj->model[base + k + j], 4, 0);
             }
             func_8010EC10_bowser_toss(obj->model[base + k + j], spr, sign, &D_8010F338_bowser_toss);
         }
@@ -1860,7 +1860,7 @@ s32 func_8010AD54_bowser_toss(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = DataRead(arg0);
-    temp_s1 = func_80055810_main(temp_v0);
+    temp_s1 = HuSprResRead(temp_v0);
     DataClose(temp_v0);
     return temp_s1 & 0xFFFF;
 }
@@ -1873,7 +1873,7 @@ typedef struct BowserTossGaugeRect {
 } BowserTossGaugeRect;
 extern BowserTossGaugeRect D_8010F33C_bowser_toss[2];
 extern s16 D_8010FB9C_bowser_toss[2];
-void func_800555E8_main(s16, s16, u16, u16, u16, u16);
+void HuSprScissorSet(s16, s16, u16, u16, u16, u16);
 
 void func_8010AD98_bowser_toss(void) {
     s32 i;
@@ -1886,12 +1886,12 @@ void func_8010AD98_bowser_toss(void) {
     for (i = 0; i < 2; i++) {
         D_8010FB9C_bowser_toss[i] = group = HuSprGrpCreate(4, 0);
         for (j = 0; j < 4; j++) {
-            func_80055024_main(group, j, D_8010FB98_bowser_toss->gauge[0], 0);
-            func_80054904_main(group, j, D_8010F33C_bowser_toss[i].x, D_8010F33C_bowser_toss[i].y);
-            func_800550F4_main(group, j, 0);
-            func_80054FF8_main(group, j, 0);
+            HuSprResSet(group, j, D_8010FB98_bowser_toss->gauge[0], 0);
+            HuSprPosSet(group, j, D_8010F33C_bowser_toss[i].x, D_8010F33C_bowser_toss[i].y);
+            HuSprAnmModeSet(group, j, 0);
+            HuSprImageSet(group, j, 0);
             HuSprAttrSet(group, j, 0x483C);
-            func_800555E8_main(group, j, D_8010F33C_bowser_toss[i].x, D_8010F33C_bowser_toss[i].y,
+            HuSprScissorSet(group, j, D_8010F33C_bowser_toss[i].x, D_8010F33C_bowser_toss[i].y,
                                D_8010F33C_bowser_toss[i].w, D_8010F33C_bowser_toss[i].h);
         }
     }
@@ -1938,12 +1938,12 @@ void func_8010AF38_bowser_toss(s16 no, Vec *center, Vec *rot) {
         row = 0;
     }
     tile = &D_8010F350_bowser_toss[row];
-    func_80054904_main(group, 0, x, y);
-    func_80055024_main(group, 0, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
-    func_80054FF8_main(group, 0, tile->frame);
-    func_80054904_main(group, 1, x + signX * 320.0f, y);
-    func_80055024_main(group, 1, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
-    func_80054FF8_main(group, 1, tile->frame);
+    HuSprPosSet(group, 0, x, y);
+    HuSprResSet(group, 0, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
+    HuSprImageSet(group, 0, tile->frame);
+    HuSprPosSet(group, 1, x + signX * 320.0f, y);
+    HuSprResSet(group, 1, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
+    HuSprImageSet(group, 1, tile->frame);
     if (signY >= 0.0f) {
         row++;
     } else {
@@ -1955,12 +1955,12 @@ void func_8010AF38_bowser_toss(s16 no, Vec *center, Vec *rot) {
         row = 0;
     }
     tile = &D_8010F350_bowser_toss[row];
-    func_80054904_main(group, 2, x, y - signY * 120.0f);
-    func_80055024_main(group, 2, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
-    func_80054FF8_main(group, 2, tile->frame);
-    func_80054904_main(group, 3, x + signX * 320.0f, y - signY * 120.0f);
-    func_80055024_main(group, 3, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
-    func_80054FF8_main(group, 3, tile->frame);
+    HuSprPosSet(group, 2, x, y - signY * 120.0f);
+    HuSprResSet(group, 2, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
+    HuSprImageSet(group, 2, tile->frame);
+    HuSprPosSet(group, 3, x + signX * 320.0f, y - signY * 120.0f);
+    HuSprResSet(group, 3, *(tile->sprite + D_8010FB98_bowser_toss->unk00), tile->frame);
+    HuSprImageSet(group, 3, tile->frame);
 }
 void func_8010B7AC_bowser_toss(void);
 
@@ -1973,14 +1973,14 @@ void func_8010B41C_bowser_toss(void) {
     D_8010FB98_bowser_toss->unk0C = func_8010AD54_bowser_toss(0x31);
     D_8010FB98_bowser_toss->unk0E = func_8010AD54_bowser_toss(0x55000B);
     D_8010FB98_bowser_toss->unk10 = func_8010AD54_bowser_toss(0x55000C);
-    spr = func_80055194_main(D_8010FB98_bowser_toss->unk10);
+    spr = HuSprResGet(D_8010FB98_bowser_toss->unk10);
     for (i = 0; i < spr->unk10; i++) {
         spr->unk00[i].unk08 = 8;
         spr->unk00[i].unk0A = 8;
     }
     D_8010FB98_bowser_toss->unk12 = func_8010AD54_bowser_toss(0x32);
     D_8010FB98_bowser_toss->unk14 = func_8010AD54_bowser_toss(0x55000D);
-    spr = func_80055194_main(D_8010FB98_bowser_toss->unk14);
+    spr = HuSprResGet(D_8010FB98_bowser_toss->unk14);
     for (i = 0; i < spr->unk10; i++) {
         spr->unk00[i].unk08 = 8;
         spr->unk00[i].unk0A = 8;
@@ -2004,30 +2004,30 @@ void func_8010B41C_bowser_toss(void) {
                 case 3:
                 case 7:
                     if (i != 2) {
-                        func_80055024_main(entry->unk_00, j, D_8010FB98_bowser_toss->unk0C, 0);
+                        HuSprResSet(entry->unk_00, j, D_8010FB98_bowser_toss->unk0C, 0);
                     } else {
-                        func_80055024_main(entry->unk_00, j, D_8010FB98_bowser_toss->unk12, 0);
+                        HuSprResSet(entry->unk_00, j, D_8010FB98_bowser_toss->unk12, 0);
                     }
                     HuSprScaleSet(entry->unk_00, j, 1.2f, 1.2f);
                     break;
                 case 4:
                 case 5:
                     if (i != 2) {
-                        func_80055024_main(entry->unk_00, j, D_8010FB98_bowser_toss->unk10, 0);
+                        HuSprResSet(entry->unk_00, j, D_8010FB98_bowser_toss->unk10, 0);
                     } else {
-                        func_80055024_main(entry->unk_00, j, D_8010FB98_bowser_toss->unk14, 0);
+                        HuSprResSet(entry->unk_00, j, D_8010FB98_bowser_toss->unk14, 0);
                     }
                     if (i != 2 && j == 5) {
                         HuSprScaleSet(entry->unk_00, j, 0.88f, 0.88f);
                     }
                     break;
                 default:
-                    func_80055024_main(entry->unk_00, j, D_8010FB98_bowser_toss->unk0E, 0);
+                    HuSprResSet(entry->unk_00, j, D_8010FB98_bowser_toss->unk0E, 0);
                     HuSprScaleSet(entry->unk_00, j, 0.75f, 0.75f);
                     break;
             }
-            func_800550F4_main(entry->unk_00, j, 0);
-            func_80054FF8_main(entry->unk_00, j, 0);
+            HuSprAnmModeSet(entry->unk_00, j, 0);
+            HuSprImageSet(entry->unk_00, j, 0);
             HuSprAttrSet(entry->unk_00, j, 0x903C);
         }
     }
@@ -2056,29 +2056,29 @@ void func_8010B7AC_bowser_toss(void) {
         done = 0;
         switch (p->unk_04) {
             case 1:
-                func_80054904_main(p->unk_00, 6, D_8010F378_bowser_toss[n][6][0], D_8010F378_bowser_toss[n][6][1]);
-                func_80055458_main(p->unk_00, 6, 0);
+                HuSprPosSet(p->unk_00, 6, D_8010F378_bowser_toss[n][6][0], D_8010F378_bowser_toss[n][6][1]);
+                HuSprAlphaSet(p->unk_00, 6, 0);
                 HuSprAttrReset(p->unk_00, 6, 0x8000);
                 p->unk_04 = 2;
                 p->unk_02 = 0;
                 break;
             case 2:
                 t = p->unk_02 / 15.0f;
-                func_80055458_main(p->unk_00, 6, t * 256.0f);
+                HuSprAlphaSet(p->unk_00, 6, t * 256.0f);
                 if (p->unk_02 >= 15.0f) {
-                    func_80055458_main(p->unk_00, 6, 0x100);
+                    HuSprAlphaSet(p->unk_00, 6, 0x100);
                     p->unk_04 = 31;
                     p->unk_02 = 0;
                 }
                 break;
             case 3:
                 for (i = 0; i < 6; i++) {
-                    func_80054904_main(p->unk_00, i, D_8010F378_bowser_toss[n][i][0], D_8010F378_bowser_toss[n][i][1]);
+                    HuSprPosSet(p->unk_00, i, D_8010F378_bowser_toss[n][i][0], D_8010F378_bowser_toss[n][i][1]);
                     HuSprAttrReset(p->unk_00, i, 0x8000);
                 }
-                func_80054904_main(p->unk_00, 7, D_8010F378_bowser_toss[n][7][0], D_8010F378_bowser_toss[n][7][1]);
-                func_80054FF8_main(p->unk_00, 4, 1);
-                func_80054FF8_main(p->unk_00, 5, 0);
+                HuSprPosSet(p->unk_00, 7, D_8010F378_bowser_toss[n][7][0], D_8010F378_bowser_toss[n][7][1]);
+                HuSprImageSet(p->unk_00, 4, 1);
+                HuSprImageSet(p->unk_00, 5, 0);
                 p->unk_04 = 4;
                 p->unk_02 = 0;
                 break;
@@ -2101,9 +2101,9 @@ void func_8010B7AC_bowser_toss(void) {
                         if (digits[0] > 0) {
                             HuSprAttrReset(p->unk_00, 7, 0x8000);
                         }
-                        func_80054FF8_main(p->unk_00, 7, (s16)digits[i]);
+                        HuSprImageSet(p->unk_00, 7, (s16)digits[i]);
                     } else {
-                        func_80054FF8_main(p->unk_00, i - 1, (s16)digits[i]);
+                        HuSprImageSet(p->unk_00, i - 1, (s16)digits[i]);
                     }
                 }
                 if (done) {
@@ -2130,12 +2130,12 @@ void func_8010B7AC_bowser_toss(void) {
                 break;
             case 16:
                 for (i = 0; i < 6; i++) {
-                    func_80054904_main(p->unk_00, i, D_8010F378_bowser_toss[n][i][0], D_8010F378_bowser_toss[n][i][1]);
+                    HuSprPosSet(p->unk_00, i, D_8010F378_bowser_toss[n][i][0], D_8010F378_bowser_toss[n][i][1]);
                     HuSprAttrReset(p->unk_00, i, 0x8000);
                 }
-                func_80054904_main(p->unk_00, 7, D_8010F378_bowser_toss[n][7][0], D_8010F378_bowser_toss[n][7][1]);
-                func_80054FF8_main(p->unk_00, 4, 1);
-                func_80054FF8_main(p->unk_00, 5, 0);
+                HuSprPosSet(p->unk_00, 7, D_8010F378_bowser_toss[n][7][0], D_8010F378_bowser_toss[n][7][1]);
+                HuSprImageSet(p->unk_00, 4, 1);
+                HuSprImageSet(p->unk_00, 5, 0);
                 val = p->unk_0C;
                 for (i = 0; i < 5; i++) {
                     digits[i] = val / D_8010F3D8_bowser_toss[i];
@@ -2149,9 +2149,9 @@ void func_8010B7AC_bowser_toss(void) {
                         if (digits[0] > 0) {
                             HuSprAttrReset(p->unk_00, 7, 0x8000);
                         }
-                        func_80054FF8_main(p->unk_00, 7, (s16)digits[i]);
+                        HuSprImageSet(p->unk_00, 7, (s16)digits[i]);
                     } else {
-                        func_80054FF8_main(p->unk_00, i - 1, (s16)digits[i]);
+                        HuSprImageSet(p->unk_00, i - 1, (s16)digits[i]);
                     }
                 }
                 p->unk_04 = 64;
@@ -2171,9 +2171,9 @@ void func_8010B7AC_bowser_toss(void) {
                         if (digits[0] > 0) {
                             HuSprAttrReset(p->unk_00, 7, 0x8000);
                         }
-                        func_80054FF8_main(p->unk_00, 7, (s16)digits[i]);
+                        HuSprImageSet(p->unk_00, 7, (s16)digits[i]);
                     } else {
-                        func_80054FF8_main(p->unk_00, i - 1, (s16)digits[i]);
+                        HuSprImageSet(p->unk_00, i - 1, (s16)digits[i]);
                     }
                 }
                 p->unk_04 = 19;
@@ -2192,11 +2192,11 @@ void func_8010B7AC_bowser_toss(void) {
                 }
                 s = sindf(t * 180.0f);
                 d = D_8010F378_bowser_toss[n][7][0] - c;
-                func_80054904_main(p->unk_00, 7, c + d * (s + 1.0f), D_8010F378_bowser_toss[n][7][1]);
+                HuSprPosSet(p->unk_00, 7, c + d * (s + 1.0f), D_8010F378_bowser_toss[n][7][1]);
                 HuSprScaleSet(p->unk_00, i, s * 1.2f + 1.2, s * 1.2f + 1.2);
                 for (i = 0; i < 6; i++) {
                     d = D_8010F378_bowser_toss[n][i][0] - c;
-                    func_80054904_main(p->unk_00, i, c + d * (s + 1.0f), D_8010F378_bowser_toss[n][i][1]);
+                    HuSprPosSet(p->unk_00, i, c + d * (s + 1.0f), D_8010F378_bowser_toss[n][i][1]);
                     if (i < 4) {
                         HuSprScaleSet(p->unk_00, i, s * 1.2f + 1.2, s * 1.2f + 1.2);
                     } else {
@@ -2213,7 +2213,7 @@ void func_8010B7AC_bowser_toss(void) {
                 c = func_8010D8A0_bowser_toss(t, 0.0f, 81.0f);
                 s = func_8010D8A0_bowser_toss(t, 0.0f, -35.0f);
                 for (i = 0; i < 8; i++) {
-                    func_80054904_main(p->unk_00, i, D_8010F378_bowser_toss[n][i][0] + (s16)c, D_8010F378_bowser_toss[n][i][1] + (s16)s);
+                    HuSprPosSet(p->unk_00, i, D_8010F378_bowser_toss[n][i][0] + (s16)c, D_8010F378_bowser_toss[n][i][1] + (s16)s);
                 }
                 if (p->unk_02 >= 15.0f) {
                     p->unk_04 = 64;
@@ -2698,7 +2698,7 @@ u32 func_8010D98C_bowser_toss(omObjData *obj) {
     return color.rgba;
 }
 
-s16 func_8002C834_main(HmfData *, void *);
+s16 Hu3DObjIndexGet(HmfData *, void *);
 void func_8010DB9C_bowser_toss(s16, s16, BowserTossAnimBuf *, s16, s16, s16);
 
 BowserTossAnimBuf *func_8010D9E0_bowser_toss(s16 model, s16 step, void *motion, s16 alt, s16 arg4) {
@@ -2713,7 +2713,7 @@ BowserTossAnimBuf *func_8010D9E0_bowser_toss(s16 model, s16 step, void *motion, 
         sprite = &D_800CCF58_main[HmfModelData[model].unk02];
     }
     hmf = HmfModelData[model].hmf;
-    count = func_8002C834_main(hmf, motion);
+    count = Hu3DObjIndexGet(hmf, motion);
     buf = HuMemAlloc(sizeof(BowserTossAnimBuf));
     buf->frameData = HuMemAlloc(((sprite->unk02 + step) / step) * 64);
     buf->keys = HuMemAlloc(hmf->unk16 * 2);
@@ -2728,8 +2728,8 @@ extern void *D_800D04B4_main;
 extern s16 D_800CD1B0_main;
 extern s16 D_800D138A_main;
 extern f32 D_800D5A00_main[4][4];
-void func_8002DFF8_main(HmfData *, f32, D_800CCF58_main_Struct *, s32);
-void func_80016C2C_main(HmfData *, s32, s16);
+void Hu3DMotionExec(HmfData *, f32, D_800CCF58_main_Struct *, s32);
+void Hu3DNodeMtxWalk(HmfData *, s32, s16);
 
 void func_8010DB9C_bowser_toss(s16 model, s16 step, BowserTossAnimBuf *buf, s16 count, s16 alt, s16 frame) {
     HmfData *hmf = HmfModelData[model].hmf;
@@ -2743,17 +2743,17 @@ void func_8010DB9C_bowser_toss(s16 model, s16 step, BowserTossAnimBuf *buf, s16 
     guMtxIdentF(D_800D5A00_main);
     if (alt != 0) {
         for (i = 0; i < sub->unk02; i += step) {
-            func_8002DFF8_main(hmf, frame, main, 1);
-            func_8002DFF8_main(hmf, i, sub, 0);
+            Hu3DMotionExec(hmf, frame, main, 1);
+            Hu3DMotionExec(hmf, i, sub, 0);
             D_800D138A_main = 0;
-            func_80016C2C_main(hmf, 0, count);
+            Hu3DNodeMtxWalk(hmf, 0, count);
         }
     } else {
         for (i = 0; i < main->unk02; i += step) {
-            func_8002DFF8_main(hmf, i, main, 1);
-            func_8002DFF8_main(hmf, frame, sub, 0);
+            Hu3DMotionExec(hmf, i, main, 1);
+            Hu3DMotionExec(hmf, frame, sub, 0);
             D_800D138A_main = 0;
-            func_80016C2C_main(hmf, 0, count);
+            Hu3DNodeMtxWalk(hmf, 0, count);
         }
     }
 }
@@ -2774,7 +2774,7 @@ s32 func_8010DDFC_bowser_toss(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2) 
     s32 var_s1;
 
     temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = func_8001A894_main(0x8C1, temp_v0_0, 4);
+    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
@@ -2877,7 +2877,7 @@ s32 func_8010DDFC_bowser_toss(HuSprite_Unk84_Struct *arg0, RGBA *arg1, u8 arg2) 
 s32 func_8010EA0C_bowser_toss(HuSprite_Unk84_Struct *arg0, u16 arg1, RGBA *arg2) {
     HmfModel *model = &HmfModelData[arg1];
     HmfData *src = model->hmf;
-    s32 id = func_8001A894_main(model->unk18, NULL, 4);
+    s32 id = Hu3DDisplayListModelCreate(model->unk18, NULL, 4);
     HmfData *dst = HmfModelData[id].hmf;
     Gfx *gfx;
     s32 i;

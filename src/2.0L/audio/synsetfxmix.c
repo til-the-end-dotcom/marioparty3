@@ -2,12 +2,12 @@
 #include "PR/synthInternals.h"
 
 // libultra alSynSetFXMix.
-void func_80078970_main(ALSynth *synth, ALVoice *v, u8 fxmix) {
+void alSynSetFXMix(ALSynth *synth, ALVoice *v, u8 fxmix) {
     ALParam *update;
     ALFilter *f;
 
     if (v->pvoice != NULL) {
-        update = func_8007825C_main();
+        update = __allocParam();
         if (update != NULL) {
             update->delta = synth->paramSamples + v->pvoice->offset;
             update->type = AL_FILTER_SET_FXAMT;

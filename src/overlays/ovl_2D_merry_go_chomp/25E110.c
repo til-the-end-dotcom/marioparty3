@@ -236,12 +236,12 @@ s32 func_80105CE4_merry_go_chomp(s32 arg0) {
 }
 
 void func_80105D38_merry_go_chomp(omObjData *obj, u16 motion, s16 attr) {
-    func_8001C5B4_main(obj->model[0], obj->motion[motion]);
-    func_8001C814_main(obj->model[0], attr, attr);
+    Hu3DMotionCopy(obj->model[0], obj->motion[motion]);
+    Hu3DMotionAttrChange(obj->model[0], attr, attr);
 }
 
 void func_80105DA0_merry_go_chomp(omObjData *obj, u16 motion, s16 start, s16 end, s16 attr) {
-    func_8001C624_main(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
+    Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
 }
 
 void func_80105E0C_merry_go_chomp(f32 x0, f32 z0, f32 x1, f32 z1, f32 *outX, f32 *outZ, f32 *outRot, f32 max) {
@@ -344,12 +344,12 @@ void func_8010637C_merry_go_chomp(void) {
 void func_80106384_merry_go_chomp(omObjData *obj) {
     D_8010C544_merry_go_chomp = 160.0f;
     D_8010C548_merry_go_chomp = 107.0f;
-    D_8010C540_merry_go_chomp = func_8000B838_main(0x4E0000);
+    D_8010C540_merry_go_chomp = espFileLoad(0x4E0000);
     D_8010C542_merry_go_chomp = InitEspriteSlot(D_8010C540_merry_go_chomp, 0, 0);
-    func_8000BC48_main(D_8010C542_merry_go_chomp, 0x5000);
-    func_8000BBD4_main(D_8010C542_merry_go_chomp, D_8010C544_merry_go_chomp, D_8010C548_merry_go_chomp);
-    D_8010C414_merry_go_chomp = func_80055194_main(func_8000B838_main(0x4E0001));
-    func_8001C8A8_main(func_8001AC8C_main(0, func_80106054_merry_go_chomp, 2), 1);
+    espAttrSet(D_8010C542_merry_go_chomp, 0x5000);
+    espPosSet(D_8010C542_merry_go_chomp, D_8010C544_merry_go_chomp, D_8010C548_merry_go_chomp);
+    D_8010C414_merry_go_chomp = HuSprResGet(espFileLoad(0x4E0001));
+    Hu3DModelCameraSet(Hu3DHookFuncCreate(0, func_80106054_merry_go_chomp, 2), 1);
     obj->model[0] = -1;
     obj->func = (void (*)(omObjData *))func_8010637C_merry_go_chomp;
 }
@@ -368,9 +368,9 @@ extern f32 D_8010CD04_merry_go_chomp;
 extern f32 D_8010CD08_merry_go_chomp;
 
 void func_801064E8_merry_go_chomp(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x4E0004, 0x2B9);
-    obj->model[1] = func_8000B108_main(0x4E0005, 0x2B9);
-    obj->model[2] = func_8000B108_main(0x4E0002, 0x2B9);
+    obj->model[0] = ModelRead3(0x4E0004, 0x2B9);
+    obj->model[1] = ModelRead3(0x4E0005, 0x2B9);
+    obj->model[2] = ModelRead3(0x4E0002, 0x2B9);
     obj->trans.x = -500.0f;
     D_8010CD04_merry_go_chomp = obj->trans.y = 0.0f;
     obj->trans.z = -400.0f;
@@ -378,9 +378,9 @@ void func_801064E8_merry_go_chomp(omObjData *obj) {
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, D_8010CD04_merry_go_chomp, D_8010CD08_merry_go_chomp);
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, 0.0f);
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
-    func_8001C8A8_main(obj->model[2], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[2], 2);
     obj->func = (void (*)(omObjData *))func_801064E0_merry_go_chomp;
 }
 
@@ -431,9 +431,9 @@ void func_80106668_merry_go_chomp(omObjData *obj) {
                     if (obj->trans.y > -650.0f) {
                         obj->trans.y -= 15.0f;
                     } else {
-                        func_8001C258_main(obj->model[work->unk_04], 4, 4);
+                        Hu3DModelAttrChange(obj->model[work->unk_04], 4, 4);
                         work->unk_04++;
-                        func_8001C258_main(obj->model[work->unk_04], 4, 0);
+                        Hu3DModelAttrChange(obj->model[work->unk_04], 4, 0);
                         work->unk_06 = 1;
                         if (D_8010C4CE_merry_go_chomp == 0) {
                             obj->rot.y = 0.0f;
@@ -469,12 +469,12 @@ extern s16 D_8010D1E8_merry_go_chomp;
 void func_80106668_merry_go_chomp(omObjData *obj);
 
 void func_80106920_merry_go_chomp(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x4E0006, 0x2B9);
-    obj->model[1] = func_8000B108_main(0x4E0007, 0x2B9);
-    obj->model[2] = func_8000B108_main(0x4E0008, 0x2B9);
-    func_8001C258_main(obj->model[2], 4, 4);
-    obj->model[3] = func_8000B108_main(0x4E0009, 0x2B9);
-    func_8001C258_main(obj->model[3], 4, 4);
+    obj->model[0] = ModelRead3(0x4E0006, 0x2B9);
+    obj->model[1] = ModelRead3(0x4E0007, 0x2B9);
+    obj->model[2] = ModelRead3(0x4E0008, 0x2B9);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
+    obj->model[3] = ModelRead3(0x4E0009, 0x2B9);
+    Hu3DModelAttrChange(obj->model[3], 4, 4);
     D_8010D1E8_merry_go_chomp = 1;
     obj->trans.x = 0.0f;
     obj->trans.y = 500.0f;
@@ -488,10 +488,10 @@ void func_80106920_merry_go_chomp(omObjData *obj) {
     D_8010C4BE_merry_go_chomp[2] = 1;
     D_8010C4BE_merry_go_chomp[3] = 1;
     D_8010C4BE_merry_go_chomp[4] = 1;
-    func_8001C8A8_main(obj->model[0], 1);
-    func_8001C8A8_main(obj->model[1], 1);
-    func_8001C8A8_main(obj->model[2], 1);
-    func_8001C8A8_main(obj->model[3], 1);
+    Hu3DModelCameraSet(obj->model[0], 1);
+    Hu3DModelCameraSet(obj->model[1], 1);
+    Hu3DModelCameraSet(obj->model[2], 1);
+    Hu3DModelCameraSet(obj->model[3], 1);
     obj->func = func_80106668_merry_go_chomp;
 }
 
@@ -525,7 +525,7 @@ void func_80106AF4_merry_go_chomp(omObjData *obj) {
         if (entry->se != 0) {
             HuAudFXStop(entry->se);
         }
-        entry->se = func_8004ACE0_main(0x28, obj->work[0]);
+        entry->se = CharFXPlayPlayer(0x28, obj->work[0]);
     }
     obj->work[2] = (obj->work[2] + 1) % 11;
 }
@@ -535,7 +535,7 @@ typedef struct MotionCtl {
     s16 unk4;
     s16 motion;
 } MotionCtl;
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 extern s32 D_8010C140_merry_go_chomp[];
 
 void func_80106B9C_merry_go_chomp(omObjData *obj, s8 motion) {
@@ -575,11 +575,11 @@ void func_80106B9C_merry_go_chomp(omObjData *obj, s8 motion) {
                 attr = 2;
                 break;
         }
-        func_8001C92C_main(obj->model[0], 1.0f);
+        Hu3DMotionSpeedSet(obj->model[0], 1.0f);
         func_80105DA0_merry_go_chomp(obj, motion, 0, 5, attr);
         ctl->motion = motion;
         if (motion == 9) {
-            func_80045ED0_main((D_8010C140_merry_go_chomp[chr] << 16) | 0x30);
+            CharVoicePlay((D_8010C140_merry_go_chomp[chr] << 16) | 0x30);
         }
     }
 }
@@ -720,7 +720,7 @@ void func_80107664_merry_go_chomp(omObjData *obj) {
     point->z = (point->z - obj->trans.z) / 15.0f;
     point->rotY = atan2df(point->x, point->z);
     func_80105D38_merry_go_chomp(obj, 6, 0);
-    func_8001C92C_main(obj->model[0], 1.5f);
+    Hu3DMotionSpeedSet(obj->model[0], 1.5f);
     entry->unk6 = 6;
 }
 
@@ -917,7 +917,7 @@ void func_80107E34_merry_go_chomp(omObjData *obj) {
             break;
         case 4:
             func_80106B9C_merry_go_chomp(obj, 2);
-            func_8001C258_main(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
             obj->rot.y = 210.0f;
             if (obj->trans.y < 630.0f) {
                 obj->trans.y += 10.0f;
@@ -933,9 +933,9 @@ void func_80107E34_merry_go_chomp(omObjData *obj) {
             break;
         case 5:
             if (point->unk1D == 0) {
-                func_8004ACE0_main(0x3A, obj->work[0]);
+                CharFXPlayPlayer(0x3A, obj->work[0]);
             }
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
             func_801077D0_merry_go_chomp(obj);
             point->unk1F = 1;
             obj->trans.y += D_8010C160_merry_go_chomp[point->unk1D];
@@ -945,7 +945,7 @@ void func_80107E34_merry_go_chomp(omObjData *obj) {
                 point->unk1F = 0;
                 func_80106B9C_merry_go_chomp(obj, 0);
                 point->state++;
-                func_8004ACE0_main(0x31, obj->work[0]);
+                CharFXPlayPlayer(0x31, obj->work[0]);
             }
             break;
         case 6:
@@ -1082,7 +1082,7 @@ void func_80108A88_merry_go_chomp(omObjData *obj) {
 
     if (entry->unk4 != 0) {
         if (entry->unk4 == 2) {
-            func_8001C92C_main(obj->model[0], 1.0f);
+            Hu3DMotionSpeedSet(obj->model[0], 1.0f);
             entry->unk4 = 3;
         }
         return;
@@ -1120,7 +1120,7 @@ void func_80108A88_merry_go_chomp(omObjData *obj) {
         case 2:
             if (obj->work[1] == D_8010DEDD_merry_go_chomp) {
                 if (D_8010C4B2_merry_go_chomp == 0) {
-                    func_8004ACE0_main(0x3A, obj->work[0]);
+                    CharFXPlayPlayer(0x3A, obj->work[0]);
                 }
                 if (D_8010C4B2_merry_go_chomp < 15) {
                     point->unk1F = 1;
@@ -1134,7 +1134,7 @@ void func_80108A88_merry_go_chomp(omObjData *obj) {
                     func_80106B9C_merry_go_chomp(obj, 0);
                 }
                 if (D_8010C4B2_merry_go_chomp == 15) {
-                    func_8004ACE0_main(0x31, obj->work[0]);
+                    CharFXPlayPlayer(0x31, obj->work[0]);
                     point->unk1F = 0;
                     entry->angle = func_801059BC_merry_go_chomp(atan2df(obj->trans.x, obj->trans.z), 0.0f);
                     entry->radius = sqrtf(obj->trans.x * obj->trans.x + obj->trans.z * obj->trans.z);
@@ -1169,7 +1169,7 @@ void func_80108A88_merry_go_chomp(omObjData *obj) {
             } else if (point->zone == -1) {
                 if (func_80105F40_merry_go_chomp(obj, 270.0f) == 0) {
                     func_80106B9C_merry_go_chomp(obj, 7);
-                    func_8004ACE0_main(0x286, obj->work[0]);
+                    CharFXPlayPlayer(0x286, obj->work[0]);
                     entry->unk4 = 1;
                 }
             } else if (func_80105F40_merry_go_chomp(obj, 0.0f) == 0) {
@@ -1214,7 +1214,7 @@ void func_80108A88_merry_go_chomp(omObjData *obj) {
     Hu3DModelScaleSet(obj->model[1], entry->scale, 1.0f, entry->scale);
 }
 
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 void func_80108A88_merry_go_chomp(omObjData *);
 extern s32 D_800A178C_main[][6];
 extern f32 D_8010C1B8_merry_go_chomp[];
@@ -1225,31 +1225,31 @@ void func_801090B0_merry_go_chomp(omObjData *obj) {
     MerryGoChompEntry84 *entry = &D_8010C794_merry_go_chomp[no];
     u16 chr = GwPlayer[no].chr;
 
-    obj->model[0] = func_8000B108_main(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 2));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 21));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 8));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 139));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 41));
-    func_8000B460_main(obj, 7, func_80017BB8_main(chr, 122));
-    func_8000B460_main(obj, 6, func_80017BB8_main(chr, 4));
-    func_8000B460_main(obj, 8, func_80017BB8_main(chr, 51));
-    func_8000B460_main(obj, 9, func_80017BB8_main(chr, 48));
-    func_8000B460_main(obj, 10, func_80017BB8_main(chr, 55));
-    obj->model[1] = func_8000B0A0_main(0, 0xC9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 0.0f, 0.0f);
+    obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2B9);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 2));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 21));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 8));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 139));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 41));
+    MotionRead(obj, 7, HuCharDataIdGet(chr, 122));
+    MotionRead(obj, 6, HuCharDataIdGet(chr, 4));
+    MotionRead(obj, 8, HuCharDataIdGet(chr, 51));
+    MotionRead(obj, 9, HuCharDataIdGet(chr, 48));
+    MotionRead(obj, 10, HuCharDataIdGet(chr, 55));
+    obj->model[1] = ModelRead(0, 0xC9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 0.0f, 0.0f);
     omSetTra(obj, D_8010C1B8_merry_go_chomp[obj->work[1]], 505.0f, D_8010C1C8_merry_go_chomp[obj->work[1]]);
     omSetRot(obj, 0.0f, 330.0f, 0.0f);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     entry->scale = 1.0f;
     func_80105D38_merry_go_chomp(obj, 0, 2);
     entry->unk6 = 0;
-    func_8001C8A8_main(obj->model[0], 2);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[1], 2);
     D_8010C420_merry_go_chomp[no].x = 0.0f;
     D_8010C420_merry_go_chomp[no].z = 0.0f;
     D_8010C420_merry_go_chomp[no].rotY = 0.0f;
@@ -1451,7 +1451,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
                     }
                     if (w->unk06 != 2) {
                         func_80105DA0_merry_go_chomp(obj, 2, 0, 10, 2);
-                        func_8001C92C_main(obj->model[0], 2.0f);
+                        Hu3DMotionSpeedSet(obj->model[0], 2.0f);
                         w->unk06 = 2;
                         w->unk34 = 5.0f;
                         w->unk38 = 90.0f;
@@ -1494,12 +1494,12 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
                 }
                 mdl = obj->model[0];
                 if ((u8)((s32)HmfModelData[mdl].unk40 - 25) < 5) {
-                    func_8001C92C_main(mdl, 0.0f);
+                    Hu3DMotionSpeedSet(mdl, 0.0f);
                 }
                 if (w->unk04 == 10) {
-                    func_8001C258_main(eff->model[0], 4, 0);
-                    func_8001C92C_main(eff->model[0], 1.0f);
-                    func_8001C6A8_main(eff->model[0], 0.0f);
+                    Hu3DModelAttrChange(eff->model[0], 4, 0);
+                    Hu3DMotionSpeedSet(eff->model[0], 1.0f);
+                    Hu3DMotionTimeSet(eff->model[0], 0.0f);
                     eff->scale.x = eff->scale.y = eff->scale.z = 2.5f;
                     eff->trans.x = player->trans.x;
                     eff->trans.y = 250.0f;
@@ -1514,7 +1514,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
                     obj->trans.y = 0.0f;
                     obj->trans.x = -700.0f;
                     w->unk2C = 100.0f;
-                    func_8001C92C_main(obj->model[0], 2.0f);
+                    Hu3DMotionSpeedSet(obj->model[0], 2.0f);
                     w->unk20 = player->trans.x;
                     w->unk24 = player->trans.z;
                 }
@@ -1523,7 +1523,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
         case 6:
             if (w->unk06 != 1) {
                 func_80105D38_merry_go_chomp(obj, 1, 2);
-                func_8001C92C_main(obj->model[0], 1.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 1.0f);
                 w->unk06 = 1;
             }
             obj->rot.z = 0.0f;
@@ -1542,7 +1542,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
             }
             if (w->unk06 != 2) {
                 func_80105DA0_merry_go_chomp(obj, 2, 0, 10, 2);
-                func_8001C92C_main(obj->model[0], 2.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 2.0f);
                 w->unk06 = 2;
                 w->unk34 = 5.0f;
                 w->unk38 = 90.0f;
@@ -1558,12 +1558,12 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
                 }
                 mdl = obj->model[0];
                 if ((u8)((s32)HmfModelData[mdl].unk40 - 25) < 5) {
-                    func_8001C92C_main(mdl, 0.0f);
+                    Hu3DMotionSpeedSet(mdl, 0.0f);
                 }
                 if (w->unk04 == 10) {
-                    func_8001C258_main(eff->model[0], 4, 0);
-                    func_8001C92C_main(eff->model[0], 1.0f);
-                    func_8001C6A8_main(eff->model[0], 0.0f);
+                    Hu3DModelAttrChange(eff->model[0], 4, 0);
+                    Hu3DMotionSpeedSet(eff->model[0], 1.0f);
+                    Hu3DMotionTimeSet(eff->model[0], 0.0f);
                     eff->scale.x = eff->scale.y = eff->scale.z = 2.5f;
                     eff->trans.x = player->trans.x;
                     eff->trans.y = 250.0f;
@@ -1578,7 +1578,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
                     obj->trans.y = 0.0f;
                     obj->trans.x = -700.0f;
                     w->unk2C = 100.0f;
-                    func_8001C92C_main(obj->model[0], 2.0f);
+                    Hu3DMotionSpeedSet(obj->model[0], 2.0f);
                     w->unk20 = player->trans.x;
                     w->unk24 = player->trans.z;
                 }
@@ -1595,7 +1595,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
                 player->trans.y = 110.0f;
                 player->trans.z += 50.0f;
                 func_80106B9C_merry_go_chomp(player, 3);
-                func_8001C92C_main(obj->model[0], 0.0f);
+                Hu3DMotionSpeedSet(obj->model[0], 0.0f);
                 HuAudFXPlay(0x476);
                 if (!(GwPlayer[player->work[0]].stat & 1)) {
                     omVibrate(player->work[0], 10, 0, 10);
@@ -1606,7 +1606,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
                 }
                 eff->scale.z = eff->scale.y = eff->scale.x = eff->scale.x - 0.49;
                 if (eff->scale.x < 0.1) {
-                    func_8001C258_main(eff->model[0], 4, 4);
+                    Hu3DModelAttrChange(eff->model[0], 4, 4);
                 }
             }
             func_80105E0C_merry_go_chomp(w->unk20, w->unk24, obj->trans.x, obj->trans.z, &w->unk18, &w->unk1C,
@@ -1661,18 +1661,18 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
         case 4:
             if (w->unk0A < 16) {
                 if (w->unk0A == 0) {
-                    func_8004ACE0_main(0x3A, player->work[0]);
+                    CharFXPlayPlayer(0x3A, player->work[0]);
                 }
                 player->trans.y += D_8010C160_merry_go_chomp[w->unk0A];
                 func_801077D0_merry_go_chomp(player);
                 player->rot.y = 0.0f;
                 func_80105D38_merry_go_chomp(player, 4, 2);
                 pw->unk_06 = 0;
-                func_8001C92C_main(player->model[0], 0.0f);
+                Hu3DMotionSpeedSet(player->model[0], 0.0f);
                 Hu3DModelPosSet(player->model[1], player->trans.x, 5.0f, player->trans.z);
             }
             if (w->unk0A == 16) {
-                func_8004ACE0_main(0x31, player->work[0]);
+                CharFXPlayPlayer(0x31, player->work[0]);
                 pw->unk_04 = 2;
             }
             if (++w->unk0A >= 11) {
@@ -1705,7 +1705,7 @@ void func_80109A04_merry_go_chomp(omObjData *obj) {
     }
 }
 
-void func_80088800_main(f32 (*)[4], f32, f32, f32);
+void HuMtxTransF(f32 (*)[4], f32, f32, f32);
 extern MerryGoChompPos D_8010C214_merry_go_chomp;
 extern MerryGoChompPos D_8010C4D0_merry_go_chomp[];
 
@@ -1717,24 +1717,24 @@ void func_8010A9D0_merry_go_chomp(omObjData *obj) {
     s16 i;
 
     anim = DataRead(0xA00E5);
-    obj->model[0] = func_8000B108_main(0xA00D9, 0x2A9);
+    obj->model[0] = ModelRead3(0xA00D9, 0x2A9);
     HmfAnimCreate(HmfModelData[obj->model[0]].hmf, anim, 0, "c165n_4_DEF");
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
     DataClose(anim);
-    func_8000B460_main(obj, 0, 0xA00DD);
-    func_8000B460_main(obj, 1, 0xA00E3);
-    func_8000B460_main(obj, 2, 0xA00DB);
-    obj->model[1] = func_8000B108_main(0xA00E4, 0x2B9);
+    MotionRead(obj, 0, 0xA00DD);
+    MotionRead(obj, 1, 0xA00E3);
+    MotionRead(obj, 2, 0xA00DB);
+    obj->model[1] = ModelRead3(0xA00E4, 0x2B9);
     model = obj->model[1];
     for (i = 2; i < 6; i++) {
         obj->model[i] = Hu3DModelLink(model);
     }
-    link = obj->model[6] = func_8000B0A0_main(0, 0xC9);
-    func_8001C2FC_main(obj->model[6], 0x80000000, 0);
-    func_8001C448_main(obj->model[6]);
-    func_8001C514_main(obj->model[6]);
-    func_80088800_main(HmfModelData[obj->model[6]].mtx, 0.0f, 0.0f, 0.0f);
+    link = obj->model[6] = ModelRead(0, 0xC9);
+    Hu3DModelObjAllAttrChange(obj->model[6], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[6]);
+    Hu3DModelDynamicFree(obj->model[6]);
+    HuMtxTransF(HmfModelData[obj->model[6]].mtx, 0.0f, 0.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[6], 2.5f, 1.0f, 2.5f);
     for (i = 7; i < 12; i++) {
         obj->model[i] = Hu3DModelLink(link);
@@ -1745,7 +1745,7 @@ void func_8010A9D0_merry_go_chomp(omObjData *obj) {
     omSetRot(obj, 0.0f, 60.0f, 0.0f);
     Hu3DModelPosSet(obj->model[6], obj->trans.x, obj->trans.y, obj->trans.z);
     for (i = 0; i < 7; i++) {
-        func_8001C8A8_main(obj->model[i], 2);
+        Hu3DModelCameraSet(obj->model[i], 2);
     }
     for (i = 1; i < 6; i++) {
         D_8010C4D0_merry_go_chomp[i].x = (5 - i) * 45 + D_8010C214_merry_go_chomp.x + 20.0f;
@@ -1754,8 +1754,8 @@ void func_8010A9D0_merry_go_chomp(omObjData *obj) {
         Hu3DModelPosSet(obj->model[i + 6], D_8010C4D0_merry_go_chomp[i].x, 5.0f, D_8010C4D0_merry_go_chomp[i].z);
         Hu3DModelScaleSet(obj->model[i + 6], 0.8f, 1.0f, 0.8f);
     }
-    func_8001C258_main(obj->model[5], 4, 4);
-    func_8001C258_main(obj->model[11], 4, 4);
+    Hu3DModelAttrChange(obj->model[5], 4, 4);
+    Hu3DModelAttrChange(obj->model[11], 4, 4);
     obj->func = func_80109A04_merry_go_chomp;
 }
 
@@ -1767,12 +1767,12 @@ void func_8010AE24_merry_go_chomp(void) {
 }
 
 void func_8010AE2C_merry_go_chomp(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x4E0003, 0x2B9);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C92C_main(obj->model[0], 0.0f);
+    obj->model[0] = ModelRead3(0x4E0003, 0x2B9);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DMotionSpeedSet(obj->model[0], 0.0f);
     obj->scale.x = obj->scale.y = obj->scale.z = 2.5f;
     obj->rot.y = 270.0f;
-    func_8001C8A8_main(obj->model[0], 2);
+    Hu3DModelCameraSet(obj->model[0], 2);
     obj->func = func_8010AE24_merry_go_chomp;
 }
 
@@ -1802,13 +1802,13 @@ void func_8010AF08_merry_go_chomp(void) {
         case 1:
             if (D_8010C4B2_merry_go_chomp > 0) {
                 D_8010C4B2_merry_go_chomp--;
-                func_8003F578_main((D_8010C4B2_merry_go_chomp + 29) / 30);
+                GMesTimerValueSet((D_8010C4B2_merry_go_chomp + 29) / 30);
             } else {
-                func_8003F5C0_main();
+                GMesTimerEnd();
             }
             if (D_8010DEDC_merry_go_chomp != 0) {
                 D_8010DEDC_merry_go_chomp = 0;
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 D_8010C4B2_merry_go_chomp = 0;
                 D_8010C4B0_merry_go_chomp = 2;
             }
@@ -2038,7 +2038,7 @@ void func_8010BBD8_merry_go_chomp(omObjData *obj) {
         WipeCreateOut(0, 20);
         obj->func = func_8010BBA0_merry_go_chomp;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -2128,8 +2128,8 @@ void func_8010BEBC_merry_go_chomp(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 2;
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     for (i = 0; i < 2; i++) {
         ScissorSet(i, D_8010C258_merry_go_chomp[i].scissor[0], D_8010C258_merry_go_chomp[i].scissor[1], D_8010C258_merry_go_chomp[i].scissor[2], D_8010C258_merry_go_chomp[i].scissor[3]);
         ViewportSet(i, D_8010C258_merry_go_chomp[i].viewport[0], D_8010C258_merry_go_chomp[i].viewport[1], D_8010C258_merry_go_chomp[i].viewport[2], D_8010C258_merry_go_chomp[i].viewport[3], D_8010C258_merry_go_chomp[i].viewport[4], D_8010C258_merry_go_chomp[i].viewport[5]);
@@ -2139,9 +2139,9 @@ void func_8010BEBC_merry_go_chomp(void) {
 
 void func_8010C030_merry_go_chomp(void) {
     Hu3DAnimInit(0x32);
-    func_800142A0_main(0x32);
+    HmfSprInit(0x32);
     omInitObjMan(0x3C, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_8010BEBC_merry_go_chomp();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
@@ -2151,8 +2151,8 @@ void func_8010C030_merry_go_chomp(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_80045010_main(D_8010C400_merry_go_chomp, 0);
-    func_80045010_main(D_8010C400_merry_go_chomp, 1);
+    GMesPreload(D_8010C400_merry_go_chomp, 0);
+    GMesPreload(D_8010C400_merry_go_chomp, 1);
     omAddObj(0x5DC, 0, 0, -1, func_8010BDE8_merry_go_chomp);
     omAddObj(0x5DC, 0, 0, -1, func_8010BBD8_merry_go_chomp);
     func_80105A74_merry_go_chomp();

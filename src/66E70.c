@@ -10,17 +10,17 @@ struct N_PVoice_s {
 
 extern N_ALSynth *D_800A2884_main;
 extern u8 D_800CB8AC_main;
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
-s32 func_8006BCE8_main(ALMicroTime t);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
+s32 n_timeToSamples(ALMicroTime t);
 
 // libultra alSynStartVoiceParams: start a voice with its pitch, volume, pan and effect mix.
 // Pan is forced to the center when bit 0 of D_800CB8AC is set.
-void func_80066270_main(N_ALVoice *v, ALWaveTable *w, f32 pitch, s16 vol, ALPan pan, u8 fxmix, ALMicroTime t) {
+void n_alSynStartVoiceParams(N_ALVoice *v, ALWaveTable *w, f32 pitch, s16 vol, ALPan pan, u8 fxmix, ALMicroTime t) {
     ALStartParamAlt *update;
 
     if (v->pvoice) {
-        update = (ALStartParamAlt *)func_8006BBBC_main();
+        update = (ALStartParamAlt *)n_allocParam();
         if (!update) {
             return;
         }
@@ -39,8 +39,8 @@ void func_80066270_main(N_ALVoice *v, ALWaveTable *w, f32 pitch, s16 vol, ALPan 
         update->volume = vol;
         update->fxMix = fxmix;
         update->pitch = pitch;
-        update->samples = func_8006BCE8_main(t);
+        update->samples = n_timeToSamples(t);
         update->wave = w;
-        func_8006A9C8_main(v->pvoice, AL_FILTER_ADD_UPDATE, update);
+        n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);
     }
 }

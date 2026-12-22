@@ -14,13 +14,13 @@ typedef struct UnkStruct_8006CF20 {
 } UnkStruct_8006CF20;
 
 extern ALSynth *D_800A2884_main;
-void *func_80077290_main(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
-void func_800714E4_main(ALSeqPlayer *seqp);
-void func_8006F914_main(ALPlayer *client);
-ALMicroTime func_8006BF60_main(void *node);
+void *alHeapDBAlloc(u8 *file, s32 line, ALHeap *hp, s32 num, s32 size);
+void n_initChanState(ALSeqPlayer *seqp);
+void n_alSynAddSeqPlayer(ALPlayer *client);
+ALMicroTime n_CSPVoiceHandler(void *node);
 
 // Set up a sequence player and add it to the synthesizer.
-void func_8006BDF0_main(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
+void n_alCSPNew(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
     s32 i;
     ALEventListItem *items;
     ALVoiceState *vs;
@@ -43,9 +43,9 @@ void func_8006BDF0_main(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
     seqp->stopOsc = c->stopOsc;
     seqp->nextEvent.type = AL_SEQP_API_EVT;
     seqp->maxChannels = c->maxChannels;
-    seqp->chanState = func_80077290_main(0, 0, hp, c->maxChannels, sizeof(ALChanState));
-    func_800714E4_main(seqp);
-    voices = func_80077290_main(0, 0, hp, c->maxVoices, sizeof(ALVoiceState));
+    seqp->chanState = alHeapDBAlloc(0, 0, hp, c->maxChannels, sizeof(ALChanState));
+    n_initChanState(seqp);
+    voices = alHeapDBAlloc(0, 0, hp, c->maxVoices, sizeof(ALVoiceState));
     seqp->vFreeList = 0;
     for (i = 0; i < c->maxVoices; i++) {
         vs = &voices[i];
@@ -54,35 +54,35 @@ void func_8006BDF0_main(N_ALCSPlayer *seqp, ALSeqpConfig *c) {
     }
     seqp->vAllocHead = 0;
     seqp->vAllocTail = 0;
-    items = func_80077290_main(0, 0, hp, c->maxEvents, sizeof(ALEventListItem));
-    func_8006DD60_main(&seqp->evtq, items, c->maxEvents);
+    items = alHeapDBAlloc(0, 0, hp, c->maxEvents, sizeof(ALEventListItem));
+    n_alEvtqNew(&seqp->evtq, items, c->maxEvents);
     seqp->node.next = 0;
-    seqp->node.handler = func_8006BF60_main;
+    seqp->node.handler = n_CSPVoiceHandler;
     seqp->node.clientData = seqp;
-    func_8006F914_main((ALPlayer *)seqp);
+    n_alSynAddSeqPlayer((ALPlayer *)seqp);
 }
 
 #include "PR/n_libaudio.h"
 
-void func_8006C408_main(N_ALCSPlayer *seqp);
-void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *evt);
-void func_8006CD00_main(N_ALCSPlayer *seqp, N_ALEvent *evt);
-void func_8006CF20_main(N_ALCSPlayer *seqp, f32 tempo);
-void func_8006CF54_main(N_ALCSPlayer *seqp);
-void func_8006FFB0_main(N_ALVoice *voice);
-void func_8006FBB0_main(N_ALVoice *voice);
-void func_8007161C_main(N_ALCSPlayer *seqp, N_ALVoiceState *vs);
-void func_80070F8C_main(N_ALCSPlayer *seqp, N_ALVoice *voice);
-s16 func_80071368_main(N_ALVoiceState *vs, N_ALCSPlayer *seqp);
-ALMicroTime func_800713D8_main(N_ALVoiceState *vs, ALMicroTime t);
-void func_8006FE70_main(N_ALVoice *voice, s16 vol, ALMicroTime delta);
-void func_8006FDE0_main(N_ALVoice *voice, f32 pitch);
-char func_8007110C_main(N_ALCSPlayer *seqp, N_ALVoice *voice, ALMicroTime t);
-void func_80070FF0_main(N_ALCSPlayer *seqp, N_ALVoice *voice, ALMicroTime t);
-void func_80071438_main(N_ALCSPlayer *seqp, ALBank *bank);
+void n_CSPHandleNextSeqEvent(N_ALCSPlayer *seqp);
+void n_CSPHandleMIDIMsg(N_ALCSPlayer *seqp, N_ALEvent *evt);
+void n_CSPHandleMetaMsg(N_ALCSPlayer *seqp, N_ALEvent *evt);
+void n_CSPSetUsptFromTempo(N_ALCSPlayer *seqp, f32 tempo);
+void n_CSPPostNextSeqEvent(N_ALCSPlayer *seqp);
+void n_alSynStopVoice(N_ALVoice *voice);
+void n_alSynFreeVoice(N_ALVoice *voice);
+void n_seqpStopOsc(N_ALCSPlayer *seqp, N_ALVoiceState *vs);
+void n_unmapVoice(N_ALCSPlayer *seqp, N_ALVoice *voice);
+s16 n_vsVol(N_ALVoiceState *vs, N_ALCSPlayer *seqp);
+ALMicroTime n_vsDelta(N_ALVoiceState *vs, ALMicroTime t);
+void n_alSynSetVol(N_ALVoice *voice, s16 vol, ALMicroTime delta);
+void n_alSynSetPitch(N_ALVoice *voice, f32 pitch);
+char n_voiceNeedsNoteKill(N_ALCSPlayer *seqp, N_ALVoice *voice, ALMicroTime t);
+void n_seqpReleaseVoice(N_ALCSPlayer *seqp, N_ALVoice *voice, ALMicroTime t);
+void n_initFromBank(N_ALCSPlayer *seqp, ALBank *bank);
 
 // Player callback: handle the events that are due and return the time until the next one.
-ALMicroTime func_8006BF60_main(void *node) {
+ALMicroTime n_CSPVoiceHandler(void *node) {
     N_ALCSPlayer *seqp = (N_ALCSPlayer *)node;
     N_ALEvent evt;
     N_ALVoice *voice;
@@ -95,7 +95,7 @@ ALMicroTime func_8006BF60_main(void *node) {
     do {
         switch (seqp->nextEvent.type) {
             case AL_SEQ_REF_EVT:
-                func_8006C408_main(seqp);
+                n_CSPHandleNextSeqEvent(seqp);
                 break;
 
             case AL_SEQP_API_EVT:
@@ -105,13 +105,13 @@ ALMicroTime func_8006BF60_main(void *node) {
 
             case AL_NOTE_END_EVT:
                 voice = seqp->nextEvent.msg.note.voice;
-                func_8006FFB0_main(voice);
-                func_8006FBB0_main(voice);
+                n_alSynStopVoice(voice);
+                n_alSynFreeVoice(voice);
                 vs = voice->clientPrivate;
                 if (vs->flags) {
-                    func_8007161C_main(seqp, vs);
+                    n_seqpStopOsc(seqp, vs);
                 }
-                func_80070F8C_main(seqp, voice);
+                n_unmapVoice(seqp, voice);
                 break;
 
             case AL_SEQP_ENV_EVT:
@@ -123,7 +123,7 @@ ALMicroTime func_8006BF60_main(void *node) {
                 delta = seqp->nextEvent.msg.vol.delta;
                 vs->envEndTime = seqp->curTime + delta;
                 vs->envGain = seqp->nextEvent.msg.vol.vol;
-                func_8006FE70_main(voice, func_80071368_main(vs, seqp), delta);
+                n_alSynSetVol(voice, n_vsVol(vs, seqp), delta);
                 break;
 
             case AL_TREM_OSC_EVT:
@@ -131,7 +131,7 @@ ALMicroTime func_8006BF60_main(void *node) {
                 oscState = seqp->nextEvent.msg.osc.oscState;
                 delta = (*seqp->updateOsc)(oscState, &oscValue);
                 vs->tremelo = (u8)oscValue;
-                func_8006FE70_main(&vs->voice, func_80071368_main(vs, seqp), func_800713D8_main(vs, seqp->curTime));
+                n_alSynSetVol(&vs->voice, n_vsVol(vs, seqp), n_vsDelta(vs, seqp->curTime));
                 evt.type = AL_TREM_OSC_EVT;
                 evt.msg.osc.vs = vs;
                 evt.msg.osc.oscState = oscState;
@@ -144,7 +144,7 @@ ALMicroTime func_8006BF60_main(void *node) {
                 chan = seqp->nextEvent.msg.osc.chan;
                 delta = (*seqp->updateOsc)(oscState, &oscValue);
                 vs->vibrato = oscValue;
-                func_8006FDE0_main(&vs->voice, vs->pitch * vs->vibrato * seqp->chanState[chan].pitchBend);
+                n_alSynSetPitch(&vs->voice, vs->pitch * vs->vibrato * seqp->chanState[chan].pitchBend);
                 evt.type = AL_VIB_OSC_EVT;
                 evt.msg.osc.vs = vs;
                 evt.msg.osc.oscState = oscState;
@@ -154,24 +154,24 @@ ALMicroTime func_8006BF60_main(void *node) {
 
             case AL_SEQP_MIDI_EVT:
             case AL_CSP_NOTEOFF_EVT:
-                func_8006C4C8_main(seqp, &seqp->nextEvent);
+                n_CSPHandleMIDIMsg(seqp, &seqp->nextEvent);
                 break;
 
             case AL_SEQP_META_EVT:
-                func_8006CD00_main(seqp, &seqp->nextEvent);
+                n_CSPHandleMetaMsg(seqp, &seqp->nextEvent);
                 break;
 
             case AL_SEQP_VOL_EVT:
                 seqp->vol = seqp->nextEvent.msg.spvol.vol;
                 for (vs = seqp->vAllocHead; vs != NULL; vs = vs->next) {
-                    func_8006FE70_main(&vs->voice, func_80071368_main(vs, seqp), func_800713D8_main(vs, seqp->curTime));
+                    n_alSynSetVol(&vs->voice, n_vsVol(vs, seqp), n_vsDelta(vs, seqp->curTime));
                 }
                 break;
 
             case AL_SEQP_PLAY_EVT:
                 if (seqp->state != AL_PLAYING) {
                     seqp->state = AL_PLAYING;
-                    func_8006CF54_main(seqp);
+                    n_CSPPostNextSeqEvent(seqp);
                 }
                 break;
 
@@ -179,12 +179,12 @@ ALMicroTime func_8006BF60_main(void *node) {
                 if (seqp->state == AL_STOPPING) {
                     for (vs = seqp->vAllocHead; vs != NULL; vs = seqp->vAllocHead) {
                         voice = &vs->voice;
-                        func_8006FFB0_main(voice);
-                        func_8006FBB0_main(voice);
+                        n_alSynStopVoice(voice);
+                        n_alSynFreeVoice(voice);
                         if (vs->flags) {
-                            func_8007161C_main(seqp, vs);
+                            n_seqpStopOsc(seqp, vs);
                         }
-                        func_80070F8C_main(seqp, voice);
+                        n_unmapVoice(seqp, voice);
                     }
                     seqp->state = AL_STOPPED;
                 }
@@ -192,12 +192,12 @@ ALMicroTime func_8006BF60_main(void *node) {
 
             case AL_SEQP_STOPPING_EVT:
                 if (seqp->state == AL_PLAYING) {
-                    func_8006DF80_main(&seqp->evtq, AL_SEQ_REF_EVT);
-                    func_8006DF80_main(&seqp->evtq, AL_CSP_NOTEOFF_EVT);
-                    func_8006DF80_main(&seqp->evtq, AL_SEQP_MIDI_EVT);
+                    n_alEvtqFlushType(&seqp->evtq, AL_SEQ_REF_EVT);
+                    n_alEvtqFlushType(&seqp->evtq, AL_CSP_NOTEOFF_EVT);
+                    n_alEvtqFlushType(&seqp->evtq, AL_SEQP_MIDI_EVT);
                     for (vs = seqp->vAllocHead; vs != NULL; vs = vs->next) {
-                        if (func_8007110C_main(seqp, &vs->voice, 50000)) {
-                            func_80070FF0_main(seqp, &vs->voice, 50000);
+                        if (n_voiceNeedsNoteKill(seqp, &vs->voice, 50000)) {
+                            n_seqpReleaseVoice(seqp, &vs->voice, 50000);
                         }
                     }
                     seqp->state = AL_STOPPING;
@@ -213,15 +213,15 @@ ALMicroTime func_8006BF60_main(void *node) {
 
             case AL_SEQP_SEQ_EVT:
                 seqp->target = seqp->nextEvent.msg.spseq.seq;
-                func_8006CF20_main(seqp, 500000.0f);
+                n_CSPSetUsptFromTempo(seqp, 500000.0f);
                 if (seqp->bank) {
-                    func_80071438_main(seqp, seqp->bank);
+                    n_initFromBank(seqp, seqp->bank);
                 }
                 break;
 
             case AL_SEQP_BANK_EVT:
                 seqp->bank = seqp->nextEvent.msg.spbank.bank;
-                func_80071438_main(seqp, seqp->bank);
+                n_initFromBank(seqp, seqp->bank);
                 break;
 
             case AL_SEQ_END_EVT:
@@ -229,7 +229,7 @@ ALMicroTime func_8006BF60_main(void *node) {
             case AL_SEQ_MIDI_EVT:
                 break;
         }
-        seqp->nextDelta = func_8006DDDC_main(&seqp->evtq, &seqp->nextEvent);
+        seqp->nextDelta = n_alEvtqNextEvent(&seqp->evtq, &seqp->nextEvent);
     } while (seqp->nextDelta == 0);
 
     seqp->curTime += seqp->nextDelta;
@@ -240,21 +240,21 @@ ALMicroTime func_8006BF60_main(void *node) {
 
 
 // Read and act on the next event of the sequence.
-void func_8006C408_main(N_ALCSPlayer *seqp) {
+void n_CSPHandleNextSeqEvent(N_ALCSPlayer *seqp) {
     N_ALEvent evt;
 
     if (seqp->target == NULL) {
         return;
     }
-    func_8006E13C_main(seqp->target, (ALEvent *)&evt);
+    n_alCSeqNextEvent(seqp->target, (ALEvent *)&evt);
     switch (evt.type) {
         case AL_SEQ_MIDI_EVT:
-            func_8006C4C8_main(seqp, &evt);
-            func_8006CF54_main(seqp);
+            n_CSPHandleMIDIMsg(seqp, &evt);
+            n_CSPPostNextSeqEvent(seqp);
             break;
         case AL_TEMPO_EVT:
-            func_8006CD00_main(seqp, &evt);
-            func_8006CF54_main(seqp);
+            n_CSPHandleMetaMsg(seqp, &evt);
+            n_CSPPostNextSeqEvent(seqp);
             break;
         case AL_SEQ_END_EVT:
             seqp->state = AL_STOPPING;
@@ -264,22 +264,22 @@ void func_8006C408_main(N_ALCSPlayer *seqp) {
         case AL_TRACK_END:
         case AL_CSP_LOOPSTART:
         case AL_CSP_LOOPEND:
-            func_8006CF54_main(seqp);
+            n_CSPPostNextSeqEvent(seqp);
             break;
     }
 }
 
-ALSound *func_80071294_main(N_ALCSPlayer *seqp, u8 key, u8 vel, u8 chan);
-N_ALVoiceState *func_800711F0_main(N_ALCSPlayer *seqp, u8 key, u8 vel, u8 chan);
-N_ALVoiceState *func_80071240_main(N_ALCSPlayer *seqp, u8 key, u8 chan);
-u8 func_800713F4_main(N_ALVoiceState *vs, N_ALCSPlayer *seqp);
-void func_80066270_main(N_ALVoice *voice, ALWaveTable *w, f32 pitch, s16 vol, u8 pan, u8 fxmix, ALMicroTime t);
-void func_800715C8_main(N_ALCSPlayer *seqp, ALInstrument *inst, u8 chan);
-void func_8006FD40_main(N_ALVoice *voice, u8 fxmix);
-void func_80066400_main(N_ALVoice *voice, u8 pan);
+ALSound *n_lookupSoundQuick(N_ALCSPlayer *seqp, u8 key, u8 vel, u8 chan);
+N_ALVoiceState *n_mapVoice(N_ALCSPlayer *seqp, u8 key, u8 vel, u8 chan);
+N_ALVoiceState *n_lookupVoice(N_ALCSPlayer *seqp, u8 key, u8 chan);
+u8 n_vsPan(N_ALVoiceState *vs, N_ALCSPlayer *seqp);
+void n_alSynStartVoiceParams(N_ALVoice *voice, ALWaveTable *w, f32 pitch, s16 vol, u8 pan, u8 fxmix, ALMicroTime t);
+void n_setInstChanState(N_ALCSPlayer *seqp, ALInstrument *inst, u8 chan);
+void n_alSynSetFXMix(N_ALVoice *voice, u8 fxmix);
+void n_alSynSetPan(N_ALVoice *voice, u8 pan);
 
 // Act on one MIDI message (notes, controllers, program and pitch bend changes).
-void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
+void n_CSPHandleMIDIMsg(N_ALCSPlayer *seqp, N_ALEvent *event) {
     N_ALVoice *voice;
     N_ALVoiceState *vs;
     s32 status;
@@ -312,19 +312,19 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
                 if (seqp->state != AL_PLAYING) {
                     break;
                 }
-                sound = func_80071294_main(seqp, key, vel, chan);
+                sound = n_lookupSoundQuick(seqp, key, vel, chan);
                 if (sound == NULL) {
                     break;
                 }
                 config.priority = seqp->chanState[chan].priority;
                 config.fxBus = 0;
                 config.unityPitch = 0;
-                vs = func_800711F0_main(seqp, key, vel, chan);
+                vs = n_mapVoice(seqp, key, vel, chan);
                 if (vs == NULL) {
                     break;
                 }
                 voice = &vs->voice;
-                func_8006F9D0_main(voice, &config);
+                n_alSynAllocVoice(voice, &config);
                 vs->sound = sound;
                 vs->envPhase = AL_PHASE_ATTACK;
                 if (seqp->chanState[chan].sustain > AL_SUSTAIN) {
@@ -373,11 +373,11 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
 
                 pitch = vs->pitch * seqp->chanState[chan].pitchBend * vs->vibrato;
                 fxmix = seqp->chanState[chan].fxmix;
-                pan = func_800713F4_main(vs, seqp);
-                vol = func_80071368_main(vs, seqp);
+                pan = n_vsPan(vs, seqp);
+                vol = n_vsVol(vs, seqp);
                 deltaTime = sound->envelope->attackTime;
 
-                func_80066270_main(voice, sound->wavetable, pitch, vol, pan, fxmix, deltaTime);
+                n_alSynStartVoiceParams(voice, sound->wavetable, pitch, vol, pan, fxmix, deltaTime);
 
                 evt.type = AL_SEQP_ENV_EVT;
                 evt.msg.vol.voice = voice;
@@ -398,7 +398,7 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
             }
 
         case AL_MIDI_NoteOff:
-            vs = func_80071240_main(seqp, key, chan);
+            vs = n_lookupVoice(seqp, key, chan);
             if (vs == NULL) {
                 break;
             }
@@ -406,24 +406,24 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
                 vs->phase = AL_PHASE_SUSTREL;
             } else {
                 vs->phase = AL_PHASE_RELEASE;
-                func_80070FF0_main(seqp, &vs->voice, vs->sound->envelope->releaseTime);
+                n_seqpReleaseVoice(seqp, &vs->voice, vs->sound->envelope->releaseTime);
             }
             break;
 
         case AL_MIDI_PolyKeyPressure:
-            vs = func_80071240_main(seqp, key, chan);
+            vs = n_lookupVoice(seqp, key, chan);
             if (vs == NULL) {
                 break;
             }
             vs->velocity = vel;
-            func_8006FE70_main(&vs->voice, func_80071368_main(vs, seqp), func_800713D8_main(vs, seqp->curTime));
+            n_alSynSetVol(&vs->voice, n_vsVol(vs, seqp), n_vsDelta(vs, seqp->curTime));
             break;
 
         case AL_MIDI_ChannelPressure:
             for (vs = seqp->vAllocHead; vs != NULL; vs = vs->next) {
                 if (vs->channel == chan) {
                     vs->velocity = byte1;
-                    func_8006FE70_main(&vs->voice, func_80071368_main(vs, seqp), func_800713D8_main(vs, seqp->curTime));
+                    n_alSynSetVol(&vs->voice, n_vsVol(vs, seqp), n_vsDelta(vs, seqp->curTime));
                 }
             }
             break;
@@ -434,8 +434,8 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
                     seqp->chanState[chan].pan = byte2;
                     for (vs = seqp->vAllocHead; vs != NULL; vs = vs->next) {
                         if (vs->channel == chan) {
-                            pan = func_800713F4_main(vs, seqp);
-                            func_80066400_main(&vs->voice, pan);
+                            pan = n_vsPan(vs, seqp);
+                            n_alSynSetPan(&vs->voice, pan);
                         }
                     }
                     break;
@@ -443,8 +443,8 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
                     seqp->chanState[chan].vol = byte2;
                     for (vs = seqp->vAllocHead; vs != NULL; vs = vs->next) {
                         if ((vs->channel == chan) && (vs->envPhase != AL_PHASE_RELEASE)) {
-                            vol = func_80071368_main(vs, seqp);
-                            func_8006FE70_main(&vs->voice, vol, func_800713D8_main(vs, seqp->curTime));
+                            vol = n_vsVol(vs, seqp);
+                            n_alSynSetVol(&vs->voice, vol, n_vsDelta(vs, seqp->curTime));
                         }
                     }
                     break;
@@ -464,7 +464,7 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
                                     vs->phase = AL_PHASE_NOTEON;
                                 } else if (vs->phase == AL_PHASE_SUSTREL) {
                                     vs->phase = AL_PHASE_RELEASE;
-                                    func_80070FF0_main(seqp, &vs->voice, vs->sound->envelope->releaseTime);
+                                    n_seqpReleaseVoice(seqp, &vs->voice, vs->sound->envelope->releaseTime);
                                 }
                             }
                         }
@@ -474,7 +474,7 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
                     seqp->chanState[chan].fxmix = byte2;
                     for (vs = seqp->vAllocHead; vs != NULL; vs = vs->next) {
                         if (vs->channel == chan) {
-                            func_8006FD40_main(&vs->voice, byte2);
+                            n_alSynSetFXMix(&vs->voice, byte2);
                         }
                     }
                     break;
@@ -486,7 +486,7 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
         case AL_MIDI_ProgramChange:
             if (key < seqp->bank->instCount) {
                 inst = seqp->bank->instArray[key];
-                func_800715C8_main(seqp, inst, chan);
+                n_setInstChanState(seqp, inst, chan);
             }
             break;
 
@@ -501,7 +501,7 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
             seqp->chanState[chan].pitchBend = bendRatio;
             for (vs = seqp->vAllocHead; vs != NULL; vs = vs->next) {
                 if (vs->channel == chan) {
-                    func_8006FDE0_main(&vs->voice, vs->pitch * bendRatio * vs->vibrato);
+                    n_alSynSetPitch(&vs->voice, vs->pitch * bendRatio * vs->vibrato);
                 }
             }
         } break;
@@ -511,10 +511,10 @@ void func_8006C4C8_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
     }
 }
 
-void func_8006CE90_main(ALEventQueue *evtq, ALEventListItem *item);
+void n_CSPRepostEvent(ALEventQueue *evtq, ALEventListItem *item);
 
 // Act on a tempo change, rescaling the note-off times that are already queued.
-void func_8006CD00_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
+void n_CSPHandleMetaMsg(N_ALCSPlayer *seqp, N_ALEvent *event) {
     ALTempoEvent *tevt = &event->msg.tempo;
     N_ALEvent evt;
     s32 tempo;
@@ -527,7 +527,7 @@ void func_8006CD00_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
         if (event->msg.tempo.type == AL_MIDI_META_TEMPO) {
             oldUspt = seqp->uspt;
             tempo = (tevt->byte1 << 16) | (tevt->byte2 << 8) | (tevt->byte3 << 0);
-            func_8006CF20_main(seqp, (f32)tempo);
+            n_CSPSetUsptFromTempo(seqp, (f32)tempo);
 
             thisNode = (ALEventListItem *)seqp->evtq.allocList.next;
             while (thisNode) {
@@ -558,7 +558,7 @@ void func_8006CD00_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
                 nextNode = (ALEventListItem *)thisNode->node.next;
                 ticks = thisNode->delta / oldUspt;
                 thisNode->delta = ticks * seqp->uspt;
-                func_8006CE90_main(&seqp->evtq, thisNode);
+                n_CSPRepostEvent(&seqp->evtq, thisNode);
                 thisNode = nextNode;
             }
         }
@@ -566,7 +566,7 @@ void func_8006CD00_main(N_ALCSPlayer *seqp, N_ALEvent *event) {
 }
 
 // Insert an event item into the queue at its delta time.
-void func_8006CE90_main(ALEventQueue *evtq, ALEventListItem *item) {
+void n_CSPRepostEvent(ALEventQueue *evtq, ALEventListItem *item) {
     OSIntMask mask;
     ALLink *node;
     ALEventListItem *nextItem;
@@ -594,7 +594,7 @@ void func_8006CE90_main(ALEventQueue *evtq, ALEventListItem *item) {
 // The compressed MIDI sequence player (libaudio's CSP player, N_AUDIO version).
 
 // Microseconds per tick from a tempo.
-void func_8006CF20_main(N_ALCSPlayer *seqp, f32 tempo) {
+void n_CSPSetUsptFromTempo(N_ALCSPlayer *seqp, f32 tempo) {
     if (seqp->target) {
         seqp->uspt = (s32)((f32)tempo * seqp->target->qnpt);
     } else {
@@ -602,17 +602,17 @@ void func_8006CF20_main(N_ALCSPlayer *seqp, f32 tempo) {
     }
 }
 
-char func_80077520_main(void *seq, s32 *deltaTicks);
+char __alCSeqNextDelta(void *seq, s32 *deltaTicks);
 
 // Queue the event that reads the next sequence entry.
-void func_8006CF54_main(N_ALCSPlayer *seqp) {
+void n_CSPPostNextSeqEvent(N_ALCSPlayer *seqp) {
     N_ALEvent evt;
     s32 deltaTicks;
 
     if (seqp->state != AL_PLAYING || seqp->target == NULL) {
         return;
     }
-    if (!func_80077520_main(seqp->target, &deltaTicks)) {
+    if (!__alCSeqNextDelta(seqp->target, &deltaTicks)) {
         return;
     }
     evt.type = AL_SEQ_REF_EVT;

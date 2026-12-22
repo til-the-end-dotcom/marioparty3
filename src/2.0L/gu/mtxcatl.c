@@ -3,7 +3,7 @@
 void func_8007DE20_main(f32 m[4][4], f32 n[4][4], f32 r[4][4]);
 
 // libultra guMtxCatL.
-void func_8007E040_main(Mtx *m, Mtx *n, Mtx *res) {
+void guMtxCatL(Mtx *m, Mtx *n, Mtx *res) {
     f32 m1[4][4], m2[4][4], m3[4][4];
 
     guMtxL2F(m1, m);

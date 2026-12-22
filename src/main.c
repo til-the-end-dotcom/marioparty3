@@ -35,21 +35,21 @@ extern OSMesgQueue D_800CCF60_main;
 extern s32 D_800D1F70_main;
 extern u32 D_800D2094_main;
 
-extern void func_8000E3C0_main(void);
+extern void GameBootProc(void);
 void InitScheduler(s32, s32);
-void func_8000EA10_main(void **arg1, s32 arg2, s32 arg3, u64 **arg4, s32 *arg5);
+void HuGfxInit(void **arg1, s32 arg2, s32 arg3, u64 **arg4, s32 *arg5);
 void HuProfInit(s16 arg0, s16 arg1, s16 arg2, s16 arg3, u16 arg4);
 void InitSI(void);
 s16 InitController(s16 ch, s32 arg1);
 void InitVibrator(void);
 void dmaInit(void);
 void FlushController(void);
-void func_8004D814_main(void);
-void func_8000F094_main(u32); // Set unk swap chain state
-void func_8004D7D8_main(void);
-s16 func_8004D6AC_main(u8 red, u8 green, u8 blue);
+void HuProfGfxCopy(void);
+void HuGfxFrameRetraceSet(u32); // Set unk swap chain state
+void HuProfGfxReset(void);
+s16 HuProfGfxSampleStart(u8 red, u8 green, u8 blue);
 void HuPrcCall(s32 time);
-void func_8004D6E8_main(s16);
+void HuProfGfxSampleEnd(s16);
 
 #define TV_TYPE_NTSC 1
 #define TV_TYPE_PAL 0
@@ -59,7 +59,7 @@ void func_8004D6E8_main(s16);
 // The game thread: set everything up, then run the processes every other retrace.
 // No more than 3 frames are left waiting to be drawn. Stops at the reset button.
 // PAL consoles hang here.
-void func_800354A0_main() {
+void HuMainThread() {
     s32 lastRetrace;
     s32 stopLooping;
 
@@ -85,7 +85,7 @@ void func_800354A0_main() {
 
     D_800CCF52_main = 3;
 
-    func_8000EA10_main(D_800A1240_main, 3, 2, (void*)&D_800A124C_main, (void*)&D_800A125C_main);
+    HuGfxInit(D_800A1240_main, 3, 2, (void*)&D_800A124C_main, (void*)&D_800A125C_main);
 
     if (osTvType == TV_TYPE_PAL) {
         while (TRUE) {}
@@ -110,9 +110,9 @@ void func_800354A0_main() {
     AddSchedulerClient((void*)&otherMesgBuf, &D_800CCF60_main, 2); //TODO: (void*) cast
 
     FlushController();
-    func_8007D740_main(2);
-    func_8000F094_main(2);
-    HuPrcCreate(func_8000E3C0_main, 1, 0, 0);
+    osViSetSpecialFeatures(2);
+    HuGfxFrameRetraceSet(2);
+    HuPrcCreate(GameBootProc, 1, 0, 0);
 
     while (!stopLooping) {
         if (osRecvMesg(&D_800CCF60_main, &msg, OS_MESG_NOBLOCK) != -1) {
@@ -132,8 +132,8 @@ void func_800354A0_main() {
                 if (D_800D2094_main - lastRetrace >= 2) {
                     lastRetrace = D_800D2094_main;
                     if (D_800A12A0_main < D_800CCF52_main) {
-                        func_8004D7D8_main();
-                        profile = func_8004D6AC_main(0xC8, 0, 0);
+                        HuProfGfxReset();
+                        profile = HuProfGfxSampleStart(0xC8, 0, 0);
                         FlushController();
                         ContDataUpdate();
                         prevCount = D_800A08B0_main;
@@ -141,8 +141,8 @@ void func_800354A0_main() {
                         if (prevCount != D_800A08B0_main) {
                             D_800A12A0_main++;
                         }
-                        func_8004D6E8_main(profile);
-                        func_8004D814_main();
+                        HuProfGfxSampleEnd(profile);
+                        HuProfGfxCopy();
                     }
                 }
             } break;
@@ -163,7 +163,7 @@ spinloop:
 }
 
 // Clear the frame buffers.
-void func_800357AC_main(s16 count) {
+void HuFrameBufferClear(s16 count) {
     s16 i = 0;
     for (i = 0; i < count; i++) {
         memset(*(&D_800A1240_main[i]), 0, 0x25800); // one 320x240 16 bit buffer

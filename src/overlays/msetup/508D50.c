@@ -50,19 +50,19 @@ typedef struct MotionLinkWork {
     /* 0x0A */ u8 unk_0A;
     /* 0x0B */ char unk_0B;
 } MotionLinkWork; // sizeof 0xC
-extern MotionLinkWork *D_800D1714_main;
+extern MotionLinkWork *HmfAnimTbl;
 
 typedef s16 Array2D[2][18];
 
-void func_8000BBFC_main(u16, s16);
-void func_8000BC48_main(u16, s32);
-void func_8000BCC8_main(u16, s32);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000C184_main(u16);
-void func_8001ACDC_main(s16);
+void espTPLvlSet(u16, s16);
+void espAttrSet(u16, s32);
+void espPriSet(u16, s32);
+void espScaleSet(u16, f32, f32);
+void espKill(u16);
+void Hu3DModelKill(s16);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 void HuSprKill(s16);
 void func_8010B82C_msetup(s32);
 s32 func_8010B858_msetup();
@@ -89,7 +89,7 @@ typedef struct UnkStarLift {
 } UnkStarLift;
 
 s32 _CheckFlag(s32);            /* extern */
-s16 func_80055810_main(void *); /* extern */
+s16 HuSprResRead(void *); /* extern */
 
 s32 func_80113ED4_msetup(UnkStarLift *arg0);
 
@@ -97,7 +97,7 @@ void func_8010BA6C_msetup(s32, s32);
 
 void func_8010BC18_msetup(s32, s32);
 
-s32 func_800329B4_main(void *);
+s32 HuAnimDataRead(void *);
 
 extern s32 D_8011A8B0_msetup[];
 void func_8010EB94_msetup(void);
@@ -129,7 +129,7 @@ typedef struct OpSwirlWork {
     /* 0x58 */ OpSwirlParticle *particles;
 } OpSwirlWork;
 
-void func_80013390_main(s16, s32, s32, void (*)(s16));
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
 void func_8010CE8C_msetup(s16);
 
 typedef struct MsetupSlotWork {
@@ -161,7 +161,7 @@ typedef struct MsetupPosWork {
     /* 0x3A */ s16 count;
 } MsetupPosWork;
 
-s32 func_8005B68C_main(s16);
+s32 HuWinAttrGet(s16);
 
 typedef struct MSetupE00CWork {
     /* 0x00 */ char unk00[0x3A];
@@ -173,7 +173,7 @@ extern TextWindow *D_800CC69C_main;
 extern s8 D_800CBB6E_main[];
 
 s16 func_8010CAF0_msetup(s32 arg0, s32 arg1) {
-    s16 model = func_8000B108_main(arg0, arg1);
+    s16 model = ModelRead3(arg0, arg1);
     HmfData *hmf;
     OpSwirlWork *work;
     OpSwirlParticle *particle;
@@ -183,11 +183,11 @@ s16 func_8010CAF0_msetup(s32 arg0, s32 arg1) {
     s16 i;
 
     Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
-    func_8001C2FC_main(model, 0x20000, 0x20000);
-    func_8001C448_main(model);
-    func_8001C954_main(model);
-    func_8001C514_main(model);
-    func_80013390_main(model, -1, 0, func_8010CE8C_msetup);
+    Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(model);
+    Hu3DModelVtxBufferCopy(model);
+    Hu3DModelDynamicFree(model);
+    HuParticleSetup(model, -1, 0, func_8010CE8C_msetup);
     hmf = HmfModelData[model].hmf;
     work = (OpSwirlWork *)HmfModelData[model].unkBC;
     particle = work->particles;

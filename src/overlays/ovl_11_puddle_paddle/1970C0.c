@@ -106,7 +106,7 @@ s16 func_8010BA04_puddle_paddle(s8 id, s32 arg1, s32 arg2, s32 arg3, s8 arg4);
 void func_80110BBC_puddle_paddle(f32 *a, f32 *b);
 s16 func_8010C42C_puddle_paddle(s16 id);
 s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 scale, f32 speed);
-void func_80088910_main(f32 *, f32, f32, f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 s16 func_8010C98C_puddle_paddle(s16 id);
 void func_8010CA30_puddle_paddle(s16 index, f32 x, f32 y, f32 z);
 s16 func_8010C42C_puddle_paddle(s16);
@@ -313,18 +313,18 @@ s16 func_8010BEE8_puddle_paddle(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr)
     sprite = D_80111664_puddle_paddle;
     for (i = 0; i < 20; i++, sprite++) {
         if (sprite->active == 0) {
-            sprite->unk02 = func_8000B838_main((dir << 16) | file);
+            sprite->unk02 = espFileLoad((dir << 16) | file);
             sprite->sprite = HuSprGrpCreate(1, 0);
             sprite->unk06 = 0xFF;
             HuSprAttrReset(sprite->sprite, 0, -1);
-            func_80055024_main(sprite->sprite, 0, sprite->unk02, 0);
+            HuSprResSet(sprite->sprite, 0, sprite->unk02, 0);
             HuSprAttrSet(sprite->sprite, 0, attr);
-            func_800550F4_main(sprite->sprite, 0, arg3);
+            HuSprAnmModeSet(sprite->sprite, 0, arg3);
             HuSprPriSet(sprite->sprite, 0, prio);
-            func_80054FF8_main(sprite->sprite, 0, 0);
-            func_800550B4_main(sprite->sprite, 0, 1.0f);
+            HuSprImageSet(sprite->sprite, 0, 0);
+            HuSprAnmSpeedSet(sprite->sprite, 0, 1.0f);
             HuSprScaleSet(sprite->sprite, 0, 1.0f, 1.0f);
-            func_80054904_main(sprite->sprite, 0, 100, 100);
+            HuSprPosSet(sprite->sprite, 0, 100, 100);
             temp_v0_2 = HuSprGet(sprite->sprite, 0);
             if (arg3 == 0) {
                 sprite->unk04 = 99;
@@ -343,9 +343,9 @@ void func_8010C088_puddle_paddle(s16 id, s32 x, s32 y) {
     PuddlePaddleSprite *entry = &D_80111664_puddle_paddle[id];
 
     if (entry->active != 0) {
-        func_80054FF8_main(entry->sprite, 0, 0);
+        HuSprImageSet(entry->sprite, 0, 0);
         HuSprAttrReset(entry->sprite, 0, 0x8000);
-        func_80054904_main(entry->sprite, 0, x, y);
+        HuSprPosSet(entry->sprite, 0, x, y);
         entry->active = 2;
     }
 }
@@ -369,7 +369,7 @@ void func_8010C16C_puddle_paddle(void) {
             case 2:
                 if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->unk04) {
                     HuSprAttrSet(sprite->sprite, 0, 0x8000);
-                    func_80054FF8_main(sprite->sprite, 0, 0);
+                    HuSprImageSet(sprite->sprite, 0, 0);
                 }
                 break;
         }
@@ -383,8 +383,8 @@ s16 func_8010C214_puddle_paddle(s16 dir, s32 file, f32 arg2, s16 id, s32 arg4, s
 
     for (i = 0; i < 16; i++, entry++) {
         if (entry->active == 0) {
-            entry->model = func_8000B108_main((dir << 16) | file, arg5);
-            func_8001C258_main(entry->model, 4, 4);
+            entry->model = ModelRead3((dir << 16) | file, arg5);
+            Hu3DModelAttrChange(entry->model, 4, 4);
             model = &HmfModelData[entry->model];
             model->unk40 = 0.0f;
             model->unk44 = 0.0f;
@@ -410,7 +410,7 @@ s16 func_8010C324_puddle_paddle(s16 link, f32 arg1, s16 id, s32 arg3) {
     for (i = 0; i < 16; i++, entry++) {
         if (entry->active == 0) {
             entry->model = Hu3DModelLink(link);
-            func_8001C258_main(entry->model, 4, 4);
+            Hu3DModelAttrChange(entry->model, 4, 4);
             model = &HmfModelData[entry->model];
             model->unk40 = 0.0f;
             model->unk44 = 0.0f;
@@ -462,7 +462,7 @@ s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, 
         entry->rot.y = ry;
         entry->rot.z = rz;
         if (speed == 0.0f) {
-            func_8001C258_main(entry->model, 4, 0);
+            Hu3DModelAttrChange(entry->model, 4, 0);
             entry->unk08 = 1;
             entry->speed = 0.0f;
             entry->unk14 = 0.0f;
@@ -477,7 +477,7 @@ s32 func_8010C4D0_puddle_paddle(s16 index, f32 x, f32 y, f32 z, f32 rx, f32 ry, 
     return 0;
 }
 
-void func_80088910_main(f32 *, f32, f32, f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
 void func_8010C664_puddle_paddle(void) {
     PuddleModelEntry *entry = D_80111660_puddle_paddle;
@@ -493,7 +493,7 @@ void func_8010C664_puddle_paddle(void) {
             continue;
         }
         model = &HmfModelData[entry->model];
-        func_80088910_main(model->mtx, entry->rot.x, entry->rot.y, entry->rot.z);
+        HuMtxRotXYZF(model->mtx, entry->rot.x, entry->rot.y, entry->rot.z);
         if (entry->unk08 != 0) {
             if (model->unk40 >= D_800CCF58_main[HmfModelData[entry->model].unk02].unk02) {
                 model->unk40 = 0.0f;
@@ -501,7 +501,7 @@ void func_8010C664_puddle_paddle(void) {
                     model->hmf->unk98->unk08 = 0;
                 }
                 if (!(entry->unk04 & 1)) {
-                    func_8001C258_main(entry->model, 4, 4);
+                    Hu3DModelAttrChange(entry->model, 4, 4);
                     entry->unk08 = -1;
                     model->unk44 = 0.0f;
                 }
@@ -510,7 +510,7 @@ void func_8010C664_puddle_paddle(void) {
             time = entry->unk14;
             entry->unk14 = time + 1.0f;
             if (time >= entry->speed) {
-                func_8001C258_main(entry->model, 4, 0);
+                Hu3DModelAttrChange(entry->model, 4, 0);
                 entry->unk08 = 1;
                 model->unk44 = entry->unk10;
             }
@@ -528,22 +528,22 @@ s16 func_8010C804_puddle_paddle(s32 dir, s32 file, s16 delay, s16 id, s32 flags)
 
     for (i = 0; i < 16; i++, entry++) {
         if (entry->active == 0) {
-            sprite = func_8000B838_main((dir << 16) | file);
+            sprite = espFileLoad((dir << 16) | file);
             entry->sprite = sprite;
             if (flags & 1) {
-                entry->model = func_8010D5E4_puddle_paddle(func_80055194_main(sprite), 1.0f);
+                entry->model = func_8010D5E4_puddle_paddle(HuSprResGet(sprite), 1.0f);
             } else {
-                entry->model = func_8010CE74_puddle_paddle(func_80055194_main(sprite), 1.0f);
+                entry->model = func_8010CE74_puddle_paddle(HuSprResGet(sprite), 1.0f);
             }
             if (flags & 8) {
-                func_8001C258_main(entry->model, 4, 4);
+                Hu3DModelAttrChange(entry->model, 4, 4);
             }
             entry->px = &HmfModelData[entry->model].pos.x;
             entry->py = &HmfModelData[entry->model].pos.y;
             entry->pz = &HmfModelData[entry->model].pos.z;
             entry->id = id;
             entry->flags = flags;
-            entry->frames = func_80055194_main(sprite)->unk10;
+            entry->frames = HuSprResGet(sprite)->unk10;
             entry->frame = 0;
             entry->timer = 0;
             entry->delay = delay;
@@ -576,7 +576,7 @@ void func_8010CA30_puddle_paddle(s16 billId, f32 posX, f32 posY, f32 posZ) {
         model->pos.x = posX;
         model->pos.y = posY;
         model->pos.z = posZ;
-        func_8001C258_main(D_80111668_puddle_paddle[billId].model, 4, 0);
+        Hu3DModelAttrChange(D_80111668_puddle_paddle[billId].model, 4, 0);
         D_80111668_puddle_paddle[billId].flags &= ~0x18;
     }
 }
@@ -600,7 +600,7 @@ void func_8010CAD4_puddle_paddle(s16 billId, f32 *posX, f32 *posY, f32 *posZ) {
         } else {
             D_80111668_puddle_paddle[billId].pz = &model->pos.z;
         }
-        func_8001C258_main(D_80111668_puddle_paddle[billId].model, 4, 0);
+        Hu3DModelAttrChange(D_80111668_puddle_paddle[billId].model, 4, 0);
         D_80111668_puddle_paddle[billId].flags &= ~0x18;
         D_80111668_puddle_paddle[billId].flags |= 0x10;
     }
@@ -652,14 +652,14 @@ void func_8010CCF0_puddle_paddle(void) {
         }
         if (++entry->timer > entry->delay) {
             entry->timer = 0;
-            func_8010EDE8_puddle_paddle(entry->model, func_80055194_main(entry->sprite), entry->frame);
+            func_8010EDE8_puddle_paddle(entry->model, HuSprResGet(entry->sprite), entry->frame);
             if (++entry->frame >= entry->frames) {
                 if (entry->flags & 4) {
                     entry->frame = 0;
                 } else {
                     entry->frame = 0;
                     entry->flags |= 8;
-                    func_8001C258_main(entry->model, 4, 4);
+                    Hu3DModelAttrChange(entry->model, 4, 4);
                 }
             }
         }
@@ -677,7 +677,7 @@ s16 func_8010CE74_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     s16 var_s4;
 
     temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = func_8001A894_main(0x4C1, temp_v0_0, 4);
+    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
     temp_s6 = HmfModelData[temp_v0_2].hmf;
     temp_s6->unk60->unk50 |= 0x01010000;
     temp_s5 = func_8010EFEC_puddle_paddle(arg0, temp_s6, 1.0f, 0, 0x64);
@@ -746,7 +746,7 @@ s16 func_8010D5E4_puddle_paddle(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     s16 var_s1;
 
     temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = func_8001A894_main(0x4C1, temp_v0_0, 4);
+    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0_2].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
@@ -848,7 +848,7 @@ s16 func_8010E1FC_puddle_paddle(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     s32 var_s1;
 
     temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = func_8001A894_main(0x8C1, temp_v0_0, 4);
+    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);

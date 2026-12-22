@@ -44,14 +44,14 @@ typedef struct {
     /* 0x24 */ u8 section_count;
 } ALFx;
 
-void func_800733E0_main(ALLowPass *lp);
-Acmd *func_800766D0_main(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr);
-f32 func_80076A4C_main(ALDelay *d, s32 count);
-Acmd *func_800764B8_main(ALFx *r, ALDelay *d, s32 buff, s32 incount, Acmd *cmdptr);
-Acmd *func_80076840_main(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr);
-Acmd *func_800769B0_main(ALLowPass *lp, s32 buff, s32 count, Acmd *cmdptr);
+void init_lpfilter(ALLowPass *lp);
+Acmd *_loadBuffer(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr);
+f32 _doModFunc(ALDelay *d, s32 count);
+Acmd *_loadOutputBuffer(ALFx *r, ALDelay *d, s32 buff, s32 incount, Acmd *cmdptr);
+Acmd *_saveBuffer(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr);
+Acmd *_filterBuffer(ALLowPass *lp, s32 buff, s32 count, Acmd *cmdptr);
 
-Acmd *func_80075F40_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+Acmd *alFxPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALFx *r = (ALFx *)filter;
     ALFilter *source = r->filter.source;
@@ -70,7 +70,7 @@ Acmd *func_80075F40_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     aMix(ptr++, 0, 0xDA83, 0x6C0, input);
     aMix(ptr++, 0, 0x5A82, 0x800, input);
 
-    ptr = func_80076840_main(r, r->input, input, outCount, ptr);
+    ptr = _saveBuffer(r, r->input, input, outCount, ptr);
 
     aClearBuffer(ptr++, output, outCount << 1);
 
@@ -84,28 +84,28 @@ Acmd *func_80075F40_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
             buff2 = buff1;
             buff1 = tmp;
         } else {
-            ptr = func_800766D0_main(r, in_ptr, buff1, outCount, ptr);
+            ptr = _loadBuffer(r, in_ptr, buff1, outCount, ptr);
         }
-        ptr = func_800764B8_main(r, d, buff2, outCount, ptr);
+        ptr = _loadOutputBuffer(r, d, buff2, outCount, ptr);
 
         if (d->ffcoef) {
             aMix(ptr++, 0, (u16)d->ffcoef, buff1, buff2);
             if (!d->rs && !d->lp) {
-                ptr = func_80076840_main(r, out_ptr, buff2, outCount, ptr);
+                ptr = _saveBuffer(r, out_ptr, buff2, outCount, ptr);
             }
         }
 
         if (d->fbcoef) {
             aMix(ptr++, 0, (u16)d->fbcoef, buff2, buff1);
-            ptr = func_80076840_main(r, in_ptr, buff1, outCount, ptr);
+            ptr = _saveBuffer(r, in_ptr, buff1, outCount, ptr);
         }
 
         if (d->lp) {
-            ptr = func_800769B0_main(d->lp, buff2, outCount, ptr);
+            ptr = _filterBuffer(d->lp, buff2, outCount, ptr);
         }
 
         if (!d->rs) {
-            ptr = func_80076840_main(r, out_ptr, buff2, outCount, ptr);
+            ptr = _saveBuffer(r, out_ptr, buff2, outCount, ptr);
         }
 
         if (d->gain) {
@@ -125,14 +125,14 @@ Acmd *func_80075F40_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
     return ptr;
 }
 
-s32 func_800762B4_main(s32 *arg0, s32 arg1, s32 arg2) {
+s32 alFxParam(s32 *arg0, s32 arg1, s32 arg2) {
     if (arg1 == 1) {
         *arg0 = arg2;
     }
     return 0;
 }
 
-s32 func_800762C8_main(void *filter, s32 paramID, void *param) {
+s32 alFxParamHdl(void *filter, s32 paramID, void *param) {
     ALFx *f = (ALFx *)filter;
     s32 p = (paramID - 2) % 8;
     s32 s = (paramID - 2) / 8;
@@ -163,14 +163,14 @@ s32 func_800762C8_main(void *filter, s32 paramID, void *param) {
         case 7:
             if (f->delay[s].lp) {
                 f->delay[s].lp->fc = (s16)val;
-                func_800733E0_main(f->delay[s].lp);
+                init_lpfilter(f->delay[s].lp);
             }
             break;
     }
     return 0;
 }
 
-Acmd *func_800764B8_main(ALFx *r, ALDelay *d, s32 buff, s32 incount, Acmd *cmdptr) {
+Acmd *_loadOutputBuffer(ALFx *r, ALDelay *d, s32 buff, s32 incount, Acmd *cmdptr) {
     Acmd *ptr = cmdptr;
     s32 ratio, count, rbuff = 0x280;
     s16 *out_ptr;
@@ -179,7 +179,7 @@ Acmd *func_800764B8_main(ALFx *r, ALDelay *d, s32 buff, s32 incount, Acmd *cmdpt
 
     if (d->rs) {
         length = d->output - d->input;
-        delta = func_80076A4C_main(d, incount);
+        delta = _doModFunc(d, incount);
         delta /= length;
         delta = (s32)(delta * 32768.0f);
         delta = delta / 32768.0f;
@@ -190,7 +190,7 @@ Acmd *func_800764B8_main(ALFx *r, ALDelay *d, s32 buff, s32 incount, Acmd *cmdpt
 
         out_ptr = r->input + (d->rsdelta - d->output);
         ramalign = ((s32)out_ptr & 0x7) >> 1;
-        ptr = func_800766D0_main(r, out_ptr - ramalign, rbuff, count + ramalign, ptr);
+        ptr = _loadBuffer(r, out_ptr - ramalign, rbuff, count + ramalign, ptr);
 
         aSetBuffer(ptr++, 0, rbuff + (ramalign << 1), buff, incount << 1);
         ratio = (s32)(fratio * 32768.0f);
@@ -199,13 +199,13 @@ Acmd *func_800764B8_main(ALFx *r, ALDelay *d, s32 buff, s32 incount, Acmd *cmdpt
         d->rsdelta += count - incount;
     } else {
         out_ptr = r->input - d->output;
-        ptr = func_800766D0_main(r, out_ptr, buff, incount, ptr);
+        ptr = _loadBuffer(r, out_ptr, buff, incount, ptr);
     }
 
     return ptr;
 }
 
-Acmd *func_800766D0_main(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr) {
+Acmd *_loadBuffer(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr) {
     Acmd *ptr = cmdptr;
     s32 after_end, before_end;
     s16 *updated_ptr, *delay_end;
@@ -235,7 +235,7 @@ Acmd *func_800766D0_main(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdp
     return ptr;
 }
 
-Acmd *func_80076840_main(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr) {
+Acmd *_saveBuffer(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdptr) {
     Acmd *ptr = cmdptr;
     s32 after_end, before_end;
     s16 *updated_ptr, *delay_end;
@@ -264,7 +264,7 @@ Acmd *func_80076840_main(ALFx *r, s16 *curr_ptr, s32 buff, s32 count, Acmd *cmdp
     return ptr;
 }
 
-Acmd *func_800769B0_main(ALLowPass *lp, s32 buff, s32 count, Acmd *cmdptr) {
+Acmd *_filterBuffer(ALLowPass *lp, s32 buff, s32 count, Acmd *cmdptr) {
     Acmd *ptr = cmdptr;
 
     aSetBuffer(ptr++, 0, buff, buff, count << 1);
@@ -275,7 +275,7 @@ Acmd *func_800769B0_main(ALLowPass *lp, s32 buff, s32 count, Acmd *cmdptr) {
     return ptr;
 }
 
-f32 func_80076A4C_main(ALDelay *d, s32 count) {
+f32 _doModFunc(ALDelay *d, s32 count) {
     f32 val;
 
     d->rsval += d->rsinc * count;

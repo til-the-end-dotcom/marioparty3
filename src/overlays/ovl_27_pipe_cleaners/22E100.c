@@ -37,7 +37,7 @@ typedef struct PipeCleanersModel24 {
 } PipeCleanersModel24;
 extern s16 D_8010A830_pipe_cleaners[];
 extern PipeCleanersModel24 *D_800CBB60_main;
-void func_800146DC_main(s16, s32, s32);
+void HmfSprAttrChange(s16, s32, s32);
 
 typedef struct PipeCleanersActor {
     /* 0x00 */ s32 state;
@@ -62,7 +62,7 @@ void func_80107A48_pipe_cleaners(void);
 void func_80108484_pipe_cleaners(void);
 void func_801098DC_pipe_cleaners(omObjData *);
 
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 
 typedef struct MgPoolWork {
     /* 0x00 */ omObjData *obj;
@@ -100,7 +100,7 @@ typedef struct MgPoolWork {
 extern MgPoolWork D_8010A300_pipe_cleaners[];
 
 extern s32 D_800A178C_main[][6];
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 
 typedef struct PipeCleanersSlot1C {
     s32 unk00;
@@ -128,7 +128,7 @@ typedef struct PipeCleanersFade {
 } PipeCleanersFade; // sizeof 0x14
 extern PipeCleanersFade D_8010AC18_pipe_cleaners[][4];
 extern s32 D_8010A010_pipe_cleaners[][2];
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
 extern s32 D_8010A034_pipe_cleaners;
 
@@ -181,7 +181,7 @@ s32 func_80106540_pipe_cleaners(omObjData *obj, u32 mode);
 
 void func_80108A4C_pipe_cleaners(omObjData *obj);
 
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 
 void func_80105BB4_pipe_cleaners(void);
 
@@ -251,8 +251,8 @@ void func_80105B3C_pipe_cleaners(s32 arg0) {
 }
 
 void func_80105BB4_pipe_cleaners(void) {
-    func_8000BBD4_main(D_8010A342_pipe_cleaners, (s16)(s32)D_8010A344_pipe_cleaners, (s16)(s32)D_8010A348_pipe_cleaners);
-    func_8000BBD4_main(D_8010A3C6_pipe_cleaners, (s16)(s32)D_8010A3C8_pipe_cleaners, (s16)(s32)D_8010A3CC_pipe_cleaners);
+    espPosSet(D_8010A342_pipe_cleaners, (s16)(s32)D_8010A344_pipe_cleaners, (s16)(s32)D_8010A348_pipe_cleaners);
+    espPosSet(D_8010A3C6_pipe_cleaners, (s16)(s32)D_8010A3C8_pipe_cleaners, (s16)(s32)D_8010A3CC_pipe_cleaners);
 }
 
 void func_80105C50_pipe_cleaners(omObjData *obj) {
@@ -261,17 +261,17 @@ void func_80105C50_pipe_cleaners(omObjData *obj) {
     work = &D_8010A300_pipe_cleaners[1];
     work->unk_44.x = 160.0f;
     work->unk_44.y = 120.0f;
-    work->unk_40 = func_8000B838_main(0x48000C);
+    work->unk_40 = espFileLoad(0x48000C);
     work->unk_42 = InitEspriteSlot(work->unk_40, 0, 0);
-    func_8000BC48_main((u16)work->unk_42, 0x5000);
-    func_8000BBD4_main(work->unk_42, work->unk_44.x, work->unk_44.y);
+    espAttrSet((u16)work->unk_42, 0x5000);
+    espPosSet(work->unk_42, work->unk_44.x, work->unk_44.y);
     work--;
     work->unk_44.x = 160.0f;
     work->unk_44.y = 120.0f;
-    work->unk_40 = func_8000B838_main(0x48000A);
+    work->unk_40 = espFileLoad(0x48000A);
     work->unk_42 = InitEspriteSlot(work->unk_40, 0, 0);
-    func_8000BC48_main((u16)work->unk_42, 0x1000);
-    func_8000BBD4_main(work->unk_42, work->unk_44.x, work->unk_44.y);
+    espAttrSet((u16)work->unk_42, 0x1000);
+    espPosSet(work->unk_42, work->unk_44.x, work->unk_44.y);
     obj->func = func_80105BB4_pipe_cleaners;
 }
 
@@ -283,8 +283,8 @@ void func_80105DE8_pipe_cleaners(void) {
 }
 
 void func_80105DF0_pipe_cleaners(omObjData *obj) {
-    obj->model[0] = func_8000B108_main(0x480001, 0x299);
-    obj->model[1] = func_8000B108_main(0x480002, 0x299);
+    obj->model[0] = ModelRead3(0x480001, 0x299);
+    obj->model[1] = ModelRead3(0x480002, 0x299);
     obj->trans.x = obj->trans.y = obj->trans.z = 0.0f;
     obj->func = func_80105DE8_pipe_cleaners;
 }
@@ -296,32 +296,32 @@ void func_80105E60_pipe_cleaners(void) {
 void func_80105E94_pipe_cleaners(s32 index) {
     s16 id = D_8010A830_pipe_cleaners[index];
 
-    func_8001C258_main(D_800CBB60_main[id].model, 4, 0);
-    func_800146DC_main(id, 1, 0);
+    Hu3DModelAttrChange(D_800CBB60_main[id].model, 4, 0);
+    HmfSprAttrChange(id, 1, 0);
 }
 
 void func_80105EF8_pipe_cleaners(void) {
 }
 
-s32 func_800329B4_main(void *);
-void func_800147FC_main(s16, s32, s32, s32);
+s32 HuAnimDataRead(void *);
+void HmfSprColorSet(s16, s32, s32, s32);
 
 void func_80105F00_pipe_cleaners(omObjData *obj) {
     s16 *slot = &D_8010A830_pipe_cleaners[obj->work[0]];
     void *data = DataRead(11);
-    s32 tex = func_800329B4_main(data);
+    s32 tex = HuAnimDataRead(data);
     s32 id;
 
     HuMemMemoryFreePerm(data);
     id = HmfSprModelCreate((void *)-1, 0x2A4, 16);
-    func_800147FC_main(id, 255, 255, 255);
-    func_800146DC_main(id, 1, 1);
+    HmfSprColorSet(id, 255, 255, 255);
+    HmfSprAttrChange(id, 1, 1);
     D_800CBB60_main[(s16)id].unk02 = tex;
-    func_8001C258_main(D_800CBB60_main[(s16)id].model, 4, 4);
+    Hu3DModelAttrChange(D_800CBB60_main[(s16)id].model, 4, 4);
     Hu3DModelPosSet(D_800CBB60_main[(s16)id].model, -60.0f, 180.0f, 0.0f);
     Hu3DModelScaleSet(D_800CBB60_main[(s16)id].model, 3.0f, 3.0f, 3.0f);
-    func_8001C814_main(D_800CBB60_main[(s16)id].model, 2, 2);
-    func_8001C8A8_main(D_800CBB60_main[(s16)id].model, 1 << obj->work[0]);
+    Hu3DMotionAttrChange(D_800CBB60_main[(s16)id].model, 2, 2);
+    Hu3DModelCameraSet(D_800CBB60_main[(s16)id].model, 1 << obj->work[0]);
     *slot = id;
     obj->func = func_80105EF8_pipe_cleaners;
 }
@@ -347,14 +347,14 @@ void func_801060FC_pipe_cleaners(omObjData *obj) {
 
     if (*state != 0) {
         if (*state == 1) {
-            func_8001C258_main(obj->model[0], 4, 0);
-            func_8001C5B4_main(obj->model[0], D_8010AB28_pipe_cleaners->motion[0]);
-            func_8001C814_main(obj->model[0], 2, 2);
-            func_8001C6A8_main(obj->model[0], 0.0f);
+            Hu3DModelAttrChange(obj->model[0], 4, 0);
+            Hu3DMotionCopy(obj->model[0], D_8010AB28_pipe_cleaners->motion[0]);
+            Hu3DMotionAttrChange(obj->model[0], 2, 2);
+            Hu3DMotionTimeSet(obj->model[0], 0.0f);
             *state = 2;
         } else if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
-            func_8001C258_main(obj->model[0], 4, 4);
-            func_8001C814_main(obj->model[0], 1, 1);
+            Hu3DModelAttrChange(obj->model[0], 4, 4);
+            Hu3DMotionAttrChange(obj->model[0], 1, 1);
             *state = 0;
         }
     }
@@ -366,9 +366,9 @@ extern f32 D_80109EF0_pipe_cleaners[][4];
 void func_80106204_pipe_cleaners(omObjData *obj) {
     D_8010A928_pipe_cleaners[obj->work[0]] = 0;
     if (obj->work[0] == 0) {
-        obj->model[0] = func_8000B108_main(0x480004, 0x299);
+        obj->model[0] = ModelRead3(0x480004, 0x299);
         D_8010AC14_pipe_cleaners = obj->model[0];
-        func_8000B460_main(obj, 0, 0x480005);
+        MotionRead(obj, 0, 0x480005);
         D_8010AB28_pipe_cleaners = obj;
     } else {
         obj->model[0] = Hu3DModelLink(D_8010AC14_pipe_cleaners);
@@ -377,11 +377,11 @@ void func_80106204_pipe_cleaners(omObjData *obj) {
     obj->trans.y = D_80109EF0_pipe_cleaners[obj->work[0] & 3][1];
     obj->trans.z = D_80109EF0_pipe_cleaners[obj->work[0] & 3][2];
     obj->rot.z = D_80109EF0_pipe_cleaners[obj->work[0] & 3][3];
-    func_8001C5B4_main(obj->model[0], D_8010AB28_pipe_cleaners->motion[0]);
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C6A8_main(obj->model[0], 0.0f);
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C8A8_main(obj->model[0], 1 << (obj->work[0] >> 2));
+    Hu3DMotionCopy(obj->model[0], D_8010AB28_pipe_cleaners->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DModelCameraSet(obj->model[0], 1 << (obj->work[0] >> 2));
     obj->func = func_801060FC_pipe_cleaners;
 }
 
@@ -517,7 +517,7 @@ extern s32 D_80109F60_pipe_cleaners[];
 void func_8010698C_pipe_cleaners(omObjData *obj, s32 anim) {
     s8 chr = GwPlayer[obj->work[0]].chr;
 
-    func_80033354_main(D_8010A2E0_pipe_cleaners[obj->work[0]]);
+    HmfAnimKill(D_8010A2E0_pipe_cleaners[obj->work[0]]);
     D_8010A2E0_pipe_cleaners[obj->work[0]] = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010A2B0_pipe_cleaners[obj->work[0]][(u8)anim], 0, D_80109F60_pipe_cleaners[chr]);
 }
 
@@ -526,9 +526,9 @@ void func_80106A70_pipe_cleaners(omObjData *obj, s32 mot) {
 
     if (mot == 0) {
         attr = HmfModelData[obj->motion[0] & 0x3FFF].unk02;
-        func_8001EED8_main(obj->model[0], attr, 2);
+        Hu3DMotionOverlaySet(obj->model[0], attr, 2);
     } else {
-        func_8001C5B4_main(obj->model[0], obj->motion[mot]);
+        Hu3DMotionCopy(obj->model[0], obj->motion[mot]);
         HmfModelData[obj->model[0]].unk06 = 0xFF;
     }
 }
@@ -538,12 +538,12 @@ void func_80106B18_pipe_cleaners(omObjData *obj, PipeCleanersActor *p) {
     p->bucketPos.y = 150.0f;
     p->bucketPos.z = 0.0f;
     p->bucketRot = 0.0f;
-    func_8001C258_main(p->obj->model[2], 0x4000, 0);
+    Hu3DModelAttrChange(p->obj->model[2], 0x4000, 0);
     Hu3DModelPosSet(obj->model[2], p->bucketPos.x, p->bucketPos.y, p->bucketPos.z);
     Hu3DModelRotSet(obj->model[2], p->bucketRot, 0.0f, 0.0f);
     func_80106A70_pipe_cleaners(p->obj, 7);
-    func_8001C814_main(p->obj->model[0], 2, 2);
-    func_8001C6A8_main(obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(p->obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
     p->state = 7;
     p->bucketState = 1;
 }
@@ -575,7 +575,7 @@ void func_80106BF8_pipe_cleaners(omObjData *obj, PipeCleanersActor *p) {
 }
 
 void func_80106CB4_pipe_cleaners(omObjData *obj, PipeCleanersActor *actor) {
-    func_8001C258_main(actor->obj->model[2], 4, 4);
+    Hu3DModelAttrChange(actor->obj->model[2], 4, 4);
     actor->bucketState = 3;
 }
 
@@ -583,17 +583,17 @@ void func_80106CF4_pipe_cleaners(PipeCleanersActor *actor) {
     s32 voice = D_800A178C_main[GwPlayer[actor->obj->work[0]].chr][0];
 
     func_80106A70_pipe_cleaners(actor->obj, 5);
-    func_8001C814_main(actor->obj->model[0], 2, 2);
-    func_8001C6A8_main(actor->obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(actor->obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(actor->obj->model[0], 0.0f);
     actor->state = 5;
-    func_80045ED0_main(voice | 0x2F);
+    CharVoicePlay(voice | 0x2F);
     func_8010698C_pipe_cleaners(actor->obj, 1);
 }
 
 void func_80106DA4_pipe_cleaners(PipeCleanersActor *actor) {
     func_80106A70_pipe_cleaners(actor->obj, 6);
-    func_8001C814_main(actor->obj->model[0], 2, 2);
-    func_8001C6A8_main(actor->obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(actor->obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(actor->obj->model[0], 0.0f);
     actor->state = 6;
     func_8010698C_pipe_cleaners(actor->obj, 2);
 }
@@ -614,8 +614,8 @@ void func_80106E10_pipe_cleaners(omObjData *obj) {
         func_80106A70_pipe_cleaners(obj, 4);
         actor->state = 3;
     }
-    func_8001C814_main(obj->model[0], 2, 2);
-    func_8001C6A8_main(obj->model[0], 0.0f);
+    Hu3DMotionAttrChange(obj->model[0], 2, 2);
+    Hu3DMotionTimeSet(obj->model[0], 0.0f);
 }
 
 void func_80106FD8_pipe_cleaners(omObjData *obj, u16 kind, f32 dist, s32 level) {
@@ -671,8 +671,8 @@ void func_80107114_pipe_cleaners(omObjData *obj) {
             slot->unk10 = 0;
             func_801060D4_pipe_cleaners(obj->work[0] * 4 + (actor->state - 1));
             HuAudFXPlay(0x436);
-            func_8004AC98_main(0x437, obj->work[0]);
-            func_8001C814_main(obj->model[0], 4, 4);
+            HuAudFXPlayPlayerChecked(0x437, obj->work[0]);
+            Hu3DMotionAttrChange(obj->model[0], 4, 4);
             actor->score++;
             if (!(GwPlayer[obj->work[0]].stat & 1)) {
                 omVibrate(obj->work[0], 10, 0, 10);
@@ -680,8 +680,8 @@ void func_80107114_pipe_cleaners(omObjData *obj) {
         }
     } else if (HmfModelData[obj->model[0]].unk40 == 0.0f) {
         func_80106A70_pipe_cleaners(obj, 0);
-        func_8001C814_main(obj->model[0], 2, 2);
-        func_8001C6A8_main(obj->model[0], 0.0f);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
         actor->state = 0;
     }
     func_80106FD8_pipe_cleaners(obj, GwPlayer[obj->work[0]].chr, time, actor->state);
@@ -691,7 +691,7 @@ void func_8010731C_pipe_cleaners(omObjData *obj) {
     s16 model = obj->model[0];
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02 - 2) {
-        func_8001C814_main(model, 1, 1);
+        Hu3DMotionAttrChange(model, 1, 1);
     }
 }
 
@@ -699,7 +699,7 @@ void func_801073A4_pipe_cleaners(omObjData *obj) {
     s16 model = obj->model[0];
 
     if (HmfModelData[model].unk40 == D_800CCF58_main[HmfModelData[model].unk02].unk02 - 2) {
-        func_8001C814_main(model, 1, 1);
+        Hu3DMotionAttrChange(model, 1, 1);
     }
 }
 
@@ -749,8 +749,8 @@ void func_8010742C_pipe_cleaners(omObjData *obj) {
 extern s32 D_800A1794_main[][6];
 extern s32 D_80109EC0_pipe_cleaners[][3];
 extern u16 D_80109F30_pipe_cleaners[][3];
-void func_8001EF6C_main(s16, s16, char *);
-void func_80088800_main(f32 *, f32, f32, f32);
+void Hu3DModelHookSet(s16, s16, char *);
+void HuMtxTransF(f32 *, f32, f32, f32);
 void func_8010742C_pipe_cleaners(omObjData *);
 
 void func_80107598_pipe_cleaners(omObjData *obj) {
@@ -771,37 +771,37 @@ void func_80107598_pipe_cleaners(omObjData *obj) {
     player->bucketPos.x = player->bucketPos.y = player->bucketPos.z = 0.0f;
     chr = GwPlayer[obj->work[0]].chr;
     body = D_800A178C_main[(u16)chr][0];
-    obj->model[0] = func_8000B108_main(body | D_800A1794_main[(u16)chr][0], 0x2A9);
+    obj->model[0] = ModelRead3(body | D_800A1794_main[(u16)chr][0], 0x2A9);
     for (i = 0; i < 3; i++) {
         D_8010A2B0_pipe_cleaners[obj->work[0]][i] = DataRead(body | D_80109F30_pipe_cleaners[(u16)chr][i]);
     }
     D_8010A2E0_pipe_cleaners[obj->work[0]] = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010A2B0_pipe_cleaners[obj->work[0]][0], 0, D_80109F60_pipe_cleaners[chr]);
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0x18));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 0x68));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 0x69));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x6A));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x6B));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 6, func_80017BB8_main(chr, 0x36));
-    func_8000B460_main(obj, 7, func_80017BB8_main(chr, 0));
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0x18));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 0x68));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 0x69));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 0x6A));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0x6B));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 6, HuCharDataIdGet(chr, 0x36));
+    MotionRead(obj, 7, HuCharDataIdGet(chr, 0));
     func_80106A70_pipe_cleaners(obj, 0);
-    obj->model[1] = func_8000B0A0_main(0, 0xC9);
-    func_8001C2FC_main(obj->model[1], 0x80000000, 0);
-    func_8001C448_main(obj->model[1]);
-    func_8001C514_main(obj->model[1]);
-    func_80088800_main(HmfModelData[obj->model[1]].mtx, 0.0f, 10.0f, 50.0f);
+    obj->model[1] = ModelRead(0, 0xC9);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
+    Hu3DModelRemakeStatic(obj->model[1]);
+    Hu3DModelDynamicFree(obj->model[1]);
+    HuMtxTransF(HmfModelData[obj->model[1]].mtx, 0.0f, 10.0f, 50.0f);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    obj->model[2] = func_8000B108_main(0x480003, 0x299);
-    func_8001C258_main(obj->model[2], 0x4000, 0x4000);
-    func_8001EF6C_main(obj->model[2], obj->model[0], "item_hook");
-    func_8001C8A8_main(obj->model[0], 1 << obj->work[0]);
-    func_8001C8A8_main(obj->model[1], 1 << obj->work[0]);
-    func_8001C8A8_main(obj->model[2], 1 << obj->work[0]);
+    obj->model[2] = ModelRead3(0x480003, 0x299);
+    Hu3DModelAttrChange(obj->model[2], 0x4000, 0x4000);
+    Hu3DModelHookSet(obj->model[2], obj->model[0], "item_hook");
+    Hu3DModelCameraSet(obj->model[0], 1 << obj->work[0]);
+    Hu3DModelCameraSet(obj->model[1], 1 << obj->work[0]);
+    Hu3DModelCameraSet(obj->model[2], 1 << obj->work[0]);
     difficulty = GwPlayer[obj->work[0]].cpu_difficulty;
     player->unk28 = D_80109EC0_pipe_cleaners[difficulty][0];
     player->unk2C = D_80109EC0_pipe_cleaners[difficulty][1];
@@ -846,11 +846,11 @@ void func_80107B28_pipe_cleaners(omObjData *obj) {
         obj->trans.x = pos->x;
         obj->trans.y = pos->y;
         obj->trans.z = pos->z;
-        func_8001C5B4_main(obj->model[0], obj->motion[0]);
-        func_8001C6A8_main(obj->model[0], 0.0f);
-        func_8001C814_main(obj->model[0], 1, 1);
+        Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
+        Hu3DMotionAttrChange(obj->model[0], 1, 1);
         Hu3DModelScaleSet(obj->model[0], 0.1f, 0.1f, 0.1f);
-        func_80032FF8_main(((s16 *)obj->work)[3], 0);
+        HmfAnimBankSet(((s16 *)obj->work)[3], 0);
     }
 }
 
@@ -860,16 +860,16 @@ void func_80107C08_pipe_cleaners(omObjData *obj) {
     if (slot->unk10 == 0) {
         slot->unk10 = 1;
         slot->unk14 = 0;
-        func_8001C5B4_main(obj->model[0], obj->motion[0]);
-        func_8001C814_main(obj->model[0], 2, 2);
-        func_8001C6A8_main(obj->model[0], 0.0f);
+        Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
         Hu3DModelScaleSet(obj->model[0], 1.0f, 1.0f, 1.0f);
-        func_80034048_main(((s16 *)obj->work)[3], 0);
-        func_80032FC0_main(((s16 *)obj->work)[3], 1, 0);
+        HmfAnimTimeSet(((s16 *)obj->work)[3], 0);
+        HmfAnimFlagSet(((s16 *)obj->work)[3], 1, 0);
     }
     obj->trans.y += D_80109FD0_pipe_cleaners[slot->unk14] * D_80109F80_pipe_cleaners[obj->work[0] & 3].dir;
     if (slot->unk14 == 14) {
-        func_8001C814_main(obj->model[0], 1, 1);
+        Hu3DMotionAttrChange(obj->model[0], 1, 1);
         switch (slot->unk0C) {
             case 0:
             case 2:
@@ -891,7 +891,7 @@ void func_80107D84_pipe_cleaners(omObjData *obj) {
     if (slot->unk10 == 0) {
         slot->unk10 = 1;
         slot->unk14 = 0;
-        func_8001C814_main(obj->model[0], 1, 1);
+        Hu3DMotionAttrChange(obj->model[0], 1, 1);
         Hu3DModelScaleSet(obj->model[0], 1.0f, 1.0f, 1.0f);
     }
     end = 0x77;
@@ -913,11 +913,11 @@ void func_80107E3C_pipe_cleaners(omObjData *obj) {
         slot->unk10 = 1;
         slot->unk14 = 0;
         if (slot->unk18 == 0) {
-            func_8001C5B4_main(obj->model[0], obj->motion[0]);
-            func_8001C814_main(obj->model[0], 4, 4);
-            func_8001C6A8_main(obj->model[0], 30.0f);
+            Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+            Hu3DMotionAttrChange(obj->model[0], 4, 4);
+            Hu3DMotionTimeSet(obj->model[0], 30.0f);
             Hu3DModelScaleSet(obj->model[0], 1.0f, 1.0f, 1.0f);
-            func_80032FF8_main(((s16 *)obj->work)[3], 1);
+            HmfAnimBankSet(((s16 *)obj->work)[3], 1);
         }
     }
     obj->trans.y -= D_80109FD0_pipe_cleaners[slot->unk14] * D_80109F80_pipe_cleaners[obj->work[0] & 3].dir;
@@ -932,7 +932,7 @@ void func_80107E3C_pipe_cleaners(omObjData *obj) {
         }
     }
     if (slot->unk14 >= 14 || done) {
-        func_8001C814_main(obj->model[0], 1, 1);
+        Hu3DMotionAttrChange(obj->model[0], 1, 1);
         Hu3DModelScaleSet(obj->model[0], 0.1f, 0.1f, 0.1f);
         slot->unk04 = 0;
         slot->unk10 = 0;
@@ -947,11 +947,11 @@ void func_8010801C_pipe_cleaners(omObjData *obj) {
     if (slot->unk10 == 0) {
         slot->unk10 = 1;
         slot->unk14 = 0;
-        func_8001C5B4_main(obj->model[0], obj->motion[1]);
-        func_8001C814_main(obj->model[0], 2, 2);
-        func_8001C6A8_main(obj->model[0], 0.0f);
+        Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+        Hu3DMotionAttrChange(obj->model[0], 2, 2);
+        Hu3DMotionTimeSet(obj->model[0], 0.0f);
         Hu3DModelScaleSet(obj->model[0], 1.0f, 1.0f, 1.0f);
-        func_80032FF8_main(((s16 *)obj->work)[3], 2);
+        HmfAnimBankSet(((s16 *)obj->work)[3], 2);
         slot->unk04 = 3;
         slot->unk10 = 0;
         slot->unk18 = 1;
@@ -986,9 +986,9 @@ void func_80108194_pipe_cleaners(omObjData *obj) {
     void *data;
     s16 anim;
 
-    obj->model[0] = func_8000B108_main(0x480006, 0x289);
-    func_8000B460_main(obj, 0, 0x480007);
-    func_8000B460_main(obj, 1, 0x480008);
+    obj->model[0] = ModelRead3(0x480006, 0x289);
+    MotionRead(obj, 0, 0x480007);
+    MotionRead(obj, 1, 0x480008);
     if (obj->work[0] == 0) {
         data = DataRead(0x480009);
         anim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, data, 0, "s239_001_DEF");
@@ -996,14 +996,14 @@ void func_80108194_pipe_cleaners(omObjData *obj) {
         obj->work[1] = anim;
         HuMemMemoryFreePerm(data);
     } else {
-        obj->work[1] = func_80032694_main(HmfModelData[obj->model[0]].hmf, D_8010A828_pipe_cleaners, 0, "s239_001_DEF");
+        obj->work[1] = HmfAnimLink(HmfModelData[obj->model[0]].hmf, D_8010A828_pipe_cleaners, 0, "s239_001_DEF");
     }
-    func_8001C448_main(obj->model[0]);
-    func_8001C514_main(obj->model[0]);
-    func_80034048_main(((s16 *)obj->work)[3], 0);
-    func_80032FC0_main(((s16 *)obj->work)[3], 1, 1);
-    func_8001C5B4_main(obj->model[0], obj->motion[0]);
-    func_8001C814_main(obj->model[0], 1, 1);
+    Hu3DModelRemakeStatic(obj->model[0]);
+    Hu3DModelDynamicFree(obj->model[0]);
+    HmfAnimTimeSet(((s16 *)obj->work)[3], 0);
+    HmfAnimFlagSet(((s16 *)obj->work)[3], 1, 1);
+    Hu3DMotionCopy(obj->model[0], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
     slot->unk08 = (s32)obj;
     slot->unk00 = 0;
     slot->unk04 = 0;
@@ -1016,7 +1016,7 @@ void func_80108194_pipe_cleaners(omObjData *obj) {
     obj->trans.z = D_80109F80_pipe_cleaners[obj->work[0] & 3].z;
     obj->rot.z = D_80109F80_pipe_cleaners[obj->work[0] & 3].rot;
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_8001C8A8_main(obj->model[0], 1 << (obj->work[0] >> 2));
+    Hu3DModelCameraSet(obj->model[0], 1 << (obj->work[0] >> 2));
     obj->func = func_801080F4_pipe_cleaners;
 }
 
@@ -1155,7 +1155,7 @@ void func_801088AC_pipe_cleaners(PipeCleanersFade *p, s32 grow) {
     } else {
         p->unk8 = 1.0f;
     }
-    func_8000BE5C_main(p->sprite.half.id, p->unk8, p->unk8);
+    espScaleSet(p->sprite.half.id, p->unk8, p->unk8);
 }
 
 void func_80108964_pipe_cleaners(PipeCleanersFade *p, s32 mode) {
@@ -1168,21 +1168,21 @@ void func_80108964_pipe_cleaners(PipeCleanersFade *p, s32 mode) {
     if (p->unk8 <= 0.1) {
         p->unk8 = 0.1f;
     }
-    func_8000BE5C_main(p->sprite.half.id, p->unk8, p->unk8);
+    espScaleSet(p->sprite.half.id, p->unk8, p->unk8);
     if (p->unk0C > 20.0f) {
         p->unk0C -= 25.5;
     } else {
         p->unk0C = 1.0f;
     }
-    func_8000BBFC_main(p->sprite.half.id, p->unk0C);
+    espTPLvlSet(p->sprite.half.id, p->unk0C);
 }
 
 extern s16 D_8010A030_pipe_cleaners;
 extern s32 D_8010A82C_pipe_cleaners;
 extern s32 D_8010AD58_pipe_cleaners;
-void func_8000BB54_main(u16);
-void func_8000BB94_main(u16);
-void func_8000BD50_main(u16, s16);
+void espDispOn(u16);
+void espDispOff(u16);
+void espImageSet(u16, s16);
 
 void func_80108A4C_pipe_cleaners(omObjData *obj) {
     PipeCleanersActor *actor;
@@ -1192,7 +1192,7 @@ void func_80108A4C_pipe_cleaners(omObjData *obj) {
     if (D_8010A2F0_pipe_cleaners != 5) {
         for (i = 0; i < 16; i++) {
             fade = &D_8010AC18_pipe_cleaners[0][i];
-            func_8000BB94_main(fade->sprite.half.id);
+            espDispOff(fade->sprite.half.id);
             fade->unk4 = 0;
         }
         D_8010AD58_pipe_cleaners = 16;
@@ -1237,7 +1237,7 @@ void func_80108A4C_pipe_cleaners(omObjData *obj) {
     for (i = 0; i < 4; i++) {
         actor = &D_8010AB30_pipe_cleaners[i];
         fade = &D_8010AC18_pipe_cleaners[i][0];
-        func_8000BB54_main(fade->sprite.half.id);
+        espDispOn(fade->sprite.half.id);
         switch (D_8010A82C_pipe_cleaners) {
             case 0:
                 func_801088AC_pipe_cleaners(fade, 1);
@@ -1251,7 +1251,7 @@ void func_80108A4C_pipe_cleaners(omObjData *obj) {
                 break;
         }
         fade = &D_8010AC18_pipe_cleaners[i][1];
-        func_8000BB54_main(fade->sprite.half.id);
+        espDispOn(fade->sprite.half.id);
         switch (D_8010A82C_pipe_cleaners) {
             case 0:
                 func_801088AC_pipe_cleaners(fade, 0);
@@ -1265,8 +1265,8 @@ void func_80108A4C_pipe_cleaners(omObjData *obj) {
                 break;
         }
         fade = &D_8010AC18_pipe_cleaners[i][2];
-        func_8000BD50_main(fade->sprite.half.id, fade->unk10 / 10);
-        func_8000BB54_main(fade->sprite.half.id);
+        espImageSet(fade->sprite.half.id, fade->unk10 / 10);
+        espDispOn(fade->sprite.half.id);
         switch (D_8010A82C_pipe_cleaners) {
             case 0:
                 func_801088AC_pipe_cleaners(fade, 0);
@@ -1284,8 +1284,8 @@ void func_80108A4C_pipe_cleaners(omObjData *obj) {
                 break;
         }
         fade = &D_8010AC18_pipe_cleaners[i][3];
-        func_8000BD50_main(fade->sprite.half.id, fade->unk10 % 10);
-        func_8000BB54_main(fade->sprite.half.id);
+        espImageSet(fade->sprite.half.id, fade->unk10 % 10);
+        espDispOn(fade->sprite.half.id);
         switch (D_8010A82C_pipe_cleaners) {
             case 0:
                 func_801088AC_pipe_cleaners(fade, 0);
@@ -1312,34 +1312,34 @@ void func_80108F18_pipe_cleaners(omObjData *obj) {
     s32 digit;
     s32 i;
 
-    icon = func_8000B838_main(0x48000B);
-    cross = func_8000B838_main(0x21001B);
-    digit = func_8000B838_main(0x2E);
+    icon = espFileLoad(0x48000B);
+    cross = espFileLoad(0x21001B);
+    digit = espFileLoad(0x2E);
     for (i = 0; i < 4; i++) {
         fade = &D_8010AC18_pipe_cleaners[i][0];
         fade->sprite.word = InitEspriteSlot(icon, 0, 0);
-        func_8000BC48_main(fade->sprite.half.id, 0x1000);
-        func_8000BE5C_main(fade->sprite.half.id, 1.0f, 1.0f);
-        func_8000BBD4_main(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0] - 30, D_8010A010_pipe_cleaners[i][1]);
-        func_8000BB94_main(fade->sprite.half.id);
+        espAttrSet(fade->sprite.half.id, 0x1000);
+        espScaleSet(fade->sprite.half.id, 1.0f, 1.0f);
+        espPosSet(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0] - 30, D_8010A010_pipe_cleaners[i][1]);
+        espDispOff(fade->sprite.half.id);
         fade = &D_8010AC18_pipe_cleaners[i][1];
         fade->sprite.word = InitEspriteSlot(cross, 0, 0);
-        func_8000BC48_main(fade->sprite.half.id, 0x1000);
-        func_8000BE5C_main(fade->sprite.half.id, 2.0f, 2.0f);
-        func_8000BBD4_main(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0], D_8010A010_pipe_cleaners[i][1]);
-        func_8000BB94_main(fade->sprite.half.id);
+        espAttrSet(fade->sprite.half.id, 0x1000);
+        espScaleSet(fade->sprite.half.id, 2.0f, 2.0f);
+        espPosSet(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0], D_8010A010_pipe_cleaners[i][1]);
+        espDispOff(fade->sprite.half.id);
         fade = &D_8010AC18_pipe_cleaners[i][2];
         fade->sprite.word = InitEspriteSlot(digit, 0, 0);
-        func_8000BC48_main(fade->sprite.half.id, 0x1000);
-        func_8000BE5C_main(fade->sprite.half.id, 1.0f, 1.0f);
-        func_8000BBD4_main(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0] + 20, D_8010A010_pipe_cleaners[i][1]);
-        func_8000BB94_main(fade->sprite.half.id);
+        espAttrSet(fade->sprite.half.id, 0x1000);
+        espScaleSet(fade->sprite.half.id, 1.0f, 1.0f);
+        espPosSet(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0] + 20, D_8010A010_pipe_cleaners[i][1]);
+        espDispOff(fade->sprite.half.id);
         fade = &D_8010AC18_pipe_cleaners[i][3];
         fade->sprite.word = InitEspriteSlot(digit, 0, 0);
-        func_8000BC48_main(fade->sprite.half.id, 0x1000);
-        func_8000BE5C_main(fade->sprite.half.id, 1.0f, 1.0f);
-        func_8000BBD4_main(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0] + 40, D_8010A010_pipe_cleaners[i][1]);
-        func_8000BB94_main(fade->sprite.half.id);
+        espAttrSet(fade->sprite.half.id, 0x1000);
+        espScaleSet(fade->sprite.half.id, 1.0f, 1.0f);
+        espPosSet(fade->sprite.half.id, D_8010A010_pipe_cleaners[i][0] + 40, D_8010A010_pipe_cleaners[i][1]);
+        espDispOff(fade->sprite.half.id);
     }
     obj->func = func_80108A4C_pipe_cleaners;
 }
@@ -1474,7 +1474,7 @@ void func_80109784_pipe_cleaners(omObjData *obj) {
         for (j = 0; j < 3; j++) {
             DataClose(D_8010A2B0_pipe_cleaners[i][j]);
         }
-        func_80033354_main(D_8010A2E0_pipe_cleaners[i]);
+        HmfAnimKill(D_8010A2E0_pipe_cleaners[i]);
     }
     osViBlack(0);
     omOvlReturnEx(1);
@@ -1491,7 +1491,7 @@ void func_80109884_pipe_cleaners(omObjData *obj) {
         WipeCreateOut(0, 20);
         obj->func = func_8010984C_pipe_cleaners;
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
     }
 }
 
@@ -1515,9 +1515,9 @@ void func_801098DC_pipe_cleaners(omObjData *obj) {
             func_80108708_pipe_cleaners();
             if (D_8010AC10_pipe_cleaners > 0) {
                 D_8010AC10_pipe_cleaners--;
-                func_8003F578_main((D_8010AC10_pipe_cleaners + 29) / 30);
+                GMesTimerValueSet((D_8010AC10_pipe_cleaners + 29) / 30);
             } else {
-                func_8003F5C0_main();
+                GMesTimerEnd();
                 D_8010AC10_pipe_cleaners = 15;
                 D_8010A2F0_pipe_cleaners = 3;
             }
@@ -1587,8 +1587,8 @@ void func_80109BFC_pipe_cleaners(void) {
     obj = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     obj->work[0] = 4;
     omSetStatBit(obj, 0xA0);
-    func_8000B5F0_main(4);
-    func_8000B710_main(4);
+    omCameraInit(4);
+    omCameraViewAddMulti(4);
     for (i = 0; i < 4; i++) {
         ScissorSet(i, D_8010A040_pipe_cleaners[i].scissor[0], D_8010A040_pipe_cleaners[i].scissor[1], D_8010A040_pipe_cleaners[i].scissor[2], D_8010A040_pipe_cleaners[i].scissor[3]);
         ViewportSet(i, D_8010A040_pipe_cleaners[i].viewport[0], D_8010A040_pipe_cleaners[i].viewport[1], D_8010A040_pipe_cleaners[i].viewport[2], D_8010A040_pipe_cleaners[i].viewport[3], D_8010A040_pipe_cleaners[i].viewport[4], D_8010A040_pipe_cleaners[i].viewport[5]);
@@ -1598,9 +1598,9 @@ void func_80109BFC_pipe_cleaners(void) {
 
 void func_80109D70_pipe_cleaners(void) {
     Hu3DAnimInit(0x32);
-    func_800142A0_main(0x32);
+    HmfSprInit(0x32);
     omInitObjMan(0x3C, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_80109BFC_pipe_cleaners();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
@@ -1613,8 +1613,8 @@ void func_80109D70_pipe_cleaners(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    func_80045010_main(D_8010A2A8_pipe_cleaners, 0);
-    func_80045010_main(D_8010A2A8_pipe_cleaners, 1);
+    GMesPreload(D_8010A2A8_pipe_cleaners, 0);
+    GMesPreload(D_8010A2A8_pipe_cleaners, 1);
     omAddObj(0x3E8, 0, 0, -1, func_80109B74_pipe_cleaners);
     omAddObj(0x3E8, 0, 0, -1, func_80109884_pipe_cleaners);
     func_80105A74_pipe_cleaners();

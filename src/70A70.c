@@ -9,24 +9,24 @@ struct N_PVoice_s {
 };
 
 extern N_ALSynth *D_800A2884_main;
-ALParam *func_8006BBBC_main(void);
-s32 func_8006A9C8_main(void *filter, s32 paramID, void *param);
-s32 func_8006BCE8_main(ALMicroTime t);
+ALParam *n_allocParam(void);
+s32 n_alEnvmixerParam(void *filter, s32 paramID, void *param);
+s32 n_timeToSamples(ALMicroTime t);
 
 // Queue a volume change that ramps over t microseconds.
-void func_8006FE70_main(N_ALVoice *v, s16 volume, ALMicroTime t) {
+void n_alSynSetVol(N_ALVoice *v, s16 volume, ALMicroTime t) {
     ALParam *update;
 
     if (v->pvoice) {
-        update = func_8006BBBC_main();
+        update = n_allocParam();
         if (!update) {
             return;
         }
         update->delta = D_800A2884_main->paramSamples + v->pvoice->offset;
         update->type = AL_FILTER_SET_VOLUME;
         update->data.i = volume;
-        update->moredata.i = func_8006BCE8_main(t);
+        update->moredata.i = n_timeToSamples(t);
         update->next = 0;
-        func_8006A9C8_main(v->pvoice, AL_FILTER_ADD_UPDATE, update);
+        n_alEnvmixerParam(v->pvoice, AL_FILTER_ADD_UPDATE, update);
     }
 }

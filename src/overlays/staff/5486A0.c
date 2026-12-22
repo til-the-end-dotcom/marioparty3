@@ -1,9 +1,9 @@
 #include "common.h"
 #include "../ovl_81_name/ovl_81.h"
-void func_80013390_main(s16, s32, s32, void (*)(s16));
-void func_800138EC_main(s16, s32, s32);
-s32 func_80013928_main(s16);
-void func_80013954_main(s16, s32);
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
+void HuParticleFlagSet(s16, s32, s32);
+s32 HuParticleFlagGet(s16);
+void HuParticleCountSet(s16, s32);
 void func_8010F04C_staff(s16, u32);
 typedef struct Particle30 {
     /* 0x00 */ u8 r;
@@ -106,8 +106,8 @@ void func_8010DF34_staff(void);
 extern Vec D_80110FA0_staff[];
 s32 func_8010601C_staff(void);
 void *HuMemAllocTag(s32, s16);
-u16 func_8000B13C_main(s32 file);
-void func_8005BF70_main(s16, s32);
+u16 MotionModelRead(s32 file);
+void HuWinMesTPLvlSet(s16, s32);
 void func_8010992C_staff(void *arg0, s16 id);
 s16 func_8010998C_staff(Process *proc, s16 *model, s16 *mot, Vec *pos);
 void func_80109D08_staff(void *arg0, s16 id, Vec *pos);
@@ -124,20 +124,20 @@ void func_8010BE20_staff(s16 *windows, s16 count) {
 
     n = count;
     for (i = 0; i < n; i++) {
-        id = func_8005A968_main(-120, -50, 240, 20, 0, 12);
+        id = HuWinCreate(-120, -50, 240, 20, 0, 12);
         *win = id;
-        func_8005BCA4_main(id, 120, 10);
-        func_8005BDFC_main(id, 0);
-        func_8005BEE0_main(id, 0);
-        func_8005C060_main(id, 2, 0xFF, 0, 0);
-        func_8005C060_main(id, 4, 0, 0x90, 0);
-        func_8005C060_main(id, 5, 0, 0xB0, 0xC0);
-        func_8005C060_main(id, 6, 0xFF, 0xAD, 0);
-        func_8005C154_main(id, 0x40, 0x40, 0x40);
-        func_8005FBF8_main(id, 0, 0, 0);
-        func_8005C02C_main(id, 7);
-        func_8005BF70_main(id, 0x100);
-        func_8005FE90_main(id);
+        HuWinCenterPointSet(id, 120, 10);
+        HuWinMesSpeedSet(id, 0);
+        HuWinBGTPLvlSet(id, 0);
+        HuWinMesPalSet(id, 2, 0xFF, 0, 0);
+        HuWinMesPalSet(id, 4, 0, 0x90, 0);
+        HuWinMesPalSet(id, 5, 0, 0xB0, 0xC0);
+        HuWinMesPalSet(id, 6, 0xFF, 0xAD, 0);
+        HuWinMesPalFirstSet(id, 0x40, 0x40, 0x40);
+        HuWinBGColSet(id, 0, 0, 0);
+        HuWinMesColSet(id, 7);
+        HuWinMesTPLvlSet(id, 0x100);
+        HuWinDispOff(id);
         win++;
     }
 }
@@ -207,18 +207,18 @@ void func_8010BF84_staff(void) {
     m = -1;
     for (i = 0; i < 3; i++) {
         if (m < 0) {
-            mdl = func_8000B108_main(0x160025, 0x2B9);
+            mdl = ModelRead3(0x160025, 0x2B9);
             m = mdl;
         } else {
             mdl = Hu3DModelLink(m);
         }
         links[i] = mdl;
-        func_8001C258_main(mdl, 4, 4);
+        Hu3DModelAttrChange(mdl, 4, 4);
     }
     for (i = 0; i < 1; i++) {
-        sprs[i] = func_8000B838_main(D_80110B80_staff[i]);
+        sprs[i] = espFileLoad(D_80110B80_staff[i]);
         esprs[i] = InitEspriteSlot(sprs[i], 0, 0);
-        func_8000BB94_main(esprs[i]);
+        espDispOff(esprs[i]);
     }
     linkIdx = 0;
     nameIdx = 0;
@@ -271,7 +271,7 @@ void func_8010BF84_staff(void) {
                                     break;
                                 case 4:
                                     w->link = links[linkIdx];
-                                    func_8001C258_main(w->link, 4, 0);
+                                    Hu3DModelAttrChange(w->link, 4, 0);
                                     Hu3DModelPosSet(w->link, w->pos.x, w->pos.y, w->pos.z);
                                     func_8010998C_staff(proc, &w->model, &w->mot, &w->pos);
                                     linkIdx++;
@@ -289,7 +289,7 @@ void func_8010BF84_staff(void) {
                                     break;
                                 case 2:
                                     w->espr = esprs[entry->id];
-                                    func_8000BB54_main(w->espr);
+                                    espDispOn(w->espr);
                                     break;
                             }
                             wait += entry->delay;
@@ -319,7 +319,7 @@ void func_8010BF84_staff(void) {
                 if (done) {
                     w->type = 0;
                     if (w->model >= 0) {
-                        func_8001C258_main(w->model, 4, 4);
+                        Hu3DModelAttrChange(w->model, 4, 4);
                         func_8010992C_staff(proc, w->model);
                     }
                     w->model = -1;
@@ -329,7 +329,7 @@ void func_8010BF84_staff(void) {
                         w->title = -1;
                     }
                     if (w->espr >= 0) {
-                        func_8000BB94_main(w->espr);
+                        espDispOff(w->espr);
                         w->espr = -1;
                     }
                     if (w->name >= 0) {
@@ -337,7 +337,7 @@ void func_8010BF84_staff(void) {
                         w->name = -1;
                     }
                     if (w->link >= 0) {
-                        func_8001C258_main(w->link, 4, 4);
+                        Hu3DModelAttrChange(w->link, 4, 4);
                         w->link = -1;
                     }
                 } else {
@@ -357,7 +357,7 @@ void func_8010BF84_staff(void) {
                             func_8010B9BC_staff(0, w->name, w->x, w->y);
                             break;
                         case 2:
-                            func_8000BBD4_main(w->espr, w->x, w->y);
+                            espPosSet(w->espr, w->x, w->y);
                             break;
                     }
                 }
@@ -370,10 +370,10 @@ void func_8010BF84_staff(void) {
     } while (cur >= 0);
     procData[2] = 1;
     for (i = 0; i < 3; i++) {
-        func_8001ACDC_main(links[i]);
+        Hu3DModelKill(links[i]);
     }
     for (i = 0; i < 1; i++) {
-        func_8000C184_main(esprs[i]);
+        espKill(esprs[i]);
         HuSprKill(sprs[i]);
     }
     HuPrcVSleep();
@@ -549,7 +549,7 @@ void func_8010CD74_staff(UnkStaff_1 *actors) {
             model = Hu3DModelLink(base);
         }
         actor->unk_28 = model;
-        func_8001C814_main(model, -1, 2);
+        Hu3DMotionAttrChange(model, -1, 2);
         actor->pos = D_80110FA0_staff[i];
         Hu3DModelPosSet(model, actor->pos.x, actor->pos.y, actor->pos.z);
         actor->rot.x = actor->rot.y = actor->rot.z = 0.0f;
@@ -604,11 +604,11 @@ void func_8010CFD4_staff(UnkStaff *arg0) {
         data = DataReadTemp(def->animFile);
         work->unk_1C = HmfAnimCreate(HmfModelData[model].hmf, data, 0, def->animName);
         HuMemMemoryFreePerm(data);
-        func_8001C448_main(model);
-        func_8001C514_main(model);
+        Hu3DModelRemakeStatic(model);
+        Hu3DModelDynamicFree(model);
         work->unk_1A = Hu3DModelCreate(DataReadTemp(def->motFile), 0x1D);
-        func_8001C5B4_main(model, work->unk_1A);
-        func_8001C814_main(model, -1, 2);
+        Hu3DMotionCopy(model, work->unk_1A);
+        Hu3DMotionAttrChange(model, -1, 2);
         Hu3DModelScaleSet(model, 1.0f, 1.0f, 1.0f);
         work->pos = def->pos;
         Hu3DModelPosSet(model, work->pos.x, work->pos.y, work->pos.z);
@@ -685,19 +685,19 @@ void func_8010D1E8_staff(void) {
 
     // TODO: fix typing of temp3 or sp10
     for (temp3 = sp10[0], i = 0; i < 3; i++, temp3 += 2) {
-        func_8001ACDC_main(*temp3); //?
+        Hu3DModelKill(*temp3); //?
     }
     for (temp2 = sp20, i = 0; i < 8; i++, temp2++) {
-        func_8001ACDC_main(temp2->unk_18);
-        func_8001ACDC_main(temp2->unk_1A);
-        func_80033354_main(temp2->unk_1C);
+        Hu3DModelKill(temp2->unk_18);
+        Hu3DModelKill(temp2->unk_1A);
+        HmfAnimKill(temp2->unk_1C);
         if (temp2->unk_1E >= 0) {
-            func_8001ACDC_main(temp2->unk_1E);
+            Hu3DModelKill(temp2->unk_1E);
         }
     }
 
     for (temp = sp120, i = 0; i < 3; i++, temp++) {
-        func_8001ACDC_main(temp->unk_28);
+        Hu3DModelKill(temp->unk_28);
     }
 
     MBDBackKill();
@@ -726,9 +726,9 @@ void func_8010D450_staff(s16 model, Vec *pos) {
     dz += pos->z;
     Hu3DModelPosSet(model, dx, 0.0f, dz);
     if (y >= 80.0f) {
-        func_8001C258_main(model, 4, 4);
+        Hu3DModelAttrChange(model, 4, 4);
     } else {
-        func_8001C258_main(model, 4, 0);
+        Hu3DModelAttrChange(model, 4, 0);
     }
 }
 
@@ -812,7 +812,7 @@ void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn) {
     HuPrcVSleep();
 }
 
-void func_8000BC48_main(u16, s32);
+void espAttrSet(u16, s32);
 void func_8010D450_staff(s16 model, Vec *pos);
 void func_8010D580_staff(s16 model, s16 shadow, Vec *posIn);
 extern Vec D_80110FDC_staff;
@@ -836,10 +836,10 @@ void func_8010D998_staff(void) {
 
     state = HuPrcCurrentGet()->user_data;
     HmfLightDirSet(1, -21.0f, 235.0f, 181.0f);
-    spr = InitEspriteSlot(func_8000B838_main(0x160024), 0, 0);
-    func_8000BC48_main(spr, 0x4000);
-    func_8000BBD4_main(spr, 160, 120);
-    func_8000BCC8_main(spr, 0xFFF0);
+    spr = InitEspriteSlot(espFileLoad(0x160024), 0, 0);
+    espAttrSet(spr, 0x4000);
+    espPosSet(spr, 160, 120);
+    espPriSet(spr, 0xFFF0);
     D_80110538_staff = 1;
     D_80111540_staff.x = -300.578f;
     D_80111540_staff.y = 542.5f;
@@ -849,40 +849,40 @@ void func_8010D998_staff(void) {
     D_80111534_staff.z = 48.0235f;
     D_80110534_staff = 32.0f;
     Hu3DCamSetPerspective(0, D_80110534_staff, D_80111564_staff, D_80111560_staff);
-    mot = func_8000B13C_main(0xA007D);
-    model = func_8000B108_main(0xA0075, 0x2A9);
-    func_8001C514_main(model);
+    mot = MotionModelRead(0xA007D);
+    model = ModelRead3(0xA0075, 0x2A9);
+    Hu3DModelDynamicFree(model);
     Hu3DModelScaleSet(model, 0.6f, 0.6f, 0.6f);
     HuPrcVSleep();
-    func_8001C5B4_main(model, mot);
-    func_8001C814_main(model, 2, 2);
-    shadow = func_8000B108_main(9, 0x299);
-    func_8001C258_main(model, 4, 0);
-    func_8001C258_main(shadow, 4, 0);
+    Hu3DMotionCopy(model, mot);
+    Hu3DMotionAttrChange(model, 2, 2);
+    shadow = ModelRead3(9, 0x299);
+    Hu3DModelAttrChange(model, 4, 0);
+    Hu3DModelAttrChange(shadow, 4, 0);
     pos = D_80110FDC_staff;
     Hu3DModelPosSet(model, pos.x, pos.y + 22.0f, pos.z);
     func_8010D450_staff(shadow, &pos);
     for (i = 0; i < 3; i++) {
-        sprs[i] = func_8000B838_main(D_80110FE8_staff[i]);
+        sprs[i] = espFileLoad(D_80110FE8_staff[i]);
     }
     grp = HuSprGrpCreate(3, 0);
     for (x = 268, i = 0; i < 3; i++, x += 12) {
-        func_80055458_main(grp, i, 0);
+        HuSprAlphaSet(grp, i, 0);
         HuSprAttrReset(grp, i, 0xFFFF);
         HuSprAttrSet(grp, i, 0x9000);
         HuSprScaleSet(grp, i, 1.0f, 1.0f);
-        func_80055024_main(grp, i, sprs[i], 0);
-        func_800550F4_main(grp, i, 0);
+        HuSprResSet(grp, i, sprs[i], 0);
+        HuSprAnmModeSet(grp, i, 0);
         HuSprPriSet(grp, i, 400);
-        func_80054904_main(grp, i, x, 214);
+        HuSprPosSet(grp, i, x, 214);
     }
     *state = 0;
     cur = 0;
     while (TRUE) {
         if (cur != *state) {
             if (*state == 1) {
-                func_8001C258_main(model, 4, 0);
-                func_8001C258_main(shadow, 4, 0);
+                Hu3DModelAttrChange(model, 4, 0);
+                Hu3DModelAttrChange(shadow, 4, 0);
             }
             cur = *state;
         }
@@ -890,7 +890,7 @@ void func_8010D998_staff(void) {
             func_8010D580_staff(model, shadow, &pos);
             for (i = 0; i < 3; i++) {
                 HuSprAttrReset(grp, i, 0x8000);
-                func_80055458_main(grp, i, 0);
+                HuSprAlphaSet(grp, i, 0);
             }
             alpha = 0;
             step = 2;
@@ -901,7 +901,7 @@ void func_8010D998_staff(void) {
                     step = 0;
                 }
                 for (i = 0; i < 3; i++) {
-                    func_80055458_main(grp, i, alpha);
+                    HuSprAlphaSet(grp, i, alpha);
                 }
                 HuPrcVSleep();
             } while (step != 0);
@@ -1008,8 +1008,8 @@ void func_8010DF34_staff(void) {
     angle = 0.0f;
     work = HuPrcCurrentGet()->user_data;
     rot = 0;
-    model = func_8000B108_main(0xB0034, 0x2A8);
-    func_8001C2FC_main(model, 0x20000, 0x20000);
+    model = ModelRead3(0xB0034, 0x2A8);
+    Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     hmf = HmfModelData[model].hmf;
     for (i = 0; i < hmf->unk10; i++) {
         n = hmf->unk60[i].unk22;
@@ -1018,17 +1018,17 @@ void func_8010DF34_staff(void) {
             p->unk00 |= 0x80;
         }
     }
-    func_8001C448_main(model);
-    func_8001C954_main(model);
-    func_8001C514_main(model);
-    func_80013390_main(model, -1, 0, func_8010F4C4_staff);
-    func_800138EC_main(model, 8, 8);
+    Hu3DModelRemakeStatic(model);
+    Hu3DModelVtxBufferCopy(model);
+    Hu3DModelDynamicFree(model);
+    HuParticleSetup(model, -1, 0, func_8010F4C4_staff);
+    HuParticleFlagSet(model, 8, 8);
     bc = (StaffResultBC *)HmfModelData[model].unkBC;
-    func_8001C258_main(model, 4, 4);
-    model2 = func_8000B108_main(0xB0035, 0x2B9);
-    func_8001C258_main(model2, 4, 4);
+    Hu3DModelAttrChange(model, 4, 4);
+    model2 = ModelRead3(0xB0035, 0x2B9);
+    Hu3DModelAttrChange(model2, 4, 4);
     Hu3DModelScaleSet(model2, 2.0f, 2.0f, 2.0f);
-    func_8001C92C_main(model2, 2.0f);
+    Hu3DMotionSpeedSet(model2, 2.0f);
     while (TRUE) {
         if (work->unk_04 & 4) {
             break;
@@ -1052,10 +1052,10 @@ void func_8010DF34_staff(void) {
         pos = work->unk_30;
         prev = pos;
         HuAudFXPlay(0x16F);
-        func_8001C258_main(model, 4, 0);
-        func_80013954_main(model, 0);
+        Hu3DModelAttrChange(model, 4, 0);
+        HuParticleCountSet(model, 0);
         bc->unk18 = func_8010F9D4_staff;
-        func_800138EC_main(model, 2, 0);
+        HuParticleFlagSet(model, 2, 0);
         for (frame = 0; frame <= work->unk_08; frame++) {
             HuPrcVSleep();
             prev = pos;
@@ -1110,31 +1110,31 @@ void func_8010DF34_staff(void) {
             }
         }
         HuPrcSleep(15);
-        func_8001C258_main(model, 4, 4);
-        func_8001C6A8_main(model2, 0.0f);
-        func_8001C258_main(model2, 4, 0);
+        Hu3DModelAttrChange(model, 4, 4);
+        Hu3DMotionTimeSet(model2, 0.0f);
+        Hu3DModelAttrChange(model2, 4, 0);
         Hu3DModelPosSet(model2, pos.x, pos.y, pos.z);
         HuPrcVSleep();
         HuAudFXPlay(0x170);
         func_8010F04C_staff(model, work->unk_00);
         bc->unk18 = func_8010F4C4_staff;
-        func_80013954_main(model, 0);
-        func_8001C258_main(model, 4, 0);
+        HuParticleCountSet(model, 0);
+        Hu3DModelAttrChange(model, 4, 0);
         Hu3DModelPosSet(model, pos.x, pos.y, pos.z);
-        func_800138EC_main(model, 2, 0);
-        while (!(func_80013928_main(model) & 2)) {
+        HuParticleFlagSet(model, 2, 0);
+        while (!(HuParticleFlagGet(model) & 2)) {
             HuPrcVSleep();
         }
-        func_8001C258_main(model2, 4, 4);
-        func_8001C258_main(model, 4, 4);
+        Hu3DModelAttrChange(model2, 4, 4);
+        Hu3DModelAttrChange(model, 4, 4);
         Hu3DModelPosSet(model, 0.0f, 0.0f, 0.0f);
         if (!(work->unk_04 & 2)) {
             work->unk_04 |= 1;
         }
         HuPrcVSleep();
     }
-    func_8001ACDC_main(model);
-    func_8001ACDC_main(model2);
+    Hu3DModelKill(model);
+    Hu3DModelKill(model2);
     HuMemFree(work);
     omDelPrcObj(NULL);
     while (TRUE) {
@@ -1192,9 +1192,9 @@ void func_8010F04C_staff(s16 model, u32 file) {
     f32 spd;
     BoardResultBC *bc;
 
-    spr = func_8000B838_main(file);
+    spr = espFileLoad(file);
     grp = HuSprGrpCreate(1, 0);
-    func_80055024_main(grp, 0, spr, 0);
+    HuSprResSet(grp, 0, spr, 0);
     sp = HuSprGet(grp, 0);
     pix = ((BoardResultTex *)sp->unk_84->unk00)->data;
     w = ((BoardResultTex *)sp->unk_84->unk00)->w;
@@ -1460,8 +1460,8 @@ void func_8010FB88_staff(void) {
     f32 oz;
 
     work = HuPrcCurrentGet()->user_data;
-    model = func_8000B108_main(0xB0034, 0x6A8);
-    func_8001C2FC_main(model, 0x20000, 0x20000);
+    model = ModelRead3(0xB0034, 0x6A8);
+    Hu3DModelObjAllAttrChange(model, 0x20000, 0x20000);
     hmf = HmfModelData[model].hmf;
     for (i = 0; i < hmf->unk10; i++) {
         n = hmf->unk60[i].unk22;
@@ -1470,17 +1470,17 @@ void func_8010FB88_staff(void) {
             p->unk00 |= 0x80;
         }
     }
-    func_8001C448_main(model);
-    func_8001C954_main(model);
-    func_8001C514_main(model);
-    func_80013390_main(model, -1, 0, func_8010F4C4_staff);
-    func_800138EC_main(model, 8, 8);
+    Hu3DModelRemakeStatic(model);
+    Hu3DModelVtxBufferCopy(model);
+    Hu3DModelDynamicFree(model);
+    HuParticleSetup(model, -1, 0, func_8010F4C4_staff);
+    HuParticleFlagSet(model, 8, 8);
     bc = (StaffResultBC *)HmfModelData[model].unkBC;
-    func_8001C258_main(model, 4, 4);
-    func_8001C258_main(model, 4, 0);
-    func_80013954_main(model, 0);
+    Hu3DModelAttrChange(model, 4, 4);
+    Hu3DModelAttrChange(model, 4, 0);
+    HuParticleCountSet(model, 0);
     bc->unk18 = func_8010F9D4_staff;
-    func_800138EC_main(model, 2, 0);
+    HuParticleFlagSet(model, 2, 0);
     work->unk_30 = work->unk_18;
     pos[0].x = sindf(0.0f) * 150.0f + work->unk_30.x;
     pos[0].y = work->unk_30.y;

@@ -16,10 +16,10 @@ typedef struct UnkLoadFilter6BA20 {
 } UnkLoadFilter6BA20;
 
 struct UnkDecoder6BA20;
-Acmd *func_8006B3F4_main(Acmd *ptr, struct UnkDecoder6BA20 *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags);
+Acmd *n_decodeChunk(Acmd *ptr, struct UnkDecoder6BA20 *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags);
 
 // libultra alAdpcmPull: commands that decode the next samples of a voice, following its loop.
-Acmd *func_8006AE20_main(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p) {
+Acmd *n_alAdpcmPull(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Acmd *p) {
     Acmd *ptr = p;
     s32 tsam;
     s32 nframes;
@@ -69,7 +69,7 @@ Acmd *func_8006AE20_main(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Ac
     nbytes = nframes * 9;
 
     if (looped) {
-        ptr = func_8006B3F4_main(ptr, (struct UnkDecoder6BA20 *)f, tsam, nbytes, *outp, inp, f->first);
+        ptr = n_decodeChunk(ptr, (struct UnkDecoder6BA20 *)f, tsam, nbytes, *outp, inp, f->first);
 
         if (f->lastsam) {
             *outp += (f->lastsam << 1);
@@ -99,7 +99,7 @@ Acmd *func_8006AE20_main(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Ac
             }
             nframes = (tsam + 15) >> 4;
             nbytes = nframes * 9;
-            ptr = func_8006B3F4_main(ptr, (struct UnkDecoder6BA20 *)f, tsam, nbytes, op, inp, f->first | A_LOOP);
+            ptr = n_decodeChunk(ptr, (struct UnkDecoder6BA20 *)f, tsam, nbytes, op, inp, f->first | A_LOOP);
 
             {
                 Acmd *_a = ptr++;
@@ -130,7 +130,7 @@ Acmd *func_8006AE20_main(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Ac
 
     if ((nOver - (nOver & 0xF)) < outCount) {
         decoded = 1;
-        ptr = func_8006B3F4_main(ptr, (struct UnkDecoder6BA20 *)f, nSam - nOver, nbytes, *outp, inp, f->first);
+        ptr = n_decodeChunk(ptr, (struct UnkDecoder6BA20 *)f, nSam - nOver, nbytes, *outp, inp, f->first);
 
         if (f->lastsam) {
             *outp += (f->lastsam << 1);
@@ -164,7 +164,7 @@ Acmd *func_8006AE20_main(UnkLoadFilter6BA20 *filter, s16 *outp, s32 outCount, Ac
 }
 
 // libultra alLoadParam: set the wave table or reset the sample loader.
-void func_8006B268_main(void *filter, s32 paramID, void *param) {
+void n_alLoadParam(void *filter, s32 paramID, void *param) {
     UnkLoadFilter6BA20 *a = (UnkLoadFilter6BA20 *)filter;
 
     switch (paramID) {
@@ -235,7 +235,7 @@ typedef struct UnkDecoder6BA20 {
 } UnkDecoder6BA20;
 
 // libultra _decodeChunk: commands that load and decode one run of ADPCM frames.
-Acmd *func_8006B3F4_main(Acmd *ptr, UnkDecoder6BA20 *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags) {
+Acmd *n_decodeChunk(Acmd *ptr, UnkDecoder6BA20 *f, s32 tsam, s32 nbytes, s16 outp, s32 inp, u32 flags) {
     s32 dramAlign;
     s32 dramLoc;
 

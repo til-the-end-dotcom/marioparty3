@@ -56,8 +56,8 @@ void MBMotionSet(Object *, s16, u16);
 void MBPlayerMotionSet(s32, s16, u16);
 Process *MBPlayerPosMoveCreate(Vec *, Vec *, Vec *, s32);
 void MBVecForwardSet(Vec *);
-void func_80007DD8_main(s16);
-void func_8008A120_main(f32 *, f32);
+void HuSndSeStop(s16);
+void HuMtxRotXF(f32 *, f32);
 Process *func_800ED128_shared_board(Vec *, Vec *, Vec *, s32);
 
 typedef struct MajinLampMotTbl {
@@ -72,14 +72,14 @@ void MBPlayerModelCreate(s16, u32 *, s32);
 void func_800F2388_shared_board(s32, s16, s16, s16, u16);
 void MBDlgResultWinExec(s32);
 void MBDlgWinExecY(s16, s32, s32);
-s16 func_80017AD8_main(s32);
+s16 HuSprAnimDataLoad(s32);
 
 void func_801059A0_majinlamp(void) {
     D_8010833C_majinlamp = GwSystem.current_player_index;
     omInitObjMan(0x50, 0x50);
     func_80107F54_majinlamp();
     func_80107E40_majinlamp();
-    func_8005A6B0_main();
+    HuWinInit();
     omAddPrcObj(func_80107D98_majinlamp, 0x300, 0x4000, 0);
     omAddObj(0x1000, 0, 0, -1, func_80107E1C_majinlamp);
 }
@@ -335,13 +335,13 @@ omObjData *func_801069B8_majinlamp(s32 player, Vec *target, s32 time, Object *mo
     return obj;
 }
 
-void func_8001E888_main(s16, s32, f32, s32, s32, char *, s32);
+void Hu3DModelObjTexScrollSet(s16, s32, f32, s32, s32, char *, s32);
 
 void func_80106BB0_majinlamp(omObjData *obj) {
-    func_8001E888_main(D_80108330_majinlamp->omObj1->model[0], 0, obj->trans.x, 64, 64, "bg_in", 0);
+    Hu3DModelObjTexScrollSet(D_80108330_majinlamp->omObj1->model[0], 0, obj->trans.x, 64, 64, "bg_in", 0);
     obj->trans.x += 1.0f;
     if (D_80108124_majinlamp != 0) {
-        func_8001E888_main(D_80108330_majinlamp->omObj1->model[0], 0, obj->trans.y, 64, 64, "bg_out", 0);
+        Hu3DModelObjTexScrollSet(D_80108330_majinlamp->omObj1->model[0], 0, obj->trans.y, 64, 64, "bg_out", 0);
         obj->trans.y += 1.0f;
     }
     if (obj->trans.x >= 64.0f) {
@@ -394,13 +394,13 @@ void func_80106E74_majinlamp(void) {
 
     D_80108338_majinlamp = HuSprGrpCreate(1, 5);
     data = DataRead(0x1301BF);
-    D_8010833A_majinlamp = func_80055810_main(data);
+    D_8010833A_majinlamp = HuSprResRead(data);
     DataClose(data);
-    func_80055024_main(D_80108338_majinlamp, 0, D_8010833A_majinlamp, 0);
+    HuSprResSet(D_80108338_majinlamp, 0, D_8010833A_majinlamp, 0);
     HuSprPriSet(D_80108338_majinlamp, 0, 10);
-    func_800550F4_main(D_80108338_majinlamp, 0, 1);
+    HuSprAnmModeSet(D_80108338_majinlamp, 0, 1);
     HuSprAttrSet(D_80108338_majinlamp, 0, 0x5000);
-    func_80054904_main(D_80108338_majinlamp, 0, 160, 120);
+    HuSprPosSet(D_80108338_majinlamp, 0, 160, 120);
     HuSprScaleSet(D_80108338_majinlamp, 0, 50.0f, 50.0f);
     D_80108334_majinlamp = MBPlayerGet(D_8010833C_majinlamp);
     MBPlayerModelCreate(D_8010833E_majinlamp, D_80101734_shared_board[GwPlayer[D_8010833C_majinlamp].chr], 2);
@@ -409,9 +409,9 @@ void func_80106E74_majinlamp(void) {
 
         mot[0] = D_80108270_majinlamp;
         mot[1] = D_80108290_majinlamp;
-        D_80108340_majinlamp[0] = func_80017790_main(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, mot[0].file[GwPlayer[D_8010833C_majinlamp].chr]);
-        D_80108340_majinlamp[1] = func_80017AD8_main(mot[1].file[GwPlayer[D_8010833C_majinlamp].chr]);
-        func_80017954_main(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, D_80108340_majinlamp[0]);
+        D_80108340_majinlamp[0] = HuCharTexAnimLoad(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, mot[0].file[GwPlayer[D_8010833C_majinlamp].chr]);
+        D_80108340_majinlamp[1] = HuSprAnimDataLoad(mot[1].file[GwPlayer[D_8010833C_majinlamp].chr]);
+        HuCharTexAnimStart(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, D_80108340_majinlamp[0]);
     });
     MBPlayerMotionSet(D_8010833C_majinlamp, 4, 2);
     HuVecCopyXYZ(&D_80108334_majinlamp->player_obj->coords, 150.0f, -100.0f, 3000.0f);
@@ -421,7 +421,7 @@ void func_80106E74_majinlamp(void) {
     obj = omAddObj(0x1000, 0, 0, -1, (void (*)(omObjData *))func_80106D3C_majinlamp);
     obj->rot.y = 0.0f;
     obj->scale.x = 0.0f;
-    D_800C9930_main = func_8004A5C4_main(60);
+    D_800C9930_main = HuAudSubSeqPlay(60);
     HuAudFXPlay(0x129);
     WipeColorSet(255, 255, 255);
     WipeCreateIn(11, 16);
@@ -441,7 +441,7 @@ void func_80106E74_majinlamp(void) {
     }
     HuVecCopyXYZ(&D_8010832C_majinlamp->coords, -1600.0f, -100.0f, 1600.0f);
     D_801080EC_majinlamp = 1;
-    func_8008A120_main(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, 60.0f);
+    HuMtxRotXF(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, 60.0f);
     D_8010832C_majinlamp->rot.x = sindf(45.0f);
     D_8010832C_majinlamp->rot.z = cosdf(45.0f);
     speed = 50.0f;
@@ -485,8 +485,8 @@ void func_80106E74_majinlamp(void) {
     }
     angle = 60.0f;
     for (i = 0; i < 30; i++) {
-        func_8008A120_main(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, angle);
-        func_8008A120_main(HmfModelData[D_80108334_majinlamp->player_obj->omObj1->model[0]].mtx, angle - 60.0f);
+        HuMtxRotXF(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, angle);
+        HuMtxRotXF(HmfModelData[D_80108334_majinlamp->player_obj->omObj1->model[0]].mtx, angle - 60.0f);
         angle -= 2.0f;
         HuPrcVSleep();
     }
@@ -498,7 +498,7 @@ void func_80106E74_majinlamp(void) {
     }
     MBModelDispOff(D_80108334_majinlamp->player_obj);
     MBModelDispOff(D_8010832C_majinlamp);
-    func_80055458_main(D_80108338_majinlamp, 0, 0);
+    HuSprAlphaSet(D_80108338_majinlamp, 0, 0);
 }
 
 void func_8010771C_majinlamp(void) {
@@ -509,17 +509,17 @@ void func_8010771C_majinlamp(void) {
 
     D_80108330_majinlamp = MBModelFileCreate(0x1301F6, -1, 1.0f, 0.0f, NULL);
     HuVecCopyXYZ(&D_80108330_majinlamp->scale, 2.0f, 2.0f, 2.0f);
-    func_8001C954_main(D_80108330_majinlamp->omObj1->model[0]);
-    func_8001C92C_main(D_80108330_majinlamp->omObj1->model[0], 0.25f);
+    Hu3DModelVtxBufferCopy(D_80108330_majinlamp->omObj1->model[0]);
+    Hu3DMotionSpeedSet(D_80108330_majinlamp->omObj1->model[0], 0.25f);
     HuVecCopyXYZ(&D_80108330_majinlamp->scale, 4.0f, 4.0f, 4.0f);
-    func_8001C8A8_main(D_80108330_majinlamp->omObj1->model[0], 2);
+    Hu3DModelCameraSet(D_80108330_majinlamp->omObj1->model[0], 2);
     omAddObj(0x1000, 0, 0, -1, func_80106BB0_majinlamp);
     D_801080D0_majinlamp = 45.0f;
     D_801080DC_majinlamp = 100.0f;
     D_801080E0_majinlamp = 10.0f;
     D_801080E4_majinlamp = 20000.0f;
-    func_8008A120_main(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, 60.0f);
-    func_8008A120_main(HmfModelData[D_80108334_majinlamp->player_obj->omObj1->model[0]].mtx, 0.0f);
+    HuMtxRotXF(HmfModelData[D_8010832C_majinlamp->omObj1->model[0]].mtx, 60.0f);
+    HuMtxRotXF(HmfModelData[D_80108334_majinlamp->player_obj->omObj1->model[0]].mtx, 0.0f);
     HuVecCopy3F(&D_80108334_majinlamp->player_obj->coords, &D_801080F4_majinlamp[0]);
     HuVecCopy3F(&D_8010832C_majinlamp->coords, &D_801080F4_majinlamp[0]);
     MBMotionSet(D_80108334_majinlamp->player_obj, -1, 2);
@@ -557,9 +557,9 @@ void func_8010771C_majinlamp(void) {
     HuVecCopy3F(&move[0], &D_80108334_majinlamp->player_obj->rot);
     HuPrcChildLink(HuPrcCurrentGet(), func_800ED128_shared_board(&D_80108334_majinlamp->player_obj->rot, &move[1], &D_80108334_majinlamp->player_obj->rot, 10));
     HuPrcChildWait();
-    func_80007DD8_main(sound);
-    func_8004ACE0_main(0x2BD, D_8010833E_majinlamp);
-    func_80017954_main(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, D_80108340_majinlamp[1]);
+    HuSndSeStop(sound);
+    CharFXPlayPlayer(0x2BD, D_8010833E_majinlamp);
+    HuCharTexAnimStart(D_80108334_majinlamp->player_obj->omObj1->model[0], 2, GwPlayer[D_8010833C_majinlamp].chr, D_80108340_majinlamp[1]);
     MBPlayerMotionSet(D_8010833C_majinlamp, 5, 2);
     HuPrcSleep(50);
     MBVecDirGet(&D_80108334_majinlamp->player_obj->coords, &D_801080F4_majinlamp[3], &move[0]);
@@ -590,7 +590,7 @@ void func_80107DD8_majinlamp(omObjData *arg0) {
     if (WipeStatGet() == 0) {
         func_801080C4_majinlamp();
         func_80107E64_majinlamp();
-        func_8005F524_main();
+        HuWinAllKill();
         omOvlReturnEx(1);
     }
 }

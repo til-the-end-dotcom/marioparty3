@@ -260,32 +260,32 @@ extern s16 D_800CDD6A_main;
 extern s16 D_800D5204_main;
 
 void osSyncPrintf(const char *fmt, ...);
-void func_80017D24_main(f32 *, f32, f32, f32);
-void func_8001866C_main(f32 *, f32, f32, f32);
-void func_80018978_main(f32 *, f32, f32, f32);
-void func_80088910_main(f32 *, f32, f32, f32);
-s16 func_8000FA34_main(HmfLoadData *, void *);
-s16 func_8000FDAC_main(void *, s16);
-void func_8000FEE4_main(HmfLoadData *);
-s16 func_800100EC_main(HmfLoadData *);
-s16 func_8001052C_main(HmfLoadData *);
-s16 func_8001073C_main(HmfLoadData *, u16, void *);
-u8 *func_80010A38_main(s32, void *, void *);
-void *func_80010AC8_main(void *);
-void func_80010AF8_main(HmfLoadData *, s16, s16, s16);
-void func_80010EB0_main(HmfFaceData *, u8 *, HmfLoadData *, u16 *);
-void func_8001116C_main(s8 *, u16 *, u16 *, u16 *);
-HmfData_Unk84_Entry2 *func_80031A08_main(HmfLoadData *, s16);
-s16 func_80011334_main(HmfLoadData *, void *, s16);
-s32 func_800114C0_main(HmfLoadData *);
-s32 func_80011874_main(HmfLoadData *);
-void func_80011B94_main(HmfLoadData *, void *, s16);
-s32 func_80011C40_main(HmfLoadData *, void *);
-void func_80011F9C_main(HmfLoadData *);
-void func_8001203C_main(HmfLoadData *, u8 *, s32);
-void func_8002CAE4_main(HmfLoadData *);
-void func_80031630_main(HmfLoadData *);
-void func_800339D0_main(HmfLoadData *);
+void Hu3DMtxRotApply(f32 *, f32, f32, f32);
+void Hu3DMtxRotApplyZXY(f32 *, f32, f32, f32);
+void Hu3DMtxRotMake(f32 *, f32, f32, f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
+s16 HmfSkeletonLoad(HmfLoadData *, void *);
+s16 HmfRecordIndexFind(void *, s16);
+void HmfVtxLoad(HmfLoadData *);
+s16 HmfMaterialLoad(HmfLoadData *);
+s16 HmfAttributeLoad(HmfLoadData *);
+s16 HmfMotionLoad(HmfLoadData *, u16, void *);
+u8 *HmfChunkFind(s32, void *, void *);
+void *HmfChunkNext(void *);
+void HmfFaceListLoad(HmfLoadData *, s16, s16, s16);
+void HmfFaceLoad(HmfFaceData *, u8 *, HmfLoadData *, u16 *);
+void HmfFaceNormalMake(s8 *, u16 *, u16 *, u16 *);
+HmfData_Unk84_Entry2 *HuTexSearchByNum(HmfLoadData *, s16);
+s16 HmfStringGet(HmfLoadData *, void *, s16);
+s32 HmfShapeLoad(HmfLoadData *);
+s32 HmfShapeMotionLoad(HmfLoadData *);
+void HmfPointLoad(HmfLoadData *, void *, s16);
+s32 HmfCameraLoad(HmfLoadData *, void *);
+void HmfModeLoad(HmfLoadData *);
+void HmfLightLoad(HmfLoadData *, u8 *, s32);
+void Hu3DModelMtxUpdate(HmfLoadData *);
+void HuTexLoadBmp(HmfLoadData *);
+void HmfMotionTexSetup(HmfLoadData *);
 
 void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     s16 i;
@@ -313,15 +313,15 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     hmf->unk34 = file + 0xC;
     hmf->unk30 = hmf->unk2C + (hmf->unk2C[5] << 0x10) + (hmf->unk2C[6] << 8) + hmf->unk2C[7] + 8;
 
-    D_800B19B4_main = func_80010A38_main(0x56545831, hmf->unk34, hmf->unk30);
-    D_800B19B8_main = func_80010A38_main(0x46414331, hmf->unk34, hmf->unk30);
-    D_800B19BC_main = func_80010A38_main(0x4F424A31, hmf->unk34, hmf->unk30);
-    D_800B19C0_main = func_80010A38_main(0x4D415431, hmf->unk34, hmf->unk30);
-    D_800B19C4_main = func_80010A38_main(0x434F4C31, hmf->unk34, hmf->unk30);
-    D_800B19C8_main = func_80010A38_main(0x41545231, hmf->unk34, hmf->unk30);
-    D_800B19CC_main = func_80010A38_main(0x4D544E31, hmf->unk34, hmf->unk30);
-    D_800B19D0_main = func_80010A38_main(0x53545247, hmf->unk34, hmf->unk30);
-    hmf->unk38 = func_80010A38_main(0x4D415031, hmf->unk34, hmf->unk30);
+    D_800B19B4_main = HmfChunkFind(0x56545831, hmf->unk34, hmf->unk30);
+    D_800B19B8_main = HmfChunkFind(0x46414331, hmf->unk34, hmf->unk30);
+    D_800B19BC_main = HmfChunkFind(0x4F424A31, hmf->unk34, hmf->unk30);
+    D_800B19C0_main = HmfChunkFind(0x4D415431, hmf->unk34, hmf->unk30);
+    D_800B19C4_main = HmfChunkFind(0x434F4C31, hmf->unk34, hmf->unk30);
+    D_800B19C8_main = HmfChunkFind(0x41545231, hmf->unk34, hmf->unk30);
+    D_800B19CC_main = HmfChunkFind(0x4D544E31, hmf->unk34, hmf->unk30);
+    D_800B19D0_main = HmfChunkFind(0x53545247, hmf->unk34, hmf->unk30);
+    hmf->unk38 = HmfChunkFind(0x4D415031, hmf->unk34, hmf->unk30);
 
     hmf->unk16 = 0;
     hmf->unk14 = 0;
@@ -338,18 +338,18 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
     hmf->unkCC = NULL;
     hmf->unkD0 = NULL;
 
-    D_800B19B0_main = func_80010A38_main(0x4D4F4445, hmf->unk34, hmf->unk30);
-    func_80011F9C_main(hmf);
+    D_800B19B0_main = HmfChunkFind(0x4D4F4445, hmf->unk34, hmf->unk30);
+    HmfModeLoad(hmf);
     if (D_800B19B4_main != NULL) {
-        func_8000FEE4_main(hmf);
+        HmfVtxLoad(hmf);
     }
     if (D_800B19C0_main != NULL) {
-        func_800100EC_main(hmf);
+        HmfMaterialLoad(hmf);
     }
     D_800CCF85_main = flags;
-    func_80031630_main(hmf);
+    HuTexLoadBmp(hmf);
     if (D_800B19C8_main != NULL) {
-        func_8001052C_main(hmf);
+        HmfAttributeLoad(hmf);
     }
     hmf->unk90 = NULL;
     hmf->unk8C = NULL;
@@ -444,7 +444,7 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
                 recordStart = record + 5;
                 recordSize = (record[0] << 8) + record[1];
                 linkIndex = (record[6] << 8) + record[7];
-                hmf->unk60[objectIndex].unk26 = func_80011334_main(hmf, &hmf->unk60[objectIndex], (record[3] << 8) + record[4]);
+                hmf->unk60[objectIndex].unk26 = HmfStringGet(hmf, &hmf->unk60[objectIndex], (record[3] << 8) + record[4]);
                 data = &hmf->unk60[objectIndex];
                 vertexCount = (record[8] << 8) + record[9];
                 data->unk22 = vertexCount;
@@ -453,7 +453,7 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
                 hmf->unk60[objectIndex].unk58 = NULL;
                 hmf->unk60[objectIndex].unk20 = -1;
                 if (hmf->unk14 != 0) {
-                    func_80010AF8_main(hmf, objectIndex, linkIndex, vertexCount);
+                    HmfFaceListLoad(hmf, objectIndex, linkIndex, vertexCount);
                     if (vertexCount != 0) {
                         hmf->unk60[objectIndex].unk1C = hmf->unk60[objectIndex].unk54->unk33;
                     } else {
@@ -475,18 +475,18 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
             }
 
             case 0x10:
-                func_8000FA34_main(hmf, record + 5);
+                HmfSkeletonLoad(hmf, record + 5);
                 break;
 
             case 0x3D:
-                func_8001073C_main(hmf, motionCount, record + 5);
+                HmfMotionLoad(hmf, motionCount, record + 5);
                 motionCount++;
                 break;
 
             case 0x61: {
                 if (flags & 0x200000) {
-                    hmf->unkC4[mapCount].unk1C = func_80011334_main(hmf, &hmf->unkC4[mapCount], (record[3] << 8) + record[4]);
-                    func_80011B94_main(hmf, record + 5, mapCount);
+                    hmf->unkC4[mapCount].unk1C = HmfStringGet(hmf, &hmf->unkC4[mapCount], (record[3] << 8) + record[4]);
+                    HmfPointLoad(hmf, record + 5, mapCount);
                     mapCount++;
                 }
                 break;
@@ -494,12 +494,12 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
 
             case 0x5D:
                 if (flags & 0x200000) {
-                    func_80011C40_main(hmf, record + 5);
+                    HmfCameraLoad(hmf, record + 5);
                 }
                 break;
 
             case 0x3B:
-                func_8001203C_main(hmf, record + 5, unk3BCount);
+                HmfLightLoad(hmf, record + 5, unk3BCount);
                 unk3BCount++;
                 break;
         }
@@ -508,13 +508,13 @@ void Hmfload(HmfLoadData *hmf, void *fileData, s32 flags) {
 
     hmf->unk10 = objectIndex;
     hmf->unk16 = motionCount;
-    func_8002CAE4_main(hmf);
-    func_800339D0_main(hmf);
-    func_800114C0_main(hmf);
+    Hu3DModelMtxUpdate(hmf);
+    HmfMotionTexSetup(hmf);
+    HmfShapeLoad(hmf);
 }
 
 // Free the arrays that loading a model allocated.
-void func_8000F978_main(HmfLoadData *hmf) {
+void HmfFree(HmfLoadData *hmf) {
     s16 i;
 
     if (hmf->unk80 != (HmfMotionData *)-1) {
@@ -534,7 +534,7 @@ void func_8000F978_main(HmfLoadData *hmf) {
 }
 
 // Load the skeleton with the number at arg1 from the SKL1 chunks.
-s16 func_8000FA34_main(HmfLoadData *hmf, void *arg1) {
+s16 HmfSkeletonLoad(HmfLoadData *hmf, void *arg1) {
     u8 *data;
     u8 *argData;
     HmfSkeletonData *entry;
@@ -549,14 +549,14 @@ s16 func_8000FA34_main(HmfLoadData *hmf, void *arg1) {
     target = (argData[0] << 8) + argData[1];
     data = hmf->unk34;
     while (data < hmf->unk30) {
-        data = func_80010A38_main(0x534B4C31, data, hmf->unk30);
+        data = HmfChunkFind(0x534B4C31, data, hmf->unk30);
         if (data == NULL) {
             return 0;
         }
         if (((data[8] << 8) + data[9]) == target) {
             break;
         }
-        data = func_80010AC8_main(data + 4);
+        data = HmfChunkNext(data + 4);
     }
 
     count = data[0xA];
@@ -565,7 +565,7 @@ s16 func_8000FA34_main(HmfLoadData *hmf, void *arg1) {
     data += 0xB;
     for (i = 0; i < count; i++) {
         entry = &hmf->unk68[i];
-        entry->unk00 = func_8000FDAC_main(hmf, (data[1] << 8) + data[2]);
+        entry->unk00 = HmfRecordIndexFind(hmf, (data[1] << 8) + data[2]);
         entry->unk48 = hmf;
         data += (data[0] << 1) + 1;
         value = data[0];
@@ -638,7 +638,7 @@ s16 func_8000FA34_main(HmfLoadData *hmf, void *arg1) {
 }
 
 // Find the OBJ1 record with id recordId and return its index among records of its own kind.
-s16 func_8000FDAC_main(void *arg0, s16 recordId) {
+s16 HmfRecordIndexFind(void *arg0, s16 recordId) {
     u8 *base;
     u8 *data;
     s16 recordCount;
@@ -690,7 +690,7 @@ s16 func_8000FDAC_main(void *arg0, s16 recordId) {
 }
 
 // Load vertex positions and normals from VTX1.
-void func_8000FEE4_main(HmfLoadData *hmf) {
+void HmfVtxLoad(HmfLoadData *hmf) {
     u8 *data;
     s16 count;
     s16 count2;
@@ -736,7 +736,7 @@ void func_8000FEE4_main(HmfLoadData *hmf) {
 }
 
 // Load the materials from MAT1, taking their colors from COL1.
-s16 func_800100EC_main(HmfLoadData *hmf) {
+s16 HmfMaterialLoad(HmfLoadData *hmf) {
     u8 *records;
     u8 *src;
     HmfData_Unk88_Entry *entry;
@@ -777,7 +777,7 @@ s16 func_800100EC_main(HmfLoadData *hmf) {
 }
 
 // Load the texture attributes from ATR1.
-s16 func_8001052C_main(HmfLoadData *hmf) {
+s16 HmfAttributeLoad(HmfLoadData *hmf) {
     u8 *data;
     u8 *colorData;
     HmfData_Unk84_Entry *entry;
@@ -835,7 +835,7 @@ s16 func_8001052C_main(HmfLoadData *hmf) {
                 entry->unk0[2] = 1;
                 break;
         }
-        entry->unkC = func_80031A08_main(hmf, (data[0xA] << 8) + data[0xB]);
+        entry->unkC = HuTexSearchByNum(hmf, (data[0xA] << 8) + data[0xB]);
         fill = -1;
         entry->unk3 = fill;
         entry->unk4 = fill;
@@ -847,7 +847,7 @@ s16 func_8001052C_main(HmfLoadData *hmf) {
 }
 
 // Load one motion record: its list of targets and its key data.
-s16 func_8001073C_main(HmfLoadData *hmf, u16 motion, void *arg2) {
+s16 HmfMotionLoad(HmfLoadData *hmf, u16 motion, void *arg2) {
     u8 *data;
     HmfMotionData *entry;
     s16 count;
@@ -864,7 +864,7 @@ s16 func_8001073C_main(HmfLoadData *hmf, u16 motion, void *arg2) {
     entry->unk50 = HuMemAllocTag(count2 * sizeof(s16), D_800CDD6A_main);
     data += 2;
     for (i = 0; i < count; i++) {
-        ((s16 *)entry->unk50)[i] = func_8000FDAC_main(hmf, (data[0] << 8) + data[1]);
+        ((s16 *)entry->unk50)[i] = HmfRecordIndexFind(hmf, (data[0] << 8) + data[1]);
         data += 2;
     }
     entry->unk54 = hmf;
@@ -940,7 +940,7 @@ s16 func_8001073C_main(HmfLoadData *hmf, u16 motion, void *arg2) {
 }
 
 // Find the next chunk with this tag between start and end, or NULL.
-u8 *func_80010A38_main(s32 tag, void *start, void *end) {
+u8 *HmfChunkFind(s32 tag, void *start, void *end) {
     u8 *cur;
     u8 *endPtr;
     s32 value;
@@ -972,7 +972,7 @@ u8 *func_80010A38_main(s32 tag, void *start, void *end) {
 }
 
 // Return the address after the chunk whose size field starts at arg0.
-void *func_80010AC8_main(void *arg0) {
+void *HmfChunkNext(void *arg0) {
     u8 *data;
     s32 value;
 
@@ -986,7 +986,7 @@ void *func_80010AC8_main(void *arg0) {
 }
 
 // Unpack an object's faces from FAC1 and work out its bounding box.
-void func_80010AF8_main(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 faceCount) {
+void HmfFaceListLoad(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 faceCount) {
     u8 *record;
     u8 *next;
     HmfFaceData *faces;
@@ -1027,7 +1027,7 @@ void func_80010AF8_main(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 fa
     flags = 0;
 
     for (i = 0; i < faceCount; i++) {
-        func_80010EB0_main(&faces[i], record, hmf, &flags);
+        HmfFaceLoad(&faces[i], record, hmf, &flags);
         if (record[0] == 0x16) {
             pointCount = 3;
         } else if (record[0] == 0x35) {
@@ -1087,7 +1087,7 @@ void func_80010AF8_main(HmfLoadData *hmf, s16 objectIndex, s16 firstFace, s16 fa
 }
 
 // Unpack one face record (line, triangle or quad): vertex numbers, texture coordinates and material.
-void func_80010EB0_main(HmfFaceData *face, u8 *record, HmfLoadData *hmf, u16 *flags) {
+void HmfFaceLoad(HmfFaceData *face, u8 *record, HmfLoadData *hmf, u16 *flags) {
     s32 *values1;
     s32 *values2;
     u8 *colors;
@@ -1152,7 +1152,7 @@ void func_80010EB0_main(HmfFaceData *face, u8 *record, HmfLoadData *hmf, u16 *fl
     coords1 = &((u16 *)hmf->unk50)[face->unk04[0] * 3];
     coords2 = &((u16 *)hmf->unk50)[face->unk04[1] * 3];
     coords3 = &((u16 *)hmf->unk50)[face->unk04[2] * 3];
-    func_8001116C_main(face->unk01, coords1, coords2, coords3);
+    HmfFaceNormalMake(face->unk01, coords1, coords2, coords3);
     if (D_800B19C0_main != NULL) {
         *flags |= hmf->unk88[face->unk30].unk09;
         if (count == 2) {
@@ -1170,7 +1170,7 @@ void func_80010EB0_main(HmfFaceData *face, u8 *record, HmfLoadData *hmf, u16 *fl
 }
 
 // Face normal of three points, scaled to signed bytes.
-void func_8001116C_main(s8 *normal, u16 *v0, u16 *v1, u16 *v2) {
+void HmfFaceNormalMake(s8 *normal, u16 *v0, u16 *v1, u16 *v2) {
     s32 diffX1;
     s32 diffX2;
     s32 diffY1;
@@ -1206,7 +1206,7 @@ void func_8001116C_main(s8 *normal, u16 *v0, u16 *v1, u16 *v2) {
 
 // Copy the name with this index from STRG into out, keeping only the part after the last '/' and at most
 // 27 characters. Returns the name's hash.
-s16 func_80011334_main(HmfLoadData *hmf, void *out, s16 index) {
+s16 HmfStringGet(HmfLoadData *hmf, void *out, s16 index) {
     u8 *data;
     u8 *src;
     u8 *dst;
@@ -1256,7 +1256,7 @@ s16 func_80011334_main(HmfLoadData *hmf, void *out, s16 index) {
 }
 
 // Hash of a name: the sum of each character times its position.
-s16 func_80011460_main(u8 *name) {
+s16 HmfStringHash(u8 *name) {
     s32 sum = 0;
     s16 i = 1;
     u8 c = name[0];
@@ -1271,7 +1271,7 @@ s16 func_80011460_main(u8 *name) {
 }
 
 // Load the shape targets from the DISP chunks: vertex numbers, offsets and normals.
-s32 func_800114C0_main(HmfLoadData *hmf) {
+s32 HmfShapeLoad(HmfLoadData *hmf) {
     u8 *data;
     u8 *src;
     HmfDispData *entry;
@@ -1290,11 +1290,11 @@ s32 func_800114C0_main(HmfLoadData *hmf) {
     dispCount = 0;
 
     while (1) {
-        data = func_80010A38_main(0x44495350, data, hmf->unk30);
+        data = HmfChunkFind(0x44495350, data, hmf->unk30);
         if (data == NULL) {
             break;
         }
-        data = func_80010AC8_main(data + 4);
+        data = HmfChunkNext(data + 4);
         dispCount++;
     }
 
@@ -1310,7 +1310,7 @@ s32 func_800114C0_main(HmfLoadData *hmf) {
     dispIndex = 0;
 
     while (1) {
-        data = func_80010A38_main(0x44495350, data, hmf->unk30);
+        data = HmfChunkFind(0x44495350, data, hmf->unk30);
 
         if (data == NULL) {
             break;
@@ -1318,7 +1318,7 @@ s32 func_800114C0_main(HmfLoadData *hmf) {
 
         if (data[0xC] == 0x43) {
             entry = &hmf->unkB4[dispIndex];
-            entry->unk1E = func_80011334_main(hmf, entry, (data[8] << 8) + data[9]);
+            entry->unk1E = HmfStringGet(hmf, entry, (data[8] << 8) + data[9]);
             vtxCount = (data[0xA] << 8) + data[0xB];
             count = vtxCount;
             entry->unk1C = count;
@@ -1353,15 +1353,15 @@ s32 func_800114C0_main(HmfLoadData *hmf) {
                 src += 0xB;
             }
         }
-        data = func_80010AC8_main(data + 4);
+        data = HmfChunkNext(data + 4);
         dispIndex++;
     }
-    func_80011874_main(hmf);
+    HmfShapeMotionLoad(hmf);
     return 1;
 }
 
 // Load the MTN1 tracks of type 0xA, turning their target names into shape numbers.
-s32 func_80011874_main(HmfLoadData *hmf) {
+s32 HmfShapeMotionLoad(HmfLoadData *hmf) {
     char buf[0x20];
     u8 *data;
     u8 *sub2;
@@ -1380,7 +1380,7 @@ s32 func_80011874_main(HmfLoadData *hmf) {
     data = hmf->unk34;
     mtnCount = 0;
     while (1) {
-        data = func_80010A38_main(0x4D544E31, data, hmf->unk30);
+        data = HmfChunkFind(0x4D544E31, data, hmf->unk30);
         if (data == NULL) {
             break;
         }
@@ -1392,7 +1392,7 @@ s32 func_80011874_main(HmfLoadData *hmf) {
             }
             cur += ((cur[0] << 8) + cur[1]) + 2;
         }
-        data = func_80010AC8_main(data + 4);
+        data = HmfChunkNext(data + 4);
     }
     if (mtnCount == 0) {
         hmf->unkB8 = NULL;
@@ -1403,7 +1403,7 @@ s32 func_80011874_main(HmfLoadData *hmf) {
     data = hmf->unk34;
     mtnCount = 0;
     while (1) {
-        data = func_80010A38_main(0x4D544E31, data, hmf->unk30);
+        data = HmfChunkFind(0x4D544E31, data, hmf->unk30);
         if (data == NULL) {
             break;
         }
@@ -1422,7 +1422,7 @@ s32 func_80011874_main(HmfLoadData *hmf) {
                 entry->unk04 = HuMemAllocTag(cnt * 2, D_800CDD6A_main);
                 cur += 4;
                 for (k = 0; k < count2; k++) {
-                    id = func_80011334_main(hmf, buf, (cur[0] << 8) + cur[1]);
+                    id = HmfStringGet(hmf, buf, (cur[0] << 8) + cur[1]);
                     for (m = 0; m < hmf->unk22; m++) {
                         if (id == hmf->unkB4[m].unk1E && strcmp(hmf->unkB4[m].unk00, buf) == 0) {
                             break;
@@ -1438,13 +1438,13 @@ s32 func_80011874_main(HmfLoadData *hmf) {
                 mtnCount++;
             }
         }
-        data = func_80010AC8_main(data + 4);
+        data = HmfChunkNext(data + 4);
     }
     return 1;
 }
 
 // Read the position of a named point (record type 0x61).
-void func_80011B94_main(HmfLoadData *hmf, void *record, s16 index) {
+void HmfPointLoad(HmfLoadData *hmf, void *record, s16 index) {
     u8 *data;
     HmfMapData *entry;
     s32 value;
@@ -1461,7 +1461,7 @@ void func_80011B94_main(HmfLoadData *hmf, void *record, s16 index) {
 }
 
 // Read the model's camera: the named points used for its position, target and up vector, and one more value.
-s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
+s32 HmfCameraLoad(HmfLoadData *hmf, void *arg1) {
     char buf[0x20];
     u8 *data;
     HmfData_UnkBC *cam;
@@ -1471,7 +1471,7 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
 
     data = arg1;
     cam = hmf->unkBC;
-    id = func_80011334_main(hmf, buf, (data[0] << 8) + data[1]);
+    id = HmfStringGet(hmf, buf, (data[0] << 8) + data[1]);
     for (m = 0; m < hmf->unk26; m++) {
         if (id == hmf->unkC4[m].unk1C && strcmp(hmf->unkC4[m].unk00, buf) == 0) {
             break;
@@ -1484,7 +1484,7 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
     cam->unk0C = *(f32 *)&hmf->unkC4[m].unk24;
     cam->unk10 = *(f32 *)&hmf->unkC4[m].unk28;
     cam->unk00 = m;
-    id = func_80011334_main(hmf, buf, (data[2] << 8) + data[3]);
+    id = HmfStringGet(hmf, buf, (data[2] << 8) + data[3]);
     for (m = 0; m < hmf->unk26; m++) {
         if (id == hmf->unkC4[m].unk1C && strcmp(hmf->unkC4[m].unk00, buf) == 0) {
             break;
@@ -1497,7 +1497,7 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
     cam->unk18 = *(f32 *)&hmf->unkC4[m].unk24;
     cam->unk1C = *(f32 *)&hmf->unkC4[m].unk28;
     cam->unk02 = m;
-    id = func_80011334_main(hmf, buf, (data[4] << 8) + data[5]);
+    id = HmfStringGet(hmf, buf, (data[4] << 8) + data[5]);
     for (m = 0; m < hmf->unk26; m++) {
         if (id == hmf->unkC4[m].unk1C && strcmp(hmf->unkC4[m].unk00, buf) == 0) {
             break;
@@ -1524,7 +1524,7 @@ s32 func_80011C40_main(HmfLoadData *hmf, void *arg1) {
 }
 
 // Apply the MODE chunk's settings, such as the rotation order.
-void func_80011F9C_main(HmfLoadData *hmf) {
+void HmfModeLoad(HmfLoadData *hmf) {
     u8 *data;
     s32 value;
 
@@ -1540,16 +1540,16 @@ void func_80011F9C_main(HmfLoadData *hmf) {
         D_800A0544_main = 0;
     }
     if (D_800B19B0_main[0x1C] == 0x45) {
-        hmf->unkD4 = func_80017D24_main;
-        hmf->unkD8 = func_80088910_main;
+        hmf->unkD4 = Hu3DMtxRotApply;
+        hmf->unkD8 = HuMtxRotXYZF;
     } else {
-        hmf->unkD4 = func_8001866C_main;
-        hmf->unkD8 = func_80018978_main;
+        hmf->unkD4 = Hu3DMtxRotApplyZXY;
+        hmf->unkD8 = Hu3DMtxRotMake;
     }
 }
 
 // Read a light record: color and direction.
-void func_8001203C_main(HmfLoadData *hmf, u8 *data, s32 index) {
+void HmfLightLoad(HmfLoadData *hmf, u8 *data, s32 index) {
     u8 *entry;
     u8 *colors;
     HmfFloatBits x;

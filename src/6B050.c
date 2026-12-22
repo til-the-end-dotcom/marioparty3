@@ -30,9 +30,9 @@ typedef struct UnkEnvMixer {
     /* 0x84 */ s32 motion;
 } UnkEnvMixer;
 
-void func_8006B268_main(void *filter, s32 paramID, void *param);
-Acmd *func_8006B540_main(UnkEnvMixer *e, s16 *outp, Acmd *p);
-s16 func_8006AC8C_main(f64 vol, f64 tgt, s32 count, u16 *ratel);
+void n_alLoadParam(void *filter, s32 paramID, void *param);
+Acmd *n_alResamplePull(UnkEnvMixer *e, s16 *outp, Acmd *p);
+s16 n_getRate(f64 vol, f64 tgt, s32 count, u16 *ratel);
 
 extern s16 D_800A2780_main[];
 
@@ -50,14 +50,14 @@ extern s16 D_800A2780_main[];
         _a->words.w1 = (unsigned int)(a);                                         \
     }
 
-Acmd *func_8006AA6C_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-s16 func_8006ADCC_main(s16 ivol, s32 samples, s16 ratem, u16 ratel);
-s32 func_8006A9C8_main(UnkEnvMixer *e, s32 paramID, void *param);
-void func_8006BC60_main(void *pvoice);
-void func_8006BBE8_main(ALLink *p);
+Acmd *n_pullSubFrame(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
+s16 n_getVol(s16 ivol, s32 samples, s16 ratem, u16 ratel);
+s32 n_alEnvmixerParam(UnkEnvMixer *e, s32 paramID, void *param);
+void n_freePVoice(void *pvoice);
+void n_freeParam(ALLink *p);
 
 // Build this frame's commands, applying queued parameter changes at their sample times.
-Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
+Acmd *n_alEnvmixerPull(void *filter, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     UnkEnvMixer *e = filter;
     s16 inp;
@@ -88,7 +88,7 @@ Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
                 if (param->unity) {
                     e->unk48 = 1;
                 }
-                func_8006B268_main(e, AL_FILTER_SET_WAVETABLE, param->wave);
+                n_alLoadParam(e, AL_FILTER_SET_WAVETABLE, param->wave);
                 e->motion = 1;
                 e->first = 1;
                 e->delta = 0;
@@ -111,7 +111,7 @@ Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
             case AL_FILTER_SET_FXAMT:
             case AL_FILTER_SET_PAN:
             case AL_FILTER_SET_VOLUME:
-                ptr = func_8006AA6C_main(e, &inp, (s32)&loutp, samples, ptr);
+                ptr = n_pullSubFrame(e, &inp, (s32)&loutp, samples, ptr);
                 if (e->delta >= e->unk74) {
                     e->ltgt = (e->volume * D_800A2780_main[e->pan]) >> 15;
                     e->rtgt = (e->volume * D_800A2780_main[0x7F - e->pan]) >> 15;
@@ -119,8 +119,8 @@ Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
                     e->cvolL = e->ltgt;
                     e->cvolR = e->rtgt;
                 } else {
-                    e->cvolL = func_8006ADCC_main(e->cvolL, e->delta, e->lratm, e->lratl);
-                    e->cvolR = func_8006ADCC_main(e->cvolR, e->delta, e->rratm, e->rratl);
+                    e->cvolL = n_getVol(e->cvolL, e->delta, e->lratm, e->lratl);
+                    e->cvolR = n_getVol(e->cvolR, e->delta, e->rratm, e->rratl);
                 }
                 if (e->cvolL == 0) {
                     e->cvolL = 1;
@@ -150,36 +150,36 @@ Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
                 if (param->unity) {
                     e->unk48 = 1;
                 }
-                func_8006B268_main(e, AL_FILTER_SET_WAVETABLE, param->wave);
+                n_alLoadParam(e, AL_FILTER_SET_WAVETABLE, param->wave);
                 e->motion = 1;
                 break;
             }
             case AL_FILTER_STOP_VOICE:
-                ptr = func_8006AA6C_main(e, &inp, (s32)&loutp, samples, ptr);
-                func_8006A9C8_main(e, AL_FILTER_RESET, NULL);
+                ptr = n_pullSubFrame(e, &inp, (s32)&loutp, samples, ptr);
+                n_alEnvmixerParam(e, AL_FILTER_RESET, NULL);
                 break;
             case AL_FILTER_FREE_VOICE: {
                 ALFreeParam *param = (ALFreeParam *)e->ctrlList;
 
                 *(s32 *)((u8 *)param->pvoice + 0x88) = 0;
-                func_8006BC60_main(param->pvoice);
+                n_freePVoice(param->pvoice);
                 break;
             }
             case AL_FILTER_SET_PITCH:
-                ptr = func_8006AA6C_main(e, &inp, (s32)&loutp, samples, ptr);
+                ptr = n_pullSubFrame(e, &inp, (s32)&loutp, samples, ptr);
                 *(f32 *)&e->unk14[0x30] = e->ctrlList->data.f;
                 break;
             case AL_FILTER_SET_UNITY_PITCH:
-                ptr = func_8006AA6C_main(e, &inp, (s32)&loutp, samples, ptr);
+                ptr = n_pullSubFrame(e, &inp, (s32)&loutp, samples, ptr);
                 e->unk48 = 1;
                 break;
             case AL_FILTER_SET_WAVETABLE:
-                ptr = func_8006AA6C_main(e, &inp, (s32)&loutp, samples, ptr);
-                func_8006B268_main(e, AL_FILTER_SET_WAVETABLE, (void *)e->ctrlList->data.i);
+                ptr = n_pullSubFrame(e, &inp, (s32)&loutp, samples, ptr);
+                n_alLoadParam(e, AL_FILTER_SET_WAVETABLE, (void *)e->ctrlList->data.i);
                 break;
             default:
-                ptr = func_8006AA6C_main(e, &inp, (s32)&loutp, samples, ptr);
-                func_8006A9C8_main(e, e->ctrlList->type, (void *)e->ctrlList->data.i);
+                ptr = n_pullSubFrame(e, &inp, (s32)&loutp, samples, ptr);
+                n_alEnvmixerParam(e, e->ctrlList->type, (void *)e->ctrlList->data.i);
                 break;
         }
         loutp += samples << 1;
@@ -189,9 +189,9 @@ Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
         if (e->ctrlList == NULL) {
             e->ctrlTail = NULL;
         }
-        func_8006BBE8_main((ALLink *)thisParam);
+        n_freeParam((ALLink *)thisParam);
     }
-    ptr = func_8006AA6C_main(e, &inp, (s32)&loutp, outCount, ptr);
+    ptr = n_pullSubFrame(e, &inp, (s32)&loutp, outCount, ptr);
     if (e->delta > e->unk74) {
         e->delta = e->unk74;
     }
@@ -199,7 +199,7 @@ Acmd *func_8006A450_main(void *filter, s32 sampleOffset, Acmd *p) {
 }
 
 // Queue an update, reset the mixer, start it, or pass the parameter on to its source.
-s32 func_8006A9C8_main(UnkEnvMixer *e, s32 paramID, void *param) {
+s32 n_alEnvmixerParam(UnkEnvMixer *e, s32 paramID, void *param) {
     switch (paramID) {
         case 3:
             if (e->ctrlTail != NULL) {
@@ -217,33 +217,33 @@ s32 func_8006A9C8_main(UnkEnvMixer *e, s32 paramID, void *param) {
             e->unk4C = 0;
             e->unk50 = 1;
             e->unk48 = 0;
-            func_8006B268_main(e, paramID, param);
+            n_alLoadParam(e, paramID, param);
             break;
         case 9:
             e->motion = 1;
             break;
         default:
-            func_8006B268_main(e, paramID, param);
+            n_alLoadParam(e, paramID, param);
             break;
     }
     return 0;
 }
 
 // Mix one stretch of samples with the current volume ramp.
-Acmd *func_8006AA6C_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+Acmd *n_pullSubFrame(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     UnkEnvMixer *e = filter;
     Acmd *ptr = p;
 
     if (e->motion != 1 || sampleOffset == 0) {
         return ptr;
     }
-    ptr = func_8006B540_main(e, outp, ptr);
+    ptr = n_alResamplePull(e, outp, ptr);
     if (e->first) {
         e->first = 0;
         e->ltgt = (e->volume * D_800A2780_main[e->pan]) >> 15;
-        e->lratm = func_8006AC8C_main(e->cvolL, e->ltgt, e->unk74, &e->lratl);
+        e->lratm = n_getRate(e->cvolL, e->ltgt, e->unk74, &e->lratl);
         e->rtgt = (e->volume * D_800A2780_main[0x7F - e->pan]) >> 15;
-        e->rratm = func_8006AC8C_main(e->cvolR, e->rtgt, e->unk74, &e->rratl);
+        e->rratm = n_getRate(e->cvolR, e->rtgt, e->unk74, &e->rratl);
         aSetVolumeN(ptr++, 0, e->ltgt, e->lratm, e->lratl);
         aSetVolumeN(ptr++, 6, e->cvolL, e->dryamt, e->wetamt);
         aSetVolumeN(ptr++, 4, e->rtgt, e->rratm, e->rratl);
@@ -257,7 +257,7 @@ Acmd *func_8006AA6C_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
 }
 
 // Volume ramp rate (whole and fraction parts) to go from vol to tgt over count samples.
-s16 func_8006AC8C_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
+s16 n_getRate(f64 vol, f64 tgt, s32 count, u16 *ratel) {
     s16 s;
     s16 s2;
     f64 invn;
@@ -292,7 +292,7 @@ s16 func_8006AC8C_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
 }
 
 // Volume reached after a number of samples of a ramp.
-s16 func_8006ADCC_main(s16 ivol, s32 samples, s16 ratem, u16 ratel) {
+s16 n_getVol(s16 ivol, s32 samples, s16 ratem, u16 ratel) {
     samples >>= 3;
     if (samples == 0) {
         return ivol;

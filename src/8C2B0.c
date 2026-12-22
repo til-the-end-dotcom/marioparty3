@@ -1,7 +1,7 @@
 #include "common.h"
 
 // Rotate a float matrix about the X axis: dst = RotX(angle) * src
-void func_8008B6B0_main(const f32 src[4][4], f32 angle, f32 dst[4][4]) {
+void HuMtxRotXCatF(const f32 src[4][4], f32 angle, f32 dst[4][4]) {
     f32 s, c;
 
     sincosdf(angle, &s, &c);

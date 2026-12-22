@@ -44,7 +44,7 @@ s32 _DestroyEeprom(void);
 
 void ClearCommonBuf(void);
 s32 _WriteEeprom(EepData *arg0);
-s32 func_8000C9C8_main(s8);
+s32 ClearEepromBox(s8);
 s32 WriteEeprom(OSMesgQueue *arg0, u8 arg1, u8 *arg2, s32 arg3);
 
 s32 _InitEeprom(s8 **arg0) {
@@ -92,7 +92,7 @@ s32 _InitEeprom(s8 **arg0) {
                 WriteEeprom(&D_800CE1A0_main, 1, D_800D0450_main, 0x18);
 
                 for (i = 0; i < 3; i++) {
-                    if (func_8000C9C8_main(i)) {
+                    if (ClearEepromBox(i)) {
                         return EEPROM_TYPE_16K;
                     }
                 }
@@ -173,7 +173,7 @@ void WriteEepromBox(s8 saveFileIndex) {
 
 // Copy data into the buffer of save file box, loading that file first if needed. Nothing is written to the
 // EEPROM until WriteEepromBox.
-void func_8000C6C0_main(s8 box, u16 offset, u8 *src, u16 size) {
+void WriteEepromBoxBuf(s8 box, u16 offset, u8 *src, u16 size) {
     s16 i;
 
     if (box != D_800AC7F1_main) {
@@ -250,7 +250,7 @@ s32 ReadEepromCommonBuf(void *dst) {
 }
 
 // Invalidate a save file by zeroing its first 8 bytes.
-s32 func_8000C9C8_main(s8 box) {
+s32 ClearEepromBox(s8 box) {
     u8 zeros[8];
 
     memset(zeros, 0, 8);

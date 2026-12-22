@@ -46,13 +46,13 @@ typedef struct MinigameE5848Work {
     /* 0xE8 */ func_800E1BA8_minigame_UnkE8_ObjData *unkE8;
 } MinigameE5848Work;
 void func_800E4D9C_minigame(omObjData *);
-f32 func_8001F358_main(s16);
-void func_80017954_main(s16, s16, s16, s16);
+f32 Hu3DMotionMaxTimeGet(s16);
+void HuCharTexAnimStart(s16, s16, s16, s16);
 s32 func_800E5798_minigame(omObjData *, u16);
 void func_800E58F8_minigame(omObjData *, s32, s32);
 
-s16 func_8000B13C_main(s32);
-s16 func_80017AD8_main(s32);
+s16 MotionModelRead(s32);
+s16 HuSprAnimDataLoad(s32);
 
 extern D_800CCF58_main_Struct *D_800CCF58_main;
 
@@ -163,7 +163,7 @@ void func_800E4BA4_minigame(u8 mdl) {
     if (mdl != 0) {
         frame = HmfModelData[mdl].unk40;
         if (frame >= D_800CCF58_main[HmfModelData[mdl].unk02].unk02) {
-            func_8001C258_main(mdl, 4, 4);
+            Hu3DModelAttrChange(mdl, 4, 4);
         }
     }
 }
@@ -192,9 +192,9 @@ void func_800E4C88_minigame(omObjData *obj, u8 part, f32 x, f32 y, f32 z, f32 rx
             if (HmfModelData[mdl].hmf->unk98 != NULL) {
                 HmfModelData[mdl].hmf->unk98->unk08 = 0.0f;
             }
-            func_8001C6A8_main(mdl, 0.0f);
+            Hu3DMotionTimeSet(mdl, 0.0f);
         }
-        func_8001C258_main(mdl, 4, 0);
+        Hu3DModelAttrChange(mdl, 4, 0);
         Hu3DModelPosSet(mdl, x, y, z);
         Hu3DModelRotSet(mdl, rx, ry, 0.0f);
     }
@@ -210,11 +210,11 @@ void func_800E4D9C_minigame(omObjData *obj) {
     if (data->unkE8[22].unk00 & 4) {
         id = motion[22] & 0x3FFF;
         model = obj->model[0];
-        func_8001EED8_main(model, id, flag);
+        Hu3DMotionOverlaySet(model, id, flag);
     } else {
         id = HmfModelData[obj->motion[22] & 0x3FFF].unk02;
         model = obj->model[0];
-        func_8001EED8_main(model, id, flag);
+        Hu3DMotionOverlaySet(model, id, flag);
     }
 }
 
@@ -236,7 +236,7 @@ void func_800E4E30_minigame(omObjData *obj) {
             timer = &work->timer;
             if (timer->unk00 & 4) {
                 motion = obj->motion[timer->unk02] & 0x3FFF;
-                work->frameMax = func_8001F358_main(motion);
+                work->frameMax = Hu3DMotionMaxTimeGet(motion);
                 interp = work->frameMax / 5.0f;
             } else {
                 motion = HmfModelData[obj->motion[timer->unk02] & 0x3FFF].unk02;
@@ -247,9 +247,9 @@ void func_800E4E30_minigame(omObjData *obj) {
                 attr = 2;
             }
             if (timer->unk06 >= 0) {
-                func_80017954_main(work->unk5A, work->unk5B, chr, timer->unk06);
+                HuCharTexAnimStart(work->unk5A, work->unk5B, chr, timer->unk06);
             }
-            func_8001C624_main(model, motion, 0, interp, attr);
+            Hu3DMotionShiftSet(model, motion, 0, interp, attr);
             HmfModelData[model].unk54 = timer->unk0C;
             if (work->flags & 0x100) {
                 func_800E4D9C_minigame(obj);
@@ -261,7 +261,7 @@ void func_800E4E30_minigame(omObjData *obj) {
         if (entry->unk00 & 1) {
             return;
         }
-        frame = func_8001C7D0_main(model);
+        frame = Hu3DMotionShiftTimeGet(model);
         if (frame == -1.0f) {
             frame = HmfModelData[model].unk40;
         }
@@ -276,7 +276,7 @@ void func_800E4E30_minigame(omObjData *obj) {
 }
 
 extern u16 D_800EC288_minigame;
-void func_8001F038_main(HmfModel *, u16);
+void Hu3DMotionNext(HmfModel *, u16);
 void func_800E561C_minigame(omObjData *, u8);
 
 void func_800E5138_minigame(omObjData *obj) {
@@ -358,9 +358,9 @@ void func_800E5138_minigame(omObjData *obj) {
             }
         }
         attr = (work->blinkFrame & 1) ? 0 : 4;
-        func_8001C258_main(obj->model[0], 4, attr);
+        Hu3DModelAttrChange(obj->model[0], 4, attr);
         if (attr != 0) {
-            func_8001F038_main(&HmfModelData[obj->model[0]], 2);
+            Hu3DMotionNext(&HmfModelData[obj->model[0]], 2);
         }
         work->blinkFrame = (work->blinkFrame + 1) & 3;
     }
@@ -494,7 +494,7 @@ void func_800E58F8_minigame(omObjData *obj, s32 a, s32 b) {
 }
 
 void func_800E5978_minigame(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 arg4) {
-    s16 motion = func_8000B13C_main(dataNum);
+    s16 motion = MotionModelRead(dataNum);
     func_800E1BA8_minigame_ObjData *data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
 
@@ -512,7 +512,7 @@ void func_800E5A00_minigame(omObjData *arg0, u16 arg1, s32 arg2, s32 arg3, u16 a
     func_800E1BA8_minigame_UnkE8_ObjData *temp_v0_2;
     s16 temp_v0;
 
-    temp_v0 = func_8001F1FC_main(DataRead(arg2), 0x18);
+    temp_v0 = Hu3DMotionCreate(DataRead(arg2), 0x18);
     if (temp_v0 < 0) {
         return;
     }
@@ -532,14 +532,14 @@ s16 func_800E5A98_minigame(omObjData *obj, s32 dataNum) {
             return data->unkE8[i].unk04;
         }
     }
-    return func_80017AD8_main(dataNum);
+    return HuSprAnimDataLoad(dataNum);
 }
 
 extern s32 D_800EB820_minigame[][7];
 extern s32 D_800A178C_main[][6];
 
 void func_800E5B08_minigame(omObjData *obj, u16 index, s32 dataNum, s16 attr, u16 arg4, s32 slot) {
-    s16 motion = func_8000B13C_main(dataNum);
+    s16 motion = MotionModelRead(dataNum);
     func_800E1BA8_minigame_ObjData *data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
     s32 chr;
@@ -559,7 +559,7 @@ void func_800E5B08_minigame(omObjData *obj, u16 index, s32 dataNum, s16 attr, u1
 }
 
 void func_800E5C18_minigame(omObjData *obj, u16 index, s32 dataNum, s32 attr, u16 arg4, s32 slot) {
-    s16 motion = func_8001F1FC_main(DataRead(dataNum), 0x18);
+    s16 motion = Hu3DMotionCreate(DataRead(dataNum), 0x18);
     func_800E1BA8_minigame_ObjData *data;
     func_800E1BA8_minigame_UnkE8_ObjData *entry;
     s32 chr;

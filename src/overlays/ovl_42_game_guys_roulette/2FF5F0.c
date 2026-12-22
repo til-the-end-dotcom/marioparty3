@@ -100,7 +100,7 @@ void func_80108FEC_game_guys_roulette(void) {
     func_80109FD0_game_guys_roulette();
     D_8010AC34_game_guys_roulette = 0;
     D_8010AC38_game_guys_roulette.unk_12 = 0;
-    func_80055458_main(D_8010AC38_game_guys_roulette.sprite, 0, 0);
+    HuSprAlphaSet(D_8010AC38_game_guys_roulette.sprite, 0, 0);
     HuSprAttrReset(D_8010AC38_game_guys_roulette.sprite, 0, 0xFFFF);
     HuSprAttrSet(D_8010AC38_game_guys_roulette.sprite, 0, 0x1000);
     *D_8010AC38_game_guys_roulette.win->unk_84[0] = D_8010AC38_game_guys_roulette.values[D_8010AC34_game_guys_roulette];
@@ -176,7 +176,7 @@ s32 func_80109078_game_guys_roulette(void) {
         HuAudFXPlay(0x514);
     }
     if (D_8010A6B0_game_guys_roulette == 90) {
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
         HuAudSeqPlay(0x43);
     }
     if (D_8010A6B0_game_guys_roulette == 115) {
@@ -185,11 +185,11 @@ s32 func_80109078_game_guys_roulette(void) {
     if (D_8010AC38_game_guys_roulette.unk_12 <= 0) {
         D_8010AC38_game_guys_roulette.unk_12 = 0;
     }
-    func_80055458_main(D_8010AC38_game_guys_roulette.sprite, 0, D_8010AC38_game_guys_roulette.unk_12);
+    HuSprAlphaSet(D_8010AC38_game_guys_roulette.sprite, 0, D_8010AC38_game_guys_roulette.unk_12);
     if (D_8010AC20_game_guys_roulette.unk_12 <= 0) {
         D_8010AC20_game_guys_roulette.unk_12 = 0;
     }
-    func_80055458_main(D_8010AC20_game_guys_roulette.sprite, 0, D_8010AC20_game_guys_roulette.unk_12);
+    HuSprAlphaSet(D_8010AC20_game_guys_roulette.sprite, 0, D_8010AC20_game_guys_roulette.unk_12);
     if (D_8010A6B0_game_guys_roulette < 90) {
         for (i = 0; i < 3; i++) {
             func_8010A060_game_guys_roulette(D_8010ABB8_game_guys_roulette[D_8010AC34_game_guys_roulette].unk00[i],
@@ -237,7 +237,7 @@ s32 func_80109B60_game_guys_roulette(s16 x) {
         D_8010AC38_game_guys_roulette.unk_12 = 0;
     } else if (D_8010A6B4_game_guys_roulette < 30) {
         D_8010AC38_game_guys_roulette.unk_12 = sindf((D_8010A6B4_game_guys_roulette - 10) * 4.5f) * 128.0f;
-        func_80055458_main(D_8010AC38_game_guys_roulette.sprite, 0, D_8010AC38_game_guys_roulette.unk_12);
+        HuSprAlphaSet(D_8010AC38_game_guys_roulette.sprite, 0, D_8010AC38_game_guys_roulette.unk_12);
     } else if (D_8010A6B4_game_guys_roulette >= 40) {
         if (D_8010A6B4_game_guys_roulette < 90) {
             for (i = 0; i < 5; i++) {
@@ -263,14 +263,14 @@ s16 func_80109D98_game_guys_roulette(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 temp_s1;
     s16 temp_v0;
 
-    temp_s1 = func_8000B838_main(arg0);
+    temp_s1 = espFileLoad(arg0);
     temp_v0 = HuSprGrpCreate(1U, 0U);
-    func_80055024_main(temp_v0, 0, temp_s1, 0U);
+    HuSprResSet(temp_v0, 0, temp_s1, 0U);
     HuSprAttrReset(temp_v0, 0, 0xFFFF);
     HuSprAttrSet(temp_v0, 0, arg1 | 0x1000);
     HuSprPriSet(temp_v0, 0, arg2 & 0xFFFF);
-    func_80054904_main(temp_v0, 0, 0xA0, 0x78);
-    func_80055458_main(temp_v0, 0, arg3 & 0xFFFF);
+    HuSprPosSet(temp_v0, 0, 0xA0, 0x78);
+    HuSprAlphaSet(temp_v0, 0, arg3 & 0xFFFF);
     return temp_v0;
 }
 

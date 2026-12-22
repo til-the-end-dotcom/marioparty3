@@ -224,18 +224,18 @@ s16 m254_SetSprite(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
     sprite = m254_sprites;
     for (i = 0; i < SPRITES_MAX; i++, sprite++) {
         if (sprite->state == SPRITE_STATE_NOTSET) {
-            sprite->unk02 = func_8000B838_main((dir << 16) | file);
+            sprite->unk02 = espFileLoad((dir << 16) | file);
             sprite->groupId = HuSprGrpCreate(1, 0);
             sprite->unk06 = 0xFF;
             HuSprAttrReset(sprite->groupId, 0, -1);
-            func_80055024_main(sprite->groupId, 0, sprite->unk02, 0);
+            HuSprResSet(sprite->groupId, 0, sprite->unk02, 0);
             HuSprAttrSet(sprite->groupId, 0, attr);
-            func_800550F4_main(sprite->groupId, 0, arg3);
+            HuSprAnmModeSet(sprite->groupId, 0, arg3);
             HuSprPriSet(sprite->groupId, 0, prio);
-            func_80054FF8_main(sprite->groupId, 0, 0);
-            func_800550B4_main(sprite->groupId, 0, 1.0f);
+            HuSprImageSet(sprite->groupId, 0, 0);
+            HuSprAnmSpeedSet(sprite->groupId, 0, 1.0f);
             HuSprScaleSet(sprite->groupId, 0, 1.0f, 1.0f);
-            func_80054904_main(sprite->groupId, 0, 100, 100);
+            HuSprPosSet(sprite->groupId, 0, 100, 100);
             temp_v0_2 = HuSprGet(sprite->groupId, 0);
             if (arg3 == 0) {
                 sprite->unk04 = 99;
@@ -254,9 +254,9 @@ void m254_SetSpriteDispOn(s16 spriteId, s32 posX, s32 posY) {
     SpriteData *sprite = &m254_sprites[spriteId];
 
     if (sprite->state != SPRITE_STATE_NOTSET) {
-        func_80054FF8_main(sprite->groupId, 0, 0);
+        HuSprImageSet(sprite->groupId, 0, 0);
         HuSprAttrReset(sprite->groupId, 0, 0x8000);
-        func_80054904_main(sprite->groupId, 0, posX, posY);
+        HuSprPosSet(sprite->groupId, 0, posX, posY);
         sprite->state = SPRITE_STATE_VISIBLE;
     }
 }
@@ -280,7 +280,7 @@ void m254_UpdateSprites(void) {
             case SPRITE_STATE_VISIBLE:
                 if (HuSprGet(sprite->groupId, 0)->unk_90 + 1 >= sprite->unk04) {
                     HuSprAttrSet(sprite->groupId, 0, 0x8000);
-                    func_80054FF8_main(sprite->groupId, 0, 0);
+                    HuSprImageSet(sprite->groupId, 0, 0);
                 }
                 break;
         }
@@ -295,8 +295,8 @@ s32 m254_SetAnimModel(s32 dir, s32 file, f32 freq, s32 attr, s32 arg4) {
     animModel = m254_animModels;
     for (i = 0; i < ANIMMDL_MAX; i++, animModel++) {
         if (!animModel->set) {
-            animModel->modelId = func_8000B108_main((dir << 16) | file, arg4);
-            func_8001C258_main(animModel->modelId, 4, 4);
+            animModel->modelId = ModelRead3((dir << 16) | file, arg4);
+            Hu3DModelAttrChange(animModel->modelId, 4, 4);
             hmfModel = &HmfModelData[animModel->modelId];
             hmfModel->unk40 = 0.0f;
             hmfModel->unk44 = 0.0f;
@@ -330,7 +330,7 @@ s32 m254_SetAnimModelDispOn(s16 animModelId, f32 posX, f32 posY, f32 posZ, f32 r
         Hu3DModelRotSet(animModel->modelId, rotX, rotY, rotZ);
         Hu3DModelScaleSet(animModel->modelId, scale, scale, scale);
         if (animStart == 0.0f) {
-            func_8001C258_main(animModel->modelId, 4, 0);
+            Hu3DModelAttrChange(animModel->modelId, 4, 0);
             animModel->state = ANIMMDL_STATE_ANIM;
             animModel->animStart = 0.0f;
             animModel->animTimer = 0.0f;
@@ -364,7 +364,7 @@ void m254_UpdateAnimModels(void) {
                         hmfModel->hmf->unk98->unk08 = 0;
                     }
                     if (!(animModel->attr & ANIMMDL_ATTR_DISPON)) {
-                        func_8001C258_main(animModel->modelId, 4, 4);
+                        Hu3DModelAttrChange(animModel->modelId, 4, 4);
                         animModel->state = ANIMMDL_STATE_INVISIBLE;
                         hmfModel->unk44 = 0.0f;
                     }
@@ -372,7 +372,7 @@ void m254_UpdateAnimModels(void) {
                 break;
             case ANIMMDL_STATE_WAIT:
                 if (animModel->animStart <= animModel->animTimer++) {
-                    func_8001C258_main(animModel->modelId, 4, 0);
+                    Hu3DModelAttrChange(animModel->modelId, 4, 0);
                     animModel->state = ANIMMDL_STATE_ANIM;
                     hmfModel->unk44 = animModel->freq;
                 }
@@ -393,7 +393,7 @@ s16 func_8010E888_motor_rooter(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     s16 var_s4;
 
     temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = func_8001A894_main(0x4C1, temp_v0_0, 4);
+    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
     temp_s6 = HmfModelData[temp_v0_2].hmf;
     temp_s6->unk60->unk50 |= 0x01010000;
     temp_s5 = func_80110A00_motor_rooter(arg0, temp_s6, 1.0f, 0, 0x14);
@@ -463,7 +463,7 @@ s16 func_8010EFF8_motor_rooter(HuSprite_Unk84_Struct *arg0, f32 arg1) {
     s16 var_s1;
 
     temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = func_8001A894_main(0x4C1, temp_v0_0, 4);
+    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0_2].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);
@@ -566,7 +566,7 @@ s16 func_8010FC10_motor_rooter(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
     s32 var_s1;
 
     temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = func_8001A894_main(0x8C1, temp_v0_0, 4);
+    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
     temp_s4 = HmfModelData[temp_v0].hmf;
     temp_s4->unk60->unk50 |= 0x01010000;
     HuMemFree(temp_s4->unk3C);

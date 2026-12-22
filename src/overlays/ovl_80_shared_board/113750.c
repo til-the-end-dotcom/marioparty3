@@ -97,7 +97,7 @@ static void func_800FFB30_shared_board(omObjData* arg0) {
                 D_801056C8_shared_board[i][1] = D_80101EB0_shared_board[i][1];
             }
         }
-        func_80054904_main(D_801056C4_shared_board->spriteGroup, i, D_801056C8_shared_board[i][0], D_801056C8_shared_board[i][1]);
+        HuSprPosSet(D_801056C4_shared_board->spriteGroup, i, D_801056C8_shared_board[i][0], D_801056C8_shared_board[i][1]);
     }
 }
 
@@ -111,14 +111,14 @@ static UnkBoard8* func_800FFD0C_shared_board(void) {
     temp_s4 = DataRead(0x1301D4);
 
     for (i = 0; i < MB_MAX_PLAYERS; i++) {
-        temp_v0->model[i] = func_80055810_main(temp_s4);
-        func_80055024_main(temp_v0->spriteGroup, i, temp_v0->model[i], 0);
+        temp_v0->model[i] = HuSprResRead(temp_s4);
+        HuSprResSet(temp_v0->spriteGroup, i, temp_v0->model[i], 0);
         HuSprPriSet(temp_v0->spriteGroup, i, 0U);
         HuSprAttrSet(temp_v0->spriteGroup, i, 0x8000);
-        func_80054904_main(temp_v0->spriteGroup, i, D_80101EC0_shared_board[i][0], D_80101EC0_shared_board[i][1]);
+        HuSprPosSet(temp_v0->spriteGroup, i, D_80101EC0_shared_board[i][0], D_80101EC0_shared_board[i][1]);
         D_801056C8_shared_board[i][0] = D_80101EC0_shared_board[i][0];
         D_801056C8_shared_board[i][1] = D_80101EC0_shared_board[i][1];
-        func_800552DC_main(temp_v0->spriteGroup, i, D_80101EE0_shared_board[i]);
+        HuSprZRotSet(temp_v0->spriteGroup, i, D_80101EE0_shared_board[i]);
     }
 
     DataClose(temp_s4);
@@ -242,9 +242,9 @@ static void func_8010024C_shared_board(void) {
         var_s7 = func_800DBEC0_shared_board(GwSystem.current_player_index);
         func_800DC024_shared_board(GwSystem.current_player_index);
         if (D_800C9930_main != -1) {
-            func_800036E8_main(D_800C9930_main, 0x60);
+            HuSndMusVolSet(D_800C9930_main, 0x60);
         } else {
-            func_8004A9DC_main(0x60);
+            HuAudSeqVolSet(0x60);
         }
     }
     
@@ -287,7 +287,7 @@ static void func_8010024C_shared_board(void) {
         }
 
         if (GwPlayer[GwSystem.current_player_index].stat & 1) {
-            func_8005F904_main();
+            HuWinComKeyReset();
             break;
         }
         if (mbCameraBtnF == 0) {
@@ -325,9 +325,9 @@ static void func_8010024C_shared_board(void) {
         func_80100228_shared_board();
         
         if (D_800C9930_main != -1) {
-            func_800036E8_main(D_800C9930_main, 0x7F);
+            HuSndMusVolSet(D_800C9930_main, 0x7F);
         } else {
-            func_8004A9DC_main(0x7F);
+            HuAudSeqVolSet(0x7F);
         }
         
         WipeCreateIn(0, 4);
@@ -354,7 +354,7 @@ void MBMapScrollExec(s32 arg0) {
     D_801056E8_shared_board = MBCameraZoomGet();
     MBCameraPos2DGet(&D_801056EC_shared_board);
     D_800CB99C_main = 1;
-    func_80049FB8_main();
+    omAllPause();
     func_800E6FCC_shared_board();
     temp_v0 = omAddPrcObj(func_80100630_shared_board, 0x1005, 0, 0);
     omPrcSetStatBit(temp_v0, 0x20);
@@ -367,7 +367,7 @@ void MBMapScrollExec(s32 arg0) {
     omPrcSetStatBit(temp_v0, 0x80);
     HuPrcChildLink(temp_s0, temp_v0);
     HuPrcChildWait();
-    func_8004A0E0_main();
+    omAllResume();
     D_800CB99C_main = 0;
     func_800E6FBC_shared_board();
 }

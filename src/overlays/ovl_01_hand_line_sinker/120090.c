@@ -6,10 +6,10 @@
 extern u8 D_800D1FF0_main;
 extern u8 D_800D2008_main;
 extern Gfx *gMainGfxPos;
-void func_8000B5F0_main(u8 arg0);
-s32 func_8000B638_main(void);
-void func_80019C00_main(void *);
-void func_8001ACDC_main(s16);
+void omCameraInit(u8 arg0);
+s32 omCameraViewAdd(void);
+void HuMemDelayedFree(void *);
+void Hu3DModelKill(s16);
 
 // Variables used only by m201_DrawLine.
 extern M201LineModel *m201_drawLineModel;
@@ -19,8 +19,8 @@ extern HmfModel *m201_drawLineHmfModel;
 
 // Sets up a single camera with a 40 degree field of view.
 void m201_InitCamera(void) {
-    func_8000B5F0_main(1);
-    func_8000B638_main();
+    omCameraInit(1);
+    omCameraViewAdd();
     gCameraList->fov[0] = 40.0f;
 }
 
@@ -125,7 +125,7 @@ M201LineModel *m201_CreateLineModel(s32 r, s32 g, s32 b) {
     s16 i;
 
     line = HuMemAlloc(sizeof(M201LineModel));
-    line->model = func_8001A894_main(0x1080, NULL, 4);
+    line->model = Hu3DDisplayListModelCreate(0x1080, NULL, 4);
     for (i = 0; i < D_800D1FF0_main; i++) {
         line->vtxBuf[i] = HuMemAlloc(0x200);
         line->gfxBuf[i] = HuMemAlloc(0x400);
@@ -189,10 +189,10 @@ void m201_DrawLine(M201LineModel *line, Vec *point, u16 count) {
 void m201_KillLineModel(M201LineModel *line) {
     s16 i;
 
-    func_8001ACDC_main(line->model);
+    Hu3DModelKill(line->model);
     for (i = 0; i < D_800D1FF0_main; i++) {
-        func_80019C00_main(line->vtxBuf[i]);
-        func_80019C00_main(line->gfxBuf[i]);
+        HuMemDelayedFree(line->vtxBuf[i]);
+        HuMemDelayedFree(line->gfxBuf[i]);
     }
-    func_80019C00_main(line);
+    HuMemDelayedFree(line);
 }

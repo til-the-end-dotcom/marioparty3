@@ -55,7 +55,7 @@ typedef struct AcesHighWork74 {
     AcesHigh74 *unk74;
 } AcesHighWork74;
 extern omObjData **D_8010DE70_aces_high[];
-void func_80047E90_main(omObjData *, s32);
+void omSetObjFlagBit(omObjData *, s32);
 
 typedef struct AhCamWork {
     char pad0[2];
@@ -69,8 +69,8 @@ typedef struct AhPlaneState {
     u16 camera;
 } AhPlaneState;
 
-void func_80047C0C_main(u16, s32);
-omObjData **func_80047DBC_main(s16);
+void omMakeGroup(u16, s32);
+omObjData **omGetGroupMemberList(s16);
 void func_8010B760_aces_high(omObjData *obj);
 extern omObjData *D_8010DE6C_aces_high;
 extern s32 D_8010DC90_aces_high[];
@@ -102,7 +102,7 @@ extern Vec D_8010DE98_aces_high;
 extern s16 D_8010DEA4_aces_high;
 extern s16 D_8010DEA6_aces_high;
 void HmfLightStatSet(s32, s32, s32);
-void func_8000B710_main(s32);
+void omCameraViewAddMulti(s32);
 void func_800E5EA0_minigame(void *);
 void func_80105FC8_aces_high(omObjData *);
 void func_801062DC_aces_high(omObjData *);
@@ -186,11 +186,11 @@ void func_8010843C_aces_high(omObjData *);
 void func_80107654_aces_high(omObjData *);
 void func_8010ACE0_aces_high(omObjData *);
 void func_8010B0E8_aces_high(omObjData *);
-void func_80088910_main(f32 *, f32, f32, f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 
 extern u16 D_8010DB68_aces_high[];
 
-void func_800335BC_main(char *, u16 *);
+void HuTexSizeGet(char *, u16 *);
 extern u16 D_8010DE50_aces_high[2];
 extern f32 D_8010DE54_aces_high[2];
 extern s16 D_8010DE92_aces_high;
@@ -211,10 +211,10 @@ typedef struct AcesHighShot {
     /* 0x28 */ char unk28[0x10];
 } AcesHighShot;
 
-void func_80012B14_main(s16, Vec *, f32 *);
-void func_8000BE5C_main(u16, f32, f32);
-void func_8000BB54_main(u16);
-s16 func_8004AC98_main(s16, s16);
+void Hu3DCam3DToViewport(s16, Vec *, f32 *);
+void espScaleSet(u16, f32, f32);
+void espDispOn(u16);
+s16 HuAudFXPlayPlayerChecked(s16, s16);
 
 void func_800E6F0C_minigame(s32);
 void func_8010A51C_aces_high(omObjData *);
@@ -222,8 +222,8 @@ void func_8010AADC_aces_high(omObjData *);
 
 void func_8010BD84_aces_high(omObjData *);
 
-void func_8000BF00_main(u16, f32);
-void func_8000BBFC_main(u16, s16);
+void espZRotSet(u16, f32);
+void espTPLvlSet(u16, s16);
 
 typedef struct AcesVec2 {
     /* 0x00 */ f32 x;
@@ -237,9 +237,9 @@ void func_801059A0_aces_high(void) {
     s32 i;
 
     omInitObjMan(80, 0);
-    func_8004A208_main();
-    func_8000B690_main(4);
-    func_8000B710_main(4);
+    omSysObjInit();
+    omCameraInitMulti(4);
+    omCameraViewAddMulti(4);
     for (i = 0; i < 4; i++) {
         CZoomM[i] = 1500.0f;
         CRotM[i].x = -5.0f;
@@ -262,7 +262,7 @@ void func_801059A0_aces_high(void) {
     D_8010DE98_aces_high.x = D_8010DBF0_aces_high.x;
     D_8010DE98_aces_high.y = D_8010DBF0_aces_high.y;
     D_8010DE98_aces_high.z = D_8010DBF0_aces_high.z;
-    func_8001F38C_main((u8)D_8010DE98_aces_high.x, (u8)D_8010DE98_aces_high.y, (u8)D_8010DE98_aces_high.z);
+    Hu3DBGColorSet((u8)D_8010DE98_aces_high.x, (u8)D_8010DE98_aces_high.y, (u8)D_8010DE98_aces_high.z);
     HmfLightMaxSet(3);
     HmfLightColorSet(1, 0x40, 0x40, 0x60);
     HmfLightDirSet(1, 3.0f, 89.0f, 80.0f);
@@ -277,15 +277,15 @@ void func_801059A0_aces_high(void) {
     func_800E5EA0_minigame(D_8010DB40_aces_high);
     D_800EB930_minigame = 50;
     D_800EB932_minigame = 10;
-    func_80047C0C_main(0, 4);
-    D_8010DE68_aces_high = func_80047DBC_main(0);
+    omMakeGroup(0, 4);
+    D_8010DE68_aces_high = omGetGroupMemberList(0);
     for (i = 0; i < 4; i++) {
         omAddObj(20, 7, 0, 0, func_801062DC_aces_high)->work[0] = i;
     }
     func_8010C9DC_aces_high();
     func_8010B618_aces_high();
-    D_8010DEA4_aces_high = func_8000B838_main(0x380027);
-    D_8010DEA6_aces_high = func_8000B838_main(0x380028);
+    D_8010DEA4_aces_high = espFileLoad(0x380027);
+    D_8010DEA6_aces_high = espFileLoad(0x380028);
 }
 
 void func_80105E44_aces_high(omObjData *obj) {
@@ -335,7 +335,7 @@ void func_80105E84_aces_high(omObjData *obj) {
                 WipeCreateOut(0, 20);
                 HuAudFXStop(D_8010DE96_aces_high);
                 HuAudSeqFadeOut(30);
-                func_8004AB0C_main(30);
+                HuAudFXFadeOutAll(30);
                 D_8010DC08_aces_high = 1;
                 break;
         }
@@ -347,44 +347,44 @@ void func_80105E84_aces_high(omObjData *obj) {
 void func_80105FC8_aces_high(omObjData *obj) {
     u16 sprite;
 
-    obj->model[0] = func_8000B108_main(0x38000A, 0x6D9);
+    obj->model[0] = ModelRead3(0x38000A, 0x6D9);
     Hu3DModelPosSet(obj->model[0], 0.0f, -1000.0f, 0.0f);
-    obj->model[1] = func_8000B108_main(0x380025, 0x699);
+    obj->model[1] = ModelRead3(0x380025, 0x699);
     Hu3DModelPosSet(obj->model[1], 0.0f, 900.0f, -8000.0f);
-    obj->model[2] = func_8000B108_main(0x380026, 0x699);
+    obj->model[2] = ModelRead3(0x380026, 0x699);
     Hu3DModelPosSet(obj->model[2], 0.0f, 0.0f, 8000.0f);
     Hu3DModelRotSet(obj->model[2], 0.0f, 180.0f, 0.0f);
-    obj->model[3] = func_8000B108_main(0x38000B, 0x6C9);
+    obj->model[3] = ModelRead3(0x38000B, 0x6C9);
     Hu3DModelPosSet(obj->model[3], 0.0f, -1000.0f, 0.0f);
     HmfModelData[obj->model[3]].hmf->unk84->unk0[2] = 0;
-    func_8001C448_main(obj->model[3]);
-    func_8001C514_main(obj->model[3]);
-    D_8010DE92_aces_high = sprite = InitEspriteSlot(func_8000B838_main(0x38001E), 0, 0);
-    func_8000BBD4_main(sprite, 160, 120);
-    func_8000BCC8_main(sprite, 0x8096);
-    D_8010DE94_aces_high = sprite = InitEspriteSlot(func_8000B838_main(0x38001F), 0, 0);
-    func_8000BBD4_main(sprite, 160, 120);
-    func_8000BCC8_main(sprite, 0x8096);
+    Hu3DModelRemakeStatic(obj->model[3]);
+    Hu3DModelDynamicFree(obj->model[3]);
+    D_8010DE92_aces_high = sprite = InitEspriteSlot(espFileLoad(0x38001E), 0, 0);
+    espPosSet(sprite, 160, 120);
+    espPriSet(sprite, 0x8096);
+    D_8010DE94_aces_high = sprite = InitEspriteSlot(espFileLoad(0x38001F), 0, 0);
+    espPosSet(sprite, 160, 120);
+    espPriSet(sprite, 0x8096);
     D_8010DE54_aces_high[0] = D_8010DE54_aces_high[1] = 0.0f;
-    func_800335BC_main("m223_03kaze_IA88", D_8010DE50_aces_high);
-    func_8001C954_main(obj->model[3]);
+    HuTexSizeGet("m223_03kaze_IA88", D_8010DE50_aces_high);
+    Hu3DModelVtxBufferCopy(obj->model[3]);
     obj->func = func_801061E0_aces_high;
 }
 
 extern u8 D_800D6A90_main;
 extern f32 D_8010DE58_aces_high[];
 extern f32 D_8010DC0C_aces_high;
-void func_8001E888_main(s16, f32, f32, s32, s32, char *, s32);
+void Hu3DModelObjTexScrollSet(s16, f32, f32, s32, s32, char *, s32);
 
 void func_801061E0_aces_high(omObjData *obj) {
-    if (func_80049F98_main() + D_800D6A90_main == 0) {
+    if (omPauseChk() + D_800D6A90_main == 0) {
         D_8010DE58_aces_high[0] += 2.0f;
         D_8010DC0C_aces_high -= 0.0f;
         if (D_8010DC0C_aces_high < 0.0f) {
             D_8010DC0C_aces_high += 360.0f;
         }
     }
-    func_8001E888_main(obj->model[3], D_8010DE54_aces_high[0], D_8010DE54_aces_high[1], D_8010DE50_aces_high[0],
+    Hu3DModelObjTexScrollSet(obj->model[3], D_8010DE54_aces_high[0], D_8010DE54_aces_high[1], D_8010DE50_aces_high[0],
                        D_8010DE50_aces_high[1], "m223_4-cyl11", 0);
     Hu3DModelRotSet(obj->model[3], 0.0f, D_8010DC0C_aces_high, 0.0f);
 }
@@ -415,14 +415,14 @@ void func_801062DC_aces_high(omObjData *obj) {
     work = obj->data = HuMemAllocTag(sizeof(AcesHighAIWork), 0x7918);
     work->player = player;
     chr = GwPlayer[player].chr;
-    obj->model[0] = func_8000B108_main(D_8010DC10_aces_high[chr], 0x6B9);
+    obj->model[0] = ModelRead3(D_8010DC10_aces_high[chr], 0x6B9);
     if (player == 0) {
-        obj->model[1] = func_8000B108_main(0x380008, 0x6D9);
-        obj->model[2] = func_8000B108_main(0x380009, 0x6D9);
-        obj->model[3] = func_8000B108_main(0x380021, 0x6D9);
-        obj->model[4] = func_8000B108_main(0x380022, 0x6D9);
-        obj->model[5] = func_8000B108_main(0x380023, 0x6D9);
-        obj->model[6] = func_8000B108_main(0x380024, 0x6D9);
+        obj->model[1] = ModelRead3(0x380008, 0x6D9);
+        obj->model[2] = ModelRead3(0x380009, 0x6D9);
+        obj->model[3] = ModelRead3(0x380021, 0x6D9);
+        obj->model[4] = ModelRead3(0x380022, 0x6D9);
+        obj->model[5] = ModelRead3(0x380023, 0x6D9);
+        obj->model[6] = ModelRead3(0x380024, 0x6D9);
     } else {
         obj->model[1] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[1]);
         obj->model[2] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[2]);
@@ -431,35 +431,35 @@ void func_801062DC_aces_high(omObjData *obj) {
         obj->model[5] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[5]);
         obj->model[6] = Hu3DModelLink(D_8010DE68_aces_high[0]->model[6]);
     }
-    func_8001C258_main(obj->model[3], 4, 4);
-    func_8001C2FC_main(obj->model[3], 0x70000000, 0x70000000);
-    func_8001C258_main(obj->model[2], 4, 4);
-    func_8001C814_main(obj->model[4], 3, 2);
-    func_8001C814_main(obj->model[5], 3, 2);
-    func_8001C814_main(obj->model[6], 3, 2);
-    func_8001C258_main(obj->model[4], 4, 4);
-    func_8001C258_main(obj->model[6], 4, 4);
+    Hu3DModelAttrChange(obj->model[3], 4, 4);
+    Hu3DModelObjAllAttrChange(obj->model[3], 0x70000000, 0x70000000);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
+    Hu3DMotionAttrChange(obj->model[4], 3, 2);
+    Hu3DMotionAttrChange(obj->model[5], 3, 2);
+    Hu3DMotionAttrChange(obj->model[6], 3, 2);
+    Hu3DModelAttrChange(obj->model[4], 4, 4);
+    Hu3DModelAttrChange(obj->model[6], 4, 4);
     omSetTra(obj, sindf(D_8010DC80_aces_high[player]) * 1150.0f, -250.0f, cosdf(D_8010DC80_aces_high[player]) * 1150.0f);
     omSetRot(obj, 0.0f, atan2df(-obj->trans.x, -obj->trans.z), 0.0f);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
-    file = func_8000B838_main(D_8010DC30_aces_high[chr]);
+    file = espFileLoad(D_8010DC30_aces_high[chr]);
     work->unk1C = InitEspriteSlot(file, 0, 0);
     work->unk1E = InitEspriteSlot(file, 0, 0);
-    func_8000BB94_main(work->unk1E);
-    file = func_8000B838_main(0x38001D);
+    espDispOff(work->unk1E);
+    file = espFileLoad(0x38001D);
     for (i = 0; i < 2; i++) {
         work->sprites[i] = InitEspriteSlot(file, 0, 0);
-        func_8000BBD4_main(work->sprites[i], D_8010DC50_aces_high[player][i].x, D_8010DC50_aces_high[player][i].y);
+        espPosSet(work->sprites[i], D_8010DC50_aces_high[player][i].x, D_8010DC50_aces_high[player][i].y);
     }
     work->unk2E = sprite = InitEspriteSlot(D_8010DEA4_aces_high, 0, 0);
-    func_8000BCC8_main(sprite, 0x80C8);
-    func_8000BB94_main(sprite);
+    espPriSet(sprite, 0x80C8);
+    espDispOff(sprite);
     sprite = InitEspriteSlot(D_8010DEA6_aces_high, 0, 0);
     work->unk30 = sprite;
-    func_8000BCC8_main(sprite, 0x80C8);
-    func_8000BBD4_main(sprite, D_8010DC70_aces_high[player].x, D_8010DC70_aces_high[player].y);
-    func_8000BB94_main(sprite);
+    espPriSet(sprite, 0x80C8);
+    espPosSet(sprite, D_8010DC70_aces_high[player].x, D_8010DC70_aces_high[player].y);
+    espDispOff(sprite);
     work->unk0C = 0;
     work->roll = 0.0f;
     work->pitch = 0.0f;
@@ -511,30 +511,30 @@ void func_801062DC_aces_high(omObjData *obj) {
 void func_801068F4_aces_high(omObjData *obj) {
     AcesHighAIWork *work = obj->data;
 
-    func_80088910_main(HmfModelData[obj->model[0]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
+    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
     omSetRot(obj, 0.0f, obj->rot.y, 0.0f);
     if (work->unk90 == 0) {
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
     } else {
-        func_8001C258_main(obj->model[0], 4, 0);
+        Hu3DModelAttrChange(obj->model[0], 4, 0);
     }
     if (work->unk56 == 1) {
         Hu3DModelPosSet(obj->model[1], obj->trans.x + work->unk60, obj->trans.y + work->unk68, obj->trans.z + work->unk64);
-        func_80088910_main(HmfModelData[obj->model[1]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
+        HuMtxRotXYZF(HmfModelData[obj->model[1]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
         Hu3DModelRotSet(obj->model[1], 0.0f, obj->rot.y, 0.0f);
         Hu3DModelPosSet(obj->model[2], obj->trans.x + work->unk60, obj->trans.y + work->unk68, obj->trans.z + work->unk64);
-        func_80088910_main(HmfModelData[obj->model[2]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
+        HuMtxRotXYZF(HmfModelData[obj->model[2]].mtx, work->pitch, 0.0f, work->roll + work->unk44);
         Hu3DModelRotSet(obj->model[2], 0.0f, obj->rot.y, 0.0f);
         if (work->unk58 == 0) {
-            func_8001C258_main(obj->model[2], 4, 4);
-            func_8001C258_main(obj->model[1], 4, 0);
+            Hu3DModelAttrChange(obj->model[2], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 0);
         } else {
-            func_8001C258_main(obj->model[1], 4, 4);
-            func_8001C258_main(obj->model[2], 4, 0);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[2], 4, 0);
         }
         if (work->unk90 == 0) {
-            func_8001C258_main(obj->model[1], 4, 4);
-            func_8001C258_main(obj->model[2], 4, 4);
+            Hu3DModelAttrChange(obj->model[1], 4, 4);
+            Hu3DModelAttrChange(obj->model[2], 4, 4);
         }
     }
 }
@@ -546,36 +546,36 @@ void func_80106B70_aces_high(omObjData *obj) {
     switch (data->lod) {
         case 0:
             model = obj->model[4];
-            func_8001C258_main(obj->model[5], 4, 4);
-            func_8001C258_main(obj->model[6], 4, 4);
+            Hu3DModelAttrChange(obj->model[5], 4, 4);
+            Hu3DModelAttrChange(obj->model[6], 4, 4);
             break;
         case 1:
             model = obj->model[5];
-            func_8001C258_main(obj->model[4], 4, 4);
-            func_8001C258_main(obj->model[6], 4, 4);
+            Hu3DModelAttrChange(obj->model[4], 4, 4);
+            Hu3DModelAttrChange(obj->model[6], 4, 4);
             break;
         case 2:
             model = obj->model[6];
-            func_8001C258_main(obj->model[4], 4, 4);
-            func_8001C258_main(obj->model[5], 4, 4);
+            Hu3DModelAttrChange(obj->model[4], 4, 4);
+            Hu3DModelAttrChange(obj->model[5], 4, 4);
             break;
         case 3:
             model = -1;
-            func_8001C258_main(obj->model[4], 4, 4);
-            func_8001C258_main(obj->model[5], 4, 4);
-            func_8001C258_main(obj->model[6], 4, 4);
+            Hu3DModelAttrChange(obj->model[4], 4, 4);
+            Hu3DModelAttrChange(obj->model[5], 4, 4);
+            Hu3DModelAttrChange(obj->model[6], 4, 4);
             break;
     }
     if (model >= 0) {
-        func_8001C258_main(model, 4, 0);
+        Hu3DModelAttrChange(model, 4, 0);
         Hu3DModelPosSet(model, obj->trans.x, obj->trans.y, obj->trans.z);
-        func_80088910_main(HmfModelData[model].mtx, data->unk38, 0.0f, data->unk3C + data->unk44);
+        HuMtxRotXYZF(HmfModelData[model].mtx, data->unk38, 0.0f, data->unk3C + data->unk44);
         Hu3DModelRotSet(model, 0.0f, obj->rot.y, 0.0f);
     }
     if (data->visible == 0) {
-        func_8001C258_main(obj->model[4], 4, 4);
-        func_8001C258_main(obj->model[5], 4, 4);
-        func_8001C258_main(obj->model[6], 4, 4);
+        Hu3DModelAttrChange(obj->model[4], 4, 4);
+        Hu3DModelAttrChange(obj->model[5], 4, 4);
+        Hu3DModelAttrChange(obj->model[6], 4, 4);
     }
 }
 
@@ -808,36 +808,36 @@ void func_80107654_aces_high(omObjData *obj) {
 
     obj->unk10 = 0;
     if (flags & 1) {
-        func_8004AC5C_main(0x3AF, work->player);
+        HuAudFXPlayPlayer(0x3AF, work->player);
         work->unk26--;
-        func_8000BB94_main(work->sprites[work->unk26]);
+        espDispOff(work->sprites[work->unk26]);
         if (work->unk26 == 0) {
             work->unk00 = 4;
             work->unk4E = 45;
             work->unk4C = 3;
             work->unk58 = 0;
             func_8010A884_aces_high(obj);
-            func_8001C258_main(obj->model[3], 4, 0);
-            func_8001C814_main(obj->model[3], 3, 2);
-            func_8001C6A8_main(obj->model[3], 0.0f);
+            Hu3DModelAttrChange(obj->model[3], 4, 0);
+            Hu3DMotionAttrChange(obj->model[3], 3, 2);
+            Hu3DMotionTimeSet(obj->model[3], 0.0f);
             Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
             D_8010DE8C_aces_high--;
             work->target = NULL;
             HuAudFXPlay(0x3B0);
             obj->func = func_801081A8_aces_high;
             omVibrate(work->player, 30, 0, 30);
-            func_8004ACE0_main(0x286, work->player);
+            CharFXPlayPlayer(0x286, work->player);
             return;
         }
         work->unk00 = 3;
         work->unk50 = 30;
         omVibrate(work->player, 20, 0, 20);
-        func_8004ACE0_main(0x2AB, work->player);
+        CharFXPlayPlayer(0x2AB, work->player);
     }
     if (flags & 2) {
         work->unk56 = 1;
         work->unk5C = 50.0f;
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
     if (flags & 4) {
         work->unk74->work[0] = 45;
@@ -992,7 +992,7 @@ void func_80107654_aces_high(omObjData *obj) {
     } else {
         if (work->unk52 >= 30 && work->unk54 == 1) {
             func_8010BF3C_aces_high(obj);
-            func_8004AC5C_main(0x3B2, work->player);
+            HuAudFXPlayPlayer(0x3B2, work->player);
         }
         work->unk52 = 0;
         work->unk58 = 0;
@@ -1000,7 +1000,7 @@ void func_80107654_aces_high(omObjData *obj) {
     if (work->unk20 == 0) {
         if ((press & 0x2000) && work->unk24 != 0) {
             func_8010B9F4_aces_high(obj);
-            func_8004AC5C_main(0x3AD, work->player);
+            HuAudFXPlayPlayer(0x3AD, work->player);
         }
     } else {
         work->unk20--;
@@ -1025,7 +1025,7 @@ void func_80107F98_aces_high(omObjData *obj) {
     if (flags & 2) {
         work->unk56 = 1;
         work->unk5C = 50.0f;
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
     if (flags & 4) {
         work->unk74->work[0] = 45;
@@ -1092,10 +1092,10 @@ void func_801081A8_aces_high(omObjData *obj) {
                 work->unk00 = 6;
                 obj->func = NULL;
                 work->unk90 = 0;
-                func_8001C258_main(obj->model[3], 4, 4);
+                Hu3DModelAttrChange(obj->model[3], 4, 4);
                 work->unk04->func = func_8010ACE0_aces_high;
                 model = D_8010DE64_aces_high->model[3];
-                func_8001C8A8_main(model, HmfModelData[model].unk01 & ~D_8010DB68_aces_high[work->player]);
+                Hu3DModelCameraSet(model, HmfModelData[model].unk01 & ~D_8010DB68_aces_high[work->player]);
             }
             break;
     }
@@ -1111,8 +1111,8 @@ void func_801081A8_aces_high(omObjData *obj) {
     Hu3DModelPosSet(obj->model[3], obj->trans.x, obj->trans.y, obj->trans.z);
     work->unk74->work[2] = 0;
     work->unk78->work[1] = 0;
-    func_8000BB94_main(work->unk2E);
-    func_8000BB94_main(work->unk30);
+    espDispOff(work->unk2E);
+    espDispOff(work->unk30);
     if (work->unk2C != -1) {
         HuAudFXStop(work->unk2C);
         work->unk2C = -1;
@@ -1150,7 +1150,7 @@ void func_801085B0_aces_high(void) {
     for (i = 0; i < 4; i++) {
         work = D_8010DE68_aces_high[i]->data;
         for (j = 0; j < 2; j++) {
-            func_8000BB94_main(work->sprites[j]);
+            espDispOff(work->sprites[j]);
         }
     }
 }
@@ -1946,15 +1946,15 @@ void func_8010B618_aces_high(void) {
 
     D_8010DE6C_aces_high = omAddObj(28, 4, 0, -1, func_8010B760_aces_high);
     for (i = 0; i < 4; i++) {
-        D_8010DE6C_aces_high->model[i] = func_8000B108_main(D_8010DC90_aces_high[GwPlayer[i].chr], 0xADD);
+        D_8010DE6C_aces_high->model[i] = ModelRead3(D_8010DC90_aces_high[GwPlayer[i].chr], 0xADD);
     }
     for (i = 0; i < 20; i++) {
         D_8010DED0_aces_high[i] = 0;
-        D_8010DEF8_aces_high[i] = func_8000B108_main(0x380020, 0xADD);
+        D_8010DEF8_aces_high[i] = ModelRead3(0x380020, 0xADD);
     }
     for (i = 0; i < 4; i++) {
-        func_80047C0C_main(i + 1, 5);
-        D_8010DE70_aces_high[i] = func_80047DBC_main(i + 1);
+        omMakeGroup(i + 1, 5);
+        D_8010DE70_aces_high[i] = omGetGroupMemberList(i + 1);
     }
 }
 
@@ -1991,8 +1991,8 @@ void func_8010B760_aces_high(omObjData *obj) {
                                            (other->trans.y - shot->trans.y) * (other->trans.y - shot->trans.y) +
                                            (other->trans.z - shot->trans.z) * (other->trans.z - shot->trans.z));
                             if (!(HuSqrtf((work->radius + 90.0f) * (work->radius + 90.0f)) < dist)) {
-                                func_80047E90_main(other, 1);
-                                func_80047E90_main(shot, 1);
+                                omSetObjFlagBit(other, 1);
+                                omSetObjFlagBit(shot, 1);
                             }
                         }
                     }
@@ -2012,8 +2012,8 @@ void func_8010B760_aces_high(omObjData *obj) {
                                                    (shot->trans.y - other->trans.y) * (shot->trans.y - other->trans.y) +
                                                    (shot->trans.z - other->trans.z) * (shot->trans.z - other->trans.z));
                                     if (!(HuSqrtf((work->radius + otherWork->radius) * (work->radius + otherWork->radius)) < dist)) {
-                                        func_80047E90_main(shot, 1);
-                                        func_80047E90_main(other, 1);
+                                        omSetObjFlagBit(shot, 1);
+                                        omSetObjFlagBit(other, 1);
                                     }
                                 }
                             }
@@ -2043,7 +2043,7 @@ void func_8010B9F4_aces_high(omObjData *obj) {
         shotObj = omAddObj(28, 1, 0, player + 1, func_8010BD84_aces_high);
         shot = shotObj->data = HuMemAllocTag(sizeof(AcesHighShot), 0x7918);
         shotObj->model[0] = Hu3DModelLink(D_8010DE6C_aces_high->model[player]);
-        func_8001C258_main(shotObj->model[0], 4, 0);
+        Hu3DModelAttrChange(shotObj->model[0], 4, 0);
         shot->unk00 = 0;
         shot->speed = work->speed + 27.777777f;
         dir = work->dir;
@@ -2088,7 +2088,7 @@ void func_8010BCC4_aces_high(void) {
         list = D_8010DE70_aces_high[i];
         for (j = 0; j < 5; j++) {
             if (list[j] != NULL) {
-                func_80047E90_main(list[j], 1);
+                omSetObjFlagBit(list[j], 1);
             }
         }
 
@@ -2107,11 +2107,11 @@ void func_8010BD84_aces_high(omObjData *obj) {
     obj->unk10 = 0;
     if (flags & 1) {
         shot->unk02 = 1;
-        func_8001C258_main(shot->model, 4, 0);
-        func_8001C814_main(shot->model, 3, 0);
-        func_8001C6A8_main(shot->model, 0.0f);
+        Hu3DModelAttrChange(shot->model, 4, 0);
+        Hu3DMotionAttrChange(shot->model, 3, 0);
+        Hu3DMotionTimeSet(shot->model, 0.0f);
         Hu3DModelPosSet(shot->model, obj->trans.x, obj->trans.y, obj->trans.z);
-        func_8001ACDC_main(obj->model[0]);
+        Hu3DModelKill(obj->model[0]);
         shot->timer = 30;
         shot->radius = 50.0f;
     }
@@ -2123,13 +2123,13 @@ void func_8010BD84_aces_high(omObjData *obj) {
             shot->range -= shot->speed;
             if (shot->range < 0.0f) {
                 owner = shot->owner->data;
-                func_8004AC5C_main(0x3AE, owner->camera);
-                func_80047E90_main(obj, 1);
+                HuAudFXPlayPlayer(0x3AE, owner->camera);
+                omSetObjFlagBit(obj, 1);
             }
             break;
         case 1:
             if (shot->timer == 0) {
-                func_8001C258_main(shot->model, 4, 4);
+                Hu3DModelAttrChange(shot->model, 4, 4);
                 D_8010DED0_aces_high[shot->slot] = 0;
                 owner = shot->owner->data;
                 owner->shotsLeft++;
@@ -2196,8 +2196,8 @@ void func_8010BF3C_aces_high(omObjData *obj) {
 
     s32 i;
 
-    func_8001C258_main(obj->model[1], 4, 0);
-    func_8001C258_main(obj->model[2], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 0);
+    Hu3DModelAttrChange(obj->model[2], 4, 4);
     work->unk58 = 0;
     if ((func_800E6E8C_minigame() & 0xFF) == 2) {
         work->unk56 = 0;
@@ -2263,7 +2263,7 @@ void func_8010BF3C_aces_high(omObjData *obj) {
         if (data->target != NULL) {
             other = data->target->data;
             other->unk70++;
-            func_80047E90_main(data->target, 4);
+            omSetObjFlagBit(data->target, 4);
             other->unk78->unk50 = 1;
         }
         omVibrate(work->player, 10, 0, 10);
@@ -2285,11 +2285,11 @@ void func_8010C288_aces_high(omObjData *obj) {
     obj->unk10 = 0;
     if (flags & 1) {
         work->unk02 = 1;
-        func_8001C258_main(work->unk22, 4, 0);
-        func_8001C814_main(work->unk22, 3, 0);
-        func_8001C6A8_main(work->unk22, 0.0f);
+        Hu3DModelAttrChange(work->unk22, 4, 0);
+        Hu3DMotionAttrChange(work->unk22, 3, 0);
+        Hu3DMotionTimeSet(work->unk22, 0.0f);
         Hu3DModelPosSet(work->unk22, obj->trans.x, obj->trans.y, obj->trans.z);
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
         work->unk24 = 30;
         work->unk0C = 50.0f;
         other = work->owner->data;
@@ -2415,18 +2415,18 @@ void func_8010C288_aces_high(omObjData *obj) {
             obj->trans.x += work->unk10.x * work->unk04;
             obj->trans.y += work->unk10.y * work->unk04;
             obj->trans.z += work->unk10.z * work->unk04;
-            func_80088910_main(HmfModelData[obj->model[0]].mtx, -work->unk2C, 0.0f, 0.0f);
+            HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, -work->unk2C, 0.0f, 0.0f);
             obj->rot.y = work->unk30;
             work->unk08 -= work->unk04;
             if (work->unk08 < 0.0f) {
-                func_80047E90_main(obj, 1);
+                omSetObjFlagBit(obj, 1);
             }
             break;
         case 1:
             if (work->unk24 == 0) {
-                func_8001C258_main(work->unk22, 4, 4);
+                Hu3DModelAttrChange(work->unk22, 4, 4);
                 D_8010DED0_aces_high[work->slot] = 0;
-                func_80047E90_main(work->owner, 2);
+                omSetObjFlagBit(work->owner, 2);
                 omDelObj(obj);
             } else {
                 work->unk24--;
@@ -2440,9 +2440,9 @@ void func_8010C9DC_aces_high(void) {
 
     D_8010DE80_aces_high = obj;
     obj->work[0] = 1;
-    D_8010DF20_aces_high = InitEspriteSlot(func_8000B838_main(0x38001C), 0, 0);
-    func_8000BBD4_main(D_8010DF20_aces_high, 160, 120);
-    func_8000BCC8_main(D_8010DF20_aces_high, 0x8064);
+    D_8010DF20_aces_high = InitEspriteSlot(espFileLoad(0x38001C), 0, 0);
+    espPosSet(D_8010DF20_aces_high, 160, 120);
+    espPriSet(D_8010DF20_aces_high, 0x8064);
 }
 
 void func_8010CA6C_aces_high(omObjData *obj) {
@@ -2459,10 +2459,10 @@ void func_8010CA6C_aces_high(omObjData *obj) {
     if (obj->work[0] == 0) {
         for (i = 0; i < 4; i++) {
             work = D_8010DE68_aces_high[i]->data;
-            func_8000BB94_main(work->unk1C);
-            func_8000BB94_main(work->unk1E);
+            espDispOff(work->unk1C);
+            espDispOff(work->unk1E);
         }
-        func_8000BB94_main(D_8010DF20_aces_high);
+        espDispOff(D_8010DF20_aces_high);
         obj->func = NULL;
         return;
     }
@@ -2480,23 +2480,23 @@ void func_8010CA6C_aces_high(omObjData *obj) {
         work = plane->data;
         x = plane->trans.x * 0.005063291f + 160.0f;
         y = plane->trans.z * 0.005063291f + 120.0f;
-        func_8000BBD4_main(work->unk1C, x, y);
+        espPosSet(work->unk1C, x, y);
         scale = 1.0f + plane->trans.y / 500.0f * 0.25f;
-        func_8000BE5C_main(work->unk1C, scale, scale);
-        func_8000BCC8_main(work->unk1C, (u16)(i + 0x8005));
-        func_8000BF00_main(work->unk1C, plane->rot.y);
-        func_8000BBFC_main(work->unk1C, 0xC0);
+        espScaleSet(work->unk1C, scale, scale);
+        espPriSet(work->unk1C, (u16)(i + 0x8005));
+        espZRotSet(work->unk1C, plane->rot.y);
+        espTPLvlSet(work->unk1C, 0xC0);
         if (work->unk6C != NULL) {
             x = work->unk6C->trans.x * 0.005063291f + 160.0f;
             y = work->unk6C->trans.z * 0.005063291f + 120.0f;
-            func_8000BBD4_main(work->unk1E, x, y);
+            espPosSet(work->unk1E, x, y);
             scale = 1.0f + work->unk6C->trans.y / 500.0f * 0.25f;
             scale *= 0.5f;
-            func_8000BE5C_main(work->unk1E, scale, scale);
-            func_8000BF00_main(work->unk1E, work->unk6C->rot.y);
-            func_8000BB54_main(work->unk1E);
+            espScaleSet(work->unk1E, scale, scale);
+            espZRotSet(work->unk1E, work->unk6C->rot.y);
+            espDispOn(work->unk1E);
         } else {
-            func_8000BB94_main(work->unk1E);
+            espDispOff(work->unk1E);
         }
     }
 }
@@ -2557,7 +2557,7 @@ void func_8010CE5C_aces_high(omObjData *obj) {
                 D_8010DE8A_aces_high = 3;
                 D_8010DB58_aces_high = D_8010DE8E_aces_high;
                 GwPlayer[D_8010DE8E_aces_high].bonusCoin = 10;
-                func_8004ACE0_main(0x28F, D_8010DE8E_aces_high);
+                CharFXPlayPlayer(0x28F, D_8010DE8E_aces_high);
             }
             break;
     }
@@ -2674,8 +2674,8 @@ u16 func_8010D1D8_aces_high(u16 index) {
     centerX = (D_8010DCB4_aces_high.x - 160.0f) * 320.0f / 158.0f + view->x1;
     centerY = (D_8010DCB4_aces_high.y - 120.0f) * 240.0f / 158.0f + view->y1;
     ViewportSet(index, x, y, 511.0f, centerX, centerY, 511.0f);
-    func_8000BBD4_main(D_8010DE92_aces_high, 160, D_8010DCB4_aces_high.y);
-    func_8000BBD4_main(D_8010DE94_aces_high, D_8010DCB4_aces_high.x, 120);
+    espPosSet(D_8010DE92_aces_high, 160, D_8010DCB4_aces_high.y);
+    espPosSet(D_8010DE94_aces_high, D_8010DCB4_aces_high.x, 120);
     if (D_8010DCB4_aces_high.x == D_8010DCBC_aces_high[index].x && D_8010DCB4_aces_high.y == D_8010DCBC_aces_high[index].y) {
         return TRUE;
     }
@@ -2698,7 +2698,7 @@ void func_8010D6D4_aces_high(omObjData *obj) {
     f32 maxY;
 
     if (obj->work[2] == 0) {
-        func_8000BB94_main(work->unk2E);
+        espDispOff(work->unk2E);
         if (work->unk2C != -1) {
             HuAudFXStop(work->unk2C);
             work->unk2C = -1;
@@ -2721,7 +2721,7 @@ void func_8010D6D4_aces_high(omObjData *obj) {
         pos.x = plane->trans.x;
         pos.y = plane->trans.y + 160.0f + plane->trans.y / 25.0f;
         pos.z = plane->trans.z;
-        func_80012B14_main(work->player, &pos, screen);
+        Hu3DCam3DToViewport(work->player, &pos, screen);
         minY = 15.400001f;
         maxX = 144.6f;
         maxY = 104.6f;
@@ -2746,11 +2746,11 @@ void func_8010D6D4_aces_high(omObjData *obj) {
         if (screen[1] > maxY) {
             screen[1] = maxY;
         }
-        func_8000BBD4_main(work->unk2E, screen[0], screen[1]);
-        func_8000BE5C_main(work->unk2E, scale, scale);
-        func_8000BB54_main(work->unk2E);
+        espPosSet(work->unk2E, screen[0], screen[1]);
+        espScaleSet(work->unk2E, scale, scale);
+        espDispOn(work->unk2E);
         if (work->unk2C == -1) {
-            work->unk2C = func_8004AC98_main(0x3B1, work->player);
+            work->unk2C = HuAudFXPlayPlayerChecked(0x3B1, work->player);
         }
     } else {
         obj->work[2] = 0;
@@ -2761,17 +2761,17 @@ void func_8010D994_aces_high(omObjData *obj) {
     AcesHighAIWork *work = ((omObjData *)obj->work[0])->data;
 
     if (obj->work[1] == 0) {
-        func_8000BB94_main(work->unk30);
+        espDispOff(work->unk30);
         return;
     }
     switch (obj->work[1]) {
         case 1:
             if (obj->scale.x < 1.0f) {
                 obj->scale.x += 0.2f;
-                func_8000BE5C_main(work->unk30, obj->scale.x, obj->scale.x);
+                espScaleSet(work->unk30, obj->scale.x, obj->scale.x);
             } else {
                 obj->scale.x = 1.0f;
-                func_8000BE5C_main(work->unk30, 1.0f, 1.0f);
+                espScaleSet(work->unk30, 1.0f, 1.0f);
                 obj->work[1] = 2;
             }
             /* fallthrough */
@@ -2783,13 +2783,13 @@ void func_8010D994_aces_high(omObjData *obj) {
         case 3:
             if (obj->scale.x > 0.0f) {
                 obj->scale.x -= 0.200001f;
-                func_8000BE5C_main(work->unk30, obj->scale.x, obj->scale.x);
+                espScaleSet(work->unk30, obj->scale.x, obj->scale.x);
             } else {
                 obj->scale.x = 0.0f;
-                func_8000BE5C_main(work->unk30, obj->scale.x, obj->scale.x);
+                espScaleSet(work->unk30, obj->scale.x, obj->scale.x);
                 obj->work[1] = 0;
             }
             break;
     }
-    func_8000BB54_main(work->unk30);
+    espDispOn(work->unk30);
 }

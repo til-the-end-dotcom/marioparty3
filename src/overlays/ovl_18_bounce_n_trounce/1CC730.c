@@ -158,10 +158,10 @@ void func_80109018_bounce_n_trounce(omObjData *, s8 *, s8 *, u16 *);
 void func_80107EDC_bounce_n_trounce(omObjData *);
 
 void HmfLightStatSet(s32, s32, s32);
-void func_8000B638_main(s32);
-void func_80045C2C_main(void);
-void func_80047C0C_main(s32, s32);
-omObjData **func_80047DBC_main(s16);
+void omCameraViewAdd(s32);
+void CharVoiceInit(void);
+void omMakeGroup(s32, s32);
+omObjData **omGetGroupMemberList(s16);
 void func_80105C84_bounce_n_trounce(omObjData *obj);
 void func_80105E4C_bounce_n_trounce(omObjData *obj);
 void func_801069F0_bounce_n_trounce(omObjData *obj);
@@ -184,10 +184,10 @@ void func_801059A0_bounce_n_trounce(void) {
     s16 *slot;
 
     omInitObjMan(40, 0);
-    func_8004A208_main();
-    func_80045C2C_main();
-    func_8000B5F0_main(1);
-    func_8000B638_main(1);
+    omSysObjInit();
+    CharVoiceInit();
+    omCameraInit(1);
+    omCameraViewAdd(1);
     Center.x = 0.0f;
     Center.y = 30.0f;
     Center.z = 0.0f;
@@ -208,8 +208,8 @@ void func_801059A0_bounce_n_trounce(void) {
     D_8010AED0_bounce_n_trounce = omAddObj(10, 0, 0, -1, func_80105E4C_bounce_n_trounce);
     D_8010AED4_bounce_n_trounce = obj = omAddObj(50, 0, 0, -1, func_8010A664_bounce_n_trounce);
     obj->work[0] = 0;
-    func_80047C0C_main(0, 4);
-    D_8010AEDC_bounce_n_trounce = func_80047DBC_main(0);
+    omMakeGroup(0, 4);
+    D_8010AEDC_bounce_n_trounce = omGetGroupMemberList(0);
     for (i = 0; i < 4; i++) {
         omAddObj(30, 7, 6, 0, func_801069F0_bounce_n_trounce)->work[0] = i;
     }
@@ -282,7 +282,7 @@ void func_80105CBC_bounce_n_trounce(omObjData *obj) {
             case 5:
                 WipeCreateOut(0, 20);
                 HuAudSeqFadeOut(30);
-                func_8004AB0C_main(30);
+                HuAudFXFadeOutAll(30);
                 D_8010ABE8_bounce_n_trounce = 1;
                 break;
         }
@@ -306,10 +306,10 @@ extern Vec D_8010AC58_bounce_n_trounce[];
 extern s32 D_8010ACAC_bounce_n_trounce[];
 extern s32 D_8010ACC8_bounce_n_trounce[];
 extern s16 D_8010ACEC_bounce_n_trounce;
-void func_80047C0C_main(s32, s32);
-omObjData **func_80047DBC_main(s16);
-void func_8004B760_main(s16, s16, void *, f32, Vec *, Vec *);
-void func_8004BCE4_main(void);
+void omMakeGroup(s32, s32);
+omObjData **omGetGroupMemberList(s16);
+void HuScrollBgCreate(s16, s16, void *, f32, Vec *, Vec *);
+void HuScrollBgDraw(void);
 f32 HuSqrtf(f32);
 void func_8010675C_bounce_n_trounce(void);
 void func_801068F4_bounce_n_trounce(omObjData *obj);
@@ -325,23 +325,23 @@ void func_80105E4C_bounce_n_trounce(omObjData *obj) {
     s16 spr;
     f32 dist;
 
-    func_80047C0C_main(2, 9);
-    D_8010AED8_bounce_n_trounce = func_80047DBC_main(2);
-    func_80047C0C_main(3, 7);
-    D_8010AEE0_bounce_n_trounce = func_80047DBC_main(3);
+    omMakeGroup(2, 9);
+    D_8010AED8_bounce_n_trounce = omGetGroupMemberList(2);
+    omMakeGroup(3, 7);
+    D_8010AEE0_bounce_n_trounce = omGetGroupMemberList(3);
     for (i = 0; i < 9; i++) {
         child = omAddObj(20, 1, 0, 2, (void *)func_8010675C_bounce_n_trounce);
         hop = child->data = HuMemAllocTag(sizeof(BntHop), 0x7918);
         hop->unk0 = i;
         if (i & 1) {
             if (i == 1) {
-                child->model[0] = func_8000B108_main(0x390001, 0x6B9);
+                child->model[0] = ModelRead3(0x390001, 0x6B9);
             } else {
                 child->model[0] = Hu3DModelLink(D_8010AED8_bounce_n_trounce[1]->model[0]);
             }
         } else {
             if (i == 0) {
-                child->model[0] = func_8000B108_main(0x390000, 0x6B9);
+                child->model[0] = ModelRead3(0x390000, 0x6B9);
             } else {
                 child->model[0] = Hu3DModelLink(D_8010AED8_bounce_n_trounce[0]->model[0]);
             }
@@ -351,7 +351,7 @@ void func_80105E4C_bounce_n_trounce(omObjData *obj) {
     }
     for (i = 0; i < 7; i++) {
         star = omAddObj(20, 1, 0, 3, func_801068F4_bounce_n_trounce);
-        star->model[0] = func_8000B108_main(D_8010ACAC_bounce_n_trounce[i], 0x6B9);
+        star->model[0] = ModelRead3(D_8010ACAC_bounce_n_trounce[i], 0x6B9);
         dist = HuSqrtf(D_8010AC58_bounce_n_trounce[i].x * D_8010AC58_bounce_n_trounce[i].x + D_8010AC58_bounce_n_trounce[i].z * D_8010AC58_bounce_n_trounce[i].z);
         omSetTra(star, cosdf(-45.0f) * D_8010AC58_bounce_n_trounce[i].x - sindf(-45.0f) * D_8010AC58_bounce_n_trounce[i].z, D_8010AC58_bounce_n_trounce[i].y, sindf(-45.0f) * D_8010AC58_bounce_n_trounce[i].x + cosdf(-45.0f) * D_8010AC58_bounce_n_trounce[i].z);
         omSetRot(star, 0.0f, 45.0f, 0.0f);
@@ -359,15 +359,15 @@ void func_80105E4C_bounce_n_trounce(omObjData *obj) {
         star->work[0] = 0;
         star->work[1] = D_8010ACC8_bounce_n_trounce[i];
     }
-    spr = InitEspriteSlot(func_8000B838_main(0x390002), 0, 1);
-    func_8000BB94_main(spr);
+    spr = InitEspriteSlot(espFileLoad(0x390002), 0, 1);
+    espDispOff(spr);
     rot.x = 0.0f;
     rot.y = 120.0f;
     rot.z = 0.0f;
     pos.x = sindf(45.0f) * 2800.0f;
     pos.y = 1400.0f;
     pos.z = cosdf(45.0f) * 2800.0f;
-    func_8004B760_main(0x7FDA, D_800CD1DC_main[spr].group, func_8004BCE4_main, 45.0f, &pos, &rot);
+    HuScrollBgCreate(0x7FDA, D_800CD1DC_main[spr].group, HuScrollBgDraw, 45.0f, &pos, &rot);
     Hu3DCamSetPerspective(0, 45.0f, 500.0f, 4500.0f);
     CZoom = 2100.0f;
     obj->work[0] = 1;
@@ -521,7 +521,7 @@ void func_80106854_bounce_n_trounce(omObjData *obj) {
     work->y *= 1.22f;
     if (obj->trans.y < -1500.0f) {
         obj->trans.y = -1500.0f;
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
         work->state = 3;
         obj->func = NULL;
     }
@@ -540,9 +540,9 @@ void func_801068F4_bounce_n_trounce(omObjData *obj) {
 extern s32 D_800A178C_main[][6];
 extern Vec D_8010ACFC_bounce_n_trounce[];
 extern s32 D_8010AD2C_bounce_n_trounce[];
-s16 func_8000B0D4_main(s32, s32);
-void func_80013390_main(s16, s32, s32, void (*)(s16));
-void func_800138EC_main(s16, s32, s32);
+s16 ModelRead2(s32, s32);
+void HuParticleSetup(s16, s32, s32, void (*)(s16));
+void HuParticleFlagSet(s16, s32, s32);
 void func_8010A740_bounce_n_trounce(s16);
 void func_8010A8F0_bounce_n_trounce(omObjData *);
 void func_801070CC_bounce_n_trounce(omObjData *);
@@ -592,45 +592,45 @@ void func_801069F0_bounce_n_trounce(omObjData *obj) {
     chr = GwPlayer[player].chr;
     mdl0 = D_800A178C_main[chr][0];
     mdl1 = D_800A178C_main[chr][1];
-    obj->model[0] = func_8000B108_main(D_8010AD2C_bounce_n_trounce[chr], 0x6D9);
+    obj->model[0] = ModelRead3(D_8010AD2C_bounce_n_trounce[chr], 0x6D9);
     omSetTra(obj, D_8010ACFC_bounce_n_trounce[D_8010AEE4_bounce_n_trounce[player]].x,
              D_8010ACFC_bounce_n_trounce[D_8010AEE4_bounce_n_trounce[player]].y,
              D_8010ACFC_bounce_n_trounce[D_8010AEE4_bounce_n_trounce[player]].z);
-    obj->model[1] = func_8000B108_main(mdl0 | mdl1, 0x206B9);
+    obj->model[1] = ModelRead3(mdl0 | mdl1, 0x206B9);
     Hu3DModelPosSet(obj->model[0], obj->trans.x, obj->trans.y, obj->trans.z);
-    obj->model[2] = func_8000B0D4_main(0, 0xA89);
+    obj->model[2] = ModelRead2(0, 0xA89);
     Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y + 1.0f, obj->trans.z);
     Hu3DModelScaleSet(obj->model[2], w->unk28, 1.0f, w->unk28);
-    obj->model[3] = func_8000B108_main(0x39000B, 0x68D);
-    obj->model[4] = func_8000B108_main(0x39000C, 0x68D);
-    obj->model[6] = func_8000B108_main(0x82, 0xA8D);
+    obj->model[3] = ModelRead3(0x39000B, 0x68D);
+    obj->model[4] = ModelRead3(0x39000C, 0x68D);
+    obj->model[6] = ModelRead3(0x82, 0xA8D);
     Hu3DModelScaleSet(obj->model[3], 1.2f, 1.0f, 1.2f);
-    func_8000B460_main(obj, 0, func_80017BB8_main(chr, 0x73));
-    func_8000B460_main(obj, 1, func_80017BB8_main(chr, 0));
-    func_8000B460_main(obj, 2, func_80017BB8_main(chr, 1));
-    func_8000B460_main(obj, 3, func_80017BB8_main(chr, 0x1F));
-    func_8000B460_main(obj, 4, func_80017BB8_main(chr, 0x2F));
-    func_8000B460_main(obj, 5, func_80017BB8_main(chr, 0x36));
-    func_8001C5B4_main(obj->model[1], obj->motion[0]);
-    func_8001C814_main(obj->model[1], 3, 1);
-    func_8001C814_main(obj->model[0], 3, 1);
+    MotionRead(obj, 0, HuCharDataIdGet(chr, 0x73));
+    MotionRead(obj, 1, HuCharDataIdGet(chr, 0));
+    MotionRead(obj, 2, HuCharDataIdGet(chr, 1));
+    MotionRead(obj, 3, HuCharDataIdGet(chr, 0x1F));
+    MotionRead(obj, 4, HuCharDataIdGet(chr, 0x2F));
+    MotionRead(obj, 5, HuCharDataIdGet(chr, 0x36));
+    Hu3DMotionCopy(obj->model[1], obj->motion[0]);
+    Hu3DMotionAttrChange(obj->model[1], 3, 1);
+    Hu3DMotionAttrChange(obj->model[0], 3, 1);
     angle = atan2df(-obj->trans.x, -obj->trans.z);
     omSetRot(obj, 0.0f, angle, 0.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, angle, 0.0f);
-    obj->model[5] = func_8000B108_main(0x39000F, 0x6A9);
+    obj->model[5] = ModelRead3(0x39000F, 0x6A9);
     Hu3DModelPosSet(obj->model[5], obj->trans.x, obj->trans.y, obj->trans.z);
-    func_8001C2FC_main(obj->model[5], 0x20000, 0x20000);
-    func_8001C448_main(obj->model[5]);
-    func_8001C954_main(obj->model[5]);
-    func_8001C514_main(obj->model[5]);
-    func_80013390_main(obj->model[5], -1, 0, func_8010A740_bounce_n_trounce);
+    Hu3DModelObjAllAttrChange(obj->model[5], 0x20000, 0x20000);
+    Hu3DModelRemakeStatic(obj->model[5]);
+    Hu3DModelVtxBufferCopy(obj->model[5]);
+    Hu3DModelDynamicFree(obj->model[5]);
+    HuParticleSetup(obj->model[5], -1, 0, func_8010A740_bounce_n_trounce);
     hmf = HmfModelData[obj->model[5]].hmf;
     bc = (BounceRibbonBC *)HmfModelData[obj->model[5]].unkBC;
     pt = bc->unk58;
     bc->unk1C = 0;
     bc->unk20 = 0;
     bc->unk24 = 0;
-    func_800138EC_main(obj->model[5], 1, 1);
+    HuParticleFlagSet(obj->model[5], 1, 1);
     for (i = 0; i < hmf->unk1A; i++, pt++) {
         pt->unk0C = pt->unk10 = pt->unk14 = 0.0f;
         pt->unk18 = pt->unk1C = pt->unk20 = 0.0f;
@@ -729,9 +729,9 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
     switch (w->unk04) {
         case 4:
             if (w->unk0C == 1) {
-                snd = func_8004ACE0_main(0x3BE, w->unk00);
+                snd = CharFXPlayPlayer(0x3BE, w->unk00);
                 if (func_800E6E8C_minigame() != 2) {
-                    func_8004AAD0_main(snd, 0x75);
+                    HuAudFXVolSet(snd, 0x75);
                 }
                 w->unk0A++;
                 if (w->unk0A >= 4) {
@@ -742,9 +742,9 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
             } else {
                 w->unk0A = 0;
                 power = 37.5f;
-                snd = func_8004ACE0_main(0x3B5, w->unk00);
+                snd = CharFXPlayPlayer(0x3B5, w->unk00);
                 if (func_800E6E8C_minigame() != 2) {
-                    func_8004AAD0_main(snd, 0x75);
+                    HuAudFXVolSet(snd, 0x75);
                 }
             }
             func_80108454_bounce_n_trounce(obj, power);
@@ -763,9 +763,9 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
     }
     if (w->unk08 == 1) {
         if (w->unk44 == 0.0f && (btn & 0x2000) && w->unk0A != 0 && w->unk02 == 0) {
-            snd = func_8004ACE0_main(0x3C7, w->unk00);
+            snd = CharFXPlayPlayer(0x3C7, w->unk00);
             if (func_800E6E8C_minigame() != 2) {
-                func_8004AAD0_main(snd, 0x75);
+                HuAudFXVolSet(snd, 0x75);
             }
             w->unk02 = 1;
             w->unk44 = obj->trans.y / 1500.0f * 140.0f + 20.0f;
@@ -776,9 +776,9 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
             w->unk3C = 0.0f;
             w->unk40 = obj->trans.y;
             w->unk74 = 85.0f;
-            func_8001C258_main(obj->model[3], 4, 0);
-            func_8001C814_main(obj->model[3], 3, 2);
-            func_8001C6A8_main(obj->model[3], 0.0f);
+            Hu3DModelAttrChange(obj->model[3], 4, 0);
+            Hu3DMotionAttrChange(obj->model[3], 3, 2);
+            Hu3DMotionTimeSet(obj->model[3], 0.0f);
             w->unk06 = 1;
             arrow = w->unk78->data;
             arrow->unk00 = 3;
@@ -966,13 +966,13 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     if (ground == -100000.0f) {
-        func_8001C258_main(obj->model[2], 4, 4);
+        Hu3DModelAttrChange(obj->model[2], 4, 4);
     } else {
         w->unk28 = 1.5 - fabs(obj->trans.y - ground) / 900.0 * 1.2f;
         if (w->unk28 < 0.3f) {
             w->unk28 = 0.3f;
         }
-        func_8001C258_main(obj->model[2], 4, 0);
+        Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, ground + 1.0f, obj->trans.z);
         Hu3DModelScaleSet(obj->model[2], w->unk28, 1.0f, w->unk28);
     }
@@ -981,7 +981,7 @@ void func_80107114_bounce_n_trounce(omObjData *obj, s8 stickX, s8 stickY, u16 bt
     }
     func_8010846C_bounce_n_trounce(obj);
     if (obj->trans.y < -45.0f && w->unk08 == 1 && w->unk02 != 2) {
-        func_8004AC98_main(0x3D0, w->unk00);
+        HuAudFXPlayPlayerChecked(0x3D0, w->unk00);
         w->unk02 = 2;
         w->unk34 = w->unk38 = w->unk64 = w->unk68 = 0.0f;
         D_8010AEBC_bounce_n_trounce--;
@@ -1021,7 +1021,7 @@ typedef struct BntPlayerWork {
 } BntPlayerWork;
 f32 func_80106434_bounce_n_trounce(omObjData *obj);
 void func_8010846C_bounce_n_trounce(omObjData *obj);
-void func_80012B14_main(s32, Vec *, f32 *);
+void Hu3DCam3DToViewport(s32, Vec *, f32 *);
 
 void func_80107EDC_bounce_n_trounce(omObjData *obj) {
     BntPlayerWork *work = obj->data;
@@ -1064,13 +1064,13 @@ void func_80107EDC_bounce_n_trounce(omObjData *obj) {
     Hu3DModelRotSet(obj->model[1], obj->rot.x, obj->rot.y, obj->rot.z);
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
     if (floor == -100000.0f) {
-        func_8001C258_main(obj->model[2], 4, 4);
+        Hu3DModelAttrChange(obj->model[2], 4, 4);
     } else {
         work->shadowScale = 1.5 - fabs(obj->trans.y - floor) / 900.0 * 1.2f;
         if (work->shadowScale < 0.3f) {
             work->shadowScale = 0.3f;
         }
-        func_8001C258_main(obj->model[2], 4, 0);
+        Hu3DModelAttrChange(obj->model[2], 4, 0);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, floor + 1.0f, obj->trans.z);
         Hu3DModelScaleSet(obj->model[2], work->shadowScale, 1.0f, work->shadowScale);
     }
@@ -1080,20 +1080,20 @@ void func_80107EDC_bounce_n_trounce(omObjData *obj) {
     func_8010846C_bounce_n_trounce(obj);
     if (obj->trans.y < -5000.0f) {
         work->state = 3;
-        func_8001C258_main(obj->model[0], 4, 4);
-        func_8001C258_main(obj->model[2], 4, 4);
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[2], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
         work->showMark = 0;
-        func_8001C258_main(obj->model[3], 4, 4);
+        Hu3DModelAttrChange(obj->model[3], 4, 4);
         obj->func = NULL;
     }
     pos.x = obj->trans.x;
     pos.y = obj->trans.y;
     pos.z = obj->trans.z;
-    func_80012B14_main(0, &pos, screen);
+    Hu3DCam3DToViewport(0, &pos, screen);
     if (screen[1] > 240.0f && work->fellOut == 0) {
         work->fellOut = 1;
-        func_8004ACE0_main(0x286, work->player);
+        CharFXPlayPlayer(0x286, work->player);
     }
     work->prevPos.x = obj->trans.x;
     work->prevPos.y = obj->trans.y;
@@ -1108,7 +1108,7 @@ void func_80108350_bounce_n_trounce(omObjData *obj) {
     }
     work->unk44 = 0;
     work->unk48 = 0;
-    func_8001C258_main(obj->model[3], 4, 4);
+    Hu3DModelAttrChange(obj->model[3], 4, 4);
 }
 
 void func_80108398_bounce_n_trounce(omObjData *attacker, omObjData *target) {
@@ -1152,8 +1152,8 @@ void func_8010846C_bounce_n_trounce(omObjData *obj) {
             work->kind = 1;
         }
     }
-    func_8001C6A8_main(obj->model[0], frame);
-    func_8001C6A8_main(obj->model[1], frame);
+    Hu3DMotionTimeSet(obj->model[0], frame);
+    Hu3DMotionTimeSet(obj->model[1], frame);
 }
 
 typedef struct BntPushWork {
@@ -1285,8 +1285,8 @@ void func_80108C18_bounce_n_trounce(omObjData *obj) {
     BounceTrounceWork48 *work = obj->data;
 
     work->state = 4;
-    func_8001C258_main(obj->model[0], 4, 4);
-    func_8001C624_main(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 6, 0);
+    Hu3DModelAttrChange(obj->model[0], 4, 4);
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 6, 0);
     obj->work[0] = 8;
     obj->func = func_80108CA8_bounce_n_trounce;
 }
@@ -1295,7 +1295,7 @@ void func_80108CA8_bounce_n_trounce(omObjData *obj) {
     if (obj->work[0] != 0) {
         obj->work[0]--;
     } else {
-        func_8001C624_main(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
+        Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 6, 2);
         obj->func = func_80108D28_bounce_n_trounce;
     }
 }
@@ -1329,18 +1329,18 @@ void func_80108D28_bounce_n_trounce(omObjData *obj) {
 }
 
 void func_80108EFC_bounce_n_trounce(omObjData *obj, f32 x, f32 y, f32 z) {
-    func_8001C258_main(obj->model[4], 4, 0);
+    Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DModelPosSet(obj->model[4], obj->trans.x, obj->trans.y + 200.0f, obj->trans.z);
     Hu3DModelRotSet(obj->model[4], 0.0f, CRot.y, 0.0f);
-    func_8001C814_main(obj->model[4], 3, 0);
-    func_8001C6A8_main(obj->model[4], 0.0f);
+    Hu3DMotionAttrChange(obj->model[4], 3, 0);
+    Hu3DMotionTimeSet(obj->model[4], 0.0f);
 }
 
 void func_80108F98_bounce_n_trounce(omObjData *obj) {
-    func_8001C258_main(obj->model[6], 4, 0);
+    Hu3DModelAttrChange(obj->model[6], 4, 0);
     Hu3DModelPosSet(obj->model[6], obj->trans.x, obj->trans.y + 5.0f, obj->trans.z);
-    func_8001C814_main(obj->model[6], 3, 0);
-    func_8001C6A8_main(obj->model[6], 0.0f);
+    Hu3DMotionAttrChange(obj->model[6], 3, 0);
+    Hu3DMotionTimeSet(obj->model[6], 0.0f);
 }
 
 typedef struct BntAiWork {
@@ -1801,7 +1801,7 @@ void func_80109F68_bounce_n_trounce(omObjData *obj) {
                 target = (omObjData *)((s32)target + (s32)list);
                 target = *(omObjData **)target;
                 if (((BounceWork *)target->data)->unk02 == 4) {
-                    func_8001C624_main(target->model[1], HmfModelData[target->motion[5]].unk02, 0, 6, 0);
+                    Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[5]].unk02, 0, 6, 0);
                 }
             }
             D_8010AECA_bounce_n_trounce = 6;
@@ -1815,7 +1815,7 @@ void func_80109F68_bounce_n_trounce(omObjData *obj) {
             }
             D_8010AEB4_bounce_n_trounce = (D_8010AEB8_bounce_n_trounce - CZoom) / 30.0f;
             target = D_8010AEDC_bounce_n_trounce[D_8010AEBE_bounce_n_trounce];
-            func_8001C624_main(target->model[1], HmfModelData[target->motion[2]].unk02, 0, 6, 0);
+            Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[2]].unk02, 0, 6, 0);
             D_8010AECA_bounce_n_trounce = 4;
             break;
         case 4:
@@ -1851,16 +1851,16 @@ void func_80109F68_bounce_n_trounce(omObjData *obj) {
                 }
                 Hu3DModelRotSet(player->model[1], player->rot.x, player->rot.y, player->rot.z);
                 if (fabs(player->rot.y - (CRot.y + 0.0f)) < 0.1f) {
-                    func_8001C624_main(player->model[1], HmfModelData[player->motion[1]].unk02, 0, 6, 0);
+                    Hu3DMotionShiftSet(player->model[1], HmfModelData[player->motion[1]].unk02, 0, 6, 0);
                     D_8010AD8A_bounce_n_trounce = 1;
                 }
             }
             break;
         case 5:
             target = D_8010AEDC_bounce_n_trounce[D_8010AEBE_bounce_n_trounce];
-            func_8001C624_main(target->model[1], HmfModelData[target->motion[4]].unk02, 0, 6, 0);
+            Hu3DMotionShiftSet(target->model[1], HmfModelData[target->motion[4]].unk02, 0, 6, 0);
             func_800E6F0C_minigame(4);
-            func_80045ED0_main(D_800A178C_main[GwPlayer[D_8010AEBE_bounce_n_trounce].chr][0] | 0x2F);
+            CharVoicePlay(D_800A178C_main[GwPlayer[D_8010AEBE_bounce_n_trounce].chr][0] | 0x2F);
             GwPlayer[D_8010AEBE_bounce_n_trounce].bonusCoin = 10;
             D_8010AECA_bounce_n_trounce = 6;
             break;

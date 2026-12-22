@@ -1,6 +1,6 @@
 #include "common.h"
 #include "overlays/minigame.h"
-u8 func_80017AD8_main(s32);
+u8 HuSprAnimDataLoad(s32);
 
 typedef struct {
     /* 0x00 */ char unk00[4];
@@ -79,12 +79,12 @@ void func_801059A0_picking_panic(void) {
     omObjData *temp_v0;
     omObjData *temp_v0_2;
 
-    func_800142A0_main(0x20);
+    HmfSprInit(0x20);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     D_800CD280_main = 1;
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 320.0f, 120.0f);
     ScissorSet(1, 0.0f, 120.0f, 320.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 640.0f, 240.0f, 511.0f);
@@ -121,7 +121,7 @@ void func_801059A0_picking_panic(void) {
     temp_v0_2 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     temp_v0_2->work[0] = 2;
     omSetStatBit(temp_v0_2, 0xA0);
-    func_80045010_main(D_8010E720_picking_panic, 1);
+    GMesPreload(D_8010E720_picking_panic, 1);
     WipeCreateIn(0xFF, 0x10);
     D_8010E5B0_picking_panic.unk01 = 1;
     D_8010E5B0_picking_panic.unk1C = 60;
@@ -198,7 +198,7 @@ void func_80105D3C_picking_panic(omObjData *obj) {
             }
         }
     }
-    func_8001AC8C_main(0, (void (*)(Gfx **, s32, s32))func_80109C00_picking_panic, 2);
+    Hu3DHookFuncCreate(0, (void (*)(Gfx **, s32, s32))func_80109C00_picking_panic, 2);
     obj->func = func_80106020_picking_panic;
 }
 
@@ -225,8 +225,8 @@ typedef struct PPHud {
 const PPChrTbl D_8010E758_picking_panic = { { 0, 1, 2, 3, 4, 5, 6, 7 } };
 extern PPHud D_8010E5B6_picking_panic;
 extern u8 D_8010EFA5_picking_panic;
-void func_80045ED0_main(s32);
-void func_80017954_main(s16, s16, s16, s16);
+void CharVoicePlay(s32);
+void HuCharTexAnimStart(s16, s16, s16, s16);
 
 void func_80106020_picking_panic(omObjData *obj) {
     s32 i;
@@ -310,9 +310,9 @@ void func_80106020_picking_panic(omObjData *obj) {
                 for (i = D_8010EF14_picking_panic * 2; i < D_8010EF14_picking_panic * 2 + 2; i++) {
                     PPChrTbl tbl = D_8010E758_picking_panic;
 
-                    func_80017954_main(D_8010EF00_picking_panic[i]->model[1], 1, tbl.v[D_8010EEE0_picking_panic[i]->unk03], D_8010EEE0_picking_panic[i]->unk08);
-                    func_8001C5B4_main(D_8010EF00_picking_panic[i]->model[1], D_8010EF00_picking_panic[i]->motion[4]);
-                    func_80045ED0_main(D_8010EEE0_picking_panic[i]->unk0C);
+                    HuCharTexAnimStart(D_8010EF00_picking_panic[i]->model[1], 1, tbl.v[D_8010EEE0_picking_panic[i]->unk03], D_8010EEE0_picking_panic[i]->unk08);
+                    Hu3DMotionCopy(D_8010EF00_picking_panic[i]->model[1], D_8010EF00_picking_panic[i]->motion[4]);
+                    CharVoicePlay(D_8010EEE0_picking_panic[i]->unk0C);
                 }
             }
         case 6:
@@ -345,7 +345,7 @@ void func_80106020_picking_panic(omObjData *obj) {
             if (D_8010EFA5_picking_panic == 1) {
                 WipeCreateOut(0, 0x14);
                 HuAudSeqFadeOut(0x14);
-                func_8004AB0C_main(0x14);
+                HuAudFXFadeOutAll(0x14);
             }
             D_8010EFA5_picking_panic++;
             if (D_8010EFA5_picking_panic >= 0x19) {
@@ -370,52 +370,52 @@ void func_8010664C_picking_panic(omObjData *obj) {
     s16 mdl;
 
     for (i = 0; i < 10; i++) {
-        D_8010EFF8_picking_panic[i] = func_8000B838_main(files[i]);
+        D_8010EFF8_picking_panic[i] = espFileLoad(files[i]);
         D_8010EFD0_picking_panic[i] = InitEspriteSlot(D_8010EFF8_picking_panic[i], 0, 0);
-        func_8000BB94_main(D_8010EFD0_picking_panic[i]);
+        espDispOff(D_8010EFD0_picking_panic[i]);
     }
-    obj->model[0] = func_8000B108_main(0x300000, 0x499);
+    obj->model[0] = ModelRead3(0x300000, 0x499);
     omSetTra(obj, 0.0f, -525.0f, -450.0f);
     omSetSca(obj, 1.75f, 1.75f, 1.75f);
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C8A8_main(obj->model[0], 1);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DModelCameraSet(obj->model[0], 1);
     obj->model[1] = Hu3DModelLink(obj->model[0]);
     Hu3DModelPosSet(obj->model[1], 0.0f, -525.0f, -450.0f);
     Hu3DModelScaleSet(obj->model[1], 1.75f, 1.75f, 1.75f);
-    func_8001C814_main(obj->model[1], 1, 1);
-    func_8001C8A8_main(obj->model[1], 2);
+    Hu3DMotionAttrChange(obj->model[1], 1, 1);
+    Hu3DModelCameraSet(obj->model[1], 2);
     for (i = 0; i < 2; i++) {
-        obj->model[i + 4] = func_8000B108_main((i == 1) ? 0x300005 : 0x300006, 0x43D);
+        obj->model[i + 4] = ModelRead3((i == 1) ? 0x300005 : 0x300006, 0x43D);
         Hu3DModelPosSet(obj->model[i + 4], (i == 0) ? 450.0f : 750.0f, (i == 0) ? -650.0f : -900.0f, -312.5f);
         Hu3DModelScaleSet(obj->model[i + 4], 2.75f, 2.75f, 2.75f);
-        func_8001C814_main(obj->model[i + 4], 2, 2);
+        Hu3DMotionAttrChange(obj->model[i + 4], 2, 2);
         obj->model[i + 6] = Hu3DModelLink(obj->model[i + 4]);
         Hu3DModelPosSet(obj->model[i + 6], (i == 1) ? -450.0f : -750.0f, (i == 1) ? -650.0f : -900.0f, -312.5f);
         Hu3DModelScaleSet(obj->model[i + 6], 2.75f, 2.75f, 2.75f);
-        func_8001C814_main(obj->model[i + 6], 2, 2);
+        Hu3DMotionAttrChange(obj->model[i + 6], 2, 2);
     }
     for (i = 0; i < 2; i++) {
-        obj->model[i + 2] = func_8000B108_main(0x300001, 0x4B9);
+        obj->model[i + 2] = ModelRead3(0x300001, 0x4B9);
         Hu3DModelPosSet(obj->model[i + 2], 890.0f, -222.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i + 2], 1.38125f, 1.3f, 1.3f);
-        func_8001C814_main(obj->model[i + 2], 1, 1);
-        func_8001C8A8_main(obj->model[i + 2], (i == 0) ? 1 : 2);
+        Hu3DMotionAttrChange(obj->model[i + 2], 1, 1);
+        Hu3DModelCameraSet(obj->model[i + 2], (i == 0) ? 1 : 2);
     }
-    obj->model[32] = func_8000B108_main(0x300007, 0x499);
+    obj->model[32] = ModelRead3(0x300007, 0x499);
     Hu3DModelScaleSet(obj->model[32], 1.0f, 1.1f, 1.0f);
     for (i = 1; i < 6; i++) {
         obj->model[i + 32] = Hu3DModelLink(obj->model[32]);
         Hu3DModelScaleSet(obj->model[i + 32], 1.0f, 1.1f, 1.0f);
     }
     for (i = 0; i < 2; i++) {
-        obj->model[i + 10] = func_8000B108_main(0x300009, 0x4BD);
+        obj->model[i + 10] = ModelRead3(0x300009, 0x4BD);
         Hu3DModelPosSet(obj->model[i + 10], -855.0f, 125.0f, 0.0f);
         Hu3DModelScaleSet(obj->model[i + 10], 2.0f, 2.0f, 2.0f);
-        func_8001C8A8_main(obj->model[i + 10], (i == 0) ? 1 : 2);
+        Hu3DModelCameraSet(obj->model[i + 10], (i == 0) ? 1 : 2);
     }
-    obj->model[8] = func_8000B108_main(0x300008, 0x4B9);
+    obj->model[8] = ModelRead3(0x300008, 0x4B9);
     obj->model[9] = Hu3DModelLink(obj->model[8]);
-    obj->model[12] = func_8000B108_main(0x300002, 0x4B9);
+    obj->model[12] = ModelRead3(0x300002, 0x4B9);
     for (i = 1; i < 20; i++) {
         obj->model[i + 12] = Hu3DModelLink(obj->model[12]);
     }
@@ -429,8 +429,8 @@ void func_8010664C_picking_panic(omObjData *obj) {
                 mdl = obj->model[(j == 0) ? i + 12 : i + 22];
                 z = 0.0f;
                 Hu3DModelPosSet(mdl, z, z, -500.0f);
-                func_8001C814_main(obj->model[(j == 0) ? i + 12 : i + 22], 1, 1);
-                func_8001C8A8_main(obj->model[(j == 0) ? i + 12 : i + 22], (j == 0) ? 1 : 2);
+                Hu3DMotionAttrChange(obj->model[(j == 0) ? i + 12 : i + 22], 1, 1);
+                Hu3DModelCameraSet(obj->model[(j == 0) ? i + 12 : i + 22], (j == 0) ? 1 : 2);
             }
         }
     }
@@ -504,8 +504,8 @@ void func_80106E84_picking_panic(void) {
         }
         if (D_8010EFA4_picking_panic == 30) {
             for (i = 0; i < 10; i++) {
-                func_8001C258_main(D_8010EEFC_picking_panic->model[i + 12], 4, 4);
-                func_8001C258_main(D_8010EEFC_picking_panic->model[i + 22], 4, 4);
+                Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[i + 12], 4, 4);
+                Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[i + 22], 4, 4);
             }
         }
     } else {
@@ -633,23 +633,23 @@ void func_80107A48_picking_panic(void) {
             a[p] = (1.0f - a[p] * a[p]) * 0.75 + (1.0f - a[p]) * 0.25;
         }
         if (D_8010EF10_picking_panic[p] == 26) {
-            func_8001C258_main(D_8010EEFC_picking_panic->model[p + 10], 4, 0);
-            func_8001C6A8_main(D_8010EEFC_picking_panic->model[p + 10], 0.0f);
-            func_8001C814_main(D_8010EEFC_picking_panic->model[p + 10], 3, 0);
+            Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[p + 10], 4, 0);
+            Hu3DMotionTimeSet(D_8010EEFC_picking_panic->model[p + 10], 0.0f);
+            Hu3DMotionAttrChange(D_8010EEFC_picking_panic->model[p + 10], 3, 0);
             func_8010B11C_picking_panic(D_8010EEFC_picking_panic->model[p + 10], 0);
         }
         if (D_8010EF10_picking_panic[p] == 27) {
-            func_8001C258_main(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 4, 0);
-            func_8001C6A8_main(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 0.0f);
-            func_8001C814_main(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 1, 1);
+            Hu3DModelAttrChange(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 4, 0);
+            Hu3DMotionTimeSet(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 0.0f);
+            Hu3DMotionAttrChange(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 1, 1);
         }
         if (D_8010EF10_picking_panic[p] >= 26 && D_8010EF10_picking_panic[p] < 31) {
             Hu3DModelPosSet(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]],
                             -855.0f, (1.0f - a[p]) * 175.0f + -25.0f, 0.0f);
         }
         if (D_8010EF10_picking_panic[p] == 30) {
-            func_8001C6A8_main(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 0.0f);
-            func_8001C814_main(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 1, 0);
+            Hu3DMotionTimeSet(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 0.0f);
+            Hu3DMotionAttrChange(*D_8010EF18_picking_panic[p][D_8010EEF0_picking_panic[p]][D_8010EF98_picking_panic[p]], 1, 0);
         }
         if (D_8010EF10_picking_panic[p] >= 10 && D_8010EF10_picking_panic[p] < 21) {
             D_8010EF84_picking_panic[p] = sindf((D_8010EF10_picking_panic[p] - 10) / 15.0 * 1440.0) * 0.625;
@@ -914,30 +914,30 @@ s8 player;
     s16 *mdl;
 
     chr = D_8010EEE0_picking_panic[player]->unk03;
-    obj->model[0] = func_8000B108_main((dirs[chr] << 16) | bodies[chr], 0x4B9);
+    obj->model[0] = ModelRead3((dirs[chr] << 16) | bodies[chr], 0x4B9);
     omSetSca(obj, 1.3f, 1.3f, 1.3f);
-    func_8001C2FC_main(obj->model[0], 0x600, 0x400);
-    func_8001C8A8_main(obj->model[0], (player >= 2) ? 2 : 1);
-    obj->model[1] = func_8000B108_main((dirs[chr] << 16) | shadows[chr], 0x4AD);
+    Hu3DModelObjAllAttrChange(obj->model[0], 0x600, 0x400);
+    Hu3DModelCameraSet(obj->model[0], (player >= 2) ? 2 : 1);
+    obj->model[1] = ModelRead3((dirs[chr] << 16) | shadows[chr], 0x4AD);
     Hu3DModelScaleSet(obj->model[1], 1.3f, 1.3f, 1.3f);
-    func_8001C2FC_main(obj->model[1], 0x600, 0x400);
-    func_8001C8A8_main(obj->model[1], (player >= 2) ? 2 : 1);
-    D_8010EEE0_picking_panic[player]->unk06 = func_80017790_main(obj->model[1], 1, tbl.v[chr], (dirs[chr] << 16) | mots[0][chr]);
-    D_8010EEE0_picking_panic[player]->unk08 = ((s16(*)(s32))func_80017AD8_main)((dirs[chr] << 16) | mots[1][chr]);
-    func_8001C514_main(obj->model[1]);
+    Hu3DModelObjAllAttrChange(obj->model[1], 0x600, 0x400);
+    Hu3DModelCameraSet(obj->model[1], (player >= 2) ? 2 : 1);
+    D_8010EEE0_picking_panic[player]->unk06 = HuCharTexAnimLoad(obj->model[1], 1, tbl.v[chr], (dirs[chr] << 16) | mots[0][chr]);
+    D_8010EEE0_picking_panic[player]->unk08 = ((s16(*)(s32))HuSprAnimDataLoad)((dirs[chr] << 16) | mots[1][chr]);
+    Hu3DModelDynamicFree(obj->model[1]);
     D_8010EEE0_picking_panic[player]->unk0C = (rand8() & 1) ? 0x2F : 0x30;
-    func_8000B460_main(obj, 0, func_80017BB8_main((s16)chr, 0));
-    func_8000B460_main(obj, 1, func_80017BB8_main((s16)chr, 0x49));
-    func_8000B460_main(obj, 2, func_80017BB8_main((s16)chr, 0x4A));
-    func_8000B460_main(obj, 3, func_80017BB8_main((s16)chr, 0x1F));
-    func_8000B460_main(obj, 4, func_80017BB8_main((s16)chr, (s16)D_8010EEE0_picking_panic[player]->unk0C));
+    MotionRead(obj, 0, HuCharDataIdGet((s16)chr, 0));
+    MotionRead(obj, 1, HuCharDataIdGet((s16)chr, 0x49));
+    MotionRead(obj, 2, HuCharDataIdGet((s16)chr, 0x4A));
+    MotionRead(obj, 3, HuCharDataIdGet((s16)chr, 0x1F));
+    MotionRead(obj, 4, HuCharDataIdGet((s16)chr, (s16)D_8010EEE0_picking_panic[player]->unk0C));
     D_8010EEE0_picking_panic[player]->unk0C |= dirs[chr] << 16;
-    func_8001C5B4_main(obj->model[0], obj->motion[1]);
-    func_8001C6A8_main(obj->model[0], 12.0f);
-    func_8001C814_main(obj->model[0], 1, 1);
-    func_8001C5B4_main(obj->model[1], obj->motion[1]);
-    func_8001C6A8_main(obj->model[1], 12.0f);
-    func_8001C814_main(obj->model[1], 1, 1);
+    Hu3DMotionCopy(obj->model[0], obj->motion[1]);
+    Hu3DMotionTimeSet(obj->model[0], 12.0f);
+    Hu3DMotionAttrChange(obj->model[0], 1, 1);
+    Hu3DMotionCopy(obj->model[1], obj->motion[1]);
+    Hu3DMotionTimeSet(obj->model[1], 12.0f);
+    Hu3DMotionAttrChange(obj->model[1], 1, 1);
     if (player % 2 == 1) {
         for (k = 0; k < 3; k++) {
             for (m = 0; m < 4; m++) {
@@ -945,13 +945,13 @@ s8 player;
                 if (player / 2 == 0 && m == 0) {
                     s32 files[3] = { 2, 3, 4 };
 
-                    *mdl = func_8000B108_main(files[k] | 0x300000, 0x8BD);
+                    *mdl = ModelRead3(files[k] | 0x300000, 0x8BD);
                 } else {
                     *mdl = Hu3DModelLink(D_8010EF00_picking_panic[0]->model[k + 2]);
                 }
-                func_8001C8A8_main(*mdl, (player >= 2) ? 2 : 1);
-                func_8001C2FC_main(*mdl, 0x20000000, 0x20000000);
-                func_8001C258_main(*mdl, 4, 4);
+                Hu3DModelCameraSet(*mdl, (player >= 2) ? 2 : 1);
+                Hu3DModelObjAllAttrChange(*mdl, 0x20000000, 0x20000000);
+                Hu3DModelAttrChange(*mdl, 4, 4);
                 Hu3DModelScaleSet(*mdl, 1.3f, 1.3f, 1.3f);
             }
         }
@@ -998,7 +998,7 @@ extern f32 D_8010EE8C_picking_panic;
 extern f32 D_8010EE90_picking_panic;
 extern f32 D_8010EE94_picking_panic;
 extern f32 D_8010EE98_picking_panic;
-void func_8001EF6C_main(s16, s16, char *);
+void Hu3DModelHookSet(s16, s16, char *);
 
 #define PP_SOUND(kind) (((kind) == 0) ? 0x36F : ((kind) == 1) ? 0x36C \
                                                               : 0x370)
@@ -1135,9 +1135,9 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                     D_8010EE98_picking_panic = vy;
                     D_8010EE90_picking_panic = ang;
                     for (k = 0; k < 2; k++) {
-                        func_8001C258_main(D_8010EF00_picking_panic[j + k]->model[0], 4, 4);
-                        func_8001C258_main(D_8010EF00_picking_panic[j + k]->model[1], 4, 0);
-                        func_8001C624_main(D_8010EF00_picking_panic[j + k]->model[1], HmfModelData[D_8010EF00_picking_panic[j + k]->motion[2]].unk02, 50, len, 0);
+                        Hu3DModelAttrChange(D_8010EF00_picking_panic[j + k]->model[0], 4, 4);
+                        Hu3DModelAttrChange(D_8010EF00_picking_panic[j + k]->model[1], 4, 0);
+                        Hu3DMotionShiftSet(D_8010EF00_picking_panic[j + k]->model[1], HmfModelData[D_8010EF00_picking_panic[j + k]->motion[2]].unk02, 50, len, 0);
                     }
                 }
                 if (D_8010EFA4_picking_panic >= 31 && D_8010EFA4_picking_panic < 255) {
@@ -1155,22 +1155,22 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                     Hu3DModelRotSet(D_8010EF00_picking_panic[j + i]->model[1], 0.0f, (i == 0) ? -t : t, (i == 0) ? 360.0f : 0.0f);
                 }
                 if (D_8010EFA4_picking_panic == 30) {
-                    func_8004AC98_main(D_8010EEE0_picking_panic[j + i]->unk03 + 50, D_8010EEE0_picking_panic[j + i]->unk00);
-                    func_8001C5B4_main(D_8010EF00_picking_panic[j + i]->model[1], D_8010EF00_picking_panic[j + i]->motion[3]);
-                    func_8001C6A8_main(D_8010EF00_picking_panic[j + i]->model[1], 2.0f);
-                    func_8001C814_main(D_8010EF00_picking_panic[j + i]->model[1], 3, 0);
+                    HuAudFXPlayPlayerChecked(D_8010EEE0_picking_panic[j + i]->unk03 + 50, D_8010EEE0_picking_panic[j + i]->unk00);
+                    Hu3DMotionCopy(D_8010EF00_picking_panic[j + i]->model[1], D_8010EF00_picking_panic[j + i]->motion[3]);
+                    Hu3DMotionTimeSet(D_8010EF00_picking_panic[j + i]->model[1], 2.0f);
+                    Hu3DMotionAttrChange(D_8010EF00_picking_panic[j + i]->model[1], 3, 0);
                 }
                 if (D_8010EFA4_picking_panic == 26) {
-                    func_8001C624_main(D_8010EF00_picking_panic[j + i]->model[1], HmfModelData[D_8010EF00_picking_panic[j + i]->motion[0]].unk02, 0, 20, 2);
+                    Hu3DMotionShiftSet(D_8010EF00_picking_panic[j + i]->model[1], HmfModelData[D_8010EF00_picking_panic[j + i]->motion[0]].unk02, 0, 20, 2);
                 }
                 if (i == 1 && D_8010EFA4_picking_panic < 255) {
                     if (D_8010EFA4_picking_panic == 1) {
                         for (k = 0; k < 3; k++) {
-                            func_8001C258_main(D_8010EEFC_picking_panic->model[k + 32], 4, 4);
-                            func_8001C258_main(D_8010EEFC_picking_panic->model[k + 35], 4, 4);
+                            Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[k + 32], 4, 4);
+                            Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[k + 35], 4, 4);
                         }
-                        func_8001C258_main(D_8010EEFC_picking_panic->model[8], 4, 4);
-                        func_8001C258_main(D_8010EEFC_picking_panic->model[9], 4, 4);
+                        Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[8], 4, 4);
+                        Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[9], 4, 4);
                     }
                     D_8010EFA4_picking_panic -= (D_8010EFA4_picking_panic != 0) ? 1 : 0;
                 }
@@ -1179,7 +1179,7 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
     }
     if (HmfModelData[D_8010EEFC_picking_panic->model[team + 10]].unk40 >= 60.0f) {
         HmfModelData[D_8010EEFC_picking_panic->model[team + 10]].unk40 = 0.0f;
-        func_8001C258_main(D_8010EEFC_picking_panic->model[team + 10], 4, 4);
+        Hu3DModelAttrChange(D_8010EEFC_picking_panic->model[team + 10], 4, 4);
     }
     {
         D_8010EF10_picking_panic[team] = (D_8010EF10_picking_panic[team] < 46) ? D_8010EF10_picking_panic[team] + ((D_8010EF10_picking_panic[team] != 0) ? 1 : 0) : 0;
@@ -1223,8 +1223,8 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                     D_8010EF10_picking_panic[team] = 1;
                     D_8010E6F8_picking_panic[p0] = 6;
                     D_8010E6FC_picking_panic[p0] = 23;
-                    func_8001EF6C_main(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], o0->model[0], "item_hook");
-                    func_8001C258_main(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0x4000);
+                    Hu3DModelHookSet(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], o0->model[0], "item_hook");
+                    Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0x4000);
                     if (pw0->unk04 != -1) {
                         D_8010E704_picking_panic[team][0] = (comTbl[0][pw0->unk04] > rand8()) ? 2 : 1;
                         D_8010E704_picking_panic[team][1] = rand8() % (comTbl[1][pw0->unk04] * 2) - comTbl[1][pw0->unk04];
@@ -1232,7 +1232,7 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                     if (pw1->unk04 != -1) {
                         D_8010E704_picking_panic[team][2] = comTbl[2][pw1->unk04];
                     }
-                    func_8004AC98_main(PP_SOUND(D_8010EDA0_picking_panic[team][j]), team * 2);
+                    HuAudFXPlayPlayerChecked(PP_SOUND(D_8010EDA0_picking_panic[team][j]), team * 2);
                     omVibrate(pw0->unk00, 2, 3, 10);
                 }
             }
@@ -1255,12 +1255,12 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                     D_8010E6F8_picking_panic[p1] = 6;
                     D_8010E6FC_picking_panic[p1] = 23;
                     Hu3DModelPosSet(((j % 2 == 0) ? o0 : o1)->model[D_8010EDA0_picking_panic[team][j] + ((j / 2 == 0) ? 2 : 5)], 0.0f, 0.0f, 0.0f);
-                    func_8001EF6C_main(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], o1->model[0], "item_hook");
-                    func_8001C258_main(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0x4000);
+                    Hu3DModelHookSet(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], o1->model[0], "item_hook");
+                    Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0x4000);
                     if (pw1->unk04 != -1) {
                         D_8010E704_picking_panic[team][3] = comTbl[3][pw1->unk04] > rand8();
                     }
-                    func_8004AC98_main(PP_SOUND(D_8010EDA0_picking_panic[team][j]), team * 2 + 1);
+                    HuAudFXPlayPlayerChecked(PP_SOUND(D_8010EDA0_picking_panic[team][j]), team * 2 + 1);
                     omVibrate(pw1->unk00, 2, 3, 10);
                     break;
                 }
@@ -1289,10 +1289,10 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
             } else {
                 D_8010EE10_picking_panic[team][j] = D_8010EE30_picking_panic[team][j] = 0.0f;
             }
-            func_8001C258_main(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0);
+            Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0);
             D_8010E6F8_picking_panic[p0] = 18;
             D_8010E6FC_picking_panic[p0] = 0;
-            func_8004AC98_main(0x36D, team * 2);
+            HuAudFXPlayPlayerChecked(0x36D, team * 2);
         }
     }
     if (D_8010EF80_picking_panic >= 2 && D_8010E700_picking_panic[p1] != -1 && D_8010E6F0_picking_panic[team][D_8010E700_picking_panic[p1]] == 4) {
@@ -1318,10 +1318,10 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
             D_8010EE30_picking_panic[team][j] = (i < 5) ? 0.0f : (i < 14) ? (i - 5) / 9.0 * 60.0
                                                              : (i < 22)   ? (1.0 - (i - 14) / 8.0) * 60.0
                                                                           : 0.0f;
-            func_8001C258_main(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0);
+            Hu3DModelAttrChange(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], 0x4000, 0);
             D_8010E6F8_picking_panic[p1] = 18;
             D_8010E6FC_picking_panic[p1] = 0;
-            func_8004AC98_main(0x36D, team * 2 + 1);
+            HuAudFXPlayPlayerChecked(0x36D, team * 2 + 1);
         }
     }
     for (i = 0; i < 2; i++) {
@@ -1339,7 +1339,7 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                 D_8010E6F8_picking_panic[j] = D_8010E6FC_picking_panic[j];
             }
         }
-        func_8001C6A8_main(D_8010EF00_picking_panic[j]->model[0], D_8010E6F8_picking_panic[j]);
+        Hu3DMotionTimeSet(D_8010EF00_picking_panic[j]->model[0], D_8010E6F8_picking_panic[j]);
     }
     for (j = 0; j < 4; j++) {
         f32 oldy = D_8010EDD0_picking_panic[team][j];
@@ -1407,18 +1407,18 @@ void func_8010B908_picking_panic(s32 arg0, s32 arg1) {
                         D_8010EF15_picking_panic[team] = (D_8010EF15_picking_panic[team] >= 100) ? 99 : D_8010EF15_picking_panic[team];
                         omVibrate(pw0->unk00, 5, 0, 5);
                         omVibrate(pw1->unk00, 5, 0, 5);
-                        func_8001C258_main(hand, 4, 4);
+                        Hu3DModelAttrChange(hand, 4, 4);
                     } else {
-                        func_8001C258_main(hand, 4, 4);
+                        Hu3DModelAttrChange(hand, 4, 4);
                     }
-                    func_8001C6A8_main(D_8010EEFC_picking_panic->model[team + 2], 0.0f);
-                    func_8001C814_main(D_8010EEFC_picking_panic->model[team + 2], 1, 0);
-                    func_8001C6A8_main(D_8010EEFC_picking_panic->model[team], 0.0f);
-                    func_8001C814_main(D_8010EEFC_picking_panic->model[team], 1, 0);
-                    func_8004AC98_main(0x36E, team);
+                    Hu3DMotionTimeSet(D_8010EEFC_picking_panic->model[team + 2], 0.0f);
+                    Hu3DMotionAttrChange(D_8010EEFC_picking_panic->model[team + 2], 1, 0);
+                    Hu3DMotionTimeSet(D_8010EEFC_picking_panic->model[team], 0.0f);
+                    Hu3DMotionAttrChange(D_8010EEFC_picking_panic->model[team], 1, 0);
+                    HuAudFXPlayPlayerChecked(0x36E, team);
                     D_8010E6F0_picking_panic[team][j] = 0;
                 } else if (D_8010EDD0_picking_panic[team][j] < -500.0f) {
-                    func_8001C258_main(hand, 4, 4);
+                    Hu3DModelAttrChange(hand, 4, 4);
                     D_8010E6F0_picking_panic[team][j] = 0;
                 } else {
                     Hu3DModelPosSet(*D_8010EF18_picking_panic[team][j][D_8010EDA0_picking_panic[team][j]], D_8010EDB0_picking_panic[team][j], D_8010EDD0_picking_panic[team][j], 0.0f);

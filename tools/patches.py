@@ -21,7 +21,7 @@ for file_path in hvq_asm_files:
         file.write(filedata)
 
 # Nonmatching String ROM references are in a single tricky function.
-strings_fn = "asm/nonmatchings/5ACF0/func_8005A6B0.s"
+strings_fn = "asm/nonmatchings/5ACF0/HuWinInit.s"
 with open(strings_fn, 'r') as file :
     filedata = file.read()
 

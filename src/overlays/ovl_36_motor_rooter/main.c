@@ -14,11 +14,11 @@
 #define PLAYERS_TOTAL 2
 
 // C1F0
-void func_8000B5F0_main(u8 arg0);
-s32 func_8000B710_main(s32 arg0);
+void omCameraInit(u8 arg0);
+s32 omCameraViewAddMulti(s32 arg0);
 
 // 14EA0
-void func_800142A0_main(s32);
+void HmfSprInit(s32);
 
 // 20A20
 void Hu3DAnimInit(s32);
@@ -178,7 +178,7 @@ typedef struct MotorMotionInfo {
     /* 0x04 */ char unk04[0x14];
 } MotorMotionInfo; // sizeof 0x18
 extern MotorMotionInfo *D_800CCF58_main;
-omObjData *func_80045F1C_main(u32, s16, s16);
+omObjData *CharVoicePlayPanPlayer(u32, s16, s16);
 
 typedef struct MotorRooterReels {
     /* 0x00 */ omObjData *obj;
@@ -191,7 +191,7 @@ typedef struct MotorRooterReelOwner {
     /* 0x3C */ MotorRooterReels *reels;
 } MotorRooterReelOwner;
 void func_801107FC_motor_rooter(u16 modelId, void *arg1, u16 arg2);
-void *func_80055194_main(s16 arg0);
+void *HuSprResGet(s16 arg0);
 
 extern s16 D_80113496_motor_rooter;
 extern s16 D_80113498_motor_rooter;
@@ -220,7 +220,7 @@ typedef struct MotorModelTbl {
 extern MotorModelTbl D_80113608_motor_rooter;
 void func_801064EC_motor_rooter(omObjData *);
 
-void func_80017D24_main(f32 *, f32, f32, f32);
+void Hu3DMtxRotApply(f32 *, f32, f32, f32);
 
 void func_8010C084_motor_rooter(FuncContext *ctx);
 void func_8010C824_motor_rooter(FuncContext *ctx);
@@ -242,7 +242,7 @@ f32 sqrtf(f32);
 
 extern s32 D_80113474_motor_rooter[];
 extern const f64 D_80113658_motor_rooter;
-s16 func_80017790_main(s16 model, s16 arg1, s16 arg2, s32 arg3);
+s16 HuCharTexAnimLoad(s16 model, s16 arg1, s16 arg2, s32 arg3);
 void func_80108E6C_motor_rooter(FuncContext *ctx);
 
 typedef struct MotorSprite {
@@ -254,7 +254,7 @@ typedef struct MotorSprite {
 extern MotorSprite *D_801137E0_motor_rooter;
 extern s8 D_80113468_motor_rooter[];
 extern s8 D_8011346C_motor_rooter[];
-void func_80055458_main(s16, s16, u16);
+void HuSprAlphaSet(s16, s16, u16);
 
 void m254_OverlayMain(void) {
     m254_InitEnvironment();
@@ -264,24 +264,24 @@ void m254_InitEnvironment(void) {
     omObjData *temp_v0;
 
     Hu3DAnimInit(50);
-    func_800142A0_main(0x30);
+    HmfSprInit(0x30);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     temp_v0 = omAddObj(0x7FDA, 0, 0, -1, omOutViewMulti);
     temp_v0->work[0] = 2;
     omSetStatBit(temp_v0, 0xA0);
     HmfLightColorSet(0, 0xFF, 0xFF, 0xFF);
     HmfLightColorSet(1, 0xFF, 0xFF, 0xFF);
     HmfLightDirSet(1, -56.0f, 50.0f, 56.0f);
-    func_8000B5F0_main(2);
-    func_8000B710_main(2);
+    omCameraInit(2);
+    omCameraViewAddMulti(2);
     ScissorSet(0, 0.0f, 0.0f, 152.0f, 240.0f);
     ViewportSet(0, 640.0f, 480.0f, 511.0f, 320.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 60.0f, 40.0f, 4000.0f);
     ScissorSet(1, 168.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(1, 640.0f, 480.0f, 511.0f, 960.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(1, 60.0f, 40.0f, 4000.0f);
-    func_8001F38C_main(0xFF, 0xFF, 0xFF);
+    Hu3DBGColorSet(0xFF, 0xFF, 0xFF);
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
@@ -289,9 +289,9 @@ void m254_InitEnvironment(void) {
     m254_CreateMinigame();
     omAddObj(100, 0, 0, -1, func_80106044_motor_rooter);
     omAddObj(1000, 0, 0, -1, m254_CheckExitRequest);
-    func_80045010_main(D_801135E0_motor_rooter, 1);
-    func_80045010_main(D_801135EC_motor_rooter, 1);
-    func_80045010_main(D_801135FC_motor_rooter, 1);
+    GMesPreload(D_801135E0_motor_rooter, 1);
+    GMesPreload(D_801135EC_motor_rooter, 1);
+    GMesPreload(D_801135FC_motor_rooter, 1);
 }
 
 void m254_CreateMinigame(void) {
@@ -376,7 +376,7 @@ void func_80105F04_motor_rooter(void) {
 void func_80106044_motor_rooter(omObjData *object) {
     s16 i;
 
-    func_8001EF24_main(0x3CA, 1000, 0xFF, 0xFF, 0xFF);
+    Hu3DFogSet(0x3CA, 1000, 0xFF, 0xFF, 0xFF);
     func_800E18D8_minigame();
     func_800E19F0_minigame(1);
     for (i = 0; i < 2; i++) {
@@ -409,7 +409,7 @@ void func_801062BC_motor_rooter(omObjData *object) {
     object->work[0] = m254_minigame->unk1A4.unk00[0];
     for (i = 0; i < count[D_801137CE_motor_rooter]; i++) {
         if (object->work[0] == 0) {
-            object->model[i] = func_8000B108_main(tbl.file[D_801137CE_motor_rooter][i] | 0x570000, heap);
+            object->model[i] = ModelRead3(tbl.file[D_801137CE_motor_rooter][i] | 0x570000, heap);
         } else {
             object->model[i] = Hu3DModelLink(D_800EC1C0_minigame[0]->model[i]);
         }
@@ -421,7 +421,7 @@ void func_801062BC_motor_rooter(omObjData *object) {
         v = 1;
     }
     for (i = 0; i < count[D_801137CE_motor_rooter]; i++) {
-        func_8001C8A8_main(object->model[i], v);
+        Hu3DModelCameraSet(object->model[i], v);
     }
     m254_minigame->unk1A4.unk00[0]++;
     object->func = func_801064EC_motor_rooter;
@@ -435,8 +435,8 @@ typedef struct MotorReelFiles {
     /* 0x00 */ s32 file[7];
 } MotorReelFiles;
 extern MotorReelFiles D_80113618_motor_rooter;
-s16 func_8000B838_main(s32);
-void *func_80055194_main(s16);
+s16 espFileLoad(s32);
+void *HuSprResGet(s16);
 s16 func_8010EFF8_motor_rooter(void *, f32);
 void func_80109C94_motor_rooter(PlayerView *view, s16 col);
 void func_801091A0_motor_rooter(FuncContext *ctx);
@@ -458,14 +458,14 @@ void func_80106508_motor_rooter(omObjData *object) {
     view = &m254_minigame->views[object->work[0]];
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 7; j++) {
-            m254_minigame->views[object->work[0]].unk04[i * 7 + j] = spr = func_8000B838_main(tbl.file[j] | 0x570000);
-            object->model[i * 7 + j] = func_8010EFF8_motor_rooter(func_80055194_main(spr), 1.0f);
+            m254_minigame->views[object->work[0]].unk04[i * 7 + j] = spr = espFileLoad(tbl.file[j] | 0x570000);
+            object->model[i * 7 + j] = func_8010EFF8_motor_rooter(HuSprResGet(spr), 1.0f);
             Hu3DModelScaleSet(object->model[i * 7 + j], 2.0f, 2.0f, 2.0f);
         }
         view->unk2E[i] = view->unk88++;
         if (view->unk88 > (s16)D_801137D2_motor_rooter) {
             for (j = i * 7; j < i * 7 + 7; j++) {
-                func_8001C258_main(object->model[j], 4, 4);
+                Hu3DModelAttrChange(object->model[j], 4, 4);
             }
             view->unk2E[i] = -1;
         } else {
@@ -479,7 +479,7 @@ void func_80106508_motor_rooter(omObjData *object) {
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 7; j++) {
-            func_8001C8A8_main(object->model[i * 7 + j], v);
+            Hu3DModelCameraSet(object->model[i * 7 + j], v);
         }
     }
     m254_minigame->unk1A4.unk00[1]++;
@@ -508,7 +508,7 @@ void func_80106998_motor_rooter(omObjData *object) {
     view = &m254_minigame->views[object->work[0]];
     for (i = 0; i < 15; i++) {
         if (object->work[0] == 0) {
-            object->model[i] = func_8000B108_main(0x570002, heap);
+            object->model[i] = ModelRead3(0x570002, heap);
         } else {
             object->model[i] = Hu3DModelLink(m254_minigame->views->unk8C->model[i]);
         }
@@ -521,7 +521,7 @@ void func_80106998_motor_rooter(omObjData *object) {
         v = 1;
     }
     for (i = 0; i < 15; i++) {
-        func_8001C8A8_main(object->model[i], v);
+        Hu3DModelCameraSet(object->model[i], v);
     }
     m254_minigame->unk1A4.unk00[3]++;
     m254_SetFunc(3, 5, -1, object, func_8010A174_motor_rooter, 0, 0);
@@ -574,18 +574,18 @@ void func_80106BAC_motor_rooter(omObjData *object) {
     m0 = D_800A178C_main[GwPlayer[object->work[1]].chr][0];
     m2 = D_800A178C_main[GwPlayer[object->work[1]].chr][2];
     func_800E1BA8_minigame(object, m0, m2, object->work[1], k, 0x299);
-    func_8001C258_main(object->model[1], 4, 4);
+    Hu3DModelAttrChange(object->model[1], 4, 4);
     Hu3DModelScaleSet(object->model[1], 0.2f, 0.2f, 0.2f);
-    object->model[9] = func_8000B108_main(tbl[object->work[0]] | 0x570000, 0x299);
-    func_8001C258_main(object->model[9], 4, 0);
-    object->model[10] = func_8000B108_main(9, 0x99);
+    object->model[9] = ModelRead3(tbl[object->work[0]] | 0x570000, 0x299);
+    Hu3DModelAttrChange(object->model[9], 4, 0);
+    object->model[10] = ModelRead3(9, 0x99);
     Hu3DModelScaleSet(object->model[10], 0.4f, 0.4f, 0.4f);
-    func_800E5A00_minigame(object, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(object, 6, func_80017BB8_main(chr, 4), 1, 0x13);
-    func_800E5A00_minigame(object, 0xD, func_80017BB8_main(chr, 0x2F), 1, 0x3E7);
-    func_800E5A00_minigame(object, 0x15, func_80017BB8_main(chr, 0x1F), 1, 0x3E7);
-    func_800E5A00_minigame(object, 0x26, func_80017BB8_main(chr, 0x27), 1, 0);
-    func_800E5A00_minigame(object, 0x27, func_80017BB8_main(chr, 0x28), 1, 0x63);
+    func_800E5A00_minigame(object, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(object, 6, HuCharDataIdGet(chr, 4), 1, 0x13);
+    func_800E5A00_minigame(object, 0xD, HuCharDataIdGet(chr, 0x2F), 1, 0x3E7);
+    func_800E5A00_minigame(object, 0x15, HuCharDataIdGet(chr, 0x1F), 1, 0x3E7);
+    func_800E5A00_minigame(object, 0x26, HuCharDataIdGet(chr, 0x27), 1, 0);
+    func_800E5A00_minigame(object, 0x27, HuCharDataIdGet(chr, 0x28), 1, 0x63);
     object->trans.x = 0.0f;
     object->trans.y = -56.0f;
     object->trans.z = 100.0f;
@@ -593,7 +593,7 @@ void func_80106BAC_motor_rooter(omObjData *object) {
     object->scale.x = object->scale.y = object->scale.z = 0.2f;
     Hu3DModelPosSet(object->model[9], 0.0f, 0.0f, 200.0f);
     Hu3DModelRotSet(object->model[9], 0.0f, 180.0f, 0.0f);
-    func_8001C258_main(object->model[10], 4, 4);
+    Hu3DModelAttrChange(object->model[10], 4, 4);
     func_8010BDE4_motor_rooter(&D_801137C8_motor_rooter[object->work[0]], 0x26, 1);
     D_800EC280_minigame++;
     data = object->data;
@@ -606,7 +606,7 @@ void func_80106BAC_motor_rooter(omObjData *object) {
         v = 1;
     }
     for (i = 0; i < 11; i++) {
-        func_8001C8A8_main(object->model[i], v);
+        Hu3DModelCameraSet(object->model[i], v);
     }
     m254_SetFunc(object->work[0] + 4, 5, -1, &D_801137C8_motor_rooter[object->work[0]], func_8010ABC4_motor_rooter, 0, 0);
     m254_SetFunc(object->work[0] + 4, 9, -1, &D_801137C8_motor_rooter[object->work[0]], func_8010BCD0_motor_rooter, 0, 0);
@@ -672,7 +672,7 @@ void func_80107210_motor_rooter(omObjData *object) {
         } else {
             D_801137E0_motor_rooter[spr].unk06 = 0;
         }
-        func_80055458_main(D_801137E0_motor_rooter[spr].unk01, 0, (u8)D_801137E0_motor_rooter[spr].unk06);
+        HuSprAlphaSet(D_801137E0_motor_rooter[spr].unk01, 0, (u8)D_801137E0_motor_rooter[spr].unk06);
         D_801137C8_motor_rooter[object->work[0]].unk28[i] = 0;
     }
     D_801137C8_motor_rooter[object->work[0]].unk4A = spr = m254_SetSprite(0xFFF, 0x21, tbl.file[GwPlayer[m254_playerId[object->work[0]]].chr], 0, 0);
@@ -705,7 +705,7 @@ void func_801076AC_motor_rooter(void) {
             if (D_80113468_motor_rooter[i] == 0) {
                 for (j = 0; j < 5; j++) {
                     sprite = &D_801137E0_motor_rooter[player->unk1E[j]];
-                    func_80055458_main(sprite->unk01, 0, 0);
+                    HuSprAlphaSet(sprite->unk01, 0, 0);
                 }
                 if (++D_8011346C_motor_rooter[i] >= 3) {
                     D_8011346C_motor_rooter[i] = 0;
@@ -714,7 +714,7 @@ void func_801076AC_motor_rooter(void) {
             } else {
                 for (j = 0; j < 5; j++) {
                     sprite = &D_801137E0_motor_rooter[player->unk1E[j]];
-                    func_80055458_main(sprite->unk01, 0, 0xFF);
+                    HuSprAlphaSet(sprite->unk01, 0, 0xFF);
                 }
                 if (++D_8011346C_motor_rooter[i] >= 3) {
                     D_8011346C_motor_rooter[i] = 0;
@@ -725,21 +725,21 @@ void func_801076AC_motor_rooter(void) {
             for (j = 0; j < 5; j++) {
                 sprite = &D_801137E0_motor_rooter[player->unk1E[j]];
                 if (player->unk28[j] == 0) {
-                    func_80055458_main(sprite->unk01, 0, (u8)sprite->unk06);
+                    HuSprAlphaSet(sprite->unk01, 0, (u8)sprite->unk06);
                 } else if (player->unk28[j] == 1) {
                     sprite->unk06 += 10;
                     if (sprite->unk06 >= 0xFF) {
                         sprite->unk06 = 0xFF;
                         player->unk28[j] = 0;
                     }
-                    func_80055458_main(sprite->unk01, 0, (u8)sprite->unk06);
+                    HuSprAlphaSet(sprite->unk01, 0, (u8)sprite->unk06);
                 } else {
                     sprite->unk06 -= 10;
                     if (sprite->unk06 <= 0) {
                         sprite->unk06 = 0;
                         player->unk28[j] = 0;
                     }
-                    func_80055458_main(sprite->unk01, 0, (u8)sprite->unk06);
+                    HuSprAlphaSet(sprite->unk01, 0, (u8)sprite->unk06);
                 }
             }
         }
@@ -752,8 +752,8 @@ void func_801076AC_motor_rooter(void) {
 }
 
 extern u8 D_80113470_motor_rooter[];
-s16 func_8000B838_main(s32);
-void *func_80055194_main(s16);
+s16 espFileLoad(s32);
+void *HuSprResGet(s16);
 void func_80107D50_motor_rooter(omObjData *);
 s16 func_8010EFF8_motor_rooter(void *, f32);
 s16 func_8010FC10_motor_rooter(void *, void *);
@@ -765,19 +765,19 @@ void func_801079E8_motor_rooter(omObjData *object) {
 
     object->work[0] = m254_minigame->unk1A4.unk00[6];
     for (i = 0; i < 4; i++) {
-        m254_minigame->views[object->work[0]].unkB0[i] = spr = func_8000B838_main(0x570010);
-        object->model[i] = func_8010FC10_motor_rooter(func_80055194_main(spr), D_80113470_motor_rooter);
+        m254_minigame->views[object->work[0]].unkB0[i] = spr = espFileLoad(0x570010);
+        object->model[i] = func_8010FC10_motor_rooter(HuSprResGet(spr), D_80113470_motor_rooter);
         Hu3DModelScaleSet(object->model[i], 2.0f, 2.0f, 1.0f);
-        func_8001C258_main(object->model[i], 4, 4);
+        Hu3DModelAttrChange(object->model[i], 4, 4);
         m254_minigame->views[object->work[0]].unkBA[i] = 0;
         m254_minigame->views[object->work[0]].unkC4[i] = ((rand8() << 8) | rand8()) % 11;
         m254_minigame->views[object->work[0]].unkC8[i] = 0;
     }
     m254_minigame->views[object->work[0]].unkD4 = 0;
-    m254_minigame->views[object->work[0]].unkB0[i] = spr = func_8000B838_main(0x57000F);
-    object->model[i] = func_8010EFF8_motor_rooter(func_80055194_main(spr), 1.0f);
+    m254_minigame->views[object->work[0]].unkB0[i] = spr = espFileLoad(0x57000F);
+    object->model[i] = func_8010EFF8_motor_rooter(HuSprResGet(spr), 1.0f);
     Hu3DModelScaleSet(object->model[i], 1.5f, 1.5f, 1.0f);
-    func_8001C258_main(object->model[i], 4, 4);
+    Hu3DModelAttrChange(object->model[i], 4, 4);
     m254_minigame->views[object->work[0]].unkBA[i] = 0;
     m254_SyncWithModel(object);
     cam = 2;
@@ -785,7 +785,7 @@ void func_801079E8_motor_rooter(omObjData *object) {
         cam = 1;
     }
     for (i = 0; i < 5; i++) {
-        func_8001C8A8_main(object->model[i], cam);
+        Hu3DModelCameraSet(object->model[i], cam);
     }
     m254_minigame->unk1A4.unk00[6]++;
     object->func = func_80107D50_motor_rooter;
@@ -803,22 +803,22 @@ void func_80107D50_motor_rooter(omObjData *object) {
 
     if (player->unk10 == 0.0f) {
         for (i = 0; i < 5; i++) {
-            func_8001C258_main(object->model[i], 4, 4);
+            Hu3DModelAttrChange(object->model[i], 4, 4);
         }
         return;
     }
     if (player->unk78 & 4) {
         for (i = 0; i < 4; i++) {
             if (view->unkC4[i] != 99 && ++m254_minigame->unk1A4.unk00[id * 4 + i] > view->unkC4[i]) {
-                func_8001C258_main(object->model[i], 4, 0);
+                Hu3DModelAttrChange(object->model[i], 4, 0);
                 func_8010CB2C_motor_rooter(object, 4, i);
-                func_801108CC_motor_rooter(object->model[i], func_80055194_main(view->unkB0[i]), view->unkBA[i], D_80113470_motor_rooter);
+                func_801108CC_motor_rooter(object->model[i], HuSprResGet(view->unkB0[i]), view->unkBA[i], D_80113470_motor_rooter);
                 if (++view->unkBA[i] >= 15) {
                     if (view->unkC8[i] == 0) {
                         view->unkC8[i] = 1;
                         view->unkBA[i] = 0;
                     } else {
-                        func_8001C258_main(object->model[i], 4, 4);
+                        Hu3DModelAttrChange(object->model[i], 4, 4);
                         m254_minigame->unk1A4.unk00[id * 4 + i] = 0;
                         view->unkC4[i] = 99;
                         view->unkBA[i] = 0;
@@ -834,23 +834,23 @@ void func_80107D50_motor_rooter(omObjData *object) {
             }
         }
     } else if (player->unk78 & 1) {
-        func_8001C258_main(object->model[0], 4, 0);
+        Hu3DModelAttrChange(object->model[0], 4, 0);
         func_8010CB2C_motor_rooter(object, 1, 0);
-        func_801108CC_motor_rooter(object->model[0], func_80055194_main(view->unkB0[0]), view->unkBA[0], D_80113470_motor_rooter);
+        func_801108CC_motor_rooter(object->model[0], HuSprResGet(view->unkB0[0]), view->unkBA[0], D_80113470_motor_rooter);
         if (++view->unkBA[0] >= 15) {
-            func_8001C258_main(object->model[0], 4, 4);
+            Hu3DModelAttrChange(object->model[0], 4, 4);
             player->unk78 &= ~1;
             view->unkBA[0] = 0;
         }
     }
     if (player->unk78 & 2) {
-        func_8001C258_main(object->model[4], 4, 0);
+        Hu3DModelAttrChange(object->model[4], 4, 0);
         func_8010CB2C_motor_rooter(object, 2, 4);
-        func_801107FC_motor_rooter(object->model[4], func_80055194_main(view->unkB0[4]), view->unkBA[4]);
+        func_801107FC_motor_rooter(object->model[4], HuSprResGet(view->unkB0[4]), view->unkBA[4]);
         if (++m254_minigame->unk1A4.unk10[object->work[0]] >= 2) {
             m254_minigame->unk1A4.unk10[object->work[0]] = 0;
             if (++view->unkBA[4] >= 5) {
-                func_8001C258_main(object->model[4], 4, 4);
+                Hu3DModelAttrChange(object->model[4], 4, 4);
                 player->unk78 &= ~2;
                 view->unkBA[4] = 0;
             }
@@ -939,7 +939,7 @@ void func_80108514_motor_rooter(FuncContext *ctx) {
     ctx->work.s8[0]++;
     if (ctx->work.s8[0] > 30) {
         motion = D_80113474_motor_rooter[GwPlayer[m254_playerId[object->work[0]]].chr];
-        func_80017790_main(object->model[0], 2, GwPlayer[m254_playerId[object->work[0]]].chr, motion);
+        HuCharTexAnimLoad(object->model[0], 2, GwPlayer[m254_playerId[object->work[0]]].chr, motion);
         func_8010BDE4_motor_rooter(player, 0xD, 1);
         m254_ResetFunc(0, ctx);
         m254_SetFunc(1, 0, -1, player, func_80108E6C_motor_rooter, 0, FALSE);
@@ -970,7 +970,7 @@ void func_801087C0_motor_rooter(FuncContext *ctx) {
         D_801137C8_motor_rooter[loser].unk08 |= 0x41;
         HuAudSeqFadeOut(120);
         GMesCreate(0x11);
-        func_8003F5C0_main();
+        GMesTimerEnd();
         m254_minigame->unk1A4.unk20 = 99.0f;
         m254_SetFunc(D_801137C8_motor_rooter[i].unk00->work[0] + 4, 5, -1, &D_801137C8_motor_rooter[i], func_8010C084_motor_rooter, 0, 0);
         m254_SetFunc(D_801137C8_motor_rooter[loser].unk00->work[0] + 4, 5, -1, &D_801137C8_motor_rooter[loser], func_8010C824_motor_rooter, 0, 0);
@@ -988,15 +988,15 @@ void func_801089B8_motor_rooter(FuncContext *ctx) {
         case 0:
             m254_minigame->unk10 = 1800.0f;
             GMesCreate(0x1A, m254_minigame->unk10 / 30.0f, 0xA0, 0x1C);
-            func_8003F578_main((m254_minigame->unk10 + 29.0f) / 30.0f);
+            GMesTimerValueSet((m254_minigame->unk10 + 29.0f) / 30.0f);
             ctx->state = 1;
             break;
         case 1:
             if (m254_minigame->unk1A4.unk20 != 99.0f) {
                 m254_minigame->unk10 -= 1.0f;
-                func_8003F578_main((m254_minigame->unk10 + 29.0f) * (1.0f / 30.0f));
+                GMesTimerValueSet((m254_minigame->unk10 + 29.0f) * (1.0f / 30.0f));
                 if (m254_minigame->unk10 < 0.0f) {
-                    func_8003F5C0_main();
+                    GMesTimerEnd();
                     m254_ResetFunc(1, ctx);
                     m254_SetFunc(1, 0, -1, NULL, func_80108FDC_motor_rooter, 0, FALSE);
                     for (i = 0; i < 2; i++) {
@@ -1167,7 +1167,7 @@ void func_801091A0_motor_rooter(FuncContext *ctx) {
         }
         if (lane > 50) {
             Hu3DModelPosSet(object->model[ctx->work.s16[0] * 7 + i], 0.0f, 200.0f, 0.0f);
-            func_8001C258_main(object->model[ctx->work.s16[0] * 7 + i], 4, 4);
+            Hu3DModelAttrChange(object->model[ctx->work.s16[0] * 7 + i], 4, 4);
         } else {
             if (lane >= 8) {
                 lane -= 8;
@@ -1191,7 +1191,7 @@ void func_801091A0_motor_rooter(FuncContext *ctx) {
             model->rot.x = pitch;
             model->rot.y = point->rot.y;
             m254_MakeIdentityMtx((f32 *)model->mtx);
-            func_80017D24_main((f32 *)model->mtx, 0.0f, 0.0f, angle);
+            Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, angle);
         }
     }
 }
@@ -1204,7 +1204,7 @@ void func_8010961C_motor_rooter(MotorRooterReelOwner *owner) {
 
     for (row = 0; row < 3; row++) {
         for (col = 0; col < 7; col++) {
-            func_801107FC_motor_rooter(obj->model[row * 7 + col], func_80055194_main(reels->sprite[row * 7 + col]), reels->frame[row]);
+            func_801107FC_motor_rooter(obj->model[row * 7 + col], HuSprResGet(reels->sprite[row * 7 + col]), reels->frame[row]);
         }
         reels->frame[row] = (reels->frame[row] + 1 >= 5) ? 0 : reels->frame[row] + 1;
     }
@@ -1226,11 +1226,11 @@ void func_8010972C_motor_rooter(FuncContext *ctx) {
         if ((slot = view->unk2E[i]) != -1) {
             if (view->unk4C[slot] - player->unk1C < m254_minigame->unk0E) {
                 for (j = i * 7; j < i * 7 + 7; j++) {
-                    func_8001C258_main(object->model[j], 4, 0);
+                    Hu3DModelAttrChange(object->model[j], 4, 0);
                 }
             } else {
                 for (j = i * 7; j < i * 7 + 7; j++) {
-                    func_8001C258_main(object->model[j], 4, 4);
+                    Hu3DModelAttrChange(object->model[j], 4, 4);
                 }
             }
             if (nearest > view->unk4C[slot] - player->unk1C) {
@@ -1245,7 +1245,7 @@ void func_8010972C_motor_rooter(FuncContext *ctx) {
                             player->unk10 -= 4.0f;
                         }
                     }
-                    func_8004AC98_main(0x4B0, player->unk00->work[0]);
+                    HuAudFXPlayPlayerChecked(0x4B0, player->unk00->work[0]);
                     HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[player->unk14]);
                     player->unk08 |= 2;
                     player->unk78 |= 2;
@@ -1259,12 +1259,12 @@ void func_8010972C_motor_rooter(FuncContext *ctx) {
                 view->unk2E[i] = view->unk88++;
                 if (view->unk88 > (s16)D_801137D2_motor_rooter) {
                     for (j = i * 7; j < i * 7 + 7; j++) {
-                        func_8001C258_main(object->model[j], 4, 4);
+                        Hu3DModelAttrChange(object->model[j], 4, 4);
                     }
                     view->unk2E[i] = -1;
                 } else {
                     for (j = i * 7; j < i * 7 + 7; j++) {
-                        func_8001C258_main(object->model[j], 4, 4);
+                        Hu3DModelAttrChange(object->model[j], 4, 4);
                     }
                     func_80109C94_motor_rooter(view, i);
                     func_801091A0_motor_rooter(ctx);
@@ -1276,15 +1276,15 @@ void func_8010972C_motor_rooter(FuncContext *ctx) {
         s16 sound;
 
         player->unk88 = 1;
-        player->unk8A = sound = func_8004AC5C_main(0x4B2, ctx->tag);
-        func_8004AAD0_main(sound, 0);
+        player->unk8A = sound = HuAudFXPlayPlayer(0x4B2, ctx->tag);
+        HuAudFXVolSet(sound, 0);
     }
     nearest += 3;
     if (nearest < 26) {
         nearest = (nearest < 0) ? 0 : nearest;
-        func_8004AAD0_main(player->unk8A, 127 - nearest * 3);
+        HuAudFXVolSet(player->unk8A, 127 - nearest * 3);
     } else {
-        func_8004AAD0_main(player->unk8A, 0);
+        HuAudFXVolSet(player->unk8A, 0);
     }
 }
 
@@ -1351,7 +1351,7 @@ void func_80109EFC_motor_rooter(FuncContext *ctx) {
     model->rot.x = pitch;
     model->rot.y = point->rot.y;
     m254_MakeIdentityMtx((f32 *)model->mtx);
-    func_80017D24_main((f32 *)model->mtx, 0.0f, 0.0f, angle);
+    Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, angle);
 }
 
 void func_8010A174_motor_rooter(FuncContext *ctx) {
@@ -1365,7 +1365,7 @@ void func_8010A174_motor_rooter(FuncContext *ctx) {
     }
     for (i = 0; i < 15; i++) {
         if (view->unk90[i] >= D_801137D0_motor_rooter) {
-            func_8001C258_main(object->model[i], 4, 4);
+            Hu3DModelAttrChange(object->model[i], 4, 4);
         } else {
             ctx->work.s16[0] = i;
             func_80109EFC_motor_rooter(ctx);
@@ -1381,7 +1381,7 @@ void func_8010A174_motor_rooter(FuncContext *ctx) {
                     player->unk78 |= 1;
                     ctx->work.s16[1] = player->unk1C;
                     HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[player->unk14]);
-                    func_8004AC5C_main(0x4B1, player->unk00->work[0]);
+                    HuAudFXPlayPlayer(0x4B1, player->unk00->work[0]);
                     if (player->unk06 == 0) {
                         omVibrate(m254_playerId[object->work[0]], 10, 0, 10);
                     }
@@ -1393,7 +1393,7 @@ void func_8010A174_motor_rooter(FuncContext *ctx) {
                     player->unk78 |= 1;
                     ctx->work.s16[1] = player->unk1C;
                     player->unk4C = 0;
-                    func_8004AC5C_main(0x4B1, player->unk00->work[0]);
+                    HuAudFXPlayPlayer(0x4B1, player->unk00->work[0]);
                     if (player->unk06 == 0) {
                         omVibrate(m254_playerId[object->work[0]], 10, 0, 10);
                     }
@@ -1732,7 +1732,7 @@ void func_8010AF0C_motor_rooter(FuncContext *ctx) {
     if (player->unk08 & 0x400) {
         object->rot.x = CRotM[cam].x;
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[0]].mtx);
-        func_80017D24_main((f32 *)HmfModelData[object->model[0]].mtx, 0.0f, player->unk74, 0.0f);
+        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[0]].mtx, 0.0f, player->unk74, 0.0f);
         object->rot.y = 0.0f;
     } else {
         object->rot.x = 360.0f - CRotM[cam].x;
@@ -1740,7 +1740,7 @@ void func_8010AF0C_motor_rooter(FuncContext *ctx) {
             object->rot.y = CRotM[cam].y + 180.0f;
         }
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[0]].mtx);
-        func_80017D24_main((f32 *)HmfModelData[object->model[0]].mtx, 0.0f, 0.0f, 360.0f - angle);
+        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[0]].mtx, 0.0f, 0.0f, 360.0f - angle);
     }
 }
 
@@ -1778,11 +1778,11 @@ void func_8010B394_motor_rooter(FuncContext *ctx) {
     Hu3DModelRotSet(object->model[9], object->rot.x, object->rot.y, object->rot.z);
     if (player->unk08 & 0x400) {
         m254_MakeIdentityMtx((f32 *)model->mtx);
-        func_80017D24_main((f32 *)model->mtx, 0.0f, player->unk74, 0.0f);
+        Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, player->unk74, 0.0f);
         model->rot.y = model->rot.z = 0.0f;
     } else {
         m254_MakeIdentityMtx((f32 *)model->mtx);
-        func_80017D24_main((f32 *)model->mtx, 0.0f, 0.0f, 360.0f - player->unk18);
+        Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, 360.0f - player->unk18);
     }
     if (!(player->unk08 & 0x200)) {
         angle = player->unk6C;
@@ -1798,17 +1798,17 @@ void func_8010B394_motor_rooter(FuncContext *ctx) {
         HmfModelData[object->model[10]].pos.y = CenterM[cam].y + pos[1];
         HmfModelData[object->model[10]].pos.z = CenterM[cam].z + pos[2];
     } else {
-        func_8001C258_main(object->model[10], 4, 0);
+        Hu3DModelAttrChange(object->model[10], 4, 0);
         Hu3DModelPosSet(object->model[10], object->trans.x, object->trans.y - 10.0 + 0.0, object->trans.z);
     }
     if (player->unk08 & 0x400) {
         Hu3DModelRotSet(object->model[10], object->rot.x, object->rot.y, 0.0f);
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[10]].mtx);
-        func_80017D24_main((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, player->unk74, 0.0f);
+        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, player->unk74, 0.0f);
     } else {
         Hu3DModelRotSet(object->model[10], object->rot.x, object->rot.y, object->rot.z);
         m254_MakeIdentityMtx((f32 *)HmfModelData[object->model[10]].mtx);
-        func_80017D24_main((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, 0.0f, 360.0f - player->unk18);
+        Hu3DMtxRotApply((f32 *)HmfModelData[object->model[10]].mtx, 0.0f, 0.0f, 360.0f - player->unk18);
     }
 }
 
@@ -1875,7 +1875,7 @@ void func_8010BB78_motor_rooter(FuncContext *ctx) {
                 engine->gearState[engine->gear] = 2;
                 engine->speed -= 4.0f;
             }
-            func_8004AAD0_main(D_801137D8_motor_rooter, 0x40);
+            HuAudFXVolSet(D_801137D8_motor_rooter, 0x40);
             HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[engine->gear]);
         }
     }
@@ -1893,7 +1893,7 @@ void func_8010BCD0_motor_rooter(FuncContext *ctx) {
         func_800E5690_minigame(object, data->state);
         data->updateAnimation = FALSE;
         if (data->state == 13) {
-            func_80045F1C_main(D_800A178C_main[GwPlayer[m254_playerId[object->work[0]]].chr][0] | 0x2F, -1, 0);
+            CharVoicePlayPanPlayer(D_800A178C_main[GwPlayer[m254_playerId[object->work[0]]].chr][0] | 0x2F, -1, 0);
         }
     }
 }
@@ -1915,8 +1915,8 @@ void func_8010BDF0_motor_rooter(FuncContext *ctx) {
         ctx->work.f32[1] = 40.0f;
         ctx->state = 1;
         player->unk08 |= 0x200;
-        D_801137D8_motor_rooter = func_8004AC5C_main(0x4AF, player->unk00->work[0]);
-        func_8004AAD0_main(D_801137D8_motor_rooter, 0x40);
+        D_801137D8_motor_rooter = HuAudFXPlayPlayer(0x4AF, player->unk00->work[0]);
+        HuAudFXVolSet(D_801137D8_motor_rooter, 0x40);
         HuAudFXPitchSet(D_801137D8_motor_rooter, D_8011345A_motor_rooter[player->unk14]);
         m254_SetFunc(object->work[0] + 4, 8, -1, &D_801137C8_motor_rooter[object->work[0]], func_8010B394_motor_rooter, 0, FALSE);
     }
@@ -1936,7 +1936,7 @@ void func_8010BDF0_motor_rooter(FuncContext *ctx) {
 }
 
 extern Vec D_800D6AE4_main[];
-void func_8004AB0C_main(s16);
+void HuAudFXFadeOutAll(s16);
 void func_8010C44C_motor_rooter(FuncContext *ctx);
 
 void func_8010C084_motor_rooter(FuncContext *ctx) {
@@ -1978,7 +1978,7 @@ void func_8010C084_motor_rooter(FuncContext *ctx) {
             t = ctx->work.s8[2] / 15.0f;
             player->unk18 = (ctx->work.f32[1] - ctx->work.f32[2]) * t + ctx->work.f32[2];
             if (++ctx->work.s8[2] > 15) {
-                func_8004AB0C_main(0x78);
+                HuAudFXFadeOutAll(0x78);
                 ctx->state = 2;
                 player->unk78 |= 4;
                 for (i = 0; i < 4; i++) {
@@ -2036,7 +2036,7 @@ void func_8010C44C_motor_rooter(FuncContext *ctx) {
         ctx->work.s8[0] = ctx->work.s8[1] = ctx->work.s8[2] = 0;
         func_8010BDE4_motor_rooter(player, 6, 1);
         CharFXPlay(0x3A, GwPlayer[m254_playerId[obj->work[0]]].chr);
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
         ctx->state = 1;
     }
     t = ctx->work.s8[0];
@@ -2164,7 +2164,7 @@ void func_8010CB2C_motor_rooter(omObjData *object, s16 type, s16 no) {
     model->rot.x = CRotM[view].x;
     model->rot.y = CRotM[view].y;
     m254_MakeIdentityMtx((f32 *)model->mtx);
-    func_80017D24_main((f32 *)model->mtx, 0.0f, 0.0f, angle);
+    Hu3DMtxRotApply((f32 *)model->mtx, 0.0f, 0.0f, angle);
 }
 
 void func_8010CD84_motor_rooter(Vec *path, s16 count) {

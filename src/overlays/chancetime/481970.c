@@ -5,7 +5,7 @@ extern s32 D_8010FAE4_chancetime;
 extern s8 D_8010FAE8_chancetime;
 void func_801062DC_chancetime(void);
 
-void func_8000BC48_main(u16, s32);
+void espAttrSet(u16, s32);
 
 typedef struct {
     s8 a, b, c;
@@ -78,9 +78,9 @@ done:
         }
     }
     omInitObjMan(30, 20);
-    func_8005A6B0_main();
-    func_800142A0_main(0x50);
-    func_8000B690_main(3);
+    HuWinInit();
+    HmfSprInit(0x50);
+    omCameraInitMulti(3);
     ScissorSet(0, 104.0f, 52.0f, 215.0f, 163.0f);
     ScissorSet(1, 0.0f, 0.0f, 320.0f, 240.0f);
     ScissorSet(2, 0.0f, 0.0f, 320.0f, 240.0f);
@@ -240,7 +240,7 @@ void func_80105E08_chancetime(omObjData *obj) {
         case 22:
             WipeCreateOut(0, 20);
             HuAudSeqFadeOut(30);
-            func_8004AB0C_main(30);
+            HuAudFXFadeOutAll(30);
             state++;
             break;
         case 23:
@@ -277,7 +277,7 @@ void func_801061B8_chancetime(void) {
             D_8010FAE8_chancetime = 1;
         } else if (WipeStatGet() == 0) {
             HuAudSeqFadeOut(30);
-            func_8004AB0C_main(30);
+            HuAudFXFadeOutAll(30);
             GMesClose();
             func_801062DC_chancetime();
             omOvlReturnEx(1);
@@ -288,16 +288,16 @@ void func_801061B8_chancetime(void) {
 void func_80106240_chancetime(void) {
     u16 sprite;
 
-    sprite = InitEspriteSlot(func_8000B838_main(0x1C0001), 0, 0);
-    func_8000BBD4_main(sprite, 160, 180);
-    func_8000BC48_main(sprite, 0x4000);
-    sprite = InitEspriteSlot(func_8000B838_main(0x1C0005), 0, 0);
-    func_8000BBD4_main(sprite, 160, 60);
-    func_8000BC48_main(sprite, 0x4000);
+    sprite = InitEspriteSlot(espFileLoad(0x1C0001), 0, 0);
+    espPosSet(sprite, 160, 180);
+    espAttrSet(sprite, 0x4000);
+    sprite = InitEspriteSlot(espFileLoad(0x1C0005), 0, 0);
+    espPosSet(sprite, 160, 60);
+    espAttrSet(sprite, 0x4000);
 }
 
 void func_801062DC_chancetime(void) {
-    func_8005F524_main();
+    HuWinAllKill();
     if (D_8010FAE4_chancetime == 1) {
         func_800F5EF0_shared_board();
     }

@@ -7,14 +7,14 @@ typedef struct UnkEnvGroup {
     /* 0x0C */ Vec center;
 } UnkEnvGroup; // size: 0x18
 
-s16 func_8002C834_main(HmfData *, const char *);
-void func_80013D44_main(s16 arg0);
-void func_80013D4C_main(s16 arg0);
-void func_80013FB4_main(s16 arg0);
+s16 Hu3DObjIndexGet(HmfData *, const char *);
+void HuParticleUpdateNone(s16 arg0);
+void HuParticleUpdateBurst(s16 arg0);
+void HuParticleUpdateFountain(s16 arg0);
 
 // Set up a particle effect on a model's quads (or only on those of the named object). mode picks the
 // built-in update function, or -1 to use the caller's own.
-void func_80013390_main(s16 model, s16 mode, const char *name, void (*func)(s16)) {
+void HuParticleSetup(s16 model, s16 mode, const char *name, void (*func)(s16)) {
     HmfData *hmf;
     HmfModel *m;
     HmfModelData_UnkBC_Struct *fx;
@@ -36,7 +36,7 @@ void func_80013390_main(s16 model, s16 mode, const char *name, void (*func)(s16)
 
     m = &HmfModelData[model];
     hmf = m->hmf;
-    func_8001C258_main(model, 0x1000000, 0x1000000);
+    Hu3DModelAttrChange(model, 0x1000000, 0x1000000);
     fx = HuMemAllocTag(sizeof(HmfModelData_UnkBC_Struct), (s16)(hmf->unk0E + 1));
     m->unkBC = fx;
     e = HuMemAllocTag(hmf->unk1A * sizeof(HmfModelData_UnkBC_Unk58_Struct), (s16)(hmf->unk0E + 1));
@@ -48,7 +48,7 @@ void func_80013390_main(s16 model, s16 mode, const char *name, void (*func)(s16)
     fx->unk04 = 0;
     fx->unk08 = fx->unk0C = 0.0f;
     if (name != NULL) {
-        fx->unk00 = func_8002C834_main(HmfModelData[model].hmf, name);
+        fx->unk00 = Hu3DObjIndexGet(HmfModelData[model].hmf, name);
         start = (s16)hmf->unk60[fx->unk00].unk2C;
         count = (s16)hmf->unk60[fx->unk00].unk2E;
     } else {
@@ -81,13 +81,13 @@ void func_80013390_main(s16 model, s16 mode, const char *name, void (*func)(s16)
     if (mode != -1) {
         switch (mode) {
             case 0:
-                fx->unk18 = func_80013D44_main;
+                fx->unk18 = HuParticleUpdateNone;
                 break;
             case 1:
-                fx->unk18 = func_80013D4C_main;
+                fx->unk18 = HuParticleUpdateBurst;
                 break;
             case 2:
-                fx->unk18 = func_80013FB4_main;
+                fx->unk18 = HuParticleUpdateFountain;
                 break;
         }
         side = HuSqrtf(count);
@@ -116,22 +116,22 @@ void func_80013390_main(s16 model, s16 mode, const char *name, void (*func)(s16)
 }
 
 // Clear the effect flag bits in arg1, then set those in arg2.
-void func_800138EC_main(s16 model, s32 clearBits, s32 setBits) {
+void HuParticleFlagSet(s16 model, s32 clearBits, s32 setBits) {
     HmfModelData[model].unkBC->unk04 = setBits | (HmfModelData[model].unkBC->unk04 & ~clearBits);
 }
 
 // Read the effect flags.
-s16 func_80013928_main(s16 model) {
+s16 HuParticleFlagGet(s16 model) {
     return HmfModelData[model].unkBC->unk04;
 }
 
 // Set the effect's frame counter (0 restarts it).
-void func_80013954_main(s16 model, s16 frame) {
+void HuParticleCountSet(s16 model, s16 frame) {
     HmfModelData[model].unkBC->unk02 = frame;
 }
 
 // Read the effect's frame counter.
-s16 func_80013980_main(s16 model) {
+s16 HuParticleCountGet(s16 model) {
     return HmfModelData[model].unkBC->unk02;
 }
 
@@ -145,12 +145,12 @@ typedef struct UnkEnvBC {
 
 extern u8 D_800CD6A6_main;
 extern u8 D_800D2008_main;
-s32 func_80018F18_main(f32 (*src)[4], f32 (*dst)[4]);
+s32 Hu3DMtxInverse(f32 (*src)[4], f32 (*dst)[4]);
 
 // Rebuild the particle quads so that they face the current camera: each corner offset is rotated by
 // the inverse of the view matrix, scaled by the particle size and added to its position.
 // With effect flag 8 the particle colour is written to the vertices too.
-void func_800139AC_main(s16 model, s16 obj) {
+void HuParticleDraw(s16 model, s16 obj) {
     f32 look[4][4];
     f32 rot[4][4];
     Vec out[4];
@@ -179,8 +179,8 @@ void func_800139AC_main(s16 model, s16 obj) {
     hmf = m->hmf;
     fx = (UnkEnvBC *)m->unkBC;
     cam = &gCameraList[D_800CD6A6_main];
-    guLookAtF(look, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
-    func_80018F18_main(look, rot);
+    HuMtxLookAtF(look, cam->pos.x, cam->pos.y, cam->pos.z, cam->at.x, cam->at.y, cam->at.z, cam->up.x, cam->up.y, cam->up.z);
+    Hu3DMtxInverse(look, rot);
     if (obj != -1) {
         start = (s16)hmf->unk60[obj].unk2C;
         count = (s16)hmf->unk60[obj].unk2E;
@@ -241,12 +241,12 @@ void func_800139AC_main(s16 model, s16 obj) {
 }
 
 // Built-in mode 0: no movement.
-void func_80013D44_main(s16 model) {
+void HuParticleUpdateNone(s16 model) {
 }
 
 // Built-in mode 1: particles fly out from the centre along fixed directions, slowing down and shrinking
 // over 50 frames. Repeats while effect flag 1 is set.
-void func_80013D4C_main(s16 model) {
+void HuParticleUpdateBurst(s16 model) {
     HmfData *hmf;
     HmfModelData_UnkBC_Struct *fx;
     HmfModelData_UnkBC_Unk58_Struct *e;
@@ -297,7 +297,7 @@ void func_80013D4C_main(s16 model) {
 
 // Built-in mode 2: particles are thrown outwards, fall under gravity and bounce on the ground (y = 0),
 // shrinking over 100 frames. Repeats while effect flag 1 is set.
-void func_80013FB4_main(s16 model) {
+void HuParticleUpdateFountain(s16 model) {
     HmfData *hmf;
     HmfModelData_UnkBC_Struct *fx;
     HmfModelData_UnkBC_Unk58_Struct *e;

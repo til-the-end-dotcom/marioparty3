@@ -42,7 +42,7 @@ extern OptRecKinds D_80113A08_option;
 extern OptRecGames D_80113A14_option;
 extern OptRecMsgs D_80113A20_option;
 u16 GWMgRecordGet(s16);
-void func_8000BE5C_main(u16, f32, f32);
+void espScaleSet(u16, f32, f32);
 
 extern Vec D_80114718_option;
 
@@ -163,38 +163,38 @@ void func_801106B4_option(s32, u16);
 void func_80110358_option(void);
 void func_80110298_option(s32);
 
-void func_8000BB54_main(u16);
+void espDispOn(u16);
 
-void func_8000BB94_main(u16);
+void espDispOff(u16);
 
-void func_8000BC48_main(u16, u16);
+void espAttrSet(u16, u16);
 
-void func_8000BC88_main(u16, u16);
+void espAttrReset(u16, u16);
 
-void func_8005FFA8_main(s16);
+void HuWinDispOn(s16);
 
-void func_8005FE90_main(s16);
+void HuWinDispOff(s16);
 
-void func_8000BCC8_main(u16, s32);
+void espPriSet(u16, s32);
 
-void func_8000BBFC_main(u16, s16);
+void espTPLvlSet(u16, s16);
 
-void func_8000BBD4_main(u16, s16, s16);
+void espPosSet(u16, s16, s16);
 
 
-u16 func_8000B108_main(s32, s32);
+u16 ModelRead3(s32, s32);
 void Hu3DModelPosSet(s16, f32, f32, f32);
 void Hu3DModelRotSet(s16, f32, f32, f32);
 void Hu3DModelScaleSet(s16, f32, f32, f32);
 
-void func_8001C258_main(s16, s32, s32);
+void Hu3DModelAttrChange(s16, s32, s32);
 
-void func_8001C624_main(s16, s16, s16, s16, s16);
+void Hu3DMotionShiftSet(s16, s16, s16, s16, s16);
 
-void func_8001C92C_main(s16, f32);
+void Hu3DMotionSpeedSet(s16, f32);
 
-void func_8000BDDC_main(u16, s32);
-void func_8000BD94_main(u16, s32, s32);
+void espAnimTypeSet(u16, s32);
+void espAnimFrameSet(u16, s32, s32);
 
 void func_801108C4_option(s32);
 
@@ -225,7 +225,7 @@ typedef struct OptionObjSlot {
 
 extern OptionObjSlot D_801147B0_option[2];
 
-void func_80012E54_main(s32);
+void Hu3DCamMotionApply(s32);
 
 typedef struct OptionPair {
     /* 0x00 */ s32 unk00;
@@ -250,9 +250,9 @@ typedef struct OptionCameraState {
 } OptionCameraState;
 extern OptionCameraState D_801146F0_option;
 
-s32 func_800452A0_main(void *, void *);
+s32 GMesStrConvertCall(void *, void *);
 
-void func_800078F8_main(s32);
+void HuSndSeStateGet(s32);
 void func_8010FE84_option(omObjData *);
 
 extern OvlEntrypoint D_801134B0_option[];

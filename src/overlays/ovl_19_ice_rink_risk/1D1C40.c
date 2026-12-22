@@ -48,17 +48,17 @@ extern s16 D_800EB736_minigame;
 extern Vec D_800EC298_minigame[];
 f32 HuVecDot3F(Vec *, Vec *);
 
-s32 func_8000B638_main(void);
-void func_80021BE0_main(void *, s32);
+s32 omCameraViewAdd(void);
+void Hu3DGridHitListInit(void *, s32);
 void func_800E1490_minigame(s32);
 void func_800E1804_minigame(void);
 void func_800E18D8_minigame(void);
 void func_800E19F0_minigame(s32);
 void func_800E5EA0_minigame(void *);
-void func_8000BB54_main(u16);
-void func_8000BBD4_main(u16, s16, s16);
-void func_8000BC48_main(u16, s32);
-void func_8004B760_main(s16, s16, void *, f32, Vec *, Vec *);
+void espDispOn(u16);
+void espPosSet(u16, s16, s16);
+void espAttrSet(u16, s32);
+void HuScrollBgCreate(s16, s16, void *, f32, Vec *, Vec *);
 void func_80106554_ice_rink_risk(omObjData *obj);
 void func_80107590_ice_rink_risk(omObjData *obj);
 void func_80107604_ice_rink_risk(omObjData *obj);
@@ -82,8 +82,8 @@ extern f32 D_800EC5D8_minigame;
 void func_800DFCDC_minigame(f32, f32, f32);
 void func_80108384_ice_rink_risk(omObjData *, f32, f32);
 
-f32 func_800202A8_main(f32);
-void func_80088910_main(f32 *, f32, f32, f32);
+f32 HuAngleWrap(f32);
+void HuMtxRotXYZF(f32 *, f32, f32, f32);
 void func_800E17D4_minigame(omObjData *, f32, f32, f32);
 f32 func_80107CB4_ice_rink_risk(omObjData *, f32, f32, f32);
 extern f32 D_800EB720_minigame;
@@ -97,13 +97,13 @@ void func_801059A0_ice_rink_risk(void) {
     s16 slot;
 
     Hu3DAnimInit(50);
-    func_80021BE0_main(D_800EBEB0_minigame, 64);
-    func_800142A0_main(32);
+    Hu3DGridHitListInit(D_800EBEB0_minigame, 64);
+    HmfSprInit(32);
     omInitObjMan(50, 0);
-    func_8004A208_main();
+    omSysObjInit();
     func_800E1804_minigame();
-    func_8000B5F0_main(1);
-    cam = func_8000B638_main();
+    omCameraInit(1);
+    cam = omCameraViewAdd();
     ScissorSet(cam, 0.0f, 0.0f, 320.0f, 240.0f);
     ViewportSet(cam, 640.0f, 480.0f, 511.0f, 640.0f, 480.0f, 511.0f);
     Hu3DCamSetPerspective(0, 41.539f, 80.0f, 13000.0f);
@@ -129,11 +129,11 @@ void func_801059A0_ice_rink_risk(void) {
     D_801086D0_ice_rink_risk.x = 0.0f;
     D_801086D0_ice_rink_risk.y = 1100.0f;
     D_801086D0_ice_rink_risk.z = 710.785f;
-    slot = InitEspriteSlot(func_8000B838_main(0x3A0003), 0, 1);
-    func_8000BB54_main(slot);
-    func_8000BBD4_main(slot, 160, 120);
-    func_8000BC48_main(slot, 0x4000);
-    func_8004B760_main(100, slot, NULL, 41.539f, &D_801086D0_ice_rink_risk, &D_801086DC_ice_rink_risk);
+    slot = InitEspriteSlot(espFileLoad(0x3A0003), 0, 1);
+    espDispOn(slot);
+    espPosSet(slot, 160, 120);
+    espAttrSet(slot, 0x4000);
+    HuScrollBgCreate(100, slot, NULL, 41.539f, &D_801086D0_ice_rink_risk, &D_801086DC_ice_rink_risk);
     CZoom *= 1.25f;
     WipeCreateIn(0xFF, 16);
     func_800E5EA0_minigame(D_8010860C_ice_rink_risk);
@@ -159,12 +159,12 @@ void func_80105EA4_ice_rink_risk(void) {
 
     for (i = 0; i < D_801085F8_ice_rink_risk; i++) {
         obj = D_800EBE70_minigame[i];
-        func_8001C258_main(obj->model[2], 4, 0);
-        func_8001C6A8_main(obj->model[2], 0.0f);
+        Hu3DModelAttrChange(obj->model[2], 4, 0);
+        Hu3DMotionTimeSet(obj->model[2], 0.0f);
         Hu3DModelPosSet(obj->model[2], obj->trans.x, obj->trans.y, obj->trans.z);
         Hu3DModelScaleSet(obj->model[2], 1.2f, 1.2f, 1.2f);
-        func_8001C258_main(obj->model[0], 4, 4);
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
         obj->func = NULL;
     }
     D_80108634_ice_rink_risk = 0;
@@ -196,9 +196,9 @@ void func_80105FAC_ice_rink_risk(omObjData *obj) {
                 }
             }
             if (busy == 0) {
-                func_8001C258_main(obj->model[i + 1], 4, 0);
+                Hu3DModelAttrChange(obj->model[i + 1], 4, 0);
                 Hu3DModelPosSet(obj->model[i + 1], D_801085B0_ice_rink_risk[i].pos.x, D_801085B0_ice_rink_risk[i].pos.y, D_801085B0_ice_rink_risk[i].pos.z);
-                func_8001C6A8_main(obj->model[i + 1], 0.0f);
+                Hu3DMotionTimeSet(obj->model[i + 1], 0.0f);
             }
             D_801085B0_ice_rink_risk[i].timer++;
         } else {
@@ -210,7 +210,7 @@ void func_80105FAC_ice_rink_risk(omObjData *obj) {
     }
 }
 
-void func_80045ED0_main(s32);
+void CharVoicePlay(s32);
 u16 func_800E6E9C_minigame(void);
 void func_800E6F0C_minigame(s32);
 u8 func_800E6F40_minigame(void);
@@ -239,7 +239,7 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
     s32 j;
     u16 time;
 
-    if (func_80049F98_main() + D_800D6A90_main != 0) {
+    if (omPauseChk() + D_800D6A90_main != 0) {
         return;
     }
     for (i = 0; i < 4; i++) {
@@ -298,7 +298,7 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
                         work = player->data;
                         func_800E5798_minigame(player, 13);
                         GwPlayer[work->player].bonusCoin += 10;
-                        func_80045ED0_main(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
+                        CharVoicePlay(D_800A178C_main[GwPlayer[work->player].chr][0] | 0x2F);
                     }
                 }
             }
@@ -314,7 +314,7 @@ void func_80106198_ice_rink_risk(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
         HuAudSeqFadeOut(30);
-        func_8004AB0C_main(30);
+        HuAudFXFadeOutAll(30);
         obj->func = func_80105E34_ice_rink_risk;
     }
 }
@@ -339,10 +339,10 @@ void func_80106554_ice_rink_risk(omObjData *obj) {
     IceRinkMgWork *work;
 
     D_800EB73C_minigame = 20.0f;
-    obj->model[0] = func_8000B0A0_main(0x3A0001, 0x80019);
-    obj->model[1] = func_8000B108_main(8, 0x88D);
-    obj->model[2] = func_8000B108_main(8, 0x88D);
-    obj->model[3] = func_8000B108_main(8, 0x88D);
+    obj->model[0] = ModelRead(0x3A0001, 0x80019);
+    obj->model[1] = ModelRead3(8, 0x88D);
+    obj->model[2] = ModelRead3(8, 0x88D);
+    obj->model[3] = ModelRead3(8, 0x88D);
     obj->trans.x = 0.0f;
     obj->trans.y = 0.0f;
     obj->trans.z = 0.0f;
@@ -389,26 +389,26 @@ void func_80106710_ice_rink_risk(omObjData *obj, s32 arg1, s32 arg2, s32 arg3) {
     func_800E1BA8_minigame(obj, arg1, arg2, arg3, 0xA99, 0xA99);
     work = obj->data;
     chr = GwPlayer[work->player].chr;
-    obj->model[3] = func_8000B108_main(3, 0x88D);
-    obj->model[4] = func_8000B108_main(4, 0x88D);
-    obj->model[5] = func_8000B108_main(6, 0x88D);
-    obj->model[7] = func_8000B108_main(8, 0x88D);
-    func_800E5A00_minigame(obj, 0, func_80017BB8_main(chr, 0), 1, 0);
-    func_800E5A00_minigame(obj, 1, func_80017BB8_main(chr, 1), 1, 0);
-    func_800E5A00_minigame(obj, 2, func_80017BB8_main(chr, 2), 1, 0);
-    func_800E5A00_minigame(obj, 6, func_80017BB8_main(chr, 4), 1, 19);
-    func_800E5A00_minigame(obj, 9, func_80017BB8_main(chr, 7), 1, 39);
-    func_800E5A00_minigame(obj, 17, func_80017BB8_main(chr, 14), 1, 15);
-    func_800E5A00_minigame(obj, 10, func_80017BB8_main(chr, 17), 1, 39);
-    func_800E5A00_minigame(obj, 21, func_80017BB8_main(chr, 31), 0, 0);
-    func_800E5A00_minigame(obj, 3, func_80017BB8_main(chr, 29), 1, 0);
-    func_800E5A00_minigame(obj, 4, func_80017BB8_main(chr, 30), 1, 0);
-    func_800E5A00_minigame(obj, 30, func_80017BB8_main(chr, 32), 2, 0);
-    func_800E5A00_minigame(obj, 31, func_80017BB8_main(chr, 33), 2, 0);
-    func_800E5A00_minigame(obj, 32, func_80017BB8_main(chr, 34), 0, 0);
-    func_800E5A00_minigame(obj, 38, func_80017BB8_main(chr, 26), 1, 0);
-    func_800E5978_minigame(obj, 13, func_80017BB8_main(chr, 47), 1, 120);
-    func_800E5978_minigame(obj, 14, func_80017BB8_main(chr, 54), 1, 120);
+    obj->model[3] = ModelRead3(3, 0x88D);
+    obj->model[4] = ModelRead3(4, 0x88D);
+    obj->model[5] = ModelRead3(6, 0x88D);
+    obj->model[7] = ModelRead3(8, 0x88D);
+    func_800E5A00_minigame(obj, 0, HuCharDataIdGet(chr, 0), 1, 0);
+    func_800E5A00_minigame(obj, 1, HuCharDataIdGet(chr, 1), 1, 0);
+    func_800E5A00_minigame(obj, 2, HuCharDataIdGet(chr, 2), 1, 0);
+    func_800E5A00_minigame(obj, 6, HuCharDataIdGet(chr, 4), 1, 19);
+    func_800E5A00_minigame(obj, 9, HuCharDataIdGet(chr, 7), 1, 39);
+    func_800E5A00_minigame(obj, 17, HuCharDataIdGet(chr, 14), 1, 15);
+    func_800E5A00_minigame(obj, 10, HuCharDataIdGet(chr, 17), 1, 39);
+    func_800E5A00_minigame(obj, 21, HuCharDataIdGet(chr, 31), 0, 0);
+    func_800E5A00_minigame(obj, 3, HuCharDataIdGet(chr, 29), 1, 0);
+    func_800E5A00_minigame(obj, 4, HuCharDataIdGet(chr, 30), 1, 0);
+    func_800E5A00_minigame(obj, 30, HuCharDataIdGet(chr, 32), 2, 0);
+    func_800E5A00_minigame(obj, 31, HuCharDataIdGet(chr, 33), 2, 0);
+    func_800E5A00_minigame(obj, 32, HuCharDataIdGet(chr, 34), 0, 0);
+    func_800E5A00_minigame(obj, 38, HuCharDataIdGet(chr, 26), 1, 0);
+    func_800E5978_minigame(obj, 13, HuCharDataIdGet(chr, 47), 1, 120);
+    func_800E5978_minigame(obj, 14, HuCharDataIdGet(chr, 54), 1, 120);
     work->hitFunc = func_80106A60_ice_rink_risk;
     func_800E149C_minigame(obj, 0, 2);
     func_800E3568_minigame(work, 0, func_80106FC0_ice_rink_risk);
@@ -435,7 +435,7 @@ extern f32 D_800EB760_minigame;
 u8 func_800E6E8C_minigame(void);
 s32 func_800E5798_minigame(omObjData *, u16);
 void func_800E4C88_minigame(omObjData *, u8, f32, f32, f32, s32, s32);
-void func_800202FC_main(Vec *);
+void HuVecNormalizeCheck(Vec *);
 void func_80106C54_ice_rink_risk(omObjData *);
 
 s32 func_80106A60_ice_rink_risk(omObjData *obj, omObjData *other) {
@@ -454,17 +454,17 @@ s32 func_80106A60_ice_rink_risk(omObjData *obj, omObjData *other) {
         dir.y = obj->trans.y - other->trans.y;
         dir.z = obj->trans.z - other->trans.z;
         dist = HuSqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z) * 0.5f;
-        func_800202FC_main(&dir);
+        HuVecNormalizeCheck(&dir);
         x += dist * dir.x;
         y += dist * dir.y;
         z += dist * dir.z;
-        func_8004AC98_main(0x3D4, work->player);
-        func_8004ACE0_main(0x286, work->player);
+        HuAudFXPlayPlayerChecked(0x3D4, work->player);
+        CharFXPlayPlayer(0x286, work->player);
         func_800E5798_minigame(obj, 0x26);
         work->speed = -D_800EB744_minigame;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
         work->unk40 = D_800EB760_minigame * 0.8f;
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
         func_800E4C88_minigame(obj, 7, x, y, z, 0, 0);
         D_801085FC_ice_rink_risk[work->player] = 0;
         obj->func = func_80106C54_ice_rink_risk;
@@ -502,9 +502,9 @@ void func_80106C54_ice_rink_risk(omObjData *obj) {
     z += cosdf(work->angle) * work->unk40;
     if (HuSqrtf(x * x + y * y + z * z) > 2000.0f) {
         obj->func = NULL;
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
     }
-    func_8001C258_main(obj->model[1], 4, 4);
+    Hu3DModelAttrChange(obj->model[1], 4, 4);
     D_8010863C_ice_rink_risk[work->player]++;
     obj->trans.x = x;
     obj->trans.y = y;
@@ -533,14 +533,14 @@ s32 func_80106E20_ice_rink_risk(omObjData *obj) {
     }
     if (obj->trans.y < -2000.0f) {
         obj->func = NULL;
-        func_8001C258_main(obj->model[0], 4, 4);
+        Hu3DModelAttrChange(obj->model[0], 4, 4);
     }
     if (D_8010864C_ice_rink_risk[work->player] == 1) {
         func_800E5798_minigame(obj, 0x26);
         work->speed = -D_800EB744_minigame;
         work->angle = atan2df(obj->trans.x, obj->trans.z);
         work->unk40 = D_800EB760_minigame * 0.8f;
-        func_8001C258_main(obj->model[1], 4, 4);
+        Hu3DModelAttrChange(obj->model[1], 4, 4);
         D_801085FC_ice_rink_risk[work->player] = 0;
         obj->func = func_80106C54_ice_rink_risk;
         work->flags |= 0x400;
@@ -617,7 +617,7 @@ s32 func_80106FC0_ice_rink_risk(omObjData *obj) {
                 dir.x = obj->trans.x - other->trans.x;
                 dir.y = 0.0f;
                 dir.z = obj->trans.z - other->trans.z;
-                func_800202FC_main(&dir);
+                HuVecNormalizeCheck(&dir);
                 D_800CBB6E_main[pad] = dir.x * 60.0f * D_80108664_ice_rink_risk[level];
                 D_800D20A1_main[pad] = dir.z * -60.0f * D_80108664_ice_rink_risk[level];
                 D_800D5558_main[pad] |= 0x8000;
@@ -642,7 +642,7 @@ s32 func_80106FC0_ice_rink_risk(omObjData *obj) {
                 dir.x = dx - obj->trans.x;
                 dir.y = 0.0f;
                 dir.z = dz - obj->trans.z;
-                func_800202FC_main(&dir);
+                HuVecNormalizeCheck(&dir);
                 D_800CBB6E_main[pad] = dir.x * 60.0f * D_80108664_ice_rink_risk[level];
                 D_800D20A1_main[pad] = dir.z * -60.0f * D_80108664_ice_rink_risk[level];
             } else {
@@ -652,7 +652,7 @@ s32 func_80106FC0_ice_rink_risk(omObjData *obj) {
                     dir.x = -obj->trans.x;
                     dir.y = 0.0f;
                     dir.z = -obj->trans.z;
-                    func_800202FC_main(&dir);
+                    HuVecNormalizeCheck(&dir);
                     D_800CBB6E_main[pad] = dir.x * 60.0f * D_80108664_ice_rink_risk[level];
                     D_800D20A1_main[pad] = dir.z * -60.0f * D_80108664_ice_rink_risk[level];
                 }
@@ -716,7 +716,7 @@ typedef struct IceRinkCoinWork {
 } IceRinkCoinWork;
 extern Vec D_80108580_ice_rink_risk[];
 extern s32 D_80108684_ice_rink_risk;
-s16 func_8000B0D4_main(s32, s32);
+s16 ModelRead2(s32, s32);
 void func_800E149C_minigame(omObjData *, s32, s32);
 void func_800E3584_minigame(s16);
 void func_8010796C_ice_rink_risk(omObjData *);
@@ -728,9 +728,9 @@ void func_80107760_ice_rink_risk(omObjData *obj) {
     obj->data = HuMemAllocTag(0xAC, 0x7918);
     memset(obj->data, 0, 0xAC);
     work = obj->data;
-    obj->model[0] = func_8000B0A0_main(0x3A0000, 0x899);
-    obj->model[1] = func_8000B0D4_main(9, 0xADD);
-    obj->model[2] = func_8000B108_main(0x3A0002, 0xADD);
+    obj->model[0] = ModelRead(0x3A0000, 0x899);
+    obj->model[1] = ModelRead2(9, 0xADD);
+    obj->model[2] = ModelRead3(0x3A0002, 0xADD);
     func_800E3584_minigame(obj->model[1]);
     obj->func = func_8010796C_ice_rink_risk;
     work->unk44 = 0.3f;
@@ -809,8 +809,8 @@ void func_8010796C_ice_rink_risk(omObjData *obj) {
     }
     func_800E17D4_minigame(obj, x + D_800EBE2C_minigame, y, z + D_800EC5D8_minigame);
     D_80108688_ice_rink_risk[work->slot] += work->unk40 / 5.0f;
-    D_80108688_ice_rink_risk[work->slot] = func_800202A8_main(D_80108688_ice_rink_risk[work->slot]);
-    func_80088910_main(HmfModelData[obj->model[0]].mtx, 0.0f, D_80108688_ice_rink_risk[work->slot], 0.0f);
+    D_80108688_ice_rink_risk[work->slot] = HuAngleWrap(D_80108688_ice_rink_risk[work->slot]);
+    HuMtxRotXYZF(HmfModelData[obj->model[0]].mtx, 0.0f, D_80108688_ice_rink_risk[work->slot], 0.0f);
 }
 
 typedef struct IceRinkPuckWork {
@@ -879,7 +879,7 @@ void func_80107DEC_ice_rink_risk(omObjData *obj, f32 x, f32 y, f32 z, f32 ground
         Hu3DModelPosSet(obj->model[1], x, ground + 5.0f, z);
         Hu3DModelScaleSet(obj->model[1], scale, 1.0f, scale);
         func_800E3628_minigame(obj->model[1], arg5);
-        func_8001C258_main(obj->model[1], 4, 0);
+        Hu3DModelAttrChange(obj->model[1], 4, 0);
     }
 }
 
@@ -992,7 +992,7 @@ void func_8010826C_ice_rink_risk(omObjData *obj) {
     }
 }
 
-void func_800202FC_main(Vec *);
+void HuVecNormalizeCheck(Vec *);
 
 void func_80108384_ice_rink_risk(omObjData *obj, f32 x, f32 z) {
     Vec normal;
@@ -1006,7 +1006,7 @@ void func_80108384_ice_rink_risk(omObjData *obj, f32 x, f32 z) {
     normal.x = x;
     normal.y = dir.y = 0.0f;
     normal.z = z;
-    func_800202FC_main(&normal);
+    HuVecNormalizeCheck(&normal);
     dir.x = sindf(work->angle + 180.0f);
     dir.z = cosdf(work->angle + 180.0f);
     dot = HuVecDot3F(&normal, &dir);

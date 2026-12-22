@@ -2,10 +2,10 @@
 #include "PR/synthInternals.h"
 
 extern s16 D_800A2C20_main[];
-Acmd *func_800750D4_main(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-f32 func_8007572C_main(f32 ivol, s32 samples, s16 ratem, u16 ratel);
-void func_80078288_main(ALParam *param);
-s16 func_800754AC_main(f64 vol, f64 tgt, s32 count, u16 *ratel);
+Acmd *_pullSubFrame(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
+f32 _getVol(f32 ivol, s32 samples, s16 ratem, u16 ratel);
+void __freeParam(ALParam *param);
+s16 _getRate(f64 vol, f64 tgt, s32 count, u16 *ratel);
 
 typedef struct {
     /* 0x00 */ ALFilter filter;
@@ -32,7 +32,7 @@ typedef struct {
 } ALEnvMixer;
 
 // libultra alEnvmixerPull.
-Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+Acmd *alEnvmixerPull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALEnvMixer *e = (ALEnvMixer *)filter;
     s16 inp;
@@ -98,7 +98,7 @@ Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
             case AL_FILTER_SET_FXAMT:
             case AL_FILTER_SET_PAN:
             case AL_FILTER_SET_VOLUME:
-                ptr = func_800750D4_main(e, &inp, &loutp, samples, sampleOffset, ptr);
+                ptr = _pullSubFrame(e, &inp, &loutp, samples, sampleOffset, ptr);
 
                 if (e->delta >= e->segEnd) {
                     e->ltgt = (e->volume * D_800A2C20_main[e->pan]) >> 15;
@@ -107,8 +107,8 @@ Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
                     e->cvolL = e->ltgt;
                     e->cvolR = e->rtgt;
                 } else {
-                    e->cvolL = func_8007572C_main(e->cvolL, e->delta, e->lratm, e->lratl);
-                    e->cvolR = func_8007572C_main(e->cvolR, e->delta, e->rratm, e->rratl);
+                    e->cvolL = _getVol(e->cvolL, e->delta, e->lratm, e->lratl);
+                    e->cvolR = _getVol(e->cvolR, e->delta, e->rratm, e->rratl);
                 }
 
                 if (e->cvolL == 0) {
@@ -150,7 +150,7 @@ Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
             } break;
 
             case AL_FILTER_STOP_VOICE:
-                ptr = func_800750D4_main(e, &inp, &loutp, samples, sampleOffset, ptr);
+                ptr = _pullSubFrame(e, &inp, &loutp, samples, sampleOffset, ptr);
                 (*e->filter.setParam)(&e->filter, AL_FILTER_RESET, 0);
                 break;
 
@@ -159,11 +159,11 @@ Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
                 ALFreeParam *param = (ALFreeParam *)e->ctrlList;
 
                 param->pvoice->offset = 0;
-                func_800782F4_main(drvr, param->pvoice);
+                _freePVoice(drvr, param->pvoice);
             } break;
 
             default:
-                ptr = func_800750D4_main(e, &inp, &loutp, samples, sampleOffset, ptr);
+                ptr = _pullSubFrame(e, &inp, &loutp, samples, sampleOffset, ptr);
                 (*e->filter.setParam)(&e->filter, e->ctrlList->type, (void *)e->ctrlList->data.i);
                 break;
         }
@@ -177,10 +177,10 @@ Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
             e->ctrlTail = NULL;
         }
 
-        func_80078288_main(thisParam);
+        __freeParam(thisParam);
     }
 
-    ptr = func_800750D4_main(e, &inp, &loutp, outCount, sampleOffset, ptr);
+    ptr = _pullSubFrame(e, &inp, &loutp, outCount, sampleOffset, ptr);
 
     if (e->delta > e->segEnd) {
         e->delta = e->segEnd;
@@ -190,7 +190,7 @@ Acmd *func_80074B00_main(void *filter, s16 *outp, s32 outCount, s32 sampleOffset
 }
 
 // libultra alEnvmixerParam.
-s32 func_80075000_main(void *filter, s32 paramID, void *param) {
+s32 alEnvmixerParam(void *filter, s32 paramID, void *param) {
     ALFilter *f = (ALFilter *)filter;
     ALEnvMixer *e = (ALEnvMixer *)filter;
 
@@ -230,7 +230,7 @@ s32 func_80075000_main(void *filter, s32 paramID, void *param) {
 }
 
 // libultra _pullSubFrame.
-Acmd *func_800750D4_main(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
+Acmd *_pullSubFrame(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p) {
     Acmd *ptr = p;
     ALEnvMixer *e = (ALEnvMixer *)filter;
     ALFilter *source = e->filter.source;
@@ -248,9 +248,9 @@ Acmd *func_800750D4_main(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sa
         e->first = 0;
 
         e->ltgt = (e->volume * D_800A2C20_main[e->pan]) >> 15;
-        e->lratm = func_800754AC_main((f64)e->cvolL, (f64)e->ltgt, e->segEnd, &(e->lratl));
+        e->lratm = _getRate((f64)e->cvolL, (f64)e->ltgt, e->segEnd, &(e->lratl));
         e->rtgt = (e->volume * D_800A2C20_main[128 - e->pan - 1]) >> 15;
-        e->rratm = func_800754AC_main((f64)e->cvolR, (f64)e->rtgt, e->segEnd, &(e->rratl));
+        e->rratm = _getRate((f64)e->cvolR, (f64)e->rtgt, e->segEnd, &(e->rratl));
 
         aSetVolume(ptr++, A_VOL | A_LEFT, e->cvolL, 0, 0);
         aSetVolume(ptr++, A_VOL | A_RIGHT, e->cvolR, 0, 0);
@@ -269,7 +269,7 @@ Acmd *func_800750D4_main(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sa
 }
 
 // libultra _frexpf.
-inline f64 func_800753A8_main(f64 value, s32 *eptr) {
+inline f64 _frexpf(f64 value, s32 *eptr) {
     f64 absvalue;
 
     *eptr = 0;
@@ -290,7 +290,7 @@ inline f64 func_800753A8_main(f64 value, s32 *eptr) {
 }
 
 // libultra _ldexpf.
-f64 func_80075488_main(f64 in, s32 ex) {
+f64 _ldexpf(f64 in, s32 ex) {
     if (ex != 0) {
         in *= (f64)(1 << ex);
     }
@@ -298,7 +298,7 @@ f64 func_80075488_main(f64 in, s32 ex) {
 }
 
 // libultra _getRate.
-s16 func_800754AC_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
+s16 _getRate(f64 vol, f64 tgt, s32 count, u16 *ratel) {
     s16 s;
     f64 invn = 1.0 / count, eps, a, fs, mant;
     s32 i_invn, ex, indx;
@@ -325,7 +325,7 @@ s16 func_800754AC_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
 
         a = tgt / vol;
         i_invn = (s32)(0x40000000 * invn);
-        mant = func_800753A8_main(a, &ex);
+        mant = _frexpf(a, &ex);
         indx = (s32)(mant * 16);
         eps = (logtab[indx - 8] + ex) * 0.693147180559945286 / 0x40000000 + 1.0;
         fs = 1.0;
@@ -350,7 +350,7 @@ s16 func_800754AC_main(f64 vol, f64 tgt, s32 count, u16 *ratel) {
 }
 
 // libultra _getVol.
-f32 func_8007572C_main(f32 ivol, s32 samples, s16 ratem, u16 ratel) {
+f32 _getVol(f32 ivol, s32 samples, s16 ratem, u16 ratel) {
     f32 r;
     f32 a;
     s32 i;

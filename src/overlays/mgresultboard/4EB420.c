@@ -40,7 +40,7 @@ extern s32 D_8010AE80_mgresultboard[8];
 extern s32 D_8010AAF8_mgresultboard;
 extern omObjData *D_8010AFE0_mgresultboard;
 extern void (*D_8010AFE4_mgresultboard)(omObjData *);
-void func_80032FC0_main(s16, s32, s32);
+void HmfAnimFlagSet(s16, s32, s32);
 void func_8010A334_mgresultboard(omObjData *);
 void func_8010A350_mgresultboard(void);
 void func_8010A358_mgresultboard(void);
@@ -59,9 +59,9 @@ void func_8010A000_mgresultboard(void) {
     mdl = DataRead(0x180003);
     for (i = 0; i < 8; i++) {
         obj->model[i + 1] = Hu3DModelCreate(mdl, 0x2A0);
-        func_8001C814_main(obj->model[i + 1], 2, 0);
-        func_8001C814_main(obj->model[i + 1], 1, 0);
-        func_8001C8A8_main(obj->model[i + 1], 2);
+        Hu3DMotionAttrChange(obj->model[i + 1], 2, 0);
+        Hu3DMotionAttrChange(obj->model[i + 1], 1, 0);
+        Hu3DModelCameraSet(obj->model[i + 1], 2);
         Hu3DModelPosSet(obj->model[i + 1], D_8010AC60_mgresultboard[i & 3].x, D_8010AC60_mgresultboard[i & 3].y, D_8010AC60_mgresultboard[i & 3].z);
         if (i == 0) {
             data = DataRead(0x180007);
@@ -69,17 +69,17 @@ void func_8010A000_mgresultboard(void) {
             D_8010AE80_mgresultboard[0] = anim;
             HuMemMemoryFreePerm(data);
         } else {
-            D_8010AE80_mgresultboard[i] = func_80032694_main(HmfModelData[obj->model[i + 1]].hmf, anim, 0, D_8010AD80_mgresultboard);
+            D_8010AE80_mgresultboard[i] = HmfAnimLink(HmfModelData[obj->model[i + 1]].hmf, anim, 0, D_8010AD80_mgresultboard);
         }
-        func_80032FC0_main(D_8010AE80_mgresultboard[i], 1, 1);
-        func_8001C448_main(obj->model[i + 1]);
-        func_8001C514_main(obj->model[i + 1]);
+        HmfAnimFlagSet(D_8010AE80_mgresultboard[i], 1, 1);
+        Hu3DModelRemakeStatic(obj->model[i + 1]);
+        Hu3DModelDynamicFree(obj->model[i + 1]);
         if (i < 4) {
-            func_8001C6A8_main(obj->model[i + 1], 40.0f);
-            func_80032FF8_main((s16)D_8010AE80_mgresultboard[i], D_8010B048_mgresultboard[i].unk_01);
+            Hu3DMotionTimeSet(obj->model[i + 1], 40.0f);
+            HmfAnimBankSet((s16)D_8010AE80_mgresultboard[i], D_8010B048_mgresultboard[i].unk_01);
         } else {
-            func_8001C6A8_main(obj->model[i + 1], 20.0f);
-            func_80032FF8_main((s16)D_8010AE80_mgresultboard[i], rand8() & 3);
+            Hu3DMotionTimeSet(obj->model[i + 1], 20.0f);
+            HmfAnimBankSet((s16)D_8010AE80_mgresultboard[i], rand8() & 3);
         }
     }
     HuMemMemoryFreePerm(mdl);
@@ -154,25 +154,25 @@ void func_8010A4A0_mgresultboard(omObjData *obj) {
         switch ((s8)D_8010AFB0_mgresultboard[i].unk_00) {
             case 1:
                 if (a >= 0) {
-                    func_8001C814_main(model, 1, 0);
-                    func_8001C258_main(obj->model[a + 1], 4, 0);
-                    func_8001C92C_main(obj->model[a + 1], D_8010AAF4_mgresultboard);
+                    Hu3DMotionAttrChange(model, 1, 0);
+                    Hu3DModelAttrChange(obj->model[a + 1], 4, 0);
+                    Hu3DMotionSpeedSet(obj->model[a + 1], D_8010AAF4_mgresultboard);
                 }
                 if (b >= 0) {
-                    func_8001C814_main(obj->model[b + 1], 1, 0);
-                    func_8001C258_main(obj->model[b + 1], 4, 0);
-                    func_8001C92C_main(obj->model[b + 1], D_8010AAF4_mgresultboard);
+                    Hu3DMotionAttrChange(obj->model[b + 1], 1, 0);
+                    Hu3DModelAttrChange(obj->model[b + 1], 4, 0);
+                    Hu3DMotionSpeedSet(obj->model[b + 1], D_8010AAF4_mgresultboard);
                 }
                 if (D_8010AFB0_mgresultboard[i].unk_04 >= 0) {
                     if (cur >= len) {
-                        func_80032FF8_main((s16)D_8010AE80_mgresultboard[b], D_8010AFB0_mgresultboard[i].unk_04);
+                        HmfAnimBankSet((s16)D_8010AE80_mgresultboard[b], D_8010AFB0_mgresultboard[i].unk_04);
                         D_8010AFB0_mgresultboard[i].unk_02 = D_8010AFB0_mgresultboard[i].unk_04;
                         D_8010AFB0_mgresultboard[i].unk_04 = -1;
                         if (a >= 0) {
-                            func_8001C6A8_main(obj->model[a + 1], 0.0f);
+                            Hu3DMotionTimeSet(obj->model[a + 1], 0.0f);
                         }
                         if (b >= 0) {
-                            func_8001C6A8_main(obj->model[b + 1], 20.0f);
+                            Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
                         }
                         tmp = D_8010AFB0_mgresultboard[i].unk_06;
                         D_8010AFB0_mgresultboard[i].unk_06 = D_8010AFB0_mgresultboard[i].unk_08;
@@ -184,14 +184,14 @@ void func_8010A4A0_mgresultboard(omObjData *obj) {
             case 0:
                 if (cur >= len) {
                     if (b >= 0) {
-                        func_8001C6A8_main(obj->model[b + 1], 20.0f);
-                        func_8001C814_main(obj->model[b + 1], 1, 1);
-                        func_8001C258_main(obj->model[b + 1], 4, 4);
+                        Hu3DMotionTimeSet(obj->model[b + 1], 20.0f);
+                        Hu3DMotionAttrChange(obj->model[b + 1], 1, 1);
+                        Hu3DModelAttrChange(obj->model[b + 1], 4, 4);
                     }
                     if (a >= 0) {
-                        func_80032FF8_main((s16)D_8010AE80_mgresultboard[a], D_8010AFB0_mgresultboard[i].unk_02);
-                        func_8001C6A8_main(obj->model[a + 1], len);
-                        func_8001C814_main(obj->model[a + 1], 1, 1);
+                        HmfAnimBankSet((s16)D_8010AE80_mgresultboard[a], D_8010AFB0_mgresultboard[i].unk_02);
+                        Hu3DMotionTimeSet(obj->model[a + 1], len);
+                        Hu3DMotionAttrChange(obj->model[a + 1], 1, 1);
                     }
                 }
                 break;
@@ -207,7 +207,7 @@ s32 func_8010A864_mgresultboard(omObjData *arg0, s8 arg1, s8 arg2) {
     D_8010AFB0_mgresultboard[arg1].unk_04 = arg2;
 
     if (D_8010AFB0_mgresultboard[arg1].unk_08 >= 0) {
-        func_8001C258_main(arg0->model[D_8010AFB0_mgresultboard[arg1].unk_08 + 1], 4, 0);
+        Hu3DModelAttrChange(arg0->model[D_8010AFB0_mgresultboard[arg1].unk_08 + 1], 4, 0);
     }
 
     D_8010AFB0_mgresultboard[arg1].unk_00 = 1;

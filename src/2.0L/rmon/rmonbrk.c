@@ -339,7 +339,7 @@ void __rmonHitCpuFault(void) {
     rmonFindFaultedThreads();
 }
 
-OSThread *func_80086C30_main(void);
+OSThread *__osGetActiveQueue(void);
 void __rmonSendFault(OSThread *thread);
 
 static inline void rmonSendBreakMessage(s32 whichThread, int breakNumber) {
@@ -374,7 +374,7 @@ static inline void rmonSendBreakMessage(s32 whichThread, int breakNumber) {
 }
 
 void rmonFindFaultedThreads(void) {
-    register OSThread *tptr = func_80086C30_main();
+    register OSThread *tptr = __osGetActiveQueue();
 
     while (tptr->priority != -1) {
         if (tptr->priority > 0 && tptr->priority <= 127) {

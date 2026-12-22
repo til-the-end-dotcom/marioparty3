@@ -1,28 +1,29 @@
 #include "common.h"
+#include "mstory3.h"
 
-extern u8 D_80115C9D_mstory3;
+extern u8 mstory3_PlayerChrLowMario;
 
-extern s16 D_80115C9A_mstory3;
-extern s16 D_80115C9C_mstory3;
-extern u16 D_80115C9E_mstory3;
-void func_80108A9C_mstory3(void);
-void func_80108C34_mstory3(void);
-void func_8010A23C_mstory3(void);
-void func_8010B154_mstory3(void);
-void func_8010BC34_mstory3(void);
-void func_8010C4B0_mstory3(void);
-void func_8010C65C_mstory3(void);
-void func_8010C870_mstory3(void);
-void func_80105F54_mstory3(void);
+extern s16 mstory3_ModelRootMario;
+extern s16 mstory3_PlayerChrMario;
+extern u16 mstory3_RivalChrMario;
+void mstory3_VoiceProcMario(void);
+void mstory3_ScriptProcMario(void);
+void mstory3_PlayerProcMario(void);
+void mstory3_RivalProcMario(void);
+void mstory3_TumbleProcMario(void);
+void mstory3_StarProcMario(void);
+void mstory3_StarFloatMario(void);
+void mstory3_SpotProcMario(void);
+void mstory3_MesWinCreate(void);
 
 typedef struct MStoryVec4 {
     Vec v[4];
 } MStoryVec4;
-void func_8010603C_mstory3(void);
-void func_8010606C_mstory3(void);
-void func_80108E28_mstory3(void);
+void mstory3_MesWinShow(void);
+void mstory3_MesWinHide(void);
+void mstory3_ScriptMainMario(void);
 
-void func_80108A94_mstory3();
+void mstory3_IdleStepMario();
 
 typedef struct SplinePath {
     s16 n;
@@ -34,99 +35,99 @@ typedef struct SplinePath {
 f32 HuCurveInterp(f32 *, f32 *, f32);
 struct UnkBufferHeader;
 void HuParticleFlagSet(s16, s32, s32);
-void func_80107A18_mstory3(omObjData *, Vec *, s32, s32);
-void func_80106CF0_mstory3(s16, s16, s16);
-void func_80106DC4_mstory3(omObjData *, Vec *, s32);
-void func_80107244_mstory3(s16);
-void func_80106090_mstory3(s32);
-void func_801061C4_mstory3(void);
-void func_80105E8C_mstory3(void);
+void mstory3_ObjMoveArc(omObjData *, Vec *, s32, s32);
+void mstory3_ModelFaceSet(s16, s16, s16);
+void mstory3_ObjMoveTo(omObjData *, Vec *, s32);
+void mstory3_MotionEndWait(s16);
+void mstory3_MesSay(s32);
+void mstory3_TransitionStart(void);
+void mstory3_ExitSetA(void);
 struct UnkBufferHeader;
 typedef struct MStory2Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)();
-    /* 0x08 */ s32 state;
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ s32 unk10;
+    /* 0x08 */ s32 signal;
+    /* 0x0C */ s32 motionSoundOn;
+    /* 0x10 */ s32 motionSound;
 } MStory2Cast; // sizeof 0x14
-extern Vec D_80115290_mstory3[];
-extern Vec D_801152C0_mstory3[];
-extern Vec D_80115308_mstory3;
-extern Vec D_80115314_mstory3;
-extern Vec D_80115320_mstory3;
-extern Vec D_8011532C_mstory3;
-extern Vec D_8011535C_mstory3;
-extern Vec D_80115368_mstory3;
-extern Vec D_80115374_mstory3;
-extern s16 D_80115C80_mstory3[];
-extern s16 D_80115C84_mstory3;
-extern s16 D_80115C86_mstory3;
-extern u8 D_80115C9F_mstory3;
-struct UnkBufferHeader *func_80107D80_mstory3(Vec *, s16);
-void func_80108084_mstory3(struct UnkBufferHeader *, f32, Vec *);
-void func_8010892C_mstory3(struct UnkBufferHeader *);
-void func_8010A7D0_mstory3();
-void func_8010A8EC_mstory3();
-void func_8010BF48_mstory3();
-void func_8010C7A0_mstory3();
-void func_8010B63C_mstory3();
-void func_8010C17C_mstory3();
-void func_8010C7C0_mstory3();
-void func_8010C490_mstory3();
-void func_8010C23C_mstory3();
-void func_8010C810_mstory3();
-void func_8010ACBC_mstory3();
-void func_8010B72C_mstory3();
-void func_8010AF28_mstory3();
-void func_8010B998_mstory3();
-void func_8010BBB4_mstory3();
-extern s32 D_80115288_mstory3;
-extern s16 D_80115286_mstory3;
-extern u16 D_80115B94_mstory3;
-extern s16 D_80115B92_mstory3;
-extern s16 D_80115B96_mstory3;
-void func_80105C1C_mstory3(void);
-void func_80106DE0_mstory3(omObjData *, Vec *, s32, s32);
-extern MStory2Cast D_80115BC0_mstory3[];
-extern omObjData *D_80115BD4_mstory3;
-void func_80107674_mstory3(omObjData *arg0, omObjData *arg1);
+extern Vec mstory3_SpotPathMario[];
+extern Vec mstory3_SpotReturnPathMario[];
+extern Vec mstory3_StarTurnRotMario;
+extern Vec mstory3_RivalTurnRotMario;
+extern Vec mstory3_TumbleTurnRotMario;
+extern Vec mstory3_TumbleEndRotMario;
+extern Vec mstory3_RivalToTumbleRotMario;
+extern Vec mstory3_StarEndRotMario;
+extern Vec mstory3_PlayerEndRotMario;
+extern s16 mstory3_TumbleFaceAnimMario[];
+extern s16 mstory3_TumbleFaceAnimCMario;
+extern s16 mstory3_TumbleFaceSlotMario;
+extern u8 mstory3_RivalChrLowMario;
+struct UnkBufferHeader *mstory3_PathCreate(Vec *, s16);
+void mstory3_PathEval(struct UnkBufferHeader *, f32, Vec *);
+void mstory3_PathFree(struct UnkBufferHeader *);
+void mstory3_PlayerHoldItemMario();
+void mstory3_PlayerActAMario();
+void mstory3_TumbleHopMario();
+void mstory3_StarFaceRivalMario();
+void mstory3_RivalStepUpMario();
+void mstory3_TumbleDescendMario();
+void mstory3_StarTurnAMario();
+void mstory3_TumbleFacePlayerMario();
+void mstory3_TumbleMoveAwayMario();
+void mstory3_StarTurnBMario();
+void mstory3_PlayerMoveAMario();
+void mstory3_RivalMoveAMario();
+void mstory3_PlayerMoveBMario();
+void mstory3_RivalMoveBMario();
+void mstory3_RivalActMario();
+extern s32 mstory3_MapShowDoneF;
+extern s16 mstory3_SceneState;
+extern u16 mstory3_BlackSpr;
+extern s16 mstory3_MesWin;
+extern s16 mstory3_TransitionModel;
+void mstory3_SceneSetup(void);
+void mstory3_ObjMoveToEx(omObjData *, Vec *, s32, s32);
+extern MStory2Cast mstory3_ActorsMario[];
+extern omObjData *mstory3_RivalObjMario;
+void mstory3_ObjFace(omObjData *arg0, omObjData *arg1);
 void SLSaveCommon(s32);
 extern u16 D_800D530C_main;
-void func_80105EE4_mstory3(omObjData *);
-void func_80107070_mstory3(omObjData *, Vec *, s32);
-extern s32 D_80115BBC_mstory3;
-void func_8010643C_mstory3(void);
+void mstory3_ExitStart(omObjData *);
+void mstory3_ObjRotTo(omObjData *, Vec *, s32);
+extern s32 mstory3_MapShowPlace;
+void mstory3_MapShowProc(void);
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
 } UnkBufferHeader;
-extern const Vec D_801156E0_mstory3;
-extern void (*D_80115C00_mstory3)(void);
-void func_80108A94_mstory3(void);
-extern void (*D_80115BEC_mstory3)(void);
-void func_80105E9C_mstory3();
-s32 func_80107290_mstory3(s16 model);
+extern const Vec mstory3_FrontRotMario;
+extern void (*mstory3_StarFuncMario)(void);
+void mstory3_IdleStepMario(void);
+extern void (*mstory3_TumbleFuncMario)(void);
+void mstory3_ExitUpdate();
+s32 mstory3_MotionEndCheck(s16 model);
 typedef struct StoryObjState {
     omObjData *obj;
     void (*func)(omObjData *);
-    s32 unk_08;
+    s32 signal;
 } StoryObjState;
-extern StoryObjState D_80115C24_mstory3;
-void func_80108CA8_mstory3(omObjData *);
+extern StoryObjState mstory3_ScriptActorMario;
+void mstory3_ScriptOpenMario(omObjData *);
 void espAttrSet(u16, u16);
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-} D_80115BFC_mstory3;
-extern s16 D_80115C88_mstory3;
+    s32 signal;
+    s32 motionSoundOn;
+} mstory3_StarActorMario;
+extern s16 mstory3_StarHoldFMario;
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
-extern Vec D_80115260_mstory3;
-extern Vec D_8011526C_mstory3;
-extern Vec D_80115278_mstory3;
+extern Vec mstory3_CameraPos;
+extern Vec mstory3_CameraTarget;
+extern Vec mstory3_CameraUp;
 extern HmfModel *HmfModelData;
 typedef struct MotionLinkWork {
     /* 0x00 */ s16 unk_00;
@@ -143,17 +144,17 @@ typedef struct MStory3Actor {
     /* 0x04 */ char unk04[0x14];
     /* 0x18 */ void (*func)(void);
 } MStory3Actor;
-extern const Vec D_80115728_mstory3;
-extern MStory3Actor D_80115BE8_mstory3;
-extern void (*D_80115BD8_mstory3)(void);
-void func_801061A4_mstory3(void);
-void func_80106184_mstory3(void);
-extern const s32 D_80115510_mstory3[];
-extern const s16 D_8011552C_mstory3[][2];
-extern s16 D_80115B98_mstory3[];
-extern s16 D_80115BA8_mstory3[];
-extern s16 D_80115BB8_mstory3;
-void func_80106CE8_mstory3(void);
+extern const Vec mstory3_StarTurnBRotMario;
+extern MStory3Actor mstory3_ExtraActorMario;
+extern void (*mstory3_RivalFuncMario)(void);
+void mstory3_BlackDispOff(void);
+void mstory3_BlackDispOn(void);
+extern const s32 mstory3_MapPlaceImages[];
+extern const s16 mstory3_MapPlacePos[][2];
+extern s16 mstory3_MapPlaceSprs[];
+extern s16 mstory3_MapMarkSprs[];
+extern s16 mstory3_MapBackSpr;
+void mstory3_EmptyProc(void);
 void espTPLvlSet(u16, s16);
 void espScaleSet(u16, f32, f32);
 void espColorSet(u16, s32, s32, s32);
@@ -171,7 +172,8 @@ typedef struct PathInfo {
     Vec *pts;
     PathSeg *segs;
 } PathInfo;
-struct UnkBufferHeader *func_80107D80_mstory3(Vec *pts, s16 flags) {
+// Build a smooth path through a list of points. A point of (9999, 9999, 9999) ends the list.
+struct UnkBufferHeader *mstory3_PathCreate(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -240,7 +242,8 @@ struct UnkBufferHeader *func_80107D80_mstory3(Vec *pts, s16 flags) {
     return (struct UnkBufferHeader *)info;
 }
 
-void func_80108084_mstory3(struct UnkBufferHeader *sp, f32 t, Vec *out) {
+// Get the position at a point along a path.
+void mstory3_PathEval(struct UnkBufferHeader *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -408,48 +411,52 @@ void func_80108084_mstory3(struct UnkBufferHeader *sp, f32 t, Vec *out) {
     out->z = HuCurveInterp(p, k, t);
 }
 
-void func_8010892C_mstory3(UnkBufferHeader *arg0) {
+// Free a path.
+void mstory3_PathFree(UnkBufferHeader *arg0) {
     HuMemFree(arg0->unk_0C);
     HuMemFree(arg0);
 }
 
-void func_8010895C_mstory3(void) {
+// Start the scene with Mario (Luigi if the player is Mario).
+void mstory3_SceneMario(void) {
 
-    D_80115C9C_mstory3 = GwStory.unk1;
-    if (D_80115C9C_mstory3 == 0) {
-        D_80115C9E_mstory3 = 1;
+    mstory3_PlayerChrMario = GwStory.unk1;
+    if (mstory3_PlayerChrMario == 0) {
+        mstory3_RivalChrMario = 1;
     } else {
-        D_80115C9E_mstory3 = 0;
+        mstory3_RivalChrMario = 0;
     }
-    func_80105F54_mstory3();
-    D_80115C9A_mstory3 = ModelRead3(9, 0x2B9);
-    omAddPrcObj(func_8010A23C_mstory3, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010B154_mstory3, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010BC34_mstory3, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010C4B0_mstory3, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010C870_mstory3, 0x1001, 0x1000, 0);
+    mstory3_MesWinCreate();
+    mstory3_ModelRootMario = ModelRead3(9, 0x2B9);
+    omAddPrcObj(mstory3_PlayerProcMario, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory3_RivalProcMario, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory3_TumbleProcMario, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory3_StarProcMario, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory3_SpotProcMario, 0x1001, 0x1000, 0);
     HuPrcVSleep();
-    omAddPrcObj(func_80108C34_mstory3, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_8010C65C_mstory3, 0x1001, 0x1000, 0);
-    omAddPrcObj(func_80108A9C_mstory3, 0x1001, 0x1000, 0);
-    Hu3DModelAttrChange(D_80115C9A_mstory3, 4, 4);
+    omAddPrcObj(mstory3_ScriptProcMario, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory3_StarFloatMario, 0x1001, 0x1000, 0);
+    omAddPrcObj(mstory3_VoiceProcMario, 0x1001, 0x1000, 0);
+    Hu3DModelAttrChange(mstory3_ModelRootMario, 4, 4);
 }
 
-void func_80108A94_mstory3(void) {
+// Step that does nothing.
+void mstory3_IdleStepMario(void) {
 }
 
-void func_80108A9C_mstory3(void) {
+// While a character has motion sound on, play its sound each time its motion restarts (player and rival).
+void mstory3_VoiceProcMario(void) {
     s16 se;
     f32 z;
     s32 vol;
 
     while (TRUE) {
-        if (D_80115BC0_mstory3[0].unkC == 1 && HmfModelData[D_80115BC0_mstory3[0].obj->model[1]].unk40 == 0.0f) {
-            CharFXPlay(D_80115BC0_mstory3[0].unk10, D_80115C9D_mstory3);
+        if (mstory3_ActorsMario[0].motionSoundOn == 1 && HmfModelData[mstory3_ActorsMario[0].obj->model[1]].unk40 == 0.0f) {
+            CharFXPlay(mstory3_ActorsMario[0].motionSound, mstory3_PlayerChrLowMario);
         }
-        if (D_80115BC0_mstory3[1].unkC == 1 && HmfModelData[D_80115BC0_mstory3[1].obj->model[1]].unk40 == 0.0f) {
-            se = CharFXPlay(D_80115BC0_mstory3[1].unk10, D_80115C9F_mstory3);
-            z = HmfModelData[D_80115BC0_mstory3[1].obj->model[1]].pos.z;
+        if (mstory3_ActorsMario[1].motionSoundOn == 1 && HmfModelData[mstory3_ActorsMario[1].obj->model[1]].unk40 == 0.0f) {
+            se = CharFXPlay(mstory3_ActorsMario[1].motionSound, mstory3_RivalChrLowMario);
+            z = HmfModelData[mstory3_ActorsMario[1].obj->model[1]].pos.z;
             if (z <= 0.0f) {
                 vol = z / 15.0f + 127.0f;
             } else {
@@ -461,30 +468,31 @@ void func_80108A9C_mstory3(void) {
     }
 }
 
-void func_80108C34_mstory3(void) {
+// Run the scene script.
+void mstory3_ScriptProcMario(void) {
     omObjData *obj = omAddObj(20, 0, 0, -1, NULL);
 
-    D_80115C24_mstory3.obj = obj;
-    D_80115C24_mstory3.unk_08 = 0;
-    D_80115C24_mstory3.func = func_80108CA8_mstory3;
+    mstory3_ScriptActorMario.obj = obj;
+    mstory3_ScriptActorMario.signal = 0;
+    mstory3_ScriptActorMario.func = mstory3_ScriptOpenMario;
     while (TRUE) {
-        D_80115C24_mstory3.func(obj);
+        mstory3_ScriptActorMario.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010D5CC_mstory3(void);
-void *const D_801154F0_mstory3[] = { func_8010D5CC_mstory3, func_8010895C_mstory3 };
+void mstory3_SceneWaluigi(void);
+void *const mstory3_SceneFuncs[] = { mstory3_SceneWaluigi, mstory3_SceneMario };
 
-const u32 D_801154F8_mstory3[] = { 61, 59 };
+const u32 mstory3_SceneFlags[] = { 61, 59 };
 
-const u32 D_80115500_mstory3[] = { 0, 0 };
+const u32 mstory3_PadMaskNone[] = { 0, 0 };
 
-const u32 D_80115508_mstory3[] = { 0x00010002, 0x00040008 };
+const u32 mstory3_PadMaskEach[] = { 0x00010002, 0x00040008 };
 
-const s32 D_80115510_mstory3[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
+const s32 mstory3_MapPlaceImages[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
 
-const s16 D_8011552C_mstory3[][2] = {
+const s16 mstory3_MapPlacePos[][2] = {
     { 57, 20 },
     { 129, 36 },
     { 200, 22 },
@@ -497,40 +505,42 @@ const s16 D_8011552C_mstory3[][2] = {
     { 17392, 0 },
 };
 
-const Vec D_80115554_mstory3 = { 608.1f, -85.8f, -1390.3f };
+const Vec mstory3_RivalStartPosMario = { 608.1f, -85.8f, -1390.3f };
 
-const Vec D_80115560_mstory3 = { 238.0f, 100.0f, 214.0f };
+const Vec mstory3_TumbleStartPosMario = { 238.0f, 100.0f, 214.0f };
 
-const Vec D_8011556C_mstory3 = { 0.0f, 200.0f, 150.0f };
+const Vec mstory3_StarStartPosMario = { 0.0f, 200.0f, 150.0f };
 
-const Vec D_80115578_mstory3 = { 0.0f, 200.0f, 100.0f };
+const Vec mstory3_SpotStartPosMario = { 0.0f, 200.0f, 100.0f };
 const Vec D_80115584_mstory3 = { 0.0f, 0.0f, 0.0f };
 
-void func_80108CA8_mstory3(omObjData *obj) {
+// First lines of the scene.
+void mstory3_ScriptOpenMario(omObjData *obj) {
     MStoryVec4 pos = {
         { { 20.0f, -20.0f, 0.0f }, { 0.0f, 225.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 300.0f, 0.0f } },
     };
     s32 mess;
 
     HuPrcSleep(40);
-    func_80107070_mstory3(D_80115BC0_mstory3[3].obj, &pos.v[0], 10);
-    func_80107070_mstory3(D_80115BC0_mstory3[2].obj, &pos.v[1], 10);
+    mstory3_ObjRotTo(mstory3_ActorsMario[3].obj, &pos.v[0], 10);
+    mstory3_ObjRotTo(mstory3_ActorsMario[2].obj, &pos.v[1], 10);
     HuAudFXPlay(0x159);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[3].obj->model[1], HmfModelData[D_80115BC0_mstory3[3].obj->motion[1]].unk02, 0, 10, 2);
-    func_8010603C_mstory3();
+    Hu3DMotionShiftSet(mstory3_ActorsMario[3].obj->model[1], HmfModelData[mstory3_ActorsMario[3].obj->motion[1]].unk02, 0, 10, 2);
+    mstory3_MesWinShow();
     mess = 0x5B38;
-    if (D_80115C9C_mstory3 != 0) {
+    if (mstory3_PlayerChrMario != 0) {
         mess = 0x5A45;
     }
-    func_80106090_mstory3(mess);
-    func_8010606C_mstory3();
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[3].obj->model[1], HmfModelData[D_80115BC0_mstory3[3].obj->motion[0]].unk02, 0, 10, 2);
-    func_80107070_mstory3(D_80115BC0_mstory3[3].obj, &pos.v[2], 10);
-    func_80107070_mstory3(D_80115BC0_mstory3[2].obj, &pos.v[3], 10);
-    D_80115BC0_mstory3[5].func = func_80108E28_mstory3;
+    mstory3_MesSay(mess);
+    mstory3_MesWinHide();
+    Hu3DMotionShiftSet(mstory3_ActorsMario[3].obj->model[1], HmfModelData[mstory3_ActorsMario[3].obj->motion[0]].unk02, 0, 10, 2);
+    mstory3_ObjRotTo(mstory3_ActorsMario[3].obj, &pos.v[2], 10);
+    mstory3_ObjRotTo(mstory3_ActorsMario[2].obj, &pos.v[3], 10);
+    mstory3_ActorsMario[5].func = mstory3_ScriptMainMario;
 }
 
-void func_80108E28_mstory3(void) {
+// Main part of the scene.
+void mstory3_ScriptMainMario(void) {
     s16 j = 0;
     Vec pos;
     struct UnkBufferHeader *path[2];
@@ -545,30 +555,30 @@ void func_80108E28_mstory3(void) {
     f32 t;
     s16 i;
 
-    Hu3DModelAttrChange(D_80115BC0_mstory3[4].obj->model[1], 4, 0);
-    Hu3DModelAttrChange(D_80115BC0_mstory3[4].obj->model[2], 4, 0);
-    HuParticleFlagSet(D_80115BC0_mstory3[4].obj->model[2], 1, 1);
+    Hu3DModelAttrChange(mstory3_ActorsMario[4].obj->model[1], 4, 0);
+    Hu3DModelAttrChange(mstory3_ActorsMario[4].obj->model[2], 4, 0);
+    HuParticleFlagSet(mstory3_ActorsMario[4].obj->model[2], 1, 1);
     HuAudFXPlay(0x215);
-    path[0] = func_80107D80_mstory3(D_80115290_mstory3, 0);
+    path[0] = mstory3_PathCreate(mstory3_SpotPathMario, 0);
     for (i = 0; i < 40.0f; i++) {
         if (i == 30) {
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[0].obj->model[1], HmfModelData[D_80115BC0_mstory3[0].obj->motion[9]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[9]].unk02, 0, 10, 2);
         }
         t = i * 0.025f;
-        func_80108084_mstory3(path[0], t * t, &pos);
-        Hu3DModelPosSet(D_80115BC0_mstory3[4].obj->model[1], pos.x, pos.y, pos.z);
-        HuParticleEmitterPosSet(D_80115BC0_mstory3[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
+        mstory3_PathEval(path[0], t * t, &pos);
+        Hu3DModelPosSet(mstory3_ActorsMario[4].obj->model[1], pos.x, pos.y, pos.z);
+        HuParticleEmitterPosSet(mstory3_ActorsMario[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
-    func_8010892C_mstory3(path[0]);
-    D_80115BC0_mstory3[0].func = func_8010A7D0_mstory3;
+    mstory3_PathFree(path[0]);
+    mstory3_ActorsMario[0].func = mstory3_PlayerHoldItemMario;
     while (TRUE) {
-        if (D_80115BC0_mstory3[0].state == 1) {
+        if (mstory3_ActorsMario[0].signal == 1) {
             pos.x -= 0.19999999f;
             pos.y -= 2.0f;
             pos.z += 1.0f;
-            Hu3DModelPosSet(D_80115BC0_mstory3[4].obj->model[1], pos.x, pos.y, pos.z);
-            HuParticleEmitterPosSet(D_80115BC0_mstory3[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
+            Hu3DModelPosSet(mstory3_ActorsMario[4].obj->model[1], pos.x, pos.y, pos.z);
+            HuParticleEmitterPosSet(mstory3_ActorsMario[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
             if (j++ == 30.0f) {
                 j = 0;
                 break;
@@ -576,198 +586,199 @@ void func_80108E28_mstory3(void) {
         }
         HuPrcVSleep();
     }
-    HuAudFXVolSet(CharFXPlay(0x2BD, D_80115C9F_mstory3), 0x50);
+    HuAudFXVolSet(CharFXPlay(0x2BD, mstory3_RivalChrLowMario), 0x50);
     HuPrcSleep(30);
-    Hu3DModelAttrChange(D_80115BC0_mstory3[1].obj->model[1], 4, 0);
-    Hu3DModelAttrChange(D_80115BC0_mstory3[1].obj->model[2], 4, 0);
-    func_801061C4_mstory3();
+    Hu3DModelAttrChange(mstory3_ActorsMario[1].obj->model[1], 4, 0);
+    Hu3DModelAttrChange(mstory3_ActorsMario[1].obj->model[2], 4, 0);
+    mstory3_TransitionStart();
     HuPrcSleep(10);
-    D_80115BC0_mstory3[0].func = func_8010A8EC_mstory3;
-    D_80115BC0_mstory3[2].func = func_8010BF48_mstory3;
+    mstory3_ActorsMario[0].func = mstory3_PlayerActAMario;
+    mstory3_ActorsMario[2].func = mstory3_TumbleHopMario;
     while (TRUE) {
         pos.x += 1.0f;
         pos.y += 10.0f;
         pos.z -= 5.0f;
-        Hu3DModelPosSet(D_80115BC0_mstory3[4].obj->model[1], pos.x, pos.y, pos.z);
-        HuParticleEmitterPosSet(D_80115BC0_mstory3[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
+        Hu3DModelPosSet(mstory3_ActorsMario[4].obj->model[1], pos.x, pos.y, pos.z);
+        HuParticleEmitterPosSet(mstory3_ActorsMario[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
         if (j++ == 6.0f) {
             break;
         }
         HuPrcVSleep();
     }
-    D_801152C0_mstory3[0].x = pos.x;
-    D_801152C0_mstory3[0].y = pos.y;
-    D_801152C0_mstory3[0].z = pos.z;
-    func_80107070_mstory3(D_80115BC0_mstory3[3].obj, &D_80115308_mstory3, 5);
-    D_80115BC0_mstory3[3].func = func_8010C7A0_mstory3;
+    mstory3_SpotReturnPathMario[0].x = pos.x;
+    mstory3_SpotReturnPathMario[0].y = pos.y;
+    mstory3_SpotReturnPathMario[0].z = pos.z;
+    mstory3_ObjRotTo(mstory3_ActorsMario[3].obj, &mstory3_StarTurnRotMario, 5);
+    mstory3_ActorsMario[3].func = mstory3_StarFaceRivalMario;
     while (TRUE) {
-        if (D_80115BC0_mstory3[2].state == 5) {
+        if (mstory3_ActorsMario[2].signal == 5) {
             break;
         }
         HuPrcVSleep();
     }
-    func_80107244_mstory3(D_80115BC0_mstory3[1].obj->model[1]);
+    mstory3_MotionEndWait(mstory3_ActorsMario[1].obj->model[1]);
     HuPrcSleep(30);
-    D_80115BC0_mstory3[1].unkC = 1;
-    D_80115BC0_mstory3[1].unk10 = 40;
-    Hu3DMotionSpeedSet(D_80115BC0_mstory3[0].obj->model[1], 0.25f);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[0].obj->model[1], HmfModelData[D_80115BC0_mstory3[0].obj->motion[10]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[2]].unk02, 0, 10, 2);
-    func_80107A18_mstory3(D_80115BC0_mstory3[1].obj, v, 180, 1);
-    D_80115BC0_mstory3[1].unkC = 0;
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[0].obj->model[1], HmfModelData[D_80115BC0_mstory3[0].obj->motion[0]].unk02, 0, 10, 2);
-    Hu3DMotionSpeedSet(D_80115BC0_mstory3[0].obj->model[1], 1.0f);
-    func_80106CF0_mstory3(D_80115BC0_mstory3[2].obj->model[1], D_80115C86_mstory3, D_80115C80_mstory3[0]);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[3]].unk02, 0, 10, 2);
+    mstory3_ActorsMario[1].motionSoundOn = 1;
+    mstory3_ActorsMario[1].motionSound = 40;
+    Hu3DMotionSpeedSet(mstory3_ActorsMario[0].obj->model[1], 0.25f);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[10]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[2]].unk02, 0, 10, 2);
+    mstory3_ObjMoveArc(mstory3_ActorsMario[1].obj, v, 180, 1);
+    mstory3_ActorsMario[1].motionSoundOn = 0;
+    Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionSpeedSet(mstory3_ActorsMario[0].obj->model[1], 1.0f);
+    mstory3_ModelFaceSet(mstory3_ActorsMario[2].obj->model[1], mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimMario[0]);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[3]].unk02, 0, 10, 2);
     HuPrcSleep(60);
-    func_80106CF0_mstory3(D_80115BC0_mstory3[2].obj->model[1], D_80115C86_mstory3, D_80115C80_mstory3[0]);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[0]].unk02, 0, 10, 2);
-    func_80107070_mstory3(D_80115BC0_mstory3[1].obj, &D_80115314_mstory3, 10);
-    if (D_80115C9C_mstory3 != 0) {
-        func_80106DE0_mstory3(D_80115BC0_mstory3[2].obj, &v[3], 15, 0);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[1]].unk02, 0, 10, 2);
-        func_80107070_mstory3(D_80115BC0_mstory3[1].obj, &D_8011535C_mstory3, 10);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[0].obj->model[1], HmfModelData[D_80115BC0_mstory3[0].obj->motion[0]].unk02, 0, 10, 2);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[5]].unk02, 0, 10, 0);
+    mstory3_ModelFaceSet(mstory3_ActorsMario[2].obj->model[1], mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimMario[0]);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[0]].unk02, 0, 10, 2);
+    mstory3_ObjRotTo(mstory3_ActorsMario[1].obj, &mstory3_RivalTurnRotMario, 10);
+    if (mstory3_PlayerChrMario != 0) {
+        mstory3_ObjMoveToEx(mstory3_ActorsMario[2].obj, &v[3], 15, 0);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[1]].unk02, 0, 10, 2);
+        mstory3_ObjRotTo(mstory3_ActorsMario[1].obj, &mstory3_RivalToTumbleRotMario, 10);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[0]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[5]].unk02, 0, 10, 0);
         HuPrcSleep(10);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[2].obj->model[1], HmfModelData[D_80115BC0_mstory3[2].obj->motion[2]].unk02, 0, 10, 2);
-        func_80107244_mstory3(D_80115BC0_mstory3[1].obj->model[1]);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[5]].unk02, 0, 10, 0);
-        func_80107244_mstory3(D_80115BC0_mstory3[1].obj->model[1]);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[0]].unk02, 0, 10, 2);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[2].obj->model[1], HmfModelData[D_80115BC0_mstory3[2].obj->motion[0]].unk02, 0, 10, 2);
-        D_80115BC0_mstory3[2].func = func_80108A94_mstory3;
-        func_80106DC4_mstory3(D_80115BC0_mstory3[2].obj, &v[4], 8);
-        func_80107070_mstory3(D_80115BC0_mstory3[2].obj, &D_80115320_mstory3, 10);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[1]].unk02, 0, 10, 2);
-        func_80107070_mstory3(D_80115BC0_mstory3[1].obj, &D_80115314_mstory3, 5);
-        Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[0]].unk02, 0, 10, 2);
-        D_80115BC0_mstory3[3].func = func_80108A94_mstory3;
-        D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
-        func_80107070_mstory3(D_80115BC0_mstory3[3].obj, &D_80115368_mstory3, 5);
-        func_80107070_mstory3(D_80115BC0_mstory3[0].obj, &D_80115374_mstory3, 5);
-        func_8010603C_mstory3();
-        func_80106090_mstory3(0x5A46);
-        func_8010606C_mstory3();
+        Hu3DMotionShiftSet(mstory3_ActorsMario[2].obj->model[1], HmfModelData[mstory3_ActorsMario[2].obj->motion[2]].unk02, 0, 10, 2);
+        mstory3_MotionEndWait(mstory3_ActorsMario[1].obj->model[1]);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[5]].unk02, 0, 10, 0);
+        mstory3_MotionEndWait(mstory3_ActorsMario[1].obj->model[1]);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[0]].unk02, 0, 10, 2);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[2].obj->model[1], HmfModelData[mstory3_ActorsMario[2].obj->motion[0]].unk02, 0, 10, 2);
+        mstory3_ActorsMario[2].func = mstory3_IdleStepMario;
+        mstory3_ObjMoveTo(mstory3_ActorsMario[2].obj, &v[4], 8);
+        mstory3_ObjRotTo(mstory3_ActorsMario[2].obj, &mstory3_TumbleTurnRotMario, 10);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[1]].unk02, 0, 10, 2);
+        mstory3_ObjRotTo(mstory3_ActorsMario[1].obj, &mstory3_RivalTurnRotMario, 5);
+        Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[0]].unk02, 0, 10, 2);
+        mstory3_ActorsMario[3].func = mstory3_IdleStepMario;
+        mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
+        mstory3_ObjRotTo(mstory3_ActorsMario[3].obj, &mstory3_StarEndRotMario, 5);
+        mstory3_ObjRotTo(mstory3_ActorsMario[0].obj, &mstory3_PlayerEndRotMario, 5);
+        mstory3_MesWinShow();
+        mstory3_MesSay(0x5A46);
+        mstory3_MesWinHide();
     } else {
         for (i = 0; i < 2; i++) {
-            func_80106DE0_mstory3(D_80115BC0_mstory3[2].obj, &v[3], 15, 0);
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[1]].unk02, 0, 10, 2);
-            func_80107070_mstory3(D_80115BC0_mstory3[1].obj, &D_8011535C_mstory3, 10);
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[0].obj->model[1], HmfModelData[D_80115BC0_mstory3[0].obj->motion[0]].unk02, 0, 10, 2);
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[5]].unk02, 0, 10, 0);
+            mstory3_ObjMoveToEx(mstory3_ActorsMario[2].obj, &v[3], 15, 0);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[1]].unk02, 0, 10, 2);
+            mstory3_ObjRotTo(mstory3_ActorsMario[1].obj, &mstory3_RivalToTumbleRotMario, 10);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[0]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[5]].unk02, 0, 10, 0);
             HuPrcSleep(10);
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[2].obj->model[1], HmfModelData[D_80115BC0_mstory3[2].obj->motion[2]].unk02, 0, 10, 2);
-            func_80107244_mstory3(D_80115BC0_mstory3[1].obj->model[1]);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[2].obj->model[1], HmfModelData[mstory3_ActorsMario[2].obj->motion[2]].unk02, 0, 10, 2);
+            mstory3_MotionEndWait(mstory3_ActorsMario[1].obj->model[1]);
             if (i == 0) {
-                Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[5]].unk02, 0, 10, 0);
-                func_80107244_mstory3(D_80115BC0_mstory3[1].obj->model[1]);
+                Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[5]].unk02, 0, 10, 0);
+                mstory3_MotionEndWait(mstory3_ActorsMario[1].obj->model[1]);
             }
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[0]].unk02, 0, 10, 2);
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[2].obj->model[1], HmfModelData[D_80115BC0_mstory3[2].obj->motion[0]].unk02, 0, 10, 2);
-            D_80115BC0_mstory3[2].func = func_80108A94_mstory3;
-            func_80106DC4_mstory3(D_80115BC0_mstory3[2].obj, &v[4], 8);
-            func_80107070_mstory3(D_80115BC0_mstory3[2].obj, &D_80115320_mstory3, 10);
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[1]].unk02, 0, 10, 2);
-            func_80107070_mstory3(D_80115BC0_mstory3[1].obj, &D_80115314_mstory3, 5);
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[0]].unk02, 0, 10, 2);
-            D_80115BC0_mstory3[3].func = func_80108A94_mstory3;
-            D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
-            func_80107070_mstory3(D_80115BC0_mstory3[3].obj, &D_80115368_mstory3, 5);
-            func_80107070_mstory3(D_80115BC0_mstory3[0].obj, &D_80115374_mstory3, 5);
-            func_8010603C_mstory3();
-            D_80115BC0_mstory3[1].func = func_8010BBB4_mstory3;
-            func_80106090_mstory3(i + 0x5B39);
-            func_8010606C_mstory3();
-            Hu3DMotionShiftSet(D_80115BC0_mstory3[0].obj->model[1], HmfModelData[D_80115BC0_mstory3[0].obj->motion[8]].unk02, 0, 10, 0);
-            func_80107244_mstory3(D_80115BC0_mstory3[0].obj->model[1]);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[0]].unk02, 0, 10, 2);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[2].obj->model[1], HmfModelData[mstory3_ActorsMario[2].obj->motion[0]].unk02, 0, 10, 2);
+            mstory3_ActorsMario[2].func = mstory3_IdleStepMario;
+            mstory3_ObjMoveTo(mstory3_ActorsMario[2].obj, &v[4], 8);
+            mstory3_ObjRotTo(mstory3_ActorsMario[2].obj, &mstory3_TumbleTurnRotMario, 10);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[1]].unk02, 0, 10, 2);
+            mstory3_ObjRotTo(mstory3_ActorsMario[1].obj, &mstory3_RivalTurnRotMario, 5);
+            Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[0]].unk02, 0, 10, 2);
+            mstory3_ActorsMario[3].func = mstory3_IdleStepMario;
+            mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
+            mstory3_ObjRotTo(mstory3_ActorsMario[3].obj, &mstory3_StarEndRotMario, 5);
+            mstory3_ObjRotTo(mstory3_ActorsMario[0].obj, &mstory3_PlayerEndRotMario, 5);
+            mstory3_MesWinShow();
+            mstory3_ActorsMario[1].func = mstory3_RivalActMario;
+            mstory3_MesSay(i + 0x5B39);
+            mstory3_MesWinHide();
+            Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[8]].unk02, 0, 10, 0);
+            mstory3_MotionEndWait(mstory3_ActorsMario[0].obj->model[1]);
         }
-        func_80107244_mstory3(D_80115BC0_mstory3[1].obj->model[1]);
+        mstory3_MotionEndWait(mstory3_ActorsMario[1].obj->model[1]);
     }
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[0].obj->model[1], HmfModelData[D_80115BC0_mstory3[0].obj->motion[0]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[1]].unk02, 0, 10, 2);
-    D_80115BC0_mstory3[1].func = func_8010B63C_mstory3;
-    D_80115BC0_mstory3[2].func = func_8010C17C_mstory3;
-    D_80115BC0_mstory3[3].func = func_8010C7C0_mstory3;
-    path[1] = func_80107D80_mstory3(D_801152C0_mstory3, 0);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[0].obj->model[1], HmfModelData[mstory3_ActorsMario[0].obj->motion[0]].unk02, 0, 10, 2);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[1]].unk02, 0, 10, 2);
+    mstory3_ActorsMario[1].func = mstory3_RivalStepUpMario;
+    mstory3_ActorsMario[2].func = mstory3_TumbleDescendMario;
+    mstory3_ActorsMario[3].func = mstory3_StarTurnAMario;
+    path[1] = mstory3_PathCreate(mstory3_SpotReturnPathMario, 0);
     for (i = 0; i < 50.0f; i++) {
         t = i * 0.02f;
-        func_80108084_mstory3(path[1], t * t, &pos);
-        Hu3DModelPosSet(D_80115BC0_mstory3[4].obj->model[1], pos.x, pos.y, pos.z);
-        HuParticleEmitterPosSet(D_80115BC0_mstory3[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
+        mstory3_PathEval(path[1], t * t, &pos);
+        Hu3DModelPosSet(mstory3_ActorsMario[4].obj->model[1], pos.x, pos.y, pos.z);
+        HuParticleEmitterPosSet(mstory3_ActorsMario[4].obj->model[2], pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
-    func_8010892C_mstory3(path[1]);
-    Hu3DModelAttrChange(D_80115BC0_mstory3[4].obj->model[1], 4, 4);
-    Hu3DModelAttrChange(D_80115BC0_mstory3[4].obj->model[2], 4, 4);
-    HuParticleFlagSet(D_80115BC0_mstory3[4].obj->model[2], 1, 0);
+    mstory3_PathFree(path[1]);
+    Hu3DModelAttrChange(mstory3_ActorsMario[4].obj->model[1], 4, 4);
+    Hu3DModelAttrChange(mstory3_ActorsMario[4].obj->model[2], 4, 4);
+    HuParticleFlagSet(mstory3_ActorsMario[4].obj->model[2], 1, 0);
     HuPrcSleep(5);
-    func_80106CF0_mstory3(D_80115BC0_mstory3[2].obj->model[1], D_80115C86_mstory3, D_80115C84_mstory3);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[2].obj->model[1], HmfModelData[D_80115BC0_mstory3[2].obj->motion[1]].unk02, 0, 10, 2);
-    D_80115BC0_mstory3[2].func = func_8010C490_mstory3;
+    mstory3_ModelFaceSet(mstory3_ActorsMario[2].obj->model[1], mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimCMario);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[2].obj->model[1], HmfModelData[mstory3_ActorsMario[2].obj->motion[1]].unk02, 0, 10, 2);
+    mstory3_ActorsMario[2].func = mstory3_TumbleFacePlayerMario;
     HuPrcSleep(10);
-    func_80106DC4_mstory3(D_80115BC0_mstory3[2].obj, &v[5], 60);
+    mstory3_ObjMoveTo(mstory3_ActorsMario[2].obj, &v[5], 60);
     HuPrcSleep(30);
-    D_80115BC0_mstory3[2].func = func_80108A94_mstory3;
-    func_80107070_mstory3(D_80115BC0_mstory3[2].obj, &D_8011532C_mstory3, 10);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(D_80115C9C_mstory3 == 0 ? 0x5A47 : 0x5B3B);
-    func_8010606C_mstory3();
+    mstory3_ActorsMario[2].func = mstory3_IdleStepMario;
+    mstory3_ObjRotTo(mstory3_ActorsMario[2].obj, &mstory3_TumbleEndRotMario, 10);
+    mstory3_MesWinShow();
+    mstory3_MesSay(mstory3_PlayerChrMario == 0 ? 0x5A47 : 0x5B3B);
+    mstory3_MesWinHide();
     HuPrcSleep(30);
-    D_80115C88_mstory3 = 1;
-    v[2].y = v[1].y = HmfModelData[D_80115BC0_mstory3[3].obj->model[1]].pos.y;
-    func_80106DC4_mstory3(D_80115BC0_mstory3[3].obj, &v[1], 3);
+    mstory3_StarHoldFMario = 1;
+    v[2].y = v[1].y = HmfModelData[mstory3_ActorsMario[3].obj->model[1]].pos.y;
+    mstory3_ObjMoveTo(mstory3_ActorsMario[3].obj, &v[1], 3);
     HuAudFXPlay(0x217);
-    D_80115BC0_mstory3[2].func = func_8010C23C_mstory3;
-    D_80115BC0_mstory3[3].func = func_8010C810_mstory3;
-    D_80115BC0_mstory3[0].func = func_8010ACBC_mstory3;
-    D_80115BC0_mstory3[1].func = func_8010B72C_mstory3;
-    HuAudFXPlayPlayerChecked(D_80115C9C_mstory3 + 0x2AC, 0);
-    HuAudFXPlayPlayerChecked(D_80115C9E_mstory3 + 0x2AC, 1);
-    D_80115C88_mstory3 = 0;
-    func_80106DE0_mstory3(D_80115BC0_mstory3[3].obj, &v[2], 5, 0);
+    mstory3_ActorsMario[2].func = mstory3_TumbleMoveAwayMario;
+    mstory3_ActorsMario[3].func = mstory3_StarTurnBMario;
+    mstory3_ActorsMario[0].func = mstory3_PlayerMoveAMario;
+    mstory3_ActorsMario[1].func = mstory3_RivalMoveAMario;
+    HuAudFXPlayPlayerChecked(mstory3_PlayerChrMario + 0x2AC, 0);
+    HuAudFXPlayPlayerChecked(mstory3_RivalChrMario + 0x2AC, 1);
+    mstory3_StarHoldFMario = 0;
+    mstory3_ObjMoveToEx(mstory3_ActorsMario[3].obj, &v[2], 5, 0);
     while (TRUE) {
-        if (D_80115BC0_mstory3[2].state == 1) {
+        if (mstory3_ActorsMario[2].signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
     HuPrcSleep(10);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[3].obj->model[1], HmfModelData[D_80115BC0_mstory3[3].obj->motion[1]].unk02, 0, 10, 2);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(D_80115C9C_mstory3 != 0 ? 0x5A48 : 0x5B3C);
-    func_8010606C_mstory3();
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[3].obj->model[1], HmfModelData[D_80115BC0_mstory3[3].obj->motion[0]].unk02, 0, 10, 2);
-    D_80115BC0_mstory3[0].func = func_8010AF28_mstory3;
-    D_80115BC0_mstory3[1].func = func_8010B998_mstory3;
+    Hu3DMotionShiftSet(mstory3_ActorsMario[3].obj->model[1], HmfModelData[mstory3_ActorsMario[3].obj->motion[1]].unk02, 0, 10, 2);
+    mstory3_MesWinShow();
+    mstory3_MesSay(mstory3_PlayerChrMario != 0 ? 0x5A48 : 0x5B3C);
+    mstory3_MesWinHide();
+    Hu3DMotionShiftSet(mstory3_ActorsMario[3].obj->model[1], HmfModelData[mstory3_ActorsMario[3].obj->motion[0]].unk02, 0, 10, 2);
+    mstory3_ActorsMario[0].func = mstory3_PlayerMoveBMario;
+    mstory3_ActorsMario[1].func = mstory3_RivalMoveBMario;
     while (TRUE) {
-        if (D_80115BC0_mstory3[0].state == 10 && D_80115BC0_mstory3[1].state == 10) {
+        if (mstory3_ActorsMario[0].signal == 10 && mstory3_ActorsMario[1].signal == 10) {
             break;
         }
         HuPrcVSleep();
     }
     HuPrcSleep(30);
-    func_80105E8C_mstory3();
-    D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[3].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[2].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[4].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[1].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[5].func = func_80108A94_mstory3;
+    mstory3_ExitSetA();
+    mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[3].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[2].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[4].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[1].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[5].func = mstory3_IdleStepMario;
 }
 
 typedef struct MsMotTbl {
     s32 v[8][3];
 } MsMotTbl;
 extern s32 D_800A178C_main[][6];
-extern char *D_80115380_mstory3[];
-extern s16 D_80115C8A_mstory3[3];
-extern void (*D_80115BC4_mstory3)(omObjData *);
+extern char *mstory3_PlayerFaceNamesMario[];
+extern s16 mstory3_PlayerFaceAnimMario[3];
+extern void (*mstory3_PlayerFuncMario)(omObjData *);
 s16 HuAnimDataRead(void *);
 void HmfAnimFlagSet(s16, s32, s32);
-extern s16 D_80115C90_mstory3;
-void func_8010A7C8_mstory3(void);
-void func_8010A23C_mstory3(void) {
+extern s16 mstory3_PlayerFaceSlotMario;
+void mstory3_PlayerIdleMario(void);
+// Create the player character and run its steps.
+void mstory3_PlayerProcMario(void) {
     MsMotTbl tbl = { {
         { 0x40, 0x3E, 0x42 },
         { 0x4B, 0x48, 0x4D },
@@ -782,59 +793,60 @@ void func_8010A23C_mstory3(void) {
     void *data;
 
     obj = omAddObj(10, 20, 20, -1, NULL);
-    D_80115BC0_mstory3[0].obj = obj;
-    D_80115BC0_mstory3[0].state = 0;
-    D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[0].unkC = 0;
-    D_80115BC0_mstory3[0].unk10 = 0x1F;
-    obj->model[1] = ModelRead3(D_800A178C_main[D_80115C9C_mstory3][0] | D_800A178C_main[D_80115C9C_mstory3][2], 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80115C9A_mstory3);
+    mstory3_ActorsMario[0].obj = obj;
+    mstory3_ActorsMario[0].signal = 0;
+    mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[0].motionSoundOn = 0;
+    mstory3_ActorsMario[0].motionSound = 0x1F;
+    obj->model[1] = ModelRead3(D_800A178C_main[mstory3_PlayerChrMario][0] | D_800A178C_main[mstory3_PlayerChrMario][2], 0x2A9);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootMario);
     obj->model[3] = ModelRead3(0x1D000A, 0x2B9);
     obj->model[4] = ModelRead3(0x83, 0x2B9);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     Hu3DModelAttrChange(obj->model[4], 4, 4);
-    MotionRead(obj, 0, HuCharDataIdGet(D_80115C9C_mstory3, 0));
-    MotionRead(obj, 1, HuCharDataIdGet(D_80115C9C_mstory3, 1));
-    MotionRead(obj, 2, HuCharDataIdGet(D_80115C9C_mstory3, 2));
-    MotionRead(obj, 3, tbl.v[D_80115C9C_mstory3][0] | 0x1D0000);
-    MotionRead(obj, 4, tbl.v[D_80115C9C_mstory3][1] | 0x1D0000);
-    MotionRead(obj, 5, HuCharDataIdGet(D_80115C9C_mstory3, 0x72));
-    MotionRead(obj, 6, HuCharDataIdGet(D_80115C9C_mstory3, 0x21));
-    MotionRead(obj, 7, HuCharDataIdGet(D_80115C9C_mstory3, 0x33));
-    MotionRead(obj, 8, tbl.v[D_80115C9C_mstory3][2] | 0x1D0000);
-    MotionRead(obj, 9, HuCharDataIdGet(D_80115C9C_mstory3, 0x9B));
-    MotionRead(obj, 10, HuCharDataIdGet(D_80115C9C_mstory3, 0x9C));
+    MotionRead(obj, 0, HuCharDataIdGet(mstory3_PlayerChrMario, 0));
+    MotionRead(obj, 1, HuCharDataIdGet(mstory3_PlayerChrMario, 1));
+    MotionRead(obj, 2, HuCharDataIdGet(mstory3_PlayerChrMario, 2));
+    MotionRead(obj, 3, tbl.v[mstory3_PlayerChrMario][0] | 0x1D0000);
+    MotionRead(obj, 4, tbl.v[mstory3_PlayerChrMario][1] | 0x1D0000);
+    MotionRead(obj, 5, HuCharDataIdGet(mstory3_PlayerChrMario, 0x72));
+    MotionRead(obj, 6, HuCharDataIdGet(mstory3_PlayerChrMario, 0x21));
+    MotionRead(obj, 7, HuCharDataIdGet(mstory3_PlayerChrMario, 0x33));
+    MotionRead(obj, 8, tbl.v[mstory3_PlayerChrMario][2] | 0x1D0000);
+    MotionRead(obj, 9, HuCharDataIdGet(mstory3_PlayerChrMario, 0x9B));
+    MotionRead(obj, 10, HuCharDataIdGet(mstory3_PlayerChrMario, 0x9C));
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     Hu3DModelPosSet(obj->model[1], -120.0f, 0.0f, 480.0f);
     Hu3DModelPosSet(obj->model[2], -120.0f, -5.0f, 480.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 162.4f, 0.0f);
-    if (D_80115C9C_mstory3 == 5) {
+    if (mstory3_PlayerChrMario == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
     }
-    data = DataRead(HuCharDataIdGet(D_80115C9C_mstory3, 0xA4));
-    D_80115C8A_mstory3[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_80115380_mstory3[D_80115C9C_mstory3]);
+    data = DataRead(HuCharDataIdGet(mstory3_PlayerChrMario, 0xA4));
+    mstory3_PlayerFaceAnimMario[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory3_PlayerFaceNamesMario[mstory3_PlayerChrMario]);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_80115C8A_mstory3[0], 1, 0);
-    HmfAnimBankSet(D_80115C8A_mstory3[0], 0);
-    D_80115C90_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115C8A_mstory3[0], 0, D_80115380_mstory3[D_80115C9C_mstory3]);
-    data = DataRead(HuCharDataIdGet(D_80115C9C_mstory3, 0xA9));
-    D_80115C8A_mstory3[1] = HuAnimDataRead(data);
+    HmfAnimFlagSet(mstory3_PlayerFaceAnimMario[0], 1, 0);
+    HmfAnimBankSet(mstory3_PlayerFaceAnimMario[0], 0);
+    mstory3_PlayerFaceSlotMario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_PlayerFaceAnimMario[0], 0, mstory3_PlayerFaceNamesMario[mstory3_PlayerChrMario]);
+    data = DataRead(HuCharDataIdGet(mstory3_PlayerChrMario, 0xA9));
+    mstory3_PlayerFaceAnimMario[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115C90_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115C8A_mstory3[0], 0, D_80115380_mstory3[D_80115C9C_mstory3]);
-    data = DataRead(HuCharDataIdGet(D_80115C9C_mstory3, 0xAA));
-    D_80115C8A_mstory3[2] = HuAnimDataRead(data);
+    mstory3_PlayerFaceSlotMario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_PlayerFaceAnimMario[0], 0, mstory3_PlayerFaceNamesMario[mstory3_PlayerChrMario]);
+    data = DataRead(HuCharDataIdGet(mstory3_PlayerChrMario, 0xAA));
+    mstory3_PlayerFaceAnimMario[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_80106CF0_mstory3(obj->model[1], D_80115C90_mstory3, D_80115C8A_mstory3[0]);
-    omPrcSetDestructor(0, func_8010A7C8_mstory3);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_PlayerFaceSlotMario, mstory3_PlayerFaceAnimMario[0]);
+    omPrcSetDestructor(0, mstory3_PlayerIdleMario);
     while (TRUE) {
-        D_80115BC0_mstory3[0].func(obj);
+        mstory3_ActorsMario[0].func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010A7C8_mstory3(void) {
+// Destructor of the player process; does nothing.
+void mstory3_PlayerIdleMario(void) {
 }
 
 const char D_80115668_mstory3[] = "c301l_0_DEF";
@@ -853,7 +865,8 @@ const char D_801156B0_mstory3[] = "c001l_0_DEF";
 
 const char D_801156BC_mstory3[] = "c000l_0_DEF";
 
-void func_8010A7D0_mstory3(omObjData *obj) {
+// Take out the item and show it.
+void mstory3_PlayerHoldItemMario(omObjData *obj) {
     s16 model = obj->model[1];
 
     HuPrcSleep(20);
@@ -861,15 +874,16 @@ void func_8010A7D0_mstory3(omObjData *obj) {
     Hu3DModelHookSet(obj->model[3], obj->model[1], "item_hook");
     Hu3DModelAttrChange(obj->model[3], 4, 0);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
-    func_80107244_mstory3(model);
+    mstory3_MotionEndWait(model);
     Hu3DMotionShiftSet(model, HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
-    func_80107244_mstory3(model);
-    D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[0].state = 1;
+    mstory3_MotionEndWait(model);
+    mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[0].signal = 1;
 }
 
-void func_8010AB34_mstory3(s32);
-void func_8010A8EC_mstory3(omObjData *obj) {
+void mstory3_PlayerFaceRivalMario(s32);
+// Play the item motions backward to put it away.
+void mstory3_PlayerActAMario(omObjData *obj) {
     s16 model = obj->model[1];
     f32 frame;
 
@@ -892,85 +906,90 @@ void func_8010A8EC_mstory3(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
-    D_80115BC0_mstory3[0].func = func_8010AB34_mstory3;
+    mstory3_ActorsMario[0].func = mstory3_PlayerFaceRivalMario;
 }
 
-void func_8010AB34_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115BD4_mstory3);
+// Keep the player turned to the rival.
+void mstory3_PlayerFaceRivalMario(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjMario);
 }
 
-extern s16 D_80115C8E_mstory3;
-extern s16 D_80115C96_mstory3;
-extern s16 D_80115C98_mstory3;
-void func_8010733C_mstory3(omObjData *obj, f32 height, s32 time);
+extern s16 mstory3_PlayerFaceAnimCMario;
+extern s16 mstory3_RivalFaceAnimCMario;
+extern s16 mstory3_RivalFaceSlotMario;
+void mstory3_ObjJump(omObjData *obj, f32 height, s32 time);
 
-void func_8010AB54_mstory3(omObjData *obj) {
+// Jump forward, then change the faces.
+void mstory3_PlayerStepUpMario(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    D_80115BC0_mstory3[0].unkC = 1;
-    D_80115BC0_mstory3[0].unk10 = 31;
-    func_8010733C_mstory3(obj, 3.5f, 15);
-    func_80106CF0_mstory3(obj->model[1], D_80115C90_mstory3, D_80115C8E_mstory3);
-    func_80106CF0_mstory3(D_80115BC0_mstory3[1].obj->model[1], D_80115C98_mstory3, D_80115C96_mstory3);
-    D_80115BC0_mstory3[0].unkC = 0;
+    mstory3_ActorsMario[0].motionSoundOn = 1;
+    mstory3_ActorsMario[0].motionSound = 31;
+    mstory3_ObjJump(obj, 3.5f, 15);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_PlayerFaceSlotMario, mstory3_PlayerFaceAnimCMario);
+    mstory3_ModelFaceSet(mstory3_ActorsMario[1].obj->model[1], mstory3_RivalFaceSlotMario, mstory3_RivalFaceAnimCMario);
+    mstory3_ActorsMario[0].motionSoundOn = 0;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 10, 2);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[4]].unk02, 0, 10, 2);
-    D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
+    Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[4]].unk02, 0, 10, 2);
+    mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
 }
 
-const Vec D_801156D4_mstory3 = { 0.0f, 180.0f, 0.0f };
-void func_8010ACBC_mstory3(omObjData *obj) {
-    Vec end = D_801156D4_mstory3;
+const Vec mstory3_PlayerMoveARotMario = { 0.0f, 180.0f, 0.0f };
+// First move of the player into place.
+void mstory3_PlayerMoveAMario(omObjData *obj) {
+    Vec end = mstory3_PlayerMoveARotMario;
     Vec start = { HmfModelData[obj->model[1]].pos.x - 5.0f, HmfModelData[obj->model[1]].pos.y, 500.0f };
 
-    func_80106CF0_mstory3(obj->model[1], D_80115C90_mstory3, D_80115C8A_mstory3[1]);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_PlayerFaceSlotMario, mstory3_PlayerFaceAnimMario[1]);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelPosSet(obj->model[4], HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, HmfModelData[obj->model[1]].pos.z);
     Hu3DModelAttrChange(obj->model[4], 4, 0);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
-    func_80106DC4_mstory3(obj, &start, 10);
-    func_80107244_mstory3(obj->model[1]);
+    mstory3_ObjMoveTo(obj, &start, 10);
+    mstory3_MotionEndWait(obj->model[1]);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &end, 10);
+    mstory3_ObjRotTo(obj, &end, 10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    func_80106CF0_mstory3(obj->model[1], D_80115C90_mstory3, D_80115C8A_mstory3[0]);
-    D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
+    mstory3_ModelFaceSet(obj->model[1], mstory3_PlayerFaceSlotMario, mstory3_PlayerFaceAnimMario[0]);
+    mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
 }
 
-extern s32 D_80115BDC_mstory3;
-void func_8010C3F4_mstory3();
-void func_8010AF28_mstory3(omObjData *obj) {
-    Vec end = D_801156E0_mstory3;
+extern s32 mstory3_RivalSignalMario;
+void mstory3_TumbleSettleMario();
+// Second move of the player: walk off.
+void mstory3_PlayerMoveBMario(omObjData *obj) {
+    Vec end = mstory3_FrontRotMario;
     Vec start = { HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, 1200.0f };
 
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &end, 10);
-    D_80115BC0_mstory3[2].func = func_8010C3F4_mstory3;
-    HuAudFXPlayPlayerChecked(D_80115C9C_mstory3 + 0x275, 0);
+    mstory3_ObjRotTo(obj, &end, 10);
+    mstory3_ActorsMario[2].func = mstory3_TumbleSettleMario;
+    HuAudFXPlayPlayerChecked(mstory3_PlayerChrMario + 0x275, 0);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].unk02, 0, 10, 0);
-    func_80107244_mstory3(obj->model[1]);
-    D_80115BC0_mstory3[0].state = 10;
+    mstory3_MotionEndWait(obj->model[1]);
+    mstory3_ActorsMario[0].signal = 10;
     while (TRUE) {
-        if (D_80115BDC_mstory3 == 10) {
+        if (mstory3_RivalSignalMario == 10) {
             break;
         }
         HuPrcVSleep();
     }
-    D_80115BC0_mstory3[0].unkC = 1;
-    D_80115BC0_mstory3[0].unk10 = 0x28;
+    mstory3_ActorsMario[0].motionSoundOn = 1;
+    mstory3_ActorsMario[0].motionSound = 0x28;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
     HuPrcSleep(10);
-    func_80106DC4_mstory3(obj, &start, 60);
-    D_80115BC0_mstory3[0].unkC = 0;
-    D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
+    mstory3_ObjMoveTo(obj, &start, 60);
+    mstory3_ActorsMario[0].motionSoundOn = 0;
+    mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
 }
 
-extern char *D_801153A0_mstory3[];
-extern const Vec D_80115554_mstory3;
-extern Vec D_80115C44_mstory3;
-extern s16 D_80115C92_mstory3[];
-void func_8010B634_mstory3(void);
+extern char *mstory3_RivalFaceNamesMario[];
+extern const Vec mstory3_RivalStartPosMario;
+extern Vec mstory3_RivalPosMario;
+extern s16 mstory3_RivalFaceAnimMario[];
+void mstory3_RivalIdleMario(void);
 
-void func_8010B154_mstory3(void) {
+// Create the rival and run its steps.
+void mstory3_RivalProcMario(void) {
     s16 chr[2];
     s32 mot[2];
     s32 two;
@@ -982,20 +1001,20 @@ void func_8010B154_mstory3(void) {
     chr[1] = 1;
     mot[0] = 0x3B;
     mot[1] = 0x44;
-    two = D_80115C9C_mstory3 == 0;
+    two = mstory3_PlayerChrMario == 0;
     alt = two;
     obj = omAddObj(10, 20, 20, -1, NULL);
-    D_80115BC0_mstory3[1].obj = obj;
-    D_80115BC0_mstory3[1].state = 0;
-    D_80115BC0_mstory3[1].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[1].unkC = 0;
-    D_80115BC0_mstory3[1].unk10 = 0x1F;
+    mstory3_ActorsMario[1].obj = obj;
+    mstory3_ActorsMario[1].signal = 0;
+    mstory3_ActorsMario[1].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[1].motionSoundOn = 0;
+    mstory3_ActorsMario[1].motionSound = 0x1F;
     if (!two) {
         obj->model[1] = ModelRead3(0x200A0, 0x2A9);
     } else {
         obj->model[1] = ModelRead3(0x300A0, 0x2A9);
     }
-    obj->model[2] = Hu3DModelLink(D_80115C9A_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootMario);
     obj->model[3] = ModelRead3(0x83, 0x2B9);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -1009,165 +1028,173 @@ void func_8010B154_mstory3(void) {
     MotionRead(obj, 6, HuCharDataIdGet(chr[alt], 0x21));
     MotionRead(obj, 7, HuCharDataIdGet(chr[alt], 0x33));
     MotionRead(obj, 8, HuCharDataIdGet(chr[alt], 0x2F));
-    if (D_80115C9C_mstory3 == 0) {
+    if (mstory3_PlayerChrMario == 0) {
         MotionRead(obj, 9, 0x1D0045);
     }
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    D_80115C44_mstory3 = D_80115554_mstory3;
-    Hu3DModelPosSet(obj->model[1], D_80115C44_mstory3.x, D_80115C44_mstory3.y, D_80115C44_mstory3.z);
-    Hu3DModelPosSet(obj->model[2], D_80115C44_mstory3.x, D_80115C44_mstory3.y - -5.0f, D_80115C44_mstory3.z);
+    mstory3_RivalPosMario = mstory3_RivalStartPosMario;
+    Hu3DModelPosSet(obj->model[1], mstory3_RivalPosMario.x, mstory3_RivalPosMario.y, mstory3_RivalPosMario.z);
+    Hu3DModelPosSet(obj->model[2], mstory3_RivalPosMario.x, mstory3_RivalPosMario.y - -5.0f, mstory3_RivalPosMario.z);
     Hu3DModelRotSet(obj->model[1], 0.0f, -14.48f, 0.0f);
     data = DataRead(HuCharDataIdGet(chr[alt], 0xA4));
-    D_80115C92_mstory3[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_801153A0_mstory3[alt]);
+    mstory3_RivalFaceAnimMario[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory3_RivalFaceNamesMario[alt]);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_80115C92_mstory3[0], 1, 0);
-    HmfAnimBankSet(D_80115C92_mstory3[0], 0);
-    D_80115C98_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115C92_mstory3[0], 0, D_801153A0_mstory3[alt]);
+    HmfAnimFlagSet(mstory3_RivalFaceAnimMario[0], 1, 0);
+    HmfAnimBankSet(mstory3_RivalFaceAnimMario[0], 0);
+    mstory3_RivalFaceSlotMario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_RivalFaceAnimMario[0], 0, mstory3_RivalFaceNamesMario[alt]);
     data = DataRead(HuCharDataIdGet(chr[alt], 0xA9));
-    D_80115C92_mstory3[1] = HuAnimDataRead(data);
+    mstory3_RivalFaceAnimMario[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115C98_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115C92_mstory3[0], 0, D_801153A0_mstory3[alt]);
+    mstory3_RivalFaceSlotMario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_RivalFaceAnimMario[0], 0, mstory3_RivalFaceNamesMario[alt]);
     data = DataRead(HuCharDataIdGet(chr[alt], 0xAA));
-    D_80115C92_mstory3[2] = HuAnimDataRead(data);
+    mstory3_RivalFaceAnimMario[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_80106CF0_mstory3(obj->model[1], D_80115C98_mstory3, D_80115C92_mstory3[0]);
-    omPrcSetDestructor(0, func_8010B634_mstory3);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_RivalFaceSlotMario, mstory3_RivalFaceAnimMario[0]);
+    omPrcSetDestructor(0, mstory3_RivalIdleMario);
     while (TRUE) {
-        D_80115BC0_mstory3[1].func(obj);
+        mstory3_ActorsMario[1].func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010B634_mstory3(void) {
+// Destructor of the rival process; does nothing.
+void mstory3_RivalIdleMario(void) {
 }
 
-void func_8010AB54_mstory3(omObjData *obj);
+void mstory3_PlayerStepUpMario(omObjData *obj);
 
-void func_8010B63C_mstory3(omObjData *obj) {
-    D_80115BC0_mstory3[1].unkC = 1;
-    D_80115BC0_mstory3[1].unk10 = 31;
+// Jump forward, then let the player jump.
+void mstory3_RivalStepUpMario(omObjData *obj) {
+    mstory3_ActorsMario[1].motionSoundOn = 1;
+    mstory3_ActorsMario[1].motionSound = 31;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_8010733C_mstory3(obj, 4.5f, 15);
-    D_80115BC0_mstory3[1].unkC = 0;
+    mstory3_ObjJump(obj, 4.5f, 15);
+    mstory3_ActorsMario[1].motionSoundOn = 0;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    D_80115BC0_mstory3[1].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[0].func = func_8010AB54_mstory3;
+    mstory3_ActorsMario[1].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[0].func = mstory3_PlayerStepUpMario;
 }
 
-extern const Vec D_801156EC_mstory3;
-void func_8010B72C_mstory3(omObjData *obj) {
-    Vec end = D_801156EC_mstory3;
+extern const Vec mstory3_RivalMoveARotMario;
+// First move of the rival into place.
+void mstory3_RivalMoveAMario(omObjData *obj) {
+    Vec end = mstory3_RivalMoveARotMario;
     Vec start = { HmfModelData[obj->model[1]].pos.x + 5.0f, HmfModelData[obj->model[1]].pos.y, 500.0f };
 
-    func_80106CF0_mstory3(obj->model[1], D_80115C98_mstory3, D_80115C92_mstory3[1]);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_RivalFaceSlotMario, mstory3_RivalFaceAnimMario[1]);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     Hu3DModelPosSet(obj->model[3], HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, HmfModelData[obj->model[1]].pos.z);
     Hu3DModelAttrChange(obj->model[3], 4, 0);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
-    func_80106DC4_mstory3(obj, &start, 10);
-    func_80107244_mstory3(obj->model[1]);
+    mstory3_ObjMoveTo(obj, &start, 10);
+    mstory3_MotionEndWait(obj->model[1]);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &end, 10);
+    mstory3_ObjRotTo(obj, &end, 10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    func_80106CF0_mstory3(obj->model[1], D_80115C98_mstory3, D_80115C92_mstory3[0]);
-    D_80115BC0_mstory3[1].func = func_80108A94_mstory3;
+    mstory3_ModelFaceSet(obj->model[1], mstory3_RivalFaceSlotMario, mstory3_RivalFaceAnimMario[0]);
+    mstory3_ActorsMario[1].func = mstory3_IdleStepMario;
 }
 
-extern s32 D_80115BC8_mstory3;
-void func_8010B998_mstory3(omObjData *obj) {
-    Vec end = D_801156E0_mstory3;
+extern s32 mstory3_PlayerSignalMario;
+// Second move of the rival: walk off.
+void mstory3_RivalMoveBMario(omObjData *obj) {
+    Vec end = mstory3_FrontRotMario;
     Vec start = { HmfModelData[obj->model[1]].pos.x, HmfModelData[obj->model[1]].pos.y, 1200.0f };
 
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &end, 10);
-    HuAudFXPlayPlayerChecked(D_80115C9E_mstory3 + 0x275, 1);
+    mstory3_ObjRotTo(obj, &end, 10);
+    HuAudFXPlayPlayerChecked(mstory3_RivalChrMario + 0x275, 1);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[7]].unk02, 0, 10, 0);
-    func_80107244_mstory3(obj->model[1]);
-    D_80115BC0_mstory3[1].state = 10;
+    mstory3_MotionEndWait(obj->model[1]);
+    mstory3_ActorsMario[1].signal = 10;
     while (TRUE) {
-        if (D_80115BC8_mstory3 == 10) {
+        if (mstory3_PlayerSignalMario == 10) {
             break;
         }
         HuPrcVSleep();
     }
-    D_80115BC0_mstory3[1].unkC = 1;
-    D_80115BC0_mstory3[1].unk10 = 0x28;
+    mstory3_ActorsMario[1].motionSoundOn = 1;
+    mstory3_ActorsMario[1].motionSound = 0x28;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
     HuPrcSleep(10);
-    func_80106DC4_mstory3(obj, &start, 60);
-    D_80115BC0_mstory3[1].unkC = 0;
-    D_80115BC0_mstory3[0].func = func_80108A94_mstory3;
+    mstory3_ObjMoveTo(obj, &start, 60);
+    mstory3_ActorsMario[1].motionSoundOn = 0;
+    mstory3_ActorsMario[0].func = mstory3_IdleStepMario;
 }
 
-void func_8010BBB4_mstory3(omObjData *obj) {
-    omObjData *other = D_80115BD4_mstory3;
+// The rival plays a motion and waits for it to end.
+void mstory3_RivalActMario(omObjData *obj) {
+    omObjData *other = mstory3_RivalObjMario;
 
     Hu3DMotionShiftSet(other->model[1], HmfModelData[other->motion[9]].unk02, 0, 10, 0);
-    func_80107244_mstory3(obj->model[1]);
-    D_80115BD8_mstory3 = func_80108A94_mstory3;
+    mstory3_MotionEndWait(obj->model[1]);
+    mstory3_RivalFuncMario = mstory3_IdleStepMario;
 }
 
-const Vec D_801156E0_mstory3 = { 0.0f, 0.0f, 0.0f };
+const Vec mstory3_FrontRotMario = { 0.0f, 0.0f, 0.0f };
 
-const Vec D_801156EC_mstory3 = { 0.0f, -180.0f, 0.0f };
+const Vec mstory3_RivalMoveARotMario = { 0.0f, -180.0f, 0.0f };
 
-extern Vec D_80115C50_mstory3;
-extern const Vec D_80115560_mstory3;
-void func_8010BF40_mstory3(void);
-void func_8010BC34_mstory3(void) {
+extern Vec mstory3_TumblePosMario;
+extern const Vec mstory3_TumbleStartPosMario;
+void mstory3_TumbleIdleMario(void);
+// Create Tumble and run its steps.
+void mstory3_TumbleProcMario(void) {
     omObjData *obj;
     void *data;
 
     obj = omAddObj(10, 20, 20, -1, NULL);
-    D_80115BC0_mstory3[2].obj = obj;
-    D_80115BC0_mstory3[2].state = 0;
+    mstory3_ActorsMario[2].obj = obj;
+    mstory3_ActorsMario[2].signal = 0;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80115C9A_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootMario);
     MotionRead(obj, 0, 0xA0076);
     MotionRead(obj, 1, 0x1D0029);
     MotionRead(obj, 2, 0x1D002A);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    D_80115C50_mstory3 = D_80115560_mstory3;
-    Hu3DModelPosSet(obj->model[1], D_80115C50_mstory3.x, D_80115C50_mstory3.y, D_80115C50_mstory3.z);
-    Hu3DModelPosSet(obj->model[2], D_80115C50_mstory3.x, -5.0f, D_80115C50_mstory3.z);
+    mstory3_TumblePosMario = mstory3_TumbleStartPosMario;
+    Hu3DModelPosSet(obj->model[1], mstory3_TumblePosMario.x, mstory3_TumblePosMario.y, mstory3_TumblePosMario.z);
+    Hu3DModelPosSet(obj->model[2], mstory3_TumblePosMario.x, -5.0f, mstory3_TumblePosMario.z);
     Hu3DModelRotSet(obj->model[1], 20.0f, 320.0f, 0.0f);
     data = DataRead(0xA007E);
-    D_80115C80_mstory3[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
+    mstory3_TumbleFaceAnimMario[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_80115C80_mstory3[0], 1, 0);
-    HmfAnimBankSet(D_80115C80_mstory3[0], 0);
-    D_80115C86_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115C80_mstory3[0], 0, "c204n_0_DEF");
+    HmfAnimFlagSet(mstory3_TumbleFaceAnimMario[0], 1, 0);
+    HmfAnimBankSet(mstory3_TumbleFaceAnimMario[0], 0);
+    mstory3_TumbleFaceSlotMario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_TumbleFaceAnimMario[0], 0, "c204n_0_DEF");
     data = DataRead(0xA0083);
-    D_80115C80_mstory3[1] = HuAnimDataRead(data);
+    mstory3_TumbleFaceAnimMario[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115C86_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115C80_mstory3[0], 0, "c204n_0_DEF");
+    mstory3_TumbleFaceSlotMario = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_TumbleFaceAnimMario[0], 0, "c204n_0_DEF");
     data = DataRead(0xA0080);
-    D_80115C80_mstory3[2] = HuAnimDataRead(data);
+    mstory3_TumbleFaceAnimMario[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_80106CF0_mstory3(obj->model[1], D_80115C86_mstory3, D_80115C80_mstory3[0]);
-    omPrcSetDestructor(0, func_8010BF40_mstory3);
-    D_80115BC0_mstory3[2].func = func_80108A94_mstory3;
+    mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimMario[0]);
+    omPrcSetDestructor(0, mstory3_TumbleIdleMario);
+    mstory3_ActorsMario[2].func = mstory3_IdleStepMario;
     while (TRUE) {
-        D_80115BC0_mstory3[2].func(obj);
+        mstory3_ActorsMario[2].func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010BF40_mstory3(void) {
+// Destructor of the Tumble process; does nothing.
+void mstory3_TumbleIdleMario(void) {
 }
 
-const Vec D_80115704_mstory3 = { 0.0f, 167.0f, 0.0f };
-void func_8010C15C_mstory3();
-void func_8010BF48_mstory3(omObjData *obj) {
+const Vec mstory3_TumbleHopRotMario = { 0.0f, 167.0f, 0.0f };
+void mstory3_TumbleFaceRivalMario();
+// Tumble hops and turns, then faces the rival.
+void mstory3_TumbleHopMario(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
-    Vec end = D_80115704_mstory3;
+    Vec end = mstory3_TumbleHopRotMario;
     s16 i;
     f32 y;
     s32 wait;
@@ -1175,33 +1202,35 @@ void func_8010BF48_mstory3(omObjData *obj) {
     pos.x = HmfModelData[model].pos.x;
     pos.y = HmfModelData[model].pos.y;
     pos.z = HmfModelData[model].pos.z;
-    func_80106CF0_mstory3(model, D_80115C86_mstory3, D_80115C80_mstory3[1]);
+    mstory3_ModelFaceSet(model, mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimMario[1]);
     for (i = 0; i < 13; i++) {
         y = sindf(i * 12.000001f) * 80.0f;
         HmfModelData[model].pos.y = y + pos.y;
         HuPrcVSleep();
     }
     HuPrcSleep(10);
-    func_80107070_mstory3(obj, &end, 5);
-    func_80106CF0_mstory3(model, D_80115C86_mstory3, D_80115C80_mstory3[0]);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[1].obj->model[1], HmfModelData[D_80115BC0_mstory3[1].obj->motion[8]].unk02, 0, 10, 0);
+    mstory3_ObjRotTo(obj, &end, 5);
+    mstory3_ModelFaceSet(model, mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimMario[0]);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[1].obj->model[1], HmfModelData[mstory3_ActorsMario[1].obj->motion[8]].unk02, 0, 10, 0);
     wait = 35;
-    if (D_80115C9C_mstory3 != 0) {
+    if (mstory3_PlayerChrMario != 0) {
         wait = 30;
     }
     HuPrcSleep(wait);
-    HuAudFXVolSet(CharFXPlay(0x28F, D_80115C9F_mstory3), 0x60);
-    D_80115BC0_mstory3[2].func = func_8010C15C_mstory3;
-    D_80115BC0_mstory3[2].state = 5;
+    HuAudFXVolSet(CharFXPlay(0x28F, mstory3_RivalChrLowMario), 0x60);
+    mstory3_ActorsMario[2].func = mstory3_TumbleFaceRivalMario;
+    mstory3_ActorsMario[2].signal = 5;
 }
 
-void func_8010C15C_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115BD4_mstory3);
+// Keep Tumble turned to the rival.
+void mstory3_TumbleFaceRivalMario(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjMario);
 }
 
-void func_8010C17C_mstory3(omObjData *arg0) {
+// Lower Tumble to height 100.
+void mstory3_TumbleDescendMario(omObjData *obj) {
     while (TRUE) {
-        s16 model = arg0->model[1];
+        s16 model = obj->model[1];
 
         if (!(HmfModelData[model].pos.y > 100.0f)) {
             break;
@@ -1209,86 +1238,92 @@ void func_8010C17C_mstory3(omObjData *arg0) {
         HmfModelData[model].pos.y -= 2.0f;
         HuPrcVSleep();
     }
-    HmfModelData[arg0->model[1]].pos.y = 100.0f;
-    D_80115BEC_mstory3 = func_80108A94_mstory3;
+    HmfModelData[obj->model[1]].pos.y = 100.0f;
+    mstory3_TumbleFuncMario = mstory3_IdleStepMario;
 }
 
-const Vec D_80115710_mstory3 = { 0.0f, -135.0f, 0.0f };
-void func_8010C23C_mstory3(omObjData *obj) {
+const Vec mstory3_TumbleMoveAwayRotMario = { 0.0f, -135.0f, 0.0f };
+// Tumble hops and turns away.
+void mstory3_TumbleMoveAwayMario(omObjData *obj) {
     s16 model = obj->model[1];
     Vec pos;
-    Vec end = D_80115710_mstory3;
+    Vec end = mstory3_TumbleMoveAwayRotMario;
     s16 i;
     f32 y;
 
     pos.x = HmfModelData[model].pos.x;
     pos.y = HmfModelData[model].pos.y;
     pos.z = HmfModelData[model].pos.z;
-    func_80106CF0_mstory3(model, D_80115C86_mstory3, D_80115C80_mstory3[1]);
-    Hu3DMotionShiftSet(D_80115BC0_mstory3[2].obj->model[1], HmfModelData[D_80115BC0_mstory3[2].obj->motion[0]].unk02, 0, 10, 2);
+    mstory3_ModelFaceSet(model, mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimMario[1]);
+    Hu3DMotionShiftSet(mstory3_ActorsMario[2].obj->model[1], HmfModelData[mstory3_ActorsMario[2].obj->motion[0]].unk02, 0, 10, 2);
     for (i = 0; i < 15; i++) {
         y = sindf(i * 12.000001f) * 80.0f;
         HmfModelData[model].pos.y = y + pos.y;
         HuPrcVSleep();
     }
     HuPrcSleep(15);
-    func_80107070_mstory3(obj, &end, 10);
-    D_80115BC0_mstory3[2].func = func_80108A94_mstory3;
-    D_80115BC0_mstory3[2].state = 1;
+    mstory3_ObjRotTo(obj, &end, 10);
+    mstory3_ActorsMario[2].func = mstory3_IdleStepMario;
+    mstory3_ActorsMario[2].signal = 1;
 }
 
-const Vec D_8011571C_mstory3 = { 0.0f, -53.39f, 0.0f };
-void func_8010C3F4_mstory3(omObjData *obj) {
-    Vec pos = D_8011571C_mstory3;
+const Vec mstory3_TumbleSettleRotMario = { 0.0f, -53.39f, 0.0f };
+// Tumble turns, then keeps facing the player.
+void mstory3_TumbleSettleMario(omObjData *obj) {
+    Vec pos = mstory3_TumbleSettleRotMario;
 
-    func_80106CF0_mstory3(obj->model[1], D_80115C86_mstory3, D_80115C80_mstory3[0]);
-    func_80107070_mstory3(obj, &pos, 10);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotMario, mstory3_TumbleFaceAnimMario[0]);
+    mstory3_ObjRotTo(obj, &pos, 10);
     while (TRUE) {
-        func_80107674_mstory3(D_80115BC0_mstory3[2].obj, D_80115BC0_mstory3[0].obj);
+        mstory3_ObjFace(mstory3_ActorsMario[2].obj, mstory3_ActorsMario[0].obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010C490_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115BC0_mstory3[0].obj);
+// Keep Tumble turned to the player.
+void mstory3_TumbleFacePlayerMario(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_ActorsMario[0].obj);
 }
 
-extern Vec D_80115C5C_mstory3;
-extern const Vec D_8011556C_mstory3;
-void func_8010C654_mstory3();
+extern Vec mstory3_StarPosMario;
+extern const Vec mstory3_StarStartPosMario;
+void mstory3_StarIdleMario();
 
-void func_8010C4B0_mstory3(void) {
+// Create the Millennium Star and run its steps.
+void mstory3_StarProcMario(void) {
     omObjData *obj;
 
     obj = omAddObj(0xA, 0x14, 0x14, -1, NULL);
-    D_80115BFC_mstory3.obj = obj;
-    D_80115BFC_mstory3.unk8 = 0;
+    mstory3_StarActorMario.obj = obj;
+    mstory3_StarActorMario.signal = 0;
     obj->model[1] = ModelRead3(0xA0122, 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80115C9A_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootMario);
     HuAuraCreateDefault(obj->model[1]);
     MotionRead(obj, 0, 0xA0123);
     MotionRead(obj, 1, 0xA0125);
     Hu3DMotionCopy(obj->model[1], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    D_80115C5C_mstory3 = D_8011556C_mstory3;
-    Hu3DModelPosSet(obj->model[1], D_80115C5C_mstory3.x, D_80115C5C_mstory3.y, D_80115C5C_mstory3.z);
-    Hu3DModelPosSet(obj->model[2], D_80115C5C_mstory3.x, -5.0f, D_80115C5C_mstory3.z);
+    mstory3_StarPosMario = mstory3_StarStartPosMario;
+    Hu3DModelPosSet(obj->model[1], mstory3_StarPosMario.x, mstory3_StarPosMario.y, mstory3_StarPosMario.z);
+    Hu3DModelPosSet(obj->model[2], mstory3_StarPosMario.x, -5.0f, mstory3_StarPosMario.z);
     Hu3DModelScaleSet(obj->model[1], 2.0f, 2.0f, 2.0f);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 1.0f, 2.0f);
-    omPrcSetDestructor(0, func_8010C654_mstory3);
-    D_80115BFC_mstory3.func = func_80108A94_mstory3;
+    omPrcSetDestructor(0, mstory3_StarIdleMario);
+    mstory3_StarActorMario.func = mstory3_IdleStepMario;
     while (1) {
-        D_80115BFC_mstory3.func(obj);
+        mstory3_StarActorMario.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010C654_mstory3(void) {
+// Destructor of the Star process; does nothing.
+void mstory3_StarIdleMario(void) {
 }
 
-void func_8010C65C_mstory3(void) {
+// Bob the Star up and down unless the script holds it still.
+void mstory3_StarFloatMario(void) {
     f32 angle = 0.0f;
-    omObjData *obj = D_80115BFC_mstory3.obj;
+    omObjData *obj = mstory3_StarActorMario.obj;
     Vec pos;
     f32 y;
 
@@ -1301,104 +1336,109 @@ void func_8010C65C_mstory3(void) {
         if (angle >= 360.0f) {
             angle -= 360.0f;
         }
-        if (D_80115C88_mstory3 != 1) {
+        if (mstory3_StarHoldFMario != 1) {
             Hu3DModelPosSet(obj->model[1], pos.x, y + pos.y, pos.z);
         }
         HuPrcVSleep();
     }
 }
 
-void func_8010C7A0_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115BD4_mstory3);
+// Keep the Star turned to the rival.
+void mstory3_StarFaceRivalMario(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjMario);
 }
 
-void func_8010C7C0_mstory3(omObjData *arg0) {
-    Vec pos = D_801156E0_mstory3;
+// Turn the Star to the front.
+void mstory3_StarTurnAMario(omObjData *obj) {
+    Vec pos = mstory3_FrontRotMario;
 
-    func_80107070_mstory3(arg0, &pos, 10);
-    D_80115C00_mstory3 = func_80108A94_mstory3;
+    mstory3_ObjRotTo(obj, &pos, 10);
+    mstory3_StarFuncMario = mstory3_IdleStepMario;
 }
 
-void func_8010C810_mstory3(void) {
-    Vec pos = D_80115728_mstory3;
+// Turn Tumble's model, then stop the Star's step.
+void mstory3_StarTurnBMario(void) {
+    Vec pos = mstory3_StarTurnBRotMario;
 
-    func_80107070_mstory3(D_80115BE8_mstory3.obj, &pos, 10);
-    D_80115BE8_mstory3.func = func_80108A94_mstory3;
+    mstory3_ObjRotTo(mstory3_ExtraActorMario.obj, &pos, 10);
+    mstory3_ExtraActorMario.func = mstory3_IdleStepMario;
 }
 
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-} D_80115C10_mstory3;
-extern Vec D_80115C68_mstory3;
-extern const Vec D_80115578_mstory3;
-void func_8010C9E0_mstory3();
+    s32 signal;
+    s32 motionSoundOn;
+} mstory3_SpotActorMario;
+extern Vec mstory3_SpotPosMario;
+extern const Vec mstory3_SpotStartPosMario;
+void mstory3_SpotKillMario();
 
-void func_8010C870_mstory3(void) {
+// Create the spotlight models and run their steps.
+void mstory3_SpotProcMario(void) {
     omObjData *obj;
 
     obj = omAddObj(0xA, 0x14, 0x14, -1, NULL);
-    D_80115C10_mstory3.obj = obj;
-    D_80115C10_mstory3.unk8 = 0;
-    D_80115C10_mstory3.func = func_80108A94_mstory3;
+    mstory3_SpotActorMario.obj = obj;
+    mstory3_SpotActorMario.signal = 0;
+    mstory3_SpotActorMario.func = mstory3_IdleStepMario;
     obj->model[1] = ModelRead3(0x1D0007, 0x20299);
     obj->model[2] = HuParticleEmitterCreate(0xB0004, 0x6A9);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DMotionAttrChange(obj->model[1], 2, 2);
-    D_80115C68_mstory3 = D_80115578_mstory3;
-    Hu3DModelPosSet(obj->model[1], D_80115C68_mstory3.x, D_80115C68_mstory3.y, D_80115C68_mstory3.z);
+    mstory3_SpotPosMario = mstory3_SpotStartPosMario;
+    Hu3DModelPosSet(obj->model[1], mstory3_SpotPosMario.x, mstory3_SpotPosMario.y, mstory3_SpotPosMario.z);
     HuParticleEmitterParamSet(obj->model[2], 4.0f, 20.0f, 4.0f);
     HuParticleEmitterWidthSet(obj->model[2], 60.0f);
     HuParticleFlagSet(obj->model[2], 1, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    omPrcSetDestructor(0, func_8010C9E0_mstory3);
+    omPrcSetDestructor(0, mstory3_SpotKillMario);
     while (1) {
-        D_80115C10_mstory3.func(obj);
+        mstory3_SpotActorMario.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010C9E0_mstory3(void) {
+// Destructor of the spotlight process; does nothing.
+void mstory3_SpotKillMario(void) {
 }
 
-const Vec D_80115728_mstory3 = { 0.0f, -53.390015f, 0.0f };
+const Vec mstory3_StarTurnBRotMario = { 0.0f, -53.390015f, 0.0f };
 const Vec D_80115734_mstory3 = { 0.0f, 0.0f, 0.0f };
 
-const f32 D_80115740_mstory3[] = { -100.0f, 0.0f, 350.0f };
+const f32 mstory3_StarPosAWaluigi[] = { -100.0f, 0.0f, 350.0f };
 
-const f32 D_8011574C_mstory3[] = { -100.0f, 0.0f, 150.0f };
+const f32 mstory3_StarPosBWaluigi[] = { -100.0f, 0.0f, 150.0f };
 
-const u32 D_80115758_mstory3[] = { 0, 0x43226666, 0 };
+const u32 mstory3_PlayerRotAWaluigi[] = { 0, 0x43226666, 0 };
 
-const u32 D_80115764_mstory3[] = { 0x41F00000, 0xC1A00000, 0 };
+const u32 mstory3_StarRotAWaluigi[] = { 0x41F00000, 0xC1A00000, 0 };
 
-const u32 D_80115770_mstory3[] = { 0, 0x43610000, 0 };
+const u32 mstory3_TumbleRotAWaluigi[] = { 0, 0x43610000, 0 };
 
-const u32 D_8011577C_mstory3[] = { 0, 0, 0 };
+const u32 mstory3_StarRotBWaluigi[] = { 0, 0, 0 };
 
-const u32 D_80115788_mstory3[] = { 0xC0A00000, 0x43960000, 0 };
+const u32 mstory3_TumbleRotBWaluigi[] = { 0xC0A00000, 0x43960000, 0 };
 
-const f32 D_80115794_mstory3[] = { -30.0f, 260.0f, 0.0f };
+const f32 mstory3_TumbleRotCWaluigi[] = { -30.0f, 260.0f, 0.0f };
 
-const u32 D_801157A0_mstory3[] = { 0, 0x43A00000, 0 };
+const u32 mstory3_TumbleRotDWaluigi[] = { 0, 0x43A00000, 0 };
 
-const u32 D_801157AC_mstory3[] = { 0, 0, 0 };
+const u32 mstory3_PlayerRotBWaluigi[] = { 0, 0, 0 };
 
-const u32 D_801157B8_mstory3[] = { 0, 0xC1D40000, 0 };
+const u32 mstory3_StarRotCWaluigi[] = { 0, 0xC1D40000, 0 };
 
-const u32 D_801157C4_mstory3[] = { 0, 0, 0 };
+const u32 mstory3_StarRotDWaluigi[] = { 0, 0, 0 };
 
-const u32 D_801157D0_mstory3[] = { 0, 0x43340000, 0 };
+const u32 mstory3_PlayerRotCWaluigi[] = { 0, 0x43340000, 0 };
 
-const f32 D_801157DC_mstory3[] = { 180.0f, 0.0f, 780.0f };
+const f32 mstory3_RivalJumpPosWaluigi[] = { 180.0f, 0.0f, 780.0f };
 
-const u32 D_801157E8_mstory3[] = { 0, 0xC321A8F6, 0 };
+const u32 mstory3_RivalRotAWaluigi[] = { 0, 0xC321A8F6, 0 };
 
-const u32 D_801157F4_mstory3[] = { 0, 0x42700000, 0 };
+const u32 mstory3_KoopaRotAWaluigi[] = { 0, 0x42700000, 0 };
 
-const u32 D_80115800_mstory3[] = {
+const u32 mstory3_PlayerMotionTblWaluigi[] = {
     62, 64, 65, 67, 72, 75, 76, 78, 82, 84, 85, 87, 91, 93, 94, 96, 101, 103, 104, 106, 110, 112, 113,
     115, 72, 75, 76, 78, 82, 84, 85, 87,
 };

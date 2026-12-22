@@ -1,40 +1,41 @@
 #include "common.h"
+#include "mstory3.h"
 
-void func_8011522C_mstory3();
+void mstory3_RivalFlailEndWaluigi();
 
-extern const Vec D_801159BC_mstory3;
-extern const Vec D_801159C8_mstory3;
-extern const Vec D_801159D4_mstory3;
-extern const Vec D_801159E0_mstory3;
-void func_801125C4_mstory3();
+extern const Vec mstory3_TumbleEnterRotBWaluigi;
+extern const Vec mstory3_TumbleEnterRotCWaluigi;
+extern const Vec mstory3_TumbleEnterPosAWaluigi;
+extern const Vec mstory3_TumbleEnterPosBWaluigi;
+void mstory3_StarTurnAWaluigi();
 
-void func_80110F04_mstory3();
-void func_80112650_mstory3();
+void mstory3_SpotDriftWaluigi();
+void mstory3_StarStepBackWaluigi();
 
-extern s16 D_80115D96_mstory3;
+extern s16 mstory3_SpotFollowFWaluigi;
 
-extern Vec D_80115478_mstory3[];
+extern Vec mstory3_SpotPathCWaluigi[];
 
-extern Vec D_80115400_mstory3[];
-extern Vec D_80115430_mstory3[];
+extern Vec mstory3_SpotPathAWaluigi[];
+extern Vec mstory3_SpotPathBWaluigi[];
 
-extern s16 D_80115C9C_mstory3[];
-extern s16 D_80115CA2_mstory3[];
+extern s16 mstory3_PlayerChrMario[];
+extern s16 mstory3_SparkleTimersWaluigi[];
 
-extern Vec D_801154A8_mstory3[];
+extern Vec mstory3_SpotPathDWaluigi[];
 
-void func_80114EF8_mstory3();
+void mstory3_BurstCloseWaluigi();
 
-extern s16 D_80115D94_mstory3;
-void func_80114FA4_mstory3();
+extern s16 mstory3_TumbleFaceAnimCWaluigi;
+void mstory3_BurstSparkleWaluigi();
 
-void func_80110978_mstory3();
-extern const Vec D_80115938_mstory3;
-extern const Vec D_80115944_mstory3;
-extern s16 D_80115DA0_mstory3;
+void mstory3_PlayerFaceRivalBWaluigi();
+extern const Vec mstory3_PlayerStepsRotAWaluigi;
+extern const Vec mstory3_PlayerStepsRotBWaluigi;
+extern s16 mstory3_PlayerFaceAnimEWaluigi;
 
-extern const Vec D_80115950_mstory3;
-extern const Vec D_8011595C_mstory3;
+extern const Vec mstory3_PlayerLookRotAWaluigi;
+extern const Vec mstory3_PlayerLookRotBWaluigi;
 
 void HuParticleFlagSet(s16, s32, s32);
 
@@ -46,47 +47,47 @@ extern const char D_8011588C_mstory3[];
 typedef struct MsMotTbl4 {
     s32 v[8][4];
 } MsMotTbl4;
-extern MsMotTbl4 D_80115800_mstory3;
+extern MsMotTbl4 mstory3_PlayerMotionTblWaluigi;
 extern s32 D_800A178C_main[][6];
-extern char *D_801153E0_mstory3[];
+extern char *mstory3_PlayerFaceNamesWaluigi[];
 
-#define CAST(i) D_80115CB0_mstory3[i]
+#define CAST(i) mstory3_ActorsWaluigi[i]
 #define MOT(i, m, t, l) Hu3DMotionShiftSet(CAST(i).obj->model[1], HmfModelData[CAST(i).obj->motion[m]].unk02, 0, t, l)
-extern Vec D_80115740_mstory3;
-extern Vec D_8011574C_mstory3;
-extern Vec D_80115758_mstory3;
-extern Vec D_80115764_mstory3;
-extern Vec D_80115770_mstory3;
-extern Vec D_8011577C_mstory3;
-extern Vec D_80115788_mstory3;
-extern Vec D_80115794_mstory3;
-extern Vec D_801157A0_mstory3;
-extern Vec D_801157AC_mstory3;
-extern Vec D_801157B8_mstory3;
-extern Vec D_801157C4_mstory3;
-extern Vec D_801157D0_mstory3;
-extern s16 D_80115DA2_mstory3;
-extern s16 D_80115D98_mstory3[];
-void func_80106CF0_mstory3();
-void func_80106DC4_mstory3(omObjData *, Vec *, s32);
-void func_80106DE0_mstory3(omObjData *, Vec *, s32, s32);
-void func_80107244_mstory3(s16 model);
-void func_8010603C_mstory3(void);
-void func_8010606C_mstory3(void);
-void func_80106090_mstory3(s32 mesNo);
-void func_80111A58_mstory3();
-void func_80110E30_mstory3(omObjData *obj);
-void func_80113E68_mstory3();
-void func_801142C0_mstory3();
-void func_8010FDB0_mstory3(omObjData *obj);
-void func_8010E170_mstory3(void);
-void func_80111B34_mstory3();
+extern Vec mstory3_StarPosAWaluigi;
+extern Vec mstory3_StarPosBWaluigi;
+extern Vec mstory3_PlayerRotAWaluigi;
+extern Vec mstory3_StarRotAWaluigi;
+extern Vec mstory3_TumbleRotAWaluigi;
+extern Vec mstory3_StarRotBWaluigi;
+extern Vec mstory3_TumbleRotBWaluigi;
+extern Vec mstory3_TumbleRotCWaluigi;
+extern Vec mstory3_TumbleRotDWaluigi;
+extern Vec mstory3_PlayerRotBWaluigi;
+extern Vec mstory3_StarRotCWaluigi;
+extern Vec mstory3_StarRotDWaluigi;
+extern Vec mstory3_PlayerRotCWaluigi;
+extern s16 mstory3_PlayerFaceSlotWaluigi;
+extern s16 mstory3_PlayerFaceAnimWaluigi[];
+void mstory3_ModelFaceSet();
+void mstory3_ObjMoveTo(omObjData *, Vec *, s32);
+void mstory3_ObjMoveToEx(omObjData *, Vec *, s32, s32);
+void mstory3_MotionEndWait(s16 model);
+void mstory3_MesWinShow(void);
+void mstory3_MesWinHide(void);
+void mstory3_MesSay(s32 mesNo);
+void mstory3_TumbleEnterWaluigi();
+void mstory3_DaisyLeaveWaluigi(omObjData *obj);
+void mstory3_SpotFlyAWaluigi();
+void mstory3_SpotFlyBWaluigi();
+void mstory3_PlayerHoldItemWaluigi(omObjData *obj);
+void mstory3_ScriptMainWaluigi(void);
+void mstory3_TumbleHopWaluigi();
 
-void func_80112834_mstory3(s32);
-extern const Vec D_80115A7C_mstory3;
-extern const Vec D_80115A88_mstory3;
+void mstory3_StarFaceRivalBWaluigi(s32);
+extern const Vec mstory3_StarStepsRotAWaluigi;
+extern const Vec mstory3_StarStepsRotBWaluigi;
 
-void func_8011322C_mstory3(s32);
+void mstory3_KoopaSlideWaluigi(s32);
 
 typedef struct SplinePath {
     s16 n;
@@ -97,68 +98,68 @@ typedef struct SplinePath {
 } SplinePath;
 f32 HuCurveInterp(f32 *, f32 *, f32);
 
-extern const Vec D_80115A70_mstory3;
-extern void (*D_80115D04_mstory3)(void);
-void func_8011270C_mstory3(s32);
+extern const Vec mstory3_StarToRivalRotWaluigi;
+extern void (*mstory3_StarFuncWaluigi)(void);
+void mstory3_StarFaceRivalWaluigi(s32);
 
-extern s32 D_80115CD8_mstory3;
+extern s32 mstory3_RivalObjWaluigi;
 
-void func_80107674_mstory3(s32, s32);
+void mstory3_ObjFace(s32, s32);
 
 typedef struct UnkBufferHeader {
     /* 0x00 */ char unk_00[0xC];
     /* 0x0C */ void *unk_0C;
 } UnkBufferHeader;
 
-extern const Vec D_80115920_mstory3;
-extern void (*D_80115CB4_mstory3)(s32);
-void func_80107070_mstory3(omObjData *, Vec *, s32);
-void func_8011065C_mstory3(s32);
+extern const Vec mstory3_PlayerToRivalRotWaluigi;
+extern void (*mstory3_PlayerFuncWaluigi)(s32);
+void mstory3_ObjRotTo(omObjData *, Vec *, s32);
+void mstory3_PlayerFaceRivalWaluigi(s32);
 
-extern const Vec D_80115A10_mstory3;
-extern void (*D_80115CF0_mstory3)(s32);
-void func_80111E2C_mstory3(s32);
+extern const Vec mstory3_TumbleToRivalRotWaluigi;
+extern void (*mstory3_TumbleFuncWaluigi)(s32);
+void mstory3_TumbleFaceRivalWaluigi(s32);
 
-extern const Vec D_80115A4C_mstory3;
-extern void (*D_80115D04_mstory3)(void);
-void func_8010D774_mstory3(void);
+extern const Vec mstory3_StarTurnARotWaluigi;
+extern void (*mstory3_StarFuncWaluigi)(void);
+void mstory3_IdleStepWaluigi(void);
 
-extern const Vec D_80115B30_mstory3;
-extern void (*D_80115D18_mstory3)(s32);
-void func_80112FB0_mstory3(s32);
+extern const Vec mstory3_KoopaToRivalRotWaluigi;
+extern void (*mstory3_KoopaFuncWaluigi)(s32);
+void mstory3_KoopaFaceRivalWaluigi(s32);
 
-void func_8010733C_mstory3(omObjData *, f32, s32);
+void mstory3_ObjJump(omObjData *, f32, s32);
 
-extern const Vec D_801158E0_mstory3;
+extern const Vec mstory3_PlayerTurnARotWaluigi;
 
-extern const Vec D_80115A64_mstory3;
+extern const Vec mstory3_StarTurnCRotWaluigi;
 
-extern s16 D_80115D8E_mstory3;
-extern s16 D_80115D90_mstory3[];
-extern const Vec D_801159F8_mstory3[];
+extern s16 mstory3_TumbleFaceSlotWaluigi;
+extern s16 mstory3_TumbleFaceAnimWaluigi[];
+extern const Vec mstory3_TumbleTurnARotWaluigi[];
 
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-} D_80115D28_mstory3;
-extern void (*D_80115D40_mstory3)(void);
+    s32 signal;
+    s32 motionSoundOn;
+} mstory3_BabyBowserActorWaluigi;
+extern void (*mstory3_BabyBowser2FuncWaluigi)(void);
 
-extern const Vec D_80115B54_mstory3;
-extern void (*D_80115D2C_mstory3)(void);
+extern const Vec mstory3_BabyBowserMovePosWaluigi;
+extern void (*mstory3_BabyBowserFuncWaluigi)(void);
 
 typedef struct MStory3ObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(omObjData *);
-    /* 0x08 */ s32 unk08;
+    /* 0x08 */ s32 signal;
 } MStory3ObjCtl;
-extern MStory3ObjCtl D_80115D78_mstory3;
-void func_8010DA00_mstory3(omObjData *);
+extern MStory3ObjCtl mstory3_ScriptActorWaluigi;
+void mstory3_ScriptOpenWaluigi(omObjData *);
 
-extern const Vec D_80115908_mstory3;
+extern const Vec mstory3_PlayerTurnBRotWaluigi;
 
-extern const Vec D_80115B24_mstory3;
+extern const Vec mstory3_KoopaTurnARotWaluigi;
 
 typedef struct PathSeg {
     f32 start;
@@ -171,7 +172,8 @@ typedef struct PathInfo {
     Vec *pts;
     PathSeg *segs;
 } PathInfo;
-PathInfo *func_8010C9F0_mstory3(Vec *pts, s16 flags) {
+// Second copy of PathCreate.
+PathInfo *mstory3_PathCreateB(Vec *pts, s16 flags) {
     PathInfo *info;
     Vec *a;
     Vec *b;
@@ -240,7 +242,8 @@ PathInfo *func_8010C9F0_mstory3(Vec *pts, s16 flags) {
     return info;
 }
 
-void func_8010CCF4_mstory3(SplinePath *sp, f32 t, Vec *out) {
+// Second copy of PathEval.
+void mstory3_PathEvalB(SplinePath *sp, f32 t, Vec *out) {
     f32 p[4];
     f32 k[4];
     f32(*tm)[2];
@@ -408,75 +411,79 @@ void func_8010CCF4_mstory3(SplinePath *sp, f32 t, Vec *out) {
     out->z = HuCurveInterp(p, k, t);
 }
 
-void func_8010D59C_mstory3(UnkBufferHeader *arg0) {
+// Second copy of PathFree.
+void mstory3_PathFreeB(UnkBufferHeader *arg0) {
     HuMemFree(arg0->unk_0C);
     HuMemFree(arg0);
 }
 
-extern s16 D_80115DB0_mstory3;
-extern s16 D_80115D8C_mstory3;
-void func_80105F54_mstory3(void);
-void func_8010F660_mstory3();
-void func_80110CB4_mstory3();
-void func_801110B4_mstory3();
-void func_80111764_mstory3();
-void func_801122C4_mstory3();
-void func_80112B88_mstory3();
-void func_801134E0_mstory3();
-void func_80113968_mstory3();
-void func_80113BB0_mstory3();
-void func_80114B00_mstory3();
-void func_8010D97C_mstory3();
-void func_8011249C_mstory3();
-void func_801149D0_mstory3();
-void func_8010D77C_mstory3();
+extern s16 mstory3_PlayerChrWaluigi;
+extern s16 mstory3_ModelRootWaluigi;
+void mstory3_MesWinCreate(void);
+void mstory3_PlayerProcWaluigi();
+void mstory3_DaisyProcWaluigi();
+void mstory3_RivalProcWaluigi();
+void mstory3_TumbleProcWaluigi();
+void mstory3_StarProcWaluigi();
+void mstory3_KoopaProcWaluigi();
+void mstory3_BabyBowserProcWaluigi();
+void mstory3_BabyBowser2ProcWaluigi();
+void mstory3_SpotProcWaluigi();
+void mstory3_BurstProcWaluigi();
+void mstory3_ScriptProcWaluigi();
+void mstory3_StarFloatWaluigi();
+void mstory3_SpotFollowWaluigi();
+void mstory3_VoiceProcWaluigi();
 
-void func_8010D5CC_mstory3(void) {
-    D_80115DB0_mstory3 = GwStory.unk1;
-    func_80105F54_mstory3();
-    D_80115D8C_mstory3 = ModelRead3(9, 0x2B9);
-    omAddPrcObj(func_8010F660_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_80110CB4_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_801110B4_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_80111764_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_801122C4_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_80112B88_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_801134E0_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_80113968_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_80113BB0_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_80114B00_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8010D97C_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8011249C_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_801149D0_mstory3, 0x1001, 0x800, 0);
-    omAddPrcObj(func_8010D77C_mstory3, 0x1001, 0x800, 0);
+// Start the scene with Waluigi and Daisy.
+void mstory3_SceneWaluigi(void) {
+    mstory3_PlayerChrWaluigi = GwStory.unk1;
+    mstory3_MesWinCreate();
+    mstory3_ModelRootWaluigi = ModelRead3(9, 0x2B9);
+    omAddPrcObj(mstory3_PlayerProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_DaisyProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_RivalProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_TumbleProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_StarProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_KoopaProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_BabyBowserProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_BabyBowser2ProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_SpotProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_BurstProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_ScriptProcWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_StarFloatWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_SpotFollowWaluigi, 0x1001, 0x800, 0);
+    omAddPrcObj(mstory3_VoiceProcWaluigi, 0x1001, 0x800, 0);
     HuPrcVSleep();
-    Hu3DModelAttrChange(D_80115D8C_mstory3, 4, 4);
+    Hu3DModelAttrChange(mstory3_ModelRootWaluigi, 4, 4);
 }
 
-void func_8010D774_mstory3(void) {
+// Step that does nothing.
+void mstory3_IdleStepWaluigi(void) {
 }
 
 typedef struct MStory3Cast {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(void);
-    /* 0x08 */ s32 flags;
-    /* 0x0C */ s32 unk0C;
-    /* 0x10 */ s32 unk10;
+    /* 0x08 */ s32 signal;
+    /* 0x0C */ s32 motionSoundOn;
+    /* 0x10 */ s32 motionSound;
 } MStory3Cast; // sizeof 0x14
-extern MStory3Cast D_80115CB0_mstory3[];
-extern u8 D_80115DB1_mstory3;
-void func_8010D77C_mstory3(void) {
+extern MStory3Cast mstory3_ActorsWaluigi[];
+extern u8 mstory3_PlayerChrLowWaluigi;
+// While a character has motion sound on, play its sound each time its motion restarts (player, Waluigi and Daisy).
+void mstory3_VoiceProcWaluigi(void) {
     s16 se;
     f32 z;
     s32 vol;
 
     while (TRUE) {
-        if (D_80115CB0_mstory3[0].unk0C == 1 && HmfModelData[D_80115CB0_mstory3[0].obj->model[1]].unk40 == 0.0f) {
-            CharFXPlay(D_80115CB0_mstory3[0].unk10, D_80115DB1_mstory3);
+        if (mstory3_ActorsWaluigi[0].motionSoundOn == 1 && HmfModelData[mstory3_ActorsWaluigi[0].obj->model[1]].unk40 == 0.0f) {
+            CharFXPlay(mstory3_ActorsWaluigi[0].motionSound, mstory3_PlayerChrLowWaluigi);
         }
-        if (D_80115CB0_mstory3[2].unk0C == 1 && HmfModelData[D_80115CB0_mstory3[2].obj->model[1]].unk40 == 0.0f) {
-            se = CharFXPlay(D_80115CB0_mstory3[2].unk10, 6);
-            z = HmfModelData[D_80115CB0_mstory3[2].obj->model[1]].pos.z;
+        if (mstory3_ActorsWaluigi[2].motionSoundOn == 1 && HmfModelData[mstory3_ActorsWaluigi[2].obj->model[1]].unk40 == 0.0f) {
+            se = CharFXPlay(mstory3_ActorsWaluigi[2].motionSound, 6);
+            z = HmfModelData[mstory3_ActorsWaluigi[2].obj->model[1]].pos.z;
             if (z <= 0.0f) {
                 vol = z / 15.0f + 127.0f;
             } else {
@@ -484,220 +491,224 @@ void func_8010D77C_mstory3(void) {
             }
             HuAudFXVolSet(se, vol);
         }
-        if (D_80115CB0_mstory3[1].unk0C == 1 && HmfModelData[D_80115CB0_mstory3[1].obj->model[1]].unk40 == 0.0f) {
-            CharFXPlay(D_80115CB0_mstory3[1].unk10, 7);
+        if (mstory3_ActorsWaluigi[1].motionSoundOn == 1 && HmfModelData[mstory3_ActorsWaluigi[1].obj->model[1]].unk40 == 0.0f) {
+            CharFXPlay(mstory3_ActorsWaluigi[1].motionSound, 7);
         }
         HuPrcVSleep();
     }
 }
 
-void func_8010D974_mstory3(void) {
+// Destructor of the script process; does nothing.
+void mstory3_ScriptIdleWaluigi(void) {
 }
 
-void func_8010D97C_mstory3(void) {
+// Run the scene script.
+void mstory3_ScriptProcWaluigi(void) {
     omObjData *obj = omAddObj(10, 0, 0, -1, NULL);
 
-    D_80115D78_mstory3.obj = obj;
-    D_80115D78_mstory3.unk08 = 0;
-    D_80115D78_mstory3.func = func_8010DA00_mstory3;
-    omPrcSetDestructor(0, func_8010D974_mstory3);
+    mstory3_ScriptActorWaluigi.obj = obj;
+    mstory3_ScriptActorWaluigi.signal = 0;
+    mstory3_ScriptActorWaluigi.func = mstory3_ScriptOpenWaluigi;
+    omPrcSetDestructor(0, mstory3_ScriptIdleWaluigi);
     while (TRUE) {
-        D_80115D78_mstory3.func(obj);
+        mstory3_ScriptActorWaluigi.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010DA00_mstory3(omObjData *arg0) {
+// First part of the scene.
+void mstory3_ScriptOpenWaluigi(omObjData *arg0) {
     s16 se;
 
     HuPrcSleep(30);
     CharFXPlay(0x26B, 7);
-    CAST(3).func = (void *)func_80111A58_mstory3;
+    CAST(3).func = (void *)mstory3_TumbleEnterWaluigi;
     HuPrcSleep(70);
-    CAST(1).func = (void *)func_80110E30_mstory3;
+    CAST(1).func = (void *)mstory3_DaisyLeaveWaluigi;
     while (TRUE) {
-        if (CAST(3).flags == 1) {
+        if (CAST(3).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(3).flags = 0;
-    func_80106CF0_mstory3(CAST(3).obj->model[1], D_80115D8E_mstory3, D_80115D90_mstory3[1]);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A5A);
-    func_8010606C_mstory3();
-    func_80106CF0_mstory3(CAST(3).obj->model[1], D_80115D8E_mstory3, D_80115D90_mstory3[0]);
+    CAST(3).signal = 0;
+    mstory3_ModelFaceSet(CAST(3).obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimWaluigi[1]);
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A5A);
+    mstory3_MesWinHide();
+    mstory3_ModelFaceSet(CAST(3).obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimWaluigi[0]);
     MOT(0, 1, 10, 2);
-    func_80107070_mstory3(CAST(0).obj, &D_80115758_mstory3, 10);
+    mstory3_ObjRotTo(CAST(0).obj, &mstory3_PlayerRotAWaluigi, 10);
     MOT(0, 0, 10, 0);
-    func_80107070_mstory3(CAST(4).obj, &D_80115764_mstory3, 10);
-    func_80107070_mstory3(CAST(3).obj, &D_80115770_mstory3, 10);
+    mstory3_ObjRotTo(CAST(4).obj, &mstory3_StarRotAWaluigi, 10);
+    mstory3_ObjRotTo(CAST(3).obj, &mstory3_TumbleRotAWaluigi, 10);
     HuAudFXPlay(0x159);
     MOT(4, 1, 10, 2);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A5B);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A5B);
+    mstory3_MesWinHide();
     MOT(4, 0, 10, 2);
-    func_80107070_mstory3(CAST(4).obj, &D_8011577C_mstory3, 10);
-    CAST(8).func = (void *)func_80113E68_mstory3;
-    func_80107070_mstory3(CAST(3).obj, &D_80115788_mstory3, 10);
+    mstory3_ObjRotTo(CAST(4).obj, &mstory3_StarRotBWaluigi, 10);
+    CAST(8).func = (void *)mstory3_SpotFlyAWaluigi;
+    mstory3_ObjRotTo(CAST(3).obj, &mstory3_TumbleRotBWaluigi, 10);
     while (TRUE) {
-        if (CAST(8).flags == 1) {
+        if (CAST(8).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(0).func = (void *)func_8010FDB0_mstory3;
+    CAST(0).func = (void *)mstory3_PlayerHoldItemWaluigi;
     HuPrcSleep(40);
-    func_80107070_mstory3(CAST(3).obj, &D_80115794_mstory3, 50);
-    func_80107070_mstory3(CAST(3).obj, &D_801157A0_mstory3, 40);
+    mstory3_ObjRotTo(CAST(3).obj, &mstory3_TumbleRotCWaluigi, 50);
+    mstory3_ObjRotTo(CAST(3).obj, &mstory3_TumbleRotDWaluigi, 40);
     while (TRUE) {
-        if (CAST(0).flags == 1) {
+        if (CAST(0).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(0).flags = 0;
-    CAST(0).func = (void *)func_8010D774_mstory3;
-    func_80107070_mstory3(CAST(0).obj, &D_801157AC_mstory3, 10);
+    CAST(0).signal = 0;
+    CAST(0).func = (void *)mstory3_IdleStepWaluigi;
+    mstory3_ObjRotTo(CAST(0).obj, &mstory3_PlayerRotBWaluigi, 10);
     HuAudSeqPlay(0x72);
-    func_80106CF0_mstory3(CAST(0).obj->model[1], D_80115DA2_mstory3, D_80115D98_mstory3[3]);
+    mstory3_ModelFaceSet(CAST(0).obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimWaluigi[3]);
     MOT(0, 7, 10, 0);
-    func_80107244_mstory3(CAST(0).obj->model[1]);
-    se = CharFXPlay(0x262, D_80115DB1_mstory3);
+    mstory3_MotionEndWait(CAST(0).obj->model[1]);
+    se = CharFXPlay(0x262, mstory3_PlayerChrLowWaluigi);
     HuPrcSleep(30);
-    func_80107070_mstory3(CAST(4).obj, &D_801157B8_mstory3, 3);
-    func_80106DC4_mstory3(CAST(4).obj, &D_80115740_mstory3, 5);
+    mstory3_ObjRotTo(CAST(4).obj, &mstory3_StarRotCWaluigi, 3);
+    mstory3_ObjMoveTo(CAST(4).obj, &mstory3_StarPosAWaluigi, 5);
     HuAudFXPlay(0x219);
     HuAudFXStop(se);
-    func_80106CF0_mstory3(CAST(0).obj->model[1], D_80115DA2_mstory3, D_80115D98_mstory3[1]);
+    mstory3_ModelFaceSet(CAST(0).obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimWaluigi[1]);
     Hu3DModelAttrChange(CAST(0).obj->model[4], 4, 0);
     MOT(0, 8, 10, 0);
-    func_80107070_mstory3(CAST(4).obj, &D_801157C4_mstory3, 3);
-    CAST(4).flags = 0;
-    CAST(3).func = (void *)func_80111B34_mstory3;
-    func_80106DE0_mstory3(CAST(4).obj, &D_8011574C_mstory3, 10, 0);
-    func_80107244_mstory3(CAST(0).obj->model[1]);
+    mstory3_ObjRotTo(CAST(4).obj, &mstory3_StarRotDWaluigi, 3);
+    CAST(4).signal = 0;
+    CAST(3).func = (void *)mstory3_TumbleHopWaluigi;
+    mstory3_ObjMoveToEx(CAST(4).obj, &mstory3_StarPosBWaluigi, 10, 0);
+    mstory3_MotionEndWait(CAST(0).obj->model[1]);
     HuAudSeqPlay(0x26);
     MOT(0, 1, 10, 2);
-    func_80107070_mstory3(CAST(0).obj, &D_801157D0_mstory3, 10);
-    func_80106CF0_mstory3(CAST(0).obj->model[1], D_80115DA2_mstory3, D_80115D98_mstory3[0]);
+    mstory3_ObjRotTo(CAST(0).obj, &mstory3_PlayerRotCWaluigi, 10);
+    mstory3_ModelFaceSet(CAST(0).obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimWaluigi[0]);
     MOT(0, 0, 10, 2);
-    CAST(8).func = (void *)func_801142C0_mstory3;
+    CAST(8).func = (void *)mstory3_SpotFlyBWaluigi;
     MOT(4, 1, 10, 2);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A5D);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A5D);
+    mstory3_MesWinHide();
     MOT(4, 0, 10, 2);
     while (TRUE) {
-        if (CAST(8).flags == 1) {
+        if (CAST(8).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(8).flags = 0;
+    CAST(8).signal = 0;
     MOT(0, 1, 10, 2);
-    func_80107070_mstory3(CAST(0).obj, &D_8011577C_mstory3, 10);
+    mstory3_ObjRotTo(CAST(0).obj, &mstory3_StarRotBWaluigi, 10);
     MOT(0, 7, 10, 0);
-    func_80107244_mstory3(CAST(0).obj->model[1]);
-    CAST(10).func = (void *)func_8010E170_mstory3;
+    mstory3_MotionEndWait(CAST(0).obj->model[1]);
+    CAST(10).func = (void *)mstory3_ScriptMainWaluigi;
 }
 
-extern Vec D_801157DC_mstory3;
-extern Vec D_801157E8_mstory3;
-extern Vec D_801157F4_mstory3;
-extern s16 D_80115D9C_mstory3;
-extern s16 D_80115DA4_mstory3[];
-extern s16 D_80115DAE_mstory3;
-void func_80106284_mstory3(void);
-void func_80107A18_mstory3(omObjData *, Vec *, s32, s32);
-void func_801125F8_mstory3();
-void func_80114260_mstory3();
-void func_80112DA0_mstory3();
-void func_80114474_mstory3();
-void func_8011204C_mstory3();
-void func_80112944_mstory3();
-void func_8011475C_mstory3();
-void func_80111064_mstory3();
-void func_80112FD0_mstory3();
-void func_8011289C_mstory3();
-void func_80111FA4_mstory3();
-void func_8011067C_mstory3();
-void func_80111500_mstory3();
-void func_8010EBE4_mstory3();
-void func_801103E8_mstory3(omObjData *obj);
-void func_80111C50_mstory3(omObjData *obj);
-void func_80110628_mstory3(omObjData *arg0);
-void func_80111DF8_mstory3(omObjData *arg0);
-void func_801126D8_mstory3(omObjData *arg0);
-void func_80112F7C_mstory3(omObjData *arg0);
+extern Vec mstory3_RivalJumpPosWaluigi;
+extern Vec mstory3_RivalRotAWaluigi;
+extern Vec mstory3_KoopaRotAWaluigi;
+extern s16 mstory3_PlayerFaceAnimCWaluigi;
+extern s16 mstory3_RivalFaceAnimWaluigi[];
+extern s16 mstory3_RivalFaceSlotWaluigi;
+void mstory3_TransitionSpin(void);
+void mstory3_ObjMoveArc(omObjData *, Vec *, s32, s32);
+void mstory3_StarTurnBWaluigi();
+void mstory3_FaceKoopaWaluigi();
+void mstory3_KoopaEnterWaluigi();
+void mstory3_SpotFlyCWaluigi();
+void mstory3_TumbleSpinWaluigi();
+void mstory3_StarSpinWaluigi();
+void mstory3_SpotMoveOutWaluigi();
+void mstory3_TumbleDriftWaluigi();
+void mstory3_KoopaMoveAWaluigi();
+void mstory3_StarLookAroundWaluigi();
+void mstory3_TumbleLookAroundWaluigi();
+void mstory3_PlayerRetreatWaluigi();
+void mstory3_RivalTurnAWaluigi();
+void mstory3_ScriptEndWaluigi();
+void mstory3_PlayerTurnBWaluigi(omObjData *obj);
+void mstory3_TumbleTurnAWaluigi(omObjData *obj);
+void mstory3_PlayerTurnToRivalWaluigi(omObjData *arg0);
+void mstory3_TumbleTurnToRivalWaluigi(omObjData *arg0);
+void mstory3_StarTurnToRivalWaluigi(omObjData *arg0);
+void mstory3_KoopaTurnToRivalWaluigi(omObjData *arg0);
 
-#define CAST(i) D_80115CB0_mstory3[i]
+#define CAST(i) mstory3_ActorsWaluigi[i]
 #define MOT(i, m, t, l) Hu3DMotionShiftSet(CAST(i).obj->model[1], HmfModelData[CAST(i).obj->motion[m]].unk02, 0, t, l)
 
-void func_8010E170_mstory3(void) {
-    CAST(0).func = (void *)func_801103E8_mstory3;
-    CAST(3).func = (void *)func_80111C50_mstory3;
-    CAST(4).func = (void *)func_801125F8_mstory3;
+// Middle part of the scene.
+void mstory3_ScriptMainWaluigi(void) {
+    CAST(0).func = (void *)mstory3_PlayerTurnBWaluigi;
+    CAST(3).func = (void *)mstory3_TumbleTurnAWaluigi;
+    CAST(4).func = (void *)mstory3_StarTurnBWaluigi;
     HuAudFXPlay(0x29C);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A5E);
-    func_8010606C_mstory3();
-    CAST(8).func = (void *)func_80114260_mstory3;
-    CAST(5).func = (void *)func_80112DA0_mstory3;
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A5E);
+    mstory3_MesWinHide();
+    CAST(8).func = (void *)mstory3_FaceKoopaWaluigi;
+    CAST(5).func = (void *)mstory3_KoopaEnterWaluigi;
     while (TRUE) {
-        if (CAST(5).flags == 1) {
+        if (CAST(5).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(5).flags = 0;
+    CAST(5).signal = 0;
     MOT(4, 3, 10, 2);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A5F);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A5F);
+    mstory3_MesWinHide();
     MOT(4, 0, 10, 2);
     HuAudFXPlay(0x29D);
     MOT(5, 2, 10, 2);
     HuPrcSleep(5);
-    CAST(8).func = (void *)func_80114474_mstory3;
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A60);
-    func_8010606C_mstory3();
+    CAST(8).func = (void *)mstory3_SpotFlyCWaluigi;
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A60);
+    mstory3_MesWinHide();
     MOT(0, 9, 10, 2);
     MOT(5, 3, 10, 2);
     HuPrcSleep(30);
-    CAST(3).flags = 0;
-    CAST(3).func = (void *)func_8011204C_mstory3;
+    CAST(3).signal = 0;
+    CAST(3).func = (void *)mstory3_TumbleSpinWaluigi;
     while (TRUE) {
-        if (CAST(3).flags == 1) {
+        if (CAST(3).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(3).flags = 0;
+    CAST(3).signal = 0;
     HuAudFXPlay(0x2AA);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A61);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A61);
+    mstory3_MesWinHide();
     MOT(4, 3, 10, 2);
-    func_8010603C_mstory3();
+    mstory3_MesWinShow();
     HuAudSeqFadeOut(30);
-    func_80106090_mstory3(0x5A62);
-    func_8010606C_mstory3();
+    mstory3_MesSay(0x5A62);
+    mstory3_MesWinHide();
     MOT(4, 0, 10, 2);
-    CAST(3).flags = 1;
-    CAST(3).func = (void *)func_8011204C_mstory3;
-    CAST(4).func = (void *)func_80112944_mstory3;
+    CAST(3).signal = 1;
+    CAST(3).func = (void *)mstory3_TumbleSpinWaluigi;
+    CAST(4).func = (void *)mstory3_StarSpinWaluigi;
     MOT(0, 10, 10, 0);
-    func_80107070_mstory3(CAST(5).obj, &D_801157F4_mstory3, 10);
+    mstory3_ObjRotTo(CAST(5).obj, &mstory3_KoopaRotAWaluigi, 10);
     MOT(5, 6, 10, 0);
-    func_80107244_mstory3(CAST(5).obj->model[1]);
+    mstory3_MotionEndWait(CAST(5).obj->model[1]);
     HuAudFXVolSet(CharFXPlay(0x2BD, 6), 0x50);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A63);
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A63);
     HuAudSeqPlay(0x28);
-    func_8010606C_mstory3();
+    mstory3_MesWinHide();
     HuPrcSleep(10);
     MOT(0, 0, 10, 2);
     MOT(5, 0, 10, 2);
@@ -706,251 +717,254 @@ void func_8010E170_mstory3(void) {
     MOT(2, 3, 10, 0);
     HuPrcSleep(5);
     HuAudFXPlay(0x228);
-    func_80106284_mstory3();
-    CAST(0).func = (void *)func_80110628_mstory3;
-    CAST(3).func = (void *)func_80111DF8_mstory3;
-    CAST(4).func = (void *)func_801126D8_mstory3;
-    CAST(5).func = (void *)func_80112F7C_mstory3;
+    mstory3_TransitionSpin();
+    CAST(0).func = (void *)mstory3_PlayerTurnToRivalWaluigi;
+    CAST(3).func = (void *)mstory3_TumbleTurnToRivalWaluigi;
+    CAST(4).func = (void *)mstory3_StarTurnToRivalWaluigi;
+    CAST(5).func = (void *)mstory3_KoopaTurnToRivalWaluigi;
     MOT(2, 0, 10, 2);
     HuPrcSleep(10);
-    CAST(8).func = (void *)func_8011475C_mstory3;
+    CAST(8).func = (void *)mstory3_SpotMoveOutWaluigi;
     HuPrcSleep(50);
-    CAST(3).func = (void *)func_80111B34_mstory3;
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A64);
-    func_8010606C_mstory3();
+    CAST(3).func = (void *)mstory3_TumbleHopWaluigi;
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A64);
+    mstory3_MesWinHide();
     HuPrcSleep(10);
     MOT(4, 1, 10, 2);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A65);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A65);
+    mstory3_MesWinHide();
     MOT(4, 0, 10, 2);
-    CAST(3).func = (void *)func_80111E2C_mstory3;
+    CAST(3).func = (void *)mstory3_TumbleFaceRivalWaluigi;
     MOT(2, 2, 10, 2);
-    CAST(1).func = (void *)func_80111064_mstory3;
+    CAST(1).func = (void *)mstory3_TumbleDriftWaluigi;
     Hu3DMotionSpeedSet(CAST(0).obj->model[1], 0.25f);
     MOT(0, 13, 10, 2);
-    CAST(2).unk0C = 1;
-    CAST(2).unk10 = 40;
-    func_80107A18_mstory3(CAST(2).obj, &D_801157DC_mstory3, 180, 1);
-    CAST(2).unk0C = 0;
+    CAST(2).motionSoundOn = 1;
+    CAST(2).motionSound = 40;
+    mstory3_ObjMoveArc(CAST(2).obj, &mstory3_RivalJumpPosWaluigi, 180, 1);
+    CAST(2).motionSoundOn = 0;
     Hu3DMotionSpeedSet(CAST(0).obj->model[1], 1.0f);
     MOT(0, 0, 10, 2);
-    func_80106CF0_mstory3(CAST(2).obj->model[1], D_80115DAE_mstory3, D_80115DA4_mstory3[3]);
+    mstory3_ModelFaceSet(CAST(2).obj->model[1], mstory3_RivalFaceSlotWaluigi, mstory3_RivalFaceAnimWaluigi[3]);
     MOT(2, 4, 10, 0);
-    func_80107244_mstory3(CAST(2).obj->model[1]);
-    func_80106CF0_mstory3(CAST(2).obj->model[1], D_80115DAE_mstory3, D_80115DA4_mstory3[0]);
+    mstory3_MotionEndWait(CAST(2).obj->model[1]);
+    mstory3_ModelFaceSet(CAST(2).obj->model[1], mstory3_RivalFaceSlotWaluigi, mstory3_RivalFaceAnimWaluigi[0]);
     HuPrcSleep(30);
     MOT(2, 1, 10, 2);
-    func_80107070_mstory3(CAST(2).obj, &D_801157E8_mstory3, 10);
-    CAST(2).unk0C = 1;
-    CAST(2).unk10 = 31;
-    func_8010733C_mstory3(CAST(2).obj, 17.0f, 10);
-    CAST(2).unk0C = 0;
+    mstory3_ObjRotTo(CAST(2).obj, &mstory3_RivalRotAWaluigi, 10);
+    CAST(2).motionSoundOn = 1;
+    CAST(2).motionSound = 31;
+    mstory3_ObjJump(CAST(2).obj, 17.0f, 10);
+    CAST(2).motionSoundOn = 0;
     MOT(2, 7, 10, 0);
-    func_80106CF0_mstory3(CAST(0).obj->model[1], D_80115DA2_mstory3, D_80115D9C_mstory3);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A66);
-    func_8010606C_mstory3();
-    CAST(0).func = (void *)func_8010D774_mstory3;
-    CAST(3).func = (void *)func_8010D774_mstory3;
-    CAST(4).func = (void *)func_8010D774_mstory3;
-    CAST(5).func = (void *)func_80112FD0_mstory3;
-    CAST(4).func = (void *)func_8011289C_mstory3;
-    CAST(3).flags = 0;
-    CAST(3).func = (void *)func_80111FA4_mstory3;
-    CAST(0).func = (void *)func_8011067C_mstory3;
-    CAST(2).func = (void *)func_80111500_mstory3;
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A67);
-    func_8010606C_mstory3();
+    mstory3_ModelFaceSet(CAST(0).obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimCWaluigi);
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A66);
+    mstory3_MesWinHide();
+    CAST(0).func = (void *)mstory3_IdleStepWaluigi;
+    CAST(3).func = (void *)mstory3_IdleStepWaluigi;
+    CAST(4).func = (void *)mstory3_IdleStepWaluigi;
+    CAST(5).func = (void *)mstory3_KoopaMoveAWaluigi;
+    CAST(4).func = (void *)mstory3_StarLookAroundWaluigi;
+    CAST(3).signal = 0;
+    CAST(3).func = (void *)mstory3_TumbleLookAroundWaluigi;
+    CAST(0).func = (void *)mstory3_PlayerRetreatWaluigi;
+    CAST(2).func = (void *)mstory3_RivalTurnAWaluigi;
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A67);
+    mstory3_MesWinHide();
     while (TRUE) {
-        if (CAST(5).flags == 1) {
+        if (CAST(5).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(5).flags = 0;
-    CAST(10).func = (void *)func_8010EBE4_mstory3;
+    CAST(5).signal = 0;
+    CAST(10).func = (void *)mstory3_ScriptEndWaluigi;
 }
 
-extern Vec D_801153B0_mstory3;
-extern f32 D_801153B4_mstory3[];
-extern Vec D_801153BC_mstory3;
-extern f32 D_801153CC_mstory3[];
-extern Vec D_801153D4_mstory3;
-extern s16 D_80115DAA_mstory3;
-void func_801060E4_mstory3(s32 mesNo);
-void func_80105E8C_mstory3(void);
-void func_80110A84_mstory3();
-void func_8011315C_mstory3();
-void func_80114CD8_mstory3();
-void func_8011517C_mstory3();
-void func_80110774_mstory3();
-void func_8011272C_mstory3();
-void func_80111E4C_mstory3();
-void func_801130A4_mstory3();
-void func_801115D8_mstory3();
-void func_80110998_mstory3();
-void func_80111F5C_mstory3();
-void func_80112854_mstory3();
-void func_80113668_mstory3();
-void func_80113AA8_mstory3();
-void func_801136E8_mstory3();
-void func_80113B3C_mstory3();
-void func_80113800_mstory3();
+extern Vec mstory3_SavedRotWaluigi;
+extern f32 mstory3_SavedRotYWaluigi[];
+extern Vec mstory3_TurnRotAWaluigi;
+extern f32 mstory3_SideRotYWaluigi[];
+extern Vec mstory3_TurnRotBWaluigi;
+extern s16 mstory3_RivalFaceAnimDWaluigi;
+void mstory3_MesSayName(s32 mesNo);
+void mstory3_ExitSetA(void);
+void mstory3_PlayerLookAroundWaluigi();
+void mstory3_KoopaMoveBWaluigi();
+void mstory3_BurstOpenWaluigi();
+void mstory3_RivalFlailWaluigi();
+void mstory3_PlayerTurnStepsWaluigi();
+void mstory3_StarTurnStepsWaluigi();
+void mstory3_TumbleTurnStepsWaluigi();
+void mstory3_KoopaActAWaluigi();
+void mstory3_RivalMoveAwayWaluigi();
+void mstory3_PlayerLeapWaluigi();
+void mstory3_TumbleLeapWaluigi();
+void mstory3_StarLeapWaluigi();
+void mstory3_BabyBowserMoveAWaluigi();
+void mstory3_BabyBowser2MoveAWaluigi();
+void mstory3_BabyBowserActAWaluigi();
+void mstory3_BabyBowser2ActAWaluigi();
+void mstory3_BabyBowserActBWaluigi();
 
-void func_8010EBE4_mstory3(void) {
-    CAST(4).func = (void *)func_8011289C_mstory3;
-    CAST(3).func = (void *)func_80111FA4_mstory3;
-    CAST(0).func = (void *)func_80110A84_mstory3;
+// Last part of the scene, ending with the exit request.
+void mstory3_ScriptEndWaluigi(void) {
+    CAST(4).func = (void *)mstory3_StarLookAroundWaluigi;
+    CAST(3).func = (void *)mstory3_TumbleLookAroundWaluigi;
+    CAST(0).func = (void *)mstory3_PlayerLookAroundWaluigi;
     MOT(2, 7, 10, 0);
-    func_80106CF0_mstory3(CAST(2).obj->model[1], D_80115DAE_mstory3, D_80115DAA_mstory3);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A69);
-    func_8010606C_mstory3();
+    mstory3_ModelFaceSet(CAST(2).obj->model[1], mstory3_RivalFaceSlotWaluigi, mstory3_RivalFaceAnimDWaluigi);
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A69);
+    mstory3_MesWinHide();
     MOT(2, 0, 10, 2);
-    CAST(4).func = (void *)func_8011289C_mstory3;
-    CAST(3).func = (void *)func_80111FA4_mstory3;
-    CAST(0).func = (void *)func_80110A84_mstory3;
+    CAST(4).func = (void *)mstory3_StarLookAroundWaluigi;
+    CAST(3).func = (void *)mstory3_TumbleLookAroundWaluigi;
+    CAST(0).func = (void *)mstory3_PlayerLookAroundWaluigi;
     MOT(5, 7, 10, 0);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A6A);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A6A);
+    mstory3_MesWinHide();
     MOT(5, 7, 10, 0);
     MOT(2, 7, 10, 0);
     HuPrcSleep(10);
-    CAST(5).func = (void *)func_8011315C_mstory3;
-    CAST(9).func = (void *)func_80114CD8_mstory3;
-    CAST(2).func = (void *)func_8011517C_mstory3;
+    CAST(5).func = (void *)mstory3_KoopaMoveBWaluigi;
+    CAST(9).func = (void *)mstory3_BurstOpenWaluigi;
+    CAST(2).func = (void *)mstory3_RivalFlailWaluigi;
     HuPrcSleep(120);
-    CAST(2).flags = 1;
+    CAST(2).signal = 1;
     HuPrcSleep(10);
     while (TRUE) {
-        if (CAST(9).flags == 1) {
+        if (CAST(9).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(9).flags = 0;
+    CAST(9).signal = 0;
     HuPrcSleep(20);
-    CAST(2).func = (void *)func_8010D774_mstory3;
+    CAST(2).func = (void *)mstory3_IdleStepWaluigi;
     MOT(2, 1, 10, 2);
-    func_80107070_mstory3(CAST(2).obj, &D_801153BC_mstory3, 5);
+    mstory3_ObjRotTo(CAST(2).obj, &mstory3_TurnRotAWaluigi, 5);
     MOT(2, 0, 10, 2);
     HmfModelData[CAST(2).obj->model[1]].rot.y = 0.0f;
     MOT(2, 6, 10, 2);
-    CAST(0).flags = 1;
-    CAST(4).flags = 1;
-    CAST(3).flags = 1;
+    CAST(0).signal = 1;
+    CAST(4).signal = 1;
+    CAST(3).signal = 1;
     HuAudFXPlay(0x2C4);
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A6C);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A6C);
+    mstory3_MesWinHide();
     HuPrcSleep(5);
-    CAST(0).func = (void *)func_80110774_mstory3;
-    CAST(4).func = (void *)func_8011272C_mstory3;
-    CAST(3).func = (void *)func_80111E4C_mstory3;
+    CAST(0).func = (void *)mstory3_PlayerTurnStepsWaluigi;
+    CAST(4).func = (void *)mstory3_StarTurnStepsWaluigi;
+    CAST(3).func = (void *)mstory3_TumbleTurnStepsWaluigi;
     HuAudFXPlay(0x29E);
-    CAST(5).func = (void *)func_801130A4_mstory3;
-    func_8010603C_mstory3();
-    func_801060E4_mstory3(0x5A6D);
-    func_8010606C_mstory3();
+    CAST(5).func = (void *)mstory3_KoopaActAWaluigi;
+    mstory3_MesWinShow();
+    mstory3_MesSayName(0x5A6D);
+    mstory3_MesWinHide();
     HuPrcSleep(5);
-    CAST(0).func = (void *)func_80110774_mstory3;
-    CAST(4).func = (void *)func_8011272C_mstory3;
-    CAST(3).func = (void *)func_80111E4C_mstory3;
+    CAST(0).func = (void *)mstory3_PlayerTurnStepsWaluigi;
+    CAST(4).func = (void *)mstory3_StarTurnStepsWaluigi;
+    CAST(3).func = (void *)mstory3_TumbleTurnStepsWaluigi;
     MOT(2, 1, 10, 2);
-    func_80107070_mstory3(CAST(2).obj, &D_801153D4_mstory3, 10);
+    mstory3_ObjRotTo(CAST(2).obj, &mstory3_TurnRotBWaluigi, 10);
     MOT(2, 0, 10, 2);
-    func_8010603C_mstory3();
-    func_801060E4_mstory3(0x5A6F);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSayName(0x5A6F);
+    mstory3_MesWinHide();
     MOT(2, 1, 10, 2);
-    func_80107070_mstory3(CAST(2).obj, &D_801153BC_mstory3, 10);
+    mstory3_ObjRotTo(CAST(2).obj, &mstory3_TurnRotAWaluigi, 10);
     MOT(2, 0, 10, 2);
     MOT(2, 7, 10, 0);
-    func_80107244_mstory3(CAST(2).obj->model[1]);
+    mstory3_MotionEndWait(CAST(2).obj->model[1]);
     MOT(2, 1, 10, 2);
-    func_80107070_mstory3(CAST(2).obj, &D_801153B0_mstory3, 10);
+    mstory3_ObjRotTo(CAST(2).obj, &mstory3_SavedRotWaluigi, 10);
     MOT(2, 0, 10, 2);
-    CAST(2).func = (void *)func_801115D8_mstory3;
+    CAST(2).func = (void *)mstory3_RivalMoveAwayWaluigi;
     while (TRUE) {
-        if (CAST(2).flags == 1) {
+        if (CAST(2).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(2).flags = 0;
-    CAST(0).func = (void *)func_80110998_mstory3;
-    CAST(4).func = (void *)func_80111F5C_mstory3;
-    CAST(3).func = (void *)func_80112854_mstory3;
+    CAST(2).signal = 0;
+    CAST(0).func = (void *)mstory3_PlayerLeapWaluigi;
+    CAST(4).func = (void *)mstory3_TumbleLeapWaluigi;
+    CAST(3).func = (void *)mstory3_StarLeapWaluigi;
     HuPrcSleep(30);
-    D_801153B4_mstory3[0] = HmfModelData[CAST(0).obj->model[1]].rot.y;
-    D_801153CC_mstory3[0] = -62.78f;
-    func_80106CF0_mstory3(CAST(0).obj->model[1], D_80115DA2_mstory3, D_80115D98_mstory3[0]);
+    mstory3_SavedRotYWaluigi[0] = HmfModelData[CAST(0).obj->model[1]].rot.y;
+    mstory3_SideRotYWaluigi[0] = -62.78f;
+    mstory3_ModelFaceSet(CAST(0).obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimWaluigi[0]);
     MOT(0, 1, 10, 2);
-    func_80107070_mstory3(CAST(0).obj, (Vec *)&D_801153CC_mstory3[-1], 10);
+    mstory3_ObjRotTo(CAST(0).obj, (Vec *)&mstory3_SideRotYWaluigi[-1], 10);
     MOT(0, 0, 10, 2);
     HuPrcSleep(40);
     MOT(0, 1, 10, 2);
-    func_80107070_mstory3(CAST(0).obj, &D_801153BC_mstory3, 10);
+    mstory3_ObjRotTo(CAST(0).obj, &mstory3_TurnRotAWaluigi, 10);
     MOT(0, 0, 10, 2);
     HuPrcSleep(15);
-    func_80106CF0_mstory3(CAST(0).obj->model[1], D_80115DA2_mstory3, D_80115D98_mstory3[2]);
+    mstory3_ModelFaceSet(CAST(0).obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimWaluigi[2]);
     MOT(0, 11, 10, 0);
-    func_80107244_mstory3(CAST(0).obj->model[1]);
+    mstory3_MotionEndWait(CAST(0).obj->model[1]);
     MOT(0, 2, 10, 2);
-    func_80107070_mstory3(CAST(0).obj, (Vec *)&D_801153B4_mstory3[-1], 3);
-    CAST(0).func = (void *)func_80110998_mstory3;
+    mstory3_ObjRotTo(CAST(0).obj, (Vec *)&mstory3_SavedRotYWaluigi[-1], 3);
+    CAST(0).func = (void *)mstory3_PlayerLeapWaluigi;
     HuPrcSleep(60);
-    CAST(6).func = (void *)func_80113668_mstory3;
-    CAST(7).func = (void *)func_80113AA8_mstory3;
+    CAST(6).func = (void *)mstory3_BabyBowserMoveAWaluigi;
+    CAST(7).func = (void *)mstory3_BabyBowser2MoveAWaluigi;
     HuPrcSleep(15);
     HuAudFXPlay(0x2A0);
-    func_8010603C_mstory3();
-    func_801060E4_mstory3(0x5A6E);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSayName(0x5A6E);
+    mstory3_MesWinHide();
     while (TRUE) {
-        if (CAST(7).flags == 1) {
+        if (CAST(7).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(7).flags = 0;
-    CAST(6).func = (void *)func_801136E8_mstory3;
-    CAST(7).func = (void *)func_80113B3C_mstory3;
+    CAST(7).signal = 0;
+    CAST(6).func = (void *)mstory3_BabyBowserActAWaluigi;
+    CAST(7).func = (void *)mstory3_BabyBowser2ActAWaluigi;
     while (TRUE) {
-        if (CAST(6).flags == 1) {
+        if (CAST(6).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(6).flags = 0;
-    CAST(6).func = (void *)func_80113800_mstory3;
+    CAST(6).signal = 0;
+    CAST(6).func = (void *)mstory3_BabyBowserActBWaluigi;
     HuPrcSleep(60);
-    func_80105E8C_mstory3();
-    CAST(10).func = (void *)func_8010D774_mstory3;
+    mstory3_ExitSetA();
+    CAST(10).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_8010F658_mstory3(void) {
+// Destructor of the player process; does nothing.
+void mstory3_PlayerIdleWaluigi(void) {
 }
 
-void func_8010F660_mstory3(void) {
-    MsMotTbl4 tbl = D_80115800_mstory3;
+// Create the player character and run its steps.
+void mstory3_PlayerProcWaluigi(void) {
+    MsMotTbl4 tbl = mstory3_PlayerMotionTblWaluigi;
     omObjData *obj;
     void *data;
     s32 chr;
 
     obj = omAddObj(20, 20, 20, -1, NULL);
     CAST(0).obj = obj;
-    CAST(0).flags = 0;
-    CAST(0).func = (void *)func_8010D774_mstory3;
-    CAST(0).unk0C = 0;
-    CAST(0).unk10 = 0x1F;
-    chr = D_80115DB0_mstory3;
+    CAST(0).signal = 0;
+    CAST(0).func = (void *)mstory3_IdleStepWaluigi;
+    CAST(0).motionSoundOn = 0;
+    CAST(0).motionSound = 0x1F;
+    chr = mstory3_PlayerChrWaluigi;
     obj->model[1] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][2], 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     obj->model[3] = ModelRead3(0x1D000A, 0x2B9);
     obj->model[4] = ModelRead3(0x83, 0x2B9);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
@@ -970,7 +984,7 @@ void func_8010F660_mstory3(void) {
     MotionRead(obj, 12, HuCharDataIdGet(chr, 0x9B));
     MotionRead(obj, 13, HuCharDataIdGet(chr, 0x9C));
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    if (D_80115DB0_mstory3 == 5) {
+    if (mstory3_PlayerChrWaluigi == 5) {
         Hu3DModelScaleSet(obj->model[2], 1.5f, 1.0f, 1.5f);
     }
     Hu3DModelPosSet(obj->model[1], -120.0f, 0.0f, 480.0f);
@@ -978,48 +992,50 @@ void func_8010F660_mstory3(void) {
     Hu3DModelPosSet(obj->model[4], -120.0f, 0.0f, 480.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 120.0f, 0.0f);
     data = DataRead(HuCharDataIdGet(chr, 0xA4));
-    D_80115D98_mstory3[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_801153E0_mstory3[chr]);
+    mstory3_PlayerFaceAnimWaluigi[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, mstory3_PlayerFaceNamesWaluigi[chr]);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_80115D98_mstory3[0], 1, 0);
-    HmfAnimBankSet(D_80115D98_mstory3[0], 0);
-    D_80115DA2_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115D98_mstory3[0], 0, D_801153E0_mstory3[chr]);
+    HmfAnimFlagSet(mstory3_PlayerFaceAnimWaluigi[0], 1, 0);
+    HmfAnimBankSet(mstory3_PlayerFaceAnimWaluigi[0], 0);
+    mstory3_PlayerFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_PlayerFaceAnimWaluigi[0], 0, mstory3_PlayerFaceNamesWaluigi[chr]);
     data = DataRead(HuCharDataIdGet(chr, 0xA9));
-    D_80115D98_mstory3[1] = HuAnimDataRead(data);
+    mstory3_PlayerFaceAnimWaluigi[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115DA2_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115D98_mstory3[0], 0, D_801153E0_mstory3[chr]);
+    mstory3_PlayerFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_PlayerFaceAnimWaluigi[0], 0, mstory3_PlayerFaceNamesWaluigi[chr]);
     data = DataRead(HuCharDataIdGet(chr, 0xAA));
-    D_80115D98_mstory3[2] = HuAnimDataRead(data);
+    mstory3_PlayerFaceAnimWaluigi[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115DA2_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115D98_mstory3[0], 0, D_801153E0_mstory3[chr]);
+    mstory3_PlayerFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_PlayerFaceAnimWaluigi[0], 0, mstory3_PlayerFaceNamesWaluigi[chr]);
     data = DataRead(HuCharDataIdGet(chr, 0xA5));
-    D_80115D98_mstory3[3] = HuAnimDataRead(data);
+    mstory3_PlayerFaceAnimWaluigi[3] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115DA2_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115D98_mstory3[0], 0, D_801153E0_mstory3[chr]);
+    mstory3_PlayerFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_PlayerFaceAnimWaluigi[0], 0, mstory3_PlayerFaceNamesWaluigi[chr]);
     data = DataRead(HuCharDataIdGet(chr, 0xA6));
-    D_80115D98_mstory3[4] = HuAnimDataRead(data);
+    mstory3_PlayerFaceAnimWaluigi[4] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_80106CF0_mstory3(obj->model[1], D_80115DA2_mstory3, D_80115D98_mstory3[0]);
-    omPrcSetDestructor(0, func_8010F658_mstory3);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimWaluigi[0]);
+    omPrcSetDestructor(0, mstory3_PlayerIdleWaluigi);
     while (TRUE) {
-        D_80115CB4_mstory3((s32)obj);
+        mstory3_PlayerFuncWaluigi((s32)obj);
         HuPrcVSleep();
     }
 }
 
-void func_8010FCA4_mstory3(omObjData *obj) {
+// Play a motion, wait, and return to standing.
+void mstory3_PlayerActAWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[6]].unk02, 0, 10, 0);
-    func_80107244_mstory3(obj->model[1]);
+    mstory3_MotionEndWait(obj->model[1]);
     HuPrcSleep(80);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    D_80115CB4_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_PlayerFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_8010FD64_mstory3(omObjData *obj) {
+// Turn the player.
+void mstory3_PlayerTurnAWaluigi(omObjData *obj) {
     HuPrcSleep(10);
-    func_80107070_mstory3(obj, &D_801158E0_mstory3, 10);
-    D_80115CB4_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_ObjRotTo(obj, &mstory3_PlayerTurnARotWaluigi, 10);
+    mstory3_PlayerFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
 const char D_80115880_mstory3[] = "c301l_0_DEF";
@@ -1038,7 +1054,7 @@ const char D_801158C8_mstory3[] = "c001l_0_DEF";
 
 const char D_801158D4_mstory3[] = "c000l_0_DEF";
 
-const Vec D_801158E0_mstory3 = { 0.0f, 150.0f, 0.0f };
+const Vec mstory3_PlayerTurnARotWaluigi = { 0.0f, 150.0f, 0.0f };
 
 typedef struct MStory3Motion {
     /* 0x00 */ char unk00[0x1C];
@@ -1051,13 +1067,14 @@ MStory3Motion *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DModelHookSet(s16, s16, char *);
 void Hu3DMotionTrackOff(s16, s32, char *, s32, s32);
 void Hu3DMotionTrackOn(s16, s32, char *, s32, s32);
-void func_80106400_mstory3(s32 arg0);
-s32 func_80106CDC_mstory3(void);
-void func_80107218_mstory3(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
-extern omObjData *D_80115D50_mstory3;
-extern s32 D_80115D58_mstory3;
+void mstory3_MapShowStart(s32 arg0);
+s32 mstory3_MapShowDoneGet(void);
+void mstory3_ObjRotToXYZ(omObjData *arg0, f32 x, f32 y, f32 z, s32 arg4);
+extern omObjData *mstory3_SpotObjWaluigi;
+extern s32 mstory3_SpotSignalWaluigi;
 
-void func_8010FDB0_mstory3(omObjData *obj) {
+// Take out the item, show map place 5, and put the item away.
+void mstory3_PlayerHoldItemWaluigi(omObjData *obj) {
     MStory3Motion *motion;
     s32 i;
     f32 scale;
@@ -1066,24 +1083,24 @@ void func_8010FDB0_mstory3(omObjData *obj) {
 
     HuPrcSleep(70);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[13]].unk02, 0, 10, 2);
-    func_80107218_mstory3(obj, 0.0f, 110.0f, 0.0f, 10);
+    mstory3_ObjRotToXYZ(obj, 0.0f, 110.0f, 0.0f, 10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[3]].unk02, 0, 10, 0);
     HuPrcSleep(10);
     Hu3DModelAttrChange(obj->model[3], 0x4000, 0x4000);
     Hu3DModelHookSet(obj->model[3], obj->model[1], "item_hook");
     Hu3DModelAttrChange(obj->model[3], 4, 0);
-    func_80107244_mstory3(obj->model[1]);
+    mstory3_MotionEndWait(obj->model[1]);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
-    func_80107244_mstory3(obj->model[1]);
+    mstory3_MotionEndWait(obj->model[1]);
     while (TRUE) {
-        if (D_80115D58_mstory3 == 2) {
+        if (mstory3_SpotSignalWaluigi == 2) {
             break;
         }
         HuPrcVSleep();
     }
-    D_80115D58_mstory3 = 0;
-    Hu3DModelAttrChange(D_80115D50_mstory3->model[1], 4, 4);
-    Hu3DModelAttrChange(D_80115D50_mstory3->model[3], 4, 4);
+    mstory3_SpotSignalWaluigi = 0;
+    Hu3DModelAttrChange(mstory3_SpotObjWaluigi->model[1], 4, 4);
+    Hu3DModelAttrChange(mstory3_SpotObjWaluigi->model[3], 4, 4);
     Hu3DMotionTrackOff(obj->model[1], HmfModelData[obj->model[1]].unk02, "item_hook", 0x1B, 0x45);
     Hu3DMotionTrackOff(obj->model[1], HmfModelData[obj->model[1]].unk02, "item_hook", 0x1B, 0x46);
     Hu3DMotionTrackOff(obj->model[1], HmfModelData[obj->model[1]].unk02, "item_hook", 0x1B, 0x47);
@@ -1101,13 +1118,13 @@ void func_8010FDB0_mstory3(omObjData *obj) {
     Hu3DMotionTrackOn(obj->model[1], HmfModelData[obj->model[1]].unk02, "item_hook", 0x1B, 0x47);
     Hu3DMotionTrackOn(obj->model[1], HmfModelData[obj->model[1]].unk02, "item_hook", 0x1B, 0x46);
     Hu3DMotionTrackOn(obj->model[1], HmfModelData[obj->model[1]].unk02, "item_hook", 0x1B, 0x45);
-    func_80106400_mstory3(5);
-    while (func_80106CDC_mstory3() != 1) {
+    mstory3_MapShowStart(5);
+    while (mstory3_MapShowDoneGet() != 1) {
         HuPrcVSleep();
     }
-    func_8010603C_mstory3();
-    func_80106090_mstory3(0x5A5C);
-    func_8010606C_mstory3();
+    mstory3_MesWinShow();
+    mstory3_MesSay(0x5A5C);
+    mstory3_MesWinHide();
     Hu3DMotionCopy(obj->model[1], obj->motion[4]);
     Hu3DMotionAttrChange(obj->model[1], 4, 4);
     Hu3DMotionSpeedSet(obj->model[1], 2.0f);
@@ -1128,141 +1145,153 @@ void func_8010FDB0_mstory3(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     HuAudSeqFadeOut(20);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    D_80115CB0_mstory3[0].flags = 1;
-    D_80115CB0_mstory3[0].func = func_8010D774_mstory3;
+    mstory3_ActorsWaluigi[0].signal = 1;
+    mstory3_ActorsWaluigi[0].func = mstory3_IdleStepWaluigi;
 }
 
-void func_801103E8_mstory3(omObjData *obj) {
+// Turn the player.
+void mstory3_PlayerTurnBWaluigi(omObjData *obj) {
     HuPrcSleep(10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &D_80115908_mstory3, 5);
-    D_80115CB4_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_ObjRotTo(obj, &mstory3_PlayerTurnBRotWaluigi, 5);
+    mstory3_PlayerFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_801074D8_mstory3(omObjData *, f32, s32);
+void mstory3_ObjWalk(omObjData *, f32, s32);
 
-void func_80110474_mstory3(omObjData *obj) {
-    CAST(0).unk0C = 1;
-    CAST(0).unk10 = 31;
+// Walk backward for 60 frames.
+void mstory3_PlayerStepBackWaluigi(omObjData *obj) {
+    CAST(0).motionSoundOn = 1;
+    CAST(0).motionSound = 31;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_801074D8_mstory3(obj, 1.5f, 60);
+    mstory3_ObjWalk(obj, 1.5f, 60);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    CAST(0).unk0C = 0;
-    CAST(0).func = func_8010D774_mstory3;
+    CAST(0).motionSoundOn = 0;
+    CAST(0).func = mstory3_IdleStepWaluigi;
 }
 
-extern const Vec D_80115914_mstory3;
+extern const Vec mstory3_PlayerTurnCRotWaluigi;
 
-void func_80110558_mstory3(omObjData *obj) {
+// Turn the player.
+void mstory3_PlayerTurnCWaluigi(omObjData *obj) {
     HuPrcSleep(10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &D_80115914_mstory3, 10);
+    mstory3_ObjRotTo(obj, &mstory3_PlayerTurnCRotWaluigi, 10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    CAST(0).func = func_8010D774_mstory3;
+    CAST(0).func = mstory3_IdleStepWaluigi;
 }
 
-void func_80110628_mstory3(omObjData *arg0) {
-    func_80107070_mstory3(arg0, &D_80115920_mstory3, 5);
-    D_80115CB4_mstory3 = func_8011065C_mstory3;
+// Turn, then keep facing Waluigi.
+void mstory3_PlayerTurnToRivalWaluigi(omObjData *obj) {
+    mstory3_ObjRotTo(obj, &mstory3_PlayerToRivalRotWaluigi, 5);
+    mstory3_PlayerFuncWaluigi = mstory3_PlayerFaceRivalWaluigi;
 }
 
-void func_8011065C_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115CD8_mstory3);
+// Keep the player turned to Waluigi.
+void mstory3_PlayerFaceRivalWaluigi(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjWaluigi);
 }
 
-extern const Vec D_8011592C_mstory3;
+extern const Vec mstory3_PlayerRetreatRotWaluigi;
 
-void func_8011067C_mstory3(omObjData *obj) {
+// Turn and walk backward, then look around.
+void mstory3_PlayerRetreatWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &D_8011592C_mstory3, 10);
-    CAST(0).unk0C = 1;
-    CAST(0).unk10 = 31;
-    func_801074D8_mstory3(obj, 6.0f, 30);
-    CAST(0).unk0C = 0;
+    mstory3_ObjRotTo(obj, &mstory3_PlayerRetreatRotWaluigi, 10);
+    CAST(0).motionSoundOn = 1;
+    CAST(0).motionSound = 31;
+    mstory3_ObjWalk(obj, 6.0f, 30);
+    CAST(0).motionSoundOn = 0;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    CAST(0).func = (void *)func_80110A84_mstory3;
+    CAST(0).func = (void *)mstory3_PlayerLookAroundWaluigi;
 }
 
-void func_80110774_mstory3(omObjData *obj) {
-    if (CAST(0).flags == 1) {
-        func_80106CF0_mstory3(obj->model[1], D_80115DA2_mstory3, D_80115DA0_mstory3);
+// Turn and change face in the next of three ways, counted by the signal.
+void mstory3_PlayerTurnStepsWaluigi(omObjData *obj) {
+    if (CAST(0).signal == 1) {
+        mstory3_ModelFaceSet(obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimEWaluigi);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-        func_80107070_mstory3(obj, &D_80115944_mstory3, 10);
+        mstory3_ObjRotTo(obj, &mstory3_PlayerStepsRotBWaluigi, 10);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-        CAST(0).flags = 2;
-        CAST(0).func = (void *)func_8010D774_mstory3;
-    } else if (CAST(0).flags == 2) {
-        func_80106CF0_mstory3(obj->model[1], D_80115DA2_mstory3, D_80115D9C_mstory3);
+        CAST(0).signal = 2;
+        CAST(0).func = (void *)mstory3_IdleStepWaluigi;
+    } else if (CAST(0).signal == 2) {
+        mstory3_ModelFaceSet(obj->model[1], mstory3_PlayerFaceSlotWaluigi, mstory3_PlayerFaceAnimCWaluigi);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-        func_80107070_mstory3(obj, &D_80115938_mstory3, 10);
+        mstory3_ObjRotTo(obj, &mstory3_PlayerStepsRotAWaluigi, 10);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-        CAST(0).flags = 3;
-        CAST(0).func = (void *)func_80110978_mstory3;
-    } else if (CAST(0).flags == 3) {
-        func_80107070_mstory3(obj, &D_80115944_mstory3, 10);
-        CAST(0).func = (void *)func_80110978_mstory3;
+        CAST(0).signal = 3;
+        CAST(0).func = (void *)mstory3_PlayerFaceRivalBWaluigi;
+    } else if (CAST(0).signal == 3) {
+        mstory3_ObjRotTo(obj, &mstory3_PlayerStepsRotBWaluigi, 10);
+        CAST(0).func = (void *)mstory3_PlayerFaceRivalBWaluigi;
     }
 }
 
-void func_80110978_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115CD8_mstory3);
+// Keep the player turned to Waluigi.
+void mstory3_PlayerFaceRivalBWaluigi(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjWaluigi);
 }
 
-void func_80110998_mstory3(omObjData *obj) {
+// Jump forward a long way.
+void mstory3_PlayerLeapWaluigi(omObjData *obj) {
     HuPrcSleep(5);
-    CAST(0).unk0C = 1;
-    CAST(0).unk10 = 40;
+    CAST(0).motionSoundOn = 1;
+    CAST(0).motionSound = 40;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
-    func_8010733C_mstory3(obj, 20.0f, 15);
+    mstory3_ObjJump(obj, 20.0f, 15);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    CAST(0).unk0C = 0;
-    CAST(0).func = func_8010D774_mstory3;
+    CAST(0).motionSoundOn = 0;
+    CAST(0).func = mstory3_IdleStepWaluigi;
 }
 
-void func_80110A84_mstory3(omObjData *obj) {
-    if (CAST(0).flags == 0) {
+// Turn to one side or the other, alternating.
+void mstory3_PlayerLookAroundWaluigi(omObjData *obj) {
+    if (CAST(0).signal == 0) {
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-        func_80107070_mstory3(obj, &D_80115950_mstory3, 10);
+        mstory3_ObjRotTo(obj, &mstory3_PlayerLookRotAWaluigi, 10);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-        CAST(0).flags = 1;
-        CAST(0).func = (void *)func_8010D774_mstory3;
-    } else if (CAST(0).flags == 1) {
+        CAST(0).signal = 1;
+        CAST(0).func = (void *)mstory3_IdleStepWaluigi;
+    } else if (CAST(0).signal == 1) {
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-        func_80107070_mstory3(obj, &D_8011595C_mstory3, 10);
+        mstory3_ObjRotTo(obj, &mstory3_PlayerLookRotBWaluigi, 10);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-        CAST(0).flags = 2;
-        CAST(0).func = (void *)func_8010D774_mstory3;
-    } else if (CAST(0).flags == 2) {
+        CAST(0).signal = 2;
+        CAST(0).func = (void *)mstory3_IdleStepWaluigi;
+    } else if (CAST(0).signal == 2) {
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-        func_80107070_mstory3(obj, &D_80115950_mstory3, 10);
+        mstory3_ObjRotTo(obj, &mstory3_PlayerLookRotAWaluigi, 10);
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-        CAST(0).flags = 0;
-        CAST(0).func = (void *)func_8010D774_mstory3;
+        CAST(0).signal = 0;
+        CAST(0).func = (void *)mstory3_IdleStepWaluigi;
     }
 }
 
-void func_80110CAC_mstory3(void) {
+// Destructor of the Daisy process; does nothing.
+void mstory3_DaisyIdleWaluigi(void) {
 }
 
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} D_80115CC4_mstory3;
+    s32 signal;
+    s32 motionSoundOn;
+    s32 motionSound;
+} mstory3_DaisyActorWaluigi;
 
-void func_80110CB4_mstory3(void) {
+// Create Daisy and run its steps.
+void mstory3_DaisyProcWaluigi(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 0x14, 0x14, -1, NULL);
-    D_80115CC4_mstory3.obj = obj;
-    D_80115CC4_mstory3.unk8 = 0;
-    D_80115CC4_mstory3.func = func_8010D774_mstory3;
-    D_80115CC4_mstory3.unkC = 0;
-    D_80115CC4_mstory3.unk10 = 0x1F;
+    mstory3_DaisyActorWaluigi.obj = obj;
+    mstory3_DaisyActorWaluigi.signal = 0;
+    mstory3_DaisyActorWaluigi.func = mstory3_IdleStepWaluigi;
+    mstory3_DaisyActorWaluigi.motionSoundOn = 0;
+    mstory3_DaisyActorWaluigi.motionSound = 0x1F;
     obj->model[1] = ModelRead3(0x90000, 0x2B9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     MotionRead(obj, 0, 0x90004);
     MotionRead(obj, 1, 0x1D007A);
     MotionRead(obj, 2, 0x1D0051);
@@ -1270,45 +1299,47 @@ void func_80110CB4_mstory3(void) {
     Hu3DModelPosSet(obj->model[1], 150.0f, 0.0f, 384.0f);
     Hu3DModelPosSet(obj->model[2], 150.0f, -5.0f, 384.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 340.0f, 0.0f);
-    omPrcSetDestructor(0, func_80110CAC_mstory3);
+    omPrcSetDestructor(0, mstory3_DaisyIdleWaluigi);
     while (1) {
-        D_80115CC4_mstory3.func(obj);
+        mstory3_DaisyActorWaluigi.func(obj);
         HuPrcVSleep();
     }
 }
 
-const Vec D_80115908_mstory3 = { 0.0f, -99.79999f, 0.0f };
+const Vec mstory3_PlayerTurnBRotWaluigi = { 0.0f, -99.79999f, 0.0f };
 
-const Vec D_80115914_mstory3 = { 0.0f, -221.9f, 0.0f };
+const Vec mstory3_PlayerTurnCRotWaluigi = { 0.0f, -221.9f, 0.0f };
 
-const Vec D_80115920_mstory3 = { 0.0f, -198.1f, 0.0f };
+const Vec mstory3_PlayerToRivalRotWaluigi = { 0.0f, -198.1f, 0.0f };
 
-const Vec D_8011592C_mstory3 = { 0.0f, 0.0f, 0.0f };
+const Vec mstory3_PlayerRetreatRotWaluigi = { 0.0f, 0.0f, 0.0f };
 
-const Vec D_80115938_mstory3 = { 0.0f, 22.11f, 0.0f };
+const Vec mstory3_PlayerStepsRotAWaluigi = { 0.0f, 22.11f, 0.0f };
 
-const Vec D_80115944_mstory3 = { 0.0f, -23.36f, 0.0f };
+const Vec mstory3_PlayerStepsRotBWaluigi = { 0.0f, -23.36f, 0.0f };
 
-const Vec D_80115950_mstory3 = { 0.0f, -23.36f, 0.0f };
+const Vec mstory3_PlayerLookRotAWaluigi = { 0.0f, -23.36f, 0.0f };
 
-const Vec D_8011595C_mstory3 = { 0.0f, 22.11f, 0.0f };
+const Vec mstory3_PlayerLookRotBWaluigi = { 0.0f, 22.11f, 0.0f };
 const Vec D_80115968_mstory3 = { 0.0f, 0.0f, 0.0f };
 
-const Vec D_80115974_mstory3 = { 200.0f, 0.0f, 1200.0f };
+const Vec mstory3_DaisyLeavePosWaluigi = { 200.0f, 0.0f, 1200.0f };
 
-void func_80110E30_mstory3(omObjData *obj) {
+// Daisy moves off and is hidden.
+void mstory3_DaisyLeaveWaluigi(omObjData *obj) {
     HuAudFXPlay(0x28E);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
-    CAST(1).unk0C = 1;
-    CAST(1).unk10 = 40;
-    func_80106DC4_mstory3(obj, (Vec *)&D_80115974_mstory3, 40);
-    CAST(1).unk0C = 0;
+    CAST(1).motionSoundOn = 1;
+    CAST(1).motionSound = 40;
+    mstory3_ObjMoveTo(obj, (Vec *)&mstory3_DaisyLeavePosWaluigi, 40);
+    CAST(1).motionSoundOn = 0;
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
-    CAST(1).func = func_8010D774_mstory3;
+    CAST(1).func = mstory3_IdleStepWaluigi;
 }
 
-void func_80110F04_mstory3(void) {
+// Step of the Daisy slot: push the spotlight sideways a little.
+void mstory3_SpotDriftWaluigi(void) {
     Vec pos;
 
     pos.x = HmfModelData[CAST(8).obj->model[2]].pos.x;
@@ -1319,42 +1350,46 @@ void func_80110F04_mstory3(void) {
     HuParticleEmitterPosSet(CAST(8).obj->model[5], pos.x, pos.y - 40.0f, pos.z);
 }
 
-void func_801061C4_mstory3(void);
-void func_80106220_mstory3(void);
+void mstory3_TransitionStart(void);
+void mstory3_TransitionEnd(void);
 
-void func_80110FE8_mstory3(void) {
+// Show Waluigi with the transition model.
+void mstory3_RivalAppearWaluigi(void) {
     omObjData *obj = CAST(2).obj;
 
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    func_801061C4_mstory3();
+    mstory3_TransitionStart();
     HuPrcSleep(3);
-    func_80106220_mstory3();
-    CAST(1).func = func_8010D774_mstory3;
+    mstory3_TransitionEnd();
+    CAST(1).func = mstory3_IdleStepWaluigi;
 }
 
-const Vec D_80115980_mstory3 = { 138.0f, 100.0f, 214.0f };
+const Vec mstory3_TumbleDriftPosWaluigi = { 138.0f, 100.0f, 214.0f };
 
-void func_80111064_mstory3(void) {
-    func_80106DE0_mstory3(CAST(3).obj, (Vec *)&D_80115980_mstory3, 180, 0);
-    CAST(1).func = func_8010D774_mstory3;
+// Step of the Daisy slot: move Tumble slowly to a new point.
+void mstory3_TumbleDriftWaluigi(void) {
+    mstory3_ObjMoveToEx(CAST(3).obj, (Vec *)&mstory3_TumbleDriftPosWaluigi, 180, 0);
+    CAST(1).func = mstory3_IdleStepWaluigi;
 }
 
-void func_801110AC_mstory3(void) {
+// Destructor of the Waluigi process; does nothing.
+void mstory3_RivalIdleWaluigi(void) {
 }
 
-void func_801110B4_mstory3(void) {
+// Create Waluigi and run its steps.
+void mstory3_RivalProcWaluigi(void) {
     omObjData *obj;
     void *data;
 
     obj = omAddObj(20, 20, 20, -1, NULL);
     CAST(2).obj = obj;
-    CAST(2).flags = 0;
-    CAST(2).func = (void *)func_8010D774_mstory3;
-    CAST(2).unk0C = 0;
-    CAST(2).unk10 = 0x1F;
+    CAST(2).signal = 0;
+    CAST(2).func = (void *)mstory3_IdleStepWaluigi;
+    CAST(2).motionSoundOn = 0;
+    CAST(2).motionSound = 0x1F;
     obj->model[1] = ModelRead3(0x800A0, 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
     MotionRead(obj, 0, 0x80000);
@@ -1372,77 +1407,81 @@ void func_801110B4_mstory3(void) {
     Hu3DModelPosSet(obj->model[2], 608.1f, -85.8f, -1390.3f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 0.0f, 0.0f);
     data = DataRead(HuCharDataIdGet(6, 0xA4));
-    D_80115DA4_mstory3[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8011588C_mstory3);
+    mstory3_RivalFaceAnimWaluigi[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, D_8011588C_mstory3);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_80115DA4_mstory3[0], 1, 0);
-    HmfAnimBankSet(D_80115DA4_mstory3[0], 0);
-    D_80115DAE_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115DA4_mstory3[0], 0, D_8011588C_mstory3);
+    HmfAnimFlagSet(mstory3_RivalFaceAnimWaluigi[0], 1, 0);
+    HmfAnimBankSet(mstory3_RivalFaceAnimWaluigi[0], 0);
+    mstory3_RivalFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_RivalFaceAnimWaluigi[0], 0, D_8011588C_mstory3);
     data = DataRead(HuCharDataIdGet(6, 0xA9));
-    D_80115DA4_mstory3[1] = HuAnimDataRead(data);
+    mstory3_RivalFaceAnimWaluigi[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115DAE_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115DA4_mstory3[0], 0, D_8011588C_mstory3);
+    mstory3_RivalFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_RivalFaceAnimWaluigi[0], 0, D_8011588C_mstory3);
     data = DataRead(HuCharDataIdGet(6, 0xAA));
-    D_80115DA4_mstory3[2] = HuAnimDataRead(data);
+    mstory3_RivalFaceAnimWaluigi[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115DAE_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115DA4_mstory3[0], 0, D_8011588C_mstory3);
+    mstory3_RivalFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_RivalFaceAnimWaluigi[0], 0, D_8011588C_mstory3);
     data = DataRead(HuCharDataIdGet(6, 0xA5));
-    D_80115DA4_mstory3[3] = HuAnimDataRead(data);
+    mstory3_RivalFaceAnimWaluigi[3] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    func_80106CF0_mstory3(obj->model[1], D_80115DAE_mstory3, D_80115DA4_mstory3[0]);
-    omPrcSetDestructor(0, func_801110AC_mstory3);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_RivalFaceSlotWaluigi, mstory3_RivalFaceAnimWaluigi[0]);
+    omPrcSetDestructor(0, mstory3_RivalIdleWaluigi);
     while (TRUE) {
         ((void (*)(omObjData *))CAST(2).func)(obj);
         HuPrcVSleep();
     }
 }
 
-extern const Vec D_8011598C_mstory3;
+extern const Vec mstory3_RivalTurnARotWaluigi;
 
-void func_80111500_mstory3(omObjData *obj) {
+// Turn Waluigi.
+void mstory3_RivalTurnAWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(CAST(2).obj->model[1], HmfModelData[CAST(2).obj->motion[1]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &D_8011598C_mstory3, 10);
+    mstory3_ObjRotTo(obj, &mstory3_RivalTurnARotWaluigi, 10);
     Hu3DMotionShiftSet(CAST(2).obj->model[1], HmfModelData[CAST(2).obj->motion[0]].unk02, 0, 10, 2);
-    CAST(2).func = func_8010D774_mstory3;
+    CAST(2).func = mstory3_IdleStepWaluigi;
 }
 
-extern const Vec D_80115998_mstory3;
-void func_80114920_mstory3(omObjData *obj);
+extern const Vec mstory3_RivalMoveAwayPosWaluigi;
+void mstory3_SpotSlideWaluigi(omObjData *obj);
 
-void func_801115D8_mstory3(omObjData *obj) {
+// Waluigi moves to the right as the spotlight slides off.
+void mstory3_RivalMoveAwayWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[2]].unk02, 0, 10, 2);
     HuPrcSleep(10);
-    CAST(8).func = func_80114920_mstory3;
+    CAST(8).func = mstory3_SpotSlideWaluigi;
     Hu3DMotionShiftSet(CAST(0).obj->model[1], HmfModelData[CAST(0).obj->motion[13]].unk02, 0, 10, 2);
     Hu3DMotionSpeedSet(CAST(0).obj->model[1], 0.5f);
-    CAST(2).unk0C = 1;
-    CAST(2).unk10 = 40;
-    func_80106DC4_mstory3(obj, &D_80115998_mstory3, 60);
-    CAST(2).unk0C = 0;
+    CAST(2).motionSoundOn = 1;
+    CAST(2).motionSound = 40;
+    mstory3_ObjMoveTo(obj, &mstory3_RivalMoveAwayPosWaluigi, 60);
+    CAST(2).motionSoundOn = 0;
     Hu3DMotionSpeedSet(CAST(0).obj->model[1], 1.0f);
     Hu3DMotionShiftSet(CAST(0).obj->model[1], HmfModelData[CAST(0).obj->motion[0]].unk02, 0, 10, 2);
-    CAST(2).flags = 1;
-    CAST(2).func = func_8010D774_mstory3;
+    CAST(2).signal = 1;
+    CAST(2).func = mstory3_IdleStepWaluigi;
 }
 
-void func_8011175C_mstory3(void) {
+// Destructor of the Tumble process; does nothing.
+void mstory3_TumbleIdleWaluigi(void) {
 }
 
-const Vec D_8011598C_mstory3 = { 0.0f, -90.0f, 0.0f };
+const Vec mstory3_RivalTurnARotWaluigi = { 0.0f, -90.0f, 0.0f };
 
-const Vec D_80115998_mstory3 = { 600.0f, 0.0f, 480.0f };
+const Vec mstory3_RivalMoveAwayPosWaluigi = { 600.0f, 0.0f, 480.0f };
 
-void func_80111764_mstory3(void) {
+// Create Tumble and run its steps.
+void mstory3_TumbleProcWaluigi(void) {
     omObjData *obj;
     void *data;
 
     obj = omAddObj(20, 20, 20, -1, NULL);
     CAST(3).obj = obj;
-    CAST(3).flags = 0;
-    CAST(3).func = (void *)func_8010D774_mstory3;
+    CAST(3).signal = 0;
+    CAST(3).func = (void *)mstory3_IdleStepWaluigi;
     obj->model[1] = ModelRead3(0xA0075, 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     MotionRead(obj, 0, 0xA0076);
     MotionRead(obj, 1, 0x1D0029);
     MotionRead(obj, 2, 0x1D002A);
@@ -1451,55 +1490,57 @@ void func_80111764_mstory3(void) {
     Hu3DModelPosSet(obj->model[2], 38.0f, -5.0f, 214.0f);
     Hu3DModelRotSet(obj->model[1], 30.0f, 390.0f, 0.0f);
     data = DataRead(0xA007E);
-    D_80115D90_mstory3[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
+    mstory3_TumbleFaceAnimWaluigi[0] = HmfAnimCreate(HmfModelData[obj->model[1]].hmf, data, 0, "c204n_0_DEF");
     HuMemMemoryFreePerm(data);
-    D_80115D8E_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115D90_mstory3[0], 0, "c204n_0_DEF");
+    mstory3_TumbleFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_TumbleFaceAnimWaluigi[0], 0, "c204n_0_DEF");
     data = DataRead(0xA0080);
-    D_80115D90_mstory3[1] = HuAnimDataRead(data);
+    mstory3_TumbleFaceAnimWaluigi[1] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
-    D_80115D8E_mstory3 = HmfAnimLink(HmfModelData[obj->model[1]].hmf, D_80115D90_mstory3[0], 0, "c204n_0_DEF");
+    mstory3_TumbleFaceSlotWaluigi = HmfAnimLink(HmfModelData[obj->model[1]].hmf, mstory3_TumbleFaceAnimWaluigi[0], 0, "c204n_0_DEF");
     data = DataRead(0xA0083);
-    D_80115D90_mstory3[2] = HuAnimDataRead(data);
+    mstory3_TumbleFaceAnimWaluigi[2] = HuAnimDataRead(data);
     HuMemMemoryFreePerm(data);
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
-    HmfAnimFlagSet(D_80115D90_mstory3[0], 1, 0);
-    HmfAnimBankSet(D_80115D90_mstory3[0], 0);
-    func_80106CF0_mstory3(obj->model[1], D_80115D8E_mstory3, D_80115D90_mstory3[0]);
-    omPrcSetDestructor(0, func_8011175C_mstory3);
+    HmfAnimFlagSet(mstory3_TumbleFaceAnimWaluigi[0], 1, 0);
+    HmfAnimBankSet(mstory3_TumbleFaceAnimWaluigi[0], 0);
+    mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimWaluigi[0]);
+    omPrcSetDestructor(0, mstory3_TumbleIdleWaluigi);
     while (TRUE) {
         ((void (*)(omObjData *))CAST(3).func)(obj);
         HuPrcVSleep();
     }
 }
 
-const Vec D_801159B0_mstory3 = { 10.0f, 378.9f, 0.0f };
+const Vec mstory3_TumbleEnterRotAWaluigi = { 10.0f, 378.9f, 0.0f };
 
-void func_80111A58_mstory3(omObjData *obj) {
+// Tumble flies in while the others react.
+void mstory3_TumbleEnterWaluigi(omObjData *obj) {
     HuPrcSleep(60);
-    CAST(0).func = (void *)func_8010FCA4_mstory3;
-    CAST(4).func = (void *)func_801125C4_mstory3;
-    func_80107070_mstory3(obj, &D_801159B0_mstory3, 30);
-    func_80106DC4_mstory3(obj, &D_801159D4_mstory3, 20);
+    CAST(0).func = (void *)mstory3_PlayerActAWaluigi;
+    CAST(4).func = (void *)mstory3_StarTurnAWaluigi;
+    mstory3_ObjRotTo(obj, &mstory3_TumbleEnterRotAWaluigi, 30);
+    mstory3_ObjMoveTo(obj, &mstory3_TumbleEnterPosAWaluigi, 20);
     HuPrcSleep(30);
-    func_80107070_mstory3(obj, &D_801159BC_mstory3, 10);
-    func_80106DC4_mstory3(obj, &D_801159E0_mstory3, 15);
-    CAST(0).func = (void *)func_8010FD64_mstory3;
-    func_80107070_mstory3(obj, &D_801159C8_mstory3, 10);
-    CAST(3).flags = 1;
-    CAST(3).func = (void *)func_8010D774_mstory3;
+    mstory3_ObjRotTo(obj, &mstory3_TumbleEnterRotBWaluigi, 10);
+    mstory3_ObjMoveTo(obj, &mstory3_TumbleEnterPosBWaluigi, 15);
+    CAST(0).func = (void *)mstory3_PlayerTurnAWaluigi;
+    mstory3_ObjRotTo(obj, &mstory3_TumbleEnterRotCWaluigi, 10);
+    CAST(3).signal = 1;
+    CAST(3).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-const Vec D_801159BC_mstory3 = { 0.0f, 134.2f, 0.0f };
+const Vec mstory3_TumbleEnterRotBWaluigi = { 0.0f, 134.2f, 0.0f };
 
-const Vec D_801159C8_mstory3 = { 20.0f, 320.0f, 0.0f };
+const Vec mstory3_TumbleEnterRotCWaluigi = { 20.0f, 320.0f, 0.0f };
 
-const Vec D_801159D4_mstory3 = { 88.0f, 100.0f, 360.0f };
+const Vec mstory3_TumbleEnterPosAWaluigi = { 88.0f, 100.0f, 360.0f };
 
-const Vec D_801159E0_mstory3 = { 238.0f, 100.0f, 214.0f };
+const Vec mstory3_TumbleEnterPosBWaluigi = { 238.0f, 100.0f, 214.0f };
 
 
-void func_80111B34_mstory3(omObjData *obj) {
+// Tumble hops and changes face.
+void mstory3_TumbleHopWaluigi(omObjData *obj) {
     f32 y;
     f32 s;
     s16 i;
@@ -1510,24 +1551,26 @@ void func_80111B34_mstory3(omObjData *obj) {
         HmfModelData[obj->model[1]].pos.y = y + s;
         HuPrcVSleep();
     }
-    func_80106CF0_mstory3(obj->model[1], D_80115D8E_mstory3, D_80115D94_mstory3);
-    CAST(3).flags = 1;
-    CAST(3).func = func_8010D774_mstory3;
+    mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimCWaluigi);
+    CAST(3).signal = 1;
+    CAST(3).func = mstory3_IdleStepWaluigi;
 }
 
-void func_80111C50_mstory3(omObjData *obj) {
+// Set the face and turn Tumble.
+void mstory3_TumbleTurnAWaluigi(omObjData *obj) {
     HuPrcSleep(10);
-    func_80106CF0_mstory3(obj->model[1], D_80115D8E_mstory3, D_80115D90_mstory3[0]);
-    func_80107070_mstory3(obj, D_801159F8_mstory3, 5);
-    D_80115CF0_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimWaluigi[0]);
+    mstory3_ObjRotTo(obj, mstory3_TumbleTurnARotWaluigi, 5);
+    mstory3_TumbleFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
-const Vec D_801159F8_mstory3[] = { { 0.0f, 285.8f, 0.0f } };
+const Vec mstory3_TumbleTurnARotWaluigi[] = { { 0.0f, 285.8f, 0.0f } };
 
-void func_8011268C_mstory3(omObjData *obj);
-void func_80112EF0_mstory3(omObjData *obj);
+void mstory3_StarTurnCWaluigi(omObjData *obj);
+void mstory3_KoopaTurnAWaluigi(omObjData *obj);
 
-void func_80111CB8_mstory3(omObjData *obj) {
+// Tumble hops, then starts steps of the player, Star and Koopa.
+void mstory3_TumbleSignalHopWaluigi(omObjData *obj) {
     f32 y;
     f32 s;
     s16 i;
@@ -1538,79 +1581,86 @@ void func_80111CB8_mstory3(omObjData *obj) {
         HmfModelData[obj->model[1]].pos.y = y + s;
         HuPrcVSleep();
     }
-    func_80106CF0_mstory3(obj->model[1], D_80115D8E_mstory3, D_80115D94_mstory3);
-    CAST(0).func = func_80110558_mstory3;
-    CAST(4).func = func_8011268C_mstory3;
-    CAST(5).func = func_80112EF0_mstory3;
-    CAST(3).flags = 1;
-    CAST(3).func = func_8010D774_mstory3;
+    mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimCWaluigi);
+    CAST(0).func = mstory3_PlayerTurnCWaluigi;
+    CAST(4).func = mstory3_StarTurnCWaluigi;
+    CAST(5).func = mstory3_KoopaTurnAWaluigi;
+    CAST(3).signal = 1;
+    CAST(3).func = mstory3_IdleStepWaluigi;
 }
 
-void func_80111DF8_mstory3(omObjData *arg0) {
-    func_80107070_mstory3(arg0, &D_80115A10_mstory3, 5);
-    D_80115CF0_mstory3 = func_80111E2C_mstory3;
+// Turn, then keep facing Waluigi.
+void mstory3_TumbleTurnToRivalWaluigi(omObjData *obj) {
+    mstory3_ObjRotTo(obj, &mstory3_TumbleToRivalRotWaluigi, 5);
+    mstory3_TumbleFuncWaluigi = mstory3_TumbleFaceRivalWaluigi;
 }
 
-void func_80111E2C_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115CD8_mstory3);
+// Keep Tumble turned to Waluigi.
+void mstory3_TumbleFaceRivalWaluigi(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjWaluigi);
 }
 
-extern const Vec D_80115A1C_mstory3;
-extern const Vec D_80115A28_mstory3;
-extern s16 D_80115D92_mstory3;
-void func_80111F3C_mstory3(s32);
-void func_80111E4C_mstory3(omObjData *obj) {
-    if (CAST(3).flags == 1) {
-        func_80106CF0_mstory3(obj->model[1], D_80115D8E_mstory3, D_80115D90_mstory3[0]);
-        func_80107070_mstory3(obj, &D_80115A1C_mstory3, 10);
-        CAST(3).flags = 2;
-        CAST(3).func = func_8010D774_mstory3;
-    } else if (CAST(3).flags == 2) {
-        func_80106CF0_mstory3(obj->model[1], D_80115D8E_mstory3, D_80115D92_mstory3);
-        func_80107070_mstory3(obj, &D_80115A28_mstory3, 10);
-        CAST(3).flags = 3;
-        CAST(3).func = (void *)func_80111F3C_mstory3;
-    } else if (CAST(3).flags == 3) {
-        func_80107070_mstory3(obj, &D_80115A1C_mstory3, 10);
-        CAST(3).func = (void *)func_80111F3C_mstory3;
+extern const Vec mstory3_TumbleStepsRotAWaluigi;
+extern const Vec mstory3_TumbleStepsRotBWaluigi;
+extern s16 mstory3_TumbleFaceAnimBWaluigi;
+void mstory3_TumbleFaceRivalBWaluigi(s32);
+// Turn and change face in the next of three ways, counted by the signal.
+void mstory3_TumbleTurnStepsWaluigi(omObjData *obj) {
+    if (CAST(3).signal == 1) {
+        mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimWaluigi[0]);
+        mstory3_ObjRotTo(obj, &mstory3_TumbleStepsRotAWaluigi, 10);
+        CAST(3).signal = 2;
+        CAST(3).func = mstory3_IdleStepWaluigi;
+    } else if (CAST(3).signal == 2) {
+        mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimBWaluigi);
+        mstory3_ObjRotTo(obj, &mstory3_TumbleStepsRotBWaluigi, 10);
+        CAST(3).signal = 3;
+        CAST(3).func = (void *)mstory3_TumbleFaceRivalBWaluigi;
+    } else if (CAST(3).signal == 3) {
+        mstory3_ObjRotTo(obj, &mstory3_TumbleStepsRotAWaluigi, 10);
+        CAST(3).func = (void *)mstory3_TumbleFaceRivalBWaluigi;
     }
 }
 
-void func_80111F3C_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115CD8_mstory3);
+// Keep Tumble turned to Waluigi.
+void mstory3_TumbleFaceRivalBWaluigi(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjWaluigi);
 }
 
-void func_80111F5C_mstory3(omObjData *obj) {
+// Jump forward a long way.
+void mstory3_TumbleLeapWaluigi(omObjData *obj) {
     HuPrcSleep(10);
-    func_8010733C_mstory3(obj, 20.0f, 60);
-    D_80115CF0_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_ObjJump(obj, 20.0f, 60);
+    mstory3_TumbleFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
-extern const Vec D_80115A34_mstory3;
-extern const Vec D_80115A40_mstory3;
-void func_80111FA4_mstory3(omObjData *obj) {
-    if (D_80115CB0_mstory3[3].flags == 0) {
-        func_80107070_mstory3(obj, &D_80115A34_mstory3, 10);
-        D_80115CB0_mstory3[3].flags = 1;
-        D_80115CB0_mstory3[3].func = func_8010D774_mstory3;
-    } else if (D_80115CB0_mstory3[3].flags == 1) {
-        func_80107070_mstory3(obj, &D_80115A40_mstory3, 10);
-        D_80115CB0_mstory3[3].flags = 2;
-        D_80115CB0_mstory3[3].func = func_8010D774_mstory3;
-    } else if (D_80115CB0_mstory3[3].flags == 2) {
-        func_80107070_mstory3(obj, &D_80115A34_mstory3, 10);
-        D_80115CB0_mstory3[3].flags = 0;
-        D_80115CB0_mstory3[3].func = func_8010D774_mstory3;
+extern const Vec mstory3_TumbleLookRotAWaluigi;
+extern const Vec mstory3_TumbleLookRotBWaluigi;
+// Turn to one side or the other, alternating.
+void mstory3_TumbleLookAroundWaluigi(omObjData *obj) {
+    if (mstory3_ActorsWaluigi[3].signal == 0) {
+        mstory3_ObjRotTo(obj, &mstory3_TumbleLookRotAWaluigi, 10);
+        mstory3_ActorsWaluigi[3].signal = 1;
+        mstory3_ActorsWaluigi[3].func = mstory3_IdleStepWaluigi;
+    } else if (mstory3_ActorsWaluigi[3].signal == 1) {
+        mstory3_ObjRotTo(obj, &mstory3_TumbleLookRotBWaluigi, 10);
+        mstory3_ActorsWaluigi[3].signal = 2;
+        mstory3_ActorsWaluigi[3].func = mstory3_IdleStepWaluigi;
+    } else if (mstory3_ActorsWaluigi[3].signal == 2) {
+        mstory3_ObjRotTo(obj, &mstory3_TumbleLookRotAWaluigi, 10);
+        mstory3_ActorsWaluigi[3].signal = 0;
+        mstory3_ActorsWaluigi[3].func = mstory3_IdleStepWaluigi;
     }
 }
 
-void func_80111CB8_mstory3();
-void func_8011204C_mstory3(omObjData *obj) {
+void mstory3_TumbleSignalHopWaluigi();
+// Spin to one side and back.
+void mstory3_TumbleSpinWaluigi(omObjData *obj) {
     f32 y;
     f32 s;
     s16 i;
 
-    if (CAST(3).flags == 0) {
+    if (CAST(3).signal == 0) {
         HuPrcSleep(30);
     }
     y = HmfModelData[obj->model[1]].rot.y;
@@ -1631,34 +1681,36 @@ void func_8011204C_mstory3(omObjData *obj) {
         HmfModelData[obj->model[1]].rot.y = y + s;
         HuPrcVSleep();
     }
-    if (CAST(3).flags == 0) {
-        CAST(3).flags = 0;
-        CAST(3).func = func_80111CB8_mstory3;
+    if (CAST(3).signal == 0) {
+        CAST(3).signal = 0;
+        CAST(3).func = mstory3_TumbleSignalHopWaluigi;
     } else {
-        CAST(3).flags = 0;
-        CAST(3).func = func_8010D774_mstory3;
+        CAST(3).signal = 0;
+        CAST(3).func = mstory3_IdleStepWaluigi;
     }
 }
 
-void func_801122BC_mstory3(void) {
+// Destructor of the Star process; does nothing.
+void mstory3_StarIdleWaluigi(void) {
 }
 
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-} D_80115D00_mstory3;
+    s32 signal;
+    s32 motionSoundOn;
+} mstory3_StarActorWaluigi;
 
-void func_801122C4_mstory3(void) {
+// Create the Millennium Star and run its steps.
+void mstory3_StarProcWaluigi(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 0x14, 0x14, -1, NULL);
-    D_80115D00_mstory3.obj = obj;
-    D_80115D00_mstory3.unk8 = 0;
-    D_80115D00_mstory3.func = func_8010D774_mstory3;
+    mstory3_StarActorWaluigi.obj = obj;
+    mstory3_StarActorWaluigi.signal = 0;
+    mstory3_StarActorWaluigi.func = mstory3_IdleStepWaluigi;
     obj->model[1] = ModelRead3(0xA0122, 0x2A9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     MotionRead(obj, 0, 0xA0123);
     MotionRead(obj, 1, 0xA0125);
     MotionRead(obj, 2, 0xA0127);
@@ -1671,16 +1723,17 @@ void func_801122C4_mstory3(void) {
     Hu3DModelScaleSet(obj->model[1], 2.0f, 2.0f, 2.0f);
     Hu3DModelScaleSet(obj->model[2], 2.0f, 1.0f, 2.0f);
     HuAuraCreateDefault(obj->model[1]);
-    omPrcSetDestructor(0, func_801122BC_mstory3);
+    omPrcSetDestructor(0, mstory3_StarIdleWaluigi);
     while (1) {
-        D_80115D00_mstory3.func(obj);
+        mstory3_StarActorWaluigi.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_8011249C_mstory3(void) {
+// Bob the Star up and down.
+void mstory3_StarFloatWaluigi(void) {
     f32 angle = 0.0f;
-    omObjData *obj = D_80115CB0_mstory3[4].obj;
+    omObjData *obj = mstory3_ActorsWaluigi[4].obj;
     Vec pos;
     f32 y;
 
@@ -1698,88 +1751,99 @@ void func_8011249C_mstory3(void) {
     }
 }
 
-void func_801125C4_mstory3(omObjData *arg0) {
-    func_80107070_mstory3(arg0, &D_80115A4C_mstory3, 20);
-    D_80115D04_mstory3 = func_8010D774_mstory3;
+// Turn the Star.
+void mstory3_StarTurnAWaluigi(omObjData *obj) {
+    mstory3_ObjRotTo(obj, &mstory3_StarTurnARotWaluigi, 20);
+    mstory3_StarFuncWaluigi = mstory3_IdleStepWaluigi;
 }
 
-extern const Vec D_80115A58_mstory3;
+extern const Vec mstory3_StarTurnBRotWaluigi;
 
-void func_801125F8_mstory3(omObjData *obj) {
+// Turn the Star, then signal the spotlight.
+void mstory3_StarTurnBWaluigi(omObjData *obj) {
     HuPrcSleep(10);
-    func_80107070_mstory3(obj, &D_80115A58_mstory3, 5);
-    CAST(8).flags = 2;
-    CAST(4).func = (void *)func_8010D774_mstory3;
+    mstory3_ObjRotTo(obj, &mstory3_StarTurnBRotWaluigi, 5);
+    CAST(8).signal = 2;
+    CAST(4).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80112650_mstory3(omObjData *obj) {
-    func_801074D8_mstory3(obj, 2.0f, 60);
-    CAST(4).flags = 1;
-    CAST(4).func = (void *)func_8010D774_mstory3;
+// Walk the Star backward for 60 frames.
+void mstory3_StarStepBackWaluigi(omObjData *obj) {
+    mstory3_ObjWalk(obj, 2.0f, 60);
+    CAST(4).signal = 1;
+    CAST(4).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_8011268C_mstory3(omObjData *obj) {
+// Turn the Star.
+void mstory3_StarTurnCWaluigi(omObjData *obj) {
     HuPrcSleep(10);
-    func_80107070_mstory3(obj, &D_80115A64_mstory3, 10);
-    D_80115D04_mstory3 = func_8010D774_mstory3;
+    mstory3_ObjRotTo(obj, &mstory3_StarTurnCRotWaluigi, 10);
+    mstory3_StarFuncWaluigi = mstory3_IdleStepWaluigi;
 }
 
-void func_801126D8_mstory3(omObjData *arg0) {
-    func_80107070_mstory3(arg0, &D_80115A70_mstory3, 5);
-    D_80115D04_mstory3 = func_8011270C_mstory3;
+// Turn, then keep facing Waluigi.
+void mstory3_StarTurnToRivalWaluigi(omObjData *obj) {
+    mstory3_ObjRotTo(obj, &mstory3_StarToRivalRotWaluigi, 5);
+    mstory3_StarFuncWaluigi = mstory3_StarFaceRivalWaluigi;
 }
 
-void func_8011270C_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115CD8_mstory3);
+// Keep the Star turned to Waluigi.
+void mstory3_StarFaceRivalWaluigi(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjWaluigi);
 }
 
-void func_8011272C_mstory3(omObjData *obj) {
-    s32 *state = &CAST(4).flags;
+// Turn in the next of three ways, counted by the signal.
+void mstory3_StarTurnStepsWaluigi(omObjData *obj) {
+    s32 *signal = &CAST(4).signal;
 
-    if (*state == 1) {
+    if (*signal == 1) {
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-        func_80107070_mstory3(obj, &D_80115A7C_mstory3, 10);
-        *state = 2;
-        CAST(4).func = func_8010D774_mstory3;
-    } else if (CAST(4).flags == 2) {
-        func_80107070_mstory3(obj, &D_80115A88_mstory3, 10);
-        CAST(4).flags = 3;
-        CAST(4).func = (void (*)(void))func_80112834_mstory3;
-    } else if (CAST(4).flags == 3) {
-        func_80107070_mstory3(obj, &D_80115A7C_mstory3, 10);
-        CAST(4).func = (void (*)(void))func_80112834_mstory3;
+        mstory3_ObjRotTo(obj, &mstory3_StarStepsRotAWaluigi, 10);
+        *signal = 2;
+        CAST(4).func = mstory3_IdleStepWaluigi;
+    } else if (CAST(4).signal == 2) {
+        mstory3_ObjRotTo(obj, &mstory3_StarStepsRotBWaluigi, 10);
+        CAST(4).signal = 3;
+        CAST(4).func = (void (*)(void))mstory3_StarFaceRivalBWaluigi;
+    } else if (CAST(4).signal == 3) {
+        mstory3_ObjRotTo(obj, &mstory3_StarStepsRotAWaluigi, 10);
+        CAST(4).func = (void (*)(void))mstory3_StarFaceRivalBWaluigi;
     }
 }
 
-void func_80112834_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115CD8_mstory3);
+// Keep the Star turned to Waluigi.
+void mstory3_StarFaceRivalBWaluigi(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjWaluigi);
 }
 
-void func_80112854_mstory3(omObjData *obj) {
+// Jump forward a long way.
+void mstory3_StarLeapWaluigi(omObjData *obj) {
     HuPrcSleep(10);
-    func_8010733C_mstory3(obj, 20.0f, 60);
-    D_80115D04_mstory3 = func_8010D774_mstory3;
+    mstory3_ObjJump(obj, 20.0f, 60);
+    mstory3_StarFuncWaluigi = mstory3_IdleStepWaluigi;
 }
 
-extern const Vec D_80115A94_mstory3;
-extern const Vec D_80115AA0_mstory3;
-void func_8011289C_mstory3(omObjData *obj) {
-    if (D_80115CB0_mstory3[4].flags == 0) {
-        func_80107070_mstory3(obj, &D_80115A94_mstory3, 10);
-        D_80115CB0_mstory3[4].flags = 1;
-        D_80115CB0_mstory3[4].func = func_8010D774_mstory3;
-    } else if (D_80115CB0_mstory3[4].flags == 1) {
-        func_80107070_mstory3(obj, &D_80115AA0_mstory3, 10);
-        D_80115CB0_mstory3[4].flags = 2;
-        D_80115CB0_mstory3[4].func = func_8010D774_mstory3;
-    } else if (D_80115CB0_mstory3[4].flags == 2) {
-        func_80107070_mstory3(obj, &D_80115A94_mstory3, 10);
-        D_80115CB0_mstory3[4].flags = 0;
-        D_80115CB0_mstory3[4].func = func_8010D774_mstory3;
+extern const Vec mstory3_StarLookRotAWaluigi;
+extern const Vec mstory3_StarLookRotBWaluigi;
+// Turn to one side or the other, alternating.
+void mstory3_StarLookAroundWaluigi(omObjData *obj) {
+    if (mstory3_ActorsWaluigi[4].signal == 0) {
+        mstory3_ObjRotTo(obj, &mstory3_StarLookRotAWaluigi, 10);
+        mstory3_ActorsWaluigi[4].signal = 1;
+        mstory3_ActorsWaluigi[4].func = mstory3_IdleStepWaluigi;
+    } else if (mstory3_ActorsWaluigi[4].signal == 1) {
+        mstory3_ObjRotTo(obj, &mstory3_StarLookRotBWaluigi, 10);
+        mstory3_ActorsWaluigi[4].signal = 2;
+        mstory3_ActorsWaluigi[4].func = mstory3_IdleStepWaluigi;
+    } else if (mstory3_ActorsWaluigi[4].signal == 2) {
+        mstory3_ObjRotTo(obj, &mstory3_StarLookRotAWaluigi, 10);
+        mstory3_ActorsWaluigi[4].signal = 0;
+        mstory3_ActorsWaluigi[4].func = mstory3_IdleStepWaluigi;
     }
 }
 
-void func_80112944_mstory3(omObjData *obj) {
+// Sway the Star from side to side.
+void mstory3_StarSpinWaluigi(omObjData *obj) {
     f32 y;
     f32 s;
     s16 i;
@@ -1802,28 +1866,30 @@ void func_80112944_mstory3(omObjData *obj) {
         HmfModelData[obj->model[1]].rot.y = y + s;
         HuPrcVSleep();
     }
-    CAST(4).func = func_8010D774_mstory3;
+    CAST(4).func = mstory3_IdleStepWaluigi;
 }
 
-void func_80112B80_mstory3(void) {
+// Destructor of the Koopa process; does nothing.
+void mstory3_KoopaIdleWaluigi(void) {
 }
 
 extern struct {
     omObjData *obj;
     void (*func)();
-    s32 unk8;
-    s32 unkC;
-} D_80115D14_mstory3;
+    s32 signal;
+    s32 motionSoundOn;
+} mstory3_KoopaActorWaluigi;
 
-void func_80112B88_mstory3(void) {
+// Create the Koopa and run its steps.
+void mstory3_KoopaProcWaluigi(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 0x14, 0x14, -1, NULL);
-    D_80115D14_mstory3.obj = obj;
-    D_80115D14_mstory3.unk8 = 0;
-    D_80115D14_mstory3.func = func_8010D774_mstory3;
+    mstory3_KoopaActorWaluigi.obj = obj;
+    mstory3_KoopaActorWaluigi.signal = 0;
+    mstory3_KoopaActorWaluigi.func = mstory3_IdleStepWaluigi;
     obj->model[1] = ModelRead3(0xA002F, 0x2B9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
     MotionRead(obj, 0, 0xA0030);
@@ -1839,110 +1905,118 @@ void func_80112B88_mstory3(void) {
     Hu3DModelPosSet(obj->model[2], -700.0f, -5.0f, 480.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 270.0f, 0.0f);
     Hu3DModelScaleSet(obj->model[2], 3.0f, 1.0f, 3.0f);
-    omPrcSetDestructor(0, func_80112B80_mstory3);
+    omPrcSetDestructor(0, mstory3_KoopaIdleWaluigi);
     while (1) {
-        D_80115D18_mstory3((s32)obj);
+        mstory3_KoopaFuncWaluigi((s32)obj);
         HuPrcVSleep();
     }
 }
 
-const Vec D_80115A10_mstory3 = { 0.0f, -193.0f, 0.0f };
+const Vec mstory3_TumbleToRivalRotWaluigi = { 0.0f, -193.0f, 0.0f };
 
-const Vec D_80115A1C_mstory3 = { 0.0f, -31.8f, 0.0f };
+const Vec mstory3_TumbleStepsRotAWaluigi = { 0.0f, -31.8f, 0.0f };
 
-const Vec D_80115A28_mstory3 = { 0.0f, -2.58f, 0.0f };
+const Vec mstory3_TumbleStepsRotBWaluigi = { 0.0f, -2.58f, 0.0f };
 
-const Vec D_80115A34_mstory3 = { 0.0f, -31.8f, 0.0f };
+const Vec mstory3_TumbleLookRotAWaluigi = { 0.0f, -31.8f, 0.0f };
 
-const Vec D_80115A40_mstory3 = { 0.0f, -2.58f, 0.0f };
+const Vec mstory3_TumbleLookRotBWaluigi = { 0.0f, -2.58f, 0.0f };
 
-const Vec D_80115A4C_mstory3 = { 0.0f, 10.0f, 0.0f };
+const Vec mstory3_StarTurnARotWaluigi = { 0.0f, 10.0f, 0.0f };
 
-const Vec D_80115A58_mstory3 = { 0.0f, -61.1f, 0.0f };
+const Vec mstory3_StarTurnBRotWaluigi = { 0.0f, -61.1f, 0.0f };
 
-const Vec D_80115A64_mstory3 = { 0.0f, 62.38f, 0.0f };
+const Vec mstory3_StarTurnCRotWaluigi = { 0.0f, 62.38f, 0.0f };
 
-const Vec D_80115A70_mstory3 = { 0.0f, 157.87f, 0.0f };
+const Vec mstory3_StarToRivalRotWaluigi = { 0.0f, 157.87f, 0.0f };
 
-const Vec D_80115A7C_mstory3 = { 0.0f, -16.15f, 0.0f };
+const Vec mstory3_StarStepsRotAWaluigi = { 0.0f, -16.15f, 0.0f };
 
-const Vec D_80115A88_mstory3 = { 0.0f, 17.12f, 0.0f };
+const Vec mstory3_StarStepsRotBWaluigi = { 0.0f, 17.12f, 0.0f };
 
-const Vec D_80115A94_mstory3 = { 0.0f, -16.15f, 0.0f };
+const Vec mstory3_StarLookRotAWaluigi = { 0.0f, -16.15f, 0.0f };
 
-const Vec D_80115AA0_mstory3 = { 0.0f, 17.12f, 0.0f };
+const Vec mstory3_StarLookRotBWaluigi = { 0.0f, 17.12f, 0.0f };
 
-const Vec D_80115AAC_mstory3[10] = { { -350.0f, 0.0f, 480.0f } };
+const Vec mstory3_KoopaEnterPosWaluigi[10] = { { -350.0f, 0.0f, 480.0f } };
 
-void func_80112DA0_mstory3(omObjData *obj) {
+// The Koopa walks in while the player and Star step back.
+void mstory3_KoopaEnterWaluigi(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
-    CAST(0).func = (void *)func_80110474_mstory3;
-    CAST(4).func = (void *)func_80112650_mstory3;
-    CAST(1).func = (void *)func_80110F04_mstory3;
+    CAST(0).func = (void *)mstory3_PlayerStepBackWaluigi;
+    CAST(4).func = (void *)mstory3_StarStepBackWaluigi;
+    CAST(1).func = (void *)mstory3_SpotDriftWaluigi;
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80106DC4_mstory3(obj, D_80115AAC_mstory3, 60);
+    mstory3_ObjMoveTo(obj, mstory3_KoopaEnterPosWaluigi, 60);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
     while (TRUE) {
-        if (CAST(4).flags == 1) {
+        if (CAST(4).signal == 1) {
             break;
         }
         HuPrcVSleep();
     }
-    CAST(4).flags = 0;
-    CAST(1).func = (void *)func_8010D774_mstory3;
-    CAST(5).flags = 1;
-    CAST(5).func = (void *)func_8010D774_mstory3;
+    CAST(4).signal = 0;
+    CAST(1).func = (void *)mstory3_IdleStepWaluigi;
+    CAST(5).signal = 1;
+    CAST(5).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80112EF0_mstory3(omObjData *obj) {
+// Turn the Koopa.
+void mstory3_KoopaTurnAWaluigi(omObjData *obj) {
     HuPrcSleep(10);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    func_80107070_mstory3(obj, &D_80115B24_mstory3, 10);
-    D_80115D18_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_ObjRotTo(obj, &mstory3_KoopaTurnARotWaluigi, 10);
+    mstory3_KoopaFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80112F7C_mstory3(omObjData *arg0) {
-    func_80107070_mstory3(arg0, &D_80115B30_mstory3, 5);
-    D_80115D18_mstory3 = func_80112FB0_mstory3;
+// Turn, then keep facing Waluigi.
+void mstory3_KoopaTurnToRivalWaluigi(omObjData *obj) {
+    mstory3_ObjRotTo(obj, &mstory3_KoopaToRivalRotWaluigi, 5);
+    mstory3_KoopaFuncWaluigi = mstory3_KoopaFaceRivalWaluigi;
 }
 
-void func_80112FB0_mstory3(s32 arg0) {
-    func_80107674_mstory3(arg0, D_80115CD8_mstory3);
+// Keep the Koopa turned to Waluigi.
+void mstory3_KoopaFaceRivalWaluigi(s32 arg0) {
+    mstory3_ObjFace(arg0, mstory3_RivalObjWaluigi);
 }
 
-extern const Vec D_80115B3C_mstory3;
+extern const Vec mstory3_KoopaMoveAPosWaluigi;
 
-void func_80112FD0_mstory3(omObjData *obj) {
+// Walk the Koopa to a new point and signal.
+void mstory3_KoopaMoveAWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80106DC4_mstory3(obj, &D_80115B3C_mstory3, 60);
+    mstory3_ObjMoveTo(obj, &mstory3_KoopaMoveAPosWaluigi, 60);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    D_80115CB0_mstory3[5].flags = 1;
-    D_80115CB0_mstory3[5].func = func_8010D774_mstory3;
+    mstory3_ActorsWaluigi[5].signal = 1;
+    mstory3_ActorsWaluigi[5].func = mstory3_IdleStepWaluigi;
 }
 
-void func_801130A4_mstory3(omObjData *obj) {
+// Play two motions in turn.
+void mstory3_KoopaActAWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[4]].unk02, 0, 10, 0);
-    func_80107244_mstory3(obj->model[1]);
+    mstory3_MotionEndWait(obj->model[1]);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[5]].unk02, 0, 10, 2);
-    D_80115D18_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_KoopaFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
-extern const Vec D_80115B48_mstory3;
+extern const Vec mstory3_KoopaMoveBPosWaluigi;
 
-void func_8011315C_mstory3(omObjData *obj) {
+// Walk the Koopa to a new point while Waluigi plays a motion.
+void mstory3_KoopaMoveBWaluigi(omObjData *obj) {
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[1]].unk02, 0, 10, 2);
-    func_80106DC4_mstory3(obj, &D_80115B48_mstory3, 30);
-    Hu3DMotionShiftSet(D_80115CB0_mstory3[5].obj->model[1], HmfModelData[D_80115CB0_mstory3[5].obj->motion[2]].unk02, 0, 10, 2);
-    D_80115D18_mstory3 = (void *)func_8010D774_mstory3;
+    mstory3_ObjMoveTo(obj, &mstory3_KoopaMoveBPosWaluigi, 30);
+    Hu3DMotionShiftSet(mstory3_ActorsWaluigi[5].obj->model[1], HmfModelData[mstory3_ActorsWaluigi[5].obj->motion[2]].unk02, 0, 10, 2);
+    mstory3_KoopaFuncWaluigi = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_8011322C_mstory3(s32 arg0) {
+// Slide the Koopa 300 units to the left with Waluigi held in one pose.
+void mstory3_KoopaSlideWaluigi(s32 arg0) {
     s16 i;
     f32 t;
     HmfModel *m;
 
-    CAST(9).func = (void *)func_8010D774_mstory3;
+    CAST(9).func = (void *)mstory3_IdleStepWaluigi;
     HmfModelData[CAST(5).obj->model[2]].pos.x = HmfModelData[CAST(5).obj->model[1]].pos.x = -380.0f;
     Hu3DMotionShiftSet(CAST(5).obj->model[1], HmfModelData[CAST(5).obj->motion[5]].unk02, 0, 10, 2);
     HmfModelData[CAST(2).obj->model[1]].pos.x = HmfModelData[CAST(2).obj->model[2]].pos.x = 100.0f;
@@ -1958,23 +2032,25 @@ void func_8011322C_mstory3(s32 arg0) {
         m->scale.x = m->scale.z = 5.0f;
         HuPrcVSleep();
     }
-    CAST(9).func = (void *)func_80114EF8_mstory3;
-    CAST(5).func = (void *)func_8010D774_mstory3;
+    CAST(9).func = (void *)mstory3_BurstCloseWaluigi;
+    CAST(5).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_801134D8_mstory3(void) {
+// Destructor of the first Baby Bowser process; does nothing.
+void mstory3_BabyBowserIdleWaluigi(void) {
 }
 
 
-void func_801134E0_mstory3(void) {
+// Create the first Baby Bowser and run its steps.
+void mstory3_BabyBowserProcWaluigi(void) {
     omObjData *obj;
 
     obj = omAddObj(0x14, 0x14, 0x14, -1, NULL);
-    D_80115D28_mstory3.obj = obj;
-    D_80115D28_mstory3.unk8 = 0;
-    D_80115D28_mstory3.func = func_8010D774_mstory3;
+    mstory3_BabyBowserActorWaluigi.obj = obj;
+    mstory3_BabyBowserActorWaluigi.signal = 0;
+    mstory3_BabyBowserActorWaluigi.func = mstory3_IdleStepWaluigi;
     obj->model[1] = ModelRead3(0xA00EE, 0x2B9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     MotionRead(obj, 0, 0xA00EF);
     MotionRead(obj, 1, 0xA00F1);
     MotionRead(obj, 2, 0x1D0039);
@@ -1983,20 +2059,22 @@ void func_801134E0_mstory3(void) {
     Hu3DModelPosSet(obj->model[1], 500.0f, 0.0f, 480.0f);
     Hu3DModelPosSet(obj->model[2], 500.0f, -5.0f, 480.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 270.0f, 0.0f);
-    omPrcSetDestructor(0, func_801134D8_mstory3);
+    omPrcSetDestructor(0, mstory3_BabyBowserIdleWaluigi);
     while (1) {
-        D_80115D28_mstory3.func(obj);
+        mstory3_BabyBowserActorWaluigi.func(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80113668_mstory3(omObjData *obj) {
-    func_80106DC4_mstory3(obj, &D_80115B54_mstory3, 60);
+// Walk the first Baby Bowser in.
+void mstory3_BabyBowserMoveAWaluigi(omObjData *obj) {
+    mstory3_ObjMoveTo(obj, &mstory3_BabyBowserMovePosWaluigi, 60);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    D_80115D2C_mstory3 = func_8010D774_mstory3;
+    mstory3_BabyBowserFuncWaluigi = mstory3_IdleStepWaluigi;
 }
 
-void func_801136E8_mstory3(omObjData *obj) {
+// Play a motion while the Koopa is raised.
+void mstory3_BabyBowserActAWaluigi(omObjData *obj) {
     s16 i;
     f32 y;
 
@@ -2007,19 +2085,21 @@ void func_801136E8_mstory3(omObjData *obj) {
         HmfModelData[CAST(5).obj->model[1]].pos.y = y;
         HuPrcVSleep();
     }
-    CAST(6).flags = 1;
-    CAST(6).func = (void *)func_8010D774_mstory3;
+    CAST(6).signal = 1;
+    CAST(6).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80113874_mstory3(void);
+void mstory3_BabyBowserCarryOffWaluigi(void);
 
-void func_80113800_mstory3(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[D_80115D28_mstory3.obj->motion[3]].unk02, 0, 10, 2);
+// Play a motion, then start moving everyone off.
+void mstory3_BabyBowserActBWaluigi(omObjData *obj) {
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[mstory3_BabyBowserActorWaluigi.obj->motion[3]].unk02, 0, 10, 2);
     HuPrcSleep(10);
-    D_80115D2C_mstory3 = func_80113874_mstory3;
+    mstory3_BabyBowserFuncWaluigi = mstory3_BabyBowserCarryOffWaluigi;
 }
 
-void func_80113874_mstory3(void) {
+// Move both Baby Bowsers and the Koopa to the right.
+void mstory3_BabyBowserCarryOffWaluigi(void) {
     omObjData *a = CAST(6).obj;
     omObjData *b = CAST(7).obj;
     omObjData *d = CAST(5).obj;
@@ -2030,70 +2110,76 @@ void func_80113874_mstory3(void) {
     HmfModelData[d->model[2]].pos.x += 10.0f;
 }
 
-void func_80113960_mstory3(void) {
+// Destructor of the second Baby Bowser process; does nothing.
+void mstory3_BabyBowser2IdleWaluigi(void) {
 }
 
-void func_80113968_mstory3(void) {
+// Create the second Baby Bowser and run its steps.
+void mstory3_BabyBowser2ProcWaluigi(void) {
     omObjData *obj;
 
     obj = omAddObj(20, 20, 20, -1, NULL);
     CAST(7).obj = obj;
-    CAST(7).flags = 0;
-    CAST(7).func = (void *)func_8010D774_mstory3;
+    CAST(7).signal = 0;
+    CAST(7).func = (void *)mstory3_IdleStepWaluigi;
     obj->model[1] = ModelRead3(0xA00EE, 0x2B9);
-    obj->model[2] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[2] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     Hu3DModelPosSet(obj->model[1], 500.0f, 0.0f, 700.0f);
     Hu3DModelPosSet(obj->model[2], 500.0f, -5.0f, 700.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 270.0f, 0.0f);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[CAST(6).obj->motion[1]].unk02, 0, 10, 2);
-    omPrcSetDestructor(0, func_80113960_mstory3);
+    omPrcSetDestructor(0, mstory3_BabyBowser2IdleWaluigi);
     while (TRUE) {
         ((void (*)(omObjData *))CAST(7).func)(obj);
         HuPrcVSleep();
     }
 }
 
-const Vec D_80115B24_mstory3 = { 0.0f, 105.7f, 0.0f };
+const Vec mstory3_KoopaTurnARotWaluigi = { 0.0f, 105.7f, 0.0f };
 
-const Vec D_80115B30_mstory3 = { 0.0f, 151.5f, 0.0f };
+const Vec mstory3_KoopaToRivalRotWaluigi = { 0.0f, 151.5f, 0.0f };
 
-const Vec D_80115B3C_mstory3 = { -200.0f, 0.0f, 480.0f };
+const Vec mstory3_KoopaMoveAPosWaluigi = { -200.0f, 0.0f, 480.0f };
 
-const Vec D_80115B48_mstory3 = { -80.0f, 0.0f, 480.0f };
+const Vec mstory3_KoopaMoveBPosWaluigi = { -80.0f, 0.0f, 480.0f };
 
-const Vec D_80115B54_mstory3 = { 0.0f, 0.0f, 480.0f };
+const Vec mstory3_BabyBowserMovePosWaluigi = { 0.0f, 0.0f, 480.0f };
 
-const Vec D_80115B60_mstory3 = { -400.0f, 0.0f, 700.0f };
+const Vec mstory3_BabyBowser2MovePosWaluigi = { -400.0f, 0.0f, 700.0f };
 
-void func_80113AA8_mstory3(omObjData *obj) {
-    func_80106DC4_mstory3(obj, &D_80115B60_mstory3, 60);
+// Walk to the left, then place the second Baby Bowser at x = -500.
+void mstory3_BabyBowser2MoveAWaluigi(omObjData *obj) {
+    mstory3_ObjMoveTo(obj, &mstory3_BabyBowser2MovePosWaluigi, 60);
     Hu3DModelPosSet(obj->model[1], -500.0f, 0.0f, 480.0f);
     Hu3DModelPosSet(obj->model[2], -500.0f, 0.0f, 480.0f);
     Hu3DModelRotSet(obj->model[1], 0.0f, 90.0f, 0.0f);
-    CAST(7).flags = 1;
-    CAST(7).func = (void *)func_8010D774_mstory3;
+    CAST(7).signal = 1;
+    CAST(7).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80113B3C_mstory3(omObjData *obj) {
-    Hu3DMotionShiftSet(obj->model[1], HmfModelData[D_80115D28_mstory3.obj->motion[3]].unk02, 0, 10, 2);
-    D_80115D40_mstory3 = func_8010D774_mstory3;
+// Play a motion.
+void mstory3_BabyBowser2ActAWaluigi(omObjData *obj) {
+    Hu3DMotionShiftSet(obj->model[1], HmfModelData[mstory3_BabyBowserActorWaluigi.obj->motion[3]].unk02, 0, 10, 2);
+    mstory3_BabyBowser2FuncWaluigi = mstory3_IdleStepWaluigi;
 }
 
-void func_80113BA8_mstory3(void) {
+// Destructor of the spotlight process; does nothing.
+void mstory3_SpotKillWaluigi(void) {
 }
 
-void func_80113BB0_mstory3(void) {
+// Create the spotlight and effect models and run their steps.
+void mstory3_SpotProcWaluigi(void) {
     omObjData *obj;
 
     obj = omAddObj(20, 20, 20, -1, NULL);
     CAST(8).obj = obj;
-    CAST(8).flags = 0;
-    CAST(8).func = (void *)func_8010D774_mstory3;
+    CAST(8).signal = 0;
+    CAST(8).func = (void *)mstory3_IdleStepWaluigi;
     obj->model[1] = ModelRead3(0x1D0008, 0x20299);
     obj->model[2] = ModelRead3(0x1D0009, 0x20299);
     obj->model[4] = ModelRead3(0x1D0013, 0x2B9);
     obj->model[6] = ModelRead3(0x83, 0x2B9);
-    obj->model[7] = Hu3DModelLink(D_80115D8C_mstory3);
+    obj->model[7] = Hu3DModelLink(mstory3_ModelRootWaluigi);
     Hu3DModelAttrChange(obj->model[6], 4, 4);
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[2], 4, 4);
@@ -2114,22 +2200,23 @@ void func_80113BB0_mstory3(void) {
     HuParticleEmitterWidthSet(obj->model[5], 60.0f);
     HuParticleFlagSet(obj->model[5], 1, 0);
     Hu3DModelAttrChange(obj->model[5], 4, 4);
-    omPrcSetDestructor(0, func_80113BA8_mstory3);
+    omPrcSetDestructor(0, mstory3_SpotKillWaluigi);
     while (TRUE) {
         ((void (*)(omObjData *))CAST(8).func)(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80113E68_mstory3(omObjData *obj) {
+// Fly the spotlight along two paths, spinning on the second.
+void mstory3_SpotFlyAWaluigi(omObjData *obj) {
     Vec pos;
     PathInfo *path[2];
     s16 i;
     f32 t;
     HmfModel *m;
 
-    path[0] = func_8010C9F0_mstory3(D_80115400_mstory3, 0);
-    path[1] = func_8010C9F0_mstory3(D_80115430_mstory3, 0);
+    path[0] = mstory3_PathCreateB(mstory3_SpotPathAWaluigi, 0);
+    path[1] = mstory3_PathCreateB(mstory3_SpotPathBWaluigi, 0);
     Hu3DModelAttrChange(obj->model[1], 4, 0);
     Hu3DModelAttrChange(obj->model[3], 4, 0);
     HuParticleFlagSet(obj->model[3], 1, 1);
@@ -2139,7 +2226,7 @@ void func_80113E68_mstory3(omObjData *obj) {
             Hu3DMotionShiftSet(CAST(0).obj->model[1], HmfModelData[CAST(0).obj->motion[12]].unk02, 0, 10, 2);
         }
         t = i * 0.02f;
-        func_8010CCF4_mstory3((SplinePath *)path[0], t * t, &pos);
+        mstory3_PathEvalB((SplinePath *)path[0], t * t, &pos);
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
         HuParticleEmitterPosSet(CAST(8).obj->model[3], pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
@@ -2147,12 +2234,12 @@ void func_80113E68_mstory3(omObjData *obj) {
     HuPrcSleep(40);
     Hu3DMotionShiftSet(CAST(4).obj->model[1], HmfModelData[CAST(4).obj->motion[2]].unk02, 0, 10, 0);
     HuPrcSleep(20);
-    CAST(8).flags = 1;
+    CAST(8).signal = 1;
     Hu3DMotionShiftSet(CAST(4).obj->model[1], HmfModelData[CAST(4).obj->motion[0]].unk02, 0, 10, 0);
     HuAudFXPlay(0x218);
     for (i = 0; i < 120; i++) {
         t = i * (1.0f / 120.0f);
-        func_8010CCF4_mstory3((SplinePath *)path[1], t * t, &pos);
+        mstory3_PathEvalB((SplinePath *)path[1], t * t, &pos);
         Hu3DModelPosSet(obj->model[1], pos.x, pos.y, pos.z);
         HuParticleEmitterPosSet(CAST(8).obj->model[3], pos.x, pos.y - 40.0f, pos.z);
         HmfModelData[obj->model[1]].rot.y += 24.0f;
@@ -2166,26 +2253,28 @@ void func_80113E68_mstory3(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     Hu3DModelAttrChange(obj->model[3], 4, 4);
     HuParticleFlagSet(obj->model[3], 1, 0);
-    func_8010D59C_mstory3((UnkBufferHeader *)path[0]);
-    func_8010D59C_mstory3((UnkBufferHeader *)path[1]);
-    CAST(8).flags = 2;
-    CAST(8).func = (void *)func_8010D774_mstory3;
+    mstory3_PathFreeB((UnkBufferHeader *)path[0]);
+    mstory3_PathFreeB((UnkBufferHeader *)path[1]);
+    CAST(8).signal = 2;
+    CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80114260_mstory3(void) {
-    func_80107674_mstory3((s32)CAST(5).obj, (s32)CAST(0).obj);
-    func_80107674_mstory3((s32)CAST(0).obj, (s32)CAST(5).obj);
-    func_80107674_mstory3((s32)CAST(4).obj, (s32)CAST(5).obj);
-    func_80107674_mstory3((s32)CAST(3).obj, (s32)CAST(5).obj);
+// Turn the player, Star and Tumble to the Koopa, and the Koopa to the player.
+void mstory3_FaceKoopaWaluigi(void) {
+    mstory3_ObjFace((s32)CAST(5).obj, (s32)CAST(0).obj);
+    mstory3_ObjFace((s32)CAST(0).obj, (s32)CAST(5).obj);
+    mstory3_ObjFace((s32)CAST(4).obj, (s32)CAST(5).obj);
+    mstory3_ObjFace((s32)CAST(3).obj, (s32)CAST(5).obj);
 }
 
-void func_801142C0_mstory3(omObjData *obj) {
+// Fly the spotlight back along a path.
+void mstory3_SpotFlyBWaluigi(omObjData *obj) {
     Vec pos;
     PathInfo *path;
     s16 i;
     f32 t;
 
-    path = func_8010C9F0_mstory3(D_80115478_mstory3, 0);
+    path = mstory3_PathCreateB(mstory3_SpotPathCWaluigi, 0);
     Hu3DModelPosSet(obj->model[2], -100.0f, 200.0f, 100.0f);
     HuParticleEmitterPosSet(obj->model[5], -100.0f, 200.0f, 100.0f);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
@@ -2194,54 +2283,56 @@ void func_801142C0_mstory3(omObjData *obj) {
     HuAudFXPlay(0x215);
     for (i = 0; i < 30; i++) {
         t = i * (1.0f / 30.0f);
-        func_8010CCF4_mstory3((SplinePath *)path, t * t, &pos);
+        mstory3_PathEvalB((SplinePath *)path, t * t, &pos);
         pos.x -= 100.0f;
         Hu3DModelPosSet(obj->model[2], pos.x, pos.y, pos.z);
         HuParticleEmitterPosSet(CAST(8).obj->model[5], pos.x, pos.y - 40.0f, pos.z);
         HuPrcVSleep();
     }
-    func_8010D59C_mstory3((UnkBufferHeader *)path);
-    CAST(8).flags = 1;
-    CAST(8).func = (void *)func_8010D774_mstory3;
+    mstory3_PathFreeB((UnkBufferHeader *)path);
+    CAST(8).signal = 1;
+    CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80114474_mstory3(omObjData *obj) {
+// Fly the spotlight away, then turn on SpotFollow.
+void mstory3_SpotFlyCWaluigi(omObjData *obj) {
     Vec pos;
     PathInfo *path;
     omObjData *obj2;
     s16 i;
 
     obj2 = CAST(2).obj;
-    path = func_8010C9F0_mstory3(D_801154A8_mstory3, 0);
+    path = mstory3_PathCreateB(mstory3_SpotPathDWaluigi, 0);
     Hu3DModelAttrChange(obj->model[6], 4, 0);
     Hu3DModelAttrChange(obj->model[2], 4, 0);
     Hu3DModelAttrChange(obj->model[5], 4, 0);
     HuParticleFlagSet(obj->model[5], 1, 1);
     HuAudFXPlay(0x21F);
     for (i = 0; i < 30; i++) {
-        func_8010CCF4_mstory3((SplinePath *)path, i * (1.0f / 30.0f), &pos);
+        mstory3_PathEvalB((SplinePath *)path, i * (1.0f / 30.0f), &pos);
         pos.x -= 100.0f;
         Hu3DModelPosSet(obj->model[2], pos.x, pos.y, pos.z);
         HuParticleEmitterPosSet(CAST(8).obj->model[5], pos.x, pos.y - 40.0f, pos.z);
         if (i == 25) {
-            CAST(1).func = (void *)func_80110FE8_mstory3;
+            CAST(1).func = (void *)mstory3_RivalAppearWaluigi;
         }
         HuPrcVSleep();
     }
-    func_8010D59C_mstory3((UnkBufferHeader *)path);
+    mstory3_PathFreeB((UnkBufferHeader *)path);
     Hu3DModelAttrChange(obj->model[5], 4, 4);
     HuParticleFlagSet(obj->model[3], 1, 0);
     HmfModelData[obj->model[2]].pos.x = HmfModelData[obj->model[4]].pos.x;
     HmfModelData[obj->model[2]].pos.y = HmfModelData[obj->model[4]].pos.y;
     HmfModelData[obj->model[2]].pos.z = HmfModelData[obj->model[4]].pos.z;
     HmfModelData[obj->model[2]].rot.y = 0.0f;
-    D_80115D96_mstory3 = 1;
+    mstory3_SpotFollowFWaluigi = 1;
     Hu3DModelAttrChange(obj2->model[1], 4, 4);
     Hu3DModelAttrChange(obj2->model[2], 4, 4);
-    CAST(8).func = (void *)func_8010D774_mstory3;
+    CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_8011475C_mstory3(omObjData *obj) {
+// Move two of the effect models forward and up.
+void mstory3_SpotMoveOutWaluigi(omObjData *obj) {
     Vec pos;
     s16 i;
 
@@ -2257,22 +2348,24 @@ void func_8011475C_mstory3(omObjData *obj) {
         HmfModelData[obj->model[2]].pos.x = HmfModelData[obj->model[4]].pos.x = pos.x;
         HuPrcVSleep();
     }
-    CAST(8).func = (void *)func_8010D774_mstory3;
+    CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80114920_mstory3(omObjData *obj) {
+// Slide the same two effect models to the right.
+void mstory3_SpotSlideWaluigi(omObjData *obj) {
     s16 i;
 
     for (i = 0; i < 60; i++) {
         HmfModelData[obj->model[2]].pos.x = HmfModelData[obj->model[4]].pos.x += 15.0f;
         HuPrcVSleep();
     }
-    CAST(8).func = (void *)func_8010D774_mstory3;
+    CAST(8).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_801149D0_mstory3(void) {
+// While the flag is set, turn one effect model and keep a model on the floor under another.
+void mstory3_SpotFollowWaluigi(void) {
     while (TRUE) {
-        if (D_80115D96_mstory3 == 1) {
+        if (mstory3_SpotFollowFWaluigi == 1) {
             HmfModelData[CAST(8).obj->model[2]].rot.y += 12.0f;
             HmfModelData[CAST(8).obj->model[7]].pos.x = HmfModelData[CAST(8).obj->model[4]].pos.x;
             HmfModelData[CAST(8).obj->model[7]].pos.y = -85.8f;
@@ -2282,16 +2375,18 @@ void func_801149D0_mstory3(void) {
     }
 }
 
-void func_80114AF8_mstory3(void) {
+// Destructor of the burst process; does nothing.
+void mstory3_BurstIdleWaluigi(void) {
 }
 
-void func_80114B00_mstory3(void) {
+// Create the burst and sparkle models and run their steps.
+void mstory3_BurstProcWaluigi(void) {
     omObjData *obj;
 
     obj = omAddObj(20, 20, 20, -1, NULL);
     CAST(9).obj = obj;
-    CAST(9).flags = 0;
-    CAST(9).func = (void *)func_8010D774_mstory3;
+    CAST(9).signal = 0;
+    CAST(9).func = (void *)mstory3_IdleStepWaluigi;
     obj->model[1] = ModelRead3(0x1D0030, 0x2A8);
     obj->model[2] = ModelRead3(0x83, 0x2B9);
     obj->model[3] = ModelRead3(0x83, 0x2B9);
@@ -2307,14 +2402,15 @@ void func_80114B00_mstory3(void) {
     MotionRead(obj, 0, 0x1D0030);
     MotionRead(obj, 1, 0x83);
     Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[0]].unk02, 0, 10, 2);
-    omPrcSetDestructor(0, func_80114AF8_mstory3);
+    omPrcSetDestructor(0, mstory3_BurstIdleWaluigi);
     while (TRUE) {
         ((void (*)(omObjData *))CAST(9).func)(obj);
         HuPrcVSleep();
     }
 }
 
-void func_80114CD8_mstory3(omObjData *obj) {
+// Grow the burst, move and turn the characters, then sparkle.
+void mstory3_BurstOpenWaluigi(omObjData *obj) {
     s16 i;
     f32 s;
 
@@ -2334,51 +2430,55 @@ void func_80114CD8_mstory3(omObjData *obj) {
     HmfModelData[CAST(4).obj->model[1]].rot.y = 0.0f;
     HmfModelData[CAST(0).obj->model[1]].rot.y = 0.0f;
     Hu3DMotionShiftSet(CAST(4).obj->model[1], HmfModelData[CAST(4).obj->motion[4]].unk02, 0, 10, 2);
-    func_80106CF0_mstory3(obj->model[1], D_80115D8E_mstory3, D_80115D94_mstory3);
-    CAST(9).func = (void *)func_80114FA4_mstory3;
+    mstory3_ModelFaceSet(obj->model[1], mstory3_TumbleFaceSlotWaluigi, mstory3_TumbleFaceAnimCWaluigi);
+    CAST(9).func = (void *)mstory3_BurstSparkleWaluigi;
 }
 
-void func_80114EF8_mstory3(omObjData *obj) {
+// Hide the burst, set Waluigi back to standing and signal.
+void mstory3_BurstCloseWaluigi(omObjData *obj) {
     Hu3DModelAttrChange(obj->model[1], 4, 4);
     HuPrcSleep(30);
     Hu3DMotionSpeedSet(CAST(2).obj->model[1], 1.0f);
     Hu3DMotionShiftSet(CAST(2).obj->model[1], HmfModelData[CAST(2).obj->motion[0]].unk02, 0, 10, 2);
-    CAST(9).flags = 1;
-    CAST(9).func = (void *)func_8010D774_mstory3;
+    CAST(9).signal = 1;
+    CAST(9).func = (void *)mstory3_IdleStepWaluigi;
 }
 
-void func_80114FA4_mstory3(omObjData *obj) {
+// Show sparkles at random places. The flag array is reached through the index 2 to 4 of an earlier variable.
+void mstory3_BurstSparkleWaluigi(omObjData *obj) {
     s16 i;
     f32 a;
 
     for (i = 2; i < 5; i++) {
-        if (D_80115C9C_mstory3[i] == 0) {
+        if (mstory3_PlayerChrMario[i] == 0) {
             if ((u8)(rand8() % 7) == 0) {
                 a = (u8)(rand8() % 200) - 10.0f;
                 Hu3DModelPosSet(obj->model[i], cosdf(a) * 175.0f, sindf(a) * 175.0f, 500.0f);
                 Hu3DMotionCopy(obj->model[i], obj->motion[1]);
-                D_80115C9C_mstory3[i] = 1;
-                D_80115CA2_mstory3[i] = 10;
+                mstory3_PlayerChrMario[i] = 1;
+                mstory3_SparkleTimersWaluigi[i] = 10;
             }
         } else {
-            if (--D_80115CA2_mstory3[i] <= 0) {
-                D_80115C9C_mstory3[i] = 0;
+            if (--mstory3_SparkleTimersWaluigi[i] <= 0) {
+                mstory3_PlayerChrMario[i] = 0;
             }
         }
     }
 }
 
-void func_8011517C_mstory3(omObjData *obj) {
+// Waluigi repeats one of two motions until signaled.
+void mstory3_RivalFlailWaluigi(omObjData *obj) {
     do {
         Hu3DMotionShiftSet(obj->model[1], HmfModelData[obj->motion[(rand8() & 1) + 8]].unk02, 0, 10, 0);
-        func_80107244_mstory3(obj->model[1]);
+        mstory3_MotionEndWait(obj->model[1]);
         HuPrcVSleep();
-    } while (CAST(2).flags != 1);
-    CAST(2).func = (void *)func_8011522C_mstory3;
+    } while (CAST(2).signal != 1);
+    CAST(2).func = (void *)mstory3_RivalFlailEndWaluigi;
 }
 
-void func_8011522C_mstory3(void) {
-    D_80115CB0_mstory3[5].func = (void (*)(void))func_8011322C_mstory3;
-    D_80115CB0_mstory3[2].func = func_8010D774_mstory3;
-    D_80115CB0_mstory3[2].flags = 0;
+// Start the Koopa slide and clear the Waluigi step.
+void mstory3_RivalFlailEndWaluigi(void) {
+    mstory3_ActorsWaluigi[5].func = (void (*)(void))mstory3_KoopaSlideWaluigi;
+    mstory3_ActorsWaluigi[2].func = mstory3_IdleStepWaluigi;
+    mstory3_ActorsWaluigi[2].signal = 0;
 }

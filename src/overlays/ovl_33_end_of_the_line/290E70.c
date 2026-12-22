@@ -1,5 +1,7 @@
 #include "common.h"
+#include "endOfTheLine.h"
 
-void func_8010C580_end_of_the_line(void) {
+// Leaves the overlay.
+void endOfTheLine_Exit(void) {
     omOvlReturnEx(1);
 }

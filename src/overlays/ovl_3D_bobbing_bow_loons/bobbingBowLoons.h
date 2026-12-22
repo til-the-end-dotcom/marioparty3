@@ -6,12 +6,12 @@
 
 // Bobbing Bow-loons (overlay bobbing_bow_loons).
 //
-// One player, hanging from a balloon on the right, throws a hook to the left at five balloons
-// that bob up and down, each carrying a prize. The player presses A once. A hook that catches a
-// balloon pulls its prize back and the player gets it. A hook that misses flies to the far side,
+// One player, hanging from a balloon on the right, throws a arrow to the left at five balloons
+// that bob up and down, each carrying a prize. The player presses A once. A arrow that catches a
+// balloon pulls its prize back and the player gets it. A arrow that misses flies to the far side,
 // and the player loses the balloon and falls. There is a 10 second limit.
 //
-// bobbingBowLoons_HookState: 0 missed, 2 time up, 3 A pressed, 4 hook thrown.
+// bobbingBowLoons_ArrowState: 0 missed, 2 time up, 3 A pressed, 4 arrow thrown.
 // bobbingBowLoons_Prize is -1 until a balloon is caught.
 //
 // A computer player aims at one balloon, chosen at the start, and throws when that balloon's
@@ -27,11 +27,11 @@ typedef struct BobbingBowLoonsWork {
     /* 0x78 */ s32 unk78;
 } BobbingBowLoonsWork;
 
-typedef struct BobbingBowLoonsTarget {
+typedef struct BobbingBowLoonsArrow {
     /* 0x00 */ u32 flags;
     /* 0x04 */ f32 x;
     /* 0x08 */ f32 y;
-} BobbingBowLoonsTarget;
+} BobbingBowLoonsArrow;
 
 typedef struct BobbingBowLoonsPlayerWork {
     /* 0x00 */ u32 flags;
@@ -70,13 +70,13 @@ typedef struct BobOfs {
     f32 y;
 } BobOfs;
 
-typedef struct BbHookWork {
+typedef struct BbArrowWork {
     u32 flags;
     f32 x;
     f32 y;
     f32 z;
     f32 rot;
-} BbHookWork;
+} BbArrowWork;
 
 typedef struct BowLoonsPartPos {
     /* 0x00 */ f32 x[5];
@@ -106,11 +106,11 @@ typedef struct BblClouds {
     /* 0x40 */ f32 z[8];
 } BblClouds;
 
-typedef struct BblShadows {
+typedef struct BblStrings {
     /* 0x00 */ f32 x[7];
     /* 0x1C */ f32 y[7];
     /* 0x38 */ f32 z[7];
-} BblShadows;
+} BblStrings;
 
 typedef struct BblEsprite {
     /* 0x00 */ char unk00[4];

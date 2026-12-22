@@ -13,7 +13,7 @@ void bobbingBowLoons_TimerProc(void);
 
 void bobbingBowLoons_MissProc(void);
 
-void bobbingBowLoons_ThrowWaitProc(void);
+void bobbingBowLoons_ShootWaitProc(void);
 
 void bobbingBowLoons_ToadReactProc(void);
 
@@ -21,7 +21,7 @@ extern omObjData *bobbingBowLoons_ExclaimObj;
 
 extern omObjData *bobbingBowLoons_BalloonObj;
 
-extern omObjData *bobbingBowLoons_HookObj;
+extern omObjData *bobbingBowLoons_ArrowObj;
 extern omObjData *bobbingBowLoons_PlayerObj;
 
 extern omObjData *bobbingBowLoons_BurstObj;
@@ -38,7 +38,7 @@ void *Hu3DModelObjGroupGet(s16, char *);
 void Hu3DMotionTrackOff(s16, u8, char *, s32, s32);
 
 void GMesPosSet(s16, f32, f32);
-extern u8 bobbingBowLoons_HookState;
+extern u8 bobbingBowLoons_ArrowState;
 
 void CharVoicePlay(s32);
 extern s32 bobbingBowLoons_PlayerNo;
@@ -58,7 +58,7 @@ extern s32 bobbingBowLoons_BoneNames[];
 
 void *HuMemAllocTag(s32 size, s16 tag);
 void Hu3DModelHookSet(s16, s16, char *);
-void bobbingBowLoons_HookMain(omObjData *);
+void bobbingBowLoons_ArrowMain(omObjData *);
 
 void MgFlowStateSet(s32);
 s32 bobbingBowLoons_HitCheck(void);
@@ -73,7 +73,7 @@ void bobbingBowLoons_PrizeCreate(void);
 void bobbingBowLoons_BurstCreate(void);
 void bobbingBowLoons_ToadCreate(void);
 void bobbingBowLoons_StringCreate(void);
-void bobbingBowLoons_HookCreate(void);
+void bobbingBowLoons_ArrowCreate(void);
 void bobbingBowLoons_ExclaimCreate(void);
 void bobbingBowLoons_CameraInit(void);
 void Hu3DGridHitListInit(void *, s32);
@@ -101,8 +101,8 @@ void bobbingBowLoons_BalloonRelease(void);
 void bobbingBowLoons_CameraOutStart(void);
 void bobbingBowLoons_CameraInStart(void);
 void bobbingBowLoons_TimerStart(void);
-void bobbingBowLoons_HookThrow(void);
-void bobbingBowLoons_ThrowWaitStart(void);
+void bobbingBowLoons_ArrowShoot(void);
+void bobbingBowLoons_ShootWaitStart(void);
 void bobbingBowLoons_PopStart(f32, f32);
 void bobbingBowLoons_BalloonBurstAll(void);
 extern omObjData *bobbingBowLoons_CloudObj;
@@ -132,11 +132,11 @@ void bobbingBowLoons_Init(void) {
     bobbingBowLoons_ToadCreate();
     bobbingBowLoons_UnusedB06 = 0;
     D_800EBE24_minigame = 0;
-    bobbingBowLoons_HookState = 0;
+    bobbingBowLoons_ArrowState = 0;
     bobbingBowLoons_Prize = -1;
     omAddObj(80, 0, 0, -1, bobbingBowLoons_Main);
     bobbingBowLoons_StringCreate();
-    bobbingBowLoons_HookCreate();
+    bobbingBowLoons_ArrowCreate();
     bobbingBowLoons_BurstCreate();
     bobbingBowLoons_ExclaimCreate();
     CZoom = 1000.0f;
@@ -205,7 +205,7 @@ s16 HuSprAnimDataLoad(s32);
 void bobbingBowLoons_PlayerDraw(omObjData *);
 extern s16 bobbingBowLoons_WinMotion[2];
 
-// Load the player, the balloon and the basket.
+// Load the player, the balloon they hang from and the bow in their hand.
 void bobbingBowLoons_PlayerCreate(void) {
     s32 altFiles[8] = { 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0xA2, 0x03 };
     s32 bodyFiles[8] = { 0xA0, 0xA0, 0xA0, 0xA0, 0xA0, 0xA0, 0xA0, 0x00 };
@@ -220,7 +220,7 @@ void bobbingBowLoons_PlayerCreate(void) {
         { 0x6E, 0x6F, 0x29 },
     };
     s32 balloonFiles[8] = { 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
-    s32 basketFiles[8] = { 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C };
+    s32 bowFiles[8] = { 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C };
     s32 sprFiles[8] = { 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0xA4, 0x1B };
     s32 animFiles[8] = { 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0xA5, 0x1C };
     omObjData *obj;
@@ -247,7 +247,7 @@ void bobbingBowLoons_PlayerCreate(void) {
     dir = bobbingBowLoons_CharDirs[chr] << 16;
     file = dir | bodyFiles[chr];
     obj->model[0] = ModelRead3(file, 0x6A9);
-    obj->model[2] = ModelRead3(basketFiles[chr] | 0x5E0000, 0x6BD);
+    obj->model[2] = ModelRead3(bowFiles[chr] | 0x5E0000, 0x6BD);
     obj->model[3] = ModelRead3(file, 0x6BD);
     player->pos.x = 400.0f;
     player->pos.y = 0.0f;
@@ -432,14 +432,14 @@ void bobbingBowLoons_Main(omObjData *obj) {
         case 2:
             if (MgFlowTimeGet() == 0) {
                 bobbingBowLoons_TimerStart();
-                bobbingBowLoons_ThrowWaitStart();
+                bobbingBowLoons_ShootWaitStart();
             }
-            if (bobbingBowLoons_HookState == 2 || bobbingBowLoons_HookState == 3) {
-                if (bobbingBowLoons_HookState == 2) {
+            if (bobbingBowLoons_ArrowState == 2 || bobbingBowLoons_ArrowState == 3) {
+                if (bobbingBowLoons_ArrowState == 2) {
                     bobbingBowLoons_BalloonBurstAll();
                 }
-                bobbingBowLoons_HookThrow();
-                bobbingBowLoons_HookState = 4;
+                bobbingBowLoons_ArrowShoot();
+                bobbingBowLoons_ArrowState = 4;
             }
             break;
         case 3:
@@ -549,11 +549,11 @@ void bobbingBowLoons_BalloonRelease(void) {
     work->unk78 = 0;
 }
 
-// Return the balloon the hook touches, or -1.
+// Return the balloon the arrow touches, or -1.
 s32 bobbingBowLoons_HitCheck(void) {
     s32 hit = -1;
     BobbingBowLoonsWork *work = bobbingBowLoons_BalloonObj->data;
-    BobbingBowLoonsTarget *target = bobbingBowLoons_HookObj->data;
+    BobbingBowLoonsArrow *target = bobbingBowLoons_ArrowObj->data;
     f32 x = target->x - 25.0f;
     f32 y = target->y - 100.0f;
     s32 i;
@@ -575,7 +575,7 @@ s32 bobbingBowLoons_HitCheck(void) {
     return hit;
 }
 
-// Create the objects drawn under the balloons.
+// Create the strings that hang from the balloons.
 void bobbingBowLoons_StringCreate(void) {
     omObjData *obj;
     s32 i;
@@ -590,24 +590,24 @@ void bobbingBowLoons_StringCreate(void) {
     HmfModelData[obj->model[5]].scale.y = 1.2f;
 }
 
-// Keep them under the balloons and the player.
+// Keep the strings under the five balloons and the player's own balloon.
 void bobbingBowLoons_StringMain(omObjData *obj) {
-    BblShadows *shadows = obj->data;
+    BblStrings *strings = obj->data;
     BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
     BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        shadows->x[i] = balloons->x[i];
-        shadows->y[i] = balloons->y[i] - 100.0f;
-        shadows->z[i] = balloons->z[i] - 2.0f;
+        strings->x[i] = balloons->x[i];
+        strings->y[i] = balloons->y[i] - 100.0f;
+        strings->z[i] = balloons->z[i] - 2.0f;
     }
-    shadows->x[5] = player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr];
-    shadows->y[5] = player->pos.y + 42.0f;
-    shadows->z[5] = player->pos.z - 2.0f;
-    omSetTra(obj, shadows->x[0], shadows->y[0], shadows->z[0]);
+    strings->x[5] = player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr];
+    strings->y[5] = player->pos.y + 42.0f;
+    strings->z[5] = player->pos.z - 2.0f;
+    omSetTra(obj, strings->x[0], strings->y[0], strings->z[0]);
     for (i = 1; i < 7; i++) {
-        Hu3DModelPosSet(obj->model[i], shadows->x[i], shadows->y[i], shadows->z[i]);
+        Hu3DModelPosSet(obj->model[i], strings->x[i], strings->y[i], strings->z[i]);
     }
     Hu3DModelAttrChange(obj->model[6], 4, 4);
 }
@@ -684,7 +684,7 @@ void bobbingBowLoons_PrizeCreate(void) {
     }
 }
 
-// Move the prizes with their balloons, or with the hook.
+// Move the prizes with their balloons, or on the way to the player.
 void bobbingBowLoons_PrizeMain(omObjData *obj) {
     BobbingBowLoonsShotWork *shot = obj->data;
     BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
@@ -741,7 +741,7 @@ void bobbingBowLoons_PrizePullProc(void) {
     Hu3DModelAttrChange(bobbingBowLoons_BalloonObj->model[bobbingBowLoons_CaughtBalloon], 4, 4);
     Hu3DModelAttrChange(bobbingBowLoons_BalloonObj->model[bobbingBowLoons_CaughtBalloon + 5], 4, 4);
     Hu3DModelAttrChange(bobbingBowLoons_StringObj->model[bobbingBowLoons_CaughtBalloon], 4, 4);
-    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 4, 4);
+    Hu3DModelAttrChange(bobbingBowLoons_ArrowObj->model[0], 4, 4);
     bobbingBowLoons_PopStart(balloons->x[bobbingBowLoons_CaughtBalloon], balloons->y[bobbingBowLoons_CaughtBalloon] + 50.0f);
     shot->ropeX = shot->x[bobbingBowLoons_CaughtBalloon];
     shot->ropeY = shot->y[bobbingBowLoons_CaughtBalloon] + 50.0f;
@@ -838,28 +838,28 @@ void bobbingBowLoons_TimerProc(void) {
         }
         GMesTimerValueSet(seconds);
         HuPrcVSleep();
-        if (bobbingBowLoons_HookState == 4) {
+        if (bobbingBowLoons_ArrowState == 4) {
             break;
         }
         if (seconds <= 0) {
             break;
         }
     }
-    if (bobbingBowLoons_HookState == 0) {
-        bobbingBowLoons_HookState = 2;
+    if (bobbingBowLoons_ArrowState == 0) {
+        bobbingBowLoons_ArrowState = 2;
     }
     GMesTimerEnd();
     omDelPrcObj(NULL);
 }
 
-// Create the hook in the player's hand.
-void bobbingBowLoons_HookCreate(void) {
+// Create the arrow in the player's hand.
+void bobbingBowLoons_ArrowCreate(void) {
     omObjData *obj;
-    BbHookWork *work;
+    BbArrowWork *work;
     BobbingBowLoonsPlayerWork *player;
 
-    obj = bobbingBowLoons_HookObj = omAddObj(0xFF, 1, 0, -1, bobbingBowLoons_HookMain);
-    obj->data = work = HuMemAllocTag(sizeof(BbHookWork), 0x7918);
+    obj = bobbingBowLoons_ArrowObj = omAddObj(0xFF, 1, 0, -1, bobbingBowLoons_ArrowMain);
+    obj->data = work = HuMemAllocTag(sizeof(BbArrowWork), 0x7918);
     player = bobbingBowLoons_PlayerObj->data;
     obj->model[0] = ModelRead3(0x5E0005, 0x699);
     work->flags = 0;
@@ -873,9 +873,9 @@ void bobbingBowLoons_HookCreate(void) {
     Hu3DModelAttrChange(obj->model[0], 0x4000, 0x4000);
 }
 
-// Fly the hook and check for a hit or a miss.
-void bobbingBowLoons_HookMain(omObjData *obj) {
-    BbHookWork *work = obj->data;
+// Fly the arrow and check for a hit or a miss.
+void bobbingBowLoons_ArrowMain(omObjData *obj) {
+    BbArrowWork *work = obj->data;
     s32 hit;
 
     omSetTra(obj, work->x, work->y, work->z);
@@ -889,7 +889,7 @@ void bobbingBowLoons_HookMain(omObjData *obj) {
             work->flags &= ~1;
             omVibrate(bobbingBowLoons_PlayerPad, 2, 2, 20);
         } else if (work->x <= -290.0f) {
-            bobbingBowLoons_HookState = 0;
+            bobbingBowLoons_ArrowState = 0;
             MgFlowStateSet(3);
             bobbingBowLoons_MissStart();
             work->flags &= ~1;
@@ -898,15 +898,15 @@ void bobbingBowLoons_HookMain(omObjData *obj) {
     }
 }
 
-// Throw the hook from the player.
-void bobbingBowLoons_HookThrow(void) {
-    BobbingBowLoonsTarget *target = bobbingBowLoons_HookObj->data;
+// Shoot the arrow.
+void bobbingBowLoons_ArrowShoot(void) {
+    BobbingBowLoonsArrow *target = bobbingBowLoons_ArrowObj->data;
 
     target->x = bobbingBowLoons_PlayerObj->trans.x;
     target->y = bobbingBowLoons_PlayerObj->trans.y + 100.0f;
     target->flags |= 1;
-    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 4, 0);
-    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 0x4000, 0);
+    Hu3DModelAttrChange(bobbingBowLoons_ArrowObj->model[0], 4, 0);
+    Hu3DModelAttrChange(bobbingBowLoons_ArrowObj->model[0], 0x4000, 0);
     HuAudFXPlay(0x4DB);
 }
 
@@ -918,41 +918,42 @@ void bobbingBowLoons_MissStart(void) {
 void bobbingBowLoons_ToadReactStart(void);
 void bobbingBowLoons_ExclaimShow(void);
 
-// The hook comes back, breaks the balloon and the player falls.
+// After a miss the arrow goes up, comes down on the player's own balloon and bursts it. The
+// player falls.
 void bobbingBowLoons_MissProc(void) {
     f32 ofsX[8] = { -20.0f, 0.0f, -15.0f, 31.5f, 5.0f, 19.2f, -15.0f, 0.0f };
     f32 ofsY[8] = { 100.0f, -19.0f, 70.0f, -106.2f, -18.0f, -107.1f, 70.0f, -16.0f };
     f32 ofsZ[8] = { 15.0f, -2.5f, 0.0f, 20.5f, 0.0f, 36.2f, 0.0f, 3.0f };
-    BbHookWork *hook = bobbingBowLoons_HookObj->data;
+    BbArrowWork *arrow = bobbingBowLoons_ArrowObj->data;
     BobbingBowLoonsPlayerWork *player = bobbingBowLoons_PlayerObj->data;
     BblBalloons *balloons = bobbingBowLoons_BalloonObj->data;
     f32 speed;
     s32 i;
 
-    if (bobbingBowLoons_HookState != 2) {
+    if (bobbingBowLoons_ArrowState != 2) {
         bobbingBowLoons_BalloonBurstAll();
     }
     for (i = 0; i < 5; i++) {
         balloons->flags[i] &= ~1;
     }
-    omSetTra(bobbingBowLoons_ExclaimObj, hook->x + 30.0f, hook->y - 30.0f, hook->z);
+    omSetTra(bobbingBowLoons_ExclaimObj, arrow->x + 30.0f, arrow->y - 30.0f, arrow->z);
     bobbingBowLoons_ExclaimShow();
     HuAudFXPlay(0x4DE);
-    hook->rot = 150.0f;
-    while (hook->y < 400.0f) {
-        hook->x = sindf(30.0f) * 23.0f + hook->x;
-        hook->y = cosdf(30.0f) * 23.0f + hook->y;
+    arrow->rot = 150.0f;
+    while (arrow->y < 400.0f) {
+        arrow->x = sindf(30.0f) * 23.0f + arrow->x;
+        arrow->y = cosdf(30.0f) * 23.0f + arrow->y;
         HuPrcVSleep();
     }
     HuPrcSleep(15);
-    hook->rot = 180.0f;
-    hook->x = bobbingBowLoons_PlayerObj->trans.x;
-    while (hook->y >= bobbingBowLoons_PlayerObj->trans.y + 300.0f) {
-        hook->y -= 23.0f;
+    arrow->rot = 180.0f;
+    arrow->x = bobbingBowLoons_PlayerObj->trans.x;
+    while (arrow->y >= bobbingBowLoons_PlayerObj->trans.y + 300.0f) {
+        arrow->y -= 23.0f;
         HuPrcVSleep();
     }
-    hook->y = bobbingBowLoons_PlayerObj->trans.y - 200.0f;
-    Hu3DModelAttrChange(bobbingBowLoons_HookObj->model[0], 4, 4);
+    arrow->y = bobbingBowLoons_PlayerObj->trans.y - 200.0f;
+    Hu3DModelAttrChange(bobbingBowLoons_ArrowObj->model[0], 4, 4);
     Hu3DModelAttrChange(bobbingBowLoons_StringObj->model[5], 4, 4);
     Hu3DModelAttrChange(bobbingBowLoons_PlayerObj->model[1], 4, 4);
     bobbingBowLoons_PopStart(player->pos.x + bobbingBowLoons_BalloonOfsX[GwPlayer[bobbingBowLoons_PlayerNo].chr], player->pos.y + 230.0f);
@@ -977,15 +978,15 @@ void bobbingBowLoons_MissProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Start waiting for the throw.
-void bobbingBowLoons_ThrowWaitStart(void) {
-    omAddPrcObj(bobbingBowLoons_ThrowWaitProc, 80, 0, 0);
+// Start waiting for the shot.
+void bobbingBowLoons_ShootWaitStart(void) {
+    omAddPrcObj(bobbingBowLoons_ShootWaitProc, 80, 0, 0);
 }
 
 extern s32 bobbingBowLoons_ComTarget;
 
 // Wait for A, or for the computer's aim.
-void bobbingBowLoons_ThrowWaitProc(void) {
+void bobbingBowLoons_ShootWaitProc(void) {
     f32 angle[5];
     f32 low[5] = { 120.0f, 300.0f, 120.0f, 320.0f, 160.0f };
     f32 high[5] = { 140.0f, 320.0f, 140.0f, 340.0f, 180.0f };
@@ -1025,12 +1026,12 @@ void bobbingBowLoons_ThrowWaitProc(void) {
                     }
                 }
                 if (blocked == 0) {
-                    bobbingBowLoons_HookState = 3;
+                    bobbingBowLoons_ArrowState = 3;
                     break;
                 }
             }
         } else if (D_800D5558_main[GwPlayer[bobbingBowLoons_PlayerNo].pad] & 0x8000) {
-            bobbingBowLoons_HookState = 3;
+            bobbingBowLoons_ArrowState = 3;
             break;
         }
         HuPrcVSleep();
@@ -1257,7 +1258,7 @@ void bobbingBowLoons_ToadReactProc(void) {
     omDelPrcObj(NULL);
 }
 
-// Create the effect shown at the hook when it misses.
+// Create the effect shown at the arrow when it misses.
 void bobbingBowLoons_ExclaimCreate(void) {
     omObjData *obj = omAddObj(255, 1, 0, -1, NULL);
 

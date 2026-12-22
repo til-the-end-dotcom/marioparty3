@@ -1,192 +1,134 @@
 #include "common.h"
-typedef struct SlapdownWork {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ char unk_1C[0x24];
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ char unk_44[0x40];
-} SlapdownWork; // sizeof 0x84
+#include "slapdown.h"
 
-typedef struct SlapdownStep {
-    f32 x;
-    f32 z;
-} SlapdownStep;
+extern s32 slapdown_CharVoice[];
+extern f32 slapdown_PlayerFacing[];
+extern f32 slapdown_SlapperFacing[];
+extern SlapdownStep slapdown_ThrowStep[];
+extern SlapdownStep slapdown_ThrowStep5[];
+extern s16 slapdown_SlapPending;
+extern s16 slapdown_ThrowSound[];
+extern s16 slapdown_CardMatches;
+extern s16 slapdown_AllSettled;
+extern s16 slapdown_Timer;
+extern s16 slapdown_SlapCount;
+extern s16 slapdown_MissCount;
+void slapdown_ComPress(omObjData *obj);
 
-extern s32 D_8010A6A0_slapdown[];
-extern f32 D_8010A720_slapdown[];
-extern f32 D_8010A730_slapdown[];
-extern SlapdownStep D_8010A7B0_slapdown[];
-extern SlapdownStep D_8010A7D0_slapdown[];
-extern s16 D_8010AA10_slapdown;
-extern s16 D_8010AA16_slapdown[];
-extern s16 D_8010AA30_slapdown;
-extern s16 D_8010AA32_slapdown;
-extern s16 D_8010AA74_slapdown;
-extern s16 D_8010AA98_slapdown;
-extern s16 D_8010AAA0_slapdown;
-void func_80106780_slapdown(omObjData *obj);
+extern u8 slapdown_State;
+extern s16 slapdown_ScreenAnim2;
+extern void *slapdown_ScreenData2;
 
-extern u8 D_8010AA6E_slapdown;
-extern s16 D_8010AA52_slapdown;
-extern void *D_8010AA9C_slapdown;
+void slapdown_Setup(void);
 
-void func_8010A550_slapdown(void);
-
-void func_801066E4_slapdown(void);
-void func_80108064_slapdown(void);
-void func_80108420_slapdown(void);
+void slapdown_PlayerFaceFree(void);
+void slapdown_ScreenFree(void);
+void slapdown_CardFree(void);
 
 extern s16 D_800CDA7C_main[];
 extern u16 D_800D5558_main[];
 extern s8 D_800CBB6E_main[];
 extern s8 D_800D20A1_main[];
 
-void func_80109E58_slapdown(omObjData *obj);
+void slapdown_ExitWait(omObjData *obj);
 
-typedef struct CoconutConkWork {
-    /* 0x00 */ omObjData *obj;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 unk_10;
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-    /* 0x42 */ s16 unk_42;
-    /* 0x44 */ Vec unk_44;
-    /* 0x50 */ Vec unk_50;
-    /* 0x5C */ Vec unk_5C;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
-    /* 0x78 */ Vec unk_78;
-} CoconutConkWork; // sizeof 0x84
-extern CoconutConkWork D_8010AAB0_slapdown[50];
+extern SlapdownEntry slapdown_Entry[50];
 
-void func_80106608_slapdown(omObjData *);
+void slapdown_BgCreate(omObjData *);
 
-void func_8010820C_slapdown(omObjData *);
+void slapdown_ScreenCreate(omObjData *);
 
-extern void *D_8010AA58_slapdown[5];
-extern s16 D_8010AA12_slapdown;
+extern void *slapdown_ScreenData[5];
+extern s16 slapdown_ScreenAnim;
 
-extern const char D_8010A984_slapdown[];
+extern const char slapdown_DebugName[];
 
-extern s16 D_8010AAF0_slapdown;
-extern u16 D_8010AAF2_slapdown;
-extern f32 D_8010AAF4_slapdown;
-extern f32 D_8010AAF8_slapdown;
+extern s16 slapdown_BgFile;
+extern u16 slapdown_BgSprite;
+extern f32 slapdown_BgX;
+extern f32 slapdown_BgY;
 void espAttrSet(u16, s32);
 
-extern void *D_8010AA20_slapdown[];
-extern s16 D_8010AA90_slapdown[];
+extern void *slapdown_PlayerFaceData[];
+extern s16 slapdown_PlayerFaceAnim[];
 void HmfAnimKill(s16);
 
-extern void *D_8010AA78_slapdown[];
-extern s16 D_8010AA38_slapdown[];
+extern void *slapdown_CardData[];
+extern s16 slapdown_CardAnim[];
 
-void func_8010924C_slapdown(omObjData *);
-extern SlapdownWork D_8010B26C_slapdown[];
+void slapdown_PlaceBoardCreate(omObjData *);
+extern SlapdownPlaceBoard slapdown_PlaceBoard[];
 
-f32 func_801059BC_slapdown(f32, f32);
+f32 slapdown_AngleAdd(f32, f32);
 
-extern s32 D_8010A888_slapdown;
+extern s32 slapdown_CameraDone;
 
-void func_80107DCC_slapdown(void);
-void func_80108E44_slapdown(void);
-void func_80109EE8_slapdown(omObjData *);
-extern s16 D_8010AA10_slapdown;
-extern s16 D_8010AA14_slapdown;
-extern s16 D_8010AA30_slapdown;
-extern s16 D_8010AA32_slapdown;
-extern s16 D_8010AA6C_slapdown;
-extern s16 D_8010AA70_slapdown;
-extern s16 D_8010AA72_slapdown;
-extern s16 D_8010AA74_slapdown;
-extern s16 D_8010AA76_slapdown;
-extern s16 D_8010AA98_slapdown;
-extern s16 D_8010AA9A_slapdown;
-extern s16 D_8010AAA0_slapdown;
-extern s16 D_8010AA16_slapdown[];
-extern f32 D_8010AA4C_slapdown;
-extern u8 D_8010AA50_slapdown;
+void slapdown_PlayersAdd(void);
+void slapdown_CardsAdd(void);
+void slapdown_StateUpdate(omObjData *);
+extern s16 slapdown_SlapPending;
+extern s16 slapdown_SpinSound;
+extern s16 slapdown_CardMatches;
+extern s16 slapdown_AllSettled;
+extern s16 slapdown_Unused6C;
+extern s16 slapdown_Unused70;
+extern s16 slapdown_Picture;
+extern s16 slapdown_Timer;
+extern s16 slapdown_SpinSoundState;
+extern s16 slapdown_SlapCount;
+extern s16 slapdown_CardPicked;
+extern s16 slapdown_MissCount;
+extern s16 slapdown_ThrowSound[];
+extern f32 slapdown_SpinAngle;
+extern u8 slapdown_Signal;
 
-void func_801080FC_slapdown(omObjData *);
+void slapdown_ScreenUpdate(omObjData *);
 
 extern s16 D_800EC1B8_minigame;
 extern u16 D_800EC280_minigame;
 extern s16 D_800EBE28_minigame;
-void func_8010A3E0_slapdown(void);
-extern const s16 D_8010AA08_slapdown[];
+void slapdown_ViewCreate(void);
+extern const s16 slapdown_PreloadCharFile[];
 
-typedef struct MgCamDef {
-    /* 0x00 */ f32 scissor[4];
-    /* 0x10 */ f32 viewport[6];
-    /* 0x28 */ f32 fov;
-} MgCamDef; // sizeof 0x2C
-extern MgCamDef D_8010A88C_slapdown[];
+extern MgCamDef slapdown_ViewTbl[];
 
-extern f32 D_8010A7F0_slapdown[];
-extern f32 D_8010A814_slapdown[];
-void func_801084BC_slapdown(omObjData *);
+extern f32 slapdown_CardX[];
+extern f32 slapdown_CardZ[];
+void slapdown_CardUpdate(omObjData *);
 
 void espScaleSet(u16, f32, f32);
 
-void func_801096E4_slapdown(void);
-void func_801099C0_slapdown(void);
-extern SlapdownWork D_8010ABB8_slapdown[];
+void slapdown_PlaceCalc(void);
+void slapdown_PlaceSet(void);
+extern SlapdownCard slapdown_Card[];
 
-extern SlapdownStep D_8010A838_slapdown[];
-extern SlapdownStep D_8010A858_slapdown[];
-extern s32 D_8010A878_slapdown[];
+extern SlapdownStep slapdown_BoardPos[];
+extern SlapdownStep slapdown_PlacePos[];
+extern s32 slapdown_PlaceSpriteFile[];
 void espZRotSet(u16, f32);
-void func_80108FE4_slapdown(omObjData *);
+void slapdown_PlaceBoardUpdate(omObjData *);
 
 extern s32 D_800A178C_main[][6];
-extern f32 D_8010A6C0_slapdown[];
-extern f32 D_8010A6D0_slapdown[];
-extern f32 D_8010A6E0_slapdown[];
-extern f32 D_8010A6F0_slapdown[];
-extern f32 D_8010A700_slapdown[];
-extern f32 D_8010A710_slapdown[];
-extern s32 D_8010A744_slapdown[][2];
-extern SlapdownWork D_8010B05C_slapdown[];
+extern f32 slapdown_PlayerX[];
+extern f32 slapdown_PlayerZ[];
+extern f32 slapdown_PlayerX5[];
+extern f32 slapdown_PlayerZ5[];
+extern f32 slapdown_ButtonX[];
+extern f32 slapdown_ButtonZ[];
+extern s32 slapdown_PlayerFaceFile[][2];
+extern SlapdownPlayer slapdown_Player[];
 
-extern SlapdownWork D_8010B05C_slapdown[];
+extern SlapdownPlayer slapdown_Player[];
 
-extern SlapdownWork D_8010ABB8_slapdown[];
+extern SlapdownCard slapdown_Card[];
 
-void func_801059A0_slapdown(void) {
-    func_8010A550_slapdown();
+// Set up the overlay.
+void slapdown_Init(void) {
+    slapdown_Setup();
 }
 
-f32 func_801059BC_slapdown(f32 angle, f32 delta) {
+// Add to an angle and keep it in 0 to 360 degrees.
+f32 slapdown_AngleAdd(f32 angle, f32 delta) {
     angle += delta;
     while (angle >= 360.0f) {
         angle -= 360.0f;
@@ -197,15 +139,17 @@ f32 func_801059BC_slapdown(f32 angle, f32 delta) {
     return angle;
 }
 
-s32 func_80105A3C_slapdown(s32 arg0) {
+// Random number from 0 to the limit minus 1.
+s32 slapdown_Random(s32 arg0) {
     return ((u32)((rand8() & 0xFF) * arg0) >> 8) & 0xFF;
 }
 
-void func_80105A74_slapdown(void) {
-    CoconutConkWork *work;
+// Clear the object table.
+void slapdown_EntryInit(void) {
+    SlapdownEntry *work;
     u32 i;
 
-    for (i = 0, work = D_8010AAB0_slapdown; i < 50; i++, work++) {
+    for (i = 0, work = slapdown_Entry; i < 50; i++, work++) {
         work->obj = NULL;
         work->unk_04 = 0;
         work->unk_06 = 0;
@@ -240,14 +184,16 @@ void func_80105A74_slapdown(void) {
     }
 }
 
-void func_80105B3C_slapdown(s32 arg0) {
+// Clear a player's pad input.
+void slapdown_PadClear(s32 arg0) {
     D_800CDA7C_main[GwPlayer[arg0].pad] = 0;
     D_800D5558_main[GwPlayer[arg0].pad] = 0;
     D_800CBB6E_main[GwPlayer[arg0].pad] = 0;
     D_800D20A1_main[GwPlayer[arg0].pad] = 0;
 }
 
-void func_80105BB4_slapdown(f32 x0, f32 z0, f32 x1, f32 z1) {
+// Print the zoom and angle between two points (debug).
+void slapdown_CameraPrint(f32 x0, f32 z0, f32 x1, f32 z1) {
     f32 zoom;
     f32 rot;
     f32 dx;
@@ -256,12 +202,13 @@ void func_80105BB4_slapdown(f32 x0, f32 z0, f32 x1, f32 z1) {
     dx = fabs(x0 - x1) * 5.0;
     dz = fabs(z0 - z1) * 5.0;
     zoom = sqrtf(dx * dx + dz * dz);
-    rot = func_801059BC_slapdown(atan2df(dx, dz), 0.0f);
+    rot = slapdown_AngleAdd(atan2df(dx, dz), 0.0f);
     osSyncPrintf("Zoom = %f\n", zoom);
     osSyncPrintf("Rot  = %f\n", 360.0f - rot);
 }
 
-void func_80105CBC_slapdown(s32 arg0) {
+// Move the camera with a controller and print its values (debug).
+void slapdown_CameraDebug(s32 arg0) {
     s16 no = arg0;
     s16 i;
 
@@ -271,22 +218,22 @@ void func_80105CBC_slapdown(s32 arg0) {
     }
     if (D_800CDA7C_main[no] & 0x400) {
         for (i = 0; i < 1; i++) {
-            CRotM[i].x = func_801059BC_slapdown(CRotM[i].x, 1.0f);
+            CRotM[i].x = slapdown_AngleAdd(CRotM[i].x, 1.0f);
         }
     }
     if (D_800CDA7C_main[no] & 0x800) {
         for (i = 0; i < 1; i++) {
-            CRotM[i].x = func_801059BC_slapdown(CRotM[i].x, -1.0f);
+            CRotM[i].x = slapdown_AngleAdd(CRotM[i].x, -1.0f);
         }
     }
     if (D_800CDA7C_main[no] & 0x200) {
         for (i = 0; i < 1; i++) {
-            CRotM[i].y = func_801059BC_slapdown(CRotM[i].y, 1.0f);
+            CRotM[i].y = slapdown_AngleAdd(CRotM[i].y, 1.0f);
         }
     }
     if (D_800CDA7C_main[no] & 0x100) {
         for (i = 0; i < 1; i++) {
-            CRotM[i].y = func_801059BC_slapdown(CRotM[i].y, -1.0f);
+            CRotM[i].y = slapdown_AngleAdd(CRotM[i].y, -1.0f);
         }
     }
     if ((u16)D_800CDA7C_main[no] & 0x8000) {
@@ -329,18 +276,21 @@ void func_80105CBC_slapdown(s32 arg0) {
     }
 }
 
-void func_80106290_slapdown(u8 arg0) {
-    D_8010AA6E_slapdown = arg0;
+// Change the flow state.
+void slapdown_StateSet(u8 arg0) {
+    slapdown_State = arg0;
 }
 
-void func_8010629C_slapdown(omObjData *obj, s16 motion, s16 start, s16 end, s16 attr, s16 *current) {
+// Play part of a motion if it is not already playing.
+void slapdown_MotionSetRange(omObjData *obj, s16 motion, s16 start, s16 end, s16 attr, s16 *current) {
     if (*current != motion) {
         Hu3DMotionShiftSet(obj->model[0], HmfModelData[obj->motion[motion]].unk02, start, end, attr);
         *current = motion;
     }
 }
 
-void func_80106338_slapdown(omObjData *obj, s16 motion, s16 attr, s16 flag, s16 *current) {
+// Start a motion if it is not already playing.
+void slapdown_MotionSet(omObjData *obj, s16 motion, s16 attr, s16 flag, s16 *current) {
     if (*current != motion) {
         Hu3DMotionCopy(obj->model[0], obj->motion[motion]);
         Hu3DMotionAttrChange(obj->model[0], attr, flag);
@@ -348,7 +298,8 @@ void func_80106338_slapdown(omObjData *obj, s16 motion, s16 attr, s16 flag, s16 
     }
 }
 
-void func_801063D4_slapdown(f32 x, f32 z, f32 goalX, f32 goalZ, f32 *outX, f32 *outZ, f32 speed) {
+// Work out a step per frame from one point toward another.
+void slapdown_StepCalc(f32 x, f32 z, f32 goalX, f32 goalZ, f32 *outX, f32 *outZ, f32 speed) {
     f32 dx = goalX - x;
     f32 dz = goalZ - z;
     f32 absX;
@@ -399,7 +350,8 @@ void func_801063D4_slapdown(f32 x, f32 z, f32 goalX, f32 goalZ, f32 *outX, f32 *
     }
 }
 
-f32 func_80106534_slapdown(f32 cur, f32 target, f32 step) {
+// Turn an angle toward a target the short way.
+f32 slapdown_AngleApproach(f32 cur, f32 target, f32 step) {
     f32 diff = target - cur;
     f32 delta;
 
@@ -411,9 +363,9 @@ f32 func_80106534_slapdown(f32 cur, f32 target, f32 step) {
     }
     if (cur < target) {
         if (diff > 180.0f) {
-            cur = func_801059BC_slapdown(cur, -step);
+            cur = slapdown_AngleAdd(cur, -step);
         } else {
-            cur = func_801059BC_slapdown(cur, step);
+            cur = slapdown_AngleAdd(cur, step);
         }
     } else if (target < cur) {
         if (diff > 180.0f) {
@@ -421,39 +373,43 @@ f32 func_80106534_slapdown(f32 cur, f32 target, f32 step) {
         } else {
             delta = -step;
         }
-        cur = func_801059BC_slapdown(cur, delta);
+        cur = slapdown_AngleAdd(cur, delta);
     }
     return cur;
 }
 
-void func_80106600_slapdown(void) {
+// Do nothing.
+void slapdown_BgUpdate(void) {
 }
 
-void func_80106608_slapdown(omObjData *obj) {
-    D_8010AAF0_slapdown = espFileLoad(0x4F0000);
-    D_8010AAF2_slapdown = InitEspriteSlot(D_8010AAF0_slapdown, 0, 0);
-    espAttrSet(D_8010AAF2_slapdown, 0x4000);
-    D_8010AAF4_slapdown = 160.0f;
-    D_8010AAF8_slapdown = 120.0f;
-    espPosSet(D_8010AAF2_slapdown, 160, 120);
-    obj->func = func_80106600_slapdown;
+// Create the background picture.
+void slapdown_BgCreate(omObjData *obj) {
+    slapdown_BgFile = espFileLoad(0x4F0000);
+    slapdown_BgSprite = InitEspriteSlot(slapdown_BgFile, 0, 0);
+    espAttrSet(slapdown_BgSprite, 0x4000);
+    slapdown_BgX = 160.0f;
+    slapdown_BgY = 120.0f;
+    espPosSet(slapdown_BgSprite, 160, 120);
+    obj->func = slapdown_BgUpdate;
 }
 
-void func_801066A4_slapdown(void) {
-    omObjData *obj = omAddObj(50, 1, 0, -1, func_80106608_slapdown);
+// Add the background object.
+void slapdown_BgAdd(void) {
+    omObjData *obj = omAddObj(50, 1, 0, -1, slapdown_BgCreate);
 
     obj->work[0] = 0;
-    D_8010AAB0_slapdown[0].obj = obj;
+    slapdown_Entry[0].obj = obj;
 }
 
-void func_801066E4_slapdown(void) {
+// Free the players' face pictures.
+void slapdown_PlayerFaceFree(void) {
     s16 i;
 
     for (i = 0; i < 4; i++) {
-        DataClose(D_8010AA20_slapdown[i]);
+        DataClose(slapdown_PlayerFaceData[i]);
     }
     for (i = 0; i < 4; i++) {
-        HmfAnimKill(D_8010AA90_slapdown[i]);
+        HmfAnimKill(slapdown_PlayerFaceAnim[i]);
     }
 }
 
@@ -461,83 +417,85 @@ typedef struct SlapdownCpuRate {
     /* 0x00 */ s16 normal;
     /* 0x02 */ s16 late;
 } SlapdownCpuRate;
-extern SlapdownCpuRate D_8010A760_slapdown[];
+extern SlapdownCpuRate slapdown_ComRate[];
 
-void func_80106780_slapdown(omObjData *obj) {
-    if (D_8010AA30_slapdown == 1 && D_8010AA74_slapdown < 50) {
-        if ((rand8() + rand8()) % D_8010A760_slapdown[GwPlayer[obj->work[0]].cpu_difficulty].normal == 0 || D_8010AA74_slapdown < 2) {
+// Computer player: press A at random, at a rate set by the difficulty.
+void slapdown_ComPress(omObjData *obj) {
+    if (slapdown_CardMatches == 1 && slapdown_Timer < 50) {
+        if ((rand8() + rand8()) % slapdown_ComRate[GwPlayer[obj->work[0]].cpu_difficulty].normal == 0 || slapdown_Timer < 2) {
             D_800D5558_main[obj->work[3]] |= 0x8000;
         }
     } else {
-        if ((rand8() + rand8()) % D_8010A760_slapdown[GwPlayer[obj->work[0]].cpu_difficulty].late == 0) {
+        if ((rand8() + rand8()) % slapdown_ComRate[GwPlayer[obj->work[0]].cpu_difficulty].late == 0) {
             D_800D5558_main[obj->work[3]] |= 0x8000;
         }
     }
 }
 
-void func_80106900_slapdown(omObjData *obj) {
-    SlapdownWork *wk[4];
+// Per-frame player update: read slaps, then play the result.
+void slapdown_PlayerUpdate(omObjData *obj) {
+    SlapdownPlayer *wk[4];
     omObjData *ob[4];
-    SlapdownWork *w;
+    SlapdownPlayer *w;
     s16 i;
     s16 j;
     s16 max;
     s16 found;
     s16 any;
 
-    w = (SlapdownWork *)&D_8010AAB0_slapdown[obj->work[0] + 11];
+    w = (SlapdownPlayer *)&slapdown_Entry[obj->work[0] + 11];
     for (i = 0; i < 4; i++) {
-        wk[i] = (SlapdownWork *)&D_8010AAB0_slapdown[i + 11];
+        wk[i] = (SlapdownPlayer *)&slapdown_Entry[i + 11];
         ob[i] = wk[i]->obj;
     }
-    switch (D_8010AA6E_slapdown) {
+    switch (slapdown_State) {
         case 3:
         case 4:
         case 5:
             if (GwPlayer[obj->work[0]].stat & 1) {
-                func_80105B3C_slapdown(obj->work[0]);
-                if (D_8010AA6E_slapdown == 5) {
-                    func_80106780_slapdown(obj);
+                slapdown_PadClear(obj->work[0]);
+                if (slapdown_State == 5) {
+                    slapdown_ComPress(obj);
                 }
             }
             if (obj->work[0] == 3) {
-                if (D_8010AA74_slapdown > 0) {
+                if (slapdown_Timer > 0) {
                     for (i = 0; i < 4; i++) {
-                        if (*(s32 *)&wk[i]->unk_04 == 0) {
+                        if (*(s32 *)&wk[i]->motion == 0) {
                             if (D_800D5558_main[ob[i]->work[3]] & 0x8000) {
-                                wk[i]->unk_06 = 1;
+                                wk[i]->press = 1;
                             }
                         }
                     }
                 }
                 any = 0;
                 for (i = 0; i < 4; i++) {
-                    if ((wk[i]->unk_06 != 0) & (wk[i]->unk_06 < 99)) {
+                    if ((wk[i]->press != 0) & (wk[i]->press < 99)) {
                         any = 1;
                     }
                 }
                 if (any == 1) {
                     max = 1;
                     for (i = 0; i < 4; i++) {
-                        if (max < wk[i]->unk_06 && wk[i]->unk_06 < 99) {
-                            max = wk[i]->unk_06;
+                        if (max < wk[i]->press && wk[i]->press < 99) {
+                            max = wk[i]->press;
                         }
                     }
-                    if (D_8010AA74_slapdown % 3 == 0) {
+                    if (slapdown_Timer % 3 == 0) {
                         j = rand8() % 4;
                         while (1) {
-                            if (wk[j]->unk_06 == max) {
+                            if (wk[j]->press == max) {
                                 HuAudFXPlayPlayerChecked(0x47B, ob[j]->work[0]);
-                                func_80106338_slapdown(ob[j], 2, 2, 0, &wk[j]->unk_04);
+                                slapdown_MotionSet(ob[j], 2, 2, 0, &wk[j]->motion);
                                 Hu3DMotionSpeedSet(ob[j]->model[4], 1.0f);
-                                wk[j]->unk_06 = 99;
-                                wk[j]->unk_08 = D_8010AA98_slapdown;
-                                D_8010AA98_slapdown++;
-                                if (D_8010AA30_slapdown == 1) {
-                                    wk[j]->unk_0A = D_8010AA74_slapdown;
+                                wk[j]->press = 99;
+                                wk[j]->slapOrder = slapdown_SlapCount;
+                                slapdown_SlapCount++;
+                                if (slapdown_CardMatches == 1) {
+                                    wk[j]->pressTime = slapdown_Timer;
                                 } else {
-                                    wk[j]->unk_0A = -1;
-                                    D_8010AAA0_slapdown++;
+                                    wk[j]->pressTime = -1;
+                                    slapdown_MissCount++;
                                 }
                                 break;
                             }
@@ -548,67 +506,67 @@ void func_80106900_slapdown(omObjData *obj) {
                         }
                         for (i = 0; i < 4; i++) {
                             if (j != i) {
-                                if ((wk[i]->unk_06 != 0) & (wk[i]->unk_06 < 99)) {
-                                    wk[i]->unk_06++;
+                                if ((wk[i]->press != 0) & (wk[i]->press < 99)) {
+                                    wk[i]->press++;
                                 }
                             }
                         }
                     }
                 }
                 for (i = 0; i < 4; i++) {
-                    if (wk[i]->unk_04 == 2 && HmfModelData[ob[i]->model[0]].unk40 >= 10.0f) {
+                    if (wk[i]->motion == 2 && HmfModelData[ob[i]->model[0]].unk40 >= 10.0f) {
                         Hu3DMotionTimeSet(ob[i]->model[0], 9.0f);
                         Hu3DMotionSpeedSet(ob[i]->model[0], 0.0f);
-                        if (wk[i]->unk_0E == 0) {
-                            wk[i]->unk_0E = 1;
+                        if (wk[i]->slapStep == 0) {
+                            wk[i]->slapStep = 1;
                         }
                     }
                 }
-                D_8010AA10_slapdown = 0;
+                slapdown_SlapPending = 0;
                 for (i = 0; i < 4; i++) {
-                    if ((wk[i]->unk_06 != 0) & (wk[i]->unk_06 != 100)) {
-                        D_8010AA10_slapdown = 1;
+                    if ((wk[i]->press != 0) & (wk[i]->press != 100)) {
+                        slapdown_SlapPending = 1;
                     }
                 }
             }
-            switch (w->unk_0E) {
+            switch (w->slapStep) {
                 case 0:
-                    w->unk_18 = 0.0f;
+                    w->slapperAngle = 0.0f;
                     break;
                 case 1:
-                    w->unk_18 = func_801059BC_slapdown(w->unk_18, 20.0f);
-                    switch (w->unk_08) {
+                    w->slapperAngle = slapdown_AngleAdd(w->slapperAngle, 20.0f);
+                    switch (w->slapOrder) {
                         case 0:
-                            if (w->unk_18 >= 93.0f) {
-                                w->unk_18 = 93.0f;
-                                w->unk_0E = 50;
+                            if (w->slapperAngle >= 93.0f) {
+                                w->slapperAngle = 93.0f;
+                                w->slapStep = 50;
                                 Hu3DMotionTimeSet(obj->model[2], 8.0f);
                                 Hu3DMotionSpeedSet(obj->model[2], 1.0f);
                                 HuAudFXPlayPlayerChecked(0x47C, obj->work[0]);
                             }
                             break;
                         case 1:
-                            if (w->unk_18 >= 91.0f) {
-                                w->unk_18 = 91.0f;
-                                w->unk_0E = 50;
+                            if (w->slapperAngle >= 91.0f) {
+                                w->slapperAngle = 91.0f;
+                                w->slapStep = 50;
                                 Hu3DMotionTimeSet(obj->model[2], 8.0f);
                                 Hu3DMotionSpeedSet(obj->model[2], 1.0f);
                                 HuAudFXPlayPlayerChecked(0x47C, obj->work[0]);
                             }
                             break;
                         case 2:
-                            if (w->unk_18 >= 89.0f) {
-                                w->unk_18 = 89.0f;
-                                w->unk_0E = 50;
+                            if (w->slapperAngle >= 89.0f) {
+                                w->slapperAngle = 89.0f;
+                                w->slapStep = 50;
                                 Hu3DMotionTimeSet(obj->model[2], 8.0f);
                                 Hu3DMotionSpeedSet(obj->model[2], 1.0f);
                                 HuAudFXPlayPlayerChecked(0x47C, obj->work[0]);
                             }
                             break;
                         case 3:
-                            if (w->unk_18 >= 87.0f) {
-                                w->unk_18 = 87.0f;
-                                w->unk_0E = 50;
+                            if (w->slapperAngle >= 87.0f) {
+                                w->slapperAngle = 87.0f;
+                                w->slapStep = 50;
                                 Hu3DMotionTimeSet(obj->model[2], 8.0f);
                                 Hu3DMotionSpeedSet(obj->model[2], 1.0f);
                                 HuAudFXPlayPlayerChecked(0x47C, obj->work[0]);
@@ -617,48 +575,48 @@ void func_80106900_slapdown(omObjData *obj) {
                     }
                     break;
                 case 50:
-                    if (D_8010AA74_slapdown < -29) {
-                        if (D_8010AA30_slapdown != 1) {
-                            w->unk_0E = 99;
+                    if (slapdown_Timer < -29) {
+                        if (slapdown_CardMatches != 1) {
+                            w->slapStep = 99;
                         } else {
-                            w->unk_0E = 100;
+                            w->slapStep = 100;
                         }
                     }
                     break;
                 case 99:
-                    if (w->unk_18 <= 15.0f || w->unk_18 >= 345.0f) {
-                        w->unk_18 = 0.0f;
-                        w->unk_0E = 100;
+                    if (w->slapperAngle <= 15.0f || w->slapperAngle >= 345.0f) {
+                        w->slapperAngle = 0.0f;
+                        w->slapStep = 100;
                     } else {
-                        w->unk_18 = func_801059BC_slapdown(w->unk_18, -15.0f);
+                        w->slapperAngle = slapdown_AngleAdd(w->slapperAngle, -15.0f);
                     }
                     break;
                 case 100:
-                    w->unk_06 = 100;
-                    if (w->unk_0A == -1) {
-                        switch (w->unk_0C) {
+                    w->press = 100;
+                    if (w->pressTime == -1) {
+                        switch (w->turnStep) {
                             case 0:
-                                if (D_8010AA16_slapdown[obj->work[0]] == -1) {
-                                    D_8010AA16_slapdown[obj->work[0]] = HuAudFXPlayPlayerChecked(0x47E, obj->work[0]);
+                                if (slapdown_ThrowSound[obj->work[0]] == -1) {
+                                    slapdown_ThrowSound[obj->work[0]] = HuAudFXPlayPlayerChecked(0x47E, obj->work[0]);
                                     CharFXPlayPlayer(0x286, obj->work[0]);
                                 }
-                                obj->rot.y = func_801059BC_slapdown(obj->rot.y, 20.0f);
+                                obj->rot.y = slapdown_AngleAdd(obj->rot.y, 20.0f);
                                 if (GwPlayer[obj->work[0]].chr != 5) {
-                                    obj->trans.x += D_8010A7B0_slapdown[obj->work[1]].x;
-                                    obj->trans.z += D_8010A7B0_slapdown[obj->work[1]].z;
+                                    obj->trans.x += slapdown_ThrowStep[obj->work[1]].x;
+                                    obj->trans.z += slapdown_ThrowStep[obj->work[1]].z;
                                 } else {
-                                    obj->trans.x += D_8010A7D0_slapdown[obj->work[1]].x;
-                                    obj->trans.z += D_8010A7D0_slapdown[obj->work[1]].z;
+                                    obj->trans.x += slapdown_ThrowStep5[obj->work[1]].x;
+                                    obj->trans.z += slapdown_ThrowStep5[obj->work[1]].z;
                                 }
-                                func_8010629C_slapdown(obj, 3, 0, 5, 2, &w->unk_04);
+                                slapdown_MotionSetRange(obj, 3, 0, 5, 2, &w->motion);
                                 Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                                if ((s16)obj->rot.y == D_8010A720_slapdown[obj->work[1]]) {
-                                    w->unk_0C = 1;
-                                    obj->rot.y = D_8010A720_slapdown[obj->work[1]];
+                                if ((s16)obj->rot.y == slapdown_PlayerFacing[obj->work[1]]) {
+                                    w->turnStep = 1;
+                                    obj->rot.y = slapdown_PlayerFacing[obj->work[1]];
                                 }
                                 break;
                             case 1:
-                                func_8010629C_slapdown(obj, 3, 0, 5, 1, &w->unk_04);
+                                slapdown_MotionSetRange(obj, 3, 0, 5, 1, &w->motion);
                                 break;
                         }
                     }
@@ -666,120 +624,121 @@ void func_80106900_slapdown(omObjData *obj) {
             }
             break;
         case 6:
-            if (w->unk_0A == -1) {
-                switch (w->unk_0C) {
+            if (w->pressTime == -1) {
+                switch (w->turnStep) {
                     case 0:
-                        if (D_8010AA16_slapdown[obj->work[0]] == -1) {
-                            D_8010AA16_slapdown[obj->work[0]] = HuAudFXPlayPlayerChecked(0x47E, obj->work[0]);
+                        if (slapdown_ThrowSound[obj->work[0]] == -1) {
+                            slapdown_ThrowSound[obj->work[0]] = HuAudFXPlayPlayerChecked(0x47E, obj->work[0]);
                             CharFXPlayPlayer(0x286, obj->work[0]);
                         }
-                        obj->rot.y = func_801059BC_slapdown(obj->rot.y, 20.0f);
+                        obj->rot.y = slapdown_AngleAdd(obj->rot.y, 20.0f);
                         if (GwPlayer[obj->work[0]].chr != 5) {
-                            obj->trans.x += D_8010A7B0_slapdown[obj->work[1]].x;
-                            obj->trans.z += D_8010A7B0_slapdown[obj->work[1]].z;
+                            obj->trans.x += slapdown_ThrowStep[obj->work[1]].x;
+                            obj->trans.z += slapdown_ThrowStep[obj->work[1]].z;
                         } else {
-                            obj->trans.x += D_8010A7D0_slapdown[obj->work[1]].x;
-                            obj->trans.z += D_8010A7D0_slapdown[obj->work[1]].z;
+                            obj->trans.x += slapdown_ThrowStep5[obj->work[1]].x;
+                            obj->trans.z += slapdown_ThrowStep5[obj->work[1]].z;
                         }
-                        func_8010629C_slapdown(obj, 3, 0, 5, 2, &w->unk_04);
+                        slapdown_MotionSetRange(obj, 3, 0, 5, 2, &w->motion);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                        if ((s16)obj->rot.y == D_8010A720_slapdown[obj->work[1]]) {
-                            w->unk_0C = 1;
-                            obj->rot.y = D_8010A720_slapdown[obj->work[1]];
+                        if ((s16)obj->rot.y == slapdown_PlayerFacing[obj->work[1]]) {
+                            w->turnStep = 1;
+                            obj->rot.y = slapdown_PlayerFacing[obj->work[1]];
                         }
                         break;
                     case 1:
-                        func_8010629C_slapdown(obj, 3, 0, 5, 1, &w->unk_04);
+                        slapdown_MotionSetRange(obj, 3, 0, 5, 1, &w->motion);
                         break;
                 }
             }
             break;
         case 7:
         case 8:
-            if (w->unk_16 == 0) {
-                switch (w->unk_0C) {
+            if (w->place == 0) {
+                switch (w->turnStep) {
                     case 0:
-                        obj->rot.y = func_801059BC_slapdown(obj->rot.y, 20.0f);
+                        obj->rot.y = slapdown_AngleAdd(obj->rot.y, 20.0f);
                         if (GwPlayer[obj->work[0]].chr != 5) {
-                            obj->trans.x += D_8010A7B0_slapdown[obj->work[1]].x;
-                            obj->trans.z += D_8010A7B0_slapdown[obj->work[1]].z;
+                            obj->trans.x += slapdown_ThrowStep[obj->work[1]].x;
+                            obj->trans.z += slapdown_ThrowStep[obj->work[1]].z;
                         } else {
-                            obj->trans.x += D_8010A7D0_slapdown[obj->work[1]].x;
-                            obj->trans.z += D_8010A7D0_slapdown[obj->work[1]].z;
+                            obj->trans.x += slapdown_ThrowStep5[obj->work[1]].x;
+                            obj->trans.z += slapdown_ThrowStep5[obj->work[1]].z;
                         }
-                        func_8010629C_slapdown(obj, 1, 0, 3, 2, &w->unk_04);
+                        slapdown_MotionSetRange(obj, 1, 0, 3, 2, &w->motion);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                        if ((s16)obj->rot.y == D_8010A720_slapdown[obj->work[1]]) {
-                            w->unk_0C = 1;
-                            obj->rot.y = D_8010A720_slapdown[obj->work[1]];
+                        if ((s16)obj->rot.y == slapdown_PlayerFacing[obj->work[1]]) {
+                            w->turnStep = 1;
+                            obj->rot.y = slapdown_PlayerFacing[obj->work[1]];
                         }
                         break;
                     case 1:
-                        if (D_8010AA6E_slapdown == 8 && D_8010AA74_slapdown >= 0) {
-                            func_8010629C_slapdown(obj, 4, 0, 5, 0, &w->unk_04);
-                            CharVoicePlay((D_8010A6A0_slapdown[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
-                            w->unk_0C = 2;
+                        if (slapdown_State == 8 && slapdown_Timer >= 0) {
+                            slapdown_MotionSetRange(obj, 4, 0, 5, 0, &w->motion);
+                            CharVoicePlay((slapdown_CharVoice[GwPlayer[obj->work[0]].chr] << 16) | 0x30);
+                            w->turnStep = 2;
                         } else {
-                            func_8010629C_slapdown(obj, 0, 0, 5, 1, &w->unk_04);
+                            slapdown_MotionSetRange(obj, 0, 0, 5, 1, &w->motion);
                         }
                         break;
                     case 2:
                         break;
                 }
             } else {
-                switch (w->unk_0C) {
+                switch (w->turnStep) {
                     case 0:
-                        obj->rot.y = func_801059BC_slapdown(obj->rot.y, 20.0f);
+                        obj->rot.y = slapdown_AngleAdd(obj->rot.y, 20.0f);
                         if (GwPlayer[obj->work[0]].chr != 5) {
-                            obj->trans.x += D_8010A7B0_slapdown[obj->work[1]].x;
-                            obj->trans.z += D_8010A7B0_slapdown[obj->work[1]].z;
+                            obj->trans.x += slapdown_ThrowStep[obj->work[1]].x;
+                            obj->trans.z += slapdown_ThrowStep[obj->work[1]].z;
                         } else {
-                            obj->trans.x += D_8010A7D0_slapdown[obj->work[1]].x;
-                            obj->trans.z += D_8010A7D0_slapdown[obj->work[1]].z;
+                            obj->trans.x += slapdown_ThrowStep5[obj->work[1]].x;
+                            obj->trans.z += slapdown_ThrowStep5[obj->work[1]].z;
                         }
-                        func_8010629C_slapdown(obj, 3, 0, 3, 2, &w->unk_04);
+                        slapdown_MotionSetRange(obj, 3, 0, 3, 2, &w->motion);
                         Hu3DMotionSpeedSet(obj->model[0], 1.0f);
-                        if ((s16)obj->rot.y == D_8010A720_slapdown[obj->work[1]]) {
-                            w->unk_0C = 1;
-                            obj->rot.y = D_8010A720_slapdown[obj->work[1]];
+                        if ((s16)obj->rot.y == slapdown_PlayerFacing[obj->work[1]]) {
+                            w->turnStep = 1;
+                            obj->rot.y = slapdown_PlayerFacing[obj->work[1]];
                         }
                         break;
                     case 1:
-                        if (D_8010AA6E_slapdown == 8 && D_8010AA32_slapdown != 0 && D_8010AA74_slapdown >= 0) {
-                            func_8010629C_slapdown(obj, 5, 0, 5, 0, &w->unk_04);
-                            if (D_8010AA16_slapdown[obj->work[0]] != -1) {
-                                HuAudFXStop(D_8010AA16_slapdown[obj->work[0]]);
+                        if (slapdown_State == 8 && slapdown_AllSettled != 0 && slapdown_Timer >= 0) {
+                            slapdown_MotionSetRange(obj, 5, 0, 5, 0, &w->motion);
+                            if (slapdown_ThrowSound[obj->work[0]] != -1) {
+                                HuAudFXStop(slapdown_ThrowSound[obj->work[0]]);
                             }
-                            w->unk_0C = 2;
+                            w->turnStep = 2;
                         } else {
-                            func_8010629C_slapdown(obj, 3, 0, 5, 1, &w->unk_04);
+                            slapdown_MotionSetRange(obj, 3, 0, 5, 1, &w->motion);
                         }
                         break;
                     case 2:
                         break;
                 }
             }
-            if (obj->work[0] == 3 && D_8010AA32_slapdown == 0) {
+            if (obj->work[0] == 3 && slapdown_AllSettled == 0) {
                 found = 0;
                 for (i = 0; i < 4; i++) {
-                    if (wk[i]->unk_16 != 0) {
-                        if (wk[i]->unk_04 != 3 || (s16)ob[i]->rot.y != D_8010A720_slapdown[ob[i]->work[1]]) {
+                    if (wk[i]->place != 0) {
+                        if (wk[i]->motion != 3 || (s16)ob[i]->rot.y != slapdown_PlayerFacing[ob[i]->work[1]]) {
                             found = 1;
                         }
                     }
                 }
                 if (found == 0) {
-                    D_8010AA32_slapdown = 1;
+                    slapdown_AllSettled = 1;
                 }
             }
             break;
     }
     Hu3DModelPosSet(obj->model[1], obj->trans.x, obj->trans.y, obj->trans.z);
-    Hu3DModelRotSet(obj->model[2], w->unk_18, D_8010A730_slapdown[obj->work[1]], 0.0f);
+    Hu3DModelRotSet(obj->model[2], w->slapperAngle, slapdown_SlapperFacing[obj->work[1]], 0.0f);
 }
 
-void func_80107858_slapdown(omObjData *obj) {
-    SlapdownWork *slot = &D_8010B05C_slapdown[obj->work[0]];
+// Load one player's character, slapper and button.
+void slapdown_PlayerCreate(omObjData *obj) {
+    SlapdownPlayer *slot = &slapdown_Player[obj->work[0]];
     s8 chr = GwPlayer[obj->work[0]].chr;
 
     obj->model[0] = ModelRead3(D_800A178C_main[chr][0] | D_800A178C_main[chr][3], 0x2A9);
@@ -797,18 +756,18 @@ void func_80107858_slapdown(omObjData *obj) {
     }
     Hu3DMotionCopy(obj->model[0], obj->motion[0]);
     Hu3DMotionAttrChange(obj->model[0], 2, 2);
-    slot->unk_04 = 0;
+    slot->motion = 0;
     if (chr != 5) {
-        obj->trans.x = D_8010A6C0_slapdown[obj->work[1]];
+        obj->trans.x = slapdown_PlayerX[obj->work[1]];
         obj->trans.y = 75.0f;
-        obj->trans.z = D_8010A6D0_slapdown[obj->work[1]];
+        obj->trans.z = slapdown_PlayerZ[obj->work[1]];
     } else {
-        obj->trans.x = D_8010A6E0_slapdown[obj->work[1]];
+        obj->trans.x = slapdown_PlayerX5[obj->work[1]];
         obj->trans.y = 75.0f;
-        obj->trans.z = D_8010A6F0_slapdown[obj->work[1]];
+        obj->trans.z = slapdown_PlayerZ5[obj->work[1]];
     }
     obj->rot.x = 0.0f;
-    obj->rot.y = D_8010A720_slapdown[obj->work[1]];
+    obj->rot.y = slapdown_PlayerFacing[obj->work[1]];
     obj->rot.z = 0.0f;
     obj->model[1] = ModelRead(0, 0x14C9);
     Hu3DModelObjAllAttrChange(obj->model[1], 0x80000000, 0);
@@ -816,8 +775,8 @@ void func_80107858_slapdown(omObjData *obj) {
     Hu3DModelRemakeStatic(obj->model[1]);
     Hu3DModelDynamicFree(obj->model[1]);
     obj->model[2] = ModelRead3(0x4F0018, 0x2A9);
-    D_8010AA20_slapdown[obj->work[1]] = DataRead(D_8010A744_slapdown[obj->work[1]][0]);
-    D_8010AA90_slapdown[obj->work[1]] = HmfAnimCreate(HmfModelData[obj->model[2]].hmf, D_8010AA20_slapdown[obj->work[1]], 0, "s246_07_DEF");
+    slapdown_PlayerFaceData[obj->work[1]] = DataRead(slapdown_PlayerFaceFile[obj->work[1]][0]);
+    slapdown_PlayerFaceAnim[obj->work[1]] = HmfAnimCreate(HmfModelData[obj->model[2]].hmf, slapdown_PlayerFaceData[obj->work[1]], 0, "s246_07_DEF");
     Hu3DModelRemakeStatic(obj->model[2]);
     Hu3DModelDynamicFree(obj->model[2]);
     Hu3DMotionTimeSet(obj->model[2], 0.0f);
@@ -836,26 +795,27 @@ void func_80107858_slapdown(omObjData *obj) {
             Hu3DModelPosSet(obj->model[2], -285.0f, 100.0f, 285.0f);
             break;
     }
-    Hu3DModelRotSet(obj->model[2], 0.0f, D_8010A730_slapdown[obj->work[1]], 0.0f);
+    Hu3DModelRotSet(obj->model[2], 0.0f, slapdown_SlapperFacing[obj->work[1]], 0.0f);
     obj->model[3] = ModelRead3(0x4F0017, 0x2A9);
-    Hu3DModelPosSet(obj->model[3], D_8010A700_slapdown[obj->work[1]], 0.0f, D_8010A710_slapdown[obj->work[1]]);
-    Hu3DModelRotSet(obj->model[3], 0.0f, D_8010A720_slapdown[obj->work[1]], 0.0f);
+    Hu3DModelPosSet(obj->model[3], slapdown_ButtonX[obj->work[1]], 0.0f, slapdown_ButtonZ[obj->work[1]]);
+    Hu3DModelRotSet(obj->model[3], 0.0f, slapdown_PlayerFacing[obj->work[1]], 0.0f);
     obj->model[4] = ModelRead3(0x4F001A, 0x2A9);
-    Hu3DModelPosSet(obj->model[4], D_8010A700_slapdown[obj->work[1]], 0.0f, D_8010A710_slapdown[obj->work[1]]);
-    Hu3DModelRotSet(obj->model[4], 0.0f, D_8010A720_slapdown[obj->work[1]], 0.0f);
+    Hu3DModelPosSet(obj->model[4], slapdown_ButtonX[obj->work[1]], 0.0f, slapdown_ButtonZ[obj->work[1]]);
+    Hu3DModelRotSet(obj->model[4], 0.0f, slapdown_PlayerFacing[obj->work[1]], 0.0f);
     Hu3DMotionTimeSet(obj->model[4], 0.0f);
     Hu3DMotionSpeedSet(obj->model[4], 0.0f);
-    slot->unk_0A = -2;
-    obj->func = func_80106900_slapdown;
+    slot->pressTime = -2;
+    obj->func = slapdown_PlayerUpdate;
 }
 
-extern SlapdownWork D_8010B05C_slapdown[];
-void func_80107858_slapdown(omObjData *);
+extern SlapdownPlayer slapdown_Player[];
+void slapdown_PlayerCreate(omObjData *);
 
-void func_80107DCC_slapdown(void) {
+// Add the four players in random corners.
+void slapdown_PlayersAdd(void) {
     s16 order[4];
     omObjData *obj;
-    SlapdownWork *slot;
+    SlapdownPlayer *slot;
     s32 player;
     s16 i;
     s16 j;
@@ -882,8 +842,8 @@ void func_80107DCC_slapdown(void) {
                 player = 0;
                 break;
         }
-        slot = &D_8010B05C_slapdown[i];
-        obj = omAddObj(250, 10, 60, -1, func_80107858_slapdown);
+        slot = &slapdown_Player[i];
+        obj = omAddObj(250, 10, 60, -1, slapdown_PlayerCreate);
         obj->work[0] = (u16)player;
         obj->work[3] = GwPlayer[(u16)player].pad;
         slot->obj = obj;
@@ -899,26 +859,29 @@ void func_80107DCC_slapdown(void) {
     }
 }
 
-void func_80107FDC_slapdown(omObjData *obj, s16 index) {
-    HmfAnimKill(D_8010AA12_slapdown);
-    D_8010AA12_slapdown = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010AA58_slapdown[index], 0, D_8010A984_slapdown);
+// Show a picture on the screen.
+void slapdown_ScreenFaceSet(omObjData *obj, s16 index) {
+    HmfAnimKill(slapdown_ScreenAnim);
+    slapdown_ScreenAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, slapdown_ScreenData[index], 0, slapdown_DebugName);
 }
 
-void func_80108064_slapdown(void) {
+// Free the screen's pictures.
+void slapdown_ScreenFree(void) {
     s16 i;
 
     for (i = 0; i < 5; i++) {
-        DataClose(D_8010AA58_slapdown[i]);
+        DataClose(slapdown_ScreenData[i]);
     }
-    HmfAnimKill(D_8010AA12_slapdown);
+    HmfAnimKill(slapdown_ScreenAnim);
 }
 
-void func_801080D0_slapdown(void) {
-    DataClose(D_8010AA9C_slapdown);
-    HmfAnimKill(D_8010AA52_slapdown);
+// Free more screen pictures.
+void slapdown_ScreenFree2(void) {
+    DataClose(slapdown_ScreenData2);
+    HmfAnimKill(slapdown_ScreenAnim2);
 }
 
-const char D_8010A984_slapdown[] = "s246_01_DEF";
+const char slapdown_DebugName[] = "s246_01_DEF";
 
 typedef struct SlapdownJudge {
     /* 0x00 */ s16 unk00;
@@ -926,12 +889,13 @@ typedef struct SlapdownJudge {
     /* 0x04 */ s16 timer;
     /* 0x06 */ s16 sound;
 } SlapdownJudge;
-extern SlapdownJudge D_8010AB34_slapdown;
+extern SlapdownJudge slapdown_Screen;
 
-void func_801080FC_slapdown(omObjData *obj) {
-    SlapdownJudge *judge = &D_8010AB34_slapdown;
+// Cycle the pictures, then settle on the picked one.
+void slapdown_ScreenUpdate(omObjData *obj) {
+    SlapdownJudge *judge = &slapdown_Screen;
 
-    switch (D_8010AA6E_slapdown) {
+    switch (slapdown_State) {
         case 0:
             break;
         case 1:
@@ -941,14 +905,14 @@ void func_801080FC_slapdown(omObjData *obj) {
                     judge->sound = 1;
                 }
                 judge->timer++;
-                func_80107FDC_slapdown(obj, judge->timer % 5);
+                slapdown_ScreenFaceSet(obj, judge->timer % 5);
             } else {
                 if (judge->sound == 1) {
                     HuAudFXPlay(0x47F);
                     judge->sound = 2;
                 }
-                func_80107FDC_slapdown(obj, D_8010AA72_slapdown);
-                D_8010AA50_slapdown = 1;
+                slapdown_ScreenFaceSet(obj, slapdown_Picture);
+                slapdown_Signal = 1;
             }
             break;
         case 2:
@@ -970,163 +934,168 @@ void func_801080FC_slapdown(omObjData *obj) {
     }
 }
 
-void func_8010820C_slapdown(omObjData *obj) {
+// Create the screen and pick the picture.
+void slapdown_ScreenCreate(omObjData *obj) {
     obj->model[0] = ModelRead3(0x4F0019, 0x2A9);
-    D_8010AA58_slapdown[0] = DataRead(0x4F0011);
-    D_8010AA58_slapdown[1] = DataRead(0x4F0012);
-    D_8010AA58_slapdown[2] = DataRead(0x4F0013);
-    D_8010AA58_slapdown[3] = DataRead(0x4F0014);
-    D_8010AA58_slapdown[4] = DataRead(0x4F0015);
-    D_8010AA12_slapdown = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010AA58_slapdown[0], 0, "s246_19_DEF");
+    slapdown_ScreenData[0] = DataRead(0x4F0011);
+    slapdown_ScreenData[1] = DataRead(0x4F0012);
+    slapdown_ScreenData[2] = DataRead(0x4F0013);
+    slapdown_ScreenData[3] = DataRead(0x4F0014);
+    slapdown_ScreenData[4] = DataRead(0x4F0015);
+    slapdown_ScreenAnim = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, slapdown_ScreenData[0], 0, "s246_19_DEF");
     Hu3DModelRemakeStatic(obj->model[0]);
     Hu3DModelDynamicFree(obj->model[0]);
-    D_8010AA72_slapdown = rand8() % 5;
-    obj->func = func_801080FC_slapdown;
+    slapdown_Picture = rand8() % 5;
+    obj->func = slapdown_ScreenUpdate;
 }
 
-void func_80108340_slapdown(void) {
-    omObjData *obj = omAddObj(150, 1, 0, -1, func_8010820C_slapdown);
+// Add the screen object.
+void slapdown_ScreenAdd(void) {
+    omObjData *obj = omAddObj(150, 1, 0, -1, slapdown_ScreenCreate);
 
     obj->work[0] = 0;
-    D_8010AAB0_slapdown[1].obj = obj;
+    slapdown_Entry[1].obj = obj;
 }
 
-void func_80108380_slapdown(omObjData *obj, s32 anim) {
-    HmfAnimKill(D_8010AA38_slapdown[obj->work[0]]);
-    D_8010AA38_slapdown[obj->work[0]] = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, D_8010AA78_slapdown[(s16)anim], 0, D_8010A984_slapdown);
+// Put a picture on a card.
+void slapdown_CardFaceSet(omObjData *obj, s32 anim) {
+    HmfAnimKill(slapdown_CardAnim[obj->work[0]]);
+    slapdown_CardAnim[obj->work[0]] = HmfAnimCreate(HmfModelData[obj->model[0]].hmf, slapdown_CardData[(s16)anim], 0, slapdown_DebugName);
 }
 
-void func_80108420_slapdown(void) {
+// Free the card pictures.
+void slapdown_CardFree(void) {
     s16 i;
 
     for (i = 0; i < 6; i++) {
-        DataClose(D_8010AA78_slapdown[i]);
+        DataClose(slapdown_CardData[i]);
     }
     for (i = 0; i < 9; i++) {
-        HmfAnimKill(D_8010AA38_slapdown[i]);
+        HmfAnimKill(slapdown_CardAnim[i]);
     }
 }
 
-void func_801084BC_slapdown(omObjData *obj) {
-    SlapdownWork *wk[9];
+// Spin the cards, stop one at a time and judge it.
+void slapdown_CardUpdate(omObjData *obj) {
+    SlapdownCard *wk[9];
     omObjData *ob[9];
-    SlapdownWork *w = &D_8010ABB8_slapdown[obj->work[0]];
+    SlapdownCard *w = &slapdown_Card[obj->work[0]];
     s16 i;
     s16 j;
 
     for (i = 0; i < 9; i++) {
-        wk[i] = &D_8010ABB8_slapdown[i];
+        wk[i] = &slapdown_Card[i];
         ob[i] = wk[i]->obj;
     }
     if (obj->work[0] == 0) {
-        D_8010AA4C_slapdown = func_801059BC_slapdown(D_8010AA4C_slapdown, 25.0f);
+        slapdown_SpinAngle = slapdown_AngleAdd(slapdown_SpinAngle, 25.0f);
     }
-    switch (D_8010AA6E_slapdown) {
+    switch (slapdown_State) {
         case 2:
-            if (obj->work[0] == 8 && D_8010AA9A_slapdown == 0) {
-                D_8010AA9A_slapdown = 1;
+            if (obj->work[0] == 8 && slapdown_CardPicked == 0) {
+                slapdown_CardPicked = 1;
                 j = rand8() % 9;
-                if (wk[j]->unk_06 == D_8010AA72_slapdown) {
+                if (wk[j]->picture == slapdown_Picture) {
                     j = rand8() % 9;
-                    if (wk[j]->unk_06 == D_8010AA72_slapdown) {
-                        D_8010AA30_slapdown = 1;
+                    if (wk[j]->picture == slapdown_Picture) {
+                        slapdown_CardMatches = 1;
                     } else {
-                        D_8010AA30_slapdown = 0;
+                        slapdown_CardMatches = 0;
                     }
                 } else {
-                    D_8010AA30_slapdown = 0;
+                    slapdown_CardMatches = 0;
                 }
-                wk[j]->unk_04 = 1;
+                wk[j]->state = 1;
             }
             break;
         case 3:
-            obj->rot.z = D_8010AA4C_slapdown;
-            D_8010AA76_slapdown = 1;
-            if (D_8010AA74_slapdown <= 60 && obj->work[0] == 8) {
+            obj->rot.z = slapdown_SpinAngle;
+            slapdown_SpinSoundState = 1;
+            if (slapdown_Timer <= 60 && obj->work[0] == 8) {
                 for (i = 0; i < 9; i++) {
-                    if (wk[i]->unk_04 == 1) {
-                        D_8010AA50_slapdown = 3;
+                    if (wk[i]->state == 1) {
+                        slapdown_Signal = 3;
                     }
                 }
             }
             break;
         case 4:
-            if (w->unk_04 == 1) {
-                switch (w->unk_08) {
+            if (w->state == 1) {
+                switch (w->stopStep) {
                     case 0:
-                        obj->rot.z = D_8010AA4C_slapdown;
-                        if (D_8010AA4C_slapdown >= 150.0f) {
-                            if (D_8010AA4C_slapdown <= 180.0f) {
-                                w->unk_08 = 1;
+                        obj->rot.z = slapdown_SpinAngle;
+                        if (slapdown_SpinAngle >= 150.0f) {
+                            if (slapdown_SpinAngle <= 180.0f) {
+                                w->stopStep = 1;
                             }
                         }
                         break;
                     case 1:
-                        obj->rot.z = D_8010AA4C_slapdown;
-                        if (D_8010AA4C_slapdown >= 0.0f) {
-                            if (D_8010AA4C_slapdown <= 30.0f) {
+                        obj->rot.z = slapdown_SpinAngle;
+                        if (slapdown_SpinAngle >= 0.0f) {
+                            if (slapdown_SpinAngle <= 30.0f) {
                                 HuAudFXPlay(0x480);
-                                func_80108380_slapdown(obj, w->unk_06);
+                                slapdown_CardFaceSet(obj, w->picture);
                                 obj->rot.z = 0.0f;
-                                D_8010AA50_slapdown = 4;
-                                w->unk_08 = 0;
+                                slapdown_Signal = 4;
+                                w->stopStep = 0;
                             }
                         }
                         break;
                 }
             } else {
-                if (D_8010AA76_slapdown == 3) {
-                    D_8010AA76_slapdown = 1;
+                if (slapdown_SpinSoundState == 3) {
+                    slapdown_SpinSoundState = 1;
                 }
-                obj->rot.z = D_8010AA4C_slapdown;
+                obj->rot.z = slapdown_SpinAngle;
             }
             break;
         case 5:
-            if (w->unk_04 == 1) {
-                if (D_8010AA74_slapdown <= 0) {
+            if (w->state == 1) {
+                if (slapdown_Timer <= 0) {
                     obj->rot.z = 0.0f;
-                    if (D_8010AA10_slapdown == 0) {
-                        if (D_8010AA30_slapdown != 1) {
-                            w->unk_04 = 99;
-                            if (D_8010AAA0_slapdown < 3) {
-                                func_80108380_slapdown(obj, 5);
-                                D_8010AA50_slapdown = 5;
+                    if (slapdown_SlapPending == 0) {
+                        if (slapdown_CardMatches != 1) {
+                            w->state = 99;
+                            if (slapdown_MissCount < 3) {
+                                slapdown_CardFaceSet(obj, 5);
+                                slapdown_Signal = 5;
                             } else {
-                                w->unk_04 = 100;
-                                D_8010AA50_slapdown = 5;
+                                w->state = 100;
+                                slapdown_Signal = 5;
                             }
                         } else {
-                            w->unk_04 = 100;
-                            D_8010AA50_slapdown = 5;
+                            w->state = 100;
+                            slapdown_Signal = 5;
                         }
                     }
                 }
             } else {
-                if (D_8010AA74_slapdown <= 0) {
-                    switch (w->unk_08) {
+                if (slapdown_Timer <= 0) {
+                    switch (w->stopStep) {
                         case 0:
-                            obj->rot.z = D_8010AA4C_slapdown;
-                            if (D_8010AA4C_slapdown >= 0.0f) {
-                                if (D_8010AA4C_slapdown <= 30.0f) {
-                                    w->unk_08 = 1;
+                            obj->rot.z = slapdown_SpinAngle;
+                            if (slapdown_SpinAngle >= 0.0f) {
+                                if (slapdown_SpinAngle <= 30.0f) {
+                                    w->stopStep = 1;
                                 }
                             }
                             break;
                         case 1:
-                            if (D_8010AA76_slapdown == 1) {
-                                D_8010AA76_slapdown = 0;
+                            if (slapdown_SpinSoundState == 1) {
+                                slapdown_SpinSoundState = 0;
                             }
                             obj->rot.z = 0.0f;
                             break;
                     }
                 } else {
-                    obj->rot.z = D_8010AA4C_slapdown;
+                    obj->rot.z = slapdown_SpinAngle;
                 }
             }
-            if (obj->work[0] == 8 && D_8010AA50_slapdown == 5 && D_8010AA30_slapdown != 1) {
+            if (obj->work[0] == 8 && slapdown_Signal == 5 && slapdown_CardMatches != 1) {
                 j = rand8() % 9;
                 while (1) {
-                    if (wk[j]->unk_04 == 0) {
+                    if (wk[j]->state == 0) {
                         break;
                     }
                     j++;
@@ -1134,28 +1103,28 @@ void func_801084BC_slapdown(omObjData *obj) {
                         j = 0;
                     }
                 }
-                wk[j]->unk_04 = 1;
+                wk[j]->state = 1;
                 for (i = 0; i < 9; i++) {
-                    wk[i]->unk_08 = 0;
+                    wk[i]->stopStep = 0;
                 }
             }
             break;
         case 6:
         case 7:
-            if (w->unk_04 == 100) {
+            if (w->state == 100) {
                 obj->rot.z = 0.0f;
             } else {
-                switch (w->unk_08) {
+                switch (w->stopStep) {
                     case 0:
                         if (obj->rot.z >= 0.0f && obj->rot.z <= 30.0f) {
-                            w->unk_08 = 1;
+                            w->stopStep = 1;
                         } else {
-                            obj->rot.z = D_8010AA4C_slapdown;
+                            obj->rot.z = slapdown_SpinAngle;
                         }
                         break;
                     case 1:
-                        if (D_8010AA76_slapdown == 1) {
-                            D_8010AA76_slapdown = 0;
+                        if (slapdown_SpinSoundState == 1) {
+                            slapdown_SpinSoundState = 0;
                         }
                         obj->rot.z = 0.0f;
                         break;
@@ -1164,75 +1133,77 @@ void func_801084BC_slapdown(omObjData *obj) {
             break;
     }
     if (obj->work[0] == 8) {
-        switch (D_8010AA76_slapdown) {
+        switch (slapdown_SpinSoundState) {
             case 0:
-                if (D_8010AA14_slapdown != -1) {
-                    HuAudFXStop(D_8010AA14_slapdown);
-                    D_8010AA14_slapdown = -1;
-                    D_8010AA76_slapdown = 2;
+                if (slapdown_SpinSound != -1) {
+                    HuAudFXStop(slapdown_SpinSound);
+                    slapdown_SpinSound = -1;
+                    slapdown_SpinSoundState = 2;
                 }
                 break;
             case 1:
-                if (D_8010AA14_slapdown == -1) {
-                    D_8010AA14_slapdown = HuAudFXPlay(0x47A);
+                if (slapdown_SpinSound == -1) {
+                    slapdown_SpinSound = HuAudFXPlay(0x47A);
                 }
                 break;
             case 2:
                 HuAudFXPlay(0x480);
-                D_8010AA76_slapdown = 3;
+                slapdown_SpinSoundState = 3;
                 break;
         }
     }
 }
 
-extern SlapdownWork D_8010ABB8_slapdown[];
+extern SlapdownCard slapdown_Card[];
 
-void func_80108BAC_slapdown(omObjData *obj) {
-    SlapdownWork *wk[9];
+// Create one card; the last one loads all pictures.
+void slapdown_CardCreate(omObjData *obj) {
+    SlapdownCard *wk[9];
     omObjData *ob[9];
     s16 i;
     s16 n;
 
     for (i = 0; i < 9; i++) {
-        wk[i] = &D_8010ABB8_slapdown[i];
+        wk[i] = &slapdown_Card[i];
         ob[i] = wk[i]->obj;
     }
     obj->model[0] = ModelRead3(0x4F0016, 0x2A9);
-    obj->trans.x = D_8010A7F0_slapdown[obj->work[1]];
+    obj->trans.x = slapdown_CardX[obj->work[1]];
     obj->trans.y = 35.7455f;
-    obj->trans.z = D_8010A814_slapdown[obj->work[1]];
+    obj->trans.z = slapdown_CardZ[obj->work[1]];
     obj->rot.x = 0.0f;
     obj->rot.y = 0.0f;
     obj->rot.z = 0.0f;
     if (obj->work[0] == 8) {
-        D_8010AA78_slapdown[0] = DataRead(0x4F0001);
-        D_8010AA78_slapdown[1] = DataRead(0x4F0002);
-        D_8010AA78_slapdown[2] = DataRead(0x4F0003);
-        D_8010AA78_slapdown[3] = DataRead(0x4F0004);
-        D_8010AA78_slapdown[4] = DataRead(0x4F0005);
-        D_8010AA78_slapdown[5] = DataRead(0x4F0006);
-        wk[0]->unk_06 = D_8010AA72_slapdown;
+        slapdown_CardData[0] = DataRead(0x4F0001);
+        slapdown_CardData[1] = DataRead(0x4F0002);
+        slapdown_CardData[2] = DataRead(0x4F0003);
+        slapdown_CardData[3] = DataRead(0x4F0004);
+        slapdown_CardData[4] = DataRead(0x4F0005);
+        slapdown_CardData[5] = DataRead(0x4F0006);
+        wk[0]->picture = slapdown_Picture;
         n = 1;
         for (i = 0; i < 5; i++) {
-            if (i != D_8010AA72_slapdown) {
-                wk[n]->unk_06 = i;
-                wk[n + 1]->unk_06 = i;
+            if (i != slapdown_Picture) {
+                wk[n]->picture = i;
+                wk[n + 1]->picture = i;
                 n += 2;
             }
         }
         for (i = 0; i < 9; i++) {
-            D_8010AA38_slapdown[ob[i]->work[0]] = HmfAnimCreate(HmfModelData[ob[i]->model[0]].hmf, D_8010AA78_slapdown[5], 0, D_8010A984_slapdown);
+            slapdown_CardAnim[ob[i]->work[0]] = HmfAnimCreate(HmfModelData[ob[i]->model[0]].hmf, slapdown_CardData[5], 0, slapdown_DebugName);
             Hu3DModelRemakeStatic(ob[i]->model[0]);
             Hu3DModelDynamicFree(ob[i]->model[0]);
         }
     }
-    obj->func = func_801084BC_slapdown;
+    obj->func = slapdown_CardUpdate;
 }
-void func_80108BAC_slapdown(omObjData *);
+void slapdown_CardCreate(omObjData *);
 
-void func_80108E44_slapdown(void) {
+// Add the nine cards in random places.
+void slapdown_CardsAdd(void) {
     s16 pool[9];
-    SlapdownWork *entry;
+    SlapdownCard *entry;
     omObjData *obj;
     s16 i;
     s16 j;
@@ -1242,8 +1213,8 @@ void func_80108E44_slapdown(void) {
         pool[i] = i;
     }
     for (i = 0; i < 9; i++) {
-        entry = &D_8010ABB8_slapdown[i];
-        obj = omAddObj(200, 1, 0, -1, func_80108BAC_slapdown);
+        entry = &slapdown_Card[i];
+        obj = omAddObj(200, 1, 0, -1, slapdown_CardCreate);
         obj->work[0] = i;
         entry->obj = obj;
         k = rand8() % (9 - i);
@@ -1258,48 +1229,49 @@ void func_80108E44_slapdown(void) {
     }
 }
 
-void func_80108FE4_slapdown(omObjData *obj) {
-    SlapdownWork *wk[4];
+// Show a corner's place when the game is over.
+void slapdown_PlaceBoardUpdate(omObjData *obj) {
+    SlapdownPlayer *wk[4];
     omObjData *ob[4];
-    SlapdownWork *slot = &D_8010B26C_slapdown[obj->work[0]];
+    SlapdownPlaceBoard *slot = &slapdown_PlaceBoard[obj->work[0]];
     s16 i;
 
     for (i = 0; i < 4; i++) {
-        wk[i] = &D_8010B05C_slapdown[i];
+        wk[i] = &slapdown_Player[i];
         ob[i] = wk[i]->obj;
     }
-    switch (D_8010AA6E_slapdown) {
+    switch (slapdown_State) {
         case 7:
         case 8:
         case 9:
-            switch (slot->unk_04) {
+            switch (slot->state) {
                 case 0:
                     for (i = 0; i < 4; i++) {
-                        if (ob[i]->work[1] == obj->work[0] && wk[i]->unk_0A != -1 && wk[i]->unk_0A != -2) {
-                            espDispOn(slot->unk_42);
-                            switch (wk[i]->unk_16) {
+                        if (ob[i]->work[1] == obj->work[0] && wk[i]->pressTime != -1 && wk[i]->pressTime != -2) {
+                            espDispOn(slot->boardSprite);
+                            switch (wk[i]->place) {
                                 case 0:
-                                    espDispOn(slot->unk_06);
+                                    espDispOn(slot->placeSprite0);
                                     break;
                                 case 1:
-                                    espDispOn(slot->unk_08);
+                                    espDispOn(slot->placeSprite1);
                                     break;
                                 case 2:
-                                    espDispOn(slot->unk_0A);
+                                    espDispOn(slot->placeSprite2);
                                     break;
                                 case 3:
-                                    espDispOn(slot->unk_0C);
+                                    espDispOn(slot->placeSprite3);
                                     break;
                             }
-                            slot->unk_04 = 1;
+                            slot->state = 1;
                         }
                     }
                     break;
                 case 1:
-                    if (slot->unk_18 < 1.0f) {
-                        slot->unk_18 += 0.05f;
+                    if (slot->scale < 1.0f) {
+                        slot->scale += 0.05f;
                     } else {
-                        slot->unk_04 = 2;
+                        slot->state = 2;
                     }
                     break;
                 case 2:
@@ -1307,86 +1279,89 @@ void func_80108FE4_slapdown(omObjData *obj) {
             }
             break;
     }
-    espScaleSet(slot->unk_42, slot->unk_18, slot->unk_18);
-    espScaleSet(slot->unk_06, slot->unk_18, slot->unk_18);
-    espScaleSet(slot->unk_08, slot->unk_18, slot->unk_18);
-    espScaleSet(slot->unk_0A, slot->unk_18, slot->unk_18);
-    espScaleSet(slot->unk_0C, slot->unk_18, slot->unk_18);
+    espScaleSet(slot->boardSprite, slot->scale, slot->scale);
+    espScaleSet(slot->placeSprite0, slot->scale, slot->scale);
+    espScaleSet(slot->placeSprite1, slot->scale, slot->scale);
+    espScaleSet(slot->placeSprite2, slot->scale, slot->scale);
+    espScaleSet(slot->placeSprite3, slot->scale, slot->scale);
 }
 
-void func_8010924C_slapdown(omObjData *obj) {
-    SlapdownWork *slot = &D_8010B26C_slapdown[obj->work[0]];
+// Create one corner's place display.
+void slapdown_PlaceBoardCreate(omObjData *obj) {
+    SlapdownPlaceBoard *slot = &slapdown_PlaceBoard[obj->work[0]];
     s16 i;
 
     if ((obj->work[0] == 0) | (obj->work[0] == 3)) {
-        slot->unk_40 = espFileLoad(0x4F000C);
-        slot->unk_42 = InitEspriteSlot(slot->unk_40, 0, 0);
+        slot->file = espFileLoad(0x4F000C);
+        slot->boardSprite = InitEspriteSlot(slot->file, 0, 0);
         if (obj->work[0] == 3) {
-            espZRotSet(slot->unk_42, 180.0f);
+            espZRotSet(slot->boardSprite, 180.0f);
         }
     } else {
-        slot->unk_40 = espFileLoad(0x4F000B);
-        slot->unk_42 = InitEspriteSlot(slot->unk_40, 0, 0);
+        slot->file = espFileLoad(0x4F000B);
+        slot->boardSprite = InitEspriteSlot(slot->file, 0, 0);
         if (obj->work[0] == 2) {
-            espZRotSet(slot->unk_42, 180.0f);
+            espZRotSet(slot->boardSprite, 180.0f);
         }
     }
-    espAttrSet(slot->unk_42, 0);
-    espPosSet(slot->unk_42, D_8010A838_slapdown[obj->work[0]].x, D_8010A838_slapdown[obj->work[0]].z);
-    espDispOff(slot->unk_42);
-    espPriSet(slot->unk_42, 0xEEEE);
+    espAttrSet(slot->boardSprite, 0);
+    espPosSet(slot->boardSprite, slapdown_BoardPos[obj->work[0]].x, slapdown_BoardPos[obj->work[0]].z);
+    espDispOff(slot->boardSprite);
+    espPriSet(slot->boardSprite, 0xEEEE);
     for (i = 0; i < 4; i++) {
-        slot->unk_40 = espFileLoad(D_8010A878_slapdown[i]);
+        slot->file = espFileLoad(slapdown_PlaceSpriteFile[i]);
         switch (i) {
             case 0:
-                slot->unk_06 = InitEspriteSlot(slot->unk_40, 0, 0);
-                espAttrSet(slot->unk_06, 0);
-                espPosSet(slot->unk_06, D_8010A858_slapdown[obj->work[0]].x, D_8010A858_slapdown[obj->work[0]].z);
-                espDispOff(slot->unk_06);
-                espPriSet(slot->unk_06, 0xAAAA);
+                slot->placeSprite0 = InitEspriteSlot(slot->file, 0, 0);
+                espAttrSet(slot->placeSprite0, 0);
+                espPosSet(slot->placeSprite0, slapdown_PlacePos[obj->work[0]].x, slapdown_PlacePos[obj->work[0]].z);
+                espDispOff(slot->placeSprite0);
+                espPriSet(slot->placeSprite0, 0xAAAA);
                 break;
             case 1:
-                slot->unk_08 = InitEspriteSlot(slot->unk_40, 0, 0);
-                espAttrSet(slot->unk_08, 0);
-                espPosSet(slot->unk_08, D_8010A858_slapdown[obj->work[0]].x, D_8010A858_slapdown[obj->work[0]].z);
-                espDispOff(slot->unk_08);
-                espPriSet(slot->unk_08, 0xAAAA);
+                slot->placeSprite1 = InitEspriteSlot(slot->file, 0, 0);
+                espAttrSet(slot->placeSprite1, 0);
+                espPosSet(slot->placeSprite1, slapdown_PlacePos[obj->work[0]].x, slapdown_PlacePos[obj->work[0]].z);
+                espDispOff(slot->placeSprite1);
+                espPriSet(slot->placeSprite1, 0xAAAA);
                 break;
             case 2:
-                slot->unk_0A = InitEspriteSlot(slot->unk_40, 0, 0);
-                espAttrSet(slot->unk_0A, 0);
-                espPosSet(slot->unk_0A, D_8010A858_slapdown[obj->work[0]].x, D_8010A858_slapdown[obj->work[0]].z);
-                espDispOff(slot->unk_0A);
-                espPriSet(slot->unk_0A, 0xAAAA);
+                slot->placeSprite2 = InitEspriteSlot(slot->file, 0, 0);
+                espAttrSet(slot->placeSprite2, 0);
+                espPosSet(slot->placeSprite2, slapdown_PlacePos[obj->work[0]].x, slapdown_PlacePos[obj->work[0]].z);
+                espDispOff(slot->placeSprite2);
+                espPriSet(slot->placeSprite2, 0xAAAA);
                 break;
             case 3:
-                slot->unk_0C = InitEspriteSlot(slot->unk_40, 0, 0);
-                espAttrSet(slot->unk_0C, 0);
-                espPosSet(slot->unk_0C, D_8010A858_slapdown[obj->work[0]].x, D_8010A858_slapdown[obj->work[0]].z);
-                espDispOff(slot->unk_0C);
-                espPriSet(slot->unk_0C, 0xAAAA);
+                slot->placeSprite3 = InitEspriteSlot(slot->file, 0, 0);
+                espAttrSet(slot->placeSprite3, 0);
+                espPosSet(slot->placeSprite3, slapdown_PlacePos[obj->work[0]].x, slapdown_PlacePos[obj->work[0]].z);
+                espDispOff(slot->placeSprite3);
+                espPriSet(slot->placeSprite3, 0xAAAA);
                 break;
         }
     }
-    slot->unk_18 = 0.1f;
-    obj->func = func_80108FE4_slapdown;
+    slot->scale = 0.1f;
+    obj->func = slapdown_PlaceBoardUpdate;
 }
 
-void func_80109640_slapdown(void) {
+// Add the four place displays.
+void slapdown_PlaceBoardsAdd(void) {
     s16 i;
-    SlapdownWork *slot;
+    SlapdownPlaceBoard *slot;
     omObjData *obj;
 
     for (i = 0; i < 4; i++) {
-        slot = &D_8010B26C_slapdown[i];
-        obj = omAddObj(0x12C, 1, 0, -1, func_8010924C_slapdown);
+        slot = &slapdown_PlaceBoard[i];
+        obj = omAddObj(0x12C, 1, 0, -1, slapdown_PlaceBoardCreate);
         obj->work[0] = i;
         slot->obj = obj;
     }
 }
 
-void func_801096E4_slapdown(void) {
-    SlapdownWork *wk[4];
+// Work out each player's place from when they pressed.
+void slapdown_PlaceCalc(void) {
+    SlapdownPlayer *wk[4];
     omObjData *ob[4];
     s16 i;
     s16 j;
@@ -1397,47 +1372,47 @@ void func_801096E4_slapdown(void) {
     s16 missed = 0;
 
     for (i = 0; i < 4; i++) {
-        wk[i] = &D_8010B05C_slapdown[i];
+        wk[i] = &slapdown_Player[i];
         ob[i] = wk[i]->obj;
-        wk[i]->unk_16 = -1;
+        wk[i]->place = -1;
         /* No effect, but needed to match: found is reset before it is used. */
-        if (wk[i]->unk_0A == -1) {
+        if (wk[i]->pressTime == -1) {
             found = 1;
         }
-        if (wk[i]->unk_0A == -2) {
+        if (wk[i]->pressTime == -2) {
             missed++;
         }
-        if (wk[i]->unk_0A >= 0) {
+        if (wk[i]->pressTime >= 0) {
             scored++;
         }
     }
     if (scored == 0) {
         if (missed == 1) {
             for (i = 0; i < 4; i++) {
-                if (wk[i]->unk_0A == -1) {
-                    wk[i]->unk_16 = 1;
+                if (wk[i]->pressTime == -1) {
+                    wk[i]->place = 1;
                 } else {
-                    wk[i]->unk_16 = 0;
+                    wk[i]->place = 0;
                 }
             }
         } else {
             for (i = 0; i < 4; i++) {
-                wk[i]->unk_16 = 3;
+                wk[i]->place = 3;
             }
         }
     } else {
         rank = 3;
         found = 0;
         for (i = 0; i < 4; i++) {
-            if (wk[i]->unk_0A == -1) {
-                wk[i]->unk_16 = rank;
+            if (wk[i]->pressTime == -1) {
+                wk[i]->place = rank;
                 found = 1;
             }
         }
         min = 9999;
         for (i = 0; i < 4; i++) {
-            if (wk[i]->unk_0A == -2) {
-                wk[i]->unk_16 = rank;
+            if (wk[i]->pressTime == -2) {
+                wk[i]->place = rank;
                 found = 1;
             }
         }
@@ -1446,15 +1421,15 @@ void func_801096E4_slapdown(void) {
         }
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 4; i++) {
-                if (wk[i]->unk_16 == -1) {
-                    if (wk[i]->unk_0A < min) {
-                        min = wk[i]->unk_0A;
+                if (wk[i]->place == -1) {
+                    if (wk[i]->pressTime < min) {
+                        min = wk[i]->pressTime;
                     }
                 }
             }
             for (i = 0; i < 4; i++) {
-                if (wk[i]->unk_16 == -1 && wk[i]->unk_0A == min) {
-                    wk[i]->unk_16 = rank;
+                if (wk[i]->place == -1 && wk[i]->pressTime == min) {
+                    wk[i]->place = rank;
                     rank--;
                 }
             }
@@ -1463,8 +1438,9 @@ void func_801096E4_slapdown(void) {
     }
 }
 
-void func_801099C0_slapdown(void) {
-    SlapdownWork *wk[4];
+// Number the places from 0 with no gaps and store them.
+void slapdown_PlaceSet(void) {
+    SlapdownPlayer *wk[4];
     omObjData *ob[4];
     s16 min[4];
     s16 rank[4];
@@ -1476,44 +1452,44 @@ void func_801099C0_slapdown(void) {
         rank[i] = 0;
     }
     for (i = 0; i < 4; i++) {
-        wk[i] = &D_8010B05C_slapdown[i];
+        wk[i] = &slapdown_Player[i];
         ob[i] = wk[i]->obj;
-        if (min[0] > wk[i]->unk_16) {
-            min[0] = wk[i]->unk_16;
+        if (min[0] > wk[i]->place) {
+            min[0] = wk[i]->place;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (min[0] < wk[i]->unk_16 && min[1] > wk[i]->unk_16) {
-            min[1] = wk[i]->unk_16;
+        if (min[0] < wk[i]->place && min[1] > wk[i]->place) {
+            min[1] = wk[i]->place;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (min[1] < wk[i]->unk_16 && min[2] > wk[i]->unk_16) {
-            min[2] = wk[i]->unk_16;
+        if (min[1] < wk[i]->place && min[2] > wk[i]->place) {
+            min[2] = wk[i]->place;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (min[2] < wk[i]->unk_16 && min[3] > wk[i]->unk_16) {
-            min[3] = wk[i]->unk_16;
+        if (min[2] < wk[i]->place && min[3] > wk[i]->place) {
+            min[3] = wk[i]->place;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (min[0] == wk[i]->unk_16) {
+        if (min[0] == wk[i]->place) {
             rank[i] = 0;
         }
-        if (min[1] == wk[i]->unk_16) {
+        if (min[1] == wk[i]->place) {
             rank[i] = 1;
         }
-        if (min[2] == wk[i]->unk_16) {
+        if (min[2] == wk[i]->place) {
             rank[i] = 2;
         }
-        if (min[3] == wk[i]->unk_16) {
+        if (min[3] == wk[i]->place) {
             rank[i] = 3;
         }
     }
     found = 0;
     for (i = 0; i < 4; i++) {
-        if (wk[i]->unk_16 != 3) {
+        if (wk[i]->place != 3) {
             found = 1;
         }
     }
@@ -1521,19 +1497,20 @@ void func_801099C0_slapdown(void) {
         for (i = 0; i < 4; i++) {
             rank[i] = 3;
         }
-        D_8010AAA0_slapdown = 4;
+        slapdown_MissCount = 4;
     }
     for (i = 0; i < 4; i++) {
         GwPlayer[ob[i]->work[0]].bonusCoin = rank[i];
-        wk[i]->unk_16 = rank[i];
+        wk[i]->place = rank[i];
     }
 }
 
-void func_80109D54_slapdown(void) {
+// Set up the camera once.
+void slapdown_CameraInit(void) {
     u32 i;
 
-    if (D_8010A888_slapdown == 0) {
-        D_8010A888_slapdown = 1;
+    if (slapdown_CameraDone == 0) {
+        slapdown_CameraDone = 1;
         for (i = 0; i < 1; i++) {
             CZoomM[i] = 2037.5552f;
             CRotM[i].x = 311.9663f;
@@ -1546,192 +1523,199 @@ void func_80109D54_slapdown(void) {
     }
 }
 
-void func_80109E14_slapdown(void) {
-    func_80108064_slapdown();
-    func_80108420_slapdown();
-    func_801066E4_slapdown();
+// Free the pictures and leave.
+void slapdown_Exit(void) {
+    slapdown_ScreenFree();
+    slapdown_CardFree();
+    slapdown_PlayerFaceFree();
     HuAudFXStop(-1);
     osViBlack(0U);
     omOvlReturnEx(1);
 }
 
-void func_80109E58_slapdown(omObjData *obj) {
+// Leave once the screen has faded out.
+void slapdown_ExitWait(omObjData *obj) {
     if (WipeStatGet() == 0) {
-        obj->func = func_80109E14_slapdown;
+        obj->func = slapdown_Exit;
     }
 }
 
-void func_80109E90_slapdown(omObjData *obj) {
+// Fade out and leave early when asked to.
+void slapdown_QuitCheck(omObjData *obj) {
     if (D_800D530C_main == 1) {
         WipeCreateOut(0, 20);
-        obj->func = func_80109E58_slapdown;
+        obj->func = slapdown_ExitWait;
         HuAudSeqFadeOut(30);
         HuAudFXFadeOutAll(30);
     }
 }
 
-void func_80109EE8_slapdown(omObjData *obj) {
-    SlapdownWork *w;
+// Run the main flow by state.
+void slapdown_StateUpdate(omObjData *obj) {
+    SlapdownCard *w;
     s16 i;
 
-    switch (D_8010AA6E_slapdown) {
+    switch (slapdown_State) {
         case 0:
-            func_80106290_slapdown(1);
-            D_8010AA74_slapdown = 0;
+            slapdown_StateSet(1);
+            slapdown_Timer = 0;
             HuAudFXPlay(0x47D);
             break;
         case 1:
-            if (D_8010AA50_slapdown == 1) {
-                func_80106290_slapdown(2);
+            if (slapdown_Signal == 1) {
+                slapdown_StateSet(2);
                 GMesCreate(7);
-                D_8010AA74_slapdown = 0;
+                slapdown_Timer = 0;
             }
             break;
         case 2:
-            if (D_8010AA74_slapdown >= 63) {
+            if (slapdown_Timer >= 63) {
                 HuAudSeqPlay(0x38);
             } else {
-                D_8010AA74_slapdown++;
+                slapdown_Timer++;
             }
             if (GMesStatGet() == 0) {
-                func_80106290_slapdown(3);
-                D_8010AA74_slapdown = 90;
+                slapdown_StateSet(3);
+                slapdown_Timer = 90;
             }
             break;
         case 3:
-            D_8010AA74_slapdown--;
-            if (D_8010AA50_slapdown == 3) {
-                func_80106290_slapdown(4);
+            slapdown_Timer--;
+            if (slapdown_Signal == 3) {
+                slapdown_StateSet(4);
             }
             break;
         case 4:
-            if (D_8010AA74_slapdown > -30) {
-                D_8010AA74_slapdown--;
+            if (slapdown_Timer > -30) {
+                slapdown_Timer--;
             }
-            if (D_8010AA50_slapdown == 4) {
-                func_80106290_slapdown(5);
+            if (slapdown_Signal == 4) {
+                slapdown_StateSet(5);
             }
             break;
         case 5:
-            if (D_8010AA74_slapdown > -30) {
-                D_8010AA74_slapdown--;
+            if (slapdown_Timer > -30) {
+                slapdown_Timer--;
             }
-            if (D_8010AA50_slapdown == 5) {
-                if (D_8010AA30_slapdown != 1) {
-                    if (D_8010AAA0_slapdown < 3) {
-                        func_80106290_slapdown(4);
-                        D_8010AA74_slapdown = 60;
+            if (slapdown_Signal == 5) {
+                if (slapdown_CardMatches != 1) {
+                    if (slapdown_MissCount < 3) {
+                        slapdown_StateSet(4);
+                        slapdown_Timer = 60;
                         for (i = 0; i < 9; i++) {
-                            w = &D_8010ABB8_slapdown[i];
-                            if (w->unk_04 == 1) {
-                                if (w->unk_06 == D_8010AA72_slapdown) {
-                                    D_8010AA30_slapdown = 1;
+                            w = &slapdown_Card[i];
+                            if (w->state == 1) {
+                                if (w->picture == slapdown_Picture) {
+                                    slapdown_CardMatches = 1;
                                 } else {
-                                    D_8010AA30_slapdown = 0;
+                                    slapdown_CardMatches = 0;
                                 }
                                 break;
                             }
                         }
                     } else {
-                        func_80106290_slapdown(6);
-                        D_8010AA74_slapdown = 15;
+                        slapdown_StateSet(6);
+                        slapdown_Timer = 15;
                     }
                 } else {
-                    func_80106290_slapdown(6);
-                    D_8010AA74_slapdown = 15;
+                    slapdown_StateSet(6);
+                    slapdown_Timer = 15;
                 }
             }
             break;
         case 6:
-            if (D_8010AA76_slapdown == 3) {
-                if (D_8010AA74_slapdown < 0) {
-                    func_80106290_slapdown(7);
+            if (slapdown_SpinSoundState == 3) {
+                if (slapdown_Timer < 0) {
+                    slapdown_StateSet(7);
                     GMesCreate(0x12);
                     HuAudSeqFadeOut(120);
-                    func_801096E4_slapdown();
-                    func_801099C0_slapdown();
-                    D_8010AA74_slapdown = -15;
+                    slapdown_PlaceCalc();
+                    slapdown_PlaceSet();
+                    slapdown_Timer = -15;
                 } else {
-                    D_8010AA74_slapdown--;
+                    slapdown_Timer--;
                 }
             }
             break;
         case 7:
             if (GMesStatGet() == 0) {
-                if (D_8010AA74_slapdown >= 0) {
-                    func_80106290_slapdown(8);
-                    if (D_8010AAA0_slapdown >= 4) {
-                        D_8010AA74_slapdown = 132;
+                if (slapdown_Timer >= 0) {
+                    slapdown_StateSet(8);
+                    if (slapdown_MissCount >= 4) {
+                        slapdown_Timer = 132;
                     } else {
-                        D_8010AA74_slapdown = 98;
+                        slapdown_Timer = 98;
                     }
                 } else {
-                    D_8010AA74_slapdown++;
+                    slapdown_Timer++;
                 }
             }
             break;
         case 8:
-            if (D_8010AAA0_slapdown >= 4) {
-                if (D_8010AA74_slapdown == 132) {
+            if (slapdown_MissCount >= 4) {
+                if (slapdown_Timer == 132) {
                     HuAudSeqPlay(0x6B);
                 }
             } else {
-                if (D_8010AA74_slapdown == 98) {
+                if (slapdown_Timer == 98) {
                     HuAudSeqPlay(0x65);
                 }
             }
-            if (D_8010AA74_slapdown > 0) {
-                D_8010AA74_slapdown--;
+            if (slapdown_Timer > 0) {
+                slapdown_Timer--;
             } else {
-                D_8010AA74_slapdown = 0;
-                func_80106290_slapdown(9);
+                slapdown_Timer = 0;
+                slapdown_StateSet(9);
             }
             break;
         case 9:
-            if (D_8010AA74_slapdown == 0) {
+            if (slapdown_Timer == 0) {
                 WipeCreateOut(0, 20);
-                obj->func = func_80109E58_slapdown;
-                D_8010AA74_slapdown++;
+                obj->func = slapdown_ExitWait;
+                slapdown_Timer++;
             }
             break;
     }
 }
 
-void func_8010A2B8_slapdown(omObjData *obj) {
+// Create everything, clear the values and fade in.
+void slapdown_Start(omObjData *obj) {
     s16 i;
 
     WipeCreateIn(0xFF, 16);
-    func_80109D54_slapdown();
-    func_801066A4_slapdown();
-    func_80108340_slapdown();
-    func_80108E44_slapdown();
-    func_80107DCC_slapdown();
-    func_80109640_slapdown();
-    D_8010AA74_slapdown = 0;
-    D_8010AA6E_slapdown = 0;
-    D_8010AA50_slapdown = 0;
-    D_8010AA70_slapdown = 0;
-    D_8010AA10_slapdown = 0;
-    D_8010AA30_slapdown = 0;
-    D_8010AA72_slapdown = 0;
-    D_8010AAA0_slapdown = 0;
-    D_8010AA9A_slapdown = 0;
-    D_8010AA32_slapdown = 0;
-    D_8010AA98_slapdown = 0;
-    D_8010AA4C_slapdown = 0.0f;
-    D_8010AA6C_slapdown = 0;
-    D_8010AA14_slapdown = -1;
+    slapdown_CameraInit();
+    slapdown_BgAdd();
+    slapdown_ScreenAdd();
+    slapdown_CardsAdd();
+    slapdown_PlayersAdd();
+    slapdown_PlaceBoardsAdd();
+    slapdown_Timer = 0;
+    slapdown_State = 0;
+    slapdown_Signal = 0;
+    slapdown_Unused70 = 0;
+    slapdown_SlapPending = 0;
+    slapdown_CardMatches = 0;
+    slapdown_Picture = 0;
+    slapdown_MissCount = 0;
+    slapdown_CardPicked = 0;
+    slapdown_AllSettled = 0;
+    slapdown_SlapCount = 0;
+    slapdown_SpinAngle = 0.0f;
+    slapdown_Unused6C = 0;
+    slapdown_SpinSound = -1;
     for (i = 0; i < 4; i++) {
-        D_8010AA16_slapdown[i] = -1;
+        slapdown_ThrowSound[i] = -1;
     }
-    D_8010AA76_slapdown = 0;
-    obj->func = func_80109EE8_slapdown;
+    slapdown_SpinSoundState = 0;
+    obj->func = slapdown_StateUpdate;
 }
 
-void func_8010A3D8_slapdown(void) {
+// Do nothing.
+void slapdown_ViewUnused(void) {
 }
 
-void func_8010A3E0_slapdown(void) {
+// Set up the view object, scissor and viewport.
+void slapdown_ViewCreate(void) {
     omObjData *obj;
     s32 i;
 
@@ -1741,18 +1725,19 @@ void func_8010A3E0_slapdown(void) {
     omCameraInit(1);
     omCameraViewAddMulti(1);
     for (i = 0; i < 1; i++) {
-        ScissorSet(i, D_8010A88C_slapdown[i].scissor[0], D_8010A88C_slapdown[i].scissor[1], D_8010A88C_slapdown[i].scissor[2], D_8010A88C_slapdown[i].scissor[3]);
-        ViewportSet(i, D_8010A88C_slapdown[i].viewport[0], D_8010A88C_slapdown[i].viewport[1], D_8010A88C_slapdown[i].viewport[2], D_8010A88C_slapdown[i].viewport[3], D_8010A88C_slapdown[i].viewport[4], D_8010A88C_slapdown[i].viewport[5]);
-        Hu3DCamSetPerspective(i, D_8010A88C_slapdown[i].fov, 80.0f, 8000.0f);
+        ScissorSet(i, slapdown_ViewTbl[i].scissor[0], slapdown_ViewTbl[i].scissor[1], slapdown_ViewTbl[i].scissor[2], slapdown_ViewTbl[i].scissor[3]);
+        ViewportSet(i, slapdown_ViewTbl[i].viewport[0], slapdown_ViewTbl[i].viewport[1], slapdown_ViewTbl[i].viewport[2], slapdown_ViewTbl[i].viewport[3], slapdown_ViewTbl[i].viewport[4], slapdown_ViewTbl[i].viewport[5]);
+        Hu3DCamSetPerspective(i, slapdown_ViewTbl[i].fov, 80.0f, 8000.0f);
     }
 }
 
-void func_8010A550_slapdown(void) {
+// Set up objects, lights and the two main objects.
+void slapdown_Setup(void) {
     Hu3DAnimInit(50);
     HmfSprInit(50);
     omInitObjMan(60, 0);
     omSysObjInit();
-    func_8010A3E0_slapdown();
+    slapdown_ViewCreate();
     HmfLightMaxSet(1);
     HmfLightMaxSet(2);
     HmfLightColorSet(0, 0x90, 0x90, 0x90);
@@ -1764,11 +1749,11 @@ void func_8010A550_slapdown(void) {
     D_800EC1B8_minigame = 0;
     D_800EC280_minigame = 0;
     D_800EBE28_minigame = 0;
-    GMesPreload(D_8010AA08_slapdown, 0);
-    GMesPreload(D_8010AA08_slapdown, 1);
-    omAddObj(1000, 0, 0, -1, func_8010A2B8_slapdown);
-    omAddObj(1000, 0, 0, -1, func_80109E90_slapdown);
-    func_80105A74_slapdown();
+    GMesPreload(slapdown_PreloadCharFile, 0);
+    GMesPreload(slapdown_PreloadCharFile, 1);
+    omAddObj(1000, 0, 0, -1, slapdown_Start);
+    omAddObj(1000, 0, 0, -1, slapdown_QuitCheck);
+    slapdown_EntryInit();
 }
 
-const s16 D_8010AA08_slapdown[] = { -32160, -32159, -32158, 0 };
+const s16 slapdown_PreloadCharFile[] = { -32160, -32159, -32158, 0 };

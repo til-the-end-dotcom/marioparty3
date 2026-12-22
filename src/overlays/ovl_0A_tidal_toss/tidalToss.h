@@ -11,7 +11,7 @@
 // ring. The middle player jumps and pounds the float to send ring waves outward; the size of the
 // wave depends on how high the jump was. The others jump over the waves. A player pushed too far
 // out is knocked out. The middle player wins by knocking out all three within 30 seconds;
-// otherwise every player still standing wins.
+// otherwise all three of the others win, also those who were knocked out.
 //
 // tidalToss_State: 0 fade in, 1 "start" message, 2 play, 3 "finish" message, 4 and 5 result,
 // 6 fade out, 7 exit.

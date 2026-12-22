@@ -767,6 +767,7 @@ void mgmode_BoardHide(void) {
     mgmode_SeriesSignSprs = -1;
 }
 
+// In Game Guy's room this slot holds the player's motion for losing a bet.
 extern s16 mgmode_PlayerIdleMotions;
 extern s16 mgmode_PlayerWinMotion;
 extern s16 mgmode_PlayerModel[];

@@ -12,14 +12,14 @@ typedef struct {
 typedef struct BabyBowserBroadsideSprite {
     /* 0x00 */ s8 active;
     /* 0x01 */ u8 sprite;
-    /* 0x02 */ u8 unk02;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ s16 unk06;
+    /* 0x02 */ u8 file;
+    /* 0x04 */ u16 frameCount;
+    /* 0x06 */ s16 alpha;
 } BabyBowserBroadsideSprite; // sizeof 0x8
 
-void func_8010A7CC_baby_bowser_broadside(s16 id);
+void m212_SetSpriteDispOff(s16 id);
 
-extern BabyBowserBroadsideSprite *D_80110018_baby_bowser_broadside;
+extern BabyBowserBroadsideSprite *m212_sprites;
 
 typedef struct BabyBowserBroadsideBuf {
     /* 0x00 */ char unk_00[4];
@@ -30,22 +30,22 @@ typedef struct BabyBowserBroadsideBuf {
     /* 0x11 */ char unk_11[3];
 } BabyBowserBroadsideBuf; // sizeof 0x14
 
-extern BabyBowserBroadsideBuf *D_80110014_baby_bowser_broadside;
+extern BabyBowserBroadsideBuf *m212_funcGroups;
 
 typedef struct BroadsideEntry24 {
     /* 0x00 */ s8 set;
     /* 0x04 */ s32 attr;
     /* 0x08 */ s16 id;
-    /* 0x0A */ u8 unk0A;
+    /* 0x0A */ u8 file;
     /* 0x0C */ s16 model;
     /* 0x0E */ s16 duration;
     /* 0x10 */ s16 timer;
     /* 0x14 */ f32 *posX;
     /* 0x18 */ f32 *posY;
     /* 0x1C */ f32 *posZ;
-    /* 0x20 */ RGBA unk20;
+    /* 0x20 */ RGBA color;
 } BroadsideEntry24;
-extern BroadsideEntry24 *D_80110010_baby_bowser_broadside;
+extern BroadsideEntry24 *m212_billModels;
 
 typedef struct BroadsideTask {
     /* 0x00 */ char unk00[0x40];
@@ -71,16 +71,16 @@ typedef struct BroadsideMover {
     /* 0x90 */ Vec world[4];
     /* 0xC0 */ s16 count;
     /* 0xC2 */ char unkC2[2];
-    /* 0xC4 */ f32 speed;
+    /* 0xC4 */ f32 height;
     /* 0xC8 */ BroadsidePlane plane;
-    /* 0xDC */ f32 unkDC;
+    /* 0xDC */ f32 radius;
     /* 0xE0 */ s16 parent;
     /* 0xE2 */ char unkE2[2];
 } BroadsideMover; // sizeof 0xE4
-extern BroadsideMover *D_80110020_baby_bowser_broadside;
-void func_8010DE70_baby_bowser_broadside(void);
+extern BroadsideMover *m212_colliders;
+void m212_UpdateColliders(void);
 
-void func_8010F878_baby_bowser_broadside(HuMtx4F);
+void m212_MakeIdentityMtx(HuMtx4F);
 
 typedef struct BroadsideTrail {
     /* 0x00 */ char unk00[4];
@@ -89,12 +89,12 @@ typedef struct BroadsideTrail {
     /* 0x0A */ char unk0A[2];
     /* 0x0C */ Vec pos;
     /* 0x18 */ Vec rot;
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ s16 unk28;
+    /* 0x24 */ f32 radius;
+    /* 0x28 */ s16 model;
 } BroadsideTrail;
 
-s16 func_8010D6C4_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
-extern Gfx D_8010FE80_baby_bowser_broadside[];
+s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs);
+extern Gfx m212_billSetupGfx[];
 extern Gfx D_801135A0_motor_rooter[];
 s16 func_80110A00_motor_rooter(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4);
 
@@ -145,47 +145,49 @@ typedef struct {
 } FuncGroup; // Size 0x14
 
 typedef struct BroadsideEntry1C {
-    /* 0x00 */ s8 unk00;
+    /* 0x00 */ s8 set;
     /* 0x01 */ char unk01[3];
-    /* 0x04 */ s32 unk04;
-    /* 0x08 */ s8 unk08;
+    /* 0x04 */ s32 flags;
+    /* 0x08 */ s8 state;
     /* 0x09 */ char unk09;
-    /* 0x0A */ s16 unk0A;
-    /* 0x0C */ s16 unk0C;
+    /* 0x0A */ s16 number;
+    /* 0x0C */ s16 model;
     /* 0x0E */ char unk0E[2];
-    /* 0x10 */ f32 unk10;
+    /* 0x10 */ f32 speed;
     /* 0x14 */ f32 timer;
     /* 0x18 */ f32 delay;
 } BroadsideEntry1C;
-extern BroadsideEntry1C *D_8011001C_baby_bowser_broadside;
+extern BroadsideEntry1C *m212_animModels;
 
 #define VECMagXZ(a) sqrtf(((a)->x * (a)->x) + ((a)->z * (a)->z))
 
-void func_8010A3C8_baby_bowser_broadside(FuncGroup *group);
+void m212_SortFuncGroup(FuncGroup *group);
 
 void *memcpy(void *, const void *, unsigned int);
-void func_8010F3C4_baby_bowser_broadside(Vec *points, BroadsidePlane *plane);
+void m212_CalcPlane(Vec *points, BroadsidePlane *plane);
 
-void func_8010FB74_baby_bowser_broadside(f32, f32, f32, f32, f32, f32, f32 (*)[4]);
-void func_8010FC2C_baby_bowser_broadside(Vec *, s16, f32 (*)[4], Vec *);
+void m212_MakeModelMtx(f32, f32, f32, f32, f32, f32, f32 (*)[4]);
+void m212_TransformPoints(Vec *, s16, f32 (*)[4], Vec *);
 
-void func_80109ED0_baby_bowser_broadside(void) {
-    D_80110018_baby_bowser_broadside = HuMemAllocTag(14 * sizeof(BabyBowserBroadsideSprite), 0x7918);
-    memset(D_80110018_baby_bowser_broadside, 0, 14 * sizeof(BabyBowserBroadsideSprite));
-    D_8011001C_baby_bowser_broadside = HuMemAllocTag(0x1C0, 0x7918);
-    memset(D_8011001C_baby_bowser_broadside, 0, 0x1C0);
-    D_80110010_baby_bowser_broadside = HuMemAllocTag(8 * sizeof(BroadsideEntry24), 0x7918);
-    memset(D_80110010_baby_bowser_broadside, 0, 8 * sizeof(BroadsideEntry24));
-    D_80110014_baby_bowser_broadside = HuMemAllocTag(7 * sizeof(BabyBowserBroadsideBuf), 0x7918);
+// Allocate the sprite, model and function tables.
+void m212_CreateSystem(void) {
+    m212_sprites = HuMemAllocTag(14 * sizeof(BabyBowserBroadsideSprite), 0x7918);
+    memset(m212_sprites, 0, 14 * sizeof(BabyBowserBroadsideSprite));
+    m212_animModels = HuMemAllocTag(0x1C0, 0x7918);
+    memset(m212_animModels, 0, 0x1C0);
+    m212_billModels = HuMemAllocTag(8 * sizeof(BroadsideEntry24), 0x7918);
+    memset(m212_billModels, 0, 8 * sizeof(BroadsideEntry24));
+    m212_funcGroups = HuMemAllocTag(7 * sizeof(BabyBowserBroadsideBuf), 0x7918);
 }
 
-FuncGroup *func_80109F64_baby_bowser_broadside(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs) {
+// Set up an empty function group.
+FuncGroup *m212_InitFuncGroup(omObjData *object, s8 groupId, s16 maxModels, s16 maxFuncs) {
     FuncGroup *group;
 
     if (groupId >= 7) {
         return NULL;
     }
-    group = (FuncGroup *)&D_80110014_baby_bowser_broadside[groupId];
+    group = (FuncGroup *)&m212_funcGroups[groupId];
     if (maxFuncs != 0) {
         group->funcCtx = HuMemAllocTag(maxFuncs * sizeof(FuncContext), 31000);
         memset(group->funcCtx, 0, maxFuncs * sizeof(FuncContext));
@@ -203,8 +205,9 @@ FuncGroup *func_80109F64_baby_bowser_broadside(omObjData *object, s8 groupId, s1
     return group;
 }
 
-s16 func_8010A0B4_baby_bowser_broadside(s8 id, s32 prio, void *data, void *func, u8 tag) {
-    BabyBowserBroadsideBuf *b = &D_80110014_baby_bowser_broadside[id];
+// Add a function to a group.
+s16 m212_SetFunc(s8 id, s32 prio, void *data, void *func, u8 tag) {
+    BabyBowserBroadsideBuf *b = &m212_funcGroups[id];
     FuncContext *ctx = b->buf;
     s16 i;
     s16 count;
@@ -225,37 +228,41 @@ s16 func_8010A0B4_baby_bowser_broadside(s8 id, s32 prio, void *data, void *func,
     return i;
 }
 
-void func_8010A158_baby_bowser_broadside(s8 id, void *buf) {
+// Remove one function.
+void m212_ResetFunc(s8 id, void *buf) {
     memset(buf, 0, 0x44);
-    D_80110014_baby_bowser_broadside[id].dirty = 1;
+    m212_funcGroups[id].dirty = 1;
 }
 
-void func_8010A1B0_baby_bowser_broadside(s8 id, s8 type) {
-    BabyBowserBroadsideBuf *b = &D_80110014_baby_bowser_broadside[id];
+// Remove every function with a given tag.
+void m212_ResetFuncTag(s8 id, s8 type) {
+    BabyBowserBroadsideBuf *b = &m212_funcGroups[id];
     u8 *p = b->buf;
     s16 i;
 
     for (i = 0; i < b->count; i++, p += 0x44) {
         if ((s8)p[5] == type) {
-            func_8010A158_baby_bowser_broadside(id, p);
+            m212_ResetFunc(id, p);
         }
     }
 }
 
-void func_8010A264_baby_bowser_broadside(s8 id) {
-    BabyBowserBroadsideBuf *entry = &D_80110014_baby_bowser_broadside[id];
+// Remove every function in a group.
+void m212_ResetFuncGroup(s8 id) {
+    BabyBowserBroadsideBuf *entry = &m212_funcGroups[id];
 
     memset(entry->buf, 0, entry->count * 0x44);
     entry->dirty = 1;
 }
 
-void func_8010A2C4_baby_bowser_broadside(s8 id) {
-    FuncGroup *group = (FuncGroup *)&D_80110014_baby_bowser_broadside[id];
+// Run a group's functions in priority order.
+void m212_UpdateFuncGroup(s8 id) {
+    FuncGroup *group = (FuncGroup *)&m212_funcGroups[id];
     FuncContext *ctx;
     s8 i;
 
     if (group->sort) {
-        func_8010A3C8_baby_bowser_broadside(group);
+        m212_SortFuncGroup(group);
     }
     i = 0;
     while (group->order[i].next != -1) {
@@ -267,7 +274,8 @@ void func_8010A2C4_baby_bowser_broadside(s8 id) {
     }
 }
 
-void func_8010A3C8_baby_bowser_broadside(FuncGroup *group) {
+// Rebuild a group's run order.
+void m212_SortFuncGroup(FuncGroup *group) {
     FuncOrder *order = group->order;
     FuncContext *ctx = group->funcCtx;
     s16 n;
@@ -313,42 +321,44 @@ void func_8010A3C8_baby_bowser_broadside(FuncGroup *group) {
     group->sort = 0;
 }
 
-s16 func_8010A598_baby_bowser_broadside(u16 prio, s32 dir, s32 file, u16 arg3, s32 attr) {
+// Create a sprite, hidden. Returns its index.
+s16 m212_SetSprite(u16 prio, s32 dir, s32 file, u16 animated, s32 attr) {
     BabyBowserBroadsideSprite *sprite;
-    HuSprite *temp_v0_2;
+    HuSprite *hu;
     s16 i;
 
-    sprite = D_80110018_baby_bowser_broadside;
+    sprite = m212_sprites;
     for (i = 0; i < 14; i++, sprite++) {
         if (sprite->active == 0) {
-            sprite->unk02 = espFileLoad((dir << 16) | file);
+            sprite->file = espFileLoad((dir << 16) | file);
             sprite->sprite = HuSprGrpCreate(1, 0);
-            sprite->unk06 = 0xFF;
+            sprite->alpha = 0xFF;
             HuSprAttrReset(sprite->sprite, 0, -1);
-            HuSprResSet(sprite->sprite, 0, sprite->unk02, 0);
+            HuSprResSet(sprite->sprite, 0, sprite->file, 0);
             HuSprAttrSet(sprite->sprite, 0, attr);
-            HuSprAnmModeSet(sprite->sprite, 0, arg3);
+            HuSprAnmModeSet(sprite->sprite, 0, animated);
             HuSprPriSet(sprite->sprite, 0, prio);
             HuSprImageSet(sprite->sprite, 0, 0);
             HuSprAnmSpeedSet(sprite->sprite, 0, 1.0f);
             HuSprScaleSet(sprite->sprite, 0, 1.0f, 1.0f);
             HuSprPosSet(sprite->sprite, 0, 100, 100);
-            temp_v0_2 = HuSprGet(sprite->sprite, 0);
-            if (arg3 == 0) {
-                sprite->unk04 = 99;
+            hu = HuSprGet(sprite->sprite, 0);
+            if (animated == 0) {
+                sprite->frameCount = 99;
             } else {
-                sprite->unk04 = temp_v0_2->unk_84->unk10;
+                sprite->frameCount = hu->unk_84->unk10;
             }
             sprite->active = 2;
-            func_8010A7CC_baby_bowser_broadside(i);
+            m212_SetSpriteDispOff(i);
             break;
         }
     }
     return i;
 }
 
-void func_8010A738_baby_bowser_broadside(s16 id, s32 x, s32 y) {
-    BabyBowserBroadsideSprite *entry = &D_80110018_baby_bowser_broadside[id];
+// Show a sprite at a screen position.
+void m212_SetSpriteDispOn(s16 id, s32 x, s32 y) {
+    BabyBowserBroadsideSprite *entry = &m212_sprites[id];
 
     if (entry->active != 0) {
         HuSprImageSet(entry->sprite, 0, 0);
@@ -358,8 +368,9 @@ void func_8010A738_baby_bowser_broadside(s16 id, s32 x, s32 y) {
     }
 }
 
-void func_8010A7CC_baby_bowser_broadside(s16 id) {
-    BabyBowserBroadsideSprite *entry = &D_80110018_baby_bowser_broadside[id];
+// Hide a sprite.
+void m212_SetSpriteDispOff(s16 id) {
+    BabyBowserBroadsideSprite *entry = &m212_sprites[id];
 
     if (entry->active != 0) {
         HuSprAttrSet(entry->sprite, 0, 0x8000);
@@ -367,15 +378,16 @@ void func_8010A7CC_baby_bowser_broadside(s16 id) {
     }
 }
 
-void func_8010A81C_baby_bowser_broadside(void) {
+// Hide animated sprites that have reached their last frame.
+void m212_UpdateSprites(void) {
     BabyBowserBroadsideSprite *sprite;
     s16 i;
 
-    sprite = D_80110018_baby_bowser_broadside;
+    sprite = m212_sprites;
     for (i = 0; i < 14; i++, sprite++) {
         switch (sprite->active) {
             case 2:
-                if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->unk04) {
+                if (HuSprGet(sprite->sprite, 0)->unk_90 + 1 >= sprite->frameCount) {
                     HuSprAttrSet(sprite->sprite, 0, 0x8000);
                     HuSprImageSet(sprite->sprite, 0, 0);
                 }
@@ -384,64 +396,67 @@ void func_8010A81C_baby_bowser_broadside(void) {
     }
 }
 
-s16 func_8010A8C4_baby_bowser_broadside(s32 dir, s32 file, f32 arg2, s16 arg3, s32 arg4, s32 arg5) {
-    BroadsideEntry1C *entry = D_8011001C_baby_bowser_broadside;
+// Load an animated model, hidden. Returns its index.
+s16 m212_SetAnimModel(s32 dir, s32 file, f32 speed, s16 number, s32 flags, s32 attr) {
+    BroadsideEntry1C *entry = m212_animModels;
     HmfModel *m;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->unk00 == 0) {
-            entry->unk0C = ModelRead3((dir << 16) | file, arg5);
-            Hu3DModelAttrChange(entry->unk0C, 4, 4);
-            m = &HmfModelData[entry->unk0C];
+        if (entry->set == 0) {
+            entry->model = ModelRead3((dir << 16) | file, attr);
+            Hu3DModelAttrChange(entry->model, 4, 4);
+            m = &HmfModelData[entry->model];
             m->unk40 = 0.0f;
             m->unk44 = 0.0f;
             if (m->hmf->unk98 != NULL) {
                 m->hmf->unk98->unk08 = 0;
             }
-            entry->unk0A = arg3;
-            entry->unk04 = arg4;
-            entry->unk10 = arg2;
-            entry->unk08 = -1;
-            entry->unk00 = 1;
+            entry->number = number;
+            entry->flags = flags;
+            entry->speed = speed;
+            entry->state = -1;
+            entry->set = 1;
             break;
         }
     }
     return i;
 }
 
-s16 func_8010A9D4_baby_bowser_broadside(s16 model, f32 arg1, s16 arg2, s32 arg3) {
-    BroadsideEntry1C *entry = D_8011001C_baby_bowser_broadside;
+// Add a linked copy of an animated model, hidden.
+s16 m212_LinkAnimModel(s16 model, f32 speed, s16 number, s32 flags) {
+    BroadsideEntry1C *entry = m212_animModels;
     HmfModel *m;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->unk00 == 0) {
-            entry->unk0C = Hu3DModelLink(model);
-            Hu3DModelAttrChange(entry->unk0C, 4, 4);
-            m = &HmfModelData[entry->unk0C];
+        if (entry->set == 0) {
+            entry->model = Hu3DModelLink(model);
+            Hu3DModelAttrChange(entry->model, 4, 4);
+            m = &HmfModelData[entry->model];
             m->unk40 = 0.0f;
             m->unk44 = 0.0f;
             if (m->hmf->unk98 != NULL) {
                 m->hmf->unk98->unk08 = 0;
             }
-            entry->unk0A = arg2;
-            entry->unk04 = arg3;
-            entry->unk10 = arg1;
-            entry->unk08 = -1;
-            entry->unk00 = 1;
+            entry->number = number;
+            entry->flags = flags;
+            entry->speed = speed;
+            entry->state = -1;
+            entry->set = 1;
             break;
         }
     }
     return i;
 }
 
-s32 func_8010AADC_baby_bowser_broadside(s16 model) {
-    BroadsideEntry1C *entry = D_8011001C_baby_bowser_broadside;
+// Index of an idle animated model with a given number, or -1.
+s32 m212_FindAnimModel(s16 model) {
+    BroadsideEntry1C *entry = m212_animModels;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->unk00 != 0 && entry->unk0A == model && (HmfModelData[entry->unk0C].unk18 & 4) && entry->unk08 == -1) {
+        if (entry->set != 0 && entry->number == model && (HmfModelData[entry->model].unk18 & 4) && entry->state == -1) {
             goto found;
         }
     }
@@ -452,30 +467,31 @@ found:
     return i;
 }
 
-s32 func_8010AB80_baby_bowser_broadside(s16 id, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 rotY, f32 rotZ, f32 scale, f32 delay) {
+// Show an animated model, starting its animation now or after a delay.
+s32 m212_SetAnimModelDispOn(s16 id, f32 posX, f32 posY, f32 posZ, f32 rotX, f32 rotY, f32 rotZ, f32 scale, f32 delay) {
     BroadsideEntry1C *entry;
     HmfModel *m;
 
     if (id >= 16) {
         return FALSE;
     }
-    if (!D_8011001C_baby_bowser_broadside[id].unk00) {
+    if (!m212_animModels[id].set) {
         return FALSE;
     }
-    entry = &D_8011001C_baby_bowser_broadside[id];
-    m = &HmfModelData[entry->unk0C];
-    if ((m->unk18 & 4) && entry->unk08 == -1) {
-        Hu3DModelPosSet(entry->unk0C, posX, posY, posZ);
-        Hu3DModelRotSet(entry->unk0C, rotX, rotY, rotZ);
-        Hu3DModelScaleSet(entry->unk0C, scale, scale, scale);
+    entry = &m212_animModels[id];
+    m = &HmfModelData[entry->model];
+    if ((m->unk18 & 4) && entry->state == -1) {
+        Hu3DModelPosSet(entry->model, posX, posY, posZ);
+        Hu3DModelRotSet(entry->model, rotX, rotY, rotZ);
+        Hu3DModelScaleSet(entry->model, scale, scale, scale);
         if (delay == 0.0f) {
-            Hu3DModelAttrChange(entry->unk0C, 4, 0);
-            entry->unk08 = 1;
+            Hu3DModelAttrChange(entry->model, 4, 0);
+            entry->state = 1;
             entry->delay = 0.0f;
             entry->timer = 0.0f;
-            m->unk44 = entry->unk10;
+            m->unk44 = entry->speed;
         } else {
-            entry->unk08 = 0;
+            entry->state = 0;
             entry->delay = delay;
             entry->timer = 0.0f;
         }
@@ -484,41 +500,43 @@ s32 func_8010AB80_baby_bowser_broadside(s16 id, f32 posX, f32 posY, f32 posZ, f3
     return FALSE;
 }
 
-void func_8010ACF8_baby_bowser_broadside(void) {
-    BroadsideEntry1C *entry = D_8011001C_baby_bowser_broadside;
+// Start delayed animations and restart or hide finished ones.
+void m212_UpdateAnimModels(void) {
+    BroadsideEntry1C *entry = m212_animModels;
     HmfModel *m;
     s16 i;
 
     for (i = 0; i < 16; i++, entry++) {
-        if (entry->unk00 == 0 || entry->unk08 == -1) {
+        if (entry->set == 0 || entry->state == -1) {
             continue;
         }
-        m = &HmfModelData[entry->unk0C];
-        if (entry->unk08 != 0) {
+        m = &HmfModelData[entry->model];
+        if (entry->state != 0) {
             if (D_800CCF58_main[m->unk02].unk02 <= m->unk40) {
                 m->unk40 = 0.0f;
                 if (m->hmf->unk98 != NULL) {
                     m->hmf->unk98->unk08 = 0;
                 }
-                if (!(entry->unk04 & 1)) {
-                    Hu3DModelAttrChange(entry->unk0C, 4, 4);
-                    entry->unk08 = -1;
+                if (!(entry->flags & 1)) {
+                    Hu3DModelAttrChange(entry->model, 4, 4);
+                    entry->state = -1;
                     m->unk44 = 0.0f;
                 }
             }
         } else if (entry->delay <= entry->timer++) {
-            Hu3DModelAttrChange(entry->unk0C, 4, 0);
-            entry->unk08 = 1;
-            m->unk44 = entry->unk10;
+            Hu3DModelAttrChange(entry->model, 4, 0);
+            entry->state = 1;
+            m->unk44 = entry->speed;
         }
     }
 }
 
-s16 func_8010B54C_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, f32 arg1);
-s16 func_8010C8D4_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, RGBA *arg1);
+s16 m212_CreateStripBillModel(HuSprite_Unk84_Struct *anim, f32 alpha);
+s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color);
 
-s16 func_8010AE60_baby_bowser_broadside(s32 dir, s32 file, s16 id, s32 attr) {
-    BroadsideEntry24 *entry = D_80110010_baby_bowser_broadside;
+// Create a billboard model in a free slot.
+s16 m212_SetBillModel(s32 dir, s32 file, s16 id, s32 attr) {
+    BroadsideEntry24 *entry = m212_billModels;
     RGBA color = { 0x7F, 0x7F, 0x7F, 0xFF };
     s16 sprite;
     s16 i;
@@ -526,11 +544,11 @@ s16 func_8010AE60_baby_bowser_broadside(s32 dir, s32 file, s16 id, s32 attr) {
     for (i = 0; i < 8; i++, entry++) {
         if (entry->set == 0) {
             sprite = espFileLoad((dir << 16) | file);
-            entry->unk0A = sprite;
+            entry->file = sprite;
             if (attr & 1) {
-                entry->model = func_8010C8D4_baby_bowser_broadside(HuSprResGet(sprite), &color);
+                entry->model = m212_CreateTintBillModel(HuSprResGet(sprite), &color);
             } else {
-                entry->model = func_8010B54C_baby_bowser_broadside(HuSprResGet(sprite), 1.0f);
+                entry->model = m212_CreateStripBillModel(HuSprResGet(sprite), 1.0f);
             }
             if (attr & 8) {
                 Hu3DModelAttrChange(entry->model, 4, 4);
@@ -549,8 +567,9 @@ s16 func_8010AE60_baby_bowser_broadside(s32 dir, s32 file, s16 id, s32 attr) {
     return i;
 }
 
-s32 func_8010AFF4_baby_bowser_broadside(s16 model) {
-    BroadsideEntry24 *entry = D_80110010_baby_bowser_broadside;
+// Index of an idle billboard with a given number, or -1.
+s32 m212_FindBillModel(s16 model) {
+    BroadsideEntry24 *entry = m212_billModels;
     s16 i;
 
     for (i = 0; i < 8; i++, entry++) {
@@ -565,68 +584,73 @@ found:
     return i;
 }
 
-void func_8010B098_baby_bowser_broadside(s16 id, f32 x, f32 y, f32 z, u8 *color) {
+// Show a billboard at a position in a given color.
+void m212_SetBillModelDispOn(s16 id, f32 x, f32 y, f32 z, u8 *color) {
     HmfModel *model;
 
     if (id < 8) {
-        model = &HmfModelData[D_80110010_baby_bowser_broadside[id].model];
+        model = &HmfModelData[m212_billModels[id].model];
         model->pos.x = x;
         model->pos.y = y;
         model->pos.z = z;
-        Hu3DModelAttrChange(D_80110010_baby_bowser_broadside[id].model, 4, 0);
-        D_80110010_baby_bowser_broadside[id].unk20.r = color[0];
-        D_80110010_baby_bowser_broadside[id].unk20.g = color[1];
-        D_80110010_baby_bowser_broadside[id].unk20.b = color[2];
-        D_80110010_baby_bowser_broadside[id].unk20.a = color[3];
-        D_80110010_baby_bowser_broadside[id].attr &= ~0x18;
+        Hu3DModelAttrChange(m212_billModels[id].model, 4, 0);
+        m212_billModels[id].color.r = color[0];
+        m212_billModels[id].color.g = color[1];
+        m212_billModels[id].color.b = color[2];
+        m212_billModels[id].color.a = color[3];
+        m212_billModels[id].attr &= ~0x18;
     }
 }
 
-void func_8010B198_baby_bowser_broadside(s16 billId, f32 *posX, f32 *posY, f32 *posZ) {
+// Show a billboard that follows the given coordinates.
+void m212_AttachBillModel(s16 billId, f32 *posX, f32 *posY, f32 *posZ) {
     if (billId < 8) {
-        HmfModel *model = &HmfModelData[D_80110010_baby_bowser_broadside[billId].model];
+        HmfModel *model = &HmfModelData[m212_billModels[billId].model];
 
         if (posX != NULL) {
-            D_80110010_baby_bowser_broadside[billId].posX = posX;
+            m212_billModels[billId].posX = posX;
         } else {
-            D_80110010_baby_bowser_broadside[billId].posX = &model->pos.x;
+            m212_billModels[billId].posX = &model->pos.x;
         }
         if (posY != NULL) {
-            D_80110010_baby_bowser_broadside[billId].posY = posY;
+            m212_billModels[billId].posY = posY;
         } else {
-            D_80110010_baby_bowser_broadside[billId].posY = &model->pos.y;
+            m212_billModels[billId].posY = &model->pos.y;
         }
         if (posZ != NULL) {
-            D_80110010_baby_bowser_broadside[billId].posZ = posZ;
+            m212_billModels[billId].posZ = posZ;
         } else {
-            D_80110010_baby_bowser_broadside[billId].posZ = &model->pos.z;
+            m212_billModels[billId].posZ = &model->pos.z;
         }
-        Hu3DModelAttrChange(D_80110010_baby_bowser_broadside[billId].model, 4, 0);
-        D_80110010_baby_bowser_broadside[billId].attr &= ~0x18;
-        D_80110010_baby_bowser_broadside[billId].attr |= 0x10;
+        Hu3DModelAttrChange(m212_billModels[billId].model, 4, 0);
+        m212_billModels[billId].attr &= ~0x18;
+        m212_billModels[billId].attr |= 0x10;
     }
 }
 
-BroadsideEntry24 *func_8010B328_baby_bowser_broadside(s16 index) {
+// Billboard slot by index, or NULL.
+BroadsideEntry24 *m212_GetBillModel(s16 index) {
     if (index >= 8) {
         return NULL;
     }
-    return &D_80110010_baby_bowser_broadside[index];
+    return &m212_billModels[index];
 }
 
-HmfModel *func_8010B360_baby_bowser_broadside(s16 index) {
+// Model of a billboard slot, or NULL.
+HmfModel *m212_GetBillModelData(s16 index) {
     if (index >= 8) {
         return NULL;
     }
-    return &HmfModelData[D_80110010_baby_bowser_broadside[index].model];
+    return &HmfModelData[m212_billModels[index].model];
 }
 
-void func_8010B3B4_baby_bowser_broadside(void) {
+// Turn the shown billboards to the camera and step their animation.
+void m212_UpdateBillModels(void) {
     BroadsideEntry24 *bill;
     HmfModel *model;
     s16 i;
 
-    bill = D_80110010_baby_bowser_broadside;
+    bill = m212_billModels;
     for (i = 0; i < 8; i++, bill++) {
         if (!bill->set || (bill->attr & 8)) {
             continue;
@@ -639,11 +663,11 @@ void func_8010B3B4_baby_bowser_broadside(void) {
         }
         model->rot.x = CRot.x;
         model->rot.y = CRot.y;
-        func_8010F878_baby_bowser_broadside(model->mtx);
+        m212_MakeIdentityMtx(model->mtx);
         Hu3DMtxRotApply(model->mtx, 0.0f, 0.0f, CRot.z);
         if (bill->attr & 1) {
             if (bill->attr & 2) {
-                func_8010D590_baby_bowser_broadside((u16)bill->model, HuSprResGet(bill->unk0A), (u16)bill->timer, &bill->unk20);
+                m212_BillModelFrameColorSet((u16)bill->model, HuSprResGet(bill->file), (u16)bill->timer, &bill->color);
                 bill->timer++;
                 if (bill->timer >= bill->duration) {
                     if (bill->attr & 4) {
@@ -659,404 +683,412 @@ void func_8010B3B4_baby_bowser_broadside(void) {
     }
 }
 
-s16 func_8010B54C_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, f32 arg1) {
-    HmfData *temp_s6;
-    Gfx *temp_v0_0;
-    Gfx *temp_v0;
-    u32 temp_s5;
-    s32 temp_s0;
-    s32 var_s7;
-    s16 temp_v0_2;
-    s16 var_s4;
+// Make a still billboard model, drawing the image as a stack of strips.
+s16 m212_CreateStripBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
+    HmfData *hmf;
+    Gfx *start;
+    Gfx *gfx;
+    u32 strips;
+    s32 size;
+    s32 stripBytes;
+    s16 model;
+    s16 i;
 
-    temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
-    temp_s6 = HmfModelData[temp_v0_2].hmf;
-    temp_s6->unk60->unk50 |= 0x01010000;
-    temp_s5 = func_8010D6C4_baby_bowser_broadside(arg0, temp_s6, 1.0f, 0, 0x64);
-    gSPDisplayList(temp_v0++, osVirtualToPhysical(D_8010FE80_baby_bowser_broadside));
-    gDPPipeSync(temp_v0++);
-    gDPSetCycleType(temp_v0++, G_CYC_1CYCLE);
-    gDPPipeSync(temp_v0++);
-    gSPClearGeometryMode(temp_v0++, G_CULL_BOTH | G_LIGHTING);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH);
-    gDPSetColorDither(temp_v0++, G_CD_NOISE);
-    gDPSetTexturePersp(temp_v0++, G_TP_NONE);
-    gDPSetTextureFilter(temp_v0++, G_TF_BILERP);
-    gDPSetTextureConvert(temp_v0++, G_TC_FILT);
-    gDPSetAlphaDither(temp_v0++, G_AD_PATTERN);
-    gDPSetAlphaCompare(temp_v0++, G_AC_NONE);
-    gDPSetBlendColor(temp_v0++, 0x01, 0x01, 0x01, 0x01);
-    gDPPipeSync(temp_v0++);
-    gDPSetRenderMode(temp_v0++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    gDPSetCombineLERP(temp_v0++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
-    gDPSetPrimColor(temp_v0++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
-    gDPPipeSync(temp_v0++);
-    gSPTexture(temp_v0++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(temp_v0++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
-        gDPSetTextureLUT(temp_v0++, G_TT_RGBA16);
-        var_s7 = 0x800;
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(temp_v0++, 0, arg0->unk0C);
+    start = gfx = HuMemAlloc(0x10000);
+    model = Hu3DDisplayListModelCreate(0x4C1, start, 4);
+    hmf = HmfModelData[model].hmf;
+    hmf->unk60->unk50 |= 0x01010000;
+    strips = m212_BillModelVtxSet(anim, hmf, 1.0f, 0, 0x64);
+    gSPDisplayList(gfx++, osVirtualToPhysical(m212_billSetupGfx));
+    gDPPipeSync(gfx++);
+    gDPSetCycleType(gfx++, G_CYC_1CYCLE);
+    gDPPipeSync(gfx++);
+    gSPClearGeometryMode(gfx++, G_CULL_BOTH | G_LIGHTING);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR | G_SHADING_SMOOTH);
+    gDPSetColorDither(gfx++, G_CD_NOISE);
+    gDPSetTexturePersp(gfx++, G_TP_NONE);
+    gDPSetTextureFilter(gfx++, G_TF_BILERP);
+    gDPSetTextureConvert(gfx++, G_TC_FILT);
+    gDPSetAlphaDither(gfx++, G_AD_PATTERN);
+    gDPSetAlphaCompare(gfx++, G_AC_NONE);
+    gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
+    gDPPipeSync(gfx++);
+    gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
+    gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+    gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
+    gDPPipeSync(gfx++);
+    gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gfx++, G_TP_PERSP);
+    if (anim->unk1A >= 2) {
+        gDPSetTextureLUT(gfx++, G_TT_RGBA16);
+        stripBytes = 0x800;
+        if (anim->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, anim->unk0C);
         } else {
-            gDPLoadTLUT_pal256(temp_v0++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, anim->unk0C);
         }
     } else {
-        gDPSetTextureLUT(temp_v0++, G_TT_NONE);
-        var_s7 = 0x1000;
+        gDPSetTextureLUT(gfx++, G_TT_NONE);
+        stripBytes = 0x1000;
     }
-    gDPPipeSync(temp_v0++);
-    for (var_s4 = 0; var_s4 < temp_s5; var_s4++) {
-        gSPSegment(temp_v0++, 0x02, osVirtualToPhysical(arg0->unk08 + var_s7 * var_s4));
-        gDPLoadTextureBlock(temp_v0++, 0x02000000, G_IM_FMT_CI, G_IM_SIZ_8b,
-                            arg0->unk00->unk04, arg0->unk00->unk06 / temp_s5, 0,
+    gDPPipeSync(gfx++);
+    for (i = 0; i < strips; i++) {
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk08 + stripBytes * i));
+        gDPLoadTextureBlock(gfx++, 0x02000000, G_IM_FMT_CI, G_IM_SIZ_8b,
+                            anim->unk00->unk04, anim->unk00->unk06 / strips, 0,
                             G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                             G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-        gDPPipeSync(temp_v0++);
-        gSPSegment(temp_v0++, 0x01, osVirtualToPhysical(&temp_s6->unk44[0][var_s4 * 4]));
-        gSPVertex(temp_v0++, 0x01000000, 4, 0);
-        gSP2Triangles(temp_v0++, 0, 1, 2, 0, 1, 3, 2, 0);
+        gDPPipeSync(gfx++);
+        gSPSegment(gfx++, 0x01, osVirtualToPhysical(&hmf->unk44[0][i * 4]));
+        gSPVertex(gfx++, 0x01000000, 4, 0);
+        gSP2Triangles(gfx++, 0, 1, 2, 0, 1, 3, 2, 0);
     }
-    gSPClearGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
-    gDPPipeSync(temp_v0++);
-    gSPEndDisplayList(temp_v0++);
-    temp_s0 = (u32)temp_v0 - (u32)temp_v0_0;
-    temp_s6->unk3C->unk00[0] = HuMemAllocTag(temp_s0, temp_s6->unk0E);
-    bcopy(temp_v0_0, temp_s6->unk3C->unk00[0], temp_s0);
-    HuMemFree(temp_v0_0);
-    return temp_v0_2;
+    gSPClearGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
+    gDPPipeSync(gfx++);
+    gSPEndDisplayList(gfx++);
+    size = (u32)gfx - (u32)start;
+    hmf->unk3C->unk00[0] = HuMemAllocTag(size, hmf->unk0E);
+    bcopy(start, hmf->unk3C->unk00[0], size);
+    HuMemFree(start);
+    return model;
 }
 
-s16 func_8010BCBC_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, f32 arg1) {
-    HmfData *temp_s4;
-    Gfx *temp_v0_0;
-    Gfx *temp_v0;
-    s32 temp_s0;
-    s16 temp_v0_2;
-    s16 var_a2;
-    s16 var_s1;
+// Make a billboard model drawn as one quad, whose image can be changed.
+s16 m212_CreateFrameBillModel(HuSprite_Unk84_Struct *anim, f32 alpha) {
+    HmfData *hmf;
+    Gfx *start;
+    Gfx *gfx;
+    s32 size;
+    s16 model;
+    s16 fmt;
+    s16 i;
 
-    temp_v0_0 = temp_v0 = HuMemAlloc(0x10000);
-    temp_v0_2 = Hu3DDisplayListModelCreate(0x4C1, temp_v0_0, 4);
-    temp_s4 = HmfModelData[temp_v0_2].hmf;
-    temp_s4->unk60->unk50 |= 0x01010000;
-    HuMemFree(temp_s4->unk3C);
-    temp_s4->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
-    func_8010D6C4_baby_bowser_broadside(arg0, temp_s4, 1.0f, 0, 0x1E);
-    gSPDisplayList(temp_v0++, osVirtualToPhysical(D_8010FE80_baby_bowser_broadside));
-    gDPPipeSync(temp_v0++);
-    gDPSetCycleType(temp_v0++, G_CYC_1CYCLE);
-    gDPPipeSync(temp_v0++);
-    gSPClearGeometryMode(temp_v0++, G_CULL_BOTH | G_LIGHTING);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
-    gDPSetColorDither(temp_v0++, G_CD_NOISE);
-    gDPSetTexturePersp(temp_v0++, G_TP_NONE);
-    gDPSetTextureFilter(temp_v0++, G_TF_BILERP);
-    gDPSetTextureConvert(temp_v0++, G_TC_FILT);
-    gDPSetAlphaDither(temp_v0++, G_AD_PATTERN);
-    gDPSetAlphaCompare(temp_v0++, G_AC_NONE);
-    gDPSetBlendColor(temp_v0++, 0x01, 0x01, 0x01, 0x01);
-    gDPPipeSync(temp_v0++);
-    gDPSetRenderMode(temp_v0++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (arg0->unk1A >= 2) {
-        gDPSetCombineLERP(temp_v0++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
-        gDPSetPrimColor(temp_v0++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
+    start = gfx = HuMemAlloc(0x10000);
+    model = Hu3DDisplayListModelCreate(0x4C1, start, 4);
+    hmf = HmfModelData[model].hmf;
+    hmf->unk60->unk50 |= 0x01010000;
+    HuMemFree(hmf->unk3C);
+    hmf->unk3C = HuMemAllocTag(0x14, D_800CDD6A_main);
+    m212_BillModelVtxSet(anim, hmf, 1.0f, 0, 0x1E);
+    gSPDisplayList(gfx++, osVirtualToPhysical(m212_billSetupGfx));
+    gDPPipeSync(gfx++);
+    gDPSetCycleType(gfx++, G_CYC_1CYCLE);
+    gDPPipeSync(gfx++);
+    gSPClearGeometryMode(gfx++, G_CULL_BOTH | G_LIGHTING);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
+    gDPSetColorDither(gfx++, G_CD_NOISE);
+    gDPSetTexturePersp(gfx++, G_TP_NONE);
+    gDPSetTextureFilter(gfx++, G_TF_BILERP);
+    gDPSetTextureConvert(gfx++, G_TC_FILT);
+    gDPSetAlphaDither(gfx++, G_AD_PATTERN);
+    gDPSetAlphaCompare(gfx++, G_AC_NONE);
+    gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
+    gDPPipeSync(gfx++);
+    gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
+    if (anim->unk1A >= 2) {
+        gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+        gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     } else {
-        if (arg0->unk18 & 0x8000) {
-            gDPSetCombineLERP(temp_v0++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
+        if (anim->unk18 & 0x8000) {
+            gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
         } else {
-            gDPSetCombineLERP(temp_v0++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+            gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
         }
-        gDPSetPrimColor(temp_v0++, 0, 0, 0xFF, 0xFF, 0xFF, arg1 * 255.0f);
+        gDPSetPrimColor(gfx++, 0, 0, 0xFF, 0xFF, 0xFF, alpha * 255.0f);
     }
-    gDPPipeSync(temp_v0++);
-    gSPTexture(temp_v0++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(temp_v0++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
-        gDPSetTextureLUT(temp_v0++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(temp_v0++, 0, arg0->unk0C);
+    gDPPipeSync(gfx++);
+    gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gfx++, G_TP_PERSP);
+    if (anim->unk1A >= 2) {
+        gDPSetTextureLUT(gfx++, G_TT_RGBA16);
+        if (anim->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, anim->unk0C);
         } else {
-            gDPLoadTLUT_pal256(temp_v0++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, anim->unk0C);
         }
-        gDPPipeSync(temp_v0++);
-        var_a2 = 2;
+        gDPPipeSync(gfx++);
+        fmt = 2;
     } else {
-        gDPSetTextureLUT(temp_v0++, G_TT_NONE);
-        gDPPipeSync(temp_v0++);
-        var_a2 = (arg0->unk18 & 0x8000) ? 4 : 0;
+        gDPSetTextureLUT(gfx++, G_TT_NONE);
+        gDPPipeSync(gfx++);
+        fmt = (anim->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (anim->unk18 & 0xFFF) {
         case 4:
-            gDPLoadTextureBlock_4b(temp_v0++, 0x02000000, var_a2,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
+                                   anim->unk00->unk04, anim->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
-            gDPLoadTextureBlock(temp_v0++, 0x02000000, var_a2, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
+                                anim->unk00->unk04, anim->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
-            gDPLoadTextureBlock(temp_v0++, 0x02000000, var_a2, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
+                                anim->unk00->unk04, anim->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
     }
-    gDPPipeSync(temp_v0++);
-    gSPSegment(temp_v0++, 0x01, osVirtualToPhysical(temp_s4->unk44[0]));
-    gSPVertex(temp_v0++, 0x01000000, 4, 0);
-    gSP2Triangles(temp_v0++, 0, 1, 2, 0, 1, 3, 2, 0);
-    gSPClearGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
-    gSPSetGeometryMode(temp_v0++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
-    gDPPipeSync(temp_v0++);
-    gSPEndDisplayList(temp_v0++);
-    temp_s0 = (u32)temp_v0 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk00[0] = temp_s4->unk3C->unk10 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk00[0], temp_s0);
-    HuMemFree(temp_v0_0);
-    for (var_s1 = 0; var_s1 < D_800D1FF0_main; var_s1++) {
-        temp_v0 = *(temp_s4->unk3C->unk00 + (var_s1 + 1)) = HuMemAllocTag(0x100, temp_s4->unk0E);
-        gDPPipeSync(temp_v0++);
-        gSPSegment(temp_v0++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
-        gSPDisplayList(temp_v0++, osVirtualToPhysical(temp_s4->unk3C->unk10));
-        gSPEndDisplayList(temp_v0++);
+    gDPPipeSync(gfx++);
+    gSPSegment(gfx++, 0x01, osVirtualToPhysical(hmf->unk44[0]));
+    gSPVertex(gfx++, 0x01000000, 4, 0);
+    gSP2Triangles(gfx++, 0, 1, 2, 0, 1, 3, 2, 0);
+    gSPClearGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
+    gDPPipeSync(gfx++);
+    gSPEndDisplayList(gfx++);
+    size = (u32)gfx - (u32)start;
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk10 = HuMemAllocTag(size, hmf->unk0E);
+    bcopy(start, hmf->unk3C->unk00[0], size);
+    HuMemFree(start);
+    for (i = 0; i < D_800D1FF0_main; i++) {
+        gfx = *(hmf->unk3C->unk00 + (i + 1)) = HuMemAllocTag(0x100, hmf->unk0E);
+        gDPPipeSync(gfx++);
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk00->unk00));
+        gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
+        gSPEndDisplayList(gfx++);
     }
-    temp_s4->unk3C->unk00[0] = temp_s4->unk3C->unk00[D_800D2008_main + 1];
-    return temp_v0_2;
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    return model;
 }
 
-s16 func_8010C8D4_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, RGBA *arg1) {
-    HmfData *temp_s4;
-    Gfx *temp_v0_0;
-    Gfx *temp_v0_2;
-    s32 temp_s0;
-    s32 temp_v0;
-    s32 var_a2;
-    s32 var_s1;
+// Make a billboard model whose image and color can be changed.
+s16 m212_CreateTintBillModel(HuSprite_Unk84_Struct *anim, RGBA *color) {
+    HmfData *hmf;
+    Gfx *start;
+    Gfx *gfx;
+    s32 size;
+    s32 model;
+    s32 fmt;
+    s32 i;
 
-    temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    temp_v0 = Hu3DDisplayListModelCreate(0x8C1, temp_v0_0, 4);
-    temp_s4 = HmfModelData[temp_v0].hmf;
-    temp_s4->unk60->unk50 |= 0x01010000;
-    HuMemFree(temp_s4->unk3C);
-    temp_s4->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
-    func_8010D6C4_baby_bowser_broadside(arg0, temp_s4, 1.0f, 0, 0);
-    gSPDisplayList(temp_v0_2++, osVirtualToPhysical(D_8010FE80_baby_bowser_broadside));
-    gDPPipeSync(temp_v0_2++);
-    gDPSetCycleType(temp_v0_2++, G_CYC_1CYCLE);
-    gDPPipeSync(temp_v0_2++);
-    gSPClearGeometryMode(temp_v0_2++, G_CULL_BOTH | G_LIGHTING);
-    gSPSetGeometryMode(temp_v0_2++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
-    gDPSetColorDither(temp_v0_2++, G_CD_NOISE);
-    gDPSetTexturePersp(temp_v0_2++, G_TP_NONE);
-    gDPSetTextureFilter(temp_v0_2++, G_TF_BILERP);
-    gDPSetTextureConvert(temp_v0_2++, G_TC_FILT);
-    gDPSetAlphaDither(temp_v0_2++, G_AD_PATTERN);
-    gDPSetAlphaCompare(temp_v0_2++, G_AC_NONE);
-    gDPSetBlendColor(temp_v0_2++, 0x01, 0x01, 0x01, 0x01);
-    gDPPipeSync(temp_v0_2++);
-    gDPSetRenderMode(temp_v0_2++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
-    if (arg0->unk18 & 0x8000) {
-        gDPSetCombineLERP(temp_v0_2++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
+    start = gfx = HuMemAlloc(0x10000);
+    model = Hu3DDisplayListModelCreate(0x8C1, start, 4);
+    hmf = HmfModelData[model].hmf;
+    hmf->unk60->unk50 |= 0x01010000;
+    HuMemFree(hmf->unk3C);
+    hmf->unk3C = HuMemAllocTag(0x18, D_800CDD6A_main);
+    m212_BillModelVtxSet(anim, hmf, 1.0f, 0, 0);
+    gSPDisplayList(gfx++, osVirtualToPhysical(m212_billSetupGfx));
+    gDPPipeSync(gfx++);
+    gDPSetCycleType(gfx++, G_CYC_1CYCLE);
+    gDPPipeSync(gfx++);
+    gSPClearGeometryMode(gfx++, G_CULL_BOTH | G_LIGHTING);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_CULL_FRONT | G_TEXTURE_GEN_LINEAR);
+    gDPSetColorDither(gfx++, G_CD_NOISE);
+    gDPSetTexturePersp(gfx++, G_TP_NONE);
+    gDPSetTextureFilter(gfx++, G_TF_BILERP);
+    gDPSetTextureConvert(gfx++, G_TC_FILT);
+    gDPSetAlphaDither(gfx++, G_AD_PATTERN);
+    gDPSetAlphaCompare(gfx++, G_AC_NONE);
+    gDPSetBlendColor(gfx++, 0x01, 0x01, 0x01, 0x01);
+    gDPPipeSync(gfx++);
+    gDPSetRenderMode(gfx++, G_RM_ZB_XLU_SURF, G_RM_NOOP2);
+    if (anim->unk18 & 0x8000) {
+        gDPSetCombineLERP(gfx++, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, PRIMITIVE, TEXEL0, 0, PRIMITIVE, 0);
     } else {
-        gDPSetCombineLERP(temp_v0_2++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
+        gDPSetCombineLERP(gfx++, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0, 0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
     }
-    gDPPipeSync(temp_v0_2++);
-    gSPEndDisplayList(temp_v0_2++);
-    temp_s0 = (u32)temp_v0_2 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk10 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk10, temp_s0);
-    HuMemFree(temp_v0_0);
-    temp_v0_0 = temp_v0_2 = HuMemAlloc(0x10000);
-    gSPTexture(temp_v0_2++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
-    gDPSetTexturePersp(temp_v0_2++, G_TP_PERSP);
-    if (arg0->unk1A >= 2) {
-        gDPSetTextureLUT(temp_v0_2++, G_TT_RGBA16);
-        if (arg0->unk18 == 4) {
-            gDPLoadTLUT_pal16(temp_v0_2++, 0, arg0->unk0C);
+    gDPPipeSync(gfx++);
+    gSPEndDisplayList(gfx++);
+    size = (u32)gfx - (u32)start;
+    hmf->unk3C->unk10 = HuMemAllocTag(size, hmf->unk0E);
+    bcopy(start, hmf->unk3C->unk10, size);
+    HuMemFree(start);
+    start = gfx = HuMemAlloc(0x10000);
+    gSPTexture(gfx++, 0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON);
+    gDPSetTexturePersp(gfx++, G_TP_PERSP);
+    if (anim->unk1A >= 2) {
+        gDPSetTextureLUT(gfx++, G_TT_RGBA16);
+        if (anim->unk18 == 4) {
+            gDPLoadTLUT_pal16(gfx++, 0, anim->unk0C);
         } else {
-            gDPLoadTLUT_pal256(temp_v0_2++, arg0->unk0C);
+            gDPLoadTLUT_pal256(gfx++, anim->unk0C);
         }
-        gDPPipeSync(temp_v0_2++);
-        var_a2 = 2;
+        gDPPipeSync(gfx++);
+        fmt = 2;
     } else {
-        gDPSetTextureLUT(temp_v0_2++, G_TT_NONE);
-        gDPPipeSync(temp_v0_2++);
-        var_a2 = (arg0->unk18 & 0x8000) ? 4 : 0;
+        gDPSetTextureLUT(gfx++, G_TT_NONE);
+        gDPPipeSync(gfx++);
+        fmt = (anim->unk18 & 0x8000) ? 4 : 0;
     }
-    switch (arg0->unk18 & 0xFFF) {
+    switch (anim->unk18 & 0xFFF) {
         case 4:
-            gDPLoadTextureBlock_4b(temp_v0_2++, 0x02000000, var_a2,
-                                   arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock_4b(gfx++, 0x02000000, fmt,
+                                   anim->unk00->unk04, anim->unk00->unk06, 0,
                                    G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                    G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 8:
-            gDPLoadTextureBlock(temp_v0_2++, 0x02000000, var_a2, G_IM_SIZ_8b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_8b,
+                                anim->unk00->unk04, anim->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
         case 16:
-            gDPLoadTextureBlock(temp_v0_2++, 0x02000000, var_a2, G_IM_SIZ_16b,
-                                arg0->unk00->unk04, arg0->unk00->unk06, 0,
+            gDPLoadTextureBlock(gfx++, 0x02000000, fmt, G_IM_SIZ_16b,
+                                anim->unk00->unk04, anim->unk00->unk06, 0,
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             break;
     }
-    gDPPipeSync(temp_v0_2++);
-    gSPSegment(temp_v0_2++, 0x01, osVirtualToPhysical(temp_s4->unk44[0]));
-    gSPVertex(temp_v0_2++, 0x01000000, 4, 0);
-    gSP2Triangles(temp_v0_2++, 0, 1, 2, 0, 1, 3, 2, 0);
-    gSPClearGeometryMode(temp_v0_2++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
-    gSPSetGeometryMode(temp_v0_2++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
-    gDPPipeSync(temp_v0_2++);
-    gSPEndDisplayList(temp_v0_2++);
-    temp_s0 = (u32)temp_v0_2 - (u32)temp_v0_0;
-    temp_s4->unk3C->unk14 = HuMemAllocTag(temp_s0, temp_s4->unk0E);
-    bcopy(temp_v0_0, temp_s4->unk3C->unk14, temp_s0);
-    HuMemFree(temp_v0_0);
-    for (var_s1 = 0; var_s1 < D_800D1FF0_main; var_s1++) {
-        temp_v0_2 = temp_s4->unk3C->unk00[var_s1 + 1] = HuMemAllocTag(0x100, temp_s4->unk0E);
-        gDPPipeSync(temp_v0_2++);
-        gSPSegment(temp_v0_2++, 0x02, osVirtualToPhysical(arg0->unk00->unk00));
-        gSPDisplayList(temp_v0_2++, osVirtualToPhysical(temp_s4->unk3C->unk10));
-        gDPSetPrimColor(temp_v0_2++, 0, 0, arg1->r, arg1->g, arg1->b, arg1->a);
-        gDPPipeSync(temp_v0_2++);
-        gSPDisplayList(temp_v0_2++, osVirtualToPhysical(temp_s4->unk3C->unk14));
-        gDPPipeSync(temp_v0_2++);
-        gSPEndDisplayList(temp_v0_2++);
+    gDPPipeSync(gfx++);
+    gSPSegment(gfx++, 0x01, osVirtualToPhysical(hmf->unk44[0]));
+    gSPVertex(gfx++, 0x01000000, 4, 0);
+    gSP2Triangles(gfx++, 0, 1, 2, 0, 1, 3, 2, 0);
+    gSPClearGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD | G_SHADING_SMOOTH | G_CLIPPING | 0x0040F9FA);
+    gSPSetGeometryMode(gfx++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_TEXTURE_GEN_LINEAR);
+    gDPPipeSync(gfx++);
+    gSPEndDisplayList(gfx++);
+    size = (u32)gfx - (u32)start;
+    hmf->unk3C->unk14 = HuMemAllocTag(size, hmf->unk0E);
+    bcopy(start, hmf->unk3C->unk14, size);
+    HuMemFree(start);
+    for (i = 0; i < D_800D1FF0_main; i++) {
+        gfx = hmf->unk3C->unk00[i + 1] = HuMemAllocTag(0x100, hmf->unk0E);
+        gDPPipeSync(gfx++);
+        gSPSegment(gfx++, 0x02, osVirtualToPhysical(anim->unk00->unk00));
+        gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk10));
+        gDPSetPrimColor(gfx++, 0, 0, color->r, color->g, color->b, color->a);
+        gDPPipeSync(gfx++);
+        gSPDisplayList(gfx++, osVirtualToPhysical(hmf->unk3C->unk14));
+        gDPPipeSync(gfx++);
+        gSPEndDisplayList(gfx++);
     }
-    temp_s4->unk3C->unk00[0] = temp_s4->unk3C->unk00[D_800D2008_main + 1];
-    return temp_v0;
+    hmf->unk3C->unk00[0] = hmf->unk3C->unk00[D_800D2008_main + 1];
+    return model;
 }
 
-void func_8010D4C0_baby_bowser_broadside(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2) {
+// Show a given frame on a billboard model.
+void m212_BillModelFrameSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 frame) {
     HmfModel *model = &HmfModelData[modelId];
-    HmfData *temp_s2 = model->hmf;
-    Gfx *temp_s0 = temp_s2->unk3C->unk00[D_800D2008_main + 1];
+    HmfData *hmf = model->hmf;
+    Gfx *gfx = hmf->unk3C->unk00[D_800D2008_main + 1];
 
-    temp_s2->unk3C->unk00[0] = temp_s0;
-    gDPPipeSync(&temp_s0[0]);
-    gSPSegment(&temp_s0[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
-    gSPDisplayList(&temp_s0[2], osVirtualToPhysical(temp_s2->unk3C->unk10));
-    gDPPipeSync(&temp_s0[3]);
-    gSPEndDisplayList(&temp_s0[4]);
+    hmf->unk3C->unk00[0] = gfx;
+    gDPPipeSync(&gfx[0]);
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(anim->unk00[frame].unk00));
+    gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
+    gDPPipeSync(&gfx[3]);
+    gSPEndDisplayList(&gfx[4]);
 }
 
-void func_8010D590_baby_bowser_broadside(u16 modelId, HuSprite_Unk84_Struct *arg1, u16 arg2, RGBA *arg3) {
+// Show a given frame on a billboard model in a given color.
+void m212_BillModelFrameColorSet(u16 modelId, HuSprite_Unk84_Struct *anim, u16 frame, RGBA *color) {
     HmfModel *model = &HmfModelData[modelId];
-    HmfData *temp_s3 = model->hmf;
-    HmfModelData_Unk64_Unk3C_Struct *temp_v1 = temp_s3->unk3C;
-    Gfx *temp_s0 = temp_v1->unk00[D_800D2008_main + 1];
+    HmfData *hmf = model->hmf;
+    HmfModelData_Unk64_Unk3C_Struct *buf = hmf->unk3C;
+    Gfx *gfx = buf->unk00[D_800D2008_main + 1];
 
-    temp_v1->unk00[0] = temp_s0;
-    gDPPipeSync(&temp_s0[0]);
-    gSPSegment(&temp_s0[1], 0x02, osVirtualToPhysical(arg1->unk00[arg2].unk00));
-    gSPDisplayList(&temp_s0[2], osVirtualToPhysical(temp_s3->unk3C->unk10));
-    gDPSetPrimColor(&temp_s0[3], 0, 0, arg3->r, arg3->g, arg3->b, arg3->a);
-    gDPPipeSync(&temp_s0[4]);
-    gSPDisplayList(&temp_s0[5], osVirtualToPhysical(temp_s3->unk3C->unk14));
-    gDPPipeSync(&temp_s0[6]);
-    gSPEndDisplayList(&temp_s0[7]);
+    buf->unk00[0] = gfx;
+    gDPPipeSync(&gfx[0]);
+    gSPSegment(&gfx[1], 0x02, osVirtualToPhysical(anim->unk00[frame].unk00));
+    gSPDisplayList(&gfx[2], osVirtualToPhysical(hmf->unk3C->unk10));
+    gDPSetPrimColor(&gfx[3], 0, 0, color->r, color->g, color->b, color->a);
+    gDPPipeSync(&gfx[4]);
+    gSPDisplayList(&gfx[5], osVirtualToPhysical(hmf->unk3C->unk14));
+    gDPPipeSync(&gfx[6]);
+    gSPEndDisplayList(&gfx[7]);
 }
 
-s16 func_8010D6C4_baby_bowser_broadside(HuSprite_Unk84_Struct *arg0, HmfData *arg1, f32 arg2, u16 arg3, u16 arg4) {
-    Vtx *temp_s7;
-    Vtx *var_s1;
-    Vtx_t *var_t0;
-    Vtx_t *var_a3;
-    s32 var_a2;
-    s32 temp_s4;
-    s32 temp_a1;
-    s32 sp24;
-    s32 temp_f2;
-    s32 var_s0;
-    s32 var_s2;
-    s32 sp2C;
-    s32 temp_lo;
-    s32 temp_s3;
-    s32 var_s0_2;
-    s32 var_a2_2;
+// Build the vertices for a billboard model. Returns the number of strips the image needs.
+s16 m212_BillModelVtxSet(HuSprite_Unk84_Struct *anim, HmfData *hmf, f32 scale, u16 xOfs, u16 yOfs) {
+    Vtx *vtxBuf;
+    Vtx *vtx;
+    Vtx_t *dst;
+    Vtx_t *src;
+    s32 stripMax;
+    s32 width;
+    s32 height;
+    s32 drawW;
+    s32 drawH;
+    s32 bytes;
+    s32 strips;
+    s32 stripHeight;
+    s32 stripDrawH;
+    s32 vtxCount;
+    s32 i;
+    s32 j;
 
-    if (arg0->unk1A >= 2) {
-        var_a2 = 0x800;
+    if (anim->unk1A >= 2) {
+        stripMax = 0x800;
     } else {
-        var_a2 = 0x1000;
+        stripMax = 0x1000;
     }
-    temp_s4 = arg0->unk00->unk04;
-    temp_a1 = arg0->unk00->unk06;
-    sp24 = (f64)(temp_s4 * 0x64) * arg2 / 32.0;
-    temp_f2 = (f64)(temp_a1 * 0x64) * arg2 / 32.0;
-    if ((arg0->unk18 & 0xFFF) == 4) {
-        var_s0 = ((temp_s4 + 1) & 0xFFFE) * temp_a1 * 4;
+    width = anim->unk00->unk04;
+    height = anim->unk00->unk06;
+    drawW = (f64)(width * 0x64) * scale / 32.0;
+    drawH = (f64)(height * 0x64) * scale / 32.0;
+    if ((anim->unk18 & 0xFFF) == 4) {
+        bytes = ((width + 1) & 0xFFFE) * height * 4;
     } else {
-        var_s0 = temp_s4 * temp_a1 * arg0->unk18;
+        bytes = width * height * anim->unk18;
     }
-    var_s0 = (var_s0 < 0) ? (var_s0 + 7) : var_s0;
-    var_s0 >>= 3;
-    var_s2 = var_s0 / var_a2;
-    if (var_s2 <= 0) {
-        var_s2 = 1;
+    bytes = (bytes < 0) ? (bytes + 7) : bytes;
+    bytes >>= 3;
+    strips = bytes / stripMax;
+    if (strips <= 0) {
+        strips = 1;
     }
-    sp2C = temp_a1 / var_s2;
-    temp_lo = temp_f2 / var_s2;
-    temp_s3 = var_s2 * 4;
-    temp_s7 = var_s1 = HuMemAllocTag(temp_s3 * sizeof(Vtx), arg1->unk0E);
-    memset(temp_s7, 0, temp_s3 * sizeof(Vtx));
-    for (var_s0_2 = 0; var_s0_2 < var_s2; var_s0_2++, var_s1 += 4) {
-        var_s1[0].v.ob[0] = (s32)(sp24 * 0.5);
-        var_s1[0].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * var_s0_2);
-        var_s1[0].v.tc[0] = (temp_s4 - 1) * 64;
-        var_s1[0].v.tc[1] = 0;
-        var_s1[1].v.ob[0] = (s32)(sp24 * 0.5);
-        var_s1[1].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * (var_s0_2 + 1));
-        var_s1[1].v.tc[0] = (temp_s4 - 1) * 64;
-        var_s1[1].v.tc[1] = (sp2C - 1) * 64;
-        var_s1[2].v.ob[0] = (s32) - (sp24 * 0.5);
-        var_s1[2].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * var_s0_2);
-        var_s1[2].v.tc[0] = 0;
-        var_s1[2].v.tc[1] = 0;
-        var_s1[3].v.ob[0] = (s32) - (sp24 * 0.5);
-        var_s1[3].v.ob[1] = (s32)(temp_f2 * 0.5 - temp_lo * (var_s0_2 + 1));
-        var_s1[3].v.tc[0] = 0;
-        var_s1[3].v.tc[1] = (sp2C - 1) * 64;
-        for (var_a2_2 = 0; var_a2_2 < 4; var_a2_2++) {
-            var_s1[var_a2_2].v.ob[0] += arg3;
-            var_s1[var_a2_2].v.ob[1] += arg4;
-            var_s1[var_a2_2].v.ob[2] = 0;
-            var_s1[var_a2_2].v.flag = 0;
-            var_s1[var_a2_2].v.cn[3] = 0xFF;
-            var_s1[var_a2_2].v.cn[0] = var_s1[var_a2_2].v.cn[1] = var_s1[var_a2_2].v.cn[2] = 0;
+    stripHeight = height / strips;
+    stripDrawH = drawH / strips;
+    vtxCount = strips * 4;
+    vtxBuf = vtx = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
+    memset(vtxBuf, 0, vtxCount * sizeof(Vtx));
+    for (i = 0; i < strips; i++, vtx += 4) {
+        vtx[0].v.ob[0] = (s32)(drawW * 0.5);
+        vtx[0].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * i);
+        vtx[0].v.tc[0] = (width - 1) * 64;
+        vtx[0].v.tc[1] = 0;
+        vtx[1].v.ob[0] = (s32)(drawW * 0.5);
+        vtx[1].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * (i + 1));
+        vtx[1].v.tc[0] = (width - 1) * 64;
+        vtx[1].v.tc[1] = (stripHeight - 1) * 64;
+        vtx[2].v.ob[0] = (s32) - (drawW * 0.5);
+        vtx[2].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * i);
+        vtx[2].v.tc[0] = 0;
+        vtx[2].v.tc[1] = 0;
+        vtx[3].v.ob[0] = (s32) - (drawW * 0.5);
+        vtx[3].v.ob[1] = (s32)(drawH * 0.5 - stripDrawH * (i + 1));
+        vtx[3].v.tc[0] = 0;
+        vtx[3].v.tc[1] = (stripHeight - 1) * 64;
+        for (j = 0; j < 4; j++) {
+            vtx[j].v.ob[0] += xOfs;
+            vtx[j].v.ob[1] += yOfs;
+            vtx[j].v.ob[2] = 0;
+            vtx[j].v.flag = 0;
+            vtx[j].v.cn[3] = 0xFF;
+            vtx[j].v.cn[0] = vtx[j].v.cn[1] = vtx[j].v.cn[2] = 0;
         }
     }
-    var_s1 = temp_s7;
-    for (var_s0_2 = 0; var_s0_2 < D_800D1FF0_main; var_s0_2++) {
-        arg1->unk44[var_s0_2] = HuMemAllocTag(temp_s3 * sizeof(Vtx), arg1->unk0E);
-        var_t0 = &arg1->unk44[var_s0_2]->v;
-        var_a3 = &var_s1->v;
-        for (var_a2_2 = 0; var_a2_2 < temp_s3; var_a2_2++) {
-            *(var_t0++) = *(var_a3++);
+    vtx = vtxBuf;
+    for (i = 0; i < D_800D1FF0_main; i++) {
+        hmf->unk44[i] = HuMemAllocTag(vtxCount * sizeof(Vtx), hmf->unk0E);
+        dst = &hmf->unk44[i]->v;
+        src = &vtx->v;
+        for (j = 0; j < vtxCount; j++) {
+            *(dst++) = *(src++);
         }
     }
-    HuMemFree(temp_s7);
-    return var_s2;
+    HuMemFree(vtxBuf);
+    return strips;
 }
 
-void func_8010DAE8_baby_bowser_broadside(s32 arg0, BroadsideTask *task) {
-    D_80110020_baby_bowser_broadside = HuMemAllocTag(0xAB0, 31000);
-    memset(D_80110020_baby_bowser_broadside, 0, 0xAB0);
-    task->func = func_8010DE70_baby_bowser_broadside;
+// Allocate the collision shapes and start updating them.
+void m212_InitColliders(s32 unused, BroadsideTask *task) {
+    m212_colliders = HuMemAllocTag(0xAB0, 31000);
+    memset(m212_colliders, 0, 0xAB0);
+    task->func = m212_UpdateColliders;
 }
 
-s16 func_8010DB38_baby_bowser_broadside(s16 model, Vec *points, s16 count, f32 unkDC, f32 speed, u32 flags) {
-    BroadsideMover *mover = D_80110020_baby_bowser_broadside;
+// Add a collision shape, following a model unless it is -1. Returns its index.
+s16 m212_AddCollider(s16 model, Vec *points, s16 count, f32 radius, f32 height, u32 flags) {
+    BroadsideMover *mover = m212_colliders;
     HmfModel *hmf;
     s16 i;
 
@@ -1072,11 +1104,11 @@ s16 func_8010DB38_baby_bowser_broadside(s16 model, Vec *points, s16 count, f32 u
                 mover->rotZ = &hmf->rot.z;
             }
             memcpy(mover->points, points, count * sizeof(Vec));
-            mover->unkDC = unkDC;
-            mover->speed = speed;
+            mover->radius = radius;
+            mover->height = height;
             mover->count = count;
             if ((flags & 0x700) <= 0x100) {
-                func_8010F3C4_baby_bowser_broadside(mover->points, &mover->plane);
+                m212_CalcPlane(mover->points, &mover->plane);
                 mover->flags = flags;
             } else {
                 flags &= ~4;
@@ -1089,9 +1121,10 @@ s16 func_8010DB38_baby_bowser_broadside(s16 model, Vec *points, s16 count, f32 u
     return i;
 }
 
-s16 func_8010DC88_baby_bowser_broadside(s16 parent, u32 flags) {
-    BroadsideMover *mover = D_80110020_baby_bowser_broadside;
-    BroadsideMover *src = &D_80110020_baby_bowser_broadside[parent];
+// Add a shape that shares another one's position, with its own flags.
+s16 m212_AddColliderCopy(s16 parent, u32 flags) {
+    BroadsideMover *mover = m212_colliders;
+    BroadsideMover *src = &m212_colliders[parent];
     s16 i;
 
     for (i = 0; i < 12; i++, mover++) {
@@ -1104,8 +1137,8 @@ s16 func_8010DC88_baby_bowser_broadside(s16 parent, u32 flags) {
             mover->rotY = src->rotY;
             mover->rotZ = src->rotZ;
             memcpy(mover->points, src->points, src->count * sizeof(Vec));
-            mover->unkDC = src->unkDC;
-            mover->speed = src->speed;
+            mover->radius = src->radius;
+            mover->height = src->height;
             mover->count = src->count;
             if ((flags & 0x700) <= 0x100) {
                 mover->plane.dir = src->plane.dir;
@@ -1121,23 +1154,25 @@ s16 func_8010DC88_baby_bowser_broadside(s16 parent, u32 flags) {
     return i;
 }
 
-void func_8010DDDC_baby_bowser_broadside(s16 id, Vec *points, f32 speed) {
+// Change a shape's points.
+void m212_SetColliderPoints(s16 id, Vec *points, f32 height) {
     BroadsideMover *movers;
     BroadsideMover *mover;
 
     if (id < 12) {
-        movers = D_80110020_baby_bowser_broadside;
+        movers = m212_colliders;
         mover = (BroadsideMover *)(id * sizeof(BroadsideMover) + (u32)movers);
         if (mover->active) {
             memcpy(mover->points, points, mover->count * sizeof(Vec));
-            mover->speed = speed;
-            func_8010F3C4_baby_bowser_broadside(mover->points, &mover->plane);
+            mover->height = height;
+            m212_CalcPlane(mover->points, &mover->plane);
         }
     }
 }
 
-void func_8010DE70_baby_bowser_broadside(void) {
-    BroadsideMover *mover = D_80110020_baby_bowser_broadside;
+// Move the shapes with their models and rebuild their planes.
+void m212_UpdateColliders(void) {
+    BroadsideMover *mover = m212_colliders;
     s16 i;
 
     if (mover == NULL) {
@@ -1149,33 +1184,34 @@ void func_8010DE70_baby_bowser_broadside(void) {
         }
         if (!(mover->flags & 0x40)) {
             if (mover->flags & 8) {
-                func_8010FB74_baby_bowser_broadside(*mover->x, *mover->y, *mover->z, *mover->rotX, *mover->rotY, *mover->rotZ, mover->mtx);
-                func_8010FC2C_baby_bowser_broadside(mover->points, mover->count, mover->mtx, mover->world);
+                m212_MakeModelMtx(*mover->x, *mover->y, *mover->z, *mover->rotX, *mover->rotY, *mover->rotZ, mover->mtx);
+                m212_TransformPoints(mover->points, mover->count, mover->mtx, mover->world);
             } else {
-                func_8010F878_baby_bowser_broadside(mover->mtx);
-                func_8010FC2C_baby_bowser_broadside(mover->points, mover->count, mover->mtx, mover->world);
+                m212_MakeIdentityMtx(mover->mtx);
+                m212_TransformPoints(mover->points, mover->count, mover->mtx, mover->world);
             }
             if (mover->flags & 4) {
-                func_8010F3C4_baby_bowser_broadside(mover->world, &mover->plane);
+                m212_CalcPlane(mover->world, &mover->plane);
             }
         } else {
-            memcpy(mover->world, D_80110020_baby_bowser_broadside[mover->parent].world, mover->count * sizeof(Vec));
+            memcpy(mover->world, m212_colliders[mover->parent].world, mover->count * sizeof(Vec));
             if (mover->flags & 4) {
-                mover->plane = D_80110020_baby_bowser_broadside[mover->parent].plane;
+                mover->plane = m212_colliders[mover->parent].plane;
             }
         }
     }
 }
 
-void func_8010E018_baby_bowser_broadside(BroadsideTrail *trail, s32 length, f32 arg2, s16 arg3) {
+// Set up a moving ball and its list of shapes to test.
+void m212_InitMover(BroadsideTrail *trail, s32 shapeCount, f32 radius, s16 model) {
     if (trail != NULL) {
-        trail->count = length + 1;
+        trail->count = shapeCount + 1;
         trail->buf = HuMemAllocTag(trail->count * sizeof(s16), 0x7918);
         memset(trail->buf, -1, trail->count * sizeof(s16));
         trail->pos.x = trail->pos.y = trail->pos.z = 0.0f;
         trail->rot.x = trail->rot.y = trail->rot.z = 0.0f;
-        trail->unk24 = arg2;
-        trail->unk28 = arg3;
+        trail->radius = radius;
+        trail->model = model;
     }
 }
 
@@ -1207,17 +1243,18 @@ typedef struct PuddleMover {
 struct PuddlePlane;
 struct PuddlePoly;
 
-s16 func_8010E348_baby_bowser_broadside(PuddleCollider *col, PuddleMover *m);
-s16 func_8010E538_baby_bowser_broadside(PuddleCollider *col, PuddleMover *m);
-s16 func_8010E710_baby_bowser_broadside(struct PuddlePlane *plane, PuddleMover *m);
-s16 func_8010EDC0_baby_bowser_broadside(struct PuddlePoly *p, Object *m);
+s16 m212_CollideCylinder(PuddleCollider *col, PuddleMover *m);
+s16 m212_CollideSphere(PuddleCollider *col, PuddleMover *m);
+s16 m212_CollidePlane(struct PuddlePlane *plane, PuddleMover *m);
+s16 m212_CollidePolygonXZ(struct PuddlePoly *p, Object *m);
 
-void func_8010E0B0_baby_bowser_broadside(PuddleMover *m) {
+// Test a ball against its shapes, record what it hit and move it.
+void m212_MoveAndCollide(PuddleMover *m) {
     PuddleCollider *col;
     s16 id;
     s16 i;
 
-    if (D_80110020_baby_bowser_broadside == NULL) {
+    if (m212_colliders == NULL) {
         return;
     }
     m->hitCylinder = 0;
@@ -1235,12 +1272,12 @@ void func_8010E0B0_baby_bowser_broadside(PuddleMover *m) {
         if (id == -1) {
             continue;
         }
-        col = (PuddleCollider *)&D_80110020_baby_bowser_broadside[id];
+        col = (PuddleCollider *)&m212_colliders[id];
         if (col->flags & 1) {
             continue;
         }
         if (col->flags & 0x400) {
-            if (func_8010E348_baby_bowser_broadside(col, m)) {
+            if (m212_CollideCylinder(col, m)) {
                 if (col->flags & 0x80) {
                     m->flags |= 1;
                 } else {
@@ -1248,7 +1285,7 @@ void func_8010E0B0_baby_bowser_broadside(PuddleMover *m) {
                 }
             }
         } else if (col->flags & 0x200) {
-            if (func_8010E538_baby_bowser_broadside(col, m)) {
+            if (m212_CollideSphere(col, m)) {
                 if (col->flags & 0x80) {
                     m->flags |= 1;
                 } else {
@@ -1256,11 +1293,11 @@ void func_8010E0B0_baby_bowser_broadside(PuddleMover *m) {
                 }
             }
         } else if (col->flags & 0x100) {
-            if (func_8010E710_baby_bowser_broadside((struct PuddlePlane *)col, m)) {
+            if (m212_CollidePlane((struct PuddlePlane *)col, m)) {
                 m->hitPlane = i;
             }
         } else {
-            if (func_8010EDC0_baby_bowser_broadside((struct PuddlePoly *)col, (Object *)m)) {
+            if (m212_CollidePolygonXZ((struct PuddlePoly *)col, (Object *)m)) {
                 if (col->flags & 0x80) {
                     m->flags |= 1;
                 } else {
@@ -1279,7 +1316,8 @@ void func_8010E0B0_baby_bowser_broadside(PuddleMover *m) {
     }
 }
 
-s16 func_8010E348_baby_bowser_broadside(PuddleCollider *col, PuddleMover *m) {
+// Test a ball against an upright cylinder and push it out.
+s16 m212_CollideCylinder(PuddleCollider *col, PuddleMover *m) {
     f32 range[2];
     Vec pos;
     Vec vel;
@@ -1332,7 +1370,8 @@ s16 func_8010E348_baby_bowser_broadside(PuddleCollider *col, PuddleMover *m) {
     return 1;
 }
 
-s16 func_8010E538_baby_bowser_broadside(PuddleCollider *col, PuddleMover *m) {
+// Test a ball against a sphere and push it out.
+s16 m212_CollideSphere(PuddleCollider *col, PuddleMover *m) {
     Vec pos;
     Vec vel;
     Vec next;
@@ -1390,10 +1429,11 @@ typedef struct PuddlePlane {
     /* 0xD8 */ s8 axis;
 } PuddlePlane;
 
-f32 func_8010ED1C_baby_bowser_broadside(BroadsideMover *mover, Vec *pos);
-s16 func_8010E9FC_baby_bowser_broadside(PuddlePlane *p, Vec *pos);
+f32 m212_PlaneDistance(BroadsideMover *mover, Vec *pos);
+s16 m212_PointInPolygon(PuddlePlane *p, Vec *pos);
 
-s16 func_8010E710_baby_bowser_broadside(PuddlePlane *plane, PuddleMover *m) {
+// Test a ball against a flat four-sided face and push it out.
+s16 m212_CollidePlane(PuddlePlane *plane, PuddleMover *m) {
     Vec n;
     Vec pos;
     Vec vel;
@@ -1426,7 +1466,7 @@ s16 func_8010E710_baby_bowser_broadside(PuddlePlane *plane, PuddleMover *m) {
     next.z = pos.z + vel.z;
     if (!(plane->flags & 0x20)) {
         side = n.x * next.x + n.y * next.y + n.z * next.z + d;
-        dist = func_8010ED1C_baby_bowser_broadside((BroadsideMover *)plane, &next);
+        dist = m212_PlaneDistance((BroadsideMover *)plane, &next);
         if (side > 0.0f) {
             radius = m->radius;
             if ((dist > 0.0f) ? (radius <= dist) : (radius <= -dist)) {
@@ -1434,7 +1474,7 @@ s16 func_8010E710_baby_bowser_broadside(PuddlePlane *plane, PuddleMover *m) {
             }
         }
     } else {
-        dist = func_8010ED1C_baby_bowser_broadside((BroadsideMover *)plane, &next);
+        dist = m212_PlaneDistance((BroadsideMover *)plane, &next);
         radius = m->radius;
         if ((dist > 0.0f) ? (radius <= dist) : (radius <= -dist)) {
             return 0;
@@ -1443,7 +1483,7 @@ s16 func_8010E710_baby_bowser_broadside(PuddlePlane *plane, PuddleMover *m) {
     hit.x = -n.x * dist + next.x;
     hit.y = -n.y * dist + next.y;
     hit.z = -n.z * dist + next.z;
-    result = func_8010E9FC_baby_bowser_broadside(plane, &hit);
+    result = m212_PointInPolygon(plane, &hit);
     if (result != 0) {
         if (plane->flags & 0x10) {
             return 1;
@@ -1461,7 +1501,8 @@ s16 func_8010E710_baby_bowser_broadside(PuddlePlane *plane, PuddleMover *m) {
     return result;
 }
 
-s16 func_8010E9FC_baby_bowser_broadside(PuddlePlane *p, Vec *pos) {
+// Whether a point lies inside a face. The top-down case also runs the front-on test.
+s16 m212_PointInPolygon(PuddlePlane *p, Vec *pos) {
     Vec e;
     Vec d;
     s16 i;
@@ -1520,7 +1561,8 @@ s16 func_8010E9FC_baby_bowser_broadside(PuddlePlane *p, Vec *pos) {
     return 1;
 }
 
-f32 func_8010ED1C_baby_bowser_broadside(BroadsideMover *mover, Vec *pos) {
+// Distance from a point to a face's plane.
+f32 m212_PlaneDistance(BroadsideMover *mover, Vec *pos) {
     f32 x = pos->x;
     f32 y = pos->y;
     f32 z = pos->z;
@@ -1542,9 +1584,10 @@ typedef struct PuddlePoly {
     /* 0xC4 */ f32 height;
 } PuddlePoly;
 
-f32 func_8010F004_baby_bowser_broadside(Object *obj, Vec *a, Vec *b);
+f32 m212_EdgeSide(Object *obj, Vec *a, Vec *b);
 
-s16 func_8010EDC0_baby_bowser_broadside(PuddlePoly *p, Object *m) {
+// Whether an object is inside a polygon seen from above, and low enough.
+s16 m212_CollidePolygonXZ(PuddlePoly *p, Object *m) {
     f32 side;
     f32 d;
     s16 i;
@@ -1553,7 +1596,7 @@ s16 func_8010EDC0_baby_bowser_broadside(PuddlePoly *p, Object *m) {
     if (!(p->flags & 2) && m->coords.y > p->height) {
         return 0;
     }
-    side = func_8010F004_baby_bowser_broadside(m, &p->pts[0], &p->pts[1]);
+    side = m212_EdgeSide(m, &p->pts[0], &p->pts[1]);
     if (side == 0.0f) {
         return 0;
     }
@@ -1563,7 +1606,7 @@ s16 func_8010EDC0_baby_bowser_broadside(PuddlePoly *p, Object *m) {
             if (next == p->count) {
                 next = 0;
             }
-            d = func_8010F004_baby_bowser_broadside(m, &p->pts[i], &p->pts[next]);
+            d = m212_EdgeSide(m, &p->pts[i], &p->pts[next]);
             if (d == 0.0f) {
                 return 1;
             }
@@ -1577,7 +1620,7 @@ s16 func_8010EDC0_baby_bowser_broadside(PuddlePoly *p, Object *m) {
             if (next == p->count) {
                 next = 0;
             }
-            d = func_8010F004_baby_bowser_broadside(m, &p->pts[i], &p->pts[next]);
+            d = m212_EdgeSide(m, &p->pts[i], &p->pts[next]);
             if (d == 0.0f) {
                 return 1;
             }
@@ -1589,7 +1632,8 @@ s16 func_8010EDC0_baby_bowser_broadside(PuddlePoly *p, Object *m) {
     return 1;
 }
 
-f32 func_8010F004_baby_bowser_broadside(Object *obj, Vec *a, Vec *b) {
+// Which side of an edge an object is on, seen from above.
+f32 m212_EdgeSide(Object *obj, Vec *a, Vec *b) {
     Vec origin;
     Vec da;
     Vec db;
@@ -1603,7 +1647,8 @@ f32 func_8010F004_baby_bowser_broadside(Object *obj, Vec *a, Vec *b) {
     return da.z * db.x - da.x * db.z;
 }
 
-u8 func_8010F060_baby_bowser_broadside(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
+// Step a value from start to end. Returns TRUE on arriving.
+u8 m212_CalcLerp(f32 *out, u8 *timer, f32 start, f32 end, f32 duration) {
     f32 t = *timer / duration;
 
     *out = start + (end - start) * t;
@@ -1615,14 +1660,16 @@ u8 func_8010F060_baby_bowser_broadside(f32 *out, u8 *timer, f32 start, f32 end, 
     return FALSE;
 }
 
-f32 func_8010F0D8_baby_bowser_broadside(f32 t, f32 p0, f32 p1, f32 p2) {
+// Point on a curve through three control values.
+f32 m212_CalcQuadraticBezier(f32 t, f32 p0, f32 p1, f32 p2) {
     if (t > 1.0f) {
         t = 1.0f;
     }
     return (1.0f - t) * (1.0f - t) * p0 + 2.0f * (1.0f - t) * t * p1 + t * t * p2;
 }
 
-void func_8010F144_baby_bowser_broadside(s16 *out, s16 n) {
+// Fisher-Yates shuffle on [0, n-1].
+void m212_MakeRandPermutation(s16 *out, s16 n) {
     s16 temp;
     s16 i;
 
@@ -1638,7 +1685,8 @@ void func_8010F144_baby_bowser_broadside(s16 *out, s16 n) {
     }
 }
 
-void func_8010F250_baby_bowser_broadside(omObjData *object) {
+// Copy the model's position, rotation and scale to the object.
+void m212_SyncWithModel(omObjData *object) {
     HmfModel *model = &HmfModelData[object->model[0]];
 
     object->scale.x = model->scale.x;
@@ -1670,7 +1718,8 @@ void func_8010F250_baby_bowser_broadside(omObjData *object) {
     object->rot.z = model->rot.z;
 }
 
-void func_8010F3C4_baby_bowser_broadside(Vec *tri, BroadsidePlane *plane) {
+// Plane through three points, and the axis it faces most.
+void m212_CalcPlane(Vec *tri, BroadsidePlane *plane) {
     f32 n[3];
     f32 e1x, e1y, e1z;
     f32 e2x, e2y, e2z;
@@ -1709,7 +1758,8 @@ void func_8010F3C4_baby_bowser_broadside(Vec *tri, BroadsidePlane *plane) {
     plane->axis = best;
 }
 
-void func_8010F5C8_baby_bowser_broadside(Vec from, Vec to, f32 *out) {
+// Angles pointing from one point to another.
+void m212_CalcPitchAndYaw(Vec from, Vec to, f32 *out) {
     Vec direction;
     f32 fullRot = 360.0f;
     f32 pitch;
@@ -1736,7 +1786,8 @@ void func_8010F5C8_baby_bowser_broadside(Vec from, Vec to, f32 *out) {
 
 #define ABS(x) ((x) > 0 ? (x) : -(x))
 
-void func_8010F6F8_baby_bowser_broadside(f32 *a, f32 *b) {
+// Wrap two angles so that they are no more than 180 degrees apart.
+void m212_AlignAngles(f32 *a, f32 *b) {
     f32 diff;
 
     while (*b < 0.0f) {
@@ -1761,7 +1812,8 @@ void func_8010F6F8_baby_bowser_broadside(f32 *a, f32 *b) {
     }
 }
 
-void func_8010F878_baby_bowser_broadside(HuMtx4F mtx) {
+// Identity matrix.
+void m212_MakeIdentityMtx(HuMtx4F mtx) {
     f32 *elems = (f32 *)mtx;
     s16 i;
     s16 j;
@@ -1774,30 +1826,34 @@ void func_8010F878_baby_bowser_broadside(HuMtx4F mtx) {
     }
 }
 
-void func_8010F900_baby_bowser_broadside(HuMtx4F mtx, f32 x, f32 y, f32 z) {
-    func_8010F878_baby_bowser_broadside(mtx);
+// Translation matrix.
+void m212_MakeTransMtx(HuMtx4F mtx, f32 x, f32 y, f32 z) {
+    m212_MakeIdentityMtx(mtx);
     mtx[3][0] = x;
     mtx[3][1] = y;
     mtx[3][2] = z;
 }
 
-void func_8010F958_baby_bowser_broadside(HuMtx4F mtx, f32 angle) {
-    func_8010F878_baby_bowser_broadside(mtx);
+// Rotation matrix about X.
+void m212_MakeRotXMtx(HuMtx4F mtx, f32 angle) {
+    m212_MakeIdentityMtx(mtx);
     mtx[1][1] = cosdf(angle);
     mtx[1][2] = sindf(angle);
     mtx[2][1] = -sindf(angle);
     mtx[2][2] = cosdf(angle);
 }
 
-void func_8010F9C0_baby_bowser_broadside(HuMtx4F mtx, f32 angle) {
-    func_8010F878_baby_bowser_broadside(mtx);
+// Rotation matrix about Y.
+void m212_MakeRotYMtx(HuMtx4F mtx, f32 angle) {
+    m212_MakeIdentityMtx(mtx);
     mtx[0][0] = cosdf(angle);
     mtx[0][2] = -sindf(angle);
     mtx[2][0] = sindf(angle);
     mtx[2][2] = cosdf(angle);
 }
 
-void func_8010FA28_baby_bowser_broadside(f32 a[4][4], f32 b[4][4], f32 *out) {
+// Multiply two matrices.
+void m212_MultiplyMtx(f32 a[4][4], f32 b[4][4], f32 *out) {
     s16 i;
     s16 j;
 
@@ -1808,26 +1864,29 @@ void func_8010FA28_baby_bowser_broadside(f32 a[4][4], f32 b[4][4], f32 *out) {
     }
 }
 
-void func_8010FADC_baby_bowser_broadside(f32 mtx[4][4], f32 *out) {
+// Turn a matrix's translation by its rotation.
+void m212_RotateOffset(f32 mtx[4][4], f32 *out) {
     *out++ = mtx[3][0] * mtx[0][0] + mtx[3][1] * mtx[1][0] + mtx[3][2] * mtx[2][0];
     *out++ = mtx[3][0] * mtx[0][1] + mtx[3][1] * mtx[1][1] + mtx[3][2] * mtx[2][1];
     *out = mtx[3][0] * mtx[0][2] + mtx[3][1] * mtx[1][2] + mtx[3][2] * mtx[2][2];
 }
 
-void func_8010FB74_baby_bowser_broadside(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 out[4][4]) {
+// Matrix from a position and X and Y rotations. The Z rotation is ignored.
+void m212_MakeModelMtx(f32 x, f32 y, f32 z, f32 rx, f32 ry, f32 rz, f32 out[4][4]) {
     f32 trans[4][4];
     f32 rotX[4][4];
     f32 rotY[4][4];
     f32 tmp[4][4];
 
-    func_8010F900_baby_bowser_broadside(trans, x, y, z);
-    func_8010F958_baby_bowser_broadside(rotX, rx);
-    func_8010F9C0_baby_bowser_broadside(rotY, ry);
-    func_8010FA28_baby_bowser_broadside(rotX, rotY, (f32 *)tmp);
-    func_8010FA28_baby_bowser_broadside(tmp, trans, (f32 *)out);
+    m212_MakeTransMtx(trans, x, y, z);
+    m212_MakeRotXMtx(rotX, rx);
+    m212_MakeRotYMtx(rotY, ry);
+    m212_MultiplyMtx(rotX, rotY, (f32 *)tmp);
+    m212_MultiplyMtx(tmp, trans, (f32 *)out);
 }
 
-void func_8010FC2C_baby_bowser_broadside(Vec *in, s16 count, f32 mtx[4][4], Vec *out) {
+// Apply a matrix to a list of points.
+void m212_TransformPoints(Vec *in, s16 count, f32 mtx[4][4], Vec *out) {
     s16 i;
 
     for (i = 0; i < count; i++) {

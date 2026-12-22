@@ -1,6 +1,17 @@
 #include "common.h"
 #include "mallocblock.h"
 
+// Model engine internals: the code under hmfman.c.
+//   Graphics buffers for each frame, and building each object's display list.
+//   Matrices for a model's hierarchy, either a sibling/child list (hmf->unk80 == -1)
+//   or a tree of nodes.
+//   Sorting objects by microcode and distance, then drawing them for a camera.
+//   Motions: loading them, sampling their curves and blending two.
+//
+// Motion attribute bits: 1 and 8 stop the time, 2 loop, 4 play backwards.
+// Object flag bits seen here: 0x20000 face groups,
+// 0x70000000 billboard (rotation cancelled), 0x06000000 highlight, 0x08000000 reflection.
+
 extern Gfx *gMainGfxPos;
 extern u8 D_800CC0A8_main;
 extern s32 D_800A0AE8_main[];
@@ -83,19 +94,20 @@ void HmfLightInit(void);
 void func_80031560_main(void);
 void func_80030040_main(void);
 
-void func_800222B0_main(HuAllocFunc malloc, HuFreeFunc free, u16 arg2, u16 arg3, u16 arg4, u8 arg5) {
+// Start the graphics memory: heap, per-frame buffers, sort lists, lights and defaults.
+void func_800222B0_main(HuAllocFunc malloc, HuFreeFunc free, u16 vtxBufNum, u16 gfxBufNum, u16 mtxBufNum, u8 frameNum) {
     s16 i;
 
-    D_800D1FF0_main = arg5;
+    D_800D1FF0_main = frameNum;
     D_800D2008_main = 0;
     HuMemInit(malloc, free);
-    D_800D1FEE_main = arg2;
-    D_800C9528_main = arg4;
-    D_800D5306_main = arg3;
-    for (i = 0; i < arg5; i++) {
-        D_800D6A98_main[i] = HuMemAlloc(arg2 * 16);
-        D_800CD1B8_main[i] = HuMemAlloc(arg4 * 64);
-        D_800D1F38_main[i] = HuMemAlloc(arg3 * 8);
+    D_800D1FEE_main = vtxBufNum;
+    D_800C9528_main = mtxBufNum;
+    D_800D5306_main = gfxBufNum;
+    for (i = 0; i < frameNum; i++) {
+        D_800D6A98_main[i] = HuMemAlloc(vtxBufNum * 16);
+        D_800CD1B8_main[i] = HuMemAlloc(mtxBufNum * 64);
+        D_800D1F38_main[i] = HuMemAlloc(gfxBufNum * 8);
     }
     for (i = 0; i < 8; i++) {
         D_800D2070_main[i] = HuMemAlloc(D_800A0AD0_main[i] * 8);
@@ -136,6 +148,7 @@ extern u8 D_800CE19A_main;
 void func_800123F4_main(void);
 void HmfLightClose(void);
 
+// Start a new frame: switch to the next set of vertex, matrix and command buffers.
 void func_800224BC_main(void) {
     HuMemCleanUp();
     if (D_800D20EE_main != 0) {
@@ -160,6 +173,7 @@ void func_800224BC_main(void) {
 extern s16 D_800D6AC8_main[];
 extern s16 D_800D5564_main;
 
+// Empty the draw sort lists.
 void func_800225D4_main(void) {
     s16 i;
 
@@ -196,6 +210,7 @@ void HmfLightReset(void);
 void func_8002D094_main(Gfx **gfx, s16 n, u32 color);
 void func_800257BC_main(HmfData *hmf, s16 idx);
 
+// Build the display lists and vertex data for every object of a model.
 void func_80022660_main(HmfData *hmf) {
     s16 savedVtxNum;
     s16 maxGfx;
@@ -355,6 +370,7 @@ void func_80022660_main(HmfData *hmf) {
     gMainGfxPos = savedGfx;
 }
 
+// Allocate the face group table if any object needs it.
 void func_80022F08_main(HmfData *hmf) {
     s16 flag;
     s16 i;
@@ -375,6 +391,7 @@ void func_80022F08_main(HmfData *hmf) {
     }
 }
 
+// Compute the center of each face group.
 void func_80022FF4_main(HmfData *hmf) {
     HmfFace *face;
     s16 *idx;
@@ -405,33 +422,34 @@ void func_80022FF4_main(HmfData *hmf) {
     }
 }
 
-void func_800230F8_main(HmfData *arg0) {
+// Give each animated texture its segment slots. Entries with the same texture share them.
+void func_800230F8_main(HmfData *hmf) {
     s16 textureIndex;
     s16 i, j;
 
     textureIndex = 4; // TODO: why does this start at 4?
 
-    for (i = 0; i < arg0->unk12; i++) {
+    for (i = 0; i < hmf->unk12; i++) {
         /* Skip entries marked as 0xFF */
-        if (arg0->unk84[i].unk9 == 0xFF) {
+        if (hmf->unk84[i].unk9 == 0xFF) {
             continue;
         }
 
         /* Find first entry with different unkC value */
         for (j = 0; j < i; j++) {
-            if (arg0->unk84[i].unkC == arg0->unk84[j].unkC) {
+            if (hmf->unk84[i].unkC == hmf->unk84[j].unkC) {
                 break;
             }
         }
 
         /* Copy or assign texture indices */
         if (j != i) {
-            arg0->unk84[i].unk3 = arg0->unk84[j].unk3;
-            arg0->unk84[i].unk4 = arg0->unk84[j].unk4;
+            hmf->unk84[i].unk3 = hmf->unk84[j].unk3;
+            hmf->unk84[i].unk4 = hmf->unk84[j].unk4;
         } else {
-            arg0->unk84[i].unk3 = textureIndex++;
-            if (arg0->unk84[i].unkC->unk_30 != NULL) {
-                arg0->unk84[i].unk4 = textureIndex++;
+            hmf->unk84[i].unk3 = textureIndex++;
+            if (hmf->unk84[i].unkC->unk_30 != NULL) {
+                hmf->unk84[i].unk4 = textureIndex++;
             }
 
             if (textureIndex > 16) {
@@ -442,49 +460,51 @@ void func_800230F8_main(HmfData *arg0) {
     }
 }
 
-s32 func_80023264_main(HmfData *arg0) {
-    s32 var_s2;
+// Free a model's vertices and display lists and build them again.
+// Returns 1 if it had private vertex buffers.
+s32 func_80023264_main(HmfData *hmf) {
+    s32 hadPrivate;
     s16 i;
 
-    var_s2 = 0;
-    if (arg0->unk40 != NULL) {
-        for (i = 0; i < ARRAY_COUNT(arg0->unk44); i++) {
-            if (arg0->unk40 != arg0->unk44[i]) {
-                if (arg0->unk0A != 0) {
-                    func_80019C00_main(arg0->unk44[i]);
+    hadPrivate = 0;
+    if (hmf->unk40 != NULL) {
+        for (i = 0; i < ARRAY_COUNT(hmf->unk44); i++) {
+            if (hmf->unk40 != hmf->unk44[i]) {
+                if (hmf->unk0A != 0) {
+                    func_80019C00_main(hmf->unk44[i]);
                 } else {
-                    HuMemFree(arg0->unk44[i]);
+                    HuMemFree(hmf->unk44[i]);
                 }
-                arg0->unk44[i] = arg0->unk40;
-                var_s2 = 1;
+                hmf->unk44[i] = hmf->unk40;
+                hadPrivate = 1;
             }
         }
 
-        if (arg0->unk0A != 0) {
-            func_80019C00_main(arg0->unk40);
+        if (hmf->unk0A != 0) {
+            func_80019C00_main(hmf->unk40);
         } else {
-            HuMemFree(arg0->unk40);
+            HuMemFree(hmf->unk40);
         }
     }
-    if (arg0->unk3C != NULL) {
-        for (i = 0; i < arg0->unk10; i++) {
-            if (arg0->unk0A != 0) {
-                func_80019C00_main(arg0->unk3C->unk00[i]);
+    if (hmf->unk3C != NULL) {
+        for (i = 0; i < hmf->unk10; i++) {
+            if (hmf->unk0A != 0) {
+                func_80019C00_main(hmf->unk3C->unk00[i]);
             } else {
-                HuMemFree(arg0->unk3C->unk00[i]);
+                HuMemFree(hmf->unk3C->unk00[i]);
             }
         }
 
-        if (arg0->unk0A != 0) {
-            func_80019C00_main(arg0->unk3C);
+        if (hmf->unk0A != 0) {
+            func_80019C00_main(hmf->unk3C);
         } else {
-            HuMemFree(arg0->unk3C);
+            HuMemFree(hmf->unk3C);
         }
     }
-    D_800D5204_main = arg0->unk0E;
-    D_800CDD6A_main = arg0->unk0E + 1;
-    func_80022660_main(arg0);
-    return var_s2;
+    D_800D5204_main = hmf->unk0E;
+    D_800CDD6A_main = hmf->unk0E + 1;
+    func_80022660_main(hmf);
+    return hadPrivate;
 }
 
 extern u8 D_800CD6A6_main;
@@ -501,24 +521,25 @@ void func_8002DFF8_main(HmfData *, f32, HmfModelData_Unk64_Unk8C_Struct *, s32);
 void func_8002EAC0_main(HmfData *, f32, f32);
 s32 func_8002C4C0_main(HmfData *arg0, s16 arg1, s32 arg2, s32 arg3);
 
-void func_80023404_main(HmfData *hmf, f32 (*arg1)[4], f32 (*arg2)[4]) {
+// Compute the matrices of one model and queue its objects for drawing.
+void func_80023404_main(HmfData *hmf, f32 (*viewMtx)[4], f32 (*scaleMtx)[4]) {
     f32 mtx[4][4];
 
     if (hmf->unk14 == 0) {
         return;
     }
-    func_8002367C_main(D_800D5A00_main[0], arg1);
+    func_8002367C_main(D_800D5A00_main[0], viewMtx);
     D_800D138A_main = 1;
     guMtxIdentF(D_800D5A00_main[1]);
     D_800D5214_main = 0;
-    func_8002367C_main(D_800D41F0_main[0], arg2);
+    func_8002367C_main(D_800D41F0_main[0], scaleMtx);
     if (hmf->unk01 & 4) {
         if (hmf->unk60->unk50 & 0x70000000) {
-            func_8002C4C0_main(hmf, 0, (s32)arg1, (s32)mtx);
-            func_80018044_main(arg2, mtx, arg1);
+            func_8002C4C0_main(hmf, 0, (s32)viewMtx, (s32)mtx);
+            func_80018044_main(scaleMtx, mtx, viewMtx);
         }
-        func_800898F0_main((Mtx *)arg1, (Mtx *)MTXBuf + MTXBufNum);
-        func_80024DF0_main(hmf, 0, (Mtx *)MTXBuf + MTXBufNum++, (Mtx *)arg1);
+        func_800898F0_main((Mtx *)viewMtx, (Mtx *)MTXBuf + MTXBufNum);
+        func_80024DF0_main(hmf, 0, (Mtx *)MTXBuf + MTXBufNum++, (Mtx *)viewMtx);
         return;
     }
     if (hmf->unk80 == (HmfData_Unk80_Entry *)-1) {
@@ -563,6 +584,7 @@ void func_80023404_main(HmfData *hmf, f32 (*arg1)[4], f32 (*arg2)[4]) {
     }
 }
 
+// Copy a 4x4 matrix.
 void func_8002367C_main(f32 (*dst)[4], f32 (*src)[4]) {
     dst[0][0] = src[0][0];
     dst[0][1] = src[0][1];
@@ -604,6 +626,7 @@ typedef struct UnkHmfJoint {
 void func_8008A070_main(f32 (*)[4]);
 void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
 
+// Walk a sibling/child hierarchy, computing matrices and queuing objects.
 void func_80023700_main(HmfData *hmf, s16 idx) {
     f32 mtx[4][4];
     f32 tmp[4][4];
@@ -690,6 +713,7 @@ extern s16 D_800C9932_main;
 void func_80088700_main(f32 (*)[4], f32, f32, f32);
 void func_80088800_main(f32 (*)[4], f32, f32, f32);
 
+// Walk a node tree, computing matrices and queuing objects.
 void func_80023AF8_main(HmfData *hmf, s32 idx) {
     f32 mtx[4][4];
     f32 tmp[4][4];
@@ -781,6 +805,7 @@ void func_80023AF8_main(HmfData *hmf, s32 idx) {
 
 void func_80088700_main(f32 (*)[4], f32, f32, f32);
 
+// As func_80023AF8_main, reusing the node matrices already computed this frame.
 void func_8002404C_main(HmfData *hmf, s32 idx) {
     f32 mtx[4][4];
     f32 tmp[4][4];
@@ -834,6 +859,7 @@ void func_8002404C_main(HmfData *hmf, s32 idx) {
     }
 }
 
+// Short version for a model with a single node.
 void func_80024354_main(HmfData *hmf, s32 idx) {
     f32 mtx[4][4];
     f32 tmp[4][4];
@@ -915,16 +941,18 @@ void func_8002AFEC_main(s32 arg0, u32 flags, s16 arg2);
 void func_80033694_main(HmfData *hmf);
 void func_800257BC_main(HmfData *hmf, s16 idx);
 
-void func_80024814_main(HmfData *hmf, s16 idx, UnkHmfDrawArg *arg2) {
+// Draw one queued object: render state, then its display list.
+// Highlight objects are drawn twice when the model attributes are 0.
+void func_80024814_main(HmfData *hmf, s16 idx, UnkHmfDrawArg *entry) {
     HmfModelData_Unk64_Unk60_Struct *model;
-    HmfData_Unk88_Entry *color;
+    HmfData_Unk88_Entry *unused;
     s32 flags = hmf->unk60[idx].unk50;
 
     if (flags & 0x06000000) {
         if (D_800C9940_main == 0) {
             hmf->unk60[idx].unk50 = flags & ~0x06000000;
             gSPSegment(gMainGfxPos++, 1, osVirtualToPhysical(D_800D5308_main));
-            func_80024814_main(hmf, idx, arg2);
+            func_80024814_main(hmf, idx, entry);
             hmf->unk60[idx].unk50 = flags;
         } else {
             model = &hmf->unk60[idx];
@@ -940,7 +968,7 @@ void func_80024814_main(HmfData *hmf, s16 idx, UnkHmfDrawArg *arg2) {
             }
             gSPDisplayList(gMainGfxPos++, ((Gfx **)hmf->unk3C)[idx]);
             func_8002AFEC_main((s32)hmf, model->unk50, idx);
-            gSPMatrix(gMainGfxPos++, osVirtualToPhysical(arg2->unk44), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPMatrix(gMainGfxPos++, osVirtualToPhysical(entry->unk44), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
             gSPDisplayList(gMainGfxPos++, (*hmf->unkCC)[idx]);
             return;
         }
@@ -951,8 +979,8 @@ void func_80024814_main(HmfData *hmf, s16 idx, UnkHmfDrawArg *arg2) {
         func_80033694_main(hmf);
     }
     if (model->unk20 != -1 || (hmf->unk98 != NULL && (hmf->unk88[model->unk1E].unk09 & 4))) {
-        color = &hmf->unk88[model->unk1E];
-        gDPSetPrimColor(gMainGfxPos++, 0, 0, color->unk05, color->unk06, color->unk07, model->unk20);
+        unused = &hmf->unk88[model->unk1E];
+        gDPSetPrimColor(gMainGfxPos++, 0, 0, unused->unk05, unused->unk06, unused->unk07, model->unk20);
     }
     if (D_800C9940_main & 0x10000) {
         gDPSetEnvColor(gMainGfxPos++, hmf->unk02[4], hmf->unk02[5], hmf->unk02[6], hmf->unk02[7]);
@@ -981,6 +1009,7 @@ void func_80024814_main(HmfData *hmf, s16 idx, UnkHmfDrawArg *arg2) {
     }
 }
 
+// Queue an object using a fixed point matrix only.
 void func_80024D94_main(s32 arg0, s16 arg1, Mtx *arg2) {
     Mtx sp10;
 
@@ -1007,8 +1036,9 @@ typedef struct {
 
 extern s32 D_800C9940_main;
 
-void func_80024DF0_main(HmfData *hmf, s16 arg1, Mtx *arg2, Mtx *arg3) {
-    f32(*mf)[4] = (f32(*)[4])arg3;
+// Add an object to the draw list of its microcode. Flagged objects are sorted by distance.
+void func_80024DF0_main(HmfData *hmf, s16 objIdx, Mtx *mtx, Mtx *mtxF) {
+    f32(*mf)[4] = (f32(*)[4])mtxF;
     HmfSortNode *nodes;
     HmfSortNode *node;
     HmfSortEntry *entry;
@@ -1026,7 +1056,7 @@ void func_80024DF0_main(HmfData *hmf, s16 arg1, Mtx *arg2, Mtx *arg3) {
         return;
     }
     nodes = (HmfSortNode *)D_800D2070_main[kind];
-    if (hmf->unk60[arg1].unk50 & 0x81210000) {
+    if (hmf->unk60[objIdx].unk50 & 0x81210000) {
         x = mf[3][0];
         y = mf[3][1];
         z = mf[3][2];
@@ -1036,7 +1066,7 @@ void func_80024DF0_main(HmfData *hmf, s16 arg1, Mtx *arg2, Mtx *arg3) {
         } else {
             dist = 0.0f;
         }
-        flags = hmf->unk60[arg1].unk50;
+        flags = hmf->unk60[objIdx].unk50;
         if (flags & 0x80210000) {
             dist = 100000.0f - dist;
         } else if (flags & 0x01000000) {
@@ -1051,7 +1081,7 @@ void func_80024DF0_main(HmfData *hmf, s16 arg1, Mtx *arg2, Mtx *arg3) {
         i = nodes[0].next;
         dist = 0.0f;
     }
-    hmf->unk60[arg1].unk1D = count;
+    hmf->unk60[objIdx].unk1D = count;
     i = nodes[i].prev;
     node = &nodes[count];
     node->prev = i;
@@ -1062,11 +1092,11 @@ void func_80024DF0_main(HmfData *hmf, s16 arg1, Mtx *arg2, Mtx *arg3) {
     node->dist = dist;
     entry = &((HmfSortEntry *)D_800CC0BC_main)[D_800D5564_main];
     node->idx = D_800D5564_main++;
-    entry->unk44 = arg2;
+    entry->unk44 = mtx;
     entry->unk48 = hmf;
-    entry->unk00 = arg1;
+    entry->unk00 = objIdx;
     entry->unk50 = D_800C9940_main;
-    entry->unk4C = hmf->unk60[arg1].unk50;
+    entry->unk4C = hmf->unk60[objIdx].unk50;
     entry->unk54 = hmf->unkD0;
 }
 
@@ -1089,6 +1119,7 @@ void func_8002D094_main(Gfx **gfx, s16 n, u32 color);
 void func_8002AC5C_main(u32 flags);
 void func_8002AF40_main(void);
 
+// Draw the sorted lists for one camera. Returns where the last graphics task starts.
 Gfx *func_800250D4_main(s16 camera, Gfx *setup, Gfx *init) {
     s16 numLights;
     s16 drawn;
@@ -1221,6 +1252,7 @@ typedef struct HmfTexture {
 void func_800260F0_main(HmfData *hmf, s32 *flags);
 void func_80029FB4_main(HmfData *hmf, s16 idx);
 
+// Write the display list and vertices of one object from its faces.
 void func_800257BC_main(HmfData *hmf, s16 idx) {
     s16 i;
     s16 count;
@@ -1421,6 +1453,7 @@ void func_8002D094_main(Gfx **gfx, s16 n, u32 color);
                                            : 9)
 #endif
 
+// Set up material and texture for the next batch of faces.
 void func_800260F0_main(HmfData *hmf, s32 *flags) {
     HmfData_Unk88_Entry *mat;
     HmfData_Unk84_Entry *tex;
@@ -1793,6 +1826,7 @@ void func_800260F0_main(HmfData *hmf, s32 *flags) {
 
 extern s16 D_800CDD66_main;
 
+// Add the eight corners of the object's bounding box, used to cull it off screen.
 void func_80029FB4_main(HmfData *hmf, s16 idx) {
     s16 *p;
 
@@ -1852,6 +1886,7 @@ void func_80029FB4_main(HmfData *hmf, s16 idx) {
         cc |= (lo);           \
     }
 
+// Set the render mode for a material.
 void func_8002A358_main(HmfData_Unk88_Entry *mat, HmfData_Unk84_Entry *tex, u32 flags) {
     u8 mflags;
     s32 xlu;
@@ -2064,6 +2099,7 @@ extern u8 D_800D1F2A_main;
 extern u8 D_800D20A0_main;
 extern u8 D_800D211C_main;
 
+// Set texture filter and shading when they change.
 void func_8002AC5C_main(u32 flags) {
     u8 mode;
 
@@ -2104,6 +2140,7 @@ void func_8002AC5C_main(u32 flags) {
     }
 }
 
+// Set the clip ratio.
 void func_8002AF40_main(void) {
     gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNX, D_800A0AE8_main[D_800CC0A8_main * 2]);
     gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RNY, D_800A0AE8_main[D_800CC0A8_main * 2]);
@@ -2111,6 +2148,7 @@ void func_8002AF40_main(void) {
     gMoveWd(gMainGfxPos++, G_MW_CLIP, G_MWO_CLIP_RPY, D_800A0AE8_main[D_800CC0A8_main * 2 + 1]);
 }
 
+// Set the render state for an object's flags, if they changed.
 void func_8002AFEC_main(s32 arg0, u32 flags, s16 arg2) {
     if (D_800D1F74_main != flags || (flags & 0x0E000000)) {
         D_800D1F74_main = flags;
@@ -2135,6 +2173,7 @@ extern HuCamera *D_800D10F4_main;
 void func_8002B2AC_main(HmfTexture *tex, u8 cms, u8 cmt);
 void func_8007AB68_main(Mtx *m, LookAt *l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
 
+// Set up reflection mapping with the object's or model's texture.
 void func_8002B104_main(HmfData *hmf, s16 index) {
     Mtx mtx;
 
@@ -2170,6 +2209,7 @@ extern u32 D_800C952C_main;
                                : (n) < 257 ? 8 \
                                            : 9)
 
+// Load a texture and its palette.
 void func_8002B2AC_main(HmfTexture *tex, u8 cms, u8 cmt) {
 
     if (tex->fmt != G_IM_FMT_CI) {
@@ -2237,8 +2277,9 @@ extern s32 D_800D0440_main;
 extern u64 D_800CE2F0_main;
 extern u64 D_800D1FD0_main;
 
-void func_8002C0EC_main(s32 arg0, s16 index) {
-    HmfData *hmf = (HmfData *)arg0;
+// Set up a highlight from the current light and camera.
+void func_8002C0EC_main(s32 hmfAddr, s16 index) {
+    HmfData *hmf = (HmfData *)hmfAddr;
     Mtx mtx;
     Light *light;
     u8 *timg;
@@ -2268,11 +2309,13 @@ void func_8002C0EC_main(s32 arg0, s16 index) {
     D_800D1FD0_main = D_800CE2F0_main = 0xFFFFFFFF;
 }
 
-s32 func_8002C4C0_main(HmfData *arg0, s16 arg1, s32 arg2, s32 arg3) {
-    if (!(arg0->unk60[arg1].unk50 & 0x70000000)) {
+// For a billboard object, give the matrix that keeps only the translation.
+// Returns 0 for other objects.
+s32 func_8002C4C0_main(HmfData *hmf, s16 objIdx, s32 mtx, s32 out) {
+    if (!(hmf->unk60[objIdx].unk50 & 0x70000000)) {
         return 0;
     }
-    func_80018544_main(arg2, arg3);
+    func_80018544_main(mtx, out);
     return 1;
 }
 
@@ -2337,20 +2380,22 @@ void func_8002CDF4_main(UnkStruct_8002CAE4 *, s16);
 
 s32 func_8002C5B8_main(UnkStruct_8002CAE4 *, s16, s16);
 
-void func_8002C520_main(UnkStruct_8002CAE4 *arg0, s16 arg1, f32 (*arg2)[4]) {
+// Matrix of one entry in a sibling/child hierarchy.
+void func_8002C520_main(UnkStruct_8002CAE4 *hmf, s16 target, f32 (*out)[4]) {
     D_800D138A_main = 0;
     guMtxIdentF(D_800D5A00_main[0]);
-    if (arg0->unk80 == -1 && arg0->unk64 != 0) {
-        func_8002C5B8_main(arg0, 0, arg1);
-        func_8002367C_main(arg2, D_800D5A00_main[D_800D138A_main]);
+    if (hmf->unk80 == -1 && hmf->unk64 != 0) {
+        func_8002C5B8_main(hmf, 0, target);
+        func_8002367C_main(out, D_800D5A00_main[D_800D138A_main]);
     }
 }
 
 void func_80017CD0_main(f32 (*)[4], f32, f32, f32);
 
-s32 func_8002C5B8_main(UnkStruct_8002CAE4 *arg0, s16 idx, s16 target) {
+// Search for func_8002C520_main. Returns 0 when the target was reached.
+s32 func_8002C5B8_main(UnkStruct_8002CAE4 *hmf, s16 idx, s16 target) {
     f32 mtx[4][4];
-    UnkHmfObjXform *obj = &arg0->unk68[idx];
+    UnkHmfObjXform *obj = &hmf->unk68[idx];
     s8 pushed = 0;
 
     guMtxIdentF(mtx);
@@ -2359,7 +2404,7 @@ s32 func_8002C5B8_main(UnkStruct_8002CAE4 *arg0, s16 idx, s16 target) {
         pushed = 1;
     }
     if (obj->unk14 != 0.0f || obj->unk18 != 0.0f || obj->unk1C != 0.0f) {
-        arg0->unkD4(mtx, obj->unk14, obj->unk18, obj->unk1C);
+        hmf->unkD4(mtx, obj->unk14, obj->unk18, obj->unk1C);
         pushed = 1;
     }
     if (obj->unk20 != 1.0f || obj->unk24 != 1.0f || obj->unk28 != 1.0f) {
@@ -2373,18 +2418,19 @@ s32 func_8002C5B8_main(UnkStruct_8002CAE4 *arg0, s16 idx, s16 target) {
     if (target == idx) {
         return 0;
     }
-    if (obj->unk04 != 0 && func_8002C5B8_main(arg0, idx + obj->unk04, target) == 0) {
+    if (obj->unk04 != 0 && func_8002C5B8_main(hmf, idx + obj->unk04, target) == 0) {
         return 0;
     }
     if (pushed) {
         D_800D138A_main--;
     }
-    if (obj->unk02 != 0 && func_8002C5B8_main(arg0, idx + obj->unk02, target) == 0) {
+    if (obj->unk02 != 0 && func_8002C5B8_main(hmf, idx + obj->unk02, target) == 0) {
         return 0;
     }
     return 1;
 }
 
+// Index of the object with this name, or -1.
 s16 func_8002C834_main(HmfData *hmf, const char *name) {
     s16 id = func_80011460_main(name);
     s16 i;
@@ -2401,14 +2447,16 @@ s16 func_8002C834_main(HmfData *hmf, const char *name) {
     return i;
 }
 
-void func_8002C914_main(HmfData *hmf, const char *name, HmfData *arg2) {
+// func_8002C960_main with the object given by name.
+void func_8002C914_main(HmfData *hmf, const char *name, HmfData *other) {
     s16 index = func_8002C834_main(hmf, name);
 
     if (index != -1) {
-        func_8002C960_main(hmf, index, arg2);
+        func_8002C960_main(hmf, index, other);
     }
 }
 
+// Point the hierarchy at the object of the same name in another model's data.
 void func_8002C960_main(HmfData *hmf, s16 index, HmfData *other) {
     s16 key = hmf->unk60[index].unk26;
     s16 i;
@@ -2431,35 +2479,37 @@ void func_8002C960_main(HmfData *hmf, s16 index, HmfData *other) {
     }
 }
 
-void func_8002CAE4_main(UnkStruct_8002CAE4 *arg0) {
-    if (arg0->unk14 != 0) {
+// Update the node matrices without drawing.
+void func_8002CAE4_main(UnkStruct_8002CAE4 *hmf) {
+    if (hmf->unk14 != 0) {
         D_800D5214_main = 0;
         D_800D138A_main = 0;
         func_8008A070_main(D_800D5A00_main[0]);
-        if (arg0->unk80 == -1) {
-            if (arg0->unk64 != 0) {
-                func_8002CB6C_main(arg0, 0);
+        if (hmf->unk80 == -1) {
+            if (hmf->unk64 != 0) {
+                func_8002CB6C_main(hmf, 0);
             }
-        } else if (arg0->unk16 != 0) {
-            func_8002CDF4_main(arg0, 0);
+        } else if (hmf->unk16 != 0) {
+            func_8002CDF4_main(hmf, 0);
         }
     }
 }
 
-void func_8002CB6C_main(UnkStruct_8002CAE4 *arg0, s16 idx) {
+// Matrix walk of a sibling/child hierarchy, without drawing.
+void func_8002CB6C_main(UnkStruct_8002CAE4 *hmf, s16 idx) {
     f32 mtx[4][4];
-    UnkHmfObjXform *obj = &arg0->unk68[idx];
+    UnkHmfObjXform *obj = &hmf->unk68[idx];
     s8 scaled = 0;
     s8 pushed = 0;
 
     func_8008A070_main(mtx);
-    if (arg0->unk8C == 0) {
+    if (hmf->unk8C == 0) {
         if (obj->unk08 != 0.0f || obj->unk0C != 0.0f || obj->unk10 != 0.0f) {
             func_80017C10_main((Mtx *)mtx, obj->unk08, obj->unk0C, obj->unk10);
             pushed = 1;
         }
         if (obj->unk14 != 0.0f || obj->unk18 != 0.0f || obj->unk1C != 0.0f) {
-            arg0->unkD4(mtx, obj->unk14, obj->unk18, obj->unk1C);
+            hmf->unkD4(mtx, obj->unk14, obj->unk18, obj->unk1C);
             pushed = 1;
         }
     }
@@ -2474,7 +2524,7 @@ void func_8002CB6C_main(UnkStruct_8002CAE4 *arg0, s16 idx) {
     }
     func_8002367C_main(obj->unk4C, D_800D5A00_main[D_800D138A_main]);
     if (obj->unk04 != 0) {
-        func_8002CB6C_main(arg0, idx + obj->unk04);
+        func_8002CB6C_main(hmf, idx + obj->unk04);
     }
     if (pushed) {
         D_800D138A_main--;
@@ -2483,13 +2533,14 @@ void func_8002CB6C_main(UnkStruct_8002CAE4 *arg0, s16 idx) {
         D_800D5214_main--;
     }
     if (obj->unk02 != 0) {
-        func_8002CB6C_main(arg0, idx + obj->unk02);
+        func_8002CB6C_main(hmf, idx + obj->unk02);
     }
 }
 
-void func_8002CDF4_main(UnkStruct_8002CAE4 *arg0, s16 idx) {
+// Matrix walk of a node tree, without drawing.
+void func_8002CDF4_main(UnkStruct_8002CAE4 *hmf, s16 idx) {
     f32 mtx[4][4];
-    UnkHmfObjXform2 *obj = &((UnkHmfObjXform2 *)arg0->unk80)[idx];
+    UnkHmfObjXform2 *obj = &((UnkHmfObjXform2 *)hmf->unk80)[idx];
     s8 scaled = 0;
     s8 pushed = 0;
     s16 i;
@@ -2501,7 +2552,7 @@ void func_8002CDF4_main(UnkStruct_8002CAE4 *arg0, s16 idx) {
         pushed = 1;
     }
     if (obj->unk10 != 0.0f || obj->unk14 != 0.0f || obj->unk18 != 0.0f) {
-        arg0->unkD4(mtx, obj->unk10, obj->unk14, obj->unk18);
+        hmf->unkD4(mtx, obj->unk10, obj->unk14, obj->unk18);
         pushed = 1;
     }
     if (obj->unk1C != 1.0f || obj->unk20 != 1.0f || obj->unk24 != 1.0f) {
@@ -2518,7 +2569,7 @@ void func_8002CDF4_main(UnkStruct_8002CAE4 *arg0, s16 idx) {
         child = obj->unk50[i];
         if (child & 0x8000) {
             if (child != -1) {
-                func_8002CDF4_main(arg0, child & 0x7FFF);
+                func_8002CDF4_main(hmf, child & 0x7FFF);
             }
         }
     }
@@ -2530,6 +2581,7 @@ void func_8002CDF4_main(UnkStruct_8002CAE4 *arg0, s16 idx) {
     }
 }
 
+// Set the color of light n.
 void func_8002D094_main(Gfx **gfx, s16 n, u32 col) {
     switch (n) {
         case 0:
@@ -2562,6 +2614,7 @@ void func_8002D094_main(Gfx **gfx, s16 n, u32 col) {
 
 const s32 pad_800A6CC8_main[2] = { 0, 0 };
 
+// Reset the motion table (128 entries).
 void func_8002D260_main(void) {
     s16 i;
 
@@ -2572,6 +2625,7 @@ void func_8002D260_main(void) {
     }
 }
 
+// Load a motion into a free entry. Returns its id or -1.
 s32 func_8002D2D8_main(void *data, HmfData *hmf) {
     s16 i;
     s32 slot;
@@ -2595,18 +2649,20 @@ s32 func_8002D2D8_main(void *data, HmfData *hmf) {
     return -1;
 }
 
-s32 func_8002D3AC_main(void *arg0) {
-    return (s16)func_8002D2D8_main(arg0, NULL);
+// Load a motion file. Returns its id.
+s32 func_8002D3AC_main(void *data) {
+    return (s16)func_8002D2D8_main(data, NULL);
 }
 
-s32 func_8002D3D0_main(s32 arg0, u8 *data, s16 slot) {
+// Fill a motion entry, from a model's own data or from a prepared motion file.
+s32 func_8002D3D0_main(s32 hmfAddr, u8 *data, s16 slot) {
     s32 size;
     void *buf;
 
     D_800CE2B4_main = slot + 0x2874;
     D_800CCF58_main[slot].unk00 = 0;
-    if (arg0 != 0) {
-        return func_8002D5B0_main(&D_800CCF58_main[slot], arg0) != 0;
+    if (hmfAddr != 0) {
+        return func_8002D5B0_main(&D_800CCF58_main[slot], hmfAddr) != 0;
     }
     size = ((s32 *)data)[1] + 8;
     buf = HuMemAllocTag(size, D_800CE2B4_main);
@@ -2615,13 +2671,15 @@ s32 func_8002D3D0_main(s32 arg0, u8 *data, s16 slot) {
     return 1;
 }
 
-void func_8002D4B8_main(s16 arg0) {
-    if (arg0 != 0xFF) {
-        HuMemFreeAllWithTag((s16)(arg0 + 0x2874));
-        D_800CCF58_main[arg0].unk02 = -1;
+// Free a motion.
+void func_8002D4B8_main(s16 motion) {
+    if (motion != 0xFF) {
+        HuMemFreeAllWithTag((s16)(motion + 0x2874));
+        D_800CCF58_main[motion].unk02 = -1;
     }
 }
 
+// Free all motions.
 void func_8002D514_main(void) {
     s16 i;
 
@@ -2679,8 +2737,9 @@ s16 func_8000FDAC_main(void *, s16);
 s32 func_8002DA98_main(D_800CCF58_main_Struct *, s16, u8 *);
 s32 func_8002DD4C_main(HmfData *, s16, u8 *);
 
-s32 func_8002D5B0_main(D_800CCF58_main_Struct *esp, s32 arg1) {
-    UnkMtnHmf *hmf = (UnkMtnHmf *)arg1;
+// Read the motion chunks ("MTN1") of model data into a motion entry.
+s32 func_8002D5B0_main(D_800CCF58_main_Struct *motion, s32 hmfAddr) {
+    UnkMtnHmf *hmf = (UnkMtnHmf *)hmfAddr;
     u8 *chunk;
     u8 *p;
     s16 total;
@@ -2711,10 +2770,10 @@ s32 func_8002D5B0_main(D_800CCF58_main_Struct *esp, s32 arg1) {
     if (total == 0) {
         return 0;
     }
-    esp->unk08 = HuMemAllocTag(total * 4, D_800CE2B4_main);
-    esp->unk0C = HuMemAllocTag(total, D_800CE2B4_main);
-    buf1 = esp->unk10 = HuMemAllocTag(0x2000, D_800CE2B4_main);
-    buf2 = esp->unk14 = HuMemAllocTag(0x4000, D_800CE2B4_main);
+    motion->unk08 = HuMemAllocTag(total * 4, D_800CE2B4_main);
+    motion->unk0C = HuMemAllocTag(total, D_800CE2B4_main);
+    buf1 = motion->unk10 = HuMemAllocTag(0x2000, D_800CE2B4_main);
+    buf2 = motion->unk14 = HuMemAllocTag(0x4000, D_800CE2B4_main);
     D_800B1A02_main = 0;
     D_800B1A00_main = 0;
     maxLen = 0;
@@ -2732,19 +2791,19 @@ s32 func_8002D5B0_main(D_800CCF58_main_Struct *esp, s32 arg1) {
             tracks = HuMemAllocTag(n * 16, D_800CE2B4_main);
             for (j = 0; j < n; j++) {
                 type = p[2];
-                ((u8 *)esp->unk0C)[k] = type;
-                esp->unk08[k] = &tracks[j];
+                ((u8 *)motion->unk0C)[k] = type;
+                motion->unk08[k] = &tracks[j];
                 switch (type) {
                     case 'N':
-                        if (func_8002DA98_main(esp, k, p + 2)) {
+                        if (func_8002DA98_main(motion, k, p + 2)) {
                             k++;
                         }
                         break;
                     case 0xD:
-                        if (func_8002DA98_main(esp, k, p + 2)) {
-                            ((UnkMtnTrack *)esp->unk08[k])->unk8 = id;
+                        if (func_8002DA98_main(motion, k, p + 2)) {
+                            ((UnkMtnTrack *)motion->unk08[k])->unk8 = id;
                             if (id == -1) {
-                                ((u8 *)esp->unk0C)[k] = 'N';
+                                ((u8 *)motion->unk0C)[k] = 'N';
                             }
                             k++;
                         }
@@ -2774,17 +2833,18 @@ s32 func_8002D5B0_main(D_800CCF58_main_Struct *esp, s32 arg1) {
         ((UnkMtnAnimBlock *)hmf->unk98)->unk4 = i;
         ((UnkMtnAnimBlock *)hmf->unk98)->unk2 = 0;
     }
-    esp->unk10 = HuMemAllocTag(D_800B1A00_main * 2, D_800CE2B4_main);
-    bcopy(buf1, esp->unk10, D_800B1A00_main * 2);
+    motion->unk10 = HuMemAllocTag(D_800B1A00_main * 2, D_800CE2B4_main);
+    bcopy(buf1, motion->unk10, D_800B1A00_main * 2);
     HuMemFree(buf1);
-    esp->unk14 = HuMemAllocTag(D_800B1A02_main * 4, D_800CE2B4_main);
-    bcopy(buf2, esp->unk14, D_800B1A02_main * 4);
+    motion->unk14 = HuMemAllocTag(D_800B1A02_main * 4, D_800CE2B4_main);
+    bcopy(buf2, motion->unk14, D_800B1A02_main * 4);
     HuMemFree(buf2);
-    esp->unk02 = maxLen;
-    esp->unk00 = k;
+    motion->unk02 = maxLen;
+    motion->unk00 = k;
     return 1;
 }
 
+// Read one curve: linear ("I") or with tangents ("#").
 s32 func_8002DA98_main(D_800CCF58_main_Struct *anim, s16 idx, u8 *data) {
     UnkMtnTrack *track;
     u16 temp; // holds the chunk type first, then the key time index
@@ -2867,6 +2927,7 @@ typedef struct {
     /* 0x0C */ UnkHmfAnimEntry entries[1];
 } UnkHmfAnimBlock;
 
+// Read one material color animation.
 s32 func_8002DD4C_main(HmfData *hmf, s16 idx, u8 *data) {
     UnkHmfAnimEntry *ent = &((UnkHmfAnimBlock *)hmf->unk98)->entries[idx];
     s16 count;
@@ -2894,21 +2955,22 @@ s32 func_8002DD4C_main(HmfData *hmf, s16 idx, u8 *data) {
     return 1;
 }
 
-s32 func_8002DF2C_main(D_800CCF58_main_Struct *esp, void *data) {
+// Set up a motion entry that points into a prepared motion file.
+s32 func_8002DF2C_main(D_800CCF58_main_Struct *motion, void *data) {
     u8 *buf = data;
     s16 count;
     void **tbl;
     s32 *offs;
     s16 i;
 
-    count = esp->unk00 = buf[9];
-    esp->unk02 = *(u16 *)(buf + 0xA);
-    esp->unk0C = buf + *(s32 *)(buf + 0xC);
-    esp->unk10 = buf + *(s32 *)(buf + 0x10);
-    esp->unk14 = buf + *(s32 *)(buf + 0x14);
-    esp->unk08 = HuMemAllocTag(count * 4, D_800CE2B4_main);
+    count = motion->unk00 = buf[9];
+    motion->unk02 = *(u16 *)(buf + 0xA);
+    motion->unk0C = buf + *(s32 *)(buf + 0xC);
+    motion->unk10 = buf + *(s32 *)(buf + 0x10);
+    motion->unk14 = buf + *(s32 *)(buf + 0x14);
+    motion->unk08 = HuMemAllocTag(count * 4, D_800CE2B4_main);
     offs = (s32 *)(buf + 0x18);
-    tbl = esp->unk08;
+    tbl = motion->unk08;
     for (i = 0; i < count; i++) {
         *tbl = buf + *offs;
         tbl++;
@@ -2981,8 +3043,9 @@ typedef struct {
 f32 func_8002E78C_main(UnkAnimKeys *keys, UnkAnimTrack *track, f32 time);
 f32 func_8002E8E8_main(UnkAnimKeys *keys, UnkAnimTrack *track, f32 time);
 
-void func_8002DFF8_main(HmfData *hmf, f32 time, HmfModelData_Unk64_Unk8C_Struct *arg2, s32 reset) {
-    UnkAnimKeys *keys = (UnkAnimKeys *)arg2;
+// Apply a motion at a time to the model. With reset, moved values go back to rest first.
+void func_8002DFF8_main(HmfData *hmf, f32 time, HmfModelData_Unk64_Unk8C_Struct *motion, s32 reset) {
+    UnkAnimKeys *keys = (UnkAnimKeys *)motion;
     UnkAnimCam *cam = NULL;
     UnkAnimTrack *track;
     UnkAnimObj *obj;
@@ -3185,6 +3248,7 @@ void func_8002DFF8_main(HmfData *hmf, f32 time, HmfModelData_Unk64_Unk8C_Struct 
     }
 }
 
+// Value of a linear curve at a time.
 f32 func_8002E78C_main(UnkAnimKeys *keys, UnkAnimTrack *track, f32 time) {
     f32 *values = &keys->values[track->valueIdx];
     s16 *times;
@@ -3218,6 +3282,7 @@ typedef struct UnkMotKey {
 const f64 D_800A6CD0_main = 1.0;
 const f64 D_800A6CD8_main = 3.0;
 
+// Value of a curve with tangents at a time.
 f32 func_8002E8E8_main(UnkAnimKeys *data, UnkAnimTrack *track, f32 frame) {
     UnkMotKey *keys;
     UnkMotKey *p0;
@@ -3267,7 +3332,8 @@ f32 func_8002E8E8_main(UnkAnimKeys *data, UnkAnimTrack *track, f32 frame) {
     return (h - g + 1.0f) * p0->v + (-h + g) * p1->v + (b - a - a + t) * p0->t0 + (b - a) * p0->t1;
 }
 
-void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
+// Blend a second motion into the current pose: 0 keeps the pose, 1 takes the new motion.
+void func_8002EAC0_main(HmfData *hmf, f32 time, f32 weight) {
     UnkAnimKeys *keys = (UnkAnimKeys *)hmf->unk90;
     UnkAnimTrack *track;
     UnkAnimObj *obj;
@@ -3281,7 +3347,7 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
     u8 flags;
     s32 v;
 
-    inv = 1.0f - t;
+    inv = 1.0f - weight;
     for (i = 0; i < keys->count; i++) {
         track = keys->tracks[i];
         if (!(track->flags & 0x8000)) {
@@ -3314,7 +3380,7 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                                 if (*dst > 180.0f) {
                                     *dst -= 360.0f;
                                 }
-                                *dst = inv * *dst + val * t;
+                                *dst = inv * *dst + val * weight;
                                 ((UnkAnimObj *)hmf->unk68)[idx].rotDirty |= (1 << c) | 0x40;
                                 break;
                             case 0x4F:
@@ -3324,7 +3390,7 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                                 } else {
                                     val = func_8002E8E8_main(keys, track, time);
                                 }
-                                *dst = inv * *dst + val * t;
+                                *dst = inv * *dst + val * weight;
                                 ((UnkAnimObj *)hmf->unk68)[idx].posDirty |= (1 << c) | 0x40;
                                 break;
                         }
@@ -3338,7 +3404,7 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                                 } else {
                                     val = func_8002E8E8_main(keys, track, time);
                                 }
-                                *dst = inv * *dst + val * t;
+                                *dst = inv * *dst + val * weight;
                                 ((UnkAnimNode *)hmf->unk80)[idx].posDirty |= (1 << c) | 0x40;
                                 break;
                             case 0x4C:
@@ -3361,7 +3427,7 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                                 } else if (*dst < val - 180.0f) {
                                     val -= 360.0f;
                                 }
-                                *dst = inv * *dst + val * t;
+                                *dst = inv * *dst + val * weight;
                                 ((UnkAnimNode *)hmf->unk80)[idx].rotDirty |= (1 << c) | 0x40;
                                 break;
                             case 0x1B:
@@ -3371,7 +3437,7 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                                 } else {
                                     val = func_8002E8E8_main(keys, track, time);
                                 }
-                                *dst = inv * *dst + val * t;
+                                *dst = inv * *dst + val * weight;
                                 ((UnkAnimNode *)hmf->unk80)[idx].scaleDirty |= (1 << c) | 0x40;
                                 break;
                         }
@@ -3388,18 +3454,18 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                 flags = obj->posDirty;
                 dst = &obj->pos.x;
                 if (!(flags & 0x40)) {
-                    obj->pos.x = inv * obj->pos.x + t * obj->pos0.x;
-                    obj->pos.y = inv * obj->pos.y + t * obj->pos0.y;
-                    obj->pos.z = inv * obj->pos.z + t * obj->pos0.z;
+                    obj->pos.x = inv * obj->pos.x + weight * obj->pos0.x;
+                    obj->pos.y = inv * obj->pos.y + weight * obj->pos0.y;
+                    obj->pos.z = inv * obj->pos.z + weight * obj->pos0.z;
                 } else {
                     if (!(flags & 1)) {
-                        dst[0] = inv * dst[0] + t * obj->pos0.x;
+                        dst[0] = inv * dst[0] + weight * obj->pos0.x;
                     }
                     if (!(flags & 2)) {
-                        dst[1] = inv * dst[1] + t * obj->pos0.y;
+                        dst[1] = inv * dst[1] + weight * obj->pos0.y;
                     }
                     if (!(flags & 4)) {
-                        dst[2] = inv * dst[2] + t * obj->pos0.z;
+                        dst[2] = inv * dst[2] + weight * obj->pos0.z;
                     }
                 }
             }
@@ -3407,18 +3473,18 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                 flags = obj->rotDirty;
                 dst = &obj->rot.x;
                 if (!(flags & 0x40)) {
-                    obj->rot.x = inv * obj->rot.x + t * obj->rot0.x;
-                    obj->rot.y = inv * obj->rot.y + t * obj->rot0.y;
-                    obj->rot.z = inv * obj->rot.z + t * obj->rot0.z;
+                    obj->rot.x = inv * obj->rot.x + weight * obj->rot0.x;
+                    obj->rot.y = inv * obj->rot.y + weight * obj->rot0.y;
+                    obj->rot.z = inv * obj->rot.z + weight * obj->rot0.z;
                 } else {
                     if (!(flags & 1)) {
-                        dst[0] = inv * dst[0] + t * obj->rot0.x;
+                        dst[0] = inv * dst[0] + weight * obj->rot0.x;
                     }
                     if (!(flags & 2)) {
-                        dst[1] = inv * dst[1] + t * obj->rot0.y;
+                        dst[1] = inv * dst[1] + weight * obj->rot0.y;
                     }
                     if (!(flags & 4)) {
-                        dst[2] = inv * dst[2] + t * obj->rot0.z;
+                        dst[2] = inv * dst[2] + weight * obj->rot0.z;
                     }
                 }
             }
@@ -3430,18 +3496,18 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                 flags = node->posDirty;
                 dst = &node->pos.x;
                 if (!(flags & 0x40)) {
-                    node->pos.x = inv * node->pos.x + t * node->pos0.x;
-                    node->pos.y = inv * node->pos.y + t * node->pos0.y;
-                    node->pos.z = inv * node->pos.z + t * node->pos0.z;
+                    node->pos.x = inv * node->pos.x + weight * node->pos0.x;
+                    node->pos.y = inv * node->pos.y + weight * node->pos0.y;
+                    node->pos.z = inv * node->pos.z + weight * node->pos0.z;
                 } else {
                     if (!(flags & 1)) {
-                        dst[0] = inv * dst[0] + t * node->pos0.x;
+                        dst[0] = inv * dst[0] + weight * node->pos0.x;
                     }
                     if (!(flags & 2)) {
-                        dst[1] = inv * dst[1] + t * node->pos0.y;
+                        dst[1] = inv * dst[1] + weight * node->pos0.y;
                     }
                     if (!(flags & 4)) {
-                        dst[2] = inv * dst[2] + t * node->pos0.z;
+                        dst[2] = inv * dst[2] + weight * node->pos0.z;
                     }
                 }
             }
@@ -3449,18 +3515,18 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                 flags = node->rotDirty;
                 dst = &node->rot.x;
                 if (!(flags & 0x40)) {
-                    node->rot.x = inv * node->rot.x + t * node->rot0.x;
-                    node->rot.y = inv * node->rot.y + t * node->rot0.y;
-                    node->rot.z = inv * node->rot.z + t * node->rot0.z;
+                    node->rot.x = inv * node->rot.x + weight * node->rot0.x;
+                    node->rot.y = inv * node->rot.y + weight * node->rot0.y;
+                    node->rot.z = inv * node->rot.z + weight * node->rot0.z;
                 } else {
                     if (!(flags & 1)) {
-                        dst[0] = inv * dst[0] + t * node->rot0.x;
+                        dst[0] = inv * dst[0] + weight * node->rot0.x;
                     }
                     if (!(flags & 2)) {
-                        dst[1] = inv * dst[1] + t * node->rot0.y;
+                        dst[1] = inv * dst[1] + weight * node->rot0.y;
                     }
                     if (!(flags & 4)) {
-                        dst[2] = inv * dst[2] + t * node->rot0.z;
+                        dst[2] = inv * dst[2] + weight * node->rot0.z;
                     }
                 }
             }
@@ -3468,18 +3534,18 @@ void func_8002EAC0_main(HmfData *hmf, f32 time, f32 t) {
                 flags = node->scaleDirty;
                 dst = &node->scale.x;
                 if (!(flags & 0x40)) {
-                    node->scale.x = inv * node->scale.x + t * node->scale0.x;
-                    node->scale.y = inv * node->scale.y + t * node->scale0.y;
-                    node->scale.z = inv * node->scale.z + t * node->scale0.z;
+                    node->scale.x = inv * node->scale.x + weight * node->scale0.x;
+                    node->scale.y = inv * node->scale.y + weight * node->scale0.y;
+                    node->scale.z = inv * node->scale.z + weight * node->scale0.z;
                 } else {
                     if (!(flags & 1)) {
-                        dst[0] = inv * dst[0] + t * node->scale0.x;
+                        dst[0] = inv * dst[0] + weight * node->scale0.x;
                     }
                     if (!(flags & 2)) {
-                        dst[1] = inv * dst[1] + t * node->scale0.y;
+                        dst[1] = inv * dst[1] + weight * node->scale0.y;
                     }
                     if (!(flags & 4)) {
-                        dst[2] = inv * dst[2] + t * node->scale0.z;
+                        dst[2] = inv * dst[2] + weight * node->scale0.z;
                     }
                 }
             }
@@ -3496,6 +3562,7 @@ typedef struct {
     /* 0x0C */ UnkHmfAnimEntry entries[1];
 } UnkHmfColorAnimBlock;
 
+// Set material colors from the color animation.
 s32 func_8002F60C_main(HmfData *hmf) {
     UnkHmfAnimEntry *ent;
     s16 i;
@@ -3542,57 +3609,61 @@ s32 func_8002F60C_main(HmfData *hmf) {
     return 1;
 }
 
-void func_8002FB08_main(HmfData *arg0, f32 arg1) {
-    if (!(arg0->unk98->unk02 & 1)) {
-        arg0->unk98->unk08 += arg1 * D_800D2120_main;
-        if (arg0->unk98->unk04 <= arg0->unk98->unk08) {
-            if (arg0->unk98->unk02 & 2) {
-                arg0->unk98->unk08 = 0.0f;
+// Advance the color animation.
+void func_8002FB08_main(HmfData *hmf, f32 step) {
+    if (!(hmf->unk98->unk02 & 1)) {
+        hmf->unk98->unk08 += step * D_800D2120_main;
+        if (hmf->unk98->unk04 <= hmf->unk98->unk08) {
+            if (hmf->unk98->unk02 & 2) {
+                hmf->unk98->unk08 = 0.0f;
             } else {
-                arg0->unk98->unk08 = arg0->unk98->unk04;
+                hmf->unk98->unk08 = hmf->unk98->unk04;
             }
         }
     }
 }
 
-void func_8002FB98_main(HmfData *arg0, f32 arg1) {
-    arg0->unkA0 += arg1 * D_800D2120_main;
-    if (arg0->unkA0 >= arg0->unk8C->unk02) {
+// Advance the motion time forwards, wrapping or stopping at the end.
+void func_8002FB98_main(HmfData *hmf, f32 step) {
+    hmf->unkA0 += step * D_800D2120_main;
+    if (hmf->unkA0 >= hmf->unk8C->unk02) {
         if (D_800A1160_main != 0) {
-            arg0->unkA0 = 0.0f;
+            hmf->unkA0 = 0.0f;
         } else {
-            arg0->unkA0 = arg0->unk8C->unk02;
+            hmf->unkA0 = hmf->unk8C->unk02;
         }
     }
 }
 
-void func_8002FC14_main(HmfData *arg0, f32 arg1) {
-    arg0->unkA0 -= arg1 * D_800D2120_main;
-    if (arg0->unkA0 < 0.0f) {
+// Advance the motion time backwards.
+void func_8002FC14_main(HmfData *hmf, f32 step) {
+    hmf->unkA0 -= step * D_800D2120_main;
+    if (hmf->unkA0 < 0.0f) {
         if (D_800A1160_main != 0) {
-            arg0->unkA0 = arg0->unk8C->unk02;
+            hmf->unkA0 = hmf->unk8C->unk02;
         } else {
-            arg0->unkA0 = 0.0f;
+            hmf->unkA0 = 0.0f;
         }
     }
 }
 
-f32 func_8002FC7C_main(HmfModelData_Unk64_Unk8C_Struct *arg0, u16 flags, f32 cur, f32 start, f32 speed) {
+// Next time of a motion for its attributes. Returns the new time.
+f32 func_8002FC7C_main(HmfModelData_Unk64_Unk8C_Struct *motion, u16 flags, f32 cur, f32 start, f32 speed) {
     speed *= D_800A0A78_main * D_800D2120_main;
     if (!(flags & 9)) {
         if (!(flags & 4)) {
             cur += speed;
-            if (arg0->unk02 <= cur) {
+            if (motion->unk02 <= cur) {
                 if (flags & 2) {
                     return start;
                 }
-                return arg0->unk02;
+                return motion->unk02;
             }
         } else {
             cur -= speed;
             if (cur < start) {
                 if (flags & 2) {
-                    return arg0->unk02 - speed;
+                    return motion->unk02 - speed;
                 }
                 return start;
             }
@@ -3601,24 +3672,29 @@ f32 func_8002FC7C_main(HmfModelData_Unk64_Unk8C_Struct *arg0, u16 flags, f32 cur
     return cur;
 }
 
-void func_8002FD48_main(HmfData *arg0) {
-    arg0->unkA0 = 0;
+// Set the motion time to the start.
+void func_8002FD48_main(HmfData *hmf) {
+    hmf->unkA0 = 0;
 }
 
-void func_8002FD50_main(HmfData *arg0) {
-    arg0->unkA0 = arg0->unk8C->unk02 - 1;
+// Set the motion time to one before the end.
+void func_8002FD50_main(HmfData *hmf) {
+    hmf->unkA0 = hmf->unk8C->unk02 - 1;
 }
 
-s16 func_8002FD70_main(HmfData *arg0) {
-    return arg0->unkA0;
+// Motion time as an integer.
+s16 func_8002FD70_main(HmfData *hmf) {
+    return hmf->unkA0;
 }
 
-void func_8002FD8C_main(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s16 arg4) {
-    func_8002FE08_main(arg0, arg1, arg2, arg3, arg4, -0x8000);
+// Disable one curve of a motion.
+void func_8002FD8C_main(s16 modelId, s16 motion, s32 objName, s16 type, s16 axis) {
+    func_8002FE08_main(modelId, motion, objName, type, axis, -0x8000);
 }
 
-void func_8002FDCC_main(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s16 arg4) {
-    func_8002FE08_main(arg0, arg1, arg2, arg3, arg4, 0);
+// Enable one curve of a motion again.
+void func_8002FDCC_main(s16 modelId, s16 motion, s32 objName, s16 type, s16 axis) {
+    func_8002FE08_main(modelId, motion, objName, type, axis, 0);
 }
 
 typedef struct UnkEspAnim {
@@ -3630,20 +3706,21 @@ typedef struct UnkEspAnim {
     /* 0x08 */ u16 unk08;
 } UnkEspAnim;
 
-void func_8002FE08_main(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s16 arg4, s16 arg5) {
-    D_800CCF58_main_Struct *esp;
+// Set or clear the disable bit of the curve matching object, type and axis.
+void func_8002FE08_main(s16 modelId, s16 motion, s32 objName, s16 type, s16 axis, s16 disable) {
+    D_800CCF58_main_Struct *anim;
     HmfData *hmf;
     UnkEspAnim *e;
-    s16 id;
+    s16 objIdx;
     s16 i;
     s16 j;
 
-    esp = &D_800CCF58_main[arg1];
-    hmf = HmfModelData[arg0].hmf;
-    id = func_8002C834_main(hmf, (const char *)arg2);
+    anim = &D_800CCF58_main[motion];
+    hmf = HmfModelData[modelId].hmf;
+    objIdx = func_8002C834_main(hmf, (const char *)objName);
     for (i = 0; i < hmf->unk16; i++) {
         for (j = 0; j < hmf->unk80[i].unk00; j++) {
-            if (hmf->unk80[i].unk50[j] == id) {
+            if (hmf->unk80[i].unk50[j] == objIdx) {
                 break;
             }
         }
@@ -3651,15 +3728,16 @@ void func_8002FE08_main(s16 arg0, s16 arg1, s32 arg2, s16 arg3, s16 arg4, s16 ar
             break;
         }
     }
-    for (j = 0; j < esp->unk00; j++) {
-        e = esp->unk08[j];
-        if ((e->unk08 & 0x7FFF) == i && e->unk00 == arg3 && e->unk01 == arg4) {
-            e->unk04 = arg5 | (e->unk04 & 0x7FFF);
+    for (j = 0; j < anim->unk00; j++) {
+        e = anim->unk08[j];
+        if ((e->unk08 & 0x7FFF) == i && e->unk00 == type && e->unk01 == axis) {
+            e->unk04 = disable | (e->unk04 & 0x7FFF);
             return;
         }
     }
 }
 
-void func_80030030_main(f32 arg0) {
-    D_800D2120_main = arg0;
+// Set the frame step used to advance all animation.
+void func_80030030_main(f32 step) {
+    D_800D2120_main = step;
 }

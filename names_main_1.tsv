@@ -346,3 +346,5 @@ func_80008D28_main	HuAudTaskBuild	Fills OSTask	sure
 func_80035E3C_main	GWBoardRecordStub	Looks up a record and returns 0	guess
 func_80035E60_main	GWBoardRecordNop1	No effect	guess
 func_80035E88_main	GWBoardRecordNop2	No effect	guess
+func_800354A0_main	HuMainThread	Main loop	likely
+func_800357AC_main	HuFrameBufferClear	Clears the buffers passed to the graphics thread	sure

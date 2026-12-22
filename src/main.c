@@ -57,8 +57,11 @@ void func_8004D6E8_main(s16);
 #define INTR_MESG_BUF_SIZE 256
 #define OTHER_MESG_BUF_SIZE 8
 
+// The game thread: set everything up, then run the processes every other retrace.
+// No more than 3 frames are left waiting to be drawn. Stops at the reset button.
+// PAL consoles hang here.
 void func_800354A0_main() {
-    s32 iVar5;
+    s32 lastRetrace;
     s32 stopLooping;
 
     OSMesg msg;
@@ -66,7 +69,7 @@ void func_800354A0_main() {
     OSMesg otherMesgBuf[OTHER_MESG_BUF_SIZE + 4];
     OSMesg *msgTempVar;
 
-    iVar5 = 0;
+    lastRetrace = 0;
     stopLooping = FALSE;
 
     if (osTvType == TV_TYPE_NTSC) {
@@ -124,22 +127,22 @@ void func_800354A0_main() {
         osRecvMesg(&D_800CCF38_main, &msg, OS_MESG_BLOCK);
         switch ((s32)msg) {
             case 1: {
-                s32 temp_s0;
-                s16 temp_s1;
+                s32 prevCount;
+                s16 profile;
 
-                if (D_800D2094_main - iVar5 >= 2) {
-                    iVar5 = D_800D2094_main;
+                if (D_800D2094_main - lastRetrace >= 2) {
+                    lastRetrace = D_800D2094_main;
                     if (D_800A12A0_main < D_800CCF52_main) {
                         func_8004D7D8_main();
-                        temp_s1 = func_8004D6AC_main(0xC8, 0, 0);
+                        profile = func_8004D6AC_main(0xC8, 0, 0);
                         FlushController();
                         ContDataUpdate();
-                        temp_s0 = D_800A08B0_main;
+                        prevCount = D_800A08B0_main;
                         HuPrcCall(1);
-                        if (temp_s0 != D_800A08B0_main) {
+                        if (prevCount != D_800A08B0_main) {
                             D_800A12A0_main++;
                         }
-                        func_8004D6E8_main(temp_s1);
+                        func_8004D6E8_main(profile);
                         func_8004D814_main();
                     }
                 }
@@ -160,9 +163,10 @@ spinloop:
     while (TRUE) {}
 }
 
+// Clear the frame buffers.
 void func_800357AC_main(s16 count) {
     s16 i = 0;
     for (i = 0; i < count; i++) {
-        memset(*(&D_800A1240_main[i]), 0, 0x25800); // sizeof(gZBuffer) ?
+        memset(*(&D_800A1240_main[i]), 0, 0x25800); // one 320x240 16 bit buffer
     }
 }

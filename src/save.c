@@ -194,7 +194,7 @@ void GWBoardFlagClear(s32 flag) {
     GwSystem.data_flags[flag / 8] &= ~(1 << flag % 8);
 }
 
-// Remember whether reading controller 1 failed.
+// Remember whether controller 1 is answering. TRUE means it is, despite the name.
 void GWContErrorSet(void) {
     if (CheckControllerRead(0) != FALSE) {
         D_800B1A30_main = TRUE;

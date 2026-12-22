@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern u8 mstory2_VoiceProcWarioData2;
+extern u8 mstory2_PlayerVoiceChrWario;
 
-extern s16 mstory2_SceneWarioData1;
-extern s16 mstory2_SceneWarioData2;
-extern u16 mstory2_SceneWarioData3;
+extern s16 mstory2_ModelRootWario;
+extern s16 mstory2_PlayerChrWario;
+extern u16 mstory2_RivalChrWario;
 void mstory2_VoiceProcWario(void);
 void mstory2_ScriptProcWario(void);
 void mstory2_PlayerProcWario(void);
@@ -15,9 +15,9 @@ void mstory2_StarFloatWario(void);
 void mstory2_SpotProcWario(void);
 void mstory2_MesWinCreate(void);
 
-extern s16 mstory2_SceneYoshiData1;
-extern s16 mstory2_SceneYoshiData2;
-extern u16 mstory2_SceneYoshiData3;
+extern s16 mstory2_ModelRootYoshi;
+extern s16 mstory2_PlayerChrYoshi;
+extern u16 mstory2_RivalChrYoshi;
 void mstory2_VoiceProcYoshi(void);
 void mstory2_ScriptProcYoshi(void);
 void mstory2_PlayerProcYoshi(void);
@@ -27,9 +27,9 @@ void mstory2_StarProcYoshi(void);
 void mstory2_StarFloatYoshi(void);
 void mstory2_SpotProcYoshi(void);
 
-extern s16 mstory2_SceneDKData1;
-extern s16 mstory2_SceneDKData2;
-extern u16 mstory2_SceneDKData3;
+extern s16 mstory2_ModelRootDK;
+extern s16 mstory2_PlayerChrDK;
+extern u16 mstory2_RivalChrDK;
 void mstory2_VoiceProcDK(void);
 void mstory2_ScriptProcDK(void);
 void mstory2_PlayerProcDK(void);
@@ -42,7 +42,7 @@ void mstory2_SpotProcDK(void);
 typedef struct MStoryVec4 {
     Vec v[4];
 } MStoryVec4;
-extern MStoryVec4 mstory2_ScriptOpenWarioData1;
+extern MStoryVec4 mstory2_ScriptOpenWarioRots;
 void mstory2_MesWinShow(void);
 void mstory2_MesWinHide(void);
 void mstory2_MesSay(s32);
@@ -67,19 +67,19 @@ typedef struct SplinePath {
 } SplinePath;
 
 struct UnkBufferHeader;
-extern Vec mstory2_ScriptMainDKData1[];
-extern Vec mstory2_ScriptMainDKData2[];
-extern Vec mstory2_ScriptMainDKData3;
-extern Vec mstory2_ScriptMainDKData4;
-extern Vec mstory2_ScriptMainDKData5;
-extern Vec mstory2_ScriptMainDKData6;
-extern Vec mstory2_ScriptMainDKData7;
-extern Vec mstory2_ScriptMainDKData8;
-extern Vec mstory2_ScriptMainDKData9;
-extern s16 mstory2_ScriptMainDKData10[];
-extern s16 mstory2_ScriptMainDKData11;
-extern s16 mstory2_ScriptMainDKData12;
-extern u8 mstory2_VoiceProcDKData3;
+extern Vec mstory2_ScriptMainDKPathPoints[];
+extern Vec mstory2_ScriptMainDKPathPoints2[];
+extern Vec D_8011BC08_mstory2;
+extern Vec D_8011BC14_mstory2;
+extern Vec D_8011BC20_mstory2;
+extern Vec D_8011BC2C_mstory2;
+extern Vec D_8011BC5C_mstory2;
+extern Vec D_8011BC68_mstory2;
+extern Vec D_8011BC74_mstory2;
+extern s16 mstory2_ScriptFaceAnimDK[];
+extern s16 D_8011C904_mstory2;
+extern s16 mstory2_ScriptFaceSlotDK;
+extern u8 mstory2_RivalVoiceChrDK;
 void HuParticleFlagSet(s16, s32, s32);
 void mstory2_ObjMoveArc(omObjData *, Vec *, s32, s32);
 struct UnkBufferHeader *mstory2_PathCreateSceneYoshi(Vec *, s16);
@@ -114,19 +114,19 @@ typedef struct MStory2Cast {
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
 } MStory2Cast; // sizeof 0x14
-extern Vec mstory2_ScriptMainYoshiData1[];
-extern Vec mstory2_ScriptMainYoshiData2[];
-extern Vec mstory2_ScriptMainYoshiData3;
-extern Vec mstory2_ScriptMainYoshiData4;
-extern Vec mstory2_ScriptMainYoshiData5;
-extern Vec mstory2_ScriptMainYoshiData6;
-extern Vec mstory2_ScriptMainYoshiData7;
-extern Vec mstory2_ScriptMainYoshiData8;
-extern Vec mstory2_ScriptMainYoshiData9;
-extern s16 mstory2_ScriptMainYoshiData10[];
-extern s16 mstory2_ScriptMainYoshiData11;
-extern s16 mstory2_ScriptMainYoshiData12;
-extern u8 mstory2_VoiceProcYoshiData3;
+extern Vec mstory2_ScriptMainYoshiPathPoints[];
+extern Vec mstory2_ScriptMainYoshiPathPoints2[];
+extern Vec D_8011BAE8_mstory2;
+extern Vec D_8011BAF4_mstory2;
+extern Vec D_8011BB00_mstory2;
+extern Vec D_8011BB0C_mstory2;
+extern Vec D_8011BB3C_mstory2;
+extern Vec D_8011BB48_mstory2;
+extern Vec D_8011BB54_mstory2;
+extern s16 mstory2_ScriptFaceAnimYoshi[];
+extern s16 D_8011C824_mstory2;
+extern s16 mstory2_ScriptFaceSlotYoshi;
+extern u8 mstory2_RivalVoiceChrYoshi;
 struct UnkBufferHeader *mstory2_PathCreateSceneWario(Vec *, s16);
 void mstory2_PathEvalSceneWario(struct UnkBufferHeader *, f32, Vec *);
 void mstory2_PathFreeSceneWario(struct UnkBufferHeader *);
@@ -146,19 +146,19 @@ void mstory2_PlayerMoveBYoshi();
 void mstory2_RivalMoveBYoshi();
 void mstory2_RivalActYoshi();
 
-extern s32 mstory2_MapShowStartData1;
-extern s16 mstory2_MainUpdateData1;
+extern s32 mstory2_MapShowDoneF;
+extern s16 mstory2_SceneState;
 extern u16 mstory2_BlackSpr;
 extern s16 mstory2_MesWin;
 extern s16 mstory2_TransitionModel;
-extern MStory2Cast mstory2_VoiceProcWarioData1[];
-extern omObjData *mstory2_PlayerFaceRivalWarioData1;
-extern s32 mstory2_PlayerFaceRivalYoshiData1;
-extern MStory2Cast mstory2_VoiceProcYoshiData1[];
-extern MStory2Cast mstory2_VoiceProcDKData1[];
-extern s32 mstory2_PlayerFaceRivalDKData1;
-extern s32 mstory2_VoiceProcPeachData1;
-extern s32 mstory2_PlayerFaceRivalPeachData1;
+extern MStory2Cast mstory2_ActorsWario[];
+extern omObjData *mstory2_RivalObjWario;
+extern s32 mstory2_RivalObjYoshi;
+extern MStory2Cast mstory2_ActorsYoshi[];
+extern MStory2Cast mstory2_ActorsDK[];
+extern s32 mstory2_RivalObjDK;
+extern s32 mstory2_ActorsPeach;
+extern s32 mstory2_RivalObjPeach;
 
 void mstory2_ObjFace(omObjData *arg0, omObjData *arg1);
 
@@ -172,7 +172,7 @@ void mstory2_ExitStart(omObjData *);
 
 void mstory2_ObjRotTo(omObjData *, Vec *, s32);
 
-extern s32 mstory2_MapShowStartData2;
+extern s32 mstory2_MapShowPlace;
 void mstory2_MapShowProc(void);
 
 typedef struct UnkBufferHeader {
@@ -180,29 +180,29 @@ typedef struct UnkBufferHeader {
     /* 0x0C */ void *unk_0C;
 } UnkBufferHeader;
 
-extern Vec mstory2_PlayerMoveBWarioData1;
-extern void (*mstory2_StarTurnAWarioData1)(void);
+extern Vec mstory2_PlayerMoveBWarioDest;
+extern void (*mstory2_StarStepFuncWario)(void);
 void mstory2_IdleStepWario(void);
 
-extern Vec mstory2_PlayerMoveBYoshiData1;
-extern void (*mstory2_StarTurnAYoshiData1)(void);
+extern Vec mstory2_PlayerMoveBYoshiDest;
+extern void (*mstory2_StarStepFuncYoshi)(void);
 void mstory2_IdleStepYoshi(void);
 
-extern Vec mstory2_PlayerMoveBDKData1;
-extern void (*mstory2_StarTurnADKData1)(void);
+extern Vec mstory2_PlayerMoveBDKDest;
+extern void (*mstory2_StarStepFuncDK)(void);
 void mstory2_IdleStepDK(void);
 
-extern Vec mstory2_PlayerMoveBPeachData1;
-extern void (*mstory2_StarTurnAPeachData1)(void);
+extern Vec mstory2_PlayerMoveBPeachDest;
+extern void (*mstory2_StarStepFuncPeach)(void);
 void mstory2_IdleStepPeach(void);
 
-extern void (*mstory2_TumbleDescendWarioData1)(void);
+extern void (*mstory2_TumbleStepFuncWario)(void);
 
-extern void (*mstory2_TumbleDescendYoshiData1)(void);
+extern void (*mstory2_TumbleStepFuncYoshi)(void);
 
-extern void (*mstory2_TumbleDescendDKData1)(void);
+extern void (*mstory2_TumbleStepFuncDK)(void);
 
-extern void (*mstory2_TumbleDescendPeachData1)(void);
+extern void (*mstory2_TumbleStepFuncPeach)(void);
 
 void mstory2_ExitUpdate();
 
@@ -213,16 +213,16 @@ typedef struct StoryObjState {
     void (*func)(omObjData *);
     s32 unk_08;
 } StoryObjState;
-extern StoryObjState mstory2_ScriptProcWarioData1;
+extern StoryObjState mstory2_ScriptActorWario;
 void mstory2_ScriptOpenWario(omObjData *);
 
-extern StoryObjState mstory2_ScriptProcYoshiData1;
+extern StoryObjState mstory2_ScriptActorYoshi;
 void mstory2_ScriptOpenYoshi(omObjData *);
 
-extern StoryObjState mstory2_ScriptProcDKData1;
+extern StoryObjState mstory2_ScriptActorDK;
 void mstory2_ScriptOpenDK(omObjData *);
 
-extern StoryObjState mstory2_ScriptProcPeachData1;
+extern StoryObjState mstory2_ScriptActorPeach;
 void mstory2_ScriptOpenPeach(omObjData *);
 
 void espAttrSet(u16, u16);
@@ -232,34 +232,34 @@ extern struct {
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_StarProcWarioData2;
-extern s16 mstory2_ScriptMainWarioData12;
+} mstory2_StarActorWario;
+extern s16 D_8011C748_mstory2;
 
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_StarProcYoshiData2;
-extern s16 mstory2_ScriptMainYoshiData13;
+} mstory2_StarActorYoshi;
+extern s16 D_8011C828_mstory2;
 
 extern struct {
     omObjData *obj;
     void (*func)();
     s32 unk8;
     s32 unkC;
-} mstory2_StarProcDKData2;
-extern s16 mstory2_ScriptMainDKData13;
+} mstory2_StarActorDK;
+extern s16 D_8011C908_mstory2;
 
-extern omObjData *mstory2_StarProcPeachData2;
-extern s16 mstory2_ScriptMainPeachData13;
+extern omObjData *mstory2_StarActorPeach;
+extern s16 D_8011C9E8_mstory2;
 
 extern f32 D_800CE17C_main[];
 extern f32 D_800D5210_main;
 extern f32 D_800CB890_main;
-extern Vec mstory2_CameraApplyData1;
-extern Vec mstory2_CameraApplyData2;
-extern Vec mstory2_CameraApplyData3;
+extern Vec mstory2_CameraPos;
+extern Vec mstory2_CameraTarget;
+extern Vec mstory2_CameraUp;
 
 extern HmfModel *HmfModelData;
 
@@ -279,34 +279,34 @@ typedef struct MStory2Actor {
     /* 0x04 */ char unk04[0x14];
     /* 0x18 */ void (*func)(void);
 } MStory2Actor;
-extern Vec mstory2_StarTurnBYoshiData1;
-extern MStory2Actor mstory2_StarTurnBYoshiData2;
+extern Vec mstory2_StarTurnBYoshiPos;
+extern MStory2Actor mstory2_ExtraActorYoshi;
 
-extern Vec mstory2_StarTurnBDKData1;
-extern MStory2Actor mstory2_StarTurnBDKData2;
+extern Vec mstory2_StarTurnBDKPos;
+extern MStory2Actor mstory2_ExtraActorDK;
 
-extern Vec mstory2_StarTurnBPeachData1;
-extern MStory2Actor mstory2_StarTurnBPeachData2;
+extern Vec mstory2_StarTurnBPeachPos;
+extern MStory2Actor mstory2_ExtraActorPeach;
 
-extern void (*mstory2_RivalActWarioData1)(void);
+extern void (*mstory2_RivalStepFuncWario)(void);
 
-extern void (*mstory2_RivalActYoshiData1)(void);
+extern void (*mstory2_RivalStepFuncYoshi)(void);
 
-extern void (*mstory2_RivalActDKData1)(void);
+extern void (*mstory2_RivalStepFuncDK)(void);
 
-extern void (*mstory2_RivalActPeachData1)(void);
+extern void (*mstory2_RivalStepFuncPeach)(void);
 
 typedef struct MStory2ObjCtl {
     /* 0x00 */ omObjData *obj;
     /* 0x04 */ void (*func)(omObjData *);
     /* 0x08 */ s32 unk08;
 } MStory2ObjCtl;
-extern MStory2ObjCtl mstory2_EndScriptProcData1;
+extern MStory2ObjCtl mstory2_EndScriptActorEnd;
 void mstory2_EndAsk(omObjData *);
 void mstory2_EndScriptKill(void);
 
-extern s16 mstory2_MainUpdateData2;
-extern s16 mstory2_SceneSetupData4;
+extern s16 mstory2_ExitType;
+extern s16 mstory2_PlayerCoins;
 void MgStoryNextGoto(void);
 void SLSaveCommon(s32);
 
@@ -322,13 +322,13 @@ void mstory2_LightSet(void) {
 
 // Copy the view values to the camera.
 void mstory2_CameraApply(void) {
-    D_800CE17C_main[0] = mstory2_CameraApplyData1.x;
-    D_800CE17C_main[1] = mstory2_CameraApplyData1.z;
+    D_800CE17C_main[0] = mstory2_CameraPos.x;
+    D_800CE17C_main[1] = mstory2_CameraPos.z;
     D_800CE17C_main[-1] = 0.0f;
     D_800CE17C_main[2] = 35.0f;
     D_800CE17C_main[3] = D_800D5210_main;
     D_800CE17C_main[4] = D_800CB890_main;
-    Hu3DCamSetPositionOrientation(0, &mstory2_CameraApplyData1, &mstory2_CameraApplyData2, &mstory2_CameraApplyData3);
+    Hu3DCamSetPositionOrientation(0, &mstory2_CameraPos, &mstory2_CameraTarget, &mstory2_CameraUp);
     Hu3DCamUpdateMtx(0);
 }
 
@@ -350,7 +350,7 @@ void mstory2_ObjectsInit(void) {
     HuWinInit();
 }
 
-extern s16 mstory2_PlayerOrderMakeData1[];
+extern s16 mstory2_PlayerOrder[];
 // List the players in group order.
 void mstory2_PlayerOrderMake(void) {
     s16 g;
@@ -361,7 +361,7 @@ void mstory2_PlayerOrderMake(void) {
     for (g = 0; g < 4; g++) {
         for (p = 0; p < 4; p++) {
             if (g == GwPlayer[p].group) {
-                mstory2_PlayerOrderMakeData1[n++] = p;
+                mstory2_PlayerOrder[n++] = p;
             }
             if (n >= 4) {
                 break;
@@ -373,10 +373,10 @@ void mstory2_PlayerOrderMake(void) {
     }
 }
 
-extern const s32 mstory2_SceneSetupData3[];
-extern void (*const mstory2_SceneSetupData2[])(void);
-extern s16 mstory2_SceneSetupData1;
-extern s16 mstory2_SceneSetupData5;
+extern const s32 mstory2_OpponentFlags[];
+extern void (*const mstory2_SceneFuncs[])(void);
+extern s16 D_8011B944_mstory2;
+extern s16 mstory2_ControllerNo;
 void mstory2_MainUpdate(omObjData *obj);
 void mstory2_ExitWatch();
 // Set up everything and start the scene for the current opponent.
@@ -387,29 +387,29 @@ void mstory2_SceneSetup(void) {
     mstory2_CameraInit();
     mstory2_ObjectsInit();
     mstory2_PlayerOrderMake();
-    mstory2_SceneSetupData4 = GwPlayer[0].coin;
-    if (mstory2_SceneSetupData4 >= 5) {
-        mstory2_SceneSetupData4 = 4;
+    mstory2_PlayerCoins = GwPlayer[0].coin;
+    if (mstory2_PlayerCoins >= 5) {
+        mstory2_PlayerCoins = 4;
     }
     omAddObj(0, 0, 0, -1, mstory2_MainUpdate);
     omAddObj(0, 0, 0, -1, mstory2_ExitWatch);
     mstory2_TransitionCreate();
-    if (mstory2_SceneSetupData4 != 0) {
-        if (_CheckFlag(mstory2_SceneSetupData3[mstory2_SceneSetupData4]) != 0) {
-            mstory2_SceneSetupData1 = 1;
+    if (mstory2_PlayerCoins != 0) {
+        if (_CheckFlag(mstory2_OpponentFlags[mstory2_PlayerCoins]) != 0) {
+            D_8011B944_mstory2 = 1;
         } else {
-            _SetFlag(mstory2_SceneSetupData3[mstory2_SceneSetupData4]);
+            _SetFlag(mstory2_OpponentFlags[mstory2_PlayerCoins]);
         }
     }
-    for (mstory2_SceneSetupData5 = 0; mstory2_SceneSetupData5 < 4; mstory2_SceneSetupData5++) {
-        if (CheckControllerRead(mstory2_SceneSetupData5) != 0) {
+    for (mstory2_ControllerNo = 0; mstory2_ControllerNo < 4; mstory2_ControllerNo++) {
+        if (CheckControllerRead(mstory2_ControllerNo) != 0) {
             break;
         }
     }
-    if (mstory2_SceneSetupData5 >= 4) {
-        mstory2_SceneSetupData5 = 0;
+    if (mstory2_ControllerNo >= 4) {
+        mstory2_ControllerNo = 0;
     }
-    mstory2_SceneSetupData2[mstory2_SceneSetupData4]();
+    mstory2_SceneFuncs[mstory2_PlayerCoins]();
     WipeCreateIn(2, 0x10);
 }
 
@@ -418,20 +418,20 @@ void mstory2_SceneWario(void);
 void mstory2_SceneYoshi(void);
 void mstory2_SceneDK(void);
 void mstory2_ScenePeach(void);
-void (*const mstory2_SceneSetupData2[])(void) = {
+void (*const mstory2_SceneFuncs[])(void) = {
     mstory2_SceneEnd, mstory2_SceneWario, mstory2_SceneYoshi, mstory2_SceneDK,
     mstory2_ScenePeach,
 };
 
-const s32 mstory2_SceneSetupData3[] = { -1, 51, 53, 55, 57 };
+const s32 mstory2_OpponentFlags[] = { -1, 51, 53, 55, 57 };
 
 // Count the scene through its fade and start states.
 void mstory2_MainUpdate(omObjData *obj) {
-    s16 next = mstory2_MainUpdateData1;
+    s16 next = mstory2_SceneState;
 
-    switch (mstory2_MainUpdateData1) {
+    switch (mstory2_SceneState) {
         case 0:
-            HuAudSeqPlay(mstory2_SceneSetupData4 == 0 ? 0x2C : 0x26);
+            HuAudSeqPlay(mstory2_PlayerCoins == 0 ? 0x2C : 0x26);
             next++;
             break;
         case 1:
@@ -440,28 +440,28 @@ void mstory2_MainUpdate(omObjData *obj) {
             }
             break;
         case 2:
-            if (mstory2_SceneSetupData4 != 0 && mstory2_SceneSetupData1 == 1 && (D_800D5558_main[mstory2_SceneSetupData5] & 0x1000)) {
+            if (mstory2_PlayerCoins != 0 && D_8011B944_mstory2 == 1 && (D_800D5558_main[mstory2_ControllerNo] & 0x1000)) {
                 next++;
             }
             break;
         case 4:
-            mstory2_MainUpdateData2 = 1;
+            mstory2_ExitType = 1;
         case 3:
         default:
             obj->func = mstory2_ExitStart;
             break;
     }
-    mstory2_MainUpdateData1 = next;
+    mstory2_SceneState = next;
 }
 
 // Request the first way of leaving.
 void mstory2_ExitSetA(void) {
-    mstory2_MainUpdateData1 = 3;
+    mstory2_SceneState = 3;
 }
 
 // Request the second way of leaving.
 void mstory2_ExitSetB(void) {
-    mstory2_MainUpdateData1 = 4;
+    mstory2_SceneState = 4;
 }
 
 // Leave the overlay once the fade is done.
@@ -469,12 +469,12 @@ void mstory2_ExitUpdate(void) {
     if (WipeStatGet() != 1) {
         osViBlack(0);
         HuWinAllKill();
-        if (mstory2_MainUpdateData2 == 0) {
-            if (mstory2_SceneSetupData4 != 0) {
+        if (mstory2_ExitType == 0) {
+            if (mstory2_PlayerCoins != 0) {
                 SLSaveCommon(1);
             }
             omOvlReturnEx(1);
-        } else if (mstory2_MainUpdateData2 == 1) {
+        } else if (mstory2_ExitType == 1) {
             MgStoryNextGoto();
         }
     }
@@ -502,18 +502,18 @@ typedef struct {
     MesWinBytes4 a;
     MesWinBytes4 b;
 } MesWinBytes8;
-extern const MesWinBytes4 mstory2_MesWinCreateData1;
-extern const MesWinBytes4 mstory2_MesWinCreateData2;
+extern const MesWinBytes4 mstory2_PadMaskNone;
+extern const MesWinBytes4 mstory2_PadMaskEach;
 // Create the message window.
 void mstory2_MesWinCreate(void) {
     MesWinBytes8 t;
 
-    t.a = mstory2_MesWinCreateData1;
-    t.b = mstory2_MesWinCreateData2;
+    t.a = mstory2_PadMaskNone;
+    t.b = mstory2_PadMaskEach;
     mstory2_MesWin = HuWinStyledCreate(0xA0, 0xC2, 0x14);
-    t.a.v[mstory2_SceneSetupData5] = -1;
+    t.a.v[mstory2_ControllerNo] = -1;
     HuWinAttrChange(mstory2_MesWin, 2, 0);
-    HuWinPadMaskSet(mstory2_MesWin, t.b.v[mstory2_SceneSetupData5]);
+    HuWinPadMaskSet(mstory2_MesWin, t.b.v[mstory2_ControllerNo]);
     HuWinComKeyGet(t.a.v[0], t.a.v[1], t.a.v[2], t.a.v[3]);
 }
 
@@ -601,18 +601,18 @@ void mstory2_TransitionCreate(void) {
 
 // Start the picture that points out one of the places.
 void mstory2_MapShowStart(s32 arg0) {
-    mstory2_MapShowStartData2 = arg0;
-    mstory2_MapShowStartData1 = 0;
+    mstory2_MapShowPlace = arg0;
+    mstory2_MapShowDoneF = 0;
     omAddPrcObj(mstory2_MapShowProc, 0x1000, 0x800, 0);
 }
 
 void mstory2_BlackDispOff(void);
 void mstory2_BlackDispOn(void);
-extern const s32 mstory2_MapShowProcData1[];
-extern const s16 mstory2_MapShowProcData2[][2];
-extern s16 mstory2_MapShowProcData3[];
-extern s16 mstory2_MapShowProcData4[];
-extern s16 mstory2_MapShowProcData5;
+extern const s32 mstory2_MapPlaceImages[];
+extern const s16 mstory2_MapPlacePos[][2];
+extern s16 mstory2_MapPlaceSprs[];
+extern s16 mstory2_MapMarkSprs[];
+extern s16 mstory2_MapBackSpr;
 void mstory2_EmptyProc(void);
 void espTPLvlSet(u16, s16);
 void espScaleSet(u16, f32, f32);
@@ -630,113 +630,113 @@ void mstory2_MapShowProc(void) {
     f32 angle;
     f32 alpha;
 
-    mstory2_MapShowProcData3[0] = InitEspriteSlot(espFileLoad(0x1D0001), 0, 0);
-    espPosSet(mstory2_MapShowProcData3[0], 0xA0, 0x78);
-    espDispOff(mstory2_MapShowProcData3[0]);
+    mstory2_MapPlaceSprs[0] = InitEspriteSlot(espFileLoad(0x1D0001), 0, 0);
+    espPosSet(mstory2_MapPlaceSprs[0], 0xA0, 0x78);
+    espDispOff(mstory2_MapPlaceSprs[0]);
     for (j = 0; j < 7; j++) {
-        mstory2_MapShowProcData3[j + 1] = InitEspriteSlot(espFileLoad(mstory2_MapShowProcData1[j]), 0, 0);
-        espPosSet(mstory2_MapShowProcData3[j + 1], mstory2_MapShowProcData2[j][0] + 0x30, mstory2_MapShowProcData2[j][1] + 0x30);
-        espAttrSet(mstory2_MapShowProcData3[j + 1], 8);
-        espDispOff(mstory2_MapShowProcData3[j + 1]);
+        mstory2_MapPlaceSprs[j + 1] = InitEspriteSlot(espFileLoad(mstory2_MapPlaceImages[j]), 0, 0);
+        espPosSet(mstory2_MapPlaceSprs[j + 1], mstory2_MapPlacePos[j][0] + 0x30, mstory2_MapPlacePos[j][1] + 0x30);
+        espAttrSet(mstory2_MapPlaceSprs[j + 1], 8);
+        espDispOff(mstory2_MapPlaceSprs[j + 1]);
     }
     data = DataRead(0x1D0002);
     for (j = 0; j < 8; j++) {
-        mstory2_MapShowProcData4[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
-        x = mstory2_MapShowProcData2[mstory2_MapShowStartData2][0] + 0x30;
-        y = mstory2_MapShowProcData2[mstory2_MapShowStartData2][1] + 0x30;
+        mstory2_MapMarkSprs[j] = InitEspriteSlot(HuSprResRead(data), 0, 1);
+        x = mstory2_MapPlacePos[mstory2_MapShowPlace][0] + 0x30;
+        y = mstory2_MapPlacePos[mstory2_MapShowPlace][1] + 0x30;
         angle = j * 45.0f;
         x = x + cosdf(angle) * 32.0f;
         y = y - sindf(angle) * 32.0f;
-        espPosSet(mstory2_MapShowProcData4[j], x, y);
-        espAttrSet(mstory2_MapShowProcData4[j], 0x1000);
-        espColorSet(mstory2_MapShowProcData4[j], 0xFF, 0xFF, 0xC0);
-        espAttrSet(mstory2_MapShowProcData4[j], 8);
-        espScaleSet(mstory2_MapShowProcData4[j], 1.5f, 1.5f);
-        espTPLvlSet(mstory2_MapShowProcData4[j], 0xFF);
-        espDispOff(mstory2_MapShowProcData4[j]);
+        espPosSet(mstory2_MapMarkSprs[j], x, y);
+        espAttrSet(mstory2_MapMarkSprs[j], 0x1000);
+        espColorSet(mstory2_MapMarkSprs[j], 0xFF, 0xFF, 0xC0);
+        espAttrSet(mstory2_MapMarkSprs[j], 8);
+        espScaleSet(mstory2_MapMarkSprs[j], 1.5f, 1.5f);
+        espTPLvlSet(mstory2_MapMarkSprs[j], 0xFF);
+        espDispOff(mstory2_MapMarkSprs[j]);
     }
     HuMemMemoryFreePerm(data);
-    mstory2_MapShowProcData5 = InitEspriteSlot(espFileLoad(0x1D0000), 0, 0);
-    espPosSet(mstory2_MapShowProcData5, 0xA0, 0x78);
-    espScaleSet(mstory2_MapShowProcData5, 40.0f, 30.0f);
-    espAttrSet(mstory2_MapShowProcData5, 0);
-    espDispOff(mstory2_MapShowProcData5);
+    mstory2_MapBackSpr = InitEspriteSlot(espFileLoad(0x1D0000), 0, 0);
+    espPosSet(mstory2_MapBackSpr, 0xA0, 0x78);
+    espScaleSet(mstory2_MapBackSpr, 40.0f, 30.0f);
+    espAttrSet(mstory2_MapBackSpr, 0);
+    espDispOff(mstory2_MapBackSpr);
     omPrcSetDestructor(0, mstory2_EmptyProc);
-    espDispOn(mstory2_MapShowProcData5);
-    espTPLvlSet(mstory2_MapShowProcData5, 0);
+    espDispOn(mstory2_MapBackSpr);
+    espTPLvlSet(mstory2_MapBackSpr, 0);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory2_MapShowProcData5, j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapBackSpr, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espTPLvlSet(mstory2_MapShowProcData5, 0x100);
-    for (j = 0; j < mstory2_MapShowStartData2; j++) {
-        espDispOn(mstory2_MapShowProcData3[j + 1]);
+    espTPLvlSet(mstory2_MapBackSpr, 0x100);
+    for (j = 0; j < mstory2_MapShowPlace; j++) {
+        espDispOn(mstory2_MapPlaceSprs[j + 1]);
     }
     mstory2_BlackDispOff();
-    espDispOn(mstory2_MapShowProcData3[0]);
+    espDispOn(mstory2_MapPlaceSprs[0]);
     HuPrcSleep(30);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory2_MapShowProcData5, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapBackSpr, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espDispOff(mstory2_MapShowProcData5);
-    espTPLvlSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], 0);
-    espDispOn(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1]);
+    espDispOff(mstory2_MapBackSpr);
+    espTPLvlSet(mstory2_MapPlaceSprs[mstory2_MapShowPlace + 1], 0);
+    espDispOn(mstory2_MapPlaceSprs[mstory2_MapShowPlace + 1]);
     for (k = 0, alpha = 0.0f; k < 20; k++) {
         alpha += 12.75f;
-        espTPLvlSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], alpha);
+        espTPLvlSet(mstory2_MapPlaceSprs[mstory2_MapShowPlace + 1], alpha);
         HuPrcVSleep();
     }
-    espTPLvlSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], 0xFF);
-    espScaleSet(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1], 1.0f, 1.0f);
+    espTPLvlSet(mstory2_MapPlaceSprs[mstory2_MapShowPlace + 1], 0xFF);
+    espScaleSet(mstory2_MapPlaceSprs[mstory2_MapShowPlace + 1], 1.0f, 1.0f);
     for (j = 0; j < 8; j++) {
-        espAnimFrameSet(mstory2_MapShowProcData4[j], 0, 0);
-        espAnimTypeSet(mstory2_MapShowProcData4[j], 1);
-        espDispOn(mstory2_MapShowProcData4[j]);
+        espAnimFrameSet(mstory2_MapMarkSprs[j], 0, 0);
+        espAnimTypeSet(mstory2_MapMarkSprs[j], 1);
+        espDispOn(mstory2_MapMarkSprs[j]);
     }
     HuPrcSleep(20);
     for (j = 0; j < 8; j++) {
-        espDispOff(mstory2_MapShowProcData4[j]);
+        espDispOff(mstory2_MapMarkSprs[j]);
     }
-    if (mstory2_MapShowStartData2 != 6) {
+    if (mstory2_MapShowPlace != 6) {
         HuPrcSleep(60);
     } else {
         HuPrcSleep(40);
-        espDispOn(mstory2_MapShowProcData5);
-        espTPLvlSet(mstory2_MapShowProcData5, 0);
+        espDispOn(mstory2_MapBackSpr);
+        espTPLvlSet(mstory2_MapBackSpr, 0);
         for (j = 0; j < 5; j++) {
-            espTPLvlSet(mstory2_MapShowProcData5, j * 0.125f * 255.0f);
+            espTPLvlSet(mstory2_MapBackSpr, j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        espTPLvlSet(mstory2_MapShowProcData5, 0x100);
+        espTPLvlSet(mstory2_MapBackSpr, 0x100);
         HuPrcSleep(3);
         for (j = 0; j < 5; j++) {
-            espTPLvlSet(mstory2_MapShowProcData5, 255.0f - j * 0.125f * 255.0f);
+            espTPLvlSet(mstory2_MapBackSpr, 255.0f - j * 0.125f * 255.0f);
             HuPrcVSleep();
         }
-        espDispOff(mstory2_MapShowProcData5);
+        espDispOff(mstory2_MapBackSpr);
         HuPrcSleep(80);
     }
-    espDispOn(mstory2_MapShowProcData5);
-    espTPLvlSet(mstory2_MapShowProcData5, 0);
+    espDispOn(mstory2_MapBackSpr);
+    espTPLvlSet(mstory2_MapBackSpr, 0);
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory2_MapShowProcData5, j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapBackSpr, j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espTPLvlSet(mstory2_MapShowProcData5, 0x100);
-    espDispOff(mstory2_MapShowProcData3[mstory2_MapShowStartData2 + 1]);
-    espDispOff(mstory2_MapShowProcData3[0]);
+    espTPLvlSet(mstory2_MapBackSpr, 0x100);
+    espDispOff(mstory2_MapPlaceSprs[mstory2_MapShowPlace + 1]);
+    espDispOff(mstory2_MapPlaceSprs[0]);
     mstory2_BlackDispOn();
     HuPrcSleep(30);
-    for (j = 0; j < mstory2_MapShowStartData2; j++) {
-        espDispOff(mstory2_MapShowProcData3[j + 1]);
+    for (j = 0; j < mstory2_MapShowPlace; j++) {
+        espDispOff(mstory2_MapPlaceSprs[j + 1]);
     }
     for (j = 0; j < 20; j++) {
-        espTPLvlSet(mstory2_MapShowProcData5, 255.0f - j * 0.05f * 255.0f);
+        espTPLvlSet(mstory2_MapBackSpr, 255.0f - j * 0.05f * 255.0f);
         HuPrcVSleep();
     }
-    espDispOff(mstory2_MapShowProcData5);
-    mstory2_MapShowStartData1 = 1;
+    espDispOff(mstory2_MapBackSpr);
+    mstory2_MapShowDoneF = 1;
     while (TRUE) {
         HuPrcVSleep();
     }
@@ -744,7 +744,7 @@ void mstory2_MapShowProc(void) {
 
 // Return 1 when the highlight is over.
 s32 mstory2_MapShowDoneGet(void) {
-    return mstory2_MapShowStartData1;
+    return mstory2_MapShowDoneF;
 }
 
 // Does nothing.
@@ -1034,13 +1034,13 @@ typedef struct PathInfo {
     PathSeg *segs;
 } PathInfo;
 
-const MesWinBytes4 mstory2_MesWinCreateData1 = { { 0, 0, 0, 0 } };
+const MesWinBytes4 mstory2_PadMaskNone = { { 0, 0, 0, 0 } };
 
-const MesWinBytes4 mstory2_MesWinCreateData2 = { { 1, 2, 4, 8 } };
+const MesWinBytes4 mstory2_PadMaskEach = { { 1, 2, 4, 8 } };
 
-const s32 mstory2_MapShowProcData1[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
+const s32 mstory2_MapPlaceImages[] = { 0x1D000B, 0x1D000C, 0x1D000D, 0x1D000E, 0x1D000F, 0x1D0010, 0x1D0011 };
 
-const s16 mstory2_MapShowProcData2[][2] = {
+const s16 mstory2_MapPlacePos[][2] = {
     { 57, 20 },
     { 129, 36 },
     { 200, 22 },

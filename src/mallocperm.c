@@ -42,6 +42,9 @@ u32 HuMemHeapAllocPermSizeGet(void) {
     return HuMemUsedMemorySizeGet(perm_heap_addr);
 }
 
+/*
+ * Returns the number of allocated blocks in the permanent heap.
+ */
 u32 HuMemUsedMemoryBlockGetPerm(void) {
     return HuMemUsedMemoryBlockGet(perm_heap_addr);
 }

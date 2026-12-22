@@ -348,3 +348,4 @@ func_80035E60_main	GWBoardRecordNop1	No effect	guess
 func_80035E88_main	GWBoardRecordNop2	No effect	guess
 func_800354A0_main	HuMainThread	Main loop	likely
 func_800357AC_main	HuFrameBufferClear	Clears the buffers passed to the graphics thread	sure
+func_8000E3B0_main	HuStubbedNop	Empty function	sure

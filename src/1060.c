@@ -16,6 +16,7 @@ void __osInitialize_autodetect(void);
 void InitSchedulerEvent(void);
 void func_800357AC_main(s32);
 
+// Entry point: set up libultra, clear the frame buffers and start the first thread.
 void ultraMain() {
     __osInitialize_common();
     __osInitialize_autodetect();
@@ -25,6 +26,7 @@ void ultraMain() {
     osStartThread(&gInitThread);
 }
 
+// Start the game thread, then stay behind as the idle thread.
 void thread1_idle(void *arg) {
     osCreateThread(&gMainThread, 3, &func_800354A0_main, arg, &gThread3Stack, 2);
     osStartThread(&gMainThread);
